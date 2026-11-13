@@ -14,11 +14,11 @@ Every Super and Special a player can carry, with what draws it today and its sta
 
 | Group | Supers | staged | Specials | staged |
 |---|---|---|---|---|
-| might | 44 | 44 | 59 | 0 |
-| arcane | 47 | 47 | 61 | 0 |
-| hunt | 47 | 47 | 63 | 0 |
-| faith | 46 | 46 | 62 | 0 |
-| wild | 59 | 59 | 84 | 0 |
+| might | 44 | 44 | 59 | 59 |
+| arcane | 47 | 47 | 61 | 61 |
+| hunt | 47 | 47 | 63 | 63 |
+| faith | 46 | 46 | 62 | 62 |
+| wild | 59 | 59 | 84 | 84 |
 | **all** | **243** | | **329** | |
 
 Follow-ups: 83.
@@ -100,73 +100,73 @@ Follow-ups: 83.
 
 | Skill | Archetype | Element | Rung | Bars | Drawn today | Stage | What it does |
 |---|---|---|---|---|---|---|---|
-| Arena Rush (`arena_rush`) | barbarian | blunt | 3 |  | melee shape (crash) | none | Charges shoulder first, Hyperarmored, and knocks the enemy off balance (Staggered). |
-| Avalanche Charge (`avalanche_charge`) | barbarian | blunt | 3 |  | strike shape (rush) | none | Charges through the whole crowd, Hyperarmored, trampling each foe and leaving a trail of shattered stone. |
-| Bear Charge (`bear_form_charge`) | barbarian | blunt | 3 |  | melee shape (crash) | none | Charges like a grizzly, Hyperarmored, bowling over everything in the way. |
-| Beast Lunge (`spear_lunge_beast`) | barbarian | pierce | 3 |  | strike shape (rush) | none | Lunges like a hunting cat, spear first, and drives the enemy back. |
-| Bloodfang Rend (`bloodfang_rend`) | barbarian | slash | 3 |  | strike shape (arc) | none | Two savage rending cuts, the second a rising tear that opens a deep wound (Bleeding). |
-| &nbsp;&nbsp;then Bloodfang Tear (`bloodfang_rend_tear`) |  | slash | 1 |  | strike shape (arc) | none | Strikes whatever is close in front of you and leaves the target Bleeding. |
-| Bloodsand Maelstrom (`bloodsand_maelstrom`) | barbarian | slash | 3 |  | area (vortex) | none | A walking whirlwind of axe blades, Hyperarmored, that drags foes in and leaves them bleeding. |
-| Boulder Hurl (`boulder_hurl`) | barbarian | blunt | 3 |  | projectile (boulder) | none | Tears a boulder out of the ground and heaves it: slow, huge and crushing through three hits. |
-| Boulder Toss (`boulder_toss`) | barbarian | blunt | 3 |  | projectile (boulder) | none | Heaves a boulder forward as a projectile that makes the target bleed. |
-| Bull Rush (`bull_rush`) | barbarian | blunt | 3 |  | melee shape (crash) | none | Lowers your head and charges, Hyperarmored, flattening whatever stands in the way. |
-| Chain Snap (`chain_snap`) | barbarian | blunt | 3 |  | strike shape (slam) | none | Snaps the flail's chain out at mid range and yanks the enemy into reach. |
-| Colossus Fist (`colossus_fist`) | barbarian | blunt | 3 |  | melee shape (crash) | none | Winds up a single world-ending blow, Hyperarmored, that sends the enemy flying the length of the arena. |
-| Colossus Overhead (`colossus_overhead`) | barbarian | slash | 3 |  | melee shape (crash) | none | A huge overhead chop, Hyperarmored, that splits the floor in front of you. |
-| Crowd Pleaser (`crowd_pleaser`) | barbarian | blunt | 3 |  | cast only | none | Raises your weapon to the crowd and roars: harder hits and steadier footing for a while. |
-| Crusader's Charge (`crusaders_charge`) | barbarian | fire | 3 |  | strike shape (rush) | none | A long Hyperarmored charge that tramples through the line, leaving a trail of holy fire. |
-| Earthquake (`earthquake`) | barbarian | blunt | 3 |  | area (quake) | none | Shakes the ground in a wide area around you, making everyone it hits bleed. |
-| Earthrender (`earthrender`) | barbarian | blunt | 3 |  | projectile (fissure) | none | Drives the weapon into the ground and rips a crack along the floor that staggers what it crosses. |
-| Executioner Drop (`executioner_drop`) | barbarian | slash | 3 |  | melee shape (crash) | none | Jumps and brings the halberd down from above, Hyperarmored, in a crushing chop. |
-| Ground Slam (`ground_slam`) | barbarian | blunt | 3 |  | strike shape (slam) | none | Lunges forward into a heavy slam with strong poise that knocks the target back. |
-| Gut Cleave (`gut_cleave`) | barbarian | slash | 3 |  | strike shape (arc) | none | A rising cleave that opens a bleeding wound and lifts the enemy off their feet. |
-| Gut Hook (`gut_hook`) | barbarian | slash | 3 |  | strike shape (arc) | none | Hooks the weapon into the enemy and drags them in close, bleeding, for the next blow. |
-| Hammer of Faith (`hammer_of_faith`) | barbarian | blunt | 3 |  | area (quake) | none | Leaps and brings the morning star down far ahead, Hyperarmored, a crater that staggers everyone. |
-| Heartwood Slam (`heartwood_slam`) | barbarian | nature | 3 |  | area (thorns) | none | Leaps and slams the club down far ahead, Hyperarmored: roots erupt around the crater (Rooted). |
-| Iron Gut (`iron_gut`) | barbarian | blunt | 3 |  | area (roar) | none | Plants your feet and flexes: a long Hyperarmor stance that ends in a roar pushing everyone back. |
-| Iron March (`iron_march`) | barbarian | blunt | 3 |  | melee shape (crash) | none | Marches forward behind the flail, Hyperarmored, and smashes whoever stands in the way. |
-| Iron Skin (`iron_skin`) | barbarian | blunt | 3 |  | cast only | none | Hardens your body, granting a large poise boost for about ten seconds so attacks don't make you flinch. |
-| Juggernaut (`juggernaut`) | barbarian | blunt | 3 |  | cast only | none | Becomes unstoppable: for a while you take hits without flinching and hit harder. |
-| Leap Slam (`leap_slam`) | barbarian | blunt | 3 |  | area (quake) | none | Leaps forward and slams down, hitting an area around the landing spot and staggering foes (slowed movement and actions). |
-| Mauling Frenzy (`mauling_frenzy`) | barbarian | blunt | 3 |  | strike shape (slam) | none | A savage flurry of club blows, Hyperarmored, the last one sending the enemy flying. |
-| &nbsp;&nbsp;then Mauling Frenzy Finish (`mauling_frenzy_finish`) |  | blunt | 1 |  | melee shape (crash) | none | Strikes whatever is close in front of you. |
-| Morning Star Crush (`morning_star_crush`) | barbarian | blunt | 3 |  | area (quake) | none | A two-handed overhead crush, Hyperarmored, that staggers everything under it. |
-| Mountain Shove (`mountain_shove`) | barbarian | blunt | 3 |  | melee shape (crash) | none | A two-handed shove that launches the enemy across the floor into a wall. |
-| Oak Bash (`oak_bash`) | barbarian | blunt | 3 |  | melee shape (crash) | none | A heavy, Hyperarmored swing of the club that knocks the enemy off balance (Staggered). |
-| Piledriver (`piledriver`) | barbarian | blunt | 3 |  | strike shape (slam) | none | Seizes the enemy, leaps and spikes them head-first into the floor, a shockwave knocking everyone near away. |
-| &nbsp;&nbsp;then Piledriver Spike (`piledriver_spike`) |  | blunt | 1 |  | area (quake) | none | Hits everything around you and leaves the target Staggered. |
-| Primal Roar (`primal_roar`) | barbarian | blunt | 3 |  | area (roar) | none | Roars like a beast, Hyperarmored: everyone near is thrown back and Staggered. |
-| Reaver Spin (`reaver_spin`) | barbarian | slash | 3 |  | area (spin) | none | Whirls the weapon around you three times, Hyperarmored, cutting every foe in reach open (Bleeding). |
-| Shatter the Wicked (`shatter_the_wicked`) | barbarian | blunt | 3 |  | strike shape (slam) | none | Two crushing blows, the second Hyperarmored, that knock the enemy across the floor. |
-| &nbsp;&nbsp;then Shatter the Wicked Second (`shatter_the_wicked_second`) |  | blunt | 1 |  | melee shape (crash) | none | Strikes whatever is close in front of you and leaves the target Staggered. |
-| Shoulder Charge (`shoulder_charge`) | barbarian | blunt | 3 |  | strike shape (rush) | none | Charges forward shoulder-first and stops on contact; contact grants brief extra poise and movement speed. |
-| Skull Cracker (`skull_cracker`) | barbarian | blunt | 3 |  | melee shape (crash) | none | Grabs the enemy's head and brings it down on your knee: a short, brutal hit that leaves them Staggered. |
-| Skull Splitter (`skull_splitter`) | barbarian | blunt | 3 |  | strike shape (rush) | none | Leaps forward into a crushing overhead blow that deals heavy damage and makes the target bleed. |
-| Stomp (`stomp`) | barbarian | blunt | 3 |  | area (quake) | none | Stomps the ground, hitting foes close around you; contact grants brief extra poise and movement speed. |
-| Stone Fling (`stone_fling`) | barbarian | blunt | 3 |  | projectile (boulder) | none | Kicks up a chunk of the floor and punts it at the enemy: a heavy rock that knocks them back. |
-| Suplex Quake (`suplex_quake`) | barbarian | blunt | 3 |  | strike shape (slam) | none | Grabs the enemy, arches back and slams them behind you so hard the floor ripples outward. |
-| &nbsp;&nbsp;then Suplex Quake Slam (`suplex_quake_slam`) |  | blunt | 1 |  | area (shockwave) | none | Hits everything around you and leaves the target Staggered. |
-| Throat Crusher (`throat_crusher`) | barbarian | blunt | 3 |  | strike shape (slam) | none | Grabs the enemy by the throat, lifts them high and smashes them into the floor three times. |
-| &nbsp;&nbsp;then Throat Crusher Smash (`throat_crusher_smash`) |  | blunt | 1 |  | area (quake) | none | Hits everything around you and leaves the target Staggered. |
-| Titan Drop (`titan_drop`) | barbarian | blunt | 3 |  | area (shockwave) | none | Leaps sky-high and crashes down far ahead, Hyperarmored all the way, a crater that staggers everything under it. |
-| Unyielding (`unyielding_gladiator`) | barbarian | blunt | 3 |  | cast only | none | Fights through anything: a short Hyperarmor, then harder hits and a big poise for a while. |
-| War Cry (`war_cry`) | barbarian | blunt | 3 |  | cast only | none | A battle shout that grants extra poise and faster movement for a long while. |
-| War Stomp (`war_stomp`) | barbarian | blunt | 3 |  | area (quake) | none | Stamps the ground so hard everyone around you is thrown off their feet (Staggered). |
-| Whirling Halberd (`whirling_halberd`) | barbarian | slash | 3 |  | area (spin) | none | Spins the halberd around you three times, Hyperarmored, cutting everyone in reach (Bleeding). |
-| Worldbreaker Swing (`worldbreaker_swing`) | barbarian | blunt | 3 |  | area (sweep) | none | A full-body, Hyperarmored swing that sweeps everything in front of you away like a wrecking ball. |
-| Worldsplitter Flail (`worldsplitter_flail`) | barbarian | blunt | 3 |  | area (sweep) | none | Whips the morning star in one huge Hyperarmored arc that sweeps everything ahead away. |
-| Worldtree Spear (`worldtree_spear`) | barbarian | pierce | 3 |  | projectile (spear) | none | A spear thrust so hard it splits the air: a wave of force pierces everything in a line. |
-| Champion's Gambit (`arena_champion`) | gladiator | slash | 3 |  | strike shape (rush) | none | A Hyperarmored lunge that Marks the enemy, then a spin that cuts everything near. |
-| &nbsp;&nbsp;then Champion's Gambit Spin (`arena_champion_spin`) |  | slash | 1 |  | area (spin) | none | Hits everything around you and leaves the target Bleeding. |
-| Crimson Gash (`crimson_gash`) | gladiator | slash | 3 |  | strike shape (arc) | none | A lacerating sweep that cuts several times in quick succession and makes the target bleed. |
-| Crowd's Roar (`crowds_roar`) | gladiator | slash | 3 |  | cast only | none | Plays to the crowd, boosting your attack and movement speed for a long while. |
-| Cyclone Slash (`cyclone_slash`) | gladiator | slash | 3 |  | area (spin) | none | A spinning slash that hits everything in an area around you. |
-| Emperor's Decree (`emperors_decree`) | gladiator | slash | 3 |  | strike shape (rush) | none | A Hyperarmored dash through the whole crowd that Marks every enemy it cuts. |
-| Headsman's Cleave (`headsmans_cleave`) | gladiator | slash | 3 |  | strike shape (arc) | none | Leaps forward into a heavy overhead cleave with strong poise that knocks the target back. |
-| Hurled Hatchet (`hurled_hatchet`) | gladiator | slash | 3 |  | projectile (axe) | none | Throws a hatchet forward as a hard-hitting projectile. |
-| Reaping Hook (`reaping_hook`) | gladiator | slash | 3 |  | strike shape (arc) | none | Hooks the target from long reach with a halberd and yanks them in toward you, making them bleed. |
-| Thumbs Down (`thumbs_down`) | gladiator | slash | 3 |  | strike shape (arc) | none | The crowd decides: a Marked enemy is cut down by a rising cleave and a crushing chop. |
-| &nbsp;&nbsp;then Thumbs Down Chop (`thumbs_down_chop`) |  | slash | 1 |  | strike shape (arc) | none | Strikes whatever is close in front of you and leaves the target Bleeding. |
+| Arena Rush (`arena_rush`) | barbarian | blunt | 3 |  | melee shape (crash) | might_sp_charge | Charges shoulder first, Hyperarmored, and knocks the enemy off balance (Staggered). |
+| Avalanche Charge (`avalanche_charge`) | barbarian | blunt | 3 |  | strike shape (rush) | might_sp_charge | Charges through the whole crowd, Hyperarmored, trampling each foe and leaving a trail of shattered stone. |
+| Bear Charge (`bear_form_charge`) | barbarian | blunt | 3 |  | melee shape (crash) | might_sp_charge | Charges like a grizzly, Hyperarmored, bowling over everything in the way. |
+| Beast Lunge (`spear_lunge_beast`) | barbarian | pierce | 3 |  | strike shape (rush) | might_sp_charge | Lunges like a hunting cat, spear first, and drives the enemy back. |
+| Bloodfang Rend (`bloodfang_rend`) | barbarian | slash | 3 |  | strike shape (arc) | might_sp_slash | Two savage rending cuts, the second a rising tear that opens a deep wound (Bleeding). |
+| &nbsp;&nbsp;then Bloodfang Tear (`bloodfang_rend_tear`) |  | slash | 1 |  | strike shape (arc) | might_sp_slash | Strikes whatever is close in front of you and leaves the target Bleeding. |
+| Bloodsand Maelstrom (`bloodsand_maelstrom`) | barbarian | slash | 3 |  | area (vortex) | might_sp_spin | A walking whirlwind of axe blades, Hyperarmored, that drags foes in and leaves them bleeding. |
+| Boulder Hurl (`boulder_hurl`) | barbarian | blunt | 3 |  | projectile (boulder) | might_sp_throw | Tears a boulder out of the ground and heaves it: slow, huge and crushing through three hits. |
+| Boulder Toss (`boulder_toss`) | barbarian | blunt | 3 |  | projectile (boulder) | might_sp_throw | Heaves a boulder forward as a projectile that makes the target bleed. |
+| Bull Rush (`bull_rush`) | barbarian | blunt | 3 |  | melee shape (crash) | might_sp_charge | Lowers your head and charges, Hyperarmored, flattening whatever stands in the way. |
+| Chain Snap (`chain_snap`) | barbarian | blunt | 3 |  | strike shape (slam) | might_sp_crater | Snaps the flail's chain out at mid range and yanks the enemy into reach. |
+| Colossus Fist (`colossus_fist`) | barbarian | blunt | 3 |  | melee shape (crash) | might_sp_crater | Winds up a single world-ending blow, Hyperarmored, that sends the enemy flying the length of the arena. |
+| Colossus Overhead (`colossus_overhead`) | barbarian | slash | 3 |  | melee shape (crash) | might_sp_crater | A huge overhead chop, Hyperarmored, that splits the floor in front of you. |
+| Crowd Pleaser (`crowd_pleaser`) | barbarian | blunt | 3 |  | cast only | might_sp_stance | Raises your weapon to the crowd and roars: harder hits and steadier footing for a while. |
+| Crusader's Charge (`crusaders_charge`) | barbarian | fire | 3 |  | strike shape (rush) | might_sp_charge | A long Hyperarmored charge that tramples through the line, leaving a trail of holy fire. |
+| Earthquake (`earthquake`) | barbarian | blunt | 3 |  | area (quake) | might_sp_stomp | Shakes the ground in a wide area around you, making everyone it hits bleed. |
+| Earthrender (`earthrender`) | barbarian | blunt | 3 |  | projectile (fissure) | might_sp_throw | Drives the weapon into the ground and rips a crack along the floor that staggers what it crosses. |
+| Executioner Drop (`executioner_drop`) | barbarian | slash | 3 |  | melee shape (crash) | might_sp_crater | Jumps and brings the halberd down from above, Hyperarmored, in a crushing chop. |
+| Ground Slam (`ground_slam`) | barbarian | blunt | 3 |  | strike shape (slam) | might_sp_crater | Lunges forward into a heavy slam with strong poise that knocks the target back. |
+| Gut Cleave (`gut_cleave`) | barbarian | slash | 3 |  | strike shape (arc) | might_sp_slash | A rising cleave that opens a bleeding wound and lifts the enemy off their feet. |
+| Gut Hook (`gut_hook`) | barbarian | slash | 3 |  | strike shape (arc) | might_sp_grab | Hooks the weapon into the enemy and drags them in close, bleeding, for the next blow. |
+| Hammer of Faith (`hammer_of_faith`) | barbarian | blunt | 3 |  | area (quake) | might_sp_crater | Leaps and brings the morning star down far ahead, Hyperarmored, a crater that staggers everyone. |
+| Heartwood Slam (`heartwood_slam`) | barbarian | nature | 3 |  | area (thorns) | might_sp_crater | Leaps and slams the club down far ahead, Hyperarmored: roots erupt around the crater (Rooted). |
+| Iron Gut (`iron_gut`) | barbarian | blunt | 3 |  | area (roar) | might_sp_stomp | Plants your feet and flexes: a long Hyperarmor stance that ends in a roar pushing everyone back. |
+| Iron March (`iron_march`) | barbarian | blunt | 3 |  | melee shape (crash) | might_sp_charge | Marches forward behind the flail, Hyperarmored, and smashes whoever stands in the way. |
+| Iron Skin (`iron_skin`) | barbarian | blunt | 3 |  | cast only | might_sp_stance | Hardens your body, granting a large poise boost for about ten seconds so attacks don't make you flinch. |
+| Juggernaut (`juggernaut`) | barbarian | blunt | 3 |  | cast only | might_sp_stance | Becomes unstoppable: for a while you take hits without flinching and hit harder. |
+| Leap Slam (`leap_slam`) | barbarian | blunt | 3 |  | area (quake) | might_sp_crater | Leaps forward and slams down, hitting an area around the landing spot and staggering foes (slowed movement and actions). |
+| Mauling Frenzy (`mauling_frenzy`) | barbarian | blunt | 3 |  | strike shape (slam) | might_sp_crater | A savage flurry of club blows, Hyperarmored, the last one sending the enemy flying. |
+| &nbsp;&nbsp;then Mauling Frenzy Finish (`mauling_frenzy_finish`) |  | blunt | 1 |  | melee shape (crash) | might_sp_crater | Strikes whatever is close in front of you. |
+| Morning Star Crush (`morning_star_crush`) | barbarian | blunt | 3 |  | area (quake) | might_sp_crater | A two-handed overhead crush, Hyperarmored, that staggers everything under it. |
+| Mountain Shove (`mountain_shove`) | barbarian | blunt | 3 |  | melee shape (crash) | might_sp_crater | A two-handed shove that launches the enemy across the floor into a wall. |
+| Oak Bash (`oak_bash`) | barbarian | blunt | 3 |  | melee shape (crash) | might_sp_crater | A heavy, Hyperarmored swing of the club that knocks the enemy off balance (Staggered). |
+| Piledriver (`piledriver`) | barbarian | blunt | 3 |  | strike shape (slam) | might_sp_grab | Seizes the enemy, leaps and spikes them head-first into the floor, a shockwave knocking everyone near away. |
+| &nbsp;&nbsp;then Piledriver Spike (`piledriver_spike`) |  | blunt | 1 |  | area (quake) | might_sp_grab | Hits everything around you and leaves the target Staggered. |
+| Primal Roar (`primal_roar`) | barbarian | blunt | 3 |  | area (roar) | might_sp_stomp | Roars like a beast, Hyperarmored: everyone near is thrown back and Staggered. |
+| Reaver Spin (`reaver_spin`) | barbarian | slash | 3 |  | area (spin) | might_sp_spin | Whirls the weapon around you three times, Hyperarmored, cutting every foe in reach open (Bleeding). |
+| Shatter the Wicked (`shatter_the_wicked`) | barbarian | blunt | 3 |  | strike shape (slam) | might_sp_crater | Two crushing blows, the second Hyperarmored, that knock the enemy across the floor. |
+| &nbsp;&nbsp;then Shatter the Wicked Second (`shatter_the_wicked_second`) |  | blunt | 1 |  | melee shape (crash) | might_sp_crater | Strikes whatever is close in front of you and leaves the target Staggered. |
+| Shoulder Charge (`shoulder_charge`) | barbarian | blunt | 3 |  | strike shape (rush) | might_sp_charge | Charges forward shoulder-first and stops on contact; contact grants brief extra poise and movement speed. |
+| Skull Cracker (`skull_cracker`) | barbarian | blunt | 3 |  | melee shape (crash) | might_sp_crater | Grabs the enemy's head and brings it down on your knee: a short, brutal hit that leaves them Staggered. |
+| Skull Splitter (`skull_splitter`) | barbarian | blunt | 3 |  | strike shape (rush) | might_sp_charge | Leaps forward into a crushing overhead blow that deals heavy damage and makes the target bleed. |
+| Stomp (`stomp`) | barbarian | blunt | 3 |  | area (quake) | might_sp_stomp | Stomps the ground, hitting foes close around you; contact grants brief extra poise and movement speed. |
+| Stone Fling (`stone_fling`) | barbarian | blunt | 3 |  | projectile (boulder) | might_sp_throw | Kicks up a chunk of the floor and punts it at the enemy: a heavy rock that knocks them back. |
+| Suplex Quake (`suplex_quake`) | barbarian | blunt | 3 |  | strike shape (slam) | might_sp_grab | Grabs the enemy, arches back and slams them behind you so hard the floor ripples outward. |
+| &nbsp;&nbsp;then Suplex Quake Slam (`suplex_quake_slam`) |  | blunt | 1 |  | area (shockwave) | might_sp_grab | Hits everything around you and leaves the target Staggered. |
+| Throat Crusher (`throat_crusher`) | barbarian | blunt | 3 |  | strike shape (slam) | might_sp_grab | Grabs the enemy by the throat, lifts them high and smashes them into the floor three times. |
+| &nbsp;&nbsp;then Throat Crusher Smash (`throat_crusher_smash`) |  | blunt | 1 |  | area (quake) | might_sp_grab | Hits everything around you and leaves the target Staggered. |
+| Titan Drop (`titan_drop`) | barbarian | blunt | 3 |  | area (shockwave) | might_sp_crater | Leaps sky-high and crashes down far ahead, Hyperarmored all the way, a crater that staggers everything under it. |
+| Unyielding (`unyielding_gladiator`) | barbarian | blunt | 3 |  | cast only | might_sp_stance | Fights through anything: a short Hyperarmor, then harder hits and a big poise for a while. |
+| War Cry (`war_cry`) | barbarian | blunt | 3 |  | cast only | might_sp_stance | A battle shout that grants extra poise and faster movement for a long while. |
+| War Stomp (`war_stomp`) | barbarian | blunt | 3 |  | area (quake) | might_sp_stomp | Stamps the ground so hard everyone around you is thrown off their feet (Staggered). |
+| Whirling Halberd (`whirling_halberd`) | barbarian | slash | 3 |  | area (spin) | might_sp_spin | Spins the halberd around you three times, Hyperarmored, cutting everyone in reach (Bleeding). |
+| Worldbreaker Swing (`worldbreaker_swing`) | barbarian | blunt | 3 |  | area (sweep) | might_sp_slash | A full-body, Hyperarmored swing that sweeps everything in front of you away like a wrecking ball. |
+| Worldsplitter Flail (`worldsplitter_flail`) | barbarian | blunt | 3 |  | area (sweep) | might_sp_slash | Whips the morning star in one huge Hyperarmored arc that sweeps everything ahead away. |
+| Worldtree Spear (`worldtree_spear`) | barbarian | pierce | 3 |  | projectile (spear) | might_sp_throw | A spear thrust so hard it splits the air: a wave of force pierces everything in a line. |
+| Champion's Gambit (`arena_champion`) | gladiator | slash | 3 |  | strike shape (rush) | might_sp_charge | A Hyperarmored lunge that Marks the enemy, then a spin that cuts everything near. |
+| &nbsp;&nbsp;then Champion's Gambit Spin (`arena_champion_spin`) |  | slash | 1 |  | area (spin) | might_sp_charge | Hits everything around you and leaves the target Bleeding. |
+| Crimson Gash (`crimson_gash`) | gladiator | slash | 3 |  | strike shape (arc) | might_sp_slash | A lacerating sweep that cuts several times in quick succession and makes the target bleed. |
+| Crowd's Roar (`crowds_roar`) | gladiator | slash | 3 |  | cast only | might_sp_stance | Plays to the crowd, boosting your attack and movement speed for a long while. |
+| Cyclone Slash (`cyclone_slash`) | gladiator | slash | 3 |  | area (spin) | might_sp_spin | A spinning slash that hits everything in an area around you. |
+| Emperor's Decree (`emperors_decree`) | gladiator | slash | 3 |  | strike shape (rush) | might_sp_charge | A Hyperarmored dash through the whole crowd that Marks every enemy it cuts. |
+| Headsman's Cleave (`headsmans_cleave`) | gladiator | slash | 3 |  | strike shape (arc) | might_sp_slash | Leaps forward into a heavy overhead cleave with strong poise that knocks the target back. |
+| Hurled Hatchet (`hurled_hatchet`) | gladiator | slash | 3 |  | projectile (axe) | might_sp_throw | Throws a hatchet forward as a hard-hitting projectile. |
+| Reaping Hook (`reaping_hook`) | gladiator | slash | 3 |  | strike shape (arc) | might_sp_grab | Hooks the target from long reach with a halberd and yanks them in toward you, making them bleed. |
+| Thumbs Down (`thumbs_down`) | gladiator | slash | 3 |  | strike shape (arc) | might_sp_slash | The crowd decides: a Marked enemy is cut down by a rising cleave and a crushing chop. |
+| &nbsp;&nbsp;then Thumbs Down Chop (`thumbs_down_chop`) |  | slash | 1 |  | strike shape (arc) | might_sp_slash | Strikes whatever is close in front of you and leaves the target Bleeding. |
 
 ## Arcane: Wizard and Scholar (`stages/group_arcane.gd`)
 
@@ -232,69 +232,69 @@ Follow-ups: 83.
 
 | Skill | Archetype | Element | Rung | Bars | Drawn today | Stage | What it does |
 |---|---|---|---|---|---|---|---|
-| Arcane Beam (`arcane_beam`) | wizard | arcane | 3 |  | projectile (beam) | none | Fires a short arcane beam that hits several times in quick succession and roots the target. |
-| Arcane Bolt (`arcane_bolt`) | wizard | arcane | 3 |  | projectile (orb) | none | A quick bolt of raw arcane force that flies the length of the arena. |
-| Arcane Funnels (`arcane_funnels`) | wizard | arcane | 3 |  | projectile (spark) | none | Six arcane funnels spin up around you and keep cutting everything near for four seconds. |
-| Arcane Lance (`arcane_lance`) | wizard | arcane | 3 |  | projectile (spear) | none | Throws a piercing lance of arcane energy that travels forward and can hit twice. |
-| Arcane Nova (`arcane_nova`) | wizard | arcane | 3 |  | area (nova) | none | A burst of arcane energy all around you, invulnerable as it starts, that roots anyone it hits in place. |
-| Arcane Orb (`arcane_orb`) | wizard | arcane | 3 |  | projectile (orb) | none | Launches a slow arcane orb that drifts forward and hits up to three times; contact briefly makes your Skills cheaper. |
-| Arcane Rune (`arcane_rune`) | wizard | arcane | 3 |  | projectile (rune) | none | Places an arcane rune on the ground ahead that lingers for a couple of seconds and roots whoever steps on it. |
-| Black Frost (`black_frost`) | wizard | ice | 3 |  | area (frost) | none | A ring of black frost bursts around you, untouchable as it starts, and Slows everyone it touches. |
-| Black Hole (`black_hole`) | wizard | arcane | 3 |  | projectile (rune) | none | Tears a black hole open on the nearest enemy: for four seconds it drags in and crushes everything around it. |
-| Blink (`blink`) | wizard | arcane | 3 |  | strike shape (rush) | none | Teleports a long way forward, invulnerable and passing through enemies, then makes your Skills cheaper for several seconds. |
-| Blink Nova (`blink_nova`) | wizard | arcane | 3 |  | strike shape (rush) | none | Steps through space a short way forward and bursts in a nova of force on arrival. |
-| &nbsp;&nbsp;then Blink Nova Burst (`blink_nova_nova`) |  | arcane | 1 |  | area (nova) | none | Hits everything around you. |
-| Bramble Snare (`bramble_snare`) | wizard | nature | 3 |  | projectile (thorns) | none | Brambles burst from the ground at the nearest enemy and hold them fast (Rooted). |
-| Chain Lightning (`chain_lightning`) | wizard | lightning | 3 |  | projectile (spark) | none | A crackling bolt that pierces every enemy in a line and pins them for a moment (Rooted). |
-| Ember Motes (`ember_motes`) | wizard | fire | 3 |  | projectile (fireball) | none | Three embers spring up and circle you for a few seconds, burning whoever comes close. |
-| Erratum (`erratum`) | wizard | arcane | 3 |  | projectile (rune) | none | Strikes out a line of the world: the floor around the nearest enemy warps for four seconds, Slowing and tearing. |
-| Flame Stride (`flame_stride`) | wizard | fire | 3 |  | strike shape (rush) | none | Glides forward on a carpet of fire that keeps burning behind you. |
-| Force Push (`force_push`) | wizard | arcane | 3 |  | projectile (crescent) | none | Thrusts a wall of force out of your palm that blows the enemy across the arena. |
-| Frost Circle (`frost_circle`) | wizard | ice | 3 |  | projectile (rune) | none | Draws a ring of frost on the nearest enemy that stays a few seconds, Slowing all who stand in it. |
-| Glacier Spikes (`glacier_spikes`) | wizard | ice | 3 |  | projectile (crawl_rune) | none | A line of ice spikes erupts along the floor ahead, one after another, freezing what they catch (Rooted). |
-| Gravity Well (`gravity_well`) | wizard | arcane | 3 |  | projectile (rune) | none | Opens a small black hole on the nearest enemy that pulls everyone around it inward for two seconds. |
-| Hunting Owl (`hunting_owl`) | wizard | arcane | 3 |  | projectile (orb) | none | An owl of starlight steps out of the book and hunts the nearest enemy, striking from above. |
-| Ink Bolt (`ink_bolt`) | wizard | arcane | 3 |  | projectile (orb) | none | A bolt of living ink that splashes on the enemy and Slows them. |
-| Lexicon Storm (`lexicon_storm`) | wizard | arcane | 3 |  | projectile (glyph) | none | Every page tears loose and swirls around you for five seconds, a razor storm of words. |
-| Magic Missile (`magic_missile`) | wizard | arcane | 3 |  | projectile (missile) | none | Fires a very fast arcane bolt that roots the target; contact briefly makes your Skills cheaper. |
-| Mana Surge (`mana_surge`) | wizard | arcane | 3 |  | cast only | none | Channels mana to make your Skills much cheaper for about ten seconds. |
-| Meteor Shower (`meteor_shower`) | wizard | fire | 3 |  | projectile (meteor) | none | Calls small meteors down on the nearest enemy for three seconds, burning everything in the area. |
-| Mist Veil (`mist_veil`) | wizard | ice | 3 |  | projectile (flames) | none | A thick freezing mist sits on the nearest enemy for four seconds: everyone inside is cut and Slowed. |
-| Nightmare Cat (`nightmare_cat`) | wizard | arcane | 3 |  | projectile (orb) | none | A great shadow panther pounces on the nearest enemy and mauls them; its bites Poison. |
-| Orbital Shards (`orbital_shards`) | wizard | ice | 3 |  | projectile (shard) | none | Four shards of ice wheel around you in a wide ring, cutting and Slowing what they pass. |
-| Overgrowth (`overgrowth`) | wizard | nature | 3 |  | projectile (thorns) | none | The floor around the nearest enemy bursts into a thicket for five seconds that roots and poisons everyone in it. |
-| Owl Flight (`parliament_flight`) | wizard | arcane | 3 |  | projectile (orb) | none | Two starlight owls glide out and hunt the nearest enemies for six seconds. |
-| Page Wisp (`page_wisp`) | wizard | arcane | 3 |  | projectile (orb) | none | A torn page folds itself into a wisp that circles you for four seconds and burns whoever comes near. |
-| Phoenix (`phoenix_familiar`) | wizard | fire | 3 |  | projectile (orb) | none | Conjures a phoenix that circles you and dives at whatever comes near, burning it. |
-| Prism Lance (`prism_lance`) | wizard | arcane | 3 |  | projectile (beam) | none | A thick ray of every color sweeps the arena, hitting four times and hurling the enemy back. |
-| Repulse (`repulse`) | wizard | arcane | 3 |  | area (nova) | none | A burst all around you that pushes enemies away; used for creating space rather than damage. |
-| Salamander (`salamander`) | wizard | fire | 3 |  | projectile (orb) | none | Summons a fire salamander that scurries after the nearest enemy, setting them Burning with every bite. |
-| Serpent Coil (`serpent_coil`) | wizard | nature | 3 |  | projectile (orb) | none | A spirit serpent glides after the nearest enemy, coils around them and holds them fast (Rooted). |
-| Shadow Cat (`shadow_cat`) | wizard | arcane | 3 |  | projectile (orb) | none | A cat made of shadow slips out of your cloak and claws at the nearest enemy, fast and relentless. |
-| Spark (`spark`) | wizard | arcane | 3 |  | projectile (spark) | none | Flicks a very fast, short-range spark that chills the target, slowing its movement and actions. |
-| Spell Card (`spell_card`) | wizard | arcane | 3 |  | projectile (glyph) | none | Flings a spell card that blooms into a spiral of seven glyph bullets in front of you. |
-| Spirit Grizzly (`grizzly_familiar`) | wizard | nature | 3 |  | projectile (orb) | none | Calls a great spirit bear that lumbers after the nearest enemy and mauls them, slow and heavy. |
-| Spirit Owl (`spirit_owl`) | wizard | arcane | 3 |  | projectile (orb) | none | Calls an owl of starlight that hunts the nearest enemy on its own for a while, diving at them again and again. |
-| Storm Crow (`storm_crow`) | wizard | lightning | 3 |  | projectile (orb) | none | A crow of lightning that dives at the nearest foe over and over, pinning them with each strike (Rooted). |
-| Storm of Leaves (`storm_of_leaves`) | wizard | nature | 3 |  | projectile (pillar) | none | A whirling storm of razor leaves stays on the nearest enemy for three seconds, cutting everything inside. |
-| Swarm of Wasps (`swarm_of_wasps`) | wizard | nature | 3 |  | projectile (spark) | none | A cloud of wasps that orbits you for four seconds, stinging and Poisoning whoever comes close. |
-| Thorn Carpet (`thorn_carpet`) | wizard | nature | 3 |  | strike shape (rush) | none | Bounds forward on a carpet of thorns that stays behind you, Poisoning whoever crosses it. |
-| Thunder Dome (`thunder_dome`) | wizard | lightning | 3 |  | projectile (lightning) | none | A dome of lightning stays around the nearest enemy for three seconds, shocking and pinning everyone inside. |
-| Umbral Step (`umbral_step`) | wizard | arcane | 3 |  | strike shape (rush) | none | Sinks into the floor and rises far ahead, untouchable, leaving a pool of shadow that Slows whoever steps in. |
-| Vine Whip (`vine_whip`) | wizard | nature | 3 |  | projectile (vine) | none | A long vine lashes out, wraps the enemy, drags them in and holds them (Rooted). |
-| Viper Nest (`viper_nest`) | wizard | nature | 3 |  | projectile (orb) | none | Two shadow serpents slither out after the nearest enemies, biting and Poisoning for six seconds. |
-| Wildcat (`wildcat`) | wizard | nature | 3 |  | projectile (orb) | none | A spectral wildcat pounces on the nearest enemy and claws at them fast, leaving them Bleeding. |
-| Wolf Companion (`wolf_companion`) | wizard | nature | 3 |  | projectile (orb) | none | Calls a spirit wolf that runs down the nearest enemy and bites again and again for a while. |
-| Chapter and Verse (`chapter_and_verse`) | scholar | sacred | 3 |  | area (nova) | none | A burst of scripture shoves everyone back, mends you, and a little wisp stays to guard you. |
-| &nbsp;&nbsp;then Chapter and Verse Wisp (`chapter_and_verse_wisp`) |  | arcane | 1 |  | projectile (orb) | none | Sends out a familiar that fights on its own. |
-| Circle of Warding (`circle_of_warding`) | scholar | holy | 3 |  | projectile (rune) | none | Draws a protective circle around you that hits nearby enemies several times; hitting with it grants a few seconds of extra poise. |
-| Creeping Sigil (`creeping_sigil`) | scholar | arcane | 3 |  | projectile (crawl_rune) | none | Sends out a slow sigil that crawls along the ground for a long time, hitting up to twice. |
-| Familiar Tome (`familiar_tome`) | scholar | sacred | 3 |  | projectile (orb) | none | The book itself flies off your hand and orbits you for six seconds, snapping at foes and mending you when it hits. |
-| Glyph Bolt (`glyph_bolt`) | scholar | arcane | 3 |  | projectile (glyph) | none | Shoots a fast runic bolt that hits twice and sets the target burning. |
-| Grand Grimoire (`grand_grimoire`) | scholar | arcane | 3 |  | cast only | none | Opens the grimoire's last chapter: faster casts, cheaper Skills and a little more on every hit for a while. |
-| Inscribed Ward (`inscribed_ward`) | scholar | holy | 3 |  | area (rune_ring) | none | Releases a ward around you that pushes enemies away and roots them, while giving you extra poise for about 16 seconds. |
-| Margin Notes (`margin_notes`) | scholar | arcane | 3 |  | strike shape (rush) | none | Scribbles in the air: a line of glowing glyphs stays where you walked, burning whoever crosses them. |
-| Sacred Rune (`sacred_rune`) | scholar | holy | 3 |  | projectile (rune) | none | Places a rune on the ground ahead that lingers for a few seconds; an enemy who touches it is knocked back and rooted. |
+| Arcane Beam (`arcane_beam`) | wizard | arcane | 3 |  | projectile (beam) | arcane_sp_bolt | Fires a short arcane beam that hits several times in quick succession and roots the target. |
+| Arcane Bolt (`arcane_bolt`) | wizard | arcane | 3 |  | projectile (orb) | arcane_sp_bolt | A quick bolt of raw arcane force that flies the length of the arena. |
+| Arcane Funnels (`arcane_funnels`) | wizard | arcane | 3 |  | projectile (spark) | arcane_sp_orbit | Six arcane funnels spin up around you and keep cutting everything near for four seconds. |
+| Arcane Lance (`arcane_lance`) | wizard | arcane | 3 |  | projectile (spear) | arcane_sp_bolt | Throws a piercing lance of arcane energy that travels forward and can hit twice. |
+| Arcane Nova (`arcane_nova`) | wizard | arcane | 3 |  | area (nova) | arcane_sp_burst | A burst of arcane energy all around you, invulnerable as it starts, that roots anyone it hits in place. |
+| Arcane Orb (`arcane_orb`) | wizard | arcane | 3 |  | projectile (orb) | arcane_sp_bolt | Launches a slow arcane orb that drifts forward and hits up to three times; contact briefly makes your Skills cheaper. |
+| Arcane Rune (`arcane_rune`) | wizard | arcane | 3 |  | projectile (rune) | arcane_sp_seal | Places an arcane rune on the ground ahead that lingers for a couple of seconds and roots whoever steps on it. |
+| Black Frost (`black_frost`) | wizard | ice | 3 |  | area (frost) | arcane_sp_burst | A ring of black frost bursts around you, untouchable as it starts, and Slows everyone it touches. |
+| Black Hole (`black_hole`) | wizard | arcane | 3 |  | projectile (rune) | arcane_sp_field | Tears a black hole open on the nearest enemy: for four seconds it drags in and crushes everything around it. |
+| Blink (`blink`) | wizard | arcane | 3 |  | strike shape (rush) | arcane_sp_step | Teleports a long way forward, invulnerable and passing through enemies, then makes your Skills cheaper for several seconds. |
+| Blink Nova (`blink_nova`) | wizard | arcane | 3 |  | strike shape (rush) | arcane_sp_step | Steps through space a short way forward and bursts in a nova of force on arrival. |
+| &nbsp;&nbsp;then Blink Nova Burst (`blink_nova_nova`) |  | arcane | 1 |  | area (nova) | arcane_sp_step | Hits everything around you. |
+| Bramble Snare (`bramble_snare`) | wizard | nature | 3 |  | projectile (thorns) | arcane_sp_growth | Brambles burst from the ground at the nearest enemy and hold them fast (Rooted). |
+| Chain Lightning (`chain_lightning`) | wizard | lightning | 3 |  | projectile (spark) | arcane_sp_bolt | A crackling bolt that pierces every enemy in a line and pins them for a moment (Rooted). |
+| Ember Motes (`ember_motes`) | wizard | fire | 3 |  | projectile (fireball) | arcane_sp_orbit | Three embers spring up and circle you for a few seconds, burning whoever comes close. |
+| Erratum (`erratum`) | wizard | arcane | 3 |  | projectile (rune) | arcane_sp_seal | Strikes out a line of the world: the floor around the nearest enemy warps for four seconds, Slowing and tearing. |
+| Flame Stride (`flame_stride`) | wizard | fire | 3 |  | strike shape (rush) | arcane_sp_step | Glides forward on a carpet of fire that keeps burning behind you. |
+| Force Push (`force_push`) | wizard | arcane | 3 |  | projectile (crescent) | arcane_sp_bolt | Thrusts a wall of force out of your palm that blows the enemy across the arena. |
+| Frost Circle (`frost_circle`) | wizard | ice | 3 |  | projectile (rune) | arcane_sp_seal | Draws a ring of frost on the nearest enemy that stays a few seconds, Slowing all who stand in it. |
+| Glacier Spikes (`glacier_spikes`) | wizard | ice | 3 |  | projectile (crawl_rune) | arcane_sp_growth | A line of ice spikes erupts along the floor ahead, one after another, freezing what they catch (Rooted). |
+| Gravity Well (`gravity_well`) | wizard | arcane | 3 |  | projectile (rune) | arcane_sp_field | Opens a small black hole on the nearest enemy that pulls everyone around it inward for two seconds. |
+| Hunting Owl (`hunting_owl`) | wizard | arcane | 3 |  | projectile (orb) | arcane_sp_beast | An owl of starlight steps out of the book and hunts the nearest enemy, striking from above. |
+| Ink Bolt (`ink_bolt`) | wizard | arcane | 3 |  | projectile (orb) | arcane_sp_bolt | A bolt of living ink that splashes on the enemy and Slows them. |
+| Lexicon Storm (`lexicon_storm`) | wizard | arcane | 3 |  | projectile (glyph) | arcane_sp_orbit | Every page tears loose and swirls around you for five seconds, a razor storm of words. |
+| Magic Missile (`magic_missile`) | wizard | arcane | 3 |  | projectile (missile) | arcane_sp_bolt | Fires a very fast arcane bolt that roots the target; contact briefly makes your Skills cheaper. |
+| Mana Surge (`mana_surge`) | wizard | arcane | 3 |  | cast only | arcane_sp_aura | Channels mana to make your Skills much cheaper for about ten seconds. |
+| Meteor Shower (`meteor_shower`) | wizard | fire | 3 |  | projectile (meteor) | arcane_sp_field | Calls small meteors down on the nearest enemy for three seconds, burning everything in the area. |
+| Mist Veil (`mist_veil`) | wizard | ice | 3 |  | projectile (flames) | arcane_sp_field | A thick freezing mist sits on the nearest enemy for four seconds: everyone inside is cut and Slowed. |
+| Nightmare Cat (`nightmare_cat`) | wizard | arcane | 3 |  | projectile (orb) | arcane_sp_beast | A great shadow panther pounces on the nearest enemy and mauls them; its bites Poison. |
+| Orbital Shards (`orbital_shards`) | wizard | ice | 3 |  | projectile (shard) | arcane_sp_orbit | Four shards of ice wheel around you in a wide ring, cutting and Slowing what they pass. |
+| Overgrowth (`overgrowth`) | wizard | nature | 3 |  | projectile (thorns) | arcane_sp_growth | The floor around the nearest enemy bursts into a thicket for five seconds that roots and poisons everyone in it. |
+| Owl Flight (`parliament_flight`) | wizard | arcane | 3 |  | projectile (orb) | arcane_sp_beast | Two starlight owls glide out and hunt the nearest enemies for six seconds. |
+| Page Wisp (`page_wisp`) | wizard | arcane | 3 |  | projectile (orb) | arcane_sp_orbit | A torn page folds itself into a wisp that circles you for four seconds and burns whoever comes near. |
+| Phoenix (`phoenix_familiar`) | wizard | fire | 3 |  | projectile (orb) | arcane_sp_beast | Conjures a phoenix that circles you and dives at whatever comes near, burning it. |
+| Prism Lance (`prism_lance`) | wizard | arcane | 3 |  | projectile (beam) | arcane_sp_bolt | A thick ray of every color sweeps the arena, hitting four times and hurling the enemy back. |
+| Repulse (`repulse`) | wizard | arcane | 3 |  | area (nova) | arcane_sp_burst | A burst all around you that pushes enemies away; used for creating space rather than damage. |
+| Salamander (`salamander`) | wizard | fire | 3 |  | projectile (orb) | arcane_sp_beast | Summons a fire salamander that scurries after the nearest enemy, setting them Burning with every bite. |
+| Serpent Coil (`serpent_coil`) | wizard | nature | 3 |  | projectile (orb) | arcane_sp_beast | A spirit serpent glides after the nearest enemy, coils around them and holds them fast (Rooted). |
+| Shadow Cat (`shadow_cat`) | wizard | arcane | 3 |  | projectile (orb) | arcane_sp_beast | A cat made of shadow slips out of your cloak and claws at the nearest enemy, fast and relentless. |
+| Spark (`spark`) | wizard | arcane | 3 |  | projectile (spark) | arcane_sp_bolt | Flicks a very fast, short-range spark that chills the target, slowing its movement and actions. |
+| Spell Card (`spell_card`) | wizard | arcane | 3 |  | projectile (glyph) | arcane_sp_bolt | Flings a spell card that blooms into a spiral of seven glyph bullets in front of you. |
+| Spirit Grizzly (`grizzly_familiar`) | wizard | nature | 3 |  | projectile (orb) | arcane_sp_beast | Calls a great spirit bear that lumbers after the nearest enemy and mauls them, slow and heavy. |
+| Spirit Owl (`spirit_owl`) | wizard | arcane | 3 |  | projectile (orb) | arcane_sp_beast | Calls an owl of starlight that hunts the nearest enemy on its own for a while, diving at them again and again. |
+| Storm Crow (`storm_crow`) | wizard | lightning | 3 |  | projectile (orb) | arcane_sp_beast | A crow of lightning that dives at the nearest foe over and over, pinning them with each strike (Rooted). |
+| Storm of Leaves (`storm_of_leaves`) | wizard | nature | 3 |  | projectile (pillar) | arcane_sp_growth | A whirling storm of razor leaves stays on the nearest enemy for three seconds, cutting everything inside. |
+| Swarm of Wasps (`swarm_of_wasps`) | wizard | nature | 3 |  | projectile (spark) | arcane_sp_orbit | A cloud of wasps that orbits you for four seconds, stinging and Poisoning whoever comes close. |
+| Thorn Carpet (`thorn_carpet`) | wizard | nature | 3 |  | strike shape (rush) | arcane_sp_step | Bounds forward on a carpet of thorns that stays behind you, Poisoning whoever crosses it. |
+| Thunder Dome (`thunder_dome`) | wizard | lightning | 3 |  | projectile (lightning) | arcane_sp_field | A dome of lightning stays around the nearest enemy for three seconds, shocking and pinning everyone inside. |
+| Umbral Step (`umbral_step`) | wizard | arcane | 3 |  | strike shape (rush) | arcane_sp_step | Sinks into the floor and rises far ahead, untouchable, leaving a pool of shadow that Slows whoever steps in. |
+| Vine Whip (`vine_whip`) | wizard | nature | 3 |  | projectile (vine) | arcane_sp_bolt | A long vine lashes out, wraps the enemy, drags them in and holds them (Rooted). |
+| Viper Nest (`viper_nest`) | wizard | nature | 3 |  | projectile (orb) | arcane_sp_beast | Two shadow serpents slither out after the nearest enemies, biting and Poisoning for six seconds. |
+| Wildcat (`wildcat`) | wizard | nature | 3 |  | projectile (orb) | arcane_sp_beast | A spectral wildcat pounces on the nearest enemy and claws at them fast, leaving them Bleeding. |
+| Wolf Companion (`wolf_companion`) | wizard | nature | 3 |  | projectile (orb) | arcane_sp_beast | Calls a spirit wolf that runs down the nearest enemy and bites again and again for a while. |
+| Chapter and Verse (`chapter_and_verse`) | scholar | sacred | 3 |  | area (nova) | arcane_sp_burst | A burst of scripture shoves everyone back, mends you, and a little wisp stays to guard you. |
+| &nbsp;&nbsp;then Chapter and Verse Wisp (`chapter_and_verse_wisp`) |  | arcane | 1 |  | projectile (orb) | arcane_sp_burst | Sends out a familiar that fights on its own. |
+| Circle of Warding (`circle_of_warding`) | scholar | holy | 3 |  | projectile (rune) | arcane_sp_seal | Draws a protective circle around you that hits nearby enemies several times; hitting with it grants a few seconds of extra poise. |
+| Creeping Sigil (`creeping_sigil`) | scholar | arcane | 3 |  | projectile (crawl_rune) | arcane_sp_seal | Sends out a slow sigil that crawls along the ground for a long time, hitting up to twice. |
+| Familiar Tome (`familiar_tome`) | scholar | sacred | 3 |  | projectile (orb) | arcane_sp_orbit | The book itself flies off your hand and orbits you for six seconds, snapping at foes and mending you when it hits. |
+| Glyph Bolt (`glyph_bolt`) | scholar | arcane | 3 |  | projectile (glyph) | arcane_sp_bolt | Shoots a fast runic bolt that hits twice and sets the target burning. |
+| Grand Grimoire (`grand_grimoire`) | scholar | arcane | 3 |  | cast only | arcane_sp_aura | Opens the grimoire's last chapter: faster casts, cheaper Skills and a little more on every hit for a while. |
+| Inscribed Ward (`inscribed_ward`) | scholar | holy | 3 |  | area (rune_ring) | arcane_sp_seal | Releases a ward around you that pushes enemies away and roots them, while giving you extra poise for about 16 seconds. |
+| Margin Notes (`margin_notes`) | scholar | arcane | 3 |  | strike shape (rush) | arcane_sp_step | Scribbles in the air: a line of glowing glyphs stays where you walked, burning whoever crosses them. |
+| Sacred Rune (`sacred_rune`) | scholar | holy | 3 |  | projectile (rune) | arcane_sp_seal | Places a rune on the ground ahead that lingers for a few seconds; an enemy who touches it is knocked back and rooted. |
 
 ## Hunt: Ranger and Assassin (`stages/group_hunt.gd`)
 
@@ -370,74 +370,74 @@ Follow-ups: 83.
 
 | Skill | Archetype | Element | Rung | Bars | Drawn today | Stage | What it does |
 |---|---|---|---|---|---|---|---|
-| Afterimage Strike (`afterimage_strike`) | ranger | slash | 3 |  | strike shape (rush) | none | Dashes through the enemy so fast you leave an afterimage, cutting them on the way (Bleeding). |
-| Arrow Rain (`arrow_rain`) | ranger | pierce | 3 |  | projectile (arrow_rain) | none | Rains a volley of arrows on an area well ahead of you, hitting several times. |
-| Assassinate (`assassinate`) | ranger | slash | 3 |  | strike shape (rush) | none | Appears behind the nearest enemy, untouchable, and drives the blade in: a huge hit that Marks for long. |
-| Backflip Shot (`backflip_shot`) | ranger | pierce | 3 |  | projectile (arrow) | none | Backflips out of reach, untouchable, and fires a shot on the way. |
-| Caltrop Ring (`caltrop_ring`) | ranger | slash | 3 |  | projectile (thorns) | none | Scatters caltrops in a ring around you that stay five seconds, Slowing and Marking whoever steps on them. |
-| Chain Sash Lash (`chain_sash`) | ranger | pierce | 3 |  | projectile (chain) | none | Whips the chain sash out at a distance; it wraps the target's legs, roots them and Marks them. |
-| Chakram Storm (`chakram_storm`) | ranger | slash | 3 |  | projectile (chakram) | none | Two chakrams circle you, cutting anything that comes near for four seconds. |
-| Counter Shot (`counter_shot`) | ranger | pierce | 3 |  | projectile (arrow) | none | Twists aside, invulnerable as it starts, and fires a crossbow bolt point-blank that hits hard with knockback, but is punished if it whiffs. |
-| Crane's Hook (`crane_hook`) | ranger | slash | 3 |  | strike shape (arc) | none | Hooks the scythe's blade behind the enemy and yanks them right up to you, Marked. |
-| Crescent Moon Flash (`crescent_moon_flash`) | ranger | ki | 3 |  | area (sweep) | none | Flash steps behind the enemy, untouchable, and three crescents of ki cross where they stood. |
-| Dead Aim (`dead_aim`) | ranger | pierce | 3 |  | projectile (arrow) | none | Aims for one breath and fires a piercing shot across the arena that Marks everything it goes through. |
-| Death Lotus (`death_lotus`) | ranger | slash | 3 |  | area (spin) | none | Spins on one heel and lets knives fly in every direction: whoever they hit is Marked. |
-| Death Sentence (`death_sentence`) | ranger | ki | 3 |  | projectile (clap) | none | Points the scythe at the nearest enemy and passes sentence: a crescent of ki falls on them and Marks them for long. |
-| Disengage (`disengage`) | ranger | pierce | 3 |  | cast only | none | Leaps back out of reach, invulnerable, then boosts your attack and movement speed for about ten seconds. |
-| Eagle Eye (`eagle_eye`) | ranger | pierce | 3 |  | cast only | none | Fixes your eyes on the prey: boosts your attack and movement speed for a long while. |
-| Falcon Dive (`falcon_dive`) | ranger | pierce | 3 |  | strike shape (rush) | none | Leaps over the enemy and stabs down from above, untouchable in the air, landing behind them. |
-| Fan of Blades (`fan_of_blades`) | ranger | slash | 3 |  | projectile (twin_knife) | none | Throws five knives in a wide fan that leave everything they cut Bleeding. |
-| Ghost Feint (`ghost_feint`) | ranger | arcane | 3 |  | cast only | none | A feint that leaves the enemy swinging at nothing: untouchable for a moment, then faster and cheaper for a while. |
-| Ghost Kunai (`ghost_kunai`) | ranger | arcane | 3 |  | projectile (knife) | none | Throws a kunai that splits in flight and pierces everything in a line, Marking them all. |
-| Hamstring Bolt (`hamstring_bolt`) | ranger | pierce | 3 |  | projectile (arrow) | none | A low shot at the legs that Slows the target and Marks it for the party. |
-| Hatchet Toss (`hatchet_toss`) | ranger | slash | 3 |  | projectile (axe) | none | Spins a hatchet at the enemy that Marks it for the crowd. |
-| Heartseeker (`heartseeker`) | ranger | pierce | 3 |  | projectile (arrow) | none | Looses a fast piercing arrow that can hit twice. |
-| Hunter's Mark (`hunters_mark`) | ranger | pierce | 3 |  | projectile (knife) | none | A fast flicked knife that Marks the target: the whole party hits it harder for six seconds. |
-| Hunting Ground (`hunting_ground`) | ranger | slash | 3 |  | strike shape (rush) | none | Scatters caltrops along your dash; the trail stays five seconds, cutting and Slowing whoever crosses it. |
-| Hurricane Throw (`hurricane_throw`) | ranger | slash | 3 |  | projectile (axe) | none | Two spinning axes circle you for four seconds, cutting and Marking anything that comes near. |
-| Izuna Drop (`izuna_drop`) | ranger | slash | 3 |  | strike shape (rush) | none | Blinks onto the enemy, grabs them, spins up into the air and drives them into the floor. |
-| &nbsp;&nbsp;then Izuna Drop Slam (`izuna_drop_drop`) |  | slash | 1 |  | area (quake) | none | Hits everything around you and leaves the target Staggered. |
-| Javelin Pin (`javelin_pin`) | ranger | pierce | 3 |  | projectile (spear) | none | Hurls a javelin that pins the target to the ground (Rooted) and Marks it. |
-| Knifepoint Rush (`knifepoint_rush`) | ranger | pierce | 3 |  | strike shape (rush) | none | Blinks forward blade first, untouchable, slipping through the enemy and cutting as you pass. |
-| Lunge (`lunge`) | ranger | pierce | 3 |  | strike shape (lance) | none | Darts forward and stops on contact, making the target bleed; landing it boosts your attack and movement speed for a while. |
-| Mark for Death (`mark_for_death`) | ranger | pierce | 3 |  | projectile (arrow) | none | A slow, careful shot that pins the target (Rooted) and Marks it deep: the whole party hits it much harder. |
-| Moment of the Hunt (`moment_of_the_hunt`) | ranger | pierce | 3 |  | strike shape (rush) | none | Time slows for you: a dash that Marks the prey deeply and leaves you blindingly fast for a while. |
-| Moon Fang (`moon_fang`) | ranger | ki | 3 |  | projectile (crescent) | none | Swings the scythe so fast the arc flies off as a crescent of ki, cutting through everything in a line. |
-| Pinning Shot (`pinning_shot`) | ranger | pierce | 3 |  | projectile (arrow) | none | Fires a fast arrow that roots the target in place; contact briefly boosts your attack and movement speed. |
-| Poison Cloud (`poison_cloud`) | ranger | nature | 3 |  | projectile (flames) | none | Shoots a gas arrow at the nearest enemy; the cloud stays four seconds, Poisoning and Marking all inside. |
-| Reaper's Waltz (`reapers_waltz`) | ranger | slash | 3 |  | strike shape (rush) | none | Dances through foes spinning the scythe like a wheel, cutting again and again, then a last cut that Marks. |
-| &nbsp;&nbsp;then Reaper's Waltz Mark (`reapers_waltz_mark`) |  | slash | 1 |  | area (sweep) | none | Hits everything around you and leaves the target Staggered. |
-| Retiarius Net (`net_throw`) | ranger | pierce | 3 |  | projectile (chain) | none | Casts a weighted net that tangles the enemy where they stand (Rooted). |
-| Retreating Shot (`retreating_shot`) | ranger | pierce | 3 |  | projectile (arrow) | none | Hops backward while firing a fast arrow, creating space as you shoot. |
-| Rolling Volley (`rolling_volley`) | ranger | pierce | 3 |  | projectile (arrow) | none | Rolls forward through enemies, untouchable, and shoots three times as you come up. |
-| Sand Kick (`sand_kick`) | ranger | blunt | 3 |  | area (gale) | none | Kicks sand in the enemy's eyes and hops back: they're Slowed and Marked. |
-| Scythe Vault (`scythe_vault`) | ranger | slash | 3 |  | strike shape (rush) | none | Pole-vaults forward on the scythe, untouchable in the air, slicing through everyone in the way. |
-| Shadow Step (`hunters_shadow_step`) | ranger | arcane | 3 |  | strike shape (rush) | none | Vanishes and reappears a few steps ahead, untouchable the whole way. |
-| Skirmish Throw (`skirmish_throw`) | ranger | pierce | 3 |  | projectile (knife) | none | Darts forward and flicks a weighted knife as you close in; it staggers the target (slowed movement and actions). |
-| Snap Shot (`snap_shot`) | ranger | pierce | 3 |  | projectile (arrow) | none | Fires a very fast crossbow bolt that makes the target bleed; contact briefly boosts your attack and movement speed. |
-| Snare Wire (`snare_wire`) | ranger | pierce | 3 |  | projectile (chain) | none | Throws a weighted wire that wraps the enemy's legs (Rooted). |
-| Tempest Step (`tempest_step`) | ranger | slash | 3 |  | strike shape (rush) | none | Blinks back and forth through the enemy three times, untouchable, cutting each pass. |
-| &nbsp;&nbsp;then Tempest Step Back (`tempest_step_back`) |  | slash | 1 |  | strike shape (rush) | none | Strikes whatever is close in front of you. |
-| &nbsp;&nbsp;then Tempest Step Last (`tempest_step_back_last`) |  | slash | 1 |  | strike shape (rush) | none | Strikes whatever is close in front of you and leaves the target Bleeding. |
-| Thousand Cuts (`thousand_cuts`) | ranger | slash | 3 |  | strike shape (rush) | none | Vanishes and reappears behind the enemy in a blur of steel: a flurry of cuts, then the Mark. |
-| &nbsp;&nbsp;then Thousand Cuts Mark (`thousand_cuts_mark`) |  | slash | 1 |  | strike shape (arc) | none | Strikes whatever is close in front of you and leaves the target Bleeding. |
-| Thousand Needles (`thousand_needles`) | ranger | pierce | 3 |  | projectile (knife) | none | A blur of needles that hits the target eight times in a heartbeat and Marks it. |
-| Trident Hook (`trident_hook`) | ranger | pierce | 3 |  | projectile (chain) | none | Snags the enemy with a hook on a chain and reels them in for the kill. |
-| Vaulting Shot (`vaulting_shot`) | ranger | pierce | 3 |  | strike shape (rush) | none | Rolls low through the enemy, briefly invulnerable, and shoots into them point-blank as you pass. |
-| Venom Trap (`venom_trap`) | ranger | nature | 3 |  | projectile (thorns) | none | Tosses a trap at the nearest enemy that stays five seconds, Poisoning whoever steps in it. |
-| Viper Knife (`viper_knife`) | ranger | nature | 3 |  | projectile (knife) | none | A flick of a venom-coated knife that Poisons and Marks whoever it hits. |
-| Volley of Axes (`volley_of_axes`) | ranger | slash | 3 |  | projectile (axe) | none | Throws three axes in a spread that cut everything they cross (Bleeding). |
-| Wire Trap (`wire_trap`) | ranger | pierce | 3 |  | projectile (thorns) | none | Strings razor wire at the nearest enemy's feet for four seconds: whoever crosses it bleeds and is Marked. |
-| Frost Crescent (`frost_crescent`) | assassin | ice | 3 |  | projectile (crescent) | none | Hurls a crescent of frost that hits twice and chills the target, slowing their movement and actions. |
-| Hoarfrost Sigil (`hoarfrost_sigil`) | assassin | ice | 3 |  | projectile (rune) | none | Places a frost sigil a short way ahead that chills whoever touches it; a hit briefly speeds up your movement and attacks. |
-| Kunai Rain (`kunai_rain`) | assassin | pierce | 3 |  | projectile (arrow_rain) | none | Leaps up and fans a rain of kunai down on the nearest enemy, Marking them; shadow lingers where they fall. |
-| Night Incarnate (`night_incarnate`) | assassin | arcane | 3 |  | cast only | none | Becomes the night itself: untouchable for a moment, then much faster on your feet and cheaper to fight. |
-| Raven Scout (`raven_scout`) | assassin | arcane | 3 |  | projectile (orb) | none | A raven circles you for five seconds, then dives at whatever comes near and Marks it. |
-| Rime Knife (`rime_knife`) | assassin | ice | 3 |  | projectile (knife) | none | Throws a very fast, short-range icy knife that chills the target, slowing their movement and actions. |
-| Shadow Clones (`shadow_clones`) | assassin | arcane | 3 |  | projectile (twin_knife) | none | Splits into three shadow clones that circle you for five seconds, slashing whoever comes near and Marking them. |
-| Shadow Step (`shadow_step`) | assassin | arcane | 3 |  | strike shape (rush) | none | Dashes through the enemy while briefly invulnerable, hitting on the way; landing it speeds up your movement and attacks for a while. |
-| Shatter (`shatter`) | assassin | ice | 3 |  | area (frost) | none | Smashes the ground around you, hitting nearby enemies hard, knocking them away and making them bleed. |
-| Wraith Thrust (`wraith_thrust`) | assassin | arcane | 3 |  | strike shape (rush) | none | A long, briefly invulnerable lunging thrust that stops on contact, hits very hard and knocks the target far back. |
+| Afterimage Strike (`afterimage_strike`) | ranger | slash | 3 |  | strike shape (rush) | hunt_sp_dash | Dashes through the enemy so fast you leave an afterimage, cutting them on the way (Bleeding). |
+| Arrow Rain (`arrow_rain`) | ranger | pierce | 3 |  | projectile (arrow_rain) | hunt_sp_trap | Rains a volley of arrows on an area well ahead of you, hitting several times. |
+| Assassinate (`assassinate`) | ranger | slash | 3 |  | strike shape (rush) | hunt_sp_dash | Appears behind the nearest enemy, untouchable, and drives the blade in: a huge hit that Marks for long. |
+| Backflip Shot (`backflip_shot`) | ranger | pierce | 3 |  | projectile (arrow) | hunt_sp_shot | Backflips out of reach, untouchable, and fires a shot on the way. |
+| Caltrop Ring (`caltrop_ring`) | ranger | slash | 3 |  | projectile (thorns) | hunt_sp_trap | Scatters caltrops in a ring around you that stay five seconds, Slowing and Marking whoever steps on them. |
+| Chain Sash Lash (`chain_sash`) | ranger | pierce | 3 |  | projectile (chain) | hunt_sp_bind | Whips the chain sash out at a distance; it wraps the target's legs, roots them and Marks them. |
+| Chakram Storm (`chakram_storm`) | ranger | slash | 3 |  | projectile (chakram) | hunt_sp_orbit | Two chakrams circle you, cutting anything that comes near for four seconds. |
+| Counter Shot (`counter_shot`) | ranger | pierce | 3 |  | projectile (arrow) | hunt_sp_shot | Twists aside, invulnerable as it starts, and fires a crossbow bolt point-blank that hits hard with knockback, but is punished if it whiffs. |
+| Crane's Hook (`crane_hook`) | ranger | slash | 3 |  | strike shape (arc) | hunt_sp_bind | Hooks the scythe's blade behind the enemy and yanks them right up to you, Marked. |
+| Crescent Moon Flash (`crescent_moon_flash`) | ranger | ki | 3 |  | area (sweep) | hunt_sp_crescent | Flash steps behind the enemy, untouchable, and three crescents of ki cross where they stood. |
+| Dead Aim (`dead_aim`) | ranger | pierce | 3 |  | projectile (arrow) | hunt_sp_shot | Aims for one breath and fires a piercing shot across the arena that Marks everything it goes through. |
+| Death Lotus (`death_lotus`) | ranger | slash | 3 |  | area (spin) | hunt_sp_throw | Spins on one heel and lets knives fly in every direction: whoever they hit is Marked. |
+| Death Sentence (`death_sentence`) | ranger | ki | 3 |  | projectile (clap) | hunt_sp_crescent | Points the scythe at the nearest enemy and passes sentence: a crescent of ki falls on them and Marks them for long. |
+| Disengage (`disengage`) | ranger | pierce | 3 |  | cast only | hunt_sp_buff | Leaps back out of reach, invulnerable, then boosts your attack and movement speed for about ten seconds. |
+| Eagle Eye (`eagle_eye`) | ranger | pierce | 3 |  | cast only | hunt_sp_buff | Fixes your eyes on the prey: boosts your attack and movement speed for a long while. |
+| Falcon Dive (`falcon_dive`) | ranger | pierce | 3 |  | strike shape (rush) | hunt_sp_dash | Leaps over the enemy and stabs down from above, untouchable in the air, landing behind them. |
+| Fan of Blades (`fan_of_blades`) | ranger | slash | 3 |  | projectile (twin_knife) | hunt_sp_throw | Throws five knives in a wide fan that leave everything they cut Bleeding. |
+| Ghost Feint (`ghost_feint`) | ranger | arcane | 3 |  | cast only | hunt_sp_buff | A feint that leaves the enemy swinging at nothing: untouchable for a moment, then faster and cheaper for a while. |
+| Ghost Kunai (`ghost_kunai`) | ranger | arcane | 3 |  | projectile (knife) | hunt_sp_throw | Throws a kunai that splits in flight and pierces everything in a line, Marking them all. |
+| Hamstring Bolt (`hamstring_bolt`) | ranger | pierce | 3 |  | projectile (arrow) | hunt_sp_shot | A low shot at the legs that Slows the target and Marks it for the party. |
+| Hatchet Toss (`hatchet_toss`) | ranger | slash | 3 |  | projectile (axe) | hunt_sp_throw | Spins a hatchet at the enemy that Marks it for the crowd. |
+| Heartseeker (`heartseeker`) | ranger | pierce | 3 |  | projectile (arrow) | hunt_sp_shot | Looses a fast piercing arrow that can hit twice. |
+| Hunter's Mark (`hunters_mark`) | ranger | pierce | 3 |  | projectile (knife) | hunt_sp_throw | A fast flicked knife that Marks the target: the whole party hits it harder for six seconds. |
+| Hunting Ground (`hunting_ground`) | ranger | slash | 3 |  | strike shape (rush) | hunt_sp_trap | Scatters caltrops along your dash; the trail stays five seconds, cutting and Slowing whoever crosses it. |
+| Hurricane Throw (`hurricane_throw`) | ranger | slash | 3 |  | projectile (axe) | hunt_sp_orbit | Two spinning axes circle you for four seconds, cutting and Marking anything that comes near. |
+| Izuna Drop (`izuna_drop`) | ranger | slash | 3 |  | strike shape (rush) | hunt_sp_dash | Blinks onto the enemy, grabs them, spins up into the air and drives them into the floor. |
+| &nbsp;&nbsp;then Izuna Drop Slam (`izuna_drop_drop`) |  | slash | 1 |  | area (quake) | hunt_sp_dash | Hits everything around you and leaves the target Staggered. |
+| Javelin Pin (`javelin_pin`) | ranger | pierce | 3 |  | projectile (spear) | hunt_sp_bind | Hurls a javelin that pins the target to the ground (Rooted) and Marks it. |
+| Knifepoint Rush (`knifepoint_rush`) | ranger | pierce | 3 |  | strike shape (rush) | hunt_sp_dash | Blinks forward blade first, untouchable, slipping through the enemy and cutting as you pass. |
+| Lunge (`lunge`) | ranger | pierce | 3 |  | strike shape (lance) | hunt_sp_dash | Darts forward and stops on contact, making the target bleed; landing it boosts your attack and movement speed for a while. |
+| Mark for Death (`mark_for_death`) | ranger | pierce | 3 |  | projectile (arrow) | hunt_sp_shot | A slow, careful shot that pins the target (Rooted) and Marks it deep: the whole party hits it much harder. |
+| Moment of the Hunt (`moment_of_the_hunt`) | ranger | pierce | 3 |  | strike shape (rush) | hunt_sp_dash | Time slows for you: a dash that Marks the prey deeply and leaves you blindingly fast for a while. |
+| Moon Fang (`moon_fang`) | ranger | ki | 3 |  | projectile (crescent) | hunt_sp_crescent | Swings the scythe so fast the arc flies off as a crescent of ki, cutting through everything in a line. |
+| Pinning Shot (`pinning_shot`) | ranger | pierce | 3 |  | projectile (arrow) | hunt_sp_shot | Fires a fast arrow that roots the target in place; contact briefly boosts your attack and movement speed. |
+| Poison Cloud (`poison_cloud`) | ranger | nature | 3 |  | projectile (flames) | hunt_sp_trap | Shoots a gas arrow at the nearest enemy; the cloud stays four seconds, Poisoning and Marking all inside. |
+| Reaper's Waltz (`reapers_waltz`) | ranger | slash | 3 |  | strike shape (rush) | hunt_sp_dash | Dances through foes spinning the scythe like a wheel, cutting again and again, then a last cut that Marks. |
+| &nbsp;&nbsp;then Reaper's Waltz Mark (`reapers_waltz_mark`) |  | slash | 1 |  | area (sweep) | hunt_sp_dash | Hits everything around you and leaves the target Staggered. |
+| Retiarius Net (`net_throw`) | ranger | pierce | 3 |  | projectile (chain) | hunt_sp_bind | Casts a weighted net that tangles the enemy where they stand (Rooted). |
+| Retreating Shot (`retreating_shot`) | ranger | pierce | 3 |  | projectile (arrow) | hunt_sp_shot | Hops backward while firing a fast arrow, creating space as you shoot. |
+| Rolling Volley (`rolling_volley`) | ranger | pierce | 3 |  | projectile (arrow) | hunt_sp_dash | Rolls forward through enemies, untouchable, and shoots three times as you come up. |
+| Sand Kick (`sand_kick`) | ranger | blunt | 3 |  | area (gale) | hunt_sp_crescent | Kicks sand in the enemy's eyes and hops back: they're Slowed and Marked. |
+| Scythe Vault (`scythe_vault`) | ranger | slash | 3 |  | strike shape (rush) | hunt_sp_dash | Pole-vaults forward on the scythe, untouchable in the air, slicing through everyone in the way. |
+| Shadow Step (`hunters_shadow_step`) | ranger | arcane | 3 |  | strike shape (rush) | hunt_sp_dash | Vanishes and reappears a few steps ahead, untouchable the whole way. |
+| Skirmish Throw (`skirmish_throw`) | ranger | pierce | 3 |  | projectile (knife) | hunt_sp_throw | Darts forward and flicks a weighted knife as you close in; it staggers the target (slowed movement and actions). |
+| Snap Shot (`snap_shot`) | ranger | pierce | 3 |  | projectile (arrow) | hunt_sp_shot | Fires a very fast crossbow bolt that makes the target bleed; contact briefly boosts your attack and movement speed. |
+| Snare Wire (`snare_wire`) | ranger | pierce | 3 |  | projectile (chain) | hunt_sp_bind | Throws a weighted wire that wraps the enemy's legs (Rooted). |
+| Tempest Step (`tempest_step`) | ranger | slash | 3 |  | strike shape (rush) | hunt_sp_dash | Blinks back and forth through the enemy three times, untouchable, cutting each pass. |
+| &nbsp;&nbsp;then Tempest Step Back (`tempest_step_back`) |  | slash | 1 |  | strike shape (rush) | hunt_sp_dash | Strikes whatever is close in front of you. |
+| &nbsp;&nbsp;then Tempest Step Last (`tempest_step_back_last`) |  | slash | 1 |  | strike shape (rush) | hunt_sp_dash | Strikes whatever is close in front of you and leaves the target Bleeding. |
+| Thousand Cuts (`thousand_cuts`) | ranger | slash | 3 |  | strike shape (rush) | hunt_sp_dash | Vanishes and reappears behind the enemy in a blur of steel: a flurry of cuts, then the Mark. |
+| &nbsp;&nbsp;then Thousand Cuts Mark (`thousand_cuts_mark`) |  | slash | 1 |  | strike shape (arc) | hunt_sp_dash | Strikes whatever is close in front of you and leaves the target Bleeding. |
+| Thousand Needles (`thousand_needles`) | ranger | pierce | 3 |  | projectile (knife) | hunt_sp_throw | A blur of needles that hits the target eight times in a heartbeat and Marks it. |
+| Trident Hook (`trident_hook`) | ranger | pierce | 3 |  | projectile (chain) | hunt_sp_bind | Snags the enemy with a hook on a chain and reels them in for the kill. |
+| Vaulting Shot (`vaulting_shot`) | ranger | pierce | 3 |  | strike shape (rush) | hunt_sp_dash | Rolls low through the enemy, briefly invulnerable, and shoots into them point-blank as you pass. |
+| Venom Trap (`venom_trap`) | ranger | nature | 3 |  | projectile (thorns) | hunt_sp_trap | Tosses a trap at the nearest enemy that stays five seconds, Poisoning whoever steps in it. |
+| Viper Knife (`viper_knife`) | ranger | nature | 3 |  | projectile (knife) | hunt_sp_throw | A flick of a venom-coated knife that Poisons and Marks whoever it hits. |
+| Volley of Axes (`volley_of_axes`) | ranger | slash | 3 |  | projectile (axe) | hunt_sp_throw | Throws three axes in a spread that cut everything they cross (Bleeding). |
+| Wire Trap (`wire_trap`) | ranger | pierce | 3 |  | projectile (thorns) | hunt_sp_trap | Strings razor wire at the nearest enemy's feet for four seconds: whoever crosses it bleeds and is Marked. |
+| Frost Crescent (`frost_crescent`) | assassin | ice | 3 |  | projectile (crescent) | hunt_sp_crescent | Hurls a crescent of frost that hits twice and chills the target, slowing their movement and actions. |
+| Hoarfrost Sigil (`hoarfrost_sigil`) | assassin | ice | 3 |  | projectile (rune) | hunt_sp_trap | Places a frost sigil a short way ahead that chills whoever touches it; a hit briefly speeds up your movement and attacks. |
+| Kunai Rain (`kunai_rain`) | assassin | pierce | 3 |  | projectile (arrow_rain) | hunt_sp_trap | Leaps up and fans a rain of kunai down on the nearest enemy, Marking them; shadow lingers where they fall. |
+| Night Incarnate (`night_incarnate`) | assassin | arcane | 3 |  | cast only | hunt_sp_buff | Becomes the night itself: untouchable for a moment, then much faster on your feet and cheaper to fight. |
+| Raven Scout (`raven_scout`) | assassin | arcane | 3 |  | projectile (orb) | hunt_sp_orbit | A raven circles you for five seconds, then dives at whatever comes near and Marks it. |
+| Rime Knife (`rime_knife`) | assassin | ice | 3 |  | projectile (knife) | hunt_sp_throw | Throws a very fast, short-range icy knife that chills the target, slowing their movement and actions. |
+| Shadow Clones (`shadow_clones`) | assassin | arcane | 3 |  | projectile (twin_knife) | hunt_sp_orbit | Splits into three shadow clones that circle you for five seconds, slashing whoever comes near and Marking them. |
+| Shadow Step (`shadow_step`) | assassin | arcane | 3 |  | strike shape (rush) | hunt_sp_dash | Dashes through the enemy while briefly invulnerable, hitting on the way; landing it speeds up your movement and attacks for a while. |
+| Shatter (`shatter`) | assassin | ice | 3 |  | area (frost) | hunt_sp_crescent | Smashes the ground around you, hitting nearby enemies hard, knocking them away and making them bleed. |
+| Wraith Thrust (`wraith_thrust`) | assassin | arcane | 3 |  | strike shape (rush) | hunt_sp_dash | A long, briefly invulnerable lunging thrust that stops on contact, hits very hard and knocks the target far back. |
 
 ## Faith: Cleric and Crusader (`stages/group_faith.gd`)
 
@@ -503,69 +503,69 @@ Follow-ups: 83.
 
 | Skill | Archetype | Element | Rung | Bars | Drawn today | Stage | What it does |
 |---|---|---|---|---|---|---|---|
-| Aegis of Faith (`aegis_of_faith`) | cleric | holy | 3 |  | cast only | none | Wraps you in a protective aura for about 16 seconds, giving extra poise so hits are less likely to stagger you. |
-| Bell of Judgment (`bell_of_judgment`) | cleric | holy | 3 |  | projectile (clap) | none | A great bronze bell of light drops on the nearest enemy and rings, Staggering everyone near. |
-| Benediction (`benediction`) | cleric | sacred | 3 |  | cast only | none | A long blessing read aloud: it mends you and every ally near, then lets you move faster for a while. |
-| Benediction (`mending_benediction`) | cleric | holy | 3 |  | area (holy_light) | none | A blessing that heals you and blasts enemies close around you, pushing them back. |
-| Blessed Armor (`blessed_armor`) | cleric | holy | 3 |  | cast only | none | Your armor glows: a heal, then steadier footing and cheaper costs for a while. |
-| Burning Ground (`burning_ground`) | cleric | fire | 3 |  | projectile (flames) | none | Sets the ground around you alight for four seconds: it burns every enemy who stands on it. |
-| Cathedral Beam (`cathedral_beam`) | cleric | holy | 3 |  | projectile (beam) | none | Holds the book high: a beam of cathedral light pierces everything in a line, and its glow mends you. |
-| Chains of Light (`chains_of_light`) | cleric | holy | 3 |  | area (vortex) | none | Chains of light shoot from the ground around you and drag every enemy near into your reach (Rooted). |
-| Chains of Penance (`chains_of_penance`) | cleric | holy | 3 |  | projectile (chain) | none | Flings a quick holy chain that yanks the target toward you and roots them briefly. |
-| Column of Judgment (`column_of_judgment`) | cleric | holy | 3 |  | projectile (pillar) | none | A column of light falls on the nearest enemy and keeps burning there for three seconds. |
-| Consecrate (`consecrate`) | cleric | holy | 3 |  | projectile (rune) | none | Blesses the ground around you for four seconds: it burns every enemy that stands on it. |
-| Consecrated Ground (`consecrated_ground`) | cleric | holy | 3 |  | projectile (rune) | none | Blesses a patch of ground in front of you that hits enemies standing in it several times and roots them. |
-| Ember Censer (`ember_censer`) | cleric | fire | 3 |  | projectile (fireball) | none | Swings the censer and flings burning embers that set the enemy alight. |
-| Flame Halo (`flame_halo`) | cleric | fire | 3 |  | projectile (fireball) | none | A halo of four flames circles you for five seconds, burning whoever comes close. |
-| Halo of Light (`halo_of_light`) | cleric | holy | 3 |  | projectile (orb) | none | Three motes of light circle you for five seconds, burning whoever comes close. |
-| Heal (`heal`) | cleric | holy | 3 |  | cast only | none | Restores some of your Health and grants extra poise for several seconds so attacks don't make you flinch. |
-| Heaven's Tether (`heavens_tether`) | cleric | holy | 3 |  | projectile (spear) | none | Throws a lance of light far ahead; it binds the target and drags them back toward you, mending you as it lands. |
-| Holy Pillar (`holy_pillar`) | cleric | holy | 3 |  | projectile (pillar) | none | Calls down a pillar of holy light a short distance ahead that binds the target in place for a while. |
-| Holy Spark (`holy_spark`) | cleric | holy | 3 |  | projectile (spark) | none | Flicks a spark of light that bursts on the enemy and sets them Burning. |
-| Incense Trail (`incense_trail`) | cleric | fire | 3 |  | strike shape (rush) | none | Walks a quick circle of prayer: burning incense stays on the floor behind you, and your steps mend you. |
-| Judgment Bell (`judgment_bell`) | cleric | holy | 3 |  | area (shockwave) | none | Rings a great bell of light: a wide shockwave that pushes everyone off and roots them. |
-| Judgment Smite (`judgment_smite`) | cleric | holy | 3 |  | projectile (pillar) | none | A pillar of holy fire on the nearest enemy that pins them (Rooted). |
-| Lantern Verse (`lantern_verse`) | cleric | holy | 3 |  | projectile (glyph) | none | A verse of light circles you for five seconds, burning foes that come close; each line also mends you. |
-| Lightwing Dash (`lightwing_dash`) | cleric | holy | 3 |  | strike shape (rush) | none | Glides forward on wings of light, untouchable for a moment, leaving a trail of holy fire. |
-| Lumen Shard (`lumen_shard`) | cleric | holy | 3 |  | projectile (shard) | none | Fires a fast shard of light that knocks the target back slightly and binds them in place for a moment. |
-| Martyr's Stand (`martyrs_stand`) | cleric | sacred | 3 |  | cast only | none | Plants your sceptre and kneels: a wave of light heals you and every ally near you, slow to cast. |
-| Mending Light (`mending_light`) | cleric | holy | 3 |  | cast only | none | A warm light washes over you and closes your wounds. |
-| Miracle (`miracle`) | cleric | holy | 3 |  | area (holy_light) | none | Calls a miracle down: a huge heal for you and every ally near, a moment untouchable, and a wave of light that throws every enemy back. |
-| Miracle of Mending (`miracle_of_mending`) | cleric | holy | 3 |  | cast only | none | A prayer that heals you for a large amount of Health. Deals no damage. |
-| Penitent Prayer (`penitent_prayer`) | cleric | holy | 3 |  | cast only | none | A short prayer between blows that heals you. |
-| Pillar of Dawn (`pillar_of_dawn`) | cleric | holy | 3 |  | projectile (pillar) | none | A pillar of light falls on the nearest enemy and pins them there (Rooted). |
-| Pillar of Judgment (`pillar_of_judgment`) | cleric | holy | 3 |  | projectile (pillar) | none | Calls down a pillar of light at a distance in front of you, striking hard wherever it lands. |
-| Psalm of Mending (`psalm_of_mending`) | cleric | sacred | 3 |  | cast only | none | Reads a psalm aloud and light pours over you, mending your wounds. |
-| Pyre of Faith (`pyre_of_faith`) | cleric | fire | 3 |  | projectile (flames) | none | A pyre on the nearest enemy that burns five seconds; standing near it heals you as it lights. |
-| Radiant Lance (`radiant_lance`) | cleric | holy | 3 |  | projectile (spear) | none | Hurls a lance of light that pierces every enemy in a line and sets them Burning. |
-| Renewing Aura (`renewing_aura`) | cleric | holy | 3 |  | cast only | none | Heals you and wraps you in a calm aura that refills your Stamina and steadies you. |
-| Sacred Brand (`sacred_brand`) | cleric | holy | 3 |  | projectile (rune) | none | Brands a burning cross on the nearest enemy that keeps burning for three seconds. |
-| Sacred Heart (`sacred_heart`) | cleric | holy | 3 |  | area (holy_light) | none | A heart of light flares in your chest: a deep heal, and a burst that burns everything near. |
-| Sacred Rebuke (`sacred_rebuke`) | cleric | holy | 3 |  | area (nova) | none | An invulnerable holy burst around you that shoves enemies away; landing it grants a few seconds of extra poise. |
-| Sacred Seal (`sacred_seal`) | cleric | sacred | 3 |  | projectile (rune) | none | Stamps a seal of light under the nearest enemy that bursts and holds them fast (Rooted). |
-| Saffron Ember (`saffron_ember`) | cleric | fire | 3 |  | projectile (fireball) | none | Flicks a burning prayer flame across the floor that sets the target Burning. |
-| Sanctified Ground (`sanctified_ground`) | cleric | holy | 3 |  | projectile (rune) | none | Draws a holy circle on the nearest enemy that stays five seconds, burning and rooting all inside. |
-| Seraph Guard (`seraph_guard`) | cleric | holy | 3 |  | projectile (spark) | none | Six feathers of light circle you in a wide ring for six seconds, rooting whatever comes too close. |
-| Shove of Faith (`shove_of_faith`) | cleric | holy | 3 |  | melee shape (palm) | none | An open-palmed shove that throws the enemy back, Staggered, and heals you a little. |
-| Storm Lotus (`storm_lotus`) | cleric | lightning | 3 |  | projectile (lightning) | none | Calls a bolt of heaven's lightning down on the nearest enemy, Staggering whoever stands there. |
-| Sunlit Page (`sunlit_page`) | cleric | holy | 3 |  | projectile (pillar) | none | A page of the holy book unfolds into a pillar of sunlight on the nearest enemy that stays three seconds. |
-| Sunrise Wheel (`sunrise_wheel`) | cleric | fire | 3 |  | projectile (fireball) | none | A wheel of holy fire spins around you for four seconds, burning everything that comes near. |
-| Temple Bell (`temple_bell`) | cleric | holy | 3 |  | area (shockwave) | none | Strikes the air like a temple bell, untouchable as it rings: a ring of light knocks close foes away and mends you. |
-| Thousand Prayers (`thousand_prayers`) | cleric | holy | 3 |  | projectile (clap) | none | A thousand hands of light strike the area ahead, Staggering everyone in it, and the prayer mends you. |
-| Vigil Flame (`vigil_flame`) | cleric | fire | 3 |  | cast only | none | Lights a sacred flame inside you: heals, then for a while your hits add holy fire. |
-| Vow of Silence (`vow_of_silence`) | cleric | sacred | 3 |  | area (holy_light) | none | A hush of holy light around you: untouchable as it starts, it Slows everyone near and mends you. |
-| Warding Word (`warding_word`) | cleric | sacred | 3 |  | area (nova) | none | Speaks a word of warding: untouchable as it starts, it shoves close foes away and mends you a little. |
-| Wings of Mercy (`wings_of_mercy`) | cleric | holy | 3 |  | area (nova) | none | Great wings open behind you: a burst of light that pushes foes away and heals you. |
-| Avatar of Dawn (`avatar_of_dawn`) | crusader | fire | 3 |  | area (holy_light) | none | Wings of fire open: you are healed, Hyperarmored, and a burst of holy flame throws every enemy back. |
-| Burning Charge (`burning_charge`) | crusader | fire | 3 |  | strike shape (rush) | none | Charges forward wreathed in flame, stopping on contact and setting the target burning. |
-| Censer Storm (`censer_storm`) | crusader | fire | 3 |  | area (spin) | none | Swings a censer all around you in a flurry of hits that sets nearby foes burning. |
-| Falling Star (`falling_star`) | crusader | holy | 3 |  | area (nova) | none | Leaps forward and crashes down like a falling star, hitting an area around the landing spot and setting foes burning. |
-| Fireball (`fireball`) | crusader | fire | 3 |  | projectile (fireball) | none | Hurls a fireball that travels across the screen to hit foes at range. |
-| Hallowed Embers (`hallowed_embers`) | crusader | fire | 3 |  | projectile (flames) | none | Drops a patch of holy embers ahead that lingers, hitting up to three times and setting foes burning. |
-| Holy Flail Spin (`holy_flail_spin`) | crusader | fire | 3 |  | area (spin) | none | Whirls the flail around you, Hyperarmored, a ring of holy fire that burns everyone near. |
-| Iron Saint (`iron_saint`) | crusader | holy | 3 |  | cast only | none | Becomes an iron saint: Hyperarmored for a moment, healed, then harder hits and big poise for a while. |
-| Vow of the Martyr (`vow_of_the_martyr`) | crusader | holy | 3 |  | area (holy_light) | none | Takes the blow and answers it: a Hyperarmored stance that heals you and ends in a crushing swing. |
-| &nbsp;&nbsp;then Vow of the Martyr Answer (`vow_of_the_martyr_answer`) |  | holy | 1 |  | melee shape (crash) | none | Strikes whatever is close in front of you and leaves the target Burning. |
+| Aegis of Faith (`aegis_of_faith`) | cleric | holy | 3 |  | cast only | faith_sp_emblem | Wraps you in a protective aura for about 16 seconds, giving extra poise so hits are less likely to stagger you. |
+| Bell of Judgment (`bell_of_judgment`) | cleric | holy | 3 |  | projectile (clap) | faith_sp_pillar | A great bronze bell of light drops on the nearest enemy and rings, Staggering everyone near. |
+| Benediction (`benediction`) | cleric | sacred | 3 |  | cast only | faith_sp_emblem | A long blessing read aloud: it mends you and every ally near, then lets you move faster for a while. |
+| Benediction (`mending_benediction`) | cleric | holy | 3 |  | area (holy_light) | faith_sp_burst | A blessing that heals you and blasts enemies close around you, pushing them back. |
+| Blessed Armor (`blessed_armor`) | cleric | holy | 3 |  | cast only | faith_sp_emblem | Your armor glows: a heal, then steadier footing and cheaper costs for a while. |
+| Burning Ground (`burning_ground`) | cleric | fire | 3 |  | projectile (flames) | faith_sp_zone | Sets the ground around you alight for four seconds: it burns every enemy who stands on it. |
+| Cathedral Beam (`cathedral_beam`) | cleric | holy | 3 |  | projectile (beam) | faith_sp_bolt | Holds the book high: a beam of cathedral light pierces everything in a line, and its glow mends you. |
+| Chains of Light (`chains_of_light`) | cleric | holy | 3 |  | area (vortex) | faith_sp_burst | Chains of light shoot from the ground around you and drag every enemy near into your reach (Rooted). |
+| Chains of Penance (`chains_of_penance`) | cleric | holy | 3 |  | projectile (chain) | faith_sp_bolt | Flings a quick holy chain that yanks the target toward you and roots them briefly. |
+| Column of Judgment (`column_of_judgment`) | cleric | holy | 3 |  | projectile (pillar) | faith_sp_pillar | A column of light falls on the nearest enemy and keeps burning there for three seconds. |
+| Consecrate (`consecrate`) | cleric | holy | 3 |  | projectile (rune) | faith_sp_zone | Blesses the ground around you for four seconds: it burns every enemy that stands on it. |
+| Consecrated Ground (`consecrated_ground`) | cleric | holy | 3 |  | projectile (rune) | faith_sp_zone | Blesses a patch of ground in front of you that hits enemies standing in it several times and roots them. |
+| Ember Censer (`ember_censer`) | cleric | fire | 3 |  | projectile (fireball) | faith_sp_bolt | Swings the censer and flings burning embers that set the enemy alight. |
+| Flame Halo (`flame_halo`) | cleric | fire | 3 |  | projectile (fireball) | faith_sp_orbit | A halo of four flames circles you for five seconds, burning whoever comes close. |
+| Halo of Light (`halo_of_light`) | cleric | holy | 3 |  | projectile (orb) | faith_sp_orbit | Three motes of light circle you for five seconds, burning whoever comes close. |
+| Heal (`heal`) | cleric | holy | 3 |  | cast only | faith_sp_emblem | Restores some of your Health and grants extra poise for several seconds so attacks don't make you flinch. |
+| Heaven's Tether (`heavens_tether`) | cleric | holy | 3 |  | projectile (spear) | faith_sp_bolt | Throws a lance of light far ahead; it binds the target and drags them back toward you, mending you as it lands. |
+| Holy Pillar (`holy_pillar`) | cleric | holy | 3 |  | projectile (pillar) | faith_sp_pillar | Calls down a pillar of holy light a short distance ahead that binds the target in place for a while. |
+| Holy Spark (`holy_spark`) | cleric | holy | 3 |  | projectile (spark) | faith_sp_bolt | Flicks a spark of light that bursts on the enemy and sets them Burning. |
+| Incense Trail (`incense_trail`) | cleric | fire | 3 |  | strike shape (rush) | faith_sp_rush | Walks a quick circle of prayer: burning incense stays on the floor behind you, and your steps mend you. |
+| Judgment Bell (`judgment_bell`) | cleric | holy | 3 |  | area (shockwave) | faith_sp_burst | Rings a great bell of light: a wide shockwave that pushes everyone off and roots them. |
+| Judgment Smite (`judgment_smite`) | cleric | holy | 3 |  | projectile (pillar) | faith_sp_pillar | A pillar of holy fire on the nearest enemy that pins them (Rooted). |
+| Lantern Verse (`lantern_verse`) | cleric | holy | 3 |  | projectile (glyph) | faith_sp_orbit | A verse of light circles you for five seconds, burning foes that come close; each line also mends you. |
+| Lightwing Dash (`lightwing_dash`) | cleric | holy | 3 |  | strike shape (rush) | faith_sp_rush | Glides forward on wings of light, untouchable for a moment, leaving a trail of holy fire. |
+| Lumen Shard (`lumen_shard`) | cleric | holy | 3 |  | projectile (shard) | faith_sp_bolt | Fires a fast shard of light that knocks the target back slightly and binds them in place for a moment. |
+| Martyr's Stand (`martyrs_stand`) | cleric | sacred | 3 |  | cast only | faith_sp_emblem | Plants your sceptre and kneels: a wave of light heals you and every ally near you, slow to cast. |
+| Mending Light (`mending_light`) | cleric | holy | 3 |  | cast only | faith_sp_emblem | A warm light washes over you and closes your wounds. |
+| Miracle (`miracle`) | cleric | holy | 3 |  | area (holy_light) | faith_sp_burst | Calls a miracle down: a huge heal for you and every ally near, a moment untouchable, and a wave of light that throws every enemy back. |
+| Miracle of Mending (`miracle_of_mending`) | cleric | holy | 3 |  | cast only | faith_sp_emblem | A prayer that heals you for a large amount of Health. Deals no damage. |
+| Penitent Prayer (`penitent_prayer`) | cleric | holy | 3 |  | cast only | faith_sp_emblem | A short prayer between blows that heals you. |
+| Pillar of Dawn (`pillar_of_dawn`) | cleric | holy | 3 |  | projectile (pillar) | faith_sp_pillar | A pillar of light falls on the nearest enemy and pins them there (Rooted). |
+| Pillar of Judgment (`pillar_of_judgment`) | cleric | holy | 3 |  | projectile (pillar) | faith_sp_pillar | Calls down a pillar of light at a distance in front of you, striking hard wherever it lands. |
+| Psalm of Mending (`psalm_of_mending`) | cleric | sacred | 3 |  | cast only | faith_sp_emblem | Reads a psalm aloud and light pours over you, mending your wounds. |
+| Pyre of Faith (`pyre_of_faith`) | cleric | fire | 3 |  | projectile (flames) | faith_sp_zone | A pyre on the nearest enemy that burns five seconds; standing near it heals you as it lights. |
+| Radiant Lance (`radiant_lance`) | cleric | holy | 3 |  | projectile (spear) | faith_sp_bolt | Hurls a lance of light that pierces every enemy in a line and sets them Burning. |
+| Renewing Aura (`renewing_aura`) | cleric | holy | 3 |  | cast only | faith_sp_emblem | Heals you and wraps you in a calm aura that refills your Stamina and steadies you. |
+| Sacred Brand (`sacred_brand`) | cleric | holy | 3 |  | projectile (rune) | faith_sp_zone | Brands a burning cross on the nearest enemy that keeps burning for three seconds. |
+| Sacred Heart (`sacred_heart`) | cleric | holy | 3 |  | area (holy_light) | faith_sp_burst | A heart of light flares in your chest: a deep heal, and a burst that burns everything near. |
+| Sacred Rebuke (`sacred_rebuke`) | cleric | holy | 3 |  | area (nova) | faith_sp_burst | An invulnerable holy burst around you that shoves enemies away; landing it grants a few seconds of extra poise. |
+| Sacred Seal (`sacred_seal`) | cleric | sacred | 3 |  | projectile (rune) | faith_sp_zone | Stamps a seal of light under the nearest enemy that bursts and holds them fast (Rooted). |
+| Saffron Ember (`saffron_ember`) | cleric | fire | 3 |  | projectile (fireball) | faith_sp_bolt | Flicks a burning prayer flame across the floor that sets the target Burning. |
+| Sanctified Ground (`sanctified_ground`) | cleric | holy | 3 |  | projectile (rune) | faith_sp_zone | Draws a holy circle on the nearest enemy that stays five seconds, burning and rooting all inside. |
+| Seraph Guard (`seraph_guard`) | cleric | holy | 3 |  | projectile (spark) | faith_sp_orbit | Six feathers of light circle you in a wide ring for six seconds, rooting whatever comes too close. |
+| Shove of Faith (`shove_of_faith`) | cleric | holy | 3 |  | melee shape (palm) | faith_sp_strike | An open-palmed shove that throws the enemy back, Staggered, and heals you a little. |
+| Storm Lotus (`storm_lotus`) | cleric | lightning | 3 |  | projectile (lightning) | faith_sp_pillar | Calls a bolt of heaven's lightning down on the nearest enemy, Staggering whoever stands there. |
+| Sunlit Page (`sunlit_page`) | cleric | holy | 3 |  | projectile (pillar) | faith_sp_pillar | A page of the holy book unfolds into a pillar of sunlight on the nearest enemy that stays three seconds. |
+| Sunrise Wheel (`sunrise_wheel`) | cleric | fire | 3 |  | projectile (fireball) | faith_sp_orbit | A wheel of holy fire spins around you for four seconds, burning everything that comes near. |
+| Temple Bell (`temple_bell`) | cleric | holy | 3 |  | area (shockwave) | faith_sp_burst | Strikes the air like a temple bell, untouchable as it rings: a ring of light knocks close foes away and mends you. |
+| Thousand Prayers (`thousand_prayers`) | cleric | holy | 3 |  | projectile (clap) | faith_sp_pillar | A thousand hands of light strike the area ahead, Staggering everyone in it, and the prayer mends you. |
+| Vigil Flame (`vigil_flame`) | cleric | fire | 3 |  | cast only | faith_sp_emblem | Lights a sacred flame inside you: heals, then for a while your hits add holy fire. |
+| Vow of Silence (`vow_of_silence`) | cleric | sacred | 3 |  | area (holy_light) | faith_sp_burst | A hush of holy light around you: untouchable as it starts, it Slows everyone near and mends you. |
+| Warding Word (`warding_word`) | cleric | sacred | 3 |  | area (nova) | faith_sp_burst | Speaks a word of warding: untouchable as it starts, it shoves close foes away and mends you a little. |
+| Wings of Mercy (`wings_of_mercy`) | cleric | holy | 3 |  | area (nova) | faith_sp_burst | Great wings open behind you: a burst of light that pushes foes away and heals you. |
+| Avatar of Dawn (`avatar_of_dawn`) | crusader | fire | 3 |  | area (holy_light) | faith_sp_burst | Wings of fire open: you are healed, Hyperarmored, and a burst of holy flame throws every enemy back. |
+| Burning Charge (`burning_charge`) | crusader | fire | 3 |  | strike shape (rush) | faith_sp_rush | Charges forward wreathed in flame, stopping on contact and setting the target burning. |
+| Censer Storm (`censer_storm`) | crusader | fire | 3 |  | area (spin) | faith_sp_strike | Swings a censer all around you in a flurry of hits that sets nearby foes burning. |
+| Falling Star (`falling_star`) | crusader | holy | 3 |  | area (nova) | faith_sp_burst | Leaps forward and crashes down like a falling star, hitting an area around the landing spot and setting foes burning. |
+| Fireball (`fireball`) | crusader | fire | 3 |  | projectile (fireball) | faith_sp_bolt | Hurls a fireball that travels across the screen to hit foes at range. |
+| Hallowed Embers (`hallowed_embers`) | crusader | fire | 3 |  | projectile (flames) | faith_sp_zone | Drops a patch of holy embers ahead that lingers, hitting up to three times and setting foes burning. |
+| Holy Flail Spin (`holy_flail_spin`) | crusader | fire | 3 |  | area (spin) | faith_sp_strike | Whirls the flail around you, Hyperarmored, a ring of holy fire that burns everyone near. |
+| Iron Saint (`iron_saint`) | crusader | holy | 3 |  | cast only | faith_sp_emblem | Becomes an iron saint: Hyperarmored for a moment, healed, then harder hits and big poise for a while. |
+| Vow of the Martyr (`vow_of_the_martyr`) | crusader | holy | 3 |  | area (holy_light) | faith_sp_burst | Takes the blow and answers it: a Hyperarmored stance that heals you and ends in a crushing swing. |
+| &nbsp;&nbsp;then Vow of the Martyr Answer (`vow_of_the_martyr_answer`) |  | holy | 1 |  | melee shape (crash) | faith_sp_burst | Strikes whatever is close in front of you and leaves the target Burning. |
 
 ## Wild: Druid, Monk, Neutral body Skills and trophies (`stages/group_wild.gd`)
 
@@ -653,87 +653,87 @@ Follow-ups: 83.
 
 | Skill | Archetype | Element | Rung | Bars | Drawn today | Stage | What it does |
 |---|---|---|---|---|---|---|---|
-| Barkskin (`barkskin`) | druid | nature | 3 |  | cast only | none | Hardens your skin like bark for about 14 seconds, giving extra poise at the cost of slightly slower movement. |
-| Blightspore (`blightspore`) | druid | nature | 3 |  | projectile (cloud) | none | Releases a slow-drifting cloud of spores that hits repeatedly and poisons whoever it touches. |
-| Briar Ward (`briar_ward`) | druid | nature | 3 |  | area (thorns) | none | Steps forward inside a ring of thorns that hits everyone around you many times in quick succession. |
-| Earth Spike (`earth_spike`) | druid | nature | 3 |  | projectile (thorns) | none | Stamps the ground and a spike of stone shoots up under the nearest enemy, launching them. |
-| Entangling Roots (`entangling_roots`) | druid | nature | 3 |  | projectile (roots) | none | Sends roots crawling forward that root the target in place; hitting grants a short burst of extra poise. |
-| Feral Pounce (`feral_pounce`) | druid | slash | 3 |  | strike shape (rush) | none | Leaps forward like a beast, stopping on contact; landing it gives you extra poise for about 14 seconds. |
-| Pack Leader (`pack_leader`) | druid | nature | 3 |  | projectile (orb) | none | Howls for the pack: two spirit wolves hunt at your side, and you fight on Hyperarmored for a moment. |
-| Primal Avatar (`primal_avatar`) | druid | nature | 3 |  | cast only | none | Takes the shape of the great beast: long Hyperarmor, harder hits and faster steps for a while. |
-| Thorn Lash (`thorn_lash`) | druid | nature | 3 |  | projectile (vine) | none | Lashes out with a fast, short-range thorny vine that pulls the target toward you. |
-| Ascending Dragon (`ascending_dragon`) | monk | lightning | 3 |  | strike shape (arc) | none | A devastating rising uppercut, briefly invulnerable at the start, that punishes and reverses pressure. |
-| Dragon Punch (`dragon_punch`) | monk | lightning | 3 |  | strike shape (arc) | none | A rising uppercut that is briefly invulnerable at the start, ideal for reversing pressure; knocks the target back hard. |
-| Enlightenment (`enlightenment`) | monk | ki | 3 |  | cast only | none | Opens the third eye: faster moves and steps, and a little more damage on every hit for a while. |
-| Harvest Moon (`harvest_moon`) | monk | slash | 3 |  | area (sweep) | none | A full circle of the scythe along the floor that drags foes in, Staggers and Marks them, and mends you. |
-| Lightning Dash (`lightning_dash`) | monk | lightning | 3 |  | strike shape (rush) | none | Dashes forward in a burst of lightning, passing through the enemy; making contact grants a few seconds of extra poise and cheaper Skill costs. |
-| Lotus Breath (`lotus_breath`) | monk | ki | 3 |  | cast only | none | A calm breath that refills your Stamina and lightens your step for a few seconds. |
-| Reaping Gale (`reaping_gale`) | monk | slash | 3 |  | projectile (crescent) | none | Swings the scythe to send a hard-hitting blade of wind flying forward. |
-| Soul Lantern (`soul_lantern`) | monk | ki | 3 |  | projectile (orb) | none | Hangs a soul lantern on the scythe: three spirit flames orbit you, Marking and burning foes, mending you. |
-| Thunderclap Palm (`thunderclap_palm`) | monk | lightning | 3 |  | area (nova) | none | A palm strike that bursts with lightning all around you, pushing foes away and rooting them. |
-| Whirling Reap (`whirling_reap`) | monk | slash | 3 |  | area (spin) | none | Spins the scythe around you, hitting nearby foes repeatedly and staggering them; contact grants brief extra poise and cheaper Skills. |
-| Zephyr Step (`zephyr_step`) | monk | slash | 3 |  | strike shape (rush) | none | An invulnerable backstep on the wind, followed by several seconds of extra poise and cheaper Skills. |
-| Axe Kick (`axe_kick`) | neutral | blunt | 3 |  | melee shape (kick) | none | Raises a leg high and brings the heel crashing down, a slow, heavy kick that staggers whoever it hits. |
-| Battle Cry (`battle_cry`) | neutral | blunt | 3 |  | area (roar) | none | Lets out a mighty shout that blasts nearby enemies back and dazes them, and steels you with extra poise for a few seconds. |
-| Flying Knee (`flying_knee`) | neutral | blunt | 3 |  | melee shape (knee) | none | Leaps forward knee first, stopping on the first enemy it meets with a crushing, heavy blow that leaves them staggered. |
-| Force Palm (`force_palm`) | neutral | ki | 3 |  | projectile (palm) | none | Thrusts an open palm that sends a short wave of force, shoving the target far back and dazing them. |
-| Headbutt (`headbutt`) | neutral | blunt | 3 |  | melee shape (crash) | none | Slams your forehead into an enemy right in front of you: a heavy blow that leaves them reeling. |
-| Hurricane Kick (`hurricane_kick`) | neutral | blunt | 3 |  | area (gale) | none | Spins forward through enemies with whirling kicks, hitting everyone close around you three times. |
-| Ki Wave (`ki_wave`) | neutral | ki | 3 |  | projectile (ki) | none | Gathers your inner energy in both hands and pushes it out as a slow ball of ki that flies a long way and leaves whoever it hits staggered. |
-| Leg Sweep (`leg_sweep`) | neutral | blunt | 3 |  | area (sweep) | none | Slides in low and sweeps a leg all around you, tripping everyone it hits so they can't walk for a moment. |
-| Second Wind (`second_wind`) | neutral | ki | 3 |  | area (chi) | none | Takes a deep breath that refills your Stamina, letting out a burst of ki that pushes close enemies away. |
-| Somersault Kick (`somersault_kick`) | neutral | blunt | 3 |  | melee shape (kick) | none | Flips backward with a rising kick, untouchable as it starts: a reversal that knocks attackers away, staggered. |
-| Thunder Clap (`thunder_clap`) | neutral | lightning | 3 |  | projectile (clap) | none | Claps your hands with a boom that bursts a step ahead of you, dazing and pushing back everyone caught in it. |
-| Tiger Knuckle (`tiger_knuckle`) | neutral | blunt | 3 |  | melee shape (fist) | none | Steps in with a straight punch that knocks the target back and leaves them staggered. |
-| Axe Toss (`axe_toss_skill`) | trophy | slash | 3 |  | projectile (axe) | none | Hurls an axe down the line. |
-| Battering Ram (`ram_charge_skill`) | trophy | blunt | 3 |  | strike shape (rush) | none | You lower your shoulder and charge the length of the room, knocking down whatever is in the way. |
-| Bladestorm (`bladestorm_skill`) | trophy | slash | 3 |  | area (spin) | none | Spins both cleavers: a ring of steel. |
-| Bloodfire (`bloodfire_skill`) | trophy | fire | 3 |  | projectile (fireball) | none | Spits a gout of burning blood down the line. |
-| Brand (`brand_skill`) | trophy | fire | 3 |  | projectile (fireball) | none | Throws a burning brand down the line: whoever it hits burns. |
-| Bulwark Bash (`shield_bash_skill`) | trophy | blunt | 3 |  | strike shape (slam) | none | You slam your shield into whoever is in front of you: it staggers. |
-| Bulwark March (`shield_wall_skill`) | trophy | blunt | 3 |  | strike shape (rush) | none | You raise a tower shield and walk forward: hits from the front bounce off. |
-| Cinder Spit (`ember_spit_skill`) | trophy | fire | 3 |  | projectile (fireball) | none | You spit a slow bolt of embers down the line: it burns whoever it hits. |
-| Cold Gust (`wing_gust_skill`) | trophy | nature | 3 |  | projectile (tornado) | none | You beat your wings: a cold gust rolls down the line and slows whoever it hits. |
-| Conqueror's Charge (`warlords_charge_skill`) | trophy | blunt | 3 |  | strike shape (rush) | none | You lower a shoulder and run a long lane through whatever is in the way, then stand staggered. |
-| Crown Breaker (`skull_crusher_skill`) | trophy | blunt | 3 |  | area (quake) | none | You raise your blade and slam it into the floor: a ring bursts around you. A heavy hit with a short wind-up. |
-| Crown Fire (`crown_fire_skill`) | trophy | fire | 3 |  | projectile (fireball) | none | Hurls fire from his crown: it bursts. |
-| Dawn Breath (`dawn_breath_skill`) | trophy | holy | 3 |  | projectile (fireball) | none | You loose a bolt of golden fire down the line: it burns whoever it hits. |
-| Drifting Soul (`soul_orb_skill`) | trophy | arcane | 3 |  | projectile (orb) | none | You let a pale orb drift forward: it bursts when its time is up. |
-| Duellist's Lunge (`marrow_lunge_skill`) | trophy | pierce | 3 |  | strike shape (rush) | none | A long lunge across the floor. |
-| Ember Breath (`ember_breath_skill`) | trophy | fire | 3 |  | strike shape (lance) | none | You draw a deep breath, then burn a long cone in front of you: it burns. |
-| Femur Throw (`bone_toss_skill`) | trophy | blunt | 3 |  | projectile (boulder) | none | You hurl a spinning thigh bone down the line: heavy to catch. |
-| Forge Wave (`fire_wave_skill`) | trophy | fire | 3 |  | projectile (fireball) | none | You sweep the hammer along the floor: a wall of fire runs down the line. |
-| Fuse Toss (`bomb_lob_skill`) | trophy | fire | 3 |  | projectile (orb) | none | You lob a lit bomb a short way: it bursts after its fuse. |
-| Gale Cry (`gale_cry_skill`) | trophy | nature | 3 |  | area (gale) | none | You shriek: a ring of wind bursts round you. |
-| Glacier Chunk (`ice_boulder_skill`) | trophy | ice | 3 |  | projectile (boulder) | none | You heave a block of ice: it shatters, and whoever it touches is slowed. |
-| Grave Wail (`grave_wail_skill`) | trophy | arcane | 3 |  | projectile (roar) | none | A wail of the dead down the line: it slows. |
-| Grease Slop (`grease_slop_skill`) | trophy | nature | 3 |  | projectile (boulder) | none | You fling a ladle of rancid grease: it bursts where it lands and slows whoever it touches. |
-| Hex Bolt (`hex_bolt_skill`) | trophy | arcane | 3 |  | projectile (orb) | none | You gather a heavy bolt of curse and send it down the line; it poisons. |
-| High Note (`high_note_skill`) | trophy | arcane | 3 |  | projectile (roar) | none | A shrill note down the line: it slows. |
-| Hoard Glob (`mud_glob_skill`) | trophy | nature | 3 |  | projectile (boulder) | none | You spit a glob of midden: it bursts where it lands, and whoever it touches is slowed. |
-| Ink Blot (`ink_blot_skill`) | trophy | arcane | 3 |  | projectile (orb) | none | A blot of black ink down the line: it slows. |
-| Magma Lob (`magma_lob_skill`) | trophy | fire | 3 |  | projectile (fireball) | none | Lobs a blob of magma: it bursts. |
-| Mire Spit (`bog_spit_skill`) | trophy | nature | 3 |  | projectile (boulder) | none | You spit a ball of bog muck: it bursts, and whoever it touches is poisoned. |
-| Mountain Slam (`mountain_slam_skill`) | trophy | blunt | 3 |  | area (quake) | none | You bring both fists down: the floor heaves in a wide ring. |
-| Mountain Toss (`boulder_throw_skill`) | trophy | blunt | 3 |  | projectile (boulder) | none | You heave a boulder: it rolls to a stop, and bursts into stone. |
-| Pit Spit (`mud_spit_skill`) | trophy | nature | 3 |  | projectile (boulder) | none | You spit a glob of mud down the line: it slows whoever it hits. |
-| Rime Shard (`rime_shard_skill`) | trophy | ice | 3 |  | projectile (shard) | none | You throw a shard of ice down the line: it slows whoever it hits. |
-| Ritual Ring (`flame_ring_skill`) | trophy | fire | 3 |  | area (flames) | none | You call a ring of ritual flame around you: it burns whoever it touches. |
-| Rock Hurl (`rock_hurl_skill`) | trophy | blunt | 3 |  | projectile (boulder) | none | You sling a rock down the line: heavy to catch. |
-| Rubble Spit (`rubble_spit_skill`) | trophy | blunt | 3 |  | projectile (boulder) | none | You spit a mouthful of cave rubble down the line: heavy to catch. |
-| Scalding Gravy (`gravy_splash_skill`) | trophy | fire | 3 |  | area (nova) | none | You upend a tureen: a ring of scalding gravy bursts around you. |
-| Scale Hex (`scale_hex_skill`) | trophy | nature | 3 |  | projectile (orb) | none | You send a green hex down the line: it slows whoever it strikes. |
-| Sentence (`sentence_skill`) | trophy | fire | 3 |  | projectile (orb) | none | A bolt of ash down the line: it burns. |
-| Shard Spray (`ice_shards_skill`) | trophy | ice | 3 |  | projectile (shard) | none | You beat your wings and throw a spray of ice down the line: it chills whoever it hits. |
-| Skull Bolt (`skull_bolt_skill`) | trophy | fire | 3 |  | projectile (orb) | none | A howling skull down the line: it burns. |
-| Slag Lob (`slag_lob_skill`) | trophy | fire | 3 |  | projectile (fireball) | none | Flings a gob of slag: it bursts. |
-| Spear of Bone (`bone_volley_skill`) | trophy | pierce | 3 |  | projectile (spear) | none | You hurl a bone spear down the line: heavy to catch. |
-| Spore Cloud (`spore_puff_skill`) | trophy | nature | 3 |  | projectile (boulder) | none | You breathe out a cloud of moss spores: it bursts a short way ahead and chokes whoever it touches. |
-| Standard Stomp (`standard_stomp_skill`) | trophy | blunt | 3 |  | area (shockwave) | none | Drives the pole into the ground: a ring of force. |
-| Tinker's Net (`net_shot_skill`) | trophy | nature | 3 |  | projectile (vine) | none | You fire a weighted net down the line: it roots whoever it hits. |
-| Toll (`toll_skill`) | trophy | blunt | 3 |  | area (shockwave) | none | Strikes the spade on the ground: a ring of shock round him. |
-| Twin Chop (`gorrek_heavy_skill`) | trophy | slash | 3 |  | strike shape (lance) | none | You bring both blades down in two heavy chops, one after the other, shoving whoever they hit. |
-| Violet Ember (`ash_bolt_skill`) | trophy | fire | 3 |  | projectile (fireball) | none | You flick a bolt of violet fire down the line: whoever it hits burns. |
-| Warchief's Leap (`savage_leap_skill`) | trophy | slash | 3 |  | strike shape (rush) | none | You crouch, then leap a long way at whoever stands far from you and land with the axe. |
-| Warden's Chain (`chain_lash_skill`) | trophy | fire | 3 |  | strike shape (lance) | none | You crack a burning chain down a long line: heavy to catch. |
-| Wing Buffet (`wing_buffet_skill`) | trophy | nature | 3 |  | area (nova) | none | You spread your wings and beat them down: a wide ring knocks everyone back. |
+| Barkskin (`barkskin`) | druid | nature | 3 |  | cast only | wild_sp_buff | Hardens your skin like bark for about 14 seconds, giving extra poise at the cost of slightly slower movement. |
+| Blightspore (`blightspore`) | druid | nature | 3 |  | projectile (cloud) | wild_sp_glob | Releases a slow-drifting cloud of spores that hits repeatedly and poisons whoever it touches. |
+| Briar Ward (`briar_ward`) | druid | nature | 3 |  | area (thorns) | wild_sp_orbit | Steps forward inside a ring of thorns that hits everyone around you many times in quick succession. |
+| Earth Spike (`earth_spike`) | druid | nature | 3 |  | projectile (thorns) | wild_sp_grow | Stamps the ground and a spike of stone shoots up under the nearest enemy, launching them. |
+| Entangling Roots (`entangling_roots`) | druid | nature | 3 |  | projectile (roots) | wild_sp_grow | Sends roots crawling forward that root the target in place; hitting grants a short burst of extra poise. |
+| Feral Pounce (`feral_pounce`) | druid | slash | 3 |  | strike shape (rush) | wild_sp_rush | Leaps forward like a beast, stopping on contact; landing it gives you extra poise for about 14 seconds. |
+| Pack Leader (`pack_leader`) | druid | nature | 3 |  | projectile (orb) | wild_sp_bolt | Howls for the pack: two spirit wolves hunt at your side, and you fight on Hyperarmored for a moment. |
+| Primal Avatar (`primal_avatar`) | druid | nature | 3 |  | cast only | wild_sp_buff | Takes the shape of the great beast: long Hyperarmor, harder hits and faster steps for a while. |
+| Thorn Lash (`thorn_lash`) | druid | nature | 3 |  | projectile (vine) | wild_sp_grow | Lashes out with a fast, short-range thorny vine that pulls the target toward you. |
+| Ascending Dragon (`ascending_dragon`) | monk | lightning | 3 |  | strike shape (arc) | wild_sp_strike | A devastating rising uppercut, briefly invulnerable at the start, that punishes and reverses pressure. |
+| Dragon Punch (`dragon_punch`) | monk | lightning | 3 |  | strike shape (arc) | wild_sp_strike | A rising uppercut that is briefly invulnerable at the start, ideal for reversing pressure; knocks the target back hard. |
+| Enlightenment (`enlightenment`) | monk | ki | 3 |  | cast only | wild_sp_buff | Opens the third eye: faster moves and steps, and a little more damage on every hit for a while. |
+| Harvest Moon (`harvest_moon`) | monk | slash | 3 |  | area (sweep) | wild_sp_orbit | A full circle of the scythe along the floor that drags foes in, Staggers and Marks them, and mends you. |
+| Lightning Dash (`lightning_dash`) | monk | lightning | 3 |  | strike shape (rush) | wild_sp_rush | Dashes forward in a burst of lightning, passing through the enemy; making contact grants a few seconds of extra poise and cheaper Skill costs. |
+| Lotus Breath (`lotus_breath`) | monk | ki | 3 |  | cast only | wild_sp_buff | A calm breath that refills your Stamina and lightens your step for a few seconds. |
+| Reaping Gale (`reaping_gale`) | monk | slash | 3 |  | projectile (crescent) | wild_sp_wave | Swings the scythe to send a hard-hitting blade of wind flying forward. |
+| Soul Lantern (`soul_lantern`) | monk | ki | 3 |  | projectile (orb) | wild_sp_bolt | Hangs a soul lantern on the scythe: three spirit flames orbit you, Marking and burning foes, mending you. |
+| Thunderclap Palm (`thunderclap_palm`) | monk | lightning | 3 |  | area (nova) | wild_sp_burst | A palm strike that bursts with lightning all around you, pushing foes away and rooting them. |
+| Whirling Reap (`whirling_reap`) | monk | slash | 3 |  | area (spin) | wild_sp_orbit | Spins the scythe around you, hitting nearby foes repeatedly and staggering them; contact grants brief extra poise and cheaper Skills. |
+| Zephyr Step (`zephyr_step`) | monk | slash | 3 |  | strike shape (rush) | wild_sp_rush | An invulnerable backstep on the wind, followed by several seconds of extra poise and cheaper Skills. |
+| Axe Kick (`axe_kick`) | neutral | blunt | 3 |  | melee shape (kick) | wild_sp_strike | Raises a leg high and brings the heel crashing down, a slow, heavy kick that staggers whoever it hits. |
+| Battle Cry (`battle_cry`) | neutral | blunt | 3 |  | area (roar) | wild_sp_burst | Lets out a mighty shout that blasts nearby enemies back and dazes them, and steels you with extra poise for a few seconds. |
+| Flying Knee (`flying_knee`) | neutral | blunt | 3 |  | melee shape (knee) | wild_sp_strike | Leaps forward knee first, stopping on the first enemy it meets with a crushing, heavy blow that leaves them staggered. |
+| Force Palm (`force_palm`) | neutral | ki | 3 |  | projectile (palm) | wild_sp_wave | Thrusts an open palm that sends a short wave of force, shoving the target far back and dazing them. |
+| Headbutt (`headbutt`) | neutral | blunt | 3 |  | melee shape (crash) | wild_sp_strike | Slams your forehead into an enemy right in front of you: a heavy blow that leaves them reeling. |
+| Hurricane Kick (`hurricane_kick`) | neutral | blunt | 3 |  | area (gale) | wild_sp_orbit | Spins forward through enemies with whirling kicks, hitting everyone close around you three times. |
+| Ki Wave (`ki_wave`) | neutral | ki | 3 |  | projectile (ki) | wild_sp_bolt | Gathers your inner energy in both hands and pushes it out as a slow ball of ki that flies a long way and leaves whoever it hits staggered. |
+| Leg Sweep (`leg_sweep`) | neutral | blunt | 3 |  | area (sweep) | wild_sp_burst | Slides in low and sweeps a leg all around you, tripping everyone it hits so they can't walk for a moment. |
+| Second Wind (`second_wind`) | neutral | ki | 3 |  | area (chi) | wild_sp_burst | Takes a deep breath that refills your Stamina, letting out a burst of ki that pushes close enemies away. |
+| Somersault Kick (`somersault_kick`) | neutral | blunt | 3 |  | melee shape (kick) | wild_sp_strike | Flips backward with a rising kick, untouchable as it starts: a reversal that knocks attackers away, staggered. |
+| Thunder Clap (`thunder_clap`) | neutral | lightning | 3 |  | projectile (clap) | wild_sp_wave | Claps your hands with a boom that bursts a step ahead of you, dazing and pushing back everyone caught in it. |
+| Tiger Knuckle (`tiger_knuckle`) | neutral | blunt | 3 |  | melee shape (fist) | wild_sp_strike | Steps in with a straight punch that knocks the target back and leaves them staggered. |
+| Axe Toss (`axe_toss_skill`) | trophy | slash | 3 |  | projectile (axe) | wild_sp_hurl | Hurls an axe down the line. |
+| Battering Ram (`ram_charge_skill`) | trophy | blunt | 3 |  | strike shape (rush) | wild_sp_rush | You lower your shoulder and charge the length of the room, knocking down whatever is in the way. |
+| Bladestorm (`bladestorm_skill`) | trophy | slash | 3 |  | area (spin) | wild_sp_orbit | Spins both cleavers: a ring of steel. |
+| Bloodfire (`bloodfire_skill`) | trophy | fire | 3 |  | projectile (fireball) | wild_sp_bolt | Spits a gout of burning blood down the line. |
+| Brand (`brand_skill`) | trophy | fire | 3 |  | projectile (fireball) | wild_sp_bolt | Throws a burning brand down the line: whoever it hits burns. |
+| Bulwark Bash (`shield_bash_skill`) | trophy | blunt | 3 |  | strike shape (slam) | wild_sp_strike | You slam your shield into whoever is in front of you: it staggers. |
+| Bulwark March (`shield_wall_skill`) | trophy | blunt | 3 |  | strike shape (rush) | wild_sp_rush | You raise a tower shield and walk forward: hits from the front bounce off. |
+| Cinder Spit (`ember_spit_skill`) | trophy | fire | 3 |  | projectile (fireball) | wild_sp_bolt | You spit a slow bolt of embers down the line: it burns whoever it hits. |
+| Cold Gust (`wing_gust_skill`) | trophy | nature | 3 |  | projectile (tornado) | wild_sp_wave | You beat your wings: a cold gust rolls down the line and slows whoever it hits. |
+| Conqueror's Charge (`warlords_charge_skill`) | trophy | blunt | 3 |  | strike shape (rush) | wild_sp_rush | You lower a shoulder and run a long lane through whatever is in the way, then stand staggered. |
+| Crown Breaker (`skull_crusher_skill`) | trophy | blunt | 3 |  | area (quake) | wild_sp_slam | You raise your blade and slam it into the floor: a ring bursts around you. A heavy hit with a short wind-up. |
+| Crown Fire (`crown_fire_skill`) | trophy | fire | 3 |  | projectile (fireball) | wild_sp_bolt | Hurls fire from his crown: it bursts. |
+| Dawn Breath (`dawn_breath_skill`) | trophy | holy | 3 |  | projectile (fireball) | wild_sp_bolt | You loose a bolt of golden fire down the line: it burns whoever it hits. |
+| Drifting Soul (`soul_orb_skill`) | trophy | arcane | 3 |  | projectile (orb) | wild_sp_bolt | You let a pale orb drift forward: it bursts when its time is up. |
+| Duellist's Lunge (`marrow_lunge_skill`) | trophy | pierce | 3 |  | strike shape (rush) | wild_sp_rush | A long lunge across the floor. |
+| Ember Breath (`ember_breath_skill`) | trophy | fire | 3 |  | strike shape (lance) | wild_sp_strike | You draw a deep breath, then burn a long cone in front of you: it burns. |
+| Femur Throw (`bone_toss_skill`) | trophy | blunt | 3 |  | projectile (boulder) | wild_sp_hurl | You hurl a spinning thigh bone down the line: heavy to catch. |
+| Forge Wave (`fire_wave_skill`) | trophy | fire | 3 |  | projectile (fireball) | wild_sp_wave | You sweep the hammer along the floor: a wall of fire runs down the line. |
+| Fuse Toss (`bomb_lob_skill`) | trophy | fire | 3 |  | projectile (orb) | wild_sp_bolt | You lob a lit bomb a short way: it bursts after its fuse. |
+| Gale Cry (`gale_cry_skill`) | trophy | nature | 3 |  | area (gale) | wild_sp_burst | You shriek: a ring of wind bursts round you. |
+| Glacier Chunk (`ice_boulder_skill`) | trophy | ice | 3 |  | projectile (boulder) | wild_sp_hurl | You heave a block of ice: it shatters, and whoever it touches is slowed. |
+| Grave Wail (`grave_wail_skill`) | trophy | arcane | 3 |  | projectile (roar) | wild_sp_wave | A wail of the dead down the line: it slows. |
+| Grease Slop (`grease_slop_skill`) | trophy | nature | 3 |  | projectile (boulder) | wild_sp_glob | You fling a ladle of rancid grease: it bursts where it lands and slows whoever it touches. |
+| Hex Bolt (`hex_bolt_skill`) | trophy | arcane | 3 |  | projectile (orb) | wild_sp_bolt | You gather a heavy bolt of curse and send it down the line; it poisons. |
+| High Note (`high_note_skill`) | trophy | arcane | 3 |  | projectile (roar) | wild_sp_wave | A shrill note down the line: it slows. |
+| Hoard Glob (`mud_glob_skill`) | trophy | nature | 3 |  | projectile (boulder) | wild_sp_glob | You spit a glob of midden: it bursts where it lands, and whoever it touches is slowed. |
+| Ink Blot (`ink_blot_skill`) | trophy | arcane | 3 |  | projectile (orb) | wild_sp_bolt | A blot of black ink down the line: it slows. |
+| Magma Lob (`magma_lob_skill`) | trophy | fire | 3 |  | projectile (fireball) | wild_sp_glob | Lobs a blob of magma: it bursts. |
+| Mire Spit (`bog_spit_skill`) | trophy | nature | 3 |  | projectile (boulder) | wild_sp_glob | You spit a ball of bog muck: it bursts, and whoever it touches is poisoned. |
+| Mountain Slam (`mountain_slam_skill`) | trophy | blunt | 3 |  | area (quake) | wild_sp_slam | You bring both fists down: the floor heaves in a wide ring. |
+| Mountain Toss (`boulder_throw_skill`) | trophy | blunt | 3 |  | projectile (boulder) | wild_sp_hurl | You heave a boulder: it rolls to a stop, and bursts into stone. |
+| Pit Spit (`mud_spit_skill`) | trophy | nature | 3 |  | projectile (boulder) | wild_sp_glob | You spit a glob of mud down the line: it slows whoever it hits. |
+| Rime Shard (`rime_shard_skill`) | trophy | ice | 3 |  | projectile (shard) | wild_sp_hurl | You throw a shard of ice down the line: it slows whoever it hits. |
+| Ritual Ring (`flame_ring_skill`) | trophy | fire | 3 |  | area (flames) | wild_sp_orbit | You call a ring of ritual flame around you: it burns whoever it touches. |
+| Rock Hurl (`rock_hurl_skill`) | trophy | blunt | 3 |  | projectile (boulder) | wild_sp_hurl | You sling a rock down the line: heavy to catch. |
+| Rubble Spit (`rubble_spit_skill`) | trophy | blunt | 3 |  | projectile (boulder) | wild_sp_hurl | You spit a mouthful of cave rubble down the line: heavy to catch. |
+| Scalding Gravy (`gravy_splash_skill`) | trophy | fire | 3 |  | area (nova) | wild_sp_burst | You upend a tureen: a ring of scalding gravy bursts around you. |
+| Scale Hex (`scale_hex_skill`) | trophy | nature | 3 |  | projectile (orb) | wild_sp_bolt | You send a green hex down the line: it slows whoever it strikes. |
+| Sentence (`sentence_skill`) | trophy | fire | 3 |  | projectile (orb) | wild_sp_bolt | A bolt of ash down the line: it burns. |
+| Shard Spray (`ice_shards_skill`) | trophy | ice | 3 |  | projectile (shard) | wild_sp_hurl | You beat your wings and throw a spray of ice down the line: it chills whoever it hits. |
+| Skull Bolt (`skull_bolt_skill`) | trophy | fire | 3 |  | projectile (orb) | wild_sp_bolt | A howling skull down the line: it burns. |
+| Slag Lob (`slag_lob_skill`) | trophy | fire | 3 |  | projectile (fireball) | wild_sp_glob | Flings a gob of slag: it bursts. |
+| Spear of Bone (`bone_volley_skill`) | trophy | pierce | 3 |  | projectile (spear) | wild_sp_hurl | You hurl a bone spear down the line: heavy to catch. |
+| Spore Cloud (`spore_puff_skill`) | trophy | nature | 3 |  | projectile (boulder) | wild_sp_glob | You breathe out a cloud of moss spores: it bursts a short way ahead and chokes whoever it touches. |
+| Standard Stomp (`standard_stomp_skill`) | trophy | blunt | 3 |  | area (shockwave) | wild_sp_slam | Drives the pole into the ground: a ring of force. |
+| Tinker's Net (`net_shot_skill`) | trophy | nature | 3 |  | projectile (vine) | wild_sp_grow | You fire a weighted net down the line: it roots whoever it hits. |
+| Toll (`toll_skill`) | trophy | blunt | 3 |  | area (shockwave) | wild_sp_slam | Strikes the spade on the ground: a ring of shock round him. |
+| Twin Chop (`gorrek_heavy_skill`) | trophy | slash | 3 |  | strike shape (lance) | wild_sp_strike | You bring both blades down in two heavy chops, one after the other, shoving whoever they hit. |
+| Violet Ember (`ash_bolt_skill`) | trophy | fire | 3 |  | projectile (fireball) | wild_sp_bolt | You flick a bolt of violet fire down the line: whoever it hits burns. |
+| Warchief's Leap (`savage_leap_skill`) | trophy | slash | 3 |  | strike shape (rush) | wild_sp_rush | You crouch, then leap a long way at whoever stands far from you and land with the axe. |
+| Warden's Chain (`chain_lash_skill`) | trophy | fire | 3 |  | strike shape (lance) | wild_sp_strike | You crack a burning chain down a long line: heavy to catch. |
+| Wing Buffet (`wing_buffet_skill`) | trophy | nature | 3 |  | area (nova) | wild_sp_burst | You spread your wings and beat them down: a wide ring knocks everyone back. |
