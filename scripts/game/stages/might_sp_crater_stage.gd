@@ -30,7 +30,7 @@ func after_ticks() -> int:
 
 
 func _spot(run: Dictionary) -> Vector2:
-	return sp_spot(run, float(AHEAD.get(run.v, DEFAULT_AHEAD)) * size_of(run))
+	return sp_spot(run, float(AHEAD.get(run.v, DEFAULT_AHEAD)) * sp_size(run))
 
 
 func draw_floor(run: Dictionary, al: float) -> void:
@@ -47,14 +47,14 @@ func draw_floor(run: Dictionary, al: float) -> void:
 	var u := burst_u(run)
 	var fade := burst_fade(run) * al
 	var e := ease_out(u)
-	floor_arc(spot, r * (0.25 + 0.75 * e), 0.0, TAU, Color(colors[1], fade), 4.0)
+	floor_arc(spot, r * (0.25 + 0.75 * e), 0.0, TAU, Color(colors[1], fade), 6.0)
 	if run.v in [&"leap", &"titan", &"faith"]:
 		floor_arc(spot, r * (0.15 + 0.5 * e), 0.0, TAU, Color(colors[0], fade), 3.0)
-	wash(spot, r * 0.8, Color(colors[0], 0.2 * fade))
+	wash(spot, r * 0.8, Color(colors[0], 0.32 * fade))
 	var n := int(CRACKS.get(run.v, 0))
 	for k in count(n):
 		var ang := TAU * k / maxi(n, 1) + noise(int(run.seed), k) * 0.6
-		crack(spot, Vector2.ZERO, Vector2.from_angle(ang), r * CRACK_LEN, 7.0 * size_of(run) + 3.0, colors, fade, int(run.seed) + k, e, false)
+		crack(spot, Vector2.ZERO, Vector2.from_angle(ang), r * CRACK_LEN, 9.0 * sp_size(run) + 3.0, colors, fade, int(run.seed) + k, e, false)
 	match run.v:
 		&"split":
 			crack(spot, -flat_dir(run) * r * 0.9, flat_dir(run), r * 1.9, 9.0, colors, fade, int(run.seed), e, true)
@@ -64,7 +64,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 			for k in count(SPIRES):
 				var ang := TAU * k / SPIRES + 0.3
 				var base := ground(spot, Vector2.from_angle(ang) * r * 0.6 * e)
-				spire(base, SPIRE_H * e * size_of(run) + 8.0, 12.0, fade, colors[0], 0.0)
+				spire(base, SPIRE_H * e * sp_size(run) + 8.0, 12.0, fade, colors[0], 0.0)
 		&"faith":
 			for k in 2:
 				var d := Vector2.from_angle(k * PI * 0.5)
@@ -90,12 +90,12 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var age := act_age(run)
 	var fall := ease_in(startup_share(run)) if age < 0 else 1.0
 	var show := age < SP_LIFE
-	var s := OBJECT * size_of(run) * 1.3
+	var s := OBJECT * sp_size(run) * 1.3
 	if age < 0:
-		shadow(spot, SHADOW * (0.4 + 0.6 * fall) * size_of(run) * (1.6 if run.v == &"titan" else 1.0), al * 0.9)
+		shadow(spot, SHADOW * (0.4 + 0.6 * fall) * sp_size(run) * (1.6 if run.v == &"titan" else 1.0), al * 0.9)
 	if not show or run.v in [&"slam", &"split", &"roots", &"shove", &"shatter", &"maul", &"leap", &"titan"]:
 		return
-	var c := spot - Vector2(0, FALL * (1.0 - fall) * size_of(run) + 8.0)
+	var c := spot - Vector2(0, FALL * (1.0 - fall) * sp_size(run) + 8.0)
 	var a_al := al if age < 0 else al * (1.0 - clampf(float(age) / 8.0, 0.0, 1.0))
 	match run.v:
 		&"faith", &"crush":

@@ -46,7 +46,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 	if run.v in [&"sweep", &"flail"]:
 		return
 	var colors: Array = run.colors
-	var spot := sp_spot(run, AHEAD * size_of(run))
+	var spot := sp_spot(run, AHEAD * sp_size(run))
 	var age := act_age(run)
 	var d := ahead(run)
 	var fade := al * (0.0 if age < 0 else burst_fade(run))
@@ -54,7 +54,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 		return
 	var e := ease_out(clampf(float(age) / 8.0, 0.0, 1.0))
 	var c := spot - Vector2(0, LIFT)
-	var s := SLASH * size_of(run) * 1.3
+	var s := SLASH * sp_size(run) * 1.3
 	shadow(spot, 20.0, fade)
 	match run.v:
 		&"rend":

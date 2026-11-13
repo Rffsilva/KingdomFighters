@@ -495,7 +495,7 @@ func burst_fade(run: Dictionary) -> float:
 
 ## The radius of a Special's burst in flat px: its area's true reach, else the default scaled by the rung.
 func sp_radius(run: Dictionary, share := 1.0) -> float:
-	return float(run.reach) if float(run.reach) > 0.0 else SP_RADIUS * size_of(run) * share
+	return float(run.reach) if float(run.reach) > 0.0 else SP_RADIUS * sp_size(run) * share
 
 
 ## Where a Special lands in front of the caster (its prey, else `ahead_px` along the facing).
@@ -531,3 +531,11 @@ func chain_line(a: Vector2, b: Vector2, links: int, colors: Array, al: float) ->
 		var p := a.lerp(b, float(k) / links)
 		v.draw_circle(p, 4.5, Color(style().ink, 0.85 * al))
 		v.draw_circle(p, 2.8, Color(style().stone_light.lerp(colors[0], 0.3), al))
+
+## A Special reads small beside a Super; its pieces are drawn this much larger than the rung's size.
+const SP_BOOST := 1.6
+
+
+## The size factor of a Special's pieces (the rung's, boosted so the one bold shape reads at fight distance).
+func sp_size(run: Dictionary) -> float:
+	return size_of(run) * SP_BOOST

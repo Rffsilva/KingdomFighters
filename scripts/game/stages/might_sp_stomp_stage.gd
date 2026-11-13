@@ -30,8 +30,8 @@ func draw_floor(run: Dictionary, al: float) -> void:
 	var u := burst_u(run)
 	var e := ease_out(u)
 	var fade := burst_fade(run) * al
-	floor_arc(feet, r * e, 0.0, TAU, Color(colors[1], fade), 4.0)
-	wash(feet, r * 0.7, Color(colors[0], 0.18 * fade))
+	floor_arc(feet, r * e, 0.0, TAU, Color(colors[1], fade), 6.0)
+	wash(feet, r * 0.7, Color(colors[0], 0.3 * fade))
 	match run.v:
 		&"stomp":
 			var p := feet + Vector2(0, 4)
@@ -43,7 +43,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		&"war":
 			floor_arc(feet, r * e * 0.55, 0.0, TAU, Color(colors[0], fade), 3.0)
 			for k in count(CRACKS):
-				crack(feet, Vector2.ZERO, Vector2.from_angle(TAU * k / CRACKS + 0.2), r * 0.9, 6.0, colors, fade, int(run.seed) + k, e, false)
+				crack(feet, Vector2.ZERO, Vector2.from_angle(TAU * k / CRACKS + 0.2), r * 0.9, 9.0, colors, fade, int(run.seed) + k, e, false)
 		&"quake":
 			for k in 2:
 				floor_arc(feet, r * e * (0.4 + 0.3 * k), 0.0, TAU, Color(colors[0], fade * 0.8), 3.0)
@@ -63,7 +63,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
 	var age := act_age(run)
 	if run.v == &"roar" and age > -4 and age < SP_LIFE:
-		horns(feet - Vector2(0, 78), 74.0 * size_of(run), style().bone, al)
+		horns(feet - Vector2(0, 78), 74.0 * sp_size(run), style().bone, al)
 	elif run.v == &"gut" and age < SP_LIFE:
 		for sgn in [-1.0, 1.0]:
 			fist_front(feet + Vector2(sgn * 34.0, -52.0), 24.0, style().stone_light.lerp(run.colors[0], 0.3), al)

@@ -29,7 +29,7 @@ func _arc_pts(a: Vector2, b: Vector2, h: float, steps: int, u: float) -> PackedV
 
 func draw_floor(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
-	var spot := sp_spot(run, REACH_FALLBACK * size_of(run))
+	var spot := sp_spot(run, REACH_FALLBACK * sp_size(run))
 	var age := act_age(run)
 	if age < 0:
 		floor_arc(spot, 24.0 * startup_share(run) + 8.0, 0.0, TAU, Color(colors[0], 0.7 * al), 2.5)
@@ -57,12 +57,12 @@ func draw_floor(run: Dictionary, al: float) -> void:
 func draw_air(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	var feet := to_screen(run.pos)
-	var spot := sp_spot(run, REACH_FALLBACK * size_of(run))
+	var spot := sp_spot(run, REACH_FALLBACK * sp_size(run))
 	var age := act_age(run)
 	if age > SP_LIFE:
 		return
 	var fade := al * (1.0 if age < 0 else burst_fade(run))
-	var h := float(ARC_HEIGHT.get(run.v, 40.0)) * size_of(run)
+	var h := float(ARC_HEIGHT.get(run.v, 40.0)) * sp_size(run)
 	var u := 1.0 if age >= 0 else startup_share(run)
 	match run.v:
 		&"hook", &"reap":

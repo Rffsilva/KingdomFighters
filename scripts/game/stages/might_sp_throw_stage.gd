@@ -31,7 +31,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		var dist := (Vector2(sh.pos) - feet).length() / maxf(0.3, ArenaView.Y_SCALE)
 		crack(feet, d * 20.0, d, maxf(dist, 20.0), 8.0, run.colors, al, int(run.seed), 1.0, true)
 	elif sh.alive:
-		shadow(Vector2(sh.pos), 14.0 * size_of(run), al)
+		shadow(Vector2(sh.pos), 14.0 * sp_size(run), al)
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -48,7 +48,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var spin := float(sh.age) * SPIN_SPEED
 	match run.v:
 		&"boulder", &"toss", &"fling":
-			var r: float = float(STONE[run.v]) * size_of(run) * 1.2
+			var r: float = float(STONE[run.v]) * sp_size(run) * 1.2
 			rock(c, r, int(run.seed) + int(spin) % 3, al, colors[0])
 			speed_lines(c, -back, 3, 30.0, 24.0, al, colors, int(run.seed))
 			if run.v == &"fling":
@@ -63,7 +63,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var pts := PackedVector2Array([o + d.orthogonal() * (22.0 - 5.0 * k) - d * 8.0, o + d * 6.0, o - d.orthogonal() * (22.0 - 5.0 * k) - d * 8.0])
 				v.draw_polyline(pts, Color(colors[k % 2], al * (1.0 - 0.25 * k)), 4.0)
 		&"hatchet":
-			axe(c, Vector2.from_angle(spin), 34.0 * size_of(run) * 1.3, colors, al)
+			axe(c, Vector2.from_angle(spin), 34.0 * sp_size(run) * 1.3, colors, al)
 			arc(c, 26.0, spin + 1.0, spin + 2.6, Color(colors[1], 0.7 * al), 3.0, 8)
 		&"rend":
-			spire(p, 26.0 * size_of(run) + 8.0, 12.0, al, colors[0], 0.0)
+			spire(p, 26.0 * sp_size(run) + 8.0, 12.0, al, colors[0], 0.0)

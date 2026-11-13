@@ -14,7 +14,7 @@ const LOOK := &"might_sp_charge"
 const AFTER_TICKS := 40
 const FURROW := 11.0
 const LEAD := 40.0
-const LEAD_LIFT := 46.0
+const LEAD_LIFT := 58.0
 const EMBLEM := 62.0
 const CHEVRONS := 3
 const CHEVRON_GAP := 14.0
@@ -40,10 +40,10 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	var origin := to_screen(run.origin)
 	var colors: Array = run.colors
 	if part(run) == 0 and int(run.at) >= a.move_start and origin.distance_to(feet) > 8.0:
-		band_line(origin, feet, Color(style().ink.lerp(colors[0], 0.3), 0.55 * al), FURROW * size_of(run) * 1.4, 3.0, 0.4)
+		band_line(origin, feet, Color(style().ink.lerp(colors[0], 0.3), 0.55 * al), FURROW * sp_size(run) * 1.4, 3.0, 0.4)
 		if run.v == &"holy":
 			for k in FLAMES:
-				flame(origin.lerp(feet, (k + 0.5) / FLAMES), FLAME_SIZE * size_of(run) * 1.4, colors, 0.9 * al, k + int(run.seed))
+				flame(origin.lerp(feet, (k + 0.5) / FLAMES), FLAME_SIZE * sp_size(run) * 1.4, colors, 0.9 * al, k + int(run.seed))
 	if int(run.at) < a.startup and part(run) == 0:
 		floor_arc(feet, 36.0 * (1.4 - 0.4 * startup_share(run)), 0.0, TAU, Color(colors[0], al * startup_share(run)), 3.0)
 
@@ -53,7 +53,7 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 	if int(run.at) < a.startup * 0.4 and part(run) == 0:
 		return
 	var dir := ahead(run)
-	var s := EMBLEM * size_of(run)
+	var s := EMBLEM * sp_size(run)
 	var c := feet + dir * LEAD - Vector2(0, LEAD_LIFT)
 	var colors: Array = run.colors
 	var st := style()

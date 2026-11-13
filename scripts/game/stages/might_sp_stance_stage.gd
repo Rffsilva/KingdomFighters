@@ -27,7 +27,7 @@ func _fade(run: Dictionary, al: float) -> float:
 func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
 	var fade := _fade(run, al)
 	var colors: Array = run.colors
-	floor_arc(feet, RING * size_of(run) * 1.3, 0.0, TAU, Color(colors[0], 0.8 * fade), 3.5)
+	floor_arc(feet, RING * sp_size(run) * 1.3, 0.0, TAU, Color(colors[0], 0.8 * fade), 3.5)
 	if run.v == &"skin":
 		_plates(run, feet, fade, false)
 
@@ -37,7 +37,7 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 	var colors: Array = run.colors
 	var top := feet - Vector2(0, 92)
 	var st := style()
-	var s := EMBLEM * size_of(run) * 1.3
+	var s := EMBLEM * sp_size(run) * 1.3
 	match run.v:
 		&"crowd":
 			band_line(top + Vector2(0, 8), top + Vector2(0, -34), Color(st.wood_light, fade), 5.0, 3.0, 0.8)
