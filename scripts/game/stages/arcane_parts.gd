@@ -551,7 +551,11 @@ const SP_FLOURISH_GLYPH := 14.0
 const SP_HIT_TICKS := 18
 const SP_HIT_R := 50.0
 ## Every motif's size is drawn this much larger, and its fill leans this far from ink to the run's colour.
-const SP_MOTIF_BOOST := 1.5
+## The hit ring's band width and height, and the share of its life the hit flash lasts.
+const SP_HIT_WAVE_W := 14.0
+const SP_HIT_WAVE_H := 10.0
+const SP_HIT_FLASH_U := 0.4
+const SP_MOTIF_BOOST := 2.2
 const SP_MOTIF_FILL := 0.9
 ## A motif's drop shadow strength, and a shadow's reach (share of its radius).
 const SP_MOTIF_SHADOW := 0.8
@@ -602,7 +606,11 @@ func sp_hit_ring(run: Dictionary, al: float, size: float) -> void:
 		return
 	var at := to_screen(run.hit_pos)
 	var r := size * (0.5 + 0.5 * ease_out(u))
-	floor_wave(at, r, 8.0, 6.0, Color(run.colors[0], 1.0), al * (1.0 - u))
+	floor_wave(at, r, SP_HIT_WAVE_W, SP_HIT_WAVE_H, Color(run.colors[0], 1.0), al * (1.0 - u))
+	if u < SP_HIT_FLASH_U:
+		var fl := 1.0 - u / SP_HIT_FLASH_U
+		facet(at - Vector2(0, SP_CHEST * 0.7), size * 0.5 * (0.6 + 0.4 * fl), Color(run.colors[0], 0.5 * al * fl))
+		solid_ball(at - Vector2(0, SP_CHEST * 0.7), size * 0.2 * fl, Color(run.colors[1], 1.0), al * fl, false)
 	floor_arc(at, r * 0.55, 0.0, TAU, Color(run.colors[1], al * (1.0 - u)), 2.0, 2.0)
 
 
