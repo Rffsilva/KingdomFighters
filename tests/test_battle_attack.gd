@@ -286,6 +286,29 @@ func _test_scene() -> void:
 		await process_frame
 		_check(scene._fighting, "the attack is being played")
 		if round == 0:
+			_check(scene.painter.ram_origin < 0 and scene.ram_strikes == 0, "the ram is not up while the army is far from the gate")
+			for i in scene.run.allies:
+				scene.sim.fighters[i].pos = Vector2i(0, scene.run.config.gate_y_px + scene.run.config.gate_front_px) * CombatSim.UNITS_PER_PX
+			scene._ram_tick()
+			_check(scene.painter.ram_origin >= 0, "the ram comes up once the soldiers reach the gate")
+			scene.run.gate_milli = scene.run.gate_max * 1000
+			var struck := [0]
+			scene.ram_struck.connect(func(): struck[0] += 1)
+			for n in scene.ram_beat_ticks * 3:
+				scene.run.gate_milli -= 100
+				scene._physics_process(0.0)
+			_check(scene.ram_strikes >= 2 and struck[0] == scene.ram_strikes, "each landing of the swing that cost the gate strength is a ram_struck (%d)" % scene.ram_strikes)
+			var origin: int = scene.painter.ram_origin
+			var t0: int = scene.sim.tick
+			for n in scene.ram_beat_ticks:
+				scene.sim.tick = origin + scene.ram_beat_ticks * 10 + n
+				scene._ram_tick()
+			var before: int = scene.ram_strikes
+			for n in scene.ram_beat_ticks * 2:
+				scene.sim.tick = origin + scene.ram_beat_ticks * 11 + n
+				scene._ram_tick()
+			scene.sim.tick = t0
+			_check(scene.ram_strikes == before, "a swing that leaves the gate whole is no strike")
 			scene.sim.fighters[scene.run.allies.keys()[0]].status = FighterState.Status.KO
 			scene.run.gate_milli = 0
 			scene._physics_process(0.0)

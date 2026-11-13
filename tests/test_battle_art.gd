@@ -38,6 +38,7 @@ func _run() -> void:
 	_test_icons()
 	_test_marshal()
 	await _test_painter()
+	await _test_strongholds()
 	if _failures.is_empty():
 		print("test_battle_art: all passed")
 		quit(0)
@@ -194,3 +195,71 @@ func _test_castle_looks(config: SimConfig) -> void:
 	var heights: Array = BattlePainter.WALL_STAGE_HEIGHT
 	_check(heights[3] > heights[2] and heights[2] > heights[1], "the wall grows from timber to the tallest stone")
 	_check(BattlePainter.WALL_STAGE_HEIGHT[0] == BattlePainter.WALL_HEIGHT, "level 0 keeps today's wall")
+
+
+## The defenders' strongholds (attack sieges): each race picks its own look, a defence and an unknown race keep the
+## stone castle, every look draws at every damage stage with the Watchtower's towers, the look never touches the sim
+## (a checksum with and without a painter), and the ram only exists in an attack.
+func _test_strongholds() -> void:
+	var races := [&"goblin", &"skeleton", &"orc", &"troll", &"demon", &"dragonkin"]
+	var config := BattleRunner.sim_config(SIM_CONFIG, B)
+	var sums := {}
+	for with_painter in [false, true]:
+		for race in races:
+			var sim := CombatSim.new(config, 5)
+			var player: FighterStats = load("res://data/fighters/player.tres")
+			var index := sim.add_fighter(player.duplicate(), Vector2i.ZERO, 2)
+			var kit := {"race": str(race), "threat": 2, "level": 6, "soldiers": {"grunt": 3}, "walls": 4, "watchtower": 4}
+			var run := BattleRunner.new(B, sim, 5, 2, {"grunt": 4}, [index] as Array[int], &"", {}, BattleRunner.MODE_ATTACK, BattleGame.defender_of({"defender": kit}))
+			var view := ArenaView.new()
+			view.sim = sim
+			view.hud_fighter = 0
+			root.add_child(view)
+			var painter := BattlePainter.new(STYLE, view, run, {"walls": 4, "watchtower": 4})
+			_check(painter.stronghold != null and painter.stronghold.look == race, "%s defends in its own stronghold" % race)
+			_check(painter.props().size() > 0 and painter.ram_origin < 0, "%s: the ram waits for the army" % race)
+			if with_painter:
+				view.props = painter.props()
+				var canvas := Node2D.new()
+				root.add_child(canvas)
+				var frames := {"n": 0}
+				canvas.draw.connect(func():
+					painter.draw_floor(canvas)
+					for p in view.props:
+						p.draw.call(canvas)
+					frames.n += 1)
+				for percent in [100, 60, 30, 0]:
+					run.gate_milli = run.gate_max * 10 * percent
+					painter.ram_origin = 0 if percent == 30 else -1
+					canvas.queue_redraw()
+					await process_frame
+					await process_frame
+				_check(frames.n >= 1, "%s's stronghold drew at every gate strength" % race)
+				canvas.queue_free()
+			run.gate_milli = run.gate_max * 1000
+			for i in 120:
+				run.step([SimInput.new()] as Array[SimInput])
+				sim.step([SimInput.new()] as Array[SimInput])
+			sums[[with_painter, race]] = run.checksum()
+			view.queue_free()
+	for race in races:
+		_check(sums[[false, race]] == sums[[true, race]], "%s: the stronghold look never changes the sim" % race)
+	# A defence keeps the stone castle (the race is the attackers'); a race without a look does too.
+	var sim2 := CombatSim.new(config, 5)
+	var idx := sim2.add_fighter((load("res://data/fighters/player.tres") as FighterStats).duplicate(), Vector2i.ZERO, 2)
+	var defence := BattleRunner.new(B, sim2, 5, 1, {"grunt": 2}, [idx] as Array[int], &"troll")
+	var view2 := ArenaView.new()
+	view2.sim = sim2
+	root.add_child(view2)
+	var plain := BattlePainter.new(STYLE, view2, defence)
+	_check(plain.stronghold == null, "a defence stays the plain stone castle")
+	var attack_props := BattlePainter.new(STYLE, view2, BattleRunner.new(B, sim2, 5, 1, {"grunt": 2}, [idx] as Array[int], &"", {}, BattleRunner.MODE_ATTACK, BattleGame.defender_of({"defender": {"race": "orc", "threat": 1}}))).props().size()
+	_check(attack_props > 0, "an attack draws the ram prop beside the field (%d, a defence %d)" % [attack_props, plain.props().size()])
+	_check(BattlePainter.StrongholdArt.look_of(&"human") == &"", "a race without a look has none")
+	var lo := 9.0
+	var hi := -9.0
+	for t in 60:
+		lo = minf(lo, plain.ram_swing(t))
+		hi = maxf(hi, plain.ram_swing(t))
+	_check(lo < 0.0 and hi > 0.9, "the swing pulls back and thrusts past rest (%f..%f)" % [lo, hi])
+	view2.queue_free()
