@@ -18,6 +18,8 @@ const SPREAD := 40.0
 const BOUNCE := 26.0
 ## Pebbles left along the way.
 const PEBBLE_EVERY := 30.0
+## The snow patch left at the end (radius, px).
+const SNOW_R := 34.0
 
 
 func after_ticks() -> int:
@@ -38,9 +40,7 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	for k in n:
 		var c := start.lerp(head, (k + 0.5) / maxf(n, 1)) + Vector2((noise(k, 3) - 0.5) * 30.0, (noise(k, 4) - 0.5) * 20.0)
 		rock(c, 5.0 + 4.0 * noise(k, 5), k + 60, al, run.colors[0])
-	v.draw_set_transform(head, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-	v.draw_circle(Vector2.ZERO, 34.0, Color(style().bone, 0.35 * al))
-	v.draw_set_transform(Vector2.ZERO)
+	floor_plate(head, SNOW_R, SNOW_R * ArenaView.Y_SCALE, 3.0, style().bone, 0.5 * al)
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -68,7 +68,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var foot: Vector2 = o[2]
 		var hop := absf(sin(float(age) * 0.3 + k * 1.9)) * BOUNCE * (0.5 + 0.5 * noise(k, 11))
 		var r := BOULDER * sz * (0.7 + 0.6 * noise(k, 13))
-		shadow(foot, r * 0.9, al * fade)
+		drop_shadow(foot, hop + r * 0.8, r * 1.8, al * fade)
 		v.draw_set_transform(foot - Vector2(0, hop + r * 0.8), float(age) * 0.25 * (1.0 if k % 2 == 0 else -0.8), Vector2.ONE)
 		rock(Vector2.ZERO, r, k + 70, al * fade, run.colors[0])
 		v.draw_set_transform(Vector2.ZERO)
@@ -89,15 +89,10 @@ func _slope(run: Dictionary, feet: Vector2, al: float) -> void:
 	var foot := ground(feet, -flat_dir(run) * SLOPE_BACK) - Vector2(0, 10.0)
 	var w := SLOPE_W * size_of(run)
 	var peak := foot + Vector2(-sx * w * 0.15, -h)
-	var face := PackedVector2Array([foot + Vector2(-sx * w * 0.55, 0), peak, foot + Vector2(sx * w * 0.5, 0)])
-	shadow(foot, w * 0.3, al * rise * (1.0 - sink))
-	inked(face, Color(st.stone.lerp(run.colors[0], 0.2), al), INK_HEAVY)
-	v.draw_colored_polygon(PackedVector2Array([peak, foot + Vector2(sx * w * 0.5, 0), foot + Vector2(sx * w * 0.05, 0)]),
-		Color(st.stone_light.lerp(run.colors[0], 0.25), al))
-	# The snow cap.
-	var cap := PackedVector2Array([peak, peak + Vector2(sx * w * 0.16, h * 0.3), peak + Vector2(sx * w * 0.04, h * 0.22),
-		peak + Vector2(-sx * w * 0.06, h * 0.32), peak + Vector2(-sx * w * 0.14, h * 0.25)])
-	inked(cap, Color(st.bone, al), INK)
+	cast(foot, w * 0.3, h, al * rise * (1.0 - sink))
+	solid_spike(foot, h, w, st.stone.lerp(run.colors[0], 0.2).lerp(st.stone_light, 0.3), al, -sx * w * 0.15)
+	# The snow cap: a small cone on the peak.
+	solid_spike(peak + Vector2(0, h * 0.3), h * 0.3, w * 0.3, st.bone, al, 0.0)
 	# Rocks spill down the forward face.
 	for k in count(SPILL):
 		var u := fmod(float(at) / 14.0 + float(k) / SPILL, 1.0)
