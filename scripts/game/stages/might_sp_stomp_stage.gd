@@ -33,7 +33,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 	var e := ease_out(u)
 	var fade := burst_fade(run) * al
 	solid_ring(feet, r * e, 6.0, colors[1], fade)
-	wash(feet, r * 0.7, Color(colors[0], 0.3 * fade))
+	sp_impact(feet, r, u, fade, colors)
 	match run.v:
 		&"stomp":
 			var p := feet + Vector2(0, 4)

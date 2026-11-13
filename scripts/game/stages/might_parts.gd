@@ -648,9 +648,61 @@ func chain_line(a: Vector2, b: Vector2, links: int, colors: Array, al: float, sa
 		solid_ball(p, 3.6, style().stone_light.lerp(colors[0], 0.3), al)
 
 ## A Special reads small beside a Super; its pieces are drawn this much larger than the rung's size.
-const SP_BOOST := 2.4
+const SP_BOOST := 3.2
 
 
 ## The size factor of a Special's pieces (the rung's, boosted so the one bold shape reads at fight distance).
 func sp_size(run: Dictionary) -> float:
 	return size_of(run) * SP_BOOST
+
+
+## A Special's impact: a bright pool of light on the floor, a ring, and lit rays lying on the floor plane, so the
+## blow owns a good part of the screen. `u` is the burst's 0..1, `fade` its alpha, `r` flat px.
+const IMPACT_RAYS := 8
+const IMPACT_MAX_R := 95.0
+const IMPACT_POOL := 0.55
+const IMPACT_RAY_LEN := 0.95
+func sp_impact(spot: Vector2, r: float, u: float, fade: float, colors: Array) -> void:
+	if fade <= 0.01:
+		return
+	r = minf(r, IMPACT_MAX_R)
+	var e := ease_out(u)
+	wash(spot, r * 0.85, Color(colors[0], IMPACT_POOL * 0.8 * fade))
+	wash(spot, r * 0.55, Color(lit_tone(colors[1]), IMPACT_POOL * fade))
+	solid_ring(spot, r * (0.3 + 0.7 * e), 6.0, colors[1], fade)
+	for k in IMPACT_RAYS:
+		var ang := TAU * k / IMPACT_RAYS + 0.2
+		var d := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
+		var len := r * IMPACT_RAY_LEN * e * (0.7 if k % 2 else 1.0)
+		solid_blade(spot + d * r * 0.12, spot + d * (r * 0.12 + len), r * 0.12, lit_tone(colors[k % 2]), 0.9 * fade)
+
+
+## A heavy hammer or club as a solid in the room: a haft from `c` along `dir` (screen) and a boxy head at its end,
+## `size` px long overall, a cast shadow under it.
+const HAMMER_HEAD := 0.42
+const HAMMER_HEAD_THICK := 0.26
+func hammer(c: Vector2, dir: Vector2, size: float, head: Color, al: float) -> void:
+	if al <= 0.01:
+		return
+	var st := style()
+	var f := dir.normalized()
+	var o := f.orthogonal()
+	var end := c + f * size
+	bar(c, end, size * 0.1, st.wood_light, al)
+	var h0 := end - f * size * HAMMER_HEAD * 0.5
+	var h1 := end + f * size * HAMMER_HEAD * 0.5
+	var w := size * HAMMER_HEAD_THICK
+	thick(PackedVector2Array([h0 + o * w, h1 + o * w, h1 - o * w, h0 - o * w]), side_vec(w * 0.9), head, al, INK)
+
+
+## A beveled axe falling or chopping: haft plus a wedge head with a thick side, over `c`.
+func chop_axe(c: Vector2, dir: Vector2, size: float, colors: Array, al: float) -> void:
+	if al <= 0.01:
+		return
+	var st := style()
+	var f := dir.normalized()
+	var o := f.orthogonal()
+	var end := c + f * size
+	bar(c, end, size * 0.09, st.wood_light, al)
+	var base := end - f * size * 0.18
+	thick(PackedVector2Array([base - o * size * 0.04, end - o * size * 0.04 + f * size * 0.06, end + o * size * 0.42 + f * size * 0.1, base + o * size * 0.42 - f * size * 0.14]), side_vec(size * 0.07), st.stone_light.lerp(colors[0], 0.3), al, INK)

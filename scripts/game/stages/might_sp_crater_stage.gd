@@ -50,7 +50,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 	solid_ring(spot, r * (0.25 + 0.75 * e), 6.0, colors[1], fade)
 	if run.v in [&"leap", &"titan", &"faith"]:
 		solid_ring(spot, r * (0.15 + 0.5 * e), 3.0, colors[0], fade)
-	wash(spot, r * 0.8, Color(colors[0], 0.32 * fade))
+	sp_impact(spot, r, u, fade, colors)
 	var n := int(CRACKS.get(run.v, 0))
 	for k in count(n):
 		var ang := TAU * k / maxi(n, 1) + noise(int(run.seed), k) * 0.6
@@ -93,22 +93,43 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var s := OBJECT * sp_size(run) * 1.3
 	if age < 0:
 		drop_shadow(spot, FALL * (1.0 - fall) * sp_size(run) + 8.0, SHADOW * (0.4 + 0.6 * fall) * sp_size(run) * (1.6 if run.v == &"titan" else 1.0) * 1.8, al * 0.9)
-	if not show or run.v in [&"slam", &"split", &"roots", &"shove", &"shatter", &"maul", &"leap", &"titan"]:
+	if not show:
 		return
 	var c := spot - Vector2(0, FALL * (1.0 - fall) * sp_size(run) + 8.0)
-	var a_al := al if age < 0 else al * (1.0 - clampf(float(age) / 8.0, 0.0, 1.0))
+	var a_al := al if age < 0 else al * (1.0 - clampf(float(age) / 14.0, 0.0, 1.0))
+	a_al = clampf(a_al * 1.8, 0.0, 1.0)
+	var down := Vector2(0.12, 1.0)
+	var st := style()
 	match run.v:
+		&"slam", &"split", &"shatter":
+			hammer(c - down * s * 0.7, down, s * 0.7, st.stone_light.lerp(colors[0], 0.35), a_al)
+		&"roots":
+			hammer(c - down * s * 0.7, down, s * 0.7, st.wood_light.lerp(colors[0], 0.3), a_al)
+		&"titan", &"leap":
+			fist_front(c - Vector2(0, 10), s * (0.95 if run.v == &"titan" else 0.75), st.stone_light.lerp(colors[0], 0.4).lerp(st.bone, 0.2), a_al)
+		&"shove":
+			var slab_c := spot - flat_dir(run) * 20.0 * (1.0 - ease_out(clampf(float(age + 10) / 10.0, 0.0, 1.0)))
+			cast(slab_c, s * 0.5, s * 0.9, a_al)
+			solid_box(slab_c, s * 0.9, s * 0.3, s * 0.9, st.stone_light.lerp(colors[0], 0.3), a_al)
+		&"maul":
+			for k in MAUL_BLOWS:
+				var t := age - k * MAUL_GAP
+				if t >= 0 and t < SP_LIFE:
+					var o := Vector2(cos(k * 2.1), sin(k * 2.1)) * s * 0.3
+					for q in 3:
+						solid_blade(spot + o - Vector2(0, s * 0.9) + Vector2((q - 1) * s * 0.18, 0), spot + o + Vector2((q - 1) * s * 0.18 + 6.0, 4.0), s * 0.16, colors[k % 2], a_al)
 		&"faith", &"crush":
 			spiked_ball(c, s * 0.28, 8, style().stone_light.lerp(colors[0], 0.3), a_al)
 			bar(c, c - Vector2(0, 90), 6.0, style().wood_light, a_al)
 		&"fist":
 			fist_front(c - Vector2(0, 6), s * 0.9, style().stone_light.lerp(colors[0], 0.4).lerp(style().bone, 0.2), a_al)
 		&"axe":
-			axe(c, Vector2(0.15, -1.0), s * 1.2, colors, a_al)
+			chop_axe(c - down * s * 0.65, down, s * 0.65, colors, a_al)
 		&"oak":
-			bar(c + Vector2(-26, -50), c + Vector2(8, 4), 15.0, style().wood_light, a_al)
+			hammer(c - down * s * 0.7, down, s * 0.7, st.wood_light.lerp(colors[0], 0.2), a_al)
 		&"knee":
-			skull(c, s * 0.5, a_al, false)
+			skull(c, s * 0.7, a_al, false)
+			cast(spot, s * 0.3, s * 0.4, a_al)
 		&"chain":
 			chain_line(to_screen(run.pos) - Vector2(0, 40), c, 5, colors, a_al, 10.0)
 			spiked_ball(c, s * 0.16, 6, style().stone_light.lerp(colors[0], 0.3), a_al)

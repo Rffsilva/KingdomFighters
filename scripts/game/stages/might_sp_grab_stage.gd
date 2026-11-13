@@ -10,6 +10,9 @@ const AFTER_TICKS := 26
 const GRIP := 30.0
 const ARC_HEIGHT := {&"pile": 90.0, &"suplex": 120.0, &"throat": 60.0, &"hook": 0.0, &"reap": 10.0}
 const SLAMS := 3
+## The carried prey's size and its trail's width.
+const BODY := 36.0
+const BODY_TRAIL := 14.0
 const SLAM_GAP := 6
 const CHAIN_LINKS := 6
 const REACH_FALLBACK := 80.0
@@ -92,11 +95,24 @@ func draw_air(run: Dictionary, al: float) -> void:
 			var from := feet - Vector2(0, 30) if run.v != &"suplex" else spot - Vector2(0, 30)
 			var to := spot if run.v != &"suplex" else feet - ahead(run) * 40.0
 			var pts := _arc_pts(from, to, h, 10, clampf(u, 0.05, 1.0) if age < 0 else 1.0)
-			band_polyline(pts, Color(colors[0], 0.85 * fade), 6.0, 3.0, 0.6)
+			band_polyline(pts, Color(colors[0], 0.85 * fade), BODY_TRAIL, 3.0, 0.6)
 			var head := pts[pts.size() - 1]
 			var prev := pts[pts.size() - 2]
 			var d := (head - prev).normalized()
-			solid_blade(head - d * 2.0, head + d * 14.0, 16.0, colors[1], fade)
-			if run.v == &"throat" and age < 8:
-				for k in 4:
-					band_line(spot - Vector2(0, h) + Vector2((k - 1.5) * 8.0, 0), spot - Vector2(0, h - 22.0) + Vector2((k - 1.5) * 8.0, 0), Color(style().bone, fade), 4.0, 3.0, 0.7)
+			var gp := from.lerp(to, clampf(u, 0.05, 1.0) if age < 0 else 1.0)
+			# The prey, carried as a body: a torso bar along the path with a head ball and two legs, a shadow on the floor.
+			var st := style()
+			var skin := st.bone.lerp(colors[1], 0.2)
+			var bodyal := minf(1.0, fade * 1.5)
+			var bs := BODY * sp_size(run) * 0.45
+			drop_shadow(gp + Vector2(0, 30.0), maxf(head.y - gp.y, 0.0) * -1.0 + h * 0.5, bs * 1.4, bodyal * 0.8)
+			bar(head - d * bs * 1.1, head + d * bs * 0.4, bs * 0.55, st.stone_light.lerp(colors[0], 0.5), bodyal)
+			bar(head - d * bs * 1.1, head - d * bs * 1.9 + d.orthogonal() * bs * 0.3, bs * 0.25, skin, bodyal)
+			bar(head - d * bs * 1.1, head - d * bs * 1.9 - d.orthogonal() * bs * 0.3, bs * 0.25, skin, bodyal)
+			solid_ball(head + d * bs * 0.75, bs * 0.32, skin, bodyal)
+			if run.v == &"throat" and age < 12:
+				fist_block(spot - Vector2(0, h + 10.0), 56.0 * sp_size(run) * 0.5, st.bone.lerp(colors[0], 0.3), minf(1.0, fade * 1.6))
+				for k in 3:
+					solid_ring(spot - Vector2(0, h * 0.3), (22.0 + 12.0 * k) * (0.6 + 0.4 * ease_out(burst_u(run))), 3.5, colors[1], fade * (1.0 - 0.25 * k))
+			if age >= 0:
+				sp_impact(to, sp_radius(run, 0.6), burst_u(run), fade, colors)
