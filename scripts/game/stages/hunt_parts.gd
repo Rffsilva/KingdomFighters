@@ -144,6 +144,9 @@ const NET_SHADE_DROP := 2.5
 const CLOAK_PROFILE := [[0.27, 0.0], [0.23, 0.28], [0.15, 0.6], [0.1, 0.76]]
 const CLOAK_HOOD := 0.13
 const CLOAK_HOOD_AT := 0.86
+## Crescent planes: the least share of their width they show, and their edge thickness (px).
+const MOON_MIN_SPAN := 0.4
+const MOON_DEPTH := 3.0
 
 
 ## A shaft's shadow on the floor: the line from `a` to `b` (in the air, `lift` px up) laid on the ground along the light.
@@ -239,6 +242,30 @@ func chakram(c: Vector2, r: float, spin: float, colors: Array, al: float, lift :
 		var ang := PI * (0.05 + 0.9 * k / 14.0)
 		edge.append(c + Vector2(cos(ang) * r * 0.97, sin(ang) * ry * 0.97))
 	v.draw_polyline(edge, Color(colors[1], 0.9 * al), 2.0)
+
+
+## A crescent as a solid plane standing upright and running along `dir` (its bulge leads, its horns point up and down):
+## the plane foreshortens with the facing (never thinner than MOON_MIN_SPAN of its width) and has a thick edge, a
+## shadow on the floor under it and `height` px of air.
+func moon_plane(c: Vector2, dir: Vector2, r: float, body: float, fill: Color, al: float, height := 0.0) -> void:
+	if al <= 0.01 or fill.a <= 0.01:
+		return
+	var axis := dir.normalized() if dir.length() > 0.01 else Vector2.RIGHT
+	if absf(axis.x) < MOON_MIN_SPAN:
+		axis = Vector2(MOON_MIN_SPAN * (1.0 if axis.x >= 0.0 else -1.0), axis.y).normalized()
+	var local := lune(Vector2.ZERO, r, Vector2.RIGHT, body, 1.0)
+	var pts := PackedVector2Array()
+	for p in local:
+		pts.append(c + axis * p.x + Vector2(0, p.y))
+	drop_shadow(c + Vector2(0, height), height, r * 0.9, al)
+	thick(pts, side_vec(maxf(MOON_DEPTH, r * 0.12)), Color(fill, fill.a * al), 1.0, 2.5)
+
+
+## A crescent lying tilted toward the floor (`squash` its height share): a thick raised blade.
+func moon_flat(c: Vector2, dir: Vector2, r: float, body: float, fill: Color, al: float, squash := ArenaView.Y_SCALE) -> void:
+	if al <= 0.01 or fill.a <= 0.01:
+		return
+	thick(lune(c, r, dir, body, squash), side_vec(maxf(MOON_DEPTH, r * 0.1)), Color(fill, fill.a * al), 1.0, 2.5)
 
 
 ## A heart as an object: two round lobes over a thick point, spun about its vertical axis by `spin` (it narrows and
