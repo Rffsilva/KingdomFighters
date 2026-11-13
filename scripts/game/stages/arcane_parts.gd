@@ -384,7 +384,7 @@ func page(c: Vector2, size: float, turn: float, colors: Array, al: float) -> voi
 
 
 ## How far a dial's face is raised off the floor (a seal with an edge), px.
-const DIAL_HEIGHT := 4.0
+const DIAL_HEIGHT := 10.0
 ## How far the hands float over the dial's face.
 const DIAL_HAND_UP := 3.0
 
@@ -398,9 +398,9 @@ func dial(c: Vector2, r: float, hour: float, minute: float, colors: Array, al: f
 	for k in 12:
 		var d := Vector2.from_angle(TAU * k / 12.0 - PI * 0.5)
 		var long := 0.74 if k % 3 == 0 else 0.8
-		band_line(ground(c, d * r * long), ground(c, d * r * 0.94), Color(colors[1], al), 4.0 if k % 3 == 0 else 2.0)
+		band_line(ground(c, d * r * long), ground(c, d * r * 0.94), Color(colors[1], al), 7.0 if k % 3 == 0 else 3.0)
 	var hub := c - Vector2(0, DIAL_HEIGHT + DIAL_HAND_UP)
-	for hand in [[hour, 0.55, 13.0], [minute, 0.82, 8.0]]:
+	for hand in [[hour, 0.55, 20.0], [minute, 0.82, 13.0]]:
 		var d := Vector2.from_angle(float(hand[0]) - PI * 0.5)
 		solid_blade(hub, ground(hub, d * r * float(hand[1])), float(hand[2]), Color(colors[0], 1.0), al)
 	_seal_wall(c - Vector2(0, DIAL_HEIGHT), r, 0.0, PI, colors[0], al, true)
