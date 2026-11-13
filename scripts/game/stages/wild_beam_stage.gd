@@ -101,12 +101,11 @@ func draw_air(run: Dictionary, al: float) -> void:
 			var u := fmod(gather * 2.0 + float(n) / STREAKS, 1.0)
 			var r := STREAK_FROM * g * (1.0 - u)
 			var p0 := hand + Vector2.from_angle(ang) * r
-			band_line(p0, p0 - Vector2.from_angle(ang) * 22.0 * g, Color(colors[0], al * u), 3.0, 2.0, 0.6)
+			solid_blade(p0, p0 - Vector2.from_angle(ang) * 22.0 * g, 4.0, Color(colors[0], 0.9), al * u)
 		var br := BALL * g * gather
-		v._facet(hand, br * 1.5, Color(colors[0], 0.35 * al))
-		v._facet(hand, br + 3.0, Color(style().ink, 0.8 * al))
-		v._facet(hand, br, Color(colors[0], al))
-		v._facet(hand, br * 0.55, Color(colors[1], al))
+		solid_ball(hand, br * 1.5, Color(colors[0], 0.3), al, false)
+		solid_ball(hand, br, colors[0], al)
+		solid_ball(hand, br * 0.55, colors[1], al, false)
 	for p in run_projectiles(run):
 		_beam(run, hand if int(run.ended) < 0 else chest(to_screen(run.origin)) + screen_dir(int(run.facing)) * BALL_AHEAD,
 			chest(to_screen(p.pos)), al, g)
@@ -120,23 +119,17 @@ func _beam(run: Dictionary, from: Vector2, head: Vector2, al: float, g: float) -
 	var w := BEAM_W * g * (0.85 + 0.15 * sin(tick() * 0.9))
 	if mode(run) == &"sun":
 		w *= 0.75
-	band_line(from, head, Color(style().ink, 0.8 * al), w + 6.0, 0.0, 0.0)
-	band_line(from, head, Color(colors[0], al), w, 0.0, 0.0)
-	band_line(from, head, Color(colors[1], al), w * 0.4, 0.0, 0.0)
-	# Rings running down the beam: thin ellipses across it.
+	# A beam is a round volume: a prism along its length (lit and shaded facets), a hot core, rings round it.
+	solid_blade(from, head, w * 1.25, colors[0], al)
+	solid_blade(from, head, w * 0.5, colors[1], al)
 	var span := from.distance_to(head)
 	var off := fmod(tick() * BEAM_RING_SPEED, BEAM_RING_GAP)
 	var d := off
 	while d < span:
-		var c := from + along * d
-		v.draw_set_transform(c, along.angle(), Vector2(0.35, 1.0))
-		v._arc(Vector2.ZERO, w * 0.85, 0.0, TAU, 16, Color(style().ink, 0.6 * al), 5.0)
-		v._arc(Vector2.ZERO, w * 0.85, 0.0, TAU, 16, Color(colors[1], al), 2.0)
-		v.draw_set_transform(Vector2.ZERO)
+		solid_loop(from + along * d, w * 0.3, w * 0.8, along.angle(), 2.5, colors[1], al)
 		d += BEAM_RING_GAP
-	v._facet(head, w * 0.95, Color(style().ink, 0.8 * al))
-	v._facet(head, w * 0.85, Color(colors[0], al))
-	v._facet(head, w * 0.45, Color(colors[1], al))
+	solid_ball(head, w * 0.9, colors[0], al)
+	solid_ball(head, w * 0.45, colors[1], al, false)
 
 
 # --- The sun (Sunfall Palm) ---
@@ -152,16 +145,17 @@ func _sun(run: Dictionary, feet: Vector2, al: float, g: float, gather: float) ->
 	var r := SUN_R * g * gather
 	if r < 1.0:
 		return
-	for k in SUN_RAYS:
-		var ang := TAU * k / SUN_RAYS + tick() * 0.02
-		var long := 1.9 if k % 2 == 0 else 1.5
-		var tip := c + Vector2.from_angle(ang) * r * long
-		var sd := Vector2.from_angle(ang).orthogonal() * r * 0.22
-		v._inked(PackedVector2Array([c + Vector2.from_angle(ang) * r * 0.9 + sd, tip, c + Vector2.from_angle(ang) * r * 0.9 - sd]),
-			Color(colors[0], al), 2.5)
-	v._facet(c, r + 3.0, Color(style().ink, 0.85 * al))
-	v._facet(c, r, Color(colors[0], al))
-	v._facet(c, r * 0.6, Color(colors[1], al))
+	for near in [false, true]:
+		if near:
+			solid_ball(c, r, colors[0], al)
+			solid_ball(c, r * 0.6, colors[1], al, false)
+		for k in SUN_RAYS:
+			var ang := TAU * k / SUN_RAYS + tick() * 0.02
+			if (sin(ang) >= 0.0) != near:
+				continue
+			var long := 1.9 if k % 2 == 0 else 1.5
+			var d := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
+			solid_blade(c + d * r * 0.85, c + d * r * long, r * 0.4, colors[0], al)
 	# Rays slant down from the sun onto each beam's head.
 	for p in run_projectiles(run):
 		var head := chest(to_screen(p.pos))
@@ -180,33 +174,33 @@ func _heavens(run: Dictionary, feet: Vector2, al: float, g: float, gather: float
 		var r := HEAVEN_R * g * (1.0 - 0.085 * k)
 		var c := feet - Vector2(0, h)
 		var turn := tick() * 0.05 * (1.0 if k % 2 == 0 else -1.0)
-		v.draw_set_transform(c, 0.0, Vector2(1.0, ArenaView.Y_SCALE * 0.5))
-		v._arc(Vector2.ZERO, r, 0.0, TAU, 20, Color(style().ink, 0.6 * al), 7.0)
-		v._arc(Vector2.ZERO, r, 0.0, TAU, 20, Color(colors[0], 0.9 * al), 3.5)
-		v._arc(Vector2.ZERO, r, turn, turn + 1.2, 8, Color(colors[1], al), 2.5)
-		v.draw_set_transform(Vector2.ZERO)
+		solid_loop(c, r, r * ArenaView.Y_SCALE * 0.5, 0.0, 7.0, Color(colors[0], 0.9), al)
+		solid_loop(c + Vector2(cos(turn) * r * 0.3, 0), r * 0.9, r * ArenaView.Y_SCALE * 0.45, 0.0, 3.0, colors[1], al, RING_PART_NEAR)
 
 
 ## The funnel standing on a tornado at `foot`: rings of wind widening as they rise to a cloud.
 func _funnel(run: Dictionary, foot: Vector2, al: float, g: float) -> void:
 	var colors: Array = run.colors
+	var prof := []
 	for k in FUNNEL_RINGS:
 		var u := float(k) / (FUNNEL_RINGS - 1)
-		var h := FUNNEL_H * g * u
-		var sway := sin(tick() * 0.15 + u * 3.0) * 14.0 * u
-		var c := foot + Vector2(sway, -h)
-		var r := lerpf(18.0, FUNNEL_TOP, u * u) * g
-		var turn := tick() * 0.4 + u * 2.0
-		v.draw_set_transform(c, 0.0, Vector2(1.0, ArenaView.Y_SCALE * 0.45))
-		v._arc(Vector2.ZERO, r, turn, turn + TAU * 0.7, 16, Color(style().ink, 0.55 * al), 7.0)
-		v._arc(Vector2.ZERO, r, turn, turn + TAU * 0.7, 16, Color(colors[0], 0.9 * al), 3.5)
-		v.draw_set_transform(Vector2.ZERO)
+		prof.append(Vector2(lerpf(18.0, FUNNEL_TOP, u * u) * g, FUNNEL_H * g * u))
+	var lean := Vector2(sin(tick() * 0.15 + 1.5) * 14.0 / maxf(FUNNEL_H * g, 1.0), 0.0)
+	solid_lathe(foot, prof, Color(colors[0], 0.55), al, lean, 0.0, false, true)
+	for k in FUNNEL_RINGS:
+		var u2 := float(k) / (FUNNEL_RINGS - 1)
+		var sway := sin(tick() * 0.15 + u2 * 3.0) * 14.0 * u2
+		var turn := tick() * 0.4 + u2 * 2.0
+		solid_loop(foot + Vector2(sway, -FUNNEL_H * g * u2), lerpf(18.0, FUNNEL_TOP, u2 * u2) * g * 1.06,
+			lerpf(18.0, FUNNEL_TOP, u2 * u2) * g * ArenaView.Y_SCALE * 0.5, turn * 0.2, 3.0, Color(colors[1], 0.7), al, RING_PART_NEAR)
 	var top := foot + Vector2(sin(tick() * 0.15 + 3.0) * 14.0, -FUNNEL_H * g)
-	for n in count(CLOUD_PUFFS):
-		var ang := TAU * n / CLOUD_PUFFS
-		var pc := top + Vector2(cos(ang) * FUNNEL_TOP * g * 1.1, sin(ang) * FUNNEL_TOP * g * 0.3)
-		v._facet(pc, 18.0 * g + 3.0, Color(style().ink, 0.6 * al))
-		v._facet(pc, 18.0 * g, Color(colors[1].lerp(colors[0], 0.4), 0.9 * al))
+	for near in [false, true]:
+		for n in count(CLOUD_PUFFS):
+			var ang := TAU * n / CLOUD_PUFFS
+			if (sin(ang) >= 0.0) != near:
+				continue
+			var pc := top + Vector2(cos(ang) * FUNNEL_TOP * g * 1.1, sin(ang) * FUNNEL_TOP * g * 0.3)
+			solid_ball(pc, 18.0 * g, colors[1].lerp(colors[0], 0.4), 0.9 * al)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
@@ -217,6 +211,6 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 		cracks(far, 60.0 * grand(run), 5, int(run.seed), (colors[0] as Color).darkened(0.5), al * 0.6)
 		return
 	# The scorched line the beam burnt along the floor.
-	band_line(from, far, Color(style().ink, 0.45 * al), BEAM_W * 0.5 * grand(run), 0.0, 0.0)
-	band_line(from, far, Color(colors[0], 0.35 * al), 3.0, 0.0, 0.0)
+	if from.distance_to(far) > 4.0:
+		floor_crack(PackedVector2Array([from, far]), BEAM_W * 0.4 * grand(run), 3.0, colors[0], 0.7 * al, 0.35)
 
