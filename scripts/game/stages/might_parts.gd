@@ -335,13 +335,22 @@ const HORN_TIP := 0.12
 ## One curved horn: a tapering chain of faceted blades from `root`, `length` px, reaching out along `out` (a screen
 ## unit), curling toward `fwd` and rising `rise` px per px of length.
 func horn(root: Vector2, out: Vector2, fwd: Vector2, length: float, width: float, fill: Color, al: float, rise := 0.0) -> void:
-	var prev := root
-	for k in HORN_SEGS:
-		var u := float(k + 1) / HORN_SEGS
-		var p := root + out * length * HORN_OUT * u + fwd * length * HORN_CURL * u * u - Vector2(0, length * rise * u)
-		var w := width * (1.0 - (1.0 - HORN_TIP) * float(k) / HORN_SEGS)
-		solid_blade(prev, p, w, fill, al)
-		prev = p
+	var path := []
+	for k in HORN_SEGS + 1:
+		var u := float(k) / HORN_SEGS
+		path.append(root + out * length * HORN_OUT * u + fwd * length * HORN_CURL * u * u - Vector2(0, length * rise * u))
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	for k in path.size():
+		var u := float(k) / HORN_SEGS
+		var along: Vector2 = (path[mini(k + 1, path.size() - 1)] - path[maxi(k - 1, 0)]).normalized()
+		var half := width * 0.5 * (1.0 - (1.0 - HORN_TIP) * u)
+		left.append(path[k] + along.orthogonal() * half)
+		right.append(path[k] - along.orthogonal() * half)
+	right.reverse()
+	left.append_array(right)
+	thick(left, side_vec(width * 0.45), fill, al, INK_FINE)
+	v.draw_polyline(PackedVector2Array(path), Color(style().bone, 0.5 * al), maxf(1.0, width * 0.12))
 
 
 ## A pair of curved horns round `c` (the head between them), `size` px wide, sweeping out and up, each a solid.
@@ -405,12 +414,15 @@ static func behind(foot: Vector2, feet: Vector2) -> bool:
 	return foot.y < feet.y
 
 
-## A polygon on the floor: flat offsets round `feet` squashed onto the ground plane, inked.
+## How thick a polygon on the floor is (px): it gets a shaded side face and a two-tone top.
+const FLOOR_POLY_DEPTH := 3.0
+
+## A polygon on the floor: flat offsets round `feet` squashed onto the ground plane, with a thin raised edge, inked.
 func floor_poly(feet: Vector2, flat: PackedVector2Array, fill: Color, width := 3.0) -> void:
 	var pts := PackedVector2Array()
 	for p in flat:
 		pts.append(ground(feet, p))
-	inked(pts, fill, width)
+	thick(pts, Vector2(0, FLOOR_POLY_DEPTH), fill, 1.0, width)
 
 
 ## A billowing cloud of `puffs` round lumps across `w` x `h` centred on `c`: each lump a solid ball (lit top left,
