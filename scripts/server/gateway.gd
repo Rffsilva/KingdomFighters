@@ -217,6 +217,11 @@ func players() -> int:
 	return n
 
 
+## Open connections, in a room or not.
+func connections() -> int:
+	return _clients.size()
+
+
 func close() -> void:
 	for room in rooms.values().duplicate():
 		_close_room(room)

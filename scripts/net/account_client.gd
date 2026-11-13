@@ -10,6 +10,12 @@ extends RefCounted
 ## {"ok": false, "error": "unreachable"}.
 
 const TIMEOUT_MSEC := 10000
+## The hosted server stops when nobody is connected and starts on the next
+## connection, which can take longer than the host's proxy waits: a connection
+## that fails before it opens is tried again every `RETRY_MSEC` for up to
+## `wake_msec` (0: a failed connection is final, as tests of a dead server want).
+static var wake_msec := 30000
+const RETRY_MSEC := 2000
 
 var url: String
 var _pending: Array[Dictionary] = []
@@ -29,12 +35,23 @@ func request(op: Dictionary, done: Callable) -> void:
 		done.call({"ok": false, "error": "unreachable"})
 		return
 	_pending.append({"ws": ws, "text": "S|" + JSON.stringify(op), "sent": false, "done": done,
-			"started": Time.get_ticks_msec()})
+			"started": Time.get_ticks_msec(), "first": Time.get_ticks_msec(), "retry_at": -1})
 
 
 func poll() -> void:
 	for p in _pending.duplicate():
 		var ws: WebSocketPeer = p.ws
+		if int(p.retry_at) >= 0:
+			# Waiting to try a server that may be starting.
+			if Time.get_ticks_msec() < int(p.retry_at):
+				continue
+			p.retry_at = -1
+			p.started = Time.get_ticks_msec()
+			ws = WebSocketPeer.new()
+			p.ws = ws
+			if ws.connect_to_url(url) != OK:
+				_finish(p, {"ok": false, "error": "unreachable"})
+				continue
 		ws.poll()
 		var state := ws.get_ready_state()
 		if state == WebSocketPeer.STATE_OPEN and not p.sent:
@@ -50,7 +67,11 @@ func poll() -> void:
 		if answer is Dictionary:
 			_finish(p, answer)
 		elif state == WebSocketPeer.STATE_CLOSED or Time.get_ticks_msec() - p.started > TIMEOUT_MSEC:
-			_finish(p, {"ok": false, "error": "unreachable"})
+			if not p.sent and Time.get_ticks_msec() - int(p.first) + RETRY_MSEC < wake_msec:
+				ws.close()
+				p.retry_at = Time.get_ticks_msec() + RETRY_MSEC
+			else:
+				_finish(p, {"ok": false, "error": "unreachable"})
 
 
 func _finish(p: Dictionary, answer: Dictionary) -> void:

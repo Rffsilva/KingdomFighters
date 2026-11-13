@@ -48,6 +48,8 @@ var _poll := 0.0
 ## The merge waiting for the player's choices (VaultMerge.plan), or empty.
 var pending := {}
 var _dialog: Node
+## The solo runs in progress, kept on the account too (RunSync).
+var _runs: RunSync
 
 
 ## The autoload, or null where there is none (tests).
@@ -67,6 +69,7 @@ func begin(server_url: String, session_token: String, account_id: int) -> void:
 	SavePaths.use_account(account_id)
 	_remember(account_id)
 	_synced = _load_synced()
+	_runs = RunSync.new(request)
 	_set_status("Loading your characters...")
 	_pull()
 
@@ -80,6 +83,7 @@ func end() -> void:
 	_ready_to_send = false
 	_busy = false
 	_client = null
+	_runs = null
 	SavePaths.use_device()
 	_set_status("")
 
@@ -109,6 +113,8 @@ func _process(delta: float) -> void:
 		return
 	_wait = CHECK_SECONDS
 	_poll += CHECK_SECONDS
+	if _ready_to_send and _runs:
+		_runs.tick(CHECK_SECONDS)
 	if not _ready_to_send:
 		_pull()
 	elif _changed():

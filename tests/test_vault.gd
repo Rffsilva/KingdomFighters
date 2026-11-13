@@ -76,6 +76,15 @@ func _initialize() -> void:
 	_check(_ask(again, {"op": "vault_put", "token": login.token, "rev": 3, "roster": {"slots": []}}).ok and _ask(again, {"op": "vault_get", "token": login.token}).settings.auto_flags == 7, "a put without settings keeps them")
 	_check(_ask(again, {"op": "vault_get", "token": bob.token}).settings == {}, "and they are the account's own")
 
+	# A solo run in progress: one per kind, the account's own, bounded.
+	_check(_ask(again, {"op": "run_get", "token": login.token}).runs == {"dungeon": "", "survivor": ""}, "an account starts with no run in progress")
+	_check(_ask(again, {"op": "run_put", "token": login.token, "kind": "dungeon", "text": "abc"}).ok, "a run is kept")
+	_check(_ask(again, {"op": "run_get", "token": login.token}).runs == {"dungeon": "abc", "survivor": ""}, "and given back")
+	_check(_ask(again, {"op": "run_get", "token": bob.token}).runs.dungeon == "", "to its own account only")
+	_check(_ask(again, {"op": "run_put", "token": login.token, "kind": "arena", "text": "abc"}).error == "invalid_run", "an unknown kind is refused")
+	_check(_ask(again, {"op": "run_put", "token": login.token, "kind": "dungeon", "text": "x".repeat(rules.run_max_bytes + 1)}).error == "too_big", "a run that is too big is refused")
+	_check(_ask(again, {"op": "run_put", "token": login.token, "kind": "dungeon", "text": ""}).ok and _ask(again, {"op": "run_get", "token": login.token}).runs.dungeon == "", "an empty text takes it off")
+
 	# What the player was taught rides in the settings: names only ever add, a put without progress keeps it.
 	var rev_p := int(_ask(again, {"op": "vault_get", "token": login.token}).rev)
 	_check(_ask(again, {"op": "vault_put", "token": login.token, "rev": rev_p, "roster": {"slots": []},

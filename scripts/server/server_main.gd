@@ -11,6 +11,9 @@ extends Node
 ##   data=/data  where accounts and Kingdoms are saved (default: /data when
 ##               it exists, else user://server-data)
 ##   accounts=0  anonymous rooms by code, no accounts (tests, local play)
+##   idle_exit=10  stop after this many minutes with nobody connected (the
+##               hosted server: Fly starts it again on the next connection);
+##               0 or left out: never
 ## Password reset mails go through Brevo when BREVO_API_KEY and MAIL_FROM (the
 ## verified sender address) are in the environment; without them players
 ## recover with their recovery key only. With no account yet the server
@@ -24,6 +27,7 @@ const PAGE := "https://rffsilva.github.io/KingdomFighters/"
 
 var _server := WsServer.new()
 var _gateway: Gateway
+var _idle := IdleWatch.new(0)
 
 
 func _ready() -> void:
@@ -40,6 +44,7 @@ func _ready() -> void:
 			"port": port = int(kv[1])
 			"data": data_dir = kv[1]
 			"accounts": accounts = kv[1] != "0"
+			"idle_exit": _idle = IdleWatch.new(int(kv[1]))
 	if mode == "bench":
 		add_child(preload("res://tools/server_bench.gd").new())
 		return
@@ -119,3 +124,8 @@ func _process(_delta: float) -> void:
 func _physics_process(_delta: float) -> void:
 	if _gateway:
 		_gateway.tick()
+		if _idle.tick(_gateway.connections()):
+			_log("nobody connected for %d minutes: stopping until the next connection" % _idle.minutes)
+			_gateway.close()
+			_gateway = null
+			get_tree().quit(0)
