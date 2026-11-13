@@ -26,6 +26,8 @@ const HELPERS: Array[StringName] = [&"piglet", &"ritual_fire", &"offering_cart",
 const COIN_VALUE_PER_LEVEL := 2
 ## How often the camps are looked at, in ticks.
 const LOOK_EVERY := 10
+## The `patrol` a recipe carries when its soldier is the wandering ambush's Fighter.
+const AMBUSH_PATROL := -2
 
 var map: WorldMap
 var theme: DungeonTheme
@@ -57,6 +59,9 @@ var patrols_cleared := 0
 var bounties: Array[Dictionary] = []
 var bounties_claimed: Array[bool] = []
 var mast_lit := false
+## The wandering ambush (map.ambush): {state: Camp, slot, due (tick), far}. Asleep until `due`, then a Race Fighter
+## comes at the party; cleared when it falls; a fall of the party or a long way from it puts it away, due again.
+var ambush := {"state": Camp.ASLEEP, "slot": -1, "due": 0, "far": 0}
 var _free: Array[int] = []
 ## True while a boss's controller is made again for a game read from text: its helpers are in the saved state already.
 var _restoring := false
@@ -77,6 +82,7 @@ func _init(world: WorldMap, game_sim: CombatSim, player_fighters: Array[int], pl
 	beaten = world.beaten.duplicate()
 	for pt in map.patrols:
 		patrols.append({"state": Camp.ASLEEP, "slots": [], "far": 0, "at": pt.loop[0], "leg": 1, "hunting": false})
+	ambush.due = int(map.ambush.get("after", 0))
 	bounties = WorldBounties.roll(map)
 	bounties_claimed.resize(bounties.size())
 	bounties_claimed.fill(false)
@@ -109,6 +115,7 @@ func step() -> void:
 	for k in patrols.size():
 		_walk_patrol(k)
 	if tick % LOOK_EVERY == 0:
+		_look_at_ambush()
 		for k in camps.size():
 			_look_at(k)
 		for k in patrols.size():
@@ -236,7 +243,7 @@ func _spawn_camp(k: int) -> void:
 	run.woke = false
 	run.field = null
 	for s in camp.spawns:
-		var level := _level_of(s.rank)
+		var level := mini(_level_of(s.rank) + hard_bonus(k), 30)
 		var recipe := {"camp": k, "rank": s.rank, "level": level, "fighter": s.fighter, "tile": s.tile,
 			"party": map.party_size, "pos": s.pos, "unit": s.get("unit", &""), "archer": s.get("archer", false)}
 		var toward: Vector2i = camp.center - s.pos
@@ -255,6 +262,11 @@ func _spawn_camp(k: int) -> void:
 	elif camp.has("boss"):
 		run.field = _boss_script().new(self, k, run.slots[0])
 	events.append({"type": "camp_spawned", "camp": k})
+
+
+## The levels a soldier of camp `k` gets above the monsters' level: a hard camp's bonus, else 0.
+func hard_bonus(k: int) -> int:
+	return map.region.hard_level_bonus if k >= 0 and map.camps[k].get("hard", false) else 0
 
 
 ## The level of a soldier of `rank`: the monster level moved by the theme's offset for the rank.
@@ -337,6 +349,8 @@ func _count_kills() -> void:
 		events.append({"type": "kill", "fighter": slot, "rank": r.rank, "camp": r.camp})
 		if int(r.camp) >= 0:
 			_check_cleared(int(r.camp))
+		elif int(r.patrol) == AMBUSH_PATROL:
+			_check_ambush_cleared()
 		else:
 			_check_patrol_cleared(int(r.patrol))
 
@@ -485,6 +499,100 @@ func _check_patrol_cleared(k: int) -> void:
 	run.state = Camp.CLEARED
 	patrols_cleared += 1
 	events.append({"type": "patrol_cleared", "patrol": k})
+
+
+# --- The wandering ambush ---
+
+func _look_at_ambush() -> void:
+	if map.ambush.is_empty() or map.arena:
+		return
+	match ambush.state:
+		Camp.ASLEEP:
+			if tick >= int(ambush.due) and _party_afield():
+				_spawn_ambush()
+		Camp.SPAWNED:
+			var slot := int(ambush.slot)
+			if _within(sim.fighters[slot].pos / CombatSim.UNITS_PER_PX, map.region.despawn_px):
+				ambush.far = 0
+			else:
+				ambush.far = int(ambush.far) + LOOK_EVERY
+				if int(ambush.far) >= map.region.despawn_ticks:
+					_put_away_ambush()
+
+
+## Whether every standing player is out of the outpost's ring (the ambush never finds the safe place).
+func _party_afield() -> bool:
+	var any := false
+	for p in players:
+		var f := sim.fighters[p]
+		if f.status == FighterState.Status.KO:
+			continue
+		any = true
+		var d := f.pos / CombatSim.UNITS_PER_PX - map.outpost
+		if d.x * d.x + d.y * d.y <= map.outpost_radius * map.outpost_radius:
+			return false
+	return any
+
+
+func _spawn_ambush() -> void:
+	var near_p := _nearest_player(map.outpost)
+	var around: Vector2i = sim.fighters[near_p].pos / CombatSim.UNITS_PER_PX
+	var at := _ambush_spot(around)
+	var recipe := {"camp": -1, "patrol": AMBUSH_PATROL, "rank": &"fighter", "level": _level_of(&"fighter"),
+		"fighter": map.ambush.fighter, "tile": Vector2i.ZERO, "party": map.party_size, "pos": at, "unit": &"", "archer": false}
+	var toward := around - at
+	var slot := _place(stats_for(recipe), at, Facing.from_offset(toward.x, toward.y))
+	sim.fighters[slot].dormant = false
+	sim.fighters[slot].provoked_by = _nearest_player(at)
+	recipes[slot] = recipe
+	_counted.erase(slot)
+	ambush.slot = slot
+	ambush.state = Camp.SPAWNED
+	ambush.far = 0
+	events.append({"type": "ambush", "fighter": map.ambush.fighter})
+
+
+## Where the ambusher comes from: `ambush_distance_px` from `around`, from the seeded angle, turned on by an eighth
+## of a circle until the spot is on the map and clear of obstacles.
+func _ambush_spot(around: Vector2i) -> Vector2i:
+	var steps := CombatSim.ORBIT_STEPS
+	var dist := map.region.ambush_distance_px
+	var start: int = int(map.ambush.angle) * steps / 360
+	for i in 8:
+		var step := (start + i * steps / 8) % steps
+		var spot := around + Vector2i(CombatSim.ORBIT_COS[step] * dist / 1000,
+			CombatSim.ORBIT_COS[(step + steps * 3 / 4) % steps] * dist / 1000)
+		if map.bounds().grow(-250).has_point(spot) and _clear_of_walls(spot):
+			return spot
+	return around + Vector2i(dist, 0) if map.bounds().grow(-250).has_point(around + Vector2i(dist, 0)) else around + Vector2i(-dist, 0)
+
+
+func _clear_of_walls(spot: Vector2i) -> bool:
+	for o in map.obstacles:
+		if o.rect.grow(60).has_point(spot):
+			return false
+	return true
+
+
+func _put_away_ambush() -> void:
+	if int(ambush.slot) >= 0 and ambush.state == Camp.SPAWNED:
+		_park(int(ambush.slot))
+	ambush.slot = -1
+	ambush.state = Camp.ASLEEP
+	ambush.far = 0
+	ambush.due = tick + int(map.ambush.after)
+	events.append({"type": "ambush_reset"})
+
+
+func _check_ambush_cleared() -> void:
+	if ambush.state == Camp.SPAWNED and not _alive(int(ambush.slot)):
+		ambush.state = Camp.CLEARED
+		events.append({"type": "ambush_cleared"})
+
+
+## Whether camp `k` is a hard camp.
+func is_hard(k: int) -> bool:
+	return bool(map.camps[k].get("hard", false))
 
 
 ## Whether camp `k`'s boss holds the fall of `slot` back (its controller says so).
@@ -657,6 +765,8 @@ func respawn_party() -> void:
 	for k in patrols.size():
 		if patrols[k].state == Camp.SPAWNED:
 			_put_away_patrol(k)
+	if ambush.state == Camp.SPAWNED:
+		_put_away_ambush()
 
 
 func _spring() -> void:
@@ -767,4 +877,5 @@ func checksum() -> int:
 			parts.append(str(run.field.checksum()))
 	for run in patrols:
 		parts.append("%d%d%s%s" % [run.state, int(run.hunting), run.slots, run.at])
+	parts.append("%d%d%d" % [ambush.state, ambush.slot, ambush.due])
 	return ("%s|%d|%d|%d|%d|%d|%d" % [parts, kills, xp, tick, 0, beaten.size(), patrols_cleared]).hash()

@@ -26,6 +26,9 @@ const CAMERA_FOLLOW := 0.15
 ## A god's arena is drawn from further back and the camera looks from the player toward the god's chest,
 ## so the whole god stays on screen (art review 2026-11-10: at melee range its head left the screen).
 const GOD_ZOOM := 0.85
+## A god bigger than this size (percent) is seen from further back still, so its head stays under the boss bar's
+## lower edge (Ulgrim at 504% had his cap behind the bar, 2026-11-13).
+const GOD_FIT_SIZE := 340.0
 ## How far of the way from the player to the god's chest the camera looks, and at most how far (px).
 const GOD_LOOK := 0.6
 const GOD_LOOK_MAX := 280.0
@@ -132,6 +135,7 @@ func _ready() -> void:
 	else:
 		run = WorldRun.current if WorldRun.current != null else WorldRun.go(character)
 	WorldRun.current = null
+	WorldRun.note_visit(character, run.region)
 	SoundPlayer.music(run.region.music)
 	if run.region.god != null:
 		# The god is awake from the first tick: its own track, when it has one.
@@ -218,7 +222,7 @@ func build() -> void:
 			var gf: GodFight = runner.god_fight()
 			return Vector2i(gf.phase_no if gf != null else 0, 5)
 	if map.arena and map.region.god != null:
-		view.zoom = GOD_ZOOM
+		view.zoom = god_zoom()
 	view.center_on(camera_focus())
 	view.clear_popups()
 	touch.sim = sim
@@ -277,6 +281,8 @@ func _physics_process(_delta: float) -> void:
 			_stand_up()
 	xp_bar.show_sheet(character, CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new(), XP_CONFIG,
 		maxi(runner.xp - xp_banked, 0))
+	if map.arena and map.region.god != null:
+		view.zoom = lerpf(view.zoom, god_zoom(), CAMERA_FOLLOW)
 	view.center_on(camera_focus(), CAMERA_FOLLOW)
 	if message_ticks > 0:
 		message_ticks -= 1
@@ -365,6 +371,11 @@ func _read_events(list: Array = runner.events) -> void:
 				_say("A patrol spots you!" if patrol_tip == "" else patrol_tip)
 			"patrol_cleared":
 				_say("The patrol is broken.")
+			"ambush":
+				SoundPlayer.sfx(&"jingle_fight")
+				_say("%s ambushes you!" % WorldRun.fighter_name(e.fighter))
+			"ambush_cleared":
+				_say("The ambusher is down.")
 			"burrow_start":
 				_say("The ground trembles. Keep moving!")
 			"burrow_bell":
@@ -446,7 +457,7 @@ func _purpose_name(purpose: StringName) -> String:
 func _camp_name(camp: Dictionary) -> String:
 	if camp.has("boss"):
 		return _boss_name(camp.boss)
-	return _purpose_name(camp.purpose) + " camp"
+	return ("Hard " if camp.get("hard", false) else "") + _purpose_name(camp.purpose) + " camp"
 
 
 ## A field boss fell: remember it on the character at once (a fall later does not undo it) and light its brazier.
@@ -785,7 +796,7 @@ func _open_chest(k: int) -> void:
 	else:
 		loot = WorldLoot.camp_chest(map.region, CHEST_CONFIG, GEAR_POOL, runner.map.monster_level, character.archetype,
 			run.seed_value, k, camp.fighter, character.fighter_stats(), camp.has("boss"), _boss_unit(camp),
-			int(account.unique_misses.get(_boss_unit(camp), 0)))
+			int(account.unique_misses.get(_boss_unit(camp), 0)), runner.is_hard(k))
 	var result := account.receive(loot, CHEST_CONFIG)
 	AccountStore.save(account, account_path)
 	WorldLoot.add(loot_total, loot)
@@ -990,7 +1001,7 @@ func _draw_minimap() -> void:
 		var col := STYLE.health.lightened(0.2) if state != WorldRunner.Camp.CLEARED else STYLE.grace.darkened(0.2)
 		if runner.camps[i].chest == WorldRunner.Chest.READY:
 			col = STYLE.grace
-		_dot(map.camps[i].center, col, 4.0, k, true)
+		_dot(map.camps[i].center, col, 6.0 if runner.is_hard(i) and state != WorldRunner.Camp.CLEARED else 4.0, k, true)
 	var me_px := Vector2(sim.fighters[me].pos / CombatSim.UNITS_PER_PX)
 	_overlay.draw_circle(MAP_AT + (me_px + Vector2(map.half_px, map.half_px)) * k, 3.5, STYLE.grace_pale)
 
@@ -1005,6 +1016,24 @@ func _dot(p: Vector2i, color: Color, radius: float, k: float, square := false) -
 
 
 ## Where the camera looks: the player, or in a god's arena a point between the player and the god's chest.
+## The living god of this arena, or null.
+func _god_fighter() -> FighterState:
+	if not map.arena or map.region.god == null:
+		return null
+	for f in sim.fighters:
+		if f.health() > 0 and f.stats.unit != null and f.stats.unit.resource_path.get_file().get_basename() == String(map.region.god.unit):
+			return f
+	return null
+
+
+## How far back a god's arena is seen from: GOD_ZOOM, and further for a god bigger than GOD_FIT_SIZE.
+func god_zoom() -> float:
+	var god := _god_fighter()
+	if god == null:
+		return GOD_ZOOM
+	return GOD_ZOOM * minf(1.0, GOD_FIT_SIZE / float(god.stats.size_percent()))
+
+
 func camera_focus() -> Vector2i:
 	var at: Vector2i = sim.fighters[me].pos
 	if not map.arena or map.region.god == null:
@@ -1013,5 +1042,7 @@ func camera_focus() -> Vector2i:
 		if f.health() > 0 and f.stats.unit != null and f.stats.unit.resource_path.get_file().get_basename() == String(map.region.god.unit):
 			var chest := FIGHTER_PX * GOD_CHEST * f.stats.size_percent() / 100.0
 			var to := Vector2(f.pos - at) / CombatSim.UNITS_PER_PX + Vector2(0.0, -chest / ArenaView.Y_SCALE)
-			return at + Vector2i((to * GOD_LOOK).limit_length(GOD_LOOK_MAX) * CombatSim.UNITS_PER_PX)
+			# Seen from further back, the same share of the screen is more of the floor.
+			var far := GOD_ZOOM / god_zoom()
+			return at + Vector2i((to * GOD_LOOK * far).limit_length(GOD_LOOK_MAX * far) * CombatSim.UNITS_PER_PX)
 	return at

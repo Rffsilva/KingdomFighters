@@ -1,0 +1,130 @@
+extends ArcaneStage
+## The arcane bursts around the caster (Arcane Nova, Repulse, Black Frost, Chapter and Verse, and its wisp):
+## the true reach lies on the floor as a ring, and one bold shape goes out of the caster through the active
+## frames. Arcane Nova: an eight pointed star of rays flares out to the ring. Repulse: chevrons march outward
+## and a second ring chases the first. Black Frost: ice spikes stand up round the ring, dark frost between.
+## Chapter and Verse: pages fly out of an opening book and settle on the ring. The shapes fade in under half
+## a second. The wisp that Chapter and Verse sends out keeps its own look.
+## Variant keys: kind (nova, repulse, frost, pages), pieces.
+
+const LOOK := &"arcane_sp_burst"
+const AFTER_TICKS := 34
+const BURST_TICKS := 16.0
+const RAYS := 8
+const CHEVRONS := 10
+const SPIKES := 8
+const PAGES := 7
+const REACH_DEFAULT := 64.0
+const DRAW_CAP_SP := 70
+
+
+func after_ticks() -> int:
+	return AFTER_TICKS
+
+
+func draw_cap() -> int:
+	return DRAW_CAP_SP
+
+
+func keep_projectiles() -> bool:
+	return true
+
+
+func _kind(run: Dictionary) -> StringName:
+	return StringName(vk(run, "kind", &"nova"))
+
+
+func _reach(run: Dictionary) -> float:
+	return float(run.reach) if float(run.reach) > 0.0 else REACH_DEFAULT
+
+
+## 0..1 through the burst (from the start of the area's action), or -1 before it.
+func _u(run: Dictionary) -> float:
+	var a: ActionData = run.action
+	if a.area_radius <= 0:
+		return -1.0
+	var t := float(at_now(run) - a.startup)
+	return clampf(t / BURST_TICKS, 0.0, 1.0) if t >= 0.0 else -1.0
+
+
+func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
+	sp_flourish(run, feet, al)
+	var u := _u(run)
+	if u < 0.0:
+		return
+	_floor(run, feet, u, al)
+
+
+func draw_after_floor(run: Dictionary, al: float) -> void:
+	var u := _u(run)
+	if u >= 0.0:
+		_floor(run, to_screen(run.pos), u, al)
+
+
+func _floor(run: Dictionary, feet: Vector2, u: float, al: float) -> void:
+	var r := _reach(run)
+	var e := ease_out(u)
+	var fade := al * (1.0 - u * u)
+	var colors: Array = run.colors
+	floor_arc(feet, r, 0.0, TAU, Color(colors[0], fade), 4.0)
+	match _kind(run):
+		&"nova":
+			for k in RAYS:
+				var d := Vector2.from_angle(TAU * k / RAYS + 0.2)
+				var long := r * (1.0 if k % 2 == 0 else 0.62)
+				band_line(ground(feet, d * r * 0.15 * e), ground(feet, d * long * e), Color(colors[1], fade), 4.0 if k % 2 == 0 else 2.5, 2.0, 0.5)
+			floor_arc(feet, r * 0.6 * e, 0.0, TAU, Color(colors[1], fade), 2.0, 2.0)
+		&"repulse":
+			floor_arc(feet, r * e * 0.7, 0.0, TAU, Color(colors[1], fade), 3.0, 2.0)
+			for k in count(CHEVRONS):
+				var d2 := Vector2.from_angle(TAU * k / CHEVRONS)
+				var rr := r * (0.3 + 0.6 * e)
+				var tip := ground(feet, d2 * (rr + 10.0))
+				band_line(ground(feet, d2.rotated(0.14) * rr), tip, Color(colors[1], fade), 3.0, 2.0, 0.5)
+				band_line(ground(feet, d2.rotated(-0.14) * rr), tip, Color(colors[1], fade), 3.0, 2.0, 0.5)
+		&"frost":
+			wash(feet, r * e, Color(style().ink, 0.3 * fade))
+			floor_arc(feet, r * 0.5 * e, 0.0, TAU, Color(colors[1], fade), 2.0, 2.0)
+		&"pages":
+			floor_arc(feet, r * 0.55 * e, 0.0, TAU, Color(colors[1], 0.9 * fade), 4.0, 2.0)
+
+
+func standing(run: Dictionary, al: float) -> void:
+	var u := _u(run)
+	if u < 0.0 or _kind(run) != &"frost":
+		return
+	var feet := to_screen(run.pos)
+	var r := _reach(run)
+	for k in count(SPIKES):
+		var foot := ground(feet, Vector2.from_angle(TAU * (k + 0.5) / SPIKES) * r * 0.9)
+		var a := al * (1.0 - u * u)
+		var grow := ease_out(u * 3.0)
+		stand(foot, func(): _spike(run, foot, k, grow, a))
+
+
+func _spike(run: Dictionary, foot: Vector2, k: int, grow: float, a: float) -> void:
+	contact_shadow(foot, 8.0 * grow, a)
+	sp_motif(&"icicle", foot, 10.0 * grow * (0.8 + 0.4 * noise(k, 3)), Vector2.UP, run.colors, a, 0, k)
+
+
+func draw_air(run: Dictionary, al: float) -> void:
+	if _kind(run) != &"pages":
+		return
+	var feet := to_screen(run.pos)
+	var chest := feet - Vector2(0, SP_CHEST)
+	var a: ActionData = run.action
+	var t := float(at_now(run))
+	if a.area_radius <= 0 or t < float(a.startup) * 0.0:
+		# The book opens in the startup.
+		var open := startup_share(run)
+		book(chest, 18.0, open, run.colors, al * (0.4 + 0.6 * open), 3)
+		return
+	var u := _u(run)
+	if u < 0.0 or u >= 1.0:
+		return
+	var r := _reach(run)
+	for k in count(PAGES):
+		var d := Vector2.from_angle(TAU * k / PAGES + 0.3)
+		var land := ground(feet, d * r * 0.9)
+		var at := chest.lerp(land, ease_out(u)) - Vector2(0, sin(u * PI) * 20.0)
+		page(at, 14.0, u * 6.0 + k, run.colors, al * (1.0 - u * u))

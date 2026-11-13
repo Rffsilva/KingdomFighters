@@ -1083,7 +1083,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_charge"
 		},
 		{
 			"archetype": "barbarian",
@@ -1106,7 +1106,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_charge"
 		},
 		{
 			"archetype": "barbarian",
@@ -1129,7 +1129,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_charge"
 		},
 		{
 			"archetype": "barbarian",
@@ -1153,7 +1153,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_charge"
 		},
 		{
 			"archetype": "barbarian",
@@ -1177,7 +1177,7 @@
 					"pools": [],
 					"rung": 1,
 					"sources": [],
-					"stage": "none"
+					"stage": "might_sp_slash"
 				}
 			],
 			"group": "might",
@@ -1194,7 +1194,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_slash"
 		},
 		{
 			"archetype": "barbarian",
@@ -1218,7 +1218,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_spin"
 		},
 		{
 			"archetype": "barbarian",
@@ -1241,7 +1241,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_throw"
 		},
 		{
 			"archetype": "barbarian",
@@ -1261,7 +1261,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_throw"
 		},
 		{
 			"archetype": "barbarian",
@@ -1285,7 +1285,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_charge"
 		},
 		{
 			"archetype": "barbarian",
@@ -1309,7 +1309,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_crater"
 		},
 		{
 			"archetype": "barbarian",
@@ -1332,7 +1332,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_crater"
 		},
 		{
 			"archetype": "barbarian",
@@ -1355,7 +1355,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_crater"
 		},
 		{
 			"archetype": "barbarian",
@@ -1378,7 +1378,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_stance"
 		},
 		{
 			"archetype": "barbarian",
@@ -1401,7 +1401,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_charge"
 		},
 		{
 			"archetype": "barbarian",
@@ -1421,7 +1421,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_stomp"
 		},
 		{
 			"archetype": "barbarian",
@@ -1444,7 +1444,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_throw"
 		},
 		{
 			"archetype": "barbarian",
@@ -1467,7 +1467,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_crater"
 		},
 		{
 			"archetype": "barbarian",
@@ -1487,7 +1487,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_crater"
 		},
 		{
 			"archetype": "barbarian",
@@ -1512,7 +1512,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_slash"
 		},
 		{
 			"archetype": "barbarian",
@@ -1537,7 +1537,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_grab"
 		},
 		{
 			"archetype": "barbarian",
@@ -1561,7 +1561,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_crater"
 		},
 		{
 			"archetype": "barbarian",
@@ -1585,7 +1585,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_crater"
 		},
 		{
 			"archetype": "barbarian",
@@ -1608,7 +1608,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_stomp"
 		},
 		{
 			"archetype": "barbarian",
@@ -1632,7 +1632,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_charge"
 		},
 		{
 			"archetype": "barbarian",
@@ -1652,7 +1652,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_stance"
 		},
 		{
 			"archetype": "barbarian",
@@ -1675,7 +1675,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_stance"
 		},
 		{
 			"archetype": "barbarian",
@@ -1695,7 +1695,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_crater"
 		},
 		{
 			"archetype": "barbarian",
@@ -1719,7 +1719,7 @@
 					"pools": [],
 					"rung": 1,
 					"sources": [],
-					"stage": "none"
+					"stage": "might_sp_crater"
 				}
 			],
 			"group": "might",
@@ -1736,7 +1736,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_crater"
 		},
 		{
 			"archetype": "barbarian",
@@ -1760,7 +1760,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_crater"
 		},
 		{
 			"archetype": "barbarian",
@@ -1783,7 +1783,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_crater"
 		},
 		{
 			"archetype": "barbarian",
@@ -1807,7 +1807,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_crater"
 		},
 		{
 			"archetype": "barbarian",
@@ -1831,7 +1831,7 @@
 					"pools": [],
 					"rung": 1,
 					"sources": [],
-					"stage": "none"
+					"stage": "might_sp_grab"
 				}
 			],
 			"group": "might",
@@ -1849,7 +1849,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_grab"
 		},
 		{
 			"archetype": "barbarian",
@@ -1872,7 +1872,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_stomp"
 		},
 		{
 			"archetype": "barbarian",
@@ -1896,7 +1896,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_spin"
 		},
 		{
 			"archetype": "barbarian",
@@ -1920,7 +1920,7 @@
 					"pools": [],
 					"rung": 1,
 					"sources": [],
-					"stage": "none"
+					"stage": "might_sp_crater"
 				}
 			],
 			"group": "might",
@@ -1938,7 +1938,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_crater"
 		},
 		{
 			"archetype": "barbarian",
@@ -1958,7 +1958,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_charge"
 		},
 		{
 			"archetype": "barbarian",
@@ -1983,7 +1983,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_crater"
 		},
 		{
 			"archetype": "barbarian",
@@ -2003,7 +2003,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_charge"
 		},
 		{
 			"archetype": "barbarian",
@@ -2023,7 +2023,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_stomp"
 		},
 		{
 			"archetype": "barbarian",
@@ -2047,7 +2047,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_throw"
 		},
 		{
 			"archetype": "barbarian",
@@ -2071,7 +2071,7 @@
 					"pools": [],
 					"rung": 1,
 					"sources": [],
-					"stage": "none"
+					"stage": "might_sp_grab"
 				}
 			],
 			"group": "might",
@@ -2089,7 +2089,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_grab"
 		},
 		{
 			"archetype": "barbarian",
@@ -2113,7 +2113,7 @@
 					"pools": [],
 					"rung": 1,
 					"sources": [],
-					"stage": "none"
+					"stage": "might_sp_grab"
 				}
 			],
 			"group": "might",
@@ -2130,7 +2130,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_grab"
 		},
 		{
 			"archetype": "barbarian",
@@ -2154,7 +2154,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_crater"
 		},
 		{
 			"archetype": "barbarian",
@@ -2177,7 +2177,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_stance"
 		},
 		{
 			"archetype": "barbarian",
@@ -2197,7 +2197,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_stance"
 		},
 		{
 			"archetype": "barbarian",
@@ -2221,7 +2221,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_stomp"
 		},
 		{
 			"archetype": "barbarian",
@@ -2244,7 +2244,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_spin"
 		},
 		{
 			"archetype": "barbarian",
@@ -2267,7 +2267,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_slash"
 		},
 		{
 			"archetype": "barbarian",
@@ -2290,7 +2290,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_slash"
 		},
 		{
 			"archetype": "barbarian",
@@ -2313,7 +2313,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_throw"
 		},
 		{
 			"archetype": "gladiator",
@@ -2652,7 +2652,7 @@
 					"pools": [],
 					"rung": 1,
 					"sources": [],
-					"stage": "none"
+					"stage": "might_sp_charge"
 				}
 			],
 			"group": "might",
@@ -2670,7 +2670,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_charge"
 		},
 		{
 			"archetype": "gladiator",
@@ -2690,7 +2690,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_slash"
 		},
 		{
 			"archetype": "gladiator",
@@ -2710,7 +2710,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_stance"
 		},
 		{
 			"archetype": "gladiator",
@@ -2730,7 +2730,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_spin"
 		},
 		{
 			"archetype": "gladiator",
@@ -2753,7 +2753,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "might_sp_charge"
 		},
 		{
 			"archetype": "gladiator",
@@ -2773,7 +2773,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_slash"
 		},
 		{
 			"archetype": "gladiator",
@@ -2793,7 +2793,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_throw"
 		},
 		{
 			"archetype": "gladiator",
@@ -2813,7 +2813,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_grab"
 		},
 		{
 			"archetype": "gladiator",
@@ -2837,7 +2837,7 @@
 					"pools": [],
 					"rung": 1,
 					"sources": [],
-					"stage": "none"
+					"stage": "might_sp_slash"
 				}
 			],
 			"group": "might",
@@ -2855,7 +2855,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "might_sp_slash"
 		},
 		{
 			"archetype": "wizard",
@@ -3764,7 +3764,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_bolt"
 		},
 		{
 			"archetype": "wizard",
@@ -3788,7 +3788,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_bolt"
 		},
 		{
 			"archetype": "wizard",
@@ -3811,7 +3811,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_orbit"
 		},
 		{
 			"archetype": "wizard",
@@ -3831,7 +3831,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_bolt"
 		},
 		{
 			"archetype": "wizard",
@@ -3851,7 +3851,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_burst"
 		},
 		{
 			"archetype": "wizard",
@@ -3871,7 +3871,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_bolt"
 		},
 		{
 			"archetype": "wizard",
@@ -3891,7 +3891,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_seal"
 		},
 		{
 			"archetype": "wizard",
@@ -3915,7 +3915,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_burst"
 		},
 		{
 			"archetype": "wizard",
@@ -3939,7 +3939,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_field"
 		},
 		{
 			"archetype": "wizard",
@@ -3959,7 +3959,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_step"
 		},
 		{
 			"archetype": "wizard",
@@ -3983,7 +3983,7 @@
 					"pools": [],
 					"rung": 1,
 					"sources": [],
-					"stage": "none"
+					"stage": "arcane_sp_step"
 				}
 			],
 			"group": "arcane",
@@ -4000,7 +4000,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_step"
 		},
 		{
 			"archetype": "wizard",
@@ -4024,7 +4024,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_growth"
 		},
 		{
 			"archetype": "wizard",
@@ -4048,7 +4048,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_bolt"
 		},
 		{
 			"archetype": "wizard",
@@ -4073,7 +4073,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_orbit"
 		},
 		{
 			"archetype": "wizard",
@@ -4097,7 +4097,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_seal"
 		},
 		{
 			"archetype": "wizard",
@@ -4120,7 +4120,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_step"
 		},
 		{
 			"archetype": "wizard",
@@ -4143,7 +4143,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_bolt"
 		},
 		{
 			"archetype": "wizard",
@@ -4168,7 +4168,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_seal"
 		},
 		{
 			"archetype": "wizard",
@@ -4192,7 +4192,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_growth"
 		},
 		{
 			"archetype": "wizard",
@@ -4215,7 +4215,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_field"
 		},
 		{
 			"archetype": "wizard",
@@ -4238,7 +4238,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_beast"
 		},
 		{
 			"archetype": "wizard",
@@ -4263,7 +4263,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_bolt"
 		},
 		{
 			"archetype": "wizard",
@@ -4286,7 +4286,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_orbit"
 		},
 		{
 			"archetype": "wizard",
@@ -4306,7 +4306,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_bolt"
 		},
 		{
 			"archetype": "wizard",
@@ -4326,7 +4326,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_aura"
 		},
 		{
 			"archetype": "wizard",
@@ -4349,7 +4349,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_field"
 		},
 		{
 			"archetype": "wizard",
@@ -4373,7 +4373,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_field"
 		},
 		{
 			"archetype": "wizard",
@@ -4396,7 +4396,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_beast"
 		},
 		{
 			"archetype": "wizard",
@@ -4420,7 +4420,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_orbit"
 		},
 		{
 			"archetype": "wizard",
@@ -4444,7 +4444,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_growth"
 		},
 		{
 			"archetype": "wizard",
@@ -4467,7 +4467,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_beast"
 		},
 		{
 			"archetype": "wizard",
@@ -4492,7 +4492,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_orbit"
 		},
 		{
 			"archetype": "wizard",
@@ -4515,7 +4515,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_beast"
 		},
 		{
 			"archetype": "wizard",
@@ -4538,7 +4538,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_bolt"
 		},
 		{
 			"archetype": "wizard",
@@ -4558,7 +4558,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_burst"
 		},
 		{
 			"archetype": "wizard",
@@ -4581,7 +4581,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_beast"
 		},
 		{
 			"archetype": "wizard",
@@ -4605,7 +4605,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_beast"
 		},
 		{
 			"archetype": "wizard",
@@ -4630,7 +4630,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_beast"
 		},
 		{
 			"archetype": "wizard",
@@ -4650,7 +4650,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_bolt"
 		},
 		{
 			"archetype": "wizard",
@@ -4673,7 +4673,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_bolt"
 		},
 		{
 			"archetype": "wizard",
@@ -4697,7 +4697,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_beast"
 		},
 		{
 			"archetype": "wizard",
@@ -4721,7 +4721,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_beast"
 		},
 		{
 			"archetype": "wizard",
@@ -4744,7 +4744,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_beast"
 		},
 		{
 			"archetype": "wizard",
@@ -4768,7 +4768,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_growth"
 		},
 		{
 			"archetype": "wizard",
@@ -4792,7 +4792,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_orbit"
 		},
 		{
 			"archetype": "wizard",
@@ -4815,7 +4815,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_step"
 		},
 		{
 			"archetype": "wizard",
@@ -4838,7 +4838,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_field"
 		},
 		{
 			"archetype": "wizard",
@@ -4862,7 +4862,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_step"
 		},
 		{
 			"archetype": "wizard",
@@ -4886,7 +4886,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_bolt"
 		},
 		{
 			"archetype": "wizard",
@@ -4909,7 +4909,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_beast"
 		},
 		{
 			"archetype": "wizard",
@@ -4932,7 +4932,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_beast"
 		},
 		{
 			"archetype": "wizard",
@@ -4957,7 +4957,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_beast"
 		},
 		{
 			"archetype": "scholar",
@@ -5245,7 +5245,7 @@
 					"pools": [],
 					"rung": 1,
 					"sources": [],
-					"stage": "none"
+					"stage": "arcane_sp_burst"
 				}
 			],
 			"group": "arcane",
@@ -5262,7 +5262,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_burst"
 		},
 		{
 			"archetype": "scholar",
@@ -5282,7 +5282,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_seal"
 		},
 		{
 			"archetype": "scholar",
@@ -5302,7 +5302,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_seal"
 		},
 		{
 			"archetype": "scholar",
@@ -5325,7 +5325,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_orbit"
 		},
 		{
 			"archetype": "scholar",
@@ -5345,7 +5345,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_bolt"
 		},
 		{
 			"archetype": "scholar",
@@ -5368,7 +5368,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_aura"
 		},
 		{
 			"archetype": "scholar",
@@ -5388,7 +5388,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_seal"
 		},
 		{
 			"archetype": "scholar",
@@ -5411,7 +5411,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_step"
 		},
 		{
 			"archetype": "scholar",
@@ -5431,7 +5431,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_seal"
 		},
 		{
 			"archetype": "ranger",
@@ -6520,7 +6520,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_dash"
 		},
 		{
 			"archetype": "ranger",
@@ -6540,7 +6540,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_trap"
 		},
 		{
 			"archetype": "ranger",
@@ -6564,7 +6564,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_dash"
 		},
 		{
 			"archetype": "ranger",
@@ -6588,7 +6588,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_shot"
 		},
 		{
 			"archetype": "ranger",
@@ -6612,7 +6612,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_trap"
 		},
 		{
 			"archetype": "ranger",
@@ -6636,7 +6636,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_bind"
 		},
 		{
 			"archetype": "ranger",
@@ -6660,7 +6660,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_orbit"
 		},
 		{
 			"archetype": "ranger",
@@ -6680,7 +6680,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_shot"
 		},
 		{
 			"archetype": "ranger",
@@ -6704,7 +6704,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_bind"
 		},
 		{
 			"archetype": "ranger",
@@ -6727,7 +6727,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_crescent"
 		},
 		{
 			"archetype": "ranger",
@@ -6751,7 +6751,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_shot"
 		},
 		{
 			"archetype": "ranger",
@@ -6774,7 +6774,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_throw"
 		},
 		{
 			"archetype": "ranger",
@@ -6798,7 +6798,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_crescent"
 		},
 		{
 			"archetype": "ranger",
@@ -6818,7 +6818,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_buff"
 		},
 		{
 			"archetype": "ranger",
@@ -6838,7 +6838,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_buff"
 		},
 		{
 			"archetype": "ranger",
@@ -6861,7 +6861,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_dash"
 		},
 		{
 			"archetype": "ranger",
@@ -6885,7 +6885,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_throw"
 		},
 		{
 			"archetype": "ranger",
@@ -6908,7 +6908,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_buff"
 		},
 		{
 			"archetype": "ranger",
@@ -6931,7 +6931,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_throw"
 		},
 		{
 			"archetype": "ranger",
@@ -6955,7 +6955,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_shot"
 		},
 		{
 			"archetype": "ranger",
@@ -6979,7 +6979,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_throw"
 		},
 		{
 			"archetype": "ranger",
@@ -6999,7 +6999,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_shot"
 		},
 		{
 			"archetype": "ranger",
@@ -7023,7 +7023,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_throw"
 		},
 		{
 			"archetype": "ranger",
@@ -7047,7 +7047,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_trap"
 		},
 		{
 			"archetype": "ranger",
@@ -7070,7 +7070,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_orbit"
 		},
 		{
 			"archetype": "ranger",
@@ -7094,7 +7094,7 @@
 					"pools": [],
 					"rung": 1,
 					"sources": [],
-					"stage": "none"
+					"stage": "hunt_sp_dash"
 				}
 			],
 			"group": "hunt",
@@ -7111,7 +7111,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_dash"
 		},
 		{
 			"archetype": "ranger",
@@ -7135,7 +7135,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_bind"
 		},
 		{
 			"archetype": "ranger",
@@ -7159,7 +7159,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_dash"
 		},
 		{
 			"archetype": "ranger",
@@ -7179,7 +7179,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_dash"
 		},
 		{
 			"archetype": "ranger",
@@ -7202,7 +7202,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_shot"
 		},
 		{
 			"archetype": "ranger",
@@ -7225,7 +7225,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_dash"
 		},
 		{
 			"archetype": "ranger",
@@ -7248,7 +7248,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_crescent"
 		},
 		{
 			"archetype": "ranger",
@@ -7268,7 +7268,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_shot"
 		},
 		{
 			"archetype": "ranger",
@@ -7292,7 +7292,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_trap"
 		},
 		{
 			"archetype": "ranger",
@@ -7316,7 +7316,7 @@
 					"pools": [],
 					"rung": 1,
 					"sources": [],
-					"stage": "none"
+					"stage": "hunt_sp_dash"
 				}
 			],
 			"group": "hunt",
@@ -7334,7 +7334,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_dash"
 		},
 		{
 			"archetype": "ranger",
@@ -7358,7 +7358,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_bind"
 		},
 		{
 			"archetype": "ranger",
@@ -7378,7 +7378,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_shot"
 		},
 		{
 			"archetype": "ranger",
@@ -7401,7 +7401,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_dash"
 		},
 		{
 			"archetype": "ranger",
@@ -7424,7 +7424,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_crescent"
 		},
 		{
 			"archetype": "ranger",
@@ -7447,7 +7447,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_dash"
 		},
 		{
 			"archetype": "ranger",
@@ -7471,7 +7471,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_dash"
 		},
 		{
 			"archetype": "ranger",
@@ -7491,7 +7491,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_throw"
 		},
 		{
 			"archetype": "ranger",
@@ -7511,7 +7511,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_shot"
 		},
 		{
 			"archetype": "ranger",
@@ -7535,7 +7535,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_bind"
 		},
 		{
 			"archetype": "ranger",
@@ -7559,7 +7559,7 @@
 					"pools": [],
 					"rung": 1,
 					"sources": [],
-					"stage": "none"
+					"stage": "hunt_sp_dash"
 				},
 				{
 					"archetype": "neutral",
@@ -7576,7 +7576,7 @@
 					"pools": [],
 					"rung": 1,
 					"sources": [],
-					"stage": "none"
+					"stage": "hunt_sp_dash"
 				}
 			],
 			"group": "hunt",
@@ -7593,7 +7593,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_dash"
 		},
 		{
 			"archetype": "ranger",
@@ -7617,7 +7617,7 @@
 					"pools": [],
 					"rung": 1,
 					"sources": [],
-					"stage": "none"
+					"stage": "hunt_sp_dash"
 				}
 			],
 			"group": "hunt",
@@ -7635,7 +7635,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_dash"
 		},
 		{
 			"archetype": "ranger",
@@ -7658,7 +7658,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_throw"
 		},
 		{
 			"archetype": "ranger",
@@ -7681,7 +7681,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_bind"
 		},
 		{
 			"archetype": "ranger",
@@ -7701,7 +7701,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_dash"
 		},
 		{
 			"archetype": "ranger",
@@ -7724,7 +7724,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_trap"
 		},
 		{
 			"archetype": "ranger",
@@ -7748,7 +7748,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_throw"
 		},
 		{
 			"archetype": "ranger",
@@ -7771,7 +7771,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_throw"
 		},
 		{
 			"archetype": "ranger",
@@ -7795,7 +7795,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_trap"
 		},
 		{
 			"archetype": "assassin",
@@ -8078,7 +8078,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_crescent"
 		},
 		{
 			"archetype": "assassin",
@@ -8098,7 +8098,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_trap"
 		},
 		{
 			"archetype": "assassin",
@@ -8121,7 +8121,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_trap"
 		},
 		{
 			"archetype": "assassin",
@@ -8144,7 +8144,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_buff"
 		},
 		{
 			"archetype": "assassin",
@@ -8167,7 +8167,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_orbit"
 		},
 		{
 			"archetype": "assassin",
@@ -8187,7 +8187,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_throw"
 		},
 		{
 			"archetype": "assassin",
@@ -8210,7 +8210,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_orbit"
 		},
 		{
 			"archetype": "assassin",
@@ -8230,7 +8230,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_dash"
 		},
 		{
 			"archetype": "assassin",
@@ -8250,7 +8250,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_crescent"
 		},
 		{
 			"archetype": "assassin",
@@ -8270,7 +8270,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "hunt_sp_dash"
 		},
 		{
 			"archetype": "cleric",
@@ -9143,7 +9143,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_emblem"
 		},
 		{
 			"archetype": "cleric",
@@ -9166,7 +9166,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_pillar"
 		},
 		{
 			"archetype": "cleric",
@@ -9189,7 +9189,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_emblem"
 		},
 		{
 			"archetype": "cleric",
@@ -9209,7 +9209,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_burst"
 		},
 		{
 			"archetype": "cleric",
@@ -9232,7 +9232,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_emblem"
 		},
 		{
 			"archetype": "cleric",
@@ -9255,7 +9255,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_zone"
 		},
 		{
 			"archetype": "cleric",
@@ -9278,7 +9278,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_bolt"
 		},
 		{
 			"archetype": "cleric",
@@ -9301,7 +9301,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_burst"
 		},
 		{
 			"archetype": "cleric",
@@ -9321,7 +9321,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_bolt"
 		},
 		{
 			"archetype": "cleric",
@@ -9344,7 +9344,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_pillar"
 		},
 		{
 			"archetype": "cleric",
@@ -9368,7 +9368,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_zone"
 		},
 		{
 			"archetype": "cleric",
@@ -9388,7 +9388,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_zone"
 		},
 		{
 			"archetype": "cleric",
@@ -9413,7 +9413,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_bolt"
 		},
 		{
 			"archetype": "cleric",
@@ -9437,7 +9437,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_orbit"
 		},
 		{
 			"archetype": "cleric",
@@ -9461,7 +9461,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_orbit"
 		},
 		{
 			"archetype": "cleric",
@@ -9481,7 +9481,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_emblem"
 		},
 		{
 			"archetype": "cleric",
@@ -9505,7 +9505,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_bolt"
 		},
 		{
 			"archetype": "cleric",
@@ -9525,7 +9525,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_pillar"
 		},
 		{
 			"archetype": "cleric",
@@ -9549,7 +9549,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_bolt"
 		},
 		{
 			"archetype": "cleric",
@@ -9572,7 +9572,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_rush"
 		},
 		{
 			"archetype": "cleric",
@@ -9596,7 +9596,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_burst"
 		},
 		{
 			"archetype": "cleric",
@@ -9620,7 +9620,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_pillar"
 		},
 		{
 			"archetype": "cleric",
@@ -9644,7 +9644,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_orbit"
 		},
 		{
 			"archetype": "cleric",
@@ -9667,7 +9667,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_rush"
 		},
 		{
 			"archetype": "cleric",
@@ -9687,7 +9687,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_bolt"
 		},
 		{
 			"archetype": "cleric",
@@ -9710,7 +9710,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_emblem"
 		},
 		{
 			"archetype": "cleric",
@@ -9734,7 +9734,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_emblem"
 		},
 		{
 			"archetype": "cleric",
@@ -9757,7 +9757,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_burst"
 		},
 		{
 			"archetype": "cleric",
@@ -9777,7 +9777,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_emblem"
 		},
 		{
 			"archetype": "cleric",
@@ -9801,7 +9801,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_emblem"
 		},
 		{
 			"archetype": "cleric",
@@ -9825,7 +9825,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_pillar"
 		},
 		{
 			"archetype": "cleric",
@@ -9845,7 +9845,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_pillar"
 		},
 		{
 			"archetype": "cleric",
@@ -9869,7 +9869,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_emblem"
 		},
 		{
 			"archetype": "cleric",
@@ -9892,7 +9892,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_zone"
 		},
 		{
 			"archetype": "cleric",
@@ -9916,7 +9916,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_bolt"
 		},
 		{
 			"archetype": "cleric",
@@ -9939,7 +9939,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_emblem"
 		},
 		{
 			"archetype": "cleric",
@@ -9962,7 +9962,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_zone"
 		},
 		{
 			"archetype": "cleric",
@@ -9986,7 +9986,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_burst"
 		},
 		{
 			"archetype": "cleric",
@@ -10006,7 +10006,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_burst"
 		},
 		{
 			"archetype": "cleric",
@@ -10030,7 +10030,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_zone"
 		},
 		{
 			"archetype": "cleric",
@@ -10055,7 +10055,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_bolt"
 		},
 		{
 			"archetype": "cleric",
@@ -10079,7 +10079,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_zone"
 		},
 		{
 			"archetype": "cleric",
@@ -10103,7 +10103,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_orbit"
 		},
 		{
 			"archetype": "cleric",
@@ -10127,7 +10127,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_strike"
 		},
 		{
 			"archetype": "cleric",
@@ -10151,7 +10151,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_pillar"
 		},
 		{
 			"archetype": "cleric",
@@ -10175,7 +10175,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_pillar"
 		},
 		{
 			"archetype": "cleric",
@@ -10198,7 +10198,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_orbit"
 		},
 		{
 			"archetype": "cleric",
@@ -10222,7 +10222,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_burst"
 		},
 		{
 			"archetype": "cleric",
@@ -10246,7 +10246,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_pillar"
 		},
 		{
 			"archetype": "cleric",
@@ -10269,7 +10269,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_emblem"
 		},
 		{
 			"archetype": "cleric",
@@ -10293,7 +10293,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_burst"
 		},
 		{
 			"archetype": "cleric",
@@ -10317,7 +10317,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_burst"
 		},
 		{
 			"archetype": "cleric",
@@ -10340,7 +10340,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_burst"
 		},
 		{
 			"archetype": "crusader",
@@ -10648,7 +10648,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_burst"
 		},
 		{
 			"archetype": "crusader",
@@ -10668,7 +10668,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_rush"
 		},
 		{
 			"archetype": "crusader",
@@ -10688,7 +10688,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_strike"
 		},
 		{
 			"archetype": "crusader",
@@ -10708,7 +10708,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_burst"
 		},
 		{
 			"archetype": "crusader",
@@ -10727,7 +10727,7 @@
 			"sources": [
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_bolt"
 		},
 		{
 			"archetype": "crusader",
@@ -10747,7 +10747,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_zone"
 		},
 		{
 			"archetype": "crusader",
@@ -10771,7 +10771,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_strike"
 		},
 		{
 			"archetype": "crusader",
@@ -10794,7 +10794,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "faith_sp_emblem"
 		},
 		{
 			"archetype": "crusader",
@@ -10818,7 +10818,7 @@
 					"pools": [],
 					"rung": 1,
 					"sources": [],
-					"stage": "none"
+					"stage": "faith_sp_burst"
 				}
 			],
 			"group": "faith",
@@ -10836,7 +10836,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "faith_sp_burst"
 		},
 		{
 			"archetype": "druid",
@@ -11160,7 +11160,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "wild_sp_buff"
 		},
 		{
 			"archetype": "druid",
@@ -11180,7 +11180,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "wild_sp_glob"
 		},
 		{
 			"archetype": "druid",
@@ -11200,7 +11200,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "wild_sp_orbit"
 		},
 		{
 			"archetype": "druid",
@@ -11223,7 +11223,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_grow"
 		},
 		{
 			"archetype": "druid",
@@ -11243,7 +11243,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "wild_sp_grow"
 		},
 		{
 			"archetype": "druid",
@@ -11263,7 +11263,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "wild_sp_rush"
 		},
 		{
 			"archetype": "druid",
@@ -11287,7 +11287,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "wild_sp_bolt"
 		},
 		{
 			"archetype": "druid",
@@ -11310,7 +11310,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_buff"
 		},
 		{
 			"archetype": "druid",
@@ -11330,7 +11330,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "wild_sp_grow"
 		},
 		{
 			"archetype": "monk",
@@ -11711,7 +11711,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "wild_sp_strike"
 		},
 		{
 			"archetype": "monk",
@@ -11730,7 +11730,7 @@
 			"sources": [
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_strike"
 		},
 		{
 			"archetype": "monk",
@@ -11753,7 +11753,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_buff"
 		},
 		{
 			"archetype": "monk",
@@ -11776,7 +11776,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_orbit"
 		},
 		{
 			"archetype": "monk",
@@ -11796,7 +11796,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "wild_sp_rush"
 		},
 		{
 			"archetype": "monk",
@@ -11819,7 +11819,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_buff"
 		},
 		{
 			"archetype": "monk",
@@ -11839,7 +11839,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "wild_sp_wave"
 		},
 		{
 			"archetype": "monk",
@@ -11862,7 +11862,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_bolt"
 		},
 		{
 			"archetype": "monk",
@@ -11882,7 +11882,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "wild_sp_burst"
 		},
 		{
 			"archetype": "monk",
@@ -11902,7 +11902,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "wild_sp_orbit"
 		},
 		{
 			"archetype": "monk",
@@ -11922,7 +11922,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "none"
+			"stage": "wild_sp_rush"
 		},
 		{
 			"archetype": "neutral",
@@ -12415,7 +12415,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_strike"
 		},
 		{
 			"archetype": "neutral",
@@ -12435,7 +12435,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_burst"
 		},
 		{
 			"archetype": "neutral",
@@ -12455,7 +12455,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_strike"
 		},
 		{
 			"archetype": "neutral",
@@ -12475,7 +12475,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_wave"
 		},
 		{
 			"archetype": "neutral",
@@ -12495,7 +12495,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_strike"
 		},
 		{
 			"archetype": "neutral",
@@ -12515,7 +12515,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_orbit"
 		},
 		{
 			"archetype": "neutral",
@@ -12535,7 +12535,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_bolt"
 		},
 		{
 			"archetype": "neutral",
@@ -12555,7 +12555,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_burst"
 		},
 		{
 			"archetype": "neutral",
@@ -12575,7 +12575,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_burst"
 		},
 		{
 			"archetype": "neutral",
@@ -12595,7 +12595,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_strike"
 		},
 		{
 			"archetype": "neutral",
@@ -12615,7 +12615,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_wave"
 		},
 		{
 			"archetype": "neutral",
@@ -12635,7 +12635,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_strike"
 		},
 		{
 			"archetype": "trophy",
@@ -13055,7 +13055,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_hurl"
 		},
 		{
 			"archetype": "trophy",
@@ -13076,7 +13076,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_rush"
 		},
 		{
 			"archetype": "trophy",
@@ -13097,7 +13097,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_orbit"
 		},
 		{
 			"archetype": "trophy",
@@ -13118,7 +13118,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_bolt"
 		},
 		{
 			"archetype": "trophy",
@@ -13139,7 +13139,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_bolt"
 		},
 		{
 			"archetype": "trophy",
@@ -13160,7 +13160,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_strike"
 		},
 		{
 			"archetype": "trophy",
@@ -13181,7 +13181,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_rush"
 		},
 		{
 			"archetype": "trophy",
@@ -13202,7 +13202,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_bolt"
 		},
 		{
 			"archetype": "trophy",
@@ -13223,7 +13223,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_wave"
 		},
 		{
 			"archetype": "trophy",
@@ -13244,7 +13244,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_rush"
 		},
 		{
 			"archetype": "trophy",
@@ -13265,7 +13265,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_slam"
 		},
 		{
 			"archetype": "trophy",
@@ -13286,7 +13286,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_bolt"
 		},
 		{
 			"archetype": "trophy",
@@ -13307,7 +13307,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_bolt"
 		},
 		{
 			"archetype": "trophy",
@@ -13328,7 +13328,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_bolt"
 		},
 		{
 			"archetype": "trophy",
@@ -13349,7 +13349,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_rush"
 		},
 		{
 			"archetype": "trophy",
@@ -13370,7 +13370,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_strike"
 		},
 		{
 			"archetype": "trophy",
@@ -13391,7 +13391,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_hurl"
 		},
 		{
 			"archetype": "trophy",
@@ -13412,7 +13412,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_wave"
 		},
 		{
 			"archetype": "trophy",
@@ -13433,7 +13433,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_bolt"
 		},
 		{
 			"archetype": "trophy",
@@ -13454,7 +13454,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_burst"
 		},
 		{
 			"archetype": "trophy",
@@ -13475,7 +13475,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_hurl"
 		},
 		{
 			"archetype": "trophy",
@@ -13496,7 +13496,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_wave"
 		},
 		{
 			"archetype": "trophy",
@@ -13517,7 +13517,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_glob"
 		},
 		{
 			"archetype": "trophy",
@@ -13538,7 +13538,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_bolt"
 		},
 		{
 			"archetype": "trophy",
@@ -13559,7 +13559,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_wave"
 		},
 		{
 			"archetype": "trophy",
@@ -13580,7 +13580,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_glob"
 		},
 		{
 			"archetype": "trophy",
@@ -13601,7 +13601,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_bolt"
 		},
 		{
 			"archetype": "trophy",
@@ -13622,7 +13622,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_glob"
 		},
 		{
 			"archetype": "trophy",
@@ -13643,7 +13643,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_glob"
 		},
 		{
 			"archetype": "trophy",
@@ -13664,7 +13664,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_slam"
 		},
 		{
 			"archetype": "trophy",
@@ -13685,7 +13685,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_hurl"
 		},
 		{
 			"archetype": "trophy",
@@ -13706,7 +13706,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_glob"
 		},
 		{
 			"archetype": "trophy",
@@ -13727,7 +13727,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_hurl"
 		},
 		{
 			"archetype": "trophy",
@@ -13748,7 +13748,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_orbit"
 		},
 		{
 			"archetype": "trophy",
@@ -13769,7 +13769,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_hurl"
 		},
 		{
 			"archetype": "trophy",
@@ -13790,7 +13790,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_hurl"
 		},
 		{
 			"archetype": "trophy",
@@ -13811,7 +13811,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_burst"
 		},
 		{
 			"archetype": "trophy",
@@ -13832,7 +13832,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_bolt"
 		},
 		{
 			"archetype": "trophy",
@@ -13853,7 +13853,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_bolt"
 		},
 		{
 			"archetype": "trophy",
@@ -13874,7 +13874,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_hurl"
 		},
 		{
 			"archetype": "trophy",
@@ -13895,7 +13895,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_bolt"
 		},
 		{
 			"archetype": "trophy",
@@ -13916,7 +13916,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_glob"
 		},
 		{
 			"archetype": "trophy",
@@ -13937,7 +13937,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_hurl"
 		},
 		{
 			"archetype": "trophy",
@@ -13958,7 +13958,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_glob"
 		},
 		{
 			"archetype": "trophy",
@@ -13979,7 +13979,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_slam"
 		},
 		{
 			"archetype": "trophy",
@@ -14000,7 +14000,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_grow"
 		},
 		{
 			"archetype": "trophy",
@@ -14021,7 +14021,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_slam"
 		},
 		{
 			"archetype": "trophy",
@@ -14042,7 +14042,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_strike"
 		},
 		{
 			"archetype": "trophy",
@@ -14063,7 +14063,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_bolt"
 		},
 		{
 			"archetype": "trophy",
@@ -14084,7 +14084,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_rush"
 		},
 		{
 			"archetype": "trophy",
@@ -14105,7 +14105,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_strike"
 		},
 		{
 			"archetype": "trophy",
@@ -14126,7 +14126,7 @@
 				"trophy",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_burst"
 		}
 	]
 }

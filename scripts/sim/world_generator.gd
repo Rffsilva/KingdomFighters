@@ -89,6 +89,7 @@ static func generate(region: WorldRegion, seed_value: int, party_size := 1, mons
 		taken += 1
 		map.camps.append(_make_boss_camp(map, map.camps.size(), id, heart))
 	_make_patrols(map, rng)
+	_make_hard_and_ambush(map, fighters)
 	map.quartermaster = map.outpost + Vector2i(150, 70)
 	map.board = map.outpost + Vector2i(-150, -60)
 	# The braziers at the outpost, one a boss, in an arc round the leaning gate.
@@ -174,6 +175,23 @@ static func _make_camp(map: WorldMap, rng: DungeonRng, index: int, purpose: Stri
 		var picked := fighters[rng.range_int(0, fighters.size() - 1)]
 		camp.spawns.append(_spawn(rng, center, &"fighter", camp.spawns.size(), picked.id))
 	return camp
+
+
+## Hard camps and the wandering ambush (open-world.md section 4), from a random stream of their own so the rest of
+## the map is the same as before: `region.hard_camps` ordinary camps are marked `hard`, and one Race Fighter is
+## named to ambush the party. Numbers Proposed.
+static func _make_hard_and_ambush(map: WorldMap, fighters: Array[RaceFighterData]) -> void:
+	var rng := DungeonRng.new(map.seed_value * 613 + 71)
+	var plain: Array = []
+	for c in map.camps:
+		if not c.has("boss"):
+			plain.append(c)
+	plain = rng.shuffled(plain)
+	for i in mini(map.region.hard_camps, plain.size()):
+		plain[i]["hard"] = true
+	if not fighters.is_empty() and map.region.ambush_after_ticks > 0:
+		map.ambush = {"fighter": fighters[rng.range_int(0, fighters.size() - 1)].id,
+			"after": map.region.ambush_after_ticks, "angle": rng.range_int(0, 359)}
 
 
 ## Patrols (open-world.md): groups of 2 to 3 that walk there and back between two camps, by a bend in the middle.
@@ -325,6 +343,9 @@ static func _make_decor(map: WorldMap, rng: DungeonRng) -> void:
 		for d in map.region.decor.get(camp.purpose, CAMP_DECOR.get(camp.purpose, [])):
 			map.decor.append({"kind": d[0], "pos": camp.center + d[1], "seed": rng.next_int() & 0xFFFF,
 				"camp": camp.id})
+	for camp in map.camps:
+		if camp.get("hard", false):
+			map.decor.append({"kind": &"hard_banner", "pos": camp.center + Vector2i(0, -200), "seed": camp.id, "camp": camp.id})
 	# The outpost: a ring of cart walls with a gap to the north, a lit sign, the board, the waypoint.
 	map.decor.append({"kind": &"waypoint", "pos": map.waypoint, "seed": 1, "camp": -1})
 	map.decor.append({"kind": &"board", "pos": map.board, "seed": 2, "camp": -1})

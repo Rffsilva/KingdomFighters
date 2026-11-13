@@ -187,6 +187,11 @@ func slab(c: Vector2, size: float, ang: float, lift: float, al: float, tint: Col
 	inked(top, Color(st.stone_light.lerp(tint, ROCK_TINT * 0.6), al), INK_FINE)
 
 
+## How much a crack's body is lightened toward bone so it reads on dark stone, and how much wider it draws.
+const CRACK_LIGHTEN := 0.4
+const CRACK_WIDEN := 1.25
+
+
 ## A jagged crack across the floor from `feet` + `from_flat` along `dir_flat` (flat floor px), glowing
 ## inside in the run's colours; `branch` adds a fork. Grows with `u` (0 to 1).
 func crack(feet: Vector2, from_flat: Vector2, dir_flat: Vector2, length: float, width: float, colors: Array,
@@ -200,8 +205,9 @@ func crack(feet: Vector2, from_flat: Vector2, dir_flat: Vector2, length: float, 
 		var s := float(k) / steps * u
 		var jig := (noise(seed, k) - 0.5) * length * 0.16 * (0.0 if k == 0 else 1.0)
 		pts.append(ground(feet, from_flat + dir_flat * length * s + side * jig))
-	band_polyline(pts, Color(colors[0], al), width, 5.0, 0.85)
-	v.draw_polyline(pts, Color(colors[1], al), maxf(1.5, width * 0.35))
+	var body: Color = Color(colors[0]).lerp(style().bone, CRACK_LIGHTEN)
+	band_polyline(pts, Color(body, al), width * CRACK_WIDEN, 6.0, 0.9)
+	v.draw_polyline(pts, Color(Color(colors[1]).lerp(style().bone, CRACK_LIGHTEN), al), maxf(2.0, width * 0.45))
 	if branch and u > 0.5:
 		var at := 3 + int(noise(seed, 61) * 2.0)
 		var turn := (0.5 + 0.4 * noise(seed, 63)) * (1.0 if noise(seed, 65) > 0.5 else -1.0)
@@ -466,3 +472,76 @@ func skull(c: Vector2, size: float, al: float, horned := false) -> void:
 		facet(eye, size * 0.035, Color(st.health.lightened(0.2), al))
 	inked(PackedVector2Array([c + Vector2(0, size * 0.06), c + Vector2(size * 0.04, size * 0.14), c + Vector2(-size * 0.04, size * 0.14)]),
 		Color(st.ink, al), INK_FINE)
+
+
+# --- Specials (a motif a few times a second: quick, one bold shape, never a show) ---
+
+## How long a Special's burst (rings, cracks, dust) takes to spread, in ticks; the Special's size is its rung's.
+const SP_LIFE := 22
+## The default radius of a Special's burst in flat px when its data has no area, before the rung's size.
+const SP_RADIUS := 110.0
+
+
+## Ticks since the current action's active frames began, counted on the sim clock (so it keeps counting in the
+## after); negative in the startup.
+func act_age(run: Dictionary) -> int:
+	var a: ActionData = run.action
+	return run_tick(run) - (int(run.part_start) + int(a.startup))
+
+
+## 0 to 1 through a Special's burst.
+func burst_u(run: Dictionary) -> float:
+	return clampf(float(act_age(run)) / SP_LIFE, 0.0, 1.0)
+
+
+## The burst's fade: 1 while it spreads, then out over the rest of the after.
+func burst_fade(run: Dictionary) -> float:
+	return 1.0 - clampf(float(act_age(run) - SP_LIFE) / float(SP_LIFE), 0.0, 1.0)
+
+
+## The radius of a Special's burst in flat px: its area's true reach, else the default scaled by the rung.
+func sp_radius(run: Dictionary, share := 1.0) -> float:
+	return maxf(float(run.reach), SP_RADIUS * 0.6 * sp_size(run) * share) if float(run.reach) > 0.0 else SP_RADIUS * sp_size(run) * share
+
+
+## Where a Special lands in front of the caster (its prey, else `ahead_px` along the facing).
+func sp_spot(run: Dictionary, ahead_px: float) -> Vector2:
+	return prey_feet(run, ahead_px)
+
+
+## A thumb pointing down (a fist with the thumb out), `size` px, for the crowd's verdict.
+func thumb_down(c: Vector2, size: float, fill: Color, al: float) -> void:
+	var s := size
+	var pts := PackedVector2Array([c + Vector2(-0.5, -0.6) * s, c + Vector2(0.5, -0.6) * s, c + Vector2(0.55, -0.1) * s,
+		c + Vector2(0.2, 0.0) * s, c + Vector2(0.2, 0.7) * s, c + Vector2(-0.1, 0.9) * s, c + Vector2(-0.3, 0.7) * s,
+		c + Vector2(-0.3, 0.0) * s, c + Vector2(-0.55, -0.1) * s])
+	inked(pts, Color(fill, al), INK)
+	for k in 3:
+		v.draw_line(c + Vector2(-0.3 + 0.3 * k, -0.55) * s, c + Vector2(-0.3 + 0.3 * k, -0.15) * s, Color(style().ink, 0.7 * al), INK_FINE)
+
+
+## A spiked ball (a morning star's head, a flail's) at `c`, `r` px, with `spikes` points round it.
+func spiked_ball(c: Vector2, r: float, spikes: int, fill: Color, al: float) -> void:
+	for k in spikes:
+		var d := Vector2.from_angle(TAU * k / spikes + 0.3)
+		inked(PackedVector2Array([c + d * r * 0.8 + d.orthogonal() * r * 0.22, c + d * r * 1.55, c + d * r * 0.8 - d.orthogonal() * r * 0.22]),
+			Color(style().stone_light, al), INK_FINE)
+	inked(PackedVector2Array([c + Vector2(-r, 0), c + Vector2(-r * 0.7, -r * 0.7), c + Vector2(0, -r), c + Vector2(r * 0.7, -r * 0.7),
+		c + Vector2(r, 0), c + Vector2(r * 0.7, r * 0.7), c + Vector2(0, r), c + Vector2(-r * 0.7, r * 0.7)]), Color(fill, al), INK)
+	v.draw_circle(c + Vector2(-r * 0.3, -r * 0.35), r * 0.25, Color(style().bone, 0.5 * al))
+
+
+## A chain of `links` rings from `a` to `b`.
+func chain_line(a: Vector2, b: Vector2, links: int, colors: Array, al: float) -> void:
+	for k in links + 1:
+		var p := a.lerp(b, float(k) / links)
+		v.draw_circle(p, 4.5, Color(style().ink, 0.85 * al))
+		v.draw_circle(p, 2.8, Color(style().stone_light.lerp(colors[0], 0.3), al))
+
+## A Special reads small beside a Super; its pieces are drawn this much larger than the rung's size.
+const SP_BOOST := 2.4
+
+
+## The size factor of a Special's pieces (the rung's, boosted so the one bold shape reads at fight distance).
+func sp_size(run: Dictionary) -> float:
+	return size_of(run) * SP_BOOST
