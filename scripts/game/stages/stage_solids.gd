@@ -740,19 +740,24 @@ func solid_loop(c: Vector2, rx: float, ry: float, rot: float, width: float, base
 		return
 	var col := _a(base, al)
 	var runs := [[], []]
-	var cur := -1
+	var cur := PackedVector2Array()
+	var cur_half := -1
 	var last := Vector2.ZERO
 	for k in LOOP_SIDES + 1:
 		var t := TAU * k / LOOP_SIDES
 		var p := c + Vector2(cos(t) * rx, sin(t) * ry).rotated(rot)
-		var mid := 1 if (Vector2(cos(t + 0.5 * TAU / LOOP_SIDES) * rx, sin(t + 0.5 * TAU / LOOP_SIDES) * ry).rotated(rot)).y >= 0.0 else 0
 		if k > 0:
-			var seg: Array = runs[mid]
-			if cur != mid or seg.is_empty():
-				seg.append(PackedVector2Array([last]))
-			(seg[seg.size() - 1] as PackedVector2Array).append(p)
-			cur = mid
+			var tm := t - 0.5 * TAU / LOOP_SIDES
+			var half := 1 if Vector2(cos(tm) * rx, sin(tm) * ry).rotated(rot).y >= 0.0 else 0
+			if half != cur_half:
+				if cur.size() > 1:
+					runs[cur_half].append(cur)
+				cur = PackedVector2Array([last])
+				cur_half = half
+			cur.append(p)
 		last = p
+	if cur.size() > 1:
+		runs[cur_half].append(cur)
 	for pl in runs[0]:
 		if part != RING_PART_NEAR and pl.size() > 1:
 			v.draw_polyline(pl, Color(_st().ink, 0.5 * col.a), width * LOOP_FAR_WIDTH + RING_INK_EXTRA)
