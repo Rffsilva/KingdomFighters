@@ -50,6 +50,10 @@ extends Resource
 @export_group("Fighters")
 ## The ring under each fighter: the player's, then the opponents'.
 @export var team_colors: Array[Color] = [Color("e8b84a"), Color("b8323a")]
+## The 8 heraldic family colors an account's family sash is dyed (FamilyColor): crimson, azure, emerald, gold,
+## violet, orange, teal, silver. Proposed, 2026-11-13.
+@export var family_colors: Array[Color] = [Color("c23a3f"), Color("3f78d0"), Color("3f9a5a"), Color("e0b040"),
+	Color("8a55c8"), Color("e07a30"), Color("38a6a0"), Color("c8ccd4")]
 @export var parry := Color("8fd3e8")
 ## The red aura that grows with every Perfect parry in a row.
 @export var parry_aura := Color("e0343c")

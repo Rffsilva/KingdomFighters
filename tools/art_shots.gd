@@ -6,7 +6,7 @@ extends SceneTree
 ## Modes:
 ##   sheet: every preset (and the Brigand) idle in the 5 drawn facings.
 ##     Options: only=barbarian prace=goblin (the fighter's race) punit=grunt.
-##     Options: set=2 (each preset's second weapon set).
+##     Options: set=2 (each preset's second weapon set), family=#rrggbb (the family sash in that color).
 ##   moves: one fighter's moves as a strip of frames, a row per move.
 ##     preset=<name> set=1|2 moves=light,medium,heavy,special_x,... facing=0..7 special=<id> super=<id>
 ##     weapon=<id> (that weapon alone in the main hand, set 1)
@@ -266,6 +266,11 @@ func _sheet() -> void:
 			if args.has("bare"):
 				for slot in ["helm", "gloves", "chest", "pants"]:
 					stats.set(slot, null)
+			if args.has("family"):
+				# family=#rrggbb: the family sash in that color (docs/design/art-style.md, Family color).
+				var look := Appearance.new()
+				look.family = Color(args.family)
+				stats.appearance = look
 			var sim := _new_sim(stats, SHEET_FACINGS[col])
 			_press(sim, "", -1)
 			_cells.append({"sim": sim, "col": col, "row": row, "label": names[row] if col == 0 else ""})
@@ -547,7 +552,21 @@ func _draw_hitbox(node: Node2D, sim: CombatSim, f: FighterState, feet: Vector2) 
 func _arena() -> void:
 	_vp.size = Vector2i(1280, 720)
 	var stats := _player(args.get("preset", "barbarian"))
-	var sim := _new_sim(stats, 0, int(args.get("gap", "60")), args.get("opponent", "dummy"))
+	var sim: CombatSim
+	if args.has("rival"):
+		# rival=<preset> family=#rrggbb family2=#rrggbb: two players of two families (Versus, Online).
+		var look := Appearance.new()
+		look.family = Color(args.get("family", "#3f78d0"))
+		stats.appearance = look
+		var other := _player(args.rival)
+		var look2 := Appearance.new()
+		look2.family = Color(args.get("family2", "#c23a3f"))
+		other.appearance = look2
+		sim = CombatSim.new(CONFIG, 1)
+		sim.add_fighter(stats, Vector2i(-int(args.get("gap", "90")), 0), 0)
+		sim.add_fighter(other, Vector2i(int(args.get("gap", "90")), 0), 4)
+	else:
+		sim = _new_sim(stats, 0, int(args.get("gap", "60")), args.get("opponent", "dummy"))
 	var view := ArenaView.new()
 	view.sim = sim
 	view.show_hitboxes = args.get("hitboxes", "0") == "1"

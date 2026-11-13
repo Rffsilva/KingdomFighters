@@ -42,6 +42,8 @@ static func to_dict(chest: AccountChest) -> Dictionary:
 	if chest.realm.renown > 0 or chest.realm.treasury > 0 or not chest.realm.ledger.is_empty() \
 			or not chest.realm.army.is_empty() or chest.realm.siege_open > 1:
 		out["realm"] = chest.realm.to_dict()
+	if chest.family_color != "":
+		out["family_color"] = chest.family_color
 	if chest.saved_at > 0:
 		out["saved_at"] = chest.saved_at
 	return out
@@ -70,6 +72,7 @@ static func from_dict(d: Dictionary, chest: AccountChest) -> void:
 		for boss in misses:
 			chest.unique_misses[StringName(str(boss))] = maxi(int(misses[boss]), 0)
 	chest.realm = KingdomState.from_dict(d.get("realm", {}))
+	chest.family_color = FamilyColor.clean(d.get("family_color", ""))
 	chest.saved_at = maxi(int(d.get("saved_at", 0)), 0)
 
 
