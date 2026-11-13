@@ -7,12 +7,12 @@ extends ArcaneStage
 const LOOK := &"arcane_mirror"
 const AFTER_TICKS := 110
 ## The pane: its height and width, its frame, ticks it takes to rise.
-const PANE_HEIGHT := 150.0
-const PANE_WIDTH := 64.0
-const FRAME := 6.0
+const PANE_HEIGHT := 190.0
+const PANE_WIDTH := 96.0
+const FRAME := 9.0
 const PANE_RISE := 4.0
 ## The shatter: pieces, how far they fly, ticks.
-const PIECES := 10
+const PIECES := 16
 const SHATTER_REACH := 120.0
 const SHATTER_TICKS := 20
 ## The nova at the end: ticks and reach (times the area).
@@ -24,6 +24,7 @@ const GLASS := 12
 const SHARD_TIP_MIN := 0.3
 const SHARD_EDGE := 2.0
 const PANE_DEPTH := 7.0
+const PANE_TURN := 0.7
 
 
 func after_ticks() -> int:
@@ -52,6 +53,11 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	var pane := to_screen(run.pane)
 	if _broke(run) < 0 and behind(pane, feet):
 		_pane(run, pane, al)
+	# A second mirror stands where the step began, its glass holding the caster's reflection.
+	if _broke(run) < 0 and run.has("origin"):
+		var from := to_screen(run.origin)
+		if from.distance_to(pane) > PANE_WIDTH and behind(from, feet):
+			_pane(run, from, al)
 	_nova(run, feet, al)
 
 
@@ -59,6 +65,10 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 	var pane := to_screen(run.pane)
 	if _broke(run) < 0 and not behind(pane, feet):
 		_pane(run, pane, al)
+	if _broke(run) < 0 and run.has("origin"):
+		var from := to_screen(run.origin)
+		if from.distance_to(pane) > PANE_WIDTH and not behind(from, feet):
+			_pane(run, from, al)
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -74,7 +84,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var start_pt := foot - Vector2((noise(k, 165) - 0.5) * PANE_WIDTH, h)
 		var fly := ground(Vector2.ZERO, d * SHATTER_REACH * ease_out(u))
 		var p := start_pt + fly + Vector2(0, h * u * u)
-		var s := 12.0 + 8.0 * noise(k, 167)
+		var s := 20.0 + 12.0 * noise(k, 167)
 		var turn := u * 6.0 + k
 		var tilt := lerpf(SHARD_TIP_MIN, 1.0, absf(sin(turn * 0.7)))
 		var tri := PackedVector2Array()
@@ -103,7 +113,8 @@ func _pane(run: Dictionary, foot: Vector2, al: float) -> void:
 	var colors: Array = run.colors
 	var h := PANE_HEIGHT * g
 	var w := PANE_WIDTH * (0.6 + 0.4 * g)
-	var dir := screen_dir(int(run.facing))
+	# Turned toward the camera a good way so the glass is never edge on.
+	var dir := screen_dir(int(run.facing)).lerp(Vector2.DOWN, PANE_TURN).normalized()
 	cast(foot, w * 0.6, h, al)
 	# A mirror standing in the plane across the caster's way: a thick frame, the glass set in it, a glint running down.
 	var local := PackedVector2Array([Vector2(-w * 0.5, 0), Vector2(w * 0.5, 0), Vector2(w * 0.5, -h * 0.85), Vector2(0, -h), Vector2(-w * 0.5, -h * 0.85)])
@@ -130,7 +141,7 @@ func _nova(run: Dictionary, feet: Vector2, al: float) -> void:
 		return
 	var u := float(since) / NOVA_TICKS
 	var r := (float(run.reach) if float(run.reach) > 0.0 else 70.0) * NOVA_REACH
-	ring(feet, r * ease_out(u), run.colors, al * (1.0 - u), 5.0)
+	ring(feet, r * ease_out(u), run.colors, al * (1.0 - u), 12.0)
 	for k in 8:
 		var d := Vector2.from_angle(TAU * k / 8.0 + 0.2)
 		band_line(ground(feet, d * r * 0.4 * ease_out(u)), ground(feet, d * r * ease_out(u)), Color(run.colors[1], al * (1.0 - u)), 3.0)
