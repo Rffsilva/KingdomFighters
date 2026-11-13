@@ -255,7 +255,7 @@ const VARIANTS := {
 	&"gravity_well": {"kind": &"well"},
 	&"mist_veil": {"kind": &"mist"},
 	&"thunder_dome": {"kind": &"dome"},
-	&"meteor_shower": {"kind": &"rain", "pieces": 3},
+	&"meteor_shower": {"kind": &"rain", "pieces": 5},
 	&"glacier_spikes": {"kind": &"ice"},
 	&"bramble_snare": {"kind": &"snare", "pieces": 8},
 	&"overgrowth": {"kind": &"thicket", "pieces": 12},

@@ -11,18 +11,18 @@ const AFTER_TICKS := 150
 ## Sea: rings of flames, flames on the outer ring, their height by rung, the radius with no zone.
 const SEA_RINGS := 3
 const SEA_FLAMES := 14
-const FLAME_HEIGHT := {3: 26.0, 4: 34.0, 5: 44.0}
+const FLAME_HEIGHT := {3: 40.0, 4: 52.0, 5: 66.0}
 const SEA_RADIUS := 170.0
 ## The wave at the edge of the flood: its height and how long it rolls after the startup.
 const WAVE_HEIGHT := 40.0
 const WAVE_TICKS := 14
 ## Carpet: its width, the rolled front's radius, flames standing along it (one each this many px).
-const CARPET_WIDTH := 70.0
+const CARPET_WIDTH := 100.0
 const ROLL_RADIUS := 20.0
 ## The scorched plate's and the carpet's thickness (px).
 const SCORCH_H := 3.0
 const CARPET_THICK := 4.0
-const CARPET_FLAME_EVERY := 34.0
+const CARPET_FLAME_EVERY := 18.0
 
 
 func after_ticks() -> int:

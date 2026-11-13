@@ -11,7 +11,7 @@ extends ArcaneStage
 const LOOK := &"arcane_vortex"
 const AFTER_TICKS := 110
 ## Sizes are shares of the area's reach; this when there is none.
-const REACH := 120.0
+const REACH := 150.0
 ## Singularity: the hole's size, spiral arms, chips dragged in, the ring's height and size.
 const HOLE := 0.35
 const ARMS := 5
@@ -23,16 +23,16 @@ const BURST_TICKS := 18
 const BURST_REACH := 1.5
 const BURST_SHARDS := 10
 ## Tempest: blades, their size, height, spin a tick.
-const BLADES := 8
-const BLADE := 30.0
-const BLADE_HEIGHT := 28.0
+const BLADES := 10
+const BLADE := 54.0
+const BLADE_HEIGHT := 60.0
 const BLADE_SPIN := 0.14
-const BLADE_WIDTH := 13.0
+const BLADE_WIDTH := 24.0
 ## The singularity pit's depth (px).
 const PIT_DEPTH := 12.0
 ## Storm: rune stones, their height; bolts alive at once.
 const STONES := 8
-const STONE_HEIGHT := 36.0
+const STONE_HEIGHT := 60.0
 const SPARKS := 14
 
 

@@ -30,7 +30,7 @@ const FLYING_PAGES := 8
 ## Archmage: the sigil's height, the mantle's glyphs and radius.
 const SIGIL := 46.0
 const MANTLE_GLYPHS := 10
-const MANTLE_RADIUS := 44.0
+const MANTLE_RADIUS := 80.0
 ## Time Slip: cogs (count, radius), the dial under the feet.
 const COGS := 3
 const COG := 30.0
@@ -40,10 +40,23 @@ const COG_THICK := 6.0
 const DIAL := 70.0
 ## Scripture: rings of text (count, radius, rise between), glyphs a ring, the tablet.
 const TEXT_RINGS := 3
-const TEXT_RADIUS := 52.0
+const TEXT_RADIUS := 85.0
 const TEXT_RISE := 30.0
 const TEXT_GLYPHS := 12
 const TABLET := 34.0
+## The Super's own floor: the circle's radius, the pillar of light's height and width, the floating rings' radius and lifts.
+const CIRCLE_R := 120.0
+const PILLAR_H := 190.0
+const PILLAR_W := 46.0
+const RING_LIFTS := [70.0, 120.0, 170.0]
+const RING_R := 60.0
+const COLUMNS := 4
+const COLUMN_H := 160.0
+const COLUMN_R := 100.0
+const COLUMN_W := 22.0
+const GHOSTS := 5
+const GHOST_H := 70.0
+const TICK_R := 130.0
 
 
 func after_ticks() -> int:
@@ -75,24 +88,75 @@ func draw_under(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> v
 			drop_shadow(foot, GRIMOIRE_PAGE * 0.8 * g + 10.0, GRIMOIRE_PAGE * 1.4 * g, al)
 			book(foot - Vector2(0, GRIMOIRE_PAGE * 0.8 * g + 10.0), GRIMOIRE_PAGE * g, g, colors, al, 5)
 		&"archmage":
+			seal_circle(feet, CIRCLE_R * g, colors, al, tick(), 0, 6)
+			_pillar(feet, g, colors, al)
 			_mantle(run, feet, al, false)
 		&"slip":
-			dial(feet, DIAL * g, -tick() * 0.25, -tick() * 1.6, colors, al)
+			solid_ring(feet, TICK_R * g, 9.0, Color(colors[0], 1.0), al)
+			floor_wave(feet, TICK_R * 0.7 * g, 12.0, 8.0, Color(colors[1], 1.0), al * 0.7)
+			_ghosts(run, g, colors, al)
+			dial(feet, DIAL * 1.5 * g, -tick() * 0.25, -tick() * 1.6, colors, al)
 			for k in COGS:
 				var foot := feet + Vector2((k - 1) * COG * 1.6, -14.0)
 				var at := foot - Vector2(0, COG * (1.2 + 0.9 * (k % 2)) * g + 30.0)
 				_cog(at, COG * (0.8 + 0.3 * (k % 2)) * g, tick() * 0.08 * (1.0 if k % 2 == 0 else -1.2), colors, al)
 		&"scripture":
+			seal_circle(feet, CIRCLE_R * 0.9 * g, colors, al, tick(), 8, 0)
+			_pillar(feet, g * 0.8, colors, al)
 			_text_rings(run, feet, al, false)
+			_columns(feet, g, colors, al, true)
+
+
+## A pillar of light standing on the circle: wide and pale at the foot, clear at the top, a bright core.
+func _pillar(feet: Vector2, g: float, colors: Array, al: float) -> void:
+	var h := PILLAR_H * g
+	var w := PILLAR_W * g
+	var lo := Color(colors[1], 0.5 * al)
+	var hi := Color(colors[0], 0.03 * al)
+	v.draw_polygon(PackedVector2Array([feet + Vector2(-w, 0), feet + Vector2(w, 0), feet + Vector2(w * 0.7, -h), feet + Vector2(-w * 0.7, -h)]),
+		PackedColorArray([lo, lo, hi, hi]))
+	v.draw_polygon(PackedVector2Array([feet + Vector2(-w * 0.35, 0), feet + Vector2(w * 0.35, 0), feet + Vector2(w * 0.25, -h), feet + Vector2(-w * 0.25, -h)]),
+		PackedColorArray([Color(colors[1], 0.7 * al), Color(colors[1], 0.7 * al), hi, hi]))
+
+
+## Scroll columns standing round the caster: stone posts with a glowing rune plate, the far ones behind, the near ones in front.
+func _columns(feet: Vector2, g: float, colors: Array, al: float, back: bool) -> void:
+	for k in COLUMNS:
+		var ang := TAU * (k + 0.5) / COLUMNS
+		var foot := ground(feet, Vector2.from_angle(ang) * COLUMN_R * g)
+		if (foot.y < feet.y) != back:
+			continue
+		var h := COLUMN_H * g
+		cast(foot, COLUMN_W, h, al)
+		solid_post(foot, h, COLUMN_W * g, style().stone_light.lerp(colors[0], 0.3), al)
+		rune_tablet(foot - Vector2(0, h * 0.55), COLUMN_W * 1.3 * g, k + 50, colors[1], al, ang)
+		solid_ball(foot - Vector2(0, h), COLUMN_W * 0.7 * g, Color(colors[1], 1.0), al)
+
+
+## Afterimages of the caster along the way it stepped: translucent figures fading toward the start.
+func _ghosts(run: Dictionary, g: float, colors: Array, al: float) -> void:
+	if not run.has("origin"):
+		return
+	var from := to_screen(run.origin)
+	var to := to_screen(run.pos)
+	for k in GHOSTS:
+		var u := float(k) / GHOSTS
+		var foot := from.lerp(to, u)
+		var a := al * (0.25 + 0.45 * u) * g
+		cast(foot, 14.0, GHOST_H, a * 0.5)
+		solid_post(foot, GHOST_H, 20.0, Color(colors[0], 1.0), a)
+		solid_ball(foot - Vector2(0, GHOST_H + 8.0), 11.0, Color(colors[1], 1.0), a)
 
 
 func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> void:
 	match _kind(run):
 		&"archmage":
 			_mantle(run, feet, al, true)
+			_float_rings(feet, _grow(run), run.colors, al)
 			_sigil(feet - Vector2(0, head_top(f) + 14.0), _grow(run), run.colors, al)
 		&"scripture":
 			_text_rings(run, feet, al, true)
+			_columns(feet, _grow(run), run.colors, al, false)
 			_tablet(feet - Vector2(0, head_top(f) + 26.0), _grow(run), run.colors, al)
 		&"archon":
 			_crown(feet - Vector2(0, head_top(f) + CROWN_LIFT), _grow(run), run, al)
@@ -139,6 +203,16 @@ func _burst(run: Dictionary, feet: Vector2, al: float) -> void:
 	ring(feet, r, run.colors, al * (1.0 - u), 5.0)
 	if since == 0:
 		light(feet, r * 2.0 + 120.0, run.colors[0])
+
+
+## Spell rings floating one above the other over the caster, each a different size and turn.
+func _float_rings(feet: Vector2, g: float, colors: Array, al: float) -> void:
+	for l in RING_LIFTS.size():
+		var r := RING_R * g * (1.0 - 0.2 * l)
+		var c := feet - Vector2(0, float(RING_LIFTS[l]) * g)
+		solid_loop(c, r, r * ArenaView.Y_SCALE * 0.6, 0.0, 5.0, Color(colors[l % 2], 1.0), al)
+		var ang := tick() * 0.06 * (1.0 if l % 2 == 0 else -1.0) + l
+		solid_ball(c + Vector2(cos(ang) * r, sin(ang) * r * ArenaView.Y_SCALE * 0.6), 5.0 * g, Color(colors[1], 1.0), al, false)
 
 
 # --- Archon ---
@@ -204,7 +278,7 @@ func _mantle(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 		if (sin(ang) >= 0.0) != front:
 			continue
 		var p := mid + Vector2(cos(ang) * MANTLE_RADIUS * g, sin(ang) * MANTLE_RADIUS * g * 0.35)
-		rune_tablet(p, 13.0 * g, k + 30, run.colors[1] if front else run.colors[0], al, ang)
+		rune_tablet(p, 24.0 * g, k + 30, run.colors[1] if front else run.colors[0], al, ang)
 
 
 # --- Time Slip ---
@@ -237,7 +311,7 @@ func _text_rings(run: Dictionary, feet: Vector2, al: float, front: bool) -> void
 			var ang := turn + TAU * k / TEXT_GLYPHS
 			if (sin(ang) >= 0.0) != front:
 				continue
-			rune_tablet(mid + Vector2(cos(ang) * r, sin(ang) * r * ArenaView.Y_SCALE * 0.5), 11.0 * g, k + l * 13,
+			rune_tablet(mid + Vector2(cos(ang) * r, sin(ang) * r * ArenaView.Y_SCALE * 0.5), 20.0 * g, k + l * 13,
 				colors[1] if front else colors[0], al, ang)
 
 

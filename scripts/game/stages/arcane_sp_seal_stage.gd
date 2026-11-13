@@ -12,11 +12,11 @@ const LOOK := &"arcane_sp_seal"
 const AFTER_TICKS := 260
 const RADIUS_DEFAULT := 60.0
 ## A rune zone is drawn at least this wide so it reads beside a fighter.
-const RADIUS_MIN := 48.0
+const RADIUS_MIN := 64.0
 const OUTLINE_WIDTH := 4.0
 const INNER_SHARE := 0.62
 const GLYPH_SHARE := 0.82
-const GLYPH_SIZE := 16.0
+const GLYPH_SIZE := 26.0
 const FILL_ALPHA := 0.16
 const FADE_SHARE := 0.1
 const CHEVRONS := 8
@@ -24,6 +24,10 @@ const ARMS := 6
 const RULED := 4
 const WARD_TICKS := 26.0
 const FLARE_TICKS := 24.0
+## Rune posts standing round the rim: how many, how tall, how wide (px).
+const POSTS := 6
+const POST_H := 34.0
+const POST_W := 14.0
 const DRAW_CAP_SP := 90
 
 
@@ -78,6 +82,21 @@ func draw_floor(run: Dictionary, al: float) -> void:
 	_seal(run, spot, radius * (0.4 + 0.6 * open), al * open)
 
 
+func standing(run: Dictionary, _al: float) -> void:
+	if not run.has("_seal"):
+		return
+	var info: Array = run["_seal"]
+	run.erase("_seal")
+	var c: Vector2 = info[0]
+	var r: float = info[1]
+	var a: float = info[2]
+	var spin: float = info[3]
+	for k in count(POSTS):
+		var foot := ground(c, Vector2.from_angle(spin + TAU * k / POSTS) * r)
+		var kk := k
+		stand(foot, func(): rune_stone(foot, POST_H, POST_W, int(run.seed) + kk, Color(run.colors[1], 1.0), a), POST_H)
+
+
 func _seal(run: Dictionary, c: Vector2, r: float, al: float) -> void:
 	var t := tick() - int(run.start)
 	var spin: float = float(vk(run, "spin", 0.02)) * t
@@ -85,6 +104,7 @@ func _seal(run: Dictionary, c: Vector2, r: float, al: float) -> void:
 	var colors: Array = run.colors
 	var star_pts: int = int(vk(run, "star", 5))
 	seal_circle(c, r, colors, al, t, sides, star_pts, float(vk(run, "spin", 0.02)), FILL_ALPHA)
+	run["_seal"] = [c, r, al, spin]
 	var g: int = count(int(vk(run, "glyphs", 6)))
 	for k in g:
 		floor_glyph(ground(c, Vector2.from_angle(spin + TAU * k / g) * r * GLYPH_SHARE), GLYPH_SIZE, int(run.seed) + k, Color(colors[1], al), al)

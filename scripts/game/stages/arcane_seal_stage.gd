@@ -34,8 +34,9 @@ const BEAT_TICKS := 20
 const CARD := 44.0
 const CARD_LIFT := 26.0
 const BULLET_RINGS := 4
-const BULLETS := 12
-const BULLET := 8.0
+const BULLETS := 14
+const BULLET := 15.0
+const DOME_SHARE := 0.6
 const BULLET_HEIGHT := 30.0
 
 
@@ -65,8 +66,8 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 
 
 func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> void:
-	if _kind(run) == &"card":
-		_card(feet - Vector2(0, head_top(f) + CARD_LIFT), run, al)
+	# The declared card is no sticker over the head any more: the field itself rises as a dome (see _bullets).
+	pass
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -241,6 +242,8 @@ func _bullets(run: Dictionary, al: float) -> void:
 	var r := _r(run)
 	var colors: Array = run.colors
 	var fade := 1.0 if int(run.ended) < 0 else clampf(1.0 - float(since_end(run)) / 60.0, 0.0, 1.0)
+	var up := ease_out(startup_share(run)) if int(run.ended) < 0 else fade
+	solid_shell(c, r * 1.1 * up, r * DOME_SHARE * up, Color(colors[0], 1.0), al * fade, true)
 	for ring_i in BULLET_RINGS:
 		var u := fmod(float(since) / 40.0 + float(ring_i) / BULLET_RINGS, 1.0)
 		var rr := r * 1.2 * u
@@ -249,6 +252,7 @@ func _bullets(run: Dictionary, al: float) -> void:
 			var d := Vector2.from_angle(turn + TAU * k / BULLETS)
 			var foot := ground(c, d * rr)
 			var p := foot - Vector2(0, BULLET_HEIGHT)
+			facet(p, BULLET * 2.0, Color(colors[0], 0.25 * al * fade * (1.0 - u * u)))
 			var a := al * fade * (1.0 - u * u)
 			drop_shadow(foot, BULLET_HEIGHT, BULLET, a)
 			solid_ball(p, BULLET, Color(colors[0] if k % 2 == 0 else colors[1], 1.0), a)

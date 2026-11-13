@@ -83,7 +83,7 @@ const BEAST_PARTS := {
 		["b", 0.5, -0.5, 0.05, 4]],
 }
 ## Beast tones: how far the body leans from ink to the glow, the dark parts' lean, the aura wash behind it.
-const BEAST_BODY := 0.62
+const BEAST_BODY := 0.5
 ## Beast models: depth vector of a polygon (x size); a wing's bone width, feather rows and their length, tone step.
 const BEAST_DEPTH_X := 0.07
 const BEAST_DEPTH_Y := 0.06
@@ -93,7 +93,8 @@ const BWING_ROWS := 3
 const BWING_FEATHERS := 5
 const BWING_FEATHER_LEN := 0.5
 const BWING_ROW_DARK := 0.18
-const BEAST_DARKER := 0.4
+const BEAST_DARKER := 0.2
+const BEAST_LIGHTEN := 0.15
 const BEAST_AURA := 0.14
 
 
@@ -124,10 +125,10 @@ const STONE_W := 0.9
 ## A seal circle: the plate's thickness, the wall's height, how much lower and fainter the far wall is, its segments
 ## (both halves), its alphas, the spin, the wash, the inner ring and star and polygon radii (shares), ticks.
 const SEAL_PLATE := 3.0
-const SEAL_WALL_H := 12.0
+const SEAL_WALL_H := 26.0
 const SEAL_WALL_FAR := 0.7
 const SEAL_WALL_SEGS := 24
-const SEAL_WALL_ALPHA := 0.55
+const SEAL_WALL_ALPHA := 0.8
 const SEAL_WALL_TOP := 0.05
 const SEAL_SPIN := 0.03
 const SEAL_WASH := 0.18
@@ -158,7 +159,7 @@ const TUBE_TOP := 0.16
 const TUBE_CORE := 0.38
 const TUBE_SHADOW := 0.3
 ## A flame: the tallest, its height factor, sway (share of size), width (share), alpha.
-const FLAME_TALL := 60.0
+const FLAME_TALL := 80.0
 const FLAME_BASE_H := 1.15
 const FLAME_SWAY := 0.22
 const FLAME_WIDTH := 0.9
@@ -262,7 +263,7 @@ func beast(kind: StringName, c: Vector2, size: float, dir_x: float, colors: Arra
 	if al <= 0.01 or not BEAST_PARTS.has(kind):
 		return
 	var ink: Color = style().ink
-	var tones := [Color(ink.lerp(colors[0], BEAST_BODY), 1.0), Color(colors[0], 1.0), Color(colors[1], 1.0),
+	var tones := [Color(ink.lerp(colors[0], BEAST_BODY), 1.0), Color(colors[0], 1.0).lightened(BEAST_LIGHTEN), Color(colors[1], 1.0),
 		Color(ink.lerp(colors[0], BEAST_DARKER), 1.0), Color(style().bone, 1.0)]
 	if not reduced():
 		facet(c, size * 0.9, Color(colors[0], BEAST_AURA * al))
@@ -383,7 +384,7 @@ func page(c: Vector2, size: float, turn: float, colors: Array, al: float) -> voi
 
 
 ## How far a dial's face is raised off the floor (a seal with an edge), px.
-const DIAL_HEIGHT := 4.0
+const DIAL_HEIGHT := 10.0
 ## How far the hands float over the dial's face.
 const DIAL_HAND_UP := 3.0
 
@@ -397,9 +398,9 @@ func dial(c: Vector2, r: float, hour: float, minute: float, colors: Array, al: f
 	for k in 12:
 		var d := Vector2.from_angle(TAU * k / 12.0 - PI * 0.5)
 		var long := 0.74 if k % 3 == 0 else 0.8
-		band_line(ground(c, d * r * long), ground(c, d * r * 0.94), Color(colors[1], al), 4.0 if k % 3 == 0 else 2.0)
+		band_line(ground(c, d * r * long), ground(c, d * r * 0.94), Color(colors[1], al), 7.0 if k % 3 == 0 else 3.0)
 	var hub := c - Vector2(0, DIAL_HEIGHT + DIAL_HAND_UP)
-	for hand in [[hour, 0.55, 13.0], [minute, 0.82, 8.0]]:
+	for hand in [[hour, 0.55, 20.0], [minute, 0.82, 13.0]]:
 		var d := Vector2.from_angle(float(hand[0]) - PI * 0.5)
 		solid_blade(hub, ground(hub, d * r * float(hand[1])), float(hand[2]), Color(colors[0], 1.0), al)
 	_seal_wall(c - Vector2(0, DIAL_HEIGHT), r, 0.0, PI, colors[0], al, true)
@@ -438,23 +439,23 @@ func seal_circle(c: Vector2, r: float, colors: Array, al: float, t: int, sides :
 	wash(c, r * 1.1, Color(colors[0], wash_alpha * al))
 	floor_plate(c, r, r * ArenaView.Y_SCALE, SEAL_PLATE, Color(style().stone_dark.lerp(colors[0], SEAL_PLATE_MIX), 0.9), al)
 	_seal_wall(top, r, PI, TAU, colors[0], al, false)
-	floor_arc(top, r, 0.0, TAU, Color(colors[0], al), 3.0)
-	floor_arc(top, r * SEAL_INNER, 0.0, TAU, Color(colors[1], 0.8 * al), 1.5, 2.0)
+	floor_arc(top, r, 0.0, TAU, Color(colors[0], al), 7.0)
+	floor_arc(top, r * SEAL_INNER, 0.0, TAU, Color(colors[1], 0.9 * al), 3.0, 2.0)
 	var turn := t * spin
 	for k in SEAL_TICKS:
 		var d := Vector2.from_angle(turn + TAU * k / SEAL_TICKS)
 		var long := SEAL_TICK_LONG if k % 2 == 0 else SEAL_TICK_SHORT
-		band_line(ground(top, d * r * SEAL_INNER), ground(top, d * r * long), Color(colors[1], al), 2.0, 1.0, 0.5)
+		band_line(ground(top, d * r * SEAL_INNER), ground(top, d * r * long), Color(colors[1], al), 4.0, 1.0, 0.5)
 	if sides >= 3:
 		var poly := floor_poly(top, ngon(Vector2.ZERO, r * SEAL_POLY, sides, -turn))
 		poly.append(poly[0])
-		band_polyline(poly, Color(colors[1], 0.9 * al), 2.0)
+		band_polyline(poly, Color(colors[1], 0.9 * al), 4.0)
 	if star_pts >= 3:
 		var pts := PackedVector2Array()
 		var skip := 2 if star_pts >= 5 else 1
 		for k in star_pts + 1:
 			pts.append(ground(top, Vector2.from_angle(-turn * 2.0 + TAU * (k * skip % star_pts) / star_pts) * r * SEAL_STAR))
-		band_polyline(pts, Color(colors[1], 0.95 * al), 2.5)
+		band_polyline(pts, Color(colors[1], 0.95 * al), 5.0)
 		v.draw_polyline(pts + PackedVector2Array(), Color(lit_tone(colors[1]), 0.5 * al), 1.0)
 	_seal_wall(top, r, 0.0, PI, colors[0], al, true)
 
@@ -550,7 +551,11 @@ const SP_FLOURISH_GLYPH := 14.0
 const SP_HIT_TICKS := 18
 const SP_HIT_R := 50.0
 ## Every motif's size is drawn this much larger, and its fill leans this far from ink to the run's colour.
-const SP_MOTIF_BOOST := 1.5
+## The hit ring's band width and height, and the share of its life the hit flash lasts.
+const SP_HIT_WAVE_W := 14.0
+const SP_HIT_WAVE_H := 10.0
+const SP_HIT_FLASH_U := 0.4
+const SP_MOTIF_BOOST := 2.2
 const SP_MOTIF_FILL := 0.9
 ## A motif's drop shadow strength, and a shadow's reach (share of its radius).
 const SP_MOTIF_SHADOW := 0.8
@@ -601,7 +606,11 @@ func sp_hit_ring(run: Dictionary, al: float, size: float) -> void:
 		return
 	var at := to_screen(run.hit_pos)
 	var r := size * (0.5 + 0.5 * ease_out(u))
-	floor_wave(at, r, 8.0, 6.0, Color(run.colors[0], 1.0), al * (1.0 - u))
+	floor_wave(at, r, SP_HIT_WAVE_W, SP_HIT_WAVE_H, Color(run.colors[0], 1.0), al * (1.0 - u))
+	if u < SP_HIT_FLASH_U:
+		var fl := 1.0 - u / SP_HIT_FLASH_U
+		facet(at - Vector2(0, SP_CHEST * 0.7), size * 0.5 * (0.6 + 0.4 * fl), Color(run.colors[0], 0.5 * al * fl))
+		solid_ball(at - Vector2(0, SP_CHEST * 0.7), size * 0.2 * fl, Color(run.colors[1], 1.0), al * fl, false)
 	floor_arc(at, r * 0.55, 0.0, TAU, Color(run.colors[1], al * (1.0 - u)), 2.0, 2.0)
 
 

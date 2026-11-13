@@ -15,14 +15,14 @@ const WHEEL_RADIUS := 100.0
 const RIM_SHARE := 1.15
 const SPOKE_WIDTH := 3.0
 ## A motif's half size by rung and how high it rides over the floor.
-const MOTIF_SIZE := {3: 16.0, 4: 24.0, 5: 32.0}
-const MOTIF_LIFT := 34.0
+const MOTIF_SIZE := {3: 24.0, 4: 36.0, 5: 48.0}
+const MOTIF_LIFT := 46.0
 ## A vine's thorns, the stave's lines, how far apart they are.
 const THORNS := 4
 const STAVE_LINES := 5
 const STAVE_GAP := 7.0
 ## The storm crown over the head: its radius, its spikes, its height over the head.
-const CROWN_RADIUS := 34.0
+const CROWN_RADIUS := 50.0
 const CROWN_SPIKES := 8
 const CROWN_LIFT := 26.0
 ## The great eye: its height over the caster, its width; the words it rains: how many, their fall.
@@ -34,9 +34,14 @@ const WORD_HEIGHT := 200.0
 const WORD_SIZE := 18.0
 ## The library's book under the caster: a page's width.
 const BOOK_WIDTH := 34.0
+## The library's bookcases ringing the wheel: how many, their width, depth and height.
+const SHELVES := 6
+const SHELF_W := 44.0
+const SHELF_D := 14.0
+const SHELF_H := 120.0
 const BOOK_DEPTH := 4.0
 ## The crown's spikes' height, the eye's ring.
-const CROWN_SPIKE_H := 16.0
+const CROWN_SPIKE_H := 28.0
 const EYE_RING := 1.25
 const EYE_RING_FLAT := 0.28
 
@@ -77,6 +82,35 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 
 
 ## The great eye's light pool on the floor under it, through the after (the eye is in draw_air).
+## Living Library: bookcases ring the wheel, their rows of books lit, the near ones kept to the sides.
+func standing(run: Dictionary, al: float) -> void:
+	if StringName(vk(run, "motif", &"star")) != &"page":
+		return
+	var feet := to_screen(run.pos)
+	var grow := ease_out(startup_share(run)) if int(run.ended) < 0 else 1.0
+	var r := _orbit_radius(run) * RIM_SHARE * 1.05
+	for k in SHELVES:
+		var ang := TAU * (k + 0.5) / SHELVES
+		var foot := ground(feet, Vector2.from_angle(ang) * r)
+		if sin(ang) > 0.55:
+			continue
+		var h := SHELF_H * grow
+		stand(foot, func(): _shelf(run, foot, h, al))
+
+
+func _shelf(run: Dictionary, foot: Vector2, h: float, al: float) -> void:
+	var colors: Array = run.colors
+	cast(foot, SHELF_W * 0.8, h, al)
+	solid_box(foot, SHELF_W, SHELF_D, h, style().ink.lerp(colors[0], 0.4), al)
+	var face := foot + Vector2(0, SHELF_D * ArenaView.Y_SCALE * 0.5)
+	for n in 4:
+		var y := -h * (0.18 + 0.2 * n)
+		v.draw_line(face + Vector2(-SHELF_W * 0.42, y), face + Vector2(SHELF_W * 0.42, y), Color(colors[1], al), 2.0)
+		for b in 5:
+			var x := -SHELF_W * 0.38 + SHELF_W * 0.19 * b
+			v.draw_line(face + Vector2(x, y), face + Vector2(x, y - h * 0.15), Color(colors[b % 2], al), 5.0)
+
+
 func draw_after_floor(run: Dictionary, al: float) -> void:
 	if StringName(vk(run, "motif", &"star")) == &"eye":
 		light_pool(to_screen(run.origin), EYE_WIDTH * 1.6, run.colors[0], al * clampf(1.0 - float(since_end(run)) / 60.0, 0.0, 1.0))
@@ -111,7 +145,8 @@ func _wheel(run: Dictionary, feet: Vector2, al: float) -> void:
 	wash(feet, r, Color(colors[0], 0.14 * al))
 	if motif == &"eye":
 		light_pool(to_screen(run.origin), EYE_WIDTH * 1.6, colors[0], al * grow)
-	solid_ring(feet, r * grow, 5.0, Color(colors[0], 1.0), al)
+	solid_ring(feet, r * grow, 10.0, Color(colors[0], 1.0), al)
+	solid_ring(feet, r * grow * 0.8, 6.0, Color(colors[1], 1.0), al * 0.8)
 	match motif:
 		&"note":
 			for l in STAVE_LINES:
@@ -192,7 +227,8 @@ func _motifs(run: Dictionary, feet: Vector2, al: float, back: bool, after := fal
 			&"thorn":
 				_vine(foot, at - Vector2(0, size), size, colors, al, k)
 			&"page":
-				page(at, size * 1.3, sin(spin) * 0.5, colors, al)
+				page(at, size * 1.9, sin(spin) * 0.5, colors, al)
+				facet(at, size * 1.8, Color(colors[0], 0.25 * al))
 			&"eye":
 				facet(at, size * 1.2, Color(colors[0], 0.3 * al))
 				eye(at, size * 0.8, colors, al, sin(spin) * size * 0.15)
@@ -217,11 +253,11 @@ func _vine(foot: Vector2, tip: Vector2, size: float, colors: Array, al: float, k
 		pts.append(foot.lerp(tip, u) + Vector2(sway * sin(PI * u) * (1.0 if k % 2 == 0 else -1.0), 0))
 	for n in 7:
 		var u := float(n) / 6.0
-		solid_ball(pts[n], lerpf(5.0, 3.0, u), Color(style().ink.lerp(colors[0], 0.6), 1.0), al)
+		solid_ball(pts[n], lerpf(9.0, 5.0, u), Color(style().ink.lerp(colors[0], 0.6), 1.0), al)
 	for t in THORNS:
 		var p := pts[1 + t]
 		var side := 1.0 if t % 2 == 0 else -1.0
-		solid_blade(p, p + Vector2(side * size * 0.6, -size * 0.3), 4.0, Color(colors[1], 1.0), al)
+		solid_blade(p, p + Vector2(side * size * 0.8, -size * 0.4), 8.0, Color(colors[1], 1.0), al)
 	solid_spike(tip + Vector2(0, 2), size * 0.8, 9.0, Color(colors[0], 1.0), al)
 
 

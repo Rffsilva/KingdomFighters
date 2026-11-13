@@ -11,8 +11,8 @@ const SIZE_DEFAULT := 12.0
 const LIFT_DEFAULT := 34.0
 ## Variant sizes are written for a small piece; this makes them read at play distance.
 const SIZE_BOOST := 1.4
-const WHEEL_ALPHA := 0.45
-const WHEEL_WIDTH := 2.0
+const WHEEL_ALPHA := 0.8
+const WHEEL_WIDTH := 5.0
 const SPOKE_ALPHA := 0.3
 const DRAW_CAP_SP := 60
 

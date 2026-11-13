@@ -33,20 +33,26 @@ const PRISM := 48.0
 const BANDS := [&"fire", &"holy", &"nature", &"ice", &"arcane"]
 const FAN := 0.22
 ## Verses: the scroll's height, glyphs in the stream, their size.
-const SCROLL := 70.0
-const STREAM_GLYPHS := 14
+const SCROLL := 120.0
+const STREAM_GLYPHS := 32
 const STREAM_SIZE := 16.0
 ## Barrage: the circles' radius and spacing along the line, the last one's growth.
-const CIRCLE := 26.0
-const CIRCLE_STEP := 30.0
+const CIRCLE := 48.0
+const CIRCLE_STEP := 50.0
 const LAST_GROWTH := 1.4
 ## A standing ring: its depth along the line (px), points; a verse tablet's size.
 const RING_DEPTH := 4.0
 const RING_POINTS := 28
-const TABLET := 11.0
+const TABLET := 22.0
 ## The prism's width (share of its height) and the roller's width.
 const PRISM_WIDE := 0.9
-const ROLLER_W := 7.0
+const ROLLER_W := 12.0
+## A volley's missiles: how many fly side by side, their spread, width, head and tail length.
+const VOLLEY := 3
+const VOLLEY_SPREAD := 30.0
+const MISSILE_W := 24.0
+const MISSILE_HEAD := 14.0
+const MISSILE_TAIL := 140.0
 
 
 func after_ticks() -> int:
@@ -258,7 +264,7 @@ func _verses(run: Dictionary, al: float) -> void:
 	var to: Vector2 = head[0] if head[0] != null else c + dir * BEAM_REACH * 0.5
 	var fade := _fade(run, head[1])
 	var run_span := to - c
-	_tube(c, to, _width(run) * 0.6, Color(colors[0], 1.0), Color(colors[1], 1.0), 0.35 * al * fade)
+	_tube(c, to, _width(run) * 0.9, Color(colors[0], 1.0), Color(colors[1], 1.0), 0.6 * al * fade)
 	for k in count(STREAM_GLYPHS):
 		var u := fmod(float(k) / STREAM_GLYPHS + tick() * 0.03, 1.0)
 		var wob := sin(tick() * 0.3 + k) * _width(run) * 0.25
@@ -308,7 +314,12 @@ func _barrage(run: Dictionary, al: float) -> void:
 		if data == null or data.speed == 0:
 			continue
 		var head := to_screen(p.pos) - Vector2(0, CHEST)
-		var tail := head - dir * 70.0
-		_tube(tail, head, 12.0, Color(colors[0], 1.0), Color(colors[1], 1.0), al, false)
-		solid_ball(head, 8.0, Color(colors[1], 1.0), al)
-		drop_shadow(to_screen(p.pos), CHEST, 12.0, al)
+		var side := dir.orthogonal()
+		for q in VOLLEY:
+			var off := side * (float(q) - (VOLLEY - 1) * 0.5) * VOLLEY_SPREAD + dir * (q % 2) * 24.0
+			var h := head + off
+			var tail := h - dir * MISSILE_TAIL
+			_tube(tail, h, MISSILE_W, Color(colors[0], 1.0), Color(colors[1], 1.0), al, false)
+			solid_ball(h, MISSILE_HEAD, Color(colors[1], 1.0), al)
+			facet(h, MISSILE_HEAD * 2.2, Color(colors[0], 0.3 * al))
+			drop_shadow(to_screen(p.pos) + off, CHEST, MISSILE_W, al)

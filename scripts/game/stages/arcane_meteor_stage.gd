@@ -10,8 +10,8 @@ extends ArcaneStage
 const LOOK := &"arcane_meteor"
 const AFTER_TICKS := 130
 ## The rock: its radius, its tail, how high it starts and how far back along the slant, ticks it falls.
-const ROCK := 26.0
-const TAIL := 150.0
+const ROCK := 44.0
+const TAIL := 240.0
 const FALL_HEIGHT := 250.0
 const FALL_BACK := 55.0
 const FALL_TICKS := 16
@@ -22,8 +22,8 @@ const CRACK_WIDTH := 110.0
 const RIM_STONES := 9
 ## The sky ring's flattening, the tail's embers, the crater's depth.
 const CRACK_FLAT := 0.3
-const TAIL_EMBERS := 6
-const CRATER_DEPTH := 12.0
+const TAIL_EMBERS := 9
+const CRATER_DEPTH := 20.0
 ## The landing: shock ring ticks and size (times the zone), shards.
 const SHOCK_TICKS := 18
 const SHOCK_REACH := 1.8
@@ -110,7 +110,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var after := at - land
 	if after >= 0 and after < SHOCK_TICKS:
 		var u := float(after) / SHOCK_TICKS
-		ring(c, _r(run) * SHOCK_REACH * s * ease_out(u), colors, al * (1.0 - u), 5.0)
+		ring(c, _r(run) * SHOCK_REACH * s * ease_out(u), colors, al * (1.0 - u), 12.0)
 		shards(c, _r(run) * 0.8, colors, u, al * (1.0 - u * 0.5), SHARDS, 2.2 * s, 60.0 * s, 0.35)
 		if after == 0:
 			light(c, _r(run) * 3.0 * s, colors[0])
