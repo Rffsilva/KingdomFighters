@@ -225,14 +225,12 @@ func _wings(run: Dictionary, al: float) -> void:
 func _card(c: Vector2, run: Dictionary, al: float) -> void:
 	var g := ease_out(startup_share(run))
 	var colors: Array = run.colors
-	var w := CARD * 0.7 * g * absf(cos((1.0 - g) * PI * 0.5))
-	var h := CARD * g
-	if w < 1.0:
+	if g < 0.05:
 		return
-	thick(PackedVector2Array([c + Vector2(-w * 0.5, -h), c + Vector2(w * 0.5, -h), c + Vector2(w * 0.5, 0), c + Vector2(-w * 0.5, 0)]),
-		Vector2(4.0, 0), style().bone, al, 3.0)
-	v.draw_rect(Rect2(c + Vector2(-w * 0.4, -h * 0.92), Vector2(w * 0.8, h * 0.84)), Color(colors[0], al), false, 2.0)
-	star_solid(c - Vector2(0, h * 0.5), minf(w, h) * 0.3, 5, tick() * 0.04, colors, al)
+	# The card is a tilted slab: it turns on its own spin so its face and its thin edge alternate, a star blazing on its face.
+	var at := c - Vector2(0, CARD * 0.6 * g)
+	page(at, CARD * g, tick() * 0.06, colors, al)
+	star_solid(at, CARD * g * 0.22, 5, tick() * 0.04, colors, al)
 
 
 func _bullets(run: Dictionary, al: float) -> void:

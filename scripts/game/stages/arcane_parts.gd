@@ -112,6 +112,7 @@ const STAR_PALE := 0.35
 ## An upright ring: its points, how far its back rim sits behind the front (px).
 const RING_PTS := 28
 const RING_BACK := 3.5
+const RING_MIN_WIDTH := 0.5
 ## A tube of light: its underside and lit top's offset (share of the width), core share, floor shadow alpha.
 const TUBE_UNDER := 0.22
 const TUBE_TOP := 0.16
@@ -515,7 +516,7 @@ func sp_flourish(run: Dictionary, feet: Vector2, al: float) -> void:
 	var u := startup_share(run)
 	var r := SP_FLOURISH_R * (0.4 + 0.6 * ease_out(u))
 	var col := Color(run.colors[0], al * (0.4 + 0.6 * u))
-	floor_arc(feet, r, 0.0, TAU, col, 3.0)
+	solid_ring(feet, r, 4.0, Color(run.colors[0], 1.0), col.a)
 	floor_arc(feet, r * 0.6, u * TAU, u * TAU + PI * 1.4, Color(run.colors[1], al * u), 2.0, 2.0)
 	for k in count(SP_FLOURISH_GLYPHS):
 		var ang := TAU * k / SP_FLOURISH_GLYPHS + u * PI
@@ -531,7 +532,7 @@ func sp_hit_ring(run: Dictionary, al: float, size: float) -> void:
 		return
 	var at := to_screen(run.hit_pos)
 	var r := size * (0.5 + 0.5 * ease_out(u))
-	floor_arc(at, r, 0.0, TAU, Color(run.colors[0], al * (1.0 - u)), 4.0)
+	floor_wave(at, r, 8.0, 6.0, Color(run.colors[0], 1.0), al * (1.0 - u))
 	floor_arc(at, r * 0.55, 0.0, TAU, Color(run.colors[1], al * (1.0 - u)), 2.0, 2.0)
 
 
@@ -694,6 +695,8 @@ func upright_ring(foot: Vector2, dir: Vector2, h: float, w_share: float, width: 
 	if al <= 0.01 or h < 2.0:
 		return
 	var sp := turn_span(dir)
+	# Never edge on: a ring across a sideways way keeps at least this much of its width on the screen.
+	sp.x = signf(sp.x) * maxf(absf(sp.x), RING_MIN_WIDTH) if sp.x != 0.0 else RING_MIN_WIDTH
 	var c := foot - Vector2(0, h * 0.5)
 	var back := PackedVector2Array()
 	var front := PackedVector2Array()
