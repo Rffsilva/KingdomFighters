@@ -30,6 +30,9 @@ const BOOT := 44.0
 const HOWL := 56.0
 const WOLF := 32.0
 const PAWS := 10
+## The wolves' body scale (x the size): the howler and the runners.
+const HOWL_BODY := 0.9
+const RUN_BODY := 1.1
 ## Hail of Knives: knives in the fan, its spread (radians), a knife's length.
 const FAN_KNIVES := 7
 const FAN_SPREAD := 1.1
@@ -231,29 +234,18 @@ func _screen_vector_of(p: ProjectileState, run: Dictionary) -> Vector2:
 	return _dir(run)
 
 
-## A howling wolf's head in profile, muzzle raised.
+## A howling wolf rising over the hunter: the whole wolf, muzzle raised.
 func _howl(c: Vector2, s: float, colors: Array, al: float) -> void:
 	if al <= 0.01:
 		return
-	var fur := Color(style().ink.lerp(colors[0], 0.5), al)
 	drop_shadow(c + Vector2(0, OVER_HEAD + 50.0), OVER_HEAD + 50.0, s, al)
-	solid_spike(c + Vector2(-s * 0.35, -s * 0.2), s * 0.6, s * 0.34, fur, 1.0, -s * 0.08)
-	solid_spike(c + Vector2(s * 0.05, -s * 0.3), s * 0.6, s * 0.34, fur, 1.0, s * 0.04)
-	solid_ball(c, s * 0.52, fur)
-	solid_blade(c + Vector2(s * 0.2, s * 0.05), c + Vector2(s * 0.95, -s * 0.9), s * 0.5, fur)
-	solid_blade(c + Vector2(s * 0.15, s * 0.2), c + Vector2(s * 0.7, -s * 0.4), s * 0.22, fur.darkened(0.3))
-	solid_ball(c + Vector2(s * 0.1, -s * 0.18), s * 0.08, Color(colors[1], al), 1.0, false)
+	wolf_solid(c, s * HOWL_BODY, 1.0, Color(colors[0], 1.0), colors[1], al, 0.0, 1.0)
 
 
 func _wolf_head(c: Vector2, dir: Vector2, s: float, colors: Array, al: float) -> void:
-	var side := dir.orthogonal()
-	if side.y > 0.0:
-		side = -side
-	var fur := Color(colors[0], al)
-	solid_spike(c + side * s * 0.4 - dir * s * 0.1, s * 0.4, s * 0.25, fur, 1.0)
-	solid_ball(c - dir * s * 0.1, s * 0.5, fur)
-	solid_blade(c, c + dir * s, s * 0.45, fur)
-	solid_ball(c + dir * s * 0.1 + side * s * 0.15, s * 0.1, Color(colors[1], al), 1.0, false)
+	var dx := 1.0 if dir.x >= 0.0 else -1.0
+	var stride := sin(float(tick()) * 0.6) * s * 0.2
+	wolf_solid(c, s * RUN_BODY, dx, Color(colors[0], 1.0), colors[1], al, stride)
 
 
 # --- Hail of Knives ---
