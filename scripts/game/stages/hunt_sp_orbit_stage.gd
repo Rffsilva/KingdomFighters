@@ -8,16 +8,16 @@ extends HuntStage
 
 const LOOK := &"hunt_sp_orbit"
 const AFTER_TICKS := 300
-const ORBIT_RADIUS := 78.0
+const ORBIT_RADIUS := 100.0
 const ORBIT_RATE := 0.09
-const CHAKRAM_RADIUS := 21.0
-const AXE_RADIUS := 19.5
-const CLONE_HEIGHT := 50.0
-const RAVEN_SPAN := 24.0
+const CHAKRAM_RADIUS := 40.0
+const AXE_RADIUS := 38.0
+const CLONE_HEIGHT := 90.0
+const RAVEN_SPAN := 100.0
 const RAVEN_BODY := 5.0
 const RAVEN_DEPTH := 3.0
-const ORBIT_W := 3.0
-const ORBIT_ALPHA := 0.45
+const ORBIT_W := 7.0
+const ORBIT_ALPHA := 0.75
 const ANALYTIC_COUNT := {&"chakram": 2, &"hurricane": 2, &"clones": 3, &"raven": 1}
 
 
@@ -31,6 +31,7 @@ func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) ->
 	var colors: Array = run.colors
 	var me := to_screen(run.pos)
 	solid_ring(me, ORBIT_RADIUS, ORBIT_W, Color(colors[1], 1.0), ORBIT_ALPHA * al)
+	light_pool(me, ORBIT_RADIUS * 1.2, Color(colors[0], 1.0), 0.8 * al)
 	_pieces(run, al, false)
 
 
@@ -65,10 +66,11 @@ func _pieces(run: Dictionary, al: float, near: bool) -> void:
 		var head := floor_pt - lift
 		match kind_of:
 			&"chakram":
+				arc(head, CHAKRAM_RADIUS * 1.3 * k, spin - 1.4, spin, Color(colors[1], 0.7 * al), 8.0)
 				chakram(head, CHAKRAM_RADIUS * k, spin, colors, al, lift.y)
 			&"hurricane":
 				axe(head, AXE_RADIUS * k, spin, colors, al, lift.y)
-				arc(head, AXE_RADIUS * 1.5 * k, spin - 1.2, spin, Color(colors[1], 0.7 * al), 3.0)
+				arc(head, AXE_RADIUS * 1.5 * k, spin - 1.6, spin, Color(colors[1], 0.85 * al), 9.0)
 			&"clones":
 				silhouette(floor_pt, CLONE_HEIGHT * k, Color(style().void_color, 0.6 * al), Color(colors[0], al), sin(spin) * 0.3)
 				var to_me := (me - floor_pt).normalized()
@@ -77,19 +79,12 @@ func _pieces(run: Dictionary, al: float, near: bool) -> void:
 				_raven(head, floor_pt, lift.y, age, colors, al)
 
 
-## A bird as a solid: a round body and head, a beak, two wings that are thick planes beating about its body, a tail.
+## The raven: a black bird solid circling, a glowing eye, a soft glow under it.
 func _raven(head: Vector2, floor_pt: Vector2, height: float, age: int, colors: Array, al: float) -> void:
-	drop_shadow(floor_pt, height, RAVEN_SPAN * 0.5, al)
-	var flap := sin(age * 0.7) * 6.0
-	var black := Color(style().void_color, al)
-	for s in [-1.0, 1.0]:
-		var wing := PackedVector2Array([head, head + Vector2(RAVEN_SPAN * s, -6.0 + flap), head + Vector2(RAVEN_SPAN * 1.6 * s, 4.0 + flap * 0.5),
-			head + Vector2(RAVEN_SPAN * 0.5 * s, 5.0)])
-		thick(wing, side_vec(RAVEN_DEPTH), black, 1.0, 2.0)
-	solid_ball(head + Vector2(0, 2), RAVEN_BODY, black)
-	solid_ball(head + Vector2(0, -RAVEN_BODY * 0.9), RAVEN_BODY * 0.62, Color(colors[0], al), 1.0, false)
-	solid_blade(head + Vector2(0, -RAVEN_BODY * 1.3), head + Vector2(0, -RAVEN_BODY * 2.1), 3.0,
-		Color(style().arrowhead, al))
+	drop_shadow(floor_pt, height, RAVEN_SPAN * 0.4, al)
+	light_pool(floor_pt, RAVEN_SPAN * 0.5, Color(colors[0], 1.0), 0.6 * al)
+	var dx := 1.0 if cos(age * ORBIT_RATE) < 0.0 else -1.0
+	bird_solid(head, RAVEN_SPAN, dx, Color(style().void_color.lerp(Color(colors[0], 1.0), 0.18), 1.0), Color(colors[0], 1.0), al, sin(age * 0.5))
 
 
 static func _ring_poly(c: Vector2, r: float, n: int) -> PackedVector2Array:

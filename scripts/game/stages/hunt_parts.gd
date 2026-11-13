@@ -139,8 +139,8 @@ const EYE_PUPIL := 0.42
 const EYE_LID_STEPS := 8
 ## A net on the floor: its footprint's alpha, its corner weights, the rope's lit line alpha.
 const NET_FOOT_ALPHA := 0.22
-const NET_WEIGHT := 6.0
-const NET_ROPE_W := 2.5
+const NET_WEIGHT := 11.0
+const NET_ROPE_W := 5.0
 const NET_SHADE_DROP := 2.5
 ## A cloaked figure: widths and heights as shares of its height.
 const CLOAK_PROFILE := [[0.3, 0.0], [0.27, 0.3], [0.2, 0.6], [0.15, 0.76]]
@@ -804,3 +804,25 @@ func reticle(c: Vector2, r: float, width: float, colors: Array, al: float) -> vo
 		var d := ground(Vector2.ZERO, Vector2.from_angle(PI * 0.5 * k)).normalized()
 		band_line(c + d * r * 0.3, c + d * r * 1.3, Color(lit_tone(Color(colors[0], 1.0)), al), width * 0.7, 3.0, 0.6)
 	solid_ball(c, width * 0.9, Color(lit_tone(Color(colors[0], 1.0)), al), 1.0, false)
+
+
+const TRIDENT_PRONG := 0.22
+const TRIDENT_SPREAD := 0.09
+## A trident: a thick wooden shaft and a steel head of three lit prongs on a crossbar, `length` px long, tip at `tip`
+## pointing along `dir`; `lift` px over the floor (its shadow lies on the ground).
+func trident(tip: Vector2, dir: Vector2, length: float, colors: Array, al: float, lift := 0.0) -> void:
+	if al <= 0.01 or dir.length() < 0.01:
+		return
+	dir = dir.normalized()
+	var side := dir.orthogonal()
+	var tail := tip - dir * length
+	shaft_shadow(tip, tail, lift, maxf(5.0, length * 0.05), al)
+	rod(tip - dir * length * TRIDENT_PRONG, tail, Color(style().wood_light, al), maxf(5.0, length * 0.05))
+	var bar := tip - dir * length * TRIDENT_PRONG
+	var steel := Color(style().arrowhead, al)
+	for k in [-1.0, 0.0, 1.0]:
+		var base := bar + side * float(k) * length * TRIDENT_SPREAD * 1.6
+		var end := base + dir * length * (TRIDENT_PRONG * (1.0 if k == 0.0 else 0.85))
+		solid_blade(base, end, length * TRIDENT_SPREAD * 0.9, steel)
+	rod(bar - side * length * TRIDENT_SPREAD * 1.7, bar + side * length * TRIDENT_SPREAD * 1.7, steel, maxf(4.0, length * 0.035))
+	rod(bar - dir * length * 0.05, bar + dir * length * 0.03, Color(colors[0], al), maxf(6.0, length * 0.06))
