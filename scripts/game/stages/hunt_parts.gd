@@ -112,62 +112,219 @@ static func chest(feet: Vector2) -> Vector2:
 	return feet - Vector2(0, CHEST_LIFT)
 
 
-# --- Motifs ---
+# --- Motifs (Skill depth pass D2, 2026-11-13: solids, shadows and tilted planes, no flat icons) ---
 
-## An arrow: inked shaft, a steel head at `tip` pointing along `dir`, fletching in the Skill's glow.
-func arrow(tip: Vector2, dir: Vector2, length: float, colors: Array, al: float, width := 3.0) -> void:
+## Pixels a shaft's shaded underside hangs below its body, and the lit line's rise.
+const SHAFT_SAG := 2.0
+const SHAFT_LIT_ALPHA := 0.7
+const SHAFT_SHADOW_ALPHA := 0.32
+## A spinning axe's plane is tilted toward the floor: its sideways reach is this share of its length.
+const AXE_TILT := 0.62
+const AXE_DEPTH := 4.0
+## A chakram disc: the ratio of its height to its width at its flattest and its roundest, and its hole's share.
+const CHAKRAM_FLAT := 0.34
+const CHAKRAM_ROUND := 0.78
+const CHAKRAM_HOLE := 0.52
+const CHAKRAM_RIM := 0.22
+## A heart: its lobes' share of its radius and the depth of its point.
+const HEART_LOBE := 0.56
+const HEART_POINT := 1.25
+const HEART_DEPTH := 0.3
+## An eye: the eyeball's share of the radius, the iris and pupil shares of the eyeball.
+const EYE_BALL := 0.62
+const EYE_IRIS := 0.56
+const EYE_PUPIL := 0.42
+const EYE_LID_STEPS := 8
+## A net on the floor: its footprint's alpha, its corner weights, the rope's lit line alpha.
+const NET_FOOT_ALPHA := 0.22
+const NET_WEIGHT := 6.0
+const NET_ROPE_W := 2.5
+const NET_SHADE_DROP := 2.5
+## A cloaked figure: widths and heights as shares of its height.
+const CLOAK_PROFILE := [[0.3, 0.0], [0.27, 0.3], [0.2, 0.6], [0.15, 0.76]]
+const CLOAK_HOOD := 0.16
+const CLOAK_HOOD_AT := 0.86
+## Crescent planes: the least share of their width they show, and their edge thickness (px).
+const MOON_MIN_SPAN := 0.4
+const MOON_DEPTH := 3.0
+
+
+## A shaft's shadow on the floor: the line from `a` to `b` (in the air, `lift` px up) laid on the ground along the light.
+func shaft_shadow(a: Vector2, b: Vector2, lift: float, width: float, al: float) -> void:
+	if lift <= 0.5 or al <= 0.01:
+		return
+	var off := Vector2(0, lift) + style().shadow_dir * lift * DROP_SLIDE
+	v.draw_line(a + off, b + off, Color(style().ink, SHAFT_SHADOW_ALPHA * al * style().shadow_alpha), maxf(2.0, width * 1.4))
+
+
+## A shaft drawn as a round rod: a shaded underside, the body, a lit line on top (inked).
+func rod(a: Vector2, b: Vector2, color: Color, width: float) -> void:
+	var sag := Vector2(0, SHAFT_SAG)
+	v.draw_line(a + sag, b + sag, shade_tone(color), width)
+	band_line(a, b, color, width, 3.0, 0.8)
+	v.draw_line(a - sag * 0.5, b - sag * 0.5, Color(lit_tone(color), SHAFT_LIT_ALPHA * color.a), maxf(1.0, width * 0.3))
+
+
+## An arrow: a rod shaft, a steel head at `tip` pointing along `dir`, fletching in the Skill's glow (a lit vane and a
+## shaded one). `lift` is how many px it flies over the floor: its shadow lies on the ground.
+func arrow(tip: Vector2, dir: Vector2, length: float, colors: Array, al: float, width := 3.0, lift := 0.0) -> void:
 	if al <= 0.01 or dir.length() < 0.01:
 		return
 	dir = dir.normalized()
 	var side := dir.orthogonal()
 	var tail := tip - dir * length
-	band_line(tip - dir * length * 0.12, tail, Color(style().bone, al), width * 1.2, 3.0, 0.8)
+	shaft_shadow(tip, tail, lift, width, al)
+	rod(tip - dir * length * 0.12, tail, Color(style().bone, al), width * 1.2)
 	var head := length * 0.2
 	solid_blade(tip - dir * head, tip, head * 1.1, Color(style().arrowhead, al))
+	var lit_side := 1.0 if light_dir().dot(side) >= 0.0 else -1.0
 	for s in [-1.0, 1.0]:
 		var vane := PackedVector2Array([tail + dir * length * 0.22, tail + side * float(s) * length * 0.13 - dir * 2.0,
 			tail + dir * length * 0.04])
-		inked_thick(vane, Color(colors[0], al), 1.5)
+		var tone := Color(colors[0], al)
+		inked_thick(vane, lit_tone(tone) if float(s) == lit_side else shade_tone(tone), 1.5)
 
 
-## A javelin: a long wooden shaft, a leaf head and a coloured wrap at its grip.
-func javelin(tip: Vector2, dir: Vector2, length: float, colors: Array, al: float) -> void:
+## A javelin: a long wooden rod, a leaf head and a coloured wrap round its grip.
+func javelin(tip: Vector2, dir: Vector2, length: float, colors: Array, al: float, lift := 0.0) -> void:
 	if al <= 0.01 or dir.length() < 0.01:
 		return
 	dir = dir.normalized()
-	var side := dir.orthogonal()
 	var tail := tip - dir * length
-	band_line(tip - dir * length * 0.15, tail, Color(style().wood_light, al), maxf(3.0, length * 0.05), 3.0, 0.85)
+	shaft_shadow(tip, tail, lift, 5.0, al)
+	rod(tip - dir * length * 0.15, tail, Color(style().wood_light, al), maxf(3.0, length * 0.05))
 	var head := length * 0.22
 	solid_blade(tip - dir * head, tip, head * 0.5, Color(style().arrowhead, al))
 	var wrap := tip - dir * length * 0.55
-	v.draw_line(wrap - dir * length * 0.06, wrap + dir * length * 0.06, Color(colors[0], al), maxf(5.0, length * 0.08))
+	rod(wrap - dir * length * 0.06, wrap + dir * length * 0.06, Color(colors[0], al), maxf(5.0, length * 0.08))
 
 
-## A throwing axe turning round `c`: a haft and a bearded head in steel, its edge in the glow.
-func axe(c: Vector2, r: float, spin: float, colors: Array, al: float) -> void:
+## A throwing axe turning round `c` in a plane tilted to the floor (its head swings round an ellipse, so its face and
+## its edge alternate): a rod haft and a thick bearded head in steel, its edge in the glow; `lift` px over the floor.
+func axe(c: Vector2, r: float, spin: float, colors: Array, al: float, lift := 0.0) -> void:
 	if al <= 0.01:
 		return
-	var d := Vector2.from_angle(spin)
-	var side := d.orthogonal()
-	band_line(c - d * r, c + d * r * 0.8, Color(style().wood_light, al), maxf(3.0, r * 0.16), 3.0, 0.85)
+	var d := Vector2(cos(spin), sin(spin) * AXE_TILT)
+	var side := Vector2(-sin(spin), cos(spin) * AXE_TILT)
+	if lift > 0.5:
+		drop_shadow(c + Vector2(0, lift), lift, r * 0.9, al)
+	rod(c - d * r, c + d * r * 0.8, Color(style().wood_light, al), maxf(3.0, r * 0.16))
 	var top := c + d * r * 0.75
 	var blade := PackedVector2Array([top - d * r * 0.05, top + side * r * 0.7 + d * r * 0.25, top + side * r * 0.85 - d * r * 0.2,
 		top - d * r * 0.45])
-	inked_thick(blade, Color(style().arrowhead, al), 2.5)
+	thick(blade, side_vec(maxf(AXE_DEPTH, r * 0.22)), Color(style().arrowhead, al), 1.0, 2.5)
 	v.draw_line(top + side * r * 0.7 + d * r * 0.25, top + side * r * 0.85 - d * r * 0.2, Color(colors[0], al), 3.0)
 
 
-## A needle: a thin steel sliver with a drop of the glow at its point.
-func needle(tip: Vector2, dir: Vector2, length: float, colors: Array, al: float) -> void:
+## A chakram: a steel disc with an edge, a hole and a glowing rim, tilted by `spin` (its face and its thin edge
+## alternate); `lift` px over the floor with its shadow below.
+func chakram(c: Vector2, r: float, spin: float, colors: Array, al: float, lift := 0.0) -> void:
+	if al <= 0.01:
+		return
+	if lift > 0.5:
+		drop_shadow(c + Vector2(0, lift), lift, r, al)
+	var ratio := lerpf(CHAKRAM_FLAT, CHAKRAM_ROUND, 0.5 + 0.5 * sin(spin))
+	var tilt := acos(clampf(ratio, 0.0, 1.0))
+	solid_disc(c, r, tilt, Color(style().arrowhead, al))
+	var ry := r * ratio
+	var hole := PackedVector2Array()
+	var rim := PackedVector2Array()
+	for k in 14:
+		var ang := TAU * k / 14.0
+		hole.append(c + Vector2(cos(ang) * r * CHAKRAM_HOLE, sin(ang) * ry * CHAKRAM_HOLE))
+	v.draw_colored_polygon(hole, Color(style().ink, 0.92 * al))
+	for k in 15:
+		var ang := PI * k / 14.0
+		rim.append(c + Vector2(cos(ang) * r * CHAKRAM_HOLE, sin(ang) * ry * CHAKRAM_HOLE))
+	v.draw_polyline(rim, Color(colors[0], al), maxf(2.0, r * CHAKRAM_RIM * 0.5))
+	var edge := PackedVector2Array()
+	for k in 15:
+		var ang := PI * (0.05 + 0.9 * k / 14.0)
+		edge.append(c + Vector2(cos(ang) * r * 0.97, sin(ang) * ry * 0.97))
+	v.draw_polyline(edge, Color(colors[1], 0.9 * al), 2.0)
+
+
+## A crescent as a solid plane standing upright and running along `dir` (its bulge leads, its horns point up and down):
+## the plane foreshortens with the facing (never thinner than MOON_MIN_SPAN of its width) and has a thick edge, a
+## shadow on the floor under it and `height` px of air.
+func moon_plane(c: Vector2, dir: Vector2, r: float, body: float, fill: Color, al: float, height := 0.0) -> void:
+	if al <= 0.01 or fill.a <= 0.01:
+		return
+	var axis := dir.normalized() if dir.length() > 0.01 else Vector2.RIGHT
+	if absf(axis.x) < MOON_MIN_SPAN:
+		axis = Vector2(MOON_MIN_SPAN * (1.0 if axis.x >= 0.0 else -1.0), axis.y).normalized()
+	var local := lune(Vector2.ZERO, r, Vector2.RIGHT, body, 1.0)
+	var pts := PackedVector2Array()
+	for p in local:
+		pts.append(c + axis * p.x + Vector2(0, p.y))
+	drop_shadow(c + Vector2(0, height), height, r * 0.9, al)
+	thick(pts, side_vec(maxf(MOON_DEPTH, r * 0.12)), Color(fill, fill.a * al), 1.0, 2.5)
+
+
+## A crescent lying tilted toward the floor (`squash` its height share): a thick raised blade.
+func moon_flat(c: Vector2, dir: Vector2, r: float, body: float, fill: Color, al: float, squash := ArenaView.Y_SCALE) -> void:
+	if al <= 0.01 or fill.a <= 0.01:
+		return
+	thick(lune(c, r, dir, body, squash), side_vec(maxf(MOON_DEPTH, r * 0.1)), Color(fill, fill.a * al), 1.0, 2.5)
+
+
+## A heart as an object: two round lobes over a thick point, spun about its vertical axis by `spin` (it narrows and
+## widens), `lift` px over the floor with a shadow under it.
+func heart(c: Vector2, r: float, spin: float, colors: Array, al: float, lift := 0.0) -> void:
+	if al <= 0.01:
+		return
+	var wide := 0.55 + 0.45 * absf(cos(spin))
+	if lift > 0.5:
+		drop_shadow(c + Vector2(0, lift), lift, r, al)
+	var col := Color(colors[0], al)
+	var point := PackedVector2Array([c + Vector2(-r * 1.0 * wide, -r * 0.1), c + Vector2(r * 1.0 * wide, -r * 0.1),
+		c + Vector2(0, r * HEART_POINT)])
+	thick(point, side_vec(r * HEART_DEPTH), col, 1.0, 2.5)
+	for s in [-1.0, 1.0]:
+		solid_ball(c + Vector2(r * HEART_LOBE * wide * float(s), -r * 0.32), r * HEART_LOBE, col)
+
+
+## An eye as an object: a round eyeball in bone with an iris and a pupil on its front, two lids closing over it as
+## `open` (0..1) falls; `r` is the old almond's half width, `height` px over the floor (a shadow below).
+func eye(c: Vector2, r: float, open: float, colors: Array, al: float, height := 0.0) -> void:
+	if al <= 0.01:
+		return
+	var rb := r * EYE_BALL
+	if height > 0.5:
+		drop_shadow(c + Vector2(0, height), height, rb * 1.3, al)
+	solid_ball(c, rb, Color(style().bone, al))
+	var open_k := clampf(open, 0.05, 1.0)
+	if open_k > 0.2:
+		var iris := rb * EYE_IRIS
+		var at := c + Vector2(0, rb * 0.2)
+		solid_ball(at, iris, Color(colors[0], al), 1.0, false)
+		solid_ball(at + Vector2(0, iris * 0.1), iris * EYE_PUPIL, Color(style().ink, al), 1.0, false)
+	var cover := rb * (1.0 - open_k) * 1.1
+	for top in [true, false]:
+		var line_y := c.y + (-rb + cover if top else rb - cover)
+		var pts := PackedVector2Array()
+		for k in EYE_LID_STEPS + 1:
+			var ang := PI * k / EYE_LID_STEPS
+			pts.append(c + Vector2(cos(ang) * rb, (-sin(ang) if top else sin(ang)) * rb))
+		if cover > 1.5:
+			var lid := PackedVector2Array()
+			for p in pts:
+				var py := p.y
+				lid.append(Vector2(p.x, minf(py, line_y) if top else maxf(py, line_y)))
+			inked_thick(lid, shade_tone(Color(colors[1], al)), 2.0)
+
+
+## A needle: a thin steel rod with a drop of the glow at its point; `lift` px over the floor.
+func needle(tip: Vector2, dir: Vector2, length: float, colors: Array, al: float, lift := 0.0) -> void:
 	if al <= 0.01 or dir.length() < 0.01:
 		return
 	dir = dir.normalized()
-	band_line(tip, tip - dir * length, Color(style().arrowhead, al), 2.0, 2.0, 0.8)
+	shaft_shadow(tip, tip - dir * length, lift, 2.0, al)
+	rod(tip, tip - dir * length, Color(style().arrowhead, al), 2.0)
 	solid_ball(tip, maxf(2.5, length * 0.09), Color(colors[0], al), 1.0, false)
 
 
-## A barbed hook: a shank and a curl with a barb, turned by `turn`.
+## A hook: a rod shank and a curl with a barb, turned by `turn`.
 func hook(c: Vector2, r: float, turn: float, colors: Array, al: float) -> void:
 	if al <= 0.01:
 		return
@@ -177,14 +334,28 @@ func hook(c: Vector2, r: float, turn: float, colors: Array, al: float) -> void:
 	for k in 7:
 		var ang := PI * k / 6.0
 		pts.append(c + (Vector2(r * 0.4, r * 0.35) + Vector2(-cos(ang), sin(ang)) * r * 0.4).rotated(turn))
-	band_polyline(pts, Color(style().arrowhead, al), maxf(2.5, r * 0.14), 3.0, 0.85)
+	var steel := Color(style().arrowhead, al)
+	var sag := Vector2(0, SHAFT_SAG)
+	v.draw_polyline(_shift(pts, sag), shade_tone(steel), maxf(2.5, r * 0.14))
+	band_polyline(pts, steel, maxf(2.5, r * 0.14), 3.0, 0.85)
+	v.draw_polyline(_shift(pts, -sag * 0.5), Color(lit_tone(steel), SHAFT_LIT_ALPHA * al), 1.2)
 	var barb_at := pts[pts.size() - 1]
-	inked_thick(PackedVector2Array([barb_at, barb_at + Vector2(r * 0.1, -r * 0.4).rotated(turn),
-		barb_at + Vector2(-r * 0.12, -r * 0.1).rotated(turn)]), Color(colors[0], al), 1.5)
+	var barb := PackedVector2Array([barb_at, barb_at + Vector2(r * 0.1, -r * 0.4).rotated(turn),
+		barb_at + Vector2(-r * 0.12, -r * 0.1).rotated(turn)])
+	solid_blade(barb[0], barb[1], r * 0.18, Color(colors[0], al))
 
 
-## A chain from a to b: links `link` px long, every other one seen edge on; `phase` (0..1) slides them.
-func chain(a: Vector2, b: Vector2, link: float, colors: Array, al: float, phase := 0.0, metal := Color.TRANSPARENT) -> void:
+static func _shift(pts: PackedVector2Array, by: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in pts:
+		out.append(p + by)
+	return out
+
+
+## A chain from a to b: links `link` px long, every other one seen edge on; `phase` (0..1) slides them; `lift` px
+## over the floor (its shadow lies on the ground).
+func chain(a: Vector2, b: Vector2, link: float, colors: Array, al: float, phase := 0.0, metal := Color.TRANSPARENT,
+		lift := 0.0) -> void:
 	if al <= 0.01:
 		return
 	var span := b - a
@@ -194,6 +365,7 @@ func chain(a: Vector2, b: Vector2, link: float, colors: Array, al: float, phase 
 	var dir := span.normalized()
 	var side := dir.orthogonal()
 	var steel: Color = style().arrowhead if metal.a <= 0.0 else metal
+	shaft_shadow(a, b, lift, link * 0.35, al)
 	v.draw_line(a, b, Color(style().ink, 0.7 * al), link * 0.35)
 	for k in n:
 		var c := a + dir * link * (k + 0.5 + fposmod(phase, 1.0) - 0.5)
@@ -203,13 +375,14 @@ func chain(a: Vector2, b: Vector2, link: float, colors: Array, al: float, phase 
 				var ang := TAU * m / 8.0
 				pts.append(c + dir * cos(ang) * link * 0.55 + side * sin(ang) * link * 0.3)
 			inked_thick(pts, Color(steel, al), 2.0)
-			v._facet(c, link * 0.14, Color(style().ink, al))
+			solid_ball(c, link * 0.14, Color(style().ink, al), 1.0, false)
 		else:
-			band_line(c - dir * link * 0.45, c + dir * link * 0.45, Color(colors[0], al), link * 0.22, 2.0, 0.85)
+			rod(c - dir * link * 0.45, c + dir * link * 0.45, Color(colors[0], al), link * 0.22)
 
 
-## A net on the floor round `c`: `r` across, `cells` squares a side, its knots in the glow; `lift` raises its
-## middle (a net still falling sags), `turn` turns it.
+## A net lying on the floor round `c`: `r` across, `cells` squares a side. A dark footprint, rope with a shaded
+## underside and a lit top, a thick border cord, and a weight (a stone) at each corner. `lift` raises its middle
+## (a net still falling sags and has a shadow on the floor), `turn` turns it.
 func net(c: Vector2, r: float, cells: int, colors: Array, al: float, lift := 0.0, turn := 0.0) -> void:
 	if al <= 0.01:
 		return
@@ -218,6 +391,16 @@ func net(c: Vector2, r: float, cells: int, colors: Array, al: float, lift := 0.0
 		var flat := Vector2(x, y).rotated(turn) * r
 		var sag := lift * (1.0 - clampf(Vector2(x, y).length(), 0.0, 1.0))
 		return ground(c, flat) - Vector2(0, sag)
+	var border := PackedVector2Array()
+	for k in 4:
+		border.append(pt.call(-1.0 if k % 3 == 0 else 1.0, -1.0 if k < 2 else 1.0))
+	if lift > 1.0:
+		var ground_b := PackedVector2Array()
+		for p in border:
+			ground_b.append(p + Vector2(0, lift * 0.5) + style().shadow_dir * lift * DROP_SLIDE)
+		v.draw_colored_polygon(ground_b, Color(style().ink, NET_FOOT_ALPHA * al))
+	v.draw_colored_polygon(border, Color(style().ink, NET_FOOT_ALPHA * al))
+	var drop := Vector2(0, NET_SHADE_DROP)
 	for k in cells + 1:
 		var u := -1.0 + 2.0 * k / cells
 		var row := PackedVector2Array()
@@ -226,82 +409,85 @@ func net(c: Vector2, r: float, cells: int, colors: Array, al: float, lift := 0.0
 			var w := -1.0 + 2.0 * m / cells
 			row.append(pt.call(w, u))
 			col.append(pt.call(u, w))
-		band_polyline(row, rope, 2.0, 2.5, 0.8)
-		band_polyline(col, rope, 2.0, 2.5, 0.8)
+		v.draw_polyline(_shift(row, drop), shade_tone(rope), NET_ROPE_W)
+		v.draw_polyline(_shift(col, drop), shade_tone(rope), NET_ROPE_W)
+		band_polyline(row, rope, NET_ROPE_W, 2.5, 0.8)
+		band_polyline(col, rope, NET_ROPE_W, 2.5, 0.8)
+		v.draw_polyline(row, Color(lit_tone(rope), SHAFT_LIT_ALPHA * al), 1.0)
+	var loop := border.duplicate()
+	loop.append(border[0])
+	band_polyline(loop, rope, NET_ROPE_W * 1.6, 3.0, 0.85)
 	for k in 4:
-		var corner: Vector2 = pt.call(-1.0 if k % 2 == 0 else 1.0, -1.0 if k < 2 else 1.0)
-		solid_ball(corner, 6.0, Color(colors[0], al))
+		solid_rock(border[k] - Vector2(0, 2.0), NET_WEIGHT, k + int(r), Color(colors[0], al))
 
 
-## An eye: an almond `r` wide opened `open` (0..1), an iris in the glow and a slit pupil.
-func eye(c: Vector2, r: float, open: float, colors: Array, al: float) -> void:
-	if al <= 0.01:
-		return
-	var h := r * 0.55 * clampf(open, 0.05, 1.0)
-	var pts := PackedVector2Array()
-	for k in 16:
-		var ang := PI * k / 15.0
-		pts.append(c + Vector2(-cos(ang) * r, -sin(ang) * h))
-	for k in range(1, 15):
-		var ang := PI * k / 15.0
-		pts.append(c + Vector2(cos(ang) * r, sin(ang) * h))
-	inked_thick(pts, Color(style().bone, al), 3.5)
-	if open > 0.25:
-		var iris := minf(h * 0.95, r * 0.42)
-		inked_thick(_disc(c, iris, 12), Color(colors[0], al), 2.0)
-		v.draw_line(c - Vector2(0, iris * 0.8), c + Vector2(0, iris * 0.8), Color(style().ink, al), maxf(2.0, iris * 0.3))
-
-
-## A hooded silhouette standing at `feet`, `h` tall, leaning toward `lean` (screen x share): the hunter's
-## shadow self.
+## A hooded silhouette standing at `feet`, `h` tall, leaning toward `lean` (screen x share): the hunter's shadow
+## self as a body of revolution (a cloak), a round hood, a glowing slit, and a cast shadow along the light.
 func silhouette(feet: Vector2, h: float, fill: Color, rim: Color, lean := 0.0) -> void:
 	if fill.a <= 0.01:
 		return
-	var top := feet + Vector2(lean * h * 0.3, -h)
-	var cloak := PackedVector2Array([feet + Vector2(-h * 0.26, 0), feet + Vector2(h * 0.26, 0),
-		top + Vector2(h * 0.17, h * 0.3), top + Vector2(h * 0.1, h * 0.08), top, top + Vector2(-h * 0.12, h * 0.1),
-		top + Vector2(-h * 0.18, h * 0.3)])
-	inked_thick(cloak, fill, 2.5)
-	v.draw_line(top + Vector2(-h * 0.05, h * 0.16), top + Vector2(h * 0.07, h * 0.16), rim, maxf(2.0, h * 0.05))
+	cast(feet, h * 0.2, h, fill.a)
+	var profile := []
+	for p in CLOAK_PROFILE:
+		profile.append(Vector2(p[0] * h, p[1] * h))
+	var lean_v := Vector2(lean * 0.3, 0.0)
+	solid_lathe(feet, profile, fill, 1.0, lean_v, 0.0, false, false)
+	var top := feet + Vector2(lean * h * 0.3 * CLOAK_HOOD_AT, -h * CLOAK_HOOD_AT)
+	solid_ball(top, h * CLOAK_HOOD, fill)
+	v.draw_line(top + Vector2(-h * 0.06, h * 0.03), top + Vector2(h * 0.06, h * 0.03), rim, maxf(2.0, h * 0.05))
 
 
-## A six-armed snowflake of radius r, each arm with two pairs of barbs; `squash` lays it on the floor.
+## A six-armed snowflake of radius r lying on the floor (`squash`), each arm a raised crystal rod with two pairs of
+## barbs and a shaded underside.
 func snowflake(c: Vector2, r: float, turn: float, colors: Array, al: float, squash := 1.0, width := 4.0) -> void:
 	if al <= 0.01:
 		return
-	for k in 6:
-		var d := Vector2.from_angle(turn + TAU * k / 6.0)
-		var sq := func(p: Vector2) -> Vector2: return c + Vector2(p.x, p.y * squash)
-		var tip: Vector2 = sq.call(d * r)
-		band_line(c, tip, Color(colors[1], al), width, 3.0, 0.8)
-		for b in [0.45, 0.72]:
-			var base: Vector2 = sq.call(d * r * b)
-			for s in [-1.0, 1.0]:
-				var barb: Vector2 = sq.call(d * r * b + d.rotated(float(s) * 0.9) * r * 0.22)
-				band_line(base, barb, Color(colors[0], al), width * 0.7, 2.5, 0.8)
+	var drop := Vector2(0, maxf(2.0, width * 0.6))
+	for pass_i in 2:
+		var at := c + (drop if pass_i == 0 else Vector2.ZERO)
+		for k in 6:
+			var d := Vector2.from_angle(turn + TAU * k / 6.0)
+			var sq := func(p: Vector2) -> Vector2: return at + Vector2(p.x, p.y * squash)
+			var tip: Vector2 = sq.call(d * r)
+			if pass_i == 0:
+				v.draw_line(at, tip, shade_tone(Color(colors[1], al)), width)
+			else:
+				band_line(at, tip, Color(colors[1], al), width, 3.0, 0.8)
+				v.draw_line(at, tip, Color(lit_tone(Color(colors[1], al)), 0.7 * al), maxf(1.0, width * 0.3))
+			for b in [0.45, 0.72]:
+				var base: Vector2 = sq.call(d * r * b)
+				for s in [-1.0, 1.0]:
+					var barb: Vector2 = sq.call(d * r * b + d.rotated(float(s) * 0.9) * r * 0.22)
+					if pass_i == 0:
+						v.draw_line(base, barb, shade_tone(Color(colors[0], al)), width * 0.7)
+					else:
+						band_line(base, barb, Color(colors[0], al), width * 0.7, 2.5, 0.8)
 	inked_thick(_disc(c, r * 0.12, 6, squash), Color(colors[0], al), 2.0)
 
 
 ## A shaft standing in the floor at `at`, leaning by `lean` (radians from upright): the back of an arrow, a
-## javelin or a needle after a volley, with a small crack where it went in.
+## javelin or a needle after a volley, in a small crater with a cast shadow.
 func stuck(at: Vector2, lean: float, length: float, colors: Array, al: float, kind_of := &"arrow") -> void:
 	if al <= 0.01:
 		return
 	var up := Vector2(0, -1).rotated(lean)
 	var tail := at + up * length
-	v.draw_line(at + Vector2(-length * 0.22, 0), at + Vector2(length * 0.22, 0), Color(style().ink, 0.5 * al), 2.0)
+	cast(at, maxf(2.0, length * 0.04), length * 0.7, al)
+	floor_pit(at, length * 0.1, length * 0.1 * ArenaView.Y_SCALE, 2.0, Color(style().ink, 1.0), al)
 	match kind_of:
 		&"javelin":
-			band_line(at, tail, Color(style().wood_light, al), maxf(3.0, length * 0.07), 3.0, 0.85)
-			v.draw_line(at + up * length * 0.45, at + up * length * 0.6, Color(colors[0], al), maxf(5.0, length * 0.1))
+			rod(at, tail, Color(style().wood_light, al), maxf(3.0, length * 0.07))
+			rod(at + up * length * 0.45, at + up * length * 0.6, Color(colors[0], al), maxf(5.0, length * 0.1))
 		&"needle":
-			band_line(at, tail, Color(style().arrowhead, al), 2.0, 2.0, 0.8)
+			rod(at, tail, Color(style().arrowhead, al), 2.0)
 		_:
-			band_line(at, tail, Color(style().bone, al), 2.5, 3.0, 0.8)
+			rod(at, tail, Color(style().bone, al), 2.5)
 			var side := up.orthogonal()
+			var lit_side := 1.0 if light_dir().dot(side) >= 0.0 else -1.0
 			for s in [-1.0, 1.0]:
+				var tone := Color(colors[0], al)
 				inked_thick(PackedVector2Array([tail - up * length * 0.28, tail + side * float(s) * length * 0.16,
-					tail - up * length * 0.02]), Color(colors[0], al), 1.5)
+					tail - up * length * 0.02]), lit_tone(tone) if float(s) == lit_side else shade_tone(tone), 1.5)
 
 
 ## A falling streak: a tapered tail of the glow from `head` back along `-dir`.

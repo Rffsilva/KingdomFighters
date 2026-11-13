@@ -28,6 +28,8 @@ const RIBBON := 84.0
 const RIBBON_SWEEP := 3.6
 const ROSE := 72.0
 const PETALS := 7
+const PLATE_H := 3.0
+const RIBBON_SAG := 4.0
 
 
 func after_ticks() -> int:
@@ -95,7 +97,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 					var d := _dir(run)
 					var me := to_screen(run.pos) - _lift()
 					var at := me.lerp(chest(prey) + d * THROW_PAST, ease_out(u))
-					shadow(at + _lift(), 20.0, al, 0.7)
+					drop_shadow(at + _lift(), _lift().y, 20.0, al)
 					streak(at, d, 120.0, 22.0, Color(colors[0], 0.45 * al * (1.0 - u)))
 					knife(at, d.rotated(u * 10.0), GREAT_KNIFE, colors, al, true)
 		&"frost":
@@ -117,15 +119,14 @@ func _crystal(run: Dictionary, al: float) -> void:
 		return
 	var colors: Array = run.colors
 	var prey := prey_feet(run)
-	shadow(prey, CRYSTAL_WIDTH * 0.6, al)
 	for k in n:
 		var ang := -PI * 0.5 + (float(k) / (FACETS - 1) - 0.5) * 2.2
 		var h := CRYSTAL_HEIGHT * (0.6 + 0.4 * noise(k, 9)) * (1.0 if k % 2 == 0 else 0.8)
 		var foot := prey + Vector2((float(k) / (FACETS - 1) - 0.5) * CRYSTAL_WIDTH, 0)
-		var tip := foot + Vector2.from_angle(ang) * h
-		var side := Vector2.from_angle(ang).orthogonal() * 18.0
-		v._inked(PackedVector2Array([foot - side, tip, foot + side]), Color(colors[0], 0.6 * al), 3.0)
-		v.draw_line(foot, tip, Color(colors[1], 0.8 * al), 2.0)
+		var tip := Vector2.from_angle(ang) * h
+		cast(foot, 12.0, h * absf(tip.y) / h, al)
+		var crystal := Color(colors[0], 0.85 * al).lerp(Color(colors[1], al), 0.25)
+		solid_spike(foot, absf(tip.y), 30.0, crystal, 1.0, tip.x)
 
 
 func _waltz_air(run: Dictionary, colors: Array, al: float) -> void:
@@ -145,9 +146,15 @@ func _waltz_air(run: Dictionary, colors: Array, al: float) -> void:
 	for n in 15:
 		var ang := turn + RIBBON_SWEEP * u * float(n) / 14.0
 		pts.append(ground(me, Vector2.from_angle(ang) * r) - _lift() * (0.6 + 0.4 * float(n) / 14.0))
-	band_polyline(pts, Color(colors[0], al), 11.0, 3.0, 0.8)
-	band_polyline(pts, Color(colors[1], al), 2.0, 0.0, 0.0)
-	star(pts[pts.size() - 1], 9.0, 6, Color(colors[1], al), Color(colors[1], al), at * 0.2, 1.5)
+	var floor_pts := PackedVector2Array()
+	for n in pts.size():
+		floor_pts.append(pts[n] + Vector2(0, _lift().y * (0.6 + 0.4 * float(n) / 14.0)))
+	v.draw_polyline(floor_pts, Color(style().ink, 0.3 * al * style().shadow_alpha), 11.0)
+	var ice := Color(colors[0], al)
+	v.draw_polyline(_shift(pts, Vector2(0, RIBBON_SAG)), shade_tone(ice), 11.0)
+	band_polyline(pts, ice, 11.0, 3.0, 0.8)
+	v.draw_polyline(_shift(pts, Vector2(0, -RIBBON_SAG * 0.5)), Color(lit_tone(ice), 0.8 * al), 3.0)
+	solid_ball(pts[pts.size() - 1], 6.0, Color(colors[1], 1.0), al, false)
 
 
 func _floor(run: Dictionary, al: float) -> void:
@@ -171,10 +178,8 @@ func _floor(run: Dictionary, al: float) -> void:
 					steps.append([key, run.pos])
 			for s in steps:
 				var foot := to_screen(s[1])
-				v.draw_colored_polygon(floor_disc(foot, 16.0, 10), Color(colors[0], 0.35 * al))
-				v.draw_set_transform(foot, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-				v._inked(PackedVector2Array([Vector2(-5, -10), Vector2(5, -10), Vector2(6, 6), Vector2(-6, 6)]), Color(colors[1], al), 1.5)
-				v.draw_set_transform(Vector2.ZERO)
+				floor_plate(foot, 16.0, 16.0 * ArenaView.Y_SCALE, PLATE_H, Color(colors[0], 1.0), 0.45 * al)
+				floor_plate(foot, 6.0, 9.0 * ArenaView.Y_SCALE, PLATE_H, Color(colors[1], 1.0), al)
 			var fin := _finish(run)
 			if fin >= 0 or ended(run):
 				var bloom := ease_out(float(v.sim.tick - fin + 1) / 10.0) if fin >= 0 else 1.0
@@ -193,5 +198,5 @@ func _rose(c: Vector2, r: float, colors: Array, al: float) -> void:
 			var s := d.orthogonal()
 			var pts := PackedVector2Array([ground(c, d * rr * 0.2 + s * rr * 0.18), ground(c, d * rr),
 				ground(c, d * rr * 0.2 - s * rr * 0.18)])
-			v._inked(pts, Color(colors[whorl], al), 2.0)
-	v._inked(floor_disc(c, r * 0.18, 10), Color(colors[1], al), 2.0)
+			inked_thick(pts, Color(colors[whorl], al), 2.0)
+	floor_plate(c, r * 0.18, r * 0.18 * ArenaView.Y_SCALE, PLATE_H, Color(colors[1], 1.0), al)

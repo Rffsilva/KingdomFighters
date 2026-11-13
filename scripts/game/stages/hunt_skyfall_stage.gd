@@ -32,6 +32,9 @@ const WHEEL_TURN := 0.06
 const NET_CELLS := 6
 const NET_FALL_HEIGHT := 150.0
 const NET_FALL_TICKS := 14
+const RING_W := 3.0
+const MARK_DEPTH := 3.0
+const RAY_W := 0.28
 
 
 func after_ticks() -> int:
@@ -103,10 +106,11 @@ func _floor(run: Dictionary, al: float) -> void:
 		wash(zone, r * 1.15, Color(style().ink if sky else colors[0], (0.3 if sky else 0.14) * al * p))
 		# The target: a ring closing in, four ticks pointing at the centre (all on the floor).
 		var close := 1.0 + 0.4 * (1.0 - ease_out(p))
-		floor_arc(zone, r * close, 0.0, TAU, Color(colors[0], 0.9 * al), 3.0)
+		solid_ring(zone, r * close, RING_W, Color(colors[0], 1.0), 0.9 * al)
 		for n in 4:
 			var d := Vector2.from_angle(TAU * n / 4.0 + PI * 0.25)
-			band_line(ground(zone, d * r * close * 1.12), ground(zone, d * r * close * 0.78), Color(colors[1], al), 3.0)
+			floor_crack(PackedVector2Array([ground(zone, d * r * close * 1.12), ground(zone, d * r * close * 0.78)]), 3.5, MARK_DEPTH,
+				Color(colors[1], 1.0), al, 0.8)
 		if k_name == &"net":
 			_net_floor(run, zone, r, colors, al, t)
 	# The shafts standing where the drops landed.
@@ -125,7 +129,7 @@ func _net_floor(run: Dictionary, zone: Vector2, r: float, colors: Array, al: flo
 	if u >= 1.0:
 		net(zone, r * 0.95, NET_CELLS, colors, al, 0.0, noise(int(run.seed), 3) * 0.6)
 	else:
-		shadow(zone, r * 0.9, al, u)
+		drop_shadow(zone, NET_FALL_HEIGHT * (1.0 - u), r * 0.9, al)
 
 
 func _air(run: Dictionary, al: float) -> void:
@@ -174,12 +178,12 @@ func _air(run: Dictionary, al: float) -> void:
 		var height := FALL_HEIGHT * (1.0 - u * u)
 		var slant := Vector2((noise(k, 23) - 0.5) * 0.4, 1.0).normalized()
 		var tip := at - Vector2(0, height) - slant * 0.0
-		shadow(at, 8.0, al, u)
+		drop_shadow(at, height, 8.0, al)
 		streak(tip - slant * length, slant, 60.0, 6.0, Color(colors[0], 0.45 * al))
 		if missile == &"javelin":
-			javelin(tip, slant, length, colors, al)
+			javelin(tip, slant, length, colors, al, height)
 		else:
-			arrow(tip, slant, length, colors, al)
+			arrow(tip, slant, length, colors, al, 3.0, height)
 
 
 ## A burning sun over the zone that a black disc slides across through the startup; the corona flares.
@@ -188,23 +192,24 @@ func _eclipse(sky: Vector2, r: float, colors: Array, al: float, t: int, spawn: i
 		return
 	var p := ease_out(float(t + 1) / spawn)
 	var sun := r * EMBLEM_SHARE
-	# The corona: flat flames round the sun, longer once it is covered.
+	# The corona: blade flames in a ring lying parallel to the floor round the sun (far ones behind it, near ones in
+	# front), longer once it is covered; the sun and the black moon are balls.
+	drop_shadow(sky + Vector2(0, SKY_HEIGHT), SKY_HEIGHT, sun, al)
 	var rays := 16
-	for n in rays:
-		var ang := TAU * n / rays + t * 0.01
-		var long := sun * (1.25 + 0.35 * p + 0.15 * noise(n, seed + t / 4))
-		var d := Vector2.from_angle(ang)
-		var s := d.orthogonal()
-		v._inked(PackedVector2Array([sky + d * sun * 0.9 + s * sun * 0.14, sky + d * long, sky + d * sun * 0.9 - s * sun * 0.14]),
-			Color(colors[0], al), 2.0)
-	v._inked(_disc(sky, sun, 28), Color(colors[1], al), 3.0)
-	# The black moon slides over it from the side.
-	var cover := sky + Vector2((1.0 - p) * sun * 1.9, -(1.0 - p) * sun * 0.4)
-	v._inked(_disc(cover, sun * 0.96, 28), Color(style().void_color, al), 3.0)
-	v.draw_arc(cover, sun * 0.96, 0.0, TAU, 32, Color(colors[0], 0.8 * al * p), 2.0)
+	for near in [false, true]:
+		if near:
+			solid_ball(sky, sun, Color(colors[1], 1.0), al)
+			var cover := sky + Vector2((1.0 - p) * sun * 1.9, -(1.0 - p) * sun * 0.4)
+			solid_ball(cover, sun * 0.96, Color(style().void_color, 1.0), al)
+		for n in rays:
+			var ang := TAU * n / rays + t * 0.01
+			if (sin(ang) >= 0.0) != near:
+				continue
+			var long := sun * (1.25 + 0.35 * p + 0.15 * noise(n, seed + t / 4))
+			var d := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
+			solid_blade(sky + d * sun * 0.9, sky + d * long, sun * RAY_W, Color(colors[0], 1.0), al)
 
 
-## Arrows lobbed in a high arc from the caster to the zone through the startup, then raining down.
 func _arc_volley(run: Dictionary, zone: Vector2, r: float, colors: Array, al: float, t: int, spawn: int) -> void:
 	var me := chest(to_screen(run.origin))
 	var length := MISSILE_LENGTH[&"arrow"] * scale_of(run)
@@ -225,8 +230,9 @@ func _arc_volley(run: Dictionary, zone: Vector2, r: float, colors: Array, al: fl
 			var off := Vector2((noise(n, 31) - 0.5) * r, (noise(n, 33) - 0.5) * 30.0) * uu
 			var at := lob(me, zone, uu, ARC_HEIGHT) + off
 			var dir := lob(me, zone, minf(uu + 0.03, 1.0), ARC_HEIGHT) + off - at
-			arrow(at, dir, length, colors, al)
-			shadow(me.lerp(zone, uu) + Vector2(0, CHEST_LIFT) + off * 0.5, 6.0, al, 0.3)
+			var high := CHEST_LIFT + lob_height(uu, ARC_HEIGHT)
+			arrow(at, dir, length, colors, al, 3.0, high)
+			drop_shadow(me.lerp(zone, uu) + Vector2(0, CHEST_LIFT) + off * 0.5, high, 6.0, al)
 
 
 ## A wheel of arrows turning over the zone, nocked tail to tip, raining while it lasts.
@@ -236,13 +242,14 @@ func _wheel(sky: Vector2, r: float, colors: Array, al: float, t: int, spawn: int
 	var p := ease_out(float(t + 1) / spawn)
 	var rr := r * EMBLEM_SHARE * (0.5 + 0.5 * p) * 1.2
 	var length := MISSILE_LENGTH[&"arrow"]
-	v._inked(_disc(sky, rr * 0.35, 16, 0.5), Color(style().ink.lerp(colors[0], 0.3), 0.8 * al), 2.0)
+	drop_shadow(sky + Vector2(0, SKY_HEIGHT), SKY_HEIGHT, rr, al)
+	solid_disc(sky, rr * 0.35, acos(0.45), Color(style().ink.lerp(colors[0], 0.3), 0.9), al)
 	for n in count(WHEEL_ARROWS):
 		var ang := TAU * n / WHEEL_ARROWS + t * WHEEL_TURN
 		var at := sky + Vector2(cos(ang), sin(ang) * 0.45) * rr
 		var tangent := Vector2(-sin(ang), cos(ang) * 0.45)
 		arrow(at, tangent, length * 0.8, colors, al * (0.6 + 0.4 * (sin(ang) * 0.5 + 0.5)))
-	floor_arc(sky, rr * 1.05, 0.0, TAU, Color(colors[0], 0.6 * al), 2.0)
+	solid_loop(sky, rr * 1.05, rr * 1.05 * 0.45, 0.0, 3.0, Color(colors[0], 1.0), 0.6 * al)
 
 
 ## Javelins hang point down in a ring over the zone through the startup, then drop one each hit.
@@ -257,14 +264,14 @@ func _hang(run: Dictionary, zone: Vector2, r: float, colors: Array, al: float, t
 		var down := Vector2(0.0, 1.0)
 		if since < 0:
 			var hang_y := FALL_HEIGHT * 0.85 + 10.0 * sin(t * 0.15 + k)
-			shadow(at, 10.0, al * p, 0.2)
-			javelin(at - Vector2(0, hang_y) + down * length * 0.5 * p, down, length, colors, al * p)
+			drop_shadow(at, hang_y, 10.0, al * p)
+			javelin(at - Vector2(0, hang_y) + down * length * 0.5 * p, down, length, colors, al * p, hang_y)
 		elif since < FALL_TICKS:
 			var u := float(since + 1) / FALL_TICKS
 			var tip := at - Vector2(0, FALL_HEIGHT * 0.85 * (1.0 - u * u))
-			shadow(at, 12.0, al, u)
+			drop_shadow(at, FALL_HEIGHT * 0.85 * (1.0 - u * u), 12.0, al)
 			streak(tip - down * length, down, 70.0, 7.0, Color(colors[0], 0.5 * al))
-			javelin(tip, down, length, colors, al)
+			javelin(tip, down, length, colors, al, FALL_HEIGHT * 0.85 * (1.0 - u * u))
 		elif since < FALL_TICKS + 6:
 			ring(at, 18.0 + 8.0 * (since - FALL_TICKS), colors, al * (1.0 - float(since - FALL_TICKS) / 6.0), 3.0)
 
@@ -277,4 +284,5 @@ func _net_air(run: Dictionary, zone: Vector2, r: float, colors: Array, al: float
 		var rise := clampf(float(t) / maxf(spawn - NET_FALL_TICKS, 1.0), 0.0, 1.0)
 		var h := NET_FALL_HEIGHT * (rise if u <= 0.0 else 1.0 - u * u)
 		var c := zone - Vector2(0, h)
+		drop_shadow(zone, h, r * 0.6, al)
 		net(c, r * (0.5 + 0.45 * maxf(u, rise * 0.6)), NET_CELLS, colors, al, -18.0 * (1.0 - u), noise(int(run.seed), 3) * 0.6)

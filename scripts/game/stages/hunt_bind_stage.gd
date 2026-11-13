@@ -39,6 +39,10 @@ const TRIDENT := 110.0
 const HOOKS := 8
 const HOOK_OUT := 6
 const HOOK_IN := 12
+const MARK_DEPTH := 3.0
+const MARK_GLOW := 0.8
+const COIL_RING_W := 5.0
+const PRONG_BLADE := 8.0
 
 
 func after_ticks() -> int:
@@ -66,6 +70,7 @@ func _hand(run: Dictionary) -> Vector2:
 
 func draw_under(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> void:
 	_floor(run, al)
+	_coils(run, RING_PART_FAR, al * ((1.0 - clampf(float(since_end(run)) / 40.0, 0.0, 1.0)) if ended(run) else 1.0))
 	if kind(run) == &"hooks":
 		_hooks(run, feet, al)
 
@@ -88,27 +93,27 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var ps := p as ProjectileState
 		var head := to_screen(ps.pos) - _lift()
 		var from := _hand(run)
-		shadow(head + _lift(), 12.0, al, 0.6)
+		drop_shadow(head + _lift(), _lift().y, 12.0, al)
 		match k_name:
 			&"heaven":
 				var gold: Color = style().grace
-				chain(from, head, LINK, colors, al, v.sim.tick * 0.1, gold)
+				chain(from, head, LINK, colors, al, v.sim.tick * 0.1, gold, _lift().y)
 				var span := from.distance_to(head)
 				for n in int(span / HALO_EVERY):
 					var c := from.lerp(head, (n + 0.5) * HALO_EVERY / span) - Vector2(0, 16)
-					floor_arc(c, HALO, 0.0, TAU, Color(colors[1], al), 3.0)
-				star(head, 14.0, 4, Color(colors[0], al), Color(colors[1], al), v.sim.tick * 0.2, 2.0)
+					solid_loop(c, HALO, HALO * ArenaView.Y_SCALE, 0.0, 3.5, Color(colors[1], 1.0), al)
+				solid_ball(head, 8.0, Color(colors[0], 1.0), al)
 			&"wires":
 				_wire(from, head, colors, al)
 			&"tamer":
 				_whip(from, head, colors, al, v.sim.tick)
 				if ps.ticks_left <= 3:
-					star(head, 20.0, 6, Color(colors[0], al), Color(colors[1], al), 0.0, 2.5)
+					solid_ball(head, 10.0, Color(colors[0], 1.0), al)
 			&"trident":
 				if ps.action.id == run.chain[0]:
 					var grow := clampf(float(age_of(ps) + 2) / 8.0, 0.3, 1.0)
 					_flying_net(head, NET_SIZE * grow, colors, al)
-					band_line(from, head, Color(style().bone, 0.8 * al), 1.5)
+					rod(from, head, Color(style().bone, 0.8 * al), 1.5)
 				else:
 					_trident(head, _dir(run), TRIDENT, colors, al)
 	# While the prey is held the line stays taut from the hand to it.
@@ -124,35 +129,40 @@ func draw_air(run: Dictionary, al: float) -> void:
 	# The prey once bound: coils round it (heaven, wires, tamer), a halo or the hoop over it.
 	var bound_al := al * ((1.0 - clampf(float(since_end(run)) / 40.0, 0.0, 1.0)) if ended(run) else 1.0)
 	if run.bound and bound_al > 0.01 and k_name in [&"heaven", &"wires", &"tamer"]:
-		var prey := prey_feet(run)
-		var metal: Color = style().grace if k_name == &"heaven" else style().arrowhead
-		for n in COILS:
-			var c := prey - Vector2(0, 8.0 + COIL_CLIMB * float(n) / COILS)
-			v.draw_set_transform(c, 0.0, Vector2(1.0, 0.35))
-			v.draw_arc(Vector2.ZERO, COIL_WIDTH, 0.0, PI, 16, Color(style().ink, 0.8 * bound_al), 7.0)
-			v.draw_arc(Vector2.ZERO, COIL_WIDTH, 0.0, PI, 16, Color(metal, bound_al), 4.0)
-			v.draw_set_transform(Vector2.ZERO)
-		if k_name == &"heaven":
-			floor_arc(prey - Vector2(0, 74), 16.0, 0.0, TAU, Color(colors[0], bound_al), 4.0)
+		_coils(run, RING_PART_NEAR, bound_al)
 	if k_name == &"tamer":
 		_slam(run, colors, al)
 
 
 ## Three strands of razor wire, barbed, from a to b.
+## The coils (and, for the Chain of Heaven, a halo) round the bound prey: the far halves of the rings are drawn under
+## it, the near halves over it.
+func _coils(run: Dictionary, part_of: int, al: float) -> void:
+	var k_name := kind(run)
+	if not run.bound or al <= 0.01 or not k_name in [&"heaven", &"wires", &"tamer"]:
+		return
+	var colors: Array = run.colors
+	var prey := prey_feet(run)
+	var metal: Color = style().grace if k_name == &"heaven" else style().arrowhead
+	for n in COILS:
+		var c := prey - Vector2(0, 8.0 + COIL_CLIMB * float(n) / COILS)
+		solid_loop(c, COIL_WIDTH, COIL_WIDTH * ArenaView.Y_SCALE, 0.0, COIL_RING_W, Color(metal, 1.0), al, part_of)
+	if k_name == &"heaven" and part_of == RING_PART_NEAR:
+		solid_loop(prey - Vector2(0, 74), 16.0, 16.0 * ArenaView.Y_SCALE, 0.0, 4.0, Color(colors[0], 1.0), al)
+
+
 func _wire(a: Vector2, b: Vector2, colors: Array, al: float) -> void:
 	var d := (b - a).normalized()
 	var side := d.orthogonal()
 	var span := a.distance_to(b)
 	for s in STRANDS:
 		var off := side * STRAND_SPREAD * (s - (STRANDS - 1) * 0.5)
-		band_line(a + off * 0.3, b + off, Color(style().arrowhead, al), 1.5, 2.0, 0.8)
+		rod(a + off * 0.3, b + off, Color(style().arrowhead, al), 1.5)
 		for n in int(span / BARB_EVERY):
 			var c := a.lerp(b, (n + 0.5) * BARB_EVERY / span) + off * lerpf(0.3, 1.0, (n + 0.5) * BARB_EVERY / span)
-			v.draw_line(c - d * BARB + side * BARB, c + d * BARB - side * BARB, Color(colors[0], al), 2.0)
-			v.draw_line(c + d * BARB + side * BARB, c - d * BARB - side * BARB, Color(colors[0], al), 2.0)
+			solid_ball(c, BARB * 0.5, Color(colors[0], al), 1.0, false)
 
 
-## A whip snaking from a to b, its sway travelling down it.
 func _whip(a: Vector2, b: Vector2, colors: Array, al: float, t: int) -> void:
 	var side := (b - a).normalized().orthogonal()
 	var pts := PackedVector2Array()
@@ -165,54 +175,35 @@ func _whip(a: Vector2, b: Vector2, colors: Array, al: float, t: int) -> void:
 
 ## The net flying open toward the camera: a square of rope, sagging, weighted corners.
 func _flying_net(c: Vector2, s: float, colors: Array, al: float) -> void:
-	var rope := Color(style().wood_light.lerp(style().bone, 0.35), al)
-	for k in NET_CELLS + 1:
-		var u := -0.5 + float(k) / NET_CELLS
-		var row := PackedVector2Array()
-		var col := PackedVector2Array()
-		for m in NET_CELLS + 1:
-			var w := -0.5 + float(m) / NET_CELLS
-			var sag_r := 10.0 * cos(w * PI)
-			var sag_c := 10.0 * cos(u * PI)
-			row.append(c + Vector2(w * s * 0.7, u * s + sag_r))
-			col.append(c + Vector2(u * s * 0.7, w * s + sag_c))
-		band_polyline(row, rope, 2.0, 2.5, 0.8)
-		band_polyline(col, rope, 2.0, 2.5, 0.8)
-	for k in 4:
-		v._inked(_disc(c + Vector2((-0.5 if k % 2 == 0 else 0.5) * s * 0.7, (-0.5 if k < 2 else 0.5) * s + 10.0), 5.0, 6),
-			Color(colors[0], al), 1.5)
+	net(c, s * 0.4, NET_CELLS, colors, al, 0.0, v.sim.tick * 0.2)
 
 
-## A trident: a shaft and three barbed prongs at `tip`.
 func _trident(tip: Vector2, d: Vector2, length: float, colors: Array, al: float) -> void:
 	var side := d.orthogonal()
 	var base := tip - d * length * 0.25
-	band_line(base, tip - d * length, Color(style().wood_light, al), 4.0, 3.0, 0.85)
-	band_line(base - side * 12.0, base + side * 12.0, Color(style().arrowhead, al), 4.0, 3.0, 0.85)
+	var steel := Color(style().arrowhead, al)
+	drop_shadow(tip + Vector2(0, _lift().y), _lift().y, 14.0, al)
+	rod(base, tip - d * length, Color(style().wood_light, al), 4.0)
+	rod(base - side * 12.0, base + side * 12.0, steel, 4.0)
 	for s in [-1.0, 0.0, 1.0]:
 		var root := base + side * 12.0 * float(s)
 		var point := tip + side * 12.0 * float(s) - d * absf(float(s)) * 6.0
-		band_line(root, point, Color(style().arrowhead, al), 3.0, 3.0, 0.85)
-		v._inked(PackedVector2Array([point + d * 6.0, point + side * 4.0, point - side * 4.0]), Color(colors[0], al), 1.5)
+		rod(root, point, steel, 3.0)
+		solid_blade(point, point + d * 12.0, PRONG_BLADE, Color(colors[0], al))
 
 
-## Lion Tamer: the burning hoop stands round the prey while it is held; the slam rakes the floor.
 func _slam(run: Dictionary, colors: Array, al: float) -> void:
 	var prey := prey_feet(run)
 	if run.bound and not ended(run):
 		# The hoop stands upright on the floor round the prey: back half here (it is over the prey, so all of
 		# it shows), a shadow at its foot, flames on its rim.
 		var c := prey - Vector2(0, HOOP)
-		shadow(prey, HOOP * 0.6, al)
-		v.draw_set_transform(c, 0.0, Vector2(0.45, 1.0))
-		v.draw_arc(Vector2.ZERO, HOOP, 0.0, TAU, 32, Color(style().ink, 0.8 * al), 9.0)
-		v.draw_arc(Vector2.ZERO, HOOP, 0.0, TAU, 32, Color(colors[0], al), 5.0)
-		v.draw_set_transform(Vector2.ZERO)
+		drop_shadow(prey, HOOP * 0.5, HOOP * 0.6, al)
+		solid_loop(c, HOOP * 0.45, HOOP, 0.0, 7.0, Color(colors[0], 1.0), al)
 		for n in 6:
 			var ang := TAU * n / 6.0 + v.sim.tick * 0.05
 			var at := c + Vector2(cos(ang) * HOOP * 0.45, sin(ang) * HOOP)
-			v._inked(PackedVector2Array([at + Vector2(-4, 0), at + Vector2(0, -12.0 - 4.0 * sin(v.sim.tick * 0.5 + n)),
-				at + Vector2(4, 0)]), Color(colors[1], al), 1.5)
+			solid_spike(at, 12.0 + 4.0 * sin(v.sim.tick * 0.5 + n), 8.0, Color(colors[1], al), 1.0)
 	if part(run) == 1 and not ended(run) and int(run.at) >= (run.action as ActionData).startup and int(run.slam_tick) < 0:
 		run.slam_tick = v.sim.tick
 		light(prey, 120.0, colors[0])
@@ -230,8 +221,7 @@ func _floor(run: Dictionary, al: float) -> void:
 					var off := Vector2(0, (n - 1) * 14.0)
 					var a := ground(prey, Vector2(-CLAW_LENGTH * 0.5, 0)) + off + Vector2(0, -10)
 					var b := ground(prey, Vector2(CLAW_LENGTH * 0.5, 0)) + off + Vector2(0, 10)
-					v.draw_line(a, a.lerp(b, u), Color(style().ink, 0.7 * al), 9.0)
-					v.draw_line(a, a.lerp(b, u), Color(colors[0], al), 3.0)
+					floor_crack(PackedVector2Array([a, a.lerp(b, u)]), 6.0, MARK_DEPTH, Color(colors[0], 1.0), al, MARK_GLOW)
 		&"trident":
 			if run.bound and (ended(run) or part(run) == 1):
 				net(prey, NET_SIZE * 0.6, NET_CELLS, colors, al, 0.0, 0.3)
@@ -240,8 +230,8 @@ func _floor(run: Dictionary, al: float) -> void:
 				var d := _dir(run).orthogonal()
 				for s in [-1.0, 1.0]:
 					var foot := prey + d * POST_SIDE * float(s)
-					shadow(foot, 8.0, al)
-					band_line(foot, foot - Vector2(0, POST_HEIGHT), Color(style().wood_light, al), 5.0, 3.0, 0.85)
+					cast(foot, 5.0, POST_HEIGHT, al)
+					solid_post(foot, POST_HEIGHT, 7.0, Color(style().wood_light, al))
 					_wire(foot - Vector2(0, POST_HEIGHT * 0.7), prey - Vector2(0, 24), colors, al * 0.8)
 		&"hooks":
 			if ended(run):
@@ -249,7 +239,7 @@ func _floor(run: Dictionary, al: float) -> void:
 				var r := maxf(float(run.reach), 60.0)
 				for n in HOOKS:
 					var d := Vector2.from_angle(TAU * n / HOOKS)
-					band_line(ground(c, d * r), ground(c, d * r * 0.45), Color(style().ink, 0.45 * al), 4.0, 0.0, 0.0)
+					floor_crack(PackedVector2Array([ground(c, d * r), ground(c, d * r * 0.45)]), 4.0, MARK_DEPTH, Color(style().ink, 1.0), 0.6 * al, 0.0)
 
 
 ## Rain of Hooks: a ring on the floor at the reach; hooked chains fly out to it from the hand and haul back.
@@ -261,15 +251,15 @@ func _hooks(run: Dictionary, feet: Vector2, al: float) -> void:
 	var c := to_screen(run.origin)
 	var p := ease_out(float(at + 1) / a.startup)
 	wash(c, r, Color(colors[0], 0.15 * al))
-	floor_arc(c, r, 0.0, TAU, Color(colors[0], al * p), 3.0)
+	solid_ring(c, r, 3.5, Color(colors[0], 1.0), al * p)
 	# Spiral of chevrons pointing in (the pull).
 	for n in 12:
 		var ang := TAU * n / 12.0 + at * 0.08
 		var d := Vector2.from_angle(ang)
 		var tip := ground(c, d * r * 0.7)
 		var o := d.orthogonal()
-		band_polyline(PackedVector2Array([ground(c, d * r * 0.85 + o * 10.0), tip, ground(c, d * r * 0.85 - o * 10.0)]),
-			Color(colors[1], 0.8 * al * p), 3.0)
+		floor_crack(PackedVector2Array([ground(c, d * r * 0.85 + o * 10.0), tip, ground(c, d * r * 0.85 - o * 10.0)]), 3.5,
+			MARK_DEPTH, Color(colors[1], 1.0), 0.8 * al * p, MARK_GLOW)
 	var since := at - a.startup + HOOK_OUT
 	var out := 0.0
 	if since >= 0:
@@ -280,5 +270,5 @@ func _hooks(run: Dictionary, feet: Vector2, al: float) -> void:
 	for n in HOOKS:
 		var d := Vector2.from_angle(TAU * n / HOOKS + 0.2)
 		var end := ground(c, d * r * out) - _lift() * (1.0 - out * 0.6)
-		chain(hand, end, LINK * 0.8, colors, al)
+		chain(hand, end, LINK * 0.8, colors, al, 0.0, Color.TRANSPARENT, _lift().y * (1.0 - out * 0.6))
 		hook(end, 14.0, d.angle() + PI * 0.5, colors, al)
