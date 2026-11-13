@@ -19,6 +19,9 @@ const SNAP_FLY := 70.0
 const FLAIL := 22.0
 const CHAIN := 110.0
 const STRIKE_TICKS := 5
+## Links in a flail's chain and how far it sags.
+const CHAIN_LINKS := 6
+const CHAIN_SAG := 10.0
 ## The cross of the Blast: size and ticks.
 const CROSS := 90.0
 const CROSS_TICKS := 16
@@ -67,8 +70,8 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	if run.v == &"cuts":
 		for k in 6:
 			var x := -40.0 + 16.0 * k
-			band_line(ground(prey, Vector2(x, -22)), ground(prey, Vector2(x + (24.0 if k == 5 else 6.0), 22)),
-				Color(style().ink.lerp(style().health, 0.4), 0.7 * al), 4.0, 2.0, 0.5)
+			floor_crack(PackedVector2Array([ground(prey, Vector2(x, -22)), ground(prey, Vector2(x + (24.0 if k == 5 else 6.0), 22))]),
+				4.0, 3.0, style().ink.lerp(style().health, 0.4), al)
 	else:
 		dust(prey, 50.0, 0.6, al, 3, 6)
 
@@ -92,20 +95,21 @@ func _bone(run: Dictionary, al: float) -> void:
 	var c := prey - Vector2(0, BONE_LIFT)
 	var len := BONE * size_of(run)
 	var shake := (2.0 if hit_now and since_active(run) < 4 else 0.0) * sin(tick() * 2.0)
-	shadow(prey, len * 0.3, al * fade)
+	drop_shadow(prey, BONE_LIFT, len * 0.5, al * fade)
 	var st := style()
 	for half in [-1.0, 1.0]:
 		var off := Vector2(half * SNAP_FLY * ease_out(snap), -30.0 * sin(PI * snap) + 60.0 * snap * snap)
 		var turn: float = half * snap * 1.2
-		v.draw_set_transform(c + off + Vector2(shake, 0), turn, Vector2.ONE)
+		var mid := c + off + Vector2(shake, 0)
 		var x0: float = half * len * 0.5
-		inked(PackedVector2Array([Vector2(0 if snap > 0.0 else -half * 2.0, -KNOB * 0.45), Vector2(x0, -KNOB * 0.45),
-			Vector2(x0, KNOB * 0.45), Vector2(0 if snap > 0.0 else -half * 2.0, KNOB * 0.45)]), Color(st.bone, al * fade), INK)
+		var inner := Vector2(0 if snap > 0.0 else -half * 2.0, 0.0)
+		var shaft := PackedVector2Array([inner + Vector2(0, -KNOB * 0.45), Vector2(x0, -KNOB * 0.45), Vector2(x0, KNOB * 0.45),
+			inner + Vector2(0, KNOB * 0.45)])
+		for k in shaft.size():
+			shaft[k] = mid + shaft[k].rotated(turn)
+		thick(shaft, side_vec(KNOB * 0.5), st.bone, al * fade, INK)
 		for sgn in [-1.0, 1.0]:
-			v.draw_circle(Vector2(x0, sgn * KNOB * 0.5), KNOB * 0.62 + INK, Color(st.ink, 0.85 * al * fade))
-		for sgn in [-1.0, 1.0]:
-			v.draw_circle(Vector2(x0, sgn * KNOB * 0.5), KNOB * 0.62, Color(st.bone, al * fade))
-		v.draw_set_transform(Vector2.ZERO)
+			solid_ball(mid + Vector2(x0, sgn * KNOB * 0.5).rotated(turn), KNOB * 0.62, st.bone, al * fade)
 	# The cracks so far, red at the heart.
 	for k in mini(cracks, 3):
 		var x := (k - 1) * len * 0.18
@@ -140,7 +144,7 @@ func _flails(run: Dictionary, al: float) -> void:
 			var head := chest + dir * (CHAIN * (1.0 - ease_in(u)) + FLAIL)
 			var hand := chest + dir * (CHAIN + 60.0)
 			var fade := 1.0 if t < every else clampf(1.0 - float(t - every) / 4.0, 0.0, 1.0)
-			band_line(hand, head, Color(st.stone_light, al * fade), 3.0, 2.0, 0.8)
+			chain_line(hand, head, CHAIN_LINKS, [st.stone_light, st.stone_light], al * fade, CHAIN_SAG)
 			_spiked(head, FLAIL * size_of(run), run.colors, al * fade, n)
 			if u >= 1.0 and t < every:
 				star(chest + dir * FLAIL, 26.0, 6, Color(run.colors[0], al), Color(run.colors[1], al), n, INK_FINE)
@@ -153,23 +157,20 @@ func _flails(run: Dictionary, al: float) -> void:
 	var s := CROSS * size_of(run) * (0.5 + 0.5 * ease_out(u))
 	var t2 := s * 0.22
 	var holy := [st.grace, st.grace_pale]
-	inked(PackedVector2Array([chest + Vector2(-t2, -s), chest + Vector2(t2, -s), chest + Vector2(t2, -t2), chest + Vector2(s * 0.7, -t2),
-		chest + Vector2(s * 0.7, t2), chest + Vector2(t2, t2), chest + Vector2(t2, s * 0.9), chest + Vector2(-t2, s * 0.9),
-		chest + Vector2(-t2, t2), chest + Vector2(-s * 0.7, t2), chest + Vector2(-s * 0.7, -t2), chest + Vector2(-t2, -t2)]),
-		Color(holy[0], al * (1.0 - u * u)), INK_HEAVY)
+	# The cross stands over the prey as a solid: a post and an arm of blocks, with a shadow along the light.
+	var foot := chest + Vector2(0, ArenaView.RIG.hip_height + 12.0)
+	var glow := Color(holy[0], 1.0)
+	cast(foot, t2, s * 1.8, al * (1.0 - u * u))
+	solid_box(foot, t2 * 2.0, t2 * 2.0, s * 1.8, glow, al * (1.0 - u * u))
+	solid_box(foot - Vector2(0, s * 1.15), s * 1.5, t2 * 2.0, t2 * 2.0, glow, al * (1.0 - u * u))
 	facet(chest, t2 * 1.2, Color(holy[1], al * (1.0 - u)))
 	if since == 0:
 		light(chest, 200.0, holy[0])
 
 
-## A spiked flail head: an iron ball with eight spikes.
-func _spiked(c: Vector2, r: float, colors: Array, al: float, seed: int) -> void:
-	var pts := PackedVector2Array()
-	for k in 16:
-		var ang := TAU * k / 16.0 + seed
-		pts.append(c + Vector2.from_angle(ang) * (r * 1.45 if k % 2 == 0 else r * 0.9))
-	inked(pts, Color(style().stone_light.lerp(colors[0], 0.25), al), INK)
-	facet(c - Vector2(r * 0.25, r * 0.25), r * 0.3, Color(style().bone, al))
+## A spiked flail head: an iron ball with eight spikes, the far spikes behind it.
+func _spiked(c: Vector2, r: float, colors: Array, al: float, _seed: int) -> void:
+	spiked_ball(c, r, 8, style().stone_light.lerp(colors[0], 0.25), al)
 
 
 # --- Hundred Cuts ---
@@ -197,7 +198,7 @@ func _cuts(run: Dictionary, al: float) -> void:
 	var s := shot(run)
 	if s.seen and s.alive:
 		var head: Vector2 = s.pos - Vector2(0, ArenaView.RIG.shoulder_height)
-		shadow(s.pos, 12.0, al)
+		drop_shadow(s.pos, ArenaView.RIG.shoulder_height, 30.0, al)
 		var spin := float(s.age) * 0.9
-		axe(head, Vector2.from_angle(spin), AXE_SIZE * size_of(run), run.colors, al)
+		axe(head, Vector2.from_angle(spin), AXE_SIZE * size_of(run), run.colors, al, spin * 0.7)
 		v.draw_line(head - ahead(run) * 60.0, head, Color(run.colors[1], 0.5 * al), 4.0)
