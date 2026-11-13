@@ -121,14 +121,14 @@ func _floor(run: Dictionary, al: float) -> void:
 	if t < spawn:
 		# The umbra closing on the spot as the moon covers the sun.
 		var p := ease_out(float(t + 1) / spawn)
-		v.draw_colored_polygon(floor_disc(zone, r * p, 28), Color(style().void_color, 0.35 * al * p))
+		v.draw_colored_polygon(floor_disc(zone, r * p, 28), Color(style().void_color, 0.2 * al * p))
 		solid_ring(zone, r * p, RING_W, Color(colors[0], 1.0), al)
 		return
 	if hold <= 0.0:
 		return
 	var a2 := al * hold
-	wash(zone, r * 1.1, Color(style().void_color, 0.35 * a2))
-	floor_pit(zone, r, r * ArenaView.Y_SCALE, PIT_DEPTH, Color(style().void_color, 1.0), 0.8 * a2)
+	wash(zone, r * 1.1, Color(style().void_color, 0.18 * a2))
+	floor_pit(zone, r, r * ArenaView.Y_SCALE, PIT_DEPTH, Color(style().void_color.lerp(Color(colors[0], 1.0), 0.3), 1.0), 0.38 * a2 * (1.0 - clampf(float(since_end(run)) / 20.0, 0.0, 1.0)))
 	solid_ring(zone, r, RING_W, Color(colors[0], 1.0), a2)
 	solid_ring(zone, r * 1.08, RING_W * 0.5, Color(colors[1], 1.0), 0.5 * a2)
 	# Each hit: a crescent of night cut across the umbra, flashing in the glow.

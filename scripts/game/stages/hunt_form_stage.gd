@@ -11,13 +11,13 @@ extends HuntStage
 const LOOK := &"hunt_form"
 const AFTER_TICKS := 100
 ## The antlers: span, height over the feet; the crown (blades) over the head.
-const ANTLER_SPAN := 70.0
+const ANTLER_SPAN := 90.0
 const HEAD_LIFT := 84.0
 const CROWN_BLADES := 7
 const CROWN_RADIUS := 34.0
 ## The pack: wolves running the ring, their size, the ring (share of the reach), their pace (radians a tick).
 const WOLVES := 5
-const WOLF_SIZE := 46.0
+const WOLF_SIZE := 60.0
 const PACK_RING := 0.75
 const PACK_PACE := 0.09
 const PRINTS := 18
@@ -124,13 +124,14 @@ func _antlers(head: Vector2, span: float, colors: Array, al: float) -> void:
 		return
 	var bone := Color(style().bone, al)
 	drop_shadow(head + Vector2(0, HEAD_LIFT), HEAD_LIFT, span * 0.35, al)
+	solid_ball(head + Vector2(0, span * 0.05), span * 0.16, Color(style().bone, al))
 	for s in [-1.0, 1.0]:
 		var pts := PackedVector2Array()
 		for n in 7:
 			var u := float(n) / 6.0
 			pts.append(head + Vector2(float(s) * span * (0.15 + 0.55 * u), -span * (0.1 + 0.9 * u * (1.2 - 0.4 * u))))
 		for n in 6:
-			rod(pts[n], pts[n + 1], bone, maxf(3.0, span * 0.07))
+			rod(pts[n], pts[n + 1], bone, maxf(5.0, span * 0.1))
 		for t in [2, 4, 6]:
 			var base: Vector2 = pts[t]
 			solid_blade(base, base + Vector2(-float(s) * span * 0.08, -span * 0.3), maxf(4.0, span * 0.07), bone)
