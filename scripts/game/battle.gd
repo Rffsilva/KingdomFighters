@@ -42,6 +42,8 @@ const END_STABLE_TICKS := 45
 const GATE_HIT_GAP := 18
 const ALLY_DOWN_GAP := 24
 const ALLY_DOWN_VOLUME := 0.7
+## An attack's ram sounds at most this often (ticks): the gate's strength drops with every blow of the crowd.
+const ATTACK_RAM_GAP := 40
 ## The gate groans once when its strength falls under each of these (percent), louder the lower.
 const GATE_WARN_PERCENT: Array[int] = [25, 10]
 ## How long the music steps back under the end's sting (seconds).
@@ -307,7 +309,7 @@ func start_siege() -> void:
 	SoundPlayer.music(SIEGE_TRACK)
 	SoundPlayer.ambience(SIEGE_BED)
 	SoundPlayer.space(SoundSpace.open())
-	SoundPlayer.sfx(&"siege_horn")
+	SoundPlayer.sfx(&"attack_march" if attack else &"siege_horn")
 	if attack:
 		_banner("Take the gate: %s, level %d" % [str(run.race_id).capitalize(), run.enemy_level], STYLE.grace)
 	else:
@@ -579,9 +581,9 @@ func _read_events() -> void:
 				if int(e.player) == _pk and int(e.order) > 0 and int(e.order) < ORDER_SOUNDS.size():
 					SoundPlayer.sfx(ORDER_SOUNDS[int(e.order)])
 			"gate_hit":
-				if _ticks - _gate_hit_tick >= GATE_HIT_GAP:
+				if _ticks - _gate_hit_tick >= (ATTACK_RAM_GAP if attack else GATE_HIT_GAP):
 					_gate_hit_tick = _ticks
-					SoundPlayer.sfx(&"siege_gate_hit")
+					SoundPlayer.sfx(&"attack_ram" if attack else &"siege_gate_hit")
 			"wave":
 				_wave = int(e.wave)
 				_banner("Wave %d of %d" % [_wave + 1, battle.waves_of(threat)], STYLE.health.lightened(0.25))
@@ -689,8 +691,10 @@ func finish(retreat: bool) -> void:
 		"won":
 			_banner("The gate fell: the land is taken" if attack else "The gate held", STYLE.grace)
 			_duck_for_sting()
-			SoundPlayer.sfx(&"siege_gate_break" if attack else &"siege_won")
 			if attack:
+				SoundPlayer.sfx(&"siege_gate_break")
+				SoundPlayer.sfx(&"attack_taken")
+			else:
 				SoundPlayer.sfx(&"siege_won")
 		"fell":
 			if attack:
@@ -700,7 +704,7 @@ func finish(retreat: bool) -> void:
 			_duck_for_sting()
 			if result.reason == "gate" and not attack:
 				SoundPlayer.sfx(&"siege_gate_break")
-			SoundPlayer.sfx(&"siege_lost")
+			SoundPlayer.sfx(&"attack_repelled" if attack else &"siege_lost")
 		_:
 			_banner("You gave up the siege", STYLE.bone)
 	_banner_ticks = 0
