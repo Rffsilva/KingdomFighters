@@ -1,6 +1,6 @@
 ---
 name: fable-orchestrator
-description: How a Fable thread works on Kingdom Fighters on a token budget - Fable first decides whether the job needs children at all, writes a short spec, gets Ricardo's green light, hands the work to as few children as possible on the cheapest model that can do it (Haiku chores, Sonnet code, Opus creative), reviews by checks instead of re-reading, and reports briefly. Use in every thread run by Fable, and whenever a thread plans to hand work to child sessions or subagents.
+description: How a Fable thread works on Kingdom Fighters on a token budget - Fable first decides whether the job needs children at all, writes a short spec, gets Ricardo's green light, hands the work to as few children as possible on the cheapest model that can do it (Haiku chores, Sonnet for everything else, never Opus), reviews by checks instead of re-reading, and reports briefly. Use in every thread run by Fable, and whenever a thread plans to hand work to child sessions or subagents.
 ---
 
 # Fable orchestrator (lean, 2026-11-12)
@@ -22,9 +22,10 @@ Say the size and the planned children in the first checklist. More than 4 childr
 | Model | Gets | Never |
 |---|---|---|
 | **Fable** (parent) | Vision, architecture, the spec, the breakdown, answers, review by checks, the report; S jobs in full | Bulk code or art on M and L jobs; re-reading what a child already read |
-| **Opus** (child) | Work whose **look, motion or sound is not decided yet**: new models, animation, music, sound design, UI looks | Rolling an approved look out (that is Sonnet), code, asking Ricardo |
-| **Sonnet** (child) | Code, tests, generators, data, PRs, and creative **roll-out** once a sample is approved | Designing a look or mechanic, asking Ricardo |
+| **Sonnet** (child) | Code, tests, generators, data, PRs, and **all creative building** (models, animation, music, sound, UI looks) from Fable's direction | Deciding a look or mechanic the spec left open, asking Ricardo |
 | **Haiku** (child or subagent) | Chores with no judgement: regenerate data or pages, run a named test list, renames, `docs-sync` and `todo-on-close` edits from a list Fable gives, release steps | Anything that needs a decision |
+
+**No Opus children** (Ricardo, 2026-11-12: "Lets try the no opus helpers from fable threads"): a child is Sonnet or Haiku, never Opus. Where a look, motion or sound is not decided yet, **Fable decides it itself** with one sample or a tight written direction (shapes, palette, timing, the rule from `art-bible` or `sound-bible`), and a Sonnet child builds it.
 
 Pick the cheapest row that can do the task. One child takes **a bundle of related tasks** (all the code of the feature; all its art), not one child per task: a split costs a full context load each time.
 
@@ -59,7 +60,7 @@ Pick the cheapest row that can do the task. One child takes **a bundle of relate
 
 ## Handoff template (one per child, 25 lines at most)
 ```
-Bundle <id>: <one line>. Model: Haiku | Sonnet | Opus.
+Bundle <id>: <one line>. Model: Haiku | Sonnet.
 Goal: <outcome in player words>.
 Read only: <spec path and section>; <file:lines or doc heading>; skills <at most 3>.
 Do not read: docs/status.md, docs/decisions/, docs/todo.md, the dependency map (the parts you need are above).

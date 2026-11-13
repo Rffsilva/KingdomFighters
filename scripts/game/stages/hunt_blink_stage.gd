@@ -1,0 +1,284 @@
+extends HuntStage
+## Blink strikes through the prey from several sides (The Final Hunt and its shot, Vanishing Assault's three
+## stabs, Hidden Blade Barrage and its finish, Final Contract). The Final Hunt: the hunter fades and nine cuts
+## cross the prey one a hit into a nine-pointed star, a reticle locks for the last shot, the star stays cut in
+## the floor. Vanishing Assault: a puff of smoke where the hunter vanishes, each stab draws one side of a
+## triangle round the prey, three daggers stand in the floor at its corners. Hidden Blade Barrage: blades
+## thrust in at the prey from every side like a closing urchin, then one wide cut; thrust marks ring the floor.
+## Final Contract: a contract unrolls over the hunter and its seal is pressed; one cut runs through the prey and
+## the seal stamps on it, then lies on the floor.
+## Spaces: the star, triangle, thrust marks and seal decal on the floor; the daggers standing in it; cuts and
+## thrusts at chest height through the prey; the scroll over the hunter's head.
+
+const LOOK := &"hunt_blink"
+const AFTER_TICKS := 120
+## Cuts: half their length through the prey, their width.
+const CUT_HALF := 130.0
+const CUT_WIDTH := 10.0
+## Ticks a cut stays bright before it dims to a scar.
+const CUT_BRIGHT := 8
+## The Final Hunt: cuts in the star, the reticle's size.
+const STAR_CUTS := 9
+## When the first cut is made (ticks from the run's start) and the ticks between cuts: the Final Hunt's rehits,
+## Vanishing Assault's stabs.
+const STAR_START := 4
+const STAR_EVERY := 4
+const STAB_EVERY := 10
+const RETICLE := 44.0
+## Vanishing Assault: the triangle's radius round the prey; a smoke puff's size and puffs.
+const TRIANGLE := 100.0
+const SMOKE := 36.0
+const SMOKE_PUFFS := 6
+## Hidden Blade Barrage: thrusts drawn at once, how far out they start, their length.
+const THRUSTS := 12
+const THRUST_FROM := 120.0
+const THRUST_LENGTH := 48.0
+## Final Contract: the scroll's width and height over the head; the seal's radius.
+const SCROLL_W := 110.0
+const SCROLL_H := 70.0
+const SCROLL_LIFT := 120.0
+const SEAL := 24.0
+## How much of the hunter shows while it blinks.
+const BLINK_ALPHA := 0.25
+
+
+func after_ticks() -> int:
+	return AFTER_TICKS
+
+
+## Keeps the shared projectile look (SkillStage.keep_projectiles): The Final Hunt's shot flies with its shared head: the stage draws the reticle, not the shot.
+func keep_projectiles() -> bool:
+	return true
+
+
+func start(run: Dictionary, sim: CombatSim, i: int, f: FighterState) -> void:
+	super(run, sim, i, f)
+	run.smoke = []
+
+
+func body_alpha(run: Dictionary, _f: FighterState) -> float:
+	var a: ActionData = run.action
+	var at := int(run.at)
+	if a.move_frames > 0 and at >= a.move_start and at < a.move_start + a.move_frames + 1:
+		return BLINK_ALPHA
+	return 1.0
+
+
+func ghost(_f: FighterState, colors: Array) -> Dictionary:
+	return {"color": Color(style().ink.lerp(colors[0], 0.5), 0.55 * yield_share()), "every": 3, "most": 5, "life": 14}
+
+
+func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) -> void:
+	_floor(run, al)
+
+
+func draw_after_floor(run: Dictionary, al: float) -> void:
+	_floor(run, al)
+
+
+## Angle of cut k of the run (a star for the Final Hunt, a triangle's sides for Vanishing Assault).
+func _cut_angle(run: Dictionary, k: int) -> float:
+	match kind(run):
+		&"star":
+			return PI * 4.0 * k / STAR_CUTS + 0.2
+		&"triangle":
+			return TAU * k / 3.0 + PI * 0.5
+		_:
+			return float(int(run.facing)) * TAU / 8.0
+
+
+## The cuts made so far: [angle, tick it was made (from the run's start)].
+func _cuts(run: Dictionary) -> Array:
+	var out := []
+	var a: ActionData = run.action
+	var since := int(run.at) - a.startup
+	match kind(run):
+		&"star":
+			var made := STAR_CUTS if part(run) > 0 or ended(run) else clampi(since / maxi(a.rehit_interval, 1) + 1, 0, STAR_CUTS)
+			for k in made:
+				out.append(k)
+		&"triangle":
+			var made := part(run) + (1 if since >= 0 else 0)
+			if ended(run):
+				made = 3
+			for k in mini(made, 3):
+				out.append(k)
+		&"contract":
+			if since >= 0 or ended(run):
+				out.append(0)
+	return out
+
+
+func _cut_line(run: Dictionary, k: int, prey: Vector2) -> Array:
+	var c := chest(prey)
+	match kind(run):
+		&"triangle":
+			var p1 := c + Vector2.from_angle(_cut_angle(run, k)) * TRIANGLE * Vector2(1.0, ArenaView.Y_SCALE)
+			var p2 := c + Vector2.from_angle(_cut_angle(run, k + 1)) * TRIANGLE * Vector2(1.0, ArenaView.Y_SCALE)
+			return [p1 + (p1 - p2) * 0.25, p2 + (p2 - p1) * 0.25]
+		&"contract":
+			var d := ground(Vector2.ZERO, sim_dir(int(run.facing))).normalized()
+			return [c - d * CUT_HALF * 1.8, c + d * CUT_HALF * 1.8]
+		_:
+			var d := Vector2.from_angle(_cut_angle(run, k))
+			return [c - d * CUT_HALF, c + d * CUT_HALF]
+
+
+func draw_air(run: Dictionary, al: float) -> void:
+	var colors: Array = run.colors
+	var prey := prey_feet(run)
+	var a: ActionData = run.action
+	var at := int(run.at)
+	var t := run_tick(run)
+	var since := at - a.startup
+	var end_fade := (1.0 - clampf(float(since_end(run)) / 30.0, 0.0, 1.0)) if ended(run) else 1.0
+	# The cuts: bright as they are made, then a thin scar hanging a while.
+	var cuts := _cuts(run)
+	for k in cuts:
+		var ln := _cut_line(run, k, prey)
+		var made := _made_tick(run, k)
+		var fresh := 1.0 - clampf(float(t - made) / CUT_BRIGHT, 0.0, 1.0)
+		var w := CUT_WIDTH * (0.4 + 0.6 * fresh)
+		band_line(ln[0], ln[1], Color(colors[0], al * end_fade * (0.5 + 0.5 * fresh)), w, 3.0, 0.8)
+		if fresh > 0.0:
+			band_line(ln[0], ln[1], Color(colors[1], al * fresh), w * 0.4, 0.0, 0.0)
+			knife(ln[1], ((ln[1] as Vector2) - ln[0]).normalized(), 44.0, colors, al * fresh, true)
+	match kind(run):
+		&"star":
+			if part(run) == 1 or (ended(run) and since_end(run) < 20):
+				var lock := ease_out(float(at + 1) / 6.0) if not ended(run) else 1.0
+				_reticle(chest(prey), RETICLE * (1.6 - 0.6 * lock), colors, al * end_fade, lock * PI * 0.25)
+		&"triangle":
+			# Smoke where the hunter vanishes, at the start of each stab.
+			if not ended(run) and at < 4:
+				var key := "%d" % part(run)
+				var smoke: Array = run.smoke
+				if not smoke.any(func(s): return s[0] == key):
+					smoke.append([key, to_screen(run.pos), v.sim.tick])
+			for s in run.smoke:
+				var u := clampf(float(v.sim.tick - int(s[2])) / 24.0, 0.0, 1.0)
+				if u < 1.0:
+					_smoke(s[1], SMOKE * (0.6 + 0.6 * u), colors, al * (1.0 - u), int(s[2]))
+		&"barrage":
+			if part(run) == 0 and not ended(run) and since >= -2:
+				for n in count(THRUSTS):
+					var cycle := fposmod(float(since + n * 2) / 6.0, 1.0)
+					var ang := TAU * noise(n, int(run.seed) + since / 6)
+					var d := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
+					var tip := chest(prey) + d * lerpf(THRUST_FROM, 18.0, ease_in(cycle))
+					streak(tip + d * THRUST_LENGTH * 0.4, -d, THRUST_LENGTH, 7.0, Color(colors[0], 0.6 * al))
+					knife(tip, -d, THRUST_LENGTH * 0.6, colors, al * (1.0 - cycle * 0.5), true)
+			if part(run) == 1 and not ended(run) and since >= 0:
+				var u := clampf(float(since + 1) / 6.0, 0.0, 1.0)
+				var d := ground(Vector2.ZERO, sim_dir(int(run.facing))).normalized()
+				var cut := lune(chest(prey), CUT_HALF * 1.2 * ease_out(u), d.rotated(-0.6), 0.25)
+				v._inked(cut, Color(colors[0], al * (1.0 - u * 0.6)), 3.0)
+		&"contract":
+			_contract(run, prey, colors, al * end_fade, since)
+
+
+## The tick (from the run's start) cut k was made.
+func _made_tick(run: Dictionary, k: int) -> int:
+	match kind(run):
+		&"star":
+			return STAR_START + k * STAR_EVERY
+		&"triangle":
+			return STAR_START + k * STAB_EVERY
+	return CUT_BRIGHT
+
+
+func _reticle(c: Vector2, size: float, colors: Array, al: float, turn: float) -> void:
+	v.draw_set_transform(c, turn, Vector2.ONE)
+	for n in 4:
+		var corner := Vector2.from_angle(PI * 0.25 + PI * 0.5 * n) * size
+		var d1 := Vector2.from_angle(PI * 0.25 + PI * 0.5 * n + PI * 0.75) * size * 0.45
+		var d2 := Vector2.from_angle(PI * 0.25 + PI * 0.5 * n - PI * 0.75) * size * 0.45
+		var br := PackedVector2Array([corner + d1, corner, corner + d2])
+		v.draw_polyline(br, Color(style().ink, 0.8 * al), 9.0)
+		v.draw_polyline(br, Color(colors[0], al), 5.0)
+	v.draw_set_transform(Vector2.ZERO)
+
+
+## A puff of smoke: overlapping ink discs with a rim of the glow, rising.
+func _smoke(at: Vector2, s: float, colors: Array, al: float, seed: int) -> void:
+	for n in SMOKE_PUFFS:
+		var o := Vector2((noise(n, seed) - 0.5) * s * 1.6, -s * 0.6 - noise(n, seed + 1) * s * 0.8)
+		v._inked(_disc(at + o, s * (0.45 + 0.25 * noise(n, seed + 2)), 10), Color(style().ink.lerp(colors[0], 0.25), 0.8 * al), 2.0)
+
+
+## Final Contract: the scroll unrolls over the hunter and its seal is pressed; at the cut the seal flies to
+## the prey and stamps on it.
+func _contract(run: Dictionary, prey: Vector2, colors: Array, al: float, since: int) -> void:
+	var a: ActionData = run.action
+	var me := to_screen(run.origin) - Vector2(0, SCROLL_LIFT)
+	var unroll := ease_out(float(int(run.at) + 1) / a.startup) if not ended(run) else 1.0
+	var scroll_al := al * (1.0 - clampf(float(since) / 14.0, 0.0, 1.0)) if since >= 0 or ended(run) else al
+	if ended(run):
+		scroll_al = 0.0
+	if scroll_al > 0.01:
+		var w := SCROLL_W * 0.5
+		var h := SCROLL_H * unroll * 0.5
+		v._inked(PackedVector2Array([me + Vector2(-w, -h), me + Vector2(w, -h), me + Vector2(w, h), me + Vector2(-w, h)]),
+			Color(style().bone, scroll_al), 2.5)
+		for s in [-1.0, 1.0]:
+			band_line(me + Vector2(-w - 6, h * float(s)), me + Vector2(w + 6, h * float(s)), Color(style().wood_light, scroll_al), 7.0)
+		for n in int(4 * unroll):
+			var y := -h + (n + 1) * SCROLL_H * 0.5 * 2.0 / 5.0
+			v.draw_line(me + Vector2(-w * 0.7, y), me + Vector2(w * (0.7 - 0.25 * (n % 2)), y), Color(style().ink, 0.6 * scroll_al), 2.0)
+	# The seal: pressed on the scroll, then flying to the prey and stamped on its chest.
+	var seal_at := me + Vector2(SCROLL_W * 0.28, SCROLL_H * 0.25)
+	var seal_al := al
+	if since >= 0 or ended(run):
+		var u := clampf(float(since) / 6.0, 0.0, 1.0) if not ended(run) else 1.0
+		seal_at = seal_at.lerp(chest(prey), ease_in(u))
+		seal_al = al * (1.0 if not ended(run) else 1.0 - clampf(float(since_end(run)) / 20.0, 0.0, 1.0))
+	elif unroll < 0.7:
+		return
+	_seal(seal_at, SEAL * (1.0 + 0.4 * float(since >= 0)), colors, seal_al)
+
+
+func _seal(c: Vector2, r: float, colors: Array, al: float, squash := 1.0) -> void:
+	if al <= 0.01:
+		return
+	var pts := PackedVector2Array()
+	for n in 14:
+		var ang := TAU * n / 14.0
+		var rr := r * (1.0 if n % 2 == 0 else 0.88)
+		pts.append(c + Vector2(cos(ang) * rr, sin(ang) * rr * squash))
+	v._inked(pts, Color(colors[0], al), 2.5)
+	if squash == 1.0:
+		v.draw_arc(c, r * 0.6, 0.0, TAU, 16, Color(colors[1], al), 2.0)
+	var x := r * 0.35
+	v.draw_line(c + Vector2(-x, -x * squash), c + Vector2(x, x * squash), Color(colors[1], al), 3.0)
+	v.draw_line(c + Vector2(x, -x * squash), c + Vector2(-x, x * squash), Color(colors[1], al), 3.0)
+
+
+func _floor(run: Dictionary, al: float) -> void:
+	var colors: Array = run.colors
+	var prey := prey_feet(run)
+	var cuts := _cuts(run)
+	match kind(run):
+		&"star":
+			# The star cut into the floor under the prey.
+			for k in cuts:
+				var d := Vector2.from_angle(_cut_angle(run, k))
+				band_line(ground(prey, -d * CUT_HALF * 0.8), ground(prey, d * CUT_HALF * 0.8), Color(colors[0], 0.6 * al), 2.5, 2.5, 0.6)
+		&"triangle":
+			if cuts.size() >= 3 or ended(run):
+				for k in 3:
+					var foot := ground(prey, Vector2.from_angle(_cut_angle(run, k)) * TRIANGLE)
+					shadow(foot, 7.0, al)
+					var lean := (prey - foot).normalized().x * 0.6
+					stuck(foot, lean, 28.0, colors, al, &"needle")
+					v._inked(PackedVector2Array([foot + Vector2(-6, -18).rotated(lean), foot + Vector2(6, -18).rotated(lean),
+						foot + Vector2(0, -22).rotated(lean)]), Color(colors[0], al), 1.5)
+		&"barrage":
+			if part(run) == 1 or ended(run):
+				for n in 16:
+					var d := Vector2.from_angle(TAU * n / 16.0)
+					band_line(ground(prey, d * 50.0), ground(prey, d * 74.0), Color(colors[0], 0.7 * al), 2.5, 2.5, 0.6)
+		&"contract":
+			if ended(run):
+				v.draw_set_transform(prey + Vector2(0, 4), 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+				_seal(Vector2.ZERO, SEAL * 1.8, colors, al * 0.85)
+				v.draw_set_transform(Vector2.ZERO)

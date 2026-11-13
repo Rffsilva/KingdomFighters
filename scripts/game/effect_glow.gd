@@ -140,7 +140,11 @@ func _draw() -> void:
 			var small: bool = ArenaView.impact_rung(im) <= ImpactWeight.RUNG_ENDER
 			var share := 1.0 if small else IMPACT_WHITE_BIG
 			var reach := IMPACT_WHITE_SMALL if small else IMPACT_WHITE_REACH
-			_blob(center, IMPACT_REACH * reach * size, Color.WHITE, IMPACT_FLASH * share * heart)
+			# A staged Skill's hit: its stage owns the peak, so the heart is the Skill's glow, quieter.
+			var staged: bool = im.get("staged", false)
+			var white: Color = (im.colors[0] as Color) if staged and im.has("colors") else Color.WHITE
+			_blob(center, IMPACT_REACH * reach * size, white,
+				IMPACT_FLASH * share * heart * (ImpactFx.STAGED_CORE_ALPHA if staged else 1.0))
 		_blob(ground, IMPACT_REACH * 1.4 * size, colors[0], IMPACT_FLASH * 0.4 * fade, true)
 	for sp in v._sparks:
 		var t := float(sp.age) / ArenaView.SPARK_LIFE

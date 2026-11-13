@@ -437,6 +437,13 @@ def t_staggered():
     return m
 
 
+def t_stunned():
+    # A head ringed by three spinning stars.
+    m = poly([(-9, 10), (-10, 2), (-5, -5), (5, -5), (10, 2), (9, 10), (4, 14), (-4, 14)], LIGHT, 5.0, 0.3)
+    for ang in (-150, -90, -30):
+        cx, cz = polar(0, -8, 17, ang)
+        m += poly([(cx, cz - 6), (cx + 2, cz - 2), (cx + 6, cz), (cx + 2, cz + 2), (cx, cz + 6), (cx - 2, cz + 2), (cx - 6, cz), (cx - 2, cz - 2)], MID, 3.0, 0.0).move(0, 4, 0)
+    return m
 
 
 STATUS_GLYPHS = {name[2:]: fn for name, fn in globals().items() if name.startswith("t_")}

@@ -32,6 +32,7 @@ func _check(ok: bool, what: String) -> void:
 
 func _run() -> void:
 	_test_stop_and_layout()
+	_test_art()
 	await _test_scene()
 	await _test_table()
 	await _test_roll()
@@ -77,6 +78,29 @@ func _menu(script: GDScript, roster: CharacterRoster):
 
 
 # --- The stop ---
+
+## The rendered castle (art/castle/): every piece on the table's one canvas, the goods' and buildings' real icons.
+func _test_art() -> void:
+	var base := CastleArt.texture("table_base")
+	_check(base != null and base.get_size() == CastleArt.TABLE_SIZE * 3.0, "the table's base is on the table canvas")
+	for id in CastleConfig.BUILDINGS:
+		for stage in 4:
+			for entry in CastleArt.ORDER:
+				if entry[0] != str(id):
+					continue
+				var tex := CastleArt.texture(str(entry[1]) % stage)
+				_check(tex != null and tex.get_size() == CastleArt.TABLE_SIZE * 3.0, "%s's look %d is drawn on the same canvas (%s)" % [id, stage, entry[1]])
+		_check(CastleArt.icon(id) != null, "%s has its icon" % id)
+	for key in CastleArt.ANCHORS:
+		_check(CastleArt.texture(key) != null, "the room's %s is drawn" % key)
+	for good in CastleConfig.GOODS:
+		_check(GoodIcons.texture(good) != null, "%s has its icon" % good)
+	_check(GoodIcons.oath() != null, "the oath has its icon")
+	_check(CastleArt.stage_of(0) == 0 and CastleArt.stage_of(3) == 1 and CastleArt.stage_of(7) == 2 and CastleArt.stage_of(8) == 3, "three looks by level")
+	var painter = load("res://scripts/game/throne_room_painter.gd").new(ROOM, load("res://art/style/kingdom.tres"), load("res://scripts/game/arena_view.gd").new())
+	_check(painter.ambient().r > 0.0 and painter.props().size() >= 8, "the painter has its light and props")
+	painter.view.free()
+
 
 func _test_stop_and_layout() -> void:
 	var low := _hero(5)

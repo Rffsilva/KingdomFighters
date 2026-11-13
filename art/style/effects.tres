@@ -1250,6 +1250,11 @@ area_shapes = {
 &"fire_carpet": &"flames",
 &"arcane_tempest": &"vortex"
 }
+reach_shapes = {
+&"staff_unique_hook": &"hook", &"windreaper_unique_hook": &"hook", &"codex_of_ages_unique_hook": &"hook",
+&"staff_ender_breaker": &"wave", &"wand_ender_breaker": &"wave",
+&"litany_scroll_unique_impale": &"lance", &"dawnfist_wraps_unique_impale": &"lance"
+}
 melee_shapes = {
 &"rimeblood_kris_unique_lunge": &"frost_stab",
 &"rimeblood_kris_unique_volley": &"frost_stab",
@@ -1357,7 +1362,7 @@ buff_types = {
 }
 status_types = {
 &"slowed": &"ice", &"rooted": &"nature", &"burning": &"fire", &"poisoned": &"nature",
-&"bleeding": &"rage", &"staggered": &"blunt"
+&"bleeding": &"rage", &"staggered": &"blunt", &"stunned": &"blunt"
 }
 defense_shapes = {
 &"catalyst_guard": &"bubble", &"sunward_seal_guard": &"holy"

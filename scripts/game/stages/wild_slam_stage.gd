@@ -1,0 +1,178 @@
+extends "res://scripts/game/stages/wild_parts.gd"
+## The trophy slams (Bog Quake, Pit Fire, Gate Crusher, Glacier Slam, Mountain Quake, Tomb Crash, Magma Crash,
+## Powder Keg): a boss's floor slam in a player's hands. Through the startup the boss's weapon rises overhead
+## (an axe, a hammer, fists, a bone halberd, a keg) with a ring closing on the floor; on the strike it comes down,
+## cracks run out and the ring of its material stands up out of the floor (mud splashes, flame tongues, iron
+## banded planks, ice spikes, heaved slabs, ribs of bone, glowing lava cracks, barrel staves under a smoke ring),
+## the pieces behind the caster under its body and the rest over it; a decal of the material stays.
+
+const LOOK := &"wild_slam"
+const AFTER_TICKS := 130
+## The weapon overhead: its height over the feet at the top of the wind-up and its size (px).
+const RAISE := 110.0
+const WEAPON := 40.0
+## The weapon comes down onto the strike spot this share of the reach ahead of the caster, and its floor shadow
+## (share of its size, opacity) stays under it while it is up.
+const STRIKE_AHEAD := 0.55
+## The wind-up share after which the weapon drops (the last stretch of the startup), so it is down when the hit lands.
+const DROP_FROM := 0.75
+const WEAPON_SHADOW := 0.7
+const WEAPON_SHADOW_ALPHA := 0.35
+## Pieces standing in the ring, their height and width (px), the ring they stand on (times the reach).
+const PIECES := 12
+const PIECE_H := 46.0
+const PIECE_W := 22.0
+const PIECE_RING := 0.75
+## Ticks the pieces take to stand and how long they hold before sinking.
+const RISE_TICKS := 6
+const HOLD_TICKS := 30
+
+
+func after_ticks() -> int:
+	return AFTER_TICKS
+
+
+func _reach(run: Dictionary) -> float:
+	return maxf(float(run.reach), 90.0)
+
+
+func _since(run: Dictionary) -> int:
+	var a: ActionData = run.action
+	return since_active(run) if int(run.ended) < 0 else a.active + a.recovery + since_end(run)
+
+
+func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
+	var colors: Array = run.colors
+	var reach := _reach(run)
+	var since := _since(run)
+	var m := mode(run)
+	if since < 0:
+		var u := ease_out(startup_share(run))
+		floor_ring(feet, reach * (1.4 - 0.4 * u), Color(colors[0], al * u), 3.0)
+		wash(feet, reach, Color(colors[0], 0.12 * al * u))
+		return
+	var u := clampf(float(since) / 18.0, 0.0, 1.0)
+	wash(feet, reach, Color(colors[0], 0.2 * al * (1.0 - u * 0.5)))
+	floor_ring(feet, reach * 1.3 * ease_out(u), Color(colors[0], al * (1.0 - u)), 6.0)
+	cracks(feet, reach, 8, int(run.seed), colors[1] if m == &"magma" or m == &"hellfire" else colors[0], al,
+		ease_out(minf(u * 2.5, 1.0)))
+	if m == &"keg":
+		floor_ring(feet, reach * 0.9 * ease_out(u), Color(style().ink, 0.5 * al * (1.0 - u)), 14.0)
+	if since == 0:
+		light(feet, reach * 2.0, colors[0])
+	_pieces(run, feet, al, false)
+
+
+func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
+	_pieces(run, feet, al, true)
+
+
+func draw_air(run: Dictionary, al: float) -> void:
+	_weapon(run, to_screen(run.pos), al)
+
+
+## The pieces of the material standing in their ring: those behind the caster under it, the rest over.
+func _pieces(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
+	var since := _since(run)
+	if since < 0 or int(run.ended) >= 0:
+		return
+	var colors: Array = run.colors
+	var g := grand(run)
+	var reach := _reach(run)
+	var up := ease_out(clampf(float(since + 1) / RISE_TICKS, 0.0, 1.0)) * (1.0 - clampf(float(since - HOLD_TICKS) / 12.0, 0.0, 1.0))
+	if up <= 0.01:
+		return
+	var m := mode(run)
+	for k in count(PIECES):
+		var ang := TAU * (k + 0.3 * noise(k, int(run.seed))) / PIECES
+		var r := reach * PIECE_RING * (0.85 + 0.3 * noise(k, 11))
+		var foot := ground(feet, Vector2.from_angle(ang) * r)
+		if in_front(foot, feet) != front:
+			continue
+		var h := PIECE_H * g * up * (0.75 + 0.5 * noise(k, 13))
+		var w := PIECE_W * g
+		var lean := cos(ang) * 12.0
+		match m:
+			&"mud":
+				v._facet(foot - Vector2(0, h * 0.5), w * 0.6 * up, Color(style().dirt, al))
+				v._facet(foot - Vector2(lean, h), w * 0.35 * up, Color(colors[0].darkened(0.3), al))
+			&"hellfire", &"keg":
+				v._draw_flame(foot, h * 1.2, colors, al, int(run.seed) + k + tick() / 3)
+				if m == &"keg" and k % 2 == 0:
+					slab(foot, w * 0.5, h * 0.8, ang * 0.3, style().wood, al)
+			&"gate":
+				slab(foot, w * 0.8, h * 1.1, cos(ang) * 0.4, style().wood, al)
+				v.draw_line(foot - Vector2(w * 0.4, h * 0.5), foot + Vector2(w * 0.4, -h * 0.45), Color(style().iron, al), 3.0)
+			&"frost":
+				crystal(foot, h * 1.3, w, colors, al, lean)
+			&"stone":
+				slab(foot, w * 1.3, h, cos(ang) * 0.5, style().stone_light, al)
+			&"bone":
+				bone_spike(foot, h * 1.3, w * 0.7, al, lean * 2.0)
+			&"magma":
+				spike(foot, h * 0.8, w, style().stone, al, lean)
+				v._facet(foot - Vector2(lean * 0.5, h * 0.4), w * 0.25, Color(colors[1], al))
+			_:
+				spike(foot, h, w, colors[0], al, lean)
+
+
+## The boss's weapon raised overhead through the startup, brought down on the strike.
+func _weapon(run: Dictionary, feet: Vector2, al: float) -> void:
+	var since := _since(run)
+	if since > 8 or int(run.ended) >= 0:
+		return
+	var colors: Array = run.colors
+	var g := grand(run)
+	var s := 1.0 if screen_dir(int(run.facing)).x >= 0.0 else -1.0
+	var wind := startup_share(run)
+	var lift := ease_out(wind) * (1.0 - clampf((wind - DROP_FROM) / (1.0 - DROP_FROM), 0.0, 1.0)) if since < 0 else 0.0
+	var fade := al * (1.0 - clampf(float(since - 4) / 4.0, 0.0, 1.0))
+	var size := WEAPON * g
+	# Raised over the caster, then brought down onto the spot it strikes (not hanging at the caster's chest).
+	var strike := ground(feet, screen_dir(int(run.facing)) * _reach(run) * STRIKE_AHEAD)
+	var raised := feet - Vector2(0, 40.0 + RAISE * g)
+	var c := strike.lerp(raised, lift) - Vector2(0, size * 0.5 * (1.0 - lift))
+	contact_shadow(strike.lerp(feet, lift), size * WEAPON_SHADOW, fade * WEAPON_SHADOW_ALPHA / CONTACT_SHADOW_ALPHA)
+	match StringName(variant(run).get("weapon", "fists")):
+		&"axe":
+			band_line(c + Vector2(0, size), c - Vector2(0, size * 0.6), Color(style().wood, fade), 6.0)
+			v._inked(lune(c - Vector2(s * size * 0.1, size * 0.5), size * 0.6, Vector2(s, 0), 0.4), Color(colors[0], fade), 3.0)
+		&"hammer":
+			band_line(c + Vector2(0, size), c - Vector2(0, size * 0.5), Color(style().wood, fade), 6.0)
+			v._inked(PackedVector2Array([c + Vector2(-size * 0.6, -size * 0.9), c + Vector2(size * 0.6, -size * 0.9),
+				c + Vector2(size * 0.6, -size * 0.35), c + Vector2(-size * 0.6, -size * 0.35)]), Color(style().iron.lerp(colors[0], 0.3), fade), 3.0)
+		&"halberd":
+			band_line(c + Vector2(0, size * 1.2), c - Vector2(0, size), Color(style().bone, fade), 5.0)
+			v._inked(lune(c - Vector2(-s * size * 0.2, size * 0.7), size * 0.55, Vector2(-s, 0), 0.35), Color(style().bone, fade), 3.0)
+		&"keg":
+			var pts := PackedVector2Array([c + Vector2(-size * 0.5, -size * 0.6), c + Vector2(size * 0.5, -size * 0.6),
+				c + Vector2(size * 0.6, 0), c + Vector2(size * 0.5, size * 0.6), c + Vector2(-size * 0.5, size * 0.6), c + Vector2(-size * 0.6, 0)])
+			v._inked(pts, Color(style().wood, fade), 3.0)
+			for k in 2:
+				var y := size * (-0.3 + 0.6 * k)
+				v.draw_line(c + Vector2(-size * 0.55, y), c + Vector2(size * 0.55, y), Color(style().iron, fade), 3.0)
+			v._draw_flame(c - Vector2(0, size * 0.6), 16.0, colors, fade, tick())
+		_:
+			fist(c + Vector2(-size * 0.4, 0), size * 0.8, Vector2.DOWN, colors[0], fade)
+			fist(c + Vector2(size * 0.4, 0), size * 0.8, Vector2.DOWN, colors[0], fade)
+
+
+func draw_after_floor(run: Dictionary, al: float) -> void:
+	var colors: Array = run.colors
+	var g := grand(run)
+	var feet := to_screen(run.origin)
+	var reach := _reach(run)
+	var m := mode(run)
+	var tone: Color = style().dirt if m == &"mud" else (colors[0] as Color).darkened(0.5)
+	cracks(feet, reach * 0.8, 7, int(run.seed), tone, al * 0.6)
+	for k in 6:
+		var at := ground(feet, Vector2.from_angle(TAU * noise(k, int(run.seed) + 41)) * reach * 0.6 * noise(k, 43))
+		match m:
+			&"frost":
+				crystal(at, 14.0 * g, 10.0 * g, colors, al * 0.7)
+			&"bone":
+				bone_spike(at, 14.0 * g, 7.0 * g, al * 0.7, 6.0)
+			&"magma", &"hellfire", &"keg":
+				v.draw_colored_polygon(ellipse_pts(at, 10.0 * g, 8), Color(colors[1], 0.5 * al))
+			_:
+				v.draw_colored_polygon(ellipse_pts(at, 9.0 * g, 8), Color(tone, 0.6 * al))

@@ -1,0 +1,280 @@
+extends HuntStage
+## Volleys from the sky onto a zone (Arrow Eclipse, both Arrow Storms, Rain of Spears, Hunt of the Beasts): the
+## caster looses missiles up through its startup while a target closes on the floor; the variant's emblem
+## hangs over the zone (an eclipse blotting a burning sun, a high arc of arrows, a wheel of arrows, javelins
+## hanging point down, a great net), the missiles fall one by one with their shadows tightening below and
+## stand in the floor where they land; the field of shafts stays a moment. The zone follows the volley's
+## projectile (a storm that rains on the nearest enemy moves with it).
+## Spaces: the target and the shadows on the floor (squashed), the shafts standing on it, the emblem and the
+## falling missiles in the air over the zone with its shadow under it.
+
+const LOOK := &"hunt_skyfall"
+const AFTER_TICKS := 220
+## The emblem's height over the zone and its radius by the zone's radius.
+const SKY_HEIGHT := 165.0
+const EMBLEM_SHARE := 0.62
+## Ticks a missile falls, its length; the height it falls from.
+const FALL_TICKS := 9
+const MISSILE_LENGTH := {&"arrow": 46.0, &"javelin": 92.0}
+const FALL_HEIGHT := 240.0
+## Missiles fired up from the caster through the startup.
+const UP_SHOTS := 7
+const UP_LENGTH := 40.0
+## Drops when the variant gives none; the shafts standing after (most).
+const DROPS := 24
+const STUCK_MAX := 40
+## The arc variant: how high its arc of arrows rises.
+const ARC_HEIGHT := 190.0
+## The cloud variant: arrows in its wheel, its turn a tick.
+const WHEEL_ARROWS := 14
+const WHEEL_TURN := 0.06
+## The net variant: cells a side, how high it falls from, ticks it falls.
+const NET_CELLS := 6
+const NET_FALL_HEIGHT := 150.0
+const NET_FALL_TICKS := 14
+
+
+func after_ticks() -> int:
+	return AFTER_TICKS
+
+
+func draw_cap() -> int:
+	return 600
+
+
+func start(run: Dictionary, sim: CombatSim, i: int, f: FighterState) -> void:
+	super(run, sim, i, f)
+	var head: ActionData = run.action
+	var data := head.projectile
+	run.zone = f.pos + Vector2i(sim_dir(f.facing) * float(data.spawn_distance if data else 160) * CombatSim.UNITS_PER_PX)
+	run.zone_r = float(data.radius if data else 100)
+	run.life = data.lifetime if data else 40
+	run.spawn = head.startup
+
+
+## The zone follows the live volley.
+func _zone(run: Dictionary) -> Vector2:
+	var live := shots(run)
+	if not live.is_empty():
+		run.zone = (live[0] as ProjectileState).pos
+	return to_screen(run.zone)
+
+
+func _missile(run: Dictionary) -> StringName:
+	return StringName(variant(run).get("missile", &"arrow"))
+
+
+func _drops(run: Dictionary) -> int:
+	return int(variant(run).get("drops", DROPS))
+
+
+## The tick (from the run's start) drop k lands, spread over the volley's life.
+func _land(run: Dictionary, k: int) -> int:
+	var n := _drops(run)
+	var span := maxi(int(run.life) - 4, 4)
+	return int(run.spawn) + 2 + int(float(k) * span / maxf(n, 1.0)) + int(noise(k, int(run.seed)) * 3.0)
+
+
+func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) -> void:
+	_floor(run, al)
+
+
+func draw_after_floor(run: Dictionary, al: float) -> void:
+	_floor(run, al)
+
+
+func draw_air(run: Dictionary, al: float) -> void:
+	_air(run, al)
+
+
+# --- Drawing ---
+
+func _floor(run: Dictionary, al: float) -> void:
+	var zone := _zone(run)
+	var colors: Array = run.colors
+	var r := float(run.zone_r) * scale_of(run)
+	var t := run_tick(run)
+	var raining := t < int(run.spawn) + int(run.life)
+	var k_name := kind(run)
+	if raining:
+		var p := clampf(float(t + 1) / float(run.spawn), 0.0, 1.0)
+		# The emblem's shadow on the zone, deepening as it comes on.
+		var sky := k_name in [&"eclipse", &"cloud"]
+		wash(zone, r * 1.15, Color(style().ink if sky else colors[0], (0.3 if sky else 0.14) * al * p))
+		# The target: a ring closing in, four ticks pointing at the centre (all on the floor).
+		var close := 1.0 + 0.4 * (1.0 - ease_out(p))
+		floor_arc(zone, r * close, 0.0, TAU, Color(colors[0], 0.9 * al), 3.0)
+		for n in 4:
+			var d := Vector2.from_angle(TAU * n / 4.0 + PI * 0.25)
+			band_line(ground(zone, d * r * close * 1.12), ground(zone, d * r * close * 0.78), Color(colors[1], al), 3.0)
+		if k_name == &"net":
+			_net_floor(run, zone, r, colors, al, t)
+	# The shafts standing where the drops landed.
+	var stuck_n := mini(_drops(run), count(STUCK_MAX))
+	var length: float = MISSILE_LENGTH.get(_missile(run), 46.0) * 0.55
+	for k in stuck_n:
+		if t < _land(run, k):
+			continue
+		var at := scatter(zone, r, run, k)
+		var lean := (noise(k, 17) - 0.5) * 0.7
+		stuck(at, lean, length, colors, al, &"javelin" if _missile(run) == &"javelin" else &"arrow")
+
+
+func _net_floor(run: Dictionary, zone: Vector2, r: float, colors: Array, al: float, t: int) -> void:
+	var u := clampf(float(t - int(run.spawn) + NET_FALL_TICKS) / NET_FALL_TICKS, 0.0, 1.0)
+	if u >= 1.0:
+		net(zone, r * 0.95, NET_CELLS, colors, al, 0.0, noise(int(run.seed), 3) * 0.6)
+	else:
+		shadow(zone, r * 0.9, al, u)
+
+
+func _air(run: Dictionary, al: float) -> void:
+	var zone := _zone(run)
+	var colors: Array = run.colors
+	var r := float(run.zone_r) * scale_of(run)
+	var t := run_tick(run)
+	var spawn := int(run.spawn)
+	var life := int(run.life)
+	var k_name := kind(run)
+	var sky := zone - Vector2(0, SKY_HEIGHT * scale_of(run))
+	# The caster looses its missiles up through the startup (while it still stands there).
+	if t < spawn + 4 and not ended(run):
+		var me := chest(to_screen(run.pos))
+		for n in count(UP_SHOTS):
+			var u := fposmod(float(t) / 6.0 + float(n) / UP_SHOTS, 1.0)
+			var tip := me + Vector2((float(n) - UP_SHOTS * 0.5) * 6.0 * u, -40.0 - 260.0 * u)
+			arrow(tip, Vector2(0.08 * (n - UP_SHOTS * 0.5), -1.0), UP_LENGTH, colors, al * (1.0 - u))
+	var fade := 1.0 - clampf(float(t - spawn - life) / 20.0, 0.0, 1.0)
+	match k_name:
+		&"eclipse":
+			_eclipse(sky, r, colors, al * fade, t, spawn, int(run.seed))
+		&"arc":
+			_arc_volley(run, zone, r, colors, al, t, spawn)
+		&"cloud":
+			_wheel(sky, r, colors, al * fade, t, spawn)
+		&"hang":
+			_hang(run, zone, r, colors, al, t)
+		&"net":
+			_net_air(run, zone, r, colors, al, t, spawn)
+	# The drops fall, their shadows tightening below.
+	if k_name == &"hang":
+		return
+	var missile := _missile(run)
+	var length: float = MISSILE_LENGTH.get(missile, 46.0) * scale_of(run)
+	for k in _drops(run):
+		var land := _land(run, k)
+		var since := t - (land - FALL_TICKS)
+		if since < 0 or since >= FALL_TICKS + 3:
+			continue
+		var at := scatter(zone, r, run, k)
+		if since >= FALL_TICKS:
+			ring(at, 14.0 + 6.0 * (since - FALL_TICKS), colors, al * (1.0 - float(since - FALL_TICKS) / 3.0), 2.5)
+			continue
+		var u := float(since + 1) / FALL_TICKS
+		var height := FALL_HEIGHT * (1.0 - u * u)
+		var slant := Vector2((noise(k, 23) - 0.5) * 0.4, 1.0).normalized()
+		var tip := at - Vector2(0, height) - slant * 0.0
+		shadow(at, 8.0, al, u)
+		streak(tip - slant * length, slant, 60.0, 6.0, Color(colors[0], 0.45 * al))
+		if missile == &"javelin":
+			javelin(tip, slant, length, colors, al)
+		else:
+			arrow(tip, slant, length, colors, al)
+
+
+## A burning sun over the zone that a black disc slides across through the startup; the corona flares.
+func _eclipse(sky: Vector2, r: float, colors: Array, al: float, t: int, spawn: int, seed: int) -> void:
+	if al <= 0.01:
+		return
+	var p := ease_out(float(t + 1) / spawn)
+	var sun := r * EMBLEM_SHARE
+	# The corona: flat flames round the sun, longer once it is covered.
+	var rays := 16
+	for n in rays:
+		var ang := TAU * n / rays + t * 0.01
+		var long := sun * (1.25 + 0.35 * p + 0.15 * noise(n, seed + t / 4))
+		var d := Vector2.from_angle(ang)
+		var s := d.orthogonal()
+		v._inked(PackedVector2Array([sky + d * sun * 0.9 + s * sun * 0.14, sky + d * long, sky + d * sun * 0.9 - s * sun * 0.14]),
+			Color(colors[0], al), 2.0)
+	v._inked(_disc(sky, sun, 28), Color(colors[1], al), 3.0)
+	# The black moon slides over it from the side.
+	var cover := sky + Vector2((1.0 - p) * sun * 1.9, -(1.0 - p) * sun * 0.4)
+	v._inked(_disc(cover, sun * 0.96, 28), Color(style().void_color, al), 3.0)
+	v.draw_arc(cover, sun * 0.96, 0.0, TAU, 32, Color(colors[0], 0.8 * al * p), 2.0)
+
+
+## Arrows lobbed in a high arc from the caster to the zone through the startup, then raining down.
+func _arc_volley(run: Dictionary, zone: Vector2, r: float, colors: Array, al: float, t: int, spawn: int) -> void:
+	var me := chest(to_screen(run.origin))
+	var length := MISSILE_LENGTH[&"arrow"] * scale_of(run)
+	# The arc's path as a dashed line on the way.
+	var p := clampf(float(t + 1) / spawn, 0.0, 1.0)
+	if t < spawn + 12:
+		var dash_al := al * (1.0 if t < spawn else 1.0 - float(t - spawn) / 12.0)
+		for n in 14:
+			var u0 := float(n) / 14.0
+			if u0 > p:
+				break
+			band_line(lob(me, zone, u0, ARC_HEIGHT), lob(me, zone, u0 + 0.035, ARC_HEIGHT), Color(colors[1], dash_al), 3.0)
+	# A sheaf of arrows rides the arc.
+	if t >= 2 and t < spawn + 2:
+		var u := clampf(float(t - 2) / spawn, 0.0, 1.0)
+		for n in count(9):
+			var uu := clampf(u - n * 0.025, 0.0, 1.0)
+			var off := Vector2((noise(n, 31) - 0.5) * r, (noise(n, 33) - 0.5) * 30.0) * uu
+			var at := lob(me, zone, uu, ARC_HEIGHT) + off
+			var dir := lob(me, zone, minf(uu + 0.03, 1.0), ARC_HEIGHT) + off - at
+			arrow(at, dir, length, colors, al)
+			shadow(me.lerp(zone, uu) + Vector2(0, CHEST_LIFT) + off * 0.5, 6.0, al, 0.3)
+
+
+## A wheel of arrows turning over the zone, nocked tail to tip, raining while it lasts.
+func _wheel(sky: Vector2, r: float, colors: Array, al: float, t: int, spawn: int) -> void:
+	if al <= 0.01:
+		return
+	var p := ease_out(float(t + 1) / spawn)
+	var rr := r * EMBLEM_SHARE * (0.5 + 0.5 * p) * 1.2
+	var length := MISSILE_LENGTH[&"arrow"]
+	v._inked(_disc(sky, rr * 0.35, 16, 0.5), Color(style().ink.lerp(colors[0], 0.3), 0.8 * al), 2.0)
+	for n in count(WHEEL_ARROWS):
+		var ang := TAU * n / WHEEL_ARROWS + t * WHEEL_TURN
+		var at := sky + Vector2(cos(ang), sin(ang) * 0.45) * rr
+		var tangent := Vector2(-sin(ang), cos(ang) * 0.45)
+		arrow(at, tangent, length * 0.8, colors, al * (0.6 + 0.4 * (sin(ang) * 0.5 + 0.5)))
+	floor_arc(sky, rr * 1.05, 0.0, TAU, Color(colors[0], 0.6 * al), 2.0)
+
+
+## Javelins hang point down in a ring over the zone through the startup, then drop one each hit.
+func _hang(run: Dictionary, zone: Vector2, r: float, colors: Array, al: float, t: int) -> void:
+	var n_drops := _drops(run)
+	var length: float = MISSILE_LENGTH[&"javelin"] * scale_of(run)
+	var p := ease_out(float(t + 1) / int(run.spawn))
+	for k in n_drops:
+		var at := ground(zone, Vector2.from_angle(TAU * k / n_drops + 0.4) * r * 0.62)
+		var land := _land(run, k)
+		var since := t - (land - FALL_TICKS)
+		var down := Vector2(0.0, 1.0)
+		if since < 0:
+			var hang_y := FALL_HEIGHT * 0.85 + 10.0 * sin(t * 0.15 + k)
+			shadow(at, 10.0, al * p, 0.2)
+			javelin(at - Vector2(0, hang_y) + down * length * 0.5 * p, down, length, colors, al * p)
+		elif since < FALL_TICKS:
+			var u := float(since + 1) / FALL_TICKS
+			var tip := at - Vector2(0, FALL_HEIGHT * 0.85 * (1.0 - u * u))
+			shadow(at, 12.0, al, u)
+			streak(tip - down * length, down, 70.0, 7.0, Color(colors[0], 0.5 * al))
+			javelin(tip, down, length, colors, al)
+		elif since < FALL_TICKS + 6:
+			ring(at, 18.0 + 8.0 * (since - FALL_TICKS), colors, al * (1.0 - float(since - FALL_TICKS) / 6.0), 3.0)
+
+
+## The great net: thrown up over the zone through the startup, it falls and lands (the floor half draws it
+## lying); javelins come in from its edges.
+func _net_air(run: Dictionary, zone: Vector2, r: float, colors: Array, al: float, t: int, spawn: int) -> void:
+	var u := clampf(float(t - spawn + NET_FALL_TICKS) / NET_FALL_TICKS, 0.0, 1.0)
+	if u < 1.0 and t >= 2:
+		var rise := clampf(float(t) / maxf(spawn - NET_FALL_TICKS, 1.0), 0.0, 1.0)
+		var h := NET_FALL_HEIGHT * (rise if u <= 0.0 else 1.0 - u * u)
+		var c := zone - Vector2(0, h)
+		net(c, r * (0.5 + 0.45 * maxf(u, rise * 0.6)), NET_CELLS, colors, al, -18.0 * (1.0 - u), noise(int(run.seed), 3) * 0.6)

@@ -1,0 +1,132 @@
+extends ArcaneStage
+## The arcane clocks (Frozen Hour, Stop the Clock): a clock face is laid on the floor over the field, squashed
+## with it. Frozen Hour: the dial is black ice, its hands frozen still; at the peak ice crystals snap up round
+## the rim (standing on the floor, each with its shadow, the ones behind the caster under it) and cracks run
+## out over the field; the cracks stay. Stop the Clock: a bright dial whose hands race backward through the
+## startup and stop dead at the peak with a ring of shock; a great page turns back in the air over it, its
+## shadow on the dial; the dial fades in the after.
+## Variant keys: kind (ice, page).
+
+const LOOK := &"arcane_clock"
+const AFTER_TICKS := 110
+## The dial's radius when the zone has none; the hands' turns a tick racing back.
+const DIAL_RADIUS := 150.0
+const HAND_RACE := 0.45
+## Frozen Hour: crystals round the rim, their height, cracks and their reach (times the radius).
+const CRYSTALS := 12
+const CRYSTAL_HEIGHT := 46.0
+const CRYSTAL_RISE := 6
+const CRACKS := 9
+const CRACK_REACH := 1.25
+## Stop the Clock: the page in the air (height, size), the shock ring's ticks.
+const PAGE_HEIGHT := 150.0
+const PAGE_SIZE := 70.0
+const SHOCK_TICKS := 16
+
+
+func after_ticks() -> int:
+	return AFTER_TICKS
+
+
+func _ice(run: Dictionary) -> bool:
+	return StringName(vk(run, "kind", &"ice")) == &"ice"
+
+
+func _r(run: Dictionary) -> float:
+	return zone_radius(run, DIAL_RADIUS)
+
+
+func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
+	var c := zone_screen(run)
+	var a: ActionData = run.action
+	var at := int(run.at)
+	var r := _r(run) * ease_out(startup_share(run))
+	var colors: Array = run.colors
+	if _ice(run):
+		v.draw_set_transform(c, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+		v.draw_circle(Vector2.ZERO, r, Color(style().void_color, 0.55 * al))
+		v.draw_set_transform(Vector2.ZERO)
+		dial(c, r, PI * 0.33, -PI * 0.2, colors, al)
+		if at >= a.startup:
+			_cracks(run, c, al, clampf(float(at - a.startup + 1) / 8.0, 0.0, 1.0))
+		_crystals(run, c, feet, al, true)
+	else:
+		wash(c, r, Color(colors[0], 0.18 * al))
+		var stop := float(mini(at, a.startup))
+		var hour := -stop * HAND_RACE * 0.25
+		var minute := -stop * HAND_RACE
+		dial(c, r, hour, minute, colors, al, 5.0)
+		var since := at - a.startup
+		if since >= 0 and since < SHOCK_TICKS:
+			var u := float(since) / SHOCK_TICKS
+			ring(c, r * (1.0 + 0.4 * ease_out(u)), colors, al * (1.0 - u), 4.0)
+			if since == 0:
+				light(c, r * 1.6, colors[0])
+
+
+func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
+	if _ice(run):
+		_crystals(run, zone_screen(run), feet, al, false)
+
+
+func draw_after_floor(run: Dictionary, al: float) -> void:
+	var c := zone_screen(run)
+	if _ice(run):
+		_cracks(run, c, al, 1.0)
+	else:
+		dial(c, _r(run), 0.0, 0.0, run.colors, al * 0.6, 3.0)
+
+
+func draw_air(run: Dictionary, al: float) -> void:
+	if _ice(run) or int(run.ended) >= 0:
+		return
+	# The page of time turns back over the dial: it swings from right to left, upright, its shadow below.
+	var c := zone_screen(run)
+	var a: ActionData = run.action
+	var u := clampf(float(int(run.at) + 1) / float(a.startup + 6), 0.0, 1.0)
+	var spine := c - Vector2(0, PAGE_HEIGHT)
+	var w := PAGE_SIZE * cos(PI * u)
+	var h := PAGE_SIZE * 1.3
+	shadow(c, PAGE_SIZE * 0.8, al * 0.8)
+	var pg := PackedVector2Array([spine + Vector2(0, -h * 0.5), spine + Vector2(w, -h * 0.5 - 10.0 * sin(PI * u)),
+		spine + Vector2(w, h * 0.5 - 10.0 * sin(PI * u)), spine + Vector2(0, h * 0.5)])
+	inked(pg, Color(style().bone, al), 3.0)
+	for n in 4:
+		var y := -h * 0.3 + h * 0.2 * n
+		v.draw_line(spine + Vector2(w * 0.15, y), spine + Vector2(w * 0.8, y - 6.0 * sin(PI * u)), Color(run.colors[0], al), 2.0)
+	band_line(spine + Vector2(0, -h * 0.55), spine + Vector2(0, h * 0.55), Color(run.colors[0], al), 4.0)
+
+
+## Ice crystals snapping up round the rim at the peak, standing on the floor; back ones under the caster.
+func _crystals(run: Dictionary, c: Vector2, feet: Vector2, al: float, back: bool) -> void:
+	var a: ActionData = run.action
+	var since := int(run.at) - a.startup
+	if since < 0:
+		return
+	var up := ease_out(float(since + 1) / CRYSTAL_RISE)
+	var r := _r(run)
+	for k in count(CRYSTALS):
+		var d := Vector2.from_angle(TAU * k / count(CRYSTALS) + 0.13)
+		var foot := ground(c, d * r * (0.95 + 0.1 * noise(k, 71)))
+		if behind(foot, feet) != back:
+			continue
+		var h := CRYSTAL_HEIGHT * up * (0.7 + 0.6 * noise(k, 73))
+		var w := h * 0.28
+		shadow(foot, w * 1.4, al)
+		var lean := (noise(k, 75) - 0.5) * w
+		var shard := PackedVector2Array([foot + Vector2(-w, 0), foot + Vector2(lean, -h), foot + Vector2(w, 0),
+			foot + Vector2(w * 0.3, w * 0.25)])
+		inked(shard, Color(run.colors[0], al), 2.5)
+		v.draw_line(foot + Vector2(-w * 0.2, -2), foot + Vector2(lean * 0.8, -h * 0.85), Color(run.colors[1], al), 2.0)
+
+
+## Cracks of ice running out over the floor from the dial's centre (u 0 to 1 how far they have run).
+func _cracks(run: Dictionary, c: Vector2, al: float, u: float) -> void:
+	var r := _r(run) * CRACK_REACH * u
+	for k in CRACKS:
+		var ang := TAU * (k + noise(int(run.seed), k) * 0.7) / CRACKS
+		var pts := PackedVector2Array([c])
+		for n in 4:
+			var jag := ang + (noise(k, n + 80) - 0.5) * 0.6
+			pts.append(ground(c, Vector2.from_angle(jag) * r * (n + 1) / 4.0))
+		band_polyline(pts, Color(run.colors[1], 0.9 * al), 2.0, 2.5, 0.8)

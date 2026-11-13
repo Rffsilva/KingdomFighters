@@ -141,6 +141,11 @@ var _quest_ticks := 0
 ## The Kingdom tour under way (the Helper's fourth level): the stop being walked to.
 var tour_active := false
 var tour_index := 0
+## The tour as a side panel that pauses nothing (`TourHint`): where the room can't
+## pause (the Online courtyard) the tour is walked with it instead of cards.
+var tour_hint_mode := false
+var tour_hint_on := false
+var tour_hint: TourHint
 var _tour_done := false
 ## What the tour card open now is: a &"stop", the &"welcome" or the &"finish" card.
 var _card_kind := &"stop"
@@ -264,6 +269,9 @@ func _ready() -> void:
 	tour_card.continued.connect(_on_tour_card)
 	tour_card.skipped.connect(_on_tour_skipped)
 	layer.add_child(tour_card)
+	tour_hint = TourHint.new()
+	tour_hint.skipped.connect(skip_hint_tour)
+	add_child(tour_hint)
 	trainer_button = Button.new()
 	trainer_button.text = "Level up!  Take me to the Trainer"
 	trainer_button.focus_mode = Control.FOCUS_NONE
@@ -502,6 +510,8 @@ func _physics_process(_delta: float) -> void:
 			return
 	if tour_active and not _menu_up():
 		_tour_check()
+	if tour_hint_mode:
+		_tour_hint_tick()
 	# The pen can be stepped a frame at a time (the Training pen page); nothing else stops.
 	var held: bool = in_pen and pen_options != null and pen_options.frame_by_frame and not state.step_frame.pressed
 	if not held:
@@ -760,6 +770,10 @@ func tour_offered() -> KingdomTour:
 ## Starts the tour at the first stop not finished, and closes the Helper. A
 ## tour with nothing finished yet opens on the welcome card.
 func start_tour() -> void:
+	if tour_hint_mode:
+		helper.close()
+		start_hint_tour()
+		return
 	tour_index = TOUR.first_unfinished(KingdomTour.read_done())
 	_skip_closed_stops()
 	if tour_index >= TOUR.stops.size():
@@ -781,6 +795,9 @@ func _offer_tour() -> void:
 	if tour_card.is_open() or _menu_up():
 		return
 	KingdomTour.mark_offered()
+	if tour_hint_mode:
+		start_hint_tour()
+		return
 	_show_welcome()
 
 
@@ -788,6 +805,61 @@ func _offer_tour() -> void:
 func _skip_closed_stops() -> void:
 	while tour_index < TOUR.stops.size() and closed_reason(TOUR.stops[tour_index].spot) != "":
 		tour_index += 1
+
+
+## The panel tour (`tour_hint_mode`): starts at the first stop not finished and
+## walks on as the player reaches each stop; nothing pauses and no card opens.
+func start_hint_tour() -> void:
+	tour_index = TOUR.first_unfinished(KingdomTour.read_done())
+	_skip_closed_stops()
+	if tour_index >= TOUR.stops.size():
+		tour_index = 0
+		_skip_closed_stops()
+	if tour_index >= TOUR.stops.size():
+		return
+	tour_active = false
+	tour_hint_on = true
+	_show_hint_stop()
+
+
+## Skip: the panel goes. What was reached stays finished.
+func skip_hint_tour() -> void:
+	if not tour_hint_on:
+		return
+	tour_hint_on = false
+	tour_hint.hide_panel()
+	_say("Tour skipped. The Helper takes you round again whenever you like.")
+	message_ticks = MESSAGE_TICKS * 2
+
+
+func _show_hint_stop() -> void:
+	var stop: TourStop = TOUR.stops[tour_index]
+	var emblem := QuestIcons.spot_texture(stop.spot)
+	if emblem == null:
+		emblem = ItemIcons.menu_texture(&"kingdom")
+	tour_hint.show_stop(tour_index + 1, TOUR.stops.size(), emblem, stop.title, stop.hint if stop.hint != "" else stop.instruction)
+
+
+## One tick of the panel tour: reaching the stop finishes it and asks for the next.
+func _tour_hint_tick() -> void:
+	tour_hint.tick()
+	if not tour_hint_on:
+		return
+	if (in_pen and TOUR.stops[tour_index].spot != &"pen") or _menu_up():
+		tour_hint.visible = false
+		return
+	tour_hint.visible = true
+	var stop: TourStop = TOUR.stops[tour_index]
+	if tour_reached(stop):
+		KingdomTour.mark_done(stop.id)
+		tour_index += 1
+		_skip_closed_stops()
+		if tour_index >= TOUR.stops.size():
+			tour_hint_on = false
+			tour_hint.show_done(KingdomTour.FINISH_TITLE, "Open your Quests (Esc) for what to do next.")
+			return
+		_show_hint_stop()
+	tour_hint.point(Vector2(feet()), Vector2(tour_target().get_center()))
 
 
 func _show_welcome() -> void:
@@ -909,7 +981,7 @@ func spot_area(id: StringName) -> Rect2i:
 ## else the tracked quest's stop (`QuestGuide`); "" with Hints off, in the pen,
 ## during the tour (it has its own arrow), and once the player stands there.
 func guide_spot() -> StringName:
-	if tour_active or in_pen or character == null or not ViewSettings.hints_enabled():
+	if tour_active or tour_hint_on or in_pen or character == null or not ViewSettings.hints_enabled():
 		return &""
 	var target := &"trainer" if character.has_pending() else QuestGuide.spot_for(character)
 	if target == &"" or spot.get("id", &"") == target:
@@ -1114,6 +1186,7 @@ func _pay_goods_cart() -> void:
 	var cart := KingdomDues.cart_of(_loot_queue)
 	if cart.is_empty():
 		return
+	SoundPlayer.sfx(&"castle_goods")
 	var code := _bank_kingdom()
 	if code == "":
 		var account := AccountStore.load_saved(account_path)
@@ -1248,6 +1321,11 @@ func check_quests() -> void:
 		var book_tip := Tips.take(&"skill_book")
 		if book_tip != "":
 			_say(book_tip)
+			message_ticks = MESSAGE_TICKS * 2
+	if ThroneRoomLayout.available() and StopReveal.is_open(&"throne", character):
+		var door_tip := Tips.take(&"throne_door")
+		if door_tip != "":
+			_say(door_tip)
 			message_ticks = MESSAGE_TICKS * 2
 	if character.has_pending():
 		var tip := Tips.take(&"level_waiting")
@@ -1420,6 +1498,8 @@ func _draw_overlay() -> void:
 		if _quest_lines != "":
 			_overlay.draw_string(_font, Vector2(340, 58), _quest_lines, HORIZONTAL_ALIGNMENT_LEFT, 640, 14,
 				Color(STYLE.bone, 0.8))
+	if tour_hint_on and not in_pen:
+		_draw_pointer(tour_target())
 	if tour_active and not in_pen:
 		_draw_tour()
 	else:

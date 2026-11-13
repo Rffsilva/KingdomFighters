@@ -44,8 +44,8 @@ func test_the_combo_cone_is_22_degrees() -> void:
 ## ones, more for long ones), no hit more than 150: hitbox plus step-in. An
 ## area's radius is 1 body length past the body. Off hands have no attacks to
 ## speak of and are skipped, as are the weapons that keep a ranged Combo: the
-## soldiers' bows (enemy archers) and the throwing weapons without a Unique.
-const RANGED_COMBOS := ["bone_bow", "scrap_bow", "orc_hornbow", "troll_stakebow", "demon_hellbow", "drake_recurve"]
+## soldiers' bows (enemy archers and the Kingdom army's longbow) and the throwing weapons without a Unique.
+const RANGED_COMBOS := ["bone_bow", "scrap_bow", "orc_hornbow", "troll_stakebow", "demon_hellbow", "drake_recurve", "kingdom_longbow"]
 
 
 func test_every_weapon_attack_reaches_its_range() -> void:

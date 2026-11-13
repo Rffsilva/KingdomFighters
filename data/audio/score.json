@@ -840,6 +840,19 @@
    ],
    "tonic": 6
   },
+  "hall": {
+   "land": "",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 4
+  },
   "scrapmoor": {
    "land": "goblin",
    "scale": [

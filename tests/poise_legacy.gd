@@ -14,6 +14,8 @@ static func apply(config: SimConfig) -> void:
 	config.player_poise_max = 1
 	config.rank_poise_max = [1, 1000, 1000000, 1000000000000]
 	config.poise_buff_step = 999
+	# Every hit breaks the bar here: no stun (stun_frames 0 switches it off), so a flinch lasts its own hitstun.
+	config.stun_frames = 0
 
 
 ## The tests of the old heavy attack press Unique (Y) and expect the heavy: with

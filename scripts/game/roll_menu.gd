@@ -6,6 +6,7 @@ extends "res://scripts/game/castle_menu.gd"
 
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
 const TILE := 96
+const OATH_SIZE := 44.0
 
 
 func tab_names() -> Array:
@@ -13,7 +14,7 @@ func tab_names() -> Array:
 
 
 func help_topic_name() -> StringName:
-	return &"kingdom"
+	return &"castle"
 
 
 func _title_text() -> String:
@@ -42,7 +43,17 @@ func _fill_tab() -> Button:
 		var sheet_c: CharacterSheet = c
 		var sworn := sworn_code(sheet_c.name) != ""
 		var tile := ItemTile.of_archetype(archetype_of(sheet_c), "", TILE)
-		tile.icon_view.set_flags(sheet_c.level < CASTLE.sworn_min_level, false, sworn)
+		tile.icon_view.set_flags(sheet_c.level < CASTLE.sworn_min_level, false, false)
+		if sworn:
+			# The oath mark: a red wax seal with a sword across it, in the tile's corner.
+			var seal := TextureRect.new()
+			seal.texture = GoodIcons.oath()
+			seal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			seal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			seal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			seal.size = Vector2(OATH_SIZE, OATH_SIZE)
+			seal.position = Vector2(TILE - OATH_SIZE, TILE - OATH_SIZE)
+			tile.add_child(seal)
 		var line := "%s, level %d: %s" % [sheet_c.name, sheet_c.level,
 			"sworn in. Press to take off the roll" if sworn else ("press to swear in" if sheet_c.level >= CASTLE.sworn_min_level
 			else "reach level %d to swear in" % CASTLE.sworn_min_level)]
