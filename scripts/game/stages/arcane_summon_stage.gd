@@ -16,21 +16,25 @@ const GATE_AHEAD := 90.0
 const GATE_RADIUS := {4: 70.0, 5: 92.0}
 ## A beast emblem's half size by rung, how high it stands over the gate at the end of the startup, how far
 ## apart beasts stand, ticks of the leap, its arc's height and how far it flies with no familiar to go to.
-const BEAST_SIZE := {4: 46.0, 5: 60.0}
+const BEAST_SIZE := {4: 56.0, 5: 72.0}
 const RISE_HEIGHT := 70.0
 const BEAST_SPREAD := 0.95
 const LEAP_TICKS := 24
 const LEAP_ARC := 80.0
 const LEAP_DEFAULT := 220.0
 ## Standing pieces of the gate: trees, lanterns, shelves (heights in px); the moon over the gate.
+## A landed beast: how high its centre stands (share of its size) and how big it stays (share).
+const STAY_LIFT := 0.7
+const STAY_SHARE := 0.8
 const TREE_HEIGHT := 110.0
 const TREES := 6
 const LANTERN_HEIGHT := 70.0
 const LANTERNS := 4
 const SHELF_HEIGHT := 120.0
 const SHELF_WIDTH := 46.0
-const MOON_HEIGHT := 230.0
-const MOON_RADIUS := 34.0
+const MOON_HEIGHT := 200.0
+const MOON_TINT := 0.35
+const MOON_RADIUS := 56.0
 ## The rift: how many jagged points, how deep the jags go.
 const RIFT_POINTS := 14
 const RIFT_JAG := 0.35
@@ -151,7 +155,7 @@ func _floor(run: Dictionary, al: float) -> void:
 				band_polyline(up, Color(style().ink.lerp(colors[1], 0.55), al), 4.0)
 				v.draw_polyline(up, Color(lit_tone(colors[1]), 0.7 * al), 1.5)
 		&"night":
-			floor_pit(c, r, r * ArenaView.Y_SCALE, POOL_DEPTH, style().void_color.lerp(colors[0], 0.25), al)
+			floor_pit(c, r, r * ArenaView.Y_SCALE, POOL_DEPTH, style().void_color.lerp(colors[0], 0.5), al)
 			solid_ring(c, r, 4.0, Color(colors[0], 1.0), al)
 			floor_arc(c, r * 0.7, tick() * 0.02, tick() * 0.02 + PI * 1.2, Color(colors[1], 0.7 * al), 1.5, 2.0)
 		&"rift":
@@ -167,7 +171,7 @@ func _floor(run: Dictionary, al: float) -> void:
 			for q in rift:
 				low.append(q + Vector2(0, RIFT_DEPTH))
 			for part in Geometry2D.intersect_polygons(rift, low):
-				v.draw_colored_polygon(part, Color(style().void_color, 0.95 * al))
+				v.draw_colored_polygon(part, Color(style().void_color.lerp(colors[0], 0.35), 0.8 * al))
 			var lip := rift.duplicate()
 			lip.append(rift[0])
 			v.draw_polyline(lip, Color(colors[0], al), 2.5)
@@ -259,8 +263,13 @@ func _moon(run: Dictionary, al: float) -> void:
 	var spot := c - Vector2(0, MOON_HEIGHT)
 	var r := MOON_RADIUS * (0.6 + 0.4 * o)
 	drop_shadow(c, MOON_HEIGHT, r * 1.2, al)
+	# A beam of moonlight down to the gate.
+	var bw := r * 0.9
+	v.draw_polygon(PackedVector2Array([spot + Vector2(-bw * 0.4, 0), spot + Vector2(bw * 0.4, 0), c + Vector2(bw, 0), c + Vector2(-bw, 0)]),
+		PackedColorArray([Color(style().bone, 0.3 * al), Color(style().bone, 0.3 * al), Color(style().bone, 0.04 * al), Color(style().bone, 0.04 * al)]))
 	facet(spot, r * 1.6, Color(style().bone, 0.18 * al))
-	solid_ball(spot, r, style().bone, al)
+	solid_ball(spot, r, style().bone.lerp(run.colors[0], MOON_TINT), al)
+	solid_ball(spot + Vector2(-r * 0.15, r * 0.1), r * 0.3, style().bone.lerp(run.colors[0], 0.5), al * 0.5, false)
 	solid_ball(spot + Vector2(r * 0.35, -r * 0.1), r * 0.25, style().grace_pale.darkened(0.15), al, false)
 
 
@@ -288,6 +297,17 @@ func _beasts(run: Dictionary, al: float) -> void:
 			continue
 		var u := clampf(float(since_loose) / LEAP_TICKS, 0.0, 1.0)
 		if u >= 1.0:
+			# The summoned beast stands where it landed (on its familiar) for as long as the Skill lasts.
+			if targets.is_empty():
+				continue
+			var land := to_screen(targets[k % targets.size()].pos)
+			var stay := al * _open(run)
+			var lift := size * STAY_LIFT + sin(float(tick()) * 0.2 + k) * 3.0
+			var fx := 1.0 if land.x >= foot.x else -1.0
+			stand(land, func():
+				cast(land, size * 0.5, lift, stay * 0.8)
+				drop_shadow(land, lift, size, stay)
+				beast(kind, land - Vector2(0, lift), size * STAY_SHARE, fx, colors, stay))
 			continue
 		var to := foot + screen_dir(int(run.facing)) * Vector2(1.0, ArenaView.Y_SCALE) * LEAP_DEFAULT
 		if targets.size() > 0:
