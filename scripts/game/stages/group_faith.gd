@@ -22,6 +22,7 @@ const STAGES := {
 	&"faith_sp_burst": preload("res://scripts/game/stages/faith_sp_burst_stage.gd"),
 	&"faith_sp_pillar": preload("res://scripts/game/stages/faith_sp_pillar_stage.gd"),
 	&"faith_sp_zone": preload("res://scripts/game/stages/faith_sp_zone_stage.gd"),
+	&"faith_sp_bolt": preload("res://scripts/game/stages/faith_sp_bolt_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name.
@@ -122,4 +123,13 @@ const SKILLS := {
 	&"pyre_of_faith": &"faith_sp_zone",
 	&"hallowed_embers": &"faith_sp_zone",
 	&"burning_ground": &"faith_sp_zone",
+	&"cathedral_beam": &"faith_sp_bolt",
+	&"chains_of_penance": &"faith_sp_bolt",
+	&"heavens_tether": &"faith_sp_bolt",
+	&"radiant_lance": &"faith_sp_bolt",
+	&"lumen_shard": &"faith_sp_bolt",
+	&"holy_spark": &"faith_sp_bolt",
+	&"ember_censer": &"faith_sp_bolt",
+	&"saffron_ember": &"faith_sp_bolt",
+	&"fireball": &"faith_sp_bolt",
 }
