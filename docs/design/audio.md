@@ -257,6 +257,14 @@ The siege at the castle's gate (`battle.gd`, the Marshal's `marshal.gd`) has sou
 | `siege_final_push` | out of time (`final_push`) | the warlord's horns cut short, a drum roll quickening into the roar |
 | `siege_won`, `siege_lost` | the end (the music ducks `END_DUCK` s) | won: a drum crack and the horns singing the last bar of the family's answer (6 5 4 1), landing on a bare major third, 1.7 s; lost: a deep drum, the choir's D minor sinking a semitone, a low horn dying |
 | `siege_hire` | a soldier hired at the Marshal | coins in a palm, steel slid home, a boot planted |
+| `attack_march` | an attack begins (`Battle.start`), in place of `siege_horn` (2026-11-13) | our low war horn over a drum, then four planted boots and mail; 1.1 s |
+| `attack_ram` | a blow on their gate in an attack (`gate_hit`), at most every `ATTACK_RAM_GAP` ticks | a rope creaking back, the ram's iron head into oak, a deep boom and one crack, no ring; 0.7 s |
+| `attack_taken` | the land is taken, after `siege_gate_break` | the family's call (1 3 5 6 5 3, D F A Bb A F) on low horns over war drums, a long D falling away, a low choir; 2.6 s |
+| `attack_repelled` | the attack fails, in place of `siege_lost` | a low horn falling four semitones, a far drum, and far off the defenders' gate shutting (muffled); 1.7 s |
+| `realm_open` | the realm map opens (`RealmMap.open`), in place of `ui_open` | a heavy map unrolled (leather, parchment), the table knocked, a stone set on its corner; 1.1 s |
+| `realm_move` | the map's cursor moves, in place of `ui_move` | a soft piece set down: a short felted wood knock, quiet; 0.1 s |
+| `realm_collect` | the map's Collect pays gold, in place of `gold_pickup` | a strongbox of coins poured, short knocks of thin metal thinning out on the wood; 0.9 s |
+| `realm_march` | the Attack button is accepted (solo and the party's) | a short drum call: two quick strikes and a heavy one; 0.5 s |
 
 The field's bed is `siege` (`tools/audio/ambience.py`: a low wind, the wall's torches, the enemy host's murmur, far war drums two by two), heard as open ground (`spaces.json`: `field`); the gate, horns, orders, waves and the final push carry into it. The music is `siege` with its fight stem, whatever race comes (the Kingdom's own voices, marcato and cello, never a land's instrument). The bank's size cap went from 9.5 to 10.75 MB for these (about 1.1 MB). Listening files: project files `battles/sound/`.
 

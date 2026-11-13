@@ -15,6 +15,11 @@
   siege_won             the gate held: a crack of drums, the horns sing the close of the family's answer, a bare third
   siege_lost            the gate fell: a deep drum, a choir sinking a semitone, a low horn dying
   siege_hire            a soldier hired at the Marshal: coins in a palm, steel sheathed, boots
+  attack_march          an attack begins: our low war horn, a drum, the army stepping off
+  attack_ram            a ram's blow on their gate (the gate's strength drops)
+  attack_taken          the land is taken: the family's call on low horns and drums
+  attack_repelled       the attack fails: a falling low horn and a far gate shutting
+  realm_open / _move / _collect / _march   the realm map: a map unrolled, a piece set down, a strongbox poured, a drum call
 
 The horns are not the brass the music gave up: a lip buzz through two throat
 formants, rolled off under 1.6 kHz, scooping at most a semitone into the note
@@ -223,6 +228,96 @@ def lib_clink(f, sec=0.1, gain=0.2):
     return dk.resonator(f, sec, ratios=(1.0, 2.31, 3.6), taus=(sec, sec * 0.6, sec * 0.4), drop=0.998) * gain
 
 
+# --- The attack's and the realm map's sounds (2026-11-13): short, low, no bells -------------------------------
+
+def attack_march():
+    """Our war horn and the army stepping off: one long low blast over a drum, then boots in step
+    (four planted thuds, mail shaking). Falls at the end like all the horns."""
+    horn_ = dk.mix(_horn(110.0, 0.8, scoop=0.5, fall=-1.0, top=1400), (_horn(55.0, 0.8, scoop=0.5, fall=-1.0, rasp=0.3) * 0.5, 0, 1))
+    boots = [(dk.mix(dk.body(130 - 6 * k, 70, 0.14, 2.5, tau=0.04), (dk.thud(0.14, 340), 0, 0.8)) * (0.55 + 0.1 * k), 0.4 + 0.19 * k, 1) for k in range(4)]
+    mail = dk.bp(dk.noise(0.6), 1200, 3000) * dk.env_dec(0.6, 0.18, 0.05) * 0.08
+    x = dk.mix((_strike(100, 0.9, 0.4), 0, 1), (horn_, 0.02, 1), *boots, (mail, 0.35, 1))
+    return dk.level(dk.room(x, dk.RT * 0.5, dk.WET * 0.6), -13.0)
+
+
+def attack_ram():
+    """The ram's heavy blow on their gate: a rope creaking back, then the iron head into oak, a deep boom and
+    one crack, timbers shuddering. Deeper and slower than a blade on the gate; no ring."""
+    creak = dk.bp(dk.noise(0.2), 160, 700) * (0.5 + 0.5 * np.sin(2 * np.pi * 14 * dk.t(0.2))) * dk.env_dec(0.2, 0.08, 0.02) * 0.35
+    wood = dk.resonator(140, 0.4, ratios=(1.0, 2.05, 3.1), taus=(0.3, 0.15, 0.07), drop=0.95) * 0.3
+    x = dk.mix((creak, 0, 1), (dk.body(120, 52, 0.55, 5.0, tau=0.14), 0.12, 1.2), (dk.crunch(0.05, 600, 2400, 0.012), 0.12, 0.8),
+               (dk.thud(0.25, 380), 0.12, 1), (dk.sub(62, 38, 0.4) * 0.35, 0.12, 1), (wood, 0.12, 1),
+               (dk.hp(dk.rumble(0.5, 240), 90) * 0.4, 0.13, 1))
+    return dk.level(dk.punch(x), -12.5)
+
+
+def attack_taken():
+    """The land is taken: the family's call (1 3 5 6 5 3, D F A Bb A F) on low horns, heavy drums under it,
+    the last note a long D that falls away. Short, nothing rings on."""
+    step = 0.09
+    notes = [(146.8, 3), (174.6, 3), (220.0, 2), (233.1, 3), (220.0, 3), (174.6, 2)]
+    horns, at = [], 0.05
+    for f, k in notes:
+        d = k * step + 0.03
+        horns.append((_horn(f / 2, d, scoop=0.3, fall=0.0, attack=0.04, top=1500, rasp=0.28), at, 0.9))
+        horns.append((_horn(f / 4, d, scoop=0.3, fall=0.0, attack=0.04, rasp=0.3) * 0.5, at, 1))
+        at += k * step
+    last = _horn(73.4, 1.0, scoop=0.3, fall=-1.5, attack=0.05, top=1300, rasp=0.3)
+    beats = [(_strike(105 if k % 2 == 0 else 90, 0.9 if k % 2 == 0 else 0.6, 0.3), 0.05 + 0.36 * k, 1) for k in range(5)]
+    x = dk.mix(*beats, *horns, (last, at, 1), (_strike(80, 1.0, 0.7), at, 1), (lib._choir((73.4, 110.0, 146.8), 0.8) * 0.35, at, 1))
+    return dk.level(dk.room(x, dk.RT * 0.6, dk.WET * 0.7), -12.5)
+
+
+def attack_repelled():
+    """The attack fails: a low horn falling away, a far drum, and far off the defenders' gate shutting
+    (a dull boom, the bar dropped, muffled by the distance)."""
+    horn_ = dk.mix(_horn(82.4, 1.3, scoop=0.3, fall=-4.0, top=1000, rasp=0.3), (_horn(41.2, 1.3, scoop=0.3, fall=-4.0, rasp=0.3, top=700) * 0.5, 0, 1))
+    gate = dk.lp(dk.mix(dk.body(95, 50, 0.6, 4.0, tau=0.15), (dk.crunch(0.08, 500, 1800, 0.02), 0.02, 0.8), (dk.thud(0.3, 300), 0, 1),
+                        (dk.resonator(130, 0.3, ratios=(1.0, 2.05, 3.1), taus=(0.25, 0.12, 0.06), drop=0.9) * 0.2, 0.02, 1)), 900) * 0.8
+    x = dk.mix((_strike(90, 0.8, 0.6), 0, 1), (horn_, 0.05, 1), (gate, 1.05, 1), (dk.hp(dk.rumble(0.9, 200), 90) * 0.3, 1.05, 1))
+    return dk.level(dk.room(x, dk.RT * 0.8, dk.WET * 0.8), -14.0)
+
+
+def realm_open():
+    """A heavy map unrolled on the table: leather and parchment rolling out, the table's wood knocked as it
+    lies flat, a weight (a stone) set on its corner."""
+    tt = dk.t(0.7)
+    roll = dk.bp(dk.noise(0.7), 300, 2200) * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * tt)) * np.minimum(1, tt / 0.1) * np.exp(-tt / 0.45) * 0.45
+    flap = dk.swish(0.25, 1800, 300, 0.3) * 0.5
+    x = dk.mix((roll, 0, 1), (flap, 0.55, 1), (dk.body(150, 90, 0.2, 2.5, tau=0.05) * 0.7, 0.06, 1), (dk.thud(0.15, 350), 0.06, 0.7),
+               (dk.body(120, 70, 0.3, 3.0, tau=0.08), 0.78, 1), (dk.thud(0.2, 300), 0.78, 0.8),
+               (dk.crunch(0.03, 700, 2200, 0.008) * 0.4, 0.78, 1))
+    return dk.level(dk.room(x, dk.RT * 0.3, dk.WET * 0.4), -17.0)
+
+
+def realm_move():
+    """A soft piece set down on the table: a short wooden knock with felt in it."""
+    x = dk.mix(dk.body(210, 140, 0.12, 2.0, tau=0.03), (dk.thud(0.08, 450) * 0.8, 0, 1), (dk.crunch(0.015, 600, 1800, 0.004) * 0.2, 0, 1))
+    return dk.level(x, -26.0)
+
+
+def realm_collect():
+    """A strongbox of coins poured: the lid knocked up, coins running in a falling stream onto coins,
+    each a short knock of thin metal, a last few settling; the box's wood under them."""
+    rng = np.random.default_rng(23)
+    count = 26
+    coins = []
+    for k in range(count):
+        at = 0.08 + 0.6 * (k / count) ** 0.8 + float(rng.random()) * 0.02
+        f = float(rng.uniform(430, 600)) * (1.0 - 0.2 * k / count)
+        coins.append((lib_clink(f, 0.06, 0.1 + 0.08 * float(rng.random())), at, 1))
+    pour = dk.bp(dk.noise(0.7), 900, 2600) * dk.env_dec(0.7, 0.3, 0.05) * 0.12
+    x = dk.mix((dk.body(160, 90, 0.18, 2.5, tau=0.04) * 0.8, 0, 1), (dk.thud(0.12, 380), 0, 0.8), (pour, 0.05, 1), *coins,
+               (dk.body(130, 80, 0.15, 2.5, tau=0.04) * 0.5, 0.75, 1))
+    return dk.level(dk.room(x, dk.RT * 0.3, dk.WET * 0.4), -16.0)
+
+
+def realm_march():
+    """The Attack button accepted: a short drum call, two quick strikes and a heavy one."""
+    x = dk.mix(_strike(130, 0.6, 0.12), (_strike(130, 0.65, 0.12), 0.09, 1), (_strike(100, 1.0, 0.3), 0.19, 1))
+    return dk.level(dk.room(dk.punch(x), dk.RT * 0.3, dk.WET * 0.4), -15.0)
+
+
 def recipes():
     r = {
         "siege_horn": horn, "siege_horn_enemy": horn_enemy, "siege_gate_hit": gate_hit,
@@ -230,6 +325,8 @@ def recipes():
         "siege_order_push": order_push, "siege_order_hold": order_hold, "siege_order_fall": order_fall,
         "siege_wave": wave, "siege_ally_down": ally_down, "siege_final_push": final_push,
         "siege_won": won, "siege_lost": lost, "siege_hire": hire,
+        "attack_march": attack_march, "attack_ram": attack_ram, "attack_taken": attack_taken, "attack_repelled": attack_repelled,
+        "realm_open": realm_open, "realm_move": realm_move, "realm_collect": realm_collect, "realm_march": realm_march,
     }
     for take in range(2, len(GATE_TAKES) + 1):
         r["siege_gate_hit_%d" % take] = lambda k=take: gate_hit(k)

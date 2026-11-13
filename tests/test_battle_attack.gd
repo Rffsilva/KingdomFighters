@@ -29,6 +29,7 @@ func _run() -> void:
 	_test_defender_leaders_fight()
 	_test_walls_and_tower()
 	_test_battle_game()
+	_test_sounds()
 	await _test_scene()
 	if _failures.is_empty():
 		print("test_battle_attack: all passed")
@@ -255,6 +256,23 @@ const ACCOUNT := "user://test_battle_attack_account.json"
 
 ## The scene: Battle.start_attack plays an attack, the HUD draws, a fallen gate ends it as the land taken and calls
 ## on_done once with the result, the Kingdom's army and treasury untouched; a given-up attack is lost.
+## The attack has its own sounds (view side, in the scene): they are in the bank, the scene plays them for an attack
+## only, and the ram is rate limited more than a defence's gate.
+func _test_sounds() -> void:
+	var bank := SoundBank.load_file()
+	var text := FileAccess.get_file_as_string("res://scripts/game/battle.gd")
+	for n in [&"attack_march", &"attack_ram", &"attack_taken", &"attack_repelled"]:
+		_check(bank != null and bank.has(n), "the bank has %s" % n)
+		_check(text.contains("&\"%s\"" % n), "the siege scene plays %s" % n)
+	_check(text.contains("&\"attack_march\" if attack else &\"siege_horn\""), "an attack opens with its own march, a defence with the horn")
+	_check(text.contains("&\"attack_repelled\" if attack else &\"siege_lost\""), "a failed attack ends with its own sting")
+	_check(Battle.ATTACK_RAM_GAP > Battle.GATE_HIT_GAP, "the ram is rate limited by a variable, slower than a blade on the gate")
+	for n in [&"attack_taken", &"attack_repelled"]:
+		_check(bank.length_seconds(n) < 3.0, "%s is a sting under 3 s" % n)
+	for n in [&"attack_march", &"attack_ram"]:
+		_check(bank.length_seconds(n) < 1.2, "%s is under 1.2 s" % n)
+
+
 func _test_scene() -> void:
 	var results := []
 	for round in 2:
