@@ -21,7 +21,7 @@ const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const PAGE_WIDTH := 560
 const SCREEN_MARGIN := 110
 
-enum Page { BUSY, SIGN_IN, REGISTER, FORGOT, RESET, RECOVER, KEY, LIST, KINGDOM, ACCESS, PASSWORD, DELETE }
+enum Page { BUSY, SIGN_IN, REGISTER, FORGOT, RESET, RECOVER, KEY, LIST, KINGDOM, ACCESS, PASSWORD, DELETE, FEEDBACK }
 
 var server_url := ""
 ## Where the sign-in is kept (tests use their own file).
@@ -128,7 +128,7 @@ func go_back() -> void:
 	match page:
 		Page.KINGDOM:
 			_show_list()
-		Page.ACCESS, Page.PASSWORD, Page.DELETE:
+		Page.ACCESS, Page.PASSWORD, Page.DELETE, Page.FEEDBACK:
 			_show_list()
 		Page.REGISTER, Page.FORGOT:
 			_show_sign_in()
@@ -568,6 +568,8 @@ func _list_page(kingdoms: Array) -> void:
 	var labels := ["Change my password", "Delete my account", "Sign out"]
 	var handlers := [_show_password, _show_delete, _sign_out]
 	if account.get("owner", false):
+		labels.insert(0, "Feedback inbox")
+		handlers.insert(0, _show_feedback)
 		labels.insert(0, "Access to the test")
 		handlers.insert(0, _show_access)
 	if account.get("mail", false) and not account.get("confirmed", true):
@@ -738,6 +740,38 @@ func _access_page(links: Array, accounts: Array) -> void:
 			var doomed: bool = _removing == int(entry.id)
 			var gone := _button("Press again to remove" if doomed else "Remove", func(): _remove_account(entry), row)
 			gone.custom_minimum_size = Vector2(doomed and 220 or 100, 44)
+	_button(UiTheme.back_text(), _show_list)
+	_focus_first()
+
+
+# --- The feedback inbox (the server owner) ---
+
+func _show_feedback() -> void:
+	_busy("Loading...")
+	_request({"op": "feedback_list"}, func(a: Dictionary):
+		if not a.get("ok", false):
+			notice = AccountSession.error_text(str(a.get("error", "")))
+			_show_list()
+			return
+		_feedback_page(a.notes))
+
+
+## The Tutorial's Send feedback notes, newest first: who, when, which lesson, the text. The column scrolls.
+func _feedback_page(notes: Array) -> void:
+	page = Page.FEEDBACK
+	_clear("Feedback inbox")
+	if notes.is_empty():
+		_label("No notes yet. Players send them from the Tutorial's Send feedback button.")
+	else:
+		_label("%d notes, the newest first." % notes.size())
+	for k in range(notes.size() - 1, -1, -1):
+		var n: Dictionary = notes[k]
+		var when := Time.get_datetime_string_from_unix_time(int(n.get("at", 0)), true).left(16)
+		_heading("%s, %s UTC" % [str(n.get("name", "?")), when])
+		var where := str(n.get("where", ""))
+		if where != "":
+			_column.add_child(_caption(where))
+		_label(str(n.get("text", "")))
 	_button(UiTheme.back_text(), _show_list)
 	_focus_first()
 
