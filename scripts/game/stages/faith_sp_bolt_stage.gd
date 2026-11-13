@@ -8,35 +8,35 @@ extends "res://scripts/game/stages/faith_parts.gd"
 ## Perspective: each head flies a little over the floor with its shadow under it (the floor layer).
 
 const LOOK := &"faith_sp_bolt"
-const FLY_TICKS := 8
-const BLAST_TICKS := 22
+const FLY_TICKS := 12
+const BLAST_TICKS := 30
 const AFTER_TICKS := FLY_TICKS + BLAST_TICKS
-const FLY_HEIGHT := 30.0
+const FLY_HEIGHT := 36.0
 const HAND_HEIGHT := 40.0
 const GLINT_RADIUS := 22.0
 const CHEST := 44.0
 const HIP := 32.0
 ## Heads: lance length, shard length, spark size, ember size, fireball size.
-const LANCE := 150.0
-const SHARD := 54.0
-const SPARK := 18.0
-const EMBER := 16.0
-const FIREBALL := 28.0
-const BEAM_WIDTH := 44.0
+const LANCE := 190.0
+const SHARD := 84.0
+const SPARK := 30.0
+const EMBER := 28.0
+const FIREBALL := 34.0
+const BEAM_WIDTH := 64.0
 const ARCHES := 5
 const CHAIN_LINKS := 8
-const LINK_SIZE := 16.0
+const LINK_SIZE := 24.0
 const WRAP_LINKS := 8
 const WRAP_R := 30.0
 const TETHER_HEIGHT := 230.0
 const TETHER_WIDTH := 26.0
 const TRAIL_LEN := 3.0
 ## The projectile's drop shadow width, the beam's arch ring radius.
-const SHADOW_SIZE := 30.0
-const ARCH_R := 20.0
+const SHADOW_SIZE := 40.0
+const ARCH_R := 30.0
 ## The blast: its floor ring reach, the flash ball, flame count and height, ember pieces.
-const BLAST_R := 52.0
-const FLASH_R := 30.0
+const BLAST_R := 64.0
+const FLASH_R := 38.0
 const BLAST_FLAMES := 6
 const BLAST_FLAME_H := 58.0
 const BLAST_SPARKS := 8
@@ -148,6 +148,7 @@ func _head(form: StringName, f: Dictionary, hand: Vector2, at: Vector2, d: Vecto
 		&"chain":
 			chain(hand, at, colors, al, CHAIN_LINKS, LINK_SIZE)
 			_hook(at, d, colors, al)
+			light_pool(at, 40.0, colors[0], al * 0.5)
 		&"tether":
 			_tether(hand, f.end - Vector2(0, HIP) if u >= 1.0 else at, colors, al, u)
 		&"lance":
@@ -156,10 +157,11 @@ func _head(form: StringName, f: Dictionary, hand: Vector2, at: Vector2, d: Vecto
 		&"shard":
 			_shard(at, d, colors, al, k)
 		&"spark":
-			_trail(at, d, colors, al, SPARK * 0.5)
-			sun(at, SPARK, 4, 2.6, colors, al, tick() * 0.2)
+			_trail(at, d, colors, al, SPARK * 0.7)
+			sun(at, SPARK, 6, 2.4, colors, al, tick() * 0.2)
+			halo(at, SPARK * 1.6, colors, al * 0.9, 0.6, 4.0)
 		&"censer":
-			chain(hand, at, colors, al, 6, 7.0)
+			chain(hand, at, colors, al, 6, 12.0)
 			for n in 4:
 				wisp(at - d * (10.0 + n * 14.0), 30.0, colors, al * (1.0 - 0.2 * n), k * 3 + n)
 			_censer(at, colors, al)
@@ -219,8 +221,8 @@ func _beam(a: Vector2, b: Vector2, colors: Array, al: float, w: float) -> void:
 
 
 func _hook(at: Vector2, d: Vector2, colors: Array, al: float) -> void:
-	solid_loop(at + d * 8.0, 16.0, 8.0, d.orthogonal().angle(), 6.0, Color(colors[0], 1.0), al)
-	solid_ball(at, 8.0, Color(colors[1], 1.0), al)
+	solid_loop(at + d * 8.0, 24.0, 12.0, d.orthogonal().angle(), 8.0, Color(colors[0], 1.0), al)
+	solid_ball(at, 12.0, Color(colors[1], 1.0), al)
 
 
 ## Links lashed round the target at hip height, tightening, with a spark at each.
