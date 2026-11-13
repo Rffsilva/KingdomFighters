@@ -41,6 +41,7 @@ var _controls: SettingsPage
 var _controls_box: Control
 var _info_box: Control
 var _pen_box: Control
+var _pen_scroll: ScrollContainer
 var _pen_button: Button
 var _quests_button: Button
 var _info_page: CharacterPage
@@ -241,9 +242,18 @@ func _show_info(show: bool) -> void:
 # --- The Training pen page ---
 
 ## Rows "name  [<] value [>]" for the dummy and the character's limit tests.
-func _build_pen(box: Control) -> void:
+func _build_pen(page: Control) -> void:
+	# The rows scroll (a phone is too short for twelve), Reset and Back stay under them.
+	_pen_scroll = ScrollContainer.new()
+	_pen_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_pen_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	page.add_child(_pen_scroll)
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 8)
+	_pen_scroll.add_child(box)
 	var words := Label.new()
-	words.text = "Limit test the character in the pen: the dummy's behavior, race, unit type (bosses too), weapon, drops and level, frame by frame stepping, endless Stamina and Mana, the Super gauge and the hitboxes. A change starts the pen again."
+	words.text = "Limit test the character. A change starts the pen again."
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(words)
 	_pen_row(box, "Dummy", func(step): pen.behavior = PenOptions.cycle(pen.behavior, step, PenOptions.BEHAVIOR_NAMES.size()),
@@ -268,8 +278,8 @@ func _build_pen(box: Control) -> void:
 		func(): return "On (Step one frame)" if pen.frame_by_frame else "Off")
 	_pen_row(box, "Hitboxes", func(_step): pen.show_hitboxes = not pen.show_hitboxes,
 		func(): return "Shown" if pen.show_hitboxes else "Hidden")
-	_button(box, "Reset the pen", func(): pen_changed.emit())
-	_button(box, UiTheme.back_text(), func(): _show_pen(false))
+	_button(page, "Reset the pen", func(): pen_changed.emit())
+	_button(page, UiTheme.back_text(), func(): _show_pen(false))
 
 
 func _pen_row(box: Control, name_: String, on_step: Callable, text: Callable) -> void:
@@ -278,10 +288,11 @@ func _pen_row(box: Control, name_: String, on_step: Callable, text: Callable) ->
 	box.add_child(row)
 	var name_label := Label.new()
 	name_label.text = name_
-	name_label.custom_minimum_size = Vector2(150, 0)
+	name_label.custom_minimum_size = Vector2(160, 0)
 	row.add_child(name_label)
 	var value := Label.new()
-	value.custom_minimum_size = Vector2(380, 0)
+	value.custom_minimum_size = Vector2(200, 0)
+	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var change := func(step: int):
 		on_step.call(step)
@@ -308,11 +319,12 @@ func _show_pen(show: bool) -> void:
 	_fit()
 	if show:
 		# Refresh the values (the options persist while the courtyard stays open).
-		for row in _pen_box.get_children():
+		var rows := _pen_scroll.get_child(0)
+		for row in rows.get_children():
 			if row is HBoxContainer and pen:
 				var value: Label = row.get_child(2)
 				if value.has_meta("text"):
 					value.text = value.get_meta("text").call()
-		_pen_box.get_child(1).get_child(1).grab_focus()
+		rows.get_child(1).get_child(1).grab_focus()
 	else:
 		_resume.grab_focus()

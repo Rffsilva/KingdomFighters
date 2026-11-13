@@ -38,6 +38,15 @@ const RACE_COUNTS := [100, 500, 1000]
 ## its startup and active frames) at this share of the boss's damage.
 const BIG_DAMAGE_PERCENT := 60
 
+## Values of a trophy that stay as they were first written, though the boss move it copies
+## was retuned later (tools/gen_late_bosses.py gave the boss a longer, sweeping breath and a
+## raised sacrifice): the player's copy keeps its own, so a rerun changes no gameplay
+## number (2026-11-13, generator drift). Trophy id -> property -> value.
+const PINNED := {
+	&"fire_breath_skill": {"active": 20, "reach": 240, "sweep_turns": 0},
+	&"ghost_wail_skill": {"sacrifice_raised_percent": 0},
+}
+
 ## Hand-made names and descriptions of the player's copies, by source move:
 ## [name, what it does in the player's words, and what the eye sees]. A line that
 ## the boss shouts at you ("where the ring shows") never reaches the player.
@@ -261,6 +270,8 @@ func _convert(source: String, is_super: bool, written: Dictionary, bars := 1) ->
 		a.super_cost = 0
 		a.is_gauge_move = false
 		a.poise = mini(a.poise, ActionData.Poise.HEAVY)
+	for key in PINNED.get(a.id, {}):
+		a.set(key, PINNED[a.id][key])
 	# The hit freeze ladder (tools/hitstop_ladder.json): the rung of its cost.
 	a.hitstop = Ladder.freeze(a, Ladder.rung_of(a))
 	var path := (OUT_SUPERS if is_super else OUT_SPECIALS) + String(a.id) + ".tres"

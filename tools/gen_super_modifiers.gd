@@ -15,6 +15,16 @@ const OUT := "res://data/super_modifiers.json"
 ## name without a "text" keeps the shared sentence (which already names the Super).
 const NAMES := "res://data/super_modifier_names.json"
 const COUNT := 6
+## Supers whose modifiers stay as the file has them: their sources changed after the list was
+## written (the Skill look pass moved Shadow Dance's, Harvest of Souls' and Eye of the Storm's
+## element, and Grasping Dead became a shot), and the new kinds change gameplay, so they wait for
+## a decision (docs/todo.md). A rerun keeps the stored list (2026-11-13, generator drift).
+const KEEP_STORED := [
+	"res://data/supers/shadow_dance.tres",
+	"res://data/supers/harvest_of_souls.tres",
+	"res://data/supers/eye_of_the_storm.tres",
+	"res://data/supers/trophies/grave_circle_skill.tres",
+]
 ## The quests of the locked modifiers (section 11's pace: about 10, 20 and
 ## 30 minutes of using that Super).
 const UNLOCKS := [
@@ -44,6 +54,9 @@ func _init() -> void:
 	var names := {}
 	if FileAccess.file_exists(NAMES):
 		names = JSON.parse_string(FileAccess.get_file_as_string(NAMES))
+	var stored := {}
+	if FileAccess.file_exists(OUT):
+		stored = JSON.parse_string(FileAccess.get_file_as_string(OUT))
 	var renamed := 0
 	for a in catalog.supers:
 		if a == null:
@@ -55,12 +68,26 @@ func _init() -> void:
 				m.name = own[m.id].name
 				m.text = own[m.id].get("text", m.text)
 				renamed += 1
-		out[a.resource_path] = list
+		out[a.resource_path] = _ints(stored[a.resource_path]) if a.resource_path in KEEP_STORED and stored.has(a.resource_path) else list
 	var f := FileAccess.open(OUT, FileAccess.WRITE)
 	f.store_string(JSON.stringify(out, "\t", false) + "\n")
 	f.close()
 	print("Wrote %d Supers' modifiers to %s (%d hand named)" % [out.size(), OUT, renamed])
 	quit()
+
+
+## JSON reads every number as a float; the whole ones go back to ints so the file is written as it was.
+static func _ints(v: Variant) -> Variant:
+	if v is float and v == floorf(v):
+		return int(v)
+	if v is Array:
+		return v.map(_ints)
+	if v is Dictionary:
+		var d := {}
+		for k in v:
+			d[k] = _ints(v[k])
+		return d
+	return v
 
 
 static func modifiers(a: ActionData) -> Array:
