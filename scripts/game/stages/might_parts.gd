@@ -246,33 +246,57 @@ const FIST_MASS := 0.34
 const FIST_ARM_H := 1.3
 const FIST_CREASE := 0.22
 
-## A clenched fist as a solid at `c` (its middle), `size` px across: a block (its back lit on top), four knuckle
-## balls along the front edge with creases between them, and the thumb folded across them, or (`thumb_out`)
-## stuck out and hanging down in front. The block stands on the floor point under `c` plus half its height.
+## The block fist's build (share of its size): half width, the back of the hand's top edge and its width at the
+## far edge, the front face's height, the knuckle boxes' width, height and rise, the thumb's reach and thickness,
+## the finger gap, the forearm's half width, top and cuff height, and its side depth.
+const FIST_HALF := 0.5
+const FIST_BACK := 0.34
+const FIST_BACK_FAR := 0.42
+const FIST_FRONT := 0.44
+const FIST_KNUCKLE_W := 0.22
+const FIST_KNUCKLE_H := 0.2
+const FIST_KNUCKLE_UP := 0.07
+const FIST_THUMB_REACH := 0.58
+const FIST_THUMB_T := 0.15
+const FIST_SIDE := 0.16
+const FIST_ARM_HALF := 0.22
+const FIST_ARM_TOP := 1.6
+const FIST_CUFF := 0.5
+const FIST_ARM_SIDE := 0.2
+
+## A box face: `x0..x1`, `y0..y1` (share of `size`) round `c`.
+func _quad(c: Vector2, size: float, x0: float, x1: float, y0: float, y1: float) -> PackedVector2Array:
+	return PackedVector2Array([c + Vector2(x0, y0) * size, c + Vector2(x1, y0) * size, c + Vector2(x1, y1) * size, c + Vector2(x0, y1) * size])
+
+
+## A clenched fist as a low-poly solid at `c` (the top edge of the front face), `size` px across, seen from the
+## camera: the back of the hand a lit top plane, the finger fronts a shaded face under it, four knuckle boxes
+## along the edge and the thumb a box across them (or, `thumb_out`, hanging down in front).
 func fist_block(c: Vector2, size: float, fill: Color, al: float, thumb_out := false) -> void:
 	if al <= 0.01:
 		return
 	var st := style()
-	var h := size * FIST_H
-	var foot := c + Vector2(0, h * 0.5)
-	var front_y := foot.y + size * FIST_D * 0.5 * ArenaView.Y_SCALE - h
-	solid_ball(c + Vector2(0, -h * 0.1), size * FIST_MASS, fill.lightened(0.08), al)
-	solid_ball(c + Vector2(-size * 0.22, -h * 0.05), size * FIST_MASS * 0.8, fill, al)
-	solid_ball(c + Vector2(size * 0.22, -h * 0.05), size * FIST_MASS * 0.8, fill, al)
+	var side := side_vec(size * FIST_SIDE)
+	# The front face: four shaded fingers.
+	var fw := FIST_HALF * 2.0 / 4.0
 	for k in 4:
-		var x := (k - 1.5) * size * FIST_W * 0.25
-		var p := Vector2(c.x + x, front_y + h * 0.55)
-		solid_ball(p, size * FIST_KNUCKLE, fill.lightened(0.15), al)
-		if k > 0:
-			v.draw_line(p + Vector2(-size * FIST_W * 0.125, size * FIST_KNUCKLE * 0.5),
-				p + Vector2(-size * FIST_W * 0.125, size * FIST_CREASE), Color(st.ink, 0.8 * al), INK_FINE)
-	var at := Vector2(c.x - size * FIST_W * 0.34, front_y + h * 0.3)
+		var x0 := -FIST_HALF + fw * k
+		thick(_quad(c, size, x0 + 0.01, x0 + fw - 0.01, 0.0, FIST_FRONT), side * 0.5, shade_tone(fill), al, INK_FINE, false)
+	# The back of the hand: a lit plane running back from the knuckles.
+	var top := PackedVector2Array([c + Vector2(-FIST_BACK_FAR, -FIST_BACK) * size, c + Vector2(FIST_BACK_FAR, -FIST_BACK) * size,
+		c + Vector2(FIST_HALF, 0.0) * size, c + Vector2(-FIST_HALF, 0.0) * size])
+	thick(top, side, lit_tone(fill), al, INK_FINE, true)
+	# The knuckle row.
+	for k in 4:
+		var xc := -FIST_HALF + fw * (k + 0.5)
+		thick(_quad(c, size, xc - FIST_KNUCKLE_W * 0.5, xc + FIST_KNUCKLE_W * 0.5, -FIST_KNUCKLE_UP, FIST_KNUCKLE_H - FIST_KNUCKLE_UP),
+			side * 0.6, lit_tone(fill).lightened(0.08), al, INK_FINE, false)
 	if thumb_out:
-		solid_blade(at, at + Vector2(0, size * FIST_THUMB_LEN), size * FIST_THUMB, fill.lerp(st.bone, 0.15), al)
-		solid_ball(at, size * FIST_THUMB * 0.55, fill, al)
+		thick(_quad(c, size, -FIST_HALF - 0.04, -FIST_HALF + FIST_THUMB_T, 0.1, 0.1 + FIST_THUMB_REACH), side * 0.6,
+			fill.lerp(st.bone, 0.2), al, INK_FINE, false)
 	else:
-		solid_blade(at + Vector2(-size * 0.1, 0), at + Vector2(size * FIST_W * 0.46, size * 0.04), size * FIST_THUMB,
-			fill.darkened(0.1), al)
+		thick(_quad(c, size, -FIST_HALF, -FIST_HALF + FIST_THUMB_REACH * 0.8, FIST_KNUCKLE_H * 0.6, FIST_KNUCKLE_H * 0.6 + FIST_THUMB_T),
+			side * 0.7, lit_tone(fill).lerp(st.bone, 0.15), al, INK_FINE, false)
 
 
 ## A great fist seen from the side at `c`, `size` px, its knuckles toward `_dir` (screen): the fist solid.
@@ -285,8 +309,14 @@ func fist(c: Vector2, size: float, _dir: Vector2, fill: Color, al: float) -> voi
 func fist_front(c: Vector2, size: float, fill: Color, al: float) -> void:
 	if al <= 0.01:
 		return
-	solid_pillar(c + Vector2(0, size * 0.1), size * FIST_ARM_H, size * FIST_ARM_W, fill.darkened(0.1), al)
-	fist_block(c + Vector2(0, size * 0.1), size, fill, al)
+	var top := c + Vector2(0, size * 0.1)
+	var side := side_vec(size * FIST_ARM_SIDE)
+	# The forearm: a box pillar rising behind the fist (its left strip lit), a cuff band across it.
+	var arm := _quad(top, size, -FIST_ARM_HALF, FIST_ARM_HALF, -FIST_ARM_TOP, -FIST_BACK)
+	thick(arm, side, fill.darkened(0.04), al, INK_FINE, true)
+	thick(_quad(top, size, -FIST_ARM_HALF, -FIST_ARM_HALF * 0.2, -FIST_ARM_TOP, -FIST_BACK), Vector2.ZERO, lit_tone(fill), al * 0.9, 0.0, false)
+	thick(_quad(top, size, -FIST_ARM_HALF - 0.03, FIST_ARM_HALF + 0.03, -FIST_CUFF - 0.1, -FIST_CUFF + 0.1), side, fill.lerp(style().bone, 0.2), al, INK_FINE, false)
+	fist_block(top, size, fill, al)
 
 
 ## A scar scored into the floor along an arc (from..to radians, round `feet`, flat radius `r`): a crack with a lit lip.
@@ -491,30 +521,38 @@ func skull(c: Vector2, size: float, al: float, horned := false) -> void:
 ## it with two dark nostrils, two ears, eyes and two curved horns (the far one drawn first, the near one last),
 ## the horns curling toward `dir`. The head hangs over `c`, so give it a drop shadow on the floor under it.
 const BULL_HEAD := 0.26
-const BULL_SNOUT := 0.55
+const BULL_SIDE := 0.8
+## How far the head tips toward the camera, so its wedge shows.
+const BULL_TILT := 0.55
+const BULL_HORN_LEN := 0.62
+const BULL_HORN_W := 0.95
 func bull_head(c: Vector2, size: float, dir: Vector2, fill: Color, al: float, horn_fill: Color) -> void:
 	if al <= 0.01:
 		return
 	var st := style()
 	var r := size * BULL_HEAD
-	var f := dir.normalized()
+	var f := (dir.normalized() + Vector2(0, BULL_TILT)).normalized()
 	var o := f.orthogonal()
 	if o.y < 0.0 or (is_zero_approx(o.y) and o.x < 0.0):
 		o = -o
-	var snout := c + f * r * 1.05 + Vector2(0, r * 0.2)
-	for sgn in [-1.0]:
-		horn(c + o * sgn * r * 0.7 - f * r * 0.1, o * sgn + Vector2(0, -0.3), f, size * 0.5, r * 1.0, horn_fill, al, 0.1)
-	solid_ball(c, r, fill, al)
+	var pt := func(a: float, b: float) -> Vector2:
+		return c + f * r * a + o * r * b
+	var hf := horn_fill.lerp(Color.WHITE, 0.15)
+	horn(pt.call(-0.1, -0.95), o * -1.0 + Vector2(0, -0.35), f, size * BULL_HORN_LEN, r * BULL_HORN_W, hf.darkened(0.12), al, 0.12)
+	# The head: a wedge (broad brow, narrow muzzle) with a lit brow plane and a pale muzzle plane.
+	var wedge := PackedVector2Array([pt.call(-0.9, -0.9), pt.call(0.1, -1.0), pt.call(1.0, -0.65), pt.call(1.7, -0.45),
+		pt.call(1.75, 0.45), pt.call(1.0, 0.65), pt.call(0.1, 1.0), pt.call(-0.9, 0.9)])
+	thick(wedge, side_vec(r * BULL_SIDE), fill, al, INK_FINE, true)
+	var brow := PackedVector2Array([pt.call(-0.9, -0.9), pt.call(0.1, -1.0), pt.call(0.1, 1.0), pt.call(-0.9, 0.9)])
+	thick(brow, Vector2.ZERO, lit_tone(fill), al, 0.0, false)
+	var muzzle := PackedVector2Array([pt.call(1.0, -0.65), pt.call(1.7, -0.45), pt.call(1.75, 0.45), pt.call(1.0, 0.65)])
+	thick(muzzle, Vector2.ZERO, lit_tone(fill.lerp(st.bone, 0.4)), al, INK_FINE, false)
 	for sgn in [-1.0, 1.0]:
-		solid_blade(c + o * sgn * r * 0.75 - f * r * 0.3, c + o * sgn * r * 1.25 - f * r * 0.5, r * 0.5, fill.darkened(0.15), al)
-	solid_ball(snout, r * BULL_SNOUT, fill.lerp(st.bone, 0.25), al)
-	for sgn in [-1.0, 1.0]:
-		v.draw_circle(snout + (o * sgn * 0.22 + f * 0.1) * r * BULL_SNOUT + Vector2(0, r * 0.1), r * 0.1, Color(st.ink, al))
-		var eye: Vector2 = c + f * r * 0.35 + o * sgn * r * 0.42 - Vector2(0, r * 0.12)
-		v.draw_circle(eye, r * 0.12, Color(st.ink, al))
-		v.draw_circle(eye, r * 0.05, Color(st.bone, al))
-	for sgn in [1.0]:
-		horn(c + o * sgn * r * 0.7 - f * r * 0.1, o * sgn + Vector2(0, -0.3), f, size * 0.5, r * 1.0, horn_fill, al, 0.1)
+		v.draw_circle(pt.call(1.6, sgn * 0.25), r * 0.11, Color(st.ink, al))
+		var eye: Vector2 = pt.call(0.5, sgn * 0.78)
+		v.draw_circle(eye, r * 0.14, Color(st.ink, al))
+		v.draw_circle(eye + Vector2(-1, -1), r * 0.05, Color(st.bone, al))
+	horn(pt.call(-0.1, 0.95), o + Vector2(0, -0.35), f, size * BULL_HORN_LEN, r * BULL_HORN_W, hf, al, 0.12)
 
 
 # --- Specials (a motif a few times a second: quick, one bold shape, never a show) ---

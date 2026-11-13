@@ -84,7 +84,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 		h = 0.0
 		fade = clampf(1.0 - float(since_active(run) - 10) / 12.0, 0.0, 1.0)
 	var near := 1.0 - h / FIST_FROM
-	drop_shadow(land, h + FIST * 0.3 * sz, FIST * 0.8, al * (0.3 + 0.7 * near))
+	drop_shadow(land, h + FIST * 0.3 * sz, FIST * 1.15, al * (0.3 + 0.7 * near))
 	if h > 2.0:
 		speed_lines(land - Vector2(0, h + FIST * 0.6), Vector2.DOWN, 6, 80.0, FIST * 0.9, al, [style().grace, style().grace_pale], 7)
 	fist_front(land - Vector2(0, h + FIST * 0.3 * sz), FIST * sz, style().grace, al * fade)

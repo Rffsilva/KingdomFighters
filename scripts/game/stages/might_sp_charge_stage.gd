@@ -105,7 +105,7 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 				var o := dir.orthogonal() * (k - 1) * CLAW_GAP
 				band_line(c + o - dir * s * 0.5 - Vector2(0, 10), c + o - dir * s * 0.1 + Vector2(0, 10), Color(colors[1], 0.9 * al), 3.0, 3.0, 0.6)
 		&"bull":
-			bull_head(c, s * 1.1, dir, st.stone_light.lerp(colors[0], 0.45), al, st.bone)
+			bull_head(c, s * 1.1, dir, st.stone_light.lerp(colors[0], 0.55).lerp(st.bone, 0.2), al, st.bone)
 		&"holy":
 			sun(c, s * 0.2, 6, colors[0], st.bone, al, float(tick()) * 0.05)
 		&"skull":
