@@ -375,6 +375,12 @@ var scroll_vertical := false
 ## How far the camera may look past the ground's top edge, in screen pixels (the
 ## castle's tall keep wall and its door signs).
 var top_margin := 0.0
+## How far it may look past the ground's sides and bottom edge (screen pixels): the Open World keeps the
+## character clear of the HUD in the corners at the map's edge (2026-11-13, a fighter stood under the minimap).
+var side_margin := 0.0
+var bottom_margin := 0.0
+## How strongly a HUD panel draws while a fighter stands under it (hud_alpha).
+const HUD_FADED := 0.3
 var _sound_director := SoundDirector.new()
 ## The fighters (sim indexes) the person at this screen plays: a hit on one thuds in the chest too.
 var local_fighters: Array[int] = [0]
@@ -625,6 +631,23 @@ func window_pos(p: Vector2i) -> Vector2:
 	return to_screen(p) * zoom
 
 
+## How strongly a HUD panel over `box` (window pixels) should draw: HUD_FADED while a living fighter's body
+## is under it, so a minimap never hides a monster or the player (Ricardo 2026-11-13), else 1.
+func hud_alpha(box: Rect2) -> float:
+	if sim == null:
+		return 1.0
+	var area := box.grow(24.0)
+	for f in sim.fighters:
+		if f.health() <= 0:
+			continue
+		var at := window_pos(f.pos)
+		var tall := 110.0 * f.stats.size_percent() / 100.0 * zoom
+		var wide := 60.0 * f.stats.size_percent() / 100.0 * zoom
+		if area.intersects(Rect2(at - Vector2(wide / 2.0, tall), Vector2(wide, tall + 10.0))):
+			return HUD_FADED
+	return 1.0
+
+
 ## Whether the scene is lit now: the HUD is then the twin's.
 func _lit() -> bool:
 	return scene_light != null and scene_light.on()
@@ -665,8 +688,8 @@ func center_on(pos: Vector2i, follow := 1.0) -> void:
 	var screen := view_size()
 	var rect := _floor_rect()
 	var at_x := ARENA_CENTER.x + float(pos.x) / CombatSim.UNITS_PER_PX
-	var low := rect.position.x
-	var high := rect.end.x - screen.x
+	var low := rect.position.x - side_margin
+	var high := rect.end.x - screen.x + side_margin
 	var target := Vector2(clampf(at_x - screen.x / 2.0, low, high) if high > low else 0.0, 0.0)
 	if high <= low and zoom < 1.0:
 		# A ground narrower than a pulled back screen sits in its middle.
@@ -674,7 +697,7 @@ func center_on(pos: Vector2i, follow := 1.0) -> void:
 	if scroll_vertical:
 		var at_y := ARENA_CENTER.y + float(pos.y) * Y_SCALE / CombatSim.UNITS_PER_PX
 		var top := rect.position.y - top_margin
-		var bottom := rect.end.y - screen.y
+		var bottom := rect.end.y - screen.y + bottom_margin
 		target.y = clampf(at_y - screen.y / 2.0, top, bottom) if bottom > top else 0.0
 	camera = camera.lerp(target, follow)
 

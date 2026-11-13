@@ -43,25 +43,30 @@ func scale_px() -> float:
 	return minf(BOX.x / map.size.x, BOX.y / map.size.y)
 
 
+## Its size on screen, pixels.
+func size_px() -> Vector2:
+	return Vector2(map.size) * scale_px()
+
+
 ## Draws the map with its top-left corner at `at`; `player` is a tile.
 ## `mates` are the party's other players, wherever they are (seen or not):
 ## {"tile": Vector2i, "seat": int, "down": bool}.
 ## `own_seat` (a party seat, -1 when playing alone) dyes the player's own dot
-## and the chest that is theirs.
-func draw(canvas: CanvasItem, at: Vector2, player: Vector2i, style: ArtStyle, mates: Array = [], own_seat := -1) -> void:
+## and the chest that is theirs. `alpha` fades the map (a fighter stands under it).
+func draw(canvas: CanvasItem, at: Vector2, player: Vector2i, style: ArtStyle, mates: Array = [], own_seat := -1, alpha := 1.0) -> void:
 	var k := scale_px()
-	canvas.draw_rect(Rect2(at - Vector2(4, 4), Vector2(map.size) * k + Vector2(8, 8)), Color(style.ink, 0.75))
+	canvas.draw_rect(Rect2(at - Vector2(4, 4), Vector2(map.size) * k + Vector2(8, 8)), Color(style.ink, 0.75 * alpha))
 	for y in map.size.y:
 		for x in map.size.x:
 			var t := Vector2i(x, y)
 			if is_seen(t) and map.is_floor(t):
-				canvas.draw_rect(Rect2(at + Vector2(t) * k, Vector2(k, k)), Color(style.bone, 0.8))
+				canvas.draw_rect(Rect2(at + Vector2(t) * k, Vector2(k, k)), Color(style.bone, 0.8 * alpha))
 	for f in map.features:
 		if f.kind == &"chest" and is_seen(_feature_tile(f)):
-			var c := style.grace
+			var c := _fade(style.grace, alpha)
 			var box := Rect2(at + Vector2(_feature_tile(f)) * k - Vector2(1, 1), Vector2(k + 2, k + 2))
 			if own_seat >= 0:
-				c = mate_color(style, f.slot)
+				c = _fade(mate_color(style, f.slot), alpha)
 				if f.slot == own_seat:
 					# Your chest: a pale frame around it.
 					canvas.draw_rect(box.grow(2.0), style.grace_pale, false, 2.0)
@@ -82,6 +87,11 @@ func draw(canvas: CanvasItem, at: Vector2, player: Vector2i, style: ArtStyle, ma
 		canvas.draw_circle(me_at, maxf(k, 2.5), mate_color(style, own_seat))
 	else:
 		canvas.draw_circle(me_at, maxf(k, 2.5), style.grace_pale)
+
+
+## `color` at strength `alpha`, never under 0.7 of itself: a dot stays readable on a faded map.
+static func _fade(color: Color, alpha: float) -> Color:
+	return Color(color, color.a * maxf(alpha, 0.7))
 
 
 ## A party seat's dot color (the player's own dot stays pale gold).
