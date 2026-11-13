@@ -16,7 +16,7 @@ const AURA_PIECES := 4
 const AURA_LIFT := 14.0
 const DRAW_CAP_SP := 80
 ## The familiar itself, fighter-sized: its half size (px), how far a flier hovers, the bob, its shadow size share.
-const FAMILIAR := 42.0
+const FAMILIAR := 52.0
 const FAMILIAR_MAX_SIZE := 1.5
 const FLIER_LIFT := 30.0
 const BOB := 3.0
