@@ -359,7 +359,7 @@ func motes(c: Vector2, r: float, n: int, rise: float, colors: Array, al: float, 
 		var life := fmod(tick() * 0.02 + noise(k, seed), 1.0)
 		var ang := TAU * noise(k, seed + 7)
 		var p := ground(c, Vector2.from_angle(ang) * r * sqrt(noise(k, seed + 9))) - Vector2(0, life * rise)
-		v._facet(p, 3.0, Color(colors[1], al * (1.0 - life)))
+		solid_ball(p, 3.0, Color(colors[1], 1.0), al * (1.0 - life), false)
 
 
 ## A floor ring (inked) at `c` with radius `r` and band `width`.

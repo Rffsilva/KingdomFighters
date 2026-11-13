@@ -32,6 +32,8 @@ const PYRE_RADIUS := 46.0
 const PYRE_FLAME_H := 74.0
 ## Embers rising through the gather and the after.
 const EMBERS := 18
+## How deep the scorched floor sinks.
+const SCORCH_DEPTH := 3.0
 
 ## Per Super: form (ring, inferno, pyre).
 const VARIANTS := {
@@ -95,9 +97,8 @@ func floor_layer(run: Dictionary, al: float) -> void:
 	var ink := ArenaView.STYLE.ink
 	# The charred floor: dark and lasting, with a burning rim while the fire is up.
 	var char_al := al * maxf(g, 0.0) * (1.0 if burn > 0.0 or not ended(run) else 0.6)
-	v.draw_set_transform(c, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-	v._facet(Vector2.ZERO, r * (0.5 + 0.5 * ease_out(g)), Color(ink, 0.3 * char_al))
-	v.draw_set_transform(Vector2.ZERO)
+	var scorch := r * (0.5 + 0.5 * ease_out(g))
+	floor_pit(c, scorch, scorch * ArenaView.Y_SCALE, SCORCH_DEPTH, ink.lerp(colors[0], 0.15), char_al)
 	wash(c, r, Color(colors[0], 0.25 * al * burn))
 	floor_ring(c, r * (0.5 + 0.5 * ease_out(g)), colors, al * maxf(burn, 0.5 * g * (0.0 if ended(run) else 1.0)), 4.0)
 	if form == &"pyre":
@@ -113,11 +114,9 @@ func floor_layer(run: Dictionary, al: float) -> void:
 func _logs(c: Vector2, colors: Array, al: float) -> void:
 	var wood := ArenaView.STYLE.wood_light
 	for k in LOGS:
-		var d := Vector2.from_angle(PI * k / LOGS + 0.3)
-		var o := d.orthogonal() * LOG_WIDTH * 0.5
-		floor_poly(c, PackedVector2Array([-d * LOG_LENGTH * 0.5 + o, d * LOG_LENGTH * 0.5 + o, d * LOG_LENGTH * 0.5 - o,
-			-d * LOG_LENGTH * 0.5 - o]), Color(wood.darkened(0.25 * (k % 2)), al), 2.5)
-		v._facet(ground(c, d * LOG_LENGTH * 0.5), LOG_WIDTH * 0.4, Color(colors[0], al))
+		var ang := PI * k / LOGS + 0.3
+		var col := Color(wood.darkened(0.25 * (k % 2)), 1.0)
+		solid_box(c - Vector2(0, (k % 2) * LOG_WIDTH * 0.9), LOG_LENGTH, LOG_WIDTH, LOG_WIDTH, col, al, ang)
 
 
 func stand_layer(run: Dictionary, al: float, front: bool) -> void:
@@ -130,11 +129,11 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 	if form == &"pyre" and not front:
 		# The stake behind the caster.
 		var base := c + Vector2(0, -6)
-		inked(PackedVector2Array([base + Vector2(-5, 0), base + Vector2(5, 0), base + Vector2(4, -STAKE_HEIGHT),
-			base + Vector2(-4, -STAKE_HEIGHT)]), Color(ArenaView.STYLE.wood_light, al * maxf(gather(run), 0.5)), 2.5)
-		inked(PackedVector2Array([base + Vector2(-24, -STAKE_HEIGHT + 22), base + Vector2(24, -STAKE_HEIGHT + 22),
-			base + Vector2(24, -STAKE_HEIGHT + 30), base + Vector2(-24, -STAKE_HEIGHT + 30)]),
-			Color(ArenaView.STYLE.wood_light, al * maxf(gather(run), 0.5)), 2.5)
+		var wood := Color(ArenaView.STYLE.wood_light, 1.0)
+		var wa := al * maxf(gather(run), 0.5)
+		cast(base, 6.0, STAKE_HEIGHT, wa)
+		solid_post(base, STAKE_HEIGHT, 10.0, wood, wa)
+		solid_box(base - Vector2(0, STAKE_HEIGHT - 30), 48.0, 9.0, 9.0, wood, wa)
 	if burn <= 0.01:
 		return
 	match form:
