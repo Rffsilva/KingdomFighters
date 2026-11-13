@@ -759,14 +759,67 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 
 
 ## A burst of `kind` shards flying out of `foot` over a floor ring, age 0 to IMPACT_TICKS: the Specials' hit.
-func burst(kind: StringName, foot: Vector2, age: int, colors: Array, size: float, al: float, pieces := 5) -> void:
+## `part` &"ring" draws only the floor ring (call it under the fighters), &"pieces" only the flying shards (over them).
+func burst(kind: StringName, foot: Vector2, age: int, colors: Array, size: float, al: float, part := &"ring",
+		pieces := 5) -> void:
 	if age < 0 or age > IMPACT_TICKS:
 		return
 	var u := float(age) / IMPACT_TICKS
 	var fade := al * (1.0 - u * u)
-	floor_ring(foot, size * (0.5 + 1.4 * ease_out(u)), Color(colors[0], fade), 4.0 * (1.0 - u) + 1.0)
 	var e := ease_out(u)
+	if part == &"ring":
+		floor_ring(foot, size * (0.5 + 1.4 * e), Color(colors[0], fade), 4.0 * (1.0 - u) + 1.0)
+		return
 	for k in count(pieces):
 		var ang := TAU * (k + noise(k, 5) * 0.5) / pieces
 		var at := foot + Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE) * size * 1.3 * e - Vector2(0, size * 0.8 * sin(PI * u))
 		emblem(kind, at, size * 0.4 * (1.0 - u * 0.5), colors, fade, Vector2.from_angle(ang), ang + u * 4.0)
+
+
+## The startup flourish of a Special: a ring closing on the floor at the feet (call under the body) and, in
+## `gather_over`, the emblem swelling at the hand (call over the body). Short: it is over with the startup.
+const GATHER_RING := 52.0
+const GATHER_AHEAD := 30.0
+const GATHER_SIZE := 24.0
+
+
+func gather_ring(run: Dictionary, feet: Vector2, al: float) -> void:
+	if int(run.ended) >= 0 or int(run.at) >= (run.action as ActionData).startup:
+		return
+	var u := ease_out(startup_share(run))
+	floor_ring(feet, GATHER_RING * (1.35 - 0.35 * u), Color(run.colors[0], 0.8 * al * u), 3.0)
+
+
+func gather_over(run: Dictionary, feet: Vector2, kind: StringName, al: float, size := GATHER_SIZE) -> void:
+	if int(run.ended) >= 0 or int(run.at) >= (run.action as ActionData).startup:
+		return
+	var u := ease_out(startup_share(run))
+	emblem(kind, chest(feet) + screen_dir(int(run.facing)) * GATHER_AHEAD, size * u, run.colors, al * u,
+		screen_dir(int(run.facing)), tick() * 0.2)
+
+
+## Faded echoes of a flying emblem behind it, along -dir, `n` of them `gap` px apart.
+func echoes(kind: StringName, c: Vector2, dir: Vector2, size: float, colors: Array, al: float, turn: float, n := 3,
+		gap := 14.0) -> void:
+	for k in range(n, 0, -1):
+		var f := 1.0 - float(k) / (n + 1)
+		emblem(kind, c - dir * gap * k, size * (0.55 + 0.3 * f), colors, al * 0.3 * f, dir, turn - 0.4 * k)
+
+
+## Ticks into the current action, going on past its end (the run's after): call it from a draw hook every frame
+## while the run is on so the last tick is kept.
+func tl(run: Dictionary) -> int:
+	if int(run.ended) < 0:
+		run.last_at = int(run.at)
+		return int(run.at)
+	return int(run.get("last_at", int(run.at))) + since_end(run)
+
+
+## Ticks since the strike (the start of the action's active frames), negative before it.
+func since_strike(run: Dictionary) -> int:
+	return tl(run) - (run.action as ActionData).startup
+
+
+## 0 to 1 through the startup, then 1.
+func wind_up(run: Dictionary) -> float:
+	return clampf(float(tl(run) + 1) / maxf((run.action as ActionData).startup, 1.0), 0.0, 1.0)
