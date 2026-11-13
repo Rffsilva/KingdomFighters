@@ -32,6 +32,8 @@ func _init() -> void:
 	_staged_hits()
 	_reduced()
 	_unstaged()
+	_specials_staged()
+	_sp_caps()
 	if _failures.is_empty():
 		print("test_super_stages: all checks passed")
 		quit(0)
@@ -253,6 +255,55 @@ func _unstaged() -> void:
 	if not ALLOW_UNSTAGED:
 		for id in unstaged:
 			_check(false, "Super %s has no stage" % id)
+
+
+# --- Specials: every carryable one has a stage, and no Special stage is bigger than a Super's footprint ---
+
+## The lead flips this to true to let a Special go without a stage (none does today).
+const ALLOW_UNSTAGED_SPECIALS := false
+## Constants of a stage that are ticks, rates or ids, not counts of pieces, so the cap check skips them.
+const NOT_A_COUNT := ["TICK", "LIFE", "EVERY", "RUNG", "SEED", "FALL", "HOLD", "RUN_", "LOOK", "AFTER"]
+
+
+func _specials_staged() -> void:
+	var specials := 0
+	var unstaged: Array[String] = []
+	for r in Inventory.collect():
+		if r.kind != "special":
+			continue
+		specials += 1
+		if r.stage == "none":
+			unstaged.append(String(r.id))
+	_check(specials > 0, "the inventory finds the Specials")
+	print("WARNING: Specials without a stage: %d of %d" % [unstaged.size(), specials])
+	if not ALLOW_UNSTAGED_SPECIALS:
+		for id in unstaged:
+			_check(false, "Special %s has no stage" % id)
+
+
+## A `_sp_` stage's draw cap never exceeds the default (a Super's) cap, and no piece-count constant of it
+## (PIECES, FLAMES, ...) is above its own cap.
+func _sp_caps() -> void:
+	var view := ArenaView.new()
+	var seen := 0
+	for look in SuperStages.stage_scripts():
+		if not String(look).contains("_sp_"):
+			continue
+		seen += 1
+		var script: Script = SuperStages.stage_scripts()[look]
+		var st = script.new(view)
+		var cap: int = st.draw_cap()
+		_check(cap > 0 and cap <= SkillStage.DRAW_CAP, "%s's cap %d is within a Super's %d" % [look, cap, SkillStage.DRAW_CAP])
+		var consts: Dictionary = script.get_script_constant_map()
+		for name in consts:
+			var skip := false
+			for bad in NOT_A_COUNT:
+				if String(name).contains(bad):
+					skip = true
+			if not skip and typeof(consts[name]) == TYPE_INT:
+				_check(int(consts[name]) <= cap, "%s: %s = %d is above the cap %d" % [look, name, consts[name], cap])
+	_check(seen > 0, "the Special stages are found")
+	view.free()
 
 
 # --- Helpers ---
