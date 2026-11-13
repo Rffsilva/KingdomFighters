@@ -78,6 +78,10 @@ const KINDS := {
 		"top": [Vector2(-0.4, 0.24), Vector2(0.05, 0.3), Vector2(0.55, 0.06), Vector2(1.0, 0.02)],
 		"bot": [Vector2(1.0, -0.06), Vector2(0.5, -0.16), Vector2(0.0, -0.28), Vector2(-0.4, -0.22)],
 		"tail": [Vector2(-0.48, 0.75), Vector2(-0.82, 0.74), Vector2(-1.1, 0.52)], "tw": [0.05, 0.17, 0.02]},
+	&"cat": {"len": 0.82, "lh": 0.3, "bh": 0.2, "hump": 0.03, "belly": 0.12, "legw": 0.8, "hx": 0.5, "hy": 0.07, "hs": 0.4, "tilt": -0.05,
+		"top": [Vector2(-0.4, 0.3), Vector2(0.05, 0.36), Vector2(0.45, 0.2), Vector2(0.68, 0.06)],
+		"bot": [Vector2(0.68, -0.1), Vector2(0.4, -0.26), Vector2(0.0, -0.34), Vector2(-0.4, -0.26)],
+		"tail": [Vector2(-0.48, 0.8), Vector2(-0.8, 0.95), Vector2(-0.98, 1.3)], "tw": [0.04, 0.045, 0.03]},
 	&"ram": {"len": 0.9, "lh": 0.28, "bh": 0.36, "hump": 0.04, "belly": 0.1, "legw": 0.9, "hx": 0.52, "hy": 0.0, "hs": 0.28, "tilt": -0.12,
 		"top": [Vector2(-0.35, 0.26), Vector2(0.05, 0.3), Vector2(0.4, 0.1), Vector2(0.72, -0.04)],
 		"bot": [Vector2(0.72, -0.2), Vector2(0.3, -0.28), Vector2(-0.1, -0.3), Vector2(-0.35, -0.22)],
@@ -328,6 +332,8 @@ static func _head_back(s: StageSolids, hp: Callable, kind: StringName, base: Col
 			far_ear.call(Vector2(-0.22, 1.1), 0.17, Vector2(-0.18, 0.25), shade)
 		&"lion":
 			pass
+		&"cat":
+			far_ear.call(Vector2(-0.3, 0.85), 0.15, Vector2(-0.2, 0.25), shade)
 		&"bull":
 			_horn(s, hp, Vector2(-0.2, 0.25), [Vector2(-0.4, 0.55), Vector2(-0.25, 0.85), Vector2(0.15, 1.05)], 0.1, shade, al, ink)
 		&"ram":
@@ -354,6 +360,8 @@ static func _head_front(s: StageSolids, hp: Callable, kind: StringName, base: Co
 			ear.call(Vector2(0.03, 0.85), 0.07, Vector2(0.07, 0.28), StageSolids.shade_tone(base))
 		&"lion":
 			ear.call(Vector2(0.0, 0.62), 0.14, Vector2(0.0, 0.34), base)
+		&"cat":
+			ear.call(Vector2(0.0, 0.95), 0.16, Vector2(0.05, 0.28), base)
 		&"boar":
 			ear.call(Vector2(-0.12, 0.72), 0.14, Vector2(-0.02, 0.3), base)
 			var tusk := _tone(base, 0.8)
