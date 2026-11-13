@@ -22,3 +22,13 @@ static func hire_gold_percent(state: KingdomState, castle: CastleConfig) -> int:
 ## Archers on the wall (Watchtower).
 static func wall_archers(state: KingdomState, castle: CastleConfig) -> int:
 	return castle.archers_at(state.building_level(&"watchtower"))
+
+
+## The same by building level, for a castle that is not the Kingdom's (a defender's kit): the gate's percent at Walls
+## level `walls`, and the archers on the wall at Watchtower level `tower`.
+static func gate_percent_at(walls: int, castle: CastleConfig) -> int:
+	return 100 + castle.gate_percent_per_level * walls
+
+
+static func wall_archers_at(tower: int, castle: CastleConfig) -> int:
+	return castle.archers_at(tower)

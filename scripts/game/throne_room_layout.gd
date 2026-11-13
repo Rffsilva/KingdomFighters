@@ -1,7 +1,7 @@
 class_name ThroneRoomLayout
 extends Resource
 ## The throne room's floor plan (The castle, step 1): one hall, the door at the south end, the dais and throne at the
-## far end, the castle table in the middle, the roll of fighters on a lectern by the east wall, the Steward beside the
+## far end, the castle table in the middle, the map table by the west wall, the roll of fighters on a lectern by the east wall, the Steward beside the
 ## throne. All in pixels, the sim's ground. data/kingdom/throne_room.tres.
 
 const OPEN_LEVEL := 10
@@ -27,10 +27,12 @@ static func available() -> bool:
 @export var steward := Rect2i(110, -280, 50, 22)
 @export var table := Rect2i(-100, -60, 200, 100)
 @export var roll := Rect2i(300, -40, 70, 40)
+## The map table by the west wall (the realm map, 2026-11-13).
+@export var map_table := Rect2i(-370, -50, 100, 60)
 ## How far from a station the character may stand to use it.
 @export var reach := 70
 ## Solid pieces the character walks round (the table and the lectern's stand).
-@export var solid: Array[Rect2i] = [Rect2i(-100, -60, 200, 100), Rect2i(300, -40, 70, 40)]
+@export var solid: Array[Rect2i] = [Rect2i(-100, -60, 200, 100), Rect2i(300, -40, 70, 40), Rect2i(-370, -50, 100, 60)]
 @export var dais_rise := 14
 
 
@@ -60,6 +62,7 @@ func spots() -> Array[Dictionary]:
 		{"id": &"throne", "name": "Throne", "area": throne.grow(reach / 2)},
 		{"id": &"table", "name": "Castle table", "area": table.grow(reach)},
 		{"id": &"roll", "name": "Roll of fighters", "area": roll.grow(reach)},
+		{"id": &"map", "name": "Map table", "area": map_table.grow(reach)},
 		{"id": &"door", "name": "Door", "area": door.grow(reach / 2)},
 	]
 

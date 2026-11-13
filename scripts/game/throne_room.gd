@@ -1,9 +1,9 @@
 class_name ThroneRoom
 extends Node2D
 ## The throne room (The castle, step 1): the Kingdom's seat, behind the door on the keep's steps, open from level 10.
-## A hall the character walks (the courtyard's own sim and walls, only walking works), with three stations: the throne
+## A hall the character walks (the courtyard's own sim and walls, only walking works), with four stations: the throne
 ## (the Kingdom's name, level, Renown, treasury and ledger, the reward, who may do what), the castle table (the
-## buildings) and the roll of fighters (sworn fighters for sieges). Interact uses a station or the door; Esc, Start or
+## buildings), the map table (the realm map) and the roll of fighters (sworn fighters for sieges). Interact uses a station or the door; Esc, Start or
 ## the touch Menu button go back to the courtyard. Online members use the same stations on the server's Kingdom, and
 ## see each other walk: the Online courtyard hands its open WorldLink over (`online`), the link's place is the hall
 ## (WorldLink.PLACE_HALL) and OnlineWorld shows the players of the same place; leaving puts the courtyard back with the
@@ -24,6 +24,7 @@ const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const ThroneMenu := preload("res://scripts/game/throne_menu.gd")
 const CastleTable := preload("res://scripts/game/castle_table.gd")
 const RollMenu := preload("res://scripts/game/roll_menu.gd")
+const RealmMap := preload("res://scripts/game/realm_map.gd")
 const USE_COOLDOWN_TICKS := 15
 const CAMERA_FOLLOW := 0.15
 ## Pixels above a fighter where another player's name stands.
@@ -47,6 +48,11 @@ var spot := {}
 var throne_menu
 var table_menu
 var roll_menu
+## The realm map screen (RealmMap), made once a `desk` is handed over.
+var map_menu
+## The realm map's desk (the object the screen talks to: realm(), config(), keep_level(), refresh(), collect(),
+## begin_attack(), settle_attack()). Whoever builds the room hands it over before _ready or with set_desk().
+static var realm_desk = null
 ## The code of the Online Kingdom whose Castle the server keeps, or "" for the device's own.
 var remote_kingdom := ""
 ## The room's open link and the others in the hall, when the Online courtyard came in.
@@ -119,6 +125,12 @@ func _ready() -> void:
 	throne_menu = _make_menu(ThroneMenu.new(), layer)
 	table_menu = _make_menu(CastleTable.new(), layer)
 	roll_menu = _make_menu(RollMenu.new(), layer)
+	map_menu = _make_menu(RealmMap.new(), layer)
+	map_menu.desk = realm_desk if realm_desk != null else RealmDesk.current()
+	map_menu.attack_started.connect(func(_territory: int, kit: Dictionary):
+		if map_menu.desk is RealmDesk:
+			get_tree().paused = false
+			RealmDesk.march(map_menu.desk, kit, get_tree()))
 	sim = make_sim(character)
 	if not online.is_empty():
 		_join_room()
@@ -172,7 +184,7 @@ func _read_levels() -> void:
 
 
 func _menu_up() -> bool:
-	return throne_menu.visible or table_menu.visible or roll_menu.visible
+	return throne_menu.visible or table_menu.visible or roll_menu.visible or map_menu.visible
 
 
 func feet() -> Vector2i:
@@ -221,6 +233,10 @@ func use_spot(id: StringName) -> void:
 			menu = table_menu
 		&"roll":
 			menu = roll_menu
+		&"map":
+			if map_menu.desk == null:
+				return
+			menu = map_menu
 		&"door":
 			leave()
 			return
@@ -304,6 +320,8 @@ static func spot_text(id: StringName) -> String:
 			return "Sit at the throne: the Kingdom's name, level and treasury"
 		&"table":
 			return "The castle table: build and upgrade"
+		&"map":
+			return "The map table: the realm, your land and its gold"
 		&"roll":
 			return "The roll of fighters: swear a fighter in"
 		&"door":

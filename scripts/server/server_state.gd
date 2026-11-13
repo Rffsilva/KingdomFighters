@@ -20,6 +20,7 @@ signal account_disabled(account_id: int)
 const BANK_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const KINGDOM_CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
 const BATTLE_CONFIG: BattleConfig = preload("res://data/battles/battle_config.tres")
+const REALM_CONFIG: RealmConfig = preload("res://data/kingdom/realm_config.tres")
 const CASTLE_CONFIG: CastleConfig = preload("res://data/kingdom/castle_config.tres")
 
 var rules: ServerRules
@@ -141,6 +142,11 @@ func _realm_view(code: String, account_id: int) -> Dictionary:
 ## when the Keep, goods or gold fall short), "realm_swear" / "realm_unswear" put a character `code` on the member's roll
 ## (errors level, limit, already, invalid), "realm_cart" brings a chest's goods home ({food, timber, stone}, clamped;
 ## answers "stored"); "realm_get" settles the goods up to the server's clock first.
+## The realm map (docs/design/realm.md), any member: "realm_map" answers the realm settled to now ("map"), "realm_collect"
+## opens every chest into the treasury ("gold"), "realm_attack" `territory` begins the Kingdom's one attack (errors from
+## RealmState.can_attack: own, attacking, not_adjacent, limit) and answers the defender "kit" {race, threat, level,
+## soldiers, leaders, walls, watchtower}, "realm_settle_attack" (`won`, `lost` by kind) ends it and answers "paid" (error
+## no_attack); an attack open for RealmConfig.attack_timeout seconds ends as lost.
 ## "realm_siege" says the member begins a siege at `threat` (locked above the open one), "realm_battle" reports it
 ## ended: `won` and the soldiers `lost` by kind; the pay is the config's, for the threat the siege began at, a win
 ## not sooner than BattleConfig.min_real_seconds (too_fast), and only after a "realm_siege" (no_siege). The answer
@@ -210,6 +216,42 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 			var carted := _realm_view(code, id)
 			carted["stored"] = stored
 			return carted
+		"realm_map":
+			state.realm_settle(int(kingdoms.clock.call()), REALM_CONFIG)
+			_save_realm(code)
+			var mapped := _realm_view(code, id)
+			mapped["map"] = state.map.to_dict()
+			return mapped
+		"realm_collect":
+			var gold := state.realm_collect(str(account.name), int(kingdoms.clock.call()), REALM_CONFIG, KINGDOM_CONFIG)
+			_save_realm(code)
+			var collected := _realm_view(code, id)
+			collected["gold"] = gold
+			return collected
+		"realm_attack":
+			var land := int(op.get("territory", -1))
+			var why := state.realm_begin_attack(land, int(kingdoms.clock.call()), REALM_CONFIG)
+			_save_realm(code)
+			if why != "":
+				return fail(why)
+			var attacked := _realm_view(code, id)
+			attacked["kit"] = REALM_CONFIG.defender_kit(land)
+			attacked["territory"] = land
+			return attacked
+		"realm_settle_attack":
+			if state.map.attacking < 0:
+				return fail("no_attack")
+			var now := int(kingdoms.clock.call())
+			# A win sooner than BattleConfig.min_real_seconds after the attack began counts as a loss.
+			var fought := bool(op.get("won", false)) and now - state.map.attack_at >= BATTLE_CONFIG.min_real_seconds
+			var lost: Variant = op.get("lost", {})
+			var settled := state.realm_settle_attack(fought, lost if lost is Dictionary else {}, str(account.name), now,
+					REALM_CONFIG, KINGDOM_CONFIG, BATTLE_CONFIG)
+			_save_realm(code)
+			var ended := _realm_view(code, id)
+			ended["paid"] = settled
+			ended["won"] = fought
+			return ended
 		"realm_siege":
 			var threat := int(op.get("threat", 0))
 			if threat < 1 or threat > mini(state.siege_open, BATTLE_CONFIG.max_threat):
@@ -678,7 +720,7 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			return {"ok": true, "pieces": bank(code).pieces}
 		"bank_put", "bank_take":
 			return bank_move(code, id, name == "bank_put", op.get("piece"))
-		"realm_get", "realm_give", "realm_renown", "realm_claim", "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_swear", "realm_unswear", "realm_cart":
+		"realm_get", "realm_give", "realm_renown", "realm_claim", "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_swear", "realm_unswear", "realm_cart", "realm_map", "realm_collect", "realm_attack", "realm_settle_attack":
 			return realm_op(name, code, account, op)
 		"send_confirmation":
 			if not mailer.enabled():

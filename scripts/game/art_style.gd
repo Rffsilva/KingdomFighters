@@ -192,6 +192,17 @@ extends Resource
 ## The keep's banners.
 @export var banner := Color("8c2a2e")
 
+@export_group("Realm map")
+## The painted realm map (2026-11-13): the parchment, its shaded edge and ink lines, and each land's tint by its
+## race (race id -> colour). Held land wears `banner`, a waiting chest `grace`, a fight `telegraph`.
+@export var realm_parchment := Color("c9b48a")
+@export var realm_parchment_dark := Color("9c8660")
+@export var realm_line := Color("4b3c2d")
+@export var realm_land_colors := {
+	&"goblin": Color("7d9a4e"), &"skeleton": Color("9a98a8"), &"orc": Color("9a6a42"),
+	&"troll": Color("4a7a5e"), &"demon": Color("b85c38"), &"dragonkin": Color("7a6a8c"),
+}
+
 @export_group("Type")
 ## Titles, names, big numbers. Body text keeps the engine's default font.
 @export var title_font: Font
