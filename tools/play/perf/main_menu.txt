@@ -1,0 +1,5 @@
+# Performance: the main menu standing still.
+scene res://scenes/main_menu.tscn
+wait 60
+perf 300 main_menu raw
+shot main_menu

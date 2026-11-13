@@ -1,0 +1,6 @@
+# Performance: the throne_room scene, standing still.
+character Ivo 10 res://data/presets/barbarian_war_hammer.tres
+scene res://scenes/throne_room.tscn
+wait 90
+perf 300 throne_room raw
+shot throne_room

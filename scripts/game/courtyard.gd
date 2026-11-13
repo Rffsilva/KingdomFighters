@@ -64,6 +64,8 @@ const OPEN_WORLD_SHUT := "The road beyond the Open World gate opens soon."
 const MESSAGE_TICKS := 150
 ## Ticks between looks at the quests (10 seconds).
 const QUEST_CHECK_TICKS := 600
+## How long the guide arrow's stop is kept before the quest chain is read again (ticks).
+const GUIDE_CHECK_TICKS := 30
 ## Ticks after the chest closes before Use works again (the button that
 ## closed it mustn't open it again).
 const USE_COOLDOWN_TICKS := 15
@@ -138,6 +140,9 @@ var _quest_lines := ""
 ## The closest Skill quest (SkillQuests.tracker_line), under the tracked quest.
 var _skill_line := ""
 var _quest_ticks := 0
+var _quest_stop_of: CharacterSheet
+var _quest_stop_now := &""
+var _quest_stop_ticks := 0
 ## The Kingdom tour under way (the Helper's fourth level): the stop being walked to.
 var tour_active := false
 var tour_index := 0
@@ -483,6 +488,7 @@ func _physics_process(_delta: float) -> void:
 		character.note_quest("visit_pen")
 		check_quests()
 	_quest_ticks += 1
+	_quest_stop_ticks += 1
 	if _quest_ticks >= QUEST_CHECK_TICKS:
 		check_quests()
 	_emitters.play(Vector2(feet()), sim.tick)
@@ -980,10 +986,21 @@ func spot_area(id: StringName) -> Rect2i:
 ## The stop the guide arrow points at (2026-11-02): the Trainer while levels wait,
 ## else the tracked quest's stop (`QuestGuide`); "" with Hints off, in the pen,
 ## during the tour (it has its own arrow), and once the player stands there.
+## The stop the character's quest sends it to. Reading the quest chain is slow, and the
+## overlay asks every frame: the answer is kept until the quests are looked at again
+## (check_quests) or GUIDE_CHECK_TICKS have passed.
+func _quest_stop() -> StringName:
+	if _quest_stop_of != character or _quest_stop_ticks >= GUIDE_CHECK_TICKS:
+		_quest_stop_of = character
+		_quest_stop_ticks = 0
+		_quest_stop_now = QuestGuide.spot_for(character)
+	return _quest_stop_now
+
+
 func guide_spot() -> StringName:
 	if tour_active or tour_hint_on or in_pen or character == null or not ViewSettings.hints_enabled():
 		return &""
-	var target := &"trainer" if character.has_pending() else QuestGuide.spot_for(character)
+	var target := &"trainer" if character.has_pending() else _quest_stop()
 	if target == &"" or spot.get("id", &"") == target:
 		return &""
 	return target
@@ -1302,6 +1319,7 @@ func _on_chest_closed() -> void:
 ## account chest and are saved, and the top bar names the one to do now.
 func check_quests() -> void:
 	_quest_ticks = 0
+	_quest_stop_of = null
 	var account := AccountStore.load_saved(account_path)
 	var ctx := QuestBook.Context.live(account)
 	var done := QuestBook.refresh(character, ctx)

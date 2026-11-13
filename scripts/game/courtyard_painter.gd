@@ -146,6 +146,12 @@ func at(p: Vector2) -> Vector2:
 	return view.to_screen(Vector2i(p * CombatSim.UNITS_PER_PX))
 
 
+## Whether a screen rect, grown by `margin`, touches what the live view shows. Always true on
+## another canvas (the ground's texture, a menu's picture of the castle), where nothing is culled.
+func _in_view(canvas: CanvasItem, rect: Rect2, margin: float) -> bool:
+	return canvas != view or Rect2(Vector2.ZERO, view.view_size()).grow(margin).intersects(rect.abs())
+
+
 func _poly(canvas: CanvasItem, pts: PackedVector2Array, fill: Color, outline := OUTLINE) -> void:
 	canvas.draw_colored_polygon(pts, fill)
 	if outline > 0.0:
@@ -167,6 +173,8 @@ func _textured(canvas: CanvasItem, pts: PackedVector2Array, key: String, color: 
 ## A wooden beam from `a` to `b` (screen points), `thick` wide: a rail, a
 ## pole, a post. `key` is the plank texture (along x, or upright).
 func _beam(canvas: CanvasItem, a: Vector2, b: Vector2, color: Color, thick := 5.0, key := "prop_wood_top") -> void:
+	if not _in_view(canvas, Rect2(a, b - a), thick + BEAM_CULL):
+		return
 	var n := (b - a).orthogonal().normalized() * thick / 2.0
 	_textured(canvas, PackedVector2Array([a + n, b + n, b - n, a - n]), key, color, 1.5)
 
@@ -186,6 +194,8 @@ func _block(canvas: CanvasItem, ground: Rect2, height: float, top: Color, front:
 	var b := at(Vector2(ground.end.x, ground.position.y))
 	var c := at(ground.end)
 	var d := at(Vector2(ground.position.x, ground.end.y))
+	if not _in_view(canvas, Rect2(a.x, a.y - height, c.x - a.x, c.y - a.y + height), BLOCK_CULL):
+		return
 	# A contact shadow on the ground beside and in front of the block, so it stands on the
 	# floor instead of being stuck on it (review 2026-11-06).
 	# Cast along the world's one light (depth pass 2026-11-07), soft at its edge.
@@ -222,6 +232,10 @@ func _block(canvas: CanvasItem, ground: Rect2, height: float, top: Color, front:
 
 ## A block's contact shadow: its reach (times the block's height, at most), and its strength.
 const BLOCK_SHADOW_MAX := 90.0
+## How far past the screen's edge a block (its shadow with it) or a beam must lie to be left
+## undrawn (screen px): the castle has some 200 of them and the screen shows a handful.
+const BLOCK_CULL := 150.0
+const BEAM_CULL := 24.0
 const BLOCK_SHADOW_ALPHA := 0.34
 const BLOCK_SHADOW_LAYERS := 3
 ## The dark band on the ground in front of a block's foot (ambient occlusion).

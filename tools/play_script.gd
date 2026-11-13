@@ -26,6 +26,9 @@ extends SceneTree
 ##   press L / release L                 holds a key until released (time does not pass)
 ##   shot parry_start                    saves <out dir>/<NN>_parry_start.png after this tick is drawn
 ##   log fighters                        prints each fighter's status, action, phase and Health
+##   perf 600 fight                      measures the next 600 ticks: frames drawn per second, ms a frame, draw calls
+##                                       and the share of one CPU core the game used (prints a `perf fight:` line);
+##                                       `perf 600 fight raw` turns the frame cap off first (the cost of one frame)
 ##   room combat 0                       dungeon scene: stands the player in the first (or nth) room of that kind
 ## Record a video of it with Godot's Movie Maker: add `--write-movie out.avi --fixed-fps 60` before --script
 ## (tools/look_video.sh does it for the look book's clips).
@@ -45,6 +48,13 @@ var _shot_count := 0
 var _started := false
 var _until := PackedStringArray()
 var _until_ticks := 0
+const FRAME_PACE := "res://scripts/game/frame_pace.gd"
+var _perf_label := ""
+var _perf_frames := 0
+var _perf_start_usec := 0
+var _perf_start_cpu := 0.0
+var _perf_draws := 0.0
+var _perf_drawn := 0
 
 
 func _initialize() -> void:
@@ -125,6 +135,8 @@ func _physics_process(_delta: float) -> bool:
 	if _wait > 0:
 		_wait -= 1
 		return false
+	if _perf_label != "":
+		_perf_report()
 	if not _until.is_empty():
 		if not _until_met():
 			return false
@@ -141,9 +153,17 @@ func _physics_process(_delta: float) -> bool:
 func _process(_delta: float) -> bool:
 	# Shots are taken here, after the tick they were asked on has been drawn.
 	for shot in _shots:
-		get_root().get_texture().get_image().save_png(shot)
+		var image := get_root().get_texture().get_image()
+		if image == null:
+			# A headless run draws nothing (a `perf` script run for its numbers only).
+			print("shot skipped (headless) ", shot)
+			continue
+		image.save_png(shot)
 		print("shot ", shot)
 	_shots.clear()
+	if _perf_label != "":
+		_perf_frames += 1
+		_perf_draws += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 	return false
 
 
@@ -196,6 +216,21 @@ func _run(words: PackedStringArray) -> void:
 			_shots.append("%s/%02d_%s.png" % [_out, _shot_count, words[1]])
 		"log":
 			_log()
+		"perf":
+			_wait = int(words[1])
+			_perf_label = words[2] if words.size() > 2 else "perf"
+			if DisplayServer.get_name() == "headless":
+				# No renderer: the scripts' own cost, at the 60 frames a second a player sees.
+				Engine.max_fps = 60
+			elif words.size() > 3 and words[3] == "raw" and ResourceLoader.exists(FRAME_PACE):
+				load(FRAME_PACE).set_enabled(false)
+			_perf_frames = 0
+			_perf_draws = 0.0
+			_perf_drawn = 0
+			if not RenderingServer.frame_post_draw.is_connected(_perf_count_draw):
+				RenderingServer.frame_post_draw.connect(_perf_count_draw)
+			_perf_start_usec = Time.get_ticks_usec()
+			_perf_start_cpu = _cpu_seconds()
 		"room":
 			# Dungeon scene: stands the player in the first room of that kind (nth for a later one).
 			var nth := int(words[2]) if words.size() > 2 else 0
@@ -207,6 +242,40 @@ func _run(words: PackedStringArray) -> void:
 					nth -= 1
 		_:
 			push_error("play_script: unknown step '%s'" % " ".join(words))
+
+
+## The line a `perf` step prints when its ticks have passed. `fps` is the frames the game
+## stepped a second (with vsync and the frame cap as the game set them) and how many of them
+## it drew again (a screen where nothing moves is not drawn again), `ms/frame` the wall time
+## between frames, `draw calls` the last frame's, `cpu` the share of one core the whole game
+## used (over 100% when the renderer's threads work too) and the CPU time one frame took.
+func _perf_report() -> void:
+	var seconds := (Time.get_ticks_usec() - _perf_start_usec) / 1000000.0
+	var frames := maxi(_perf_frames, 1)
+	var cpu := _cpu_seconds() - _perf_start_cpu
+	print("perf %s: %.1f fps (%d of %d frames drawn), %.2f ms/frame, %d draw calls, cpu %d%% (%.1f ms a frame), %.1f s" % [
+		_perf_label, frames / seconds, _perf_drawn, _perf_frames, seconds * 1000.0 / frames,
+		int(_perf_draws / frames), int(cpu * 100.0 / seconds), cpu * 1000.0 / frames, seconds])
+	_perf_label = ""
+
+
+func _perf_count_draw() -> void:
+	_perf_drawn += 1
+
+
+## The CPU time this process has used so far, in seconds (Linux: /proc; macOS: ps).
+func _cpu_seconds() -> float:
+	var stat := FileAccess.get_file_as_string("/proc/self/stat")
+	if stat != "":
+		var fields := stat.substr(stat.rfind(")") + 2).split(" ")
+		return (float(fields[11]) + float(fields[12])) / 100.0
+	var out := []
+	if OS.execute("ps", ["-o", "cputime=", "-p", str(OS.get_process_id())], out) != 0 or out.is_empty():
+		return 0.0
+	var total := 0.0
+	for part in str(out[0]).strip_edges().replace("-", ":").split(":"):
+		total = total * 60.0 + float(part)
+	return total
 
 
 func _until_met() -> bool:
