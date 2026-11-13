@@ -10,7 +10,7 @@ const WINDOWS := ["gear_chest", "gear_menu", "helper", "weapon_master", "timelin
 	"quest_log", "world_desk"]
 ## Scripts with a `closed` signal that stay quiet on purpose (popups, reveals, overlays over a fight,
 ## a screen that is a flow of pages, the sound test).
-const QUIET := ["character_overlay", "chest_reveal", "help_popup", "kingdoms_screen", "realm_map", "sound_test"]  # realm_map plays its own realm_open
+const QUIET := ["character_overlay", "chest_reveal", "duel_challenge_card", "help_popup", "kingdoms_screen", "realm_map", "sound_test"]  # realm_map plays its own realm_open
 
 var _failures: Array[String] = []
 
