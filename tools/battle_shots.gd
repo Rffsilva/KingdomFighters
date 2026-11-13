@@ -1,6 +1,6 @@
 extends SceneTree
 ## Screenshots of the siege's screens (Battles step 1, B6 and the final art B4). Needs a display (not --headless):
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/battle_shots.gd -- <mode> out.png [race=orc] [ticks=N] [gate=40] [at=x,y] [walls=N] [tower=N]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/battle_shots.gd -- <mode> out.png [race=orc] [attack=<territory>] [ticks=N] [gate=40] [at=x,y] [walls=N] [tower=N]
 ## Modes:
 ##   marshal   the Marshal's page over the courtyard's dark
 ##   stop      the Marshal at his stop in the courtyard (his map table, banner and horn), the character at it
@@ -83,6 +83,12 @@ func _initialize() -> void:
 		get_root().add_child(_scene)
 	elif _mode in ["siege", "field", "mid", "pointer", "wheel"]:
 		BattleSetup.threat = 2
+		if _args.has("attack"):
+			# An attack siege on a territory of the realm map (docs/design/realm.md): attack=<territory id>.
+			var realm_cfg: RealmConfig = load("res://data/kingdom/realm_config.tres")
+			BattleSetup.mode = BattleRunner.MODE_ATTACK
+			BattleSetup.defender = realm_cfg.defender_kit(int(_args.attack))
+			BattleSetup.threat = int(BattleSetup.defender.get("threat", 1))
 		_scene = load("res://scenes/battle.tscn").instantiate()
 		get_root().add_child(_scene)
 	else:

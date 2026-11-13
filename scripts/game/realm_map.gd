@@ -155,13 +155,18 @@ func config() -> RealmConfig:
 
 
 ## Opens the map: the desk refreshes (settles the chests), then the map shows.
+## The "?" opens the Glossary's part on the realm.
+func help_topic_name() -> StringName:
+	return &"realm"
+
+
 func open(_roster = null, _slot := 0) -> void:
 	if desk == null:
 		return
 	visible = true
 	card_open = false
 	news_open = false
-	message = ""
+	message = Tips.take(&"map_table")
 	last_refusal = ""
 	_opened_frame = Engine.get_process_frames()
 	if cursor < 0:
@@ -454,7 +459,7 @@ func _refuse(why: String) -> void:
 
 ## The siege is over (the later siege scene calls this): the desk settles it and the map refreshes.
 func finish_attack(won: bool, lost: Dictionary) -> void:
-	desk.settle_attack(won, lost, func():
+	desk.settle_attack(won, lost, func(_paid = null):
 		desk.refresh(func():
 			message = "The land is yours." if won else "The attack failed."
 			_update()))
@@ -473,8 +478,7 @@ func collect() -> void:
 	desk.collect(func(gold: int):
 		_busy = false
 		message = "%d gold to the treasury." % gold if gold > 0 else "Nothing waits yet."
-		if gold <= 0:
-			SoundPlayer.sfx(&"ui_error")
+		SoundPlayer.sfx(&"gold_pickup" if gold > 0 else &"ui_error")
 		_update())
 
 

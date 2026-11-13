@@ -126,7 +126,11 @@ func _ready() -> void:
 	table_menu = _make_menu(CastleTable.new(), layer)
 	roll_menu = _make_menu(RollMenu.new(), layer)
 	map_menu = _make_menu(RealmMap.new(), layer)
-	map_menu.desk = realm_desk
+	map_menu.desk = realm_desk if realm_desk != null else RealmDesk.current()
+	map_menu.attack_started.connect(func(_territory: int, kit: Dictionary):
+		if map_menu.desk is RealmDesk:
+			get_tree().paused = false
+			RealmDesk.march(map_menu.desk, kit, get_tree()))
 	sim = make_sim(character)
 	if not online.is_empty():
 		_join_room()

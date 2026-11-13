@@ -43,6 +43,20 @@ func _initialize() -> void:
 	desk.collect(func(gold): got.append(gold))
 	_check(got[4] == 2 * R.pay_of(0) and AccountStore.load_saved(ACCOUNT).realm.treasury >= got[4], "collect pays the treasury")
 
+	# The siege's ending settles the land (RealmDesk.settler is what the siege scene calls).
+	var next := -1
+	for t in R.territory_count():
+		if desk.realm().can_attack(t, desk.keep_level(), R) == "":
+			next = t
+			break
+	_check(next >= 0, "a second territory is in reach")
+	desk.begin_attack(next, func(_why, _kit): pass)
+	RealmDesk.settler(desk).call(false, {"grunt": 1}, 0)
+	_check(not desk.realm().is_held(next) and desk.realm().attacking < 0, "a lost siege leaves the land and frees the attack")
+	desk.begin_attack(next, func(_why, _kit): pass)
+	RealmDesk.settler(desk).call(true, {}, 0)
+	_check(desk.realm().is_held(next), "a won siege takes the land")
+
 	# Online, with a pretend server that runs the same rules on its own Kingdom.
 	var server := KingdomState.new()
 	server.buildings["keep"] = 2

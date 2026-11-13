@@ -30,6 +30,25 @@ static func current() -> RealmDesk:
 	return desk
 
 
+## Marches on the territory whose attack just began: plays the siege (Battle.start_attack) with the Kingdom's army and
+## settles the land, the dead and the spoils when it is over, then goes back to `return_to`.
+static func march(desk: RealmDesk, kit: Dictionary, tree: SceneTree, return_to := "res://scenes/throne_room.tscn") -> void:
+	var with: Dictionary = kit.duplicate()
+	var state: KingdomState = desk._kingdom()
+	if desk.is_online():
+		with["army"] = state.army.duplicate()
+	var battle = load("res://scripts/game/battle.gd")
+	battle.start_attack(with, settler(desk), tree, return_to)
+	if desk.is_online():
+		BattleSetup.castle_state = state
+
+
+## What the siege calls when it is over (`on_done(won, lost, spoils)`): the desk settles the attack.
+static func settler(desk: RealmDesk) -> Callable:
+	return func(won: bool, lost: Dictionary, _spoils: int):
+		desk.settle_attack(won, lost, func(_paid): pass)
+
+
 func is_online() -> bool:
 	return kingdom_code != ""
 
