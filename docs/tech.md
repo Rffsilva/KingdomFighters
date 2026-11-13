@@ -67,7 +67,17 @@ Performance pass 2026-11-13 (Ricardo: "the game is heating my Mac"). The view dr
 - **Open World**: a ground cell's kind, texture, colors and clutter are worked out the first time it is seen and kept.
 - **Measured** in the cloud container (a CPU two to three times slower than a Mac, no GPU; `perf` step of `tools/play_script.gd`, scripts in `tools/play/perf/`), CPU per frame with no renderer and draw calls per frame with one:
 
-PERF_TABLE
+| Scene (`tools/play/perf/`) | CPU a frame, before | after | Draw calls a frame, before | after |
+|---|---|---|---|---|
+| Main menu, standing still | 0 ms | 0 ms | 35, drawn every frame | 35, not drawn again |
+| Training Room, nobody moving | 6.6 ms | 3.3 ms | 357 | 287 |
+| Courtyard | 24.5 ms (41 fps reached) | 13.3 ms (60) | 4,224 | 2,506 |
+| Throne room | 3.3 ms | 3.3 ms | 225 | 169 |
+| Open World, the outpost | 33.3 ms (30 fps) | 16.8 ms (60) | 5,806 | 2,600 |
+| Survivor run, 15 fighters | 18.6 ms (54 fps) | 13.5 ms (59) | 1,178 | 1,071 |
+| Crypt fight | 18.0 ms (56 fps) | 13.8 ms (58) | 1,124 | 1,084 |
+
+  The pictures match: with `--fixed-fps 60` the Open World's shots (`world_shots.gd camp0` and open ground, seed 7), the Crypt fight, the Training Room and the main menu are pixel for pixel the same before and after; in the courtyard only the NPCs' idle poses differ (the shot lands on another tick).
 
 - Not done yet (in [todo.md](todo.md), Performance): numbers from Ricardo's Mac and from the web build, static props kept by the renderer instead of redrawn, the rest of a figure's cost (posing).
 
