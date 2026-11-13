@@ -165,7 +165,7 @@ func step(sim: CombatSim, events: Array[Dictionary]) -> void:
 				run = _start(sim, i, f, look, st)
 				runs[i] = run
 			if run.action != f.action:
-				run.part_start = sim.tick - f.action_tick
+				run.part_start = sim.tick - f.action_tick - int(run.start)
 			run.action = f.action
 			run.at = f.action_tick
 			run.pos = f.pos
@@ -207,7 +207,7 @@ func _start(sim: CombatSim, i: int, f: FighterState, look: StringName, st: Skill
 		"archetype": SkillShapes.archetype_of(a, f.stats), "element": ArenaView.LOOKS.element(a.id),
 		"rung": ImpactWeight.rung(a), "hits": hits_of(a), "seed": f.action_serial % 997, "reach": reach,
 		"action": a, "at": f.action_tick, "ended": -1, "target": -1, "target_pos": f.pos,
-		"hit_tick": -1, "hit_pos": f.pos, "part_start": sim.tick - f.action_tick}
+		"hit_tick": -1, "hit_pos": f.pos, "part_start": 0}
 	st.start(run, sim, i, f)
 	return run
 
