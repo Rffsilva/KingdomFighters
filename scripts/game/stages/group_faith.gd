@@ -23,6 +23,9 @@ const STAGES := {
 	&"faith_sp_pillar": preload("res://scripts/game/stages/faith_sp_pillar_stage.gd"),
 	&"faith_sp_zone": preload("res://scripts/game/stages/faith_sp_zone_stage.gd"),
 	&"faith_sp_bolt": preload("res://scripts/game/stages/faith_sp_bolt_stage.gd"),
+	&"faith_sp_orbit": preload("res://scripts/game/stages/faith_sp_orbit_stage.gd"),
+	&"faith_sp_rush": preload("res://scripts/game/stages/faith_sp_rush_stage.gd"),
+	&"faith_sp_strike": preload("res://scripts/game/stages/faith_sp_strike_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name.
@@ -132,4 +135,17 @@ const SKILLS := {
 	&"ember_censer": &"faith_sp_bolt",
 	&"saffron_ember": &"faith_sp_bolt",
 	&"fireball": &"faith_sp_bolt",
+	&"flame_halo": &"faith_sp_orbit",
+	&"halo_of_light": &"faith_sp_orbit",
+	&"lantern_verse": &"faith_sp_orbit",
+	&"seraph_guard": &"faith_sp_orbit",
+	&"sunrise_wheel": &"faith_sp_orbit",
+	&"incense_trail": &"faith_sp_rush",
+	&"lightwing_dash": &"faith_sp_rush",
+	&"burning_charge": &"faith_sp_rush",
+	&"shove_of_faith": &"faith_sp_strike",
+	&"censer_storm": &"faith_sp_strike",
+	&"holy_flail_spin": &"faith_sp_strike",
+	&"incense_trail_tile": &"faith_sp_rush",
+	&"lightwing_dash_tile": &"faith_sp_rush",
 }

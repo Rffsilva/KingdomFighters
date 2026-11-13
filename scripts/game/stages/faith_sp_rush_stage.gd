@@ -1,0 +1,132 @@
+extends "res://scripts/game/stages/faith_parts.gd"
+## The Cleric's and Crusader's dashes, as a Special (Special motif, 2026-11-13): a mark left along the path the
+## caster ran. Incense trail: censers of burning incense are left along a looping path, each with a wisp of
+## smoke. Lightwing dash: wings open on the caster's back and feathers fall along the path. Burning charge:
+## the caster wears a wreath of flame and leaves a trail of fire that dies behind it.
+## Perspective: the path's glow and the scorch marks on the floor; censers, feathers and flames stand on
+## their foot along the path and sort with the fighters; the wings hang over the caster's back.
+
+const LOOK := &"faith_sp_rush"
+const AFTER_TICKS := 50
+const FADE_TICKS := 36
+const MARKS := 6
+const WISP_HEIGHT := 44.0
+const CENSER := 12.0
+const FEATHERS := 7
+const FEATHER_LENGTH := 26.0
+const WING_SPAN := 52.0
+const TRAIL_FLAMES := 7
+const FLAME_HEIGHT := 36.0
+const WREATH := 5
+const PATH_WIDTH := 10.0
+
+## Per Special: form.
+const VARIANTS := {
+	&"incense_trail": {"form": &"incense"},
+	&"lightwing_dash": {"form": &"wings"},
+	&"burning_charge": {"form": &"charge"},
+}
+
+
+func after_ticks() -> int:
+	return AFTER_TICKS
+
+
+func _form(run: Dictionary) -> StringName:
+	return variant(run, VARIANTS).get("form", &"incense")
+
+
+## 1 while the dash runs, fading over FADE_TICKS once it is over.
+func _alive(run: Dictionary) -> float:
+	if not ended(run):
+		return 1.0
+	return clampf(1.0 - float(tick() - int(run.ended)) / FADE_TICKS, 0.0, 1.0)
+
+
+## Screen point `u` (0..1) of the way along the path from where the dash began to where the caster is.
+func _along(run: Dictionary, u: float) -> Vector2:
+	var a := to_screen(run.origin)
+	var b := feet_of(run)
+	var p := a.lerp(b, u)
+	if _form(run) == &"incense":
+		# A loop of prayer: the path bows out sideways and back.
+		var side := (b - a).orthogonal().normalized()
+		p += side * sin(u * PI * 2.0) * 22.0
+	return p
+
+
+func floor_layer(run: Dictionary, al: float) -> void:
+	var colors: Array = run.colors
+	var live := _alive(run)
+	if live <= 0.0:
+		return
+	var g := gather(run)
+	if since_peak(run) < 0:
+		floor_arc(feet_of(run), 24.0 * g, 0.0, TAU, Color(colors[1], 0.6 * al * g), 2.0, 2.0)
+		return
+	var pts := PackedVector2Array()
+	for n in MARKS * 2 + 1:
+		pts.append(_along(run, float(n) / (MARKS * 2)))
+	band_polyline(pts, Color(colors[0], 0.35 * al * live), PATH_WIDTH, 3.0, 0.3)
+	for n in MARKS:
+		var at := _along(run, (n + 0.5) / MARKS)
+		floor_oval(at, 6.0, colors, al * live * 0.8)
+
+
+func stands_itself() -> bool:
+	return true
+
+
+func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
+	var colors: Array = run.colors
+	var form := _form(run)
+	var live := _alive(run)
+	if live <= 0.0 or since_peak(run) < 0:
+		return
+	var a := al * live
+	var seed := int(run.seed)
+	match form:
+		&"incense":
+			for n in MARKS:
+				var at := _along(run, (n + 0.5) / MARKS)
+				stand(at, func():
+					shadow(at, 8.0, a)
+					v._facet(at - Vector2(0, CENSER * 0.5), CENSER * 0.7, Color(ArenaView.STYLE.ink, 0.9 * a))
+					v._facet(at - Vector2(0, CENSER * 0.5), CENSER * 0.5, Color(colors[0], a))
+					v._facet(at - Vector2(0, CENSER * 0.6), CENSER * 0.2, Color(colors[1], a))
+					wisp(at - Vector2(0, CENSER), WISP_HEIGHT * (0.7 + 0.5 * noise(n, seed)), colors, a, n))
+		&"wings":
+			for n in FEATHERS:
+				var u := (n + 0.5) / FEATHERS
+				var at := _along(run, u)
+				var fall := fmod(float(tick() - int(run.start)) * 0.02 + noise(n, seed), 1.0)
+				var p := at - Vector2(0, 30.0 * (1.0 - fall))
+				stand(at, func():
+					feather(p, FEATHER_LENGTH, -PI * 0.5 + (noise(n, seed + 3) - 0.5) * 2.0, colors, a * (0.5 + 0.5 * fall)))
+		&"charge":
+			for n in TRAIL_FLAMES:
+				var u := (n + 0.5) / TRAIL_FLAMES
+				var at := _along(run, u)
+				var heat := clampf(u + 0.2, 0.0, 1.0) * (1.0 if not ended(run) else 0.8)
+				stand(at, func():
+					tongue(at, FLAME_HEIGHT * heat, 20.0, colors, a, n))
+
+
+func sky_layer(run: Dictionary, al: float) -> void:
+	var colors: Array = run.colors
+	var form := _form(run)
+	var live := _alive(run)
+	if live <= 0.0 or since_peak(run) < 0 or ended(run):
+		return
+	var c := feet_of(run)
+	var a := al * live
+	var open := ease_out(float(since_peak(run) + 1) / 5.0)
+	match form:
+		&"wings":
+			for side in [-1.0, 1.0]:
+				wing(c - Vector2(0, 52.0), side, WING_SPAN, open, 0.15 * sin(tick() * 0.5), colors, a, 6)
+		&"charge":
+			for n in WREATH:
+				var ang := tick() * 0.3 + TAU * n / WREATH
+				var p := c + Vector2(cos(ang) * 22.0, sin(ang) * 7.0 - 34.0)
+				tongue(p + Vector2(0, 10.0), 26.0, 14.0, colors, a * (0.5 if sin(ang) < 0.0 else 1.0), n)
