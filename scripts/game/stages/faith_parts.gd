@@ -134,99 +134,157 @@ func feet_of(run: Dictionary) -> Vector2:
 const COLUMN_FLARE := 0.3
 const COLUMN_BODY := 0.55
 
+## Column: where the wall narrows (share of the width, share of the height), the core's share of the radius and its
+## flare, its opacity.
+const COLUMN_WAIST := 0.92
+const COLUMN_WAIST_AT := 0.7
+const COLUMN_CORE_FLARE := 1.15
+const COLUMN_CORE_ALPHA := 0.85
+## Light pool: how high its plate rises, its opacity, the glowing heart's share and opacity.
+const OVAL_RISE := 3.0
+const OVAL_ALPHA := 0.55
+const OVAL_CORE := 0.55
+const OVAL_CORE_ALPHA := 0.7
+## Wings: the share of their spread they keep when seen edge on, a feather's width and the joint ball (shares of span).
+const WING_MIN_SPAN := 0.4
+const WING_FEATHER_WIDTH := 0.1
+const WING_JOINT := 0.06
+## Halo wobble (radians, per tick).
+const HALO_WOBBLE := 0.12
+const HALO_WOBBLE_PACE := 0.07
+## Shield: turn per tick, the narrowest face (share), thickness (share of height).
+const SHIELD_TURN := 0.05
+const SHIELD_MIN_FACE := 0.45
+const SHIELD_DEPTH := 0.14
+## Book: depth and thickness (shares of the width), how far the pages fan up, the sway.
+const BOOK_DEPTH := 0.7
+const BOOK_THICK := 0.07
+const BOOK_FAN := 0.12
+const BOOK_TURN := 0.05
+const BOOK_SWAY := 0.5
+## Bell (shares of its height): lip radius, the profile of the wall (radius share of the lip, height share),
+## the opening swing, the clapper's throw, drop and radius, the crown loop's rise, the rings with seams.
+const BELL_RATIO := 0.62
+const BELL_PROFILE := [Vector2(1.0, 0.0), Vector2(0.94, 0.04), Vector2(0.72, 0.1), Vector2(0.58, 0.2), Vector2(0.52, 0.32),
+	Vector2(0.5, 0.48), Vector2(0.5, 0.62), Vector2(0.48, 0.74), Vector2(0.44, 0.85), Vector2(0.38, 0.94), Vector2(0.32, 1.0)]
+const BELL_SEAMS := [2, 6]
+const BELL_OPEN := 0.2
+const BELL_THROW := 0.3
+const BELL_CLAPPER_DROP := 0.62
+const BELL_CLAPPER_R := 0.11
+const BELL_LOOP_RISE := 0.16
+## Floor plates' rise; seal walls: segments, opacity, top edge opacity and width.
+const FLOOR_POLY_RISE := 2.5
+const SEAL_WALL_SEGMENTS := 10
+const SEAL_WALL_ALPHA := 0.3
+const SEAL_WALL_TOP_ALPHA := 0.85
+const SEAL_WALL_TOP_W := 2.0
+## Lotus petals; wisp puffs; chain link flattening (flat links, edge links).
+const LOTUS_PETALS := 8
+const WISP_PUFFS := 5
+const CHAIN_FLAT := 0.6
+const CHAIN_EDGE := 0.2
+
 ## A column of light standing on `base`, `height` tall and `width` wide at the floor, opening at the top;
-## `u` 0..1 grows it down from the sky. An inked body in the glow, a core stripe, a floor oval.
+## `u` 0..1 grows it down from the sky. A volume (`solid_lathe`: an elliptical foot, a flared wall lit left and
+## shaded right, a lit cap), a brighter core inside it and a light pool on the floor under it.
 func column(base: Vector2, height: float, width: float, colors: Array, al: float, u := 1.0) -> void:
-	if al <= 0.01 or u <= 0.0:
+	if al <= 0.01 or u <= 0.0 or height <= 1.0:
 		return
 	var top := base - Vector2(0, height)
 	var bottom := top.lerp(base, clampf(u, 0.0, 1.0))
-	# The flare where it opens at the top, then a solid pillar of light: lit left, shaded right, a cap and a foot.
-	var tw := width * (1.0 + COLUMN_TOP_SHARE)
-	v.draw_colored_polygon(PackedVector2Array([top + Vector2(-tw * 0.5, 0), top + Vector2(tw * 0.5, 0),
-		bottom + Vector2(width * 0.5, 0), bottom + Vector2(-width * 0.5, 0)]), Color(colors[0], COLUMN_FLARE * al))
-	solid_pillar(bottom, bottom.y - top.y, width, Color(colors[0], COLUMN_BODY), al)
-	var cw := width * COLUMN_CORE_SHARE
-	v.draw_colored_polygon(PackedVector2Array([top + Vector2(-cw * 0.7, 0), top + Vector2(cw * 0.7, 0),
-		bottom + Vector2(cw * 0.5, 0), bottom + Vector2(-cw * 0.5, 0)]), Color(colors[1], 0.85 * al))
+	var h := bottom.y - top.y
+	var wb := width * 0.5
+	var wt := wb * (1.0 + COLUMN_TOP_SHARE)
 	if u >= 1.0:
 		floor_oval(base, width * 0.75, colors, al)
+	solid_lathe(bottom, [Vector2(wb, 0.0), Vector2(wb * COLUMN_WAIST, h * COLUMN_WAIST_AT), Vector2(wt, h)],
+		Color(colors[0], COLUMN_BODY), al, Vector2.ZERO, 0.0, false, true)
+	var cr := wb * COLUMN_CORE_SHARE * 2.0
+	solid_lathe(bottom, [Vector2(cr, 0.0), Vector2(cr * COLUMN_CORE_FLARE, h)], Color(colors[1], COLUMN_CORE_ALPHA), al,
+		Vector2.ZERO, 0.0, false, true)
 
 
-
-## An inked oval on the floor at `c` (a column's foot, a landing).
+## A light pool on the floor at `c` (a column's foot, a landing): a raised lit plate, a glowing heart, an inked rim.
 func floor_oval(c: Vector2, r: float, colors: Array, al: float) -> void:
-	v.draw_set_transform(c, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-	v._facet(Vector2.ZERO, r, Color(colors[0], 0.45 * al))
-	v._facet(Vector2.ZERO, r * 0.55, Color(colors[1], 0.7 * al))
-	v._arc(Vector2.ZERO, r, 0.0, TAU, 24, Color(ArenaView.STYLE.ink, 0.6 * al), 3.0)
+	floor_plate(c, r, r * ArenaView.Y_SCALE, OVAL_RISE, Color(colors[0], OVAL_ALPHA), al)
+	v.draw_set_transform(c - Vector2(0, OVAL_RISE), 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+	v._facet(Vector2.ZERO, r * OVAL_CORE, Color(colors[1], OVAL_CORE_ALPHA * al))
 	v.draw_set_transform(Vector2.ZERO)
 
 
 ## A wing from `root` spreading to the side `side` (+1 right, -1 left), `span` px; `open` 0..1 unfurls it;
-## `lift` turns it up (radians). Feathers as inked blades in the glow with core tips.
+## `lift` turns it up (radians). A plane that follows the facing `dir` (screen): its feathers are blades with a lit
+## and a shaded facet on a bone along the leading edge; turned edge-on it keeps WING_MIN_SPAN of its spread.
 func wing(root: Vector2, side: float, span: float, open: float, lift: float, colors: Array, al: float,
-		feathers := WING_FEATHERS) -> void:
+		feathers := WING_FEATHERS, dir := Vector2.DOWN) -> void:
 	if al <= 0.01 or open <= 0.0:
 		return
+	var sp := turn_span(dir)
+	var sx := 1.0 if sp.x >= 0.0 else -1.0
+	var plane := Vector2(side * maxf(absf(sp.x), WING_MIN_SPAN), sp.y * side * sx)
 	var spread := lerpf(0.15, 1.0, clampf(open, 0.0, 1.0))
+	var tips := []
 	for k in feathers:
 		var u := float(k) / maxf(feathers - 1, 1)
-		# From up and out (the leading edge) to down and in, fanning with `open`.
 		var ang := (-1.1 + 1.5 * u) * spread - lift
-		var dir := Vector2(cos(ang) * side, sin(ang))
 		var length := span * (1.0 - 0.45 * u) * (0.6 + 0.4 * spread)
-		var tip := root + dir * length
-		var w := span * 0.09 * (1.0 - 0.3 * u)
-		var o := dir.orthogonal() * w
-		var blade := PackedVector2Array([root + o * 0.6, tip.lerp(root, 0.25) + o, tip, tip.lerp(root, 0.25) - o, root - o * 0.6])
-		inked_thick(blade, Color(colors[0].lerp(colors[1], 0.35 * u), 0.9 * al), 2.0)
-		v.draw_line(root, tip.lerp(root, 0.15), Color(colors[1], 0.8 * al), 1.5)
+		tips.append(root + plane * (cos(ang) * length) + Vector2(0, sin(ang) * length))
+	# Lowest feathers first so the leading edge ends on top.
+	for k in range(feathers - 1, -1, -1):
+		var u := float(k) / maxf(feathers - 1, 1)
+		var w := span * WING_FEATHER_WIDTH * (1.0 - 0.3 * u)
+		solid_blade(root, tips[k], w, Color(colors[0].lerp(colors[1], 0.35 * u), 0.95), al)
+	band_line(root, (tips[0] as Vector2).lerp(root, 0.3), Color(style().bone, al), 3.0, 2.0)
+	solid_ball(root, span * WING_JOINT, Color(colors[1], 1.0), al)
 
 
-## A halo: a tilted ring `r` wide at `c` (inked band, glow, core).
-func halo(c: Vector2, r: float, colors: Array, al: float, squash := 0.35, width := 4.0) -> void:
+## A halo: a tilted loop `r` wide at `c` (`solid_loop`: far half thin and dim behind, near half thick and bright
+## in front, with a lit edge); `squash` tilts it, `part` splits it round a head (RING_PART_FAR / _NEAR).
+func halo(c: Vector2, r: float, colors: Array, al: float, squash := 0.35, width := 4.0, part := RING_PART_BOTH) -> void:
 	if al <= 0.01:
 		return
-	solid_ring(c, r, width, Color(colors[0], 1.0), al, RING_PART_BOTH, 0.0, squash)
-	v.draw_polyline(_ell_arc(c, r, r * squash, 0.0, PI, 12), Color(colors[1], al), maxf(1.0, width * 0.35))
+	var rot := sin(tick() * HALO_WOBBLE_PACE) * HALO_WOBBLE
+	solid_loop(c, r, r * clampf(squash, 0.15, 1.0), rot, width, Color(colors[0], 1.0), al, part)
+	if part != RING_PART_FAR:
+		solid_loop(c, r * 0.92, r * 0.92 * clampf(squash, 0.15, 1.0), rot, maxf(1.0, width * 0.35), Color(colors[1], 0.8), al,
+			RING_PART_NEAR)
 
 
-
-## An upright latin cross centred at `c`, `size` tall, arms `arm` share of it; `turn` radians.
-func cross(c: Vector2, size: float, colors: Array, al: float, turn := 0.0, squash := 1.0, arm := 0.62) -> void:
-	if al <= 0.01:
+## An upright latin cross standing `size` tall with its middle at `c`, turning on its axis by `turn` radians: two
+## boxes, the post and the crossbar, lit left and shaded right, with a glowing core on the crossbar's face.
+## A hanging cross gets `ground` (the floor point under it) for its drop shadow.
+func cross(c: Vector2, size: float, colors: Array, al: float, turn := 0.0, _squash := 1.0, arm := 0.62,
+		ground_at := Vector2.INF) -> void:
+	if al <= 0.01 or size <= 1.0:
 		return
-	var w := size * 0.13
-	var bar := size * 0.3  # The crossbar's height above the centre.
-	var half := size * arm * 0.5
-	var raw := [Vector2(-w, -size * 0.5), Vector2(w, -size * 0.5), Vector2(w, -bar - w), Vector2(half, -bar - w),
-		Vector2(half, -bar + w), Vector2(w, -bar + w), Vector2(w, size * 0.5), Vector2(-w, size * 0.5),
-		Vector2(-w, -bar + w), Vector2(-half, -bar + w), Vector2(-half, -bar - w), Vector2(-w, -bar - w)]
-	var pts := PackedVector2Array()
-	for p in raw:
-		var q: Vector2 = (p as Vector2).rotated(turn)
-		pts.append(c + Vector2(q.x, q.y * squash))
-	inked_thick(pts, Color(colors[0], al), 3.0)
-	var core := Color(colors[1], al)
-	var a := c + Vector2(Vector2(0, -size * 0.42).rotated(turn).x, Vector2(0, -size * 0.42).rotated(turn).y * squash)
-	var b := c + Vector2(Vector2(0, size * 0.42).rotated(turn).x, Vector2(0, size * 0.42).rotated(turn).y * squash)
-	v.draw_line(a, b, core, maxf(1.5, w * 0.6))
+	var w := size * 0.26
+	var foot := c + Vector2(0, size * 0.5)
+	var bar_y := size * 0.3
+	if ground_at.is_finite():
+		drop_shadow(ground_at, ground_at.y - foot.y, size * 0.5, al)
+	solid_box(foot, w, w, size, Color(colors[0], 1.0), al, turn)
+	solid_box(foot - Vector2(0, bar_y - w * 0.5), size * arm, w, w, Color(colors[0], 1.0), al, turn)
+	var ctr := c - Vector2(0, size * 0.3 - w * 0.5)
+	v._facet(ctr, w * 0.22, Color(colors[1], 0.9 * al))
 
 
-## A sun: a disc of radius `r` with `rays` inked triangular rays out to `r * reach`, turned by `turn`.
+## A sun: a ball of radius `r` with `rays` blade rays in a floor-parallel ring (an ellipse of rays) out to
+## `r * reach`, turning by `turn`; the rays behind the ball go under it, the ones in front over it.
 func sun(c: Vector2, r: float, rays: int, reach: float, colors: Array, al: float, turn := 0.0) -> void:
 	if al <= 0.01 or r <= 0.5:
 		return
-	for k in rays:
-		var ang := turn + TAU * k / rays
-		var d := Vector2.from_angle(ang)
-		var o := d.orthogonal() * r * 0.22
-		var long := reach if k % 2 == 0 else lerpf(1.0, reach, 0.6)
-		inked_thick(PackedVector2Array([c + d * r * 0.9 + o, c + d * r * long, c + d * r * 0.9 - o]), Color(colors[0], al), 2.0)
-	v._facet(c, r, Color(colors[0], al))
-	v._arc(c, r, 0.0, TAU, 24, Color(ArenaView.STYLE.ink, 0.7 * al), 3.0)
-	v._facet(c, r * 0.62, Color(colors[1], al))
+	for pass_near in 2:
+		for k in rays:
+			var ang := turn + TAU * k / rays
+			if (sin(ang) >= 0.0) != (pass_near == 1):
+				continue
+			var d := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
+			var long := reach if k % 2 == 0 else lerpf(1.0, reach, 0.6)
+			solid_blade(c + d * r * 0.8, c + d * r * long, r * 0.3, Color(colors[0], 1.0), al * (1.0 if pass_near == 1 else 0.85))
+		if pass_near == 0:
+			solid_ball(c, r, Color(colors[0], 1.0), al)
+			v._facet(c + light_dir() * r * 0.1, r * 0.55, Color(colors[1], 0.9 * al))
 
 
 ## A tongue of fire at `base` (the view's own flame), `h` tall.
@@ -235,42 +293,64 @@ func flame(base: Vector2, h: float, colors: Array, al: float, seed: int) -> void
 		v._draw_flame(base, h, colors, al, seed)
 
 
-## A chain of `links` inked oval links from a to b.
+## A chain of `links` from a to b: flat links lying on the floor plane (tilted loops) alternate with links
+## standing edge-on, each a ring with a far and a near half, and a drop shadow under the middle when it hangs.
 func chain(a: Vector2, b: Vector2, colors: Array, al: float, links: int, size := 9.0) -> void:
 	if al <= 0.01 or links <= 0:
 		return
-	var along := (b - a)
-	var ang := along.angle()
+	var ang := (b - a).angle()
 	for k in links:
 		var c := a.lerp(b, (k + 0.5) / links)
-		var turned := k % 2 == 1
-		v.draw_set_transform(c, ang, Vector2(1.0, 0.35 if turned else 0.6))
-		v._arc(Vector2.ZERO, size, 0.0, TAU, 12, Color(ArenaView.STYLE.ink, 0.85 * al), size * 0.6)
-		v._arc(Vector2.ZERO, size, 0.0, TAU, 12, Color(colors[0] if not turned else colors[1], al), size * 0.3)
-		v.draw_set_transform(Vector2.ZERO)
+		var edge := k % 2 == 1
+		var ry := size * (CHAIN_EDGE if edge else CHAIN_FLAT)
+		solid_loop(c, size, ry, ang, maxf(2.5, size * 0.34), Color(colors[1] if edge else colors[0], 1.0), al)
 
 
-## A ring of cloud puffs `r` wide at `c` in the sky (an opening heaven); `open` 0..1 parts it.
+## A ring of cloud puffs `r` wide at `c` in the sky (an opening heaven); `open` 0..1 parts it. Each puff is a
+## shaded ball, the far ones first.
 func cloud_ring(c: Vector2, r: float, open: float, colors: Array, al: float, puffs := 12) -> void:
 	if al <= 0.01:
 		return
-	var ink := ArenaView.STYLE.ink
 	var dark := ArenaView.STYLE.stone_light.lerp(colors[0], 0.25)
+	var order := []
 	for k in puffs:
-		var ang := TAU * k / puffs
+		order.append(k)
+	order.sort_custom(func(x, y): return sin(TAU * x / puffs) < sin(TAU * y / puffs))
+	for k: int in order:
+		var ang: float = TAU * k / puffs
 		var p := c + Vector2(cos(ang), sin(ang) * 0.32) * r * (0.6 + 0.4 * open)
 		var pr := r * 0.2 * (0.8 + 0.4 * noise(k, 61))
-		v._facet(p, pr + 3.0, Color(ink, 0.7 * al))
-		v._facet(p, pr, Color(dark, 0.95 * al))
-		v._facet(p + Vector2(0, -pr * 0.3), pr * 0.55, Color(colors[0].lerp(colors[1], 0.5), 0.7 * al))
+		solid_ball(p, pr, Color(dark.lerp(colors[0].lerp(colors[1], 0.5), 0.3), 0.95), al)
 
 
-## A floor polygon: `pts` are flat offsets from `c`, squashed by the camera.
-func floor_poly(c: Vector2, pts: PackedVector2Array, fill: Color, width := 3.0) -> void:
+## A floor polygon: `pts` are flat offsets from `c`, squashed by the camera; a raised plate (its top lifted by
+## FLOOR_POLY_RISE with a shaded side face and an ink edge), not a decal.
+func floor_poly(c: Vector2, pts: PackedVector2Array, fill: Color, _width := 3.0) -> void:
 	var out := PackedVector2Array()
 	for p in pts:
-		out.append(ground(c, p))
-	inked(out, fill, width)
+		out.append(ground(c, p) - Vector2(0, FLOOR_POLY_RISE))
+	thick(out, Vector2(0, FLOOR_POLY_RISE), Color(fill, 1.0), fill.a)
+
+
+## Glowing walls rising from a seal's line: short upright translucent quads along the near arc of the ellipse of
+## radius `r` at `c`, `height` tall, with a bright top edge, so a magic circle stands up out of the floor.
+func seal_walls(c: Vector2, r: float, height: float, colors: Array, al: float, from := 0.0, to := PI) -> void:
+	if al <= 0.01 or r < 4.0 or height < 1.0:
+		return
+	var n := SEAL_WALL_SEGMENTS
+	var top := PackedVector2Array()
+	for k in n:
+		var a0 := lerpf(from, to, float(k) / n)
+		var a1 := lerpf(from, to, float(k + 1) / n)
+		var p0 := c + Vector2(cos(a0) * r, sin(a0) * r * ArenaView.Y_SCALE)
+		var p1 := c + Vector2(cos(a1) * r, sin(a1) * r * ArenaView.Y_SCALE)
+		var fade := 0.6 + 0.4 * sin(a0)
+		v.draw_colored_polygon(PackedVector2Array([p0, p1, p1 - Vector2(0, height), p0 - Vector2(0, height)]),
+			Color(colors[0], SEAL_WALL_ALPHA * al * fade))
+		top.append(p0 - Vector2(0, height))
+		if k == n - 1:
+			top.append(p1 - Vector2(0, height))
+	v.draw_polyline(top, Color(colors[1], SEAL_WALL_TOP_ALPHA * al), SEAL_WALL_TOP_W)
 
 
 ## Light motes rising over a floor disc (decorative: counted).
@@ -401,147 +481,173 @@ func tongue(base: Vector2, h: float, w: float, colors: Array, al: float, seed: i
 
 # --- Small emblems for the Specials (faith_sp_*; 2026-11-13): quick, bold, a fighter's size or less ---
 
-## A heart of `r` radius inked in the glow with a core heart inside.
-func heart(c: Vector2, r: float, colors: Array, al: float) -> void:
+## A heart of `r` radius: two balls and a point, a blade, turned toward the camera by a glow core. A hanging heart
+## gets `ground_at` for its drop shadow.
+func heart(c: Vector2, r: float, colors: Array, al: float, ground_at := Vector2.INF) -> void:
 	if al <= 0.01 or r <= 0.5:
 		return
-	var pts := PackedVector2Array()
-	for k in 20:
-		var t := TAU * k / 20.0
-		var x := 16.0 * pow(sin(t), 3.0)
-		var y := -(13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t))
-		pts.append(c + Vector2(x, y) * r / 16.0)
-	inked_thick(pts, Color(colors[0], al), 3.0)
-	var inner := PackedVector2Array()
-	for p in pts:
-		inner.append(c + (p - c) * 0.5 + Vector2(0, -r * 0.05))
-	v.draw_colored_polygon(inner, Color(colors[1], 0.9 * al))
+	if ground_at.is_finite():
+		drop_shadow(ground_at, ground_at.y - c.y, r * 1.2, al)
+	var col := Color(colors[0], 1.0)
+	solid_blade(c + Vector2(0, -r * 0.1), c + Vector2(0, r * 1.0), r * 1.3, col, al)
+	for side in [-1.0, 1.0]:
+		solid_ball(c + Vector2(side * r * 0.42, -r * 0.3), r * 0.56, col, al)
+	v._facet(c + Vector2(-r * 0.05, -r * 0.05), r * 0.26, Color(colors[1], 0.85 * al))
 
 
-## A kite shield `h` tall with a cross on it.
-func shield(c: Vector2, h: float, colors: Array, al: float) -> void:
+## A kite shield `h` tall with a cross on it: a slab (`thick`) that turns on its axis, so its face and its edge
+## alternate, with a rim shine.
+func shield(c: Vector2, h: float, colors: Array, al: float, ground_at := Vector2.INF) -> void:
 	if al <= 0.01 or h <= 1.0:
 		return
-	var w := h * 0.36
+	if ground_at.is_finite():
+		drop_shadow(ground_at, ground_at.y - c.y, h * 0.5, al)
+	var yaw := tick() * SHIELD_TURN
+	var k := maxf(absf(cos(yaw)), SHIELD_MIN_FACE)
+	var w := h * 0.36 * k
 	var pts := PackedVector2Array([c + Vector2(-w, -h * 0.5), c + Vector2(w, -h * 0.5), c + Vector2(w, -h * 0.05),
 		c + Vector2(w * 0.55, h * 0.3), c + Vector2(0, h * 0.5), c + Vector2(-w * 0.55, h * 0.3), c + Vector2(-w, -h * 0.05)])
-	inked_thick(pts, Color(colors[0], al), 3.0)
-	v.draw_line(c + Vector2(0, -h * 0.38), c + Vector2(0, h * 0.34), Color(colors[1], al), maxf(2.0, h * 0.09))
-	v.draw_line(c + Vector2(-w * 0.6, -h * 0.12), c + Vector2(w * 0.6, -h * 0.12), Color(colors[1], al), maxf(2.0, h * 0.09))
+	thick(pts, side_vec(maxf(h * SHIELD_DEPTH, 3.0)), Color(colors[0], 1.0), al)
+	var bar := maxf(2.0, h * 0.09)
+	v.draw_line(c + Vector2(0, -h * 0.38), c + Vector2(0, h * 0.34), Color(colors[1], al), bar)
+	v.draw_line(c + Vector2(-w * 0.6, -h * 0.12), c + Vector2(w * 0.6, -h * 0.12), Color(colors[1], al), bar)
 
 
-## An open book `w` wide; `open` 0..1 spreads its covers. Pages in bone, a ribbon in the core colour.
-func book(c: Vector2, w: float, colors: Array, al: float, open := 1.0) -> void:
+## An open book `w` wide lying tilted on its cover: a box for the cover, the pages as two lit faces that fan
+## off the spine (their lit edges up), the spine ribbon in the core colour. `open` 0..1 spreads the covers.
+func book(c: Vector2, w: float, colors: Array, al: float, open := 1.0, ground_at := Vector2.INF) -> void:
 	if al <= 0.01 or w <= 1.0:
 		return
+	if ground_at.is_finite():
+		drop_shadow(ground_at, ground_at.y - c.y, w * 0.45, al)
 	var half := w * 0.5 * clampf(open, 0.15, 1.0)
-	var h := w * 0.38
+	var depth := w * BOOK_DEPTH
+	var thickness := w * BOOK_THICK
+	var yaw := sin(tick() * BOOK_TURN) * BOOK_SWAY
+	solid_box(c + Vector2(0, thickness), half * 2.0 + w * 0.06, depth + w * 0.06, thickness, Color(colors[0], 1.0), al, yaw)
+	var pages := Color(style().bone, 1.0)
 	for side in [-1.0, 1.0]:
-		var pts := PackedVector2Array([c, c + Vector2(side * half, -h * 0.35), c + Vector2(side * half, h * 0.45), c + Vector2(0, h * 0.7)])
-		inked_thick(pts, Color(ArenaView.STYLE.bone, al), 2.5)
-		v.draw_line(c + Vector2(side * half * 0.15, -h * 0.05), c + Vector2(side * half * 0.85, -h * 0.18), Color(colors[0], 0.8 * al), 2.0)
-		v.draw_line(c + Vector2(side * half * 0.15, h * 0.2), c + Vector2(side * half * 0.85, h * 0.1), Color(colors[0], 0.8 * al), 2.0)
-	v.draw_line(c, c + Vector2(0, h * 0.7), Color(colors[1], al), 3.0)
+		var lift := Vector2(0, -thickness - w * BOOK_FAN * clampf(open, 0.0, 1.0))
+		var quad := PackedVector2Array()
+		for p in [Vector2(0, -0.5), Vector2(side, -0.5), Vector2(side, 0.5), Vector2(0, 0.5)]:
+			var q := Vector2(p.x * half, p.y * depth).rotated(yaw)
+			var up := lift if absf(p.x) > 0.5 else Vector2.ZERO
+			quad.append(c + Vector2(q.x, q.y * ArenaView.Y_SCALE) + up + Vector2(0, thickness))
+		var tone := lit_tone(pages) if side < 0.0 else pages
+		v.draw_colored_polygon(quad, Color(tone, al))
+		v.draw_polyline(quad, Color(style().ink, 0.8 * al), 2.0)
+		for line in 2:
+			var t := 0.3 + 0.35 * line
+			v.draw_line(quad[0].lerp(quad[3], t).lerp(quad[1].lerp(quad[2], t), 0.18),
+				quad[0].lerp(quad[3], t).lerp(quad[1].lerp(quad[2], t), 0.82), Color(colors[0], 0.7 * al), 1.5)
+	v.draw_line(c + Vector2(0, thickness - w * 0.02), c + Vector2(0, thickness + depth * ArenaView.Y_SCALE * 0.5), Color(colors[1], al), 3.0)
 
 
-## A bell `h` tall hanging from `c` (its top), swung `swing` radians; a clapper, a lip.
-func bell(c: Vector2, h: float, colors: Array, al: float, swing := 0.0) -> void:
+## A bell `h` tall hanging from `c` (its crown), swung `swing` radians: the lathe build of the Judgment Bell (a body
+## of revolution with a bright lip over a dark mouth, lit crown, loop and clapper). A bright saturated build: the
+## glow itself is the base, the lit side climbs above it. `ground_at` is the floor point for the drop shadow.
+func bell(c: Vector2, h: float, colors: Array, al: float, swing := 0.0, ground_at := Vector2.INF) -> void:
 	if al <= 0.01 or h <= 1.0:
 		return
+	var br := h * BELL_RATIO
 	var s := sin(swing)
-	var w := h * 0.42
-	var cos_s := cos(swing)
-	var pts := PackedVector2Array()
-	for k in 11:
-		var u := float(k) / 10.0
-		var half := w * (0.12 + 0.62 * sin(clampf(u * 2.5, 0.0, 1.0) * PI * 0.5) + 0.26 * pow(u, 3.0))
-		pts.append(Vector2(-half, h * u))
-	for k in range(10, -1, -1):
-		var u := float(k) / 10.0
-		var half := w * (0.12 + 0.62 * sin(clampf(u * 2.5, 0.0, 1.0) * PI * 0.5) + 0.26 * pow(u, 3.0))
-		pts.append(Vector2(half, h * u))
-	var out := PackedVector2Array()
-	for p in pts:
-		out.append(c + Vector2(p.x * cos_s - p.y * s * 0.6, p.y * cos_s + p.x * s * 0.2))
-	inked_thick(out, Color(colors[0], al), 4.0)
-	var lip := c + Vector2(-s * h * 0.6, h * cos_s)
-	# A crown loop on top, a bold flared lip band and a hanging clapper so it reads as a bell, not a cone.
-	v.draw_arc(c + Vector2(0, -h * 0.05), h * 0.1, PI, TAU, 10, Color(style().ink, al), 6.0)
-	v.draw_arc(c + Vector2(0, -h * 0.05), h * 0.1, PI, TAU, 10, Color(colors[1], al), 3.0)
-	v.draw_line(lip + Vector2(-w, 0), lip + Vector2(w, 0), Color(style().ink, al), 9.0)
-	v.draw_line(lip + Vector2(-w, 0), lip + Vector2(w, 0), Color(colors[1], al), 5.0)
-	v.draw_circle(lip + Vector2(0, h * 0.1), h * 0.09, Color(style().ink, al))
-	v.draw_circle(lip + Vector2(0, h * 0.1), h * 0.06, Color(colors[1], al))
-	v.draw_line(c + Vector2(-w * 0.35, h * 0.2), c + Vector2(-w * 0.45, h * 0.8), Color(colors[1], 0.7 * al), 3.0)
-	v._facet(lip + Vector2(0, h * 0.12), h * 0.1, Color(colors[1], al))
+	var foot := c + Vector2(s * h, h)
+	if ground_at.is_finite():
+		drop_shadow(ground_at, ground_at.y - foot.y, br * 1.6, al)
+	var base := Color(colors[0], 1.0)
+	var profile := []
+	for p in BELL_PROFILE:
+		profile.append(Vector2(p.x * br, p.y * h))
+	var open := BELL_OPEN * clampf(s * 3.0, -1.0, 1.0)
+	solid_ball(foot + Vector2(-s * BELL_THROW * h, h * BELL_CLAPPER_DROP), h * BELL_CLAPPER_R, base, al)
+	solid_lathe(foot, profile, base, al, Vector2(-s, open * 0.6), open, true, true, BELL_SEAMS)
+	solid_pillar(c + Vector2(0, 1), h * BELL_LOOP_RISE * 0.6, h * 0.07, base, al)
+	solid_loop(c - Vector2(0, h * BELL_LOOP_RISE), h * 0.13, h * 0.17, swing * 1.5, maxf(2.5, h * 0.06),
+		Color(colors[1], 1.0).lerp(base, 0.35), al)
 
 
-## A feather of `length` from `c` along `ang`: an inked blade with a core quill.
+## A feather of `length` from `c` along `ang`: a blade with a lit and a shaded facet and a core quill.
 func feather(c: Vector2, length: float, ang: float, colors: Array, al: float) -> void:
 	if al <= 0.01 or length <= 1.0:
 		return
 	var d := Vector2.from_angle(ang)
-	var o := d.orthogonal() * length * 0.26
-	var tip := c + d * length
-	inked_thick(PackedVector2Array([c, c + d * length * 0.45 + o, tip, c + d * length * 0.45 - o]), Color(colors[0], 0.95 * al), 3.0)
-	v.draw_line(c, tip, Color(colors[1], al), 2.5)
+	solid_blade(c, c + d * length, length * 0.46, Color(colors[0], 1.0), al)
+	band_line(c, c + d * length * 0.92, Color(colors[1], al), 2.0, 1.5, 0.5)
 
 
-## A music note `s` tall (a head, a stem, a flag).
-func note(c: Vector2, s: float, colors: Array, al: float) -> void:
+## A music note `s` tall: a ball head, a post for the stem and a blade for the flag, with a drop shadow when it
+## floats over `ground_at`.
+func note(c: Vector2, s: float, colors: Array, al: float, ground_at := Vector2.INF) -> void:
 	if al <= 0.01:
 		return
-	v._facet(c, s * 0.2, Color(ArenaView.STYLE.ink, al))
-	v._facet(c, s * 0.14, Color(colors[1], al))
+	if ground_at.is_finite():
+		drop_shadow(ground_at, ground_at.y - c.y, s * 0.4, al)
+	var stem := Color(colors[0], 1.0)
+	solid_post(c + Vector2(s * 0.16, 0), s, maxf(2.5, s * 0.09), stem, al)
 	var top := c + Vector2(s * 0.16, -s)
-	band_line(c + Vector2(s * 0.16, 0), top, Color(colors[0], al), 2.5, 2.0)
-	band_line(top, top + Vector2(s * 0.35, s * 0.3), Color(colors[0], al), 2.5, 2.0)
+	solid_blade(top, top + Vector2(s * 0.38, s * 0.34), s * 0.16, stem, al)
+	solid_ball(c, s * 0.2, Color(colors[1], 1.0), al)
 
 
-## An open hand (palm and four fingers) `s` tall pointing along `ang` (a shove, a clap).
-func palm(c: Vector2, s: float, ang: float, colors: Array, al: float) -> void:
+## An open hand `s` long pointing along `ang` (screen): a box palm lying flat with four blade fingers fanned
+## along the same floor direction, lit on top, the thumb off to one side.
+func palm(c: Vector2, s: float, ang: float, colors: Array, al: float, ground_at := Vector2.INF) -> void:
 	if al <= 0.01 or s <= 1.0:
 		return
+	if ground_at.is_finite():
+		drop_shadow(ground_at, ground_at.y - c.y, s * 0.5, al)
 	var d := Vector2.from_angle(ang)
-	var o := d.orthogonal()
-	var base := PackedVector2Array([c - d * s * 0.3 + o * s * 0.28, c + d * s * 0.1 + o * s * 0.3,
-		c + d * s * 0.1 - o * s * 0.3, c - d * s * 0.3 - o * s * 0.28])
-	inked_thick(base, Color(colors[0], al), 2.5)
+	var fd := Vector2(d.x, d.y / ArenaView.Y_SCALE).normalized()
+	var across := fd.orthogonal()
+	var col := Color(colors[0], 1.0)
+	var rise := s * 0.1
+	solid_box(c + Vector2(0, rise), s * 0.4, s * 0.56, rise, col, al, fd.angle())
+	var lift := Vector2(0, -rise)
 	for k in 4:
 		var side := (float(k) - 1.5) * s * 0.17
-		var len := s * (0.55 if k == 1 or k == 2 else 0.45)
-		var f0 := c + d * s * 0.08 + o * side
-		inked_thick(PackedVector2Array([f0 + o * s * 0.07, f0 + d * len + o * s * 0.05, f0 + d * len - o * s * 0.05, f0 - o * s * 0.07]),
-			Color(colors[0], al), 2.0)
-	v._facet(c - d * s * 0.05, s * 0.12, Color(colors[1], al))
+		var len := s * (0.58 if k == 1 or k == 2 else 0.46)
+		var f0 := c + lift + _flat(fd * s * 0.18 + across * side)
+		solid_blade(f0, c + lift + _flat(fd * (s * 0.18 + len) + across * side), s * 0.12, col, al)
+	var thumb := c + lift + _flat(fd * -s * 0.02 + across * s * 0.3)
+	solid_blade(thumb, thumb + _flat(fd * s * 0.22 + across * s * 0.18), s * 0.12, col, al)
 
 
-## A lotus of `r` radius opened `open` 0..1: petals fanned up from `c`.
+## A lotus of `r` radius opened `open` 0..1 standing on `c`: petals as blades round a floor ellipse leaning out and
+## up, the far ones first.
 func lotus(c: Vector2, r: float, colors: Array, al: float, open := 1.0) -> void:
 	if al <= 0.01 or r <= 1.0:
 		return
-	for k in 7:
-		var u := float(k) / 6.0 - 0.5
-		var ang := -PI * 0.5 + u * PI * 0.9 * clampf(open, 0.2, 1.0)
-		feather(c, r * (1.0 - 0.35 * absf(u)), ang, colors, al)
+	var o := clampf(open, 0.2, 1.0)
+	for near in 2:
+		for k in LOTUS_PETALS:
+			var ang := TAU * k / LOTUS_PETALS
+			if (sin(ang) >= 0.0) != (near == 1):
+				continue
+			var d := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
+			var root := c + d * r * 0.2
+			var tip: Vector2 = c + d * r * (0.25 + 0.6 * o) - Vector2(0, r * (1.0 - 0.35 * o) * (0.8 + 0.2 * noise(k, 17)))
+			solid_blade(root, tip, r * 0.36, Color(colors[0], 1.0).lerp(Color(colors[1], 1.0), 0.25 * near), al)
 
 
-## A wavering wisp of smoke or incense rising from `base`, `h` tall.
+## A wavering wisp of smoke or incense rising from `base`, `h` tall: soft balls that grow and fade as they climb.
 func wisp(base: Vector2, h: float, colors: Array, al: float, seed: int) -> void:
 	if al <= 0.01 or h <= 1.0:
 		return
-	var pts := PackedVector2Array()
-	for k in 7:
-		var u := float(k) / 6.0
-		pts.append(base + Vector2(sin(tick() * 0.12 + seed * 1.3 + u * 4.0) * 7.0 * u, -h * u))
-	band_polyline(pts, Color(colors[1], 0.7 * al), 3.0, 2.0, 0.4)
+	for k in WISP_PUFFS:
+		var u := float(k) / (WISP_PUFFS - 1)
+		var p := base + Vector2(sin(tick() * 0.12 + seed * 1.3 + u * 4.0) * 7.0 * u, -h * u)
+		solid_ball(p, 2.5 + 3.5 * u, Color(colors[1], 0.8 * (1.0 - 0.5 * u)), al, false)
 
 
-## A burst of `n` small spikes round `c` from `r0` to `r1` (screen space).
+## A burst of `n` small blade spikes round `c` from `r0` to `r1`, in a floor-parallel ring.
 func spikes(c: Vector2, r0: float, r1: float, n: int, colors: Array, al: float, turn := 0.0) -> void:
-	for k in n:
-		var d := Vector2.from_angle(turn + TAU * k / n)
-		band_line(c + d * r0, c + d * r1, Color(colors[1], al), 3.0, 2.0)
+	for near in 2:
+		for k in n:
+			var ang := turn + TAU * k / n
+			if (sin(ang) >= 0.0) != (near == 1):
+				continue
+			var d := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
+			solid_blade(c + d * r0, c + d * r1, maxf(3.0, (r1 - r0) * 0.3), Color(colors[1], 1.0), al)
 
 
 ## The run's ground strike (a Special's pillar, bell, rune or fire that lands on one spot): the spot is
@@ -559,3 +665,8 @@ func ground_strikes(run: Dictionary) -> Array:
 	var age := since_peak(run)
 	return [{"foot": foot, "r": float(head.projectile.radius), "age": age if age >= 0 else -1,
 		"life": head.projectile.lifetime, "id": head.id, "k": 0, "warn": startup_share(run) if age < 0 else 0.0}]
+
+
+## A floor-plane screen offset: x as it is, y squashed by the camera.
+func _flat(p: Vector2) -> Vector2:
+	return Vector2(p.x, p.y * ArenaView.Y_SCALE)
