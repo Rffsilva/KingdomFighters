@@ -188,7 +188,8 @@ func start_siege() -> void:
 	var index := sim.add_fighter(player, Vector2i.ZERO, 2)
 	var army: Dictionary = BattleSetup.army if not BattleSetup.army.is_empty() else _army()
 	run = BattleRunner.new(battle, sim, _seed, threat, army, [index] as Array[int], BattleSetup.race, _castle_effects())
-	painter = BattlePainterRef.new(STYLE, view, run)
+	var state: KingdomState = BattleSetup.castle_state if BattleSetup.castle_state != null else account.realm
+	painter = BattlePainterRef.new(STYLE, view, run, {"walls": state.building_level(&"walls"), "watchtower": state.building_level(&"watchtower")})
 	view.sim = sim
 	view.hud_fighter = 0
 	view.local_fighters = [0] as Array[int]

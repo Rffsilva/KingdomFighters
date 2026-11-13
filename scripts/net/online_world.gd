@@ -35,6 +35,8 @@ func set_sim(game_sim: CombatSim) -> void:
 	var old := sim
 	sim = game_sim
 	for id in link.remotes:
+		if not link.shares_place(id):
+			continue
 		var at: Vector2i = link.remotes[id].pos
 		var facing: int = link.remotes[id].facing
 		if old and _fighters.has(id) and old.fighters.has(_fighters[id]):
@@ -65,7 +67,7 @@ static func replica_stats(sheet: CharacterSheet, presets: Array[FighterStats], b
 
 
 func _on_joined(id: int) -> void:
-	if not _fighters.has(id):
+	if not _fighters.has(id) and link.shares_place(id):
 		_spawn(id, link.remotes[id].pos, link.remotes[id].facing)
 		roster_changed.emit()
 
@@ -88,11 +90,23 @@ func _on_updated(id: int) -> void:
 	roster_changed.emit()
 
 
+## Players who came to this ground get a replica, those who went elsewhere lose theirs (WorldLink.PLACE_*).
+func sync_places() -> void:
+	for id in link.remotes:
+		var here := link.shares_place(id)
+		if here and not _fighters.has(id):
+			_spawn(id, link.remotes[id].pos, link.remotes[id].facing)
+			roster_changed.emit()
+		elif not here and _fighters.has(id):
+			_on_left(id)
+
+
 ## One tick: `mine` is what this player's character is given. The network is
 ## read, everybody steps, the replicas are eased onto where their players
 ## are, and this player's tick goes out.
 func step(mine: SimInput) -> void:
 	link.poll()
+	sync_places()
 	var inputs: Array[SimInput] = []
 	inputs.resize(sim.fighters.size())
 	inputs[0] = mine

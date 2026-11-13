@@ -42,6 +42,18 @@ func half_height() -> int:
 	return maxi(-bounds.position.y, bounds.end.y)
 
 
+## The sim's rules in the hall: `base`'s, with the room's size and its solid pieces (the game and the server share it).
+func room_config(base: SimConfig) -> SimConfig:
+	var config: SimConfig = base.duplicate()
+	var walls: Array[Rect2i] = []
+	walls.append_array(solid)
+	config.walls = walls
+	config.arena_half_width = half_width()
+	config.arena_half_height = half_height()
+	config.walk_speed_increase_percent = walk_speed_increase_percent
+	return config
+
+
 ## The stations: {id, name, area}. The door is one: Use leaves.
 func spots() -> Array[Dictionary]:
 	return [
