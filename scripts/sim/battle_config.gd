@@ -114,6 +114,20 @@ const ORDER_FALL_BACK := 3
 ## The attackers' final push once the clock runs out: the gate loses this many thousandths of its strength a second.
 @export var final_push_permille_per_second := 25
 
+@export_group("Attack")
+## Attack sieges (docs/design/battles.md, Attack sieges): the Kingdom's army and leaders march on the defender's gate.
+## The order a battalion starts on (1 Push), how far in front of the spawn line the first rank stands, and the clock
+## after which the attack is lost.
+@export var attack_default_order := 1
+@export var attack_start_px := 250
+@export var attack_clock_ticks := 36000
+## The standard garrison by threat (index threat - 1) when a defender kit names no soldiers: grunts, archers,
+## Champions, Elites.
+@export var garrison_grunts: Array[int] = [8, 10, 12, 14, 16]
+@export var garrison_archers: Array[int] = [0, 2, 3, 3, 4]
+@export var garrison_champions: Array[int] = [0, 1, 2, 3, 4]
+@export var garrison_elites: Array[int] = [0, 0, 1, 1, 2]
+
 @export_group("Balance knobs")
 ## Percent of Health and damage on top of the unit types' own, for the Kingdom's soldiers and for the attackers.
 @export var ally_health_percent := 100
@@ -236,3 +250,9 @@ func allowed_of(kind: StringName, total: int) -> int:
 		&"archer": return total / maxi(archer_one_in, 1)
 		&"elite": return elites_per_battalion * ((total + battalion_size - 1) / maxi(battalion_size, 1))
 	return army_cap()
+
+
+## The standard garrison of a defender at `threat`: {kind: count}.
+func garrison_of(threat: int) -> Dictionary:
+	return {"grunt": _at(garrison_grunts, threat), "archer": _at(garrison_archers, threat),
+		"champion": _at(garrison_champions, threat), "elite": _at(garrison_elites, threat)}

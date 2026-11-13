@@ -24,6 +24,8 @@ var sim: CombatSim
 var runner: BattleRunner
 var seed_value := 1
 var threat := 1
+## "defend" or "attack" (the kit's `mode`; a kit with none is a defence, as every kit sent before attacks was).
+var mode: StringName = BattleRunner.MODE_DEFEND
 ## Seat -> the fighter slot of its player, -1 for a seat nobody sits in.
 var slot_of: Array[int] = [-1, -1, -1]
 ## Seat -> whether the player is still in the siege.
@@ -36,7 +38,8 @@ var events: Array[Dictionary] = []
 
 
 ## `sheets`: each seat's character (null leaves a seat empty). `kit`: what the server sent with the start (see
-## ServerState.siege_kit): {army, gate, bonus, archers, sworn: [codes], walls, tower}. `config`: a siege config of
+## ServerState.siege_kit): {army, gate, bonus, archers, sworn: [codes], walls, tower}; an attack adds mode: "attack" and defender: {race, threat,
+## level, soldiers, leaders: [codes], walls, watchtower} (see defender_of). `config`: a siege config of
 ## its own (tests); the Kingdom's by default.
 func _init(siege_seed: int, siege_threat: int, race: StringName, sheets: Array, kit: Dictionary, config: BattleConfig = null) -> void:
 	battle = config if config != null else BATTLE
@@ -53,7 +56,48 @@ func _init(siege_seed: int, siege_threat: int, race: StringName, sheets: Array, 
 			slot_of[seat] = sim.add_fighter(WorldGame.stats_of(sheet), Vector2i.ZERO, 2)
 			players.append(slot_of[seat])
 			seated[seat] = true
-	runner = BattleRunner.new(battle, sim, seed_value, threat, kit_army(kit), players, race, castle_of(kit, names))
+	mode = mode_of(kit)
+	var defender := defender_of(kit) if mode == BattleRunner.MODE_ATTACK else {}
+	runner = BattleRunner.new(battle, sim, seed_value, threat, kit_army(kit), players, race, castle_of(kit, names), mode, defender)
+	threat = runner.threat
+
+
+## The mode a kit asks for: attack when it says so, a defence otherwise.
+static func mode_of(kit: Dictionary) -> StringName:
+	return BattleRunner.MODE_ATTACK if str(kit.get("mode", "")) == "attack" else BattleRunner.MODE_DEFEND
+
+
+## The defender's kit for the runner from an attack kit's `defender` ({race, threat, level, soldiers: {kind: n},
+## leaders: [sworn codes], walls, watchtower}): the fields as sent, and the leaders built as AI fighters.
+static func defender_of(kit: Dictionary) -> Dictionary:
+	var raw: Variant = kit.get("defender", {})
+	var d: Dictionary = raw if raw is Dictionary else {}
+	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+	var leaders: Array = []
+	var codes: Variant = d.get("leaders", [])
+	if codes is Array:
+		for code in codes:
+			if leaders.size() >= 3:
+				break
+			var sheet := CharacterSheet.from_code(str(code), rules)
+			if sheet == null:
+				continue
+			var stats := WorldGame.stats_of(sheet)
+			stats.ai = SWORN_AI
+			leaders.append(stats)
+	var out := {"race": str(d.get("race", "")), "walls": int(d.get("walls", 0)), "watchtower": int(d.get("watchtower", 0)),
+		"leader_stats": leaders}
+	if d.has("threat"):
+		out["threat"] = int(d.threat)
+	if d.has("level"):
+		out["level"] = int(d.level)
+	var soldiers: Variant = d.get("soldiers", null)
+	if soldiers is Dictionary and not soldiers.is_empty():
+		var mix := {}
+		for kind in soldiers:
+			mix[str(kind)] = int(soldiers[kind])
+		out["soldiers"] = mix
+	return out
 
 
 static func kit_army(kit: Dictionary) -> Dictionary:

@@ -475,8 +475,24 @@ func props() -> Array[Dictionary]:
 			var k := g * 10 + j
 			var p := c0 + Vector2((n01(k * 7) - 0.5) * 180.0, (n01(k * 7 + 1) - 0.5) * 120.0)
 			out.append({"y": int(p.y) * u, "draw": func(c): _draw_grove_tree(c, p, k)})
-	_camp_props(out)
+	if not run.is_attack():
+		_camp_props(out)
 	return out
+
+
+## An attack's castle is the defender's: its banners are the race's dark cloth with a bone diamond, not the Kingdom's.
+func _draw_banner(canvas: CanvasItem, top_mid: Vector2) -> void:
+	if not run.is_attack():
+		super(canvas, top_mid)
+		return
+	var w := 26.0
+	var h := 58.0
+	var cloth := PackedVector2Array([top_mid + Vector2(-w / 2, 0), top_mid + Vector2(w / 2, 0),
+		top_mid + Vector2(w / 2, h), top_mid + Vector2(0, h - 10), top_mid + Vector2(-w / 2, h)])
+	_textured(canvas, cloth, "prop_cloth", style.void_color.lerp(region.color(&"mud"), 0.45))
+	var c := top_mid + Vector2(0, h * 0.42)
+	_poly(canvas, PackedVector2Array([c + Vector2(0, -9), c + Vector2(7, 0), c + Vector2(0, 9), c + Vector2(-7, 0)]), style.bone, 1.0)
+	canvas.draw_line(top_mid + Vector2(-w / 2 - 4, 0), top_mid + Vector2(w / 2 + 4, 0), style.iron, 3.0)
 
 
 func _draw_grove_tree(canvas: CanvasItem, p: Vector2, k: int) -> void:
