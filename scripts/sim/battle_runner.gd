@@ -73,6 +73,7 @@ var wall := {}
 ## The mode: defend (the default) or attack (docs/design/battles.md, Attack sieges). In an attack the Kingdom's army and
 ## the players march on the defender's gate: the gate and the defenders (`recipes`, `sworn` its leaders, `wall` its
 ## archers) are the monsters' team, and the siege is won when the gate falls.
+var allied_leaders := {}
 var mode: StringName = MODE_DEFEND
 var defender := {}
 
@@ -235,6 +236,7 @@ func _start_attack(army: Dictionary, castle: Dictionary) -> void:
 		var f := sim.fighters[players[k]]
 		f.pos = spot * CombatSim.UNITS_PER_PX
 		f.facing = Facing.from_offset(0, config.gate_y_px - spot.y)
+	_place_sworn(castle.get("sworn", []))
 	_place_garrison()
 	_place_wall_archers_defender(mini(CastleEffects.wall_archers_at(int(defender.get("watchtower", 0)), CASTLE), config.max_wall_archers))
 	_place_defender_leaders(defender.get("leader_stats", []))
@@ -351,9 +353,13 @@ func _place_sworn(list: Array) -> void:
 		stats.team = PLAYER_TEAM
 		stats.refill_on_ko = false
 		var spot := hold_spot_px(lanes[k], 0) - Vector2i(0, config.rank_spacing_px * config.sworn_lane_back_ranks)
+		if is_attack():
+			spot = attack_spot_px(lanes[k], 0) - Vector2i(0, config.rank_spacing_px)
 		var slot := sim.add_fighter(stats, spot, 0)
-		sim.fighters[slot].facing = Facing.from_offset(0, config.spawn_y_px - spot.y)
-		sworn[slot] = lanes[k]
+		sim.fighters[slot].facing = Facing.from_offset(0, (config.gate_y_px if is_attack() else config.spawn_y_px) - spot.y)
+		allied_leaders[slot] = lanes[k]
+		if not is_attack():
+			sworn[slot] = lanes[k]
 		_set_goal(sim.fighters[slot], spot, config.hold_leash_px)
 
 

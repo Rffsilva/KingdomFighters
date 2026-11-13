@@ -28,6 +28,7 @@ func _run() -> void:
 	_test_gate_falls_is_won()
 	_test_defender_leaders_fight()
 	_test_walls_and_tower()
+	_test_battle_game()
 	if _failures.is_empty():
 		print("test_battle_attack: all passed")
 		quit(0)
@@ -199,6 +200,50 @@ func _test_walls_and_tower() -> void:
 	_check(walled.run.gate_max > plain.run.gate_max, "walls make the gate stronger (%d > %d)" % [walled.run.gate_max, plain.run.gate_max])
 	_check(walled.run.wall.size() > plain.run.wall.size(), "a watchtower puts archers on the wall (%d)" % walled.run.wall.size())
 	_check(plain.run.wall.is_empty(), "no watchtower, no wall archers")
+
+
+## An attack as the online game plays it: the kit travels as JSON (mode and defender added to the army and castle), the
+## game is deterministic, saves and loads, and a kit with no mode is still a defence.
+func _test_battle_game() -> void:
+	var leader := SurvivorCards.sample_character(&"cleric", 12)
+	leader.name = "Warden"
+	var kit := {"army": {"grunt": 10, "champion": 3}, "gate": 100, "bonus": 0, "archers": 0, "sworn": [], "mode": "attack",
+		"defender": {"race": "orc", "threat": 2, "level": 9, "soldiers": {"grunt": 6, "archer": 2}, "leaders": [leader.to_code()],
+		"walls": 2, "watchtower": 2}}
+	var wire: Variant = JSON.parse_string(JSON.stringify(kit))
+	var sheets := [SurvivorCards.sample_character(&"barbarian", 10), SurvivorCards.sample_character(&"ranger", 10)]
+	var a := BattleGame.new(5, 2, &"", sheets, wire)
+	var b := BattleGame.new(5, 2, &"", sheets, wire)
+	_check(a.mode == BattleRunner.MODE_ATTACK and a.runner.is_attack(), "the kit's mode reaches the runner")
+	_check(a.runner.race_id == &"orc" and a.runner.enemy_level == 9, "the defender's race and level reach the runner")
+	_check(a.runner.sworn.size() == 1, "the defender's leader is built from its code")
+	_check(a.runner.wall.size() > 0, "the watchtower's archers stand on the wall")
+	var old := BattleGame.new(5, 2, &"goblin", sheets, {"army": {"grunt": 3}})
+	_check(old.mode == BattleRunner.MODE_DEFEND and not old.runner.is_attack(), "a kit with no mode is a defence")
+	var saved := {}
+	for t in 240:
+		var inputs: Array[SimInput] = []
+		for seat in 2:
+			var i := SimInput.new()
+			i.move_dir = (t / 20 + seat) % 9 - 1
+			i.normal = t % 11 == 0
+			inputs.append(i)
+		a.step(inputs)
+		b.step(inputs)
+		if t == 100:
+			saved = a.save()
+	_check(a.checksum() == b.checksum(), "two games of the same attack agree")
+	var after := a.checksum()
+	a.load(saved)
+	for t in 139:
+		var inputs: Array[SimInput] = []
+		for seat in 2:
+			var i := SimInput.new()
+			i.move_dir = ((t + 101) / 20 + seat) % 9 - 1
+			i.normal = (t + 101) % 11 == 0
+			inputs.append(i)
+		a.step(inputs)
+	_check(a.checksum() == after, "an attack loaded from a save and replayed agrees with the original")
 
 
 const DEFENCE_CHECKSUM := 3904517226
