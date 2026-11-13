@@ -94,10 +94,10 @@ func _lotus(c: Vector2, size: float, colors: Array, al: float, turn: float) -> v
 	for layer in 2:
 		for k in LOTUS_PETALS:
 			var ang := turn + TAU * (k + 0.5 * layer) / LOTUS_PETALS
-			on_floor(ground(c, Vector2.from_angle(ang) * size * (0.55 - 0.2 * layer)))
-			v._inked(lune(Vector2.ZERO, size * (0.5 - 0.12 * layer), Vector2.from_angle(ang), 0.42), Color(colors[layer], al), 2.0)
-			upright()
-	v._facet(c, size * 0.15, Color(colors[1], al))
+			var d := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
+			var sz := size * (0.5 - 0.12 * layer)
+			solid_blade(c + d * size * 0.12, c + d * size * (0.6 - 0.2 * layer) + Vector2(0, -sz * 0.4), sz * 0.8, colors[layer], al)
+	solid_ball(c - Vector2(0, size * 0.1), size * 0.16, colors[1], al, false)
 
 
 func _lotuses(run: Dictionary, feet: Vector2, al: float) -> void:
@@ -153,14 +153,13 @@ func _wheel(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 		var p := c + Vector2(cos(ang) * r * dir.x * 0.5, sin(ang) * r)
 		var out := (p - c).normalized() if p.distance_to(c) > 1.0 else Vector2.UP
 		var tangent := out.orthogonal() * (1.0 if dir.x >= 0.0 else -1.0)
-		v._inked(lune(p, r * 0.55, tangent, 0.28), Color(colors[0], al), 3.0)
-		v.draw_polyline(lune(p, r * 0.5, tangent, 0.08), Color(colors[1], al), 1.5)
-		band_line(c, p - out * r * 0.3, Color(style().wood, al), 4.0, 2.0, 0.8)
+		solid_blade(c, p - out * r * 0.3, 6.0, style().wood, al)
+		thick(lune(p, r * 0.55, tangent, 0.28), side_vec(7.0), style().iron.lightened(0.3).lerp(colors[0], 0.3), al, 3.0)
 	if front and since >= 0:
 		for k in count(6):
 			var u := fmod(tick() * 0.06 + k / 6.0, 1.0)
 			var ember := c - dir * 60.0 * g * u + Vector2((noise(k, 3) - 0.5) * 40.0, -30.0 * u)
-			v._facet(ember, 4.0, Color(colors[0], al * (1.0 - u)))
+			solid_ball(ember, 4.5, colors[0], al * (1.0 - u), false)
 
 
 # --- Souls (Harvest of Souls) ---
@@ -177,10 +176,9 @@ func _souls(run: Dictionary, feet: Vector2, al: float) -> void:
 		var c := from.lerp(end, u) - Vector2(0, 90.0 * g)
 		var sweep := lerpf(-1.2, 1.2, u)
 		var dir := screen_dir(int(run.facing)).rotated(sweep * (1.0 if end.x >= from.x else -1.0))
-		v._inked(lune(c, SCYTHE * g * 0.6, dir, 0.24), Color(colors[0], 0.85 * al), 3.0)
-		v.draw_polyline(lune(c, SCYTHE * g * 0.56, dir, 0.06), Color(colors[1], al), 2.0)
-		band_line(c, c - dir * SCYTHE * g, Color(style().wood_dark, al), 5.0, 2.0, 0.8)
-		shadow(c + Vector2(0, 90.0 * g), SCYTHE * 0.25 * g, al)
+		drop_shadow(c + Vector2(0, 90.0 * g), 90.0 * g, SCYTHE * 0.5 * g, al)
+		solid_blade(c, c - dir * SCYTHE * g, 8.0, style().wood_dark.lightened(0.1), al)
+		thick(lune(c, SCYTHE * g * 0.6, dir, 0.24), side_vec(8.0), Color(colors[0], 0.95), al, 3.0)
 	# Wisps: each foe near the path gives up a soul that flies to the caster.
 	var me := chest(feet)
 	var who := caster(run)
@@ -200,9 +198,9 @@ func _souls(run: Dictionary, feet: Vector2, al: float) -> void:
 			var src := chest(at)
 			var mid := src.lerp(me, 0.5) - Vector2(0, 70.0 * g)
 			var p := src.lerp(mid, u).lerp(mid.lerp(me, u), u)
-			v._facet(p, 9.0 * g, Color(colors[0], al * 0.5 * (1.0 - u)))
-			v._facet(p, 5.0 * g, Color(colors[1], al * (1.0 - u)))
-			band_line(p, p + (src - me).normalized() * 18.0, Color(colors[0], al * (1.0 - u)), 3.0, 0.0)
+			solid_blade(p, p + (src - me).normalized() * 18.0, 6.0, colors[0], al * (1.0 - u))
+			solid_ball(p, 7.0 * g, colors[0], al * (1.0 - u))
+			solid_ball(p, 3.5 * g, colors[1], al * (1.0 - u), false)
 
 
 # --- The knight (Knight's Run) ---
@@ -217,15 +215,15 @@ func _lane(run: Dictionary, al: float) -> void:
 	side = Vector2(side.x, side.y * ArenaView.Y_SCALE).normalized() * LANE_W * g
 	var shown := ease_out(startup_share(run))
 	var tip := from.lerp(end, shown)
-	band_line(from + side, tip + side, Color(colors[0], 0.8 * al), 3.0)
-	band_line(from - side, tip - side, Color(colors[0], 0.8 * al), 3.0)
+	floor_crack(PackedVector2Array([from + side, tip + side]), 3.5, 2.0, colors[0], 0.9 * al, 0.7)
+	floor_crack(PackedVector2Array([from - side, tip - side]), 3.5, 2.0, colors[0], 0.9 * al, 0.7)
 	for k in CHEVRONS:
 		var u := float(k + 1) / (CHEVRONS + 1)
 		if u > shown:
 			break
 		var c := from.lerp(end, u)
 		var chev := PackedVector2Array([c - along * 14.0 + side * 0.7, c + along * 6.0, c - along * 14.0 - side * 0.7])
-		band_polyline(chev, Color(colors[1], al), 3.0, 3.0, 0.8)
+		floor_crack(chev, 3.0, 2.0, colors[1], al, 0.8)
 
 
 func _lance(run: Dictionary, feet: Vector2, al: float) -> void:
@@ -240,13 +238,13 @@ func _lance(run: Dictionary, feet: Vector2, al: float) -> void:
 	var base := chest(feet) + dir * 10.0
 	var tip := base + dir * LANCE * g * u
 	var side := dir.orthogonal()
-	v._inked(PackedVector2Array([base + side * 6.0, tip, base - side * 6.0]), Color(colors[0], 0.9 * al), 2.5)
-	v.draw_line(base, tip, Color(colors[1], al), 2.0)
+	solid_blade(base, tip, 12.0, Color(colors[0], 0.95), al)
+	solid_blade(base, tip, 3.5, colors[1], al)
 	var sc := chest(feet) + dir * 18.0 + Vector2(0, 8.0)
 	var s := 30.0 * g * u
-	v._inked(PackedVector2Array([sc + Vector2(-s * 0.6, -s * 0.7), sc + Vector2(s * 0.6, -s * 0.7), sc + Vector2(s * 0.5, s * 0.2),
-		sc + Vector2(0, s * 0.9), sc + Vector2(-s * 0.5, s * 0.2)]), Color(colors[0].darkened(0.3), 0.85 * al), 3.0)
-	v.draw_line(sc + Vector2(0, -s * 0.6), sc + Vector2(0, s * 0.7), Color(colors[1], 0.8 * al), 3.0)
+	var shield := [Vector2(-0.6, -0.7), Vector2(0.6, -0.7), Vector2(0.5, 0.2), Vector2(0, 0.9), Vector2(-0.5, 0.2)]
+	plate(sc, shield, s, colors[0].darkened(0.3), 0.95 * al, 0.0, 0.85)
+	solid_ball(sc + Vector2(0, -s * 0.1), s * 0.18, colors[1], al, false)
 
 
 # --- The meteor (Meteor Drop Kick) ---
@@ -290,15 +288,10 @@ func _meteor(run: Dictionary, feet: Vector2, al: float) -> void:
 	var head := sky.lerp(chest(land), fall * fall)
 	var along := (chest(land) - sky).normalized()
 	var side := along.orthogonal()
-	v.draw_colored_polygon(PackedVector2Array([head + side * ROCK * g * 0.8, head - along * TRAIL * g, head - side * ROCK * g * 0.8]),
-		Color(colors[0], 0.6 * al))
-	v.draw_colored_polygon(PackedVector2Array([head + side * ROCK * g * 0.4, head - along * TRAIL * g * 0.6, head - side * ROCK * g * 0.4]),
-		Color(colors[1], 0.8 * al))
-	var rock := PackedVector2Array()
-	for n in 7:
-		rock.append(head + Vector2.from_angle(TAU * n / 7.0 + tick() * 0.2) * ROCK * g * (0.75 + 0.25 * noise(n, int(run.seed))))
-	v._inked(rock, Color(colors[0], al), 3.0)
-	v._facet(head, ROCK * g * 0.45, Color(colors[1], al))
+	solid_blade(head - along * TRAIL * g, head, ROCK * g * 1.6, Color(colors[0], 0.7), al)
+	solid_blade(head - along * TRAIL * g * 0.6, head, ROCK * g * 0.8, Color(colors[1], 0.9), al)
+	solid_rock(head, ROCK * g, int(run.seed), colors[0], al)
+	solid_ball(head, ROCK * g * 0.35, colors[1], al, false)
 	foot_shape(head - along * 6.0, ROCK * 1.4 * g, along, colors[0], al)
 
 
@@ -316,12 +309,10 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 			var along := (end - from).normalized() if from.distance_to(end) > 4.0 else screen_dir(int(run.facing))
 			for k in HOOVES:
 				var c := from.lerp(end, float(k) / HOOVES) + along.orthogonal() * (8.0 if k % 2 == 0 else -8.0)
-				on_floor(c)
-				v._arc(Vector2.ZERO, 7.0, along.angle() - 2.0, along.angle() + 2.0, 8, Color(style().ink, 0.6 * al), 3.0)
-				upright()
+				floor_pit(c, 6.0, 4.0, 2.0, style().ink, 0.8 * al)
 		&"meteor":
 			end = run.get("crash", end)
-			v.draw_colored_polygon(ellipse_pts(end, CRATER * 0.7 * g), Color(style().ink, 0.35 * al))
-			floor_ring(end, CRATER * 0.7 * g, Color(colors[0].darkened(0.4), 0.6 * al), 3.0)
+			floor_pit(end, CRATER * 0.7 * g, CRATER * 0.7 * g * ArenaView.Y_SCALE, 7.0, colors[0].darkened(0.4), al)
 		_:
-			band_line(from, end, Color(style().ink, 0.3 * al), 10.0, 0.0, 0.0)
+			if from.distance_to(end) > 4.0:
+				floor_crack(PackedVector2Array([from, end]), 10.0, 3.0, style().ink, 0.7 * al, 0.0)
