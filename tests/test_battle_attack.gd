@@ -29,6 +29,7 @@ func _run() -> void:
 	_test_defender_leaders_fight()
 	_test_walls_and_tower()
 	_test_battle_game()
+	await _test_scene()
 	if _failures.is_empty():
 		print("test_battle_attack: all passed")
 		quit(0)
@@ -244,6 +245,70 @@ func _test_battle_game() -> void:
 			inputs.append(i)
 		a.step(inputs)
 	_check(a.checksum() == after, "an attack loaded from a save and replayed agrees with the original")
+
+
+const Battle := preload("res://scripts/game/battle.gd")
+const Screen := preload("res://scripts/game/characters_screen.gd")
+const ROSTER := "user://test_battle_attack.json"
+const ACCOUNT := "user://test_battle_attack_account.json"
+
+
+## The scene: Battle.start_attack plays an attack, the HUD draws, a fallen gate ends it as the land taken and calls
+## on_done once with the result, the Kingdom's army and treasury untouched; a given-up attack is lost.
+func _test_scene() -> void:
+	var results := []
+	for round in 2:
+		var roster := CharacterRoster.new(ROSTER)
+		var hero := SurvivorCards.sample_character(&"barbarian", 10)
+		hero.name = "Dice"
+		roster.slots[0] = hero
+		roster.save()
+		var account := AccountChest.new()
+		account.realm.treasury = 300
+		account.realm.army = {"grunt": 12}
+		AccountStore.save(account, ACCOUNT)
+		Battle.roster_path = ROSTER
+		Battle.account_path = ACCOUNT
+		Screen.courtyard_slot = 0
+		var kit := {"race": "orc", "threat": 2, "level": 8, "soldiers": {"grunt": 5}, "leaders": [], "walls": 1, "watchtower": 1}
+		Battle.start_attack(kit, func(won: bool, lost: Dictionary, spoils: int): results.append([won, lost, spoils]), self)
+		await process_frame
+		await process_frame
+		var scene: Node = current_scene
+		_check(scene != null and scene.get("attack") == true, "start_attack opens the siege scene as an attack")
+		if scene == null or scene.get("run") == null:
+			return
+		_check(scene.run.is_attack() and scene.run.race_id == &"orc" and scene.run.enemy_level == 8, "the kit reaches the runner")
+		_check(scene.run.allies.size() == 12, "the Kingdom's army leads the attack")
+		for n in 90:
+			scene._physics_process(0.0)
+		scene._overlay.queue_redraw()
+		await process_frame
+		_check(scene._fighting, "the attack is being played")
+		if round == 0:
+			scene.sim.fighters[scene.run.allies.keys()[0]].status = FighterState.Status.KO
+			scene.run.gate_milli = 0
+			scene._physics_process(0.0)
+			_check(scene.outcome == "won" and not scene._fighting, "the gate falling ends the attack as won")
+			_check(scene.summary_note().contains("taken"), "the summary says the land was taken")
+			scene._physics_process(0.0)
+			scene._physics_process(0.0)
+			_check(results.size() == 1 and results[0][0] == true, "on_done is called once with the win")
+			_check(results[0][1] == {"grunt": 1} and results[0][2] == B.spoils_of(2), "on_done gets the soldiers lost and the spoils")
+		else:
+			scene.finish(true)
+			_check(scene.outcome == "left" and results.size() == 2 and results[1][0] == false and results[1][2] == 0, "giving up is a lost attack")
+		var kept := AccountStore.load_saved(ACCOUNT)
+		_check(kept.realm.army_count(&"grunt") == 12 and kept.realm.treasury == 300, "the scene leaves the army and the treasury to the caller")
+		scene.queue_free()
+		await process_frame
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(ROSTER))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(ACCOUNT))
+		Battle.roster_path = ""
+		Battle.account_path = ""
+		Screen.courtyard_slot = -1
+		BattleSetup.reset()
+		RunLoot.pending.clear()
 
 
 const DEFENCE_CHECKSUM := 3904517226

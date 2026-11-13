@@ -23,6 +23,7 @@ const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
 const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const GEAR_POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const COURTYARD := "res://scenes/courtyard.tscn"
+const SCENE := "res://scenes/battle.tscn"
 const ONLINE := "res://scenes/online.tscn"
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
@@ -76,6 +77,24 @@ const ORDER_ICONS := [&"", &"order_push", &"order_hold", &"order_fall_back"]
 const WHEEL_REACH := 62.0
 const WHEEL_UP := 96.0
 
+## Plays an attack on a defender's castle (docs/design/battles.md, Attack sieges) with the Kingdom's army and the played
+## character, then calls `on_done(won: bool, lost: Dictionary, spoils: int)`: whether the gate fell, the soldiers lost by
+## kind and the gold the spoils are worth (0 on a loss). `kit`: {race, threat, level, soldiers: {kind: n} (empty: the
+## standard garrison of the threat), leaders: [up to 3 sworn codes], walls, watchtower}, and `army` to fight with
+## (otherwise the device's own). The scene changes the Kingdom's army and treasury not at all: the caller settles it.
+static func start_attack(kit: Dictionary, on_done: Callable, tree: SceneTree = null, return_to := "") -> void:
+	BattleSetup.reset()
+	BattleSetup.mode = BattleRunner.MODE_ATTACK
+	BattleSetup.defender = kit
+	BattleSetup.threat = int(kit.get("threat", 1))
+	if kit.get("army", null) is Dictionary:
+		BattleSetup.army = kit.army
+	BattleSetup.on_done = on_done
+	BattleSetup.return_scene = return_to
+	var t: SceneTree = tree if tree != null else Engine.get_main_loop() as SceneTree
+	t.change_scene_to_file(SCENE)
+
+
 static var roster_path := ""
 static var account_path := ""
 ## The siege's setup is BattleSetup's (the Marshal fills it, tests may too).
@@ -97,6 +116,9 @@ var touch: TouchControls
 ## "", "won", "fell" (lost) or "left" (retreated) once the siege is over.
 var outcome := ""
 var threat := 1
+## An attack on a defender's castle (the runner's mode), and what to call when it is over.
+var attack := false
+var _on_done := Callable()
 var kingdom_code := ""
 ## What the Kingdom's settling answered ({spoils, renown, repair, levels, lost}), once it did.
 var paid := {}
@@ -206,6 +228,8 @@ func start_siege() -> void:
 	_siege_in = false
 	_pay_in = false
 	var levels := {}
+	attack = online.mode == BattleRunner.MODE_ATTACK if online != null else BattleSetup.mode == BattleRunner.MODE_ATTACK
+	_on_done = BattleSetup.on_done
 	if online != null:
 		# The party's game: the field, the sim and the runner are the session's; the kit came with the start.
 		threat = online.threat
@@ -226,6 +250,9 @@ func start_siege() -> void:
 				names[online.game.slot_of[seat]] = online.seat_names[seat]
 		view.party_names = names
 		levels = {"walls": int(online.kit.get("walls", 0)), "watchtower": int(online.kit.get("tower", 0))}
+		if attack:
+			var d: Dictionary = BattleGame.defender_of(online.kit)
+			levels = {"walls": int(d.walls), "watchtower": int(d.watchtower)}
 	else:
 		_me = 0
 		_pk = 0
@@ -237,9 +264,16 @@ func start_siege() -> void:
 		player.refill_on_ko = false
 		var index := sim.add_fighter(player, Vector2i.ZERO, 2)
 		var army: Dictionary = BattleSetup.army if not BattleSetup.army.is_empty() else _army()
-		run = BattleRunner.new(battle, sim, _seed, threat, army, [index] as Array[int], BattleSetup.race, _castle_effects())
 		var state: KingdomState = BattleSetup.castle_state if BattleSetup.castle_state != null else account.realm
-		levels = {"walls": state.building_level(&"walls"), "watchtower": state.building_level(&"watchtower")}
+		if attack:
+			var d: Dictionary = BattleGame.defender_of({"defender": BattleSetup.defender})
+			run = BattleRunner.new(battle, sim, _seed, threat, army, [index] as Array[int], &"", _castle_effects(),
+				BattleRunner.MODE_ATTACK, d)
+			threat = run.threat
+			levels = {"walls": int(d.walls), "watchtower": int(d.watchtower)}
+		else:
+			run = BattleRunner.new(battle, sim, _seed, threat, army, [index] as Array[int], BattleSetup.race, _castle_effects())
+			levels = {"walls": state.building_level(&"walls"), "watchtower": state.building_level(&"watchtower")}
 	painter = BattlePainterRef.new(STYLE, view, run, levels)
 	view.sim = sim
 	view.hud_fighter = _me
@@ -265,13 +299,18 @@ func start_siege() -> void:
 	SoundPlayer.ambience(SIEGE_BED)
 	SoundPlayer.space(SoundSpace.open())
 	SoundPlayer.sfx(&"siege_horn")
-	_banner("Defend the gate: %s, level %d" % [str(run.race_id).capitalize(), run.enemy_level], STYLE.grace)
+	if attack:
+		_banner("Take the gate: %s, level %d" % [str(run.race_id).capitalize(), run.enemy_level], STYLE.grace)
+	else:
+		_banner("Defend the gate: %s, level %d" % [str(run.race_id).capitalize(), run.enemy_level], STYLE.grace)
 	# The first siege of a device tells how to give orders, once.
 	var order_tip := Tips.take(&"siege_orders")
 	if order_tip != "":
 		view.tips.show(order_tip)
 	if online != null:
 		_say("You lead the %s." % LANE_NAMES[run.player_lane[_pk]].to_lower(), STYLE.grace)
+	elif attack:
+		pass
 	elif kingdom_code != "":
 		_ask({"op": "realm_siege", "threat": threat}, func(a: Dictionary):
 			if not a.get("ok", false):
@@ -614,19 +653,33 @@ func finish(retreat: bool) -> void:
 	AccountStore.save(account, account_path)
 	match outcome:
 		"won":
-			_banner("The gate held", STYLE.grace)
+			_banner("The gate fell: the land is taken" if attack else "The gate held", STYLE.grace)
 			_duck_for_sting()
-			SoundPlayer.sfx(&"siege_won")
+			SoundPlayer.sfx(&"siege_gate_break" if attack else &"siege_won")
+			if attack:
+				SoundPlayer.sfx(&"siege_won")
 		"fell":
-			_banner("The gate fell" if result.reason == "gate" else "You fell, and no one raised you", STYLE.health.lightened(0.2))
+			if attack:
+				_banner("The attack failed: the land is held", STYLE.health.lightened(0.2))
+			else:
+				_banner("The gate fell" if result.reason == "gate" else "You fell, and no one raised you", STYLE.health.lightened(0.2))
 			_duck_for_sting()
-			if result.reason == "gate":
+			if result.reason == "gate" and not attack:
 				SoundPlayer.sfx(&"siege_gate_break")
 			SoundPlayer.sfx(&"siege_lost")
 		_:
 			_banner("You gave up the siege", STYLE.bone)
 	_banner_ticks = 0
-	if online != null:
+	if attack:
+		# The Kingdom is not settled here: the caller gets the result and settles it (the army's dead, the spoils).
+		paid = {"spoils": int(result.get("spoils", 0))}
+		if online != null:
+			_settle_online(result, retreat)
+		else:
+			_settled = true
+		if _on_done.is_valid():
+			_on_done.call(bool(result.won), result.lost.duplicate(), int(result.get("spoils", 0)))
+	elif online != null:
 		_settle_online(result, retreat)
 	elif kingdom_code == "":
 		paid = account.realm.apply_battle(result, character.name, int(Time.get_unix_time_from_system()), KINGDOM, battle)
@@ -687,9 +740,12 @@ func summary_note() -> String:
 	var race := str(run.race_id).capitalize()
 	match outcome:
 		"won":
-			lines.append("The gate held against the %s at threat %d." % [race, threat])
+			lines.append(("The gate fell: the %s land is taken." % race) if attack else "The gate held against the %s at threat %d." % [race, threat])
 		"fell":
-			lines.append("The gate fell." if _saved_result.reason == "gate" else "You fell and no soldier raised you.")
+			if attack:
+				lines.append("The attack failed: the %s land is held." % race)
+			else:
+				lines.append("The gate fell." if _saved_result.reason == "gate" else "You fell and no soldier raised you.")
 		_:
 			lines.append("You gave up the siege.")
 	if int(paid.get("spoils", 0)) > 0:
@@ -705,7 +761,7 @@ func summary_note() -> String:
 		lines.append("Soldiers lost: %s." % ", ".join(parts))
 	elif not run.allies.is_empty():
 		lines.append("No soldier was lost.")
-	if outcome == "won" and threat < battle.max_threat and int(paid.get("spoils", 0)) > 0:
+	if outcome == "won" and not attack and threat < battle.max_threat and int(paid.get("spoils", 0)) > 0:
 		lines.append("Threat %d is open." % mini(threat + 1, battle.max_threat))
 	return "\n".join(lines)
 
@@ -715,6 +771,9 @@ func leave() -> void:
 		_leave_online()
 		return
 	get_tree().paused = false
+	if attack and BattleSetup.return_scene != "":
+		open_scene.call(BattleSetup.return_scene)
+		return
 	CourtyardScene.arrive_at = &"marshal"
 	open_scene.call(COURTYARD)
 
@@ -857,10 +916,15 @@ func _draw_gate_bar(screen: Vector2) -> void:
 	if glyph != null:
 		_overlay.draw_texture_rect(glyph, Rect2(Vector2(bar.position.x - GATE_GLYPH - 6.0, bar.get_center().y - GATE_GLYPH / 2.0),
 			Vector2(GATE_GLYPH, GATE_GLYPH)), false)
-	_centered("THE GATE  %d%%" % ceili(ratio * 100.0), Vector2(screen.x / 2.0, bar.end.y + 22.0), 16, STYLE.bone)
+	_centered("%s  %d%%" % ["THEIR GATE" if attack else "THE GATE", ceili(ratio * 100.0)], Vector2(screen.x / 2.0, bar.end.y + 22.0), 16, STYLE.bone)
 
 
 func _draw_clock(screen: Vector2) -> void:
+	if attack:
+		var remaining := maxi(battle.attack_clock_ticks - run.tick, 0) / CombatSim.TICKS_PER_SECOND
+		_centered("Defenders %d    %02d:%02d" % [run.enemies_alive(), remaining / 60, remaining % 60],
+			Vector2(screen.x / 2.0, GATE_BAR_TOP + GATE_BAR_HEIGHT + 46.0), 16, STYLE.bone)
+		return
 	var left := maxi(battle.clock_ticks - run.tick, 0) / CombatSim.TICKS_PER_SECOND
 	var wave_text := "Warlord" if run.warlord >= 0 else ("Wave %d / %d" % [maxi(_wave, 0) + 1, battle.waves_of(threat)] if _wave >= 0 else "Waves: %d" % battle.waves_of(threat))
 	var text := "%s    %02d:%02d    Enemies %d" % [wave_text, left / 60, left % 60, run.enemies_alive()]
@@ -935,7 +999,9 @@ func _draw_wheel() -> void:
 func _draw_end(screen: Vector2) -> void:
 	var seconds := run.tick / CombatSim.TICKS_PER_SECOND
 	var lines: Array[String] = [
-		{"won": "The gate held", "fell": "The gate fell" if _saved_result.reason == "gate" else "You fell", "left": "You gave up the siege"}[outcome],
+		{"won": "The land is taken" if attack else "The gate held",
+			"fell": "The attack failed: the land is held" if attack else ("The gate fell" if _saved_result.reason == "gate" else "You fell"),
+			"left": "You gave up the siege"}[outcome],
 		"Time %02d:%02d   Kills %d   Gate %d / %d" % [seconds / 60, seconds % 60, run.kills, _saved_result.gate_left, _saved_result.gate_max],
 		"Experience +%d%s" % [xp_banked, "   Level up! Visit the Trainer" if levels_gained > 0 else ""],
 	]
