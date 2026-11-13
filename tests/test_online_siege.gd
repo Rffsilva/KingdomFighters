@@ -10,6 +10,7 @@ const LAYOUT: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
 const Screen := preload("res://scripts/game/characters_screen.gd")
 const TEST_SAVE := "user://test_online_siege.json"
 const TEST_ACCOUNT := "user://test_online_siege_account.json"
+const BattleScene := preload("res://scripts/game/battle.gd")
 const U := CombatSim.UNITS_PER_PX
 const PLAY_TICKS := 400
 const KIT := {"army": {"grunt": 20, "champion": 6, "archer": 6, "elite": 2}, "gate": 100, "bonus": 0, "archers": 0, "sworn": []}
@@ -276,6 +277,7 @@ func _run() -> void:
 		test_the_party_plays_one_game,
 		test_a_leavers_lane_holds_and_the_siege_goes_on,
 		test_one_game_settles_once,
+		test_the_battle_scene_plays_online,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -403,3 +405,64 @@ func test_one_game_settles_once() -> void:
 	var next_up: Array = [room2.players[0], room2.players[2]].filter(func(p): return p.descent.settler())
 	_check(next_up.size() == 1 and next_up[0].descent.seat_ids[0] == -1 and next_up[0].descent.side == 1,
 		"after the starter left, the next seat settles (seat %d)" % (next_up[0].descent.side if not next_up.is_empty() else -1))
+
+
+## The siege scene on a party's game: it plays, an order reaches only this player's lane, the other player's game agrees,
+## the end is reported by the starter's game and leaving goes back to the Online courtyard.
+func test_the_battle_scene_plays_online() -> void:
+	var roster := CharacterRoster.new(TEST_SAVE)
+	roster.slots[0] = SurvivorCards.sample_character(&"barbarian", 6)
+	roster.save()
+	BattleScene.roster_path = TEST_SAVE
+	BattleScene.account_path = TEST_ACCOUNT
+	Screen.courtyard_slot = 0
+	var room := _room(2)
+	var party := _ride_out(room, 1)
+	_check(party.size() == 2, "both ride out")
+	if party.size() != 2:
+		return
+	var mine: Player = room.players[1]
+	var other: Player = room.players[0]
+	OnlineSiege.current = mine.descent
+	var scene: Node = load("res://scenes/battle.tscn").instantiate()
+	var opened := []
+	scene.open_scene = func(path): opened.append(path)
+	root.add_child(scene)
+	_check(scene.online != null and scene._me == mine.descent.game.slot_of[0] and scene.sim == mine.descent.game.sim,
+		"the scene plays the party's game")
+	_check(scene._pk == 0 and scene.run.player_lane[0] == scene.battle.leader_lane, "the starter's marker is the middle lane")
+	for n in 120:
+		room.net.tick += 1
+		scene._physics_process(0.0)
+		other.link.poll()
+		other.link.idle_tick()
+		other.descent.step(0)
+		mine.link.poll()
+	_check(scene.outcome == "" and not mine.descent.desynced(), "the scene plays without trouble")
+	scene._touch_order = BattleConfig.ORDER_PUSH
+	for n in 30:
+		room.net.tick += 1
+		scene._physics_process(0.0)
+		other.link.poll()
+		other.link.idle_tick()
+		other.descent.step(0)
+		mine.link.poll()
+	_check(scene.run.orders[0] == BattleConfig.ORDER_PUSH and scene.run.orders[1] == scene.battle.default_order,
+		"this player's order moves their lane and not the friend's")
+	_check(other.descent.game.runner.orders[0] == BattleConfig.ORDER_PUSH, "and the friend's game heard it")
+	scene._overlay.queue_redraw()
+	await process_frame
+	scene.finish(false)
+	_check(scene.outcome == "fell", "a siege that is not won ends lost")
+	_check(not other.asked.is_empty() and other.asked.any(func(t): return t.begins_with("SIEGE|0")), "the starter's game reported to the server")
+	scene.leave()
+	_check(opened == [BattleScene.ONLINE], "leaving goes back to the Online courtyard")
+	scene.queue_free()
+	OnlineSiege.current = null
+	OnlineMode.resume = {}
+	RunLoot.pending.clear()
+	for p in [TEST_SAVE, TEST_ACCOUNT]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	BattleScene.roster_path = ""
+	BattleScene.account_path = ""
+	Screen.courtyard_slot = -1

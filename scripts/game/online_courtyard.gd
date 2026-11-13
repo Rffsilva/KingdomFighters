@@ -69,6 +69,7 @@ func _ready() -> void:
 	link.hall = LAYOUT.hall
 	link.arena_yard = LAYOUT.yard_rect(LAYOUT.arena_door_x)
 	link.world_yard = LAYOUT.open_world_spot
+	link.siege_yard = LAYOUT.marshal_yard()
 	desk = WardenDesk.new()
 	desk.process_mode = Node.PROCESS_MODE_ALWAYS
 	desk.closed.connect(_on_gate_closed)
@@ -356,6 +357,12 @@ func _on_descent_started(setup: Dictionary, ids: Array) -> void:
 		get_tree().paused = false
 		open_scene.call(SURVIVORS_PARTY)
 		return
+	if WorldLink.is_siege_setup(setup):
+		OnlineSiege.current = OnlineSiege.new(link, setup, ids, back)
+		_handing_off = true
+		get_tree().paused = false
+		open_scene.call(BATTLE_SCENE)
+		return
 	if WorldLink.is_world_setup(setup):
 		OnlineOuting.current = OnlineOuting.new(link, setup, ids, back)
 		_handing_off = true
@@ -413,10 +420,11 @@ func _on_gambler_closed() -> void:
 	link.update_sheet(character)
 
 
-## The siege is fought alone in step 1 (docs/design/battles.md): hiring works in the room, going out waits for the
-## character's own castle.
-func _on_marshal_defend(_threat: int) -> void:
-	_say("A siege is fought from your own castle in this step: leave the room to defend it.")
+## Defend in an Online Kingdom (docs/design/battles.md, Online lanes): the Marshal rides out with whoever stands round
+## his map table, at most three; the one who pressed Defend leads the middle lane, the others the side lanes.
+func _on_marshal_defend(threat: int) -> void:
+	_say("The Marshal sounds his horn...")
+	link.request_siege(threat)
 	touch.visible = touch.wants_visible()
 	_use_cooldown = USE_COOLDOWN_TICKS
 
