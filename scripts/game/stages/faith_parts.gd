@@ -128,6 +128,54 @@ func feet_of(run: Dictionary) -> Vector2:
 	return to_screen(run.pos)
 
 
+## Flights (Specials that throw: the sim's projectile lives only a few ticks, so the view keeps a flight of its own).
+## A flight is {born, start (screen, the hand), from (screen ground), end (screen ground), dir}; `end` follows the live
+## projectile and stays where it was last seen. Returns the run's flights, oldest first.
+const FLIGHT_HAND := 40.0
+const FLIGHT_REACH := 170.0
+const FLIGHT_SEEK := 420.0
+func note_flights(run: Dictionary) -> Array:
+	if not run.has("flights"):
+		run["flights"] = {}
+	var fl: Dictionary = run["flights"]
+	for p in projs(run):
+		var ps: ProjectileState = p
+		var born := tick() - (ps.action.projectile.lifetime - ps.ticks_left)
+		var key := "%s:%d:%d" % [ps.action.id, born, ps.angle]
+		var at := to_screen(ps.pos)
+		if not fl.has(key):
+			var d := screen_dir(ps.facing)
+			var foot := feet_of(run)
+			fl[key] = {"born": born, "from": foot + d * 14.0, "dir": d, "end": at}
+		fl[key]["end"] = at
+	if fl.is_empty() and not run.get("synth", false) and since_peak(run) >= 0:
+		# The sim's projectile hit (or is gone) before the stage saw it: fly a head toward the target anyway.
+		run["synth"] = true
+		var me := int(run.get("me", -1))
+		var d := screen_dir(int(run.facing))
+		var foot := feet_of(run)
+		var end := foot + d * FLIGHT_REACH
+		if me >= 0 and me < v.sim.fighters.size():
+			var j := prey(v.sim, me, v.sim.fighters[me], FLIGHT_SEEK)
+			if j >= 0:
+				end = to_screen(v.sim.fighters[j].pos)
+		fl["synth"] = {"born": int(run.start) + peak_tick(run), "from": foot + d * 14.0, "dir": (end - foot).normalized() if end.distance_to(foot) > 1.0 else d, "end": end}
+	return fl.values()
+
+
+## 0..1 the flight's travel, `fly` ticks long; ticks since it landed (negative while flying).
+func flight_u(f: Dictionary, fly: int) -> float:
+	return clampf(float(tick() - int(f.born)) / float(maxi(fly, 1)), 0.0, 1.0)
+
+
+func flight_since(f: Dictionary, fly: int) -> int:
+	return tick() - int(f.born) - fly
+
+
+## The ground point of a flight at `u`.
+func flight_ground(f: Dictionary, u: float) -> Vector2:
+	return (f["from"] as Vector2).lerp(f["end"], ease_out(u))
+
 # --- Motifs ---
 
 ## A column's flare and body opacity (a pillar of light is see-through).
