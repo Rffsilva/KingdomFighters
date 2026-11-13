@@ -8,6 +8,7 @@ the throne room's table. Each of the eight buildings is a piece on the hill that
   icon(id)               a building's icon model: its grown piece on a little turf disc
   good_icon(id)          food (a sheaf), timber (logs), stone (a block)
   oath_mark()            the sworn fighters' mark: a sword laid across a wax seal
+  map_table()            the map table (realm map, 2026-11-13): a low table with the painted realm map and small banners
 
 Models only; the sample sheet is tools/castle_sample.py. Coordinates as in mesh.py (x right, y toward the camera,
 z up), in screen pixels at the size the table shows them in the throne room's sample (the hill about 150 wide).
@@ -486,3 +487,28 @@ def oath_mark():
     pommel = sphere((-21, 0, 0.6), (1.8, 1.8, 1.8), 6, 3, GOLD)
     sword = (blade + guard + grip + pommel).move(4, 0, 6.2).rot("z", 35)
     return m + sword
+
+
+# ------------------------------------------------------------------ the map table
+MAP_LANDS = ["#6f8a4a", "#8a8a96", "#8a5a3a", "#3f6a52", "#a8502e", "#6a5c78"]
+
+
+def map_table():
+    """A low table (a hand lower than the castle table) with the realm map laid on it: parchment, six painted lands in
+    two rows of three, a few roads, and small banners standing on the corners and a red pin on the home rim."""
+    m = box((0, 0, -3), (130, 84, 6), TABLE) + box((0, 0, -7), (134, 88, 2), TABLE_DARK)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m += box((sx * 58, sy * 36, -22), (8, 8, 30), TABLE_DARK)
+    m += box((0, 0, 0.6), (120, 76, 1.4), CLOTH)
+    for i, color in enumerate(MAP_LANDS):
+        cx, cy = -38 + (i % 3) * 38, -17 + (i // 3) * 34
+        m += box((cx, cy, 1.6), (32, 28, 1.2), color, top_scale=(0.92, 0.9))
+        m += cone((cx, cy, 2.2), (cx, cy, 6.0), 2.6, 5, STONE_PALE)
+    m += box((0, 0, 1.5), (118, 1.4, 0.4), EARTH)
+    m += box((-19, 0, 1.5), (1.4, 74, 0.4), EARTH)
+    m += box((19, 0, 1.5), (1.4, 74, 0.4), EARTH)
+    m += sphere((-44, -36, 3.2), (2.6, 2.6, 2.6), 5, 3, WAX)
+    for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        m += banner_pole(sx * 60, sy * 39, 0.0, 17.0, ROOF_RED if sx * sy > 0 else GOLD)
+    return m
