@@ -1,0 +1,11 @@
+# Performance: the courtyard, a new character past the tour card, walking a little then standing.
+character Ivo 1 res://data/presets/barbarian_war_hammer.tres
+scene res://scenes/courtyard.tscn
+wait 60
+tap Down
+wait 10
+tap Enter
+wait 30
+hold D 40
+perf 300 courtyard raw
+shot courtyard

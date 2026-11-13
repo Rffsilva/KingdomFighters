@@ -145,17 +145,25 @@ func draw_floor(canvas: CanvasItem) -> void:
 	var t0 := Vector2i((tl / CELL).floor()).clamp(Vector2i(-lim, -lim), Vector2i(lim, lim))
 	var t1 := Vector2i((br / CELL).ceil()).clamp(Vector2i(-lim, -lim), Vector2i(lim, lim))
 	# The kinds of the visible cells and a row and column past them (for the edges).
-	var kinds := {}
+	# (A cell's kind, its texture, its colors and its clutter never change: they are worked
+	# out the first time the cell is seen and kept, performance pass 2026-11-13.)
+	var kinds := _kinds_kept
 	for y in range(t0.y - 1, t1.y + 1):
 		for x in range(t0.x - 1, t1.x + 1):
-			kinds[Vector2i(x, y)] = _kind_at(x, y)
+			if not kinds.has(Vector2i(x, y)):
+				kinds[Vector2i(x, y)] = _kind_at(x, y)
 	for y in range(t0.y, t1.y):
 		for x in range(t0.x, t1.x):
 			var kind: StringName = kinds[Vector2i(x, y)]
 			var rect := Rect2(at(Vector2(x, y) * CELL), Vector2(CELL, CELL * ArenaView.Y_SCALE))
-			canvas.draw_texture_rect(_ground_tex(kind, x, y), rect, false, TerrainArt.tint(_ground_color(kind, x, y)))
+			var look: Array = _cell_looks.get(Vector2i(x, y), [])
+			if look.is_empty():
+				look = [_ground_tex(kind, x, y), TerrainArt.tint(_ground_color(kind, x, y)), _hill_colors(x, y)]
+				_cell_looks[Vector2i(x, y)] = look
+			canvas.draw_texture_rect(look[0], rect, false, look[1])
 			if kind != &"water":
-				_draw_hill_light(canvas, x, y, rect)
+				canvas.draw_polygon(PackedVector2Array([rect.position, rect.position + Vector2(rect.size.x, 0), rect.end,
+					rect.position + Vector2(0, rect.size.y)]), look[2])
 			if kind == &"water":
 				_shimmer(canvas, rect, x, y)
 			elif kind == &"mud" and (absi(x * 31 + y * 17) % 9) == 0:
@@ -188,24 +196,43 @@ func draw_floor(canvas: CanvasItem) -> void:
 func _draw_clutter(canvas: CanvasItem, t0: Vector2i, t1: Vector2i, kinds: Dictionary) -> void:
 	for y in range(t0.y, t1.y):
 		for x in range(t0.x, t1.x):
-			var kind: StringName = kinds[Vector2i(x, y)]
-			if not CLUTTER.has(kind):
-				continue
-			# Clumps: a cell holds clutter only where a coarse noise is high.
-			var clump := _unit(x / CLUTTER_CLUMP, y / CLUTTER_CLUMP) * 0.6 + _unit(x, y) * 0.4
-			if clump < CLUTTER_THRESHOLD:
-				continue
-			var pieces: Array = CLUTTER[kind]
-			var count := 1 + int(_unit(y, x) * CLUTTER_MAX)
-			for k in count:
-				var off := Vector2(_unit(x * 7 + k, y), _unit(x, y * 5 + k)) * CELL
-				var foot := at(Vector2(x, y) * CELL + off)
+			var cell := Vector2i(x, y)
+			if not _clutter_kept.has(cell):
+				_clutter_kept[cell] = _clutter_of(x, y, kinds[cell])
+			for piece in _clutter_kept[cell]:
+				var foot := at(piece[0])
 				if not _vis(foot):
 					continue
-				var piece: Array = pieces[int(_unit(x + k, y - k) * pieces.size()) % pieces.size()]
-				var size := 0.8 + 0.6 * _unit(k, x + y)
-				Depth.cast(canvas, style, foot, 9.0 * size, 14.0 * size, 0.55)
-				TerrainArt.draw_prop(canvas, piece[0], foot, c(piece[1]).lightened(0.12), Vector2.ONE * size)
+				# The shadow, the texture and the tint of a piece never change: worked out the first time.
+				if piece.size() == 4:
+					var size0: float = piece[3]
+					var tex := TerrainArt.texture(piece[1])
+					piece.append(Depth.cast_kept(style, 9.0 * size0, 14.0 * size0, 0.55))
+					piece.append(tex)
+					piece.append(TerrainArt.PROP_ANCHORS[piece[1]] * size0)
+					piece.append(tex.get_size() / 3.0 * size0)
+					piece.append(TerrainArt.tint(piece[2]))
+				Depth.draw_kept(canvas, piece[4], foot)
+				canvas.draw_texture_rect(piece[5], Rect2(foot - piece[6], piece[7]), false, piece[8])
+
+
+## The clutter standing in cell (x, y) of ground `kind`: [world px, prop, color, size] each;
+## none where the kind grows nothing or the clump noise is low.
+func _clutter_of(x: int, y: int, kind: StringName) -> Array:
+	var out := []
+	if not CLUTTER.has(kind):
+		return out
+	# Clumps: a cell holds clutter only where a coarse noise is high.
+	var clump := _unit(x / CLUTTER_CLUMP, y / CLUTTER_CLUMP) * 0.6 + _unit(x, y) * 0.4
+	if clump < CLUTTER_THRESHOLD:
+		return out
+	var pieces: Array = CLUTTER[kind]
+	var count := 1 + int(_unit(y, x) * CLUTTER_MAX)
+	for k in count:
+		var off := Vector2(_unit(x * 7 + k, y), _unit(x, y * 5 + k)) * CELL
+		var piece: Array = pieces[int(_unit(x + k, y - k) * pieces.size()) % pieces.size()]
+		out.append([Vector2(x, y) * CELL + off, piece[0], c(piece[1]).lightened(0.12), 0.8 + 0.6 * _unit(k, x + y)])
+	return out
 
 
 ## Every camp's edge worn into the grass: dark trampled dabs, with bones and rubble among them.
@@ -270,15 +297,14 @@ func _ground_color(kind: StringName, x: int, y: int) -> Color:
 ## Rolling hills lit by the world's one light (depth pass 2026-11-07): slopes
 ## that face the upper left catch the light, the others fall into shade, so the
 ## ground has relief instead of being one flat carpet. Drawn over each cell with
-## the light at its four corners, so it blends smoothly across cells.
-func _draw_hill_light(canvas: CanvasItem, x: int, y: int, rect: Rect2) -> void:
-	var corners := PackedVector2Array([rect.position, rect.position + Vector2(rect.size.x, 0), rect.end,
-		rect.position + Vector2(0, rect.size.y)])
+## the light at its four corners (these colors, kept per cell), so it blends smoothly
+## across cells.
+func _hill_colors(x: int, y: int) -> PackedColorArray:
 	var colors := PackedColorArray()
 	for k in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
 		var lit := hill_light(x + k.x, y + k.y)
 		colors.append(Color(c(&"bone"), lit * HILL_LIGHT) if lit > 0.0 else Color(c(&"ink"), -lit * HILL_SHADE))
-	canvas.draw_polygon(corners, colors)
+	return colors
 
 
 ## How a cell's slope faces the light, -1 (away, in shade) to 1 (toward it): the
@@ -320,6 +346,10 @@ func _draw_terraces(canvas: CanvasItem, t0: Vector2i, t1: Vector2i) -> void:
 ## Whether a terrace's ledge may cross cell `cell`: not through or beside water, and
 ## clear of the outpost, the camps, the landmarks, the obstacles and the roads.
 var _terrace_cells := {}
+## Kept per ground cell (Vector2i): its kind, [texture, tint, hill light colors] and its clutter.
+var _kinds_kept := {}
+var _cell_looks := {}
+var _clutter_kept := {}
 var _terrace_roads: Array = []
 
 func _terrace_free(cell: Vector2i) -> bool:

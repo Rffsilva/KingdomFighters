@@ -38,6 +38,10 @@ var dungeon_floors := {}
 ## entered once; DeepRules.open_depth counts it as 1 from the day it opens) and the best Depth cleared, in time or late.
 var deep_open := 0
 var deep_best := 0
+## This week's Depth (DeepConfig.weekly_depth): the calendar week the best time was made in and the clear time in
+## ticks (0 for none); a new week forgets it.
+var weekly_week := 0
+var weekly_ticks := 0
 ## True for a character that came as text (`from_code`): its floors are not sent, so its `deep_open` already counts
 ## whether the Deep is open to it (0 when it is not).
 var deep_remote := false
@@ -513,6 +517,25 @@ func record_deep(depth: int, in_time: bool, last_depth: int) -> Dictionary:
 	return {"first": first, "opened": opened}
 
 
+## Writes down a clear of this week's Depth in `ticks` of the sand clock; the best time of the week is kept.
+## Returns whether it is a new best (a new week starts again).
+func record_weekly(week: int, ticks: int) -> bool:
+	if ticks <= 0:
+		return false
+	if week != weekly_week:
+		weekly_week = week
+		weekly_ticks = 0
+	if weekly_ticks > 0 and ticks >= weekly_ticks:
+		return false
+	weekly_ticks = ticks
+	return true
+
+
+## This character's best time of `week` in ticks, 0 for none.
+func weekly_best(week: int) -> int:
+	return weekly_ticks if weekly_week == week else 0
+
+
 ## Writes down that quest event `key` reached `value` (the best value is kept).
 ## Returns whether it was new.
 func note_quest(key: String, value := 1) -> bool:
@@ -557,6 +580,8 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"dungeon_floors": dungeon_floors.duplicate(),
 		"deep_open": deep_open,
 		"deep_best": deep_best,
+		"weekly_week": weekly_week,
+		"weekly_ticks": weekly_ticks,
 		"quests_done": quests_done.duplicate(),
 		"quest_flags": quest_flags.duplicate(),
 		"quests_accepted": quests_accepted.duplicate(),
@@ -601,6 +626,8 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	c.xp = maxi(int(d.get("xp", 0)), 0)
 	c.deep_open = maxi(int(d.get("deep_open", 0)), 0)
 	c.deep_best = maxi(int(d.get("deep_best", 0)), 0)
+	c.weekly_week = maxi(int(d.get("weekly_week", 0)), 0)
+	c.weekly_ticks = maxi(int(d.get("weekly_ticks", 0)), 0)
 	var floors = d.get("dungeon_floors", {})
 	if floors is Dictionary:
 		for key in floors:

@@ -86,6 +86,8 @@ var _over_paid := false
 ## beyond it per seat (`_credit`), and the frame a copying referee's next
 ## checkpoint is due.
 var saves: DungeonSaves
+## The Kingdom this descent started in ("" for a room that is not a Kingdom): this week's Depth posts to its board.
+var kingdom := ""
 var save_id := 0
 var _setup := {}
 var _names: Array[String] = ["", "", "", ""]
@@ -500,6 +502,7 @@ func chest(from: int, claimed_boss := false, claimed_xp := 0, claimed_boss_id: S
 		xp = runner.chest_xp[side]
 		span["boss_id"] = runner.boss_unit_id()
 		span["in_time"] = runner.cleared_in_time()
+		span["clear_ticks"] = runner.clear_ticks
 	_pay_chest(span, xp, boss, from)
 
 
@@ -533,7 +536,7 @@ func _pay_chest(span: Dictionary, xp: int, boss: bool, to: int) -> void:
 	var runner_mode: int = run.mode if trusting else game.runner.mode
 	var got := grant_chest(state, span.who.merged({"name": _names[span.seat]}), span.seat, {"level": run.level, "monster_level": run.monster_level,
 		"mode": runner_mode, "seed": run.seed_value, "theme": run.theme.id,
-		"boss_id": span.get("boss_id", &""), "in_time": span.get("in_time", false)}, boss, xp)
+		"boss_id": span.get("boss_id", &""), "in_time": span.get("in_time", false), "clear_ticks": int(span.get("clear_ticks", 0))}, boss, xp)
 	if got.opened.is_empty():
 		# Nothing was paid (no character to pay): the chest stays unopened, it is
 		# never marked as taken.
@@ -541,6 +544,10 @@ func _pay_chest(span: Dictionary, xp: int, boss: bool, to: int) -> void:
 			_send.call(to, "CHEST|{}")
 		return
 	span.chest_done = true
+	if int(got.get("weekly", 0)) > 0 and kingdom != "":
+		# This week's Depth cleared in time: the Kingdom's board takes the character's best time of the week.
+		if state.kingdoms.post_time(kingdom, DeepRules.this_week(), str(_names[span.seat]), int(got.weekly), DeepRules.CONFIG.board_size):
+			state._save()
 	xp = got.xp
 	span.paid_xp += xp if not trusting else 0
 	_member_opened(span.who)
@@ -572,17 +579,19 @@ static func grant_chest(server_state: ServerState, who: Dictionary, seat: int, s
 					DungeonRewards.level_of(v, slot), setup.mode)
 		var levels := DungeonRewards.grant(v, slot, got[1], 0)
 		var depth: int = DungeonRun.DEEP.depth_of(int(setup.monster_level)) if setup.has("theme") else 0
-		var deep := {"depth": 0, "first": false}
+		var deep := {"depth": 0, "first": false, "weekly": 0}
 		if depth > 0:
 			# The Deep: the clear is written on the character (a Depth it has not opened pays as a plain boss floor).
-			deep = DungeonRewards.deep_clear(v, slot, depth, bool(setup.get("in_time", false)))
+			deep = DungeonRewards.deep_clear(v, slot, depth, bool(setup.get("in_time", false)), int(setup.get("seed", 0)),
+				int(setup.get("week", DeepRules.this_week())), int(setup.get("clear_ticks", 0)))
 		elif setup.has("theme"):
 			DungeonRewards.record_clear(v, slot, setup.theme, setup.level)
-		got[0] = {"levels": levels, "deep_first": deep.first, "opened": DungeonRewards.chest(v, slot, seat, setup.level, int(setup.get("gear_level", setup.monster_level)), setup.mode,
+		got[0] = {"levels": levels, "deep_first": deep.first, "weekly": deep.weekly, "opened": DungeonRewards.chest(v, slot, seat, setup.level, int(setup.get("gear_level", setup.monster_level)), setup.mode,
 				setup.seed, boss, DungeonRewards.fighters_guarding(setup.get("theme", &""), setup.level),
 				StringName(setup.get("boss_id", &"")), setup.get("boss_kills", []), bool(setup.get("survivors", false)),
 				deep.depth, deep.first)})
-	return {"xp": got[1], "levels": got[0].get("levels", 0), "opened": got[0].get("opened", {}), "deep_first": got[0].get("deep_first", false)}
+	return {"xp": got[1], "levels": got[0].get("levels", 0), "opened": got[0].get("opened", {}), "deep_first": got[0].get("deep_first", false),
+		"weekly": got[0].get("weekly", 0)}
 
 
 ## The slot of the vault `vault` that `who` ({slot, name}) plays: their slot, or

@@ -29,6 +29,10 @@ extends RefCounted
 ## says who won (E|id), and the host tells everybody (E|winner|id0|id1; the
 ## winner is -1 when no one won). A duelist who leaves loses.
 ##
+## Challenges (the Duel Pit yard, Online): a player standing in the yard asks another standing there for a duel
+## (dc|id); the host tells the one asked (dc|from) and, when they accept (da|from|1), puts both on the dueling
+## ground's marks, so the duel is the one above. A decline or a player gone is told back (da|id|0, da|id|2). ("c|" is the join called off, below.)
+##
 ## Descents (the gate hall): a player at the Gatekeeper asks the host to go
 ## down (S|theme|level|monster_level|mode|daily). The host takes everyone
 ## standing in the hall (`hall`), picks the seed and tells everybody
@@ -82,6 +86,10 @@ signal welcomed
 signal ended(reason: String)
 ## Who stands on the dueling ground's marks changed (`marks`).
 signal marks_changed
+## Another player challenges this one to a duel from the Duel Pit yard.
+signal challenged(from: int)
+## Player `id` did not take this player's challenge: `result` is CHALLENGE_DECLINED or CHALLENGE_GONE.
+signal challenge_answered(id: int, result: int)
 ## A duel started: its seed and the players (ids of P1 and P2).
 signal duel_started(match_seed: int, ids: Array)
 ## The duel is over: the winner's id (-1 for none) and the players.
@@ -162,6 +170,8 @@ const MAX_GAP := 30
 const SNAP_UNITS := 30000
 ## Where a player stands: the courtyard's ground (also what a missing place means) or the throne room's hall.
 ## Players only see (and the server only simulates with) those of their own place.
+const CHALLENGE_DECLINED := 0
+const CHALLENGE_GONE := 2
 const PLACE_COURTYARD := 0
 const PLACE_HALL := 1
 
@@ -228,6 +238,10 @@ var duelists: Array[int] = []
 var hall := Rect2i()
 ## The Survive door's yard (pixels): the host takes whoever stands in it onto the field.
 var arena_yard := Rect2i()
+## The Duel Pit yard (pixels): challenges are made and taken only inside it.
+var pit_yard := Rect2i()
+## Host: the challenge each player was given: asked id -> challenger id.
+var _challenges := {}
 ## The Open World gate's spot (pixels): the host takes whoever stands in it out onto the moor together.
 var world_yard := Rect2i()
 ## The Marshal's staging area (pixels): the host takes whoever stands in it out to a siege together (BattleGame).
@@ -322,6 +336,35 @@ func update_sheet(character: CharacterSheet) -> void:
 		transport.send("", "ctl", "U|" + my_code)
 
 
+## The players (not this one) standing in the Duel Pit yard, for the challenge card.
+func players_in_pit() -> Array[int]:
+	var out: Array[int] = []
+	for id in remotes:
+		if _stands_in(id, pit_yard):
+			out.append(id)
+	return out
+
+
+## This player challenges `target` to a duel (both must stand in the Duel Pit yard).
+func challenge(target: int) -> void:
+	if _over or my_id < 0:
+		return
+	if is_host:
+		_challenge(0, target)
+	else:
+		transport.send("", "ctl", "dc|%d" % target)
+
+
+## This player answers the challenge of `from`.
+func answer_challenge(from: int, accept: bool) -> void:
+	if _over or my_id < 0:
+		return
+	if is_host:
+		_answer_challenge(0, from, accept)
+	else:
+		transport.send("", "ctl", "da|%d|%d" % [from, 1 if accept else 0])
+
+
 ## The mark this player stands ready on, or -1.
 func my_mark() -> int:
 	return marks.find(my_id) if my_id >= 0 else -1
@@ -372,14 +415,14 @@ func is_delving(id: int) -> bool:
 ## This player asks to go down with whoever stands in the hall: the dungeon
 ## `theme` (an index of DungeonRun.THEMES) at `level`, the monsters at
 ## `monster_level`, difficulty `mode`, today's seed or a fresh one.
-func request_descent(theme: int, level: int, monster_level: int, mode: int, daily: bool) -> void:
+func request_descent(theme: int, level: int, monster_level: int, mode: int, daily: bool, weekly := false) -> void:
 	if _over:
 		return
-	var setup := {"theme": theme, "level": level, "monster_level": monster_level, "mode": mode, "daily": daily}
+	var setup := {"theme": theme, "level": level, "monster_level": monster_level, "mode": mode, "daily": daily, "weekly": weekly}
 	if is_host:
 		_start_descent(0, setup)
 	elif my_id >= 0:
-		transport.send("", "ctl", "S|%d|%d|%d|%d|%d" % [theme, level, monster_level, mode, 1 if daily else 0])
+		transport.send("", "ctl", "S|%d|%d|%d|%d|%d" % [theme, level, monster_level, mode, 2 if weekly else (1 if daily else 0)])
 
 
 ## This player asks the Warden to take the party in the Survive yard onto the
@@ -732,11 +775,17 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 		_to_all("U|%d|%s" % [id, text.substr(2)], id)
 	elif channel == "ctl" and text.begins_with("Y|"):
 		_set_mark(id, int(text.substr(2)))
+	elif channel == "ctl" and text.begins_with("dc|"):
+		_challenge(id, int(text.substr(3)))
+	elif channel == "ctl" and text.begins_with("da|"):
+		var a := text.split("|")
+		if a.size() >= 3:
+			_answer_challenge(id, int(a[1]), a[2] == "1")
 	elif channel == "ctl" and text.begins_with("S|"):
 		var f := text.split("|")
 		if f.size() >= 6:
 			_start_descent(id, {"theme": int(f[1]), "level": int(f[2]), "monster_level": int(f[3]),
-				"mode": int(f[4]), "daily": f[5] == "1"})
+				"mode": int(f[4]), "daily": f[5] == "1", "weekly": f[5] == "2"})
 	elif channel == "ctl" and text.begins_with("I|"):
 		_join_run(id, int(text.substr(2)))
 	elif channel == "ctl" and text == "X":
@@ -801,6 +850,12 @@ func _guest_gets(channel: String, text: String) -> void:
 			if parts.size() >= 3:
 				marks = [int(parts[1]), int(parts[2])]
 				marks_changed.emit()
+		"dc":
+			if parts.size() >= 2:
+				challenged.emit(int(parts[1]))
+		"da":
+			if parts.size() >= 3:
+				challenge_answered.emit(int(parts[1]), int(parts[2]))
 		"D":
 			if parts.size() >= 4:
 				marks = [-1, -1]
@@ -1012,6 +1067,53 @@ func _set_mark(id: int, mark: int) -> void:
 	marks_changed.emit()
 
 
+## Host: player `from` asks `target` for a duel. Both stand in the pit yard and no duel is under way, else the
+## challenger hears it is not possible. One challenge stands for each player asked.
+func _challenge(from: int, target: int) -> void:
+	if from == target or dueling() or not _stands_in(from, pit_yard) or not _stands_in(target, pit_yard):
+		_tell(from, target, CHALLENGE_GONE)
+		return
+	_challenges[target] = from
+	if target == 0:
+		challenged.emit(from)
+	else:
+		_send_id(target, "dc|%d" % from)
+
+
+## Host: `who` answers the challenge of `from`. Accepting puts both on the dueling ground's marks, which starts
+## the ordinary duel (a mark someone else stood on is cleared).
+func _answer_challenge(who: int, from: int, accept: bool) -> void:
+	if _challenges.get(who, -2) != from:
+		return
+	_challenges.erase(who)
+	if not accept:
+		_tell(from, who, CHALLENGE_DECLINED)
+		return
+	if dueling() or not _stands_in(from, pit_yard) or not _stands_in(who, pit_yard):
+		_tell(from, who, CHALLENGE_GONE)
+		return
+	if marks[0] >= 0 or marks[1] >= 0:
+		marks = [-1, -1]
+		_to_all("M|-1|-1")
+		marks_changed.emit()
+	_set_mark(from, 0)
+	_set_mark(who, 1)
+
+
+## Host: tells player `to` that player `about` did not take their challenge (`result`).
+func _tell(to: int, about: int, result: int) -> void:
+	if to == 0:
+		challenge_answered.emit(about, result)
+	else:
+		_send_id(to, "da|%d|%d" % [about, result])
+
+
+func _send_id(id: int, text: String) -> void:
+	for peer in _peers:
+		if _peers[peer] == id:
+			transport.send(peer, "ctl", text)
+
+
 ## Host: the duel is over, `winner` is a duelist or -1.
 func _finish_duel(winner: int) -> void:
 	if not dueling():
@@ -1026,6 +1128,10 @@ func _finish_duel(winner: int) -> void:
 
 ## Host: a player is gone; they leave their mark, or lose their duel.
 func _forget_in_duels(id: int) -> void:
+	_challenges.erase(id)
+	for asked in _challenges.keys():
+		if _challenges[asked] == id:
+			_challenges.erase(asked)
 	if duelists.has(id):
 		_finish_duel(duelists[1 - duelists.find(id)])
 	elif marks.has(id):
@@ -1138,6 +1244,9 @@ func _start_descent(requester: int, setup: Dictionary) -> void:
 				transport.send(peer, "ctl", "F|" + refusal)
 		return
 	setup.seed = DungeonRun.todays_seed() if setup.daily and not is_survivor_setup(setup) else DungeonRun.random_seed()
+	if bool(setup.get("weekly", false)) and DEEP.depth_of(int(setup.monster_level)) == DEEP.weekly_depth:
+		# This week's Depth: the week's seed, by this host's clock (the server's in an Online Kingdom).
+		setup.seed = DEEP.weekly_seed(DeepRules.this_week())
 	if is_siege_setup(setup):
 		setup["kit"] = _kit
 	if not is_survivor_setup(setup) and not is_world_setup(setup) and not is_siege_setup(setup) and DEEP.depth_of(int(setup.monster_level)) > 0:
@@ -1231,6 +1340,8 @@ func _deep_refusal(setup: Dictionary, ids: Array[int]) -> String:
 	var depth: int = DEEP.depth_of(int(setup.get("monster_level", 0)))
 	if depth <= 0:
 		return ""
+	if bool(setup.get("weekly", false)) and depth != DEEP.weekly_depth:
+		return "This week's Depth is Depth %d." % DEEP.weekly_depth
 	for id in ids:
 		var sheet: CharacterSheet = my_sheet if id == 0 else (remotes[id].sheet if remotes.has(id) else null)
 		if sheet == null or DeepRules.open_depth(sheet) < depth:

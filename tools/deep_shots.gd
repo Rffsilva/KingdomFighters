@@ -1,6 +1,6 @@
 extends SceneTree
 ## Screenshots of the Deep (docs/design/the-deep.md). Needs a display:
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/deep_shots.gd -- <gate|hud|banner|slots> out.png [depth=6] [left=20000] [advanced=1]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/deep_shots.gd -- <gate|hud|banner|slots> out.png [depth=6] [left=20000] [advanced=1] [online=1]
 ## gate: the Gatekeeper's card on the Deep (depth=<n> is the open Depth); hud: a Deep run's HUD with the sand clock (left=<ticks> of sand left);
 ## banner: the courtyard's bar with the best Depth; slots: the Characters screen's banners.
 
@@ -64,10 +64,12 @@ func _process(_delta: float) -> bool:
 		_scene.use_spot(&"gatekeeper")
 	if _mode == "gate" and _frames == 8:
 		var gate: DungeonGate = _scene.gate
+		gate.deep_theme_known = _args.get("online", "0") != "1"
 		for k in 8:
 			gate.step_theme(1)
 		if _args.get("advanced", "0") == "1":
 			gate.set_advanced(true)
+		gate._refresh(false)
 	if _mode == "hud" and _frames == 3:
 		_scene.runner.ticks = _scene.runner.clock_limit - int(_args.get("left", "30000"))
 	if _frames == int(_args.get("frames", "45")):

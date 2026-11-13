@@ -77,7 +77,7 @@ What the odds mean on Easy: at depth 4 (3 gear rolls) a player finds at least on
 **Jewel pace.** With 2 jewel rolls a chest gives 1.5 Power jewels a run at levels 1 and 2, so +1 to +5 on one item costs about 3 runs of Power alone; +6 to +9 needs 4 Chance jewels at 0.5 a run, plus the failures; at level 3 a Chaos jewel takes about 5 runs (0.2 a run), at level 4 about 2.5 (0.4 a run, 0.6 with the boss room), and a +12 try needs at least 3 of them. Medium and Hardcore's extra jewel rolls help. Tune after playtests.
 
 ## Difficulty
-Each player's own mode (see [overview.md](overview.md#death-and-difficulty)): **Easy** as above. **Medium**: +1 gear roll, +1 jewel roll, gold x1.5. **Hardcore**: +2 gear rolls, +2 jewel rolls, gold x2, and 10 points of rarity weight move from Normal to Rare.
+**Parked 2026-11-13** (one difficulty; the chest data below stays, always Easy): each player's own mode (see [overview.md](overview.md#death-and-difficulty)): **Easy** as above. **Medium**: +1 gear roll, +1 jewel roll, gold x1.5. **Hardcore**: +2 gear rolls, +2 jewel rolls, gold x2, and 10 points of rarity weight move from Normal to Rare.
 
 ## Gold
 - **On the floor**: a mini-boss's coin burst (see [dungeons.md](dungeons.md)); the chest's lump also flies out as coins when it breaks, for feel. Soldiers drop no gold.

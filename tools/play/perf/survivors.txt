@@ -1,0 +1,6 @@
+# Performance: the survivors scene, standing still.
+character Ivo 10 res://data/presets/barbarian_war_hammer.tres
+scene res://scenes/survivors.tscn
+wait 90
+perf 300 survivors raw
+shot survivors

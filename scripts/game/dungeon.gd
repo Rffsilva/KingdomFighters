@@ -208,6 +208,12 @@ func build() -> void:
 		var players: Array[int] = [index]
 		runner = DungeonRunner.new(map, run.theme, sim, players)
 		runner.mode = run.mode
+		if not run.kept.is_empty():
+			# Continue: the run kept on this device (a crash, a closed tab) goes on from where it was saved.
+			if not DungeonSave.restore(run.kept, run, sim, runner):
+				DungeonSave.clear()
+				_say("The kept dungeon could not be read. A new one begins.")
+			run.kept = {}
 	minimap = DungeonMinimap.new(map)
 	view.sim = sim
 	view.bounds = Rect2i(map.origin_px(), map.size * map.tile_size)
@@ -226,7 +232,10 @@ func build() -> void:
 	touch.sim = sim
 	view.clear_popups()
 	if run.is_deep():
-		_say("The Deep, Depth %d: %s. %s on the sand." % [run.depth, run.theme.name, DeepRules.clock_text(DeepRules.CONFIG.clock_ticks)])
+		var curse := ""
+		for id in runner.curses:
+			curse += " Cursed: %s, %s." % [DeepRules.CONFIG.curse_name(id), DeepRules.CONFIG.curse_line(id).to_lower()]
+		_say("The Deep, Depth %d: %s. %s on the sand.%s" % [run.depth, run.theme.name, DeepRules.clock_text(runner.clock_limit), curse])
 	else:
 		_say("%s, floor %d. Reach the exit gate." % [run.theme.name, maxi(run.floor_number(), 1)])
 
@@ -303,6 +312,7 @@ func _tick() -> void:
 		view.on_step(sim.events)
 		_note_mastery(sim.events)
 		_knock_torches(sim.events)
+		_keep_solo_run()
 	minimap.explore(_player_tile())
 	xp_bar.show_sheet(character, CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new(), XP_CONFIG,
 			maxi(runner.xp_of(me) - xp_banked, 0))
@@ -389,6 +399,8 @@ func _read_events(events: Array[Dictionary]) -> void:
 				_say("An ambush!")
 			&"fighter_wakes":
 				_say(RaceFighters.name_card(e.fighter))
+			&"roamer_spotted":
+				_say("The roaming Race Fighter has seen you!")
 			&"boss_wakes":
 				SoundPlayer.music(SoundPlayer.boss_track(runner.boss_unit_id()))
 
@@ -398,7 +410,21 @@ func _theme_track() -> StringName:
 	return run.theme.id if run.theme.id in SoundPlayer.TRACKS else &"battle"
 
 
+## Keeps the solo run on the device for Continue (`DungeonSave`). A fall, a clear and leaving delete it: the
+## save is gone the moment the character is down, before the result shows, so it never undoes a death.
+func _keep_solo_run() -> void:
+	if run.online != null or run.return_zone != null:
+		return
+	if outcome != "" or runner.finished or runner.failed or sim.fighters[me].status == FighterState.Status.KO:
+		DungeonSave.clear()
+		return
+	if sim.tick % DungeonSave.AUTOSAVE_TICKS == 0 and sim.tick > 0:
+		DungeonSave.store(DungeonSave.pack(CharactersScreen.courtyard_slot, character.name, run, sim, runner))
+
+
 func _finish(result: String) -> void:
+	if run.online == null:
+		DungeonSave.clear()
 	outcome = result
 	outcome_ticks = 0
 	if result == "lost":
@@ -412,6 +438,8 @@ func _finish(result: String) -> void:
 			roster.save()
 		if run.is_deep() and not server_pays:
 			deep_result = DeepRules.record(character, run.depth, runner.cleared_in_time())
+			if runner.cleared_in_time() and DeepRules.record_weekly(character, run.depth, run.seed_value, DeepRules.this_week(), runner.clear_ticks):
+				_say("A new best time for this week's Depth: %s." % DeepRules.clock_text(runner.clear_ticks))
 			roster.save()
 		if banked > 0 and not server_pays:
 			account.gold += banked
@@ -623,6 +651,9 @@ func _go_up() -> bool:
 		if not _pay_gate():
 			return false
 	elif runner != null:
+		if run.online == null:
+			# Leaving gives the run up: nothing is kept to continue.
+			DungeonSave.clear()
 		_bank_xp()
 		if not _summary_queued and outcome != "cleared":
 			_summary_queued = true
@@ -779,7 +810,7 @@ func _draw_sand() -> void:
 	var config := DeepRules.CONFIG
 	var left := runner.clock_left()
 	var out := runner.clock_out()
-	var share := clampf(float(left) / float(maxi(config.clock_ticks, 1)), 0.0, 1.0)
+	var share := clampf(float(left) / float(maxi(runner.clock_limit, 1)), 0.0, 1.0)
 	var warn := left <= config.clock_warn_ticks
 	var color := STYLE.health if (warn or out) else STYLE.grace
 	var at := Vector2(1010, 70)

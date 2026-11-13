@@ -109,6 +109,11 @@ var _fighting := false
 var _end_ticks := 0
 var _banner_ticks := 0
 var _touch_order := 0
+## The watcher view (online): while this player lies as a tombstone the camera follows a friend who still stands.
+## `_watch` is that friend's fighter slot (-1: not watching); left and right on the stick, keys or touch stick switch.
+var _watch := -1
+var _watch_stick := 0
+const WATCH_STICK := 0.5
 var _wave := -1
 var _warlord_name := ""
 var _kill_xp := 0
@@ -369,7 +374,7 @@ func tick_once(state: Dictionary) -> void:
 func _after_tick() -> void:
 	touch.order_active = run.orders[_pk]
 	touch.interact_name = ""
-	view.center_on(sim.fighters[_me].pos, CAMERA_FOLLOW)
+	view.center_on(sim.fighters[_watched()].pos, CAMERA_FOLLOW)
 	if _banner_ticks > 0:
 		_banner_ticks -= 1
 		if _banner_ticks == 0:
@@ -377,6 +382,57 @@ func _after_tick() -> void:
 	for line in _feed:
 		line.ticks -= 1
 	_feed = _feed.filter(func(l: Dictionary) -> bool: return l.ticks > 0)
+
+
+## The friends this player can watch: the fighter slots of the other players who still stand.
+func _watchable() -> Array[int]:
+	var out: Array[int] = []
+	if online == null:
+		return out
+	for seat in BattleGame.SEATS:
+		var slot: int = online.game.slot_of[seat]
+		if slot < 0 or slot == _me:
+			continue
+		var f: FighterState = sim.fighters[slot]
+		if f.health_milli > 0 and not f.is_tombstone():
+			out.append(slot)
+	return out
+
+
+## The fighter the camera follows: this player's own, or the watched friend while this player is down.
+func _watched() -> int:
+	var me: FighterState = sim.fighters[_me]
+	if online == null or not (me.is_tombstone() or me.health_milli <= 0):
+		_watch = -1
+		return _me
+	var friends := _watchable()
+	if friends.is_empty():
+		_watch = -1
+		return _me
+	if not friends.has(_watch):
+		_watch = friends[0]
+	return _watch
+
+
+## Left or right while watching moves to the next friend (one step per push of the stick).
+func _watch_switch(move: Vector2) -> void:
+	var dir := 0 if absf(move.x) < WATCH_STICK else (1 if move.x > 0.0 else -1)
+	if dir != 0 and _watch_stick == 0 and _watch >= 0:
+		var friends := _watchable()
+		var at := friends.find(_watch)
+		if at >= 0 and friends.size() > 1:
+			_watch = friends[posmod(at + dir, friends.size())]
+	_watch_stick = dir
+
+
+## The name over a watched friend's view.
+func _watch_text() -> String:
+	if _watch < 0 or online == null:
+		return ""
+	for seat in BattleGame.SEATS:
+		if online.game.slot_of[seat] == _watch:
+			return "Watching %s" % online.seat_names[seat]
+	return ""
 
 
 ## One tick of an online siege: this player's input (and order) goes to the session, which plays the party's game. The
@@ -390,6 +446,8 @@ func _tick_online(state: Dictionary) -> void:
 	if _touch_order != 0:
 		given = _touch_order
 		_touch_order = 0
+	if not wheel.open and not menu_open:
+		_watch_switch(move)
 	var input := bindings.sim_input(state)
 	if wheel.open or menu_open:
 		var calm := SimInput.new()
@@ -772,6 +830,11 @@ func _draw_overlay() -> void:
 		var fade := clampf(float(line.ticks) / 60.0, 0.0, 1.0)
 		_text(line.text, Vector2(24, y), 16, Color(line.color, fade))
 		y += 22.0
+	var watching := _watch_text()
+	if watching != "" and outcome == "":
+		_text(watching, Vector2(screen.x * 0.5 - 90.0, screen.y - 132.0), 20, STYLE.grace)
+		if _watchable().size() > 1:
+			_text("Left / Right: next friend", Vector2(screen.x * 0.5 - 90.0, screen.y - 108.0), 14, Color(STYLE.grace, 0.8))
 	if outcome != "":
 		_draw_end(screen)
 
