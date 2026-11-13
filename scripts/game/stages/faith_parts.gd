@@ -445,19 +445,21 @@ func bell(c: Vector2, h: float, colors: Array, al: float, swing := 0.0) -> void:
 	var w := h * 0.42
 	var cos_s := cos(swing)
 	var pts := PackedVector2Array()
-	for k in 9:
-		var u := float(k) / 8.0
-		var x := -w * (0.35 + 0.65 * pow(u, 1.6))
-		pts.append(Vector2(x, h * u))
-	for k in range(8, -1, -1):
-		var u := float(k) / 8.0
-		pts.append(Vector2(w * (0.35 + 0.65 * pow(u, 1.6)), h * u))
+	for k in 11:
+		var u := float(k) / 10.0
+		var half := w * (0.28 + 0.45 * sin(clampf(u * 1.6, 0.0, 1.0) * PI * 0.5) + 0.27 * pow(u, 4.0))
+		pts.append(Vector2(-half, h * u))
+	for k in range(10, -1, -1):
+		var u := float(k) / 10.0
+		var half := w * (0.28 + 0.45 * sin(clampf(u * 1.6, 0.0, 1.0) * PI * 0.5) + 0.27 * pow(u, 4.0))
+		pts.append(Vector2(half, h * u))
 	var out := PackedVector2Array()
 	for p in pts:
 		out.append(c + Vector2(p.x * cos_s - p.y * s * 0.6, p.y * cos_s + p.x * s * 0.2))
 	inked(out, Color(colors[0], al), 3.0)
 	var lip := c + Vector2(-s * h * 0.6, h * cos_s)
-	v.draw_line(lip + Vector2(-w, 0), lip + Vector2(w, 0), Color(colors[1], al), 3.0)
+	v.draw_line(lip + Vector2(-w, 0), lip + Vector2(w, 0), Color(colors[1], al), 4.0)
+	v.draw_line(c + Vector2(-w * 0.35, h * 0.2), c + Vector2(-w * 0.45, h * 0.8), Color(colors[1], 0.7 * al), 3.0)
 	v._facet(lip + Vector2(0, h * 0.12), h * 0.1, Color(colors[1], al))
 
 

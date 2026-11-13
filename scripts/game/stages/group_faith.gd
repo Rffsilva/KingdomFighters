@@ -19,6 +19,7 @@ const STAGES := {
 	&"faith_blessing": preload("res://scripts/game/stages/faith_blessing_stage.gd"),
 	&"faith_ascension": preload("res://scripts/game/stages/faith_ascension_stage.gd"),
 	&"faith_sp_emblem": preload("res://scripts/game/stages/faith_sp_emblem_stage.gd"),
+	&"faith_sp_burst": preload("res://scripts/game/stages/faith_sp_burst_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name.
@@ -88,4 +89,18 @@ const SKILLS := {
 	&"psalm_of_mending": &"faith_sp_emblem",
 	&"renewing_aura": &"faith_sp_emblem",
 	&"vigil_flame": &"faith_sp_emblem",
+	&"mending_benediction": &"faith_sp_burst",
+	&"miracle": &"faith_sp_burst",
+	&"sacred_heart": &"faith_sp_burst",
+	&"sacred_rebuke": &"faith_sp_burst",
+	&"vow_of_silence": &"faith_sp_burst",
+	&"warding_word": &"faith_sp_burst",
+	&"wings_of_mercy": &"faith_sp_burst",
+	&"avatar_of_dawn": &"faith_sp_burst",
+	&"vow_of_the_martyr": &"faith_sp_burst",
+	&"vow_of_the_martyr_answer": &"faith_sp_burst",
+	&"falling_star": &"faith_sp_burst",
+	&"judgment_bell": &"faith_sp_burst",
+	&"temple_bell": &"faith_sp_burst",
+	&"chains_of_light": &"faith_sp_burst",
 }
