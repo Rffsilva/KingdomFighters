@@ -1,11 +1,11 @@
-# The Deep (step 1: the climb, built 2026-11-11, numbers Proposed)
+# The Deep (step 1 built 2026-11-11, steps 2 and 3 built 2026-11-13, numbers Proposed)
 
 The endgame for a level 30 character. Ricardo approved the spec and chose "Go with your answers" on 2026-11-11: a 12 minute clock, a theme drawn at random, and Medium and Hardcore off the Gatekeeper.
 
 ## What it is
 
 - It opens at level 30 once the Dragon's Roost third floor is beaten (`DeepConfig.open_level`, `open_theme`, `open_floor`). The Gatekeeper then lists the Deep after the six dungeons.
-- A run at **Depth D** (1 to 10) is one boss floor of a theme drawn from the seed (`DeepConfig.theme_index`), the theme's last floor, with the monsters at level 30 + D (`DeepConfig.base_level`). The player's own level stops at 30.
+- A run at **Depth D** (1 to `last_depth`, 20 from step 4) is one boss floor of a theme drawn from the seed (`DeepConfig.theme_index`), the theme's last floor, with the monsters at level 30 + D (`DeepConfig.base_level`). The player's own level stops at 30.
 - A **sand clock** of 12 minutes (`clock_ticks`) runs from the start and shows on the HUD as an hourglass and a time; it turns red in the last 2 minutes (`clock_warn_ticks`). It stops at the boss's death or at a fall.
 - Clearing **in time** opens the next Depth (`CharacterSheet.deep_open`, up to `last_depth`). Clearing late still pays and counts as a cleared Depth (`deep_best`) but opens nothing.
 - From Depth 6 every pack holds an Elite and one Grunt in three is a Champion (`elite_from_depth`, `champion_every`).
@@ -37,8 +37,27 @@ XP past level 30 becomes Renown for the Kingdom ([kingdom.md](kingdom.md)).
 - **Online.** The party plays the lowest open Depth among its members (`DeepRules.party_depth`; a character's text carries its open Depth). The server pays through `DungeonRewards.deep_clear`, capped by the vault's open Depth so a client cannot claim one it has not opened. A chest forgotten or closed at the Gatekeeper counts as late.
 - **Tunables** all live in `data/dungeons/deep_config.tres` (`DeepConfig`).
 
-## Not built (steps 2 and 3)
+## Steps 2 and 3 (built 2026-11-13, numbers Proposed)
 
-Curses, a roaming Race Fighter, Depths past 10, a Kingdom board and a weekly seed. See [todo.md](../todo.md).
+All in `DeepConfig`; every rule below is a number there and a check in `tests/test_deep.gd`.
+
+- **Race Fighter chest rolls.** At Depths 5, 10, 15 and 20 the Race Fighter also counts as beaten for the chest (`fighter_chest_rolls`): the same gear and jewel roll a Fighter that guards a dungeon floor adds (`ChestConfig.fighter_*`).
+- **Curses.** From Depth 4 (`curse_from_depth`) a Depth carries one curse, from Depth 14 (`second_curse_from_depth`) two different ones, drawn from the run's seed (`DeepConfig.curses`, so every machine agrees and an Online setup carries nothing new). The table is five parallel arrays (id, name, line, icon, percent): **Fury** (monsters hit 125% as hard), **Thick hide** (150% Health), **Drought** (no potions drop), **Fast sand** (the clock runs at 150%: 8 minutes), **Twin Elites** (every pack holds two Elites, even below Depth 6). They are `FighterStats.curse_damage_percent`, `curse_health_percent`, `curse_no_potions`, the runner's `clock_limit` and the generator's `_elite_pack`. A cursed Depth pays 25% more gold per curse and one more jewel roll per curse (`curse_gold_percent`, `curse_jewel_rolls`). The Gatekeeper's card shows each curse as an icon (a status glyph, a rank, the potion or the hourglass, from `curse_icons`) with its line under it; an Online card cannot (the host draws the seed) and says how many curses wait. The dungeon's opening line names them.
+- **A roaming Race Fighter.** From Depth 8 (`roam_from_depth`) one more Race Fighter sleeps on a main-path room and walks the floor (`DungeonRunner._roam`): a loop over the floor tiles of the main path's rooms, there and back, at `roam_speed_px`, until a player is within `roam_sight_px`; then it hunts like any awake monster (`roamer_spotted`). It is no room's monster, so no room waits for its death; its kill pays like a Fighter's. Its position, leg and hunt flag are saved, loaded and checksummed with the runner. Like the Open World patrol, it is walked by the runner while dormant.
+- **A theme preview on the Online gate card.** The host draws the theme, so the card shows the six themes a run may draw.
+
+## Step 4: Depths past 10
+
+The climb goes to Depth 20 (`last_depth`, Proposed) with the same rules: monsters at level 30 + Depth (cap `max_enemy_level` 55), Elite packs, a Race Fighter and the extra jewel roll every fifth Depth, two curses from Depth 14, the 12 minute clock. **No new first-clear jewel past Depth 10** (`first_clear_to_depth`); the best Depth shows on the banner as before.
+
+## Step 5: this week's Depth
+
+An optional run (Advanced, "This week's Depth") at the fixed Depth `weekly_depth` (5, Proposed; it needs that Depth open to every member of the party): the seed is one a week from the UTC calendar week (`DeepConfig.week_of`, `weekly_seed`; a week runs Monday to Sunday), by the host's clock, so the server's in an Online Kingdom. A clear in time keeps its time on the character (`CharacterSheet.weekly_week`, `weekly_ticks`, the best of the week; a new week forgets it), and in an Online Kingdom on the **Kingdom board**: the server keeps the best `board_size` (10) times of the week per Kingdom (`KingdomBook.boards`, `post_time`, `times_of`, saved with the Kingdoms; one entry a player). The referee takes the time from its own copy of the run (a trusting referee takes none), and the Gatekeeper's card asks for the board when it opens (`BOARD`) and lists the best three under the Deep's text. The setup tells the host with a `2` in the daily field of `S|`; a run is the week's by its Depth and seed.
+
+## Not built
+
+- A pad run at Depth 1 and 6, a party of two Online, and the curses and the roaming Fighter by hand (a hand check).
+- **The 12 minute clock is not measured** (no bot plays a dungeon floor): the clock, Fast sand's 8 minutes and the Renown a Depth pays wait for a dungeon clear-time sim or a run.
+- A theme and curse preview Online (the seed is the host's); the Kingdom board is for the weekly Depth only (no board for the Depths).
 
 Tests: `tests/test_deep.gd`, `tests/test_online_descent.gd` (`test_the_deep_online`).

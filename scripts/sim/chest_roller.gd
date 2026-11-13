@@ -37,7 +37,7 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level:
 			var piece := _roll_piece(rng, config, pool, tiers, rarities, archetype, false, stats, config.boss_min_rarity)
 			if piece:
 				loot.gear.append(piece)
-	var fighters := clampi(fighters_beaten, 0, config.fighter_rolls_max)
+	var fighters := clampi(fighters_beaten + DEEP.fighters_beaten(deep_depth), 0, config.fighter_rolls_max)
 	for i in config.fighter_gear_rolls * fighters:
 		var piece := _roll_piece(rng, config, pool, tiers, rarities, archetype, false, stats)
 		if piece:
@@ -48,13 +48,16 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level:
 	jewel_rolls += config.fighter_jewel_rolls * fighters
 	# The Deep (docs/design/the-deep.md): some Depths roll extra jewels.
 	jewel_rolls += DEEP.jewel_rolls(deep_depth)
+	jewel_rolls += DEEP.curse_jewel_rolls * DEEP.curse_count(deep_depth)
 	var jewels := ChestConfig.as_weights(config.jewel_row(level))
 	for i in jewel_rolls:
 		loot.jewels[rng.pick_weighted(jewels)] += 1
 	# A character's first clear of a Depth pays its jewel on top (not rolled).
-	if deep_first_clear and deep_depth > 0:
+	if deep_first_clear and DEEP.first_clear_pays(deep_depth):
 		loot.jewels[DEEP.first_clear_jewel] += DEEP.first_clear_jewels
 	loot.gold = config.gold_for(monster_level, level, difficulty)
+	if deep_depth > 0:
+		loot.gold = loot.gold * DEEP.gold_percent(deep_depth) / 100
 	loot.cart = CASTLE.cart_for(monster_level, level)
 	if boss_room_cleared and boss_id != &"":
 		_roll_unique(loot, config, boss_id, unique_misses, dungeon_seed, slot, stats, false, DEEP.unique_percent(deep_depth))

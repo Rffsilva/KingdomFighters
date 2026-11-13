@@ -89,6 +89,8 @@ func _ready() -> void:
 	link.descent_refused.connect(_say)
 	# The host draws the theme of a Deep run from its seed, so the card cannot show it before Go.
 	gate.deep_theme_known = false
+	gate.board_wanted.connect(func(): link.ask_server("BOARD"))
+	link.server_said.connect(_on_board_said)
 	gate.join.connect(_on_join)
 	gate.resume.connect(_on_resume)
 	gate.close_live.connect(_on_close_live)
@@ -355,12 +357,23 @@ func _on_close_live() -> void:
 	link.request_close()
 
 
+## The server's answer to the Gatekeeper's "BOARD": this week's best times of the Kingdom ("BOARD|json").
+func _on_board_said(text: String) -> void:
+	if not text.begins_with("BOARD|"):
+		return
+	var data = JSON.parse_string(text.substr(6))
+	if data is Array:
+		gate.board = data.filter(func(e): return e is Dictionary)
+		if gate.visible:
+			gate._refresh(false)
+
+
 ## The party in the hall goes down together once someone asks the Gatekeeper:
 ## the host takes whoever stands in the hall and starts the dungeon for them.
 func _on_descend(run: DungeonRun) -> void:
 	_on_gate_closed()
 	_say("The Gatekeeper opens the gate...")
-	link.request_descent(DungeonRun.THEMES.find(run.theme), run.level, run.monster_level, run.mode, gate.daily)
+	link.request_descent(DungeonRun.THEMES.find(run.theme), run.level, run.monster_level, run.mode, gate.daily, gate.weekly and run.is_deep())
 
 
 ## The host started a descent: the ones in the party go down (the dungeon

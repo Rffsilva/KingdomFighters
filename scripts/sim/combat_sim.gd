@@ -2432,8 +2432,8 @@ func _drop_loot(t: FighterState) -> void:
 	var loot := config.loot
 	if loot == null:
 		return
-	var potions := t.stats.drop_potions
-	if t.stats.unit and t.stats.unit.potion_drop_percent > 0 and roll_percent() < t.stats.unit.potion_drop_percent:
+	var potions := 0 if t.stats.curse_no_potions else t.stats.drop_potions
+	if not t.stats.curse_no_potions and t.stats.unit and t.stats.unit.potion_drop_percent > 0 and roll_percent() < t.stats.unit.potion_drop_percent:
 		potions += 1
 	for k in potions:
 		var kind := PickupState.Kind.HEALTH_POTION if roll_percent() < loot.health_potion_percent \

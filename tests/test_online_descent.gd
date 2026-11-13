@@ -301,7 +301,7 @@ func test_the_deep_online() -> void:
 	_tick(net, players, 6, standing)
 	_check(players[0].starts.is_empty() and players[0].refusals.size() == 1 and players[0].refusals[0].contains("Depth 3"),
 		"a party can't go down a Depth a member has not opened: %s" % [players[0].refusals])
-	players[0].link.request_descent(0, 4, 41, 0, false)
+	players[0].link.request_descent(0, 4, 51, 0, false)
 	_tick(net, players, 6, standing)
 	_check(players[0].starts.is_empty() and players[0].refusals.size() == 2, "a Depth past the last built one is refused")
 	players[1].link.request_descent(0, 4, 32, 0, false)
@@ -316,6 +316,30 @@ func test_the_deep_online() -> void:
 		_check(p.starts.size() == 1 and p.starts[0].theme == setup.theme and p.starts[0].level == setup.level, "%s hears the same Deep run" % p.name)
 	var run := DungeonRun.new(DungeonRun.THEMES[setup.theme], setup.level, setup.seed, [] as Array[Dictionary], setup.monster_level)
 	_check(run.depth == 2 and run.make_map().depth == 2, "the party's run is Depth 2")
+	# This week's Depth: the week's seed at the fixed Depth, drawn by the host's clock.
+	var net2 := Net.new()
+	var pair: Array = []
+	var stand2 := {}
+	for k in 2:
+		var p := _player(net2, "W%d" % k)
+		p.sheet.level = 30
+		p.sheet.dungeon_floors["dragons_roost"] = 3
+		p.sheet.deep_open = 7
+		if k == 0:
+			_host(p)
+		else:
+			_join(p)
+		pair.append(p)
+		stand2[p] = _hall_spot(k)
+	_tick(net2, pair, 6, stand2)
+	pair[0].link.request_descent(0, 4, 30 + deep.weekly_depth + 1, 0, false, true)
+	_tick(net2, pair, 6, stand2)
+	_check(pair[0].starts.is_empty() and pair[0].refusals.size() == 1 and pair[0].refusals[0].contains("This week"), "this week's Depth is only its own Depth: %s" % [pair[0].refusals])
+	pair[1].link.request_descent(0, 4, 30 + deep.weekly_depth, 0, false, true)
+	_tick(net2, pair, 6, stand2)
+	_check(pair[0].starts.size() == 1 and pair[0].starts[0].seed == deep.weekly_seed(DeepRules.this_week()), "a guest's request plays the week's seed")
+	_check(pair[0].starts[0].theme == deep.theme_index(pair[0].starts[0].seed, DungeonRun.THEMES.size()) and pair[1].starts[0].seed == pair[0].starts[0].seed,
+		"...the same theme and seed for everyone")
 
 
 func test_refusals() -> void:

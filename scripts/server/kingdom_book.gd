@@ -17,6 +17,9 @@ const PLAYER := "player"
 var rules: ServerRules
 var kingdoms := {}
 var invites := {}
+## Per Kingdom code: {week, times: [{name, ticks}]}, the best times of the week at the Deep's weekly Depth
+## (DeepConfig.board_size of them, best first). A new week starts the board again.
+var boards := {}
 ## Seconds since 1970; replaced in tests.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 
@@ -274,13 +277,55 @@ func remove_account(account_id: int) -> Array:
 	return left
 
 
+## Writes a clear time of `week` ("ticks" of the sand clock) by `name` on Kingdom `code`'s board: a player keeps their
+## best, the board keeps `size` entries. Returns whether it is on the board now.
+func post_time(code: String, week: int, name: String, ticks: int, size: int) -> bool:
+	if not kingdoms.has(code) or ticks <= 0 or name == "":
+		return false
+	var board: Dictionary = boards.get(code, {})
+	if int(board.get("week", -1)) != week:
+		board = {"week": week, "times": []}
+	var times: Array = board.times
+	for k in times.size():
+		if times[k].name == name:
+			if int(times[k].ticks) <= ticks:
+				boards[code] = board
+				return true
+			times.remove_at(k)
+			break
+	times.append({"name": name, "ticks": ticks})
+	times.sort_custom(func(a, b): return int(a.ticks) < int(b.ticks) or (int(a.ticks) == int(b.ticks) and str(a.name) < str(b.name)))
+	if times.size() > size:
+		times.resize(size)
+	boards[code] = board
+	for t in times:
+		if t.name == name:
+			return true
+	return false
+
+
+## The best times of `week` on Kingdom `code`'s board ([{name, ticks}], best first), empty for another week.
+func times_of(code: String, week: int) -> Array:
+	var board: Dictionary = boards.get(code, {})
+	return board.times.duplicate(true) if int(board.get("week", -1)) == week else []
+
+
 func to_dict() -> Dictionary:
-	return {"kingdoms": kingdoms.values(), "invites": invites.values()}
+	var rows := []
+	for code in boards:
+		rows.append({"code": code, "week": boards[code].week, "times": boards[code].times})
+	return {"kingdoms": kingdoms.values(), "invites": invites.values(), "boards": rows}
 
 
 func load_dict(data: Dictionary) -> void:
 	kingdoms.clear()
 	invites.clear()
+	boards.clear()
+	for row in data.get("boards", []):
+		var times := []
+		for t in row.get("times", []):
+			times.append({"name": str(t.name), "ticks": int(t.ticks)})
+		boards[str(row.code)] = {"week": int(row.week), "times": times}
 	for k in data.get("kingdoms", []):
 		var members := {}
 		for id in k.members:
