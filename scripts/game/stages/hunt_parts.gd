@@ -115,6 +115,8 @@ static func chest(feet: Vector2) -> Vector2:
 # --- Motifs (Skill depth pass D2, 2026-11-13: solids, shadows and tilted planes, no flat icons) ---
 
 ## Pixels a shaft's shaded underside hangs below its body, and the lit line's rise.
+## A needle's thickness as a share of its length.
+const NEEDLE_W := 0.07
 const SHAFT_SAG := 2.0
 const SHAFT_LIT_ALPHA := 0.7
 const SHAFT_SHADOW_ALPHA := 0.32
@@ -342,8 +344,9 @@ func needle(tip: Vector2, dir: Vector2, length: float, colors: Array, al: float,
 	if al <= 0.01 or dir.length() < 0.01:
 		return
 	dir = dir.normalized()
-	shaft_shadow(tip, tip - dir * length, lift, 2.0, al)
-	rod(tip, tip - dir * length, Color(style().arrowhead, al), 2.0)
+	var w := maxf(2.0, length * NEEDLE_W)
+	shaft_shadow(tip, tip - dir * length, lift, w, al)
+	rod(tip, tip - dir * length, Color(style().arrowhead, al), w)
 	solid_ball(tip, maxf(2.5, length * 0.09), Color(colors[0], al), 1.0, false)
 
 
@@ -618,3 +621,182 @@ func cut_crescent(a: Vector2, b: Vector2, width: float, col: Color, al: float) -
 	inner.reverse()
 	outer.append_array(inner)
 	thick(outer, Vector2(width * 0.2, width * CUT_DEPTH), col, al)
+
+
+# --- Bold pieces (skill fix round, 2026-11-13): solid, big and bright enough for the rank ---
+
+## Every Special's thin shapes draw this much bigger than their old base size.
+const BOLD := 1.9
+const TRAIL_INK_ALPHA := 0.55
+const TRAIL_CORE := 0.38
+const IMPACT_SPIKES := 9
+const IMPACT_INNER := 0.46
+const IMPACT_POOL := 1.7
+const PUFF_FLAT := 0.28
+const BLADE_GLOW := 0.8
+
+
+## A trail with volume behind `head` along `-dir`: a dark inked body, the glow in the middle and a lit core.
+func bold_trail(head: Vector2, dir: Vector2, length: float, width: float, colors: Array, al: float) -> void:
+	if al <= 0.01 or dir.length() < 0.01:
+		return
+	dir = dir.normalized()
+	var side := dir.orthogonal()
+	var layers := [[1.25, 1.0, Color(style().ink, TRAIL_INK_ALPHA * al)], [1.0, 0.92, Color(colors[1], 0.85 * al)],
+		[TRAIL_CORE, 0.7, Color(lit_tone(Color(colors[0], 1.0)), 0.95 * al)]]
+	for l in layers:
+		var w: float = width * l[0] * 0.5
+		var len: float = length * l[1]
+		v.draw_colored_polygon(PackedVector2Array([head + side * w, head + side * w * 0.6 - dir * len * 0.3, head - dir * len,
+			head - side * w * 0.6 - dir * len * 0.3, head - side * w]), l[2])
+
+
+## A flash where something lands, in the Skill's colours: a floor pool, a spiked burst in two tones and a bright core.
+## `u` runs 0 (at the moment) to 1 (gone). `floor_pt` is the floor under `c`.
+func impact(c: Vector2, floor_pt: Vector2, r: float, colors: Array, al: float, u: float, seed := 0) -> void:
+	var fade := 1.0 - clampf(u, 0.0, 1.0)
+	if al * fade <= 0.01 or r < 2.0:
+		return
+	var grow := 0.55 + 0.45 * ease_out(clampf(u * 2.0, 0.0, 1.0))
+	light_pool(floor_pt, r * IMPACT_POOL * grow, Color(colors[0], 1.0), al * fade)
+	var rr := r * grow
+	for layer in 2:
+		var pts := PackedVector2Array()
+		for k in IMPACT_SPIKES * 2:
+			var ang := PI * k / IMPACT_SPIKES + seed * 0.7 + layer * 0.2
+			var rad := rr * (1.0 if k % 2 == 0 else IMPACT_INNER) * (1.0 - 0.45 * layer) * (0.8 + 0.4 * noise(k + layer, seed + 3))
+			pts.append(c + Vector2(cos(ang), sin(ang) * 0.8) * rad)
+		inked(pts, Color(colors[1], 0.92 * al * fade) if layer == 0 else Color(lit_tone(Color(colors[0], 1.0)), 0.95 * al * fade), 3.0)
+	solid_ball(c, rr * 0.22, Color(lit_tone(Color(colors[0], 1.0)), al * fade), 1.0, false)
+
+
+## A thick lit blade from `from` to `tip`: a solid blade with a glowing edge line.
+func bold_blade(from: Vector2, tip: Vector2, width: float, colors: Array, al: float, steel := true) -> void:
+	if al <= 0.01:
+		return
+	var body := Color(style().arrowhead, al) if steel else Color(colors[0], al)
+	solid_blade(from, tip, width, body)
+	v.draw_line(from.lerp(tip, 0.15), tip, Color(colors[0], BLADE_GLOW * al), maxf(2.0, width * 0.14))
+
+
+## A puff of cloud, smoke or sand: overlapping shaded balls with a flat lit top and a soft shadow on the floor under
+## it. `c` is the cluster's middle in the air, `floor_pt` the floor under it, `r` the cluster's radius.
+func cloud(c: Vector2, floor_pt: Vector2, r: float, color: Color, al: float, seed := 0, n := 6) -> void:
+	if al <= 0.01 or r < 3.0:
+		return
+	v.draw_colored_polygon(floor_disc(floor_pt, r * 1.25, 16), Color(style().ink, 0.26 * al))
+	var pts := []
+	for k in count(n):
+		var ang := TAU * k / maxi(n, 1) + seed
+		pts.append([Vector2(cos(ang) * r * 0.62, sin(ang) * r * 0.3 - r * 0.12 * noise(k, seed)), r * (0.42 + 0.18 * noise(k, seed + 1))])
+	pts.sort_custom(func(a, b) -> bool: return a[0].y < b[0].y)
+	for p in pts:
+		solid_ball(c + p[0], p[1], Color(color, al))
+	solid_ball(c + Vector2(0, -r * 0.1), r * 0.5, Color(color, al))
+	v.draw_colored_polygon(floor_disc(c + Vector2(-r * 0.08, -r * 0.34), r * 0.5, 12), Color(lit_tone(color), 0.55 * al * PUFF_FLAT * 2.0))
+
+
+## A big caltrop-free "creature" family. A bird (falcon, raven) seen from the camera: a body wedge, a round head with a
+## beak, two thick wings each with a leading-edge bone and a row of feather blades a tone darker, and a tail fan.
+## `s` is its wing span in px; `dir_x` faces it (1 right, -1 left); `flap` -1..1.
+func bird_solid(c: Vector2, s: float, dir_x: float, body: Color, accent: Color, al: float, flap := 0.0) -> void:
+	if al <= 0.01 or s < 4.0:
+		return
+	var dark := body.darkened(0.3)
+	var at := func(p: Vector2) -> Vector2:
+		return c + Vector2(p.x * dir_x, p.y) * s
+	# Tail fan behind, far wing, body, near wing, head.
+	var tail := PackedVector2Array([at.call(Vector2(-0.2, 0.02)), at.call(Vector2(-0.62, -0.06)), at.call(Vector2(-0.68, 0.1)),
+		at.call(Vector2(-0.18, 0.12))])
+	thick(tail, Vector2(0.0, 0.05) * s, dark, al, 2.0)
+	for side in [-1.0, 1.0]:
+		var lift: float = (-0.34 - 0.2 * flap) * float(side)
+		var bone := [Vector2(0.05, -0.02), Vector2(-0.05, lift * 0.55), Vector2(-0.12, lift * 1.1)]
+		var wing := PackedVector2Array([at.call(Vector2(0.15, 0.0)), at.call(Vector2(0.0, lift * 0.9)), at.call(Vector2(-0.18, lift * 1.15)),
+			at.call(Vector2(-0.42, lift * 0.75)), at.call(Vector2(-0.3, lift * 0.1))])
+		var tone := dark if side < 0.0 else body
+		thick(wing, Vector2(0.0, 0.05) * s, tone, al, 2.0)
+		var feather := PackedVector2Array([at.call(Vector2(-0.05, lift * 0.8)), at.call(Vector2(-0.18, lift * 1.15)), at.call(Vector2(-0.42, lift * 0.75)),
+			at.call(Vector2(-0.3, lift * 0.4))])
+		inked_thick(feather, lit_tone(tone) if side > 0.0 else shade_tone(tone), 1.5)
+		v.draw_polyline(PackedVector2Array([at.call(bone[0]), at.call(bone[1]), at.call(bone[2])]), Color(accent, al), maxf(2.0, s * 0.05))
+	var torso := PackedVector2Array([at.call(Vector2(0.35, -0.06)), at.call(Vector2(0.18, -0.14)), at.call(Vector2(-0.25, -0.05)),
+		at.call(Vector2(-0.3, 0.08)), at.call(Vector2(0.15, 0.14)), at.call(Vector2(0.36, 0.04))])
+	thick(torso, Vector2(0.0, 0.06) * s, body, al, 2.0)
+	var head: Vector2 = at.call(Vector2(0.42, -0.1))
+	solid_ball(head, s * 0.11, body, al)
+	solid_blade(head + Vector2(dir_x * s * 0.08, 0.0), head + Vector2(dir_x * s * 0.24, s * 0.04), s * 0.07, Color(style().arrowhead, al))
+	solid_ball(head + Vector2(dir_x * s * 0.03, -s * 0.02), maxf(1.5, s * 0.025), Color(accent, al), 1.0, false)
+
+
+## A lion: the wolf's body with a big lit mane round the head and a tufted tail. Fur and mane in the Skill's colours.
+func lion_solid(c: Vector2, s: float, dir_x: float, fur: Color, mane: Color, eye: Color, al: float, stride := 0.0) -> void:
+	if al <= 0.01 or s < 4.0:
+		return
+	solid_ball(c + Vector2(0.72 * dir_x, -0.42) * s, s * 0.42, mane.darkened(0.25), al)
+	wolf_solid(c, s, dir_x, fur, eye, al, stride)
+	solid_ball(c + Vector2(0.78 * dir_x, -0.5) * s, s * 0.34, mane, al, false)
+	solid_ball(c + Vector2(-1.12 * dir_x, -0.3) * s, s * 0.13, mane, al)
+	solid_ball(c + Vector2(1.15 * dir_x, -0.42) * s, s * 0.05, style().ink, al, false)
+
+
+## A fox tail: a fat tapered curl of fur from `root` toward `tip`, bulging to `bend`, fur in the Skill's colour with a
+## pale tip, thick and lit.
+func fox_tail(root: Vector2, tip: Vector2, bend: float, width: float, fur: Color, flame: Color, al: float) -> void:
+	if al <= 0.01:
+		return
+	var d := tip - root
+	var side := d.orthogonal().normalized()
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	for k in 9:
+		var u := float(k) / 8.0
+		var p := root.lerp(tip, u) + side * bend * sin(u * PI)
+		var w := width * sin(minf(u * 0.9 + 0.15, 1.0) * PI) * 0.5 + 1.0
+		left.append(p + side * w)
+		right.append(p - side * w)
+	right.reverse()
+	left.append_array(right)
+	thick(left, Vector2(width * 0.25, width * 0.3), fur, al, 2.5)
+	var tip_poly := PackedVector2Array([tip - d * 0.28 + side * width * 0.2, tip + d * 0.05, tip - d * 0.28 - side * width * 0.2])
+	inked_thick(tip_poly, Color(flame, 0.95 * al), 1.5)
+
+
+const SKULL_SQUASH := 0.62
+## A skull glyph glowing on the floor (laid flat, squashed by the camera): a raised plate, a light pool, a bone cranium
+## and jaw with dark sockets.
+func skull_floor(c: Vector2, r: float, colors: Array, al: float) -> void:
+	if al <= 0.01:
+		return
+	floor_plate(c, r * 1.35, r * 1.35 * ArenaView.Y_SCALE, 3.0, Color(colors[1], 1.0).lerp(style().ink, 0.4), 0.85 * al)
+	light_pool(c, r * 1.8, Color(colors[0], 1.0), al)
+	var q := func(x: float, y: float) -> Vector2:
+		return c + Vector2(x * r, y * r * SKULL_SQUASH)
+	var cranium := PackedVector2Array()
+	for k in 14:
+		var ang := TAU * k / 14.0
+		cranium.append(q.call(cos(ang) * 0.85, sin(ang) * 0.8 - 0.25))
+	var bone := Color(style().bone, al)
+	inked_thick(PackedVector2Array([q.call(-0.5, 0.35), q.call(0.5, 0.35), q.call(0.42, 0.95), q.call(-0.42, 0.95)]), shade_tone(bone), 3.0)
+	inked_thick(cranium, bone, 3.0)
+	for s in [-1.0, 1.0]:
+		var eye := PackedVector2Array()
+		for k in 8:
+			var ang := TAU * k / 8.0
+			eye.append(q.call(0.38 * float(s) + cos(ang) * 0.24, -0.15 + sin(ang) * 0.24))
+		v.draw_colored_polygon(eye, Color(colors[0], al).darkened(0.55))
+	v.draw_colored_polygon(PackedVector2Array([q.call(0.0, 0.1), q.call(-0.1, 0.3), q.call(0.1, 0.3)]), Color(style().ink, 0.9 * al))
+	for k in 3:
+		v.draw_line(q.call(-0.25 + 0.25 * k, 0.55), q.call(-0.25 + 0.25 * k, 0.93), Color(style().ink, 0.8 * al), 2.0)
+
+
+## A bold reticle on the floor: a thick ring with four ticks crossing it and a bright centre dot.
+func reticle(c: Vector2, r: float, width: float, colors: Array, al: float) -> void:
+	if al <= 0.01:
+		return
+	solid_ring(c, r, width, Color(colors[0], 1.0), al)
+	solid_ring(c, r * 0.55, width * 0.7, Color(colors[1], 1.0), al)
+	for k in 4:
+		var d := ground(Vector2.ZERO, Vector2.from_angle(PI * 0.5 * k)).normalized()
+		band_line(c + d * r * 0.3, c + d * r * 1.3, Color(lit_tone(Color(colors[0], 1.0)), al), width * 0.7, 3.0, 0.6)
+	solid_ball(c, width * 0.9, Color(lit_tone(Color(colors[0], 1.0)), al), 1.0, false)

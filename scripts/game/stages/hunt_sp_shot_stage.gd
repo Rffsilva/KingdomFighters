@@ -8,27 +8,32 @@ extends HuntStage
 
 const LOOK := &"hunt_sp_shot"
 const AFTER_TICKS := 50
-const SHOT_LENGTH := 105.0
+const SHOT_LENGTH := 135.0
+const SHOT_W := 8.0
 const LOW_LIFT := 14.0
-const SIGHT_RADIUS := 40.0
-const WAKE_LENGTH := 150.0
-const WAKE_WIDTH := 18.0
-const TWIN_GAP := 14.0
-const HIT_RADIUS := 46.0
+const SIGHT_RADIUS := 56.0
+## The flash where a shot lands, and the glyph on the floor under the prey.
+const FLASH_R := 46.0
+const GLYPH_R := 58.0
+const RETICLE_W := 7.0
+const WAKE_LENGTH := 330.0
+const WAKE_WIDTH := 34.0
+const TWIN_GAP := 26.0
+const HIT_RADIUS := 64.0
 const HIT_TICKS := 44
 const DUST_CHEVRONS := 3
 const MARK_HEIGHT := 90.0
 ## How much bigger the hit marks (heart, chevrons, legs, cross) draw than their base shapes.
-const MARK_BOOST := 1.6
+const MARK_BOOST := 2.1
 ## Floor marks: their stroke width, their depth and how glowing (versus dark) their inside is.
-const MARK_W := 5.0
+const MARK_W := 8.0
 const MARK_DEPTH := 3.0
 const MARK_GLOW := 0.8
 ## The heart over the prey: its radius, how fast it turns and how far it rises.
-const HEART_R := 22.0
+const HEART_R := 36.0
 const HEART_TURN := 0.22
 const HEART_RISE := 14.0
-const SIGHT_W := 4.0
+const SIGHT_W := 7.0
 
 
 func after_ticks() -> int:
@@ -82,31 +87,37 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var lift := _lift(run)
 	var d := _dir(run)
 	var live := shots(run)
+	var k := 0
 	var wake := StringName(variant(run).get("wake", &"streak"))
 	for p in live:
 		run.shot_seen = true
+		k += 1
 		run.shot_end = (p as ProjectileState).pos
 		var head := to_screen((p as ProjectileState).pos) - lift
-		drop_shadow(head + lift, lift.y, 8.0, al)
+		drop_shadow(head + lift, lift.y, 18.0, al)
 		match wake:
 			&"twin":
 				for s in [-1.0, 1.0]:
 					var off := d.orthogonal() * TWIN_GAP * float(s)
-					streak(head + off, d, WAKE_LENGTH, WAKE_WIDTH * 0.6, Color(colors[1], 0.55 * al))
-					arrow(head + off - d * 14.0 * float(s) * -0.5, d, SHOT_LENGTH * 0.8, colors, al, 5.0, lift.y)
+					bold_trail(head + off, d, WAKE_LENGTH * 0.8, WAKE_WIDTH * 0.6, colors, al)
+					arrow(head + off, d, SHOT_LENGTH * 0.85, colors, al, SHOT_W, lift.y)
 			&"bolt":
-				bolt(head - d * WAKE_LENGTH, head, Color(colors[0], al), 6.0, v.sim.tick)
-				arrow(head, d, SHOT_LENGTH * 0.8, colors, al, 6.0, lift.y)
+				bold_trail(head, d, WAKE_LENGTH * 0.6, WAKE_WIDTH * 0.7, colors, al)
+				bolt(head - d * WAKE_LENGTH, head, Color(lit_tone(Color(colors[0], 1.0)), al), SHOT_W * 1.6, v.sim.tick)
+				arrow(head, d, SHOT_LENGTH, colors, al, SHOT_W, lift.y)
 			&"line":
-				band_line(head - d * WAKE_LENGTH * 2.2, head, Color(colors[1], 0.8 * al), 3.0, 2.0, 0.5)
-				arrow(head, d, SHOT_LENGTH, colors, al, 5.0, lift.y)
+				band_line(head - d * WAKE_LENGTH * 2.2, head, Color(colors[1], 0.85 * al), 7.0, 3.0, 0.5)
+				bold_trail(head, d, WAKE_LENGTH, WAKE_WIDTH * 0.6, colors, al)
+				arrow(head, d, SHOT_LENGTH, colors, al, SHOT_W, lift.y)
 			&"split":
 				for s in [-0.2, 0.0, 0.2]:
-					streak(head, d.rotated(float(s)), WAKE_LENGTH * 0.7, WAKE_WIDTH * 0.5, Color(colors[1], 0.5 * al))
-				arrow(head, d, SHOT_LENGTH, colors, al, 5.0, lift.y)
+					bold_trail(head, d.rotated(float(s)), WAKE_LENGTH * 0.7, WAKE_WIDTH * 0.5, colors, al)
+				arrow(head, d, SHOT_LENGTH, colors, al, SHOT_W, lift.y)
 			_:
-				streak(head, d, WAKE_LENGTH, WAKE_WIDTH, Color(colors[1], 0.5 * al))
-				arrow(head, d, SHOT_LENGTH, colors, al, 5.0, lift.y)
+				bold_trail(head, d, WAKE_LENGTH, WAKE_WIDTH, colors, al)
+				arrow(head, d, SHOT_LENGTH, colors, al, SHOT_W, lift.y)
+		# The muzzle flare where the shot left, a bright bloom on the head.
+		impact(head - d * WAKE_LENGTH * 0.9, head + lift - d * WAKE_LENGTH * 0.9, FLASH_R * 0.5, colors, al, 0.5, k)
 	if StringName(variant(run).get("muzzle", &"")) == &"flip" and not ended(run):
 		var me := to_screen(run.pos)
 		var u := clampf(float(int(run.at)) / maxf(a_startup(run) + 8.0, 1.0), 0.0, 1.0)
@@ -136,13 +147,14 @@ func _hit_air(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	var feet := prey_feet(run)
 	var c := chest(feet)
+	impact(c, feet, FLASH_R, colors, al, float(s) / HIT_TICKS, int(run.seed))
 	match StringName(variant(run).get("hit", &"")):
 		&"heart":
 			var u := float(s) / HIT_TICKS
 			heart(c - Vector2(0, HEART_RISE * ease_out(u)), HEART_R, s * HEART_TURN, colors, al * fade,
 				CHEST_LIFT + HEART_RISE * ease_out(u))
 		&"pin":
-			stuck(feet + Vector2(0, 4), 0.25, 54.0 * MARK_BOOST, colors, al * fade)
+			arrow(feet + Vector2(-8, -2), Vector2(0.15, 1.0), SHOT_LENGTH * 0.55, colors, al * fade, SHOT_W)
 
 
 func _hit_floor(run: Dictionary, al: float) -> void:
@@ -158,12 +170,10 @@ func _hit_floor(run: Dictionary, al: float) -> void:
 		&"pin":
 			solid_ring(feet, HIT_RADIUS, SIGHT_W, Color(colors[1], 1.0), al * fade)
 		&"chevron":
-			for n in 3:
-				var at := feet - along * (10.0 + 16.0 * n) * (0.6 + u)
-				var side := along.orthogonal() * 12.0
-				floor_crack(PackedVector2Array([at - along * 6.0 + side, at + along * 5.0, at - along * 6.0 - side]), MARK_W,
-					MARK_DEPTH, Color(colors[n % 2], 1.0), al * fade, MARK_GLOW)
-			solid_ring(feet, HIT_RADIUS * (0.7 + 0.5 * u), SIGHT_W * 0.8, Color(colors[0], 1.0), al * fade)
+			if StringName(variant(run).get("glyph", &"")) == &"skull":
+				skull_floor(feet, GLYPH_R, colors, al * fade)
+			else:
+				reticle(feet, HIT_RADIUS * (1.1 - 0.3 * u), RETICLE_W, colors, al * fade)
 		&"cross":
 			for sg in [-1.0, 1.0]:
 				floor_crack(PackedVector2Array([feet + Vector2(-18, -9 * sg), feet + Vector2(18, 9 * sg)]), MARK_W,

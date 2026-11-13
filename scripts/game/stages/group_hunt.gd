@@ -215,7 +215,7 @@ const VARIANTS := {
 	&"counter_shot": {"wake": &"bolt", "muzzle": &"cross", "hit": &"cross"},
 	&"dead_aim": {"wake": &"line", "muzzle": &"sight", "hit": &"chevron"},
 	&"hamstring_bolt": {"wake": &"low", "hit": &"legs"},
-	&"mark_for_death": {"wake": &"streak", "muzzle": &"cross", "hit": &"chevron"},
+	&"mark_for_death": {"wake": &"streak", "muzzle": &"cross", "hit": &"chevron", "glyph": &"skull"},
 	&"fan_of_blades": {"missile": &"knife", "trail": &"streak", "flourish": &"fan"},
 	&"volley_of_axes": {"missile": &"axe", "trail": &"blur"},
 	&"hatchet_toss": {"missile": &"axe", "trail": &"mark"},
