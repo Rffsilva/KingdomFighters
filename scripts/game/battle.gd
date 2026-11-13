@@ -787,9 +787,15 @@ func _leave_online() -> void:
 	online.link.release_listeners()
 	var back: Dictionary = online.resume.duplicate()
 	back.link = online.link
+	get_tree().paused = false
+	if online.from_throne:
+		# An attack marched from the map table: back in the throne room, whose map asks the server afresh.
+		var room = load("res://scripts/game/throne_room.gd")
+		room.online = {"link": online.link, "back": online.resume}
+		open_scene.call("res://scenes/throne_room.tscn")
+		return
 	OnlineMode.resume = back
 	CourtyardScene.arrive_at = &"marshal"
-	get_tree().paused = false
 	open_scene.call(ONLINE)
 
 
