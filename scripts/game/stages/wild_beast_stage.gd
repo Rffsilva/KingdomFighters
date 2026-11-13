@@ -14,6 +14,15 @@ const AHEAD_PX := 80.0
 ## The bear's head: size a unit (px), how high over the feet, how far behind.
 const BEAR_HEAD := 62.0
 const BEAR_HEIGHT := 150.0
+## The spirit bear: how far up-screen its torso stands, shoulder radius, torso height, the head's side offset and height, paws (gap, ahead, down-screen).
+const BEAR_BACK := 34.0
+const BEAR_SHOULDER := 52.0
+const BEAR_BODY_H := 120.0
+const BEAR_HEAD_SIDE := 58.0
+const BEAR_HEAD_H := 104.0
+const BEAR_PAW_GAP := 40.0
+const BEAR_PAW_AHEAD := 14.0
+const BEAR_PAW_FRONT := 16.0
 ## The grizzly: its height (px), how far to the caster's side and behind it stands; a rake's length.
 const GRIZZLY_H := 150.0
 const GRIZZLY_SIDE := 70.0
@@ -53,6 +62,8 @@ func _s(run: Dictionary) -> float:
 func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
 	var colors: Array = run.colors
 	var g := grand(run)
+	if mode(run) == &"bear":
+		_bear(run, feet, al, false)
 	match mode(run):
 		&"bear", &"antlers":
 			var reach := maxf(float(run.reach), 64.0)
@@ -89,11 +100,16 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 			shadow(feet + screen_dir(int(run.facing)) * 40.0, 24.0 * g, al * 0.6)
 
 
+func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
+	if mode(run) == &"bear":
+		_bear(run, feet, al, true)
+
+
 func draw_air(run: Dictionary, al: float) -> void:
 	var feet := to_screen(run.pos)
 	match mode(run):
 		&"bear":
-			_bear(run, feet, al)
+			pass
 		&"antlers":
 			_antlers(run, feet, al)
 		&"grizzly":
@@ -109,18 +125,47 @@ func draw_air(run: Dictionary, al: float) -> void:
 
 # --- The bear (Bear Form) ---
 
-func _bear(run: Dictionary, feet: Vector2, al: float) -> void:
+func _bear(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 	var colors: Array = run.colors
 	var g := grand(run)
 	var a: ActionData = run.action
 	var rise := ease_out(startup_share(run)) if int(run.ended) < 0 else 1.0
 	var since := since_active(run) if int(run.ended) < 0 else a.active + a.recovery + since_end(run)
-	# After the roar the head sinks into the caster as a mantle and fades.
+	# After the roar the spirit sinks into the caster and fades.
 	var sink := clampf(float(since - a.active) / 30.0, 0.0, 1.0)
 	var fade := al * (1.0 - sink * 0.85)
-	var c := feet - Vector2(0, BEAR_HEIGHT * g * (1.0 - 0.5 * sink) * (0.5 + 0.5 * rise))
+	var s := _s(run)
+	var k := g * rise * (1.0 - 0.35 * sink)
 	var open := clampf(startup_share(run) * 1.2 - 0.2, 0.0, 1.0) * (1.0 - sink)
-	beast_head(&"bear", c, BEAR_HEAD * g * (0.6 + 0.4 * rise) * (1.0 - 0.4 * sink), _s(run), open, colors[0], colors[1], fade)
+	# A spirit bear standing round the caster: shoulders rising behind the body, the head beside it (clear of the
+	# health bars), forepaws on the floor in front.
+	var back := feet + Vector2(0, -BEAR_BACK * g)
+	if front:
+		_bear_paws(run, feet, back, k, fade)
+		return
+	drop_shadow(back, 10.0, BEAR_SHOULDER * k * 1.2, fade * 0.5)
+	var prof := [Vector2(BEAR_SHOULDER * 0.8 * k, 0.0), Vector2(BEAR_SHOULDER * k, BEAR_BODY_H * 0.45 * k),
+		Vector2(BEAR_SHOULDER * 0.85 * k, BEAR_BODY_H * 0.8 * k), Vector2(BEAR_SHOULDER * 0.4 * k, BEAR_BODY_H * k)]
+	solid_lathe(back, prof, colors[0], fade, Vector2.ZERO, 0.0, false, true)
+	# The hump of the shoulders, a lit mane ridge.
+	solid_ball(back + Vector2(-s * BEAR_SHOULDER * 0.3 * k, -BEAR_BODY_H * 0.8 * k), BEAR_SHOULDER * 0.5 * k, colors[0].lerp(colors[1], 0.2), fade)
+	beast_head(&"bear", back + Vector2(s * BEAR_HEAD_SIDE * k, -BEAR_HEAD_H * k), BEAR_HEAD * k, s, open, colors[0], colors[1], fade)
+
+
+func _bear_paws(run: Dictionary, feet: Vector2, back: Vector2, k: float, fade: float) -> void:
+	var colors: Array = run.colors
+	var g := grand(run)
+	var s := _s(run)
+	for side: float in [-1.0, 1.0]:
+		var paw := feet + Vector2(side * BEAR_PAW_GAP * g + s * BEAR_PAW_AHEAD * g, BEAR_PAW_FRONT * g)
+		var arm_top := back + Vector2(side * BEAR_SHOULDER * 0.7 * k, -BEAR_BODY_H * 0.55 * k)
+		solid_blade(arm_top, paw - Vector2(0, 8.0 * g), 22.0 * g * k, colors[0], fade)
+		solid_box(paw, 26.0 * g * k, 18.0 * g * k, 8.0 * g * k, colors[0].lerp(colors[1], 0.15), fade)
+		for c in 3:
+			var at := paw + Vector2((c - 1) * 8.0 * g, 8.0 * g)
+			solid_spike(at, 8.0 * g * k, 4.0 * g, style().bone, fade)
+
+
 
 
 ## A bear's paw print on the floor at `c`, `scale` times a rake.

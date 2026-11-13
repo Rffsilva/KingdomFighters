@@ -395,6 +395,13 @@ const HEAD_BY := {
 }
 const HEAD_CRANIUM := 0.6
 const HEAD_FANG := 0.16
+## Head wedge: snout half height (x the head's w), depth vector (x size), jaw swing (rad), nose ball (x size).
+const HEAD_SNOUT_H := 0.5
+const HEAD_DEPTH_X := 0.1
+const HEAD_DEPTH_Y := 0.08
+const HEAD_JAW_OPEN := 0.75
+const HEAD_NOSE := 0.1
+const HEAD_EAR := 0.24
 func beast_head(kind: StringName, c: Vector2, size: float, s: float, open: float, fill: Color, eye: Color,
 		al: float, turn := 0.0) -> void:
 	if al <= 0.01 or size < 2.0:
@@ -406,10 +413,6 @@ func beast_head(kind: StringName, c: Vector2, size: float, s: float, open: float
 	var rc := size * HEAD_CRANIUM
 	var base: Color = fill
 	var dark := fill.darkened(0.28)
-	var snout_len: float = float(h.snout) * size
-	var sw: float = float(h.w) * size
-	var root := c + f * size * 0.18 + Vector2(0, size * 0.1)
-	var tip := root + f * snout_len
 	# Behind the head: the mane, the far ear, the horns.
 	match h.ears:
 		&"mane":
@@ -424,26 +427,46 @@ func beast_head(kind: StringName, c: Vector2, size: float, s: float, open: float
 			solid_cone(cr + Vector2(-s * rc * 0.35, -rc * 0.55), rc * 0.95, rc * 0.5, dark, al, -s * rc * 0.1)
 		&"balls":
 			solid_ball(cr + Vector2(-s * rc * 0.5, -rc * 0.75), rc * 0.3, dark, al)
-	# The jaw, hinged under the snout, dropping and showing fangs when open.
+	# A low-poly head seen from the side: a skull wedge into a snout box, a brow plane, a hinged jaw wedge.
+	var xf := func(p: Vector2) -> Vector2:
+		return cr + Vector2(p.x * s, p.y).rotated(turn * s) * size
+	var sx: float = 0.35 + float(h.snout) * 0.8
+	var sh: float = float(h.w) * HEAD_SNOUT_H
+	var depth := Vector2(size * HEAD_DEPTH_X, size * HEAD_DEPTH_Y)
 	if kind != &"stag":
-		var hinge := cr + f * rc * 0.35 + Vector2(0, rc * 0.45)
-		var jf := f.rotated(open * 0.75 * s)
-		var jtip := hinge + jf * snout_len * 0.95
-		solid_blade(hinge, jtip, sw * 0.8, dark, al)
+		var jaw := PackedVector2Array()
+		var hinge := Vector2(0.0, 0.3)
+		for p: Vector2 in [Vector2(0.0, 0.0), Vector2(sx * 0.95, -0.02), Vector2(sx, 0.16), Vector2(sx * 0.4, 0.3), Vector2(-0.1, 0.22)]:
+			jaw.append(xf.call(hinge + (p * Vector2(1.0, 1.0)).rotated(open * HEAD_JAW_OPEN * s * s)))
+		thick(jaw, depth, dark, al)
 		if open > 0.15:
 			for k in 2:
-				var at := hinge.lerp(jtip, 0.45 + 0.35 * k)
+				var at: Vector2 = xf.call(hinge + Vector2(sx * (0.45 + 0.3 * k), 0.0).rotated(open * HEAD_JAW_OPEN * s * s))
 				solid_blade(at, at + Vector2(0, -size * HEAD_FANG), size * 0.1, st.bone, al)
-	solid_ball(cr, rc, base, al)
+	if h.ears == &"balls":
+		solid_ball(xf.call(Vector2(-0.05, -0.62)), size * HEAD_EAR * 0.9, dark.darkened(0.2), al)
+	var skull := PackedVector2Array()
+	for p: Vector2 in [Vector2(-0.55, 0.1), Vector2(-0.5, -0.38), Vector2(-0.15, -0.62), Vector2(0.25, -0.52),
+			Vector2(0.38, -sh - 0.08), Vector2(sx, -sh), Vector2(sx + 0.1, 0.0), Vector2(sx, sh + 0.05),
+			Vector2(0.3, 0.3), Vector2(-0.05, 0.42), Vector2(-0.45, 0.3)]:
+		skull.append(xf.call(p))
+	thick(skull, depth, base, al)
+	# The brow plane: a lit wedge along the top of the skull and snout, and a dark brow ridge over the eye.
+	var brow := PackedVector2Array()
+	for p: Vector2 in [Vector2(-0.4, -0.4), Vector2(-0.12, -0.6), Vector2(0.24, -0.5), Vector2(sx, -sh), Vector2(0.3, -sh * 0.2), Vector2(0.0, -0.3)]:
+		brow.append(xf.call(p))
+	v.draw_colored_polygon(brow, Color(lit_tone(base), 0.85 * al))
+	v.draw_line(xf.call(Vector2(0.05, -0.28)), xf.call(Vector2(0.38, -0.22)), Color(st.ink, 0.8 * al), size * 0.07)
 	if h.ears == &"cones" or h.ears == &"horns":
-		solid_cone(cr + Vector2(s * rc * 0.05, -rc * 0.6), rc * 0.95, rc * 0.5, base, al, -s * rc * 0.1)
+		solid_cone(xf.call(Vector2(-0.2, -0.5)), size * 0.55, size * 0.3, base, al, -s * size * 0.06)
 	elif h.ears == &"balls":
-		solid_ball(cr + Vector2(s * rc * 0.1, -rc * 0.8), rc * 0.3, base, al)
-	solid_blade(root, tip, sw, base.lerp(st.bone, 0.1), al)
-	solid_ball(tip - f * sw * 0.15, sw * 0.38, st.ink.lerp(fill, 0.25), al)
-	var ep := cr + f * rc * 0.5 + Vector2(0, -rc * 0.18)
+		solid_ball(xf.call(Vector2(-0.34, -0.56)), size * HEAD_EAR, dark, al)
+		solid_ball(xf.call(Vector2(-0.32, -0.54)), size * HEAD_EAR * 0.5, lit_tone(fill), al, false)
+	solid_ball(xf.call(Vector2(sx + 0.02, -0.02)), size * HEAD_NOSE, st.ink.lerp(fill, 0.25), al)
+	var f2: Vector2 = (xf.call(Vector2(sx, 0.0)) - xf.call(Vector2(0.3, 0.0))).normalized()
+	var ep: Vector2 = xf.call(Vector2(0.2, -0.2))
 	solid_ball(ep, size * 0.12, st.ink, al)
-	solid_ball(ep + f * size * 0.02, size * 0.07, eye, al, false)
+	solid_ball(ep + f2 * size * 0.02, size * 0.07, eye, al, false)
 
 
 ## Antlers rising from `root`: a main beam of blades sweeping back and up with tines, `size` px, facing `s`.
