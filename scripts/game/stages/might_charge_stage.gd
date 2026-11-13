@@ -35,8 +35,8 @@ const WALL_TICKS := 22
 ## A brick's depth (share of its size).
 const BRICK_DEPTH := 0.6
 ## The herd: beasts, lane offset (flat px), their size and bob.
-const HERD := 4
-const LANE := 70.0
+const HERD := 3
+const LANE := 120.0
 const BEAST := 104.0
 ## The bull's length over the old beast's size, and its stride (cycles a tick).
 const BEAST_LEN := 0.85

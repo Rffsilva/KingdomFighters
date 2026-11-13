@@ -22,8 +22,8 @@ const UP_SHOTS := 7
 const UP_LENGTH := 90.0
 const ARROW_W := 8.0
 const FLASH_R := 30.0
-const BEAST_SIZE := 70.0
-const BEASTS := 4
+const BEAST_SIZE := 86.0
+const BEASTS := 3
 ## Drops when the variant gives none; the shafts standing after (most).
 const DROPS := 24
 const STUCK_MAX := 40
@@ -299,7 +299,7 @@ func _net_air(run: Dictionary, zone: Vector2, r: float, colors: Array, al: float
 			var from := ground(zone, Vector2(-r * 1.1, lane))
 			var to := ground(zone, Vector2(r * 1.1, lane))
 			var foot := from.lerp(to, bu)
-			var size := BEAST_SIZE * (1.0 if b == 1 else 0.75)
+			var size := BEAST_SIZE * (1.0 if b == 1 else 0.8)
 			var ghost := Color(colors[0], 1.0).lerp(Color(colors[1], 1.0), 0.2)
 			cast(foot, size * 0.4, size * 0.6, al)
 			if b == 1:

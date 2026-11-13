@@ -20,12 +20,14 @@ const ARC_HEIGHT := 90.0
 const FLASH_R := 48.0
 const PATH_W := 30.0
 const PATH_LEN := 240.0
-const BIRD_SPAN := 120.0
+const BIRD_SPAN := 210.0
 ## Wing span px per unit of the creature kit's size, and the flap (cycles a tick).
 const BIRD_SPAN_PER_SIZE := 92.0
 const BIRD_FLAP := 0.12
 ## The falcon rides this far above the arc, clear of the fighters' health bars (px).
 const BIRD_LIFT := 34.0
+## How much of that lift the falcon sheds by the time it reaches the prey (a share): it stoops onto it.
+const FALCON_DIVE_DROP := 0.7
 const SCYTHE_R := 70.0
 const VOLLEY_LEN := 120.0
 const CUT_LENGTH := 90.0
@@ -167,8 +169,13 @@ func draw_air(run: Dictionary, al: float) -> void:
 						Color(lit_tone(Color(colors[0], 1.0)), al * fade_arc), d.x, sin(u_now * 9.0))
 			var apex := lob(from, to, 0.5, ARC_HEIGHT) - Vector2(0, 24)
 			if kind_of == &"falcon":
-				StageCreatures.bird(self, apex - Vector2(0, BIRD_LIFT), from.lerp(to, 0.5), d.x if absf(d.x) > 0.1 else 1.0, BIRD_SPAN / BIRD_SPAN_PER_SIZE, &"falcon",
-					Color(colors[0], 1.0), al, float(t) * BIRD_FLAP)
+				# The falcon dives along its arc from the caster onto the prey, its floor shadow running under it.
+				var fu := clampf(float(t) / maxf(float(a.startup + a.active), 1.0), 0.0, 1.0)
+				var fpos := lob(from, to, fu, ARC_HEIGHT) - Vector2(0, 24 + BIRD_LIFT * (1.0 - FALCON_DIVE_DROP * fu))
+				var fground := from.lerp(to, fu)
+				var fdir := (to - from).x
+				StageCreatures.bird(self, fpos, fground, signf(fdir) if absf(fdir) > 1.0 else 1.0, BIRD_SPAN / BIRD_SPAN_PER_SIZE, &"falcon",
+					Color(colors[0], 1.0), al * (1.0 if not ended(run) else fade_arc), float(t) * BIRD_FLAP)
 			elif kind_of == &"pole":
 				var plant := from.lerp(to, 0.5)
 				rod(plant, apex, Color(style().wood_light, al), 9.0)

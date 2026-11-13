@@ -18,7 +18,7 @@ const STREAM_BOLTS := 7
 const STREAM_SPACING := 72.0
 const BOLT_W := 8.0
 const FLASH_R := 56.0
-const PACK := 5
+const PACK := 3
 const BOLT_LENGTH := 100.0
 ## The view's belt of bolts: how many, ticks between, ticks in flight, scatter round the prey, ticks they stand.
 const BELT_BOLTS := 16
@@ -254,7 +254,7 @@ func _wolves(run: Dictionary, live: Array, colors: Array, al: float) -> void:
 		var per := maxi(1, ceili(float(PACK) / maxf(live.size(), 1.0)))
 		for w in per:
 			var slot := float(w) - (per - 1) * 0.5 + float(k) * 0.37
-			var off := side * slot * WOLF * 0.95 - dir * absf(slot) * WOLF * 1.0
+			var off := side * slot * WOLF * 1.5 - dir * absf(slot) * WOLF * 1.3
 			var wc := h + off
 			cast(wc + _lift(), WOLF * 0.4, WOLF * 0.6, al)
 			_wolf_head(wc, dir, WOLF * (1.0 - 0.1 * absf(slot)), colors, al)

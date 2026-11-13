@@ -84,7 +84,7 @@ func _raven(head: Vector2, floor_pt: Vector2, height: float, age: int, colors: A
 	drop_shadow(floor_pt, height, RAVEN_SPAN * 0.4, al)
 	light_pool(floor_pt, RAVEN_SPAN * 0.5, Color(colors[0], 1.0), 0.6 * al)
 	var dx := 1.0 if cos(age * ORBIT_RATE) < 0.0 else -1.0
-	bird_solid(head, RAVEN_SPAN, dx, Color(style().void_color.lerp(Color(colors[0], 1.0), 0.18), 1.0), Color(colors[0], 1.0), al, sin(age * 0.5))
+	bird_solid(head, RAVEN_SPAN, dx, Color(style().void_color.lerp(Color(colors[0], 1.0), 0.18), 1.0), Color(colors[0], 1.0), al, 0.0, &"raven")
 
 
 static func _ring_poly(c: Vector2, r: float, n: int) -> PackedVector2Array:

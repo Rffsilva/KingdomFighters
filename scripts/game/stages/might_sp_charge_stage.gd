@@ -34,6 +34,13 @@ const BULL_FROM := -20.0
 const BULL_TO := 190.0
 const BULL_LIFT := 46.0
 const BULL_SIZE := 0.6
+## The creature kit's bull and bear charging (rollout): their length in fighter heights, the gait (cycles a tick), and where the bear
+## runs ahead of the caster; the bear's paw print is left behind it on the floor.
+const BULL_LEN := 1.9
+const BEAR_LEN := 1.8
+const BEAST_STRIDE := 0.1
+const BEAR_LEAD := 100.0
+const BEAR_PAW_BACK := 0.9
 ## The Skull Splitter's skull against the emblem.
 const SKULL_SPLIT := 0.55
 
@@ -110,7 +117,10 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 			dust(feet, 40.0, fmod(float(tick()) / 9.0, 1.0), al, tick() / 9, 4)
 		&"paw":
 			# A great paw print pressed into the floor under the lead: a raised pad, four toe pads, claws.
-			var pg := feet + dir * LEAD
+			var pg := feet + dir * LEAD * BEAR_PAW_BACK
+			var bear_at := feet + dir * BEAR_LEAD
+			var bearx := 1.0 if dir.x >= 0.0 else -1.0
+			StageCreatures.quadruped(self, bear_at, bearx, BEAR_LEN, &"bear", Color(colors[0], 1.0), al, float(tick()) * BEAST_STRIDE)
 			s *= 0.55
 			var pad_c := Color(st.bone.lerp(colors[0], 0.5), 1.0)
 			floor_plate(pg, s * 0.34, s * 0.34 * ArenaView.Y_SCALE, 6.0, pad_c, al)
@@ -125,7 +135,9 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 				var o := dir.orthogonal() * (k - 1) * CLAW_GAP
 				band_line(c + o - dir * s * 0.5 - Vector2(0, 10), c + o - dir * s * 0.1 + Vector2(0, 10), Color(colors[1], 0.9 * al), 3.0, 3.0, 0.6)
 		&"bull":
-			bull_head(c, s * 1.1, dir, st.stone_light.lerp(colors[0], 0.55).lerp(st.bone, 0.2), al, st.bone)
+			var bull_at := feet + dir * lead_at
+			var bsx := 1.0 if dir.x >= 0.0 else -1.0
+			StageCreatures.quadruped(self, bull_at, bsx, BULL_LEN, &"bull", Color(colors[0], 1.0), al, float(tick()) * BEAST_STRIDE)
 		&"holy":
 			wash(c, s * 0.9, Color(colors[1], 0.35 * al))
 			spiked_ball(c, s * 0.3, 8, lit_tone(st.stone_light.lerp(colors[0], 0.35)), al)

@@ -16,9 +16,11 @@ const HEAD_LIFT := 84.0
 const CROWN_BLADES := 7
 const CROWN_RADIUS := 34.0
 ## The pack: wolves running the ring, their size, the ring (share of the reach), their pace (radians a tick).
-const WOLVES := 5
-const WOLF_SIZE := 60.0
-const PACK_RING := 0.75
+const WOLVES := 4
+const WOLF_SIZE := 44.0
+const PACK_RING := 0.85
+## The hunt's animals in ring order (creature kit kinds): two hounds, a wolf and the white stag.
+const PACK_KINDS := [&"hound", &"stag", &"hound", &"wolf"]
 const PACK_PACE := 0.09
 const PRINTS := 18
 ## The lotus: petals, radius (share of the reach), standing petals' height; how much of the hunter shows.
@@ -148,13 +150,13 @@ func _pack(run: Dictionary, c: Vector2, r: float, feet: Vector2, colors: Array, 
 		if (foot.y > feet.y) != front:
 			continue
 		var run_dir := 1.0 if cos(ang + PI * 0.5) >= 0.0 else -1.0
-		_wolf(foot, WOLF_SIZE, run_dir, colors, al, t + n * 3)
+		_wolf(foot, WOLF_SIZE, run_dir, colors, al, t + n * 3, PACK_KINDS[n % PACK_KINDS.size()])
 
 
 ## A running wolf in profile standing at `foot`: the low-poly wolf mid stride.
-func _wolf(foot: Vector2, s: float, dir: float, colors: Array, al: float, t: int) -> void:
+func _wolf(foot: Vector2, s: float, dir: float, colors: Array, al: float, t: int, kind := &"wolf") -> void:
 	cast(foot, s * 0.4, s * 0.7, al)
-	wolf_solid(foot - Vector2(0, s * 0.6), s * 1.1, dir, Color(colors[0], 1.0), colors[1], al, sin(t * 0.6) * s * 0.2)
+	wolf_solid(foot - Vector2(0, s * 0.55), s * 1.1, dir, Color(colors[0], 1.0), colors[1], al, 0.0, 0.0, kind, float(t) * 0.0)
 
 
 func _prints(run: Dictionary, c: Vector2, r: float, colors: Array, al: float) -> void:

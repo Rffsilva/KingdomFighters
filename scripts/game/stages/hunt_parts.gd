@@ -679,42 +679,17 @@ static func floor_disc(c: Vector2, r: float, n := 24) -> PackedVector2Array:
 const WOLF_DEPTH := Vector2(0.07, 0.06)
 const WOLF_LEG_W := 0.16
 const WOLF_HOWL_TILT := 0.7
-func wolf_solid(c: Vector2, s: float, dir_x: float, fur: Color, eye: Color, al: float, stride := 0.0, howl := 0.0) -> void:
+## A wolf of the creature kit (round 3 rollout) at `c` (its body's centre), `s` px long, facing `dir_x` (1 right, -1 left),
+## `kind` any quadruped kind (wolf, hound, fox, lion, ...). The gait runs on the tick; `stride` and `howl` are kept for the
+## old callers and unused. Fur is the Skill's colour.
+const KIT_LEN_PER_PX := 1.35
+const KIT_FOOT := 0.55
+const KIT_GAIT := 0.09
+func wolf_solid(c: Vector2, s: float, dir_x: float, fur: Color, _eye: Color, al: float, _stride := 0.0, _howl := 0.0, kind := &"wolf", phase := 0.0) -> void:
 	if al <= 0.01 or s < 3.0:
 		return
-	var dark := fur.darkened(0.3)
-	var at := func(p: Vector2) -> Vector2:
-		return c + Vector2(p.x * dir_x, p.y) * s
-	var hat := func(p: Vector2) -> Vector2:
-		var q := (p - Vector2(0.4, -0.3)).rotated(-howl * WOLF_HOWL_TILT) + Vector2(0.4, -0.3)
-		return c + Vector2(q.x * dir_x, q.y) * s
-	var poly := func(pts: Array, tone: Color, fn: Callable) -> void:
-		var out := PackedVector2Array()
-		for p: Vector2 in pts:
-			out.append(fn.call(p))
-		thick(out, WOLF_DEPTH * s, tone, al)
-	# Far legs, then tail, body, near legs, neck and head.
-	for k in 2:
-		var hip: Vector2 = at.call(Vector2(-0.35 + 0.8 * k, 0.1))
-		var paw := hip + Vector2((stride if k == 0 else -stride) * dir_x, s * 0.5)
-		solid_blade(hip, paw, s * WOLF_LEG_W, dark, al)
-	poly.call([Vector2(-0.5, -0.05), Vector2(-1.05, -0.35 + 0.2 * howl), Vector2(-1.1, -0.22 + 0.2 * howl), Vector2(-0.5, 0.12)], dark, at)
-	poly.call([Vector2(-0.58, -0.02), Vector2(-0.42, -0.3), Vector2(0.2, -0.34), Vector2(0.48, -0.22), Vector2(0.5, 0.1), Vector2(0.2, 0.22), Vector2(-0.42, 0.16)], fur, at)
-	for k in 2:
-		var hip: Vector2 = at.call(Vector2(-0.15 + 0.7 * k, 0.12))
-		var paw := hip + Vector2((-stride if k == 0 else stride) * dir_x, s * 0.5)
-		solid_blade(hip, paw, s * WOLF_LEG_W, fur, al)
-	poly.call([Vector2(0.25, -0.3), Vector2(0.4, -0.62), Vector2(0.62, -0.55), Vector2(0.55, -0.15), Vector2(0.3, 0.0)], fur, at)
-	var ear_l: Vector2 = hat.call(Vector2(0.5, -0.55))
-	solid_cone(ear_l, s * 0.3, s * 0.16, dark, al)
-	solid_cone(hat.call(Vector2(0.64, -0.55)), s * 0.28, s * 0.14, fur, al)
-	poly.call([Vector2(0.4, -0.62), Vector2(0.62, -0.72), Vector2(0.95, -0.55), Vector2(1.2, -0.5), Vector2(1.2, -0.38), Vector2(0.95, -0.32), Vector2(0.6, -0.2), Vector2(0.4, -0.3)], fur, hat)
-	var brow := PackedVector2Array()
-	for p: Vector2 in [Vector2(0.45, -0.6), Vector2(0.62, -0.7), Vector2(0.95, -0.54), Vector2(1.18, -0.5), Vector2(0.9, -0.46), Vector2(0.55, -0.45)]:
-		brow.append(hat.call(p))
-	v.draw_colored_polygon(brow, Color(lit_tone(fur), 0.85 * al))
-	solid_ball(hat.call(Vector2(1.2, -0.45)), s * 0.07, style().ink, al, false)
-	solid_ball(hat.call(Vector2(0.72, -0.5)), s * 0.06, eye, al, false)
+	StageCreatures.quadruped(self, c + Vector2(0, s * KIT_FOOT), dir_x, s * KIT_LEN_PER_PX / StageCreatures.FIGHTER_H, kind,
+		Color(fur, 1.0), al, float(tick()) * KIT_GAIT + phase)
 
 
 ## A cut in the air as a thick crescent from `a` to `b` (a plane turned with the line, bulging to the lit side), up to
@@ -822,45 +797,19 @@ func cloud(c: Vector2, floor_pt: Vector2, r: float, color: Color, al: float, see
 ## A big caltrop-free "creature" family. A bird (falcon, raven) seen from the camera: a body wedge, a round head with a
 ## beak, two thick wings each with a leading-edge bone and a row of feather blades a tone darker, and a tail fan.
 ## `s` is its wing span in px; `dir_x` faces it (1 right, -1 left); `flap` -1..1.
-func bird_solid(c: Vector2, s: float, dir_x: float, body: Color, accent: Color, al: float, flap := 0.0) -> void:
+const KIT_SPAN_PER_SIZE := 92.0
+const KIT_BIRD_GROUND := 0.7
+const KIT_FLAP := 0.12
+func bird_solid(c: Vector2, s: float, dir_x: float, body: Color, _accent: Color, al: float, _flap := 0.0, kind := &"falcon", ground := Vector2.INF) -> void:
 	if al <= 0.01 or s < 4.0:
 		return
-	var dark := body.darkened(0.3)
-	var at := func(p: Vector2) -> Vector2:
-		return c + Vector2(p.x * dir_x, p.y) * s
-	# Tail fan behind, far wing, body, near wing, head.
-	var tail := PackedVector2Array([at.call(Vector2(-0.2, 0.02)), at.call(Vector2(-0.62, -0.06)), at.call(Vector2(-0.68, 0.1)),
-		at.call(Vector2(-0.18, 0.12))])
-	thick(tail, Vector2(0.0, 0.05) * s, dark, al, 2.0)
-	for side in [-1.0, 1.0]:
-		var lift: float = (-0.34 - 0.2 * flap) * float(side)
-		var bone := [Vector2(0.05, -0.02), Vector2(-0.05, lift * 0.55), Vector2(-0.12, lift * 1.1)]
-		var wing := PackedVector2Array([at.call(Vector2(0.15, 0.0)), at.call(Vector2(0.0, lift * 0.9)), at.call(Vector2(-0.18, lift * 1.15)),
-			at.call(Vector2(-0.42, lift * 0.75)), at.call(Vector2(-0.3, lift * 0.1))])
-		var tone := dark if side < 0.0 else body
-		thick(wing, Vector2(0.0, 0.05) * s, tone, al, 2.0)
-		var feather := PackedVector2Array([at.call(Vector2(-0.05, lift * 0.8)), at.call(Vector2(-0.18, lift * 1.15)), at.call(Vector2(-0.42, lift * 0.75)),
-			at.call(Vector2(-0.3, lift * 0.4))])
-		inked_thick(feather, lit_tone(tone) if side > 0.0 else shade_tone(tone), 1.5)
-		v.draw_polyline(PackedVector2Array([at.call(bone[0]), at.call(bone[1]), at.call(bone[2])]), Color(accent, al), maxf(2.0, s * 0.05))
-	var torso := PackedVector2Array([at.call(Vector2(0.35, -0.06)), at.call(Vector2(0.18, -0.14)), at.call(Vector2(-0.25, -0.05)),
-		at.call(Vector2(-0.3, 0.08)), at.call(Vector2(0.15, 0.14)), at.call(Vector2(0.36, 0.04))])
-	thick(torso, Vector2(0.0, 0.06) * s, body, al, 2.0)
-	var head: Vector2 = at.call(Vector2(0.42, -0.1))
-	solid_ball(head, s * 0.11, body, al)
-	solid_blade(head + Vector2(dir_x * s * 0.08, 0.0), head + Vector2(dir_x * s * 0.24, s * 0.04), s * 0.07, Color(style().arrowhead, al))
-	solid_ball(head + Vector2(dir_x * s * 0.03, -s * 0.02), maxf(1.5, s * 0.025), Color(accent, al), 1.0, false)
+	StageCreatures.bird(self, c, ground if ground.is_finite() else c + Vector2(0, s * KIT_BIRD_GROUND), dir_x, s / KIT_SPAN_PER_SIZE, kind,
+		Color(body, 1.0), al, float(tick()) * KIT_FLAP)
 
 
-## A lion: the wolf's body with a big lit mane round the head and a tufted tail. Fur and mane in the Skill's colours.
-func lion_solid(c: Vector2, s: float, dir_x: float, fur: Color, mane: Color, eye: Color, al: float, stride := 0.0) -> void:
-	if al <= 0.01 or s < 4.0:
-		return
-	solid_ball(c + Vector2(0.72 * dir_x, -0.42) * s, s * 0.42, mane.darkened(0.25), al)
-	wolf_solid(c, s, dir_x, fur, eye, al, stride)
-	solid_ball(c + Vector2(0.78 * dir_x, -0.5) * s, s * 0.34, mane, al, false)
-	solid_ball(c + Vector2(-1.12 * dir_x, -0.3) * s, s * 0.13, mane, al)
-	solid_ball(c + Vector2(1.15 * dir_x, -0.42) * s, s * 0.05, style().ink, al, false)
+## A lion of the creature kit (mane and tufted tail): fur in the Skill's colour.
+func lion_solid(c: Vector2, s: float, dir_x: float, fur: Color, _mane: Color, eye: Color, al: float, stride := 0.0) -> void:
+	wolf_solid(c, s, dir_x, fur, eye, al, stride, 0.0, &"lion")
 
 
 ## A fox tail: a fat tapered curl of fur from `root` toward `tip`, bulging to `bend`, fur in the Skill's colour with a

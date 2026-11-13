@@ -271,4 +271,4 @@ func _tails(h: Vector2, run_dir: Vector2, colors: Array, al: float, t: int) -> v
 		var d := (back + Vector2(0, -0.35)).normalized().rotated(spread + lash)
 		var tip := rump + d * TAIL_LENGTH * (0.8 + 0.2 * noise(n, 3))
 		fox_tail(rump, tip, sin(t * 0.2 + n) * 14.0, TAIL_W, fur.lerp(Color(colors[1], 1.0), 0.15 * (n % 2)), Color(colors[1], 1.0), al)
-	wolf_solid(h, FOX_SIZE, dx, fur, Color(colors[1], 1.0), al, sin(t * 0.5) * FOX_SIZE * 0.2)
+	wolf_solid(h, FOX_SIZE, dx, fur, Color(colors[1], 1.0), al, 0.0, 0.0, &"fox")
