@@ -9,19 +9,19 @@ const LOOK := &"wild_ring"
 const AFTER_TICKS := 120
 ## Cinders spiralling out, the scythe's size (px).
 const CINDERS := 16
-const SCYTHE := 70.0
+const SCYTHE := 100.0
 ## Axes orbiting, their size (px), height over the floor.
 const AXES := 2
-const AXE := 46.0
+const AXE := 70.0
 const AXE_HEIGHT := 34.0
 ## The tail: its segments and their spikes.
 const TAIL_SEGMENTS := 14
-const TAIL_W := 26.0
+const TAIL_W := 40.0
 ## Runes standing round the hex ring, their size; hands round the graves' ring, their size.
 const RUNES := 10
-const RUNE := 30.0
+const RUNE := 46.0
 const HANDS := 10
-const HAND := 46.0
+const HAND := 66.0
 
 
 func after_ticks() -> int:

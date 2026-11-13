@@ -12,9 +12,9 @@ const LOCK_PX := 260.0
 const AHEAD_PX := 90.0
 ## A limb's size, its life in ticks, how far round the prey's chest the strikes land (px), how far it starts
 ## from the caster's shoulder.
-const LIMB := 44.0
+const LIMB := 66.0
 const LIMB_LIFE := 12
-const SPREAD := 56.0
+const SPREAD := 70.0
 const LAUNCH := 24.0
 ## The finisher's limb times a limb, and its shock ring on the floor (px).
 const GREAT := 2.3
@@ -37,7 +37,7 @@ const CHART_H := 100.0
 const FAN := 0.9
 const KICK_ARC := 70.0
 ## A slap's smack star (px).
-const SMACK := 24.0
+const SMACK := 38.0
 ## The blur: ghost limbs fanned in front of the caster through the flurry, the fan's radius (px) and half angle.
 const BLUR_GHOSTS := 7
 const BLUR_RADIUS := 70.0

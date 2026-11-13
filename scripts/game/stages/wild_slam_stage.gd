@@ -10,7 +10,7 @@ const LOOK := &"wild_slam"
 const AFTER_TICKS := 130
 ## The weapon overhead: its height over the feet at the top of the wind-up and its size (px).
 const RAISE := 110.0
-const WEAPON := 40.0
+const WEAPON := 64.0
 ## The weapon comes down onto the strike spot this share of the reach ahead of the caster, and its floor shadow
 ## (share of its size, opacity) stays under it while it is up.
 const STRIKE_AHEAD := 0.55
@@ -20,8 +20,8 @@ const WEAPON_SHADOW := 0.7
 const WEAPON_SHADOW_ALPHA := 0.35
 ## Pieces standing in the ring, their height and width (px), the ring they stand on (times the reach).
 const PIECES := 12
-const PIECE_H := 46.0
-const PIECE_W := 22.0
+const PIECE_H := 70.0
+const PIECE_W := 34.0
 const PIECE_RING := 0.75
 ## Ticks the pieces take to stand and how long they hold before sinking.
 const RISE_TICKS := 6
