@@ -60,11 +60,11 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 			bolt(feet, ground(feet, Vector2.from_angle(ang) * reach * u), Color(colors[1], al * fade), 3.5, int(run.seed) + k + tick() / 2)
 	elif mode(run) == &"sweep":
 		var a0 := tick() * 0.0 + float(s) * 0.45
-		floor_arc(feet, reach * 0.85, a0 - 2.2, a0, Color(colors[1], al * fade), 8.0)
+		floor_wave(feet, reach * 0.85, 9.0, 4.0, colors[1], al * fade)
 	elif mode(run) in [&"wings", &"gravy"]:
 		for k in count(PIECES):
 			var ang2 := TAU * (k + noise(k, 3) * 0.5) / PIECES
-			v._facet(ground(feet, Vector2.from_angle(ang2) * reach * u), 7.0 * fade, Color(style().dirt if mode(run) == &"wings" else colors[0], 0.7 * al * fade))
+			solid_ball(ground(feet, Vector2.from_angle(ang2) * reach * u) - Vector2(0, 5.0), 7.0 * fade, style().dirt if mode(run) == &"wings" else colors[0], 0.9 * al * fade, false)
 
 
 func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
@@ -122,21 +122,21 @@ func _piece(run: Dictionary, pos: Vector2, ang: float, u: float, fade: float, al
 	var m := mode(run)
 	var out := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE).normalized()
 	var lift := 20.0 + 10.0 * sin(PI * u)
-	shadow(pos, 8.0, al * fade * 0.6)
+	drop_shadow(pos, lift, 14.0, al * fade * 0.8)
 	var spin := tick() * 0.3 + ang
 	match m:
 		&"cry":
-			emblem(&"rings", pos - Vector2(0, lift), 20.0, colors, al * fade, out)
+			emblem(&"rings", pos - Vector2(0, lift), 20.0, colors, al * fade, out, 0.0, false)
 		&"palm":
-			emblem(&"bolt", pos - Vector2(0, lift * 0.6), 16.0, colors, al * fade, out)
+			emblem(&"bolt", pos - Vector2(0, lift * 0.6), 16.0, colors, al * fade, out, 0.0, false)
 		&"chi":
-			emblem(&"leaf", pos - Vector2(0, lift + 12.0 * u), 12.0, colors, al * fade, out, spin)
+			emblem(&"leaf", pos - Vector2(0, lift + 12.0 * u), 12.0, colors, al * fade, out, spin, false)
 		&"wings":
-			emblem(&"leaf", pos - Vector2(0, lift * 0.5), 12.0, [style().dirt, colors[1]], al * fade, out, spin)
+			emblem(&"leaf", pos - Vector2(0, lift * 0.5), 12.0, [style().dirt, colors[1]], al * fade, out, spin, false)
 		&"gale":
-			emblem(&"leaf", pos - Vector2(0, lift), 14.0, colors, al * fade, out, spin)
+			emblem(&"leaf", pos - Vector2(0, lift), 14.0, colors, al * fade, out, spin, false)
 		&"gravy":
-			emblem(&"glob", pos - Vector2(0, lift + 10.0 * sin(PI * u)), 12.0, [Color(0.78, 0.64, 0.2), colors[1]], al * fade)
+			emblem(&"glob", pos - Vector2(0, lift + 10.0 * sin(PI * u)), 12.0, [Color(0.78, 0.64, 0.2), colors[1]], al * fade, Vector2.RIGHT, 0.0, false)
 		&"sweep":
 			if int(round(ang * 10.0)) % 2 == 0:
-				emblem(&"swirl", pos - Vector2(0, 10.0), 14.0, colors, al * fade * 0.8, out, spin)
+				emblem(&"swirl", pos - Vector2(0, 10.0), 14.0, colors, al * fade * 0.8, out, spin, false)

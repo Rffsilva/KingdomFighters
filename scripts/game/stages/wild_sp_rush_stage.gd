@@ -51,7 +51,7 @@ func _trail(run: Dictionary, a: Vector2, b: Vector2, al: float) -> void:
 		&"leap":
 			for k in marks:
 				var u := (k + 0.5) / maxf(marks, 1)
-				v._facet(a.lerp(b, u), 3.0, Color(colors[0], 0.7 * al))
+				solid_ball(a.lerp(b, u) - Vector2(0, 3.0), 3.5, colors[0], 0.8 * al, false)
 	for k in marks:
 		var at := a.lerp(b, (k + 0.5) / maxf(marks, 1))
 		match m:
@@ -59,13 +59,13 @@ func _trail(run: Dictionary, a: Vector2, b: Vector2, al: float) -> void:
 				var off2 := Vector2(0, (6.0 if k % 2 == 0 else -6.0))
 				v.draw_colored_polygon(ellipse_pts(at + off2, 7.0, 8), Color(colors[0], 0.8 * al))
 				for t in 3:
-					v._facet(at + off2 + Vector2((t - 1) * 5.0, -6.0 * ArenaView.Y_SCALE), 2.2, Color(colors[0], 0.8 * al))
+					solid_ball(at + off2 + Vector2((t - 1) * 5.0, -6.0 * ArenaView.Y_SCALE), 2.6, colors[0], 0.9 * al, false)
 			&"ram", &"banner":
 				var r := 6.0 + 7.0 * noise(k, int(run.seed))
-				v._facet(at + Vector2(0, (noise(k, 4) - 0.5) * 16.0), r, Color(style().dirt, 0.5 * al))
+				solid_rock(at + Vector2(0, (noise(k, 4) - 0.5) * 16.0), r * 0.7, k + 3, style().dirt, 0.8 * al)
 			&"wind":
 				if k % 2 == 0:
-					emblem(&"leaf", at + Vector2(0, -8.0 - 6.0 * noise(k, 8)), 9.0, colors, 0.8 * al, dir, tick() * 0.3 + k)
+					emblem(&"leaf", at + Vector2(0, -8.0 - 6.0 * noise(k, 8)), 9.0, colors, 0.8 * al, dir, tick() * 0.3 + k, false)
 
 
 func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
@@ -97,8 +97,9 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 			emblem(&"shield", c, FRONT * 1.8, run.colors, al, dir)
 		&"lunge":
 			var tip := c + dir * 60.0
-			band_line(chest(feet), tip, Color(style().iron.lightened(0.4), al), 4.0, 3.0, 0.8)
-			v._facet(tip, 3.5, Color(run.colors[1], al))
+			solid_blade(chest(feet), tip, 6.0, style().iron.lightened(0.4), al)
+			solid_blade(tip - dir * 8.0, tip + dir * 14.0, 10.0, style().iron.lightened(0.6), al)
+			solid_ball(chest(feet), 4.0, run.colors[1], al, false)
 		&"leap":
 			emblem(&"axe", c + Vector2(0, -26.0), FRONT, run.colors, al, dir, -PI * 0.25 * side_of(run))
 		_:

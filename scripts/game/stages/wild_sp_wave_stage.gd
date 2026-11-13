@@ -54,9 +54,12 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 
 func draw_floor(run: Dictionary, al: float) -> void:
 	for s in shots(run):
-		shadow(s.foot, s.size * 0.9, al * 0.7)
+		if mode(run) == &"gust" or mode(run) == &"firewall":
+			shadow(s.foot, s.size * 0.9, al * 0.7)
+		else:
+			drop_shadow(s.foot, SP_SHOT_LIFT, s.size * 1.5, al * 0.9)
 		if mode(run) == &"firewall" or mode(run) == &"crescent":
-			band_line(s.foot - s.dir * 60.0, s.foot, Color(run.colors[0], 0.35 * al), 3.0, 2.0, 0.4)
+			floor_crack(PackedVector2Array([s.foot - s.dir * 60.0, s.foot]), 4.0, 2.0, run.colors[0], 0.6 * al, 0.8)
 	var hit := impact(run)
 	if not hit.is_empty():
 		burst(_burst_kind(run), hit.foot, int(hit.age), run.colors, float(run.get("last_size", 20.0)) * 1.5, al, &"ring")
@@ -86,15 +89,18 @@ func standing(run: Dictionary, al: float) -> void:
 
 func _funnel(foot: Vector2, size: float, colors: Array, al: float) -> void:
 	contact_shadow(foot, FUNNEL_R * 0.8, al)
+	var wob := sin(tick() * 0.4) * 4.0
+	var rtop := FUNNEL_R + size * 0.3
+	var prof := []
 	for k in FUNNEL_RINGS:
 		var u := float(k) / (FUNNEL_RINGS - 1)
-		var r := (FUNNEL_R + size * 0.3) * (0.35 + 0.65 * u)
-		var c := foot - Vector2(0, FUNNEL_H * (1.0 - u) + 6.0)
-		var wob := sin(tick() * 0.4 + k * 1.3) * 4.0
-		v.draw_set_transform(c + Vector2(wob, 0), 0.0, Vector2(1.0, ArenaView.Y_SCALE * 0.5))
-		v._arc(Vector2.ZERO, r, 0.0, TAU, 20, Color(style().ink, 0.7 * al), 7.0)
-		v._arc(Vector2.ZERO, r, 0.0, TAU, 20, Color(colors[0].lightened(0.1 * k), 0.9 * al), 4.0)
-		v.draw_set_transform(Vector2.ZERO)
+		prof.append(Vector2(rtop * (0.3 + 0.7 * u) * (1.0 + 0.06 * sin(tick() * 0.5 + k * 1.7)), (FUNNEL_H + 6.0) * u))
+	solid_lathe(foot, prof, Color(colors[0], 0.8), al, Vector2(wob / FUNNEL_H, 0.0), 0.0, false, true)
+	for k in FUNNEL_RINGS - 1:
+		var u2 := float(k + 1) / (FUNNEL_RINGS - 1)
+		var c := foot - Vector2(-wob * u2, (FUNNEL_H + 6.0) * u2)
+		solid_loop(c, rtop * (0.3 + 0.7 * u2) * 1.08, rtop * (0.3 + 0.7 * u2) * ArenaView.Y_SCALE, 0.0, 3.0,
+			Color(colors[1], 0.7), al, RING_PART_NEAR)
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -107,21 +113,21 @@ func draw_air(run: Dictionary, al: float) -> void:
 		match m:
 			&"crescent":
 				echoes(&"crescent", c, dir, size * 1.3, colors, al, 0.0, count(3), 16.0)
-				emblem(&"crescent", c, size * 1.3, colors, al, dir)
+				emblem(&"crescent", c, size * 1.3, colors, al, dir, 0.0, false)
 			&"palm":
-				emblem(&"rings", c - dir * 18.0, size * 1.4, colors, al * 0.8, dir)
-				emblem(&"palm", c, size * 1.5, colors, al, dir)
+				emblem(&"rings", c - dir * 18.0, size * 1.4, colors, al * 0.8, dir, 0.0, false)
+				emblem(&"palm", c, size * 1.5, colors, al, dir, 0.0, false)
 			&"clap":
-				emblem(&"rings", c - dir * 10.0, size * 1.3, colors, al, dir)
-				emblem(&"bolt", c, size * 1.4, colors, al, dir)
+				emblem(&"rings", c - dir * 10.0, size * 1.3, colors, al, dir, 0.0, false)
+				emblem(&"bolt", c, size * 1.4, colors, al, dir, 0.0, false)
 			&"gust":
 				pass
 			&"wail":
-				emblem(&"rings", c - dir * 22.0, size * 1.5, colors, al * 0.8, dir)
-				emblem(&"skull", c, size, colors, al, dir)
+				emblem(&"rings", c - dir * 22.0, size * 1.5, colors, al * 0.8, dir, 0.0, false)
+				emblem(&"skull", c, size, colors, al, dir, 0.0, false)
 			&"note":
-				emblem(&"rings", c - dir * 16.0, size * 1.4, colors, al * 0.8, dir)
-				emblem(&"note", c + Vector2(0, -4.0 * sin(tick() * 0.4)), size * 1.2, colors, al, dir)
+				emblem(&"rings", c - dir * 16.0, size * 1.4, colors, al * 0.8, dir, 0.0, false)
+				emblem(&"note", c + Vector2(0, -4.0 * sin(tick() * 0.4)), size * 1.2, colors, al, dir, 0.0, false)
 			&"firewall":
 				pass
 	var hit := impact(run)

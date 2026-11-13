@@ -267,6 +267,40 @@ func slab(foot: Vector2, w: float, h: float, tilt: float, fill: Color, al: float
 	v.draw_line(foot - side + up, foot + side + up * 0.85, Color(lit_tone(fill), al), 2.5)
 
 
+## A chain of blades along `pts` (a root, a vine, a limb, a tail as a solid), `w` px at its root, thinning if `taper`.
+func chain_blades(pts: PackedVector2Array, w: float, col: Color, al: float, taper := false) -> void:
+	for k in pts.size() - 1:
+		var f := 1.0 - (float(k) / pts.size() * 0.6 if taper else 0.0)
+		solid_blade(pts[k], pts[k + 1], maxf(2.5, w * f * 1.15), col, al)
+		solid_ball(pts[k], maxf(1.5, w * f * 0.5), col, al, false)
+
+
+## An arc from..to (radians) round `c` (flat radius `r`, squashed by `squash`) made of blades: a swoosh with a body.
+func blade_arc(c: Vector2, r: float, from: float, to: float, w: float, col: Color, al: float, squash := 1.0, steps := 10) -> void:
+	var pts := PackedVector2Array()
+	for k in steps + 1:
+		var a := lerpf(from, to, float(k) / steps)
+		pts.append(c + Vector2(cos(a) * r, sin(a) * r * squash))
+	for k in steps:
+		solid_blade(pts[k], pts[k + 1], w * (0.5 + 0.5 * sin(PI * (float(k) + 0.5) / steps)) + 1.0, col, al)
+
+
+## An impact burst: `n` blades radiating from `c` on a floor-parallel ellipse (far ones first) round a bright ball.
+const SPARK_ROT := 0.2
+func spark(c: Vector2, r: float, n: int, glow: Color, core: Color, al: float, turn := 0.0) -> void:
+	if r < 2.0 or al <= 0.01:
+		return
+	for near in [false, true]:
+		if near:
+			solid_ball(c, r * 0.3, core, al, false)
+		for k in n:
+			var a := turn + TAU * k / n
+			if (sin(a) >= 0.0) != near:
+				continue
+			var d := Vector2(cos(a), sin(a) * ArenaView.Y_SCALE)
+			solid_blade(c + d * r * 0.25, c + d * r * (0.9 if k % 2 == 0 else 0.6), r * 0.2, glow, al)
+
+
 # --- Motifs as solids (Skill depth pass, 2026-11-13): balls, blades, boxes, cones, lathes; none is a flat icon ---
 
 ## Maps unit points (x forward, y down) to the screen: centre `c`, `size` px, `s` = +1 facing right, -1 left.
@@ -288,6 +322,8 @@ func plate(c: Vector2, pts: Array, size: float, fill: Color, al: float, rot: flo
 	thick(out, side_vec(maxf(PLATE_DEPTH_MIN, size * PLATE_DEPTH)), fill, al, 2.5)
 
 
+## A leaf or feather's outline in units (long, pointed), for `plate`.
+const LEAF_PTS := [Vector2(0.8, 0.0), Vector2(0.0, 0.35), Vector2(-0.8, 0.0), Vector2(0.0, -0.35)]
 const PLATE_DEPTH := 0.14
 const PLATE_DEPTH_MIN := 3.0
 ## A flying plate's tilt breathes between these as it turns.
@@ -592,13 +628,14 @@ func strike_spot(run: Dictionary, feet: Vector2) -> Vector2:
 const EMB_RAY_N := 8
 const EMB_STAR_PTS := 12
 func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float, dir := Vector2.RIGHT,
-		turn := 0.0) -> void:
+		turn := 0.0, floor_shadow := true) -> void:
 	if al <= 0.01 or size < 2.0:
 		return
 	size *= SP_EMBLEM_BOOST
 	dir = dir.normalized() if dir.length() > 0.0 else Vector2.RIGHT
 	# The floor under it: an emblem hangs about a fighter's chest over the ground and drops a soft shadow there.
-	drop_shadow(c + Vector2(0, EMBLEM_FLOOR), EMBLEM_FLOOR, size * EMBLEM_SHADOW_SIZE, al * EMBLEM_SHADOW)
+	if floor_shadow:
+		drop_shadow(c + Vector2(0, EMBLEM_FLOOR), EMBLEM_FLOOR, size * EMBLEM_SHADOW_SIZE, al * EMBLEM_SHADOW)
 	var st := style()
 	var ink := Color(st.ink, al)
 	var glow: Color = colors[0]
@@ -749,7 +786,7 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 			solid_blade(c - spin * size * 0.2, c + spin * size * 0.6, size * 0.14, core, al)
 		&"spray":
 			for k in 3:
-				emblem(&"shard", c + Vector2(0, (k - 1) * size * 0.5), size * 0.7, colors, al, dir, turn + (k - 1) * 0.3)
+				emblem(&"shard", c + Vector2(0, (k - 1) * size * 0.5), size * 0.7, colors, al, dir, turn + (k - 1) * 0.3, false)
 		&"glob":
 			solid_ball(c, size * 0.55, glow, al)
 			solid_ball(c + Vector2(-size * 0.2, -size * 0.2), size * 0.13, core, al * 0.8, false)
@@ -885,7 +922,7 @@ func burst(kind: StringName, foot: Vector2, age: int, colors: Array, size: float
 	for k in count(pieces):
 		var ang := TAU * (k + noise(k, 5) * 0.5) / pieces
 		var at := foot + Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE) * size * 1.3 * e - Vector2(0, size * 0.8 * sin(PI * u))
-		emblem(kind, at, size * 0.4 * (1.0 - u * 0.5), colors, fade, Vector2.from_angle(ang), ang + u * 4.0)
+		emblem(kind, at, size * 0.4 * (1.0 - u * 0.5), colors, fade, Vector2.from_angle(ang), ang + u * 4.0, false)
 
 
 ## The startup flourish of a Special: a ring closing on the floor at the feet (call under the body) and, in
@@ -915,7 +952,7 @@ func echoes(kind: StringName, c: Vector2, dir: Vector2, size: float, colors: Arr
 		gap := 14.0) -> void:
 	for k in range(n, 0, -1):
 		var f := 1.0 - float(k) / (n + 1)
-		emblem(kind, c - dir * gap * k, size * (0.55 + 0.3 * f), colors, al * 0.3 * f, dir, turn - 0.4 * k)
+		emblem(kind, c - dir * gap * k, size * (0.55 + 0.3 * f), colors, al * 0.3 * f, dir, turn - 0.4 * k, false)
 
 
 ## Ticks into the current action, going on past its end (the run's after): call it from a draw hook every frame

@@ -57,7 +57,8 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 		return
 	_ring(run, feet, al, true)
 	if mode(run) == &"moon":
-		emblem(&"moon", feet - Vector2(0, 110.0), 26.0, run.colors, 0.9 * al)
+		drop_shadow(feet, 110.0, 26.0, al * 0.6)
+		emblem(&"moon", feet - Vector2(0, 110.0), 26.0, run.colors, 0.9 * al, Vector2.RIGHT, 0.0, false)
 		light_pool(feet, 30.0, run.colors[1], al * 0.6)
 
 
@@ -81,22 +82,21 @@ func _ring(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 				contact_shadow(pos, 9.0, al)
 				flame(pos, 30.0 * grow, colors, al, k + int(run.seed) + tick() / 3)
 			&"moon":
-				shadow(pos, 12.0, al * 0.7)
-				emblem(&"blade", pos - Vector2(0, 16.0), 38.0, colors, al, Vector2(-sin(ang), cos(ang)), ang + PI * 0.5)
+				drop_shadow(pos, 16.0, 16.0, al * 0.8)
+				emblem(&"blade", pos - Vector2(0, 16.0), 38.0, colors, al, Vector2(-sin(ang), cos(ang)), ang + PI * 0.5, false)
 			&"scythe":
-				shadow(pos, 12.0, al * 0.7)
-				emblem(&"blade", pos - Vector2(0, 40.0), 36.0, colors, al, Vector2(-sin(ang), cos(ang)), ang + PI * 0.5)
-				emblem(&"swirl", pos - Vector2(0, 40.0), 24.0, colors, al * 0.6, Vector2.RIGHT, ang)
+				drop_shadow(pos, 40.0, 16.0, al * 0.8)
+				emblem(&"swirl", pos - Vector2(0, 40.0), 24.0, colors, al * 0.6, Vector2.RIGHT, ang, false)
+				emblem(&"blade", pos - Vector2(0, 40.0), 36.0, colors, al, Vector2(-sin(ang), cos(ang)), ang + PI * 0.5, false)
 			&"kicks":
-				shadow(pos, 10.0, al * 0.7)
-				emblem(&"foot", pos - Vector2(0, 28.0 + 8.0 * sin(ang * 2.0)), 26.0, colors, al, Vector2(-sin(ang), cos(ang)))
+				var lift := 28.0 + 8.0 * sin(ang * 2.0)
+				drop_shadow(pos, lift, 14.0, al * 0.8)
+				emblem(&"foot", pos - Vector2(0, lift), 26.0, colors, al, Vector2(-sin(ang), cos(ang)), 0.0, false)
 			&"cleavers":
-				shadow(pos, 10.0, al * 0.7)
-				emblem(&"axe", pos - Vector2(0, 34.0), 30.0, colors, al, Vector2(-sin(ang), cos(ang)), ang * 2.0 + PI * 0.5)
+				drop_shadow(pos, 34.0, 14.0, al * 0.8)
+				emblem(&"axe", pos - Vector2(0, 34.0), 30.0, colors, al, Vector2(-sin(ang), cos(ang)), ang * 2.0 + PI * 0.5, false)
 	if front and mode(run) == &"kicks":
 		for k in 3:
 			var r := reach * (0.45 + 0.1 * k)
 			var c := feet - Vector2(0, 14.0 + 16.0 * k)
-			v.draw_set_transform(c, 0.0, Vector2(1.0, ArenaView.Y_SCALE * 0.5))
-			v._arc(Vector2.ZERO, r, a0, a0 + 2.4, 16, Color(colors[1], 0.55 * al), 3.0)
-			v.draw_set_transform(Vector2.ZERO)
+			solid_loop(c, r, r * ArenaView.Y_SCALE * 0.5, a0 * 0.3, 3.0, Color(colors[1], 0.55), al, RING_PART_NEAR)
