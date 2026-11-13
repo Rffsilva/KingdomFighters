@@ -20,49 +20,95 @@ const SHADOW_ALPHA := 0.45
 const SHADOW_SQUASH := 0.7
 const POOL_ALPHA := 0.16
 
-## Beast silhouettes on a 2 by 2 box, facing right, y down (the emblem a summon leaps out as). Eyes in EYES.
-const BEASTS := {
-	&"owl": [Vector2(-0.35, -0.95), Vector2(-0.2, -0.7), Vector2(0.2, -0.7), Vector2(0.35, -0.95), Vector2(0.45, -0.5),
-		Vector2(1.0, -0.65), Vector2(0.85, -0.1), Vector2(0.45, 0.2), Vector2(0.35, 0.7), Vector2(0.0, 0.92),
-		Vector2(-0.35, 0.7), Vector2(-0.45, 0.2), Vector2(-0.85, -0.1), Vector2(-1.0, -0.65), Vector2(-0.45, -0.5)],
-	&"wolf": [Vector2(1.0, -0.35), Vector2(0.75, -0.55), Vector2(0.62, -0.88), Vector2(0.5, -0.55), Vector2(0.2, -0.4),
-		Vector2(-0.5, -0.35), Vector2(-1.0, -0.72), Vector2(-0.7, -0.25), Vector2(-0.6, 0.1), Vector2(-0.92, 0.52),
-		Vector2(-0.6, 0.45), Vector2(-0.35, 0.1), Vector2(0.25, 0.1), Vector2(0.55, 0.52), Vector2(0.72, 0.45),
-		Vector2(0.55, 0.0), Vector2(0.75, -0.15)],
-	&"bear": [Vector2(0.95, -0.1), Vector2(0.85, -0.45), Vector2(0.72, -0.6), Vector2(0.62, -0.78), Vector2(0.45, -0.62),
-		Vector2(0.1, -0.78), Vector2(-0.5, -0.72), Vector2(-0.88, -0.4), Vector2(-0.92, 0.1), Vector2(-0.8, 0.62),
-		Vector2(-0.52, 0.62), Vector2(-0.48, 0.25), Vector2(0.2, 0.25), Vector2(0.3, 0.62), Vector2(0.58, 0.62),
-		Vector2(0.55, 0.1), Vector2(0.8, 0.05)],
-	&"cat": [Vector2(1.0, -0.3), Vector2(0.86, -0.5), Vector2(0.84, -0.78), Vector2(0.7, -0.56), Vector2(0.55, -0.6),
-		Vector2(0.5, -0.4), Vector2(-0.4, -0.3), Vector2(-0.8, -0.5), Vector2(-1.0, -0.98), Vector2(-0.86, -0.4),
-		Vector2(-0.6, 0.0), Vector2(-0.76, 0.52), Vector2(-0.55, 0.52), Vector2(-0.4, 0.1), Vector2(0.3, 0.05),
-		Vector2(0.45, 0.52), Vector2(0.64, 0.52), Vector2(0.55, 0.0), Vector2(0.8, -0.15)],
-	&"raven": [Vector2(1.0, -0.05), Vector2(0.7, -0.2), Vector2(0.55, -0.35), Vector2(0.3, -0.25), Vector2(0.0, -0.98),
-		Vector2(-0.22, -0.9), Vector2(-0.1, -0.3), Vector2(-0.5, -0.25), Vector2(-1.0, -0.1), Vector2(-0.55, 0.05),
-		Vector2(-0.95, 0.32), Vector2(-0.4, 0.2), Vector2(0.2, 0.15), Vector2(0.55, 0.05)],
-	&"serpent": [Vector2(0.0, 1.0), Vector2(-0.32, 0.4), Vector2(-0.25, -0.2), Vector2(0.0, -0.6), Vector2(0.35, -0.82),
-		Vector2(1.0, -0.72), Vector2(0.9, -0.52), Vector2(0.55, -0.5), Vector2(0.95, -0.36), Vector2(0.4, -0.3),
-		Vector2(0.15, -0.1), Vector2(0.15, 0.4), Vector2(0.38, 1.0)],
-	&"dragon": [Vector2(1.0, -0.2), Vector2(0.8, -0.45), Vector2(0.55, -0.35), Vector2(0.35, -0.2), Vector2(0.3, -0.55),
-		Vector2(0.1, -1.0), Vector2(-0.1, -0.6), Vector2(-0.35, -0.95), Vector2(-0.45, -0.45), Vector2(-0.82, -0.75),
-		Vector2(-0.6, -0.2), Vector2(-0.4, 0.0), Vector2(-0.75, 0.25), Vector2(-1.0, 0.62), Vector2(-0.5, 0.35),
-		Vector2(-0.15, 0.3), Vector2(0.2, 0.35), Vector2(0.15, 0.68), Vector2(0.35, 0.4), Vector2(0.45, 0.1),
-		Vector2(0.75, -0.1)],
-	&"phoenix": [Vector2(0.92, -0.4), Vector2(0.65, -0.45), Vector2(0.45, -0.3), Vector2(0.15, -1.0), Vector2(0.05, -0.35),
-		Vector2(-0.2, -0.95), Vector2(-0.15, -0.25), Vector2(-0.2, 0.1), Vector2(-0.7, 0.4), Vector2(-1.0, 0.95),
-		Vector2(-0.55, 0.55), Vector2(-0.65, 0.95), Vector2(-0.3, 0.5), Vector2(-0.2, 0.95), Vector2(0.0, 0.35),
-		Vector2(0.35, 0.05), Vector2(0.6, -0.2)],
+## Beast models, built from solids (Skill depth pass, 2026-11-13): a list of parts per kind on a 2 by 2 box, facing
+## right, y down, drawn in order (far parts first). A part is [shape, ...numbers, tone]: ["b", x, y, r, tone] a ball,
+## ["k", x, y, height, width, lean, tone] a spike standing at (x, y), ["l", x0, y0, x1, y1, width, tone] a blade
+## (a wing, a tail, a beak), ["p", x, y, height, width, tone] a post (a leg) standing at (x, y). Tones: 0 body, 1 accent
+## (the glow), 2 core (eyes), 3 dark body, 4 bone.
+const BEAST_PARTS := {
+	&"owl": [["l", -0.55, -0.05, -0.95, 0.7, 0.5, 3], ["l", 0.55, -0.05, 0.95, 0.7, 0.5, 3], ["b", 0.0, 0.25, 0.62, 0],
+		["b", 0.0, -0.5, 0.42, 0], ["k", -0.28, -0.78, 0.4, 0.16, -0.1, 3], ["k", 0.28, -0.78, 0.4, 0.16, 0.1, 3],
+		["b", -0.17, -0.5, 0.14, 2], ["b", 0.17, -0.5, 0.14, 2], ["l", 0.0, -0.42, 0.0, -0.18, 0.14, 1]],
+	&"wolf": [["l", -0.7, -0.1, -1.05, -0.55, 0.22, 3], ["p", -0.4, 0.7, 0.55, 0.17, 3], ["p", 0.4, 0.7, 0.55, 0.17, 3],
+		["b", -0.35, 0.0, 0.45, 0], ["b", 0.2, -0.05, 0.42, 0], ["p", -0.15, 0.72, 0.55, 0.17, 0], ["p", 0.6, 0.72, 0.55, 0.17, 0],
+		["b", 0.72, -0.38, 0.3, 0], ["l", 0.85, -0.36, 1.12, -0.26, 0.2, 1], ["k", 0.66, -0.56, 0.3, 0.14, 0.0, 3],
+		["k", 0.82, -0.52, 0.3, 0.14, 0.0, 3], ["b", 0.84, -0.44, 0.06, 2]],
+	&"bear": [["p", -0.5, 0.72, 0.5, 0.28, 3], ["p", 0.5, 0.72, 0.5, 0.28, 3], ["b", -0.1, 0.0, 0.62, 0], ["b", -0.35, -0.2, 0.5, 0],
+		["p", -0.2, 0.74, 0.5, 0.28, 0], ["p", 0.3, 0.74, 0.5, 0.28, 0], ["b", 0.62, -0.2, 0.36, 0], ["b", 0.5, -0.5, 0.12, 3],
+		["b", 0.74, -0.5, 0.12, 3], ["b", 0.92, -0.1, 0.17, 1], ["b", 0.78, -0.26, 0.06, 2]],
+	&"cat": [["l", -0.6, 0.1, -0.95, -0.7, 0.14, 3], ["p", -0.35, 0.62, 0.45, 0.14, 3], ["p", 0.3, 0.62, 0.45, 0.14, 3],
+		["b", -0.1, 0.1, 0.42, 0], ["b", 0.25, 0.0, 0.34, 0], ["b", 0.62, -0.3, 0.28, 0],
+		["k", 0.52, -0.5, 0.28, 0.13, 0.0, 3], ["k", 0.72, -0.5, 0.28, 0.13, 0.0, 3], ["b", 0.74, -0.34, 0.06, 2]],
+	&"raven": [["l", -0.45, 0.05, -1.0, 0.3, 0.3, 3], ["l", -0.1, -0.1, -0.6, -0.92, 0.5, 3], ["p", 0.0, 0.5, 0.3, 0.07, 3],
+		["b", -0.05, 0.0, 0.4, 0], ["l", 0.0, -0.1, 0.3, -0.95, 0.45, 0], ["b", 0.5, -0.25, 0.22, 0],
+		["l", 0.64, -0.25, 1.0, -0.12, 0.12, 1], ["b", 0.56, -0.3, 0.05, 2]],
+	&"serpent": [["b", -0.2, 0.8, 0.2, 3], ["b", 0.15, 0.55, 0.26, 0], ["b", -0.05, 0.2, 0.3, 0], ["b", 0.1, -0.15, 0.32, 0],
+		["b", 0.4, -0.5, 0.34, 0], ["b", 0.55, -0.8, 0.3, 0], ["l", 0.74, -0.82, 1.05, -0.72, 0.08, 1], ["b", 0.64, -0.88, 0.07, 2]],
+	&"dragon": [["l", -0.2, -0.2, -0.9, -1.0, 0.55, 3], ["l", -0.5, 0.3, -1.05, 0.65, 0.3, 3], ["p", -0.3, 0.62, 0.4, 0.18, 3],
+		["b", -0.15, 0.1, 0.5, 0], ["p", 0.15, 0.62, 0.4, 0.18, 0], ["b", 0.3, -0.3, 0.3, 0], ["l", -0.1, -0.15, 0.25, -1.0, 0.55, 1],
+		["b", 0.65, -0.6, 0.28, 0], ["l", 0.78, -0.58, 1.05, -0.5, 0.22, 0], ["k", 0.55, -0.8, 0.35, 0.1, -0.15, 1],
+		["k", 0.72, -0.8, 0.35, 0.1, 0.1, 1], ["b", 0.72, -0.66, 0.06, 2]],
+	&"phoenix": [["l", -0.2, 0.2, -0.55, 1.0, 0.22, 1], ["l", -0.05, 0.25, -0.1, 1.05, 0.22, 0], ["l", 0.1, 0.2, 0.3, 0.95, 0.2, 1],
+		["l", -0.05, -0.2, -0.7, -0.95, 0.5, 1], ["b", 0.0, 0.0, 0.4, 0], ["l", 0.1, -0.15, 0.3, -1.0, 0.5, 0], ["b", 0.5, -0.35, 0.22, 0],
+		["k", 0.45, -0.52, 0.3, 0.1, 0.0, 1], ["l", 0.62, -0.35, 0.92, -0.25, 0.12, 4], ["b", 0.56, -0.4, 0.05, 2]],
 }
-const EYES := {
-	&"owl": [Vector2(-0.17, -0.45), Vector2(0.17, -0.45)],
-	&"wolf": [Vector2(0.68, -0.42)],
-	&"bear": [Vector2(0.72, -0.38)],
-	&"cat": [Vector2(0.78, -0.42)],
-	&"raven": [Vector2(0.62, -0.22)],
-	&"serpent": [Vector2(0.45, -0.65)],
-	&"dragon": [Vector2(0.78, -0.32)],
-	&"phoenix": [Vector2(0.68, -0.38)],
-}
+## Beast tones: how far the body leans from ink to the glow, the dark parts' lean, the aura wash behind it.
+const BEAST_BODY := 0.62
+const BEAST_DARKER := 0.4
+const BEAST_AURA := 0.14
+
+
+# --- Depth pass (2026-11-13): solids for the emblems, books, pages, stones, seals, eyes and stars ---
+## A book: a page's half height as a share of its width (the page lies tilted, so it is short), how far the outer edge
+## rises (share of the width) when open, the cover's lean to the glow, its rim and thickness, the pages' thickness and
+## how much the right page is shaded.
+const BOOK_HALF_H := 0.42
+const BOOK_RISE := 0.22
+const BOOK_COVER_MIX := 0.7
+const BOOK_RIM := 2.5
+const BOOK_COVER_D := 6.0
+const BOOK_PAGE_D := 2.5
+const BOOK_PAGE_SHADE := 0.45
+## A loose page: its least tip (share of its height), the pace it tips at (radians per turn), its edge (px, share of size).
+const PAGE_TIP_MIN := 0.22
+const PAGE_TIP_PACE := 0.5
+const PAGE_EDGE := 2.0
+const PAGE_EDGE_SHARE := 0.1
+## A rune stone: depth (share of width), tint toward the glow, where its glyph sits (share of height), glyph size, and
+## the ring's stone height and width (shares of the ring's size).
+const STONE_DEPTH := 0.5
+const STONE_TINT := 0.35
+const STONE_FACE_AT := 0.5
+const STONE_GLYPH := 0.7
+const STONE_H := 1.6
+const STONE_W := 0.9
+## A seal circle: the plate's thickness, the wall's height, how much lower and fainter the far wall is, its segments
+## (both halves), its alphas, the spin, the wash, the inner ring and star and polygon radii (shares), ticks.
+const SEAL_PLATE := 3.0
+const SEAL_WALL_H := 12.0
+const SEAL_WALL_FAR := 0.7
+const SEAL_WALL_SEGS := 24
+const SEAL_WALL_ALPHA := 0.55
+const SEAL_WALL_TOP := 0.05
+const SEAL_SPIN := 0.03
+const SEAL_WASH := 0.18
+const SEAL_PLATE_MIX := 0.3
+const SEAL_INNER := 0.78
+const SEAL_STAR := 0.72
+const SEAL_POLY := 0.86
+const SEAL_TICKS := 16
+const SEAL_TICK_LONG := 0.92
+const SEAL_TICK_SHORT := 0.86
+## An eye: how low the iris sits on the ball, its size, the pupil's and the shine's (shares of the ball).
+const EYE_LOW := 0.38
+const EYE_IRIS := 0.55
+const EYE_PUPIL := 0.24
+const EYE_SHINE := 0.1
+## A star: the rays' reach and width (shares of the radius), the ball's size, how pale it is.
+const STAR_RAY := 1.6
+const STAR_RAY_W := 0.5
+const STAR_BALL := 0.7
+const STAR_PALE := 0.35
 
 static var _variants := {}
 static var _variants_read := false
@@ -156,21 +202,33 @@ func floor_poly(c: Vector2, pts: PackedVector2Array) -> PackedVector2Array:
 	return out
 
 
-## A beast emblem `size` px from its centre to its edge, facing `dir_x` (1 right, -1 left), in [glow, core].
+## A beast `size` px from its centre to its edge, facing `dir_x` (1 right, -1 left), in [glow, core]: a model of balls,
+## spikes, blades and posts (BEAST_PARTS), lit like every solid. Its shadow is the caller's.
 func beast(kind: StringName, c: Vector2, size: float, dir_x: float, colors: Array, al: float, turn := 0.0) -> void:
-	if al <= 0.01 or not BEASTS.has(kind):
+	if al <= 0.01 or not BEAST_PARTS.has(kind):
 		return
-	var pts := PackedVector2Array()
-	for p: Vector2 in BEASTS[kind]:
-		pts.append(c + Vector2(p.x * dir_x, p.y).rotated(turn) * size)
 	var ink: Color = style().ink
-	facet(c, size * 0.9, Color(colors[0], 0.22 * al))
-	inked_thick(pts, Color(ink.lerp(colors[0], BEAST_DARK), 0.95 * al), BEAST_INK)
-	var rim := pts.duplicate()
-	rim.append(pts[0])
-	v.draw_polyline(rim, Color(colors[0], al), 3.0)
-	for e: Vector2 in EYES.get(kind, []):
-		facet(c + Vector2(e.x * dir_x, e.y).rotated(turn) * size, maxf(2.5, size * BEAST_EYE), Color(colors[1], al))
+	var tones := [Color(ink.lerp(colors[0], BEAST_BODY), 1.0), Color(colors[0], 1.0), Color(colors[1], 1.0),
+		Color(ink.lerp(colors[0], BEAST_DARKER), 1.0), Color(style().bone, 1.0)]
+	if not reduced():
+		facet(c, size * 0.9, Color(colors[0], BEAST_AURA * al))
+	for part: Array in BEAST_PARTS[kind]:
+		var tone: Color = tones[int(part[part.size() - 1])]
+		match String(part[0]):
+			"b":
+				solid_ball(_beast_at(c, part[1], part[2], size, dir_x, turn), maxf(1.5, float(part[3]) * size), tone, al)
+			"k":
+				solid_spike(_beast_at(c, part[1], part[2], size, dir_x, turn), float(part[3]) * size, float(part[4]) * size, tone, al,
+					float(part[5]) * size * dir_x)
+			"l":
+				solid_blade(_beast_at(c, part[1], part[2], size, dir_x, turn), _beast_at(c, part[3], part[4], size, dir_x, turn),
+					maxf(2.0, float(part[5]) * size), tone, al)
+			"p":
+				solid_post(_beast_at(c, part[1], part[2], size, dir_x, turn), float(part[3]) * size, float(part[4]) * size, tone, al)
+
+
+func _beast_at(c: Vector2, x: float, y: float, size: float, dir_x: float, turn: float) -> Vector2:
+	return c + Vector2(x * dir_x, y).rotated(turn) * size
 
 
 ## A rune glyph of `size` px: a stem and two strokes picked by `seed`, inked.
@@ -193,43 +251,51 @@ func glyph(c: Vector2, size: float, seed: int, color: Color, al: float) -> void:
 		v.draw_line(s[0], s[1], Color(color, al), w)
 
 
-## An open book seen from the front at `c`, `w` px across one page, `open` 0 shut to 1 flat, its cover in the
-## glow and its pages bone; `lines` of text on each page.
+## A book `w` px across one page, hanging in the air at `c`, `open` 0 shut to 1 flat: a box. Its cover is a slab in the glow,
+## its two pages (bone, the left lit, the right in shade) are tilted slabs that rise from the spine toward the camera,
+## each with an edge, and `lines` of text on them foreshortened. The drop shadow is the caller's.
 func book(c: Vector2, w: float, open: float, colors: Array, al: float, lines := 4) -> void:
 	if al <= 0.01:
 		return
-	var h := w * 1.25
-	var spread := w * clampf(open, 0.05, 1.0)
-	var lift := h * 0.08 * open
-	var cover_l := PackedVector2Array([c + Vector2(0, -h * 0.5 - 3), c + Vector2(0, h * 0.5 + 3),
-		c + Vector2(-spread - 5, h * 0.5 - lift + 3), c + Vector2(-spread - 5, -h * 0.5 - lift - 3)])
-	var cover_r := PackedVector2Array([c + Vector2(0, -h * 0.5 - 3), c + Vector2(0, h * 0.5 + 3),
-		c + Vector2(spread + 5, h * 0.5 - lift + 3), c + Vector2(spread + 5, -h * 0.5 - lift - 3)])
-	var cover := Color(style().ink.lerp(colors[0], 0.55), al)
-	inked_thick(cover_l, cover, 3.0)
-	inked_thick(cover_r, cover, 3.0)
+	var hh := w * BOOK_HALF_H
+	var spread := w * clampf(open, 0.08, 1.0)
+	var lift := w * BOOK_RISE * open
+	var cover := Color(style().ink.lerp(colors[0], BOOK_COVER_MIX), 1.0)
+	var bone: Color = style().bone
 	for side: float in [-1.0, 1.0]:
-		var page := PackedVector2Array([c + Vector2(0, -h * 0.5), c + Vector2(0, h * 0.5),
-			c + Vector2(side * spread, h * 0.5 - lift), c + Vector2(side * spread, -h * 0.5 - lift)])
-		inked_thick(page, Color(style().bone, al), 2.0)
+		var quad := PackedVector2Array([c + Vector2(0, -hh), c + Vector2(0, hh), c + Vector2(side * spread, hh - lift),
+			c + Vector2(side * spread, -hh - lift)])
+		var cov := PackedVector2Array([c + Vector2(0, -hh - BOOK_RIM), c + Vector2(0, hh + BOOK_RIM),
+			c + Vector2(side * (spread + BOOK_RIM), hh - lift + BOOK_RIM), c + Vector2(side * (spread + BOOK_RIM), -hh - lift - BOOK_RIM)])
+		thick(cov, Vector2(0, BOOK_COVER_D), cover, al)
+		var page_tone := bone if side < 0.0 else bone.lerp(shade_tone(bone), BOOK_PAGE_SHADE)
+		thick(quad, Vector2(0, BOOK_PAGE_D), page_tone, al, 2.0)
 		for n in lines:
-			var y := -h * 0.36 + h * 0.72 * float(n) / maxf(lines - 1, 1)
-			var x0 := side * spread * 0.15
-			var x1 := side * spread * (0.85 - 0.25 * noise(n, int(side) + 7))
-			v.draw_line(c + Vector2(x0, y - lift * absf(x0) / maxf(spread, 1.0)),
-				c + Vector2(x1, y - lift * absf(x1) / maxf(spread, 1.0)), Color(colors[0], 0.85 * al), maxf(1.5, w * 0.05))
+			var y := -hh * 0.72 + hh * 1.44 * float(n) / maxf(lines - 1, 1)
+			var x0 := side * spread * 0.14
+			var x1 := side * spread * (0.86 - 0.25 * noise(n, int(side) + 7))
+			v.draw_line(c + Vector2(x0, y - lift * 0.14 - BOOK_PAGE_D), c + Vector2(x1, y - lift * 0.86 - BOOK_PAGE_D),
+				Color(colors[0], 0.85 * al), maxf(1.5, w * 0.05))
+	v.draw_line(c + Vector2(0, -hh - 1.0), c + Vector2(0, hh + 1.0), Color(style().ink, 0.8 * al), 2.5)
 
 
-## A loose page (a small inked card) at `c`, `size` px, turned `turn`, with two text lines.
+## A loose page: a thin slab, a rect lying nearly flat turned `turn` round the vertical and tipped by its own spin, so
+## its face and its thin edge alternate; `size` px across, text lines on its face, `al` fade.
 func page(c: Vector2, size: float, turn: float, colors: Array, al: float) -> void:
 	if al <= 0.01:
 		return
-	var x := Vector2.from_angle(turn) * size * 0.5
-	var y := Vector2.from_angle(turn + PI * 0.5) * size * 0.65
-	inked_thick(PackedVector2Array([c - x - y, c + x - y, c + x + y, c - x + y]), Color(style().bone, al), 2.0)
+	var tip := lerpf(PAGE_TIP_MIN, 1.0, absf(sin(turn * PAGE_TIP_PACE)))
+	var pts := PackedVector2Array()
+	for p: Vector2 in [Vector2(-0.5, -0.65), Vector2(0.5, -0.65), Vector2(0.5, 0.65), Vector2(-0.5, 0.65)]:
+		var q := (p * size).rotated(turn)
+		pts.append(c + Vector2(q.x, q.y * tip))
+	thick(pts, Vector2(0, maxf(PAGE_EDGE, size * PAGE_EDGE_SHARE)), style().bone, al, 2.0)
 	for n in 2:
-		var o := y * (-0.4 + 0.5 * n)
-		v.draw_line(c - x * 0.6 + o, c + x * 0.6 + o, Color(colors[0], al), 1.5)
+		var q0 := (Vector2(-0.3, -0.25 + 0.5 * n) * size).rotated(turn)
+		var q1 := (Vector2(0.3, -0.25 + 0.5 * n) * size).rotated(turn)
+		v.draw_line(c + Vector2(q0.x, q0.y * tip), c + Vector2(q1.x, q1.y * tip), Color(colors[0], al), 1.5)
+
+
 
 
 ## How far a dial's face is raised off the floor (a seal with an edge), px.
@@ -252,11 +318,104 @@ func dial(c: Vector2, r: float, hour: float, minute: float, colors: Array, al: f
 	facet(c, r * 0.07, Color(colors[1], al))
 
 
-## A floor circle of `n` rune glyphs standing round `c` at radius r (an upright ring of letters).
-func glyph_ring(c: Vector2, r: float, n: int, size: float, turn: float, color: Color, al: float, seed: int, lift := 0.0) -> void:
+## A rune stone: a small standing slab at `foot`, `h` px tall, with a glyph glowing on its face and a shadow along the
+## light. `turn` spins it round the vertical.
+func rune_stone(foot: Vector2, h: float, w: float, seed: int, color: Color, al: float, turn := 0.0) -> void:
+	if al <= 0.01:
+		return
+	cast(foot, w * 0.5, h, al)
+	solid_box(foot, w, w * STONE_DEPTH, h, style().stone_dark.lerp(color, STONE_TINT), al, turn)
+	glyph(foot - Vector2(0, h * STONE_FACE_AT), minf(w, h) * STONE_GLYPH, seed, color, al)
+
+
+## Rune stones standing round `c` on a floor circle of radius `r`, the near ones drawn after the far ones.
+func glyph_ring(c: Vector2, r: float, n: int, size: float, turn: float, color: Color, al: float, seed: int, _lift := 0.0) -> void:
+	var order := []
 	for k in n:
+		order.append(k)
+	order.sort_custom(func(a, b): return sin(turn + TAU * a / n) < sin(turn + TAU * b / n))
+	for k: int in order:
 		var d := Vector2.from_angle(turn + TAU * k / n)
-		glyph(ground(c, d * r) - Vector2(0, lift), size, seed + k, color, al)
+		rune_stone(ground(c, d * r), size * STONE_H, size * STONE_W, seed + k, color, al)
+
+
+## A magic circle as a built thing, not a decal (replaces ArenaView._draw_rune): a raised plate with an edge, a wall of
+## glow rising from its rim (the far half behind the lines, the near half over them), a bright rim, tick marks, an inner
+## ring and a star, `sides` corners for a polygon (0 none), `star_pts` for the star (0 none).
+func seal_circle(c: Vector2, r: float, colors: Array, al: float, t: int, sides := 0, star_pts := 5, spin := SEAL_SPIN,
+		wash_alpha := SEAL_WASH) -> void:
+	if r < 4.0 or al <= 0.01:
+		return
+	var top := c - Vector2(0, SEAL_PLATE)
+	wash(c, r * 1.1, Color(colors[0], wash_alpha * al))
+	floor_plate(c, r, r * ArenaView.Y_SCALE, SEAL_PLATE, Color(style().stone_dark.lerp(colors[0], SEAL_PLATE_MIX), 0.9), al)
+	_seal_wall(top, r, PI, TAU, colors[0], al, false)
+	floor_arc(top, r, 0.0, TAU, Color(colors[0], al), 3.0)
+	floor_arc(top, r * SEAL_INNER, 0.0, TAU, Color(colors[1], 0.8 * al), 1.5, 2.0)
+	var turn := t * spin
+	for k in SEAL_TICKS:
+		var d := Vector2.from_angle(turn + TAU * k / SEAL_TICKS)
+		var long := SEAL_TICK_LONG if k % 2 == 0 else SEAL_TICK_SHORT
+		band_line(ground(top, d * r * SEAL_INNER), ground(top, d * r * long), Color(colors[1], al), 2.0, 1.0, 0.5)
+	if sides >= 3:
+		var poly := floor_poly(top, ngon(Vector2.ZERO, r * SEAL_POLY, sides, -turn))
+		poly.append(poly[0])
+		band_polyline(poly, Color(colors[1], 0.9 * al), 2.0)
+	if star_pts >= 3:
+		var pts := PackedVector2Array()
+		var skip := 2 if star_pts >= 5 else 1
+		for k in star_pts + 1:
+			pts.append(ground(top, Vector2.from_angle(-turn * 2.0 + TAU * (k * skip % star_pts) / star_pts) * r * SEAL_STAR))
+		band_polyline(pts, Color(colors[1], 0.95 * al), 2.5)
+		v.draw_polyline(pts + PackedVector2Array(), Color(lit_tone(colors[1]), 0.5 * al), 1.0)
+	_seal_wall(top, r, 0.0, PI, colors[0], al, true)
+
+
+## A curtain of glow standing on the circle's line from angle a0 to a1: dense at the line, clear at the top, a lit top edge.
+func _seal_wall(top: Vector2, r: float, a0: float, a1: float, color: Color, al: float, near: bool) -> void:
+	var h := SEAL_WALL_H * (1.0 if near else SEAL_WALL_FAR)
+	var lo := Color(color, SEAL_WALL_ALPHA * al * (1.0 if near else SEAL_WALL_FAR))
+	var hi := Color(color, SEAL_WALL_TOP * al)
+	var edge := PackedVector2Array()
+	var prev := Vector2.ZERO
+	for k in SEAL_WALL_SEGS / 2 + 1:
+		var a := lerpf(a0, a1, float(k) / (SEAL_WALL_SEGS / 2))
+		var p := ground(top, Vector2.from_angle(a) * r)
+		edge.append(p - Vector2(0, h))
+		if k > 0:
+			v.draw_polygon(PackedVector2Array([prev, p, p - Vector2(0, h), prev - Vector2(0, h)]), PackedColorArray([lo, lo, hi, hi]))
+		prev = p
+	v.draw_polyline(edge, Color(lit_tone(color), (0.85 if near else 0.45) * al), 2.0 if near else 1.2)
+
+
+## An eye: a ball of bone with an iris and a pupil on the side that faces the camera (`look` shifts them sideways, px).
+func eye(c: Vector2, r: float, colors: Array, al: float, look := 0.0) -> void:
+	if al <= 0.01:
+		return
+	solid_ball(c, r, style().bone, al)
+	var at := c + Vector2(look, r * EYE_LOW)
+	solid_ball(at, r * EYE_IRIS, Color(colors[0], 1.0), al, false)
+	v.draw_circle(at + Vector2(0, r * 0.04), r * EYE_PUPIL, Color(style().ink, al))
+	v.draw_circle(at + light_dir() * r * 0.1, r * EYE_SHINE, Color(style().bone, al))
+
+
+## A star as a thing: a glowing ball with `points` blade rays in a ring parallel to the floor (an ellipse of rays), the
+## far rays drawn before the ball and the near ones after, spinning with `spin`.
+func star_solid(c: Vector2, r: float, points: int, spin: float, colors: Array, al: float) -> void:
+	if al <= 0.01:
+		return
+	var near := []
+	for k in points:
+		var ang := spin + TAU * k / points
+		var tip := c + Vector2(cos(ang) * r * STAR_RAY, sin(ang) * r * STAR_RAY * ArenaView.Y_SCALE)
+		if sin(ang) < 0.0:
+			solid_blade(c, tip, r * STAR_RAY_W, Color(colors[0], 1.0), al * 0.85)
+		else:
+			near.append(tip)
+	solid_ball(c, r * STAR_BALL, Color(colors[0], 1.0).lerp(style().bone, STAR_PALE), al)
+	solid_ball(c + light_dir() * r * 0.08, r * STAR_BALL * 0.45, Color(colors[1], 1.0), al, false)
+	for tip: Vector2 in near:
+		solid_blade(c, tip, r * STAR_RAY_W, Color(colors[0], 1.0), al)
 
 
 # --- Perspective (brief's Perspective section): floor, standing, air ---
@@ -365,7 +524,8 @@ static func life_left(p: ProjectileState) -> float:
 	return clampf(float(p.ticks_left) / maxf(float(p.action.projectile.lifetime), 1.0), 0.0, 1.0)
 
 
-## A small named motif at `c` (screen), `size` px, pointing along `d`, in [glow, core]; `t` animates it.
+## A small named motif at `c` (screen), `size` px, pointing along `d`, in [glow, core]; `t` animates it. Every one is a
+## solid (balls, blades, spikes, slabs, a lathe funnel) with a drop shadow at its ground point.
 ## Kinds: orb, glyph, ink, missile, spark, card, lance, wall, funnel, mote, shard, wasp, page, tome, leaf,
 ## thorn, icicle (the last two stand with their foot at `c`).
 func sp_motif(kind: StringName, c: Vector2, size: float, d: Vector2, colors: Array, al: float, t: int, seed: int) -> void:
@@ -373,7 +533,8 @@ func sp_motif(kind: StringName, c: Vector2, size: float, d: Vector2, colors: Arr
 		return
 	size *= SP_MOTIF_BOOST
 	var ink: Color = style().ink
-	var fill := Color(ink.lerp(colors[0], SP_MOTIF_FILL), al)
+	var fill := Color(ink.lerp(colors[0], SP_MOTIF_FILL), 1.0)
+	var glow := Color(colors[0], 1.0)
 	var side := d.orthogonal()
 	# The floor under it: a standing thorn or icicle casts along the light, the rest drop a shadow.
 	if kind == &"thorn" or kind == &"icicle":
@@ -383,69 +544,72 @@ func sp_motif(kind: StringName, c: Vector2, size: float, d: Vector2, colors: Arr
 	match kind:
 		&"orb":
 			facet(c, size * 1.5, Color(colors[0], 0.25 * al))
-			solid_ball(c, size, fill)
-			facet(c + light_dir() * size * 0.1, size * 0.45, Color(colors[1], al))
+			solid_ball(c, size, fill, al)
+			solid_ball(c + light_dir() * size * 0.1, size * 0.45, Color(colors[1], 1.0), al, false)
 		&"glyph":
-			inked_thick(ngon(c, size, 4, t * 0.15), fill, 3.0)
-			glyph(c, size * 1.1, seed, Color(colors[1], al), al)
+			# A rune tablet: a slab turning on its foot with the glyph on its face.
+			var foot := c + Vector2(0, size * 0.8)
+			solid_box(foot, size * 1.5, size * 0.5, size * 1.6, fill, al, t * 0.15)
+			glyph(c, size * 0.9, seed, Color(colors[1], al), al)
 		&"ink":
-			var pts := PackedVector2Array()
-			for k in 7:
-				pts.append(c + Vector2.from_angle(TAU * k / 7.0) * size * (0.7 + 0.5 * noise(seed, k)))
-			inked_thick(pts, Color(ink.lerp(colors[0], 0.25), al), 3.0)
-			facet(c - d * size * 1.4, size * 0.35, Color(colors[0], al))
-			facet(c - d * size * 2.1 + side * size * 0.3, size * 0.25, Color(colors[0], al))
+			solid_ball(c, size * 0.8, Color(ink.lerp(colors[0], 0.25), 1.0), al)
+			solid_ball(c - d * size * 1.4, size * 0.4, glow, al)
+			solid_ball(c - d * size * 2.1 + side * size * 0.3, size * 0.3, glow, al)
 		&"missile":
-			inked_thick(PackedVector2Array([c + d * size * 1.8, c + side * size * 0.5 - d * size * 0.4, c - d * size * 1.0,
-				c - side * size * 0.5 - d * size * 0.4]), fill, 3.0)
-			facet(c, size * 0.4, Color(colors[1], al))
+			solid_blade(c - d * size * 1.0, c + d * size * 1.8, size * 1.1, fill, al)
+			solid_ball(c - d * size * 0.9, size * 0.45, Color(colors[1], 1.0), al, false)
 		&"spark":
 			bolt(c - d * size * 2.6, c + d * size * 0.4, Color(colors[1], al), 3.0, seed + t / 2)
-			facet(c, size * 0.7, Color(colors[0], al))
+			solid_ball(c, size * 0.7, glow, al)
 		&"card":
-			var x := Vector2.from_angle(t * 0.35) * size
-			var y := Vector2.from_angle(t * 0.35 + PI * 0.5) * size * 1.3
-			inked_thick(PackedVector2Array([c - x - y, c + x - y, c + x + y, c - x + y]), Color(style().bone, al), 2.5)
-			glyph(c, size * 0.9, seed, Color(colors[0], al), al)
+			page(c, size * 2.0, t * 0.35 + seed, colors, al)
 		&"lance":
-			inked_thick(PackedVector2Array([c + d * size * 2.8, c + side * size * 0.45, c - d * size * 1.6, c - side * size * 0.45]), fill, 3.0)
-			v.draw_line(c - d * size * 1.4, c + d * size * 2.4, Color(colors[1], al), 2.0)
+			solid_blade(c - d * size * 1.6, c + d * size * 2.8, size * 0.9, fill, al)
+			v.draw_line(c - d * size * 1.2, c + d * size * 2.2, Color(colors[1], al), 2.0)
 		&"wall":
+			# Three slabs standing in a plane across the way, turned with it.
 			for k in 3:
-				inked_thick(lune(c - d * size * 0.7 * k, size * 1.6, d, 0.22), Color(colors[0].lerp(ink, 0.15 * k), al * (1.0 - 0.3 * k)), 3.0)
+				var foot := c - d * size * 0.7 * k + Vector2(0, size * 0.9)
+				var h := size * (1.7 - 0.2 * k)
+				var local := PackedVector2Array([Vector2(-size * 1.4, 0), Vector2(size * 1.4, 0), Vector2(size * 1.1, -h), Vector2(-size * 1.1, -h)])
+				inked_thick(turned(foot, d, local), Color(colors[0].lerp(ink, 0.15 * k), al * (1.0 - 0.3 * k)), 3.0)
 		&"funnel":
-			inked_thick(PackedVector2Array([c + Vector2(-size * 0.9, -size), c + Vector2(size * 0.9, -size), c + Vector2(0, size * 1.3)]), fill, 3.0)
-			facet(c + Vector2(0, size * 1.3), size * 0.4, Color(colors[1], al))
+			var tip := c + Vector2(0, size * 1.4)
+			solid_lathe(tip, [Vector2(size * 0.12, 0.0), Vector2(size * 0.45, size * 1.1), Vector2(size * 1.0, size * 2.4)], fill, al,
+				Vector2.ZERO, 0.0, true, true)
+			solid_ball(tip, size * 0.35, Color(colors[1], 1.0), al, false)
 		&"mote":
-			inked_thick(PackedVector2Array([c + Vector2(0, -size * 1.5), c + Vector2(size * 0.8, 0), c + Vector2(0, size * 0.7),
-				c + Vector2(-size * 0.8, 0)]), Color(colors[0], al), 3.0)
-			facet(c + Vector2(0, size * 0.1), size * 0.45, Color(colors[1], al))
+			solid_rock(c, size * 0.9, seed, glow.lerp(style().bone, 0.2), al)
+			solid_ball(c + Vector2(0, size * 0.1), size * 0.4, Color(colors[1], 1.0), al, false)
 		&"shard":
-			var rot := t * 0.1 + seed
-			var pts2 := PackedVector2Array()
-			for p: Vector2 in [Vector2(0, -1.4), Vector2(0.7, 0), Vector2(0, 1.4), Vector2(-0.7, 0)]:
-				pts2.append(c + (p * size).rotated(sin(rot) * 0.5))
-			inked_thick(pts2, Color(colors[0].lerp(style().bone, 0.4), al), 2.5)
+			var rot := Vector2.from_angle(t * 0.1 + seed)
+			solid_blade(c - rot * size * 1.4, c + rot * size * 1.4, size * 0.9, colors[0].lerp(style().bone, 0.4), al)
 		&"wasp":
 			var j := Vector2(noise(seed, t / 3) - 0.5, noise(seed, t / 3 + 9) - 0.5) * size * 0.8
 			var b := c + j
 			for s in [-1.0, 1.0]:
-				inked_thick(ngon(b + Vector2(s * size * 0.6, -size * 0.7), size * 0.5, 5, 0.0), Color(style().bone, 0.7 * al), 1.5)
-			inked_thick(ngon(b, size * 0.7, 6, 0.0), Color(colors[1], al), 2.5)
-			v.draw_line(b + Vector2(-size * 0.3, 0), b + Vector2(size * 0.3, 0), Color(ink, al), 2.0)
+				solid_blade(b, b + Vector2(s * size * 1.1, -size * 0.8), size * 0.5, Color(style().bone, 0.75), al)
+			solid_ball(b + Vector2(0, size * 0.4), size * 0.55, Color(colors[1], 1.0), al)
+			solid_ball(b - Vector2(0, size * 0.2), size * 0.42, Color(ink, 1.0), al)
 		&"page":
 			page(c, size * 2.0, t * 0.2 + seed, colors, al)
 		&"tome":
 			book(c, size * 1.3, 0.2 + 0.1 * sin(t * 0.2), colors, al, 3)
 		&"leaf":
-			var ang := t * 0.25 + seed
-			var e := Vector2.from_angle(ang) * size * 1.2
-			var n := Vector2.from_angle(ang + PI * 0.5) * size * 0.45
-			inked_thick(PackedVector2Array([c - e, c - n, c + e, c + n]), Color(colors[0], al), 2.0)
-			v.draw_line(c - e, c + e, Color(colors[1], al), 1.5)
+			page_leaf(c, size, t * 0.25 + seed, colors, al)
 		&"thorn":
-			inked_thick(PackedVector2Array([c + Vector2(-size * 0.4, 0), c + Vector2(size * 0.1, -size * 2.2), c + Vector2(size * 0.4, 0)]), fill, 2.5)
+			solid_spike(c, size * 2.2, size * 0.8, fill, al, size * 0.2)
 		&"icicle":
-			inked_thick(PackedVector2Array([c + Vector2(-size * 0.5, 0), c + Vector2(0, -size * 2.6), c + Vector2(size * 0.5, 0)]),
-				Color(colors[0].lerp(style().bone, 0.45), al), 2.5)
-			v.draw_line(c + Vector2(-size * 0.1, -size * 0.2), c + Vector2(0, -size * 2.0), Color(style().bone, al), 1.5)
+			solid_spike(c, size * 2.6, size * 1.0, colors[0].lerp(style().bone, 0.45), al)
+
+
+## A leaf: a thin pointed slab that tumbles (turned round the vertical, tipped by its own spin).
+func page_leaf(c: Vector2, size: float, spin: float, colors: Array, al: float) -> void:
+	var tip := lerpf(PAGE_TIP_MIN, 1.0, absf(sin(spin * PAGE_TIP_PACE)))
+	var e := Vector2.from_angle(spin) * size * 1.2
+	var n := Vector2.from_angle(spin + PI * 0.5) * size * 0.45
+	var pts := PackedVector2Array()
+	for p: Vector2 in [-e, -n, e, n]:
+		pts.append(c + Vector2(p.x, p.y * tip))
+	thick(pts, Vector2(0, PAGE_EDGE), Color(colors[0], 1.0), al, 2.0)
+	v.draw_line(pts[0], pts[2], Color(colors[1], al), 1.5)
