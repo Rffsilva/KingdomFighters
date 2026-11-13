@@ -17,6 +17,11 @@ const FLASH_R := 48.0
 const PATH_W := 30.0
 const PATH_LEN := 240.0
 const BIRD_SPAN := 120.0
+## Wing span px per unit of the creature kit's size, and the flap (cycles a tick).
+const BIRD_SPAN_PER_SIZE := 92.0
+const BIRD_FLAP := 0.12
+## The falcon rides this far above the arc, clear of the fighters' health bars (px).
+const BIRD_LIFT := 34.0
 const SCYTHE_R := 70.0
 const VOLLEY_LEN := 120.0
 const CUT_LENGTH := 90.0
@@ -148,7 +153,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 			var apex := lob(from, to, 0.5, ARC_HEIGHT) - Vector2(0, 24)
 			drop_shadow(from.lerp(to, 0.5), lob_height(0.5, ARC_HEIGHT) + 24.0, 34.0, al)
 			if kind_of == &"falcon":
-				bird_solid(apex, BIRD_SPAN, d.x if absf(d.x) > 0.1 else 1.0, Color(colors[0], 1.0), Color(colors[1], 1.0), al, sin(t * 0.5))
+				StageCreatures.bird(self, apex - Vector2(0, BIRD_LIFT), from.lerp(to, 0.5), d.x if absf(d.x) > 0.1 else 1.0, BIRD_SPAN / BIRD_SPAN_PER_SIZE, &"falcon",
+					Color(colors[0], 1.0), al, float(t) * BIRD_FLAP)
 			elif kind_of == &"pole":
 				var plant := from.lerp(to, 0.5)
 				rod(plant, apex, Color(style().wood_light, al), 9.0)

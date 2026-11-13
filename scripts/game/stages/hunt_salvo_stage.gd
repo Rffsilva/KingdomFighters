@@ -35,6 +35,10 @@ const WOLF := 50.0
 const PAWS := 10
 ## The wolves' body scale (x the size): the howler and the runners.
 const HOWL_BODY := 0.9
+## The creature kit's size per old wolf unit, the howler's feet below its centre (share of its size) and the stride (cycles a tick).
+const CREATURE_PER_PX := 1.45
+const HOWL_FOOT := 0.5
+const WOLF_STRIDE := 0.09
 const RUN_BODY := 1.1
 ## Hail of Knives: knives in the fan, its spread (radians), a knife's length.
 const FAN_KNIVES := 7
@@ -255,13 +259,14 @@ func _howl(c: Vector2, s: float, colors: Array, al: float) -> void:
 	if al <= 0.01:
 		return
 	drop_shadow(c + Vector2(0, OVER_HEAD + 50.0), OVER_HEAD + 50.0, s, al)
-	wolf_solid(c, s * HOWL_BODY, 1.0, Color(colors[0], 1.0), colors[1], al, 0.0, 1.0)
+	StageCreatures.quadruped(self, c + Vector2(0, s * HOWL_FOOT), 1.0, s * HOWL_BODY / StageCreatures.FIGHTER_H * CREATURE_PER_PX,
+		&"wolf", Color(colors[0], 1.0), al, 0.0)
 
 
 func _wolf_head(c: Vector2, dir: Vector2, s: float, colors: Array, al: float) -> void:
 	var dx := 1.0 if dir.x >= 0.0 else -1.0
-	var stride := sin(float(tick()) * 0.6) * s * 0.2
-	wolf_solid(c, s * RUN_BODY, dx, Color(colors[0], 1.0), colors[1], al, stride)
+	StageCreatures.quadruped(self, c + _lift(), dx, s * RUN_BODY / StageCreatures.FIGHTER_H * CREATURE_PER_PX, &"wolf",
+		Color(colors[0], 1.0), al, float(tick()) * WOLF_STRIDE)
 
 
 # --- Hail of Knives ---

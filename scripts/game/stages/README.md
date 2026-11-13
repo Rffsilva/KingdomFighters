@@ -119,6 +119,22 @@ or emblem (shield, book, skull, heart, wing) -> `inked_thick`, plus a `drop_shad
 The shared helpers already use the kit: `facet` (opaque is a ball), `ring`, `reach_ring`, `star`, `knife`, `shards`,
 `stand(foot, drawer, height)` and `contact_shadow(foot, r, al, height)` (cast along the light), and each group's parts file.
 
+## Creature kit (round 3, 2026-11-13)
+
+Every Skill that summons an animal draws it through `stage_creatures.gd` (`StageCreatures`, static helpers; the stage
+`s` is the first argument, `self` from inside a stage). Low-poly toy animals: lit top plane, mid side, shaded belly, ink,
+a cast shadow, 10 to 20 polygons each. `size` is the length in fighter heights (`FIGHTER_H` = 64 px; 0.6 to 3 reads well),
+`facing` a sign, `stride_t` / `flap_t` a phase in cycles (pass `tick() * rate`). Tones come from the base colour.
+
+| Call | Kinds |
+|---|---|
+| `quadruped(s, foot, facing, size, kind, base_color, alpha, stride_t)` | wolf hound boar bull lion bear stag fox ram; `foot` is the floor point under the body |
+| `bird(s, pos, ground, facing, size, kind, base_color, alpha, flap_t)` | falcon raven eagle owl crane phoenix; `pos` the body in the air, `ground` the floor under it (shadow shrinks with height) |
+| `serpent(s, points, width, kind, base_color, alpha)` | snake wyrm dragon; `points` tail first, head last, `width` the thickest body px; far loops behind, near in front |
+
+Check a change with `tools/creature_sheet.gd` (every kind, two sizes, both facings, under xvfb). Keep creatures off the
+health bars above the fighters' heads: stand them on the floor or lift them clear of `ArenaView.RIG.shoulder_height` + the bar.
+
 ## The rules
 
 - **View only.** The sim, hitboxes, damage, frame data and gameplay `.tres` never change. Online and rollback
