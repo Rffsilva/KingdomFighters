@@ -173,6 +173,34 @@ func _test_screens() -> void:
 	_check(column.text == "Appearance", "up from the second slot keeps the column (Appearance)")
 	_walks("Kingdom slots", screen, first)
 	screen.queue_free()
+	# The Duel Pit's challenge card: pick a player, or answer a challenge.
+	var card := DuelChallengeCard.new()
+	root.add_child(card)
+	await process_frame
+	var one := CharacterSheet.new()
+	one.name = "Ana"
+	one.start_as(load("res://data/archetypes/barbarian.tres"))
+	var two := CharacterSheet.new()
+	two.name = "Bo"
+	two.start_as(load("res://data/archetypes/barbarian.tres"))
+	card.open_pick([{"id": 1, "sheet": one}, {"id": 2, "sheet": two}])
+	await process_frame
+	await process_frame
+	var pick_first := root.gui_get_focus_owner() as Button
+	_check(pick_first != null and card.buttons.size() == 3 and pick_first == card.buttons[0], "the challenge card focuses the first player")
+	_check(_step(nav, "ui_down") == card.buttons[1] and _step(nav, "ui_down") == card.buttons[2], "down walks the players, then Close")
+	_walks("Challenge card, pick", card._panel, pick_first)
+	card.open_challenge(1, one)
+	await process_frame
+	await process_frame
+	var accept := root.gui_get_focus_owner() as Button
+	_check(accept != null and accept.text == "Accept" and _step(nav, "ui_down").text == "Decline", "a challenge focuses Accept, down is Decline")
+	_walks("Challenge card, answer", card._panel, accept)
+	var answers := []
+	card.answered.connect(func(from: int, ok: bool): answers.append([from, ok]))
+	card.buttons[1].pressed.emit()
+	_check(answers == [[1, false]] and not card.is_open(), "Decline answers no")
+	card.queue_free()
 	await process_frame
 
 	# The character creator: the steps' tiles in fixed columns.

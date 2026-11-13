@@ -28,6 +28,8 @@ var duel: Duel
 ## The duel under way that this player isn't in, played from the duelists'
 ## inputs, and whether they sit in the stands to watch it.
 var watcher: DuelWatcher
+## The Pit Marshal's challenge card: pick a player in the yard, or answer a challenge.
+var challenge_card: DuelChallengeCard
 var watching := false
 ## In a Kingdom's room (signed in with an account).
 var account_room := false
@@ -67,6 +69,13 @@ func _ready() -> void:
 	link.spawn = LAYOUT.spawn * CombatSim.UNITS_PER_PX
 	link.hall = LAYOUT.hall
 	link.arena_yard = LAYOUT.yard_rect(LAYOUT.arena_door_x)
+	link.pit_yard = LAYOUT.yard_rect(LAYOUT.duel_pit_door_x)
+	challenge_card = DuelChallengeCard.new()
+	add_child(challenge_card)
+	challenge_card.picked.connect(func(id: int): link.challenge(id); _say("You challenged %s." % _name_of(id)))
+	challenge_card.answered.connect(func(from: int, accept: bool): link.answer_challenge(from, accept))
+	link.challenged.connect(_on_challenged)
+	link.challenge_answered.connect(_on_challenge_answered)
 	link.world_yard = LAYOUT.open_world_spot
 	link.siege_yard = LAYOUT.marshal_yard()
 	desk = WardenDesk.new()
@@ -156,6 +165,9 @@ func use_spot(id: StringName) -> void:
 		return
 	if CourtyardLayout.duel_mark_of(id) >= 0:
 		_use_mark(CourtyardLayout.duel_mark_of(id))
+		return
+	if id == &"duel_pit":
+		_open_challenge_card()
 		return
 	if id == &"arena":
 		_open_desk()
@@ -516,7 +528,7 @@ func _on_lesson(level: int) -> void:
 
 ## The room goes on behind the Helper's menu.
 func _menu_up() -> bool:
-	return super._menu_up() or helper.is_open()
+	return super._menu_up() or helper.is_open() or (challenge_card != null and challenge_card.is_open())
 
 
 func _on_helper_closed() -> void:
@@ -538,6 +550,31 @@ func _visit_trainer() -> void:
 
 
 # --- Duels ---
+
+## The Pit Marshal: pick a player standing in the yard to challenge.
+func _open_challenge_card() -> void:
+	if link.dueling():
+		_say("A duel is under way.")
+		return
+	var entries: Array = []
+	for id in link.players_in_pit():
+		entries.append({"id": id, "sheet": link.remotes[id].sheet})
+	challenge_card.open_pick(entries)
+
+
+## Someone challenged this player: the card shows their banner (a duel under way, or a card already open, declines).
+func _on_challenged(from: int) -> void:
+	if link.dueling() or duel != null or not link.remotes.has(from) or challenge_card.is_open():
+		link.answer_challenge(from, false)
+		return
+	SoundPlayer.window_opened()
+	challenge_card.open_challenge(from, link.remotes[from].sheet)
+
+
+func _on_challenge_answered(id: int, result: int) -> void:
+	var who := _name_of(id)
+	_say("%s declined the duel." % who if result == WorldLink.CHALLENGE_DECLINED else "%s is not in the yard any more." % who)
+
 
 func _name_of(id: int) -> String:
 	if id == link.my_id:

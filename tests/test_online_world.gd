@@ -399,6 +399,48 @@ func _yard_duel(net: Net, yard, guest: Player) -> void:
 	tick.call(10, true)
 	_check(yard.duel == null, "and giving up ends it")
 	_check(yard.link != null and not yard.link._over, "the room stays open")
+	# The Pit Marshal's challenge: pick a player in the yard, they accept, and the ordinary duel starts.
+	var gid: int = guest.link.my_id
+	yard.link.pit_yard = LAYOUT.yard_rect(LAYOUT.duel_pit_door_x)
+	yard.sim.fighters[0].pos = LAYOUT.pit_marks[0] * CombatSim.UNITS_PER_PX
+	tick.call(3)
+	yard._use_cooldown = 0
+	yard.use_spot(&"duel_pit")
+	_check(yard.challenge_card.is_open() and yard.link.players_in_pit().is_empty(), "the Marshal's card opens (nobody else is in the yard yet)")
+	yard.challenge_card.close()
+	guest.fighter().pos = LAYOUT.pit_marks[1] * CombatSim.UNITS_PER_PX
+	guest.world.step(SimInput.new())
+	tick.call(10)
+	_check(yard.link.players_in_pit().size() == 1 and yard.link.players_in_pit()[0] == gid, "the other player standing in the yard is listed")
+	var got := {"challenged": -1, "answers": []}
+	guest.link.challenged.connect(func(from: int): got.challenged = from)
+	guest.link.challenge_answered.connect(func(id: int, result: int): got.answers.append([id, result]))
+	yard.use_spot(&"duel_pit")
+	_check(yard.challenge_card.is_open() and yard._menu_up(), "the card lists them and the courtyard waits")
+	yard.challenge_card._opened = 0
+	yard.challenge_card.buttons[0].pressed.emit()
+	tick.call(5)
+	_check(got.challenged == 0, "the other player is challenged")
+	guest.link.answer_challenge(0, false)
+	tick.call(5)
+	_check(yard.duel == null and not yard.link.dueling(), "a decline starts no duel")
+	guest.link.challenge(0)
+	tick.call(5)
+	_check(yard.challenge_card.is_open() and yard.challenge_card.challenger == gid, "a challenge to the host shows the card with the challenger")
+	yard.challenge_card._opened = 0
+	yard.challenge_card.buttons[0].pressed.emit()
+	tick.call(5)
+	_check(yard.duel != null and guest.duel != null, "accepting starts the dueling ground's duel")
+	yard._back()
+	tick.call(10, true)
+	# Not in the yard: no challenge.
+	guest.fighter().pos = LAYOUT.spawn * CombatSim.UNITS_PER_PX
+	tick.call(5)
+	yard.sim.fighters[0].pos = LAYOUT.pit_marks[0] * CombatSim.UNITS_PER_PX
+	tick.call(3)
+	guest.link.challenge(0)
+	tick.call(5)
+	_check(not yard.challenge_card.is_open() or yard.challenge_card.challenger < 0, "a player outside the yard cannot challenge")
 
 
 ## The online courtyard's side of watching: a seat in the stands shows the
