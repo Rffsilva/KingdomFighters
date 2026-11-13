@@ -390,3 +390,159 @@ func tongue(base: Vector2, h: float, w: float, colors: Array, al: float, seed: i
 			inked(pts, Color(colors[0], 0.9 * al), 2.5)
 		else:
 			v.draw_colored_polygon(pts, Color(colors[1], 0.9 * al))
+
+
+# --- Small emblems for the Specials (faith_sp_*; 2026-11-13): quick, bold, a fighter's size or less ---
+
+## A heart of `r` radius inked in the glow with a core heart inside.
+func heart(c: Vector2, r: float, colors: Array, al: float) -> void:
+	if al <= 0.01 or r <= 0.5:
+		return
+	var pts := PackedVector2Array()
+	for k in 20:
+		var t := TAU * k / 20.0
+		var x := 16.0 * pow(sin(t), 3.0)
+		var y := -(13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t))
+		pts.append(c + Vector2(x, y) * r / 16.0)
+	inked(pts, Color(colors[0], al), 3.0)
+	var inner := PackedVector2Array()
+	for p in pts:
+		inner.append(c + (p - c) * 0.5 + Vector2(0, -r * 0.05))
+	v.draw_colored_polygon(inner, Color(colors[1], 0.9 * al))
+
+
+## A kite shield `h` tall with a cross on it.
+func shield(c: Vector2, h: float, colors: Array, al: float) -> void:
+	if al <= 0.01 or h <= 1.0:
+		return
+	var w := h * 0.36
+	var pts := PackedVector2Array([c + Vector2(-w, -h * 0.5), c + Vector2(w, -h * 0.5), c + Vector2(w, -h * 0.05),
+		c + Vector2(w * 0.55, h * 0.3), c + Vector2(0, h * 0.5), c + Vector2(-w * 0.55, h * 0.3), c + Vector2(-w, -h * 0.05)])
+	inked(pts, Color(colors[0], al), 3.0)
+	v.draw_line(c + Vector2(0, -h * 0.38), c + Vector2(0, h * 0.34), Color(colors[1], al), maxf(2.0, h * 0.09))
+	v.draw_line(c + Vector2(-w * 0.6, -h * 0.12), c + Vector2(w * 0.6, -h * 0.12), Color(colors[1], al), maxf(2.0, h * 0.09))
+
+
+## An open book `w` wide; `open` 0..1 spreads its covers. Pages in bone, a ribbon in the core colour.
+func book(c: Vector2, w: float, colors: Array, al: float, open := 1.0) -> void:
+	if al <= 0.01 or w <= 1.0:
+		return
+	var half := w * 0.5 * clampf(open, 0.15, 1.0)
+	var h := w * 0.38
+	for side in [-1.0, 1.0]:
+		var pts := PackedVector2Array([c, c + Vector2(side * half, -h * 0.35), c + Vector2(side * half, h * 0.45), c + Vector2(0, h * 0.7)])
+		inked(pts, Color(ArenaView.STYLE.bone, al), 2.5)
+		v.draw_line(c + Vector2(side * half * 0.15, -h * 0.05), c + Vector2(side * half * 0.85, -h * 0.18), Color(colors[0], 0.8 * al), 2.0)
+		v.draw_line(c + Vector2(side * half * 0.15, h * 0.2), c + Vector2(side * half * 0.85, h * 0.1), Color(colors[0], 0.8 * al), 2.0)
+	v.draw_line(c, c + Vector2(0, h * 0.7), Color(colors[1], al), 3.0)
+
+
+## A bell `h` tall hanging from `c` (its top), swung `swing` radians; a clapper, a lip.
+func bell(c: Vector2, h: float, colors: Array, al: float, swing := 0.0) -> void:
+	if al <= 0.01 or h <= 1.0:
+		return
+	var s := sin(swing)
+	var w := h * 0.42
+	var cos_s := cos(swing)
+	var pts := PackedVector2Array()
+	for k in 11:
+		var u := float(k) / 10.0
+		var half := w * (0.28 + 0.45 * sin(clampf(u * 1.6, 0.0, 1.0) * PI * 0.5) + 0.27 * pow(u, 4.0))
+		pts.append(Vector2(-half, h * u))
+	for k in range(10, -1, -1):
+		var u := float(k) / 10.0
+		var half := w * (0.28 + 0.45 * sin(clampf(u * 1.6, 0.0, 1.0) * PI * 0.5) + 0.27 * pow(u, 4.0))
+		pts.append(Vector2(half, h * u))
+	var out := PackedVector2Array()
+	for p in pts:
+		out.append(c + Vector2(p.x * cos_s - p.y * s * 0.6, p.y * cos_s + p.x * s * 0.2))
+	inked(out, Color(colors[0], al), 3.0)
+	var lip := c + Vector2(-s * h * 0.6, h * cos_s)
+	v.draw_line(lip + Vector2(-w, 0), lip + Vector2(w, 0), Color(colors[1], al), 4.0)
+	v.draw_line(c + Vector2(-w * 0.35, h * 0.2), c + Vector2(-w * 0.45, h * 0.8), Color(colors[1], 0.7 * al), 3.0)
+	v._facet(lip + Vector2(0, h * 0.12), h * 0.1, Color(colors[1], al))
+
+
+## A feather of `length` from `c` along `ang`: an inked blade with a core quill.
+func feather(c: Vector2, length: float, ang: float, colors: Array, al: float) -> void:
+	if al <= 0.01 or length <= 1.0:
+		return
+	var d := Vector2.from_angle(ang)
+	var o := d.orthogonal() * length * 0.16
+	var tip := c + d * length
+	inked(PackedVector2Array([c, c + d * length * 0.45 + o, tip, c + d * length * 0.45 - o]), Color(colors[0], 0.95 * al), 2.0)
+	v.draw_line(c, tip, Color(colors[1], al), 1.5)
+
+
+## A music note `s` tall (a head, a stem, a flag).
+func note(c: Vector2, s: float, colors: Array, al: float) -> void:
+	if al <= 0.01:
+		return
+	v._facet(c, s * 0.2, Color(ArenaView.STYLE.ink, al))
+	v._facet(c, s * 0.14, Color(colors[1], al))
+	var top := c + Vector2(s * 0.16, -s)
+	band_line(c + Vector2(s * 0.16, 0), top, Color(colors[0], al), 2.5, 2.0)
+	band_line(top, top + Vector2(s * 0.35, s * 0.3), Color(colors[0], al), 2.5, 2.0)
+
+
+## An open hand (palm and four fingers) `s` tall pointing along `ang` (a shove, a clap).
+func palm(c: Vector2, s: float, ang: float, colors: Array, al: float) -> void:
+	if al <= 0.01 or s <= 1.0:
+		return
+	var d := Vector2.from_angle(ang)
+	var o := d.orthogonal()
+	var base := PackedVector2Array([c - d * s * 0.3 + o * s * 0.28, c + d * s * 0.1 + o * s * 0.3,
+		c + d * s * 0.1 - o * s * 0.3, c - d * s * 0.3 - o * s * 0.28])
+	inked(base, Color(colors[0], al), 2.5)
+	for k in 4:
+		var side := (float(k) - 1.5) * s * 0.17
+		var len := s * (0.55 if k == 1 or k == 2 else 0.45)
+		var f0 := c + d * s * 0.08 + o * side
+		inked(PackedVector2Array([f0 + o * s * 0.07, f0 + d * len + o * s * 0.05, f0 + d * len - o * s * 0.05, f0 - o * s * 0.07]),
+			Color(colors[0], al), 2.0)
+	v._facet(c - d * s * 0.05, s * 0.12, Color(colors[1], al))
+
+
+## A lotus of `r` radius opened `open` 0..1: petals fanned up from `c`.
+func lotus(c: Vector2, r: float, colors: Array, al: float, open := 1.0) -> void:
+	if al <= 0.01 or r <= 1.0:
+		return
+	for k in 7:
+		var u := float(k) / 6.0 - 0.5
+		var ang := -PI * 0.5 + u * PI * 0.9 * clampf(open, 0.2, 1.0)
+		feather(c, r * (1.0 - 0.35 * absf(u)), ang, colors, al)
+
+
+## A wavering wisp of smoke or incense rising from `base`, `h` tall.
+func wisp(base: Vector2, h: float, colors: Array, al: float, seed: int) -> void:
+	if al <= 0.01 or h <= 1.0:
+		return
+	var pts := PackedVector2Array()
+	for k in 7:
+		var u := float(k) / 6.0
+		pts.append(base + Vector2(sin(tick() * 0.12 + seed * 1.3 + u * 4.0) * 7.0 * u, -h * u))
+	band_polyline(pts, Color(colors[1], 0.7 * al), 3.0, 2.0, 0.4)
+
+
+## A burst of `n` small spikes round `c` from `r0` to `r1` (screen space).
+func spikes(c: Vector2, r0: float, r1: float, n: int, colors: Array, al: float, turn := 0.0) -> void:
+	for k in n:
+		var d := Vector2.from_angle(turn + TAU * k / n)
+		band_line(c + d * r0, c + d * r1, Color(colors[1], al), 3.0, 2.0)
+
+
+## The run's ground strike (a Special's pillar, bell, rune or fire that lands on one spot): the spot is
+## tracked through the startup and then kept; its age counts from the head's startup (not from the live
+## projectile, which a short strike may have left between two frames). One {foot (screen), r (the
+## projectile's radius px), age (ticks since it landed, -1 before), life (its lifetime), id, k, warn (0 once
+## landed, else 0..1 through the startup)}; none for a Skill without a projectile.
+func ground_strikes(run: Dictionary) -> Array:
+	var head: ActionData = run.head
+	if head == null or head.projectile == null:
+		return []
+	var me := int(run.get("me", -1))
+	var f: FighterState = v.sim.fighters[me] if me >= 0 and me < v.sim.fighters.size() else null
+	var foot := track_spot(run, f)
+	var age := since_peak(run)
+	return [{"foot": foot, "r": float(head.projectile.radius), "age": age if age >= 0 else -1,
+		"life": head.projectile.lifetime, "id": head.id, "k": 0, "warn": startup_share(run) if age < 0 else 0.0}]
