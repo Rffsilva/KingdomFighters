@@ -18,7 +18,7 @@ const GATHER_RING := 0.4
 const FALLBACK_REACH := 60.0
 ## The bell: height of its lip over the caster's feet, its lip radius and the profile of its wall as shares of a
 ## unit bell (radius share of the lip radius, height share of the bell's height), its height, the crown loop.
-const LIP_HEIGHT := 118.0
+const LIP_HEIGHT := 170.0
 const BELL_H := 58.0
 const BELL_R := 36.0
 const PROFILE := [Vector2(1.0, 0.0), Vector2(0.94, 0.04), Vector2(0.72, 0.1), Vector2(0.58, 0.2), Vector2(0.52, 0.32),
@@ -30,7 +30,7 @@ const LOOP_RY := 10.0
 const LOOP_RISE := 9.0
 const LOOP_W := 3.5
 ## The bell's colour: the glow pushed toward ink by this much so the lit side can climb above it.
-const BELL_DEEP := 0.3
+const BELL_DEEP := 0.0
 ## The swing: peak angle (radians), its pace (per tick), how fast it dies after the peak (ticks), the mouth's
 ## opening swing, the clapper's lag and how far it hangs under the lip, its size.
 const SWING := 0.34
@@ -45,7 +45,7 @@ const CLAPPER_THROW := 9.0
 const DROP_SIZE := 62.0
 const DROP_ALPHA := 1.6
 ## The height the shadow is cast for (a hung bell's shadow stays readable: less than its real height).
-const SHADOW_HEIGHT := 40.0
+const SHADOW_HEIGHT := 80.0
 ## The sound waves: how many follow the lead and how far behind (share of the lead's radius), their band
 ## width, their height, how their height falls as they travel.
 const ECHOES := 2
@@ -136,7 +136,8 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	var sw := _swing(run)
 	var phase := sw / SWING if SWING > 0.0 else 0.0
 	var open := OPEN_SWING * clampf(phase, -1.0, 1.0)
-	var base := Color(colors[0], 1.0).lerp(style().ink, BELL_DEEP)
+	var glow: Color = colors[0]
+	var base := Color.from_hsv(glow.h, minf(glow.s * BELL_SAT, 1.0), glow.v).lerp(style().ink, BELL_DEEP)
 	var top_h := lip_h + bh
 	# The crown stays where it hangs; the lip swings under it.
 	var lip_c := c + Vector2(sin(sw) * bh, 0.0)

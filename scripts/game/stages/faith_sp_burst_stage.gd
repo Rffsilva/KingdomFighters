@@ -16,7 +16,7 @@ const GATHER_RING := 0.4
 const FALLBACK_REACH := 60.0
 ## Emblems: size, height over the feet.
 const EMBLEM := 66.0
-const HANG := 112.0
+const HANG := 160.0
 ## Glyph pieces: rays, arrows, runes, chains.
 const RAYS := 8
 const ARROWS := 8
@@ -30,6 +30,14 @@ const STAR_SIZE := 51.0
 ## Planted sword.
 const SWORD_LENGTH := 105.0
 const SWORD_AHEAD := 26.0
+## Where emblems hang: the bell's lip over the feet, the drop shadow's width (share of the emblem), the cross's spin
+## per tick, the temple log's height, its rope length (share of the emblem) and how dark it is.
+const BELL_LIP := 150.0
+const SHADOW_SIZE := 0.9
+const CROSS_TURN := 0.03
+const LOG_HEIGHT := 70.0
+const LOG_ROPE := 0.8
+const LOG_DARK := 0.25
 
 ## Per Special: form, and how big its emblem is next to the usual.
 const VARIANTS := {
@@ -90,7 +98,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 	var fade := _fade(run)
 	if u < 0.0:
 		var g := gather(run)
-		floor_arc(c, r * GATHER_RING * g, 0.0, TAU, Color(colors[1], 0.6 * al * g), 2.0, 2.0)
+		floor_ring(c, r * GATHER_RING * g, colors, al * g * 0.8, 3.0)
 		wash(c, r * GATHER_RING * g, Color(colors[0], 0.2 * al * g))
 		return
 	var a := al * fade
@@ -118,22 +126,22 @@ func floor_layer(run: Dictionary, al: float) -> void:
 				floor_poly(c, PackedVector2Array([tip, base + d.orthogonal() * 12.0, base * 0.9, base - d.orthogonal() * 12.0]),
 					Color(colors[0], 0.6 * a), 2.5)
 		&"hush":
-			floor_arc(c, r * 0.6 * u, 0.0, TAU, Color(colors[1], 0.9 * a), 3.0)
+			floor_ring(c, r * 0.6 * u, colors, a, 3.0)
 			var d := Vector2(1, -1).normalized()
-			band_line(ground(c, -d * r * 0.8 * u), ground(c, d * r * 0.8 * u), Color(colors[1], a), 6.0)
-			floor_arc(c, r * 0.3 * (1.0 - 0.5 * u) + r * 0.2, 0.0, TAU, Color(colors[0], 0.5 * a), 2.0)
+			floor_crack(PackedVector2Array([ground(c, -d * r * 0.8 * u), ground(c, d * r * 0.8 * u)]), 7.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), a, 0.6)
+			floor_ring(c, r * 0.3 * (1.0 - 0.5 * u) + r * 0.2, colors, a * 0.6, 2.0)
 		&"runes":
 			for k in RUNES:
 				var ang := TAU * k / RUNES + tick() * 0.01
 				var at := ground(c, Vector2.from_angle(ang) * r * 0.78 * u)
 				var s := 12.0 * (1.0 + 0.3 * sin(tick() * 0.3 + k))
-				band_polyline(PackedVector2Array([at + Vector2(-s, s * 0.3), at + Vector2(0, -s * 0.4), at + Vector2(s, s * 0.3), at + Vector2(0, s * 0.5), at + Vector2(-s, s * 0.3)]),
-					Color(colors[1], a), 3.0)
+				floor_crack(PackedVector2Array([at + Vector2(-s, s * 0.3), at + Vector2(0, -s * 0.4), at + Vector2(s, s * 0.3), at + Vector2(0, s * 0.5), at + Vector2(-s, s * 0.3)]),
+					4.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), a, 0.6)
 		&"wings", &"flamewings":
-			floor_arc(c, r * 0.55 * u, 0.0, TAU, Color(colors[1], 0.7 * a), 2.0, 2.0)
+			floor_ring(c, r * 0.55 * u, colors, a * 0.7, 2.0)
 		&"sword":
-			floor_arc(c, r * 0.8 * u, 0.0, TAU, Color(colors[1], 0.8 * a), 3.0)
-			floor_arc(c, r * 0.62 * u, 0.0, TAU, Color(colors[0], 0.6 * a), 3.0)
+			floor_ring(c, r * 0.8 * u, colors, a, 3.0)
+			floor_ring(c, r * 0.62 * u, colors, a * 0.7, 3.0)
 		&"star":
 			var pts := PackedVector2Array()
 			for k in 10:
@@ -163,46 +171,67 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	var s := EMBLEM * _big(run) * (0.5 + 0.5 * ease_out(g))
 	var at := c - Vector2(0, HANG)
 	var r := _reach(run)
-	shadow(c + Vector2(0, -2), 14.0 * life, a * 0.8)
+	var pulse := sin(tick() * 0.45)
+	# Emblems hang over the caster: a drop shadow on the floor under each (the wings, sword, star, chains and
+	# the temple bell cast their own).
+	if form in [&"rays", &"sun", &"heart", &"arrows", &"hush", &"runes", &"bell"]:
+		drop_shadow(c, HANG, s * SHADOW_SIZE, a)
+	else:
+		shadow(c + Vector2(0, -2), 14.0 * life, a * 0.8)
 	match form:
 		&"rays":
-			cross(at, s * 1.3, colors, a)
+			cross(at, s * 1.3, colors, a, tick() * CROSS_TURN)
 		&"sun":
 			sun(at, s * 0.5, 12, 1.8, colors, a, tick() * 0.04)
 		&"heart":
-			heart(at + Vector2(0, 34.0), s * (0.6 + 0.12 * sin(tick() * 0.45)), colors, a)
+			heart(at + Vector2(0, 34.0), s * (0.6 + 0.12 * pulse), colors, a)
 		&"arrows":
-			palm(at + Vector2(0, 44.0), s * 1.1, -PI * 0.5 + 0.0, colors, a)
+			palm(at + Vector2(0, 44.0), s * 1.1, -PI * 0.5, colors, a)
 		&"hush":
 			halo(at + Vector2(0, 30.0), s * 0.5, colors, a, 0.35, 3.0)
-			band_line(at + Vector2(-s * 0.3, 30.0), at + Vector2(s * 0.3, 30.0), Color(colors[1], a), 5.0)
+			solid_box(at + Vector2(0, 34.0), s * 0.7, 7.0, 7.0, Color(colors[1], 1.0), a)
 		&"runes":
-			cross(at, s, colors, a, tick() * 0.0, 1.0, 0.4)
+			cross(at, s, colors, a, tick() * CROSS_TURN, 1.0, 0.4)
 		&"wings", &"flamewings":
-			_wings(c, s, form == &"flamewings", colors, a, g, u)
+			_wings(run, c, s, form == &"flamewings", colors, a, g, u)
 		&"sword":
 			_sword(run, c, colors, a)
 		&"star":
 			_star(run, c, colors, al, u, g)
 		&"bell":
 			var swing := 0.35 * sin(tick() * 0.5) * (1.0 if u >= 0.0 else g)
-			bell(at - Vector2(0, 16.0), s * 0.9, colors, a, swing)
+			var bh := s * 0.9
+			bell(c - Vector2(0, BELL_LIP + bh), bh, colors, a, swing)
 		&"temple":
-			var strike := ease_out(g) if u < 0.0 else 1.0
-			bell(at - Vector2(0, 12.0), s * 0.75, colors, a, 0.0)
-			var log_x := lerpf(-s * 1.6, -s * 0.5, strike)
-			band_line(at + Vector2(log_x - s * 0.6, s * 0.5), at + Vector2(log_x + s * 0.5, s * 0.5), Color(colors[0], a), 9.0)
-			band_line(at + Vector2(log_x - s * 0.1, s * 0.5), at + Vector2(log_x - s * 0.1, -s * 0.45), Color(colors[1], a), 2.0, 1.0, 0.5)
+			_temple(c, s, colors, a, g, u)
 		&"chains":
 			for k in 3:
 				chain(at + Vector2(-s * 0.5, 40.0 - 22.0 * k), at + Vector2(s * 0.5, 40.0 - 22.0 * k), colors, a, 4, 8.0)
 
 
-func _wings(c: Vector2, s: float, fire: bool, colors: Array, a: float, g: float, u: float) -> void:
+## The temple bell, hung high, and its striker log swung against it on two ropes.
+func _temple(c: Vector2, s: float, colors: Array, a: float, g: float, u: float) -> void:
+	var strike := ease_out(g) if u < 0.0 else 1.0
+	var bh := s * 0.75
+	var crown := c - Vector2(0, BELL_LIP + bh)
+	drop_shadow(c, BELL_LIP, bh * 1.2, a)
+	var log_x := lerpf(-s * 1.6, -s * 0.5, strike)
+	var log_h := LOG_HEIGHT
+	var log_at := c + Vector2(log_x, -log_h)
+	drop_shadow(c + Vector2(log_x, 0.0), log_h, s * 0.5, a)
+	for end in [-1.0, 1.0]:
+		solid_post(log_at + Vector2(end * s * 0.4, -s * LOG_ROPE), s * LOG_ROPE, 2.5, Color(style().bone, 1.0), a)
+	solid_box(log_at, s * 1.1, s * 0.3, s * 0.3, Color(colors[0], 1.0).lerp(style().ink, LOG_DARK), a, 0.0)
+	bell(crown, bh, colors, a, 0.0)
+
+
+func _wings(run: Dictionary, c: Vector2, _s: float, fire: bool, colors: Array, a: float, g: float, u: float) -> void:
 	var open := ease_out(g) if u < 0.0 else 1.0
 	var root := c - Vector2(0, 54.0)
+	var dir := screen_dir(int(run.facing))
+	drop_shadow(c, 54.0, WING_SPAN * 0.6, a)
 	for side in [-1.0, 1.0]:
-		wing(root, side, WING_SPAN * (0.6 + 0.4 * open), open, 0.1 * sin(tick() * 0.3), colors, a, 6)
+		wing(root, side, WING_SPAN * (0.6 + 0.4 * open), open, 0.1 * sin(tick() * 0.3), colors, a, 6, dir)
 	if fire:
 		for k in count(FLAMES):
 			var d := (float(k) / FLAMES - 0.5) * 2.0
@@ -213,18 +242,25 @@ func _sword(run: Dictionary, c: Vector2, colors: Array, a: float) -> void:
 	var foot := c + screen_dir(int(run.facing)) * SWORD_AHEAD
 	var drop := ease_in(clampf(gather(run) * 1.5, 0.0, 1.0))
 	var top := foot - Vector2(0, SWORD_LENGTH * drop)
+	var guard := top + Vector2(0, 14.0 * drop)
 	contact_shadow(foot, 12.0, a)
-	band_line(foot, top, Color(ArenaView.STYLE.bone, a), 7.0, 3.0)
-	band_line(top + Vector2(-16, 14.0 * drop), top + Vector2(16, 14.0 * drop), Color(colors[0], a), 6.0)
+	cast(foot, 9.0, SWORD_LENGTH * drop, a)
+	solid_blade(guard, foot, 15.0, Color(style().bone, 1.0), a)
+	solid_box(guard + Vector2(0, 3.0), 36.0, 9.0, 8.0, Color(colors[0], 1.0), a)
+	solid_post(guard - Vector2(0, 4.0), 18.0, 6.0, Color(colors[1], 1.0), a)
+	solid_ball(top - Vector2(0, 16.0), 6.0, Color(colors[0], 1.0), a)
 	if (run.action as ActionData).id != (run.head as ActionData).id:
-		# The answer: a crash of light across the front.
+		# The answer: a crash of light across the front, a turned plane in the facing.
 		var d := screen_dir(int(run.facing))
-		inked(lune(c + d * 30.0 - Vector2(0, 30.0), 56.0, d, 0.3), Color(colors[1], 0.8 * a), 3.0)
+		inked_thick(lune(c + d * 30.0 - Vector2(0, 30.0), 56.0, d, 0.3), Color(colors[1], 0.8 * a), 3.0)
 
 
 func _star(run: Dictionary, c: Vector2, colors: Array, al: float, u: float, g: float) -> void:
 	var fall := g if u < 0.0 else 1.0
-	var at := c - Vector2(0, lerpf(STAR_HEIGHT, 20.0, ease_in(fall)))
-	var a := al * (1.0 if u < 0.0 else _fade(run) )
-	band_line(at, at + Vector2(46.0, -90.0) * (1.0 - 0.5 * fall), Color(colors[1], 0.6 * a), 6.0)
-	star(at, STAR_SIZE, 5, Color(colors[0], a), Color(colors[1], a), tick() * 0.1)
+	var height := lerpf(STAR_HEIGHT, 20.0, ease_in(fall))
+	var at := c - Vector2(0, height)
+	var a := al * (1.0 if u < 0.0 else _fade(run))
+	drop_shadow(c, height, STAR_SIZE * (1.4 - 0.6 * ease_in(fall)), a)
+	var tail := Vector2(46.0, -90.0) * (1.0 - 0.5 * fall)
+	solid_blade(at + tail, at, STAR_SIZE * 0.4, Color(colors[1], 0.7), a)
+	sun(at, STAR_SIZE * 0.42, 5, 2.2, colors, a, tick() * 0.1)

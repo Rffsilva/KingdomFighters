@@ -10,7 +10,7 @@ const LOOK := &"faith_sp_emblem"
 const AFTER_TICKS := 46
 ## The emblem: its size, how high over the feet it hangs, how far it rises while it fades, the fade.
 const SIZE := 60.0
-const HANG := 100.0
+const HANG := 150.0
 const RISE := 26.0
 const FADE_TICKS := 30
 ## The floor ring (a fighter's size) and the ticks it takes to open.
@@ -25,6 +25,10 @@ const NOTES := 3
 const ARCS := 3
 const SCEPTRE_HEIGHT := 117.0
 const SCEPTRE_AHEAD := 30.0
+## The drop shadow's width (share of the emblem), the cross's spin per tick, the plates' height over the feet.
+const SHADOW_SIZE := 0.9
+const CROSS_TURN := 0.03
+const PLATE_HEIGHT := 38.0
 
 ## Per Special: emblem.
 const VARIANTS := {
@@ -66,7 +70,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 	var age := since_peak(run)
 	if age < 0:
 		wash(c, RING_RADIUS * g, Color(colors[0], 0.18 * al * g))
-		floor_arc(c, RING_RADIUS * 0.5 * g, 0.0, TAU, Color(colors[1], 0.6 * al * g), 2.0, 2.0)
+		floor_ring(c, RING_RADIUS * 0.5 * g, colors, al * g * 0.8, 3.0)
 		return
 	var u := ease_out(float(age) / RING_TICKS)
 	var fade := clampf(1.0 - float(age) / (RING_TICKS + FADE_TICKS), 0.0, 1.0)
@@ -88,21 +92,24 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	if form == &"sceptre":
 		_sceptre(run, c, colors, a)
 		return
-	shadow(c + Vector2(0, -2), 12.0 * life, a * 0.8)
+	if form in [&"shield", &"saint", &"book", &"cross", &"sun", &"prayer", &"flame"]:
+		drop_shadow(c, c.y - at.y, s * SHADOW_SIZE, a)
+	else:
+		shadow(c + Vector2(0, -2), 12.0 * life, a * 0.8)
 	match form:
 		&"shield":
 			shield(at, s * 1.3, colors, a)
 		&"saint":
 			shield(at, s * 1.5, colors, a)
 			for side in [-1.0, 1.0]:
-				band_line(at + Vector2(side * s * 0.62, -s * 0.5), at + Vector2(side * s * 0.8, -s * 0.2), Color(colors[1], a), 5.0)
+				solid_blade(at + Vector2(side * s * 0.62, -s * 0.5), at + Vector2(side * s * 0.8, -s * 0.2), 8.0, Color(colors[1], 1.0), a)
 		&"book":
 			book(at, s * 1.6, colors, a, ease_out(gather(run)))
 			sun(at - Vector2(0, s * 0.75), s * 0.18, 8, 1.7, colors, a * 0.8, tick() * 0.05)
 		&"plates":
 			_plates(c, colors, a)
 		&"cross":
-			cross(at, s * 1.4, colors, a)
+			cross(at, s * 1.4, colors, a, tick() * CROSS_TURN)
 		&"drops":
 			_drops(at, s, colors, a, int(run.seed))
 		&"sun":
@@ -115,7 +122,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 			for k in NOTES:
 				var u := float(k) / NOTES
 				var p := at + Vector2((u - 0.33) * s * 1.7, -sin(u * PI) * s * 0.4 + sin(tick() * 0.15 + k) * 4.0)
-				note(p, s * 0.8, colors, a)
+				note(p, s * 0.8, colors, a, c)
 		&"arcs":
 			for k in ARCS:
 				var rise := fmod(tick() * 0.02 + float(k) / ARCS, 1.0)
@@ -128,11 +135,13 @@ func sky_layer(run: Dictionary, al: float) -> void:
 
 func _plates(c: Vector2, colors: Array, a: float) -> void:
 	var turn := tick() * 0.07
+	var order := []
 	for k in PLATES:
-		var ang := turn + TAU * k / PLATES
-		var p := c + Vector2(cos(ang) * PLATE_ORBIT, sin(ang) * PLATE_ORBIT * ArenaView.Y_SCALE - 38.0)
-		var back := sin(ang) < 0.0
-		shield(p, 20.0, colors, a * (0.6 if back else 1.0))
+		order.append(turn + TAU * k / PLATES)
+	order.sort_custom(func(x, y): return sin(x) < sin(y))
+	for ang: float in order:
+		var p := c + Vector2(cos(ang) * PLATE_ORBIT, sin(ang) * PLATE_ORBIT * ArenaView.Y_SCALE - PLATE_HEIGHT)
+		shield(p, 20.0 * orbit_scale(ang), colors, a * (0.7 if sin(ang) < 0.0 else 1.0))
 
 
 func _drops(at: Vector2, s: float, colors: Array, a: float, seed: int) -> void:
@@ -140,16 +149,17 @@ func _drops(at: Vector2, s: float, colors: Array, a: float, seed: int) -> void:
 		var life := fmod(tick() * 0.025 + noise(k, seed), 1.0)
 		var p := at + Vector2((noise(k, seed + 3) - 0.5) * s * 1.6, s * 0.5 - life * s * 1.2)
 		var h := s * 0.32
-		inked(PackedVector2Array([p + Vector2(0, -h), p + Vector2(h * 0.5, 0), p + Vector2(0, h * 0.4), p + Vector2(-h * 0.5, 0)]),
-			Color(colors[0], a * (1.0 - life)), 2.0)
-		v._facet(p + Vector2(0, h * 0.05), h * 0.18, Color(colors[1], a * (1.0 - life)))
+		var col := Color(colors[0], 1.0)
+		solid_spike(p + Vector2(0, h * 0.2), h * 0.9, h * 0.7, col, a * (1.0 - life))
+		solid_ball(p + Vector2(0, h * 0.1), h * 0.34, col, a * (1.0 - life))
+		v._facet(p + Vector2(-h * 0.08, h * 0.02), h * 0.12, Color(colors[1], a * (1.0 - life)))
 
 
 func _sceptre(run: Dictionary, c: Vector2, colors: Array, a: float) -> void:
 	var dir := screen_dir(int(run.facing))
 	var foot := c + dir * SCEPTRE_AHEAD
 	var rise := ease_out(gather(run))
-	contact_shadow(foot, 14.0, a)
 	var top := foot - Vector2(0, SCEPTRE_HEIGHT * rise)
-	band_line(foot, top, Color(colors[0], a), 6.0, 3.0)
-	cross(top - Vector2(0, 14), 28.0 * rise, colors, a)
+	cast(foot, 8.0, SCEPTRE_HEIGHT * rise, a)
+	solid_pillar(foot, SCEPTRE_HEIGHT * rise, 8.0, Color(colors[0], 1.0), a)
+	cross(top - Vector2(0, 14), 28.0 * rise, colors, a, tick() * CROSS_TURN)

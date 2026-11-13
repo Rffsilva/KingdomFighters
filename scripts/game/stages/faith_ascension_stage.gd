@@ -18,6 +18,8 @@ const AVATAR_WINGS := 120.0
 const SUN_RADIUS := 62.0
 const SUN_OVER := 125.0
 const CROWN := 26.0
+## How see-through the avatar's robe is.
+const AVATAR_BODY_ALPHA := 0.55
 ## Ticks the ring runs out and the form stays up after the peak before sinking.
 const RING_TICKS := 18
 const STAND_TICKS := 30
@@ -76,17 +78,17 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 		var h := AVATAR_HEIGHT * up
 		var sh := AVATAR_SHOULDERS
 		var neck := c - Vector2(0, h * 0.78)
+		var dir := screen_dir(int(run.facing))
 		for side in [-1.0, 1.0]:
-			wing(neck + Vector2(side * sh * 0.3, 10), side, AVATAR_WINGS, up, 0.2, colors, 0.75 * al * up)
-		inked(PackedVector2Array([c + Vector2(-sh * 0.6, 0), c + Vector2(sh * 0.6, 0), neck + Vector2(sh * 0.5, 14),
-			neck + Vector2(0, 0), neck + Vector2(-sh * 0.5, 14)]), Color(colors[0], 0.45 * al * up), 3.0)
-		v.draw_line(c - Vector2(0, 4), neck, Color(colors[1], 0.6 * al * up), 6.0)
-		v._facet(neck - Vector2(0, 24), 22.0, Color(ArenaView.STYLE.ink, 0.5 * al * up))
-		v._facet(neck - Vector2(0, 24), 19.0, Color(colors[1], 0.75 * al * up))
+			wing(neck + Vector2(side * sh * 0.3, 10), side, AVATAR_WINGS, up, 0.2, colors, 0.75 * al * up, WING_FEATHERS, dir)
+		solid_lathe(c, [Vector2(sh * 0.6, 0.0), Vector2(sh * 0.5, h * 0.4), Vector2(sh * 0.3, h * 0.78)], Color(colors[0], AVATAR_BODY_ALPHA),
+			al * up, Vector2.ZERO, 0.0, false, true)
+		solid_ball(neck - Vector2(0, 24), 20.0, Color(colors[1], 1.0), al * up * 0.85)
 		halo(neck - Vector2(0, 54), 30.0, colors, al * up, 0.35, 6.0)
 	else:
 		var at := c - Vector2(0, SUN_OVER * up)
 		var flare := 1.0 + (0.3 if since_peak(run) >= 0 and since_peak(run) < 10 else 0.0)
+		drop_shadow(c, SUN_OVER * up, SUN_RADIUS * up, al * up)
 		sun(at, SUN_RADIUS * up * flare, 18, 1.8, colors, al * up, tick() * 0.01)
 
 
@@ -105,6 +107,5 @@ func sky_layer(run: Dictionary, al: float) -> void:
 			var ang := -PI * 0.5 + (k - 3) * 0.32
 			var d := Vector2(cos(ang), sin(ang) * 0.9)
 			var base := head + Vector2(d.x * CROWN * 0.7, 0) * close
-			inked(PackedVector2Array([base + Vector2(-5, 0), base + d * CROWN * (1.0 if k % 2 == 0 else 0.7), base + Vector2(5, 0)]),
-				Color(colors[0], al * stay), 2.0)
-		band_line(head + Vector2(-CROWN * 0.8, 0) * close, head + Vector2(CROWN * 0.8, 0) * close, Color(ArenaView.STYLE.grace, al * stay), 5.0)
+			solid_blade(base, base + d * CROWN * (1.0 if k % 2 == 0 else 0.7), 10.0, Color(colors[0], 1.0), al * stay)
+		solid_loop(head, CROWN * 0.8 * close, CROWN * 0.3, 0.0, 4.0, Color(ArenaView.STYLE.grace, 1.0), al * stay)
