@@ -37,11 +37,6 @@ const STREAM_SIZE := 16.0
 const CIRCLE := 26.0
 const CIRCLE_STEP := 30.0
 const LAST_GROWTH := 1.4
-## A tube of light: how far its shaded underside and lit top sit off the middle (share of the width), its core's share.
-const TUBE_UNDER := 0.22
-const TUBE_TOP := 0.16
-const TUBE_CORE := 0.38
-const TUBE_SHADOW := 0.3
 ## A standing ring: its depth along the line (px), points; a verse tablet's size.
 const RING_DEPTH := 4.0
 const RING_POINTS := 28

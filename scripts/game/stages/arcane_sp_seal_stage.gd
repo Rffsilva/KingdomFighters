@@ -62,7 +62,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 			return
 		# The reticle before the zone exists: a thin ring closing in on the spot.
 		var u := startup_share(run)
-		floor_arc(spot, zone_radius(run, RADIUS_DEFAULT) * (1.6 - 0.6 * u), 0.0, TAU, Color(run.colors[0], 0.6 * al * u), 2.0, 2.0)
+		solid_ring(spot, zone_radius(run, RADIUS_DEFAULT) * (1.6 - 0.6 * u), 2.5, Color(run.colors[0], 1.0), 0.6 * al * u)
 		return
 	var p: ProjectileState = live_p[0]
 	radius = zone_radius(run, RADIUS_DEFAULT) if float(run.reach) <= 0.0 else float(run.reach)
@@ -83,19 +83,8 @@ func _seal(run: Dictionary, c: Vector2, r: float, al: float) -> void:
 	var spin: float = float(vk(run, "spin", 0.02)) * t
 	var sides: int = int(vk(run, "sides", 0))
 	var colors: Array = run.colors
-	var outline := PackedVector2Array()
-	var n := sides if sides > 0 else 28
-	for k in n + 1:
-		outline.append(ground(c, Vector2.from_angle(spin * 0.5 + TAU * k / n) * r))
-	v.draw_colored_polygon(outline.slice(0, n), Color(colors[0], FILL_ALPHA * al))
-	band_polyline(outline, Color(colors[0], al), OUTLINE_WIDTH)
 	var star_pts: int = int(vk(run, "star", 5))
-	if star_pts > 0:
-		var pts := PackedVector2Array()
-		var skip := 2 if star_pts >= 5 else 1
-		for k in star_pts + 1:
-			pts.append(ground(c, Vector2.from_angle(-spin + TAU * ((k * skip) % star_pts) / star_pts) * r * INNER_SHARE))
-		band_polyline(pts, Color(colors[1], 0.9 * al), 2.5, 2.0, 0.5)
+	seal_circle(c, r, colors, al, t, sides, star_pts, float(vk(run, "spin", 0.02)), FILL_ALPHA)
 	var g: int = count(int(vk(run, "glyphs", 6)))
 	for k in g:
 		floor_glyph(ground(c, Vector2.from_angle(spin + TAU * k / g) * r * GLYPH_SHARE), GLYPH_SIZE, int(run.seed) + k, Color(colors[1], al), al)

@@ -109,6 +109,14 @@ const STAR_RAY := 1.6
 const STAR_RAY_W := 0.5
 const STAR_BALL := 0.7
 const STAR_PALE := 0.35
+## An upright ring: its points, how far its back rim sits behind the front (px).
+const RING_PTS := 28
+const RING_BACK := 3.5
+## A tube of light: its underside and lit top's offset (share of the width), core share, floor shadow alpha.
+const TUBE_UNDER := 0.22
+const TUBE_TOP := 0.16
+const TUBE_CORE := 0.38
+const TUBE_SHADOW := 0.3
 ## A flame: the tallest, its height factor, sway (share of size), width (share), alpha.
 const FLAME_TALL := 60.0
 const FLAME_BASE_H := 1.15
@@ -648,3 +656,56 @@ func rune_tablet(c: Vector2, size: float, seed: int, color: Color, al: float, tu
 	solid_box(c + Vector2(0, size * STONE_FACE_AT * 1.4), size, size * STONE_DEPTH, size * 1.4,
 		style().stone_dark.lerp(color, STONE_TINT), al, turn)
 	glyph(c, size * STONE_GLYPH, seed, color, al)
+
+
+## A tube of light from `from` to `to`, `w` wide, lying in the air: a shaded underside, the body in the glow, a lit top and a
+## core in the second colour; with `drop` px it has its shadow on the floor that far under it.
+func light_tube(from: Vector2, to: Vector2, w: float, base: Color, core: Color, al: float, drop := 0.0) -> void:
+	if from.distance_to(to) < 2.0 or al <= 0.01:
+		return
+	var n := (to - from).normalized().orthogonal()
+	var h := w * 0.5
+	if drop > 0.0:
+		var down := Vector2(0, drop)
+		var sn := n * h * ArenaView.Y_SCALE
+		v.draw_colored_polygon(PackedVector2Array([from + down + sn, to + down + sn, to + down - sn, from + down - sn]),
+			Color(style().ink, TUBE_SHADOW * al))
+	var under := Vector2(0, w * TUBE_UNDER)
+	var top := Vector2(0, -w * TUBE_TOP)
+	v.draw_colored_polygon(PackedVector2Array([from + n * h + under, to + n * h + under, to - n * h + under, from - n * h + under]),
+		Color(shade_tone(base), al))
+	inked(PackedVector2Array([from + n * h, to + n * h, to - n * h, from - n * h]), Color(base, 0.95 * al), 3.0)
+	v.draw_colored_polygon(PackedVector2Array([from + n * h * 0.6 + top, to + n * h * 0.6 + top, to - n * h * 0.6 + top, from - n * h * 0.6 + top]),
+		Color(lit_tone(base), 0.9 * al))
+	v.draw_colored_polygon(PackedVector2Array([from + n * h * TUBE_CORE, to + n * h * TUBE_CORE, to - n * h * TUBE_CORE, from - n * h * TUBE_CORE]),
+		Color(core, al))
+
+
+## A chain of balls from `from` to `to` that thin out (a vine, an ember trail): `n` balls, the first `r0` px, the last `r1`.
+func ball_chain(from: Vector2, to: Vector2, n: int, r0: float, r1: float, base: Color, al: float) -> void:
+	for k in n:
+		var u := float(k) / maxf(n - 1, 1)
+		solid_ball(from.lerp(to, u), lerpf(r0, r1, u), base, al * lerpf(0.55, 1.0, u), false)
+
+
+## An upright ring standing at `foot` in the plane across the way `dir` (a door, a hoop): `h` tall, as wide as the way
+## shows it, `width` px of band, a back rim a little behind and a front rim, a glow filling it, a shadow along the light.
+func upright_ring(foot: Vector2, dir: Vector2, h: float, w_share: float, width: float, color: Color, glow: Color, al: float) -> void:
+	if al <= 0.01 or h < 2.0:
+		return
+	var sp := turn_span(dir)
+	var c := foot - Vector2(0, h * 0.5)
+	var back := PackedVector2Array()
+	var front := PackedVector2Array()
+	for q in RING_PTS + 1:
+		var t := TAU * q / RING_PTS
+		var off := sp * cos(t) * h * 0.5 * w_share + Vector2(0, sin(t) * h * 0.5)
+		back.append(c + off - dir * RING_BACK)
+		front.append(c + off + dir * RING_BACK)
+	cast(foot, h * 0.25, h, al)
+	v.draw_colored_polygon(front, Color(glow, glow.a * al))
+	v.draw_polyline(back, Color(style().ink, 0.7 * al), width + 3.0)
+	v.draw_polyline(back, Color(shade_tone(color), al), width)
+	v.draw_polyline(front, Color(style().ink, 0.7 * al), width + 3.0)
+	v.draw_polyline(front, Color(color, al), width)
+	v.draw_polyline(front, Color(lit_tone(color), 0.7 * al), maxf(1.0, width * 0.3))
