@@ -1,0 +1,113 @@
+extends ArcaneStage
+## The arcane seals and circles on the floor (Sacred Rune, Arcane Rune, Creeping Sigil, Circle of Warding,
+## Inscribed Ward, Frost Circle, Erratum): a flat shape lies on the floor squashed by the camera, its outline
+## a polygon of `sides` (0 a circle), a star inside, a ring of glyphs turning slowly, for as long as the
+## Skill's zone lives; it flares open in the startup (a reticle at the spot) and shrinks away in the zone's
+## last ticks. The Creeping Sigil is a small seal that crawls with the live projectile; the Ward pushes
+## chevrons outward; the Frost Circle has six ice arms; Erratum is a ruled page with lines struck through.
+## Variant keys: sides, star (points, 0 none), glyphs (count), spin (radians a tick), extra (chevrons, arms,
+## ruled, crawl), size (a share of the zone radius).
+
+const LOOK := &"arcane_sp_seal"
+const AFTER_TICKS := 260
+const RADIUS_DEFAULT := 60.0
+const OUTLINE_WIDTH := 4.0
+const INNER_SHARE := 0.62
+const GLYPH_SHARE := 0.82
+const GLYPH_SIZE := 11.0
+const FILL_ALPHA := 0.16
+const FADE_SHARE := 0.1
+const CHEVRONS := 8
+const ARMS := 6
+const RULED := 4
+const WARD_TICKS := 26.0
+const DRAW_CAP_SP := 90
+
+
+func after_ticks() -> int:
+	return AFTER_TICKS
+
+
+func draw_cap() -> int:
+	return DRAW_CAP_SP
+
+
+func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
+	sp_flourish(run, feet, al)
+
+
+func draw_floor(run: Dictionary, al: float) -> void:
+	var live_p := live(run)
+	var radius := RADIUS_DEFAULT
+	var open := 1.0
+	var spot := zone_screen(run)
+	if live_p.is_empty() and float(run.reach) > 0.0:
+		# An area ward (no projectile): lies round the caster through its active frames and a little after.
+		var w := float(at_now(run) - (run.action as ActionData).startup) / WARD_TICKS
+		if w >= 0.0 and w <= 1.0:
+			_seal(run, to_screen(run.pos), float(run.reach) * (0.5 + 0.5 * ease_out(w)), al * (1.0 - w * w))
+		return
+	if live_p.is_empty():
+		if ended(run):
+			return
+		# The reticle before the zone exists: a thin ring closing in on the spot.
+		var u := startup_share(run)
+		floor_arc(spot, zone_radius(run, RADIUS_DEFAULT) * (1.6 - 0.6 * u), 0.0, TAU, Color(run.colors[0], 0.6 * al * u), 2.0, 2.0)
+		return
+	var p: ProjectileState = live_p[0]
+	radius = zone_radius(run, RADIUS_DEFAULT) if float(run.reach) <= 0.0 else float(run.reach)
+	if p.action.projectile != null and p.action.projectile.radius > 0:
+		radius = float(p.action.projectile.radius)
+	if p.action.projectile != null and p.action.projectile.speed == 0 and p.action.projectile.spawn_distance == 0:
+		spot = to_screen(run.pos)
+	elif p.action.projectile != null and p.action.projectile.speed > 0:
+		spot = to_screen(p.pos)
+	radius *= float(vk(run, "size", 1.0))
+	open = ease_out(clampf((float(tick() - int(run.start)) - (run.action as ActionData).startup) / 8.0, 0.0, 1.0))
+	open *= clampf(life_left(p) / FADE_SHARE, 0.0, 1.0)
+	_seal(run, spot, radius * (0.4 + 0.6 * open), al * open)
+
+
+func _seal(run: Dictionary, c: Vector2, r: float, al: float) -> void:
+	var t := tick() - int(run.start)
+	var spin: float = float(vk(run, "spin", 0.02)) * t
+	var sides: int = int(vk(run, "sides", 0))
+	var colors: Array = run.colors
+	var outline := PackedVector2Array()
+	var n := sides if sides > 0 else 28
+	for k in n + 1:
+		outline.append(ground(c, Vector2.from_angle(spin * 0.5 + TAU * k / n) * r))
+	v.draw_colored_polygon(outline.slice(0, n), Color(colors[0], FILL_ALPHA * al))
+	band_polyline(outline, Color(colors[0], al), OUTLINE_WIDTH)
+	var star_pts: int = int(vk(run, "star", 5))
+	if star_pts > 0:
+		var pts := PackedVector2Array()
+		var skip := 2 if star_pts >= 5 else 1
+		for k in star_pts + 1:
+			pts.append(ground(c, Vector2.from_angle(-spin + TAU * ((k * skip) % star_pts) / star_pts) * r * INNER_SHARE))
+		band_polyline(pts, Color(colors[1], 0.9 * al), 2.5, 2.0, 0.5)
+	var g: int = count(int(vk(run, "glyphs", 6)))
+	for k in g:
+		floor_glyph(ground(c, Vector2.from_angle(spin + TAU * k / g) * r * GLYPH_SHARE), GLYPH_SIZE, int(run.seed) + k, Color(colors[1], al), al)
+	match StringName(vk(run, "extra", &"")):
+		&"chevrons":
+			for k in count(CHEVRONS):
+				var ang := TAU * k / CHEVRONS
+				var out := (t * 0.9 + k * 7.0)
+				var rr := r * (0.4 + 0.6 * fmod(out / 40.0, 1.0))
+				var d := Vector2.from_angle(ang)
+				var tip := ground(c, d * (rr + 8.0))
+				band_line(ground(c, d.rotated(0.18) * rr), tip, Color(colors[1], al), 3.0, 2.0, 0.5)
+				band_line(ground(c, d.rotated(-0.18) * rr), tip, Color(colors[1], al), 3.0, 2.0, 0.5)
+		&"arms":
+			for k in ARMS:
+				var d2 := Vector2.from_angle(spin + TAU * k / ARMS)
+				band_line(c, ground(c, d2 * r * 0.95), Color(colors[1], al), 3.0, 2.0, 0.5)
+		&"ruled":
+			for k in RULED:
+				var off := (float(k) / (RULED - 1) - 0.5) * r * 1.3
+				var a := ground(c, Vector2(-r * 0.8, off))
+				var b := ground(c, Vector2(r * 0.8, off))
+				band_line(a, b, Color(colors[0], 0.8 * al), 2.0, 2.0, 0.4)
+				if k % 2 == 0:
+					band_line(a.lerp(b, 0.2), a.lerp(b, 0.8), Color(colors[1], al), 4.0, 2.0, 0.6)
