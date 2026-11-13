@@ -137,6 +137,9 @@ func upright() -> void:
 
 # --- On the floor (squashed) ---
 
+## A cast shadow's reach (share of its radius) for `shadow`.
+const SHADOW_REACH := 0.9
+
 ## Points of an ellipse on the floor round `c`, radius `r` (squashed by Y_SCALE).
 static func ellipse_pts(c: Vector2, r: float, n := ELLIPSE_POINTS) -> PackedVector2Array:
 	var pts := PackedVector2Array()
@@ -146,11 +149,11 @@ static func ellipse_pts(c: Vector2, r: float, n := ELLIPSE_POINTS) -> PackedVect
 	return pts
 
 
-## A soft contact shadow on the floor (an ink ellipse) under a standing or air thing.
+## A cast shadow on the floor (reach SHADOW_REACH of r) under a standing or air thing.
 func shadow(foot: Vector2, r: float, al: float) -> void:
 	if r < 1.0 or al <= 0.01:
 		return
-	v.draw_colored_polygon(ellipse_pts(foot, r, 12), Color(style().ink, SHADOW_ALPHA * al))
+	cast(foot, r, r * SHADOW_REACH, al)
 
 
 ## A polygon given in floor coordinates (x right, y toward the camera, px) round `c`, turned by `turn` and
@@ -165,10 +168,13 @@ func floor_poly(c: Vector2, pts: PackedVector2Array, turn: float, fill: Color, w
 
 ## A full inked ellipse on the floor in one colour.
 func floor_ring(c: Vector2, r: float, color: Color, width: float) -> void:
-	# Ink under the colour, and a wider stroke, so a ring reads on any floor instead of a faint line.
-	floor_arc(c, r, 0.0, TAU, Color(style().ink, color.a * RING_INK), width * RING_WIDEN + 4.0)
-	floor_arc(c, r, 0.0, TAU, color, width * RING_WIDEN)
+	solid_ring(c, r, width * RING_WIDEN, color, color.a)
 
+
+## A crack's width and depth (px) and how much of its colour glows inside the dark.
+const CRACK_WIDTH := 3.0
+const CRACK_DEPTH := 3.0
+const CRACK_GLOW := 0.55
 
 ## Jagged cracks running out from `c` on the floor to `r`: `n` of them, seeded.
 func cracks(c: Vector2, r: float, n: int, seed: int, color: Color, al: float, grow := 1.0) -> void:
@@ -183,7 +189,7 @@ func cracks(c: Vector2, r: float, n: int, seed: int, color: Color, al: float, gr
 			var wob := (noise(seed + s, k * 7) - 0.5) * 0.5
 			pts.append(ground(c, Vector2.from_angle(ang + wob) * r * u))
 		if pts.size() >= 2:
-			band_polyline(pts, Color(color, al), 2.5, 3.0, 0.8)
+			floor_crack(pts, CRACK_WIDTH, CRACK_DEPTH, color, al, CRACK_GLOW)
 
 
 ## A rune of three strokes on a 3 x 3 grid (seeded), `size` px, on the floor (squashed) or upright.
@@ -205,23 +211,28 @@ func rune(c: Vector2, size: float, seed: int, color: Color, al: float, on_floor:
 func spike(foot: Vector2, h: float, w: float, fill: Color, al: float, lean := 0.0) -> void:
 	if h < 2.0 or al <= 0.01:
 		return
-	var tip := foot + Vector2(lean, -h)
-	var l := foot - Vector2(w * 0.5, 0)
-	var r := foot + Vector2(w * 0.5, 0)
-	v._inked(PackedVector2Array([l, tip, r]), Color(fill, al), 2.5)
-	v.draw_colored_polygon(PackedVector2Array([foot, tip, r]), Color(fill.darkened(0.3), al))
-	v.draw_line(foot, tip, Color(fill.lightened(0.35), 0.8 * al), 1.5)
+	cast(foot, w * 0.5, h, al)
+	solid_spike(foot, h, w, fill, al, lean)
 
 
 ## A crystal standing at `foot`: a five sided shard `h` tall and `w` wide, leaning `lean` px.
 func crystal(foot: Vector2, h: float, w: float, colors: Array, al: float, lean := 0.0) -> void:
 	if h < 2.0 or al <= 0.01:
 		return
+	cast(foot, w * 0.5, h, al)
 	var up := Vector2(lean, -h)
-	var pts := PackedVector2Array([foot - Vector2(w * 0.4, 0), foot - Vector2(w * 0.5, 0) + up * 0.7,
-		foot + up, foot + Vector2(w * 0.5, 0) + up * 0.7, foot + Vector2(w * 0.4, 0)])
-	v._inked(pts, Color(colors[0], al), 2.5)
-	v.draw_colored_polygon(PackedVector2Array([foot, foot + up, pts[3], pts[4]]), Color(colors[0].darkened(0.25), al))
+	var col := Color(colors[0], al)
+	var l0 := foot - Vector2(w * 0.4, 0)
+	var l1 := foot - Vector2(w * 0.5, 0) + up * 0.7
+	var tip := foot + up
+	var r1 := foot + Vector2(w * 0.5, 0) + up * 0.7
+	var r0 := foot + Vector2(w * 0.4, 0)
+	var mid := foot + up * 0.35
+	# Facets split along the ridge from the tip to the foot: the left lit, the right shaded.
+	v.draw_colored_polygon(PackedVector2Array([l0, l1, tip, mid]), lit_tone(col))
+	v.draw_colored_polygon(PackedVector2Array([mid, tip, r1, r0]), shade_tone(col))
+	var ring := PackedVector2Array([l0, l1, tip, r1, r0, l0])
+	v.draw_polyline(ring, Color(style().ink, 0.85 * al), 2.5)
 	v.draw_line(foot + up * 0.2, foot + up * 0.92, Color(colors[1], al), 2.0)
 
 
@@ -229,6 +240,7 @@ func crystal(foot: Vector2, h: float, w: float, colors: Array, al: float, lean :
 func bone_spike(foot: Vector2, h: float, w: float, al: float, bend: float) -> void:
 	if h < 2.0 or al <= 0.01:
 		return
+	cast(foot, w * 0.5, h, al)
 	var left := PackedVector2Array()
 	var right := PackedVector2Array()
 	var steps := 6
@@ -240,18 +252,19 @@ func bone_spike(foot: Vector2, h: float, w: float, al: float, bend: float) -> vo
 		right.append(c + Vector2(half, 0))
 	right.reverse()
 	left.append_array(right)
-	v._inked(left, Color(style().bone, al), 2.5)
+	thick(left, side_vec(w * 0.3), Color(style().bone, al), 1.0, 2.5)
 
 
 ## A stone slab heaved up at `foot`: `w` wide, `h` tall, tilted `tilt` (radians) away from upright.
 func slab(foot: Vector2, w: float, h: float, tilt: float, fill: Color, al: float) -> void:
 	if h < 2.0 or al <= 0.01:
 		return
+	cast(foot, w * 0.5, h, al)
 	var up := Vector2(0, -h).rotated(tilt)
 	var side := Vector2(w * 0.5, 0)
 	var pts := PackedVector2Array([foot - side, foot - side + up, foot + side + up * 0.85, foot + side])
-	v._inked(pts, Color(fill, al), 2.5)
-	v.draw_line(foot - side + up, foot + side + up * 0.85, Color(fill.lightened(0.3), al), 2.5)
+	thick(pts, side_vec(w * 0.22), Color(fill, al), 1.0, 2.5)
+	v.draw_line(foot - side + up, foot + side + up * 0.85, Color(lit_tone(fill), al), 2.5)
 
 
 # --- Motifs (upright, in screen space) ---
@@ -301,14 +314,14 @@ func beast_head(kind: StringName, c: Vector2, size: float, s: float, open: float
 	var ink := Color(style().ink, al)
 	for e: Vector2 in h.ears:
 		var ec: Vector2 = c + Vector2((e as Vector2).x * s, (e as Vector2).y).rotated(turn * s) * size
-		v._facet(ec, size * 0.24, ink)
-		v._facet(ec, size * 0.17, Color(fill, al))
+		facet(ec, size * 0.24, ink)
+		facet(ec, size * 0.17, Color(fill, al))
 	if not (h.jaw as Array).is_empty():
 		var jaw := []
 		for p: Vector2 in h.jaw:
 			jaw.append(JAW_HINGE + ((p as Vector2) - JAW_HINGE).rotated(open * 0.7))
 		var jaw_pts := place(jaw, c, size, s, turn)
-		v._inked(jaw_pts, Color(fill.darkened(0.2), al), 3.0)
+		inked_thick(jaw_pts, Color(fill.darkened(0.2), al), 3.0)
 		if open > 0.15:
 			# The mouth: ink between the jaws, fangs on its edges.
 			var mouth := place([JAW_HINGE, Vector2(0.9, 0.17), jaw[1]], c, size, s, turn)
@@ -320,10 +333,10 @@ func beast_head(kind: StringName, c: Vector2, size: float, s: float, open: float
 				var dn := (bot - top).normalized() * size * 0.18
 				v.draw_colored_polygon(PackedVector2Array([top - dn.orthogonal() * 0.3, top + dn, top + dn.orthogonal() * 0.3]),
 					Color(style().bone, al))
-	v._inked(place(h.upper, c, size, s, turn), Color(fill, al), 3.0)
+	inked_thick(place(h.upper, c, size, s, turn), Color(fill, al), 3.0)
 	var ec2: Vector2 = c + Vector2((h.eye as Vector2).x * s, (h.eye as Vector2).y).rotated(turn * s) * size
-	v._facet(ec2, size * 0.13, ink)
-	v._facet(ec2, size * 0.08, Color(eye, al))
+	facet(ec2, size * 0.13, ink)
+	facet(ec2, size * 0.08, Color(eye, al))
 
 
 ## Antlers from `root`: a main beam sweeping back and up with tines, `size` px, facing `s`, in a band.
@@ -339,7 +352,7 @@ func antlers(root: Vector2, size: float, s: float, colors: Array, al: float, spr
 			var at: Vector2 = beam[t + 1]
 			var tine := at + Vector2(s * size * (0.25 - 0.05 * t) * spread, -size * 0.28)
 			band_line(at, tine, Color(colors[0], al), maxf(2.5, size * 0.07), 3.0, 0.85)
-		v._facet(beam[4], maxf(2.0, size * 0.05), Color(colors[1], al))
+		facet(beam[4], maxf(2.0, size * 0.05), Color(colors[1], al))
 
 
 ## An open palm `size` px long pointing along `dir` (fingers forward), centre `c`.
@@ -349,17 +362,17 @@ func palm(c: Vector2, size: float, dir: Vector2, fill: Color, al: float) -> void
 	var w := size * 0.42
 	var heel := c - dir * size * 0.45
 	var knuck := c + dir * size * 0.05
-	v._inked(PackedVector2Array([heel - side * w * 0.8, knuck - side * w, knuck + side * w, heel + side * w * 0.8]),
+	inked_thick(PackedVector2Array([heel - side * w * 0.8, knuck - side * w, knuck + side * w, heel + side * w * 0.8]),
 		Color(fill, al), 2.5)
 	for k in 4:
 		var off := (-0.75 + 0.5 * k) * w
 		var length := size * (0.42 if k in [1, 2] else 0.34)
 		var base := knuck + side * off
 		var fw := w * 0.22
-		v._inked(PackedVector2Array([base - side * fw, base - side * fw + dir * length, base + side * fw + dir * length,
+		inked_thick(PackedVector2Array([base - side * fw, base - side * fw + dir * length, base + side * fw + dir * length,
 			base + side * fw]), Color(fill, al), 2.0)
 	var tb := heel.lerp(knuck, 0.4) - side * w * 0.9
-	v._inked(PackedVector2Array([tb + dir * size * 0.08, tb - side * size * 0.22 + dir * size * 0.28,
+	inked_thick(PackedVector2Array([tb + dir * size * 0.08, tb - side * size * 0.22 + dir * size * 0.28,
 		tb - side * size * 0.08 + dir * size * 0.34, tb + side * size * 0.1 + dir * size * 0.12]), Color(fill, al), 2.0)
 
 
@@ -371,7 +384,7 @@ func fist(c: Vector2, size: float, dir: Vector2, fill: Color, al: float) -> void
 	var pts := PackedVector2Array([c - dir * h - side * h * 0.8, c + dir * h * 0.7 - side * h,
 		c + dir * h - side * h * 0.6, c + dir * h + side * h * 0.6, c + dir * h * 0.7 + side * h,
 		c - dir * h + side * h * 0.8])
-	v._inked(pts, Color(fill, al), 3.0)
+	inked_thick(pts, Color(fill, al), 3.0)
 	for k in 3:
 		var u := -0.5 + 0.5 * k
 		v.draw_line(c + dir * h * 0.45 + side * h * u, c + dir * h * 0.95 + side * h * u,
@@ -379,7 +392,7 @@ func fist(c: Vector2, size: float, dir: Vector2, fill: Color, al: float) -> void
 	v.draw_line(c - dir * h * 0.1 + side * h * 0.75, c + dir * h * 0.5 + side * h * 0.1,
 		Color(style().ink, 0.8 * al), maxf(1.5, size * 0.06))
 	var cuff := c - dir * h * 1.25
-	v._inked(PackedVector2Array([cuff - side * h * 0.7, c - dir * h - side * h * 0.8, c - dir * h + side * h * 0.8,
+	inked_thick(PackedVector2Array([cuff - side * h * 0.7, c - dir * h - side * h * 0.8, c - dir * h + side * h * 0.8,
 		cuff + side * h * 0.7]), Color(fill.darkened(0.35), al), 2.5)
 
 
@@ -391,7 +404,7 @@ func foot_shape(c: Vector2, size: float, dir: Vector2, fill: Color, al: float) -
 		c + dir * size * 0.1 - side * size * 0.2, c + dir * size * 0.42 - side * size * 0.22,
 		c + dir * size * 0.5 - side * size * 0.05, c + dir * size * 0.42 + side * size * 0.14,
 		c + dir * size * 0.05 + side * size * 0.1, c - dir * size * 0.4 + side * size * 0.14])
-	v._inked(pts, Color(fill, al), 2.5)
+	inked_thick(pts, Color(fill, al), 2.5)
 	# A shin rising from the heel, so it reads as a kick and not a print.
 	var shin := c - dir * size * 0.3 - side * size * 0.15
 	band_line(shin, shin - dir * size * 0.7 - side * size * 0.15, Color(fill, al), size * 0.24, 3.0, 0.85)
@@ -402,7 +415,7 @@ func bone_hand(foot: Vector2, size: float, curl: float, al: float, s := 1.0) -> 
 	var bone := Color(style().bone, al)
 	var wrist := foot + Vector2(0, -size * 0.45)
 	band_line(foot, wrist, bone, size * 0.12, 3.0, 0.85)
-	v._facet(wrist, size * 0.14, bone)
+	facet(wrist, size * 0.14, bone)
 	for k in 4:
 		var spread := (-0.6 + 0.4 * k) * s
 		var dir := Vector2(spread * 0.6, -1.0).normalized()
@@ -420,6 +433,10 @@ const RING_WIDEN := 1.6
 const RING_INK := 0.8
 ## Every emblem draws this much larger than the size its stage asks for, so a Special's motif reads at a glance.
 const SP_EMBLEM_BOOST := 1.6
+## How far under an emblem the floor is (px), how big its drop shadow is (share of the emblem's size) and how strong.
+const EMBLEM_FLOOR := 40.0
+const EMBLEM_SHADOW_SIZE := 0.6
+const EMBLEM_SHADOW := 0.7
 ## A projectile's emblem size (px) is its radius times this, kept between the two.
 const SP_SHOT_SCALE := 1.1
 const SP_SHOT_MIN := 14.0
@@ -494,6 +511,8 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 		return
 	size *= SP_EMBLEM_BOOST
 	dir = dir.normalized() if dir.length() > 0.0 else Vector2.RIGHT
+	# The floor under it: an emblem hangs about a fighter's chest over the ground and drops a soft shadow there.
+	drop_shadow(c + Vector2(0, EMBLEM_FLOOR), EMBLEM_FLOOR, size * EMBLEM_SHADOW_SIZE, al * EMBLEM_SHADOW)
 	var ink := Color(style().ink, al)
 	var glow: Color = colors[0]
 	var core: Color = colors[1]
@@ -510,12 +529,12 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 			band_line(c - dir * size * 0.7 + Vector2(0, size * 0.1), c + dir * size * 0.1, Color(style().wood, al), size * 0.18)
 			v._draw_flame(c + dir * size * 0.3 + Vector2(0, size * 0.35), size * 0.8, colors, al, int(c.x * 0.1))
 		&"ember":
-			v._facet(c, size * 0.5, ink)
-			v._facet(c, size * 0.4, Color(glow, al))
-			v._facet(c, size * 0.2, Color(core, al))
+			facet(c, size * 0.5, ink)
+			facet(c, size * 0.4, Color(glow, al))
+			facet(c, size * 0.2, Color(core, al))
 			for k in 3:
 				var ang := tick() * 0.2 + k * TAU / 3.0
-				v._facet(c + Vector2.from_angle(ang) * size * 0.75, size * 0.1, Color(core, 0.8 * al))
+				facet(c + Vector2.from_angle(ang) * size * 0.75, size * 0.1, Color(core, 0.8 * al))
 		&"crownflame":
 			v._draw_flame(c + Vector2(0, size * 0.5), size, colors, al, int(c.x * 0.1))
 			var crown := PackedVector2Array()
@@ -527,68 +546,68 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 				var ang := tick() * 0.05 + TAU * k / 8.0
 				band_line(c + Vector2.from_angle(ang) * size * 0.55, c + Vector2.from_angle(ang) * size * 0.95,
 					Color(core, al), 3.0, 2.0, 0.7)
-			v._facet(c, size * 0.55, ink)
-			v._facet(c, size * 0.46, Color(glow, al))
-			v._facet(c, size * 0.24, Color(core.lightened(0.2), al))
+			facet(c, size * 0.55, ink)
+			facet(c, size * 0.46, Color(glow, al))
+			facet(c, size * 0.24, Color(core.lightened(0.2), al))
 		&"star":
 			var pts := PackedVector2Array()
 			for k in 12:
 				pts.append(c + Vector2.from_angle(turn + TAU * k / 12.0) * size * (0.7 if k % 2 == 0 else 0.3))
-			v._inked(pts, Color(glow, al), 2.5)
-			v._facet(c, size * 0.2, Color(core, al))
+			inked_thick(pts, Color(glow, al), 2.5)
+			facet(c, size * 0.2, Color(core, al))
 		&"skull":
-			v._facet(c, size * 0.75, Color(glow, 0.35 * al))
-			v._facet(c + Vector2(0, -size * 0.05), size * 0.5, ink)
-			v._facet(c + Vector2(0, -size * 0.05), size * 0.42, Color(style().bone, al))
+			facet(c, size * 0.75, Color(glow, 0.35 * al))
+			facet(c + Vector2(0, -size * 0.05), size * 0.5, ink)
+			facet(c + Vector2(0, -size * 0.05), size * 0.42, Color(style().bone, al))
 			v.draw_rect(Rect2(c + Vector2(-size * 0.22, size * 0.28), Vector2(size * 0.44, size * 0.26)), Color(style().bone, al))
-			v._facet(c + Vector2(-size * 0.18, -size * 0.08), size * 0.12, ink)
-			v._facet(c + Vector2(size * 0.18, -size * 0.08), size * 0.12, ink)
-			v._facet(c + Vector2(-size * 0.18, -size * 0.08), size * 0.06, Color(core, al))
-			v._facet(c + Vector2(size * 0.18, -size * 0.08), size * 0.06, Color(core, al))
+			facet(c + Vector2(-size * 0.18, -size * 0.08), size * 0.12, ink)
+			facet(c + Vector2(size * 0.18, -size * 0.08), size * 0.12, ink)
+			facet(c + Vector2(-size * 0.18, -size * 0.08), size * 0.06, Color(core, al))
+			facet(c + Vector2(size * 0.18, -size * 0.08), size * 0.06, Color(core, al))
 		&"wisp":
-			v._facet(c, size * 0.55, Color(glow, 0.4 * al))
-			v._facet(c, size * 0.38, Color(core.lightened(0.3), al))
+			facet(c, size * 0.55, Color(glow, 0.4 * al))
+			facet(c, size * 0.38, Color(core.lightened(0.3), al))
 			for k in 3:
 				var tail := c - dir * size * (0.5 + 0.4 * k) + side * sin(tick() * 0.3 + k) * size * 0.2
-				v._facet(tail, size * (0.28 - 0.07 * k), Color(glow, (0.6 - 0.15 * k) * al))
+				facet(tail, size * (0.28 - 0.07 * k), Color(glow, (0.6 - 0.15 * k) * al))
 		&"hexagon":
 			var hex := PackedVector2Array()
 			for k in 6:
 				hex.append(c + Vector2.from_angle(turn + TAU * k / 6.0) * size * 0.65)
-			v._inked(hex, Color(glow.darkened(0.3), al), 3.0)
+			inked_thick(hex, Color(glow.darkened(0.3), al), 3.0)
 			var tri := PackedVector2Array()
 			for k in 3:
 				tri.append(c + Vector2.from_angle(turn + TAU * k / 3.0) * size * 0.45)
 			band_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), Color(core, al), 2.5, 2.0)
 		&"inkblot":
-			v._facet(c, size * 0.6, ink)
-			v._facet(c, size * 0.5, Color(glow.darkened(0.55), al))
+			facet(c, size * 0.6, ink)
+			facet(c, size * 0.5, Color(glow.darkened(0.55), al))
 			for k in 4:
 				var ang := turn + TAU * k / 4.0 + 0.4
-				v._facet(c + Vector2.from_angle(ang) * size * 0.62, size * 0.17, Color(glow.darkened(0.55), al))
-			v._facet(c + Vector2(-size * 0.15, -size * 0.15), size * 0.12, Color(core, 0.6 * al))
+				facet(c + Vector2.from_angle(ang) * size * 0.62, size * 0.17, Color(glow.darkened(0.55), al))
+			facet(c + Vector2(-size * 0.15, -size * 0.15), size * 0.12, Color(core, 0.6 * al))
 		&"scale":
 			var dia := PackedVector2Array([c + dir * size * 0.75, c + side * size * 0.45, c - dir * size * 0.6,
 				c - side * size * 0.45])
-			v._inked(dia, Color(glow, al), 3.0)
+			inked_thick(dia, Color(glow, al), 3.0)
 			band_line(c - dir * size * 0.3, c + dir * size * 0.4, Color(core, al), 2.5, 2.0)
 			band_line(c - side * size * 0.2, c + side * size * 0.2, Color(core, 0.8 * al), 2.0, 2.0)
 		&"bomb":
-			v._facet(c, size * 0.6, ink)
-			v._facet(c, size * 0.5, Color(style().iron, al))
-			v._facet(c + Vector2(-size * 0.15, -size * 0.15), size * 0.12, Color(style().iron.lightened(0.4), al))
+			facet(c, size * 0.6, ink)
+			facet(c, size * 0.5, Color(style().iron, al))
+			facet(c + Vector2(-size * 0.15, -size * 0.15), size * 0.12, Color(style().iron.lightened(0.4), al))
 			var fuse := c + Vector2(size * 0.25, -size * 0.55)
 			band_line(c + Vector2(size * 0.1, -size * 0.45), fuse, Color(style().wood, al), 3.0, 2.0)
-			v._facet(fuse + Vector2(0, -3), size * 0.14 * (0.8 + 0.4 * sin(tick() * 0.8)), Color(core, al))
+			facet(fuse + Vector2(0, -3), size * 0.14 * (0.8 + 0.4 * sin(tick() * 0.8)), Color(core, al))
 		&"orb":
-			v._facet(c, size * 0.6, ink)
-			v._facet(c, size * 0.5, Color(glow, al))
-			v._facet(c, size * 0.26, Color(core, al))
+			facet(c, size * 0.6, ink)
+			facet(c, size * 0.5, Color(glow, al))
+			facet(c, size * 0.26, Color(core, al))
 		&"ki":
-			v._facet(c, size * 0.8, Color(glow, 0.3 * al))
-			v._facet(c, size * 0.6, ink)
-			v._facet(c, size * 0.52, Color(glow, al))
-			v._facet(c, size * 0.3, Color(core.lightened(0.3), al))
+			facet(c, size * 0.8, Color(glow, 0.3 * al))
+			facet(c, size * 0.6, ink)
+			facet(c, size * 0.52, Color(glow, al))
+			facet(c, size * 0.3, Color(core.lightened(0.3), al))
 			for k in 3:
 				band_line(c - dir * size * 0.6 + side * (k - 1) * size * 0.3, c - dir * size * 1.5 + side * (k - 1) * size * 0.4,
 					Color(core, 0.6 * al), 2.0, 1.5, 0.5)
@@ -598,16 +617,16 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 			beast_head(&"bear", c, size * 0.55, s, 0.4, Color(glow, al), core, al)
 		&"lantern":
 			band_line(c + Vector2(0, -size * 0.7), c + Vector2(0, -size * 0.4), ink, 2.5, 1.0, 1.0)
-			v._inked(PackedVector2Array([c + Vector2(-size * 0.3, -size * 0.4), c + Vector2(size * 0.3, -size * 0.4),
+			inked_thick(PackedVector2Array([c + Vector2(-size * 0.3, -size * 0.4), c + Vector2(size * 0.3, -size * 0.4),
 				c + Vector2(size * 0.38, size * 0.35), c + Vector2(-size * 0.38, size * 0.35)]), Color(style().iron, al), 2.5)
-			v._facet(c + Vector2(0, 0), size * 0.28, Color(glow, al))
-			v._facet(c + Vector2(0, 0), size * 0.14, Color(core, al))
+			facet(c + Vector2(0, 0), size * 0.28, Color(glow, al))
+			facet(c + Vector2(0, 0), size * 0.14, Color(core, al))
 		&"axe":
 			var h0 := c - spin * size * 0.7
 			var h1 := c + spin * size * 0.7
 			band_line(h0, h1, Color(style().wood, al), size * 0.14, 3.0, 0.85)
 			var n := spin.orthogonal()
-			v._inked(PackedVector2Array([h1 - spin * size * 0.1, h1 + n * size * 0.5 + spin * size * 0.12,
+			inked_thick(PackedVector2Array([h1 - spin * size * 0.1, h1 + n * size * 0.5 + spin * size * 0.12,
 				h1 + spin * size * 0.22, h1 - n * size * 0.5 + spin * size * 0.12]), Color(style().iron, al), 2.5)
 			band_line(h1 + n * size * 0.46, h1 - n * size * 0.46, Color(glow, 0.8 * al), 2.0, 1.0, 0.5)
 		&"bone":
@@ -616,21 +635,21 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 			var nn := spin.orthogonal() * size * 0.12
 			band_line(e0, e1, Color(style().bone, al), size * 0.16, 3.0, 0.85)
 			for e in [e0, e1]:
-				v._facet(e + nn, size * 0.14, Color(style().bone, al))
-				v._facet(e - nn, size * 0.14, Color(style().bone, al))
+				facet(e + nn, size * 0.14, Color(style().bone, al))
+				facet(e - nn, size * 0.14, Color(style().bone, al))
 		&"spear":
 			var t0 := c - spin * size * 0.9
 			var t1 := c + spin * size * 0.9
 			band_line(t0, t1, Color(style().bone, al), size * 0.1, 3.0, 0.85)
 			var nrm := spin.orthogonal()
-			v._inked(PackedVector2Array([t1 + spin * size * 0.35, t1 + nrm * size * 0.17, t1 - nrm * size * 0.17]),
+			inked_thick(PackedVector2Array([t1 + spin * size * 0.35, t1 + nrm * size * 0.17, t1 - nrm * size * 0.17]),
 				Color(style().bone.lightened(0.1), al), 2.0)
 			band_line(t0, t0 - spin * size * 0.25, Color(glow, 0.8 * al), 2.0, 1.0, 0.5)
 		&"rock":
 			var rp := PackedVector2Array()
 			for k in 8:
 				rp.append(c + Vector2.from_angle(turn + TAU * k / 8.0) * size * (0.5 + 0.2 * noise(k, 17)))
-			v._inked(rp, Color(style().stone_light, al), 3.0)
+			inked_thick(rp, Color(style().stone_light, al), 3.0)
 			v.draw_colored_polygon(PackedVector2Array([c, rp[0], rp[1], rp[2]]), Color(style().stone_light.lightened(0.15), al))
 			v.draw_colored_polygon(PackedVector2Array([c, rp[4], rp[5], rp[6]]), Color(style().stone.darkened(0.1), al))
 		&"rubble":
@@ -641,35 +660,35 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 			var ib := PackedVector2Array()
 			for k in 6:
 				ib.append(c + Vector2.from_angle(turn + TAU * k / 6.0) * size * (0.62 if k % 2 == 0 else 0.5))
-			v._inked(ib, Color(glow.lightened(0.3), 0.92 * al), 3.0)
+			inked_thick(ib, Color(glow.lightened(0.3), 0.92 * al), 3.0)
 			v.draw_colored_polygon(PackedVector2Array([c, ib[0], ib[1], ib[2]]), Color(core, 0.7 * al))
 		&"shard":
 			var sp0 := c + spin * size * 0.8
 			var sp1 := c - spin * size * 0.5
 			var sn := spin.orthogonal() * size * 0.22
-			v._inked(PackedVector2Array([sp0, c + sn, sp1, c - sn]), Color(glow.lightened(0.25), al), 2.5)
+			inked_thick(PackedVector2Array([sp0, c + sn, sp1, c - sn]), Color(glow.lightened(0.25), al), 2.5)
 			band_line(sp0, sp1, Color(core, 0.8 * al), 1.5, 1.0, 0.4)
 		&"spray":
 			for k in 3:
 				emblem(&"shard", c + Vector2(0, (k - 1) * size * 0.5), size * 0.7, colors, al, dir, turn + (k - 1) * 0.3)
 		&"glob":
-			v._facet(c, size * 0.62, ink)
-			v._facet(c + Vector2(0, size * 0.04 * sin(tick() * 0.4)), size * 0.54, Color(glow, al))
-			v._facet(c + Vector2(-size * 0.2, -size * 0.2), size * 0.14, Color(core, 0.8 * al))
-			v._facet(c + Vector2(size * 0.1, size * 0.62), size * 0.12, Color(glow, al))
+			facet(c, size * 0.62, ink)
+			facet(c + Vector2(0, size * 0.04 * sin(tick() * 0.4)), size * 0.54, Color(glow, al))
+			facet(c + Vector2(-size * 0.2, -size * 0.2), size * 0.14, Color(core, 0.8 * al))
+			facet(c + Vector2(size * 0.1, size * 0.62), size * 0.12, Color(glow, al))
 		&"cloud":
 			for k in 4:
 				var off2 := Vector2(sin(tick() * 0.06 + k * 1.7), cos(tick() * 0.05 + k * 2.3)) * size * 0.3
-				v._facet(c + off2, size * (0.45 - 0.05 * k), Color(glow, 0.5 * al))
+				facet(c + off2, size * (0.45 - 0.05 * k), Color(glow, 0.5 * al))
 			for k in 5:
-				v._facet(c + Vector2(sin(k * 2.1 + tick() * 0.1), -fposmod(tick() * 0.04 + k * 0.2, 1.0)) * size * 0.6,
+				facet(c + Vector2(sin(k * 2.1 + tick() * 0.1), -fposmod(tick() * 0.04 + k * 0.2, 1.0)) * size * 0.6,
 					size * 0.08, Color(core, 0.8 * al))
 		&"crescent":
 			var cr := lune(c, size * 0.9, dir, 0.32)
-			v._inked(cr, Color(glow, al), 3.0)
+			inked_thick(cr, Color(glow, al), 3.0)
 			band_polyline(PackedVector2Array([cr[2], cr[5], cr[8]]), Color(core, al), 2.0, 1.5)
 		&"moon":
-			v._inked(lune(c, size * 0.8, Vector2(s, 0), 0.3), Color(core.lightened(0.2), al), 3.0)
+			inked_thick(lune(c, size * 0.8, Vector2(s, 0), 0.3), Color(core.lightened(0.2), al), 3.0)
 		&"bolt":
 			var zz := PackedVector2Array()
 			for k in 5:
@@ -682,23 +701,23 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 		&"foot":
 			foot_shape(c, size, dir, Color(glow.lightened(0.2), al), al)
 		&"paw":
-			v._facet(c + Vector2(0, size * 0.15), size * 0.38, ink)
-			v._facet(c + Vector2(0, size * 0.15), size * 0.3, Color(glow, al))
+			facet(c + Vector2(0, size * 0.15), size * 0.38, ink)
+			facet(c + Vector2(0, size * 0.15), size * 0.3, Color(glow, al))
 			for k in 4:
 				var tp := c + Vector2(-0.42 + 0.28 * k, -0.2 - 0.12 * (1.0 if k in [1, 2] else 0.0)) * size
-				v._facet(tp, size * 0.15, ink)
-				v._facet(tp, size * 0.1, Color(glow, al))
+				facet(tp, size * 0.15, ink)
+				facet(tp, size * 0.1, Color(glow, al))
 		&"leaf":
 			var lf := PackedVector2Array([c + dir * size * 0.7, c + side * size * 0.3, c - dir * size * 0.6, c - side * size * 0.3])
-			v._inked(lf, Color(glow, al), 2.5)
+			inked_thick(lf, Color(glow, al), 2.5)
 			band_line(c - dir * size * 0.55, c + dir * size * 0.55, Color(core, al), 1.5, 1.0, 0.4)
 		&"lotus":
 			for k in 5:
 				var pa := -PI * 0.5 + (k - 2) * 0.5
 				var pp := PackedVector2Array([c, c + Vector2.from_angle(pa - 0.28) * size * 0.55,
 					c + Vector2.from_angle(pa) * size * 0.8, c + Vector2.from_angle(pa + 0.28) * size * 0.55])
-				v._inked(pp, Color(glow.lightened(0.25 - 0.1 * absf(k - 2)), al), 2.0)
-			v._facet(c, size * 0.14, Color(core, al))
+				inked_thick(pp, Color(glow.lightened(0.25 - 0.1 * absf(k - 2)), al), 2.0)
+			facet(c, size * 0.14, Color(core, al))
 		&"eye":
 			var up := PackedVector2Array()
 			var dn := PackedVector2Array()
@@ -708,16 +727,16 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 				dn.append(c + Vector2((u - 0.5) * size * 1.5, sin(u * PI) * size * 0.36))
 			dn.reverse()
 			up.append_array(dn)
-			v._inked(up, Color(style().bone, al), 2.5)
-			v._facet(c, size * 0.24, Color(glow, al))
-			v._facet(c, size * 0.12, ink)
+			inked_thick(up, Color(style().bone, al), 2.5)
+			facet(c, size * 0.24, Color(glow, al))
+			facet(c, size * 0.12, ink)
 		&"swirl":
 			for k in 3:
 				var rr := size * (0.3 + 0.2 * k)
 				arc(c, rr, turn + k * 1.6, turn + k * 1.6 + 3.6, Color(glow, (0.9 - 0.15 * k) * al), 3.0, 14)
 		&"note":
-			v._facet(c + Vector2(-size * 0.15, size * 0.35), size * 0.27, ink)
-			v._facet(c + Vector2(-size * 0.15, size * 0.35), size * 0.2, Color(core, al))
+			facet(c + Vector2(-size * 0.15, size * 0.35), size * 0.27, ink)
+			facet(c + Vector2(-size * 0.15, size * 0.35), size * 0.2, Color(core, al))
 			band_line(c + Vector2(size * 0.08, size * 0.3), c + Vector2(size * 0.08, -size * 0.6), Color(core, al), 3.0, 2.0)
 			band_line(c + Vector2(size * 0.08, -size * 0.6), c + Vector2(size * 0.45, -size * 0.35), Color(core, al), 3.0, 2.0)
 		&"rings":
@@ -727,7 +746,7 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 		&"net":
 			var rad := size * 0.7
 			var dia2 := PackedVector2Array([c + Vector2(0, -rad), c + Vector2(rad, 0), c + Vector2(0, rad), c + Vector2(-rad, 0)])
-			v._inked(dia2, Color(glow, 0.25 * al), 2.5)
+			inked_thick(dia2, Color(glow, 0.25 * al), 2.5)
 			for k in range(-1, 2):
 				band_line(c + Vector2(k * rad * 0.5, -rad * (1.0 - absf(k) * 0.5)), c + Vector2(k * rad * 0.5, rad * (1.0 - absf(k) * 0.5)),
 					Color(core, al), 1.5, 1.0, 0.5)
@@ -736,34 +755,34 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 		&"shield":
 			var sh := PackedVector2Array([c + Vector2(-size * 0.45, -size * 0.6), c + Vector2(size * 0.45, -size * 0.6),
 				c + Vector2(size * 0.45, size * 0.1), c + Vector2(0, size * 0.7), c + Vector2(-size * 0.45, size * 0.1)])
-			v._inked(sh, Color(style().iron, al), 3.0)
+			inked_thick(sh, Color(style().iron, al), 3.0)
 			v.draw_line(c + Vector2(0, -size * 0.55), c + Vector2(0, size * 0.6), Color(glow, al), 3.0)
 			v.draw_line(c + Vector2(-size * 0.4, -size * 0.1), c + Vector2(size * 0.4, -size * 0.1), Color(glow, al), 3.0)
 		&"blade":
 			var b0 := c - spin * size * 0.8
 			var b1 := c + spin * size * 0.8
 			var bn := spin.orthogonal() * size * 0.14
-			v._inked(PackedVector2Array([b1, c + bn, b0, c - bn]), Color(style().iron.lightened(0.3), al), 2.5)
+			inked_thick(PackedVector2Array([b1, c + bn, b0, c - bn]), Color(style().iron.lightened(0.3), al), 2.5)
 			band_line(b0, b0 - spin * size * 0.25, Color(style().wood, al), size * 0.14)
 			band_line(b0 - bn * 1.6, b0 + bn * 1.6, Color(glow, al), 3.0, 2.0)
 		&"wing":
 			var wp := PackedVector2Array([c, c + Vector2(s * size * 0.5, -size * 0.7), c + Vector2(s * size * 1.0, -size * 0.35),
 				c + Vector2(s * size * 0.8, 0.0), c + Vector2(s * size * 0.55, size * 0.1), c + Vector2(s * size * 0.3, size * 0.25)])
-			v._inked(wp, Color(glow, al), 2.5)
+			inked_thick(wp, Color(glow, al), 2.5)
 			band_line(c, c + Vector2(s * size * 0.9, -size * 0.3), Color(core, al), 2.0, 1.5, 0.5)
 		&"bell":
-			v._inked(PackedVector2Array([c + Vector2(-size * 0.2, -size * 0.6), c + Vector2(size * 0.2, -size * 0.6),
+			inked_thick(PackedVector2Array([c + Vector2(-size * 0.2, -size * 0.6), c + Vector2(size * 0.2, -size * 0.6),
 				c + Vector2(size * 0.55, size * 0.4), c + Vector2(-size * 0.55, size * 0.4)]), Color(style().grace, al), 3.0)
-			v._facet(c + Vector2(0, size * 0.5), size * 0.14, ink)
+			facet(c + Vector2(0, size * 0.5), size * 0.14, ink)
 		&"flag":
 			band_line(c + Vector2(0, size * 0.8), c + Vector2(0, -size * 0.8), Color(style().wood, al), 4.0, 3.0, 0.85)
 			var wave := sin(tick() * 0.2) * size * 0.08
-			v._inked(PackedVector2Array([c + Vector2(0, -size * 0.8), c + Vector2(size * 0.7, -size * 0.65 + wave),
+			inked_thick(PackedVector2Array([c + Vector2(0, -size * 0.8), c + Vector2(size * 0.7, -size * 0.65 + wave),
 				c + Vector2(size * 0.55, -size * 0.35), c + Vector2(size * 0.7, -size * 0.1 - wave), c + Vector2(0, -size * 0.1)]),
 				Color(glow, al), 2.5)
 		_:
-			v._facet(c, size * 0.5, ink)
-			v._facet(c, size * 0.4, Color(glow, al))
+			facet(c, size * 0.5, ink)
+			facet(c, size * 0.4, Color(glow, al))
 
 
 ## A burst of `kind` shards flying out of `foot` over a floor ring, age 0 to SP_IMPACT_TICKS: the Specials' hit.

@@ -123,12 +123,11 @@ func arrow(tip: Vector2, dir: Vector2, length: float, colors: Array, al: float, 
 	var tail := tip - dir * length
 	band_line(tip - dir * length * 0.12, tail, Color(style().bone, al), width * 1.2, 3.0, 0.8)
 	var head := length * 0.2
-	v._inked(PackedVector2Array([tip, tip - dir * head + side * head * 0.55, tip - dir * head * 0.7,
-		tip - dir * head - side * head * 0.55]), Color(style().arrowhead, al), 3.0)
+	solid_blade(tip - dir * head, tip, head * 1.1, Color(style().arrowhead, al))
 	for s in [-1.0, 1.0]:
 		var vane := PackedVector2Array([tail + dir * length * 0.22, tail + side * float(s) * length * 0.13 - dir * 2.0,
 			tail + dir * length * 0.04])
-		v._inked(vane, Color(colors[0], al), 1.5)
+		inked_thick(vane, Color(colors[0], al), 1.5)
 
 
 ## A javelin: a long wooden shaft, a leaf head and a coloured wrap at its grip.
@@ -140,8 +139,7 @@ func javelin(tip: Vector2, dir: Vector2, length: float, colors: Array, al: float
 	var tail := tip - dir * length
 	band_line(tip - dir * length * 0.15, tail, Color(style().wood_light, al), maxf(3.0, length * 0.05), 3.0, 0.85)
 	var head := length * 0.22
-	v._inked(PackedVector2Array([tip, tip - dir * head * 0.55 + side * head * 0.24, tip - dir * head,
-		tip - dir * head * 0.55 - side * head * 0.24]), Color(style().arrowhead, al), 2.0)
+	solid_blade(tip - dir * head, tip, head * 0.5, Color(style().arrowhead, al))
 	var wrap := tip - dir * length * 0.55
 	v.draw_line(wrap - dir * length * 0.06, wrap + dir * length * 0.06, Color(colors[0], al), maxf(5.0, length * 0.08))
 
@@ -156,7 +154,7 @@ func axe(c: Vector2, r: float, spin: float, colors: Array, al: float) -> void:
 	var top := c + d * r * 0.75
 	var blade := PackedVector2Array([top - d * r * 0.05, top + side * r * 0.7 + d * r * 0.25, top + side * r * 0.85 - d * r * 0.2,
 		top - d * r * 0.45])
-	v._inked(blade, Color(style().arrowhead, al), 2.5)
+	inked_thick(blade, Color(style().arrowhead, al), 2.5)
 	v.draw_line(top + side * r * 0.7 + d * r * 0.25, top + side * r * 0.85 - d * r * 0.2, Color(colors[0], al), 3.0)
 
 
@@ -166,7 +164,7 @@ func needle(tip: Vector2, dir: Vector2, length: float, colors: Array, al: float)
 		return
 	dir = dir.normalized()
 	band_line(tip, tip - dir * length, Color(style().arrowhead, al), 2.0, 2.0, 0.8)
-	v._facet(tip, maxf(2.5, length * 0.09), Color(colors[0], al))
+	solid_ball(tip, maxf(2.5, length * 0.09), Color(colors[0], al), 1.0, false)
 
 
 ## A barbed hook: a shank and a curl with a barb, turned by `turn`.
@@ -181,7 +179,7 @@ func hook(c: Vector2, r: float, turn: float, colors: Array, al: float) -> void:
 		pts.append(c + (Vector2(r * 0.4, r * 0.35) + Vector2(-cos(ang), sin(ang)) * r * 0.4).rotated(turn))
 	band_polyline(pts, Color(style().arrowhead, al), maxf(2.5, r * 0.14), 3.0, 0.85)
 	var barb_at := pts[pts.size() - 1]
-	v._inked(PackedVector2Array([barb_at, barb_at + Vector2(r * 0.1, -r * 0.4).rotated(turn),
+	inked_thick(PackedVector2Array([barb_at, barb_at + Vector2(r * 0.1, -r * 0.4).rotated(turn),
 		barb_at + Vector2(-r * 0.12, -r * 0.1).rotated(turn)]), Color(colors[0], al), 1.5)
 
 
@@ -204,7 +202,7 @@ func chain(a: Vector2, b: Vector2, link: float, colors: Array, al: float, phase 
 			for m in 8:
 				var ang := TAU * m / 8.0
 				pts.append(c + dir * cos(ang) * link * 0.55 + side * sin(ang) * link * 0.3)
-			v._inked(pts, Color(steel, al), 2.0)
+			inked_thick(pts, Color(steel, al), 2.0)
 			v._facet(c, link * 0.14, Color(style().ink, al))
 		else:
 			band_line(c - dir * link * 0.45, c + dir * link * 0.45, Color(colors[0], al), link * 0.22, 2.0, 0.85)
@@ -232,7 +230,7 @@ func net(c: Vector2, r: float, cells: int, colors: Array, al: float, lift := 0.0
 		band_polyline(col, rope, 2.0, 2.5, 0.8)
 	for k in 4:
 		var corner: Vector2 = pt.call(-1.0 if k % 2 == 0 else 1.0, -1.0 if k < 2 else 1.0)
-		v._inked(_disc(corner, 6.0, 6), Color(colors[0], al), 2.0)
+		solid_ball(corner, 6.0, Color(colors[0], al))
 
 
 ## An eye: an almond `r` wide opened `open` (0..1), an iris in the glow and a slit pupil.
@@ -247,10 +245,10 @@ func eye(c: Vector2, r: float, open: float, colors: Array, al: float) -> void:
 	for k in range(1, 15):
 		var ang := PI * k / 15.0
 		pts.append(c + Vector2(cos(ang) * r, sin(ang) * h))
-	v._inked(pts, Color(style().bone, al), 3.5)
+	inked_thick(pts, Color(style().bone, al), 3.5)
 	if open > 0.25:
 		var iris := minf(h * 0.95, r * 0.42)
-		v._inked(_disc(c, iris, 12), Color(colors[0], al), 2.0)
+		inked_thick(_disc(c, iris, 12), Color(colors[0], al), 2.0)
 		v.draw_line(c - Vector2(0, iris * 0.8), c + Vector2(0, iris * 0.8), Color(style().ink, al), maxf(2.0, iris * 0.3))
 
 
@@ -263,7 +261,7 @@ func silhouette(feet: Vector2, h: float, fill: Color, rim: Color, lean := 0.0) -
 	var cloak := PackedVector2Array([feet + Vector2(-h * 0.26, 0), feet + Vector2(h * 0.26, 0),
 		top + Vector2(h * 0.17, h * 0.3), top + Vector2(h * 0.1, h * 0.08), top, top + Vector2(-h * 0.12, h * 0.1),
 		top + Vector2(-h * 0.18, h * 0.3)])
-	v._inked(cloak, fill, 2.5)
+	inked_thick(cloak, fill, 2.5)
 	v.draw_line(top + Vector2(-h * 0.05, h * 0.16), top + Vector2(h * 0.07, h * 0.16), rim, maxf(2.0, h * 0.05))
 
 
@@ -281,7 +279,7 @@ func snowflake(c: Vector2, r: float, turn: float, colors: Array, al: float, squa
 			for s in [-1.0, 1.0]:
 				var barb: Vector2 = sq.call(d * r * b + d.rotated(float(s) * 0.9) * r * 0.22)
 				band_line(base, barb, Color(colors[0], al), width * 0.7, 2.5, 0.8)
-	v._inked(_disc(c, r * 0.12, 6, squash), Color(colors[0], al), 2.0)
+	inked_thick(_disc(c, r * 0.12, 6, squash), Color(colors[0], al), 2.0)
 
 
 ## A shaft standing in the floor at `at`, leaning by `lean` (radians from upright): the back of an arrow, a
@@ -302,7 +300,7 @@ func stuck(at: Vector2, lean: float, length: float, colors: Array, al: float, ki
 			band_line(at, tail, Color(style().bone, al), 2.5, 3.0, 0.8)
 			var side := up.orthogonal()
 			for s in [-1.0, 1.0]:
-				v._inked(PackedVector2Array([tail - up * length * 0.28, tail + side * float(s) * length * 0.16,
+				inked_thick(PackedVector2Array([tail - up * length * 0.28, tail + side * float(s) * length * 0.16,
 					tail - up * length * 0.02]), Color(colors[0], al), 1.5)
 
 

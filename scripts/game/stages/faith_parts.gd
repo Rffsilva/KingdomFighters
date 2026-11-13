@@ -130,6 +130,10 @@ func feet_of(run: Dictionary) -> Vector2:
 
 # --- Motifs ---
 
+## A column's flare and body opacity (a pillar of light is see-through).
+const COLUMN_FLARE := 0.3
+const COLUMN_BODY := 0.55
+
 ## A column of light standing on `base`, `height` tall and `width` wide at the floor, opening at the top;
 ## `u` 0..1 grows it down from the sky. An inked body in the glow, a core stripe, a floor oval.
 func column(base: Vector2, height: float, width: float, colors: Array, al: float, u := 1.0) -> void:
@@ -137,15 +141,17 @@ func column(base: Vector2, height: float, width: float, colors: Array, al: float
 		return
 	var top := base - Vector2(0, height)
 	var bottom := top.lerp(base, clampf(u, 0.0, 1.0))
+	# The flare where it opens at the top, then a solid pillar of light: lit left, shaded right, a cap and a foot.
 	var tw := width * (1.0 + COLUMN_TOP_SHARE)
-	var body := PackedVector2Array([top + Vector2(-tw * 0.5, 0), top + Vector2(tw * 0.5, 0),
-		bottom + Vector2(width * 0.5, 0), bottom + Vector2(-width * 0.5, 0)])
-	inked(body, Color(colors[0], 0.55 * al), 3.0)
+	v.draw_colored_polygon(PackedVector2Array([top + Vector2(-tw * 0.5, 0), top + Vector2(tw * 0.5, 0),
+		bottom + Vector2(width * 0.5, 0), bottom + Vector2(-width * 0.5, 0)]), Color(colors[0], COLUMN_FLARE * al))
+	solid_pillar(bottom, bottom.y - top.y, width, Color(colors[0], COLUMN_BODY), al)
 	var cw := width * COLUMN_CORE_SHARE
 	v.draw_colored_polygon(PackedVector2Array([top + Vector2(-cw * 0.7, 0), top + Vector2(cw * 0.7, 0),
 		bottom + Vector2(cw * 0.5, 0), bottom + Vector2(-cw * 0.5, 0)]), Color(colors[1], 0.85 * al))
 	if u >= 1.0:
 		floor_oval(base, width * 0.75, colors, al)
+
 
 
 ## An inked oval on the floor at `c` (a column's foot, a landing).
@@ -174,7 +180,7 @@ func wing(root: Vector2, side: float, span: float, open: float, lift: float, col
 		var w := span * 0.09 * (1.0 - 0.3 * u)
 		var o := dir.orthogonal() * w
 		var blade := PackedVector2Array([root + o * 0.6, tip.lerp(root, 0.25) + o, tip, tip.lerp(root, 0.25) - o, root - o * 0.6])
-		inked(blade, Color(colors[0].lerp(colors[1], 0.35 * u), 0.9 * al), 2.0)
+		inked_thick(blade, Color(colors[0].lerp(colors[1], 0.35 * u), 0.9 * al), 2.0)
 		v.draw_line(root, tip.lerp(root, 0.15), Color(colors[1], 0.8 * al), 1.5)
 
 
@@ -182,11 +188,9 @@ func wing(root: Vector2, side: float, span: float, open: float, lift: float, col
 func halo(c: Vector2, r: float, colors: Array, al: float, squash := 0.35, width := 4.0) -> void:
 	if al <= 0.01:
 		return
-	v.draw_set_transform(c, 0.0, Vector2(1.0, squash))
-	v._arc(Vector2.ZERO, r, 0.0, TAU, 24, Color(ArenaView.STYLE.ink, 0.75 * al), width + 4.0)
-	v._arc(Vector2.ZERO, r, 0.0, TAU, 24, Color(colors[0], al), width)
-	v._arc(Vector2.ZERO, r, 0.0, TAU, 24, Color(colors[1], al), maxf(1.0, width * 0.35))
-	v.draw_set_transform(Vector2.ZERO)
+	solid_ring(c, r, width, Color(colors[0], 1.0), al, RING_PART_BOTH, 0.0, squash)
+	v.draw_polyline(_ell_arc(c, r, r * squash, 0.0, PI, 12), Color(colors[1], al), maxf(1.0, width * 0.35))
+
 
 
 ## An upright latin cross centred at `c`, `size` tall, arms `arm` share of it; `turn` radians.
@@ -203,7 +207,7 @@ func cross(c: Vector2, size: float, colors: Array, al: float, turn := 0.0, squas
 	for p in raw:
 		var q: Vector2 = (p as Vector2).rotated(turn)
 		pts.append(c + Vector2(q.x, q.y * squash))
-	inked(pts, Color(colors[0], al), 3.0)
+	inked_thick(pts, Color(colors[0], al), 3.0)
 	var core := Color(colors[1], al)
 	var a := c + Vector2(Vector2(0, -size * 0.42).rotated(turn).x, Vector2(0, -size * 0.42).rotated(turn).y * squash)
 	var b := c + Vector2(Vector2(0, size * 0.42).rotated(turn).x, Vector2(0, size * 0.42).rotated(turn).y * squash)
@@ -219,7 +223,7 @@ func sun(c: Vector2, r: float, rays: int, reach: float, colors: Array, al: float
 		var d := Vector2.from_angle(ang)
 		var o := d.orthogonal() * r * 0.22
 		var long := reach if k % 2 == 0 else lerpf(1.0, reach, 0.6)
-		inked(PackedVector2Array([c + d * r * 0.9 + o, c + d * r * long, c + d * r * 0.9 - o]), Color(colors[0], al), 2.0)
+		inked_thick(PackedVector2Array([c + d * r * 0.9 + o, c + d * r * long, c + d * r * 0.9 - o]), Color(colors[0], al), 2.0)
 	v._facet(c, r, Color(colors[0], al))
 	v._arc(c, r, 0.0, TAU, 24, Color(ArenaView.STYLE.ink, 0.7 * al), 3.0)
 	v._facet(c, r * 0.62, Color(colors[1], al))
@@ -280,19 +284,22 @@ func motes(c: Vector2, r: float, n: int, rise: float, colors: Array, al: float, 
 
 ## A floor ring (inked) at `c` with radius `r` and band `width`.
 func floor_ring(c: Vector2, r: float, colors: Array, al: float, width := 4.0) -> void:
-	floor_arc(c, r, 0.0, TAU, Color(colors[0], al), width)
-	floor_arc(c, r, 0.0, TAU, Color(colors[1], 0.7 * al), maxf(1.0, width * 0.35), 0.0)
+	solid_ring(c, r, width, Color(colors[0], 1.0), al)
+	v.draw_polyline(_ell_arc(c, r, r * ArenaView.Y_SCALE, 0.0, PI, 12), Color(colors[1], 0.7 * al), maxf(1.0, width * 0.35))
 
 
-## A squashed contact shadow (or light pool) on the floor at `foot`, `r` wide.
+
+## A cast shadow (or light pool ring) on the floor at `foot`, `r` wide; its reach is SHADOW_REACH of r.
+const SHADOW_REACH := 0.9
 func shadow(foot: Vector2, r: float, al: float, tint := Color(0, 0, 0, 0)) -> void:
 	if al <= 0.01 or r <= 0.5:
 		return
-	v.draw_set_transform(foot, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-	v._facet(Vector2.ZERO, r, Color(ArenaView.STYLE.ink, 0.45 * al))
+	cast(foot, r, r * SHADOW_REACH, al)
 	if tint.a > 0.0:
+		v.draw_set_transform(foot, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
 		v._arc(Vector2.ZERO, r, 0.0, TAU, 16, Color(tint, tint.a * al), 2.0)
-	v.draw_set_transform(Vector2.ZERO)
+		v.draw_set_transform(Vector2.ZERO)
+
 
 
 # --- Layers (perspective, 2026-11-12): every faith stage draws in three spaces ---
@@ -404,7 +411,7 @@ func heart(c: Vector2, r: float, colors: Array, al: float) -> void:
 		var x := 16.0 * pow(sin(t), 3.0)
 		var y := -(13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t))
 		pts.append(c + Vector2(x, y) * r / 16.0)
-	inked(pts, Color(colors[0], al), 3.0)
+	inked_thick(pts, Color(colors[0], al), 3.0)
 	var inner := PackedVector2Array()
 	for p in pts:
 		inner.append(c + (p - c) * 0.5 + Vector2(0, -r * 0.05))
@@ -418,7 +425,7 @@ func shield(c: Vector2, h: float, colors: Array, al: float) -> void:
 	var w := h * 0.36
 	var pts := PackedVector2Array([c + Vector2(-w, -h * 0.5), c + Vector2(w, -h * 0.5), c + Vector2(w, -h * 0.05),
 		c + Vector2(w * 0.55, h * 0.3), c + Vector2(0, h * 0.5), c + Vector2(-w * 0.55, h * 0.3), c + Vector2(-w, -h * 0.05)])
-	inked(pts, Color(colors[0], al), 3.0)
+	inked_thick(pts, Color(colors[0], al), 3.0)
 	v.draw_line(c + Vector2(0, -h * 0.38), c + Vector2(0, h * 0.34), Color(colors[1], al), maxf(2.0, h * 0.09))
 	v.draw_line(c + Vector2(-w * 0.6, -h * 0.12), c + Vector2(w * 0.6, -h * 0.12), Color(colors[1], al), maxf(2.0, h * 0.09))
 
@@ -431,7 +438,7 @@ func book(c: Vector2, w: float, colors: Array, al: float, open := 1.0) -> void:
 	var h := w * 0.38
 	for side in [-1.0, 1.0]:
 		var pts := PackedVector2Array([c, c + Vector2(side * half, -h * 0.35), c + Vector2(side * half, h * 0.45), c + Vector2(0, h * 0.7)])
-		inked(pts, Color(ArenaView.STYLE.bone, al), 2.5)
+		inked_thick(pts, Color(ArenaView.STYLE.bone, al), 2.5)
 		v.draw_line(c + Vector2(side * half * 0.15, -h * 0.05), c + Vector2(side * half * 0.85, -h * 0.18), Color(colors[0], 0.8 * al), 2.0)
 		v.draw_line(c + Vector2(side * half * 0.15, h * 0.2), c + Vector2(side * half * 0.85, h * 0.1), Color(colors[0], 0.8 * al), 2.0)
 	v.draw_line(c, c + Vector2(0, h * 0.7), Color(colors[1], al), 3.0)
@@ -456,7 +463,7 @@ func bell(c: Vector2, h: float, colors: Array, al: float, swing := 0.0) -> void:
 	var out := PackedVector2Array()
 	for p in pts:
 		out.append(c + Vector2(p.x * cos_s - p.y * s * 0.6, p.y * cos_s + p.x * s * 0.2))
-	inked(out, Color(colors[0], al), 4.0)
+	inked_thick(out, Color(colors[0], al), 4.0)
 	var lip := c + Vector2(-s * h * 0.6, h * cos_s)
 	# A crown loop on top, a bold flared lip band and a hanging clapper so it reads as a bell, not a cone.
 	v.draw_arc(c + Vector2(0, -h * 0.05), h * 0.1, PI, TAU, 10, Color(style().ink, al), 6.0)
@@ -476,7 +483,7 @@ func feather(c: Vector2, length: float, ang: float, colors: Array, al: float) ->
 	var d := Vector2.from_angle(ang)
 	var o := d.orthogonal() * length * 0.26
 	var tip := c + d * length
-	inked(PackedVector2Array([c, c + d * length * 0.45 + o, tip, c + d * length * 0.45 - o]), Color(colors[0], 0.95 * al), 3.0)
+	inked_thick(PackedVector2Array([c, c + d * length * 0.45 + o, tip, c + d * length * 0.45 - o]), Color(colors[0], 0.95 * al), 3.0)
 	v.draw_line(c, tip, Color(colors[1], al), 2.5)
 
 
@@ -499,12 +506,12 @@ func palm(c: Vector2, s: float, ang: float, colors: Array, al: float) -> void:
 	var o := d.orthogonal()
 	var base := PackedVector2Array([c - d * s * 0.3 + o * s * 0.28, c + d * s * 0.1 + o * s * 0.3,
 		c + d * s * 0.1 - o * s * 0.3, c - d * s * 0.3 - o * s * 0.28])
-	inked(base, Color(colors[0], al), 2.5)
+	inked_thick(base, Color(colors[0], al), 2.5)
 	for k in 4:
 		var side := (float(k) - 1.5) * s * 0.17
 		var len := s * (0.55 if k == 1 or k == 2 else 0.45)
 		var f0 := c + d * s * 0.08 + o * side
-		inked(PackedVector2Array([f0 + o * s * 0.07, f0 + d * len + o * s * 0.05, f0 + d * len - o * s * 0.05, f0 - o * s * 0.07]),
+		inked_thick(PackedVector2Array([f0 + o * s * 0.07, f0 + d * len + o * s * 0.05, f0 + d * len - o * s * 0.05, f0 - o * s * 0.07]),
 			Color(colors[0], al), 2.0)
 	v._facet(c - d * s * 0.05, s * 0.12, Color(colors[1], al))
 

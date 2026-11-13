@@ -97,6 +97,13 @@ const BOX_TOP_LIT := 0.6
 ## A thick silhouette: the shaded half of its top face starts this share of its radius toward the shade.
 const THICK_SPLIT := 0.12
 const THICK_BIG := 4000.0
+## A silhouette whose area is at least this share of its hull's is treated as convex (one side face); a hollow one
+## gets at most THICK_MAX_QUADS side quads. `inked_thick`: depth as a share of the piece's size, and its bounds.
+const THICK_CONVEX := 0.82
+const THICK_MAX_QUADS := 6
+const THICK_DEPTH_SHARE := 0.1
+const THICK_DEPTH_MIN := 1.5
+const THICK_DEPTH_MAX := 6.0
 ## A cast shadow: its alpha at the foot (of the style's shadow_alpha), how far it reaches per px of height, the
 ## foot's flattening, its tip's narrowing, how much softer (wider) the outer layer is and how much that grows
 ## with height (per px, capped), the outer layer's share of alpha.
@@ -446,14 +453,15 @@ func solid_disc(c: Vector2, r: float, tilt: float, base: Color, al := 1.0) -> vo
 
 ## Ring (FLOOR): a torus on the floor round `c`, `r` flat px, `width` px: the far half thin and dim behind, the
 ## near half thick and bright in front with an inner shade and a lit edge. `part` is RING_PART_BOTH, _FAR (draw
-## it behind a body) or _NEAR (in front of it); `lift` raises it off the floor.
-func solid_ring(c: Vector2, r: float, width: float, base: Color, al := 1.0, part := RING_PART_BOTH, lift := 0.0) -> void:
+## it behind a body) or _NEAR (in front of it); `lift` raises it off the floor, `squash` flattens it (a tilted halo).
+func solid_ring(c: Vector2, r: float, width: float, base: Color, al := 1.0, part := RING_PART_BOTH, lift := 0.0,
+		squash := ArenaView.Y_SCALE) -> void:
 	if r < 1.0 or base.a * al <= 0.01:
 		return
 	var col := _a(base, al)
 	var ink := _st().ink
 	var at := c - Vector2(0, lift)
-	var ry := r * ArenaView.Y_SCALE
+	var ry := r * squash
 	var n := int(clampf(r * RING_SIDES_PER_PX, 6.0, 24.0))
 	if part != RING_PART_NEAR:
 		var far := _ell_arc(at, r, ry, PI, TAU, n)
@@ -463,9 +471,9 @@ func solid_ring(c: Vector2, r: float, width: float, base: Color, al := 1.0, part
 		var near := _ell_arc(at, r, ry, 0.0, PI, n)
 		v.draw_polyline(near, Color(ink, 0.75 * col.a), width * RING_NEAR_WIDTH + RING_INK_EXTRA)
 		v.draw_polyline(near, col, width * RING_NEAR_WIDTH)
-		var inner := _ell_arc(at, r - width * 0.5, ry - width * 0.5 * ArenaView.Y_SCALE, 0.0, PI, n)
+		var inner := _ell_arc(at, r - width * 0.5, ry - width * 0.5 * squash, 0.0, PI, n)
 		v.draw_polyline(inner, _a(shade_tone(col), RING_INNER_SHADE), width * RING_INNER_SHADE)
-		var lit := _ell_arc(at, r + width * 0.3, ry + width * 0.3 * ArenaView.Y_SCALE, PI * RING_LIT_FROM, PI, maxi(2, n / 2))
+		var lit := _ell_arc(at, r + width * 0.3, ry + width * 0.3 * squash, PI * RING_LIT_FROM, PI, maxi(2, n / 2))
 		v.draw_polyline(lit, _a(lit_tone(col), 0.85), maxf(1.0, width * RING_LIT_WIDTH))
 
 
@@ -519,6 +527,35 @@ static func thick_poly(pts: PackedVector2Array, d: Vector2) -> PackedVector2Arra
 	return _hull(all)
 
 
+## The side faces of a silhouette extruded by `d`: one hull when it is nearly convex, else one quad per edge
+## that faces along `d` (so a crescent or a wing keeps its hollow).
+static func thick_sides(pts: PackedVector2Array, d: Vector2) -> Array:
+	var hull := thick_poly(pts, d)
+	var area := absf(_area(pts))
+	var hull_area := absf(_area(Geometry2D.convex_hull(pts)))
+	if hull_area <= 0.001 or area / hull_area >= THICK_CONVEX:
+		return [hull]
+	var sign_ := 1.0 if _area(pts) >= 0.0 else -1.0
+	var out := []
+	for i in pts.size():
+		var a := pts[i]
+		var b := pts[(i + 1) % pts.size()]
+		var e := b - a
+		var n := Vector2(e.y, -e.x) * sign_
+		if n.dot(d) > 0.0 and out.size() < THICK_MAX_QUADS:
+			out.append(PackedVector2Array([a, b, b + d, a + d]))
+	return out
+
+
+static func _area(pts: PackedVector2Array) -> float:
+	var a := 0.0
+	for i in pts.size():
+		var p := pts[i]
+		var q := pts[(i + 1) % pts.size()]
+		a += p.x * q.y - q.x * p.y
+	return a * 0.5
+
+
 ## The extrusion vector for `depth` px: along the shadow, so the side face shows on the shaded side.
 static func side_vec(depth: float) -> Vector2:
 	return _st().shadow_dir.normalized() * depth
@@ -528,8 +565,11 @@ static func side_vec(depth: float) -> Vector2:
 ## shaded half (the half away from the light).
 static func thick_faces(pts: PackedVector2Array, d: Vector2, base: Color, al: float, two_tone := true) -> Dictionary:
 	var col := _a(base, al)
-	var side := thick_poly(pts, d)
-	var faces := [[side, shade_tone(shade_tone(col))], [pts, col]]
+	var faces := []
+	var sides := thick_sides(pts, d)
+	for q in sides:
+		faces.append([q, shade_tone(shade_tone(col))])
+	faces.append([pts, col])
 	if two_tone and pts.size() >= 3:
 		var ctr := Vector2.ZERO
 		var reach := 0.0
@@ -546,7 +586,9 @@ static func thick_faces(pts: PackedVector2Array, d: Vector2, base: Color, al: fl
 		for part in Geometry2D.intersect_polygons(pts, half):
 			if part.size() >= 3:
 				faces.append([part, shade_tone(col)])
-	return _solid(faces, [side, pts])
+	var outlines := sides.duplicate()
+	outlines.append(pts)
+	return _solid(faces, outlines)
 
 
 ## Thick (ANY space): gives a flat silhouette `pts` (an emblem) a side face shifted by `d` (see `side_vec`) and a
@@ -555,6 +597,20 @@ func thick(pts: PackedVector2Array, d: Vector2, base: Color, al := 1.0, ink_w :=
 	if pts.size() < 3 or base.a * al <= 0.01:
 		return
 	_paint(thick_faces(pts, d, base, al, two_tone), base.a * al, ink_w)
+
+
+## Inked thick (ANY space): the stages' flat `inked` for an emblem or an object: the same call, but the piece gets
+## a side face along the shadow, a two-tone fill and the ink outline; its depth is a share of its size.
+func inked_thick(pts: PackedVector2Array, fill: Color, width := 3.0) -> void:
+	if pts.size() < 3 or fill.a <= 0.01:
+		return
+	var lo := pts[0]
+	var hi := pts[0]
+	for p in pts:
+		lo = Vector2(minf(lo.x, p.x), minf(lo.y, p.y))
+		hi = Vector2(maxf(hi.x, p.x), maxf(hi.y, p.y))
+	var depth := clampf(maxf(hi.x - lo.x, hi.y - lo.y) * THICK_DEPTH_SHARE, THICK_DEPTH_MIN, THICK_DEPTH_MAX)
+	thick(pts, side_vec(depth), fill, 1.0, width)
 
 
 # --- Shadows ---
@@ -636,7 +692,7 @@ func floor_pit(c: Vector2, rx: float, ry: float, depth: float, base: Color, al :
 
 ## Crack (FLOOR): a polyline of screen points `width` px wide and `depth` deep: ink edge, a dark inside, a lit
 ## lip on the far (upper) edge and a shaded wall on the near one.
-func floor_crack(points: PackedVector2Array, width: float, depth: float, base: Color, al := 1.0) -> void:
+func floor_crack(points: PackedVector2Array, width: float, depth: float, base: Color, al := 1.0, glow := 1.0 - CRACK_DARK) -> void:
 	if points.size() < 2 or base.a * al <= 0.01:
 		return
 	var col := _a(base, al)
@@ -647,7 +703,7 @@ func floor_crack(points: PackedVector2Array, width: float, depth: float, base: C
 		down.append(p + Vector2(0, depth * CRACK_WALL))
 	v.draw_polyline(points, Color(_st().ink, SOLID_INK_ALPHA * col.a), width + CRACK_INK_EXTRA)
 	v.draw_polyline(down, _a(shade_tone(col), 0.6), width * 0.6)
-	v.draw_polyline(points, Color(_st().ink.lerp(col, 1.0 - CRACK_DARK), col.a), width)
+	v.draw_polyline(points, Color(_st().ink.lerp(col, glow), col.a), width)
 	v.draw_polyline(up, _a(lit_tone(col), CRACK_LIP_ALPHA), CRACK_LIP_W)
 
 
@@ -698,6 +754,23 @@ static func depth_scale(y: float, ref_y: float) -> float:
 static func depth_tone(c: Color, y: float, ref_y: float) -> Color:
 	var far := clampf((ref_y - y) / DEPTH_SPAN, 0.0, 1.0)
 	var t := c.lerp(_st().ink, far * DEPTH_DIM_MAX)
+	t.a = c.a
+	return t
+
+
+## Orbit helpers (STANDING pieces circling a body, angle on the floor circle, y down): whether the piece is on the
+## near half (in front of the body, draw it over), its size factor (the far half smaller by up to DEPTH_SCALE_MAX)
+## and its tone (the far half dimmed toward ink by up to DEPTH_DIM_MAX).
+static func orbit_near(angle: float) -> bool:
+	return sin(angle) >= 0.0
+
+
+static func orbit_scale(angle: float) -> float:
+	return 1.0 + sin(angle) * DEPTH_SCALE_MAX
+
+
+static func orbit_tone(c: Color, angle: float) -> Color:
+	var t := c.lerp(_st().ink, maxf(0.0, -sin(angle)) * DEPTH_DIM_MAX)
 	t.a = c.a
 	return t
 

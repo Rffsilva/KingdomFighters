@@ -165,7 +165,7 @@ func beast(kind: StringName, c: Vector2, size: float, dir_x: float, colors: Arra
 		pts.append(c + Vector2(p.x * dir_x, p.y).rotated(turn) * size)
 	var ink: Color = style().ink
 	facet(c, size * 0.9, Color(colors[0], 0.22 * al))
-	inked(pts, Color(ink.lerp(colors[0], BEAST_DARK), 0.95 * al), BEAST_INK)
+	inked_thick(pts, Color(ink.lerp(colors[0], BEAST_DARK), 0.95 * al), BEAST_INK)
 	var rim := pts.duplicate()
 	rim.append(pts[0])
 	v.draw_polyline(rim, Color(colors[0], al), 3.0)
@@ -206,12 +206,12 @@ func book(c: Vector2, w: float, open: float, colors: Array, al: float, lines := 
 	var cover_r := PackedVector2Array([c + Vector2(0, -h * 0.5 - 3), c + Vector2(0, h * 0.5 + 3),
 		c + Vector2(spread + 5, h * 0.5 - lift + 3), c + Vector2(spread + 5, -h * 0.5 - lift - 3)])
 	var cover := Color(style().ink.lerp(colors[0], 0.55), al)
-	inked(cover_l, cover, 3.0)
-	inked(cover_r, cover, 3.0)
+	inked_thick(cover_l, cover, 3.0)
+	inked_thick(cover_r, cover, 3.0)
 	for side: float in [-1.0, 1.0]:
 		var page := PackedVector2Array([c + Vector2(0, -h * 0.5), c + Vector2(0, h * 0.5),
 			c + Vector2(side * spread, h * 0.5 - lift), c + Vector2(side * spread, -h * 0.5 - lift)])
-		inked(page, Color(style().bone, al), 2.0)
+		inked_thick(page, Color(style().bone, al), 2.0)
 		for n in lines:
 			var y := -h * 0.36 + h * 0.72 * float(n) / maxf(lines - 1, 1)
 			var x0 := side * spread * 0.15
@@ -226,17 +226,21 @@ func page(c: Vector2, size: float, turn: float, colors: Array, al: float) -> voi
 		return
 	var x := Vector2.from_angle(turn) * size * 0.5
 	var y := Vector2.from_angle(turn + PI * 0.5) * size * 0.65
-	inked(PackedVector2Array([c - x - y, c + x - y, c + x + y, c - x + y]), Color(style().bone, al), 2.0)
+	inked_thick(PackedVector2Array([c - x - y, c + x - y, c + x + y, c - x + y]), Color(style().bone, al), 2.0)
 	for n in 2:
 		var o := y * (-0.4 + 0.5 * n)
 		v.draw_line(c - x * 0.6 + o, c + x * 0.6 + o, Color(colors[0], al), 1.5)
 
 
+## How far a dial's face is raised off the floor (a seal with an edge), px.
+const DIAL_HEIGHT := 4.0
+
 ## A clock dial on the floor round `c`, radius `r`, 12 ticks, hands at `hour` and `minute` (radians, 0 up).
 func dial(c: Vector2, r: float, hour: float, minute: float, colors: Array, al: float, rim_w := 4.0) -> void:
 	if al <= 0.01:
 		return
-	floor_arc(c, r, 0.0, TAU, Color(colors[0], al), rim_w)
+	floor_plate(c, r, r * ArenaView.Y_SCALE, DIAL_HEIGHT, Color(style().stone_dark.lerp(colors[0], 0.3), 0.85), al)
+	floor_arc(c - Vector2(0, DIAL_HEIGHT), r, 0.0, TAU, Color(colors[0], al), rim_w)
 	floor_arc(c, r * 0.86, 0.0, TAU, Color(colors[1], 0.7 * al), 1.5, 2.0)
 	for k in 12:
 		var d := Vector2.from_angle(TAU * k / 12.0 - PI * 0.5)
@@ -261,9 +265,8 @@ func glyph_ring(c: Vector2, r: float, n: int, size: float, turn: float, color: C
 func shadow(foot: Vector2, r: float, al: float) -> void:
 	if al <= 0.01 or r <= 0.5:
 		return
-	v.draw_set_transform(foot, 0.0, Vector2(1.0, ArenaView.Y_SCALE * SHADOW_SQUASH))
-	v.draw_circle(Vector2.ZERO, r, Color(style().ink, SHADOW_ALPHA * al))
-	v.draw_set_transform(Vector2.ZERO)
+	cast(foot, r, r * SHADOW_REACH, al)
+
 
 
 ## A light pool on the floor under something glowing in the air at `foot` (squashed), in the glow.
@@ -302,6 +305,9 @@ const SP_HIT_R := 50.0
 ## Every motif's size is drawn this much larger, and its fill leans this far from ink to the run's colour.
 const SP_MOTIF_BOOST := 1.5
 const SP_MOTIF_FILL := 0.9
+## A motif's drop shadow strength, and a shadow's reach (share of its radius).
+const SP_MOTIF_SHADOW := 0.8
+const SHADOW_REACH := 0.9
 
 
 ## A regular polygon of `n` corners round `c`, radius `r`, turned `turn`.
@@ -369,23 +375,28 @@ func sp_motif(kind: StringName, c: Vector2, size: float, d: Vector2, colors: Arr
 	var ink: Color = style().ink
 	var fill := Color(ink.lerp(colors[0], SP_MOTIF_FILL), al)
 	var side := d.orthogonal()
+	# The floor under it: a standing thorn or icicle casts along the light, the rest drop a shadow.
+	if kind == &"thorn" or kind == &"icicle":
+		cast(c, size * 0.5, size * 2.4, al)
+	else:
+		drop_shadow(c + Vector2(0, SP_CHEST), SP_CHEST, size * 1.2, al * SP_MOTIF_SHADOW)
 	match kind:
 		&"orb":
 			facet(c, size * 1.5, Color(colors[0], 0.25 * al))
-			inked(ngon(c, size, 8, 0.0), fill, 3.0)
-			facet(c, size * 0.5, Color(colors[1], al))
+			solid_ball(c, size, fill)
+			facet(c + light_dir() * size * 0.1, size * 0.45, Color(colors[1], al))
 		&"glyph":
-			inked(ngon(c, size, 4, t * 0.15), fill, 3.0)
+			inked_thick(ngon(c, size, 4, t * 0.15), fill, 3.0)
 			glyph(c, size * 1.1, seed, Color(colors[1], al), al)
 		&"ink":
 			var pts := PackedVector2Array()
 			for k in 7:
 				pts.append(c + Vector2.from_angle(TAU * k / 7.0) * size * (0.7 + 0.5 * noise(seed, k)))
-			inked(pts, Color(ink.lerp(colors[0], 0.25), al), 3.0)
+			inked_thick(pts, Color(ink.lerp(colors[0], 0.25), al), 3.0)
 			facet(c - d * size * 1.4, size * 0.35, Color(colors[0], al))
 			facet(c - d * size * 2.1 + side * size * 0.3, size * 0.25, Color(colors[0], al))
 		&"missile":
-			inked(PackedVector2Array([c + d * size * 1.8, c + side * size * 0.5 - d * size * 0.4, c - d * size * 1.0,
+			inked_thick(PackedVector2Array([c + d * size * 1.8, c + side * size * 0.5 - d * size * 0.4, c - d * size * 1.0,
 				c - side * size * 0.5 - d * size * 0.4]), fill, 3.0)
 			facet(c, size * 0.4, Color(colors[1], al))
 		&"spark":
@@ -394,19 +405,19 @@ func sp_motif(kind: StringName, c: Vector2, size: float, d: Vector2, colors: Arr
 		&"card":
 			var x := Vector2.from_angle(t * 0.35) * size
 			var y := Vector2.from_angle(t * 0.35 + PI * 0.5) * size * 1.3
-			inked(PackedVector2Array([c - x - y, c + x - y, c + x + y, c - x + y]), Color(style().bone, al), 2.5)
+			inked_thick(PackedVector2Array([c - x - y, c + x - y, c + x + y, c - x + y]), Color(style().bone, al), 2.5)
 			glyph(c, size * 0.9, seed, Color(colors[0], al), al)
 		&"lance":
-			inked(PackedVector2Array([c + d * size * 2.8, c + side * size * 0.45, c - d * size * 1.6, c - side * size * 0.45]), fill, 3.0)
+			inked_thick(PackedVector2Array([c + d * size * 2.8, c + side * size * 0.45, c - d * size * 1.6, c - side * size * 0.45]), fill, 3.0)
 			v.draw_line(c - d * size * 1.4, c + d * size * 2.4, Color(colors[1], al), 2.0)
 		&"wall":
 			for k in 3:
-				inked(lune(c - d * size * 0.7 * k, size * 1.6, d, 0.22), Color(colors[0].lerp(ink, 0.15 * k), al * (1.0 - 0.3 * k)), 3.0)
+				inked_thick(lune(c - d * size * 0.7 * k, size * 1.6, d, 0.22), Color(colors[0].lerp(ink, 0.15 * k), al * (1.0 - 0.3 * k)), 3.0)
 		&"funnel":
-			inked(PackedVector2Array([c + Vector2(-size * 0.9, -size), c + Vector2(size * 0.9, -size), c + Vector2(0, size * 1.3)]), fill, 3.0)
+			inked_thick(PackedVector2Array([c + Vector2(-size * 0.9, -size), c + Vector2(size * 0.9, -size), c + Vector2(0, size * 1.3)]), fill, 3.0)
 			facet(c + Vector2(0, size * 1.3), size * 0.4, Color(colors[1], al))
 		&"mote":
-			inked(PackedVector2Array([c + Vector2(0, -size * 1.5), c + Vector2(size * 0.8, 0), c + Vector2(0, size * 0.7),
+			inked_thick(PackedVector2Array([c + Vector2(0, -size * 1.5), c + Vector2(size * 0.8, 0), c + Vector2(0, size * 0.7),
 				c + Vector2(-size * 0.8, 0)]), Color(colors[0], al), 3.0)
 			facet(c + Vector2(0, size * 0.1), size * 0.45, Color(colors[1], al))
 		&"shard":
@@ -414,13 +425,13 @@ func sp_motif(kind: StringName, c: Vector2, size: float, d: Vector2, colors: Arr
 			var pts2 := PackedVector2Array()
 			for p: Vector2 in [Vector2(0, -1.4), Vector2(0.7, 0), Vector2(0, 1.4), Vector2(-0.7, 0)]:
 				pts2.append(c + (p * size).rotated(sin(rot) * 0.5))
-			inked(pts2, Color(colors[0].lerp(style().bone, 0.4), al), 2.5)
+			inked_thick(pts2, Color(colors[0].lerp(style().bone, 0.4), al), 2.5)
 		&"wasp":
 			var j := Vector2(noise(seed, t / 3) - 0.5, noise(seed, t / 3 + 9) - 0.5) * size * 0.8
 			var b := c + j
 			for s in [-1.0, 1.0]:
-				inked(ngon(b + Vector2(s * size * 0.6, -size * 0.7), size * 0.5, 5, 0.0), Color(style().bone, 0.7 * al), 1.5)
-			inked(ngon(b, size * 0.7, 6, 0.0), Color(colors[1], al), 2.5)
+				inked_thick(ngon(b + Vector2(s * size * 0.6, -size * 0.7), size * 0.5, 5, 0.0), Color(style().bone, 0.7 * al), 1.5)
+			inked_thick(ngon(b, size * 0.7, 6, 0.0), Color(colors[1], al), 2.5)
 			v.draw_line(b + Vector2(-size * 0.3, 0), b + Vector2(size * 0.3, 0), Color(ink, al), 2.0)
 		&"page":
 			page(c, size * 2.0, t * 0.2 + seed, colors, al)
@@ -430,11 +441,11 @@ func sp_motif(kind: StringName, c: Vector2, size: float, d: Vector2, colors: Arr
 			var ang := t * 0.25 + seed
 			var e := Vector2.from_angle(ang) * size * 1.2
 			var n := Vector2.from_angle(ang + PI * 0.5) * size * 0.45
-			inked(PackedVector2Array([c - e, c - n, c + e, c + n]), Color(colors[0], al), 2.0)
+			inked_thick(PackedVector2Array([c - e, c - n, c + e, c + n]), Color(colors[0], al), 2.0)
 			v.draw_line(c - e, c + e, Color(colors[1], al), 1.5)
 		&"thorn":
-			inked(PackedVector2Array([c + Vector2(-size * 0.4, 0), c + Vector2(size * 0.1, -size * 2.2), c + Vector2(size * 0.4, 0)]), fill, 2.5)
+			inked_thick(PackedVector2Array([c + Vector2(-size * 0.4, 0), c + Vector2(size * 0.1, -size * 2.2), c + Vector2(size * 0.4, 0)]), fill, 2.5)
 		&"icicle":
-			inked(PackedVector2Array([c + Vector2(-size * 0.5, 0), c + Vector2(0, -size * 2.6), c + Vector2(size * 0.5, 0)]),
+			inked_thick(PackedVector2Array([c + Vector2(-size * 0.5, 0), c + Vector2(0, -size * 2.6), c + Vector2(size * 0.5, 0)]),
 				Color(colors[0].lerp(style().bone, 0.45), al), 2.5)
 			v.draw_line(c + Vector2(-size * 0.1, -size * 0.2), c + Vector2(0, -size * 2.0), Color(style().bone, al), 1.5)
