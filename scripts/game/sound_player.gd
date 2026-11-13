@@ -131,10 +131,14 @@ const AMBIENCE_TRIM_DB := -12.0
 ## this power (2: half the slider is -12 dB, a quarter -24 dB), so the low end
 ## of a slider is really quiet instead of most of its range being loud.
 const VOLUME_CURVE := 2.0
-## Defaults (2026-11-07): music on but quiet (30%: -21 dB, then the trim),
-## sound effects and the Master near the old effects level.
-const DEFAULT_MASTER := 0.8
-const DEFAULT_MUSIC := 0.3
+## Defaults: the Master at half and the music at 45% (Ricardo 2026-11-13: "start the volume at 50% master
+## but increase the music volume by about 15%"; they were 80% and 30% since 2026-11-07, music on but quiet).
+const DEFAULT_MASTER := 0.5
+const DEFAULT_MUSIC := 0.45
+## The defaults before 2026-11-13: a settings file that still holds them was never touched, and moves
+## to the new ones.
+const OLD_DEFAULT_MASTER := 0.8
+const OLD_DEFAULT_MUSIC := 0.3
 const DEFAULT_SFX := 0.9
 const DEFAULT_AMBIENCE := 0.6
 ## Seconds the first track of a session fades in over, so the first menu
@@ -142,8 +146,9 @@ const DEFAULT_AMBIENCE := 0.6
 const FIRST_FADE := 4.0
 ## The settings file's version: 2 is the loudness curve and the Master slider.
 ## A file from before keeps its effects level; its music, muted by the old
-## default (0%), is moved to the new quiet default.
-const SETTINGS_VERSION := 2
+## default (0%), is moved to the new quiet default. 3 is the Master at half and louder music: a file
+## from before that still holds the old defaults takes the new ones.
+const SETTINGS_VERSION := 3
 const MASTER_BUS := &"Master"
 ## The space of the place (SoundSpace, 2026-11-10): echoes are played from their own small pool, so a
 ## busy fight's echoes never take a player from the blows themselves; a sound echoes again only after
@@ -945,8 +950,23 @@ func _load_settings() -> void:
 		music_volume = clampf(float(cfg.get_value("audio", "music", DEFAULT_MUSIC)), 0.0, 1.0)
 		sfx_volume = clampf(float(cfg.get_value("audio", "sfx", DEFAULT_SFX)), 0.0, 1.0)
 		ambience_volume = clampf(float(cfg.get_value("audio", "ambience", DEFAULT_AMBIENCE)), 0.0, 1.0)
-		if int(cfg.get_value("audio", "version", 1)) < SETTINGS_VERSION and music_volume <= 0.001:
-			music_volume = DEFAULT_MUSIC
+		var moved := moved_defaults(int(cfg.get_value("audio", "version", 1)), master_volume, music_volume)
+		master_volume = moved[0]
+		music_volume = moved[1]
+
+
+## The Master and Music levels ([master, music]) a settings file of `version` should have now: a file from before the
+## loudness curve had its music muted by the old default and gets today's; a file from before 2026-11-13
+## that still holds the old defaults (never touched) moves to the new ones. A level the player set stays.
+static func moved_defaults(version: int, master: float, music: float) -> Array[float]:
+	if version < 2 and music <= 0.001:
+		music = DEFAULT_MUSIC
+	if version < 3:
+		if is_equal_approx(master, OLD_DEFAULT_MASTER):
+			master = DEFAULT_MASTER
+		if is_equal_approx(music, OLD_DEFAULT_MUSIC):
+			music = DEFAULT_MUSIC
+	return [master, music]
 
 
 func _save_settings() -> void:

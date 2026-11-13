@@ -388,6 +388,15 @@ func test_volumes_start_quiet() -> void:
 	_check(SoundPlayer.FIRST_FADE >= 2.0, "the first track fades in")
 	var layout := FileAccess.get_file_as_string("res://scripts/game/audio_settings.gd")
 	_check(layout.contains("set_master_volume"), "Settings has a Master slider")
+	# Ricardo, 2026-11-13: the Master starts at half and the music 15 points up; a settings file that still
+	# holds the old defaults moves with them, a level the player set stays.
+	_check(is_equal_approx(SoundPlayer.DEFAULT_MASTER, 0.5), "the Master starts at 50%")
+	_check(is_equal_approx(SoundPlayer.DEFAULT_MUSIC, 0.45), "the music starts at 45%")
+	_check(SoundPlayer.moved_defaults(2, 0.8, 0.3) == [SoundPlayer.DEFAULT_MASTER, SoundPlayer.DEFAULT_MUSIC],
+		"an untouched settings file takes the new defaults")
+	_check(SoundPlayer.moved_defaults(2, 0.65, 0.1) == [0.65, 0.1], "a level the player set is kept")
+	_check(SoundPlayer.moved_defaults(3, 0.8, 0.3) == [0.8, 0.3], "a new file set to the old numbers is kept")
+	_check(SoundPlayer.moved_defaults(1, 0.8, 0.0)[1] == SoundPlayer.DEFAULT_MUSIC, "a file from before the curve gets its music back")
 
 
 ## Every sound a scene asks for by name is in the bank (it has no fallback:

@@ -758,7 +758,9 @@ func _draw_overlay() -> void:
 		_bubble(Vector2(640, 380), "Joining the party...", STYLE.bone)
 		return
 	_quest.draw(_overlay, _font, STYLE, Vector2(340, 36), 1000.0 - maxf(340.0, UiTheme.hud_bars_end() + 12.0))
-	minimap.draw(_overlay, Vector2(1010, 84 + (SAND_ROOM if run.is_deep() else 0)), _player_tile(), STYLE, _mates(), me if run.online else -1)
+	var map_at := Vector2(1010, 84 + (SAND_ROOM if run.is_deep() else 0))
+	minimap.draw(_overlay, map_at, _player_tile(), STYLE, _mates(), me if run.online else -1,
+		view.hud_alpha(Rect2(map_at, minimap.size_px())))
 	var title := "%s   Floor %d" % [run.theme.name, maxi(run.floor_number(), 1)]
 	if run.is_deep():
 		title = "The Deep   Depth %d" % run.depth

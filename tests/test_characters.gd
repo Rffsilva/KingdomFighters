@@ -23,7 +23,46 @@ func _init() -> void:
 	_test_archetypes()
 	_test_appearance()
 	_test_facings()
+	_test_typed_skills_in_hand()
 	_test_screen.call_deferred()
+
+
+## Ricardo, 2026-11-13: "my flail on my crusader ... says I need a holy weapon". The Armory asked the
+## character's bare fighter (no weapons, so the Fists) whether a Skill's weapon was in hand: every typed
+## Skill but a Melee one was refused. The character's fighter now carries its picked weapons, and a
+## two-type weapon counts for both its types in either hand.
+func _test_typed_skills_in_hand() -> void:
+	var holy := ActionData.new()
+	holy.required_class = ActionData.WeaponClass.HOLY
+	var melee := ActionData.new()
+	melee.required_class = ActionData.WeaponClass.MELEE
+	var magic := ActionData.new()
+	magic.required_class = ActionData.WeaponClass.MAGIC
+	var flail: WeaponData = load("res://data/weapons/censer_flail/squire_flail.tres")
+	var shield: WeaponData = load("res://data/weapons/round_shield/hide_shield.tres")
+	var hammer: WeaponData = load("res://data/weapons/war_hammer/stonehead_hammer.tres")
+	var c := CharacterSheet.new()
+	c.start_as(load("res://data/archetypes/crusader.tres"))
+	for hands in [[flail, null], [flail, shield], [hammer, flail], c.weapons.duplicate()]:
+		c.weapons.assign(hands)
+		var s := c.fighter_stats()
+		var names := "%s + %s" % [hands[0].display_name, hands[1].display_name if hands[1] else "nothing"]
+		_check(s.weapon == hands[0], "%s: the character's fighter holds its main hand" % names)
+		_check(CharacterSheet.usable(holy, CharacterSheet.hands(s)), "%s: a Holy Skill has its weapon" % names)
+		_check(CharacterSheet.usable(melee, CharacterSheet.hands(s)), "%s: a Melee Skill has its weapon" % names)
+		_check(not CharacterSheet.usable(magic, CharacterSheet.hands(s)), "%s: a Magic Skill has none" % names)
+		var chest = load("res://scripts/game/gear_chest.gd").new()
+		_check(chest.locked_reason(holy, s) == "", "%s: the Armory lets a Holy Skill in a slot" % names)
+		chest.free()
+	# Every weapon with two types answers for both.
+	var pool: GearPool = load("res://data/loot/gear_pool.tres")
+	for entry in pool.entries:
+		for w in entry.candidates(true):
+			if w.types().size() == 2:
+				for kind in w.types():
+					var a := ActionData.new()
+					a.required_class = kind
+					_check(CharacterSheet.usable(a, [w]), "%s counts as %s" % [w.display_name, ActionData.weapon_class_name(kind)])
 
 
 func _skill(str_req: int, int_req: int, spirit_req := 0) -> ActionData:

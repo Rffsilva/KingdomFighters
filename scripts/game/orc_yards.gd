@@ -8,14 +8,20 @@ const SHELTER := OrcBoss.SHELTER_PX
 ## Helpers whose body is drawn here, so the orc figure behind them stays hidden (ArenaView.SCENE_DRAWN).
 const SCENE_DRAWN: Array[StringName] = [&"war_drum", &"orc_catapult"]
 
-var p  # the WorldPainter (untyped: its methods are called by name)
+## The WorldPainter (untyped: its methods are called by name). Held weakly: the painter owns this object, and
+## two counted objects that hold each other are never freed (every outing left its whole world, sim, map and
+## cached art in memory: the browser ran out after some minutes of play, 2026-11-13).
+var p:
+	get:
+		return _painter.get_ref()
+var _painter: WeakRef
 var tick_now: int:
 	get:
 		return p.tick_now
 
 
 func _init(painter) -> void:
-	p = painter
+	_painter = weakref(painter)
 
 
 func _s(world: Vector2i) -> Vector2:
