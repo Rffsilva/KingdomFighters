@@ -94,7 +94,7 @@ func _cinders(run: Dictionary, feet: Vector2, al: float) -> void:
 	for k in count(CINDERS):
 		var ang := TAU * k / CINDERS + u * 3.0
 		var c := ground(feet, Vector2.from_angle(ang) * reach * (0.4 + 0.8 * u)) - Vector2(0, 20.0 * sin(u * PI + k))
-		v._facet(c, 5.0, Color(colors[k % 2], al * (1.0 - u * 0.7)))
+		solid_ball(c, 5.5, colors[k % 2], al * (1.0 - u * 0.7), false)
 	for k in count(8):
 		flame(ground(feet, Vector2.from_angle(TAU * k / 8.0 + u) * reach * 0.95), 24.0 * grand(run), colors, al * (1.0 - u * 0.5), k + tick() / 3)
 
@@ -108,9 +108,9 @@ func _scythe(run: Dictionary, feet: Vector2, al: float) -> void:
 	var ang := u * TAU * 1.2
 	var dir := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
 	var tip := feet - Vector2(0, 30.0) + dir * _reach(run) * 0.85
-	band_line(chest(feet), tip, Color(style().wood_dark, al), 5.0)
-	v._inked(lune(tip, SCYTHE * g * 0.5, dir.orthogonal(), 0.3), Color(colors[0], al), 3.0)
-	floor_arc(feet, _reach(run) * 0.85, ang - 1.2, ang, Color(colors[0], 0.8 * al), 6.0)
+	solid_blade(chest(feet), tip, 7.0, style().wood_dark.lightened(0.1), al)
+	thick(lune(tip, SCYTHE * g * 0.5, dir.orthogonal(), 0.3), side_vec(7.0), colors[0], al, 3.0)
+	blade_arc(feet, _reach(run) * 0.85, ang - 1.2, ang, 9.0, Color(colors[0], 0.8), al, ArenaView.Y_SCALE)
 
 
 func _axes(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
@@ -127,15 +127,12 @@ func _axes(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 			continue
 		var dir := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
 		var c := feet + dir * r - Vector2(0, AXE_HEIGHT * g)
-		band_line(chest(feet), c, Color(style().wood, al), 5.0)
+		solid_blade(chest(feet), c, 7.0, style().wood, al)
 		var tangent := Vector2(-sin(ang), cos(ang) * ArenaView.Y_SCALE).normalized()
-		v._inked(lune(c, AXE * g * 0.6, tangent, 0.42), Color(colors[0], al), 3.0)
-		v._inked(lune(c, AXE * g * 0.6, -tangent, 0.42), Color(colors[0], al), 3.0)
-		var smear := PackedVector2Array()
-		for n in 6:
-			var back := ang - 0.15 * n
-			smear.append(feet + Vector2(cos(back), sin(back) * ArenaView.Y_SCALE) * r - Vector2(0, AXE_HEIGHT * g))
-		band_polyline(smear, Color(colors[1], 0.5 * al), 4.0, 2.0, 0.4)
+		drop_shadow(Vector2(c.x, feet.y + dir.y * r), AXE_HEIGHT * g, AXE * g * 0.8, al * 0.7)
+		thick(lune(c, AXE * g * 0.6, tangent, 0.42), side_vec(7.0), style().iron.lightened(0.25), al, 3.0)
+		thick(lune(c, AXE * g * 0.6, -tangent, 0.42), side_vec(7.0), style().iron.lightened(0.25), al, 3.0)
+		blade_arc(feet - Vector2(0, AXE_HEIGHT * g), r, ang - 0.9, ang, 7.0, Color(colors[1], 0.5), al, ArenaView.Y_SCALE, 6)
 
 
 func _tail(run: Dictionary, feet: Vector2, al: float) -> void:
@@ -152,8 +149,7 @@ func _tail(run: Dictionary, feet: Vector2, al: float) -> void:
 		var r := reach * (0.2 + 0.75 * (1.0 - s * 0.2))
 		var c := ground(feet, Vector2.from_angle(ang) * r * (0.3 + 0.7 * (1.0 - s)) + Vector2.from_angle(ang) * reach * 0.2)
 		var w := TAIL_W * g * (1.0 - 0.7 * (1.0 - s))
-		v._facet(c, w * 0.5 + 3.0, Color(style().ink, 0.8 * al))
-		v._facet(c, w * 0.5, Color(colors[0], al))
+		solid_ball(c, w * 0.55, colors[0], al)
 		if n % 2 == 0:
 			spike(c - Vector2(0, w * 0.3), w * 0.9, w * 0.5, colors[1], al)
 
@@ -170,8 +166,9 @@ func _runes(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 		var foot := ground(feet, Vector2.from_angle(ang) * _reach(run) * (0.8 + 0.5 * u))
 		if in_front(foot, feet) != front:
 			continue
-		shadow(foot, 10.0, fade)
-		rune(foot - Vector2(0, RUNE * 0.9), RUNE * grand(run), int(run.seed) + k, colors[0], fade, false)
+		cast(foot, 9.0, RUNE * 1.3, fade)
+		solid_box(foot, RUNE * 0.9, RUNE * 0.4, RUNE * 1.3, style().stone_light, fade)
+		rune(foot - Vector2(0, RUNE * 0.55), RUNE * 0.7 * grand(run), int(run.seed) + k, colors[0], fade, false)
 
 
 func _hands(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
@@ -187,7 +184,7 @@ func _hands(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 		if in_front(foot, feet) != front:
 			continue
 		var curl := 0.3 + 0.5 * (0.5 + 0.5 * sin(tick() * 0.2 + k))
-		v.draw_colored_polygon(ellipse_pts(foot, 10.0 * g, 8), Color(style().ink, 0.6 * al))
+		floor_pit(foot, 12.0 * g, 12.0 * g * ArenaView.Y_SCALE, 4.0, style().ink, al)
 		bone_hand(foot, HAND * g * up, curl, al, 1.0 if k % 2 == 0 else -1.0)
 
 
@@ -199,7 +196,7 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 		# The grasping dead stay while the zone holds.
 		if not run_projectiles(run).is_empty():
 			_hands(run, feet + Vector2(0, -10000), al, true)
-		floor_ring(feet, reach * 0.9, Color(style().ink, 0.5 * al), 6.0)
+		floor_wave(feet, reach * 0.9, 8.0, 3.0, style().stone, 0.8 * al)
 		return
 	floor_ring(feet, reach * 0.85, Color((colors[0] as Color).darkened(0.5), 0.6 * al), 4.0)
 	cracks(feet, reach * 0.6, 6, int(run.seed), (colors[0] as Color).darkened(0.5), al * 0.5)

@@ -47,7 +47,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	var fade := 1.0 - clampf(float(since - 10) / 14.0, 0.0, 1.0)
 	var a := ground(feet, d * 14.0)
 	var b := ground(feet, d * (14.0 + reach * u))
-	band_line(a, b, Color(colors[0], 0.5 * al * fade), 10.0 * grand(run), 3.0, 0.4)
+	floor_crack(PackedVector2Array([a, b]), 10.0 * grand(run), 3.0, colors[0], 0.7 * al * fade, 0.5)
 	if since >= 0 and since < 12:
 		wash(ground(feet, d * reach * 0.5), reach * 0.5, Color(colors[0], 0.2 * al * fade))
 	if since == 0:
@@ -92,20 +92,19 @@ func _blade(run: Dictionary, feet: Vector2, al: float) -> void:
 		foot = far
 		tip = far - Vector2(0, BLADE_HEIGHT * g)
 		hilt = tip - sd * length
-		var shade := PackedVector2Array([ground(feet, d * maxf(reach * u + 10.0 - length / ArenaView.Y_SCALE * 0.9, 0.0)), far])
-		band_line(shade[0], shade[1], Color(style().ink, SHADOW_ALPHA * fade), BLADE_W * g * 0.6, 0.0, 0.0)
+		drop_shadow(far - sd * length * 0.5, BLADE_HEIGHT * g, length * 0.7, fade)
 	var axis := (tip - hilt).normalized()
 	var side := axis.orthogonal() * BLADE_W * g * 0.5
-	var blade := PackedVector2Array([hilt + side, tip - axis * BLADE_W * g + side * 0.6, tip, tip - axis * BLADE_W * g - side * 0.6, hilt - side])
-	v._inked(blade, Color(colors[0], 0.85 * fade), 3.0)
-	band_line(hilt + axis * 6.0, tip - axis * BLADE_W * g, Color(colors[1], fade), 3.0, 0.0, 0.0)
-	# Crossguard and grip.
-	band_line(hilt + side * 1.8, hilt - side * 1.8, Color(style().iron, fade), 6.0)
-	band_line(hilt, hilt - axis * 22.0 * g, Color(style().ink, fade), 6.0, 0.0, 0.0)
+	# A sword: a two-faced blade with a lit core, a crossguard bar and a grip with a pommel ball.
+	solid_blade(hilt, tip, BLADE_W * g * 1.4, Color(colors[0], 0.95), fade)
+	solid_blade(hilt + axis * 6.0, tip - axis * BLADE_W * g, BLADE_W * g * 0.4, colors[1], fade)
+	solid_blade(hilt + side * 1.8, hilt - side * 1.8, 7.0, style().iron.lightened(0.2), fade)
+	solid_blade(hilt, hilt - axis * 22.0 * g, 7.0, style().wood, fade)
+	solid_ball(hilt - axis * 24.0 * g, 5.0, style().iron.lightened(0.2), fade, false)
 	if since >= 0 and since < 6:
 		for k in 3:
 			var back := hilt - axis * (16.0 + 18.0 * k) * g
-			band_line(back + side, back - side, Color(colors[1], 0.5 * fade * (1.0 - k / 3.0)), 3.0, 0.0, 0.0)
+			solid_blade(back + side, back - side, 4.0, colors[1], 0.5 * fade * (1.0 - k / 3.0))
 
 
 # --- Bombs ---
@@ -142,7 +141,7 @@ func _bombs_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 	for p in live:
 		fuse.append(to_screen(p.pos))
 	if fuse.size() > 1:
-		band_polyline(fuse, Color(style().wood_dark, al), 3.0, 2.0, 0.6)
+		floor_crack(fuse, 3.5, 2.0, style().wood_dark, al, 0.0)
 	for p in live:
 		shadow(to_screen(p.pos), 16.0 * grand(run), al)
 	var now := tick()
@@ -171,7 +170,8 @@ func _bombs_air(run: Dictionary, feet: Vector2, al: float) -> void:
 	for n in live.size():
 		var at := to_screen(live[n].pos) - Vector2(0, 26.0 * g + FUSE_HEIGHT)
 		var flick := 0.7 + 0.3 * sin(now * 0.9 + n)
-		star(at, SPARK * g * flick * (1.3 if n == 0 else 1.0), 5, Color(colors[1], al), Color(style().bone, al), now * 0.3 + n, 1.5)
+		spark(at, SPARK * g * flick * (1.3 if n == 0 else 1.0) * 1.6, 5, colors[1], style().bone, al, now * 0.3 + n)
+		emblem(&"bomb", at + Vector2(0, 16.0 * g), 14.0 * g, colors, al, Vector2.RIGHT, 0.0, false)
 	# Bursts standing up: flame tongues round each spot as it goes.
 	for key: String in run.get("bomb_spots", {}):
 		var e: Dictionary = run.bomb_spots[key]
@@ -186,7 +186,7 @@ func _bombs_air(run: Dictionary, feet: Vector2, al: float) -> void:
 		for k in count(6):
 			var foot := ground(at, Vector2.from_angle(TAU * k / 6.0 + noise(k, int(run.seed))) * r)
 			flame(foot, 34.0 * g * (1.0 - u), colors, al * (1.0 - u), k + now / 3)
-		v._facet(at - Vector2(0, 20.0 * g), 22.0 * g * (1.0 - u), Color(colors[1], al * (1.0 - u)))
+		solid_ball(at - Vector2(0, 20.0 * g), 22.0 * g * (1.0 - u), colors[1], al * (1.0 - u), false)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
@@ -197,10 +197,10 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 		for key: String in run.get("bomb_spots", {}):
 			var e: Dictionary = run.bomb_spots[key]
 			var at := to_screen(e.pos)
-			v.draw_colored_polygon(ellipse_pts(at, float(e.burst) * 0.4, 12), Color(style().ink, 0.3 * al))
+			floor_pit(at, float(e.burst) * 0.4, float(e.burst) * 0.4 * ArenaView.Y_SCALE, 4.0, style().ink, 0.7 * al)
 			cracks(at, float(e.burst) * 0.5, 5, int(run.seed) + int(at.x), tone, al * 0.5)
 		return
 	var d := _dir(run)
 	var reach := _reach(run)
-	band_line(ground(feet, d * 20.0), ground(feet, d * reach), Color(tone, 0.6 * al), 6.0, 2.0, 0.5)
+	floor_crack(PackedVector2Array([ground(feet, d * 20.0), ground(feet, d * reach)]), 7.0, 3.0, tone, 0.8 * al, 0.0)
 	cracks(ground(feet, d * reach), reach * 0.3, 5, int(run.seed), tone, al * 0.5)
