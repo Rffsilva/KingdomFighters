@@ -66,16 +66,16 @@ func _floor(run: Dictionary, feet: Vector2, u: float, al: float) -> void:
 	var e := ease_out(u)
 	var fade := al * (1.0 - u * u)
 	var colors: Array = run.colors
-	floor_arc(feet, r, 0.0, TAU, Color(colors[0], fade), 4.0)
+	solid_ring(feet, r, 5.0, Color(colors[0], 1.0), fade)
 	match _kind(run):
 		&"nova":
 			for k in RAYS:
 				var d := Vector2.from_angle(TAU * k / RAYS + 0.2)
 				var long := r * (1.0 if k % 2 == 0 else 0.62)
 				band_line(ground(feet, d * r * 0.15 * e), ground(feet, d * long * e), Color(colors[1], fade), 4.0 if k % 2 == 0 else 2.5, 2.0, 0.5)
-			floor_arc(feet, r * 0.6 * e, 0.0, TAU, Color(colors[1], fade), 2.0, 2.0)
+			floor_wave(feet, r * 0.6 * e, 8.0, 5.0, Color(colors[1], 1.0), fade)
 		&"repulse":
-			floor_arc(feet, r * e * 0.7, 0.0, TAU, Color(colors[1], fade), 3.0, 2.0)
+			floor_wave(feet, r * e * 0.7, 9.0, 6.0, Color(colors[1], 1.0), fade)
 			for k in count(CHEVRONS):
 				var d2 := Vector2.from_angle(TAU * k / CHEVRONS)
 				var rr := r * (0.3 + 0.6 * e)
@@ -86,7 +86,7 @@ func _floor(run: Dictionary, feet: Vector2, u: float, al: float) -> void:
 			wash(feet, r * e, Color(style().ink, 0.3 * fade))
 			floor_arc(feet, r * 0.5 * e, 0.0, TAU, Color(colors[1], fade), 2.0, 2.0)
 		&"pages":
-			floor_arc(feet, r * 0.55 * e, 0.0, TAU, Color(colors[1], 0.9 * fade), 4.0, 2.0)
+			solid_ring(feet, r * 0.55 * e, 4.0, Color(colors[1], 1.0), 0.9 * fade)
 
 
 func standing(run: Dictionary, al: float) -> void:
@@ -103,7 +103,6 @@ func standing(run: Dictionary, al: float) -> void:
 
 
 func _spike(run: Dictionary, foot: Vector2, k: int, grow: float, a: float) -> void:
-	contact_shadow(foot, 8.0 * grow, a)
 	sp_motif(&"icicle", foot, 10.0 * grow * (0.8 + 0.4 * noise(k, 3)), Vector2.UP, run.colors, a, 0, k)
 
 
@@ -117,6 +116,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 	if a.area_radius <= 0 or t < float(a.startup) * 0.0:
 		# The book opens in the startup.
 		var open := startup_share(run)
+		drop_shadow(feet, SP_CHEST, 22.0 * open, al)
 		book(chest, 18.0, open, run.colors, al * (0.4 + 0.6 * open), 3)
 		return
 	var u := _u(run)
@@ -127,4 +127,5 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var d := Vector2.from_angle(TAU * k / PAGES + 0.3)
 		var land := ground(feet, d * r * 0.9)
 		var at := chest.lerp(land, ease_out(u)) - Vector2(0, sin(u * PI) * 20.0)
+		drop_shadow(ground(feet, d * r * 0.9 * ease_out(u)), feet.y - at.y + sin(u * PI) * 0.0, 14.0, al * (1.0 - u * u))
 		page(at, 14.0, u * 6.0 + k, run.colors, al * (1.0 - u * u))

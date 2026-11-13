@@ -38,7 +38,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	if live_p.is_empty():
 		return
 	var r := _radius(run)
-	floor_arc(feet, r, 0.0, TAU, Color(run.colors[0], WHEEL_ALPHA * al), WHEEL_WIDTH, 2.0)
+	solid_ring(feet, r, WHEEL_WIDTH + 1.5, Color(run.colors[0], 1.0), WHEEL_ALPHA * al)
 	# The orbiters behind the caster draw under it.
 	_orbiters(run, live_p, al, true)
 
@@ -59,6 +59,6 @@ func _orbiters(run: Dictionary, live_p: Array, al: float, back: bool) -> void:
 		if (foot.y < feet.y) != back:
 			continue
 		var fade := clampf(life_left(p) * 8.0, 0.0, 1.0)
-		shadow(foot, size * 0.9, al * fade)
+		drop_shadow(foot, lift, size * 1.1, al * fade)
 		var at := foot - Vector2(0, lift)
 		sp_motif(motif, at, size, Vector2.RIGHT, run.colors, al * fade, t, int(run.seed) + k * 7)
