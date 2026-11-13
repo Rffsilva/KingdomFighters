@@ -83,7 +83,7 @@ func _initialize() -> void:
 		"nothing is kept for later")
 
 	# A field boss's chest rolls that boss's unique: the Armory's count for it appears.
-	room.transport.deliver("2", "ctl", "R|WORLD|0|0|2|0|dragonkin_skaldrake,-")
+	room.transport.deliver("2", "ctl", "R|WORLD|0|0|2|0|dragonkin_skaldrake,+")  # the second is a hard camp's (one depth deeper)
 	var bob_chest: Dictionary = _ask({"op": "vault_get", "token": bob.token}).chest
 	_check(bob_chest.get("unique_misses", {}).has("dragonkin_skaldrake") or JSON.stringify(bob_chest).contains("stormcallers_wraps"),
 		"a field boss's chest rolls its unique Online")

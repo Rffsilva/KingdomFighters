@@ -627,6 +627,7 @@ func _test_scene() -> void:
 		"leaving after a fall leaves an empty summary (the XP is kept)")
 	RunLoot.pending.clear()
 	lost.queue_free()
+	_test_solo_continue(party)
 	DungeonRun.current = null
 	Screen.courtyard_slot = -1
 	Dungeon.roster_path = CharacterRoster.SAVE_PATH
@@ -640,6 +641,69 @@ func _test_scene() -> void:
 		for f in _failures:
 			printerr("FAIL: " + f)
 		quit(1)
+
+
+## A solo run is kept on the device, continues from where it was, and is deleted by a fall, a clear and leaving.
+func _test_solo_continue(party: Array[Dictionary]) -> void:
+	DungeonSave.path_override = "user://test_dungeon_run.dat"
+	DungeonSave.clear()
+	Screen.courtyard_slot = 0
+	DungeonRun.current = DungeonRun.new(THEME, 2, 7, party)
+	var a = load("res://scenes/dungeon.tscn").instantiate()
+	root.add_child(a)
+	for k in DungeonSave.AUTOSAVE_TICKS + 5:
+		a._physics_process(1.0 / 60.0)
+	_check(DungeonSave.fits(0, "Ivo"), "a solo run is kept on the device while it goes on")
+	var tick: int = a.sim.tick
+	a.sim.gold = 11
+	var text := FileAccess.get_file_as_string(DungeonSave.file_path())
+	var kept := DungeonSave.read()
+	_check(int(kept.setup.seed) == 7 and int(kept.setup.level) == 2, "with its setup")
+	# Continue: the gate offers it, and the scene builds from it.
+	var gate := DungeonGate.new()
+	gate.party = party
+	var offered := Courtyard.new()
+	offered.character = a.character
+	_check(offered.joinable_runs().size() == 1 and offered.joinable_runs()[0].has("solo"), "the Gatekeeper offers Continue")
+	offered.free()
+	var run := DungeonSave.make_run(kept, party)
+	_check(run.seed_value == 7 and not run.kept.is_empty(), "the kept run makes a run to continue")
+	a.queue_free()
+	DungeonRun.current = run
+	var b = load("res://scenes/dungeon.tscn").instantiate()
+	root.add_child(b)
+	_check(b.sim.tick == int(kept.sim.tick) and b.sim.tick <= tick, "the continued run goes on from the saved tick")
+	_check(b.sim.gold == int(kept.sim.gold), "with its gold")
+	_check(b.run.kept.is_empty(), "the kept text is used once")
+	# A fall deletes the save at once, before the result shows.
+	b.sim.hazard_hit(0, 100000000)
+	b._physics_process(1.0 / 60.0)
+	_check(not DungeonSave.fits(0, "Ivo"), "a fall deletes the kept run")
+	DungeonSave.store(DungeonSave.pack(0, "Ivo", b.run, b.sim, b.runner))
+	_check(DungeonSave.fits(0, "Ivo"), "(a kept run again)")
+	b._physics_process(1.0 / 60.0)
+	_check(not DungeonSave.fits(0, "Ivo"), "and a character who is down never keeps one")
+	b.queue_free()
+	# Leaving gives it up.
+	DungeonSave.store(text)
+	DungeonRun.current = DungeonSave.make_run(kept, party)
+	var c = load("res://scenes/dungeon.tscn").instantiate()
+	root.add_child(c)
+	c.open_scene = func(_path: String): pass
+	c._go_up()
+	_check(not DungeonSave.fits(0, "Ivo"), "leaving the dungeon gives the kept run up")
+	RunLoot.pending.clear()
+	c.queue_free()
+	# A clear deletes it.
+	DungeonSave.store(text)
+	DungeonRun.current = DungeonSave.make_run(kept, party)
+	var d = load("res://scenes/dungeon.tscn").instantiate()
+	root.add_child(d)
+	d._finish("cleared")
+	_check(not DungeonSave.fits(0, "Ivo"), "a clear deletes the kept run")
+	d.queue_free()
+	DungeonSave.clear()
+	DungeonSave.path_override = ""
 
 
 ## The minimap shows only the tiles the player has been near.

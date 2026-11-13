@@ -551,6 +551,18 @@ func pick_join(run: int) -> void:
 	join.emit(run)
 
 
+## Continues the run kept on this device (a solo run, `DungeonSave`).
+func pick_solo() -> void:
+	var blob := DungeonSave.read()
+	if blob.is_empty():
+		return
+	var members: Array[Dictionary] = []
+	for m in party:
+		members.append(m)
+	visible = false
+	descend.emit(DungeonSave.make_run(blob, members))
+
+
 ## Continues the kept dungeon `save`.
 func pick_resume(save: int) -> void:
 	visible = false
@@ -879,7 +891,9 @@ func _refresh(focus := true) -> void:
 		b.text = entry.text
 		b.custom_minimum_size = Vector2(0, 44)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if entry.has("resume"):
+		if entry.has("solo"):
+			b.pressed.connect(pick_solo)
+		elif entry.has("resume"):
 			b.pressed.connect(func(): pick_resume(entry.resume))
 		else:
 			b.pressed.connect(func(): pick_join(entry.run))
