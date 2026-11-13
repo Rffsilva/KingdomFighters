@@ -38,7 +38,7 @@ const LAND_MARGIN := 700
 ## and its height, and the towers along it (screen pixels).
 const WALL_FRONT := 34
 const WALL_THICK := 90.0
-const WALL_HEIGHT := 112.0
+const WALL_HEIGHT := 112.0 # the plot's wall; WALL_STAGE_HEIGHT[0]
 const WALL_TOWER_STEP := 520.0
 const WALL_TOWER_WIDTH := 92.0
 const WALL_TOWER_HEIGHT := 176.0
@@ -49,6 +49,26 @@ const PASSAGE_HALF := 82.0
 const GATE_TOWER_WIDTH := 110.0
 const GATEHOUSE_HEIGHT := 220.0
 const GATE_LINTEL := 140.0
+## The castle's buildings by level (docs/design/castle.md): a building's look is CastleArt.stage_of(level), 0 the plot
+## (the wall and towers as they always were), 1 to 3 the table's three looks. The wall's height by stage (pixels; the
+## first stage is a timber palisade, the others stone, the last the tallest), the Watchtower's towers on each side of
+## the gate by its level (level 0 index), where the first stands past the gatehouse and the step between them, and
+## each stage's tower width and height (stage 0 unused).
+const WALL_STAGE_HEIGHT := [112.0, 84.0, 118.0, 150.0]
+const WATCH_TOWERS_PER_SIDE := [0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3]
+const WATCH_FIRST := 210.0
+const WATCH_STEP := 250.0
+const WATCH_WIDTH := [0.0, 64.0, 88.0, 100.0]
+const WATCH_HEIGHT := [0.0, 150.0, 180.0, 216.0]
+## The gate's leaf by stage: planks (timber), planks with iron straps (iron-bound), iron plate behind the portcullis;
+## the strap's height and spacing, the rivet's size (pixels).
+const LEAF_STRAP := 9.0
+const LEAF_STRAP_STEP := 30.0
+const LEAF_PLANK := 14.0
+const LEAF_RIVET := 2.5
+## The archers' footing: its half width and depth on the ground and its height (pixels).
+const POST_HALF := Vector2(26.0, 12.0)
+const POST_HEIGHT := 8.0
 const GATE_ARCH := 112.0
 ## The paved forecourt before the gate: its half width and depth (pixels), a kerb above the field.
 const FORECOURT_HALF := 300.0
@@ -123,6 +143,8 @@ const CAMERA_HEADROOM := 180.0
 
 var run: BattleRunner
 var region: WorldRegion
+## The Kingdom's building levels this siege draws ({"walls": n, "watchtower": n}); empty: the plot's look.
+var levels := {}
 var _lanes: Array[PackedVector2Array] = []
 var _ribbons: Array[PackedVector2Array] = []
 var _shades: Array[PackedVector2Array] = []
@@ -133,9 +155,10 @@ var _top := 0.0
 var _bottom := 0.0
 
 
-func _init(art_style: ArtStyle, arena_view: ArenaView, battle_run: BattleRunner) -> void:
+func _init(art_style: ArtStyle, arena_view: ArenaView, battle_run: BattleRunner, building_levels := {}) -> void:
 	super(COURTYARD_LAYOUT, art_style, arena_view)
 	run = battle_run
+	levels = building_levels
 	region = load(CAMP_REGIONS.get(run.race_id, DEFAULT_CAMP))
 	var cfg := run.config
 	_wall_y = float(cfg.gate_y_px + WALL_FRONT)
@@ -148,6 +171,19 @@ func _init(art_style: ArtStyle, arena_view: ArenaView, battle_run: BattleRunner)
 		_lanes.append(curve)
 		_ribbons.append(_ribbon(curve, LANE_HALF, l + 3))
 		_shades.append(_ribbon(curve, LANE_HALF + LANE_SHADE, l + 3))
+
+
+## The look (0 to 3) of the wall and of the Watchtower's towers, and the towers on each side of the gate.
+func wall_stage() -> int:
+	return CastleArt.stage_of(int(levels.get("walls", 0)))
+
+
+func watch_stage() -> int:
+	return CastleArt.stage_of(int(levels.get("watchtower", 0)))
+
+
+func watch_towers_per_side() -> int:
+	return WATCH_TOWERS_PER_SIDE[clampi(int(levels.get("watchtower", 0)), 0, WATCH_TOWERS_PER_SIDE.size() - 1)]
 
 
 func ambient() -> Color:
@@ -419,6 +455,10 @@ func props() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var u := CombatSim.UNITS_PER_PX
 	out.append({"y": int(_wall_y) * u, "draw": _draw_outer_wall})
+	if levels.get("watchtower", 0) > 0:
+		for slot in run.wall:
+			var post := Vector2(run.wall[slot])
+			out.append({"y": int(post.y - POST_HALF.y) * u, "draw": func(c): _draw_archer_post(c, post)})
 	for spot in BRAZIER_SPOTS:
 		var p: Vector2 = Vector2(spot.x, _wall_y + spot.y)
 		out.append({"y": int(p.y) * u, "draw": func(c): _draw_brazier(c, p)})
@@ -589,28 +629,47 @@ func _draw_outer_wall(canvas: CanvasItem) -> void:
 	var foot_y := at(Vector2(0, _wall_y)).y
 	if foot_y - GATEHOUSE_HEIGHT - ROOF_HEIGHT > view_rect.end.y or foot_y + 200.0 < view_rect.position.y:
 		return
-	var top := foot_y - WALL_HEIGHT
+	var stage := wall_stage()
+	var height: float = WALL_STAGE_HEIGHT[stage]
+	var top := foot_y - height
 	var reach := _half_x + LAND_MARGIN
 	for wall in [Rect2(-reach, _wall_y - WALL_THICK, reach - GATE_HALF + 10.0, WALL_THICK),
 			Rect2(GATE_HALF - 10.0, _wall_y - WALL_THICK, reach - GATE_HALF + 10.0, WALL_THICK)]:
-		_block(canvas, wall, WALL_HEIGHT, style.keep_light, style.keep_stone, 1.5)
-		_merlons(canvas, at(wall.position).x, at(Vector2(wall.end.x, wall.position.y)).x, top, view_rect)
 		var a := at(Vector2(wall.position.x, _wall_y)).x
 		var b := at(Vector2(wall.end.x, _wall_y)).x
+		if stage == 1:
+			_block(canvas, wall, height, style.wood_light, style.wood, 0.0, true)
+			var sx := a
+			while sx < b:
+				if sx > view_rect.position.x and sx < view_rect.end.x:
+					_poly(canvas, PackedVector2Array([Vector2(sx, top), Vector2(sx + LEAF_PLANK * 0.5, top - LEAF_PLANK * 1.2),
+						Vector2(sx + LEAF_PLANK, top)]), style.wood_dark, 1.0)
+				sx += LEAF_PLANK
+			canvas.draw_rect(Rect2(a, top + 18.0, b - a, 5.0), style.wood_dark)
+			continue
+		var face := style.keep_light.lightened(0.1) if stage == 3 else style.keep_light
+		_block(canvas, wall, height, face, style.keep_stone, 1.5)
+		_merlons(canvas, at(wall.position).x, at(Vector2(wall.end.x, wall.position.y)).x, top, view_rect)
 		canvas.draw_rect(Rect2(a, top + 14.0, b - a, 5.0), style.keep_light.lightened(0.12))
 		var x := a + 60.0
 		while x < b - 40.0:
 			if x > view_rect.position.x and x < view_rect.end.x:
 				_poly(canvas, _rect(Rect2(x - 4.0, top + 40.0, 8.0, 36.0)), style.void_color, 1.0)
 			x += WALL_SLIT_STEP
-	# Towers along the wall, each with a torch on its face; banners and torches between.
+	if levels.get("watchtower", 0) > 0:
+		# The Watchtower's towers on both sides of the gate, in the look of its level.
+		for side in [-1.0, 1.0]:
+			for k in watch_towers_per_side():
+				var foot := at(Vector2(side * (GATE_HALF + WATCH_FIRST + k * WATCH_STEP), _wall_y + 12.0))
+				if foot.x > view_rect.position.x and foot.x < view_rect.end.x:
+					_draw_watch_tower(canvas, foot, watch_stage(), int(side) * 7 + k)
 	var tx := -reach + 100.0
-	while tx < reach:
+	while tx < reach and levels.get("watchtower", 0) <= 0:
 		if absf(tx) > GATE_HALF + 160.0:
 			var foot := at(Vector2(tx, _wall_y + 12.0))
 			if foot.x > view_rect.position.x and foot.x < view_rect.end.x:
 				_draw_tower(canvas, foot, WALL_TOWER_WIDTH, WALL_TOWER_HEIGHT, int(tx))
-				_draw_torch(canvas, foot + Vector2(0, -WALL_HEIGHT * 0.55), int(tx))
+				_draw_torch(canvas, foot + Vector2(0, -height * 0.55), int(tx))
 		var mid := tx + WALL_TOWER_STEP / 2.0
 		var bx := at(Vector2(mid, _wall_y)).x
 		if absf(mid) > GATE_HALF + 60.0 and bx > view_rect.position.x and bx < view_rect.end.x:
@@ -618,6 +677,16 @@ func _draw_outer_wall(canvas: CanvasItem) -> void:
 			_draw_torch(canvas, Vector2(bx - 70.0, top - 4.0), int(bx))
 			_draw_torch(canvas, Vector2(bx + 70.0, top - 4.0), int(bx) + 7)
 		tx += WALL_TOWER_STEP
+	if levels.get("watchtower", 0) > 0:
+		# Banners and torches along the wall between the towers.
+		var mx := -reach + 100.0 + WALL_TOWER_STEP / 2.0
+		while mx < reach:
+			var bx := at(Vector2(mx, _wall_y)).x
+			if absf(mx) > GATE_HALF + 60.0 and bx > view_rect.position.x and bx < view_rect.end.x:
+				_draw_banner(canvas, Vector2(bx, top + 22.0))
+				_draw_torch(canvas, Vector2(bx - 70.0, top - 4.0), int(bx))
+				_draw_torch(canvas, Vector2(bx + 70.0, top - 4.0), int(bx) + 7)
+			mx += WALL_TOWER_STEP
 	_draw_gatehouse(canvas)
 
 
@@ -644,7 +713,16 @@ func _draw_gatehouse(canvas: CanvasItem) -> void:
 	_poly(canvas, arch, style.void_color, 0.0)
 	_gate_frame(canvas, foot, half, GATE_ARCH - half, 14.0, style.keep_light)
 	var grille := Rect2(lx0 + 4, foot.y - GATE_ARCH + 4.0, lx1 - lx0 - 8, GATE_ARCH - 4.0)
-	if strength > 0.0:
+	var wstage := wall_stage()
+	if wstage > 0:
+		_draw_gate_leaf(canvas, grille, wstage, strength)
+	if wstage == 1 or wstage == 2:
+		# A timber or iron-bound leaf has no portcullis; its damage is the leaf's own (below the cracks and fire).
+		if strength > 0.0 and strength < BROKEN_BELOW:
+			for k in 4:
+				var gx := grille.position.x + grille.size.x * (0.2 + k * 0.2)
+				canvas.draw_line(Vector2(gx, foot.y - 6.0 - k * 6.0), Vector2(gx + 6.0, foot.y - 34.0 - k * 4.0), style.void_color, 6.0)
+	elif strength > 0.0:
 		if strength < BROKEN_BELOW:
 			# Bent and holed: the portcullis sags to one side and its lower bars are gone.
 			grille.position.y += 10.0
@@ -654,7 +732,7 @@ func _draw_gatehouse(canvas: CanvasItem) -> void:
 				canvas.draw_line(Vector2(gx, foot.y - 6.0 - k * 6.0), Vector2(gx + 6.0, foot.y - 34.0 - k * 4.0), style.void_color, 6.0)
 		else:
 			TerrainArt.draw_portcullis(canvas, grille, style.iron)
-	else:
+	elif wstage == 0 or wstage == 3:
 		# Fallen: only stubs of the portcullis hang under the arch.
 		var stub := Rect2(grille.position, Vector2(grille.size.x, grille.size.y * 0.3))
 		TerrainArt.draw_portcullis(canvas, stub, style.iron.darkened(0.35))
@@ -683,6 +761,84 @@ func _draw_gatehouse(canvas: CanvasItem) -> void:
 	if strength < BROKEN_BELOW:
 		for k in 5:
 			TerrainArt.draw_prop(canvas, "prop_rubble", Vector2(foot.x - 120 + k * 60, foot.y + 10 + (k % 2) * 8), style.keep_stone, Vector2.ONE * 0.9)
+
+
+## A Watchtower tower at `stage` (1 a timber lookout on its platform, 2 a stone tower with a crenellated top, 3 the
+## tall tower with iron bands, a banner and a torch), standing on `foot` (screen).
+func _draw_watch_tower(canvas: CanvasItem, foot: Vector2, stage: int, variant: int) -> void:
+	var w: float = WATCH_WIDTH[stage]
+	var h: float = WATCH_HEIGHT[stage]
+	var body := Rect2(foot.x - w / 2.0, foot.y - h, w, h)
+	var view_rect := ArenaView.screen_rect(canvas).grow(200.0)
+	if stage == 1:
+		TerrainArt.draw_wood_face(canvas, body, style.wood, 1.0)
+		canvas.draw_rect(Rect2(body.position.x, body.position.y, w * 0.3, h), Color(style.wood_light, 0.25))
+		canvas.draw_rect(Rect2(body.end.x - w * 0.3, body.position.y, w * 0.3, h), Color(style.ink, 0.28))
+		canvas.draw_rect(body, style.ink, false, OUTLINE)
+		for k in 2:
+			canvas.draw_rect(Rect2(body.position.x, body.position.y + h * (0.35 + 0.3 * k), w, 5.0), style.wood_dark)
+		var deck := Rect2(body.position.x - 12.0, body.position.y - 8.0, w + 24.0, 12.0)
+		canvas.draw_rect(deck, style.wood_light)
+		canvas.draw_rect(deck, style.ink, false, 1.5)
+		for k in 5:
+			var px := deck.position.x + 3.0 + k * (deck.size.x - 6.0) / 4.0
+			canvas.draw_line(Vector2(px, deck.position.y), Vector2(px, deck.position.y - 22.0), style.wood_dark, 4.0)
+		canvas.draw_line(Vector2(deck.position.x, deck.position.y - 20.0), Vector2(deck.end.x, deck.position.y - 20.0), style.wood_dark, 4.0)
+		return
+	_stone_rect(canvas, body, style.keep_stone if stage == 2 else style.keep_light.darkened(0.08), variant)
+	canvas.draw_rect(Rect2(body.position.x, body.position.y, w * 0.3, h), Color(style.keep_light, 0.28))
+	canvas.draw_rect(Rect2(body.end.x - w * 0.3, body.position.y, w * 0.3, h), Color(style.ink, 0.28))
+	canvas.draw_rect(body, style.ink, false, OUTLINE)
+	for k in 3:
+		canvas.draw_rect(Rect2(body.position.x, body.position.y + h * (0.3 + 0.25 * k), w,
+			6.0 if stage == 3 else 4.0), style.iron.lightened(0.1) if stage == 3 else Color(style.keep_light, 0.35))
+	_poly(canvas, _rect(Rect2(foot.x - 4.0, body.position.y + h * 0.45, 8.0, 34.0)), style.void_color, 1.0)
+	var crown := Rect2(body.position.x - 8.0, body.position.y - 10.0, w + 16.0, 12.0)
+	canvas.draw_rect(crown, style.keep_light)
+	canvas.draw_rect(crown, style.ink, false, 1.5)
+	_merlons(canvas, crown.position.x, crown.end.x, crown.position.y, view_rect)
+	if stage == 3:
+		_draw_banner(canvas, foot + Vector2(0, -h * 0.55))
+		_draw_torch(canvas, Vector2(foot.x, crown.position.y - 6.0), variant + 3)
+
+
+## The gate's leaf behind the portcullis for the wall's stage: planks (1), planks with iron straps (2), iron plate with
+## rivets (3). `rect` is the passage (screen); at zero strength only its top third hangs.
+func _draw_gate_leaf(canvas: CanvasItem, rect: Rect2, stage: int, strength: float) -> void:
+	var leaf := rect
+	if strength <= 0.0:
+		leaf.size.y *= 0.3
+	if stage >= 3:
+		canvas.draw_rect(leaf, style.iron.darkened(0.2))
+		var y := leaf.position.y + 6.0
+		while y < leaf.end.y - 4.0:
+			var x := leaf.position.x + 8.0
+			while x < leaf.end.x - 4.0:
+				canvas.draw_circle(Vector2(x, y), LEAF_RIVET, style.iron.lightened(0.15))
+				x += LEAF_STRAP_STEP
+			y += LEAF_STRAP_STEP
+	else:
+		canvas.draw_rect(leaf, style.wood)
+		var px := leaf.position.x + LEAF_PLANK
+		while px < leaf.end.x:
+			canvas.draw_line(Vector2(px, leaf.position.y), Vector2(px, leaf.end.y), style.wood_dark, 2.0)
+			px += LEAF_PLANK
+		if stage == 2:
+			var sy := leaf.position.y + LEAF_STRAP_STEP * 0.5
+			while sy < leaf.end.y - LEAF_STRAP:
+				canvas.draw_rect(Rect2(leaf.position.x, sy, leaf.size.x, LEAF_STRAP), style.iron)
+				sy += LEAF_STRAP_STEP
+	canvas.draw_line(Vector2(rect.get_center().x, leaf.position.y), Vector2(rect.get_center().x, leaf.end.y), style.ink, 3.0)
+	canvas.draw_rect(leaf, style.ink, false, 1.5)
+
+
+## The footing the Watchtower's archers stand on, one under each spot the sim put them at, in the wall's material.
+func _draw_archer_post(canvas: CanvasItem, spot: Vector2) -> void:
+	var ground := Rect2(spot - POST_HALF, POST_HALF * 2.0)
+	if watch_stage() == 1:
+		_block(canvas, ground, POST_HEIGHT, style.wood_light, style.wood, 0.0, true)
+	else:
+		_block(canvas, ground, POST_HEIGHT, style.keep_light, style.keep_stone, 1.5)
 
 
 # --- The Kingdom's pennant on its soldiers ---
