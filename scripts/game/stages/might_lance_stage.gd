@@ -9,13 +9,16 @@ const LOOK := &"might_lance"
 const AFTER_TICKS := 120
 ## Avalanche: the wedge's length and width, rocks shoved ahead, their size; the Quake's spires and height.
 const WEDGE := 190.0
-const WEDGE_W := 76.0
+const WEDGE_W := 120.0
+## The wedge's thickness and the impaler's head size (share of the base 22 px).
+const WEDGE_THICK := 34.0
+const HEAD_SIZE := 44.0
 const PILE := 5
 const PILE_ROCK := 16.0
 const SPIRES := 7
 const SPIRE_H := 120.0
 ## Impaler: shaft width, how far the Lift raises the prey, the Hurl's arc height and length, blood drops.
-const SHAFT_W := 14.0
+const SHAFT_W := 24.0
 const LIFT := 90.0
 const HURL_H := 120.0
 const HURL_LEN := 260.0
@@ -97,9 +100,13 @@ func _wedge(run: Dictionary, feet: Vector2, al: float) -> void:
 	var chest := feet - Vector2(0, ArenaView.RIG.hip_height + 10.0)
 	var len := WEDGE * size_of(run)
 	var side := d.orthogonal() * WEDGE_W * 0.5 * size_of(run)
-	solid_blade(chest, chest + d * len, side.length() * 2.0, run.colors[0], al)
-	v.draw_line(chest, chest + d * len, Color(run.colors[1], al), 3.0)
 	var st := style()
+	var o := d.orthogonal()
+	var stone := lit_tone(st.stone_light.lerp(run.colors[0], 0.45))
+	cast(feet + d * len * 0.5, side.length(), WEDGE_THICK + ArenaView.RIG.hip_height, al)
+	thick(PackedVector2Array([chest + d * len, chest + o * side.length() * 0.9 + d * len * 0.25, chest + o * side.length() * 0.55,
+		chest - o * side.length() * 0.55, chest - o * side.length() * 0.9 + d * len * 0.25]), side_vec(WEDGE_THICK), stone, al, INK_HEAVY)
+	v.draw_line(chest, chest + d * len, Color(lit_tone(run.colors[1]), al), 4.0)
 	for k in count(PILE):
 		var off := Vector2(len * (0.7 + 0.25 * noise(k, 1)), (noise(k, 2) - 0.5) * 90.0)
 		var foot := ground(feet, flat_dir(run) * off.x + flat_dir(run).orthogonal() * off.y)
@@ -172,7 +179,7 @@ func _shaft(a: Vector2, b: Vector2, run: Dictionary, al: float) -> void:
 	var st := style()
 	bar(a, b, SHAFT_W * 1.4, st.wood_light, al)
 	var d := (b - a).normalized()
-	var s := 22.0 * size_of(run)
+	var s := HEAD_SIZE * size_of(run)
 	solid_blade(b - d * 2.0, b + d * s * 1.4, s * 0.8, st.stone_light.lerp(run.colors[0], 0.2), al)
 
 

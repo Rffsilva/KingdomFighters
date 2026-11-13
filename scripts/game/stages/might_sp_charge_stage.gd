@@ -28,6 +28,13 @@ const BLADES := 4
 ## The gambit blades' ring radius and height over the floor.
 const GAMBIT_RING := 44.0
 const GAMBIT_LIFT := 40.0
+## The bull: where it starts and ends ahead of the caster, its height over the floor, its size against the emblem.
+const BULL_FROM := -20.0
+const BULL_TO := 190.0
+const BULL_LIFT := 46.0
+const BULL_SIZE := 0.6
+## The Skull Splitter's skull against the emblem.
+const SKULL_SPLIT := 0.55
 
 
 func after_ticks() -> int:
@@ -69,10 +76,20 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 		return
 	var dir := ahead(run)
 	var s := EMBLEM * sp_size(run)
-	var c := feet + dir * LEAD - Vector2(0, LEAD_LIFT)
+	var lead_at := LEAD
+	var lift := LEAD_LIFT
+	if run.v == &"bull":
+		# The bull runs forward each tick, past the caster and on, low over the floor, not stuck on the bars.
+		var run_u := clampf(float(int(run.at) - a.startup * 0.4) / maxf(float(a.startup + a.active), 1.0), 0.0, 1.0)
+		lead_at = lerpf(BULL_FROM, BULL_TO, ease_out(run_u))
+		lift = BULL_LIFT
+		s *= BULL_SIZE
+	var c := feet + dir * lead_at - Vector2(0, lift)
 	var colors: Array = run.colors
 	var st := style()
-	drop_shadow(feet + dir * LEAD, LEAD_LIFT, 44.0, al)
+	drop_shadow(feet + dir * lead_at, lift, 44.0, al)
+	if run.v == &"bull" and int(run.at) >= a.startup:
+		dust(feet + dir * (lead_at - 50.0), 50.0, fmod(float(tick()) / 12.0, 1.0), al, tick() / 12, 5)
 	speed_lines(c, dir, 5, 60.0, 34.0, al, colors, int(run.seed) + 1)
 	speed_lines(c, dir, 3, 30.0, 26.0, al, colors, int(run.seed))
 	match run.v:
@@ -111,7 +128,7 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 		&"holy":
 			sun(c, s * 0.2, 6, colors[0], st.bone, al, float(tick()) * 0.05)
 		&"skull":
-			skull(c - Vector2(0, 8), s * 0.8, al, true)
+			skull(c - Vector2(0, 8), s * SKULL_SPLIT, al, true, feet + dir * LEAD)
 		&"decree":
 			laurel(c, s * 0.5, PI * 0.15, PI * 0.85, 6, colors, al, ArenaView.Y_SCALE)
 			laurel(c, s * 0.5, PI * 1.15, PI * 1.85, 6, colors, al, ArenaView.Y_SCALE)

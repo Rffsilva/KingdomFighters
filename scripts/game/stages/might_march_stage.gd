@@ -27,7 +27,7 @@ const SHIELD_H := 64.0
 const SHIELD_W := 38.0
 const SHIELD_GAP := 44.0
 ## A branded cross and a footprint (flat px).
-const CROSS := 30.0
+const CROSS := 56.0
 const FOOT := 100.0
 ## Stomp slabs and ticks a stomp rings out.
 const STOMP_SLABS := 8
@@ -36,10 +36,16 @@ const STOMP_TICKS := 10
 const PRINT_DEPTH := 6.0
 ## The canyon: spires per lip a step, their height, the trench width (flat px). The eruption's spires.
 const LIP_SPIRES := 2
-const LIP_H := 66.0
-const TRENCH := 46.0
+const LIP_H := 110.0
+const LIP_W := 36.0
+## The stomp's slab size and lift, and its cracks' width; the eruption spires' width.
+const SLAB_SIZE := 44.0
+const SLAB_LIFT := 44.0
+const STOMP_CRACK_W := 14.0
+const ERUPT_W := 48.0
+const TRENCH := 70.0
 const ERUPT_SPIRES := 10
-const ERUPT_H := 120.0
+const ERUPT_H := 190.0
 const ERUPT_TICKS := 10
 
 
@@ -208,7 +214,7 @@ func _crosses(run: Dictionary, al: float) -> void:
 		var gold: Color = colors[0].lerp(colors[1], flare)
 		var ca := minf(1.0, (0.8 + 0.2 * flare) * al)
 		var h := s * 2.2
-		wash(c, s * 1.4, Color(colors[1], 0.12 * ca))
+		wash(c, s * 2.2, Color(colors[1], 0.3 * ca))
 		cast(c, t, h, ca)
 		solid_pillar(c, h, t * 2.0, gold, ca)
 		var bar_y := c - Vector2(0, h * 0.7)
@@ -237,11 +243,11 @@ func _stomps(run: Dictionary, al: float) -> void:
 		if u < 1.0:
 			for n in 5:
 				var d := Vector2.from_angle(TAU * (n + noise(k, n)) / 5.0)
-				crack(c, d * FOOT * 0.4, d, reach * 0.8, 6.0, colors, al * (1.0 - u * 0.5), k * 11 + n, ease_out(u * 2.0), false)
-			ring(c, reach * ease_out(u), colors, al * (1.0 - u), 5.0)
+				crack(c, d * FOOT * 0.4, d, reach * 0.8, STOMP_CRACK_W, colors, al * (1.0 - u * 0.5), k * 11 + n, ease_out(u * 2.0), false)
+			ring(c, reach * ease_out(u), colors, al * (1.0 - u), 9.0)
 			for n in count(STOMP_SLABS):
 				var ang := TAU * (n + noise(n, k)) / STOMP_SLABS
-				slab(ground(c, Vector2.from_angle(ang) * reach * (0.5 + 0.4 * ease_out(u))), 26.0, ang, 22.0 * sin(PI * u),
+				slab(ground(c, Vector2.from_angle(ang) * reach * (0.5 + 0.4 * ease_out(u))), SLAB_SIZE, ang, SLAB_LIFT * sin(PI * u),
 					al * (1.0 - u * u), colors[0])
 
 
@@ -271,7 +277,7 @@ func _canyon(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 					continue
 				var h := LIP_H * (0.6 + 0.6 * noise(k + n, 9)) * rise * (1.0 - 0.3 * n)
 				shadow(foot, 12.0, al)
-				spire(foot, h, 22.0, al, colors[0], lip * h * 0.35 * (side.y if absf(side.y) > 0.3 else side.x))
+				spire(foot, h, LIP_W, al, colors[0], lip * h * 0.35 * (side.y if absf(side.y) > 0.3 else side.x))
 
 
 ## The Eruption: a ring of spires bursting up round the caster, back ones under it, front ones over it.
@@ -296,4 +302,4 @@ func _eruption(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 			continue
 		var h := ERUPT_H * size_of(run) * ease_out(u) * (0.6 + 0.5 * noise(k, 4)) * (1.0 - fall)
 		shadow(foot, 16.0, al)
-		spire(foot, h, 30.0, al, run.colors[0], cos(ang) * h * 0.25)
+		spire(foot, h, ERUPT_W, al, run.colors[0], cos(ang) * h * 0.25)

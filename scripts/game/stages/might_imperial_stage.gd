@@ -15,9 +15,9 @@ const AFTER_TICKS := 110
 ## The prey is locked within this many px.
 const LOCK_PX := 420.0
 ## The standard: pole height, how far behind the caster, the eagle's span.
-const POLE_H := 240.0
-const POLE_BACK := 46.0
-const EAGLE := 130.0
+const POLE_H := 190.0
+const POLE_BACK := 130.0
+const EAGLE := 110.0
 ## The javelin's streak width and the cleave's crescent radius.
 const STREAK := 10.0
 const CRESCENT := 190.0

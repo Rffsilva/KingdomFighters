@@ -15,6 +15,8 @@ const GASH_GAP := 11.0
 const DROPS := 4
 const AHEAD := 70.0
 const SWEEP_SPAN := 1.3
+## How much the facing's depth slants a cut on screen.
+const SLASH_SLANT := 0.35
 
 
 func after_ticks() -> int:
@@ -59,7 +61,13 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var c := spot - Vector2(0, LIFT)
 	var s := SLASH * sp_size(run) * 1.3
 	cast(spot, 16.0, LIFT, fade)
-	var turn_pts := func(local: PackedVector2Array) -> PackedVector2Array: return turned(spot, d, local)
+	# The cut lies in the plane that holds the facing (seen from the side, wide), never edge on as a bar.
+	var span := Vector2(1.0 if d.x >= 0.0 else -1.0, d.y * SLASH_SLANT)
+	var turn_pts := func(local: PackedVector2Array) -> PackedVector2Array:
+		var out := PackedVector2Array()
+		for q in local:
+			out.append(spot + span * q.x + Vector2(0, q.y))
+		return out
 	var mid := Vector2(0, -LIFT)
 	match run.v:
 		&"rend":
