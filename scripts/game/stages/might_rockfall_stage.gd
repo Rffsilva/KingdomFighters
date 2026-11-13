@@ -6,6 +6,10 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_rockfall"
 const AFTER_TICKS := 140
 ## The slope: its height, width and how far behind the caster its foot stands.
+## A peak's front point (share of its width) and the snow cap's share of its height.
+const PEAK_FRONT_X := 0.08
+const PEAK_FRONT_Y := 0.16
+const PEAK_SNOW := 0.34
 const SLOPE_H := 190.0
 const SLOPE_W := 260.0
 const SLOPE_BACK := 60.0
@@ -74,6 +78,25 @@ func draw_air(run: Dictionary, al: float) -> void:
 		v.draw_set_transform(Vector2.ZERO)
 
 
+## One faceted peak standing on `foot`: `w` wide, `h` high, its summit leaning `lean` px, in `tone`.
+func _peak(foot: Vector2, w: float, h: float, lean: float, tone: Color, al: float) -> void:
+	var st := style()
+	var left := foot + Vector2(-w * 0.5, 0)
+	var right := foot + Vector2(w * 0.5, 0)
+	var front := foot + Vector2(w * PEAK_FRONT_X, w * PEAK_FRONT_Y)
+	var tip := foot + Vector2(lean, -h)
+	var ridge := tip.lerp(front, 0.5) + Vector2(-w * 0.05, 0)
+	var faces := [[PackedVector2Array([left, tip, ridge, front]), lit_tone(tone)],
+		[PackedVector2Array([tip, right, front, ridge]), shade_tone(tone)]]
+	for f in faces:
+		v.draw_colored_polygon(f[0], Color(f[1], al))
+		v.draw_polyline(f[0] + PackedVector2Array([f[0][0]]), Color(st.ink, al * 0.9), 2.5)
+	var snow := PackedVector2Array([tip.lerp(left, PEAK_SNOW), tip.lerp(left, PEAK_SNOW * 1.5).lerp(tip.lerp(ridge, PEAK_SNOW), 0.5),
+		tip.lerp(ridge, PEAK_SNOW * 1.6), tip.lerp(right, PEAK_SNOW * 1.4), tip.lerp(right, PEAK_SNOW), tip])
+	v.draw_colored_polygon(PackedVector2Array([tip.lerp(left, PEAK_SNOW), tip.lerp(ridge, PEAK_SNOW * 1.6), tip, ]), Color(lit_tone(st.bone), al))
+	v.draw_colored_polygon(PackedVector2Array([tip, tip.lerp(ridge, PEAK_SNOW * 1.6), tip.lerp(right, PEAK_SNOW)]), Color(st.bone.darkened(0.12), al))
+
+
 ## The mountain slope behind the caster: rises through the wind-up, rocks spill down its face, then it sinks.
 func _slope(run: Dictionary, feet: Vector2, al: float) -> void:
 	var a: ActionData = run.action
@@ -90,9 +113,13 @@ func _slope(run: Dictionary, feet: Vector2, al: float) -> void:
 	var w := SLOPE_W * size_of(run)
 	var peak := foot + Vector2(-sx * w * 0.15, -h)
 	cast(foot, w * 0.3, h, al * rise * (1.0 - sink))
-	solid_spike(foot, h, w, st.stone.lerp(run.colors[0], 0.2).lerp(st.stone_light, 0.3), al, -sx * w * 0.15)
-	# The snow cap: a small cone on the peak.
-	solid_spike(peak + Vector2(0, h * 0.3), h * 0.3, w * 0.3, st.bone, al, 0.0)
+	var rock_tone := st.stone_light.lerp(run.colors[0], 0.3).lightened(0.05)
+	var gal := al
+	# A massif: two lower flanking peaks behind and the great peak in front, each a lit left face, a shaded right
+	# face and a snow cap with a ragged edge.
+	_peak(foot + Vector2(-w * 0.42, -6.0), w * 0.6, h * 0.66, -sx * w * 0.05, rock_tone.darkened(0.1), gal)
+	_peak(foot + Vector2(w * 0.4, -4.0), w * 0.55, h * 0.58, sx * w * 0.05, rock_tone.darkened(0.1), gal)
+	_peak(foot, w, h, -sx * w * 0.15, rock_tone, gal)
 	# Rocks spill down the forward face.
 	for k in count(SPILL):
 		var u := fmod(float(at) / 14.0 + float(k) / SPILL, 1.0)

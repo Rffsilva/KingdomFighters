@@ -29,12 +29,19 @@ const JAB := 22.0
 const JAB_TICKS := 4
 ## The arches: how many, their height and width.
 const ARCHES := 10
-const ARCH_H := 70.0
+const ARCH_H := 84.0
 const ARCH_W := 36.0
 const ARCH_SPIN := 0.012
 ## An arch's leg width and its lintel's thickness (share of the arch width).
 const ARCH_LEG := 0.3
 const ARCH_LINTEL := 0.3
+## The arch wall's width (share of the arch width), side depth, the opening's half width, spring height, rise, and arc segments.
+const ARCH_WALL := 1.5
+const ARCH_DEPTH := 0.3
+const ARCH_HOLE := 0.28
+const ARCH_SPRING := 0.5
+const ARCH_RISE := 0.3
+const ARCH_ARC := 8
 
 
 func after_ticks() -> int:
@@ -234,10 +241,9 @@ func _thumb_hand(c: Vector2, size: float, _rot: float, al: float) -> void:
 	if al <= 0.01:
 		return
 	var st := style()
-	var skin := st.bone.lerp(st.grace, 0.25)
-	solid_pillar(c + Vector2(0, size * 0.1), size * 1.1, size * 0.34, skin.darkened(0.12), al)
-	solid_ring(c - Vector2(0, size * 0.45), size * 0.2, 5.0, st.grace, al)
-	fist_block(c, size, skin, al, true)
+	var skin := st.bone.lerp(st.grace, 0.4)
+	fist_front(c + Vector2(0, size * 0.1), size, skin, al, true)
+	solid_ring(c - Vector2(0, size * 0.62), size * 0.26, 5.0, st.grace, al)
 
 
 # --- Colosseum Finale ---
@@ -270,9 +276,20 @@ func _arches(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 		var top := foot + Vector2(lean, -h)
 		var tang := Vector2.from_angle(ang).orthogonal()
 		var tone := st.stone_light.lerp(st.bone, 0.3).lerp(run.colors[0], 0.15)
-		# An arch: two pillars and a lintel across their tops, standing across the radius.
-		var legs := [ground(foot, -tang * w * 0.45), ground(foot, tang * w * 0.45)]
-		legs.sort_custom(func(p: Vector2, q: Vector2) -> bool: return p.y < q.y)
-		for leg in legs:
-			solid_pillar(leg, h, w * ARCH_LEG, tone, al_k)
-		solid_box(top + Vector2(0, h * 0.02), w * 1.1, w * ARCH_LINTEL, w * ARCH_LINTEL, st.grace_dark.lerp(tone, 0.5), al_k, ang + PI * 0.5)
+		# An arch: a thick stone wall facing along the radius with a round-headed opening cut into it, a keystone
+		# and a dark inside (the wall stands across the radius, so its face runs along `tang`).
+		var wf := w * ARCH_WALL
+		var wall := PackedVector2Array([foot - tang * wf * 0.5, foot + tang * wf * 0.5, foot + tang * wf * 0.5 + Vector2(lean, -h),
+			foot - tang * wf * 0.5 + Vector2(lean, -h)])
+		thick(wall, side_vec(w * ARCH_DEPTH), tone, al_k, INK, true)
+		var hole := PackedVector2Array()
+		var spring := h * ARCH_SPRING
+		hole.append(foot - tang * wf * ARCH_HOLE)
+		for j in ARCH_ARC + 1:
+			var t := PI * float(j) / ARCH_ARC
+			hole.append(foot + Vector2(lean * (spring + sin(t) * h * 0.2) / h, -spring - sin(t) * h * ARCH_RISE) - tang * cos(t) * wf * ARCH_HOLE)
+		hole.append(foot + tang * wf * ARCH_HOLE)
+		v.draw_colored_polygon(hole, Color(st.void_color, 0.9 * al_k))
+		v.draw_polyline(hole, Color(st.ink, al_k), 2.0)
+		var key := foot + Vector2(lean, 0.0) - Vector2(0, spring + h * ARCH_RISE + h * 0.05)
+		solid_box(key, wf * 0.16, wf * 0.12, h * 0.12, lit_tone(tone), al_k)

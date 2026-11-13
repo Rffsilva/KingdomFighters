@@ -292,7 +292,7 @@ func fist_block(c: Vector2, size: float, fill: Color, al: float, thumb_out := fa
 		thick(_quad(c, size, xc - FIST_KNUCKLE_W * 0.5, xc + FIST_KNUCKLE_W * 0.5, -FIST_KNUCKLE_UP, FIST_KNUCKLE_H - FIST_KNUCKLE_UP),
 			side * 0.6, lit_tone(fill).lightened(0.08), al, INK_FINE, false)
 	if thumb_out:
-		thick(_quad(c, size, -FIST_HALF - 0.04, -FIST_HALF + FIST_THUMB_T, 0.1, 0.1 + FIST_THUMB_REACH), side * 0.6,
+		thick(_quad(c, size, -FIST_HALF - 0.04, -FIST_HALF + FIST_THUMB_T * 1.5, 0.05, 0.05 + FIST_THUMB_REACH * 1.2), side * 0.6,
 			fill.lerp(st.bone, 0.2), al, INK_FINE, false)
 	else:
 		thick(_quad(c, size, -FIST_HALF, -FIST_HALF + FIST_THUMB_REACH * 0.8, FIST_KNUCKLE_H * 0.6, FIST_KNUCKLE_H * 0.6 + FIST_THUMB_T),
@@ -306,7 +306,7 @@ func fist(c: Vector2, size: float, _dir: Vector2, fill: Color, al: float) -> voi
 
 ## A clenched fist at `c` (`size` px across) with its forearm rising up out of the frame behind it: a pillar for
 ## the arm, the fist solid over its foot, in `fill`.
-func fist_front(c: Vector2, size: float, fill: Color, al: float) -> void:
+func fist_front(c: Vector2, size: float, fill: Color, al: float, thumb_out := false) -> void:
 	if al <= 0.01:
 		return
 	var top := c + Vector2(0, size * 0.1)
@@ -316,7 +316,7 @@ func fist_front(c: Vector2, size: float, fill: Color, al: float) -> void:
 	thick(arm, side, fill.darkened(0.04), al, INK_FINE, true)
 	thick(_quad(top, size, -FIST_ARM_HALF, -FIST_ARM_HALF * 0.2, -FIST_ARM_TOP, -FIST_BACK), Vector2.ZERO, lit_tone(fill), al * 0.9, 0.0, false)
 	thick(_quad(top, size, -FIST_ARM_HALF - 0.03, FIST_ARM_HALF + 0.03, -FIST_CUFF - 0.1, -FIST_CUFF + 0.1), side, fill.lerp(style().bone, 0.2), al, INK_FINE, false)
-	fist_block(top, size, fill, al)
+	fist_block(top, size, fill, al, thumb_out)
 
 
 ## A scar scored into the floor along an arc (from..to radians, round `feet`, flat radius `r`): a crack with a lit lip.

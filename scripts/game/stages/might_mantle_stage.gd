@@ -11,8 +11,8 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_mantle"
 const AFTER_TICKS := 120
 ## The giant: height of the head over the floor, its head size, how far behind the caster it stands.
-const GIANT_H := 230.0
-const GIANT_HEAD := 70.0
+const GIANT_H := 150.0
+const GIANT_HEAD := 56.0
 const GIANT_BACK := 40.0
 ## Ice spires round the shockwave.
 const ICE_SPIRES := 10
@@ -104,12 +104,18 @@ func _giant(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void
 	var sz := size_of(run)
 	var head := foot - Vector2(0, GIANT_H * sz * rise)
 	var hs := GIANT_HEAD * sz
-	var skin := st.stone.lerp(ice[0], 0.55)
+	var skin := st.stone.lerp(ice[0], 0.75).lightened(0.1)
 	shadow(foot, hs * 1.2, gal * 0.6)
 	# The shoulders and chest (a thick slab), the beard, the face and the helm (balls), the horns (curved solids).
 	thick(PackedVector2Array([head + Vector2(-hs * 1.9, hs * 1.4), head + Vector2(-hs * 1.2, hs * 0.75), head + Vector2(hs * 1.2, hs * 0.75),
 		head + Vector2(hs * 1.9, hs * 1.4), head + Vector2(hs * 1.5, hs * 2.6), head + Vector2(-hs * 1.5, hs * 2.6)]),
-		side_vec(hs * 0.3), skin.darkened(0.25), gal * 0.85, INK_HEAVY)
+		side_vec(hs * 0.3), skin.darkened(0.15), gal * 0.9, INK_HEAVY)
+	# The shoulders' lit top plane and two round pauldrons, so the bust is a body, not a slab.
+	thick(PackedVector2Array([head + Vector2(-hs * 1.8, hs * 1.4), head + Vector2(-hs * 1.2, hs * 0.75), head + Vector2(hs * 1.2, hs * 0.75),
+		head + Vector2(hs * 1.8, hs * 1.4), head + Vector2(hs * 1.3, hs * 1.7), head + Vector2(-hs * 1.3, hs * 1.7)]),
+		Vector2.ZERO, lit_tone(skin), gal, 0.0, false)
+	for sgn in [-1.0, 1.0]:
+		solid_ball(head + Vector2(sgn * hs * 1.7, hs * 1.3), hs * 0.6, skin.lightened(0.05), gal)
 	thick(PackedVector2Array([head + Vector2(-hs * 0.55, hs * 0.2), head + Vector2(hs * 0.55, hs * 0.2), head + Vector2(hs * 0.3, hs * 1.2),
 		head + Vector2(0, hs * 1.45), head + Vector2(-hs * 0.3, hs * 1.2)]), side_vec(hs * 0.15), ice[1].lerp(st.bone, 0.4), gal, INK)
 	horns(head - Vector2(0, hs * 0.45), hs * 2.0, st.bone, gal)
