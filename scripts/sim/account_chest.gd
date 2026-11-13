@@ -16,6 +16,9 @@ var pieces: Array[LootItem] = []
 var kingdom: Array[LootItem] = []
 var jewels: Array[int] = [0, 0, 0, 0, 0]
 var gold := 0
+## The account's family color as "#rrggbb" (FamilyColor): "" until one is picked (nothing is drawn: a save from
+## before keeps its look), "none" when the player chose no sash.
+var family_color := ""
 ## The Kingdom's own things when it is kept on this device (a player alone has a Kingdom of one): its treasury
 ## and Renown. An Online Kingdom's are on the game server (ServerState.realm).
 var realm := KingdomState.new()

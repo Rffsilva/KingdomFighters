@@ -10,10 +10,13 @@ const SAVE_PATH := "user://characters.json"
 ## One entry per slot: a CharacterSheet, or null for an empty slot.
 var slots: Array = []
 var path := SAVE_PATH
+## True for the characters in use: only they wear the chest in use's family color.
+var _own_chest := true
 
 
 ## `save_path` "" is the characters in use (SavePaths).
 func _init(save_path := "") -> void:
+	_own_chest = save_path == ""
 	path = SavePaths.characters_or(save_path)
 	slots.resize(SLOTS)
 
@@ -29,6 +32,18 @@ func load_saved() -> void:
 	for i in mini(saved.size(), SLOTS):
 		if saved[i] is Dictionary and CharacterSheet.is_current(saved[i]):
 			slots[i] = CharacterSheet.from_dict(saved[i])
+	stamp_family()
+
+
+## Every character wears the account's family color (the chest's, FamilyColor): view data on the sheet.
+func stamp_family() -> void:
+	if not _own_chest:
+		return
+	var hex := FamilyColor.saved_hex()
+	for c in slots:
+		if c:
+			c.family_color = hex
+			c.appearance.family = FamilyColor.parse(hex)
 
 
 func save() -> void:

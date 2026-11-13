@@ -5,8 +5,8 @@
   python3 tools/steam/store_art.py --check [--out DIR]     # every file at its exact size, logo transparent, shots not blank
 
 Steps: (1) shoot (Godot under xvfb): the 10 screenshots at 1920x1080, and two figures on a transparent back, big
-(`art_shots.gd moves ... clear=1` the Barbarian with a hammer in tier 4 gear, `art_shots.gd bosses ... clear=1` Morwen,
-the Hollow Queen); (2) compose every capsule as a poster from those two cut-outs (each format its own layout: ink back,
+(`art_shots.gd moves ... clear=1` four fighters in tier 3 gear (Barbarian, Wizard, Ranger, Crusader), `art_shots.gd bosses ... clear=1` Morwen,
+the Hollow Queen); (2) compose every capsule as a poster from those cut-outs (a blurred night scene far behind, Morwen in her cold light, a mist, the party in front) (each format its own layout: ink back,
 a gold glow, the god looming behind, the hero in front, a ground shadow), the title in Cinzel (the title font of
 art/style/kingdom.tres) in the ArtStyle's gold and ink. Needs Godot 4.7.1 (`godot` on PATH or $GODOT) and `godot --headless --path . --import` run once.
 No external art, no AI images, no other fonts. Sizes are from memory of Steam's asset list: check them against the app's
@@ -14,6 +14,7 @@ No external art, no AI images, no other fonts. Sizes are from memory of Steam's 
 """
 import argparse
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -21,7 +22,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageStat
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps, ImageStat
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = Path("/mnt/project-files/steam/store/")
@@ -84,9 +85,9 @@ def shoot_one(tool: str, args: list, size: tuple, work: Path, out: Path | None) 
     r = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=600)
     log = (r.stdout + r.stderr)
     (work / "logs").mkdir(parents=True, exist_ok=True)
+    (work / "logs" / f"{out.stem if out else tool}.log").write_text(log)
     if "Parse Error" in log:
         sys.exit(f"{tool} did not parse, see {work}/logs")
-    (work / "logs" / f"{out.stem if out else tool}.log").write_text(log)
     if "SCRIPT ERROR" in log:
         sys.exit(f"shot {tool} {a} broke, see {work}/logs")
 
@@ -97,12 +98,14 @@ def shoot_all(work: Path) -> None:
     first = [x for x in SHOTS if not x[0].startswith("screenshot_07")]
     with ThreadPoolExecutor(max_workers=3) as ex:
         jobs = [ex.submit(shoot_one, tool, args, SHOT_SIZE, work, work / "shots" / name) for name, tool, args, _ in first]
-        # the figures: the hero in three moments of a heavy swing (the tallest is used), Morwen whole
-        for t in (12, 16, 20):
-            jobs.append(ex.submit(shoot_one, "art_shots", ["moves", "preset=barbarian", "tier=4", "clear=1", "zoom=12", "cellw=260",
-                                                          "moves=heavy", f"ticks={t}", "facing=1", "out={o}"], (1280, 720), work, work / "figs" / f"hero_{t}.png"))
+        # the figures of the poster: four fighters seen from the front, Morwen whole, and a night scene for the back
+        for preset, move, ticks in HEROES:
+            jobs.append(ex.submit(shoot_one, "art_shots", ["moves", f"preset={preset}", "tier=3", "clear=1", "zoom=12", "cellw=260",
+                                                          f"moves={move}", f"ticks={ticks}", "facing=1", "out={o}"], (1280, 720), work, work / "figs" / f"{preset}.png"))
         jobs.append(ex.submit(shoot_one, "art_shots", ["bosses", "ids=skeleton_morwen", "clear=1", "zoom=14", "cell=380,480", "facing=3", "out={o}"],
                               (1280, 720), work, work / "figs" / "god.png"))
+        jobs.append(ex.submit(shoot_one, "world_shots", ["outpost", "{o}", "size=1920x1080", "region=1", "hour=0.97", "level=12", "nohud=1"],
+                              SHOT_SIZE, work, work / "figs" / "scene.png"))
         for j in jobs:
             j.result()
     surv = work / "surv" / "fight.png"
@@ -251,11 +254,6 @@ def cutout(path: Path) -> Image.Image:
     return im.crop(im.getchannel("A").point(lambda v: 255 if v > 12 else 0).getbbox())
 
 
-def pick_hero(work: Path) -> Image.Image:
-    best = max((cutout(p) for p in (work / "figs").glob("hero_*.png")), key=lambda im: im.height)
-    return best
-
-
 def tone(fig: Image.Image, color: float, light: float) -> Image.Image:
     rgb = fig.convert("RGB")
     rgb = ImageEnhance.Brightness(ImageEnhance.Color(rgb).enhance(color)).enhance(light)
@@ -304,28 +302,67 @@ def place(canvas: Image.Image, fig: Image.Image, cx: float, bottom: float, heigh
     canvas.alpha_composite(f, (round(cx - f.width / 2), round(bottom - f.height)))
 
 
-def poster(size, god, hero, lay, brightness=1.0) -> Image.Image:
-    """One layout of the poster: ink back with a gold glow, the god looming (darker, a little grey, a rim light),
-    the hero in front in full color, a ground shadow under each. `lay` places them in fractions of the canvas."""
-    W, H = size
-    bg = Image.new("RGBA", size, VOID + (255,))
-    top = Image.linear_gradient("L").resize(size).point(lambda v: int(v * 0.35))
-    bg.paste(Image.new("RGBA", size, INK + (255,)), (0, 0), top)
-    gx, gy = lay["god_cx"] * W, (lay["god_bottom"] - lay["god_h"] * 0.55) * H
-    bg.alpha_composite(glow(size, gx, gy, lay["glow_r"] * H, GRACE, 0.55))
-    bg.alpha_composite(glow(size, gx, gy, lay["glow_r"] * H * 0.45, GRACE_PALE, 0.35))
-    # the ground: a faint lit ellipse under the pair
-    bg.alpha_composite(shadow(size, gx, lay["god_bottom"] * H, lay["god_h"] * H * 0.30, lay["god_h"] * H * 0.05))
-    gfig = rim(tone(god, 0.55, 0.50), GRACE_PALE, 0.9, max(2, round(lay["god_h"] * H / 260)))
-    place(bg, gfig, gx, lay["god_bottom"] * H, lay["god_h"] * H)
-    hx = lay["hero_cx"] * W
-    bg.alpha_composite(shadow(size, hx, lay["hero_bottom"] * H, lay["hero_h"] * H * 0.30, lay["hero_h"] * H * 0.05))
-    hfig = rim(tone(hero, 1.0, 1.05), GRACE_PALE, 0.5, max(2, round(lay["hero_h"] * H / 300)))
-    place(bg, hfig, hx, lay["hero_bottom"] * H, lay["hero_h"] * H)
+# the poster's fighters: preset, the move they are caught in, the tick of it
+HEROES = [("barbarian", "heavy", 14), ("wizard", "light", 8), ("ranger", "light", 8), ("crusader", "heavy", 14)]
+# the party in units of the god's height: figure, x from the group's center, feet above the ground line, height, mirrored.
+# Back row first: the list is the draw order.
+PARTY = [("crusader", -0.36, 0.00, 0.40, True), ("ranger", 0.36, 0.00, 0.40, False),
+         ("wizard", 0.17, -0.06, 0.40, False), ("barbarian", -0.13, -0.07, 0.56, False)]
+COLD = (0x8F, 0xD8, 0xFF)
+NIGHT = (0x0B, 0x0E, 0x1C)
+
+
+def load_figs(work: Path) -> dict:
+    figs = {name: cutout(work / "figs" / f"{name}.png") for name in ["god"] + [h[0] for h in HEROES]}
+    figs["scene"] = Image.open(work / "figs" / "scene.png").convert("RGB")
+    return figs
+
+
+def embers(size, cx, base, G, seed=7) -> Image.Image:
+    r = random.Random(seed)
+    layer = Image.new("RGBA", size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    for _ in range(70):
+        x, y = cx + r.gauss(0, G * 0.45), base + r.uniform(-G * 0.75, G * 0.05)
+        rad = max(1, G * r.uniform(0.002, 0.007))
+        c = GRACE_PALE if r.random() < 0.6 else COLD
+        d.ellipse([x - rad, y - rad, x + rad, y + rad], fill=c + (r.randint(90, 230),))
+    return Image.alpha_composite(layer.filter(ImageFilter.GaussianBlur(max(1, G * 0.006))), layer)
+
+
+def poster(size, figs, cx, base, G, brightness=1.0, party=True) -> Image.Image:
+    """The key art: a night scene far behind, Morwen looming in her own cold light, a mist, then the party of four in
+    full color in front of her, sparks over all. `cx`, `base`: the group's center and the party's ground line in
+    pixels; `G`: the god's height in pixels (she may run off the top)."""
+    scene = ImageOps.fit(figs["scene"], size, Image.LANCZOS).filter(ImageFilter.GaussianBlur(max(2, size[1] / 60)))
+    scene = ImageEnhance.Brightness(ImageEnhance.Color(scene).enhance(0.75)).enhance(0.55)
+    bg = Image.blend(scene, Image.new("RGB", size, NIGHT), 0.35).convert("RGBA")
+    bg.alpha_composite(glow(size, cx, base - G * 0.62, G * 0.85, (0x3A, 0x6C, 0xC8), 0.85))
+    bg.alpha_composite(glow(size, cx, base - G * 0.62, G * 0.45, COLD, 0.6))
+    place(bg, rim(tone(figs["god"], 0.9, 0.80), COLD, 1.0, max(2, round(G / 240))), cx, base + G * 0.03, G)
+    mist = Image.new("L", size, 0)
+    top = 0.34 if party else 0.10  # with no party in front, only her foot is in the mist
+    ImageDraw.Draw(mist).ellipse([cx - G * 0.75, base - G * top, cx + G * 0.75, base + G * 0.30], fill=215)
+    bg.paste(Image.new("RGBA", size, NIGHT + (255,)), (0, 0), mist.filter(ImageFilter.GaussianBlur(G * 0.07)))
+    bg.alpha_composite(glow(size, cx, base - G * 0.10, G * 0.50, GRACE, 0.30))
+    if party:
+        for name, dx, dy, h, flip in PARTY:
+            f = ImageOps.mirror(figs[name]) if flip else figs[name]
+            place(bg, rim(tone(f, 1.08, 1.06), COLD, 0.55, max(2, round(G * h / 260))), cx + dx * G, base - dy * G, G * h)
+    bg.alpha_composite(embers(size, cx, base, G))
+    foot = Image.linear_gradient("L").resize(size).point(lambda v: max(0, int((v - 175) * 3.0)))
+    bg.paste(Image.new("RGBA", size, VOID + (255,)), (0, 0), foot)
     out = bg.convert("RGB")
-    if brightness != 1.0:
-        out = ImageEnhance.Brightness(out).enhance(brightness)
-    return out
+    return ImageEnhance.Brightness(out).enhance(brightness) if brightness != 1.0 else out
+
+
+def side_fade(img: Image.Image, upto: float, strength: float = 0.92) -> Image.Image:
+    """Darken the left of `img` up to `upto` of its width, for the title."""
+    w, h = int(img.width * upto), img.height
+    fade = Image.linear_gradient("L").rotate(90, expand=True).resize((w, h))  # black at the left
+    fade = ImageOps.mirror(fade).point(lambda v: int(v * strength))
+    img.paste(Image.new("RGB", (w, h), VOID), (0, 0), fade)
+    return img
 
 
 def title_block(img: Image.Image, x: float, y: float, width: float, sub: str | None = None, align="center") -> None:
@@ -342,48 +379,43 @@ def title_block(img: Image.Image, x: float, y: float, width: float, sub: str | N
         yy += p.height + gap + (gap * 0.8 if sub and i == 1 else 0)
 
 
-WIDE = dict(god_cx=0.80, god_bottom=0.96, god_h=0.90, hero_cx=0.58, hero_bottom=0.94, hero_h=0.50, glow_r=0.75)
-TALL = dict(god_cx=0.50, god_bottom=0.76, god_h=0.72, hero_cx=0.50, hero_bottom=0.77, hero_h=0.38, glow_r=0.55)
-BANNER = dict(god_cx=0.78, god_bottom=0.97, god_h=0.92, hero_cx=0.59, hero_bottom=0.95, hero_h=0.50, glow_r=0.85)
-SMALL = dict(god_cx=0.89, god_bottom=0.97, god_h=0.94, hero_cx=0.78, hero_bottom=0.95, hero_h=0.50, glow_r=0.8)
-
-
 def build_art(work: Path, out: Path) -> None:
-    god = cutout(work / "figs" / "god.png")
-    hero = pick_hero(work)
+    figs = load_figs(work)
 
     def save(name, img):
         img.convert("RGB").save(out / name, optimize=True)
 
-    # wide capsules: the title block at the left, the hero left of center, the god at the right
+    def wide(size, sub=None):
+        W, H = size
+        img = side_fade(poster(size, figs, W * 0.71, H * 0.90, H * 1.02), 0.46)
+        title_block(img, W * 0.215, H * 0.5, W * (0.34 if sub else 0.36), sub)
+        return img
+
+    def tall(size, sub=None):
+        W, H = size
+        img = poster(size, figs, W * 0.5, H * 0.70, min(H * 0.80, W * 1.08))
+        title_block(img, W / 2, H * (0.865 if sub is None else 0.86), W * 0.60, sub)
+        return img
+
+    # wide capsules: the title block at the left, the group at the right
     for name, size in [("capsule_header_920x430.png", (920, 430)), ("library_header_920x430.png", (920, 430)), ("capsule_main_1232x706.png", (1232, 706))]:
-        img = poster(size, god, hero, WIDE)
-        title_block(img, size[0] * 0.235, size[1] * 0.5, size[0] * 0.36)
-        save(name, img)
-    # small: one line across at least 60 percent of the width, the figures as the right third
-    img = poster((462, 174), god, hero, SMALL)
-    put(img, title_layer("KINGDOM FIGHTERS", int(462 * 0.61), stroke_ratio=0.09), 462 * 0.04 + 462 * 0.305, 174 * 0.5)
+        save(name, wide(size))
+    save("soundtrack_capsule_920x430.png", wide((920, 430), "Original Soundtrack"))
+    # small: the title in two lines over the left half, the group at the right
+    W, H = 462, 174
+    img = side_fade(poster((W, H), figs, W * 0.77, H * 0.97, H * 1.25), 0.55)
+    title_block(img, W * 0.27, H * 0.5, W * 0.44)
     save("capsule_small_462x174.png", img)
-    # tall: the god filling the top, the hero in front at the foot of it, the title below
-    for name, size, sub in [("capsule_vertical_748x896.png", (748, 896), None), ("library_capsule_600x900.png", (600, 900), None),
-                            ("soundtrack_capsule_600x900.png", (600, 900), "Original Soundtrack")]:
-        img = poster(size, god, hero, TALL)
-        title_block(img, size[0] / 2, size[1] * (0.865 if sub is None else 0.855), size[0] * 0.58, sub)
-        save(name, img)
-    # soundtrack wide capsule
-    size = (920, 430)
-    img = poster(size, god, hero, WIDE)
-    title_block(img, size[0] * 0.235, size[1] * 0.5, size[0] * 0.34, "Original Soundtrack")
-    save("soundtrack_capsule_920x430.png", img)
-    # hero banner: both figures right of center, the left third empty and dark, no title
-    banner = poster((3840, 1240), god, hero, BANNER)
-    fade = Image.linear_gradient("L").rotate(90).resize((1500, 1240))  # 255 left -> 0 right
-    left = Image.new("RGB", (1500, 1240), VOID)
-    banner.paste(left, (0, 0), fade.point(lambda v: int(v * 0.92)))
-    save("library_hero_3840x1240.png", banner)
-    # page background: the banner's layout, at 25 percent, softened
-    bg = poster((1438, 810), god, hero, BANNER, brightness=0.25).filter(ImageFilter.GaussianBlur(1.5))
-    save("page_background_1438x810.png", bg)
+    # tall: the god filling the top, the party at her foot, the title below
+    save("capsule_vertical_748x896.png", tall((748, 896)))
+    save("library_capsule_600x900.png", tall((600, 900)))
+    save("soundtrack_capsule_600x900.png", tall((600, 900), "Original Soundtrack"))
+    # hero banner: the group right of center, the left third dark, no title
+    W, H = 3840, 1240
+    save("library_hero_3840x1240.png", side_fade(poster((W, H), figs, W * 0.64, H * 0.90, H * 1.02), 0.40))
+    # page background: the banner's layout, dark and soft
+    W, H = 1438, 810
+    save("page_background_1438x810.png", poster((W, H), figs, W * 0.66, H * 0.90, H * 1.02, brightness=0.30).filter(ImageFilter.GaussianBlur(2)))
     # logo: the title only, on nothing
     logo = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
     a, b = title_layer("KINGDOM", 900), title_layer("FIGHTERS", 960)
@@ -392,15 +424,8 @@ def build_art(work: Path, out: Path) -> None:
     put(logo, a, 640, 360 - total / 2 + a.height / 2)
     put(logo, b, 640, 360 + total / 2 - b.height / 2)
     logo.save(out / "library_logo_1280x720.png", optimize=True)
-    # soundtrack cover, natively 3000x3000: the title above, Morwen alone and big, "Original Soundtrack" below
-    size = (3000, 3000)
-    cover = Image.new("RGBA", size, VOID + (255,))
-    cover.alpha_composite(glow(size, 1500, 1600, 1500, GRACE, 0.6))
-    cover.alpha_composite(glow(size, 1500, 1600, 650, GRACE_PALE, 0.35))
-    cover.alpha_composite(shadow(size, 1500, 2570, 620, 90))
-    gh = 2050
-    place(cover, rim(tone(god, 0.7, 0.62), GRACE_PALE, 0.9, 9), 1500, 2580, gh)
-    cover = cover.convert("RGB")
+    # soundtrack cover, natively 3000x3000: the title above, Morwen alone in her light, "Original Soundtrack" below
+    cover = poster((3000, 3000), figs, 1500, 2640, 2150, party=False)
     put(cover, title_layer("KINGDOM FIGHTERS", 2300), 1500, 330)
     rule(cover, 1500, 2740, 1500, 6)
     put(cover, title_layer("ORIGINAL SOUNDTRACK", 1500, weight=600, tracking=0.14, stroke_ratio=0.06), 1500, 2860)
@@ -435,7 +460,8 @@ def contact_sheets(out: Path) -> None:
         canvas.save(out / name)
 
     caps = ["capsule_small_462x174.png", "capsule_header_920x430.png", "capsule_main_1232x706.png", "capsule_vertical_748x896.png",
-            "library_capsule_600x900.png", "page_background_1438x810.png", "soundtrack_capsule_600x900.png", "soundtrack_capsule_920x430.png"]
+            "library_capsule_600x900.png", "page_background_1438x810.png", "soundtrack_capsule_600x900.png", "soundtrack_capsule_920x430.png",
+            "soundtrack_cover_3000x3000.png", "library_hero_3840x1240.png"]
     sheet(caps, "contact_capsules.png", 250, native=("capsule_small_462x174.png",))
     shots = [s[0] for s in SHOTS]
     sheet(shots, "contact_screenshots.png", 180)
@@ -450,7 +476,7 @@ def write_readme(out: Path) -> None:
     rows.append("| `contact_capsules.png`, `contact_screenshots.png` | 1280 wide | Contact sheets for a quick look |")
     text = ("# Kingdom Fighters, Steam store art kit\n\n"
             "Made by `python3 tools/steam/store_art.py` from the game's own art: a poster composed from two figure renders (a "
-            "Barbarian with a hammer in tier 4 gear, and Morwen, the Hollow Queen), each format with its own layout, the title in Cinzel "
+            "Barbarian, Wizard, Ranger and Crusader in front of Morwen, the Hollow Queen), each format with its own layout, the title in Cinzel "
             "in the game's gold and ink. The screenshots are shot from the game (1920x1080).\n\n" + "\n".join(rows) + "\n\n"
             "**The pixel sizes are from memory of Steam's asset list (Steam's docs were not reachable) and must be checked against "
             "the app's \"Graphical Assets\" page in Steamworks before upload.**\n\n"

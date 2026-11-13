@@ -366,6 +366,9 @@ def main(groups):
         jobs += skeleton_jobs()
     if not groups or "fighters" in groups:
         jobs += fighter_jobs()
+    if groups and "sash" in groups:
+        import family_sash
+        jobs += family_sash.jobs()
     races = [r for r in list(race_heads.HEADS) + ["goblin"] if not groups or r in groups or "races" in groups or "bodies" in groups]
     races += [r for r in list(troll_boss_bodies.VARIANTS) + list(boss_bodies.VARIANTS)
               if not groups or r in groups or "bossbodies" in groups]

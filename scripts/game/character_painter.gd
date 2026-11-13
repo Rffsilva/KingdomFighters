@@ -348,7 +348,12 @@ func _draw_figure(canvas: CanvasItem, f: FighterState, posed: Dictionary, look: 
 	# A god that sits wide on the ground reaches further below its feet (data/boss_builds.json "ground_drop"), a
 	# length of the body like the rig's own drops, so it grows with the unit's size.
 	var ground := float(boss_build(f.stats.unit).get("ground_drop", 0.0)) * s.size_percent() / 100.0
-	_draw_part(canvas, "legs_%s_%d" % [dir, frame], s.pants, feet, mirror, squash, tint, rig.legs_drop + ground, own)
+	# A body that is one mass with its legs (the "fused_head" build: Ulgrim's toad, whose belly runs across the chest
+	# and the pants pieces) carries the legs with it, or a heave of the body would open a seam at the join.
+	var legs_at := feet
+	if bool(boss_build(f.stats.unit).get("fused_head", false)):
+		legs_at += body_shift
+	_draw_part(canvas, "legs_%s_%d" % [dir, frame], s.pants, legs_at, mirror, squash, tint, rig.legs_drop + ground, own)
 	var kick := _kick_leg(f, facing, feet + body_shift, y_scale)
 	if not kick.is_empty() and kick.behind:
 		_draw_kick_leg(canvas, kick, tint)
@@ -365,6 +370,7 @@ func _draw_figure(canvas: CanvasItem, f: FighterState, posed: Dictionary, look: 
 	if token != "":
 		_draw_layers(canvas, "%s/%s/body_%s" % [rig.armor_folder, token, body_dir],
 			_part_transform(hip, body_mirror, squash, tilt), rig.body_drop, tint)
+	_draw_sash(canvas, look, race_look, body_dir, _part_transform(hip, body_mirror, squash, tilt), tint)
 	var head_squash := squash * head_grow
 	var head_folder := folder
 	if race_look:
@@ -384,6 +390,17 @@ func _draw_figure(canvas: CanvasItem, f: FighterState, posed: Dictionary, look: 
 	for arm in order:
 		if arm.depth >= 0.0:
 			_draw_arm(canvas, arm, s, null if tome else _held_in(f, arm.side), tint)
+
+
+## The family sash (art/human/sash, one grey-white set) over the chest armor, dyed the family color
+## (Appearance.family, docs/design/art-style.md Family color). Only a human fighter wears one; no color, no sash.
+func _draw_sash(canvas: CanvasItem, look: Appearance, race_look: RaceLook, body_dir: String, xf: Transform2D,
+		tint: Color) -> void:
+	if race_look or look.family.a <= 0.0 or _glow_pass:
+		return
+	var stem := "%s/sash/sash_%s" % [rig.base_folder.get_base_dir(), body_dir]
+	_draw_file(canvas, stem + "_ink.png", xf, rig.body_drop, tint)
+	_draw_file(canvas, stem + ".png", xf, rig.body_drop, tint * look.family)
 
 
 ## The two-handed book the fighter holds in both hands (the rig's books with
