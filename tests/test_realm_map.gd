@@ -32,6 +32,7 @@ func _run() -> void:
 	await _test_attacks()
 	await _test_pad_and_touch()
 	await _test_room()
+	await _test_painted()
 	if _failures.is_empty():
 		print("test_realm_map: OK")
 		quit(0)
@@ -258,4 +259,73 @@ func _test_room() -> void:
 	_check(not room.get_tree().paused, "closing the map gives the room back")
 	Room.realm_desk = null
 	room.queue_free()
+	await process_frame
+
+
+# --- The painted look ---
+
+func _test_painted() -> void:
+	var style: ArtStyle = load("res://art/style/kingdom.tres")
+	var painter := RealmMapPainter.new(style, CFG)
+	painter.fit(Rect2(0, 0, 1100, 500))
+	var coast := painter.coast_polygon()
+	_check(coast.size() > 100, "the map has a coast")
+	var all_placed := true
+	var all_inside := true
+	var all_ground := true
+	var kinds := {}
+	for id in CFG.territory_count():
+		all_placed = all_placed and RealmMapPainter.has_place(CFG.kind_of(id))
+		kinds[CFG.kind_of(id)] = true
+		var p := Vector2(CFG.territory(id).pos)
+		for d in [Vector2(-36, 0), Vector2(36, 0), Vector2(0, -20), Vector2(0, 20)]:
+			if not Geometry2D.is_point_in_polygon(p + d, coast):
+				all_inside = false
+				print("outside: ", id, p + d)
+		all_ground = all_ground and painter.territory_ground(id).size() >= 3
+	_check(all_placed and kinds.size() == 6, "every territory has a drawn place for its kind (all six kinds)")
+	_check(all_inside, "every place stands on the landmass")
+	_check(all_ground, "every territory has its own ground")
+	_check(not Geometry2D.is_point_in_polygon(Vector2(CFG.home_pos), coast), "the castle stands off the coast, on its isle")
+	# The marks: held, attackable, coins, attacked.
+	var realm := RealmState.new()
+	realm.held = [0, 4]
+	realm.chest_gold = {0: 150, 4: 10}
+	realm.attacking = 1
+	var m0 := painter.marks_of(0, realm, 4)
+	_check(m0.held and m0.coins == 3 and not m0.attackable, "held land with much gold shows the banner and a full coin stack")
+	_check(painter.marks_of(4, realm, 4).coins == 1, "a little gold shows one coin")
+	_check(painter.marks_of(1, realm, 4).attacked and not painter.marks_of(1, realm, 4).attackable, "a fight on shows crossed swords, no outline")
+	realm.attacking = -1
+	_check(painter.marks_of(3, realm, 4).attackable and not painter.marks_of(3, realm, 4).held, "land beside ours can be attacked")
+	_check(not painter.marks_of(20, realm, 4).attackable, "land far from ours has no outline")
+	realm.attacking = 1
+	# The small life: off with reduced effects.
+	ViewSettings.set_reduced_effects(true, "user://test_realm_painter.cfg")
+	_check(not RealmMapPainter.life_allowed(), "reduced effects switch the small life off")
+	ViewSettings.set_reduced_effects(false, "user://test_realm_painter.cfg")
+	_check(RealmMapPainter.life_allowed(), "...and on again")
+	DirAccess.remove_absolute("user://test_realm_painter.cfg")
+	ViewSettings.reduced_effects = -1
+	# Drawing runs through on a canvas, still or moving, without an error.
+	var canvas := Control.new()
+	canvas.size = Vector2(1100, 500)
+	root.add_child(canvas)
+	var ok := {"ground": false, "marks": false}
+	canvas.draw.connect(func():
+		painter.draw_ground(canvas)
+		ok.ground = true
+		painter.animated = true
+		painter.time = 3.0
+		painter.draw_marks(canvas, realm, 4, 3)
+		painter.animated = false
+		painter.draw_marks(canvas, realm, 4, -1)
+		ok.marks = true)
+	canvas.queue_redraw()
+	await process_frame
+	await process_frame
+	_check(ok.ground and ok.marks, "the ground and the marks draw")
+	canvas.queue_free()
+	# Touch targets are as large as before the painted look (51 units at the stage's scale is 27 px or more).
+	_check(RealmMapPainter.HIT_RADIUS * painter.scale >= 27.0, "a place's touch target is at least as large as before")
 	await process_frame
