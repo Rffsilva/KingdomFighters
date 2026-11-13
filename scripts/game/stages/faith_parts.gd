@@ -243,6 +243,8 @@ const ANKH_TURN := 0.03
 ## The cross: beam thickness (share of its height), the crossbar's height over the foot (share), how far it sways.
 ## The heart's thickness (share of its radius).
 const HEART_DEPTH := 0.45
+## How much of the glow colour a heavenly cloud takes (the rest is white).
+const CLOUD_TINT := 0.35
 const CROSS_BEAM := 0.15
 const CROSS_BAR_AT := 0.58
 const CROSS_SWAY := 0.35
@@ -439,7 +441,7 @@ func chain(a: Vector2, b: Vector2, colors: Array, al: float, links: int, size :=
 func cloud_ring(c: Vector2, r: float, open: float, colors: Array, al: float, puffs := 12) -> void:
 	if al <= 0.01:
 		return
-	var dark := ArenaView.STYLE.stone_light.lerp(colors[0], 0.25)
+	var dark := Color(1, 1, 1).lerp(colors[0], CLOUD_TINT)
 	var order := []
 	for k in puffs:
 		order.append(k)
@@ -448,7 +450,7 @@ func cloud_ring(c: Vector2, r: float, open: float, colors: Array, al: float, puf
 		var ang: float = TAU * k / puffs
 		var p := c + Vector2(cos(ang), sin(ang) * 0.32) * r * (0.6 + 0.4 * open)
 		var pr := r * 0.2 * (0.8 + 0.4 * noise(k, 61))
-		solid_ball(p, pr, Color(dark.lerp(colors[0].lerp(colors[1], 0.5), 0.3), 0.95), al)
+		solid_ball(p, pr, Color(dark, 0.97), al)
 
 
 ## A floor polygon: `pts` are flat offsets from `c`, squashed by the camera; a raised plate (its top lifted by
