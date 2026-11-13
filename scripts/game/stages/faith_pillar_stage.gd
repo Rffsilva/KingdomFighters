@@ -20,6 +20,9 @@ const DROP_TICKS := 5
 const FADE_TICKS := 24
 const PULSE := 0.18
 ## The floor sigil (share of the projectile's radius) and the scorch left after.
+## The sigil's walls, the grave cross's spin per tick.
+const SIGIL_WALL := 10.0
+const CROSS_TURN := 0.03
 const SIGIL_SHARE := 1.15
 const SCORCH_ALPHA := 0.5
 ## Scales: the beam's half length, the pans' size and how far they swing on a hit.
@@ -159,50 +162,50 @@ func floor_layer(run: Dictionary, al: float) -> void:
 		_triune_links(run, colors, al)
 
 
-## The floor sigil of a form: a ring and its own glyph, all squashed onto the floor.
+## The floor sigil of a form: a ring with glowing walls rising from its near arc and its own glyph, pressed
+## into the floor as raised cracks.
 func _sigil(foot: Vector2, r: float, form: StringName, colors: Array, al: float, k: int) -> void:
 	floor_ring(foot, r, colors, al, 4.0)
+	seal_walls(foot, r, SIGIL_WALL, colors, al)
+	var lit := Color(colors[1], 1.0)
 	match form:
 		&"verdict":
-			# A balance's beam and two pans drawn on the floor.
-			floor_poly(foot, PackedVector2Array([Vector2(-r * 0.7, -3), Vector2(r * 0.7, -3), Vector2(r * 0.7, 3), Vector2(-r * 0.7, 3)]),
-				Color(colors[0], al), 2.0)
+			# A balance's beam and two pans on the floor.
+			floor_crack(PackedVector2Array([ground(foot, Vector2(-r * 0.7, 0)), ground(foot, Vector2(r * 0.7, 0))]), 6.0, FLOOR_POLY_RISE,
+				Color(colors[0], 1.0), al, 0.6)
 			for side in [-1.0, 1.0]:
-				floor_arc(ground(foot, Vector2(side * r * 0.55, r * 0.25)), r * 0.22, 0.0, PI, Color(colors[1], al), 3.0)
+				floor_ring(ground(foot, Vector2(side * r * 0.55, r * 0.25)), r * 0.22 / ArenaView.Y_SCALE * ArenaView.Y_SCALE, colors, al, 3.0)
 		&"rites":
-			floor_arc(foot, r * 0.7, 0.0, TAU, Color(colors[1], 0.7 * al), 2.0)
+			floor_ring(foot, r * 0.7, colors, al * 0.7, 2.5)
 		&"sun":
 			for n in SUN_RAYS:
 				var d := Vector2.from_angle(TAU * n / SUN_RAYS + tick() * 0.01)
-				band_line(ground(foot, d * r * 0.55), ground(foot, d * r * 0.9), Color(colors[1], al), 3.0)
+				floor_crack(PackedVector2Array([ground(foot, d * r * 0.55), ground(foot, d * r * 0.9)]), 4.0, FLOOR_POLY_RISE, lit, al, 0.6)
 		&"ring6":
 			var hexa := PackedVector2Array()
 			for n in 6:
 				hexa.append(Vector2.from_angle(TAU * n / 6.0) * r * 0.85)
 			for n in 6:
-				band_line(ground(foot, hexa[n]), ground(foot, hexa[(n + 2) % 6]), Color(colors[1], 0.8 * al), 2.0)
+				floor_crack(PackedVector2Array([ground(foot, hexa[n]), ground(foot, hexa[(n + 2) % 6])]), 3.0, FLOOR_POLY_RISE, lit, 0.8 * al, 0.6)
 		&"judgment":
-			floor_arc(foot, r * 0.72, 0.0, TAU, Color(colors[1], 0.8 * al), 2.5)
-			floor_arc(foot, r * 0.45, 0.0, TAU, Color(colors[0], 0.8 * al), 2.0)
+			floor_ring(foot, r * 0.72, colors, al * 0.8, 2.5)
+			floor_ring(foot, r * 0.45, colors, al * 0.8, 2.0)
 		&"triune":
-			var tri := PackedVector2Array()
-			for n in 3:
-				tri.append(Vector2.from_angle(TAU * n / 3.0 - PI * 0.5 + k) * r * 0.85)
-			tri.append(tri[0])
 			var out := PackedVector2Array()
-			for p in tri:
-				out.append(ground(foot, p))
-			band_polyline(out, Color(colors[1], al), 3.0)
+			for n in 4:
+				out.append(ground(foot, Vector2.from_angle(TAU * (n % 3) / 3.0 - PI * 0.5 + k) * r * 0.85))
+			floor_crack(out, 4.0, FLOOR_POLY_RISE, lit, al, 0.6)
 
 
-## A Roman numeral (I, II, III) laid on the floor in front of a column.
+## A Roman numeral (I, II, III) laid in the floor in front of a column: raised bars and two rails.
 func _numeral(at: Vector2, n: int, colors: Array, al: float) -> void:
 	var gap := 12.0
 	for k in n:
 		var x := (k - (n - 1) * 0.5) * gap
-		band_line(ground(at, Vector2(x, -12)), ground(at, Vector2(x, 12)), Color(colors[1], al), 4.0)
-	band_line(ground(at, Vector2(-n * gap * 0.5 - 4, -14)), ground(at, Vector2(n * gap * 0.5 + 4, -14)), Color(colors[0], al), 3.0)
-	band_line(ground(at, Vector2(-n * gap * 0.5 - 4, 14)), ground(at, Vector2(n * gap * 0.5 + 4, 14)), Color(colors[0], al), 3.0)
+		floor_crack(PackedVector2Array([ground(at, Vector2(x, -12)), ground(at, Vector2(x, 12))]), 5.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), al, 0.6)
+	for y in [-14.0, 14.0]:
+		floor_crack(PackedVector2Array([ground(at, Vector2(-n * gap * 0.5 - 4, y)), ground(at, Vector2(n * gap * 0.5 + 4, y))]), 4.0,
+			FLOOR_POLY_RISE, Color(colors[0], 1.0), al, 0.6)
 
 
 ## Triune: lines on the floor from the caster through the three spots, chevrons pointing on.
@@ -216,12 +219,12 @@ func _triune_links(run: Dictionary, colors: Array, al: float) -> void:
 			last = maxf(last, float(part.projectile.spawn_distance))
 		part = part.next_action
 	var fade := al * (SCORCH_ALPHA if ended(run) else 0.9)
-	band_line(ground(o, dir * 30.0), ground(o, dir * last), Color(colors[0], 0.6 * fade), 3.0)
+	floor_crack(PackedVector2Array([ground(o, dir * 30.0), ground(o, dir * last)]), 4.0, FLOOR_POLY_RISE, Color(colors[0], 1.0), 0.6 * fade, 0.8)
 	for n in 5:
 		var at := 40.0 + (last - 40.0) * n / 4.0
 		var side := dir.orthogonal() * 10.0
 		var tip := ground(o, dir * (at + 8.0))
-		band_polyline(PackedVector2Array([ground(o, dir * at + side), tip, ground(o, dir * at - side)]), Color(colors[1], fade), 2.5)
+		floor_crack(PackedVector2Array([ground(o, dir * at + side), tip, ground(o, dir * at - side)]), 3.5, FLOOR_POLY_RISE, Color(colors[1], 1.0), fade, 0.6)
 
 
 # --- Standing: columns and the grave cross ---
@@ -244,7 +247,7 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 			var rise := ease_out(float(age + 1) / DROP_TICKS * 0.5)
 			stand(foot - Vector2(0, COLUMN_SORT), func():
 				shadow(foot, 22.0, al)
-				cross(foot - Vector2(0, CROSS_HEIGHT * 0.5 * rise), CROSS_HEIGHT * rise, colors, al * maxf(live, 0.6)))
+				cross(foot - Vector2(0, CROSS_HEIGHT * 0.5 * rise), CROSS_HEIGHT * rise, colors, al * maxf(live, 0.6), tick() * CROSS_TURN))
 		if age < 0 or live <= 0.0:
 			continue
 		var r: float = float(s.r)
@@ -289,6 +292,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		var at := spot - Vector2(0, h * SCALES_SHARE)
 		var every := 6
 		var tip := 0.0 if age < 0 else SCALES_SWING * sin(float(age) / every * PI)
+		drop_shadow(spot, spot.y - at.y, SCALES_HALF, al * live * ease_out(g * 1.5))
 		_scales(at, tip, colors, al * live * ease_out(g * 1.5))
 	else:
 		# The sun drops from the sky down its column; once it lands it sinks into the floor.
@@ -297,6 +301,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		var at := top.lerp(spot - Vector2(0, h * 0.35), fall)
 		if age >= 0:
 			at = (spot - Vector2(0, h * 0.35)).lerp(spot - Vector2(0, SUN_RADIUS * 0.6), clampf(float(age) / 10.0, 0.0, 1.0))
+		drop_shadow(spot, spot.y - at.y, SUN_RADIUS * 0.9, al * live)
 		sun(at, SUN_RADIUS * (0.6 + 0.4 * fall), SUN_RAYS, 1.7, colors, al * live, tick() * 0.04)
 
 
@@ -305,13 +310,13 @@ func _scales(c: Vector2, tip: float, colors: Array, al: float) -> void:
 	if al <= 0.01:
 		return
 	var beam := Vector2(cos(tip), sin(tip)) * SCALES_HALF
-	band_line(c - Vector2(0, 26), c + Vector2(0, 18), Color(colors[0], al), 5.0)
-	v._facet(c - Vector2(0, 30), 7.0, Color(colors[1], al))
-	band_line(c - beam, c + beam, Color(colors[0], al), 5.0)
+	var col := Color(colors[0], 1.0)
+	solid_post(c + Vector2(0, 18), 44.0, 7.0, col, al)
+	solid_ball(c - Vector2(0, 30), 7.0, Color(colors[1], 1.0), al)
+	solid_blade(c - beam, c + beam, 9.0, col, al)
 	for side in [-1.0, 1.0]:
 		var end: Vector2 = c + beam * side
 		var pan := end + Vector2(0, 30)
-		v.draw_line(end, pan + Vector2(-SCALES_PAN * 0.7, 0), Color(colors[1], al), 1.5)
-		v.draw_line(end, pan + Vector2(SCALES_PAN * 0.7, 0), Color(colors[1], al), 1.5)
-		inked(PackedVector2Array([pan + Vector2(-SCALES_PAN, 0), pan + Vector2(SCALES_PAN, 0),
-			pan + Vector2(SCALES_PAN * 0.6, 9), pan + Vector2(-SCALES_PAN * 0.6, 9)]), Color(colors[0], al), 2.5)
+		for q in [-0.7, 0.7]:
+			solid_blade(end, pan + Vector2(SCALES_PAN * q, 0), 3.0, Color(colors[1], 1.0), al)
+		solid_lathe(pan + Vector2(0, 9), [Vector2(SCALES_PAN * 0.55, 0.0), Vector2(SCALES_PAN, 9.0)], col, al, Vector2.ZERO, 0.0, false, true)

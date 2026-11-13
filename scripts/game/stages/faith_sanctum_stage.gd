@@ -26,6 +26,9 @@ const SHAFT_HEIGHT := 120.0
 const SCRIPT_OUTER := 18
 const SCRIPT_INNER := 11
 const GLYPH := 9.0
+## The rim's walls and a ripple's height.
+const RIM_WALL := 10.0
+const RIPPLE_HEIGHT := 6.0
 ## Temple: columns, their height and width.
 const TEMPLE_COLUMNS := 8
 const TEMPLE_HEIGHT := 110.0
@@ -87,33 +90,32 @@ func floor_layer(run: Dictionary, al: float) -> void:
 	wash(c, r, Color(colors[0], 0.18 * al))
 	# The rim runs round through the startup, then holds.
 	var turn := -PI * 0.5 + tick() * 0.004
-	floor_arc(c, r, turn, turn + TAU * ease_out(g), Color(colors[0], al), 5.0)
-	floor_arc(c, r * 0.94, turn, turn + TAU * ease_out(g), Color(colors[1], 0.7 * al), 1.5, 0.0)
+	_rim(c, r, turn, TAU * ease_out(g), colors, al)
 	var up := _raise(run)
 	match form:
 		&"dome":
-			floor_arc(c, r * 0.5, 0.0, TAU, Color(colors[1], 0.6 * al * up), 2.0)
+			floor_ring(c, r * 0.5, colors, al * up * 0.7, 2.5)
 		&"cross":
 			var w := r * CROSS_ARM
 			var arm := r * 0.92 * up
 			floor_poly(c, PackedVector2Array([Vector2(-w, -arm), Vector2(w, -arm), Vector2(w, -w), Vector2(arm, -w),
 				Vector2(arm, w), Vector2(w, w), Vector2(w, arm), Vector2(-w, arm), Vector2(-w, w), Vector2(-arm, w),
 				Vector2(-arm, -w), Vector2(-w, -w)]), Color(colors[0], 0.75 * al), 3.0)
-			band_line(ground(c, Vector2(0, -arm * 0.9)), ground(c, Vector2(0, arm * 0.9)), Color(colors[1], al), 2.0, 0.0)
-			band_line(ground(c, Vector2(-arm * 0.9, 0)), ground(c, Vector2(arm * 0.9, 0)), Color(colors[1], al), 2.0, 0.0)
+			floor_crack(PackedVector2Array([ground(c, Vector2(0, -arm * 0.9)), ground(c, Vector2(0, arm * 0.9))]), 3.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), al, 0.8)
+			floor_crack(PackedVector2Array([ground(c, Vector2(-arm * 0.9, 0)), ground(c, Vector2(arm * 0.9, 0))]), 3.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), al, 0.8)
 		&"script":
 			_script_ring(c, r * 0.84, SCRIPT_OUTER, tick() * 0.012, colors, al * maxf(g, up))
 			_script_ring(c, r * 0.58, SCRIPT_INNER, -tick() * 0.02, colors, al * up)
-			floor_arc(c, r * 0.7, 0.0, TAU, Color(colors[0], 0.8 * al * up), 2.0)
+			floor_ring(c, r * 0.7, colors, al * up * 0.8, 2.0)
 		&"temple":
 			# A paved floor: an inner ring and spokes to each column.
-			floor_arc(c, r * 0.6, 0.0, TAU, Color(colors[1], 0.6 * al * up), 2.0)
+			floor_ring(c, r * 0.6, colors, al * up * 0.7, 2.5)
 			for k in TEMPLE_COLUMNS:
 				var d := Vector2.from_angle(TAU * k / TEMPLE_COLUMNS)
-				band_line(ground(c, d * r * 0.6), ground(c, d * r * 0.95), Color(colors[0], 0.7 * al * up), 2.0, 2.0)
+				floor_crack(PackedVector2Array([ground(c, d * r * 0.6), ground(c, d * r * 0.95)]), 3.0, FLOOR_POLY_RISE, Color(colors[0], 1.0), 0.8 * al * up, 0.6)
 		&"chains":
 			# The light pool under the sky ring.
-			floor_arc(c, r * RAPTURE_RING, 0.0, TAU, Color(colors[1], 0.7 * al * up), 3.0)
+			floor_ring(c, r * RAPTURE_RING, colors, al * up * 0.8, 3.0)
 	_ripples(run, c, r, colors, al)
 	if form == &"temple" or form == &"cross":
 		for foot in _feet_round(run, c, r):
@@ -131,31 +133,41 @@ func _ripples(run: Dictionary, c: Vector2, r: float, colors: Array, al: float) -
 	var every := maxi(a.projectile.hit_interval, 1)
 	var u := float(age % every) / RIPPLE_TICKS
 	if u < 1.0:
-		floor_arc(c, r * ease_out(u), 0.0, TAU, Color(colors[0], al * (1.0 - u)), 4.0)
+		floor_wave(c, r * ease_out(u), 8.0, RIPPLE_HEIGHT, Color(colors[0], 1.0), al * (1.0 - u))
 	if a.projectile.heal_pulse > 0:
 		var h := float(age % maxi(a.projectile.heal_interval, 1)) / RIPPLE_TICKS
 		if h < 1.0:
-			floor_arc(c, r * (1.0 - ease_out(h)), 0.0, TAU, Color(colors[1], 0.8 * al * (1.0 - h)), 3.0, 2.0)
+			floor_wave(c, r * (1.0 - ease_out(h)), 6.0, RIPPLE_HEIGHT * 0.7, Color(colors[1], 1.0), 0.8 * al * (1.0 - h))
 
 
-## A ring of `n` glyphs on the floor: each three strokes of holy script, squashed onto the floor.
+## The rim runs round: raised glowing walls and a lit crack along the arc from `from` through `sweep` radians.
+func _rim(c: Vector2, r: float, from: float, sweep: float, colors: Array, al: float) -> void:
+	if sweep < 0.05:
+		return
+	seal_walls(c, r, RIM_WALL, colors, al, from, from + sweep)
+	var pts := PackedVector2Array()
+	for k in 25:
+		pts.append(ground(c, Vector2.from_angle(from + sweep * k / 24.0) * r))
+	floor_crack(pts, 5.0, FLOOR_POLY_RISE, Color(colors[0], 1.0), al, 0.7)
+
+
+## A ring of `n` glyphs in the floor: each three strokes of holy script as raised cracks.
 func _script_ring(c: Vector2, r: float, n: int, turn: float, colors: Array, al: float) -> void:
 	for k in count(n):
 		var ang := turn + TAU * k / n
 		var d := Vector2.from_angle(ang)
 		var t := d.orthogonal()
 		var at := d * r
-		var shape := k % 3
 		var a := at - t * GLYPH
 		var b := at + t * GLYPH
-		band_line(ground(c, a), ground(c, b), Color(colors[0], al), 3.0)
-		match shape:
-			0:
-				band_line(ground(c, at - d * GLYPH), ground(c, at + d * GLYPH), Color(colors[1], al), 2.5)
+		floor_crack(PackedVector2Array([ground(c, a), ground(c, b)]), 3.5, FLOOR_POLY_RISE, Color(colors[0], 1.0), al, 0.6)
+		var second := PackedVector2Array([ground(c, at - d * GLYPH), ground(c, at + d * GLYPH)])
+		match k % 3:
 			1:
-				band_line(ground(c, a), ground(c, at + d * GLYPH), Color(colors[1], al), 2.5)
-			_:
-				band_line(ground(c, b), ground(c, at - d * GLYPH), Color(colors[1], al), 2.5)
+				second = PackedVector2Array([ground(c, a), ground(c, at + d * GLYPH)])
+			2:
+				second = PackedVector2Array([ground(c, b), ground(c, at - d * GLYPH)])
+		floor_crack(second, 3.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), al, 0.6)
 
 
 ## The feet of the standing pieces on the rim (cross shafts, temple columns).
@@ -179,9 +191,11 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 		return
 	match form:
 		&"dome":
-			# Ribs from the rim up to an apex: back ribs under the caster, front ribs over, thin and pale.
+			# A see-through dome (a shell on the floor ellipse) with thin pale ribs over it; the apex a bright ball.
 			var h := r * DOME_HEIGHT * up
 			var apex := c - Vector2(0, h)
+			if front:
+				solid_shell(c, r * up, r * ArenaView.Y_SCALE * up, Color(colors[0], 1.0), al, true)
 			for k in DOME_RIBS:
 				var d := Vector2.from_angle(TAU * k / DOME_RIBS + PI / DOME_RIBS)
 				var foot := ground(c, d * r)
@@ -190,13 +204,11 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 				var pts := PackedVector2Array()
 				for n in 9:
 					var t := n / 8.0
-					# Over the floor point running in from the rim, lifted on a quarter circle.
 					pts.append(foot.lerp(c, t) - Vector2(0, h * sin(t * PI * 0.5)))
-				band_polyline(pts, Color(colors[0], 0.75 * al), 3.5)
-				v.draw_polyline(pts, Color(colors[1], 0.6 * al), 1.2)
+				v.draw_polyline(pts, Color(colors[1], 0.5 * al), 1.5)
 			if front:
 				halo(apex, 16.0, colors, al)
-				v._facet(apex, 7.0, Color(colors[1], al))
+				solid_ball(apex, 7.0, Color(colors[1], 1.0), al)
 		&"cross", &"temple":
 			var feet := _feet_round(run, c, r)
 			for foot in feet:
@@ -209,9 +221,7 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 			if form == &"temple":
 				# The lintel: an oval at the columns' height, back half under, front half over.
 				var top := c - Vector2(0, TEMPLE_HEIGHT * up)
-				for span in halves(0.0, TAU, front):
-					floor_arc(top, r * 0.95, span[0], span[1], Color(colors[0], al), 7.0)
-					floor_arc(top, r * 0.95, span[0], span[1], Color(colors[1], al), 2.0, 0.0)
+				solid_loop(top, r * 0.95, r * 0.95 * ArenaView.Y_SCALE, 0.0, 8.0, Color(colors[0], 1.0), al, RING_PART_NEAR if front else RING_PART_FAR)
 		&"chains":
 			var sky := c - Vector2(0, RAPTURE_HEIGHT)
 			for foot in _chain_feet(run, c, r):
@@ -223,7 +233,7 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 				column(foot, foot.y - from.y, CHAIN_SHAFT, colors, 0.45 * al, up)
 				chain(from, to, colors, al, CHAIN_LINKS, CHAIN_LINK)
 				if up >= 1.0:
-					inked(PackedVector2Array([foot - Vector2(0, 46), foot - Vector2(-9, 34), foot - Vector2(9, 34)]), Color(colors[1], al), 2.0)
+					solid_blade(foot - Vector2(0, 52), foot - Vector2(0, 34), 14.0, Color(colors[1], 1.0), al)
 
 
 ## Where the chains come down: on every foe inside the zone, else on anchors round the rim.
@@ -245,16 +255,14 @@ func _chain_feet(run: Dictionary, c: Vector2, r: float) -> Array:
 	return out
 
 
-## A temple column: base, shaft with flutes, capital.
+## A temple column: a base block, a fluted shaft (a lathe), a capital block, a cast shadow.
 func _temple_column(foot: Vector2, h: float, colors: Array, al: float) -> void:
 	var w := TEMPLE_WIDTH
-	inked(PackedVector2Array([foot + Vector2(-w * 0.75, 0), foot + Vector2(w * 0.75, 0), foot + Vector2(w * 0.75, -6),
-		foot + Vector2(-w * 0.75, -6)]), Color(colors[0], al), 2.0)
-	inked(PackedVector2Array([foot + Vector2(-w * 0.5, -6), foot + Vector2(w * 0.5, -6), foot + Vector2(w * 0.45, -h),
-		foot + Vector2(-w * 0.45, -h)]), Color(colors[0].lerp(colors[1], 0.4), 0.85 * al), 2.0)
-	v.draw_line(foot + Vector2(0, -8), foot + Vector2(0, -h + 4), Color(colors[1], al), 2.0)
-	inked(PackedVector2Array([foot + Vector2(-w * 0.8, -h), foot + Vector2(w * 0.8, -h), foot + Vector2(w * 0.8, -h - 7),
-		foot + Vector2(-w * 0.8, -h - 7)]), Color(colors[0], al), 2.0)
+	var stone := Color(colors[0].lerp(colors[1], 0.3), 1.0)
+	cast(foot, w * 0.5, h, al)
+	solid_box(foot, w * 1.5, w * 1.5, 6.0, Color(colors[0], 1.0), al)
+	solid_lathe(foot - Vector2(0, 6), [Vector2(w * 0.5, 0.0), Vector2(w * 0.45, maxf(h - 13.0, 1.0))], stone, al, Vector2.ZERO, 0.0, false, false)
+	solid_box(foot - Vector2(0, h - 7.0), w * 1.6, w * 1.6, 7.0, Color(colors[0], 1.0), al)
 
 
 func sky_layer(run: Dictionary, al: float) -> void:
