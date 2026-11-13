@@ -70,6 +70,9 @@ const DEFAULT_SKIN := 2
 ## The colors picked with "Custom color", by color part (COLOR_PARTS): a part
 ## whose value is one past its named choices draws the color kept here.
 var custom := {}
+## The family color the family sash is dyed (docs/design/art-style.md, Family color): view data only, never saved
+## with the look (it is the account's, FamilyColor) and never read by the sim. Alpha 0 draws no sash.
+var family := Color(1, 1, 1, 0)
 
 
 func to_dict() -> Dictionary:

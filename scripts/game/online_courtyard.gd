@@ -757,12 +757,12 @@ func _draw_overlay() -> void:
 	if link.dueling():
 		_bubble(view.window_pos(_duel_middle()) + Vector2(0, -150), "Duel: %s vs %s" % [
 			_name_of(link.duelists[0]), _name_of(link.duelists[1])], STYLE.grace)
-	_name_tag(sim.fighters[0], character.name, STYLE.grace, own_color())
+	_name_tag(sim.fighters[0], character.name, STYLE.grace, own_color(), FamilyColor.parse(character.family_color))
 	for id in link.remotes:
 		var f := world.fighter_of(id)
 		if f:
 			_name_tag(f, link.remotes[id].sheet.name + (" (down the dungeon)" if link.is_delving(id) else ""),
-				STYLE.bone, DungeonMinimap.player_color(STYLE, id))
+				STYLE.bone, DungeonMinimap.player_color(STYLE, id), FamilyColor.parse(link.remotes[id].sheet.family_color))
 	var y := 262.0
 	_overlay.draw_string(_title_font, Vector2(1010, y), "Server %s" % room_code, HORIZONTAL_ALIGNMENT_LEFT, -1, 22,
 		STYLE.grace)
@@ -809,9 +809,12 @@ func _player_names() -> Array[String]:
 	return out
 
 
-func _name_tag(f: FighterState, text: String, color: Color, square: Color) -> void:
+func _name_tag(f: FighterState, text: String, color: Color, square: Color, family := Color(1, 1, 1, 0)) -> void:
 	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 	var at := view.window_pos(f.pos) - Vector2(width / 2.0 - 9.0, NAME_HEIGHT)
+	# A thin band of the player's family color under the name.
+	if family.a > 0.0:
+		_overlay.draw_rect(Rect2(at + Vector2(-22, 5), Vector2(width + 22, 3)), family)
 	draw_color_square(at + Vector2(-22, -12), square, 13.0)
 	_overlay.draw_string(_font, at + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(STYLE.ink, 0.9))
 	_overlay.draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)
