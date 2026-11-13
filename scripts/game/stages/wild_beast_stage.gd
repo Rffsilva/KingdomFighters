@@ -55,7 +55,11 @@ func start(run: Dictionary, sim: CombatSim, i: int, f: FighterState) -> void:
 	lock_prey(run, sim, i, f, LOCK_PX, AHEAD_PX)
 
 
-func ghost(_f: FighterState, colors: Array) -> Dictionary:
+func ghost(f: FighterState, colors: Array) -> Dictionary:
+	# Only a beast that carries the caster along (the pounce, the stampede) leaves afterimages; a standing one would
+	# wrap the caster in a grey capsule.
+	if f.action == null or f.action.move_frames <= 0:
+		return {}
 	return {"color": Color(colors[0], 0.5 * yield_share()), "every": 2, "most": 5, "life": 14}
 
 
