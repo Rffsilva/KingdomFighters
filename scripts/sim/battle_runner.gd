@@ -143,6 +143,14 @@ static func sim_config(base: SimConfig, battle: BattleConfig) -> SimConfig:
 	var c: SimConfig = base.duplicate()
 	c.arena_half_width = battle.field_half_x_px
 	c.arena_half_height = battle.field_half_y_px
+	# The castle's wall, solid across the field from its top edge to its front face. The gate's body fills the gap in
+	# it, so the gate is attacked from before it and nobody slips past it.
+	var left := -battle.field_half_x_px
+	var top := -battle.field_half_y_px
+	var front: int = battle.gate_y_px + battle.wall_front_px
+	var gap: int = battle.wall_gate_gap_px
+	c.walls = [Rect2i(left, top, -gap - left, front - top), Rect2i(gap, top, battle.field_half_x_px - gap, front - top),
+		Rect2i(-gap, top, gap * 2, battle.gate_y_px - gap - top)]
 	return c
 
 
