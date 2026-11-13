@@ -96,7 +96,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 					var u := fmod(float(t) / 90.0 + noise(k, 3), 1.0)
 					var start := feet + Vector2((noise(k, int(run.seed)) - 0.5) * 300.0 * g, -TRUNK_H * g)
 					var p := start + Vector2(sin(u * 8.0 + k) * 20.0, TRUNK_H * g * u)
-					v._inked(lune(p, 9.0, Vector2.from_angle(u * 6.0 + k), 0.4), Color(colors[0], al * (1.0 - u)), 1.5)
+					drop_shadow(Vector2(p.x, feet.y), maxf(feet.y - p.y, 1.0), 9.0, al * (1.0 - u) * 0.6)
+					plate(p, LEAF_PTS, 11.0, colors[0], al * (1.0 - u), u * 6.0 + k, plate_tilt(u * 10.0 + k))
 		&"bloom":
 			# Pollen rising off the flower.
 			var t := run_tick(run)
@@ -104,7 +105,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var u := fmod(float(t) / 60.0 + noise(k, 5), 1.0)
 				var p := ground(feet, Vector2.from_angle(TAU * noise(k, int(run.seed))) * _reach(run) * 0.6 * noise(k, 9)) \
 					- Vector2(0, 140.0 * g * u)
-				v._facet(p, 4.0, Color(colors[1], al * (1.0 - u)))
+				solid_ball(p, 4.5, colors[1], al * (1.0 - u), false)
 
 
 # --- Roots ---
@@ -125,7 +126,7 @@ func _roots(run: Dictionary, feet: Vector2, al: float, grow: float) -> void:
 			var bend := sin(u * 3.0 + k) * 0.25
 			pts.append(ground(feet, Vector2.from_angle(ang + bend) * reach * (0.15 + 0.9 * u)))
 		if pts.size() >= 2:
-			band_polyline(pts, Color(root_color, al), ROOT_W * g, 4.0, 0.85)
+			chain_blades(pts, ROOT_W * g, root_color, al, true)
 
 
 # --- The tree (The World Tree) ---
@@ -142,26 +143,26 @@ func _tree(run: Dictionary, feet: Vector2, al: float) -> void:
 	var w := TRUNK_W * g
 	shadow(foot, w * 1.2, al)
 	var wood: Color = style().wood
-	# The trunk, flaring at its foot, with a twist of bark.
-	var trunk := PackedVector2Array([foot + Vector2(-w * 1.1, 0), foot + Vector2(-w * 0.5, -h * 0.25),
-		foot + Vector2(-w * 0.45, -h), foot + Vector2(w * 0.45, -h), foot + Vector2(w * 0.5, -h * 0.25), foot + Vector2(w * 1.1, 0)])
-	v._inked(trunk, Color(wood, al), 4.0)
-	v.draw_line(foot + Vector2(-w * 0.2, -4.0), foot + Vector2(w * 0.15, -h * 0.9), Color(style().wood_dark, al), 4.0)
-	v.draw_line(foot + Vector2(w * 0.35, -6.0), foot + Vector2(w * 0.05, -h * 0.6), Color(style().wood_light, al), 3.0)
-	# Boughs and the canopy: clumps of leaves round the top.
+	# The trunk: a body of revolution flaring at its foot, a lit ridge of bark; roots cracking the floor round it.
+	cracks(foot, w * 2.6, 6, int(run.seed), style().wood_dark, al * 0.8, rise)
+	var tprof := [Vector2(w * 1.15, 0.0), Vector2(w * 0.6, h * 0.22), Vector2(w * 0.48, h * 0.6), Vector2(w * 0.42, h)]
+	solid_lathe(foot, tprof, wood, al, Vector2.ZERO, 0.0, false, true)
+	solid_blade(foot + Vector2(-w * 0.2, -4.0), foot + Vector2(w * 0.1, -h * 0.9), 5.0, style().wood_light, al)
+	# Boughs and the canopy: clumps of leaves round the top, the far ones first.
 	var top := foot - Vector2(0, h)
+	var spots := []
 	for k in CANOPY:
 		var ang := PI + PI * float(k) / (CANOPY - 1)
-		var c := top + Vector2(cos(ang) * 130.0 * g, sin(ang) * 60.0 * g + 20.0 * g) * rise
-		band_line(top + Vector2(0, 30.0 * g), c, Color(wood, al), 8.0 * g, 3.0, 0.85)
-	for k in CANOPY:
-		var ang := PI + PI * float(k) / (CANOPY - 1)
-		var c := top + Vector2(cos(ang) * 130.0 * g, sin(ang) * 60.0 * g + 20.0 * g) * rise
-		var r := CLUMP * g * rise * (0.8 + 0.4 * noise(k, int(run.seed)))
-		v._facet(c, r + 4.0, Color(style().ink, 0.85 * al))
-		v._facet(c, r, Color(style().leaf.lerp(colors[0], 0.5), al))
-		v._facet(c - Vector2(r * 0.2, r * 0.25), r * 0.5, Color(colors[0], al))
-	v._facet(top, CLUMP * 1.3 * g * rise, Color(style().leaf.lerp(colors[0], 0.5), al))
+		spots.append([top + Vector2(cos(ang) * 130.0 * g, sin(ang) * 60.0 * g + 20.0 * g) * rise, k])
+	spots.sort_custom(func(a: Array, b: Array) -> bool: return (a[0] as Vector2).y < (b[0] as Vector2).y)
+	for e: Array in spots:
+		var c: Vector2 = e[0]
+		var r := CLUMP * g * rise * (0.8 + 0.4 * noise(int(e[1]), int(run.seed)))
+		solid_blade(top + Vector2(0, 30.0 * g), c, 10.0 * g, wood, al)
+		drop_shadow(Vector2(c.x, foot.y + 20.0), maxf(foot.y - c.y, 1.0), r * 1.2, al * 0.5)
+		solid_ball(c, r, style().leaf.lerp(colors[0], 0.5), al)
+		solid_ball(c - Vector2(r * 0.2, r * 0.25), r * 0.45, colors[0], al * 0.8, false)
+	solid_ball(top, CLUMP * 1.3 * g * rise, style().leaf.lerp(colors[0], 0.5), al)
 
 
 # --- Spikes (Gaia's Wrath) ---
@@ -186,7 +187,8 @@ func _spikes(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 				continue
 			var stone := k % 2 == 0
 			var fill: Color = style().stone_light if stone else style().wood.lerp(colors[0], 0.3)
-			shadow(foot, SPIKE_W * 0.6 * g, al * up)
+			if ring == 0 and k % 2 == 0:
+				cracks(foot, SPIKE_W * g * 1.5, 3, k + int(run.seed), colors[1], al * up, up)
 			spike(foot, SPIKE_H * g * up * (1.0 - 0.15 * ring), SPIKE_W * g, fill, al, cos(ang) * 10.0)
 
 
@@ -201,15 +203,18 @@ func _bloom(run: Dictionary, feet: Vector2, al: float) -> void:
 	if int(run.ended) >= 0 or part(run) != &"":
 		blast = 1.0
 	for layer in 3:
-		for k in BLOOM_PETALS:
-			var ang := TAU * (k + 0.5 * layer) / BLOOM_PETALS + layer * 0.15
-			var dist := reach * BLOOM_SIZE * (0.5 - 0.15 * layer) * open + reach * 0.8 * blast * (1.0 - 0.3 * layer)
-			var c := ground(feet, Vector2.from_angle(ang) * dist)
-			on_floor(c)
-			var size := reach * BLOOM_SIZE * (0.55 - 0.13 * layer) * open
-			v._inked(lune(Vector2.ZERO, size, Vector2.from_angle(ang), 0.45), Color(colors[layer % 2], al * (1.0 - blast * 0.6)), 2.5)
-			upright()
-	v._facet(feet, 14.0 * open, Color(style().grace, al))
+		for near in [false, true]:
+			for k in BLOOM_PETALS:
+				var ang := TAU * (k + 0.5 * layer) / BLOOM_PETALS + layer * 0.15
+				if (sin(ang) >= 0.0) != near:
+					continue
+				var dist := reach * BLOOM_SIZE * (0.5 - 0.15 * layer) * open + reach * 0.8 * blast * (1.0 - 0.3 * layer)
+				var size := reach * BLOOM_SIZE * (0.55 - 0.13 * layer) * open
+				var d := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
+				var tip := feet + d * dist
+				solid_blade(feet + d * dist * 0.25, tip + Vector2(0, -size * 0.35 * (1.0 - blast)), size * 0.9,
+					colors[layer % 2], al * (1.0 - blast * 0.6))
+	solid_ball(feet - Vector2(0, 6.0 * open), 14.0 * open, style().grace, al)
 	if since >= 0 and since < 16:
 		floor_ring(feet, reach * 1.3 * blast, Color(colors[0], al * (1.0 - blast)), 6.0)
 
@@ -234,8 +239,7 @@ func _maelstrom(run: Dictionary, feet: Vector2, al: float) -> void:
 			pts.append(ground(feet, Vector2.from_angle(ang) * reach * lerpf(1.15, 0.2, u)))
 		if pts.size() < 2:
 			continue
-		band_polyline(pts, Color(vine, al), 9.0 * g, 4.0, 0.85)
-		band_polyline(pts, Color(colors[1], 0.6 * al), 2.0, 0.0, 0.0)
+		chain_blades(pts, 9.0 * g, vine, al)
 		# Thorns standing off the vine.
 		for n in range(1, mini(THORNS, pts.size() - 1)):
 			var at := pts[n * (pts.size() - 1) / THORNS]
@@ -245,7 +249,8 @@ func _maelstrom(run: Dictionary, feet: Vector2, al: float) -> void:
 		var u := fmod(tick() * 0.02 + noise(k, int(run.seed)), 1.0)
 		var ang := TAU * noise(k, 7) + u * 3.0 + spin
 		var p := ground(feet, Vector2.from_angle(ang) * reach * (1.2 - u)) - Vector2(0, 30.0 * sin(u * PI))
-		v._inked(lune(p, 9.0 * g, Vector2.from_angle(ang * 2.0), 0.4), Color(colors[0], al * sin(u * PI)), 1.5)
+		drop_shadow(Vector2(p.x, p.y + 30.0 * sin(u * PI)), 30.0 * sin(u * PI) + 1.0, 9.0 * g, al * sin(u * PI) * 0.6)
+		plate(p, LEAF_PTS, 11.0 * g, colors[0], al * sin(u * PI), ang * 2.0, plate_tilt(u * 12.0 + k))
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
@@ -263,9 +268,8 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 		&"bloom":
 			for k in BLOOM_PETALS:
 				var ang := TAU * k / BLOOM_PETALS + 0.3
-				on_floor(ground(feet, Vector2.from_angle(ang) * reach * (0.8 + 0.3 * noise(k, 3))))
-				v._inked(lune(Vector2.ZERO, 14.0 * g, Vector2.from_angle(ang * 3.0), 0.4), Color(colors[0], 0.6 * al), 1.5)
-				upright()
+				plate(ground(feet, Vector2.from_angle(ang) * reach * (0.8 + 0.3 * noise(k, 3))), LEAF_PTS, 16.0 * g, colors[0], 0.7 * al,
+					ang * 3.0, ArenaView.Y_SCALE)
 		_:
 			floor_ring(feet, reach * 0.9, Color(style().leaf_dark, 0.7 * al), 6.0)
 			floor_ring(feet, reach * 0.9, Color(colors[0], 0.5 * al), 2.0)
