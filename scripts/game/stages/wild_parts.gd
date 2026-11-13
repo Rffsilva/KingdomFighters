@@ -535,6 +535,7 @@ const BOOT_LEG := [Vector2(-0.38, -1.0), Vector2(0.02, -1.0), Vector2(0.08, -0.1
 	Vector2(0.62, 0.3), Vector2(-0.42, 0.3), Vector2(-0.44, -0.1)]
 const BOOT_SOLE := [Vector2(-0.42, 0.22), Vector2(0.62, 0.22), Vector2(0.62, 0.34), Vector2(-0.44, 0.34)]
 const BOOT_DEPTH := 0.24
+const BOOT_SCALE := 0.62
 ## A leg and boot in profile (a thick two-tone silhouette, a dark sole, a lit toe cap), toes along `dir`, the shin
 ## rising from the heel; `size` is the shin's height.
 func foot_shape(c: Vector2, size: float, dir: Vector2, fill: Color, al: float) -> void:
@@ -545,7 +546,7 @@ func foot_shape(c: Vector2, size: float, dir: Vector2, fill: Color, al: float) -
 	var rot := dir.angle() + (PI if flip else 0.0)
 	var place_pt := func(q: Vector2) -> Vector2:
 		var l := Vector2(q.x * (-1.0 if flip else 1.0), q.y)
-		return c + l.rotated(rot * 0.0 + (rot if absf(sin(rot)) > 0.35 else 0.0)) * size * 0.8
+		return c + l.rotated(rot * 0.0 + (rot if absf(sin(rot)) > 0.35 else 0.0)) * size * BOOT_SCALE
 	var leg := PackedVector2Array()
 	for q in BOOT_LEG:
 		leg.append(place_pt.call(q))
