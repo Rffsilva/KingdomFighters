@@ -14,26 +14,28 @@ const LOOK := &"hunt_orbit"
 ## Long enough for the longest orbit (six seconds) and its fade.
 const AFTER_TICKS := 380
 ## Knives: their length; the wheels' radii (share of the orbit), knives in each extra wheel.
-const KNIFE_LENGTH := 34.0
+const KNIFE_LENGTH := 68.0
 const WHEELS := [0.55, 1.0, 1.45]
-const WHEEL_KNIVES := 10
+const WHEEL_KNIVES := 14
 ## The tornado: tiers, how high the top tier rises, how wide it opens at the top.
 const TIERS := 5
-const FUNNEL_HEIGHT := 150.0
+const FUNNEL_HEIGHT := 210.0
 const FUNNEL_OPEN := 1.6
-const TIER_KNIVES := 6
+const TIER_KNIVES := 8
 ## Reaping: the crescent's radius; sheaves in the ring (share of the orbit's radius), their height.
-const SCYTHE := 30.0
+const SCYTHE := 56.0
 const SHEAVES := 12
 const SHEAF_RING := 1.3
 const SHEAF_HEIGHT := 34.0
 ## The fox: tails, their length and fan.
 const TAILS := 9
-const TAIL_LENGTH := 64.0
+const TAIL_LENGTH := 120.0
+const FOX_SIZE := 52.0
+const TAIL_W := 34.0
 const TAIL_FAN := 2.0
 ## The gather in the startup: pieces flying in.
 const GATHER := 9
-const RING_W := 2.5
+const RING_W := 6.0
 const LOOP_FLAT := 0.3
 const DIM_FAR := 0.75
 
@@ -137,7 +139,8 @@ func _orbit(run: Dictionary, al: float, near: bool) -> void:
 				if (h.y + _lift().y >= c.y) != near:
 					continue
 				var run_dir := (h - (c - _lift())).orthogonal().normalized()
-				drop_shadow(h + _lift(), _lift().y, 12.0, sal)
+				drop_shadow(h + _lift(), _lift().y, 26.0, sal)
+				light_pool(h + _lift(), 90.0, Color(colors[0], 1.0), 0.8 * sal)
 				_tails(h, run_dir, colors, sal, t)
 
 
@@ -168,13 +171,20 @@ func _rings(run: Dictionary, c: Vector2, r: float, live: Array, colors: Array, a
 func _tornado(run: Dictionary, c: Vector2, r: float, live: Array, colors: Array, al: float, t: int, near: bool) -> void:
 	if not near:
 		drop_shadow(c, FUNNEL_HEIGHT * 0.5, r * 1.1, al)
+		var top := c - Vector2(0, FUNNEL_HEIGHT + ArenaView.RIG.shoulder_height * 0.5)
+		var base_r := r * 0.5
+		var top_r := r * FUNNEL_OPEN
+		var funnel := PackedVector2Array([c + Vector2(-base_r, 0), top + Vector2(-top_r, 0), top + Vector2(top_r, 0), c + Vector2(base_r, 0)])
+		v.draw_colored_polygon(funnel, Color(shade_tone(Color(colors[1], 1.0)), 0.4 * al))
+		v.draw_polyline(PackedVector2Array([funnel[0], funnel[1]]), Color(lit_tone(Color(colors[0], 1.0)), 0.85 * al), 5.0)
+		v.draw_polyline(PackedVector2Array([funnel[3], funnel[2]]), Color(shade_tone(Color(colors[1], 1.0)), 0.85 * al), 5.0)
 	# Tiers of knives spiralling up, each wider, the whole leaning a little as it turns.
 	for k in TIERS:
 		var u := float(k) / (TIERS - 1)
 		var rr := r * (0.5 + (FUNNEL_OPEN - 0.5) * u)
 		var hc := c - Vector2(0, FUNNEL_HEIGHT * u + ArenaView.RIG.shoulder_height * 0.5) + Vector2(sin(t * 0.07) * 10.0 * u, 0)
 		var turn := t * (0.12 + 0.04 * k)
-		solid_loop(hc, rr, rr * LOOP_FLAT, 0.0, 3.0, Color(colors[1], 1.0), 0.7 * al, RING_PART_NEAR if near else RING_PART_FAR)
+		solid_loop(hc, rr, rr * LOOP_FLAT, 0.0, 8.0, Color(colors[1], 1.0), 0.7 * al, RING_PART_NEAR if near else RING_PART_FAR)
 		for n in count(TIER_KNIVES):
 			var ang := TAU * n / TIER_KNIVES + turn
 			if orbit_near(ang) != near:
@@ -252,13 +262,13 @@ func _wisp(at: Vector2, s: float, colors: Array, al: float, seed: int) -> void:
 
 func _tails(h: Vector2, run_dir: Vector2, colors: Array, al: float, t: int) -> void:
 	var back := -run_dir
+	var dx := 1.0 if run_dir.x >= 0.0 else -1.0
+	var rump := h + Vector2(-dx * FOX_SIZE * 0.55, -FOX_SIZE * 0.2)
+	var fur := Color(colors[0], 1.0)
 	for n in TAILS:
 		var spread := (float(n) / (TAILS - 1) - 0.5) * TAIL_FAN
-		var lash := sin(t * 0.25 + n * 0.8) * 0.25
-		var d := back.rotated(spread + lash)
-		var mid := h + d * TAIL_LENGTH * 0.5 + d.orthogonal() * sin(t * 0.2 + n) * 8.0
-		var tip := h + d.rotated(lash) * TAIL_LENGTH - Vector2(0, 14.0 * absf(spread))
-		var side := d.orthogonal()
-		var pts := PackedVector2Array([h + side * 6.0, mid + side * 9.0, tip, mid - side * 9.0, h - side * 6.0])
-		inked_thick(pts, Color(colors[0], al), 2.0)
-		v.draw_line(mid, tip, Color(colors[1], al), 2.5)
+		var lash := sin(t * 0.25 + n * 0.8) * 0.2
+		var d := (back + Vector2(0, -0.35)).normalized().rotated(spread + lash)
+		var tip := rump + d * TAIL_LENGTH * (0.8 + 0.2 * noise(n, 3))
+		fox_tail(rump, tip, sin(t * 0.2 + n) * 14.0, TAIL_W, fur.lerp(Color(colors[1], 1.0), 0.15 * (n % 2)), Color(colors[1], 1.0), al)
+	wolf_solid(h, FOX_SIZE, dx, fur, Color(colors[1], 1.0), al, sin(t * 0.5) * FOX_SIZE * 0.2)
