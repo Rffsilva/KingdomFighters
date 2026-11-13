@@ -9,11 +9,15 @@ extends RefCounted
 
 
 static func camp_chest(region: WorldRegion, config: ChestConfig, pool: GearPool, level: int, archetype: StringName,
-		seed_value: int, camp: int, fighter_camp: bool, stats: FighterStats = null, boss_camp := false, boss_id: StringName = &"", unique_misses := 0) -> ChestLoot:
+		seed_value: int, camp: int, fighter_camp: bool, stats: FighterStats = null, boss_camp := false, boss_id: StringName = &"", unique_misses := 0, hard := false) -> ChestLoot:
 	var depth := region.boss_chest_depth if boss_camp else region.chest_depth
+	if hard and not boss_camp:
+		depth = mini(depth + region.hard_chest_depth_bonus, 4)
 	var rolled := ChestRoller.roll(config, pool, depth, level, 0, archetype, seed_value, camp, false, stats)
 	var loot := ChestLoot.new()
 	var pieces := region.boss_chest_gear if boss_camp else (region.fighter_chest_gear if fighter_camp else region.chest_gear)
+	if hard and not boss_camp:
+		pieces += region.hard_chest_gear_bonus
 	for i in mini(pieces, rolled.gear.size()):
 		loot.gear.append(rolled.gear[i])
 	var weights := ChestConfig.as_weights(config.jewel_row(depth))

@@ -128,17 +128,19 @@ func _fill() -> void:
 	var level := sheet.level if sheet != null else 1
 	var suited := WorldRun.zone_for(level)
 	var remembered: Control = null
+	var saved := WorldRun.last_zone(sheet)
+	var wanted: StringName = last_pick if last_pick != &"" else (saved.id if saved != null else &"")
 	for zone in WorldRun.zones_by_level():
 		var b := _tile(zone, level, zone == suited)
 		_row.add_child(b)
 		_tiles[zone.id] = b
 		if zone == suited:
 			_first = b
-		if zone.id == last_pick and not b.disabled:
+		if zone.id == wanted and not b.disabled:
 			remembered = b
 	if remembered != null:
 		_first = remembered
-	_describe(suited if remembered == null else WorldRun.zone_by_id(last_pick))
+	_describe(suited if remembered == null else WorldRun.zone_by_id(wanted))
 
 
 ## One land: its dungeon's emblem, name, levels, braziers lit and its god. Locked below its first level.

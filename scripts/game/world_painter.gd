@@ -714,6 +714,12 @@ func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
 		&"banner":
 			canvas.draw_line(s, s + Vector2(0, -92), c(&"wood_dark"), 4.0)
 			_flag(canvas, s + Vector2(0, -92), seed_v, c(&"pennant_a") if seed_v % 2 == 0 else c(&"pennant_b"))
+		&"hard_banner":
+			# A hard camp's red banner (open-world.md section 4): taller than a camp's own, a skull on the pole.
+			_shadow(canvas, s, 20.0)
+			canvas.draw_line(s, s + Vector2(0, -150), c(&"wood_dark"), 5.0)
+			_flag(canvas, s + Vector2(0, -150), seed_v, Color(0.78, 0.12, 0.1))
+			_ellipse(canvas, s + Vector2(0, -158), 7.0, 8.0, c(&"bone"))
 		&"waypoint":
 			_shadow(canvas, s, 24.0)
 			canvas.draw_line(s, s + Vector2(0, -70), c(&"wood_dark"), 6.0)
