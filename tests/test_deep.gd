@@ -278,12 +278,15 @@ func _test_pay() -> void:
 	_check(base.gold == CHEST.gold_per_level * 35, "a boss floor pays 100 gold x the monsters' level")
 	var d3 := ChestRoller.roll(CHEST, POOL, 4, 33, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 3, false)
 	var d3_base := ChestRoller.roll(CHEST, POOL, 4, 33, 0, &"barbarian", 77, 0, true, null, 0, boss, 0)
-	_check(_total(d3) == _total(d3_base), "Depth 3 rolls no extra jewel")
+	_check(_total(d3) == _total(d3_base) and d3.gear.size() == d3_base.gear.size(), "Depth 3 rolls no extra jewel and no Fighter's rolls")
+	_check(D.fighters_beaten(5) == 1 and D.fighters_beaten(10) == 1 and D.fighters_beaten(4) == 0, "only the Depths with a Race Fighter count one beaten")
 	for depth: int in [5, 10]:
 		var ml := 30 + depth
 		var with := ChestRoller.roll(CHEST, POOL, 4, ml, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, depth, false)
 		var without := ChestRoller.roll(CHEST, POOL, 4, ml, 0, &"barbarian", 77, 0, true, null, 0, boss, 0)
-		_check(_total(with) == _total(without) + D.extra_jewel_rolls, "Depth %d rolls %d extra jewel(s)" % [depth, D.extra_jewel_rolls])
+		var fighter_jewels := D.fighter_chest_rolls * CHEST.fighter_jewel_rolls
+		_check(_total(with) == _total(without) + D.extra_jewel_rolls + fighter_jewels, "Depth %d rolls %d extra jewel(s) and the Race Fighter's" % [depth, D.extra_jewel_rolls])
+		_check(with.gear.size() == without.gear.size() + D.fighter_chest_rolls * CHEST.fighter_gear_rolls, "Depth %d adds the Race Fighter's gear roll" % depth)
 	var first := ChestRoller.roll(CHEST, POOL, 4, 31, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 1, true)
 	var again := ChestRoller.roll(CHEST, POOL, 4, 31, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 1, false)
 	_check(first.jewels[D.first_clear_jewel] == again.jewels[D.first_clear_jewel] + D.first_clear_jewels and _total(first) == _total(again) + D.first_clear_jewels,

@@ -16,6 +16,7 @@ champion_every = 3
 fighter_every = 5
 clock_ticks = 43200
 clock_warn_ticks = 7200
+fighter_chest_rolls = 1
 jewel_roll_depths = Array[int]([5, 10])
 extra_jewel_rolls = 1
 unique_every = 5

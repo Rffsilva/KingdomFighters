@@ -37,7 +37,7 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level:
 			var piece := _roll_piece(rng, config, pool, tiers, rarities, archetype, false, stats, config.boss_min_rarity)
 			if piece:
 				loot.gear.append(piece)
-	var fighters := clampi(fighters_beaten, 0, config.fighter_rolls_max)
+	var fighters := clampi(fighters_beaten + DEEP.fighters_beaten(deep_depth), 0, config.fighter_rolls_max)
 	for i in config.fighter_gear_rolls * fighters:
 		var piece := _roll_piece(rng, config, pool, tiers, rarities, archetype, false, stats)
 		if piece:

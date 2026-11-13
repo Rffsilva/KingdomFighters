@@ -82,6 +82,8 @@ var _depth_pick: Dictionary
 var _monster_heading: Label
 var _monster_row: HBoxContainer
 var _deep_row: HBoxContainer
+## The six themes a drawn Deep run may play, shown while the theme is not known yet (Online).
+var _drawn_row: HBoxContainer
 var _daily_button: Button
 ## Quick play (first-hour streamlining): the Difficulty, Today's seed and Monster
 ## level controls stay folded under Advanced until the player opens them.
@@ -210,6 +212,9 @@ func _ready() -> void:
 	_deep_row = HBoxContainer.new()
 	_deep_row.add_theme_constant_override("separation", 18)
 	right.add_child(_deep_row)
+	_drawn_row = HBoxContainer.new()
+	_drawn_row.add_theme_constant_override("separation", 8)
+	right.add_child(_drawn_row)
 	_ranks = HBoxContainer.new()
 	_ranks.add_theme_constant_override("separation", 14)
 	right.add_child(_ranks)
@@ -715,7 +720,7 @@ func _fill_deep_card(dungeon: DungeonTheme) -> void:
 		{"glyph": &"delayed", "text": DeepRules.clock_text(DEEP.clock_ticks), "tint": STYLE.grace},
 		{"texture": ItemIcons.menu_texture(&"training"), "text": "Lv %d" % DEEP.monster_level(depth_picked)},
 		{"texture": ItemIcons.dungeon_texture(dungeon.id if deep_theme_known else DEEP.open_theme),
-			"text": _race_name(dungeon) if deep_theme_known else "Drawn"},
+			"text": _race_name(dungeon) if deep_theme_known else "One of:"},
 	]
 	if sheet != null and not DeepRules.cleared_before(sheet, depth_picked):
 		cells.append({"texture": ItemIcons.jewel_texture(DEEP.first_clear_jewel), "text": "x%d first clear" % DEEP.first_clear_jewels})
@@ -723,6 +728,11 @@ func _fill_deep_card(dungeon: DungeonTheme) -> void:
 	if extra > 0:
 		cells.append({"texture": ItemIcons.jewel_texture(0), "text": "+%d jewel" % extra})
 	_fill_cells(cells, _deep_row)
+	var drawn: Array = []
+	if not deep_theme_known:
+		for t in DungeonRun.THEMES:
+			drawn.append({"texture": ItemIcons.dungeon_texture(t.id), "text": _race_name(t)})
+	_fill_cells(drawn, _drawn_row)
 	var lvl := dungeon.level_data(dungeon.level_of_floor(DEEP.floor_number if DEEP.floor_number > 0 else dungeon.floor_count()))
 	var ranks: Array = []
 	if lvl != null:
@@ -782,6 +792,7 @@ func _refresh(focus := true) -> void:
 		_detail.text = describe(dungeon, level)
 		_fill_ranks(dungeon.level_data(level), dungeon)
 		_fill_cells([], _deep_row)
+		_fill_cells([], _drawn_row)
 	_monster_label.text = "Level %d%s" % [monster_level,
 		"" if level_changed else "  (the party's)"]
 	for child in _party_box.get_children():

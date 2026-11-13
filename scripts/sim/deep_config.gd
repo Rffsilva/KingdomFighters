@@ -39,6 +39,9 @@ extends Resource
 ## The Depths whose chest rolls extra jewels, and how many.
 @export var jewel_roll_depths: Array[int] = [5, 10]
 @export var extra_jewel_rolls := 1
+## At a Depth with a Race Fighter (`fighter_every`) the chest also rolls this many Fighter gear and jewel rolls, as
+## a Fighter that guards a dungeon floor's chests does (ChestConfig.fighter_*).
+@export var fighter_chest_rolls := 1
 ## Every this many Depths the guardian's unique drops at this percent of its normal chance (200 = double).
 @export var unique_every := 5
 @export var unique_chance_percent := 200
@@ -70,6 +73,11 @@ func elite_packs(depth: int) -> bool:
 ## Whether Depth `depth` ends on the boss and a Race Fighter together.
 func fighter_depth(depth: int) -> bool:
 	return depth > 0 and fighter_every > 0 and depth % fighter_every == 0
+
+
+## The Fighters the chest of `depth` counts as beaten (the Race Fighter of a fifth Depth).
+func fighters_beaten(depth: int) -> int:
+	return fighter_chest_rolls if fighter_depth(depth) else 0
 
 
 ## Extra jewel rolls the chest of `depth` adds.
