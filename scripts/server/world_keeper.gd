@@ -95,10 +95,12 @@ func reward(from: int, xp: int, gold: int, chests: int, god: bool, units: Array 
 		# A camp's chest, a field boss's and the god's roll at their region's loot depths; the gear's tier follows
 		# the outing's monsters (ChestConfig).
 		var unit := str(units[k]) if k < units.size() else "-"
-		var field_boss: bool = not boss and unit != "-" and unit != ""
+		var hard: bool = not boss and unit == "+"
+		var field_boss: bool = not boss and unit != "-" and unit != "" and not hard
 		var region_of := int(_setup.level)
 		var region: WorldRegion = WorldRun.ALL[region_of] if region_of >= 0 and region_of < WorldRun.ALL.size() else WorldRun.ALL[0]
-		var setup := {"level": region.god_chest_depth if boss else (region.boss_chest_depth if field_boss else region.chest_depth),
+		var depth := region.chest_depth + (region.hard_chest_depth_bonus if hard else 0)
+		var setup := {"level": region.god_chest_depth if boss else (region.boss_chest_depth if field_boss else mini(depth, 4)),
 				"gear_level": clampi(_setup.monster_level, 1, 30), "monster_level": 1, "mode": int(_setup.mode), "seed": int(_setup.seed) + k * 31}
 		if boss:
 			# The god's own unique, when it has one (the setup's `level` is the region's number).
