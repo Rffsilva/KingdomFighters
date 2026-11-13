@@ -241,6 +241,7 @@ func use_spot(id: StringName) -> void:
 		&"map":
 			if map_menu.desk == null:
 				return
+			map_menu.kingdom_name = throne_menu.kingdom_name()
 			menu = map_menu
 		&"door":
 			leave()

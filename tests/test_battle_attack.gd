@@ -29,6 +29,7 @@ func _run() -> void:
 	_test_defender_leaders_fight()
 	_test_walls_and_tower()
 	_test_battle_game()
+	_test_sounds()
 	await _test_scene()
 	if _failures.is_empty():
 		print("test_battle_attack: all passed")
@@ -255,6 +256,23 @@ const ACCOUNT := "user://test_battle_attack_account.json"
 
 ## The scene: Battle.start_attack plays an attack, the HUD draws, a fallen gate ends it as the land taken and calls
 ## on_done once with the result, the Kingdom's army and treasury untouched; a given-up attack is lost.
+## The attack has its own sounds (view side, in the scene): they are in the bank, the scene plays them for an attack
+## only, and the ram is rate limited more than a defence's gate.
+func _test_sounds() -> void:
+	var bank := SoundBank.load_file()
+	var text := FileAccess.get_file_as_string("res://scripts/game/battle.gd")
+	for n in [&"attack_march", &"attack_ram", &"attack_taken", &"attack_repelled"]:
+		_check(bank != null and bank.has(n), "the bank has %s" % n)
+		_check(text.contains("&\"%s\"" % n), "the siege scene plays %s" % n)
+	_check(text.contains("&\"attack_march\" if attack else &\"siege_horn\""), "an attack opens with its own march, a defence with the horn")
+	_check(text.contains("&\"attack_repelled\" if attack else &\"siege_lost\""), "a failed attack ends with its own sting")
+	_check(Battle.ATTACK_RAM_GAP > Battle.GATE_HIT_GAP, "the ram is rate limited by a variable, slower than a blade on the gate")
+	for n in [&"attack_taken", &"attack_repelled"]:
+		_check(bank.length_seconds(n) < 3.0, "%s is a sting under 3 s" % n)
+	for n in [&"attack_march", &"attack_ram"]:
+		_check(bank.length_seconds(n) < 1.2, "%s is under 1.2 s" % n)
+
+
 func _test_scene() -> void:
 	var results := []
 	for round in 2:
@@ -286,6 +304,29 @@ func _test_scene() -> void:
 		await process_frame
 		_check(scene._fighting, "the attack is being played")
 		if round == 0:
+			_check(scene.painter.ram_origin < 0 and scene.ram_strikes == 0, "the ram is not up while the army is far from the gate")
+			for i in scene.run.allies:
+				scene.sim.fighters[i].pos = Vector2i(0, scene.run.config.gate_y_px + scene.run.config.gate_front_px) * CombatSim.UNITS_PER_PX
+			scene._ram_tick()
+			_check(scene.painter.ram_origin >= 0, "the ram comes up once the soldiers reach the gate")
+			scene.run.gate_milli = scene.run.gate_max * 1000
+			var struck := [0]
+			scene.ram_struck.connect(func(): struck[0] += 1)
+			for n in scene.ram_beat_ticks * 3:
+				scene.run.gate_milli -= 100
+				scene._physics_process(0.0)
+			_check(scene.ram_strikes >= 2 and struck[0] == scene.ram_strikes, "each landing of the swing that cost the gate strength is a ram_struck (%d)" % scene.ram_strikes)
+			var origin: int = scene.painter.ram_origin
+			var t0: int = scene.sim.tick
+			for n in scene.ram_beat_ticks:
+				scene.sim.tick = origin + scene.ram_beat_ticks * 10 + n
+				scene._ram_tick()
+			var before: int = scene.ram_strikes
+			for n in scene.ram_beat_ticks * 2:
+				scene.sim.tick = origin + scene.ram_beat_ticks * 11 + n
+				scene._ram_tick()
+			scene.sim.tick = t0
+			_check(scene.ram_strikes == before, "a swing that leaves the gate whole is no strike")
 			scene.sim.fighters[scene.run.allies.keys()[0]].status = FighterState.Status.KO
 			scene.run.gate_milli = 0
 			scene._physics_process(0.0)

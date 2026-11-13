@@ -47,6 +47,11 @@ var message := ""
 var last_refusal := ""
 var painter: RealmMapPainter
 var _stage: Control
+## The still layer of the map (sheet, sea, land, roads), drawn behind the stage and only again when the size changes.
+var _ground: Control
+## Set by the room: the Kingdom's name, written on the map.
+var kingdom_name := "Your Kingdom"
+var _life_step := -1
 var _overlay: Control
 var _info: Label
 var _hints: MenuHints
@@ -95,8 +100,17 @@ func _ready() -> void:
 	_stage.clip_contents = true
 	_stage.draw.connect(_draw_stage)
 	_stage.gui_input.connect(_stage_input)
-	_stage.resized.connect(func(): _stage.queue_redraw())
+	_stage.resized.connect(func():
+		if _ground != null:
+			_ground.queue_redraw()
+		_stage.queue_redraw())
 	box.add_child(_stage)
+	_ground = Control.new()
+	_ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ground.show_behind_parent = true
+	_ground.draw.connect(_draw_ground)
+	_stage.add_child(_ground)
 	_overlay = Control.new()
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -174,6 +188,8 @@ func open(_roster = null, _slot := 0) -> void:
 	message = Tips.take(&"map_table")
 	last_refusal = ""
 	_opened_frame = Engine.get_process_frames()
+	painter.kingdom_name = kingdom_name
+	_ground.queue_redraw()
 	if cursor < 0:
 		cursor = default_cursor()
 	_clear_overlay()
@@ -185,7 +201,11 @@ func open(_roster = null, _slot := 0) -> void:
 			_stage.grab_focus())
 	_update()
 	_stage.grab_focus()
-	SoundPlayer.window_opened()
+	# The map's own opening sound in place of the window's (the window mark still keeps the button click quiet).
+	var player := SoundPlayer.instance()
+	if player:
+		player.mark_window(Engine.get_process_frames())
+	SoundPlayer.sfx(&"realm_open")
 
 
 func close() -> void:
@@ -242,7 +262,7 @@ func move_cursor(dir: Vector2) -> void:
 	var to := step(config(), cursor, dir)
 	if to != cursor:
 		cursor = to
-		SoundPlayer.sfx(&"ui_move")
+		SoundPlayer.sfx(&"realm_move")
 		_update()
 
 
@@ -441,6 +461,7 @@ func attack() -> void:
 		return
 	if party_start.is_valid():
 		message = "The Marshal sounds his horn..."
+		SoundPlayer.sfx(&"realm_march")
 		party_start.call(id)
 		_update()
 		return
@@ -451,6 +472,7 @@ func attack() -> void:
 			_refuse(reason)
 			return
 		last_refusal = ""
+		SoundPlayer.sfx(&"realm_march")
 		message = "To arms: the siege begins."
 		close_card()
 		attack_started.emit(id, kit))
@@ -496,7 +518,7 @@ func collect() -> void:
 	desk.collect(func(gold: int):
 		_busy = false
 		message = "%d gold to the treasury." % gold if gold > 0 else "Nothing waits yet."
-		SoundPlayer.sfx(&"gold_pickup" if gold > 0 else &"ui_error")
+		SoundPlayer.sfx(&"realm_collect" if gold > 0 else &"ui_error")
 		_update())
 
 
@@ -666,12 +688,19 @@ func tap(at: Vector2) -> void:
 
 # ------------------------------------------------------------------ drawing
 func _process(delta: float) -> void:
-	if not visible or ViewSettings.reduced_effects_on():
+	if not visible:
+		return
+	painter.animated = Painter.life_allowed()
+	if not painter.animated:
 		return
 	_clock += delta
 	var g := 0.5 + 0.5 * sin(_clock * 2.4)
-	if absf(g - _glow) > 0.04:
+	# The small life moves in steps (RealmMapPainter.LIFE_HZ): the map is drawn again only when a step passes.
+	var step := int(_clock * RealmMapPainter.LIFE_HZ)
+	if step != _life_step or absf(g - _glow) > 0.12:
+		_life_step = step
 		_glow = g
+		painter.time = _clock
 		_stage.queue_redraw()
 
 
@@ -712,8 +741,14 @@ func _draw_stage() -> void:
 	if desk == null:
 		return
 	painter.fit(Rect2(Vector2.ZERO, _stage.size))
-	var glow := 1.0 if ViewSettings.reduced_effects_on() else _glow
-	painter.draw_map(_stage, realm(), desk.keep_level(), cursor if not news_open else -1, glow)
+	painter.animated = Painter.life_allowed()
+	var glow := _glow if painter.animated else 1.0
+	painter.draw_marks(_stage, realm(), desk.keep_level(), cursor if not news_open else -1, glow)
+
+
+func _draw_ground() -> void:
+	painter.fit(Rect2(Vector2.ZERO, _stage.size))
+	painter.draw_ground(_ground)
 
 
 ## A small picture for the header, the card and the news: drawn by the map's painter.
@@ -739,7 +774,7 @@ class _Glyph extends Control:
 		if what.begins_with("kind:"):
 			draw_circle(c, s * 0.48, p.style.realm_parchment.lightened(0.15))
 			draw_arc(c, s * 0.48, 0.0, TAU, 24, p.style.banner if info.get("held", false) else p.style.realm_line, 2.0)
-			p.draw_kind(self, what.substr(5), c, u * 1.1)
+			p.draw_kind(self, what.substr(5), c + Vector2(0, 2) * u, u * 0.95, str(info.get("land", "")))
 		elif what.begins_with("reason:"):
 			p.draw_reason(self, what.substr(7), c, s)
 		else:

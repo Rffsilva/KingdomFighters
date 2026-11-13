@@ -88,6 +88,8 @@ func _initialize() -> void:
 			var realm_cfg: RealmConfig = load("res://data/kingdom/realm_config.tres")
 			BattleSetup.mode = BattleRunner.MODE_ATTACK
 			BattleSetup.defender = realm_cfg.defender_kit(int(_args.attack))
+			if _args.has("race"):
+				BattleSetup.defender["race"] = str(_args.race)
 			BattleSetup.threat = int(BattleSetup.defender.get("threat", 1))
 		_scene = load("res://scenes/battle.tscn").instantiate()
 		get_root().add_child(_scene)
