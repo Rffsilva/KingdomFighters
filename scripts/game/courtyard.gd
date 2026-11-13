@@ -1147,6 +1147,7 @@ func _pay_kingdom_dues() -> void:
 	if character == null:
 		return
 	var code := _bank_kingdom()
+	KingdomDues.refresh_oath(character, code, account_path)
 	if code != "" and character.renown_owed <= 0:
 		var look := VaultSync.service()
 		if look:
