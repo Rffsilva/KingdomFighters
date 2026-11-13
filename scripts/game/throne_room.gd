@@ -100,6 +100,7 @@ func _ready() -> void:
 	if character == null:
 		open_scene.call_deferred(COURTYARD)
 		return
+	KingdomDues.refresh_oath(character, remote_kingdom, account_path)
 	view = ArenaView.new()
 	view.bindings = bindings
 	view.plain_hud = true

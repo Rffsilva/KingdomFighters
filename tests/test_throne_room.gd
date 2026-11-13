@@ -233,6 +233,11 @@ func _test_roll() -> void:
 	_check(not m.swear(c) and m.realm().sworn_of(m.member()).size() == CastleConfig.new().sworn_limit, "a third is over the limit")
 	_check(AccountStore.load_saved(ACCOUNT).realm.sworn_of("me").size() == 2, "the roll is saved")
 	_check(m.swear(a) and m.realm().sworn_of(m.member()).size() == 2, "swearing again renews the oath, it does not take a place")
+	a.level += 2
+	KingdomDues.refresh_oath(a, "", ACCOUNT)
+	_check(AccountStore.load_saved(ACCOUNT).realm.sworn_of("me").has(a.to_code()), "walking in with a sworn fighter refreshes its saved code")
+	KingdomDues.refresh_oath(c, "", ACCOUNT)
+	_check(AccountStore.load_saved(ACCOUNT).realm.sworn_of("me").size() == 2, "...and a fighter not sworn is left alone")
 	_check(m.unswear(a) and m.sworn_code(a.name) == "" and m.swear(c), "taking one off the roll frees a place")
 	_check(RollMenu.name_in(m.sworn_code(c.name)) == c.name, "the roll holds the character's code")
 	m.queue_free()
