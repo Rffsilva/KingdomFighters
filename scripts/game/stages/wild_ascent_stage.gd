@@ -235,8 +235,8 @@ func _cyclone(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 		var prof := []
 		for n in 5:
 			var un := float(n) / 4.0
-			prof.append(Vector2(CYCLONE_R * g * (0.7 + 0.75 * un), CYCLONE_H * g * climb * un))
-		solid_lathe(feet, prof, Color(colors[0], 0.28), al, Vector2.ZERO, 0.0, false, false)
+			prof.append(Vector2(CYCLONE_R * g * (0.7 + 0.75 * un), CYCLONE_H * g * climb * un * 0.6))
+		solid_lathe(feet, prof, Color(colors[0], 0.1), al, Vector2.ZERO, 0.0, false, false)
 	else:
 		for n in 3:
 			var un2 := (n + 1.0) / 3.0

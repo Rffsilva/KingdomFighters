@@ -316,17 +316,18 @@ static func plate_tilt(turn: float) -> float:
 
 
 ## A flame as stacked cones: an outer tongue, a hot inner one and two side licks, swaying with the ticks.
-const FLAME_W := 0.62
-const FLAME_INNER := 0.55
+const FLAME_W := 0.4
+const FLAME_INNER := 0.6
 func flame(base: Vector2, size: float, colors: Array, al: float, seed: int) -> void:
 	if al <= 0.01 or size < 2.0:
 		return
 	var lean := sin(tick() * 0.3 + seed) * size * 0.14
 	for k in [-1.0, 1.0]:
-		var tall := 0.55 + 0.3 * noise(seed, int(k) + 3)
-		solid_cone(base + Vector2(k * size * 0.22, 0), size * tall, size * FLAME_W * 0.55, Color(colors[0], 0.9), al, lean * 0.6 + k * size * 0.1)
-	solid_cone(base, size, size * FLAME_W, Color(colors[0], 0.95), al, lean)
-	solid_cone(base + Vector2(0, 1), size * FLAME_INNER, size * FLAME_W * 0.5, Color(colors[1], 1.0), al, lean * 0.55)
+		var tall := 0.5 + 0.3 * noise(seed, int(k) + 3)
+		solid_cone(base + Vector2(k * size * 0.16, 0), size * tall, size * FLAME_W * 0.6, Color(colors[0], 0.85), al, lean * 0.4 + k * size * 0.16)
+	solid_cone(base, size, size * FLAME_W, Color(colors[0], 0.9), al, lean)
+	solid_cone(base + Vector2(0, 1), size * FLAME_INNER, size * FLAME_W * 0.55, Color(colors[1], 1.0), al, lean * 0.5)
+	solid_ball(base - Vector2(0, size * 0.06), size * 0.16, Color(colors[1], 1.0), al * 0.9, false)
 
 
 ## A skull: a cranium ball, a jaw block with teeth, two dark sockets with a glint and a nose hole.
@@ -386,7 +387,7 @@ func fist(c: Vector2, size: float, _dir: Vector2, fill: Color, al: float) -> voi
 ## ball), a jaw blade hinged under it that drops with `open` (0 to 1) and shows fangs, ears (cones or balls), a mane
 ## ring for a lion, back swept horns for a dragon, two eyes. `size` px a unit, `turn` tips it.
 const HEAD_BY := {
-	&"bear": {"snout": 0.62, "w": 0.46, "ears": &"balls"},
+	&"bear": {"snout": 0.5, "w": 0.5, "ears": &"balls"},
 	&"wolf": {"snout": 1.0, "w": 0.36, "ears": &"cones"},
 	&"lion": {"snout": 0.55, "w": 0.46, "ears": &"mane"},
 	&"dragon": {"snout": 1.05, "w": 0.38, "ears": &"horns"},
@@ -492,15 +493,12 @@ func foot_shape(c: Vector2, size: float, dir: Vector2, fill: Color, al: float) -
 	if al <= 0.01:
 		return
 	dir = dir.normalized() if dir.length() > 0.0 else Vector2.RIGHT
-	var side := dir.orthogonal()
-	var h := size * 0.16
-	var heel := c - dir * size * 0.32
-	solid_blade(heel, heel - dir * size * 0.55 + Vector2(0, -size * 0.3), size * 0.24, fill.darkened(0.12), al)
-	solid_box(c + Vector2(0, h * 0.5), size * 0.8, size * 0.3, h, fill, al, dir.angle())
-	solid_ball(heel + Vector2(0, -h * 0.5), size * 0.15, fill.darkened(0.05), al)
-	for k in 4:
-		solid_ball(c + dir * size * 0.42 + side * (k - 1.5) * size * 0.1 + Vector2(0, -h * 0.5), size * (0.075 - 0.008 * absf(k - 1.5)),
-			fill.lightened(0.1), al)
+	var heel := c - dir * size * 0.3
+	# A shin back and up, then one tapering sole blade (heel to toe) with a heel ball and an ankle ball.
+	solid_blade(heel + Vector2(0, -size * 0.05), heel - dir * size * 0.5 + Vector2(0, -size * 0.35), size * 0.22, fill.darkened(0.12), al)
+	solid_blade(heel, c + dir * size * 0.4, size * 0.46, fill, al)
+	solid_ball(c + dir * size * 0.42, size * 0.13, fill.lightened(0.1), al)
+	solid_ball(heel + Vector2(0, -size * 0.06), size * 0.15, fill.lightened(0.06), al)
 
 
 ## A skeletal hand rising from `foot`: a wrist pillar, a knuckle ball and four clawed finger blades, `size` px, curling by `curl`.
