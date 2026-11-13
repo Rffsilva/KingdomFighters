@@ -12,17 +12,18 @@ const AFTER_TICKS := 110
 ## The emblem's height over the caster and size.
 const EMBLEM_HEIGHT := 150.0
 const MOON_RADIUS := 58.0
-const WHEEL_RADIUS := 72.0
-const CLOUD_RADIUS := 60.0
+const WHEEL_RADIUS := 100.0
+const CLOUD_RADIUS := 100.0
 ## A thrown axe's size.
-const AXE_SIZE := 32.0
+const AXE_SIZE := 62.0
+const FLASH_R := 36.0
 ## Missiles a hit (by the variant), ticks one falls, the height it falls from.
 const PER_HIT := 6
 const FALL_TICKS := 8
 const FALL_HEIGHT := 200.0
 ## Most missiles left lying after.
 const LEFT_MAX := 36
-const RING_W := 3.0
+const RING_W := 6.0
 
 
 func after_ticks() -> int:
@@ -66,17 +67,15 @@ func draw_air(run: Dictionary, al: float) -> void:
 				axe(sky + Vector2(cos(ang) * wr, sin(ang) * wr * 0.4), AXE_SIZE, ang * 3.0, colors, ea, c.y - sky.y)
 		&"needles":
 			var cr := CLOUD_RADIUS * scale_of(run)
-			for n in count(10):
-				var o := Vector2((noise(n, 3) - 0.5) * 2.0 * cr, (noise(n, 5) - 0.5) * cr * 0.6)
-				solid_ball(sky + o, cr * (0.35 + 0.2 * noise(n, 7)), Color(colors[0].darkened(0.3), 0.8), ea)
+			cloud(sky, c, cr * 1.3, style().ink.lerp(colors[0], 0.22), 0.95 * ea, int(run.seed), 8)
 			for n in count(12):
-				var o := Vector2((noise(n, 9) - 0.5) * 2.0 * cr, (noise(n, 11) - 0.5) * cr * 0.6)
-				needle(sky + o + Vector2(0, 12), Vector2(0, 1), 18.0, colors, ea, c.y - sky.y)
+				var o := Vector2((noise(n, 9) - 0.5) * 2.0 * cr, (noise(n, 11) - 0.5) * cr * 0.3)
+				needle(sky + o + Vector2(0, 30), Vector2(0, 1), 64.0, colors, ea, c.y - sky.y)
 	if a == null:
 		return
 	# The waves fall.
 	var since := t - head.startup
-	var length := 40.0 * scale_of(run)
+	var length := 96.0 * scale_of(run)
 	for k in _total(run):
 		var land := _land(run, k)
 		var s := since - (land - FALL_TICKS)
@@ -84,21 +83,24 @@ func draw_air(run: Dictionary, al: float) -> void:
 			continue
 		var at := _spot(run, c, k)
 		if s >= FALL_TICKS:
-			ring(at, 12.0 + 5.0 * (s - FALL_TICKS), colors, al * (1.0 - float(s - FALL_TICKS) / 4.0), 2.5)
+			impact(at - Vector2(0, 10.0), at, FLASH_R * (1.6 if kind(run) == &"axes" else 1.0), colors, al, float(s - FALL_TICKS) / 4.0, k)
+			if kind(run) == &"axes":
+				cloud(at - Vector2(0, 12.0), at, 60.0, Color(style().bone, 1.0), 0.6 * al * (1.0 - float(s - FALL_TICKS) / 4.0), k, 5)
 			continue
 		var u := float(s + 1) / FALL_TICKS
 		var drop := at - Vector2(0, FALL_HEIGHT * (1.0 - u * u))
 		var slant := (at - sky).normalized() if kind(run) != &"needles" else Vector2(0, 1)
 		var high := FALL_HEIGHT * (1.0 - u * u)
-		drop_shadow(at, high, 8.0, al)
+		drop_shadow(at, high, 30.0 if kind(run) == &"axes" else 16.0, al)
 		match kind(run):
 			&"axes":
 				axe(drop, AXE_SIZE * scale_of(run), t * 0.9 + k, colors, al, high)
 			&"needles":
-				needle(drop, slant, length * 0.6, colors, al, high)
+				bold_trail(drop, -slant, length * 1.2, 12.0, colors, 0.6 * al)
+				needle(drop, slant, length * 0.8, colors, al, high)
 			_:
-				streak(drop - slant * length, slant, 50.0, 5.0, Color(colors[0], 0.5 * al))
-				arrow(drop, slant, length, colors, al, 3.0, high)
+				bold_trail(drop, -slant, length * 1.3, 14.0, colors, 0.6 * al)
+				arrow(drop, slant, length, colors, al, 8.0, high)
 
 
 func _head(run: Dictionary) -> ActionData:
@@ -161,9 +163,9 @@ func _floor(run: Dictionary, al: float) -> void:
 			&"axes":
 				_bitten_axe(at, k, colors, al)
 			&"needles":
-				stuck(at, (noise(k, 17) - 0.5) * 0.6, 16.0, colors, al, &"needle")
+				stuck(at, (noise(k, 17) - 0.5) * 0.6, 60.0, colors, al, &"needle")
 			_:
-				stuck(at, (at - c).x * 0.003, 24.0, colors, al)
+				stuck(at, (at - c).x * 0.003, 60.0, colors, al)
 
 
 ## An axe bitten into the floor: the head buried, the haft standing up and leaning.
@@ -171,11 +173,11 @@ func _bitten_axe(at: Vector2, k: int, colors: Array, al: float) -> void:
 	var lean := (noise(k, 19) - 0.5) * 0.9
 	var up := Vector2(0, -1).rotated(lean)
 	var steel := Color(style().arrowhead, al)
-	cast(at, 5.0, 30.0, al)
-	floor_pit(at, 9.0, 9.0 * ArenaView.Y_SCALE, 2.0, Color(style().ink, 1.0), al)
-	rod(at, at + up * 30.0, Color(style().wood_light, al), 4.0)
+	cast(at, 9.0, 60.0, al)
+	floor_pit(at, 18.0, 18.0 * ArenaView.Y_SCALE, 3.0, Color(style().ink, 1.0), al)
+	rod(at, at + up * 60.0, Color(style().wood_light, al), 8.0)
 	var side := up.orthogonal()
-	var head := at + up * 24.0
-	thick(PackedVector2Array([head - side * 9.0, head + side * 9.0, head + up * 6.0 + side * 4.0, head + up * 6.0 - side * 4.0]),
-		side_vec(4.0), steel, 1.0, 2.0)
-	v.draw_line(head - side * 9.0, head + side * 9.0, Color(colors[0], al), 2.0)
+	var head := at + up * 50.0
+	thick(PackedVector2Array([head - side * 20.0, head + side * 20.0, head + up * 12.0 + side * 8.0, head + up * 12.0 - side * 8.0]),
+		side_vec(8.0), steel, 1.0, 2.0)
+	v.draw_line(head - side * 20.0, head + side * 20.0, Color(colors[0], al), 4.0)
