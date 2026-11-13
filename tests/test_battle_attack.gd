@@ -1,0 +1,204 @@
+extends SceneTree
+## Headless tests for attack sieges (docs/design/battles.md, Attack sieges): the Kingdom's army and leaders march on the
+## defender's gate. The attack is winnable and losable, the gate falling is the win, the defender's leaders fight, the
+## walls and the watchtower change the gate and the wall archers, and the defence is exactly what it was. Run with:
+##   godot --headless --path . --script res://tests/test_battle_attack.gd
+
+const B: BattleConfig = preload("res://data/battles/battle_config.tres")
+const SIM: SimConfig = preload("res://data/sim_config.tres")
+const SWORN_AI: AiProfile = preload("res://data/ai/versus.tres")
+
+var _failures: Array[String] = []
+
+
+func _init() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+func _run() -> void:
+	_test_defence_unchanged()
+	_test_kit()
+	_test_winnable()
+	_test_losable()
+	_test_gate_falls_is_won()
+	_test_defender_leaders_fight()
+	_test_walls_and_tower()
+	if _failures.is_empty():
+		print("test_battle_attack: all passed")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL: ", f)
+		quit(1)
+
+
+class Game:
+	var sim: CombatSim
+	var run: BattleRunner
+	var input := SimInput.new()
+	var inputs: Array[SimInput] = []
+
+
+func _make(level: int, army: Dictionary, kit: Dictionary, attack := true, seed_value := 7, config: BattleConfig = null) -> Game:
+	var c: BattleConfig = config if config != null else B
+	var g := Game.new()
+	var cards := SurvivorCards.new(SurvivorCards.sample_character(&"barbarian", level), load("res://data/survivors/survivor_config.tres"), seed_value)
+	var sc := BattleRunner.sim_config(SIM, c)
+	sc.free_attack_stamina = true
+	g.sim = CombatSim.new(sc, seed_value)
+	g.sim.cache_stats = true
+	var slot := g.sim.add_fighter(cards.stats(), Vector2i.ZERO, 0)
+	if attack:
+		g.run = BattleRunner.new(c, g.sim, seed_value, int(kit.get("threat", 1)), army, [slot] as Array[int], &"", {}, BattleRunner.MODE_ATTACK, kit)
+	else:
+		g.run = BattleRunner.new(c, g.sim, seed_value, 1, army, [slot] as Array[int], &"goblin")
+	g.input.auto_flags = AutoFlags.SURVIVOR
+	g.inputs = [g.input]
+	return g
+
+
+## One tick; the leader walks at the nearest defender (or the gate) and the order is Push.
+func _tick(g: Game, order := BattleConfig.ORDER_NONE) -> void:
+	g.input.order = order
+	var me := g.sim.fighters[g.run.players[0]]
+	var prey := -1
+	for i in g.run.recipes:
+		var f := g.sim.fighters[i]
+		if f.status == FighterState.Status.KO:
+			continue
+		if prey < 0 or g.sim.gap_px(me, f) < g.sim.gap_px(me, g.sim.fighters[prey]):
+			prey = i
+	if prey < 0:
+		prey = g.run.gate
+	var d := g.sim.fighters[prey].pos - me.pos
+	g.input.move_dir = Facing.NONE if g.sim.gap_px(me, g.sim.fighters[prey]) <= 60 else Facing.from_offset(d.x, d.y)
+	g.run.step(g.inputs)
+	g.sim.step(g.inputs)
+
+
+func _play(g: Game, ticks: int) -> void:
+	while not g.run.is_over() and g.run.tick < ticks:
+		_tick(g)
+
+
+func _army(n: int) -> Dictionary:
+	return {"grunt": n}
+
+
+# --- The tests ---
+
+## A defence plays as it did before attack existed: the same checksum at a fixed tick, no mode in its result.
+func _test_defence_unchanged() -> void:
+	var g := _make(10, {"grunt": 8, "archer": 2, "champion": 2, "elite": 1}, {}, false)
+	for t in 600:
+		g.run.step(g.inputs)
+		g.sim.step(g.inputs)
+	_check(g.run.mode == BattleRunner.MODE_DEFEND, "a runner built the old way is a defence")
+	_check(not g.run.result().has("mode"), "a defence result has no mode key")
+	_check(g.run.checksum() == DEFENCE_CHECKSUM, "the defence checksum at tick 600 is unchanged (%d)" % g.run.checksum())
+	_check(g.sim.fighters[g.run.gate].stats.team == BattleRunner.PLAYER_TEAM, "the defence's gate is the Kingdom's")
+
+
+func _test_kit() -> void:
+	var g := _make(10, _army(6), {"race": "orc", "threat": 3, "level": 14}, true)
+	_check(g.run.is_attack(), "attack mode")
+	_check(g.run.race_id == &"orc", "the defender's race is the kit's")
+	_check(g.run.enemy_level == 14, "the soldiers' level is the kit's")
+	_check(g.run.threat == 3, "the threat is the kit's")
+	_check(g.sim.fighters[g.run.gate].stats.team == BattleRunner.MONSTER_TEAM, "the gate is the defender's")
+	var mix := B.garrison_of(3)
+	var n := 0
+	for k in mix:
+		n += int(mix[k])
+	_check(g.run.recipes.size() == n, "the standard garrison of the threat stands at the gate (%d of %d)" % [g.run.recipes.size(), n])
+	for slot in g.run.recipes:
+		_check(g.sim.fighters[slot].stats.team == BattleRunner.MONSTER_TEAM, "defenders are the monsters' team")
+		_check(g.sim.fighters[slot].pos.y < 0, "defenders stand by the gate, north of the middle")
+	for slot in g.run.allies:
+		_check(g.sim.fighters[slot].pos.y > 0, "the army starts at the far end")
+	var named := _make(10, _army(3), {"race": "goblin", "threat": 1, "level": 5, "soldiers": {"grunt": 2}}, true)
+	_check(named.run.recipes.size() == 2, "named soldiers replace the standard garrison")
+
+
+func _test_winnable() -> void:
+	var g := _make(15, {"grunt": 14, "archer": 3, "champion": 5, "elite": 2}, {"race": "goblin", "threat": 1, "level": 6, "soldiers": {"grunt": 4}})
+	_play(g, 20000)
+	var r := g.run.result()
+	_check(r.won and g.run.won and not g.run.lost, "a strong attack takes a weak gate (ticks %d, reason %s)" % [g.run.tick, g.run.lost_reason])
+	_check(r.mode == BattleRunner.MODE_ATTACK, "the result names the mode")
+	_check(int(r.spoils) == B.spoils_of(1), "a win pays the spoils")
+	_check(r.gate_left <= 0, "the gate fell")
+
+
+func _test_losable() -> void:
+	var g := _make(1, _army(2), {"race": "troll", "threat": 5, "level": 40}, true)
+	_play(g, 40000)
+	_check(g.run.lost and not g.run.won, "a tiny attack on a strong castle is lost (tick %d)" % g.run.tick)
+	_check(g.run.lost_reason in ["fallen", "spent", "clock"], "a lost attack names why (%s)" % g.run.lost_reason)
+	_check(int(g.run.result().spoils) == 0, "a loss pays no spoils")
+	# The clock.
+	var c: BattleConfig = B.duplicate()
+	c.attack_clock_ticks = 300
+	var h := _make(30, _army(6), {"race": "goblin", "threat": 1, "level": 6}, true, 7, c)
+	_play(h, 1000)
+	_check(h.run.lost and h.run.lost_reason == "clock", "an attack that outlasts the clock is lost (%s)" % h.run.lost_reason)
+
+
+func _test_gate_falls_is_won() -> void:
+	var g := _make(10, _army(4), {"race": "goblin", "threat": 1, "level": 5}, true)
+	for t in 10:
+		_tick(g)
+	_check(not g.run.is_over(), "not over at the start")
+	g.run.gate_milli = 0
+	_tick(g)
+	_check(g.run.won and not g.run.lost, "the gate falling is the win")
+	var seen := false
+	for e in g.run.events:
+		seen = seen or e.type == "won"
+	_check(seen, "a won event")
+
+
+func _test_defender_leaders_fight() -> void:
+	var rules: StatRules = SIM.stat_rules if SIM.stat_rules else StatRules.new()
+	var sheet := SurvivorCards.sample_character(&"barbarian", 20)
+	sheet.name = "Warden"
+	var stats := WorldGame.stats_of(sheet)
+	stats.ai = SWORN_AI
+	var kit := {"race": "goblin", "threat": 1, "level": 5, "soldiers": {}, "leader_stats": [stats]}
+	var g := _make(10, _army(8), kit, true)
+	_check(g.run.sworn.size() == 1, "the defender's leader stands in a lane")
+	var slot: int = g.run.sworn.keys()[0]
+	_check(g.sim.fighters[slot].stats.team == BattleRunner.MONSTER_TEAM, "the leader fights for the defence")
+	var acted := false
+	var hurt := false
+	var start_health := 0
+	for a in g.run.allies:
+		start_health += g.sim.fighters[a].health_milli
+	g.run.orders[0] = BattleConfig.ORDER_PUSH
+	for t in 2400:
+		if g.run.is_over():
+			break
+		_tick(g)
+		acted = acted or g.sim.fighters[slot].action != null
+	var health := 0
+	for a in g.run.allies:
+		health += g.sim.fighters[a].health_milli
+	hurt = health < start_health
+	_check(acted, "the defender's leader attacks")
+	_check(hurt, "the defender's leader hurts the attackers")
+
+
+func _test_walls_and_tower() -> void:
+	var plain := _make(10, _army(3), {"race": "goblin", "threat": 2, "level": 10}, true)
+	var walled := _make(10, _army(3), {"race": "goblin", "threat": 2, "level": 10, "walls": 3, "watchtower": 3}, true)
+	_check(walled.run.gate_max > plain.run.gate_max, "walls make the gate stronger (%d > %d)" % [walled.run.gate_max, plain.run.gate_max])
+	_check(walled.run.wall.size() > plain.run.wall.size(), "a watchtower puts archers on the wall (%d)" % walled.run.wall.size())
+	_check(plain.run.wall.is_empty(), "no watchtower, no wall archers")
+
+
+const DEFENCE_CHECKSUM := 3904517226

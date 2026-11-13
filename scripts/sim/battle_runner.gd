@@ -15,6 +15,9 @@ const PLAYER_TEAM := 1
 const MONSTER_TEAM := 2
 const UNITS_DIR := "res://data/units/%s.tres"
 const RACES_DIR := "res://data/races/%s.tres"
+const CASTLE: CastleConfig = preload("res://data/kingdom/castle_config.tres")
+const MODE_DEFEND := &"defend"
+const MODE_ATTACK := &"attack"
 const HUMAN: RaceData = preload("res://data/races/human.tres")
 ## ArmorData.slot -> the FighterStats field it fills.
 const ARMOR_SLOTS: Array[String] = ["helm", "gloves", "chest", "pants"]
@@ -67,6 +70,11 @@ var _spawned := 0
 var soldier_level := 1
 var sworn := {}
 var wall := {}
+## The mode: defend (the default) or attack (docs/design/battles.md, Attack sieges). In an attack the Kingdom's army and
+## the players march on the defender's gate: the gate and the defenders (`recipes`, `sworn` its leaders, `wall` its
+## archers) are the monsters' team, and the siege is won when the gate falls.
+var mode: StringName = MODE_DEFEND
+var defender := {}
 
 
 ## `player_slots`: the leaders' fighters in the sim, already added (they are put in their lanes). `army`: the
@@ -74,11 +82,16 @@ var wall := {}
 ## `castle` (optional): {gate_percent, level_bonus, wall_archers, sworn: Array[FighterStats]} read from the Kingdom's
 ## buildings by the scene through CastleEffects, so this class knows no building.
 func _init(battle_config: BattleConfig, game_sim: CombatSim, seed_value: int, siege_threat: int, army: Dictionary,
-		player_slots: Array[int], race_choice: StringName = &"", castle: Dictionary = {}) -> void:
+		player_slots: Array[int], race_choice: StringName = &"", castle: Dictionary = {},
+		siege_mode: StringName = MODE_DEFEND, defender_kit: Dictionary = {}) -> void:
 	config = battle_config
+	mode = siege_mode
+	defender = defender_kit
 	sim = game_sim
-	threat = clampi(siege_threat, 1, config.max_threat)
+	threat = clampi(int(defender_kit.get("threat", siege_threat)) if siege_mode == MODE_ATTACK else siege_threat, 1, config.max_threat)
 	_rng = (seed_value & CombatSim.RNG_MASK) | 1
+	if is_attack() and defender.get("race", "") != "":
+		race_choice = StringName(str(defender.race))
 	race_id = race_choice if race_choice != &"" else RACES[_roll(RACES.size())]
 	race = load(RACES_DIR % race_id)
 	players = player_slots.duplicate()
@@ -93,7 +106,12 @@ func _init(battle_config: BattleConfig, game_sim: CombatSim, seed_value: int, si
 		down_ticks.append(0)
 	level = total / maxi(players.size(), 1)
 	enemy_level = config.enemy_level(level, threat)
+	if is_attack():
+		enemy_level = clampi(int(defender.get("level", enemy_level)), 1, config.enemy_level_cap)
 	soldier_level = level + int(castle.get("level_bonus", 0))
+	if is_attack():
+		_start_attack(army, castle)
+		return
 	_make_gate(int(castle.get("gate_percent", 100)))
 	_place_army(army)
 	_place_wall_archers(mini(int(castle.get("wall_archers", 0)), config.max_wall_archers))
@@ -182,7 +200,96 @@ static func battalions(army: Dictionary, battle: BattleConfig) -> Array:
 	return out
 
 
+# --- Attack: the mirror (docs/design/battles.md, Attack sieges) ---
+
+## Where the `n`th soldier of an attacking battalion stands at the start (pixels): the first rank in front, ranks behind.
+func attack_spot_px(lane: int, n: int) -> Vector2i:
+	return Vector2i(lane_x(lane) + (2 * (n % 4) - 3) * config.rank_spacing_px / 2,
+			config.spawn_y_px - config.attack_start_px + (n / 4) * config.rank_spacing_px)
+
+
+## Where an attacking soldier walks to under Push: in front of the defender's gate, spread by rank.
+func attack_push_spot_px(lane: int, n: int) -> Vector2i:
+	return Vector2i(lane_x(lane) + (2 * (n % 4) - 3) * config.rank_spacing_px / 2,
+			config.gate_y_px + config.gate_front_px + (n / 4) * config.rank_spacing_px)
+
+
+func _start_attack(army: Dictionary, castle: Dictionary) -> void:
+	var walls := int(defender.get("walls", 0))
+	_make_gate(CastleEffects.gate_percent_at(walls, CASTLE))
+	var order := _lane_order()
+	var deals := battalions(army, config)
+	for k in players.size():
+		orders[k] = config.attack_default_order
+	for b in deals.size():
+		var lane: int = order[b]
+		var kinds: Array = deals[b]
+		for n in kinds.size():
+			var spot := attack_spot_px(lane, n)
+			var slot := sim.add_fighter(ally_stats(kinds[n], n), spot, 0)
+			sim.fighters[slot].facing = Facing.from_offset(0, config.gate_y_px - spot.y)
+			allies[slot] = {"kind": kinds[n], "lane": lane, "n": n}
+			_set_goal(sim.fighters[slot], spot, config.hold_leash_px)
+	for k in players.size():
+		var spot := attack_spot_px(player_lane[k], 0) - Vector2i(0, config.rank_spacing_px * 2)
+		var f := sim.fighters[players[k]]
+		f.pos = spot * CombatSim.UNITS_PER_PX
+		f.facing = Facing.from_offset(0, config.gate_y_px - spot.y)
+	_place_garrison()
+	_place_wall_archers_defender(mini(CastleEffects.wall_archers_at(int(defender.get("watchtower", 0)), CASTLE), config.max_wall_archers))
+	_place_defender_leaders(defender.get("leader_stats", []))
+
+
+## The soldiers who defend: the kit's count by kind, or the standard garrison of the threat, dealt into the lanes like
+## an army and holding the line in front of the gate.
+func _place_garrison() -> void:
+	var soldiers: Variant = defender.get("soldiers", null)
+	var mix: Dictionary = soldiers if soldiers is Dictionary and not soldiers.is_empty() else config.garrison_of(threat)
+	var order := _lane_order()
+	var deals := battalions(mix, config)
+	for b in deals.size():
+		var lane: int = order[b]
+		var kinds: Array = deals[b]
+		for n in kinds.size():
+			var spot := hold_spot_px(lane, n)
+			_defender_at(kinds[n], n, spot, lane, config.hold_leash_px)
+
+
+func _defender_at(rank: StringName, variant: int, spot: Vector2i, lane: int, leash: int) -> int:
+	_spawned += 1
+	var slot := sim.add_fighter(enemy_stats(rank, variant), spot, 0)
+	sim.fighters[slot].facing = Facing.from_offset(0, config.spawn_y_px - spot.y)
+	recipes[slot] = {"rank": rank, "level": enemy_level, "lane": lane}
+	_set_goal(sim.fighters[slot], spot, leash)
+	return slot
+
+
+func _place_wall_archers_defender(count: int) -> void:
+	for i in count:
+		var x := 0 if count == 1 else (2 * i - (count - 1)) * config.wall_archer_spread_px / (2 * (count - 1))
+		var spot := Vector2i(x, config.gate_y_px + config.wall_archer_back_px)
+		var slot := _defender_at(&"archer", i, spot, config.lanes / 2, config.wall_archer_leash_px)
+		wall[slot] = spot
+
+
+## The defence's leaders (stats built by the caller, AI profile set): up to one a lane, the middle first.
+func _place_defender_leaders(list: Array) -> void:
+	var order := _lane_order()
+	for k in mini(mini(list.size(), order.size()), 3):
+		var stats: FighterStats = list[k]
+		stats.team = MONSTER_TEAM
+		stats.refill_on_ko = false
+		var spot := hold_spot_px(order[k], 0) - Vector2i(0, config.rank_spacing_px * config.sworn_lane_back_ranks)
+		var slot := sim.add_fighter(stats, spot, 0)
+		sim.fighters[slot].facing = Facing.from_offset(0, config.spawn_y_px - spot.y)
+		sworn[slot] = order[k]
+		_set_goal(sim.fighters[slot], spot, config.hold_leash_px)
+
 # --- Making the field ---
+
+func is_attack() -> bool:
+	return mode == MODE_ATTACK
+
 
 func _make_gate(percent := 100) -> void:
 	var stats: FighterStats = DungeonRunner.BASE.duplicate()
@@ -190,7 +297,7 @@ func _make_gate(percent := 100) -> void:
 	stats.max_health = 1000000
 	stats.ai = null
 	stats.ai_attack_interval = 0
-	stats.team = PLAYER_TEAM
+	stats.team = MONSTER_TEAM if is_attack() else PLAYER_TEAM
 	stats.refill_on_ko = false
 	stats.helm = null
 	stats.gloves = null
@@ -297,6 +404,8 @@ func enemy_stats(rank: StringName, variant: int) -> FighterStats:
 
 
 func _make_queue() -> void:
+	if is_attack():
+		return
 	var waves := config.waves_of(threat)
 	var last_base := 0
 	for w in waves:
@@ -360,7 +469,7 @@ func _keep_gate() -> void:
 	if taken > 0:
 		gate_milli -= taken
 		events.append({"type": "gate_hit", "damage": taken / 1000})
-	if final_push:
+	if final_push and not is_attack():
 		gate_milli -= gate_max * config.final_push_permille_per_second / CombatSim.TICKS_PER_SECOND
 	g.health_milli = full
 	g.barrier_milli = g.max_barrier() * 1000
@@ -471,12 +580,12 @@ func _assign_goals() -> void:
 			order = BattleConfig.ORDER_HOLD
 		match order:
 			BattleConfig.ORDER_PUSH:
-				_set_goal(f, push_spot_px(info.lane, info.n), -1)
+				_set_goal(f, attack_push_spot_px(info.lane, info.n) if is_attack() else push_spot_px(info.lane, info.n), -1)
 			BattleConfig.ORDER_FALL_BACK:
 				var around := Vector2i((info.n % 4 * 2 - 3) * config.rank_spacing_px / 2, (info.n / 4 + 1) * config.rank_spacing_px)
 				_set_goal(f, sim.fighters[leader].pos / CombatSim.UNITS_PER_PX + around, config.fall_back_leash_px)
 			_:
-				_set_goal(f, hold_spot_px(info.lane, info.n), config.hold_leash_px)
+				_set_goal(f, attack_spot_px(info.lane, info.n) if is_attack() else hold_spot_px(info.lane, info.n), config.hold_leash_px)
 		if slot in _rescuers:
 			f.ai_rescue = _rescue_target
 		if order == BattleConfig.ORDER_FALL_BACK:
@@ -508,6 +617,9 @@ func _pick_rescuers() -> void:
 
 
 func _check_end() -> void:
+	if is_attack():
+		_check_attack_end()
+		return
 	if gate_milli <= 0:
 		lost = true
 		lost_reason = "gate"
@@ -540,6 +652,44 @@ func _check_end() -> void:
 		events.append({"type": "won"})
 
 
+## The attack is won when the defender's gate falls. It is lost when every leader has lain past the tombstone time, when
+## the army and the leaders are spent (no soldier and no leader stands), or when the clock runs out.
+func _check_attack_end() -> void:
+	if gate_milli <= 0:
+		won = true
+		events.append({"type": "won"})
+		return
+	var standing := 0
+	for k in players.size():
+		var f := sim.fighters[players[k]]
+		if f.is_tombstone():
+			down_ticks[k] += 1
+		elif f.status == FighterState.Status.KO:
+			down_ticks[k] = config.tombstone_ticks
+		else:
+			down_ticks[k] = 0
+			standing += 1
+	var soldiers := 0
+	for slot in allies:
+		if sim.fighters[slot].status != FighterState.Status.KO:
+			soldiers += 1
+	var reason := ""
+	if standing == 0 and not players.is_empty():
+		var longest := 0
+		for t in down_ticks:
+			longest = maxi(longest, t)
+		if longest >= config.tombstone_ticks:
+			reason = "fallen"
+		elif soldiers == 0:
+			reason = "spent"
+	if reason == "" and tick >= config.attack_clock_ticks:
+		reason = "clock"
+	if reason != "":
+		lost = true
+		lost_reason = reason
+		events.append({"type": "lost", "reason": reason})
+
+
 # --- The result ---
 
 ## What a siege came to, for KingdomState.apply_battle and the screen: {won, reason, threat, race, level, ticks, kills,
@@ -554,8 +704,12 @@ func result() -> Dictionary:
 		else:
 			kept[kind] = int(kept.get(kind, 0)) + 1
 	var left := gate_milli / 1000
-	return {"won": won, "reason": lost_reason, "threat": threat, "race": race_id, "level": enemy_level, "ticks": tick,
+	var out := {"won": won, "reason": lost_reason, "threat": threat, "race": race_id, "level": enemy_level, "ticks": tick,
 		"kills": kills, "lost": gone, "survivors": kept, "gate_left": left, "gate_damage": gate_max - left, "gate_max": gate_max}
+	if is_attack():
+		out["mode"] = MODE_ATTACK
+		out["spoils"] = config.spoils_of(threat) if won else 0
+	return out
 
 
 func is_over() -> bool:
