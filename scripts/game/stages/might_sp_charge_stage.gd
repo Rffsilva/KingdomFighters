@@ -90,7 +90,13 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 				band_line(c + o - dir * s * 0.5 - Vector2(0, 10), c + o - dir * s * 0.1 + Vector2(0, 10), Color(colors[1], 0.9 * al), 3.0, 3.0, 0.6)
 		&"bull":
 			horns(c - Vector2(0, 4), s * 1.1, st.bone, al)
-			v.draw_circle(c + Vector2(0, 8), s * 0.24, Color(st.ink, al))
+			var face := c + Vector2(0, 8)
+			v.draw_circle(face, s * 0.3, Color(st.ink, al))
+			v.draw_circle(face, s * 0.25, Color(st.stone_light.lerp(colors[0], 0.45), al))
+			for sd in [-1.0, 1.0]:
+				v.draw_line(face + Vector2(sd * s * 0.15, -s * 0.1), face + Vector2(sd * s * 0.05, -s * 0.04), Color(st.bone, al), 4.0)
+			for sd in [-1.0, 1.0]:
+				v.draw_circle(face + Vector2(sd * s * 0.06, s * 0.1), s * 0.03, Color(st.ink, al))
 		&"holy":
 			star(c, s * 0.4, 4, Color(colors[0], al), Color(st.bone, al), tick() * 0.05)
 		&"skull":
