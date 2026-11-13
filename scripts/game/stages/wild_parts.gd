@@ -888,10 +888,11 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 							continue
 						var d := Vector2(cos(a), sin(a) * ArenaView.Y_SCALE)
 						var tone := glow.lerp(Color.WHITE, 0.3 + 0.25 * ring)
-						if ring == 0:
-							solid_blade(c + d * size * 0.1, c + d * size * 0.72 + Vector2(0, -size * 0.2), size * 0.42, tone, al)
-						else:
-							solid_blade(c + d * size * 0.08, c + d * size * 0.3 + Vector2(0, -size * 0.6), size * 0.3, tone, al)
+						var b0 := c + d * size * 0.1
+						var t0 := c + d * size * (0.72 if ring == 0 else 0.3) + Vector2(0, -size * (0.2 if ring == 0 else 0.6))
+						var pw := (t0 - b0).orthogonal().normalized() * size * (0.2 if ring == 0 else 0.14)
+						var pm := b0.lerp(t0, 0.55)
+						thick(PackedVector2Array([b0, pm + pw, t0, pm - pw]), side_vec(size * 0.07), tone, al, 2.5)
 			petals.call(false)
 			solid_ball(c + Vector2(0, -size * 0.1), size * 0.17, core, al, false)
 			petals.call(true)

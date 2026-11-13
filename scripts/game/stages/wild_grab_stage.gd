@@ -110,6 +110,10 @@ func _ribbon(run: Dictionary, feet: Vector2, al: float) -> void:
 	var _unused := along + side
 
 
+func side_of_dir(run: Dictionary) -> float:
+	return -1.0 if screen_dir(int(run.facing)).x < 0.0 else 1.0
+
+
 func _demon(run: Dictionary, feet: Vector2, al: float) -> void:
 	var colors: Array = run.colors
 	var g := grand(run)
@@ -120,8 +124,13 @@ func _demon(run: Dictionary, feet: Vector2, al: float) -> void:
 		var grow := ease_out(clampf(float(int(run.at) + 1) / 5.0, 0.0, 1.0))
 		var rr := SPHERE * g * grow
 		drop_shadow(Vector2(c.x, feet.y), maxf(feet.y - c.y, 1.0), rr * 1.2, al * 0.8)
-		solid_ball(c, rr * SPHERE_CORE, colors[0].darkened(0.7), al)
-		solid_shell(c, rr, rr, colors[0].lerp(style().ink, 0.3), al)
+		# The demon's fist pounding out of a hot glow (no bubble): a big block fist, two ghost fists punching behind it.
+		wash(c, rr * 1.3, Color(colors[1], 0.4 * al))
+		var jab := sin(tick() * 0.9) * rr * 0.12
+		for k in 2:
+			fist(c + Vector2(-side_of_dir(run) * rr * (0.5 + 0.25 * k) + (k - 0.5) * 0.0, (k * 2 - 1) * rr * 0.28), rr * 0.6, screen_dir(int(run.facing)),
+				Color(colors[0], 0.6), al * 0.7)
+		fist(c + Vector2(side_of_dir(run) * jab, 0.0), rr * 1.0, screen_dir(int(run.facing)), colors[0].lightened(0.1), al)
 		solid_loop(c, rr * 1.25, rr * 0.4, tick() * 0.1, 4.0, colors[0], al, RING_PART_FAR)
 		for k in FLASHES:
 			var n := tick() / 2 + k * 7
