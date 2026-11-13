@@ -84,6 +84,9 @@ Not rollback (the courtyard itself; duels and descents are): nobody simulates an
 - A player's own sim is replaced when the chest closes (`start`), so the replicas are put back where they were (`OnlineWorld.set_sim`). `CombatSim.remove_fighter` takes a leaver out and fixes the indexes the sim stores.
 
 ## On the game server (2026-10-25)
+### The place field (throne room)
+Built 2026-11-12. Every player has a *place*: 0 = the courtyard (default), 1 = the throne room's hall. It rides as an optional last field of the state packet (`P|start|x|y|facing|inputs|place`, and `id,start,x,y,facing,inputs,place` in the host's `B|` relay). A missing field means the courtyard, so old clients, old servers and the PeerJS host path keep working (they ignore or omit it). A client builds replicas only for players of its own place; the server simulates hall players in a second sim with the hall's walls. Going through the keep's door keeps the same `WorldLink` open (`OnlineMode.resume`). The server and the web build should be released together, but an old server only means hall players see the courtyard's players as before.
+
 When the page has the game server's address (`?kf_server=`), Online mode uses it instead of a browser host: the server plays the host of every room, so a room survives anyone leaving and there are no NAT problems. The protocol on top is the same. See [server.md](server.md#phase-1-the-server-hosts-online-rooms-built-2026-10-25).
 
 ## Limits (Proposed, not asked)

@@ -12,6 +12,7 @@ Ricardo, 2026-11-12, "Go with your answers". Spec: project files `specs/castle-s
 - **Sworn fighters**: 2 per member, level 10 or more, not locked; they lead the side lanes in a siege (AI, real gear and Skills).
 - **State and server**: `KingdomState` (`goods`, `buildings`, `produced_at`, `sworn`, `settle`), server ops `realm_build`, `realm_swear`, `realm_unswear`, `realm_cart`.
 - **Art** (`castle_art.gd`, `art/castle/`, `tools/gen_terrain_art.py castle`): the room's props and the table's pieces rendered from `tools/lowpoly/throne_room.py` and `castle_table.py`; the icons are `art/icons/castle/` (`tools/gen_item_icons.py castle`). The table in the room shows the Kingdom's real building levels (the device's, or the server's `realm_get` in an Online Kingdom).
+- **Online presence in the hall** (built 2026-11-12): members of an Online Kingdom see each other walk in the throne room. `WorldLink` has a *place* (`PLACE_COURTYARD` 0, the default and what a missing field means; `PLACE_HALL` 1) sent as an optional 7th field of the state packet; replicas (`OnlineWorld`) exist only for players of the same place, so hall and courtyard do not see each other. The Online courtyard hands its open link to the throne room (`ThroneRoom.online`) and gets it back through `OnlineMode.resume`, so no re-login and no dropped room. The server's `ServerCourtyard` keeps a second sim with the hall's walls for hall players. Details in [online.md](online.md#the-place-field-throne-room).
 - **Sound**: the `hall` track, the `keep` space, `castle_door`, `castle_build_wood`, `_stone`, `_iron` (by building family, `CastleMenu.BUILD_FAMILY`), `castle_goods`, `castle_oath`.
 - **Teaching**: Glossary part `castle`, the tip `throne_door`, a Kingdom tour card at the throne room, the "?" on each station.
 
@@ -24,7 +25,7 @@ Ricardo, 2026-11-12, "Go with your answers". Spec: project files `specs/castle-s
 `data/kingdom/castle_config.tres`: buildings, cost curves, production, storage, cart sizes, the sworn limit, food to hire, gate percent, Barracks levels and gold percent, archers. The room's floor plan is `data/kingdom/throne_room.tres`. The Glossary part reads them; never type them in text.
 
 ## Not built
-- Online lanes and Online presence in the room: members do not see each other walk in the throne room yet. It needs a place key on `WorldLink`'s state (so courtyard and hall players do not see each other), the server's room (`ServerCourtyard`) to run a hall sim, and the link to survive the scene change from the Online courtyard; well over 150 lines of net code and tests.
+- Online lanes (Battles on three lanes with others): not built.
 - The siege's wall, gate and towers drawn by their levels.
 - More buildings (forge, chapel, market, tavern), trading between Kingdoms, attacking other castles, a world map, roles beyond admin and member, build queues.
 - The sworn fighters' gear refresh (a fighter is renewed by swearing in again).
