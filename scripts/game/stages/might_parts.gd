@@ -480,7 +480,7 @@ const SP_RADIUS := 110.0
 ## after); negative in the startup.
 func act_age(run: Dictionary) -> int:
 	var a: ActionData = run.action
-	return tick() - (int(run.start) + int(run.part_start) + int(a.startup))
+	return tick() - (int(run.part_start) + int(a.startup))
 
 
 ## 0 to 1 through a Special's burst.
@@ -495,7 +495,7 @@ func burst_fade(run: Dictionary) -> float:
 
 ## The radius of a Special's burst in flat px: its area's true reach, else the default scaled by the rung.
 func sp_radius(run: Dictionary, share := 1.0) -> float:
-	return float(run.reach) if float(run.reach) > 0.0 else SP_RADIUS * sp_size(run) * share
+	return maxf(float(run.reach), SP_RADIUS * 0.6 * sp_size(run) * share) if float(run.reach) > 0.0 else SP_RADIUS * sp_size(run) * share
 
 
 ## Where a Special lands in front of the caster (its prey, else `ahead_px` along the facing).
