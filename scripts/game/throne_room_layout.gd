@@ -31,9 +31,17 @@ static func available() -> bool:
 @export var map_table := Rect2i(-370, -50, 100, 60)
 ## How far from a station the character may stand to use it.
 @export var reach := 70
+## How far round the map table a member may stand to march with the party on a territory (Online, Friends in an
+## attack): the table grown by this, so up to three stand side by side. The same rule as the Marshal's yard.
+@export var map_party_reach := 70
 ## Solid pieces the character walks round (the table and the lectern's stand).
 @export var solid: Array[Rect2i] = [Rect2i(-100, -60, 200, 100), Rect2i(300, -40, 70, 40), Rect2i(-370, -50, 100, 60)]
 @export var dais_rise := 14
+
+
+## The map table's staging area (pixels): the members standing in it go to an attack together.
+func map_yard() -> Rect2i:
+	return map_table.grow(map_party_reach)
 
 
 func half_width() -> int:
