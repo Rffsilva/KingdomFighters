@@ -159,7 +159,7 @@ const TUBE_TOP := 0.16
 const TUBE_CORE := 0.38
 const TUBE_SHADOW := 0.3
 ## A flame: the tallest, its height factor, sway (share of size), width (share), alpha.
-const FLAME_TALL := 60.0
+const FLAME_TALL := 80.0
 const FLAME_BASE_H := 1.15
 const FLAME_SWAY := 0.22
 const FLAME_WIDTH := 0.9
