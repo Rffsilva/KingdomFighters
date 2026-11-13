@@ -22,6 +22,8 @@ const MOTES := 12
 const MOTE_RISE := 120.0
 ## Cracks in the frozen plate after.
 const CRACKS := 9
+const SLAB_HEIGHT := 3.0
+const ICE_MIX := 0.3
 
 
 func after_ticks() -> int:
@@ -41,7 +43,7 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	var c := to_screen(run.origin)
 	var r := _reach(run)
 	var colors: Array = run.colors
-	v.draw_colored_polygon(floor_disc(c, r * 0.95, 28), Color(colors[0], 0.22 * al))
+	floor_plate(c, r * 0.95, r * 0.95 * ArenaView.Y_SCALE, SLAB_HEIGHT, Color(colors[0], 1.0), 0.45 * al)
 	snowflake(c, r * 0.8, noise(int(run.seed), 1), colors, al * 0.7, ArenaView.Y_SCALE, 3.0)
 	for k in CRACKS:
 		var ang := TAU * (k + noise(k, int(run.seed))) / CRACKS
@@ -49,7 +51,7 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 		for n in 4:
 			var d := r * (0.3 + 0.22 * n)
 			pts.append(ground(c, Vector2.from_angle(ang + (noise(k, n + 5) - 0.5) * 0.4) * d))
-		band_polyline(pts, Color(colors[1], 0.7 * al), 1.5, 2.0, 0.6)
+		floor_crack(pts, 2.5, 2.0, Color(colors[1], 1.0), 0.8 * al, 0.8)
 	# The spikes sink into the ice.
 	var u := clampf(float(since_end(run)) / SINK_TICKS, 0.0, 1.0)
 	if u < 1.0:
@@ -73,7 +75,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 			var u := fposmod(u0 / 24.0 + noise(k, 61), 1.0)
 			var base := scatter(c, r, run, k + 40, 0.2)
 			var p := base - Vector2(0, MOTE_RISE * u)
-			star(p, 6.0 * (1.0 - u) + 2.0, 4, Color(colors[1], al * (1.0 - u)), Color(colors[1], al * (1.0 - u)), u * 2.0, 1.5)
+			solid_ball(p, 5.0 * (1.0 - u) + 2.0, Color(colors[1], 1.0), al * (1.0 - u), false)
 
 
 func _reach(run: Dictionary) -> float:
@@ -95,7 +97,7 @@ func _floor(run: Dictionary, c: Vector2, al: float) -> void:
 	var r := _reach(run)
 	var p := ease_out(float(at + 1) / a.startup)
 	wash(c, r * p, Color(colors[0], 0.22 * al))
-	v.draw_colored_polygon(floor_disc(c, r * p, 28), Color(colors[0], 0.16 * al))
+	floor_plate(c, r * p, r * p * ArenaView.Y_SCALE, SLAB_HEIGHT, Color(colors[0], 1.0), 0.35 * al)
 	reach_ring(c, run, al * (0.5 + 0.5 * p))
 	# The snowflake draws itself arm by arm (on the floor).
 	snowflake(c, r * 0.85 * p, noise(int(run.seed), 1) + (1.0 - p) * 0.6, colors, al * minf(1.0, p * 1.5),
@@ -137,11 +139,7 @@ func _spike(foot: Vector2, h: float, colors: Array, al: float, k: int) -> void:
 	if h < 2.0:
 		return
 	var w := SPIKE_WIDTH * clampf(h / SPIKE_HEIGHT, 0.5, 1.2)
-	shadow(foot, w * 0.8, al)
 	var lean := (noise(k, 79) - 0.5) * 0.25
-	var tip := foot + Vector2(lean * h, -h)
-	var left := foot + Vector2(-w * 0.5, 0)
-	var right := foot + Vector2(w * 0.5, 0)
-	var mid := foot + Vector2(lean * h * 0.4 + w * 0.08, -h * 0.4)
-	v._inked(PackedVector2Array([left, mid, tip]), Color(colors[0], al), 2.5)
-	v._inked(PackedVector2Array([mid, right, tip]), Color(colors[1], al), 2.5)
+	var ice := Color(colors[0], al).lerp(Color(colors[1], al), ICE_MIX)
+	cast(foot, w * 0.45, h, al)
+	solid_spike(foot, h, w, ice, 1.0, lean * h)

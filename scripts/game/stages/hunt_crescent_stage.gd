@@ -29,6 +29,10 @@ const SPLIT_TICKS := 6
 const WAVE_HEIGHT := 56.0
 const WAVE_WIDTH := 70.0
 const TRAIL_EVERY := 24.0
+const MOON_TILT := 0.85
+const MARK_DEPTH := 3.0
+const RIFT_STEPS := 24
+const SPIKE_W := 8.0
 
 
 func after_ticks() -> int:
@@ -89,10 +93,11 @@ func _black_moon_air(run: Dictionary, colors: Array, al: float) -> void:
 	var fall := clampf(float(at - a.startup + MOON_FALL) / MOON_FALL, 0.0, 1.0)
 	var r := MOON_SKY * scale_of(run) * (0.5 + 0.5 * grow)
 	var sky := c - Vector2(0, MOON_HEIGHT * (1.0 - ease_in(fall)))
-	shadow(c, float(run.reach) * (0.3 + 0.7 * fall), al, fall)
+	drop_shadow(c, MOON_HEIGHT * (1.0 - ease_in(fall)), float(run.reach) * (0.3 + 0.7 * fall), al)
 	v._facet(sky, r * 1.3, Color(colors[0], 0.25 * al))
-	v._inked(lune(sky, r, Vector2(0.4, 1.0).normalized(), 0.34), Color(style().void_color, al), 3.5)
-	v.draw_polyline(lune(sky, r * 0.94, Vector2(0.4, 1.0).normalized(), 0.08), Color(colors[0], al), 2.5)
+	var tone := Color(style().void_color.lerp(Color(colors[0], 1.0), 0.3), 1.0)
+	moon_flat(sky, Vector2(0.4, 1.0).normalized(), r, 0.34, tone, al, MOON_TILT)
+	v.draw_polyline(lune(sky, r * 0.94, Vector2(0.4, 1.0).normalized(), 0.08, MOON_TILT), Color(colors[0], al), 2.5)
 
 
 func _reaver_air(run: Dictionary, colors: Array, al: float) -> void:
@@ -101,59 +106,51 @@ func _reaver_air(run: Dictionary, colors: Array, al: float) -> void:
 	if not ended(run) and int(run.at) < a.startup:
 		var u := ease_out(float(int(run.at) + 1) / a.startup)
 		var c := to_screen(run.pos) - _lift() - d * 30.0 - Vector2(0, 20)
-		v._inked(lune(c, 46.0 * u, -d, 0.3), Color(style().void_color, al), 3.0)
-		v.draw_polyline(lune(c, 44.0 * u, -d, 0.08), Color(colors[0], al), 2.5)
+		moon_plane(c, -d, 46.0 * u, 0.3, Color(style().void_color.lerp(Color(colors[0], 1.0), 0.35), 1.0), al, _lift().y + 20.0)
 	_path(run)
 	for p in shots(run):
 		var ps := p as ProjectileState
 		var h := to_screen(ps.pos) - _lift()
 		var r := float(ps.action.projectile.radius) * REAVER_SCALE * scale_of(run)
-		shadow(h + _lift(), r * 0.6, al, 0.8)
 		streak(h - d * r * 0.3, d, 160.0, r * 1.4, Color(colors[0], 0.3 * al))
-		v._inked(lune(h, r, d, 0.32), Color(style().void_color, al), 4.0)
-		v.draw_polyline(lune(h, r * 0.97, d, 0.07), Color(colors[0], al), 3.0)
-		v.draw_polyline(lune(h, r * 0.8, d, 0.04), Color(colors[1], 0.7 * al), 1.5)
+		moon_plane(h, d, r, 0.32, Color(style().void_color.lerp(Color(colors[0], 1.0), 0.35), 1.0), al, _lift().y)
 
 
 func _judgment_air(run: Dictionary, colors: Array, al: float) -> void:
 	var a: ActionData = run.action
+	if not ended(run) and int(run.at) == a.startup:
+		light(to_screen(run.origin), float(a.reach) * JUDGMENT_SCALE * scale_of(run) * 1.5, colors[0])
+
+
+## The Final Judgment's cut: a rift in the floor along an arc round the caster (a hairline traced first, then a gap of
+## night opening with lit lips, then a scar), drawn as a crack with depth.
+func _judgment_floor(run: Dictionary, colors: Array, al: float) -> void:
+	var a: ActionData = run.action
 	var at := int(run.at)
-	var d := _dir(run)
-	var c := to_screen(run.origin) - _lift() * 0.6
+	var c := to_screen(run.origin)
 	var reach := float(a.reach) * JUDGMENT_SCALE * scale_of(run)
-	var from := d.angle() - 1.1
-	var to := d.angle() + 1.1
-	if ended(run):
-		var fade := 1.0 - clampf(float(since_end(run)) / 24.0, 0.0, 1.0)
-		if fade > 0.0:
-			arc(c, reach, from, to, Color(colors[0], al * fade), 2.0, 32)
+	var ang := _dir(run).angle()
+	var from := ang - 1.1
+	var to := ang + 1.1
+	var steps := RIFT_STEPS
+	var scar := PackedVector2Array()
+	if ended(run) or at >= a.startup:
+		var since := at - a.startup
+		var open := 0.0
+		if not ended(run):
+			open = ease_out(float(since + 1) / SPLIT_TICKS) * (1.0 - clampf(float(since - SPLIT_TICKS * 3) / 20.0, 0.0, 1.0))
+		for n in steps + 1:
+			scar.append(ground(c, Vector2.from_angle(lerpf(from, to, float(n) / steps)) * reach))
+		floor_crack(scar, 5.0 + reach * GAP_SHARE * open * 0.5, 3.0 + open * 8.0, Color(style().void_color, 1.0), 0.85 * al, 0.1)
+		if open > 0.0:
+			v.draw_polyline(scar, Color(colors[0], al * open), 3.0)
 		return
-	if at < a.startup:
-		# The hairline traced from one end of the arc to the other.
-		var u := float(at + 1) / a.startup
-		arc(c, reach, from, lerpf(from, to, u), Color(colors[1], al), 2.0, 32)
-		return
-	# The split: a gap of night opens along the arc, its two sides pushed apart.
-	var since := at - a.startup
-	var open := ease_out(float(since + 1) / SPLIT_TICKS) * (1.0 - clampf(float(since - SPLIT_TICKS * 3) / 20.0, 0.0, 1.0))
-	if open <= 0.0:
-		return
-	var gap := reach * GAP_SHARE * open
-	var outer := PackedVector2Array()
-	var inner := PackedVector2Array()
-	for n in 25:
-		var ang := lerpf(from, to, float(n) / 24.0)
-		var taper := sin(PI * float(n) / 24.0)
-		outer.append(c + Vector2.from_angle(ang) * (reach + gap * 0.5 * taper))
-		inner.append(c + Vector2.from_angle(ang) * (reach - gap * 0.5 * taper))
-	var gap_poly := outer.duplicate()
-	for n in range(inner.size() - 1, -1, -1):
-		gap_poly.append(inner[n])
-	v._inked(gap_poly, Color(style().void_color, al), 3.0)
-	band_polyline(outer, Color(colors[0], al), 3.0)
-	band_polyline(inner, Color(colors[1], al), 3.0)
-	if since == 0:
-		light(c, reach * 1.5, colors[0])
+	var u := float(at + 1) / a.startup
+	var line := PackedVector2Array()
+	for n in int(steps * u) + 1:
+		line.append(ground(c, Vector2.from_angle(lerpf(from, to, float(n) / steps)) * reach))
+	if line.size() > 1:
+		floor_crack(line, 3.0, 2.0, Color(colors[1], 1.0), al, 0.8)
 
 
 func _winter_air(run: Dictionary, colors: Array, al: float) -> void:
@@ -165,29 +162,16 @@ func _winter_air(run: Dictionary, colors: Array, al: float) -> void:
 		for n in 8:
 			var ang := TAU * n / 8.0 + int(run.at) * 0.1
 			var at := ground(me, Vector2.from_angle(ang) * 60.0 * (1.0 - u)) - _lift()
-			star(at, 6.0, 6, Color(colors[1], al), Color(colors[1], al), ang, 1.5)
+			solid_ball(at, 4.0, Color(colors[1], 1.0), al, false)
 	_path(run)
 	for p in shots(run):
 		var ps := p as ProjectileState
 		var foot := to_screen(ps.pos)
-		# The wave stands on the floor: an upright crescent leaning forward, its foot a squashed band.
+		# The wave stands on the floor: an upright crescent plane leaning forward over a raised icy patch.
 		var w := WAVE_WIDTH * scale_of(run)
 		var h := WAVE_HEIGHT * scale_of(run)
-		var side := d.orthogonal()
-		v.draw_colored_polygon(floor_disc(foot, w * 0.55, 16), Color(colors[0], 0.35 * al))
-		var pts := PackedVector2Array()
-		for n in 9:
-			var u := float(n) / 8.0
-			var s := (u - 0.5) * 2.0
-			pts.append(foot + side * s * w * 0.6 * ArenaView.Y_SCALE + Vector2(side.x * s * w * 0.3, 0)
-				- Vector2(0, h * (1.0 - s * s)) + d * 14.0 * (1.0 - s * s))
-		for n in range(8, -1, -1):
-			var u := float(n) / 8.0
-			var s := (u - 0.5) * 2.0
-			pts.append(foot + side * s * w * 0.6 * ArenaView.Y_SCALE + Vector2(side.x * s * w * 0.3, 0)
-				- Vector2(0, h * 0.55 * (1.0 - s * s)) - d * 4.0)
-		v._inked(pts, Color(colors[0], al), 3.0)
-		band_polyline(pts.slice(0, 9), Color(colors[1], al), 3.0, 0.0, 0.0)
+		floor_plate(foot, w * 0.55, w * 0.55 * ArenaView.Y_SCALE, 3.0, Color(colors[0], 1.0), 0.5 * al)
+		moon_plane(foot - Vector2(0, h * 0.55), d, h * 0.7, 0.4, Color(colors[0], 1.0), al, h * 0.55)
 
 
 func _floor(run: Dictionary, al: float) -> void:
@@ -203,14 +187,16 @@ func _floor(run: Dictionary, al: float) -> void:
 			var fade := clampf(float(p.ticks_left) / 20.0, 0.0, 1.0)
 			var turn := Vector2.from_angle(age_of(p) * MOON_TURN + 0.5)
 			wash(c, r, Color(style().void_color, 0.35 * al * fade))
-			var moon := lune(c, r * 0.9, turn, 0.34, ArenaView.Y_SCALE)
-			v._inked(moon, Color(style().void_color, 0.85 * al * fade), 3.0)
+			moon_flat(c, turn, r * 0.9, 0.34, Color(style().void_color.lerp(Color(colors[0], 1.0), 0.25), 1.0), al * fade * 0.9)
 			v.draw_polyline(lune(c, r * 0.87, turn, 0.06, ArenaView.Y_SCALE), Color(colors[0], al * fade), 3.0)
 			var every := maxi(p.action.projectile.hit_interval, 4)
 			var in_cut := age_of(p) % every
 			if in_cut < CUT_TICKS:
 				var u := float(in_cut) / CUT_TICKS
-				floor_arc(c, r * (0.6 + 0.4 * u), turn.angle() + PI, turn.angle() + PI + 2.5, Color(colors[1], al * (1.0 - u) * fade), 4.0)
+				var arc_pts := PackedVector2Array()
+				for n in 10:
+					arc_pts.append(ground(c, Vector2.from_angle(turn.angle() + PI + 2.5 * n / 9.0) * r * (0.6 + 0.4 * u)))
+				floor_crack(arc_pts, 5.0, MARK_DEPTH, Color(colors[1], 1.0), al * (1.0 - u) * fade, 0.8)
 		&"reaver":
 			var path := _path(run)
 			if path.size() >= 2:
@@ -219,16 +205,10 @@ func _floor(run: Dictionary, al: float) -> void:
 				var pts := PackedVector2Array()
 				for n in path.size():
 					pts.append(to_screen(path[n]) + side * (noise(n, 3) - 0.5) * TRENCH)
-				band_polyline(pts, Color(style().void_color, 0.75 * al), TRENCH * 0.6, 4.0, 0.5)
-				band_polyline(pts, Color(colors[0], 0.5 * al), 2.0, 0.0, 0.0)
+				floor_crack(pts, TRENCH * 0.6, 4.0, Color(style().void_color, 1.0), 0.8 * al, 0.1)
+				v.draw_polyline(pts, Color(colors[0], 0.5 * al), 2.0)
 		&"judgment":
-			if ended(run) or int(run.at) >= (run.action as ActionData).startup:
-				var a: ActionData = run.action
-				var c := to_screen(run.origin)
-				var reach := float(a.reach) * JUDGMENT_SCALE * scale_of(run)
-				var ang := _dir(run).angle()
-				floor_arc(c, reach * 1.05, ang - 1.1, ang + 1.1, Color(style().void_color, 0.8 * al), 4.0, 3.0)
-				floor_arc(c, reach * 1.05, ang - 1.1, ang + 1.1, Color(colors[0], 0.6 * al), 1.5, 0.0)
+			_judgment_floor(run, colors, al)
 		&"winter":
 			var path := _path(run)
 			var last := Vector2.INF
@@ -237,9 +217,8 @@ func _floor(run: Dictionary, al: float) -> void:
 				if last != Vector2.INF and at.distance_to(last) < TRAIL_EVERY:
 					continue
 				last = at
-				v.draw_colored_polygon(floor_disc(at, 16.0, 10), Color(colors[0], 0.3 * al))
+				floor_plate(at, 16.0, 16.0 * ArenaView.Y_SCALE, 2.0, Color(colors[0], 1.0), 0.4 * al)
 				for s in [-1.0, 0.0, 1.0]:
 					var foot := at + Vector2(float(s) * 10.0, float(s) * 2.0)
 					var h := 12.0 + 8.0 * noise(n, int(s) + 5)
-					v._inked(PackedVector2Array([foot + Vector2(-4, 0), foot + Vector2(float(s) * 2.0, -h), foot + Vector2(4, 0)]),
-						Color(colors[1], al), 1.5)
+					solid_spike(foot, h, SPIKE_W, Color(colors[1], al), 1.0, float(s) * 2.0)

@@ -60,7 +60,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 				var u := clampf(float(since) / 14.0, 0.0, 1.0)
 				for k in count(10):
 					var ang := TAU * k / 10.0
-					v._draw_flame(ground(feet, Vector2.from_angle(ang) * float(run.reach) * ease_out(u)), 34.0 * g,
+					flame(ground(feet, Vector2.from_angle(ang) * float(run.reach) * ease_out(u)), 34.0 * g,
 						colors, al * (1.0 - u * 0.6), int(run.seed) + k)
 		&"wheel":
 			shadow(feet, WHEEL_R * 0.6 * g, al)
@@ -97,9 +97,8 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 		&"eye":
 			for k in PETALS:
 				var ang := TAU * k / PETALS
-				on_floor(ground(feet, Vector2.from_angle(ang) * float(run.reach) * 0.7))
-				v._inked(lune(Vector2.ZERO, 16.0 * g, Vector2.from_angle(ang), 0.35), Color(colors[0], 0.5 * al), 2.0)
-				upright()
+				plate(ground(feet, Vector2.from_angle(ang) * float(run.reach) * 0.7), LEAF_PTS, 18.0 * g, colors[0], 0.7 * al, ang,
+					ArenaView.Y_SCALE)
 		_:
 			floor_ring(feet, maxf(float(run.reach), 60.0) * 0.8, Color(colors[0].darkened(0.4), 0.5 * al), 3.0)
 
@@ -145,26 +144,18 @@ func _bell(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 	var iron: Color = style().iron.lerp(colors[0], 0.25)
 	var shake := sin(tick() * 1.3) * 3.0 if since_active(run) >= 0 else 0.0
 	lip.x += shake
+	var prof := [Vector2(w * 0.5, 0.0), Vector2(w * 0.43, h * 0.12), Vector2(w * 0.36, h * 0.4), Vector2(w * 0.33, h * 0.75),
+		Vector2(w * 0.2, h * 0.94), Vector2(w * 0.1, h)]
 	if not front:
-		v._inked(_bell_pts(lip, h, w), Color(iron, 0.95 * al), 4.0)
-		# Bands round the bell and a pale shine down its side.
-		for k in 2:
-			var y := h * (0.3 + 0.35 * k)
-			band_line(lip + Vector2(-w * 0.36, -y), lip + Vector2(w * 0.36, -y), Color(colors[0], al), 3.0, 2.0, 0.6)
-		band_line(lip + Vector2(-w * 0.25, -h * 0.85), lip + Vector2(-w * 0.32, -h * 0.15), Color(colors[1], 0.8 * al), 3.0, 0.0)
-		# The crown's loop.
+		# The bell is a body of revolution round the caster: a flared wall lit on the left, a dark mouth, a lit crown.
+		drop_shadow(feet, BELL_DROP * drop + 8.0, w * 0.9, al * 0.6)
+		solid_lathe(lip, prof, iron, 0.97 * al, Vector2.ZERO, 0.1, true, true, [2, 3])
 		var top := lip - Vector2(0, h)
-		v._arc(top - Vector2(0, 10.0 * g), 10.0 * g, PI, TAU, 8, Color(style().ink, al), 7.0)
-		v._arc(top - Vector2(0, 10.0 * g), 10.0 * g, PI, TAU, 8, Color(iron, al), 4.0)
+		solid_loop(top - Vector2(0, 8.0 * g), 9.0 * g, 5.0 * g, 0.0, 4.0, Color(colors[1], 1.0).lerp(iron, 0.35), al)
 	else:
-		# The front: a see-through skirt over the body, and the lip's front half.
-		var skirt := PackedVector2Array([lip + Vector2(-w * 0.5, 0), lip + Vector2(-w * 0.36, -h * 0.4),
-			lip + Vector2(w * 0.36, -h * 0.4), lip + Vector2(w * 0.5, 0)])
-		v.draw_colored_polygon(skirt, Color(iron, 0.35 * al))
-		v.draw_set_transform(lip, 0.0, Vector2(1.0, 0.3))
-		v._arc(Vector2.ZERO, w * 0.5, 0.0, PI, 12, Color(style().ink, 0.8 * al), 8.0)
-		v._arc(Vector2.ZERO, w * 0.5, 0.0, PI, 12, Color(colors[0], al), 4.0)
-		v.draw_set_transform(Vector2.ZERO)
+		# The front: a see-through skirt over the body, and the lip's near half.
+		solid_lathe(lip, [prof[0], prof[1], prof[2]], Color(iron, 0.3), al, Vector2.ZERO, 0.1, false, false)
+		solid_loop(lip, w * 0.5, w * 0.5 * ArenaView.Y_SCALE, 0.0, 7.0, colors[0], al, RING_PART_NEAR)
 
 
 func _bell_lift(run: Dictionary, feet: Vector2, al: float) -> void:
@@ -172,7 +163,10 @@ func _bell_lift(run: Dictionary, feet: Vector2, al: float) -> void:
 	var g := grand(run)
 	var up := float(since_end(run)) * 3.0
 	var lip := feet - Vector2(0, up)
-	v._inked(_bell_pts(lip, BELL_H * g, BELL_W * g), Color(style().iron.lerp(colors[0], 0.25), 0.6 * al), 3.0)
+	var w := BELL_W * g
+	var h := BELL_H * g
+	solid_lathe(lip, [Vector2(w * 0.5, 0.0), Vector2(w * 0.43, h * 0.12), Vector2(w * 0.36, h * 0.4), Vector2(w * 0.33, h * 0.75),
+		Vector2(w * 0.2, h * 0.94), Vector2(w * 0.1, h)], style().iron.lerp(colors[0], 0.25), 0.7 * al, Vector2.ZERO, 0.1, true, true)
 
 
 # --- The eye and the lotus (Inner Awakening) ---
@@ -187,27 +181,17 @@ func _eye(run: Dictionary, feet: Vector2, al: float) -> void:
 	var c := feet - Vector2(0, ArenaView.RIG.neck_height + 30.0 + EYE_LIFT * g)
 	var half := EYE * g
 	var lid := half * 0.45 * open
-	var top := PackedVector2Array()
-	var bot := PackedVector2Array()
-	for n in 11:
-		var u := float(n) / 10.0
-		var x := lerpf(-half, half, u)
-		var y := sin(u * PI) * lid
-		top.append(c + Vector2(x, -y))
-		bot.append(c + Vector2(x, y))
-	var shape := top.duplicate()
-	var back := bot.duplicate()
-	back.reverse()
-	shape.append_array(back.slice(1, back.size() - 1))
-	v._inked(shape, Color(colors[1], al), 3.5)
-	v._facet(c, lid * 0.85, Color(colors[0], al))
-	v._facet(c, lid * 0.4, Color(style().ink, al))
-	# Rays round the eye once it is open.
+	# An eye of solids: a bone ball, its iris and pupil turned toward the front, a halo of rays round it.
+	drop_shadow(Vector2(c.x, feet.y), feet.y - c.y, half * 1.1, al * open * 0.8)
+	solid_ball(c, half * 0.55 * open, colors[1], al)
+	solid_ball(c + Vector2(0, half * 0.08), lid * 0.9, colors[0], al)
+	solid_ball(c + Vector2(0, half * 0.1), lid * 0.42, style().ink, al, false)
 	if since >= 0:
 		for k in 10:
 			var ang := TAU * k / 10.0 + tick() * 0.03
-			var r0 := half * 1.15
-			band_line(c + Vector2.from_angle(ang) * r0, c + Vector2.from_angle(ang) * (r0 + 18.0 * g), Color(colors[0], al), 3.0, 2.0, 0.6)
+			var r0 := half * 1.0
+			var d := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
+			solid_blade(c + d * r0, c + d * (r0 + 18.0 * g), 5.0, colors[0], al)
 
 
 ## A lotus opening on the floor at the feet, its petals blasting out when it strikes.
@@ -222,10 +206,9 @@ func _lotus(run: Dictionary, feet: Vector2, al: float, since: int) -> void:
 			var ang := TAU * (k + 0.5 * layer) / PETALS
 			var dist := reach * (0.25 + 0.2 * layer) * open + reach * 0.9 * out
 			var c := ground(feet, Vector2.from_angle(ang) * dist)
-			on_floor(c)
 			var size := reach * PETAL * (1.0 - 0.25 * layer) * open
-			v._inked(lune(Vector2.ZERO, size, Vector2.from_angle(ang), 0.42), Color(colors[layer], al * (1.0 - out * 0.7)), 2.5)
-			upright()
+			var d := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
+			solid_blade(feet + d * dist * 0.3, c + Vector2(0, -size * 0.3 * (1.0 - out)), size * 0.9, colors[layer], al * (1.0 - out * 0.7))
 
 
 # --- The arms (Thousand Palms) ---
@@ -242,10 +225,10 @@ func _arms(run: Dictionary, feet: Vector2, al: float) -> void:
 		var wave := sin(tick() * 0.3 + k) * 0.06
 		var dir := Vector2.from_angle(ang + wave)
 		var hand := root + dir * length
-		band_line(root + dir * 14.0, hand - dir * 12.0, Color(colors[0], al), 5.0 * g, 3.0, 0.85)
+		solid_blade(root + dir * 14.0, hand - dir * 12.0, 10.0 * g, colors[0], al)
 		palm(hand, 32.0 * g * open, dir, colors[1] if k % 2 == 0 else colors[0], al)
 		if since_active(run) >= 0 and k % 2 == 0:
-			v._draw_flame(hand - Vector2(0, 8.0), 20.0 * g, colors, al, int(run.seed) + k)
+			flame(hand - Vector2(0, 8.0), 20.0 * g, colors, al, int(run.seed) + k)
 
 
 # --- The wheel (Samsara) ---
@@ -269,15 +252,11 @@ func _wheel_floor(run: Dictionary, feet: Vector2, al: float, lay: float) -> void
 
 ## A spoked wheel round `c`: a rim, spokes, a hub; `squash` flattens it onto the floor.
 func _wheel(c: Vector2, r: float, squash: float, turn: float, colors: Array, al: float) -> void:
-	v.draw_set_transform(c, 0.0, Vector2(1.0, squash))
-	v._arc(Vector2.ZERO, r, 0.0, TAU, 24, Color(style().ink, 0.8 * al), 12.0)
-	v._arc(Vector2.ZERO, r, 0.0, TAU, 24, Color(colors[0], al), 7.0)
-	v._arc(Vector2.ZERO, r * 0.82, 0.0, TAU, 24, Color(colors[1], 0.8 * al), 2.0)
+	# A wheel standing up (or laid flat): a torus rim, blade spokes, a hub ball and knobs on the rim.
+	solid_loop(c, r, r * squash, 0.0, 9.0, colors[0], al)
 	for k in SPOKES:
 		var dir := Vector2.from_angle(turn + TAU * k / SPOKES)
-		v.draw_line(dir * r * 0.18, dir * r * 0.95, Color(style().ink, 0.8 * al), 7.0)
-		v.draw_line(dir * r * 0.18, dir * r * 0.95, Color(colors[0], al), 3.5)
-		v._facet(dir * r, r * 0.08, Color(colors[1], al))
-	v._facet(Vector2.ZERO, r * 0.2, Color(style().ink, 0.85 * al))
-	v._facet(Vector2.ZERO, r * 0.14, Color(colors[0], al))
-	v.draw_set_transform(Vector2.ZERO)
+		var q := Vector2(dir.x, dir.y * squash)
+		solid_blade(c + q * r * 0.18, c + q * r * 0.95, 7.0, colors[0], al)
+		solid_ball(c + q * r, maxf(r * 0.08, 3.0), colors[1], al, false)
+	solid_ball(c, r * 0.18, colors[0].darkened(0.15), al)

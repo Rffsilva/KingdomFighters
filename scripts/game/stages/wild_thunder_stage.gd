@@ -14,6 +14,16 @@ const RING_HEIGHT := 92.0
 const DRUM := 17.0
 ## Bolts a drum throws down on the strike, ticks one lives.
 const BOLT_TICKS := 10
+## Drum look: lightening toward white, halo size (x drum) and alpha; bolt glow / mid / core widths, flash pool and flash ball (px).
+const DRUM_BRIGHT := 0.35
+const DRUM_HALO := 1.9
+const DRUM_HALO_ALPHA := 0.28
+const BOLT_GLOW_ALPHA := 0.5
+const BOLT_GLOW_W := 16.0
+const BOLT_MID_W := 8.0
+const BOLT_CORE_W := 3.5
+const BOLT_POOL := 34.0
+const BOLT_FLASH := 9.0
 ## The mantra: glyphs on the ring, its radius (px), the cloud's height and puffs, the bolt's width.
 const GLYPHS := 10
 const MANTRA_R := 80.0
@@ -62,7 +72,8 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	var close := ease_out(startup_share(run))
 	var r := MANTRA_R * g * (1.5 - 0.5 * close)
 	wash(spot, r, Color(colors[0], 0.2 * al))
-	floor_ring(spot, r, Color(colors[0], al), 4.0)
+	floor_plate(spot, r, r * ArenaView.Y_SCALE, 3.0, Color(colors[0].darkened(0.3), 0.6), al)
+	floor_wave(spot, r, 6.0, 3.0, colors[0], al)
 	floor_ring(spot, r * 0.62, Color(colors[1], 0.8 * al), 2.0)
 	for k in GLYPHS:
 		var ang := TAU * k / GLYPHS + tick() * 0.04
@@ -91,23 +102,31 @@ func _drums(run: Dictionary, feet: Vector2, al: float) -> void:
 	var c := feet - Vector2(0, RING_HEIGHT * g * (0.4 + 0.6 * rise))
 	var since := since_active(run) if int(run.ended) < 0 else 99
 	# The ring the drums hang on, standing behind the head (its lower half hidden behind the body by its height).
-	v._arc(c, RING_R * g * rise, 0.0, TAU, 24, Color(style().ink, 0.7 * al), 9.0)
-	v._arc(c, RING_R * g * rise, 0.0, TAU, 24, Color(colors[0], 0.9 * al), 4.0)
+	solid_loop(c, RING_R * g * rise, RING_R * g * rise * 0.6, 0.0, 8.0, colors[0], al)
 	for k in DRUMS:
 		var ang := TAU * k / DRUMS - PI * 0.5 + tick() * 0.01
 		var d := c + Vector2.from_angle(ang) * RING_R * g * rise
 		var s := DRUM * g * rise
-		# A drum seen from the front: a skin, a rim, a pale three-comma mark.
-		v._facet(d, s + 3.0, Color(style().ink, al))
-		v._facet(d, s, Color(style().wood.lerp(colors[0], 0.3), al))
-		v._facet(d, s * 0.68, Color(colors[1], al))
+		# A drum: a glowing blue barrel (halo behind it, lit skin, a bright head), three sparks on it.
+		var skin: Color = colors[0].lerp(Color.WHITE, DRUM_BRIGHT)
+		var charge := 1.0 if since >= 0 else 0.5 + 0.5 * rise
+		v.draw_circle(d, s * DRUM_HALO, Color(colors[0], DRUM_HALO_ALPHA * al * charge))
+		v.draw_circle(d, s * DRUM_HALO * 0.6, Color(colors[1], DRUM_HALO_ALPHA * al * charge))
+		drop_shadow(Vector2(d.x, feet.y), RING_HEIGHT * g, s * 1.1, al * 0.6)
+		var dprof := [Vector2(s * 0.85, 0.0), Vector2(s, s * 0.18), Vector2(s, s * 0.6), Vector2(s * 0.85, s * 0.8)]
+		solid_lathe(d + Vector2(0, s * 0.4), dprof, skin, al, Vector2.ZERO, 0.25, false, true)
+		v.draw_arc(d + Vector2(0, -s * 0.4), s * 0.85, 0.0, TAU, 14, Color(colors[1], 0.9 * al), 2.0)
 		for n in 3:
-			var at := d + Vector2.from_angle(TAU * n / 3.0 + tick() * 0.1) * s * 0.3
-			v._facet(at, s * 0.14, Color(colors[0], al))
+			var at := d + Vector2(0, -s * 0.4) + Vector2.from_angle(TAU * n / 3.0 + tick() * 0.1) * Vector2(s * 0.4, s * 0.2)
+			solid_ball(at, maxf(s * 0.2, 2.5), Color.WHITE, al, false)
 		if since >= 0 and since < BOLT_TICKS:
 			var spot := ground(feet, Vector2.from_angle(TAU * k / DRUMS + 0.2) * float(run.reach) * 0.9)
-			bolt(d, spot, Color(colors[1], al), 4.0, tick() + k)
-			bolt(d, spot, Color(colors[0], 0.6 * al), 8.0, tick() + k + 11)
+			var seed := tick() + k
+			bolt(d, spot, Color(colors[0], BOLT_GLOW_ALPHA * al), BOLT_GLOW_W, seed + 11)
+			bolt(d, spot, Color(colors[0].lerp(Color.WHITE, 0.4), al), BOLT_MID_W, seed)
+			bolt(d, spot, Color(Color.WHITE, al), BOLT_CORE_W, seed)
+			light_pool(spot, BOLT_POOL * g, colors[1], al)
+			v.draw_circle(spot - Vector2(0, 4.0), BOLT_FLASH * g, Color(Color.WHITE, 0.7 * al))
 	if since >= BOLT_TICKS:
 		# Sparks crawling round the halo.
 		for n in count(4):
@@ -127,8 +146,8 @@ func _storm(run: Dictionary, al: float) -> void:
 	for n in count(CLOUD_PUFFS):
 		var ang := TAU * n / CLOUD_PUFFS
 		var pc := top + Vector2(cos(ang) * 70.0 * g * gather, sin(ang) * 22.0 * g * gather)
-		v._facet(pc, 26.0 * g * gather + 3.0, Color(style().ink, 0.75 * fade))
-		v._facet(pc, 26.0 * g * gather, Color(style().stone_light.lerp(colors[0], 0.25), fade))
+		drop_shadow(Vector2(pc.x, spot.y), CLOUD_HEIGHT * g, 22.0 * g * gather, fade * 0.5)
+		solid_ball(pc, 26.0 * g * gather, style().stone_light.lerp(colors[0], 0.25), 0.95 * fade)
 	if int(run.ended) < 0 and since >= -3 and since < 10:
 		var u := clampf(float(since + 3) / 13.0, 0.0, 1.0)
 		var w := BOLT_W * g * (1.0 - u * 0.6)
@@ -146,8 +165,8 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 		_drums(run, feet, al)
 		for k in DRUMS:
 			var spot := ground(feet, Vector2.from_angle(TAU * k / DRUMS + 0.2) * float(run.reach) * 0.9)
-			v.draw_colored_polygon(ellipse_pts(spot, 14.0 * g, 10), Color(style().ink, 0.4 * al))
+			floor_pit(spot, 14.0 * g, 14.0 * g * ArenaView.Y_SCALE, 4.0, style().ink, 0.8 * al)
 		return
 	var spot: Vector2 = run.get("spot", to_screen(run.origin))
-	v.draw_colored_polygon(ellipse_pts(spot, MANTRA_R * 0.6 * g), Color(style().ink, 0.3 * al))
-	floor_ring(spot, MANTRA_R * g, Color(colors[0].darkened(0.4), 0.6 * al), 3.0)
+	floor_pit(spot, MANTRA_R * 0.6 * g, MANTRA_R * 0.6 * g * ArenaView.Y_SCALE, 5.0, style().ink, 0.8 * al)
+	floor_wave(spot, MANTRA_R * g, 6.0, 3.0, colors[0].darkened(0.4), 0.8 * al)

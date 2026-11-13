@@ -10,6 +10,8 @@ const AFTER_TICKS := 150
 const FIST := 170.0
 const FIST_FROM := 340.0
 const FIST_AHEAD := 96.0
+## How deep the crater is (px).
+const CRATER_DEPTH := 12.0
 ## The war cry: rings off the head and their spacing.
 const CRY_RINGS := 3
 const CRY_GAP := 22.0
@@ -73,7 +75,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 			var head := to_screen(me.pos) - Vector2(0, head_top(me))
 			for k in CRY_RINGS:
 				var r := fmod(float(at) * 3.0 + k * CRY_GAP, CRY_GAP * CRY_RINGS) + 12.0
-				arc(head, r, -PI * 0.85, -PI * 0.15, Color(style().bone, al * (1.0 - r / (CRY_GAP * CRY_RINGS + 12.0))), 4.0)
+				solid_loop(head, r, r * ArenaView.Y_SCALE, 0.0, 4.0, style().bone, al * (1.0 - r / (CRY_GAP * CRY_RINGS + 12.0)))
 	var h: float
 	var fade := 1.0
 	if at < a.startup:
@@ -82,7 +84,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 		h = 0.0
 		fade = clampf(1.0 - float(since_active(run) - 10) / 12.0, 0.0, 1.0)
 	var near := 1.0 - h / FIST_FROM
-	shadow(land, FIST * 0.42 * (0.3 + 0.7 * near), al * (0.3 + 0.7 * near))
+	drop_shadow(land, h + FIST * 0.3 * sz, FIST * 1.15, al * (0.3 + 0.7 * near))
 	if h > 2.0:
 		speed_lines(land - Vector2(0, h + FIST * 0.6), Vector2.DOWN, 6, 80.0, FIST * 0.9, al, [style().grace, style().grace_pale], 7)
 	fist_front(land - Vector2(0, h + FIST * 0.3 * sz), FIST * sz, style().grace, al * fade)
@@ -98,7 +100,7 @@ func _rays(run: Dictionary, land: Vector2, al: float, grow: float) -> void:
 		var d := dir.rotated((float(k) / (RAYS - 1) - 0.5) * RAY_FAN * 2.0)
 		var o := d.orthogonal()
 		var len := reach * RAY_LEN * grow * (0.7 + 0.3 * noise(k, 5))
-		floor_poly(land, PackedVector2Array([o * 8.0, d * len, -o * 8.0]), Color(style().grace, 0.75 * al), INK_FINE)
+		floor_crack(PackedVector2Array([ground(land, d * len * 0.1), ground(land, d * len * 0.5 + o * 6.0), ground(land, d * len)]), 14.0, 5.0, style().grace, al * 0.8, 0.8)
 
 
 ## The wedge of force: a gold chevron racing ahead along the floor.
@@ -117,15 +119,10 @@ func _wedge(run: Dictionary, land: Vector2, al: float) -> void:
 
 ## The god's knuckles pressed into the floor.
 func _crater(c: Vector2, al: float) -> void:
-	var flat := PackedVector2Array()
-	for k in 14:
-		var ang := TAU * k / 14.0
-		flat.append(Vector2(cos(ang) * FIST * 0.55, sin(ang) * FIST * 0.38))
-	floor_poly(c, flat, Color(style().void_color, 0.75 * al), INK)
+	floor_pit(c, FIST * 0.55, FIST * 0.38, CRATER_DEPTH, style().void_color.lerp(style().grace_dark, 0.2), al)
 	for k in 4:
 		var x := -FIST * 0.33 + FIST * 0.22 * k
-		floor_poly(c, PackedVector2Array([Vector2(x - FIST * 0.08, -FIST * 0.16), Vector2(x + FIST * 0.08, -FIST * 0.16),
-			Vector2(x + FIST * 0.08, FIST * 0.12), Vector2(x - FIST * 0.08, FIST * 0.12)]), Color(style().grace_dark, 0.8 * al), INK_FINE)
+		floor_pit(c + Vector2(x, -FIST * 0.03), FIST * 0.08, FIST * 0.1, CRATER_DEPTH * 0.5, style().grace_dark, al)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:

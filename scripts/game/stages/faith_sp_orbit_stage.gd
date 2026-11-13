@@ -15,6 +15,8 @@ const TRACK_ALPHA := 0.85
 const FLAME_HEIGHT := 45.0
 const HALO_SIZE := 21.0
 const LANTERN := 24.0
+## The drop shadow's width under what floats.
+const DROP_SIZE := 18.0
 const LANTERN_HANG := 20.0
 const FEATHER := 81.0
 const BACK_DIM := 0.65
@@ -53,20 +55,26 @@ func floor_layer(run: Dictionary, al: float) -> void:
 	if live.is_empty():
 		if not ended(run) and since_peak(run) < 0:
 			var g := gather(run)
-			floor_arc(c, r * g, 0.0, TAU, Color(colors[1], 0.5 * al * g), 2.0, 2.0)
+			floor_ring(c, r * g, colors, al * g * 0.6, 2.5)
 		return
-	floor_arc(c, r, 0.0, TAU, Color(colors[0], TRACK_ALPHA * al), 2.5)
+	floor_ring(c, r, colors, al * TRACK_ALPHA * 2.0, 2.5)
 	if form == &"lanterns":
 		for n in 8:
 			var ang := tick() * VERSE_TICKS * TAU + TAU * n / 8.0
-			floor_arc(c, r * 1.25, ang, ang + 0.3, Color(colors[1], 0.8 * al), 3.0)
+			var dash := PackedVector2Array()
+			for q in 5:
+				dash.append(ground(c, Vector2.from_angle(ang + 0.3 * q / 4.0) * r * 1.25))
+			floor_crack(dash, 4.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), al, 0.6)
 	for p in live:
 		var at := to_screen((p as ProjectileState).pos)
-		shadow(at, 9.0, al * 0.8)
+		if form == &"flames" or form == &"wheel":
+			shadow(at, 9.0, al * 0.8)
+		else:
+			drop_shadow(at, FLY_HEIGHT, DROP_SIZE, al)
 		if form == &"wheel":
-			band_line(c, at, Color(colors[0], SPOKES_ALPHA * al), 3.0, 2.0, 0.4)
+			floor_crack(PackedVector2Array([c, at]), 4.0, FLOOR_POLY_RISE, Color(colors[0], 1.0), SPOKES_ALPHA * al, 0.6)
 	if form == &"wheel":
-		floor_arc(c, r * 0.3, 0.0, TAU, Color(colors[1], 0.8 * al), 3.0)
+		floor_ring(c, r * 0.3, colors, al * 0.8, 3.0)
 
 
 func sky_layer(run: Dictionary, al: float) -> void:
@@ -84,13 +92,15 @@ func sky_layer(run: Dictionary, al: float) -> void:
 			&"flames":
 				tongue(foot - Vector2(0, 2), FLAME_HEIGHT, 18.0, colors, a, k)
 			&"halos":
-				v._facet(at, 4.0, Color(colors[1], a))
+				solid_ball(at, 4.0, Color(colors[1], 1.0), a)
 				halo(at - Vector2(0, 9.0), HALO_SIZE, colors, a, 0.4, 3.0)
 			&"lanterns":
-				band_line(at - Vector2(0, LANTERN_HANG), at - Vector2(0, LANTERN * 0.6), Color(colors[1], 0.7 * a), 1.5, 1.0, 0.4)
-				inked(PackedVector2Array([at + Vector2(-LANTERN * 0.5, -LANTERN * 0.5), at + Vector2(LANTERN * 0.5, -LANTERN * 0.5),
-					at + Vector2(LANTERN * 0.4, LANTERN * 0.6), at + Vector2(-LANTERN * 0.4, LANTERN * 0.6)]), Color(colors[0], a), 2.5)
-				v._facet(at + Vector2(0, LANTERN * 0.05), LANTERN * 0.3, Color(colors[1], a))
+				var lamp := at + Vector2(0, LANTERN * 0.6)
+				solid_post(lamp - Vector2(0, LANTERN * 1.1), LANTERN_HANG, 2.5, Color(colors[1], 1.0), a * 0.8)
+				solid_lathe(lamp, [Vector2(LANTERN * 0.42, 0.0), Vector2(LANTERN * 0.55, LANTERN * 0.55), Vector2(LANTERN * 0.4, LANTERN * 1.1)],
+					Color(colors[0], 1.0), a, Vector2.ZERO, 0.0, false, true)
+				solid_cone(lamp - Vector2(0, LANTERN * 1.1), LANTERN * 0.4, LANTERN * 0.9, Color(colors[1], 1.0).lerp(style().ink, 0.3), a)
+				v._facet(lamp - Vector2(0, LANTERN * 0.5), LANTERN * 0.26, Color(colors[1], a))
 			&"feathers":
 				var ang := tangent.angle() + (0.0 if tangent.x >= 0.0 else 0.0)
 				feather(at - tangent * FEATHER * 0.5, FEATHER, ang, colors, a)

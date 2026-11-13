@@ -62,12 +62,12 @@ func floor_layer(run: Dictionary, al: float) -> void:
 		return
 	var g := gather(run)
 	if since_peak(run) < 0:
-		floor_arc(feet_of(run), 24.0 * g, 0.0, TAU, Color(colors[1], 0.6 * al * g), 2.0, 2.0)
+		floor_ring(feet_of(run), 24.0 * g, colors, al * g * 0.7, 2.5)
 		return
 	var pts := PackedVector2Array()
 	for n in MARKS * 2 + 1:
 		pts.append(_along(run, float(n) / (MARKS * 2)))
-	band_polyline(pts, Color(colors[0], 0.35 * al * live), PATH_WIDTH, 3.0, 0.3)
+	floor_crack(pts, PATH_WIDTH, FLOOR_POLY_RISE, Color(colors[0], 1.0), 0.5 * al * live, 1.0)
 	for n in MARKS:
 		var at := _along(run, (n + 0.5) / MARKS)
 		floor_oval(at, 6.0, colors, al * live * 0.8)
@@ -91,9 +91,9 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 				var at := _along(run, (n + 0.5) / MARKS)
 				stand(at, func():
 					shadow(at, 8.0, a)
-					v._facet(at - Vector2(0, CENSER * 0.5), CENSER * 0.7, Color(ArenaView.STYLE.ink, 0.9 * a))
-					v._facet(at - Vector2(0, CENSER * 0.5), CENSER * 0.5, Color(colors[0], a))
-					v._facet(at - Vector2(0, CENSER * 0.6), CENSER * 0.2, Color(colors[1], a))
+					solid_lathe(at, [Vector2(CENSER * 0.3, 0.0), Vector2(CENSER * 0.6, CENSER * 0.4), Vector2(CENSER * 0.75, CENSER * 0.95)],
+						Color(colors[0], 1.0), a, Vector2.ZERO, 0.0, true, false)
+					solid_ball(at - Vector2(0, CENSER * 0.85), CENSER * 0.3, Color(colors[1], 1.0), a)
 					wisp(at - Vector2(0, CENSER), WISP_HEIGHT * (0.7 + 0.5 * noise(n, seed)), colors, a, n))
 		&"wings":
 			for n in FEATHERS:
@@ -102,6 +102,7 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 				var fall := fmod(float(tick() - int(run.start)) * 0.02 + noise(n, seed), 1.0)
 				var p := at - Vector2(0, 30.0 * (1.0 - fall))
 				stand(at, func():
+					drop_shadow(at, 30.0 * (1.0 - fall) + 4.0, 12.0, a)
 					feather(p, FEATHER_LENGTH, -PI * 0.5 + (noise(n, seed + 3) - 0.5) * 2.0, colors, a * (0.5 + 0.5 * fall)))
 		&"charge":
 			for n in TRAIL_FLAMES:
@@ -124,7 +125,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	match form:
 		&"wings":
 			for side in [-1.0, 1.0]:
-				wing(c - Vector2(0, 52.0), side, WING_SPAN, open, 0.15 * sin(tick() * 0.5), colors, a, 6)
+				wing(c - Vector2(0, 52.0), side, WING_SPAN, open, 0.15 * sin(tick() * 0.5), colors, a, 6, screen_dir(int(run.facing)))
 		&"charge":
 			for n in WREATH:
 				var ang := tick() * 0.3 + TAU * n / WREATH

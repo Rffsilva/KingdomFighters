@@ -106,7 +106,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 			var a: ActionData = run.head
 			if age >= 0 and a.heal_radius > 0:
 				var u := clampf(float(age) / 30.0, 0.0, 1.0)
-				floor_arc(c, float(a.heal_radius) * ease_out(u), 0.0, TAU, Color(colors[1], al * (1.0 - u)), 4.0)
+				floor_wave(c, float(a.heal_radius) * ease_out(u), 7.0, 6.0, Color(colors[1], 1.0), al * (1.0 - u))
 		&"bell":
 			var active := (run.head as ActionData).active
 			if age >= 0 and age < active:
@@ -171,85 +171,51 @@ func sky_layer(run: Dictionary, al: float) -> void:
 			var rise := ease_out(float(age + 1) / 30.0) if age >= 0 else 0.0
 			var at := c - Vector2(0, 50.0 + ANKH_RISE * rise)
 			for side in [-1.0, 1.0]:
-				wing(at - Vector2(0, ANKH_HEIGHT * 0.25), side, 80.0, rise, 0.3, colors, al * up)
-			_ankh(at, ANKH_HEIGHT * (0.5 + 0.5 * gather(run)), colors, al * up)
+				wing(at - Vector2(0, ANKH_HEIGHT * 0.25), side, 80.0, rise, 0.3, colors, al * up, WING_FEATHERS, screen_dir(int(run.facing)))
+			ankh(at, ANKH_HEIGHT * (0.5 + 0.5 * gather(run)), colors, al * up, c)
 		&"bell":
 			var swing := BELL_SWING * sin(run_tick(run) * TAU / maxf(_every(run) * 2.0, 1.0)) if age >= 0 else 0.0
+			drop_shadow(c, SKY_HEIGHT, BELL_SIZE * 1.4, al * up)
 			_bell(sky, swing, colors, al * up)
-			var active := (run.head as ActionData).active
-			if age >= 0 and age < active:
-				var u := float(age % _every(run)) / TOLL_TICKS
-				if u < 1.0:
-					for n in 2:
-						v._arc(sky + Vector2(0, BELL_SIZE * 0.4), BELL_SIZE * (0.8 + 0.6 * u + 0.3 * n), 0.3, PI - 0.3, 16,
-							Color(colors[1], al * (1.0 - u)), 3.0)
 		&"book":
-			_book(sky - Vector2(0, 30), colors, al * up)
+			drop_shadow(c, SKY_HEIGHT, BOOK_SIZE * 1.2, al * up)
+			_book(sky - Vector2(0, 30), colors, al * up, c)
 
 
-## An arm of light reaching down out of the cloud: forearm, palm, fingers pointing down (open at the peak).
+## An arm of light reaching down out of the cloud: a forearm (a lit pillar), a box palm and blade fingers pointing
+## down (open at the peak).
 func _reaching_hand(from: Vector2, to: Vector2, reach: float, open: bool, colors: Array, al: float) -> void:
 	var wrist := from.lerp(to, reach)
 	var w := ARM_WIDTH
-	inked(PackedVector2Array([from + Vector2(-w * 0.6, 0), from + Vector2(w * 0.6, 0), wrist + Vector2(w * 0.5, 0),
-		wrist + Vector2(-w * 0.5, 0)]), Color(colors[0], 0.85 * al), 3.0)
+	var col := Color(colors[0], 1.0)
+	if wrist.y - from.y > 2.0:
+		var arm := PackedVector2Array([Vector2(wrist.x - w, from.y), Vector2(wrist.x + w, from.y), Vector2(wrist.x + w, wrist.y), Vector2(wrist.x - w, wrist.y)])
+		thick(arm, side_vec(w * 0.8), col, al, 2.0, true)
+		thick(PackedVector2Array([arm[0], Vector2(wrist.x - w * 0.1, from.y), Vector2(wrist.x - w * 0.1, wrist.y), arm[3]]), Vector2.ZERO, lit_tone(col), al, 0.0, false)
+		thick(PackedVector2Array([Vector2(wrist.x - w * 1.2, wrist.y - w), Vector2(wrist.x + w * 1.2, wrist.y - w), Vector2(wrist.x + w * 1.2, wrist.y - w * 0.2), Vector2(wrist.x - w * 1.2, wrist.y - w * 0.2)]),
+			side_vec(w * 0.8), Color(colors[1], 1.0), al, 2.0, false)
 	var s := HAND_SIZE
 	var palm := wrist + Vector2(0, s * 0.35)
-	inked(PackedVector2Array([wrist + Vector2(-s * 0.32, 0), wrist + Vector2(s * 0.32, 0), palm + Vector2(s * 0.36, s * 0.1),
-		palm + Vector2(-s * 0.36, s * 0.1)]), Color(colors[0], al), 3.0)
+	solid_box(palm + Vector2(0, s * 0.2), s * 0.72, s * 0.42, s * 0.34, col, al)
 	var spread := 0.35 if open else 0.08
 	for k in 4:
 		var ang := PI * 0.5 + (k - 1.5) * spread
-		var base := palm + Vector2((k - 1.5) * s * 0.18, s * 0.08)
+		var base := palm + Vector2((k - 1.5) * s * 0.18, s * 0.12)
 		var tip := base + Vector2.from_angle(ang) * s * (0.42 if k == 1 or k == 2 else 0.34)
-		band_line(base, tip, Color(colors[0], al), s * 0.13)
-		v.draw_line(base, tip, Color(colors[1], al), s * 0.05)
-	band_line(palm + Vector2(-s * 0.36, -s * 0.15), palm + Vector2(-s * (0.6 if open else 0.45), s * 0.1), Color(colors[0], al), s * 0.13)
-	v._facet(palm, s * 0.12, Color(colors[1], al))
+		solid_blade(base, tip, s * 0.14, col, al)
+	solid_blade(palm + Vector2(-s * 0.34, -s * 0.05), palm + Vector2(-s * (0.6 if open else 0.45), s * 0.12), s * 0.14, col, al)
+	solid_ball(palm - Vector2(0, s * 0.1), s * 0.12, Color(colors[1], 1.0), al)
 
 
-## An ankh: a loop over a T, inked.
-func _ankh(c: Vector2, h: float, colors: Array, al: float) -> void:
-	var w := h * 0.12
-	var bar := c - Vector2(0, h * 0.1)
-	inked(PackedVector2Array([bar + Vector2(-w * 0.8, 0), bar + Vector2(w * 0.8, 0), c + Vector2(w, h * 0.5),
-		c + Vector2(-w, h * 0.5)]), Color(colors[0], al), 3.0)
-	inked(PackedVector2Array([bar + Vector2(-h * 0.32, -w), bar + Vector2(h * 0.32, -w), bar + Vector2(h * 0.32, w),
-		bar + Vector2(-h * 0.32, w)]), Color(colors[0], al), 3.0)
-	var loop := bar - Vector2(0, h * 0.22)
-	v.draw_set_transform(loop, 0.0, Vector2(0.75, 1.0))
-	v._arc(Vector2.ZERO, h * 0.2, 0.0, TAU, 20, Color(ArenaView.STYLE.ink, 0.85 * al), w * 2.0 + 4.0)
-	v._arc(Vector2.ZERO, h * 0.2, 0.0, TAU, 20, Color(colors[0], al), w * 2.0)
-	v._arc(Vector2.ZERO, h * 0.2, 0.0, TAU, 20, Color(colors[1], al), w * 0.6)
-	v.draw_set_transform(Vector2.ZERO)
-
-
-## A great bell hanging from a yoke, swung by `swing` radians.
+## A great bell hanging from a yoke (a box beam on two posts), swung by `swing` radians.
 func _bell(top: Vector2, swing: float, colors: Array, al: float) -> void:
 	var s := BELL_SIZE
-	band_line(top + Vector2(-s * 0.7, -s * 0.15), top + Vector2(s * 0.7, -s * 0.15), Color(ArenaView.STYLE.wood_light, al), 8.0)
-	var pts := PackedVector2Array()
-	var shape := [Vector2(-0.18, 0), Vector2(0.18, 0), Vector2(0.3, 0.2), Vector2(0.36, 0.6), Vector2(0.5, 0.85),
-		Vector2(-0.5, 0.85), Vector2(-0.36, 0.6), Vector2(-0.3, 0.2)]
-	for p in shape:
-		pts.append(top + ((p as Vector2) * s).rotated(swing))
-	inked(pts, Color(colors[0], al), 4.0)
-	band_line(top + (Vector2(-0.42, 0.72) * s).rotated(swing), top + (Vector2(0.42, 0.72) * s).rotated(swing), Color(colors[1], al), 3.0, 0.0)
-	v._facet(top + (Vector2(0, 0.95) * s).rotated(swing * 1.6), s * 0.1, Color(colors[1], al))
+	solid_box(top + Vector2(0, -s * 0.15), s * 1.4, 9.0, 9.0, Color(ArenaView.STYLE.wood_light, 1.0), al)
+	bell(top - Vector2(0, s * 0.05), s * 0.95, colors, al, swing)
 
 
-## An open book with turning pages.
-func _book(c: Vector2, colors: Array, al: float) -> void:
+## An open book (`book`) over a turning sun.
+func _book(c: Vector2, colors: Array, al: float, ground_at: Vector2) -> void:
 	var s := BOOK_SIZE
-	var bone := ArenaView.STYLE.bone
-	for side in [-1.0, 1.0]:
-		inked(PackedVector2Array([c, c + Vector2(side * s, -s * 0.12), c + Vector2(side * s, s * 0.5), c + Vector2(0, s * 0.62)]),
-			Color(bone, al), 3.0)
-		for n in 4:
-			var y := s * (0.05 + 0.12 * n)
-			v.draw_line(c + Vector2(side * s * 0.15, y), c + Vector2(side * s * 0.85, y - s * 0.1), Color(colors[0], al), 2.0)
-	var turn := fmod(tick() * 0.04, 1.0)
-	var x := cos(turn * PI) * s
-	inked(PackedVector2Array([c, c + Vector2(x, -s * 0.12 - sin(turn * PI) * s * 0.3), c + Vector2(x, s * 0.5 - sin(turn * PI) * s * 0.3),
-		c + Vector2(0, s * 0.62)]), Color(colors[1], al), 2.0)
-	sun(c - Vector2(0, s * 0.4), s * 0.16, 10, 1.9, colors, al, tick() * 0.02)
+	book(c, s * 2.0, colors, al, 1.0, ground_at)
+	sun(c - Vector2(0, s * 0.5), s * 0.16, 10, 1.9, colors, al, tick() * 0.02)

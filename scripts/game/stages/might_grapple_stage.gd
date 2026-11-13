@@ -31,9 +31,13 @@ const CLAW_HOLD := 16
 const WEIGHT := 100.0
 const WEIGHT_FROM := 300.0
 const WEIGHT_STAY := 14
+## How deep the weight's dent is (px).
+const DENT_DEPTH := 6.0
 ## The chain's links and their size.
 const LINKS := 9
 const LINK := 9.0
+## How far the chain sags between the hand and the prey (px).
+const CHAIN_SAG := 14.0
 ## The light column: width, height. The mushroom: stem height, cap width, ticks it rises.
 const COLUMN_W := 46.0
 const COLUMN_H := 330.0
@@ -95,10 +99,7 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	match run.v:
 		&"ton":
-			var flat := PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)])
-			for k in 4:
-				flat[k] *= WEIGHT * 0.5
-			floor_poly(at, flat, Color(style().ink, 0.5 * al), 3.0)
+			floor_pit(at, WEIGHT * 0.5, WEIGHT * 0.5 * ArenaView.Y_SCALE, DENT_DEPTH, style().ink, al)
 			for k in 4:
 				var dir := Vector2.from_angle(PI * 0.25 + PI * 0.5 * k)
 				crack(at, dir * WEIGHT * 0.6, dir, 60.0, 3.0, colors, al * 0.8, int(run.seed) + k, 1.0, false)
@@ -110,11 +111,11 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 				crack(feet, dir * 30.0, dir, maxf(float(run.reach), 80.0), 3.0, colors, al * 0.7, int(run.seed) + k, 1.0, false)
 		&"swing":
 			var feet := to_screen(run.pos)
-			v.draw_set_transform(feet, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
 			for k in 3:
-				v._arc(Vector2.ZERO, maxf(float(run.reach), 80.0) * (0.55 + 0.2 * k), k * 1.7, k * 1.7 + 3.4, 24,
-					Color(style().ink, 0.35 * al), 6.0)
-			v.draw_set_transform(Vector2.ZERO)
+				var scuff := PackedVector2Array()
+				for n in 13:
+					scuff.append(ground(feet, Vector2.from_angle(k * 1.7 + 3.4 * n / 12.0) * maxf(float(run.reach), 80.0) * (0.55 + 0.2 * k)))
+				floor_crack(scuff, 6.0, 3.0, style().ink, al * 0.6, 0.0)
 
 
 # --- Rage Grab ---
@@ -138,41 +139,36 @@ func _claw_at(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> voi
 		foot = foot.lerp(prey_feet(run, CLAW_AHEAD), 0.6)
 		hold = clampf(1.0 - float(tick() - int(run.hit_tick) - CLAW_HOLD) / 8.0, 0.0, 1.0)
 	var size := CLAW * size_of(run)
-	shadow(foot, size * 0.4, al * hold)
+	drop_shadow(foot, CLAW_LIFT, size * 0.7, al * hold)
 	_claw(foot - Vector2(0, CLAW_LIFT), size, dir, open * (1.0 - shut), al * hold, run.colors)
 
 
-## A clawed hand: a red palm and four bone talons spreading by `open`, curling shut as it falls to 0.
+## A clawed hand as a solid: a forearm back toward the caster, a block palm, four bone talons of two blade segments
+## spreading by `open` (curling shut as it falls to 0), and a thumb.
 func _claw(c: Vector2, size: float, dir: Vector2, open: float, al: float, colors: Array) -> void:
 	if al <= 0.01:
 		return
 	var st := style()
 	var f := dir.normalized()
 	var s := f.orthogonal()
-	var palm := PackedVector2Array()
-	for k in 10:
-		var ang := TAU * k / 10.0
-		palm.append(c + f * cos(ang) * size * 0.3 + s * sin(ang) * size * 0.27)
-	# The forearm back toward the caster.
-	inked(PackedVector2Array([c - f * size * 0.1 + s * size * 0.17, c - f * size * 0.62 + s * size * 0.13,
-		c - f * size * 0.62 - s * size * 0.13, c - f * size * 0.1 - s * size * 0.17]), Color(st.health.darkened(0.35), al), INK)
+	var skin := st.health.lerp(colors[0], 0.25)
+	thick(PackedVector2Array([c - f * size * 0.1 + s * size * 0.17, c - f * size * 0.62 + s * size * 0.13,
+		c - f * size * 0.62 - s * size * 0.13, c - f * size * 0.1 - s * size * 0.17]), side_vec(size * 0.1), st.health.darkened(0.35), al, INK)
+	solid_box(c + Vector2(0, size * 0.1), size * 0.6, size * 0.5, size * 0.2, skin, al, Vector2(f.x, f.y / ArenaView.Y_SCALE).angle())
 	for j in 4:
 		var q := float(j) - 1.5
-		var base := c + f * size * 0.2 + s * q * size * 0.17
+		var base := c + f * size * 0.2 + s * q * size * 0.17 - Vector2(0, size * 0.08)
 		var fdir := f.rotated(q * 0.32 * (0.3 + open))
 		var mid := base + fdir * size * (0.25 + 0.2 * open)
 		var bend := -q * 0.25 + (1.0 - open) * 1.5 * (1.0 if q >= 0.0 else -1.0) * 0.6
 		var tip := mid + fdir.rotated(bend + (1.0 - open) * 1.2) * size * 0.32
-		var w := size * 0.085
-		var o := fdir.orthogonal()
-		var talon := PackedVector2Array([base + o * w, mid + o * w * 0.8, tip, mid - o * w * 0.8, base - o * w])
-		inked(talon, Color(st.bone.lerp(colors[1], 0.3), al), INK)
-	var thumb_base := c + s * size * 0.26
+		var w := size * 0.12
+		var bone := st.bone.lerp(colors[1], 0.3)
+		solid_blade(base, mid, w, bone, al)
+		solid_blade(mid, tip, w * 0.8, bone, al)
+	var thumb_base := c + s * size * 0.26 - Vector2(0, size * 0.08)
 	var thumb_tip := thumb_base + (f * 0.6 + s * 0.6 * (0.3 + open)).normalized() * size * 0.38
-	inked(PackedVector2Array([thumb_base + f * size * 0.08, thumb_tip, thumb_base - f * size * 0.1]),
-		Color(st.bone.lerp(colors[1], 0.3), al), INK)
-	inked(palm, Color(st.health.lerp(colors[0], 0.25), al), INK_HEAVY)
-	v.draw_line(c - f * size * 0.1, c + f * size * 0.12, Color(st.health.darkened(0.4), al), 3.0)
+	solid_blade(thumb_base, thumb_tip, size * 0.16, st.bone.lerp(colors[1], 0.3), al)
 
 
 func _rage_floor(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
@@ -248,27 +244,25 @@ func _ton_air(run: Dictionary, al: float) -> void:
 		h = 6.0 * absf(sin(since * 0.9)) * maxf(0.0, 1.0 - since / 6.0)
 		fade = clampf(1.0 - float(since - WEIGHT_STAY) / 8.0, 0.0, 1.0)
 	var near := 1.0 - h / WEIGHT_FROM
-	shadow(prey, WEIGHT * 0.55 * (0.4 + 0.6 * near), al * (0.4 + 0.6 * near))
+	drop_shadow(prey, h + WEIGHT * 0.4, WEIGHT * 1.0, al * (0.4 + 0.6 * near))
 	_weight(prey - Vector2(0, h), WEIGHT * size_of(run), run.colors, al * fade)
 
 
-## An iron weight standing on `foot`: a trapezoid block, a band and rivets, a ring handle on top.
+## An iron weight standing on `foot`, a body of revolution (a flared block with a seam), a banded ring and a ring
+## handle lying on top.
 func _weight(foot: Vector2, w: float, colors: Array, al: float) -> void:
 	if al <= 0.01:
 		return
 	var st := style()
 	var h := w * 0.78
-	var block := PackedVector2Array([foot + Vector2(-w * 0.5, 0), foot + Vector2(-w * 0.36, -h), foot + Vector2(w * 0.36, -h),
-		foot + Vector2(w * 0.5, 0)])
-	var iron := st.stone_dark.lerp(st.ink, 0.2)
-	v._arc(foot + Vector2(0, -h - w * 0.06), w * 0.18, PI, TAU, 10, Color(st.ink, al), 11.0)
-	v._arc(foot + Vector2(0, -h - w * 0.06), w * 0.18, PI, TAU, 10, Color(st.stone_light, al), 5.0)
-	inked(block, Color(iron, al), INK_HEAVY)
-	v.draw_colored_polygon(PackedVector2Array([foot + Vector2(-w * 0.36, -h), foot + Vector2(-w * 0.1, -h),
-		foot + Vector2(-w * 0.18, 0), foot + Vector2(-w * 0.5, 0)]), Color(st.stone_light, 0.6 * al))
-	band_line(foot + Vector2(-w * 0.44, -h * 0.35), foot + Vector2(w * 0.44, -h * 0.35), Color(colors[0], al), 7.0, 3.0, 0.9)
+	var iron := st.stone_dark.lerp(st.stone_light, 0.4)
+	var profile := [Vector2(w * 0.5, 0), Vector2(w * 0.5, h * 0.3), Vector2(w * 0.4, h * 0.8), Vector2(w * 0.36, h)]
+	solid_lathe(foot, profile, iron, al, Vector2.ZERO, 0.0, false, true, [1])
+	solid_loop(foot - Vector2(0, h + w * 0.04), w * 0.18, w * 0.18 * ArenaView.Y_SCALE, 0.0, 6.0, st.stone_light, al)
+	solid_ring(foot - Vector2(0, h * 0.3), w * 0.5, 5.0, colors[0], al)
 	for k in 4:
-		facet(foot + Vector2(-w * 0.3 + w * 0.2 * k, -h * 0.35), 3.0, Color(colors[1], al))
+		var x := -w * 0.3 + w * 0.2 * k
+		facet(foot + Vector2(x, -h * 0.3 + w * 0.5 * ArenaView.Y_SCALE * 0.9), 3.0, Color(colors[1], al))
 
 
 ## A chain from the caster's hand to the prey's chest, links alternating flat and edge on.
@@ -280,21 +274,9 @@ func _chain(run: Dictionary, feet: Vector2, al: float) -> void:
 	var from := feet - Vector2(0, ArenaView.RIG.shoulder_height)
 	var to := prey_feet(run, 50.0) - Vector2(0, ArenaView.RIG.hip_height + 10.0)
 	var span := (to - from) * u
-	var along := span.normalized() if span.length() > 0.0 else Vector2.RIGHT
-	for k in LINKS:
-		var p := from + span * (k + 0.5) / LINKS
-		if k % 2 == 0:
-			v.draw_set_transform(p, along.angle(), Vector2(1.0, 0.6))
-			v._arc(Vector2.ZERO, LINK, 0.0, TAU, 10, Color(style().ink, al), 6.0)
-			v._arc(Vector2.ZERO, LINK, 0.0, TAU, 10, Color(style().stone_light.lerp(run.colors[0], 0.3), al), 3.0)
-			v.draw_set_transform(Vector2.ZERO)
-		else:
-			band_line(p - along * LINK, p + along * LINK, Color(style().stone_light, al), 3.0, 3.0, 0.9)
+	chain_line(from, from + span, LINKS, run.colors, al, CHAIN_SAG * (1.0 - u * 0.5))
 	if u >= 1.0:
-		v.draw_set_transform(to + Vector2(0, ArenaView.RIG.hip_height + 10.0), 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-		v._arc(Vector2.ZERO, 22.0, 0.0, TAU, 16, Color(style().ink, al), 8.0)
-		v._arc(Vector2.ZERO, 22.0, 0.0, TAU, 16, Color(run.colors[0], al), 4.0)
-		v.draw_set_transform(Vector2.ZERO)
+		solid_ring(to + Vector2(0, ArenaView.RIG.hip_height + 10.0), 22.0, 5.0, run.colors[0], al)
 
 
 # --- Final Atomic Drop ---
@@ -329,9 +311,8 @@ func _atomic_air(run: Dictionary, al: float) -> void:
 		var u := startup_share(run)
 		var top := feet - Vector2(0, COLUMN_H * ease_out(u * 1.6))
 		var w := COLUMN_W * (1.0 - 0.5 * u)
-		inked(PackedVector2Array([feet + Vector2(-w * 0.5, 0), top + Vector2(-w * 0.3, 0), top + Vector2(w * 0.3, 0),
-			feet + Vector2(w * 0.5, 0)]), Color(fire[0], 0.45 * al), INK)
-		v.draw_line(feet, top, Color(fire[1], 0.8 * al), w * 0.25)
+		wash(feet, w * 2.2, Color(fire[0], 0.3 * al))
+		solid_lathe(feet, [Vector2(w * 0.5, 0), Vector2(w * 0.3, feet.y - top.y)], Color(fire[0], 0.6), al, Vector2.ZERO, 0.0, false, true)
 		speed_lines(feet - Vector2(0, COLUMN_H * 0.4), Vector2.DOWN, 7, 60.0, COLUMN_W * 2.5, al, fire, int(run.seed))
 		return
 	# The mushroom cloud: a stem climbing, a cap swelling over it, then drifting up and fading.
@@ -342,9 +323,7 @@ func _atomic_air(run: Dictionary, al: float) -> void:
 	var sz := size_of(run)
 	var stem_top := feet - Vector2(0, STEM_H * sz * e)
 	var sw := 26.0 * sz
-	inked(PackedVector2Array([feet + Vector2(-sw * 1.4, 0), stem_top + Vector2(-sw * 0.6, 0), stem_top + Vector2(sw * 0.6, 0),
-		feet + Vector2(sw * 1.4, 0)]), Color(fire[0], 0.85 * al * fade), INK)
-	v.draw_line(feet, stem_top, Color(fire[1], 0.7 * al * fade), sw * 0.4)
+	solid_lathe(feet, [Vector2(sw * 1.4, 0), Vector2(sw * 0.6, feet.y - stem_top.y)], Color(fire[0], 0.85), al * fade, Vector2.ZERO, 0.0, false, true)
 	var cap_w := CAP_W * sz * (0.3 + 0.7 * e)
 	var cap_c := stem_top - Vector2(0, cap_w * 0.12)
 	cloud(cap_c, cap_w, cap_w * 0.5, 6, style().ink.lerp(fire[0], 0.8), al * fade, int(run.seed))
@@ -362,9 +341,7 @@ func _swing_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 		return
 	var a: ActionData = run.action
 	var reach: float = maxf(float(run.reach), 80.0)
-	v.draw_set_transform(feet, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-	v._arc(Vector2.ZERO, reach * 0.8, 0.0, TAU, 32, Color(style().ink, 0.4 * al), 10.0)
-	v.draw_set_transform(Vector2.ZERO)
+	solid_ring(feet, reach * 0.8, 10.0, style().ink, 0.5 * al)
 	reach_ring(feet, run, al)
 	# The fling: a big arrow on the floor once the spin lets go.
 	var left := a.startup + a.active - int(run.at)
@@ -394,7 +371,7 @@ func _comets(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 		for n in 9:
 			var ang := head_ang - COMET_TAIL * n / 8.0
 			pts.append(ground(feet, Vector2.from_angle(ang) * reach) - Vector2(0, COMET_LIFT))
-		shadow(foot, 16.0, al)
+		drop_shadow(foot, COMET_LIFT, 26.0, al)
 		band_polyline(pts, Color(run.colors[0], al), 12.0, 5.0, 0.8)
 		v.draw_polyline(pts, Color(run.colors[1], al), 4.0)
 		facet(pts[0], 14.0, Color(run.colors[1], al))

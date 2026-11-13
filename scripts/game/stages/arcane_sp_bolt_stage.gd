@@ -19,6 +19,7 @@ const BEAM_WIDTH_SHARE := 1.6
 const PRISM_FAN := 0.2
 const PRISM_BANDS := 3
 const VINE_WAVES := 3
+const TRAIL_BALLS := 6
 const VINE_AMP := 9.0
 const HIT_SIZE := 66.0
 const DRAW_CAP_SP := 60
@@ -59,7 +60,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 			&"chain":
 				bolt(chest, head, Color(run.colors[1], al), 4.0, int(run.seed) + tick() / 2)
 				bolt(chest, head, Color(run.colors[0], 0.9 * al), 10.0, int(run.seed) + 7 + tick() / 2)
-				facet(head, s * 1.2, Color(run.colors[0], al))
+				drop_shadow(to_screen(p.pos), SP_CHEST * HEAD_LIFT, s * 1.2, al)
+				solid_ball(head, s * 1.1, Color(run.colors[0], 1.0), al)
 			&"vine":
 				_vine(chest, head, run, al)
 			_:
@@ -72,8 +74,7 @@ func _trail(head: Vector2, d: Vector2, s: float, run: Dictionary, al: float) -> 
 	var tail_len := float(vk(run, "trail", TRAIL_LEN))
 	if tail_len <= 0.0 or shape_has_own_tail(_shape(run)):
 		return
-	var pts := PackedVector2Array([head - d * tail_len, head - d * tail_len * 0.5, head - d * s])
-	band_polyline(pts, Color(run.colors[0], 0.9 * al), maxf(3.0, s * 0.5), 2.0, 0.5)
+	ball_chain(head - d * tail_len, head - d * s, TRAIL_BALLS, maxf(1.5, s * 0.15), maxf(3.0, s * 0.45), Color(run.colors[0], 1.0), al)
 
 
 ## Motifs that draw their own tail (a spark's bolt, an ink blob's drips).
@@ -84,10 +85,8 @@ func shape_has_own_tail(shape: StringName) -> bool:
 func _beam(from: Vector2, to: Vector2, s: float, run: Dictionary, al: float) -> void:
 	if from.distance_to(to) < 2.0:
 		return
-	var side := (to - from).normalized().orthogonal() * s * BEAM_WIDTH_SHARE * 0.5
-	inked(PackedVector2Array([from + side * 0.5, to + side, to - side, from - side * 0.5]), Color(run.colors[0], 0.85 * al), 3.0)
-	v.draw_line(from, to, Color(run.colors[1], al), maxf(2.0, s * 0.5))
-	facet(to, s * 0.9, Color(run.colors[1], al))
+	light_tube(from, to, s * BEAM_WIDTH_SHARE, Color(run.colors[0], 1.0), Color(run.colors[1], 1.0), al, SP_CHEST)
+	solid_ball(to, s * 0.9, Color(run.colors[1], 1.0), al)
 
 
 func _prism(from: Vector2, to: Vector2, s: float, run: Dictionary, al: float) -> void:
@@ -96,8 +95,8 @@ func _prism(from: Vector2, to: Vector2, s: float, run: Dictionary, al: float) ->
 	for k in PRISM_BANDS:
 		var off := (float(k) - 1.0) * PRISM_FAN
 		var end := from + base.rotated(off)
-		band_line(from, end, Color(cols[k], 0.9 * al), maxf(3.0, s * 0.5), 2.0, 0.5)
-	facet(to, s * 0.8, Color(run.colors[1], al))
+		light_tube(from, end, maxf(4.0, s * 0.6), Color(cols[k], 1.0), Color(run.colors[1], 1.0), al)
+	solid_ball(to, s * 0.8, Color(run.colors[1], 1.0), al)
 
 
 func _vine(from: Vector2, to: Vector2, run: Dictionary, al: float) -> void:
@@ -108,5 +107,6 @@ func _vine(from: Vector2, to: Vector2, run: Dictionary, al: float) -> void:
 	for k in n + 1:
 		var u := float(k) / n
 		pts.append(from.lerp(to, u) + side * sin(u * TAU * VINE_WAVES + t * 0.4) * VINE_AMP * u)
-	band_polyline(pts, Color(run.colors[0], al), 5.0)
+	for k in pts.size():
+		solid_ball(pts[k], lerpf(3.0, 5.5, float(k) / pts.size()), Color(run.colors[0], 1.0), al, false)
 	sp_motif(&"leaf", to, 8.0, side, run.colors, al, int(t), int(run.seed))

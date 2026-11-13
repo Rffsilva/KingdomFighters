@@ -45,8 +45,8 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 		# The crescent raised overhead, growing through the wind-up.
 		var c := feet - Vector2(0, CRESCENT_LIFT * (0.6 + 0.4 * u))
 		var r := CRESCENT * size_of(run) * (0.5 + 0.5 * u)
-		inked(lune(c, r, Vector2.UP, 0.35), Color(run.colors[0], al * u), INK_HEAVY)
-		inked(lune(c, r * 0.8, Vector2.UP, 0.12), Color(run.colors[1], 0.8 * al * u), 0.0)
+		thick(lune(c, r, Vector2.UP, 0.35), side_vec(r * 0.08), run.colors[0], al * u, INK_HEAVY)
+		thick(lune(c, r * 0.8, Vector2.UP, 0.12), side_vec(r * 0.03), run.colors[1], 0.8 * al * u, 0.0)
 	else:
 		# The axes fanned out behind the caster's shoulders.
 		var back := -ahead(run)
@@ -75,14 +75,14 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	var from: Vector2 = s.from
 	var to: Vector2 = s.pos
 	if run.v == &"ragnarok":
-		band_line(from, to, Color(st.void_color, 0.7 * al), RIFT_W * 0.7, 3.0, 0.6)
+		floor_crack(PackedVector2Array([from, to]), RIFT_W, RIFT_W * 0.8, st.void_color, al, 0.0)
 		return
 	var n := int(from.distance_to(to) / SLASH_EVERY)
 	var side := flat_dir(run).orthogonal()
 	for k in n:
 		var c := from.lerp(to, (k + 0.5) / maxf(n, 1))
 		var tilt := side.rotated(0.6 * (noise(k, 4) - 0.5)) * 22.0
-		band_line(ground(c, -tilt), ground(c, tilt), Color(st.health.darkened(0.3), 0.6 * al), 5.0, 2.0, 0.5)
+		floor_crack(PackedVector2Array([ground(c, -tilt), ground(c, tilt)]), 5.0, 3.0, st.health.darkened(0.3), al)
 
 
 # --- Ragnarok Cleave ---
@@ -96,7 +96,7 @@ func _rift(from: Vector2, to: Vector2, run: Dictionary, al: float) -> void:
 		var jag := (noise(k, int(run.seed)) - 0.5) * 16.0 * ArenaView.Y_SCALE
 		pts.append(from.lerp(to, float(k) / n) + side * jag)
 	if pts.size() > 1:
-		band_polyline(pts, Color(style().void_color, al), RIFT_W, 4.0, 0.8)
+		floor_crack(pts, RIFT_W + 4.0, RIFT_W * 0.8, style().void_color, al, 0.0)
 		v.draw_polyline(pts, Color(run.colors[1], al), 3.0)
 
 
@@ -107,8 +107,11 @@ func _wave(run: Dictionary, s: Dictionary, al: float) -> void:
 	shadow(foot, r * 0.5, al)
 	var c := foot - Vector2(0, r * 0.55)
 	var d := ahead(run)
-	inked(lune(c, r, d, 0.3), Color(run.colors[0], 0.9 * al), INK_HEAVY)
-	inked(lune(c + d * r * 0.1, r * 0.75, d, 0.1), Color(run.colors[1], 0.8 * al), 0.0)
+	# The crescent is a plane standing along the facing: turned, so it foreshortens with the direction.
+	var outer := turned(foot, d, lune(Vector2(0, -r * 0.55), r, Vector2.UP, 0.3))
+	var inner := turned(foot, d, lune(Vector2(0, -r * 0.55) + Vector2(0, -r * 0.1), r * 0.75, Vector2.UP, 0.1))
+	thick(outer, side_vec(r * 0.1), run.colors[0], 0.9 * al, INK_HEAVY)
+	thick(inner, side_vec(r * 0.04), run.colors[1], 0.8 * al, 0.0)
 	speed_lines(c, -d, 4, 70.0, r * 0.8, al * 0.7, run.colors, int(run.seed))
 
 
@@ -129,7 +132,7 @@ func _whirl(run: Dictionary, s: Dictionary, al: float) -> void:
 		var p := c + Vector2(cos(ang) * WHIRL, sin(ang) * WHIRL * ArenaView.Y_SCALE)
 		var spin := Vector2.from_angle(ang * 3.0)
 		var dim := 0.6 if e[0] < 0.0 else 1.0
-		axe(p, spin, AXE * size_of(run), run.colors, al * dim)
+		axe(p, spin, AXE * size_of(run), run.colors, al * dim, ang * 2.0)
 	for k in 3:
 		var drop := c + Vector2(cos(turn * 2.0 + k * 2.1) * WHIRL * 1.3, 10.0 + 6.0 * k)
-		v.draw_circle(drop, 3.5, Color(style().health, 0.8 * al))
+		solid_ball(drop, 3.5, style().health, 0.8 * al, false)

@@ -23,6 +23,9 @@ const SPIKE_EVERY := 44.0
 const SPIKE_H := 110.0
 const SPIKE_W := 34.0
 const SPIKE_STAND := 18
+## The slam crater's depth (share of its radius) and the split's depth (share of its width).
+const PIT_DEPTH := 0.3
+const SPLIT_DEPTH := 0.8
 
 
 func after_ticks() -> int:
@@ -83,9 +86,7 @@ func _slam(run: Dictionary, feet: Vector2, al: float) -> void:
 		return
 	var since := since_active(run)
 	var u := clampf(float(since) / 14.0, 0.0, 1.0)
-	v.draw_set_transform(front, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-	v.draw_circle(Vector2.ZERO, SLAM_R * 0.6, Color(style().void_color, 0.7 * al))
-	v.draw_set_transform(Vector2.ZERO)
+	floor_pit(front, SLAM_R * 0.6, SLAM_R * 0.6 * ArenaView.Y_SCALE, SLAM_R * PIT_DEPTH, style().void_color, al)
 	ring(front, SLAM_R * (0.6 + 1.0 * ease_out(u)), colors, al * (1.0 - u), 6.0)
 	dust(front, SLAM_R * 1.4, u, al, int(run.seed), 7)
 
@@ -110,7 +111,7 @@ func _path(run: Dictionary, al: float, live: bool) -> void:
 				var u := float(k) / n
 				var jag := (noise(int(run.seed), k) - 0.5) * 2.0 * JAG * (0.0 if k == 0 else 1.0)
 				pts.append(ground(l.start, dir * length * u + dir.orthogonal() * jag))
-			band_polyline(pts, Color(st.void_color, 0.9 * al), SPLIT_W * (1.0 if live else 0.7), 6.0, 0.9)
+			floor_crack(pts, SPLIT_W * (1.0 if live else 0.7) + 6.0, SPLIT_W * SPLIT_DEPTH, st.void_color, al, 0.0)
 			v.draw_polyline(pts, Color(red[0], al * (1.0 if live else 0.5)), SPLIT_W * 0.4)
 			v.draw_polyline(pts, Color(red[1], al * (0.9 if live else 0.3)), 2.0)
 			if live:
@@ -134,7 +135,7 @@ func _path(run: Dictionary, al: float, live: bool) -> void:
 						slab(ground(l.start, d * length * u), 26.0 + 10.0 * u, d.angle(), 26.0 * near * (0.5 + 0.5 * u), al, colors[0])
 		_:
 			if live:
-				band_line(l.start, l.head, Color(st.ink.lerp(colors[0], 0.3), 0.5 * al), 10.0, 2.0, 0.4)
+				floor_crack(PackedVector2Array([l.start, l.head]), 10.0, 6.0, st.ink.lerp(colors[0], 0.3), al * 0.7)
 			else:
 				for k in int(length / SPIKE_EVERY):
 					var c := ground(l.start, dir * (k + 1) * SPIKE_EVERY)

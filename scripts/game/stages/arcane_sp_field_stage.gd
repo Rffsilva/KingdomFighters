@@ -24,7 +24,11 @@ const METEORS := 3
 const METEOR_CYCLE := 40
 const METEOR_FALL := 22
 const METEOR_HEIGHT := 190.0
-const METEOR_SIZE := 16.0
+const METEOR_SIZE := 26.0
+## A meteor's glow (x its size) and the tail's length (px).
+const METEOR_GLOW := 2.0
+const METEOR_TAIL := Vector2(18, 70)
+const PIT_DEPTH := 10.0
 const DRAW_CAP_SP := 90
 
 
@@ -71,10 +75,8 @@ func draw_floor(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	match _kind(run):
 		&"hole":
-			v.draw_set_transform(spot, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-			v.draw_circle(Vector2.ZERO, r * s, Color(style().ink, 0.6 * a))
-			v.draw_set_transform(Vector2.ZERO)
-			floor_arc(spot, r * s, 0.0, TAU, Color(colors[0], a), 4.0)
+			floor_pit(spot, r * s, r * s * ArenaView.Y_SCALE, PIT_DEPTH * s, style().ink.lerp(colors[0], 0.3), a)
+			solid_ring(spot, r * s, 4.0, Color(colors[0], 1.0), a)
 			for k in ARMS:
 				var pts := PackedVector2Array()
 				for n in 10:
@@ -84,7 +86,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		&"well":
 			for k in RINGS:
 				var u3 := fmod(float(t) / 50.0 + float(k) / RINGS, 1.0)
-				floor_arc(spot, r * s * (1.0 - u3), 0.0, TAU, Color(colors[0], a * (1.0 - u3 * 0.5)), 3.0)
+				floor_wave(spot, r * s * (1.0 - u3), 8.0, 6.0, Color(colors[0], 1.0), a * (1.0 - u3 * 0.5))
 			for k in count(6):
 				var d := Vector2.from_angle(TAU * k / 6.0 + 0.3)
 				var rr := r * s * 0.9
@@ -92,22 +94,19 @@ func draw_floor(run: Dictionary, al: float) -> void:
 				band_line(ground(spot, d.rotated(0.16) * rr), tip, Color(colors[1], a), 3.0, 2.0, 0.5)
 				band_line(ground(spot, d.rotated(-0.16) * rr), tip, Color(colors[1], a), 3.0, 2.0, 0.5)
 		&"mist":
-			floor_arc(spot, r * s, 0.0, TAU, Color(colors[0], 0.9 * a), 4.0, 2.0)
+			solid_ring(spot, r * s, 4.0, Color(colors[0], 1.0), 0.9 * a)
 			wash(spot, r * s, Color(colors[0], 0.18 * a))
 		&"dome":
-			floor_arc(spot, r * s, 0.0, TAU, Color(colors[0], a), 4.0)
-			floor_arc(spot, r * s * 0.5, 0.0, TAU, Color(colors[1], 0.7 * a), 2.0, 2.0)
+			seal_circle(spot, r * s, colors, a, t, 0, 0)
 		&"rain":
-			floor_arc(spot, r * s, 0.0, TAU, Color(colors[0], 0.7 * a), 3.0)
+			solid_ring(spot, r * s, 3.0, Color(colors[0], 1.0), 0.7 * a)
 			var pieces: int = int(vk(run, "pieces", METEORS))
 			for k in pieces:
 				var m := _meteor(run, k, spot, r * s, t)
 				if m[2] > 0.0:
-					floor_arc(m[1], 10.0 + 22.0 * m[2], 0.0, TAU, Color(colors[1], a * (1.0 - m[2])), 3.0)
+					floor_wave(m[1], 10.0 + 22.0 * m[2], 6.0, 5.0, Color(colors[1], 1.0), a * (1.0 - m[2]))
 				elif m[3] > 0.0:
-					v.draw_set_transform(m[1], 0.0, Vector2(1.0, ArenaView.Y_SCALE * CONTACT_SHADOW_SQUASH))
-					v._facet(Vector2.ZERO, METEOR_SIZE * (0.4 + m[3]), Color(style().ink, 0.5 * a))
-					v.draw_set_transform(Vector2.ZERO)
+					drop_shadow(m[1], METEOR_HEIGHT * (1.0 - ease_in(m[3])), METEOR_SIZE * (0.6 + m[3]), a)
 
 
 ## One meteor of the shower: [head screen point, landing spot, ring progress after landing (0 none), fall
@@ -137,11 +136,10 @@ func standing(run: Dictionary, al: float) -> void:
 
 
 func _pylon(run: Dictionary, foot: Vector2, nxt: Vector2, k: int, a: float) -> void:
-	contact_shadow(foot, 9.0, a)
 	var top := foot - Vector2(0, PYLON_H)
-	inked(PackedVector2Array([foot + Vector2(-6, 0), top + Vector2(-2.5, 0), top + Vector2(2.5, 0), foot + Vector2(6, 0)]),
-		Color(style().ink.lerp(run.colors[0], 0.5), a), 2.5)
-	facet(top, 5.0, Color(run.colors[1], a))
+	cast(foot, 7.0, PYLON_H, a)
+	solid_pillar(foot, PYLON_H, 12.0, Color(style().ink.lerp(run.colors[0], 0.5), 1.0), a)
+	solid_ball(top, 5.0, Color(run.colors[1], 1.0), a)
 	bolt(top, nxt - Vector2(0, PYLON_H), Color(run.colors[1], 0.9 * a), 2.5, int(run.seed) + k + tick() / 3)
 
 
@@ -160,25 +158,26 @@ func draw_air(run: Dictionary, al: float) -> void:
 			var c := spot - Vector2(0, SPHERE_LIFT)
 			light_pool(spot, SPHERE * 1.8, colors[0], a)
 			facet(c, SPHERE * 1.3, Color(colors[0], 0.5 * a))
-			inked(ngon(c, SPHERE, 10, t * 0.05), Color(style().ink, a), 3.0)
-			v.draw_polyline(ngon(c, SPHERE, 10, t * 0.05) + PackedVector2Array([c + Vector2.from_angle(t * 0.05) * SPHERE]), Color(colors[1], a), 2.0)
+			drop_shadow(spot, SPHERE_LIFT, SPHERE * 1.6, a)
+			solid_ball(c, SPHERE, style().ink.lerp(Color.BLACK, 0.7), a)
+			solid_loop(c, SPHERE * 1.9, SPHERE * 0.5, -0.4, 3.0, Color(colors[1], 1.0), a)
 		&"mist":
 			for k in count(PUFFS):
 				var ang := TAU * k / PUFFS + t * 0.012
 				var at := ground(spot, Vector2.from_angle(ang) * r * s * (0.35 + 0.5 * noise(k, 3)))
 				var pr := PUFF_R * (0.8 + 0.4 * noise(k, 9))
 				at.y -= pr * 0.5 + 4.0 * sin(t * 0.05 + k)
-				inked(ngon(at, pr, 8, k), Color(colors[0].lerp(style().bone, 0.5), 0.9 * a), 3.0)
-				facet(at + Vector2(-pr * 0.25, -pr * 0.25), pr * 0.4, Color(style().bone, 0.5 * a))
+				solid_ball(at, pr, Color(colors[0].lerp(style().bone, 0.5), 1.0), 0.9 * a)
 		&"dome":
 			bolt(spot, spot - Vector2(0, PYLON_H * 2.6), Color(colors[1], a), 3.5, int(run.seed) + t / 3)
-			facet(spot - Vector2(0, PYLON_H * 2.6), 7.0, Color(colors[0], a))
+			solid_ball(spot - Vector2(0, PYLON_H * 2.6), 7.0, Color(colors[0], 1.0), a)
 		&"rain":
 			for k in int(vk(run, "pieces", METEORS)):
 				var m := _meteor(run, k, spot, r * s, t)
 				if m[3] > 0.0:
 					var head: Vector2 = m[1]
 					head = m[0]
-					band_line(head - Vector2(10, 40) * 0.8, head, Color(colors[0], 0.6 * a), 6.0, 2.0, 0.5)
-					inked(ngon(head, METEOR_SIZE, 7, k), Color(style().ink.lerp(colors[0], 0.6), a), 2.5)
-					facet(head, METEOR_SIZE * 0.45, Color(colors[1], a))
+					facet(head, METEOR_SIZE * METEOR_GLOW, Color(colors[0], 0.35 * a))
+					ball_chain(head - METEOR_TAIL, head, 5, 3.0, METEOR_SIZE * 0.6, Color(colors[0], 1.0), a)
+					solid_rock(head, METEOR_SIZE, k, colors[0].lerp(style().ink, 0.25), a)
+					solid_ball(head, METEOR_SIZE * 0.4, Color(colors[1], 1.0), a, false)

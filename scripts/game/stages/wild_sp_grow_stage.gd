@@ -59,7 +59,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 					var base: Vector2 = feet.lerp(s.foot, u)
 					var wob := sin(u * 9.0 + k * 2.0 + tick() * 0.1) * WAVE * (k - 1 + 0.4) * minf(u * 3.0, 1.0)
 					pts.append(base + Vector2(0, wob * ArenaView.Y_SCALE))
-				band_polyline(pts, Color(style().wood, al), 3.5 - k * 0.5, 3.0, 0.8)
+				chain_blades(pts, 4.0 - k * 0.5, style().wood, al)
 		elif m == &"spike":
 			shadow(s.foot, 14.0, al * 0.5)
 	var hit := impact(run, ROOT_TICKS if m == &"roots" else NET_TICKS)
@@ -70,7 +70,8 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		var fade := 1.0 - clampf(float(age - 6) / NET_TICKS, 0.0, 1.0)
 		var u := ease_out(minf(float(age) / 6.0, 1.0))
 		var r := NET_FLOOR * u
-		floor_ring(hit.foot, r, Color(colors[0], 0.9 * al * fade), 3.0)
+		floor_plate(hit.foot, r, r * ArenaView.Y_SCALE, 2.5, Color(colors[0], 0.35), al * fade)
+		floor_wave(hit.foot, r * 0.95, 6.0, 3.0, colors[0], al * fade)
 		for k in range(-2, 3):
 			var off := k * r * 0.4
 			var half := sqrt(maxf(r * r - off * off, 0.0))
@@ -80,6 +81,9 @@ func draw_floor(run: Dictionary, al: float) -> void:
 				Color(colors[1], 0.8 * al * fade), 2.0, 1.5, 0.5)
 	elif m == &"vine" or m == &"spike":
 		burst(&"leaf" if m == &"vine" else &"rock", hit.foot, age, colors, 30.0, al, &"ring")
+		if m == &"spike":
+			var ca := ease_out(minf(float(age + 1) / RISE_TICKS, 1.0)) * (1.0 - clampf(float(age - HOLD_TICKS) / 8.0, 0.0, 1.0))
+			cracks(hit.foot, BIG_W * 2.4, 5, int(run.seed), colors[1], al * ca, ca)
 
 
 func standing(run: Dictionary, al: float) -> void:
@@ -114,7 +118,7 @@ func standing(run: Dictionary, al: float) -> void:
 				spike(foot2, BIG_H * up, BIG_W, style().stone_light, al, 0.0)
 				if reduced():
 					return
-				v._facet(foot2 - Vector2(0, BIG_H * up * 0.5), 4.0, Color(colors[1], 0.6 * al * up)))
+				solid_ball(foot2 - Vector2(0, BIG_H * up * 0.5), 4.0, colors[1], 0.7 * al * up, false))
 	elif m == &"roots":
 		var rhit := impact(run, ROOT_TICKS)
 		if rhit.is_empty():
@@ -139,8 +143,11 @@ func bone_root(foot: Vector2, h: float, bend: float, al: float) -> void:
 	for s in 6:
 		var u := float(s) / 5.0
 		pts.append(foot + Vector2(bend * u * u, -h * u))
-	band_polyline(pts, Color(style().wood, al), 5.0, 3.0, 0.85)
-	band_line(pts[3], pts[3] + Vector2(-bend * 0.3 + 4.0, -h * 0.15), Color(style().wood, al), 3.0, 2.0, 0.8)
+	cast(foot, 4.0, h, al)
+	chain_blades(pts, 6.0, style().wood, al, true)
+	solid_blade(pts[3], pts[3] + Vector2(-bend * 0.3 + 4.0, -h * 0.15), 4.0, style().wood.lightened(0.1), al)
+
+
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -156,17 +163,19 @@ func draw_air(run: Dictionary, al: float) -> void:
 			for n in steps + 1:
 				var u := float(n) / steps
 				pts.append(hand.lerp(c, u) + Vector2(0, sin(u * PI) * SAG * sin(tick() * 0.5 + u * 5.0)))
-			band_polyline(pts, Color(colors[0], al), 4.0, 3.0, 0.85)
+			chain_blades(pts, 4.0, colors[0], al)
 			for n in THORNS:
 				var u2 := (n + 0.5) / THORNS
 				var at: Vector2 = pts[int(u2 * steps)]
 				var nrm := (c - hand).orthogonal().normalized() * (4.0 if n % 2 == 0 else -4.0)
-				v.draw_colored_polygon(PackedVector2Array([at - nrm.orthogonal() * 1.5, at + nrm * 1.5 - (c - hand).normalized() * 3.0,
-					at + nrm.orthogonal() * 1.5]), Color(colors[1], al))
-			emblem(&"leaf", c, s.size, colors, al, s.dir, tick() * 0.2)
+				solid_blade(at, at + nrm * 1.6, 3.0, colors[1], al)
+			drop_shadow(s.foot, SP_SHOT_LIFT, s.size, al * 0.8)
+			emblem(&"leaf", c, s.size, colors, al, s.dir, tick() * 0.2, false)
 		elif m == &"net":
-			emblem(&"net", c, NET_AIR * (0.6 + 0.8 * s.u), colors, al, s.dir)
+			drop_shadow(s.foot, SP_SHOT_LIFT, NET_AIR, al * 0.8)
+			emblem(&"net", c, NET_AIR * (0.6 + 0.8 * s.u), colors, al, s.dir, 0.0, false)
 		elif m == &"roots":
-			emblem(&"swirl", c, s.size * 0.8, [style().wood, colors[1]], al, s.dir, tick() * 0.2)
+			emblem(&"swirl", c, s.size * 0.8, [style().wood, colors[1]], al, s.dir, tick() * 0.2, false)
 		else:
-			emblem(&"rock", c, s.size * 0.6, colors, al * 0.9, s.dir, tick() * 0.25)
+			drop_shadow(s.foot, SP_SHOT_LIFT, s.size * 0.8, al * 0.8)
+			emblem(&"rock", c, s.size * 0.6, colors, al * 0.9, s.dir, tick() * 0.25, false)

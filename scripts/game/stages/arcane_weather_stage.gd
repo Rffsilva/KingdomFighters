@@ -34,6 +34,12 @@ const MOON_RADIUS := 38.0
 const SLASHES := 5
 const SLASH_LIFE := 12
 const SLASH_SIZE := 46.0
+## A drift's height, the funnel's body alpha, a slash blade's width, the moon's corona (share of its radius, flat).
+const DRIFT_HEIGHT := 5.0
+const FUNNEL_BODY := 0.5
+const SLASH_WIDTH := 10.0
+const CORONA := 1.5
+const CORONA_FLAT := 0.3
 
 
 func after_ticks() -> int:
@@ -92,27 +98,23 @@ func _floor(run: Dictionary, al: float) -> void:
 	match _kind(run):
 		&"snow":
 			# The cloud's shadow on the field (the cloud hangs over it in draw_air).
-			shadow(c, r * 0.9, al * 0.6)
+			drop_shadow(c, CLOUD_HEIGHT, r * 0.9, al)
 			wash(c, r, Color(colors[1], 0.18 * al))
-			floor_arc(c, r, 0.0, TAU, Color(colors[0], al), 3.0)
+			solid_ring(c, r, 4.0, Color(colors[0], 1.0), al)
 			# Drifts: pale banks lying on the floor, more as the snow keeps falling.
 			for k in count(7):
 				var d := Vector2.from_angle(TAU * noise(int(run.seed) + k, 91)) * r * (0.3 + 0.6 * noise(k, 93))
 				var p := ground(c, d)
-				v.draw_set_transform(p, 0.0, Vector2(1.0, ArenaView.Y_SCALE * 0.6))
-				v.draw_circle(Vector2.ZERO, 16.0 + 10.0 * noise(k, 95), Color(style().ink, 0.35 * al))
-				v.draw_circle(Vector2(0, -3), 14.0 + 10.0 * noise(k, 95), Color(colors[1], 0.8 * al))
-				v.draw_set_transform(Vector2.ZERO)
+				var w := 16.0 + 10.0 * noise(k, 95)
+				floor_plate(p, w, w * ArenaView.Y_SCALE * 0.6, DRIFT_HEIGHT, Color(colors[1], 1.0).lerp(style().bone, 0.3), al)
 		&"funnel":
 			floor_arc(c, r * FUNNEL_FOOT * 2.0, tick() * 0.1, tick() * 0.1 + PI * 1.5, Color(colors[0], al), 3.0)
 			for k in 4:
 				var a0 := tick() * 0.12 + TAU * k / 4.0
 				floor_arc(c, r * (0.55 + 0.12 * k), a0, a0 + 1.4, Color(colors[1], 0.7 * al), 2.0, 2.0)
 		&"dark":
-			v.draw_set_transform(c, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-			v.draw_circle(Vector2.ZERO, r, Color(style().void_color, 0.7 * al))
-			v.draw_set_transform(Vector2.ZERO)
-			floor_arc(c, r, 0.0, TAU, Color(colors[0], al), 3.0)
+			floor_pit(c, r, r * ArenaView.Y_SCALE, DRIFT_HEIGHT * 2.0, style().void_color.lerp(colors[0], 0.2), al)
+			solid_ring(c, r, 4.0, Color(colors[0], 1.0), al)
 			# The moon's pale pool on the dark floor under it.
 			light_pool(c, r * 0.6, colors[0], al)
 
@@ -140,11 +142,7 @@ func _blizzard(run: Dictionary, al: float) -> void:
 		var y := sin(k * 1.7) * 10.0
 		var p := sky + Vector2(x, y)
 		var s := PUFF * (0.75 + 0.5 * noise(k, 101)) * g
-		v.draw_set_transform(p, 0.0, Vector2(1.0, 0.6))
-		v.draw_circle(Vector2.ZERO, s + 3.0, Color(style().ink, 0.8 * al))
-		v.draw_circle(Vector2.ZERO, s, Color(style().stone_light.lerp(colors[0], 0.45), al))
-		v.draw_circle(Vector2(0, -s * 0.3), s * 0.6, Color(colors[1], 0.5 * al))
-		v.draw_set_transform(Vector2.ZERO)
+		solid_ball(p, s, Color(style().stone_light.lerp(colors[0], 0.45), 1.0).lerp(style().bone, 0.25), al)
 
 
 # --- Hurricane ---
@@ -154,20 +152,20 @@ func _funnel(run: Dictionary, al: float, front: bool) -> void:
 	var r := _r(run)
 	var g := _grow(run)
 	var colors: Array = run.colors
+	if not front:
+		var profile := []
+		for b in BANDS:
+			var uu := float(b) / (BANDS - 1)
+			profile.append(Vector2(r * lerpf(FUNNEL_FOOT, FUNNEL_TOP, uu) * g, FUNNEL_HEIGHT * uu * g))
+		solid_lathe(c, profile, Color(colors[0], 1.0), al * FUNNEL_BODY, Vector2.ZERO, 0.0, false, false)
 	for b in BANDS:
 		var u := float(b) / (BANDS - 1)
 		var rad := r * lerpf(FUNNEL_FOOT, FUNNEL_TOP, u) * g
 		var y := -FUNNEL_HEIGHT * u * g
-		var a0 := tick() * FUNNEL_SPIN * (1.0 + u * 0.3) + b * 0.9
-		# Each band is a squashed ring at its height: an open arc, see-through, so the prey shows inside.
+		# Each band is a tilted loop at its height, the far half behind the prey, the near half in front.
 		var centre := c + Vector2(sin(tick() * 0.05 + u * 2.0) * 10.0 * u, y)
-		v.draw_set_transform(centre, 0.0, Vector2(1.0, ArenaView.Y_SCALE * 0.5))
-		for part in halves(a0, a0 + PI * 1.4, front):
-			v._arc(Vector2.ZERO, rad, part[0], part[1], 16, Color(style().ink, 0.55 * al), 7.0)
-			v._arc(Vector2.ZERO, rad, part[0], part[1], 16, Color(colors[0], 0.9 * al), 4.0)
-		for part in halves(a0, a0 + PI * 0.5, front):
-			v._arc(Vector2.ZERO, rad, part[0], part[1], 8, Color(colors[1], al), 1.5)
-		v.draw_set_transform(Vector2.ZERO)
+		solid_loop(centre, rad, rad * ArenaView.Y_SCALE * 0.5, sin(tick() * FUNNEL_SPIN * 0.2 + b) * 0.08, 6.0 + 3.0 * u,
+			Color(colors[0] if b % 2 == 0 else colors[1], 1.0), al, RING_PART_NEAR if front else RING_PART_FAR)
 	# Debris riding the funnel: chips of stone climbing and turning.
 	for k in count(DEBRIS):
 		var life := fmod(float(tick()) / 60.0 + float(k) / DEBRIS, 1.0)
@@ -177,8 +175,7 @@ func _funnel(run: Dictionary, al: float, front: bool) -> void:
 		var rad := r * lerpf(FUNNEL_FOOT, FUNNEL_TOP, life) * g
 		var p := c + Vector2(cos(ang) * rad, sin(ang) * rad * ArenaView.Y_SCALE * 0.5 - FUNNEL_HEIGHT * life * g)
 		var s := 6.0 + 4.0 * noise(k, 103)
-		inked(PackedVector2Array([p + Vector2(-s, 0), p + Vector2(0, -s), p + Vector2(s, s * 0.4)]),
-			Color(style().stone_light, al * (1.0 - life)), 2.0)
+		solid_rock(p, s, k, style().stone_light, al * (1.0 - life))
 
 
 # --- Moonless Night ---
@@ -191,11 +188,10 @@ func _night(run: Dictionary, al: float) -> void:
 	var sky := c - Vector2(0, MOON_HEIGHT)
 	var mr := MOON_RADIUS * g
 	facet(sky, mr * 1.9, Color(colors[0], 0.25 * al))
-	for k in 12:
-		var d := Vector2.from_angle(TAU * k / 12.0 + tick() * 0.01)
-		band_line(sky + d * mr * 1.15, sky + d * mr * (1.45 + 0.15 * (k % 2)), Color(colors[1], 0.8 * al), 2.0)
-	v.draw_circle(sky, mr + 3.0, Color(colors[1], al))
-	v.draw_circle(sky, mr, Color(style().void_color, al))
+	drop_shadow(c, MOON_HEIGHT, mr * 1.2, al)
+	solid_loop(sky, mr * CORONA, mr * CORONA * CORONA_FLAT, 0.0, 3.0, Color(colors[1], 1.0), al, RING_PART_FAR)
+	solid_ball(sky, mr, style().void_color.lerp(colors[0], 0.25), al)
+	solid_loop(sky, mr * CORONA, mr * CORONA * CORONA_FLAT, 0.0, 3.0, Color(colors[1], 1.0), al, RING_PART_NEAR)
 	# Blades slash at the floor in the dark, one after another, each a crescent with a nick on the floor.
 	var a: ActionData = run.action
 	if at_now(run) < a.startup:
@@ -207,5 +203,7 @@ func _night(run: Dictionary, al: float) -> void:
 		var foot := ground(c, d)
 		var turn := TAU * noise(cycle, k + 109)
 		var p := foot - Vector2(0, 30.0)
-		v.draw_colored_polygon(lune(p, SLASH_SIZE * (0.6 + 0.4 * u), Vector2.from_angle(turn), 0.18), Color(colors[1], al * (1.0 - u)))
+		var sd := Vector2.from_angle(turn) * SLASH_SIZE * (0.6 + 0.4 * u)
+		drop_shadow(foot, 30.0, SLASH_SIZE * 0.4, al * (1.0 - u))
+		solid_blade(p - sd, p + sd, SLASH_WIDTH, Color(colors[1], 1.0), al * (1.0 - u))
 		floor_glyph(foot, 10.0, k, colors[0], al * (1.0 - u))

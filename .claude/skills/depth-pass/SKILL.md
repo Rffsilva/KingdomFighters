@@ -50,3 +50,12 @@ Ground height: dungeon rooms and wall plinths (`dungeon_painter.gd`), every land
 
 ## When Ricardo says something looks flat
 Generalize (his rule): find which cue above is missing, fix it in the shared call, then check every other user of that call and every scene in the look book.
+
+## Skill effects (2026-11-13)
+Ricardo on the staged Skills: "Some things look very 2d also perspectives can be a bit weird. This is a 3 d game please make skills all 3d or at least 3d emulating." A Skill's effect is built from the depth kit `scripts/game/stages/stage_solids.gd` (guide: `scripts/game/stages/README.md`, "Depth kit"; standard: `arcane_sp_blackhole3d_stage.gd`, `faith_sp_bell3d_stage.gd`).
+- The camera looks down: a circle lying flat is an ellipse, a round thing is a body of revolution (`solid_lathe`), you see the top of things.
+- No icon in the air. An emblem becomes a low-poly object with a floor shadow, a mark on the floor with thickness, or goes.
+- Keep the silhouette and give it volume (thickness, two or three tone planes, a lit rim, a cast shadow). A lump of balls is not a bull: the first pass lost impact that way and a joining pass had to restore it.
+- Light (lightning, flames, glow) stays bright: layer it and give it a pool on the floor, never grey it.
+- What surrounds a fighter has a far half behind and a near half in front; overhead things clear the head and the health bars.
+

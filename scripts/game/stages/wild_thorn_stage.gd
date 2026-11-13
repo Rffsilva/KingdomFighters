@@ -41,17 +41,18 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	if mode(run) == &"lance":
 		var dir := screen_dir(int(run.facing))
 		var tip := feet + dir * _lance_len(run)
-		band_line(feet, tip, Color(style().ink, 0.35 * al), LANCE_W * g, 0.0, 0.0)
+		drop_shadow(feet + dir * _lance_len(run) * 0.5, LANCE_HEIGHT, _lance_len(run) * 0.5, al * 0.6)
 		if part(run) != &"":
 			floor_ring(tip, 50.0 * g * active_share(run), Color(colors[0], al), 4.0)
 			for k in 6:
 				var ang := TAU * k / 6.0 + tick() * 0.03
-				floor_arc(tip, 40.0 * g, ang, ang + 0.6, Color(style().wood, al), 6.0)
+				blade_arc(tip, 40.0 * g, ang, ang + 0.6, 8.0, style().wood, al, ArenaView.Y_SCALE, 4)
 		return
 	var spot := _spot(run)
 	var grow := ease_out(startup_share(run)) if int(run.ended) < 0 else 1.0
 	wash(spot, THICKET_R * 1.4 * g, Color(colors[0], 0.2 * al))
-	floor_ring(spot, THICKET_R * g * (1.4 - 0.4 * grow), Color(colors[0], al), 3.0)
+	floor_wave(spot, THICKET_R * g * (1.4 - 0.4 * grow), 8.0, 4.0, colors[0], al)
+	cracks(spot, THICKET_R * g * 1.1, 6, int(run.seed), style().wood_dark, al, grow)
 	shadow(spot, THICKET_R * 0.8 * g * grow, al)
 
 
@@ -86,12 +87,11 @@ func _lance(run: Dictionary, feet: Vector2, al: float) -> void:
 	var tip := base + dir * length
 	var side := dir.orthogonal()
 	var w := LANCE_W * g * 0.5
-	# The shaft of heartwood, its grain, a leaf-blade point.
-	v._inked(PackedVector2Array([base + side * w, tip - dir * 20.0 * g + side * w, tip - dir * 20.0 * g - side * w,
-		base - side * w]), Color(style().wood, al), 3.0)
-	v.draw_line(base + side * w * 0.3, tip - dir * 22.0 * g, Color(style().wood_light, al), 2.0)
+	# The shaft of heartwood (a long lit prism), its grain, a leaf-blade point.
 	var head := tip - dir * 22.0 * g
-	v._inked(PackedVector2Array([head + side * w * 2.2, tip, head - side * w * 2.2, head - dir * 8.0 * g]), Color(colors[0], al), 2.5)
+	solid_blade(base, head, w * 2.0, style().wood, al)
+	solid_blade(base, head, w * 0.5, style().wood_light, al)
+	solid_blade(head - dir * 6.0 * g, tip, w * 4.4, colors[0], al)
 	if part(run) != &"":
 		# The thorns burst out along it, alternating sides.
 		var u := ease_out(clampf(float(int(run.at) + 1) / 6.0, 0.0, 1.0))
@@ -99,7 +99,7 @@ func _lance(run: Dictionary, feet: Vector2, al: float) -> void:
 			var at := base.lerp(head, (k + 0.5) / LANCE_THORNS)
 			var out := side * (1.0 if k % 2 == 0 else -1.0)
 			var t := THORN * g * u * (0.7 + 0.3 * noise(k, int(run.seed)))
-			v._inked(PackedVector2Array([at + dir * 6.0, at + out * t - dir * 6.0, at - dir * 6.0]), Color(colors[0], al), 2.0)
+			solid_blade(at, at + out * t, 8.0, colors[0], al)
 		if int(run.at) == 0:
 			light(tip, 160.0 * g, colors[0])
 
@@ -126,10 +126,10 @@ func _thicket(run: Dictionary, al: float) -> void:
 		for n in 9:
 			var u := float(n) / 8.0
 			pts.append(a0.lerp(a1, u) - Vector2(0, sin(u * PI) * r * 1.1 * (1.0 - wither * 0.7)))
-		band_polyline(pts, Color(vine, fade), 7.0 * g, 3.5, 0.85)
+		chain_blades(pts, 7.0 * g, vine, fade)
 		for n in range(1, 8, 2):
 			var at := pts[n]
-			v._inked(PackedVector2Array([at - Vector2(4, 0), at + Vector2(0, -10.0 * g), at + Vector2(4, 0)]), Color(colors[0], fade), 1.5)
+			solid_blade(at, at + Vector2(0, -10.0 * g), 5.0, colors[0], fade)
 	# Lashing vines whipping out and curling back in.
 	for k in LASHES:
 		var ang := TAU * k / LASHES + tick() * 0.02
@@ -139,7 +139,7 @@ func _thicket(run: Dictionary, al: float) -> void:
 			var s := float(n) / 6.0
 			var curl := ang + s * s * 2.0 * (1.0 - u)
 			pts.append(ground(spot, Vector2.from_angle(curl) * (r * 0.5 + LASH * g * s * u * grow)) - Vector2(0, 30.0 * g * s))
-		band_polyline(pts, Color(vine.lightened(0.15), fade), 5.0 * g, 3.0, 0.8)
+		chain_blades(pts, 5.0 * g, vine.lightened(0.15), fade, true)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
@@ -150,8 +150,7 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 		var dir := screen_dir(int(run.facing))
 		for k in 7:
 			var at := feet + dir * (40.0 + 25.0 * k) * g + Vector2((noise(k, 3) - 0.5) * 30.0, (noise(k, 5) - 0.5) * 16.0)
-			band_line(at, at + Vector2.from_angle(TAU * noise(k, 7)) * 14.0, Color(style().wood, 0.8 * al), 3.0, 2.0, 0.6)
+			floor_crack(PackedVector2Array([at, at + Vector2.from_angle(TAU * noise(k, 7)) * 14.0 * Vector2(1, ArenaView.Y_SCALE)]), 3.5, 3.0, style().wood, al, 0.0)
 		return
 	var spot: Vector2 = run.get("spot", to_screen(run.origin))
-	floor_ring(spot, THICKET_R * 0.8 * g, Color(style().leaf_dark, 0.8 * al), 6.0)
-	floor_ring(spot, THICKET_R * 0.8 * g, Color(colors[0], 0.5 * al), 2.0)
+	floor_wave(spot, THICKET_R * 0.8 * g, 7.0, 3.0, style().leaf_dark, 0.9 * al)

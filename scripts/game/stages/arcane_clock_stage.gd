@@ -87,14 +87,14 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var spine := c - Vector2(0, PAGE_HEIGHT)
 	var w := PAGE_SIZE * cos(PI * u)
 	var h := PAGE_SIZE * 1.3
-	shadow(c, PAGE_SIZE * 0.8, al * 0.8)
+	drop_shadow(c, PAGE_HEIGHT, PAGE_SIZE * 0.9, al)
 	var pg := PackedVector2Array([spine + Vector2(0, -h * 0.5), spine + Vector2(w, -h * 0.5 - 10.0 * sin(PI * u)),
 		spine + Vector2(w, h * 0.5 - 10.0 * sin(PI * u)), spine + Vector2(0, h * 0.5)])
-	inked(pg, Color(style().bone, al), 3.0)
+	solid_post(spine + Vector2(0, h * 0.55), h * 1.1, 7.0, Color(style().ink.lerp(run.colors[0], 0.6), 1.0), al)
+	thick(pg, Vector2(3.0 + 3.0 * absf(sin(PI * u)), 0), style().bone, al, 2.5)
 	for n in 4:
 		var y := -h * 0.3 + h * 0.2 * n
 		v.draw_line(spine + Vector2(w * 0.15, y), spine + Vector2(w * 0.8, y - 6.0 * sin(PI * u)), Color(run.colors[0], al), 2.0)
-	band_line(spine + Vector2(0, -h * 0.55), spine + Vector2(0, h * 0.55), Color(run.colors[0], al), 4.0)
 
 
 ## Ice crystals snapping up round the rim at the peak, standing on the floor; back ones under the caster.
@@ -112,12 +112,10 @@ func _crystals(run: Dictionary, c: Vector2, feet: Vector2, al: float, back: bool
 			continue
 		var h := CRYSTAL_HEIGHT * up * (0.7 + 0.6 * noise(k, 73))
 		var w := h * 0.28
-		shadow(foot, w * 1.4, al)
 		var lean := (noise(k, 75) - 0.5) * w
-		var shard := PackedVector2Array([foot + Vector2(-w, 0), foot + Vector2(lean, -h), foot + Vector2(w, 0),
-			foot + Vector2(w * 0.3, w * 0.25)])
-		inked(shard, Color(run.colors[0], al), 2.5)
-		v.draw_line(foot + Vector2(-w * 0.2, -2), foot + Vector2(lean * 0.8, -h * 0.85), Color(run.colors[1], al), 2.0)
+		cast(foot, w * 1.2, h, al)
+		solid_spike(foot, h, w * 2.0, Color(run.colors[0], 1.0).lerp(style().bone, 0.2), al, lean)
+		solid_spike(foot + Vector2(w * 1.2, 2.0), h * 0.5, w * 1.1, Color(run.colors[0], 1.0), al, lean * 0.5)
 
 
 ## Cracks of ice running out over the floor from the dial's centre (u 0 to 1 how far they have run).
@@ -129,4 +127,4 @@ func _cracks(run: Dictionary, c: Vector2, al: float, u: float) -> void:
 		for n in 4:
 			var jag := ang + (noise(k, n + 80) - 0.5) * 0.6
 			pts.append(ground(c, Vector2.from_angle(jag) * r * (n + 1) / 4.0))
-		band_polyline(pts, Color(run.colors[1], 0.9 * al), 2.0, 2.5, 0.8)
+		floor_crack(pts, 3.0, 3.0, Color(run.colors[1], 1.0), al)

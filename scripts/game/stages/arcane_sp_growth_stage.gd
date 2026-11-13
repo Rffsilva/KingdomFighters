@@ -62,13 +62,12 @@ func standing(run: Dictionary, al: float) -> void:
 
 
 func _stalk(run: Dictionary, foot: Vector2, k: int, grow: float, a: float, kind: StringName, t: int) -> void:
-	contact_shadow(foot, 7.0 * grow, a)
 	var size := SPIKE_SIZE * (1.0 if kind == &"snare" else 1.4) * grow
 	var lean := (0.0 if kind == &"snare" else 0.0)
 	sp_motif(&"thorn", foot, size * (0.9 + 0.4 * noise(k, 7)), Vector2.UP, run.colors, a, t, k)
 	if kind == &"thicket":
 		var top := foot - Vector2(0, size * 2.0)
-		band_line(foot, top + Vector2(sin(t * 0.05 + k) * 5.0 + lean, 0), Color(run.colors[1], 0.8 * a), 2.0, 1.5, 0.5)
+		solid_blade(foot, top + Vector2(sin(t * 0.05 + k) * 5.0 + lean, 0), 4.0, Color(run.colors[1], 1.0), a)
 
 
 func _ice(run: Dictionary, live_p: Array, al: float, t: int) -> void:
@@ -98,7 +97,6 @@ func _ice(run: Dictionary, live_p: Array, al: float, t: int) -> void:
 
 
 func _spike(run: Dictionary, foot: Vector2, u: float, grow: float, a: float, t: int, k: int) -> void:
-	contact_shadow(foot, 9.0 * grow, a)
 	sp_motif(&"icicle", foot, SPIKE_SIZE * (0.8 + 0.8 * (1.0 - u * 0.5)) * grow, Vector2.UP, run.colors, a, t, k)
 
 

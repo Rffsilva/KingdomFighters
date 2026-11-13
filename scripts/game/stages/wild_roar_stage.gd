@@ -8,6 +8,7 @@ extends "res://scripts/game/stages/wild_parts.gd"
 const LOOK := &"wild_roar"
 const AFTER_TICKS := 90
 ## The lion's head: size a unit (px), height of its centre, how far ahead; the mane's spikes.
+const CHEST_UP := 60.0
 const LION := 44.0
 const LION_HEIGHT := 70.0
 const LION_AHEAD := 40.0
@@ -47,11 +48,9 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 			for p in run_projectiles(run):
 				var c := to_screen(p.pos)
 				var dir := screen_dir(int(run.facing))
-				on_floor(c)
 				var flat := Vector2(dir.x, dir.y / ArenaView.Y_SCALE).normalized()
-				v._arc(Vector2.ZERO, WAVE_R * g, flat.angle() - 1.0, flat.angle() + 1.0, 12, Color(style().ink, 0.5 * al), 9.0)
-				v._arc(Vector2.ZERO, WAVE_R * g, flat.angle() - 1.0, flat.angle() + 1.0, 12, Color(colors[0], 0.7 * al), 4.0)
-				upright()
+				blade_arc(c, WAVE_R * g, flat.angle() - 1.0, flat.angle() + 1.0, 8.0, Color(colors[0], 0.85), al, ArenaView.Y_SCALE)
+				drop_shadow(c, CHEST_UP, WAVE_R * g * 0.9, al * 0.7)
 		&"heaven", &"banshee":
 			var reach := float(run.reach)
 			var gather := ease_out(startup_share(run))
@@ -107,12 +106,11 @@ func _lion(run: Dictionary, feet: Vector2, al: float, g: float) -> void:
 	var size := LION * g * (0.6 + 0.4 * rise)
 	# The mane: a ring of spikes behind the head, flaring on the roar.
 	var flare := 1.0 + (0.25 if since >= 0 else 0.0)
-	var mane := PackedVector2Array()
 	for k in MANE_SPIKES * 2:
 		var ang := TAU * k / (MANE_SPIKES * 2) + tick() * 0.01
 		var r := size * (1.25 * flare if k % 2 == 0 else 0.85)
-		mane.append(c + Vector2(-0.2 * s * size, 0) + Vector2.from_angle(ang) * r)
-	v._inked(mane, Color(colors[0].darkened(0.25), fade), 3.0)
+		var mc := c + Vector2(-0.2 * s * size, 0)
+		solid_blade(mc + Vector2.from_angle(ang) * size * 0.5, mc + Vector2.from_angle(ang) * r, size * 0.3, colors[0].darkened(0.25), fade)
 	var open := clampf(startup_share(run) * 1.3 - 0.3, 0.0, 1.0)
 	beast_head(&"lion", c, size, s, open, colors[0], colors[1], fade)
 
@@ -124,8 +122,8 @@ func _wave(run: Dictionary, c: Vector2, al: float, g: float) -> void:
 	for k in WAVE_ARCS:
 		var at := c - dir * WAVE_GAP * k * g
 		var r := WAVE_R * g * (1.0 - 0.18 * k)
-		v._inked(lune(at, r, dir, 0.16), Color(colors[0], al * (1.0 - 0.25 * k)), 3.0)
-		v.draw_polyline(lune(at, r * 0.9, dir, 0.05), Color(colors[1], al * (1.0 - 0.25 * k)), 2.0)
+		thick(lune(at, r, dir, 0.16), side_vec(9.0), colors[0], al * (1.0 - 0.25 * k), 3.0)
+		blade_arc(at, r * 0.9, dir.angle() - 1.1, dir.angle() + 1.1, 3.0, colors[1], al * (1.0 - 0.25 * k), 1.0, 6)
 
 
 # --- The rift in the sky ---
@@ -156,7 +154,7 @@ func _rift(run: Dictionary, feet: Vector2, al: float, g: float) -> void:
 		var back := bot.duplicate()
 		back.reverse()
 		lens.append_array(back)
-		v._inked(lens, Color(colors[0], al), 3.0)
+		thick(lens, side_vec(7.0), colors[0], al, 3.0)
 		var inner := PackedVector2Array()
 		for n in steps + 1:
 			inner.append(top[n].lerp(bot[n], 0.3))
@@ -166,8 +164,10 @@ func _rift(run: Dictionary, feet: Vector2, al: float, g: float) -> void:
 		# Light falls from the rift to the floor.
 		v.draw_colored_polygon(PackedVector2Array([c - Vector2(half * 0.5, 0), feet + Vector2(half * 0.8, 0),
 			feet - Vector2(half * 0.8, 0), c + Vector2(half * 0.5, 0)]), Color(colors[1], 0.12 * al * open))
-	band_polyline(top, Color(colors[0], al), 3.0, 4.0, 0.9)
-	band_polyline(bot, Color(colors[0], al), 3.0, 4.0, 0.9)
+	chain_blades(top, 5.0, colors[0], al)
+	chain_blades(bot, 5.0, colors[0], al)
+	if open > 0.05:
+		light_pool(feet, half * 0.8, colors[1], al * open)
 
 
 # --- The banshee ---
@@ -191,13 +191,9 @@ func _banshee(run: Dictionary, feet: Vector2, al: float, g: float) -> void:
 			var out := (k - (HAIR - 1) * 0.5) / HAIR
 			pts.append(root + Vector2(out * size * 1.6 * u + sin(tick() * 0.2 + k + u * 4.0) * 10.0 * u,
 				-size * 0.3 * u + size * 1.9 * u * u))
-		band_polyline(pts, Color(colors[0], 0.85 * fade), 5.0 - 2.0 * absf(k - (HAIR - 1) * 0.5) / HAIR, 3.0, 0.7)
+		chain_blades(pts, 6.0 - 2.0 * absf(k - (HAIR - 1) * 0.5) / HAIR, colors[0], 0.9 * fade)
 	# The face: a long oval, hollow eyes, a mouth stretching open.
-	var face := PackedVector2Array()
-	for n in 18:
-		var ang := TAU * n / 18.0
-		face.append(c + Vector2(cos(ang) * size * 0.55, sin(ang) * size * 0.8))
-	v._inked(face, Color(colors[1].lerp(colors[0], 0.3), fade), 3.0)
+	solid_ball(c, size * 0.62, colors[1].lerp(colors[0], 0.3), fade)
 	for side: float in [-1.0, 1.0]:
 		var eye := PackedVector2Array()
 		for n in 8:
@@ -217,7 +213,7 @@ func _banshee(run: Dictionary, feet: Vector2, al: float, g: float) -> void:
 			for k in 3:
 				var uk := fmod(u + k / 3.0, 1.0)
 				var at := c + Vector2(side * (size * 0.6 + 140.0 * g * uk), size * 0.3)
-				v._inked(lune(at, size * (0.6 + uk), Vector2(side, 0), 0.14), Color(colors[0], fade * (1.0 - uk)), 2.5)
+				thick(lune(at, size * (0.6 + uk), Vector2(side, 0), 0.14), side_vec(8.0), colors[0], fade * (1.0 - uk), 2.5)
 	shadow(feet, size * 0.6, fade * 0.6)
 
 

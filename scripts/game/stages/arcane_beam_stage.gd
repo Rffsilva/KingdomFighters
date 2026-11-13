@@ -19,6 +19,9 @@ const BEAM_REACH := 720.0
 const BEAM_FADE := 14
 ## Hyper Beam: the orbs' size and their spacing either side of the chest, the charge spirals.
 const ORB := 18.0
+## The orb core's tint toward the beam colour; the narrowest a barrage circle's span gets (so it never goes edge-on).
+const ORB_CORE_TINT := 0.75
+const RING_MIN_SPAN := 0.4
 const ORB_SPACING := 26.0
 const CHARGE_LINES := 6
 ## Chevrons racing down Hyper Beam's rails.
@@ -37,6 +40,13 @@ const STREAM_SIZE := 16.0
 const CIRCLE := 26.0
 const CIRCLE_STEP := 30.0
 const LAST_GROWTH := 1.4
+## A standing ring: its depth along the line (px), points; a verse tablet's size.
+const RING_DEPTH := 4.0
+const RING_POINTS := 28
+const TABLET := 11.0
+## The prism's width (share of its height) and the roller's width.
+const PRISM_WIDE := 0.9
+const ROLLER_W := 7.0
 
 
 func after_ticks() -> int:
@@ -90,7 +100,7 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	var to := feet + Vector2(dir.x, dir.y) * reach
 	v.draw_colored_polygon(PackedVector2Array([feet + side * 0.5, to + side, to - side, feet - side * 0.5]),
 		Color(style().ink, TRACK_ALPHA * al))
-	band_line(feet, to, Color(run.colors[0], 0.5 * al), 2.0, 1.0, 0.3)
+	floor_crack(PackedVector2Array([feet, to]), maxf(w * 0.5, 3.0), 3.0, Color(run.colors[0], 1.0), al * 0.7)
 
 
 func _width(run: Dictionary) -> float:
@@ -112,15 +122,32 @@ func draw_air(run: Dictionary, al: float) -> void:
 			_barrage(run, al)
 
 
-## A beam band from `from` to `to`, `w` wide, in [glow, core] with an ink edge.
-func _band(from: Vector2, to: Vector2, w: float, colors: Array, al: float) -> void:
+## A tube of light from `from` to `to`, `w` wide, lying in the air: a shaded underside, the body in the glow, a lit top and a
+## core in the second colour, with its shadow on the floor under it (CHEST px down).
+func _tube(from: Vector2, to: Vector2, w: float, base: Color, core: Color, al: float, shadowed := true) -> void:
 	if from.distance_to(to) < 2.0 or al <= 0.01:
 		return
-	var side := (to - from).normalized().orthogonal() * w * 0.5
-	inked(PackedVector2Array([from + side, to + side * 1.1, to - side * 1.1, from - side]), Color(colors[0], 0.85 * al), 4.0)
-	v.draw_colored_polygon(PackedVector2Array([from + side * 0.45, to + side * 0.5, to - side * 0.5, from - side * 0.45]),
-		Color(colors[1], al))
-	facet(to, w * 0.6, Color(colors[1], al))
+	var n := (to - from).normalized().orthogonal()
+	var h := w * 0.5
+	if shadowed:
+		var down := Vector2(0, CHEST)
+		var sn := n * h * ArenaView.Y_SCALE
+		v.draw_colored_polygon(PackedVector2Array([from + down + sn, to + down + sn, to + down - sn, from + down - sn]),
+			Color(style().ink, TUBE_SHADOW * al))
+	var under := Vector2(0, w * TUBE_UNDER)
+	var top := Vector2(0, -w * TUBE_TOP)
+	v.draw_colored_polygon(PackedVector2Array([from + n * h + under, to + n * h * 1.1 + under, to - n * h * 1.1 + under, from - n * h + under]),
+		Color(shade_tone(base), al))
+	inked(PackedVector2Array([from + n * h, to + n * h * 1.1, to - n * h * 1.1, from - n * h]), Color(base, 0.95 * al), 3.0)
+	v.draw_colored_polygon(PackedVector2Array([from + n * h * 0.6 + top, to + n * h * 0.66 + top, to - n * h * 0.66 + top, from - n * h * 0.6 + top]),
+		Color(lit_tone(base), 0.9 * al))
+	v.draw_colored_polygon(PackedVector2Array([from + n * h * TUBE_CORE, to + n * h * TUBE_CORE, to - n * h * TUBE_CORE, from - n * h * TUBE_CORE]),
+		Color(core, al))
+
+
+func _band(from: Vector2, to: Vector2, w: float, colors: Array, al: float) -> void:
+	_tube(from, to, w, Color(colors[0], 1.0), Color(colors[1], 1.0), al)
+	solid_ball(to, w * 0.5, Color(colors[1], 1.0), al, false)
 
 
 ## How the beam fades once the shot is gone (1 while it flies).
@@ -140,10 +167,10 @@ func _hyper(run: Dictionary, al: float) -> void:
 		var u := startup_share(run)
 		for side: float in [-1.0, 1.0]:
 			var orb := chest + dir.orthogonal() * side * ORB_SPACING + dir * 10.0
-			facet(orb, ORB * 2.0 * u, Color(colors[0], 0.25 * al))
-			v.draw_circle(orb, ORB * u + 3.0, Color(style().ink, 0.8 * al))
-			v.draw_circle(orb, ORB * u, Color(colors[0], al))
-			facet(orb, ORB * 0.5 * u, Color(colors[1], al))
+			facet(orb, ORB * 2.2 * u, Color(colors[0], 0.4 * al))
+			drop_shadow(orb + Vector2(0, CHEST), CHEST, ORB * u, al)
+			solid_ball(orb, ORB * u, Color(colors[0].darkened(0.12), 1.0), al)
+			solid_ball(orb, ORB * 0.5 * u, Color(colors[1].lerp(colors[0], ORB_CORE_TINT), 1.0), al, false)
 		for k in CHARGE_LINES:
 			var ang := TAU * k / CHARGE_LINES + tick() * 0.2
 			var from := chest + Vector2.from_angle(ang) * 90.0 * (1.0 - u)
@@ -157,7 +184,7 @@ func _hyper(run: Dictionary, al: float) -> void:
 	var from := chest + dir * 20.0
 	var rail := dir.orthogonal() * _width(run) * 0.5 * (0.7 + 0.3 * f)
 	for s: float in [-1.0, 1.0]:
-		band_line(from + rail * s * 0.4, to + rail * s, Color(colors[0], al * f), 5.0, 4.0, 0.9)
+		_tube(from + rail * s * 0.4, to + rail * s, 9.0, Color(colors[0], 1.0), Color(colors[1], 1.0), al * f)
 	var span := to - from
 	for k in count(CHEVRONS):
 		var u := fmod(float(k) / CHEVRONS + tick() * 0.06, 1.0)
@@ -165,7 +192,7 @@ func _hyper(run: Dictionary, al: float) -> void:
 		var w := rail * (0.4 + 0.6 * u) * 0.6
 		band_polyline(PackedVector2Array([p - dir * 18.0 + w, p, p - dir * 18.0 - w]), Color(colors[1], al * f), 3.0)
 	for side: float in [-1.0, 1.0]:
-		v.draw_circle(chest + dir.orthogonal() * side * ORB_SPACING + dir * 10.0, ORB * f, Color(colors[1], al * f))
+		solid_ball(chest + dir.orthogonal() * side * ORB_SPACING + dir * 10.0, ORB * f, Color(colors[1].lerp(colors[0], ORB_CORE_TINT), 1.0), al * f)
 
 
 func _prism(run: Dictionary, al: float) -> void:
@@ -179,11 +206,8 @@ func _prism(run: Dictionary, al: float) -> void:
 	var grow := ease_out(startup_share(run)) if int(run.ended) < 0 else clampf(1.0 - float(since_end(run)) / 30.0, 0.0, 1.0)
 	if grow <= 0.02:
 		return
-	shadow(foot, PRISM * 0.6 * grow, al)
-	var tri := PackedVector2Array([c + Vector2(0, -PRISM * grow), c + Vector2(PRISM * 0.55, PRISM * 0.45) * grow,
-		c + Vector2(-PRISM * 0.55, PRISM * 0.45) * grow])
-	inked(tri, Color(colors[1], 0.85 * al), 3.0)
-	v.draw_line(tri[0], c + Vector2(0, PRISM * 0.45) * grow, Color(colors[0], al), 2.0)
+	drop_shadow(foot, CHEST, PRISM * 0.7 * grow, al)
+	solid_blade(c + Vector2(0, -PRISM * grow), c + Vector2(0, PRISM * 0.5 * grow), PRISM * PRISM_WIDE * grow, Color(colors[1], 1.0), al)
 	# The thin ray into the prism.
 	band_line(_chest(run), c, Color(style().bone, al * grow), 3.0)
 	var head: Array = _head(run)
@@ -198,7 +222,7 @@ func _prism(run: Dictionary, al: float) -> void:
 		var off := (float(b) - (BANDS.size() - 1) * 0.5) * FAN * (1.0 - close)
 		var end := c + span.rotated(off)
 		var bc: Array = style().type_colors(BANDS[b])
-		band_line(c, end, Color(bc[0], al * fade), 6.0 - 3.0 * close, 2.0, 0.6)
+		_tube(c, end, 8.0 - 4.0 * close, Color(bc[0], 1.0), Color(bc[1], 1.0), al * fade, false)
 	if close > 0.0:
 		_band(c, to, _width(run) * close, colors, al * fade)
 
@@ -215,28 +239,32 @@ func _verses(run: Dictionary, al: float) -> void:
 	if open <= 0.02:
 		return
 	# The scroll: two upright rollers, the sheet between them as wide as it has unrolled.
-	shadow(foot, SCROLL * 0.5, al)
+	drop_shadow(foot, CHEST, SCROLL * 0.6, al)
 	var w := SCROLL * 0.9 * open
-	var sheet := PackedVector2Array([c + Vector2(-w * 0.5, -SCROLL * 0.5), c + Vector2(w * 0.5, -SCROLL * 0.5),
-		c + Vector2(w * 0.5, SCROLL * 0.5), c + Vector2(-w * 0.5, SCROLL * 0.5)])
-	inked(sheet, Color(style().bone, al), 2.5)
+	var local := PackedVector2Array([Vector2(-w * 0.5, -SCROLL * 0.5), Vector2(w * 0.5, -SCROLL * 0.5),
+		Vector2(w * 0.5, SCROLL * 0.5), Vector2(-w * 0.5, SCROLL * 0.5)])
+	var sheet := turned(c, dir, local)
+	thick(sheet, Vector2(3.0, 0), style().bone, al, 2.5)
+	var span := turn_span(dir)
 	for n in 5:
 		var y := -SCROLL * 0.35 + SCROLL * 0.17 * n
-		v.draw_line(c + Vector2(-w * 0.38, y), c + Vector2(w * (0.38 - 0.2 * noise(n, 131)), y), Color(colors[0], al), 2.0)
+		v.draw_line(c + span * -w * 0.38 + Vector2(0, y), c + span * w * (0.38 - 0.2 * noise(n, 131)) + Vector2(0, y), Color(colors[0], al), 2.0)
 	for side: float in [-1.0, 1.0]:
-		band_line(c + Vector2(side * w * 0.5, -SCROLL * 0.6), c + Vector2(side * w * 0.5, SCROLL * 0.6), Color(colors[0], al), 6.0)
+		solid_post(c + span * side * w * 0.5 + Vector2(0, SCROLL * 0.6), SCROLL * 1.2, ROLLER_W, Color(colors[0], 1.0), al)
 	if at < a.startup:
 		return
 	# The stream of verses: glyphs running off the scroll down the line to the shot's head.
 	var head: Array = _head(run)
 	var to: Vector2 = head[0] if head[0] != null else c + dir * BEAM_REACH * 0.5
 	var fade := _fade(run, head[1])
-	var span := to - c
-	v.draw_line(c, to, Color(colors[0], 0.35 * al * fade), _width(run))
+	var run_span := to - c
+	_tube(c, to, _width(run) * 0.6, Color(colors[0], 1.0), Color(colors[1], 1.0), 0.35 * al * fade)
 	for k in count(STREAM_GLYPHS):
 		var u := fmod(float(k) / STREAM_GLYPHS + tick() * 0.03, 1.0)
 		var wob := sin(tick() * 0.3 + k) * _width(run) * 0.25
-		glyph(c + span * u + span.normalized().orthogonal() * wob, STREAM_SIZE, k + tick() / 20, colors[1], al * fade)
+		var p := c + run_span * u + run_span.normalized().orthogonal() * wob
+		solid_box(p + Vector2(0, TABLET * 0.7), TABLET, TABLET * 0.5, TABLET * 1.4, style().stone_dark.lerp(colors[0], 0.35), al * fade, tick() * 0.1 + k)
+		glyph(p, TABLET * 0.8, k + tick() / 20, colors[1], al * fade)
 
 
 func _barrage(run: Dictionary, al: float) -> void:
@@ -257,19 +285,30 @@ func _barrage(run: Dictionary, al: float) -> void:
 		var r := CIRCLE * (LAST_GROWTH if k == 2 else 1.0) * grow
 		var lit := 1.0 if k <= part else 0.55
 		light_pool(foot, r * 0.7, colors[0], al * fade * lit)
-		# Each circle faces down the line: an upright ellipse, narrow across the line.
-		v.draw_set_transform(c, 0.0, Vector2(0.45, 1.0))
-		v._arc(Vector2.ZERO, r, 0.0, TAU, 24, Color(style().ink, 0.7 * al * fade), 7.0)
-		v._arc(Vector2.ZERO, r, 0.0, TAU, 24, Color(colors[0], al * fade * lit), 4.0)
-		v._arc(Vector2.ZERO, r * 0.65, tick() * 0.1 * (1 + k), tick() * 0.1 * (1 + k) + PI * 1.4, 16, Color(colors[1], al * fade * lit), 2.0)
-		v.draw_set_transform(Vector2.ZERO)
+		# Each circle stands facing down the line: a ring in the plane across it, with a back rim a little behind.
+		var sp := turn_span(dir)
+		if sp.length() < RING_MIN_SPAN:
+			sp = (sp.normalized() if sp.length() > 0.01 else Vector2.RIGHT) * RING_MIN_SPAN
+		var back := PackedVector2Array()
+		var front := PackedVector2Array()
+		for q in RING_POINTS + 1:
+			var t := TAU * q / RING_POINTS
+			var off := sp * cos(t) * r + Vector2(0, sin(t) * r)
+			back.append(c + off - dir * RING_DEPTH)
+			front.append(c + off + dir * RING_DEPTH)
+		v.draw_colored_polygon(front, Color(colors[0], 0.14 * al * fade * lit))
+		v.draw_polyline(back, Color(style().ink, 0.7 * al * fade), 7.0)
+		v.draw_polyline(back, Color(shade_tone(colors[0]), al * fade * lit), 4.0)
+		v.draw_polyline(front, Color(style().ink, 0.7 * al * fade), 7.0)
+		v.draw_polyline(front, Color(colors[0], al * fade * lit), 4.0)
+		v.draw_polyline(front, Color(lit_tone(colors[0]), 0.7 * al * fade * lit), 1.5)
+		cast(foot, r * 0.5, r * 1.2, al * fade * lit)
 	for p in live(run):
 		var data: ProjectileData = p.action.projectile
 		if data == null or data.speed == 0:
 			continue
 		var head := to_screen(p.pos) - Vector2(0, CHEST)
 		var tail := head - dir * 70.0
-		band_line(tail, head, Color(colors[0], al), 9.0, 3.0, 0.8)
-		v.draw_line(tail.lerp(head, 0.4), head, Color(colors[1], al), 3.0)
-		facet(head, 10.0, Color(colors[1], al))
-		shadow(to_screen(p.pos), 10.0, al)
+		_tube(tail, head, 12.0, Color(colors[0], 1.0), Color(colors[1], 1.0), al, false)
+		solid_ball(head, 8.0, Color(colors[1], 1.0), al)
+		drop_shadow(to_screen(p.pos), CHEST, 12.0, al)

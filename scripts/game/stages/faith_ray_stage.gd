@@ -20,6 +20,8 @@ const GATHER_SIZE := 30.0
 const GATHER_AHEAD := 30.0
 ## Ray: the beam's width, the bound chains' ring and height.
 const BEAM_WIDTH := 16.0
+## The cross's spin per tick.
+const CROSS_TURN := 0.03
 const BIND_RING := 34.0
 const BIND_CHAINS := 4
 const BIND_HEIGHT := 70.0
@@ -117,14 +119,12 @@ func floor_layer(run: Dictionary, al: float) -> void:
 			floor_poly(from, pts, Color(colors[0], 0.18 * al * fade), 2.0)
 			for n in 5:
 				var dd := d.rotated(-FAN_HALF + 2.0 * FAN_HALF * n / 4.0)
-				band_line(ground(from, dd * 20.0), ground(from, dd * reach), Color(colors[1], 0.7 * al * fade), 2.0, 2.0)
+				floor_crack(PackedVector2Array([ground(from, dd * 20.0), ground(from, dd * reach)]), 3.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), 0.8 * al * fade, 0.6)
 
 
 ## A ring round a body in two halves (back under, front over), on the floor.
 func halves_ring(c: Vector2, r: float, colors: Array, al: float, front: bool) -> void:
-	for span in halves(0.0, TAU, front):
-		floor_arc(c, r, span[0], span[1], Color(colors[0], al), 6.0)
-		floor_arc(c, r, span[0], span[1], Color(colors[1], al), 2.0, 0.0)
+	solid_ring(c, r, 6.0, Color(colors[0], 1.0), al, RING_PART_NEAR if front else RING_PART_FAR)
 
 
 func stand_layer(run: Dictionary, al: float, front: bool) -> void:
@@ -181,9 +181,9 @@ func sky_layer(run: Dictionary, al: float) -> void:
 			if age < 0 and not ended(run):
 				cross(from - chest, GATHER_SIZE * 1.6 * g, colors, al * g, g * PI)
 			elif live:
-				band_line(from - chest, at - chest, Color(colors[0], 0.85 * al), BEAM_WIDTH)
-				v.draw_line(from - chest, at - chest, Color(colors[1], al), BEAM_WIDTH * 0.35)
-				cross(at - chest, 30.0, colors, al)
+				solid_blade(from - chest, at - chest, BEAM_WIDTH * 1.4, Color(colors[0], 0.9), al)
+				solid_blade(from - chest, at - chest, BEAM_WIDTH * 0.5, Color(colors[1], 1.0), al)
+				cross(at - chest, 30.0, colors, al, tick() * CROSS_TURN)
 		&"fireball":
 			if age < 0 and not ended(run):
 				_orb(from - chest, ORB_RADIUS * g, _dir(run), 0.0, colors, al * g)
@@ -202,14 +202,8 @@ func _orb(c: Vector2, r: float, dir: Vector2, tail: float, colors: Array, al: fl
 	if r <= 1.0 or al <= 0.01:
 		return
 	if tail > 0.0:
-		var side := dir.orthogonal()
-		var back := c - dir * tail
-		inked(PackedVector2Array([c + side * r * 0.9, back, c - side * r * 0.9]), Color(colors[0], 0.7 * al), 2.5)
-		v.draw_colored_polygon(PackedVector2Array([c + side * r * 0.45, c - dir * tail * 0.6, c - side * r * 0.45]), Color(colors[1], 0.8 * al))
-	v._facet(c, r + 4.0, Color(ArenaView.STYLE.ink, 0.8 * al))
-	v._facet(c, r, Color(colors[0], al))
+		solid_blade(c - dir * tail, c, r * 1.6, Color(colors[0], 0.75), al)
+		solid_blade(c - dir * tail * 0.6, c, r * 0.8, Color(colors[1], 0.85), al)
+	spikes(c, r * 0.9, r * 1.35, 6, colors, al * 0.9, tick() * 0.2)
+	solid_ball(c, r, Color(colors[0], 1.0), al)
 	v._facet(c + Vector2(-r * 0.15, -r * 0.15), r * 0.6, Color(colors[1], al))
-	for k in 6:
-		var ang := tick() * 0.2 + TAU * k / 6.0
-		inked(PackedVector2Array([c + Vector2.from_angle(ang - 0.25) * r * 0.9, c + Vector2.from_angle(ang) * r * 1.35,
-			c + Vector2.from_angle(ang + 0.25) * r * 0.9]), Color(colors[0], al), 2.0)

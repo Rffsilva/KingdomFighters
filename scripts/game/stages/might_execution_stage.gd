@@ -15,6 +15,8 @@ const SWING := 2.3
 const FALL_TICKS := 4
 ## The block line and the cleft (flat px).
 const BLOCK := 70.0
+## How deep the blood pool lies (px).
+const POOL_DEPTH := 3.0
 const CLEFT := 120.0
 ## The skull: size, height over the prey's head; the X: size, ticks it cuts.
 const SKULL := 70.0
@@ -54,15 +56,13 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	if run.v == &"headsman":
 		var c := ground(to_screen(run.pos), flat_dir(run) * BLOCK)
 		var d := flat_dir(run).orthogonal()
-		band_line(ground(c, -d * CLEFT * 0.5), ground(c, d * CLEFT * 0.5), Color(st.void_color, 0.8 * al), 10.0, 4.0, 0.8)
-		var pool := PackedVector2Array()
-		for k in 12:
-			pool.append(Vector2.from_angle(TAU * k / 12.0) * 30.0 * (0.8 + 0.3 * noise(k, 5)))
-		floor_poly(c, pool, Color(st.health.darkened(0.3), 0.7 * al), INK_FINE)
+		floor_crack(PackedVector2Array([ground(c, -d * CLEFT * 0.5), ground(c, -d * CLEFT * 0.17 + d * 6.0), ground(c, d * CLEFT * 0.2 - d * 5.0), ground(c, d * CLEFT * 0.5)]),
+			10.0, 6.0, st.void_color, al, 0.0)
+		floor_pit(c, 30.0, 30.0 * ArenaView.Y_SCALE, POOL_DEPTH, st.health.darkened(0.3), al)
 		return
 	var c2 := prey_feet(run, 60.0)
 	for sgn in [-1.0, 1.0]:
-		band_line(ground(c2, Vector2(-1, sgn) * 40.0), ground(c2, Vector2(1, -sgn) * 40.0), Color(st.health.darkened(0.3), 0.7 * al), 7.0, 3.0, 0.7)
+		floor_crack(PackedVector2Array([ground(c2, Vector2(-1, sgn) * 40.0), ground(c2, Vector2(1, -sgn) * 40.0)]), 7.0, 4.0, st.health.darkened(0.3), al)
 
 
 # --- Headsman ---
@@ -79,7 +79,7 @@ func _block(run: Dictionary, feet: Vector2, al: float) -> void:
 		ring(c, 40.0 * (1.5 - 0.5 * u), [st.health, st.parry_aura_core], al * u, 3.0)
 		return
 	var hit := clampf(float(since_active(run)) / 14.0, 0.0, 1.0)
-	band_line(ground(c, -d * CLEFT * 0.5), ground(c, d * CLEFT * 0.5), Color(st.void_color, al), 12.0, 5.0, 0.9)
+	floor_crack(PackedVector2Array([ground(c, -d * CLEFT * 0.5), ground(c, d * CLEFT * 0.5)]), 12.0, 6.0, st.void_color, al, 0.0)
 	ring(c, 40.0 + 80.0 * ease_out(hit), run.colors, al * (1.0 - hit), 6.0)
 	dust(c, 70.0, hit, al, int(run.seed), 8)
 
@@ -104,18 +104,17 @@ func _axe(run: Dictionary, feet: Vector2, al: float) -> void:
 	var length := HAFT * size_of(run)
 	var top := base + haft_dir * length
 	var st := style()
-	band_line(base, top, Color(st.wood_light, al * fade), 9.0, 4.0, 0.9)
+	solid_blade(base, top, 11.0, st.wood_light, al * fade)
 	# The head: a broad crescent blade on one side of the haft's top, a spike on the other.
 	var edge := haft_dir.orthogonal() * sx
 	var hs := HEAD * size_of(run)
 	var head := PackedVector2Array([top - haft_dir * hs * 0.1, top + edge * hs * 0.55 - haft_dir * hs * 0.45,
 		top + edge * hs * 0.9 - haft_dir * hs * 0.2, top + edge * hs * 0.95 + haft_dir * hs * 0.25,
 		top + edge * hs * 0.6 + haft_dir * hs * 0.4, top + haft_dir * hs * 0.15])
-	inked(head, Color(st.stone_light.lerp(run.colors[0], 0.2), al * fade), INK_HEAVY)
+	thick(head, side_vec(hs * 0.14), st.stone_light.lerp(run.colors[0], 0.2), al * fade, INK_HEAVY)
 	v.draw_line(top + edge * hs * 0.9 - haft_dir * hs * 0.2, top + edge * hs * 0.95 + haft_dir * hs * 0.25,
 		Color(st.health, al * fade), 4.0)
-	inked(PackedVector2Array([top - edge * hs * 0.05, top - edge * hs * 0.35, top + haft_dir * hs * 0.05]),
-		Color(st.stone_dark, al * fade), INK_FINE)
+	solid_blade(top - edge * hs * 0.05, top - edge * hs * 0.4, hs * 0.14, st.stone_dark, al * fade)
 	if at >= a.startup and at < a.startup + FALL_TICKS + 2:
 		var sweep := PackedVector2Array()
 		for n in 7:
@@ -152,7 +151,7 @@ func _sentence(run: Dictionary, al: float) -> void:
 		cut = 1.0
 	var fade := 1.0 - cut * cut
 	var size := SKULL * size_of(run) * appear
-	shadow(prey, size * 0.3, al * fade)
+	drop_shadow(prey, ArenaView.RIG.shoulder_height + 30.0 + SKULL_LIFT, size * 0.6, al * fade)
 	if cut <= 0.0:
 		skull(c, size, al * appear)
 	else:

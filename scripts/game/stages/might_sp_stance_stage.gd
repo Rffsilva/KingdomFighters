@@ -27,7 +27,7 @@ func _fade(run: Dictionary, al: float) -> float:
 func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
 	var fade := _fade(run, al)
 	var colors: Array = run.colors
-	floor_arc(feet, RING * sp_size(run) * 1.3, 0.0, TAU, Color(colors[0], 0.8 * fade), 3.5)
+	solid_ring(feet, RING * sp_size(run) * 1.3, 3.5, colors[0], 0.8 * fade)
 	if run.v == &"skin":
 		_plates(run, feet, fade, false)
 
@@ -40,10 +40,10 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 	var s := EMBLEM * sp_size(run) * 1.3
 	match run.v:
 		&"crowd":
-			band_line(top + Vector2(0, 8), top + Vector2(0, -34), Color(st.wood_light, fade), 5.0, 3.0, 0.8)
-			inked(PackedVector2Array([top + Vector2(-9, -34), top + Vector2(0, -52), top + Vector2(9, -34)]), Color(st.bone, fade), 2.5)
-			laurel(top, s * 0.5, PI * 0.1, PI * 0.9, 5, colors, fade, 0.8)
-			laurel(top, s * 0.5, PI * 1.1, PI * 1.9, 5, colors, fade, 0.8)
+			bar(top + Vector2(0, 8), top + Vector2(0, -34), 6.0, st.wood_light, fade)
+			solid_blade(top + Vector2(0, -32), top + Vector2(0, -54), 16.0, st.bone, fade)
+			laurel(top, s * 0.5, PI * 0.1, PI * 0.9, 5, colors, fade, ArenaView.Y_SCALE)
+			laurel(top, s * 0.5, PI * 1.1, PI * 1.9, 5, colors, fade, ArenaView.Y_SCALE)
 		&"skin":
 			_plates(run, feet, fade, true)
 		&"jugg":
@@ -54,9 +54,9 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 		&"cry", &"roar":
 			for k in ARCS:
 				var rr := s * (0.4 + 0.3 * k) * (0.7 + 0.3 * fmod(float(tick()) / 20.0 + k * 0.3, 1.0))
-				arc(top, rr, -PI * 0.85, -PI * 0.15, Color(colors[k % 2], fade * (1.0 - 0.25 * k)), 4.0, 12)
+				solid_loop(top, rr, rr * ArenaView.Y_SCALE, 0.0, 4.0, colors[k % 2], fade * (1.0 - 0.25 * k))
 			if run.v == &"roar":
-				laurel(top + Vector2(0, 18), s * 0.42, PI * 0.15, PI * 0.85, 5, colors, fade, 0.7)
+				laurel(top + Vector2(0, 18), s * 0.42, PI * 0.15, PI * 0.85, 5, colors, fade, ArenaView.Y_SCALE)
 
 
 func _plates(run: Dictionary, feet: Vector2, fade: float, front: bool) -> void:
@@ -66,5 +66,4 @@ func _plates(run: Dictionary, feet: Vector2, fade: float, front: bool) -> void:
 		if (sin(ang) >= 0.0) != front:
 			continue
 		var p := ground(feet, Vector2.from_angle(ang) * RING * 0.8)
-		inked(PackedVector2Array([p + Vector2(-9, 0), p + Vector2(-7, -PLATE_H * 2.0), p + Vector2(0, -PLATE_H * 2.2), p + Vector2(7, -PLATE_H * 2.0), p + Vector2(9, 0)]),
-			Color(style().stone_light.lerp(colors[0], 0.25), 0.55 * fade), 2.5)
+		solid_pillar(p, PLATE_H * 2.1, 16.0, style().stone_light.lerp(colors[0], 0.25), 0.7 * fade)

@@ -22,6 +22,7 @@ const FEATHERS := 6
 const CROWN_RUNES := 7
 const CROWN_RADIUS := 30.0
 const CROWN_LIFT := 42.0
+const CROWN_FLAT := 0.35
 ## Grimoire: the book's page width, its foot behind the caster, the pages flying round.
 const GRIMOIRE_PAGE := 62.0
 const GRIMOIRE_BACK := 26.0
@@ -33,6 +34,9 @@ const MANTLE_RADIUS := 44.0
 ## Time Slip: cogs (count, radius), the dial under the feet.
 const COGS := 3
 const COG := 30.0
+## A cog lies tilted toward the camera by this squash and is this thick (px).
+const COG_TILT := 0.6
+const COG_THICK := 6.0
 const DIAL := 70.0
 ## Scripture: rings of text (count, radius, rise between), glyphs a ring, the tablet.
 const TEXT_RINGS := 3
@@ -68,7 +72,7 @@ func draw_under(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> v
 			_wings(feet - Vector2(0, head_top(f) * 0.6), g, colors, al)
 		&"grimoire":
 			var foot := feet - Vector2(0, GRIMOIRE_BACK)
-			shadow(foot, GRIMOIRE_PAGE * 1.4 * g, al)
+			drop_shadow(foot, GRIMOIRE_PAGE * 0.8 * g + 10.0, GRIMOIRE_PAGE * 1.4 * g, al)
 			book(foot - Vector2(0, GRIMOIRE_PAGE * 0.8 * g + 10.0), GRIMOIRE_PAGE * g, g, colors, al, 5)
 		&"archmage":
 			_mantle(run, feet, al, false)
@@ -106,14 +110,15 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 			for k in 10:
 				var foot := ground(c, Vector2.from_angle(TAU * noise(int(run.seed), k + 151)) * (40.0 + 90.0 * noise(k, 153)))
 				var h := (1.0 - u) * (60.0 + 60.0 * noise(k, 155))
-				shadow(foot, 6.0, al)
+				drop_shadow(foot, h, 8.0, al)
 				var p := foot - Vector2(sin(tick() * 0.1 + k) * 8.0 * (1.0 - u), h)
-				v.draw_colored_polygon(lune(p, 9.0, Vector2.from_angle(k + tick() * 0.02 * (1.0 - u)), 0.3), Color(colors[1], al))
+				var fd := Vector2.from_angle(k + tick() * 0.02 * (1.0 - u)) * 9.0
+				solid_blade(p - fd, p + fd, 6.0, Color(colors[1], 1.0), al)
 		&"grimoire":
 			for k in FLYING_PAGES:
 				var foot := ground(c, Vector2.from_angle(TAU * k / FLYING_PAGES + 0.3) * (60.0 + 30.0 * noise(k, 157)))
 				var h := (1.0 - u) * 50.0
-				shadow(foot, 8.0, al)
+				drop_shadow(foot, h + 6.0, 10.0, al)
 				page(foot - Vector2(0, h + 6.0), 18.0, k * 0.7, colors, al)
 		&"slip":
 			for k in 6:
@@ -121,7 +126,7 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 				var p := c - d * (30.0 + 20.0 * k) + Vector2(0, -20.0 - 9.0 * k)
 				band_line(p, p - d * 50.0 * (1.0 - u), Color(colors[1], al * (1.0 - u)), 2.0)
 		_:
-			floor_arc(c, 60.0, 0.0, TAU, Color(colors[0], al * 0.6), 2.0)
+			solid_ring(c, 60.0, 3.0, Color(colors[0], 1.0), al * 0.6)
 
 
 func _burst(run: Dictionary, feet: Vector2, al: float) -> void:
@@ -147,23 +152,21 @@ func _wings(c: Vector2, g: float, colors: Array, al: float) -> void:
 			var wing_len := WING_SPAN * g * (1.0 - 0.35 * u)
 			var tip := c + Vector2(cos(ang) * side, sin(ang)) * wing_len
 			var root := c + Vector2(side * 8.0, -WING_HEIGHT * 0.1 * u)
-			var mid := root.lerp(tip, 0.5) + Vector2(0, 12.0)
-			inked(PackedVector2Array([root, mid + Vector2(-side * 10.0, -20.0), tip, mid + Vector2(side * 6.0, 14.0)]),
-				Color(colors[0].lerp(colors[1], 0.3 * u), al), 2.5)
-			v.draw_line(root, tip, Color(colors[1], al), 1.5)
+			solid_blade(root, tip, 20.0 - 5.0 * u, Color(colors[0].lerp(colors[1], 0.3 * u), 1.0), al)
 
 
 ## A crown of standing runes over the head, round a squashed ring.
 func _crown(c: Vector2, g: float, run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
-	v.draw_set_transform(c, 0.0, Vector2(1.0, 0.35))
-	v._arc(Vector2.ZERO, CROWN_RADIUS * g, 0.0, TAU, 20, Color(style().ink, 0.7 * al), 6.0)
-	v._arc(Vector2.ZERO, CROWN_RADIUS * g, 0.0, TAU, 20, Color(colors[0], al), 3.0)
-	v.draw_set_transform(Vector2.ZERO)
-	for k in CROWN_RUNES:
+	var r := CROWN_RADIUS * g
+	solid_loop(c, r, r * CROWN_FLAT, 0.0, 4.0, Color(colors[0], 1.0), al, RING_PART_FAR)
+	var order := range(CROWN_RUNES)
+	order.sort_custom(func(x, y): return sin(TAU * x / CROWN_RUNES + tick() * 0.03) < sin(TAU * y / CROWN_RUNES + tick() * 0.03))
+	for k: int in order:
 		var ang := TAU * k / CROWN_RUNES + tick() * 0.03
-		var p := c + Vector2(cos(ang) * CROWN_RADIUS * g, sin(ang) * CROWN_RADIUS * g * 0.35 - 10.0 * g)
-		glyph(p, 14.0 * g, k, colors[1] if sin(ang) > 0.0 else colors[0], al)
+		var p := c + Vector2(cos(ang) * r, sin(ang) * r * CROWN_FLAT)
+		solid_spike(p, 16.0 * g, 7.0, Color(colors[1] if sin(ang) > 0.0 else colors[0], 1.0), al)
+	solid_loop(c, r, r * CROWN_FLAT, 0.0, 4.0, Color(colors[0], 1.0), al, RING_PART_NEAR)
 
 
 # --- Living Grimoire ---
@@ -175,7 +178,7 @@ func _pages(run: Dictionary, feet: Vector2, al: float) -> void:
 		var foot := ground(feet, Vector2.from_angle(ang) * 70.0 * g)
 		if behind(foot, feet):
 			continue
-		shadow(foot, 8.0, al)
+		drop_shadow(foot, 40.0, 10.0, al)
 		page(foot - Vector2(0, 40.0 + 14.0 * sin(tick() * 0.1 + k)), 20.0 * g, ang, run.colors, al)
 
 
@@ -186,10 +189,9 @@ func _sigil(c: Vector2, g: float, colors: Array, al: float) -> void:
 	if g <= 0.02:
 		return
 	var h := SIGIL * g
-	inked(PackedVector2Array([c + Vector2(-h * 0.45, 0), c + Vector2(h * 0.1, -h), c + Vector2(h * 0.45, 0)]), Color(colors[0], al), 3.0)
-	inked(PackedVector2Array([c + Vector2(-h * 0.75, 2), c + Vector2(h * 0.75, 2), c + Vector2(h * 0.6, 8), c + Vector2(-h * 0.6, 8)]),
-		Color(colors[0].darkened(0.3), al), 2.5)
-	star(c + Vector2(0, -h * 0.45), h * 0.18, 5, Color(colors[1], al), Color(style().bone, al), tick() * 0.05, 2.0)
+	solid_pillar(c + Vector2(0, 8.0), 6.0, h * 1.5, Color(colors[0].darkened(0.3), 1.0), al)
+	solid_cone(c + Vector2(0, 2.0), h, h * 0.95, Color(colors[0], 1.0), al, h * 0.1)
+	star_solid(c + Vector2(0, -h * 0.45), h * 0.2, 5, tick() * 0.05, colors, al)
 
 
 ## A mantle of glyphs turning at the shoulders: `front` draws those in front of the body.
@@ -202,7 +204,7 @@ func _mantle(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 		if (sin(ang) >= 0.0) != front:
 			continue
 		var p := mid + Vector2(cos(ang) * MANTLE_RADIUS * g, sin(ang) * MANTLE_RADIUS * g * 0.35)
-		glyph(p, 14.0 * g, k + 30, run.colors[1] if front else run.colors[0], al)
+		rune_tablet(p, 13.0 * g, k + 30, run.colors[1] if front else run.colors[0], al, ang)
 
 
 # --- Time Slip ---
@@ -216,10 +218,9 @@ func _cog(c: Vector2, r: float, turn: float, colors: Array, al: float) -> void:
 	for k in teeth * 4:
 		var ang := turn + TAU * k / (teeth * 4)
 		var out := r if (k % 4) in [1, 2] else r * 0.78
-		pts.append(c + Vector2.from_angle(ang) * out)
-	inked(pts, Color(colors[0], al), 2.5)
-	v.draw_circle(c, r * 0.35, Color(style().ink, 0.8 * al))
-	v.draw_circle(c, r * 0.22, Color(colors[1], al))
+		pts.append(c + Vector2(cos(ang) * out, sin(ang) * out * COG_TILT))
+	thick(pts, Vector2(0, COG_THICK), Color(colors[0], 1.0), al, 2.5)
+	solid_ball(c, r * 0.3, Color(colors[1], 1.0), al, false)
 
 
 # --- Scripture ---
@@ -231,16 +232,13 @@ func _text_rings(run: Dictionary, feet: Vector2, al: float, front: bool) -> void
 		var mid := feet - Vector2(0, 10.0 + TEXT_RISE * l)
 		var r := TEXT_RADIUS * g * (1.0 - 0.12 * l)
 		var turn := tick() * 0.05 * (1.0 if l % 2 == 0 else -1.0)
-		for part in halves(turn, turn + TAU, front):
-			v.draw_set_transform(mid, 0.0, Vector2(1.0, ArenaView.Y_SCALE * 0.5))
-			v._arc(Vector2.ZERO, r, part[0], part[1], 20, Color(colors[0], 0.6 * al), 3.0)
-			v.draw_set_transform(Vector2.ZERO)
+		solid_loop(mid, r, r * ArenaView.Y_SCALE * 0.5, 0.0, 3.0, Color(colors[0], 1.0), 0.8 * al, RING_PART_NEAR if front else RING_PART_FAR)
 		for k in TEXT_GLYPHS:
 			var ang := turn + TAU * k / TEXT_GLYPHS
 			if (sin(ang) >= 0.0) != front:
 				continue
-			glyph(mid + Vector2(cos(ang) * r, sin(ang) * r * ArenaView.Y_SCALE * 0.5), 12.0 * g, k + l * 13,
-				colors[1] if front else colors[0], al)
+			rune_tablet(mid + Vector2(cos(ang) * r, sin(ang) * r * ArenaView.Y_SCALE * 0.5), 11.0 * g, k + l * 13,
+				colors[1] if front else colors[0], al, ang)
 
 
 ## A stone tablet over the head: rounded top, lines of text.
@@ -248,11 +246,6 @@ func _tablet(c: Vector2, g: float, colors: Array, al: float) -> void:
 	if g <= 0.02:
 		return
 	var w := TABLET * g
-	var pts := PackedVector2Array()
-	for k in 9:
-		pts.append(c + Vector2(-w * 0.5, -w) + Vector2(w * 0.5, 0) + Vector2.from_angle(PI + PI * k / 8.0) * w * 0.5)
-	pts.append(c + Vector2(w * 0.5, 0))
-	pts.append(c + Vector2(-w * 0.5, 0))
-	inked(pts, Color(style().bone, al), 3.0)
+	solid_box(c + Vector2(0, w * 0.2), w, w * 0.35, w * 1.2, style().stone_light.lerp(colors[0], 0.2), al, tick() * 0.02)
 	for n in 3:
-		v.draw_line(c + Vector2(-w * 0.32, -w * (0.75 - 0.22 * n)), c + Vector2(w * 0.32, -w * (0.75 - 0.22 * n)), Color(colors[0], al), 2.0)
+		v.draw_line(c + Vector2(-w * 0.32, -w * (0.55 - 0.22 * n)), c + Vector2(w * 0.32, -w * (0.55 - 0.22 * n)), Color(colors[0], al), 2.0)

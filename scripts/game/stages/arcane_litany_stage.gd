@@ -23,6 +23,9 @@ const STANDING_CROSS := 120.0
 const CROSS_TICKS := 22
 ## The standing cross sorts this many px behind its foot, so the target stands in front of it.
 const CROSS_BEHIND := 2.0
+## The floor cross's half width and thickness (px).
+const CROSS_HALF := 6.0
+const CROSS_THICK := 3.0
 
 
 func after_ticks() -> int:
@@ -54,8 +57,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 	var close := clampf(float(run_tick(run)) / 20.0, 0.0, 1.0)
 	var r := RING * (1.0 + RING_WIDE * (1.0 - close))
 	if not _amen(run):
-		wash(c, r, Color(colors[0], 0.16 * al))
-		floor_arc(c, r, 0.0, TAU, Color(colors[0], al), 4.0)
+		seal_circle(c, r, colors, al, tick(), 0, 0, SEAL_SPIN, 0.16)
 		for k in 10:
 			floor_glyph(ground(c, Vector2.from_angle(TAU * k / 10.0 - tick() * 0.04) * r * 0.82), 20.0, k, colors[1], al)
 	else:
@@ -88,7 +90,9 @@ func standing(run: Dictionary, al: float) -> void:
 			var foot := to_screen(run.pos).lerp(c + Vector2(0, sin(ang) * ORBIT * 0.35), ease_out(fly))
 			var size := WORD * (1.3 - 0.3 * fly)
 			var col: Color = colors[1] if sin(ang) >= 0.0 else colors[0]
-			stand(foot, func(): glyph(p, size, k + 11, col, al))
+			stand(foot, func():
+				drop_shadow(foot, foot.y - p.y, size * 0.6, al)
+				rune_tablet(p, size * 0.7, k + 11, col, al, ang))
 		return
 	# Amen: a cross of light stands over the target for a moment, its foot on the floor cross.
 	var u := clampf(float(int(run.at)) / CROSS_TICKS, 0.0, 1.0)
@@ -100,9 +104,10 @@ func standing(run: Dictionary, al: float) -> void:
 		light(c, 200.0, colors[0])
 	stand(c - Vector2(0, CROSS_BEHIND), func():
 		light_pool(c, 50.0, colors[0], al * fade)
-		band_line(c, c - Vector2(0, h), Color(colors[0], al * fade), 16.0, 5.0, 0.9)
-		band_line(c - Vector2(h * 0.3, h * 0.68), c - Vector2(-h * 0.3, h * 0.68), Color(colors[0], al * fade), 14.0, 5.0, 0.9)
-		v.draw_line(c, c - Vector2(0, h), Color(colors[1], al * fade), 5.0))
+		cast(c, 10.0, h, al * fade)
+		solid_pillar(c, h, 16.0, Color(colors[0], 1.0), al * fade)
+		solid_box(c - Vector2(0, h * 0.68 - 7.0), h * 0.6, 12.0, 14.0, Color(colors[0], 1.0), al * fade)
+		v.draw_line(c - Vector2(0, h * 0.05), c - Vector2(0, h * 0.95), Color(colors[1], al * fade), 4.0))
 
 
 ## The cross of text on the floor under the target (squashed), `u` how far it is stamped.
@@ -111,7 +116,9 @@ func _floor_cross(run: Dictionary, c: Vector2, al: float, u: float) -> void:
 	var arm := CROSS * u
 	for d: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
 		var reach := arm * (1.4 if d.y > 0.0 else 1.0)
-		band_line(c, ground(c, d * reach), Color(colors[0], al), 12.0, 4.0, 0.8)
-		var n := int(reach / 22.0)
-		for k in n:
+		var n := d.orthogonal() * CROSS_HALF
+		thick(PackedVector2Array([ground(c, n), ground(c, d * reach + n), ground(c, d * reach - n), ground(c, -n)]),
+			Vector2(0, CROSS_THICK), Color(colors[0], 1.0), al, 3.0)
+		var count_n := int(reach / 22.0)
+		for k in count_n:
 			floor_glyph(ground(c, d * (16.0 + 22.0 * k)), 12.0, k + int(d.x * 3.0 + d.y * 5.0) + 20, colors[1], al)

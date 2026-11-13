@@ -27,6 +27,8 @@ const SHADE_HEIGHT := 84.0
 const SHADE_RISE := 14
 ## The dash's streak behind the hunter.
 const STREAK_WIDTH := 26.0
+const PIT_DEPTH := 5.0
+const TENDRIL_W := 10.0
 
 
 func after_ticks() -> int:
@@ -92,7 +94,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 				for s in [-1.0, 1.0]:
 					var dir := (side * float(s) + d * 0.3).normalized()
 					var tip := from + dir * FLING_OUT * ease_out(u) + Vector2(0, lift.y * u)
-					shadow(from + lift + dir * FLING_OUT * ease_out(u), 5.0, al, u)
+					drop_shadow(from + lift + dir * FLING_OUT * ease_out(u), lift.y * (1.0 - u), 7.0, al)
 					knife(tip, dir, FLING_LENGTH, colors, al, true)
 			if not ended(run) and at >= a.move_start and at < a.move_start + a.move_frames:
 				var me := to_screen(run.pos) - lift
@@ -105,8 +107,9 @@ func draw_air(run: Dictionary, al: float) -> void:
 					var ang := spin + TAU * n / WHIRL_KNIVES
 					var at_pt := ground(me, Vector2.from_angle(ang) * WHIRL_RADIUS) - lift
 					var tangent := ground(Vector2.ZERO, Vector2.from_angle(ang + PI * 0.5)).normalized()
-					knife(at_pt, tangent, FLING_LENGTH * 1.1, colors, al, true)
-				floor_arc(me - lift, WHIRL_RADIUS, spin, spin + 3.5, Color(colors[1], 0.6 * al), 3.0, 2.0)
+					drop_shadow(at_pt + lift, lift.y, 7.0, al)
+					knife(at_pt, tangent, FLING_LENGTH * 1.1 * orbit_scale(ang), colors, al, true)
+				solid_loop(me - lift, WHIRL_RADIUS, WHIRL_RADIUS * ArenaView.Y_SCALE, 0.0, 3.0, Color(colors[1], 1.0), 0.6 * al)
 		&"pools":
 			_leaps(run, path, colors, al, at)
 
@@ -151,26 +154,24 @@ func _floor(run: Dictionary, al: float) -> void:
 				for s in [-1.0, 1.0]:
 					var foot := from + (side * float(s) + d * 0.3).normalized() * FLING_OUT
 					stuck(foot, float(s) * 0.5, 32.0, colors, al, &"needle")
-					v._inked(_disc(foot - Vector2(0, 32).rotated(float(s) * 0.5), 5.0, 6), Color(colors[0], al), 1.5)
 		&"dance":
 			for n in range(0, path.size(), STEP_EVERY):
 				var foot := to_screen(path[n]) + side * (8.0 if (n / STEP_EVERY) % 2 == 0 else -8.0)
-				v.draw_colored_polygon(floor_disc(foot, 6.0, 8), Color(style().ink, 0.45 * al))
+				floor_plate(foot, 6.0, 6.0 * ArenaView.Y_SCALE, 2.0, Color(style().ink, 1.0), 0.5 * al)
 			for n in range(a.move_start, path.size(), CIRCLES_EVERY):
 				var c := to_screen(path[n])
-				floor_arc(c, WHIRL_RADIUS, noise(n, 3) * TAU, noise(n, 3) * TAU + 4.0, Color(colors[0], 0.7 * al), 2.0, 3.0)
+				solid_ring(c, WHIRL_RADIUS, 2.0, Color(colors[0], 1.0), 0.5 * al)
 		&"pools":
 			for p in shots(run):
 				var ps := p as ProjectileState
 				var c := to_screen(ps.pos)
 				var fade := clampf(float(ps.ticks_left) / 20.0, 0.0, 1.0)
 				var grow := ease_out(float(age_of(ps) + 1) / 6.0)
-				v._inked(floor_disc(c, POOL * grow, 18), Color(style().void_color, 0.85 * al * fade), 2.0)
-				floor_arc(c, POOL * grow * 0.8, 0.0, TAU, Color(colors[0], 0.7 * al * fade), 2.0, 0.0)
+				floor_pit(c, POOL * grow, POOL * grow * ArenaView.Y_SCALE, PIT_DEPTH, Color(style().void_color, 1.0), 0.9 * al * fade)
+				solid_ring(c, POOL * grow * 0.8, 2.0, Color(colors[0], 1.0), 0.7 * al * fade)
 				# Tendrils of shadow licking up from its edge.
 				for n in 4:
 					var ang := TAU * n / 4.0 + v.sim.tick * 0.05
 					var foot := ground(c, Vector2.from_angle(ang) * POOL * grow * 0.9)
-					var tip := foot - Vector2(sin(v.sim.tick * 0.2 + n) * 6.0, 16.0 + 6.0 * sin(v.sim.tick * 0.15 + n))
-					v._inked(PackedVector2Array([foot + Vector2(-5, 0), tip, foot + Vector2(5, 0)]),
-						Color(style().void_color, 0.85 * al * fade), 1.5)
+					var sway := sin(v.sim.tick * 0.2 + n) * 6.0
+					solid_spike(foot, 16.0 + 6.0 * sin(v.sim.tick * 0.15 + n), TENDRIL_W, Color(style().void_color, 0.9 * al * fade), 1.0, sway)

@@ -63,7 +63,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 	var r := _reach(run)
 	if since_peak(run) < 0:
 		if form != &"palm":
-			floor_arc(c, r * g, 0.0, TAU, Color(colors[1], 0.5 * al * g), 2.0, 2.0)
+			floor_ring(c, r * g, colors, al * g * 0.6, 2.5)
 		return
 	if live <= 0.0:
 		return
@@ -71,7 +71,10 @@ func floor_layer(run: Dictionary, al: float) -> void:
 		var d := screen_dir(int(run.facing))
 		for n in SHOCK_ARCS:
 			var at := c + d * (PALM_AHEAD + 22.0 * (n + 1) * ease_out(float(since_peak(run)) / 6.0))
-			floor_arc(at, 20.0 + 10.0 * n, d.angle() - 1.0, d.angle() + 1.0, Color(colors[1], 0.9 * al * live / (n + 1)), 4.0)
+			var arc_pts := PackedVector2Array()
+			for q in 7:
+				arc_pts.append(ground(at, Vector2.from_angle(d.angle() - 1.0 + 2.0 * q / 6.0) * (20.0 + 10.0 * n) / ArenaView.Y_SCALE * ArenaView.Y_SCALE))
+			floor_crack(arc_pts, 5.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), al * live / (n + 1), 0.7)
 		return
 	floor_ring(c, r, colors, al * live, 4.0)
 	if form == &"flail":
@@ -109,8 +112,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	if form == &"palm":
 		var d := screen_dir(int(run.facing))
 		var u := ease_out(float(since_peak(run) + 1) / 4.0)
-		shadow(c + d * PALM_AHEAD, 14.0, a)
-		palm(c + d * PALM_AHEAD * (0.5 + 0.5 * u) - Vector2(0, PALM_HEIGHT), PALM_SIZE, d.angle(), colors, a)
+		palm(c + d * PALM_AHEAD * (0.5 + 0.5 * u) - Vector2(0, PALM_HEIGHT), PALM_SIZE, d.angle(), colors, a, c + d * PALM_AHEAD * (0.5 + 0.5 * u))
 		return
 	var r := _reach(run)
 	var heads: int = int(variant(run, VARIANTS).get("heads", 1))
@@ -120,14 +122,13 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		var p := c + rot * r * 0.85 - Vector2(0, SWING_HEIGHT)
 		var da := a * (0.6 if sin(ang) < 0.0 else 1.0)
 		chain(c - Vector2(0, SWING_HEIGHT), p, colors, da, CHAIN_LINKS, 6.0)
-		shadow(c + rot * r * 0.85, 8.0, da)
+		drop_shadow(c + rot * r * 0.85, SWING_HEIGHT, 16.0, da)
 		if form == &"censer":
-			v._facet(p, HEAD * 1.1, Color(ArenaView.STYLE.ink, da))
-			v._facet(p, HEAD, Color(colors[0], da))
-			v._facet(p, HEAD * 0.45, Color(colors[1], da))
+			solid_lathe(p + Vector2(0, HEAD * 0.6), [Vector2(HEAD * 0.4, 0.0), Vector2(HEAD * 0.9, HEAD * 0.6), Vector2(HEAD * 1.0, HEAD * 1.4)],
+				Color(colors[0], 1.0), da, Vector2.ZERO, 0.0, true, false)
+			solid_ball(p - Vector2(0, HEAD * 0.5), HEAD * 0.45, Color(colors[1], 1.0), da)
 			for k in WISPS:
 				wisp(p - rot * (k * 14.0), 22.0, colors, da * 0.8, k + n * 3)
 		else:
-			v._facet(p, HEAD + 2.0, Color(ArenaView.STYLE.ink, da))
-			v._facet(p, HEAD, Color(colors[0], da))
+			solid_ball(p, HEAD, Color(colors[0], 1.0), da)
 			spikes(p, HEAD * 0.7, HEAD * 1.7, SPIKES, colors, da, ang)
