@@ -24,7 +24,7 @@ const METEORS := 3
 const METEOR_CYCLE := 40
 const METEOR_FALL := 22
 const METEOR_HEIGHT := 190.0
-const METEOR_SIZE := 11.0
+const METEOR_SIZE := 16.0
 const DRAW_CAP_SP := 90
 
 
@@ -92,7 +92,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 				band_line(ground(spot, d.rotated(0.16) * rr), tip, Color(colors[1], a), 3.0, 2.0, 0.5)
 				band_line(ground(spot, d.rotated(-0.16) * rr), tip, Color(colors[1], a), 3.0, 2.0, 0.5)
 		&"mist":
-			floor_arc(spot, r * s, 0.0, TAU, Color(colors[0], 0.6 * a), 2.0, 2.0)
+			floor_arc(spot, r * s, 0.0, TAU, Color(colors[0], 0.9 * a), 4.0, 2.0)
 			wash(spot, r * s, Color(colors[0], 0.18 * a))
 		&"dome":
 			floor_arc(spot, r * s, 0.0, TAU, Color(colors[0], a), 4.0)
@@ -168,7 +168,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var at := ground(spot, Vector2.from_angle(ang) * r * s * (0.35 + 0.5 * noise(k, 3)))
 				var pr := PUFF_R * (0.8 + 0.4 * noise(k, 9))
 				at.y -= pr * 0.5 + 4.0 * sin(t * 0.05 + k)
-				inked(ngon(at, pr, 8, k), Color(colors[0].lerp(style().bone, 0.5), 0.55 * a), 2.0)
+				inked(ngon(at, pr, 8, k), Color(colors[0].lerp(style().bone, 0.5), 0.9 * a), 3.0)
 				facet(at + Vector2(-pr * 0.25, -pr * 0.25), pr * 0.4, Color(style().bone, 0.5 * a))
 		&"dome":
 			bolt(spot, spot - Vector2(0, PYLON_H * 2.6), Color(colors[1], a), 3.5, int(run.seed) + t / 3)

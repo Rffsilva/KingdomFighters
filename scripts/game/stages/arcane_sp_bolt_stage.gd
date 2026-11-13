@@ -10,7 +10,7 @@ extends ArcaneStage
 const LOOK := &"arcane_sp_bolt"
 const AFTER_TICKS := 60
 const SIZE_DEFAULT := 13.0
-const TRAIL_LEN := 46.0
+const TRAIL_LEN := 68.0
 const TRAIL_WIDTH := 5.0
 const HEAD_LIFT := 0.9
 const POOL_SHARE := 1.6
@@ -20,7 +20,7 @@ const PRISM_FAN := 0.2
 const PRISM_BANDS := 3
 const VINE_WAVES := 3
 const VINE_AMP := 9.0
-const HIT_SIZE := 46.0
+const HIT_SIZE := 66.0
 const DRAW_CAP_SP := 60
 
 
@@ -58,7 +58,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 				_prism(chest, head, s, run, al)
 			&"chain":
 				bolt(chest, head, Color(run.colors[1], al), 4.0, int(run.seed) + tick() / 2)
-				bolt(chest, head, Color(run.colors[0], 0.6 * al), 8.0, int(run.seed) + 7 + tick() / 2)
+				bolt(chest, head, Color(run.colors[0], 0.9 * al), 10.0, int(run.seed) + 7 + tick() / 2)
 				facet(head, s * 1.2, Color(run.colors[0], al))
 			&"vine":
 				_vine(chest, head, run, al)
@@ -73,7 +73,7 @@ func _trail(head: Vector2, d: Vector2, s: float, run: Dictionary, al: float) -> 
 	if tail_len <= 0.0 or shape_has_own_tail(_shape(run)):
 		return
 	var pts := PackedVector2Array([head - d * tail_len, head - d * tail_len * 0.5, head - d * s])
-	band_polyline(pts, Color(run.colors[0], 0.55 * al), maxf(2.0, s * 0.5), 2.0, 0.5)
+	band_polyline(pts, Color(run.colors[0], 0.9 * al), maxf(3.0, s * 0.5), 2.0, 0.5)
 
 
 ## Motifs that draw their own tail (a spark's bolt, an ink blob's drips).

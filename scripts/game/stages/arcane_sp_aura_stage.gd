@@ -7,11 +7,13 @@ extends ArcaneStage
 
 const LOOK := &"arcane_sp_aura"
 const AFTER_TICKS := 40
-const BOOK_W := 26.0
-const BOOK_LIFT := 96.0
+const BOOK_W := 36.0
+## The book floats beside the caster's shoulder, under the health bars, not over the head.
+const BOOK_LIFT := 46.0
+const BOOK_SIDE := -50.0
 const RUNES := 3
 const CRYSTALS := 6
-const RING_R := 36.0
+const RING_R := 50.0
 const DRAW_CAP_SP := 40
 
 
@@ -45,12 +47,12 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var feet := to_screen(run.pos)
 	var fade := al * clampf(1.5 - u, 0.0, 1.0)
 	if _kind(run) == &"grimoire":
-		var c := feet - Vector2(0, BOOK_LIFT * ease_out(u * 2.0))
+		var c := feet + Vector2(BOOK_SIDE, -BOOK_LIFT * ease_out(u * 2.0))
 		light_pool(feet, BOOK_W, run.colors[0], fade)
 		book(c, BOOK_W, clampf(u * 3.0, 0.1, 1.0), run.colors, fade, 4)
 		for k in RUNES:
 			var ang := TAU * k / RUNES + u * 5.0
-			glyph(c + Vector2(cos(ang) * BOOK_W * 1.3, -BOOK_W - 4.0 + sin(ang) * 5.0), 12.0, int(run.seed) + k, Color(run.colors[1], fade), fade)
+			glyph(c + Vector2(cos(ang) * BOOK_W * 1.3, -BOOK_W - 4.0 + sin(ang) * 5.0), 16.0, int(run.seed) + k, Color(run.colors[1], fade), fade)
 	else:
 		var chest := feet - Vector2(0, SP_CHEST)
 		for k in count(CRYSTALS):

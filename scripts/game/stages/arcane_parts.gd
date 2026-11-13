@@ -293,12 +293,15 @@ static func behind(foot: Vector2, feet: Vector2) -> bool:
 
 ## Chest height over the feet where a Special leaves the hand; the cast flourish's floor ring and glyphs.
 const SP_CHEST := 44.0
-const SP_FLOURISH_R := 30.0
+const SP_FLOURISH_R := 44.0
 const SP_FLOURISH_GLYPHS := 4
-const SP_FLOURISH_GLYPH := 9.0
+const SP_FLOURISH_GLYPH := 14.0
 ## Ticks a hit ring stays and how far it grows (share of the hit radius).
-const SP_HIT_TICKS := 14
-const SP_HIT_R := 34.0
+const SP_HIT_TICKS := 18
+const SP_HIT_R := 50.0
+## Every motif's size is drawn this much larger, and its fill leans this far from ink to the run's colour.
+const SP_MOTIF_BOOST := 1.5
+const SP_MOTIF_FILL := 0.9
 
 
 ## A regular polygon of `n` corners round `c`, radius `r`, turned `turn`.
@@ -362,8 +365,9 @@ static func life_left(p: ProjectileState) -> float:
 func sp_motif(kind: StringName, c: Vector2, size: float, d: Vector2, colors: Array, al: float, t: int, seed: int) -> void:
 	if al <= 0.01:
 		return
+	size *= SP_MOTIF_BOOST
 	var ink: Color = style().ink
-	var fill := Color(ink.lerp(colors[0], 0.7), al)
+	var fill := Color(ink.lerp(colors[0], SP_MOTIF_FILL), al)
 	var side := d.orthogonal()
 	match kind:
 		&"orb":

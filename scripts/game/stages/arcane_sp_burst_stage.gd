@@ -86,7 +86,7 @@ func _floor(run: Dictionary, feet: Vector2, u: float, al: float) -> void:
 			wash(feet, r * e, Color(style().ink, 0.3 * fade))
 			floor_arc(feet, r * 0.5 * e, 0.0, TAU, Color(colors[1], fade), 2.0, 2.0)
 		&"pages":
-			floor_arc(feet, r * 0.55 * e, 0.0, TAU, Color(colors[1], 0.6 * fade), 2.0, 2.0)
+			floor_arc(feet, r * 0.55 * e, 0.0, TAU, Color(colors[1], 0.9 * fade), 4.0, 2.0)
 
 
 func standing(run: Dictionary, al: float) -> void:
