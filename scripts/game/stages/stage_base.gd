@@ -1,10 +1,11 @@
 class_name SkillStage
-extends RefCounted
+extends StageSolids
 ## A Skill stage (stage every Skill, 2026-11-12, project files specs/skill-stages-all.md): the whole look of a
 ## Skill, its before (the gather through its startup), its peak (its active frames) and its after (what is
 ## left once it is done), drawn in place of the shared cast mark, strike shape, area shape and aftermath.
 ## Read this file and one example stage (constellation_stage.gd is the plainest) before writing a stage;
-## the guide is scripts/game/stages/README.md.
+## the guide is scripts/game/stages/README.md. The solids (ball, pillar, spike, rock, ring, pit, crack, cast,
+## drop_shadow, lob, thick...) are in stage_solids.gd, the depth kit this class extends (README: Depth kit).
 ##
 ## A stage is one file `scripts/game/stages/<name>_stage.gd` that extends SkillStage, declares
 ## `const LOOK := &"<look>"` and overrides the hooks it needs. It is registered in its group file
@@ -42,8 +43,6 @@ extends RefCounted
 ## (`wash` and the after floor already obey it); colours from the run or ArenaView.STYLE; ink outlined, flat,
 ## bold, never a white starburst; cap what it draws (`count`, `DRAW_CAP`).
 
-const ArenaView := preload("res://scripts/game/arena_view.gd")
-
 ## A whole fade in this many ticks at the end of an after.
 const AFTER_FADE := 40
 ## Ticks an after stays when a stage does not say (`after_ticks`).
@@ -60,14 +59,21 @@ const CONTACT_SHADOW_ALPHA := 0.5
 const LIGHT_POOL_WASH := 0.22
 const LIGHT_POOL_RING := 0.8
 const LIGHT_POOL_RING_ALPHA := 0.55
+## A `facet` at least this opaque and this big (px) is drawn as a solid ball; the rest are glows.
+const FACET_SOLID_ALPHA := 0.8
+const FACET_SOLID_R := 5.0
+## The floor ring's soft band behind it (share of the width, alpha) and the core line's alpha.
+const RING_BAND := 2.4
+const RING_BAND_ALPHA := 0.18
+const RING_CORE_ALPHA := 0.6
+## A star's shaded half (and its highlight's size, share of its heart) and a knife's blade width and facets.
+const STAR_SHINE := 0.45
+const KNIFE_WIDTH := 0.16
+## Shards: the shaded half of a wedge, and a standing part's shadow size (share of its height, width).
+const STAND_SHADOW_WIDTH := 0.3
 
-var v: ArenaView
 ## Set by the dispatcher each frame: more than CROWD_RUNS runs are alive.
 var crowded := false
-
-
-func _init(view: ArenaView) -> void:
-	v = view
 
 
 # --- Hooks (override what the stage needs; all view only) ---
@@ -267,9 +273,13 @@ func inked(pts: PackedVector2Array, fill: Color, width := 3.0) -> void:
 	v._inked(pts, fill, width)
 
 
-## A flat faceted disc (a glow or a heart).
+## A faceted disc (a glow or a heart). An opaque one of any size is a solid ball (shaded crescent, rim light,
+## highlight, no ink: an orb); a see-through or tiny one stays the view's flat faceted disc (a glow).
 func facet(c: Vector2, r: float, color: Color) -> void:
-	v._facet(c, r, color)
+	if color.a >= FACET_SOLID_ALPHA and r >= FACET_SOLID_R:
+		solid_ball(c, r, color, 1.0, false)
+	else:
+		v._facet(c, r, color)
 
 
 ## An arc from..to (radians) of radius r round c, in screen space (wrap in a floor transform for the floor).
@@ -299,15 +309,24 @@ func floor_arc(feet: Vector2, r: float, from: float, to: float, color: Color, wi
 	v.draw_set_transform(Vector2.ZERO)
 
 
-## An inked ring on the floor in [glow, core] colours (the view's ring).
+## An inked ring on the floor in [glow, core] colours: a soft band, the far half thin and dim, the near half
+## thick and bright with a lit edge and an inner shade (`solid_ring`), a core line on the near half.
 func ring(center: Vector2, r: float, colors: Array, al: float, width := 3.0) -> void:
-	v._draw_ring(center, r, colors, al, width)
+	if al <= 0.01 or r < 1.0:
+		return
+	if not reduced():
+		v.draw_set_transform(center, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+		v._arc(Vector2.ZERO, maxf(r - width * RING_BAND * 0.5, 1.0), 0.0, TAU, 48, Color(colors[0], RING_BAND_ALPHA * al), width * RING_BAND)
+		v.draw_set_transform(Vector2.ZERO)
+	solid_ring(center, r, width, Color(colors[0], 1.0), al)
+	var near := _ell_arc(center, r, r * ArenaView.Y_SCALE, 0.0, PI, int(clampf(r * RING_SIDES_PER_PX, 6.0, 24.0)))
+	v.draw_polyline(near, Color(colors[1], RING_CORE_ALPHA * al), maxf(width * 0.4, 1.0))
 
 
 ## The inked ring at an area's true reach (gameplay: never grows); nothing without an area.
 func reach_ring(feet: Vector2, run: Dictionary, al: float) -> void:
 	if float(run.reach) > 0.0:
-		v._draw_ring(feet, float(run.reach), run.colors, al, 3.0)
+		ring(feet, float(run.reach), run.colors, al, 3.0)
 
 
 ## A soft wash on the floor (no ink); none with Reduced effects.
@@ -333,14 +352,26 @@ func light(spot: Vector2, radius: float, color: Color) -> void:
 
 ## Queues an upright part whose foot is the screen point `foot`: `drawer` (no arguments) is called in depth
 ## order with the fighters and props, so it stands behind a fighter further down the screen and in front of
-## one further up. Call it from `standing`; draw with the usual helpers inside `drawer`.
-func stand(foot: Vector2, drawer: Callable) -> void:
+## one further up. Call it from `standing`; draw with the usual helpers inside `drawer`. With a `height` the
+## part is `height` px tall (and `half_width` wide, by default a share of the height): a shadow is cast along
+## the one light under it first.
+func stand(foot: Vector2, drawer: Callable, height := 0.0, half_width := 0.0) -> void:
+	if height > 0.0:
+		var w := half_width if half_width > 0.0 else height * STAND_SHADOW_WIDTH
+		var inner := drawer
+		drawer = func() -> void:
+			cast(foot, w, height)
+			inner.call()
 	v._supers.queue_stand(foot, drawer)
 
 
 ## A contact shadow: a squashed ink ellipse `r` px wide at a standing part's foot (kept with Reduced effects).
-func contact_shadow(foot: Vector2, r: float, al: float) -> void:
+## With a `height` (px the part stands over the floor) it is a cast shadow along the one light instead.
+func contact_shadow(foot: Vector2, r: float, al: float, height := 0.0) -> void:
 	if al <= 0.01 or r <= 0.5:
+		return
+	if height > 0.0:
+		cast(foot, r, height, al)
 		return
 	v.draw_set_transform(foot, 0.0, Vector2(1.0, ArenaView.Y_SCALE * CONTACT_SHADOW_SQUASH))
 	v._facet(Vector2.ZERO, r, Color(ArenaView.STYLE.ink, CONTACT_SHADOW_ALPHA * al))
@@ -364,13 +395,19 @@ func star(c: Vector2, r: float, points: int, fill: Color, heart: Color, turn: fl
 	for k in points * 2:
 		var ang := turn + TAU * k / (points * 2) - PI * 0.5
 		pts.append(c + Vector2.from_angle(ang) * (r if k % 2 == 0 else r * 0.42))
+	var cut := PackedVector2Array([c - Vector2(r, 0) * 3.0 + Vector2(0, r * 0.0), c + Vector2(r, 0) * 3.0,
+		c + Vector2(r, 0) * 3.0 + Vector2(0, r * 3.0), c - Vector2(r, 0) * 3.0 + Vector2(0, r * 3.0)])
 	v._inked(pts, fill, ink_w)
+	for part in Geometry2D.intersect_polygons(pts, cut):
+		if part.size() >= 3:
+			v.draw_colored_polygon(part, shade_tone(fill))
 	v._facet(c, r * 0.28, heart)
+	solid_ball(c + light_dir() * r * 0.06, r * 0.28 * STAR_SHINE, Color(_st().bone, 0.8 * fill.a), 1.0, false)
 
 
-## A crescent (a lune) of radius `r` bulging toward `dir`; `thick` is its width at the middle (share of r);
+## A crescent (a lune) of radius `r` bulging toward `dir`; `body` is its width at the middle (share of r);
 ## `squash` flattens it onto the floor (ArenaView.Y_SCALE). Returns the outline to fill or stroke.
-static func lune(c: Vector2, r: float, dir: Vector2, thick: float, squash := 1.0) -> PackedVector2Array:
+static func lune(c: Vector2, r: float, dir: Vector2, body: float, squash := 1.0) -> PackedVector2Array:
 	var perp := dir.orthogonal()
 	var pts := PackedVector2Array()
 	var steps := 14
@@ -380,7 +417,7 @@ static func lune(c: Vector2, r: float, dir: Vector2, thick: float, squash := 1.0
 		pts.append(c + Vector2(p.x, p.y * squash) * r)
 	for k in range(steps, -1, -1):
 		var phi := -PI * 0.5 + PI * k / steps
-		var p := dir * cos(phi) * (1.0 - 2.0 * thick) + perp * sin(phi)
+		var p := dir * cos(phi) * (1.0 - 2.0 * body) + perp * sin(phi)
 		pts.append(c + Vector2(p.x, p.y * squash) * r)
 	return pts
 
@@ -391,11 +428,17 @@ func knife(tip_at: Vector2, dir: Vector2, length: float, colors: Array, al: floa
 		return
 	dir = dir.normalized() if dir.length() > 0.0 else Vector2.RIGHT
 	var side := dir.orthogonal()
-	var w := length * 0.16
+	var w := length * KNIFE_WIDTH
 	var tip := tip_at
 	var base := tip - dir * length * 0.65
-	var blade := PackedVector2Array([tip, base + side * w, base - dir * 2.0, base - side * w])
-	v._inked(blade, Color(ArenaView.STYLE.bone, al), maxf(2.0, length * 0.07))
+	var bone := Color(ArenaView.STYLE.bone, al)
+	var ink_w := maxf(2.0, length * 0.07)
+	# Two facets along the ridge: the one toward the light lit, the other shaded.
+	var a_lit := light_dir().dot(side) >= 0.0
+	v.draw_colored_polygon(PackedVector2Array([tip, base + side * w, base - dir * 2.0]), lit_tone(bone) if a_lit else shade_tone(bone))
+	v.draw_colored_polygon(PackedVector2Array([tip, base - dir * 2.0, base - side * w]), shade_tone(bone) if a_lit else lit_tone(bone))
+	var blade := PackedVector2Array([tip, base + side * w, base - dir * 2.0, base - side * w, tip])
+	v.draw_polyline(blade, Color(ArenaView.STYLE.ink, 0.85 * al), ink_w)
 	v.draw_line(tip, base, Color(colors[0], 0.8 * al), maxf(1.5, length * 0.05))
 	v.draw_line(base + side * w * 1.5, base - side * w * 1.5, Color(ArenaView.STYLE.ink, al), maxf(3.0, length * 0.1))
 	v.draw_line(base, base - dir * length * 0.35, Color(ArenaView.STYLE.ink, al), maxf(4.0, length * 0.16))
@@ -424,7 +467,17 @@ func shards(feet: Vector2, face: float, colors: Array, u: float, al: float, piec
 		var outer_b := at + along * size * 0.5
 		var pts := PackedVector2Array([outer_a, outer_b, at + along * size * 0.3 + inward * size * 0.42,
 			at + inward * size * (0.2 + 0.25 * v._hash(k, 47)), at - along * size * 0.32 + inward * size * 0.45])
-		v._inked(pts, Color(ArenaView.STYLE.ink.lerp(colors[0], 0.6), 0.92 * al), 2.5)
+		var tone := Color(ArenaView.STYLE.ink.lerp(colors[0], 0.6), 0.92 * al)
+		# Two facets: split from the middle of the outer edge to the inner notch; the one toward the light lit.
+		var mid_edge := (outer_a + outer_b) * 0.5
+		var left_f := PackedVector2Array([outer_a, mid_edge, pts[3], pts[4]])
+		var right_f := PackedVector2Array([mid_edge, outer_b, pts[2], pts[3]])
+		var left_lit := light_dir().dot(((left_f[0] + left_f[3]) * 0.5) - ((right_f[1] + right_f[2]) * 0.5)) >= 0.0
+		v.draw_colored_polygon(left_f, lit_tone(tone) if left_lit else shade_tone(tone))
+		v.draw_colored_polygon(right_f, shade_tone(tone) if left_lit else lit_tone(tone))
+		var ring_pts := pts.duplicate()
+		ring_pts.append(pts[0])
+		v.draw_polyline(ring_pts, Color(ArenaView.STYLE.ink, 0.85 * tone.a), 2.5)
 		v.draw_line(outer_a, outer_b, Color(ArenaView.STYLE.grace, al), maxf(3.0, size * 0.16))
 		v.draw_line(outer_a.lerp(outer_b, 0.4), outer_a.lerp(outer_b, 0.4) + inward * size * 0.25,
 			Color(colors[1], al), 2.0)

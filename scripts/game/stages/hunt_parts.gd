@@ -315,11 +315,6 @@ func streak(head: Vector2, dir: Vector2, length: float, width: float, color: Col
 	v.draw_colored_polygon(PackedVector2Array([head + side * width * 0.5, head - dir * length, head - side * width * 0.5]), color)
 
 
-## A spot a share `u` along a high arc from a to b, `height` px over the straight line at its middle.
-static func lob(a: Vector2, b: Vector2, u: float, height: float) -> Vector2:
-	return a.lerp(b, u) - Vector2(0, height * 4.0 * u * (1.0 - u))
-
-
 ## A floor point of an irregular scatter round `c`: piece k of a run's seed, out to `r`.
 func scatter(c: Vector2, r: float, run: Dictionary, k: int, inner := 0.15) -> Vector2:
 	var ang := TAU * noise(int(run.seed) + k, 7)
