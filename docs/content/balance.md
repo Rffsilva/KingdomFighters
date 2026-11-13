@@ -673,3 +673,6 @@ Targets set by the user (2026-10-14): a round lasts **30 to 60 seconds** on aver
 | Uncommon | 1 |
 | Rare | 3 |
 | Legendary | 1 open slot + up to 3 unique enchants fixed to the item |
+
+## Balance sweep of 2026-11-13 (Ricardo "Lets do all of them", by simulation; no number changed)
+Measured: `balance_sim -- 20` duel rounds average **4.6 s** (target 30 to 60 s), blowouts 4.7 s (target 10 to 15 s), gauge 3.45 bars (in band); at level 1 the rounds are 5.7 s, at 15 3.8 s, so it is not the damage growth rework. Duel win rates 16% to 76%. `weapon_sim -- 1` (after a repair: a weapon with no light attack crashed it and `weapon_chart.py`) times out every duel at 1 round a matchup, so its ranking is not trusted. `race_chart --check` ok, `pacing_sim` and the chest tier table in band, `god_sim` meets 900 s in regions 3 and 5. **Open: find why Versus rounds are 10x shorter than the band before any Health or damage number moves** (**Proposed** next step). Table: project files `todo-sweep/balance/before-after.md`.

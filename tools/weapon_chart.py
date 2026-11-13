@@ -109,6 +109,8 @@ def collect():
         if d == "training_dummy" or not os.path.exists(path[6:]):
             continue
         w = parse(path)
+        if "light_attack" not in w:
+            continue  # monster and Kingdom army weapons are not player move sets
         key = tuple(w[k]["_path"] for k, _ in BUTTONS)
         e = sets.setdefault(key, {"weapons": [], "data": w})
         e["weapons"].append(w.get("display_name", d))
