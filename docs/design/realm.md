@@ -10,7 +10,7 @@ Ricardo, 2026-11-13: "a flat map of the realm where you can attack or takeover t
 - **Gold**: 25 an hour per territory (market town x2, capital x4) into the territory's chest, up to 24 hours; Collect empties every chest into the treasury (ledger kind `realm`).
 - **Land limit**: 2 + the Keep's level.
 - **The money rule** (`tools/realm_sim.gd`): a plain territory earns 600 gold a day against 300 to 800 lost in an average won siege.
-- Teaching: Glossary part "The realm", tip `map_table`, the tour's throne room card. Sounds are existing ones (`gold_pickup`, the siege's), because the bank is at its cap.
+- Teaching: Glossary part "The realm", tip `map_table`, the tour's throne room card. Its own sounds since 2026-11-13: `realm_open`, `realm_move`, `realm_collect`, `realm_march` on the map, `attack_march`, `attack_ram`, `attack_taken`, `attack_repelled` in the siege.
 
 ## Friends in an attack (built 2026-11-13, numbers Proposed)
 In an Online Kingdom, Attack on the map card marches the members standing round the throne room's map table together, up to three, into one rollback attack siege ([battles.md](battles.md), Attack sieges). The table's yard is the station grown by `ThroneRoomLayout.map_party_reach` (`map_yard()`), the same rule as the Marshal's yard, and only members whose place is the throne room count. Alone at the table is a party of one, through the same road.

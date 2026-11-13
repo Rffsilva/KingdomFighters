@@ -581,9 +581,11 @@ func _read_events() -> void:
 				if int(e.player) == _pk and int(e.order) > 0 and int(e.order) < ORDER_SOUNDS.size():
 					SoundPlayer.sfx(ORDER_SOUNDS[int(e.order)])
 			"gate_hit":
-				if _ticks - _gate_hit_tick >= (ATTACK_RAM_GAP if attack else GATE_HIT_GAP):
+				# In an attack the ram's own swing sounds the blow once it is up (_ram_tick); before that, blades on the gate.
+				var ram_up: bool = attack and painter != null and painter.ram_origin >= 0
+				if not ram_up and _ticks - _gate_hit_tick >= (ATTACK_RAM_GAP if attack else GATE_HIT_GAP):
 					_gate_hit_tick = _ticks
-					SoundPlayer.sfx(&"attack_ram" if attack else &"siege_gate_hit")
+					SoundPlayer.sfx(&"siege_gate_hit")
 			"wave":
 				_wave = int(e.wave)
 				_banner("Wave %d of %d" % [_wave + 1, battle.waves_of(threat)], STYLE.health.lightened(0.25))
@@ -643,6 +645,7 @@ func _ram_tick() -> void:
 		if run.gate_milli < _ram_gate:
 			ram_strikes += 1
 			ram_struck.emit()
+			SoundPlayer.sfx(&"attack_ram")
 		_ram_gate = run.gate_milli
 
 
