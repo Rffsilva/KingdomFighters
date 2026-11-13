@@ -69,7 +69,6 @@ var _close_armed := false
 var _start: Button
 var _theme_pick: Dictionary
 var _floor_pick: Dictionary
-var _mode_buttons: Array[Button] = []
 ## The Deep (docs/design/the-deep.md): the Depth picked, the seed its run will use (so the card can show the theme
 ## it draws) and the card's pieces. The Deep is the entry after the six dungeons (`theme_index` past the last one).
 var depth_picked := 1
@@ -83,7 +82,7 @@ var _monster_heading: Label
 var _monster_row: HBoxContainer
 var _deep_row: HBoxContainer
 var _daily_button: Button
-## Quick play (first-hour streamlining): the Difficulty, Today's seed and Monster
+## Quick play (first-hour streamlining): Today's seed and Monster
 ## level controls stay folded under Advanced until the player opens them.
 var advanced := false
 var _advanced_nodes: Array[Control] = []
@@ -163,15 +162,13 @@ func _ready() -> void:
 	var depth_box := VBoxContainer.new()
 	depth_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left.add_child(depth_box)
-	var difficulty_heading := _heading("Difficulty")
-	left.add_child(difficulty_heading)
-	_advanced_nodes.append(difficulty_heading)
+	var seed_heading := _heading("Seed")
+	left.add_child(seed_heading)
+	_advanced_nodes.append(seed_heading)
 	var modes := HBoxContainer.new()
 	modes.add_theme_constant_override("separation", 6)
 	left.add_child(modes)
-	# Only the modes that exist are shown (Medium and Hardcore are designed, not built: no names for them).
-	for m in DungeonRun.OPEN_MODES:
-		_mode_buttons.append(_choice(modes, DungeonRun.MODE_NAMES[m], func(): pick_mode(m)))
+	# One difficulty (Ricardo, 2026-11-13): no Difficulty row; `mode` stays Easy.
 	_daily_button = _choice(modes, "Today's seed", func(): pick_daily(not daily))
 	_monster_heading = _heading("Monster level")
 	left.add_child(_monster_heading)
@@ -382,7 +379,7 @@ static func remember(theme: int, lvl: int) -> void:
 	cfg.save(_memory_path())
 
 
-## Shows or folds the Difficulty, Today's seed and Monster level controls.
+## Shows or folds Today's seed and Monster level controls.
 func set_advanced(on: bool) -> void:
 	advanced = on
 	_refresh(false)
@@ -460,13 +457,6 @@ func pick_theme(index: int) -> void:
 	theme_index = index
 	level = theme_picked().level_of_floor(DungeonRun.highest_open_floor(sheet, index))
 	_refresh(false)
-
-
-## Picks the difficulty; one that is not open yet is refused.
-func pick_mode(m: int) -> void:
-	if m in DungeonRun.OPEN_MODES:
-		mode = m
-		_refresh(false)
 
 
 ## Plays today's seed (the same dungeon for everyone) or a fresh one.
@@ -776,8 +766,6 @@ func _refresh(focus := true) -> void:
 		or (theme_index + 1 < deep_index() and not DungeonRun.dungeon_open(sheet, theme_index + 1))
 	_daily_button.button_pressed = daily
 	_daily_button.text = "Today's seed: %d" % DungeonRun.todays_seed() if daily else "Today's seed"
-	for m in _mode_buttons.size():
-		_mode_buttons[m].button_pressed = m == mode
 	var floor_data := dungeon.level_data(level)
 	_floor_pick.icon.text = "%d / 3   %s" % [floor_number(), short_floor_name(floor_data.name) if floor_data else ""]
 	_floor_pick.prev.disabled = floor_number() <= 1

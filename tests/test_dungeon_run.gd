@@ -498,10 +498,7 @@ func _test_gate_menu() -> void:
 	_check(DungeonRun.daily_seed(20000) == DungeonRun.daily_seed(20000) and DungeonRun.daily_seed(20000) != DungeonRun.daily_seed(20001)
 		and DungeonRun.daily_seed(20000) >= 1 and DungeonRun.daily_seed(20000) <= 999999, "a day's seed is stable, differs by day and stays in range")
 	gate.pick_daily(false)
-	gate.pick_mode(ChestConfig.Difficulty.HARDCORE)
-	_check(gate.mode == ChestConfig.Difficulty.EASY, "only Easy can be picked for now")
-	_check(gate._mode_buttons.size() == 1 and not gate._mode_buttons[0].disabled and gate._mode_buttons[0].text == "Easy",
-		"only Easy is shown: Medium and Hardcore have no names on the Gatekeeper (2026-11-11)")
+	_check(gate.mode == ChestConfig.Difficulty.EASY, "one difficulty: the run is Easy (2026-11-13)")
 	var got: Array = []
 	gate.descend.connect(func(r): got.append(r))
 	gate._on_start()
