@@ -116,9 +116,9 @@ func _pieces(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 				crystal(foot, h * 1.3, w, colors, al, lean)
 			&"stone":
 				# Rubble: heaved chunks, low and faceted, never a wall round the caster.
-				solid_rock(foot - Vector2(0, h * 0.2), w * 0.55 * (0.6 + 0.5 * up), k + 5, style().stone_light, al)
+				solid_rock(foot - Vector2(0, h * 0.2), w * 0.55 * (0.6 + 0.5 * up), k + 5, style().stone_light.lerp(colors[0], ROCK_TINT).lightened(ROCK_LIFT), al)
 				if k % 2 == 0:
-					solid_rock(foot + Vector2(w * 0.5, 4.0), w * 0.28, k + 9, style().stone_light.darkened(0.1), al)
+					solid_rock(foot + Vector2(w * 0.5, 4.0), w * 0.28, k + 9, style().stone_light.lerp(colors[0], ROCK_TINT).lightened(ROCK_LIFT * 0.6), al)
 			&"bone":
 				bone_spike(foot, h * 1.3, w * 0.7, al, lean * 2.0)
 			&"magma":

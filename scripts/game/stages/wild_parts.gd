@@ -585,7 +585,7 @@ func bone_hand(foot: Vector2, size: float, curl: float, al: float, s := 1.0) -> 
 const RING_WIDEN := 1.6
 const RING_INK := 0.8
 ## Every emblem draws this much larger than the size its stage asks for, so a Special's motif reads at a glance.
-const SP_EMBLEM_BOOST := 2.4
+const SP_EMBLEM_BOOST := 3.0
 ## Small debris kinds (leaves, spray) keep the old, smaller boost.
 const SP_DEBRIS_BOOST := 1.6
 const SP_DEBRIS_KINDS := [&"leaf", &"spray", &"glob_bit"]
@@ -666,6 +666,9 @@ const EMB_BELL_R := 0.6
 const EMB_BELL_H := 0.95
 const EMB_BELL_PROFILE := [Vector2(1.0, 0.0), Vector2(0.94, 0.04), Vector2(0.72, 0.1), Vector2(0.58, 0.2), Vector2(0.52, 0.32),
 	Vector2(0.5, 0.48), Vector2(0.5, 0.62), Vector2(0.48, 0.74), Vector2(0.44, 0.85), Vector2(0.38, 0.94), Vector2(0.32, 1.0)]
+## Stones are pushed toward the run's colour and lightened so they read bright on the dark floor.
+const ROCK_TINT := 0.3
+const ROCK_LIFT := 0.3
 const EMB_RAY_N := 8
 const EMB_STAR_PTS := 12
 func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float, dir := Vector2.RIGHT,
@@ -790,7 +793,7 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 		&"axe":
 			var h0 := c - spin * size * 0.7
 			var h1 := c + spin * size * 0.7
-			solid_blade(h0, h1, size * 0.16, st.wood, al)
+			solid_blade(h0, h1, size * 0.24, st.wood, al)
 			var n := spin.orthogonal()
 			var head := PackedVector2Array([h1 - spin * size * 0.1, h1 + n * size * 0.5 + spin * size * 0.12,
 				h1 + spin * size * 0.22, h1 - n * size * 0.5 + spin * size * 0.12])
@@ -806,9 +809,9 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 			var e1 := c + spin * size * 0.95
 			var nn := spin.orthogonal()
 			var bone: Color = st.bone.lerp(Color.WHITE, 0.15)
-			var shaft := PackedVector2Array([e0 + nn * size * 0.1, c - nn * 0.0 + nn * size * 0.14, e1 + nn * size * 0.17,
-				e1 - nn * size * 0.17, c - nn * size * 0.14, e0 - nn * size * 0.1])
-			thick(shaft, side_vec(size * 0.16), bone, al, 2.5)
+			var shaft := PackedVector2Array([e0 + nn * size * 0.16, c + nn * size * 0.2, e1 + nn * size * 0.24,
+				e1 - nn * size * 0.24, c - nn * size * 0.2, e0 - nn * size * 0.16])
+			thick(shaft, side_vec(size * 0.2), bone, al, 2.5)
 			solid_ball(e1 + nn * size * 0.16, size * 0.22, bone, al)
 			solid_ball(e1 - nn * size * 0.16, size * 0.22, bone.darkened(0.06), al)
 			solid_ball(e0 + nn * size * 0.12 + spin * size * 0.08, size * 0.26, bone.lightened(0.05), al)
@@ -820,11 +823,11 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 			solid_blade(t1 - spin * size * 0.05, t1 + spin * size * 0.4, size * 0.3, st.bone.lightened(0.15), al)
 			solid_ball(t0, size * 0.08, glow, al, false)
 		&"rock":
-			solid_rock(c, size * 0.55, int(c.x) + 7, st.stone_light, al)
+			solid_rock(c, size * 0.55, int(c.x) + 7, st.stone_light.lerp(glow, ROCK_TINT).lightened(ROCK_LIFT), al)
 		&"rubble":
 			for k in 3:
 				var off := Vector2.from_angle(turn + TAU * k / 3.0) * size * 0.45
-				solid_rock(c + off * Vector2(1, 0.7), size * 0.3, k + 11, st.stone_light, al)
+				solid_rock(c + off * Vector2(1, 0.7), size * 0.3, k + 11, st.stone_light.lerp(glow, ROCK_TINT).lightened(ROCK_LIFT), al)
 		&"iceblock":
 			solid_rock(c, size * 0.6, int(c.x) + 3, glow.lightened(0.3), al)
 		&"shard":
@@ -1043,6 +1046,21 @@ func trail(c: Vector2, dir: Vector2, size: float, colors: Array, al: float) -> v
 		var u := float(k) / TRAIL_BALLS
 		var at := c + back * span * u
 		solid_ball(at, size * TRAIL_R * (1.0 - 0.7 * u), glow.lerp(core, 0.5 * (1.0 - u)), al * (0.9 - 0.55 * u), false)
+
+
+## The thing that struck, kept where it landed so the motif reads in the hit frames too: the emblem sits at the hit spot
+## (lifted a little, a drop shadow under it), holds LINGER_HOLD ticks and fades by the end of the impact.
+const LINGER_HOLD := 8
+const LINGER_LIFT := 26.0
+func linger(kind: StringName, hit: Dictionary, size: float, colors: Array, al: float, dir := Vector2.RIGHT, turn := 0.0) -> void:
+	if hit.is_empty():
+		return
+	var age: int = hit.age
+	var life := 1.0 - clampf(float(age - LINGER_HOLD) / float(SP_IMPACT_TICKS - LINGER_HOLD), 0.0, 1.0)
+	if life <= 0.01:
+		return
+	var settle := ease_out(minf(float(age) / 4.0, 1.0))
+	emblem(kind, hit.foot - Vector2(0, LINGER_LIFT * (1.0 - 0.5 * settle)), size * (1.3 - 0.2 * settle), colors, al * life, dir, turn)
 
 
 ## Faded echoes of a flying emblem behind it, along -dir, `n` of them `gap` px apart.
