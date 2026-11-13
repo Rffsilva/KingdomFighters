@@ -146,8 +146,8 @@ const OVAL_ALPHA := 0.55
 const OVAL_CORE := 0.55
 const OVAL_CORE_ALPHA := 0.7
 ## Wings: the share of their spread they keep when seen edge on, a feather's width and the joint ball (shares of span).
-const WING_MIN_SPAN := 0.4
-const WING_FEATHER_WIDTH := 0.1
+const WING_MIN_SPAN := 0.8
+const WING_FEATHER_WIDTH := 0.17
 const WING_JOINT := 0.06
 ## Halo wobble (radians, per tick).
 const HALO_WOBBLE := 0.12
@@ -169,6 +169,7 @@ const BELL_PROFILE := [Vector2(1.0, 0.0), Vector2(0.94, 0.04), Vector2(0.72, 0.1
 	Vector2(0.5, 0.48), Vector2(0.5, 0.62), Vector2(0.48, 0.74), Vector2(0.44, 0.85), Vector2(0.38, 0.94), Vector2(0.32, 1.0)]
 const BELL_SEAMS := [2, 6]
 const BELL_OPEN := 0.2
+const BELL_SAT := 1.3
 const BELL_THROW := 0.3
 const BELL_CLAPPER_DROP := 0.62
 const BELL_CLAPPER_R := 0.11
@@ -572,7 +573,8 @@ func bell(c: Vector2, h: float, colors: Array, al: float, swing := 0.0, ground_a
 	var foot := c + Vector2(s * h, h)
 	if ground_at.is_finite():
 		drop_shadow(ground_at, ground_at.y - foot.y, br * 1.6, al)
-	var base := Color(colors[0], 1.0)
+	var glow: Color = colors[0]
+	var base := Color.from_hsv(glow.h, minf(glow.s * BELL_SAT, 1.0), glow.v)
 	var profile := []
 	for p in BELL_PROFILE:
 		profile.append(Vector2(p.x * br, p.y * h))
