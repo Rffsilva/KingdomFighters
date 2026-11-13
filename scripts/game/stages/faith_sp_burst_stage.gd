@@ -15,8 +15,8 @@ const FADE_TICKS := 26
 const GATHER_RING := 0.4
 const FALLBACK_REACH := 60.0
 ## Emblems: size, height over the feet.
-const EMBLEM := 66.0
-const HANG := 160.0
+const EMBLEM := 84.0
+const HANG := 176.0
 ## Glyph pieces: rays, arrows, runes, chains.
 const RAYS := 8
 const ARROWS := 8
@@ -26,20 +26,28 @@ const WING_SPAN := 96.0
 const FLAMES := 8
 ## Falling star: the height it falls from and its size.
 const STAR_HEIGHT := 190.0
-const STAR_SIZE := 51.0
+const STAR_SIZE := 80.0
 ## Planted sword.
-const SWORD_LENGTH := 105.0
+const SWORD_LENGTH := 150.0
 const SWORD_AHEAD := 26.0
 ## Where emblems hang: the bell's lip over the feet, the drop shadow's width (share of the emblem), the cross's spin
 ## per tick, the temple log's height, its rope length (share of the emblem) and how dark it is.
-const BELL_LIP := 150.0
+const BELL_LIP := 120.0
+## Glow plate under the burst (share of the reach), floor wave band and rise, the dawn disc.
+const GLOW_SHARE := 0.75
+const WAVE_BAND := 12.0
+const WAVE_RISE := 6.0
+const DAWN_R := 46.0
+const DAWN_HEIGHT := 120.0
+const WALL_HEIGHT := 70.0
+const SWORD_FLAMES := 6
 const SHADOW_SIZE := 0.9
 const CROSS_TURN := 0.03
 ## The floor chains: reach, fan (radians), links, link size.
 const CHAIN_REACH := 110.0
 const CHAIN_FAN := 0.5
 const CHAIN_LINKS := 8
-const CHAIN_LINK := 7.0
+const CHAIN_LINK := 13.0
 const LOG_HEIGHT := 70.0
 const LOG_ROPE := 0.8
 const LOG_DARK := 0.25
@@ -108,7 +116,9 @@ func floor_layer(run: Dictionary, al: float) -> void:
 		return
 	var a := al * fade
 	wash(c, r * u, Color(colors[0], 0.28 * a))
-	floor_ring(c, r * u, colors, a, 5.0)
+	floor_oval(c, r * GLOW_SHARE * u, colors, a * 0.8)
+	floor_wave(c, r * u, WAVE_BAND, WAVE_RISE, Color(colors[0], 1.0), a)
+	floor_ring(c, r * u, colors, a, 6.0)
 	match form:
 		&"rays":
 			for k in RAYS:
@@ -135,6 +145,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 			var d := Vector2(1, -1).normalized()
 			floor_crack(PackedVector2Array([ground(c, -d * r * 0.8 * u), ground(c, d * r * 0.8 * u)]), 7.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), a, 0.6)
 			floor_ring(c, r * 0.3 * (1.0 - 0.5 * u) + r * 0.2, colors, a * 0.6, 2.0)
+			floor_wave(c, r * 0.6 * u, WAVE_BAND, WAVE_RISE, Color(colors[1], 1.0), a)
 		&"runes":
 			for k in RUNES:
 				var ang := TAU * k / RUNES + tick() * 0.01
@@ -193,12 +204,16 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		&"arrows":
 			palm(at + Vector2(0, 44.0), s * 1.1, -PI * 0.5, colors, a)
 		&"hush":
-			halo(at + Vector2(0, 30.0), s * 0.5, colors, a, 0.35, 3.0)
-			solid_box(at + Vector2(0, 34.0), s * 0.7, 7.0, 7.0, Color(colors[1], 1.0), a)
+			lock(at + Vector2(0, 40.0), s * 0.9, colors, a)
 		&"runes":
-			cross(at, s, colors, a, tick() * CROSS_TURN, 1.0, 0.4)
-		&"wings", &"flamewings":
-			_wings(run, c, s, form == &"flamewings", colors, a, g, u)
+			seal_walls(c, r * 0.7 * maxf(u, 0.4), WALL_HEIGHT, colors, a, PI, TAU)
+			solid_blade(at + Vector2(0, s * 0.6), at - Vector2(0, s * 0.6), s * 0.7, Color(colors[0], 1.0), a)
+			solid_blade(at - Vector2(0, s * 0.6), at + Vector2(0, s * 0.6), s * 0.7, Color(colors[0].lightened(0.2), 1.0), a)
+			v._facet(at, s * 0.14, Color(colors[1], a))
+		&"wings":
+			_wings(run, c, s, false, colors, a, g, u)
+		&"flamewings":
+			_dawn(c, s, colors, a, g, u)
 		&"sword":
 			_sword(run, c, colors, a)
 		&"star":
@@ -237,6 +252,19 @@ func _temple(c: Vector2, s: float, colors: Array, a: float, g: float, u: float) 
 	bell(crown, bh, colors, a, 0.0)
 
 
+## The dawn: a sun disc behind and over the caster with a fan of rays rising from the shoulders.
+func _dawn(c: Vector2, s: float, colors: Array, a: float, g: float, u: float) -> void:
+	var open := ease_out(g) if u < 0.0 else 1.0
+	var at := c - Vector2(0, DAWN_HEIGHT)
+	drop_shadow(c, DAWN_HEIGHT, s * 0.8, a)
+	for k in 7:
+		var ang := PI * (1.08 + 0.84 * float(k) / 6.0)
+		var d := Vector2.from_angle(ang)
+		solid_blade(at + d * DAWN_R * 0.7, at + d * DAWN_R * (1.8 + 0.5 * (k % 2)) * open, DAWN_R * 0.36, Color(colors[0], 1.0), a)
+	solid_ball(at, DAWN_R * open, Color(colors[1], 1.0), a)
+	solid_ball(at + light_dir() * DAWN_R * 0.12, DAWN_R * 0.6 * open, Color(colors[0].lightened(0.3), 1.0), a, false)
+
+
 func _wings(run: Dictionary, c: Vector2, _s: float, fire: bool, colors: Array, a: float, g: float, u: float) -> void:
 	var open := ease_out(g) if u < 0.0 else 1.0
 	var root := c - Vector2(0, 54.0)
@@ -255,10 +283,13 @@ func _sword(run: Dictionary, c: Vector2, colors: Array, a: float) -> void:
 	var drop := ease_in(clampf(gather(run) * 1.5, 0.0, 1.0))
 	var top := foot - Vector2(0, SWORD_LENGTH * drop)
 	var guard := top + Vector2(0, 14.0 * drop)
-	contact_shadow(foot, 12.0, a)
-	cast(foot, 9.0, SWORD_LENGTH * drop, a)
-	solid_blade(guard, foot, 15.0, Color(style().bone, 1.0), a)
-	solid_box(guard + Vector2(0, 3.0), 36.0, 9.0, 8.0, Color(colors[0], 1.0), a)
+	contact_shadow(foot, 16.0, a)
+	cast(foot, 12.0, SWORD_LENGTH * drop, a)
+	for k in SWORD_FLAMES:
+		var ang := TAU * k / SWORD_FLAMES + tick() * 0.03
+		tongue(foot + Vector2(cos(ang) * 30.0, sin(ang) * 30.0 * ArenaView.Y_SCALE), 38.0 * drop, 22.0, colors, a * 0.9, k)
+	solid_blade(guard, foot, 24.0, Color(style().bone, 1.0), a)
+	solid_box(guard + Vector2(0, 3.0), 56.0, 14.0, 12.0, Color(colors[0], 1.0), a)
 	solid_post(guard - Vector2(0, 4.0), 18.0, 6.0, Color(colors[1], 1.0), a)
 	solid_ball(top - Vector2(0, 16.0), 6.0, Color(colors[0], 1.0), a)
 	if (run.action as ActionData).id != (run.head as ActionData).id:
@@ -274,5 +305,8 @@ func _star(run: Dictionary, c: Vector2, colors: Array, al: float, u: float, g: f
 	var a := al * (1.0 if u < 0.0 else _fade(run))
 	drop_shadow(c, height, STAR_SIZE * (1.4 - 0.6 * ease_in(fall)), a)
 	var tail := Vector2(46.0, -90.0) * (1.0 - 0.5 * fall)
-	solid_blade(at + tail, at, STAR_SIZE * 0.4, Color(colors[1], 0.7), a)
-	sun(at, STAR_SIZE * 0.42, 5, 2.2, colors, a, tick() * 0.1)
+	solid_blade(at + tail, at, STAR_SIZE * 0.9, Color(colors[0].darkened(0.3), 0.9), a)
+	solid_blade(at + tail * 0.8, at, STAR_SIZE * 0.55, Color(colors[0], 1.0), a)
+	solid_blade(at + tail * 0.5, at, STAR_SIZE * 0.3, Color(colors[1], 1.0), a)
+	solid_rock(at, STAR_SIZE * 0.45, 3, Color(colors[0], 1.0), a)
+	sun(at, STAR_SIZE * 0.3, 5, 2.4, colors, a, tick() * 0.1)

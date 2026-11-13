@@ -241,6 +241,8 @@ const BELL_LOOP_RISE := 0.16
 ## The ankh's turn per tick.
 const ANKH_TURN := 0.03
 ## The cross: beam thickness (share of its height), the crossbar's height over the foot (share), how far it sways.
+## The heart's thickness (share of its radius).
+const HEART_DEPTH := 0.45
 const CROSS_BEAM := 0.15
 const CROSS_BAR_AT := 0.58
 const CROSS_SWAY := 0.35
@@ -623,10 +625,27 @@ func heart(c: Vector2, r: float, colors: Array, al: float, ground_at := Vector2.
 	if ground_at.is_finite():
 		drop_shadow(ground_at, ground_at.y - c.y, r * 1.2, al)
 	var col := Color(colors[0], 1.0)
+	var under := Color(shade_tone(col), 1.0)
+	var low := Vector2(0, r * HEART_DEPTH)
+	solid_blade(c + low + Vector2(0, -r * 0.1), c + low + Vector2(0, r * 1.0), r * 1.3, under, al)
+	for side in [-1.0, 1.0]:
+		solid_ball(c + low + Vector2(side * r * 0.42, -r * 0.3), r * 0.56, under, al, false)
 	solid_blade(c + Vector2(0, -r * 0.1), c + Vector2(0, r * 1.0), r * 1.3, col, al)
 	for side in [-1.0, 1.0]:
 		solid_ball(c + Vector2(side * r * 0.42, -r * 0.3), r * 0.56, col, al)
 	v._facet(c + Vector2(-r * 0.05, -r * 0.05), r * 0.26, Color(colors[1], 0.85 * al))
+
+
+## A padlock `s` tall with its middle at `c`: a box body with a keyhole, a shackle loop over it.
+func lock(c: Vector2, s: float, colors: Array, al: float, ground_at := Vector2.INF) -> void:
+	if al <= 0.01:
+		return
+	if ground_at.is_finite():
+		drop_shadow(ground_at, ground_at.y - c.y, s * 0.5, al)
+	var body := c + Vector2(0, s * 0.45)
+	solid_loop(c - Vector2(0, s * 0.3), s * 0.3, s * 0.34, 0.0, s * 0.12, Color(colors[1], 1.0), al)
+	solid_box(body, s * 0.8, s * 0.35, s * 0.55, Color(colors[0], 1.0), al)
+	v._facet(body - Vector2(0, s * 0.3), s * 0.08, Color(style().ink, 0.9 * al))
 
 
 ## A kite shield `h` tall with a cross on it: a slab (`thick`) that turns on its axis, so its face and its edge
