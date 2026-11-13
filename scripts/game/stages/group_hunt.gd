@@ -171,7 +171,7 @@ const VARIANTS := {
 	&"rain_of_spears": {"kind": &"hang", "drops": 6, "missile": &"javelin"},
 	&"hunt_of_the_beasts": {"kind": &"net", "drops": 8, "missile": &"javelin"},
 	&"hunters_moon": {"kind": &"moon", "per_hit": 6},
-	&"death_from_above": {"kind": &"axes", "per_hit": 5},
+	&"death_from_above": {"kind": &"axes", "per_hit": 3},
 	&"needle_rain": {"kind": &"needles", "per_hit": 8},
 	&"deadeye": {"kind": &"eye"},
 	&"perfect_kill": {"kind": &"bullseye"},
