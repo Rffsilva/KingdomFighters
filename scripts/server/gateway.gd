@@ -95,6 +95,8 @@ var hall := Rect2i()
 var arena_yard := Rect2i()
 ## The Open World gate's spot (pixels): where a party stands to go out onto the moor.
 var world_yard := Rect2i()
+## The Marshal's staging area in pixels: where a party stands to ride out to a siege together.
+var siege_yard := Rect2i()
 
 ## Client id -> the room it is in, or null before its first message.
 var _clients := {}
@@ -312,6 +314,7 @@ func _open_room(code := "") -> Room:
 	room.link.hall = hall
 	room.link.arena_yard = arena_yard
 	room.link.world_yard = world_yard
+	room.link.siege_yard = siege_yard
 	room.courtyard = ServerCourtyard.new(room.link, CATALOG.presets, BASE)
 	if state and room.kingdom:
 		room.courtyard.vault_sheet = func(id: int) -> CharacterSheet: return _vault_character(room, id)
@@ -324,6 +327,8 @@ func _open_room(code := "") -> Room:
 			room.link.live_close_asked.connect(func(id: int): _room_close_live(room, id))
 			_refresh_saved(room)
 		room.link.server_asked.connect(func(id: int, text: String): _room_asked(room, id, text))
+		if state:
+			room.link.siege_kit = func(_requester: int, threat: int) -> Dictionary: return state.siege_kit(room.code, threat)
 		room.link.descent_started.connect(func(setup: Dictionary, ids: Array): _room_descent(room, setup, ids))
 		room.link.descent_relayed.connect(func(from: int, packet: String): _room_relayed(room, from, packet))
 		room.link.descent_left.connect(func(id: int, last: int): _room_left(room, id, last))
@@ -380,6 +385,19 @@ func _room_asked(room: Room, id: int, text: String) -> void:
 			if room.referee_of.has(id) and room.referee_of[id] is WorldKeeper and parts.size() > 4:
 				room.referee_of[id].reward(id, int(parts[1]), int(parts[2]), int(parts[3]), parts[4] == "1",
 					Array(parts[5].split(",", false)) if parts.size() > 5 else [])
+		"SIEGE":
+			# "SIEGE|won|kind:count,kind:count": the settling seat's game says how the siege ended (SiegeKeeper settles once).
+			if room.referee_of.has(id) and room.referee_of[id] is SiegeKeeper and parts.size() > 1:
+				var lost := {}
+				for pair in (parts[2] if parts.size() > 2 else "").split(",", false):
+					var kv := pair.split(":")
+					if kv.size() == 2:
+						lost[kv[0]] = int(kv[1])
+				room.referee_of[id].settle(id, parts[1] == "1", lost)
+		"SIEGEPAY":
+			# "SIEGEPAY|xp|won|enemy level": this player's pay for their siege (SiegeKeeper.reward), once.
+			if room.referee_of.has(id) and room.referee_of[id] is SiegeKeeper and parts.size() > 3:
+				room.referee_of[id].reward(id, int(parts[1]), parts[2] == "1", int(parts[3]))
 		"REPORT":
 			# "REPORT|kill xp|gold|cleared|boss room cleared": what the player's game made so far.
 			if room.referee_of.has(id) and parts.size() > 3:
@@ -393,7 +411,8 @@ func _room_descent(room: Room, setup: Dictionary, ids: Array) -> void:
 	for id in ids:
 		players.append({"account": int(_account_of.get(int(room.link.peer_of(id)), 0)) if room.link.peer_of(id) != "" else 0,
 			"slot": int(room.slots.get(id, -1))})
-	var referee = WorldKeeper.new(state, setup, ids, players, func(id: int, text: String): room.link.tell(id, text)) if WorldLink.is_world_setup(setup) \
+	var referee = SiegeKeeper.new(state, setup, ids, players, room.code, func(id: int, text: String): room.link.tell(id, text)) if WorldLink.is_siege_setup(setup) \
+			else WorldKeeper.new(state, setup, ids, players, func(id: int, text: String): room.link.tell(id, text)) if WorldLink.is_world_setup(setup) \
 			else (SurvivorKeeper.new(state, setup, ids, players, room.saves, {}, func(id: int, text: String): room.link.tell(id, text)) if WorldLink.is_survivor_setup(setup) \
 			else DungeonReferee.new(state, setup, ids, players, func(id: int, text: String): room.link.tell(id, text), room.saves))
 	if not referee.valid:
