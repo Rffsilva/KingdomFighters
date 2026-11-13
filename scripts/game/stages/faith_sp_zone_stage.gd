@@ -24,6 +24,10 @@ const LOG_WIDTH := 15.0
 const LOG_LENGTH := 0.8
 const PYRE_FLAMES := 5
 const SEAL_POINTS := 6
+## Seal walls' height, the candle's height, the brand cross's spin per tick.
+const WALL_HEIGHT := 12.0
+const CANDLE_HEIGHT := 14.0
+const CROSS_TURN := 0.03
 const RING_TURN := 0.012
 
 ## Per Special: form.
@@ -75,8 +79,9 @@ func floor_layer(run: Dictionary, al: float) -> void:
 			&"circle":
 				floor_ring(foot, r * u, colors, a, 4.0)
 				var arm := r * 0.7 * u
-				band_line(ground(foot, Vector2(0, -arm)), ground(foot, Vector2(0, arm)), Color(colors[1], a), 4.0)
-				band_line(ground(foot, Vector2(-arm * 0.6, -arm * 0.3)), ground(foot, Vector2(arm * 0.6, -arm * 0.3)), Color(colors[1], a), 4.0)
+				seal_walls(foot, r * u, WALL_HEIGHT, colors, a)
+				floor_crack(PackedVector2Array([ground(foot, Vector2(0, -arm)), ground(foot, Vector2(0, arm))]), 5.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), a, 0.6)
+				floor_crack(PackedVector2Array([ground(foot, Vector2(-arm * 0.6, -arm * 0.3)), ground(foot, Vector2(arm * 0.6, -arm * 0.3))]), 5.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), a, 0.6)
 			&"patch":
 				var h := r * 0.95 * u
 				floor_poly(foot, PackedVector2Array([Vector2(-h, -h), Vector2(h, -h), Vector2(h, h), Vector2(-h, h)]), Color(colors[0], 0.4 * a), 3.0)
@@ -85,6 +90,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 				floor_ring(foot, r * u, colors, a, 4.0)
 			&"seal":
 				floor_ring(foot, r * u, colors, a, 4.0)
+				seal_walls(foot, r * u, WALL_HEIGHT, colors, a)
 				for k in 2:
 					var tri := PackedVector2Array()
 					for n in 3:
@@ -93,21 +99,21 @@ func floor_layer(run: Dictionary, al: float) -> void:
 					var out := PackedVector2Array()
 					for q in tri:
 						out.append(ground(foot, q))
-					band_polyline(out, Color(colors[1], a), 3.0)
+					floor_crack(out, 4.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), a, 0.6)
 			&"rings":
 				floor_ring(foot, r * u, colors, a, 4.0)
 				floor_ring(foot, r * 0.66 * u, colors, a * 0.8, 3.0)
+				seal_walls(foot, r * u, WALL_HEIGHT, colors, a)
 				for n in SEAL_POINTS:
 					var d := Vector2.from_angle(turn + TAU * n / SEAL_POINTS)
-					band_line(ground(foot, d * r * 0.66 * u), ground(foot, d * r * u), Color(colors[1], a), 3.0)
+					floor_crack(PackedVector2Array([ground(foot, d * r * 0.66 * u), ground(foot, d * r * u)]), 4.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), a, 0.6)
 			&"pyre":
 				floor_ring(foot, r * 0.6 * u, colors, a * 0.8, 3.0)
 			&"embers":
 				for n in count(EMBERS):
 					var at := ground(foot, Vector2.from_angle(TAU * noise(n, int(run.seed))) * r * sqrt(noise(n, 5)) * 1.2)
 					var blink := 0.6 + 0.4 * sin(tick() * 0.3 + n)
-					inked(PackedVector2Array([at + Vector2(0, -5), at + Vector2(6, 0), at + Vector2(0, 3), at + Vector2(-6, 0)]),
-						Color(colors[1], a * blink), 1.5)
+					solid_rock(at, 4.0, n, Color(colors[1], 1.0), a * blink)
 			&"flames":
 				floor_ring(foot, r * u, colors, a * 0.8, 3.0)
 
@@ -138,11 +144,12 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 					var p := ground(foot, corner)
 					stand(p, func():
 						shadow(p, 8.0, a)
-						flame(p, 30.0 * rise, colors, a, n))
+						solid_post(p, CANDLE_HEIGHT * rise, 7.0, Color(style().bone, 1.0), a)
+						flame(p - Vector2(0, CANDLE_HEIGHT * rise), 30.0 * rise, colors, a, n))
 			&"brand":
 				stand(foot, func():
 					shadow(foot, 18.0, a)
-					cross(foot - Vector2(0, CROSS_HEIGHT * 0.5 * rise), CROSS_HEIGHT * rise, colors, a)
+					cross(foot - Vector2(0, CROSS_HEIGHT * 0.5 * rise), CROSS_HEIGHT * rise, colors, a, tick() * CROSS_TURN)
 					for n in 3:
 						tongue(foot + Vector2((n - 1) * 14.0, 0), 28.0 * rise, 14.0, colors, a, n))
 			&"pyre":
@@ -150,8 +157,8 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 					shadow(foot, r * 0.45, a)
 					for n in LOGS:
 						var ang := PI * n / LOGS + 0.4
-						var d := Vector2(cos(ang), sin(ang) * 0.5) * r * LOG_LENGTH * 0.5
-						band_line(foot - d - Vector2(0, 6), foot + d - Vector2(0, 6), Color(ArenaView.STYLE.wood_light.lerp(colors[0], 0.2), a), LOG_WIDTH, 4.0)
+						var wood := Color(ArenaView.STYLE.wood_light.lerp(colors[0], 0.2), 1.0)
+						solid_box(foot - Vector2(0, (n % 2) * LOG_WIDTH * 0.9), r * LOG_LENGTH, LOG_WIDTH, LOG_WIDTH, wood, a, ang)
 					for n in PYRE_FLAMES:
 						var d := (float(n) / (PYRE_FLAMES - 1) - 0.5) * r * 0.7
 						tongue(foot + Vector2(d, -4 - 6 * absf(d) / r), (FLAME_HEIGHT + 16.0 * (1.0 - absf(d) / r * 2.0)) * rise, 30.0, colors, a, n))
@@ -174,4 +181,4 @@ func _motes(foot: Vector2, r: float, a: float, seed: int, colors: Array, burst: 
 		var p := ground(foot, Vector2.from_angle(TAU * noise(n, seed + 7)) * r * 0.8 * sqrt(noise(n, seed + 9)))
 		var top := p - Vector2(0, life * MOTE_RISE * (1.6 if burst else 1.0))
 		stand(p, func():
-			v._facet(top, 3.0, Color(colors[1], a * (1.0 - life))))
+			solid_ball(top, 2.5, Color(colors[1], 1.0), a * (1.0 - life), false))

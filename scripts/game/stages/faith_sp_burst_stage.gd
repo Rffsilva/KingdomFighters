@@ -16,7 +16,7 @@ const GATHER_RING := 0.4
 const FALLBACK_REACH := 60.0
 ## Emblems: size, height over the feet.
 const EMBLEM := 66.0
-const HANG := 112.0
+const HANG := 160.0
 ## Glyph pieces: rays, arrows, runes, chains.
 const RAYS := 8
 const ARROWS := 8
