@@ -489,6 +489,12 @@ func antlers(root: Vector2, size: float, s: float, colors: Array, al: float, spr
 ## An open palm `size` px long pointing along `dir` (fingers forward), centre `c`: a box palm, four blade fingers
 ## fanned along it and a thumb.
 const PALM_H := 0.2
+## Boot: length, width, sole thickness, shin height (x size), heel offset.
+const FOOT_LEN := 0.85
+const FOOT_WIDTH := 0.34
+const FOOT_THICK := 0.14
+const FOOT_SHIN := 0.5
+const FOOT_HEEL := 0.3
 func palm(c: Vector2, size: float, dir: Vector2, fill: Color, al: float) -> void:
 	if al <= 0.01:
 		return
@@ -506,7 +512,9 @@ func palm(c: Vector2, size: float, dir: Vector2, fill: Color, al: float) -> void
 		var off: float = (-0.75 + 0.5 * k) * w
 		var length: float = size * (0.45 if k in [1, 2] else 0.36)
 		var b: Vector2 = knuck + side * off
+		solid_ball(b, w * 0.26, fill.lightened(0.04), al, false)
 		solid_blade(b, b + dir * length, w * 0.4, fill.lightened(0.08), al)
+		solid_ball(b + dir * length, w * 0.2, fill.lightened(0.14), al, false)
 	var tb := heel.lerp(knuck, 0.4) - side * w * 0.9
 	solid_blade(tb, tb - side * size * 0.2 + dir * size * 0.32, size * 0.18, fill.darkened(0.06), al)
 
@@ -516,12 +524,12 @@ func foot_shape(c: Vector2, size: float, dir: Vector2, fill: Color, al: float) -
 	if al <= 0.01:
 		return
 	dir = dir.normalized() if dir.length() > 0.0 else Vector2.RIGHT
-	var heel := c - dir * size * 0.3
-	# A shin back and up, then one tapering sole blade (heel to toe) with a heel ball and an ankle ball.
-	solid_blade(heel + Vector2(0, -size * 0.05), heel - dir * size * 0.5 + Vector2(0, -size * 0.35), size * 0.22, fill.darkened(0.12), al)
-	solid_blade(heel, c + dir * size * 0.4, size * 0.46, fill, al)
-	solid_ball(c + dir * size * 0.42, size * 0.13, fill.lightened(0.1), al)
-	solid_ball(heel + Vector2(0, -size * 0.06), size * 0.15, fill.lightened(0.06), al)
+	# A boot: a shin post rising at the heel, a sole box, a rounded toe cap and a bright sole edge.
+	var heel := c - dir * size * FOOT_HEEL
+	solid_box(c, size * FOOT_LEN, size * FOOT_WIDTH, size * FOOT_THICK, fill.darkened(0.1), al, dir.angle())
+	solid_post(heel + Vector2(0, -size * FOOT_THICK), size * FOOT_SHIN, size * FOOT_WIDTH * 0.8, fill, al)
+	solid_ball(c + dir * size * FOOT_LEN * 0.4 + Vector2(0, -size * FOOT_THICK), size * FOOT_WIDTH * 0.55, fill.lightened(0.1), al)
+	solid_box(heel + dir * size * 0.02, size * 0.16, size * FOOT_WIDTH * 1.1, size * FOOT_THICK * 1.4, fill.darkened(0.25), al, dir.angle())
 
 
 ## A skeletal hand rising from `foot`: a wrist pillar, a knuckle ball and four clawed finger blades, `size` px, curling by `curl`.
@@ -760,13 +768,18 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 			thick(sq, side_vec(size * 0.16), st.iron.lightened(0.25), al, 2.5)
 			solid_blade(hc + (n * size * 0.46) * Vector2(1, tilt), hc - (n * size * 0.46) * Vector2(1, tilt), size * 0.08, glow, al)
 		&"bone":
-			var e0 := c - spin * size * 0.7
-			var e1 := c + spin * size * 0.7
-			var nn := spin.orthogonal() * size * 0.12
-			solid_blade(e0, e1, size * 0.2, st.bone, al)
-			for e in [e0, e1]:
-				solid_ball(e + nn, size * 0.14, st.bone, al)
-				solid_ball(e - nn, size * 0.14, st.bone, al)
+			# A femur: a thick tapered shaft, a ball head with a neck at one end, two condyle lobes at the other, a shaded side.
+			var e0 := c - spin * size * 0.95
+			var e1 := c + spin * size * 0.95
+			var nn := spin.orthogonal()
+			var bone: Color = st.bone.lerp(Color.WHITE, 0.15)
+			var shaft := PackedVector2Array([e0 + nn * size * 0.1, c - nn * 0.0 + nn * size * 0.14, e1 + nn * size * 0.17,
+				e1 - nn * size * 0.17, c - nn * size * 0.14, e0 - nn * size * 0.1])
+			thick(shaft, side_vec(size * 0.16), bone, al, 2.5)
+			solid_ball(e1 + nn * size * 0.16, size * 0.22, bone, al)
+			solid_ball(e1 - nn * size * 0.16, size * 0.22, bone.darkened(0.06), al)
+			solid_ball(e0 + nn * size * 0.12 + spin * size * 0.08, size * 0.26, bone.lightened(0.05), al)
+			solid_blade(e0, e0 + nn * size * 0.2, size * 0.14, bone, al)
 		&"spear":
 			var t0 := c - spin * size * 0.9
 			var t1 := c + spin * size * 0.9

@@ -12,6 +12,7 @@ const LOCK_PX := 260.0
 const AHEAD_PX := 80.0
 ## The ink sphere of the demon's storm (px), strike flashes alive at once, a flash's length.
 const SPHERE := 96.0
+const SPHERE_CORE := 0.6
 const FLASHES := 5
 const FLASH := 70.0
 ## The heaven glyph: its size (px) and height over the feet.
@@ -119,7 +120,8 @@ func _demon(run: Dictionary, feet: Vector2, al: float) -> void:
 		var grow := ease_out(clampf(float(int(run.at) + 1) / 5.0, 0.0, 1.0))
 		var rr := SPHERE * g * grow
 		drop_shadow(Vector2(c.x, feet.y), maxf(feet.y - c.y, 1.0), rr * 1.2, al * 0.8)
-		solid_ball(c, rr, colors[0].darkened(0.6), al)
+		solid_ball(c, rr * SPHERE_CORE, colors[0].darkened(0.7), al)
+		solid_shell(c, rr, rr, colors[0].lerp(style().ink, 0.3), al)
 		solid_loop(c, rr * 1.25, rr * 0.4, tick() * 0.1, 4.0, colors[0], al, RING_PART_FAR)
 		for k in FLASHES:
 			var n := tick() / 2 + k * 7
