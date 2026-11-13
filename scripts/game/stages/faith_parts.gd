@@ -252,6 +252,8 @@ const CROSS_YAW_MIN := 0.55
 const CROSS_YAW_PACE := 6.0
 const CROSS_DEPTH := 0.2
 const HEART_STEPS := 14
+const PALM_RISE := 0.2
+const LOCK_DEPTH := 0.3
 ## Floor plates' rise; seal walls: segments, opacity, top edge opacity and width.
 const FLOOR_POLY_RISE := 2.5
 const SEAL_WALL_SEGMENTS := 10
@@ -663,9 +665,15 @@ func lock(c: Vector2, s: float, colors: Array, al: float, ground_at := Vector2.I
 	if ground_at.is_finite():
 		drop_shadow(ground_at, ground_at.y - c.y, s * 0.5, al)
 	var body := c + Vector2(0, s * 0.45)
-	solid_loop(c - Vector2(0, s * 0.3), s * 0.3, s * 0.34, 0.0, s * 0.12, Color(colors[1], 1.0), al)
-	solid_box(body, s * 0.8, s * 0.35, s * 0.55, Color(colors[0], 1.0), al)
-	v._facet(body - Vector2(0, s * 0.3), s * 0.08, Color(style().ink, 0.9 * al))
+	var hw := s * 0.4
+	var hh := s * 0.3
+	var base := Color(colors[0], 1.0)
+	solid_loop(c - Vector2(0, s * 0.3), s * 0.3, s * 0.34, 0.0, s * 0.14, Color(colors[1], 1.0), al)
+	var pts := PackedVector2Array([body + Vector2(-hw, -hh), body + Vector2(hw, -hh), body + Vector2(hw, hh), body + Vector2(-hw, hh)])
+	thick(pts, side_vec(s * LOCK_DEPTH), base, al, 2.5, true)
+	v.draw_line(body + Vector2(-hw + 3.0, -hh + 3.0), body + Vector2(hw - 3.0, -hh + 3.0), Color(lit_tone(base), 0.9 * al), 2.0)
+	v._facet(body - Vector2(0, s * 0.04), s * 0.09, Color(style().ink, 0.9 * al))
+	v.draw_line(body - Vector2(0, s * 0.04), body + Vector2(0, s * 0.14), Color(style().ink, 0.9 * al), maxf(2.0, s * 0.06))
 
 
 ## A kite shield `h` tall with a cross on it: a slab (`thick`) that turns on its axis, so its face and its edge
@@ -785,7 +793,7 @@ func palm(c: Vector2, s: float, ang: float, colors: Array, al: float, ground_at 
 	var fd := Vector2(d.x, d.y / ArenaView.Y_SCALE).normalized()
 	var across := fd.orthogonal()
 	var col := Color(colors[0], 1.0)
-	var rise := s * 0.1
+	var rise := s * PALM_RISE
 	solid_box(c + Vector2(0, rise), s * 0.4, s * 0.56, rise, col, al, fd.angle())
 	var lift := Vector2(0, -rise)
 	var order := [0, 3, 1, 2]

@@ -202,9 +202,9 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		&"heart":
 			heart(at + Vector2(0, 14.0), s * (0.7 + 0.12 * pulse), colors, a)
 		&"arrows":
-			palm(at + Vector2(0, 44.0), s * 1.1, -PI * 0.5, colors, a)
+			palm(at + Vector2(0, 20.0), s * 1.1, -PI * 0.5, colors, a)
 		&"hush":
-			lock(at + Vector2(0, 40.0), s * 0.9, colors, a)
+			lock(at + Vector2(0, 10.0), s * 0.9, colors, a)
 		&"runes":
 			seal_walls(c, r * 0.7 * maxf(u, 0.4), WALL_HEIGHT, colors, a, PI, TAU)
 			solid_blade(at + Vector2(0, s * 0.6), at - Vector2(0, s * 0.6), s * 0.7, Color(colors[0], 1.0), a)
