@@ -182,6 +182,7 @@ def castle_out():
         "throne_pair": TR.dais().move(0, 36, 0) + TR.throne().move(0, 40, 20) + TR.banners_pair().move(0, 4, 0),
         "brazier": TR.brazier(True),
         "lectern": TR.lectern().scale(1.3).rot("z", 30),
+        "map_table": castle_table.map_table(),
     }
     for name, model in props_.items():
         size, anchor = _fit(model)

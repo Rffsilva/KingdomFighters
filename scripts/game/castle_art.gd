@@ -12,7 +12,7 @@ const TABLE_ANCHOR := Vector2(101, 73)
 const TABLE_SCALE := 0.9
 ## Props: sprite anchor (the foot) in screen pixels.
 const ANCHORS := {"throne_long": Vector2(114, 129), "throne_pair": Vector2(114, 127), "brazier": Vector2(18, 58),
-	"lectern": Vector2(39, 68)}
+	"lectern": Vector2(39, 68), "map_table": Vector2(71, 42)}
 ## Where each building stands on the hill (x, y, ground z), the generator's castle_table.SPOTS.
 const SPOTS := {&"keep": Vector3(0, -8, 22), &"storehouse": Vector3(-22, 6, 22), &"barracks": Vector3(21, 4, 22),
 	&"walls": Vector3(0, 0, 22), &"watchtower": Vector3(35, 20, 22), &"farm": Vector3(-44, 44, 9),

@@ -146,6 +146,7 @@ func props() -> Array[Dictionary]:
 	out.append({"y": layout.steward.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_steward})
 	out.append({"y": layout.table.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_table})
 	out.append({"y": layout.roll.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_lectern})
+	out.append({"y": layout.map_table.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_map_table})
 	return out
 
 
@@ -211,6 +212,16 @@ func _draw_table(canvas: CanvasItem) -> void:
 	view.note_light(canvas, c + Vector2(0, -20), 100.0, style.grace_pale)
 	if highlight == &"table":
 		canvas.draw_polyline(PackedVector2Array(_quad(t.grow(4)) + PackedVector2Array([at(t.grow(4).position)])), Color(style.grace, 0.85), 2.5)
+
+
+func _draw_map_table(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.map_table)
+	var p := at(r.get_center() + Vector2(0, r.size.y * 0.3))
+	Depth.cast(canvas, style, p + Vector2(0, 10), 62.0, 30.0, 0.55)
+	CastleArt.draw_prop(canvas, "map_table", p)
+	view.note_light(canvas, p + Vector2(0, -20), 80.0, style.grace_pale)
+	if highlight == &"map":
+		canvas.draw_polyline(PackedVector2Array(_quad(r.grow(4)) + PackedVector2Array([at(r.grow(4).position)])), Color(style.grace, 0.85), 2.5)
 
 
 func _draw_lectern(canvas: CanvasItem) -> void:
