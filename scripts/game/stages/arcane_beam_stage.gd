@@ -21,7 +21,7 @@ const BEAM_FADE := 14
 const ORB := 18.0
 ## The orb core's tint toward the beam colour; the narrowest a barrage circle's span gets (so it never goes edge-on).
 const ORB_CORE_TINT := 0.75
-const RING_MIN_SPAN := 0.4
+const RING_MIN_SPAN := 0.55
 const ORB_SPACING := 26.0
 const CHARGE_LINES := 6
 ## Chevrons racing down Hyper Beam's rails.
@@ -43,10 +43,10 @@ const LAST_GROWTH := 1.4
 ## A standing ring: its depth along the line (px), points; a verse tablet's size.
 const RING_DEPTH := 4.0
 const RING_POINTS := 28
-const TABLET := 22.0
+const TABLET := 30.0
 ## The prism's width (share of its height) and the roller's width.
 const PRISM_WIDE := 0.9
-const ROLLER_W := 12.0
+const ROLLER_W := 18.0
 ## A volley's missiles: how many fly side by side, their spread, width, head and tail length.
 const VOLLEY := 3
 const VOLLEY_SPREAD := 30.0
@@ -230,7 +230,15 @@ func _prism(run: Dictionary, al: float) -> void:
 		var bc: Array = style().type_colors(BANDS[b])
 		_tube(c, end, 8.0 - 4.0 * close, Color(bc[0], 1.0), Color(bc[1], 1.0), al * fade, false)
 	if close > 0.0:
-		_band(c, to, _width(run) * close, colors, al * fade)
+		# One beam split in rainbow bands lying side by side, glowing, with a flare at the head.
+		var side := span.normalized().orthogonal()
+		var bw := maxf(_width(run) * close, 10.0) / BANDS.size()
+		for b in BANDS.size():
+			var bc: Array = style().type_colors(BANDS[b])
+			var o := side * (float(b) - (BANDS.size() - 1) * 0.5) * bw
+			_tube(c + o, to + o, bw * 1.15, Color(bc[0], 1.0), Color(bc[1], 1.0), al * fade, b == 2)
+		solid_ball(to, bw * 2.6, Color(style().bone, 1.0), al * fade * close)
+		facet(to, bw * 5.0, Color(colors[0], 0.3 * al * fade * close))
 
 
 func _verses(run: Dictionary, al: float) -> void:
@@ -264,7 +272,7 @@ func _verses(run: Dictionary, al: float) -> void:
 	var to: Vector2 = head[0] if head[0] != null else c + dir * BEAM_REACH * 0.5
 	var fade := _fade(run, head[1])
 	var run_span := to - c
-	_tube(c, to, _width(run) * 0.9, Color(colors[0], 1.0), Color(colors[1], 1.0), 0.6 * al * fade)
+	_tube(c, to, _width(run) * 1.2, Color(colors[0], 1.0), Color(colors[1], 1.0), 0.9 * al * fade)
 	for k in count(STREAM_GLYPHS):
 		var u := fmod(float(k) / STREAM_GLYPHS + tick() * 0.03, 1.0)
 		var wob := sin(tick() * 0.3 + k) * _width(run) * 0.25
@@ -293,8 +301,8 @@ func _barrage(run: Dictionary, al: float) -> void:
 		light_pool(foot, r * 0.7, colors[0], al * fade * lit)
 		# Each circle stands facing down the line: a ring in the plane across it, with a back rim a little behind.
 		var sp := turn_span(dir)
-		if sp.length() < RING_MIN_SPAN:
-			sp = (sp.normalized() if sp.length() > 0.01 else Vector2.RIGHT) * RING_MIN_SPAN
+		# Never edge on: the circle keeps at least this much width on the screen.
+		sp.x = (signf(sp.x) if sp.x != 0.0 else 1.0) * maxf(absf(sp.x), RING_MIN_SPAN)
 		var back := PackedVector2Array()
 		var front := PackedVector2Array()
 		for q in RING_POINTS + 1:
