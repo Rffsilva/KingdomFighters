@@ -31,7 +31,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		var dist := (Vector2(sh.pos) - feet).length() / maxf(0.3, ArenaView.Y_SCALE)
 		crack(feet, d * 20.0, d, maxf(dist, 20.0), 14.0, run.colors, al, int(run.seed), 1.0, true)
 	elif sh.alive:
-		shadow(Vector2(sh.pos), 14.0 * sp_size(run), al)
+		drop_shadow(Vector2(sh.pos), LIFT, 34.0 * sp_size(run), al)
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -56,14 +56,14 @@ func draw_air(run: Dictionary, al: float) -> void:
 					rock(c + back * (14.0 + 10.0 * k) + Vector2(0, (k - 1) * 8.0), 4.0, k, al, colors[0])
 		&"spear":
 			var d := -back
-			band_line(c - d * SPEAR_LEN * 0.6, c + d * SPEAR_LEN * 0.5, Color(style().wood_light, al), 5.0, 3.0, 0.8)
-			inked(PackedVector2Array([c + d * SPEAR_LEN * 0.45 + d.orthogonal() * 8.0, c + d * SPEAR_LEN * 0.85, c + d * SPEAR_LEN * 0.45 - d.orthogonal() * 8.0]), Color(style().bone, al), 2.5)
+			bar(c - d * SPEAR_LEN * 0.6, c + d * SPEAR_LEN * 0.5, 6.0, style().wood_light, al)
+			solid_blade(c + d * SPEAR_LEN * 0.4, c + d * SPEAR_LEN * 0.9, 18.0, style().bone, al)
 			for k in WAVES:
 				var o := c - d * (20.0 + 22.0 * k)
 				var pts := PackedVector2Array([o + d.orthogonal() * (22.0 - 5.0 * k) - d * 8.0, o + d * 6.0, o - d.orthogonal() * (22.0 - 5.0 * k) - d * 8.0])
 				v.draw_polyline(pts, Color(colors[k % 2], al * (1.0 - 0.25 * k)), 4.0)
 		&"hatchet":
-			axe(c, Vector2.from_angle(spin), 34.0 * sp_size(run) * 1.3, colors, al)
+			axe(c, Vector2.from_angle(spin), 34.0 * sp_size(run) * 1.3, colors, al, spin * 0.8)
 			arc(c, 26.0, spin + 1.0, spin + 2.6, Color(colors[1], 0.7 * al), 3.0, 8)
 		&"rend":
 			spire(p, 26.0 * sp_size(run) + 8.0, 12.0, al, colors[0], 0.0)

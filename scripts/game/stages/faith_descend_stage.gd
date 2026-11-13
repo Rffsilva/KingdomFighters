@@ -22,6 +22,13 @@ const HAFT := 150.0
 const WIND_UP := 1.1
 ## Crater rays.
 const CRATER_RAYS := 10
+## The crater's depth, the shock wave's height, the maul head's thickness, the palm's length (share of its size).
+const CRATER_DEPTH := 4.0
+const SHOCK_HEIGHT := 8.0
+const HEAD_DEPTH := 18.0
+const HAND_SCALE := 1.3
+## The floor y under the falling piece (set before it is drawn).
+var _ground_y := 0.0
 ## Palm: its size (share of the projectile's radius).
 const PALM_SHARE := 0.95
 
@@ -72,12 +79,12 @@ func floor_layer(run: Dictionary, al: float) -> void:
 	if age < 0:
 		# The shadow, growing and darkening as it nears; a warning ring at its radius.
 		shadow(c, r * (0.4 + 0.6 * fall), al * (0.4 + 0.6 * fall))
-		floor_arc(c, r, 0.0, TAU, Color(colors[0], 0.5 * al * gather(run)), 3.0)
+		floor_ring(c, r, colors, al * gather(run) * 0.7, 3.0)
 		return
 	var u := clampf(float(age) / SHOCK_TICKS, 0.0, 1.0)
 	if u < 1.0:
-		floor_arc(c, r * (0.6 + 0.8 * ease_out(u)), 0.0, TAU, Color(colors[0], al * (1.0 - u)), 6.0)
-		floor_arc(c, r * (0.3 + 1.2 * ease_out(u)), 0.0, TAU, Color(colors[1], al * (1.0 - u)), 3.0)
+		floor_wave(c, r * (0.6 + 0.8 * ease_out(u)), 9.0, SHOCK_HEIGHT, Color(colors[0], 1.0), al * (1.0 - u))
+		floor_wave(c, r * (0.3 + 1.2 * ease_out(u)), 5.0, SHOCK_HEIGHT * 0.6, Color(colors[1], 1.0), al * (1.0 - u))
 		wash(c, r * 1.2, Color(colors[0], 0.3 * al * (1.0 - u)))
 	if _form(run) == &"hammer":
 		_crater(c, r, colors, al)
@@ -87,15 +94,12 @@ func floor_layer(run: Dictionary, al: float) -> void:
 
 ## The hammer's crater: a dark pit, a broken rim and rays.
 func _crater(c: Vector2, r: float, colors: Array, al: float) -> void:
-	v.draw_set_transform(c, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-	v._facet(Vector2.ZERO, r * 0.55, Color(ArenaView.STYLE.ink, 0.55 * al))
-	v.draw_set_transform(Vector2.ZERO)
+	floor_pit(c, r * 0.55, r * 0.55 * ArenaView.Y_SCALE, CRATER_DEPTH, ArenaView.STYLE.ink.lerp(colors[0], 0.15), al)
 	for k in CRATER_RAYS:
 		var d := Vector2.from_angle(TAU * (k + 0.5 * noise(k, 3)) / CRATER_RAYS)
 		var mid := d * r * (0.75 + 0.2 * noise(k, 5))
-		band_polyline(PackedVector2Array([ground(c, d * r * 0.5), ground(c, mid + d.orthogonal() * 8.0), ground(c, d * r * 1.05)]),
-			Color(colors[0], al), 3.0)
-	floor_arc(c, r * 0.55, 0.0, TAU, Color(colors[1], al), 3.0)
+		floor_crack(PackedVector2Array([ground(c, d * r * 0.5), ground(c, mid + d.orthogonal() * 8.0), ground(c, d * r * 1.05)]),
+			4.0, CRATER_DEPTH, Color(colors[0], 1.0), al, 0.5)
 
 
 ## The hammer's head and the palm come down onto the foe's spot: they sort with every fighter at that spot
@@ -121,6 +125,7 @@ func _descend(run: Dictionary, al: float) -> void:
 		var lift := SKY_HEIGHT * (1.0 - fall)
 		var swing := WIND_UP * (1.0 - fall)
 		var head := c - Vector2(0, HEAD_H * 0.5 + lift)
+		_ground_y = c.y
 		_hammer(head, swing, colors, a)
 		if age == 0:
 			light(c, r * 2.5, colors[0])
@@ -129,60 +134,38 @@ func _descend(run: Dictionary, al: float) -> void:
 			return
 		var lift := SKY_HEIGHT * (1.0 - fall)
 		var squash := lerpf(1.0, ArenaView.Y_SCALE, fall)
+		_ground_y = c.y
 		_hand(c - Vector2(0, lift), r * PALM_SHARE * (0.7 + 0.3 * fall), squash, colors, a, false)
 
 
-## A maul of light: a haft up and back from its head, an inked block head with a sunburst on its face.
+## A maul of light: a haft (a blade of wood) up and back from its head, a block head with thickness and a lit
+## top, a sunburst on its face, a drop shadow under it.
 func _hammer(head: Vector2, swing: float, colors: Array, al: float) -> void:
 	var up := Vector2(0, -1).rotated(-swing)
 	var side := up.orthogonal()
 	var grip := head + up * (HEAD_H * 0.5 + HAFT)
-	band_line(head, grip, Color(ArenaView.STYLE.wood_light, al), 10.0)
+	drop_shadow(Vector2(head.x, _ground_y), _ground_y - head.y, HEAD_W * 0.6, al)
+	solid_blade(grip, head, 12.0, Color(ArenaView.STYLE.wood_light, 1.0), al)
 	var hw := HEAD_W * 0.5
 	var hh := HEAD_H * 0.5
 	var pts := PackedVector2Array([head + side * hw + up * hh, head - side * hw + up * hh, head - side * hw - up * hh,
 		head + side * hw - up * hh])
-	inked(pts, Color(colors[0], al), 4.0)
-	inked(PackedVector2Array([head + side * hw * 0.8 + up * hh * 0.6, head - side * hw * 0.8 + up * hh * 0.6,
-		head - side * hw * 0.8 - up * hh * 0.6, head + side * hw * 0.8 - up * hh * 0.6]), Color(colors[1], 0.6 * al), 2.0)
-	sun(head + side * 0.0, hh * 0.45, 8, 1.6, colors, al, tick() * 0.05)
+	thick(pts, side_vec(HEAD_DEPTH), Color(colors[0], 1.0), al)
+	sun(head, hh * 0.45, 8, 1.6, colors, al, tick() * 0.05)
 
 
-## An open hand of light: the palm and five fingers, `size` across; `squash` lays it toward the floor.
+## An open hand of light: a flat box palm with blade fingers (`palm`) coming down onto its shadow; once it has
+## struck (`burnt`) its print is sunk into the floor: a pit for the palm and one for each finger.
 func _hand(c: Vector2, size: float, squash: float, colors: Array, al: float, burnt: bool) -> void:
 	if al <= 0.01:
 		return
-	var fill := Color(ArenaView.STYLE.ink, 0.45 * al) if burnt else Color(colors[0], 0.9 * al)
-	var palm := PackedVector2Array()
-	for k in 10:
-		var ang := TAU * k / 10.0
-		palm.append(Vector2(cos(ang) * size * 0.36, sin(ang) * size * 0.38 + size * 0.1))
-	_poly(c, palm, squash, fill, 3.0)
-	# Fingers: four fanned up, the thumb out to the side.
-	var fingers := [[-0.27, 0.34, -0.12], [-0.09, 0.42, -0.04], [0.09, 0.4, 0.04], [0.26, 0.32, 0.12]]
-	for fd in fingers:
-		var base := Vector2(size * float(fd[0]), -size * 0.18)
-		var dir := Vector2(0, -1).rotated(float(fd[2]))
-		var flen := size * float(fd[1])
-		var o := dir.orthogonal() * size * 0.07
-		_poly(c, PackedVector2Array([base + o, base + dir * flen + o * 0.8, base + dir * (flen + size * 0.05),
-			base + dir * flen - o * 0.8, base - o]), squash, fill, 3.0)
-	var tb := Vector2(-size * 0.32, size * 0.05)
-	var td := Vector2(-1, -0.6).normalized()
-	var to := td.orthogonal() * size * 0.08
-	_poly(c, PackedVector2Array([tb + to, tb + td * size * 0.32 + to, tb + td * size * 0.36, tb + td * size * 0.32 - to, tb - to]),
-		squash, fill, 3.0)
 	if not burnt:
-		_poly(c, PackedVector2Array([Vector2(-size * 0.12, 0), Vector2(0, -size * 0.12), Vector2(size * 0.12, 0),
-			Vector2(0, size * 0.12)]), squash, Color(colors[1], al), 2.0)
-	else:
-		v.draw_set_transform(c, 0.0, Vector2(1.0, squash))
-		v._arc(Vector2(0, size * 0.1), size * 0.5, 0.0, TAU, 24, Color(colors[0], 0.8 * al), 3.0)
-		v.draw_set_transform(Vector2.ZERO)
-
-
-func _poly(c: Vector2, pts: PackedVector2Array, squash: float, fill: Color, w: float) -> void:
-	var out := PackedVector2Array()
-	for p in pts:
-		out.append(c + Vector2(p.x, p.y * squash))
-	inked(out, fill, w)
+		palm(c, size * HAND_SCALE, -PI * 0.5, colors, al, Vector2(c.x, _ground_y))
+		return
+	var ink := ArenaView.STYLE.ink.lerp(colors[0], 0.15)
+	floor_pit(c + Vector2(0, size * 0.1 * squash), size * 0.36, size * 0.38 * squash, CRATER_DEPTH, ink, al)
+	for k in 4:
+		var fx := (float(k) - 1.5) * size * 0.2
+		floor_pit(c + Vector2(fx, -size * (0.42 + 0.06 * (1.0 if k == 1 or k == 2 else 0.0)) * squash), size * 0.085,
+			size * 0.2 * squash, CRATER_DEPTH * 0.7, ink, al)
+	floor_ring(c, size * 0.5, colors, al * 0.8, 3.0)

@@ -34,6 +34,11 @@ const WORD_HEIGHT := 200.0
 const WORD_SIZE := 18.0
 ## The library's book under the caster: a page's width.
 const BOOK_WIDTH := 34.0
+const BOOK_DEPTH := 4.0
+## The crown's spikes' height, the eye's ring.
+const CROWN_SPIKE_H := 16.0
+const EYE_RING := 1.25
+const EYE_RING_FLAT := 0.28
 
 
 func after_ticks() -> int:
@@ -106,7 +111,7 @@ func _wheel(run: Dictionary, feet: Vector2, al: float) -> void:
 	wash(feet, r, Color(colors[0], 0.14 * al))
 	if motif == &"eye":
 		light_pool(to_screen(run.origin), EYE_WIDTH * 1.6, colors[0], al * grow)
-	floor_arc(feet, r * grow, 0.0, TAU, Color(colors[0], al), 4.0)
+	solid_ring(feet, r * grow, 5.0, Color(colors[0], 1.0), al)
 	match motif:
 		&"note":
 			for l in STAVE_LINES:
@@ -117,10 +122,10 @@ func _wheel(run: Dictionary, feet: Vector2, al: float) -> void:
 		&"page":
 			# The library's book lies open under the caster.
 			for side: float in [-1.0, 1.0]:
-				var pg := floor_poly(feet + Vector2(0, 6), PackedVector2Array([Vector2(0, -BOOK_WIDTH * 0.7),
+				var pg := floor_poly(feet + Vector2(0, 2), PackedVector2Array([Vector2(0, -BOOK_WIDTH * 0.7),
 					Vector2(side * BOOK_WIDTH * 1.2, -BOOK_WIDTH * 0.8), Vector2(side * BOOK_WIDTH * 1.2, BOOK_WIDTH * 0.7),
 					Vector2(0, BOOK_WIDTH * 0.8)]))
-				inked(pg, Color(style().bone, al), 2.5)
+				thick(pg, Vector2(0, BOOK_DEPTH), style().bone if side < 0.0 else style().bone.lerp(shade_tone(style().bone), 0.4), al, 2.0)
 	for k in n:
 		var d := Vector2.from_angle(turn + TAU * k / n)
 		var tip := ground(feet, d * r * grow)
@@ -170,15 +175,14 @@ func _motifs(run: Dictionary, feet: Vector2, al: float, back: bool, after := fal
 		var at := foot - Vector2(0, lift)
 		var spin := tick() * 0.08 + k
 		if motif != &"thorn":
-			shadow(foot, size * 0.8, al)
+			drop_shadow(foot, lift, size * 1.1, al)
 		match motif:
 			&"star":
-				star(at, size * 1.2, 5, Color(colors[0], al), Color(colors[1], al), spin * 0.5)
+				star_solid(at, size * 1.2, 5, spin * 0.5, colors, al)
 			&"storm":
 				facet(at, size * 1.4, Color(colors[0], 0.3 * al))
-				v.draw_circle(at, size * 0.7 + 2.5, Color(style().ink, 0.8 * al))
-				v.draw_circle(at, size * 0.7, Color(colors[0], al))
-				facet(at, size * 0.35, Color(colors[1], al))
+				solid_ball(at, size * 0.8, Color(colors[0], 1.0), al)
+				solid_ball(at + light_dir() * size * 0.1, size * 0.35, Color(colors[1], 1.0), al, false)
 				if spots.size() > 1:
 					var nxt: Vector2 = spots[(k + 1) % spots.size()] - Vector2(0, lift)
 					if (tick() + k) % 4 < 2:
@@ -191,41 +195,34 @@ func _motifs(run: Dictionary, feet: Vector2, al: float, back: bool, after := fal
 				page(at, size * 1.3, sin(spin) * 0.5, colors, al)
 			&"eye":
 				facet(at, size * 1.2, Color(colors[0], 0.3 * al))
-				facet(at, size * 0.55, Color(colors[1], al))
+				eye(at, size * 0.8, colors, al, sin(spin) * size * 0.15)
 
 
 ## A note: an inked oval head, a stem and a flag.
 func _note(at: Vector2, size: float, colors: Array, al: float, k: int) -> void:
 	var bob := sin(tick() * 0.15 + k) * 4.0
 	var head := at + Vector2(0, bob)
-	v.draw_set_transform(head, -0.4, Vector2(1.0, 0.7))
-	v.draw_circle(Vector2.ZERO, size * 0.6 + 2.5, Color(style().ink, 0.85 * al))
-	v.draw_circle(Vector2.ZERO, size * 0.6, Color(colors[0], al))
-	v.draw_set_transform(Vector2.ZERO)
-	var stem_foot := head + Vector2(size * 0.5, 0)
-	var stem_top := stem_foot - Vector2(0, size * 2.0)
-	band_line(stem_foot, stem_top, Color(colors[1], al), 3.0)
-	band_polyline(PackedVector2Array([stem_top, stem_top + Vector2(size * 0.7, size * 0.5), stem_top + Vector2(size * 0.5, size * 1.0)]),
-		Color(colors[1], al), 3.0)
+	var stem_foot := head + Vector2(size * 0.4, 0)
+	solid_post(stem_foot, size * 2.0, 4.0, Color(colors[1], 1.0), al)
+	solid_blade(stem_foot - Vector2(0, size * 2.0), stem_foot + Vector2(size * 0.8, -size * 1.4), 5.0, Color(colors[1], 1.0), al)
+	solid_ball(head, size * 0.62, Color(colors[0], 1.0), al)
 
 
 ## A thorned vine from the floor at `foot` up to `tip`, curling, with thorns.
 func _vine(foot: Vector2, tip: Vector2, size: float, colors: Array, al: float, k: int) -> void:
-	shadow(foot, size * 0.6, al)
 	var pts := PackedVector2Array()
 	var sway := sin(tick() * 0.12 + k) * size
 	for n in 7:
 		var u := float(n) / 6.0
 		pts.append(foot.lerp(tip, u) + Vector2(sway * sin(PI * u) * (1.0 if k % 2 == 0 else -1.0), 0))
-	band_polyline(pts, Color(style().ink.lerp(colors[0], 0.6), al), 6.0)
-	band_polyline(pts, Color(colors[0], al), 3.0, 0.0, 0.0)
+	for n in 7:
+		var u := float(n) / 6.0
+		solid_ball(pts[n], lerpf(5.0, 3.0, u), Color(style().ink.lerp(colors[0], 0.6), 1.0), al)
 	for t in THORNS:
-		var i := 1 + t
-		var p := pts[i]
+		var p := pts[1 + t]
 		var side := 1.0 if t % 2 == 0 else -1.0
-		inked(PackedVector2Array([p + Vector2(0, -4), p + Vector2(side * size * 0.6, -size * 0.3), p + Vector2(0, 4)]),
-			Color(colors[1], al), 1.5)
-	inked(PackedVector2Array([tip + Vector2(-5, 2), tip + Vector2(0, -size * 0.8), tip + Vector2(5, 2)]), Color(colors[0], al), 2.0)
+		solid_blade(p, p + Vector2(side * size * 0.6, -size * 0.3), 4.0, Color(colors[1], 1.0), al)
+	solid_spike(tip + Vector2(0, 2), size * 0.8, 9.0, Color(colors[0], 1.0), al)
 
 
 # --- Air pieces ---
@@ -249,15 +246,15 @@ func _crown(run: Dictionary, al: float) -> void:
 	var f := v.sim.fighters[int(run.caster)]
 	var top := to_screen(run.pos) - Vector2(0, head_top(f) + CROWN_LIFT)
 	var grow := ease_out(startup_share(run))
-	var pts := PackedVector2Array()
-	for k in CROWN_SPIKES * 2 + 1:
-		var ang := PI * float(k) / (CROWN_SPIKES * 2)
-		var r := CROWN_RADIUS * grow
-		var x := -cos(ang) * r
-		var y := sin(ang) * r * 0.35 - (14.0 * grow if k % 2 == 0 else 0.0)
-		pts.append(top + Vector2(x, y))
-	band_polyline(pts, Color(run.colors[0], al), 4.0)
-	band_polyline(pts, Color(run.colors[1], al), 1.5, 0.0, 0.0)
+	var r := CROWN_RADIUS * grow
+	solid_loop(top, r, r * EYE_RING_FLAT, 0.0, 4.0, Color(run.colors[0], 1.0), al, RING_PART_FAR)
+	var order := range(CROWN_SPIKES)
+	order.sort_custom(func(x, y): return sin(TAU * x / CROWN_SPIKES) < sin(TAU * y / CROWN_SPIKES))
+	for k: int in order:
+		var ang := TAU * k / CROWN_SPIKES
+		var base := top + Vector2(cos(ang) * r, sin(ang) * r * EYE_RING_FLAT)
+		solid_spike(base, CROWN_SPIKE_H * grow, 6.0, Color(run.colors[1], 1.0), al)
+	solid_loop(top, r, r * EYE_RING_FLAT, 0.0, 4.0, Color(run.colors[0], 1.0), al, RING_PART_NEAR)
 
 
 ## Omniscience: a great eye opens over the caster, a light pool under it.
@@ -268,23 +265,11 @@ func _eye(run: Dictionary, al: float) -> void:
 		return
 	var c := feet - Vector2(0, EYE_HEIGHT)
 	var colors: Array = run.colors
-	var lid := PackedVector2Array()
-	for k in 25:
-		var u := float(k) / 24.0
-		var x := lerpf(-EYE_WIDTH, EYE_WIDTH, u)
-		lid.append(c + Vector2(x, -sin(PI * u) * EYE_WIDTH * 0.45 * open))
-	for k in range(23, 0, -1):
-		var u := float(k) / 24.0
-		var x := lerpf(-EYE_WIDTH, EYE_WIDTH, u)
-		lid.append(c + Vector2(x, sin(PI * u) * EYE_WIDTH * 0.45 * open))
+	drop_shadow(feet, EYE_HEIGHT, EYE_WIDTH * 0.8, al * open)
 	facet(c, EYE_WIDTH * 1.2, Color(colors[0], 0.18 * al))
-	inked(lid, Color(style().bone, al), 4.0)
-	v.draw_circle(c, EYE_WIDTH * 0.3 * open + 3.0, Color(style().ink, al))
-	v.draw_circle(c, EYE_WIDTH * 0.3 * open, Color(colors[0], al))
-	v.draw_circle(c, EYE_WIDTH * 0.12 * open, Color(style().ink, al))
-	for k in 8:
-		var d := Vector2.from_angle(-PI * 0.5 + (k - 3.5) * 0.28)
-		band_line(c + d * EYE_WIDTH * 0.75, c + d * EYE_WIDTH * (0.95 + 0.1 * open), Color(colors[1], al * open), 2.0)
+	solid_loop(c, EYE_WIDTH * EYE_RING, EYE_WIDTH * EYE_RING * EYE_RING_FLAT, 0.0, 4.0, Color(colors[1], 1.0), al * open, RING_PART_FAR)
+	eye(c, EYE_WIDTH * 0.62 * (0.4 + 0.6 * open), colors, al, sin(tick() * 0.03) * EYE_WIDTH * 0.12)
+	solid_loop(c, EYE_WIDTH * EYE_RING, EYE_WIDTH * EYE_RING * EYE_RING_FLAT, 0.0, 4.0, Color(colors[1], 1.0), al * open, RING_PART_NEAR)
 
 
 ## Omniscience's word: glyphs fall from the sky onto the field, each onto its own shadow.
@@ -304,7 +289,9 @@ func _words(run: Dictionary, al: float) -> void:
 			continue
 		var u := clampf(float(since) / WORD_FALL, 0.0, 1.0)
 		if u < 1.0:
-			shadow(foot, WORD_SIZE * 0.8 * u, al)
-			glyph(foot - Vector2(0, WORD_HEIGHT * (1.0 - u * u)), WORD_SIZE * 1.3, k, run.colors[0], al)
+			var up := WORD_HEIGHT * (1.0 - u * u)
+			drop_shadow(foot, up, WORD_SIZE * 1.1 * u, al)
+			solid_box(foot - Vector2(0, up), WORD_SIZE, WORD_SIZE * 0.5, WORD_SIZE * 1.4, style().stone_dark.lerp(run.colors[0], 0.35), al, k + u * 3.0)
+			glyph(foot - Vector2(0, up + WORD_SIZE * 0.7), WORD_SIZE * 0.9, k, run.colors[0], al)
 		else:
 			floor_glyph(foot, WORD_SIZE * 1.5, k, run.colors[0], al * clampf(1.0 - float(since - WORD_FALL) / 50.0, 0.0, 1.0))

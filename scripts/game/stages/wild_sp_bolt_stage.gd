@@ -38,7 +38,7 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 
 func draw_floor(run: Dictionary, al: float) -> void:
 	for s in shots(run):
-		shadow(s.foot, s.size * SHADOW_SHARE, al * 0.8)
+		drop_shadow(s.foot, SP_SHOT_LIFT, s.size * SHADOW_SHARE * 1.4, al * 0.9)
 	var hit := impact(run)
 	if not hit.is_empty():
 		var size: float = float(run.get("last_size", 20.0)) * BURST_SHARE
@@ -51,7 +51,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var c: Vector2 = s.foot - Vector2(0, SP_SHOT_LIFT)
 		var turn := tick() * SPIN + float(run.seed)
 		echoes(kind, c, s.dir, s.size, run.colors, al, turn, count(ECHOES), ECHO_GAP)
-		emblem(kind, c, s.size, run.colors, al, s.dir, turn)
+		emblem(kind, c, s.size, run.colors, al, s.dir, turn, false)
 	var hit := impact(run)
 	if not hit.is_empty():
 		var size: float = float(run.get("last_size", 20.0)) * BURST_SHARE

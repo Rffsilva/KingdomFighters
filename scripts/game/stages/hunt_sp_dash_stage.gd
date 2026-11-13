@@ -15,11 +15,16 @@ const IMAGE_HEIGHT := 78.0
 const ARC_HEIGHT := 60.0
 const CUT_LENGTH := 48.0
 const CUTS := 7
+const CUT_THICK := 11.0
 const HIT_TICKS := 34
 const PUFF_RADIUS := 30.0
 const FOOT_EVERY := 6
 const WHEEL_RADIUS := 48.0
 const ZIG := 22.0
+const RING_W := 3.5
+const MARK_DEPTH := 3.0
+const MARK_GLOW := 0.8
+const WING_DEPTH := 3.0
 
 
 func after_ticks() -> int:
@@ -70,23 +75,23 @@ func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) ->
 				var u := 1.0 - clampf(float(_t(run) - n) / (IMAGE_LIFE * 2.0), 0.0, 1.0)
 				var at := to_screen(path[n])
 				if u > 0.0:
-					v.draw_colored_polygon(floor_disc(at, 9.0, 4), Color(colors[0], 0.9 * u * al))
+					floor_plate(at, 9.0, 9.0 * ArenaView.Y_SCALE, 2.0, Color(colors[0], 1.0), 0.9 * u * al)
 		&"clock", &"moment":
-			floor_arc(to, 40.0, 0.0, TAU, Color(colors[0], 0.9 * al), 3.0)
+			solid_ring(to, 40.0, RING_W, Color(colors[0], 1.0), 0.9 * al)
 			var hand := _t(run) * 0.05
-			band_line(to, ground(to, Vector2.from_angle(hand) * 34.0), Color(colors[1], al), 3.0)
+			floor_crack(PackedVector2Array([to, ground(to, Vector2.from_angle(hand) * 34.0)]), 3.5, MARK_DEPTH, Color(colors[1], 1.0), al, MARK_GLOW)
 		&"puffs":
 			if not ended(run):
-				floor_arc(from, PUFF_RADIUS * 1.2, 0.0, TAU, Color(colors[0], 0.9 * al), 3.0)
+				solid_ring(from, PUFF_RADIUS * 1.2, RING_W, Color(colors[0], 1.0), 0.9 * al)
 	if int(run.hit_tick) >= 0 and kind_of == &"tempest":
 		var prey := to_screen(run.hit_pos)
 		for n in 3:
 			var ang := PI * (0.15 + 0.3 * n)
 			var dv := ground(Vector2.ZERO, Vector2.from_angle(ang)) * ZIG * 1.6
-			band_line(prey - dv, prey + dv, Color(colors[n % 2], 0.9 * al), 3.0)
+			floor_crack(PackedVector2Array([prey - dv, prey + dv]), 3.5, MARK_DEPTH, Color(colors[n % 2], 1.0), al, MARK_GLOW)
 	if kind_of == &"waltz" and not ended(run) and a != null:
 		var spin := _t(run) * 0.5
-		floor_arc(to, WHEEL_RADIUS, spin, spin + 2.4, Color(colors[0], 0.8 * al), 5.0)
+		solid_ring(to, WHEEL_RADIUS, RING_W + 1.0, Color(colors[0], 1.0), 0.8 * al)
 
 
 func draw_over(_run: Dictionary, _f: FighterState, _feet: Vector2, _al: float) -> void:
@@ -112,14 +117,13 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var u := 1.0 - clampf(float(t - n) / (IMAGE_LIFE * (1.0 if kind_of == &"images" else 2.0)), 0.0, 1.0)
 				if u > 0.0 and n > 0:
 					var at := to_screen(path[n])
-					shadow(at, 18.0, al * u)
 					silhouette(at, IMAGE_HEIGHT, Color(style().void_color, 0.9 * u * al), Color(colors[0], u * al), 0.2)
 		&"puffs":
 			for end_pt in [run.origin, run.pos]:
 				var at := to_screen(end_pt)
 				for n in 4:
 					var c := at + Vector2(noise(n, 1) - 0.5, noise(n, 2) * 0.5 - 0.6) * PUFF_RADIUS * 2.0
-					facet(c, PUFF_RADIUS * (0.5 + 0.4 * noise(n, 3)), Color(style().void_color, 0.55 * al))
+					solid_ball(c, PUFF_RADIUS * (0.5 + 0.4 * noise(n, 3)), Color(style().void_color, 0.75 * al))
 		&"vault", &"falcon", &"pole":
 			var from := to_screen(run.origin)
 			var to := to_screen(run.pos)
@@ -128,14 +132,15 @@ func draw_air(run: Dictionary, al: float) -> void:
 				pts.append(lob(from, to, float(n) / 10.0, ARC_HEIGHT) - Vector2(0, 24))
 			band_polyline(pts, Color(colors[0], 0.9 * al), 5.0)
 			var apex := lob(from, to, 0.5, ARC_HEIGHT) - Vector2(0, 24)
-			shadow(from.lerp(to, 0.5) , 14.0, al, 0.4)
+			drop_shadow(from.lerp(to, 0.5), lob_height(0.5, ARC_HEIGHT) + 24.0, 14.0, al)
 			if kind_of == &"falcon":
 				for s in [-1.0, 1.0]:
-					v._inked(PackedVector2Array([apex, apex + Vector2(24.0 * s, -10), apex + Vector2(34.0 * s, 4), apex + Vector2(12.0 * s, 4)]),
-						Color(colors[0], al), 2.0)
+					thick(PackedVector2Array([apex, apex + Vector2(24.0 * s, -10), apex + Vector2(34.0 * s, 4), apex + Vector2(12.0 * s, 4)]),
+						side_vec(WING_DEPTH), Color(colors[0], al), 1.0, 2.0)
+				solid_ball(apex + Vector2(0, 2), 6.0, Color(colors[0], al))
 			elif kind_of == &"pole":
 				var plant := from.lerp(to, 0.5)
-				band_line(plant, apex, Color(style().wood_light, al), 4.0, 3.0, 0.85)
+				rod(plant, apex, Color(style().wood_light, al), 4.0)
 	match kind_of:
 		&"strike", &"thrust", &"wraith":
 			if hit_age >= 0 and hit_age < HIT_TICKS:
@@ -151,7 +156,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 					var ang := (noise(n, int(run.seed)) - 0.5) * 2.4 + PI * 0.25
 					var off := Vector2(noise(n, 4) - 0.5, noise(n, 5) - 0.5) * 24.0
 					var dv := Vector2.from_angle(ang) * CUT_LENGTH * (0.6 + 0.6 * noise(n, 6))
-					band_line(prey + off - dv, prey + off + dv, Color(colors[n % 2], fade * al), 4.5)
+					cut_crescent(prey + off - dv, prey + off + dv, CUT_THICK, Color(colors[n % 2], 1.0), fade * al)
 		&"stab":
 			if hit_age >= 0 and hit_age < HIT_TICKS:
 				var fade := 1.0 - float(hit_age) / HIT_TICKS
@@ -165,15 +170,15 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var feet := prey + Vector2(0, 26)
 				for n in 6:
 					var dv := ground(Vector2.ZERO, Vector2.from_angle(TAU * n / 6.0 + 0.3)) * 56.0
-					band_line(feet + dv * 0.3, feet + dv, Color(colors[n % 2], fade * al), 5.0)
+					floor_crack(PackedVector2Array([feet + dv * 0.3, feet + dv]), 5.0, MARK_DEPTH, Color(colors[n % 2], 1.0), fade * al, MARK_GLOW)
 		&"volley":
 			if not ended(run) and t >= a.startup:
 				for n in 3:
 					var at := to_screen(run.pos) - lift + d * (16.0 + 18.0 * n)
-					arrow(at, d, 56.0, colors, al * (1.0 - 0.2 * n), 4.5)
+					arrow(at, d, 56.0, colors, al * (1.0 - 0.2 * n), 4.5, lift.y)
 		&"waltz":
 			if not ended(run):
 				var spin := t * 0.5
 				var me := to_screen(run.pos)
 				var c := me - Vector2(0, 30)
-				v._inked(lune(c, WHEEL_RADIUS, Vector2.from_angle(spin), 0.28), Color(colors[0], 0.8 * al), 2.0)
+				moon_plane(c, Vector2.from_angle(spin), WHEEL_RADIUS, 0.28, Color(colors[0], 0.85), al, 30.0)

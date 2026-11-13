@@ -28,6 +28,13 @@ const SPEAR_EVERY := 6
 const SPEAR_FALL := 6
 const SPEAR_LENGTH := 90.0
 const SPEARS_MAX := 30
+## Doors: thickness, the light pool's offset; the cross's spin per tick; a bolt's steps, jag and width.
+const DOOR_DEPTH := 8.0
+const DOOR_POOL := 12.0
+const CROSS_TURN := 0.03
+const ZAP_STEPS := 5
+const ZAP_JAG := 30.0
+const ZAP_WIDTH := 9.0
 const SPEAR_SLANT := Vector2(70.0, -220.0)
 
 ## Per Super: form (gate, thunder, spears).
@@ -83,23 +90,21 @@ func floor_layer(run: Dictionary, al: float) -> void:
 					var t := n / 9.0
 					var ang := TAU * k / SPIRAL_ARMS - tick() * 0.06 + t * 2.4
 					pts.append(ground(c, Vector2.from_angle(ang) * r * (1.0 - 0.85 * t)))
-				band_polyline(pts, Color(colors[1], 0.9 * mark), 3.0)
+				floor_crack(pts, 4.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), mark, 0.6)
 		&"thunder":
-			floor_arc(c, r * CLOUD_SHARE, 0.0, TAU, Color(colors[1], 0.6 * mark), 2.0)
+			floor_ring(c, r * CLOUD_SHARE, colors, mark * 0.7, 2.5)
 			for s in _bolts(run):
 				var u := float(s.age) / BOLT_TICKS
 				var spot: Vector2 = s.spot
 				if u < 1.0:
-					floor_arc(spot, 34.0 * ease_out(u), 0.0, TAU, Color(colors[1], mark * (1.0 - u)), 4.0)
-				v.draw_set_transform(spot, noise(int(s.k), 7) * TAU, Vector2(1.0, ArenaView.Y_SCALE))
-				v._facet(Vector2.ZERO, 12.0, Color(ArenaView.STYLE.ink, 0.5 * mark))
-				v.draw_set_transform(Vector2.ZERO)
+					floor_wave(spot, 34.0 * ease_out(u), 7.0, 5.0, Color(colors[1], 1.0), mark * (1.0 - u))
+				floor_pit(spot, 12.0, 12.0 * ArenaView.Y_SCALE, 2.0, ArenaView.STYLE.ink.lerp(colors[0], 0.15), mark)
 		&"spears":
 			for s in _spears(run):
 				if int(s.age) >= SPEAR_FALL:
 					var u := float(int(s.age) - SPEAR_FALL) / 10.0
 					if u < 1.0:
-						floor_arc(s.foot, 26.0 * ease_out(u), 0.0, TAU, Color(colors[1], mark * (1.0 - u)), 3.0)
+						floor_wave(s.foot, 26.0 * ease_out(u), 5.0, 4.0, Color(colors[1], 1.0), mark * (1.0 - u))
 					shadow(s.foot, 7.0, mark)
 				else:
 					shadow(s.foot, 4.0 + 6.0 * float(s.age) / SPEAR_FALL, mark * 0.6)
@@ -171,33 +176,29 @@ func _spear(foot: Vector2, u: float, colors: Array, al: float) -> void:
 	if u >= 1.0:
 		tip = foot - slant * 6.0
 		butt = tip + slant * SPEAR_LENGTH
-	band_line(tip, butt, Color(colors[0], al), 7.0)
-	v.draw_line(tip, butt, Color(colors[1], al), 1.5)
-	inked(PackedVector2Array([tip, tip + slant * 24.0 + slant.orthogonal() * 10.0, tip + slant * 24.0 - slant.orthogonal() * 10.0]),
-		Color(colors[1], al), 2.0)
+	cast(foot, 5.0, SPEAR_LENGTH * 0.5, al * u)
+	solid_blade(butt, tip, 9.0, Color(colors[0], 1.0), al)
+	solid_blade(tip + slant * 26.0, tip - slant * 4.0, 20.0, Color(colors[1], 1.0), al)
 
 
-## Two door leaves under an arch, standing on `foot`, swinging open with `open` (each leaf narrows as it turns).
+## Two door leaves under an arch, standing on `foot`, swinging open with `open` (each leaf narrows as it turns):
+## slabs with thickness over a lit doorway, two posts and a lintel box, a cross standing on top, a light pool in front.
 func _doors(foot: Vector2, w: float, h: float, open: float, colors: Array, al: float) -> void:
 	var half := w * 0.5
-	# The light in the doorway.
-	inked(PackedVector2Array([foot + Vector2(-half, 0), foot + Vector2(half, 0), foot + Vector2(half, -h * 0.75),
-		foot + Vector2(0, -h), foot + Vector2(-half, -h * 0.75)]), Color(colors[1], 0.85 * al), 3.0)
+	floor_oval(foot + Vector2(0, DOOR_POOL), half * 1.1, colors, al * open * 0.8)
+	# The light in the doorway: a plane in the door's frame, thick.
+	thick(PackedVector2Array([foot + Vector2(-half, 0), foot + Vector2(half, 0), foot + Vector2(half, -h * 0.75),
+		foot + Vector2(0, -h * 0.95), foot + Vector2(-half, -h * 0.75)]), Vector2(0, DOOR_DEPTH), Color(colors[1], 1.0), al * 0.9)
 	for side in [-1.0, 1.0]:
 		var hinge := foot + Vector2(side * half, 0)
 		var leaf := half * (1.0 - 0.85 * open)
 		var swing := Vector2(-side * leaf, 10.0 * open)
-		inked(PackedVector2Array([hinge, hinge + swing, hinge + swing + Vector2(0, -h * 0.72), hinge + Vector2(0, -h * 0.75)]),
-			Color(colors[0], al), 3.0)
-	# The arch and posts.
-	var arch := PackedVector2Array()
-	for n in 9:
-		var ang := PI + PI * n / 8.0
-		arch.append(foot + Vector2(0, -h * 0.75) + Vector2(cos(ang) * (half + 8.0), sin(ang) * h * 0.3))
-	band_polyline(arch, Color(colors[0], al), 9.0)
-	band_line(foot + Vector2(-half - 8.0, 0), foot + Vector2(-half - 8.0, -h * 0.75), Color(colors[0], al), 9.0)
-	band_line(foot + Vector2(half + 8.0, 0), foot + Vector2(half + 8.0, -h * 0.75), Color(colors[0], al), 9.0)
-	cross(foot + Vector2(0, -h * 1.12), 34.0, colors, al)
+		thick(PackedVector2Array([hinge, hinge + swing, hinge + swing + Vector2(0, -h * 0.72), hinge + Vector2(0, -h * 0.75)]),
+			side_vec(DOOR_DEPTH), Color(colors[0], 1.0), al)
+	for side in [-1.0, 1.0]:
+		solid_post(foot + Vector2(side * (half + 8.0), 0), h * 0.75, 14.0, Color(colors[0], 1.0), al)
+	solid_box(foot + Vector2(0, -h * 0.75 + 8.0), (half + 8.0) * 2.0 + 14.0, 14.0, 14.0, Color(colors[0], 1.0), al)
+	cross(foot + Vector2(0, -h * 1.0), 34.0, colors, al, tick() * CROSS_TURN)
 
 
 func sky_layer(run: Dictionary, al: float) -> void:
@@ -211,9 +212,8 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	var sky := c - Vector2(0, CLOUD_HEIGHT)
 	var a := al * maxf(g, open)
 	cloud_ring(sky, r * CLOUD_SHARE, maxf(open, 0.3 * g), colors, a)
-	# The small gate at the cloud's heart.
-	inked(PackedVector2Array([sky + Vector2(-18, 10), sky + Vector2(18, 10), sky + Vector2(18, -10), sky + Vector2(0, -24),
-		sky + Vector2(-18, -10)]), Color(colors[1], a * maxf(open, 0.4)), 3.0)
+	# The small gate at the cloud's heart: a glowing ball.
+	solid_ball(sky, 16.0, Color(colors[1], 1.0), a * maxf(open, 0.4))
 	for s in _bolts(run):
 		var age := int(s.age)
 		if age < 0 or age >= BOLT_TICKS:
@@ -221,8 +221,18 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		var u := float(age) / BOLT_TICKS
 		var spot: Vector2 = s.spot
 		var from := sky + (spot - c) * 0.5
-		bolt(from, spot, Color(ArenaView.STYLE.ink, 0.7 * al * (1.0 - u)), 9.0, int(s.k) + tick())
-		bolt(from, spot, Color(colors[0], al * (1.0 - u)), 5.0, int(s.k) + tick())
-		bolt(from, spot, Color(colors[1], al * (1.0 - u)), 2.0, int(s.k) + tick())
+		_zap(from, spot, int(s.k) + tick(), colors, al * (1.0 - u))
 		if age == 0:
 			light(spot, 120.0, colors[0])
+
+
+## A bolt as a zigzag of blades (a lit body and a bright core) from `a` down to `b`.
+func _zap(a: Vector2, b: Vector2, seed: int, colors: Array, al: float) -> void:
+	var prev := a
+	var side := (b - a).orthogonal().normalized()
+	for n in range(1, ZAP_STEPS + 1):
+		var t := float(n) / ZAP_STEPS
+		var p := a.lerp(b, t) + (side * (noise(seed, n) - 0.5) * ZAP_JAG if n < ZAP_STEPS else Vector2.ZERO)
+		solid_blade(prev, p, ZAP_WIDTH, Color(colors[0], 1.0), al)
+		solid_blade(prev, p, ZAP_WIDTH * 0.35, Color(colors[1], 1.0), al)
+		prev = p

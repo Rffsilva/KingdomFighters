@@ -21,6 +21,8 @@ const LUNGE_IN := 0.65
 const EYE_SHARE := 0.6
 ## How much of the hunter shows while its shadows strike.
 const HIDDEN := 0.3
+## The eyeball's share of the eye's width (the eye helper's own ball share).
+const EYE_BALL_SHARE := 0.62
 
 
 func after_ticks() -> int:
@@ -76,7 +78,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	if part(run) == 0:
 		var p := ease_out(float(int(run.at) + 1) / a.startup)
 		wash(c, r, Color(style().void_color, 0.3 * al * p))
-		floor_arc(c, r, 0.0, TAU, Color(colors[0], al * p), 3.0)
+		solid_ring(c, r, 3.5, Color(colors[0], 1.0), al * p)
 	_eye_floor(run, c, r, colors, al)
 	_shades(run, c, r, feet, colors, al, false)
 
@@ -111,7 +113,6 @@ func _shades(run: Dictionary, c: Vector2, r: float, feet: Vector2, colors: Array
 		if sal <= 0.01:
 			continue
 		var h := SHADE_HEIGHT * scale_of(run) * (0.85 + 0.15 * noise(k, 3))
-		shadow(foot, h * 0.25, sal)
 		var lean := -dir.x * (0.2 + 0.6 * lunge)
 		silhouette(foot, h, Color(style().void_color, 0.9 * sal), Color(colors[1], sal), lean)
 		if lunge > 0.5:
@@ -129,9 +130,9 @@ func _eye_floor(run: Dictionary, c: Vector2, r: float, colors: Array, al: float)
 		return
 	var open := ease_out(float(mark + 1) / 6.0)
 	var w := r * EYE_SHARE
-	v.draw_set_transform(c, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-	eye(Vector2.ZERO, w, open, colors, al)
-	v.draw_set_transform(Vector2.ZERO)
+	var rb := w * EYE_BALL_SHARE
+	cast(c, rb * 0.9, rb, al)
+	eye(c - Vector2(0, rb * 0.8), w, open, colors, al, rb * 0.8)
 	var flare := clampf(float(mark) / 14.0, 0.0, 1.0)
 	if flare < 1.0:
-		floor_arc(c, r * ease_out(flare), 0.0, TAU, Color(colors[0], al * (1.0 - flare)), 5.0)
+		solid_ring(c, r * ease_out(flare), 5.0, Color(colors[0], 1.0), al * (1.0 - flare))

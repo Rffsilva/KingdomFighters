@@ -66,7 +66,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 		for k in 9:
 			var ang := TAU * k / 9.0
 			cr.append(Vector2(cos(ang), sin(ang)) * (24.0 if k % 2 == 0 else 15.0))
-		floor_poly(land, cr, 0.3, Color(style().grace, al * fade), 2.5)
+		floor_plate(land, 26.0, 26.0 * ArenaView.Y_SCALE, 3.0, style().grace, al * fade)
 
 
 func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
@@ -89,19 +89,26 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var w := wind_up(run)
 		if m == &"fists":
 			for sd in [-1.0, 1.0]:
-				emblem(&"fist", land + Vector2(sd * 14.0, -lift - 24.0), SIZE * 0.9, colors, al, Vector2(0, 1))
+				_hover(land, &"fist", land + Vector2(sd * 14.0, -lift - 24.0), SIZE * 0.9, colors, al, Vector2(0, 1))
 		elif m == &"crown":
-			emblem(&"blade", land + Vector2(0, -lift - 28.0), SIZE * 1.4, colors, al, Vector2(0, 1), PI * 0.5)
+			_hover(land, &"blade", land + Vector2(0, -lift - 28.0), SIZE * 1.4, colors, al, Vector2(0, 1), PI * 0.5)
 		elif m == &"toll":
-			emblem(&"bell", land + Vector2(0, -lift - 36.0 - 40.0 * (1.0 - w)), SIZE * 1.1, colors, al)
+			_hover(land, &"bell", land + Vector2(0, -lift - 36.0 - 40.0 * (1.0 - w)), SIZE * 1.1, colors, al)
 		else:
-			emblem(kind, land + Vector2(0, -lift - 40.0), SIZE * 1.3, colors, al)
+			_hover(land, kind, land + Vector2(0, -lift - 40.0), SIZE * 1.3, colors, al)
 	elif m == &"standard" and s < HOLD_TICKS + 10:
-		emblem(&"flag", land + Vector2(0, -44.0), SIZE * 1.3, colors, al * (1.0 - clampf(float(s - HOLD_TICKS) / 10.0, 0.0, 1.0)))
+		_hover(land, &"flag", land + Vector2(0, -44.0), SIZE * 1.3, colors, al * (1.0 - clampf(float(s - HOLD_TICKS) / 10.0, 0.0, 1.0)))
 	elif m == &"crown" and s < HOLD_TICKS:
-		emblem(&"blade", land + Vector2(0, -34.0), SIZE * 1.3, colors, al * (1.0 - clampf(float(s - 10) / 12.0, 0.0, 1.0)), Vector2(0, 1), PI * 0.5)
+		_hover(land, &"blade", land + Vector2(0, -34.0), SIZE * 1.3, colors, al * (1.0 - clampf(float(s - 10) / 12.0, 0.0, 1.0)), Vector2(0, 1), PI * 0.5)
 	elif m == &"toll" and s < HOLD_TICKS:
-		emblem(&"bell", land + Vector2(sin(s * 1.2) * 3.0, -76.0), SIZE * 1.1, colors, al * (1.0 - clampf(float(s - 10) / 12.0, 0.0, 1.0)))
+		_hover(land, &"bell", land + Vector2(sin(s * 1.2) * 3.0, -76.0), SIZE * 1.1, colors, al * (1.0 - clampf(float(s - 10) / 12.0, 0.0, 1.0)))
+
+
+## A thing hanging over the floor spot `land`: its drop shadow on the floor, then the emblem.
+func _hover(land: Vector2, kind: StringName, c: Vector2, size: float, colors: Array, al: float, dir := Vector2.RIGHT,
+		turn := 0.0) -> void:
+	drop_shadow(Vector2(c.x, land.y), maxf(land.y - c.y, 1.0), size * 0.7, al * 0.9)
+	emblem(kind, c, size, colors, al, dir, turn, false)
 
 
 func _pieces(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
@@ -125,4 +132,4 @@ func _pieces(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 				slab(foot, PIECE_W * 1.2, h, cos(ang) * 0.4, style().stone_light, al)
 			_:
 				spike(foot, h, PIECE_W, style().stone, al, cos(ang) * 8.0)
-				v._facet(foot - Vector2(0, h * 0.55), 3.0, Color(colors[1], 0.7 * al * up))
+				solid_ball(foot - Vector2(0, h * 0.55), 3.5, colors[1], 0.8 * al * up, false)

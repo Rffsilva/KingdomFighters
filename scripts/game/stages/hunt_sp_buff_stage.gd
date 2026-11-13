@@ -30,14 +30,14 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	var u := _u(run)
 	var colors: Array = run.colors
 	var fade := 1.0 - u
-	floor_arc(feet, RING_RADIUS * (0.6 + 0.6 * ease_out(u)), 0.0, TAU, Color(colors[0], al * fade), 3.0)
+	solid_ring(feet, RING_RADIUS * (0.6 + 0.6 * ease_out(u)), 3.5, Color(colors[0], 1.0), al * fade)
 	if kind(run) == &"leap":
 		var d := ground(Vector2.ZERO, sim_dir(int(run.facing))).normalized()
 		var from := to_screen(run.origin)
 		for n in CHEVRONS:
 			var at := from - d * (18.0 + 22.0 * n) * ease_out(minf(u * 2.0, 1.0))
 			var side := d.orthogonal() * 12.0
-			band_polyline(PackedVector2Array([at + side - d * 8.0, at, at - side - d * 8.0]), Color(colors[1], al * fade * (1.0 - 0.2 * n)), 3.0)
+			floor_crack(PackedVector2Array([at + side - d * 8.0, at, at - side - d * 8.0]), 3.5, 3.0, Color(colors[1], 1.0), al * fade * (1.0 - 0.2 * n), 0.8)
 
 
 func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> void:
@@ -47,15 +47,12 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 	var head := feet - Vector2(0, head_top(f) + EYE_LIFT)
 	match kind(run):
 		&"eye":
-			for n in 6:
-				var dv := Vector2.from_angle(TAU * n / 6.0)
-				band_line(head + dv * EYE_WIDTH * 0.8, head + dv * EYE_WIDTH * (0.95 + 0.3 * u), Color(colors[0], al * fade), 2.0)
-			eye(head, EYE_WIDTH, clampf(ease_out(u * 3.0), 0.0, 1.0) * (1.0 - 0.5 * u), colors, al * fade)
+			light_pool(feet, EYE_WIDTH, Color(colors[0], 1.0), al * fade)
+			eye(head, EYE_WIDTH, clampf(ease_out(u * 3.0), 0.0, 1.0) * (1.0 - 0.5 * u), colors, al * fade, head_top(f) + EYE_LIFT)
 		&"ghost":
 			for s in [-1.0, 1.0]:
 				var at := feet + Vector2(GHOST_GAP * s * (0.6 + 0.8 * u), 0)
 				silhouette(at, GHOST_HEIGHT, Color(colors[0], 0.9 * al * fade), Color(colors[1], al * fade), 0.3 * s)
 		&"night":
 			var c := head + Vector2(0, -6)
-			v._inked(lune(c, MOON_RADIUS, Vector2(1, 0), 0.3), Color(style().void_color, 0.95 * al * fade), 3.0)
-			v.draw_line(c + Vector2(-MOON_RADIUS * 0.2, -MOON_RADIUS * 0.7), c + Vector2(MOON_RADIUS * 0.4, 0), Color(colors[0], al * fade), 2.0)
+			moon_plane(c, Vector2(0, 1), MOON_RADIUS, 0.3, Color(style().void_color.lerp(Color(colors[0], 1.0), 0.3), 0.95), al * fade, head_top(f) + EYE_LIFT)

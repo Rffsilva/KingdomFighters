@@ -23,6 +23,9 @@ const HAND_SIZE := 36.0
 const LOTUS_SIZE := 51.0
 const FIRE_TONGUES := 5
 const HALOS := 2
+## The lotus's bolt width, the cross's spin per tick.
+const BOLT_WIDTH := 12.0
+const CROSS_TURN := 0.03
 
 ## Per Special: form.
 const VARIANTS := {
@@ -102,7 +105,7 @@ func _piece(form: StringName, foot: Vector2, r: float, drop: float, age: int, a:
 				sun(foot - Vector2(0, 18.0 * drop), r * 0.9, 12, 1.7, colors, a * 0.8, tick() * 0.03)
 			column(foot, COLUMN_HEIGHT, w * (0.8 if form == &"plain" else 1.0), colors, a, drop)
 			if form == &"cross":
-				cross(foot - Vector2(0, COLUMN_HEIGHT + 22.0 * drop), 40.0 * drop, colors, a)
+				cross(foot - Vector2(0, COLUMN_HEIGHT + 22.0 * drop), 40.0 * drop, colors, a, tick() * CROSS_TURN)
 			elif form == &"smite":
 				for n in FIRE_TONGUES:
 					var d := float(n) / (FIRE_TONGUES - 1) - 0.5
@@ -114,9 +117,9 @@ func _piece(form: StringName, foot: Vector2, r: float, drop: float, age: int, a:
 		&"bell":
 			var fall := ease_in(clampf(float(age + 1) / 4.0, 0.0, 1.0))
 			var y := lerpf(BELL_FALL, 0.0, fall)
-			bell(foot - Vector2(0, BELL_HEIGHT + y), BELL_HEIGHT, colors, a, 0.25 * sin(float(age) * 0.7) * fall)
+			bell(foot - Vector2(0, BELL_HEIGHT + y), BELL_HEIGHT, colors, a, 0.25 * sin(float(age) * 0.7) * fall, foot)
 			if age >= 3:
-				floor_arc(foot, r * (1.0 + 0.04 * age), 0.0, TAU, Color(colors[1], a * 0.8), 3.0)
+				floor_wave(foot, r * (1.0 + 0.04 * age), 6.0, 6.0, Color(colors[1], 1.0), a * 0.8)
 		&"page":
 			column(foot, COLUMN_HEIGHT * 0.8, w * 0.7, colors, a * 0.7, drop)
 			var open := ease_out(float(age + 1) / 8.0)
@@ -134,5 +137,6 @@ func _piece(form: StringName, foot: Vector2, r: float, drop: float, age: int, a:
 			if age < 8:
 				var top := foot - Vector2(0, 190.0)
 				var wob := Vector2(sin(tick() * 0.9) * 10.0, 0)
-				band_polyline(PackedVector2Array([top, top + Vector2(14, 40) + wob, foot - Vector2(12, 90) - wob, foot + Vector2(8, -40), foot]),
-					Color(colors[1], a), 6.0, 4.0)
+				var zig := [top, top + Vector2(14, 40) + wob, foot - Vector2(12, 90) - wob, foot + Vector2(8, -40), foot]
+				for n in zig.size() - 1:
+					solid_blade(zig[n], zig[n + 1], BOLT_WIDTH, Color(colors[1], 1.0), a)

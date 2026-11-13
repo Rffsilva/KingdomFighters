@@ -11,8 +11,8 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_mantle"
 const AFTER_TICKS := 120
 ## The giant: height of the head over the floor, its head size, how far behind the caster it stands.
-const GIANT_H := 230.0
-const GIANT_HEAD := 70.0
+const GIANT_H := 150.0
+const GIANT_HEAD := 56.0
 const GIANT_BACK := 40.0
 ## Ice spires round the shockwave.
 const ICE_SPIRES := 10
@@ -22,15 +22,21 @@ const PLATES := 6
 const PLATE_R := 26.0
 const PLATE_FROM := 90.0
 const PLATE_H := 66.0
+## A plate's thickness (px).
+const PLATE_T := 7.0
 ## Ticks the plates hold after the clang; sparks.
 const PLATE_HOLD := 22
 const SPARKS := 10
 ## The sun's rays and their reach (share of the reach); the crown's size and fall; roses.
 const SUN_RAYS := 16
+## How high the sun medallion stands off the sand (px).
+const MEDALLION_H := 5.0
 const CROWN := 46.0
 const CROWN_FROM := 140.0
 const ROSES := 12
 const ROSE_FALL := 40
+## A rose's size (px).
+const ROSE_R := 6.0
 
 
 func after_ticks() -> int:
@@ -72,7 +78,7 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 			ring(feet, reach * 0.9, ice, al * 0.6, 5.0)
 			for k in 8:
 				var p := ground(feet, Vector2.from_angle(TAU * (k + 0.5) / 8.0) * reach * 0.9)
-				star(p, 8.0, 6, Color(ice[0], al), Color(ice[1], al), 0.0, INK_FINE)
+				solid_spike(p, 16.0, 9.0, ice[0], al)
 		&"sands":
 			_sun_rays(feet, reach, 0.6 * al)
 
@@ -98,25 +104,25 @@ func _giant(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void
 	var sz := size_of(run)
 	var head := foot - Vector2(0, GIANT_H * sz * rise)
 	var hs := GIANT_HEAD * sz
-	var skin := st.stone.lerp(ice[0], 0.55)
+	var skin := st.stone.lerp(ice[0], 0.75).lightened(0.1)
 	shadow(foot, hs * 1.2, gal * 0.6)
-	# The shoulders and chest, fading into the floor.
-	inked(PackedVector2Array([head + Vector2(-hs * 1.9, hs * 1.4), head + Vector2(-hs * 1.2, hs * 0.75), head + Vector2(hs * 1.2, hs * 0.75),
+	# The shoulders and chest (a thick slab), the beard, the face and the helm (balls), the horns (curved solids).
+	thick(PackedVector2Array([head + Vector2(-hs * 1.9, hs * 1.4), head + Vector2(-hs * 1.2, hs * 0.75), head + Vector2(hs * 1.2, hs * 0.75),
 		head + Vector2(hs * 1.9, hs * 1.4), head + Vector2(hs * 1.5, hs * 2.6), head + Vector2(-hs * 1.5, hs * 2.6)]),
-		Color(skin.darkened(0.25), gal * 0.85), INK_HEAVY)
-	# The beard, the face, the helm and its horns.
-	inked(PackedVector2Array([head + Vector2(-hs * 0.55, hs * 0.2), head + Vector2(hs * 0.55, hs * 0.2), head + Vector2(hs * 0.3, hs * 1.2),
-		head + Vector2(0, hs * 1.45), head + Vector2(-hs * 0.3, hs * 1.2)]), Color(ice[1].lerp(st.bone, 0.4), gal), INK)
-	inked(PackedVector2Array([head + Vector2(-hs * 0.5, -hs * 0.4), head + Vector2(hs * 0.5, -hs * 0.4), head + Vector2(hs * 0.55, hs * 0.35),
-		head + Vector2(-hs * 0.55, hs * 0.35)]), Color(skin, gal), INK)
-	horns(head - Vector2(0, hs * 0.45), hs * 2.0, st.bone, gal)
-	var helm := PackedVector2Array()
-	for k in 9:
-		var q := PI + PI * k / 8.0
-		helm.append(head + Vector2(cos(q) * hs * 0.62, -hs * 0.3 + sin(q) * hs * 0.55))
-	inked(helm, Color(st.stone_light.lerp(ice[0], 0.3), gal), INK)
+		side_vec(hs * 0.3), skin.darkened(0.15), gal * 0.9, INK_HEAVY)
+	# The shoulders' lit top plane and two round pauldrons, so the bust is a body, not a slab.
+	thick(PackedVector2Array([head + Vector2(-hs * 1.8, hs * 1.4), head + Vector2(-hs * 1.2, hs * 0.75), head + Vector2(hs * 1.2, hs * 0.75),
+		head + Vector2(hs * 1.8, hs * 1.4), head + Vector2(hs * 1.3, hs * 1.7), head + Vector2(-hs * 1.3, hs * 1.7)]),
+		Vector2.ZERO, lit_tone(skin), gal, 0.0, false)
 	for sgn in [-1.0, 1.0]:
-		facet(head + Vector2(sgn * hs * 0.22, -hs * 0.05), hs * 0.09, Color(ice[1], gal))
+		solid_ball(head + Vector2(sgn * hs * 1.7, hs * 1.3), hs * 0.6, skin.lightened(0.05), gal)
+	thick(PackedVector2Array([head + Vector2(-hs * 0.55, hs * 0.2), head + Vector2(hs * 0.55, hs * 0.2), head + Vector2(hs * 0.3, hs * 1.2),
+		head + Vector2(0, hs * 1.45), head + Vector2(-hs * 0.3, hs * 1.2)]), side_vec(hs * 0.15), ice[1].lerp(st.bone, 0.4), gal, INK)
+	horns(head - Vector2(0, hs * 0.45), hs * 2.0, st.bone, gal)
+	solid_ball(head + Vector2(0, hs * 0.05), hs * 0.62, skin, gal)
+	solid_ball(head + Vector2(0, -hs * 0.3), hs * 0.6, st.stone_light.lerp(ice[0], 0.3), gal)
+	for sgn in [-1.0, 1.0]:
+		facet(head + Vector2(sgn * hs * 0.22, hs * 0.08), hs * 0.09, Color(ice[1], gal))
 
 
 ## The shockwave: a frost ring out to the reach with ice spires standing up round it.
@@ -185,7 +191,11 @@ func _plates(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 		var p1 := ground(feet, Vector2.from_angle(a1) * r)
 		var lit := 0.5 + 0.5 * cos(mid - PI * 0.25)
 		var fill := st.stone_dark.lerp(st.hyperarmor, 0.35 + 0.4 * lit)
+		var q0 := ground(feet, Vector2.from_angle(a0) * (r - PLATE_T))
+		var q1 := ground(feet, Vector2.from_angle(a1) * (r - PLATE_T))
 		inked(PackedVector2Array([p0, p1, p1 - Vector2(0, h), p0 - Vector2(0, h)]), Color(fill, pal), INK)
+		inked(PackedVector2Array([p0 - Vector2(0, h), p1 - Vector2(0, h), q1 - Vector2(0, h), q0 - Vector2(0, h)]),
+			Color(lit_tone(fill), pal), INK_FINE)
 		band_line(p0 - Vector2(0, h * 0.85), p1 - Vector2(0, h * 0.85), Color(st.hyperarmor_rim, pal), 3.0, 2.0, 0.8)
 		for n in 2:
 			facet(p0.lerp(p1, 0.25 + 0.5 * n) - Vector2(0, h * 0.5), 2.5, Color(st.bone, pal))
@@ -200,6 +210,7 @@ func _sun(run: Dictionary, feet: Vector2, al: float) -> void:
 	var gold := [style().grace, style().grace_pale]
 	wash(feet, reach * grow, Color(style().grace_pale, 0.2 * al))
 	_sun_rays(feet, reach * grow, al)
+	floor_plate(feet, reach * 0.35 * grow, reach * 0.35 * grow * ArenaView.Y_SCALE, MEDALLION_H, gold[0], al)
 	ring(feet, reach * 0.35 * grow, gold, al, 5.0)
 	if int(run.at) >= a.startup:
 		var u := clampf(float(since_active(run)) / 14.0, 0.0, 1.0)
@@ -227,8 +238,8 @@ func _crown(run: Dictionary, al: float) -> void:
 	var fade := 1.0 if not ended(run) else clampf(1.0 - float(after_t(run)) / 50.0, 0.0, 1.0)
 	var head := feet - Vector2(0, head_top(me) + 4.0 + CROWN_FROM * (1.0 - fall))
 	var r := CROWN * size_of(run)
-	laurel(head, r * 0.5, PI * 0.05, PI * 0.95, 5, run.colors, al * fade, 0.45)
-	laurel(head, r * 0.5, PI * 1.05, PI * 1.95, 5, run.colors, al * fade * 0.8, 0.45)
+	laurel(head, r * 0.5, PI * 0.05, PI * 0.95, 5, run.colors, al * fade, ArenaView.Y_SCALE)
+	laurel(head, r * 0.5, PI * 1.05, PI * 1.95, 5, run.colors, al * fade * 0.8, ArenaView.Y_SCALE)
 
 
 ## The crowd's roses raining round the caster, each falling onto its shadow.
@@ -246,10 +257,8 @@ func _roses(run: Dictionary, al: float) -> void:
 		var lying := u >= 1.0
 		var h := 0.0 if lying else 200.0 * (1.0 - u)
 		var fade := 1.0 if not lying else clampf(1.0 - (u - 1.0) / 0.4, 0.0, 1.0)
-		shadow(foot, 6.0 * (0.4 + 0.6 * minf(u, 1.0)), al * fade)
+		drop_shadow(foot, h + 4.0, 14.0, al * fade)
 		var c := foot - Vector2(0, h + 4.0)
 		var spin := u * 6.0 + k
-		v.draw_set_transform(c, spin if not lying else k * 0.7, Vector2.ONE)
-		inked(PackedVector2Array([Vector2(-6, 0), Vector2(0, -7), Vector2(6, 0), Vector2(0, 6)]), Color(st.health, al * fade), INK_FINE)
-		v.draw_line(Vector2(0, 6), Vector2(0, 14), Color(st.stamina, al * fade), 2.0)
-		v.draw_set_transform(Vector2.ZERO)
+		solid_ball(c, ROSE_R, st.health, al * fade)
+		solid_blade(c + Vector2(0, ROSE_R * 0.6), c + Vector2(sin(spin) * ROSE_R, ROSE_R * 2.4), ROSE_R * 0.5, st.stamina, al * fade)

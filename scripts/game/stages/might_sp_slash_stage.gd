@@ -33,13 +33,16 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		var d := flat_dir(run)
 		var base := atan2(d.y, d.x)
 		var r := sp_radius(run, 1.0)
-		floor_arc(feet, r * 0.75, base - SWEEP_SPAN * e, base + SWEEP_SPAN * e, Color(colors[0], fade), 10.0)
-		floor_arc(feet, r * 0.75, base - SWEEP_SPAN * e, base + SWEEP_SPAN * e, Color(colors[1], fade), 4.0, 0.0)
+		var scar := PackedVector2Array()
+		for n in 13:
+			scar.append(ground(feet, Vector2.from_angle(base + SWEEP_SPAN * e * (2.0 * n / 12.0 - 1.0)) * r * 0.75))
+		floor_crack(scar, 14.0, 5.0, colors[0], fade, 0.8)
+		floor_crack(scar, 4.0, 1.0, colors[1], fade, 1.0)
 		if run.v == &"flail":
 			var tip := ground(feet, Vector2.from_angle(base + SWEEP_SPAN * (2.0 * e - 1.0)) * r * 0.75)
 			spiked_ball(tip - Vector2(0, 14), 12.0, 6, style().stone_light.lerp(colors[0], 0.3), fade)
 	elif run.v == &"headsman":
-		floor_arc(sp_spot(run, AHEAD), 20.0 + 30.0 * e, 0.0, TAU, Color(colors[1], fade), 3.5)
+		solid_ring(sp_spot(run, AHEAD), 20.0 + 30.0 * e, 3.5, colors[1], fade)
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -55,24 +58,28 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var e := ease_out(clampf(float(age) / 8.0, 0.0, 1.0))
 	var c := spot - Vector2(0, LIFT)
 	var s := SLASH * sp_size(run) * 1.3
-	shadow(spot, 20.0, fade)
+	cast(spot, 16.0, LIFT, fade)
+	var turn_pts := func(local: PackedVector2Array) -> PackedVector2Array: return turned(spot, d, local)
+	var mid := Vector2(0, -LIFT)
 	match run.v:
 		&"rend":
 			for k in 2:
-				var tilt := (-0.6 if k == 0 else 0.6) + (PI if d.x < 0 else 0.0)
-				inked(lune(c, s * 0.5 * e, Vector2.from_angle(tilt), 0.16), Color(colors[k], fade), 2.5)
+				var tilt := -0.6 if k == 0 else 0.6
+				thick(turn_pts.call(lune(mid, s * 0.5 * e, Vector2.from_angle(tilt), 0.16)), side_vec(s * 0.06), colors[k], fade, 2.5)
 		&"rise":
-			inked(lune(c + Vector2(0, 10), s * 0.6 * e, Vector2(d.x, -0.9).normalized(), 0.14), Color(colors[0], fade), 2.5)
+			thick(turn_pts.call(lune(mid + Vector2(0, 10), s * 0.6 * e, Vector2(1.0, -0.9).normalized(), 0.14)), side_vec(s * 0.06), colors[0], fade, 2.5)
 		&"gash":
 			for k in GASH_LINES:
 				var o := Vector2((k - 1.5) * GASH_GAP, (k - 1.5) * 3.0)
-				band_line(c + o + Vector2(-s * 0.5, -s * 0.4) * e, c + o + Vector2(s * 0.5, s * 0.4) * e, Color(colors[k % 2], fade), 5.0, 3.0, 0.6)
+				var seg: PackedVector2Array = turn_pts.call(PackedVector2Array([mid + o + Vector2(-s * 0.5, -s * 0.4) * e, mid + o + Vector2(s * 0.5, s * 0.4) * e]))
+				band_line(seg[0], seg[1], Color(colors[k % 2], fade), 5.0, 3.0, 0.6)
 		&"headsman":
-			band_line(c + Vector2(-s * 0.4, -s) * e, c + Vector2(s * 0.1, 8), Color(colors[0], fade), 10.0, 4.0, 0.7)
-			band_line(c + Vector2(-s * 0.4, -s) * e, c + Vector2(s * 0.1, 8), Color(colors[1], fade), 4.0, 0.0, 0.0)
+			var seg2: PackedVector2Array = turn_pts.call(PackedVector2Array([mid + Vector2(-s * 0.4, -s) * e, mid + Vector2(s * 0.1, 8)]))
+			band_line(seg2[0], seg2[1], Color(colors[0], fade), 10.0, 4.0, 0.7)
+			band_line(seg2[0], seg2[1], Color(colors[1], fade), 4.0, 0.0, 0.0)
 		&"thumb":
 			thumb_down(c - Vector2(0, 52), 34.0, style().bone, fade)
-			inked(lune(c, s * 0.5 * e, Vector2(d.x, -0.9).normalized(), 0.14), Color(colors[0], fade), 2.5)
+			thick(turn_pts.call(lune(mid, s * 0.5 * e, Vector2(1.0, -0.9).normalized(), 0.14)), side_vec(s * 0.06), colors[0], fade, 2.5)
 	if run.v in [&"rend", &"rise"]:
 		for k in DROPS:
-			v.draw_circle(c + Vector2((noise(k, 3) - 0.5) * s, (noise(k, 5) * s * 0.5) * e), 3.5, Color(style().health, 0.9 * fade))
+			solid_ball(c + Vector2((noise(k, 3) - 0.5) * s, (noise(k, 5) * s * 0.5) * e), 3.5, style().health, 0.9 * fade, false)

@@ -25,6 +25,9 @@ const FLAMES := 3
 const FLAME_SIZE := 30.0
 const SWING := 0.25
 const BLADES := 4
+## The gambit blades' ring radius and height over the floor.
+const GAMBIT_RING := 44.0
+const GAMBIT_LIFT := 40.0
 
 
 func after_ticks() -> int:
@@ -44,8 +47,20 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 		if run.v == &"holy":
 			for k in FLAMES:
 				flame(origin.lerp(feet, (k + 0.5) / FLAMES), FLAME_SIZE * sp_size(run) * 1.4, colors, 0.9 * al, k + int(run.seed))
+	if run.v == &"gambit" and part(run) != 0:
+		var sz := EMBLEM * sp_size(run)
+		each_round(BLADES, float(tick()) * 0.3, func(ang: float, k: int) -> void:
+			if not orbit_near(ang):
+				_gambit_blade(feet, ang, k, sz, colors, al))
 	if int(run.at) < a.startup and part(run) == 0:
 		floor_arc(feet, 36.0 * (1.4 - 0.4 * startup_share(run)), 0.0, TAU, Color(colors[0], al * startup_share(run)), 3.0)
+
+
+## One of the Champion's Gambit blades circling the caster: on the floor circle at `ang`, at waist height.
+func _gambit_blade(feet: Vector2, ang: float, k: int, s: float, colors: Array, al: float) -> void:
+	var p := ground(feet, Vector2.from_angle(ang) * GAMBIT_RING * orbit_scale(ang)) - Vector2(0, GAMBIT_LIFT)
+	var dir := Vector2.from_angle(ang + PI * 0.5) * Vector2(1, ArenaView.Y_SCALE).normalized()
+	blade(p, dir, s * 0.5 * orbit_scale(ang), 9.0, colors, al * (0.5 if k % 2 else 1.0))
 
 
 func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> void:
@@ -57,16 +72,16 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 	var c := feet + dir * LEAD - Vector2(0, LEAD_LIFT)
 	var colors: Array = run.colors
 	var st := style()
-	shadow(feet + dir * LEAD, 22.0, al)
+	drop_shadow(feet + dir * LEAD, LEAD_LIFT, 26.0, al)
 	speed_lines(c, dir, 3, 30.0, 26.0, al, colors, int(run.seed))
 	match run.v:
 		&"wedge", &"shoulder":
 			for k in CHEVRONS if run.v == &"wedge" else 2:
 				var p := c - dir * k * CHEVRON_GAP
 				var o := dir.orthogonal() * s * 0.4
-				var pts := PackedVector2Array([p - dir * s * 0.2 + o, p + dir * s * 0.2, p - dir * s * 0.2 - o])
-				v.draw_polyline(pts, Color(st.ink, 0.8 * al), 9.0)
-				v.draw_polyline(pts, Color(colors[0], al), 5.0)
+				var tip := p + dir * s * 0.2
+				solid_blade(p - dir * s * 0.2 + o, tip, 9.0, colors[0], al)
+				solid_blade(p - dir * s * 0.2 - o, tip, 9.0, colors[0], al)
 			if run.v == &"shoulder" and int(run.hit_tick) >= 0:
 				floor_arc(to_screen(run.hit_pos), 30.0 + 40.0 * burst_u(run), 0.0, TAU, Color(colors[1], al * burst_fade(run)), 4.0)
 		&"rocks":
@@ -75,13 +90,14 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 				rock(c - dir * (k * 24.0 + 6.0) + Vector2(0, wob), s * (0.3 - 0.04 * k), k + int(run.seed), al, colors[0])
 			dust(feet, 40.0, fmod(float(tick()) / 9.0, 1.0), al, tick() / 9, 4)
 		&"paw":
-			v.draw_circle(c, s * 0.34, Color(st.ink, al))
-			v.draw_circle(c, s * 0.28, Color(st.bone.lerp(colors[0], 0.5), al))
+			# A great paw print pressed into the floor under the lead: a raised pad, four toe pads, claws.
+			var pg := feet + dir * LEAD
+			var pad_c := Color(st.bone.lerp(colors[0], 0.5), 1.0)
+			floor_plate(pg, s * 0.34, s * 0.34 * ArenaView.Y_SCALE, 6.0, pad_c, al)
 			for k in 4:
-				var p := c + Vector2((k - 1.5) * s * 0.26, -s * 0.34 - (0.06 if k % 3 != 0 else 0.0) * s)
-				v.draw_circle(p, s * 0.14, Color(st.ink, al))
-				v.draw_circle(p, s * 0.1, Color(st.bone.lerp(colors[0], 0.5), al))
-				band_line(p, p + Vector2(0, -s * 0.12), Color(colors[1], al), 2.0, 2.0)
+				var p := pg + Vector2((k - 1.5) * s * 0.3, -s * 0.3 * ArenaView.Y_SCALE - (0.1 if k % 3 != 0 else 0.0) * s)
+				floor_plate(p, s * 0.12, s * 0.12 * ArenaView.Y_SCALE, 5.0, pad_c, al)
+				solid_spike(p + Vector2(0, -2.0), s * 0.2, s * 0.08, colors[1], al)
 		&"lunge":
 			band_line(c - dir * s * 0.7, c + dir * s * 0.6, Color(st.wood_light, al), 5.0, 3.0, 0.8)
 			inked(PackedVector2Array([c + dir * s * 0.55 + dir.orthogonal() * 7.0, c + dir * s * 0.9, c + dir * s * 0.55 - dir.orthogonal() * 7.0]), Color(st.bone, al), 2.5)
@@ -89,32 +105,26 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 				var o := dir.orthogonal() * (k - 1) * CLAW_GAP
 				band_line(c + o - dir * s * 0.5 - Vector2(0, 10), c + o - dir * s * 0.1 + Vector2(0, 10), Color(colors[1], 0.9 * al), 3.0, 3.0, 0.6)
 		&"bull":
-			horns(c - Vector2(0, 4), s * 1.1, st.bone, al)
-			var face := c + Vector2(0, 8)
-			v.draw_circle(face, s * 0.3, Color(st.ink, al))
-			v.draw_circle(face, s * 0.25, Color(st.stone_light.lerp(colors[0], 0.45), al))
-			for sd in [-1.0, 1.0]:
-				v.draw_line(face + Vector2(sd * s * 0.15, -s * 0.1), face + Vector2(sd * s * 0.05, -s * 0.04), Color(st.bone, al), 4.0)
-			for sd in [-1.0, 1.0]:
-				v.draw_circle(face + Vector2(sd * s * 0.06, s * 0.1), s * 0.03, Color(st.ink, al))
+			bull_head(c, s * 1.1, dir, st.stone_light.lerp(colors[0], 0.55).lerp(st.bone, 0.2), al, st.bone)
 		&"holy":
-			star(c, s * 0.4, 4, Color(colors[0], al), Color(st.bone, al), tick() * 0.05)
+			sun(c, s * 0.2, 6, colors[0], st.bone, al, float(tick()) * 0.05)
 		&"skull":
 			skull(c - Vector2(0, 8), s * 0.8, al, true)
 		&"decree":
-			laurel(c, s * 0.5, PI * 0.15, PI * 0.85, 6, colors, al, 0.9)
-			laurel(c, s * 0.5, PI * 1.15, PI * 1.85, 6, colors, al, 0.9)
+			laurel(c, s * 0.5, PI * 0.15, PI * 0.85, 6, colors, al, ArenaView.Y_SCALE)
+			laurel(c, s * 0.5, PI * 1.15, PI * 1.85, 6, colors, al, ArenaView.Y_SCALE)
 		&"gambit":
 			if part(run) == 0:
 				blade(c - dir * s * 0.3, dir, s * 0.9, 12.0, colors, al)
 			else:
 				each_round(BLADES, float(tick()) * 0.3, func(ang: float, k: int) -> void:
-					var p := ground(feet, Vector2.from_angle(ang) * 44.0) - Vector2(0, 40.0)
-					blade(p, Vector2.from_angle(ang + PI * 0.5) * Vector2(1, ArenaView.Y_SCALE).normalized(), s * 0.5, 9.0, colors, al * (0.5 if k % 2 else 1.0)))
+					if orbit_near(ang):
+						_gambit_blade(feet, ang, k, s, colors, al))
 		&"march":
 			var ang := float(tick()) * SWING
 			var ball := c - dir * 6.0 + Vector2(cos(ang), sin(ang)) * s * 0.55
-			chain_line(c - dir * 6.0, ball, 3, colors, al)
+			chain_line(c - dir * 6.0, ball, 3, colors, al, 8.0)
+			drop_shadow(feet + dir * LEAD + (ball - c), LEAD_LIFT, 18.0, al)
 			spiked_ball(ball, s * 0.2, 6, st.stone_light.lerp(colors[0], 0.25), al)
 
 

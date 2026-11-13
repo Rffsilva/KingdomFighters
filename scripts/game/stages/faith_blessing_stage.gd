@@ -24,6 +24,8 @@ const HALO_OVER := 92.0
 const ANKH_SIZE := 80.0
 const ANKH_RISE := 70.0
 const BEATS := 2
+## A hymn note's size, the ankh's turn per tick.
+const NOTE_SIZE := 34.0
 const BEAT_TICKS := 14
 ## Vow: sword length, ring radius, chain links.
 const SWORD := 84.0
@@ -119,10 +121,13 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 				var top := foot - Vector2(0, SWORD * (0.4 + 0.6 * drive) + (1.0 - drive) * 60.0)
 				shadow(foot, 14.0 * drive, al * stay)
 				var tip := top + Vector2(0, SWORD)
-				inked(PackedVector2Array([tip, top + Vector2(-8, 20), top + Vector2(8, 20)]), Color(colors[0], al * stay), 3.0)
-				band_line(top + Vector2(-24, 20), top + Vector2(24, 20), Color(colors[0], al * stay), 8.0)
-				band_line(top + Vector2(0, 20), top - Vector2(0, 6), Color(ArenaView.STYLE.wood_light, al * stay), 7.0)
-				v._facet(top - Vector2(0, 8), 6.0, Color(colors[1], al * stay))
+				var guard := top + Vector2(0, 20)
+				var wa := al * stay
+				cast(foot, 8.0, SWORD * (0.4 + 0.6 * drive), wa)
+				solid_blade(guard, tip, 16.0, Color(colors[0], 1.0), wa)
+				solid_box(guard + Vector2(0, 3), 48.0, 9.0, 9.0, Color(colors[0], 1.0), wa)
+				solid_post(guard - Vector2(0, 3), 26.0, 7.0, Color(ArenaView.STYLE.wood_light, 1.0), wa)
+				solid_ball(top - Vector2(0, 8), 6.0, Color(colors[1], 1.0), wa)
 		&"aegis":
 			for k in AURA_FLAMES:
 				var d := Vector2.from_angle(tick() * 0.06 + TAU * k / AURA_FLAMES)
@@ -146,50 +151,28 @@ func sky_layer(run: Dictionary, al: float) -> void:
 					continue
 				var ang := TAU * k / NOTES + u * 2.5
 				var at := ground(c, Vector2.from_angle(ang) * (40.0 + 20.0 * u)) - Vector2(0, 20.0 + NOTE_RISE * u)
+				drop_shadow(at + Vector2(0, 20.0 + NOTE_RISE * u), 20.0 + NOTE_RISE * u, 12.0, al * (1.0 - u))
 				_note(at, k, colors, al * (1.0 - u))
 			halo(c - Vector2(0, HALO_OVER), HALO_SIZE * ease_out(g), colors, al * stay, 0.35, 5.0)
 		&"ankh":
 			var rise := ease_out(g) + (clampf(float(age) / 60.0, 0.0, 1.0) if age >= 0 else 0.0)
-			_ankh(c - Vector2(0, 50.0 + ANKH_RISE * rise), ANKH_SIZE, colors, al * clampf(2.0 - rise, 0.0, 1.0))
+			ankh(c - Vector2(0, 50.0 + ANKH_RISE * rise), ANKH_SIZE, colors, al * clampf(2.0 - rise, 0.0, 1.0), c)
 		&"aegis":
 			var up := ease_out(g)
-			_crest(c - Vector2(0, CREST_OVER + 30.0 * up), CREST * (0.6 + 0.4 * up), colors, al * up * stay)
+			_crest(c - Vector2(0, CREST_OVER + 30.0 * up), CREST * (0.6 + 0.4 * up), colors, al * up * stay, c)
 
 
-## A note: an inked oval head with a stem and a flag (one or two by k).
+## A note: a ball head, a post stem and a blade flag (`note`); the odd ones carry a second flag.
 func _note(at: Vector2, k: int, colors: Array, al: float) -> void:
-	v.draw_set_transform(at, -0.4, Vector2(1.0, 0.7))
-	v._facet(Vector2.ZERO, 9.0, Color(ArenaView.STYLE.ink, 0.85 * al))
-	v._facet(Vector2.ZERO, 7.0, Color(colors[0], al))
-	v.draw_set_transform(Vector2.ZERO)
-	band_line(at + Vector2(7, -2), at + Vector2(7, -28), Color(colors[0], al), 3.0)
-	band_line(at + Vector2(7, -28), at + Vector2(16, -20), Color(colors[1], al), 3.0)
+	note(at, NOTE_SIZE, colors, al)
 	if k % 2 == 1:
-		band_line(at + Vector2(7, -20), at + Vector2(16, -12), Color(colors[1], al), 3.0)
+		var top := at + Vector2(NOTE_SIZE * 0.16, -NOTE_SIZE * 0.7)
+		solid_blade(top, top + Vector2(NOTE_SIZE * 0.38, NOTE_SIZE * 0.34), NOTE_SIZE * 0.16, Color(colors[0], 1.0), al)
 
 
-## An ankh in the air: loop over a T.
-func _ankh(c: Vector2, h: float, colors: Array, al: float) -> void:
+## A heater shield crest (a turning slab) with a flame on its face.
+func _crest(c: Vector2, s: float, colors: Array, al: float, ground_at: Vector2) -> void:
 	if al <= 0.01:
 		return
-	var w := h * 0.12
-	var bar := c - Vector2(0, h * 0.1)
-	inked(PackedVector2Array([bar + Vector2(-w * 0.8, 0), bar + Vector2(w * 0.8, 0), c + Vector2(w, h * 0.5),
-		c + Vector2(-w, h * 0.5)]), Color(colors[0], al), 3.0)
-	inked(PackedVector2Array([bar + Vector2(-h * 0.32, -w), bar + Vector2(h * 0.32, -w), bar + Vector2(h * 0.32, w),
-		bar + Vector2(-h * 0.32, w)]), Color(colors[0], al), 3.0)
-	v.draw_set_transform(bar - Vector2(0, h * 0.22), 0.0, Vector2(0.75, 1.0))
-	v._arc(Vector2.ZERO, h * 0.2, 0.0, TAU, 20, Color(ArenaView.STYLE.ink, 0.85 * al), w * 2.0 + 4.0)
-	v._arc(Vector2.ZERO, h * 0.2, 0.0, TAU, 20, Color(colors[0], al), w * 2.0)
-	v.draw_set_transform(Vector2.ZERO)
-
-
-## A heater shield crest with a flame on its face.
-func _crest(c: Vector2, s: float, colors: Array, al: float) -> void:
-	if al <= 0.01:
-		return
-	inked(PackedVector2Array([c + Vector2(-s * 0.45, -s * 0.5), c + Vector2(s * 0.45, -s * 0.5), c + Vector2(s * 0.45, 0),
-		c + Vector2(0, s * 0.55), c + Vector2(-s * 0.45, 0)]), Color(colors[0], al), 4.0)
-	inked(PackedVector2Array([c + Vector2(-s * 0.32, -s * 0.38), c + Vector2(s * 0.32, -s * 0.38), c + Vector2(s * 0.32, -s * 0.02),
-		c + Vector2(0, s * 0.38), c + Vector2(-s * 0.32, -s * 0.02)]), Color(ArenaView.STYLE.ink.lerp(colors[0], 0.3), al), 2.0)
+	shield(c, s * 1.1, [colors[0], ArenaView.STYLE.ink.lerp(colors[0], 0.3)], al, ground_at)
 	tongue(c + Vector2(0, s * 0.22), s * 0.55, s * 0.32, colors, al, 11)

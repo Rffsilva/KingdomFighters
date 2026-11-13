@@ -24,8 +24,14 @@ const HALBERD_BLADE := 60.0
 const WAVES := 3
 const WAVE_GAP := 6
 const WAVE_TICKS := 22
+## A sand wave's band width and how high it stands.
+const WAVE_BAND := 14.0
+const WAVE_RISE := 9.0
 ## The pit: its share of the reach, rim rocks; the leap arc's height and dots.
 const PIT := 0.55
+## How deep a fist dent and the crater are (px; the crater's is a share of its radius).
+const DENT_DEPTH := 8.0
+const PIT_DEPTH := 0.3
 const RIM_ROCKS := 12
 const LEAP_H := 120.0
 const LEAP_DOTS := 12
@@ -138,21 +144,16 @@ func _fists_air(run: Dictionary, al: float) -> void:
 			h = 0.0
 			fade = clampf(1.0 - float(since - 6) / 10.0, 0.0, 1.0)
 		var near := 1.0 - h / FIST_FROM
-		shadow(foot, FIST * 0.4 * (0.4 + 0.6 * near), al * (0.4 + 0.6 * near))
+		drop_shadow(foot, h + FIST * 0.32 * sz, FIST * 0.7, al * (0.4 + 0.6 * near))
 		fist_front(foot - Vector2(0, h + FIST * 0.32 * sz), FIST * sz, style().stone_light.lerp(run.colors[0], 0.5), al * fade)
 
 
-## A fist's dent on the floor: a knuckled hollow.
+## A fist's dent on the floor: a knuckled hollow (a pit with a raised rim, four knuckle dents in its far wall).
 func _dent(c: Vector2, size: float, colors: Array, al: float) -> void:
-	var flat := PackedVector2Array()
-	for k in 12:
-		var ang := TAU * k / 12.0
-		flat.append(Vector2(cos(ang) * size * 0.6, sin(ang) * size * 0.45))
-	floor_poly(c, flat, Color(style().ink.lerp(colors[0], 0.25), 0.7 * al), INK)
+	floor_pit(c, size * 0.6, size * 0.45, DENT_DEPTH, style().ink.lerp(colors[0], 0.25), al)
 	for k in 4:
 		var x := -size * 0.36 + size * 0.24 * k
-		floor_poly(c, PackedVector2Array([Vector2(x - size * 0.09, -size * 0.18), Vector2(x + size * 0.09, -size * 0.18),
-			Vector2(x + size * 0.09, size * 0.1), Vector2(x - size * 0.09, size * 0.1)]), Color(style().void_color, 0.7 * al), INK_FINE)
+		floor_pit(c + Vector2(x, -size * 0.06), size * 0.09, size * 0.09 * ArenaView.Y_SCALE * 1.6, DENT_DEPTH * 0.5, style().void_color, al)
 
 
 # --- Arena Quake ---
@@ -181,13 +182,12 @@ func _halberd(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 			return
 		shadow(foot, 12.0, al)
 	var top := base - Vector2(0, length)
-	band_line(base, top, Color(st.wood_light, al), 9.0, 4.0, 0.9)
+	solid_pillar(base, length, 9.0, st.wood_light, al)
 	var blade := PackedVector2Array([top + Vector2(0, length * 0.06), top + Vector2(HALBERD_BLADE * sz * 0.7, length * 0.02),
 		top + Vector2(HALBERD_BLADE * sz * 0.85, length * 0.18), top + Vector2(HALBERD_BLADE * sz * 0.6, length * 0.3),
 		top + Vector2(0, length * 0.24)])
-	inked(blade, Color(st.bone.lerp(run.colors[0], 0.3), al), INK)
-	inked(PackedVector2Array([top - Vector2(4, 0), top - Vector2(0, HALBERD_BLADE * sz * 0.6), top + Vector2(4, 0)]),
-		Color(st.bone, al), INK_FINE)
+	thick(blade, side_vec(HALBERD_BLADE * sz * 0.12), st.bone.lerp(run.colors[0], 0.3), al, INK)
+	solid_blade(top, top - Vector2(0, HALBERD_BLADE * sz * 0.6), 9.0, st.bone, al)
 
 
 ## Three sand waves rolling out after one another.
@@ -209,8 +209,7 @@ func _ripples(run: Dictionary, feet: Vector2, al: float) -> void:
 			continue
 		var r := reach * (0.2 + 0.95 * ease_out(u))
 		# A wave: a raised band of sand, its crest lit.
-		ring(feet, r, sand, al * (1.0 - u), 10.0 - 4.0 * u)
-		floor_arc(feet, r - 8.0, PI, TAU, Color(sand[1], al * (1.0 - u)), 3.0, 2.0)
+		floor_wave(feet, r, WAVE_BAND * (1.0 - 0.4 * u), WAVE_RISE, sand[0], al * (1.0 - u))
 		dust(feet, r, u, al * 0.7, k + 9, 8)
 
 
@@ -245,11 +244,7 @@ func _pit_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 func _pit(c: Vector2, r: float, colors: Array, al: float, seed: int) -> void:
 	if r < 2.0:
 		return
-	v.draw_set_transform(c, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-	v.draw_circle(Vector2.ZERO, r, Color(style().void_color, 0.9 * al))
-	v._arc(Vector2.ZERO, r * 0.82, PI * 1.1, PI * 1.9, 16, Color(colors[0], 0.6 * al), r * 0.18)
-	v._arc(Vector2.ZERO, r, 0.0, TAU, 32, Color(style().ink, al), 5.0)
-	v.draw_set_transform(Vector2.ZERO)
+	floor_pit(c, r, r * ArenaView.Y_SCALE, r * PIT_DEPTH, style().void_color.lerp(colors[0], 0.15), al)
 	for k in RIM_ROCKS:
 		var ang := TAU * (k + noise(seed, k) * 0.5) / RIM_ROCKS
 		var p := ground(c, Vector2.from_angle(ang) * r * (1.05 + 0.12 * noise(k, seed)))
@@ -319,8 +314,7 @@ func _peak(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 			if mid:
 				# Snow on the peak's crown.
 				var tip := foot - Vector2(0, h)
-				inked(PackedVector2Array([tip, tip + Vector2(-h * 0.12, h * 0.22), tip + Vector2(0, h * 0.16), tip + Vector2(h * 0.12, h * 0.24)]),
-					Color(style().bone, al), INK_FINE)
+				solid_spike(tip + Vector2(0, h * 0.24), h * 0.24, h * 0.2, style().bone, al)
 	elif not back:
 		var u := clampf(float(since - PEAK_STAND) / 18.0, 0.0, 1.0)
 		shards(feet, reach * 0.5, run.colors, u, al * (1.0 - u * 0.5), PEAK_SHARDS, 2.2, 90.0, 0.4)

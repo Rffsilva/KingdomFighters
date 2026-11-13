@@ -11,6 +11,8 @@ extends "res://scripts/game/stages/faith_parts.gd"
 ## Perspective: the seal, rays, rings and the cross lie on the floor; the sun, the tablets and the flames stand
 ## on their foot and sort with the caster; the wisps rise in the air over their shadows.
 
+## How far a ghost's hem trails sideways (px).
+const GHOST_SWAY := 6.0
 const LOOK := &"faith_nova"
 const AFTER_TICKS := 100
 ## Exorcism: wisps, how far and high they flee, their life.
@@ -27,6 +29,9 @@ const TABLETS := 8
 const TABLET_H := 64.0
 const TABLET_W := 34.0
 const BURST_TICKS := 8
+## The pentacle's walls, a tablet's thickness.
+const SEAL_WALL_H := 10.0
+const TABLET_DEPTH := 12.0
 ## Cross: arm width, flames per arm, ticks to crack out.
 const CROSS_W := 26.0
 const ARM_FLAMES := 5
@@ -88,7 +93,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 				if u < 1.0:
 					floor_ring(c, r * ease_out(u), colors, al * (1.0 - u), 5.0)
 			for w in _wisps(run):
-				shadow(w.foot, 8.0, al * (1.0 - float(w.u)))
+				drop_shadow(w.foot, 20.0 + WISP_RISE * float(w.u), 16.0, al * (1.0 - float(w.u)))
 		&"dawn":
 			wash(c, r, Color(colors[0], 0.22 * al * g * hold))
 			for k in FLOOR_RAYS:
@@ -113,19 +118,20 @@ func floor_layer(run: Dictionary, al: float) -> void:
 ## A pentacle in a ring on the floor; cracked: broken lines and dimmer.
 func _pentacle(c: Vector2, r: float, colors: Array, al: float, turn: float, cracked: bool) -> void:
 	floor_ring(c, r, colors, al, 4.0)
-	floor_arc(c, r * 0.86, 0.0, TAU, Color(colors[1], 0.7 * al), 2.0)
+	floor_ring(c, r * 0.86, colors, al * 0.7, 2.0)
+	seal_walls(c, r, SEAL_WALL_H, colors, al)
 	var pts := PackedVector2Array()
 	for k in 6:
 		var ang := turn - PI * 0.5 + TAU * float(k * 2 % 5) / 5.0
 		pts.append(ground(c, Vector2.from_angle(ang) * r * 0.86))
 	if not cracked:
-		band_polyline(pts, Color(colors[0], al), 4.0)
+		floor_crack(pts, 5.0, FLOOR_POLY_RISE, Color(colors[0], 1.0), al, 0.6)
 	else:
 		for k in 5:
 			var a := pts[k]
 			var b := pts[k + 1]
-			band_line(a, a.lerp(b, 0.4), Color(colors[0], 0.6 * al), 3.0)
-			band_line(a.lerp(b, 0.55), b, Color(colors[0], 0.6 * al), 3.0)
+			floor_crack(PackedVector2Array([a, a.lerp(b, 0.4)]), 4.0, FLOOR_POLY_RISE, Color(colors[0], 1.0), 0.6 * al, 0.6)
+			floor_crack(PackedVector2Array([a.lerp(b, 0.55), b]), 4.0, FLOOR_POLY_RISE, Color(colors[0], 1.0), 0.6 * al, 0.6)
 
 
 ## The wisps fleeing the seal: {foot, at, u} (u 0..1 through their flight).
@@ -173,7 +179,7 @@ func _cross_floor(run: Dictionary, c: Vector2, _r: float, colors: Array, al: flo
 	if age < 0:
 		# Hairline cracks running out along the arms.
 		for arm in _cross_arms(run):
-			band_line(c, ground(c, arm[0] * float(arm[1]) * g * 0.5), Color(colors[0], al * g), 2.0)
+			floor_crack(PackedVector2Array([c, ground(c, arm[0] * float(arm[1]) * g * 0.5)]), 3.0, FLOOR_POLY_RISE, Color(colors[0], 1.0), al * g, 0.6)
 		return
 	var u := ease_out(float(age + 1) / CRACK_TICKS)
 	var burn := clampf(1.0 - float(age - CRACK_TICKS) / 60.0, 0.0, 1.0)
@@ -187,7 +193,7 @@ func _cross_floor(run: Dictionary, c: Vector2, _r: float, colors: Array, al: flo
 		for k in 3:
 			var at := d * length * (0.3 + 0.25 * k)
 			var out := o.normalized() * (14.0 + 10.0 * noise(k, 9)) * (1.0 if k % 2 == 0 else -1.0)
-			band_line(ground(c, at + o * signf(out.dot(o))), ground(c, at + out * 2.0 + d * 8.0), Color(colors[1], al * burn), 2.0)
+			floor_crack(PackedVector2Array([ground(c, at + o * signf(out.dot(o))), ground(c, at + out * 2.0 + d * 8.0)]), 3.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), al * burn, 0.8)
 	if age == 0:
 		light(c, _reach(run) * 1.5, colors[0])
 
@@ -213,9 +219,10 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 					var h := TABLET_H * hold
 					var w := TABLET_W
 					var f: Vector2 = foot
-					inked(PackedVector2Array([f + Vector2(-w * 0.5, 0), f + Vector2(w * 0.5, 0), f + Vector2(w * 0.5, -h * 0.8),
-						f + Vector2(0, -h), f + Vector2(-w * 0.5, -h * 0.8)]), Color(colors[0], 0.9 * al), 3.0)
-					cross(f - Vector2(0, h * 0.5), h * 0.5, [colors[1], colors[1]], al * hold)
+					cast(f, w * 0.5, h, al * hold)
+					solid_box(f, w, TABLET_DEPTH, h * 0.8, Color(colors[0], 1.0), al * hold)
+					solid_spike(f - Vector2(0, h * 0.8), h * 0.2, w * 0.9, Color(colors[0], 1.0), al * hold)
+					v._facet(f - Vector2(0, h * 0.4 - TABLET_DEPTH * 0.3), h * 0.12, Color(colors[1], al * hold * 0.9))
 		&"cross":
 			if age < 0:
 				return
@@ -239,9 +246,16 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		var at: Vector2 = w.at
 		var u := float(w.u)
 		var a := al * (1.0 - u)
-		var body := PackedVector2Array([at + Vector2(0, -16), at + Vector2(10, -2), at + Vector2(6, 12), at + Vector2(0, 6),
-			at + Vector2(-6, 14), at + Vector2(-10, -2)])
-		inked(body, Color(ArenaView.STYLE.bone, 0.85 * a), 2.0)
-		v._facet(at + Vector2(-3, -6), 2.0, Color(ArenaView.STYLE.ink, a))
-		v._facet(at + Vector2(3, -6), 2.0, Color(ArenaView.STYLE.ink, a))
-		v.draw_line(at + Vector2(0, 14), at + Vector2(0, 30), Color(colors[1], 0.6 * a), 3.0)
+		var bone := Color(ArenaView.STYLE.bone, 1.0)
+		var sway := sin(tick() * 0.2 + u * 6.0) * GHOST_SWAY
+		# A ghost: a wide shroud with a ragged hem of trailing blades, two raised arms, a hollow-faced head.
+		for t in 3:
+			var tx := (t - 1) * 9.0
+			solid_blade(at + Vector2(tx, 22), at + Vector2(tx + sway * (t - 1), 40 + 4 * t), 9.0, bone.darkened(0.08), a * 0.8)
+		solid_lathe(at + Vector2(0, 20), [Vector2(13, 0), Vector2(11, 8), Vector2(8, 18), Vector2(5, 26)], bone, a * 0.9, Vector2.ZERO, 0.0, false, false)
+		for sgn in [-1.0, 1.0]:
+			solid_blade(at + Vector2(sgn * 8, 6), at + Vector2(sgn * 22 + sway * 0.3, -6), 6.0, bone.darkened(0.05), a * 0.85)
+		solid_ball(at - Vector2(0, 4), 11.0, bone.lightened(0.05), a * 0.95)
+		for sgn in [-1.0, 1.0]:
+			v.draw_circle(at + Vector2(sgn * 4, -6), 2.6, Color(ArenaView.STYLE.ink, a))
+		v.draw_circle(at + Vector2(0, 1), 2.2, Color(ArenaView.STYLE.ink, a))

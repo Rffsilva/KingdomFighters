@@ -83,6 +83,42 @@ Drawing: `inked`, `facet`, `arc`, `band_line`, `band_polyline`, `floor_arc`, `ri
 `bolt`, `light`. Motifs: `star`, `lune`, `knife`, `shards`, `halves` (a floor circle's front and back halves,
 so a wall wraps round the body).
 
+## Depth kit (Skill depth pass D1, 2026-11-13)
+
+Ricardo: "This is a 3 d game please make skills all 3d or at least 3d emulating." The rule: **no flat icon.** Every piece
+is a solid with a lit side, a shaded side, thickness and a shadow along the one light (`ArtStyle.shadow_dir`; the light is
+upper left, `light_dir()`). The kit is `stage_solids.gd` (`StageSolids`, which `SkillStage` extends, so every stage calls
+it by name). Tones come from the style: `lit_tone(c)` and `shade_tone(c)` push a base colour by `lit_side` / `shade_side`.
+A solid is 3 to 6 flat polygons plus ink (`SOLID_MAX_FACES`), no shaders; static `*_faces` builders return the polygons.
+
+| Call (space) | What it is |
+|---|---|
+| `solid_ball(c, r, base, al)` (air) | Disc, shaded crescent away from the light, lit rim, one highlight |
+| `solid_pillar` / `solid_post(foot, h, w, base, al)` (standing) | Cylinder: lit left, shaded right, top cap, dark foot |
+| `solid_cone` / `solid_spike(foot, h, w, base, al, lean)` (standing) | Two faces split by a ridge |
+| `solid_blade(from, tip, width, base, al)` (air, standing) | Two facets along a ridge |
+| `solid_rock(c, r, seed, base, al)` (standing) | Six facets in three tones |
+| `solid_slab` / `solid_box(c, w, d, h, base, al, ang)` (standing) | Top face plus the front faces the camera sees |
+| `solid_disc(c, r, tilt, base, al)` (air) | Coin: edge band, face, hub; tilt from camera-facing to edge-on |
+| `solid_ring(c, r, width, base, al, part, lift, squash)` (floor) | Torus: far half thin and dim, near half thick and bright; `RING_PART_FAR` / `_NEAR` split it round a body |
+| `solid_shell(c, rx, ry, base, al, dome)` (air, standing) | Dome or bubble: see-through, rim light, darker base |
+| `thick(pts, side_vec(depth), base, al)` / `inked_thick(pts, fill, w)` (any) | A flat silhouette gets a shaded side face, a two-tone top and ink |
+| `cast(foot, half_width, height, al)` (floor) | Shadow along the light, longer and softer with height |
+| `drop_shadow(ground, height, size, al)` (floor) | Under an air thing: smaller and fainter as it rises |
+| `floor_pit(c, rx, ry, depth, base, al)` / `floor_crack(pts, w, depth, base, al, glow)` / `floor_plate(c, rx, ry, height, base, al)` (floor) | Crater with rim and lit far wall; crack with a lit lip; raised seal with a riser |
+| `turned(foot, dir, local)` / `turn_span(dir)` (standing plane) | A wall, crescent, fan or wings that foreshortens with the facing |
+| `depth_scale(y, ref_y)` / `depth_tone(c, y, ref_y)` / `orbit_scale` / `orbit_tone` / `orbit_near` | Far a little smaller and dimmer (at most 12%); an orbit's far half behind, near half in front |
+| `lob(a, b, u, height)` / `lob_height` / `lob_ground` (air) | A thrown or falling thing: arc, height, and the ground point for its `drop_shadow` |
+
+Flat thing -> use this: a circle or orb -> `solid_ball`; a rectangle pillar or beam body -> `solid_pillar`; a triangle spike or
+thorn -> `solid_spike` plus `cast`; a polygon blade, arrowhead or knife -> `solid_blade`; a stone -> `solid_rock`; an icon
+or emblem (shield, book, skull, heart, wing) -> `inked_thick`, plus a `drop_shadow` under it; a ring on the floor ->
+`solid_ring` (`ring`, `reach_ring` and the groups' floor rings already are); a crater or crack -> `floor_pit` /
+`floor_crack`; a raised seal -> `floor_plate`; a flying thing -> `lob` and `drop_shadow`; a wall, crescent or fan ->
+`turned`; things circling a body -> split by `orbit_near`.
+The shared helpers already use the kit: `facet` (opaque is a ball), `ring`, `reach_ring`, `star`, `knife`, `shards`,
+`stand(foot, drawer, height)` and `contact_shadow(foot, r, al, height)` (cast along the light), and each group's parts file.
+
 ## The rules
 
 - **View only.** The sim, hitboxes, damage, frame data and gameplay `.tres` never change. Online and rollback

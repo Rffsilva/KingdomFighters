@@ -13,6 +13,8 @@ const SLAMS := 3
 const SLAM_GAP := 6
 const CHAIN_LINKS := 6
 const REACH_FALLBACK := 80.0
+## The segments of a hook.
+const HOOK_STEPS := 5
 
 
 func after_ticks() -> int:
@@ -27,31 +29,40 @@ func _arc_pts(a: Vector2, b: Vector2, h: float, steps: int, u: float) -> PackedV
 	return pts
 
 
+## A hook as a solid: an arc of bone bars with thickness, from..to radians round `c`.
+func _hook(c: Vector2, r: float, from: float, to: float, al: float) -> void:
+	var prev := c + Vector2.from_angle(from) * r
+	for k in HOOK_STEPS:
+		var p := c + Vector2.from_angle(lerpf(from, to, float(k + 1) / HOOK_STEPS)) * r
+		bar(prev, p, 6.0, style().bone, al)
+		prev = p
+
+
 func draw_floor(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	var spot := sp_spot(run, REACH_FALLBACK * sp_size(run))
 	var age := act_age(run)
 	if age < 0:
-		floor_arc(spot, 24.0 * startup_share(run) + 8.0, 0.0, TAU, Color(colors[0], 0.7 * al), 2.5)
+		solid_ring(spot, 24.0 * startup_share(run) + 8.0, 2.5, colors[0], 0.7 * al)
 		return
 	var fade := burst_fade(run) * al
 	var u := burst_u(run)
 	var e := ease_out(u)
 	match run.v:
 		&"pile":
-			floor_arc(spot, 22.0 + 40.0 * e, 0.0, TAU, Color(colors[1], fade), 4.0)
+			solid_ring(spot, 22.0 + 40.0 * e, 4.0, colors[1], fade)
 			dust(spot, 46.0, u, al, int(run.seed), 5)
 		&"suplex":
 			var behind := to_screen(run.pos) - ahead(run) * 40.0
 			for k in 2:
-				floor_arc(behind, (20.0 + 38.0 * k) * (0.3 + 0.7 * e), 0.0, TAU, Color(colors[k], fade), 3.5)
+				solid_ring(behind, (20.0 + 38.0 * k) * (0.3 + 0.7 * e), 3.5, colors[k], fade)
 		&"throat":
 			for k in SLAMS:
 				var t := age - k * SLAM_GAP
 				if t >= 0 and t < SP_LIFE:
-					floor_arc(spot, (18.0 + 14.0 * k) * (0.4 + 0.6 * ease_out(float(t) / SP_LIFE)), 0.0, TAU, Color(colors[1], fade), 3.5)
+					solid_ring(spot, (18.0 + 14.0 * k) * (0.4 + 0.6 * ease_out(float(t) / SP_LIFE)), 3.5, colors[1], fade)
 		_:
-			floor_arc(spot, 20.0 + 18.0 * e, 0.0, TAU, Color(colors[1], fade), 3.5)
+			solid_ring(spot, 20.0 + 18.0 * e, 3.5, colors[1], fade)
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -68,12 +79,12 @@ func draw_air(run: Dictionary, al: float) -> void:
 		&"hook", &"reap":
 			var from := spot if run.v == &"hook" else spot + ahead(run) * 20.0
 			if run.v == &"reap":
-				band_line(feet - Vector2(0, 40), from - Vector2(0, 30), Color(style().wood_light, fade), 5.0, 3.0, 0.8)
+				bar(feet - Vector2(0, 40), from - Vector2(0, 30), 6.0, style().wood_light, fade)
 				var tip := from - Vector2(0, 30)
-				arc(tip + Vector2(0, 14), 16.0, PI, TAU * 0.95, Color(style().bone, fade), 5.0, 12)
+				_hook(tip + Vector2(0, 14), 16.0, PI, TAU * 0.95, fade)
 			else:
 				chain_line(feet - Vector2(0, 36), from - Vector2(0, 30), CHAIN_LINKS, colors, fade)
-				arc(from - Vector2(0, 30), 14.0, -PI * 0.2, PI * 1.3, Color(style().bone, fade), 5.0, 12)
+				_hook(from - Vector2(0, 30), 14.0, -PI * 0.2, PI * 1.3, fade)
 			if age >= 0:
 				var tail := from.lerp(feet, 0.55 * ease_out(burst_u(run)))
 				band_line(from, tail, Color(colors[1], 0.9 * fade), 4.0, 3.0, 0.5)
@@ -85,7 +96,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 			var head := pts[pts.size() - 1]
 			var prev := pts[pts.size() - 2]
 			var d := (head - prev).normalized()
-			inked(PackedVector2Array([head + d * 12.0, head + d.orthogonal() * 8.0, head - d.orthogonal() * 8.0]), Color(colors[1], fade), 2.5)
+			solid_blade(head - d * 2.0, head + d * 14.0, 16.0, colors[1], fade)
 			if run.v == &"throat" and age < 8:
 				for k in 4:
 					band_line(spot - Vector2(0, h) + Vector2((k - 1.5) * 8.0, 0), spot - Vector2(0, h - 22.0) + Vector2((k - 1.5) * 8.0, 0), Color(style().bone, fade), 4.0, 3.0, 0.7)

@@ -18,6 +18,8 @@ const FURROW := 16.0
 const LEAD := 46.0
 const LEAD_LIFT := 62.0
 const EMBLEM := 150.0
+## The bull head's size against the emblem.
+const BULL_SCALE := 0.8
 ## The war paint: streaks, their spacing and length.
 const STREAKS := 3
 const STREAK_GAP := 12.0
@@ -28,10 +30,12 @@ const WALL_COLS := 4
 const WALL_ROWS := 4
 const BRICK := 24.0
 const WALL_TICKS := 22
+## A brick's depth (share of its size).
+const BRICK_DEPTH := 0.6
 ## The herd: beasts, lane offset (flat px), their size and bob.
 const HERD := 4
 const LANE := 70.0
-const BEAST := 80.0
+const BEAST := 104.0
 ## Claw rakes: marks a rake, their length and spacing, ticks they show.
 const RAKE_CLAWS := 3
 const RAKE_LEN := 130.0
@@ -123,47 +127,25 @@ func _lead(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
 	var foot := ground(feet, flat_dir(run) * LEAD)
 	var c := foot - Vector2(0, LEAD_LIFT)
 	var size := EMBLEM * size_of(run) * (0.5 + 0.5 * grow)
-	shadow(foot, size * 0.35, al * out)
+	drop_shadow(foot, LEAD_LIFT, size * 0.35, al * out)
 	if run.v == &"berserk":
 		skull(c, size, al * out, true)
 	else:
 		_bull(c, size, ahead(run), al * out, run.colors)
 
 
-## A bull's head charging at the camera: a broad dark face narrowing to the muzzle, long horns sweeping out
-## and up, red eyes, a gold ring in the nose, steam from the nostrils.
-func _bull(c: Vector2, size: float, _dir: Vector2, al: float, colors: Array) -> void:
+## A bull's head leading the charge as a solid (a head ball, a snout, curved horns, ears), red eyes and steam from the
+## nostrils, a gold ring in the nose.
+func _bull(c: Vector2, size: float, dir: Vector2, al: float, colors: Array) -> void:
 	if al <= 0.01:
 		return
 	var st := style()
 	var hide := st.stone_dark.lerp(colors[0], 0.4)
-	for sgn in [-1.0, 1.0]:
-		var horn := PackedVector2Array()
-		for k in 7:
-			var u := float(k) / 6.0
-			horn.append(c + Vector2(sgn * size * (0.2 + 0.5 * u), -size * (0.18 + 0.05 * u - 0.32 * u * u * u)) - Vector2(0, size * 0.06 * (1.0 - u)))
-		for k in range(6, -1, -1):
-			var u := float(k) / 6.0
-			horn.append(c + Vector2(sgn * size * (0.2 + 0.5 * u), -size * (0.18 + 0.05 * u - 0.32 * u * u * u)) + Vector2(0, size * 0.07 * (1.0 - u)))
-		inked(horn, Color(st.bone, al), INK)
-		var ear := PackedVector2Array([c + Vector2(sgn * size * 0.18, -size * 0.1), c + Vector2(sgn * size * 0.38, -size * 0.02),
-			c + Vector2(sgn * size * 0.2, size * 0.04)])
-		inked(ear, Color(hide.darkened(0.2), al), INK_FINE)
-	var face := PackedVector2Array([c + Vector2(-size * 0.22, -size * 0.24), c + Vector2(size * 0.22, -size * 0.24),
-		c + Vector2(size * 0.2, size * 0.12), c + Vector2(size * 0.15, size * 0.32), c + Vector2(-size * 0.15, size * 0.32),
-		c + Vector2(-size * 0.2, size * 0.12)])
-	inked(face, Color(hide, al), INK_HEAVY)
-	var muzzle := PackedVector2Array([c + Vector2(-size * 0.15, size * 0.16), c + Vector2(size * 0.15, size * 0.16),
-		c + Vector2(size * 0.16, size * 0.34), c + Vector2(-size * 0.16, size * 0.34)])
-	inked(muzzle, Color(st.health.lerp(st.bone, 0.45), al), INK)
-	for sgn in [-1.0, 1.0]:
-		facet(c + Vector2(sgn * size * 0.12, -size * 0.06), size * 0.045, Color(st.health.lightened(0.25), al))
-		facet(c + Vector2(sgn * size * 0.07, size * 0.25), size * 0.03, Color(st.ink, al))
-		var puff := fmod(tick() / 10.0 + (0.5 if sgn > 0.0 else 0.0), 1.0)
-		facet(c + Vector2(sgn * size * (0.12 + 0.2 * puff), size * (0.3 + 0.12 * puff)), size * 0.06 * (1.0 - puff) + 2.0,
-			Color(st.bone, 0.6 * al * (1.0 - puff)))
-	v._arc(c + Vector2(0, size * 0.36), size * 0.07, 0.0, TAU, 10, Color(st.ink, al), 6.0)
-	v._arc(c + Vector2(0, size * 0.36), size * 0.07, 0.0, TAU, 10, Color(st.grace, al), 3.0)
+	bull_head(c, size * BULL_SCALE, dir, hide, al, st.bone)
+	var puff := fmod(tick() / 10.0, 1.0)
+	var nose := c + dir.normalized() * size * BULL_SCALE * 0.4
+	facet(nose + dir.normalized() * size * 0.2 * puff - Vector2(0, size * 0.04), size * 0.06 * (1.0 - puff) + 2.0,
+		Color(st.bone, 0.6 * al * (1.0 - puff)))
 
 
 ## Red war-paint streaks trailing the berserker at hip height.
@@ -198,7 +180,7 @@ func _wreath(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 	var c := feet - Vector2(0, ArenaView.RIG.hip_height + 6.0)
 	var r := WREATH * size_of(run) * grow
 	var from := PI if back else 0.0
-	laurel(c, r, from, from + PI, WREATH_LEAVES, run.colors, al * out, ArenaView.Y_SCALE * 0.6)
+	laurel(c, r, from, from + PI, WREATH_LEAVES, run.colors, al * out, ArenaView.Y_SCALE)
 	if not back:
 		shadow(feet, r * 0.8, al * out * 0.6)
 
@@ -232,11 +214,7 @@ func _wall(run: Dictionary, al: float) -> void:
 			var c := foot - Vector2(0, h)
 			var turn := fly * (noise(k, 3) - 0.5) * 6.0
 			shadow(foot, BRICK * 0.4, al * fade * (0.4 if burst <= 0.0 else 1.0))
-			v.draw_set_transform(c, turn, Vector2.ONE)
-			inked(PackedVector2Array([Vector2(-BRICK * 0.5, -BRICK * 0.3), Vector2(BRICK * 0.5, -BRICK * 0.3),
-				Vector2(BRICK * 0.5, BRICK * 0.3), Vector2(-BRICK * 0.5, BRICK * 0.3)]),
-				Color(st.health.lerp(st.stone_light, 0.55), al * fade), INK_FINE)
-			v.draw_set_transform(Vector2.ZERO)
+			solid_box(c + Vector2(0, BRICK * 0.3), BRICK, BRICK * BRICK_DEPTH, BRICK * 0.6, st.health.lerp(st.stone_light, 0.55), al * fade, turn)
 
 
 # --- Stampede ---
@@ -264,30 +242,51 @@ func _herd(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 		dust(foot - ground(Vector2.ZERO, dir * BEAST * 0.6), 20.0, fmod(float(at + k * 3) / 8.0, 1.0), al * out, k, 3)
 
 
-## A charging beast in profile standing on `foot`: a humped body, a lowered horned head, four legs at a gallop.
+## The beast's build (share of its size, x along its facing, y up from the foot): the legs' height and width,
+## the body wedge, its back plane, the head wedge and the horns.
+const BEAST_LEG_H := 0.36
+const BEAST_LEG_W := 0.13
+const BEAST_BODY := [Vector2(-0.6, -0.52), Vector2(-0.35, -0.86), Vector2(0.1, -1.0), Vector2(0.45, -0.85), Vector2(0.55, -0.45),
+	Vector2(0.2, -0.3), Vector2(-0.4, -0.32), Vector2(-0.62, -0.4)]
+const BEAST_BACK := [Vector2(-0.6, -0.52), Vector2(-0.35, -0.86), Vector2(0.1, -1.0), Vector2(0.45, -0.85), Vector2(0.38, -0.7),
+	Vector2(0.05, -0.8), Vector2(-0.3, -0.68), Vector2(-0.58, -0.45)]
+const BEAST_HEAD := [Vector2(0.4, -0.86), Vector2(0.72, -0.76), Vector2(1.0, -0.5), Vector2(0.92, -0.36), Vector2(0.65, -0.38), Vector2(0.42, -0.5)]
+const BEAST_SNOUT := [Vector2(0.72, -0.76), Vector2(1.0, -0.5), Vector2(0.92, -0.36), Vector2(0.7, -0.5)]
+const BEAST_SIDE := 0.16
+const BEAST_HORN_LEN := 0.34
+
+
+func _beast_pts(foot: Vector2, size: float, sx: float, local: Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in local:
+		out.append(foot + Vector2(p.x * sx, p.y) * size)
+	return out
+
+
+## A charging beast standing on `foot`, low-poly: four post legs at a gallop, a faceted body wedge with a lit
+## back plane, a head wedge with a pale snout and two horns, a tail.
 func _beast(foot: Vector2, size: float, dir: Vector2, al: float, colors: Array, t: int) -> void:
 	if al <= 0.01:
 		return
 	var st := style()
 	var sx := -1.0 if dir.x < -0.05 else 1.0
-	v.draw_set_transform(foot, 0.0, Vector2(sx, 1.0))
-	var hide := st.stone_dark.lerp(colors[0], 0.3)
+	var hide: Color = colors[0].lerp(st.bone, 0.08)
+	var side := side_vec(size * BEAST_SIDE)
 	for k in 4:
-		var x := -size * 0.4 + size * 0.22 * k + (size * 0.05 if k >= 2 else 0.0)
-		var swing := sin(t * 0.6 + k * 1.7) * size * 0.12
-		band_line(Vector2(x, -size * 0.35), Vector2(x + swing, 0), Color(hide.darkened(0.2), al), 6.0, 3.0, 0.9)
-	var body := PackedVector2Array([Vector2(-size * 0.6, -size * 0.35), Vector2(-size * 0.55, -size * 0.6), Vector2(-size * 0.2, -size * 0.68),
-		Vector2(size * 0.1, -size * 0.9), Vector2(size * 0.35, -size * 0.75), Vector2(size * 0.4, -size * 0.4), Vector2(size * 0.1, -size * 0.3),
-		Vector2(-size * 0.5, -size * 0.3)])
-	inked(body, Color(hide, al), INK)
-	v.draw_line(Vector2(-size * 0.58, -size * 0.55), Vector2(-size * 0.75, -size * 0.42), Color(st.ink, al), 3.0)
-	var head := PackedVector2Array([Vector2(size * 0.3, -size * 0.75), Vector2(size * 0.62, -size * 0.5), Vector2(size * 0.7, -size * 0.25),
-		Vector2(size * 0.55, -size * 0.18), Vector2(size * 0.35, -size * 0.35)])
-	inked(head, Color(hide.darkened(0.2), al), INK)
-	inked(PackedVector2Array([Vector2(size * 0.45, -size * 0.68), Vector2(size * 0.78, -size * 0.88), Vector2(size * 0.52, -size * 0.56)]),
-		Color(st.bone, al), INK_FINE)
-	facet(Vector2(size * 0.52, -size * 0.48), size * 0.04, Color(colors[1], al))
-	v.draw_set_transform(Vector2.ZERO)
+		var x := (-0.4 + 0.22 * k + (0.05 if k >= 2 else 0.0)) * sx * size
+		var swing := sin(t * 0.6 + k * 1.7) * size * 0.12 * sx
+		var lift := maxf(0.0, -swing) * 0.5
+		solid_post(foot + Vector2(x + swing, -lift), size * BEAST_LEG_H, size * BEAST_LEG_W, shade_tone(hide), al)
+	solid_blade(foot + Vector2(-0.58 * sx, -0.55) * size, foot + Vector2(-0.82 * sx, -0.3) * size, size * 0.08, shade_tone(hide), al)
+	thick(_beast_pts(foot, size, sx, BEAST_BODY), side, hide, al, INK_FINE, true)
+	thick(_beast_pts(foot, size, sx, BEAST_BACK), Vector2.ZERO, lit_tone(hide), al, 0.0, false)
+	thick(_beast_pts(foot, size, sx, BEAST_HEAD), side * 0.7, hide.darkened(0.08), al, INK_FINE, true)
+	thick(_beast_pts(foot, size, sx, BEAST_SNOUT), Vector2.ZERO, lit_tone(hide.lerp(st.bone, 0.35)), al, INK_FINE, false)
+	var brow := foot + Vector2(0.5 * sx, -0.84) * size
+	for k in 2:
+		var root := brow + Vector2(-0.04 * sx, 0.0) * size + Vector2(0, 4.0 * k)
+		solid_blade(root, root + Vector2(0.14 * sx, -BEAST_HORN_LEN) * size * (1.0 - 0.1 * k), size * 0.1, st.bone.lightened(0.1), al)
+	v.draw_circle(foot + Vector2(0.68 * sx, -0.62) * size, size * 0.03, Color(st.ink, al))
 
 
 func _herd_prints(run: Dictionary, origin: Vector2, feet: Vector2, al: float) -> void:
@@ -299,9 +298,7 @@ func _herd_prints(run: Dictionary, origin: Vector2, feet: Vector2, al: float) ->
 		var lane := (float(k % 2) * 2.0 - 1.0) * LANE * (1.0 + float(k / 2) * 0.9)
 		for m in n:
 			var p := ground(origin.lerp(feet, (m + 0.5) / maxf(n, 1)), side * (lane + (8.0 if m % 2 == 0 else -8.0)))
-			v.draw_set_transform(p, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-			v.draw_circle(Vector2.ZERO, 5.0, Color(style().ink, 0.45 * al))
-			v.draw_set_transform(Vector2.ZERO)
+			floor_pit(p, 5.0, 5.0 * ArenaView.Y_SCALE, 2.0, style().ink, 0.7 * al)
 
 
 # --- Feral Rampage ---
@@ -319,7 +316,7 @@ func _scored_path(run: Dictionary, origin: Vector2, feet: Vector2, al: float) ->
 			var o := d.orthogonal() * (k - 1) * 10.0
 			var a := ground(c, -d * 24.0 + o)
 			var b := ground(c, d * 24.0 + o)
-			band_line(a, b, Color(style().ink.lerp(run.colors[0], 0.3), 0.6 * al), 3.0, 2.0, 0.5)
+			floor_crack(PackedVector2Array([a, b]), 3.0, 2.0, style().ink.lerp(run.colors[0], 0.3), 0.8 * al)
 
 
 ## Three claw rakes tear the air in front of the beast at every hit of the rampage.
@@ -390,5 +387,4 @@ func _jaws(run: Dictionary, al: float) -> void:
 		for k in range(1, 10):
 			var p: Vector2 = inner[k]
 			var fang := w * (0.15 if k == 2 or k == 8 else 0.09)
-			inked(PackedVector2Array([p + Vector2(-w * 0.03, 0), p + Vector2(w * 0.03, 0), p - Vector2(0, sgn * fang)]),
-				Color(st.bone, al * fade), INK_FINE)
+			solid_blade(p, p - Vector2(0, sgn * fang), w * 0.06, st.bone, al * fade)

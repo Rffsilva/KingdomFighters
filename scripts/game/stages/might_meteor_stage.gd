@@ -23,6 +23,11 @@ const WALL_FLAMES := 7
 const WALL_W := 150.0
 ## Scorch marks along the wave's way.
 const SCORCH_EVERY := 40.0
+## The scorch hollow's radius and depth (px).
+const SCORCH_R := 60.0
+const SCORCH_DEPTH := 5.0
+## How far the flail's chain sags (px).
+const CHAIN_SAG := 12.0
 
 
 func after_ticks() -> int:
@@ -58,10 +63,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 func draw_after_floor(run: Dictionary, al: float) -> void:
 	var feet := to_screen(run.pos)
 	var st := style()
-	var scorch := Color(st.ink, 0.5 * al)
-	v.draw_set_transform(feet, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-	v.draw_circle(Vector2.ZERO, 60.0, scorch)
-	v.draw_set_transform(Vector2.ZERO)
+	floor_pit(feet, SCORCH_R, SCORCH_R * ArenaView.Y_SCALE, SCORCH_DEPTH, st.ink, al * 0.8)
 	if run.v == &"hellfire":
 		var s := shot(run)
 		if s.seen:
@@ -70,9 +72,8 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 			var n := int(from.distance_to(to) / SCORCH_EVERY)
 			for k in n:
 				var c := from.lerp(to, (k + 0.5) / maxf(n, 1))
-				v.draw_set_transform(c, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-				v.draw_circle(Vector2.ZERO, 20.0 + 8.0 * noise(k, 3), scorch)
-				v.draw_set_transform(Vector2.ZERO)
+				var sr := 20.0 + 8.0 * noise(k, 3)
+				floor_pit(c, sr, sr * ArenaView.Y_SCALE, SCORCH_DEPTH * 0.6, st.ink, al * 0.8)
 
 
 # --- Meteor Flail ---
@@ -105,17 +106,14 @@ func _orbit(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 		return
 	var foot := ground(feet, Vector2.from_angle(turn) * reach)
 	var ball := foot - Vector2(0, ORBIT_LIFT)
-	shadow(foot, BALL * 0.8, al)
-	band_line(feet - Vector2(0, ArenaView.RIG.shoulder_height), ball, Color(style().stone_light, al), 3.0, 2.0, 0.8)
+	drop_shadow(foot, ORBIT_LIFT, BALL * 1.6, al)
+	chain_line(feet - Vector2(0, ArenaView.RIG.shoulder_height), ball, 7, [style().stone_light, style().stone_light], al, CHAIN_SAG)
 	flame(ball - Vector2(0, BALL * 0.4), BALL * 1.2, fire, al, at)
 	_spiked(ball, BALL * size_of(run), al)
 
 
 func _spiked(c: Vector2, r: float, al: float) -> void:
-	var pts := PackedVector2Array()
-	for k in 16:
-		pts.append(c + Vector2.from_angle(TAU * k / 16.0) * (r * 1.4 if k % 2 == 0 else r * 0.9))
-	inked(pts, Color(style().stone_light.lerp(_fire()[0], 0.35), al), INK)
+	spiked_ball(c, r, 8, style().stone_light.lerp(_fire()[0], 0.35), al)
 
 
 func _meteor_floor(run: Dictionary, feet: Vector2, al: float) -> void:
@@ -150,8 +148,8 @@ func _meteor(run: Dictionary, al: float) -> void:
 	var h := METEOR_FROM * (1.0 - u)
 	var fire := _fire()
 	var sz := size_of(run)
-	shadow(land, METEOR * 0.6 * (0.3 + 0.7 * u), al * (0.3 + 0.7 * u))
 	var c := land - Vector2(-60.0 * (1.0 - u), h + METEOR * 0.5)
+	drop_shadow(land, h + METEOR * 0.5, METEOR * 1.4, al * (0.3 + 0.7 * u))
 	var back := Vector2(-0.35, -1.0).normalized()
 	v.draw_colored_polygon(PackedVector2Array([c + back.orthogonal() * METEOR * 0.7 * sz, c + back * 150.0,
 		c - back.orthogonal() * METEOR * 0.7 * sz]), Color(fire[0], 0.6 * al))

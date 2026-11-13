@@ -76,7 +76,7 @@ func standing(run: Dictionary, al: float) -> void:
 		var seed := k + int(run.seed)
 		stand(fpos, func() -> void:
 			contact_shadow(fpos, 10.0, al * fade)
-			v._draw_flame(fpos, 24.0 + 14.0 * u, colors, al * fade, seed + tick() / 3))
+			flame(fpos, 24.0 + 14.0 * u, colors, al * fade, seed + tick() / 3))
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -99,18 +99,16 @@ func draw_air(run: Dictionary, al: float) -> void:
 			var from := chest(feet)
 			var k := ease_out(w) if s < 0 else 1.0
 			var knee := from.lerp(at, k)
-			band_line(from, knee, Color(colors[0], al * life), 12.0, 4.0, 0.8)
-			v._facet(knee, 11.0, Color(style().ink, al * life))
-			v._facet(knee, 8.0, Color(colors[0].lightened(0.2), al * life))
+			solid_blade(from, knee, 14.0, colors[0], al * life)
+			solid_ball(knee, 10.0, colors[0].lightened(0.2), al * life)
 			if s >= 0:
-				star(at, SHAPE * 0.9 * ease_out(minf(float(s) / 3.0, 1.0)), 8, Color(colors[0], 0.85 * al * life), colors[1], 0.2)
+				spark(at, SHAPE * 0.9 * ease_out(minf(float(s) / 3.0, 1.0)), 8, colors[0], colors[1], al * life, 0.2)
 		&"head":
 			var k2 := ease_out(w) if s < 0 else 1.0
 			var head := chest(feet).lerp(at, k2)
-			v._facet(head, 14.0, Color(style().ink, al * life))
-			v._facet(head, 11.0, Color(colors[0].lightened(0.15), al * life))
+			solid_ball(head, 14.0, colors[0].lightened(0.15), al * life)
 			if s >= 0:
-				star(at + dir * 8.0, SHAPE * 1.1 * ease_out(minf(float(s) / 3.0, 1.0)), 10, Color(colors[1], 0.8 * al * life), colors[0], 0.0)
+				spark(at + dir * 8.0, SHAPE * 1.1 * ease_out(minf(float(s) / 3.0, 1.0)), 10, colors[1], colors[0], al * life, 0.0)
 		&"tiger":
 			var k3 := ease_out(w) if s < 0 else 1.0
 			emblem(&"fist", chest(feet).lerp(at, k3), SHAPE * 1.1, colors, al * life, dir)
@@ -119,12 +117,12 @@ func draw_air(run: Dictionary, al: float) -> void:
 					var o := (n - 1) * 11.0
 					var p0 := at + Vector2(-22.0 * side, -26.0 + o)
 					var p1 := at + Vector2(24.0 * side, 22.0 + o)
-					band_line(p0.lerp(p1, 0.0), p0.lerp(p1, ease_out(minf(float(s) / 3.0, 1.0))), Color(colors[1], al * life), 4.0, 3.0, 0.8)
+					solid_blade(p0, p0.lerp(p1, ease_out(minf(float(s) / 3.0, 1.0))), 7.0, colors[1], al * life)
 		&"flip":
 			var span := w if s < 0 else 1.0
 			var c0 := chest(feet) + Vector2(-side * 10.0, 0)
-			arc(c0, FLIP_R, -PI * 0.15 if side > 0 else PI * 1.15, -PI * 0.15 - PI * 0.95 * span if side > 0 else PI * 1.15 + PI * 0.95 * span,
-				Color(colors[0], 0.9 * al * life), 6.0, 18)
+			blade_arc(c0, FLIP_R, -PI * 0.15 if side > 0 else PI * 1.15, -PI * 0.15 - PI * 0.95 * span if side > 0 else PI * 1.15 + PI * 0.95 * span,
+				10.0, colors[0], 0.9 * al * life, 0.6)
 			var ang := (-PI * 0.15 - PI * 0.95 * span) if side > 0 else (PI * 1.15 + PI * 0.95 * span)
 			emblem(&"foot", c0 + Vector2.from_angle(ang) * FLIP_R, 24.0, colors, al * life, Vector2.from_angle(ang + PI * 0.5 * side))
 		&"dragon":
@@ -140,8 +138,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 			for n in 13:
 				var u := float(n) / 12.0 * rise2
 				pts.append(feet + dir * 10.0 + Vector2(sin(u * 9.0 + tick() * 0.2) * 22.0 * u, -SERPENT_H * u))
-			band_polyline(pts, Color(colors[0], al * life), 12.0, 4.0, 0.8)
-			band_polyline(pts, Color(colors[1], 0.7 * al * life), 4.0, 0.0, 0.0)
+			cast(feet + dir * 10.0, 10.0, SERPENT_H * rise2, al * life)
+			chain_blades(pts, 12.0, colors[0], al * life, true)
 			beast_head(&"dragon", pts[pts.size() - 1] + Vector2(0, -12.0), 16.0, side, 0.5 * rise2, Color(colors[0].lightened(0.1), al * life), colors[1], al * life, -PI * 0.5 * side)
 		&"bash":
 			var k4 := ease_out(w) if s < 0 else 1.0
@@ -158,7 +156,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var a0 := at + Vector2(-34.0 * sx, -34.0)
 				var a1 := at + Vector2(34.0 * sx, 30.0)
 				if su > 0.0:
-					band_line(a0, a0.lerp(a1, ease_out(su)), Color(colors[n % 2], al * life), 6.0, 4.0, 0.8)
+					solid_blade(a0, a0.lerp(a1, ease_out(su)), 9.0, colors[n % 2], al * life)
 			if s < 0:
 				emblem(&"blade", chest(feet) + Vector2(side * 14.0, -34.0 * w), 28.0, colors, al, dir, -PI * 0.3 * side)
 		&"chain":
@@ -168,7 +166,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 			for n in linkn:
 				var u2 := (n + 0.5) / linkn
 				var p := hand.lerp(tipc, u2) + Vector2(0, sin(u2 * PI) * -8.0)
-				v.draw_colored_polygon(ellipse_pts(p, 4.0, 6), Color(style().iron, al * life))
+				solid_ball(p, 4.5, style().iron.lightened(0.2), al * life, false)
 			if s >= 0:
 				emblem(&"flame", tipc, 26.0, colors, al * life)
 		&"cone":

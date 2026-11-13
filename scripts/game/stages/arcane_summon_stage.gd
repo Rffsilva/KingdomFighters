@@ -34,8 +34,18 @@ const MOON_RADIUS := 34.0
 ## The rift: how many jagged points, how deep the jags go.
 const RIFT_POINTS := 14
 const RIFT_JAG := 0.35
-## The book gate: a page's width as a share of the gate radius.
+## The book gate: a page's width as a share of the gate radius, the cover's and a page's thickness (px).
 const BOOK_SHARE := 0.62
+const BOOK_DEPTH := 5.0
+const PAGE_DEPTH := 2.5
+## A grove root's rise off the floor, the night pool's depth, the rift's depth (px).
+const ROOT_RISE := 3.0
+const POOL_DEPTH := 10.0
+const RIFT_DEPTH := 14.0
+## Standing pieces: a tree's crown layers, the lantern box, the shelf's depth.
+const TREE_TIERS := 3
+const LAMP_SIZE := 16.0
+const SHELF_DEPTH := 16.0
 
 
 func after_ticks() -> int:
@@ -109,37 +119,40 @@ func _floor(run: Dictionary, al: float) -> void:
 		light_pool(c, _radius(run) * 1.3, Color(style().bone), al)
 	match gate:
 		&"circle":
-			v._draw_rune(c, r, colors, al, tick())
-			var pts := PackedVector2Array()
-			for k in 5:
-				pts.append(Vector2.from_angle(-PI * 0.5 + TAU * (k * 2 % 5) / 5.0 + tick() * 0.01) * r * 0.95)
-			var star := floor_poly(c, pts)
-			star.append(star[0])
-			band_polyline(star, Color(colors[0], al), 3.0)
+			seal_circle(c, r, colors, al, tick(), 0, 5)
 		&"book":
-			floor_arc(c, r, 0.0, TAU, Color(colors[0], al), 3.0)
-			# The book lies open on the floor, its pages squashed with it.
+			seal_circle(c, r, colors, al, tick(), 0, 0)
+			# The book lies open on the plate: a cover slab, two page slabs with an edge, text on them.
 			var w := r * BOOK_SHARE
+			var cover := style().ink.lerp(colors[0], 0.7)
+			var rim := PackedVector2Array([Vector2(-w - 6, -w * 0.9 - 6), Vector2(w + 6, -w * 0.9 - 6), Vector2(w + 6, w * 0.9 + 6),
+				Vector2(-w - 6, w * 0.9 + 6)])
+			thick(floor_poly(c - Vector2(0, SEAL_PLATE), rim), Vector2(0, BOOK_DEPTH), cover, al)
 			for side: float in [-1.0, 1.0]:
-				var pg := floor_poly(c, PackedVector2Array([Vector2(0, -w * 0.8), Vector2(side * w, -w * 0.9),
-					Vector2(side * w, w * 0.8), Vector2(0, w * 0.9)]))
-				inked(pg, Color(style().bone, al), 3.0)
+				var top := c - Vector2(0, SEAL_PLATE + BOOK_DEPTH)
+				var pg := floor_poly(top, PackedVector2Array([Vector2(side * 2.0, -w * 0.8), Vector2(side * w, -w * 0.9),
+					Vector2(side * w, w * 0.8), Vector2(side * 2.0, w * 0.9)]))
+				thick(pg, Vector2(0, PAGE_DEPTH), style().bone if side < 0.0 else style().bone.lerp(shade_tone(style().bone), 0.4), al, 2.0)
 				for n in 4:
 					var y := -w * 0.55 + w * 0.36 * n
-					band_line(ground(c, Vector2(side * w * 0.15, y)), ground(c, Vector2(side * w * 0.8, y - 4.0)),
+					band_line(ground(top, Vector2(side * w * 0.15, y)), ground(top, Vector2(side * w * 0.8, y - 4.0)),
 						Color(colors[0], al), 2.0, 1.0, 0.4)
 		&"grove":
-			floor_arc(c, r, 0.0, TAU, Color(colors[0], al), 4.0)
+			solid_ring(c, r, 5.0, Color(colors[0], 1.0), al)
 			for k in 7:
 				var d := Vector2.from_angle(TAU * k / 7.0 + 0.3)
 				var root := PackedVector2Array([ground(c, d * r * 0.2), ground(c, d.rotated(0.25) * r * 0.6),
 					ground(c, d.rotated(-0.1) * r * 1.05)])
-				band_polyline(root, Color(colors[1], al), 3.0)
+				# A root: a raised cord with its shadow under it and a lit top.
+				v.draw_polyline(root, Color(style().ink, 0.5 * al), 6.0)
+				var up := PackedVector2Array()
+				for q in root:
+					up.append(q - Vector2(0, ROOT_RISE))
+				band_polyline(up, Color(style().ink.lerp(colors[1], 0.55), al), 4.0)
+				v.draw_polyline(up, Color(lit_tone(colors[1]), 0.7 * al), 1.5)
 		&"night":
-			v.draw_set_transform(c, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-			v.draw_circle(Vector2.ZERO, r, Color(style().void_color, 0.75 * al))
-			v.draw_set_transform(Vector2.ZERO)
-			floor_arc(c, r, 0.0, TAU, Color(colors[0], al), 3.0)
+			floor_pit(c, r, r * ArenaView.Y_SCALE, POOL_DEPTH, style().void_color.lerp(colors[0], 0.25), al)
+			solid_ring(c, r, 4.0, Color(colors[0], 1.0), al)
 			floor_arc(c, r * 0.7, tick() * 0.02, tick() * 0.02 + PI * 1.2, Color(colors[1], 0.7 * al), 1.5, 2.0)
 		&"rift":
 			var pts := PackedVector2Array()
@@ -148,7 +161,13 @@ func _floor(run: Dictionary, al: float) -> void:
 				var jag := 1.0 - RIFT_JAG * noise(int(run.seed) + k, 9) * float(k % 2)
 				pts.append(Vector2.from_angle(ang) * r * jag * Vector2(1.0, 0.6))
 			var rift := floor_poly(c, pts)
-			inked(rift, Color(style().void_color, 0.9 * al), 4.0)
+			# A cut in the stone: a lit wall on the far side, the void below it, a bright lip.
+			inked(rift, Color(style().ink.lerp(colors[0], 0.55), al), 4.0)
+			var low := PackedVector2Array()
+			for q in rift:
+				low.append(q + Vector2(0, RIFT_DEPTH))
+			for part in Geometry2D.intersect_polygons(rift, low):
+				v.draw_colored_polygon(part, Color(style().void_color, 0.95 * al))
 			var lip := rift.duplicate()
 			lip.append(rift[0])
 			v.draw_polyline(lip, Color(colors[0], al), 2.5)
@@ -176,11 +195,12 @@ func _standing(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 					if behind(foot, feet) != back:
 						continue
 					var h := TREE_HEIGHT * o * (0.8 + 0.4 * noise(k, 21))
-					shadow(foot, 16.0, al)
-					band_line(foot, foot - Vector2(0, h * 0.55), Color(ink.lerp(colors[0], 0.3), al), 7.0)
-					var crown := PackedVector2Array([foot - Vector2(0, h), foot + Vector2(h * 0.24, -h * 0.4),
-						foot + Vector2(-h * 0.24, -h * 0.4)])
-					inked(crown, Color(ink.lerp(colors[0], 0.5), 0.95 * al), 3.0)
+					cast(foot, h * 0.3, h, al)
+					solid_post(foot, h * 0.5, 9.0, Color(ink.lerp(colors[0], 0.3), 1.0), al)
+					for tier in TREE_TIERS:
+						var tf := float(tier) / TREE_TIERS
+						solid_cone(foot - Vector2(0, h * (0.25 + 0.25 * tf)), h * (0.5 - 0.12 * tf), h * (0.5 - 0.14 * tf),
+							Color(ink.lerp(colors[0], 0.5 + 0.1 * tf), 1.0), al)
 			&"lanterns":
 				for k in LANTERNS:
 					var d := Vector2.from_angle(TAU * (k + 0.25) / LANTERNS)
@@ -188,13 +208,11 @@ func _standing(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 					if behind(foot, feet) != back:
 						continue
 					var h := LANTERN_HEIGHT * o
-					shadow(foot, 10.0, al)
-					band_line(foot, foot - Vector2(0, h), Color(ink.lerp(colors[0], 0.35), al), 4.0)
+					cast(foot, 8.0, h + LAMP_SIZE, al)
+					solid_post(foot, h, 5.0, Color(ink.lerp(colors[0], 0.35), 1.0), al)
 					var top := foot - Vector2(0, h)
-					var lamp := PackedVector2Array([top + Vector2(-9, 0), top + Vector2(9, 0), top + Vector2(7, 18),
-						top + Vector2(-7, 18)])
-					facet(top + Vector2(0, 9), 16.0, Color(colors[0], 0.3 * al))
-					inked(lamp, Color(colors[1], al), 2.5)
+					facet(top - Vector2(0, LAMP_SIZE * 0.5), LAMP_SIZE * 1.6, Color(colors[0], 0.3 * al))
+					solid_box(top, LAMP_SIZE, LAMP_SIZE, LAMP_SIZE, Color(colors[1], 1.0), al)
 			&"shelves":
 				# Two bookcases stand behind the gate, left and right.
 				for side: float in [-1.0, 1.0]:
@@ -202,39 +220,35 @@ func _standing(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 					if behind(foot, feet) != back:
 						continue
 					var h := SHELF_HEIGHT * o
-					shadow(foot, SHELF_WIDTH * 0.8, al)
-					var box := PackedVector2Array([foot + Vector2(-SHELF_WIDTH * 0.5, 0), foot + Vector2(SHELF_WIDTH * 0.5, 0),
-						foot + Vector2(SHELF_WIDTH * 0.5, -h), foot + Vector2(-SHELF_WIDTH * 0.5, -h)])
-					inked(box, Color(ink.lerp(colors[0], 0.35), al), 3.0)
+					cast(foot, SHELF_WIDTH * 0.8, h, al)
+					solid_box(foot, SHELF_WIDTH, SHELF_DEPTH, h, ink.lerp(colors[0], 0.35), al)
+					var face := foot + Vector2(0, SHELF_DEPTH * ArenaView.Y_SCALE * 0.5)
 					for n in 4:
 						var y := -h * (0.2 + 0.22 * n)
-						v.draw_line(foot + Vector2(-SHELF_WIDTH * 0.42, y), foot + Vector2(SHELF_WIDTH * 0.42, y),
+						v.draw_line(face + Vector2(-SHELF_WIDTH * 0.42, y), face + Vector2(SHELF_WIDTH * 0.42, y),
 							Color(colors[1], al), 2.0)
 						for b in 4:
 							var x := -SHELF_WIDTH * 0.36 + SHELF_WIDTH * 0.24 * b
-							v.draw_line(foot + Vector2(x, y), foot + Vector2(x, y - h * 0.16), Color(colors[0], al), 4.0)
+							v.draw_line(face + Vector2(x, y), face + Vector2(x, y - h * 0.16), Color(colors[0], al), 4.0)
 			&"perch", &"bench":
 				var foot := ground(c, Vector2(0, -r * 0.35))
 				if behind(foot, feet) != back:
 					continue
 				var h := RISE_HEIGHT * o
 				var w := r * 1.1
-				shadow(foot, w * 0.6, al)
+				cast(foot, w * 0.6, h, al)
 				if StringName(extra) == &"bench":
 					# The judge's bench: a raised desk, and a gavel standing on it.
-					var desk := PackedVector2Array([foot + Vector2(-w * 0.5, 0), foot + Vector2(w * 0.5, 0),
-						foot + Vector2(w * 0.5, -h * 0.75), foot + Vector2(-w * 0.5, -h * 0.75)])
-					inked(desk, Color(ink.lerp(colors[0], 0.4), al), 3.0)
-					v.draw_line(foot + Vector2(-w * 0.45, -h * 0.6), foot + Vector2(w * 0.45, -h * 0.6), Color(colors[1], al), 2.0)
+					solid_box(foot, w, w * 0.3, h * 0.75, ink.lerp(colors[0], 0.4), al)
+					v.draw_line(foot + Vector2(-w * 0.45, -h * 0.5), foot + Vector2(w * 0.45, -h * 0.5), Color(colors[1], al), 2.0)
 					var g := foot + Vector2(w * 0.32, -h * 0.75)
-					band_line(g, g + Vector2(-14, -26), Color(colors[1], al), 4.0)
-					inked(PackedVector2Array([g + Vector2(-26, -34), g + Vector2(-6, -18), g + Vector2(-1, -24),
-						g + Vector2(-21, -40)]), Color(colors[0], al), 2.5)
+					solid_post(g, 26.0, 4.0, Color(colors[1], 1.0), al)
+					solid_box(g - Vector2(0, 26.0), 18.0, 8.0, 10.0, Color(colors[0], 1.0), al, 0.5)
 				else:
 					# The perch: a forked branch on two posts.
 					for side: float in [-1.0, 1.0]:
-						band_line(foot + Vector2(side * w * 0.4, 0), foot + Vector2(side * w * 0.4, -h), Color(ink.lerp(colors[0], 0.4), al), 5.0)
-					band_line(foot + Vector2(-w * 0.55, -h), foot + Vector2(w * 0.55, -h - 6.0), Color(ink.lerp(colors[0], 0.5), al), 7.0)
+						solid_post(foot + Vector2(side * w * 0.4, 0), h, 6.0, ink.lerp(colors[0], 0.4), al)
+					solid_blade(foot + Vector2(-w * 0.55, -h), foot + Vector2(w * 0.55, -h - 6.0), 8.0, ink.lerp(colors[0], 0.5), al)
 
 
 func _moon(run: Dictionary, al: float) -> void:
@@ -244,10 +258,10 @@ func _moon(run: Dictionary, al: float) -> void:
 	var o := _open(run)
 	var spot := c - Vector2(0, MOON_HEIGHT)
 	var r := MOON_RADIUS * (0.6 + 0.4 * o)
+	drop_shadow(c, MOON_HEIGHT, r * 1.2, al)
 	facet(spot, r * 1.6, Color(style().bone, 0.18 * al))
-	v.draw_circle(spot, r + 3.0, Color(style().ink, 0.8 * al))
-	v.draw_circle(spot, r, Color(style().bone, al))
-	v.draw_circle(spot + Vector2(r * 0.35, -r * 0.1), r * 0.25, Color(style().grace_pale.darkened(0.15), al))
+	solid_ball(spot, r, style().bone, al)
+	solid_ball(spot + Vector2(r * 0.35, -r * 0.1), r * 0.25, style().grace_pale.darkened(0.15), al, false)
 
 
 # --- The beasts ---
@@ -282,7 +296,7 @@ func _beasts(run: Dictionary, al: float) -> void:
 		var height := (RISE_HEIGHT + size) * (1.0 - u) + LEAP_ARC * sin(PI * u)
 		var face := 1.0 if to.x >= foot.x else -1.0
 		stand(ground_pt, func():
-			shadow(ground_pt, size * 0.7 * (1.0 - 0.4 * u), al)
+			drop_shadow(ground_pt, height, size * 0.9 * (1.0 - 0.4 * u), al)
 			beast(kind, ground_pt - Vector2(0, height), size * (1.0 - 0.45 * u), face, colors, al * (1.0 - u * u),
 				-0.3 * face * sin(PI * u)))
 		if since_loose == 0 and k == 0:

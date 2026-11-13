@@ -12,6 +12,7 @@ const LOCK_PX := 260.0
 const AHEAD_PX := 80.0
 ## The ink sphere of the demon's storm (px), strike flashes alive at once, a flash's length.
 const SPHERE := 96.0
+const SPHERE_CORE := 0.6
 const FLASHES := 5
 const FLASH := 70.0
 ## The heaven glyph: its size (px) and height over the feet.
@@ -102,18 +103,11 @@ func _ribbon(run: Dictionary, feet: Vector2, al: float) -> void:
 	var g := grand(run)
 	var along := (feet - from).normalized()
 	var side := along.orthogonal()
-	var pts := PackedVector2Array()
-	var back := PackedVector2Array()
-	for n in 9:
+	for n in 8:
 		var u := float(n) / 8.0
-		var w := RIBBON_W * g * u * (0.8 + 0.2 * sin(tick() * 0.5 + n))
-		var c := from.lerp(feet, u)
-		pts.append(c + side * w)
-		back.append(c - side * w)
-	back.reverse()
-	pts.append_array(back)
-	v._inked(pts, Color(style().ink, 0.85 * al), 2.0)
-	band_line(from.lerp(feet, 0.3), feet, Color(colors[0], 0.7 * al), 3.0, 0.0, 0.0)
+		var w := RIBBON_W * g * (u + 0.125) * 2.0 * (0.8 + 0.2 * sin(tick() * 0.5 + n))
+		solid_blade(from.lerp(feet, u), from.lerp(feet, u + 0.125), w, Color(colors[0], 0.85), al)
+	var _unused := along + side
 
 
 func _demon(run: Dictionary, feet: Vector2, al: float) -> void:
@@ -124,18 +118,18 @@ func _demon(run: Dictionary, feet: Vector2, al: float) -> void:
 		# The ink sphere: the foe and the demon vanish in it; strikes flash inside.
 		var c := chest(feet) + screen_dir(int(run.facing)) * 14.0
 		var grow := ease_out(clampf(float(int(run.at) + 1) / 5.0, 0.0, 1.0))
-		var orb := PackedVector2Array()
-		for n in 24:
-			orb.append(c + Vector2.from_angle(TAU * n / 24.0) * SPHERE * g * grow)
-		v.draw_colored_polygon(orb, Color(style().ink, 0.92 * al))
-		orb.append(orb[0])
-		v.draw_polyline(orb, Color(colors[0], 0.9 * al), 5.0)
+		var rr := SPHERE * g * grow
+		drop_shadow(Vector2(c.x, feet.y), maxf(feet.y - c.y, 1.0), rr * 1.2, al * 0.8)
+		solid_ball(c, rr * SPHERE_CORE, colors[0].darkened(0.7), al)
+		solid_shell(c, rr, rr, colors[0].lerp(style().ink, 0.3), al)
+		solid_loop(c, rr * 1.25, rr * 0.4, tick() * 0.1, 4.0, colors[0], al, RING_PART_FAR)
 		for k in FLASHES:
 			var n := tick() / 2 + k * 7
 			var ang := TAU * noise(n, int(run.seed))
 			var mid := c + Vector2.from_angle(TAU * noise(n, 3)) * SPHERE * g * 0.45 * noise(n, 5)
 			var half := Vector2.from_angle(ang) * FLASH * g * 0.5
-			band_line(mid - half, mid + half, Color(colors[k % 2], al), 4.0, 2.0, 0.6)
+			solid_blade(mid - half, mid + half, 6.0, colors[k % 2], al)
+		solid_loop(c, SPHERE * g * grow * 1.25, SPHERE * g * grow * 0.4, tick() * 0.1, 4.0, colors[0], al, RING_PART_NEAR)
 		return
 	if p == &"finisher" or int(run.ended) >= 0:
 		# The sphere bursts into shards; the heaven glyph stands over the fallen.
@@ -144,9 +138,7 @@ func _demon(run: Dictionary, feet: Vector2, al: float) -> void:
 		var u := clampf(float(since) / 10.0, 0.0, 1.0)
 		if u < 1.0:
 			shards(feet, SPHERE * 0.7 * g, [style().ink, colors[0]], u, al, 8, 2.2, 40.0, 0.35)
-		var top := feet - Vector2(0, GLYPH_HEIGHT * g)
-		shadow(feet, GLYPH * 0.4 * g, al * clampf(float(since - 2) / 4.0, 0.0, 1.0))
-		_glyph(top, GLYPH * g, colors, al * clampf(float(since - 2) / 4.0, 0.0, 1.0))
+		_glyph(feet, GLYPH * g * 1.3, colors, al * clampf(float(since - 2) / 4.0, 0.0, 1.0))
 
 
 ## The heaven glyph in brush strokes: two bars, then a figure striding below them.
@@ -157,15 +149,11 @@ func _glyph(c: Vector2, size: float, colors: Array, al: float) -> void:
 	var strokes := [[Vector2(-0.3, -0.42), Vector2(0.3, -0.45)], [Vector2(-0.45, -0.12), Vector2(0.45, -0.15)],
 		[Vector2(0.0, -0.55), Vector2(-0.05, -0.1)], [Vector2(-0.05, -0.12), Vector2(-0.5, 0.48)],
 		[Vector2(0.0, -0.08), Vector2(0.5, 0.45)]]
+	# Laid on the floor under the fallen: each stroke a glowing groove cut into it.
 	for s in strokes:
-		var a2: Vector2 = c + (s[0] as Vector2) * size
-		var b2: Vector2 = c + (s[1] as Vector2) * size
-		v.draw_line(a2, b2, Color(style().ink, 0.9 * al), w + 6.0)
-	for s in strokes:
-		var a2: Vector2 = c + (s[0] as Vector2) * size
-		var b2: Vector2 = c + (s[1] as Vector2) * size
-		v.draw_line(a2, b2, Color(colors[0], al), w)
-		v._facet(b2, w * 0.45, Color(colors[1], al))
+		var a2: Vector2 = c + Vector2((s[0] as Vector2).x, (s[0] as Vector2).y * ArenaView.Y_SCALE) * size
+		var b2: Vector2 = c + Vector2((s[1] as Vector2).x, (s[1] as Vector2).y * ArenaView.Y_SCALE) * size
+		floor_crack(PackedVector2Array([a2, b2]), w, 3.0, colors[0], al, 0.7)
 
 
 # --- The swing (Giant Swing) ---
@@ -182,11 +170,9 @@ func _orbit(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 		var out := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE).normalized()
 		var fade := al * (1.0 - float(k) / GHOSTS)
 		# A flung body: a capsule lying out along the orbit, a head at its end.
-		var side := out.orthogonal() * 11.0 * g
-		v._inked(PackedVector2Array([c - out * 10.0 * g + side, c + out * 30.0 * g + side * 0.8,
-			c + out * 30.0 * g - side * 0.8, c - out * 10.0 * g - side]), Color(colors[0], 0.8 * fade), 2.5)
-		v._facet(c + out * 40.0 * g, 10.0 * g, Color(style().ink, 0.8 * fade))
-		v._facet(c + out * 40.0 * g, 7.0 * g, Color(colors[1], fade))
+		drop_shadow(Vector2(c.x, feet.y), ORBIT_HEIGHT * g, 22.0 * g, fade * 0.7)
+		solid_blade(c - out * 10.0 * g, c + out * 32.0 * g, 24.0 * g, colors[0], fade)
+		solid_ball(c + out * 40.0 * g, 9.0 * g, colors[1], fade)
 
 
 func _swing(run: Dictionary, feet: Vector2, al: float) -> void:
@@ -205,8 +191,8 @@ func _swing(run: Dictionary, feet: Vector2, al: float) -> void:
 		# The hurl: a streak flying off the way the caster faces.
 		var u := float(since) / 18.0
 		var c := chest(feet)
-		band_line(c + dir * HURL * g * u * 0.4, c + dir * HURL * g * ease_out(u), Color(colors[0], al * (1.0 - u)), 10.0)
-		band_line(c + dir * HURL * g * u * 0.5, c + dir * HURL * g * ease_out(u), Color(colors[1], al * (1.0 - u)), 3.0, 0.0)
+		solid_blade(c + dir * HURL * g * u * 0.4, c + dir * HURL * g * ease_out(u), 14.0, colors[0], al * (1.0 - u))
+		solid_blade(c + dir * HURL * g * u * 0.5, c + dir * HURL * g * ease_out(u), 4.0, colors[1], al * (1.0 - u))
 
 
 # --- The finale (One-Inch Finale) ---
@@ -224,7 +210,7 @@ func _finale(run: Dictionary, feet: Vector2, al: float) -> void:
 			var uu := fmod(u * 1.6 + float(n) / KI_LINES, 1.0)
 			var p0 := hand + Vector2.from_angle(ang) * KI_FROM * g * (1.0 - uu)
 			band_line(p0, p0 - Vector2.from_angle(ang) * 26.0, Color(colors[0], al * uu), 3.0, 2.0, 0.6)
-		v._facet(hand, 6.0 + 10.0 * u * g, Color(colors[1], al))
+		solid_ball(hand, 6.0 + 10.0 * u * g, colors[1], al, false)
 		return
 	var since := since_active(run) if int(run.ended) < 0 else a.active + a.recovery + since_end(run)
 	var u := clampf(float(since + 1) / 22.0, 0.0, 1.0)
@@ -236,11 +222,8 @@ func _finale(run: Dictionary, feet: Vector2, al: float) -> void:
 	for k in LAUNCH_RINGS:
 		var d := LAUNCH * g * ease_out(u) * (k + 1) / LAUNCH_RINGS
 		var c := hand + dir * d
-		v.draw_set_transform(c, dir.angle(), Vector2(0.3, 1.0))
 		var r := 60.0 * g * (1.0 - 0.12 * k)
-		v._arc(Vector2.ZERO, r, 0.0, TAU, 16, Color(style().ink, 0.7 * fade), 10.0)
-		v._arc(Vector2.ZERO, r, 0.0, TAU, 16, Color(colors[k % 2], fade), 5.0)
-		v.draw_set_transform(Vector2.ZERO)
+		solid_loop(c, r * 0.3, r, dir.angle(), 5.0, colors[k % 2], fade)
 	if since == 0:
 		light(hand + dir * 60.0, 200.0 * g, colors[0])
 
@@ -252,14 +235,10 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	match mode(run):
 		&"demon":
 			# An ink splash where the storm was.
-			var pts := PackedVector2Array()
-			for n in 14:
-				var r := SPHERE * 0.7 * g * (0.7 + 0.5 * noise(n, int(run.seed)))
-				pts.append(ground(feet, Vector2.from_angle(TAU * n / 14.0) * r))
-			v.draw_colored_polygon(pts, Color(style().ink, 0.5 * al))
+			floor_pit(feet, SPHERE * 0.7 * g, SPHERE * 0.7 * g * ArenaView.Y_SCALE, 4.0, style().ink, 0.8 * al)
 		&"finale":
 			var dir := screen_dir(int(run.facing))
-			band_line(feet + dir * 30.0, feet + dir * LAUNCH * g, Color(style().ink, 0.35 * al), 10.0 * g, 0.0, 0.0)
+			floor_crack(PackedVector2Array([feet + dir * 30.0, feet + dir * LAUNCH * g]), 10.0 * g, 3.0, style().ink, 0.7 * al, 0.0)
 			cracks(feet + dir * 40.0, 60.0 * g, 6, int(run.seed), (colors[0] as Color).darkened(0.5), al * 0.6)
 		_:
 			floor_ring(feet, ORBIT * g * 1.3, Color(colors[0].darkened(0.4), 0.5 * al), 3.0)

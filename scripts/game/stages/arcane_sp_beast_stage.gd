@@ -49,11 +49,15 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var from := feet + Vector2((float(k) - (kinds.size() - 1) * 0.5) * size * 1.3, -SP_CHEST)
 		if since < 0:
 			var u := clampf(float(run_tick(run)) / maxf(float((run.action as ActionData).startup), 1.0), 0.0, 1.0)
+			drop_shadow(Vector2(from.x, feet.y), SP_CHEST + size, size * 0.9 * u, al * u)
 			beast(kind, from + Vector2(0, (1.0 - u) * 20.0), size * u, 1.0, run.colors, al * u)
 		elif k < live_p.size() and since < RISE_TICKS + LEAP_TICKS:
 			var to: Vector2 = to_screen(live_p[k].pos) - Vector2(0, AURA_LIFT)
 			var u2 := clampf(float(since) / (RISE_TICKS + LEAP_TICKS), 0.0, 1.0)
-			beast(kind, from.lerp(to, ease_out(u2)) - Vector2(0, sin(u2 * PI) * 22.0), size * (1.0 - 0.4 * u2), 1.0, run.colors, al * (1.0 - u2))
+			var gp := Vector2(from.x, feet.y).lerp(to + Vector2(0, AURA_LIFT), ease_out(u2))
+			var up := from.lerp(to, ease_out(u2)) - Vector2(0, sin(u2 * PI) * 22.0)
+			drop_shadow(gp, gp.y - up.y, size * 0.9 * (1.0 - 0.4 * u2), al * (1.0 - u2))
+			beast(kind, up, size * (1.0 - 0.4 * u2), 1.0, run.colors, al * (1.0 - u2))
 	for k in live_p.size():
 		_aura(run, to_screen(live_p[k].pos), k, al)
 
@@ -71,14 +75,13 @@ func _aura(run: Dictionary, foot: Vector2, k: int, al: float) -> void:
 			&"ember":
 				sp_motif(&"mote", at, 4.0, Vector2.UP, run.colors, al, t, n)
 			&"shadow":
-				facet(at, 5.0, Color(style().ink, 0.7 * al))
-				facet(at, 2.5, Color(run.colors[0], al))
+				solid_ball(at, 5.0, Color(style().ink.lerp(run.colors[0], 0.3), 1.0), al)
 			&"storm":
 				bolt(at, at + Vector2(noise(n, t / 4) - 0.5, -0.8) * 16.0, Color(run.colors[1], al), 2.0, n + t / 3)
 			&"moss":
 				sp_motif(&"leaf", at, 4.0, Vector2.UP, run.colors, al, t, n)
 			&"wisp":
-				facet(at, 5.0, Color(run.colors[0], 0.5 * al))
-				facet(at, 2.5, Color(run.colors[1], al))
+				solid_ball(at, 5.0, Color(run.colors[0], 1.0), al * 0.7)
+				solid_ball(at, 2.5, Color(run.colors[1], 1.0), al, false)
 			&"star":
-				star(at, 4.5, 4, Color(run.colors[0], al), Color(run.colors[1], al), t * 0.1, 2.0)
+				star_solid(at, 4.5, 4, t * 0.1, run.colors, al)

@@ -140,14 +140,16 @@ func _wings(run: Dictionary, al: float) -> void:
 	var age := since_peak(run)
 	if age >= 0:
 		open *= clampf(1.0 - float(age) / 12.0, 0.0, 1.0)
+	var dir := screen_dir(int(run.facing))
 	var beat := BEAT * sin(run_tick(run) * 0.6) if age < 0 and run_tick(run) > UNFURL_TICKS else 0.0
 	if _form(run) == &"angel":
 		for side in [-1.0, 1.0]:
-			wing(root, side, ANGEL_SPAN, open, beat, colors, al)
+			wing(root, side, ANGEL_SPAN, open, beat, colors, al, WING_FEATHERS, dir)
 	else:
 		var lifts := [0.9, 0.0, -0.9]
 		for p in 3:
 			for side in [-1.0, 1.0]:
 				wing(root + Vector2(0, 8.0 * (p - 1)), side, SERAPH_SPAN * (1.0 if p == 1 else 0.8), open, float(lifts[p]) + beat,
-					colors, al, 5)
+					colors, al, 5, dir)
 		halo(root - Vector2(0, 34), 16.0, colors, al * open)
+	drop_shadow(feet, ArenaView.RIG.shoulder_height, ANGEL_SPAN * 0.5, al * open * 0.6)

@@ -18,6 +18,10 @@ const SWORD_SPIN := 0.42
 ## The sand spiral behind the titan: arcs laid along the path and their size.
 const SAND_ARCS := 7
 const SAND_R := 34.0
+## An arc's sweep (radians), width and depth.
+const SAND_SWEEP := 4.2
+const SAND_W := 8.0
+const SAND_DEPTH := 3.0
 ## The quake: crater ticks, slabs flung.
 const QUAKE_TICKS := 18
 const QUAKE_SLABS := 10
@@ -70,12 +74,17 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	var n := SAND_ARCS if run.v != &"whirlwind" else 3
 	for k in n:
 		var c := origin + span * (k + 0.5) / n
-		v.draw_set_transform(c, k * 1.3, Vector2(1.0, ArenaView.Y_SCALE))
-		v._arc(Vector2.ZERO, SAND_R, 0.0, 4.2, 14, Color(style().ink, 0.4 * al), 7.0)
-		v._arc(Vector2.ZERO, SAND_R, 0.0, 4.2, 14, Color(sand, 0.6 * al), 3.0)
-		v.draw_set_transform(Vector2.ZERO)
+		_sand_arc(c, k * 1.3, sand, al * 0.7)
 	if run.v == &"titan":
 		ring(feet, maxf(float(run.reach), 100.0) * 0.9, [style().ink, sand], al * 0.6, 6.0)
+
+
+## One arc of the sand spiral, turned `rot`, scored into the floor (a crack with a lit lip).
+func _sand_arc(c: Vector2, rot: float, sand: Color, al: float) -> void:
+	var pts := PackedVector2Array()
+	for n in 11:
+		pts.append(ground(c, Vector2.from_angle(rot + SAND_SWEEP * n / 10.0) * SAND_R))
+	floor_crack(pts, SAND_W, SAND_DEPTH, sand, al, 0.0)
 
 
 # --- Titan of the Arena ---
@@ -110,10 +119,7 @@ func _path_spiral(run: Dictionary, feet: Vector2, al: float) -> void:
 	var n := SAND_ARCS
 	for k in n:
 		var c := origin + span * (k + 0.5) / n
-		v.draw_set_transform(c, k * 1.3 - tick() * 0.1, Vector2(1.0, ArenaView.Y_SCALE))
-		v._arc(Vector2.ZERO, SAND_R, 0.0, 4.2, 14, Color(style().ink, 0.5 * al), 8.0)
-		v._arc(Vector2.ZERO, SAND_R, 0.0, 4.2, 14, Color(sand, al), 4.0)
-		v.draw_set_transform(Vector2.ZERO)
+		_sand_arc(c, k * 1.3 - tick() * 0.1, sand, al)
 
 
 ## The windmill of greatswords: the ones whose tip lies behind the caster under it, the rest over it.
@@ -163,12 +169,7 @@ func _cone(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 		var c := feet - Vector2(0, CONE_H * u * grow)
 		var turn := float(at) * CONE_SPIN * (1.0 + 0.3 * k)
 		var w := 7.0 - 3.0 * u
-		for h in halves(0.0, TAU, not back):
-			v.draw_set_transform(c, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-			v._arc(Vector2.ZERO, r, h[0], h[1], 24, Color(style().ink, 0.75 * al * out), w + 4.0)
-			v._arc(Vector2.ZERO, r, h[0], h[1], 24, Color(colors[0], al * out), w)
-			v._arc(Vector2.ZERO, r, h[0], h[1], 24, Color(colors[1], 0.7 * al * out), maxf(1.5, w * 0.35))
-			v.draw_set_transform(Vector2.ZERO)
+		solid_loop(c, r, r * ArenaView.Y_SCALE, 0.0, w, colors[0], al * out, RING_PART_FAR if back else RING_PART_NEAR)
 		# Blade ticks riding the ring.
 		for b in RING_BLADES:
 			var ang := turn + TAU * b / RING_BLADES
@@ -176,7 +177,7 @@ func _cone(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 				continue
 			var p := c + Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE) * r
 			var tang := Vector2(-sin(ang), cos(ang) * ArenaView.Y_SCALE).normalized()
-			inked(lune(p, 16.0 - 5.0 * u, tang, 0.35), Color(style().bone.lerp(colors[0], 0.3), al * out), INK_FINE)
+			thick(lune(p, 16.0 - 5.0 * u, tang, 0.35), side_vec(4.0), style().bone.lerp(colors[0], 0.3), al * out, INK_FINE)
 
 
 # --- Whirlwind ---
@@ -214,8 +215,8 @@ func _whirl(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 		if (sin(ang) >= 0.0) == back:
 			continue
 		var foot := ground(feet, Vector2.from_angle(ang) * WHIRL_R * grow)
-		shadow(foot, 10.0, al * out)
+		drop_shadow(foot, ArenaView.RIG.hip_height + 8.0, 22.0, al * out)
 		var p := foot - Vector2(0, ArenaView.RIG.hip_height + 8.0)
 		var tang := Vector2(-sin(ang), cos(ang) * ArenaView.Y_SCALE).normalized()
-		axe(p, -Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE).normalized().rotated(0.3), AXE * size_of(run), colors, al * out)
+		axe(p, -Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE).normalized().rotated(0.3), AXE * size_of(run), colors, al * out, turn * 2.0 + k)
 		v.draw_line(p, p - tang * 40.0, Color(colors[1], 0.5 * al * out), 3.0)

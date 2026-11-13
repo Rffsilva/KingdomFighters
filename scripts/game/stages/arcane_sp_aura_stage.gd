@@ -38,7 +38,7 @@ func _u(run: Dictionary) -> float:
 func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
 	var u := _u(run)
 	var fade := al * (1.0 - u * u)
-	floor_arc(feet, RING_R * (0.5 + 0.5 * ease_out(u)), 0.0, TAU, Color(run.colors[0], fade), 4.0)
+	solid_ring(feet, RING_R * (0.5 + 0.5 * ease_out(u)), 5.0, Color(run.colors[0], 1.0), fade)
 	floor_arc(feet, RING_R * 0.5, u * TAU, u * TAU + PI, Color(run.colors[1], fade), 2.0, 2.0)
 
 
@@ -49,14 +49,15 @@ func draw_air(run: Dictionary, al: float) -> void:
 	if _kind(run) == &"grimoire":
 		var c := feet + Vector2(BOOK_SIDE, -BOOK_LIFT * ease_out(u * 2.0))
 		light_pool(feet, BOOK_W, run.colors[0], fade)
+		drop_shadow(Vector2(c.x, feet.y), BOOK_LIFT * ease_out(u * 2.0), BOOK_W, fade)
 		book(c, BOOK_W, clampf(u * 3.0, 0.1, 1.0), run.colors, fade, 4)
 		for k in RUNES:
 			var ang := TAU * k / RUNES + u * 5.0
-			glyph(c + Vector2(cos(ang) * BOOK_W * 1.3, -BOOK_W - 4.0 + sin(ang) * 5.0), 16.0, int(run.seed) + k, Color(run.colors[1], fade), fade)
+			rune_tablet(c + Vector2(cos(ang) * BOOK_W * 1.3, -BOOK_W - 4.0 + sin(ang) * 5.0), 12.0, int(run.seed) + k, Color(run.colors[1], 1.0), fade, ang)
 	else:
 		var chest := feet - Vector2(0, SP_CHEST)
 		for k in count(CRYSTALS):
 			var from := ground(feet, Vector2.from_angle(TAU * k / CRYSTALS) * RING_R * 1.4)
 			var at := from.lerp(chest, ease_in(clampf(u * 1.6, 0.0, 1.0)))
 			sp_motif(&"shard", at, 6.0, Vector2.UP, run.colors, fade, tick(), int(run.seed) + k)
-		facet(chest, 10.0 * sin(u * PI), Color(run.colors[1], fade))
+		solid_ball(chest, 10.0 * sin(u * PI), Color(run.colors[1], 1.0), fade)
