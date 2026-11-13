@@ -87,9 +87,12 @@ static func tuck_spares(vault: Dictionary) -> void:
 
 
 ## Whether the two documents are small enough to keep.
-## The account's settings the vault carries (the Combat options, `combat.cfg`):
-## only known keys, bounded numbers and booleans, nothing else.
-static func clean_settings(d: Variant) -> Dictionary:
+## The account's settings the vault carries (the Combat options, `combat.cfg`,
+## and what the player was already taught, `ProgressSync`): only known keys,
+## bounded numbers, booleans and short names, nothing else. `held` is what the
+## vault holds now: a device that sends no progress (an older build) keeps it,
+## and names once learned are never taken away.
+static func clean_settings(d: Variant, held: Dictionary = {}) -> Dictionary:
 	var out := {}
 	if not d is Dictionary:
 		return out
@@ -97,6 +100,37 @@ static func clean_settings(d: Variant) -> Dictionary:
 		out["auto_flags"] = clampi(int(d.auto_flags), 0, AutoFlags.ALL)
 	if d.get("asked") is bool:
 		out["asked"] = d.asked
+	var progress := _clean_progress(d.get("progress"), held.get("progress"))
+	if not progress.is_empty():
+		out["progress"] = progress
+	return out
+
+
+const PROGRESS_LISTS := ["lessons", "tour_done", "tips"]
+const MAX_NAMES := 300
+const MAX_NAME_LENGTH := 64
+
+
+static func _clean_progress(d: Variant, held: Variant) -> Dictionary:
+	var out := {}
+	var was: Dictionary = held if held is Dictionary else {}
+	var now: Dictionary = d if d is Dictionary else {}
+	for key in PROGRESS_LISTS:
+		var names := []
+		for list in [was.get(key), now.get(key)]:
+			if not list is Array:
+				continue
+			for n in list:
+				if n is String and n.length() <= MAX_NAME_LENGTH and not names.has(n) and names.size() < MAX_NAMES:
+					names.append(n)
+		if not names.is_empty():
+			names.sort()
+			out[key] = names
+	if (now.get("tour_offered") is bool and now.tour_offered) or was.get("tour_offered", false):
+		out["tour_offered"] = true
+	var gate: Variant = now.get("gate", was.get("gate"))
+	if gate is Array and gate.size() == 2 and (gate[0] is int or gate[0] is float) and (gate[1] is int or gate[1] is float):
+		out["gate"] = [clampi(int(gate[0]), 0, 99), clampi(int(gate[1]), 0, 99)]
 	return out
 
 

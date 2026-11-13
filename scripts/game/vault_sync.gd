@@ -238,7 +238,7 @@ func _send(base := -1) -> void:
 	var chest_text := _read(SavePaths.account())
 	var op := {"op": "vault_put", "token": token, "rev": rev,
 			"roster": _parse(roster_text), "chest": _parse(chest_text)}
-	var settings := AutoSettings.export()
+	var settings := _settings()
 	var settings_hash := _settings_hash()
 	if not settings.is_empty():
 		op["settings"] = settings
@@ -265,9 +265,18 @@ func _changed() -> bool:
 			or _settings_hash() != _synced.settings
 
 
-## The Combat options (`combat.cfg`) travel in the vault as a small dictionary.
-func _settings_hash() -> String:
+## The Combat options (`combat.cfg`) and what the player was already taught
+## (`ProgressSync`) travel in the vault as a small dictionary.
+func _settings() -> Dictionary:
 	var d := AutoSettings.export()
+	var progress := ProgressSync.export()
+	if not progress.is_empty():
+		d["progress"] = progress
+	return d
+
+
+func _settings_hash() -> String:
+	var d := _settings()
 	return JSON.stringify(d).md5_text() if not d.is_empty() else ""
 
 
@@ -295,6 +304,8 @@ func _take(a: Dictionary) -> void:
 	# A server that never saved settings leaves this device's as they are.
 	if a.get("settings") is Dictionary and not a.settings.is_empty():
 		AutoSettings.import_settings(a.settings)
+		if a.settings.get("progress") is Dictionary:
+			ProgressSync.import_progress(a.settings.progress)
 	_synced = {"rev": int(a.rev), "roster": roster_text.md5_text(), "chest": chest_text.md5_text(),
 			"settings": _settings_hash()}
 	_save_synced()

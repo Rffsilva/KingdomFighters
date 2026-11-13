@@ -740,7 +740,7 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 				current.roster = AccountVault.clean_roster(roster_in)
 				current.chest = AccountVault.clean_chest(chest_in)
 			if op.has("settings"):
-				current["settings"] = AccountVault.clean_settings(op.settings)
+				current["settings"] = AccountVault.clean_settings(op.settings, current.get("settings", {}))
 			AccountVault.tuck_spares(current)
 			current.rev = int(current.rev) + 1
 			store.write("vault_%d" % id, current)

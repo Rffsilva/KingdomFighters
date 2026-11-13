@@ -125,6 +125,12 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 ## Streamlining round 2 (decided 2026-10-27, see [decisions.md](decisions.md))
 
 ## Server-hosted Kingdoms (see [design/server.md](design/server.md))
+- [ ] **Parties over direct connections** (decided 2026-11-13, Ricardo: parties direct, lobbies on the server; design: [design/server.md](design/server.md#the-servers-job-from-here-a-shared-cloud-save-decided-2026-11-13)): a WebRTC transport for `PartySession`'s packets (dungeons, sieges, Survivors, outings, duels) with the server carrying the introductions and staying the fallback relay; the desktop build needs Godot's webrtc-native add-on.
+  **Status:** ready · **Size:** L · **Waiting for:** nothing (thread "Move parties to direct connections")
+- [ ] **Lighter lobbies, a server that sleeps** (decided 2026-11-13, same design): `ServerCourtyard` passes positions along instead of stepping a fighter per player (check what leans on its positions first: the gate hall check for a descent, the duel marks), and `fly.toml` lets the machine stop when nobody is connected.
+  **Status:** ready · **Size:** M · **Waiting for:** nothing (after the direct parties)
+- [ ] **A solo run in progress on the account** (2026-11-13, the save audit): `dungeon_run.dat` and `survivor_run.dat` stay on the device (a crash guard, saved every 10 seconds, a large blob); keeping them on the account means sending one each save or only on leaving.
+  **Status:** ask · **Size:** M · **Waiting for:** Ricardo saying whether a solo run should continue on another device
   **Status:** on request · **Size:** M · **Waiting for:** the user asking
 - [ ] **Going live**: the server is deployed and the game uses it by default (2026-10-25); left for Ricardo: open the bootstrap access link in the Fly logs to make the owner account (and save the recovery key), then make access links for friends; optionally a Brevo account for the mailed reset code (`fly secrets set BREVO_API_KEY=... MAIL_FROM=...`). (added 2026-10-25)
   **Status:** blocked · **Size:** S · **Waiting for:** the user's Fly setup (and Brevo, for mail)
