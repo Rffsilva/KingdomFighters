@@ -559,15 +559,18 @@ func bone_hand(foot: Vector2, size: float, curl: float, al: float, s := 1.0) -> 
 const RING_WIDEN := 1.6
 const RING_INK := 0.8
 ## Every emblem draws this much larger than the size its stage asks for, so a Special's motif reads at a glance.
-const SP_EMBLEM_BOOST := 1.6
+const SP_EMBLEM_BOOST := 2.4
+## Small debris kinds (leaves, spray) keep the old, smaller boost.
+const SP_DEBRIS_BOOST := 1.6
+const SP_DEBRIS_KINDS := [&"leaf", &"spray", &"glob_bit"]
 ## How far under an emblem the floor is (px), how big its drop shadow is (share of the emblem's size) and how strong.
 const EMBLEM_FLOOR := 40.0
 const EMBLEM_SHADOW_SIZE := 0.6
 const EMBLEM_SHADOW := 0.7
 ## A projectile's emblem size (px) is its radius times this, kept between the two.
-const SP_SHOT_SCALE := 1.9
-const SP_SHOT_MIN := 26.0
-const SP_SHOT_MAX := 42.0
+const SP_SHOT_SCALE := 1.3
+const SP_SHOT_MIN := 18.0
+const SP_SHOT_MAX := 28.0
 ## A projectile's body height over its floor point (px), and the most projectiles one run draws.
 const SP_SHOT_LIFT := 34.0
 const SP_SHOTS_MAX := 4
@@ -639,7 +642,7 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 		turn := 0.0, floor_shadow := true) -> void:
 	if al <= 0.01 or size < 2.0:
 		return
-	size *= SP_EMBLEM_BOOST
+	size *= SP_DEBRIS_BOOST if kind in SP_DEBRIS_KINDS else SP_EMBLEM_BOOST
 	dir = dir.normalized() if dir.length() > 0.0 else Vector2.RIGHT
 	# The floor under it: an emblem hangs about a fighter's chest over the ground and drops a soft shadow there.
 	if floor_shadow:
