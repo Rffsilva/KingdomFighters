@@ -15,17 +15,19 @@ const AFTER_TICKS := 110
 ## The prey is locked within this many px.
 const LOCK_PX := 420.0
 ## The standard: pole height, how far behind the caster, the eagle's span.
-const POLE_H := 150.0
+const POLE_H := 240.0
 const POLE_BACK := 46.0
-const EAGLE := 70.0
+const EAGLE := 130.0
 ## The javelin's streak width and the cleave's crescent radius.
 const STREAK := 10.0
-const CRESCENT := 120.0
+const CRESCENT := 190.0
 const CRESCENT_TICKS := 14
 ## The hand of the verdict: size, how high over the prey's head, the jab at each hit (px, ticks).
 const HAND := 96.0
-const HAND_LIFT := 120.0
+const HAND_LIFT := 175.0
 const JAB := 22.0
+## The verdict hand hangs this far beside the prey, not over it.
+const HAND_BESIDE := 0.0
 const JAB_TICKS := 4
 ## The arches: how many, their height and width.
 const ARCHES := 10
@@ -86,7 +88,6 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	var feet := to_screen(run.pos)
 	var colors: Array = run.colors
 	if run.v == &"thumb":
-		_chevron_brand(prey_feet(run, 200.0), 46.0, Color(style().health, 0.6 * al), al)
 		return
 	var dir := flat_dir(run)
 	var c := ground(feet, dir * CRESCENT * 0.35)
@@ -204,7 +205,7 @@ func _thumb_floor(run: Dictionary, al: float) -> void:
 	# The arena's judgement ring round the prey.
 	ring(prey, 60.0 * (1.4 - 0.4 * u), [red, style().parry_aura_core], al * u, 4.0)
 	if int(run.at) >= a.startup:
-		_chevron_brand(prey, 46.0 * ease_out(clampf(float(since_active(run)) / 6.0, 0.0, 1.0)), Color(red, 0.8 * al), al)
+		sp_impact(prey, 80.0, clampf(float(since_active(run)) / 10.0, 0.0, 1.0), al * 0.9, [red, style().parry_aura_core])
 
 
 ## A downward chevron branded on the floor (pointing toward the camera).
@@ -230,7 +231,7 @@ func _hand_air(run: Dictionary, al: float) -> void:
 		fade = clampf(1.0 - float(after_t(run) - 30) / 30.0, 0.0, 1.0)
 	elif at < a.startup:
 		fade = clampf(float(at + 1) / 5.0, 0.0, 1.0)
-	var c := prey - Vector2(0, HAND_LIFT + 40.0 * (1.0 - turn) - JAB * jab)
+	var c := prey + Vector2(HAND_BESIDE, -(HAND_LIFT + 40.0 * (1.0 - turn) - JAB * jab))
 	drop_shadow(prey, HAND_LIFT, HAND * 0.6, al * fade)
 	_thumb_hand(c, HAND * size_of(run), PI * 0.5 * (1.0 - turn), al * fade)
 
@@ -242,7 +243,7 @@ func _thumb_hand(c: Vector2, size: float, _rot: float, al: float) -> void:
 		return
 	var st := style()
 	var skin := st.bone.lerp(st.grace, 0.4)
-	fist_front(c + Vector2(0, size * 0.1), size, skin, al, true)
+	thumb_down(c + Vector2(0, size * 0.1), size * 1.0, skin, al)
 	solid_ring(c - Vector2(0, size * 0.62), size * 0.26, 5.0, st.grace, al)
 
 
