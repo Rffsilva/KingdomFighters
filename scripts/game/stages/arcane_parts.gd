@@ -639,3 +639,12 @@ func flame(base: Vector2, size: float, colors: Array, al: float, seed: int) -> v
 	for layer in layers:
 		var k: float = layer[0]
 		solid_spike(base, height * (0.55 + 0.45 * k), size * FLAME_WIDTH * k, layer[1], al * FLAME_ALPHA, sway * k)
+
+
+## A rune tablet hanging in the air at `c` (a glyph on a small standing slab, turning on its foot): what a rune in the air is.
+func rune_tablet(c: Vector2, size: float, seed: int, color: Color, al: float, turn := 0.0) -> void:
+	if al <= 0.01 or size < 2.0:
+		return
+	solid_box(c + Vector2(0, size * STONE_FACE_AT * 1.4), size, size * STONE_DEPTH, size * 1.4,
+		style().stone_dark.lerp(color, STONE_TINT), al, turn)
+	glyph(c, size * STONE_GLYPH, seed, color, al)

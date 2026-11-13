@@ -27,6 +27,9 @@ const BLADES := 8
 const BLADE := 30.0
 const BLADE_HEIGHT := 28.0
 const BLADE_SPIN := 0.14
+const BLADE_WIDTH := 13.0
+## The singularity pit's depth (px).
+const PIT_DEPTH := 12.0
 ## Storm: rune stones, their height; bolts alive at once.
 const STONES := 8
 const STONE_HEIGHT := 36.0
@@ -87,14 +90,12 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	match _kind(run):
 		&"hole":
-			v.draw_set_transform(c, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-			v.draw_circle(Vector2.ZERO, r * HOLE * 1.3, Color(style().void_color, 0.6 * al))
-			v.draw_set_transform(Vector2.ZERO)
-			floor_arc(c, r * HOLE * 1.3, 0.0, TAU, Color(colors[0], 0.7 * al), 2.0)
+			floor_pit(c, r * HOLE * 1.3, r * HOLE * 1.3 * ArenaView.Y_SCALE, PIT_DEPTH, style().void_color.lerp(colors[0], 0.2), al * 0.8)
+			solid_ring(c, r * HOLE * 1.3, 3.0, Color(colors[0], 1.0), al * 0.7)
 		&"blades":
 			_spirals(c, r, colors, al * 0.6, 0.0)
 		&"runes":
-			floor_arc(c, r * 0.9, 0.0, TAU, Color(colors[1], 0.7 * al), 2.0)
+			solid_ring(c, r * 0.9, 3.0, Color(colors[1], 1.0), al * 0.7)
 			for k in STONES:
 				floor_glyph(ground(c, Vector2.from_angle(TAU * k / STONES) * r * 0.9), 14.0, k, colors[0], al)
 
@@ -120,17 +121,15 @@ func _hole_floor(run: Dictionary, c: Vector2, al: float) -> void:
 	wash(c, r, Color(colors[0], 0.14 * al))
 	reach_ring(c, run, al * 0.7)
 	_spirals(c, r * 1.2, colors, al, tick() * 0.12)
-	v.draw_set_transform(c, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-	v.draw_circle(Vector2.ZERO, r * HOLE * g + 4.0, Color(colors[0], al))
-	v.draw_circle(Vector2.ZERO, r * HOLE * g, Color(style().void_color, al))
-	v.draw_set_transform(Vector2.ZERO)
+	floor_pit(c, r * HOLE * g, r * HOLE * g * ArenaView.Y_SCALE, PIT_DEPTH * g, style().void_color.lerp(colors[0], 0.2), al)
+	solid_ring(c, r * HOLE * g, 4.0, Color(colors[0], 1.0), al)
 	# Chips of stone dragged in along the spiral.
 	for k in count(CHIPS):
 		var life := fmod(float(tick()) / 40.0 + float(k) / CHIPS, 1.0)
 		var ang := TAU * k / CHIPS + life * 3.0
 		var p := ground(c, Vector2.from_angle(ang) * r * 1.2 * (1.0 - life))
 		var s := 5.0 + 3.0 * noise(k, 141)
-		inked(PackedVector2Array([p + Vector2(-s, 0), p + Vector2(0, -s), p + Vector2(s, s * 0.5)]), Color(style().stone_light, al * life), 1.5)
+		solid_rock(p, s, k, style().stone_light, al * life)
 
 
 ## The accretion ring at waist height: `front` draws the half in front of the body.
@@ -141,12 +140,7 @@ func _ring(run: Dictionary, c: Vector2, al: float, front: bool) -> void:
 	var colors: Array = run.colors
 	var turn := tick() * 0.15
 	var mid := c - Vector2(0, RING_HEIGHT)
-	for part in halves(turn, turn + TAU, front):
-		v.draw_set_transform(mid, 0.0, Vector2(1.0, ArenaView.Y_SCALE * 0.45))
-		v._arc(Vector2.ZERO, r, part[0], part[1], 24, Color(style().ink, 0.7 * al), 11.0)
-		v._arc(Vector2.ZERO, r, part[0], part[1], 24, Color(colors[0], al), 7.0)
-		v._arc(Vector2.ZERO, r, part[0], part[1], 24, Color(colors[1], al), 2.0)
-		v.draw_set_transform(Vector2.ZERO)
+	solid_loop(mid, r, r * ArenaView.Y_SCALE * 0.45, sin(turn) * 0.05, 9.0, Color(colors[0], 1.0), al, RING_PART_NEAR if front else RING_PART_FAR)
 
 
 ## Spiral arms on the floor turning in (offset by `turn`).
@@ -179,11 +173,11 @@ func _blades(run: Dictionary, c: Vector2, feet: Vector2, al: float, back: bool) 
 		if behind(foot, feet) != back:
 			continue
 		var at := foot - Vector2(0, BLADE_HEIGHT + 10.0 * (k % 3))
-		shadow(foot, BLADE * 0.6, al)
+		drop_shadow(foot, BLADE_HEIGHT + 10.0 * (k % 3), BLADE * 0.8, al)
 		var tangent := Vector2(-d.y, d.x * ArenaView.Y_SCALE).normalized()
-		var blade := lune(at, BLADE, tangent.rotated(-PI * 0.5), 0.3)
-		inked(blade, Color(colors[0], al), 3.0)
-		v.draw_polyline(lune(at, BLADE * 0.9, tangent.rotated(-PI * 0.5), 0.08), Color(colors[1], al), 1.5)
+		var edge := tangent.rotated(-PI * 0.5) * BLADE
+		solid_blade(at - edge, at + edge, BLADE_WIDTH, Color(colors[0], 1.0), al)
+		solid_blade(at - edge * 0.7, at + edge * 0.7, BLADE_WIDTH * 0.4, Color(colors[1], 1.0), al)
 
 
 # --- Arcane Storm ---
@@ -213,10 +207,7 @@ func _stones(run: Dictionary, c: Vector2, feet: Vector2, al: float, back: bool) 
 		tops.append(foot - Vector2(0, h + 10.0))
 		if behind(foot, feet) != back:
 			continue
-		shadow(foot, 12.0, al)
-		inked(PackedVector2Array([foot + Vector2(-9, 0), foot + Vector2(-7, -h), foot + Vector2(0, -h - 6.0), foot + Vector2(7, -h),
-			foot + Vector2(9, 0)]), Color(style().stone_light.lerp(colors[0], 0.3), al), 2.5)
-		glyph(foot - Vector2(0, h * 0.5), 14.0 * g, k, colors[1], al)
+		rune_stone(foot, h, 18.0 * g, k, colors[1], al, turn + k)
 	if back or (run.action as ActionData).startup > int(run.at):
 		return
 	for k in STONES:

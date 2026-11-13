@@ -20,6 +20,10 @@ const NOVA_TICKS := 16
 const NOVA_REACH := 1.6
 ## Glass on the floor in the after.
 const GLASS := 12
+## A shard's least tip and edge (px); the mirror's thickness (px).
+const SHARD_TIP_MIN := 0.3
+const SHARD_EDGE := 2.0
+const PANE_DEPTH := 7.0
 
 
 func after_ticks() -> int:
@@ -72,9 +76,12 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var p := start_pt + fly + Vector2(0, h * u * u)
 		var s := 12.0 + 8.0 * noise(k, 167)
 		var turn := u * 6.0 + k
-		inked(PackedVector2Array([p + Vector2.from_angle(turn) * s, p + Vector2.from_angle(turn + 2.2) * s * 0.6,
-			p + Vector2.from_angle(turn + 4.0) * s * 0.8]), Color(style().bone.lerp(colors[1], 0.4), al * (1.0 - u * 0.5)), 2.0)
-		shadow(ground(foot, d * SHATTER_REACH * ease_out(u)), s * 0.4, al * (1.0 - u))
+		var tilt := lerpf(SHARD_TIP_MIN, 1.0, absf(sin(turn * 0.7)))
+		var tri := PackedVector2Array()
+		for q: Vector2 in [Vector2.from_angle(turn) * s, Vector2.from_angle(turn + 2.2) * s * 0.6, Vector2.from_angle(turn + 4.0) * s * 0.8]:
+			tri.append(p + Vector2(q.x, q.y * tilt))
+		thick(tri, Vector2(0, SHARD_EDGE), style().bone.lerp(colors[1], 0.4), al * (1.0 - u * 0.5), 2.0)
+		drop_shadow(ground(foot, d * SHATTER_REACH * ease_out(u)), maxf(foot.y - p.y, 0.0) * 0.0 + h * (1.0 - u * u), s * 0.7, al * (1.0 - u))
 	if b == 0:
 		light(foot - Vector2(0, PANE_HEIGHT * 0.5), 160.0, colors[0])
 
@@ -87,7 +94,7 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 		var s := 8.0 + 6.0 * noise(k, 167)
 		var pts := floor_poly(p, PackedVector2Array([Vector2.from_angle(k) * s, Vector2.from_angle(k + 2.3) * s * 0.6,
 			Vector2.from_angle(k + 4.1) * s * 0.8]))
-		inked(pts, Color(style().bone.lerp(run.colors[1], 0.4), 0.85 * al), 1.5)
+		thick(pts, Vector2(0, 1.5), style().bone.lerp(run.colors[1], 0.4), 0.85 * al, 1.5)
 
 
 ## The mirror standing on the floor at `foot`: frame, glass, a glint running down; it rises through the startup.
@@ -96,19 +103,23 @@ func _pane(run: Dictionary, foot: Vector2, al: float) -> void:
 	var colors: Array = run.colors
 	var h := PANE_HEIGHT * g
 	var w := PANE_WIDTH * (0.6 + 0.4 * g)
-	shadow(foot, w * 0.7, al)
-	var frame := PackedVector2Array([foot + Vector2(-w * 0.5, 0), foot + Vector2(w * 0.5, 0), foot + Vector2(w * 0.5, -h * 0.85),
-		foot + Vector2(0, -h), foot + Vector2(-w * 0.5, -h * 0.85)])
-	inked(frame, Color(colors[0], al), 3.0)
-	var inner := PackedVector2Array()
-	var mid := foot - Vector2(0, h * 0.5)
-	for p in frame:
-		inner.append(mid + (p - mid) * (1.0 - FRAME * 2.0 / maxf(w, 1.0)))
+	var dir := screen_dir(int(run.facing))
+	cast(foot, w * 0.6, h, al)
+	# A mirror standing in the plane across the caster's way: a thick frame, the glass set in it, a glint running down.
+	var local := PackedVector2Array([Vector2(-w * 0.5, 0), Vector2(w * 0.5, 0), Vector2(w * 0.5, -h * 0.85), Vector2(0, -h), Vector2(-w * 0.5, -h * 0.85)])
+	thick(turned(foot, dir, local), -dir * PANE_DEPTH, Color(colors[0], 1.0), al, 3.0)
+	var k := 1.0 - FRAME * 2.0 / maxf(w, 1.0)
+	var inner_local := PackedVector2Array()
+	var mid := Vector2(0, -h * 0.5)
+	for p in local:
+		inner_local.append(mid + (p - mid) * k)
+	var inner := turned(foot, dir, inner_local)
 	v.draw_colored_polygon(inner, Color(style().stone_light.lerp(colors[1], 0.55), al))
+	var span := turn_span(dir)
 	var glint := fmod(tick() * 0.04, 1.0)
 	var gy := -h * (0.9 - 0.8 * glint)
-	v.draw_line(foot + Vector2(-w * 0.35, gy + 14.0), foot + Vector2(w * 0.35, gy - 14.0), Color(style().bone, al), 4.0)
-	v.draw_line(foot + Vector2(-w * 0.3, gy + 26.0), foot + Vector2(w * 0.2, gy + 8.0), Color(style().bone, 0.6 * al), 2.0)
+	v.draw_line(foot + span * -w * 0.35 + Vector2(0, gy + 14.0), foot + span * w * 0.35 + Vector2(0, gy - 14.0), Color(style().bone, al), 4.0)
+	v.draw_line(foot + span * -w * 0.3 + Vector2(0, gy + 26.0), foot + span * w * 0.2 + Vector2(0, gy + 8.0), Color(style().bone, 0.6 * al), 2.0)
 
 
 ## The nova where the caster comes out, at the active frames.
