@@ -13,6 +13,11 @@ const ROOTS := 9
 const ROOT_W := 7.0
 ## The tree: trunk height and width (px), how far behind the caster it stands, the canopy's clumps and size,
 ## leaves falling through the after.
+## Roots: thickness (x ROOT_W), taper toward the tip, side depth (x width), crack width (px).
+const ROOT_THICK := 2.2
+const ROOT_TAPER := 0.8
+const ROOT_DEPTH := 0.45
+const ROOT_CRACK := 2.0
 const TRUNK_H := 170.0
 const TRUNK_W := 46.0
 const TREE_BEHIND := 34.0
@@ -126,7 +131,19 @@ func _roots(run: Dictionary, feet: Vector2, al: float, grow: float) -> void:
 			var bend := sin(u * 3.0 + k) * 0.25
 			pts.append(ground(feet, Vector2.from_angle(ang + bend) * reach * (0.15 + 0.9 * u)))
 		if pts.size() >= 2:
-			chain_blades(pts, ROOT_W * g, root_color, al, true)
+			# A thick tapered root crawling on the floor: a solid quad a segment, a crack of glow beside it.
+			var edge := PackedVector2Array()
+			for i in pts.size() - 1:
+				var w0 := ROOT_W * g * ROOT_THICK * (1.0 - float(i) / (pts.size() - 1) * ROOT_TAPER)
+				var w1 := ROOT_W * g * ROOT_THICK * (1.0 - float(i + 1) / (pts.size() - 1) * ROOT_TAPER)
+				var dir := (pts[i + 1] - pts[i]).normalized()
+				var nrm := dir.orthogonal()
+				var quad := PackedVector2Array([pts[i] + nrm * w0 * 0.5, pts[i + 1] + nrm * w1 * 0.5,
+					pts[i + 1] - nrm * w1 * 0.5, pts[i] - nrm * w0 * 0.5])
+				thick(quad, Vector2(0, w0 * ROOT_DEPTH), root_color.lerp(style().wood, 0.0), al)
+				solid_ball(pts[i], w0 * 0.5, root_color, al, false)
+				edge.append(pts[i] + nrm * w0 * 0.15)
+			floor_crack(edge, ROOT_CRACK, 2.0, style().ink, 0.7 * al, 0.2)
 
 
 # --- The tree (The World Tree) ---
