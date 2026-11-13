@@ -11,22 +11,23 @@ extends HuntStage
 const LOOK := &"hunt_flurry"
 const AFTER_TICKS := 120
 ## Thousand Knives: knives in the stream, a knife's length, the heap's most, the great knife's size.
-const STREAM := 9
-const KNIFE_LENGTH := 44.0
+const STREAM := 12
+const KNIFE_LENGTH := 90.0
+const FLASH_R := 56.0
 const HEAP_MAX := 14
-const GREAT_KNIFE := 96.0
+const GREAT_KNIFE := 170.0
 const THROW_TICKS := 12
 const THROW_PAST := 220.0
 ## Frost Flurry: crystal facets (one a hit), the crystal's height and width; shards when it breaks.
 const FACETS := 6
-const CRYSTAL_HEIGHT := 130.0
-const CRYSTAL_WIDTH := 84.0
+const CRYSTAL_HEIGHT := 190.0
+const CRYSTAL_WIDTH := 130.0
 const SHARDS := 9
 const SHATTER_TICKS := 14
 ## Frozen Waltz: the ribbon's radius and sweep; the rose's radius and petals.
-const RIBBON := 84.0
+const RIBBON := 120.0
 const RIBBON_SWEEP := 3.6
-const ROSE := 72.0
+const ROSE := 120.0
 const PETALS := 7
 const PLATE_H := 3.0
 const RIBBON_SAG := 4.0
@@ -90,7 +91,9 @@ func draw_air(run: Dictionary, al: float) -> void:
 					var u := fposmod(float(v.sim.tick) / 5.0 + float(n) / STREAM, 1.0)
 					var off := Vector2(0, (noise(n, 5) - 0.5) * 44.0)
 					var at := hand.lerp(target, u) + off * (1.0 - u)
+					bold_trail(at, (target - hand).normalized(), KNIFE_LENGTH * 1.4, 12.0, colors, 0.7 * al)
 					knife(at, (target - hand).normalized(), KNIFE_LENGTH, colors, al, true)
+				impact(target, prey, FLASH_R, colors, al, fposmod(float(v.sim.tick) / 8.0, 1.0), 1)
 			if fin >= 0:
 				var u := clampf(float(v.sim.tick - fin) / THROW_TICKS, 0.0, 1.0)
 				if u < 1.0:
@@ -98,7 +101,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 					var me := to_screen(run.pos) - _lift()
 					var at := me.lerp(chest(prey) + d * THROW_PAST, ease_out(u))
 					drop_shadow(at + _lift(), _lift().y, 20.0, al)
-					streak(at, d, 120.0, 22.0, Color(colors[0], 0.45 * al * (1.0 - u)))
+					bold_trail(at, d, 260.0, 40.0, colors, al * (1.0 - u))
 					knife(at, d.rotated(u * 10.0), GREAT_KNIFE, colors, al, true)
 		&"frost":
 			_crystal(run, al)
@@ -106,6 +109,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var u := clampf(float(v.sim.tick - fin) / SHATTER_TICKS, 0.0, 1.0)
 				if u < 1.0:
 					shards(prey, CRYSTAL_WIDTH, colors, u, al, SHARDS, 2.6, 60.0, 0.5)
+					impact(chest(prey), prey, FLASH_R * 1.4, colors, al, u, 5)
 		&"waltz":
 			_waltz_air(run, colors, al)
 
@@ -126,7 +130,8 @@ func _crystal(run: Dictionary, al: float) -> void:
 		var tip := Vector2.from_angle(ang) * h
 		cast(foot, 12.0, h * absf(tip.y) / h, al)
 		var crystal := Color(colors[0], 0.85 * al).lerp(Color(colors[1], al), 0.25)
-		solid_spike(foot, absf(tip.y), 30.0, crystal, 1.0, tip.x)
+		solid_spike(foot, absf(tip.y), 46.0, crystal, 1.0, tip.x)
+		impact(chest(prey), prey, FLASH_R * 0.7, colors, al, 0.6, k)
 
 
 func _waltz_air(run: Dictionary, colors: Array, al: float) -> void:
@@ -149,12 +154,12 @@ func _waltz_air(run: Dictionary, colors: Array, al: float) -> void:
 	var floor_pts := PackedVector2Array()
 	for n in pts.size():
 		floor_pts.append(pts[n] + Vector2(0, _lift().y * (0.6 + 0.4 * float(n) / 14.0)))
-	v.draw_polyline(floor_pts, Color(style().ink, 0.3 * al * style().shadow_alpha), 11.0)
+	v.draw_polyline(floor_pts, Color(style().ink, 0.3 * al * style().shadow_alpha), 22.0)
 	var ice := Color(colors[0], al)
-	v.draw_polyline(_shift(pts, Vector2(0, RIBBON_SAG)), shade_tone(ice), 11.0)
-	band_polyline(pts, ice, 11.0, 3.0, 0.8)
-	v.draw_polyline(_shift(pts, Vector2(0, -RIBBON_SAG * 0.5)), Color(lit_tone(ice), 0.8 * al), 3.0)
-	solid_ball(pts[pts.size() - 1], 6.0, Color(colors[1], 1.0), al, false)
+	v.draw_polyline(_shift(pts, Vector2(0, RIBBON_SAG)), shade_tone(ice), 22.0)
+	band_polyline(pts, ice, 22.0, 3.0, 0.8)
+	v.draw_polyline(_shift(pts, Vector2(0, -RIBBON_SAG * 0.5)), Color(lit_tone(ice), 0.9 * al), 6.0)
+	solid_ball(pts[pts.size() - 1], 12.0, Color(colors[1], 1.0), al, false)
 
 
 func _floor(run: Dictionary, al: float) -> void:
@@ -164,9 +169,10 @@ func _floor(run: Dictionary, al: float) -> void:
 		&"knives":
 			var n := mini(_stabs(run), count(HEAP_MAX))
 			for k in n:
-				var at := scatter(prey, 34.0, run, k, 0.1)
+				var at := scatter(prey, 60.0, run, k, 0.1)
 				var d := Vector2.from_angle(TAU * noise(k, 21))
 				knife(at + Vector2(d.x, d.y * ArenaView.Y_SCALE) * 10.0, Vector2(d.x, d.y * ArenaView.Y_SCALE), KNIFE_LENGTH * 0.8, colors, al * 0.9, false)
+			light_pool(prey, 80.0, Color(colors[0], 1.0), 0.6 * al)
 		&"frost":
 			if _finish(run) >= 0 and (ended(run) or v.sim.tick - _finish(run) >= SHATTER_TICKS):
 				shards(prey, CRYSTAL_WIDTH, colors, 1.0, al, SHARDS, 2.6, 0.0, 0.5)
@@ -178,7 +184,7 @@ func _floor(run: Dictionary, al: float) -> void:
 					steps.append([key, run.pos])
 			for s in steps:
 				var foot := to_screen(s[1])
-				floor_plate(foot, 16.0, 16.0 * ArenaView.Y_SCALE, PLATE_H, Color(colors[0], 1.0), 0.45 * al)
+				floor_plate(foot, 30.0, 30.0 * ArenaView.Y_SCALE, PLATE_H, Color(colors[0], 1.0), 0.6 * al)
 				floor_plate(foot, 6.0, 9.0 * ArenaView.Y_SCALE, PLATE_H, Color(colors[1], 1.0), al)
 			var fin := _finish(run)
 			if fin >= 0 or ended(run):
@@ -198,5 +204,7 @@ func _rose(c: Vector2, r: float, colors: Array, al: float) -> void:
 			var s := d.orthogonal()
 			var pts := PackedVector2Array([ground(c, d * rr * 0.2 + s * rr * 0.18), ground(c, d * rr),
 				ground(c, d * rr * 0.2 - s * rr * 0.18)])
-			inked_thick(pts, Color(colors[whorl], al), 2.0)
+			inked_thick(pts, Color(colors[whorl], al), 3.0)
+			if whorl == 0:
+				solid_spike(ground(c, d * rr * 0.7), r * 0.35, r * 0.18, Color(colors[1], 0.9 * al), 1.0, 0.0)
 	floor_plate(c, r * 0.18, r * 0.18 * ArenaView.Y_SCALE, PLATE_H, Color(colors[1], 1.0), al)
