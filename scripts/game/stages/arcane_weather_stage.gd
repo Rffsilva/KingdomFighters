@@ -13,10 +13,10 @@ const AFTER_TICKS := 140
 const FIELD_RADIUS := 120.0
 ## Blizzard: the cloud's height, puffs, puff size; snow streaks, their length, slant and fall speed.
 const CLOUD_HEIGHT := 190.0
-const CLOUD_PUFFS := 9
-const PUFF := 30.0
-const FLAKES := 22
-const FLAKE_LENGTH := 16.0
+const CLOUD_PUFFS := 8
+const PUFF := 44.0
+const FLAKES := 44
+const FLAKE_LENGTH := 30.0
 const SNOW_SLANT := 0.45
 const SNOW_TICKS := 18
 ## Hurricane: bands, the funnel's height, its foot and top in times the field, its turn a tick, debris.
@@ -102,11 +102,13 @@ func _floor(run: Dictionary, al: float) -> void:
 			wash(c, r, Color(colors[1], 0.18 * al))
 			solid_ring(c, r, 4.0, Color(colors[0], 1.0), al)
 			# Drifts: pale banks lying on the floor, more as the snow keeps falling.
-			for k in count(7):
-				var d := Vector2.from_angle(TAU * noise(int(run.seed) + k, 91)) * r * (0.3 + 0.6 * noise(k, 93))
+			wash(c, r * 0.9, Color(colors[1].lerp(style().bone, 0.4), 0.3 * al))
+			for k in count(4):
+				var d := Vector2.from_angle(TAU * noise(int(run.seed) + k, 91)) * r * (0.3 + 0.5 * noise(k, 93))
 				var p := ground(c, d)
-				var w := 16.0 + 10.0 * noise(k, 95)
-				floor_plate(p, w, w * ArenaView.Y_SCALE * 0.6, DRIFT_HEIGHT, Color(colors[1], 1.0).lerp(style().bone, 0.3), al)
+				for q in 3:
+					var w := 22.0 + 12.0 * noise(k + q, 95)
+					solid_rock(p + Vector2(q * 10.0 - 10.0, 0), w * 0.5, k * 3 + q, Color(colors[1], 1.0).lerp(style().bone, 0.5), al)
 		&"funnel":
 			floor_arc(c, r * FUNNEL_FOOT * 2.0, tick() * 0.1, tick() * 0.1 + PI * 1.5, Color(colors[0], al), 3.0)
 			for k in 4:
@@ -136,13 +138,18 @@ func _blizzard(run: Dictionary, al: float) -> void:
 			var from := land + Vector2(-CLOUD_HEIGHT * SNOW_SLANT, -CLOUD_HEIGHT)
 			var at := from.lerp(land, life)
 			var along := (land - from).normalized()
-			band_line(at - along * FLAKE_LENGTH, at, Color(colors[1], al * 0.9), 2.5, 1.5, 0.5)
-	for k in CLOUD_PUFFS:
-		var x := (float(k) / (CLOUD_PUFFS - 1) - 0.5) * r * 2.0 * g
-		var y := sin(k * 1.7) * 10.0
-		var p := sky + Vector2(x, y)
-		var s := PUFF * (0.75 + 0.5 * noise(k, 101)) * g
-		solid_ball(p, s, Color(style().stone_light.lerp(colors[0], 0.45), 1.0).lerp(style().bone, 0.25), al)
+			band_line(at - along * FLAKE_LENGTH, at, Color(colors[1], al * 0.95), 4.5, 1.5, 0.5)
+	# The cloud: a dark mass of overlapping puffs (underside first, then the body, then lit tops), a soft shadow below.
+	var dark := style().stone_dark.lerp(colors[0], 0.35)
+	var mid := style().stone_light.lerp(colors[0], 0.3)
+	var top := style().bone.lerp(colors[1], 0.35)
+	for row in 3:
+		for k in CLOUD_PUFFS:
+			var x := (float(k) / (CLOUD_PUFFS - 1) - 0.5) * r * 2.2 * g + (row - 1) * 9.0
+			var y := sin(k * 1.7 + row) * 8.0 + (1 - row) * PUFF * 0.55
+			var s := PUFF * (0.8 + 0.5 * noise(k + row * 11, 101)) * g * (1.15 if row == 1 else 0.9)
+			var base := [dark, mid, top][row] as Color
+			solid_ball(sky + Vector2(x, y), s, Color(base, 1.0), al)
 
 
 # --- Hurricane ---
