@@ -15,6 +15,7 @@ const IMAGE_HEIGHT := 78.0
 const ARC_HEIGHT := 60.0
 const CUT_LENGTH := 48.0
 const CUTS := 7
+const CUT_THICK := 11.0
 const HIT_TICKS := 34
 const PUFF_RADIUS := 30.0
 const FOOT_EVERY := 6
@@ -155,7 +156,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 					var ang := (noise(n, int(run.seed)) - 0.5) * 2.4 + PI * 0.25
 					var off := Vector2(noise(n, 4) - 0.5, noise(n, 5) - 0.5) * 24.0
 					var dv := Vector2.from_angle(ang) * CUT_LENGTH * (0.6 + 0.6 * noise(n, 6))
-					solid_blade(prey + off - dv, prey + off + dv, 5.0, Color(colors[n % 2], 1.0), fade * al)
+					cut_crescent(prey + off - dv, prey + off + dv, CUT_THICK, Color(colors[n % 2], 1.0), fade * al)
 		&"stab":
 			if hit_age >= 0 and hit_age < HIT_TICKS:
 				var fade := 1.0 - float(hit_age) / HIT_TICKS

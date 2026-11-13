@@ -13,6 +13,7 @@ extends HuntStage
 const LOOK := &"hunt_blink"
 const AFTER_TICKS := 120
 ## Cuts: half their length through the prey, their width.
+const CUT_THICK := 2.4
 const CUT_HALF := 130.0
 const CUT_WIDTH := 10.0
 ## Ticks a cut stays bright before it dims to a scar.
@@ -143,7 +144,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var made := _made_tick(run, k)
 		var fresh := 1.0 - clampf(float(t - made) / CUT_BRIGHT, 0.0, 1.0)
 		var w := CUT_WIDTH * (0.4 + 0.6 * fresh)
-		solid_blade(ln[0], ln[1], w * 1.4, Color(colors[0], 1.0), al * end_fade * (0.5 + 0.5 * fresh))
+		cut_crescent(ln[0], ln[1], w * CUT_THICK, Color(colors[0], 1.0), al * end_fade * (0.5 + 0.5 * fresh))
 		if fresh > 0.0:
 			band_line(ln[0], ln[1], Color(colors[1], al * fresh), w * 0.4, 0.0, 0.0)
 			knife(ln[1], ((ln[1] as Vector2) - ln[0]).normalized(), 44.0, colors, al * fresh, true)

@@ -593,3 +593,28 @@ func wolf_solid(c: Vector2, s: float, dir_x: float, fur: Color, eye: Color, al: 
 	v.draw_colored_polygon(brow, Color(lit_tone(fur), 0.85 * al))
 	solid_ball(hat.call(Vector2(1.2, -0.45)), s * 0.07, style().ink, al, false)
 	solid_ball(hat.call(Vector2(0.72, -0.5)), s * 0.06, eye, al, false)
+
+
+## A cut in the air as a thick crescent from `a` to `b` (a plane turned with the line, bulging to the lit side), up to
+## `width` px at its belly, tapering to points, with thickness and a lit edge: not a line.
+const CUT_BULGE := 0.16
+const CUT_STEPS := 8
+const CUT_DEPTH := 0.5
+func cut_crescent(a: Vector2, b: Vector2, width: float, col: Color, al: float) -> void:
+	if al <= 0.01 or a.distance_to(b) < 2.0:
+		return
+	var d := b - a
+	var side := d.orthogonal().normalized()
+	if side.y > 0.0:
+		side = -side
+	var outer := PackedVector2Array()
+	var inner := PackedVector2Array()
+	for k in CUT_STEPS + 1:
+		var u := float(k) / CUT_STEPS
+		var belly := sin(u * PI)
+		var p := a.lerp(b, u)
+		outer.append(p + side * (d.length() * CUT_BULGE * belly))
+		inner.append(p + side * (d.length() * CUT_BULGE * belly - width * belly))
+	inner.reverse()
+	outer.append_array(inner)
+	thick(outer, Vector2(width * 0.2, width * CUT_DEPTH), col, al)
