@@ -450,6 +450,17 @@ func test_the_battle_scene_plays_online() -> void:
 	_check(scene.run.orders[0] == BattleConfig.ORDER_PUSH and scene.run.orders[1] == scene.battle.default_order,
 		"this player's order moves their lane and not the friend's")
 	_check(other.descent.game.runner.orders[0] == BattleConfig.ORDER_PUSH, "and the friend's game heard it")
+	# The watcher view: standing, the camera is this player's; down, it follows the friend who still stands.
+	var friend_slot: int = mine.descent.game.slot_of[1]
+	_check(scene._watched() == scene._me and scene._watch_text() == "", "a standing leader watches nobody")
+	var my_fighter: FighterState = scene.sim.fighters[scene._me]
+	var health := my_fighter.health_milli
+	my_fighter.health_milli = 0
+	_check(scene._watched() == friend_slot and scene._watch_text().begins_with("Watching "), "a fallen leader watches the friend who stands")
+	scene._watch_switch(Vector2(1, 0))
+	_check(scene._watched() == friend_slot, "with one friend, switching stays on them")
+	my_fighter.health_milli = health
+	_check(scene._watched() == scene._me and scene._watch == -1, "raised again, the camera comes back")
 	scene._overlay.queue_redraw()
 	await process_frame
 	scene.finish(false)
