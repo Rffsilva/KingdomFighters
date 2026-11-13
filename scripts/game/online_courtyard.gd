@@ -89,6 +89,24 @@ func _ready() -> void:
 			_say("Level up! The Trainer in your own castle (Kingdom mode) picks your new level.")
 
 
+## The throne room: the room's link goes in with the player (it stays open, the hall is another place of the same
+## room) and comes back through OnlineMode.resume.
+func _enter_throne_room() -> void:
+	if StopReveal.hint(&"throne", character) != "" or duel:
+		return
+	var room = load("res://scripts/game/throne_room.gd")
+	room.roster_path = roster_path
+	room.account_path = account_path
+	room.kingdom = _bank_kingdom()
+	room.online = {"link": link, "back": {"code": room_code, "account": account_room, "kingdom": kingdom,
+		"slot": CharactersScreen.courtyard_slot}}
+	link.release_listeners()
+	_handing_off = true
+	arrive_at = &"throne"
+	get_tree().paused = false
+	open_scene.call("res://scenes/throne_room.tscn")
+
+
 ## The server's copy of this character moves to the same spot.
 func moved_to(at: StringName) -> void:
 	if link:
@@ -97,6 +115,7 @@ func moved_to(at: StringName) -> void:
 
 func start(at := &"") -> void:
 	super.start(at)
+	link.set_place(WorldLink.PLACE_COURTYARD)
 	if world == null:
 		world = OnlineWorld.new(link, sim, CATALOG.presets, BASE)
 		world.roster_changed.connect(func(): view.clear_popups())
