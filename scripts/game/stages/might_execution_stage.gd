@@ -19,7 +19,7 @@ const BLOCK := 100.0
 const POOL_DEPTH := 3.0
 const CLEFT := 120.0
 ## The skull: size, height over the prey's head; the X: size, ticks it cuts.
-const SKULL := 50.0
+const SKULL := 80.0
 const SKULL_LIFT := 50.0
 ## The skull stands on the floor this far beside the prey, not over it.
 const SKULL_SIDE := 70.0
@@ -155,7 +155,7 @@ func _sentence(run: Dictionary, al: float) -> void:
 	var size := SKULL * size_of(run) * appear
 	cast(prey + Vector2(SKULL_SIDE, 0), size * 0.25, size * 0.6, al * fade)
 	if cut <= 0.0:
-		skull(c, size, al * appear)
+		skull(c, size, al * appear, true, prey + Vector2(SKULL_SIDE, 0))
 	else:
 		# The skull splits along the cut, halves sliding apart.
 		var drift := 20.0 * ease_out(cut)
@@ -168,5 +168,5 @@ func _sentence(run: Dictionary, al: float) -> void:
 		for sgn in [-1.0, 1.0]:
 			var a := mid + Vector2(-xs * 0.5, sgn * -xs * 0.5)
 			var b := mid + Vector2(xs * 0.5, sgn * xs * 0.5)
-			band_line(a, a.lerp(b, grow), Color(style().bone, al * (1.0 - cut)), 12.0, 5.0, 0.9)
-			v.draw_line(a, a.lerp(b, grow), Color(style().health, al * (1.0 - cut)), 4.0)
+			solid_blade(a, a.lerp(b, grow), 22.0, style().health.lerp(style().bone, 0.25), al * (1.0 - cut))
+			solid_blade(a.lerp(b, 0.5 - 0.5 * grow), a.lerp(b, 0.5 + 0.5 * grow), 8.0, lit_tone(style().health), al * (1.0 - cut))

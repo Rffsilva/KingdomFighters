@@ -13,6 +13,8 @@ const SLAMS := 3
 ## The carried prey's size and its trail's width.
 const BODY := 36.0
 const BODY_TRAIL := 14.0
+## The carried prey's solid, against BODY.
+const BODY_SCALE := 1.1
 const SLAM_GAP := 6
 const CHAIN_LINKS := 6
 const REACH_FALLBACK := 80.0
@@ -96,21 +98,23 @@ func draw_air(run: Dictionary, al: float) -> void:
 			var from := feet - Vector2(0, 30) if run.v != &"suplex" else spot - Vector2(0, 30)
 			var to := spot if run.v != &"suplex" else feet - ahead(run) * 40.0
 			var pts := _arc_pts(from, to, h, 10, clampf(u, 0.05, 1.0) if age < 0 else 1.0)
-			band_polyline(pts, Color(colors[0], 0.85 * fade), BODY_TRAIL, 3.0, 0.6)
+			# The path as a faint trail on the floor side, the prey as a big solid body with two ghosts behind it.
+			band_polyline(pts, Color(colors[0], 0.4 * fade), BODY_TRAIL * 0.6, 3.0, 0.3)
 			var head := pts[pts.size() - 1]
 			var prev := pts[pts.size() - 2]
 			var d := (head - prev).normalized()
 			var gp := from.lerp(to, clampf(u, 0.05, 1.0) if age < 0 else 1.0)
-			# The prey, carried as a body: a torso bar along the path with a head ball and two legs, a shadow on the floor.
 			var st := style()
-			var skin := st.bone.lerp(colors[1], 0.2)
+			var bs := BODY * sp_size(run) * BODY_SCALE
 			var bodyal := minf(1.0, fade * 1.5)
-			var bs := BODY * sp_size(run) * 0.45
-			drop_shadow(gp + Vector2(0, 30.0), maxf(head.y - gp.y, 0.0) * -1.0 + h * 0.5, bs * 1.4, bodyal * 0.8)
-			bar(head - d * bs * 1.1, head + d * bs * 0.4, bs * 0.55, st.stone_light.lerp(colors[0], 0.5), bodyal)
-			bar(head - d * bs * 1.1, head - d * bs * 1.9 + d.orthogonal() * bs * 0.3, bs * 0.25, skin, bodyal)
-			bar(head - d * bs * 1.1, head - d * bs * 1.9 - d.orthogonal() * bs * 0.3, bs * 0.25, skin, bodyal)
-			solid_ball(head + d * bs * 0.75, bs * 0.32, skin, bodyal)
+			drop_shadow(gp + Vector2(0, 30.0), maxf(gp.y - head.y, 0.0) + h * 0.5, bs * 1.3, bodyal * 0.8)
+			for g in 2:
+				var gi := pts.size() - 2 - g * 2
+				if gi >= 1:
+					prey_body(pts[gi], (pts[gi] - pts[gi - 1]).normalized(), bs, [Color(colors[0], 0.5), colors[1]], bodyal * (0.3 - 0.12 * g))
+			prey_body(head, d, bs, colors, bodyal)
+			if age >= 0 and run.v != &"throat":
+				floor_pit(to, bs * 0.7, bs * 0.7 * ArenaView.Y_SCALE, 7.0, style().ink, fade)
 			if run.v == &"throat" and age < 12:
 				fist_block(spot - Vector2(0, h + 10.0), 56.0 * sp_size(run) * 0.5, st.bone.lerp(colors[0], 0.3), minf(1.0, fade * 1.6))
 				for k in 3:

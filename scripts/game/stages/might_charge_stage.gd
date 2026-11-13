@@ -17,7 +17,7 @@ const FURROW := 16.0
 ## The emblem: how far ahead of the caster, its height over the floor and its size.
 const LEAD := 46.0
 const BERSERK_BEHIND := 70.0
-const BERSERK_SKULL := 0.5
+const BERSERK_SKULL := 0.8
 const LEAD_LIFT := 62.0
 const EMBLEM := 150.0
 ## The bull head's size against the emblem.
@@ -138,7 +138,7 @@ func _lead(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
 		var bfoot := ground(feet, -flat_dir(run) * BERSERK_BEHIND)
 		var bsz := size * BERSERK_SKULL
 		cast(bfoot, bsz * 0.25, bsz * 0.6, al * out)
-		skull(bfoot - Vector2(0, bsz * 0.45), bsz, al * out, true)
+		skull(bfoot - Vector2(0, bsz * 0.45), bsz, al * out, true, bfoot)
 	else:
 		_bull(c, size, ahead(run), al * out, run.colors)
 

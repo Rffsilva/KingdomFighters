@@ -20,9 +20,12 @@ const SPIRES := 5
 const SPIRE_H := 52.0
 const STONES := 3
 const MAUL_BLOWS := 3
+const MAUL_CLAWS := 3
 const MAUL_GAP := 5
 const AHEAD := {&"leap": 150.0, &"titan": 190.0, &"faith": 170.0, &"roots": 170.0}
 const DEFAULT_AHEAD := 90.0
+## The shoved wall's turn, so a top and a side show.
+const SHOVE_ANGLE := 0.5
 
 
 func after_ticks() -> int:
@@ -110,14 +113,23 @@ func draw_air(run: Dictionary, al: float) -> void:
 		&"shove":
 			var slab_c := spot - flat_dir(run) * 20.0 * (1.0 - ease_out(clampf(float(age + 10) / 10.0, 0.0, 1.0)))
 			cast(slab_c, s * 0.5, s * 0.9, a_al)
-			solid_box(slab_c, s * 0.9, s * 0.3, s * 0.9, st.stone_light.lerp(colors[0], 0.3), a_al)
+			solid_box(slab_c, s * 0.75, s * 0.3, s * 0.6, lit_tone(st.stone_light.lerp(colors[0], 0.2)), a_al, SHOVE_ANGLE)
 		&"maul":
+			# Three claw rakes in turn, each three thick curved cuts in the side plane, red sparks at their ends.
+			var side := Vector2(1.0 if ahead(run).x >= 0.0 else -1.0, ahead(run).y * 0.35)
 			for k in MAUL_BLOWS:
 				var t := age - k * MAUL_GAP
 				if t >= 0 and t < SP_LIFE:
-					var o := Vector2(cos(k * 2.1), sin(k * 2.1)) * s * 0.3
-					for q in 3:
-						solid_blade(spot + o - Vector2(0, s * 0.9) + Vector2((q - 1) * s * 0.18, 0), spot + o + Vector2((q - 1) * s * 0.18 + 6.0, 4.0), s * 0.16, colors[k % 2], a_al)
+					var tilt := -0.9 + 0.9 * k
+					var rake := a_al * (1.0 - clampf(float(t) / SP_LIFE, 0.0, 1.0))
+					for q in MAUL_CLAWS:
+						var o := Vector2((q - 1) * s * 0.3, (q - 1) * 4.0)
+						var pts := lune(Vector2.ZERO, s * 0.7 * ease_out(clampf(float(t) / 4.0, 0.0, 1.0)), Vector2.from_angle(tilt + PI * 0.5), 0.2)
+						var shown := PackedVector2Array()
+						for pp in pts:
+							shown.append(spot - Vector2(0, s * 0.55) + o + side * pp.x + Vector2(0, pp.y))
+						thick(shown, side_vec(s * 0.08), lit_tone(colors[k % 2]), minf(1.0, rake * 1.6), 3.5)
+					cast(spot, s * 0.5, s * 0.5, rake * 0.8)
 		&"faith", &"crush":
 			spiked_ball(c, s * 0.28, 8, style().stone_light.lerp(colors[0], 0.3), a_al)
 			bar(c, c - Vector2(0, 90), 6.0, style().wood_light, a_al)
@@ -128,7 +140,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 		&"oak":
 			hammer(c - down * s * 0.7, down, s * 0.7, st.wood_light.lerp(colors[0], 0.2), a_al)
 		&"knee":
-			skull(c, s * 0.7, a_al, false)
+			skull(c, s * 0.7, a_al, false, spot)
 			cast(spot, s * 0.3, s * 0.4, a_al)
 		&"chain":
 			chain_line(to_screen(run.pos) - Vector2(0, 40), c, 5, colors, a_al, 10.0)

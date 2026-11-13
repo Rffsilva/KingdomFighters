@@ -20,13 +20,14 @@ const FIST_OUT := 0.9
 const CHEVRONS := 10
 ## The halberd: length and blade size; the ripples: waves and the ticks between them.
 const HALBERD := 190.0
-const HALBERD_BLADE := 60.0
+const HALBERD_BLADE := 120.0
 const WAVES := 3
+const HALBERD_SHAFT := 18.0
 const WAVE_GAP := 6
 const WAVE_TICKS := 22
 ## A sand wave's band width and how high it stands.
-const WAVE_BAND := 14.0
-const WAVE_RISE := 9.0
+const WAVE_BAND := 28.0
+const WAVE_RISE := 20.0
 ## The pit: its share of the reach, rim rocks; the leap arc's height and dots.
 const PIT := 0.55
 ## How deep a fist dent and the crater are (px; the crater's is a share of its radius).
@@ -182,7 +183,7 @@ func _halberd(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 			return
 		shadow(foot, 12.0, al)
 	var top := base - Vector2(0, length)
-	solid_pillar(base, length, 9.0, st.wood_light, al)
+	solid_pillar(base, length, HALBERD_SHAFT, st.wood_light, al)
 	var blade := PackedVector2Array([top + Vector2(0, length * 0.06), top + Vector2(HALBERD_BLADE * sz * 0.7, length * 0.02),
 		top + Vector2(HALBERD_BLADE * sz * 0.85, length * 0.18), top + Vector2(HALBERD_BLADE * sz * 0.6, length * 0.3),
 		top + Vector2(0, length * 0.24)])

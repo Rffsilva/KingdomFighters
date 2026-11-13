@@ -15,16 +15,16 @@ const AFTER_TICKS := 110
 ## The prey is locked within this many px.
 const LOCK_PX := 420.0
 ## The standard: pole height, how far behind the caster, the eagle's span.
-const POLE_H := 240.0
-const POLE_BACK := 46.0
-const EAGLE := 130.0
+const POLE_H := 190.0
+const POLE_BACK := 130.0
+const EAGLE := 110.0
 ## The javelin's streak width and the cleave's crescent radius.
 const STREAK := 10.0
 const CRESCENT := 190.0
 const CRESCENT_TICKS := 14
 ## The hand of the verdict: size, how high over the prey's head, the jab at each hit (px, ticks).
-const HAND := 96.0
-const HAND_LIFT := 175.0
+const HAND := 80.0
+const HAND_LIFT := 125.0
 const JAB := 22.0
 ## The verdict hand hangs this far beside the prey, not over it.
 const HAND_BESIDE := 0.0
@@ -244,7 +244,6 @@ func _thumb_hand(c: Vector2, size: float, _rot: float, al: float) -> void:
 	var st := style()
 	var skin := st.bone.lerp(st.grace, 0.4)
 	thumb_down(c + Vector2(0, size * 0.1), size * 1.0, skin, al)
-	solid_ring(c - Vector2(0, size * 0.62), size * 0.26, 5.0, st.grace, al)
 
 
 # --- Colosseum Finale ---

@@ -17,7 +17,8 @@ const LEAD := 80.0
 const LEAD_LIFT := 84.0
 const EMBLEM := 90.0
 const CHEVRONS := 3
-const CHEVRON_GAP := 14.0
+const CHEVRON_GAP := 20.0
+const CHEV_W := 30.0
 const STONES := 3
 const CLAWS := 3
 const CLAW_GAP := 13.0
@@ -28,6 +29,13 @@ const BLADES := 4
 ## The gambit blades' ring radius and height over the floor.
 const GAMBIT_RING := 44.0
 const GAMBIT_LIFT := 40.0
+## The bull: where it starts and ends ahead of the caster, its height over the floor, its size against the emblem.
+const BULL_FROM := -20.0
+const BULL_TO := 190.0
+const BULL_LIFT := 46.0
+const BULL_SIZE := 0.6
+## The Skull Splitter's skull against the emblem.
+const SKULL_SPLIT := 0.55
 
 
 func after_ticks() -> int:
@@ -60,7 +68,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 func _gambit_blade(feet: Vector2, ang: float, k: int, s: float, colors: Array, al: float) -> void:
 	var p := ground(feet, Vector2.from_angle(ang) * GAMBIT_RING * orbit_scale(ang)) - Vector2(0, GAMBIT_LIFT)
 	var dir := Vector2.from_angle(ang + PI * 0.5) * Vector2(1, ArenaView.Y_SCALE).normalized()
-	blade(p, dir, s * 0.5 * orbit_scale(ang), 9.0, colors, al * (0.5 if k % 2 else 1.0))
+	blade(p, dir, s * 0.8 * orbit_scale(ang), 16.0, colors, al * (0.5 if k % 2 else 1.0))
 
 
 func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> void:
@@ -69,10 +77,20 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 		return
 	var dir := ahead(run)
 	var s := EMBLEM * sp_size(run)
-	var c := feet + dir * LEAD - Vector2(0, LEAD_LIFT)
+	var lead_at := LEAD
+	var lift := LEAD_LIFT
+	if run.v == &"bull":
+		# The bull runs forward each tick, past the caster and on, low over the floor, not stuck on the bars.
+		var run_u := clampf(float(int(run.at) - a.startup * 0.4) / maxf(float(a.startup + a.active), 1.0), 0.0, 1.0)
+		lead_at = lerpf(BULL_FROM, BULL_TO, ease_out(run_u))
+		lift = BULL_LIFT
+		s *= BULL_SIZE
+	var c := feet + dir * lead_at - Vector2(0, lift)
 	var colors: Array = run.colors
 	var st := style()
-	drop_shadow(feet + dir * LEAD, LEAD_LIFT, 44.0, al)
+	drop_shadow(feet + dir * lead_at, lift, 44.0, al)
+	if run.v == &"bull" and int(run.at) >= a.startup:
+		dust(feet + dir * (lead_at - 50.0), 50.0, fmod(float(tick()) / 12.0, 1.0), al, tick() / 12, 5)
 	speed_lines(c, dir, 5, 60.0, 34.0, al, colors, int(run.seed) + 1)
 	speed_lines(c, dir, 3, 30.0, 26.0, al, colors, int(run.seed))
 	match run.v:
@@ -81,8 +99,8 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 				var p := c - dir * k * CHEVRON_GAP
 				var o := dir.orthogonal() * s * 0.4
 				var tip := p + dir * s * 0.2
-				solid_blade(p - dir * s * 0.2 + o, tip, 16.0, lit_tone(colors[0]), al)
-				solid_blade(p - dir * s * 0.2 - o, tip, 16.0, lit_tone(colors[0]), al)
+				solid_blade(p - dir * s * 0.2 + o, tip, CHEV_W, lit_tone(colors[0]), al)
+				solid_blade(p - dir * s * 0.2 - o, tip, CHEV_W, lit_tone(colors[0]), al)
 			if run.v == &"shoulder" and int(run.hit_tick) >= 0:
 				floor_arc(to_screen(run.hit_pos), 30.0 + 40.0 * burst_u(run), 0.0, TAU, Color(colors[1], al * burst_fade(run)), 4.0)
 		&"rocks":
@@ -109,9 +127,10 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 		&"bull":
 			bull_head(c, s * 1.1, dir, st.stone_light.lerp(colors[0], 0.55).lerp(st.bone, 0.2), al, st.bone)
 		&"holy":
-			sun(c, s * 0.2, 6, colors[0], st.bone, al, float(tick()) * 0.05)
+			wash(c, s * 0.9, Color(colors[1], 0.35 * al))
+			spiked_ball(c, s * 0.3, 8, lit_tone(st.stone_light.lerp(colors[0], 0.35)), al)
 		&"skull":
-			skull(c - Vector2(0, 8), s * 0.8, al, true)
+			skull(c - Vector2(0, 8), s * SKULL_SPLIT, al, true, feet + dir * LEAD)
 		&"decree":
 			laurel(c, s * 0.5, PI * 0.15, PI * 0.85, 6, colors, al, ArenaView.Y_SCALE)
 			laurel(c, s * 0.5, PI * 1.15, PI * 1.85, 6, colors, al, ArenaView.Y_SCALE)
