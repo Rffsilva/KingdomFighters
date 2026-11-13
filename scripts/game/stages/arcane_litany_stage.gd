@@ -9,23 +9,27 @@ const LOOK := &"arcane_litany"
 const AFTER_TICKS := 110
 ## The target is found within this many px; the floor ring round it (radius, how much wider it starts).
 const PREY_PX := 220.0
-const RING := 70.0
+const RING := 100.0
 const RING_WIDE := 0.6
 ## Words thrown: the most at once, their size, flight ticks, their orbit's radius and height.
 const WORDS := 8
-const WORD := 28.0
+const WORD := 40.0
 const WORD_FLY := 5
-const ORBIT := 58.0
+const ORBIT := 80.0
 const ORBIT_HEIGHT := 40.0
 ## Amen: the cross's arm length on the floor and standing, the standing cross's life.
-const CROSS := 90.0
+const CROSS := 130.0
 const STANDING_CROSS := 120.0
 const CROSS_TICKS := 22
 ## The standing cross sorts this many px behind its foot, so the target stands in front of it.
 const CROSS_BEHIND := 2.0
 ## The floor cross's half width and thickness (px).
-const CROSS_HALF := 6.0
-const CROSS_THICK := 3.0
+const CROSS_HALF := 10.0
+const CROSS_THICK := 5.0
+## Chains binding the prey: how many, how many links, their size.
+const CHAINS := 6
+const LINKS := 7
+const LINK_R := 5.0
 
 
 func after_ticks() -> int:
@@ -93,6 +97,12 @@ func standing(run: Dictionary, al: float) -> void:
 			stand(foot, func():
 				drop_shadow(foot, foot.y - p.y, size * 0.6, al)
 				rune_tablet(p, size * 0.7, k + 11, col, al, ang))
+		var chest := c - Vector2(0, ORBIT_HEIGHT)
+		for q in CHAINS:
+			var ang2 := TAU * (q + 0.5) / CHAINS + 0.3
+			var rim := ground(c, Vector2.from_angle(ang2) * RING * 0.95) - Vector2(0, 8.0)
+			var link := rim.lerp(chest, ease_out(clampf(float(int(run.at) - q) / 8.0, 0.0, 1.0)))
+			ball_chain(rim, link, LINKS, LINK_R, LINK_R * 0.7, Color(colors[0], 1.0), al)
 		return
 	# Amen: a cross of light stands over the target for a moment, its foot on the floor cross.
 	var u := clampf(float(int(run.at)) / CROSS_TICKS, 0.0, 1.0)
