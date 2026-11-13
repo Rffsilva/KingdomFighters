@@ -147,7 +147,19 @@ const OVAL_CORE := 0.55
 const OVAL_CORE_ALPHA := 0.7
 ## Wings: the share of their spread they keep when seen edge on, a feather's width and the joint ball (shares of span).
 const WING_MIN_SPAN := 0.8
-const WING_FEATHER_WIDTH := 0.17
+const WING_FEATHER_WIDTH := 0.27
+## The leading-edge bone (share of the span: out, up), its width, how far `lift` raises it, the feather rows, their
+## length (share of the span) and its drop per row, taper along the wing, outward lean, tone steps.
+const WING_BONE := [Vector2(0.0, 0.0), Vector2(0.2, 0.3), Vector2(0.45, 0.42), Vector2(0.72, 0.34), Vector2(1.0, 0.16)]
+const WING_BONE_W := 0.055
+const WING_LIFT := 0.5
+const WING_ROWS := 3
+const WING_ROW_LEN := 0.78
+const WING_ROW_STEP := 0.16
+const WING_TAPER := 0.25
+const WING_LEAN := 0.35
+const WING_ROW_DARK := 0.12
+const WING_ROW_MIX := 0.5
 const WING_JOINT := 0.06
 ## Halo wobble (radians, per tick).
 const HALO_WOBBLE := 0.12
@@ -226,20 +238,50 @@ func wing(root: Vector2, side: float, span: float, open: float, lift: float, col
 	var sp := turn_span(dir)
 	var sx := 1.0 if sp.x >= 0.0 else -1.0
 	var plane := Vector2(side * maxf(absf(sp.x), WING_MIN_SPAN), sp.y * side * sx)
-	var spread := lerpf(0.15, 1.0, clampf(open, 0.0, 1.0))
-	var tips := []
-	for k in feathers:
-		var u := float(k) / maxf(feathers - 1, 1)
-		var ang := (-1.1 + 1.5 * u) * spread - lift
-		var length := span * (1.0 - 0.45 * u) * (0.6 + 0.4 * spread)
-		tips.append(root + plane * (cos(ang) * length) + Vector2(0, sin(ang) * length))
-	# Lowest feathers first so the leading edge ends on top.
-	for k in range(feathers - 1, -1, -1):
-		var u := float(k) / maxf(feathers - 1, 1)
-		var w := span * WING_FEATHER_WIDTH * (1.0 - 0.3 * u)
-		solid_blade(root, tips[k], w, Color(colors[0].lerp(colors[1], 0.35 * u), 0.95), al)
-	band_line(root, (tips[0] as Vector2).lerp(root, 0.3), Color(style().bone, al), 3.0, 2.0)
+	var spread := lerpf(0.2, 1.0, clampf(open, 0.0, 1.0))
+	var st := style()
+	# The leading edge: a bone curving up from the shoulder to the wrist and out to the tip.
+	var path := []
+	for k in WING_BONE.size():
+		var p: Vector2 = WING_BONE[k]
+		var u := float(k) / (WING_BONE.size() - 1)
+		path.append(root + plane * (p.x * span * spread) - Vector2(0, (p.y * (0.5 + 0.5 * spread) + lift * WING_LIFT * u) * span))
+	var rows := [colors[0].darkened(WING_ROW_DARK), colors[0], colors[0].lerp(colors[1], WING_ROW_MIX).lightened(0.12)]
+	for r in WING_ROWS:
+		var n := count(maxi(feathers - r, 3)) if r > 0 else count(feathers)
+		for k in n:
+			var u := (float(k) + 0.5) / n
+			var at := _wing_at(path, u * 0.92 + 0.08)
+			var len := span * (WING_ROW_LEN - WING_ROW_STEP * r) * (1.0 - WING_TAPER * u) * (0.55 + 0.45 * spread)
+			var tip: Vector2 = at + plane * len * (WING_LEAN * (0.4 + u)) + Vector2(0, len)
+			_leaf(at, tip, span * WING_FEATHER_WIDTH * (1.0 - 0.12 * r), Color(rows[r], 0.97), al)
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	for k in path.size():
+		var along: Vector2 = (path[mini(k + 1, path.size() - 1)] - path[maxi(k - 1, 0)]).normalized()
+		var half := span * WING_BONE_W * (1.0 - 0.7 * float(k) / (path.size() - 1))
+		left.append(path[k] + along.orthogonal() * half)
+		right.append(path[k] - along.orthogonal() * half)
+	right.reverse()
+	left.append_array(right)
+	thick(left, side_vec(span * WING_BONE_W), st.bone.lerp(colors[1], 0.3), al, 2.0)
 	solid_ball(root, span * WING_JOINT, Color(colors[1], 1.0), al)
+
+
+## A broad feather from `at` to `tip`, `w` wide: a leaf with a blunt tip, lit and shaded planes, a little depth.
+func _leaf(at: Vector2, tip: Vector2, w: float, col: Color, al: float) -> void:
+	var d := tip - at
+	var o := d.orthogonal().normalized()
+	var pts := PackedVector2Array([at + o * w * 0.4, at + d * 0.5 + o * w * 0.55, tip + o * w * 0.28, tip - o * w * 0.28,
+		at + d * 0.5 - o * w * 0.55, at - o * w * 0.4])
+	thick(pts, side_vec(maxf(2.0, w * 0.12)), col, al, 1.5, true)
+
+
+## The point `u` (0..1) of the way along a polyline.
+func _wing_at(path: Array, u: float) -> Vector2:
+	var f := clampf(u, 0.0, 1.0) * (path.size() - 1)
+	var i := mini(int(f), path.size() - 2)
+	return (path[i] as Vector2).lerp(path[i + 1], f - i)
 
 
 ## An ankh in the air, turning on its axis: a post and a crossbar (boxes) under a loop (a tilted ring), `h` tall with
