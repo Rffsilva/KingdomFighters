@@ -9,9 +9,9 @@ extends "res://scripts/game/stages/faith_parts.gd"
 const LOOK := &"faith_sp_rush"
 const AFTER_TICKS := 50
 const FADE_TICKS := 36
-const MARKS := 6
+const MARKS := 4
 const WISP_HEIGHT := 70.0
-const CENSER := 28.0
+const CENSER := 22.0
 const FEATHERS := 7
 const FEATHER_LENGTH := 39.0
 const WING_SPAN := 78.0
@@ -19,6 +19,13 @@ const TRAIL_FLAMES := 7
 const FLAME_HEIGHT := 80.0
 const WREATH := 5
 const PATH_WIDTH := 30.0
+## The path is drawn at least this long behind the caster; the incense smoke puffs along it; the wing streak's width.
+const MIN_PATH := 150.0
+const SMOKE_PUFFS := 12
+const SMOKE_R := 15.0
+const SMOKE_GREY := 0.7
+const STREAK_WIDTH := 46.0
+const STREAK_HEIGHT := 40.0
 
 ## Per Special: form.
 const VARIANTS := {
@@ -47,6 +54,9 @@ func _alive(run: Dictionary) -> float:
 func _along(run: Dictionary, u: float) -> Vector2:
 	var a := to_screen(run.origin)
 	var b := feet_of(run)
+	if a.distance_to(b) < MIN_PATH:
+		var back := (a - b).normalized() if a.distance_to(b) > 1.0 else -screen_dir(int(run.facing))
+		a = b + back * MIN_PATH
 	var p := a.lerp(b, u)
 	if _form(run) == &"incense":
 		# A loop of prayer: the path bows out sideways and back.
@@ -67,7 +77,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 	var pts := PackedVector2Array()
 	for n in MARKS * 2 + 1:
 		pts.append(_along(run, float(n) / (MARKS * 2)))
-	floor_crack(pts, PATH_WIDTH, FLOOR_POLY_RISE, Color(colors[0], 1.0), 0.5 * al * live, 1.0)
+	floor_crack(pts, PATH_WIDTH if _form(run) != &"wings" else PATH_WIDTH * 0.35, FLOOR_POLY_RISE, Color(colors[0], 1.0), 0.5 * al * live, 1.0)
 	for n in MARKS:
 		var at := _along(run, (n + 0.5) / MARKS)
 		floor_oval(at, 6.0, colors, al * live * 0.8)
@@ -87,6 +97,12 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 	var seed := int(run.seed)
 	match form:
 		&"incense":
+			for n in SMOKE_PUFFS:
+				var u := (n + 0.5) / SMOKE_PUFFS
+				var at := _along(run, u)
+				var drift := Vector2(sin(tick() * 0.1 + n * 1.7) * 3.0, -6.0 - 8.0 * (1.0 - u) - 3.0 * sin(tick() * 0.12 + n))
+				var puff := Color(Color(colors[1]).lerp(Color(0.62, 0.6, 0.58), SMOKE_GREY), 1.0)
+				stand(at, func(): solid_ball(at + drift, SMOKE_R * (0.7 + 0.6 * (1.0 - u)), puff, a * (0.6 + 0.4 * u)))
 			for n in MARKS:
 				var at := _along(run, (n + 0.5) / MARKS)
 				stand(at, func():
@@ -96,6 +112,12 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 					solid_ball(at - Vector2(0, CENSER * 0.85), CENSER * 0.3, Color(colors[1], 1.0), a)
 					wisp(at - Vector2(0, CENSER), WISP_HEIGHT * (0.7 + 0.5 * noise(n, seed)), colors, a, n))
 		&"wings":
+			var tail := _along(run, 0.0) - Vector2(0, STREAK_HEIGHT)
+			var head := feet_of(run) - Vector2(0, STREAK_HEIGHT)
+			var foot0 := feet_of(run)
+			stand(foot0, func():
+				solid_blade(head, tail, STREAK_WIDTH, Color(colors[0], 0.85), a * 0.8)
+				solid_blade(head, tail, STREAK_WIDTH * 0.35, Color(colors[1], 1.0), a * 0.9))
 			for n in FEATHERS:
 				var u := (n + 0.5) / FEATHERS
 				var at := _along(run, u)
