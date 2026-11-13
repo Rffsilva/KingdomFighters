@@ -189,7 +189,11 @@ func _reaching_hand(from: Vector2, to: Vector2, reach: float, open: bool, colors
 	var w := ARM_WIDTH
 	var col := Color(colors[0], 1.0)
 	if wrist.y - from.y > 2.0:
-		solid_pillar(wrist, wrist.y - from.y, w, Color(colors[0], 0.9), al)
+		var arm := PackedVector2Array([Vector2(wrist.x - w, from.y), Vector2(wrist.x + w, from.y), Vector2(wrist.x + w, wrist.y), Vector2(wrist.x - w, wrist.y)])
+		thick(arm, side_vec(w * 0.8), col, al, 2.0, true)
+		thick(PackedVector2Array([arm[0], Vector2(wrist.x - w * 0.1, from.y), Vector2(wrist.x - w * 0.1, wrist.y), arm[3]]), Vector2.ZERO, lit_tone(col), al, 0.0, false)
+		thick(PackedVector2Array([Vector2(wrist.x - w * 1.2, wrist.y - w), Vector2(wrist.x + w * 1.2, wrist.y - w), Vector2(wrist.x + w * 1.2, wrist.y - w * 0.2), Vector2(wrist.x - w * 1.2, wrist.y - w * 0.2)]),
+			side_vec(w * 0.8), Color(colors[1], 1.0), al, 2.0, false)
 	var s := HAND_SIZE
 	var palm := wrist + Vector2(0, s * 0.35)
 	solid_box(palm + Vector2(0, s * 0.2), s * 0.72, s * 0.42, s * 0.34, col, al)

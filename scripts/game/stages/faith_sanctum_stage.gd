@@ -8,6 +8,9 @@ extends "res://scripts/game/stages/faith_parts.gd"
 ## Perspective: the circle, cross, script and ripples lie on the floor; ribs, shafts, columns and chains stand
 ## on their foot and sort with the caster; the chains' ring hangs in the air over the circle.
 
+## The dome's rib width and alpha.
+const DOME_RIB_W := 3.5
+const DOME_RIB_ALPHA := 0.95
 const LOOK := &"faith_sanctum"
 ## The zone lasts up to 8 s past the cast.
 const AFTER_TICKS := 520
@@ -205,7 +208,8 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 				for n in 9:
 					var t := n / 8.0
 					pts.append(foot.lerp(c, t) - Vector2(0, h * sin(t * PI * 0.5)))
-				v.draw_polyline(pts, Color(colors[1], 0.5 * al), 1.5)
+				v.draw_polyline(pts, Color(ArenaView.STYLE.ink, 0.5 * al), DOME_RIB_W + 2.0)
+				v.draw_polyline(pts, Color(colors[1].lerp(ArenaView.STYLE.bone, 0.4), DOME_RIB_ALPHA * al), DOME_RIB_W)
 			if front:
 				halo(apex, 16.0, colors, al)
 				solid_ball(apex, 7.0, Color(colors[1], 1.0), al)

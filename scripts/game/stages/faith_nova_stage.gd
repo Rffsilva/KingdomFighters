@@ -11,6 +11,8 @@ extends "res://scripts/game/stages/faith_parts.gd"
 ## Perspective: the seal, rays, rings and the cross lie on the floor; the sun, the tablets and the flames stand
 ## on their foot and sort with the caster; the wisps rise in the air over their shadows.
 
+## How far a ghost's hem trails sideways (px).
+const GHOST_SWAY := 6.0
 const LOOK := &"faith_nova"
 const AFTER_TICKS := 100
 ## Exorcism: wisps, how far and high they flee, their life.
@@ -245,7 +247,15 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		var u := float(w.u)
 		var a := al * (1.0 - u)
 		var bone := Color(ArenaView.STYLE.bone, 1.0)
-		solid_lathe(at + Vector2(0, 14), [Vector2(6, 0), Vector2(10, 12), Vector2(7, 26)], bone, a * 0.85, Vector2.ZERO, 0.0, false, false)
-		solid_ball(at - Vector2(0, 4), 10.0, bone, a * 0.9)
-		v._facet(at + Vector2(-3, -6), 2.0, Color(ArenaView.STYLE.ink, a))
-		v._facet(at + Vector2(3, -6), 2.0, Color(ArenaView.STYLE.ink, a))
+		var sway := sin(tick() * 0.2 + u * 6.0) * GHOST_SWAY
+		# A ghost: a wide shroud with a ragged hem of trailing blades, two raised arms, a hollow-faced head.
+		for t in 3:
+			var tx := (t - 1) * 9.0
+			solid_blade(at + Vector2(tx, 22), at + Vector2(tx + sway * (t - 1), 40 + 4 * t), 9.0, bone.darkened(0.08), a * 0.8)
+		solid_lathe(at + Vector2(0, 20), [Vector2(13, 0), Vector2(11, 8), Vector2(8, 18), Vector2(5, 26)], bone, a * 0.9, Vector2.ZERO, 0.0, false, false)
+		for sgn in [-1.0, 1.0]:
+			solid_blade(at + Vector2(sgn * 8, 6), at + Vector2(sgn * 22 + sway * 0.3, -6), 6.0, bone.darkened(0.05), a * 0.85)
+		solid_ball(at - Vector2(0, 4), 11.0, bone.lightened(0.05), a * 0.95)
+		for sgn in [-1.0, 1.0]:
+			v.draw_circle(at + Vector2(sgn * 4, -6), 2.6, Color(ArenaView.STYLE.ink, a))
+		v.draw_circle(at + Vector2(0, 1), 2.2, Color(ArenaView.STYLE.ink, a))

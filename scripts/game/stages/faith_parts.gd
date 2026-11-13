@@ -201,6 +201,14 @@ const SEAL_WALL_TOP_W := 2.0
 ## Lotus petals; wisp puffs; chain link flattening (flat links, edge links).
 const LOTUS_PETALS := 8
 const WISP_PUFFS := 5
+## Flames: the layers' widths (outer, body, core), the red of the outer tongue, how far the inner layers lean toward
+## the light, the floor pool's size and alpha; a `flame`'s width (share of its height).
+const TONGUE_LAYERS := [1.0, 0.7, 0.4]
+const TONGUE_RED := 0.45
+const TONGUE_PUSH := 0.12
+const TONGUE_POOL := 1.4
+const TONGUE_POOL_ALPHA := 0.5
+const FLAME_WIDTH := 0.5
 const CHAIN_FLAT := 0.6
 const CHAIN_EDGE := 0.2
 
@@ -355,7 +363,7 @@ func sun(c: Vector2, r: float, rays: int, reach: float, colors: Array, al: float
 ## A tongue of fire at `base` (the view's own flame), `h` tall.
 func flame(base: Vector2, h: float, colors: Array, al: float, seed: int) -> void:
 	if al > 0.01 and h > 1.0:
-		v._draw_flame(base, h, colors, al, seed)
+		tongue(base, h, h * FLAME_WIDTH, colors, al, seed)
 
 
 ## A chain of `links` from a to b: flat links lying on the floor plane (tilted loops) alternate with links
@@ -521,8 +529,10 @@ func tongue(base: Vector2, h: float, w: float, colors: Array, al: float, seed: i
 	var tt := tick() + seed * 7
 	var height := h * (1.0 + 0.12 * sin(tt * 0.4 + seed * 1.7))
 	var sway := sin(tt * 0.25 + seed) * w * 0.35
-	for layer in 2:
-		var k := 1.0 if layer == 0 else 0.55
+	# A light pool under it, then three layers: a dark red outer tongue, the orange body, a yellow core pushed toward the light.
+	light_pool(base, w * TONGUE_POOL, colors[0], al * TONGUE_POOL_ALPHA)
+	for layer in 3:
+		var k: float = TONGUE_LAYERS[layer]
 		var hw := w * 0.5 * k
 		var hh := height * (0.6 + 0.4 * k)
 		var pts := PackedVector2Array()
@@ -538,10 +548,16 @@ func tongue(base: Vector2, h: float, w: float, colors: Array, al: float, seed: i
 			var u := n / 7.0
 			pts.append(base + Vector2(hw * pow(1.0 - u, 0.7) * (1.0 + 0.5 * sin(PI * u * 0.9)) + sway * u * u
 				+ sin(tt * 0.5 + u * 4.0 + seed) * hw * 0.2 * u, -hh * u))
-		if layer == 0:
-			inked(pts, Color(colors[0], 0.9 * al), 2.5)
-		else:
-			v.draw_colored_polygon(pts, Color(colors[1], 0.9 * al))
+		if layer > 0:
+			for i in pts.size():
+				pts[i] += Vector2(light_dir().x * w * TONGUE_PUSH * (layer - 0.5), 0.0)
+		match layer:
+			0:
+				inked(pts, Color(colors[0].lerp(Color(0.6, 0.05, 0.05), TONGUE_RED), al), 2.5)
+			1:
+				v.draw_colored_polygon(pts, Color(colors[0].lightened(0.1), 0.95 * al))
+			_:
+				v.draw_colored_polygon(pts, Color(colors[1].lerp(Color(1, 0.95, 0.55), 0.5).lightened(0.1), 0.95 * al))
 
 
 # --- Small emblems for the Specials (faith_sp_*; 2026-11-13): quick, bold, a fighter's size or less ---
