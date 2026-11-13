@@ -141,8 +141,8 @@ const NET_WEIGHT := 6.0
 const NET_ROPE_W := 2.5
 const NET_SHADE_DROP := 2.5
 ## A cloaked figure: widths and heights as shares of its height.
-const CLOAK_PROFILE := [[0.27, 0.0], [0.23, 0.28], [0.15, 0.6], [0.1, 0.76]]
-const CLOAK_HOOD := 0.13
+const CLOAK_PROFILE := [[0.3, 0.0], [0.27, 0.3], [0.2, 0.6], [0.15, 0.76]]
+const CLOAK_HOOD := 0.16
 const CLOAK_HOOD_AT := 0.86
 ## Crescent planes: the least share of their width they show, and their edge thickness (px).
 const MOON_MIN_SPAN := 0.4
@@ -429,7 +429,7 @@ func silhouette(feet: Vector2, h: float, fill: Color, rim: Color, lean := 0.0) -
 	cast(feet, h * 0.2, h, fill.a)
 	var profile := []
 	for p in CLOAK_PROFILE:
-		profile.append([p[0] * h, p[1] * h])
+		profile.append(Vector2(p[0] * h, p[1] * h))
 	var lean_v := Vector2(lean * 0.3, 0.0)
 	solid_lathe(feet, profile, fill, 1.0, lean_v, 0.0, false, false)
 	var top := feet + Vector2(lean * h * 0.3 * CLOAK_HOOD_AT, -h * CLOAK_HOOD_AT)
