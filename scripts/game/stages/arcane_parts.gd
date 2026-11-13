@@ -790,3 +790,34 @@ func upright_ring(foot: Vector2, dir: Vector2, h: float, w_share: float, width: 
 	v.draw_polyline(front, Color(style().ink, 0.7 * al), width + 3.0)
 	v.draw_polyline(front, Color(color, al), width)
 	v.draw_polyline(front, Color(lit_tone(color), 0.7 * al), maxf(1.0, width * 0.3))
+
+
+const FLAME_CONE_STEPS := 9
+
+
+## A burning tail behind a falling thing at `head`: three nested jagged cones tapering back along `-along`, `r` wide at the
+## head, `tail` long, with a few embers; the outer one inked.
+func flame_cone(head: Vector2, along: Vector2, r: float, tail: float, colors: Array, al: float, seed: int) -> void:
+	# The burning tail: three nested flame cones tapering back from the stone, jagged edges, then a few embers.
+	var side0 := along.orthogonal()
+	for layer in 3:
+		var k := 1.0 - 0.3 * layer
+		var col := Color(colors[0], 1.0).lerp(colors[1], 0.35 * layer).lerp(style().bone, 0.15 * layer)
+		var pts := PackedVector2Array([head + side0 * r * k])
+		for q in range(1, FLAME_CONE_STEPS):
+			var u := float(q) / FLAME_CONE_STEPS
+			var wob := (noise(seed + layer, q + tick() / 3) - 0.5) * r * 0.5
+			pts.append(head - along * tail * u * k + side0 * (r * k * (1.0 - u) + wob))
+		pts.append(head - along * tail * k)
+		for q in range(FLAME_CONE_STEPS - 1, 0, -1):
+			var u := float(q) / FLAME_CONE_STEPS
+			var wob := (noise(seed + layer + 5, q + tick() / 3) - 0.5) * r * 0.5
+			pts.append(head - along * tail * u * k - side0 * (r * k * (1.0 - u) + wob))
+		pts.append(head - side0 * r * k)
+		if layer == 0:
+			inked(pts, Color(col, 0.92 * al), 3.0)
+		else:
+			v.draw_colored_polygon(pts, Color(col, 0.95 * al))
+	for q in 4:
+		var u := 0.2 + 0.2 * q
+		solid_ball(head - along * tail * u + side0 * (noise(seed + q, 7) - 0.5) * r * 1.6, r * 0.14, Color(colors[1], 1.0), al, false)

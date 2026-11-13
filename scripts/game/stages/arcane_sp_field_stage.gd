@@ -14,22 +14,23 @@ const RADIUS_DEFAULT := 70.0
 const FADE_SHARE := 0.08
 const ARMS := 4
 const RINGS := 3
-const SPHERE := 16.0
-const SPHERE_LIFT := 46.0
+const SPHERE := 26.0
+const SPHERE_LIFT := 70.0
 const PUFFS := 12
 const PUFF_R := 34.0
 const PYLONS := 6
-const PYLON_H := 44.0
+const PYLON_H := 68.0
 const METEORS := 5
 const METEOR_CYCLE := 40
 const METEOR_FALL := 22
 const METEOR_HEIGHT := 190.0
-const METEOR_SIZE := 40.0
+const METEOR_SIZE := 46.0
 ## A meteor's glow (x its size) and the tail's length (px).
 const METEOR_GLOW := 2.0
-const METEOR_TAIL := Vector2(30, 120)
+const METEOR_TAIL := Vector2(40, 170)
 const PIT_DEPTH := 10.0
-const FOG_ALPHA := 0.14
+const CRATER_R := 26.0
+const FOG_ALPHA := 0.32
 ## The well: its sunken whirlpool's share of the field, the debris pulled in.
 const WELL_PIT := 0.7
 const DEBRIS := 8
@@ -107,6 +108,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 			solid_ring(spot, r * s, 3.0, Color(colors[0], 1.0), 0.7 * a)
 			var pieces: int = int(vk(run, "pieces", METEORS))
 			for k in pieces:
+				_craters(run, k, spot, r * s, t, a)
 				var m := _meteor(run, k, spot, r * s, t)
 				if m[2] > 0.0:
 					floor_wave(m[1], 10.0 + 22.0 * m[2], 6.0, 5.0, Color(colors[1], 1.0), a * (1.0 - m[2]))
@@ -125,6 +127,19 @@ func _meteor(run: Dictionary, k: int, spot: Vector2, r: float, t: int) -> Array:
 	var after := clampf(float(local - METEOR_FALL) / 12.0, 0.0, 1.0) if local > METEOR_FALL else 0.0
 	var head := land - Vector2(0, METEOR_HEIGHT * (1.0 - ease_in(fall)))
 	return [head, land, after, fall if (local >= 0 and local <= METEOR_FALL) else 0.0]
+
+
+## Craters the earlier meteors of one slot left: the last two rounds' landing spots, small pits with a molten rim.
+func _craters(run: Dictionary, k: int, spot: Vector2, r: float, t: int, a: float) -> void:
+	var cyc := t - k * (METEOR_CYCLE / 3)
+	var now_n := cyc / METEOR_CYCLE if cyc >= 0 else -1
+	var landed := cyc >= 0 and cyc % METEOR_CYCLE > METEOR_FALL
+	var last := now_n if landed else now_n - 1
+	for n in range(maxi(last - 1, 0), last + 1):
+		var land := ground(spot, Vector2.from_angle(TAU * noise(k, n + 3)) * r * 0.8 * noise(k + 5, n))
+		var cr := CRATER_R * (1.0 - 0.25 * float(last - n))
+		floor_pit(land, cr, cr * ArenaView.Y_SCALE, PIT_DEPTH * 0.8, style().void_color.lerp(run.colors[0], 0.25), a)
+		solid_ring(land, cr, 3.0, Color(run.colors[0], 1.0), a * 0.8)
 
 
 func standing(run: Dictionary, al: float) -> void:
@@ -174,6 +189,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 				at.y -= 4.0 * sin(t * 0.05 + k)
 				# Low flat banks of fog: soft layers hugging the floor, so the prey stays readable.
 				var fog := Color(colors[0].lerp(style().bone, 0.55), 1.0)
+				v.draw_circle(at, pr * 0.9, Color(fog, 0.35 * a))
+				v.draw_circle(at - Vector2(pr * 0.2, pr * 0.3), pr * 0.6, Color(style().bone, 0.3 * a))
 				wash(at, pr * 2.4, Color(fog, FOG_ALPHA * a))
 				wash(at - Vector2(0, pr * 0.25), pr * 1.6, Color(fog, FOG_ALPHA * 0.8 * a))
 		&"well":
@@ -195,6 +212,6 @@ func draw_air(run: Dictionary, al: float) -> void:
 					var head: Vector2 = m[1]
 					head = m[0]
 					facet(head, METEOR_SIZE * METEOR_GLOW, Color(colors[0], 0.35 * a))
-					ball_chain(head - METEOR_TAIL, head, 5, 3.0, METEOR_SIZE * 0.6, Color(colors[0], 1.0), a)
+					flame_cone(head, METEOR_TAIL.normalized(), METEOR_SIZE * 0.8, METEOR_TAIL.length(), colors, a, k)
 					solid_rock(head, METEOR_SIZE, k, colors[0].lerp(style().ink, 0.25), a)
 					solid_ball(head, METEOR_SIZE * 0.4, Color(colors[1], 1.0), a, false)
