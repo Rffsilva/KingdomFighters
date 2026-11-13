@@ -1006,3 +1006,21 @@ func test_a_skip_ahead_is_eased() -> void:
 	_check(f.pos.x == 4000, "a skip of 80 px is eased, half the way")
 	OnlineWorld.ease_onto(f, {"pos": Vector2i(200000, 0), "facing": 0, "snap": false})
 	_check(f.pos.x == 200000, "a far one still jumps")
+
+
+## Two messages with one letter: the second is never read (the Duel Pit challenge once took "c", the join
+## called off, and a party stalled on a join that never arrived).
+func test_every_message_to_a_guest_has_a_letter_of_its_own() -> void:
+	var source: String = (load("res://scripts/net/world_link.gd") as GDScript).source_code
+	var body := source.substr(source.find("func _guest_gets("))
+	body = body.substr(0, body.find("\nfunc ", 5))
+	var seen := {}
+	var twice: Array[String] = []
+	for line in body.split("\n"):
+		if line.begins_with("\t\t\"") and line.strip_edges().ends_with(":"):
+			var label := line.strip_edges()
+			if seen.has(label):
+				twice.append(label)
+			seen[label] = true
+	_check(seen.size() > 10, "the guest's message labels were found (%d)" % seen.size())
+	_check(twice.is_empty(), "no letter is used twice: %s" % [twice])
