@@ -14,7 +14,7 @@ const THEMES: Array[DungeonTheme] = [preload("res://data/dungeons/themes/crypt.t
 const MAX_PARTY := DungeonGenerator.MAX_PLAYERS
 
 ## The difficulties a run can be played on: only Easy for now (Medium and
-## Hardcore are designed, see experience.md; the user said Easy only, 2026-10-25).
+## Hardcore are parked: one difficulty, Ricardo 2026-11-13).
 const OPEN_MODES: Array[int] = [ChestConfig.Difficulty.EASY]
 const MODE_NAMES := ["Easy", "Medium", "Hardcore"]
 

@@ -167,7 +167,7 @@ func _test_gate() -> void:
 	gate.open([{"name": "Ivo", "level": 3}] as Array[Dictionary])
 	_check(gate._start.text == "Go", "the start button says Go")
 	_check(not gate.advanced and not gate._advanced_nodes[0].visible and not gate._advanced_nodes[2].visible,
-		"Difficulty and Monster level are folded under Advanced")
+		"Today's seed and Monster level are folded under Advanced")
 	gate.set_advanced(true)
 	_check(gate._advanced_nodes[0].visible and gate._advanced_nodes[2].visible, "Advanced shows them")
 	gate.set_advanced(false)
