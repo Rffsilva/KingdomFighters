@@ -50,6 +50,11 @@ var mode := ChestConfig.Difficulty.EASY
 var level_changed := false
 ## Play today's seed (the same dungeon for everyone that day) instead of a fresh one.
 var daily := false
+## This week's Depth (DeepConfig.weekly_depth) is picked: its seed is the week's and its Depth is fixed. `board` is the
+## Online Kingdom's best times of the week ([{name, ticks}], best first), sent by the server.
+var weekly := false
+var board: Array = []
+signal board_wanted
 var party: Array[Dictionary] = []
 var can_start := true
 ## Parties down a dungeon with a seat free: {run, text}. Online only.
@@ -87,6 +92,7 @@ var _drawn_row: HBoxContainer
 ## The curses of the Depth picked, as icons (a cell standing for the drawn one while the seed is not known).
 var _curse_row: HBoxContainer
 var _daily_button: Button
+var _weekly_button: Button
 ## Quick play (first-hour streamlining): the Difficulty, Today's seed and Monster
 ## level controls stay folded under Advanced until the player opens them.
 var advanced := false
@@ -270,6 +276,7 @@ func _ready() -> void:
 	_theme_pick.icon.add_theme_constant_override("icon_max_width", ICON_SIZE)
 	_floor_pick = _selector(_level_box, func(step): pick_floor(floor_number() + step))
 	_depth_pick = _selector(depth_box, func(step): pick_depth(depth_picked + step))
+	_weekly_button = _choice(depth_box, "This week's Depth", func(): pick_weekly(not weekly))
 	# Last in the list: the Depth picker folds with the rest of Advanced (and shows only in the Deep).
 	_advanced_nodes.append(_depth_heading)
 	_advanced_nodes.append(depth_box)
@@ -339,6 +346,8 @@ func open(members: Array[Dictionary], can_go := true, reason := "", joinable_run
 		monster_level = DungeonRun.average_level(members)
 	can_start = can_go
 	why_not = reason
+	weekly = false
+	board_wanted.emit()
 	if in_deep():
 		if deep_open_depth() <= 0:
 			theme_index = 0
@@ -448,7 +457,26 @@ func deep_open_depth() -> int:
 func pick_depth(number: int) -> void:
 	if in_deep() and number >= 1 and number <= deep_open_depth():
 		depth_picked = number
+		if weekly and number != DEEP.weekly_depth:
+			weekly = false
+			deep_seed = DungeonRun.random_seed()
 		_refresh(false)
+
+
+## Plays this week's Depth (the week's seed at the fixed Depth, the same floor for everyone) when it is open to the
+## whole party, or goes back to a fresh seed.
+func pick_weekly(on: bool) -> void:
+	if not in_deep():
+		return
+	if on and deep_open_depth() < DEEP.weekly_depth:
+		return
+	weekly = on
+	if on:
+		depth_picked = DEEP.weekly_depth
+		deep_seed = DEEP.weekly_seed(DeepRules.this_week())
+	else:
+		deep_seed = DungeonRun.random_seed()
+	_refresh(false)
 
 
 ## The theme the Deep's run draws from its seed.
@@ -457,6 +485,7 @@ func deep_theme() -> DungeonTheme:
 
 
 func pick_theme(index: int) -> void:
+	weekly = false
 	if index == deep_index():
 		if deep_open_depth() <= 0:
 			return
@@ -715,6 +744,12 @@ class GlyphBox extends Control:
 func deep_text() -> String:
 	var text := "Clear it before the sand runs out. This is the deepest Depth for now." if depth_picked >= DEEP.last_depth \
 		else "Clear it before the sand runs out and Depth %d opens. A late clear still pays." % (depth_picked + 1)
+	if weekly:
+		text += "\nThis week's Depth: the same floor for everyone."
+	if sheet != null and sheet.weekly_best(DeepRules.this_week()) > 0:
+		text += "\nYour best this week: %s." % DeepRules.clock_text(sheet.weekly_best(DeepRules.this_week()))
+	if not board.is_empty():
+		text += "\nThe Kingdom's best this week: " + ", ".join(DeepRules.board_lines(board.slice(0, 3)))
 	if deep_theme_known:
 		for line in DeepRules.curse_lines(depth_picked, deep_seed):
 			text += "\n" + line
@@ -803,6 +838,8 @@ func _refresh(focus := true) -> void:
 	_floor_pick.next.disabled = floor_number() >= 3 \
 		or not DungeonRun.floor_open(sheet, theme_index, floor_number() + 1)
 	_depth_pick.icon.text = "Depth %d / %d" % [depth_picked, maxi(deep_open_depth(), 1)]
+	_weekly_button.button_pressed = weekly
+	_weekly_button.disabled = deep_open_depth() < DEEP.weekly_depth
 	_depth_pick.prev.disabled = depth_picked <= 1
 	_depth_pick.next.disabled = depth_picked >= deep_open_depth()
 	_deep_row.visible = in_deep()

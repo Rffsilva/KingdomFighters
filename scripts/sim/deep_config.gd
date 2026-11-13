@@ -55,6 +55,13 @@ extends Resource
 @export var curse_gold_percent := 25
 @export var curse_jewel_rolls := 1
 
+@export_group("This week's Depth")
+## The optional weekly run: one seed a week (UTC calendar week, Monday first) at this fixed Depth, which a character
+## needs open. Its best time is kept on the character and, in an Online Kingdom, on the Kingdom's board of the
+## `board_size` best times of the week (Proposed).
+@export var weekly_depth := 5
+@export var board_size := 10
+
 @export_group("The clock")
 ## The sand clock, in ticks (12 minutes at 60 ticks a second).
 @export var clock_ticks := 43200
@@ -187,6 +194,21 @@ func clock_for(depth: int, seed_value: int) -> int:
 ## The gold of a chest at `depth`, `gold` normally, in percent: `curse_gold_percent` more per curse.
 func gold_percent(depth: int) -> int:
 	return 100 + curse_gold_percent * curse_count(depth)
+
+
+## The calendar week (weeks since Monday 1969-12-29, UTC) of `unix` seconds.
+func week_of(unix: int) -> int:
+	return (unix / 86400 + 3) / 7
+
+
+## The seed of `week`: 1 to 999999, the same for everyone that week.
+func weekly_seed(week: int) -> int:
+	return (week * 104729 + 7919) * 2654435 % 999983 + 1
+
+
+## Whether a run at `depth` with `seed_value` is this `week`'s Depth.
+func is_weekly(depth: int, seed_value: int, week: int) -> bool:
+	return depth == weekly_depth and seed_value == weekly_seed(week)
 
 
 ## The theme index (in DungeonRun.THEMES) a Deep run with `seed_value` plays: drawn from the seed.

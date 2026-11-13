@@ -372,14 +372,14 @@ func is_delving(id: int) -> bool:
 ## This player asks to go down with whoever stands in the hall: the dungeon
 ## `theme` (an index of DungeonRun.THEMES) at `level`, the monsters at
 ## `monster_level`, difficulty `mode`, today's seed or a fresh one.
-func request_descent(theme: int, level: int, monster_level: int, mode: int, daily: bool) -> void:
+func request_descent(theme: int, level: int, monster_level: int, mode: int, daily: bool, weekly := false) -> void:
 	if _over:
 		return
-	var setup := {"theme": theme, "level": level, "monster_level": monster_level, "mode": mode, "daily": daily}
+	var setup := {"theme": theme, "level": level, "monster_level": monster_level, "mode": mode, "daily": daily, "weekly": weekly}
 	if is_host:
 		_start_descent(0, setup)
 	elif my_id >= 0:
-		transport.send("", "ctl", "S|%d|%d|%d|%d|%d" % [theme, level, monster_level, mode, 1 if daily else 0])
+		transport.send("", "ctl", "S|%d|%d|%d|%d|%d" % [theme, level, monster_level, mode, 2 if weekly else (1 if daily else 0)])
 
 
 ## This player asks the Warden to take the party in the Survive yard onto the
@@ -736,7 +736,7 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 		var f := text.split("|")
 		if f.size() >= 6:
 			_start_descent(id, {"theme": int(f[1]), "level": int(f[2]), "monster_level": int(f[3]),
-				"mode": int(f[4]), "daily": f[5] == "1"})
+				"mode": int(f[4]), "daily": f[5] == "1", "weekly": f[5] == "2"})
 	elif channel == "ctl" and text.begins_with("I|"):
 		_join_run(id, int(text.substr(2)))
 	elif channel == "ctl" and text == "X":
@@ -1138,6 +1138,9 @@ func _start_descent(requester: int, setup: Dictionary) -> void:
 				transport.send(peer, "ctl", "F|" + refusal)
 		return
 	setup.seed = DungeonRun.todays_seed() if setup.daily and not is_survivor_setup(setup) else DungeonRun.random_seed()
+	if bool(setup.get("weekly", false)) and DEEP.depth_of(int(setup.monster_level)) == DEEP.weekly_depth:
+		# This week's Depth: the week's seed, by this host's clock (the server's in an Online Kingdom).
+		setup.seed = DEEP.weekly_seed(DeepRules.this_week())
 	if is_siege_setup(setup):
 		setup["kit"] = _kit
 	if not is_survivor_setup(setup) and not is_world_setup(setup) and not is_siege_setup(setup) and DEEP.depth_of(int(setup.monster_level)) > 0:
@@ -1231,6 +1234,8 @@ func _deep_refusal(setup: Dictionary, ids: Array[int]) -> String:
 	var depth: int = DEEP.depth_of(int(setup.get("monster_level", 0)))
 	if depth <= 0:
 		return ""
+	if bool(setup.get("weekly", false)) and depth != DEEP.weekly_depth:
+		return "This week's Depth is Depth %d." % DEEP.weekly_depth
 	for id in ids:
 		var sheet: CharacterSheet = my_sheet if id == 0 else (remotes[id].sheet if remotes.has(id) else null)
 		if sheet == null or DeepRules.open_depth(sheet) < depth:

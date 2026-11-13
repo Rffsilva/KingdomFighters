@@ -83,3 +83,29 @@ static func curse_cell(id: StringName, style: ArtStyle) -> Dictionary:
 			cell["glyph"] = StringName(key)
 			cell["tint"] = style.health
 	return cell
+
+
+## The week now (UTC), from the clock of this machine: the server's for an Online Kingdom, whose host draws the seed.
+static func this_week() -> int:
+	return CONFIG.week_of(int(Time.get_unix_time_from_system()))
+
+
+## Whether `sheet` can play this week's Depth: the Deep is open to it down to that Depth.
+static func weekly_open(sheet: CharacterSheet) -> bool:
+	return open_depth(sheet) >= CONFIG.weekly_depth
+
+
+## Writes a clear of Depth `depth` with seed `seed_value` on `sheet` as this `week`'s best time when it is this week's
+## Depth and was in time (`ticks` > 0). Returns whether it is a new best.
+static func record_weekly(sheet: CharacterSheet, depth: int, seed_value: int, week: int, ticks: int) -> bool:
+	if sheet == null or ticks <= 0 or not CONFIG.is_weekly(depth, seed_value, week):
+		return false
+	return sheet.record_weekly(week, ticks)
+
+
+## The lines of a Kingdom board ([{name, ticks}], best first): "1. Ivo  7:31".
+static func board_lines(board: Array) -> Array[String]:
+	var out: Array[String] = []
+	for k in board.size():
+		out.append("%d. %s  %s" % [k + 1, str(board[k].get("name", "")), clock_text(int(board[k].get("ticks", 0)))])
+	return out

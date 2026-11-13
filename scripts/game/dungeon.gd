@@ -417,6 +417,8 @@ func _finish(result: String) -> void:
 			roster.save()
 		if run.is_deep() and not server_pays:
 			deep_result = DeepRules.record(character, run.depth, runner.cleared_in_time())
+			if runner.cleared_in_time() and DeepRules.record_weekly(character, run.depth, run.seed_value, DeepRules.this_week(), runner.clear_ticks):
+				_say("A new best time for this week's Depth: %s." % DeepRules.clock_text(runner.clear_ticks))
 			roster.save()
 		if banked > 0 and not server_pays:
 			account.gold += banked

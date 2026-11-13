@@ -33,6 +33,7 @@ func _initialize() -> void:
 	_test_curses()
 	_test_roamer()
 	_test_past_ten()
+	_test_weekly()
 	_test_saves()
 	_test_party()
 	_test_high_levels()
@@ -493,6 +494,28 @@ func _test_gate() -> void:
 	gate.set_advanced(false)
 	gate.pick_theme(0)
 	_check(not gate.in_deep(), "a dungeon can be picked again")
+	# This week's Depth: the week's seed at the fixed Depth, only once it is open.
+	gate.open(members)
+	gate.pick_theme(DungeonGate.deep_index())
+	gate.pick_weekly(true)
+	_check(not gate.weekly, "this week's Depth is refused while its Depth is not open")
+	c.deep_open = D.weekly_depth
+	members[0]["deep"] = D.weekly_depth
+	gate.open(members)
+	gate.pick_theme(DungeonGate.deep_index())
+	gate.pick_weekly(true)
+	_check(gate.weekly and gate.depth_picked == D.weekly_depth and gate.deep_seed == D.weekly_seed(DeepRules.this_week()), "this week's Depth is the fixed Depth with the week's seed")
+	gate.pick_depth(2)
+	_check(not gate.weekly and gate.depth_picked == 2, "picking another Depth leaves this week's")
+	gate.pick_weekly(true)
+	var wk: Array = []
+	gate.descend.connect(func(r): wk.append(r))
+	gate._on_start()
+	_check(wk.size() == 1 and wk[0].depth == D.weekly_depth and wk[0].seed_value == D.weekly_seed(DeepRules.this_week()), "Go plays this week's Depth on the week's seed")
+	gate.board = [{"name": "Ana", "ticks": 21600}]
+	gate.open(members)
+	gate.pick_theme(DungeonGate.deep_index())
+	_check("Ana" in gate.deep_text() and not gate.weekly, "the card lists the Kingdom's board; opening forgets the pick")
 	# A party plays its lowest member's Depth.
 	members.append({"name": "Bo", "level": 30, "archetype": &"wizard", "deep": 2})
 	gate.open(members)
@@ -678,3 +701,60 @@ func _test_past_ten() -> void:
 			inputs.append(SimInput.new())
 		runner.sim.step(inputs)
 	_check(runner.sim.tick == 60 and runner.curses.size() == 2, "a Depth 20 floor plays with two curses")
+
+
+func _test_weekly() -> void:
+	_check(D.week_of(0) == 0 and D.week_of(3 * 86400 + 86399) == 0 and D.week_of(4 * 86400) == 1 and D.week_of(10 * 86400 + 86399) == 1 and D.week_of(11 * 86400) == 2,
+		"weeks run Monday to Sunday (UTC): 1 Jan 1970 was a Thursday")
+	_check(D.week_of(1767225600) == 2922 and D.week_of(1767225600 + 4 * 86400) == 2923 and D.week_of(1767225600 + 4 * 86400 - 1) == 2922, "a week changes at midnight UTC on a Monday")
+	var seen := {}
+	for week in 200:
+		var sd := D.weekly_seed(week)
+		_check(sd >= 1 and sd <= 999999 and sd == D.weekly_seed(week), "the weekly seed is a valid seed, the same twice")
+		seen[sd] = true
+	_check(seen.size() > 190, "a new seed most weeks")
+	_check(D.is_weekly(D.weekly_depth, D.weekly_seed(40), 40) and not D.is_weekly(D.weekly_depth + 1, D.weekly_seed(40), 40) and not D.is_weekly(D.weekly_depth, D.weekly_seed(40), 41),
+		"a run is this week's by its Depth and seed")
+	var c := _sheet(30, 3)
+	_check(c.record_weekly(40, 20000) and c.weekly_best(40) == 20000, "a first time is kept")
+	_check(not c.record_weekly(40, 20000) and not c.record_weekly(40, 25000) and c.weekly_best(40) == 20000, "a slower or equal time is not")
+	_check(c.record_weekly(40, 19000) and c.weekly_best(40) == 19000, "a faster one is")
+	_check(c.weekly_best(41) == 0 and c.record_weekly(41, 30000) and c.weekly_best(41) == 30000 and c.weekly_best(40) == 0, "a new week forgets the old time")
+	_check(not c.record_weekly(41, 0), "no clear, no time")
+	var back := CharacterSheet.from_dict(c.to_dict())
+	_check(back.weekly_best(41) == 30000, "the best time is saved with the character")
+	var d := _sheet(30, 3)
+	d.deep_open = D.weekly_depth
+	_check(DeepRules.weekly_open(d) and not DeepRules.weekly_open(_sheet(30, 3)) and not DeepRules.weekly_open(null), "this week's Depth is open from its Depth")
+	_check(DeepRules.record_weekly(d, D.weekly_depth, D.weekly_seed(7), 7, 15000) and not DeepRules.record_weekly(d, D.weekly_depth, 5, 7, 10000) and not DeepRules.record_weekly(d, D.weekly_depth - 1, D.weekly_seed(7), 7, 10000),
+		"only a clear of this week's Depth on its seed counts")
+	# The server writes it on the vault's character.
+	var vault := _vault_with(d)
+	var got := DungeonRewards.deep_clear(vault, 0, D.weekly_depth, true, D.weekly_seed(7), 7, 14000)
+	_check(got.weekly == 14000 and CharacterSheet.from_dict(vault.roster.slots[0]).weekly_best(7) == 14000, "the server keeps the time on the vault's character")
+	got = DungeonRewards.deep_clear(vault, 0, D.weekly_depth, true, D.weekly_seed(7), 7, 16000)
+	_check(got.weekly == 14000, "...the best of them")
+	got = DungeonRewards.deep_clear(vault, 0, D.weekly_depth, false, D.weekly_seed(7), 7, 9000)
+	_check(got.weekly == 0 and CharacterSheet.from_dict(vault.roster.slots[0]).weekly_best(7) == 14000, "a late clear sets no time")
+	# The Kingdom board: the best ten of the week, a player once.
+	var book := KingdomBook.new(load("res://data/server_rules.tres"))
+	var code: String = book.create(1, "Test Kingdom").code
+	_check(not book.post_time("NOPE", 7, "Ana", 100, D.board_size) and book.times_of(code, 7).is_empty(), "an unknown Kingdom has no board")
+	for k in 12:
+		book.post_time(code, 7, "Fighter%d" % k, 30000 - k * 100, D.board_size)
+	var times := book.times_of(code, 7)
+	_check(times.size() == D.board_size and times[0].name == "Fighter11" and times[0].ticks == 28900,
+		"the board keeps the best %d times, best first" % D.board_size)
+	_check(not book.post_time(code, 7, "Slow", 99999, D.board_size) and book.times_of(code, 7).size() == D.board_size, "a time that is too slow is not on the board")
+	book.post_time(code, 7, "Fighter11", 31000, D.board_size)
+	_check(book.times_of(code, 7)[0].ticks == 28900, "a player's slower time does not replace their best")
+	book.post_time(code, 7, "Fighter0", 20000, D.board_size)
+	var names := book.times_of(code, 7).map(func(t): return t.name)
+	_check(book.times_of(code, 7)[0].name == "Fighter0" and names.count("Fighter0") == 1, "a better time replaces a player's own, once")
+	_check(book.times_of(code, 8).is_empty(), "another week's board is empty")
+	book.post_time(code, 8, "Ana", 12345, D.board_size)
+	_check(book.times_of(code, 8).size() == 1 and book.times_of(code, 7).is_empty(), "a new week starts the board again")
+	var loaded := KingdomBook.new(load("res://data/server_rules.tres"))
+	loaded.load_dict(book.to_dict())
+	_check(loaded.times_of(code, 8) == book.times_of(code, 8), "the board is saved with the Kingdoms")
+	_check(DeepRules.board_lines(book.times_of(code, 8))[0].begins_with("1. Ana"), "the card lists the board")
