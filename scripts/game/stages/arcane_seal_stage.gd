@@ -90,23 +90,24 @@ func _floor(run: Dictionary, al: float) -> void:
 	# Shadows and light of what hangs over the field (drawn in draw_air): on the floor, under the fighters.
 	match _kind(run):
 		&"chains":
-			shadow(c, BOOK_PAGE * 1.2 * g, al * (1.0 if int(run.ended) < 0 else clampf(1.0 - float(since_end(run)) / 40.0, 0.0, 1.0)))
+			drop_shadow(c, BOOK_HEIGHT * g, BOOK_PAGE * 1.3 * g, al * (1.0 if int(run.ended) < 0 else clampf(1.0 - float(since_end(run)) / 40.0, 0.0, 1.0)))
 		&"sword":
-			shadow(c, 14.0 + 30.0 * (ease_in(startup_share(run)) if since < 0 else 1.0), al)
+			if since < 0:
+				drop_shadow(c, SWORD_FROM * (1.0 - ease_in(startup_share(run))) + SWORD * 0.5, 14.0 + 30.0 * ease_in(startup_share(run)), al)
+			else:
+				cast(c, 14.0, SWORD * 0.8, al)
 		&"wings":
 			light_pool(c, _r(run) * 0.9, colors[0], al * (1.0 if int(run.ended) < 0 else clampf(1.0 - float(since_end(run)) / 50.0, 0.0, 1.0)))
 	match _kind(run):
 		&"chains":
 			var burnt := _since(run) >= 0
 			if burnt:
-				v.draw_set_transform(c, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-				v.draw_circle(Vector2.ZERO, r, Color(style().void_color, 0.5 * al))
-				v.draw_set_transform(Vector2.ZERO)
-			v._draw_rune(c, r * g, colors, al, tick())
+				floor_pit(c, r, r * ArenaView.Y_SCALE, 6.0, style().void_color.lerp(colors[0], 0.2), al * 0.8)
+			seal_circle(c, r * g, colors, al, tick(), 0, 6)
 			for k in 8:
 				floor_glyph(ground(c, Vector2.from_angle(TAU * k / 8.0) * r * 0.88 * g), 12.0, k + 40, colors[1], al)
 		&"sword":
-			floor_arc(c, r * 1.3, 0.0, TAU, Color(colors[0], al * g), 3.0)
+			seal_circle(c, r * 1.3 * g, colors, al, tick(), 0, 0)
 			var shown := int(ceil(g * SIGIL_STROKES))
 			for k in shown:
 				var a0 := TAU * k / SIGIL_STROKES
@@ -114,11 +115,11 @@ func _floor(run: Dictionary, al: float) -> void:
 				band_line(ground(c, Vector2.from_angle(a0) * r * 1.2), ground(c, Vector2.from_angle(a1) * r * 1.2), Color(colors[0], al), 3.0)
 		&"wings":
 			wash(c, r, Color(colors[0], 0.2 * al))
-			floor_arc(c, r, 0.0, TAU, Color(colors[0], al * g), 3.0)
+			seal_circle(c, r * g, colors, al, tick(), 0, 0)
 			for k in 10:
 				floor_glyph(ground(c, Vector2.from_angle(TAU * noise(int(run.seed), k + 171)) * r * noise(k, 173)), 14.0, k + 60, colors[1], al * g)
 		&"card":
-			floor_arc(c, r, 0.0, TAU, Color(colors[0], al * g), 3.0)
+			seal_circle(c, r * g, colors, al, tick(), 8, 0, 0.02)
 			floor_arc(c, r * 0.5, -tick() * 0.05, -tick() * 0.05 + PI * 1.5, Color(colors[1], al * g), 2.0)
 
 
@@ -147,16 +148,13 @@ func _chained_book(run: Dictionary, al: float) -> void:
 		for k in CHAINS * 4:
 			var d := Vector2.from_angle(TAU * k / (CHAINS * 4) + 0.3)
 			var p := sky + d * 90.0 * ease_out(u) + Vector2(0, 60.0 * u * u)
-			v.draw_set_transform(p, k + u * 5.0, Vector2(1.0, 0.6))
-			v._arc(Vector2.ZERO, LINK, 0.0, TAU, 10, Color(style().ink, al * (1.0 - u)), 5.0)
-			v._arc(Vector2.ZERO, LINK, 0.0, TAU, 10, Color(colors[0], al * (1.0 - u)), 2.5)
-			v.draw_set_transform(Vector2.ZERO)
+			solid_loop(p, LINK, LINK * 0.6, k + u * 5.0, 3.5, Color(colors[0], 1.0), al * (1.0 - u))
 	if int(run.ended) < 0 or since_end(run) < 30:
 		var r := _r(run)
 		for k in count(FLAMES):
 			var foot := ground(c, Vector2.from_angle(TAU * k / FLAMES) * r * (0.35 + 0.55 * (k % 2)))
 			var h := FLAME_HEIGHT * (1.0 - u * 0.5) * (0.7 + 0.5 * noise(k, 175))
-			v._draw_flame(foot, h, colors, al * fade, k + tick() / 3)
+			flame(foot, h, colors, al * fade, k + tick() / 3)
 	if since == 0:
 		light(c, _r(run) * 2.5, colors[0])
 
@@ -166,10 +164,7 @@ func _chain(a: Vector2, b: Vector2, color: Color) -> void:
 	for k in n:
 		var p := a.lerp(b, (k + 0.5) / n)
 		var ang := (b - a).angle()
-		v.draw_set_transform(p, ang, Vector2(1.0, 0.55 if k % 2 == 0 else 0.25))
-		v._arc(Vector2.ZERO, LINK, 0.0, TAU, 10, Color(style().ink, color.a), 5.0)
-		v._arc(Vector2.ZERO, LINK, 0.0, TAU, 10, color, 2.5)
-		v.draw_set_transform(Vector2.ZERO)
+		solid_loop(p, LINK, LINK * (0.55 if k % 2 == 0 else 0.25), ang, 3.5, color)
 
 
 # --- Sigil of Judgment ---
@@ -183,17 +178,14 @@ func _sword(run: Dictionary, al: float) -> void:
 	var up := Vector2(0, -1)
 	var hilt := tip + up * SWORD
 	var w := 15.0
-	var blade := PackedVector2Array([tip, tip + up * SWORD * 0.15 + Vector2(w, 0), hilt + Vector2(w * 0.8, 0),
-		hilt + Vector2(-w * 0.8, 0), tip + up * SWORD * 0.15 + Vector2(-w, 0)])
-	# The part sunk into the floor is hidden under the floor line: clip the blade at the floor.
+	# The part sunk into the floor is hidden: after the strike the blade starts at the floor line.
+	var start := tip if since < 0 else Vector2(tip.x, c.y)
+	solid_blade(hilt, start, w * 2.0, style().bone, al)
+	solid_box(hilt, w * 5.0, 9.0, 9.0, Color(colors[0], 1.0), al)
+	solid_post(hilt, 34.0, 8.0, Color(style().ink.lerp(colors[0], 0.5), 1.0), al)
+	solid_ball(hilt - Vector2(0, 40.0), 8.0, Color(colors[1], 1.0), al)
 	if since >= 0:
-		for k in blade.size():
-			blade[k] = Vector2(blade[k].x, minf(blade[k].y, c.y))
-	inked(blade, Color(style().bone, al), 3.5)
-	v.draw_line(tip.lerp(hilt, 0.1) if since < 0 else Vector2(tip.x, c.y), hilt, Color(colors[0], al), 3.0)
-	band_line(hilt + Vector2(-w * 2.4, 0), hilt + Vector2(w * 2.4, 0), Color(colors[0], al), 9.0)
-	band_line(hilt, hilt + up * 36.0, Color(style().ink.lerp(colors[0], 0.4), al), 8.0)
-	facet(hilt + up * 40.0, 8.0, Color(colors[1], al))
+		floor_crack(PackedVector2Array([c + Vector2(-26, 2), c, c + Vector2(24, -2)]), 3.0, 3.0, Color(colors[0], 1.0), al)
 	if since >= 0 and since < 16:
 		var u := float(since) / 16.0
 		ring(c, _r(run) * (1.0 + 1.5 * ease_out(u)), colors, al * (1.0 - u), 5.0)
@@ -219,12 +211,12 @@ func _wings(run: Dictionary, al: float) -> void:
 			var ang := lerpf(-PI * 0.45, PI * 0.02, u) - beat * 0.35
 			var span := WING_SPAN * g * (1.0 - 0.3 * u)
 			var tip := root + Vector2(cos(ang) * side, sin(ang)) * span
-			band_line(root, tip, Color(colors[0], 0.8 * al * fade), 4.0, 3.0, 0.6)
+			solid_blade(root, tip, 15.0 - 3.0 * u, Color(colors[0], 1.0), al * fade)
 			var n := 5 - row / 2
 			for k in n:
 				var p := root.lerp(tip, (k + 1.0) / (n + 0.5))
-				glyph(p, 13.0 * g, row * 7 + k + int(side), colors[1], al * fade)
-	facet(root, 16.0 * g, Color(colors[1], al * fade))
+				solid_ball(p, 3.5 * g, Color(colors[1], 1.0), al * fade, false)
+	solid_ball(root, 16.0 * g, Color(colors[1], 1.0), al * fade)
 
 
 # --- Bullet Hell ---
@@ -237,10 +229,10 @@ func _card(c: Vector2, run: Dictionary, al: float) -> void:
 	var h := CARD * g
 	if w < 1.0:
 		return
-	inked(PackedVector2Array([c + Vector2(-w * 0.5, -h), c + Vector2(w * 0.5, -h), c + Vector2(w * 0.5, 0), c + Vector2(-w * 0.5, 0)]),
-		Color(style().bone, al), 3.0)
+	thick(PackedVector2Array([c + Vector2(-w * 0.5, -h), c + Vector2(w * 0.5, -h), c + Vector2(w * 0.5, 0), c + Vector2(-w * 0.5, 0)]),
+		Vector2(4.0, 0), style().bone, al, 3.0)
 	v.draw_rect(Rect2(c + Vector2(-w * 0.4, -h * 0.92), Vector2(w * 0.8, h * 0.84)), Color(colors[0], al), false, 2.0)
-	star(c - Vector2(0, h * 0.5), minf(w, h) * 0.3, 5, Color(colors[0], al), Color(colors[1], al), tick() * 0.04, 2.0)
+	star_solid(c - Vector2(0, h * 0.5), minf(w, h) * 0.3, 5, tick() * 0.04, colors, al)
 
 
 func _bullets(run: Dictionary, al: float) -> void:
@@ -260,7 +252,5 @@ func _bullets(run: Dictionary, al: float) -> void:
 			var foot := ground(c, d * rr)
 			var p := foot - Vector2(0, BULLET_HEIGHT)
 			var a := al * fade * (1.0 - u * u)
-			shadow(foot, BULLET * 0.6, a)
-			var dir := ground(Vector2.ZERO, d).normalized()
-			inked(PackedVector2Array([p + dir * BULLET * 1.4, p + dir.orthogonal() * BULLET * 0.6, p - dir * BULLET * 0.8,
-				p - dir.orthogonal() * BULLET * 0.6]), Color(colors[0] if k % 2 == 0 else colors[1], a), 2.0)
+			drop_shadow(foot, BULLET_HEIGHT, BULLET, a)
+			solid_ball(p, BULLET, Color(colors[0] if k % 2 == 0 else colors[1], 1.0), a)
