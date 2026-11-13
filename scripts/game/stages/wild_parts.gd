@@ -529,16 +529,31 @@ func palm(c: Vector2, size: float, dir: Vector2, fill: Color, al: float) -> void
 
 
 ## A bare foot or sole `size` px long, toes along `dir`: a sole block, a heel ball, four toe balls and a shin.
+const BOOT_LEG := [Vector2(-0.38, -1.0), Vector2(0.02, -1.0), Vector2(0.08, -0.12), Vector2(0.5, 0.0), Vector2(0.66, 0.14),
+	Vector2(0.62, 0.3), Vector2(-0.42, 0.3), Vector2(-0.44, -0.1)]
+const BOOT_SOLE := [Vector2(-0.42, 0.22), Vector2(0.62, 0.22), Vector2(0.62, 0.34), Vector2(-0.44, 0.34)]
+const BOOT_DEPTH := 0.24
+## A leg and boot in profile (a thick two-tone silhouette, a dark sole, a lit toe cap), toes along `dir`, the shin
+## rising from the heel; `size` is the shin's height.
 func foot_shape(c: Vector2, size: float, dir: Vector2, fill: Color, al: float) -> void:
 	if al <= 0.01:
 		return
 	dir = dir.normalized() if dir.length() > 0.0 else Vector2.RIGHT
-	# A boot: a shin post rising at the heel, a sole box, a rounded toe cap and a bright sole edge.
-	var heel := c - dir * size * FOOT_HEEL
-	solid_box(c, size * FOOT_LEN, size * FOOT_WIDTH, size * FOOT_THICK, fill.darkened(0.1), al, dir.angle())
-	solid_post(heel + Vector2(0, -size * FOOT_THICK), size * FOOT_SHIN, size * FOOT_WIDTH * 0.8, fill, al)
-	solid_ball(c + dir * size * FOOT_LEN * 0.4 + Vector2(0, -size * FOOT_THICK), size * FOOT_WIDTH * 0.55, fill.lightened(0.1), al)
-	solid_box(heel + dir * size * 0.02, size * 0.16, size * FOOT_WIDTH * 1.1, size * FOOT_THICK * 1.4, fill.darkened(0.25), al, dir.angle())
+	var flip := dir.x < 0.0
+	var rot := dir.angle() + (PI if flip else 0.0)
+	var place_pt := func(q: Vector2) -> Vector2:
+		var l := Vector2(q.x * (-1.0 if flip else 1.0), q.y)
+		return c + l.rotated(rot * 0.0 + (rot if absf(sin(rot)) > 0.35 else 0.0)) * size * 0.8
+	var leg := PackedVector2Array()
+	for q in BOOT_LEG:
+		leg.append(place_pt.call(q))
+	thick(leg, side_vec(size * BOOT_DEPTH), fill, al, 3.0)
+	var sole := PackedVector2Array()
+	for q in BOOT_SOLE:
+		sole.append(place_pt.call(q))
+	v.draw_colored_polygon(sole, Color(fill.darkened(0.55), al))
+	v.draw_polyline(sole + PackedVector2Array([sole[0]]), Color(style().ink, al), 2.0)
+	solid_ball(place_pt.call(Vector2(0.5, 0.12)), size * 0.17, fill.lightened(0.2), al, false)
 
 
 ## A skeletal hand rising from `foot`: a wrist pillar, a knuckle ball and four clawed finger blades, `size` px, curling by `curl`.
@@ -645,6 +660,10 @@ func strike_spot(run: Dictionary, feet: Vector2) -> Vector2:
 ## flat icon): flame, brand, ember, crownflame, sun, tongue, star, skull, wisp, hexagon, inkblot, scale, bomb, orb,
 ## ki, wolf, bear, lantern, axe, bone, rock, rubble, iceblock, shard, spray, spear, glob, cloud, crescent, bolt,
 ## palm, fist, foot, paw, leaf, lotus, eye, swirl, note, rings, net, moon, shield, blade, wing, bell, flag.
+const BELL_R := 0.6
+const BELL_H := 0.95
+const BELL_PROFILE := [Vector2(1.0, 0.0), Vector2(0.94, 0.04), Vector2(0.72, 0.1), Vector2(0.58, 0.2), Vector2(0.52, 0.32),
+	Vector2(0.5, 0.48), Vector2(0.5, 0.62), Vector2(0.48, 0.74), Vector2(0.44, 0.85), Vector2(0.38, 0.94), Vector2(0.32, 1.0)]
 const EMB_RAY_N := 8
 const EMB_STAR_PTS := 12
 func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float, dir := Vector2.RIGHT,
@@ -915,11 +934,13 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 			thick(PackedVector2Array(Array(loc).map(func(p: Vector2) -> Vector2: return c + p)), side_vec(size * 0.12), glow, al, 2.5)
 			solid_blade(c, c + Vector2(s * size * 0.9 * tilt, -size * 0.3), size * 0.1, core, al)
 		&"bell":
-			var prof := [Vector2(size * 0.58, 0.0), Vector2(size * 0.5, size * 0.18), Vector2(size * 0.32, size * 0.62),
-				Vector2(size * 0.17, size * 0.95)]
+			var prof := []
+			for q in BELL_PROFILE:
+				prof.append(Vector2(q.x * size * BELL_R, q.y * size * BELL_H))
 			var sw := sin(tick() * 0.2) * 0.25
-			solid_ball(c + Vector2(sw * size * 0.5, size * 0.55), size * 0.12, st.iron, al)
-			solid_lathe(c + Vector2(0, size * 0.5), prof, st.grace, al, Vector2(sw, 0.2), 0.12)
+			solid_ball(c + Vector2(sw * size * 0.5, size * 0.55), size * 0.1, st.iron, al)
+			solid_lathe(c + Vector2(0, size * 0.55), prof, glow.lerp(st.grace, 0.5), al, Vector2(sw, 0.2), 0.12, true, true, [2, 6])
+			solid_pillar(c + Vector2(0, -size * 0.35), size * 0.12, size * 0.06, st.iron, al)
 		&"flag":
 			solid_pillar(c + Vector2(0, size * 0.8), size * 1.6, size * 0.09, st.wood, al)
 			var wave := sin(tick() * 0.2) * size * 0.08
