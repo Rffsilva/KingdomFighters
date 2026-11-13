@@ -27,7 +27,11 @@ const SIGIL_SHARE := 1.15
 const SCORCH_ALPHA := 0.5
 ## Scales: the beam's half length, the pans' size and how far they swing on a hit.
 const SCALES_HALF := 68.0
-const SCALES_PAN := 28.0
+const SCALES_PAN := 32.0
+## The beam's half thickness, how far the pans hang below its ends and how deep a bowl is.
+const SCALES_BEAM_W := 5.0
+const SCALES_DROP := 30.0
+const SCALES_BOWL_H := 11.0
 const SCALES_SWING := 0.35
 ## A grave cross: height and its rise.
 const CROSS_HEIGHT := 92.0
@@ -313,10 +317,16 @@ func _scales(c: Vector2, tip: float, colors: Array, al: float) -> void:
 	var col := Color(colors[0], 1.0)
 	solid_post(c + Vector2(0, 18), 44.0, 7.0, col, al)
 	solid_ball(c - Vector2(0, 30), 7.0, Color(colors[1], 1.0), al)
-	solid_blade(c - beam, c + beam, 9.0, col, al)
+	# The beam: a thick bar; the pans: shallow gold bowls (open to the sky, a dark inside) on three chains each.
+	var bar_n := beam.orthogonal().normalized() * SCALES_BEAM_W
+	thick(PackedVector2Array([c - beam + bar_n, c + beam + bar_n, c + beam - bar_n, c - beam - bar_n]), side_vec(SCALES_BEAM_W),
+		col.lightened(0.1), al, 2.5)
+	var gold := col.lightened(0.15)
 	for side in [-1.0, 1.0]:
 		var end: Vector2 = c + beam * side
-		var pan := end + Vector2(0, 30)
-		for q in [-0.7, 0.7]:
-			solid_blade(end, pan + Vector2(SCALES_PAN * q, 0), 3.0, Color(colors[1], 1.0), al)
-		solid_lathe(pan + Vector2(0, 9), [Vector2(SCALES_PAN * 0.55, 0.0), Vector2(SCALES_PAN, 9.0)], col, al, Vector2.ZERO, 0.0, false, true)
+		var rim := end + Vector2(0, SCALES_DROP)
+		for q in [-0.8, 0.0, 0.8]:
+			var hook := rim + Vector2(SCALES_PAN * q, SCALES_PAN * 0.2 * (1.0 - absf(q)) - 3.0)
+			v.draw_line(end, hook, Color(colors[1], al), 2.0)
+		solid_lathe(rim + Vector2(0, SCALES_BOWL_H), [Vector2(SCALES_PAN * 0.35, 0.0), Vector2(SCALES_PAN * 0.8, SCALES_BOWL_H * 0.5),
+			Vector2(SCALES_PAN, SCALES_BOWL_H)], gold, al, Vector2.ZERO, 0.0, true, false)
