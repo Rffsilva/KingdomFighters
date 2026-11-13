@@ -480,7 +480,7 @@ const SP_RADIUS := 110.0
 ## after); negative in the startup.
 func act_age(run: Dictionary) -> int:
 	var a: ActionData = run.action
-	return tick() - (int(run.part_start) + int(a.startup))
+	return run_tick(run) - (int(run.part_start) + int(a.startup))
 
 
 ## 0 to 1 through a Special's burst.
