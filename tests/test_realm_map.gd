@@ -28,6 +28,7 @@ func _check(ok: bool, what: String) -> void:
 
 func _run() -> void:
 	_test_cursor_steps()
+	_test_sounds()
 	await _test_card_and_collect()
 	await _test_attacks()
 	await _test_pad_and_touch()
@@ -88,6 +89,17 @@ func _test_cursor_steps() -> void:
 
 
 # --- Cards, top bar and collect ---
+
+## The map has its own sounds: in the bank, short, and played where the map used a menu or gold sound before.
+func _test_sounds() -> void:
+	var bank := SoundBank.load_file()
+	var text := FileAccess.get_file_as_string("res://scripts/game/realm_map.gd")
+	for n in [&"realm_open", &"realm_move", &"realm_collect", &"realm_march"]:
+		_check(bank != null and bank.has(n), "the bank has %s" % n)
+		_check(text.contains("&\"%s\"" % n), "the map plays %s" % n)
+		_check(bank.length_seconds(n) < 1.2, "%s is under 1.2 s" % n)
+	_check(not text.contains("&\"ui_move\"") and not text.contains("&\"gold_pickup\""), "the map no longer borrows the menu's move or the gold pickup")
+
 
 func _test_card_and_collect() -> void:
 	var desk := Desk.new()

@@ -185,7 +185,11 @@ func open(_roster = null, _slot := 0) -> void:
 			_stage.grab_focus())
 	_update()
 	_stage.grab_focus()
-	SoundPlayer.window_opened()
+	# The map's own opening sound in place of the window's (the window mark still keeps the button click quiet).
+	var player := SoundPlayer.instance()
+	if player:
+		player.mark_window(Engine.get_process_frames())
+	SoundPlayer.sfx(&"realm_open")
 
 
 func close() -> void:
@@ -242,7 +246,7 @@ func move_cursor(dir: Vector2) -> void:
 	var to := step(config(), cursor, dir)
 	if to != cursor:
 		cursor = to
-		SoundPlayer.sfx(&"ui_move")
+		SoundPlayer.sfx(&"realm_move")
 		_update()
 
 
@@ -441,6 +445,7 @@ func attack() -> void:
 		return
 	if party_start.is_valid():
 		message = "The Marshal sounds his horn..."
+		SoundPlayer.sfx(&"realm_march")
 		party_start.call(id)
 		_update()
 		return
@@ -451,6 +456,7 @@ func attack() -> void:
 			_refuse(reason)
 			return
 		last_refusal = ""
+		SoundPlayer.sfx(&"realm_march")
 		message = "To arms: the siege begins."
 		close_card()
 		attack_started.emit(id, kit))
@@ -496,7 +502,7 @@ func collect() -> void:
 	desk.collect(func(gold: int):
 		_busy = false
 		message = "%d gold to the treasury." % gold if gold > 0 else "Nothing waits yet."
-		SoundPlayer.sfx(&"gold_pickup" if gold > 0 else &"ui_error")
+		SoundPlayer.sfx(&"realm_collect" if gold > 0 else &"ui_error")
 		_update())
 
 

@@ -258,7 +258,7 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 - [ ] **Player effort voices on rungs 4 and 5** (2026-11-11): a grunt or shout from the caster on a Super; left out of the pass.
   **Status:** ask · **Size:** S · **Waiting for:** the user's answer
   **Ask:** want a voice on Supers? Recommended: ask after he hears the rest of the ladder.
-- [ ] **Raise the sfx bank cap** (2026-11-12): with the siege's sounds and the impact pass the bank sits close under its 10.75 MB cap; the next sounds need room (`test_bank_has_the_sounds`, docs/design/audio.md).
+- [x] **Raise the sfx bank cap** (2026-11-12, done 2026-11-13: the cap was already 11.5 MB for the castle's sounds; the attack's and the map's eight sounds fit under it at about 11.4 MB, so the next sounds need room again): with the siege's sounds and the impact pass the bank sits close under its 10.75 MB cap; the next sounds need room (`test_bank_has_the_sounds`, docs/design/audio.md).
   **Status:** ready · **Size:** S · **Waiting for:** nothing (when sounds are next added)
   **Status:** ready · **Size:** M · **Waiting for:** nothing
   **Status:** ready · **Size:** S · **Waiting for:** nothing
@@ -365,7 +365,7 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
 - [x] **Realm map: friends in an attack** (built 2026-11-13, [design/realm.md](design/realm.md#friends-in-an-attack-built-2026-11-13-numbers-proposed)): the members at the map table march together on a territory Online (`S` gains the territory field); a hand-run of a two-player attack on the hosted server is left.
 - [ ] **Realm map, step 2: upgrading and safeguarding** (2026-11-13, spec project files `specs/realm-map-step-1.md`, Not in step 1): Yield, Fort and Garrison tracks, governors, the Hold meter and the races striking back, announced attacks, kinds paying goods and Renown. **Status:** ask · **Size:** L · **Waiting for:** Ricardo's play of step 1
 - [ ] **Realm map, step 3: Kingdom against Kingdom** (2026-11-13): a global realm shared by Kingdoms, capital bonuses, tribute, a season board. **Status:** blocked · **Size:** L · **Waiting for:** a global multi-Kingdom server
-- [ ] **Realm map: its own sounds and a painted look** (2026-11-13): the map uses existing sounds because the sfx bank is at its cap; the map is a flat first pass. **Status:** on request · **Size:** M · **Waiting for:** Raise the sfx bank cap
+- [ ] **Realm map: a painted look** (2026-11-13; its own sounds built 2026-11-13: `realm_*` and `attack_*`): the map is a flat first pass. **Status:** on request · **Size:** M
 - [ ] **Realm map: Ricardo's hand-checks** (2026-11-13): open the map on pad and phone, take one territory, collect its gold a few hours later. **Status:** ask · **Size:** S · **Waiting for:** Ricardo's hands
 - [ ] **Battles, steps 2 and 3** (2026-11-12): taking the races' castles (step 2), other Kingdoms' castles held by AI (step 3), castle upgrades, buildings and tribute. **Status:** blocked · **Size:** L · **Waiting for:** Ricardo's go
 - [ ] **Battles, phone speed of a siege not measured** (2026-11-12): up to 58 fighters at 2.6 to 3.2 ms a tick on a server CPU; never timed on a phone. **Status:** ask · **Size:** S · **Waiting for:** a phone to time it on
