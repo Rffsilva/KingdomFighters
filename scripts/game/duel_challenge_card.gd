@@ -110,7 +110,7 @@ func _begin(title: String) -> void:
 
 func _end() -> void:
 	if challenger < 0:
-		_list.add_child(_button("Close", close))
+		_list.add_child(_button(UiTheme.close_text(), close))
 	_panel.visible = true
 	if not buttons.is_empty():
 		buttons[0].grab_focus()
