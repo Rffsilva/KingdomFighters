@@ -23,6 +23,11 @@ const BEAR_HEAD_H := 104.0
 const BEAR_PAW_GAP := 40.0
 const BEAR_PAW_AHEAD := 14.0
 const BEAR_PAW_FRONT := 16.0
+## The creature kit's lengths in fighter heights: the bear, the grizzly, the wolf, a stag of the herd and the spirit's scale over it.
+const BEAR_LEN := 2.4
+const GRIZZLY_LEN := 2.6
+const WOLF_LEN := 1.8
+const STAG_LEN := 1.4
 ## The grizzly: its height (px), how far to the caster's side and behind it stands; a rake's length.
 const GRIZZLY_H := 170.0
 const GRIZZLY_SIDE := 70.0
@@ -32,6 +37,8 @@ const RAKE_TICKS := 8
 const WOLF_HEAD := 40.0
 const WOLF_BODY := 100.0
 const WOLF_THICK := 44.0
+## How far ahead of the caster's feet the wolf's body stands (px).
+const WOLF_AHEAD := 40.0
 ## The herd: stags, their head's size a unit (px), how far apart they run.
 const STAGS := 3
 const STAG_HEAD := 26.0
@@ -41,7 +48,7 @@ const ANTLERS := 86.0
 const STAG_SPIRIT := 56.0
 const SPIRIT_HEIGHT := 120.0
 ## The ascension's stag spirit: its scale over the herd's stag, how far beside the caster it stands.
-const SPIRIT_SCALE := 1.3
+const SPIRIT_SCALE := 1.0
 const SPIRIT_SIDE := 80.0
 const LEAVES := 14
 
@@ -145,19 +152,11 @@ func _bear(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 	var s := _s(run)
 	var k := g * rise * (1.0 - 0.35 * sink)
 	var open := clampf(startup_share(run) * 1.2 - 0.2, 0.0, 1.0) * (1.0 - sink)
-	# A spirit bear standing round the caster: shoulders rising behind the body, the head beside it (clear of the
-	# health bars), forepaws on the floor in front.
-	var back := feet + Vector2(0, -BEAR_BACK * g)
+	# A hulking spirit bear stands behind the caster, shoulders over its head, facing the foe; it sinks in after the roar.
 	if front:
-		_bear_paws(run, feet, back, k, fade)
 		return
-	drop_shadow(back, 10.0, BEAR_SHOULDER * k * 1.2, fade * 0.5)
-	var prof := [Vector2(BEAR_SHOULDER * 0.8 * k, 0.0), Vector2(BEAR_SHOULDER * k, BEAR_BODY_H * 0.45 * k),
-		Vector2(BEAR_SHOULDER * 0.85 * k, BEAR_BODY_H * 0.8 * k), Vector2(BEAR_SHOULDER * 0.4 * k, BEAR_BODY_H * k)]
-	solid_lathe(back, prof, colors[0], fade, Vector2.ZERO, 0.0, false, true)
-	# The hump of the shoulders, a lit mane ridge.
-	solid_ball(back + Vector2(-s * BEAR_SHOULDER * 0.3 * k, -BEAR_BODY_H * 0.8 * k), BEAR_SHOULDER * 0.5 * k, colors[0].lerp(colors[1], 0.2), fade)
-	beast_head(&"bear", back + Vector2(s * BEAR_HEAD_SIDE * k, -BEAR_HEAD_H * k), BEAR_HEAD * k, s, open, colors[0], colors[1], fade)
+	var back := feet + Vector2(-s * BEAR_BACK * g, -BEAR_BACK * 0.5 * g)
+	StageCreatures.quadruped(self, back, s, BEAR_LEN * k, &"bear", colors[0], fade, tick() * 0.02 * open)
 
 
 func _bear_paws(run: Dictionary, feet: Vector2, back: Vector2, k: float, fade: float) -> void:
@@ -199,25 +198,8 @@ func _grizzly(run: Dictionary, feet: Vector2, al: float) -> void:
 	var g := grand(run)
 	var rise := ease_out(clampf(float(run_tick(run) + 1) / 8.0, 0.0, 1.0))
 	var foot := _grizzly_foot(run, feet)
-	var h := GRIZZLY_H * g * rise
 	var s := _s(run)
-	shadow(foot, 34.0 * g, al)
-	var bprof := [Vector2(30.0 * g, 0.0), Vector2(38.0 * g, h * 0.45), Vector2(32.0 * g, h * 0.7), Vector2(22.0 * g, h * 0.82)]
-	solid_lathe(foot, bprof, Color(colors[0], 0.9), al, Vector2.ZERO, 0.0, false, true)
-	for lx: float in [-18.0, 18.0]:
-		solid_post(foot + Vector2(lx * g, 6.0 * g), h * 0.22, 20.0 * g, colors[0].darkened(0.2), al)
-	solid_ball(foot + Vector2(0, -h * 0.4 + 10.0 * g), 22.0 * g, Color(colors[1], 0.6), al, false)
-	solid_ball(foot + Vector2(-s * 14.0 * g, -h * 0.75), 30.0 * g, colors[0].lightened(0.1), al)
-	# The raised arm swipes with each hit.
-	var swing := sin(tick() * 0.7) * 0.8
-	var shoulder := foot + Vector2(s * 26.0 * g, -h * 0.7)
-	var paw := shoulder + Vector2(s * 40.0, -40.0).rotated(swing * s) * g
-	solid_blade(shoulder, paw, 18.0 * g, colors[0], al)
-	solid_ball(paw, 10.0 * g, colors[0].lightened(0.1), al)
-	for k in 3:
-		var cl := Vector2(s * 12.0, -6.0 + 6.0 * k).rotated(swing * s) * g
-		solid_blade(paw + cl * 0.5, paw + cl * 1.6, 3.5, style().bone, al)
-	beast_head(&"bear", foot + Vector2(s * 4.0, -h * 0.88), 40.0 * g, s, 0.5 + 0.5 * absf(swing), colors[0], colors[1], al)
+	StageCreatures.quadruped(self, foot, s, GRIZZLY_LEN * g * rise, &"bear", colors[0], al, tick() * 0.1)
 
 
 ## Three-claw rakes across the prey with each hit.
@@ -264,18 +246,8 @@ func _wolf(run: Dictionary, feet: Vector2, al: float) -> void:
 		fade = al * startup_share(run)
 	var hop := sin(leap * PI) * 40.0 * g
 	var head := chest(feet) + dir * 36.0 * g - Vector2(0, hop)
-	# The body: a lit barrel of a chest and a haunch on four legs, a tail streaming back, all on the same line.
-	var back := head - dir * WOLF_BODY * g
-	var coat: Color = Color(colors[0], 0.97)
 	drop_shadow(feet + dir * 20.0, hop + 40.0, 44.0 * g, fade * 0.8)
-	for n in 4:
-		var hip := head.lerp(back, 0.18 + 0.2 * n)
-		var reach := sin(leap * PI * 2.0 + n * PI * 0.5) * 18.0 * g
-		solid_blade(hip + Vector2(0, 8.0 * g), hip + dir * reach + Vector2(0, 40.0 * g), 11.0 * g, coat.darkened(0.2), fade)
-	solid_blade(back - dir * 36.0 * g + Vector2(0, -10.0 * g), back + Vector2(0, -2.0 * g), 12.0 * g, coat.darkened(0.1), fade)
-	solid_blade(back + dir * 4.0 * g, head - dir * 16.0 * g, WOLF_THICK * g, coat, fade)
-	solid_blade(back + dir * 10.0 * g + Vector2(0, -8.0 * g), head - dir * 30.0 * g + Vector2(0, -8.0 * g), WOLF_THICK * 0.5 * g, coat.lightened(0.15), fade)
-	beast_head(&"wolf", head, WOLF_HEAD * g, s, 0.4 + 0.5 * leap, colors[0], colors[1], fade, 0.2)
+	StageCreatures.quadruped(self, feet + dir * WOLF_AHEAD * g - Vector2(0, hop), s, WOLF_LEN * g, &"wolf", colors[0], fade, tick() * 0.12)
 
 
 # --- The herd (Spirit Stampede) ---
@@ -294,21 +266,7 @@ func _stag_at(run: Dictionary, foot: Vector2, al: float, k: int, scale: float, s
 	var g := grand(run) * scale
 	var s := _s(run)
 	var dir := screen_dir(int(run.facing))
-	var bob := 0.0 if still else absf(sin(tick() * 0.5 + k)) * 10.0 * g
-	var body := foot - Vector2(0, 40.0 * g + bob)
-	var side := Vector2(0, 14.0 * g)
-	for n in 2:
-		var hip := body + dir * (18.0 - 40.0 * n) * g
-		var kick := 0.0 if still else sin(tick() * 0.5 + k + n * PI) * 14.0 * g
-		solid_blade(hip, hip + Vector2(kick * s, 38.0 * g + bob), 8.0 * g, colors[0].darkened(0.15), al)
-	for n in 2:
-		var hip2 := body + dir * (18.0 - 40.0 * n) * g + Vector2(0, -4.0 * g)
-		solid_blade(hip2, hip2 + Vector2(-s * 8.0 * g, 42.0 * g + bob), 8.0 * g, colors[0].darkened(0.3), al * 0.9)
-	solid_blade(body - dir * 34.0 * g, body + dir * 28.0 * g, 36.0 * g, Color(colors[0], 0.95), al)
-	solid_ball(body - dir * 26.0 * g, 22.0 * g, colors[0].lightened(0.08), al)
-	var head := body + dir * 32.0 * g - Vector2(0, 22.0 * g)
-	antlers(head + Vector2(-s * 6.0, -14.0) * g, 44.0 * g, s, colors, al)
-	beast_head(&"stag", head, STAG_HEAD * g, s, 0.0, colors[0], colors[1], al, 0.3)
+	StageCreatures.quadruped(self, foot, s, STAG_LEN * scale * g, &"stag", colors[0], al, 0.0 if still else tick() * 0.1 + k * 0.3)
 
 
 # --- The antlers (Primal Ascension) ---
