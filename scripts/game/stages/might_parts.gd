@@ -241,7 +241,8 @@ const FIST_H := 0.55
 const FIST_KNUCKLE := 0.13
 const FIST_THUMB := 0.26
 const FIST_THUMB_LEN := 0.8
-const FIST_ARM_W := 0.62
+const FIST_ARM_W := 0.42
+const FIST_MASS := 0.34
 const FIST_ARM_H := 1.3
 const FIST_CREASE := 0.22
 
@@ -255,11 +256,13 @@ func fist_block(c: Vector2, size: float, fill: Color, al: float, thumb_out := fa
 	var h := size * FIST_H
 	var foot := c + Vector2(0, h * 0.5)
 	var front_y := foot.y + size * FIST_D * 0.5 * ArenaView.Y_SCALE - h
-	solid_box(foot, size * FIST_W, size * FIST_D, h, fill, al)
+	solid_ball(c + Vector2(0, -h * 0.1), size * FIST_MASS, fill.lightened(0.08), al)
+	solid_ball(c + Vector2(-size * 0.22, -h * 0.05), size * FIST_MASS * 0.8, fill, al)
+	solid_ball(c + Vector2(size * 0.22, -h * 0.05), size * FIST_MASS * 0.8, fill, al)
 	for k in 4:
 		var x := (k - 1.5) * size * FIST_W * 0.25
-		var p := Vector2(c.x + x, front_y + h * 0.35)
-		solid_ball(p, size * FIST_KNUCKLE, fill.lerp(st.bone, 0.12), al)
+		var p := Vector2(c.x + x, front_y + h * 0.55)
+		solid_ball(p, size * FIST_KNUCKLE, fill.lightened(0.15), al)
 		if k > 0:
 			v.draw_line(p + Vector2(-size * FIST_W * 0.125, size * FIST_KNUCKLE * 0.5),
 				p + Vector2(-size * FIST_W * 0.125, size * FIST_CREASE), Color(st.ink, 0.8 * al), INK_FINE)
@@ -282,7 +285,7 @@ func fist(c: Vector2, size: float, _dir: Vector2, fill: Color, al: float) -> voi
 func fist_front(c: Vector2, size: float, fill: Color, al: float) -> void:
 	if al <= 0.01:
 		return
-	solid_pillar(c + Vector2(0, size * 0.1), size * FIST_ARM_H, size * FIST_ARM_W, fill.darkened(0.2), al)
+	solid_pillar(c + Vector2(0, size * 0.1), size * FIST_ARM_H, size * FIST_ARM_W, fill.darkened(0.1), al)
 	fist_block(c + Vector2(0, size * 0.1), size, fill, al)
 
 
