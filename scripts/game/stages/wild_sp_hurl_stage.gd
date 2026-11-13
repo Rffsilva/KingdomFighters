@@ -11,7 +11,8 @@ const SPIN := 0.28
 const ARC := 38.0
 const SHADOW_FROM := 0.6
 ## Overhead cock: height over the feet (px).
-const COCK_HEIGHT := 100.0
+const COCK_SIDE := -26.0
+const COCK_RAISE := 14.0
 const COCK_SIZE := 30.0
 ## The landing's size (share of the thing) and its pieces.
 const BURST_SHARE := 1.6
@@ -36,7 +37,7 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 	if int(run.ended) >= 0 or int(run.at) >= (run.action as ActionData).startup:
 		return
 	var u := ease_out(startup_share(run))
-	emblem(_kind(run), feet + Vector2(side_of(run) * -4.0, -COCK_HEIGHT * u), COCK_SIZE * u, run.colors, al * u,
+	emblem(_kind(run), chest(feet) + Vector2(side_of(run) * COCK_SIDE * u, -COCK_RAISE * u), COCK_SIZE * u, run.colors, al * u,
 		screen_dir(int(run.facing)), -0.6 * side_of(run))
 
 

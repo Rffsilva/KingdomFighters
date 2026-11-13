@@ -25,7 +25,7 @@ const MARK_W := 5.0
 const MARK_DEPTH := 3.0
 const MARK_GLOW := 0.8
 ## The heart over the prey: its radius, how fast it turns and how far it rises.
-const HEART_R := 13.0
+const HEART_R := 22.0
 const HEART_TURN := 0.22
 const HEART_RISE := 14.0
 const SIGHT_W := 4.0

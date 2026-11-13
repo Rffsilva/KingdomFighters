@@ -19,6 +19,9 @@ const BEAM_REACH := 720.0
 const BEAM_FADE := 14
 ## Hyper Beam: the orbs' size and their spacing either side of the chest, the charge spirals.
 const ORB := 18.0
+## The orb core's tint toward the beam colour; the narrowest a barrage circle's span gets (so it never goes edge-on).
+const ORB_CORE_TINT := 0.75
+const RING_MIN_SPAN := 0.4
 const ORB_SPACING := 26.0
 const CHARGE_LINES := 6
 ## Chevrons racing down Hyper Beam's rails.
@@ -164,10 +167,10 @@ func _hyper(run: Dictionary, al: float) -> void:
 		var u := startup_share(run)
 		for side: float in [-1.0, 1.0]:
 			var orb := chest + dir.orthogonal() * side * ORB_SPACING + dir * 10.0
-			facet(orb, ORB * 2.0 * u, Color(colors[0], 0.25 * al))
+			facet(orb, ORB * 2.2 * u, Color(colors[0], 0.4 * al))
 			drop_shadow(orb + Vector2(0, CHEST), CHEST, ORB * u, al)
-			solid_ball(orb, ORB * u, Color(colors[0], 1.0), al)
-			solid_ball(orb, ORB * 0.5 * u, Color(colors[1], 1.0), al, false)
+			solid_ball(orb, ORB * u, Color(colors[0].darkened(0.12), 1.0), al)
+			solid_ball(orb, ORB * 0.5 * u, Color(colors[1].lerp(colors[0], ORB_CORE_TINT), 1.0), al, false)
 		for k in CHARGE_LINES:
 			var ang := TAU * k / CHARGE_LINES + tick() * 0.2
 			var from := chest + Vector2.from_angle(ang) * 90.0 * (1.0 - u)
@@ -189,7 +192,7 @@ func _hyper(run: Dictionary, al: float) -> void:
 		var w := rail * (0.4 + 0.6 * u) * 0.6
 		band_polyline(PackedVector2Array([p - dir * 18.0 + w, p, p - dir * 18.0 - w]), Color(colors[1], al * f), 3.0)
 	for side: float in [-1.0, 1.0]:
-		solid_ball(chest + dir.orthogonal() * side * ORB_SPACING + dir * 10.0, ORB * f, Color(colors[1], 1.0), al * f)
+		solid_ball(chest + dir.orthogonal() * side * ORB_SPACING + dir * 10.0, ORB * f, Color(colors[1].lerp(colors[0], ORB_CORE_TINT), 1.0), al * f)
 
 
 func _prism(run: Dictionary, al: float) -> void:
@@ -284,6 +287,8 @@ func _barrage(run: Dictionary, al: float) -> void:
 		light_pool(foot, r * 0.7, colors[0], al * fade * lit)
 		# Each circle stands facing down the line: a ring in the plane across it, with a back rim a little behind.
 		var sp := turn_span(dir)
+		if sp.length() < RING_MIN_SPAN:
+			sp = (sp.normalized() if sp.length() > 0.01 else Vector2.RIGHT) * RING_MIN_SPAN
 		var back := PackedVector2Array()
 		var front := PackedVector2Array()
 		for q in RING_POINTS + 1:

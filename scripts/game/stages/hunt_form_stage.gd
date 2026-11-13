@@ -150,23 +150,10 @@ func _pack(run: Dictionary, c: Vector2, r: float, feet: Vector2, colors: Array, 
 		_wolf(foot, WOLF_SIZE, run_dir, colors, al, t + n * 3)
 
 
-## A running wolf in profile standing at `foot`: body, head forward, tail back, legs mid stride.
+## A running wolf in profile standing at `foot`: the low-poly wolf mid stride.
 func _wolf(foot: Vector2, s: float, dir: float, colors: Array, al: float, t: int) -> void:
-	var stride := sin(t * 0.6) * s * 0.2
-	var body_y := foot.y - s * 0.55
-	var x := foot.x
-	var fill := Color(style().ink.lerp(colors[0], 0.55), al)
 	cast(foot, s * 0.4, s * 0.7, al)
-	for k in 2:
-		var hip := Vector2(x + dir * s * (0.35 if k == 0 else -0.4), body_y + s * 0.1)
-		rod(hip, Vector2(hip.x + (stride if k == 0 else -stride) * dir, foot.y), fill, 4.0)
-	solid_blade(Vector2(x - dir * s * 0.5, body_y), Vector2(x - dir * s * 1.0, body_y - s * 0.4), s * 0.16, fill)
-	solid_ball(Vector2(x - dir * s * 0.3, body_y), s * 0.32, fill)
-	solid_ball(Vector2(x + dir * s * 0.2, body_y - s * 0.05), s * 0.34, fill)
-	solid_ball(Vector2(x + dir * s * 0.55, body_y - s * 0.38), s * 0.22, fill)
-	solid_blade(Vector2(x + dir * s * 0.55, body_y - s * 0.36), Vector2(x + dir * s * 0.98, body_y - s * 0.3), s * 0.16, fill)
-	solid_spike(Vector2(x + dir * s * 0.5, body_y - s * 0.5), s * 0.2, s * 0.14, fill)
-	solid_ball(Vector2(x + dir * s * 0.62, body_y - s * 0.42), s * 0.05, Color(colors[1], al), 1.0, false)
+	wolf_solid(foot - Vector2(0, s * 0.6), s * 1.1, dir, Color(colors[0], 1.0), colors[1], al, sin(t * 0.6) * s * 0.2)
 
 
 func _prints(run: Dictionary, c: Vector2, r: float, colors: Array, al: float) -> void:

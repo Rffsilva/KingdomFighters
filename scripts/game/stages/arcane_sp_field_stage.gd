@@ -24,7 +24,10 @@ const METEORS := 3
 const METEOR_CYCLE := 40
 const METEOR_FALL := 22
 const METEOR_HEIGHT := 190.0
-const METEOR_SIZE := 16.0
+const METEOR_SIZE := 26.0
+## A meteor's glow (x its size) and the tail's length (px).
+const METEOR_GLOW := 2.0
+const METEOR_TAIL := Vector2(18, 70)
 const PIT_DEPTH := 10.0
 const DRAW_CAP_SP := 90
 
@@ -174,6 +177,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 				if m[3] > 0.0:
 					var head: Vector2 = m[1]
 					head = m[0]
-					ball_chain(head - Vector2(10, 40) * 0.8, head, 4, 2.0, METEOR_SIZE * 0.5, Color(colors[0], 1.0), a)
-					solid_rock(head, METEOR_SIZE, k, style().ink.lerp(colors[0], 0.6), a)
+					facet(head, METEOR_SIZE * METEOR_GLOW, Color(colors[0], 0.35 * a))
+					ball_chain(head - METEOR_TAIL, head, 5, 3.0, METEOR_SIZE * 0.6, Color(colors[0], 1.0), a)
+					solid_rock(head, METEOR_SIZE, k, colors[0].lerp(style().ink, 0.25), a)
 					solid_ball(head, METEOR_SIZE * 0.4, Color(colors[1], 1.0), a, false)

@@ -14,6 +14,16 @@ const RING_HEIGHT := 92.0
 const DRUM := 17.0
 ## Bolts a drum throws down on the strike, ticks one lives.
 const BOLT_TICKS := 10
+## Drum look: lightening toward white, halo size (x drum) and alpha; bolt glow / mid / core widths, flash pool and flash ball (px).
+const DRUM_BRIGHT := 0.35
+const DRUM_HALO := 1.9
+const DRUM_HALO_ALPHA := 0.28
+const BOLT_GLOW_ALPHA := 0.5
+const BOLT_GLOW_W := 16.0
+const BOLT_MID_W := 8.0
+const BOLT_CORE_W := 3.5
+const BOLT_POOL := 34.0
+const BOLT_FLASH := 9.0
 ## The mantra: glyphs on the ring, its radius (px), the cloud's height and puffs, the bolt's width.
 const GLYPHS := 10
 const MANTRA_R := 80.0
@@ -97,16 +107,26 @@ func _drums(run: Dictionary, feet: Vector2, al: float) -> void:
 		var ang := TAU * k / DRUMS - PI * 0.5 + tick() * 0.01
 		var d := c + Vector2.from_angle(ang) * RING_R * g * rise
 		var s := DRUM * g * rise
-		# A drum: a barrel of revolution with a lit skin, three comma balls on it.
+		# A drum: a glowing blue barrel (halo behind it, lit skin, a bright head), three sparks on it.
+		var skin: Color = colors[0].lerp(Color.WHITE, DRUM_BRIGHT)
+		var charge := 1.0 if since >= 0 else 0.5 + 0.5 * rise
+		v.draw_circle(d, s * DRUM_HALO, Color(colors[0], DRUM_HALO_ALPHA * al * charge))
+		v.draw_circle(d, s * DRUM_HALO * 0.6, Color(colors[1], DRUM_HALO_ALPHA * al * charge))
+		drop_shadow(Vector2(d.x, feet.y), RING_HEIGHT * g, s * 1.1, al * 0.6)
 		var dprof := [Vector2(s * 0.85, 0.0), Vector2(s, s * 0.18), Vector2(s, s * 0.6), Vector2(s * 0.85, s * 0.8)]
-		solid_lathe(d + Vector2(0, s * 0.4), dprof, style().wood.lerp(colors[0], 0.3), al, Vector2.ZERO, 0.25, false, true)
+		solid_lathe(d + Vector2(0, s * 0.4), dprof, skin, al, Vector2.ZERO, 0.25, false, true)
+		v.draw_arc(d + Vector2(0, -s * 0.4), s * 0.85, 0.0, TAU, 14, Color(colors[1], 0.9 * al), 2.0)
 		for n in 3:
 			var at := d + Vector2(0, -s * 0.4) + Vector2.from_angle(TAU * n / 3.0 + tick() * 0.1) * Vector2(s * 0.4, s * 0.2)
-			solid_ball(at, maxf(s * 0.15, 2.0), colors[1], al, false)
+			solid_ball(at, maxf(s * 0.2, 2.5), Color.WHITE, al, false)
 		if since >= 0 and since < BOLT_TICKS:
 			var spot := ground(feet, Vector2.from_angle(TAU * k / DRUMS + 0.2) * float(run.reach) * 0.9)
-			bolt(d, spot, Color(colors[1], al), 4.0, tick() + k)
-			bolt(d, spot, Color(colors[0], 0.6 * al), 8.0, tick() + k + 11)
+			var seed := tick() + k
+			bolt(d, spot, Color(colors[0], BOLT_GLOW_ALPHA * al), BOLT_GLOW_W, seed + 11)
+			bolt(d, spot, Color(colors[0].lerp(Color.WHITE, 0.4), al), BOLT_MID_W, seed)
+			bolt(d, spot, Color(Color.WHITE, al), BOLT_CORE_W, seed)
+			light_pool(spot, BOLT_POOL * g, colors[1], al)
+			v.draw_circle(spot - Vector2(0, 4.0), BOLT_FLASH * g, Color(Color.WHITE, 0.7 * al))
 	if since >= BOLT_TICKS:
 		# Sparks crawling round the halo.
 		for n in count(4):
