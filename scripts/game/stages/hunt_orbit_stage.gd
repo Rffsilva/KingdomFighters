@@ -33,6 +33,9 @@ const TAIL_LENGTH := 64.0
 const TAIL_FAN := 2.0
 ## The gather in the startup: pieces flying in.
 const GATHER := 9
+const RING_W := 2.5
+const LOOP_FLAT := 0.3
+const DIM_FAR := 0.75
 
 
 func after_ticks() -> int:
@@ -71,6 +74,7 @@ func _live_share(run: Dictionary, live: Array) -> float:
 
 func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) -> void:
 	_floor(run, al)
+	_orbit(run, al, false)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
@@ -95,40 +99,57 @@ func draw_air(run: Dictionary, al: float) -> void:
 				&"fox":
 					_wisp(at, 10.0, colors, al, t + n)
 				&"reap":
-					v._inked(lune(at, 12.0, d, 0.3), Color(colors[0], al), 2.0)
+					moon_plane(at, d, 12.0, 0.3, Color(colors[0], 1.0), al, _lift().y * u)
 				_:
 					knife(at, -d, KNIFE_LENGTH * 0.8, colors, al, true)
+	_orbit(run, al, true)
+
+
+## The orbiting pieces: the far half of the orbit (`near` false) is drawn under the body, the near half over it.
+func _orbit(run: Dictionary, al: float, near: bool) -> void:
+	var live := shots(run)
+	var share := _live_share(run, live)
+	var colors: Array = run.colors
+	var c := _caster_feet(run)
+	var r := _orbit_r(run)
+	var t := run_tick(run)
 	if share <= 0.0:
 		return
 	var sal := al * share
 	match kind(run):
 		&"rings":
-			_rings(run, c, r, live, colors, sal, t)
+			_rings(run, c, r, live, colors, sal, t, near)
 		&"tornado":
-			_tornado(run, c, r, live, colors, sal, t)
+			_tornado(run, c, r, live, colors, sal, t, near)
 		&"reap":
 			for p in live:
 				var ps := p as ProjectileState
 				var h := to_screen(ps.pos) - _lift()
+				if (h.y + _lift().y >= c.y) != near:
+					continue
 				var tangent := (h - (c - _lift())).orthogonal().normalized()
-				shadow(h + _lift(), 10.0, sal, 0.5)
-				var blade := lune(h, SCYTHE * scale_of(run), (h - (c - _lift())).normalized(), 0.3)
-				v._inked(blade, Color(colors[0], sal), 3.0)
+				moon_plane(h, (h - (c - _lift())).normalized(), SCYTHE * scale_of(run), 0.3, Color(colors[0], 1.0), sal, _lift().y)
 				streak(h - tangent * 6.0, -tangent, 50.0, 10.0, Color(colors[1], 0.4 * sal))
 		&"fox":
 			for p in live:
 				var ps := p as ProjectileState
 				var h := to_screen(ps.pos) - _lift()
+				if (h.y + _lift().y >= c.y) != near:
+					continue
 				var run_dir := (h - (c - _lift())).orthogonal().normalized()
+				drop_shadow(h + _lift(), _lift().y, 12.0, sal)
 				_tails(h, run_dir, colors, sal, t)
 
 
-func _rings(run: Dictionary, c: Vector2, r: float, live: Array, colors: Array, al: float, t: int) -> void:
+func _rings(run: Dictionary, c: Vector2, r: float, live: Array, colors: Array, al: float, t: int, near: bool) -> void:
 	var lift := _lift()
 	# The true knives (the projectiles) and two more wheels of phantom knives turning the other way.
 	for p in live:
 		var h := to_screen((p as ProjectileState).pos) - lift
+		if (h.y + lift.y >= c.y) != near:
+			continue
 		var tangent := (h - (c - lift)).orthogonal().normalized()
+		drop_shadow(h + lift, lift.y, 8.0, al)
 		knife(h + tangent * KNIFE_LENGTH * 0.5, tangent, KNIFE_LENGTH * scale_of(run), colors, al, true)
 	for w in [0, 2]:
 		var rr := r * float(WHEELS[w])
@@ -136,29 +157,37 @@ func _rings(run: Dictionary, c: Vector2, r: float, live: Array, colors: Array, a
 		var height := lift * (1.4 if w == 0 else 0.7)
 		for n in count(WHEEL_KNIVES):
 			var ang := TAU * n / WHEEL_KNIVES + turn
+			if orbit_near(ang) != near:
+				continue
 			var at := ground(c, Vector2.from_angle(ang) * rr) - height
+			drop_shadow(at + height, height.y, 7.0, al)
 			var tangent := ground(Vector2.ZERO, Vector2.from_angle(ang + PI * 0.5 * (1.0 if w == 0 else -1.0))).normalized()
-			knife(at, tangent, KNIFE_LENGTH * 0.8, colors, al * 0.85, false)
+			knife(at, tangent, KNIFE_LENGTH * 0.8 * orbit_scale(ang), colors, al * 0.85 * (1.0 if near else DIM_FAR), false)
 
 
-func _tornado(run: Dictionary, c: Vector2, r: float, live: Array, colors: Array, al: float, t: int) -> void:
+func _tornado(run: Dictionary, c: Vector2, r: float, live: Array, colors: Array, al: float, t: int, near: bool) -> void:
+	if not near:
+		drop_shadow(c, FUNNEL_HEIGHT * 0.5, r * 1.1, al)
 	# Tiers of knives spiralling up, each wider, the whole leaning a little as it turns.
 	for k in TIERS:
 		var u := float(k) / (TIERS - 1)
 		var rr := r * (0.5 + (FUNNEL_OPEN - 0.5) * u)
 		var hc := c - Vector2(0, FUNNEL_HEIGHT * u + ArenaView.RIG.shoulder_height * 0.5) + Vector2(sin(t * 0.07) * 10.0 * u, 0)
 		var turn := t * (0.12 + 0.04 * k)
-		v.draw_set_transform(hc, 0.0, Vector2(1.0, 0.3))
-		v.draw_arc(Vector2.ZERO, rr, turn, turn + 4.0, 24, Color(colors[1], 0.55 * al), 3.0)
-		v.draw_set_transform(Vector2.ZERO)
+		solid_loop(hc, rr, rr * LOOP_FLAT, 0.0, 3.0, Color(colors[1], 1.0), 0.7 * al, RING_PART_NEAR if near else RING_PART_FAR)
 		for n in count(TIER_KNIVES):
 			var ang := TAU * n / TIER_KNIVES + turn
+			if orbit_near(ang) != near:
+				continue
 			var at := hc + Vector2(cos(ang) * rr, sin(ang) * rr * 0.3)
 			var tangent := Vector2(-sin(ang), cos(ang) * 0.3).normalized()
 			knife(at, tangent, KNIFE_LENGTH * (0.7 + 0.3 * u), colors, al * (0.6 + 0.4 * (sin(ang) * 0.5 + 0.5)), false)
 	for p in live:
 		var h := to_screen((p as ProjectileState).pos) - _lift()
+		if (h.y + _lift().y >= c.y) != near:
+			continue
 		var tangent := (h - (c - _lift())).orthogonal().normalized()
+		drop_shadow(h + _lift(), _lift().y, 8.0, al)
 		knife(h + tangent * KNIFE_LENGTH * 0.5, tangent, KNIFE_LENGTH * scale_of(run), colors, al, true)
 
 
@@ -177,22 +206,17 @@ func _floor(run: Dictionary, al: float) -> void:
 	match kind(run):
 		&"rings":
 			for w in WHEELS.size():
-				var rr := r * float(WHEELS[w])
-				var turn := t * 0.05 * (1.0 if w % 2 == 0 else -0.7)
-				for n in 6:
-					var from := turn + TAU * n / 6.0
-					floor_arc(c, rr * p, from, from + 0.6, Color(colors[0], 0.8 * sal), 2.5, 3.0)
+				solid_ring(c, r * float(WHEELS[w]) * p, RING_W, Color(colors[0], 1.0), 0.6 * sal)
 		&"tornado":
 			wash(c, r * 1.2, Color(colors[0], 0.14 * sal))
 			for n in 3:
-				var turn := t * 0.15 + TAU * n / 3.0
-				floor_arc(c, r * (0.5 + 0.3 * n) * p, turn, turn + 2.2, Color(colors[1], 0.7 * sal), 3.0)
+				solid_ring(c, r * (0.5 + 0.3 * n) * p, RING_W, Color(colors[1], 1.0), 0.7 * sal)
 		&"reap":
-			floor_arc(c, r, 0.0, TAU, Color(colors[0], 0.6 * sal), 2.0)
+			solid_ring(c, r, RING_W, Color(colors[0], 1.0), 0.6 * sal)
 			_sheaves(run, c, r, live, colors, sal)
 		&"fox":
 			wash(c, r * 1.1, Color(colors[0], 0.16 * sal))
-			floor_arc(c, r, 0.0, TAU, Color(colors[0], 0.8 * sal), 3.0)
+			solid_ring(c, r, 3.0, Color(colors[0], 1.0), 0.8 * sal)
 			for n in 9:
 				var at := ground(c, Vector2.from_angle(TAU * n / 9.0 + t * 0.02) * r)
 				_wisp(at - Vector2(0, 6), 7.0, colors, sal, t + n * 5)
@@ -210,26 +234,22 @@ func _sheaves(run: Dictionary, c: Vector2, r: float, live: Array, colors: Array,
 		var ang := TAU * n / SHEAVES
 		var foot := ground(c, Vector2.from_angle(ang) * r * SHEAF_RING)
 		if float(n) < cut_until:
-			band_line(foot, foot + Vector2(SHEAF_HEIGHT * 0.8, -4.0), Color(straw, 0.8 * al), 4.0, 3.0, 0.6)
-			v.draw_line(foot + Vector2(-3, 0), foot + Vector2(3, 0), Color(colors[0], al), 3.0)
+			rod(foot, foot + Vector2(SHEAF_HEIGHT * 0.8, -4.0), Color(straw, 0.8 * al), 4.0)
 			continue
-		shadow(foot, 7.0, al)
+		cast(foot, 5.0, SHEAF_HEIGHT, al)
 		for s in [-1.0, 0.0, 1.0]:
 			var top := foot + Vector2(float(s) * 7.0 + sin(v.sim.tick * 0.08 + n) * 3.0, -SHEAF_HEIGHT)
-			band_line(foot, top, Color(straw, al), 2.5, 2.5, 0.7)
-			v._inked(_disc(top, 3.5, 6, 1.6), Color(style().grace, al), 1.5)
-		v.draw_line(foot + Vector2(-5, -SHEAF_HEIGHT * 0.4), foot + Vector2(5, -SHEAF_HEIGHT * 0.4), Color(colors[0], al), 3.0)
+			rod(foot, top, Color(straw, al), 2.5)
+			solid_ball(top, 3.5, Color(style().grace, al), 1.0, false)
+		rod(foot + Vector2(-5, -SHEAF_HEIGHT * 0.4), foot + Vector2(5, -SHEAF_HEIGHT * 0.4), Color(colors[0], al), 3.0)
 
 
-## A wisp of foxfire: a small inked flame.
 func _wisp(at: Vector2, s: float, colors: Array, al: float, seed: int) -> void:
 	var sway := sin(seed * 0.4) * s * 0.3
-	v._inked(PackedVector2Array([at + Vector2(-s * 0.5, 0), at + Vector2(sway, -s * 1.6), at + Vector2(s * 0.5, 0),
-		at + Vector2(0, s * 0.45)]), Color(colors[0], al), 1.5)
-	v._facet(at + Vector2(0, -s * 0.2), s * 0.25, Color(colors[1], al))
+	solid_spike(at, s * 1.7, s, Color(colors[0], al), 1.0, sway)
+	solid_ball(at - Vector2(0, s * 0.3), s * 0.28, Color(colors[1], al), 1.0, false)
 
 
-## Nine tails fanned behind the running fox, each a lashing tapered flame.
 func _tails(h: Vector2, run_dir: Vector2, colors: Array, al: float, t: int) -> void:
 	var back := -run_dir
 	for n in TAILS:
@@ -240,5 +260,5 @@ func _tails(h: Vector2, run_dir: Vector2, colors: Array, al: float, t: int) -> v
 		var tip := h + d.rotated(lash) * TAIL_LENGTH - Vector2(0, 14.0 * absf(spread))
 		var side := d.orthogonal()
 		var pts := PackedVector2Array([h + side * 6.0, mid + side * 9.0, tip, mid - side * 9.0, h - side * 6.0])
-		v._inked(pts, Color(colors[0], al), 2.0)
+		inked_thick(pts, Color(colors[0], al), 2.0)
 		v.draw_line(mid, tip, Color(colors[1], al), 2.5)
