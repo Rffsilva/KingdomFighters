@@ -365,6 +365,9 @@ func _room_asked(room: Room, id: int, text: String) -> void:
 					StringName(parts[3]) if parts.size() > 3 else &"", parts.size() > 4 and parts[4] == "1")
 			else:
 				room.link.tell(id, "CHEST|{}")
+		"BOARD":
+			# The Gatekeeper's card asks for this week's best times of the Kingdom (the Deep's weekly Depth).
+			room.link.tell(id, "BOARD|" + JSON.stringify(state.kingdoms.times_of(room.code, DeepRules.this_week()) if room.kingdom else []))
 		"CKPT":
 			# "CKPT|frame|xp0,xp1,xp2,xp3|text": the game of a seated player, to keep;
 			# "CKPT|-": the dungeon is cleared or lost.
@@ -417,6 +420,8 @@ func _room_descent(room: Room, setup: Dictionary, ids: Array) -> void:
 			else DungeonReferee.new(state, setup, ids, players, func(id: int, text: String): room.link.tell(id, text), room.saves))
 	if not referee.valid:
 		return
+	if referee is DungeonReferee and room.kingdom:
+		referee.kingdom = room.code
 	room.referees.append(referee)
 	room.referee_of_run[int(setup.get("run", 0))] = referee
 	for id in ids:

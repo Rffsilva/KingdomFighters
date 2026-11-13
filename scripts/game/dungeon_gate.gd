@@ -50,6 +50,11 @@ var mode := ChestConfig.Difficulty.EASY
 var level_changed := false
 ## Play today's seed (the same dungeon for everyone that day) instead of a fresh one.
 var daily := false
+## This week's Depth (DeepConfig.weekly_depth) is picked: its seed is the week's and its Depth is fixed. `board` is the
+## Online Kingdom's best times of the week ([{name, ticks}], best first), sent by the server.
+var weekly := false
+var board: Array = []
+signal board_wanted
 var party: Array[Dictionary] = []
 var can_start := true
 ## Parties down a dungeon with a seat free: {run, text}. Online only.
@@ -81,7 +86,12 @@ var _depth_pick: Dictionary
 var _monster_heading: Label
 var _monster_row: HBoxContainer
 var _deep_row: HBoxContainer
+## The six themes a drawn Deep run may play, shown while the theme is not known yet (Online).
+var _drawn_row: HBoxContainer
+## The curses of the Depth picked, as icons (a cell standing for the drawn one while the seed is not known).
+var _curse_row: HBoxContainer
 var _daily_button: Button
+var _weekly_button: Button
 ## Quick play (first-hour streamlining): Today's seed and Monster
 ## level controls stay folded under Advanced until the player opens them.
 var advanced := false
@@ -207,6 +217,12 @@ func _ready() -> void:
 	_deep_row = HBoxContainer.new()
 	_deep_row.add_theme_constant_override("separation", 18)
 	right.add_child(_deep_row)
+	_drawn_row = HBoxContainer.new()
+	_drawn_row.add_theme_constant_override("separation", 8)
+	right.add_child(_drawn_row)
+	_curse_row = HBoxContainer.new()
+	_curse_row.add_theme_constant_override("separation", 14)
+	right.add_child(_curse_row)
 	_ranks = HBoxContainer.new()
 	_ranks.add_theme_constant_override("separation", 14)
 	right.add_child(_ranks)
@@ -257,6 +273,7 @@ func _ready() -> void:
 	_theme_pick.icon.add_theme_constant_override("icon_max_width", ICON_SIZE)
 	_floor_pick = _selector(_level_box, func(step): pick_floor(floor_number() + step))
 	_depth_pick = _selector(depth_box, func(step): pick_depth(depth_picked + step))
+	_weekly_button = _choice(depth_box, "This week's Depth", func(): pick_weekly(not weekly))
 	# Last in the list: the Depth picker folds with the rest of Advanced (and shows only in the Deep).
 	_advanced_nodes.append(_depth_heading)
 	_advanced_nodes.append(depth_box)
@@ -326,6 +343,8 @@ func open(members: Array[Dictionary], can_go := true, reason := "", joinable_run
 		monster_level = DungeonRun.average_level(members)
 	can_start = can_go
 	why_not = reason
+	weekly = false
+	board_wanted.emit()
 	if in_deep():
 		if deep_open_depth() <= 0:
 			theme_index = 0
@@ -435,7 +454,26 @@ func deep_open_depth() -> int:
 func pick_depth(number: int) -> void:
 	if in_deep() and number >= 1 and number <= deep_open_depth():
 		depth_picked = number
+		if weekly and number != DEEP.weekly_depth:
+			weekly = false
+			deep_seed = DungeonRun.random_seed()
 		_refresh(false)
+
+
+## Plays this week's Depth (the week's seed at the fixed Depth, the same floor for everyone) when it is open to the
+## whole party, or goes back to a fresh seed.
+func pick_weekly(on: bool) -> void:
+	if not in_deep():
+		return
+	if on and deep_open_depth() < DEEP.weekly_depth:
+		return
+	weekly = on
+	if on:
+		depth_picked = DEEP.weekly_depth
+		deep_seed = DEEP.weekly_seed(DeepRules.this_week())
+	else:
+		deep_seed = DungeonRun.random_seed()
+	_refresh(false)
 
 
 ## The theme the Deep's run draws from its seed.
@@ -444,6 +482,7 @@ func deep_theme() -> DungeonTheme:
 
 
 func pick_theme(index: int) -> void:
+	weekly = false
 	if index == deep_index():
 		if deep_open_depth() <= 0:
 			return
@@ -705,9 +744,23 @@ class GlyphBox extends Control:
 
 ## What the Deep's card says in words: one short line, the rest is icons.
 func deep_text() -> String:
-	if depth_picked >= DEEP.last_depth:
-		return "Clear it before the sand runs out. The Deep goes deeper soon."
-	return "Clear it before the sand runs out and Depth %d opens. A late clear still pays." % (depth_picked + 1)
+	var text := "Clear it before the sand runs out. This is the deepest Depth for now." if depth_picked >= DEEP.last_depth \
+		else "Clear it before the sand runs out and Depth %d opens. A late clear still pays." % (depth_picked + 1)
+	if weekly:
+		text += "\nThis week's Depth: the same floor for everyone."
+	if sheet != null and sheet.weekly_best(DeepRules.this_week()) > 0:
+		text += "\nYour best this week: %s." % DeepRules.clock_text(sheet.weekly_best(DeepRules.this_week()))
+	if not board.is_empty():
+		text += "\nThe Kingdom's best this week: " + ", ".join(DeepRules.board_lines(board.slice(0, 3)))
+	if deep_theme_known:
+		for line in DeepRules.curse_lines(depth_picked, deep_seed):
+			text += "\n" + line
+		if DEEP.curse_count(depth_picked) > 0:
+			text += "\nCursed Depths pay %d%% gold and %d more jewel%s." % [DEEP.gold_percent(depth_picked),
+				DEEP.curse_jewel_rolls * DEEP.curse_count(depth_picked), "" if DEEP.curse_jewel_rolls * DEEP.curse_count(depth_picked) == 1 else "s"]
+	elif DEEP.curse_count(depth_picked) > 0:
+		text += "\nThis Depth is cursed: the host draws the curse with the theme."
+	return text
 
 
 ## The Deep's card as icons with numbers: the sand, the monsters' level, the theme, the first clear's jewel; then the
@@ -717,14 +770,27 @@ func _fill_deep_card(dungeon: DungeonTheme) -> void:
 		{"glyph": &"delayed", "text": DeepRules.clock_text(DEEP.clock_ticks), "tint": STYLE.grace},
 		{"texture": ItemIcons.menu_texture(&"training"), "text": "Lv %d" % DEEP.monster_level(depth_picked)},
 		{"texture": ItemIcons.dungeon_texture(dungeon.id if deep_theme_known else DEEP.open_theme),
-			"text": _race_name(dungeon) if deep_theme_known else "Drawn"},
+			"text": _race_name(dungeon) if deep_theme_known else "One of:"},
 	]
-	if sheet != null and not DeepRules.cleared_before(sheet, depth_picked):
+	if sheet != null and not DeepRules.cleared_before(sheet, depth_picked) and DEEP.first_clear_pays(depth_picked):
 		cells.append({"texture": ItemIcons.jewel_texture(DEEP.first_clear_jewel), "text": "x%d first clear" % DEEP.first_clear_jewels})
 	var extra := DEEP.jewel_rolls(depth_picked)
 	if extra > 0:
 		cells.append({"texture": ItemIcons.jewel_texture(0), "text": "+%d jewel" % extra})
 	_fill_cells(cells, _deep_row)
+	var drawn: Array = []
+	if not deep_theme_known:
+		for t in DungeonRun.THEMES:
+			drawn.append({"texture": ItemIcons.dungeon_texture(t.id), "text": _race_name(t)})
+	_fill_cells(drawn, _drawn_row)
+	var curse_cells: Array = []
+	if deep_theme_known:
+		for id in DEEP.curses(depth_picked, deep_seed):
+			curse_cells.append(DeepRules.curse_cell(id, STYLE))
+	elif DEEP.curse_count(depth_picked) > 0:
+		curse_cells.append({"texture": SkillIcons.status_colored(STYLE, &"bleeding"), "text": "%d curse%s, drawn" % [
+			DEEP.curse_count(depth_picked), "s" if DEEP.curse_count(depth_picked) > 1 else ""]})
+	_fill_cells(curse_cells, _curse_row)
 	var lvl := dungeon.level_data(dungeon.level_of_floor(DEEP.floor_number if DEEP.floor_number > 0 else dungeon.floor_count()))
 	var ranks: Array = []
 	if lvl != null:
@@ -772,6 +838,8 @@ func _refresh(focus := true) -> void:
 	_floor_pick.next.disabled = floor_number() >= 3 \
 		or not DungeonRun.floor_open(sheet, theme_index, floor_number() + 1)
 	_depth_pick.icon.text = "Depth %d / %d" % [depth_picked, maxi(deep_open_depth(), 1)]
+	_weekly_button.button_pressed = weekly
+	_weekly_button.disabled = deep_open_depth() < DEEP.weekly_depth
 	_depth_pick.prev.disabled = depth_picked <= 1
 	_depth_pick.next.disabled = depth_picked >= deep_open_depth()
 	_deep_row.visible = in_deep()
@@ -782,6 +850,8 @@ func _refresh(focus := true) -> void:
 		_detail.text = describe(dungeon, level)
 		_fill_ranks(dungeon.level_data(level), dungeon)
 		_fill_cells([], _deep_row)
+		_fill_cells([], _drawn_row)
+		_fill_cells([], _curse_row)
 	_monster_label.text = "Level %d%s" % [monster_level,
 		"" if level_changed else "  (the party's)"]
 	for child in _party_box.get_children():

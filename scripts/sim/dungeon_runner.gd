@@ -71,6 +71,15 @@ var _spiked_at := {}
 var ticks := 0
 var clear_ticks := 0
 var clock_limit := 0
+## The curses of this run (DeepConfig.curses): none outside the Deep.
+var curses: Array[StringName] = []
+## The roaming Race Fighter of a deep Depth (DeepConfig.roam_from_depth): its fighter index (-1 for none), where it
+## walks (a point of `_roam_route`, pixels), the route's leg it heads for, and whether it hunts the party.
+var roamer := -1
+var roam_at := Vector2i.ZERO
+var roam_leg := 0
+var roam_hunting := false
+var _roam_route: Array[Vector2i] = []
 
 
 func _init(dungeon: DungeonMap, dungeon_theme: DungeonTheme, game_sim: CombatSim, player_fighters: Array[int]) -> void:
@@ -78,12 +87,15 @@ func _init(dungeon: DungeonMap, dungeon_theme: DungeonTheme, game_sim: CombatSim
 	theme = dungeon_theme
 	sim = game_sim
 	players = player_fighters
-	clock_limit = DEEP.clock_ticks if map.depth > 0 else 0
+	curses = DEEP.curses(map.depth, map.seed_value) if map.depth > 0 else ([] as Array[StringName])
+	clock_limit = DEEP.clock_for(map.depth, map.seed_value) if map.depth > 0 else 0
 	for r in map.rooms:
 		rooms.append({"entered": false, "cleared": false, "monsters": [] as Array[int]})
 	for i in map.spawns.size():
 		if map.spawns[i].trigger == &"idle":
 			_spawn(i)
+		elif map.spawns[i].trigger == &"roam":
+			_spawn_roamer(i)
 	for i in map.features.size():
 		var f: Dictionary = map.features[i]
 		if f.kind == &"spikes":
@@ -109,7 +121,8 @@ func save() -> Dictionary:
 		"kill_xp": kill_xp.duplicate(), "kills": kills,
 		"spawn_of": _spawn_of.duplicate(), "counted": _counted.duplicate(),
 		"reinforcements": _reinforcements.duplicate(), "made": _made.duplicate(), "called": _called, "eggs": _eggs.duplicate(),
-		"spiked_at": _spiked_at.duplicate(), "seated": seated.duplicate(), "ticks": ticks, "clear_ticks": clear_ticks}
+		"spiked_at": _spiked_at.duplicate(), "seated": seated.duplicate(), "ticks": ticks, "clear_ticks": clear_ticks,
+		"roam_at": roam_at, "roam_leg": roam_leg, "roam_hunting": roam_hunting}
 
 
 func load(state: Dictionary) -> void:
@@ -132,6 +145,9 @@ func load(state: Dictionary) -> void:
 	_spiked_at = state.spiked_at.duplicate()
 	ticks = int(state.get("ticks", 0))
 	clear_ticks = int(state.get("clear_ticks", 0))
+	roam_at = state.get("roam_at", roam_at)
+	roam_leg = int(state.get("roam_leg", roam_leg))
+	roam_hunting = bool(state.get("roam_hunting", false))
 	events.clear()
 
 
@@ -140,14 +156,14 @@ func checksum() -> int:
 	var parts: Array[String] = []
 	for r in rooms:
 		parts.append("%s%s%s" % [r.entered, r.cleared, r.monsters])
-	return ("%s|%s|%s|%d|%d|%s|%s" % [parts, finished, failed, kills, _called, kill_xp, _eggs]).hash() ^ ("%s" % [seated]).hash() ^ (ticks * 31 + clear_ticks)
+	return ("%s|%s|%s|%d|%d|%s|%s" % [parts, finished, failed, kills, _called, kill_xp, _eggs]).hash() ^ ("%s" % [seated]).hash() ^ (ticks * 31 + clear_ticks) ^ (roam_at.x * 7 + roam_at.y * 13 + roam_leg * 17 + (1 if roam_hunting else 0))
 
 
 ## The monsters of spawn `index` come into the room, asleep until it is entered.
 func _spawn(index: int) -> void:
 	var s: Dictionary = map.spawns[index].duplicate()
 	s.party = map.party_size
-	var stats := monster_stats(theme, s)
+	var stats := monster_stats(theme, s, curses)
 	var room: Rect2i = map.rooms[s.room].rect
 	var toward := map.tile_to_px(room.get_center()) - map.tile_to_px(s.tile)
 	var fighter := sim.add_fighter(stats, map.tile_to_px(s.tile), Facing.from_offset(toward.x, toward.y))
@@ -156,10 +172,17 @@ func _spawn(index: int) -> void:
 	_spawn_of[fighter] = s
 
 
+## The Deep's curses on a monster of this run: it hits harder, has more Health, drops no potions.
+static func _curse(stats: FighterStats, list: Array) -> void:
+	stats.curse_damage_percent = DEEP.stacked_percent(list, &"fury")
+	stats.curse_health_percent = DEEP.stacked_percent(list, &"thick_hide")
+	stats.curse_no_potions = list.has(&"dry")
+
+
 ## The stats of a dungeon monster: a soldier of the theme's race in its unit
 ## type's gear (or a Fighter, with the Brigand's kit), at the spawn's level,
 ## with its drops.
-static func monster_stats(dungeon_theme: DungeonTheme, spawn: Dictionary) -> FighterStats:
+static func monster_stats(dungeon_theme: DungeonTheme, spawn: Dictionary, curse_list: Array = []) -> FighterStats:
 	var unit_id: StringName = spawn.rank
 	if spawn.rank == &"boss":
 		unit_id = spawn.unit if ResourceLoader.exists(UNITS_DIR % spawn.unit) else BOSS_STAND_IN
@@ -172,6 +195,7 @@ static func monster_stats(dungeon_theme: DungeonTheme, spawn: Dictionary) -> Fig
 		stats.drop_coins = spawn.drop.coins
 		stats.coin_value = spawn.drop.value
 		stats.drop_potions = spawn.drop.potions
+	_curse(stats, curse_list)
 	return stats
 
 
@@ -261,8 +285,101 @@ func step() -> void:
 				state.cleared = true
 	finished = rooms[map.chest_room].cleared
 	_run_clock()
+	_roam()
 	_count_kills()
 	_hurt_by_spikes()
+
+
+## The roaming Fighter (a spawn with the `roam` trigger) stands asleep on its route at the start; its route is the
+## floor's main path between the start and the boss room, joined tile by tile through the corridors (a 4-way walk over
+## the floor), there and back. It is not one of a room's monsters: killing it clears nothing, but it pays its kill.
+func _spawn_roamer(index: int) -> void:
+	var s: Dictionary = map.spawns[index].duplicate()
+	s.party = map.party_size
+	var stats := monster_stats(theme, s, curses)
+	var at := map.tile_to_px(s.tile)
+	roamer = sim.add_fighter(stats, at, 0)
+	sim.fighters[roamer].dormant = true
+	_spawn_of[roamer] = s
+	_roam_route = _route_of(s.tile)
+	roam_at = at
+	roam_leg = 0
+	roam_hunting = false
+	for k in _roam_route.size():
+		if map.tile_to_px(_roam_route[k]) == at:
+			roam_leg = (k + 1) % _roam_route.size()
+
+
+## The tiles the roamer walks: the centres of the main path's rooms (the start and the boss room left out), each
+## joined to the next by the shortest walk over floor tiles, then back the same way.
+func _route_of(from_tile: Vector2i) -> Array[Vector2i]:
+	var stops: Array[Vector2i] = []
+	for k in range(1, map.main_path.size() - 1):
+		stops.append(map.rooms[map.main_path[k]].rect.get_center())
+	var there: Array[Vector2i] = [from_tile]
+	var here := from_tile
+	for stop in stops:
+		there.append_array(_walk(here, stop))
+		here = stop
+	var route: Array[Vector2i] = there.duplicate()
+	for k in range(there.size() - 2, 0, -1):
+		route.append(there[k])
+	return route
+
+
+## The tiles from `a` to `b` (not counting `a`) over floor tiles, 4-way, the first shortest walk found (empty when none).
+func _walk(a: Vector2i, b: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if a == b:
+		return out
+	var came := {a: a}
+	var frontier: Array[Vector2i] = [a]
+	var head := 0
+	while head < frontier.size() and not came.has(b):
+		var t: Vector2i = frontier[head]
+		head += 1
+		for d in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]:
+			var n: Vector2i = t + d
+			if not came.has(n) and map.is_floor(n):
+				came[n] = t
+				frontier.append(n)
+	if not came.has(b):
+		return out
+	var t := b
+	while t != a:
+		out.push_front(t)
+		t = came[t]
+	return out
+
+
+## The roamer walks its route until a player comes within its sight, then hunts them like any awake monster.
+func _roam() -> void:
+	if roamer < 0 or roam_hunting or _roam_route.is_empty() or not _alive(roamer):
+		return
+	var f := sim.fighters[roamer]
+	var sight := DEEP.roam_sight_px
+	for p in players:
+		if sim.fighters[p].status == FighterState.Status.KO:
+			continue
+		var gap: Vector2i = sim.fighters[p].pos / CombatSim.UNITS_PER_PX - roam_at
+		if gap.x * gap.x + gap.y * gap.y <= sight * sight or f.provoked_by >= 0:
+			roam_hunting = true
+			f.dormant = false
+			f.provoked_by = p
+			events.append({"type": "roamer_spotted", "fighter": roamer})
+			return
+	var target: Vector2i = map.tile_to_px(_roam_route[roam_leg])
+	var d := target - roam_at
+	var len2 := d.x * d.x + d.y * d.y
+	var speed := DEEP.roam_speed_px
+	if len2 <= speed * speed:
+		roam_at = target
+		roam_leg = (roam_leg + 1) % _roam_route.size()
+	else:
+		var len := CombatSim.isqrt(len2)
+		roam_at += Vector2i(d.x * speed / len, d.y * speed / len)
+	f.pos = roam_at * CombatSim.UNITS_PER_PX
+	f.facing = Facing.from_offset(d.x, d.y)
 
 
 ## The sand clock of a Deep run counts the ticks until the floor is cleared or every player is down; the tick of the
@@ -399,7 +516,7 @@ func _call_reinforcements() -> void:
 			var spot: Vector2i = spots[(_called * 3 + k * 3) % spots.size()]
 			var recipe := {"rank": unit_id, "unit": unit_id, "tile": spot,
 				"level": clampi(level, 1, enemy_cap()), "party": map.party_size}
-			var stats := monster_stats(theme, recipe)
+			var stats := monster_stats(theme, recipe, curses)
 			var toward := boss.pos / CombatSim.UNITS_PER_PX - map.tile_to_px(spot)
 			# A soldier called to a spot (a blink's double) stands there, a little apart from the next.
 			var at: Vector2i = map.tile_to_px(spot)
@@ -435,7 +552,7 @@ func _hatch_eggs() -> void:
 		var recipe: Dictionary = _made[egg].duplicate()
 		recipe["rank"] = &"wyrmling"
 		recipe["unit"] = &"wyrmling"
-		var stats := monster_stats(theme, recipe)
+		var stats := monster_stats(theme, recipe, curses)
 		var fighter := sim.add_fighter(stats, at.pos / CombatSim.UNITS_PER_PX, at.facing)
 		rooms[room].monsters.append(fighter)
 		_reinforcements.append(fighter)
@@ -517,7 +634,7 @@ func _wake(room: int) -> void:
 		events.append({"type": "boss_wakes", "room": room})
 	for k in map.spawns.size():
 		var s: Dictionary = map.spawns[k]
-		if s.room == room and s.trigger != &"idle":
+		if s.room == room and s.trigger != &"idle" and s.trigger != &"roam":
 			_spawn(k)
 			events.append({"type": "ambush", "room": room})
 			if s.get("fighter", &"") != &"":

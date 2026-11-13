@@ -30,6 +30,10 @@ func _initialize() -> void:
 	_test_fighter_depths()
 	_test_clock()
 	_test_pay()
+	_test_curses()
+	_test_roamer()
+	_test_past_ten()
+	_test_weekly()
 	_test_saves()
 	_test_party()
 	_test_high_levels()
@@ -137,13 +141,13 @@ func _test_elite_packs() -> void:
 	for theme in DungeonRun.THEMES:
 		for seed_value in [2, 9, 40]:
 			var floor_level := theme.level_of_floor(theme.floor_count())
-			var below := DungeonGenerator.generate(theme, floor_level, seed_value, 1, 35, 0, 5)
+			var below := DungeonGenerator.generate(theme, floor_level, seed_value, 1, 33, 0, 3)
 			var plain := DungeonGenerator.generate(theme, floor_level, seed_value, 1, 35, 0, 0)
 			var same := true
 			for k in plain.spawns.size():
 				if below.spawns[k].rank != plain.spawns[k].rank:
 					same = false
-			_check(same, "%s: no Elite pack rule below Depth %d" % [theme.id, D.elite_from_depth])
+			_check(same, "%s: no Elite pack rule below Depth %d" % [theme.id, D.curse_from_depth])
 			var deep := DungeonGenerator.generate(theme, floor_level, seed_value, 1, 36, 0, 6)
 			var packs := _packs(deep)
 			_check(not packs.is_empty(), "%s: a Deep floor has packs" % theme.id)
@@ -165,7 +169,7 @@ func _test_elite_packs() -> void:
 func _fighters_in(map: DungeonMap) -> int:
 	var n := 0
 	for s in map.spawns:
-		if s.rank == &"fighter":
+		if s.rank == &"fighter" and s.trigger == &"enter":
 			n += 1
 	return n
 
@@ -181,7 +185,7 @@ func _test_fighter_depths() -> void:
 			_check(_fighters_in(map) == want, "%s Depth %d: %d Race Fighter(s) at the end" % [theme.id, depth, want])
 			if want == 1:
 				for s in map.spawns:
-					if s.rank == &"fighter":
+					if s.rank == &"fighter" and s.trigger == &"enter":
 						_check(s.room == map.boss_room and s.trigger == &"enter" and s.has("fighter") and s.level == 30 + depth,
 							"%s Depth %d: the Fighter guards the boss room at the monsters' level" % [theme.id, depth])
 				var taken := {}
@@ -278,12 +282,15 @@ func _test_pay() -> void:
 	_check(base.gold == CHEST.gold_per_level * 35, "a boss floor pays 100 gold x the monsters' level")
 	var d3 := ChestRoller.roll(CHEST, POOL, 4, 33, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 3, false)
 	var d3_base := ChestRoller.roll(CHEST, POOL, 4, 33, 0, &"barbarian", 77, 0, true, null, 0, boss, 0)
-	_check(_total(d3) == _total(d3_base), "Depth 3 rolls no extra jewel")
-	for depth: int in [5, 10]:
+	_check(_total(d3) == _total(d3_base) and d3.gear.size() == d3_base.gear.size(), "Depth 3 rolls no extra jewel and no Fighter's rolls")
+	_check(D.fighters_beaten(5) == 1 and D.fighters_beaten(10) == 1 and D.fighters_beaten(4) == 0, "only the Depths with a Race Fighter count one beaten")
+	for depth: int in D.jewel_roll_depths:
 		var ml := 30 + depth
 		var with := ChestRoller.roll(CHEST, POOL, 4, ml, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, depth, false)
 		var without := ChestRoller.roll(CHEST, POOL, 4, ml, 0, &"barbarian", 77, 0, true, null, 0, boss, 0)
-		_check(_total(with) == _total(without) + D.extra_jewel_rolls, "Depth %d rolls %d extra jewel(s)" % [depth, D.extra_jewel_rolls])
+		var fighter_jewels := D.fighter_chest_rolls * CHEST.fighter_jewel_rolls + D.curse_jewel_rolls * D.curse_count(depth)
+		_check(_total(with) == _total(without) + D.extra_jewel_rolls + fighter_jewels, "Depth %d rolls %d extra jewel(s) and the Race Fighter's" % [depth, D.extra_jewel_rolls])
+		_check(with.gear.size() == without.gear.size() + D.fighter_chest_rolls * CHEST.fighter_gear_rolls, "Depth %d adds the Race Fighter's gear roll" % depth)
 	var first := ChestRoller.roll(CHEST, POOL, 4, 31, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 1, true)
 	var again := ChestRoller.roll(CHEST, POOL, 4, 31, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 1, false)
 	_check(first.jewels[D.first_clear_jewel] == again.jewels[D.first_clear_jewel] + D.first_clear_jewels and _total(first) == _total(again) + D.first_clear_jewels,
@@ -364,17 +371,17 @@ func _test_party() -> void:
 func _test_high_levels() -> void:
 	for theme in DungeonRun.THEMES:
 		var race: RaceData = load("res://data/races/%s.tres" % theme.race)
-		for level in range(31, 44):
+		for level in range(31, 54):
 			for rank in [&"grunt", &"champion", &"elite"]:
 				var stats := DungeonRunner.soldier_stats(race, rank, level)
 				_check(stats != null and stats.level == level, "%s %s builds at level %d" % [theme.id, rank, level])
 		for id in theme.bosses:
-			for level in [33, 43]:
+			for level in [33, 43, 53]:
 				var spawn := {"rank": &"boss", "unit": id, "level": level, "tile": Vector2i(3, 3), "party": 1}
 				var stats := DungeonRunner.monster_stats(theme, spawn)
 				_check(stats != null and stats.level == level, "%s builds at level %d" % [id, level])
 		for f in RaceFighters.of_race(theme.race):
-			for level in [31, 36, 40]:
+			for level in [31, 36, 40, 50]:
 				var stats := DungeonRunner.named_fighter_stats(f.id, race, level)
 				_check(stats != null and stats.deep_levels == level - 30, "%s builds at level %d" % [f.id, level])
 	# Health grows with the level, for soldiers and for Fighters.
@@ -486,6 +493,28 @@ func _test_gate() -> void:
 	gate.set_advanced(false)
 	gate.pick_theme(0)
 	_check(not gate.in_deep(), "a dungeon can be picked again")
+	# This week's Depth: the week's seed at the fixed Depth, only once it is open.
+	gate.open(members)
+	gate.pick_theme(DungeonGate.deep_index())
+	gate.pick_weekly(true)
+	_check(not gate.weekly, "this week's Depth is refused while its Depth is not open")
+	c.deep_open = D.weekly_depth
+	members[0]["deep"] = D.weekly_depth
+	gate.open(members)
+	gate.pick_theme(DungeonGate.deep_index())
+	gate.pick_weekly(true)
+	_check(gate.weekly and gate.depth_picked == D.weekly_depth and gate.deep_seed == D.weekly_seed(DeepRules.this_week()), "this week's Depth is the fixed Depth with the week's seed")
+	gate.pick_depth(2)
+	_check(not gate.weekly and gate.depth_picked == 2, "picking another Depth leaves this week's")
+	gate.pick_weekly(true)
+	var wk: Array = []
+	gate.descend.connect(func(r): wk.append(r))
+	gate._on_start()
+	_check(wk.size() == 1 and wk[0].depth == D.weekly_depth and wk[0].seed_value == D.weekly_seed(DeepRules.this_week()), "Go plays this week's Depth on the week's seed")
+	gate.board = [{"name": "Ana", "ticks": 21600}]
+	gate.open(members)
+	gate.pick_theme(DungeonGate.deep_index())
+	_check("Ana" in gate.deep_text() and not gate.weekly, "the card lists the Kingdom's board; opening forgets the pick")
 	# A party plays its lowest member's Depth.
 	members.append({"name": "Bo", "level": 30, "archetype": &"wizard", "deep": 2})
 	gate.open(members)
@@ -493,3 +522,238 @@ func _test_gate() -> void:
 	gate.pick_theme(DungeonGate.deep_index())
 	_check(gate.depth_picked == 2, "a party's default Depth is its lowest")
 	gate.queue_free()
+
+
+func _test_curses() -> void:
+	_check(D.curse_ids.size() == 5 and D.curse_names.size() == 5 and D.curse_lines.size() == 5 and D.curse_icons.size() == 5 and D.curse_percents.size() == 5,
+		"the curse table has five entries of every column")
+	for depth in range(0, D.curse_from_depth):
+		_check(D.curse_count(depth) == 0 and D.curses(depth, 77).is_empty(), "Depth %d has no curse" % depth)
+	for depth in range(D.curse_from_depth, D.second_curse_from_depth):
+		_check(D.curse_count(depth) == 1 and D.curses(depth, 77).size() == 1, "Depth %d has one curse" % depth)
+	_check(D.curse_count(D.second_curse_from_depth) == 2, "two curses from Depth %d" % D.second_curse_from_depth)
+	var two := D.curses(D.second_curse_from_depth, 5)
+	_check(two.size() == 2 and two[0] != two[1], "two curses are different")
+	var seen := {}
+	for seed_value in 60:
+		var a := D.curses(5, seed_value)
+		_check(a == D.curses(5, seed_value) and a.size() == 1 and D.curse_ids.has(a[0]), "the curse is drawn from the seed, the same twice")
+		seen[a[0]] = true
+	_check(seen.size() == D.curse_ids.size(), "every curse is drawn by some seed")
+	for id in D.curse_ids:
+		_check(D.curse_name(id) != "" and D.curse_line(id) != "" and D.curse_icon(id) != "", "curse %s has a name, a line and an icon" % id)
+		var cell := DeepRules.curse_cell(id, load("res://art/style/kingdom.tres"))
+		_check(cell.has("texture") and cell.texture != null or cell.has("glyph"), "curse %s has a picture" % id)
+	# The levers on the monsters, through a runner built on a seed that draws each curse.
+	var theme: DungeonTheme = DungeonRun.THEMES[0]
+	var floor_level := theme.level_of_floor(theme.floor_count())
+	for id in D.curse_ids:
+		var seed_value := 1
+		while not D.curses(5, seed_value).has(id):
+			seed_value += 1
+		var runner := _runner_for(theme, floor_level, seed_value, 5)
+		var plain := _runner_for(theme, floor_level, seed_value, 3)
+		_check(runner.curses == [id] and plain.curses.is_empty(), "the runner carries its curse (%s)" % id)
+		var spawn: Dictionary = runner.map.spawns[0].duplicate()
+		spawn["party"] = 1
+		var base := DungeonRunner.monster_stats(theme, spawn)
+		var cursed := DungeonRunner.monster_stats(theme, spawn, runner.curses)
+		match id:
+			&"fury":
+				_check(cursed.damage_percent() == base.damage_percent() * D.curse_percent(id) / 100 and cursed.health_percent() == base.health_percent(), "Fury raises the monsters' damage only")
+			&"thick_hide":
+				_check(cursed.health_percent() == base.health_percent() * D.curse_percent(id) / 100 and cursed.damage_percent() == base.damage_percent(), "Thick hide raises Health only")
+			&"dry":
+				_check(cursed.curse_no_potions and not base.curse_no_potions, "Drought stops potions dropping")
+			&"fast_sand":
+				_check(runner.clock_limit == D.clock_ticks * 100 / D.curse_percent(id) and plain.clock_limit == D.clock_ticks, "Fast sand shortens the clock")
+			&"twin_elites":
+				for room in _packs(runner.map):
+					var pack: Array = _packs(runner.map)[room]
+					var grunts := pack.filter(func(r): return r != &"elite").size()
+					_check(pack.count(&"elite") >= mini(2, pack.size()) or grunts == 0, "Twin Elites: a pack holds two Elites: %s" % [pack])
+	# The potion curse works in the sim: a killed monster drops none.
+	var sim_runner := _runner_for(theme, floor_level, 1, 5)
+	var stats: FighterStats = PLAYER.duplicate()
+	stats.curse_no_potions = true
+	stats.drop_potions = 3
+	var sim := sim_runner.sim
+	var m := sim.add_fighter(stats, Vector2i.ZERO, 0)
+	var before := sim.pickups.size()
+	sim._drop_loot(sim.fighters[m])
+	_check(sim.pickups.size() == before, "a cursed monster drops no potion")
+	var stats2: FighterStats = PLAYER.duplicate()
+	stats2.drop_potions = 3
+	var m2 := sim.add_fighter(stats2, Vector2i.ZERO, 0)
+	sim._drop_loot(sim.fighters[m2])
+	_check(sim.pickups.size() > before, "...and an uncursed one drops them")
+	# The pay.
+	var boss := &"dragonkin_wyrm"
+	var cursed_loot := ChestRoller.roll(CHEST, POOL, 4, 35, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 5, false)
+	var clear := ChestRoller.roll(CHEST, POOL, 4, 33, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 3, false)
+	_check(D.gold_percent(5) == 100 + D.curse_gold_percent and D.gold_percent(3) == 100, "a cursed Depth pays its gold knob more")
+	_check(cursed_loot.gold == CHEST.gold_per_level * 35 * D.gold_percent(5) / 100 and clear.gold == CHEST.gold_per_level * 33, "the chest gold follows it")
+	_check(_total(cursed_loot) == _total(ChestRoller.roll(CHEST, POOL, 4, 35, 0, &"barbarian", 77, 0, true, null, 0, boss, 0)) + D.extra_jewel_rolls + D.fighter_chest_rolls * CHEST.fighter_jewel_rolls + D.curse_jewel_rolls,
+		"a curse rolls its extra jewel")
+	_check(DeepRules.curse_lines(5, 1).size() == 1 and DeepRules.curse_lines(3, 1).is_empty(), "the card has a line for each curse")
+
+
+func _roamers_in(map: DungeonMap) -> Array:
+	return map.spawns.filter(func(s): return s.trigger == &"roam")
+
+
+func _test_roamer() -> void:
+	_check(not D.roams(D.roam_from_depth - 1) and D.roams(D.roam_from_depth) and D.roams(D.last_depth), "a Fighter roams from Depth %d" % D.roam_from_depth)
+	for theme in DungeonRun.THEMES:
+		var lvl := theme.level_of_floor(theme.floor_count())
+		for depth in [D.roam_from_depth - 1, D.roam_from_depth, D.last_depth]:
+			var map := DungeonGenerator.generate(theme, lvl, 23, 1, 30 + depth, 0, depth)
+			var roam := _roamers_in(map)
+			if not D.roams(depth):
+				_check(roam.is_empty(), "%s Depth %d: no roaming Fighter" % [theme.id, depth])
+				continue
+			_check(roam.size() == 1, "%s Depth %d: one roaming Fighter" % [theme.id, depth])
+			if roam.size() != 1:
+				continue
+			var r: Dictionary = roam[0]
+			var at := map.main_path.find(r.room)
+			_check(at > 0 and at < map.main_path.size() - 1 and r.rank == &"fighter" and r.has("fighter") and r.level == 30 + depth,
+				"%s Depth %d: it starts on the main path between the start and the boss room, at the monsters' level" % [theme.id, depth])
+			_check(_spawn_signature(map) == _spawn_signature(DungeonGenerator.generate(theme, lvl, 23, 1, 30 + depth, 0, depth)), "the roaming Fighter is deterministic")
+	var theme: DungeonTheme = DungeonRun.THEMES[1]
+	var lvl := theme.level_of_floor(theme.floor_count())
+	var runner := _runner_for(theme, lvl, 23, D.roam_from_depth)
+	var map := runner.map
+	_check(runner.roamer >= 0 and runner.sim.fighters[runner.roamer].dormant, "the roamer waits as a sleeper on the floor")
+	var guards := 0
+	for room in runner.rooms:
+		guards += room.monsters.has(runner.roamer) as int
+	_check(guards == 0, "it is no room's monster, so no room waits for its death")
+	runner.sim.fighters[0].pos = Vector2i(-10000000, -10000000)
+	var start := runner.roam_at
+	var moved := false
+	for k in 600:
+		runner.step()
+		moved = moved or runner.roam_at != start
+	_check(moved and not runner.roam_hunting, "it walks while nobody is near")
+	var off_floor := 0
+	for k in 600:
+		runner.step()
+		var tile := Vector2i((runner.roam_at - map.origin_px()) / map.tile_size)
+		if not map.is_floor(tile):
+			off_floor += 1
+	_check(off_floor == 0, "it keeps to the floor, corridors included")
+	var saved := runner.save()
+	var other := _runner_for(theme, lvl, 23, D.roam_from_depth)
+	other.load(saved)
+	_check(other.roam_at == runner.roam_at and other.roam_leg == runner.roam_leg and other.checksum() == runner.checksum(), "its walk is saved and loaded")
+	runner.sim.fighters[0].pos = runner.roam_at * U + Vector2i(D.roam_sight_px / 2 * U, 0)
+	runner.step()
+	_check(runner.roam_hunting and not runner.sim.fighters[runner.roamer].dormant, "it hunts a player within its sight")
+	_check(runner.events.any(func(e): return e.type == &"roamer_spotted"), "and says so")
+	var held := runner.roam_at
+	for k in 30:
+		runner.step()
+	_check(runner.roam_at == held, "a hunting roamer is no longer walked by the runner")
+
+
+func _test_past_ten() -> void:
+	_check(D.last_depth == 20 and D.is_built(11) and D.is_built(20) and not D.is_built(21), "the climb goes on to Depth 20")
+	_check(D.monster_level(20) == 50 and D.depth_of(50) == 20 and DungeonRun.max_level(true) == 50, "Depth 20 plays at monster level 50")
+	for depth in [11, 15, 20]:
+		_check(D.elite_packs(depth) and D.curse_count(depth) == (2 if depth >= D.second_curse_from_depth else 1), "Depth %d keeps the Elite packs and stacks its curses" % depth)
+		_check(D.curses(depth, 9).size() == D.curse_count(depth), "Depth %d draws its curses" % depth)
+	_check(D.fighter_depth(15) and D.fighter_depth(20) and D.jewel_rolls(15) == D.extra_jewel_rolls and D.unique_percent(20) == D.unique_chance_percent, "Depths 15 and 20 pay as Depths 5 and 10 do")
+	_check(D.clock_ticks == 43200 and D.clock_for(11, 1) >= D.clock_ticks * 100 / 150, "the clock is still 12 minutes")
+	# A character opens Depths past 10 and the first clears past 10 pay no new jewel.
+	var c := _sheet(30, 3)
+	c.deep_open = 10
+	var got := DeepRules.record(c, 10, true)
+	_check(got.first and got.opened and c.deep_open == 11 and got.jewels.get(D.first_clear_jewel, 0) == D.first_clear_jewels, "Depth 10 still pays its first clear and opens Depth 11")
+	got = DeepRules.record(c, 11, true)
+	_check(got.first and got.opened and c.deep_open == 12 and got.jewels.is_empty(), "Depth 11 opens Depth 12 and pays no first-clear jewel")
+	c.deep_open = 20
+	got = DeepRules.record(c, 20, true)
+	_check(c.deep_best == 20 and c.deep_open == 20 and DeepRules.open_depth(c) == 20, "the best Depth is kept, and the last Depth opens nothing more")
+	var boss := &"dragonkin_wyrm"
+	var first := ChestRoller.roll(CHEST, POOL, 4, 41, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 11, true)
+	var again := ChestRoller.roll(CHEST, POOL, 4, 41, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 11, false)
+	_check(_total(first) == _total(again), "the chest past Depth 10 adds no first-clear jewel")
+	var tenth := ChestRoller.roll(CHEST, POOL, 4, 40, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 10, true)
+	var tenth_again := ChestRoller.roll(CHEST, POOL, 4, 40, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 10, false)
+	_check(_total(tenth) == _total(tenth_again) + D.first_clear_jewels, "...but Depth 10's still does")
+	var party := [_sheet(30, 3), _sheet(30, 3)]
+	party[0].deep_open = 15
+	party[1].deep_open = 12
+	_check(DeepRules.party_depth(party) == 12, "a party plays the lowest open Depth past 10 too")
+	# Depth 20 plays: its floor builds and runs.
+	for theme in DungeonRun.THEMES:
+		var map := DungeonGenerator.generate(theme, theme.level_of_floor(theme.floor_count()), 31, 1, 50, 0, 20)
+		_check(map != null and map.depth == 20, "%s: a Depth 20 floor builds" % theme.id)
+		for sp in map.spawns:
+			_check(sp.level <= D.max_enemy_level, "%s: no monster past the level cap" % theme.id)
+	var runner := _runner_for(DungeonRun.THEMES[2], DungeonRun.THEMES[2].level_of_floor(3), 5, 20)
+	for k in 60:
+		runner.step()
+		var inputs: Array[SimInput] = []
+		for n in runner.sim.fighters.size():
+			inputs.append(SimInput.new())
+		runner.sim.step(inputs)
+	_check(runner.sim.tick == 60 and runner.curses.size() == 2, "a Depth 20 floor plays with two curses")
+
+
+func _test_weekly() -> void:
+	_check(D.week_of(0) == 0 and D.week_of(3 * 86400 + 86399) == 0 and D.week_of(4 * 86400) == 1 and D.week_of(10 * 86400 + 86399) == 1 and D.week_of(11 * 86400) == 2,
+		"weeks run Monday to Sunday (UTC): 1 Jan 1970 was a Thursday")
+	_check(D.week_of(1767225600) == 2922 and D.week_of(1767225600 + 4 * 86400) == 2923 and D.week_of(1767225600 + 4 * 86400 - 1) == 2922, "a week changes at midnight UTC on a Monday")
+	var seen := {}
+	for week in 200:
+		var sd := D.weekly_seed(week)
+		_check(sd >= 1 and sd <= 999999 and sd == D.weekly_seed(week), "the weekly seed is a valid seed, the same twice")
+		seen[sd] = true
+	_check(seen.size() > 190, "a new seed most weeks")
+	_check(D.is_weekly(D.weekly_depth, D.weekly_seed(40), 40) and not D.is_weekly(D.weekly_depth + 1, D.weekly_seed(40), 40) and not D.is_weekly(D.weekly_depth, D.weekly_seed(40), 41),
+		"a run is this week's by its Depth and seed")
+	var c := _sheet(30, 3)
+	_check(c.record_weekly(40, 20000) and c.weekly_best(40) == 20000, "a first time is kept")
+	_check(not c.record_weekly(40, 20000) and not c.record_weekly(40, 25000) and c.weekly_best(40) == 20000, "a slower or equal time is not")
+	_check(c.record_weekly(40, 19000) and c.weekly_best(40) == 19000, "a faster one is")
+	_check(c.weekly_best(41) == 0 and c.record_weekly(41, 30000) and c.weekly_best(41) == 30000 and c.weekly_best(40) == 0, "a new week forgets the old time")
+	_check(not c.record_weekly(41, 0), "no clear, no time")
+	var back := CharacterSheet.from_dict(c.to_dict())
+	_check(back.weekly_best(41) == 30000, "the best time is saved with the character")
+	var d := _sheet(30, 3)
+	d.deep_open = D.weekly_depth
+	_check(DeepRules.weekly_open(d) and not DeepRules.weekly_open(_sheet(30, 3)) and not DeepRules.weekly_open(null), "this week's Depth is open from its Depth")
+	_check(DeepRules.record_weekly(d, D.weekly_depth, D.weekly_seed(7), 7, 15000) and not DeepRules.record_weekly(d, D.weekly_depth, 5, 7, 10000) and not DeepRules.record_weekly(d, D.weekly_depth - 1, D.weekly_seed(7), 7, 10000),
+		"only a clear of this week's Depth on its seed counts")
+	# The server writes it on the vault's character.
+	var vault := _vault_with(d)
+	var got := DungeonRewards.deep_clear(vault, 0, D.weekly_depth, true, D.weekly_seed(7), 7, 14000)
+	_check(got.weekly == 14000 and CharacterSheet.from_dict(vault.roster.slots[0]).weekly_best(7) == 14000, "the server keeps the time on the vault's character")
+	got = DungeonRewards.deep_clear(vault, 0, D.weekly_depth, true, D.weekly_seed(7), 7, 16000)
+	_check(got.weekly == 14000, "...the best of them")
+	got = DungeonRewards.deep_clear(vault, 0, D.weekly_depth, false, D.weekly_seed(7), 7, 9000)
+	_check(got.weekly == 0 and CharacterSheet.from_dict(vault.roster.slots[0]).weekly_best(7) == 14000, "a late clear sets no time")
+	# The Kingdom board: the best ten of the week, a player once.
+	var book := KingdomBook.new(load("res://data/server_rules.tres"))
+	var code: String = book.create(1, "Test Kingdom").code
+	_check(not book.post_time("NOPE", 7, "Ana", 100, D.board_size) and book.times_of(code, 7).is_empty(), "an unknown Kingdom has no board")
+	for k in 12:
+		book.post_time(code, 7, "Fighter%d" % k, 30000 - k * 100, D.board_size)
+	var times := book.times_of(code, 7)
+	_check(times.size() == D.board_size and times[0].name == "Fighter11" and times[0].ticks == 28900,
+		"the board keeps the best %d times, best first" % D.board_size)
+	_check(not book.post_time(code, 7, "Slow", 99999, D.board_size) and book.times_of(code, 7).size() == D.board_size, "a time that is too slow is not on the board")
+	book.post_time(code, 7, "Fighter11", 31000, D.board_size)
+	_check(book.times_of(code, 7)[0].ticks == 28900, "a player's slower time does not replace their best")
+	book.post_time(code, 7, "Fighter0", 20000, D.board_size)
+	var names := book.times_of(code, 7).map(func(t): return t.name)
+	_check(book.times_of(code, 7)[0].name == "Fighter0" and names.count("Fighter0") == 1, "a better time replaces a player's own, once")
+	_check(book.times_of(code, 8).is_empty(), "another week's board is empty")
+	book.post_time(code, 8, "Ana", 12345, D.board_size)
+	_check(book.times_of(code, 8).size() == 1 and book.times_of(code, 7).is_empty(), "a new week starts the board again")
+	var loaded := KingdomBook.new(load("res://data/server_rules.tres"))
+	loaded.load_dict(book.to_dict())
+	_check(loaded.times_of(code, 8) == book.times_of(code, 8), "the board is saved with the Kingdoms")
+	_check(DeepRules.board_lines(book.times_of(code, 8))[0].begins_with("1. Ana"), "the card lists the board")

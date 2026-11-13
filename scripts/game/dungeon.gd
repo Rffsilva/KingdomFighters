@@ -232,7 +232,10 @@ func build() -> void:
 	touch.sim = sim
 	view.clear_popups()
 	if run.is_deep():
-		_say("The Deep, Depth %d: %s. %s on the sand." % [run.depth, run.theme.name, DeepRules.clock_text(DeepRules.CONFIG.clock_ticks)])
+		var curse := ""
+		for id in runner.curses:
+			curse += " Cursed: %s, %s." % [DeepRules.CONFIG.curse_name(id), DeepRules.CONFIG.curse_line(id).to_lower()]
+		_say("The Deep, Depth %d: %s. %s on the sand.%s" % [run.depth, run.theme.name, DeepRules.clock_text(runner.clock_limit), curse])
 	else:
 		_say("%s, floor %d. Reach the exit gate." % [run.theme.name, maxi(run.floor_number(), 1)])
 
@@ -396,6 +399,8 @@ func _read_events(events: Array[Dictionary]) -> void:
 				_say("An ambush!")
 			&"fighter_wakes":
 				_say(RaceFighters.name_card(e.fighter))
+			&"roamer_spotted":
+				_say("The roaming Race Fighter has seen you!")
 			&"boss_wakes":
 				SoundPlayer.music(SoundPlayer.boss_track(runner.boss_unit_id()))
 
@@ -433,6 +438,8 @@ func _finish(result: String) -> void:
 			roster.save()
 		if run.is_deep() and not server_pays:
 			deep_result = DeepRules.record(character, run.depth, runner.cleared_in_time())
+			if runner.cleared_in_time() and DeepRules.record_weekly(character, run.depth, run.seed_value, DeepRules.this_week(), runner.clear_ticks):
+				_say("A new best time for this week's Depth: %s." % DeepRules.clock_text(runner.clear_ticks))
 			roster.save()
 		if banked > 0 and not server_pays:
 			account.gold += banked
@@ -803,7 +810,7 @@ func _draw_sand() -> void:
 	var config := DeepRules.CONFIG
 	var left := runner.clock_left()
 	var out := runner.clock_out()
-	var share := clampf(float(left) / float(maxi(config.clock_ticks, 1)), 0.0, 1.0)
+	var share := clampf(float(left) / float(maxi(runner.clock_limit, 1)), 0.0, 1.0)
 	var warn := left <= config.clock_warn_ticks
 	var color := STYLE.health if (warn or out) else STYLE.grace
 	var at := Vector2(1010, 70)

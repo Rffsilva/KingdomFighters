@@ -70,13 +70,19 @@ static func record_clear(vault: Dictionary, slot: int, theme_id: StringName, lev
 ## Writes down a clear of the Deep's Depth `depth` for the character in `slot` (in time or late) and says what the chest
 ## pays: {depth, first}. A Depth the vault's character has not opened pays as a plain boss floor (`depth` 0): what a
 ## client says about its Depths is never trusted over the vault.
-static func deep_clear(vault: Dictionary, slot: int, depth: int, in_time: bool) -> Dictionary:
+## A clear of this `week`'s Depth (`weekly_ticks` > 0: the clear time, in time, with the week's `seed_value`) is the
+## character's best time of the week when it beats the one kept; `weekly` says the time that is on the character now.
+static func deep_clear(vault: Dictionary, slot: int, depth: int, in_time: bool, seed_value := 0, week := 0, weekly_ticks := 0) -> Dictionary:
 	var sheet := _sheet(vault, slot)
 	if sheet == null or depth <= 0 or depth > DeepRules.open_depth(sheet):
-		return {"depth": 0, "first": false}
+		return {"depth": 0, "first": false, "weekly": 0}
 	var done := DeepRules.record(sheet, depth, in_time)
+	var weekly := 0
+	if in_time and weekly_ticks > 0 and DeepRules.CONFIG.is_weekly(depth, seed_value, week):
+		DeepRules.record_weekly(sheet, depth, seed_value, week, weekly_ticks)
+		weekly = sheet.weekly_best(week)
 	_put_sheet(vault, slot, sheet)
-	return {"depth": depth, "first": done.first}
+	return {"depth": depth, "first": done.first, "weekly": weekly}
 
 
 ## The named race Fighters guarding the chests of dungeon level `level` of
