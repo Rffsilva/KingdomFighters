@@ -217,9 +217,9 @@ const HALO_WOBBLE_PACE := 0.07
 ## Shield: turn per tick, the narrowest face (share), thickness (share of height).
 const SHIELD_TURN := 0.05
 const SHIELD_MIN_FACE := 0.45
-const SHIELD_DEPTH := 0.2
+const SHIELD_DEPTH := 0.34
 ## How narrow the swaying shield gets (share of its width).
-const SHIELD_SWAY := 0.75
+const SHIELD_SWAY := 0.55
 ## Book: depth and thickness (shares of the width), how far the pages fan up, the sway.
 const BOOK_DEPTH := 0.7
 const BOOK_THICK := 0.07
@@ -240,6 +240,10 @@ const BELL_CLAPPER_R := 0.11
 const BELL_LOOP_RISE := 0.16
 ## The ankh's turn per tick.
 const ANKH_TURN := 0.03
+## The cross: beam thickness (share of its height), the crossbar's height over the foot (share), how far it sways.
+const CROSS_BEAM := 0.15
+const CROSS_BAR_AT := 0.58
+const CROSS_SWAY := 0.35
 ## Floor plates' rise; seal walls: segments, opacity, top edge opacity and width.
 const FLOOR_POLY_RISE := 2.5
 const SEAL_WALL_SEGMENTS := 10
@@ -379,15 +383,16 @@ func cross(c: Vector2, size: float, colors: Array, al: float, turn := 0.0, _squa
 		ground_at := Vector2.INF) -> void:
 	if al <= 0.01 or size <= 1.0:
 		return
-	var w := size * 0.26
+	var w := size * CROSS_BEAM
 	var foot := c + Vector2(0, size * 0.5)
-	var bar_y := size * 0.3
+	var ang := sin(turn) * CROSS_SWAY
 	if ground_at.is_finite():
 		drop_shadow(ground_at, ground_at.y - foot.y, size * 0.5, al)
-	solid_box(foot, w, w, size, Color(colors[0], 1.0), al, turn)
-	solid_box(foot - Vector2(0, bar_y - w * 0.5), size * arm, w, w, Color(colors[0], 1.0), al, turn)
-	var ctr := c - Vector2(0, size * 0.3 - w * 0.5)
-	v._facet(ctr, w * 0.22, Color(colors[1], 0.9 * al))
+	var ctr := foot - Vector2(0, size * CROSS_BAR_AT + w * 0.5)
+	v._facet(ctr, size * 0.55, Color(colors[1], 0.22 * al))
+	solid_box(foot, w, w, size, Color(colors[0], 1.0), al, ang)
+	solid_box(foot - Vector2(0, size * CROSS_BAR_AT), size * arm, w, w, Color(colors[0], 1.0), al, ang)
+	v._facet(ctr, w * 0.3, Color(colors[1], 0.95 * al))
 
 
 ## A sun: a ball of radius `r` with `rays` blade rays in a floor-parallel ring (an ellipse of rays) out to
