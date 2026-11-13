@@ -112,6 +112,52 @@ static func chest(feet: Vector2) -> Vector2:
 	return feet - Vector2(0, CHEST_LIFT)
 
 
+# --- Flights (round 3: the sim's projectile lands within a few ticks, so the view flies its own missile) ---
+
+## Ticks a view flight takes from the hand to the prey, and the ticks it hangs at the prey before it is gone.
+const FLIGHT_TICKS := 16
+const FLIGHT_HOLD := 3
+## The longest a flight's trail draws (px) and how far its head starts ahead of the caster's feet.
+const FLIGHT_TRAIL := 300.0
+const FLIGHT_MUZZLE := 24.0
+
+
+## The run's current flight: {u (0..1 travel), s (ticks since it landed, negative in the air), head (screen, the
+## missile tip), dir (screen unit), lift (px over the floor), ground (the point under the head), since (ticks in
+## the air)}, or {} before the active frames and once it is gone. The hand and the prey are kept when it is born.
+func flight(run: Dictionary) -> Dictionary:
+	var key := "fl%d" % part(run)
+	if not run.has(key):
+		if ended(run) or since_active(run) < 0:
+			return {}
+		var d := ground(Vector2.ZERO, sim_dir(int(run.facing))).normalized()
+		run[key] = {"born": v.sim.tick - since_active(run), "from": to_screen(run.pos) + d * FLIGHT_MUZZLE}
+	var fl: Dictionary = run[key]
+	var since := v.sim.tick - int(fl.born)
+	if since < 0 or since > FLIGHT_TICKS + FLIGHT_HOLD:
+		return {}
+	var to_g := prey_feet(run)
+	var from_g: Vector2 = fl.from
+	var u := clampf(float(since) / FLIGHT_TICKS, 0.0, 1.0)
+	var g := from_g.lerp(to_g, u)
+	var lift := lerpf(ArenaView.RIG.shoulder_height, CHEST_LIFT, u)
+	var dir := to_g - from_g
+	dir = dir.normalized() if dir.length() > 1.0 else Vector2.RIGHT
+	return {"u": u, "s": since - FLIGHT_TICKS, "head": g - Vector2(0, lift), "dir": dir, "lift": lift, "ground": g,
+		"since": since, "from": from_g}
+
+
+## The tick the view's missile lands (not before the sim's hit), -1 with no hit.
+func land_tick(run: Dictionary) -> int:
+	if int(run.hit_tick) < 0:
+		return -1
+	flight(run)
+	var key := "fl%d" % part(run)
+	if run.has(key):
+		return maxi(int(run.hit_tick), int((run[key] as Dictionary).born) + FLIGHT_TICKS)
+	return int(run.hit_tick)
+
+
 # --- Motifs (Skill depth pass D2, 2026-11-13: solids, shadows and tilted planes, no flat icons) ---
 
 ## Pixels a shaft's shaded underside hangs below its body, and the lit line's rise.
