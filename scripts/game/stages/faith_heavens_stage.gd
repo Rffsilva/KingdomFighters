@@ -19,7 +19,7 @@ const DOOR_WIDTH := 0.9
 const OPEN_TICKS := 16
 const SPIRAL_ARMS := 4
 ## Thunder: the cloud ring's height and size (share of radius), a bolt's life, scorches kept.
-const CLOUD_HEIGHT := 170.0
+const CLOUD_HEIGHT := 270.0
 const CLOUD_SHARE := 0.8
 const BOLT_TICKS := 14
 const STORM := Color(0.3, 0.32, 0.45)
@@ -35,8 +35,13 @@ const DOOR_DEPTH := 8.0
 const DOOR_POOL := 12.0
 const CROSS_TURN := 0.03
 const ZAP_STEPS := 5
-const ZAP_JAG := 48.0
-const ZAP_WIDTH := 24.0
+const ZAP_JAG := 56.0
+const ZAP_WIDTH := 30.0
+## The storm cloud: puffs in a flat bottomed bank, its width (share of radius), puff size, and the lit top tint.
+const STORM_PUFFS := 9
+const STORM_WIDTH := 1.7
+const STORM_PUFF := 0.15
+const STORM_BANK := 3
 const SPEAR_WIDTH := 18.0
 const SPEAR_SLANT := Vector2(70.0, -220.0)
 
@@ -215,29 +220,54 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	var open := _open(run) if since_peak(run) >= 0 else 0.0
 	var sky := c - Vector2(0, CLOUD_HEIGHT)
 	var a := al * maxf(g, open)
-	cloud_ring(sky, r * CLOUD_SHARE, maxf(open, 0.3 * g), colors, a, 14, STORM, 5)
-	# The small gate at the cloud's heart: a glowing ball.
-	solid_ball(sky, 16.0, Color(colors[1], 1.0), a * maxf(open, 0.4))
+	_storm(sky, r * STORM_WIDTH, maxf(open, 0.3 * g), colors, a)
 	for s in _bolts(run):
 		var age := int(s.age)
 		if age < 0 or age >= BOLT_TICKS:
 			continue
 		var u := float(age) / BOLT_TICKS
 		var spot: Vector2 = s.spot
-		var from := sky + (spot - c) * 0.5
-		_zap(from, spot, int(s.k) + tick(), colors, al * (1.0 - u))
+		var from := sky + Vector2((spot.x - c.x) * 0.5, 26.0)
+		_zap(from, spot, int(s.k) + int(s.age), colors, al * minf(1.0, 2.0 * (1.0 - u)))
 		solid_ball(spot - Vector2(0, 8.0), BOLT_FLASH * (1.0 - u), Color(colors[1], 1.0), al * (1.0 - u), false)
+		solid_ball(from, BOLT_FLASH * 0.5 * (1.0 - u), Color(colors[1], 1.0), al * (1.0 - u), false)
 		if age == 0:
 			light(spot, 120.0, colors[0])
 
 
-## A bolt as a zigzag of blades (a lit body and a bright core) from `a` down to `b`.
+## A bolt: one forked, jagged strip from `a` down to `b` (a glowing wide body, a bright core), with a branch.
 func _zap(a: Vector2, b: Vector2, seed: int, colors: Array, al: float) -> void:
-	var prev := a
+	var pts := [a]
 	var side := (b - a).orthogonal().normalized()
 	for n in range(1, ZAP_STEPS + 1):
 		var t := float(n) / ZAP_STEPS
-		var p := a.lerp(b, t) + (side * (noise(seed, n) - 0.5) * ZAP_JAG if n < ZAP_STEPS else Vector2.ZERO)
-		solid_blade(prev, p, ZAP_WIDTH, Color(colors[0], 1.0), al)
-		solid_blade(prev, p, ZAP_WIDTH * 0.35, Color(colors[1], 1.0), al)
-		prev = p
+		pts.append(a.lerp(b, t) + (side * (noise(seed, n) - 0.5) * ZAP_JAG if n < ZAP_STEPS else Vector2.ZERO))
+	bolt_strip(pts, ZAP_WIDTH, Color(colors[0], 1.0), al, true)
+	bolt_strip(pts, ZAP_WIDTH * 0.4, Color(colors[1], 1.0).lightened(0.4), al, false)
+	var mid: Vector2 = pts[2]
+	var fork := [mid, mid + side * ZAP_JAG * (1.0 if noise(seed, 21) > 0.5 else -1.0) + Vector2(0, (b.y - a.y) * 0.25)]
+	bolt_strip(fork, ZAP_WIDTH * 0.45, Color(colors[0], 1.0), al, true)
+
+
+## A cloud of storm: a flat dark belly, two banks of big overlapping shaded puffs above it (the lit top lighter),
+## and a glow in the belly while it opens.
+func _storm(c: Vector2, w: float, open: float, colors: Array, al: float) -> void:
+	if al <= 0.01 or open <= 0.01:
+		return
+	var dark := STORM.lerp(Color(colors[0]), CLOUD_TINT)
+	var half := w * 0.5 * (0.6 + 0.4 * open)
+	var pr := w * STORM_PUFF
+	for row in 2:
+		var n := STORM_PUFFS - row * 3
+		for k in n:
+			var t := (float(k) + 0.5) / n
+			var hump := 1.0 - pow(absf(t - 0.5) * 2.0, 2.0)
+			var x := lerpf(-half, half, t) * (1.0 - 0.2 * row)
+			var size := pr * (0.7 + 0.5 * hump) * (0.9 + 0.2 * noise(k + row * 9, 61))
+			var y := -row * pr * 0.8 - size * 0.4
+			var tone := dark.lerp(Color(colors[1]), 0.05 + 0.25 * row)
+			solid_ball(c + Vector2(x, y), size, Color(tone, 1.0), al)
+	var belly := PackedVector2Array([c + Vector2(-half * 1.05, -pr * 0.55), c + Vector2(half * 1.05, -pr * 0.55),
+		c + Vector2(half * 0.95, pr * 0.05), c + Vector2(-half * 0.95, pr * 0.05)])
+	inked(belly, Color(dark.darkened(0.35), al), 2.5)
+	v._facet(c + Vector2(0, -pr * 0.25), half * 0.55, Color(colors[1], 0.4 * al * open))

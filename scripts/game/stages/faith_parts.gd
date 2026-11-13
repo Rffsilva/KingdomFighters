@@ -844,3 +844,23 @@ func ground_strikes(run: Dictionary) -> Array:
 ## A floor-plane screen offset: x as it is, y squashed by the camera.
 func _flat(p: Vector2) -> Vector2:
 	return Vector2(p.x, p.y * ArenaView.Y_SCALE)
+
+
+## A jagged strip through `pts` (screen points), `width` wide at the top and thinner toward the end: one inked
+## polygon (`ink`) or a plain bright core. For bolts, lashes and rays of light.
+func bolt_strip(pts: Array, width: float, col: Color, al: float, ink := true) -> void:
+	if al <= 0.01 or pts.size() < 2:
+		return
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	for i in pts.size():
+		var d: Vector2 = (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized()
+		var w := width * 0.5 * (1.0 - 0.6 * float(i) / (pts.size() - 1))
+		left.append(pts[i] + d.orthogonal() * w)
+		right.append(pts[i] - d.orthogonal() * w)
+	right.reverse()
+	left.append_array(right)
+	if ink:
+		inked(left, Color(col, al), 2.5)
+	else:
+		v.draw_colored_polygon(left, Color(col, al))
