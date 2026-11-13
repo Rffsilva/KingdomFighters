@@ -79,4 +79,4 @@ func _plates(run: Dictionary, feet: Vector2, fade: float, front: bool) -> void:
 		if (sin(ang) >= 0.0) != front:
 			continue
 		var p := ground(feet, Vector2.from_angle(ang) * RING * 0.62)
-		solid_box(p, PLATE_W, PLATE_W * 0.4, PLATE_H * 2.4, steel, 0.9 * fade, ang + PI * 0.5)
+		solid_box(p, PLATE_W, PLATE_W * 0.4, PLATE_H * 2.4, steel, 0.75 * fade, ang + PI * 0.5)

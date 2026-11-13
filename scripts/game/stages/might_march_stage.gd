@@ -29,7 +29,7 @@ const SHIELD_GAP := 44.0
 ## A branded cross and a footprint (flat px).
 const CROSS := 56.0
 ## A cross stands this far to the near side of the step, so it never covers the health bars.
-const CROSS_SIDE := 70.0
+const CROSS_SIDE := 100.0
 const FOOT := 100.0
 ## Stomp slabs and ticks a stomp rings out.
 const STOMP_SLABS := 8
@@ -215,7 +215,7 @@ func _crosses(run: Dictionary, al: float) -> void:
 		# A tall cross standing in the floor: an upright post and a crossbar, lit, with a cast shadow and a glow.
 		var gold: Color = colors[0].lerp(colors[1], flare)
 		var ca := minf(1.0, (0.8 + 0.2 * flare) * al)
-		var h := s * 2.2
+		var h := s * 1.8
 		wash(c, s * 2.2, Color(colors[1], 0.3 * ca))
 		cast(c, t, h, ca)
 		solid_pillar(c, h, t * 2.0, gold, ca)

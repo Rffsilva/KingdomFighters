@@ -23,8 +23,8 @@ const STREAK := 10.0
 const CRESCENT := 190.0
 const CRESCENT_TICKS := 14
 ## The hand of the verdict: size, how high over the prey's head, the jab at each hit (px, ticks).
-const HAND := 96.0
-const HAND_LIFT := 150.0
+const HAND := 80.0
+const HAND_LIFT := 125.0
 const JAB := 22.0
 ## The verdict hand hangs this far beside the prey, not over it.
 const HAND_BESIDE := 0.0
