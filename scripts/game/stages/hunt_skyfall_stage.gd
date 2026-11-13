@@ -15,11 +15,15 @@ const SKY_HEIGHT := 165.0
 const EMBLEM_SHARE := 0.62
 ## Ticks a missile falls, its length; the height it falls from.
 const FALL_TICKS := 9
-const MISSILE_LENGTH := {&"arrow": 46.0, &"javelin": 92.0}
+const MISSILE_LENGTH := {&"arrow": 120.0, &"javelin": 210.0}
 const FALL_HEIGHT := 240.0
 ## Missiles fired up from the caster through the startup.
 const UP_SHOTS := 7
-const UP_LENGTH := 40.0
+const UP_LENGTH := 90.0
+const ARROW_W := 8.0
+const FLASH_R := 30.0
+const BEAST_SIZE := 70.0
+const BEASTS := 4
 ## Drops when the variant gives none; the shafts standing after (most).
 const DROPS := 24
 const STUCK_MAX := 40
@@ -32,7 +36,7 @@ const WHEEL_TURN := 0.06
 const NET_CELLS := 6
 const NET_FALL_HEIGHT := 150.0
 const NET_FALL_TICKS := 14
-const RING_W := 3.0
+const RING_W := 5.0
 const MARK_DEPTH := 3.0
 const RAY_W := 0.28
 
@@ -109,7 +113,7 @@ func _floor(run: Dictionary, al: float) -> void:
 		solid_ring(zone, r * close, RING_W, Color(colors[0], 1.0), 0.9 * al)
 		for n in 4:
 			var d := Vector2.from_angle(TAU * n / 4.0 + PI * 0.25)
-			floor_crack(PackedVector2Array([ground(zone, d * r * close * 1.12), ground(zone, d * r * close * 0.78)]), 3.5, MARK_DEPTH,
+			floor_crack(PackedVector2Array([ground(zone, d * r * close * 1.12), ground(zone, d * r * close * 0.78)]), 8.0, MARK_DEPTH,
 				Color(colors[1], 1.0), al, 0.8)
 		if k_name == &"net":
 			_net_floor(run, zone, r, colors, al, t)
@@ -127,7 +131,7 @@ func _floor(run: Dictionary, al: float) -> void:
 func _net_floor(run: Dictionary, zone: Vector2, r: float, colors: Array, al: float, t: int) -> void:
 	var u := clampf(float(t - int(run.spawn) + NET_FALL_TICKS) / NET_FALL_TICKS, 0.0, 1.0)
 	if u >= 1.0:
-		net(zone, r * 0.95, NET_CELLS, colors, al, 0.0, noise(int(run.seed), 3) * 0.6)
+		net(zone, r * 0.95, NET_CELLS, colors, al, 0.0, 0.0)
 	else:
 		drop_shadow(zone, NET_FALL_HEIGHT * (1.0 - u), r * 0.9, al)
 
@@ -147,7 +151,7 @@ func _air(run: Dictionary, al: float) -> void:
 		for n in count(UP_SHOTS):
 			var u := fposmod(float(t) / 6.0 + float(n) / UP_SHOTS, 1.0)
 			var tip := me + Vector2((float(n) - UP_SHOTS * 0.5) * 6.0 * u, -40.0 - 260.0 * u)
-			arrow(tip, Vector2(0.08 * (n - UP_SHOTS * 0.5), -1.0), UP_LENGTH, colors, al * (1.0 - u))
+			arrow(tip, Vector2(0.08 * (n - UP_SHOTS * 0.5), -1.0), UP_LENGTH, colors, al * (1.0 - u), ARROW_W)
 	var fade := 1.0 - clampf(float(t - spawn - life) / 20.0, 0.0, 1.0)
 	match k_name:
 		&"eclipse":
@@ -172,18 +176,18 @@ func _air(run: Dictionary, al: float) -> void:
 			continue
 		var at := scatter(zone, r, run, k)
 		if since >= FALL_TICKS:
-			ring(at, 14.0 + 6.0 * (since - FALL_TICKS), colors, al * (1.0 - float(since - FALL_TICKS) / 3.0), 2.5)
+			impact(at - Vector2(0, 10.0), at, FLASH_R, colors, al, float(since - FALL_TICKS) / 3.0, k)
 			continue
 		var u := float(since + 1) / FALL_TICKS
 		var height := FALL_HEIGHT * (1.0 - u * u)
 		var slant := Vector2((noise(k, 23) - 0.5) * 0.4, 1.0).normalized()
 		var tip := at - Vector2(0, height) - slant * 0.0
-		drop_shadow(at, height, 8.0, al)
-		streak(tip - slant * length, slant, 60.0, 6.0, Color(colors[0], 0.45 * al))
+		drop_shadow(at, height, 16.0, al)
+		bold_trail(tip - slant * length * 0.8, -slant, 160.0, 16.0, colors, 0.7 * al)
 		if missile == &"javelin":
 			javelin(tip, slant, length, colors, al, height)
 		else:
-			arrow(tip, slant, length, colors, al, 3.0, height)
+			arrow(tip, slant, length, colors, al, ARROW_W, height)
 
 
 ## A burning sun over the zone that a black disc slides across through the startup; the corona flares.
@@ -221,7 +225,7 @@ func _arc_volley(run: Dictionary, zone: Vector2, r: float, colors: Array, al: fl
 			var u0 := float(n) / 14.0
 			if u0 > p:
 				break
-			band_line(lob(me, zone, u0, ARC_HEIGHT), lob(me, zone, u0 + 0.035, ARC_HEIGHT), Color(colors[1], dash_al), 3.0)
+			band_line(lob(me, zone, u0, ARC_HEIGHT), lob(me, zone, u0 + 0.035, ARC_HEIGHT), Color(colors[1], dash_al), 8.0)
 	# A sheaf of arrows rides the arc.
 	if t >= 2 and t < spawn + 2:
 		var u := clampf(float(t - 2) / spawn, 0.0, 1.0)
@@ -231,7 +235,7 @@ func _arc_volley(run: Dictionary, zone: Vector2, r: float, colors: Array, al: fl
 			var at := lob(me, zone, uu, ARC_HEIGHT) + off
 			var dir := lob(me, zone, minf(uu + 0.03, 1.0), ARC_HEIGHT) + off - at
 			var high := CHEST_LIFT + lob_height(uu, ARC_HEIGHT)
-			arrow(at, dir, length, colors, al, 3.0, high)
+			arrow(at, dir, length, colors, al, ARROW_W, high)
 			drop_shadow(me.lerp(zone, uu) + Vector2(0, CHEST_LIFT) + off * 0.5, high, 6.0, al)
 
 
@@ -248,8 +252,8 @@ func _wheel(sky: Vector2, r: float, colors: Array, al: float, t: int, spawn: int
 		var ang := TAU * n / WHEEL_ARROWS + t * WHEEL_TURN
 		var at := sky + Vector2(cos(ang), sin(ang) * 0.45) * rr
 		var tangent := Vector2(-sin(ang), cos(ang) * 0.45)
-		arrow(at, tangent, length * 0.8, colors, al * (0.6 + 0.4 * (sin(ang) * 0.5 + 0.5)))
-	solid_loop(sky, rr * 1.05, rr * 1.05 * 0.45, 0.0, 3.0, Color(colors[0], 1.0), 0.6 * al)
+		arrow(at, tangent, length * 0.8, colors, al * (0.6 + 0.4 * (sin(ang) * 0.5 + 0.5)), ARROW_W)
+	solid_loop(sky, rr * 1.05, rr * 1.05 * 0.45, 0.0, 8.0, Color(colors[0], 1.0), 0.6 * al)
 
 
 ## Javelins hang point down in a ring over the zone through the startup, then drop one each hit.
@@ -264,16 +268,16 @@ func _hang(run: Dictionary, zone: Vector2, r: float, colors: Array, al: float, t
 		var down := Vector2(0.0, 1.0)
 		if since < 0:
 			var hang_y := FALL_HEIGHT * 0.85 + 10.0 * sin(t * 0.15 + k)
-			drop_shadow(at, hang_y, 10.0, al * p)
+			drop_shadow(at, hang_y, 18.0, al * p)
 			javelin(at - Vector2(0, hang_y) + down * length * 0.5 * p, down, length, colors, al * p, hang_y)
 		elif since < FALL_TICKS:
 			var u := float(since + 1) / FALL_TICKS
 			var tip := at - Vector2(0, FALL_HEIGHT * 0.85 * (1.0 - u * u))
-			drop_shadow(at, FALL_HEIGHT * 0.85 * (1.0 - u * u), 12.0, al)
-			streak(tip - down * length, down, 70.0, 7.0, Color(colors[0], 0.5 * al))
+			drop_shadow(at, FALL_HEIGHT * 0.85 * (1.0 - u * u), 20.0, al)
+			bold_trail(tip - down * length * 0.8, -down, 180.0, 18.0, colors, 0.7 * al)
 			javelin(tip, down, length, colors, al, FALL_HEIGHT * 0.85 * (1.0 - u * u))
 		elif since < FALL_TICKS + 6:
-			ring(at, 18.0 + 8.0 * (since - FALL_TICKS), colors, al * (1.0 - float(since - FALL_TICKS) / 6.0), 3.0)
+			impact(at - Vector2(0, 10.0), at, FLASH_R * 1.3, colors, al, float(since - FALL_TICKS) / 6.0, k)
 
 
 ## The great net: thrown up over the zone through the startup, it falls and lands (the floor half draws it
@@ -285,4 +289,20 @@ func _net_air(run: Dictionary, zone: Vector2, r: float, colors: Array, al: float
 		var h := NET_FALL_HEIGHT * (rise if u <= 0.0 else 1.0 - u * u)
 		var c := zone - Vector2(0, h)
 		drop_shadow(zone, h, r * 0.6, al)
-		net(c, r * (0.5 + 0.45 * maxf(u, rise * 0.6)), NET_CELLS, colors, al, -18.0 * (1.0 - u), noise(int(run.seed), 3) * 0.6)
+		net(c, r * (0.5 + 0.45 * maxf(u, rise * 0.6)), NET_CELLS, colors, al, -18.0 * (1.0 - u), 0.0)
+	# Spectral beasts charge across the net once it lies: wolves and a great cat.
+	if t >= spawn - 2 and not ended(run):
+		var run_t := t - spawn + 2
+		for b in BEASTS:
+			var lane := (float(b) / (BEASTS - 1) - 0.5) * r * 1.3
+			var bu := fposmod(float(run_t) * 0.025 + float(b) * 0.27, 1.0)
+			var from := ground(zone, Vector2(-r * 1.1, lane))
+			var to := ground(zone, Vector2(r * 1.1, lane))
+			var foot := from.lerp(to, bu)
+			var size := BEAST_SIZE * (1.0 if b == 1 else 0.75)
+			var ghost := Color(colors[0], 1.0).lerp(Color(colors[1], 1.0), 0.2)
+			cast(foot, size * 0.4, size * 0.6, al)
+			if b == 1:
+				lion_solid(foot - Vector2(0, size * 0.65), size, 1.0, ghost, ghost.darkened(0.35), colors[1], al, sin(run_t * 0.5) * size * 0.2)
+			else:
+				wolf_solid(foot - Vector2(0, size * 0.6), size, 1.0, ghost, colors[1], al, sin(run_t * 0.5 + b) * size * 0.2)
