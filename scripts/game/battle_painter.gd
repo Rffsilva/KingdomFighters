@@ -74,8 +74,17 @@ const GATE_ARCH := 112.0
 const STRONGHOLD_MIN_HEIGHT := 112.0
 ## The battering ram before the gate: how far in front of the wall its head rests (pixels), its size, how far the log
 ## pulls back (screen pixels), and the share of the beat at which the swing lands (pull back, thrust, land, settle).
+## The defender's side: where its god's shrine and the war banner stand off the gate (pixels), and what lies about the
+## field by look (prop keys of the terrain art, tinted by the land).
+const DEFENDER_SHRINE_X := 470.0
+const DEFENDER_SHRINE_Y := 70.0
+const DEFENDER_CLUTTER := {
+	&"goblin": ["prop_junk_heap", "prop_stake_post"], &"skeleton": ["prop_headstone", "prop_bone_pile"],
+	&"orc": ["prop_stake_post", "prop_war_drum_broken"], &"troll": ["prop_boulder_0", "prop_boulder_1"],
+	&"demon": ["prop_spike", "prop_bones"], &"dragonkin": ["prop_boulder_1", "prop_bones"],
+}
 const RAM_FRONT := 70.0
-const RAM_HALF := Vector2(54.0, 34.0)
+const RAM_HALF := Vector2(62.0, 36.0)
 const RAM_HEIGHT := 64.0
 const RAM_PULL := 26.0
 const RAM_LAND := 0.75
@@ -476,15 +485,30 @@ func props() -> Array[Dictionary]:
 		for slot in run.wall:
 			var post := Vector2(run.wall[slot])
 			out.append({"y": int(post.y - POST_HALF.y) * u, "draw": func(c): _draw_archer_post(c, post)})
-	for spot in BRAZIER_SPOTS:
+	for i in BRAZIER_SPOTS.size():
+		var spot: Vector2 = BRAZIER_SPOTS[i]
 		var p: Vector2 = Vector2(spot.x, _wall_y + spot.y)
-		out.append({"y": int(p.y) * u, "draw": func(c): _draw_brazier(c, p)})
+		if stronghold != null and i < 2:
+			# The defender's own piece before its gate (the race's motif), in place of the Kingdom's brazier.
+			out.append({"y": int(p.y) * u, "draw": func(c): _draw_defender_piece(c, p, i)})
+		else:
+			var fire: Color = stronghold.c.glow if stronghold != null else style.grace
+			out.append({"y": int(p.y) * u, "draw": func(c): _draw_brazier(c, p, fire)})
+	if stronghold != null:
+		# The god's shrine on one side of the gate and the race's war banner on the other.
+		var shrine := Vector2(-DEFENDER_SHRINE_X, _wall_y + DEFENDER_SHRINE_Y)
+		var banner := Vector2(DEFENDER_SHRINE_X, _wall_y + DEFENDER_SHRINE_Y)
+		out.append({"y": int(shrine.y) * u, "draw": func(c): _draw_shrine(c, shrine)})
+		out.append({"y": int(banner.y) * u, "draw": func(c): _draw_war_banner(c, banner)})
 	# Sharpened stakes in clumps out on the flanks, tall things the fighters pass behind.
 	for k in STAKE_CLUMPS:
 		var p := Vector2((n01(k * 19 + 3) - 0.5) * 2.0 * (_half_x + 300.0), lerpf(_wall_y + 360.0, _palisade_y - 200.0, n01(k * 19 + 4)))
 		if lane_distance(p) < LANE_HALF + 90.0:
 			continue
-		out.append({"y": int(p.y) * u, "draw": func(c): _draw_stakes(c, p)})
+		if stronghold != null:
+			out.append({"y": int(p.y) * u, "draw": func(c): _draw_defender_clutter(c, p, k)})
+		else:
+			out.append({"y": int(p.y) * u, "draw": func(c): _draw_stakes(c, p)})
 	# Groves past the field's edges, thicker the further out.
 	for g in GROVES:
 		var side := -1.0 if g % 2 == 0 else 1.0
@@ -496,7 +520,7 @@ func props() -> Array[Dictionary]:
 	if not run.is_attack():
 		_camp_props(out)
 	else:
-		out.append({"y": int(_wall_y + RAM_FRONT + 40.0) * u, "draw": _draw_ram})
+		out.append({"y": int(_wall_y + RAM_FRONT + 20.0) * u, "draw": _draw_ram})
 	return out
 
 
@@ -562,7 +586,9 @@ func _camp_props(out: Array[Dictionary]) -> void:
 	out.append({"y": int(drum.y) * u, "draw": func(c): _draw_drum(c, drum)})
 
 
-func _draw_brazier(canvas: CanvasItem, p: Vector2) -> void:
+func _draw_brazier(canvas: CanvasItem, p: Vector2, fire := Color.TRANSPARENT) -> void:
+	if fire.a == 0.0:
+		fire = style.grace
 	var s := at(p)
 	if not _visible(canvas, s):
 		return
@@ -570,10 +596,10 @@ func _draw_brazier(canvas: CanvasItem, p: Vector2) -> void:
 	_poly(canvas, PackedVector2Array([s + Vector2(-4, 0), s + Vector2(4, 0), s + Vector2(3, -34), s + Vector2(-3, -34)]), style.iron)
 	_poly(canvas, PackedVector2Array([s + Vector2(-16, -46), s + Vector2(16, -46), s + Vector2(10, -32), s + Vector2(-10, -32)]), style.iron.darkened(0.2))
 	Depth.shade_post(canvas, style, s, 8.0, 34.0)
-	_flame(canvas, s + Vector2(-6, -46), 18.0, style.grace, int(p.x))
-	_flame(canvas, s + Vector2(6, -46), 22.0, style.grace, int(p.x) + 3)
-	canvas.draw_circle(s + Vector2(0, -56), 26.0, Color(style.grace, 0.12))
-	view.note_light(canvas, s + Vector2(0, 30), BRAZIER_LIGHT, style.grace)
+	_flame(canvas, s + Vector2(-6, -46), 18.0, fire, int(p.x))
+	_flame(canvas, s + Vector2(6, -46), 22.0, fire, int(p.x) + 3)
+	canvas.draw_circle(s + Vector2(0, -56), 26.0, Color(fire, 0.12))
+	view.note_light(canvas, s + Vector2(0, 30), BRAZIER_LIGHT, fire)
 
 
 func _draw_stakes(canvas: CanvasItem, p: Vector2) -> void:
@@ -946,7 +972,7 @@ func ram_swing(tick: int) -> float:
 func _draw_ram(canvas: CanvasItem) -> void:
 	if ram_origin < 0 or run.gate_milli <= 0:
 		return
-	var s := at(Vector2(0, _wall_y + RAM_FRONT + 90.0))
+	var s := at(Vector2(0, _wall_y + RAM_FRONT * 0.6))
 	if not _visible(canvas, s, 200.0):
 		return
 	var sw := ram_swing(_tick())
@@ -986,3 +1012,45 @@ func _draw_ram(canvas: CanvasItem) -> void:
 	canvas.draw_circle(head + Vector2(-3, -3), 5.0, style.iron.lightened(0.3))
 	if sw < -0.1:
 		canvas.draw_circle(head + Vector2(0, -8.0), 22.0, Color(style.grace_pale, 0.35))
+
+
+# --- The defender's side of the field (attack sieges) ---
+
+## The race's god on its shrine (the land's shrine prop), before the wall.
+func _draw_shrine(canvas: CanvasItem, p: Vector2) -> void:
+	var s := at(p)
+	if not _visible(canvas, s, 200.0):
+		return
+	Depth.cast(canvas, style, s, 30.0, 70.0, 0.8)
+	TerrainArt.draw_prop(canvas, "prop_shrine_%s" % run.race_id, s, Color.WHITE, Vector2.ONE * 1.3, false)
+	view.note_light(canvas, s + Vector2(0, 30), BRAZIER_LIGHT, stronghold.c.glow)
+
+
+## One of the two pieces beside the gate: the race's motif in place of the Kingdom's brazier.
+func _draw_defender_piece(canvas: CanvasItem, p: Vector2, i: int) -> void:
+	var s := at(p)
+	if not _visible(canvas, s, 200.0):
+		return
+	var keys: Array = DEFENDER_CLUTTER[stronghold.look]
+	Depth.cast(canvas, style, s, 34.0, 50.0, 0.8)
+	var tint := Color.WHITE
+	if stronghold.look in [&"troll", &"dragonkin", &"skeleton"]:
+		tint = stronghold.c.rock.lightened(0.15)
+	if stronghold.look == &"demon":
+		_flame(canvas, s + Vector2(0, -2), 26.0, stronghold.c.ember, i)
+	TerrainArt.draw_prop(canvas, keys[i % keys.size()], s, tint, Vector2.ONE * 1.5)
+	if stronghold.look == &"troll":
+		stronghold._crystal(canvas, s + Vector2(10, -16), 5.0, 28.0, stronghold.c.crystal)
+
+
+func _draw_defender_clutter(canvas: CanvasItem, p: Vector2, k: int) -> void:
+	var s := at(p)
+	if not _visible(canvas, s):
+		return
+	var keys: Array = DEFENDER_CLUTTER[stronghold.look]
+	var key: String = keys[k % keys.size()]
+	Depth.cast(canvas, style, s, 26.0, 36.0, 0.7)
+	var tint := region.color(&"wood").lerp(style.wood_dark, 0.4) if key == "prop_stake_post" else Color.WHITE
+	if key.begins_with("prop_boulder") or key == "prop_headstone":
+		tint = stronghold.c.rock.lightened(0.1)
+	TerrainArt.draw_prop(canvas, key, s, tint, Vector2.ONE * (1.0 + n01(k) * 0.3), key in ["prop_stake_post", "prop_boulder_0", "prop_boulder_1", "prop_headstone", "prop_spike"])
