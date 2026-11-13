@@ -125,8 +125,12 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 ## Streamlining round 2 (decided 2026-10-27, see [decisions.md](decisions.md))
 
 ## Server-hosted Kingdoms (see [design/server.md](design/server.md))
-- [ ] **Parties over direct connections** (decided 2026-11-13, Ricardo: parties direct, lobbies on the server; design: [design/server.md](design/server.md#the-servers-job-from-here-a-shared-cloud-save-decided-2026-11-13)): a WebRTC transport for `PartySession`'s packets (dungeons, sieges, Survivors, outings, duels) with the server carrying the introductions and staying the fallback relay; the desktop build needs Godot's webrtc-native add-on.
-  **Status:** ready · **Size:** L · **Waiting for:** nothing (thread "Move parties to direct connections")
+- [ ] **Direct links on desktop** (2026-11-13; design: [design/online.md](design/online.md#direct-links-built-2026-11-13-numbers-proposed)): the web build opens direct links; a desktop build has no WebRTC until Godot's webrtc-native add-on (github.com/godotengine/webrtc-native, a GDExtension with Windows, Linux and macOS libraries) ships with it, and plays through the server meanwhile. Add it (in the repo under `addons/`, or fetched by `build-desktop.yml` and `release-steam.yml`), then run `godot --headless --path . res://tools/direct_link_probe.tscn` on Windows and the Mac: it must print `ok`.
+  **Status:** ready · **Size:** M · **Waiting for:** nothing (cloud sessions can't download the add-on: do it from a device or in the workflow)
+- [ ] **Direct links, hand check with friends** (2026-11-13): play a co-op dungeon in two browsers on different networks; F3 or the browser console should show no change in play, and `?kf_direct=0` is the way back if a party misbehaves. Also one player on mobile data (the likely fallback case).
+  **Status:** blocked · **Size:** S · **Waiting for:** a server and web release, then Ricardo and a friend
+- [ ] **The server reads fewer party packets** (2026-11-13): with direct links the server still receives every packet of a party to count frames and follow the game; send it one in a few once the leave frame no longer depends on it.
+  **Status:** on request · **Size:** M · **Waiting for:** the direct links proving stable in play
 - [ ] **Lighter lobbies, a server that sleeps** (decided 2026-11-13, same design): `ServerCourtyard` passes positions along instead of stepping a fighter per player (check what leans on its positions first: the gate hall check for a descent, the duel marks), and `fly.toml` lets the machine stop when nobody is connected.
   **Status:** ready · **Size:** M · **Waiting for:** nothing (after the direct parties)
 - [ ] **A solo run in progress on the account** (2026-11-13, the save audit): `dungeon_run.dat` and `survivor_run.dat` stay on the device (a crash guard, saved every 10 seconds, a large blob); keeping them on the account means sending one each save or only on leaving.

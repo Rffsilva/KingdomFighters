@@ -485,6 +485,9 @@ func _on_hosting(code: String) -> void:
 
 func _on_connected() -> void:
 	link = WorldLink.new(transport, false, _roster.slots[slot], _rules())
+	# A party's packets go straight between its players where the build can (the room carries the rest).
+	if WebRtcPeerLink.supported():
+		link.use_mesh(PeerMesh.new(func() -> PeerLink: return WebRtcPeerLink.new()))
 	link.welcomed.connect(func():
 		link.ask_server("SLOT|%d" % slot)
 		_enter(_room_code()))

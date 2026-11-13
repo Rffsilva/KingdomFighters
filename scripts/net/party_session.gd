@@ -483,10 +483,12 @@ func _note_events(f: int, replay: bool) -> void:
 func _input_of(s: int, f: int) -> int:
 	if f < _from[s]:
 		return 0
-	if _remote[s].has(f):
-		return _remote[s][f]
+	# A player who is gone pressed nothing from their last frame on, whatever
+	# arrived: over direct links one player may hold inputs another never got.
 	if _final[s] >= 0 and f >= _final[s]:
 		return 0
+	if _remote[s].has(f):
+		return _remote[s][f]
 	return NetInput.predict(_last_input[s])
 
 

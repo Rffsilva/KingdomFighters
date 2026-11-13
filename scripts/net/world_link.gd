@@ -65,6 +65,16 @@ extends RefCounted
 ## until the newcomer's first packet; with none in time the host calls it off
 ## (C|run|seat|id).
 ##
+## Direct links (2026-11-13): the players of a party, and two duelists, also open
+## a link straight to each other (`mesh`, a PeerMesh; the room only carries the
+## few texts that open it: w|to|text from a guest, w|from|text to the other).
+## A packet goes straight to every player whose link is healthy, and the host
+## still gets it, with the players it must pass it on to, the ones not reached
+## straight (q|id,id|packet instead of Q|packet; k|packet for a duel: only the
+## stands). So the host keeps counting frames and following the game, a pair
+## that can't connect plays through it as before, and a room without `mesh` (an
+## older build, a desktop build without WebRTC) is unchanged.
+##
 ## A dedicated host (the game server) is a room with no player of its own:
 ## `character` is null, there is no player 0, it passes on everybody's state
 ## and decides marks and duels, and calls `tick_room()` every tick. Guests
@@ -159,6 +169,10 @@ const DESCENT_TIMEOUT_TICKS := 240
 ## a multiple of JOIN_ROUND (the games save every third frame).
 const JOIN_LEAD_FRAMES := 60
 const JOIN_ROUND := 30
+## Frames taken off the end of a leaver who sent straight to its party: the
+## others may have lost its very last packets, which only the host saw, so its
+## inputs end a little earlier, at a frame everybody surely holds.
+const DIRECT_LEAVE_MARGIN := 8
 ## Ticks the host waits for a newcomer's first packet.
 const JOIN_TIMEOUT_TICKS := 1500
 ## Characters of the game text in one message.
@@ -218,6 +232,8 @@ class Remote:
 
 
 var transport: HubTransport
+## The direct links to the party's players (null: every packet goes through the host).
+var mesh: PeerMesh
 var is_host: bool
 ## A host with no player of its own: the game server's room.
 var dedicated := false
@@ -290,6 +306,13 @@ var _next_run := 1
 ## Host: the kit a refusal check just built, for the start that follows.
 var _kit := {}
 var _frames := {}
+## Guest: the others of this player's own descent, and its run.
+## Host: the players whose packets go straight to their party (id -> true), and
+## the frame each joiner was seated at (id -> frame).
+var _straight := {}
+var _seated_at := {}
+var _party: Array[int] = []
+var _my_run := -1
 ## Host: the kept games on offer (what `set_saved` was given).
 var _saved_list: Array[Dictionary] = []
 
@@ -314,6 +337,40 @@ func _init(link: HubTransport, host: bool, character: CharacterSheet, stat_rules
 
 func poll() -> void:
 	transport.poll()
+	if mesh:
+		mesh.poll()
+
+
+## Gives this player direct links to its party (a guest's; the host passes on).
+func use_mesh(links: PeerMesh) -> void:
+	if is_host:
+		return
+	mesh = links
+	mesh.signal_out.connect(func(to: int, text: String):
+		if not _over:
+			transport.send("", "ctl", "w|%d|%s" % [to, text]))
+	mesh.packet.connect(_on_direct)
+	_link_party()
+
+
+## The players this one holds a direct link with: its party and its duel's other side.
+func _link_party() -> void:
+	if mesh == null or my_id < 0:
+		return
+	var ids: Array = _party.duplicate()
+	if duelists.size() == 2 and duelists.has(my_id):
+		ids.append(duelists[1 - duelists.find(my_id)])
+	mesh.set_peers(my_id, ids)
+
+
+## A packet that came straight from player `from`.
+func _on_direct(from: int, text: String) -> void:
+	if _over:
+		return
+	if text.begins_with("Q|") and _party.has(from):
+		descent_packet.emit(text.substr(2))
+	elif text.begins_with("K|") and duelists.size() == 2 and duelists.has(my_id) and duelists.has(from):
+		duel_packet.emit(text.substr(2))
 
 
 ## Players in the room, this one included.
@@ -400,7 +457,10 @@ func send_duel_packet(packet: String) -> void:
 		_relay_duel(duelists[1 - duelists.find(0)], "K|" + packet)
 		_to_watchers(duelists.find(0), packet)
 	else:
-		transport.send("", "inp", "K|" + packet)
+		var other: int = duelists[1 - duelists.find(my_id)]
+		var straight := mesh != null and mesh.send(other, "K|" + packet)
+		# The host passes it to the stands only when the other side is reached straight.
+		transport.send("", "inp", ("k|" if straight and mesh.healthy(other) else "K|") + packet)
 
 
 ## This player's duel is over: `winner` is a player id, or -1 for no one.
@@ -608,8 +668,18 @@ func send_descent_packet(packet: String) -> void:
 		return
 	if is_host:
 		_relay_descent(my_id, "Q|" + packet)
-	else:
+	elif mesh == null or not mesh.ever_open:
 		transport.send("", "inp", "Q|" + packet)
+	else:
+		# Straight to whoever is reached; the host follows the game and passes it to the rest.
+		var rest: Array[String] = []
+		for id in _party:
+			if not delving.has(id):
+				continue
+			mesh.send(id, "Q|" + packet)
+			if not mesh.healthy(id):
+				rest.append(str(id))
+		transport.send("", "inp", "q|%s|%s" % [",".join(rest), packet])
 
 
 ## This player leaves the dungeon (done, or giving up): the party plays on.
@@ -620,11 +690,16 @@ func leave_descent() -> void:
 		_leave_descent(my_id)
 	else:
 		delving.erase(my_id)
+		_party.clear()
+		_my_run = -1
+		_link_party()
 		transport.send("", "ctl", "O")
 
 
 func close() -> void:
 	_over = true
+	if mesh:
+		mesh.close()
 	if is_host:
 		for peer in _peers:
 			transport.send(peer, "ctl", "X|The host closed the server.")
@@ -826,6 +901,19 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 		teleport_asked.emit(id, text.substr(2))
 	elif channel == "inp" and text.begins_with("Q|"):
 		_relay_descent(id, text)
+	elif channel == "inp" and text.begins_with("q|"):
+		var q := text.split("|", true, 2)
+		if q.size() == 3:
+			_straight[id] = true
+			_relay_descent(id, "Q|" + q[2], _ids_of(q[1]))
+	elif channel == "ctl" and text.begins_with("w|"):
+		var w := text.split("|", true, 2)
+		# Only between two players of one run, or the two of a duel.
+		if w.size() == 3 and _may_link(id, int(w[1])):
+			transport.send(_peer_of(int(w[1])), "ctl", "w|%d|%s" % [id, w[2]])
+	elif channel == "inp" and text.begins_with("k|"):
+		if duelists.size() == 2 and duelists.has(id):
+			_to_watchers(duelists.find(id), text.substr(2))
 	elif channel == "ctl" and text.begins_with("E|"):
 		if duelists.has(id):
 			_finish_duel(int(text.substr(2)))
@@ -882,6 +970,7 @@ func _guest_gets(channel: String, text: String) -> void:
 			if parts.size() >= 4:
 				marks = [-1, -1]
 				duelists = [int(parts[2]), int(parts[3])]
+				_link_party()
 				marks_changed.emit()
 				# A seed of -1: the duel began before this player came in.
 				if int(parts[1]) >= 0:
@@ -889,6 +978,7 @@ func _guest_gets(channel: String, text: String) -> void:
 		"E":
 			if parts.size() >= 4 and dueling():
 				duelists = []
+				_link_party()
 				duel_ended.emit(int(parts[1]), [int(parts[2]), int(parts[3])])
 		"G":
 			var g := text.split("|")
@@ -905,16 +995,28 @@ func _guest_gets(channel: String, text: String) -> void:
 				if g.size() >= 13 and int(setup.theme) == BattleGame.SIEGE_KIND:
 					var kit: Variant = JSON.parse_string(Marshalls.base64_to_utf8(g[12]))
 					setup["kit"] = kit if kit is Dictionary else {}
-				_note_descent(setup, _ids_of(g[6]))
+				var ids := _ids_of(g[6])
+				if ids.has(my_id):
+					_my_run = int(setup.run)
+					_party.clear()
+					for id in ids:
+						if id >= 0 and id != my_id:
+							_party.append(id)
+					_link_party()
+				_note_descent(setup, ids)
 		"A":
 			var a := text.split("|")
 			if a.size() >= 6:
 				delving[int(a[3])] = true
+				if int(a[1]) == _my_run and delving.has(my_id) and int(a[3]) != my_id and not _party.has(int(a[3])):
+					_party.append(int(a[3]))
+					_link_party()
 				descent_joined.emit(int(a[1]), int(a[2]), int(a[3]), int(a[4]), int(a[5]))
 		"c":
 			var c := text.split("|")
 			if c.size() >= 4:
 				delving.erase(int(c[3]))
+				_unlink(int(c[3]))
 				descent_join_cancelled.emit(int(c[1]), int(c[2]), int(c[3]))
 		"t":
 			var t := text.split("|", true, 3)
@@ -928,7 +1030,12 @@ func _guest_gets(channel: String, text: String) -> void:
 			descent_refused.emit(parts[1] if parts.size() > 1 else "")
 		"O":
 			if parts.size() >= 3:
+				_unlink(int(parts[1]))
 				_note_left(int(parts[1]), int(parts[2]))
+		"w":
+			var w := text.split("|", true, 2)
+			if w.size() == 3 and mesh:
+				mesh.take_signal(int(w[1]), w[2])
 		"N":
 			delving.clear()
 			if parts.size() > 1:
@@ -936,6 +1043,7 @@ func _guest_gets(channel: String, text: String) -> void:
 					delving[id] = true
 		"W":
 			my_id = int(parts[1])
+			_link_party()
 			welcomed.emit()
 		"J":
 			if parts.size() == 6 and int(parts[1]) != my_id:
@@ -1412,7 +1520,7 @@ func _note_descent(setup: Dictionary, ids: Array) -> void:
 ## Host: a passing packet of a descent goes to the rest of the sender's party
 ## (those still down there), and counts the frames the sender has sent. A
 ## newcomer's first packet means they are in.
-func _relay_descent(from: int, text: String) -> void:
+func _relay_descent(from: int, text: String, only: Variant = null) -> void:
 	if not _run_of.has(from) or not delving.has(from):
 		return
 	var run: int = _run_of[from]
@@ -1428,6 +1536,9 @@ func _relay_descent(from: int, text: String) -> void:
 	for id in _runs[run].seats:
 		if id < 0 or id == from or not delving.has(id):
 			continue
+		# The sender reached the others straight.
+		if only != null and not only.has(id):
+			continue
 		if id == 0:
 			descent_packet.emit(text.substr(2))
 		else:
@@ -1441,9 +1552,13 @@ func _leave_descent(id: int) -> void:
 	if not delving.has(id):
 		return
 	var last: int = _frames.get(id, 0)
+	if _straight.has(id):
+		last = maxi(last - DIRECT_LEAVE_MARGIN, _seated_at.get(id, 0))
 	var run: int = _run_of.get(id, 0)
 	_run_of.erase(id)
 	_frames.erase(id)
+	_straight.erase(id)
+	_seated_at.erase(id)
 	if _runs.has(run):
 		var seats: Array = _runs[run].seats
 		if seats.has(id):
@@ -1462,6 +1577,25 @@ func _leave_descent(id: int) -> void:
 			_announce_run(run)
 	_to_all("O|%d|%d" % [id, last])
 	_note_left(id, last)
+
+
+## Guest: player `id` is out of this player's party (or this player is out of the dungeon).
+func _unlink(id: int) -> void:
+	if id == my_id:
+		_party.clear()
+		_my_run = -1
+	else:
+		_party.erase(id)
+	_link_party()
+
+
+## Host: whether players `a` and `b` may open a direct link: one run's party, or a duel's two.
+func _may_link(a: int, b: int) -> bool:
+	if a == b or _peer_of(a) == "" or _peer_of(b) == "":
+		return false
+	if _run_of.has(a) and _run_of.has(b) and _run_of[a] == _run_of[b]:
+		return true
+	return duelists.size() == 2 and duelists.has(a) and duelists.has(b)
 
 
 func _note_left(id: int, last: int) -> void:
@@ -1521,6 +1655,7 @@ func _join_run(id: int, run: int) -> void:
 	info.joining = {"id": id, "seat": seat, "frame": frame, "ticks": 0}
 	_run_of[id] = run
 	_frames[id] = frame
+	_seated_at[id] = frame
 	var setup: Dictionary = info.setup
 	var holders := ",".join(PackedStringArray(seats.map(str)))
 	var told := "G|%d|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d" % [setup.seed, setup.theme, setup.level, setup.monster_level,
@@ -1729,5 +1864,7 @@ func _end(reason: String) -> void:
 	if _over:
 		return
 	_over = true
+	if mesh:
+		mesh.close()
 	transport.close()
 	ended.emit(reason)
