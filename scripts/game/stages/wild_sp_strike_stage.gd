@@ -157,7 +157,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 			beast_head(&"dragon", pts[pts.size() - 1] + Vector2(0, -18.0), 28.0, side, 0.5 * rise2, Color(colors[0].lightened(0.1), al * life), colors[1], al * life, -PI * 0.5 * side)
 		&"bash":
 			var k4 := ease_out(w) if s < 0 else 1.0
-			emblem(&"shield", chest(feet).lerp(at, k4) , SHAPE * 1.5, colors, al * life, dir)
+			emblem(&"shield", chest(feet).lerp(at, k4) , SHAPE * 1.0, colors, al * life, dir)
 		&"chop":
 			for n in 2:
 				var t0 := n * 6

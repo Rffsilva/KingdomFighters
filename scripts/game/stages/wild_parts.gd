@@ -360,27 +360,36 @@ const FIST_D := 0.7
 const FIST_W := 1.0
 const FIST_KNUCKLE := 0.13
 const FIST_MASS := 0.34
-func fist_block(c: Vector2, size: float, fill: Color, al: float) -> void:
+const FIST_PROFILE := [Vector2(-0.4, -0.38), Vector2(0.2, -0.46), Vector2(0.48, -0.34), Vector2(0.54, 0.0), Vector2(0.5, 0.3),
+	Vector2(0.3, 0.46), Vector2(-0.28, 0.44), Vector2(-0.46, 0.05)]
+const FIST_DEPTH := 0.3
+const FIST_FINGER_LINES := [-0.2, 0.0, 0.2]
+const FIST_KNUCKLES := 4
+## A clenched fist in profile, knuckles toward `facing`: a forearm blade, a faceted thick mass, ink lines between the
+## fingers, a row of lit knuckle balls on the front edge and a thumb across the fingers.
+func fist_block(c: Vector2, size: float, fill: Color, al: float, facing := 1.0) -> void:
 	if al <= 0.01:
 		return
-	var h := size * FIST_H
-	var front_y := c.y + h * 0.5 + size * FIST_D * 0.5 * ArenaView.Y_SCALE - h
-	solid_ball(c + Vector2(0, -h * 0.1), size * FIST_MASS, fill.lightened(0.08), al)
-	solid_ball(c + Vector2(-size * 0.22, -h * 0.05), size * FIST_MASS * 0.8, fill, al)
-	solid_ball(c + Vector2(size * 0.22, -h * 0.05), size * FIST_MASS * 0.8, fill, al)
-	for k in 4:
-		var p := Vector2(c.x + (k - 1.5) * size * FIST_W * 0.25, front_y + h * 0.55)
-		solid_ball(p, size * FIST_KNUCKLE, fill.lightened(0.15), al)
-		if k > 0:
-			v.draw_line(p + Vector2(-size * FIST_W * 0.125, size * FIST_KNUCKLE * 0.5),
-				p + Vector2(-size * FIST_W * 0.125, size * 0.22), Color(style().ink, 0.8 * al), 2.0)
-	var at := Vector2(c.x - size * FIST_W * 0.34, front_y + h * 0.3)
-	solid_blade(at + Vector2(-size * 0.1, 0), at + Vector2(size * FIST_W * 0.46, size * 0.04), size * 0.26, fill.darkened(0.1), al)
+	var ink := Color(style().ink, 0.9 * al)
+	solid_blade(c - Vector2(facing * size * 1.0, -size * 0.05), c - Vector2(facing * size * 0.25, 0), size * 0.5, fill.darkened(0.25), al)
+	var mass := PackedVector2Array()
+	for q in FIST_PROFILE:
+		mass.append(c + Vector2(q.x * facing, q.y) * size)
+	thick(mass, side_vec(size * FIST_DEPTH), fill, al, 3.0)
+	for y in FIST_FINGER_LINES:
+		v.draw_line(c + Vector2(facing * size * 0.14, y * size), c + Vector2(facing * size * 0.5, y * size), ink, 2.0)
+	for k in FIST_KNUCKLES:
+		var ky := (-0.3 + 0.2 * k) * size
+		solid_ball(c + Vector2(facing * size * 0.5, ky), size * 0.11, fill.lightened(0.18), al, false)
+	var th := PackedVector2Array()
+	for q in [Vector2(-0.2, 0.18), Vector2(0.3, 0.1), Vector2(0.42, 0.28), Vector2(0.2, 0.42), Vector2(-0.15, 0.4)]:
+		th.append(c + Vector2(q.x * facing, q.y) * size)
+	thick(th, side_vec(size * 0.1), fill.darkened(0.08), al, 2.5)
 
 
 ## A fist `size` px across punching along `dir`: the fist solid (its knuckles the front edge).
-func fist(c: Vector2, size: float, _dir: Vector2, fill: Color, al: float) -> void:
-	fist_block(c, size, fill, al)
+func fist(c: Vector2, size: float, dir: Vector2, fill: Color, al: float) -> void:
+	fist_block(c, size, fill, al, -1.0 if dir.x < -0.1 else 1.0)
 
 
 ## A beast's head as solids in profile, facing `s` (+1 right): a cranium ball, a snout (a blade tipped by a dark nose
@@ -880,9 +889,17 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 				band_line(c + Vector2(-rad * 0.9, k * rad * 0.3), c + Vector2(rad * 0.9, k * rad * 0.3), Color(core, al), 2.0, 1.5, 0.5)
 			solid_loop(c, rad, rad * 0.6, 0.0, 3.5, Color(glow, 0.9), al, RING_PART_NEAR)
 		&"shield":
-			var shp := [Vector2(-0.45, -0.6), Vector2(0.45, -0.6), Vector2(0.45, 0.1), Vector2(0, 0.7), Vector2(-0.45, 0.1)]
-			plate(c, shp, size, st.iron.lightened(0.2), al, 0.0, 0.8)
-			solid_ball(c + Vector2(0, -size * 0.1), size * 0.17, glow, al)
+			# A kite shield angled toward the foe: a thick slab with a lit rim, a steel face and a boss.
+			var shp := PackedVector2Array()
+			for q in [Vector2(-0.45, -0.6), Vector2(0.45, -0.6), Vector2(0.45, 0.1), Vector2(0, 0.7), Vector2(-0.45, 0.1)]:
+				shp.append(c + Vector2(q.x * 0.62 * s, q.y) * size)
+			thick(shp, side_vec(size * 0.2), st.iron.lightened(0.25), al, 3.0)
+			var inner := PackedVector2Array()
+			for q in [Vector2(-0.34, -0.5), Vector2(0.34, -0.5), Vector2(0.34, 0.06), Vector2(0, 0.55), Vector2(-0.34, 0.06)]:
+				inner.append(c + Vector2(q.x * 0.62 * s, q.y) * size)
+			v.draw_colored_polygon(inner, Color(glow.darkened(0.15), al * 0.9))
+			v.draw_polyline(inner + PackedVector2Array([inner[0]]), Color(lit_tone(glow), al), 2.0)
+			solid_ball(c + Vector2(0, -size * 0.1), size * 0.17, core, al)
 		&"blade":
 			var b0 := c - spin * size * 0.8
 			var b1 := c + spin * size * 0.8
