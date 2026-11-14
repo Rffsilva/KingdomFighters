@@ -16,8 +16,12 @@ const UNFURL_TICKS := 10
 const BEAT := 0.35
 ## The landing: the column's height and width, the ring's life.
 const LAND_COLUMN_HEIGHT := 220.0
-const LAND_COLUMN_WIDTH := 70.0
-const LAND_RING_TICKS := 16
+const LAND_COLUMN_WIDTH := 120.0
+## Ticks the column stands and fades, ticks the wings stay spread before folding, extra bright pool at the landing.
+const COLUMN_TICKS := 40
+const WING_FOLD_TICKS := 44
+const WING_HOLD_TICKS := 14
+const LAND_RING_TICKS := 28
 ## Feathers left by the angel; the seraph's cross (share of the reach) and flames on it.
 const FEATHERS := 12
 const CROSS_SHARE := 1.0
@@ -68,7 +72,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 	var c := to_screen(run.pos)
 	var u := clampf(float(age) / LAND_RING_TICKS, 0.0, 1.0)
 	if u < 1.0:
-		floor_ring(c, r * (0.4 + 0.8 * ease_out(u)), colors, al * (1.0 - u), 6.0)
+		floor_ring(c, r * (0.4 + 1.0 * ease_out(u)), colors, al * (1.0 - u * 0.6), 10.0)
 		wash(c, r * 1.2, Color(colors[0], 0.3 * al * (1.0 - u)))
 	if _form(run) == &"angel":
 		for k in count(FEATHERS):
@@ -140,7 +144,7 @@ func _wings(run: Dictionary, al: float) -> void:
 	var open := ease_out(float(run_tick(run) + 1) / UNFURL_TICKS)
 	var age := since_peak(run)
 	if age >= 0:
-		open *= clampf(1.0 - float(age) / 12.0, 0.0, 1.0)
+		open *= clampf(1.0 - float(age - WING_HOLD_TICKS) / (WING_FOLD_TICKS - WING_HOLD_TICKS), 0.0, 1.0)
 	var dir := screen_dir(int(run.facing))
 	var beat := BEAT * sin(run_tick(run) * 0.6) if age < 0 and run_tick(run) > UNFURL_TICKS else 0.0
 	if _form(run) == &"angel":
