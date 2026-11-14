@@ -13,7 +13,10 @@ const BELL_W := 120.0
 const BELL_DROP := 160.0
 const BELL_WAVES := 3
 ## The bell is a see-through steel skin (alpha) so the fighter shows; the lift after the cast fades over this many ticks.
-const BELL_SKIN := 0.42
+const BELL_SKIN := 0.3
+## The short opaque flash when the bell lands: extra opacity at its peak, fading over this many ticks after the drop.
+const BELL_FLASH := 0.55
+const BELL_FLASH_TICKS := 8.0
 const BELL_LIFT_TICKS := 24.0
 const WAVE_REACH := 1.5
 ## The third eye: its length (px) and height over the head; the lotus's petals and size (times the reach).
@@ -152,12 +155,12 @@ func _bell(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 	if not front:
 		# The bell is a body of revolution round the caster: a flared wall lit on the left, a dark mouth, a lit crown.
 		drop_shadow(feet, BELL_DROP * drop + 8.0, w * 0.9, al * 0.6)
-		solid_lathe(lip, prof, iron, BELL_SKIN * al, Vector2.ZERO, 0.1, true, true, [2, 3])
+		var flash := BELL_FLASH * (1.0 - clampf(float(since_active(run)) / BELL_FLASH_TICKS, 0.0, 1.0)) if since_active(run) >= 0 else BELL_FLASH * (1.0 - drop)
+		solid_lathe(lip, prof, iron, (BELL_SKIN + flash) * al, Vector2.ZERO, 0.1, true, true, [2, 3])
 		var top := lip - Vector2(0, h)
 		solid_loop(top - Vector2(0, 8.0 * g), 9.0 * g, 5.0 * g, 0.0, 4.0, Color(colors[1], 1.0).lerp(iron, 0.35), al)
 	else:
 		# The front: a see-through skirt over the body, and the lip's near half.
-		solid_lathe(lip, [prof[0], prof[1], prof[2]], Color(iron, 0.3), al, Vector2.ZERO, 0.1, false, false)
 		solid_loop(lip, w * 0.5, w * 0.5 * ArenaView.Y_SCALE, 0.0, 7.0, colors[0], al, RING_PART_NEAR)
 
 

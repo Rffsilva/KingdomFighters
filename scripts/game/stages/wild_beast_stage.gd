@@ -25,8 +25,18 @@ const BEAR_PAW_AHEAD := 14.0
 const BEAR_PAW_FRONT := 16.0
 ## The creature kit's lengths in fighter heights: the bear, the grizzly, the wolf, a stag of the herd and the spirit's scale over it.
 ## The bear stays over the caster as a spirit for the whole buff: how much it fades and shrinks when it settles.
-const BEAR_HOLD_FADE := 0.3
-const BEAR_HOLD_SHRINK := 0.25
+const BEAR_HOLD_FADE := 0.5
+const BEAR_HOLD_SHRINK := 0.62
+## The spirit bear's lingering pose: ticks to settle after the arrival, how far behind and to the side of the caster it stands (px).
+const BEAR_SETTLE_TICKS := 20.0
+const BEAR_ARRIVE_TICKS := 20
+const BEAR_HOLD_BACK := Vector2(46.0, 26.0)
+## The spirit bear's fur: how far the element colour is pulled to the wood brown, the ear size, the snout size (fractions of its length).
+const FUR_MIX := 0.9
+const FUR_EAR := 0.075
+const FUR_SNOUT := 0.07
+const FUR_HEAD := Vector2(0.5, 0.7)
+const FUR_EAR_GAP := 0.07
 const BEAR_LEN := 2.6
 const GRIZZLY_LEN := 2.6
 const WOLF_LEN := 1.8
@@ -149,17 +159,30 @@ func _bear(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 	var a: ActionData = run.action
 	var rise := ease_out(startup_share(run)) if int(run.ended) < 0 else 1.0
 	var since := since_active(run) if int(run.ended) < 0 else a.active + a.recovery + since_end(run)
-	# After the roar the spirit sinks into the caster and fades.
-	var sink := clampf(float(since - a.active) / 40.0, 0.0, 1.0)
+	# After the arrival the spirit settles to a fighter's size, half see-through, behind the caster.
+	var sink := clampf(float(since) / BEAR_SETTLE_TICKS, 0.0, 1.0)
 	var fade := al * (1.0 - sink * BEAR_HOLD_FADE)
 	var s := _s(run)
 	var k := g * rise * (1.0 - BEAR_HOLD_SHRINK * sink)
 	var open := clampf(startup_share(run) * 1.2 - 0.2, 0.0, 1.0) * (1.0 - sink)
-	# A hulking spirit bear stands behind the caster, shoulders over its head, facing the foe; it sinks in after the roar.
 	if front:
 		return
-	var back := feet + Vector2(-s * BEAR_BACK * g, -BEAR_BACK * 0.5 * g)
-	StageCreatures.quadruped(self, back, s, BEAR_LEN * k, &"bear", colors[0], fade, tick() * 0.02 * open)
+	var arrive := Vector2(-s * BEAR_BACK * g, -BEAR_BACK * 0.5 * g)
+	var hold := Vector2(-s * BEAR_HOLD_BACK.x * g, -BEAR_HOLD_BACK.y * g)
+	_spirit_bear(feet + arrive.lerp(hold, sink), s, BEAR_LEN * k, run.colors[0], fade, tick() * 0.02 * open)
+
+
+## A spirit bear in fur brown with round ears, a snout and a heavy shoulder hump added to the creature kit's bear.
+func _spirit_bear(foot: Vector2, s: float, size: float, tone: Color, al: float, stride: float) -> void:
+	var fur := tone.lerp(style().wood, FUR_MIX)
+	StageCreatures.quadruped(self, foot, s, size, &"bear", fur, al, stride)
+	var L := size * StageCreatures.FIGHTER_H * 0.95
+	if L < 8.0 or al <= 0.01:
+		return
+	var head := foot + Vector2(s * L * FUR_HEAD.x, -L * FUR_HEAD.y)
+	for e in [-1.0, 1.0]:
+		solid_ball(head + Vector2(s * L * (FUR_EAR_GAP * e * 0.8 + 0.04), -L * 0.28 + e * L * 0.02), L * FUR_EAR, style().wood_dark.lerp(fur, 0.4), al)
+	solid_ball(head + Vector2(s * L * 0.3, -L * 0.1), L * FUR_SNOUT, style().wood_light.lerp(fur, 0.3), al)
 
 
 func _bear_paws(run: Dictionary, feet: Vector2, back: Vector2, k: float, fade: float) -> void:
@@ -200,9 +223,10 @@ func _grizzly(run: Dictionary, feet: Vector2, al: float) -> void:
 	var colors: Array = run.colors
 	var g := grand(run)
 	var rise := ease_out(clampf(float(run_tick(run) + 1) / 8.0, 0.0, 1.0))
-	var foot := _grizzly_foot(run, feet)
+	var settle := clampf(float(run_tick(run) - BEAR_ARRIVE_TICKS) / BEAR_SETTLE_TICKS, 0.0, 1.0)
+	var foot := _grizzly_foot(run, feet).lerp(feet + Vector2(-_s(run) * BEAR_HOLD_BACK.x * g, -BEAR_HOLD_BACK.y * g), settle)
 	var s := _s(run)
-	StageCreatures.quadruped(self, foot, s, GRIZZLY_LEN * g * rise, &"bear", colors[0], al, tick() * 0.1)
+	_spirit_bear(foot, s, GRIZZLY_LEN * g * rise * (1.0 - BEAR_HOLD_SHRINK * settle), colors[0], al * (1.0 - BEAR_HOLD_FADE * settle), tick() * 0.1)
 
 
 ## Three-claw rakes across the prey with each hit.
