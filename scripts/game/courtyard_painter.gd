@@ -64,6 +64,8 @@ const MERLON_GAP := 1.0
 const OUTLINE := 2.0
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 const Outside := preload("res://scripts/game/courtyard_outside.gd")
+const Keep := preload("res://scripts/game/courtyard_keep.gd")
+const Buildings := preload("res://scripts/game/courtyard_buildings.gd")
 
 var layout: CourtyardLayout
 var style: ArtStyle
@@ -295,6 +297,7 @@ func draw_ground(canvas: CanvasItem) -> void:
 			_draw_yard_floor(canvas, id, Rect2(layout.yard_rect(id)))
 	_draw_stairs(canvas, Rect2(layout.stairs_upper()))
 	_draw_stairs(canvas, Rect2(layout.stairs_lower()))
+	Keep.draw_ground(self, canvas)
 	_draw_hall_shafts(canvas)
 
 
@@ -525,7 +528,8 @@ static func _smooth(points: PackedVector2Array, steps := 10) -> PackedVector2Arr
 func _draw_keep_apron(canvas: CanvasItem, area: Rect2) -> void:
 	# The hall's floor, the steps in its front and the paved forecourt before them.
 	var forecourt := Rect2(-260, layout.keep.end.y, 520, layout.wall_upper_y - layout.keep.end.y - 20)
-	for r in [Rect2(layout.great_hall()), Rect2(layout.keep_steps()), forecourt]:
+	var hall_floor := Rect2(layout.great_hall()).grow_individual(0.0, layout.keep_wall_thickness, 0.0, 0.0)
+	for r in [hall_floor, Rect2(layout.keep_steps()), forecourt]:
 		_pave(canvas, r)
 
 
@@ -2374,21 +2378,8 @@ const HALL_DOOR_HEIGHT := 64.0
 func _castle_props() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var u := CombatSim.UNITS_PER_PX
-	# The castle's north wall (the hall's back wall), the keep's sides and low front, its corner towers.
-	var north := Rect2(layout.keep.position.x, layout.bounds.position.y, layout.keep.size.x, layout.keep.position.y - layout.bounds.position.y)
-	out.append({"y": north.end.y * u, "draw": func(c): _block(c, north, HALL_WALL_HEIGHT, style.keep_light, style.keep_stone, 1.75)})
-	for side in layout.keep_sides():
-		var r := Rect2(side)
-		out.append({"y": r.end.y * u, "draw": func(c): _block(c, r, KEEP_HEIGHT, style.keep_light, style.keep_stone, 1.5)})
-	for piece in layout.keep_front():
-		var r := Rect2(piece)
-		out.append({"y": r.end.y * u, "draw": func(c): _block(c, r, FRONT_WALL_HEIGHT, style.keep_light, style.keep_stone, 1.5)})
-	for corner_x in [layout.keep.position.x + layout.keep_wall_thickness / 2.0, layout.keep.end.x - layout.keep_wall_thickness / 2.0]:
-		var foot := Vector2(corner_x, layout.keep.end.y)
-		out.append({"y": int(foot.y) * u + 1, "draw": func(c): _draw_tower(c, at(foot), TOWER_WIDTH, TOWER_HEIGHT, int(foot.x))})
-	if hall_closed:
-		var door := Rect2(layout.hall_door())
-		out.append({"y": door.end.y * u, "draw": func(c): _block(c, door, HALL_DOOR_HEIGHT, style.wood_light, style.wood, 0.0, true)})
+	# The keep: back wall with its windows, the side walls, the roofed wings, the towers and the great arch.
+	out.append_array(Keep.props(self))
 	# The inner walls between the wards.
 	for wall in layout.ward_walls():
 		var r := Rect2(wall)
@@ -2463,7 +2454,7 @@ func _hall_tapestry(canvas: CanvasItem) -> void:
 		return
 	var cfg: PassiveTreeConfig = PassiveEffects.CONFIG
 	var r := Rect2(layout.tree)
-	var base := at(Vector2(r.get_center().x, layout.great_hall().position.y))
+	var base := at(Vector2(r.get_center().x, layout.great_hall().position.y - layout.keep_wall_thickness))
 	var cloth := Rect2(base.x - 40.0, base.y - HALL_WALL_HEIGHT + 6.0, 80.0, 66.0)
 	canvas.draw_rect(cloth, style.banner.darkened(0.15))
 	canvas.draw_rect(cloth, style.grace_dark, false, 2.0)

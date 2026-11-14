@@ -16,6 +16,7 @@ var _out := "courtyard.png"
 var _scale := 0.5
 var _at := Vector2i.ZERO
 var _size := Vector2i(1280, 720)
+var _level := 5
 var _scene: Node
 var _frames := 0
 var _tiles: Array[Vector2] = []
@@ -41,13 +42,15 @@ func _initialize() -> void:
 			var chest := AccountStore.load_saved(AccountStore.SAVE_PATH)
 			chest.realm.renown = int(kv[1])
 			AccountStore.save(chest, AccountStore.SAVE_PATH)
+		elif kv[0] == "level":
+			_level = int(kv[1])
 		elif kv[0] == "size":
 			var wh := kv[1].split("x")
 			_size = Vector2i(int(wh[0]), int(wh[1]))
 	var roster := CharacterRoster.new(SAVE)
 	var c := CharacterSheet.new()
 	c.name = "Ivo"
-	c.level = 5
+	c.level = _level
 	roster.slots[0] = c
 	roster.save()
 	Screen.courtyard_slot = 0
