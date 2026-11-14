@@ -187,7 +187,8 @@ const MAX_GAP := 30
 ## A replica further than this (in sim units, 60 pixels) from where it should
 ## be jumps there; closer, it moves half of the way each tick.
 const SNAP_UNITS := 30000
-## Where a player stands: the courtyard's ground (also what a missing place means) or the throne room's hall.
+## Where a player stands: the courtyard's ground (also what a missing place means). PLACE_HALL (the throne room, a
+## second place until 2026-11-14) is no longer used: the great hall is part of the courtyard's ground.
 ## Players only see (and the server only simulates with) those of their own place.
 const CHALLENGE_DECLINED := 0
 const CHALLENGE_GONE := 2
@@ -270,7 +271,7 @@ var siege_yard := Rect2i()
 ## Host (the game server): builds the siege's kit for the Kingdom, `(requester id, threat) -> {"ok", "kit"} or {"ok": false,
 ## "error"}`: the soldiers and the castle's effects, sent with the start so every game agrees. Unset: no sieges here.
 var siege_kit := Callable()
-## The throne room's map table in pixels (the hall's ground, PLACE_HALL): the members standing at it march together
+## The map table in the keep's great hall in pixels (the courtyard's ground): the members standing at it march together
 ## on a territory (an attack siege, docs/design/realm.md, Friends in an attack).
 var map_yard := Rect2i()
 ## Host (the game server): begins the Kingdom's attack on a territory and builds its kit, `(requester id, territory) ->
@@ -404,7 +405,7 @@ func set_position(pos: Vector2i, facing: int) -> void:
 	_my_facing = facing
 
 
-## This player went into the throne room (PLACE_HALL) or back to the courtyard.
+## This player changed place (PLACE_*; only the courtyard is in use).
 func set_place(place: int) -> void:
 	my_place = place
 
@@ -1441,7 +1442,7 @@ func _start_descent(requester: int, setup: Dictionary) -> void:
 		var attack := is_attack_setup(setup) or is_defence_setup(setup)
 		var yard: Rect2i = map_yard if attack else (siege_yard if siege else (world_yard if world else (arena_yard if arena else hall)))
 		for id in everyone:
-			if not delving.has(id) and _stands_in(id, yard, PLACE_HALL if attack else PLACE_COURTYARD):
+			if not delving.has(id) and _stands_in(id, yard):
 				ids.append(id)
 		if siege and ids.has(requester):
 			# The one who pressed Defend takes the middle lane: seat 0.
@@ -1524,7 +1525,7 @@ func _refusal(requester: int, setup: Dictionary) -> String:
 	if is_defence_setup(setup):
 		if delving.has(requester):
 			return "You are out already."
-		if not _stands_in(requester, map_yard, PLACE_HALL):
+		if not _stands_in(requester, map_yard):
 			return "Stand at the map table to ride out."
 		if setup.level != 0:
 			return "The Marshal doesn't know that march."
@@ -1536,7 +1537,7 @@ func _refusal(requester: int, setup: Dictionary) -> String:
 	if is_attack_setup(setup):
 		if delving.has(requester):
 			return "You are out already."
-		if not _stands_in(requester, map_yard, PLACE_HALL):
+		if not _stands_in(requester, map_yard):
 			return "Stand at the map table to march."
 		if setup.level != 0:
 			return "The Marshal doesn't know that march."

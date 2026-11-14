@@ -30,19 +30,19 @@ var _known := false
 var _member := ""
 
 
-## The desk for the Kingdom the player is in, found the way the castle screens find it: the throne room's Kingdom
+## The desk for the Kingdom the player is in, found the way the castle screens find it: the courtyard's Kingdom
 ## code (Online) or the device's account (solo).
 static func current() -> RealmDesk:
-	var room = load("res://scripts/game/throne_room.gd")
+	var room = load("res://scripts/game/courtyard.gd")
 	var desk := RealmDesk.new()
-	desk.kingdom_code = str(room.kingdom)
+	desk.kingdom_code = str(room.castle_kingdom)
 	desk.account_path = str(room.account_path)
 	return desk
 
 
 ## Marches on the territory whose attack just began: plays the siege (Battle.start_attack) with the Kingdom's army and
 ## settles the land, the dead and the spoils when it is over, then goes back to `return_to`.
-static func march(desk: RealmDesk, kit: Dictionary, tree: SceneTree, return_to := "res://scenes/throne_room.tscn") -> void:
+static func march(desk: RealmDesk, kit: Dictionary, tree: SceneTree, return_to := "res://scenes/courtyard.tscn") -> void:
 	var with: Dictionary = kit.duplicate()
 	var state: KingdomState = desk._kingdom()
 	if desk.is_online():
@@ -55,7 +55,7 @@ static func march(desk: RealmDesk, kit: Dictionary, tree: SceneTree, return_to :
 
 ## Rides out to the raided territory whose defence just began: plays the siege (Battle.start_defence_of) with the
 ## Kingdom's army beside the land's fort, garrison and governor, and settles the raid when it is over.
-static func hold(desk: RealmDesk, kit: Dictionary, tree: SceneTree, return_to := "res://scenes/throne_room.tscn") -> void:
+static func hold(desk: RealmDesk, kit: Dictionary, tree: SceneTree, return_to := "res://scenes/courtyard.tscn") -> void:
 	var with: Dictionary = kit.duplicate()
 	var state: KingdomState = desk._kingdom()
 	if desk.is_online():

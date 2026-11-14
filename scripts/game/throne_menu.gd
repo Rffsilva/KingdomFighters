@@ -12,7 +12,7 @@ func help_topic_name() -> StringName:
 
 
 func _title_text() -> String:
-	return "Throne room"
+	return "Throne"
 
 
 func _hint() -> String:

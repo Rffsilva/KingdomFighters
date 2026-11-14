@@ -24,8 +24,8 @@ static func pay_local(sheet: CharacterSheet, account: AccountChest) -> Dictionar
 ## The Kingdom's passive tree ranks, which every member's rolls read: the device's own Kingdom solo, the ones the game
 ## server last told Online (RealmDesk keeps them). Empty when nothing is known: no passive then changes anything.
 static func my_ranks(account: AccountChest) -> Dictionary:
-	var room = load("res://scripts/game/throne_room.gd")
-	if str(room.kingdom) != "":
+	var room = load("res://scripts/game/courtyard.gd")
+	if str(room.castle_kingdom) != "":
 		return RealmDesk.online_ranks.duplicate()
 	return account.realm.tree_ranks() if account != null else {}
 
@@ -33,8 +33,8 @@ static func my_ranks(account: AccountChest) -> Dictionary:
 ## The courtyard buildings' levels every member's stops read ({building id: level}; a missing one is level 1): the device's
 ## own Kingdom solo, the ones the game server last told Online. Empty when nothing is known: every stop is as it always was.
 static func my_yard(account: AccountChest) -> Dictionary:
-	var room = load("res://scripts/game/throne_room.gd")
-	if str(room.kingdom) != "":
+	var room = load("res://scripts/game/courtyard.gd")
+	if str(room.castle_kingdom) != "":
 		return RealmDesk.online_yard.duplicate()
 	return account.realm.yard.duplicate() if account != null else {}
 

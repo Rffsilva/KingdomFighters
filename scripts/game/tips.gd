@@ -13,7 +13,7 @@ const LEGEND_RUNS := 3
 
 ## id -> the line. Plain words, no numbers that retuning could make wrong.
 const TEXTS := {
-	&"tree_point": "A point waits for the Great Tree. It hangs behind the throne, and a leaf on the throne room door shows while a point is unspent.",
+	&"tree_point": "A point waits for the Great Tree. It hangs behind the throne, and a leaf on its tapestry shows while a point is unspent.",
 	&"low_stamina": "Stamina is low. Attacks, blocks and dashes cost it, and it refills by itself when you hold back for a moment.",
 	&"skill_ready": "A Skill is ready: its slot on the bar lights up. Specials cost Mana, and your weapon hits feed it.",
 	&"super_ready": "Your Super is ready. It costs gauge, not Stamina, and you are safe while it starts up.",
@@ -26,7 +26,7 @@ const TEXTS := {
 	&"better_piece": "The Armory holds a better piece than one you wear: the green arrow marks it. Open the Armory and press Equip best.",
 	&"deep_open": "The Deep is open. Beat the Dragon's Roost and the Gatekeeper offers a climb: one boss floor at a time against a sand clock.",
 	&"siege_orders": "A siege has begun. Hold the Order button and push a direction to command your soldiers: up Push, sideways Hold, down Fall back to me. The keys 1, 2 and 3 do it at once.",
-	&"throne_door": "The throne room's door on the keep's steps is open. Walk in to see your Kingdom: the throne, the castle table where goods become buildings, and the roll where you swear your fighters in.",
+	&"throne_door": "The keep's great hall is open. Walk in to see your Kingdom: the throne, the castle table where goods become buildings, and the roll where you swear your fighters in.",
 	&"first_yard": "A stop in the courtyard can grow into a building. The castle table's Courtyard page orders its levels: a small perk for every member of the Kingdom, and a bigger stop to see.",
 	&"first_order": "Your first timed order. The crew works while you are away, and every chest you open takes minutes off it, the deeper the chest the more.",
 	&"map_table": "The realm. Pick land that touches yours and attack it: break its gate and it pays the Kingdom gold every hour. Collect opens every chest.",

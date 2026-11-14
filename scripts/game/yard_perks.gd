@@ -15,8 +15,8 @@ const CASTLE: CastleConfig = preload("res://data/kingdom/castle_config.tres")
 ## Reads the levels from the Kingdom `account` is in: the game server's last word Online, else its own. Loads the screens'
 ## scripts when it runs, so AccountStore does not depend on them at compile time.
 static func set_from_account(account: AccountChest) -> void:
-	var room = load("res://scripts/game/throne_room.gd")
-	if str(room.kingdom) != "":
+	var room = load("res://scripts/game/courtyard.gd")
+	if str(room.castle_kingdom) != "":
 		set_from(load("res://scripts/game/realm_desk.gd").online_yard)
 	else:
 		set_from(account.realm.yard)

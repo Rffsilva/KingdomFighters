@@ -68,8 +68,9 @@ func _ready() -> void:
 	link.duel_watch_packet.connect(func(side: int, packet: String): if watcher: watcher.receive(side, packet))
 	link.spawn = LAYOUT.spawn * CombatSim.UNITS_PER_PX
 	link.hall = LAYOUT.hall
-	link.arena_yard = LAYOUT.yard_rect(LAYOUT.arena_door_x)
-	link.pit_yard = LAYOUT.yard_rect(LAYOUT.duel_pit_door_x)
+	link.arena_yard = LAYOUT.yard_rect(&"arena")
+	link.pit_yard = LAYOUT.pit_yard()
+	link.map_yard = LAYOUT.map_yard()
 	challenge_card = DuelChallengeCard.new()
 	add_child(challenge_card)
 	challenge_card.picked.connect(func(id: int): link.challenge(id); _say("You challenged %s." % _name_of(id)))
@@ -87,6 +88,11 @@ func _ready() -> void:
 	gate.get_parent().add_child(desk)
 	link.descent_started.connect(_on_descent_started)
 	link.descent_refused.connect(_say)
+	if _bank_kingdom() != "":
+		# Friends in an attack: the map table marches whoever stands round it, through the Kingdom's server.
+		map_menu.party_start = func(territory: int): link.request_attack(territory)
+		map_menu.party_defend = func(): link.request_defence()
+		link.descent_refused.connect(func(text: String): map_menu.party_refused(text))
 	# The host draws the theme of a Deep run from its seed, so the card cannot show it before Go.
 	gate.deep_theme_known = false
 	gate.board_wanted.connect(func(): link.ask_server("BOARD"))
@@ -98,24 +104,6 @@ func _ready() -> void:
 		link.update_sheet(character)
 		if character.has_pending():
 			_say("Level up! The Trainer in your own castle (Kingdom mode) picks your new level.")
-
-
-## The throne room: the room's link goes in with the player (it stays open, the hall is another place of the same
-## room) and comes back through OnlineMode.resume.
-func _enter_throne_room() -> void:
-	if StopReveal.hint(&"throne", character) != "" or duel:
-		return
-	var room = load("res://scripts/game/throne_room.gd")
-	room.roster_path = roster_path
-	room.account_path = account_path
-	room.kingdom = _bank_kingdom()
-	room.online = {"link": link, "back": {"code": room_code, "account": account_room, "kingdom": kingdom,
-		"slot": CharactersScreen.courtyard_slot}}
-	link.release_listeners()
-	_handing_off = true
-	arrive_at = &"throne"
-	get_tree().paused = false
-	open_scene.call("res://scenes/throne_room.tscn")
 
 
 ## The server's copy of this character moves to the same spot.
@@ -280,7 +268,7 @@ func staging_party() -> Array[Dictionary]:
 ## The fighters standing in the Survive yard, this player first.
 func survivor_party() -> Array[Dictionary]:
 	var out: Array[Dictionary] = [{"name": character.name, "level": character.level, "archetype": character.archetype}]
-	var yard := LAYOUT.yard_rect(LAYOUT.arena_door_x)
+	var yard := LAYOUT.yard_rect(&"arena")
 	for id in link.remotes:
 		var f := world.fighter_of(id)
 		if f and not link.is_delving(id) and yard.has_point(f.pos / CombatSim.UNITS_PER_PX):
@@ -389,6 +377,15 @@ func _on_descent_started(setup: Dictionary, ids: Array) -> void:
 		get_tree().paused = false
 		open_scene.call(SURVIVORS_PARTY)
 		return
+	if WorldLink.is_attack_setup(setup):
+		# Marched from the map table: the siege takes the link over and brings it back beside the map.
+		var siege := OnlineSiege.new(link, setup, ids, back)
+		siege.from_throne = true
+		OnlineSiege.current = siege
+		_handing_off = true
+		get_tree().paused = false
+		open_scene.call(BATTLE_SCENE)
+		return
 	if WorldLink.is_siege_setup(setup):
 		OnlineSiege.current = OnlineSiege.new(link, setup, ids, back)
 		_handing_off = true
@@ -415,7 +412,7 @@ func arena_blocked() -> String:
 
 ## Online mode's real duels start on the marks of the Duel Pit yard and of the dueling ground.
 func duel_pit_blocked() -> String:
-	return "Stand on a chalk mark in this yard (or on the dueling ground, west of the keep) and Use: the duel starts when someone stands on the other mark."
+	return "Stand on a mark on the tiltyard, west of the well square, and Use: the duel starts when someone stands on the other mark."
 
 
 func _spot_text(id: StringName) -> String:

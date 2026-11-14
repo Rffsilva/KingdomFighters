@@ -42,9 +42,14 @@ const ONLINE_SCENE := "res://scenes/online.tscn"
 ## number: fights, duels and the pen keep the sim's speed.
 const WALK_SPEED_INCREASE_PERCENT := 25
 const CHARACTERS := "res://scenes/characters.tscn"
-const YARD_PLACES := {&"online": "Online yard", &"arena": "Survive yard", &"duel_pit": "Duel Pit yard",
+const YARD_PLACES := {&"online": "Online yard", &"arena": "Survive yard", &"duel_pit": "Tiltyard",
 	&"dungeon": "Gate hall"}
 const CourtyardMenu := preload("res://scripts/game/courtyard_menu.gd")
+const ThroneMenu := preload("res://scripts/game/throne_menu.gd")
+const CastleTable := preload("res://scripts/game/castle_table.gd")
+const RollMenu := preload("res://scripts/game/roll_menu.gd")
+const GreatTree := preload("res://scripts/game/great_tree.gd")
+const RealmMap := preload("res://scripts/game/realm_map.gd")
 const TOUR: KingdomTour = preload("res://data/tutorial/kingdom_tour.tres")
 ## How much of the way the camera goes to the character each tick.
 ## Where the minimap's corner sits on the overlay.
@@ -76,6 +81,12 @@ static var account_path := ""
 ## Where the character appears when the courtyard opens (&"" = the spawn
 ## point, &"hall" = the gate hall, back from a dungeon). Used once.
 static var arrive_at := &""
+## The Online Kingdom the courtyard is in ("" = the device's own), read on entering (the castle's stations and the
+## Kingdom perks read it through KingdomDues).
+static var castle_kingdom := ""
+## The realm map's desk (the object the screen talks to: realm(), config(), keep_level(), refresh(), collect(),
+## begin_attack(), settle_attack()). Tests hand one over before _ready; otherwise RealmDesk.current() is used.
+static var realm_desk = null
 ## Where the character (pixels) stood when it left the courtyard for an NPC's
 ## own screen (the Wardrobe, the Trainer, the Helper's lessons): it comes back
 ## to that very spot, not to the NPC's spawn point or the gate. Used once.
@@ -121,6 +132,14 @@ var _book_new_heard := 0
 var timeline: TimelineManager
 var gambler: Gambler
 var marshal: Marshal
+## The great hall's stations' menus (the throne room's, folded into the courtyard) and the realm map's.
+var throne_menu
+var table_menu
+var roll_menu
+var tree_menu
+var map_menu
+## Points the Kingdom's tree has waiting, as last read (_read_hall).
+var _tree_points := 0
 var world_gate: WorldGate
 var tour_card: TourCard
 ## "Take me to the Trainer", shown while levels wait (mouse and touch).
@@ -257,6 +276,24 @@ func _ready() -> void:
 	marshal.defend.connect(_on_marshal_defend)
 	marshal.changed.connect(_on_marshal_changed)
 	layer.add_child(marshal)
+	castle_kingdom = _bank_kingdom()
+	throne_menu = _make_hall_menu(ThroneMenu.new(), layer)
+	table_menu = _make_hall_menu(CastleTable.new(), layer)
+	table_menu.open_map = func():
+		table_menu.close()
+		use_spot(&"map")
+	roll_menu = _make_hall_menu(RollMenu.new(), layer)
+	tree_menu = _make_hall_menu(GreatTree.new(), layer)
+	map_menu = _make_hall_menu(RealmMap.new(), layer)
+	map_menu.desk = realm_desk if realm_desk != null else RealmDesk.current()
+	map_menu.attack_started.connect(func(_territory: int, kit: Dictionary):
+		if map_menu.desk is RealmDesk:
+			get_tree().paused = false
+			RealmDesk.march(map_menu.desk, kit, get_tree()))
+	map_menu.defence_started.connect(func(kit: Dictionary):
+		if map_menu.desk is RealmDesk:
+			get_tree().paused = false
+			RealmDesk.hold(map_menu.desk, kit, get_tree()))
 	world_gate = WorldGate.new()
 	world_gate.closed.connect(_on_world_gate_closed)
 	world_gate.picked.connect(_on_land_picked)
@@ -403,8 +440,8 @@ static func start_point(at := &"") -> Vector2i:
 			return LAYOUT.spawn_gambler
 		&"marshal":
 			return LAYOUT.spawn_marshal
-		&"throne":
-			return LAYOUT.spawn_throne
+		&"map":
+			return LAYOUT.spawn_map
 		&"book":
 			return LAYOUT.spawn_book
 		&"open_world":
@@ -424,7 +461,12 @@ static func start_point(at := &"") -> Vector2i:
 ## `pen` sets the dummy and the limit-test options (the menu's Training pen),
 ## `from` (pixels) puts the character there instead.
 static func make_sim(c: CharacterSheet, at := &"", pen: PenOptions = null, from := Vector2i.ZERO) -> CombatSim:
-	var sim := CombatSim.new(pen.config_for(arena_config()) if pen else arena_config(), randi())
+	var config := pen.config_for(arena_config()) if pen else arena_config()
+	if CourtyardLayout.hall_available() and StopReveal.hint(&"throne", c) != "":
+		# The hall's doors are shut below its level: the steps are a wall until the character may go in.
+		config.walls = config.walls.duplicate()
+		config.walls.append(LAYOUT.hall_door())
+	var sim := CombatSim.new(config, randi())
 	var player := c.to_preset(CATALOG.presets, BASE)
 	sim.add_fighter(player, from if from != Vector2i.ZERO else start_point(at), 2)
 	var dummy: FighterStats
@@ -500,6 +542,8 @@ func _physics_process(_delta: float) -> void:
 	var yard := LAYOUT.yard_at(feet())
 	place = YARD_PLACES[yard] if yard != &"" else home_place
 	spot = {} if in_pen else spot_at(feet())
+	if spot.get("id", &"") == &"tree" and not tree_open():
+		spot = {}
 	painter.highlight = spot.get("id", &"")
 	painter.watch_at = Vector2(feet())
 	painter.watching = true
@@ -541,7 +585,7 @@ func step_world(mine: SimInput) -> void:
 
 ## Whether a menu or shop is open over the courtyard.
 func _menu_up() -> bool:
-	return (loot_summary != null and loot_summary.visible) or tour_card.is_open() or ask_card.is_open() or chest.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open() or (weapon_master != null and weapon_master.is_open()) or (timeline != null and timeline.is_open()) or (gambler != null and gambler.is_open()) or (marshal != null and marshal.is_open()) or (world_gate != null and world_gate.is_open())
+	return (loot_summary != null and loot_summary.visible) or tour_card.is_open() or ask_card.is_open() or chest.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open() or (weapon_master != null and weapon_master.is_open()) or (timeline != null and timeline.is_open()) or (gambler != null and gambler.is_open()) or (marshal != null and marshal.is_open()) or (world_gate != null and world_gate.is_open()) or _hall_menu_up()
 
 
 ## The adventurers standing in the staging area, this one first: {name,
@@ -615,10 +659,10 @@ func use_spot(id: StringName) -> void:
 			open_herald()
 		&"gatekeeper":
 			_open_gate()
-		&"duel0", &"duel1", &"pit0", &"pit1":
-			_say("The marks are for duels online: go through the Online gate." if id.begins_with("duel") else "Marks are for duels online. The Pit Marshal starts a duel on a second gamepad here.")
+		&"duel0", &"duel1":
+			_say("The marks are for duels online: go through the Herald's tower.")
 		&"stands":
-			_say("The stands are for watching duels: go through the Online door.")
+			_say("The stands are for watching duels: go through the Herald's tower.")
 		&"open_world":
 			_use_open_world()
 		&"armory", &"book":
@@ -673,8 +717,8 @@ func use_spot(id: StringName) -> void:
 			touch.release_all()
 			touch.visible = false
 			_open_marshal()
-		&"throne":
-			_enter_throne_room()
+		&"throne", &"table", &"roll", &"tree", &"map":
+			_use_hall_station(id)
 		&"helper":
 			tour_active = false
 			get_tree().paused = true
@@ -1074,18 +1118,93 @@ func _open_marshal() -> void:
 	marshal.open(character)
 
 
-## The throne room behind the door on the keep's steps (The castle, step 1). In an Online Kingdom its stations use the
-## server's Kingdom (ThroneRoom.remote_kingdom is read from the Bank's code).
-func _enter_throne_room() -> void:
-	if StopReveal.hint(&"throne", character) != "":
+## The great hall's menus are made like the other stops': always processing, closing back into the courtyard.
+func _make_hall_menu(menu, layer: CanvasLayer):
+	menu.process_mode = Node.PROCESS_MODE_ALWAYS
+	menu.account_path = account_path
+	menu.closed.connect(_on_hall_menu_closed)
+	layer.add_child(menu)
+	return menu
+
+
+func _hall_menu_up() -> bool:
+	return throne_menu != null and (throne_menu.visible or table_menu.visible or roll_menu.visible or map_menu.visible or tree_menu.visible)
+
+
+## Whether the Great Tree shows: the Kingdom has a point, or the account has a character who reached the tree's level (30).
+func tree_open() -> bool:
+	if _tree_points > 0:
+		return true
+	for c in roster.slots:
+		if c != null and c.level >= PassiveEffects.CONFIG.open_level:
+			return true
+	return false
+
+
+## Uses a station of the keep's great hall: opens its menu over the courtyard, like the other stops' (the room goes on
+## behind it Online, where the link must keep ticking: the character just stands).
+func _use_hall_station(id: StringName) -> void:
+	var menu = null
+	match id:
+		&"throne":
+			menu = throne_menu
+		&"table":
+			menu = table_menu
+		&"roll":
+			menu = roll_menu
+		&"tree":
+			if not tree_open():
+				return
+			menu = tree_menu
+		&"map":
+			if map_menu.desk == null:
+				return
+			map_menu.kingdom_name = throne_menu.kingdom_name()
+			menu = map_menu
+	if menu == null:
 		return
-	# Loaded here, not named: the room's menus lead back to this script.
-	var room = load("res://scripts/game/throne_room.gd")
-	room.roster_path = roster_path
-	room.account_path = account_path
-	room.kingdom = _bank_kingdom()
-	arrive_at = &"throne"
-	get_tree().change_scene_to_file("res://scenes/throne_room.tscn")
+	get_tree().paused = not is_online()
+	touch.release_all()
+	touch.visible = false
+	menu.remote_kingdom = _bank_kingdom()
+	menu.open(roster, CharactersScreen.courtyard_slot)
+
+
+func _on_hall_menu_closed() -> void:
+	_read_hall()
+	get_tree().paused = false
+	bindings.poll()
+	touch.visible = touch.wants_visible()
+	_use_cooldown = USE_COOLDOWN_TICKS
+	_use_armed = false
+	check_quests()
+
+
+## The castle table's model and the Great Tree's tapestry show the Kingdom's real state: the device's own, or the
+## server's for an Online Kingdom.
+func _read_hall() -> void:
+	if painter == null:
+		return
+	painter.tree_shown = tree_open()
+	painter.hall_closed = StopReveal.hint(&"throne", character) != "" if character != null else true
+	var remote := _bank_kingdom()
+	if remote == "":
+		var realm := AccountStore.load_saved(account_path).realm
+		_tree_points = realm.tree_points()
+		painter.tree_shown = tree_open()
+		painter.points_waiting = _tree_points > 0
+		painter.tree_ranks = realm.tree_ranks()
+	else:
+		var sync := VaultSync.service()
+		if sync != null:
+			sync.request({"op": "realm_get", "kingdom": remote}, func(a: Dictionary):
+				if a.get("ok", false) and painter != null:
+					var realm := KingdomState.from_dict(a.get("realm", {}))
+					painter.castle_levels = realm.buildings.duplicate()
+					_tree_points = realm.tree_points()
+					painter.tree_shown = tree_open()
+					painter.points_waiting = _tree_points > 0
+					painter.tree_ranks = realm.tree_ranks())
 
 
 ## Back from the Marshal without a siege.
@@ -1170,6 +1289,7 @@ func _read_growth() -> void:
 	var account := AccountStore.load_saved(account_path)
 	painter.yard_levels = KingdomDues.my_yard(account)
 	painter.castle_levels = RealmDesk.online_buildings.duplicate() if _bank_kingdom() != "" else account.realm.buildings.duplicate()
+	_read_hall()
 
 
 ## On arrival: the Renown the character earned out in the world goes to its Kingdom (docs/design/kingdom.md), on the
@@ -1359,7 +1479,7 @@ func check_quests() -> void:
 		if book_tip != "":
 			_say(book_tip)
 			message_ticks = MESSAGE_TICKS * 2
-	if ThroneRoomLayout.available() and StopReveal.is_open(&"throne", character):
+	if CourtyardLayout.hall_available() and StopReveal.is_open(&"throne", character):
 		var door_tip := Tips.take(&"throne_door")
 		if door_tip != "":
 			_say(door_tip)
@@ -1685,10 +1805,18 @@ func _spot_text(id: StringName) -> String:
 		&"marshal":
 			return "Speak to the Marshal"
 		&"throne":
-			return "Enter the throne room"
+			return "Sit at the throne: the Kingdom's name, level and treasury"
+		&"table":
+			return "The castle table: build and upgrade"
+		&"map":
+			return "The map table: the realm, your land and its gold"
+		&"roll":
+			return "The roll of fighters: swear a fighter in"
+		&"tree":
+			return "The Great Tree: spend the points your Renown earned"
 		&"open_world":
 			return "The Open World gate: coming soon" if not LAYOUT.open_world_open else "Take the road out"
-		&"duel0", &"duel1", &"pit0", &"pit1":
+		&"duel0", &"duel1":
 			return "Duel mark P%d" % (CourtyardLayout.duel_mark_of(id) + 1)
 		&"stands":
 			return "Spectator stands"

@@ -87,6 +87,12 @@ var _gaze := Vector2.ZERO
 var figures := NpcFigures.new()
 ## Whether a player stands ready on each duel mark (it stays lit).
 var marks_taken: Array[bool] = [false, false]
+## The great hall's state (the courtyard sets it): whether the Great Tree's tapestry hangs (a level 30 account) and a
+## point waits, the tree's ranks, and whether the hall's doors are shut (below level 10).
+var tree_shown := false
+var points_waiting := false
+var tree_ranks := {}
+var hall_closed := false
 var _font: Font
 var _title_font: Font
 
@@ -270,23 +276,9 @@ func draw_ground(canvas: CanvasItem) -> void:
 	var right := layout.bounds.end.x
 	var top := layout.bounds.position.y
 	var hh := layout.bounds.end.y
-	var stones := [style.stone_dark, style.stone, style.stone_light]
-	var step := STONE_SIZE
-	# Flagstones under the keep and the yards; the bailey below the keep's
-	# wall is turf, with paved squares, worn paths and earth yards on it.
-	var foot_y := layout.keep_wall.end.y
-	for y in range(top, foot_y, step):
-		var shift := step / 2 if ((y - top) / step) % 2 == 1 else 0
-		for xs in range(left - shift, right, step):
-			var x := maxi(xs, left)
-			var x1 := mini(xs + step, right)
-			var y1 := mini(y + step, foot_y)
-			var from := at(Vector2(x, y))
-			var rect := Rect2(from, at(Vector2(x1, y1)) - from)
-			var pick := absi(xs * 73856093 ^ y * 19349663) % 11
-			var tone: Color = style.moss.lerp(style.stone, 0.6) if pick == 10 else stones[mini(pick, 2)]
-			TerrainArt.draw_floor(canvas, rect, pick + xs / step, tone, Vector2(float(x1 - x) / step, float(y1 - y) / step))
-	_draw_bailey(canvas, Rect2(left, foot_y, right - left, hh - foot_y))
+	# Turf over the whole castle with its paved squares, worn paths and earth yards; the keep's hall and forecourt are
+	# flagstones (`_draw_keep_apron`).
+	_draw_bailey(canvas, Rect2(left, top, right - left, hh - top))
 	# The pen: packed earth, scuffed.
 	var pen := Rect2(layout.pen.grow(layout.fence_thickness))
 	_earth(canvas, pen, style.dirt)
@@ -295,17 +287,27 @@ func draw_ground(canvas: CanvasItem) -> void:
 		var r := 4.0 + fmod(k * 7.0, 9.0)
 		TerrainArt.draw_prop(canvas, "prop_scuff_%d" % (k % 2), at(p), style.dirt_dark, Vector2.ONE * (r / 9.0))
 	_draw_duel_ground(canvas)
-	for door in layout.yard_doors():
-		_draw_yard_floor(canvas, door.id, layout.yard_rect(door.x))
-	# The keep's shadow on the ground in front of it.
-	var foot := float(layout.keep_wall.end.y)
-	for k in 4:
-		var band := Rect2(left, foot, right - left, 14 + k * 10)
-		canvas.draw_colored_polygon(_ground_rect(band), Color(style.ink, 0.12))
-	# Mist at the courtyard's sides and front.
-	var edge := [at(Vector2(left, foot)), at(Vector2(left, hh)), at(Vector2(right, hh)), at(Vector2(right, foot))]
+	for id in CourtyardLayout.YARD_IDS:
+		if id != &"duel_pit":
+			_draw_yard_floor(canvas, id, Rect2(layout.yard_rect(id)))
+	_draw_stairs(canvas, Rect2(layout.stairs_upper()))
+	_draw_stairs(canvas, Rect2(layout.stairs_lower()))
+	_draw_hall_shafts(canvas)
+	# Mist at the castle's sides and front.
+	var edge := [at(Vector2(left, top)), at(Vector2(left, hh)), at(Vector2(right, hh)), at(Vector2(right, top)),
+		at(Vector2(left, top))]
 	for k in 4:
 		canvas.draw_polyline(PackedVector2Array(edge), Color(style.void_color, 0.35), 40.0 - k * 9.0)
+
+
+## A flight of wide steps through an inner wall (`rect`): flat art, pale treads.
+func _draw_stairs(canvas: CanvasItem, rect: Rect2) -> void:
+	var rows := 6
+	for k in rows:
+		var band := Rect2(rect.position.x, rect.position.y + rect.size.y * k / rows, rect.size.x, rect.size.y / rows)
+		canvas.draw_colored_polygon(_ground_rect(band), style.stone_light.darkened(0.05 * (k % 2)))
+	canvas.draw_polyline(PackedVector2Array([at(rect.position), at(Vector2(rect.end.x, rect.position.y))]),
+		Color(style.ink, 0.5), 2.0)
 
 
 ## The bailey's ground below the keep's wall (2026-11-04, the organic
@@ -372,7 +374,7 @@ func _on_stone(p: Vector2) -> bool:
 	for yard in layout.earth_yards:
 		if p.distance_to(Vector2(yard.x, yard.y)) < yard.z:
 			return true
-	if p.y < layout.keep_wall.end.y + 80:
+	if p.y < layout.keep.end.y + 80:
 		return true
 	return Rect2(layout.pen.grow(20)).has_point(p) or Rect2(layout.duel_ground.grow(20)).has_point(p)
 
@@ -402,7 +404,7 @@ func _draw_plaza(canvas: CanvasItem, center: Vector2, radius: float) -> void:
 ## Whether `p` (courtyard pixels) is at the paving's height: on a paved stone, under the
 ## keep, or on a path (which runs up onto the paving without a step).
 func _at_paving(p: Vector2) -> bool:
-	if p.y < layout.keep_wall.end.y or p.y > layout.bounds.end.y:
+	if p.y < layout.keep.end.y or p.y > layout.bounds.end.y:
 		return true
 	for r in _paved:
 		if r.has_point(p):
@@ -523,24 +525,29 @@ static func _smooth(points: PackedVector2Array, steps := 10) -> PackedVector2Arr
 ## Flagstones along the keep's foot, deeper in front of the gates, ragged
 ## where they meet the turf.
 func _draw_keep_apron(canvas: CanvasItem, area: Rect2) -> void:
+	# The hall's floor, the steps in its front and the paved forecourt before them.
+	var forecourt := Rect2(-260, layout.keep.end.y, 520, layout.wall_upper_y - layout.keep.end.y - 20)
+	for r in [Rect2(layout.great_hall()), Rect2(layout.keep_steps()), forecourt]:
+		_pave(canvas, r)
+
+
+## Flagstones over a courtyard rectangle (they count as paving).
+func _pave(canvas: CanvasItem, r: Rect2) -> void:
 	var stones := [style.stone, style.stone_light, style.stone_light.lightened(0.08)]
 	var step := STONE_SIZE
-	var foot := int(layout.keep_wall.end.y)
-	var x := int(area.position.x)
-	while x < area.end.x:
-		var depth := 50.0 + 22.0 * sin(x * 0.011) + 14.0 * sin(x * 0.037 + 1.0)
-		for door in layout.yard_doors():
-			depth = maxf(depth, 120.0 - absf(x + step / 2.0 - door.x) * 0.6)
-		var rows := int(depth / step) + 1
-		for row in rows:
-			var y := foot + row * step
-			if row == rows - 1 and _noise(x + row) < 0.5:
-				continue
+	var y := int(r.position.y)
+	while y < r.end.y:
+		var x := int(r.position.x)
+		while x < r.end.x:
+			var w := mini(step, int(r.end.x) - x)
+			var h := mini(step, int(r.end.y) - y)
 			var from := at(Vector2(x, y))
 			var pick := absi(x * 73856093 ^ y * 19349663) % 11
-			TerrainArt.draw_floor(canvas, Rect2(from, at(Vector2(x + step, y + step)) - from), pick, stones[pick % 3])
-			_paved.append(Rect2(x, y, step, step))
-		x += step
+			TerrainArt.draw_floor(canvas, Rect2(from, at(Vector2(x + w, y + h)) - from), pick, stones[pick % 3],
+				Vector2(float(w) / step, float(h) / step))
+			_paved.append(Rect2(x, y, w, h))
+			x += step
+		y += step
 
 
 ## A yard's floor, the staging area behind a door, with its own ground: the
@@ -566,35 +573,8 @@ func _draw_yard_floor(canvas: CanvasItem, id: StringName, yard: Rect2) -> void:
 			var pick := absi(col * 73856093 ^ row * 19349663) % 7
 			var from := at(tile.position)
 			TerrainArt.draw_floor(canvas, Rect2(from, at(tile.end) - from), pick + col, tone_of.call(pick), tile.size / step)
-	var center := Vector2(yard.get_center().x, yard.position.y + yard.size.y * 0.62)
-	_draw_dais(canvas, center, tone_of)
-	var ring_color: Color = style.grace_dark
-	match id:
-		&"duel_pit":
-			ring_color = Color("e8e0d0")
-		&"online":
-			ring_color = Color("2f5f9a")
-	for k in 3:
-		var radius := 40.0 + k * 22.0
-		var ring := PackedVector2Array()
-		for a in 40:
-			var angle := TAU * a / 40.0
-			ring.append(at(center + Vector2(cos(angle), sin(angle)) * radius))
-		ring.append(ring[0])
-		canvas.draw_polyline(ring, Color(ring_color, 0.6 if k == 1 else 0.3), 2.5 if k == 1 else 1.5)
-	for a in 12:
-		var angle := TAU * a / 12.0 + 0.2
-		canvas.draw_line(at(center + Vector2(cos(angle), sin(angle)) * 40.0), at(center + Vector2(cos(angle), sin(angle)) * 84.0),
-			Color(ring_color, 0.3), 1.5)
-	if id == &"online":
-		# The compass rose's four points.
-		for a in 4:
-			var angle := TAU * a / 4.0
-			canvas.draw_line(at(center), at(center + Vector2(cos(angle), sin(angle)) * 100.0), Color(ring_color, 0.7), 3.0)
+	var center := yard.get_center()
 	_centered(canvas, at(center) + Vector2(0, 5), YARD_LABELS[id], 15, Color(style.grace, 0.55))
-	# The edge of the keep's gate, a worn path to the lectern.
-	var path := Rect2(yard.get_center().x - 34, yard.position.y + 190, 68, yard.size.y - 190)
-	canvas.draw_colored_polygon(_ground_rect(path), Color(style.ink, 0.12))
 
 
 ## A yard's staging dais: slabs of the yard's own ground, a little lighter, a step above the
@@ -656,7 +636,7 @@ func _ground_rect(r: Rect2) -> PackedVector2Array:
 ## Everything standing in the courtyard, for ArenaView.props.
 func props() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	out.append({"y": layout.keep_wall.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_keep})
+	out.append_array(_castle_props())
 	out.append({"y": layout.well.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_well})
 	out.append({"y": layout.armory.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_armory})
 	out.append({"y": layout.kingdom_bank.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_kingdom_bank})
@@ -673,9 +653,6 @@ func props() -> Array[Dictionary]:
 	out.append({"y": (layout.gambler.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_gambler})
 	out.append({"y": layout.gambler.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_gambler_table})
 	out.append({"y": layout.book.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_book})
-	# The throne room's door on the keep's steps (The castle, step 1; a plain arch until the art pass).
-	if ThroneRoomLayout.available():
-		out.append({"y": layout.throne_door.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_throne_door})
 	# The Marshal at his map table, his banner and his war horn on its stand (Battles step 1; hidden while the mode
 	# is, Marshal.available()).
 	if Marshal.available():
@@ -704,21 +681,11 @@ func props() -> Array[Dictionary]:
 		var mark := Vector2(layout.duel_marks[k])
 		out.append({"y": int(mark.y - 40) * CombatSim.UNITS_PER_PX,
 			"draw": func(canvas): _draw_duel_mark(canvas, mark, k)})
-	for k in layout.pit_marks.size():
-		var mark := Vector2(layout.pit_marks[k])
-		out.append({"y": int(mark.y - 40) * CombatSim.UNITS_PER_PX,
-			"draw": func(canvas): _draw_duel_mark(canvas, mark, k)})
 	out.append({"y": layout.stands.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_stands})
 	out.append({"y": layout.east_wall().end.y * CombatSim.UNITS_PER_PX, "draw": _draw_east_wall})
 	out.append({"y": (layout.bounds.end.y + CURTAIN_THICKNESS) * CombatSim.UNITS_PER_PX, "draw": _draw_south_wall})
-	out.append({"y": layout.hall_north().end.y * CombatSim.UNITS_PER_PX, "draw": _draw_yards_back})
-	# The walls between the yards, drawn at their front edge.
-	for divider in layout.yard_dividers():
-		out.append({"y": divider.end.y * CombatSim.UNITS_PER_PX,
-			"draw": func(canvas): _block(canvas, Rect2(divider), YARD_WALL_HEIGHT, style.keep_light, style.keep_stone, 1.25)})
 	# Each handler stands behind a lectern, so is drawn first.
-	for door in layout.yard_doors():
-		var id: StringName = door.id
+	for id in CourtyardLayout.YARD_IDS:
 		var lectern := layout.lectern_of(id)
 		out.append({"y": (lectern.position.y + 2) * CombatSim.UNITS_PER_PX,
 			"draw": func(canvas): _draw_handler(canvas, lectern, id)})
@@ -906,77 +873,6 @@ func _centered(canvas: CanvasItem, center: Vector2, text: String, size: int, col
 		size, color)
 
 
-## The keep's wall across the back: low where the yards lie behind it (so
-## they can be seen over it), tall stone to the west and east of them, corner
-## towers, and a gate for each yard.
-func _draw_keep(canvas: CanvasItem) -> void:
-	var wall := Rect2(layout.keep_wall)
-	for seg in layout.keep_segments():
-		_block(canvas, Rect2(seg), KEEP_LOW_HEIGHT, style.keep_light, style.keep_stone, 1.5)
-	for mass in [layout.keep_west(), layout.keep_east()]:
-		_block(canvas, Rect2(mass), KEEP_HEIGHT, style.keep_light, style.keep_stone, 1.5)
-	var foot_y := at(Vector2(0, wall.end.y)).y
-	var left := at(Vector2(wall.position.x, wall.end.y)).x
-	var right := at(Vector2(wall.end.x, wall.end.y)).x
-	# Merlons along the top of the two masses.
-	var top := foot_y - KEEP_HEIGHT
-	for mass in [layout.keep_west(), layout.keep_east()]:
-		var x0 := at(Vector2(mass.position.x, wall.end.y)).x + (TOWER_WIDTH if mass.position.x == layout.bounds.position.x else 8)
-		var x1 := at(Vector2(mass.end.x, wall.end.y)).x - (TOWER_WIDTH if mass.end.x == layout.bounds.end.x else 8)
-		while x0 + MERLON_WIDTH < x1:
-			_stone_rect(canvas, Rect2(x0, top - MERLON_HEIGHT, MERLON_WIDTH, MERLON_HEIGHT), style.keep_stone, int(x0 / 30.0))
-			x0 += MERLON_WIDTH * 2.0
-	_draw_keep_dressing(canvas, foot_y)
-	for door in layout.yard_doors():
-		_draw_door(canvas, door.x, door.id)
-		_draw_pilasters(canvas, door.x, foot_y)
-	for side in [left, right - TOWER_WIDTH]:
-		_draw_tower(canvas, Vector2(side + TOWER_WIDTH / 2.0, foot_y), TOWER_WIDTH, TOWER_HEIGHT, int(side))
-
-
-## What makes the keep's wall read as a castle: merlons along the low runs
-## too, a string course of lighter stone, arrow slits, buttresses and banners
-## on the tall masses. Art only, culled to the screen.
-func _draw_keep_dressing(canvas: CanvasItem, foot_y: float) -> void:
-	var view_rect := ArenaView.screen_rect(canvas).grow(120.0)
-	var low_top := foot_y - KEEP_LOW_HEIGHT
-	for seg in layout.keep_segments():
-		_merlons(canvas, at(Vector2(seg.position.x, layout.keep_wall.end.y)).x + 4.0,
-			at(Vector2(seg.end.x, layout.keep_wall.end.y)).x - 4.0, low_top, view_rect)
-		# A string course along the low run.
-		var a := at(Vector2(seg.position.x, layout.keep_wall.end.y)).x
-		var b := at(Vector2(seg.end.x, layout.keep_wall.end.y)).x
-		if b > view_rect.position.x and a < view_rect.end.x:
-			canvas.draw_rect(Rect2(a, low_top + 10.0, b - a, 5.0), style.keep_light.lightened(0.15))
-	var top := foot_y - KEEP_HEIGHT
-	for mass in [layout.keep_west(), layout.keep_east()]:
-		var x0 := at(Vector2(mass.position.x, layout.keep_wall.end.y)).x
-		var x1 := at(Vector2(mass.end.x, layout.keep_wall.end.y)).x
-		if x1 < view_rect.position.x or x0 > view_rect.end.x:
-			continue
-		canvas.draw_rect(Rect2(x0, top + 26.0, x1 - x0, 6.0), style.keep_light.lightened(0.12))
-		var step := 150.0
-		var x := x0 + TOWER_WIDTH * 1.2
-		var k := 0
-		while x < x1 - TOWER_WIDTH * 1.2:
-			if x > view_rect.position.x and x < view_rect.end.x:
-				if k % 2 == 0:
-					# An arrow slit with a pale sill.
-					_poly(canvas, _rect(Rect2(x - 4.0, top + 52.0, 8.0, 44.0)), style.void_color, 1.0)
-					canvas.draw_rect(Rect2(x - 9.0, top + 96.0, 18.0, 4.0), style.keep_light.lightened(0.2))
-				else:
-					# A buttress: a pier from the ground to the string course.
-					_stone_rect(canvas, Rect2(x - 12.0, top + 20.0, 24.0, KEEP_HEIGHT - 20.0), style.keep_light, k)
-					_poly(canvas, PackedVector2Array([Vector2(x - 15.0, top + 20.0), Vector2(x + 15.0, top + 20.0),
-						Vector2(x, top + 6.0)]), style.keep_light.lightened(0.1), 1.5)
-			x += step / 2.0
-			k += 1
-		for bx in [x0 + 220.0, x1 - 220.0]:
-			if bx > x0 + TOWER_WIDTH * 1.5 and bx < x1 - TOWER_WIDTH * 1.5 and bx > view_rect.position.x and bx < view_rect.end.x:
-				_beam(canvas, Vector2(bx, top + 30.0), Vector2(bx, top + 34.0), style.iron, 3.0)
-				_draw_banner(canvas, Vector2(bx, top + 34.0))
-
-
 ## Merlons (the teeth of a battlement) along a stretch of wall top.
 func _merlons(canvas: CanvasItem, x0: float, x1: float, top: float, view_rect: Rect2) -> void:
 	var x := x0
@@ -1026,22 +922,6 @@ func _draw_tower(canvas: CanvasItem, foot: Vector2, width: float, height: float,
 		peak + Vector2(0, -20.0)]), style.grace, 1.0)
 
 
-## Two pilasters flanking a gate, topped with a pyramid cap and a lamp, so
-## each gate reads as a gatehouse.
-func _draw_pilasters(canvas: CanvasItem, door_x: int, foot_y: float) -> void:
-	var view_rect := ArenaView.screen_rect(canvas).grow(120.0)
-	var half := layout.door_width / 2.0
-	for side in [-1.0, 1.0]:
-		var x := at(Vector2(door_x + side * (half + PILASTER_WIDTH * 0.5 + 2.0), 0)).x
-		if x < view_rect.position.x or x > view_rect.end.x:
-			continue
-		var r := Rect2(x - PILASTER_WIDTH / 2.0, foot_y - PILASTER_HEIGHT, PILASTER_WIDTH, PILASTER_HEIGHT)
-		_stone_rect(canvas, r, style.keep_light, int(door_x) + int(side))
-		_poly(canvas, PackedVector2Array([Vector2(r.position.x - 5.0, r.position.y), Vector2(r.end.x + 5.0, r.position.y),
-			Vector2(x, r.position.y - PILASTER_PEDIMENT)]), style.keep_light.lightened(0.12))
-		canvas.draw_circle(Vector2(x, r.position.y - PILASTER_PEDIMENT - 6.0), 4.0, style.grace)
-
-
 func _rect(r: Rect2) -> PackedVector2Array:
 	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
 
@@ -1072,6 +952,8 @@ const DOOR_LOOKS := {
 		"flame": Color("8fd3e8"), "icon": &"globe"},
 }
 const SIGN_SIZE := Vector2(176, 38)
+## Half the opening of a building's door (px).
+const DOOR_HALF := 60.0
 ## The gate arch model's half width and height (opening plus frame), in pixels.
 const GATE_ARCH_HALF := 82.0
 const GATE_ARCH_HEIGHT := 106.0
@@ -1108,10 +990,11 @@ const ROOF_SHADE_HALF := 0.3
 ## cold braziers, the Dungeon's dark arch with a raised portcullis and green
 ## lights, Online's pale gate with a lantern and pennants. It is open: the
 ## character walks through to the yard behind. A big sign hangs over it.
-func _draw_door(canvas: CanvasItem, x: int, id: StringName) -> void:
+func _draw_door(canvas: CanvasItem, ground: Vector2, id: StringName) -> void:
 	var look: Dictionary = DOOR_LOOKS[id]
-	var foot := at(Vector2(x, layout.keep_wall.end.y))
-	var half := layout.door_width / 2.0
+	var x := int(ground.x)
+	var foot := at(ground)
+	var half := DOOR_HALF
 	var spring := DOOR_HEIGHT - half
 	var thick := 22.0
 	var lit := highlight == id or (highlight == &"gatekeeper" and id == &"dungeon")
@@ -1707,53 +1590,6 @@ static func _pips(face: int) -> Array[Vector2]:
 	return out
 
 
-## The throne room's door: a stone frame with a dark arch and the family's banner above it, lit while the character
-## stands at it. PLACEHOLDER (the castle's art pass replaces it).
-func _draw_throne_door(canvas: CanvasItem) -> void:
-	var r := Rect2(layout.throne_door)
-	var lit := highlight == &"throne"
-	_block(canvas, r, THRONE_DOOR_HEIGHT, style.keep_stone, style.keep_stone.lightened(0.1))
-	# The doorway: taller and wider than the block's face used to hold, arched, with a warm light inside that spills a little
-	# onto the step, and a torch each side. The interact rect is the layout's, untouched.
-	var a := at(Vector2(r.position.x + THRONE_DOOR_INSET, r.end.y))
-	var b := at(Vector2(r.end.x - THRONE_DOOR_INSET, r.end.y))
-	var w := b.x - a.x
-	var arch := PackedVector2Array([a, a + Vector2(0, -THRONE_OPENING + w * 0.25), a + Vector2(w * 0.25, -THRONE_OPENING),
-		a + Vector2(w * 0.75, -THRONE_OPENING), b + Vector2(0, -THRONE_OPENING + w * 0.25), b])
-	_poly(canvas, arch, style.ink, 2.0)
-	var mid := (a + b) / 2.0
-	var glow := style.grace_pale if lit else style.grace
-	canvas.draw_colored_polygon(PackedVector2Array([a + Vector2(5, -2), a + Vector2(5, -THRONE_OPENING * 0.55), mid + Vector2(0, -THRONE_OPENING + 6),
-		b + Vector2(-5, -THRONE_OPENING * 0.55), b + Vector2(-5, -2)]), Color(glow, 0.55 if lit else 0.38))
-	canvas.draw_circle(mid + Vector2(0, 6), w * 0.7, Color(style.grace, 0.10))
-	view.note_light(canvas, mid + Vector2(0, -8), THRONE_DOOR_LIGHT, style.grace)
-	canvas.draw_rect(Rect2(mid + Vector2(-w * 0.62, 1), Vector2(w * 1.24, 4)), style.keep_light)
-	for side in [-1.0, 1.0]:
-		_draw_torch(canvas, mid + Vector2(side * (w / 2.0 + 14.0), -THRONE_OPENING * 0.62), int(r.position.x) + int(side), style.grace)
-	if lit:
-		canvas.draw_rect(Rect2(a + Vector2(-14, -THRONE_OPENING - 12), Vector2(w + 28, THRONE_OPENING + 12)), style.grace, false, 2.5)
-	_draw_throne_sign(canvas, r, lit)
-
-
-## The throne room's hanging sign: a post beside the door with an arm and the board on two chains, a crown and "THRONE ROOM",
-## the way the gates' signs read. It hangs to the left, clear of the Duel Pit's sign above and the CLOSED board over the door.
-func _draw_throne_sign(canvas: CanvasItem, r: Rect2, lit: bool) -> void:
-	var foot := at(Vector2(r.position.x + THRONE_SIGN_POST.x, r.end.y + THRONE_SIGN_POST.y))
-	var top := foot + Vector2(0, -THRONE_SIGN_POST_HEIGHT)
-	var arm_end := top + Vector2(-THRONE_SIGN_SIZE.x - 16.0, 0)
-	if not _in_view(canvas, Rect2(arm_end, Vector2(THRONE_SIGN_SIZE.x + 40.0, THRONE_SIGN_POST_HEIGHT + 20.0)), 0.0):
-		return
-	Depth.cast(canvas, style, foot, POST_SHADOW_HALF_WIDTH, THRONE_SIGN_POST_HEIGHT, POST_SHADOW_STRENGTH)
-	_beam(canvas, foot, top, style.wood, 5.0, "prop_wood_face")
-	_beam(canvas, top, arm_end, style.wood, 4.0, "prop_wood_face")
-	canvas.draw_line(top + Vector2(0, 20), top + Vector2(-20, 0), style.iron, 3.0)
-	var board_center := top + Vector2(-8.0 - THRONE_SIGN_SIZE.x / 2.0, THRONE_SIGN_DROP + THRONE_SIGN_SIZE.y / 2.0)
-	for x in [board_center.x - THRONE_SIGN_SIZE.x / 2.0 + 10.0, board_center.x + THRONE_SIGN_SIZE.x / 2.0 - 10.0]:
-		canvas.draw_line(Vector2(x, top.y), Vector2(x, top.y + THRONE_SIGN_DROP), style.iron, 2.0)
-	var look := {"board": style.banner.darkened(0.45), "trim": style.grace, "icon": &"crown", "label": "THRONE ROOM"}
-	_draw_door_sign(canvas, board_center, look, lit, THRONE_SIGN_SIZE, THRONE_SIGN_FONT)
-
-
 ## The Marshal (Battles, 2026-11-12): an old campaigner, bare headed and grey, in a crimson war coat, behind his map
 ## table (his figure is the cast's `marshal`).
 func _draw_marshal(canvas: CanvasItem) -> void:
@@ -2062,35 +1898,6 @@ func _draw_book(canvas: CanvasItem) -> void:
 
 
 # --- The gate hall ---
-
-## The tall wall along the back of the four yards: dressed stone with a
-## feature behind each yard's handler: the Dungeon's great gate, the Arena's
-## crossed swords on a shield, the Duel Pit's weapon rack, Online's globe.
-func _draw_yards_back(canvas: CanvasItem) -> void:
-	var wall := Rect2(layout.hall_north())
-	_block(canvas, wall, HALL_WALL_HEIGHT, style.keep_light, style.keep_stone, 1.75)
-	var foot_y := at(Vector2(0, wall.end.y)).y
-	for door in layout.yard_doors():
-		var foot := at(Vector2(door.x, wall.end.y))
-		match door.id:
-			&"dungeon":
-				_draw_great_gate(canvas, wall)
-			&"arena":
-				_wall_emblem(canvas, foot, &"swords", DOOR_LOOKS[&"arena"])
-			&"duel_pit":
-				_wall_emblem(canvas, foot, &"fists", DOOR_LOOKS[&"duel_pit"])
-				# A rack of spears and shields either side.
-				for side in [-1.0, 1.0]:
-					for k in 3:
-						var base := foot + Vector2(side * (96.0 + k * 14.0), -10.0)
-						canvas.draw_line(base, base + Vector2(0, -78.0 + k * 6.0), style.wood_light, 3.0)
-						canvas.draw_line(base + Vector2(0, -78.0 + k * 6.0), base + Vector2(0, -92.0 + k * 6.0), style.iron.lightened(0.2), 3.0)
-			&"online":
-				_wall_emblem(canvas, foot, &"globe", DOOR_LOOKS[&"online"])
-		var yard := layout.yard_rect(door.x)
-		for x in [yard.position.x + 22.0, yard.end.x - 22.0]:
-			_draw_banner(canvas, Vector2(at(Vector2(x, wall.end.y)).x, foot_y - HALL_WALL_HEIGHT + 14))
-
 
 ## A round shield on the back wall with a big icon of the yard's kind.
 func _wall_emblem(canvas: CanvasItem, foot: Vector2, kind: StringName, look: Dictionary) -> void:
@@ -2545,6 +2352,205 @@ static func _ellipse_screen(c: Vector2, rx: float, ry: float, n := 16) -> Packed
 		var a := TAU * k / n
 		out.append(c + Vector2(cos(a) * rx, sin(a) * ry))
 	return out
+
+
+# --- The castle: the keep's great hall, the buildings, the wards' walls and the outline (2026-11-14) ---
+
+const HALL_SHADOWS := {"throne": [96.0, 70.0], "brazier": [14.0, 40.0], "lectern": [28.0, 26.0], "steward": [20.0, 0.0]}
+const HALL_WINDOWS := [0.2, 0.47, 0.74]
+const HALL_SHAFT_REACH := 520.0
+const HALL_SHAFT_HALF := 26.0
+const HALL_SHAFT_DROP := 0.28
+const HALL_SHAFT_STRENGTH := 0.09
+const BRAZIER_HEIGHT := 40.0
+const FRONT_WALL_HEIGHT := 40.0
+const WARD_WALL_HEIGHT := 56.0
+const HERALD_HEIGHT := 150.0
+const PORT_HEIGHT := 110.0
+const DESCENT_HEIGHT := 150.0
+const BARRACKS_HEIGHT := 90.0
+const TAVERN_HEIGHT := 80.0
+const CLOCK_TOWER_HEIGHT := 120.0
+const HALL_DOOR_HEIGHT := 64.0
+
+
+## The castle's solid masses and buildings, and the hall's stations, for props().
+func _castle_props() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var u := CombatSim.UNITS_PER_PX
+	# The castle's north wall (the hall's back wall), the keep's sides and low front, its corner towers.
+	var north := Rect2(layout.north_wall())
+	out.append({"y": north.end.y * u, "draw": func(c): _block(c, north, HALL_WALL_HEIGHT, style.keep_light, style.keep_stone, 1.75)})
+	for side in layout.keep_sides():
+		var r := Rect2(side)
+		out.append({"y": r.end.y * u, "draw": func(c): _block(c, r, KEEP_HEIGHT, style.keep_light, style.keep_stone, 1.5)})
+	for piece in layout.keep_front():
+		var r := Rect2(piece)
+		out.append({"y": r.end.y * u, "draw": func(c): _block(c, r, FRONT_WALL_HEIGHT, style.keep_light, style.keep_stone, 1.5)})
+	for corner_x in [layout.keep.position.x + layout.keep_wall_thickness / 2.0, layout.keep.end.x - layout.keep_wall_thickness / 2.0]:
+		var foot := Vector2(corner_x, layout.keep.end.y)
+		out.append({"y": int(foot.y) * u + 1, "draw": func(c): _draw_tower(c, at(foot), TOWER_WIDTH, TOWER_HEIGHT, int(foot.x))})
+	if hall_closed:
+		var door := Rect2(layout.hall_door())
+		out.append({"y": door.end.y * u, "draw": func(c): _block(c, door, HALL_DOOR_HEIGHT, style.wood_light, style.wood, 0.0, true)})
+	# The inner walls between the wards.
+	for wall in layout.ward_walls():
+		var r := Rect2(wall)
+		out.append({"y": r.end.y * u, "draw": func(c): _block(c, r, WARD_WALL_HEIGHT, style.keep_light, style.keep_stone, 1.25)})
+	# The outline's stepped cuts.
+	for cut in layout.outline_cuts():
+		var r := Rect2(cut)
+		if r.size.x <= 0.0 or r.size.y <= 0.0:
+			continue
+		out.append({"y": r.end.y * u, "draw": func(c): _block(c, r, CURTAIN_HEIGHT, style.keep_light, style.keep_stone, 1.5)})
+	# The buildings: the Herald's tower, the sally port, the Descent, the barracks, the Tavern and the Clock tower.
+	var herald := Rect2(layout.herald_tower)
+	out.append({"y": herald.end.y * u, "draw": func(c):
+		_block(c, herald, HERALD_HEIGHT, style.keep_light, style.keep_stone, 1.5)
+		_draw_door(c, Vector2(herald.get_center().x, herald.end.y), &"online")})
+	var port := Rect2(layout.port)
+	out.append({"y": port.end.y * u, "draw": func(c):
+		_block(c, port, PORT_HEIGHT, style.keep_light, style.keep_stone, 1.5)
+		_draw_door(c, Vector2(port.get_center().x, port.end.y), &"arena")})
+	var descent := Rect2(layout.descent)
+	out.append({"y": descent.end.y * u, "draw": func(c):
+		_block(c, descent, DESCENT_HEIGHT, style.keep_light, style.keep_stone, 1.75)
+		_draw_great_gate(c, descent)})
+	for entry in [[layout.barracks, BARRACKS_HEIGHT, true], [layout.tavern, TAVERN_HEIGHT, true],
+			[layout.clock_tower, CLOCK_TOWER_HEIGHT, false]]:
+		var r := Rect2(entry[0])
+		var h: float = entry[1]
+		var timber: bool = entry[2]
+		out.append({"y": r.end.y * u, "draw": func(c):
+			if timber:
+				_block(c, r, h, style.wood_light, style.wood, 0.0, true)
+			else:
+				_block(c, r, h, style.keep_light, style.keep_stone, 1.5)})
+	# The great hall's stations.
+	var hall := layout.great_hall()
+	var back := (hall.position.y + 1) * u
+	out.append({"y": back, "draw": _hall_dais})
+	out.append({"y": back + 1, "draw": _hall_tapestry})
+	for bx in [-150.0, 215.0]:
+		var p := Vector2(bx, hall.position.y + 60.0)
+		out.append({"y": int(p.y) * u, "draw": func(c): _hall_brazier(c, p)})
+	out.append({"y": layout.steward.end.y * u, "draw": _hall_steward})
+	out.append({"y": layout.table.end.y * u, "draw": _hall_table})
+	out.append({"y": layout.roll.end.y * u, "draw": _hall_lectern})
+	out.append({"y": layout.map_table.end.y * u, "draw": _hall_map_table})
+	return out
+
+
+## The windows' light falling across the hall's floor from its west wall, in three fading strips.
+func _draw_hall_shafts(canvas: CanvasItem) -> void:
+	if ViewSettings.reduced_effects_on():
+		return
+	var hall := Rect2(layout.great_hall())
+	for share in HALL_WINDOWS:
+		var cy: float = hall.position.y + hall.size.y * share
+		for k in 3:
+			var reach := HALL_SHAFT_REACH * (1.0 - 0.22 * k)
+			var half := HALL_SHAFT_HALF * (1.0 - 0.12 * k)
+			var pts := PackedVector2Array([at(Vector2(hall.position.x, cy - half)), at(Vector2(hall.position.x, cy + half)),
+				at(Vector2(hall.position.x + reach, cy + half + reach * HALL_SHAFT_DROP)),
+				at(Vector2(hall.position.x + reach, cy - half + reach * HALL_SHAFT_DROP))])
+			canvas.draw_colored_polygon(pts, Color(style.grace_pale.lerp(Color.WHITE, 0.5), HALL_SHAFT_STRENGTH * (1.0 - 0.28 * k)))
+
+
+func _hall_outline(canvas: CanvasItem, r: Rect2, color := Color.TRANSPARENT) -> void:
+	var quad := _ground_rect(r)
+	quad.append(quad[0])
+	canvas.draw_polyline(quad, Color(style.grace, 0.85) if color.a == 0.0 else color, 2.5)
+
+
+## The Great Tree's tapestry: a woven tree in the hall's banner red with its trunk in bone and five boughs, each in its
+## branch's colour (ArtStyle), a bough growing fuller with the ranks in it. Hangs on the hall's back wall; only a
+## level 30 account sees it.
+func _hall_tapestry(canvas: CanvasItem) -> void:
+	if not tree_shown:
+		return
+	var cfg: PassiveTreeConfig = PassiveEffects.CONFIG
+	var r := Rect2(layout.tree)
+	var base := at(Vector2(r.get_center().x, layout.great_hall().position.y))
+	var cloth := Rect2(base.x - 40.0, base.y - HALL_WALL_HEIGHT + 6.0, 80.0, 66.0)
+	canvas.draw_rect(cloth, style.banner.darkened(0.15))
+	canvas.draw_rect(cloth, style.grace_dark, false, 2.0)
+	canvas.draw_rect(Rect2(cloth.position.x - 4.0, cloth.position.y - 5.0, cloth.size.x + 8.0, 4.0), style.wood_dark)
+	var root := Vector2(cloth.get_center().x, cloth.end.y - 6.0)
+	var crown := Vector2(cloth.get_center().x, cloth.position.y + 22.0)
+	canvas.draw_line(root, crown, style.bone, 3.0)
+	var ids := cfg.branch_ids()
+	for k in ids.size():
+		var ranks := 0
+		for pid in cfg.passives_of(ids[k]):
+			ranks += int(tree_ranks.get(str(pid), 0))
+		var color: Color = style.get(str(cfg.branch(ids[k]).color))
+		var spread := (float(k) - 2.0) / 2.0
+		var tip := crown + Vector2(spread * 30.0, -12.0 + absf(spread) * 8.0)
+		canvas.draw_line(crown + Vector2(0, 14.0 - 3.0 * absf(spread)), tip, color, 2.0)
+		canvas.draw_circle(tip, 3.0 + 5.0 * float(ranks) / 25.0, color)
+	if highlight == &"tree":
+		canvas.draw_rect(cloth.grow(5.0), Color(style.grace, 0.85), false, 2.5)
+	if points_waiting:
+		PassivePiece.draw_leaf(canvas, cloth.get_center() + Vector2(0, -52.0), 12.0, style.stamina.lightened(0.2))
+
+
+func _hall_dais(canvas: CanvasItem) -> void:
+	var foot := at(Vector2(0, layout.great_hall().position.y + 14))
+	Depth.cast(canvas, style, foot + Vector2(0, 26), HALL_SHADOWS.throne[0], HALL_SHADOWS.throne[1], 0.6)
+	CastleArt.draw_prop(canvas, "throne_long", foot)
+	if highlight == &"throne":
+		_hall_outline(canvas, Rect2(layout.throne))
+
+
+## A brazier on its tripod: a shadow, the model, a flame light.
+func _hall_brazier(canvas: CanvasItem, p: Vector2) -> void:
+	var s := at(p)
+	Depth.cast(canvas, style, s, HALL_SHADOWS.brazier[0], HALL_SHADOWS.brazier[1], 0.8)
+	CastleArt.draw_prop(canvas, "brazier", s)
+	var flick := 1.0
+	if not ViewSettings.reduced_effects_on():
+		flick = 1.0 + 0.06 * sin(float(_tick()) * 0.19 + p.x)
+	view.note_light(canvas, s + Vector2(0, -BRAZIER_HEIGHT), 120.0 * flick, style.grace)
+
+
+func _hall_steward(canvas: CanvasItem) -> void:
+	var origin := Vector2(layout.steward.get_center().x, layout.steward.end.y)
+	var t := _tick()
+	var life := figures.live(&"steward", origin, watch_at, watching, highlight == &"throne", t)
+	var p := at(origin + life.offset)
+	Depth.cast(canvas, style, p, HALL_SHADOWS.steward[0], figures.height(&"steward") * 0.55)
+	figures.draw(canvas, &"steward", p, life.toward, life.act, t, life.walk)
+
+
+func _hall_table(canvas: CanvasItem) -> void:
+	var t := Rect2(layout.table)
+	var c := at(t.get_center()) + Vector2(0, 8)
+	var half := CastleArt.TABLE_SIZE.x * 0.5
+	Depth.cast(canvas, style, c + Vector2(0, 28), half * 0.85, 34.0, 0.55)
+	CastleArt.draw_table(canvas, c, castle_levels, 1.0)
+	view.note_light(canvas, c + Vector2(0, -20), 100.0, style.grace_pale)
+	if highlight == &"table":
+		_hall_outline(canvas, t.grow(4))
+
+
+func _hall_map_table(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.map_table)
+	var p := at(r.get_center() + Vector2(0, r.size.y * 0.3))
+	Depth.cast(canvas, style, p + Vector2(0, 10), 62.0, 30.0, 0.55)
+	CastleArt.draw_prop(canvas, "map_table", p)
+	view.note_light(canvas, p + Vector2(0, -20), 80.0, style.grace_pale)
+	if highlight == &"map":
+		_hall_outline(canvas, r.grow(4))
+
+
+func _hall_lectern(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.roll)
+	var p := at(r.get_center() + Vector2(0, r.size.y * 0.4))
+	Depth.cast(canvas, style, p, HALL_SHADOWS.lectern[0], HALL_SHADOWS.lectern[1], 0.7)
+	CastleArt.draw_prop(canvas, "lectern", p)
+	if highlight == &"roll":
+		_hall_outline(canvas, r.grow(6))
 
 
 # --- The courtyard's buildings grow (castle management, section 4) ---
