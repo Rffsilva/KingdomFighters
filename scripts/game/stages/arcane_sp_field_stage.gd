@@ -17,7 +17,7 @@ const RINGS := 3
 const SPHERE := 26.0
 const SPHERE_LIFT := 70.0
 const PUFFS := 12
-const PUFF_R := 34.0
+const PUFF_R := 26.0
 const PYLONS := 6
 const PYLON_H := 68.0
 const METEORS := 5
@@ -30,11 +30,23 @@ const METEOR_GLOW := 2.0
 const METEOR_TAIL := Vector2(40, 170)
 const PIT_DEPTH := 10.0
 const CRATER_R := 26.0
-const FOG_ALPHA := 0.32
+const FOG_ALPHA := 0.08
 ## The well: its sunken whirlpool's share of the field, the debris pulled in.
 const WELL_PIT := 0.7
 const DEBRIS := 8
 const DRAW_CAP_SP := 90
+## How much bigger (or smaller) each field is drawn than its zone, by kind (view only).
+const FIELD_SCALE := {&"hole": 1.0, &"well": 1.7, &"mist": 0.75, &"dome": 1.45, &"rain": 1.0}
+## The well's dark core (share of its field), the glow over it, and its pull streaks.
+const WELL_CORE := 0.45
+const WELL_GLOW := 0.3
+## A mist puff's flat disc alphas (the banks must stay thin over the fighters).
+const FOG_DISC := 0.07
+const FOG_CAP := 0.06
+## The dome's glass shell: loops stacked up the pylons (count), how thick, how clear.
+const SHELL_LOOPS := 3
+const SHELL_ALPHA := 0.55
+const SHELL_WIDTH := 4.0
 
 
 func after_ticks() -> int:
@@ -56,7 +68,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 ## [alive, strength 0..1 (the fade at the zone's start and end), screen spot, radius] of the zone.
 func _zone(run: Dictionary) -> Array:
 	var live_p := live(run)
-	var r := zone_radius(run, RADIUS_DEFAULT)
+	var r := zone_radius(run, RADIUS_DEFAULT) * float(FIELD_SCALE.get(_kind(run), 1.0))
 	if live_p.is_empty():
 		return [false, 0.0, zone_screen(run), r]
 	var p: ProjectileState = live_p[0]
@@ -90,6 +102,9 @@ func draw_floor(run: Dictionary, al: float) -> void:
 				band_polyline(pts, Color(colors[1], 0.9 * a), 3.0, 2.0, 0.5)
 		&"well":
 			floor_pit(spot, r * s * WELL_PIT, r * s * WELL_PIT * ArenaView.Y_SCALE, PIT_DEPTH * 1.5 * s, style().void_color.lerp(colors[0], 0.3), a)
+			floor_pit(spot, r * s * WELL_CORE, r * s * WELL_CORE * ArenaView.Y_SCALE, PIT_DEPTH * 2.0 * s, style().void_color, a)
+			wash(spot, r * s, Color(colors[0], WELL_GLOW * a))
+			solid_ring(spot, r * s, 5.0, Color(colors[0], 1.0), a)
 			for k in RINGS:
 				var u3 := fmod(float(t) / 50.0 + float(k) / RINGS, 1.0)
 				floor_wave(spot, r * s * (1.0 - u3), 8.0, 6.0, Color(colors[0], 1.0), a * (1.0 - u3 * 0.5))
@@ -189,8 +204,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 				at.y -= 4.0 * sin(t * 0.05 + k)
 				# Low flat banks of fog: soft layers hugging the floor, so the prey stays readable.
 				var fog := Color(colors[0].lerp(style().bone, 0.55), 1.0)
-				v.draw_circle(at, pr * 0.9, Color(fog, 0.35 * a))
-				v.draw_circle(at - Vector2(pr * 0.2, pr * 0.3), pr * 0.6, Color(style().bone, 0.3 * a))
+				v.draw_circle(at, pr * 0.9, Color(fog, FOG_DISC * a))
+				v.draw_circle(at - Vector2(pr * 0.2, pr * 0.3), pr * 0.6, Color(style().bone, FOG_CAP * a))
 				wash(at, pr * 2.4, Color(fog, FOG_ALPHA * a))
 				wash(at - Vector2(0, pr * 0.25), pr * 1.6, Color(fog, FOG_ALPHA * 0.8 * a))
 		&"well":
@@ -203,6 +218,10 @@ func draw_air(run: Dictionary, al: float) -> void:
 				drop_shadow(foot2, h2, 9.0, a)
 				solid_rock(foot2 - Vector2(0, h2), 7.0 + 5.0 * noise(k, 7), k, style().stone_light.lerp(colors[0], 0.3), a * (1.0 - u4 * 0.6))
 		&"dome":
+			for k in SHELL_LOOPS:
+				var hu := float(k + 1) / (SHELL_LOOPS + 1)
+				var rr := r * s * cos(hu * PI * 0.5)
+				solid_loop(spot - Vector2(0, PYLON_H * 1.6 * hu), rr, rr * ArenaView.Y_SCALE, 0.0, SHELL_WIDTH, Color(colors[1], 1.0), a * SHELL_ALPHA)
 			bolt(spot, spot - Vector2(0, PYLON_H * 2.6), Color(colors[1], a), 3.5, int(run.seed) + t / 3)
 			solid_ball(spot - Vector2(0, PYLON_H * 2.6), 7.0, Color(colors[0], 1.0), a)
 		&"rain":

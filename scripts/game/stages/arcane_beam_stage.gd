@@ -32,6 +32,10 @@ const TRACK_ALPHA := 0.4
 const PRISM := 48.0
 const BANDS := [&"fire", &"holy", &"nature", &"ice", &"arcane"]
 const FAN := 0.22
+## Prismatic Ray's beam: its least full width, the solid white core under the bands (share of it), the glow along it.
+const PRISM_BEAM := 68.0
+const PRISM_CORE := 0.7
+const PRISM_GLOW := 0.35
 ## Verses: the scroll's height, glyphs in the stream, their size.
 const SCROLL := 120.0
 const STREAM_GLYPHS := 32
@@ -232,7 +236,11 @@ func _prism(run: Dictionary, al: float) -> void:
 	if close > 0.0:
 		# One beam split in rainbow bands lying side by side, glowing, with a flare at the head.
 		var side := span.normalized().orthogonal()
-		var bw := maxf(_width(run) * close, 10.0) / BANDS.size()
+		var total := maxf(_width(run), PRISM_BEAM) * close
+		var bw := total / BANDS.size()
+		v.draw_colored_polygon(PackedVector2Array([c + side * total * 1.5, to + side * total * 1.5, to - side * total * 1.5, c - side * total * 1.5]),
+			Color(style().bone, PRISM_GLOW * al * fade * 0.5))
+		_tube(c, to, total * PRISM_CORE, Color(style().bone, 1.0), Color(style().bone, 1.0), al * fade, false)
 		for b in BANDS.size():
 			var bc: Array = style().type_colors(BANDS[b])
 			var o := side * (float(b) - (BANDS.size() - 1) * 0.5) * bw

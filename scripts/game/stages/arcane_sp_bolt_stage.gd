@@ -31,6 +31,16 @@ const IMPACT_LEN := 2.6
 const CHAIN_FORKS := 3
 const CHAIN_JUMP := 90.0
 const DRAW_CAP_SP := 60
+## Shapes that gather in the hand through the startup (a growing motif held ahead of the chest), how far ahead (px).
+const CHARGE_SHAPES := [&"orb", &"lance", &"card"]
+const CHARGE_AHEAD := 34.0
+## A card's light pool is cut to this share (a flat white card glared over the dummy).
+const CARD_GLARE := 0.35
+## The Arcane Lance: its length behind and ahead of its head (times size), its width (share of size), its tip ball.
+const LANCE_BACK := 6.0
+const LANCE_FRONT := 2.0
+const LANCE_WIDTH := 2.6
+const LANCE_TIP := 1.2
 
 
 func after_ticks() -> int:
@@ -72,7 +82,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var s: float = sh[2] * BOLT_SCALE
 		var a: float = sh[3]
 		var head: Vector2 = foot - Vector2(0, SP_CHEST * HEAD_LIFT)
-		light_pool(foot, s * POOL_SHARE, run.colors[0], a)
+		light_pool(foot, s * POOL_SHARE, run.colors[0], a * (CARD_GLARE if shape == &"card" else 1.0))
 		match shape:
 			&"beam":
 				_beam(chest, head, s, run, a)
@@ -84,10 +94,38 @@ func draw_air(run: Dictionary, al: float) -> void:
 				solid_ball(head, s * 1.8, Color(run.colors[0], 1.0), a)
 			&"vine":
 				_vine(chest, head, run, a)
+			&"lance":
+				_lance(head, d, s, run, a)
+				drop_shadow(foot, SP_CHEST * HEAD_LIFT, s * 1.2, a)
 			_:
 				_trail(head, d, s, run, a)
 				sp_motif(shape, head, s, d, run.colors, a, tick() - int(run.start), int(run.seed))
+	if shots.is_empty() and int(run.hit_tick) < 0 and shape in CHARGE_SHAPES:
+		_charge(run, shape, size, al)
 	_impact(run, al)
+
+
+## The shot gathering ahead of the hand through the startup: grows from nothing to its flying size.
+func _charge(run: Dictionary, shape: StringName, size: float, al: float) -> void:
+	var a: ActionData = run.action
+	if int(run.ended) >= 0 or int(run.at) >= a.startup + 2:
+		return
+	var g := ease_out(startup_share(run))
+	var d := screen_dir(int(run.facing)).normalized()
+	var at := sp_chest(run) + d * CHARGE_AHEAD * g
+	var s := size * BOLT_SCALE * g
+	if shape == &"lance":
+		_lance(at, d, s, run, al)
+	else:
+		sp_motif(shape, at, s, d, run.colors, al * g, tick() - int(run.start), int(run.seed))
+
+
+## A long bright spear: a wide glow tube, a pale core, a tip ball and a head flare, pointing along `d`.
+func _lance(head: Vector2, d: Vector2, s: float, run: Dictionary, al: float) -> void:
+	light_tube(head - d * s * LANCE_BACK, head + d * s * LANCE_FRONT, s * LANCE_WIDTH, Color(run.colors[0], 1.0), Color(run.colors[1], 1.0), al, SP_CHEST)
+	light_tube(head - d * s * LANCE_BACK * 0.8, head + d * s * LANCE_FRONT, s * LANCE_WIDTH * 0.35, Color(style().bone, 1.0), Color(style().bone, 1.0), al)
+	solid_ball(head + d * s * LANCE_FRONT, s * LANCE_TIP, Color(run.colors[1], 1.0), al)
+	facet(head, s * 3.0, Color(run.colors[0], 0.3 * al))
 
 
 func _trail(head: Vector2, d: Vector2, s: float, run: Dictionary, al: float) -> void:

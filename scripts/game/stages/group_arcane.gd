@@ -210,7 +210,7 @@ const VARIANTS := {
 	&"ink_bolt": {"shape": &"ink", "size": 11.0},
 	&"magic_missile": {"shape": &"missile", "size": 8.0, "trail": 70.0},
 	&"spark": {"shape": &"spark", "size": 8.0},
-	&"spell_card": {"shape": &"card", "size": 17.0, "trail": 0.0},
+	&"spell_card": {"shape": &"card", "size": 9.0, "trail": 0.0},
 	&"arcane_orb": {"shape": &"orb", "size": 17.0, "trail": 0.0},
 	&"arcane_lance": {"shape": &"lance", "size": 9.0},
 	&"force_push": {"shape": &"wall", "size": 14.0, "trail": 0.0},
