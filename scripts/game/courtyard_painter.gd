@@ -65,6 +65,8 @@ const OUTLINE := 2.0
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 const Outside := preload("res://scripts/game/courtyard_outside.gd")
 const Wards := preload("res://scripts/game/courtyard_wards.gd")
+const Places := preload("res://scripts/game/courtyard_places.gd")
+const Ground := preload("res://scripts/game/courtyard_ground.gd")
 const Keep := preload("res://scripts/game/courtyard_keep.gd")
 const Buildings := preload("res://scripts/game/courtyard_buildings.gd")
 
@@ -323,6 +325,7 @@ func _draw_bailey(canvas: CanvasItem, area: Rect2) -> void:
 		var radius := 60.0 + _noise(k * 3 + 3) * 90.0
 		var tone := style.grass.lightened(0.06) if k % 2 == 0 else style.grass.darkened(0.12)
 		canvas.draw_colored_polygon(_blob(p, radius, k), Color(tone, 0.55))
+	Ground.draw_earth(self, canvas)
 	for yard in layout.earth_yards:
 		_draw_patch(canvas, Vector2(yard.x, yard.y), yard.z, style.dirt, style.dirt_dark, 11 + yard.x)
 	for path in layout.paths:
@@ -333,11 +336,12 @@ func _draw_bailey(canvas: CanvasItem, area: Rect2) -> void:
 	# The Open World gate's passage is paved up to its portcullis.
 	_draw_stones(canvas, Rect2(layout.open_world_lane()), [style.stone, style.stone_light, style.stone_light.lightened(0.08)])
 	_paved.append(Rect2(layout.open_world_lane()))
+	Ground.draw_streets(self, canvas)
 	_draw_kerbs(canvas)
 	# Tufts on the turf (not on the stone).
 	for k in 240:
 		var p := area.position + Vector2(_noise(k * 5 + 7) * area.size.x, _noise(k * 5 + 8) * area.size.y)
-		if _on_stone(p):
+		if _on_stone(p) or Ground.in_earth(layout, p):
 			continue
 		var key: String = ["prop_weeds", "prop_moss", "prop_weeds", "prop_flowers"][k % 4]
 		var tone := style.leaf if key != "prop_flowers" else style.bone
@@ -1178,21 +1182,11 @@ func _draw_armory(canvas: CanvasItem) -> void:
 	for corner in [fl, fr]:
 		_beam(canvas, corner, corner + up, style.wood, 8.0, "prop_wood_face")
 	var over := Vector2(14, 0)
-	var roof := PackedVector2Array([fl + up - over, fr + up + over, br + up + over - Vector2(0, ARMORY_ROOF_RISE),
-		bl + up - over - Vector2(0, ARMORY_ROOF_RISE)])
-	_textured(canvas, roof, "prop_wood_top", style.wood_dark)
-	_textured(canvas, PackedVector2Array([fl + up - over, fr + up + over, fr + up + over + Vector2(0, 10), fl + up - over + Vector2(0, 10)]),
-		"prop_wood_top", style.wood)
-	# The roof's shade falls on the pavilion's back wall and the floor in front of it (round 2).
+	# The roof's shade falls on the pavilion's back wall (round 2).
 	canvas.draw_rect(Rect2(bl.x, bl.y - ARMORY_HEIGHT, br.x - bl.x, ARMORY_ROOF_SHADE), Color(style.ink, 0.35))
 	Depth.shade_face(canvas, style, Rect2(bl.x, bl.y - ARMORY_HEIGHT, br.x - bl.x, ARMORY_HEIGHT))
-	# The roof pitches: its right half in shade and a lit ridge line, and it throws a shadow on the ground (round 2).
-	var ridge := (fl.y + bl.y) / 2.0 - ARMORY_HEIGHT - ARMORY_ROOF_RISE * 0.5
-	canvas.draw_colored_polygon(PackedVector2Array([Vector2((fl.x + fr.x) / 2.0, fl.y + up.y), fr + up + over,
-		br + up + over - Vector2(0, ARMORY_ROOF_RISE), Vector2((bl.x + br.x) / 2.0, bl.y + up.y - ARMORY_ROOF_RISE)]),
-		Color(style.ink, ROOF_SHADE_HALF))
-	canvas.draw_line(Vector2(bl.x - over.x, bl.y + up.y - ARMORY_ROOF_RISE), Vector2(br.x + over.x, br.y + up.y - ARMORY_ROOF_RISE),
-		Color(style.bone, 0.5), 2.0)
+	# A thatched roof over the footprint (courtyard look pass 2026-11-14: a timber hall wears thatch).
+	Buildings.roof(self, canvas, r, ARMORY_PLINTH + ARMORY_HEIGHT, ARMORY_ROOF_RISE + 8.0, Buildings.THATCH, 14.0)
 	Depth.cast(canvas, style, Vector2((fl.x + fr.x) / 2.0, fl.y), (fr.x - fl.x) * 0.5, ARMORY_HEIGHT * 0.45, 0.4)
 	# A red plaque with crossed swords on the fascia.
 	var mid := (fl.x + fr.x) / 2.0
@@ -2149,9 +2143,15 @@ func _draw_dressing(canvas: CanvasItem, kind: StringName, foot: Vector2) -> void
 		return
 	match kind:
 		&"tree":
-			_draw_tree(canvas, p, int(foot.x + foot.y))
+			if _keeps_tree(foot):
+				_draw_tree(canvas, p, int(foot.x + foot.y))
+			else:
+				_draw_shrub(canvas, p, int(foot.x + foot.y))
 		&"pine":
-			_draw_pine(canvas, p, int(foot.x - foot.y))
+			if _keeps_tree(foot):
+				_draw_pine(canvas, p, int(foot.x - foot.y))
+			else:
+				_draw_shrub(canvas, p, int(foot.x - foot.y))
 		&"lamp":
 			_draw_lamp(canvas, p, int(foot.x))
 		&"banner_pole":
@@ -2187,6 +2187,29 @@ func _draw_tree(canvas: CanvasItem, p: Vector2, seed: int) -> void:
 		# The lit facet: the clump's upper left.
 		var lit := PackedVector2Array([center, pts[4], pts[5], pts[6]])
 		canvas.draw_colored_polygon(lit, style.leaf.lightened(0.12))
+
+
+## The few trees the castle keeps (courtyard look pass 2026-11-14): at the edges and in the corners, none before a stop.
+## The other tree spots of the layout (solid) are drawn as a shrub of the same footprint.
+const KEPT_TREES := [Vector2(-1060, -330), Vector2(-880, 330), Vector2(780, 330), Vector2(-760, 560), Vector2(640, 560),
+	Vector2(-540, 200)]
+
+
+func _keeps_tree(foot: Vector2) -> bool:
+	for kept in KEPT_TREES:
+		if kept.distance_to(foot) < 4.0:
+			return true
+	return false
+
+
+## A low shrub: a shadow and a few low clumps of leaves (waist high, so nothing stands behind it).
+func _draw_shrub(canvas: CanvasItem, p: Vector2, seed: int) -> void:
+	Depth.cast(canvas, style, p, 18.0, 16.0)
+	for k in 3:
+		var center := p + Vector2((k - 1) * 11.0, -8.0 - (k % 2) * 6.0)
+		var pts := _facets(center, 13.0, seed + k, 7)
+		_poly(canvas, pts, style.leaf_dark if k != 1 else style.leaf, 1.5)
+		canvas.draw_colored_polygon(PackedVector2Array([center, pts[4], pts[5], pts[6]]), style.leaf.lightened(0.1))
 
 
 ## A pine: a shadow, a short trunk and three tiers of needles.
@@ -2226,6 +2249,7 @@ func _draw_forge(canvas: CanvasItem) -> void:
 	var fl := at(Vector2(r.position.x, r.end.y))
 	var fr := at(r.end)
 	var mid := (fl.x + fr.x) / 2.0
+	Buildings.roof(self, canvas, r, FORGE_HEIGHT, 34.0, Buildings.SLATE, 8.0)
 	# The hearth's mouth: an arch full of fire.
 	var flicker := sin(_tick() * 0.35) * 2.0
 	var mouth := PackedVector2Array([Vector2(mid - 28, fl.y - 6), Vector2(mid - 28, fl.y - 30), Vector2(mid - 16, fl.y - 42),
@@ -2385,28 +2409,7 @@ func _castle_props() -> Array[Dictionary]:
 	# The curtain wall on the outline's stepped cuts, its towers and the land past it.
 	out.append_array(Outside.props(self))
 	# The buildings: the Herald's tower, the sally port, the Descent, the barracks, the Tavern and the Clock tower.
-	var herald := Rect2(layout.herald_tower)
-	out.append({"y": herald.end.y * u, "draw": func(c):
-		_block(c, herald, HERALD_HEIGHT, style.keep_light, style.keep_stone, 1.5)
-		_draw_door(c, Vector2(herald.get_center().x, herald.end.y), &"online")})
-	var port := Rect2(layout.port)
-	out.append({"y": port.end.y * u, "draw": func(c):
-		_block(c, port, PORT_HEIGHT, style.keep_light, style.keep_stone, 1.5)
-		_draw_door(c, Vector2(port.get_center().x, port.end.y), &"arena")})
-	var descent := Rect2(layout.descent)
-	out.append({"y": descent.end.y * u, "draw": func(c):
-		_block(c, descent, DESCENT_HEIGHT, style.keep_light, style.keep_stone, 1.75)
-		_draw_great_gate(c, descent)})
-	for entry in [[layout.barracks, BARRACKS_HEIGHT, true], [layout.tavern, TAVERN_HEIGHT, true],
-			[layout.clock_tower, CLOCK_TOWER_HEIGHT, false]]:
-		var r := Rect2(entry[0])
-		var h: float = entry[1]
-		var timber: bool = entry[2]
-		out.append({"y": r.end.y * u, "draw": func(c):
-			if timber:
-				_block(c, r, h, style.wood_light, style.wood, 0.0, true)
-			else:
-				_block(c, r, h, style.keep_light, style.keep_stone, 1.5)})
+	out.append_array(Places.props(self))
 	# The great hall's stations.
 	var hall := layout.great_hall()
 	var back := (hall.position.y + 1) * u
