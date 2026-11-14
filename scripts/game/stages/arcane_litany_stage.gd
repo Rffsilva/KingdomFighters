@@ -20,12 +20,16 @@ const ORBIT_HEIGHT := 40.0
 ## Amen: the cross's arm length on the floor and standing, the standing cross's life.
 const CROSS := 130.0
 const STANDING_CROSS := 120.0
-const CROSS_TICKS := 22
+const CROSS_TICKS := 60
 ## The standing cross sorts this many px behind its foot, so the target stands in front of it.
 const CROSS_BEHIND := 2.0
 ## The floor cross's half width and thickness (px).
-const CROSS_HALF := 10.0
-const CROSS_THICK := 5.0
+const CROSS_HALF := 16.0
+const CROSS_THICK := 11.0
+## The chained circle that stays round the floor cross (radius px, band width px, glow alpha).
+const CIRCLE_R := 110.0
+const CIRCLE_W := 10.0
+const CIRCLE_GLOW := 0.35
 ## Chains binding the prey: how many, how many links, their size.
 const CHAINS := 6
 const LINKS := 7
@@ -140,6 +144,12 @@ func standing(run: Dictionary, al: float) -> void:
 ## The cross of text on the floor under the target (squashed), `u` how far it is stamped.
 func _floor_cross(run: Dictionary, c: Vector2, al: float, u: float) -> void:
 	var colors: Array = run.colors
+	wash(c, CIRCLE_R * 1.1, Color(colors[0], CIRCLE_GLOW * al * u))
+	solid_ring(c, CIRCLE_R * u, CIRCLE_W, Color(colors[0], 1.0), al)
+	solid_ring(c, CIRCLE_R * u * 0.8, CIRCLE_W * 0.5, Color(colors[1], 1.0), al * 0.8)
+	for q in 8:
+		var ang3 := TAU * q / 8.0 + 0.2
+		ball_chain(ground(c, Vector2.from_angle(ang3) * CIRCLE_R * u), ground(c, Vector2.from_angle(ang3 + 0.4) * CIRCLE_R * u), 3, 5.0, 5.0, Color(colors[1], 1.0), al * 0.9)
 	var arm := CROSS * u
 	for d: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
 		var reach := arm * (1.4 if d.y > 0.0 else 1.0)
