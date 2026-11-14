@@ -15,7 +15,7 @@ const WHEEL_RADIUS := 100.0
 const RIM_SHARE := 1.15
 const SPOKE_WIDTH := 3.0
 ## A motif's half size by rung and how high it rides over the floor.
-const MOTIF_SIZE := {3: 24.0, 4: 36.0, 5: 48.0}
+const MOTIF_SIZE := {3: 18.0, 4: 25.0, 5: 32.0}
 const MOTIF_LIFT := 46.0
 ## A vine's thorns, the stave's lines, how far apart they are.
 const THORNS := 4

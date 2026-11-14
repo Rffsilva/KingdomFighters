@@ -13,13 +13,14 @@ const RISE_TICKS := 16
 const LEAP_TICKS := 14
 const AURA_R := 38.0
 const AURA_PIECES := 6
-const GLOW_SHARE := 1.5
+const GLOW_SHARE := 1.1
+const GLOW_ALPHA := 0.16
 const AURA_PIECE := 7.0
 const AURA_LIFT := 14.0
 const DRAW_CAP_SP := 80
-## The familiar itself, fighter-sized: its half size (px), how far a flier hovers, the bob, its shadow size share.
-const FAMILIAR := 52.0
-const FAMILIAR_MAX_SIZE := 1.5
+## The familiar itself, smaller than a fighter so a field of them does not fill the screen (Ricardo, 2026-11-14): its half size (px), how far a flier hovers, the bob, its shadow size share.
+const FAMILIAR := 36.0
+const FAMILIAR_MAX_SIZE := 1.25
 const FLIER_LIFT := 30.0
 const BOB := 3.0
 const SHADOW_SHARE := 1.1
@@ -87,7 +88,7 @@ func _familiar(run: Dictionary, p: ProjectileState, kind: StringName, foot: Vect
 	var dx := signf(sp_dir(p).x)
 	if dx == 0.0:
 		dx = 1.0
-	facet(foot - Vector2(0, lift + size * KIT_FOOT), size * GLOW_SHARE, Color(run.colors[0], 0.28 * al * born))
+	facet(foot - Vector2(0, lift + size * KIT_FOOT), size * GLOW_SHARE, Color(run.colors[0], GLOW_ALPHA * al * born))
 	cast(foot, size * 0.5, lift, al * born)
 	drop_shadow(foot, lift, size * SHADOW_SHARE, al * born)
 	beast(kind, foot - Vector2(0, lift + size * KIT_FOOT), size, dx, run.colors, al * born, tick() + k * 7, foot)
