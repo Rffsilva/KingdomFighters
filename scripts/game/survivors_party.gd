@@ -413,8 +413,13 @@ func _on_server_said(text: String) -> void:
 	for k in answer.sold:
 		if int(k) < loot.gear.size():
 			sold.append(loot.gear[int(k)])
-	if view.super_tally.save_into(character):
-		roster.save()
+	# The run counts on the Skill quests here, since the server paid it. Quick study is the Kingdom's rank as the server
+	# read it ("quick"), not the device's copy; the count itself is a device save with no server step.
+	character.bump_quest("survivors_runs")
+	if bool(answer.get("quick", false)):
+		character.bump_quest("survivors_runs")
+	view.super_tally.save_into(character)
+	roster.save()
 	SoundPlayer.sfx(&"chest_open")
 	levels_gained += int(answer.levels)
 	xp_banked += int(answer.xp)

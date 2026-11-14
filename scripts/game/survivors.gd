@@ -559,7 +559,7 @@ func finish(result: String) -> void:
 	xp_banked += chest_xp
 	character.bump_quest("survivors_runs")
 	# Quick study: a run may count for more on the Skill quests, decided by the run's seed.
-	if _seed % 100 < PassiveEffects.percent(KingdomDues.my_ranks(account), &"survivor_quest"):
+	if PassiveEffects.quick_study(KingdomDues.my_ranks(account), _seed):
 		character.bump_quest("survivors_runs")
 	view.super_tally.save_into(character)
 	character.note_quest("survivors_best_seconds", run.tick / CombatSim.TICKS_PER_SECOND)

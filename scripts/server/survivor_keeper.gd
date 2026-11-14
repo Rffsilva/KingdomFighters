@@ -163,6 +163,7 @@ func reward(from: int, kill_xp: int, chest_xp: int, chest_level: int, rounds: in
 				sold.append(k)
 	_send.call(from, "CHEST|" + JSON.stringify({"xp": got.xp, "levels": maxi(int(got.levels), 0), "sold": sold,
 			"gold": int(opened.result.gold) if not opened.is_empty() else 0, "boss": boss,
+			"quick": PassiveEffects.quick_study(ranks, int(_setup.seed) + rounds),
 			"misses_by": opened.get("misses_by", {})}))
 
 
