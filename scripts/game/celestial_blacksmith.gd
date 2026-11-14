@@ -358,7 +358,8 @@ func _attribute_detail() -> void:
 		_small(_detail, "No attributes to shuffle.")
 	for i in piece.gems.size():
 		var sh := craft.can_shuffle(piece, i)
-		var s := _button(_detail, "Jewel of Shuffle: reroll %s" % ATTRIBUTES.name_of(piece.gems[i]), func(): shuffle_attribute(selected, i))
+		var s := _button(_detail, "Jewel of Shuffle: reroll  %s" % AttributeChips.value_of_code(piece.gems[i]), func(): shuffle_attribute(selected, i))
+		AttributeChips.icon_button(s, piece.gems[i])
 		s.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		s.disabled = sh != GearCraft.Result.OK
 		if sh != GearCraft.Result.OK:
@@ -387,7 +388,7 @@ func add_attribute(piece, seed_value := -1) -> GearCraft.Result:
 	piece = _own_level_copy(piece)
 	var r := craft.upgrade(piece, seed_value if seed_value >= 0 else rng.randi())
 	selected = piece
-	message = "%s is now %s, with %s." % [piece_name(piece), RARITY_NAMES[clampi(piece.rarity, 0, 2)], ATTRIBUTES.name_of(piece.gems[piece.gems.size() - 1])]
+	message = "%s is now %s, with %s." % [piece_name(piece), RARITY_NAMES[clampi(piece.rarity, 0, 2)], AttributeChips.words_of_code(piece.gems[piece.gems.size() - 1])]
 	SoundPlayer.sfx(&"gem_upgrade")
 	_save()
 	if visible:
@@ -404,10 +405,10 @@ func shuffle_attribute(piece, index: int, seed_value := -1) -> GearCraft.Result:
 			_refresh(false)
 		return why
 	piece = _own_level_copy(piece)
-	var was: String = ATTRIBUTES.name_of(piece.gems[index])
+	var was: String = AttributeChips.words_of_code(piece.gems[index])
 	var r := craft.shuffle(piece, index, seed_value if seed_value >= 0 else rng.randi())
 	selected = piece
-	message = "%s became %s." % [was, ATTRIBUTES.name_of(piece.gems[index])]
+	message = "%s became %s." % [was, AttributeChips.words_of_code(piece.gems[index])]
 	SoundPlayer.sfx(&"jewel_shuffle")
 	_save()
 	if visible:

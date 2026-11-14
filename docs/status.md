@@ -87,3 +87,4 @@ What is built, one entry per system, newest first (moved out of CLAUDE.md on 202
 
 ## Balance sweep (2026-11-13)
 Sims run for every `on request` balance entry; no number changed (Versus rounds read 4.6 s against a 30 to 60 s band at every level, cause to find first). `tools/weapon_sim.gd` and `tools/weapon_chart.py` skip weapons with no light attack. `tools/skill_quest_rates.gd` crashes (null `guard_cancel_frames`). Details: [content/balance.md](content/balance.md).
+- Gear attributes as stat icons (2026-11-14, Ricardo: no passive names on gear menus): `AttributeChips` in the Workshop, Kingdom Bank, Celestial Blacksmith, Armory, Gambler prize; `tests/test_attribute_chips.gd`; Training Room dev tab and Glossary table unchanged.

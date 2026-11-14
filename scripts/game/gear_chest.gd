@@ -97,6 +97,9 @@ var _detail_name: Label
 var _detail: Label
 ## The requirement chips under the detail (StatMarks): red for what is missing.
 var _req_row: HBoxContainer
+## The shown piece's attributes (and, under the info line, what the worn gear adds up to) as stat icons.
+var _attr_row: HFlowContainer
+var _worn_attr_row: HFlowContainer
 ## The focused Skill's star chart (hidden for gear).
 var _chart: Control
 ## The Character panel (CharacterStats): the character's numbers, with the
@@ -192,6 +195,8 @@ func _ready() -> void:
 	_req_row = HBoxContainer.new()
 	_req_row.add_theme_constant_override("separation", 12)
 	words.add_child(_req_row)
+	_attr_row = AttributeChips.row()
+	words.add_child(_attr_row)
 	_chart = StarChart.new()
 	_chart.custom_minimum_size = Vector2(190, 150)
 	_chart.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -201,6 +206,8 @@ func _ready() -> void:
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.custom_minimum_size = Vector2(0, 46)
 	column.add_child(_info)
+	_worn_attr_row = AttributeChips.row()
+	column.add_child(_worn_attr_row)
 
 
 func _scrolled(parent: Control, width: float) -> VBoxContainer:
@@ -310,7 +317,12 @@ func _refresh(focus_slots: bool) -> void:
 		slot_buttons = _equipment_slots()
 		first_choice = _equipment_list(p)
 		_info.text = _equipment_info(p)
+		var worn: Array = []
+		worn.append_array(sheet.armor)
+		worn.append_array(sheet.weapons)
+		AttributeChips.fill_totals(_worn_attr_row, worn, 18)
 	elif tab == Tab.BOOK:
+		AttributeChips.fill(_worn_attr_row, [])
 		if int(sheet.quest_flags.get(SkillQuests.BOOK_NEW, 0)) > 0 or int(sheet.quest_flags.get(SkillQuests.BOOK_SEEN, 0)) == 0:
 			sheet.quest_flags.erase(SkillQuests.BOOK_NEW)
 			sheet.quest_flags[SkillQuests.BOOK_SEEN] = 1
@@ -320,6 +332,7 @@ func _refresh(focus_slots: bool) -> void:
 		_info.text = "Skills are learned by their quests: each page is a ladder, and each step asks for what its Skill is about, counted in dungeons and Survivor runs."
 		_show_stats()
 	else:
+		AttributeChips.fill(_worn_attr_row, [])
 		slot_buttons = _skill_slots(p)
 		first_choice = _skill_list(p)
 		_info.text = "You equip 2 Specials and a Super."
@@ -736,6 +749,7 @@ func _show_detail(text: String, skill: ActionData = null, item = null, hand := 0
 	var reqs: Array = StatMarks.requirements_of(skill if skill else item, hand == 1)
 	var stats: FighterStats = sheet.fighter_stats() if sheet != null and sheet.owns_gear() else null
 	StatMarks.fill(_req_row, reqs, stats, 16, skill != null and skill in sheet.fighter_stats().free_skills)
+	AttributeChips.fill_piece(_attr_row, item, 18) if item != null else AttributeChips.fill(_attr_row, [])
 	_chart.scores = StarChart.scores_for(skill)
 	_chart.visible = skill != null and not _chart.scores.is_empty()
 	var lines := text.split("\n", true, 1)
@@ -793,15 +807,13 @@ static func _armor_text(piece: ArmorData) -> String:
 	return Screen._armor_text(piece, false) + attribute_suffix(piece)
 
 
-## " [Rare: Small Lifesteal | Medium Poise]" for a piece with attributes.
+## " [Rare, +3]" for a piece with attributes: its rarity and level; the attributes
+## themselves are stat icons (AttributeChips), never names.
 static func attribute_suffix(item) -> String:
 	if GearAttributes.slots_of(item) == 0:
 		return ""
-	var parts := PackedStringArray()
-	for code in item.gems:
-		parts.append(GearAttributes.TABLE.name_of(code))
-	return "  [%s%s%s]" % [["Normal", "Uncommon", "Rare", "Unique"][clampi(item.rarity, 0, 3)],
-		"" if item.gear_level == 0 else ", +%d" % item.gear_level, ": " + " | ".join(parts) if not parts.is_empty() else ""]
+	return "  [%s%s]" % [["Normal", "Uncommon", "Rare", "Unique"][clampi(item.rarity, 0, 3)],
+		"" if item.gear_level == 0 else ", +%d" % item.gear_level]
 
 
 ## Puts `item` in equipment slot `k` (a hand or an armor slot) and saves.
@@ -950,8 +962,7 @@ func _say(text: String) -> void:
 
 
 func _equipment_info(p: FighterStats) -> String:
-	var gems := GearAttributes.worn_summary(p)
-	return ("Attributes: %s\n" % "   ".join(gems) if not gems.is_empty() else "") + "Armor weight %d of %d (carry capacity)   Defense %d   Barrier %d   Delayed damage %d%%   Health %d" % [
+	return "Armor weight %d of %d (carry capacity)   Defense %d   Barrier %d   Delayed damage %d%%   Health %d" % [
 		CharacterSheet.armor_weight(sheet.armor), rules.carry_capacity(sheet.fighter_stats()), p.total_defense(rules), p.max_barrier(rules),
 		p.glancing_percent(rules), rules.max_health(p)]
 
