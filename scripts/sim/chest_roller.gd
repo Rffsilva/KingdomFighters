@@ -68,6 +68,7 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level:
 	if deep_depth > 0:
 		loot.gold = loot.gold * DEEP.gold_percent(deep_depth) / 100
 	loot.gold = loot.gold * (100 + int(perks.get("gold", 0))) / 100
+	loot.depth = clampi(level, 1, 4)
 	loot.cart = scale_cart(CASTLE.cart_for(monster_level, level), int(perks.get("cart", 0)))
 	if boss_room_cleared and boss_id != &"":
 		_roll_unique(loot, config, boss_id, unique_misses, dungeon_seed, slot, stats, false, DEEP.unique_percent(deep_depth) * (100 + int(perks.get("unique", 0))) / 100)

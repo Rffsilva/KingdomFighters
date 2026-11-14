@@ -27,6 +27,7 @@ const TEXTS := {
 	&"deep_open": "The Deep is open. Beat the Dragon's Roost and the Gatekeeper offers a climb: one boss floor at a time against a sand clock.",
 	&"siege_orders": "A siege has begun. Hold the Order button and push a direction to command your soldiers: up Push, sideways Hold, down Fall back to me. The keys 1, 2 and 3 do it at once.",
 	&"throne_door": "The throne room's door on the keep's steps is open. Walk in to see your Kingdom: the throne, the castle table where goods become buildings, and the roll where you swear your fighters in.",
+	&"first_order": "Your first timed order. The crew works while you are away, and every chest you open takes minutes off it, the deeper the chest the more.",
 	&"map_table": "The realm. Pick land that touches yours and attack it: break its gate and it pays the Kingdom gold every hour. Collect opens every chest.",
 	&"realm_raid": "A raid is coming: the races want their land back. Open the raided land's card and Defend it, or build its Fort and Garrison until it holds itself. The Steward at the foot of the map says what to do first.",
 	&"skill_book": "A Skill quest taught you a Skill. The Skill book (the lectern) shows every quest and what comes next.",

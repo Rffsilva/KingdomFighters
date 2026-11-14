@@ -71,19 +71,29 @@ static func cart_of(entries: Array, ranks: Dictionary = {}) -> Dictionary:
 	return CASTLE.clamp_cart(PassiveEffects.cart(ranks, total))
 
 
+## The depths of the chests those entries hold, added up (each point speeds the castle's running order).
+static func depth_of(entries: Array) -> int:
+	var total := 0
+	for e in entries:
+		var loot: Variant = e.get("loot")
+		if loot is ChestLoot and not loot.cart.is_empty():
+			total += loot.depth
+	return total
+
+
 ## Pays a cart into the device's Kingdom. Returns what was stored ({good: amount}; the Storehouse's room is the limit).
 ## The caller saves the account.
-static func pay_cart_local(account: AccountChest, cart: Dictionary, at: int) -> Dictionary:
+static func pay_cart_local(account: AccountChest, cart: Dictionary, at: int, depth := 0) -> Dictionary:
 	if cart.is_empty():
 		return {}
-	return account.realm.add_goods(LOCAL_MEMBER, cart, at, CASTLE)
+	return account.realm.add_cart(LOCAL_MEMBER, cart, depth, at, CASTLE)
 
 
 ## Pays a cart into Kingdom `code` on the game server (`realm_cart`); `done` gets what was stored.
-static func pay_cart_remote(cart: Dictionary, code: String, request: Callable, done: Callable) -> void:
+static func pay_cart_remote(cart: Dictionary, code: String, request: Callable, done: Callable, depth := 0) -> void:
 	if cart.is_empty() or code == "" or not request.is_valid():
 		return
-	request.call({"op": "realm_cart", "kingdom": code, "cart": cart}, func(a: Dictionary):
+	request.call({"op": "realm_cart", "kingdom": code, "cart": cart, "depth": depth}, func(a: Dictionary):
 		if a.get("ok", false):
 			done.call(a.get("stored", {})))
 

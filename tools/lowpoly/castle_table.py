@@ -441,6 +441,99 @@ def icon(bid):
     return piece(bid, 3) + disc
 
 
+# ------------------------------------------------------------------ the estate's outbuildings (castle management, part 3)
+OUT_IDS = ["mill", "sawmill", "stonemason", "granary", "market", "stables", "workshop", "infirmary"]
+
+
+def out_icon(oid):
+    """An outbuilding's icon model: a small building on a turf disc, each readable on its own at 48 px."""
+    disc = column([(-2, 17, 13), (0, 18, 14)], 10, TURF)
+    return OUT_MODELS[oid]() + disc
+
+
+def _mill():
+    m = column([(0, 6.0, 6.0), (20, 4.2, 4.2)], 8, STONE_PALE)
+    m += spire(0, 0, 20, 5.2, 8, ROOF_RED_DARK, n=8)
+    for a in (0, 90, 180, 270):
+        m += box((0, 0, 7.0), (2.8, 0.6, 14.0), CLOTH).rot("y", a + 25).move(0, -4.6, 17.0)
+    m += box((0, -5.0, 3.0), (3.4, 1.0, 6.0), WOOD_DARK)
+    return m
+
+
+def _sawmill():
+    m = hut(0, 0, 0, 16, 10, 7, WOOD, THATCH_DARK)
+    m += log_pile(-4, 10, 0, 4, 12.0, 1.8)
+    m += tube([(9, 4, 4), (9, 4.6, 4.2)], [4.6, 4.6], 12, IRON)
+    m += box((9, 6, 2.0), (2, 2, 4), WOOD_DARK)
+    return m
+
+
+def _stonemason():
+    m = box((-4, 0, 6), (16, 12, 12), STONE).jitter(0.6, 3)
+    m += box((9, 4, 3), (7, 6, 6), STONE_PALE).jitter(0.4, 5)
+    m += box((-10, 9, 2), (6, 5, 4), STONE_DARK).jitter(0.4, 2)
+    m += tube([(4, -6, 12), (9, -6, 17)], [0.8, 0.8], 5, WOOD)
+    m += box((9.6, -6, 18), (4.4, 2.4, 2.6), IRON)
+    return m
+
+
+def _granary():
+    m = Mesh()
+    for x in (-6, 6):
+        for y in (-4, 4):
+            m += box((x, y, 3), (2.2, 2.2, 6), WOOD_DARK)
+    m += box((0, 0, 9.5), (17, 12, 7), WOOD)
+    m += gable(0, 0, 13, 17, 12, 8, THATCH)
+    m += box((0, 6.2, 9.0), (4, 0.8, 5), WOOD_DARK)
+    m += sphere((-12, 2, 3), (3.4, 3.4, 4.2), 6, 3, THATCH_DARK)
+    return m
+
+
+def _market():
+    m = box((0, 0, 3), (18, 9, 6), WOOD)
+    for x in (-8.5, 8.5):
+        m += box((x, 4, 8), (1.4, 1.4, 16), WOOD_DARK)
+    for i in range(6):
+        m += box((-7.5 + i * 3, 2, 15.5 - 0.3 * i), (3.0, 12, 1.2), ROOF_RED if i % 2 else CLOTH)
+    m += box((-5, 0, 7.5), (4, 4, 3), WOOD_PALE)
+    m += sphere((3, 0, 7.2), (2.4, 2.4, 2.0), 6, 3, GOLD)
+    m += sphere((6, 1, 7.0), (2.0, 2.0, 1.8), 6, 3, FIELD)
+    return m
+
+
+def _stables():
+    m = box((0, -2, 5), (22, 9, 10), WOOD)
+    m += gable(0, -2, 10, 22, 9, 6, THATCH_DARK)
+    m += box((0, 2.6, 4), (9, 0.8, 8), EARTH_DARK)
+    for x in (-10, -5, 0, 5, 10):
+        m += box((x, 10, 3), (1.2, 1.2, 6), WOOD_DARK)
+    m += box((0, 10, 4.5), (22, 0.8, 1.0), WOOD_PALE)
+    m += box((0, 10, 2.0), (22, 0.8, 1.0), WOOD_PALE)
+    return m
+
+
+def _workshop():
+    m = hut(-3, -2, 0, 14, 10, 7, WOOD, ROOF_RED_DARK)
+    m += box((9, 6, 2.5), (6, 3, 5), IRON)
+    m += box((9, 6, 5.6), (8, 3.6, 1.6), IRON)
+    m += tube([(6, 9, 6), (12, 9, 12)], [0.7, 0.7], 5, WOOD)
+    m += box((12.4, 9, 12.6), (4, 2.4, 2.2), IRON)
+    m += tube([(-12, 8, 4), (-12, 8.6, 4.2)], [3.6, 3.6], 12, WOOD_PALE)
+    return m
+
+
+def _infirmary():
+    m = hut(0, 0, 0, 18, 11, 8, CLOTH, ROOF_RED, along_x=False)
+    m += box((0, 5.8, 9.5), (5.4, 0.6, 1.6), WAX)
+    m += box((0, 5.8, 9.5), (1.6, 0.6, 5.4), WAX)
+    m += box((6, 5.8, 3.5), (3, 0.6, 5), WOOD_DARK)
+    return m
+
+
+OUT_MODELS = {"mill": _mill, "sawmill": _sawmill, "stonemason": _stonemason, "granary": _granary, "market": _market,
+              "stables": _stables, "workshop": _workshop, "infirmary": _infirmary}
+
+
 def sheaf():
     m = Mesh()
     for k in range(13):

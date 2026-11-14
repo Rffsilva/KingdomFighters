@@ -1,0 +1,80 @@
+class_name CastleAdvice
+extends RefCounted
+## The Steward's advice at the castle table (castle management, "Zero configuration, optional depth"): the single best
+## next order, the same one-line-and-one-button the realm map has (RealmAdvice). Pure: it reads a KingdomState and the
+## configs and changes nothing. The order of preference:
+##   1. the Keep (it opens everything else);
+##   2. the estate's default outbuildings not yet standing, on the first open plot (Mill, Sawmill, Stonemason, Granary,
+##      Stables, Workshop);
+##   3. the castle building furthest behind the Keep, producers first;
+##   4. a level of an outbuilding already standing, the lowest first.
+## `best` returns {kind, id, plot, line, button}: `kind` is "castle", "estate", "save" (nothing can be bought now: `line`
+## says what is short) or "none"; `plot` is -1 for a castle building.
+
+## The Steward's default estate, in the order he fills it.
+const DEFAULT_ESTATE: Array[StringName] = [&"mill", &"sawmill", &"stonemason", &"granary", &"stables", &"workshop"]
+const GROWTH: Array[StringName] = [&"farm", &"lumber_camp", &"quarry", &"storehouse", &"barracks", &"walls", &"watchtower"]
+
+
+static func _result(kind: String, id: StringName, plot: int, line: String, button: String) -> Dictionary:
+	return {"kind": kind, "id": str(id), "plot": plot, "line": line, "button": button}
+
+
+## Every order worth considering, best first: [{kind, id, plot}].
+static func candidates(state: KingdomState, castle: CastleConfig) -> Array:
+	var out: Array = [{"kind": "castle", "id": CastleConfig.KEEP, "plot": -1}]
+	for id in DEFAULT_ESTATE:
+		if state.estate_plot_of(id) >= 0:
+			continue
+		for plot in castle.plots():
+			if state.estate_at(plot).is_empty() and state.keep_level() >= castle.plot_needs(plot):
+				out.append({"kind": "estate", "id": id, "plot": plot})
+				break
+	var behind := GROWTH.duplicate()
+	behind.sort_custom(func(a, b): return state.building_level(a) < state.building_level(b))
+	for id in behind:
+		out.append({"kind": "castle", "id": id, "plot": -1})
+	var standing := DEFAULT_ESTATE.duplicate()
+	standing.sort_custom(func(a, b): return state.estate_level(a) < state.estate_level(b))
+	for id in standing:
+		var plot := state.estate_plot_of(id)
+		if plot >= 0:
+			out.append({"kind": "estate", "id": id, "plot": plot})
+	return out
+
+
+## Why candidate `c` cannot be ordered now ("" when it can).
+static func problem(state: KingdomState, castle: CastleConfig, config: KingdomConfig, c: Dictionary) -> String:
+	if c.kind == "castle":
+		return state.order_problem(StringName(str(c.id)), castle, config)
+	return state.estate_problem(int(c.plot), StringName(str(c.id)), castle, config)
+
+
+## The level and the seconds order `c` would take.
+static func describe(state: KingdomState, castle: CastleConfig, c: Dictionary) -> Dictionary:
+	var id := StringName(str(c.id))
+	var level := 1
+	if c.kind == "castle":
+		level = state.building_level(id) + state.queued_levels("castle", id, -1) + 1
+	else:
+		var here := state.estate_at(int(c.plot))
+		level = 1 if here.is_empty() else int(here.level) + state.queued_levels("estate", id, int(c.plot)) + 1
+	var name := castle.name_of(id) if c.kind == "castle" else castle.out_name(id)
+	return {"name": name, "level": level, "seconds": state.order_seconds(state.order_base(str(c.kind), level, castle), castle)}
+
+
+static func best(state: KingdomState, castle: CastleConfig, config: KingdomConfig) -> Dictionary:
+	var blocked: Dictionary = {}
+	for c in candidates(state, castle):
+		var why := problem(state, castle, config, c)
+		if why == "":
+			var d := describe(state, castle, c)
+			var line := "%s %d" % [d.name, d.level]
+			line += ", at once." if int(d.seconds) == 0 else ", %s." % RealmAdvice.time_text(int(d.seconds))
+			return _result(str(c.kind), StringName(str(c.id)), int(c.plot), line, "Order")
+		if blocked.is_empty() and (why.begins_with("Short") or why == "The queue is full."):
+			blocked = {"c": c, "why": why}
+	if not blocked.is_empty():
+		var d := describe(state, castle, blocked.c)
+		return _result("save", StringName(str(blocked.c.id)), int(blocked.c.plot), "%s %d: %s" % [d.name, d.level, blocked.why], "")
+	return _result("none", &"", -1, "The castle is in order.", "")
