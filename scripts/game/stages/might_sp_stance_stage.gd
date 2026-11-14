@@ -66,12 +66,15 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 
 ## The Crowd Pleaser's gold crown: a big laurel wreath ringing the raised weapon, a glow behind it and sparks cheering up.
 const CROWN_R := 52.0
+const CROWN_DROP := 60.0
 const CROWN_SPARKS := 7
 func _crown(run: Dictionary, c: Vector2, colors: Array, fade: float) -> void:
 	var r := CROWN_R * minf(sp_size(run), 2.0) * 0.8
-	wash(c, r * 1.6, Color(colors[1], 0.35 * fade))
-	laurel(c, r, PI * 0.05, PI * 0.95, 7, colors, fade, ArenaView.Y_SCALE * 1.6)
-	laurel(c, r, PI * 1.05, PI * 1.95, 7, colors, fade, ArenaView.Y_SCALE * 1.6)
+	wash(c, r * 1.3, Color(colors[1], 0.12 * fade))
+	# The crown rings the torso (a tilted wreath at waist height), clear of the health bars.
+	var ring_c := c + Vector2(0, CROWN_DROP)
+	laurel(ring_c, r, PI * 1.05, PI * 1.95, 9, colors, fade, ArenaView.Y_SCALE * 1.2)
+	laurel(ring_c, r, PI * 0.05, PI * 0.95, 9, colors, fade, ArenaView.Y_SCALE * 1.2)
 	for k in count(CROWN_SPARKS):
 		var u := fmod(float(tick()) / 26.0 + noise(k, 3), 1.0)
 		var p := c + Vector2((noise(k, 5) - 0.5) * r * 2.4, -r * 0.2 - u * r * 1.6)

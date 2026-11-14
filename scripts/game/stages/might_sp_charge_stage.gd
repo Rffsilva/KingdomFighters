@@ -99,7 +99,7 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 		lead_at = lerpf(BULL_FROM, BULL_TO, ease_out(run_u))
 		lift = BULL_LIFT
 		s *= BULL_SIZE
-	if run.v == &"wedge" or run.v == &"shoulder":
+	if run.v in [&"wedge", &"shoulder", &"gambit", &"decree", &"lunge"]:
 		lift = LOW_LIFT
 	var c := feet + dir * lead_at - Vector2(0, lift)
 	var colors: Array = run.colors
@@ -118,17 +118,16 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 			_rubble_wave(run, feet, dir, colors, al)
 		&"paw":
 			# A great paw print pressed into the floor under the lead: a raised pad, four toe pads, claws.
-			var pg := feet + dir * LEAD * BEAR_PAW_BACK
 			var bear_at := feet + dir * BEAR_LEAD
 			var bearx := 1.0 if dir.x >= 0.0 else -1.0
 			StageCreatures.quadruped(self, bear_at, bearx, BEAR_LEN, &"bear", Color(colors[0], 1.0), al, float(tick()) * BEAST_STRIDE)
-			s *= 0.55
+			# Two paw prints left behind it on the floor.
 			var pad_c := Color(st.bone.lerp(colors[0], 0.5), 1.0)
-			floor_plate(pg, s * 0.34, s * 0.34 * ArenaView.Y_SCALE, 6.0, pad_c, al)
-			for k in 4:
-				var p := pg + Vector2((k - 1.5) * s * 0.3, -s * 0.3 * ArenaView.Y_SCALE - (0.1 if k % 3 != 0 else 0.0) * s)
-				floor_plate(p, s * 0.12, s * 0.12 * ArenaView.Y_SCALE, 5.0, pad_c, al)
-				solid_spike(p + Vector2(0, -2.0), s * 0.2, s * 0.08, colors[1], al)
+			for k in 2:
+				var pg := feet - dir * (30.0 + 46.0 * k)
+				floor_plate(pg, 16.0, 16.0 * ArenaView.Y_SCALE, 4.0, pad_c, al * (1.0 - 0.3 * k))
+				for q in 3:
+					floor_plate(pg + Vector2((q - 1) * 11.0, -16.0 * ArenaView.Y_SCALE - 3.0), 5.0, 5.0 * ArenaView.Y_SCALE, 3.0, pad_c, al * (1.0 - 0.3 * k))
 		&"lunge":
 			_beast_spear(c, dir, s, colors, al)
 		&"bull":
@@ -257,7 +256,7 @@ func _lance(c: Vector2, dir: Vector2, colors: Array, al: float) -> void:
 ## Emperor's Decree: a big gold laurel wreath facing forward with a sealed scroll slamming down in it.
 func _decree(run: Dictionary, c: Vector2, dir: Vector2, colors: Array, al: float) -> void:
 	var st := style()
-	wash(c, DECREE_R * 1.8, Color(colors[1], 0.32 * al))
+	wash(c, DECREE_R * 1.5, Color(colors[1], 0.12 * al))
 	laurel(c, DECREE_R, PI * 0.1, PI * 0.9, 8, colors, al, 1.0)
 	laurel(c, DECREE_R, PI * 1.1, PI * 1.9, 8, colors, al, 1.0)
 	var paper := lit_tone(st.bone)
