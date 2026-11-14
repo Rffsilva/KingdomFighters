@@ -1094,7 +1094,7 @@ def world_tree_spear():
     """A glowing sap-green leaf blade over a ring of blossoms, roots curling
     down the shaft."""
     L = 108
-    m = swap(elderthorn_spear(), {BARK: ELDER_BARK, LEAF: BLOSSOM, BONE: None, MOSS: "#3e6028"})
+    m = swap(elderthorn_spear(), {LIVING: ELDER_BARK, LEAF_BRIGHT: BLOSSOM, LEAF_LIGHT: BLOSSOM, THORN_PALE: None, BONE: None, MOSS: "#3e6028"})
     m += lit(blade([(0, -L + 34), (8, -L + 22), (7.5, -L + 10), (0, -L), (-7.5, -L + 10), (-8, -L + 22)], 3.0, SAP, inset=0.4))
     m += lit(blade([(-0.8, -L + 32), (0.8, -L + 32), (0.6, -L + 6), (-0.6, -L + 6)], 3.4, "#e8ffc0", inset=0.1))
     for k in range(6):
