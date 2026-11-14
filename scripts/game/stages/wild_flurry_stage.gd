@@ -12,8 +12,8 @@ const LOCK_PX := 260.0
 const AHEAD_PX := 90.0
 ## A limb's size, its life in ticks, how far round the prey's chest the strikes land (px), how far it starts
 ## from the caster's shoulder.
-const LIMB := 46.0
-const LIMB_LIFE := 12
+const LIMB := 66.0
+const LIMB_LIFE := 18
 ## Strikes land this many px below the prey's chest, clear of the health bars.
 const SPOT_SINK := 14.0
 const SPREAD := 70.0
@@ -57,9 +57,12 @@ const KICK_ARC := 70.0
 ## A slap's smack star (px).
 const SMACK := 38.0
 ## The blur: ghost limbs fanned in front of the caster through the flurry, the fan's radius (px) and half angle.
-const BLUR_GHOSTS := 7
+const BLUR_GHOSTS := 9
 const BLUR_RADIUS := 70.0
 const BLUR_FAN := 0.8
+## The kick's lightning trail width (px) and the pressure chart's stud height (px).
+const LEG_BOLT_W := 9.0
+const STUD_H := 12.0
 
 
 func after_ticks() -> int:
@@ -132,7 +135,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var k: int = s[0]
 		var u: float = s[1]
 		var p := _limb_at(run, feet, pf, k, u)
-		var fade := al * (1.0 - clampf((u - 0.55) / 0.45, 0.0, 1.0))
+		var fade := al * (1.0 - clampf((u - 0.7) / 0.3, 0.0, 1.0))
 		var dir := (_spot(run, k, chest(pf)) - chest(feet)).normalized()
 		_limb(m, p, LIMB * g, dir, colors, fade, k, u)
 	if _finishing(run) and int(run.ended) < 0:
@@ -195,7 +198,13 @@ func _limb(m: StringName, p: Vector2, size: float, dir: Vector2, colors: Array, 
 			solid_ball(p, 4.5, colors[0], al, false)
 		&"legs":
 			var tangent := dir.orthogonal() * (1.0 if k % 2 == 0 else -1.0)
-			foot_shape(p, size * 1.3, tangent.lerp(dir, 0.5), colors[0], al)
+			var aim := tangent.lerp(dir, 0.5).normalized()
+			# A whole leg: a thick lit limb from the hip to a boot, a forked lightning trail behind it.
+			bolt(p - aim * size * 2.2, p - aim * size * 0.8, Color(colors[1], al), LEG_BOLT_W, k * 3 + tick() / 2)
+			bolt(p - aim * size * 2.0 + dir.orthogonal() * 8.0, p - aim * size * 0.6, Color(colors[0], 0.8 * al), LEG_BOLT_W * 0.6, k * 5 + 1 + tick() / 2)
+			solid_blade(p - aim * size * 1.25, p - aim * size * 0.15, size * 0.38, colors[0], al)
+			foot_shape(p, size * 1.3, aim, colors[0], al)
+			wash(p, size * 0.9, Color(colors[1], 0.35 * al))
 		_:
 			fist(p, size, dir, colors[0], al)
 
@@ -237,7 +246,9 @@ func _points(run: Dictionary, pf: Vector2, al: float, g: float) -> void:
 		return
 	# The chart: a tall frame standing round the prey, each lit point drawn out to it.
 	var mid := pf - Vector2(0, CHART_H * 0.5 * g)
-	solid_loop(mid, CHART_W * g, CHART_H * 0.5 * g, 0.0, 4.0, Color(colors[0], 0.85), al)
+	# The chart lies flat on the floor under the prey: a raised plate with a bright rim, shadowed side.
+	floor_plate(pf, CHART_W * g * 0.85, CHART_W * g * 0.85 * ArenaView.Y_SCALE, 4.0, colors[0], 0.5 * al)
+	floor_ring(pf, CHART_W * g, Color(colors[1], 0.9 * al), 3.0)
 	var prev := Vector2.ZERO
 	for k in lit:
 		var p := pf - Vector2(-POINTS[k].x, POINTS[k].y) * POINT_SCALE
@@ -251,6 +262,8 @@ func _points(run: Dictionary, pf: Vector2, al: float, g: float) -> void:
 		var p := pf - Vector2(-POINTS[k].x, POINTS[k].y) * POINT_SCALE
 		var flare := 1.6 if _finishing(run) else 1.0
 		wash(p, POINT_R * 3.0 * flare * g, Color(colors[1], 0.5 * al))
+		drop_shadow(Vector2(p.x, pf.y), pf.y - p.y, POINT_R * 2.0 * g, 0.6 * al)
+		solid_post(p + Vector2(0, STUD_H), STUD_H, POINT_R * 0.9 * g, colors[0], al)
 		spark(p, POINT_R * POINT_SPARK * flare * g, 8, colors[0], colors[1], al, tick() * 0.05 + k)
 
 
