@@ -6,7 +6,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://tests/test_realm_party.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
-const HALL: ThroneRoomLayout = preload("res://data/kingdom/throne_room.tres")
+const HALL: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
 const REALM: RealmConfig = preload("res://data/kingdom/realm_config.tres")
 const Screen := preload("res://scripts/game/characters_screen.gd")
 const TEST_SAVE := "user://test_realm_party.json"
@@ -163,7 +163,6 @@ func _player(net: Net, name: String) -> Player:
 func _wire(p: Player) -> void:
 	p.link.siege_yard = Rect2i(-5000, -5000, 10, 10)
 	p.link.map_yard = HALL.map_yard()
-	p.link.set_place(WorldLink.PLACE_HALL)
 	p.link.descent_started.connect(func(setup: Dictionary, ids: Array):
 		setup["ids"] = ids
 		p.starts.append(setup))
@@ -283,7 +282,7 @@ func _run() -> void:
 		test_refusals,
 		test_two_seats_play_one_attack,
 		test_the_attack_settles_once,
-		test_the_battle_scene_returns_to_the_throne_room,
+		test_the_battle_scene_returns_to_the_map_table,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -324,12 +323,6 @@ func test_refusals() -> void:
 	room.players[1].link.request_attack(LAND)
 	_tick(room.net, room.players, 6, room.standing)
 	_check(room.players[1].refusals.size() == 1 and room.players[1].starts.is_empty(), "off the map table the march is refused")
-	# In the courtyard (another place), at the same spot.
-	room.players[2].link.set_place(WorldLink.PLACE_COURTYARD)
-	_tick(room.net, room.players, 6, room.standing)
-	room.players[2].link.request_attack(LAND)
-	_tick(room.net, room.players, 6, room.standing)
-	_check(room.players[2].refusals.size() == 1 and room.players[2].starts.is_empty(), "the courtyard has no map table")
 	room.players[0].link.request_attack(LAND + 1)
 	_tick(room.net, room.players, 6, room.standing)
 	_check(room.players[0].refusals.size() == 1 and room.players[0].refusals[0].begins_with("Too far"), "land out of reach says why: %s" % [room.players[0].refusals])
@@ -377,8 +370,8 @@ func test_the_attack_settles_once() -> void:
 	_check(party.size() == 2, "both were in the march")
 
 
-## The siege scene on a marched attack: it plays as an attack and leaving goes back to the throne room with the room's link.
-func test_the_battle_scene_returns_to_the_throne_room() -> void:
+## The siege scene on a marched attack: it plays as an attack and leaving goes back to the courtyard's map table with the room's link.
+func test_the_battle_scene_returns_to_the_map_table() -> void:
 	var roster := CharacterRoster.new(TEST_SAVE)
 	roster.slots[0] = SurvivorCards.sample_character(&"barbarian", 6)
 	roster.save()
@@ -412,10 +405,9 @@ func test_the_battle_scene_returns_to_the_throne_room() -> void:
 	_check(scene.outcome == "fell", "an attack that is not won ends lost")
 	_check(other.asked.any(func(t): return t.begins_with("SIEGE|0")), "the starter's game reported to the server")
 	scene.leave()
-	var throne = load("res://scripts/game/throne_room.gd")
-	_check(opened == ["res://scenes/throne_room.tscn"], "leaving goes back to the throne room: %s" % [opened])
-	_check(throne.online.get("link") == mine.link and throne.online.get("back", {}).get("code", "") == "KING1", "with the room's link")
-	throne.online = {}
+	_check(opened == ["res://scenes/online.tscn"] and load("res://scripts/game/courtyard.gd").arrive_at == &"map", "leaving goes back to the courtyard at the map table: %s" % [opened])
+	_check(OnlineMode.resume.get("link") == mine.link and OnlineMode.resume.get("code", "") == "KING1", "with the room's link")
+	load("res://scripts/game/courtyard.gd").arrive_at = &""
 	scene.queue_free()
 	OnlineSiege.current = null
 	OnlineMode.resume = {}

@@ -4,10 +4,10 @@ extends SceneTree
 ## Steward's advice. Needs a display (not --headless):
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/realm_shots.gd -- out.png [full-size-shot-2.png]
 
-const Room := preload("res://scripts/game/throne_room.gd")
+const Room := preload("res://scripts/game/courtyard.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
 const Desk := preload("res://tests/support/fake_realm_desk.gd")
-const ROOM: ThroneRoomLayout = preload("res://data/kingdom/throne_room.tres")
+const ROOM: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
 const ROSTER := "user://realm_shots_roster.json"
 const ACCOUNT := "user://realm_shots_account.json"
 
@@ -34,8 +34,10 @@ func _initialize() -> void:
 	Room.realm_desk = _desk
 	Screen.courtyard_slot = 0
 	_set_realm()
-	_room = load("res://scenes/throne_room.tscn").instantiate()
+	_room = load("res://scenes/courtyard.tscn").instantiate()
 	get_root().add_child(_room)
+	# The keep's great hall is part of the courtyard: stand in it, in front of the throne.
+	_room.sim.fighters[0].pos = Vector2i(0, -560) * CombatSim.UNITS_PER_PX
 
 
 ## Five territories held (the capital of the Scrapmoor among them), tracks built, a governor in the hills, two more

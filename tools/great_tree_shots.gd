@@ -1,9 +1,9 @@
 extends SceneTree
-## One contact sheet of the Great Tree: the throne room with its tapestry and the door's leaf, and the tree screen with
+## One contact sheet of the Great Tree: the keep's great hall with its tapestry and the door's leaf, and the tree screen with
 ## some ranks spent (1280 wide). Needs a display (not --headless):
 ##   xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/great_tree_shots.gd -- out.png
 
-const Room := preload("res://scripts/game/throne_room.gd")
+const Room := preload("res://scripts/game/courtyard.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
 const T: PassiveTreeConfig = preload("res://data/kingdom/passive_tree.tres")
 const ROSTER := "user://tree_shots_roster.json"
@@ -35,8 +35,10 @@ func _initialize() -> void:
 	Room.roster_path = ROSTER
 	Room.account_path = ACCOUNT
 	Screen.courtyard_slot = 0
-	_room = load("res://scenes/throne_room.tscn").instantiate()
+	_room = load("res://scenes/courtyard.tscn").instantiate()
 	get_root().add_child(_room)
+	# The keep's great hall is part of the courtyard: stand in it, in front of the throne.
+	_room.sim.fighters[0].pos = Vector2i(0, -560) * CombatSim.UNITS_PER_PX
 
 
 func _process(_delta: float) -> bool:

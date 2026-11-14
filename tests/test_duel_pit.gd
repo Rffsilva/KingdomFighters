@@ -19,7 +19,27 @@ func _check(ok: bool, what: String) -> void:
 		_failures.append(what)
 
 
+## The Pit Marshal stands at the tiltyard's gate (the Duel Pit's gate and yard behind the keep are gone).
+func _test_tiltyard() -> void:
+	var layout: CourtyardLayout = load("res://data/kingdom/courtyard.tres")
+	var courtyard := load("res://scripts/game/courtyard.gd")
+	var spot := {}
+	for s in layout.spots():
+		if s.id == &"duel_pit":
+			spot = s
+		_check(not String(s.id).begins_with("pit") or s.id == &"duel_pit", "no pit mark is a spot any more")
+	_check(not spot.is_empty() and spot.name == "Pit Marshal", "the Pit Marshal is a spot")
+	var gate := Rect2i(layout.duel_ground.end.x, layout.duel_gate_top, 60, layout.duel_gate_bottom - layout.duel_gate_top)
+	_check((spot.area as Rect2i).grow(layout.reach).intersects(gate) and layout.pit_yard().intersects(layout.duel_ground),
+		"he stands at the gate of the tiltyard")
+	_check(courtyard.start_point(&"duel_pit") == layout.spawn_duel_pit and not layout.duel_ground.has_point(layout.spawn_duel_pit),
+		"coming back from the Duel Pit lands by him, outside the ring")
+	_check(courtyard.DUEL_PIT == "res://scenes/duel_pit.tscn", "Use on him opens the same Duel Pit scene")
+	_check(layout.yard_at(layout.duel_ground.get_center()) == &"duel_pit", "the tiltyard is the Duel Pit's yard")
+
+
 func _run() -> void:
+	_test_tiltyard()
 	var roster := CharacterRoster.new(TEST_SAVE)
 	var c := CharacterSheet.new()
 	c.name = "Ana"

@@ -201,8 +201,8 @@ func _test_help_topics() -> void:
 	var castle_cfg := load("res://data/kingdom/castle_config.tres") as CastleConfig
 	_check(castle.contains("throne") and castle.contains("Sworn fighters") and castle.contains("%d of each at level 1" % castle_cfg.storage_at(1)), "the Castle part names the stations and reads its numbers from CastleConfig")
 	_check(castle.contains("Elite %d food" % castle_cfg.food_of(&"elite")), "...and the hiring food")
-	_check(Tips.TEXTS.has(&"throne_door") and Tips.TEXTS[&"throne_door"].contains("throne room"), "a tip tells the throne room's door is open")
-	_check(tour.stops.any(func(st): return st.id == &"throne" and st.spot == &"throne"), "the Kingdom tour has a card at the throne room")
+	_check(Tips.TEXTS.has(&"throne_door") and Tips.TEXTS[&"throne_door"].contains("great hall"), "a tip tells the keep's great hall is open")
+	_check(tour.stops.any(func(st): return st.id == &"throne" and st.spot == &"throne"), "the Kingdom tour has a card at the throne")
 	for page in [&"castle_table", &"roll_menu", &"throne_menu"]:
 		var menu = load("res://scripts/game/%s.gd" % page).new()
 		_check(menu.help_topic_name() == &"castle" and Glossary.TOPICS.has(&"castle"), "%s's ? opens the Castle part" % page)
