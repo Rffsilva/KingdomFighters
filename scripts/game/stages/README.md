@@ -167,3 +167,6 @@ It plays the Training Room under `xvfb-run -a -s "-screen 0 1280x720x24" godot -
 opengl3` with the Skill in the Super slot (I) or the first Special slot (Q), casts it at the dummy and takes 8
 shots at fixed ticks after the key. The preset is the Skill's archetype's (from the inventory); `--preset`,
 `--walk` and `--shots 2,6,10,...` override. Keys today: J Combo, K Unique, Q Special 1, E Special 2, I Super.
+
+## Familiar sizes (Ricardo, 2026-11-14: "Careful with familiar sizes so that they don't spam the screen")
+Anything that stays on the field (a familiar, a companion, an orbiter) is smaller than a fighter: a familiar's half size is `ArcaneSpBeastStage.FAMILIAR` (36 px, at most 1.25 times by variant), an orbiter's size is its variant size times `SIZE_BOOST` 1.6, a Super wheel's motif is `MOTIF_SIZE` 18 to 32 px, and the glow round each is faint. The moment it arrives may be big; what lingers is small, because several are on screen at once in a party.
