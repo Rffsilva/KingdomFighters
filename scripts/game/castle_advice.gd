@@ -44,7 +44,7 @@ static func candidates(state: KingdomState, castle: CastleConfig) -> Array:
 		if plot >= 0:
 			out.append({"kind": "estate", "id": id, "plot": plot})
 	if castle_level_with_keep(state):
-		var yard := Array(CastleConfig.YARD)
+		var yard := CastleConfig.YARD.duplicate()
 		yard.sort_custom(func(a, b): return state.yard_level(a) + state.queued_levels("yard", a, -1) < state.yard_level(b) + state.queued_levels("yard", b, -1))
 		for id in yard:
 			out.append({"kind": "yard", "id": id, "plot": -1})
