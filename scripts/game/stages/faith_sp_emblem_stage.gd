@@ -26,7 +26,13 @@ const BANNER := 46.0
 const MOTE_COUNT := 10
 const MOTE_RISE := 120.0
 const PLATE_ORBIT := 64.0
-const DROPS := 12
+const DROPS := 9
+## The drops: their ring round the caster, fall height, size, speed (per tick), splash ring.
+const DROP_RING := 62.0
+const DROP_FALL := 110.0
+const DROP_SIZE := 30.0
+const DROP_SPEED := 0.02
+const DROP_SPLASH := 12.0
 const DROP_COLUMN := 0.7
 const NOTES := 4
 const ARCS := 3
@@ -165,17 +171,23 @@ func _plates(c: Vector2, colors: Array, a: float) -> void:
 
 
 func _drops(at: Vector2, s: float, colors: Array, a: float, seed: int) -> void:
-	# A column of light the drops fall in, standing on the caster's feet.
-	var foot := at + Vector2(0, HANG)
-	solid_pillar(foot, HANG * 0.95, s * DROP_COLUMN, Color(colors[1], 0.35), a)
+	# Healing drops fall in a wide ring round the caster (never on it): each a small shaded teardrop, a faint glass column
+	# marking the ring's middle.
+	var c := at + Vector2(0, HANG)
 	for k in DROPS:
-		var life := fmod(tick() * 0.025 + noise(k, seed), 1.0)
-		var p := at + Vector2((noise(k, seed + 3) - 0.5) * s * DROP_COLUMN * 1.4, life * HANG * 0.8)
-		var h := s * 0.8
+		var life := fmod(tick() * DROP_SPEED + noise(k, seed), 1.0)
+		var ang := TAU * (float(k) + noise(k, seed + 3) * 0.5) / DROPS
+		var ring := DROP_RING * (0.8 + 0.5 * noise(k, seed + 7))
+		var foot := c + Vector2(cos(ang) * ring, sin(ang) * ring * ArenaView.Y_SCALE)
+		var p := foot - Vector2(0, DROP_FALL * (1.0 - life))
+		var h := DROP_SIZE
 		var col := Color(colors[0], 1.0)
-		solid_spike(p + Vector2(0, h * 0.2), h * 0.9, h * 0.7, col, a * (1.0 - life))
-		solid_ball(p + Vector2(0, h * 0.1), h * 0.34, col, a * (1.0 - life))
-		v._facet(p + Vector2(-h * 0.08, h * 0.02), h * 0.12, Color(colors[1], a * (1.0 - life)))
+		var al := a * sin(life * PI)
+		solid_spike(p + Vector2(0, h * 0.2), h * 0.9, h * 0.5, col, al)
+		solid_ball(p + Vector2(0, h * 0.1), h * 0.3, col, al)
+		v._facet(p + Vector2(-h * 0.08, h * 0.02), h * 0.1, Color(colors[1], al))
+		if life > 0.9:
+			floor_ring(foot, DROP_SPLASH * (life - 0.9) * 10.0, colors, al * 0.6, 2.0)
 
 
 func _sceptre(run: Dictionary, c: Vector2, colors: Array, a: float) -> void:
