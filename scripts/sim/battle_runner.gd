@@ -76,6 +76,9 @@ var wall := {}
 var allied_leaders := {}
 var mode: StringName = MODE_DEFEND
 var defender := {}
+## A territory's defence (docs/design/battles.md, Defending a territory): {territory, threat, race, level, soldiers, fort,
+## garrison, governor_stats: Array[FighterStats]}; empty: the castle's defence. Not state: the same everywhere from the kit.
+var outpost := {}
 
 
 ## `player_slots`: the leaders' fighters in the sim, already added (they are put in their lanes). `army`: the
@@ -84,12 +87,17 @@ var defender := {}
 ## buildings by the scene through CastleEffects, so this class knows no building.
 func _init(battle_config: BattleConfig, game_sim: CombatSim, seed_value: int, siege_threat: int, army: Dictionary,
 		player_slots: Array[int], race_choice: StringName = &"", castle: Dictionary = {},
-		siege_mode: StringName = MODE_DEFEND, defender_kit: Dictionary = {}) -> void:
+		siege_mode: StringName = MODE_DEFEND, defender_kit: Dictionary = {}, outpost_kit: Dictionary = {}) -> void:
 	config = battle_config
 	mode = siege_mode
 	defender = defender_kit
+	outpost = outpost_kit if siege_mode == MODE_DEFEND else {}
 	sim = game_sim
 	threat = clampi(int(defender_kit.get("threat", siege_threat)) if siege_mode == MODE_ATTACK else siege_threat, 1, config.max_threat)
+	if is_outpost():
+		threat = clampi(int(outpost.get("threat", siege_threat)), 1, config.max_threat)
+		if str(outpost.get("race", "")) != "":
+			race_choice = StringName(str(outpost.race))
 	_rng = (seed_value & CombatSim.RNG_MASK) | 1
 	if is_attack() and defender.get("race", "") != "":
 		race_choice = StringName(str(defender.race))
@@ -109,9 +117,14 @@ func _init(battle_config: BattleConfig, game_sim: CombatSim, seed_value: int, si
 	enemy_level = config.enemy_level(level, threat)
 	if is_attack():
 		enemy_level = clampi(int(defender.get("level", enemy_level)), 1, config.enemy_level_cap)
+	if is_outpost() and int(outpost.get("level", 0)) > 0:
+		enemy_level = clampi(int(outpost.level), 1, config.enemy_level_cap)
 	soldier_level = level + int(castle.get("level_bonus", 0))
 	if is_attack():
 		_start_attack(army, castle)
+		return
+	if is_outpost():
+		_start_outpost(army, castle)
 		return
 	_make_gate(int(castle.get("gate_percent", 100)))
 	_place_army(army)
@@ -287,6 +300,46 @@ func _place_defender_leaders(list: Array) -> void:
 		sworn[slot] = order[k]
 		_set_goal(sim.fighters[slot], spot, config.hold_leash_px)
 
+# --- Defending a territory (docs/design/battles.md) ---
+
+## The same siege for one of the realm's territories: its Fort sets the gate's strength and the wall archers, the
+## garrison's soldiers stand in front of the Kingdom's army from the start (they are not the army, so never "lost"),
+## and the governor leads a lane as a sworn fighter does. The raiders come in the waves of the threat, of the kit's race,
+## level and count.
+func _start_outpost(army: Dictionary, castle: Dictionary) -> void:
+	var fort := clampi(int(outpost.get("fort", 0)), 0, config.max_fort)
+	_make_gate(config.fort_gate_percent_of(fort))
+	_place_army(army)
+	_place_garrison_soldiers(int(outpost.get("garrison", 0)))
+	_place_wall_archers(mini(CastleEffects.wall_archers_at(config.fort_watch_level_of(fort), CASTLE), config.max_wall_archers))
+	var leaders: Array = []
+	var governor: Variant = outpost.get("governor_stats", [])
+	if governor is Array:
+		leaders.append_array(governor)
+	leaders.append_array(castle.get("sworn", []))
+	_place_sworn(leaders)
+	_make_queue()
+
+
+func is_outpost() -> bool:
+	return not outpost.is_empty()
+
+
+## The garrison's soldiers, `count` of them by the config's split of kinds, dealt round the lanes on the ranks in front
+## of the army's. They hold their places whatever the order (they live there), and are marked so no result counts them.
+func _place_garrison_soldiers(count: int) -> void:
+	var order := _lane_order()
+	var kinds := config.garrison_kinds(mini(maxi(count, 0), config.outpost_garrison_cap))
+	for i in kinds.size():
+		var lane: int = order[i % order.size()]
+		var n: int = config.battalion_size + i / order.size()
+		var spot := hold_spot_px(lane, n)
+		var slot := sim.add_fighter(ally_stats(kinds[i], n), spot, 0)
+		sim.fighters[slot].facing = Facing.from_offset(0, config.spawn_y_px - spot.y)
+		allies[slot] = {"kind": kinds[i], "lane": lane, "n": n, "garrison": true}
+		_set_goal(sim.fighters[slot], spot, config.hold_leash_px)
+
+
 # --- Making the field ---
 
 func is_attack() -> bool:
@@ -435,7 +488,30 @@ func _make_queue() -> void:
 	for k in band.size():
 		_queue.append({"tick": at, "rank": band[k], "lane": lane, "dx": (k - band.size() / 2) * config.rank_spacing_px,
 				"wave": waves, "band": true})
+	if is_outpost() and int(outpost.get("soldiers", 0)) > 0:
+		_queue = _scaled_to(_queue, int(outpost.soldiers))
 	_queue.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.tick < b.tick)
+
+
+## The raid's soldiers spread to exactly `count`: every standard soldier stays or is dropped or doubled in turn, so
+## each wave and each kind keeps its share (the raid is the threat's waves, only of the kit's size).
+func _scaled_to(entries: Array[Dictionary], count: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var soldiers: Array[Dictionary] = []
+	for e in entries:
+		if e.rank == &"warlord":
+			out.append(e)
+		else:
+			soldiers.append(e)
+	var total := soldiers.size()
+	for i in total:
+		var copies := (i + 1) * count / total - i * count / total
+		for c in copies:
+			var e := soldiers[i].duplicate()
+			e.tick = int(e.tick) + c * config.wave_trickle_ticks
+			e.lane = (int(e.lane) + c) % config.lanes
+			out.append(e)
+	return out
 
 
 func _list_at(list: Array[int]) -> int:
@@ -582,7 +658,7 @@ func _assign_goals() -> void:
 			if player_lane[k] == info.lane:
 				order = orders[k]
 				leader = players[k]
-		if leader >= 0 and sim.fighters[leader].status == FighterState.Status.KO:
+		if (leader >= 0 and sim.fighters[leader].status == FighterState.Status.KO) or info.get("garrison", false):
 			order = BattleConfig.ORDER_HOLD
 		match order:
 			BattleConfig.ORDER_PUSH:
@@ -704,6 +780,8 @@ func result() -> Dictionary:
 	var gone := {}
 	var kept := {}
 	for slot in allies:
+		if allies[slot].get("garrison", false):
+			continue
 		var kind := str(allies[slot].kind)
 		if sim.fighters[slot].status == FighterState.Status.KO:
 			gone[kind] = int(gone.get(kind, 0)) + 1
@@ -714,6 +792,9 @@ func result() -> Dictionary:
 		"kills": kills, "lost": gone, "survivors": kept, "gate_left": left, "gate_damage": gate_max - left, "gate_max": gate_max}
 	if is_attack():
 		out["mode"] = MODE_ATTACK
+		out["spoils"] = config.spoils_of(threat) if won else 0
+	if is_outpost():
+		out["territory"] = int(outpost.get("territory", -1))
 		out["spoils"] = config.spoils_of(threat) if won else 0
 	return out
 

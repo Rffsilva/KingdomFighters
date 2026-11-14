@@ -128,6 +128,19 @@ const ORDER_FALL_BACK := 3
 @export var garrison_champions: Array[int] = [0, 1, 2, 3, 4]
 @export var garrison_elites: Array[int] = [0, 0, 1, 1, 2]
 
+@export_group("Outpost")
+## Defending a territory (docs/design/battles.md): its Fort level (0 to `max_fort`, index = the level) sets the gate's
+## strength in percent of the castle's base, the Walls level and the Watchtower level the wall is drawn and armed by
+## (the castle's own stages: 1 a palisade, 2 iron-bound stone, 3 the full wall).
+@export var max_fort := 5
+@export var fort_gate_percent: Array[int] = [25, 50, 75, 100, 130, 160]
+@export var fort_walls_level: Array[int] = [1, 2, 4, 6, 8, 10]
+@export var fort_watch_level: Array[int] = [0, 1, 4, 6, 8, 10]
+## The garrison's soldiers by kind in percent, in KINDS order (elite, champion, archer, grunt); grunts take the rest,
+## and a garrison is at most `outpost_garrison_cap` soldiers.
+@export var outpost_garrison_split: Array[int] = [0, 10, 20, 70]
+@export var outpost_garrison_cap := 36
+
 @export_group("Balance knobs")
 ## Percent of Health and damage on top of the unit types' own, for the Kingdom's soldiers and for the attackers.
 @export var ally_health_percent := 100
@@ -256,3 +269,29 @@ func allowed_of(kind: StringName, total: int) -> int:
 func garrison_of(threat: int) -> Dictionary:
 	return {"grunt": _at(garrison_grunts, threat), "archer": _at(garrison_archers, threat),
 		"champion": _at(garrison_champions, threat), "elite": _at(garrison_elites, threat)}
+
+
+## The gate's strength in percent of the base for a territory's Fort level.
+func fort_gate_percent_of(fort: int) -> int:
+	return _at(fort_gate_percent, fort + 1)
+
+
+## The Walls and Watchtower levels a Fort level is built and drawn as.
+func fort_walls_level_of(fort: int) -> int:
+	return _at(fort_walls_level, fort + 1)
+
+
+func fort_watch_level_of(fort: int) -> int:
+	return _at(fort_watch_level, fort + 1)
+
+
+## The kinds of a garrison of `count` soldiers, in KINDS order: the split's share of each kind, grunts the rest.
+func garrison_kinds(count: int) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for k in KINDS.size() - 1:
+		var share: int = outpost_garrison_split[k] if k < outpost_garrison_split.size() else 0
+		for i in count * share / 100:
+			out.append(KINDS[k])
+	while out.size() < count:
+		out.append(KINDS[KINDS.size() - 1])
+	return out
