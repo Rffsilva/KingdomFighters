@@ -54,6 +54,9 @@ const WRATH_FLAME := 74.0
 const CAP_R := 26.0
 const JUDGE_SWORD := 0.8
 const JUDGE_MIN_WIDTH := 100.0
+## Judgment Day owns the screen: its column stands this much taller and its ring (the sigil) this much wider.
+const JUDGE_TALL := 1.35
+const JUDGE_RING := 1.3
 ## Ticks a triune pillar stands on past its projectile, so all three show together.
 const TRIUNE_LINGER := 60
 const TRIUNE_STAGGER := 5
@@ -205,7 +208,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 				floor_oval(foot, 8.0, colors, al * 0.6)
 			continue
 		var live := _strike_alpha(s)
-		var r: float = float(s.r) * SIGIL_SHARE
+		var r: float = float(s.r) * SIGIL_SHARE * (JUDGE_RING if form == &"judgment" else 1.0)
 		if live > 0.0:
 			wash(foot, r * 1.3, Color(colors[0], 0.22 * al * live))
 		_sigil(foot, r, form, colors, al * maxf(live, SCORCH_ALPHA), int(s.k))
@@ -316,7 +319,7 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 		var every := maxi(int(s.every), 6)
 		var pulse := 1.0 + PULSE * maxf(0.0, 1.0 - float(age % every) / 4.0)
 		var drop := clampf(float(age + 1) / DROP_TICKS, 0.0, 1.0)
-		var tall := h * (0.8 if form == &"ring6" else 1.0)
+		var tall := h * (0.8 if form == &"ring6" else (JUDGE_TALL if form == &"judgment" else 1.0))
 		if age == 0:
 			light(foot, width * 3.0, colors[0])
 		# A column of light at a foe's spot stands just in front of it (it is lit from within).
