@@ -9,15 +9,18 @@ const LOOK := &"might_volley"
 const AFTER_TICKS := 120
 ## Ragnarok: the raised crescent's radius and how high over the feet; the rolling wave's size; the rift's width.
 const CRESCENT := 170.0
+## Ragnarok's rolling wave stays up this many ticks after the shot ends; its scar glows this wide and as bright.
+const WAVE_LINGER := 40.0
+const SCAR_RIM := 5.0
 const CRESCENT_LIFT := 150.0
-const WAVE := 64.0
+const WAVE := 120.0
 const RIFT_W := 14.0
 ## Axe Storm: axes in the whirl, its radius and height, turns a tick; the axes' size; slash marks along the way.
-const AXES := 5
-const WHIRL := 70.0
+const AXES := 4
+const WHIRL := 96.0
 const WHIRL_LIFT := 50.0
 const WHIRL_SPIN := 0.35
-const AXE := 60.0
+const AXE := 88.0
 const SLASH_EVERY := 55.0
 
 
@@ -59,7 +62,14 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 
 func draw_air(run: Dictionary, al: float) -> void:
 	var s := shot(run)
-	if not s.seen or not s.alive:
+	if not s.seen:
+		return
+	if not s.alive:
+		if run.v == &"ragnarok" and run.has("shot_end"):
+			var t := float(tick() - int(run.shot_end))
+			var keep := clampf(1.0 - t / WAVE_LINGER, 0.0, 1.0)
+			if keep > 0.0:
+				_wave(run, s, al * keep)
 		return
 	if run.v == &"ragnarok":
 		_wave(run, s, al)
@@ -75,7 +85,8 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	var from: Vector2 = s.from
 	var to: Vector2 = s.pos
 	if run.v == &"ragnarok":
-		floor_crack(PackedVector2Array([from, to]), RIFT_W, RIFT_W * 0.8, st.void_color, al, 0.0)
+		floor_crack(PackedVector2Array([from, to]), RIFT_W, RIFT_W * 0.8, st.void_color, al, 0.7)
+		v.draw_line(from, to, Color(lit_tone(run.colors[1]), 0.9 * al), SCAR_RIM)
 		return
 	var n := int(from.distance_to(to) / SLASH_EVERY)
 	var side := flat_dir(run).orthogonal()
@@ -107,11 +118,11 @@ func _wave(run: Dictionary, s: Dictionary, al: float) -> void:
 	shadow(foot, r * 0.5, al)
 	var c := foot - Vector2(0, r * 0.55)
 	var d := ahead(run)
-	# The crescent is a plane standing along the facing: turned, so it foreshortens with the direction.
-	var outer := turned(foot, d, lune(Vector2(0, -r * 0.55), r, Vector2.UP, 0.3))
-	var inner := turned(foot, d, lune(Vector2(0, -r * 0.55) + Vector2(0, -r * 0.1), r * 0.75, Vector2.UP, 0.1))
-	thick(outer, side_vec(r * 0.1), run.colors[0], 0.9 * al, INK_HEAVY)
-	thick(inner, side_vec(r * 0.04), run.colors[1], 0.8 * al, 0.0)
+	# The crescent faces the way it flies (seen from above, so it never goes edge on), thick, lit, over a floor pool.
+	var outer := lune(c, r * 1.1, d, 0.3, 1.0)
+	var inner := lune(c, r * 0.8, d, 0.1, 1.0)
+	thick(outer, side_vec(r * 0.1), run.colors[0], 0.95 * al, INK_HEAVY)
+	thick(inner, side_vec(r * 0.04), lit_tone(run.colors[1]), 0.95 * al, 0.0)
 	speed_lines(c, -d, 4, 70.0, r * 0.8, al * 0.7, run.colors, int(run.seed))
 
 
@@ -127,11 +138,13 @@ func _whirl(run: Dictionary, s: Dictionary, al: float) -> void:
 		var ang := turn + TAU * k / AXES
 		order.append([sin(ang), ang])
 	order.sort_custom(func(a, b): return a[0] < b[0])
+	solid_loop(c, WHIRL * 1.05, WHIRL * 1.05 * ArenaView.Y_SCALE, 0.0, 6.0, run.colors[1], al * 0.8)
 	for e in order:
 		var ang: float = e[1]
 		var p := c + Vector2(cos(ang) * WHIRL, sin(ang) * WHIRL * ArenaView.Y_SCALE)
 		var spin := Vector2.from_angle(ang * 3.0)
 		var dim := 0.6 if e[0] < 0.0 else 1.0
+		wash(p, AXE * 0.55, Color(run.colors[1], 0.25 * al * dim))
 		axe(p, spin, AXE * size_of(run), run.colors, al * dim, ang * 2.0)
 	for k in 3:
 		var drop := c + Vector2(cos(turn * 2.0 + k * 2.1) * WHIRL * 1.3, 10.0 + 6.0 * k)

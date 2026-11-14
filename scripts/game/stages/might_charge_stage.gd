@@ -11,6 +11,10 @@ extends "res://scripts/game/stages/might_parts.gd"
 ##   jaws snapping shut over the landing.
 
 const LOOK := &"might_charge"
+## Glory Charge: the gold trail's width, the banner carried behind the charger (height, distance).
+const GLORY_TRAIL := 34.0
+const GLORY_BANNER_H := 130.0
+const GLORY_BANNER_BACK := 46.0
 const AFTER_TICKS := 110
 ## The furrow's width.
 const FURROW := 16.0
@@ -75,6 +79,9 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 			_herd(run, feet, al, true)
 		&"glory":
 			_wreath(run, feet, al, true)
+			if part(run) == 0 and int(run.at) >= a.move_start and origin.distance_to(feet) > 8.0:
+				band_line(origin, feet, Color(lit_tone(colors[1]), 0.55 * al), GLORY_TRAIL, 4.0, 0.5)
+				band_line(origin, feet, Color(lit_tone(colors[0]), 0.8 * al), GLORY_TRAIL * 0.35, 0.0, 0.0)
 		&"feral":
 			_jaws_floor(run, feet, al)
 	if run.v == &"bull" and part(run) == 0 and int(run.at) >= a.move_start:
@@ -92,6 +99,9 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 			_herd(run, feet, al, false)
 		&"glory":
 			_wreath(run, feet, al, false)
+			if part(run) == 0 and int(run.at) >= run.action.startup * 0.5:
+				var back := ground(feet, -flat_dir(run) * GLORY_BANNER_BACK)
+				banner(back + Vector2(0, 8.0), GLORY_BANNER_H, 1.0 if ahead(run).x < 0.0 else -1.0, run.colors, al, float(tick()) * 0.3)
 		&"feral":
 			_rakes(run, feet, al)
 
@@ -223,7 +233,7 @@ func _wall(run: Dictionary, al: float) -> void:
 			var c := foot - Vector2(0, h)
 			var turn := fly * (noise(k, 3) - 0.5) * 6.0
 			shadow(foot, BRICK * 0.4, al * fade * (0.4 if burst <= 0.0 else 1.0))
-			solid_box(c + Vector2(0, BRICK * 0.3), BRICK, BRICK * BRICK_DEPTH, BRICK * 0.6, st.health.lerp(st.stone_light, 0.55), al * fade, turn)
+			solid_box(c + Vector2(0, BRICK * 0.3), BRICK, BRICK * BRICK_DEPTH, BRICK * 0.6, lit_tone(st.grace.lerp(st.stone_light, 0.35)), al * fade, turn)
 
 
 # --- Stampede ---

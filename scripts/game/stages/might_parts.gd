@@ -774,3 +774,63 @@ func prey_body(c: Vector2, dir: Vector2, size: float, colors: Array, al: float) 
 	bar(hip, c - d * size * 0.1, size * BODY_TORSO_W, cloth, al)
 	solid_ball(c + d * size * 0.2, size * BODY_HEAD_R, skin, al)
 	v.draw_arc(c + d * size * 0.2, size * BODY_HEAD_R, 0.0, TAU, 14, Color(st.ink, al), INK_FINE)
+
+
+# --- Round 5 motifs: shout, banner, boot ---
+
+## A shout's sound arc: a thick crescent of `span` radians round `c`, opening along `dir` (screen), radius `r`, inked, a
+## bright core and a lit edge, so a cone of them leaves a mouth.
+const SHOUT_STEPS := 10
+func shout_arc(c: Vector2, dir: Vector2, r: float, span: float, width: float, col: Color, al: float) -> void:
+	if al <= 0.01 or r < 2.0:
+		return
+	var base := dir.angle()
+	var pts := PackedVector2Array()
+	for k in SHOUT_STEPS + 1:
+		var ang := base + lerpf(-span, span, float(k) / SHOUT_STEPS)
+		pts.append(c + Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE * 1.6) * r)
+	v.draw_polyline(pts, Color(style().ink, 0.8 * al), width + 5.0)
+	v.draw_polyline(pts, Color(col, al), width)
+	v.draw_polyline(pts, Color(lit_tone(col), 0.9 * al), maxf(1.5, width * 0.3))
+
+
+## A war banner planted at `foot`, `h` tall: a wooden post, a cloth hanging from a cross bar, waving by `wave` (radians),
+## a stripe and a swallow tail, a cast shadow and a spike on top.
+const BANNER_W := 0.36
+func banner(foot: Vector2, h: float, sx: float, colors: Array, al: float, wave: float) -> void:
+	if al <= 0.01:
+		return
+	var st := style()
+	cast(foot, 8.0, h, al)
+	solid_post(foot, h, 7.0, st.wood_light, al)
+	var top := foot - Vector2(0, h)
+	solid_spike(top + Vector2(0, -2.0), h * 0.14, 8.0, lit_tone(st.stone_light), al)
+	var w := h * BANNER_W * sx
+	var drop := h * 0.5
+	var sway := sin(wave) * h * 0.05
+	var y0 := top.y + h * 0.06
+	var cloth := PackedVector2Array([
+		Vector2(top.x, y0), Vector2(top.x + w * 0.5, y0 + sway * 0.5), Vector2(top.x + w, y0 + sway),
+		Vector2(top.x + w * 1.02 + sway, y0 + drop * 0.55), Vector2(top.x + w * 0.9 + sway * 1.5, y0 + drop),
+		Vector2(top.x + w * 0.5 + sway, y0 + drop * 0.82), Vector2(top.x + sway * 0.4, y0 + drop)])
+	thick(cloth, side_vec(5.0), colors[0], al, INK)
+	var band := PackedVector2Array([Vector2(top.x, y0 + drop * 0.22), Vector2(top.x + w * 0.98 + sway, y0 + drop * 0.22 + sway),
+		Vector2(top.x + w * 1.0 + sway, y0 + drop * 0.4 + sway), Vector2(top.x, y0 + drop * 0.4)])
+	v.draw_colored_polygon(band, Color(lit_tone(colors[1]), al))
+	bar(top + Vector2(-3.0, y0 - top.y), top + Vector2(w * 1.05, y0 - top.y + sway), 6.0, st.wood_light, al)
+
+
+## A boot as a solid, `size` px tall, toe toward `sx` (sign), sole at `c`: a shaft, a heel block and a toe cap, thick.
+func boot(c: Vector2, sx: float, size: float, fill: Color, al: float) -> void:
+	if al <= 0.01:
+		return
+	var st := style()
+	var s := size
+	var pts := PackedVector2Array([
+		c + Vector2(-0.22 * sx, -1.0) * s, c + Vector2(0.14 * sx, -1.0) * s, c + Vector2(0.16 * sx, -0.32) * s,
+		c + Vector2(0.55 * sx, -0.2) * s, c + Vector2(0.62 * sx, 0.0) * s, c + Vector2(-0.26 * sx, 0.0) * s])
+	thick(pts, side_vec(s * 0.14), fill, al, INK_HEAVY)
+	v.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.26 * sx, 0.0), c + Vector2(0.62 * sx, 0.0),
+		c + Vector2(0.62 * sx, -0.06 * s), c + Vector2(-0.26 * sx, -0.06 * s)]), Color(st.ink, al))
+	v.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.22 * sx, -0.7) * s, c + Vector2(0.14 * sx, -0.7) * s,
+		c + Vector2(0.14 * sx, -0.78) * s, c + Vector2(-0.22 * sx, -0.78) * s]), Color(lit_tone(fill), al))

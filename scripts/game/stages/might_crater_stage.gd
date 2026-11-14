@@ -234,11 +234,45 @@ func _pit_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 			ring(land, reach * PIT * 1.2, colors, al, 3.0)
 		if int(run.at) >= a.startup:
 			_pit(feet, reach * PIT * ease_out(clampf(float(since_active(run) + 1) / 4.0, 0.0, 1.0)), colors, al, int(run.seed))
+			_pit_burst(run, feet, reach, al, act_age(run))
 		return
-	# The Aftershock.
+	# The Aftershock (the landing's burst keeps going: the leap's active frames are already counted).
+	_pit_burst(run, feet, reach, al, run_tick(run) - int(run.part_start) + 4)
 	_pit(feet, maxf(float(run.reach), 80.0) * 0.4, colors, al, int(run.seed))
 	reach_ring(feet, run, al)
 	_shock_slabs(run, feet, al, true)
+
+
+## The landing of Mountain Sunderer: bright cracks splitting the floor, two huge rock wedges heaved up and leaning apart,
+## a rim of light and chunks flying. `since` counts from the landing; the wedges sink back by PIT_BURST.
+const PIT_BURST := 44
+const PIT_CRACKS := 8
+const PIT_WEDGE_H := 150.0
+const PIT_WEDGE_W := 56.0
+const PIT_CHUNKS := 9
+const PIT_CHUNK_R := 15.0
+const PIT_CHUNK_FLY := 120.0
+func _pit_burst(run: Dictionary, feet: Vector2, reach: float, al: float, t: int) -> void:
+	var su := clampf(float(t) / PIT_BURST, 0.0, 1.0)
+	if t < 0 or su >= 1.0:
+		return
+	var colors: Array = run.colors
+	var e := ease_out(minf(su * 2.5, 1.0))
+	var fade := al * (1.0 - su * su)
+	wash(feet, reach * 0.9, Color(colors[1], 0.35 * fade))
+	solid_ring(feet, reach * PIT * (1.0 + 0.5 * e), 8.0, lit_tone(colors[1]), fade)
+	for k in count(PIT_CRACKS):
+		crack(feet, Vector2.ZERO, Vector2.from_angle(TAU * k / PIT_CRACKS + 0.3), reach * 1.1, 12.0, colors, fade, int(run.seed) + k, e, true)
+	var up := sin(PI * minf(su * 1.6, 1.0))
+	var side := flat_dir(run).orthogonal()
+	for sgn in [-1.0, 1.0]:
+		var base := ground(feet, side * sgn * reach * 0.22)
+		cast(base, PIT_WEDGE_W * 0.5, PIT_WEDGE_H * up, fade)
+		spire(base, PIT_WEDGE_H * up + 4.0, PIT_WEDGE_W, fade, colors[0], sgn * 26.0)
+	for k in count(PIT_CHUNKS):
+		var ang := TAU * k / PIT_CHUNKS + noise(int(run.seed), k)
+		var at := ground(feet, Vector2.from_angle(ang) * reach * (0.3 + 0.8 * su * (0.6 + 0.4 * noise(k, 2))))
+		rock(at - Vector2(0, sin(PI * su) * PIT_CHUNK_FLY * (0.5 + 0.5 * noise(k, 8))), PIT_CHUNK_R * (0.7 + 0.6 * noise(k, 6)), k, fade, lit_tone(colors[0]))
 
 
 ## A crater pit: a dark hollow with a lit far wall and rocks round its rim.

@@ -13,12 +13,17 @@ const LOOK := &"might_sp_crater"
 const AFTER_TICKS := 30
 const FALL := 150.0
 ## The most the object falls (px), so it never leaves the top of the screen on a big rung.
-const FALL_MAX := 190.0
+const FALL_MAX := 130.0
+const FALL_START := 0.35
+## The holy hammer and the heartwood club (px long) and the glow round them.
+const HEAVY_LEN := 120.0
+const HEAVY_GLOW := 90.0
 const OBJECT := 60.0
 const SHADOW := 34.0
-const CRACKS := {&"slam": 4, &"leap": 2, &"titan": 5, &"faith": 2, &"crush": 3, &"fist": 4, &"knee": 3, &"shatter": 2, &"axe": 3, &"oak": 3}
+const CRACKS := {&"slam": 4, &"leap": 2, &"titan": 5, &"faith": 4, &"crush": 3, &"fist": 4, &"knee": 3, &"shatter": 2, &"axe": 3, &"oak": 3}
 const CRACK_LEN := 0.8
 const SPIRES := 5
+const ROOT_CRACKS := 5
 const SPIRE_H := 52.0
 const STONES := 3
 const MAUL_BLOWS := 3
@@ -66,6 +71,8 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		&"shatter":
 			crack(spot, -flat_dir(run) * r * 0.6, flat_dir(run).rotated(0.7), r * 1.2, 7.0, colors, fade, int(run.seed) + 5, e, false)
 		&"roots":
+			for k in count(ROOT_CRACKS):
+				crack(spot, Vector2.ZERO, Vector2.from_angle(TAU * k / ROOT_CRACKS + 0.4), r * 0.9, 10.0, colors, fade, int(run.seed) + k, e, true)
 			for k in count(SPIRES):
 				var ang := TAU * k / SPIRES + 0.3
 				var base := ground(spot, Vector2.from_angle(ang) * r * 0.6 * e)
@@ -97,7 +104,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	var spot := _spot(run)
 	var age := act_age(run)
-	var fall := ease_in(startup_share(run)) if age < 0 else 1.0
+	# The object is in the picture from the first frame (it starts FALL_START of the way down) and falls from there.
+	var fall := lerpf(FALL_START, 1.0, ease_in(startup_share(run))) if age < 0 else 1.0
 	var show := age < SP_LIFE
 	var s := OBJECT * sp_size(run) * 1.3
 	if age < 0:
@@ -113,7 +121,9 @@ func draw_air(run: Dictionary, al: float) -> void:
 		&"slam", &"split", &"shatter":
 			hammer(c - down * s * 0.7, down, s * 0.7, st.stone_light.lerp(colors[0], 0.35), a_al)
 		&"roots":
-			hammer(c - down * s * 0.7, down, s * 0.7, st.wood_light.lerp(colors[0], 0.3), a_al)
+			wash(c, HEAVY_GLOW, Color(colors[1], 0.3 * a_al))
+			hammer(c - down * HEAVY_LEN, down, HEAVY_LEN, st.wood_light.lerp(colors[0], 0.3), a_al)
+			solid_ball(c - down * HEAVY_LEN * 0.55, 14.0, lit_tone(colors[0]), a_al)
 		&"titan", &"leap":
 			fist_front(c - Vector2(0, 10), s * (0.95 if run.v == &"titan" else 0.75), st.stone_light.lerp(colors[0], 0.4).lerp(st.bone, 0.2), a_al)
 		&"shove":
@@ -136,7 +146,11 @@ func draw_air(run: Dictionary, al: float) -> void:
 							shown.append(spot - Vector2(0, s * 0.55) + o + side * pp.x + Vector2(0, pp.y))
 						thick(shown, side_vec(s * 0.08), lit_tone(colors[k % 2]), minf(1.0, rake * 1.6), 3.5)
 					cast(spot, s * 0.5, s * 0.5, rake * 0.8)
-		&"faith", &"crush":
+		&"faith":
+			wash(c, HEAVY_GLOW * 1.3, Color(colors[1], 0.4 * a_al))
+			hammer(c - down * HEAVY_LEN, down, HEAVY_LEN, lit_tone(st.bone.lerp(colors[1], 0.35)), a_al)
+			wash(c, HEAVY_GLOW * 0.6, Color(lit_tone(colors[1]), 0.45 * a_al))
+		&"crush":
 			spiked_ball(c, s * 0.28, 8, style().stone_light.lerp(colors[0], 0.3), a_al)
 			bar(c, c - Vector2(0, 90), 6.0, style().wood_light, a_al)
 		&"fist":

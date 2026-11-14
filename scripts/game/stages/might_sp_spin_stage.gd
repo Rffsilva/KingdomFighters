@@ -7,6 +7,10 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_sp_spin"
 const AFTER_TICKS := 24
 const PIECES := 3
+const STREAK_STEPS := 6
+const STREAK_STEP := 0.1
+const STREAK_W := 10.0
+const HALBERD_LEN := 64.0
 const TURN_SPEED := 0.32
 const LIFT := 38.0
 const DROPS := 5
@@ -35,12 +39,17 @@ func _orbit(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 		var tone_al := al * (1.0 - DEPTH_DIM * maxf(0.0, -sin(ang)))
 		match run.v:
 			&"halberd":
-				blade(p - tang * 20.0 * sc, tang, 54.0 * sc, 9.0 * sc, colors, tone_al)
+				_halberd(p, tang, sc, colors, tone_al)
 			&"cyclone":
 				thick(lune(p, 48.0 * sc, tang, 0.18), side_vec(5.0), colors[0], 0.85 * tone_al, 2.5)
 			_:
 				axe(p, tang, 36.0 * sc, colors, tone_al, float(tick()) * AXE_TURN + k)
 		drop_shadow(ground(feet, Vector2.from_angle(ang) * r), LIFT, 22.0, al * 0.7)
+		var streak := PackedVector2Array()
+		for j in STREAK_STEPS + 1:
+			streak.append(ground(feet, Vector2.from_angle(ang - j * STREAK_STEP) * r) - Vector2(0, LIFT))
+		v.draw_polyline(streak, Color(colors[1], 0.5 * tone_al), STREAK_W)
+		v.draw_polyline(streak, Color(lit_tone(colors[1]), 0.35 * tone_al), STREAK_W * 0.35)
 
 
 func draw_floor(run: Dictionary, al: float) -> void:
@@ -66,3 +75,12 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
 	if act_age(run) < SP_LIFE * 2:
 		_orbit(run, feet, al * (startup_share(run) if act_age(run) < 0 else burst_fade(run)), true)
+
+
+## A halberd as a solid: a long wooden shaft, a big axe blade on its end and a bone spike beyond it.
+func _halberd(p: Vector2, tang: Vector2, sc: float, colors: Array, al: float) -> void:
+	var st := style()
+	var l := HALBERD_LEN * sc
+	solid_blade(p - tang * l, p + tang * l * 0.8, 10.0 * sc, st.wood_light, al)
+	axe(p + tang * l * 0.6, tang, l * 1.0, colors, al, float(tick()) * AXE_TURN)
+	solid_blade(p + tang * l * 0.8, p + tang * l * 1.5, 11.0 * sc, lit_tone(st.bone), al)
