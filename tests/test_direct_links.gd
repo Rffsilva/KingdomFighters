@@ -93,6 +93,8 @@ class Net:
 	var in_flight: Array[Dictionary] = []
 	## Descent packets the host passed on.
 	var relayed := 0
+	## Descent packets the players sent to the host.
+	var to_server := 0
 	## Pairs of player names that can't reach each other straight ("G0+G2").
 	var blocked := {}
 	## The fake links waiting for their other end, by the offer's token.
@@ -145,6 +147,8 @@ class Loop:
 		connected.emit()
 
 	func send(peer: String, channel: String, text: String) -> void:
+		if upstream != null and channel == "inp" and (text.begins_with("q|") or text.begins_with("Q|")):
+			net.to_server += 1
 		if upstream == null and channel == "inp" and (text.begins_with("Q|") or text.begins_with("n|")):
 			net.relayed += 1
 		var target: Loop = guests.get(peer) if upstream == null else upstream
@@ -488,12 +492,21 @@ func test_a_link_that_loses_packets_one_way_is_carried_by_the_room() -> void:
 	_play(r, party, 200)
 	_check(party[1].link.mesh.healthy(party[0].link.my_id), "G1 still hears G0 straight")
 	_check(party[0].descent.session.frame > before + 140, "G0 plays on (%d frames in 200 ticks)" % (party[0].descent.session.frame - before))
+	# G1 ran ahead while G0 waited: it lets a few ticks pass until the two are even again.
+	var gap: int = absi(party[0].descent.session.frame - party[1].descent.session.frame)
+	_check(party[1].descent.session.evened > 0 and gap <= party[1].descent.session.even_slack + 1, "the clocks are even again (%d frames apart, %d ticks given)" % [gap, party[1].descent.session.evened])
 	# The link heals: both go back to it and the room carries nothing.
 	net.mute.clear()
 	_play(r, party, WorldLink.UNHEARD_TICKS + 40)
 	net.relayed = 0
 	_play(r, party, PLAY_TICKS)
 	_check(net.relayed == 0, "healed, the packets go straight again (%d through the room)" % net.relayed)
+	# With everybody reached straight the server gets one packet in `thin_every` from each player.
+	net.to_server = 0
+	before = party[0].descent.session.frame
+	_play(r, party, 120)
+	var played: int = party[0].descent.session.frame - before
+	_check(net.to_server > 0 and net.to_server <= 2 * played / party[0].link.thin_every + 4, "the server reads a few of the packets only (%d over %d frames)" % [net.to_server, played])
 	_check_against_reference(party)
 	# A duel: the side that hears nothing says so, and the other answers through the room.
 	var d := _server_room(2, true)

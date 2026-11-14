@@ -171,7 +171,9 @@ const JOIN_LEAD_FRAMES := 60
 const JOIN_ROUND := 30
 ## Frames taken off the end of a leaver who sent straight to its party: the
 ## others may have lost its very last packets, which only the host saw, so its
-## inputs end a little earlier, at a frame everybody surely holds.
+## inputs end a little earlier, at a frame everybody surely holds. (The host sees
+## only one packet in `thin_every` of such a player, so its count is already a few
+## frames behind: earlier is the safe side.)
 const DIRECT_LEAVE_MARGIN := 8
 ## Ticks a player keeps sending through the room to one who said it does not hear
 ## it straight (a link can lose packets one way only); each such packet starts it again.
@@ -319,6 +321,11 @@ var _straight := {}
 var _seated_at := {}
 var _party: Array[int] = []
 var _my_run := -1
+## Guest: with every party member reached straight, only one packet in this many goes
+## to the host too. The host needs them only to count the frames a player sent (where a
+## leaver ends, where a newcomer sits), not to play: a referee that plays a copy needs 1.
+var thin_every := 6
+var _thin := 0
 ## Guest: player id -> the tick until which it is known not to hear this player straight.
 var _unheard := {}
 ## Host: the kept games on offer (what `set_saved` was given).
@@ -715,6 +722,12 @@ func send_descent_packet(packet: String) -> void:
 				deaf.append(str(id))
 			elif _is_unheard(id):
 				asked.append(str(id))
+		if deaf.is_empty() and asked.is_empty():
+			_thin += 1
+			if (_thin - 1) % maxi(thin_every, 1) != 0:
+				return
+		else:
+			_thin = 0
 		transport.send("", "inp", "q|%s%s|%s" % [",".join(deaf), "/" + ",".join(asked) if not asked.is_empty() else "", packet])
 
 
