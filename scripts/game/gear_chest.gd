@@ -428,9 +428,10 @@ func _slot_tile(parent: Control, k: int) -> ItemTile:
 	caption.add_theme_font_size_override("font_size", 13)
 	column.add_child(caption)
 	tile.pressed.connect(func(): _pick_slot(k))
-	# Moving the focus onto a slot shows its choices.
+	# Moving the focus onto a slot shows its choices (the pad and keys; the pointer picks
+	# by a click, or its way across the slots to the list would change the list).
 	tile.focus_entered.connect(func():
-		if picked != k:
+		if picked != k and not MenuNav.by_mouse:
 			picked = k
 			_refresh(true))
 	return tile
@@ -470,7 +471,7 @@ func _skill_slots(p: FighterStats) -> Array[Button]:
 		tile.pressed.connect(func(): _pick_slot(k))
 		# Moving the focus onto a slot shows its choices.
 		tile.focus_entered.connect(func():
-			if picked != k:
+			if picked != k and not MenuNav.by_mouse:
 				picked = k
 				_refresh(true))
 		tiles.append(tile)
@@ -1164,7 +1165,7 @@ func _book_themes() -> Array[Button]:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var k := i
 		b.focus_entered.connect(func():
-			if picked != k:
+			if picked != k and not MenuNav.by_mouse:
 				picked = k
 				_refresh(true))
 		out.append(b)
@@ -1176,7 +1177,7 @@ func _book_themes() -> Array[Button]:
 		forge.button_pressed = picked == k
 		forge.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		forge.focus_entered.connect(func():
-			if picked != k:
+			if picked != k and not MenuNav.by_mouse:
 				picked = k
 				_refresh(true))
 		out.append(forge)

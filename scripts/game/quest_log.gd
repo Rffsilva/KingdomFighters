@@ -282,7 +282,6 @@ func _fill() -> void:
 		var b := QuestRow.of(q, sheet, ctx)
 		b.focus_entered.connect(_show.bind(q))
 		b.pressed.connect(_pick.bind(q))
-		b.mouse_entered.connect(b.grab_focus)
 		_list.add_child(b)
 		_quests_by_button[b] = q
 		if _focus == null or q == now:
@@ -328,7 +327,6 @@ func _fill_skills() -> void:
 				t.name, _skill_reward(r.step))
 		b.tooltip_text = "%s   %s" % [t.name, progress if progress != "" else str(r.step.get("text", ""))]
 		b.focus_entered.connect(_show_skill.bind(r))
-		b.mouse_entered.connect(b.grab_focus)
 		_list.add_child(b)
 		if _focus == null:
 			_focus = b
