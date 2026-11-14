@@ -111,19 +111,28 @@ var _tick := 0
 var _leveled := {}
 var _silhouettes := {}
 var _used_rects := {}
-## Kept answers the painter asked for on every frame: the layers a stem has (`_layers_at`),
-## the file the rim pass draws for a stem (with and without its outline) and the plain
-## shape of a file.
+## Kept answers the painter asked for on every frame: what a stem's art is (`_stem_art`, below
+## `_draw_layers`) and the plain shape of a file.
 const LAYER_INK := "ink"
 const LAYER_PLAIN := ""
-var _stem_layers := {}
-var _rim_inked := {}
-var _rim_plain := {}
 var _shapes := {}
 ## True while only the glows are drawn (behind the figure), and their alpha.
 var _glow_pass := false
-## The rim light's pass: every piece as its shape in the rim's color (see SpriteRig.rim_color).
-var _rim_pass := false
+## The figure's one walk when it has a rim (performance 2026-11-14): each part's rim shape is drawn at once
+## (`_rim_too`, under `_rim_ko`), and the body's own draws are kept in `_ops` (`_defer`) and played after the
+## rim and the glows, so the picture is the old one (rim, glows, body) for one walk of the figure instead of two.
+var _rim_too := false
+var _defer := false
+var _rim_ko := Transform2D.IDENTITY
+## The kept draws, flat: an OP_* kind then its values.
+var _ops := []
+const OP_XF := 0
+const OP_XTEX := 1
+const OP_TEX := 2
+const OP_POLY := 3
+const OP_PRIM := 4
+const OP_LINE := 5
+const OP_POLYLINE := 6
 var _glow_alpha := 1.0
 const LEVELS: JewelTable = preload("res://data/loot/jewel_table.tres")
 
@@ -228,10 +237,7 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 		fighter = RaceFighters.find(s.race_fighter) if s.race_fighter != &"" else null
 		if fighter:
 			look = _fighter_look(fighter)
-	_tints = look_tints(look)
-	if race_look:
-		_race_tints(race_look, fighter)
-	_dye = dye_tint(look)
+	_keep_tints(look, race_look, fighter)
 	if f.is_bones() and race_look:
 		_ko_xf = Transform2D.IDENTITY
 		_draw_bones(canvas, f, feet, posed.squash, tint, race_look)
@@ -257,18 +263,24 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 			var ghost := Color(shade, shade.a * (1.0 - age))
 			_draw_figure(canvas, f, posed, look, race_look, ghost, ghost.a)
 		_ko_xf = base
-	if fall == 0.0 and rig.rim_color.a > 0.0 and tint.a >= 1.0 and not ViewSettings.reduced_effects_on():
-		var body := _ko_xf
-		_ko_xf = Transform2D(0.0, rig.rim_offset) * body
-		_rim_pass = true
-		_draw_figure(canvas, f, posed, look, race_look, Color(tint, 0.0), tint.a)
-		_rim_pass = false
-		_ko_xf = body
+	var rimmed := fall == 0.0 and rig.rim_color.a > 0.0 and tint.a >= 1.0 and not ViewSettings.reduced_effects_on()
+	if rimmed:
+		# One walk: the rim's shapes go on the canvas now, the body's draws are kept for after the glows.
+		_rim_ko = Transform2D(0.0, rig.rim_offset) * _ko_xf
+		_ops.clear()
+		_rim_too = true
+		_defer = true
+		_draw_figure(canvas, f, posed, look, race_look, tint, tint.a)
+		_rim_too = false
+		_defer = false
 	if _glows(f):
 		_glow_pass = true
 		_draw_figure(canvas, f, posed, look, race_look, Color(tint, 0.0), tint.a)
 		_glow_pass = false
-	_draw_figure(canvas, f, posed, look, race_look, tint, tint.a)
+	if rimmed:
+		_play_ops(canvas)
+	else:
+		_draw_figure(canvas, f, posed, look, race_look, tint, tint.a)
 	_ko_xf = Transform2D.IDENTITY
 	_xf(canvas, Transform2D.IDENTITY)
 	if fall == 0.0 and not ViewSettings.reduced_effects_on():
@@ -1229,13 +1241,11 @@ func _leg_colors(pants: ArmorData) -> Array:
 
 
 func _draw_kick_leg(canvas: CanvasItem, kick: Dictionary, tint: Color) -> void:
-	if _rim_pass:
-		return
 	var hip: Vector2 = kick.hip
 	var foot: Vector2 = kick.foot
 	var knee := hip.lerp(foot, 0.5) - Vector2(0, 2)
 	_xf(canvas, Transform2D.IDENTITY)
-	canvas.draw_polyline(PackedVector2Array([hip, knee, foot]), rig.kick_outline, rig.kick_width + 3.0)
+	_polyline(canvas, PackedVector2Array([hip, knee, foot]), rig.kick_outline, rig.kick_width + 3.0)
 	# Low poly: thigh and shin as flat facets, lit on top and shaded below,
 	# and a six-sided boot.
 	var leg: Color = kick.leg * tint
@@ -1260,13 +1270,12 @@ func _draw_kick_leg(canvas: CanvasItem, kick: Dictionary, tint: Color) -> void:
 		var ang := TAU * k / 6.0 + 0.3
 		boot.append(foot + Vector2(cos(ang), sin(ang)) * r)
 		rim.append(foot + Vector2(cos(ang), sin(ang)) * (r + 1.5))
-	canvas.draw_colored_polygon(rim, rig.kick_outline)
+	_poly(canvas, rim, rig.kick_outline)
 	var shoe: Color = kick.boot * tint
 	for k in 6:
 		var mid := (boot[k] + boot[(k + 1) % 6]) * 0.5 - foot
 		var c := shoe.lightened(rig.kick_facet_contrast) if mid.y < 0.0 else shoe
-		canvas.draw_primitive(PackedVector2Array([foot, boot[k], boot[(k + 1) % 6]]),
-			PackedColorArray([c, c, c]), PackedVector2Array())
+		_prim(canvas, PackedVector2Array([foot, boot[k], boot[(k + 1) % 6]]), PackedColorArray([c, c, c]))
 
 
 ## The weapon or shield held on `side`: the
@@ -1345,12 +1354,9 @@ func head_top() -> float:
 func _draw_part(canvas: CanvasItem, file: String, armor: ArmorData, bottom: Vector2,
 		mirror: float, squash: Vector2, tint: Color, drop: float, folder := "", rotation := 0.0) -> void:
 	var xf := _part_transform(bottom, mirror, squash, rotation)
-	var stems := ["%s/%s" % [folder if folder != "" else rig.base_folder, file]]
+	_draw_art(canvas, _art_in(folder if folder != "" else rig.base_folder, file), xf, drop, tint)
 	if armor:
-		stems.append("%s/%s/%s" % [rig.armor_folder, armor.art_folder(), file])
-	_draw_layers(canvas, stems[0], xf, drop, tint)
-	if armor:
-		_draw_piece(canvas, stems[-1], xf, drop, tint, armor.gear_level)
+		_draw_piece_art(canvas, _art_in(_gear_dir(armor), file), xf, drop, tint, armor.gear_level)
 
 
 ## The head: the face, its markings, facial hair, the hair (unless the helm
@@ -1361,29 +1367,141 @@ func _draw_head(canvas: CanvasItem, dir: String, helm: ArmorData, look: Appearan
 	var xf := _part_transform(bottom, mirror, squash, rotation)
 	# Hair trails the head by a few px.
 	var hair_xf := xf.translated(hair_shift)
-	var parts := [["%s/head_%d_%s" % [folder, look.face, dir], rig.head_drop]]
-	if look.markings > 0:
-		parts.append(["%s/mark_%d_%s" % [folder, look.markings, dir], rig.head_drop])
-	if look.facial_hair > 0:
-		parts.append(["%s/beard_%d_%s" % [folder, look.facial_hair, dir], rig.head_drop])
-	if look.jewelry > 0:
-		parts.append(["%s/jewel_%d_%s" % [folder, look.jewelry, dir], rig.head_drop])
-	if not (helm and helm.art_folder() in rig.hair_hidden_by):
-		parts.append(["%s/hair_%d_%s" % [folder, look.hair, dir], rig.hair_drop])
-	for part in parts:
-		_draw_file(canvas, part[0] + "_ink.png", hair_xf if "/hair_" in part[0] else xf, part[1], tint)
-	for part in parts:
-		_draw_layers(canvas, part[0], hair_xf if "/hair_" in part[0] else xf, part[1], tint, false)
+	var hidden := helm != null and helm.art_folder() in rig.hair_hidden_by
+	var parts := _head_parts(folder, dir, look, hidden)
+	for part: Array in parts:
+		_draw_ink_art(canvas, part[0], hair_xf if part[2] else xf, part[1], tint)
+	for part: Array in parts:
+		_draw_art(canvas, part[0], hair_xf if part[2] else xf, part[1], tint, false)
 	if helm:
-		_draw_piece(canvas, "%s/%s/head_%s" % [rig.armor_folder, helm.art_folder(), dir], xf, rig.head_drop, tint,
-			helm.gear_level)
+		_draw_piece_art(canvas, _art_in(_gear_dir(helm), "head_" + dir), xf, rig.head_drop, tint, helm.gear_level)
+
+
+## The head's parts for a look, a facing and a helm that hides the hair or not, kept (`_heads`): each
+## [its art, its drop, whether it is the hair].
+func _head_parts(folder: String, dir: String, look: Appearance, hidden: bool) -> Array:
+	var key := ((((look.face * 1000 + look.markings) * 1000 + look.facial_hair) * 1000 + look.jewelry) * 1000
+		+ look.hair) * 2 + (1 if hidden else 0)
+	var by_dir: Dictionary = _heads.get(folder, NO_DICT)
+	if by_dir.is_empty():
+		by_dir = {dir: {}}
+		_heads[folder] = by_dir
+	var by_look: Dictionary = by_dir.get(dir, NO_DICT)
+	if by_look.is_empty():
+		by_look = {key: null}
+		by_dir[dir] = by_look
+	var kept: Variant = by_look.get(key)
+	if kept != null:
+		return kept
+	var parts := [[_art("%s/head_%d_%s" % [folder, look.face, dir]), rig.head_drop, false]]
+	if look.markings > 0:
+		parts.append([_art("%s/mark_%d_%s" % [folder, look.markings, dir]), rig.head_drop, false])
+	if look.facial_hair > 0:
+		parts.append([_art("%s/beard_%d_%s" % [folder, look.facial_hair, dir]), rig.head_drop, false])
+	if look.jewelry > 0:
+		parts.append([_art("%s/jewel_%d_%s" % [folder, look.jewelry, dir]), rig.head_drop, false])
+	if not hidden:
+		parts.append([_art("%s/hair_%d_%s" % [folder, look.hair, dir]), rig.hair_drop, true])
+	by_look[key] = parts
+	return parts
 
 
 ## Where a part's canvas goes: its bottom center at `bottom`, mirrored and
 ## squashed.
 ## Sets the canvas transform to `t`, under the fall of a fighter that is down.
 func _xf(canvas: CanvasItem, t: Transform2D) -> void:
+	if _defer:
+		_ops.append(OP_XF)
+		_ops.append(_ko_xf * t)
+		if _rim_too:
+			canvas.draw_set_transform_matrix(_rim_ko * t)
+		return
 	canvas.draw_set_transform_matrix(_ko_xf * t)
+
+
+## The canvas's own draws, kept for `_play_ops` on the figure's one walk (`_defer`), else made at once.
+func _tex(canvas: CanvasItem, tex: Texture2D, at: Vector2, color: Color) -> void:
+	if _defer:
+		_ops.append(OP_TEX)
+		_ops.append(tex)
+		_ops.append(at)
+		_ops.append(color)
+		return
+	canvas.draw_texture(tex, at, color)
+
+
+func _poly(canvas: CanvasItem, points: PackedVector2Array, color: Color, uvs := PackedVector2Array(),
+		tex: Texture2D = null) -> void:
+	if _defer:
+		_ops.append(OP_POLY)
+		_ops.append(points)
+		_ops.append(color)
+		_ops.append(uvs)
+		_ops.append(tex)
+		return
+	canvas.draw_colored_polygon(points, color, uvs, tex)
+
+
+func _prim(canvas: CanvasItem, points: PackedVector2Array, colors: PackedColorArray) -> void:
+	if _defer:
+		_ops.append(OP_PRIM)
+		_ops.append(points)
+		_ops.append(colors)
+		return
+	canvas.draw_primitive(points, colors, PackedVector2Array())
+
+
+func _line(canvas: CanvasItem, a: Vector2, b: Vector2, color: Color, width: float) -> void:
+	if _defer:
+		_ops.append(OP_LINE)
+		_ops.append(a)
+		_ops.append(b)
+		_ops.append(color)
+		_ops.append(width)
+		return
+	canvas.draw_line(a, b, color, width)
+
+
+func _polyline(canvas: CanvasItem, points: PackedVector2Array, color: Color, width: float) -> void:
+	if _defer:
+		_ops.append(OP_POLYLINE)
+		_ops.append(points)
+		_ops.append(color)
+		_ops.append(width)
+		return
+	canvas.draw_polyline(points, color, width)
+
+
+## Makes the kept draws, in the order the walk met them.
+func _play_ops(canvas: CanvasItem) -> void:
+	var ops := _ops
+	var n := ops.size()
+	var i := 0
+	while i < n:
+		match ops[i]:
+			OP_XTEX:
+				canvas.draw_set_transform_matrix(ops[i + 1])
+				canvas.draw_texture(ops[i + 2], ops[i + 3], ops[i + 4])
+				i += 5
+			OP_XF:
+				canvas.draw_set_transform_matrix(ops[i + 1])
+				i += 2
+			OP_TEX:
+				canvas.draw_texture(ops[i + 1], ops[i + 2], ops[i + 3])
+				i += 4
+			OP_PRIM:
+				canvas.draw_primitive(ops[i + 1], ops[i + 2], PackedVector2Array())
+				i += 3
+			OP_POLY:
+				canvas.draw_colored_polygon(ops[i + 1], ops[i + 2], ops[i + 3], ops[i + 4])
+				i += 5
+			OP_LINE:
+				canvas.draw_line(ops[i + 1], ops[i + 2], ops[i + 3], ops[i + 4])
+				i += 5
+			OP_POLYLINE:
+				canvas.draw_polyline(ops[i + 1], ops[i + 2], ops[i + 3])
+				i += 4
+	ops.clear()
 
 
 func _xf_at(canvas: CanvasItem, pos: Vector2, rot := 0.0, scale := Vector2.ONE) -> void:
@@ -1401,70 +1519,202 @@ func _part_transform(bottom: Vector2, mirror: float, squash: Vector2, rotation :
 ## from its top (arms).
 func _draw_layers(canvas: CanvasItem, stem: String, xf: Transform2D, drop: float, tint: Color,
 		ink := true) -> void:
-	if _rim_pass:
-		var shapes: Dictionary = _rim_inked if ink else _rim_plain
-		if not shapes.has(stem):
-			shapes[stem] = stem + ("_ink.png" if ink and ResourceLoader.exists(stem + "_ink.png") else ".png")
-		_draw_rim(canvas, shapes[stem], xf, drop)
+	_draw_art(canvas, _art(stem), xf, drop, tint, ink)
+
+
+## `_draw_layers` for art already looked up (`_art`, `_art_in`).
+func _draw_art(canvas: CanvasItem, art: Array, xf: Transform2D, drop: float, tint: Color, ink := true) -> void:
+	if _rim_too:
+		# The rim: one shape for the whole stem (its outline's, else its plain layer's).
+		if not art[ART_SHAPED]:
+			_shape_art(art)
+		var shape: Texture2D = art[ART_INK_SHAPE] if ink and art[ART_HAS_INK] else art[ART_PLAIN_SHAPE]
+		if shape:
+			canvas.draw_set_transform_matrix(_rim_ko * xf)
+			canvas.draw_texture(shape, Vector2(-shape.get_width() / 2.0,
+				0.0 if drop < 0.0 else drop / rig.art_scale - shape.get_height()), rig.rim_color)
+	if _glow_pass:
 		return
-	if not _stem_layers.has(stem):
-		_stem_layers[stem] = _layers_at(stem)
-	for layer in _stem_layers[stem]:
-		if layer[1] == LAYER_INK:
-			if ink:
-				_draw_file(canvas, layer[0], xf, drop, tint)
-		elif layer[1] == LAYER_PLAIN:
-			_draw_file(canvas, layer[0], xf, drop, tint)
+	var m := _ko_xf * xf
+	for layer: Array in art[ART_LAYERS]:
+		var kind: String = layer[1]
+		var color := tint
+		if kind == LAYER_INK:
+			if not ink:
+				continue
+		elif kind != LAYER_PLAIN:
+			color = tint * _tints.get(kind, Color.WHITE)
+		var tex: Texture2D = layer[2] if _level <= 0 else _gear_texture(layer[0], _level)
+		if tex == null:
+			continue
+		# Where the layer sits on its canvas, kept for the drop it is drawn at.
+		if layer[3] != drop:
+			layer[3] = drop
+			layer[4] = Vector2(-tex.get_width() / 2.0, 0.0 if drop < 0.0 else drop / rig.art_scale - tex.get_height())
+		if _defer:
+			_ops.append(OP_XTEX)
+			_ops.append(m)
+			_ops.append(tex)
+			_ops.append(layer[4])
+			_ops.append(color)
 		else:
-			_draw_file(canvas, layer[0], xf, drop, tint * _tints.get(layer[1], Color.WHITE))
+			canvas.draw_set_transform_matrix(m)
+			canvas.draw_texture(tex, layer[4], color)
 
 
-## The files of the art at `stem` that exist, in the order they are drawn: [path, what tints
-## it (LAYER_INK, a TINT_LAYERS suffix or LAYER_PLAIN)]. A figure is some fifteen stems with
-## eight possible layers each, most of them absent: they are looked up once per stem
-## (`_stem_layers`), not on every frame.
-func _layers_at(stem: String) -> Array:
-	var out := []
-	if _texture(stem + "_ink.png"):
-		out.append([stem + "_ink.png", LAYER_INK])
+## What is kept of the art at a stem, looked up once (`_stem_art`): its layers that exist, in the order they are
+## drawn, each [path, what tints it (LAYER_INK, a TINT_LAYERS suffix or LAYER_PLAIN), its texture, the drop its
+## place was worked out for, its place]; whether it has an outline; its plain layer's texture; once a rim asked for
+## them (`_shape_art`), the shapes of its outline and of its plain layer; the stem; and its dye layer once asked
+## for. A figure is some fifteen stems with eight possible layers each, most of them absent, and a lookup by path
+## costs the path's whole length each time: per frame a stem is one lookup, or none where the caller keeps the
+## art by folder and file (`_art_in`) or by look (`_head_parts`).
+const ART_LAYERS := 0
+const ART_HAS_INK := 1
+const ART_PLAIN := 2
+const ART_SHAPED := 3
+const ART_INK_SHAPE := 4
+const ART_PLAIN_SHAPE := 5
+const ART_STEM := 6
+const ART_DYE := 7
+const NO_DICT := {}
+const NO_ART := []
+var _stem_art := {}
+## Art by folder then file, the folder of a piece of gear by the piece, a held weapon's art by weapon then facing,
+## and the head's parts (`_head_parts`): what `_draw_figure` built a path for on every frame.
+var _art_by := {}
+var _gear_dirs := {}
+var _facing_arts := {}
+var _heads := {}
+
+
+func _art(stem: String) -> Array:
+	var kept: Variant = _stem_art.get(stem)
+	if kept != null:
+		return kept
+	var layers := []
+	var ink_tex := _texture(stem + "_ink.png")
+	if ink_tex:
+		layers.append([stem + "_ink.png", LAYER_INK, ink_tex, NAN, Vector2.ZERO])
 	for layer in TINT_LAYERS:
-		if _texture(stem + layer[0] + ".png"):
-			out.append([stem + layer[0] + ".png", layer[0]])
-	if _texture(stem + ".png"):
-		out.append([stem + ".png", LAYER_PLAIN])
-	return out
+		var tex := _texture(stem + layer[0] + ".png")
+		if tex:
+			layers.append([stem + layer[0] + ".png", layer[0], tex, NAN, Vector2.ZERO])
+	var plain := _texture(stem + ".png")
+	if plain:
+		layers.append([stem + ".png", LAYER_PLAIN, plain, NAN, Vector2.ZERO])
+	var art := [layers, ResourceLoader.exists(stem + "_ink.png"), plain, false, null, null, stem, false]
+	_stem_art[stem] = art
+	return art
+
+
+## The art of `file` in `dir` (the stem "<dir>/<file>").
+func _art_in(dir: String, file: String) -> Array:
+	var files: Dictionary = _art_by.get(dir, NO_DICT)
+	if files.is_empty():
+		files = {file: _art("%s/%s" % [dir, file])}
+		_art_by[dir] = files
+	var kept: Variant = files.get(file)
+	if kept == null:
+		kept = _art("%s/%s" % [dir, file])
+		files[file] = kept
+	return kept
+
+
+## The folder a piece of armor's or a weapon's layered art is in.
+func _gear_dir(piece: Resource) -> String:
+	var kept: Variant = _gear_dirs.get(piece)
+	if kept == null:
+		kept = "%s/%s" % [rig.armor_folder, (piece as ArmorData).art_folder()] if piece is ArmorData \
+			else "%s/%s" % [rig.weapon_folder, (piece as WeaponData).id]
+		_gear_dirs[piece] = kept
+	return kept
+
+
+## The files of the art at `stem` that exist, in the order they are drawn: [path, what tints it, its texture, ...].
+func _layers_at(stem: String) -> Array:
+	return _art(stem)[ART_LAYERS]
+
+
+## The rim's shapes of a stem, made the first time a rim needs them.
+func _shape_art(art: Array) -> void:
+	var stem: String = art[ART_STEM]
+	art[ART_SHAPED] = true
+	art[ART_INK_SHAPE] = _silhouette(stem + "_ink.png", 0) if _texture(stem + "_ink.png") else null
+	art[ART_PLAIN_SHAPE] = _silhouette(stem + ".png", 0) if art[ART_PLAIN] else null
+
+
+## A stem's outline alone (the head's parts draw theirs under all of them): its rim shape, then the outline.
+func _draw_ink_art(canvas: CanvasItem, art: Array, xf: Transform2D, drop: float, tint: Color) -> void:
+	if _glow_pass:
+		return
+	if _rim_too:
+		if not art[ART_SHAPED]:
+			_shape_art(art)
+		var shape: Texture2D = art[ART_INK_SHAPE]
+		if shape:
+			canvas.draw_set_transform_matrix(_rim_ko * xf)
+			canvas.draw_texture(shape, Vector2(-shape.get_width() / 2.0,
+				0.0 if drop < 0.0 else drop / rig.art_scale - shape.get_height()), rig.rim_color)
+	var layers: Array = art[ART_LAYERS]
+	if not layers.is_empty() and layers[0][1] == LAYER_INK:
+		var tex: Texture2D = layers[0][2] if _level <= 0 else _gear_texture(layers[0][0], _level)
+		if tex:
+			_put_tex(canvas, tex, xf, drop, tint)
 
 
 ## An armor piece's dyeable colors (<stem>_dye), over it, in the fighter's
 ## armor dye (none for the armor's own colors).
-func _draw_dye(canvas: CanvasItem, stem: String, xf: Transform2D, drop: float, tint: Color) -> void:
-	if _dye.a > 0.0 and not _rim_pass:
-		_draw_file(canvas, stem + "_dye.png", xf, drop, tint * _dye)
+func _draw_dye(canvas: CanvasItem, art: Array, xf: Transform2D, drop: float, tint: Color) -> void:
+	if _dye.a <= 0.0 or _glow_pass:
+		return
+	if art[ART_DYE] is bool:
+		art[ART_DYE] = _texture(art[ART_STEM] + "_dye.png")
+	var tex: Texture2D = art[ART_DYE] if _level <= 0 else _gear_texture(art[ART_STEM] + "_dye.png", _level)
+	if tex:
+		_put_tex(canvas, tex, xf, drop, tint * _dye)
 
 
-## The rim pass's draw: the shape of the art at `path` in the rim's color.
+## The rim's draw (at once, under the rim's offset): the shape of the art at `path` in the rim's color.
 func _draw_rim(canvas: CanvasItem, path: String, xf: Transform2D, drop: float) -> void:
 	if _texture(path) == null:
 		return
 	var shape := _silhouette(path, 0)
 	if shape == null:
 		return
-	_xf(canvas, xf)
+	canvas.draw_set_transform_matrix(_rim_ko * xf)
 	var y := 0.0 if drop < 0.0 else drop / rig.art_scale - shape.get_height()
 	canvas.draw_texture(shape, Vector2(-shape.get_width() / 2.0, y), rig.rim_color)
 
 
+## One file of art on its own: its rim shape (on the walk that draws the rim), then the art.
 func _draw_file(canvas: CanvasItem, path: String, xf: Transform2D, drop: float, tint: Color) -> void:
 	if _glow_pass:
 		return
-	if _rim_pass:
+	if _rim_too:
 		_draw_rim(canvas, path, xf, drop)
+	_put_file(canvas, path, xf, drop, tint)
+
+
+## The art at `path` itself (never a rim: `_draw_layers` gives a stem one rim shape for all its layers).
+func _put_file(canvas: CanvasItem, path: String, xf: Transform2D, drop: float, tint: Color) -> void:
+	if _glow_pass:
 		return
 	var tex := _gear_texture(path, _level)
-	if tex == null:
-		return
-	_xf(canvas, xf)
+	if tex:
+		_put_tex(canvas, tex, xf, drop, tint)
+
+
+func _put_tex(canvas: CanvasItem, tex: Texture2D, xf: Transform2D, drop: float, tint: Color) -> void:
 	var y := 0.0 if drop < 0.0 else drop / rig.art_scale - tex.get_height()
+	if _defer:
+		_ops.append(OP_XTEX)
+		_ops.append(_ko_xf * xf)
+		_ops.append(tex)
+		_ops.append(Vector2(-tex.get_width() / 2.0, y))
+		_ops.append(tint)
+		return
+	canvas.draw_set_transform_matrix(_ko_xf * xf)
 	canvas.draw_texture(tex, Vector2(-tex.get_width() / 2.0, y), tint)
 
 
@@ -1474,32 +1724,45 @@ func _draw_file(canvas: CanvasItem, path: String, xf: Transform2D, drop: float, 
 ## its glow on the glow pass.
 func _draw_piece(canvas: CanvasItem, stem: String, xf: Transform2D, drop: float, tint: Color, level: int,
 		dye := true) -> void:
-	var tex := _texture(stem + ".png")
+	_draw_piece_art(canvas, _art(stem), xf, drop, tint, level, dye)
+
+
+## `_draw_piece` for art already looked up.
+func _draw_piece_art(canvas: CanvasItem, art: Array, xf: Transform2D, drop: float, tint: Color, level: int,
+		dye := true) -> void:
+	var tex: Texture2D = art[ART_PLAIN]
 	var at := Vector2.ZERO
-	if tex:
+	if tex and (_glow_pass or level >= LEVELS.shine_from_level):
 		at = Vector2(-tex.get_width() / 2.0, 0.0 if drop < 0.0 else drop / rig.art_scale - tex.get_height())
 	if _glow_pass:
 		if tex:
 			_xf(canvas, xf)
-			_draw_glow(canvas, stem + ".png", at, level)
+			_draw_glow(canvas, art[ART_STEM] + ".png", at, level)
 		return
 	_level = level
-	_draw_layers(canvas, stem, xf, drop, tint)
+	_draw_art(canvas, art, xf, drop, tint)
 	if dye:
-		_draw_dye(canvas, stem, xf, drop, tint)
+		_draw_dye(canvas, art, xf, drop, tint)
 	_level = 0
-	if tex:
+	if tex and level >= LEVELS.shine_from_level:
 		_xf(canvas, xf)
-		_draw_shine(canvas, stem + ".png", at, level, tint)
+		_draw_shine(canvas, art[ART_STEM] + ".png", at, level, tint)
 
 
 ## The art of a held weapon or shield for the fighter's facing
 ## (weapon_<dir>.png, mirrored like the body), else its single weapon.png.
 func _facing_art(weapon: WeaponData) -> String:
-	var turned := "%s/%s/weapon_%s.png" % [rig.weapon_folder, weapon.id, _dir]
-	if ResourceLoader.exists(turned):
-		return turned
-	return "%s/%s/weapon.png" % [rig.weapon_folder, weapon.id]
+	var by_dir: Dictionary = _facing_arts.get(weapon, NO_DICT)
+	if by_dir.is_empty():
+		by_dir = {}
+		_facing_arts[weapon] = by_dir
+	var kept: Variant = by_dir.get(_dir)
+	if kept == null:
+		kept = "%s/%s/weapon_%s.png" % [rig.weapon_folder, weapon.id, _dir]
+		if not ResourceLoader.exists(kept):
+			kept = "%s/%s/weapon.png" % [rig.weapon_folder, weapon.id]
+		by_dir[_dir] = kept
+	return kept
 
 
 ## -1 when `path` is facing art on a mirrored (west) facing, else 1.
@@ -1513,12 +1776,12 @@ func _draw_gear(canvas: CanvasItem, path: String, at: Vector2, level: int, tint:
 	if _glow_pass:
 		_draw_glow(canvas, path, at, level)
 		return
-	if _rim_pass:
+	if _rim_too:
+		# The canvas is under the rim's transform on this walk (`_xf`).
 		var shape := _silhouette(path, 0)
 		if shape:
 			canvas.draw_texture(shape, at, rig.rim_color)
-		return
-	canvas.draw_texture(_gear_texture(path, level), at, tint)
+	_tex(canvas, _gear_texture(path, level), at, tint)
 	_draw_shine(canvas, path, at, level, tint)
 
 
@@ -1543,7 +1806,7 @@ func _gear_texture(path: String, level: int) -> Texture2D:
 ## A glint sweeping across the piece from the shine level, brighter each
 ## level after; then a rest until the next.
 func _draw_shine(canvas: CanvasItem, path: String, at: Vector2, level: int, tint: Color) -> void:
-	if level < LEVELS.shine_from_level or _rim_pass:
+	if level < LEVELS.shine_from_level:
 		return
 	var silhouette := _silhouette(path, 0)
 	if silhouette == null:
@@ -1571,7 +1834,7 @@ func _draw_shine(canvas: CanvasItem, path: String, at: Vector2, level: int, tint
 			points.append(at + p)
 			uvs.append(p / size)
 		var a := rig.shine_alpha * strength * (1.0 if k == 1 else 0.5) * tint.a
-		canvas.draw_colored_polygon(points, Color(rig.shine_color, a), uvs, silhouette)
+		_poly(canvas, points, Color(rig.shine_color, a), uvs, silhouette)
 
 
 ## A ring of light round the piece from the glow level, in its level's color
@@ -1631,6 +1894,39 @@ func _image_of(path: String) -> Image:
 		img.decompress()
 	img.convert(Image.FORMAT_RGBA8)
 	return img
+
+
+## Sets `_tints` and `_dye` for a figure, from what was worked out the last time for the same look (`_look_tints`:
+## a look's colors can change under the painter, in the character editor, so its colors are compared first) or for
+## the same race and Race Fighter (`_race_tints_kept`: their colors never change).
+var _look_tints := {}
+var _race_tints_kept := {}
+
+
+func _keep_tints(look: Appearance, race_look: RaceLook, fighter: RaceFighterData) -> void:
+	if race_look:
+		var by_fighter: Dictionary = _race_tints_kept.get(race_look, NO_DICT)
+		if by_fighter.is_empty():
+			by_fighter = {}
+			_race_tints_kept[race_look] = by_fighter
+		var kept: Array = by_fighter.get(fighter, NO_ART)
+		if kept.is_empty():
+			_tints = look_tints(look)
+			_race_tints(race_look, fighter)
+			kept = [_tints, dye_tint(look)]
+			by_fighter[fighter] = kept
+		_tints = kept[0]
+		_dye = kept[1]
+		return
+	var colors := ((((((look.skin * 64 + look.clothes_color) * 64 + look.hair_color) * 64 + look.eye_color) * 64
+		+ look.marking_color) * 64 + look.jewelry_color) * 64 + look.armor_dye)
+	var custom := 0 if look.custom.is_empty() else look.custom.hash()
+	var mine: Array = _look_tints.get(look, NO_ART)
+	if mine.is_empty() or mine[0] != colors or mine[1] != custom:
+		mine = [colors, custom, look_tints(look), dye_tint(look)]
+		_look_tints[look] = mine
+	_tints = mine[2]
+	_dye = mine[3]
 
 
 ## The colors a look's tinted layers are multiplied by, by layer suffix:
@@ -1878,14 +2174,13 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 			_draw_chain(canvas, arm, weapon, tint)
 
 	var arm_xf := Transform2D(angle, scale, 0.0, origin)
-	_draw_layers(canvas, "%s/arm" % _base_folder(), arm_xf, -1.0, tint)
+	_draw_art(canvas, _art_in(_base_folder(), "arm"), arm_xf, -1.0, tint)
 	if s.gloves:
-		_draw_piece(canvas, "%s/%s/arm" % [rig.armor_folder, s.gloves.art_folder()], arm_xf, -1.0, tint,
-			s.gloves.gear_level)
+		_draw_piece_art(canvas, _art_in(_gear_dir(s.gloves), "arm"), arm_xf, -1.0, tint, s.gloves.gear_level)
 	# Wraps and other weapons worn like gloves are drawn over the hand (their
 	# arm.png), not held.
 	if weapon and not weapon.is_shield:
-		_draw_piece(canvas, "%s/%s/arm" % [rig.weapon_folder, weapon.id], arm_xf, -1.0, tint, weapon.gear_level, false)
+		_draw_piece_art(canvas, _art_in(_gear_dir(weapon), "arm"), arm_xf, -1.0, tint, weapon.gear_level, false)
 
 	if weapon and weapon.family_id() in rig.off_hand_held:
 		# A bow: centered on the hand, its stave across the aim, belly forward.
@@ -1914,8 +2209,6 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 ## A dangling weapon's chain or lash, and its head (head.png, centered on
 ## the last link) or tip: faceted in two tones, with a dark rim.
 func _draw_chain(canvas: CanvasItem, arm: Dictionary, weapon: WeaponData, tint: Color) -> void:
-	if _rim_pass:
-		return
 	var points: PackedVector2Array = arm.chain
 	var spec: Dictionary = arm.chain_spec
 	var light: Color = spec.get("color", Color.GRAY) * tint
@@ -1928,7 +2221,7 @@ func _draw_chain(canvas: CanvasItem, arm: Dictionary, weapon: WeaponData, tint: 
 		# A braided lash, tapering: one quad per link, lit and shaded by turns.
 		for k in n:
 			var w := lerpf(width, tip_width, float(k) / n)
-			canvas.draw_line(points[k], points[k + 1], rig.kick_outline, w + 1.6)
+			_line(canvas, points[k], points[k + 1], rig.kick_outline, w + 1.6)
 		for k in n:
 			var a := points[k]
 			var b := points[k + 1]
@@ -1942,7 +2235,7 @@ func _draw_chain(canvas: CanvasItem, arm: Dictionary, weapon: WeaponData, tint: 
 	else:
 		# Chain links, seen face on and edge on by turns.
 		for k in n:
-			canvas.draw_line(points[k], points[k + 1], rig.kick_outline, width + 1.4)
+			_line(canvas, points[k], points[k + 1], rig.kick_outline, width + 1.4)
 		for k in n:
 			var a := points[k]
 			var b := points[k + 1]
@@ -1958,21 +2251,20 @@ func _draw_chain(canvas: CanvasItem, arm: Dictionary, weapon: WeaponData, tint: 
 	if head:
 		_xf_at(canvas, last, angle * float(spec.get("head_turn", 1.0)),
 			Vector2(rig.art_scale, rig.art_scale))
-		canvas.draw_texture(head, -head.get_size() / 2.0, tint)
+		_tex(canvas, head, -head.get_size() / 2.0, tint)
 	elif spec.has("tip_color"):
 		var dir := (points[n] - points[n - 1]).normalized()
 		var side := dir.orthogonal() * 2.0
 		var c := (spec.tip_color as Color) * tint
-		canvas.draw_primitive(PackedVector2Array([last + side, last + dir * 5.0, last - side]),
-			PackedColorArray([c, c, c]), PackedVector2Array())
+		_prim(canvas, PackedVector2Array([last + side, last + dir * 5.0, last - side]), PackedColorArray([c, c, c]))
 	_xf(canvas, Transform2D.IDENTITY)
 
 
 ## One flat quad as two triangles: never fails to triangulate, even when thin.
 func _draw_quad(canvas: CanvasItem, a: Vector2, b: Vector2, c: Vector2, d: Vector2, color: Color) -> void:
 	var colors := PackedColorArray([color, color, color])
-	canvas.draw_primitive(PackedVector2Array([a, b, c]), colors, PackedVector2Array())
-	canvas.draw_primitive(PackedVector2Array([a, c, d]), colors, PackedVector2Array())
+	_prim(canvas, PackedVector2Array([a, b, c]), colors)
+	_prim(canvas, PackedVector2Array([a, c, d]), colors)
 
 
 ## The facing the sprite is drawn with: the fighter's, except in a spinning
@@ -2131,8 +2423,6 @@ func _tips_of(path: String) -> Array:
 ## A bow's string, straight or pulled to the drawing hand, and the nocked
 ## arrow, in `xf` (the bow art's transform).
 func _draw_bow_string(canvas: CanvasItem, weapon: WeaponData, path: String, xf: Transform2D, arm: Dictionary, tint: Color) -> void:
-	if _rim_pass:
-		return
 	var tips := _tips_of(path)
 	if tips.size() < 2:
 		return
@@ -2144,7 +2434,7 @@ func _draw_bow_string(canvas: CanvasItem, weapon: WeaponData, path: String, xf: 
 	var nock := mid.lerp(arm.get("draw_hand", mid), pull)
 	var color: Color = rig.bow_string_of.get(weapon.family_id(), rig.bow_string_of.get(weapon.id, rig.bow_string))
 	color *= tint
-	canvas.draw_polyline(PackedVector2Array([a, nock, b]), color, rig.bow_string_width)
+	_polyline(canvas, PackedVector2Array([a, nock, b]), color, rig.bow_string_width)
 	var flight: float = arm.get("arrow", -1.0)
 	if flight >= 0.0:
 		var aim: Vector2 = xf.origin - nock
@@ -2155,11 +2445,11 @@ func _draw_bow_string(canvas: CanvasItem, weapon: WeaponData, path: String, xf: 
 		var head := tail + aim * rig.bow_arrow_length
 		var shaft_color := rig.bow_arrow_color
 		shaft_color *= tint
-		canvas.draw_line(tail, head, shaft_color, 1.4)
+		_line(canvas, tail, head, shaft_color, 1.4)
 		var side := Vector2(-aim.y, aim.x) * 1.8
 		var head_color := rig.bow_arrow_head
 		head_color *= tint
-		canvas.draw_colored_polygon(PackedVector2Array([head + aim * 3.5, head + side, head - side]), head_color)
+		_poly(canvas, PackedVector2Array([head + aim * 3.5, head + side, head - side]), head_color)
 
 
 ## The motion the fighter's current attack plays ({} when not attacking).
