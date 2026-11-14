@@ -46,10 +46,11 @@ const CROSS_TURN := 0.03
 ## How much lighter the rays' cross is than the faith gold.
 const CROSS_BRIGHT := 0.3
 ## The floor chains: reach, fan (radians), links, link size.
-const CHAIN_REACH := 110.0
+const CHAIN_REACH := 130.0
 const CHAIN_FAN := 0.5
 const CHAIN_LINKS := 8
-const CHAIN_LINK := 13.0
+const CHAIN_RISE := 110.0
+const CHAIN_LINK := 21.0
 const BELL_PERCH_HOVER := 40.0
 
 ## Per Special: form, and how big its emblem is next to the usual.
@@ -233,9 +234,13 @@ func sky_layer(run: Dictionary, al: float) -> void:
 			for k in 3:
 				var d := fwd.rotated((k - 1) * CHAIN_FAN)
 				var end := c + d * len
-				light_pool(end, 26.0, colors[0], a * 0.5)
+				light_pool(end, 40.0, colors[0], a * 0.7)
 				chain(c + d * 14.0, end, colors, a, CHAIN_LINKS, CHAIN_LINK)
-				solid_loop(end, CHAIN_LINK * 1.5, CHAIN_LINK * 1.5 * ArenaView.Y_SCALE, 0.0, 4.0, Color(colors[1], 1.0), a)
+				# The chain's end rises out of the floor: standing links in a shaft of light, a bold shackle ring at its foot.
+				column(end, CHAIN_RISE * ease_out(maxf(g, 0.2)), CHAIN_LINK * 1.6, colors, a * 0.5)
+				for q in 3:
+					solid_loop(end - Vector2(0, CHAIN_LINK * (0.8 + 1.3 * q)), CHAIN_LINK * 0.8, CHAIN_LINK * 0.5, PI * 0.5 * (q % 2), 7.0, Color(colors[1 if q % 2 == 0 else 0], 1.0), a)
+				solid_loop(end, CHAIN_LINK * 1.7, CHAIN_LINK * 1.7 * ArenaView.Y_SCALE, 0.0, 8.0, Color(colors[1], 1.0), a)
 
 
 ## A standing hourglass `h` tall: two glass cones nose to nose between a lit cap and a base, sand in the lower bulb.
