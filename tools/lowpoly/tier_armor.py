@@ -1583,27 +1583,88 @@ def thornwarden_pants(frame):
     return swap(mossweave_leggings(frame), {MOSS: WOLF_DARK, BARK_DARK: ELDER_BARK_DARK, BARK: ELDER_BARK})
 
 
+def _leaf(length, width, color, glow=False):
+    """A leaf hanging tip-down from the origin, in the x-z plane."""
+    o = [(0, 0), (width / 2, -length * 0.35), (0, -length), (-width / 2, -length * 0.35)]
+    m = slab(o, 0.7, color, axis="y", inset=0.0, glow=glow)
+    m += tube([(0, 0.4, 0), (0, 0.4, -length * 0.85)], [0.35, 0.1], 3, MOSS_DARK)
+    return m
+
+
+def _great_antler(side, base, seed):
+    """One great branching antler: a long beam sweeping up and out, three tines, a brow tine."""
+    bx, by, bz = base
+    beam = [(bx, by, bz), (bx + side * 6, by - 1, bz + 6), (bx + side * 14, by - 2, bz + 10),
+            (bx + side * 21, by - 3, bz + 18), (bx + side * 24, by - 4, bz + 28)]
+    m = tube(beam, [2.2, 1.9, 1.6, 1.2, 0.0], 5, ANTLER)
+    tines = [(1, (side * 2, 1.0, 9)), (2, (side * 8, 0.5, 8)), (2, (side * -2, 0.0, 12)),
+             (3, (side * 9, 0.5, 6)), (3, (side * -4, 0.0, 11)), (4, (side * 5, 0.0, 8))]
+    ends = []
+    for i, (t, (dx, dy, dz)) in enumerate(tines):
+        p = beam[t]
+        e = (p[0] + dx, p[1] + dy, p[2] + dz)
+        m += tube([p, e], [1.2, 0.0], 4, ANTLER)
+        ends.append(e)
+        if i in (2, 4):                 # a second fork off the longer tines
+            q = ((p[0] + e[0]) / 2, (p[1] + e[1]) / 2, (p[2] + e[2]) / 2)
+            m += tube([q, (q[0] + side * 5, q[1], q[2] + 4)], [0.8, 0.0], 4, ANTLER)
+    return m, ends + [beam[-1]], beam
+
+
 def worldroot_helm():
-    m = swap(antler_crown(), {BARK: ELDER_BARK, MOSS: MOSS_DARK, LEAF: (SAP, True)})
-    m = m.scale(1.15, 1.0, 1.15, about=(0, 0, hz(4)))
-    # Blossoms in the antlers.
+    """Great branching antlers about twice tier 2's spread, hung with glowing leaves and blossoms."""
+    rx, ry = H.skull_radius(hz(4), 1.6)
+    m = column([(hz(3.0), rx + 0.8, ry + 0.8, 0, -0.4), (hz(5.4), rx + 0.4, ry + 0.4, 0, -0.4)], 10, ELDER_BARK)
+    m += fur_ring(hz(5.0), rx + 0.6, ry + 0.6, MOSS_DARK, MOSS, n=8, size=2.0, seed=17)
     for side in (-1, 1):
-        for x, z in ((8, 12), (11, 19), (5, 17), (12, 25)):
-            p = (side * x, -2.0, hz(4) + z)
-            m += sphere(p, 1.7, 5, 2, BLOSSOM) + sphere((p[0], p[1] + 1.0, p[2]), 0.8, 4, 2, BLOSSOM_LIGHT, glow=True)
+        base = on_skull(side * 70, hz(6), 1.0)
+        ant, ends, beam = _great_antler(side, base, 3)
+        m += ant
+        for k, e in enumerate(ends):
+            if k % 2 == 0:
+                m += lit(sphere(e, 1.7, 5, 2, BLOSSOM)) + sphere((e[0], e[1] + 1.0, e[2]), 0.8, 4, 2, BLOSSOM_LIGHT, glow=True)
+            else:
+                lf = _leaf(5.5, 3.4, SAP, glow=True).rot("z", side * 20).move(e[0], e[1], e[2] + 1.0)
+                m += lf
+        for t in (1, 2, 3):
+            p = beam[t]
+            m += _leaf(5.0, 3.2, SAP, glow=True).rot("z", side * -25).move(p[0], p[1] + 0.8, p[2] - 0.5)
     m += sphere(on_skull(0, hz(5), 2.0), (1.4, 1.0, 1.8), 4, 2, SAP, glow=True)
+    return m
+
+
+def _mushroom(p, s, cap=BLOSSOM_LIGHT):
+    m = tube([p, (p[0], p[1], p[2] + 1.6 * s)], [0.5 * s, 0.4 * s], 4, THORN)
+    m += sphere((p[0], p[1], p[2] + 2.0 * s), (1.7 * s, 1.7 * s, 1.0 * s), 6, 2, cap, glow=True)
     return m
 
 
 def worldroot_chest():
     m = swap(barkhide_hauberk(), {BARK: ELDER_BARK, BARK_DARK: ELDER_BARK_DARK, MOSS: MOSS_DARK, LEAF: BLOSSOM})
-    # Sap glowing in the cracks between the bark plates.
     for k in range(-2, 3):
         a = math.radians(k * 34 + 17)
         pts = [(math.sin(a) * (13.0 + r), math.cos(a) * 10.4, z) for r, z in ((0, HIP_Z + 3), (0.5, HIP_Z + 10),
                                                                                (1, HIP_Z + 17))]
         m += lit(tube(pts, [0.5] * 3, 3, SAP))
-    m += dots([(SHOULDER_X - 1 + k * 1.5, -2 - k, SHOULDER_Z + 8 + k) for k in range(4)], 1.2, BLOSSOM_LIGHT)
+    # A mantle of big leaves over the shoulders and down the back, in three rows.
+    for z, r, n, ln, a0, a1, tilt in ((SHOULDER_Z - 0.5, 15.0, 11, 10.0, -115, 115, 24),
+                                       (SHOULDER_Z - 8.0, 16.0, 7, 11.5, -165, 165, 20),
+                                       (SHOULDER_Z - 17.0, 16.0, 5, 12.0, -170, 170, 16)):
+        for k in range(n):
+            a = math.radians(a0 + (a1 - a0) * k / max(n - 1, 1) + 180)
+            if z < SHOULDER_Z - 1 and abs(math.degrees(a) % 360 - 180) < 70 and z > 40 and False:
+                continue
+            c = (LEAF, "#a8d860", MOSS)[(k + int(z)) % 3]
+            lf = _leaf(ln, 7.0, c).rot("x", tilt).rot("z", -math.degrees(a))
+            m += lf.move(math.sin(a) * r * 0.9, math.cos(a) * r * 0.66 - 0.5, z)
+    # Living-bark shoulder plates with glowing mushrooms and sap.
+    for side in (-1, 1):
+        m += pauldron(side, ELDER_BARK, 1.35, ELDER_BARK_DARK, layers=2)
+        x = side * (SHOULDER_X + 1.5)
+        m += _mushroom((x - side * 2, 0.0, SHOULDER_Z + 6.6), 1.3)
+        m += lit(tube([(x, 3.0, SHOULDER_Z + 4.0), (x + side * 2, 4.2, SHOULDER_Z - 0.5),
+                       (x + side * 3, 4.0, SHOULDER_Z - 4.0)], [0.6] * 3, 3, SAP))
+    m += _mushroom((SHOULDER_X + 5.0, -2.0, SHOULDER_Z + 4.0), 0.9, SAP)
     return m
 
 
