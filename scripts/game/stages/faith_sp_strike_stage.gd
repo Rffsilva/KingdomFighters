@@ -16,9 +16,12 @@ const SWING_SPEED := 0.45
 const SWING_HEIGHT := 34.0
 const FALLBACK_R := 60.0
 const CHAIN_LINKS := 5
-const HEAD := 30.0
+const HEAD := 40.0
+const CENSER_LINK := 9.0
+const SMOKE_PUFFS := 5
+const SMOKE_STEP := 16.0
+const SMOKE_H := 34.0
 const SPIKES := 8
-const WISPS := 3
 const FIRE_RING := 8
 
 ## Per Special: form.
@@ -121,14 +124,29 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		var rot := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
 		var p := c + rot * r * 0.85 - Vector2(0, SWING_HEIGHT)
 		var da := a * (0.6 if sin(ang) < 0.0 else 1.0)
-		chain(c - Vector2(0, SWING_HEIGHT), p, colors, da, CHAIN_LINKS, 6.0)
+		var link := CENSER_LINK if form == &"censer" else 6.0
+		chain(c - Vector2(0, SWING_HEIGHT), p, colors, da, CHAIN_LINKS, link)
 		drop_shadow(c + rot * r * 0.85, SWING_HEIGHT, 16.0, da)
 		if form == &"censer":
-			solid_lathe(p + Vector2(0, HEAD * 0.6), [Vector2(HEAD * 0.4, 0.0), Vector2(HEAD * 0.9, HEAD * 0.6), Vector2(HEAD * 1.0, HEAD * 1.4)],
-				Color(colors[0], 1.0), da, Vector2.ZERO, 0.0, true, false)
-			solid_ball(p - Vector2(0, HEAD * 0.5), HEAD * 0.45, Color(colors[1], 1.0), da)
-			for k in WISPS:
-				wisp(p - rot * (k * 14.0), 22.0, colors, da * 0.8, k + n * 3)
+			_censer(p, rot, ang, colors, da)
 		else:
 			solid_ball(p, HEAD, Color(colors[0], 1.0), da)
 			spikes(p, HEAD * 0.7, HEAD * 1.7, SPIKES, colors, da, ang)
+
+
+## A brass censer at `p`: a bowl on a foot, a pierced dome lid with a finial, glowing embers through the holes, and a
+## trail of pale smoke streaming back along its swing (`rot` is the way it moves round, `ang` its angle).
+func _censer(p: Vector2, rot: Vector2, ang: float, colors: Array, da: float) -> void:
+	var brass := Color(style().grace, 1.0)
+	for k in SMOKE_PUFFS:
+		var t := float(k + 1) / SMOKE_PUFFS
+		var sp := p + Vector2(-sin(ang), cos(ang) * ArenaView.Y_SCALE) * -(k + 1) * SMOKE_STEP - Vector2(0, SMOKE_H * t + HEAD * 0.4)
+		solid_ball(sp, HEAD * (0.3 + 0.3 * t), Color(style().bone, 1.0), da * (1.0 - t) * 0.7, false)
+	wash(p, HEAD * 1.4, Color(colors[0], 0.35 * da))
+	solid_lathe(p + Vector2(0, HEAD * 0.7), [Vector2(HEAD * 0.2, 0.0), Vector2(HEAD * 0.75, HEAD * 0.15), Vector2(HEAD * 0.95, HEAD * 0.6),
+		Vector2(HEAD * 0.45, HEAD * 0.95)], brass, da, Vector2.ZERO, 0.0, true, false)
+	solid_lathe(p + Vector2(0, HEAD * 0.2), [Vector2(HEAD * 0.9, 0.0), Vector2(HEAD * 0.7, -HEAD * 0.35), Vector2(HEAD * 0.25, -HEAD * 0.6)],
+		brass.lightened(0.15), da, Vector2.ZERO, 0.0, true, false)
+	for k in 3:
+		v._facet(p + Vector2((k - 1) * HEAD * 0.4, -HEAD * 0.05), HEAD * 0.1, Color(colors[0], 0.95 * da))
+	solid_ball(p - Vector2(0, HEAD * 0.75), HEAD * 0.17, Color(colors[1], 1.0), da)
