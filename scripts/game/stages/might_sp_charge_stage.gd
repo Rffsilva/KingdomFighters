@@ -111,6 +111,13 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 	speed_lines(c, dir, 3, 30.0, 26.0, al, colors, int(run.seed))
 	match run.v:
 		&"wedge", &"shoulder":
+			# Big wedge blades streaking in behind the guard (the arrow pairs the charge had, larger and sharper).
+			for k in CHEVRONS if run.v == &"wedge" else 2:
+				var wp := c - dir * (WEDGE_BACK + k * WEDGE_GAP)
+				var wo := dir.orthogonal() * WEDGE_SPREAD
+				var wtip := wp + dir * WEDGE_LEN
+				solid_blade(wp - dir * WEDGE_LEN * 0.4 + wo, wtip, WEDGE_W, lit_tone(colors[0]), al)
+				solid_blade(wp - dir * WEDGE_LEN * 0.4 - wo, wtip, WEDGE_W, lit_tone(colors[0]), al)
 			_shoulder_guard(c, dir, colors, al)
 			if run.v == &"shoulder" and int(run.hit_tick) >= 0:
 				floor_arc(to_screen(run.hit_pos), 30.0 + 40.0 * burst_u(run), 0.0, TAU, Color(colors[1], al * burst_fade(run)), 4.0)
@@ -175,6 +182,12 @@ const WAKE_STEP := 26.0
 const WAKE_CHEVRONS := 4
 const WAKE_CHEV_GAP := 34.0
 const WAKE_CHEV_ARM := 24.0
+## The wedge blades: length, width, spread either side, first distance behind the guard and the gap between pairs (px).
+const WEDGE_LEN := 110.0
+const WEDGE_W := 40.0
+const WEDGE_SPREAD := 46.0
+const WEDGE_BACK := 20.0
+const WEDGE_GAP := 36.0
 const GUARD_R := 38.0
 const GUARD_SPIKES := 3
 const RUBBLE := 6
