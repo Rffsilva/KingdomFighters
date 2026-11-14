@@ -13,11 +13,13 @@ extends "res://scripts/game/stages/faith_parts.gd"
 
 ## How far a ghost's hem trails sideways (px).
 const GHOST_SWAY := 6.0
+const GHOST_SCALE := 1.7
+const PENTACLE_W := 9.0
 const LOOK := &"faith_nova"
 const AFTER_TICKS := 100
 ## Exorcism: wisps, how far and high they flee, their life.
-const WISPS := 10
-const WISP_RISE := 80.0
+const WISPS := 7
+const WISP_RISE := 120.0
 const WISP_TICKS := 26
 const PULSE_TICKS := 10
 ## Dawn: the sun's radius and rays, the floor rays.
@@ -117,15 +119,16 @@ func floor_layer(run: Dictionary, al: float) -> void:
 
 ## A pentacle in a ring on the floor; cracked: broken lines and dimmer.
 func _pentacle(c: Vector2, r: float, colors: Array, al: float, turn: float, cracked: bool) -> void:
-	floor_ring(c, r, colors, al, 4.0)
-	floor_ring(c, r * 0.86, colors, al * 0.7, 2.0)
+	wash(c, r * 1.1, Color(colors[1], 0.3 * al))
+	floor_ring(c, r, colors, al, 7.0)
+	floor_ring(c, r * 0.86, colors, al * 0.8, 3.0)
 	seal_walls(c, r, SEAL_WALL_H, colors, al)
 	var pts := PackedVector2Array()
 	for k in 6:
 		var ang := turn - PI * 0.5 + TAU * float(k * 2 % 5) / 5.0
 		pts.append(ground(c, Vector2.from_angle(ang) * r * 0.86))
 	if not cracked:
-		floor_crack(pts, 5.0, FLOOR_POLY_RISE, Color(colors[0], 1.0), al, 0.6)
+		floor_crack(pts, PENTACLE_W, FLOOR_POLY_RISE, Color(colors[1], 1.0), al, 1.0)
 	else:
 		for k in 5:
 			var a := pts[k]
@@ -245,17 +248,19 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	for w in _wisps(run):
 		var at: Vector2 = w.at
 		var u := float(w.u)
-		var a := al * (1.0 - u)
+		var a := al * (1.0 - u * u)
 		var bone := Color(ArenaView.STYLE.bone, 1.0)
 		var sway := sin(tick() * 0.2 + u * 6.0) * GHOST_SWAY
-		# A ghost: a wide shroud with a ragged hem of trailing blades, two raised arms, a hollow-faced head.
+		# A ghost (GHOST_SCALE times life size): a wide shroud with a ragged hem of trailing blades, two raised arms, a hollow-faced head.
+		var S := GHOST_SCALE
+		wash(at + Vector2(0, 10.0 * S), 26.0 * S, Color(bone, 0.3 * a))
 		for t in 3:
-			var tx := (t - 1) * 9.0
-			solid_blade(at + Vector2(tx, 22), at + Vector2(tx + sway * (t - 1), 40 + 4 * t), 9.0, bone.darkened(0.08), a * 0.8)
-		solid_lathe(at + Vector2(0, 20), [Vector2(13, 0), Vector2(11, 8), Vector2(8, 18), Vector2(5, 26)], bone, a * 0.9, Vector2.ZERO, 0.0, false, false)
+			var tx := (t - 1) * 9.0 * S
+			solid_blade(at + Vector2(tx, 22 * S), at + Vector2(tx + sway * (t - 1) * S, (40 + 4 * t) * S), 9.0 * S, bone.darkened(0.08), a * 0.8)
+		solid_lathe(at + Vector2(0, 20 * S), [Vector2(13 * S, 0), Vector2(11 * S, 8 * S), Vector2(8 * S, 18 * S), Vector2(5 * S, 26 * S)], bone, a * 0.9, Vector2.ZERO, 0.0, false, false)
 		for sgn in [-1.0, 1.0]:
-			solid_blade(at + Vector2(sgn * 8, 6), at + Vector2(sgn * 22 + sway * 0.3, -6), 6.0, bone.darkened(0.05), a * 0.85)
-		solid_ball(at - Vector2(0, 4), 11.0, bone.lightened(0.05), a * 0.95)
+			solid_blade(at + Vector2(sgn * 8 * S, 6 * S), at + Vector2(sgn * 22 * S + sway * 0.3 * S, -6 * S), 6.0 * S, bone.darkened(0.05), a * 0.85)
+		solid_ball(at - Vector2(0, 4 * S), 11.0 * S, bone.lightened(0.05), a * 0.95)
 		for sgn in [-1.0, 1.0]:
-			v.draw_circle(at + Vector2(sgn * 4, -6), 2.6, Color(ArenaView.STYLE.ink, a))
-		v.draw_circle(at + Vector2(0, 1), 2.2, Color(ArenaView.STYLE.ink, a))
+			v.draw_circle(at + Vector2(sgn * 4 * S, -6 * S), 2.6 * S, Color(ArenaView.STYLE.ink, a))
+		v.draw_circle(at + Vector2(0, 1 * S), 2.2 * S, Color(ArenaView.STYLE.ink, a))

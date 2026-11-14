@@ -9,10 +9,10 @@ const LOOK := &"wild_thorn"
 const AFTER_TICKS := 110
 ## The lance: its length past the reach (px), its thickness, its height over the floor, thorns along it.
 const LANCE_LONG := 150.0
-const LANCE_W := 12.0
+const LANCE_W := 26.0
 const LANCE_HEIGHT := 40.0
 const LANCE_THORNS := 9
-const THORN := 30.0
+const THORN := 46.0
 ## The thicket: its radius (px), briar arches, lashing vines and their reach.
 const THICKET_R := 70.0
 const ARCHES := 7
@@ -89,9 +89,9 @@ func _lance(run: Dictionary, feet: Vector2, al: float) -> void:
 	var w := LANCE_W * g * 0.5
 	# The shaft of heartwood (a long lit prism), its grain, a leaf-blade point.
 	var head := tip - dir * 22.0 * g
-	solid_blade(base, head, w * 2.0, style().wood, al)
+	solid_blade(base, head, w * 3.6, style().wood, al)
 	solid_blade(base, head, w * 0.5, style().wood_light, al)
-	solid_blade(head - dir * 6.0 * g, tip, w * 4.4, colors[0], al)
+	solid_blade(head - dir * 8.0 * g, tip + dir * 10.0 * g, w * 7.0, colors[0], al)
 	if part(run) != &"":
 		# The thorns burst out along it, alternating sides.
 		var u := ease_out(clampf(float(int(run.at) + 1) / 6.0, 0.0, 1.0))

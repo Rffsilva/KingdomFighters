@@ -15,8 +15,9 @@ const THUMB_SIZE := 92.0
 const THUMB_WIND := 0.9
 const THUMB_LIFT := 62.0
 const LIFT := 46.0
+const GASH_W := 17.0
 const GASH_LINES := 4
-const GASH_GAP := 11.0
+const GASH_GAP := 16.0
 const DROPS := 4
 const AHEAD := 70.0
 const SWEEP_SPAN := 1.3
@@ -52,8 +53,49 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		sp_impact(sp_spot(run, AHEAD * sp_size(run)), sp_radius(run, 0.6), burst_u(run), fade, colors)
 
 
+## The swung weapon of Worldbreaker and Worldsplitter: height of the hand and the swing's path above the floor, the
+## glowing arc's width, the hammer's length and the flail ball's radius.
+const SWING_LIFT := 44.0
+const SWING_ARC_W := 20.0
+const SWING_HAMMER := 130.0
+const SWING_BALL := 24.0
+const SWING_STEPS := 12
+
+
+func _swing(run: Dictionary, al: float) -> void:
+	var colors: Array = run.colors
+	var feet := to_screen(run.pos)
+	var age := act_age(run)
+	var d := flat_dir(run)
+	var base := atan2(d.y, d.x)
+	var r := sp_radius(run, 1.0) * 0.75
+	var e := 0.0 if age < 0 else ease_out(burst_u(run))
+	var fade := al * (startup_share(run) if age < 0 else burst_fade(run))
+	if fade <= 0.01:
+		return
+	var path := PackedVector2Array()
+	for n in SWING_STEPS + 1:
+		var t := float(n) / SWING_STEPS * e
+		path.append(ground(feet, Vector2.from_angle(base + SWEEP_SPAN * (2.0 * t - 1.0)) * r) - Vector2(0, SWING_LIFT))
+	var hand := feet - Vector2(0, SWING_LIFT + 8.0)
+	var tip := path[path.size() - 1]
+	if age < 0:
+		tip = ground(feet, Vector2.from_angle(base - SWEEP_SPAN) * r * 0.6) - Vector2(0, SWING_LIFT + 50.0 * (1.0 - startup_share(run)))
+	if path.size() > 1 and e > 0.02:
+		v.draw_polyline(path, Color(style().ink, 0.6 * fade), SWING_ARC_W + 6.0)
+		v.draw_polyline(path, Color(colors[0], 0.85 * fade), SWING_ARC_W)
+		v.draw_polyline(path, Color(lit_tone(colors[1]), fade), SWING_ARC_W * 0.35)
+	var along := (tip - hand).normalized()
+	if run.v == &"sweep":
+		hammer(hand, along, minf(hand.distance_to(tip) + 30.0, SWING_HAMMER * 1.5), lit_tone(style().stone_light.lerp(colors[0], 0.35)), minf(1.0, fade * 1.5))
+	else:
+		chain_line(hand, tip, 6, colors, fade, 12.0)
+		spiked_ball(tip, SWING_BALL, 8, lit_tone(style().stone_light.lerp(colors[0], 0.3)), minf(1.0, fade * 1.5))
+
+
 func draw_air(run: Dictionary, al: float) -> void:
 	if run.v in [&"sweep", &"flail"]:
+		_swing(run, al)
 		return
 	var colors: Array = run.colors
 	var spot := sp_spot(run, AHEAD * sp_size(run))
@@ -88,7 +130,9 @@ func draw_air(run: Dictionary, al: float) -> void:
 			for k in GASH_LINES:
 				var o := Vector2((k - 1.5) * GASH_GAP, (k - 1.5) * 3.0)
 				var seg: PackedVector2Array = turn_pts.call(PackedVector2Array([mid + o + Vector2(-s * 0.5, -s * 0.4) * e, mid + o + Vector2(s * 0.5, s * 0.4) * e]))
-				band_line(seg[0], seg[1], Color(lit_tone(colors[k % 2]), fade), 9.0, 3.0, 0.7)
+				var blood := style().health.lerp(colors[k % 2], 0.25)
+				band_line(seg[0], seg[1], Color(blood, fade), GASH_W, 5.0, 0.8)
+				band_line(seg[0], seg[1], Color(lit_tone(blood.lightened(0.25)), fade), GASH_W * 0.3, 0.0, 0.0)
 		&"headsman":
 			chop_axe(spot - Vector2(0, s * 0.62), Vector2(0.1, 1.0), s * 0.55, colors, minf(1.0, fade * 1.8))
 			var seg2: PackedVector2Array = turn_pts.call(PackedVector2Array([mid + Vector2(-s * 0.4, -s) * e, mid + Vector2(s * 0.1, 8)]))
@@ -97,6 +141,6 @@ func draw_air(run: Dictionary, al: float) -> void:
 		&"thumb":
 			thumb_down(c - Vector2(0, THUMB_LIFT + (THUMB_SIZE * 0.5 * (1.0 - ease_out(maxf(startup_share(run), float(age >= 0))))) ), THUMB_SIZE, style().bone.lerp(colors[1], 0.25), minf(1.0, fade * 1.6))
 			thick(turn_pts.call(lune(mid, s * 0.8 * e, Vector2(1.0, -0.9).normalized(), 0.24)), side_vec(s * 0.1), colors[0], minf(1.0, fade * 1.6), 3.5)
-	if run.v in [&"rend", &"rise"]:
+	if run.v in [&"rend", &"rise", &"gash"]:
 		for k in DROPS:
 			solid_ball(c + Vector2((noise(k, 3) - 0.5) * s, (noise(k, 5) * s * 0.5) * e), 3.5, style().health, 0.9 * fade, false)

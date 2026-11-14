@@ -50,8 +50,7 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 		&"crowd":
 			bar(top + Vector2(0, 8), top + Vector2(0, -34), 6.0, st.wood_light, fade)
 			solid_blade(top + Vector2(0, -32), top + Vector2(0, -54), 16.0, st.bone, fade)
-			laurel(top, s * 0.5, PI * 0.1, PI * 0.9, 5, colors, fade, ArenaView.Y_SCALE)
-			laurel(top, s * 0.5, PI * 1.1, PI * 1.9, 5, colors, fade, ArenaView.Y_SCALE)
+			_crown(run, top + Vector2(0, -6), colors, fade)
 		&"skin":
 			_plates(run, feet, fade, true)
 		&"jugg":
@@ -59,12 +58,64 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 			chevrons(feet, 40.0, 4, fade, colors, 0.0, false, 9.0)
 		&"unyielding":
 			fist_front(top + Vector2(0, 6), s * 0.6, st.stone_light.lerp(colors[0], 0.3), fade)
-		&"cry", &"roar":
-			for k in ARCS:
-				var rr := s * (0.4 + 0.3 * k) * (0.7 + 0.3 * fmod(float(tick()) / 20.0 + k * 0.3, 1.0))
-				solid_loop(top, rr, rr * ArenaView.Y_SCALE, 0.0, 4.0, colors[k % 2], fade * (1.0 - 0.25 * k))
-			if run.v == &"roar":
-				laurel(top + Vector2(0, 18), s * 0.42, PI * 0.15, PI * 0.85, 5, colors, fade, ArenaView.Y_SCALE)
+		&"cry":
+			_shout(run, feet, fade)
+		&"roar":
+			_roar(run, feet, top, s, fade)
+
+
+## The Crowd Pleaser's gold crown: a big laurel wreath ringing the raised weapon, a glow behind it and sparks cheering up.
+const CROWN_R := 52.0
+const CROWN_DROP := 60.0
+const CROWN_SPARKS := 7
+func _crown(run: Dictionary, c: Vector2, colors: Array, fade: float) -> void:
+	var r := CROWN_R * minf(sp_size(run), 2.0) * 0.8
+	wash(c, r * 1.3, Color(colors[1], 0.12 * fade))
+	# The crown rings the torso (a tilted wreath at waist height), clear of the health bars.
+	var ring_c := c + Vector2(0, CROWN_DROP)
+	laurel(ring_c, r, PI * 1.05, PI * 1.95, 9, colors, fade, ArenaView.Y_SCALE * 1.2)
+	laurel(ring_c, r, PI * 0.05, PI * 0.95, 9, colors, fade, ArenaView.Y_SCALE * 1.2)
+	for k in count(CROWN_SPARKS):
+		var u := fmod(float(tick()) / 26.0 + noise(k, 3), 1.0)
+		var p := c + Vector2((noise(k, 5) - 0.5) * r * 2.4, -r * 0.2 - u * r * 1.6)
+		solid_blade(p + Vector2(0, 10), p - Vector2(0, 10), 8.0, lit_tone(colors[1]), fade * (1.0 - u))
+		solid_blade(p + Vector2(-9, 0), p + Vector2(9, 0), 7.0, lit_tone(colors[1]), fade * (1.0 - u))
+
+
+## War Cry: a cone of thick sound arcs leaving the mouth along the facing, and a war banner planted beside the caster.
+const SHOUT_RINGS := 4
+const SHOUT_REACH := 150.0
+const BANNER_H := 120.0
+func _shout(run: Dictionary, feet: Vector2, fade: float) -> void:
+	var colors: Array = run.colors
+	var dir := ahead(run)
+	var sx := 1.0 if dir.x >= 0.0 else -1.0
+	var mouth := feet - Vector2(0, 58) + dir * 10.0
+	var rise := ease_out(startup_share(run))
+	banner(feet + Vector2(-sx * 50.0, 10.0), BANNER_H * rise, -sx, colors, fade, float(tick()) * 0.18)
+	for k in SHOUT_RINGS:
+		var u := fmod(float(tick()) / 22.0 + float(k) / SHOUT_RINGS, 1.0)
+		var r := 24.0 + SHOUT_REACH * minf(sp_size(run), 2.4) / 2.4 * u
+		shout_arc(mouth, dir, r, 0.42 + 0.3 * u, 11.0 * (1.0 - 0.5 * u), colors[k % 2], fade * (1.0 - 0.6 * u))
+
+
+## Crowd's Roar: a ring of raised fists round the caster and gold sound rings rising from the head.
+const ROAR_FISTS := 5
+const ROAR_RING := 78.0
+func _roar(run: Dictionary, feet: Vector2, top: Vector2, _s: float, fade: float) -> void:
+	var colors: Array = run.colors
+	var st := style()
+	for k in 3:
+		var u := fmod(float(tick()) / 30.0 + float(k) / 3.0, 1.0)
+		solid_loop(top + Vector2(0, 20.0 - u * 70.0), 40.0 + 40.0 * u, (40.0 + 40.0 * u) * ArenaView.Y_SCALE, 0.0, 9.0 * (1.0 - 0.5 * u),
+			colors[k % 2], fade * (1.0 - u * 0.7))
+	var turn := float(tick()) * 0.02
+	each_round(ROAR_FISTS, turn, func(ang: float, _k: int) -> void:
+		var p := ground(feet, Vector2.from_angle(ang) * ROAR_RING * orbit_scale(ang))
+		cast(p, 10.0, 40.0, fade * 0.8)
+		var bob := absf(sin(float(tick()) * 0.25 + ang * 2.0)) * 10.0
+		fist_front(p - Vector2(0, 46.0 + bob), 30.0 * orbit_scale(ang), st.bone.lerp(colors[0], 0.35), fade))
+	wash(top, 70.0, Color(colors[1], 0.3 * fade))
 
 
 func _plates(run: Dictionary, feet: Vector2, fade: float, front: bool) -> void:

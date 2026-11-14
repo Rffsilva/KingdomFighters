@@ -36,6 +36,7 @@ const DROP_SPLASH := 12.0
 const DROP_COLUMN := 0.7
 const NOTES := 4
 const ARCS := 3
+const ARC_SPEED := 0.02
 const SCEPTRE_HEIGHT := 150.0
 const SCEPTRE_AHEAD := 30.0
 ## The drop shadow's width (share of the emblem), the cross's spin per tick, the plates' height over the feet.
@@ -120,7 +121,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		var front := c + sdir * SHIELD_FRONT
 		at = front - Vector2(0, s * 1.3 * 0.55 + SHIELD_FLOAT)
 		drop_shadow(front, front.y - at.y, s * SHADOW_SIZE, a)
-	elif form in [&"book", &"cross", &"sun", &"prayer", &"flame"]:
+	elif form in [&"book", &"sun", &"flame"]:
 		drop_shadow(c, c.y - at.y, s * SHADOW_SIZE, a)
 	else:
 		shadow(c + Vector2(0, -2), 12.0 * life, a * 0.8)
@@ -137,25 +138,37 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		&"plates":
 			_plates(c, colors, a)
 		&"cross":
-			cross(at, s * 1.4, [Color(colors[0]).lightened(CROSS_BRIGHT), Color(colors[1]).lightened(CROSS_BRIGHT)], a, tick() * CROSS_TURN)
+			var cp := perch(c, -1.0, s * 1.6, colors, a)
+			cross(cp, s * 1.6, [Color(colors[0]).lightened(CROSS_BRIGHT), Color(colors[1]).lightened(CROSS_BRIGHT)], a, tick() * CROSS_TURN)
 		&"drops":
 			_drops(at, s, colors, a, int(run.seed))
 		&"sun":
 			sun(at, s * 0.7, 12, 1.8, colors, a, tick() * 0.04)
 		&"prayer":
-			halo(at - Vector2(0, s * 0.5), s * 0.42, colors, a, 0.35, 3.0)
-			palm(at + Vector2(-s * 0.1, s * 0.1), s * 1.3, -PI * 0.5 - 0.2, colors, a)
-			palm(at + Vector2(s * 0.1, s * 0.1), s * 1.3, -PI * 0.5 + 0.2, colors, a)
+			var pp := perch(c, -1.0, s * 1.4, colors, a)
+			halo(pp - Vector2(0, s * 0.8), s * 0.5, colors, a, 0.35, 5.0)
+			palm(pp + Vector2(-s * 0.12, s * 0.1), s * 1.4, -PI * 0.5 - 0.2, colors, a)
+			palm(pp + Vector2(s * 0.12, s * 0.1), s * 1.4, -PI * 0.5 + 0.2, colors, a)
 		&"notes":
+			# A clear row of notes hovering above the caster, each with a soft glow so it reads solid.
 			for k in NOTES:
 				var u := float(k) / NOTES
 				var p := at + Vector2((u - 0.33) * s * 1.7, -sin(u * PI) * s * 0.4 + sin(tick() * 0.15 + k) * 4.0)
-				note(p, s * 1.15, colors, a, c)
+				wash(p, s * 0.4, Color(colors[1], 0.2 * a))
+				note(p, s * 1.3, colors, a, c)
 		&"arcs":
+			# Bold bright rings climb the caster, near and far halves round the body, sparkles on them.
 			for k in ARCS:
-				var rise := fmod(tick() * 0.02 + float(k) / ARCS, 1.0)
-				var ring_a := a * sin(rise * PI)
-				halo(c - Vector2(0, 14.0 + rise * 90.0), PLATE_ORBIT * (1.5 - 0.3 * rise), colors, ring_a, 0.3, 8.0)
+				var rise := fmod(tick() * ARC_SPEED + float(k) / ARCS, 1.0)
+				var ring_a := minf(1.0, a * sin(rise * PI) * 1.4)
+				var rc := c - Vector2(0, 14.0 + rise * 110.0)
+				var rr := PLATE_ORBIT * (1.4 - 0.3 * rise)
+				wash(rc, rr * 0.9, Color(colors[1], 0.25 * ring_a))
+				halo(rc, rr, colors, ring_a, 0.3, 11.0, RING_PART_FAR)
+				halo(rc, rr, colors, ring_a, 0.3, 11.0, RING_PART_NEAR)
+				for q in 3:
+					var ang := TAU * noise(q + k * 3, int(run.seed)) + tick() * 0.05
+					solid_ball(rc + Vector2(cos(ang) * rr, sin(ang) * rr * 0.3), 3.5, Color(colors[1], 1.0), ring_a, false)
 		&"flame":
 			flame(at + Vector2(0, s * 0.6), s * 1.4, colors, a, int(run.seed))
 			halo(at + Vector2(0, s * 0.6), s * 0.55, colors, a * 0.8, 0.3, 2.5)

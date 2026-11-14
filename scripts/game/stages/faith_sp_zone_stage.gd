@@ -11,6 +11,8 @@ const LOOK := &"faith_sp_zone"
 const AFTER_TICKS := 30
 const FADE_TICKS := 20
 const FALLBACK_R := 60.0
+## A seal or ember bed is drawn at least this wide so it reads (the hit's own reach can be smaller).
+const ZONE_MIN_R := 66.0
 const MOTES := 22
 const PLATE_SHARE := 0.95
 const WAVE_BAND := 12.0
@@ -23,7 +25,9 @@ const MOTE_RISE := 130.0
 const CANDLES := 4
 const FLAME_RING := 10
 const FLAME_HEIGHT := 60.0
-const EMBERS := 14
+const EMBERS := 24
+const BED_DARK := 0.55
+const PULSE_RATE := 0.25
 const CROSS_HEIGHT := 150.0
 const LOGS := 4
 ## A pyre log's thickness in px: pale wood with an ink rim so it reads against the stone.
@@ -73,7 +77,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 	var form := _form(run)
 	for s in ground_strikes(run):
 		var foot: Vector2 = s.foot
-		var r: float = float(s.r) if float(s.r) > 0.0 else FALLBACK_R
+		var r: float = maxf(float(s.r) if float(s.r) > 0.0 else FALLBACK_R, ZONE_MIN_R if form in [&"seal", &"embers"] else 0.0)
 		if int(s.age) < 0:
 			var p := float(s.warn)
 			floor_ring(foot, r * (1.4 - 0.4 * p), colors, al * (0.35 + 0.5 * p), 3.0)
@@ -111,8 +115,12 @@ func floor_layer(run: Dictionary, al: float) -> void:
 				floor_crack(PackedVector2Array([ground(foot, Vector2(0, -arm)), ground(foot, Vector2(0, arm))]), 9.0, 2.0, Color(colors[1], 1.0), a, 0.95)
 				floor_crack(PackedVector2Array([ground(foot, Vector2(-arm * 0.7, -arm * 0.2)), ground(foot, Vector2(arm * 0.7, -arm * 0.2))]), 9.0, 2.0, Color(colors[1], 1.0), a, 0.95)
 			&"seal":
-				floor_ring(foot, r * u, colors, a, 4.0)
-				seal_walls(foot, r * u, WALL_HEIGHT, colors, a)
+				# A raised rune seal: a bright thick rim, taller lit walls, a pulse breathing through the whole disc.
+				var pulse := 0.6 + 0.4 * sin(tick() * PULSE_RATE)
+				wash(foot, r * u * 1.15, Color(colors[1], 0.3 * a * pulse))
+				floor_ring(foot, r * u, colors, a, 9.0)
+				floor_ring(foot, r * u * 0.88, colors, a * 0.8, 4.0)
+				seal_walls(foot, r * u, WALL_HEIGHT * 1.4, colors, a)
 				for k in 2:
 					var tri := PackedVector2Array()
 					for n in 3:
@@ -121,7 +129,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 					var out := PackedVector2Array()
 					for q in tri:
 						out.append(ground(foot, q))
-					floor_crack(out, 4.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), a, 0.6)
+					floor_crack(out, 8.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), a, 0.6 + 0.4 * pulse)
 			&"rings":
 				floor_ring(foot, r * u, colors, a, 4.0)
 				floor_ring(foot, r * 0.66 * u, colors, a * 0.8, 3.0)
@@ -132,12 +140,16 @@ func floor_layer(run: Dictionary, al: float) -> void:
 			&"pyre":
 				floor_ring(foot, r * 0.6 * u, colors, a * 0.8, 3.0)
 			&"embers":
-				light_pool(foot, r * 1.2 * u, colors[0], a * 0.6)
-				floor_ring(foot, r * 0.95 * u, colors, a, 6.0)
+				# A bed of coals: a dark charred plate with a glowing rim, bright coals across it, sparks rising.
+				light_pool(foot, r * 1.3 * u, colors[0], a * 0.8)
+				floor_plate(foot, r * 0.95 * u, r * 0.95 * u * ArenaView.Y_SCALE, DISC_HEIGHT * 0.6, style().ink.lerp(colors[0], 0.25), a)
+				floor_ring(foot, r * 0.95 * u, colors, a, 9.0)
+				floor_ring(foot, r * 0.8 * u, [colors[1], colors[0]], a * 0.7, 4.0)
 				for n in count(EMBERS):
 					var at := ground(foot, Vector2.from_angle(TAU * (n + 0.3 * noise(n, 5)) / count(EMBERS)) * r * (0.75 + 0.3 * noise(n, int(run.seed))))
 					var blink := 0.6 + 0.4 * sin(tick() * 0.3 + n)
-					solid_rock(at, EMBER_SIZE, n, Color(colors[1], 1.0), a * blink)
+					wash(at, EMBER_SIZE * 1.6, Color(colors[0], 0.5 * a * blink))
+					solid_rock(at, EMBER_SIZE * 0.8, n, Color(colors[1], 1.0).lightened(0.2), a * blink)
 			&"flames":
 				floor_ring(foot, r * u, colors, a * 0.8, 3.0)
 
@@ -155,7 +167,7 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 		if age < 0 or live <= 0.0:
 			continue
 		var foot: Vector2 = s.foot
-		var r: float = float(s.r) if float(s.r) > 0.0 else FALLBACK_R
+		var r: float = maxf(float(s.r) if float(s.r) > 0.0 else FALLBACK_R, ZONE_MIN_R if form in [&"seal", &"embers"] else 0.0)
 		var a := al * live
 		var seed := int(run.seed)
 		var rise := ease_out(float(age + 1) / 6.0)

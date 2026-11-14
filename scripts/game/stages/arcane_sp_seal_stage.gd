@@ -26,8 +26,19 @@ const WARD_TICKS := 26.0
 const FLARE_TICKS := 24.0
 ## Rune posts standing round the rim: how many, how tall, how wide (px).
 const POSTS := 6
-const POST_H := 34.0
-const POST_W := 14.0
+const POST_H := 52.0
+const POST_W := 20.0
+## A bright raised rim round the seal (px wide), the wash inside it, ice spikes on the rim (Frost Circle) and the ward dome.
+const RIM_W := 9.0
+const WASH_SHARE := 1.1
+const WASH_ALPHA := 0.3
+const ICE_H := 62.0
+const ICE_W := 22.0
+const ICE_COUNT := 12
+const DOME_ALPHA := 0.55
+## A centre flame (the ward's lit heart): its height and the rim's brightening toward bone.
+const CENTRE_FLAME := 70.0
+const RIM_BONE := 0.45
 const DRAW_CAP_SP := 90
 
 
@@ -91,6 +102,17 @@ func standing(run: Dictionary, _al: float) -> void:
 	var r: float = info[1]
 	var a: float = info[2]
 	var spin: float = info[3]
+	if StringName(vk(run, "extra", &"")) == &"arms":
+		for k in count(ICE_COUNT):
+			var ang := spin + TAU * (k + 0.5) / ICE_COUNT
+			var foot2 := ground(c, Vector2.from_angle(ang) * r * 0.97)
+			var h := ICE_H * (0.7 + 0.5 * noise(int(run.seed), k))
+			var kk2 := k
+			stand(foot2, func(): solid_spike(foot2, h, ICE_W, run.colors[0].lerp(style().bone, 0.4), a, 0.0), h)
+	if StringName(vk(run, "extra", &"")) == &"chevrons":
+		solid_shell(c - Vector2(0, 8), r * 0.95, r * 0.95 * 0.7, Color(run.colors[0], 1.0), a * DOME_ALPHA, true)
+	if int(vk(run, "flame", 0)) == 1:
+		stand(c, func(): flame(c, CENTRE_FLAME, run.colors, a, tick() / 3), CENTRE_FLAME)
 	for k in count(POSTS):
 		var foot := ground(c, Vector2.from_angle(spin + TAU * k / POSTS) * r)
 		var kk := k
@@ -104,6 +126,8 @@ func _seal(run: Dictionary, c: Vector2, r: float, al: float) -> void:
 	var colors: Array = run.colors
 	var star_pts: int = int(vk(run, "star", 5))
 	seal_circle(c, r, colors, al, t, sides, star_pts, float(vk(run, "spin", 0.02)), FILL_ALPHA)
+	wash(c, r * WASH_SHARE, Color(colors[0], WASH_ALPHA * al))
+	solid_ring(c, r, RIM_W, Color(colors[0].lerp(style().bone, RIM_BONE if int(vk(run, "flame", 0)) == 1 else 0.25), 1.0), al)
 	run["_seal"] = [c, r, al, spin]
 	var g: int = count(int(vk(run, "glyphs", 6)))
 	for k in g:

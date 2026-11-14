@@ -21,8 +21,10 @@ const ANGELS_MAX := 6
 ## An angel's wing span (share of its size).
 const ANGEL_WING := 1.2
 ## Halos: their size, height, and the trail's length (radians).
-const HALO_SIZE := 24.0
-const HALO_HEIGHT := 40.0
+const HALO_SIZE := 40.0
+const HALO_HEIGHT := 58.0
+const HALO_WIDTH := 10.0
+const HALO_GLOW := 1.5
 const TRAIL := 0.6
 ## Dharma: spokes, the upright wheel's radius, the rolling rim's flames and how long it rolls out.
 const DHARMA_SPOKES := 8
@@ -91,7 +93,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 	for p in _shown(run):
 		var at := to_screen((p as ProjectileState).pos)
 		if form == &"halos":
-			drop_shadow(at, HALO_HEIGHT, 18.0, al * on)
+			drop_shadow(at, HALO_HEIGHT, 30.0, al * on)
 		else:
 			drop_shadow(at, FLY_HEIGHT, 16.0, al * on)
 		if form == &"halos":
@@ -130,7 +132,9 @@ func sky_layer(run: Dictionary, al: float) -> void:
 			_angel(at - Vector2(0, FLY_HEIGHT + 4.0 * sin(tick() * 0.2 + k)), colors, al * on, k, screen_dir(int(run.facing)))
 		else:
 			var spin := tick() * 0.25 + k
-			halo(at - Vector2(0, HALO_HEIGHT), HALO_SIZE, colors, al * on, 0.3 + 0.7 * absf(sin(spin)), 4.0)
+			var hc := at - Vector2(0, HALO_HEIGHT)
+			wash(hc, HALO_SIZE * HALO_GLOW, Color(colors[1], 0.4 * al * on))
+			halo(hc, HALO_SIZE, colors, al * on, 0.3 + 0.7 * absf(sin(spin)), HALO_WIDTH)
 		k += 1
 
 

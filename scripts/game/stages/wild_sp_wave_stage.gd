@@ -19,6 +19,9 @@ const WALL_H := 90.0
 const CLAP_TICKS := 8
 ## The pressure ring on the floor under a wave's head (share of the head's size).
 const FRONT_RING := 2.2
+## The crescent rides low and smaller so the foe stays in view: size share, lift (px).
+const CRESCENT_SHARE := 1.3
+const CRESCENT_LIFT := 16.0
 
 
 func after_ticks() -> int:
@@ -140,8 +143,9 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var c: Vector2 = s.foot - Vector2(0, SP_SHOT_LIFT)
 		match m:
 			&"crescent":
-				echoes(&"crescent", c, dir, size * 1.3, colors, al, 0.0, count(3), 16.0)
-				emblem(&"crescent", c, size * 1.3, colors, al, dir, 0.0, false)
+				var low := c + Vector2(0, SP_SHOT_LIFT - CRESCENT_LIFT)
+				echoes(&"crescent", low, dir, size * CRESCENT_SHARE, colors, al, 0.0, count(3), 16.0)
+				emblem(&"crescent", low, size * CRESCENT_SHARE, colors, al, dir, 0.0, false)
 			&"palm":
 				emblem(&"rings", c - dir * 18.0, size * 1.4, colors, al * 0.8, dir, 0.0, false)
 				emblem(&"palm", c, size * 1.5, colors, al, dir, 0.0, false)

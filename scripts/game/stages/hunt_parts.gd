@@ -269,9 +269,9 @@ func javelin(tip: Vector2, dir: Vector2, length: float, colors: Array, al: float
 	dir = dir.normalized()
 	var tail := tip - dir * length
 	shaft_shadow(tip, tail, lift, 5.0, al)
-	rod(tip - dir * length * 0.15, tail, Color(style().wood_light, al), maxf(3.0, length * 0.05))
+	rod(tip - dir * length * 0.15, tail, Color(style().wood_light, al), maxf(4.0, length * 0.07))
 	var head := length * 0.22
-	solid_blade(tip - dir * head, tip, head * 0.5, Color(style().arrowhead, al))
+	solid_blade(tip - dir * head, tip, head * 0.7, Color(style().arrowhead, al))
 	var wrap := tip - dir * length * 0.55
 	rod(wrap - dir * length * 0.06, wrap + dir * length * 0.06, Color(colors[0], al), maxf(5.0, length * 0.08))
 
@@ -467,18 +467,18 @@ func chain(a: Vector2, b: Vector2, link: float, colors: Array, al: float, phase 
 	var side := dir.orthogonal()
 	var steel: Color = style().arrowhead if metal.a <= 0.0 else metal
 	shaft_shadow(a, b, lift, link * 0.35, al)
-	v.draw_line(a, b, Color(style().ink, 0.7 * al), link * 0.35)
+	v.draw_line(a, b, Color(style().ink, 0.7 * al), link * 0.45)
 	for k in n:
 		var c := a + dir * link * (k + 0.5 + fposmod(phase, 1.0) - 0.5)
 		if k % 2 == 0:
 			var pts := PackedVector2Array()
 			for m in 8:
 				var ang := TAU * m / 8.0
-				pts.append(c + dir * cos(ang) * link * 0.55 + side * sin(ang) * link * 0.3)
+				pts.append(c + dir * cos(ang) * link * 0.55 + side * sin(ang) * link * 0.4)
 			inked_thick(pts, Color(steel, al), 2.0)
 			solid_ball(c, link * 0.14, Color(style().ink, al), 1.0, false)
 		else:
-			rod(c - dir * link * 0.45, c + dir * link * 0.45, Color(colors[0], al), link * 0.22)
+			rod(c - dir * link * 0.45, c + dir * link * 0.45, Color(colors[0], al), link * 0.32)
 
 
 ## A net lying on the floor round `c`: `r` across, `cells` squares a side. A dark footprint, rope with a shaded
@@ -894,3 +894,15 @@ func trident(tip: Vector2, dir: Vector2, length: float, colors: Array, al: float
 		solid_blade(base, end, length * TRIDENT_SPREAD * 0.9, steel)
 	rod(bar - side * length * TRIDENT_SPREAD * 1.7, bar + side * length * TRIDENT_SPREAD * 1.7, steel, maxf(4.0, length * 0.035))
 	rod(bar - dir * length * 0.05, bar + dir * length * 0.03, Color(colors[0], al), maxf(6.0, length * 0.06))
+
+
+## A marked floor zone that reads on dark stone: a tinted disc, a bright double rim and a pool of light.
+const ZONE_FILL := 0.3
+const ZONE_RIM_W := 6.0
+func floor_zone(c: Vector2, r: float, colors: Array, al: float) -> void:
+	if al <= 0.01:
+		return
+	v.draw_colored_polygon(floor_disc(c, r), Color(colors[0], ZONE_FILL * al))
+	light_pool(c, r * 1.25, Color(colors[0], 1.0), 0.8 * al)
+	solid_ring(c, r, ZONE_RIM_W, Color(lit_tone(Color(colors[1], 1.0)), 1.0), al)
+	solid_ring(c, r * 0.9, ZONE_RIM_W * 0.5, Color(colors[0], 1.0), 0.9 * al)

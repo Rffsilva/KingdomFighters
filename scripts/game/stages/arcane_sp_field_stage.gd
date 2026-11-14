@@ -41,8 +41,8 @@ const FIELD_SCALE := {&"hole": 1.0, &"well": 1.7, &"mist": 0.75, &"dome": 1.45, 
 const WELL_CORE := 0.45
 const WELL_GLOW := 0.3
 ## A mist puff's flat disc alphas (the banks must stay thin over the fighters).
-const FOG_DISC := 0.07
-const FOG_CAP := 0.06
+const FOG_DISC := 0.3
+const FOG_CAP := 0.22
 ## The dome's glass shell: loops stacked up the pylons (count), how thick, how clear.
 const SHELL_LOOPS := 3
 const SHELL_ALPHA := 0.55
@@ -115,8 +115,8 @@ func draw_floor(run: Dictionary, al: float) -> void:
 				band_line(ground(spot, d.rotated(0.16) * rr), tip, Color(colors[1], a), 3.0, 2.0, 0.5)
 				band_line(ground(spot, d.rotated(-0.16) * rr), tip, Color(colors[1], a), 3.0, 2.0, 0.5)
 		&"mist":
-			solid_ring(spot, r * s, 8.0, Color(colors[0], 1.0), 0.9 * a)
-			wash(spot, r * s, Color(colors[0], 0.18 * a))
+			solid_ring(spot, r * s, 12.0, Color(colors[0].lerp(style().bone, 0.2), 1.0), a)
+			wash(spot, r * s, Color(colors[0], 0.26 * a))
 		&"dome":
 			seal_circle(spot, r * s, colors, a, t, 0, 0)
 		&"rain":
@@ -204,8 +204,14 @@ func draw_air(run: Dictionary, al: float) -> void:
 				at.y -= 4.0 * sin(t * 0.05 + k)
 				# Low flat banks of fog: soft layers hugging the floor, so the prey stays readable.
 				var fog := Color(colors[0].lerp(style().bone, 0.55), 1.0)
-				v.draw_circle(at, pr * 0.9, Color(fog, FOG_DISC * a))
-				v.draw_circle(at - Vector2(pr * 0.2, pr * 0.3), pr * 0.6, Color(style().bone, FOG_CAP * a))
+				# Each bank is a stack of flat ellipses: a shaded base, a body and a lit cap.
+				v.draw_set_transform(at + Vector2(0, pr * 0.2), 0.0, Vector2(1.0, 0.5))
+				v.draw_circle(Vector2.ZERO, pr * 1.1, Color(style().stone_dark.lerp(fog, 0.4), FOG_DISC * a))
+				v.draw_set_transform(at, 0.0, Vector2(1.0, 0.55))
+				v.draw_circle(Vector2.ZERO, pr * 0.9, Color(fog, FOG_DISC * a))
+				v.draw_set_transform(at - Vector2(pr * 0.2, pr * 0.3), 0.0, Vector2(1.0, 0.55))
+				v.draw_circle(Vector2.ZERO, pr * 0.6, Color(style().bone, FOG_CAP * a))
+				v.draw_set_transform(Vector2.ZERO)
 				wash(at, pr * 2.4, Color(fog, FOG_ALPHA * a))
 				wash(at - Vector2(0, pr * 0.25), pr * 1.6, Color(fog, FOG_ALPHA * 0.8 * a))
 		&"well":

@@ -15,7 +15,17 @@ const PLANT_LEN := 150.0
 const REND_SPIRES := 5
 const REND_SPIRE_H := 95.0
 const LIFT := 34.0
-const STONE := {&"boulder": 26.0, &"toss": 19.0, &"fling": 16.0}
+const STONE := {&"boulder": 30.0, &"toss": 28.0, &"fling": 24.0}
+## The landing burst of a thrown stone: crater size, flung chunks and how high they fly.
+const CRATER_R := 46.0
+const CHUNKS := 6
+const CHUNK_R := 11.0
+const CHUNK_FLY := 60.0
+const HATCHET_SIZE := 52.0
+## The throw: from this share of the wind-up the stone leaves the hoist and flies toward the target (px ahead, px down).
+const THROW_FROM := 0.45
+const THROW_AHEAD := 120.0
+const THROW_DOWN := 70.0
 const SPEAR_LEN := 70.0
 const WAVES := 3
 const SPIN_SPEED := 0.6
@@ -60,9 +70,13 @@ func draw_air(run: Dictionary, al: float) -> void:
 			var up := feet_lift(run)
 			var r0: float = float(STONE.get(run.v, 16.0)) * sp_size(run) * 1.2 * (0.5 + 0.5 * startup_share(run))
 			if run.v == &"hatchet":
-				axe(up, Vector2(0.2, -1.0), r0 * 1.1, colors, al, 0.0)
+				axe(up, Vector2(0.2, -1.0), r0 * 1.6, colors, al, 0.0)
 			else:
-				rock(up, r0, int(run.seed), al, colors[0])
+				var tu := ease_out(clampf((startup_share(run) - THROW_FROM) / (1.0 - THROW_FROM), 0.0, 1.0)) if int(run.at) < run.action.startup else 1.0
+				var thrown := up + ahead(run) * THROW_AHEAD * tu + Vector2(0, THROW_DOWN * tu)
+				if tu > 0.0:
+					speed_lines(thrown, -ahead(run), 3, 30.0, 24.0, al * tu, colors, int(run.seed))
+				rock(thrown, r0, int(run.seed), al, lit_tone(colors[0]))
 		elif act_age(run) < SP_LIFE and run.v == &"spear":
 			# The spear raised over the caster's head, pointing ahead, growing as it is drawn back.
 			var up2 := feet_lift(run)
@@ -77,6 +91,14 @@ func draw_air(run: Dictionary, al: float) -> void:
 	if not sh.alive:
 		var ut := clampf(float(tick() - int(run.shot_end if run.has("shot_end") else tick())) / 16.0, 0.0, 1.0)
 		dust(p, 70.0, ut, al, int(run.seed), 6)
+		if run.v in [&"boulder", &"toss", &"fling"]:
+			floor_pit(p, CRATER_R, CRATER_R * ArenaView.Y_SCALE, 8.0, style().ink, al * (1.0 - ut))
+			for k in count(CHUNKS):
+				var ang := TAU * k / CHUNKS + 0.4
+				var at := ground(p, Vector2.from_angle(ang) * CRATER_R * 1.6 * ease_out(ut))
+				rock(at - Vector2(0, sin(PI * ut) * CHUNK_FLY * (0.6 + 0.4 * noise(k, 4))), CHUNK_R, k, al * (1.0 - ut * 0.6), lit_tone(colors[0]))
+		elif run.v == &"hatchet":
+			wash(p - Vector2(0, LIFT), 80.0, Color(lit_tone(colors[1]), 0.5 * al * (1.0 - ut)))
 		sp_impact(p, sp_radius(run, 0.6), ut, al * (1.0 - ut), colors)
 		_linger(run, p, al, float(tick() - int(run.shot_end if run.has("shot_end") else tick())))
 		return
@@ -87,7 +109,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 	match run.v:
 		&"boulder", &"toss", &"fling":
 			var r: float = float(STONE[run.v]) * sp_size(run) * 1.2
-			rock(c, r, int(run.seed) + int(spin) % 3, al, colors[0])
+			drop_shadow(p, LIFT, r * 1.6, al)
+			rock(c, r, int(run.seed) + int(spin) % 3, al, lit_tone(colors[0]))
 			speed_lines(c, -back, 3, 30.0, 24.0, al, colors, int(run.seed))
 			if run.v == &"fling":
 				for k in FRAGMENTS:
@@ -101,8 +124,9 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var pts := PackedVector2Array([o + d.orthogonal() * (22.0 - 5.0 * k) - d * 8.0, o + d * 6.0, o - d.orthogonal() * (22.0 - 5.0 * k) - d * 8.0])
 				v.draw_polyline(pts, Color(colors[k % 2], al * (1.0 - 0.25 * k)), 4.0)
 		&"hatchet":
-			axe(c, Vector2.from_angle(spin), 34.0 * sp_size(run) * 1.3, colors, al, spin * 0.8)
-			arc(c, 26.0, spin + 1.0, spin + 2.6, Color(colors[1], 0.7 * al), 3.0, 8)
+			axe(c, Vector2.from_angle(spin), HATCHET_SIZE * minf(sp_size(run), 2.6) * 0.9, colors, al, spin * 0.8)
+			for k in 3:
+				arc(c, 40.0 + 8.0 * k, spin + 1.0 - 0.5 * k, spin + 2.6, Color(lit_tone(colors[1]), (0.8 - 0.2 * k) * al), 7.0 - 2.0 * k, 10)
 		&"rend":
 			spire(p, 26.0 * sp_size(run) + 8.0, 12.0, al, colors[0], 0.0)
 

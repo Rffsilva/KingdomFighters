@@ -56,6 +56,8 @@ const JUDGE_SWORD := 0.8
 const JUDGE_MIN_WIDTH := 100.0
 ## Judgment Day owns the screen: its column stands this much taller and its ring (the sigil) this much wider.
 const JUDGE_TALL := 1.35
+## How long the sword and its column stay after the strike (ticks).
+const JUDGE_LINGER := 40
 const JUDGE_RING := 1.3
 ## Ticks a triune pillar stands on past its projectile, so all three show together.
 const TRIUNE_LINGER := 60
@@ -119,6 +121,8 @@ func _strikes(run: Dictionary) -> Array:
 				for key2 in keys:
 					last_born = maxi(last_born, int(marks[key2].born))
 				late = last_born - int(m.born) + TRIUNE_LINGER
+			elif form == &"judgment":
+				late = JUDGE_LINGER
 			out.append({"foot": foot, "r": r, "age": tick() - int(m.born), "life": a.projectile.lifetime + late, "k": k,
 				"center": foot, "every": maxi(a.projectile.hit_interval, 1)})
 		k += 1

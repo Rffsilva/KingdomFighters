@@ -31,6 +31,9 @@ const FORECAST_ALPHA := 0.45
 const CROSS_TURN := 0.03
 
 ## Per Special: form.
+## The plain pillar's width share and the pool of light at its foot (share of the reach).
+const PLAIN_WIDTH := 1.15
+const PLAIN_POOL := 1.5
 const VARIANTS := {
 	&"column_of_judgment": {"form": &"judgment"},
 	&"holy_pillar": {"form": &"plain"},
@@ -115,7 +118,11 @@ func _piece(form: StringName, foot: Vector2, r: float, drop: float, age: int, a:
 			if form == &"dawn":
 				# A low sun rises behind the column's foot.
 				sun(foot - Vector2(0, 18.0 * drop), r * 0.9, 12, 1.7, colors, a * 0.8, tick() * 0.03)
-			column(foot, COLUMN_HEIGHT, w * (0.8 if form == &"plain" else 1.0), colors, a, drop)
+			if form == &"plain":
+				# A bright pool of light at the pillar's foot, and a full-width column.
+				light_pool(foot, r * PLAIN_POOL, colors[0], a * 0.9)
+				wash(foot - Vector2(0, 8.0), r * PLAIN_POOL * 0.6, Color(colors[1], 0.3 * a))
+			column(foot, COLUMN_HEIGHT, w * (PLAIN_WIDTH if form == &"plain" else 1.0), colors, a, drop)
 			if form == &"cross":
 				cross(foot - Vector2(0, COLUMN_HEIGHT + 22.0 * drop), 40.0 * drop, colors, a, tick() * CROSS_TURN)
 			elif form == &"smite":

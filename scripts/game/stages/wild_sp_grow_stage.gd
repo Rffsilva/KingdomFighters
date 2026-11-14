@@ -12,24 +12,29 @@ const AFTER_TICKS := 150
 const TRAIL_GAP := 26.0
 const TRAIL_H := 20.0
 ## The great spike: height (px), width, and the ticks it takes to rise and how long it holds.
-const BIG_H := 120.0
+const BIG_H := 150.0
 const BIG_W := 44.0
 const RISE_TICKS := 5
 const HOLD_TICKS := 28
 ## Roots: strands, wave amplitude (px) and the roots round the target.
-const STRANDS := 3
-const WAVE := 7.0
-const ROOT_COUNT := 6
-const ROOT_H := 46.0
-const ROOT_RING := 34.0
-const ROOT_TICKS := 50
+const STRANDS := 4
+const WAVE := 10.0
+const ROOT_COUNT := 8
+const ROOT_H := 96.0
+const ROOT_RING := 46.0
+const ROOT_TICKS := 90
 ## The vine: thorns and sag (px).
-const THORNS := 7
+const THORNS := 9
 const SAG := 14.0
+## Line widths (px): root strands, root bodies, the lash vine; the lash lingers on the target this many ticks.
+const STRAND_W := 9.0
+const ROOT_W := 13.0
+const VINE_W := 10.0
+const VINE_HOLD := 26
 ## The net: size in the air (px) and on the floor, ticks it lies.
-const NET_AIR := 26.0
-const NET_FLOOR := 46.0
-const NET_TICKS := 55
+const NET_AIR := 46.0
+const NET_FLOOR := 84.0
+const NET_TICKS := 100
 
 
 func after_ticks() -> int:
@@ -59,7 +64,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 					var base: Vector2 = feet.lerp(s.foot, u)
 					var wob := sin(u * 9.0 + k * 2.0 + tick() * 0.1) * WAVE * (k - 1 + 0.4) * minf(u * 3.0, 1.0)
 					pts.append(base + Vector2(0, wob * ArenaView.Y_SCALE))
-				chain_blades(pts, 4.0 - k * 0.5, style().wood, al)
+				chain_blades(pts, STRAND_W - k * 1.0, style().wood, al)
 		elif m == &"spike":
 			shadow(s.foot, 14.0, al * 0.5)
 	var hit := impact(run, ROOT_TICKS if m == &"roots" else NET_TICKS)
@@ -143,8 +148,8 @@ func bone_root(foot: Vector2, h: float, bend: float, al: float) -> void:
 	for s in 6:
 		var u := float(s) / 5.0
 		pts.append(foot + Vector2(bend * u * u, -h * u))
-	cast(foot, 4.0, h, al)
-	chain_blades(pts, 6.0, style().wood, al, true)
+	cast(foot, 8.0, h, al)
+	chain_blades(pts, ROOT_W, style().wood, al, true)
 	solid_blade(pts[3], pts[3] + Vector2(-bend * 0.3 + 4.0, -h * 0.15), 4.0, style().wood.lightened(0.1), al)
 
 
@@ -154,6 +159,18 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	var m := mode(run)
 	var feet := to_screen(run.pos)
+	if m == &"vine" and shots(run).is_empty():
+		var vhit := impact(run)
+		if not vhit.is_empty() and int(vhit.age) < VINE_HOLD:
+			var hand := chest(feet) + screen_dir(int(run.facing)) * 14.0
+			var tip: Vector2 = vhit.foot - Vector2(0, SP_SHOT_LIFT)
+			var held := PackedVector2Array()
+			for n in 11:
+				var u := float(n) / 10.0
+				held.append(hand.lerp(tip, u) + Vector2(0, sin(u * PI) * SAG * 0.6 * sin(float(vhit.age) * 0.4 + u * 5.0)))
+			var vf := al * (1.0 - clampf(float(int(vhit.age) - VINE_HOLD / 2) / (VINE_HOLD / 2.0), 0.0, 1.0))
+			chain_blades(held, VINE_W, colors[0], vf)
+			emblem(&"leaf", tip, 30.0, colors, vf, screen_dir(int(run.facing)), 0.0, false)
 	for s in shots(run):
 		var c: Vector2 = s.foot - Vector2(0, SP_SHOT_LIFT)
 		if m == &"vine":
@@ -163,14 +180,14 @@ func draw_air(run: Dictionary, al: float) -> void:
 			for n in steps + 1:
 				var u := float(n) / steps
 				pts.append(hand.lerp(c, u) + Vector2(0, sin(u * PI) * SAG * sin(tick() * 0.5 + u * 5.0)))
-			chain_blades(pts, 4.0, colors[0], al)
+			chain_blades(pts, VINE_W, colors[0], al)
 			for n in THORNS:
 				var u2 := (n + 0.5) / THORNS
 				var at: Vector2 = pts[int(u2 * steps)]
 				var nrm := (c - hand).orthogonal().normalized() * (4.0 if n % 2 == 0 else -4.0)
-				solid_blade(at, at + nrm * 1.6, 3.0, colors[1], al)
+				solid_blade(at, at + nrm * 3.4, 7.0, colors[1], al)
 			drop_shadow(s.foot, SP_SHOT_LIFT, s.size, al * 0.8)
-			emblem(&"leaf", c, s.size, colors, al, s.dir, tick() * 0.2, false)
+			emblem(&"leaf", c, s.size * 1.5, colors, al, s.dir, tick() * 0.2, false)
 		elif m == &"net":
 			drop_shadow(s.foot, SP_SHOT_LIFT, NET_AIR, al * 0.8)
 			emblem(&"net", c, NET_AIR * (0.6 + 0.8 * s.u), colors, al, s.dir, 0.0, false)

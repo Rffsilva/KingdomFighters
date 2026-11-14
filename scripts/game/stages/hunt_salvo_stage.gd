@@ -28,8 +28,12 @@ const BELT_SPREAD := 62.0
 const BELT_LIFE := 70
 const CROSSBOW := 100.0
 ## Twin Fangs: the fangs' length over the prey, ticks one takes to close.
-const FANG_LENGTH := 125.0
+const FANG_LENGTH := 170.0
 const FANG_CLOSE := 5
+const FANG_DROP := 70.0
+## The tooth's girth against its old profile, and its bite flash (times the flash radius).
+const FANG_GIRTH := 1.5
+const FANG_FLASH := 0.8
 ## Hunter's Verdict: tally strokes, their height, the gap; the boot's size.
 const TALLY := 5
 const TALLY_HEIGHT := 90.0
@@ -170,18 +174,21 @@ func _fangs(run: Dictionary, live: Array, colors: Array, al: float) -> void:
 
 ## A fang hanging over the prey, curved in toward its middle; `shut` 0 open (high and out), 1 bitten (down).
 func _fang(prey: Vector2, root: Vector2, s: float, shut: float, colors: Array, al: float) -> void:
-	var drop := ease_in(shut) * 52.0
-	var r := root + Vector2(s * 10.0 * (1.0 - shut), drop)
+	var drop := ease_in(shut) * FANG_DROP
+	var r := root + Vector2(s * 16.0 * (1.0 - shut), drop)
 	var tip := r + Vector2(-s * 14.0, FANG_LENGTH)
+	# The tooth is a lathe-turned cone, pale bone, so it reads as one fang at any size.
 	var profile := []
 	for q in FANG_PROFILE:
-		profile.append(Vector2(q[0], q[1] * FANG_LENGTH))
-	drop_shadow(Vector2(tip.x, prey.y), OVER_HEAD - drop, 12.0, al)
-	solid_lathe(tip, profile, Color(style().bone.lerp(Color(colors[0], 1.0), 0.15), al), 1.0, Vector2(s * 0.12, 0.0), 0.0, false, true)
+		profile.append(Vector2(q[0] * FANG_GIRTH, q[1] * FANG_LENGTH))
+	drop_shadow(Vector2(tip.x, prey.y), OVER_HEAD - drop, 18.0, al)
+	solid_lathe(tip, profile, Color(style().bone.lerp(Color(colors[0], 1.0), 0.1), al), 1.0, Vector2(s * 0.12, 0.0), 0.0, false, true)
 	v.draw_line(r + Vector2(0, 6), tip, Color(colors[0], al * 0.8), 5.0)
 	if shut >= 1.0:
-		solid_ring(prey, 52.0, 6.0, Color(colors[0], 1.0), al)
-		impact(prey - Vector2(0, 26.0), prey, FLASH_R, colors, al, 0.3, int(s))
+		solid_ring(prey, 66.0, 9.0, Color(colors[0], 1.0), al)
+		floor_pit(Vector2(tip.x, prey.y), 9.0, 6.0, 4.0, Color(colors[1], 1.0).darkened(0.5), al)
+		impact(prey - Vector2(0, 26.0), prey, FLASH_R * FANG_FLASH, colors, al * 0.7, 0.3, int(s))
+
 
 
 # --- Hunter's Verdict ---

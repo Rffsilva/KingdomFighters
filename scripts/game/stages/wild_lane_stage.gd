@@ -11,19 +11,23 @@ const BLADE := 150.0
 const BLADE_W := 36.0
 const BLADE_HEIGHT := 30.0
 ## The bombs: the spark's size, the burst's size (times the bomb's burst radius), ticks it shows.
-const SPARK := 14.0
-const BURST_TICKS := 16
+const SPARK := 22.0
+const BURST_TICKS := 30
 const BURST_SHARE := 1.0
 const FUSE_HEIGHT := 6.0
 ## The lit fuse's width and glow opacity, the bomb's size and its shadow (px).
-const FUSE_W := 6.0
+const FUSE_W := 7.0
 const FUSE_GLOW := 0.9
-const BOMB_R := 26.0
+const BOMB_R := 20.0
+## The row runs on past the farthest live bomb by this share, so the bombs lie apart.
+const BOMB_REACH := 1.5
 ## Bombs in the row, ticks between one blast and the next, a blast's radius (px).
 const BOMB_ROW := 4
 const BLAST_STAGGER := 3
-const BLAST_R := 62.0
-const BOMB_SHADOW := 24.0
+const BLAST_R := 90.0
+const BOMB_SHADOW := 26.0
+## The row zigzags: bombs alternate this many px up and down off the line, so none hides another.
+const BOMB_ZIG := 16.0
 
 
 func after_ticks() -> int:
@@ -135,7 +139,7 @@ func _row(run: Dictionary, feet: Vector2) -> Array:
 		var far := to_screen(live[live.size() - 1].pos)
 		row = []
 		for n in BOMB_ROW:
-			row.append(feet.lerp(far, float(n + 1) / BOMB_ROW))
+			row.append(feet.lerp(far, float(n + 1) / BOMB_ROW * BOMB_REACH) + Vector2(0, BOMB_ZIG if n % 2 == 0 else -BOMB_ZIG))
 		run.bomb_row = row
 		run.bomb_gone = -1
 	elif not row.is_empty() and int(run.get("bomb_gone", -1)) < 0:

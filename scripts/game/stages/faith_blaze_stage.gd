@@ -30,8 +30,8 @@ const LOG_WIDTH := 14.0
 const LOGS := 4
 const STAKE_HEIGHT := 120.0
 const PYRE_FLAMES := 9
-const PYRE_RADIUS := 46.0
-const PYRE_FLAME_H := 74.0
+const PYRE_RADIUS := 54.0
+const PYRE_FLAME_H := 70.0
 ## Embers rising through the gather and the after.
 const EMBERS := 18
 ## How deep the scorched floor sinks.

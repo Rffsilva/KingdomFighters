@@ -22,6 +22,14 @@ const PATH_WIDTH := 30.0
 ## The path is drawn at least this long behind the caster; the incense smoke puffs along it; the wing streak's width.
 const MIN_PATH := 150.0
 const SMOKE_PUFFS := 9
+const EMBER_POOL := 22.0
+const EMBER_R := 7.0
+const WISP_LINE_H := 64.0
+const WISP_W := 6.0
+const WISP_INK_W := 10.0
+const FEATHER_FAN := 3
+const FAN_STEP := 0.075
+const FAN_LEN := 74.0
 const SMOKE_R := 13.0
 const SMOKE_GREY := 0.85
 const SMOKE_LIFT := 26.0
@@ -108,15 +116,22 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 	var seed := int(run.seed)
 	match form:
 		&"incense":
-			# A curl of smoke along the path: shaded grey puffs that grow and thin as they age (the far end is oldest).
+			# Glowing embers on the floor along the path, and a thin wisp of smoke curling up from each.
 			for n in SMOKE_PUFFS:
 				var u := (n + 0.5) / SMOKE_PUFFS
 				var at := _along(run, u)
+				var age := 1.0 - u
 				var curl := Vector2(sin(tick() * 0.08 + n * 1.3) * 5.0, 0.0)
 				var lift := Vector2(0, -SMOKE_LIFT * (1.0 - u) - 6.0) + curl
 				var puff := Color(Color(colors[1]).lerp(Color(0.66, 0.64, 0.62), SMOKE_GREY), 1.0)
 				var rad := SMOKE_R * (0.55 + 0.9 * (1.0 - u))
-				stand(at, func(): solid_ball(at + lift, rad, puff, a * (SMOKE_ALPHA_MIN + SMOKE_ALPHA_GAIN * u)))
+				stand(at, func():
+					# The thick shaded puff of smoke first, then the ember and its wisp over it.
+					solid_ball(at + lift, rad, puff, a * (SMOKE_ALPHA_MIN + SMOKE_ALPHA_GAIN * u))
+					light_pool(at, EMBER_POOL, colors[0], a * (1.0 - age * 0.5))
+					v._facet(at, EMBER_R, Color(colors[0].lightened(0.2), 0.95 * a))
+					v._facet(at - Vector2(0, 1), EMBER_R * 0.5, Color(colors[1], a))
+					_wisp_line(at, WISP_LINE_H * (0.6 + 0.6 * age), n, colors, a * (SMOKE_ALPHA_MIN + 0.6 * u)))
 			# The censer on its chain swings beside the caster, a puff of smoke rising from its lid.
 			if not ended(run):
 				var feet := feet_of(run)
@@ -154,6 +169,17 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 					tongue(at, FLAME_HEIGHT * heat, 20.0, colors, a, n))
 
 
+## A thin curling wisp of pale smoke rising `h` from `base`: a line that sways with the tick, a bright core.
+func _wisp_line(base: Vector2, h: float, seed: int, colors: Array, al: float) -> void:
+	var pts := PackedVector2Array()
+	for n in 8:
+		var t := n / 7.0
+		pts.append(base - Vector2(0, h * t) + Vector2(sin(tick() * 0.07 + seed * 1.3 + t * 5.0) * 7.0 * t, 0.0))
+	var smoke := Color(colors[1]).lerp(Color(0.84, 0.82, 0.8), SMOKE_GREY)
+	v.draw_polyline(pts, Color(style().ink, 0.35 * al), WISP_INK_W)
+	v.draw_polyline(pts, Color(smoke, 0.95 * al), WISP_W)
+
+
 func sky_layer(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	var form := _form(run)
@@ -167,6 +193,15 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		&"wings":
 			for side in [-1.0, 1.0]:
 				wing(c - Vector2(0, 52.0), side, WING_SPAN, open, 0.15 * sin(tick() * 0.5), colors, a, 6, screen_dir(int(run.facing)))
+			# Wing feathers streak out BEHIND the caster along the path, fanned in pairs, body left clear.
+			for k in FEATHER_FAN:
+				var u := 1.0 - FAN_STEP * (k + 1) * open
+				var root := _along(run, clampf(u, 0.0, 1.0)) - Vector2(0, STREAK_HEIGHT)
+				var back := (_along(run, 0.0) - c).normalized()
+				var len := FAN_LEN * (1.0 - 0.12 * k) * open
+				for side in [-1.0, 1.0]:
+					var tip := root + back.rotated(side * (0.35 + 0.1 * k)) * len
+					solid_blade(root, tip, 22.0, Color(colors[0], 1.0).lerp(Color(colors[1], 1.0), 0.15 * k), a)
 		&"charge":
 			for n in WREATH:
 				var ang := tick() * 0.3 + TAU * n / WREATH

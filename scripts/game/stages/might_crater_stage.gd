@@ -14,8 +14,11 @@ const LOOK := &"might_crater"
 const AFTER_TICKS := 140
 ## The fists: size, how high they fall from, how far out either side (share of the reach).
 const FIST := 130.0
-const FIST_FROM := 280.0
-const FIST_OUT := 0.9
+const FIST_FROM := 150.0
+## The fists land on the target: this far ahead (share of the reach), side by side (px) and set back (px) so they stay above the health bars.
+const WRATH_FWD := 1.0
+const WRATH_SIDE := 48.0
+const WRATH_SETBACK := 70.0
 ## Chevrons dragging in.
 const CHEVRONS := 10
 ## The halberd: length and blade size; the ripples: waves and the ticks between them.
@@ -103,7 +106,8 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 
 ## Where a fist lands: left and right of the caster on screen, whatever it faces, so both read apart.
 func _fist_foot(run: Dictionary, feet: Vector2, sgn: float) -> Vector2:
-	return ground(feet, Vector2(sgn, 0.15) * maxf(float(run.reach), 90.0) * FIST_OUT)
+	var reach := maxf(float(run.reach), 90.0)
+	return ground(feet, flat_dir(run) * reach * WRATH_FWD) + Vector2(sgn * WRATH_SIDE, -WRATH_SETBACK)
 
 
 func _fists_floor(run: Dictionary, feet: Vector2, al: float) -> void:
@@ -234,11 +238,45 @@ func _pit_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 			ring(land, reach * PIT * 1.2, colors, al, 3.0)
 		if int(run.at) >= a.startup:
 			_pit(feet, reach * PIT * ease_out(clampf(float(since_active(run) + 1) / 4.0, 0.0, 1.0)), colors, al, int(run.seed))
+			_pit_burst(run, feet, reach, al, act_age(run))
 		return
-	# The Aftershock.
+	# The Aftershock (the landing's burst keeps going: the leap's active frames are already counted).
+	_pit_burst(run, feet, reach, al, run_tick(run) - int(run.part_start) + 4)
 	_pit(feet, maxf(float(run.reach), 80.0) * 0.4, colors, al, int(run.seed))
 	reach_ring(feet, run, al)
 	_shock_slabs(run, feet, al, true)
+
+
+## The landing of Mountain Sunderer: bright cracks splitting the floor, two huge rock wedges heaved up and leaning apart,
+## a rim of light and chunks flying. `since` counts from the landing; the wedges sink back by PIT_BURST.
+const PIT_BURST := 44
+const PIT_CRACKS := 8
+const PIT_WEDGE_H := 150.0
+const PIT_WEDGE_W := 56.0
+const PIT_CHUNKS := 9
+const PIT_CHUNK_R := 15.0
+const PIT_CHUNK_FLY := 120.0
+func _pit_burst(run: Dictionary, feet: Vector2, reach: float, al: float, t: int) -> void:
+	var su := clampf(float(t) / PIT_BURST, 0.0, 1.0)
+	if t < 0 or su >= 1.0:
+		return
+	var colors: Array = run.colors
+	var e := ease_out(minf(su * 2.5, 1.0))
+	var fade := al * (1.0 - su * su)
+	wash(feet, reach * 0.9, Color(colors[1], 0.35 * fade))
+	solid_ring(feet, reach * PIT * (1.0 + 0.5 * e), 8.0, lit_tone(colors[1]), fade)
+	for k in count(PIT_CRACKS):
+		crack(feet, Vector2.ZERO, Vector2.from_angle(TAU * k / PIT_CRACKS + 0.3), reach * 1.1, 12.0, colors, fade, int(run.seed) + k, e, true)
+	var up := sin(PI * minf(su * 1.6, 1.0))
+	var side := flat_dir(run).orthogonal()
+	for sgn in [-1.0, 1.0]:
+		var base := ground(feet, side * sgn * reach * 0.22)
+		cast(base, PIT_WEDGE_W * 0.5, PIT_WEDGE_H * up, fade)
+		spire(base, PIT_WEDGE_H * up + 4.0, PIT_WEDGE_W, fade, colors[0], sgn * 26.0)
+	for k in count(PIT_CHUNKS):
+		var ang := TAU * k / PIT_CHUNKS + noise(int(run.seed), k)
+		var at := ground(feet, Vector2.from_angle(ang) * reach * (0.3 + 0.8 * su * (0.6 + 0.4 * noise(k, 2))))
+		rock(at - Vector2(0, sin(PI * su) * PIT_CHUNK_FLY * (0.5 + 0.5 * noise(k, 8))), PIT_CHUNK_R * (0.7 + 0.6 * noise(k, 6)), k, fade, lit_tone(colors[0]))
 
 
 ## A crater pit: a dark hollow with a lit far wall and rocks round its rim.
