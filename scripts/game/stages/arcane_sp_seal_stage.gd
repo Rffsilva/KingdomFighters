@@ -36,6 +36,9 @@ const ICE_H := 62.0
 const ICE_W := 22.0
 const ICE_COUNT := 12
 const DOME_ALPHA := 0.55
+## A centre flame (the ward's lit heart): its height and the rim's brightening toward bone.
+const CENTRE_FLAME := 70.0
+const RIM_BONE := 0.45
 const DRAW_CAP_SP := 90
 
 
@@ -108,6 +111,8 @@ func standing(run: Dictionary, _al: float) -> void:
 			stand(foot2, func(): solid_spike(foot2, h, ICE_W, run.colors[0].lerp(style().bone, 0.4), a, 0.0), h)
 	if StringName(vk(run, "extra", &"")) == &"chevrons":
 		solid_shell(c - Vector2(0, 8), r * 0.95, r * 0.95 * 0.7, Color(run.colors[0], 1.0), a * DOME_ALPHA, true)
+	if int(vk(run, "flame", 0)) == 1:
+		stand(c, func(): flame(c, CENTRE_FLAME, run.colors, a, tick() / 3), CENTRE_FLAME)
 	for k in count(POSTS):
 		var foot := ground(c, Vector2.from_angle(spin + TAU * k / POSTS) * r)
 		var kk := k
@@ -122,7 +127,7 @@ func _seal(run: Dictionary, c: Vector2, r: float, al: float) -> void:
 	var star_pts: int = int(vk(run, "star", 5))
 	seal_circle(c, r, colors, al, t, sides, star_pts, float(vk(run, "spin", 0.02)), FILL_ALPHA)
 	wash(c, r * WASH_SHARE, Color(colors[0], WASH_ALPHA * al))
-	solid_ring(c, r, RIM_W, Color(colors[0].lerp(style().bone, 0.25), 1.0), al)
+	solid_ring(c, r, RIM_W, Color(colors[0].lerp(style().bone, RIM_BONE if int(vk(run, "flame", 0)) == 1 else 0.25), 1.0), al)
 	run["_seal"] = [c, r, al, spin]
 	var g: int = count(int(vk(run, "glyphs", 6)))
 	for k in g:
