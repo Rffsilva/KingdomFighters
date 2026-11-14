@@ -218,9 +218,9 @@ def apprentice_helm():
     m = helm_shell(2.2, hz(1.0), APP_GREY)
     m += ring_band(hz(1.0), hz(2.4), rx - 0.2, ry - 0.2, APP_GREY_DARK, n=10, cy=-0.4)
     top = SKULL_TOP + 1.5
-    m += tube([(0, 0.0, top - 2.0), (1.5, 0.0, top + 3.5), (6.0, -1.0, top + 3.5), (10.5, -2.0, top - 4.0)],
+    m += tube([(0, 0.0, top - 2.0), (2.0, 0.0, top + 5.5), (9.0, -1.0, top + 5.0), (14.0, -2.0, top - 3.0)],
               [4.6, 3.4, 2.4, 0.0], 6, APP_GREY)
-    m += sphere((10.5, -2.0, top - 4.5), 1.6, 4, 2, APP_PATCH)
+    m += sphere((14.0, -2.0, top - 3.8), 2.0, 5, 2, APP_PATCH)
     m += box(on_skull(35, hz(6), 2.6), (3.6, 1.0, 3.2), APP_PATCH).rot("z", -35, about=on_skull(35, hz(6), 2.6))
     return m
 
