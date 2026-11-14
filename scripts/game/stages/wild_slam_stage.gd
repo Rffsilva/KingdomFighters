@@ -11,9 +11,13 @@ const AFTER_TICKS := 130
 ## The weapon overhead: its height over the feet at the top of the wind-up and its size (px).
 const RAISE := 110.0
 const WEAPON := 64.0
+## The raised weapon hangs this far behind the caster (px), so it clears the caster's health bar.
+const WEAPON_SIDE := 40.0
 ## The weapon comes down onto the strike spot this share of the reach ahead of the caster, and its floor shadow
 ## (share of its size, opacity) stays under it while it is up.
 const STRIKE_AHEAD := 0.55
+## The weapon lands at least this far ahead of the caster (px), beside the prey, clear of the caster's bar.
+const STRIKE_MIN := 95.0
 ## The wind-up share after which the weapon drops (the last stretch of the startup), so it is down when the hit lands.
 const DROP_FROM := 0.75
 const WEAPON_SHADOW := 0.7
@@ -148,8 +152,8 @@ func _weapon(run: Dictionary, feet: Vector2, al: float) -> void:
 	var fade := al * (1.0 - clampf(float(since - 2) / WEAPON_FADE, 0.0, 1.0))
 	var size := WEAPON * g
 	# Raised over the caster, then brought down onto the spot it strikes (not hanging at the caster's chest).
-	var strike := ground(feet, screen_dir(int(run.facing)) * _reach(run) * STRIKE_AHEAD)
-	var raised := feet - Vector2(0, 40.0 + RAISE * g)
+	var strike := ground(feet, screen_dir(int(run.facing)) * maxf(_reach(run) * STRIKE_AHEAD, STRIKE_MIN))
+	var raised := feet - Vector2(s * WEAPON_SIDE * g, 40.0 + RAISE * g)
 	var c := strike.lerp(raised, lift) - Vector2(0, size * 0.5 * (1.0 - lift))
 	contact_shadow(strike.lerp(feet, lift), size * WEAPON_SHADOW, fade * WEAPON_SHADOW_ALPHA / CONTACT_SHADOW_ALPHA)
 	match StringName(variant(run).get("weapon", "fists")):
