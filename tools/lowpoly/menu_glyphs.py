@@ -227,6 +227,18 @@ def m_stop_armory():
     return plate + collar + keel + belt
 
 
+def m_stop_school_of_arms():
+    """The School of arms: two crossed training swords over a small shield."""
+    shield = poly([(-10, 4), (10, 4), (10, -6), (0, -19), (-10, -6)], WOOD_BROWN, 4.4, 0.2)
+    boss = disc(3.2, GOLD, at=(0, -4), n=8).move(0, 5.0, 0)
+    m = shield + boss
+    for sx in (-1, 1):
+        m += rod((-sx * 16, 18), (sx * 14, -12), 3.0, STONE, 5.6)
+        m += rod((sx * 14, -12), (sx * 17, -16), 3.4, GOLD, 5.8)
+        m += rod((-sx * 21, 16), (-sx * 11, 22), 2.6, GOLD, 5.8)
+    return m
+
+
 def m_stop_kingdom_bank():
     """The Kingdom Bank: a tied money sack with a gold coin in front."""
     sack = poly([(-6, 10), (6, 10), (15, 0), (17, -10), (11, -17), (-11, -17), (-17, -10), (-15, 0)], WOOD_BROWN, 4.4, 0.2)
