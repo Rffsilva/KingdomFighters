@@ -13,6 +13,9 @@ const AHEAD_PX := 80.0
 ## The ink sphere of the demon's storm (px), strike flashes alive at once, a flash's length.
 const SPHERE := 96.0
 const SPHERE_CORE := 0.6
+## The demon's fists in the storm: how many, and their size (share of the sphere).
+const DEMON_FISTS := 5
+const DEMON_FIST := 0.38
 const FLASHES := 5
 const FLASH := 70.0
 ## The heaven glyph: its size (px) and height over the feet.
@@ -124,13 +127,13 @@ func _demon(run: Dictionary, feet: Vector2, al: float) -> void:
 		var grow := ease_out(clampf(float(int(run.at) + 1) / 5.0, 0.0, 1.0))
 		var rr := SPHERE * g * grow
 		drop_shadow(Vector2(c.x, feet.y), maxf(feet.y - c.y, 1.0), rr * 1.2, al * 0.8)
-		# The demon's fist pounding out of a hot glow (no bubble): a big block fist, two ghost fists punching behind it.
-		wash(c, rr * 1.3, Color(colors[1], 0.4 * al))
-		var jab := sin(tick() * 0.9) * rr * 0.12
-		for k in 2:
-			fist(c + Vector2(-side_of_dir(run) * rr * (0.5 + 0.25 * k) + (k - 0.5) * 0.0, (k * 2 - 1) * rr * 0.28), rr * 0.6, screen_dir(int(run.facing)),
-				Color(colors[0], 0.6), al * 0.7)
-		fist(c + Vector2(side_of_dir(run) * jab, 0.0), rr * 1.0, screen_dir(int(run.facing)), colors[0].lightened(0.1), al)
+		# The demon's fists pounding out of a faint hot glow: several small fists flicking about the prey's lower body.
+		wash(c, rr * 1.0, Color(colors[1], 0.2 * al))
+		for k in DEMON_FISTS:
+			var n := tick() / 3 + k * 5
+			var off := Vector2((noise(n, int(run.seed) + k) - 0.5) * 2.0 * rr * 0.7, rr * (0.25 + 0.2 * noise(n, 9 + k)))
+			var dirk := screen_dir(int(run.facing)).rotated((noise(n, 4) - 0.5) * 1.2)
+			fist(c + off, rr * DEMON_FIST * (0.8 + 0.4 * noise(k, 6)), dirk, Color(colors[0], 0.9), al)
 		solid_loop(c, rr * 1.25, rr * 0.4, tick() * 0.1, 4.0, colors[0], al, RING_PART_FAR)
 		for k in FLASHES:
 			var n := tick() / 2 + k * 7
