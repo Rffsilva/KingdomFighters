@@ -58,6 +58,21 @@ const EARTHS := 2
 const WOOD_FACE_SIZE := Vector2(64.0, 32.0)
 
 static var _cache := {}
+## The cap and wall face textures in order, found once (a block draws them every frame: no key to build).
+static var _cap_textures: Array[Texture2D] = []
+static var _face_textures: Array[Texture2D] = []
+
+
+static func _kept_caps() -> Array[Texture2D]:
+	for i in CAPS:
+		_cap_textures.append(texture("cap_%d" % i))
+	return _cap_textures
+
+
+static func _kept_faces() -> Array[Texture2D]:
+	for i in FACES:
+		_face_textures.append(texture("wall_face_%d" % i))
+	return _face_textures
 
 
 static func texture(key: String) -> Texture2D:
@@ -94,7 +109,7 @@ static func draw_caps(canvas: CanvasItem, rect: Rect2, color: Color, cell: Vecto
 		var x := rect.position.x
 		while x < rect.end.x - 0.01:
 			var w := minf(cell.x, rect.end.x - x)
-			var tex := texture("cap_%d" % (absi(seed + col * 7 + row * 3) % CAPS))
+			var tex := _cap_textures[absi(seed + col * 7 + row * 3) % CAPS] if not _cap_textures.is_empty() else _kept_caps()[absi(seed + col * 7 + row * 3) % CAPS]
 			canvas.draw_texture_rect_region(tex, Rect2(x, y, w, h),
 				Rect2(0.0, 0.0, w / cell.x * TILE * 3.0, h / cell.y * TILE * 3.0), mod)
 			x += cell.x
@@ -106,7 +121,8 @@ static func draw_caps(canvas: CanvasItem, rect: Rect2, color: Color, cell: Vecto
 ## A wall's face over `rect`: the course texture tiled from the bottom left,
 ## drawn `scale` times its size, a cut course at the top and right.
 static func draw_face(canvas: CanvasItem, rect: Rect2, variant: int, color: Color, scale := 1.0) -> void:
-	_tile_face(canvas, texture("wall_face_%d" % (absi(variant) % FACES)), FACE_SIZE, rect, color, scale)
+	var faces := _face_textures if not _face_textures.is_empty() else _kept_faces()
+	_tile_face(canvas, faces[absi(variant) % FACES], FACE_SIZE, rect, color, scale)
 
 
 ## A wooden face over `rect` (a counter's front, a post, planks): the plank

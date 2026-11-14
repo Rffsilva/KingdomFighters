@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"acolyte_helm"
-display_name = "Acolyte's Hood"
+display_name = "Acolyte's Coif"
 slot = 0
 rarity = 0
 armor_type = 4

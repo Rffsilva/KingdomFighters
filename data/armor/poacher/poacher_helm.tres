@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"poacher_helm"
-display_name = "Poacher's Hood"
+display_name = "Poacher's Cap"
 slot = 0
 rarity = 0
 armor_type = 3

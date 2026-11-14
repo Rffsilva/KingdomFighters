@@ -75,6 +75,37 @@ func _run() -> void:
 		_check(layers.filter(func(l): return l[1] == CharacterPainter.LAYER_INK).size() <= 1, "one outline at most")
 	_check(figure._layers_at("res://art/nothing/here").is_empty(), "a stem with no art has no layers")
 
+	# What a figure keeps between frames (2026-11-14): a stem's art is one record however it is asked for, a
+	# head's parts are built once per look and facing, and a look whose colors change gets new tints.
+	var arm: Array = figure._art(RIG.base_folder + "/arm")
+	_check(is_same(arm, figure._art_in(RIG.base_folder, "arm")), "art by folder and file is the stem's own record")
+	_check(is_same(arm, figure._art(RIG.base_folder + "/arm")), "a stem's art is looked up once")
+	_check(not arm[CharacterPainter.ART_SHAPED], "rim shapes wait for a rim")
+	var look := Appearance.new()
+	var folder: String = RIG.sex_folders[look.sex]
+	var head: Array = figure._head_parts(folder, "S", look, false)
+	_check(is_same(head, figure._head_parts(folder, "S", look, false)), "a head's parts are kept")
+	_check(head.size() == figure._head_parts(folder, "S", look, true).size() + 1, "a helm that hides the hair drops one part")
+	look.hair = 3
+	_check(not is_same(head, figure._head_parts(folder, "S", look, false)), "another hair is another list")
+	figure._keep_tints(look, null, null)
+	var tints: Dictionary = figure._tints
+	figure._keep_tints(look, null, null)
+	_check(is_same(tints, figure._tints), "a look's tints are kept while its colors stay")
+	_check(figure._tints == figure.look_tints(look), "kept tints are the look's tints")
+	look.skin = (look.skin + 1) % RIG.skin_tones.size()
+	figure._keep_tints(look, null, null)
+	_check(figure._tints == figure.look_tints(look) and figure._tints != tints, "a changed skin tone changes the tints")
+	look.set_custom("armor_dye", Color(0.2, 0.4, 0.6), RIG.skin_tones.size())
+	figure._keep_tints(look, null, null)
+	_check(figure._dye == figure.dye_tint(look) and figure._dye.a > 0.0, "a custom dye is picked up")
+	# The body's draws kept on the one walk are played and gone: nothing stays for the next figure.
+	figure._defer = true
+	figure._tex(null, null, Vector2.ZERO, Color.WHITE)
+	figure._defer = false
+	_check(figure._ops.size() == 4 and figure._ops[0] == CharacterPainter.OP_TEX, "a kept draw is its kind and its values")
+	figure._ops.clear()
+
 	for f in _failures:
 		print("FAIL: ", f)
 	print("test_frame_pace: %s" % ("PASS" if _failures.is_empty() else "FAILED (%d)" % _failures.size()))

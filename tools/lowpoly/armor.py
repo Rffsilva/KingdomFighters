@@ -1613,7 +1613,9 @@ HIDE_HAIR += goblin_boss_armor.HIDE_HAIR
 # The Kingdom's NPCs (npc_armor.py).
 import npc_armor  # noqa: E402
 
-SETS.update(npc_armor.SETS)
+# The NPC set "acolyte" shared its key with the Cleric's tier 1 set and replaced it (the tier 1 art was never
+# re-rendered by name); the NPC's pieces keep their folders, only the group name changes.
+SETS.update({("npc_" + k if k in SETS else k): v for k, v in npc_armor.SETS.items()})
 HIDE_HAIR += npc_armor.HIDE_HAIR
 
 # The boss uniques' own pieces (unique_armor.py).

@@ -765,14 +765,16 @@ func _fence_line(out: Array, from: Vector2, to: Vector2) -> void:
 
 
 func _draw_fence_piece(canvas: CanvasItem, from: Vector2, to: Vector2) -> void:
+	var a := at(from)
+	var b := at(to)
 	for h in RAIL_HEIGHTS:
 		var up := Vector2(0, -h)
-		_beam(canvas, at(from) + up, at(to) + up, style.wood, 5.0)
+		_beam(canvas, a + up, b + up, style.wood, 5.0)
 	# Posts at both ends; the farther one first.
-	var ends := [from, to]
-	ends.sort_custom(func(a, b): return a.y < b.y)
-	for p in ends:
-		var s := POST_SIZE / 2.0
+	var s := POST_SIZE / 2.0
+	var far := from if from.y < to.y or from.y == to.y else to
+	var near := to if far == from else from
+	for p in [far, near]:
 		_block(canvas, Rect2(p - Vector2(s, s), Vector2(POST_SIZE, POST_SIZE)), FENCE_HEIGHT, style.wood_light,
 			style.wood_dark, 0.0, true)
 
