@@ -8,7 +8,9 @@ const LOOK := &"might_godhand"
 const AFTER_TICKS := 150
 ## The fist: size, how high it falls from, how far ahead it lands (flat px).
 const FIST := 170.0
-const FIST_FROM := 340.0
+const FIST_FROM := 240.0
+## The fist lands this far (px) up the screen from the target, so its knuckles end above the health bars.
+const FIST_SETBACK := 130.0
 const FIST_AHEAD := 96.0
 ## How deep the crater is (px).
 const CRATER_DEPTH := 12.0
@@ -31,7 +33,7 @@ func after_ticks() -> int:
 
 
 func _land(run: Dictionary) -> Vector2:
-	return ground(to_screen(run.origin), flat_dir(run) * FIST_AHEAD)
+	return ground(to_screen(run.origin), flat_dir(run) * FIST_AHEAD) - Vector2(0, FIST_SETBACK)
 
 
 func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:

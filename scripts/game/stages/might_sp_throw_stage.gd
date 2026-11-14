@@ -22,6 +22,10 @@ const CHUNKS := 6
 const CHUNK_R := 11.0
 const CHUNK_FLY := 60.0
 const HATCHET_SIZE := 52.0
+## The throw: from this share of the wind-up the stone leaves the hoist and flies toward the target (px ahead, px down).
+const THROW_FROM := 0.45
+const THROW_AHEAD := 120.0
+const THROW_DOWN := 70.0
 const SPEAR_LEN := 70.0
 const WAVES := 3
 const SPIN_SPEED := 0.6
@@ -68,7 +72,11 @@ func draw_air(run: Dictionary, al: float) -> void:
 			if run.v == &"hatchet":
 				axe(up, Vector2(0.2, -1.0), r0 * 1.6, colors, al, 0.0)
 			else:
-				rock(up, r0, int(run.seed), al, lit_tone(colors[0]))
+				var tu := ease_out(clampf((startup_share(run) - THROW_FROM) / (1.0 - THROW_FROM), 0.0, 1.0)) if int(run.at) < run.action.startup else 1.0
+				var thrown := up + ahead(run) * THROW_AHEAD * tu + Vector2(0, THROW_DOWN * tu)
+				if tu > 0.0:
+					speed_lines(thrown, -ahead(run), 3, 30.0, 24.0, al * tu, colors, int(run.seed))
+				rock(thrown, r0, int(run.seed), al, lit_tone(colors[0]))
 		elif act_age(run) < SP_LIFE and run.v == &"spear":
 			# The spear raised over the caster's head, pointing ahead, growing as it is drawn back.
 			var up2 := feet_lift(run)

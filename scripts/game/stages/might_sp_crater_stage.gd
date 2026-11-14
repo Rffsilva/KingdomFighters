@@ -14,6 +14,8 @@ const AFTER_TICKS := 30
 const FALL := 150.0
 ## The most the object falls (px), so it never leaves the top of the screen on a big rung.
 const FALL_MAX := 130.0
+## The most the guessed landing spot lies ahead of the caster while no target is locked (px), so a big rung's object stays in the picture.
+const SPOT_MAX := 170.0
 const FALL_START := 0.35
 ## The holy hammer and the heartwood club (px long) and the glow round them.
 const HEAVY_LEN := 120.0
@@ -40,7 +42,7 @@ func after_ticks() -> int:
 
 
 func _spot(run: Dictionary) -> Vector2:
-	return sp_spot(run, float(AHEAD.get(run.v, DEFAULT_AHEAD)) * sp_size(run))
+	return sp_spot(run, minf(float(AHEAD.get(run.v, DEFAULT_AHEAD)) * sp_size(run), SPOT_MAX))
 
 
 func draw_floor(run: Dictionary, al: float) -> void:
