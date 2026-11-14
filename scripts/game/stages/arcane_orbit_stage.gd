@@ -40,7 +40,11 @@ const SHELF_W := 44.0
 const SHELF_D := 30.0
 const SHELF_ANG := 0.45
 const SHELF_SIDE := 14.0
-const SHELF_H := 120.0
+const SHELF_H := 66.0
+## The bookcases in front of the caster (below it on screen): their height share and alpha, so the caster reads.
+const SHELF_FRONT := 0.1
+const SHELF_FRONT_H := 0.6
+const SHELF_FRONT_ALPHA := 0.5
 const BOOK_DEPTH := 4.0
 ## The crown's spikes' height, the eye's ring.
 const CROWN_SPIKE_H := 28.0
@@ -100,8 +104,10 @@ func standing(run: Dictionary, al: float) -> void:
 		var foot := ground(feet, Vector2.from_angle(ang) * r)
 		if sin(ang) > 0.55:
 			continue
-		var h := SHELF_H * grow
-		stand(foot, func(): _shelf(run, foot, h, al))
+		var front := sin(ang) > SHELF_FRONT
+		var h := SHELF_H * grow * (SHELF_FRONT_H if front else 1.0)
+		var sa := al * (SHELF_FRONT_ALPHA if front else 1.0)
+		stand(foot, func(): _shelf(run, foot, h, sa))
 
 
 func _shelf(run: Dictionary, foot: Vector2, h: float, al: float) -> void:

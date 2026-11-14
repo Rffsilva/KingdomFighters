@@ -484,9 +484,10 @@ func chain(a: Vector2, b: Vector2, link: float, colors: Array, al: float, phase 
 ## A net lying on the floor round `c`: `r` across, `cells` squares a side. A dark footprint, rope with a shaded
 ## underside and a lit top, a thick border cord, and a weight (a stone) at each corner. `lift` raises its middle
 ## (a net still falling sags and has a shadow on the floor), `turn` turns it.
-func net(c: Vector2, r: float, cells: int, colors: Array, al: float, lift := 0.0, turn := 0.0) -> void:
+func net(c: Vector2, r: float, cells: int, colors: Array, al: float, lift := 0.0, turn := 0.0, thin := 1.0) -> void:
 	if al <= 0.01:
 		return
+	var rw := NET_ROPE_W * thin
 	var rope := Color(style().wood_light.lerp(style().bone, 0.35), al)
 	var pt := func(x: float, y: float) -> Vector2:
 		var flat := Vector2(x, y).rotated(turn) * r
@@ -510,14 +511,14 @@ func net(c: Vector2, r: float, cells: int, colors: Array, al: float, lift := 0.0
 			var w := -1.0 + 2.0 * m / cells
 			row.append(pt.call(w, u))
 			col.append(pt.call(u, w))
-		v.draw_polyline(_shift(row, drop), shade_tone(rope), NET_ROPE_W)
-		v.draw_polyline(_shift(col, drop), shade_tone(rope), NET_ROPE_W)
-		band_polyline(row, rope, NET_ROPE_W, 2.5, 0.8)
-		band_polyline(col, rope, NET_ROPE_W, 2.5, 0.8)
+		v.draw_polyline(_shift(row, drop), shade_tone(rope), rw)
+		v.draw_polyline(_shift(col, drop), shade_tone(rope), rw)
+		band_polyline(row, rope, rw, 2.5 * thin, 0.8)
+		band_polyline(col, rope, rw, 2.5 * thin, 0.8)
 		v.draw_polyline(row, Color(lit_tone(rope), SHAFT_LIT_ALPHA * al), 1.0)
 	var loop := border.duplicate()
 	loop.append(border[0])
-	band_polyline(loop, rope, NET_ROPE_W * 1.6, 3.0, 0.85)
+	band_polyline(loop, rope, rw * 1.6, 3.0 * thin, 0.85)
 	for k in 4:
 		solid_rock(border[k] - Vector2(0, 2.0), NET_WEIGHT, k + int(r), Color(colors[0], al))
 
