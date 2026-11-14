@@ -26,6 +26,11 @@ const DOME_HEIGHT := 0.8
 const CROSS_ARM := 0.13
 const SHAFT_HEIGHT := 120.0
 ## Script: glyphs in the outer and inner ring and their size.
+## The script sanctum's rune posts round the rim: count, height, width, and the wall's height.
+const RUNE_POSTS := 8
+const RUNE_POST_H := 70.0
+const RUNE_POST_W := 19.0
+const RUNE_WALL_H := 34.0
 const SCRIPT_OUTER := 18
 const SCRIPT_INNER := 11
 const GLYPH := 9.0
@@ -215,6 +220,20 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 			if front:
 				halo(apex, 16.0, colors, al)
 				solid_ball(apex, 7.0, Color(colors[1], 1.0), al)
+		&"script":
+			# A gold ring wall with rune posts round the circle, their tops lit: the far half behind the casters, the near in front.
+			var gold := Color(style().grace, 1.0)
+			seal_walls(c, r, RUNE_WALL_H * up, [gold, colors[1]], al * 0.8, PI if not front else 0.0, TAU if not front else PI)
+			for k in RUNE_POSTS:
+				var d := Vector2.from_angle(TAU * k / RUNE_POSTS + PI / RUNE_POSTS)
+				if (d.y >= 0.0) != front:
+					continue
+				var foot := ground(c, d * r * 0.98)
+				var h := RUNE_POST_H * up
+				cast(foot, RUNE_POST_W * 0.6, h, al)
+				solid_post(foot, h, RUNE_POST_W, gold, al)
+				wash(foot - Vector2(0, h), RUNE_POST_W * 2.2, Color(colors[1], 0.4 * al))
+				solid_ball(foot - Vector2(0, h + 5.0), RUNE_POST_W * 0.55, Color(colors[1], 1.0), al)
 		&"cross", &"temple":
 			var feet := _feet_round(run, c, r)
 			for foot in feet:
