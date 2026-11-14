@@ -30,10 +30,26 @@ const BIRD_LIFT := 34.0
 const FALCON_DIVE_DROP := 0.7
 const SCYTHE_R := 70.0
 const VOLLEY_LEN := 120.0
-const CUT_LENGTH := 90.0
-const CUTS := 14
-const CUT_THICK := 20.0
-const HIT_TICKS := 34
+const CUT_LENGTH := 96.0
+const CUTS := 16
+const CUT_THICK := 26.0
+const HIT_TICKS := 56
+## The dash lane: a dark bold blur from where the hunter left to where it ended that stays and fades this many ticks.
+const LANE_FADE := 44.0
+const LANE_W := 46.0
+const LANE_LINES := 5
+const LANE_LIFT := 28.0
+## The finishing flash at the prey and the crossing slashes in it.
+const END_FLASH := 92.0
+const X_LEN := 150.0
+const FAN_SPREAD := 0.42
+const FAN_NEAR := 50.0
+const FAN_FAR := 140.0
+const FAN_FLY := 12.0
+const X_W := 22.0
+const SWIRL_R := 96.0
+const SWIRL_W := 9.0
+const SWIRL_TURN := 0.22
 const PUFF_RADIUS := 44.0
 const FOOT_EVERY := 6
 const WHEEL_RADIUS := 70.0
@@ -106,6 +122,12 @@ func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) ->
 				light_pool(from, PUFF_RADIUS * 1.6, Color(colors[0], 1.0), 0.8 * al)
 	if int(run.hit_tick) >= 0 and kind_of == &"tempest":
 		var prey := to_screen(run.hit_pos)
+		var swirl_age := float(v.sim.tick - int(run.hit_tick))
+		var swirl_fade := 1.0 - clampf(swirl_age / (HIT_TICKS * 1.2), 0.0, 1.0)
+		light_pool(prey, SWIRL_R * 1.6, Color(colors[0], 1.0), al * swirl_fade)
+		for n in 4:
+			var a0 := swirl_age * SWIRL_TURN + n * TAU / 4.0
+			floor_arc(prey, SWIRL_R * (0.5 + 0.17 * n), a0, a0 + 3.2, Color(lit_tone(Color(colors[n % 2], 1.0)), 0.95 * al * swirl_fade), SWIRL_W, 4.0)
 		for n in 3:
 			var ang := PI * (0.15 + 0.3 * n)
 			var dv := ground(Vector2.ZERO, Vector2.from_angle(ang)) * ZIG * 1.6
@@ -119,6 +141,40 @@ func draw_over(_run: Dictionary, _f: FighterState, _feet: Vector2, _al: float) -
 	pass
 
 
+## The dash lane: a bold dark blur from the origin to where the run ended, fading out after it.
+func _lane(run: Dictionary, al: float) -> void:
+	var colors: Array = run.colors
+	var from := to_screen(run.origin) - Vector2(0, LANE_LIFT)
+	var to := to_screen(run.pos) - Vector2(0, LANE_LIFT)
+	var span := from.distance_to(to)
+	if span < 12.0:
+		return
+	var fade := 1.0 - clampf(float(since_end(run)) / LANE_FADE, 0.0, 1.0) if ended(run) else 1.0
+	var d := (to - from) / span
+	var side := d.orthogonal()
+	var layers := [[1.0, 0.0, Color(style().ink, 0.34 * al * fade)], [0.7, 0.0, Color(colors[1], 0.4 * al * fade)],
+		[0.3, 0.0, Color(lit_tone(Color(colors[0], 1.0)), 0.55 * al * fade)]]
+	for l in layers:
+		var w: float = LANE_W * l[0] * 0.5
+		v.draw_colored_polygon(PackedVector2Array([to + side * w, from + side * w * 0.2, from - side * w * 0.2, to - side * w]), l[2])
+	for k in LANE_LINES:
+		var off := side * LANE_W * (float(k) / (LANE_LINES - 1) - 0.5) * 0.9
+		var cut := 0.25 + 0.5 * noise(k, int(run.seed))
+		v.draw_line(from.lerp(to, cut * 0.4) + off, to + off, Color(lit_tone(Color(colors[k % 2], 1.0)), 0.9 * al * fade), 2.5)
+
+
+## The finish: a big flash at the prey and two bold blades crossing in it.
+func _finish(prey: Vector2, d: Vector2, floor_pt: Vector2, colors: Array, al: float, u: float, seed: int, cross := true) -> void:
+	impact(prey, floor_pt, END_FLASH, colors, al, u, seed)
+	if not cross:
+		return
+	var fade := 1.0 - clampf(u, 0.0, 1.0)
+	var grow := 0.6 + 0.4 * ease_out(clampf(u * 3.0, 0.0, 1.0))
+	for k in 2:
+		var dir := (d.rotated(0.75 if k == 0 else -0.75)).normalized() * X_LEN * 0.5 * grow
+		bold_blade(prey - dir, prey + dir, X_W, colors, fade * al, false)
+
+
 func draw_air(run: Dictionary, al: float) -> void:
 	var path := _track(run)
 	if path.is_empty():
@@ -129,8 +185,10 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var a: ActionData = run.action
 	var lift := Vector2(0, ArenaView.RIG.shoulder_height)
 	var kind_of := kind(run)
-	var hit_age := v.sim.tick - int(run.hit_tick) if int(run.hit_tick) >= 0 else -1
-	var prey := chest(to_screen(run.hit_pos)) if int(run.hit_tick) >= 0 else chest(prey_feet(run))
+	var hit_age := v.sim.tick - int(run.hit_tick) if int(run.hit_tick) >= 0 else (since_end(run) if ended(run) else -1)
+	var prey := chest(to_screen(run.hit_pos)) if int(run.hit_tick) >= 0 else (chest(prey_feet(run)) if int(run.target) >= 0 else chest(to_screen(run.pos)) + d * 40.0)
+	if kind_of in [&"stab", &"strike", &"thrust", &"wraith", &"cuts", &"tempest", &"volley"]:
+		_lane(run, al)
 	match kind_of:
 		&"images", &"moment", &"foot":
 			var step := IMAGE_EVERY if kind_of != &"moment" else IMAGE_EVERY + 3
@@ -199,20 +257,21 @@ func draw_air(run: Dictionary, al: float) -> void:
 		&"cuts":
 			if hit_age >= 0 and hit_age < HIT_TICKS:
 				var fade := 1.0 - float(hit_age) / HIT_TICKS
-				impact(prey, prey_feet(run), FLASH_R * 1.3, colors, al, 1.0 - fade, int(run.seed))
+				_finish(prey, d, prey_feet(run), colors, al, 1.0 - fade, int(run.seed), false)
 				for n in count(CUTS):
 					var ang := (noise(n, int(run.seed)) - 0.5) * 2.4 + PI * 0.25
-					var off := Vector2(noise(n, 4) - 0.5, noise(n, 5) - 0.5) * 50.0
+					var off := Vector2(noise(n, 4) - 0.5, noise(n, 5) - 0.5) * 64.0
 					var dv := Vector2.from_angle(ang) * CUT_LENGTH * (0.6 + 0.6 * noise(n, 6))
 					cut_crescent(prey + off - dv, prey + off + dv, CUT_THICK, Color(colors[n % 2], 1.0), fade * al)
+					v.draw_line(prey + off - dv, prey + off + dv, Color(lit_tone(Color(colors[(n + 1) % 2], 1.0)), fade * al), 3.0)
 		&"stab":
 			if hit_age >= 0 and hit_age < HIT_TICKS:
 				var fade := 1.0 - float(hit_age) / HIT_TICKS
 				var feet := prey + Vector2(0, 26)
 				var back := feet - d * 30.0
 				figure(back, IMAGE_HEIGHT, Color(style().void_color.lerp(Color(colors[1], 1.0), FIG_TINT), 0.95 * fade * al), Color(lit_tone(Color(colors[0], 1.0)), fade * al), 0.6)
-				impact(prey, prey_feet(run), FLASH_R, colors, al, 1.0 - fade, int(run.seed))
-				stuck(prey + Vector2(0, 8), 0.0, 90.0, colors, fade * al, &"needle")
+				_finish(prey, d, prey_feet(run), colors, al, 1.0 - fade, int(run.seed))
+				stuck(prey + Vector2(0, 8), 0.0, 120.0, colors, fade * al, &"needle")
 		&"slam":
 			if hit_age >= 0 and hit_age < HIT_TICKS:
 				var fade := 1.0 - float(hit_age) / HIT_TICKS
@@ -229,6 +288,19 @@ func draw_air(run: Dictionary, al: float) -> void:
 					bold_trail(at, d, VOLLEY_LEN * 1.5, 22.0, colors, al * (1.0 - 0.2 * n))
 					arrow(at + d * 40.0 * n, d, VOLLEY_LEN, colors, al * (1.0 - 0.2 * n), 8.0, lift.y)
 					impact(at - d * 20.0, at + lift - d * 20.0, 24.0, colors, al, 0.5, n)
+			elif ended(run) and since_end(run) < HIT_TICKS:
+				# The roll is over: three arrows fan out of the roll's end, fly and stand in a burst.
+				var age := since_end(run)
+				var fade := 1.0 - float(age) / HIT_TICKS
+				var u := ease_out(clampf(float(age) / FAN_FLY, 0.0, 1.0))
+				var root := to_screen(run.pos) - lift * 0.6
+				for n in 3:
+					var dir := d.rotated((n - 1) * FAN_SPREAD).normalized()
+					var head := root + dir * (FAN_NEAR + FAN_FAR * u)
+					bold_trail(head, dir, VOLLEY_LEN * 1.3 * u, 20.0, colors, al * fade)
+					arrow(head, dir, VOLLEY_LEN, colors, al * fade, 9.0, 0.0)
+					if u >= 1.0:
+						impact(head, head + Vector2(0, lift.y * 0.6), 40.0, colors, al, 1.0 - fade, n)
 		&"waltz":
 			if not ended(run):
 				var spin := t * 0.5

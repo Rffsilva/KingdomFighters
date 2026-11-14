@@ -29,7 +29,11 @@ const STAB_EVERY := 10
 const RETICLE := 66.0
 ## Vanishing Assault: the triangle's radius round the prey; a smoke puff's size and puffs.
 const TRIANGLE := 100.0
-const SMOKE := 60.0
+const SMOKE := 80.0
+const TRI_THIN := 0.7
+const X_ARM := 120.0
+const X_TICKS := 18.0
+const GHOST_H := 100.0
 const SMOKE_PUFFS := 6
 ## Hidden Blade Barrage: thrusts drawn at once, how far out they start, their length.
 const THRUSTS := 12
@@ -51,6 +55,8 @@ const MARK_DEPTH := 3.0
 const MARK_GLOW := 0.8
 const SEAL_TILT := 0.7
 const SCROLL_THICK := 16.0
+const SCROLL_D := 150.0
+const SEAL_H := 26.0
 
 
 func after_ticks() -> int:
@@ -150,7 +156,17 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var made := _made_tick(run, k)
 		var fresh := 1.0 - clampf(float(t - made) / CUT_BRIGHT, 0.0, 1.0)
 		var w := CUT_WIDTH * (0.4 + 0.6 * fresh)
-		cut_crescent(ln[0], ln[1], w * CUT_THICK, Color(colors[0], 1.0), al * end_fade * (0.5 + 0.5 * fresh))
+		var thick := w * CUT_THICK * (TRI_THIN if kind(run) == &"triangle" else 1.0)
+		cut_crescent(ln[0], ln[1], thick, Color(colors[0], 1.0), al * end_fade * (0.5 + 0.5 * fresh))
+		if kind(run) == &"triangle":
+			band_line(ln[0], ln[1], Color(lit_tone(Color(colors[1], 1.0)), 0.9 * al * end_fade), 6.0, 3.0, 0.7)
+			var xf := 1.0 - clampf(float(t - made) / X_TICKS, 0.0, 1.0)
+			if xf > 0.0:
+				var cc := chest(prey)
+				var dd: Vector2 = ((ln[1] as Vector2) - (ln[0] as Vector2)).normalized()
+				for sg in [-1.0, 1.0]:
+					var arm: Vector2 = dd.rotated(0.9 * float(sg)) * X_ARM * (0.6 + 0.4 * (1.0 - xf))
+					bold_blade(cc - arm, cc + arm, 26.0, colors, al * end_fade * minf(1.0, xf * 2.0), false)
 		if fresh > 0.0:
 			band_line(ln[0], ln[1], Color(lit_tone(Color(colors[1], 1.0)), al * fresh), w * 0.7, 0.0, 0.0)
 			knife(ln[1], ((ln[1] as Vector2) - ln[0]).normalized(), 100.0, colors, al * fresh, true)
@@ -168,6 +184,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 			for s in run.smoke:
 				var u := clampf(float(v.sim.tick - int(s[2])) / 24.0, 0.0, 1.0)
 				if u < 1.0:
+					# The hunter's dark shape fades into the smoke where it vanished.
+					figure(s[1], GHOST_H, Color(style().void_color.lerp(Color(colors[1], 1.0), 0.2), 0.95 * (1.0 - u) * al), Color(lit_tone(Color(colors[0], 1.0)), (1.0 - u) * al), 0.0)
 					_smoke(s[1], SMOKE * (0.6 + 0.6 * u), colors, al * (1.0 - u), int(s[2]))
 		&"barrage":
 			if part(run) == 0 and not ended(run) and since >= -2:
@@ -210,44 +228,56 @@ func _reticle(c: Vector2, size: float, colors: Array, al: float, turn: float) ->
 
 
 func _smoke(at: Vector2, s: float, colors: Array, al: float, seed: int) -> void:
-	cloud(at - Vector2(0, s * 0.7), at, s, Color(style().ink.lerp(colors[0], 0.35), 1.0), 0.9 * al, seed, 6)
+	cloud(at - Vector2(0, s * 0.7), at, s, Color(style().ink.lerp(colors[0], 0.1), 1.0), 0.9 * al, seed, 6)
 
 
 ## Final Contract: the scroll unrolls over the hunter and its seal is pressed; at the cut the seal flies to
 ## the prey and stamps on it.
 func _contract(run: Dictionary, prey: Vector2, colors: Array, al: float, since: int) -> void:
 	var a: ActionData = run.action
-	var me := to_screen(run.origin) + Vector2(-SCROLL_SIDE, SCROLL_FOOT - SCROLL_H * 0.4)
+	var home := to_screen(run.origin) + Vector2(-SCROLL_SIDE * 0.6, SCROLL_FOOT * 0.5)
 	var unroll := ease_out(float(int(run.at) + 1) / a.startup) if not ended(run) else 1.0
-	var scroll_al := al * (1.0 - clampf(float(since) / 14.0, 0.0, 1.0)) if since >= 0 or ended(run) else al
+	var scroll_al := al * (1.0 - clampf(float(since) / 24.0, 0.0, 1.0)) if since >= 0 or ended(run) else al
 	if ended(run):
 		scroll_al = 0.0
 	if scroll_al > 0.01:
-		var w := SCROLL_W * 0.5
-		var h := SCROLL_H * unroll * 0.5
-		cast(me + Vector2(0, SCROLL_H * 0.4 * unroll), w * 0.5, SCROLL_H * unroll * 0.8, scroll_al)
-		solid_box(me, SCROLL_W, SCROLL_H * unroll * 0.8, SCROLL_THICK, Color(style().bone, 1.0), scroll_al, 0.0)
-		light_pool(me + Vector2(0, SCROLL_H * 0.45), SCROLL_W * 0.8, Color(colors[0], 1.0), 0.6 * scroll_al)
-		for s in [-1.0, 1.0]:
-			rod(me + Vector2(-w - 6, h * 0.8 * float(s)), me + Vector2(w + 6, h * 0.8 * float(s)), Color(style().wood_light, scroll_al), 12.0)
-		for n in int(4 * unroll):
-			var y := -h * 0.8 + (n + 1) * SCROLL_H * 0.5 * 1.6 / 5.0
-			v.draw_line(me + Vector2(-w * 0.7, y), me + Vector2(w * (0.7 - 0.25 * (n % 2)), y), Color(style().ink, 0.6 * scroll_al), 2.0)
-	# The seal: pressed on the scroll, then flying to the prey and stamped on its chest.
-	var seal_at := me + Vector2(SCROLL_W * 0.28, SCROLL_H * 0.25)
-	var seal_al := al
+		# A scroll lying open on the floor: a paper slab with thick wooden rollers, lines of writing and a wax seal.
+		var w := SCROLL_W * unroll
+		var paper := Color(style().bone, 1.0)
+		cast(home, w * 0.4, SCROLL_THICK * 2.0, scroll_al)
+		solid_box(home, w, SCROLL_D, SCROLL_THICK, paper, scroll_al, 0.0)
+		light_pool(home, SCROLL_W * 0.9, Color(colors[0], 1.0), 0.5 * scroll_al)
+		for sd in [-1.0, 1.0]:
+			var roll := ground(home, Vector2(w * 0.5 * float(sd), 0.0))
+			solid_pillar(roll + Vector2(0, SCROLL_D * ArenaView.Y_SCALE * 0.5), SCROLL_D * ArenaView.Y_SCALE + 14.0, 18.0, Color(style().wood_light, scroll_al), 1.0)
+		for n in int(5 * unroll):
+			var y := (float(n) - 2.0) * 12.0 * ArenaView.Y_SCALE - SCROLL_THICK
+			v.draw_line(home + Vector2(-w * 0.38, y), home + Vector2(w * (0.38 - 0.18 * float(n % 2)), y), Color(style().ink, 0.75 * scroll_al), 3.0)
+		# The wax seal: a thick lit cylinder on the paper.
+		var wax := Color(colors[0], 1.0)
+		var seal_c := home + Vector2(w * 0.3, 8.0)
+		cast(seal_c, 14.0, 30.0, scroll_al)
+		solid_post(seal_c, SEAL_H, SEAL * 1.1, wax, scroll_al)
+		v.draw_line(seal_c + Vector2(-9, -SEAL_H - 4), seal_c + Vector2(9, -SEAL_H + 6), Color(style().ink, scroll_al), 5.0)
+		v.draw_line(seal_c + Vector2(9, -SEAL_H - 4), seal_c + Vector2(-9, -SEAL_H + 6), Color(style().ink, scroll_al), 5.0)
+	# The cut: blades lunge from the scroll through the prey and the seal is stamped, a thick wax plate, on the floor under it.
 	if since >= 0 or ended(run):
-		var u := clampf(float(since) / 6.0, 0.0, 1.0) if not ended(run) else 1.0
-		seal_at = seal_at.lerp(prey - Vector2(0, SEAL_DROP * (1.0 - ease_in(u))), ease_in(u))
-		seal_al = al * (1.0 if not ended(run) else 1.0 - clampf(float(since_end(run)) / 20.0, 0.0, 1.0))
-	elif unroll < 0.7:
-		return
-	_seal(seal_at, SEAL * (1.0 + 0.4 * float(since >= 0)), colors, seal_al)
-	if since >= 2 and not ended(run):
 		var pf := prey_feet(run)
-		solid_ring(pf, 74.0, 9.0, Color(colors[0], 1.0), al)
-		light_pool(pf, 100.0, Color(colors[0], 1.0), al)
-		impact(chest(prey), pf, FLASH_R * 1.2, colors, al, clampf(float(since) / 20.0, 0.0, 1.0), 2)
+		var age := float(since) if not ended(run) else float(a.active + since_end(run) + 4)
+		var u := clampf(age / 8.0, 0.0, 1.0)
+		var fade := 1.0 - clampf((age - 14.0) / 40.0, 0.0, 1.0)
+		var c := chest(prey)
+		var d := (c - home).normalized()
+		for k in 2:
+			var tip := home.lerp(c + d * 80.0, ease_out(u)) + d.orthogonal() * (float(k) - 0.5) * 30.0
+			bold_trail(tip, d, 200.0 * u, 26.0, colors, al * fade)
+			bold_blade(tip - d * 120.0, tip + d * 40.0, 24.0, colors, al * fade)
+		if u >= 1.0 or ended(run):
+			var press := ease_out(clampf((age - 6.0) / 6.0, 0.0, 1.0))
+			_seal(pf + Vector2(0, 4), SEAL * 2.4 * (0.7 + 0.3 * press), colors, al * fade * press, true)
+			solid_ring(pf, 92.0, 11.0, Color(lit_tone(Color(colors[1], 1.0)), 1.0), al * fade * press)
+			light_pool(pf, 130.0, Color(colors[0], 1.0), al * fade)
+			impact(c, pf, FLASH_R * 1.6, colors, al, clampf((age - 8.0) / 24.0, 0.0, 1.0), 2)
 
 
 func _seal(c: Vector2, r: float, colors: Array, al: float, on_floor := false) -> void:
@@ -256,9 +286,10 @@ func _seal(c: Vector2, r: float, colors: Array, al: float, on_floor := false) ->
 	var x := r * 0.35
 	if on_floor:
 		var k := ArenaView.Y_SCALE
-		floor_plate(c, r, r * k, 3.0, Color(colors[0], 1.0), al)
+		floor_plate(c, r * 1.1, r * 1.1 * k, 9.0, Color(colors[1], 1.0), al)
+		floor_plate(c, r, r * k, 9.0, Color(colors[0], 1.0), al)
 		for sg in [-1.0, 1.0]:
-			floor_crack(PackedVector2Array([c + Vector2(-x, -x * k * sg), c + Vector2(x, x * k * sg)]), 3.5, MARK_DEPTH, Color(colors[1], 1.0), al, MARK_GLOW)
+			floor_crack(PackedVector2Array([c + Vector2(-x * 1.4, -x * 1.4 * k * sg), c + Vector2(x * 1.4, x * 1.4 * k * sg)]), 9.0, MARK_DEPTH * 2.0, Color(style().ink, 1.0), al, 0.2)
 		return
 	drop_shadow(c + Vector2(0, SCROLL_LIFT * 0.5), SCROLL_LIFT * 0.5, r, al)
 	var wax := Color(colors[0], 1.0)

@@ -20,13 +20,16 @@ const COILS := 3
 const COIL_WIDTH := 48.0
 const FLASH_R := 50.0
 const LION_SIZE := 84.0
+## The tamed lion stands this far behind the prey (screen px) and is this many fighter heights long.
+const LION_AT := Vector2(-150.0, 14.0)
+const LION_LENGTH := 2.1
 const COIL_CLIMB := 36.0
 ## Wires: strands, their spread, a barb's size and spacing; the posts' height and how far either side.
 const STRANDS := 3
 const STRAND_SPREAD := 10.0
-const BARB := 7.0
+const BARB := 12.0
 const BARB_EVERY := 22.0
-const POST_HEIGHT := 72.0
+const POST_HEIGHT := 82.0
 const POST_SIDE := 110.0
 ## The whip: its sway; the hoop's radius and lift; the claw marks' length.
 const WHIP_SWAY := 26.0
@@ -43,8 +46,14 @@ const HOOK_OUT := 6
 const HOOK_IN := 12
 const MARK_DEPTH := 3.0
 const MARK_GLOW := 0.8
-const COIL_RING_W := 9.0
+const COIL_RING_W := 15.0
 const PRONG_BLADE := 8.0
+const WIRE_W := 9.0
+## Chain of Heaven: chains drop out of the sky onto the bound prey (count, height, spread, link).
+const SKY_CHAINS := 3
+const SKY_HEIGHT := 150.0
+const SKY_SPREAD := 70.0
+const SKY_LINK := 34.0
 
 
 func after_ticks() -> int:
@@ -131,6 +140,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 	# The prey once bound: coils round it (heaven, wires, tamer), a halo or the hoop over it.
 	var bound_al := al * ((1.0 - clampf(float(since_end(run)) / 40.0, 0.0, 1.0)) if ended(run) else 1.0)
 	if run.bound and bound_al > 0.01 and k_name in [&"heaven", &"wires", &"tamer"]:
+		if k_name == &"heaven":
+			_sky_chains(run, bound_al)
 		_coils(run, RING_PART_NEAR, bound_al)
 	if k_name == &"tamer":
 		_slam(run, colors, al)
@@ -153,13 +164,27 @@ func _coils(run: Dictionary, part_of: int, al: float) -> void:
 		solid_loop(prey - Vector2(0, 74), 16.0, 16.0 * ArenaView.Y_SCALE, 0.0, 4.0, Color(colors[0], 1.0), al)
 
 
+## Gold chains falling from above onto the bound prey, drawn in over a few ticks, each ending on a lit ring.
+func _sky_chains(run: Dictionary, al: float) -> void:
+	var colors: Array = run.colors
+	var prey := prey_feet(run)
+	var drop := ease_out(clampf(float(v.sim.tick - int(run.hit_tick)) / 8.0, 0.0, 1.0))
+	for n in SKY_CHAINS:
+		var x := SKY_SPREAD * (float(n) / (SKY_CHAINS - 1) - 0.5) * 2.0
+		var low := prey + Vector2(x * 0.3, -34.0 - 16.0 * n)
+		var top := low + Vector2(x * 0.8, -SKY_HEIGHT * drop)
+		chain(top, low, SKY_LINK, colors, al, 0.0, style().grace, 0.0)
+		solid_ball(low, 11.0, Color(colors[0], 1.0), al)
+
+
 func _wire(a: Vector2, b: Vector2, colors: Array, al: float) -> void:
 	var d := (b - a).normalized()
 	var side := d.orthogonal()
 	var span := a.distance_to(b)
 	for s in STRANDS:
 		var off := side * STRAND_SPREAD * (s - (STRANDS - 1) * 0.5)
-		rod(a + off * 0.3, b + off, Color(colors[0], al), 5.0)
+		rod(a + off * 0.3, b + off, Color(colors[0], al), WIRE_W)
+		v.draw_line(a + off * 0.3, b + off, Color(lit_tone(Color(colors[1], 1.0)), 0.9 * al), 2.0)
 		for n in int(span / BARB_EVERY):
 			var c := a.lerp(b, (n + 0.5) * BARB_EVERY / span) + off * lerpf(0.3, 1.0, (n + 0.5) * BARB_EVERY / span)
 			solid_ball(c, BARB * 0.5, Color(colors[0], al), 1.0, false)
@@ -194,9 +219,12 @@ func _slam(run: Dictionary, colors: Array, al: float) -> void:
 		var c := prey - Vector2(0, HOOP)
 		solid_ring(prey, HOOP * 1.2, 9.0, Color(style().arrowhead, 1.0), al)
 		light_pool(prey, HOOP * 1.6, Color(colors[0], 1.0), al)
-		var lx := prey + Vector2(-LION_SIZE * 1.1, -LION_SIZE * 0.3)
-		cast(prey + Vector2(-LION_SIZE, 6.0), LION_SIZE * 0.4, LION_SIZE * 0.6, al)
-		lion_solid(lx, LION_SIZE, 1.0, Color(colors[0], 1.0), Color(colors[0], 1.0).darkened(0.35), colors[1], al, sin(v.sim.tick * 0.4) * LION_SIZE * 0.2)
+		var side := signf(_dir(run).x) if absf(_dir(run).x) > 0.1 else 1.0
+		var lion_at := Vector2(LION_AT.x * -side, LION_AT.y)
+		StageCreatures.quadruped(self, prey + lion_at, -side, LION_LENGTH, &"lion", Color(colors[0], 1.0), al, v.sim.tick * 0.05)
+		var crack := PackedVector2Array([prey + lion_at + Vector2(-40.0 * side, -70.0), prey + Vector2(HOOP * side * 0.6, -HOOP * 0.9), chest(prey)])
+		band_polyline(crack, Color(style().wood_light.darkened(0.3), al), 9.0, 3.0, 0.85)
+		v.draw_line(crack[1], crack[2], Color(lit_tone(Color(colors[1], 1.0)), al), 4.0)
 		impact(chest(prey), prey, FLASH_R, colors, al, clampf(float(v.sim.tick - int(run.slam_tick)) / 30.0, 0.0, 1.0) if int(run.slam_tick) >= 0 else 0.3, 2)
 		drop_shadow(prey, HOOP * 0.5, HOOP * 0.6, al)
 		solid_loop(c, HOOP * 0.45, HOOP, 0.0, 12.0, Color(colors[0], 1.0), al)

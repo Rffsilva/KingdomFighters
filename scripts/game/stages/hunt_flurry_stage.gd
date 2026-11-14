@@ -23,6 +23,10 @@ const FACETS := 6
 const CRYSTAL_HEIGHT := 190.0
 const CRYSTAL_WIDTH := 130.0
 const SHARDS := 9
+const BURST_SHARDS := 12
+const BURST_REACH := 125.0
+const BURST_LIFT := 70.0
+const BURST_LEN := 60.0
 const SHATTER_TICKS := 14
 ## Frozen Waltz: the ribbon's radius and sweep; the rose's radius and petals.
 const RIBBON := 120.0
@@ -108,10 +112,27 @@ func draw_air(run: Dictionary, al: float) -> void:
 			if fin >= 0:
 				var u := clampf(float(v.sim.tick - fin) / SHATTER_TICKS, 0.0, 1.0)
 				if u < 1.0:
-					shards(prey, CRYSTAL_WIDTH, colors, u, al, SHARDS, 2.6, 60.0, 0.5)
+					_ice_burst(prey, colors, u, al)
 					impact(chest(prey), prey, FLASH_R * 1.4, colors, al, u, 5)
 		&"waltz":
 			_waltz_air(run, colors, al)
+
+
+## Ice shards bursting from the prey's chest in a tight ring, all icy (u 0 to 1); at 1 they lie on the floor.
+func _ice_burst(prey: Vector2, colors: Array, u: float, al: float) -> void:
+	var ice := Color(colors[0], 1.0)
+	var e := ease_out(u)
+	for k in BURST_SHARDS:
+		var ang := TAU * (k + 0.5) / BURST_SHARDS + 0.3
+		var dir := Vector2.from_angle(ang)
+		var reach := BURST_REACH * (0.7 + 0.3 * noise(k, 61))
+		var up := sin(PI * minf(u, 1.0)) * BURST_LIFT * (0.5 + 0.5 * noise(k, 63))
+		var at := ground(prey, dir * reach * (0.25 + 0.75 * e)) - Vector2(0, up + (1.0 - u) * CHEST_LIFT)
+		var d2 := Vector2(dir.x, dir.y * (ArenaView.Y_SCALE if u >= 1.0 else 0.7)).normalized()
+		var len := BURST_LEN * (0.8 + 0.5 * noise(k, 65))
+		if u < 1.0:
+			cast(ground(prey, dir * reach * (0.25 + 0.75 * e)), 8.0, 30.0, al * 0.6)
+		solid_blade(at - d2 * len * 0.5, at + d2 * len * 0.5, len * 0.42, Color(lit_tone(ice), al))
 
 
 ## The crystal round the prey (drawn over it, translucent: it encases the prey), facet by facet with the stabs.
@@ -175,7 +196,7 @@ func _floor(run: Dictionary, al: float) -> void:
 			light_pool(prey, 80.0, Color(colors[0], 1.0), 0.6 * al)
 		&"frost":
 			if _finish(run) >= 0 and (ended(run) or v.sim.tick - _finish(run) >= SHATTER_TICKS):
-				shards(prey, CRYSTAL_WIDTH, colors, 1.0, al, SHARDS, 2.6, 0.0, 0.5)
+				_ice_burst(prey, colors, 1.0, al)
 		&"waltz":
 			var steps: Array = run.steps
 			if not ended(run):

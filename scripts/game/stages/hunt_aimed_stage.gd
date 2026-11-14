@@ -17,7 +17,7 @@ const EYE_LIFT := 46.0
 const EYE_CLOSE := 30
 ## The bullseye's rings on the prey's floor and the sight line's length.
 const BULLSEYE := 80.0
-const ARROW_W := 9.0
+const ARROW_W := 13.0
 const FLASH_R := 56.0
 const SIGHT_LENGTH := 640.0
 ## The ballista: its arms' span, its height, how far ahead of the hunter it stands; the bolt's length.
@@ -30,7 +30,7 @@ const GALE_CURLS := 6
 const GALE_RING := 80.0
 const GALE_SPACING := 62.0
 ## The arrow drawn over a shot.
-const SHOT_LENGTH := 140.0
+const SHOT_LENGTH := 200.0
 const RING_W := 7.0
 const MARK_DEPTH := 3.0
 const MARK_GLOW := 0.8
@@ -38,6 +38,12 @@ const HALO_RX := 16.0
 const HALO_RY := 42.0
 const LEAF_DEPTH := 2.0
 const GALE_NARROW := 0.35
+const GALE_HELIX_LEN := 420.0
+const GALE_HELIX_STEPS := 22
+const GALE_AMP := 34.0
+const GALE_TURNS := 3.0
+const GALE_RIBBON := 9.0
+const GALE_VORTEX_TICKS := 44
 
 
 func after_ticks() -> int:
@@ -144,15 +150,32 @@ func draw_air(run: Dictionary, al: float) -> void:
 				bold_trail(head - d * BOLT_LENGTH * 0.7, d, 380.0, 44.0, colors, al)
 				javelin(head, d, BOLT_LENGTH, colors, al, _lift().y)
 			&"gale":
-				var span := head.distance_to(from)
-				var n := int(span / GALE_SPACING)
-				for k in mini(n, 12):
-					var c := head - d * GALE_SPACING * (k + 0.3)
-					var rr := GALE_RING * (0.6 + 0.4 * float(k) / maxf(n, 1.0))
-					var turn := v.sim.tick * 0.5 + k
-					solid_loop(c, rr * GALE_NARROW, rr, 0.0, 8.0 + sin(turn), Color(colors[1], 1.0), al * (1.0 - float(k) / 12.0))
-				bold_trail(head, d, 240.0, 26.0, colors, al)
+				var span := minf(head.distance_to(from), GALE_HELIX_LEN)
+				var side := d.orthogonal()
+				for strand in 2:
+					var pts := PackedVector2Array()
+					var phase := v.sim.tick * 0.45 + PI * strand
+					for k in GALE_HELIX_STEPS + 1:
+						var u := float(k) / GALE_HELIX_STEPS
+						var amp := GALE_AMP * (0.25 + 0.75 * u)
+						pts.append(head - d * span * u + side * sin(phase + u * GALE_TURNS * TAU) * amp * ArenaView.Y_SCALE * 1.4)
+					band_polyline(pts, Color(style().bone if strand == 0 else colors[1], 0.95 * al), GALE_RIBBON, 3.0, 0.7)
+				bold_trail(head, d, 260.0, 30.0, colors, al)
 				arrow(head, d, SHOT_LENGTH, colors, al, ARROW_W, _lift().y)
+				for k in 3:
+					var c := head - d * (GALE_SPACING * (k + 1.0))
+					solid_loop(c, GALE_RING * 0.3, GALE_RING * (0.9 - 0.15 * k), 0.0, 8.0, Color(colors[0], 1.0), al * (1.0 - 0.25 * k))
+	# The gale's vortex: whirling rings and leaves stand round the prey after the hit.
+	if kind(run) == &"gale" and int(run.hit_tick) >= 0:
+		var age := v.sim.tick - int(run.hit_tick)
+		if age >= 0 and age < GALE_VORTEX_TICKS:
+			var fade := 1.0 - float(age) / GALE_VORTEX_TICKS
+			var pf := prey_feet(run)
+			for k in 4:
+				var h := 20.0 + 34.0 * k
+				var rr := (34.0 + 14.0 * k) * (0.6 + 0.4 * ease_out(clampf(float(age) / 8.0, 0.0, 1.0)))
+				solid_loop(pf - Vector2(0, h), rr, rr * ArenaView.Y_SCALE, 0.0, 9.0, Color(style().bone if k % 2 == 0 else colors[1], 1.0), al * fade * 0.95)
+			impact(chest(pf), pf, FLASH_R * 1.5, colors, al, clampf(float(age) / 24.0, 0.0, 1.0), 7)
 
 
 ## The great eye over the hunter's head: opens through the startup, burns while the shot flies, then closes
@@ -239,4 +262,4 @@ func _floor(run: Dictionary, al: float) -> void:
 func _leaf(c: Vector2, turn: float, colors: Array, al: float) -> void:
 	var d := Vector2.from_angle(turn)
 	var s := d.orthogonal()
-	thick(PackedVector2Array([c - d * 16.0, c + s * 8.0, c + d * 16.0, c - s * 8.0]), side_vec(LEAF_DEPTH), Color(colors[0], al), 1.0, 1.5)
+	thick(PackedVector2Array([c - d * 26.0, c + s * 12.0, c + d * 26.0, c - s * 12.0]), side_vec(LEAF_DEPTH), Color(colors[0], al), 1.0, 1.5)

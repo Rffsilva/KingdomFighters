@@ -17,7 +17,7 @@ const FLING_TICKS := 6
 const FLING_LENGTH := 90.0
 ## Blade Dancer: knives in the whirl, its radius, its turn a tick; how far the path winds; steps.
 const WHIRL_KNIVES := 4
-const WHIRL_RADIUS := 78.0
+const WHIRL_RADIUS := 128.0
 ## The whirl turns at the hunter's waist so heads and bars stay clear.
 const WAIST_LIFT := 30.0
 const WHIRL_TURN := 0.4
@@ -32,6 +32,13 @@ const SHADE_RISE := 14
 const STREAK_WIDTH := 50.0
 const PIT_DEPTH := 5.0
 const TENDRIL_W := 18.0
+const SELVES := 4
+const SELF_RADIUS := 105.0
+const SELF_H := 108.0
+const SELF_TINT := 0.3
+const SELF_TURN := 0.09
+const SELF_SLASH := 12.0
+const SELF_FADE := 50.0
 
 
 func after_ticks() -> int:
@@ -116,19 +123,18 @@ func draw_air(run: Dictionary, al: float) -> void:
 					var at_pt := ground(me, Vector2.from_angle(ang) * WHIRL_RADIUS) - waist
 					var tangent := ground(Vector2.ZERO, Vector2.from_angle(ang + PI * 0.5)).normalized()
 					drop_shadow(at_pt + waist, waist.y, 12.0, al)
-					knife(at_pt, tangent, FLING_LENGTH * 0.65 * orbit_scale(ang), colors, al, true)
-				for n in 3:
-					var a0 := spin * 0.8 + TAU * n / 3.0
-					var p0 := ground(me, Vector2.from_angle(a0) * WHIRL_RADIUS) - waist
-					var p1 := ground(me, Vector2.from_angle(a0 + 1.7) * WHIRL_RADIUS) - waist
-					cut_crescent(p0, p1, 18.0, Color(colors[n % 2], 1.0), 0.9 * al)
-				solid_loop(me - waist, WHIRL_RADIUS, WHIRL_RADIUS * ArenaView.Y_SCALE, 0.0, 6.0, Color(colors[1], 1.0), 0.6 * al)
+					knife(at_pt, tangent, FLING_LENGTH * 0.5 * orbit_scale(ang), colors, al, true)
+				# One bright trail winds behind the dancer; the ring is a thin hoop well clear of the body.
+				var back := -d
+				bold_trail(me - Vector2(0, WAIST_LIFT) + back * 30.0, back, 240.0, 26.0, colors, 0.7 * al)
+				solid_loop(me - waist, WHIRL_RADIUS, WHIRL_RADIUS * ArenaView.Y_SCALE, 0.0, 4.0, Color(colors[1], 1.0), 0.5 * al)
 		&"pools":
 			_leaps(run, path, colors, al, at)
 
 
 ## Shadow Dance: arcs from pool to pool and the shadow selves rising from the pools.
 func _leaps(run: Dictionary, path: Array, colors: Array, al: float, at: int) -> void:
+	_circle_selves(run, colors, al, at)
 	var pools := shots(run)
 	var spots := []
 	for p in pools:
@@ -152,6 +158,31 @@ func _leaps(run: Dictionary, path: Array, colors: Array, al: float, at: int) -> 
 			# A bold slash across the prey's side as the shadow self lands.
 			var prey_c := chest(prey_feet(run))
 			cut_crescent(prey_c - Vector2(70.0 - 40.0 * (k % 2), 40.0), prey_c + Vector2(70.0, 30.0 * (1 + k % 2)), 26.0, Color(colors[k % 2], 1.0), al * (1.0 - float(age) / 20.0))
+
+
+## Dark selves of the hunter circling the prey, each with a bright purple slash across it.
+func _circle_selves(run: Dictionary, colors: Array, al: float, at: int) -> void:
+	var fade := 1.0
+	if ended(run):
+		fade = 1.0 - clampf(float(since_end(run)) / SELF_FADE, 0.0, 1.0)
+	elif int(run.hit_tick) < 0 and shots(run).is_empty():
+		return
+	if fade <= 0.01:
+		return
+	var prey := prey_feet(run)
+	var order := []
+	for n in SELVES:
+		var ang := TAU * n / SELVES + float(at) * SELF_TURN
+		order.append([ground(prey, Vector2.from_angle(ang) * SELF_RADIUS), ang])
+	order.sort_custom(func(x, y) -> bool: return x[0].y < y[0].y)
+	var c := chest(prey)
+	for o in order:
+		var foot: Vector2 = o[0]
+		cast(foot, SELF_H * 0.2, SELF_H, al * fade)
+		figure(foot, SELF_H, Color(style().void_color.lerp(Color(colors[0], 1.0), SELF_TINT), 0.97 * al * fade), Color(lit_tone(Color(colors[1], 1.0)), al * fade), signf(c.x - foot.x) * 0.7)
+		var mid := foot - Vector2(0, SELF_H * 0.5)
+		var dv := (c - mid)
+		cut_crescent(mid, c - dv * 0.1, SELF_SLASH, Color(colors[int(o[1] * 10.0) % 2], 1.0), al * fade * 0.9)
 
 
 func _floor(run: Dictionary, al: float) -> void:

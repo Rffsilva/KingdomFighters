@@ -7,24 +7,29 @@ extends HuntStage
 ## and falling things in the air over a floor point with a shadow.
 
 const LOOK := &"hunt_sp_trap"
-const AFTER_TICKS := 40
+const AFTER_TICKS := 100
+## The zone the view keeps where the sim spawns none (its planted projectile is gone at once): ticks it stays, ticks it fades,
+## and how far ahead of the caster it lies with no prey.
+const ZONE_LIFE := 96
+const ZONE_FADE := 24
+const ZONE_AHEAD := 150.0
 const MAX_PIECES := 14
 const WISPS := 4
 const CRYSTALS := 7
-const CRYSTAL_H := 46.0
+const CRYSTAL_H := 74.0
 const WIRE_W := 5.0
-const CALTROP_RING := 6
-const CALTROP_REACH := 52.0
+const CALTROP_RING := 7
+const CALTROP_REACH := 70.0
 const WIRE_RADIUS := 46.0
 const LAND_TICKS := 14
-const CALTROP := 24.0
+const CALTROP := 40.0
 const JAW_RADIUS := 42.0
 const TEETH := 6
 const BUBBLES := 6
 const POST_HEIGHT := 52.0
 const CLOUD_PUFFS := 7
 const CLOUD_RADIUS := 50.0
-const SIGIL_RADIUS := 78.0
+const SIGIL_RADIUS := 88.0
 const FALL_HEIGHT := 150.0
 const FALL_TICKS := 16
 const FALL_LENGTH := 150.0
@@ -48,15 +53,35 @@ func after_ticks() -> int:
 
 
 ## The rain zones the view keeps: {at (screen), born (tick)} for every sim volley seen, so the arrows stay after it.
+## The zone's pieces: [{at (screen floor point), age (ticks)}], the sim's live projectiles or, with none, the one the
+## view keeps at the prey's feet (or ahead of the caster) from the first hit or the active frames on.
+func _pieces(run: Dictionary) -> Array:
+	var out := []
+	for p in shots(run):
+		out.append({"at": to_screen((p as ProjectileState).pos), "age": age_of(p as ProjectileState)})
+	if not out.is_empty():
+		return out
+	if not run.has("zone"):
+		if int(run.hit_tick) >= 0:
+			run["zone"] = {"at": to_screen(run.hit_pos), "born": int(run.hit_tick)}
+		elif not ended(run) and since_active(run) >= 0:
+			run["zone"] = {"at": prey_feet(run) if int(run.target) >= 0 else ahead(run, ZONE_AHEAD), "born": v.sim.tick}
+	if run.has("zone"):
+		var z: Dictionary = run["zone"]
+		var age: int = v.sim.tick - int(z.born)
+		if age >= 0 and age <= ZONE_LIFE:
+			out.append({"at": z.at, "age": age, "fade": clampf(float(ZONE_LIFE - age) / ZONE_FADE, 0.0, 1.0)})
+	return out
+
+
 func _zones(run: Dictionary) -> Array:
 	if not run.has("zones"):
 		run["zones"] = {}
 	var zs: Dictionary = run["zones"]
-	for p in shots(run):
-		var ps := p as ProjectileState
-		var born := v.sim.tick - age_of(ps)
+	for p in _pieces(run):
+		var born: int = v.sim.tick - int(p.age)
 		if not zs.has(born):
-			zs[born] = {"at": to_screen(ps.pos), "born": born}
+			zs[born] = {"at": p.at, "born": born}
 	return zs.values()
 
 
@@ -109,30 +134,39 @@ func _rain_air(run: Dictionary, al: float) -> void:
 
 
 func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) -> void:
+	_floor(run, al)
+
+
+## The floor marks go on after the cast is over, for as long as the zone's projectiles live.
+func draw_after_floor(run: Dictionary, al: float) -> void:
+	_floor(run, al)
+
+
+func _floor(run: Dictionary, al_in: float) -> void:
 	var colors: Array = run.colors
 	var kind_of := kind(run)
 	if kind_of == &"fall":
-		_rain_floor(run, al)
+		_rain_floor(run, al_in)
 		return
 	var n := 0
-	for p in shots(run):
+	for p in _pieces(run):
 		if n >= count(MAX_PIECES):
 			break
-		var at := to_screen((p as ProjectileState).pos)
+		var at: Vector2 = p.at
+		var al: float = al_in * float(p.get("fade", 1.0))
 		n += 1
 		match kind_of:
 			&"sigil":
-				var spin := age_of(p as ProjectileState) * 0.03
-				floor_plate(at, SIGIL_RADIUS * 1.12, SIGIL_RADIUS * 1.12 * ArenaView.Y_SCALE, PLATE_H, Color(colors[1], 1.0).lerp(style().ink, 0.45), 0.8 * al)
-				snowflake(at, SIGIL_RADIUS, spin, colors, 0.85 * al, ArenaView.Y_SCALE, 3.0)
-				solid_ring(at, SIGIL_RADIUS * 1.15, RING_W, Color(colors[0], 1.0), 0.9 * al)
-				light_pool(at, SIGIL_RADIUS * 1.4, Color(colors[0], 1.0), al)
+				var spin := int(p.age) * 0.03
+				floor_plate(at, SIGIL_RADIUS * 1.12, SIGIL_RADIUS * 1.12 * ArenaView.Y_SCALE, PLATE_H, Color(colors[1], 1.0).lerp(style().ink, 0.25), 0.9 * al)
+				floor_zone(at, SIGIL_RADIUS * 1.15, colors, al)
+				snowflake(at, SIGIL_RADIUS, spin, colors, al, ArenaView.Y_SCALE, 6.0)
 				for ci in CRYSTALS:
 					var ca := TAU * ci / CRYSTALS + 0.4
 					var foot := ground(at, Vector2.from_angle(ca) * SIGIL_RADIUS * 0.85)
-					var rise := clampf(float(age_of(p as ProjectileState)) / 20.0, 0.1, 1.0)
+					var rise := clampf(float(int(p.age)) / 20.0, 0.1, 1.0)
 					cast(foot, 6.0, CRYSTAL_H * rise, al)
-					solid_spike(foot, CRYSTAL_H * rise * (0.7 + 0.5 * noise(ci, 8)), 14.0, Color(colors[1], 0.95 * al), 1.0, 0.0)
+					solid_spike(foot, CRYSTAL_H * rise * (0.7 + 0.5 * noise(ci, 8)), 22.0, Color(colors[1], al), 1.0, 0.0)
 			&"jaws":
 				floor_pit(at, JAW_RADIUS, JAW_RADIUS * ArenaView.Y_SCALE, 4.0, Color(colors[1], 1.0), al)
 				solid_ring(at, JAW_RADIUS, RING_W, Color(colors[1], 1.0), 0.8 * al)
@@ -150,7 +184,7 @@ func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) ->
 			&"cloud":
 				light_pool(at, CLOUD_RADIUS * 1.5, Color(colors[0], 1.0), 0.9 * al)
 			&"caltrops":
-				light_pool(at, CALTROP * 1.6, Color(colors[0], 1.0), 0.7 * al)
+				floor_zone(at, CALTROP_REACH * 1.2, colors, al * clampf(float(int(p.age)) / 8.0 + 0.3, 0.0, 1.0))
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -161,13 +195,14 @@ func draw_air(run: Dictionary, al: float) -> void:
 		return
 	var n := 0
 	var posts := []
-	for p in shots(run):
+	var al_in := al
+	for p in _pieces(run):
 		if n >= count(MAX_PIECES):
 			break
 		n += 1
-		var ps := p as ProjectileState
-		var at := to_screen(ps.pos)
-		var age := age_of(ps)
+		var at: Vector2 = p.at
+		var age: int = p.age
+		al = al_in * float(p.get("fade", 1.0))
 		match kind_of:
 			&"caltrops":
 				var ring_pts := []
@@ -177,8 +212,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 				for cp: Vector2 in ring_pts:
 					cast(cp, CALTROP * 0.5, CALTROP, al)
 					for k in 3:
-						solid_spike(cp, CALTROP, 9.0, Color(style().arrowhead, al), 1.0, (k - 1) * CALTROP_LEAN * CALTROP)
-					solid_ball(cp - Vector2(0, CALTROP * 0.9), 5.0, Color(colors[0], al), 1.0, false)
+						solid_spike(cp, CALTROP, 14.0, Color(lit_tone(style().arrowhead), al), 1.0, (k - 1) * CALTROP_LEAN * CALTROP)
+					solid_ball(cp - Vector2(0, CALTROP * 0.9), 8.0, Color(colors[0], al), 1.0, false)
 			&"jaws":
 				cloud(at - Vector2(0, 18.0), at, JAW_RADIUS * 0.9, Color(colors[0], 1.0), 0.7 * al, n, 5)
 				for b in BUBBLES:
