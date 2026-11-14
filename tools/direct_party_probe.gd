@@ -146,8 +146,8 @@ func _report() -> String:
 		for id in _link.mesh.peers():
 			if _link.mesh.healthy(id):
 				healthy += 1
-	return "tick %d frame %d desync %d rollbacks %d resimulated %d packets %d straight %d links healthy %d" % [
-		_play_ticks, s.frame, s.desync_frame, s.rollbacks, s.frames_resimulated, _all, _direct, healthy]
+	return "tick %d frame %d desync %d rollbacks %d resimulated %d evened %d packets %d straight %d links healthy %d" % [
+		_play_ticks, s.frame, s.desync_frame, s.rollbacks, s.frames_resimulated, s.evened, _all, _direct, healthy]
 
 
 func _finish(text: String) -> void:
