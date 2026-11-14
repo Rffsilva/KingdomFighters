@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"archmage_helm"
-display_name = "Archmage's Starred Hat"
+display_name = "Archmage's Turban"
 slot = 0
 rarity = 0
 armor_type = 2

@@ -116,7 +116,7 @@ ARCHETYPES = {
         "sets": [
             _set_names("apprentice", "Apprentice's", "Hat", "Mitts", "Robe", "Trousers"),
             ("arcane", None),
-            _set_names("archmage", "Archmage's", "Starred Hat", "Gloves", "Robe", "Leggings"),
+            _set_names("archmage", "Archmage's", "Turban", "Gloves", "Robe", "Leggings"),
             _set_names("starweaver", "Starweaver", "Cowl", "Gloves", "Robe", "Leggings"),
         ],
     },
@@ -233,7 +233,7 @@ ARCHETYPES = {
             _set_names("grove_tender", "Grove Tender's", "Circlet", "Gloves", "Tunic", "Leggings"),
             ("barkhide", None),
             _set_names("thornwarden", "Thornwarden", "Wolf Hood", "Gloves", "Hauberk", "Leggings"),
-            _set_names("worldroot", "Worldroot", "Antlers", "Gloves", "Hauberk", "Leggings"),
+            _set_names("worldroot", "Worldroot", "Crown", "Gloves", "Hauberk", "Leggings"),
         ],
     },
     "assassin": {

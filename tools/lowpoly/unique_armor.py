@@ -62,6 +62,9 @@ def retone(m, ramp, glow=None, drop=()):
 def _base(folder):
     """The model function of an archetype piece by its art folder (armor.SETS)."""
     import armor
+    import tier_armor
+    if folder.endswith("_legacy"):      # a look kept only for the uniques built on it (tier_armor.py)
+        return getattr(tier_armor, folder)
     for slots in armor.SETS.values():
         for f, fn in slots.values():
             if f == folder:
@@ -356,7 +359,7 @@ SUN = "#fff4d0"
 def skyfathers_crown():
     """Aurelion's crown: the druid's circlet without its antlers, in sun gold, rising into a fan of golden feathers
     like spread wings, a sun stone at the brow."""
-    m = retone(_base("worldroot_helm")(), AURELION, glow=SUN, drop=("#e6dcc0", "#f0a8c8", "#fde0ee"))
+    m = retone(_base("worldroot_antlers_legacy")(), AURELION, glow=SUN, drop=("#e6dcc0", "#f0a8c8", "#fde0ee"))
     for k in range(9):
         a = -88 + k * 22
         base = at_skull(a, 5.6, 2.4)
@@ -562,7 +565,7 @@ PIPE = "#b9923c"
 def choirmasters_mantle():
     """The Hollow Choir's mantle: the wizard's hat as a tall choir hood in pale cloth over violet, a row of organ
     pipes rising from the back of the head."""
-    m = retone(_base("archmage_helm")(), CHOIR)
+    m = retone(_base("archmage_hat_legacy")(), CHOIR)
     for k, (x, h) in enumerate(((-6.0, 7.0), (-3.0, 10.0), (0.0, 13.0), (3.0, 10.0), (6.0, 7.0))):
         b = at_skull(180 - x * 6, 7.0, 2.0)
         m += column([(b[2], 1.3, 1.3, b[0], b[1] - 1.2), (b[2] + h, 1.3, 1.3, b[0], b[1] - 1.2)], 6, PIPE)
@@ -608,7 +611,7 @@ INK = "#6fd6ff"
 def cartographers_inked_vestments():
     """The Bone Cartographer's vestments: the druid's hauberk in ink black, a compass rose glowing on the chest and
     a rolled map slung across the back."""
-    m = retone(_base("worldroot_chest")(), CARTOGRAPHER)
+    m = retone(_base("worldroot_hauberk_legacy")(), CARTOGRAPHER)
     c = front(42.0, 3.2)
     for a in (0, 90):
         m += lit_(box(c, (9.0, 0.6, 1.0), INK).rot("y", a, about=c))
@@ -731,7 +734,7 @@ def mossback_bark_greaves(frame):
         moss = sphere(k, (4.2, 2.6, 3.4), 7, 4, MOSS).jitter(0.5, 7 + side)
         moss += sphere((k[0] - side * 1.0, k[1] + 1.4, k[2] + 1.0), (2.2, 1.4, 1.8), 5, 3, MOSS_LIGHT).jitter(0.3, 9)
         return None, moss, None
-    return pants_of(frame, "worldroot_pants", MOSSBACK, per_leg)
+    return pants_of(frame, "worldroot_leggings_legacy", MOSSBACK, per_leg)
 
 
 BOULDERCHIN = ["#3a3a38", "#4c4c4a", "#7a7a76", "#a8a8a0"]
