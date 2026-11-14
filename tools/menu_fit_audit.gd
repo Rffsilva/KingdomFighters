@@ -16,6 +16,12 @@ var _shots := ""
 ## ignores the mouse), so no control is left to the pad and keys alone.
 var _mouse := false
 var _hovered := 0
+## "text" on the command line: also counts the words each screen shows at once
+## (labels, buttons, readers) and prints WORDS per screen and LONG for each
+## text over 12 words (`text=<n>` for another limit), to find the cluttered screens without opening pictures.
+var _text := false
+## Words a text may hold before it is printed; "text=0" prints every text.
+var _long_words := 12
 
 
 func _init() -> void:
@@ -115,9 +121,39 @@ func _scan(label: String, node: Node) -> void:
 			print("TOOBIG [%s] panel %dx%d" % [label, pr.size.x, pr.size.y])
 	if _mouse:
 		await _hover_all(label, node)
+	if _text:
+		_count_words(label, node)
 	if _shots != "":
 		get_root().get_texture().get_image().save_png("%s/%s.png" % [_shots, label])
 	print("checked ", label)
+
+
+func _count_words(label: String, node: Node) -> void:
+	var view := Rect2(Vector2.ZERO, Vector2(1280, 720))
+	var total := 0
+	var texts := 0
+	var long: Array[String] = []
+	for c in node.find_children("*", "Control", true, false):
+		if not (c is Label or c is BaseButton or c is RichTextLabel) or not c.is_visible_in_tree():
+			continue
+		var r: Rect2 = c.get_global_transform() * Rect2(Vector2.ZERO, c.size)
+		var seen := view.intersects(r)
+		var p: Node = c.get_parent()
+		while p and seen:
+			if p is ScrollContainer:
+				seen = (p.get_global_transform() * Rect2(Vector2.ZERO, p.size)).intersects(r)
+			p = p.get_parent()
+		var t := str(c.get_parsed_text() if c is RichTextLabel else c.get("text")).strip_edges()
+		if not seen or t == "":
+			continue
+		var words := t.split(" ", false).size()
+		total += words
+		texts += 1
+		if words > _long_words:
+			long.append("LONG [%s] %d words %s: %s" % [label, words, c.get_class(), t.replace("\n", " / ").left(220)])
+	print("WORDS [%s] %d words in %d texts" % [label, total, texts])
+	for line in long:
+		print(line)
 
 
 func _hover_all(label: String, node: Node) -> void:
@@ -532,6 +568,10 @@ func run() -> void:
 			_shots = a.substr(6)
 		elif a == "mouse":
 			_mouse = true
+		elif a == "text" or a.begins_with("text="):
+			_text = true
+			if a.begins_with("text="):
+				_long_words = int(a.substr(5))
 		else:
 			names.append(a)
 	if names.is_empty():

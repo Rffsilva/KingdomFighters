@@ -348,7 +348,7 @@ func _sign_in_page() -> void:
 	if _access != "":
 		_label("You have been given access to the test. Create your account to play.")
 	else:
-		_label("Kingdoms live on the game server. Sign in with your email and password. The game is in a private test: a new account needs an access link from the game's owner.")
+		_label("Private test: a new account needs an access link from the game's owner.")
 	_field("email", "Email", false, _email).text_submitted.connect(func(_t): _fields.password.grab_focus())
 	_field("password", "Password", true).text_submitted.connect(func(_t): _sign_in())
 	_button("Sign in", _sign_in)
@@ -387,7 +387,7 @@ func _show_register() -> void:
 	_fields.clear()
 	_clear("Create an account")
 	if _access == "":
-		_label("A new account needs an access link from the game's owner. Open the link they gave you.")
+		_label("Open the access link the game's owner gave you.")
 		_button(UiTheme.back_text(), _show_sign_in)
 		_focus_first()
 		return
@@ -443,7 +443,7 @@ func _show_forgot() -> void:
 	page = Page.FORGOT
 	_fields.clear()
 	_clear("Forgot my password")
-	_label("Type your email, then ask for a code by mail, or use the recovery key you saved when you made the account.")
+	_label("Ask for a code by mail, or use your recovery key.")
 	_field("email", "Email", false, _email)
 	_button("Email me a reset code", _forgot)
 	_button("I have a code from the mail", func():
@@ -650,7 +650,7 @@ func _show_delete() -> void:
 	page = Page.DELETE
 	_fields.clear()
 	_clear("Delete my account")
-	_label("This removes your account, your characters and your Armory from the server for good. Pieces you put in a Kingdom's bank stay there. You leave every Kingdom. You can't undo it.")
+	_label("Your account, characters and Armory are gone for good. Pieces in a Kingdom's bank stay there.")
 	_field("password", "Your password", true)
 	var sure := _deleting
 	_button("Press again to delete everything" if sure else "Delete my account", _delete_account)

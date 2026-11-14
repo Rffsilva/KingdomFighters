@@ -70,7 +70,7 @@
 			"id": "meet_helper",
 			"chapter": "welcome",
 			"title": "Meet the Helper",
-			"text": "The Helper, west of where you arrive and just below the keep wall, teaches the fighting, walks you through the Kingdom and hands out side quests. Go and say hello.",
+			"text": "The Helper teaches the fighting, shows you the Kingdom and hands out side quests. Go and say hello.",
 			"hint": "The Helper, west of where you arrive, below the keep wall.",
 			"goal": "flag",
 			"key": "met_helper",
