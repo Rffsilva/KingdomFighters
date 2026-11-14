@@ -257,12 +257,6 @@ func _lance(c: Vector2, dir: Vector2, colors: Array, al: float) -> void:
 func _decree(run: Dictionary, c: Vector2, dir: Vector2, colors: Array, al: float) -> void:
 	var st := style()
 	wash(c, DECREE_R * 1.5, Color(colors[1], 0.12 * al))
-	laurel(c, DECREE_R, PI * 0.1, PI * 0.9, 8, colors, al, 1.0)
-	laurel(c, DECREE_R, PI * 1.1, PI * 1.9, 8, colors, al, 1.0)
-	var paper := lit_tone(st.bone)
-	var w := DECREE_R * 0.8
-	var pts := PackedVector2Array([c + Vector2(-w, -22), c + Vector2(w, -22), c + Vector2(w, 22), c + Vector2(-w, 22)])
-	thick(pts, side_vec(8.0), paper, al, INK)
-	solid_ball(c + Vector2(-w, 0), 14.0, paper, al)
-	solid_ball(c + Vector2(w, 0), 14.0, paper, al)
-	solid_ball(c, 16.0, st.health, al)
+	laurel(c, DECREE_R, PI * 0.05, PI * 0.95, 9, colors, al, 1.0)
+	laurel(c, DECREE_R, PI * 1.05, PI * 1.95, 9, colors, al, 1.0)
+	solid_ball(c, 14.0, st.health, al)
