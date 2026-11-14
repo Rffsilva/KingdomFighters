@@ -271,6 +271,9 @@ var map_yard := Rect2i()
 ## Host (the game server): begins the Kingdom's attack on a territory and builds its kit, `(requester id, territory) ->
 ## {"ok", "kit", "threat"} or {"ok": false, "error"}` (RealmState.can_attack's reasons). Unset: no attacks here.
 var attack_kit := Callable()
+## Host (the game server): begins the played defence of the Kingdom's raid in the air and builds its kit, `(requester id)
+## -> {"ok", "kit", "threat"} or {"ok": false, "error"}` (no_raid). Unset: no defences here.
+var defence_kit := Callable()
 ## The players who are down a dungeon now, by player id.
 var delving := {}
 ## Host: the room's positions come from a sim (ServerCourtyard), which sets
@@ -520,6 +523,19 @@ func request_attack(territory: int) -> void:
 		_start_descent(0, setup)
 	elif my_id >= 0:
 		transport.send("", "ctl", "S|%d|0|1|0|0|%d" % [BattleGame.SIEGE_KIND, territory])
+
+
+## This player asks the map table to ride out with whoever stands at it and play the defence of the raid in the air
+## (docs/design/realm.md, step 2). The 8th field of the siege request is 1; older hosts read a plain defence.
+func request_defence() -> void:
+	if _over:
+		return
+	var setup := {"theme": BattleGame.SIEGE_KIND, "level": 0, "monster_level": 1, "mode": 0, "daily": false, "weekly": false,
+		"defend": true}
+	if is_host:
+		_start_descent(0, setup)
+	elif my_id >= 0:
+		transport.send("", "ctl", "S|%d|0|1|0|0|-1|1" % BattleGame.SIEGE_KIND)
 
 
 ## This player asks to join run `run` (one of `runs`) in progress.
@@ -882,6 +898,8 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 				"mode": int(f[4]), "daily": f[5] == "1", "weekly": f[5] == "2"}
 			if f.size() >= 7 and int(f[6]) >= 0:
 				asked["territory"] = int(f[6])
+			if f.size() >= 8 and int(f[7]) == 1:
+				asked["defend"] = true
 			_start_descent(id, asked)
 	elif channel == "ctl" and text.begins_with("I|"):
 		_join_run(id, int(text.substr(2)))
@@ -1328,6 +1346,14 @@ static func is_attack_setup(setup: Dictionary) -> bool:
 	return is_siege_setup(setup) and int(setup.get("territory", -1)) >= 0
 
 
+const DEFENCE_REFUSALS := {"no_raid": "No raid is in the air, or it has landed."}
+
+
+## Whether a siege's setup is the defence of a raid on the realm map (its `defend` is set).
+static func is_defence_setup(setup: Dictionary) -> bool:
+	return is_siege_setup(setup) and bool(setup.get("defend", false)) and int(setup.get("territory", -1)) < 0
+
+
 ## Why an attack on the realm map was refused, by RealmState.can_attack's reason.
 const ATTACK_REFUSALS := {"own": "That land is yours already.", "attacking": "A fight is on already.",
 	"not_adjacent": "Too far: take land beside yours.", "limit": "Land limit reached: raise the Keep."}
@@ -1360,7 +1386,7 @@ func _start_descent(requester: int, setup: Dictionary) -> void:
 		var arena := is_survivor_setup(setup)
 		var world := is_world_setup(setup)
 		var siege := is_siege_setup(setup)
-		var attack := is_attack_setup(setup)
+		var attack := is_attack_setup(setup) or is_defence_setup(setup)
 		var yard: Rect2i = map_yard if attack else (siege_yard if siege else (world_yard if world else (arena_yard if arena else hall)))
 		for id in everyone:
 			if not delving.has(id) and _stands_in(id, yard, PLACE_HALL if attack else PLACE_COURTYARD):
@@ -1384,6 +1410,14 @@ func _start_descent(requester: int, setup: Dictionary) -> void:
 			setup.monster_level = int(made.threat)
 		else:
 			refusal = ATTACK_REFUSALS.get(str(made.get("error", "")), "The Marshal cannot march now.")
+	if refusal == "" and is_defence_setup(setup):
+		# The raid in the air is locked only now, when the party is known to be fit to ride out.
+		var held: Dictionary = defence_kit.call(requester)
+		if held.get("ok", false):
+			_kit = held.kit
+			setup.monster_level = int(held.threat)
+		else:
+			refusal = DEFENCE_REFUSALS.get(str(held.get("error", "")), "The Marshal cannot ride out now.")
 	if refusal != "":
 		if requester == 0:
 			descent_refused.emit(refusal)
@@ -1435,6 +1469,18 @@ func _name_of(id: int) -> String:
 
 ## Why the descent can't start, or "".
 func _refusal(requester: int, setup: Dictionary) -> String:
+	if is_defence_setup(setup):
+		if delving.has(requester):
+			return "You are out already."
+		if not _stands_in(requester, map_yard, PLACE_HALL):
+			return "Stand at the map table to ride out."
+		if setup.level != 0:
+			return "The Marshal doesn't know that march."
+		if not defence_kit.is_valid():
+			return "The map table rides out only with the Kingdom's server."
+		if _runs.values().any(func(r): return is_siege_setup(r.setup)):
+			return "A siege is under way already: the Kingdom has one army."
+		return ""
 	if is_attack_setup(setup):
 		if delving.has(requester):
 			return "You are out already."
