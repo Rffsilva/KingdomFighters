@@ -25,6 +25,8 @@ const SMOKE_PUFFS := 9
 const EMBER_POOL := 22.0
 const EMBER_R := 7.0
 const WISP_LINE_H := 64.0
+const WISP_W := 6.0
+const WISP_INK_W := 10.0
 const FEATHER_FAN := 3
 const FAN_STEP := 0.075
 const FAN_LEN := 74.0
@@ -119,7 +121,13 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 				var u := (n + 0.5) / SMOKE_PUFFS
 				var at := _along(run, u)
 				var age := 1.0 - u
+				var curl := Vector2(sin(tick() * 0.08 + n * 1.3) * 5.0, 0.0)
+				var lift := Vector2(0, -SMOKE_LIFT * (1.0 - u) - 6.0) + curl
+				var puff := Color(Color(colors[1]).lerp(Color(0.66, 0.64, 0.62), SMOKE_GREY), 1.0)
+				var rad := SMOKE_R * (0.55 + 0.9 * (1.0 - u))
 				stand(at, func():
+					# The thick shaded puff of smoke first, then the ember and its wisp over it.
+					solid_ball(at + lift, rad, puff, a * (SMOKE_ALPHA_MIN + SMOKE_ALPHA_GAIN * u))
 					light_pool(at, EMBER_POOL, colors[0], a * (1.0 - age * 0.5))
 					v._facet(at, EMBER_R, Color(colors[0].lightened(0.2), 0.95 * a))
 					v._facet(at - Vector2(0, 1), EMBER_R * 0.5, Color(colors[1], a))
@@ -168,8 +176,8 @@ func _wisp_line(base: Vector2, h: float, seed: int, colors: Array, al: float) ->
 		var t := n / 7.0
 		pts.append(base - Vector2(0, h * t) + Vector2(sin(tick() * 0.07 + seed * 1.3 + t * 5.0) * 7.0 * t, 0.0))
 	var smoke := Color(colors[1]).lerp(Color(0.84, 0.82, 0.8), SMOKE_GREY)
-	v.draw_polyline(pts, Color(style().ink, 0.35 * al), 6.0)
-	v.draw_polyline(pts, Color(smoke, 0.9 * al), 3.5)
+	v.draw_polyline(pts, Color(style().ink, 0.35 * al), WISP_INK_W)
+	v.draw_polyline(pts, Color(smoke, 0.95 * al), WISP_W)
 
 
 func sky_layer(run: Dictionary, al: float) -> void:
