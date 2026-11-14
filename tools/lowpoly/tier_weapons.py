@@ -702,20 +702,27 @@ def chipped_hatchet():
     return m
 
 
+POLISHED = "#cdd5e0"
+SHAFT_WARM = "#4a3428"
+
+
 def myrmidon_axe():
-    """A black bronze crescent axe: horns above and below, a serrated back."""
+    """A crescent axe in polished steel: a crimson-painted cheek, bronze langets, collar and butt cap; horns above and below."""
     L = 62
-    m = shaft(1, -L, 2.4, "#2a2420")
-    m += bands([-3, -7], 3.0, BLACK_BRONZE, 3)
+    m = shaft(1, -L, 2.4, SHAFT_WARM)
+    m += bands([-3, -7], 3.0, BRONZE, 3)
+    m += tube([(0, 0, 2), (0, 0, -2.5)], [3.4, 3.4], 6, BRONZE)
     hz_ = -L + 18
-    m += box((0, 0, hz_), (8, 6, 14), BLACK_BRONZE)
+    m += box((0, 0, hz_), (8, 6, 14), BRONZE)
+    for sx in (-1, 1):
+        m += box((sx * 2.8, 0, hz_ + 20), (1.2, 4.0, 14), BRONZE)
     m += blade([(3, hz_ + 9), (9, hz_ + 14), (17, hz_ + 20), (13, hz_ + 8), (15, hz_ + 1), (13, hz_ - 8), (17, hz_ - 20),
-                (9, hz_ - 14), (3, hz_ - 9)], 3.0, DARK_STEEL, inset=0.4)
-    m += blade([(16, hz_ + 19), (13.4, hz_ + 8), (15.2, hz_ + 1), (13.4, hz_ - 8), (16, hz_ - 19), (17.6, hz_ + 1)], 3.1,
-               CRIMSON, inset=0.15)
+                (9, hz_ - 14), (3, hz_ - 9)], 3.0, POLISHED, inset=0.4)
+    m += blade([(4.5, hz_ + 8), (9, hz_ + 12), (12, hz_ + 7), (12.5, hz_ + 1), (12, hz_ - 7), (9, hz_ - 12), (4.5, hz_ - 8)], 3.5,
+               CRIMSON, inset=0.2)
     for k in range(4):
         z = hz_ + 6 - k * 4.4
-        m += cone((-3, 0, z), (-10, 0, z - 1.5), 1.5, 3, DARK_STEEL)
+        m += cone((-3, 0, z), (-10, 0, z - 1.5), 1.5, 3, POLISHED)
     return m
 
 
@@ -751,18 +758,21 @@ def pit_halberd():
 
 
 def myrmidon_halberd():
-    """A black bronze glaive: one wide serrated blade sweeping into a hook."""
+    """A glaive in polished steel: one wide blade with a crimson-painted cheek, bronze langets, collar and butt cap."""
     L = 124
-    m = shaft(1, -L + 14, 2.4, "#2a2420")
-    m += bands([-8, -30], 3.0, BLACK_BRONZE, 3)
+    m = shaft(1, -L + 14, 2.4, SHAFT_WARM)
+    m += bands([-8, -30], 3.0, BRONZE, 3)
+    m += tube([(0, 0, 2), (0, 0, -2.5)], [3.4, 3.4], 6, BRONZE)
     hz_ = -L + 36
-    m += box((0, 0, hz_), (6, 5.5, 12), BLACK_BRONZE)
+    m += box((0, 0, hz_), (6, 5.5, 12), BRONZE)
+    for sx in (-1, 1):
+        m += box((sx * 2.6, 0, hz_ + 22), (1.2, 4.0, 18), BRONZE)
     m += blade([(2, hz_ + 8), (12, hz_ + 12), (18, hz_ + 4), (16, hz_ - 8), (10, hz_ - 20), (4, -L + 4), (0, -L), (-3, hz_ - 14),
-                (-3, hz_ - 2)], 3.0, DARK_STEEL, inset=0.4)
-    m += blade([(15, hz_ + 4), (13.6, hz_ - 8), (9, hz_ - 19), (12, hz_ - 8), (16.4, hz_ + 4)], 3.1, CRIMSON, inset=0.1)
+                (-3, hz_ - 2)], 3.0, POLISHED, inset=0.4)
+    m += blade([(4, hz_ + 7), (11, hz_ + 10), (15, hz_ + 3), (13, hz_ - 7), (8, hz_ - 16), (4, hz_ - 8)], 3.5, CRIMSON, inset=0.2)
     for k in range(5):
         z = hz_ + 8 - k * 6
-        m += cone((-2.5, 0, z), (-8.5, 0, z - 2), 1.3, 3, DARK_STEEL)
+        m += cone((-2.5, 0, z), (-8.5, 0, z - 2), 1.3, 3, POLISHED)
     return m
 
 
