@@ -536,7 +536,7 @@ func _pay_chest(span: Dictionary, xp: int, boss: bool, to: int) -> void:
 	var runner_mode: int = run.mode if trusting else game.runner.mode
 	var got := grant_chest(state, span.who.merged({"name": _names[span.seat]}), span.seat, {"level": run.level, "monster_level": run.monster_level,
 		"mode": runner_mode, "seed": run.seed_value, "theme": run.theme.id,
-		"boss_id": span.get("boss_id", &""), "in_time": span.get("in_time", false), "clear_ticks": int(span.get("clear_ticks", 0))}, boss, xp)
+		"kingdom": kingdom, "boss_id": span.get("boss_id", &""), "in_time": span.get("in_time", false), "clear_ticks": int(span.get("clear_ticks", 0))}, boss, xp)
 	if got.opened.is_empty():
 		# Nothing was paid (no character to pay): the chest stays unopened, it is
 		# never marked as taken.
@@ -586,10 +586,15 @@ static func grant_chest(server_state: ServerState, who: Dictionary, seat: int, s
 				int(setup.get("week", DeepRules.this_week())), int(setup.get("clear_ticks", 0)))
 		elif setup.has("theme"):
 			DungeonRewards.record_clear(v, slot, setup.theme, setup.level)
+		# The passive tree (Delver): the ranks the server keeps for this member in this Kingdom, never a device's.
+		var perks := {}
+		var code := str(setup.get("kingdom", ""))
+		if code != "" and setup.has("theme"):
+			perks = PassiveEffects.dungeon_perks(server_state.realm(code).tree_ranks(), deep.depth > 0)
 		got[0] = {"levels": levels, "deep_first": deep.first, "weekly": deep.weekly, "opened": DungeonRewards.chest(v, slot, seat, setup.level, int(setup.get("gear_level", setup.monster_level)), setup.mode,
 				setup.seed, boss, DungeonRewards.fighters_guarding(setup.get("theme", &""), setup.level),
 				StringName(setup.get("boss_id", &"")), setup.get("boss_kills", []), bool(setup.get("survivors", false)),
-				deep.depth, deep.first)})
+				deep.depth, deep.first, perks)})
 	return {"xp": got[1], "levels": got[0].get("levels", 0), "opened": got[0].get("opened", {}), "deep_first": got[0].get("deep_first", false),
 		"weekly": got[0].get("weekly", 0)}
 

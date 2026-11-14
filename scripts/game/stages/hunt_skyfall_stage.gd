@@ -36,6 +36,12 @@ const WHEEL_TURN := 0.06
 const NET_CELLS := 6
 const NET_FALL_HEIGHT := 150.0
 const NET_FALL_TICKS := 14
+## The net once the beasts have run: after this many ticks lying it settles over this many ticks to this share of its
+## alpha and this share of its rope width, so the fighters read.
+const NET_SETTLE_AT := 26
+const NET_SETTLE_TICKS := 12
+const NET_SETTLE_ALPHA := 0.4
+const NET_SETTLE_THIN := 0.45
 const RING_W := 5.0
 const MARK_DEPTH := 3.0
 const RAY_W := 0.28
@@ -131,7 +137,8 @@ func _floor(run: Dictionary, al: float) -> void:
 func _net_floor(run: Dictionary, zone: Vector2, r: float, colors: Array, al: float, t: int) -> void:
 	var u := clampf(float(t - int(run.spawn) + NET_FALL_TICKS) / NET_FALL_TICKS, 0.0, 1.0)
 	if u >= 1.0:
-		net(zone, r * 0.95, NET_CELLS, colors, al, 0.0, 0.0)
+		var settle := clampf(float(t - int(run.spawn) - NET_SETTLE_AT) / NET_SETTLE_TICKS, 0.0, 1.0)
+		net(zone, r * 0.95, NET_CELLS, colors, al * lerpf(1.0, NET_SETTLE_ALPHA, settle), 0.0, 0.0, lerpf(1.0, NET_SETTLE_THIN, settle))
 	else:
 		drop_shadow(zone, NET_FALL_HEIGHT * (1.0 - u), r * 0.9, al)
 

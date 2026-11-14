@@ -10,6 +10,8 @@ const GROUP_PATH := "res://scripts/game/stages/group_wild.gd"
 ## A stage's sizes times this by rung (3 Special, 4 Super, 5 big Super).
 const RUNG_SCALE := {3: 0.75, 4: 1.0, 5: 1.25}
 ## A contact shadow's darkness and how flat a shadow sits under an air thing.
+## The lantern emblem's frame: how much darker than iron it is drawn.
+const LANTERN_FRAME_DARK := 0.7
 const SHADOW_ALPHA := 0.38
 ## Points round an ellipse on the floor.
 const ELLIPSE_POINTS := 20
@@ -780,17 +782,20 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 		&"bear":
 			beast_head(&"bear", c, size * 0.55, s, 0.4, glow, core, al)
 		&"lantern":
-			var iron: Color = st.iron.lightened(0.2)
-			var lc := c + Vector2(0, size * 0.1)
-			solid_loop(lc + Vector2(0, -size * 0.78), size * 0.2, size * 0.08, 0.0, 3.0, iron, al)
-			for px in [-0.3, 0.3]:
-				if px < 0.0:
-					solid_pillar(lc + Vector2(px * size, -size * 0.15), size * 0.6, size * 0.1, iron, al)
-			solid_ball(lc + Vector2(0, -size * 0.15), size * 0.3, glow, al)
-			solid_ball(lc + Vector2(0, -size * 0.15), size * 0.15, core, al, false)
-			solid_pillar(lc + Vector2(size * 0.3, -size * 0.15), size * 0.6, size * 0.1, iron, al)
-			solid_box(lc + Vector2(0, size * 0.1), size * 0.7, size * 0.7, size * 0.12, iron.darkened(0.1), al)
-			solid_cone(lc + Vector2(0, -size * 0.6), size * 0.2, size * 0.8, iron, al)
+			# A lantern: a dark frame (base, four posts, cap, ring on top) round a glowing core in the Skill's colour.
+			var frame: Color = st.iron.darkened(LANTERN_FRAME_DARK)
+			var lc := c + Vector2(0, size * 0.3)
+			var post_h := size * 0.72
+			solid_ball(lc + Vector2(0, -post_h * 0.5), size * 0.62, Color(glow, 0.22), al, false)
+			solid_box(lc, size * 0.62, size * 0.5, size * 0.14, frame, al)
+			for px in [-0.12, 0.12]:
+				solid_pillar(lc + Vector2(px * size, -size * 0.05), post_h, size * 0.07, frame, al)
+			solid_ball(lc + Vector2(0, -post_h * 0.5), size * 0.3, glow, al)
+			solid_ball(lc + Vector2(0, -post_h * 0.5), size * 0.15, core.lightened(0.35), al, false)
+			for px in [-0.27, 0.27]:
+				solid_pillar(lc + Vector2(px * size, 0.0), post_h, size * 0.08, frame, al)
+			solid_cone(lc + Vector2(0, -post_h), size * 0.18, size * 0.72, frame, al)
+			solid_loop(lc + Vector2(0, -post_h - size * 0.3), size * 0.16, size * 0.06, 0.0, 3.0, frame.lightened(0.15), al)
 		&"axe":
 			var h0 := c - spin * size * 0.7
 			var h1 := c + spin * size * 0.7

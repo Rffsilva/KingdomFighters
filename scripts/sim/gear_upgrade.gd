@@ -12,6 +12,9 @@ enum Result { OK, MAXED, NO_JEWEL, NO_EXTRA, UPGRADED, FAILED, DESTROYED, NO_GOL
 
 var table: JewelTable
 var chest: AccountChest
+## The player's passive tree ranks (PassiveEffects): Steady hand, Fair premium and Salvage change the odds of the steps
+## that can fail, the insurance's price and the gold a failed try gives back. Empty changes nothing.
+var ranks: Dictionary = {}
 
 
 func _init(jewel_table: JewelTable, account: AccountChest) -> void:
@@ -37,7 +40,8 @@ func cost(piece, extras: Array[int] = []) -> Array[int]:
 
 
 func chance(piece, extras: Array[int] = []) -> int:
-	return table.chance(piece.gear_level, extras)
+	var base := table.chance(piece.gear_level, extras)
+	return mini(base + PassiveEffects.percent(ranks, &"artisan_success"), 100) if base < 100 else base
 
 
 ## The tier of `piece` (a LootItem or an owned weapon or armor piece).
@@ -47,7 +51,7 @@ static func tier_of(piece) -> int:
 
 ## The gold that insures `piece`'s next step (JewelTable.insurance_gold; 0: nothing to insure).
 func insurance_cost(piece) -> int:
-	return table.insurance_gold(piece.gear_level, tier_of(piece))
+	return PassiveEffects.less(ranks, &"artisan_insure", table.insurance_gold(piece.gear_level, tier_of(piece)))
 
 
 ## Why `piece` can't be tried with `extras` now (`insured`: with the insurance paid), or Result.OK.
@@ -84,6 +88,8 @@ func upgrade(piece, extras: Array[int], roll: int, insured := false) -> Result:
 	if roll < odds:
 		piece.gear_level += 1
 		return Result.UPGRADED
+	# Salvage: a failed try gives back a share of the gold it cost (the insurance).
+	chest.gold += premium * PassiveEffects.percent(ranks, &"artisan_salvage") / 100
 	var to := table.failed_level(piece.gear_level)
 	if to < 0 and premium > 0:
 		return Result.SAVED

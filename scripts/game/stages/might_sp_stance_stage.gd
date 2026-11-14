@@ -17,6 +17,11 @@ const ARCS := 3
 const EMBLEM := 56.0
 const SHELL_RX := 52.0
 const SHELL_H := 120.0
+## Unyielding: the fist slams down from above the head in this many ticks, from this height (px over the feet) to
+## this one, then it is gone and only the ring stays.
+const SLAM_TICKS := 3
+const SLAM_FROM := 190.0
+const SLAM_TO := 150.0
 
 
 func after_ticks() -> int:
@@ -57,7 +62,7 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 			horns(top + Vector2(0, 12), s, st.bone, fade)
 			chevrons(feet, 40.0, 4, fade, colors, 0.0, false, 9.0)
 		&"unyielding":
-			fist_front(top + Vector2(0, 6), s * 0.6, st.stone_light.lerp(colors[0], 0.3), fade)
+			_slam(run, feet, s, colors, fade)
 		&"cry":
 			_shout(run, feet, fade)
 		&"roar":
@@ -65,6 +70,15 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 
 
 ## The Crowd Pleaser's gold crown: a big laurel wreath ringing the raised weapon, a glow behind it and sparks cheering up.
+func _slam(run: Dictionary, feet: Vector2, s: float, colors: Array, fade: float) -> void:
+	var t := int(run.at) - maxi(int(run.action.startup) - 1, 0)
+	if t < 0 or t >= SLAM_TICKS:
+		return
+	var u := float(t + 1) / float(SLAM_TICKS)
+	var h := lerpf(SLAM_FROM, SLAM_TO, ease_out(u))
+	fist_front(feet - Vector2(0, h), s * 0.6, style().stone_light.lerp(colors[0], 0.3), fade * (1.0 - 0.3 * u))
+
+
 const CROWN_R := 52.0
 const CROWN_DROP := 60.0
 const CROWN_SPARKS := 7

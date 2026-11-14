@@ -144,7 +144,75 @@ func _walks(label: String, home: Control, start: Control) -> void:
 		"%s: every one of the %d items can be reached (%d are)" % [label, items.size(), reached.size()])
 
 
+## The mouse: the pointer moving onto a control focuses what the pad would land on.
+func _test_hover() -> void:
+	var box := VBoxContainer.new()
+	root.add_child(box)
+	var first := Button.new()
+	first.text = "First"
+	box.add_child(first)
+	var tile := Button.new()
+	tile.custom_minimum_size = Vector2(80, 80)
+	box.add_child(tile)
+	var icon := TextureRect.new()
+	icon.mouse_filter = Control.MOUSE_FILTER_PASS
+	icon.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tile.add_child(icon)
+	var off := Button.new()
+	off.text = "Off"
+	off.disabled = true
+	box.add_child(off)
+	var field := LineEdit.new()
+	box.add_child(field)
+	var scroll := ScrollContainer.new()
+	scroll.follow_focus = true
+	scroll.custom_minimum_size = Vector2(200, 60)
+	box.add_child(scroll)
+	var row := Button.new()
+	row.text = "Row"
+	scroll.add_child(row)
+	await process_frame
+	await process_frame
+	_check(MenuNav.hover_target(icon) == tile, "hovering a tile's picture targets the tile")
+	_check(MenuNav.hover_target(off) == null, "a disabled button takes no hover focus")
+	_check(MenuNav.hover_target(field) == null, "a text field takes focus by a click, not by hovering")
+	_check(MenuNav.hover_target(box) == null, "bare ground targets nothing")
+	var nav: MenuNav = root.get_node_or_null("MenuNavigation")
+	_check(nav != null, "the MenuNavigation autoload is loaded")
+	if nav:
+		first.grab_focus()
+		for target in [tile, row]:
+			var move := InputEventMouseMotion.new()
+			move.position = target.get_global_rect().get_center()
+			move.global_position = move.position
+			root.push_input(move, true)
+			await process_frame
+			await process_frame
+			_check(root.gui_get_focus_owner() == target, "the pointer over '%s' focuses it" % target.text)
+		_check(scroll.follow_focus, "a scroll window follows the focus again after a hover")
+		field.grab_focus()
+		var back := InputEventMouseMotion.new()
+		back.position = first.get_global_rect().get_center()
+		back.global_position = back.position
+		root.push_input(back, true)
+		await process_frame
+		await process_frame
+		_check(root.gui_get_focus_owner() == field, "hovering never takes the focus from a field being typed in")
+		var drag := InputEventMouseMotion.new()
+		drag.position = tile.get_global_rect().get_center()
+		drag.global_position = drag.position
+		drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+		first.grab_focus()
+		root.push_input(drag, true)
+		await process_frame
+		await process_frame
+		_check(root.gui_get_focus_owner() == first, "a drag (a slider, a scroll bar) is not hovering")
+	box.queue_free()
+	await process_frame
+
+
 func _test_screens() -> void:
+	await _test_hover()
 	var nav := MenuNav.new()
 	root.add_child(nav)
 	root.size = Vector2i(1280, 720)

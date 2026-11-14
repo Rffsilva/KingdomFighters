@@ -19,6 +19,11 @@ const ROCK_SIDES := 7
 ## A cast shadow's reach (share of the piece's radius) for `shadow`.
 const SHADOW_REACH := 0.9
 
+## The cast mark on the floor (the ring that shows a Special's reach through its startup): never thinner than this
+## (px) and never fainter than this share of the stage's opacity, so it reads on stone floors from its first frame.
+const CAST_MARK_MIN_WIDTH := 6.0
+const CAST_MARK_MIN_ALPHA := 0.6
+
 static var _variants := {}
 static var _variants_read := false
 
@@ -834,3 +839,8 @@ func boot(c: Vector2, sx: float, size: float, fill: Color, al: float) -> void:
 		c + Vector2(0.62 * sx, -0.06 * s), c + Vector2(-0.26 * sx, -0.06 * s)]), Color(st.ink, al))
 	v.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.22 * sx, -0.7) * s, c + Vector2(0.14 * sx, -0.7) * s,
 		c + Vector2(0.14 * sx, -0.78) * s, c + Vector2(-0.22 * sx, -0.78) * s]), Color(lit_tone(fill), al))
+
+
+## The startup ring of a Special: `share` (0 to 1, the gather) grows its opacity from a floor, `al` is the stage's.
+func cast_mark(feet: Vector2, r: float, width: float, base: Color, share: float, al: float) -> void:
+	solid_ring(feet, r, maxf(width, CAST_MARK_MIN_WIDTH), base, al * lerpf(CAST_MARK_MIN_ALPHA, 1.0, clampf(share, 0.0, 1.0)))

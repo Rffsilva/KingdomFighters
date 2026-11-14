@@ -42,6 +42,10 @@ var watch_at := Vector2.ZERO
 var watching := false
 ## The Kingdom's buildings: id to level, as the castle table shows them.
 var levels := {}
+## Whether the Great Tree's tapestry hangs (a level 30 account) and a point waits (a leaf on the door).
+var tree_shown := false
+var points_waiting := false
+var tree_ranks := {}
 
 
 func _init(room: ThroneRoomLayout, art: ArtStyle, arena_view: ArenaView) -> void:
@@ -100,6 +104,8 @@ func draw_ground(canvas: CanvasItem) -> void:
 	var d := Rect2(layout.door)
 	canvas.draw_colored_polygon(_quad(d), style.ink)
 	canvas.draw_colored_polygon(_quad(Rect2(d.position.x, d.position.y, d.size.x, 6.0)), style.wood_dark)
+	if points_waiting:
+		PassivePiece.draw_leaf(canvas, at(Vector2(d.get_center().x, d.position.y - 22.0)) , 12.0, style.stamina.lightened(0.2))
 	_draw_shafts(canvas)
 
 
@@ -140,6 +146,7 @@ func props() -> Array[Dictionary]:
 	var b := layout.bounds
 	out.append({"y": b.position.y * CombatSim.UNITS_PER_PX, "draw": _draw_back_wall})
 	out.append({"y": (b.position.y + 40) * CombatSim.UNITS_PER_PX, "draw": _draw_dais})
+	out.append({"y": (b.position.y + 41) * CombatSim.UNITS_PER_PX, "draw": _draw_tapestry})
 	for i in BRAZIERS.size():
 		var p: Vector2 = BRAZIERS[i]
 		out.append({"y": int(p.y) * CombatSim.UNITS_PER_PX, "draw": func(canvas: CanvasItem): _draw_brazier(canvas, p)})
@@ -170,6 +177,36 @@ func _draw_back_wall(canvas: CanvasItem) -> void:
 		canvas.draw_rect(Rect2(p.x - 24.0, p.y - 38.0, 18.0, 44.0), style.ink)
 		canvas.draw_rect(Rect2(p.x - 22.0, p.y - 36.0, 14.0, 40.0), lit)
 		view.note_light(canvas, p + Vector2(4, 0), 60.0, lit)
+
+
+## The Great Tree's tapestry: a woven tree in the hall's banner red with its trunk in bone and five boughs, each in its
+## branch's colour (ArtStyle), a bough growing fuller with the ranks in it. Hangs on the north wall; only a level 30
+## account sees it.
+func _draw_tapestry(canvas: CanvasItem) -> void:
+	if not tree_shown:
+		return
+	var cfg: PassiveTreeConfig = PassiveEffects.CONFIG
+	var r := Rect2(layout.tree)
+	var base := at(Vector2(r.get_center().x, layout.bounds.position.y))
+	var cloth := Rect2(base.x - 40.0, base.y - WALL_HEIGHT + 6.0, 80.0, 66.0)
+	canvas.draw_rect(cloth, style.banner.darkened(0.15))
+	canvas.draw_rect(cloth, style.grace_dark, false, 2.0)
+	canvas.draw_rect(Rect2(cloth.position.x - 4.0, cloth.position.y - 5.0, cloth.size.x + 8.0, 4.0), style.wood_dark)
+	var root := Vector2(cloth.get_center().x, cloth.end.y - 6.0)
+	var crown := Vector2(cloth.get_center().x, cloth.position.y + 22.0)
+	canvas.draw_line(root, crown, style.bone, 3.0)
+	var ids := cfg.branch_ids()
+	for k in ids.size():
+		var ranks := 0
+		for pid in cfg.passives_of(ids[k]):
+			ranks += int(tree_ranks.get(str(pid), 0))
+		var color: Color = style.get(str(cfg.branch(ids[k]).color))
+		var spread := (float(k) - 2.0) / 2.0
+		var tip := crown + Vector2(spread * 30.0, -12.0 + absf(spread) * 8.0)
+		canvas.draw_line(crown + Vector2(0, 14.0 - 3.0 * absf(spread)), tip, color, 2.0)
+		canvas.draw_circle(tip, 3.0 + 5.0 * float(ranks) / 25.0, color)
+	if highlight == &"tree":
+		canvas.draw_rect(cloth.grow(5.0), Color(style.grace, 0.85), false, 2.5)
 
 
 func _draw_dais(canvas: CanvasItem) -> void:

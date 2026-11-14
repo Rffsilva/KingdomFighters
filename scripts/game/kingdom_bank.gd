@@ -144,7 +144,7 @@ func _fill_treasury() -> Button:
 	_list.add_child(bar)
 	_small(_list, ("Renown: %d of %d to level %d." % [state.progress(KINGDOM), need, lvl + 1]) if need > 0
 		else "Renown: the Kingdom stands at its highest level.")
-	_small(_list, "Every member's deeds add Renown: experience earned at the highest level, field bosses and gods. Each Kingdom level pays every member a jewel.")
+	_small(_list, "Each Kingdom level pays every member a jewel.")
 	var waiting := state.reward_waiting(member(), KINGDOM)
 	if waiting > 0 and (_loaded or remote_kingdom == ""):
 		_small(_list, "Your reward for Kingdom level %d. Pick one:" % waiting)
@@ -170,7 +170,7 @@ func _fill_treasury() -> Button:
 	held.text = "Treasury: %d gold" % state.treasury
 	held.add_theme_font_size_override("font_size", 22)
 	purse.add_child(held)
-	_small(_list, "The treasury pays for the Kingdom's soldiers, repairs and buildings. Gold given stays with the Kingdom. You carry %d gold. Give:" % account.gold)
+	_small(_list, "You carry %d gold. Give (it stays with the Kingdom):" % account.gold)
 	var gifts := HBoxContainer.new()
 	gifts.add_theme_constant_override("separation", 8)
 	_list.add_child(gifts)
@@ -181,7 +181,7 @@ func _fill_treasury() -> Button:
 		b.set_meta("key", "gift:%d" % amount)
 		if first == null and not b.disabled:
 			first = b
-	_small(_detail, "The ledger, newest first:" if not state.ledger.is_empty() else "The ledger is empty: nobody has given to the treasury yet.")
+	_small(_detail, "The ledger, newest first:" if not state.ledger.is_empty() else "The ledger is empty.")
 	for k in range(state.ledger.size() - 1, -1, -1):
 		_small(_detail, ledger_line(state.ledger[k]))
 	return first
@@ -194,6 +194,8 @@ static func ledger_line(e: Dictionary) -> String:
 			return "%s gave %d gold." % [e.get("who", "Someone"), int(e.get("amount", 0))]
 		KingdomState.SPEND:
 			return "%s spent %d gold on %s." % [e.get("who", "Someone"), int(e.get("amount", 0)), e.get("what", "the Kingdom")]
+	if str(e.get("kind", "")) == KingdomState.ORDER:
+		return "%s." % e.get("what", "The crew finished")
 	return "%d gold came in from %s." % [int(e.get("amount", 0)), e.get("what", "the Kingdom's holdings")]
 
 
@@ -264,8 +266,8 @@ func _title_text() -> String:
 
 func _hint() -> String:
 	if tab == TREASURY_TAB:
-		return "The Treasury is the Kingdom's own gold and Renown, shared by every member. The throne room, behind the door on the keep's steps, keeps it too."
-	return "The Kingdom Bank is the Kingdom's storage, for what you don't want. Press a piece to move it across."
+		return "The Kingdom's gold and Renown, shared by every member."
+	return "Press a piece to move it across."
 
 
 func _fill_tab() -> Button:
@@ -273,10 +275,10 @@ func _fill_tab() -> Button:
 		return _fill_treasury()
 	_small(_list, ("Kingdom Bank, shared with your Kingdom: %d of %d pieces." if remote_kingdom != "" else
 		"Kingdom Bank: %d of %d pieces.") % [bank_pieces().size(), CHEST_CONFIG.kingdom_capacity]
-		+ (" Press a piece to move it to the Armory:" if _loaded else " Loading..."))
+		+ ("" if _loaded else " Loading..."))
 	var first := _piece_grid(_list, bank_pieces(), func(piece): return "Take to the Armory  %s\n%s%s" % [
 		piece_title(piece), slot_text(piece), _damage_line(piece)], func(piece): to_account(piece))
-	_small(_detail, "Armory: %d pieces. Press a piece to put it in the Kingdom Bank:" % account.pieces.size())
+	_small(_detail, "Armory: %d pieces." % account.pieces.size())
 	var side := _piece_grid(_detail, account.pieces, func(piece): return "Put in the Kingdom Bank  %s\n%s%s" % [
 		piece_title(piece), slot_text(piece), _damage_line(piece)], func(piece): from_account(piece))
 	return first if first else side

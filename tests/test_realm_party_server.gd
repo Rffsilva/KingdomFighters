@@ -167,6 +167,77 @@ func _initialize() -> void:
 		_check(room.referees.size() == 1 and realm.map.attacking == next, "a lone member marches alone: a party of one")
 		room.transport.deliver("1", "ctl", "O")
 		_check(realm.map.attacking < 0 and not realm.map.is_held(next), "an abandoned attack ends as lost")
+
+	# Step 2, the defence of the raid in the air (8th field = 1): refused with no raid, then a party goes, once.
+	var defend := "S|%d|0|1|0|0|-1|1" % BattleGame.SIEGE_KIND
+	_check(room.link.defence_kit.is_valid(), "the room's host can begin defences")
+	for t in 60:
+		gateway.tick()
+	_hall(room, "1", yard.get_center())
+	_hall(room, "2", yard.get_center())
+	room.transport.deliver("1", "ctl", defend)
+	_check(room.referees.is_empty(), "no raid in the air: refused")
+	var raided := false
+	for step in 60:
+		now[0] += 6 * 3600
+		realm.realm_settle(now[0], REALM, _state.CASTLE_CONFIG)
+		if not realm.map.raid.is_empty():
+			raided = true
+			break
+	_check(raided, "a raid is announced")
+	if raided:
+		var tre := realm.treasury
+		realm.army = {"grunt": 6}
+		_hall(room, "2", yard.get_center() + Vector2i(4000, 4000))
+		room.transport.deliver("1", "ctl", "S|%d|0|1|0|0|-1" % BattleGame.SIEGE_KIND)
+		_check(room.referees.is_empty() and int(realm.map.raid.begun_at) < 0, "a request without the 8th field is no defence")
+		_hall(room, "2", yard.get_center())
+		room.transport.deliver("2", "ctl", defend)
+		_check(room.referees.size() == 1 and room.referees[0].defending and int(realm.map.raid.begun_at) >= 0, "the party rides out and the raid is locked")
+		var guard: SiegeKeeper = room.referees[0]
+		_check(guard.ids.size() == 2 and guard.ids[0] == room.link.player_of("2") and guard.territory == -1, "both at the table go, the one who asked first")
+		var gsetup: Dictionary = {}
+		for run in room.link._runs:
+			gsetup = room.link._runs[run].setup
+		var gkit: Dictionary = gsetup.get("kit", {})
+		var post: Dictionary = gkit.get("outpost", {})
+		_check(post.get("territory", -1) == realm.map.raid.territory and post.has("threat") and post.has("race") and post.has("level") and post.has("soldiers") \
+				and post.has("fort") and post.has("garrison") and post.has("governor") and int(gkit.get("army", {}).get("grunt", 0)) == 6, "the kit is the castle's plus the outpost")
+		_check(int(gsetup.monster_level) == int(realm.map.raid.threat) and not gkit.has("defender"), "at the raid's threat, no attack defender")
+		room.transport.deliver("1", "ctl", defend)
+		_check(room.referees.size() == 1, "one siege at a time per Kingdom")
+		var hold := realm.map.hold_of(int(post.territory))
+		now[0] += 120
+		room.transport.deliver("1", "ctl", "R|SIEGE|1|grunt:3")
+		_check(not guard.settled, "a seat that is not the settling one cannot settle")
+		room.transport.deliver("2", "ctl", "R|SIEGE|1|grunt:2")
+		_check(guard.settled and realm.map.raid.is_empty() and realm.map.hold_of(int(post.territory)) == hold + 25, "the starter's word beats the raid")
+		_check(realm.army_count(&"grunt") == 4 and realm.treasury > tre, "the dead left the army and spoils were paid")
+		var after_treasury := realm.treasury
+		room.transport.deliver("2", "ctl", "R|SIEGE|1|grunt:2")
+		_check(realm.army_count(&"grunt") == 4 and realm.treasury == after_treasury, "settled once")
+		room.transport.deliver("1", "ctl", "O")
+		room.transport.deliver("2", "ctl", "O")
+		for t in 60:
+			gateway.tick()
+		# Abandoned: the next raid's defence left by everyone ends as lost.
+		raided = false
+		for step in 80:
+			now[0] += 6 * 3600
+			realm.realm_settle(now[0], REALM, _state.CASTLE_CONFIG)
+			if not realm.map.raid.is_empty():
+				raided = true
+				break
+		_check(raided, "another raid is announced")
+		if raided:
+			var held_hold := realm.map.hold_of(int(realm.map.raid.territory))
+			_hall(room, "1", yard.get_center())
+			_hall(room, "2", yard.get_center() + Vector2i(4000, 4000))
+			room.transport.deliver("1", "ctl", defend)
+			_check(room.referees.size() == 1 and int(realm.map.raid.begun_at) >= 0, "a lone member rides out")
+			room.transport.deliver("1", "ctl", "O")
+			_check(realm.map.raid.is_empty() and realm.map.hold_of(int(realm.map.news.back().territory)) < held_hold, "an abandoned defence ends as lost")
+			_check(realm.map.news.back().kind == "lost_raid", "the news tells it")
 	gateway.close()
 	for f in DirAccess.get_files_at(DIR):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR + "/" + f))

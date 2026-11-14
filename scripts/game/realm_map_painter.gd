@@ -44,6 +44,10 @@ var kingdom_name := "Your Kingdom"
 ## The small life (banner sway, cloud shadows, the sea's edge, the march) and its clock in seconds.
 var animated := true
 var time := 0.0
+## What the marks need besides the realm (set by the screen before it draws): the stores ({gold, food, timber, stone})
+## for the up arrow, and the clock for the raid's countdown.
+var stores: Dictionary = {}
+var now := 0
 var _origin := Vector2.ZERO
 var _lwk := 1.0
 var _built := false
@@ -173,12 +177,30 @@ func draw_ground(c: CanvasItem) -> void:
 	_draw_title(c)
 
 
-## What is shown on territory `id`: {held, attackable, coins (0 to 3, the stack shown), attacked}.
+## What is shown on territory `id`: {held, attackable, coins (0 to 3, the stack shown), attacked}, and for held land
+## {hold, hold_low, fort, governed, upgrade (an upgrade can be bought), goods (the good its Yield makes, or ""),
+## raided, raid_left (seconds, -1 once the defence is begun)}.
 func marks_of(id: int, realm: RealmState, keep_level: int) -> Dictionary:
 	var held := realm.is_held(id)
 	var gold := int(realm.chest_gold.get(id, 0)) if held else 0
-	return {"held": held, "attackable": realm.can_attack(id, keep_level, config) == "",
-		"coins": 0 if gold <= 0 else (3 if gold >= 100 else (2 if gold >= 40 else 1)), "attacked": realm.attacking == id}
+	var out := {"held": held, "attackable": realm.can_attack(id, keep_level, config) == "",
+		"coins": 0 if gold <= 0 else (3 if gold >= 100 else (2 if gold >= 40 else 1)), "attacked": realm.attacking == id,
+		"hold": 0, "hold_low": false, "fort": 0, "governed": false, "upgrade": false, "goods": "", "raided": false, "raid_left": 0}
+	if not held:
+		return out
+	out.hold = realm.hold_of(id)
+	out.hold_low = int(out.hold) < config.hold_lost
+	out.fort = realm.track_level(id, "fort")
+	out.governed = realm.governors.has(id)
+	out.upgrade = RealmAdvice.any_upgrade(realm, config, keep_level, stores, id)
+	if realm.track_level(id, "yield") >= 1:
+		var made := config.yield_goods(id, realm.track_level(id, "yield"))
+		if not made.is_empty():
+			out.goods = str(made.keys()[0])
+	if not realm.raid.is_empty() and int(realm.raid.territory) == id:
+		out.raided = true
+		out.raid_left = -1 if int(realm.raid.begun_at) >= 0 else int(realm.raid.lands_at) - now
+	return out
 
 
 ## The layer that changes: tints, places, marks, the cursor, and the small life.
@@ -197,6 +219,8 @@ func draw_marks(c: CanvasItem, realm: RealmState, keep_level: int, cursor: int, 
 			_draw_held_ground(c, id)
 	for id in attackable:
 		_draw_attackable(c, id, glow)
+	if not realm.raid.is_empty() and realm.is_held(int(realm.raid.territory)):
+		_draw_raid_path(c, realm, int(realm.raid.territory), glow)
 	if realm.attacking >= 0:
 		_draw_march(c, realm, realm.attacking)
 	_draw_home(c)
@@ -913,13 +937,55 @@ func _draw_spot(c: CanvasItem, id: int, marks: Dictionary) -> void:
 	var ground := _at(p, u, _ellipse(Vector2(0, 5), 37.0, 20.0, 20))
 	c.draw_colored_polygon(ground, Color(style.realm_parchment.lerp(land_color(land), 0.45), 0.9))
 	c.draw_polyline(_ring(ground), Color(style.realm_line, 0.55), maxf(1.2 * u, 1.0))
+	if marks.held and int(marks.fort) > 0:
+		draw_fort(c, p, u, int(marks.fort))
 	draw_kind(c, config.kind_of(id), p, u * 1.15, land)
 	if marks.held:
-		draw_banner(c, p + Vector2(31, -26) * u, u * 1.5, _step() + id * 0.3)
+		var b := p + Vector2(31, -26) * u
+		draw_hold_mark(c, b + Vector2(5, -4) * u, 14.0 * u, int(marks.hold), bool(marks.hold_low))
+		draw_banner(c, b, u * 1.5, _step() + id * 0.3)
 		if int(marks.coins) > 0:
 			draw_coins(c, p + Vector2(-34, 24) * u, u * 1.6, int(marks.coins))
+		if marks.governed:
+			draw_governor(c, p + Vector2(-33, -22) * u, u * 1.9)
+		if str(marks.goods) != "":
+			draw_good(c, str(marks.goods), p + Vector2(37, 4) * u, maxf(15.0 * u, 11.0), true)
+		if marks.upgrade:
+			var bob := (0.5 + 0.5 * sin(time * 4.0)) * 3.0 * u if animated else 0.0
+			draw_arrow_up(c, p + Vector2(35, 26) * u - Vector2(0, bob), u * 1.6, style.stamina.lightened(0.15))
+		if marks.raided:
+			draw_raid_flag(c, p + Vector2(-26, -42) * u, u * 2.4, int(marks.raid_left), _step() + id * 0.3)
 	if marks.attacked:
 		draw_swords(c, p + Vector2(0, -6) * u, u * 2.0)
+
+
+## The raided land: a pulsing border, and the raiders' path from the land they come from.
+func _draw_raid_path(c: CanvasItem, realm: RealmState, id: int, glow: float) -> void:
+	var poly := _scr(territory_ground(id))
+	if poly.size() >= 3:
+		c.draw_colored_polygon(poly, Color(style.telegraph, 0.08 + 0.1 * glow))
+		c.draw_polyline(_ring(poly), Color(style.telegraph, 0.5 + 0.5 * glow), maxf((2.5 + 3.0 * glow) * scale, 2.2))
+	var from := int(realm.raid.get("from", -1))
+	if from < 0:
+		return
+	var target := spot_pos(id)
+	var dir := (target - spot_pos(from)).normalized()
+	var a := spot_pos(from) + dir * SPOT_RADIUS * scale * 1.1
+	var b := target - dir * SPOT_RADIUS * scale * 1.2
+	var length := a.distance_to(b)
+	if length < 10.0:
+		return
+	var col := style.telegraph.lightened(0.15)
+	var at := fposmod(_step() * 18.0 * scale, 14.0 * scale + 1.0) if animated else 0.0
+	while at < length - 6.0 * scale:
+		var to := minf(at + 7.0 * scale, length - 6.0 * scale)
+		c.draw_line(a + dir * at, a + dir * to, Color(style.ink, 0.85), maxf(7.0 * scale, 4.6))
+		c.draw_line(a + dir * at, a + dir * to, col, maxf(4.0 * scale, 2.8))
+		at += 14.0 * scale
+	var side := dir.orthogonal()
+	var head := PackedVector2Array([b, b - dir * 11.0 * scale + side * 6.0 * scale, b - dir * 11.0 * scale - side * 6.0 * scale])
+	c.draw_colored_polygon(head, col)
+	c.draw_polyline(_ring(head), style.ink, 1.3)
 
 
 func _draw_cursor(c: CanvasItem, id: int, glow: float) -> void:
@@ -1110,12 +1176,12 @@ static func draw_castle(c: CanvasItem, p: Vector2, u: float, light: Color, dark:
 
 
 ## Our banner: a pole and a red cloth with a notched end. `t` is the sway's time (0 holds it still).
-func draw_banner(c: CanvasItem, p: Vector2, u: float, t := 0.0) -> void:
+func draw_banner(c: CanvasItem, p: Vector2, u: float, t := 0.0, cloth_color := Color(0, 0, 0, 0)) -> void:
 	var sway := sin(t * 3.2) * 1.6 if animated and t != 0.0 else 0.0
 	c.draw_line(p + Vector2(0, 9) * u, p + Vector2(0, -9) * u, style.wood_dark, maxf(2.0 * u, 1.6))
 	var cloth := PackedVector2Array([p + Vector2(1, -9) * u, p + Vector2(11 + sway, -7 + sway * 0.3) * u, p + Vector2(8 + sway * 0.6, -3.5) * u,
 		p + Vector2(11 + sway, 0 - sway * 0.3) * u, p + Vector2(1, -1) * u])
-	c.draw_colored_polygon(cloth, style.banner)
+	c.draw_colored_polygon(cloth, style.banner if cloth_color.a == 0.0 else cloth_color)
 	c.draw_polyline(_ring(cloth), style.ink, 1.0)
 	c.draw_circle(p + Vector2(0, -10) * u, 1.8 * u, style.grace)
 
@@ -1187,3 +1253,208 @@ func draw_reason(c: CanvasItem, why: String, p: Vector2, size: float) -> void:
 			c.draw_circle(p, 12.0 * u, Color(style.telegraph, 0.8))
 			c.draw_line(p + Vector2(-6, -6) * u, p + Vector2(6, 6) * u, style.bone, 3.0)
 			c.draw_line(p + Vector2(6, -6) * u, p + Vector2(-6, 6) * u, style.bone, 3.0)
+
+
+# ------------------------------------------------------------------ step 2 marks and pictures
+## The Hold as a ring of radius `r` round `p`: gold as far as the Hold goes, red under the loss of one raid.
+func draw_hold_mark(c: CanvasItem, p: Vector2, r: float, hold: int, low: bool, width := 0.0) -> void:
+	var w := width if width > 0.0 else maxf(r * 0.2, 2.2)
+	c.draw_circle(p, r, Color(style.ink, 0.5))
+	c.draw_arc(p, r, 0.0, TAU, 28, Color(style.ink, 0.9), w + 1.6)
+	var col := style.telegraph.lightened(0.2) if low else style.grace
+	if hold > 0:
+		c.draw_arc(p, r, -PI / 2.0, -PI / 2.0 + TAU * clampf(float(hold) / float(maxi(config.hold_max, 1)), 0.0, 1.0), 28, col, w)
+
+
+## The fort round a place, bigger with its level (1 to 5): a wall ring that thickens, towers that multiply.
+func draw_fort(c: CanvasItem, p: Vector2, u: float, level: int) -> void:
+	var rx := 42.0 + 2.2 * level
+	var ry := 23.0 + 1.3 * level
+	var ring := _at(p, u, _ellipse(Vector2(0, 8), rx, ry, 30))
+	var w := (2.2 + 0.9 * level) * u
+	c.draw_polyline(_ring(ring), style.ink, maxf(w + 2.4, 3.0))
+	c.draw_polyline(_ring(ring), style.stone_light.lightened(0.25), maxf(w, 1.8))
+	var angles := [PI / 2.0, PI * 0.12, PI * 0.88, PI * 1.5, PI * 0.35]
+	for k in mini(level, angles.size()):
+		var a: float = angles[k]
+		var tw := 8.0 + 0.9 * level
+		var th := 12.0 + 1.7 * level
+		var x := cos(a) * rx
+		var y := 8.0 + sin(a) * ry
+		_box(c, p, u, x - tw / 2.0, y - th, tw, th, style.keep_light.lightened(0.12), style.ink, 1.2)
+		for j in 3:
+			_box(c, p, u, x - tw / 2.0 + (tw - 2.4) * j / 2.0, y - th - 2.6, 2.4, 3.0, style.keep_light.lightened(0.12), style.ink, 0.8)
+
+
+## A small governor: a cloaked figure with a plumed helm.
+func draw_governor(c: CanvasItem, p: Vector2, u: float) -> void:
+	c.draw_circle(p + Vector2(0, -1) * u, 9.5 * u, Color(style.ink, 0.5))
+	var body := PackedVector2Array([p + Vector2(-5, 8) * u, p + Vector2(-3.5, -1) * u, p + Vector2(3.5, -1) * u, p + Vector2(5, 8) * u])
+	c.draw_colored_polygon(body, style.grace_dark)
+	c.draw_polyline(_ring(body), style.ink, 1.0)
+	c.draw_circle(p + Vector2(0, -4.5) * u, 3.4 * u, style.bone)
+	c.draw_arc(p + Vector2(0, -4.8) * u, 3.6 * u, PI, TAU, 8, style.ink, 1.2)
+	var plume := PackedVector2Array([p + Vector2(0, -8) * u, p + Vector2(5, -10.5) * u, p + Vector2(1.5, -6.5) * u])
+	c.draw_colored_polygon(plume, style.banner.lightened(0.15))
+
+
+## The empty seat of a territory with no governor.
+func draw_empty_seat(c: CanvasItem, p: Vector2, u: float) -> void:
+	var col := Color(style.bone, 0.45)
+	c.draw_line(p + Vector2(-7, 10) * u, p + Vector2(-7, -2) * u, col, 2.0)
+	c.draw_line(p + Vector2(-7, -2) * u, p + Vector2(-7, -14) * u, col, 2.0)
+	c.draw_line(p + Vector2(-7, 2) * u, p + Vector2(7, 2) * u, col, 2.0)
+	c.draw_line(p + Vector2(7, 2) * u, p + Vector2(7, 10) * u, col, 2.0)
+
+
+## An arrow pointing up, `u` pixels per unit (about 14 units tall).
+func draw_arrow_up(c: CanvasItem, p: Vector2, u: float, color: Color) -> void:
+	var pts := PackedVector2Array([p + Vector2(0, -8) * u, p + Vector2(7, 0) * u, p + Vector2(2.5, 0) * u, p + Vector2(2.5, 7) * u,
+		p + Vector2(-2.5, 7) * u, p + Vector2(-2.5, 0) * u, p + Vector2(-7, 0) * u])
+	c.draw_colored_polygon(pts, color)
+	c.draw_polyline(_ring(pts), style.ink, 1.4)
+
+
+## The raiders' flag over the raided land: a banner in the raiders' dread red with the time left in a plaque
+## (`left` seconds; -1 once the defence is being played).
+func draw_raid_flag(c: CanvasItem, p: Vector2, u: float, left: int, t := 0.0) -> void:
+	draw_banner(c, p, u, t, style.telegraph.darkened(0.1))
+	var text := "Defence" if left < 0 else _short_time(left)
+	var font := ThemeDB.fallback_font
+	var fs := clampi(int(round(14.0 * maxf(scale * 1.6, 0.9))), 12, 18)
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 10.0
+	var box := Rect2(p + Vector2(-8.0, 6.0 * u), Vector2(w, fs + 6.0))
+	c.draw_rect(box, Color(style.ink, 0.92))
+	c.draw_rect(box, style.telegraph.lightened(0.1), false, 1.6)
+	c.draw_string(font, box.position + Vector2(5.0, fs + 1.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, style.bone)
+
+
+static func _short_time(seconds: int) -> String:
+	var s := maxi(seconds, 0)
+	return "%d:%02d" % [s / 3600, (s % 3600) / 60]
+
+
+## A shield of side `size` centred on `p`; `fill` is its colour.
+func draw_shield(c: CanvasItem, p: Vector2, size: float, fill: Color) -> void:
+	var u := size / 28.0
+	var pts := PackedVector2Array([p + Vector2(-11, -12) * u, p + Vector2(0, -14) * u, p + Vector2(11, -12) * u, p + Vector2(11, 0) * u,
+		p + Vector2(0, 14) * u, p + Vector2(-11, 0) * u])
+	c.draw_colored_polygon(pts, fill)
+	c.draw_polyline(_ring(pts), style.ink, 1.6)
+	c.draw_line(p + Vector2(0, -12) * u, p + Vector2(0, 11) * u, Color(style.ink, 0.35), 1.2)
+
+
+## A good's picture (`good`: food, timber, stone, renown) centred on `p`, about `size` wide; `backed` puts a dark disc behind.
+func draw_good(c: CanvasItem, good: String, p: Vector2, size: float, backed := false) -> void:
+	var u := size / 24.0
+	if backed:
+		c.draw_circle(p, size * 0.62, Color(style.ink, 0.62))
+	match good:
+		"food":
+			# A sheaf of wheat.
+			for k in 3:
+				var tilt := (k - 1) * 4.0
+				c.draw_line(p + Vector2(0, 11) * u, p + Vector2(tilt * 1.4, -4) * u, style.hay.darkened(0.15), maxf(1.4 * u, 1.0))
+				c.draw_circle(p + Vector2(tilt * 1.5, -7) * u, 4.0 * u, style.hay.lightened(0.15))
+			c.draw_line(p + Vector2(-5, 7) * u, p + Vector2(5, 7) * u, style.banner, maxf(2.0 * u, 1.4))
+		"timber":
+			for k in 2:
+				var r := Rect2(p + Vector2(-10, -7 + 8 * k) * u, Vector2(20, 7) * u)
+				c.draw_rect(r, style.wood_light)
+				c.draw_rect(r, style.ink, false, 1.0)
+				c.draw_circle(p + Vector2(10, -3.5 + 8 * k) * u, 3.5 * u, style.wood.lightened(0.2))
+		"stone":
+			var a := PackedVector2Array([p + Vector2(-11, 8) * u, p + Vector2(-8, -3) * u, p + Vector2(0, -8) * u, p + Vector2(9, -2) * u, p + Vector2(11, 8) * u])
+			c.draw_colored_polygon(a, style.stone_light.lightened(0.5))
+			c.draw_polyline(_ring(a), style.ink, 1.2)
+			c.draw_line(p + Vector2(-1, -8) * u, p + Vector2(2, 8) * u, Color(style.ink, 0.5), 1.0)
+		_:
+			# Renown: a star.
+			var star := PackedVector2Array()
+			for k in 10:
+				var r := 11.0 if k % 2 == 0 else 4.8
+				var ang := -PI / 2.0 + PI * k / 5.0
+				star.append(p + Vector2(cos(ang), sin(ang)) * r * u)
+			c.draw_colored_polygon(star, style.grace)
+			c.draw_polyline(_ring(star), style.ink, 1.2)
+
+
+## A track's picture: Yield a coin stack with an arrow, Fort a tower, Garrison a helm and spear.
+func draw_track(c: CanvasItem, track: String, p: Vector2, size: float) -> void:
+	var u := size / 36.0
+	match track:
+		"yield":
+			draw_coins(c, p + Vector2(-4, 8) * u, u * 1.8, 3)
+			draw_arrow_up(c, p + Vector2(10, -2) * u, u * 1.2, style.stamina.lightened(0.15))
+		"fort":
+			draw_castle(c, p + Vector2(0, 3) * u, u * 0.95, style.keep_light.lightened(0.15), style.keep_stone, style.ink)
+		_:
+			c.draw_line(p + Vector2(11, 14) * u, p + Vector2(11, -14) * u, style.wood_light, maxf(2.0 * u, 1.6))
+			c.draw_colored_polygon(PackedVector2Array([p + Vector2(11, -17) * u, p + Vector2(14, -10) * u, p + Vector2(8, -10) * u]), style.arrowhead)
+			var helm := PackedVector2Array([p + Vector2(-12, 8) * u, p + Vector2(-12, -3) * u, p + Vector2(-6, -11) * u, p + Vector2(2, -11) * u, p + Vector2(7, -3) * u, p + Vector2(7, 8) * u])
+			c.draw_colored_polygon(helm, style.iron.lightened(0.2))
+			c.draw_polyline(_ring(helm), style.ink, 1.4)
+			c.draw_rect(Rect2(p + Vector2(-6, -2) * u, Vector2(10, 3) * u), style.ink)
+			c.draw_line(p + Vector2(-2, -3) * u, p + Vector2(-2, 8) * u, style.ink, 1.4)
+
+
+## Five pips (or `of`), `level` filled, centred vertically on `p` (left edge), each `size` wide.
+func draw_pips(c: CanvasItem, p: Vector2, level: int, of: int, size: float) -> void:
+	for k in of:
+		var at := p + Vector2(k * (size + 4.0) + size * 0.5, 0)
+		if k < level:
+			c.draw_circle(at, size * 0.5, style.grace)
+			c.draw_arc(at, size * 0.5, 0.0, TAU, 14, style.ink, 1.4)
+		else:
+			c.draw_circle(at, size * 0.5, Color(style.ink, 0.6))
+			c.draw_arc(at, size * 0.5, 0.0, TAU, 14, Color(style.grace_dark, 0.8), 1.4)
+
+
+## The Hold ring with its number inside, for the card.
+func draw_hold_big(c: CanvasItem, p: Vector2, size: float, hold: int) -> void:
+	var r := size * 0.42
+	draw_hold_mark(c, p, r, hold, hold < config.hold_lost, maxf(size * 0.1, 3.0))
+	var font := ThemeDB.fallback_font
+	var fs := int(size * 0.34)
+	var text := str(hold)
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	c.draw_string(font, p + Vector2(-w * 0.5, fs * 0.36), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, style.bone)
+
+
+## A defence bar: a shield, then a bar of `defence` against `strength` with the mark where the strength is.
+func draw_defence_bar(c: CanvasItem, p: Vector2, width: float, defence: int, strength: int) -> void:
+	var holds := defence >= strength
+	draw_shield(c, p + Vector2(14, 0), 26.0, style.stamina.darkened(0.1) if holds else style.telegraph.darkened(0.1))
+	var x0 := p.x + 34.0
+	var w := width - 34.0
+	var top := maxf(maxf(float(strength), float(defence)), 1.0) * 1.25
+	var bar := Rect2(x0, p.y - 6.0, w, 12.0)
+	c.draw_rect(bar, Color(style.ink, 0.85))
+	var fill := Rect2(bar.position, Vector2(w * clampf(defence / top, 0.0, 1.0), bar.size.y))
+	c.draw_rect(fill, style.stamina if holds else style.timing)
+	c.draw_rect(bar, style.grace_dark, false, 1.4)
+	var mx := x0 + w * clampf(strength / top, 0.0, 1.0)
+	c.draw_line(Vector2(mx, p.y - 10.0), Vector2(mx, p.y + 10.0), style.telegraph.lightened(0.25), 2.4)
+
+
+## A news line's picture: raid, beaten, lost_raid, land_lost, upgraded.
+func draw_news_mark(c: CanvasItem, kind: String, p: Vector2, size: float) -> void:
+	var u := size / 30.0
+	match kind:
+		"raid":
+			draw_banner(c, p + Vector2(-4, 4) * u * 1.8, u * 2.0, 0.0, style.telegraph.darkened(0.1))
+		"beaten":
+			draw_shield(c, p, size, style.stamina.darkened(0.1))
+			c.draw_line(p + Vector2(-5, 0) * u, p + Vector2(-1, 5) * u, style.bone, 2.4)
+			c.draw_line(p + Vector2(-1, 5) * u, p + Vector2(6, -5) * u, style.bone, 2.4)
+		"lost_raid":
+			draw_shield(c, p, size, style.telegraph.darkened(0.1))
+			c.draw_line(p + Vector2(0, -12) * u, p + Vector2(-3, -2) * u, style.ink, 2.0)
+			c.draw_line(p + Vector2(-3, -2) * u, p + Vector2(3, 4) * u, style.ink, 2.0)
+			c.draw_line(p + Vector2(3, 4) * u, p + Vector2(0, 12) * u, style.ink, 2.0)
+		"land_lost":
+			draw_banner(c, p + Vector2(-4, 4) * u * 1.8, u * 2.0)
+			c.draw_line(p + Vector2(-11, -9) * u, p + Vector2(11, 11) * u, style.telegraph.lightened(0.2), 3.0)
+			c.draw_line(p + Vector2(11, -9) * u, p + Vector2(-11, 11) * u, style.telegraph.lightened(0.2), 3.0)
+		_:
+			draw_arrow_up(c, p, u * 1.7, style.stamina.lightened(0.15))

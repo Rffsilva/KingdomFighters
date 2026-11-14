@@ -24,6 +24,7 @@ const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const ThroneMenu := preload("res://scripts/game/throne_menu.gd")
 const CastleTable := preload("res://scripts/game/castle_table.gd")
 const RollMenu := preload("res://scripts/game/roll_menu.gd")
+const GreatTree := preload("res://scripts/game/great_tree.gd")
 const RealmMap := preload("res://scripts/game/realm_map.gd")
 const USE_COOLDOWN_TICKS := 15
 const CAMERA_FOLLOW := 0.15
@@ -48,6 +49,7 @@ var spot := {}
 var throne_menu
 var table_menu
 var roll_menu
+var tree_menu
 ## The realm map screen (RealmMap), made once a `desk` is handed over.
 var map_menu
 ## The realm map's desk (the object the screen talks to: realm(), config(), keep_level(), refresh(), collect(),
@@ -125,12 +127,17 @@ func _ready() -> void:
 	throne_menu = _make_menu(ThroneMenu.new(), layer)
 	table_menu = _make_menu(CastleTable.new(), layer)
 	roll_menu = _make_menu(RollMenu.new(), layer)
+	tree_menu = _make_menu(GreatTree.new(), layer)
 	map_menu = _make_menu(RealmMap.new(), layer)
 	map_menu.desk = realm_desk if realm_desk != null else RealmDesk.current()
 	map_menu.attack_started.connect(func(_territory: int, kit: Dictionary):
 		if map_menu.desk is RealmDesk:
 			get_tree().paused = false
 			RealmDesk.march(map_menu.desk, kit, get_tree()))
+	map_menu.defence_started.connect(func(kit: Dictionary):
+		if map_menu.desk is RealmDesk:
+			get_tree().paused = false
+			RealmDesk.hold(map_menu.desk, kit, get_tree()))
 	sim = make_sim(character)
 	if not online.is_empty():
 		_join_room()
@@ -156,6 +163,7 @@ func _join_room() -> void:
 	if remote_kingdom != "":
 		# Friends in an attack: the map table marches whoever stands round it, through the Kingdom's server.
 		map_menu.party_start = func(territory: int): link.request_attack(territory)
+		map_menu.party_defend = func(): link.request_defence()
 		link.descent_refused.connect(func(text: String): map_menu.party_refused(text))
 		link.descent_started.connect(_on_descent_started)
 	world = OnlineWorld.new(link, sim, CATALOG.presets, BASE)
@@ -176,20 +184,45 @@ func _make_menu(menu, layer: CanvasLayer):
 	return menu
 
 
+## Points the Kingdom's tree has waiting, as last read (_read_levels).
+var _tree_points := 0
+
+
+## Whether the Great Tree shows: the Kingdom has a point, or the account has a character who reached the tree's level (30).
+func tree_open() -> bool:
+	if _tree_points > 0:
+		return true
+	for c in roster.slots:
+		if c != null and c.level >= PassiveEffects.CONFIG.open_level:
+			return true
+	return false
+
+
 ## The castle table's model shows the Kingdom's real buildings: the device's own, or the server's for an Online Kingdom.
 func _read_levels() -> void:
+	painter.tree_shown = tree_open()
 	if remote_kingdom == "":
-		painter.levels = AccountStore.load_saved(account_path).realm.buildings.duplicate()
+		var realm := AccountStore.load_saved(account_path).realm
+		painter.levels = realm.buildings.duplicate()
+		_tree_points = realm.tree_points()
+		painter.tree_shown = tree_open()
+		painter.points_waiting = _tree_points > 0
+		painter.tree_ranks = realm.tree_ranks()
 	else:
 		var sync := VaultSync.service()
 		if sync != null:
 			sync.request({"op": "realm_get", "kingdom": remote_kingdom}, func(a: Dictionary):
 				if a.get("ok", false) and painter != null:
-					painter.levels = KingdomState.from_dict(a.get("realm", {})).buildings.duplicate())
+					var realm := KingdomState.from_dict(a.get("realm", {}))
+					painter.levels = realm.buildings.duplicate()
+					_tree_points = realm.tree_points()
+					painter.tree_shown = tree_open()
+					painter.points_waiting = _tree_points > 0
+					painter.tree_ranks = realm.tree_ranks())
 
 
 func _menu_up() -> bool:
-	return throne_menu.visible or table_menu.visible or roll_menu.visible or map_menu.visible
+	return throne_menu.visible or table_menu.visible or roll_menu.visible or map_menu.visible or tree_menu.visible
 
 
 func feet() -> Vector2i:
@@ -201,6 +234,8 @@ func _physics_process(_delta: float) -> void:
 		return
 	var state := bindings.poll()
 	spot = {} if _menu_up() else LAYOUT.spot_at(feet())
+	if spot.get("id", &"") == &"tree" and not tree_open():
+		spot = {}
 	painter.highlight = spot.get("id", &"")
 	painter.watch_at = Vector2(feet())
 	painter.watching = true
@@ -238,6 +273,10 @@ func use_spot(id: StringName) -> void:
 			menu = table_menu
 		&"roll":
 			menu = roll_menu
+		&"tree":
+			if not tree_open():
+				return
+			menu = tree_menu
 		&"map":
 			if map_menu.desk == null:
 				return
@@ -344,6 +383,8 @@ static func spot_text(id: StringName) -> String:
 			return "The map table: the realm, your land and its gold"
 		&"roll":
 			return "The roll of fighters: swear a fighter in"
+		&"tree":
+			return "The Great Tree: spend the points your Renown earned"
 		&"door":
 			return "Back to the courtyard"
 	return ""
