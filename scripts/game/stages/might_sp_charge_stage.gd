@@ -37,7 +37,7 @@ const BULL_SIZE := 0.6
 ## The creature kit's bull and bear charging (rollout): their length in fighter heights, the gait (cycles a tick), and where the bear
 ## runs ahead of the caster; the bear's paw print is left behind it on the floor.
 const BULL_LEN := 1.9
-const BEAR_LEN := 1.8
+const BEAR_LEN := 2.6
 const BEAST_STRIDE := 0.1
 const BEAR_LEAD := 100.0
 const BEAR_PAW_BACK := 0.9
@@ -67,6 +67,8 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 		if run.v == &"holy":
 			for k in FLAMES:
 				flame(origin.lerp(feet, (k + 0.5) / FLAMES), FLAME_SIZE * sp_size(run) * 1.4, colors, 0.9 * al, k + int(run.seed))
+	if (run.v == &"wedge" or run.v == &"shoulder") and part(run) == 0 and int(run.at) >= a.move_start:
+		_wake(run, feet, al)
 	if run.v == &"gambit" and part(run) != 0:
 		var sz := EMBLEM * sp_size(run)
 		each_round(BLADES, float(tick()) * 0.3, func(ang: float, k: int) -> void:
@@ -97,6 +99,8 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 		lead_at = lerpf(BULL_FROM, BULL_TO, ease_out(run_u))
 		lift = BULL_LIFT
 		s *= BULL_SIZE
+	if run.v == &"wedge" or run.v == &"shoulder":
+		lift = LOW_LIFT
 	var c := feet + dir * lead_at - Vector2(0, lift)
 	var colors: Array = run.colors
 	var st := style()
@@ -107,19 +111,11 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 	speed_lines(c, dir, 3, 30.0, 26.0, al, colors, int(run.seed))
 	match run.v:
 		&"wedge", &"shoulder":
-			for k in CHEVRONS if run.v == &"wedge" else 2:
-				var p := c - dir * k * CHEVRON_GAP
-				var o := dir.orthogonal() * s * 0.4
-				var tip := p + dir * s * 0.2
-				solid_blade(p - dir * s * 0.2 + o, tip, CHEV_W, lit_tone(colors[0]), al)
-				solid_blade(p - dir * s * 0.2 - o, tip, CHEV_W, lit_tone(colors[0]), al)
+			_shoulder_guard(c, dir, colors, al)
 			if run.v == &"shoulder" and int(run.hit_tick) >= 0:
 				floor_arc(to_screen(run.hit_pos), 30.0 + 40.0 * burst_u(run), 0.0, TAU, Color(colors[1], al * burst_fade(run)), 4.0)
 		&"rocks":
-			for k in STONES:
-				var wob := sin(float(tick()) * 0.5 + k * 2.0) * 9.0
-				rock(c - dir * (k * 24.0 + 6.0) + Vector2(0, wob), s * (0.3 - 0.04 * k), k + int(run.seed), al, colors[0])
-			dust(feet, 40.0, fmod(float(tick()) / 9.0, 1.0), al, tick() / 9, 4)
+			_rubble_wave(run, feet, dir, colors, al)
 		&"paw":
 			# A great paw print pressed into the floor under the lead: a raised pad, four toe pads, claws.
 			var pg := feet + dir * LEAD * BEAR_PAW_BACK
@@ -134,11 +130,7 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 				floor_plate(p, s * 0.12, s * 0.12 * ArenaView.Y_SCALE, 5.0, pad_c, al)
 				solid_spike(p + Vector2(0, -2.0), s * 0.2, s * 0.08, colors[1], al)
 		&"lunge":
-			band_line(c - dir * s * 0.7, c + dir * s * 0.6, Color(st.wood_light, al), 5.0, 3.0, 0.8)
-			inked(PackedVector2Array([c + dir * s * 0.55 + dir.orthogonal() * 7.0, c + dir * s * 0.9, c + dir * s * 0.55 - dir.orthogonal() * 7.0]), Color(st.bone, al), 2.5)
-			for k in CLAWS:
-				var o := dir.orthogonal() * (k - 1) * CLAW_GAP
-				band_line(c + o - dir * s * 0.5 - Vector2(0, 10), c + o - dir * s * 0.1 + Vector2(0, 10), Color(colors[1], 0.9 * al), 3.0, 3.0, 0.6)
+			_beast_spear(c, dir, s, colors, al)
 		&"bull":
 			var bull_at := feet + dir * lead_at
 			var bsx := 1.0 if dir.x >= 0.0 else -1.0
@@ -149,11 +141,10 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 		&"skull":
 			skull(c - Vector2(0, 8), s * SKULL_SPLIT, al, true, feet + dir * LEAD)
 		&"decree":
-			laurel(c, s * 0.5, PI * 0.15, PI * 0.85, 6, colors, al, ArenaView.Y_SCALE)
-			laurel(c, s * 0.5, PI * 1.15, PI * 1.85, 6, colors, al, ArenaView.Y_SCALE)
+			_decree(run, c, dir, colors, al)
 		&"gambit":
 			if part(run) == 0:
-				blade(c - dir * s * 0.3, dir, s * 0.9, 12.0, colors, al)
+				_lance(c, dir, colors, al)
 			else:
 				each_round(BLADES, float(tick()) * 0.3, func(ang: float, k: int) -> void:
 					if orbit_near(ang):
@@ -175,3 +166,104 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	var origin := to_screen(run.origin)
 	var feet := to_screen(run.pos)
 	band_line(origin, feet, Color(style().ink, 0.3 * al), FURROW, 0.0, 0.0)
+
+
+## Round 5 pieces. Sizes are fixer-set in px (a fighter is 64 px tall) so they read at fight distance.
+## The shoulder charges lead low (over the waist), clear of the health bars.
+const LOW_LIFT := 50.0
+const WAKE_PUFFS := 6
+const WAKE_STEP := 26.0
+const WAKE_CHEVRONS := 4
+const WAKE_CHEV_GAP := 34.0
+const WAKE_CHEV_ARM := 24.0
+const GUARD_R := 38.0
+const GUARD_SPIKES := 3
+const RUBBLE := 6
+const RUBBLE_R := 26.0
+const SPEAR_LEN := 150.0
+const LANCE_LEN := 170.0
+const DECREE_R := 70.0
+
+
+## Arena Rush and Shoulder Charge: floor chevrons lying on the path behind the charger, and a dust wake rolling off it.
+func _wake(run: Dictionary, feet: Vector2, al: float) -> void:
+	var dir := ahead(run)
+	var side := dir.orthogonal() * Vector2(1, 1)
+	var colors: Array = run.colors
+	for k in WAKE_CHEVRONS:
+		var p := feet - dir * (30.0 + k * WAKE_CHEV_GAP)
+		var pts := PackedVector2Array([p - dir * 14.0 + side * WAKE_CHEV_ARM * ArenaView.Y_SCALE * 1.5, p + dir * 12.0, p - dir * 14.0 - side * WAKE_CHEV_ARM * ArenaView.Y_SCALE * 1.5])
+		var fade := al * (1.0 - 0.18 * k)
+		v.draw_polyline(pts, Color(style().ink, 0.8 * fade), 11.0)
+		v.draw_polyline(pts, Color(colors[0], fade), 6.0)
+		v.draw_polyline(pts, Color(lit_tone(colors[1]), 0.9 * fade), 2.0)
+	for k in count(WAKE_PUFFS):
+		var u := fmod(float(tick()) / 16.0 + float(k) / WAKE_PUFFS, 1.0)
+		var at := feet - dir * (16.0 + WAKE_STEP * k) + side * ((noise(k, int(run.seed)) - 0.5) * 36.0 * ArenaView.Y_SCALE * 2.0)
+		cloud(at - Vector2(0, 6.0 + 14.0 * u), 36.0 + 20.0 * u, 20.0 + 10.0 * u, 3, Color(style().stone_light.lerp(style().bone, 0.45), 0.6), al * (1.0 - u), k + int(run.seed))
+
+
+## A solid shoulder guard leading the charge: a steel dome, a lit rim plate and spikes ahead, over a shadow.
+func _shoulder_guard(c: Vector2, dir: Vector2, colors: Array, al: float) -> void:
+	var st := style()
+	var steel := st.stone_light.lerp(st.bone, 0.3).lerp(colors[0], 0.25)
+	var o := dir.orthogonal()
+	solid_ball(c, GUARD_R * 1.15, steel, al)
+	var plate := PackedVector2Array([c - dir * GUARD_R * 0.9 + o * GUARD_R * 1.1, c + dir * GUARD_R * 0.7 + o * GUARD_R * 0.7,
+		c + dir * GUARD_R * 1.0, c + dir * GUARD_R * 0.7 - o * GUARD_R * 0.7, c - dir * GUARD_R * 0.9 - o * GUARD_R * 1.1])
+	inked_thick(plate, Color(lit_tone(steel), al * 0.9), 3.0)
+	for k in GUARD_SPIKES:
+		var off := o * (k - 1) * GUARD_R * 0.7
+		solid_blade(c + off + dir * GUARD_R * 0.6, c + off + dir * GUARD_R * 1.7, 12.0, st.bone, al)
+	solid_ball(c - dir * 4.0, GUARD_R * 0.55, lit_tone(colors[1]), al * 0.8)
+
+
+## Avalanche Charge: a rolling wave of boulders across the front with dust, each with a shadow.
+func _rubble_wave(run: Dictionary, feet: Vector2, dir: Vector2, colors: Array, al: float) -> void:
+	var o := dir.orthogonal()
+	for k in RUBBLE:
+		var row := k % 3
+		var lane := (float(k) / (RUBBLE - 1) - 0.5) * 2.0
+		var p := feet + dir * (30.0 + 44.0 * row) + o * lane * 46.0 * ArenaView.Y_SCALE * 1.6
+		var hop := absf(sin(float(tick()) * 0.4 + k * 1.3)) * 14.0
+		drop_shadow(p, hop, 36.0, al)
+		rock(p - Vector2(0, hop + 14.0), RUBBLE_R * (1.0 - 0.1 * row), k + int(run.seed), al, colors[0])
+	for k in count(4):
+		dust(feet - dir * (10.0 + 30.0 * k), 50.0, fmod(float(tick()) / 12.0 + k * 0.25, 1.0), al, tick() / 12 + k, 5)
+
+
+## Beast Lunge: a thick lit spear with a bone head, and a beast's claw glow lunging ahead of it.
+func _beast_spear(c: Vector2, dir: Vector2, s: float, colors: Array, al: float) -> void:
+	var st := style()
+	var o := dir.orthogonal()
+	var len := SPEAR_LEN
+	solid_blade(c - dir * len * 0.5, c + dir * len * 0.35, 13.0, st.wood_light, al)
+	solid_blade(c + dir * len * 0.3, c + dir * len * 0.75, 30.0, lit_tone(st.bone), al)
+	for k in CLAWS:
+		var off := o * (k - 1) * 20.0
+		band_line(c + off - dir * len * 0.1, c + off + dir * len * 0.45, Color(lit_tone(colors[1]), 0.9 * al), 5.0, 3.0, 0.7)
+
+
+## Champion's Gambit: a bold gold lance with a bright trail.
+func _lance(c: Vector2, dir: Vector2, colors: Array, al: float) -> void:
+	var st := style()
+	var gold := lit_tone(st.grace.lerp(colors[1], 0.3))
+	band_line(c - dir * LANCE_LEN * 0.9, c - dir * LANCE_LEN * 0.2, Color(gold, 0.6 * al), 18.0, 4.0, 0.4)
+	solid_blade(c - dir * LANCE_LEN * 0.4, c + dir * LANCE_LEN * 0.4, 16.0, st.wood_light.lerp(gold, 0.3), al)
+	solid_blade(c + dir * LANCE_LEN * 0.3, c + dir * LANCE_LEN * 0.8, 34.0, gold, al)
+	solid_ball(c - dir * LANCE_LEN * 0.1, 15.0, gold, al)
+
+
+## Emperor's Decree: a big gold laurel wreath facing forward with a sealed scroll slamming down in it.
+func _decree(run: Dictionary, c: Vector2, dir: Vector2, colors: Array, al: float) -> void:
+	var st := style()
+	wash(c, DECREE_R * 1.8, Color(colors[1], 0.32 * al))
+	laurel(c, DECREE_R, PI * 0.1, PI * 0.9, 8, colors, al, 1.0)
+	laurel(c, DECREE_R, PI * 1.1, PI * 1.9, 8, colors, al, 1.0)
+	var paper := lit_tone(st.bone)
+	var w := DECREE_R * 0.8
+	var pts := PackedVector2Array([c + Vector2(-w, -22), c + Vector2(w, -22), c + Vector2(w, 22), c + Vector2(-w, 22)])
+	thick(pts, side_vec(8.0), paper, al, INK)
+	solid_ball(c + Vector2(-w, 0), 14.0, paper, al)
+	solid_ball(c + Vector2(w, 0), 14.0, paper, al)
+	solid_ball(c, 16.0, st.health, al)
