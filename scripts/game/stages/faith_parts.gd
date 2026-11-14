@@ -245,15 +245,15 @@ const ANKH_TURN := 0.03
 const HEART_DEPTH := 0.5
 ## How much of the glow colour a heavenly cloud takes (the rest is white).
 const CLOUD_TINT := 0.35
-const CROSS_BEAM := 0.15
+const CROSS_BEAM := 0.21
 const CROSS_BAR_AT := 0.58
 const CROSS_SWAY := 0.35
 const CROSS_YAW_MIN := 0.55
 const CROSS_YAW_PACE := 6.0
-const CROSS_DEPTH := 0.2
+const CROSS_DEPTH := 0.16
 const HEART_STEPS := 14
-const PALM_RISE := 0.2
-const LOCK_DEPTH := 0.3
+const PALM_RISE := 0.26
+const LOCK_DEPTH := 0.38
 ## Floor plates' rise; seal walls: segments, opacity, top edge opacity and width.
 const FLOOR_POLY_RISE := 2.5
 const SEAL_WALL_SEGMENTS := 10
@@ -638,6 +638,26 @@ func tongue(base: Vector2, h: float, w: float, colors: Array, al: float, seed: i
 
 
 # --- Small emblems for the Specials (faith_sp_*; 2026-11-13): quick, bold, a fighter's size or less ---
+
+## An emblem's perch (round 5): the emblem stands BESIDE the caster (never over the head and its bars), hovering
+## over a lit pedestal ring with a faint shaft of light down to it, a glow behind it and a cast shadow. Returns
+## where the emblem's middle goes. `side` is -1 or +1 (which side of the caster), `size` the emblem's height.
+const PERCH_SIDE := 92.0
+const PERCH_HOVER := 62.0
+const PERCH_RING := 0.62
+const PERCH_SHAFT := 0.1
+const PERCH_GLOW := 0.8
+func perch(c: Vector2, side: float, size: float, colors: Array, al: float, hover := PERCH_HOVER) -> Vector2:
+	var foot := c + Vector2(side * PERCH_SIDE, 6.0)
+	var at := foot - Vector2(0, hover + size * 0.5)
+	light_pool(foot, size * 1.1, colors[0], al * 0.9)
+	floor_oval(foot, size * PERCH_RING, colors, al * 0.85)
+	floor_ring(foot, size * PERCH_RING, colors, al, 5.0)
+	solid_pillar(foot, hover + size * 0.3, size * PERCH_SHAFT, Color(colors[1], 0.22), al)
+	wash(at, size * PERCH_GLOW, Color(colors[1], 0.2 * al))
+	drop_shadow(foot, hover + size * 0.5, size * 0.8, al)
+	return at
+
 
 ## A heart of `r` radius: two balls and a point, a blade, turned toward the camera by a glow core. A hanging heart
 ## gets `ground_at` for its drop shadow.
