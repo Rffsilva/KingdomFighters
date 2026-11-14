@@ -248,10 +248,9 @@ func _won_row() -> void:
 	var kind := Label.new()
 	kind.text = "Tier %d, %s" % [won.tier(), RARITY_NAMES[clampi(won.rarity, 0, 3)]]
 	text.add_child(kind)
-	for code in won.gems:
-		var attribute := Label.new()
-		attribute.text = ATTRIBUTES.text_of(code)
-		text.add_child(attribute)
+	var chips := AttributeChips.row()
+	text.add_child(chips)
+	AttributeChips.fill(chips, won.gems, 18, won.item)
 	var where := Label.new()
 	where.text = message
 	where.add_theme_color_override("font_color", STYLE.bone.darkened(0.2))
