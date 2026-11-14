@@ -25,6 +25,11 @@ const TRENCH := 16.0
 const JUDGMENT_SCALE := 1.5
 const GAP_SHARE := 0.22
 const SPLIT_TICKS := 6
+## The blade's whole life (ticks after the strike), its sweep, the burst's life and the scar's lit linger.
+const BLADE_LIFE := 44
+const BLADE_SWEEP := 18.0
+const BURST_LIFE := 44
+const SCAR_GLOW := 40.0
 ## Winter Moon: the wave's height and width, crystals in its trail.
 const WAVE_HEIGHT := 130.0
 const BLADE_R := 90.0
@@ -127,17 +132,18 @@ func _judgment_air(run: Dictionary, colors: Array, al: float) -> void:
 	var reach := float(a.reach) * JUDGMENT_SCALE * scale_of(run)
 	var ang := _dir(run).angle()
 	var since := int(run.at) - a.startup
-	if not ended(run) and since >= -4 and since < 22:
-		var u := clampf(float(since + 4) / 18.0, 0.0, 1.0)
+	if not ended(run) and since >= -4 and since < BLADE_LIFE:
+		var u := clampf(float(since + 4) / BLADE_SWEEP, 0.0, 1.0)
+		var life := 1.0 - clampf(float(since - BLADE_SWEEP) / (BLADE_LIFE - BLADE_SWEEP), 0.0, 1.0) * 0.6
 		var at_ang := lerpf(ang - 1.1, ang + 1.1, u)
 		var pos := ground(c, Vector2.from_angle(at_ang) * reach * 0.9) - _lift()
 		var dir := Vector2.from_angle(at_ang + PI * 0.5)
 		var sweep := ground(Vector2.ZERO, dir).normalized()
-		bold_trail(pos, -sweep, 260.0, 40.0, colors, al * (1.0 - u * 0.4))
-		moon_plane(pos, sweep, BLADE_R * scale_of(run), 0.34, Color(colors[0], 1.0), al, _lift().y)
-	if since >= 0 and since < 26:
+		bold_trail(pos, -sweep, 260.0, 40.0, colors, al * (1.0 - u * 0.4) * life)
+		moon_plane(pos, sweep, BLADE_R * scale_of(run), 0.34, Color(colors[0], 1.0), al * life, _lift().y)
+	if since >= 0 and since < BURST_LIFE:
 		var pf := prey_feet(run)
-		impact(chest(pf), pf, FLASH_R * 1.4, colors, al, float(since) / 26.0, 2)
+		impact(chest(pf), pf, FLASH_R * 1.4, colors, al, float(since) / BURST_LIFE, 2)
 
 
 ## The Final Judgment's cut: a rift in the floor along an arc round the caster (a hairline traced first, then a gap of
@@ -162,6 +168,8 @@ func _judgment_floor(run: Dictionary, colors: Array, al: float) -> void:
 		floor_crack(scar, 10.0 + reach * GAP_SHARE * open * 0.6, 4.0 + open * 10.0, Color(style().void_color, 1.0), 0.85 * al, 0.1)
 		if open > 0.0:
 			v.draw_polyline(scar, Color(colors[0], al * open), 7.0)
+		elif not ended(run):
+			v.draw_polyline(scar, Color(colors[0], al * 0.8 * (1.0 - clampf(float(since - SPLIT_TICKS * 3) / SCAR_GLOW, 0.0, 1.0))), 5.0)
 		return
 	var u := float(at + 1) / a.startup
 	var line := PackedVector2Array()
