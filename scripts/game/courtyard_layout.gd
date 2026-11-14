@@ -126,8 +126,8 @@ static func hall_available() -> bool:
 @export var forge := Rect2i(-520, 330, 140, 70)
 ## The Tavern: the Gambler's dice table (she stands behind it, to the north) before the building (solid): gold for a
 ## piece of gear in a chosen slot (gambler.gd).
-@export var tavern := Rect2i(-340, 400, 180, 60)
-@export var gambler := Rect2i(-290, 475, 96, 36)
+@export var tavern := Rect2i(-340, 370, 180, 60)
+@export var gambler := Rect2i(-290, 445, 96, 36)
 
 ## The Trainer's practice rack (he stands behind it, to the north), before the barracks: where levels are picked and
 ## stat points reset (trainer in characters_screen.gd).
@@ -154,9 +154,9 @@ func marshal_yard() -> Rect2i:
 ## The Clock tower in the lower bailey's east side: the Timeline Manager's counter (he stands behind it, to the
 ## north) rewinds the Open World's boss yards (timeline_manager.gd, WorldTimeline), the building and the great clock
 ## on its counter's west end (a tall case clock whose hands run backward). Solid.
-@export var clock_tower := Rect2i(100, 400, 200, 70)
-@export var timeline := Rect2i(160, 485, 96, 36)
-@export var timeline_clock := Rect2i(164, 453, 26, 18)
+@export var clock_tower := Rect2i(100, 370, 200, 70)
+@export var timeline := Rect2i(160, 455, 96, 36)
+@export var timeline_clock := Rect2i(164, 423, 26, 18)
 ## The Kingdom Bank (a stone strongroom, the Kingdom's storage as the Armory is the account's) on the lower
 ## bailey's east side (kingdom_bank.gd). Solid.
 @export var kingdom_bank := Rect2i(330, 340, 170, 80)
@@ -202,8 +202,8 @@ func marshal_yard() -> Rect2i:
 	# The street's branches: the Smithy and the Tavern, the Bank and the Clock tower.
 	PackedVector2Array([Vector2(0, 400), Vector2(-250, 410), Vector2(-430, 420)]),
 	PackedVector2Array([Vector2(0, 400), Vector2(250, 400), Vector2(400, 440)]),
-	PackedVector2Array([Vector2(0, 530), Vector2(-240, 530)]),
-	PackedVector2Array([Vector2(0, 530), Vector2(210, 530)]),
+	PackedVector2Array([Vector2(0, 500), Vector2(-240, 500)]),
+	PackedVector2Array([Vector2(0, 500), Vector2(210, 500)]),
 ]
 ## The set dressing: {kind, at (courtyard pixels, the footprint's middle)}. Each kind's footprint (DRESSING_FOOTPRINTS)
 ## is solid; kinds without one (flowers, weeds) are art only. Drawn by the painter. Only nature, lamps and banners
@@ -246,8 +246,8 @@ const DRESSING_FOOTPRINTS := {
 @export var spawn_weapon_master := Vector2i(305, 175)
 @export var spawn_book := Vector2i(345, -362)
 @export var spawn_open_world := Vector2i(0, 650)
-@export var spawn_timeline := Vector2i(208, 555)
-@export var spawn_gambler := Vector2i(-242, 545)
+@export var spawn_timeline := Vector2i(208, 525)
+@export var spawn_gambler := Vector2i(-242, 515)
 @export var spawn_marshal := Vector2i(315, 68)
 @export var spawn_arena := Vector2i(-920, -335)
 ## In the great hall, south of the map table: where a march or a siege comes back to.

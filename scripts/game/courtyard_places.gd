@@ -186,7 +186,12 @@ static func _herald(p, canvas: CanvasItem, r: Rect2) -> void:
 		var x: float = lerpf(ring[0].x + 4.0, ring[1].x - 4.0, float(k) / n)
 		canvas.draw_line(Vector2(x, y + 14.0), Vector2(x, y - 20.0), style.wood_dark, 3.0)
 	canvas.draw_line(Vector2(ring[0].x + 4.0, y - 20.0), Vector2(ring[1].x - 4.0, y - 20.0), style.wood, 4.0)
-	p._draw_door(canvas, base, &"online")
+	# A plain door at the tower's foot, and the Online sign hung on the balcony rail.
+	Buildings.door(p, canvas, foot, 34.0, 52.0)
+	var look: Dictionary = p.DOOR_LOOKS[&"online"]
+	p._draw_door_sign(canvas, foot + Vector2(0, -HERALD_BALCONY - 6.0), look, p.highlight == &"online")
+	p._draw_pennant(canvas, foot + Vector2(-HERALD_WIDTH / 2.0 - 10.0, -HERALD_BALCONY - 30.0), look.board)
+	p._draw_pennant(canvas, foot + Vector2(HERALD_WIDTH / 2.0 + 10.0, -HERALD_BALCONY - 30.0), look.board)
 
 
 ## The sally port: a small gate in the west wall, a watch fire beside it.
@@ -196,12 +201,24 @@ static func _port(p, canvas: CanvasItem, r: Rect2) -> void:
 	if not p._in_view(canvas, Rect2(f[0].x - 60.0, f[0].y - 260.0, f[1].x - f[0].x + 120.0, 280.0), 40.0):
 		return
 	_stone(p, canvas, r, PORT_WALL)
+	for x in [r.position.x + 18.0, r.end.x - 18.0]:
+		p._block(canvas, Rect2(x - 12.0, r.end.y - 14.0, 24.0, 14.0), PORT_WALL + 14.0, style.keep_light, style.keep_stone, 1.5)
 	var view_rect: Rect2 = ArenaView.screen_rect(canvas).grow(120.0)
 	Buildings.teeth(p, canvas, f[0].x + 3.0, f[1].x - 3.0, p.at(r.position).y - PORT_WALL, view_rect)
-	p._draw_door(canvas, Vector2(r.get_center().x, r.end.y), &"arena")
+	# A small arched gate in the wall: stone frame, open dark leaves, the sign on a plank over it.
+	var foot: Vector2 = p.at(Vector2(r.get_center().x, r.end.y))
+	var half := 26.0
+	var spring := 34.0
+	var gate := Buildings.arch_poly(foot, half, spring)
+	p._poly(canvas, gate, style.void_color, 1.0)
+	canvas.draw_rect(Rect2(foot.x - half + 3.0, foot.y - 14.0, half * 2.0 - 6.0, 14.0), Color(style.hyperarmor_rim, 0.25))
+	p._gate_frame(canvas, foot, half, spring, 12.0, style.keep_light)
+	p._open_leaves(canvas, foot, half, spring, style.wood)
+	var look: Dictionary = p.DOOR_LOOKS[&"arena"]
+	p._draw_door_sign(canvas, foot + Vector2(0, -PORT_WALL - 26.0), look, p.highlight == &"arena")
 	# The watch fire: an iron basket on a post at the gate's side.
-	var fire := Vector2(r.end.x + 22.0, r.end.y + 2.0)
-	p._hall_brazier(canvas, fire)
+	for fx in [r.position.x - 6.0, r.end.x + 6.0]:
+		p._hall_brazier(canvas, Vector2(fx, r.end.y + 2.0))
 
 
 ## The Descent: a heavy stone mass over a stair mouth, with buttresses, teeth and the great arch.
@@ -218,3 +235,5 @@ static func _descent(p, canvas: CanvasItem, r: Rect2) -> void:
 		var b := Rect2(x - 12.0, r.end.y - 16.0, 24.0, 16.0)
 		p._block(canvas, b, DESCENT_WALL + 12.0, style.keep_light, style.keep_stone, 1.5)
 	p._draw_great_gate(canvas, r)
+	for x in [-88.0, 88.0]:
+		p._hall_brazier(canvas, Vector2(p.layout.great_gate_x + x, r.end.y - 2.0))

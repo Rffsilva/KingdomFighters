@@ -337,6 +337,7 @@ func _draw_bailey(canvas: CanvasItem, area: Rect2) -> void:
 	_draw_stones(canvas, Rect2(layout.open_world_lane()), [style.stone, style.stone_light, style.stone_light.lightened(0.08)])
 	_paved.append(Rect2(layout.open_world_lane()))
 	Ground.draw_streets(self, canvas)
+	Ground.draw_beds(self, canvas)
 	_draw_kerbs(canvas)
 	# Tufts on the turf (not on the stone).
 	for k in 240:
@@ -572,13 +573,22 @@ func _draw_yard_floor(canvas: CanvasItem, id: StringName, yard: Rect2) -> void:
 				return style.dirt_dark.lerp(style.void_color, 0.2 + 0.1 * (pick % 3))
 			&"online":
 				return style.keep_light.lerp(Color("a8b4c8"), 0.35 + 0.08 * (pick % 3))
-		return style.keep_dark.lerp(style.void_color, 0.35 + 0.1 * (pick % 3))
+		return style.stone.lerp(style.stone_light, 0.2 + 0.2 * (pick % 3))
 	for row in rows:
 		for col in cols:
 			var tile := Rect2(yard.position + Vector2(col, row) * step, Vector2(step, step)).intersection(yard)
 			var pick := absi(col * 73856093 ^ row * 19349663) % 7
 			var from := at(tile.position)
 			TerrainArt.draw_floor(canvas, Rect2(from, at(tile.end) - from), pick + col, tone_of.call(pick), tile.size / step)
+	if id == &"dungeon":
+		# The staging area is paved: a kerb of masonry round it.
+		var face := style.stone_light.darkened(KERB_FACE_DARK)
+		var corners := [yard.position, Vector2(yard.end.x, yard.position.y), yard.end, Vector2(yard.position.x, yard.end.y)]
+		var outs := [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]
+		for k in 4:
+			var sa := at(corners[k])
+			var sb := at(corners[(k + 1) % 4])
+			Depth.ledge(canvas, style, sa if sa.x <= sb.x else sb, sb if sa.x <= sb.x else sa, outs[k], KERB_HEIGHT, face)
 	var center := yard.get_center()
 	_centered(canvas, at(center) + Vector2(0, 5), YARD_LABELS[id], 15, Color(style.grace, 0.55))
 
@@ -1216,12 +1226,6 @@ func _draw_kingdom_bank(canvas: CanvasItem) -> void:
 	for k in range(1, 6):
 		var y := fl.y - BANK_HEIGHT * k / 6.0
 		canvas.draw_line(Vector2(fl.x, y), Vector2(fr.x, y), Color(style.ink, 0.28), 1.5)
-	# A gable of slate over the front, and a cornice under it.
-	var peak := Vector2((fl.x + fr.x) / 2.0, fl.y - BANK_HEIGHT - BANK_GABLE)
-	_textured(canvas, PackedVector2Array([fl + up - Vector2(6, 0), fr + up + Vector2(6, 0), peak]), "prop_slate",
-		style.keep_stone.darkened(0.45))
-	_textured(canvas, PackedVector2Array([fl + up - Vector2(6, 0), fr + up + Vector2(6, 0), fr + up + Vector2(6, 8),
-		fl + up + Vector2(-6, 8)]), "prop_slate", style.keep_stone.darkened(0.25))
 	# Two pale columns at the corners.
 	for x in [fl.x + 6.0, fr.x - 6.0]:
 		canvas.draw_line(Vector2(x, fl.y), Vector2(x, fl.y + up.y), style.ink, 11.0)
@@ -1234,21 +1238,22 @@ func _draw_kingdom_bank(canvas: CanvasItem) -> void:
 	TerrainArt.draw_stretched(canvas, "prop_grille", win, style.iron)
 	_textured(canvas, _rect(Rect2(win.position + Vector2(-4, win.size.y), Vector2(win.size.x + 8, 6))), "prop_wood_top",
 		style.wood_light, 1.5)
-	# The vault door: a round iron door with a gold ring, three spokes and a hub.
-	var door := Vector2(fl.x + w * 0.74, fl.y - 36.0)
-	TerrainArt.draw_prop(canvas, "prop_vault_door", door, Color.WHITE, Vector2.ONE, false)
-	# The sign: a gold coin on a hanging board.
-	var sign_c := Vector2((fl.x + fr.x) / 2.0, fl.y - BANK_HEIGHT - 8.0)
-	_textured(canvas, _rect(Rect2(sign_c + Vector2(-17, -6), Vector2(34, 22))), "prop_wood_top", style.wood_dark, 1.5)
-	canvas.draw_circle(sign_c + Vector2(0, 5), 8.0, style.grace)
-	canvas.draw_arc(sign_c + Vector2(0, 5), 8.0, 0.0, TAU, 14, style.ink, 1.5)
-	canvas.draw_line(sign_c + Vector2(0, 0), sign_c + Vector2(0, 10), style.ink, 1.5)
-	# Painted over the details above, so the front is lit on its left and shaded on its right.
+	# The iron-banded door, two barred windows, and the coin sign hung from a bracket (courtyard look round 2).
+	Buildings.door(self, canvas, Vector2(fl.x + w * 0.76, fl.y), 32.0, 48.0)
+	for x in [0.57, 0.93]:
+		var wc := Vector2(fl.x + w * x, fl.y - 50.0)
+		Buildings.window(self, canvas, wc, 16.0, 22.0, false, false)
+		for k in range(-1, 2):
+			canvas.draw_line(wc + Vector2(k * 4.0, -2.0), wc + Vector2(k * 4.0, -20.0), style.iron, 1.8)
+	var sign_c := Vector2(fr.x + 10.0, fl.y - BANK_HEIGHT * 0.8)
+	canvas.draw_line(sign_c + Vector2(-12, -6), sign_c + Vector2(24, -8), style.iron, 3.0)
+	_textured(canvas, _rect(Rect2(sign_c + Vector2(6, -4), Vector2(34, 26))), "prop_wood_top", style.wood_dark, 1.5)
+	canvas.draw_circle(sign_c + Vector2(23, 9), 8.0, style.grace)
+	canvas.draw_arc(sign_c + Vector2(23, 9), 8.0, 0.0, TAU, 14, style.ink, 1.5)
 	Depth.shade_face(canvas, style, Rect2(fl + up, Vector2(w, BANK_HEIGHT)))
-	canvas.draw_colored_polygon(PackedVector2Array([peak, fr + up + Vector2(6, 0), Vector2(peak.x, fl.y - BANK_HEIGHT)]),
-		Color(style.ink, BANK_GABLE_SHADE))
+	Buildings.roof(self, canvas, r, BANK_HEIGHT, 40.0, Buildings.SLATE, 9.0)
 	if highlight == &"kingdom_bank":
-		var outline := PackedVector2Array([fl, fr, fr + up, peak, fl + up, fl])
+		var outline := PackedVector2Array([fl, fr, fr + up, fl + up, fl])
 		canvas.draw_polyline(outline, style.grace, 2.5)
 
 
