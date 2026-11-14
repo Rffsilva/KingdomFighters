@@ -601,7 +601,21 @@ LIGHTNING = "#bfe8ff"
 
 
 def poacher_helm():
-    return swap(shadowweave_cowl(), {SHADOW: POACH, SHADOW_DARK: POACH_DARK, FROST: POACH_LEATHER})
+    """A hunter's bycocket: a soft cap with a brim pointed in front and turned
+    up behind, one long feather, a scarf round the neck; the hair shows."""
+    m = helm_shell(2.2, hz(-0.5), POACH, top_extra=-0.3)
+    rx, ry = H.skull_radius(hz(-1.0), 2.2)
+    # The brim: a wide ring, pointing forward into a beak, upturned at the back.
+    m += column([(hz(-1.6), rx + 4.0, ry + 3.6, 0, -0.4), (hz(-0.6), rx + 2.4, ry + 2.2, 0, -0.4)], 10, POACH_DARK)
+    m += cone((0, ry + 0.5, hz(-0.5)), (0, ry + 12.0, hz(2.5)), rx * 1.0, 4, POACH_DARK, squash=0.25)
+    m += cone((0, -ry - 0.5, hz(-0.5)), (0, -ry - 4.0, hz(3.5)), rx * 0.6, 4, POACH_DARK, squash=0.3)
+    # One long feather swept back from the side.
+    m += tube([(rx * 0.8, 3.0, hz(3.0)), (rx + 3.5, -2.0, hz(13.0)), (rx + 4.5, -10.0, hz(19.0)), (rx + 3.5, -18.0, hz(17.0))],
+              [1.2, 2.4, 2.2, 0.2], 4, FEATHER, squash=0.4)
+    # The scarf.
+    m += column([(NECK_Z - 4.0, 13.2, 9.8, 0, -0.6), (NECK_Z - 0.4, 12.4, 9.4, 0, -0.6)], 10, POACH_LEATHER)
+    m += tube([(-6.0, 9.0, NECK_Z - 2.0), (-8.0, 8.5, NECK_Z - 8.0), (-7.0, 8.0, NECK_Z - 13.0)], [1.8, 1.6, 0.4], 4, POACH_LEATHER)
+    return m
 
 
 def poacher_chest():
@@ -610,6 +624,9 @@ def poacher_chest():
     m += cape(POACH, top=SHOULDER_Z + 1.5, bottom=34.0, spread=0.5, rows=3, cols=5, seed=21)
     m += sphere((-9.0, 7.0, HIP_Z - 2.0), (2.4, 2.0, 4.0), 5, 3, "#9a8a70").jitter(0.4, 3)
     m += quiver(POACH_LEATHER, "#dcd0a4", out=4.2, arrows=3)
+    # A strap across the chest with a brass buckle.
+    m += tube([front(50, 1.6, -9.0), front(47, 2.0, 0.0), front(44, 1.6, 9.0)], [1.2] * 3, 4, POACH_DARK, squash=0.5)
+    m += box(front(47, 2.6), (2.6, 1.0, 2.6), "#c9a23a")
     return m
 
 
@@ -1717,7 +1734,7 @@ TIER1_ACCENTS = {
     "tribesman": ("#3a7ab0", "#ece0c4", 2.6, 4.0),      # woad blue, bone studs
     "apprentice": ("#7a50c8", "#e0b858", 4.0, 1.6),     # violet, gold stitches
     "acolyte": ("#e0a41e", "#a8502e", 3.8, -3.0),       # sun gold, terracotta
-    "poacher": ("#b8502e", "#dcd0a4", 3.2, 1.4),        # rust red, cream
+    "poacher": ("#b8502e", "#dcd0a4", 2.6, -0.2),        # rust red, cream
     "squire": ("#2f62b0", "#d4aa48", 3.6, 3.0),         # heraldic blue, brass
     "pit_fighter": ("#b02a2e", "#ecdcb8", 2.6, 3.0),    # crimson, ivory
     "novice": ("#dc7a24", "#f4e8c4", 2.2, 3.2),         # saffron, cream
@@ -1783,7 +1800,7 @@ for _name in TIER1_ACCENTS:
         accent_set(SETS, _name, globals())
 
 # Helms that leave the hair showing (circlets, headbands); the rest cover it.
-_OPEN = ["novice", "ascended", "scribe", "grove_tender", "worldroot", "cutpurse"]
+_OPEN = ["novice", "ascended", "scribe", "grove_tender", "worldroot", "cutpurse", "poacher"]
 HIDE_HAIR = ["%s_helm" % name for name in TIER_SETS if name not in _OPEN]
 
 DYES = {
