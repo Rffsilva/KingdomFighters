@@ -528,24 +528,28 @@ static func _antlers(s: StageSolids, hp: Callable, col: Color, al: float, ink: f
 
 const FLAP_AMP := 0.95
 const FLAP_DOWN := 0.5
-const WING_NEAR_Y := 0.32
-const WING_FAR_Y := 0.5
-const WING_RAISE := 0.95
+const WING_NEAR_Y := 0.6
+const WING_FAR_Y := 0.6
+const WING_RAISE := 0.8
 ## Birds draw this much bigger than their size says (a bird reads from its wings).
 const BIRD_BIG := 1.3
 const BODY_SHADOW := 0.55
 const FEATHER_PUSH := 0.1
 const BEAK_INK := 0.8
+## A wing's thickness (share of the bird length) and the body's depth share.
+const WING_THICK := 0.045
+const BIRD_DEPTH := 0.62
+const BAND_N := 2
 
 # Per kind: bl body length (x size unit), bd depth, hr head radius, nk neck (forward, up), span, chord, sweep (wing tip drawn back
 # by this share of the span), tail length, tail fan half width, beak length, beak hook (down), feather points on the trailing edge.
 const BIRDS := {
-	&"falcon": {"bl": 0.62, "bd": 0.2, "hr": 0.085, "nk": Vector2(0.06, 0.03), "span": 1.1, "chord": 0.44, "sweep": 0.5, "tail": 0.34, "fan": 0.09, "beak": 0.09, "hook": 0.05, "feathers": 3},
-	&"raven": {"bl": 0.6, "bd": 0.22, "hr": 0.095, "nk": Vector2(0.06, 0.03), "span": 1.05, "chord": 0.5, "sweep": 0.32, "tail": 0.3, "fan": 0.1, "beak": 0.16, "hook": 0.03, "feathers": 5},
-	&"eagle": {"bl": 0.74, "bd": 0.24, "hr": 0.1, "nk": Vector2(0.08, 0.04), "span": 1.4, "chord": 0.58, "sweep": 0.26, "tail": 0.34, "fan": 0.11, "beak": 0.13, "hook": 0.07, "feathers": 5},
-	&"owl": {"bl": 0.5, "bd": 0.34, "hr": 0.16, "nk": Vector2(0.03, 0.04), "span": 0.95, "chord": 0.52, "sweep": 0.2, "tail": 0.2, "fan": 0.1, "beak": 0.05, "hook": 0.03, "feathers": 4},
-	&"crane": {"bl": 0.7, "bd": 0.16, "hr": 0.06, "nk": Vector2(0.22, 0.36), "span": 1.4, "chord": 0.4, "sweep": 0.32, "tail": 0.2, "fan": 0.06, "beak": 0.2, "hook": 0.0, "feathers": 5},
-	&"phoenix": {"bl": 0.7, "bd": 0.22, "hr": 0.09, "nk": Vector2(0.1, 0.07), "span": 1.4, "chord": 0.58, "sweep": 0.3, "tail": 0.5, "fan": 0.08, "beak": 0.1, "hook": 0.04, "feathers": 5},
+	&"falcon": {"bl": 0.62, "bd": 0.2, "hr": 0.085, "nk": Vector2(0.06, 0.03), "span": 1.15, "chord": 0.36, "sweep": 0.62, "tail": 0.34, "fan": 0.09, "beak": 0.09, "hook": 0.05, "feathers": 2, "notch": 0.05, "tailk": "bands", "bk": 0.8},
+	&"raven": {"bl": 0.6, "bd": 0.22, "hr": 0.095, "nk": Vector2(0.06, 0.03), "span": 1.05, "chord": 0.66, "sweep": 0.3, "tail": 0.3, "fan": 0.1, "beak": 0.16, "hook": 0.03, "feathers": 5, "notch": 0.13, "tailk": "wedge", "bk": 1.6},
+	&"eagle": {"bl": 0.74, "bd": 0.24, "hr": 0.1, "nk": Vector2(0.08, 0.04), "span": 1.4, "chord": 0.7, "sweep": 0.26, "tail": 0.34, "fan": 0.11, "beak": 0.13, "hook": 0.07, "feathers": 5, "notch": 0.2, "tailk": "fan", "bk": 1.2},
+	&"owl": {"bl": 0.5, "bd": 0.34, "hr": 0.16, "nk": Vector2(0.03, 0.04), "span": 0.95, "chord": 0.52, "sweep": 0.2, "tail": 0.2, "fan": 0.1, "beak": 0.05, "hook": 0.03, "feathers": 4, "notch": 0.12, "tailk": "fan", "bk": 1.0},
+	&"crane": {"bl": 0.7, "bd": 0.16, "hr": 0.06, "nk": Vector2(0.22, 0.36), "span": 1.4, "chord": 0.4, "sweep": 0.32, "tail": 0.2, "fan": 0.06, "beak": 0.2, "hook": 0.0, "feathers": 5, "notch": 0.16, "tailk": "fan", "bk": 0.6},
+	&"phoenix": {"bl": 0.7, "bd": 0.22, "hr": 0.09, "nk": Vector2(0.1, 0.07), "span": 1.4, "chord": 0.58, "sweep": 0.3, "tail": 0.5, "fan": 0.08, "beak": 0.1, "hook": 0.04, "feathers": 5, "notch": 0.18, "tailk": "fan", "bk": 1.0},
 }
 
 
@@ -566,6 +570,8 @@ static func bird(s: StageSolids, pos: Vector2, ground: Vector2, facing: float, s
 	s.drop_shadow(ground, height, B * float(sp.span) * BODY_SHADOW, alpha)
 	var bl: float = sp.bl
 	var bd: float = sp.bd
+	var bdep := bd * B * BIRD_DEPTH
+	var bD := Vector2(f * bdep * DEPTH_SHEAR, -bdep)
 	var at := func(p: Vector2) -> Vector2:
 		return pos + Vector2(p.x * f, -p.y) * B
 	var phi := sin(TAU * flap_t) * FLAP_AMP
@@ -584,16 +590,16 @@ static func bird(s: StageSolids, pos: Vector2, ground: Vector2, facing: float, s
 			_poly(s, limb(PackedVector2Array([hip, claw]), PackedFloat32Array([B * 0.025, B * 0.012])), _tone(base_color, 0.4).darkened(0.2), alpha, ink * 0.6)
 
 	# Far wing, tail, body, near wing, neck and head.
-	_wing(s, shoulder, f, B, sp, phi, true, base_color, alpha, ink, kind)
-	_tail(s, at, B, sp, base_color, alpha, ink, kind)
+	_wing(s, shoulder + bD * 0.8, f, B, sp, phi, true, base_color, alpha, ink, kind)
+	_tail(s, at, B, sp, base_color, alpha, ink, kind, bD)
 	var body := [Vector2(bl * 0.55, bd * 0.15), Vector2(bl * 0.3, bd * 0.55), Vector2(-bl * 0.1, bd * 0.5), Vector2(-bl * 0.5, bd * 0.12),
 		Vector2(-bl * 0.55, -bd * 0.12), Vector2(-bl * 0.1, -bd * 0.5), Vector2(bl * 0.35, -bd * 0.4)]
 	var bpx := PackedVector2Array()
 	for p: Vector2 in body:
 		bpx.append(at.call(p))
-	_poly(s, bpx, base_color, alpha, ink)
+	var front_c := base_color.lerp(shade, FRONT_MIX) if f > 0.0 else base_color.lerp(lit, 0.2)
+	_prism(s, bpx, bD, base_color, lit.lerp(st.bone, TOP_BRIGHT), front_c, alpha, ink)
 	_poly(s, PackedVector2Array([bpx[3], bpx[4], bpx[5], bpx[6], bpx[0], at.call(Vector2(bl * 0.3, -bd * 0.1)), at.call(Vector2(-bl * 0.1, -bd * 0.18)), at.call(Vector2(-bl * 0.4, -bd * 0.02))]), shade, alpha)
-	_poly(s, PackedVector2Array([bpx[0], bpx[1], bpx[2], bpx[3], at.call(Vector2(-bl * 0.4, bd * 0.3)), at.call(Vector2(-bl * 0.05, bd * 0.34)), at.call(Vector2(bl * 0.3, bd * 0.4))]), lit, alpha)
 	if kind == &"owl" or kind == &"eagle" or kind == &"phoenix":
 		var breast := PackedVector2Array([at.call(Vector2(bl * 0.5, -bd * 0.05)), at.call(Vector2(bl * 0.3, -bd * 0.4)), at.call(Vector2(-bl * 0.05, -bd * 0.4)), at.call(Vector2(bl * 0.1, bd * 0.0))])
 		_poly(s, breast, _tone(base_color, 0.35) if kind != &"phoenix" else st.grace, alpha)
@@ -618,17 +624,32 @@ static func _fan(s: StageSolids, center: Vector2, ring: PackedVector2Array, col:
 	s.v.draw_polyline(line, Color(StageSolids._st().ink, INK_ALPHA * al), ink)
 
 
-static func _tail(s: StageSolids, at: Callable, B: float, sp: Dictionary, base: Color, al: float, ink: float, kind: StringName) -> void:
+static func _tail(s: StageSolids, at: Callable, B: float, sp: Dictionary, base: Color, al: float, ink: float, kind: StringName, bd: Vector2) -> void:
 	var bl: float = sp.bl
 	var tl: float = sp.tail
 	var fan: float = sp.fan
 	var root: float = -bl * 0.45
-	var pts := [Vector2(root, 0.03), Vector2(root - tl, fan * 1.3), Vector2(root - tl * 1.1, fan * 0.3), Vector2(root - tl * 1.05, -fan * 0.7), Vector2(root, -0.03)]
+	var pts: Array
+	match str(sp.tailk):
+		"wedge":
+			pts = [Vector2(root, 0.035), Vector2(root - tl * 0.7, fan * 1.1), Vector2(root - tl * 1.25, 0.0), Vector2(root - tl * 0.7, -fan * 0.9), Vector2(root, -0.035)]
+		"bands":
+			pts = [Vector2(root, 0.035), Vector2(root - tl, fan * 1.1), Vector2(root - tl * 1.05, -fan * 0.9), Vector2(root, -0.035)]
+		_:
+			pts = [Vector2(root, 0.03), Vector2(root - tl, fan * 1.3), Vector2(root - tl * 1.1, fan * 0.3), Vector2(root - tl * 1.05, -fan * 0.7), Vector2(root, -0.03)]
 	var px := PackedVector2Array()
 	for p: Vector2 in pts:
-		px.append(at.call(p))
-	_poly(s, px, StageSolids.shade_tone(base), al, ink)
-	_poly(s, PackedVector2Array([px[0], px[1], at.call(Vector2(root - tl * 0.6, fan * 0.35)), px[4]]), base, al)
+		px.append(at.call(p) + bd * 0.5)
+	var sh := StageSolids.shade_tone(base)
+	var td := Vector2(bd.x * 0.35, bd.y * 0.35)
+	_prism(s, px, td, sh, StageSolids.lit_tone(base), sh, al, ink, false)
+	_poly(s, PackedVector2Array([px[0], px[1], at.call(Vector2(root - tl * 0.6, fan * 0.35)) + bd * 0.5, px[px.size() - 1]]), base, al)
+	if str(sp.tailk) == "bands":
+		for j in BAND_N:
+			var u := (float(j) + 1.0) / (BAND_N + 1.0)
+			var a0: Vector2 = px[0].lerp(px[1], u)
+			var b0: Vector2 = px[px.size() - 1].lerp(px[px.size() - 2], u)
+			s.v.draw_line(a0, b0, Color(StageSolids._st().ink, 0.75 * al), maxf(1.4, ink * 1.3))
 	if kind == &"phoenix":
 		for j in 3:
 			var y0 := (float(j) - 1.0) * 0.05
@@ -654,8 +675,8 @@ static func _head_bird(s: StageSolids, c: Vector2, f: float, hr: float, B: float
 	if kind == &"owl":
 		_poly(s, PackedVector2Array([h.call(-0.8, 0.6), h.call(-0.7, 1.7), h.call(-0.2, 0.9)]), shade, al, ink * 0.8)
 		_poly(s, PackedVector2Array([h.call(0.2, 0.9), h.call(0.7, 1.7), h.call(0.8, 0.5)]), base, al, ink * 0.8)
-	_poly(s, skull, head_col, al, ink)
-	_poly(s, PackedVector2Array([skull[1], skull[2], skull[3], h.call(0.3, 0.55), h.call(-0.5, 0.5)]), StageSolids.lit_tone(head_col), al)
+	var hdp := hr * 0.55
+	_prism(s, skull, Vector2(f * hdp * DEPTH_SHEAR, -hdp), head_col, StageSolids.lit_tone(head_col).lerp(st.bone, TOP_BRIGHT), head_col.lerp(StageSolids.shade_tone(head_col), FRONT_MIX) if f > 0.0 else head_col, al, ink)
 	_poly(s, PackedVector2Array([skull[4], skull[5], skull[6], h.call(-0.3, -0.35), h.call(0.5, -0.3)]), StageSolids.shade_tone(head_col), al)
 	var bk: float = float(sp.beak) * B
 	var hook: float = float(sp.hook) * B
@@ -666,7 +687,8 @@ static func _head_bird(s: StageSolids, c: Vector2, f: float, hr: float, B: float
 		beak_col = _tone(st.grace_dark, 0.0)
 	var b0 := c + Vector2(f * hr * 0.75, -hr * 0.25)
 	var tip := b0 + Vector2(f * bk, hook)
-	var upper := PackedVector2Array([b0 + Vector2(0, -hr * 0.3), tip, b0 + Vector2(f * bk * 0.2, hr * 0.25 + hook * 0.2) if hook > 0.0 else b0 + Vector2(f * bk * 0.2, hr * 0.15), b0 + Vector2(0, hr * 0.25)])
+	var bt: float = float(sp.bk)
+	var upper := PackedVector2Array([b0 + Vector2(0, -hr * 0.3 * bt), tip, b0 + Vector2(f * bk * 0.2, hr * 0.25 * bt + hook * 0.2) if hook > 0.0 else b0 + Vector2(f * bk * 0.2, hr * 0.15 * bt), b0 + Vector2(0, hr * 0.25 * bt)])
 	_poly(s, upper, beak_col, al, ink * BEAK_INK)
 	_poly(s, PackedVector2Array([upper[0], upper[1], b0 + Vector2(f * bk * 0.5, -hr * 0.05)]), StageSolids.lit_tone(beak_col), al)
 	var eye_at: Vector2 = h.call(0.32, 0.15)
@@ -680,33 +702,44 @@ static func _head_bird(s: StageSolids, c: Vector2, f: float, hr: float, B: float
 		_poly(s, PackedVector2Array([h.call(0.2, 0.95), h.call(0.9, 0.55), h.call(0.5, 0.2)]), st.health, al)
 
 
-## One wing: far (behind the body, drawn up the screen) or near (in front, down the screen), each of two planes: the
-## leading half lit and the trailing half shaded with feather points.
+## One wing: far (behind the body, drawn up the screen) or near (in front, down the screen). A thick slab: the leading
+## edge shows its thickness, the leading half of the upper face is lit, the trailing edge is fingered feathers.
 static func _wing(s: StageSolids, root: Vector2, f: float, B: float, sp: Dictionary, phi: float, far: bool, base: Color, al: float, ink: float, kind: StringName) -> void:
 	var span: float = float(sp.span) * B * 0.5
 	var chord: float = float(sp.chord) * B
 	var sweep: float = sp.sweep
 	var vy := (-WING_FAR_Y * cos(phi) - WING_RAISE * sin(phi)) if far else (WING_NEAR_Y * cos(phi) - WING_RAISE * sin(phi))
-	vy = (-WING_FAR_Y * cos(phi) - WING_RAISE * sin(phi)) if far else (WING_NEAR_Y * cos(phi) - WING_RAISE * sin(phi))
 	vy = clampf(vy, -1.0, 1.0)
-	var vx := -sweep * (1.0 - 0.4 * absf(vy)) 
+	var vx := -sweep * (1.0 - 0.4 * absf(vy))
 	var tip := root + Vector2(vx * f * span, vy * span)
-	var rr := root + Vector2(0.0, -0.0)
+	var axis := (tip - root).normalized()
+	var lead_root := root + Vector2(chord * f * 0.12, 0.0)
+	var lead_mid := root.lerp(tip, 0.5) + Vector2(chord * f * 0.12, 0.0)
 	var trail_root := root + Vector2(-chord * f * 0.9, chord * 0.08)
-	var lead_mid := root.lerp(tip, 0.5) + Vector2(chord * f * 0.12, -sign(vy) * chord * 0.06 * 0.0)
-	var mid_trail := root.lerp(tip, 0.6) + Vector2(-chord * f * 0.55, 0.0)
 	var tone := StageSolids.shade_tone(base) if far else base
-	var upper := PackedVector2Array([root + Vector2(chord * f * 0.12, 0.0), lead_mid, tip, mid_trail, root + Vector2(-chord * f * 0.35, 0.0)])
 	var nf: int = sp.feathers
-	var low := PackedVector2Array([root + Vector2(-chord * f * 0.35, 0.0), mid_trail, tip])
+	var notch: float = sp.notch
+	var outline := PackedVector2Array([lead_root, lead_mid, tip])
 	for j in nf:
 		var u := (float(j) + 1.0) / (nf + 1)
 		var edge := tip.lerp(trail_root, u)
-		low.append(edge + Vector2(-f * chord * FEATHER_PUSH, 0.0) + (tip - root).normalized() * chord * 0.04 * (1.0 if j % 2 == 0 else -1.0))
-	low.append(trail_root)
-	_fan(s, root, low, StageSolids.shade_tone(tone), al, ink)
-	_poly(s, upper, StageSolids.lit_tone(tone) if not far else tone, al, ink)
-	_poly(s, PackedVector2Array([upper[0], upper[1], upper[2], upper[2].lerp(upper[3], 0.3), root + Vector2(0.0, 0.0).lerp(Vector2(-chord * f * 0.1, 0.0), 1.0)]), StageSolids.lit_tone(StageSolids.lit_tone(tone)), al * 0.55)
+		var nxt := tip.lerp(trail_root, (float(j) + 1.6) / (nf + 1))
+		outline.append(edge - axis * chord * notch)
+		outline.append(nxt.lerp(edge, 0.3) + axis * chord * FEATHER_PUSH * 0.6 + Vector2(-f * chord * FEATHER_PUSH * 0.5, 0.0))
+	outline.append(trail_root)
+	outline.append(root + Vector2(-chord * f * 0.35, 0.0))
+	var t := B * WING_THICK
+	var lit_tone := StageSolids.lit_tone(tone).lerp(StageSolids._st().bone, TOP_BRIGHT * 0.5)
+	_prism(s, outline, Vector2(f * t * DEPTH_SHEAR, -t), StageSolids.shade_tone(tone).lerp(tone, 0.35), lit_tone, StageSolids.shade_tone(tone), al, ink)
+	# The leading half of the upper face, lit, and the spar.
+	var half := PackedVector2Array([lead_root, lead_mid, tip, tip.lerp(trail_root, 0.35) - axis * chord * 0.05, root + Vector2(-chord * f * 0.15, 0.0)])
+	_poly(s, half, StageSolids.lit_tone(tone), al * (0.7 if far else 1.0))
+	var ic := Color(StageSolids._st().ink, 0.8 * al)
+	s.v.draw_line(root, tip, ic, ink)
+	for j in nf:
+		var edge_p: Vector2 = outline[3 + j * 2]
+		s.v.draw_line(root.lerp(tip, 0.25 + 0.5 * float(j) / nf), edge_p, Color(StageSolids._st().ink, 0.18 * al), 1.0)
+	s.v.draw_polyline(PackedVector2Array([lead_root, lead_mid, tip]), Color(StageSolids._st().bone, RIM_ALPHA * al * (0.5 if far else 1.0)), ink * RIM_W)
 
 
 # --- Serpent ---
