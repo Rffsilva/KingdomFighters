@@ -1550,6 +1550,8 @@ WRAITH = "#22202e"
 WRAITH_DARK = "#14121c"
 SMOKE = "#3e3a52"
 ICE = "#c8f4ff"
+FUR_WHITE = "#f2f0ea"
+FUR_SHADE = "#cfd4dc"
 
 
 def cutpurse_helm():
@@ -1613,11 +1615,20 @@ def _mask(color, glow_color, fangs):
 
 
 def frostfang_helm():
+    """The winter wolf: the cowl with two upright wolf ears, a bone fanged
+    mask and a thick white fur ruff."""
     m = swap(shadowweave_cowl(), {SHADOW: SHADOW_DARK, SHADOW_DARK: BLOOD})
     m += _mask(MASK_BONE, FROST, True)
     rx, ry = H.skull_radius(hz(0), 1.4)
     m += lit(tube([(-1.5, ry + 1.6, hz(5)), (1.0, ry + 1.6, hz(3.0)), (-0.5, ry + 1.6, hz(-1.0))], [0.35] * 3, 3,
                   FROST))
+    # Wolf ears: tall upright points with a pale inner.
+    for side in (-1, 1):
+        m += cone((side * 7.0, -3.0, hz(9.0)), (side * 10.0, -4.0, hz(29.0)), 5.4, 4, SHADOW_DARK, squash=0.55)
+        m += cone((side * 7.2, -2.0, hz(9.5)), (side * 9.6, -3.2, hz(25.0)), 3.2, 4, FUR_WHITE, squash=0.4)
+    # The ruff of white fur round the collar and shoulders.
+    m += fur_ring(NECK_Z - 2.0, 14.0, 10.5, FUR_WHITE, FUR_SHADE, n=12, size=4.4, seed=11)
+    m += fur_ring(NECK_Z - 5.0, 17.0, 12.0, FUR_WHITE, FUR_SHADE, n=12, size=4.6, seed=12)
     return m
 
 
@@ -1625,10 +1636,16 @@ def frostfang_chest():
     m = swap(shadowweave_coat(), {SHADOW: SHADOW_DARK, SHADOW_LIGHT: SHADOW})
     m += torso_band(HIP_Z + 1.5, HIP_Z + 5.0, 2.0, BLOOD)
     m += box((-6, 9.6, HIP_Z - 2.0), (3.0, 1.2, 9.0), BLOOD).rot("z", -10, about=(-6, 9, HIP_Z))
+    # Ice fangs on the shoulders, tall and curved outward.
     for side in (-1, 1):
         for k in range(3):
-            p = (side * (SHOULDER_X - 2 + k * 1.6), 0, SHOULDER_Z + 3.5 - k * 0.6)
-            m += lit(cone(p, (p[0] + side * 1.5, p[1], p[2] + 4.0 - k), 1.1, 3, FROST))
+            p = (side * (SHOULDER_X - 1 + k * 2.4), 0, SHOULDER_Z + 3.0 - k * 1.2)
+            m += lit(cone(p, (p[0] + side * (2.5 + k), p[1], p[2] + 8.5 - 1.5 * k), 1.7, 4, FROST))
+    # Split coat tails at the back, hems in points.
+    for side in (-1, 1):
+        a_ = back(HIP_Z + 5.0, 1.5, side * 6.0)
+        m += cone(a_, (a_[0] + side * 2.0, a_[1] - 3.0, 2.0), 6.0, 4, SHADOW_DARK, squash=0.35)
+        m += cone((a_[0], a_[1] - 0.5, a_[2] - 2), (a_[0] + side * 2.5, a_[1] - 3.5, 0.0), 2.6, 4, BLOOD, squash=0.35)
     return m
 
 
@@ -1643,20 +1660,36 @@ def frostfang_pants(frame):
 def gloam_wraith_helm():
     m = swap(shadowweave_cowl(), {SHADOW: WRAITH, SHADOW_DARK: WRAITH_DARK, FROST: (ICE, True)})
     m += lit(_mask(ICE, "#ffffff", False))
+    # A jagged crown of tall ice shards rising behind and above the cowl.
+    shards = [(-12, -8, 26, -16, -13, 33), (-7, -9, 30, -8, -12, 44), (-2, -9, 31, -1, -13, 52),
+              (3, -9, 30, 7, -12, 42), (8, -8, 27, 15, -12, 35), (12, -6, 22, 20, -8, 28)]
+    for k, (x0, y0, z0, x1, y1, z1) in enumerate(shards):
+        m += lit(cone((x0, y0, hz(z0 - 17)), (x1, y1, hz(z1 - 17)), 2.8 + (k % 2) * 0.8, 4, ICE if k % 2 else "#8fdcf4",
+                      squash=0.6))
     return m
 
 
 def gloam_wraith_chest():
     m = swap(shadowweave_coat(), {SHADOW: WRAITH, SHADOW_DARK: WRAITH_DARK, SHADOW_LIGHT: SMOKE, BLOOD: SMOKE,
                                   FROST: (ICE, True)})
-    # A ragged cloak trailing smoke, and ice crystals at the shoulders.
-    m += cape(WRAITH_DARK, bottom=7.0, spread=1.5, back=1.3, rows=7, seed=33).jitter(1.0, 3)
-    for k in range(6):
-        m += sphere((-8 + k * 3.2, -16 - (k % 2) * 2, 6 + (k % 3) * 3), 2.6, 4, 2, SMOKE).jitter(0.5, k)
+    # A long tattered cape, its hem torn into points glowing faintly along the edge.
+    m += cape(WRAITH_DARK, bottom=3.0, spread=1.4, back=1.3, rows=7, cols=10, seed=33).jitter(1.2, 3)
+    for k in range(9):
+        a = math.radians(105 + k * 18.5)
+        x, y = 21.2 * math.sin(a), 15.2 * math.cos(a) - 0.5
+        m += cone((x, y, 5.0), (x * 1.04, y * 1.04 - 0.5, -3.0 - (k % 3) * 2.0), 2.4, 3, WRAITH_DARK, squash=0.4)
+        m += lit(cone((x, y - 0.3, 3.0), (x * 1.04, y * 1.04 - 0.8, -3.2 - (k % 3) * 2.0), 0.7, 3, "#5aa0c0", squash=0.4))
+    # A few big smoke wisps.
+    for p, r in (((-14, -19, 8), 4.6), ((13, -20, 12), 4.2), ((0, -22, 3), 5.0)):
+        m += sphere(p, (r, r * 0.8, r * 1.2), 5, 3, SMOKE).jitter(0.6, int(r))
+    # Ice crystals on the shoulders and floating near them.
     for side in (-1, 1):
         for k in range(3):
-            p = (side * (SHOULDER_X - 1 + k * 1.4), -0.5, SHOULDER_Z + 3.0)
-            m += lit(cone(p, (p[0] + side * 2.0, p[1], p[2] + 5.0 - k), 1.3, 4, ICE))
+            p = (side * (SHOULDER_X - 1 + k * 1.6), -0.5, SHOULDER_Z + 3.0)
+            m += lit(cone(p, (p[0] + side * 2.5, p[1], p[2] + 7.0 - 1.5 * k), 1.6, 4, ICE))
+        for dx, dz, r in ((6.0, 12.0, 2.0), (10.0, 4.0, 1.5)):
+            c = (side * (SHOULDER_X + dx), -1.0, SHOULDER_Z + dz)
+            m += lit(cone((c[0], c[1], c[2] - r * 2.0), (c[0], c[1], c[2] + r * 2.0), r, 4, ICE, squash=0.7))
     return m
 
 
