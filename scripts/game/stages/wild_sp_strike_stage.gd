@@ -22,6 +22,11 @@ const CONE_HALF := 70.0
 const CONE_FLAMES := 6
 ## Shape size (px).
 const SHAPE := 40.0
+## The tiger knuckle: its fist (times SHAPE) lands this far below the strike point and this far short of it (px),
+## beside the prey and clear of its health bar.
+const TIGER_FIST := 0.6
+const TIGER_SINK := 26.0
+const TIGER_BESIDE := 22.0
 
 
 func after_ticks() -> int:
@@ -125,12 +130,13 @@ func draw_air(run: Dictionary, al: float) -> void:
 				spark(at + dir * 8.0, SHAPE * 1.6 * ease_out(minf(float(s) / 3.0, 1.0)), 10, colors[1], colors[0], al * life, 0.0)
 		&"tiger":
 			var k3 := ease_out(w) if s < 0 else 1.0
-			emblem(&"fist", chest(feet).lerp(at, k3), SHAPE * 1.1, colors, al * life, dir)
+			var fist_at := (at + Vector2(0, TIGER_SINK) - dir * TIGER_BESIDE)
+			emblem(&"fist", chest(feet).lerp(fist_at, k3), SHAPE * TIGER_FIST, colors, al * life, dir)
 			if s >= 0:
 				for n in 3:
 					var o := (n - 1) * 11.0
-					var p0 := at + Vector2(-34.0 * side, -38.0 + o * 1.5)
-					var p1 := at + Vector2(36.0 * side, 34.0 + o * 1.5)
+					var p0 := at + Vector2(-26.0 * side, -14.0 + o * 1.2)
+					var p1 := at + Vector2(28.0 * side, 34.0 + o * 1.2)
 					solid_blade(p0, p0.lerp(p1, ease_out(minf(float(s) / 3.0, 1.0))), 13.0, colors[1], al * life)
 		&"flip":
 			var span := w if s < 0 else 1.0
