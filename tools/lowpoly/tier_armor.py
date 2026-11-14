@@ -1655,26 +1655,31 @@ BIRCH_DARK = "#4a4038"
 PETAL = "#e87aa6"
 
 
-def worldroot_helm():
-    """The World Tree's own crown (tier 2 owns the antlers): a white bark band, two short boughs and a round
-    canopy of blossom over the head, a few petals and sap buds glowing in it."""
+def _worldroot_band():
     rx, ry = H.skull_radius(hz(4), 1.6)
-    m = column([(hz(3.0), rx + 0.8, ry + 0.8, 0, -0.4), (hz(5.4), rx + 0.4, ry + 0.4, 0, -0.4)], 10, BIRCH)
-    for a in (-55, 0, 55, 125, 180, 235):
+    m = helm_shell(1.2, hz(5.0), BIRCH_DARK)
+    m += column([(hz(3.0), rx + 0.8, ry + 0.8, 0, -0.4), (hz(5.4), rx + 0.4, ry + 0.4, 0, -0.4)], 10, BIRCH)
+    for a in (-55, 55, 125, 180, 235):
         m += box(on_skull(a, hz(4.2), 2.2), (2.4, 2.4, 0.8), BIRCH_DARK)
-    top = hz(6)
-    for side in (-1, 1):
-        base = on_skull(side * 60, hz(6), 1.0)
-        m += tube([base, (base[0] + side * 3, base[1] - 1, base[2] + 5), (base[0] + side * 8, base[1] - 2, base[2] + 8)],
-                  [2.0, 1.5, 0.9], 5, BIRCH)
-    m += helm_shell(1.2, hz(5.0), BIRCH_DARK)
-    puffs = [(0, -1, 10.0, 10.5), (-10, -2, 6.5, 8.4), (10, -2, 6.5, 8.4), (-4, 5, 7.5, 7.4), (5, -7, 8.0, 7.8),
-             (-15.5, -1, 2.5, 5.6), (15.5, -1, 2.5, 5.6)]
-    for k, (x, y, z, r) in enumerate(puffs):
-        m += sphere((x, y, top + z), (r, r * 0.82, r * 0.72), 6, 3, (BLOSSOM, PETAL, BLOSSOM_LIGHT)[k % 3]).jitter(0.5, k)
-    for k, (x, y, z) in enumerate(((-6, 9, 9), (8, 7, 6), (0, 9, 15), (-14, 4, 4), (13, -7, 9), (-3, -10, 13))):
-        m += lit(sphere((x, y, top + z), 1.1, 4, 2, SAP if k % 2 else BLOSSOM_LIGHT))
     m += sphere(on_skull(0, hz(5), 2.0), (1.4, 1.0, 1.8), 4, 2, SAP, glow=True)
+    return m
+
+
+def worldroot_helm():
+    """A king's crown grown, not forged: tall uneven spires of white root rising round the head, sap glowing
+    up their inner faces, a sap wisp floating in the middle."""
+    rx, ry = H.skull_radius(hz(5), 1.4)
+    m = _worldroot_band()
+    spires = ((0, 17.0), (38, 11.0), (-38, 12.5), (80, 15.0), (-80, 13.5), (125, 10.0), (-125, 11.5), (180, 16.0))
+    for k, (a, h) in enumerate(spires):
+        base = on_skull(a, hz(5.0), 1.6)
+        lean = 0.22
+        tip = (base[0] * (1 + lean), base[1] * (1 + lean) - 0.4, base[2] + h)
+        mid = (base[0] * 1.06, base[1] * 1.06, base[2] + h * 0.5)
+        m += tube([base, mid, tip], [2.5, 1.9, 0.0], 4, BIRCH if k % 2 else BIRCH_SHADE, squash=0.7)
+        m += lit(tube([(base[0] * 0.9, base[1] * 0.9, base[2] + 1.0), (mid[0] * 0.9, mid[1] * 0.9, mid[2])],
+                      [0.5, 0.3], 3, SAP))
+    m += lit(sphere((0, -0.4, hz(13.0)), (2.0, 2.0, 2.8), 5, 2, SAP))
     return m
 
 
