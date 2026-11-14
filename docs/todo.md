@@ -266,7 +266,7 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 - [ ] **Final-hit freeze for multi-hit melee Skills** (2026-11-11): the 50 melee multi-hit Skills (`rehit_interval` above 0, no projectile) keep their old per-hit freeze because `ActionData` has one value for every hit; they need a final-hit freeze so the last hit takes the rung's. See `tools/hitstop_ladder.py`.
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** add `ActionData.final_hitstop` (sim data, Online agrees)? Recommended: yes, after Ricardo has felt the rest of the ladder.
-- [ ] **Player effort voices on rungs 4 and 5** (2026-11-11): a grunt or shout from the caster on a Super; left out of the pass.
+- [x] **Player effort voices on rungs 4 and 5** (2026-11-11, built 2026-11-14): `effort_<race>` on a Super's first active frame (see audio.md "The impact ladder"); waiting for Ricardo's ears.
   **Status:** ask · **Size:** S · **Waiting for:** the user's answer
   **Ask:** want a voice on Supers? Recommended: ask after he hears the rest of the ladder.
 - [x] **Raise the sfx bank cap** (2026-11-12, done 2026-11-13: the cap was already 11.5 MB for the castle's sounds; the attack's and the map's eight sounds fit under it at about 11.4 MB, so the next sounds need room again): with the siege's sounds and the impact pass the bank sits close under its 10.75 MB cap; the next sounds need room (`test_bank_has_the_sounds`, docs/design/audio.md).
