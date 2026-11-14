@@ -63,6 +63,22 @@ const BLUR_FAN := 0.8
 ## The kick's lightning trail width (px) and the pressure chart's stud height (px).
 const LEG_BOLT_W := 9.0
 const STUD_H := 12.0
+## Fists and slaps (Barrage, Hundred Hand Slap) land as distinct hands from the prey's chest down to its feet: size
+## share of LIMB, how far to each side (px) and the drop below the chest (px). Kicks stay lean, with no ghost blur.
+const HANDS_SHARE := 0.7
+const HANDS_SIDE := 44.0
+const HANDS_DROP := 62.0
+const LEGS_SHARE := 0.7
+const LEGS_WASH := 0.5
+## The finisher's great fists (Barrage): count, size (times a limb), spread (px), rows from the chest down to the feet.
+const FIN_FISTS := 4
+const FIN_FIST := 1.0
+## The great fists fly this many times faster than the finisher clock, so they sit on the prey, not over the caster.
+const FIN_FIST_SPEED := 2.6
+const FIN_FIST_SIDE := 34.0
+const FIN_FIST_DROP := 60.0
+## The finisher kick (Lightning Legs): size times a limb.
+const FIN_KICK := 1.35
 
 
 func after_ticks() -> int:
@@ -98,6 +114,12 @@ func _strikes(run: Dictionary) -> Array:
 
 ## Where strike k lands round the prey's chest (screen).
 func _spot(run: Dictionary, k: int, prey_chest: Vector2) -> Vector2:
+	if mode(run) == &"fists" or mode(run) == &"slaps":
+		# A column of landings, chest to feet, each hand its own place (k steps down the column by a stride that
+		# visits every height before repeating) and swinging to either side.
+		var row := float((k * 3) % 5) / 4.0
+		var side := (noise(k, int(run.seed) + 19) - 0.5) * 2.0
+		return prey_chest + Vector2(side * HANDS_SIDE, row * HANDS_DROP)
 	var ang := TAU * noise(int(run.seed) + k, 17)
 	var r := SPREAD * sqrt(noise(k, int(run.seed) + 19))
 	return prey_chest + Vector2(cos(ang), sin(ang) * 0.8) * r + Vector2(0, SPOT_SINK)
@@ -129,7 +151,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var m := mode(run)
 	if m == &"points":
 		_points(run, pf, al, g)
-	elif m != &"halo" and not _finishing(run) and int(run.ended) < 0 and since_active(run) >= 0:
+	elif m != &"halo" and m != &"legs" and m != &"fists" and m != &"slaps" and not _finishing(run) and int(run.ended) < 0 and since_active(run) >= 0:
 		_blur(run, feet, pf, al, g)
 	for s in _strikes(run):
 		var k: int = s[0]
@@ -137,7 +159,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var p := _limb_at(run, feet, pf, k, u)
 		var fade := al * (1.0 - clampf((u - 0.7) / 0.3, 0.0, 1.0))
 		var dir := (_spot(run, k, chest(pf)) - chest(feet)).normalized()
-		_limb(m, p, LIMB * g, dir, colors, fade, k, u)
+		var share := HANDS_SHARE if (m == &"fists" or m == &"slaps") else (LEGS_SHARE if m == &"legs" else 1.0)
+		_limb(m, p, LIMB * share * g, dir, colors, fade, k, u)
 	if _finishing(run) and int(run.ended) < 0:
 		_finisher(run, feet, pf, al, g)
 
@@ -204,7 +227,7 @@ func _limb(m: StringName, p: Vector2, size: float, dir: Vector2, colors: Array, 
 			bolt(p - aim * size * 2.0 + dir.orthogonal() * 8.0, p - aim * size * 0.6, Color(colors[0], 0.8 * al), LEG_BOLT_W * 0.6, k * 5 + 1 + tick() / 2)
 			solid_blade(p - aim * size * 1.25, p - aim * size * 0.15, size * 0.38, colors[0], al)
 			foot_shape(p, size * 1.3, aim, colors[0], al)
-			wash(p, size * 0.9, Color(colors[1], 0.35 * al))
+			wash(p, size * LEGS_WASH, Color(colors[1], 0.3 * al))
 		_:
 			fist(p, size, dir, colors[0], al)
 
@@ -313,7 +336,8 @@ func _finisher(run: Dictionary, feet: Vector2, pf: Vector2, al: float, g: float)
 				var ang := TAU * n / 6.0 + u * 2.0
 				solid_blade(to + Vector2.from_angle(ang) * 50.0 * g, to + Vector2.from_angle(ang) * (50.0 - 30.0 * u) * g, 7.0, colors[0], fade)
 		&"legs":
-			foot_shape(p, size * 1.2, dir, colors[0], fade)
+			_limb(&"legs", p, LIMB * FIN_KICK * g, dir, colors, fade, 0, 0.6)
+			_limb(&"legs", p + dir.orthogonal() * 22.0 * g, LIMB * FIN_KICK * 0.7 * g, dir, colors, fade * 0.8, 1, 0.6)
 		_:
 			_finish_limbs(run, m, feet, pf, u, al, g)
 	if since_active(run) == 0:
@@ -347,6 +371,17 @@ func _finish_limbs(run: Dictionary, m: StringName, feet: Vector2, pf: Vector2, u
 	if fade <= 0.01:
 		return
 	var land := pf - Vector2(0, FIN_LAND_UP)
+	if m == &"fists":
+		# Great fists, each landing on its own spot down the prey's body, chest to feet, none over the caster.
+		for n in FIN_FISTS:
+			var spot := chest(pf) + Vector2((float(n % 2) * 2.0 - 1.0) * FIN_FIST_SIDE * g, float(n) / (FIN_FISTS - 1) * FIN_FIST_DROP * g)
+			var lu := clampf(u * FIN_FIST_SPEED * (1.0 + FIN_STAGGER * (FIN_FISTS - 1)) - n * FIN_STAGGER, 0.0, 1.0)
+			var at := chest(feet).lerp(spot, ease_out(lu)) - Vector2(0, FIN_DROP * g * (1.0 - lu) * (1.0 - lu))
+			var dirk := (spot - at).normalized() if spot.distance_to(at) > 4.0 else Vector2.DOWN
+			fist(at, LIMB * FIN_FIST * g, dirk, colors[n % 2], fade)
+			if lu >= 1.0:
+				spark(spot, SMACK * 1.5 * g, 6, colors[0], colors[1], fade, n * 0.7)
+		return
 	if m != &"fists":
 		# Palms and slaps: several hands staggered in depth, each landing on its own spot round the prey's feet line.
 		for n in FIN_HANDS:
