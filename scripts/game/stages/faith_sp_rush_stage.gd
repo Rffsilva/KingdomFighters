@@ -25,7 +25,7 @@ const SMOKE_PUFFS := 9
 const EMBER_POOL := 22.0
 const EMBER_R := 7.0
 const WISP_LINE_H := 64.0
-const FEATHER_FAN := 5
+const FEATHER_FAN := 3
 const FAN_STEP := 0.075
 const FAN_LEN := 74.0
 const SMOKE_R := 13.0
@@ -183,6 +183,8 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	var open := ease_out(float(since_peak(run) + 1) / 5.0)
 	match form:
 		&"wings":
+			for side in [-1.0, 1.0]:
+				wing(c - Vector2(0, 52.0), side, WING_SPAN, open, 0.15 * sin(tick() * 0.5), colors, a, 6, screen_dir(int(run.facing)))
 			# Wing feathers streak out BEHIND the caster along the path, fanned in pairs, body left clear.
 			for k in FEATHER_FAN:
 				var u := 1.0 - FAN_STEP * (k + 1) * open

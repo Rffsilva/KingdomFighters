@@ -37,10 +37,6 @@ const DROP_COLUMN := 0.7
 const NOTES := 4
 const ARCS := 3
 const ARC_SPEED := 0.02
-const NOTES_SPIRAL := 5
-const NOTE_SPEED := 0.012
-const NOTE_ORBIT := 56.0
-const NOTE_CLIMB := 120.0
 const SCEPTRE_HEIGHT := 150.0
 const SCEPTRE_AHEAD := 30.0
 ## The drop shadow's width (share of the emblem), the cross's spin per tick, the plates' height over the feet.
@@ -154,13 +150,12 @@ func sky_layer(run: Dictionary, al: float) -> void:
 			palm(pp + Vector2(-s * 0.12, s * 0.1), s * 1.4, -PI * 0.5 - 0.2, colors, a)
 			palm(pp + Vector2(s * 0.12, s * 0.1), s * 1.4, -PI * 0.5 + 0.2, colors, a)
 		&"notes":
-			# Notes spiral up round the caster, small solid spheres on stems, each with a glow.
-			for k in NOTES_SPIRAL:
-				var u := fmod(tick() * NOTE_SPEED + float(k) / NOTES_SPIRAL, 1.0)
-				var ang := TAU * (float(k) / NOTES_SPIRAL) + u * TAU * 1.2
-				var p := c + Vector2(cos(ang) * NOTE_ORBIT, sin(ang) * NOTE_ORBIT * ArenaView.Y_SCALE - 20.0 - u * NOTE_CLIMB)
-				wash(p, s * 0.5, Color(colors[1], 0.3 * a))
-				note(p, s * 0.9, colors, a * sin(u * PI), c)
+			# A clear row of notes hovering above the caster, each with a soft glow so it reads solid.
+			for k in NOTES:
+				var u := float(k) / NOTES
+				var p := at + Vector2((u - 0.33) * s * 1.7, -sin(u * PI) * s * 0.4 + sin(tick() * 0.15 + k) * 4.0)
+				wash(p, s * 0.4, Color(colors[1], 0.2 * a))
+				note(p, s * 1.3, colors, a, c)
 		&"arcs":
 			# Bold bright rings climb the caster, near and far halves round the body, sparkles on them.
 			for k in ARCS:
