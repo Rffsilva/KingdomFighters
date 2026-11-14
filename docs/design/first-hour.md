@@ -13,7 +13,7 @@ A new character meets the Helper, the Armory, the Trainer, the Wardrobe, the pen
 | Herald (Online) | level 5 | |
 | Pit Marshal (Duel Pit) | level 5 | |
 
-From **level 5** (`StopReveal.OPEN_ALL_LEVEL`) every stop is open. The quest chain never needs a stop before it opens. The Kingdom tour passes the closed stops. In the Online courtyard the Herald and the Duel Pit marks are never closed (the Herald is how you leave the room); the shops follow the same rule. The server does not enforce it: it is a view rule, like the tour.
+From **level 5** (`StopReveal.OPEN_ALL_LEVEL`) every stop is open. The quest chain never needs a stop before it opens. The Kingdom tour passes the closed stops. In the Online courtyard the Herald and the tiltyard's duel marks are never closed (the Herald is how you leave the room); the shops follow the same rule. The server does not enforce it: it is a view rule, like the tour.
 
 ## 2. Quick-start creator
 The first character a roster ever holds goes through **two steps**, Archetype (with sex) and Name. The look is random (`CharacterCreator.randomize_look`, re-rolled when the sex changes) and the weapons are the archetype's own pair. **Customize look and weapons** (a button in the footer) opens the full six steps on the same step. Later characters keep the six steps, and the Wardrobe changes the look any time.

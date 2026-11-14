@@ -1,6 +1,6 @@
 ---
 name: create-castle-building
-description: Add or change something the Kingdom builds or buys - a castle building, an estate outbuilding, a courtyard building level, a passive of the Great Tree, a station in the throne room - with its numbers, state, effects, server op, screen, Steward advice, tests and docs. Use whenever castle management, the passive tree or a Kingdom-wide perk gains or changes an entry.
+description: Add or change something the Kingdom builds or buys - a castle building, an estate outbuilding, a courtyard building level, a passive of the Great Tree, a station in the keep's great hall - with its numbers, state, effects, server op, screen, Steward advice, tests and docs. Use whenever castle management, the passive tree or a Kingdom-wide perk gains or changes an entry.
 ---
 
 # Create a castle building, outbuilding, courtyard level or passive
@@ -42,3 +42,10 @@ Design: [docs/design/castle-management.md](../../../docs/design/castle-managemen
 - A passive must change an odds table or a price, not add a random call that shifts later rolls.
 - The art budget is nearly full: courtyard looks are drawn procedurally in the courtyard's painter, icons are glyphs.
 - A stop's growth that stands behind its figure goes in its own prop at the footprint's back edge (_draw_growth_back), so the figure and table draw over it; tall roofs near another stop can overlap it (check the Marshal above the School of arms).
+
+## The castle as one place (2026-11-14): gotchas
+- A station inside the keep is a courtyard spot (`throne`, `table`, `map`, `roll`, `tree` in `CourtyardLayout.great_hall()`), never a scene; the hall's doors are shut below level 10.
+- A fighter's body radius is 24, so every gap (doors, stairs, between buildings) must be wider than 50 px or the flood fill in `test_courtyard` fails.
+- A building must stand clear of the towers between it and the camera, or the tower hides it.
+- See the open hall with `tools/courtyard_shots.gd level=30` (the default is level 5).
+- A new worktree: copy `.godot` from the main checkout instead of re-importing; a quick parse check is `godot --check-only --script <file>`.

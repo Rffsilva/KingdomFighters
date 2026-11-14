@@ -4,19 +4,19 @@ Ricardo, 2026-11-13: "a flat map of the realm where you can attack or takeover t
 
 ## What is built
 - **One map per Kingdom**, shared by all its members (a solo Kingdom is a Kingdom of one). The only enemy is the races.
-- **The map table**: a fourth station in the throne room. The screen (`realm_map.gd`, `RealmMapPainter`) is the painted map of **36 territories**: six lands of six, the race's capital in the middle; the Kingdom's castle on an isle in the north-west sea (look below). Kinds: farmland, forest, hills, market town, shrine, capital.
+- **The map table**: a fourth station in the keep's great hall (a courtyard spot, since 2026-11-14). The screen (`realm_map.gd`, `RealmMapPainter`) is the painted map of **36 territories**: six lands of six, the race's capital in the middle; the Kingdom's castle on an isle in the north-west sea (look below). Kinds: farmland, forest, hills, market town, shrine, capital.
 - **Reach**: a territory that touches the castle or held land can be attacked. One attack at a time per Kingdom; an attack left unsettled for 30 minutes ends as lost.
 - **Taking land** is an attack siege ([battles.md](battles.md), Attack sieges): the territory's threat (1 at the rim to 5 at a capital) sets the garrison. A win holds the land, the dead leave the army, spoils are paid as in a defence.
 - **Gold**: 25 an hour per territory (market town x2, capital x4) into the territory's chest, up to 24 hours; Collect empties every chest into the treasury (ledger kind `realm`).
 - **Land limit**: 2 + the Keep's level.
 - **The money rule** (`tools/realm_sim.gd`): a plain territory earns 600 gold a day against 300 to 800 lost in an average won siege.
-- Teaching: Glossary part "The realm", tip `map_table`, the tour's throne room card. Its own sounds since 2026-11-13: `realm_open`, `realm_move`, `realm_collect`, `realm_march` on the map, `attack_march`, `attack_ram`, `attack_taken`, `attack_repelled` in the siege.
+- Teaching: Glossary part "The realm", tip `map_table`, the tour's great hall card. Its own sounds since 2026-11-13: `realm_open`, `realm_move`, `realm_collect`, `realm_march` on the map, `attack_march`, `attack_ram`, `attack_taken`, `attack_repelled` in the siege.
 
 ## Friends in an attack (built 2026-11-13, numbers Proposed)
-In an Online Kingdom, Attack on the map card marches the members standing round the throne room's map table together, up to three, into one rollback attack siege ([battles.md](battles.md), Attack sieges). The table's yard is the station grown by `ThroneRoomLayout.map_party_reach` (`map_yard()`), the same rule as the Marshal's yard, and only members whose place is the throne room count. Alone at the table is a party of one, through the same road.
+In an Online Kingdom, Attack on the map card marches the members standing round the great hall's map table together, up to three, into one rollback attack siege ([battles.md](battles.md), Attack sieges). The table's yard is `CourtyardLayout.map_yard()`, a courtyard rect, the same rule as the Marshal's yard, and only members standing in it count. Alone at the table is a party of one, through the same road.
 - **Wire**: the siege request `S|103|0|threat|0|0` gains a seventh field, the territory (`WorldLink.request_attack`); older hosts read no territory and a request without one stays the Marshal's, which the hall refuses. The G start is unchanged (its kit carries `mode: "attack"` and `defender`, the monster level is the land's threat).
 - **Server**: `WorldLink` refuses off the table, in the courtyard, during another siege, or when `ServerState.attack_kit` says why (`can_attack`: own, attacking, not_adjacent, limit); only then it begins the Kingdom's attack and builds the kit (the castle's plus the territory's `defender` from `RealmConfig`). `SiegeKeeper` settles once through `ServerState.settle_attack`, the realm's rule (the land, the dead leave the army, spoils; a win sooner than `min_real_seconds` counts as lost), and pays each player their own XP and chest. An attack everyone leaves without a word ends as lost. The solo ops `realm_attack` and `realm_settle_attack` are unchanged.
-- **Client**: the throne room (Online) gives the map `party_start`; the party's players go to the battle scene and come back to the throne room with the room's link (`OnlineSiege.from_throne`), whose map asks the server afresh. On the device the solo road is as before.
+- **Client**: the courtyard (Online) gives the map `party_start`; the party's players go to the battle scene and come back to the courtyard at the map table with the room's link (`OnlineSiege.from_throne`), whose map asks the server afresh. On the device the solo road is as before.
 - Tests: `test_realm_party_server`, `test_realm_party`.
 
 ## The look (built 2026-11-13, view only)
@@ -55,5 +55,5 @@ Managing land, view side only (the rules are in `RealmState` and `RealmConfig`'s
 - Step 2 on the desk: `upgrade`, `govern`, `ungovern`, `begin_defence`, `settle_defence`, `sworn_fighters`, `stores`, `raid`, and `RealmDesk.defender(desk)` (the siege's `on_done` that settles the defence) beside `settler`.
 - A party defence (Online): the siege request's 8th field is 1 (`S|kind|0|1|0|0|-1|1`; old clients send 7 fields). Members standing at the map table go together; `ServerState.defence_kit` begins the defence and the kit is the castle's plus `outpost` {territory, threat, race, level, soldiers, fort, garrison, governor, lands_at}; `SiegeKeeper` settles once with `ServerState.settle_defence`, and a defence everyone leaves ends as lost.
 - Screens use `RealmDesk.current()` (`scripts/game/realm_desk.gd`): solo in the account save, Online through the server, same methods.
-- The map starts the siege through `RealmDesk.march` (throne room, `attack_started`), and `RealmDesk.settler` settles it when the siege ends.
+- The map starts the siege through `RealmDesk.march` (map table, `attack_started`), and `RealmDesk.settler` settles it when the siege ends.
 - Tests: `test_realm_map`, `test_realm`, `test_realm_kingdom`, `test_realm_server`, `test_realm_desk`.

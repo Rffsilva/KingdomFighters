@@ -8,7 +8,7 @@ description: Finds and cuts what makes Kingdom Fighters slow or hot (CPU per fra
 Ricardo, 2026-11-13: "the game is heating my Mac". The cause was not one bug: the view draws everything again on every frame, in GDScript, so each careless line is paid 60 times a second (120 on a fast screen before the cap). Design and numbers: [docs/tech.md, Performance](../../../docs/tech.md#performance).
 
 ## 1. Measure first (never guess)
-- Scripts in `tools/play/perf/` (one per scene: main menu, Training Room, courtyard, throne room, Open World, Survivor run, Crypt fight). Each ends in `perf <ticks> <label> raw` then `shot`.
+- Scripts in `tools/play/perf/` (one per scene: main menu, Training Room, courtyard (the great hall included since 2026-11-14), Open World, Survivor run, Crypt fight). Each ends in `perf <ticks> <label> raw` then `shot`.
 - **Script cost** (no renderer, capped at 60 fps): `godot --headless --path . --script res://tools/play_script.gd -- tools/play/perf/courtyard.txt /tmp/out`. Read `cpu ... (N ms a frame)`: the CPU one frame takes. This is the number to cut.
 - **Draw calls and the picture** (needs a display): `xvfb-run -a -s "-screen 0 1280x720x24" godot --audio-driver Dummy --path . --rendering-driver opengl3 --resolution 1280x720 --script res://tools/play_script.gd -- tools/play/perf/courtyard.txt /tmp/out`. Read `draw calls`; the fps there is software rendering, not a GPU: compare it only with itself.
 - **As the player gets it** (cap and resting on): drop the word `raw` from the `perf` line. `(0 of 300 frames drawn)` means the screen rested.
