@@ -16,7 +16,10 @@ const NET_FALL := 110.0
 const LINK := 26.0
 const JAVELIN_LENGTH := 130.0
 const TRIDENT_LENGTH := 150.0
-const FLASH_R := 44.0
+const FLASH_R := 56.0
+## The cage closes in on the prey during the last share of the flight (from this travel on), at most this alpha.
+const CAGE_FROM := 0.35
+const CAGE_ALPHA := 0.8
 const POST_H := 54.0
 const POST_R := 62.0
 const WIRE_BOLD := 5.0
@@ -99,6 +102,12 @@ func draw_air(run: Dictionary, al: float) -> void:
 			&"pin":
 				bold_trail(head, fd, 200.0, 22.0, colors, 0.8 * al)
 				javelin(head, fd, JAVELIN_LENGTH, colors, al, lift.y)
+	if not fl.is_empty() and (kind_of == &"coil" or kind_of == &"wire") and float(fl.u) > CAGE_FROM and _since_hit(run) < 0:
+		var ramp := clampf((float(fl.u) - CAGE_FROM) / (1.0 - CAGE_FROM), 0.0, 1.0) * CAGE_ALPHA
+		var pf := prey_feet(run)
+		if kind_of == &"wire":
+			_wire_posts(pf, colors, al * ramp)
+		_coil(pf, run, al * ramp, RING_PART_NEAR)
 	var s := _since_hit(run)
 	if s < 0 or s > HOLD_TICKS:
 		return
