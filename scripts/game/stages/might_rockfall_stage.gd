@@ -10,8 +10,8 @@ const AFTER_TICKS := 140
 const PEAK_FRONT_X := 0.08
 const PEAK_FRONT_Y := 0.16
 const PEAK_SNOW := 0.34
-const SLOPE_H := 140.0
-const SLOPE_W := 200.0
+const SLOPE_H := 190.0
+const SLOPE_W := 260.0
 const SLOPE_BACK := 60.0
 ## Rocks spilling down the face in the wind-up.
 const SPILL := 6

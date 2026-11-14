@@ -34,6 +34,9 @@ const FOOT := 100.0
 ## Stomp slabs and ticks a stomp rings out.
 const STOMP_SLABS := 8
 const STOMP_TICKS := 10
+## The stomp's cracks stay lit this many times longer than its ring; the footprint pit's alpha.
+const CRACK_STAY := 4
+const PRINT_ALPHA := 0.5
 ## How deep a footprint is pressed (px).
 const PRINT_DEPTH := 6.0
 ## The canyon: spires per lip a step, their height, the trench width (flat px). The eruption's spires.
@@ -238,14 +241,17 @@ func _stomps(run: Dictionary, al: float) -> void:
 		var side := dir.orthogonal() * (14.0 if k % 2 == 0 else -14.0)
 		# The footprint: a sole and five toes, pressed into the floor.
 		var pit_col: Color = style().ink.lerp(colors[0], 0.3)
-		floor_pit(ground(c, side), FOOT * 0.5, FOOT * 0.26 * 2.0 * ArenaView.Y_SCALE, PRINT_DEPTH, pit_col, al)
+		floor_pit(ground(c, side), FOOT * 0.5, FOOT * 0.26 * 2.0 * ArenaView.Y_SCALE, PRINT_DEPTH, pit_col, al * PRINT_ALPHA)
 		for t in 5:
 			var toe := side + dir * FOOT * 0.62 + dir.orthogonal() * (t - 2) * FOOT * 0.12
 			floor_pit(ground(c, toe), FOOT * 0.08, FOOT * 0.08 * ArenaView.Y_SCALE, PRINT_DEPTH * 0.5, pit_col, al)
-		if u < 1.0:
+		var cu := clampf(float(age) / (STOMP_TICKS * CRACK_STAY), 0.0, 1.0)
+		if age >= 0 and cu < 1.0:
+			var lit: Array = [lit_tone(colors[0]), lit_tone(colors[1])]
 			for n in 5:
 				var d := Vector2.from_angle(TAU * (n + noise(k, n)) / 5.0)
-				crack(c, d * FOOT * 0.4, d, reach * 0.8, STOMP_CRACK_W, colors, al * (1.0 - u * 0.5), k * 11 + n, ease_out(u * 2.0), false)
+				crack(c, d * FOOT * 0.4, d, reach * 0.8, STOMP_CRACK_W, lit, al * (1.0 - cu * cu), k * 11 + n, ease_out(minf(u * 2.0, 1.0)), false)
+		if u < 1.0:
 			ring(c, reach * ease_out(u), colors, al * (1.0 - u), 9.0)
 			for n in count(STOMP_SLABS):
 				var ang := TAU * (n + noise(n, k)) / STOMP_SLABS
