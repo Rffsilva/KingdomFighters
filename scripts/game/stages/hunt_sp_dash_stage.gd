@@ -30,9 +30,9 @@ const BIRD_LIFT := 34.0
 const FALCON_DIVE_DROP := 0.7
 const SCYTHE_R := 70.0
 const VOLLEY_LEN := 120.0
-const CUT_LENGTH := 130.0
+const CUT_LENGTH := 96.0
 const CUTS := 16
-const CUT_THICK := 32.0
+const CUT_THICK := 26.0
 const HIT_TICKS := 56
 ## The dash lane: a dark bold blur from where the hunter left to where it ended that stays and fades this many ticks.
 const LANE_FADE := 44.0
@@ -42,6 +42,10 @@ const LANE_LIFT := 28.0
 ## The finishing flash at the prey and the crossing slashes in it.
 const END_FLASH := 92.0
 const X_LEN := 150.0
+const FAN_SPREAD := 0.42
+const FAN_NEAR := 50.0
+const FAN_FAR := 140.0
+const FAN_FLY := 12.0
 const X_W := 22.0
 const PUFF_RADIUS := 44.0
 const FOOT_EVERY := 6
@@ -275,6 +279,19 @@ func draw_air(run: Dictionary, al: float) -> void:
 					bold_trail(at, d, VOLLEY_LEN * 1.5, 22.0, colors, al * (1.0 - 0.2 * n))
 					arrow(at + d * 40.0 * n, d, VOLLEY_LEN, colors, al * (1.0 - 0.2 * n), 8.0, lift.y)
 					impact(at - d * 20.0, at + lift - d * 20.0, 24.0, colors, al, 0.5, n)
+			elif ended(run) and since_end(run) < HIT_TICKS:
+				# The roll is over: three arrows fan out of the roll's end, fly and stand in a burst.
+				var age := since_end(run)
+				var fade := 1.0 - float(age) / HIT_TICKS
+				var u := ease_out(clampf(float(age) / FAN_FLY, 0.0, 1.0))
+				var root := to_screen(run.pos) - lift * 0.6
+				for n in 3:
+					var dir := d.rotated((n - 1) * FAN_SPREAD).normalized()
+					var head := root + dir * (FAN_NEAR + FAN_FAR * u)
+					bold_trail(head, dir, VOLLEY_LEN * 1.3 * u, 20.0, colors, al * fade)
+					arrow(head, dir, VOLLEY_LEN, colors, al * fade, 9.0, 0.0)
+					if u >= 1.0:
+						impact(head, head + Vector2(0, lift.y * 0.6), 40.0, colors, al, 1.0 - fade, n)
 		&"waltz":
 			if not ended(run):
 				var spin := t * 0.5
