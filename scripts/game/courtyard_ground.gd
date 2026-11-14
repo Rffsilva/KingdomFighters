@@ -15,8 +15,8 @@ const STREETS := [
 	[Vector2(0, -60), Vector2(0, -440), 64.0],
 	[Vector2(0, 410), Vector2(-440, 440), 36.0],
 	[Vector2(0, 410), Vector2(410, 450), 36.0],
-	[Vector2(0, 590), Vector2(-240, 604), 36.0],
-	[Vector2(0, 590), Vector2(300, 604), 36.0],
+	[Vector2(0, 530), Vector2(-240, 530), 36.0],
+	[Vector2(0, 530), Vector2(210, 530), 36.0],
 	[Vector2(-60, 50), Vector2(-250, 92), 36.0],
 	[Vector2(-250, 92), Vector2(-490, 92), 36.0],
 	[Vector2(60, 10), Vector2(300, -30), 36.0],
@@ -29,7 +29,7 @@ const STREETS := [
 	[Vector2(520, -350), Vector2(660, -420), 36.0],
 ]
 ## Packed earth yards before the stops, as [x, y, radius].
-const YARDS := [Vector3(415, 450, 96), Vector3(-240, 580, 80), Vector3(300, 585, 80), Vector3(315, 20, 130), Vector3(-245, -70, 100)]
+const YARDS := [Vector3(415, 450, 96), Vector3(-240, 520, 80), Vector3(208, 520, 80), Vector3(315, 20, 130), Vector3(-245, -70, 100)]
 
 
 ## The earth polygon: the outline moved inward by the fringe.
