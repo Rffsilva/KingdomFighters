@@ -16,7 +16,7 @@ const GUARD_MSEC := 350
 const EMBLEMS := {"Manual": &"auto_manual", "Survivor": &"auto_survivor", "Fully": &"auto_fully"}
 const LINES := {
 	"Manual": "You press every attack yourself.",
-	"Survivor": "The game swings your Combo, Unique and Specials at the nearest enemy; the Super stays yours.",
+	"Survivor": "The game swings Combo, Unique and Specials. The Super stays yours.",
 	"Fully": "The game fires every attack; you move, defend and dash.",
 }
 
@@ -104,7 +104,7 @@ func _build() -> void:
 		column.add_child(b)
 		buttons[mask] = b
 	var note := Label.new()
-	note.text = "Change it any time: the Trainer in the courtyard, or Settings."
+	note.text = "Change it any time at the Trainer or in Settings."
 	note.modulate = Color(STYLE.bone, 0.75)
 	column.add_child(note)
 

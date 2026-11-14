@@ -232,6 +232,11 @@ func _test_pad_and_touch() -> void:
 	s.close_card()
 	s.tap(s.painter.from_screen(Vector2(-500, -500)) + Vector2(-9999, -9999))
 	_check(not s.card_open, "a tap on bare parchment opens nothing")
+	# Mouse: the pointer over a territory moves the cursor there, without opening its card.
+	s.hover(s.painter.spot_pos(5))
+	_check(s.cursor == 5 and not s.card_open, "the pointer over a territory moves the cursor to it")
+	s.hover(s.painter.from_screen(Vector2(-500, -500)) + Vector2(-9999, -9999))
+	_check(s.cursor == 5, "the pointer over bare parchment keeps the cursor")
 	_press(s, _joy(JOY_BUTTON_START))
 	_check(not s.visible, "Start leaves the map")
 	s.queue_free()

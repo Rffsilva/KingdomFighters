@@ -67,6 +67,17 @@ const FOREVER := 1 << 30
 ## `_from` of a seat nobody has sat in.
 const NEVER := 1 << 30
 
+## Evening the clocks: a player who did not wait while another did (a link gone
+## quiet, a slow frame) would stay that far ahead for the rest of the run and
+## guess that many frames of the others. One who is more than `even_slack` frames
+## ahead of the slowest player lets one tick in `even_every` pass without a frame.
+var even_slack := 2
+var even_every := 8
+## A lead older than this many ticks (no packet since) is not acted on.
+var even_fresh_ticks := 10
+## Ticks this player let pass to even the clocks.
+var evened := 0
+
 var local_side: int
 var side_count: int
 var game
@@ -111,6 +122,10 @@ var _final_waited: Array[int] = []
 var _last_input: Array[int] = []
 ## Per side: the first frame it presses anything (a player who joins later).
 var _from: Array[int] = []
+## Per side: twice the frames this player is ahead of that one (both ends see the
+## same link delay, so it cancels), as of its last packet.
+var _lead: Array[int] = []
+var _even_wait := 0
 ## Players on their way in: {side, frame, started, provides}. The game waits at
 ## their frame until they have sent something (`started`).
 var _joins: Array[Dictionary] = []
@@ -164,6 +179,7 @@ func _init(game_to_drive, side: int, sides: int, delay := 2, predict := 8, save_
 		_last_input.append(0)
 		_from.append(0)
 		_remote_checks.append({})
+		_lead.append(0)
 		silent_ticks.append(0)
 		if not present.is_empty() and not present[s]:
 			_final[s] = 0
@@ -190,7 +206,7 @@ func update(local: int) -> bool:
 	if local & NetInput.ORDER_MASK != 0:
 		_pending_order = local & NetInput.ORDER_MASK
 	var advanced := false
-	if _can_advance():
+	if _can_advance() and not _evens():
 		var sampled := (local & ~press_mask & ~NetInput.ORDER_MASK) | _pending_presses | _pending_order
 		_pending_presses = 0
 		_pending_order = 0
@@ -245,6 +261,23 @@ func min_confirmed() -> int:
 	for s in side_count:
 		low = mini(low, confirmed(s))
 	return low
+
+
+## Whether this tick passes without a frame, to let a slower player catch up.
+func _evens() -> bool:
+	if _even_wait > 0:
+		_even_wait -= 1
+		return false
+	var lead := 0
+	for s in side_count:
+		if s == local_side or _final[s] >= 0 or _from[s] > frame or silent_ticks[s] > even_fresh_ticks:
+			continue
+		lead = maxi(lead, _lead[s])
+	if lead <= even_slack * 2:
+		return false
+	_even_wait = even_every - 1
+	evened += 1
+	return true
 
 
 func _can_advance() -> bool:
@@ -521,6 +554,12 @@ func receive(packet: String) -> void:
 	while _remote[s].has(_known[s]):
 		_last_input[s] = _remote[s][_known[s]]
 		_known[s] += 1
+	if counts.size() == side_count and parts[6] != "":
+		# How far each end runs ahead of what it has seen of the other, in frames played.
+		var their_delay := start + parts[6].count(",") + 1 - int(parts[2])
+		var ahead_here := frame - (_known[s] - their_delay)
+		var ahead_there := int(parts[2]) - (int(counts[local_side].split("/")[0]) - input_delay)
+		_lead[s] = ahead_here - ahead_there
 	if _places_on and parts.size() >= 8:
 		var head := parts[7].split(":", true, 1)
 		if head.size() == 2 and head[1] != "":

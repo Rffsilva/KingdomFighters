@@ -315,7 +315,6 @@ func _quest_row(q: QuestBook.Quest, with_ctx: QuestBook.Context, on_press: Calla
 	var b := QuestRow.of(q, sheet, with_ctx)
 	b.pressed.connect(on_press)
 	b.focus_entered.connect(_describe.bind(q))
-	b.mouse_entered.connect(b.grab_focus)
 	_levels.add_child(b)
 	if _first == null:
 		_first = b

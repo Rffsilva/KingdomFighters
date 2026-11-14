@@ -12,6 +12,8 @@ Always three: desktop `1280x720`, phone landscape `844x390`, phone portrait `390
 
 ## 2. Run the audits (headless where possible)
 - Fit on a phone window: `xvfb-run -a -s "-screen 0 844x390x24" godot --path . --rendering-driver opengl3 --resolution 844x390 --script res://tools/menu_fit_audit.gd -- [screen names] shots=<dir>`. It exits 1 and prints `OFFSCREEN` for a button a finger cannot press (a Close or Back there traps the player). Phones are locked to landscape (2026-11-06), so 390x844 only shows the turn-your-phone card. The `shots=` folder must exist first (`mkdir -p`), or no pictures are written. On a phone `TouchText` raises every menu text to `UiTheme.touch_min_text()`; check the shots still fit.
+- Mouse reach: the same command at `1280x720` with `mouse` added hovers every button, tile and slider and prints `NOMOUSE` for one the pointer cannot reach or focus (covered, or ignoring the mouse).
+- Words: the same command with `text` added prints `WORDS [screen]` and `LONG` for every text over 12 words; cut or justify a new `LONG` line (`create-ui`, Few words).
 - Pad reach: `tools/menu_audit.gd` prints a screen's grid; `tests/test_menu_nav.gd` and `test_menu_hints.gd` check the rules. Every control reachable with the D-pad, Back leaves the screen, A is Interact / confirm.
 - Screens without play: `tools/icon_shots.gd <name> out.png` (names in `docs/commands.md`), `tools/npc_shots.gd`, `tools/art_shots.gd`.
 - Anything that needs play: `tools/play_script.gd` steps with `shot` (see `mac-testing`).

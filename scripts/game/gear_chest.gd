@@ -329,7 +329,7 @@ func _refresh(focus_slots: bool) -> void:
 			roster.save()
 		slot_buttons = _book_themes()
 		first_choice = _book_page(p)
-		_info.text = "Skills are learned by their quests: each page is a ladder, and each step asks for what its Skill is about, counted in dungeons and Survivor runs."
+		_info.text = "Each page is a ladder of Skill quests, counted in dungeons and Survivor runs."
 		_show_stats()
 	else:
 		AttributeChips.fill(_worn_attr_row, [])
@@ -428,9 +428,10 @@ func _slot_tile(parent: Control, k: int) -> ItemTile:
 	caption.add_theme_font_size_override("font_size", 13)
 	column.add_child(caption)
 	tile.pressed.connect(func(): _pick_slot(k))
-	# Moving the focus onto a slot shows its choices.
+	# Moving the focus onto a slot shows its choices (the pad and keys; the pointer picks
+	# by a click, or its way across the slots to the list would change the list).
 	tile.focus_entered.connect(func():
-		if picked != k:
+		if picked != k and not MenuNav.by_mouse:
 			picked = k
 			_refresh(true))
 	return tile
@@ -470,7 +471,7 @@ func _skill_slots(p: FighterStats) -> Array[Button]:
 		tile.pressed.connect(func(): _pick_slot(k))
 		# Moving the focus onto a slot shows its choices.
 		tile.focus_entered.connect(func():
-			if picked != k:
+			if picked != k and not MenuNav.by_mouse:
 				picked = k
 				_refresh(true))
 		tiles.append(tile)
@@ -1095,16 +1096,18 @@ func _skill_tile(grid: GridContainer, a: ActionData, why: String, worn: bool, on
 static func _skill_text(a: ActionData, why: String, p: FighterStats = null) -> String:
 	if a == null:
 		return "Empty\nNothing in this slot."
-	var kinds: Array = ["Special", "Super", "Super"]
-	var text := "%s\n%s %s\n%s" % [a.display_name, ActionData.skill_class_name(a.required_class),
-		kinds[SkillIcons.kind(a)], a.description]
+	# One sentence says what it does (PlainText, built from its data); the hand
+	# written description shows only for a Skill that has none (menu text pass,
+	# 2026-11-14). Its kind and weapon type are the list's headings.
+	var plain := PlainText.skill(a)
+	var text: String = a.display_name + ("\n" + a.description if plain == "" else "")
 	var picks: Array = p.upgrades_of(a) if p else []
 	if not picks.is_empty():
 		text += "\nUpgrades: " + ", ".join(picks.map(func(id): return str(SkillUpgrades.node(a, str(id)).get("name", id))))
 	var damage := SkillReadout.text(a, p, CONFIG) if p else ""
 	if damage != "":
 		text += "\n" + damage
-	var body := PlainText.under_name(text, PlainText.skill(a))
+	var body := PlainText.under_name(text, plain)
 	if why == "":
 		return body
 	# The reason leads, so a long detail can't push it out of the window.
@@ -1164,7 +1167,7 @@ func _book_themes() -> Array[Button]:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var k := i
 		b.focus_entered.connect(func():
-			if picked != k:
+			if picked != k and not MenuNav.by_mouse:
 				picked = k
 				_refresh(true))
 		out.append(b)
@@ -1176,7 +1179,7 @@ func _book_themes() -> Array[Button]:
 		forge.button_pressed = picked == k
 		forge.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		forge.focus_entered.connect(func():
-			if picked != k:
+			if picked != k and not MenuNav.by_mouse:
 				picked = k
 				_refresh(true))
 		out.append(forge)

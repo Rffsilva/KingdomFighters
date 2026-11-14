@@ -217,7 +217,7 @@ func _rebuild() -> void:
 
 
 func _build_sides() -> void:
-	_content.add_child(_centered("Choose a side. Sides left empty are played by the AI.", 18))
+	_content.add_child(_centered("Choose a side. Empty sides are the AI's.", 18))
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 24)
@@ -259,9 +259,7 @@ func _build_sides() -> void:
 	rounds_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	rounds_row.add_child(rounds)
 	_content.add_child(rounds_row)
-	_content.add_child(_centered("Left / right: move   Up / down (%s): rounds   Enter / %s: continue   Esc / %s: back" %
-		[controller_name(setup.main_controller), Gamepads.button_name(JOY_BUTTON_A),
-		Gamepads.button_name(JOY_BUTTON_B)], 15))
+	_content.add_child(_centered("Up / down (%s): rounds" % controller_name(setup.main_controller), 15))
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 16)
@@ -480,8 +478,6 @@ func _tile(side: int, i: int) -> ItemTile:
 	var tile := ItemTile.of(p.main_hand(), 0, p.display_name, _tile_side())
 	# Controllers steer this screen themselves: the tiles never take focus.
 	tile.focus_mode = Control.FOCUS_NONE
-	for link in tile.mouse_entered.get_connections():
-		tile.mouse_entered.disconnect(link.callable)
 	tile.set_meta(&"preset", i)
 	var n := _preset_count()
 	if i >= n:

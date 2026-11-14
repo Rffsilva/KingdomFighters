@@ -171,8 +171,13 @@ const JOIN_LEAD_FRAMES := 60
 const JOIN_ROUND := 30
 ## Frames taken off the end of a leaver who sent straight to its party: the
 ## others may have lost its very last packets, which only the host saw, so its
-## inputs end a little earlier, at a frame everybody surely holds.
+## inputs end a little earlier, at a frame everybody surely holds. (The host sees
+## only one packet in `thin_every` of such a player, so its count is already a few
+## frames behind: earlier is the safe side.)
 const DIRECT_LEAVE_MARGIN := 8
+## Ticks a player keeps sending through the room to one who said it does not hear
+## it straight (a link can lose packets one way only); each such packet starts it again.
+const UNHEARD_TICKS := 120
 ## Ticks the host waits for a newcomer's first packet.
 const JOIN_TIMEOUT_TICKS := 1500
 ## Characters of the game text in one message.
@@ -316,6 +321,13 @@ var _straight := {}
 var _seated_at := {}
 var _party: Array[int] = []
 var _my_run := -1
+## Guest: with every party member reached straight, only one packet in this many goes
+## to the host too. The host needs them only to count the frames a player sent (where a
+## leaver ends, where a newcomer sits), not to play: a referee that plays a copy needs 1.
+var thin_every := 6
+var _thin := 0
+## Guest: player id -> the tick until which it is known not to hear this player straight.
+var _unheard := {}
 ## Host: the kept games on offer (what `set_saved` was given).
 var _saved_list: Array[Dictionary] = []
 
@@ -374,6 +386,11 @@ func _on_direct(from: int, text: String) -> void:
 		descent_packet.emit(text.substr(2))
 	elif text.begins_with("K|") and duelists.size() == 2 and duelists.has(my_id) and duelists.has(from):
 		duel_packet.emit(text.substr(2))
+
+
+## Guest: whether player `id` said lately that it does not hear this one straight.
+func _is_unheard(id: int) -> bool:
+	return _frame < int(_unheard.get(id, 0))
 
 
 ## Players in the room, this one included.
@@ -462,8 +479,14 @@ func send_duel_packet(packet: String) -> void:
 	else:
 		var other: int = duelists[1 - duelists.find(my_id)]
 		var straight := mesh != null and mesh.send(other, "K|" + packet)
-		# The host passes it to the stands only when the other side is reached straight.
-		transport.send("", "inp", ("k|" if straight and mesh.healthy(other) else "K|") + packet)
+		# The host passes it to the stands only when the other side is reached straight;
+		# "x|" says this side does not hear the other straight, so the other answers through the room.
+		if not straight:
+			transport.send("", "inp", "K|" + packet)
+		elif not mesh.healthy(other):
+			transport.send("", "inp", "x|" + packet)
+		else:
+			transport.send("", "inp", ("K|" if _is_unheard(other) else "k|") + packet)
 
 
 ## This player's duel is over: `winner` is a player id, or -1 for no one.
@@ -688,14 +711,24 @@ func send_descent_packet(packet: String) -> void:
 		transport.send("", "inp", "Q|" + packet)
 	else:
 		# Straight to whoever is reached; the host follows the game and passes it to the rest.
-		var rest: Array[String] = []
+		# `deaf`: this player does not hear them; `asked`: they said they do not hear this player.
+		var deaf: Array[String] = []
+		var asked: Array[String] = []
 		for id in _party:
 			if not delving.has(id):
 				continue
 			mesh.send(id, "Q|" + packet)
 			if not mesh.healthy(id):
-				rest.append(str(id))
-		transport.send("", "inp", "q|%s|%s" % [",".join(rest), packet])
+				deaf.append(str(id))
+			elif _is_unheard(id):
+				asked.append(str(id))
+		if deaf.is_empty() and asked.is_empty():
+			_thin += 1
+			if (_thin - 1) % maxi(thin_every, 1) != 0:
+				return
+		else:
+			_thin = 0
+		transport.send("", "inp", "q|%s%s|%s" % [",".join(deaf), "/" + ",".join(asked) if not asked.is_empty() else "", packet])
 
 
 ## This player leaves the dungeon (done, or giving up): the party plays on.
@@ -923,7 +956,10 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 		var q := text.split("|", true, 2)
 		if q.size() == 3:
 			_straight[id] = true
-			_relay_descent(id, "Q|" + q[2], _ids_of(q[1]))
+			var lists := q[1].split("/")
+			# Those the sender does not hear are told so ("n|"): they answer through the room.
+			var deaf := _ids_of(lists[0])
+			_relay_descent(id, "Q|" + q[2], deaf + (_ids_of(lists[1]) if lists.size() > 1 else ([] as Array[int])), deaf)
 	elif channel == "ctl" and text.begins_with("w|"):
 		var w := text.split("|", true, 2)
 		# Only between two players of one run, or the two of a duel.
@@ -935,6 +971,11 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 	elif channel == "ctl" and text.begins_with("E|"):
 		if duelists.has(id):
 			_finish_duel(int(text.substr(2)))
+	elif channel == "inp" and text.begins_with("x|"):
+		if duelists.size() == 2 and duelists.has(id):
+			var other: int = duelists[1 - duelists.find(id)]
+			_relay_duel(other, ("K|" if other == 0 else "m|") + text.substr(2))
+			_to_watchers(duelists.find(id), text.substr(2))
 	elif channel == "inp" and text.begins_with("K|"):
 		if duelists.size() == 2 and duelists.has(id):
 			_relay_duel(duelists[1 - duelists.find(id)], text)
@@ -957,6 +998,17 @@ func _guest_gets(channel: String, text: String) -> void:
 			duel_packet.emit(text.substr(2))
 		elif text.begins_with("Q|"):
 			descent_packet.emit(text.substr(2))
+		elif text.begins_with("n|"):
+			# A party packet from a player who does not hear this one straight.
+			var n := text.split("|", true, 2)
+			if n.size() == 3:
+				_unheard[int(n[1])] = _frame + UNHEARD_TICKS
+				descent_packet.emit(n[2])
+		elif text.begins_with("m|"):
+			# The same in a duel.
+			if duelists.size() == 2 and duelists.has(my_id):
+				_unheard[duelists[1 - duelists.find(my_id)]] = _frame + UNHEARD_TICKS
+			duel_packet.emit(text.substr(2))
 		elif text.begins_with("V|"):
 			var v := text.split("|", true, 2)
 			if v.size() == 3:
@@ -1566,7 +1618,7 @@ func _note_descent(setup: Dictionary, ids: Array) -> void:
 ## Host: a passing packet of a descent goes to the rest of the sender's party
 ## (those still down there), and counts the frames the sender has sent. A
 ## newcomer's first packet means they are in.
-func _relay_descent(from: int, text: String, only: Variant = null) -> void:
+func _relay_descent(from: int, text: String, only: Variant = null, unheard: Array[int] = []) -> void:
 	if not _run_of.has(from) or not delving.has(from):
 		return
 	var run: int = _run_of[from]
@@ -1590,7 +1642,7 @@ func _relay_descent(from: int, text: String, only: Variant = null) -> void:
 		else:
 			var peer := _peer_of(id)
 			if peer != "":
-				transport.send(peer, "inp", text)
+				transport.send(peer, "inp", "n|%d|%s" % [from, text.substr(2)] if unheard.has(id) else text)
 
 
 ## Host: player `id` is out of the dungeon (left, or gone).

@@ -65,6 +65,10 @@ const CRY_DELAY_MS := 30
 ## `kill_flesh` / `kill_bone` when the blow kills (rung 2 and up), a hair behind the hit.
 const KILL_MIX := [0.0, 0.56, 0.56, 0.56, 0.56]
 const KILL_DELAY_MS := 10
+## The caster's own voice on a Super (rung 4) and a big Super (rung 5): `effort_<race>`, a heave from the chest on
+## the first active frame, the big one a third lower and louder. A skeleton has only a hollow rush and bones.
+const EFFORT_MIX := [0.0, 0.0, 0.0, 0.55, 0.75]
+const EFFORT_PITCH := [1.0, 1.0, 1.0, 1.0, 0.8]
 ## The designer measured rung 5's sum at +1.5 dBFS at these multipliers: every rung 5 layer comes down this much.
 const BIG_SUPER_TRIM_DB := -1.0
 ## The aftermath that settles after an element's blast (the others are debris).
@@ -163,6 +167,7 @@ func _action_cues(out: Array[Dictionary], i: int, f: FighterState) -> void:
 		if a.kind != ActionData.Kind.ATTACK:
 			_add(out, map.start_sound(a), f.pos, 0.6 if a.kind != ActionData.Kind.DODGE else 0.9)
 		_super_start(out, map.start_extra(a), f.pos, a)
+		_effort(out, f, a)
 		_add(out, windup_sound(a), f.pos, WINDUP_VOLUME)
 	if a.kind == ActionData.Kind.ATTACK and f.action_tick >= a.startup and _swung.get(i, 0) < f.action_serial:
 		_swung[i] = f.action_serial
@@ -327,6 +332,15 @@ static func start_timing(sound: StringName, startup: int) -> Dictionary:
 	if room >= SUPER_START_MIN_MS:
 		return {"delay_ms": 0, "from_ms": length - room}
 	return {}
+
+
+## The caster's effort as a Super comes out, timed to its first active frame (rungs 4 and 5 only).
+func _effort(out: Array[Dictionary], f: FighterState, a: ActionData) -> void:
+	var rung := ImpactWeight.rung(a)
+	if rung < ImpactWeight.RUNG_SUPER:
+		return
+	_add(out, map.effort_sound(_race_of(f)), f.pos, mix(EFFORT_MIX, rung), _voice_pitch(f) * float(EFFORT_PITCH[rung - 1]),
+		false, int(a.startup * MS_PER_TICK))
 
 
 func _super_start(out: Array[Dictionary], sound: StringName, pos: Vector2i, a: ActionData) -> void:

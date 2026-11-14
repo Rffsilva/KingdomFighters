@@ -17,6 +17,9 @@ extends Node
 ## LT and RT jump to the zone on the left or right (crafting's two columns).
 ## Tabs: each screen with tabs switches them with the shoulder buttons.
 ## Accept and back: A / Enter and B / Esc, on every menu.
+## The mouse: the pointer moving onto a button, tile or slider focuses it, so
+## hovering shows what the pad's focus shows (names, details, the ring), and
+## the pad or keys carry on from where the pointer was.
 
 ## Pixels a scroll step moves.
 const SCROLL_STEP := 120
@@ -35,12 +38,22 @@ var _anchor_x := 0.0
 ## Which triggers are held, so one press jumps once.
 var _trigger_down := {}
 
+## True while the pointer (not a key or the pad) is moving the focus. A screen
+## that scrolls to its focused item by itself skips that then, so a list never
+## jumps under the pointer.
+static var by_mouse := false
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		# A finger's emulated mouse and a drag (a slider, a scroll bar) are not hovering.
+		if event.device != InputEvent.DEVICE_ID_EMULATION and event.button_mask == 0:
+			_hover_focus.call_deferred()
+		return
 	var side := trigger_side(event)
 	if side != 0:
 		_jump_zone(side)
@@ -77,6 +90,48 @@ func _input(event: InputEvent) -> void:
 	target.grab_focus()
 	_last = target
 	get_viewport().set_input_as_handled()
+
+
+## Focuses what the pointer is on. Deferred from the motion event, so the
+## viewport already knows what is hovered.
+func _hover_focus() -> void:
+	var view := get_viewport()
+	var current := view.gui_get_focus_owner()
+	# Typing keeps its field. (A button on a fight's HUD has no focus stop,
+	# FOCUS_NONE, so hovering it never arms A or Enter.)
+	if current is LineEdit or current is TextEdit:
+		return
+	var over := hover_target(view.gui_get_hovered_control())
+	if over == null or over == current:
+		return
+	# No scroll on hover: follow_focus would pull a half-seen row under the pointer.
+	var held: Array[ScrollContainer] = []
+	var node := over.get_parent()
+	while node:
+		if node is ScrollContainer and node.follow_focus:
+			node.follow_focus = false
+			held.append(node)
+		node = node.get_parent()
+	by_mouse = true
+	over.grab_focus()
+	by_mouse = false
+	for scroll in held:
+		scroll.follow_focus = true
+
+
+## The control a hovering pointer focuses: the hovered control or the nearest
+## one around it that a menu step can land on (a tile under its icon). Text
+## fields and readers are left alone: they take focus by a click.
+static func hover_target(hovered: Control) -> Control:
+	var node: Node = hovered
+	while node is Control:
+		if is_focusable(node):
+			if node is LineEdit or node is TextEdit or node is RichTextLabel \
+					or node is ItemList or node is Tree:
+				return null
+			return node
+		node = node.get_parent()
+	return null
 
 
 ## -1 when the event is the left trigger pressed past `TRIGGER_PRESS`, 1 for the
