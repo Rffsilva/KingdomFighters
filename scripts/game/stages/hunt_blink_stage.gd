@@ -29,7 +29,11 @@ const STAB_EVERY := 10
 const RETICLE := 66.0
 ## Vanishing Assault: the triangle's radius round the prey; a smoke puff's size and puffs.
 const TRIANGLE := 100.0
-const SMOKE := 60.0
+const SMOKE := 80.0
+const TRI_THIN := 0.7
+const X_ARM := 120.0
+const X_TICKS := 18.0
+const GHOST_H := 100.0
 const SMOKE_PUFFS := 6
 ## Hidden Blade Barrage: thrusts drawn at once, how far out they start, their length.
 const THRUSTS := 12
@@ -152,7 +156,17 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var made := _made_tick(run, k)
 		var fresh := 1.0 - clampf(float(t - made) / CUT_BRIGHT, 0.0, 1.0)
 		var w := CUT_WIDTH * (0.4 + 0.6 * fresh)
-		cut_crescent(ln[0], ln[1], w * CUT_THICK, Color(colors[0], 1.0), al * end_fade * (0.5 + 0.5 * fresh))
+		var thick := w * CUT_THICK * (TRI_THIN if kind(run) == &"triangle" else 1.0)
+		cut_crescent(ln[0], ln[1], thick, Color(colors[0], 1.0), al * end_fade * (0.5 + 0.5 * fresh))
+		if kind(run) == &"triangle":
+			band_line(ln[0], ln[1], Color(lit_tone(Color(colors[1], 1.0)), 0.9 * al * end_fade), 6.0, 3.0, 0.7)
+			var xf := 1.0 - clampf(float(t - made) / X_TICKS, 0.0, 1.0)
+			if xf > 0.0:
+				var cc := chest(prey)
+				var dd: Vector2 = ((ln[1] as Vector2) - (ln[0] as Vector2)).normalized()
+				for sg in [-1.0, 1.0]:
+					var arm: Vector2 = dd.rotated(0.9 * float(sg)) * X_ARM * (0.6 + 0.4 * (1.0 - xf))
+					bold_blade(cc - arm, cc + arm, 26.0, colors, al * end_fade * minf(1.0, xf * 2.0), false)
 		if fresh > 0.0:
 			band_line(ln[0], ln[1], Color(lit_tone(Color(colors[1], 1.0)), al * fresh), w * 0.7, 0.0, 0.0)
 			knife(ln[1], ((ln[1] as Vector2) - ln[0]).normalized(), 100.0, colors, al * fresh, true)
@@ -170,6 +184,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 			for s in run.smoke:
 				var u := clampf(float(v.sim.tick - int(s[2])) / 24.0, 0.0, 1.0)
 				if u < 1.0:
+					# The hunter's dark shape fades into the smoke where it vanished.
+					figure(s[1], GHOST_H, Color(style().void_color.lerp(Color(colors[1], 1.0), 0.2), 0.95 * (1.0 - u) * al), Color(lit_tone(Color(colors[0], 1.0)), (1.0 - u) * al), 0.0)
 					_smoke(s[1], SMOKE * (0.6 + 0.6 * u), colors, al * (1.0 - u), int(s[2]))
 		&"barrage":
 			if part(run) == 0 and not ended(run) and since >= -2:
@@ -212,7 +228,7 @@ func _reticle(c: Vector2, size: float, colors: Array, al: float, turn: float) ->
 
 
 func _smoke(at: Vector2, s: float, colors: Array, al: float, seed: int) -> void:
-	cloud(at - Vector2(0, s * 0.7), at, s, Color(style().ink.lerp(colors[0], 0.35), 1.0), 0.9 * al, seed, 6)
+	cloud(at - Vector2(0, s * 0.7), at, s, Color(style().ink.lerp(colors[0], 0.1), 1.0), 0.9 * al, seed, 6)
 
 
 ## Final Contract: the scroll unrolls over the hunter and its seal is pressed; at the cut the seal flies to
