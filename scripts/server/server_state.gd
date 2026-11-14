@@ -149,6 +149,10 @@ func _realm_view(code: String, account_id: int) -> Dictionary:
 ## RealmState.can_attack: own, attacking, not_adjacent, limit) and answers the defender "kit" {race, threat, level,
 ## soldiers, leaders, walls, watchtower}, "realm_settle_attack" (`won`, `lost` by kind) ends it and answers "paid" (error
 ## no_attack); an attack open for RealmConfig.attack_timeout seconds ends as lost.
+## Realm step 2, any member: "realm_upgrade" (`territory`, `track`; answers "reason": "" when done, else why not, with ok true), "realm_govern"
+## (`territory`, `code`) and "realm_ungovern" (`territory`) answer "reason", "realm_defend" locks the raid in the air and
+## answers "kit" (error no_raid), "realm_settle_defence" (`won`, `lost`) answers "paid" and "won" (error no_defence). Each
+## settles the realm to now with the castle first and returns it.
 ## "realm_siege" says the member begins a siege at `threat` (locked above the open one), "realm_battle" reports it
 ## ended: `won` and the soldiers `lost` by kind; the pay is the config's, for the threat the siege began at, a win
 ## not sooner than BattleConfig.min_real_seconds (too_fast), and only after a "realm_siege" (no_siege). The answer
@@ -248,6 +252,38 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 			ended["paid"] = done.paid
 			ended["won"] = done.won
 			return ended
+		"realm_upgrade":
+			var bought := state.realm_upgrade(int(op.get("territory", -1)), str(op.get("track", "")), str(account.name),
+					int(kingdoms.clock.call()), REALM_CONFIG, KINGDOM_CONFIG, CASTLE_CONFIG)
+			_save_realm(code)
+			var upgraded := _realm_view(code, id)
+			upgraded["reason"] = bought
+			return upgraded
+		"realm_govern", "realm_ungovern":
+			var seat := int(op.get("territory", -1))
+			var at := int(kingdoms.clock.call())
+			var reason := state.realm_govern(seat, str(id), str(op.get("code", "")), at, REALM_CONFIG, CASTLE_CONFIG) \
+					if name == "realm_govern" else state.realm_ungovern(seat, str(id), at, REALM_CONFIG, CASTLE_CONFIG)
+			_save_realm(code)
+			var governed := _realm_view(code, id)
+			governed["reason"] = reason
+			return governed
+		"realm_defend":
+			var kit := state.realm_begin_defence(int(kingdoms.clock.call()), REALM_CONFIG, CASTLE_CONFIG)
+			_save_realm(code)
+			if kit.is_empty():
+				return fail("no_raid")
+			var defending := _realm_view(code, id)
+			defending["kit"] = kit
+			return defending
+		"realm_settle_defence":
+			var fought := settle_defence(code, id, bool(op.get("won", false)), op.get("lost", {}))
+			if not fought.ok:
+				return fought
+			var defended := _realm_view(code, id)
+			defended["paid"] = fought.paid
+			defended["won"] = fought.won
+			return defended
 		"realm_siege":
 			var threat := int(op.get("threat", 0))
 			if threat < 1 or threat > mini(state.siege_open, BATTLE_CONFIG.max_threat):
@@ -328,6 +364,40 @@ func settle_attack(code: String, account_id: int, won: bool, lost: Variant) -> D
 	var settled := state.realm_settle_attack(fought, lost if lost is Dictionary else {}, who, now, REALM_CONFIG, KINGDOM_CONFIG, BATTLE_CONFIG)
 	_save_realm(code)
 	return {"ok": true, "paid": settled, "won": fought}
+
+
+## A party's defence of the raid in the air begins: the raid is locked (RealmState.begin_defence) and the kit is the
+## castle's plus "outpost": {territory, threat, race, level, soldiers, fort, garrison, governor, lands_at}. Answers
+## {"ok": true, "kit", "threat"} or no_raid.
+func defence_kit(code: String) -> Dictionary:
+	var state := realm(code)
+	var outpost := state.realm_begin_defence(int(kingdoms.clock.call()), REALM_CONFIG, CASTLE_CONFIG)
+	_save_realm(code)
+	if outpost.is_empty():
+		return fail("no_raid")
+	var kit := _castle_kit(code)
+	kit["outpost"] = outpost
+	return {"ok": true, "kit": kit, "threat": int(outpost.get("threat", 1))}
+
+
+## The played defence ended, reported by account `account_id`: the realm's rule (realm_settle_defence: the dead leave
+## the army, a win beats the raid and pays spoils, a loss is a lost raid), once; a win sooner than
+## BattleConfig.min_real_seconds after the defence began counts as a loss. Answers {"ok": true, "paid", "won"} or
+## no_defence when none is open.
+func settle_defence(code: String, account_id: int, won: bool, lost: Variant) -> Dictionary:
+	var state := realm(code)
+	var now := int(kingdoms.clock.call())
+	state.realm_settle(now, REALM_CONFIG, CASTLE_CONFIG)
+	if state.map.raid.is_empty() or int(state.map.raid.begun_at) < 0:
+		_save_realm(code)
+		return fail("no_defence")
+	var fought := won and now - int(state.map.raid.begun_at) >= BATTLE_CONFIG.min_real_seconds
+	var who := str(accounts.accounts.get(account_id, {}).get("name", ""))
+	var paid := state.realm_settle_defence(fought, lost if lost is Dictionary else {}, who, now, REALM_CONFIG, KINGDOM_CONFIG, BATTLE_CONFIG, CASTLE_CONFIG)
+	_save_realm(code)
+	if paid.is_empty():
+		return fail("no_defence")
+	return {"ok": true, "paid": paid, "won": fought}
 
 
 ## An online siege ended: the Kingdom is settled once, by the account `account_id` (the starter's, or the lowest seat
@@ -774,7 +844,7 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			return {"ok": true, "pieces": bank(code).pieces}
 		"bank_put", "bank_take":
 			return bank_move(code, id, name == "bank_put", op.get("piece"))
-		"realm_get", "realm_give", "realm_renown", "realm_claim", "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_swear", "realm_unswear", "realm_cart", "realm_map", "realm_collect", "realm_attack", "realm_settle_attack":
+		"realm_get", "realm_give", "realm_renown", "realm_claim", "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_swear", "realm_unswear", "realm_cart", "realm_map", "realm_collect", "realm_attack", "realm_settle_attack", "realm_upgrade", "realm_govern", "realm_ungovern", "realm_defend", "realm_settle_defence":
 			return realm_op(name, code, account, op)
 		"send_confirmation":
 			if not mailer.enabled():

@@ -63,6 +63,8 @@ var _info: Label
 var _focus: Label
 ## Under the focus text: the focused piece's requirements as stat chips (StatMarks).
 var _focus_reqs: HBoxContainer
+## The focused piece's attributes as stat icons with values (AttributeChips).
+var _focus_attrs: HFlowContainer
 
 
 func _ready() -> void:
@@ -123,6 +125,8 @@ func _ready() -> void:
 	_focus_reqs = HBoxContainer.new()
 	_focus_reqs.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_focus_reqs)
+	_focus_attrs = AttributeChips.row()
+	column.add_child(_focus_attrs)
 	_info = Label.new()
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.custom_minimum_size = Vector2(0, 46)
@@ -203,6 +207,7 @@ func _refresh(focus := true) -> void:
 	var button_text := _focused_button_text()
 	_focus.text = ""
 	StatMarks.fill(_focus_reqs, [])
+	AttributeChips.fill(_focus_attrs, [])
 	for body in [_list, _detail]:
 		for child in body.get_children():
 			body.remove_child(child)
@@ -336,12 +341,10 @@ func piece_title(piece) -> String:
 	return "%s  (tier %d, %s%s)" % [piece_name(piece), piece_tier(piece), RARITY_NAMES[clampi(piece.rarity, 0, 3)], plus]
 
 
-## A piece's attributes, by name: "Small Lifesteal | Medium Poise".
+## Attributes are never written by name (stat icons: AttributeChips); the tile's text
+## only says when there are none.
 func slot_text(piece) -> String:
-	var parts := PackedStringArray()
-	for code in piece.gems:
-		parts.append(ATTRIBUTES.name_of(code))
-	return " | ".join(parts) if not parts.is_empty() else "No attributes"
+	return "" if not piece.gems.is_empty() else "No attributes"
 
 
 func _gear_list() -> Button:
@@ -369,6 +372,7 @@ func _piece_grid(parent: Control, list: Array, text: Callable, press: Callable) 
 	for piece in list:
 		var t := _tile(grid, ItemTile.of(piece, 0, "", PIECE_TILE), text.call(piece), func(): press.call(piece))
 		t.set_meta("key", "piece:%d" % piece.get_instance_id())
+		t.focus_entered.connect(func(): AttributeChips.fill_piece(_focus_attrs, piece, 18))
 		var reqs: Array = StatMarks.requirements_of(piece.item if piece is LootItem else piece)
 		if not reqs.is_empty():
 			var stats: FighterStats = sheet.fighter_stats() if sheet.owns_gear() else null
@@ -527,9 +531,11 @@ func _piece_header(piece, extra: String, icon_size := 96, with_damage := true) -
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(text)
 	_small(text, piece_title(piece))
-	for code in piece.gems:
-		_small(text, ATTRIBUTES.text_of(code))
-	_small(text, extra)
+	var chips := AttributeChips.row()
+	text.add_child(chips)
+	AttributeChips.fill_piece(chips, piece, 18)
+	if extra != "":
+		_small(text, extra)
 	if with_damage and piece is WeaponData:
 		_small(text, damage_text(piece))
 
@@ -616,6 +622,7 @@ func _tile(grid: Control, tile: ItemTile, text: String, on_press: Callable) -> I
 	tile.tooltip_text = text.get_slice("\n", 0)
 	tile.focus_entered.connect(func():
 		_focus.text = text
+		AttributeChips.fill(_focus_attrs, [])
 		StatMarks.fill(_focus_reqs, []))
 	if on_press.is_valid():
 		tile.pressed.connect(on_press)

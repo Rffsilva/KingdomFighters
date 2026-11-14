@@ -164,11 +164,22 @@ var run: BattleRunner
 var region: WorldRegion
 ## The defender's stronghold (an attack on a race with a look), else null: the plain stone castle.
 var stronghold: StrongholdArt = null
+## The territory's land behind a frontier outpost's wall (defending a territory): the road from the gate is this wide
+## (half, pixels), the motif and the kind's piece stand this far back (pixels), and the gate of a small fort (Fort 1) is
+## this much smaller than the castle's (percent).
+const OUTPOST_ROAD_HALF := 90.0
+const OUTPOST_CLUTTER := 9
+const OUTPOST_BACK := 150.0
+const OUTPOST_DEPTH := 560.0
+const SMALL_GATE_PERCENT := 66
 ## The ram: the sim tick it came up at (-1: not yet) and its beat in ticks (the scene sets both).
 var ram_origin := -1
 var ram_beat := 54
 ## The Kingdom's building levels this siege draws ({"walls": n, "watchtower": n}); empty: the plot's look.
 var levels := {}
+## The territory's land region (a frontier outpost) and its race's look, for the ground and the motif behind the wall.
+var land: WorldRegion
+var land_look: StringName = &"goblin"
 var _lanes: Array[PackedVector2Array] = []
 var _ribbons: Array[PackedVector2Array] = []
 var _shades: Array[PackedVector2Array] = []
@@ -184,6 +195,11 @@ func _init(art_style: ArtStyle, arena_view: ArenaView, battle_run: BattleRunner,
 	run = battle_run
 	levels = building_levels
 	region = load(CAMP_REGIONS.get(run.race_id, DEFAULT_CAMP))
+	land = region
+	if run.is_outpost():
+		land_look = StringName(str(levels.get("land_race", run.race_id)))
+		var land_path := "res://data/world/regions/%s.tres" % str(levels.get("land", ""))
+		land = load(land_path) if ResourceLoader.exists(land_path) else load(CAMP_REGIONS.get(land_look, DEFAULT_CAMP))
 	if run.is_attack() and StrongholdArt.look_of(run.race_id) != &"":
 		stronghold = StrongholdArt.new(self, StrongholdArt.look_of(run.race_id))
 	var cfg := run.config
@@ -206,6 +222,24 @@ func wall_stage() -> int:
 
 func watch_stage() -> int:
 	return CastleArt.stage_of(int(levels.get("watchtower", 0)))
+
+
+## A frontier outpost (defending a territory) and its Fort level: 0 a bare palisade gate, 1 a small timber gate, then
+## the castle's own stages.
+func is_outpost() -> bool:
+	return run.is_outpost()
+
+
+func fort() -> int:
+	return int(levels.get("fort", 0))
+
+
+func _bare_gate() -> bool:
+	return is_outpost() and fort() == 0
+
+
+func _small_gate() -> bool:
+	return is_outpost() and fort() == 1
 
 
 func watch_towers_per_side() -> int:
@@ -314,6 +348,9 @@ func draw_floor(canvas: CanvasItem) -> void:
 		for x in range(x0, x1):
 			var rect := Rect2(at(Vector2(x, y) * CELL), cell_size)
 			if (y + 1) * CELL <= _wall_y - WALL_THICK:
+				if is_outpost():
+					_draw_land_cell(canvas, rect, x, y)
+					continue
 				TerrainArt.draw_floor(canvas, rect, absi(x * 7 + y * 3) % 11, style.stone_dark.darkened(0.15 + 0.05 * (absi(x + y) % 3)))
 				continue
 			var in_camp := (y + 0.5) * CELL > _palisade_y + 20.0 + sin(x * 0.7) * 30.0
@@ -330,6 +367,18 @@ func draw_floor(canvas: CanvasItem) -> void:
 	_draw_forecourt(canvas)
 	if not _reduced():
 		_draw_field_clutter(canvas)
+
+
+## One cell of the territory's land behind the wall: the race land's own ground, a packed road from the gate.
+func _draw_land_cell(canvas: CanvasItem, rect: Rect2, x: int, y: int) -> void:
+	var cx := (x + 0.5) * CELL
+	var road := absf(cx) < OUTPOST_ROAD_HALF + sin(y * 0.9) * 14.0 and (y + 1) * CELL > _wall_y - OUTPOST_DEPTH
+	var ground := land.color(&"moss").lerp(style.grass, 0.3)
+	if road:
+		ground = style.dirt.lerp(land.color(&"mud"), LANE_MUD)
+	elif n01(x * 31 + y * 17) < 0.14:
+		ground = ground.lerp(land.color(&"midden"), 0.18)
+	canvas.draw_texture_rect(_tex("mud" if road else "moss", 6 if road else 8, x, y), rect, false, TerrainArt.tint(_ground_color(ground, x, y)))
 
 
 func _screen_poly(pts: PackedVector2Array) -> PackedVector2Array:
@@ -407,6 +456,8 @@ static func _curve_distance(curve: PackedVector2Array, p: Vector2) -> float:
 
 ## The paved forecourt before the gate: the courtyard's flagstones a kerb above the field.
 func _draw_forecourt(canvas: CanvasItem) -> void:
+	if is_outpost():
+		return
 	var r := Rect2(-FORECOURT_HALF, _wall_y, FORECOURT_HALF * 2.0, FORECOURT_DEPTH)
 	if not _visible(canvas, at(r.get_center()), 400.0):
 		return
@@ -485,6 +536,8 @@ func props() -> Array[Dictionary]:
 		for slot in run.wall:
 			var post := Vector2(run.wall[slot])
 			out.append({"y": int(post.y - POST_HALF.y) * u, "draw": func(c): _draw_archer_post(c, post)})
+	if is_outpost():
+		_outpost_props(out)
 	for i in BRAZIER_SPOTS.size():
 		var spot: Vector2 = BRAZIER_SPOTS[i]
 		var p: Vector2 = Vector2(spot.x, _wall_y + spot.y)
@@ -730,7 +783,7 @@ func _draw_outer_wall(canvas: CanvasItem) -> void:
 				if foot.x > view_rect.position.x and foot.x < view_rect.end.x:
 					_draw_watch_tower(canvas, foot, watch_stage(), int(side) * 7 + k)
 	var tx := -reach + 100.0
-	while tx < reach and levels.get("watchtower", 0) <= 0:
+	while tx < reach and levels.get("watchtower", 0) <= 0 and not is_outpost():
 		if absf(tx) > GATE_HALF + 160.0:
 			var foot := at(Vector2(tx, _wall_y + 12.0))
 			if foot.x > view_rect.position.x and foot.x < view_rect.end.x:
@@ -772,6 +825,10 @@ func _draw_gatehouse(canvas: CanvasItem) -> void:
 	var top := foot.y - GATE_LINTEL - 30.0
 	if stronghold != null:
 		stronghold.segment(canvas, lintel_ground, GATE_LINTEL + 30.0, view_rect)
+	elif _bare_gate():
+		pass
+	elif _small_gate():
+		_block(canvas, lintel_ground, GATE_LINTEL * 0.55, style.wood_light, style.wood, 0.0, true)
 	else:
 		_block(canvas, lintel_ground, GATE_LINTEL + 30.0, style.keep_light, style.keep_stone, 1.5)
 		_merlons(canvas, at(Vector2(-GATE_HALF, _wall_y)).x + 6.0, at(Vector2(GATE_HALF, _wall_y)).x - 6.0, top, view_rect)
@@ -790,7 +847,10 @@ func _draw_gatehouse(canvas: CanvasItem) -> void:
 		stronghold.leaf(canvas, grille, strength)
 		stronghold.frame(canvas, foot, half, GATE_ARCH)
 	else:
-		_gate_frame(canvas, foot, half, GATE_ARCH - half, 14.0, style.keep_light)
+		if _bare_gate() or _small_gate():
+			_draw_gate_posts(canvas, foot, half)
+		else:
+			_gate_frame(canvas, foot, half, GATE_ARCH - half, 14.0, style.keep_light)
 		if wstage > 0:
 			_draw_gate_leaf(canvas, grille, wstage, strength)
 	if stronghold != null:
@@ -817,11 +877,18 @@ func _draw_gatehouse(canvas: CanvasItem) -> void:
 		TerrainArt.draw_portcullis(canvas, stub, style.iron.darkened(0.35))
 	for side in [-1.0, 1.0]:
 		var tf := at(Vector2(side * (GATE_HALF - 30.0), _wall_y + 16.0))
+		var tower_h := GATEHOUSE_HEIGHT
 		if stronghold != null:
 			stronghold.tower(canvas, tf, GATE_TOWER_WIDTH, GATEHOUSE_HEIGHT, int(side * 31))
+		elif _bare_gate():
+			tower_h = GATE_ARCH + 30.0
+			tf = Vector2(foot.x + side * (half + 22.0), foot.y)
+		elif _small_gate():
+			tower_h = GATEHOUSE_HEIGHT * SMALL_GATE_PERCENT / 100.0
+			_draw_timber_tower(canvas, tf, GATE_TOWER_WIDTH * SMALL_GATE_PERCENT / 100.0, tower_h, int(side * 31))
 		else:
 			_draw_tower(canvas, tf, GATE_TOWER_WIDTH, GATEHOUSE_HEIGHT, int(side * 31))
-		_draw_banner(canvas, tf + Vector2(0, -GATEHOUSE_HEIGHT * 0.6))
+		_draw_banner(canvas, tf + Vector2(0, -tower_h * 0.6))
 		_draw_torch(canvas, Vector2(foot.x + side * (half + 26.0), foot.y - GATE_ARCH * 0.62), int(side * 9) + 4)
 	if strength < CRACKS_BELOW:
 		var cracks := 3 if strength >= BROKEN_BELOW else 6
@@ -843,6 +910,28 @@ func _draw_gatehouse(canvas: CanvasItem) -> void:
 	if strength < BROKEN_BELOW:
 		for k in 5:
 			TerrainArt.draw_prop(canvas, "prop_rubble", Vector2(foot.x - 120 + k * 60, foot.y + 10 + (k % 2) * 8), style.keep_stone, Vector2.ONE * 0.9)
+
+
+## A frontier gate's two tall posts and the lintel log across them (Fort 0 and 1), in the wall's timber.
+func _draw_gate_posts(canvas: CanvasItem, foot: Vector2, half: float) -> void:
+	var h := GATE_ARCH + 30.0
+	for side in [-1.0, 1.0]:
+		var x: float = foot.x + side * (half + 4.0)
+		_beam(canvas, Vector2(x, foot.y), Vector2(x, foot.y - h), style.wood_dark, 16.0, "prop_wood_face")
+		_poly(canvas, PackedVector2Array([Vector2(x - 8.0, foot.y - h), Vector2(x, foot.y - h - 14.0), Vector2(x + 8.0, foot.y - h)]), style.wood_light, 1.0)
+	_beam(canvas, Vector2(foot.x - half - 8.0, foot.y - h + 18.0), Vector2(foot.x + half + 8.0, foot.y - h + 18.0), style.wood, 12.0)
+
+
+## A small timber gate tower (Fort 1): a plank body on a log frame under a hip roof.
+func _draw_timber_tower(canvas: CanvasItem, foot: Vector2, w: float, h: float, variant: int) -> void:
+	var body := Rect2(foot.x - w / 2.0, foot.y - h, w, h)
+	TerrainArt.draw_wood_face(canvas, body, style.wood, 1.0)
+	canvas.draw_rect(Rect2(body.position.x, body.position.y, w * 0.3, h), Color(style.wood_light, 0.25))
+	canvas.draw_rect(body, style.ink, false, OUTLINE)
+	_poly(canvas, PackedVector2Array([Vector2(body.position.x - 8.0, body.position.y), Vector2(foot.x, body.position.y - h * 0.22),
+		Vector2(body.end.x + 8.0, body.position.y)]), style.wood_dark)
+	_poly(canvas, _rect(Rect2(foot.x - 7.0, foot.y - h * 0.62, 14.0, h * 0.2)), style.void_color, 1.0)
+	_draw_torch(canvas, Vector2(foot.x + (w / 2.0 + 10.0) * (1.0 if variant > 0 else -1.0), foot.y - h * 0.45), variant)
 
 
 ## A Watchtower tower at `stage` (1 a timber lookout on its platform, 2 a stone tower with a crenellated top, 3 the
@@ -1054,3 +1143,120 @@ func _draw_defender_clutter(canvas: CanvasItem, p: Vector2, k: int) -> void:
 	if key.begins_with("prop_boulder") or key == "prop_headstone":
 		tint = stronghold.c.rock.lightened(0.1)
 	TerrainArt.draw_prop(canvas, key, s, tint, Vector2.ONE * (1.0 + n01(k) * 0.3), key in ["prop_stake_post", "prop_boulder_0", "prop_boulder_1", "prop_headstone", "prop_spike"])
+
+
+# --- The territory behind the wall (defending a territory) ---
+
+## What stands on the land behind a frontier outpost's wall: the Kingdom's banners beside the road, the race land's motif in
+## clumps, and the territory's own piece by kind (farmland a hayfield, forest trees, hills boulders, a shrine its god,
+## a market town its stalls, a capital its hall). Tall things only: the wall hides what is low and close.
+func _outpost_props(out: Array[Dictionary]) -> void:
+	var u := CombatSim.UNITS_PER_PX
+	var base := _wall_y - WALL_THICK
+	for side in [-1.0, 1.0]:
+		var p := Vector2(side * (GATE_HALF + 70.0), base - OUTPOST_BACK * 0.5)
+		out.append({"y": int(p.y) * u, "draw": func(c): _draw_pole_banner(c, p)})
+	for k in OUTPOST_CLUTTER:
+		var p := Vector2((n01(k * 13 + 5) - 0.5) * 2.0 * (_half_x + 200.0), base - OUTPOST_BACK - n01(k * 13 + 6) * OUTPOST_DEPTH)
+		if absf(p.x) < OUTPOST_ROAD_HALF + 50.0:
+			p.x += 220.0 * (1.0 if p.x >= 0.0 else -1.0)
+		out.append({"y": int(p.y) * u, "draw": func(c): _draw_land_clutter(c, p, k)})
+	var kind := str(levels.get("kind", ""))
+	for k in 6:
+		var p := Vector2((-1.0 if k % 2 == 0 else 1.0) * (OUTPOST_ROAD_HALF + 150.0 + (k / 2) * 190.0), base - OUTPOST_BACK - 40.0 - n01(k + 40) * 200.0)
+		match kind:
+			"farmland":
+				out.append({"y": int(p.y) * u, "draw": func(c): _draw_haystack(c, p, k)})
+			"forest":
+				out.append({"y": int(p.y) * u, "draw": func(c): _draw_grove_tree(c, p, k)})
+			"hills":
+				out.append({"y": int(p.y) * u, "draw": func(c): _draw_big_rock(c, p, k)})
+			"market_town":
+				if k < 4:
+					out.append({"y": int(p.y) * u, "draw": func(c): _draw_stall(c, p, k)})
+			"shrine":
+				if k < 2:
+					var q := Vector2(p.x * 1.3, p.y - 30.0)
+					out.append({"y": int(q.y) * u, "draw": func(c): _draw_land_shrine(c, q)})
+	if kind == "capital":
+		var hall := Vector2(0, base - OUTPOST_BACK - 150.0)
+		out.append({"y": int(hall.y) * u, "draw": func(c): _draw_hall(c, hall)})
+
+
+func _draw_pole_banner(canvas: CanvasItem, p: Vector2) -> void:
+	var s := at(p)
+	if not _visible(canvas, s, 200.0):
+		return
+	Depth.cast(canvas, style, s, POST_SHADOW_HALF_WIDTH, 120.0, POST_SHADOW_STRENGTH)
+	_beam(canvas, s, s + Vector2(0, -132), style.wood_dark, 5.0, "prop_wood_face")
+	_draw_banner(canvas, s + Vector2(0, -128))
+
+
+func _draw_land_clutter(canvas: CanvasItem, p: Vector2, k: int) -> void:
+	var s := at(p)
+	if not _visible(canvas, s):
+		return
+	var keys: Array = DEFENDER_CLUTTER.get(land_look, DEFENDER_CLUTTER[&"goblin"])
+	var key: String = keys[k % keys.size()]
+	Depth.cast(canvas, style, s, 26.0, 36.0, 0.7)
+	var tint := land.color(&"wood").lerp(style.wood_dark, 0.4) if key == "prop_stake_post" else Color.WHITE
+	if key.begins_with("prop_boulder") or key == "prop_headstone":
+		tint = land.color(&"rocks").lightened(0.1)
+	TerrainArt.draw_prop(canvas, key, s, tint, Vector2.ONE * (1.0 + n01(k) * 0.3), key in ["prop_stake_post", "prop_boulder_0", "prop_boulder_1", "prop_headstone", "prop_spike"])
+
+
+func _draw_haystack(canvas: CanvasItem, p: Vector2, k: int) -> void:
+	var s := at(p)
+	if not _visible(canvas, s):
+		return
+	var hay := land.color(&"hide").lightened(0.3)
+	var w := 54.0 + n01(k) * 16.0
+	Depth.cast(canvas, style, s, w * 0.6, 60.0, 0.7)
+	_poly(canvas, PackedVector2Array([s + Vector2(-w / 2.0, 0), s + Vector2(-w * 0.36, -34), s + Vector2(0, -62), s + Vector2(w * 0.36, -34),
+		s + Vector2(w / 2.0, 0)]), hay)
+	for j in 4:
+		canvas.draw_line(s + Vector2(-w * 0.3 + j * w * 0.2, -4), s + Vector2(-w * 0.2 + j * w * 0.12, -50 + j * 6), hay.darkened(0.25), 1.5)
+	canvas.draw_line(s + Vector2(-w * 0.2, -22), s + Vector2(w * 0.2, -22), land.color(&"wood_dark"), 3.0)
+
+
+func _draw_big_rock(canvas: CanvasItem, p: Vector2, k: int) -> void:
+	var s := at(p)
+	if not _visible(canvas, s, 200.0):
+		return
+	Depth.cast(canvas, style, s, 40.0, 70.0, 0.7)
+	TerrainArt.draw_prop(canvas, "prop_boulder_%d" % (k % 2), s, land.color(&"rocks").lightened(0.12), Vector2.ONE * (1.7 + n01(k) * 0.5), true)
+
+
+func _draw_stall(canvas: CanvasItem, p: Vector2, k: int) -> void:
+	var s := at(p)
+	if not _visible(canvas, s):
+		return
+	Depth.cast(canvas, style, s, 44.0, 70.0, 0.7)
+	for side in [-1.0, 1.0]:
+		_beam(canvas, s + Vector2(side * 38.0, 0), s + Vector2(side * 38.0, -62), style.wood_dark, 5.0, "prop_wood_face")
+	var cloth := land.color(&"pennant_a") if k % 2 == 0 else land.color(&"pennant_b")
+	_textured(canvas, PackedVector2Array([s + Vector2(-46, -62), s + Vector2(46, -62), s + Vector2(52, -42), s + Vector2(-52, -42)]), "prop_cloth", cloth)
+	_poly(canvas, _rect(Rect2(s.x - 36.0, s.y - 24.0, 72.0, 24.0)), style.wood, 1.5)
+	TerrainArt.draw_prop(canvas, "prop_camp_barrel", s + Vector2(54, 2), Color.WHITE, Vector2.ONE * 0.8, false)
+
+
+func _draw_land_shrine(canvas: CanvasItem, p: Vector2) -> void:
+	var s := at(p)
+	if not _visible(canvas, s, 200.0):
+		return
+	Depth.cast(canvas, style, s, 30.0, 70.0, 0.8)
+	TerrainArt.draw_prop(canvas, "prop_shrine_%s" % land_look, s, Color.WHITE, Vector2.ONE * 1.3, false)
+	view.note_light(canvas, s + Vector2(0, 30), BRAZIER_LIGHT, land.color(&"fire"))
+
+
+## A capital's hall: a long timber-and-stone block with a hip roof and the Kingdom's banners on its face.
+func _draw_hall(canvas: CanvasItem, p: Vector2) -> void:
+	var s := at(p)
+	if not _visible(canvas, s, 400.0):
+		return
+	_block(canvas, Rect2(p.x - 230.0, p.y - 40.0, 460.0, 80.0), 150.0, style.keep_light, style.keep_stone, 1.5)
+	var top := s.y - 150.0
+	_poly(canvas, PackedVector2Array([Vector2(s.x - 250.0, top), Vector2(s.x - 190.0, top - 54.0), Vector2(s.x + 190.0, top - 54.0), Vector2(s.x + 250.0, top)]), style.banner.darkened(0.35))
+	for side in [-1.0, 1.0]:
+		_draw_banner(canvas, Vector2(s.x + side * 120.0, top + 36.0))
+	_poly(canvas, _rect(Rect2(s.x - 22.0, s.y - 84.0, 44.0, 84.0)), style.void_color, 1.5)
