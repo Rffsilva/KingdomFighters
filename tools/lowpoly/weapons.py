@@ -589,46 +589,54 @@ def hide_shield():
     return m
 
 
-def _claw_band(x, z, r, length, n=6, base=1.6):
-    """Bear claws bound in a ring around a hammer head (at x, its middle at
-    height z), curving out."""
-    m = Mesh()
-    for k in range(n):
-        a = 2 * math.pi * k / n + 0.4
-        b = (x, r * math.sin(a), z + r * math.cos(a))
-        t = (x + 1.5, (r + length) * math.sin(a + 0.25), z + (r + length) * math.cos(a + 0.25))
-        m += cone(b, t, base, 3, CLAW)
+def _hook(base, pts, r0, color=None, n=5):
+    """A big curved claw: a tapering tube from `base` through offsets `pts` to a point."""
+    color = color or CLAW
+    path = [base] + [(base[0] + p[0], base[1] + p[1], base[2] + p[2]) for p in pts]
+    rad = [r0 * (1 - 0.8 * k / len(pts)) for k in range(len(path) - 1)] + [0]
+    return tube(path, rad, n, color)
+
+
+def _claw_head(L, hz, half, r, s, claw_r):
+    """Clawband head: dark horn-iron, a red leather binding at the back, three big curved bear claws
+    off its back end. s is the scale (1 hammer, 1.4 maul)."""
+    IRONB = "#4c4048"
+    m = tube([(-half, 0, hz), (half, 0, hz)], [r, r], 8, IRONB, phase=0.5)
+    m += tube([(half, 0, hz), (half + 3, 0, hz)], [r, r * 0.72], 8, STEEL_MID, phase=0.5)
+    m += tube([(-half - 2, 0, hz), (-half, 0, hz)], [r * 0.7, r], 8, BEAR_RED, phase=0.5)
+    m += tube([(-half + 1, 0, hz), (-half + 5.5 * s, 0, hz)], [r + 1.2, r + 1.2], 8, BEAR_RED, phase=0.5)
+    # three big claws fanning off the back end, hooking up
+    for dz, hook in ((-0.62, 1.2), (0.0, 0.7), (0.62, 0.2)):
+        base = (-half, 0, hz + dz * r)
+        pts = [(-5 * s, 0, dz * 4 * s), (-9 * s, 0, dz * 6 * s - 2.5 * hook * s), (-12 * s, 0, dz * 8 * s - 7.0 * hook * s)]
+        m += _hook(base, pts, claw_r, n=6)
     return m
+
+
+def _fur_tuft(z, s):
+    m = Mesh()
+    for k, (x, y, dz, rr) in enumerate(((-4, 0, 0, 5.5), (4, 1, 0.5, 5.0), (0, -3, 0, 4.8), (0, 4, 1, 4.5), (-1, 0, 4, 5.0))):
+        m += sphere((x * s, y * s, z + dz * s), (rr * s, rr * s * 0.9, rr * s * 0.9), 5, 2, BEAR if k % 2 else "#7e5638")
+    for x in (-5, -1.5, 2, 5):
+        m += cone((x * s, 1, z + 4 * s), (x * s * 1.15, 1, z + 10 * s), 1.8 * s, 3, "#7e5638")
+    return m.jitter(0.5, 5)
 
 
 def clawband_hammer():
     L = 80
     m = shaft(1, -L + 18, 3.0, WOOD_DARK)
-    m += bands([-6, -9], 3.8, BEAR_RED, 3)
-    m += tube([(-18, 0, -L + 11.5), (18, 0, -L + 11.5)], [11.5, 11.5], 8, STEEL_DARK, phase=0.5)
-    m += tube([(-21, 0, -L + 11.5), (-18, 0, -L + 11.5)], [8.5, 11.5], 8, STEEL_MID, phase=0.5)
-    m += tube([(18, 0, -L + 11.5), (21, 0, -L + 11.5)], [11.5, 8.5], 8, STEEL_MID, phase=0.5)
-    for x in (-11, 11):
-        m += tube([(x - 1.6, 0, -L + 11.5), (x + 1.6, 0, -L + 11.5)], [12.6, 12.6], 8, BEAR, phase=0.5)
-        m += _claw_band(x, -L + 11.5, 12.0, 6.0, 5, 1.5)
-    m += box((0, 0, -L + 23), (11, 11, 4), STEEL_DARK)
-    m += sphere((0, 0, -L + 26), (6, 5, 4), 5, 2, BEAR).jitter(0.4, 3)
+    m += bands([-6, -9, -12], 3.8, BEAR_RED, 2.4)
+    m += _claw_head(L, -L + 11.5, 9, 11.5, 1.0, 4.0)
+    m += _fur_tuft(-L + 25, 1.0)
     return m
 
 
 def clawband_maul():
     L = 106
     m = shaft(1, -L + 30, 3.6, WOOD_DARK)
-    m += bands([-8, -12, -30], 4.4, BEAR_RED, 6)
-    m += tube([(-24, 0, -L + 18), (24, 0, -L + 18)], [17.5, 17.5], 8, STEEL_DARK, phase=0.5)
-    m += tube([(-28, 0, -L + 18), (-24, 0, -L + 18)], [13.5, 17.5], 8, STEEL_MID, phase=0.5)
-    m += tube([(24, 0, -L + 18), (28, 0, -L + 18)], [17.5, 13.5], 8, STEEL_MID, phase=0.5)
-    for x in (-14, 0, 14):
-        m += tube([(x - 2, 0, -L + 18), (x + 2, 0, -L + 18)], [18.8, 18.8], 8, BEAR, phase=0.5)
-    for x in (-14, 14):
-        m += _claw_band(x, -L + 18, 18.4, 8.0, 6, 2.0)
-    m += box((0, 0, -L + 37), (14, 14, 4), STEEL_DARK)
-    m += sphere((0, 0, -L + 40), (8, 7, 5), 5, 2, BEAR).jitter(0.5, 4)
+    m += bands([-8, -12, -16, -30], 4.4, BEAR_RED, 3.4)
+    m += _claw_head(L, -L + 18, 13, 17.5, 1.4, 5.6)
+    m += _fur_tuft(-L + 37, 1.4)
     return m
 
 
@@ -662,56 +670,63 @@ def _fur_rim(r0, r1, n):
     return m.jitter(0.4, 7)
 
 
-def _runes(z0, z1, x, y, color=RIME):
-    """A column of glowing rune marks on a face at (x, y)."""
+FROSTSTONE = "#d4e8f2"
+FROSTSTONE_DARK = "#8fb0c4"
+RUNE_BLUE = "#3f9cff"
+
+
+def _big_rune(x, z, h, y):
+    """One large glowing rune on a head face at (x, y): a stem with a chevron."""
     m = Mesh()
-    z = z0
-    k = 0
-    while z > z1:
-        if k % 2:
-            m += box((x, y, z), (3.2, 0.6, 0.8), color, glow=True)
-        else:
-            m += box((x, y, z), (0.8, 0.6, 3.0), color, glow=True)
-            m += box((x + 1.0, y, z + 1.0), (1.8, 0.6, 0.7), color, glow=True)
-        z -= 4.2
-        k += 1
+    t = max(h * 0.13, 1.2)
+    m += box((x, y, z), (t, 0.8, h), RUNE_BLUE, glow=True)
+    for sg in (-1, 1):
+        m += box((x + sg * h * 0.2, y, z - h * 0.2), (t, 0.8, h * 0.45), RUNE_BLUE, glow=True).rot("y", sg * 35) if False else \
+            slab([(x, z - h * 0.05), (x + sg * h * 0.38, z - h * 0.4), (x + sg * h * 0.38, z - h * 0.4 + t * 1.4), (x, z - h * 0.05 + t * 1.4)],
+                 0.8, RUNE_BLUE, axis="y", inset=0.0, glow=True, center=(0, y, 0))
+    return m
+
+
+def _ice_horn(base, tip, r, bend):
+    mid = tuple((base[i] + tip[i]) / 2 + bend[i] for i in range(3))
+    return tube([base, mid, tip], [r, r * 0.65, 0], 5, RIME)
+
+
+def _jotun_head(hz, half, r, s):
+    """Pale frost-stone head, big glowing runes on both faces, ice-blue horn spikes at the ends."""
+    m = tube([(-half, 0, hz), (half, 0, hz)], [r, r], 8, FROSTSTONE, phase=0.5)
+    for sg in (-1, 1):
+        m += tube([(sg * half, 0, hz), (sg * (half + 3 * s), 0, hz)], [r, r * 0.74], 8, FROSTSTONE_DARK, phase=0.5)
+        m += tube([(sg * (half * 0.55) - 1.2 * s, 0, hz), (sg * (half * 0.55) + 1.2 * s, 0, hz)], [r + 1.0, r + 1.0], 8,
+                  JOTUN_IRON, phase=0.5)
+        m += _ice_horn((sg * (half + 2 * s), 0, hz - r * 0.15), (sg * (half + 13 * s), 0, hz - r * 0.55 + 3 * s), 4.0 * s,
+                       (0, 0, -2.5 * s))
+        m += _ice_horn((sg * (half + 2 * s), 0, hz + r * 0.35), (sg * (half + 11 * s), 0, hz + r * 0.95), 3.4 * s,
+                       (0, 0, 1.5 * s))
+    # runes on the side the camera sees (front and back faces)
+    for y in (r + 0.3,):
+        m += _big_rune(-half * 0.1, hz + r * 0.2, r * 1.2, y)
+    # and on both end faces' edge
     return m
 
 
 def jotun_rune_hammer():
-    """A frost-giant's bone hammer: an iron-bound bone head carved with
-    glowing runes, rime crystals on its faces."""
+    """A frost-giant's hammer: a pale frost-stone head with big glowing runes and two ice-blue horn spikes."""
     L = 82
     m = shaft(1, -L + 18, 3.0, JOTUN_IRON)
     m += bands([-5, -9, -13], 3.8, JOTUN_BONE_DARK, 2)
-    m += tube([(-19, 0, -L + 11.5), (19, 0, -L + 11.5)], [12.0, 12.0], 8, JOTUN_BONE, phase=0.5)
-    m += tube([(-22, 0, -L + 11.5), (-19, 0, -L + 11.5)], [9.0, 12.0], 8, JOTUN_BONE_DARK, phase=0.5)
-    m += tube([(19, 0, -L + 11.5), (22, 0, -L + 11.5)], [12.0, 9.0], 8, JOTUN_BONE_DARK, phase=0.5)
-    for x in (-12, 12):
-        m += tube([(x - 1.4, 0, -L + 11.5), (x + 1.4, 0, -L + 11.5)], [13.0, 13.0], 8, JOTUN_IRON, phase=0.5)
-    m += _runes(-L + 18, -L + 6, -4, 12.4) + _runes(-L + 18, -L + 6, 4, 12.4)
-    for x in (-22.5, 22.5):
-        m += cone((x, 0, -L + 11.5), (x * 1.25, 0, -L + 11.5), 4.0, 5, RIME_LIGHT, )
+    m += _jotun_head(-L + 11.5, 9, 11.5, 1.0)
     m += box((0, 0, -L + 23), (11, 11, 4), JOTUN_IRON)
-    m += cone((0, 0, -L + 25), (0, 0, -L + 34), 3.6, 4, RIME)
+    m += cone((0, 0, -L + 25), (0, 0, -L + 30), 3.2, 4, RIME)
     return m
 
 
 def jotun_rune_maul():
-    """A huge bone maul bound in dark iron, runes glowing down its head and
-    rime crystals bursting from both faces."""
+    """A huge frost-stone maul bound in dark iron, big glowing runes and ice-blue horn spikes."""
     L = 110
     m = shaft(1, -L + 30, 3.8, JOTUN_IRON)
     m += bands([-8, -12, -16, -34], 4.6, JOTUN_BONE_DARK, 3)
-    m += tube([(-25, 0, -L + 18), (25, 0, -L + 18)], [18.5, 18.5], 8, JOTUN_BONE, phase=0.5)
-    m += tube([(-29, 0, -L + 18), (-25, 0, -L + 18)], [14.0, 18.5], 8, JOTUN_BONE_DARK, phase=0.5)
-    m += tube([(25, 0, -L + 18), (29, 0, -L + 18)], [18.5, 14.0], 8, JOTUN_BONE_DARK, phase=0.5)
-    for x in (-15, 15):
-        m += tube([(x - 2, 0, -L + 18), (x + 2, 0, -L + 18)], [19.6, 19.6], 8, JOTUN_IRON, phase=0.5)
-    m += _runes(-L + 30, -L + 8, -5, 19.0) + _runes(-L + 30, -L + 8, 5, 19.0)
-    for x in (-29.5, 29.5):
-        for dz, dy in ((0, 0), (6, 3), (-6, -3)):
-            m += cone((x, dy, -L + 18 + dz), (x * 1.22, dy * 1.6, -L + 18 + dz * 1.4), 3.2, 4, RIME_LIGHT)
+    m += _jotun_head(-L + 18, 13, 18.5, 1.4)
     m += box((0, 0, -L + 37), (15, 15, 4), JOTUN_IRON)
     return m
 
