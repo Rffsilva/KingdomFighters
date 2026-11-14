@@ -114,14 +114,17 @@ func _scythe(run: Dictionary, feet: Vector2, al: float) -> void:
 
 
 ## An orbiting axe is the kit's axe (haft, thick iron head) this share of the old size.
-const AXE_EMBLEM := 0.5
+const AXE_EMBLEM := 0.65
+## The axes keep spinning this many ticks past the active frames.
+const AXE_HOLD := 12
 
 
 func _axes(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 	var colors: Array = run.colors
 	var g := grand(run)
 	var since := _since(run)
-	if since < -4 or (since > 0 and _sweep(run) >= 1.0):
+	var a: ActionData = run.action
+	if since < -4 or since > a.active + AXE_HOLD:
 		return
 	var r := _reach(run) * 0.8
 	var spin := tick() * 0.5
