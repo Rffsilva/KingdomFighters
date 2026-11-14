@@ -66,6 +66,10 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	# The pad cursor has the right stick while it is shown (it scrolls at the screen's edges).
+	var cursor: Node = get_node_or_null("/root/PadCursor")
+	if cursor and cursor.shown:
+		return
 	var tilt := 0.0
 	for pad in Input.get_connected_joypads():
 		var y := Input.get_joy_axis(pad, JOY_AXIS_RIGHT_Y)
