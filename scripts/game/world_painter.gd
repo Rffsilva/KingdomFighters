@@ -175,13 +175,14 @@ func draw_floor(canvas: CanvasItem) -> void:
 	# Where two kinds meet, the one on top (grass over mud, mud over water) reaches
 	# over the border in a ragged tongue with a soft shadow under it, so patches have
 	# no straight seams.
+	var to_screen := Transform2D(Vector2.RIGHT, Vector2.DOWN, -view.camera)
 	for y in range(t0.y - 1, t1.y):
 		for x in range(t0.x - 1, t1.x):
 			var here: StringName = kinds[Vector2i(x, y)]
 			for step in [Vector2i(1, 0), Vector2i(0, 1)]:
 				var there: StringName = kinds[Vector2i(x, y) + step]
 				if there != here:
-					_edge(canvas, Vector2i(x, y), step, here, there)
+					_edge(canvas, Vector2i(x, y), step, here, there, to_screen)
 	if map.arena:
 		_draw_arena_rings(canvas)
 	else:
@@ -449,7 +450,33 @@ func _swell(x: int, y: int) -> float:
 
 ## The border between cell `a` and its neighbor `a + step` (right or below), kinds
 ## `ka` and `kb`: the kind on top reaches up to GROUND_REACH px over in a ragged tongue.
-func _edge(canvas: CanvasItem, a: Vector2i, step: Vector2i, ka: StringName, kb: StringName) -> void:
+func _edge(canvas: CanvasItem, a: Vector2i, step: Vector2i, ka: StringName, kb: StringName, to_screen: Transform2D) -> void:
+	var key := Vector3i(a.x, a.y, step.x)
+	var kept: Array = _edges_kept.get(key, [])
+	if kept.is_empty():
+		kept = _edge_kept(a, step, ka, kb)
+		_edges_kept[key] = kept
+	# The tongue's shape never changes: kept in the camera's zero, placed on the screen by one native
+	# transform, and drawn as ready triangles (performance pass 2026-11-14).
+	var screen: PackedVector2Array = to_screen * (kept[0] as PackedVector2Array)
+	var item := canvas.get_canvas_item()
+	RenderingServer.canvas_item_add_triangle_array(item, kept[2],
+		Transform2D(Vector2.RIGHT, Vector2.DOWN, Vector2(0, 3.0)) * screen, EDGE_SHADE)
+	RenderingServer.canvas_item_add_triangle_array(item, kept[3], screen, kept[4], kept[1], [], [], kept[5])
+	# Over water and mud the higher ground ends in a bank: its earth face toward the
+	# camera, a lip and a shadow elsewhere (ground depth 2026-11-10).
+	if kept.size() > 6:
+		Depth.ledge_line(canvas, style, screen.slice(GROUND_EDGE_STEPS + 1), kept[6], kept[7], kept[8])
+
+
+var EDGE_SHADE := PackedColorArray([Color(0, 0, 0, 0.18)])
+var _edges_kept := {}
+
+
+## What a border between cell `a` and its neighbor `a + step` is made of, worked out once: [its points
+## (screen px with the camera at zero), their uvs, the shade's triangles, the ground's triangles, its
+## color, its texture's RID, and for a bank the ledge's direction, height and face color].
+func _edge_kept(a: Vector2i, step: Vector2i, ka: StringName, kb: StringName) -> Array:
 	var top_a: bool = GROUND_ORDER.find(ka) >= GROUND_ORDER.find(kb)
 	var top := ka if top_a else kb
 	var from := a if top_a else a + step
@@ -469,22 +496,25 @@ func _edge(canvas: CanvasItem, a: Vector2i, step: Vector2i, ka: StringName, kb: 
 		pts.append(e0 + along * CELL * float(k) / n + dir * reach)
 	var cell_top := Vector2(into) * CELL
 	var screen := PackedVector2Array()
-	var shade := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	for p in pts:
 		uvs.append((p - cell_top) / CELL)
-		var s := at(p)
-		screen.append(s)
-		shade.append(s + Vector2(0, 3.0))
-	canvas.draw_colored_polygon(shade, Color(0, 0, 0, 0.18))
-	canvas.draw_colored_polygon(screen, TerrainArt.tint(_ground_color(top, from.x, from.y)), uvs, _ground_tex(top, into.x, into.y))
-	# Over water and mud the higher ground ends in a bank: its earth face toward the
-	# camera, a lip and a shadow elsewhere (ground depth 2026-11-10).
+		screen.append(_zero_screen(p))
+	var tris := Geometry2D.triangulate_polygon(screen)
+	var tex := _ground_tex(top, into.x, into.y)
+	var kept := [screen, uvs, tris, tris, PackedColorArray([TerrainArt.tint(_ground_color(top, from.x, from.y))]), tex.get_rid()]
 	var under: StringName = kb if top_a else ka
 	if BANK_HEIGHT.has(under):
-		var rim := screen.slice(n + 1)
-		Depth.ledge_line(canvas, style, rim, Vector2(dir.x, dir.y * ArenaView.Y_SCALE).normalized(), BANK_HEIGHT[under],
-			c(top).lerp(c(&"mud"), 0.6).darkened(BANK_FACE_DARK))
+		kept.append(Vector2(dir.x, dir.y * ArenaView.Y_SCALE).normalized())
+		kept.append(BANK_HEIGHT[under])
+		kept.append(c(top).lerp(c(&"mud"), 0.6).darkened(BANK_FACE_DARK))
+	return kept
+
+
+## `at(p)` with the camera at zero (what is kept; `at` is this minus the camera).
+func _zero_screen(p: Vector2) -> Vector2:
+	var q := Vector2i(p) * CombatSim.UNITS_PER_PX
+	return ArenaView.ARENA_CENTER + Vector2(q.x, q.y * ArenaView.Y_SCALE) / CombatSim.UNITS_PER_PX
 
 
 ## Pale ripples on water, sliding with the tick.
@@ -534,8 +564,51 @@ func _square_edge(to: Vector2i) -> Vector2i:
 
 
 func _path(canvas: CanvasItem, a: Vector2i, b: Vector2i, col: Color) -> void:
-	# A trodden strip with ragged sides (art revamp 2026-11-06): its width wanders per
-	# step, a darker rut runs down the middle, and its far edge casts a thin shadow.
+	var key := Vector4i(a.x, a.y, b.x, b.y)
+	var kept: Dictionary = _paths_kept.get(key, {})
+	if kept.is_empty():
+		kept = _path_kept(a, b, col)
+		_paths_kept[key] = kept
+	# Nothing of a road near the screen: not one segment is looked at.
+	var cam := view.camera
+	var box: Rect2 = kept.box
+	var m := 90.0 + 2.0 * PATH_WIDTH
+	if box.position.x - cam.x > seen.x + m or box.end.x - cam.x < -m or box.position.y - cam.y > seen.y + m + 60.0 \
+			or box.end.y - cam.y < -m - 160.0:
+		return
+	var item := canvas.get_canvas_item()
+	var colors := PackedColorArray([col])
+	var rut: Color = kept.rut
+	var x_lo := cam.x - 90.0
+	var x_hi := cam.x + seen.x + 90.0
+	var y_lo := cam.y - 250.0
+	var y_hi := cam.y + seen.y + 150.0
+	for seg in kept.segs:
+		var z0: Vector2 = seg[0]
+		var z1: Vector2 = seg[1]
+		# (`_vis` for each end, with the margin 90, on the zero-camera points)
+		if not ((z0.x > x_lo and z0.x < x_hi and z0.y > y_lo and z0.y < y_hi)
+				or (z1.x > x_lo and z1.x < x_hi and z1.y > y_lo and z1.y < y_hi)):
+			continue
+		var s0 := z0 - cam
+		var s1 := z1 - cam
+		var side := (s1 - s0).normalized().orthogonal()
+		var w0: float = seg[2]
+		var w1: float = seg[3]
+		RenderingServer.canvas_item_add_triangle_array(item, _QUAD_TRIS,
+			PackedVector2Array([s0 + side * w0, s1 + side * w1, s1 - side * w1, s0 - side * w0]), colors)
+		canvas.draw_circle(s1, w1, col)
+		canvas.draw_line(s0, s1, rut, PATH_WIDTH * 0.35)
+
+
+var _paths_kept := {}
+var _QUAD_TRIS := PackedInt32Array([0, 1, 2, 0, 2, 3])
+
+
+## A trodden strip with ragged sides (art revamp 2026-11-06): its width wanders per
+## step, a darker rut runs down the middle, and its far edge casts a thin shadow.
+## Worked out once: [from, to, width at each end] for each piece, in the camera's zero.
+func _path_kept(a: Vector2i, b: Vector2i, col: Color) -> Dictionary:
 	var steps := maxi(absi(b.x - a.x), absi(b.y - a.y)) / 70
 	var mid := PackedVector2Array()
 	for i in range(steps + 1):
@@ -544,18 +617,16 @@ func _path(canvas: CanvasItem, a: Vector2i, b: Vector2i, col: Color) -> void:
 		p += Vector2(sin(i * 0.5 + a.x * 0.01) * 40.0, cos(i * 0.4 + a.y * 0.01) * 24.0)
 		mid.append(p)
 	var seed := absi(b.x * 31 + b.y * 17)
+	var segs := []
+	var box := Rect2(_zero_screen(mid[0]), Vector2.ZERO)
 	for i in range(1, mid.size()):
-		var s0 := at(mid[i - 1])
-		var s1 := at(mid[i])
-		if not (_vis(s0, 90.0) or _vis(s1, 90.0)):
-			continue
-		var side := (s1 - s0).normalized().orthogonal()
+		var s0 := _zero_screen(mid[i - 1])
+		var s1 := _zero_screen(mid[i])
+		box = box.expand(s0).expand(s1)
 		var w0 := PATH_WIDTH * (0.75 + 0.5 * float(absi(seed + i * 977) % 53) / 53.0)
 		var w1 := PATH_WIDTH * (0.75 + 0.5 * float(absi(seed + (i + 1) * 977) % 53) / 53.0)
-		var quad := PackedVector2Array([s0 + side * w0, s1 + side * w1, s1 - side * w1, s0 - side * w0])
-		canvas.draw_colored_polygon(quad, col)
-		canvas.draw_circle(s1, w1, col)
-		canvas.draw_line(s0, s1, Color(col.darkened(0.25), col.a * 0.5), PATH_WIDTH * 0.35)
+		segs.append([s0, s1, w0, w1])
+	return {"box": box, "segs": segs, "rut": Color(col.darkened(0.25), col.a * 0.5)}
 
 
 # --- Props, in depth order ---
