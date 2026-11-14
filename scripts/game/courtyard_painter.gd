@@ -2191,8 +2191,7 @@ func _draw_tree(canvas: CanvasItem, p: Vector2, seed: int) -> void:
 
 ## The few trees the castle keeps (courtyard look pass 2026-11-14): at the edges and in the corners, none before a stop.
 ## The other tree spots of the layout (solid) are drawn as a shrub of the same footprint.
-const KEPT_TREES := [Vector2(-1060, -330), Vector2(-880, 330), Vector2(780, 330), Vector2(-760, 560), Vector2(640, 560),
-	Vector2(-540, 200)]
+const KEPT_TREES := [Vector2(-1060, -330), Vector2(-880, 330), Vector2(780, 330), Vector2(-760, 560), Vector2(640, 560)]
 
 
 func _keeps_tree(foot: Vector2) -> bool:
