@@ -535,14 +535,36 @@ def poacher_shortbow():
     return m
 
 
+def _bow_pt(height, depth, recurve, t):
+    z = (0.5 - t) * height
+    x = depth * math.sin(math.pi * t) - depth * 0.55
+    tip = abs(t - 0.5) * 2
+    if recurve and tip > 0.75:
+        x += recurve * (tip - 0.75) * 4
+    return x, z
+
+
 def bone_recurve():
-    """A bone recurve with hawk-beak tips and a trailing feather tassel."""
-    m = _bow(86, 18, BONE, recurve=6.0, grip=FALCON)
+    """A bone recurve: pale knuckled bone limbs with dark joints, carved hawk-beak tips and feather tassels
+    in falcon brown and cream."""
+    H, D, R = 86, 18, 6.0
+    m = _bow(H, D, "#efe8d4", recurve=R, grip=FALCON)
+    for t in (0.14, 0.27, 0.36, 0.64, 0.73, 0.86):
+        x, z = _bow_pt(H, D, R, t)
+        m += sphere((x, 0, z), (3.5, 3.3, 3.0), 5, 2, "#fbf6e6")
+        m += sphere((x, 0, z + (1.8 if t < 0.5 else -1.8)), (3.1, 3.0, 1.0), 5, 2, FALCON)
+    for t, s in ((0.0, 1), (1.0, -1)):
+        x, z = _bow_pt(H, D, R, t)
+        # a carved hawk-beak cap: hooks toward the belly
+        m += tube([(x - 0.5, 0, z - s * 1.5), (x + 2.5, 0, z - s * 0.5), (x + 6.0, 0, z - s * 1.0), (x + 8.0, 0, z - s * 5.0)],
+                  [2.6, 2.4, 1.8, 0], 5, FALCON)
+        m += sphere((x, 0, z - s * 2.0), (2.6, 2.6, 1.8), 5, 2, "#fbf6e6")
+        # the feather tassel hanging along the limb
+        for dx, col, ln in ((3.2, FALCON, 15), (5.6, FEATHER, 12), (0.4, FEATHER, 10)):
+            m += tube([(x + dx, 0.4, z - s * 2), (x + dx + 1.2, 0.4, z - s * (2 + ln * 0.5)), (x + dx + 0.4, 0.4, z - s * (2 + ln))],
+                      [0.5, 1.6, 0], 4, col, squash=0.5)
     for z in (-6, -3, 0):
-        m += cone((14, 0, z), (19, 0, z - 4), 1.6, 3, FEATHER if z % 2 else FALCON)
-    for s in (-1, 1):
-        m += cone((-8.0, 0, s * 43), (-12.0, 0, s * 49), 1.8, 4, GILT)
-    m += _wing(-8, -42, -1, 170, 8, FALCON, n=2) + _wing(-8, -42, 1, 170, 7, FEATHER, n=1)
+        m += cone((14, 0, z), (19, 0, z - 4), 1.8, 3, FEATHER if z % 2 else FALCON)
     return m
 
 
