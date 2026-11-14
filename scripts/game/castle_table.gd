@@ -37,7 +37,7 @@ func _title_text() -> String:
 
 func _hint() -> String:
 	if tab == ESTATE_TAB:
-		return "An outbuilding of level L needs Keep %d x L. A Kingdom cannot have them all." % CASTLE.keep_per_out_level
+		return "%d plots, %d outbuildings: choose. A higher Keep opens higher levels." % [CASTLE.plot_keep.size(), CASTLE.outbuildings.size()]
 	return "The Keep caps every other building, and the Kingdom's level caps the Keep."
 
 
