@@ -41,6 +41,15 @@ const BRICK_DEPTH := 0.6
 const HERD := 3
 const LANE := 120.0
 const BEAST := 104.0
+## The run: lane spacing, how far behind the caster it starts and how far past it ends (flat px), the stagger
+## between lanes, ticks after the active frames it keeps running, fade-in and fade-out shares of the run.
+const HERD_LANE := 95.0
+const HERD_FROM := 160.0
+const HERD_SPAN := 420.0
+const HERD_LAG := 45.0
+const HERD_RUN_TAIL := 8
+const HERD_FADE_IN := 0.15
+const HERD_FADE_OUT := 0.3
 ## The bull's length over the old beast's size, and its stride (cycles a tick).
 const BEAST_LEN := 0.85
 const BEAST_STRIDE := 0.1
@@ -239,16 +248,20 @@ func _herd(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 		return
 	var a: ActionData = run.action
 	var at := int(run.at)
-	if at < a.move_start - 4:
+	var t0 := a.move_start - 4
+	var t1 := a.startup + a.active + HERD_RUN_TAIL
+	if at < t0 or at > t1:
 		return
-	var out := 1.0 if at < a.startup + a.active else clampf(1.0 - float(at - a.startup - a.active) / 10.0, 0.0, 1.0)
+	# The herd runs: from behind the caster, across the prey, out of the picture; it fades in and out.
+	var u := clampf(float(at - t0) / float(t1 - t0), 0.0, 1.0)
+	var out := minf(u / HERD_FADE_IN, 1.0) * minf((1.0 - u) / HERD_FADE_OUT, 1.0)
 	var dir := flat_dir(run)
 	var side := dir.orthogonal()
 	var sdir := ahead(run)
 	for k in HERD:
-		var lane := (float(k % 2) * 2.0 - 1.0) * LANE * (1.0 + float(k / 2) * 0.9)
-		var lag := -float(k / 2) * 40.0 + 20.0 * noise(k, 3)
-		var foot := ground(feet, side * lane + dir * lag)
+		var lane := (float(k) - float(HERD - 1) * 0.5) * HERD_LANE
+		var lag := -float(k) * HERD_LAG + 20.0 * noise(k, 3)
+		var foot := ground(feet, side * lane + dir * (lerpf(-HERD_FROM, HERD_SPAN, u) + lag))
 		if behind(foot, feet) != back:
 			continue
 		var bob := absf(sin(float(at) * 0.5 + k)) * 8.0
