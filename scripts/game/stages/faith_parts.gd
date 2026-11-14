@@ -80,6 +80,9 @@ func note_marks(run: Dictionary) -> Dictionary:
 		var key := "%s:%d:%d" % [ps.action.id, born, ps.angle]
 		if not marks.has(key):
 			marks[key] = {"pos": ps.pos, "born": born, "id": ps.action.id}
+	# A frame can miss a short projectile (a slow machine): the hit's own spot stands in for it.
+	if marks.is_empty() and int(run.hit_tick) >= 0:
+		marks["hit"] = {"pos": run.hit_pos, "born": int(run.hit_tick), "id": (run.head as ActionData).id}
 	return marks
 
 
@@ -245,15 +248,15 @@ const ANKH_TURN := 0.03
 const HEART_DEPTH := 0.5
 ## How much of the glow colour a heavenly cloud takes (the rest is white).
 const CLOUD_TINT := 0.35
-const CROSS_BEAM := 0.15
+const CROSS_BEAM := 0.21
 const CROSS_BAR_AT := 0.58
 const CROSS_SWAY := 0.35
 const CROSS_YAW_MIN := 0.55
 const CROSS_YAW_PACE := 6.0
-const CROSS_DEPTH := 0.2
+const CROSS_DEPTH := 0.16
 const HEART_STEPS := 14
-const PALM_RISE := 0.2
-const LOCK_DEPTH := 0.3
+const PALM_RISE := 0.26
+const LOCK_DEPTH := 0.38
 ## Floor plates' rise; seal walls: segments, opacity, top edge opacity and width.
 const FLOOR_POLY_RISE := 2.5
 const SEAL_WALL_SEGMENTS := 10
@@ -269,6 +272,10 @@ const TONGUE_LAYERS := [1.0, 0.7, 0.4]
 const TONGUE_RED := 0.45
 const TONGUE_PUSH := 0.12
 const TONGUE_POOL := 1.4
+const TONGUE_LICK_MIN_W := 22.0
+const TONGUE_LICK_AT := 0.42
+const TONGUE_LICK_H := 0.6
+const TONGUE_LICK_W := 0.7
 const TONGUE_POOL_ALPHA := 0.5
 const FLAME_WIDTH := 0.5
 const CHAIN_FLAT := 0.6
@@ -371,7 +378,12 @@ func ankh(c: Vector2, h: float, colors: Array, al: float, ground_at: Vector2) ->
 	var bar := foot - Vector2(0, h * 0.6)
 	solid_box(foot, w * 2.0, w * 2.0, h * 0.95, col, al, yaw)
 	solid_box(bar, h * 0.64, w * 1.6, w * 1.6, col, al, yaw)
-	solid_loop(bar - Vector2(0, h * 0.2), h * 0.16, h * 0.2, 0.0, w * 2.0, col, al)
+	solid_loop(bar - Vector2(0, h * 0.22), h * 0.19, h * 0.23, 0.0, w * 1.1, col, al)
+	# Rim light: a bright bevel down the post and along the bar, a glow where the arms meet.
+	var lit := Color(colors[1], 0.9 * al)
+	v.draw_line(foot + Vector2(-w * 0.7, -4.0), bar + Vector2(-w * 0.7, 0.0), lit, maxf(2.0, w * 0.35))
+	v.draw_line(bar + Vector2(-h * 0.3, -w * 0.4), bar + Vector2(h * 0.3, -w * 0.4), lit, maxf(2.0, w * 0.3))
+	v._facet(bar, w * 1.3, Color(colors[1], 0.7 * al))
 
 
 ## A halo: a tilted loop `r` wide at `c` (`solid_loop`: far half thin and dim behind, near half thick and bright
@@ -603,11 +615,19 @@ func draw_air(run: Dictionary, al: float) -> void:
 func tongue(base: Vector2, h: float, w: float, colors: Array, al: float, seed: int) -> void:
 	if al <= 0.01 or h <= 1.0:
 		return
+	# A light pool under it, then the lobes: side licks first (lower), the main tongue last.
+	light_pool(base, w * TONGUE_POOL, colors[0], al * TONGUE_POOL_ALPHA)
+	if w >= TONGUE_LICK_MIN_W and not reduced():
+		for side in [-1.0, 1.0]:
+			_tongue_lobe(base + Vector2(side * w * TONGUE_LICK_AT, -1.0), h * TONGUE_LICK_H, w * TONGUE_LICK_W, colors, al, seed + int(side) * 5)
+	_tongue_lobe(base, h, w, colors, al, seed)
+
+
+func _tongue_lobe(base: Vector2, h: float, w: float, colors: Array, al: float, seed: int) -> void:
 	var tt := tick() + seed * 7
 	var height := h * (1.0 + 0.12 * sin(tt * 0.4 + seed * 1.7))
 	var sway := sin(tt * 0.25 + seed) * w * 0.35
-	# A light pool under it, then three layers: a dark red outer tongue, the orange body, a yellow core pushed toward the light.
-	light_pool(base, w * TONGUE_POOL, colors[0], al * TONGUE_POOL_ALPHA)
+	# Three layers: a dark red outer tongue, the orange body, a yellow-white core pushed toward the light.
 	for layer in 3:
 		var k: float = TONGUE_LAYERS[layer]
 		var hw := w * 0.5 * k
@@ -616,7 +636,6 @@ func tongue(base: Vector2, h: float, w: float, colors: Array, al: float, seed: i
 		for n in 5:
 			var a := PI * n / 4.0
 			pts.append(base + Vector2(cos(a) * hw, sin(a) * hw * 0.3))
-		# A teardrop: a round belly low down, the sides drawing in to a swaying tip, licking as they go.
 		for n in range(1, 8):
 			var u := n / 7.0
 			pts.append(base + Vector2(-hw * pow(1.0 - u, 0.7) * (1.0 + 0.5 * sin(PI * u * 0.9)) + sway * u * u
@@ -632,12 +651,32 @@ func tongue(base: Vector2, h: float, w: float, colors: Array, al: float, seed: i
 			0:
 				inked(pts, Color(colors[0].lerp(Color(0.6, 0.05, 0.05), TONGUE_RED), al), 2.5)
 			1:
-				v.draw_colored_polygon(pts, Color(colors[0].lightened(0.1), 0.95 * al))
+				v.draw_colored_polygon(pts, Color(colors[0].lightened(0.15), 0.97 * al))
 			_:
-				v.draw_colored_polygon(pts, Color(colors[1].lerp(Color(1, 0.95, 0.55), 0.5).lightened(0.1), 0.95 * al))
+				v.draw_colored_polygon(pts, Color(colors[1].lerp(Color(1, 0.97, 0.7), 0.6).lightened(0.15), 0.97 * al))
 
 
 # --- Small emblems for the Specials (faith_sp_*; 2026-11-13): quick, bold, a fighter's size or less ---
+
+## An emblem's perch (round 5): the emblem stands BESIDE the caster (never over the head and its bars), hovering
+## over a lit pedestal ring with a faint shaft of light down to it, a glow behind it and a cast shadow. Returns
+## where the emblem's middle goes. `side` is -1 or +1 (which side of the caster), `size` the emblem's height.
+const PERCH_SIDE := 92.0
+const PERCH_HOVER := 62.0
+const PERCH_RING := 0.62
+const PERCH_SHAFT := 0.1
+const PERCH_GLOW := 0.8
+func perch(c: Vector2, side: float, size: float, colors: Array, al: float, hover := PERCH_HOVER) -> Vector2:
+	var foot := c + Vector2(side * PERCH_SIDE, 6.0)
+	var at := foot - Vector2(0, hover + size * 0.5)
+	light_pool(foot, size * 1.1, colors[0], al * 0.9)
+	floor_oval(foot, size * PERCH_RING, colors, al * 0.85)
+	floor_ring(foot, size * PERCH_RING, colors, al, 5.0)
+	solid_pillar(foot, hover + size * 0.3, size * PERCH_SHAFT, Color(colors[1], 0.22), al)
+	wash(at, size * PERCH_GLOW, Color(colors[1], 0.2 * al))
+	drop_shadow(foot, hover + size * 0.5, size * 0.8, al)
+	return at
+
 
 ## A heart of `r` radius: two balls and a point, a blade, turned toward the camera by a glow core. A hanging heart
 ## gets `ground_at` for its drop shadow.
@@ -776,7 +815,7 @@ func note(c: Vector2, s: float, colors: Array, al: float, ground_at := Vector2.I
 	if ground_at.is_finite():
 		drop_shadow(ground_at, ground_at.y - c.y, s * 0.4, al)
 	var stem := Color(colors[0], 1.0)
-	solid_post(c + Vector2(s * 0.16, 0), s, maxf(2.5, s * 0.09), stem, al)
+	solid_post(c + Vector2(s * 0.16, 0), s, maxf(3.0, s * 0.12), stem, al)
 	var top := c + Vector2(s * 0.16, -s)
 	solid_blade(top, top + Vector2(s * 0.38, s * 0.34), s * 0.16, stem, al)
 	solid_ball(c, s * 0.2, Color(colors[1], 1.0), al)

@@ -29,9 +29,9 @@ const LOG_LENGTH := 130.0
 const LOG_WIDTH := 14.0
 const LOGS := 4
 const STAKE_HEIGHT := 120.0
-const PYRE_FLAMES := 9
-const PYRE_RADIUS := 46.0
-const PYRE_FLAME_H := 74.0
+const PYRE_FLAMES := 8
+const PYRE_RADIUS := 96.0
+const PYRE_FLAME_H := 62.0
 ## Embers rising through the gather and the after.
 const EMBERS := 18
 ## How deep the scorched floor sinks.
@@ -170,7 +170,7 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 				if (d.y >= 0.0) != front:
 					continue
 				var foot := ground(c, d * PYRE_RADIUS)
-				tongue(foot, PYRE_FLAME_H * burn * leap * (0.75 + 0.5 * noise(k, 7)), 30.0, colors, al * (0.8 if front else 1.0), k + 120)
+				tongue(foot, PYRE_FLAME_H * burn * leap * (0.75 + 0.5 * noise(k, 7)), 38.0, colors, al * (0.8 if front else 1.0), k + 120)
 			# Every hit a ring of flame runs out to the true reach.
 			if not front:
 				reach_ring(c, run, al * burn)

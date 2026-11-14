@@ -46,13 +46,12 @@ const CROSS_TURN := 0.03
 ## How much lighter the rays' cross is than the faith gold.
 const CROSS_BRIGHT := 0.3
 ## The floor chains: reach, fan (radians), links, link size.
-const CHAIN_REACH := 110.0
+const CHAIN_REACH := 130.0
 const CHAIN_FAN := 0.5
 const CHAIN_LINKS := 8
-const CHAIN_LINK := 13.0
-const LOG_HEIGHT := 70.0
-const LOG_ROPE := 0.8
-const LOG_DARK := 0.25
+const CHAIN_RISE := 110.0
+const CHAIN_LINK := 21.0
+const BELL_PERCH_HOVER := 40.0
 
 ## Per Special: form, and how big its emblem is next to the usual.
 const VARIANTS := {
@@ -192,26 +191,28 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	var pulse := sin(tick() * 0.45)
 	# Emblems hang over the caster: a drop shadow on the floor under each (the wings, sword, star, chains and
 	# the temple bell cast their own).
-	if form in [&"rays", &"sun", &"heart", &"arrows", &"hush", &"runes", &"bell"]:
+	if form in [&"sun", &"heart", &"bell"]:
 		drop_shadow(c, HANG, s * SHADOW_SIZE, a)
 	else:
 		shadow(c + Vector2(0, -2), 14.0 * life, a * 0.8)
 	match form:
 		&"rays":
-			cross(at, s * 1.3, [Color(colors[0]).lightened(CROSS_BRIGHT), Color(colors[1]).lightened(CROSS_BRIGHT)], a, tick() * CROSS_TURN)
+			var cp := perch(c, -1.0, s * 1.5, colors, a)
+			cross(cp, s * 1.5, [Color(colors[0]).lightened(CROSS_BRIGHT), Color(colors[1]).lightened(CROSS_BRIGHT)], a, tick() * CROSS_TURN)
 		&"sun":
 			sun(at, s * 0.5, 12, 1.8, colors, a, tick() * 0.04)
 		&"heart":
 			heart(at + Vector2(0, 14.0), s * (0.7 + 0.12 * pulse), colors, a)
 		&"arrows":
-			palm(at + Vector2(0, 20.0), s * 1.1, -PI * 0.5, colors, a)
+			var pp := perch(c, -1.0, s * 1.3, colors, a)
+			palm(pp, s * 1.4, -PI * 0.5, colors, a)
 		&"hush":
-			lock(at + Vector2(0, 10.0), s * 0.9, colors, a)
+			var lp := perch(c, -1.0, s * 1.2, colors, a)
+			lock(lp, s * 1.05, colors, a)
 		&"runes":
 			seal_walls(c, r * 0.7 * maxf(u, 0.4), WALL_HEIGHT, colors, a, PI, TAU)
-			solid_blade(at + Vector2(0, s * 0.6), at - Vector2(0, s * 0.6), s * 0.7, Color(colors[0], 1.0), a)
-			solid_blade(at - Vector2(0, s * 0.6), at + Vector2(0, s * 0.6), s * 0.7, Color(colors[0].lightened(0.2), 1.0), a)
-			v._facet(at, s * 0.14, Color(colors[1], a))
+			var hp := perch(c, -1.0, s * 1.3, colors, a)
+			_hourglass(hp, s * 1.3, colors, a)
 		&"wings":
 			_wings(run, c, s, false, colors, a, g, u)
 		&"flamewings":
@@ -233,25 +234,46 @@ func sky_layer(run: Dictionary, al: float) -> void:
 			for k in 3:
 				var d := fwd.rotated((k - 1) * CHAIN_FAN)
 				var end := c + d * len
-				light_pool(end, 26.0, colors[0], a * 0.5)
+				light_pool(end, 40.0, colors[0], a * 0.7)
 				chain(c + d * 14.0, end, colors, a, CHAIN_LINKS, CHAIN_LINK)
-				solid_loop(end, CHAIN_LINK * 1.5, CHAIN_LINK * 1.5 * ArenaView.Y_SCALE, 0.0, 4.0, Color(colors[1], 1.0), a)
+				# The chain's end rises out of the floor: standing links in a shaft of light, a bold shackle ring at its foot.
+				column(end, CHAIN_RISE * ease_out(maxf(g, 0.2)), CHAIN_LINK * 1.6, colors, a * 0.5)
+				for q in 3:
+					solid_loop(end - Vector2(0, CHAIN_LINK * (0.8 + 1.3 * q)), CHAIN_LINK * 0.8, CHAIN_LINK * 0.5, PI * 0.5 * (q % 2), 7.0, Color(colors[1 if q % 2 == 0 else 0], 1.0), a)
+				solid_loop(end, CHAIN_LINK * 1.7, CHAIN_LINK * 1.7 * ArenaView.Y_SCALE, 0.0, 8.0, Color(colors[1], 1.0), a)
+
+
+## A standing hourglass `h` tall: two glass cones nose to nose between a lit cap and a base, sand in the lower bulb.
+func _hourglass(c: Vector2, h: float, colors: Array, a: float) -> void:
+	var hw := h * 0.3
+	var top := c - Vector2(0, h * 0.5)
+	var bot := c + Vector2(0, h * 0.5)
+	var base := Color(colors[0], 1.0)
+	var glass := PackedVector2Array([top + Vector2(-hw, 0), top + Vector2(hw, 0), c + Vector2(h * 0.04, 0), bot + Vector2(hw, 0), bot + Vector2(-hw, 0), c + Vector2(-h * 0.04, 0)])
+	thick(glass, side_vec(h * 0.12), base.lerp(Color(1, 1, 1), 0.25), a * 0.95, 2.5, true)
+	var sand := PackedVector2Array([bot + Vector2(-hw * 0.8, -2), bot + Vector2(hw * 0.8, -2), bot + Vector2(0, -h * 0.28)])
+	v.draw_colored_polygon(sand, Color(colors[1], 0.95 * a))
+	v.draw_line(c, c + Vector2(0, h * 0.2), Color(colors[1], a), 2.0)
+	for end in [top, bot]:
+		solid_box(end + Vector2(0, 5.0), hw * 2.5, h * 0.16, 9.0, Color(colors[1], 1.0), a)
 
 
 ## The temple bell, hung high, and its striker log swung against it on two ropes.
 func _temple(c: Vector2, s: float, colors: Array, a: float, g: float, u: float) -> void:
-	var strike := ease_out(g) if u < 0.0 else 1.0
-	var bh := s * 0.75
-	var crown := c - Vector2(0, BELL_LIP + bh)
-	drop_shadow(c, BELL_LIP, bh * 1.2, a)
-	var log_x := lerpf(-s * 1.6, -s * 0.5, strike)
-	var log_h := LOG_HEIGHT
-	var log_at := c + Vector2(log_x, -log_h)
-	drop_shadow(c + Vector2(log_x, 0.0), log_h, s * 0.5, a)
-	for end in [-1.0, 1.0]:
-		solid_post(log_at + Vector2(end * s * 0.4, -s * LOG_ROPE), s * LOG_ROPE, 2.5, Color(style().bone, 1.0), a)
-	solid_box(log_at, s * 1.1, s * 0.3, s * 0.3, Color(colors[0], 1.0).lerp(style().ink, LOG_DARK), a, 0.0)
-	bell(crown, bh, colors, a, 0.0)
+	# The bell hangs on its perch beside the caster and rings: it swings, and sound waves (loops) ring out from it.
+	var bh := s * 1.05
+	var at := perch(c, -1.0, bh, colors, a, BELL_PERCH_HOVER)
+	var ring := since_peak_u(g, u)
+	var swing := 0.3 * sin(tick() * 0.6) * ring
+	bell(at - Vector2(0, bh * 0.5), bh, colors, a, swing)
+	for k in 3:
+		var t := fmod(tick() * 0.04 + float(k) / 3.0, 1.0) * ring
+		halo(at + Vector2(0, bh * 0.2), bh * (0.6 + 0.9 * t), colors, a * (1.0 - t) * 0.8, 0.5, 5.0)
+
+
+## 0..1 how hard the temple bell rings: building in the gather, full once it strikes.
+func since_peak_u(g: float, u: float) -> float:
+	return ease_out(g) if u < 0.0 else 1.0
 
 
 ## The dawn: a sun disc behind and over the caster with a fan of rays rising from the shoulders.
