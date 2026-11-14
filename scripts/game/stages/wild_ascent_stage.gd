@@ -12,7 +12,10 @@ const AFTER_TICKS := 100
 const COIL_R := 54.0
 const COIL_H := 190.0
 const COIL_TURNS := 1.6
-const DRAGON_W := 22.0
+const DRAGON_W := 26.0
+## How much of the coil the body shows behind the head (share of the climb), and for how many ticks the whole serpent drifts up after the strike.
+const DRAGON_BODY := 1.0
+const DRIFT_FADE := 40.0
 const COIL_W := 18.0
 const COIL_STEPS := 28
 const DRAGON_HEAD := 40.0
@@ -123,7 +126,7 @@ func _coil(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 		return
 	var colors: Array = run.colors
 	var lead := _lead(run)
-	var tail := maxf(0.0, lead - 0.85)
+	var tail := maxf(0.0, lead - DRAGON_BODY)
 	var g := grand(run)
 	var pts := PackedVector2Array()
 	for n in COIL_STEPS + 1:
@@ -145,11 +148,11 @@ func _dragon_head(run: Dictionary, feet: Vector2, al: float) -> void:
 	if int(run.ended) < 0 and since_active(run) >= 0 and since_active(run) < a.active:
 		bolt(head, head + Vector2(s * 70.0, -40.0) * g, Color(colors[1], al), 3.0, tick())
 	if int(run.ended) >= 0:
-		# The coil drifts up behind the head as a fading trail.
+		# The whole serpent, head and coil, drifts up as it fades.
 		var pts := PackedVector2Array()
-		for n in 10:
-			pts.append(_coil_pt(feet, run, lerpf(0.4, 1.0, n / 9.0)) - Vector2(0, drift))
-		chain_blades(pts, COIL_W * g * 0.6, Color(colors[0], 0.8), al, true)
+		for n in COIL_STEPS + 1:
+			pts.append(_coil_pt(feet, run, lerpf(0.0, 1.0, float(n) / COIL_STEPS)) - Vector2(0, drift))
+		StageCreatures.serpent(self, pts, DRAGON_W * g, &"dragon", colors[0], al * (1.0 - clampf(float(since_end(run)) / DRIFT_FADE, 0.0, 1.0)))
 
 
 # --- The phoenix (Phoenix Dive) ---
