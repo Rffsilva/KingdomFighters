@@ -251,23 +251,27 @@ def apprentice_pants(frame):
     return swap(arcane_leggings(frame), {VIOLET: APP_GREY, VIOLET_DARK: APP_GREY_DARK, GOLD: APP_PATCH})
 
 
+TURBAN = "#d8a838"
+TURBAN_DARK = "#a87a24"
+
+
 def archmage_helm():
-    """A tall pointed hat, grander than tier 2: a wide brim, a bent tip, a jewelled band."""
+    """A sage's great turban in cloth of gold (tier 2 owns the pointed hat, tier 4 the star halo): three fat
+    wraps, a midnight band, a glowing star jewel, a tall plume and a tail down the back."""
     rx, ry = H.skull_radius(hz(2.0), 2.4)
-    m = column([(hz(0.4), rx + 11.5, ry + 11.5, 0, -0.4), (hz(1.8), rx + 8.0, ry + 8.0, 0, -0.4),
-                (hz(3.0), rx, ry, 0, -0.4)], 12, MIDNIGHT)
-    m += ring_band(hz(-0.1), hz(0.7), rx + 11.6, ry + 11.6, GOLD, n=12, cy=-0.4)
-    m += helm_shell(2.4, hz(2.0), MIDNIGHT)
-    m += ring_band(hz(3.0), hz(5.6), rx - 0.2, ry - 0.2, GOLD, n=12, cy=-0.4)
-    for p in around(hz(4.3), rx + 0.4, ry + 0.4, 6, cy=-0.4)[::1]:
-        m += sphere(p, (1.1, 1.1, 1.0), 4, 2, RUNE_GLOW, glow=True)
-    path = [(0, -0.6, hz(4)), (0, -1.0, hz(12)), (0, -2.0, hz(19)), (0, -5.0, hz(25)), (0, -11.0, hz(27.5)),
-            (0, -16.0, hz(25.5))]
-    m += tube(path, [rx - 0.5, 7.2, 5.0, 3.0, 1.8, 0.0], 8, MIDNIGHT)
-    m += ring_band(hz(11), hz(12.2), 6.9, 6.0, GOLD, n=8, cy=-1.4)
-    for k, (dy, z) in enumerate(((0.8, hz(14)), (-0.6, hz(18)), (-2.6, hz(22)))):
-        m += sun((1.5, 5.0 + dy - k * 0.8, z), 1.5, GOLD, rays=4)
-    m += sphere((0, -16.0, hz(25.1)), 1.3, 4, 2, RUNE_GLOW, glow=True)
+    m = helm_shell(2.4, hz(1.0), TURBAN_DARK)
+    for k, (z, grow, zr) in enumerate(((3.4, 5.0, 3.4), (7.0, 6.0, 3.6), (10.6, 4.2, 3.2))):
+        wrap = sphere((0, -0.4, hz(z)), (rx + grow, ry + grow, zr), 10, 3, TURBAN_DARK if k % 2 else TURBAN)
+        m += wrap.rot("y", 9 * (1 if k % 2 else -1), about=(0, -0.4, hz(z)))
+    m += sphere((0, -0.4, hz(13.2)), (rx + 0.6, ry + 0.6, 3.0), 8, 3, TURBAN)
+    m += ring_band(hz(0.8), hz(2.4), rx + 3.6, ry + 3.6, MIDNIGHT, n=12, cy=-0.4)
+    jewel = on_skull(0, hz(7.0), 7.4)
+    m += sun(jewel, 3.4, MIDNIGHT, rays=6)
+    m += lit(sphere((jewel[0], jewel[1] + 0.8, jewel[2]), (1.6, 1.0, 2.0), 4, 2, RUNE_GLOW))
+    m += tube([(0, jewel[1] - 1.0, hz(9.5)), (0, jewel[1] - 2.0, hz(17.0)), (0, jewel[1] - 6.0, hz(22.0))],
+              [1.8, 3.0, 0.3], 5, "#6aa8ff", squash=0.6)
+    m += tube([(0, -ry - 3.0, hz(4.0)), (1.0, -ry - 5.0, hz(-3.0)), (2.0, -ry - 5.5, hz(-10.0))], [2.8, 2.3, 1.4], 5,
+              TURBAN_DARK, squash=0.5)
     return m
 
 
@@ -1645,10 +1649,107 @@ def _great_antler(side, base, seed):
     return m, ends + [beam[-1]], beam
 
 
-ANTLER_FIT = 0.64
+BIRCH = "#e8e1d2"
+BIRCH_SHADE = "#cdc4b0"
+BIRCH_DARK = "#4a4038"
+PETAL = "#e87aa6"
 
 
 def worldroot_helm():
+    """The World Tree's own crown (tier 2 owns the antlers): a white bark band, two short boughs and a round
+    canopy of blossom over the head, a few petals and sap buds glowing in it."""
+    rx, ry = H.skull_radius(hz(4), 1.6)
+    m = column([(hz(3.0), rx + 0.8, ry + 0.8, 0, -0.4), (hz(5.4), rx + 0.4, ry + 0.4, 0, -0.4)], 10, BIRCH)
+    for a in (-55, 0, 55, 125, 180, 235):
+        m += box(on_skull(a, hz(4.2), 2.2), (2.4, 2.4, 0.8), BIRCH_DARK)
+    top = hz(6)
+    for side in (-1, 1):
+        base = on_skull(side * 60, hz(6), 1.0)
+        m += tube([base, (base[0] + side * 3, base[1] - 1, base[2] + 5), (base[0] + side * 8, base[1] - 2, base[2] + 8)],
+                  [2.0, 1.5, 0.9], 5, BIRCH)
+    m += helm_shell(1.2, hz(5.0), BIRCH_DARK)
+    puffs = [(0, -1, 10.0, 10.5), (-10, -2, 6.5, 8.4), (10, -2, 6.5, 8.4), (-4, 5, 7.5, 7.4), (5, -7, 8.0, 7.8),
+             (-15.5, -1, 2.5, 5.6), (15.5, -1, 2.5, 5.6)]
+    for k, (x, y, z, r) in enumerate(puffs):
+        m += sphere((x, y, top + z), (r, r * 0.82, r * 0.72), 6, 3, (BLOSSOM, PETAL, BLOSSOM_LIGHT)[k % 3]).jitter(0.5, k)
+    for k, (x, y, z) in enumerate(((-6, 9, 9), (8, 7, 6), (0, 9, 15), (-14, 4, 4), (13, -7, 9), (-3, -10, 13))):
+        m += lit(sphere((x, y, top + z), 1.1, 4, 2, SAP if k % 2 else BLOSSOM_LIGHT))
+    m += sphere(on_skull(0, hz(5), 2.0), (1.4, 1.0, 1.8), 4, 2, SAP, glow=True)
+    return m
+
+
+def _mushroom(p, s, cap=BLOSSOM_LIGHT):
+    m = tube([p, (p[0], p[1], p[2] + 1.6 * s)], [0.5 * s, 0.4 * s], 4, THORN)
+    m += sphere((p[0], p[1], p[2] + 2.0 * s), (1.7 * s, 1.7 * s, 1.0 * s), 6, 2, cap, glow=True)
+    return m
+
+
+def worldroot_chest():
+    """White bark over deep moss, a mantle of blossom petals down the back (tier 2 is green leaves on brown bark)."""
+    m = swap(barkhide_hauberk(), {BARK: BIRCH, BARK_DARK: BIRCH_SHADE, MOSS: MOSS_DARK, LEAF: BLOSSOM})
+    m += torso_band(HIP_Z + 1.5, HIP_Z + 4, 1.7, BIRCH_DARK)
+    for k in range(-2, 3):
+        a = math.radians(k * 34 + 17)
+        pts = [(math.sin(a) * (13.0 + r), math.cos(a) * 10.4, z) for r, z in ((0, HIP_Z + 3), (0.5, HIP_Z + 10),
+                                                                               (1, HIP_Z + 17))]
+        m += lit(tube(pts, [0.5] * 3, 3, SAP))
+    # A mantle of big petals over the shoulders and down the back, in three rows.
+    for z, r, n, ln, a0, a1, tilt in ((SHOULDER_Z - 0.5, 15.0, 11, 10.0, -115, 115, 24),
+                                       (SHOULDER_Z - 8.0, 16.0, 7, 11.5, -165, 165, 20),
+                                       (SHOULDER_Z - 17.0, 16.0, 5, 12.0, -170, 170, 16)):
+        for k in range(n):
+            a = math.radians(a0 + (a1 - a0) * k / max(n - 1, 1) + 180)
+            c = (BLOSSOM, PETAL, BLOSSOM_LIGHT)[(k + int(z)) % 3]
+            lf = _leaf(ln, 7.0, c).rot("x", tilt).rot("z", -math.degrees(a))
+            m += lf.move(math.sin(a) * r * 0.9, math.cos(a) * r * 0.66 - 0.5, z)
+    # White bark shoulder plates with glowing mushrooms and sap.
+    for side in (-1, 1):
+        m += pauldron(side, BIRCH, 1.35, BIRCH_SHADE, layers=2)
+        x = side * (SHOULDER_X + 1.5)
+        m += _mushroom((x - side * 2, 0.0, SHOULDER_Z + 6.6), 1.3)
+        m += lit(tube([(x, 3.0, SHOULDER_Z + 4.0), (x + side * 2, 4.2, SHOULDER_Z - 0.5),
+                       (x + side * 3, 4.0, SHOULDER_Z - 4.0)], [0.6] * 3, 3, SAP))
+    m += _mushroom((SHOULDER_X + 5.0, -2.0, SHOULDER_Z + 4.0), 0.9, SAP)
+    return m
+
+
+def worldroot_gloves():
+    m = swap(rootbound_gloves(), {BARK: BIRCH, BARK_DARK: BIRCH_SHADE, MOSS: MOSS_DARK, LEAF: BLOSSOM})
+    m += lit(cuff(-16.6, 5.0, SAP, 0.6, 0.1))
+    return m
+
+
+def worldroot_pants(frame):
+    m = swap(mossweave_leggings(frame), {BARK: BIRCH, BARK_DARK: (SAP, True), MOSS: MOSS_DARK})
+    return m
+
+
+# --- Kept for the boss uniques built on them (unique_armor.py): the looks these sets had before 2026-11-14 ---
+
+def archmage_hat_legacy():
+    """A tall pointed hat, grander than tier 2: a wide brim, a bent tip, a jewelled band."""
+    rx, ry = H.skull_radius(hz(2.0), 2.4)
+    m = column([(hz(0.4), rx + 11.5, ry + 11.5, 0, -0.4), (hz(1.8), rx + 8.0, ry + 8.0, 0, -0.4),
+                (hz(3.0), rx, ry, 0, -0.4)], 12, MIDNIGHT)
+    m += ring_band(hz(-0.1), hz(0.7), rx + 11.6, ry + 11.6, GOLD, n=12, cy=-0.4)
+    m += helm_shell(2.4, hz(2.0), MIDNIGHT)
+    m += ring_band(hz(3.0), hz(5.6), rx - 0.2, ry - 0.2, GOLD, n=12, cy=-0.4)
+    for p in around(hz(4.3), rx + 0.4, ry + 0.4, 6, cy=-0.4)[::1]:
+        m += sphere(p, (1.1, 1.1, 1.0), 4, 2, RUNE_GLOW, glow=True)
+    path = [(0, -0.6, hz(4)), (0, -1.0, hz(12)), (0, -2.0, hz(19)), (0, -5.0, hz(25)), (0, -11.0, hz(27.5)),
+            (0, -16.0, hz(25.5))]
+    m += tube(path, [rx - 0.5, 7.2, 5.0, 3.0, 1.8, 0.0], 8, MIDNIGHT)
+    m += ring_band(hz(11), hz(12.2), 6.9, 6.0, GOLD, n=8, cy=-1.4)
+    for k, (dy, z) in enumerate(((0.8, hz(14)), (-0.6, hz(18)), (-2.6, hz(22)))):
+        m += sun((1.5, 5.0 + dy - k * 0.8, z), 1.5, GOLD, rays=4)
+    m += sphere((0, -16.0, hz(25.1)), 1.3, 4, 2, RUNE_GLOW, glow=True)
+    return m
+
+
+ANTLER_FIT = 0.64
+
+
+def worldroot_antlers_legacy():
     """Great branching antlers about twice tier 2's spread, hung with glowing leaves and blossoms."""
     rx, ry = H.skull_radius(hz(4), 1.6)
     m = column([(hz(3.0), rx + 0.8, ry + 0.8, 0, -0.4), (hz(5.4), rx + 0.4, ry + 0.4, 0, -0.4)], 10, ELDER_BARK)
@@ -1673,13 +1774,7 @@ def worldroot_helm():
     return m
 
 
-def _mushroom(p, s, cap=BLOSSOM_LIGHT):
-    m = tube([p, (p[0], p[1], p[2] + 1.6 * s)], [0.5 * s, 0.4 * s], 4, THORN)
-    m += sphere((p[0], p[1], p[2] + 2.0 * s), (1.7 * s, 1.7 * s, 1.0 * s), 6, 2, cap, glow=True)
-    return m
-
-
-def worldroot_chest():
+def worldroot_hauberk_legacy():
     m = swap(barkhide_hauberk(), {BARK: ELDER_BARK, BARK_DARK: ELDER_BARK_DARK, MOSS: MOSS_DARK, LEAF: BLOSSOM})
     for k in range(-2, 3):
         a = math.radians(k * 34 + 17)
@@ -1708,15 +1803,9 @@ def worldroot_chest():
     return m
 
 
-def worldroot_gloves():
-    m = swap(rootbound_gloves(), {BARK: ELDER_BARK, BARK_DARK: ELDER_BARK_DARK, MOSS: MOSS_DARK, LEAF: BLOSSOM})
-    m += lit(cuff(-16.6, 5.0, SAP, 0.6, 0.1))
-    return m
 
-
-def worldroot_pants(frame):
-    m = swap(mossweave_leggings(frame), {BARK: ELDER_BARK, BARK_DARK: (SAP, True), MOSS: MOSS_DARK})
-    return m
+def worldroot_leggings_legacy(frame):
+    return swap(mossweave_leggings(frame), {BARK: ELDER_BARK, BARK_DARK: (SAP, True), MOSS: MOSS_DARK})
 
 
 # --- Assassin: Cutpurse (a dark hood, a scarf over the face), Frostfang (a
@@ -1964,7 +2053,7 @@ for _name in TIER1_ACCENTS:
         accent_set(SETS, _name, globals())
 
 # Helms that leave the hair showing (circlets, headbands); the rest cover it.
-_OPEN = ["novice", "ascended", "scribe", "grove_tender", "worldroot", "cutpurse", "poacher"]
+_OPEN = ["novice", "ascended", "scribe", "grove_tender", "cutpurse", "poacher"]
 HIDE_HAIR = ["%s_helm" % name for name in TIER_SETS if name not in _OPEN]
 
 DYES = {
