@@ -36,6 +36,8 @@ signal defence_started(kit: Dictionary)
 ## set, Attack asks the server to march the members at the map table, and the answer is the room changing to the siege,
 ## or `party_refused`. Unset: the desk begins the attack and the screen emits `attack_started` (the device, and alone).
 var party_start := Callable()
+## The same for the defence of the raid in the air (`func()`); empty: the desk begins it and `defence_started` is emitted.
+var party_defend := Callable()
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const CONFIG: RealmConfig = preload("res://data/kingdom/realm_config.tres")
@@ -1045,6 +1047,14 @@ func defend_raid() -> void:
 		message = DEFENCE_LINES.none
 		SoundPlayer.sfx(&"ui_error")
 		_update()
+		return
+	# Online in the hall: whoever stands round the table rides out together, through the Kingdom's server.
+	if party_defend.is_valid():
+		SoundPlayer.sfx(&"realm_march")
+		message = "To the walls: the defence begins."
+		close_card()
+		_update()
+		party_defend.call()
 		return
 	_busy = true
 	desk.begin_defence(func(reason: String, kit: Dictionary):

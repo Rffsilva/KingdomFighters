@@ -131,6 +131,10 @@ func _ready() -> void:
 		if map_menu.desk is RealmDesk:
 			get_tree().paused = false
 			RealmDesk.march(map_menu.desk, kit, get_tree()))
+	map_menu.defence_started.connect(func(kit: Dictionary):
+		if map_menu.desk is RealmDesk:
+			get_tree().paused = false
+			RealmDesk.hold(map_menu.desk, kit, get_tree()))
 	sim = make_sim(character)
 	if not online.is_empty():
 		_join_room()
@@ -156,6 +160,7 @@ func _join_room() -> void:
 	if remote_kingdom != "":
 		# Friends in an attack: the map table marches whoever stands round it, through the Kingdom's server.
 		map_menu.party_start = func(territory: int): link.request_attack(territory)
+		map_menu.party_defend = func(): link.request_defence()
 		link.descent_refused.connect(func(text: String): map_menu.party_refused(text))
 		link.descent_started.connect(_on_descent_started)
 	world = OnlineWorld.new(link, sim, CATALOG.presets, BASE)
