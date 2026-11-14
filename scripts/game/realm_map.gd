@@ -1294,6 +1294,18 @@ func _stage_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		tap(event.position)
+	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
+		hover(event.position)
+
+
+## The pointer over the map: the territory under it gets the cursor, as a step of the pad would give it.
+func hover(at: Vector2) -> void:
+	painter.fit(Rect2(Vector2.ZERO, _stage.size))
+	var id := painter.spot_at(at)
+	if id >= 0 and id != cursor:
+		cursor = id
+		SoundPlayer.sfx(&"realm_move")
+		_update()
 
 
 ## A tap or click on the map: the territory under the finger gets the cursor and its card.

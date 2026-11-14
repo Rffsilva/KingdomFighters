@@ -19,7 +19,6 @@ func _init() -> void:
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	mouse_entered.connect(grab_focus)
 	focus_entered.connect(queue_redraw)
 	focus_exited.connect(queue_redraw)
 

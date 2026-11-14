@@ -318,8 +318,6 @@ func _family_row() -> void:
 	custom.pressed.connect(func(): _pick_family_custom(custom))
 	flow.add_child(custom)
 	swatches.append(custom)
-	for sw in swatches:
-		sw.mouse_entered.connect(sw.grab_focus)
 	if _family_focus >= 0 and _family_focus < swatches.size():
 		swatches[_family_focus].grab_focus.call_deferred()
 	for k in swatches.size():

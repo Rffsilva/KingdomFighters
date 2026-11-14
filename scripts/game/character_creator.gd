@@ -731,7 +731,6 @@ func _head_row(title: String, part: String, names: Array) -> void:
 		var tile := HeadTile.new(self, part, i, HEAD_TILE)
 		tile.tooltip_text = names[i]
 		tile.pressed.connect(func(): pick(part, i))
-		tile.mouse_entered.connect(tile.grab_focus)
 		flow.add_child(tile)
 		buttons.append(tile)
 		_head_tiles.append(tile)
@@ -761,7 +760,6 @@ func _swatch_row(title: String, part: String, names: Array, tones: PackedColorAr
 			var tip: String = names[i] if i < names.size() else "%d / %d" % [i + 1, count]
 			swatch.tooltip_text = tip
 			swatch.pressed.connect(func(): pick(part, i))
-		swatch.mouse_entered.connect(swatch.grab_focus)
 		flow.add_child(swatch)
 		buttons.append(swatch)
 	var shown_names: Array = []

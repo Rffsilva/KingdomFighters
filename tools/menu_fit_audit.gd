@@ -11,6 +11,11 @@ extends SceneTree
 const SHEET_ARCH := "res://data/archetypes/barbarian.tres"
 var _bad := 0
 var _shots := ""
+## "mouse" on the command line: also hovers every button, tile and slider and
+## prints NOMOUSE for one the pointer cannot reach (something covers it, or it
+## ignores the mouse), so no control is left to the pad and keys alone.
+var _mouse := false
+var _hovered := 0
 
 
 func _init() -> void:
@@ -108,9 +113,45 @@ func _scan(label: String, node: Node) -> void:
 		if c.is_visible_in_tree() and c.size.x > 0 and (pr.size.x > 1281.0 or pr.size.y > 721.0):
 			_bad += 1
 			print("TOOBIG [%s] panel %dx%d" % [label, pr.size.x, pr.size.y])
+	if _mouse:
+		await _hover_all(label, node)
 	if _shots != "":
 		get_root().get_texture().get_image().save_png("%s/%s.png" % [_shots, label])
 	print("checked ", label)
+
+
+func _hover_all(label: String, node: Node) -> void:
+	var view := Rect2(Vector2.ZERO, Vector2(1280, 720))
+	var items: Array = node.find_children("*", "Control", true, false)
+	if node is Control:
+		items.append(node)
+	for c in items:
+		if not is_instance_valid(c) or not MenuNav.is_focusable(c) or MenuNav.hover_target(c) != c:
+			continue
+		var r: Rect2 = c.get_global_transform() * Rect2(Vector2.ZERO, c.size)
+		var at := r.get_center()
+		# Scrolled out of its window: the wheel brings it, nothing to hover now.
+		var seen := view.has_point(at)
+		var p: Node = c.get_parent()
+		while p and seen:
+			if p is ScrollContainer:
+				seen = (p.get_global_transform() * Rect2(Vector2.ZERO, p.size)).has_point(at)
+			p = p.get_parent()
+		if not seen:
+			continue
+		var move := InputEventMouseMotion.new()
+		move.position = at
+		move.global_position = at
+		Input.parse_input_event(move)
+		await process_frame
+		await process_frame
+		if not is_instance_valid(c):
+			continue
+		_hovered += 1
+		if get_root().gui_get_focus_owner() != c:
+			_bad += 1
+			var over := get_root().gui_get_hovered_control()
+			print("NOMOUSE [%s] %s '%s' at %d,%d: the pointer lands on %s" % [label, c.get_class(), str(c.get("text")).left(30), at.x, at.y, ("itself, focus stays on %s" % get_root().gui_get_focus_owner()) if over == c else (str(over.get_path()) if over else "nothing")])
 
 
 ## The stat rows are the point of the level and reset pages: at least four of their
@@ -441,6 +482,34 @@ func _case(which: String) -> void:
 				m.show_tab(t)
 				await _check("%s_tab%d" % [which, t], m)
 			m.queue_free()
+		"castle", "throne", "castle_table", "realm":
+			var roster := CharacterRoster.new("user://audit_roster.json")
+			roster.slots[0] = _sheet()
+			var script := {"castle": "castle_menu", "throne": "throne_menu", "castle_table": "castle_table", "realm": "realm_map"}
+			var m: Node = load("res://scripts/game/%s.gd" % script[which]).new()
+			m.set("account_path", "user://audit_account.json")
+			_add(m)
+			m.open(roster, 0)
+			await _check(which, m)
+			m.queue_free()
+		"loot":
+			var m: Node = _add(load("res://scripts/game/chest_reveal.gd").new())
+			var loot := ChestLoot.new()
+			loot.jewels = [2, 1, 0]
+			loot.gold = 120
+			m.show_loot(loot, {"stored": [], "sold": [], "gold": 120}, 100, 0)
+			await _check(which, m)
+			m.queue_free()
+		"world_desk":
+			var m: Node = _add(WorldDesk.new())
+			m.open_quartermaster(120, true)
+			await _check("quartermaster", m)
+			m.queue_free()
+		"duel_card":
+			var m: Node = _add(DuelChallengeCard.new())
+			m.open_challenge(1, _sheet())
+			await _check(which, m)
+			m.queue_free()
 		"kingdoms":
 			var k := KingdomsScreen.new("ws://audit.invalid")
 			_add(k)
@@ -461,12 +530,17 @@ func run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("shots="):
 			_shots = a.substr(6)
+		elif a == "mouse":
+			_mouse = true
 		else:
 			names.append(a)
 	if names.is_empty():
 		names = ["herald", "herald_online", "warden", "weapon_master", "marshal", "helper", "gate", "courtyard_menu", "courtyard_pen",
-			"settings", "help", "text_prompt", "color_prompt", "combat_ask", "versus", "tour_card", "tutorial_menu", "sound_test", "quest_log", "main", "characters", "online", "timeline", "world_gate", "gambler", "blacksmith", "bank", "armory", "kingdoms", "weapon_master_2", "help_all", "glossary_all", "courtyard_pages", "armory_super"]
+			"settings", "help", "text_prompt", "color_prompt", "combat_ask", "versus", "tour_card", "tutorial_menu", "sound_test", "quest_log", "main", "characters", "online", "timeline", "world_gate", "gambler", "blacksmith", "bank", "armory", "kingdoms", "weapon_master_2", "help_all", "glossary_all", "courtyard_pages", "armory_super",
+			"castle", "throne", "castle_table", "realm", "loot", "world_desk", "duel_card"]
 	for n in names:
 		await _case(n)
+	if _mouse:
+		print("hovered: ", _hovered)
 	print("off screen: ", _bad)
 	quit(1 if _bad > 0 else 0)

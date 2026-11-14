@@ -432,7 +432,7 @@ func _show_clock(region: WorldRegion) -> void:
 
 ## Scrolls the focused tile's land into view (follow_focus alone can miss a jump to the last land).
 func _reveal(tile: Control) -> void:
-	if _scroll and is_instance_valid(tile):
+	if _scroll and is_instance_valid(tile) and not MenuNav.by_mouse:
 		_scroll.ensure_control_visible.call_deferred(tile.get_parent().get_parent())
 
 

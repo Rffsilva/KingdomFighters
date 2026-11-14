@@ -480,8 +480,6 @@ func _tile(side: int, i: int) -> ItemTile:
 	var tile := ItemTile.of(p.main_hand(), 0, p.display_name, _tile_side())
 	# Controllers steer this screen themselves: the tiles never take focus.
 	tile.focus_mode = Control.FOCUS_NONE
-	for link in tile.mouse_entered.get_connections():
-		tile.mouse_entered.disconnect(link.callable)
 	tile.set_meta(&"preset", i)
 	var n := _preset_count()
 	if i >= n:
