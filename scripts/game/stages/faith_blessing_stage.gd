@@ -15,7 +15,7 @@ extends "res://scripts/game/stages/faith_parts.gd"
 const LOOK := &"faith_blessing"
 const AFTER_TICKS := 120
 ## Hymn: notes, their rise and life, the halo's size and height over the feet.
-const NOTES := 12
+const NOTES := 8
 const NOTE_RISE := 150.0
 const NOTE_TICKS := 64
 const HALO_SIZE := 58.0
@@ -26,7 +26,7 @@ const ANKH_RISE := 30.0
 const ANKH_SIDE := 74.0
 const BEATS := 2
 ## A hymn note's size, the ankh's turn per tick.
-const NOTE_SIZE := 62.0
+const NOTE_SIZE := 52.0
 const BEAT_TICKS := 14
 ## Vow: sword length, ring radius, chain links.
 const SWORD := 150.0
@@ -186,7 +186,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 
 ## A note: a ball head, a post stem and a blade flag (`note`); the odd ones carry a second flag.
 func _note(at: Vector2, k: int, colors: Array, al: float) -> void:
-	wash(at, NOTE_SIZE * 0.6, Color(colors[1], 0.35 * al))
+	wash(at, NOTE_SIZE * 0.6, Color(colors[1], 0.12 * al))
 	note(at, NOTE_SIZE, colors, al)
 	if k % 2 == 1:
 		var top := at + Vector2(NOTE_SIZE * 0.16, -NOTE_SIZE * 0.7)

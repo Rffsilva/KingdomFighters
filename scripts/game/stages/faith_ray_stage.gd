@@ -19,9 +19,9 @@ const CHEST := 34.0
 const GATHER_SIZE := 30.0
 const GATHER_AHEAD := 30.0
 ## Ray: the beam's width, the bound chains' ring and height.
-const BEAM_WIDTH := 58.0
-const BEAM_GLOW := 3.2
-const BEAM_GLOWS := 7
+const BEAM_WIDTH := 34.0
+const BEAM_GLOW := 1.6
+const BEAM_GLOWS := 4
 const BURN_WIDTH := 34.0
 const IMPACT_CROSS := 80.0
 ## The cross's spin per tick.
@@ -197,7 +197,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 				cross(from - chest, GATHER_SIZE * 1.6 * g, colors, al * g, g * PI)
 			elif live:
 				for n in BEAM_GLOWS:
-					wash((from - chest).lerp(at - chest, (n + 0.5) / BEAM_GLOWS), BEAM_WIDTH * BEAM_GLOW * 0.5, Color(colors[1], 0.3 * al))
+					wash((from - chest).lerp(at - chest, (n + 0.5) / BEAM_GLOWS), BEAM_WIDTH * BEAM_GLOW * 0.5, Color(colors[1], 0.12 * al))
 				solid_blade(from - chest, at - chest, BEAM_WIDTH * 1.4, Color(colors[0], 0.9), al)
 				solid_blade(from - chest, at - chest, BEAM_WIDTH * 0.5, Color(colors[1], 1.0), al)
 				solid_ball(at - chest, BEAM_WIDTH * 0.8, Color(colors[1], 1.0), al)

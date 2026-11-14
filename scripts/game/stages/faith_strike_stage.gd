@@ -43,6 +43,7 @@ const AURA_R := 82.0
 const AURA_FLAMES := 7
 const AURA_FLAME_H := 56.0
 const AURA_LIGHT := 1.0
+const WHIP_POOL := 78.0
 const AURA_HALO := 52.0
 ## The flail's head at a lash's tip, and the flash it throws.
 const FLAIL_HEAD := 17.0
@@ -239,7 +240,9 @@ func _aura(run: Dictionary, feet: Vector2, colors: Array, al: float, front: bool
 			tongue(foot, AURA_FLAME_H * (0.8 + 0.4 * noise(k, 9)), 34.0, colors, al, k + 60)
 	else:
 		if not front:
-			light_pool(feet, AURA_R * 2.4, colors[0], al * 0.7)
+			# A modest lit pool with a bright rim, not a disc across the whole fight.
+			light_pool(feet, WHIP_POOL, colors[0], al * 0.45)
+			floor_ring(feet, WHIP_POOL * 0.85, colors, al * 0.8, 5.0)
 		halo(feet - Vector2(0, 30.0), AURA_HALO, colors, al, 0.45, 6.0, RING_PART_NEAR if front else RING_PART_FAR)
 
 
