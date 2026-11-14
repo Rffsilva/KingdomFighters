@@ -101,7 +101,7 @@ var arena_yard := Rect2i()
 var world_yard := Rect2i()
 ## The Marshal's staging area in pixels: where a party stands to ride out to a siege together.
 var siege_yard := Rect2i()
-## The throne room's map table in pixels (the hall's ground): where a party stands to march on a territory together.
+## The map table in the keep's great hall in pixels (the courtyard's ground): where a party stands to march on a territory together.
 var map_yard := Rect2i()
 
 ## Client id -> the room it is in, or null before its first message.

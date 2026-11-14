@@ -114,7 +114,6 @@ func moved_to(at: StringName) -> void:
 
 func start(at := &"") -> void:
 	super.start(at)
-	link.set_place(WorldLink.PLACE_COURTYARD)
 	if world == null:
 		world = OnlineWorld.new(link, sim, CATALOG.presets, BASE)
 		world.roster_changed.connect(func(): view.clear_popups())
