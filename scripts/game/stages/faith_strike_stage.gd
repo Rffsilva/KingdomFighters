@@ -39,10 +39,15 @@ const SMITE_TICKS := 24
 ## A lash's width, the banner cloth's thickness, the cross's spin per tick.
 const LASH_WIDTH := 30.0
 ## The aura round the caster for the whole move: flames (zealot) or a gold halo (whip), their size and count.
-const AURA_R := 30.0
-const AURA_FLAMES := 6
-const AURA_FLAME_H := 64.0
-const AURA_HALO := 40.0
+const AURA_R := 82.0
+const AURA_FLAMES := 7
+const AURA_FLAME_H := 56.0
+const AURA_LIGHT := 1.0
+const AURA_HALO := 52.0
+## The flail's head at a lash's tip, and the flash it throws.
+const FLAIL_HEAD := 17.0
+const FLAIL_FLASH := 56.0
+const LASH_THICK := 11.0
 ## Floor plate under a landed blow (px), the flames of a trail, the zealot trail count.
 const PLATE_R := 70.0
 const TRAIL_FLAME := 56.0
@@ -165,7 +170,7 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 					if whip:
 						_lash(feet - Vector2(0, CHEST), dd, _reach(run) * LASH_SHARE * ease_out(u * 2.0), k, colors, al * (1.0 - u))
 						var lt := ground(feet, dd * _reach(run) * LASH_SHARE * ease_out(u * 2.0)) - Vector2(0, CHEST)
-						sun(lt, 12.0 * (1.0 + u), 4, 2.6, colors, al * (1.0 - u), float(k))
+						pass
 					else:
 						var spot := ground(feet, dd * _reach(run) * (0.6 + 0.6 * noise(k, 5))) - Vector2(0, CHEST)
 						solid_ball(spot, STAR_SIZE * 0.35 * (1.0 + 0.4 * u), Color(colors[0], 1.0), al * (1.0 - u))
@@ -225,13 +230,13 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 func _aura(run: Dictionary, feet: Vector2, colors: Array, al: float, front: bool) -> void:
 	if _form(run) == &"zealot":
 		if not front:
-			light_pool(feet, AURA_R * 2.4, colors[0], al * 0.7)
+			light_pool(feet, AURA_R * 1.2, colors[0], al * 0.9)
 		for k in AURA_FLAMES:
 			var ang := TAU * k / AURA_FLAMES + tick() * 0.05
 			var foot := feet + Vector2(cos(ang) * AURA_R, sin(ang) * AURA_R * ArenaView.Y_SCALE)
 			if (sin(ang) >= 0.0) != front:
 				continue
-			tongue(foot, AURA_FLAME_H * (0.8 + 0.4 * noise(k, 9)), 26.0, colors, al, k + 60)
+			tongue(foot, AURA_FLAME_H * (0.8 + 0.4 * noise(k, 9)), 34.0, colors, al, k + 60)
 	else:
 		if not front:
 			light_pool(feet, AURA_R * 2.4, colors[0], al * 0.7)
@@ -248,9 +253,18 @@ func _lash(hand: Vector2, dir: Vector2, length: float, k: int, colors: Array, al
 	for n in 10:
 		var t := n / 9.0
 		pts.append(hand + flat * length * t + side * sin(t * PI * 1.5) * length * 0.18)
-	for n in pts.size() - 1:
-		solid_blade(pts[n], pts[n + 1], LASH_WIDTH * (1.0 - 0.6 * n / 9.0), Color(colors[0], 1.0), al)
-	v.draw_polyline(pts, Color(colors[1], al), 2.0)
+	# A bold chain lash: a thick bright band with ink, links across it, a flail head at the tip with a flash.
+	var bright := Color(colors[0], 1.0).lightened(0.2)
+	v.draw_polyline(pts, Color(style().ink, 0.9 * al), LASH_THICK + 4.0)
+	v.draw_polyline(pts, Color(bright, al), LASH_THICK)
+	v.draw_polyline(pts, Color(colors[1], al), LASH_THICK * 0.35)
+	for n in range(1, pts.size() - 1):
+		var tang := (pts[n + 1] - pts[n - 1]).normalized().orthogonal() * LASH_THICK * 0.8
+		v.draw_line(pts[n] - tang, pts[n] + tang, Color(style().ink, 0.8 * al), 2.0)
+	var tip := pts[pts.size() - 1]
+	wash(tip, FLAIL_FLASH, Color(colors[1], 0.45 * al))
+	sun(tip, FLAIL_HEAD, 8, 1.9, colors, al, float(k))
+
 
 
 ## A great sword of light stuck point down in the floor at `foot`.
