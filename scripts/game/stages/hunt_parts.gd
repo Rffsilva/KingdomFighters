@@ -894,3 +894,15 @@ func trident(tip: Vector2, dir: Vector2, length: float, colors: Array, al: float
 		solid_blade(base, end, length * TRIDENT_SPREAD * 0.9, steel)
 	rod(bar - side * length * TRIDENT_SPREAD * 1.7, bar + side * length * TRIDENT_SPREAD * 1.7, steel, maxf(4.0, length * 0.035))
 	rod(bar - dir * length * 0.05, bar + dir * length * 0.03, Color(colors[0], al), maxf(6.0, length * 0.06))
+
+
+## A marked floor zone that reads on dark stone: a tinted disc, a bright double rim and a pool of light.
+const ZONE_FILL := 0.3
+const ZONE_RIM_W := 6.0
+func floor_zone(c: Vector2, r: float, colors: Array, al: float) -> void:
+	if al <= 0.01:
+		return
+	v.draw_colored_polygon(floor_disc(c, r), Color(colors[0], ZONE_FILL * al))
+	light_pool(c, r * 1.25, Color(colors[0], 1.0), 0.8 * al)
+	solid_ring(c, r, ZONE_RIM_W, Color(lit_tone(Color(colors[1], 1.0)), 1.0), al)
+	solid_ring(c, r * 0.9, ZONE_RIM_W * 0.5, Color(colors[0], 1.0), 0.9 * al)
