@@ -12,14 +12,27 @@ const LOCK_PX := 260.0
 const AHEAD_PX := 90.0
 ## A limb's size, its life in ticks, how far round the prey's chest the strikes land (px), how far it starts
 ## from the caster's shoulder.
-const LIMB := 66.0
+const LIMB := 46.0
 const LIMB_LIFE := 12
+## Strikes land this many px below the prey's chest, clear of the health bars.
+const SPOT_SINK := 14.0
 const SPREAD := 70.0
 const LAUNCH := 24.0
 ## The finisher's limb times a limb, and its shock ring on the floor (px).
 const GREAT := 2.3
 const SHOCK := 150.0
 const SHOCK_TICKS := 16
+## The finisher of fists, palms and slaps: several limbs (not one giant), each this times a limb, landing round the
+## prey's feet line (spread px across, px in depth), dropping in from this many px above, one after another.
+const FIN_LIMBS := 5
+const FIN_SIZE := 0.8
+const FIN_SPREAD := 52.0
+const FIN_DEPTH := 14.0
+const FIN_DROP := 40.0
+const FIN_STAGGER := 0.12
+const FIN_FADE_TICKS := 8
+## How far below the prey's feet line the limbs land (px), clear of the health bars.
+const FIN_SINK := 10.0
 ## The halo of hands of light: hands on it, its width and height (px), its centre's height over the feet.
 const HALO_HANDS := 10
 const HALO_W := 58.0
@@ -81,7 +94,7 @@ func _strikes(run: Dictionary) -> Array:
 func _spot(run: Dictionary, k: int, prey_chest: Vector2) -> Vector2:
 	var ang := TAU * noise(int(run.seed) + k, 17)
 	var r := SPREAD * sqrt(noise(k, int(run.seed) + 19))
-	return prey_chest + Vector2(cos(ang), sin(ang) * 0.8) * r
+	return prey_chest + Vector2(cos(ang), sin(ang) * 0.8) * r + Vector2(0, SPOT_SINK)
 
 
 func draw_under(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> void:
@@ -285,14 +298,8 @@ func _finisher(run: Dictionary, feet: Vector2, pf: Vector2, al: float, g: float)
 				solid_blade(to + Vector2.from_angle(ang) * 50.0 * g, to + Vector2.from_angle(ang) * (50.0 - 30.0 * u) * g, 7.0, colors[0], fade)
 		&"legs":
 			foot_shape(p, size * 1.2, dir, colors[0], fade)
-		&"palms", &"slaps":
-			palm(p, size * 1.1, dir, colors[0], fade)
-			if u > 0.6:
-				spark(to + dir * 10.0, SMACK * 2.8 * g, 8, colors[0], colors[1], fade)
 		_:
-			fist(p, size, dir, colors[0], fade)
-			if u > 0.6:
-				spark(to + dir * 10.0, SMACK * 2.8 * g, 8, colors[0], colors[1], fade)
+			_finish_limbs(run, m, feet, pf, u, al, g)
 	if since_active(run) == 0:
 		light(to, SHOCK * g, colors[0])
 
@@ -313,3 +320,28 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 					LIMB * 0.09 * g * ArenaView.Y_SCALE, 2.0, colors[0], 0.7 * al)
 	elif m == &"points":
 		floor_ring(pf, 44.0 * g, Color(colors[0], 0.6 * al), 2.0)
+
+
+## The finisher of fists, palms and slaps: FIN_LIMBS limbs of staggered size drop onto spots round the prey's feet
+## line (never one giant limb over the bodies), each with a smack star, gone a few ticks after the active frames start.
+func _finish_limbs(run: Dictionary, m: StringName, feet: Vector2, pf: Vector2, u: float, al: float, g: float) -> void:
+	var colors: Array = run.colors
+	var a: ActionData = run.action
+	var gone := clampf(float(int(run.at) - a.startup) / FIN_FADE_TICKS, 0.0, 1.0)
+	var fade := al * (1.0 - gone)
+	if fade <= 0.01:
+		return
+	for n in FIN_LIMBS:
+		var side := float(n) / (FIN_LIMBS - 1) * 2.0 - 1.0
+		var spot := pf + Vector2(side * FIN_SPREAD * g, FIN_SINK * g + (noise(n, int(run.seed) + 41) - 0.5) * 2.0 * FIN_DEPTH * g)
+		var lu := clampf(u * (1.0 + FIN_STAGGER * (FIN_LIMBS - 1)) - n * FIN_STAGGER, 0.0, 1.0)
+		var at := chest(feet).lerp(spot, ease_out(lu)) - Vector2(0, FIN_DROP * g * (1.0 - lu) * (1.0 - lu))
+		var depth := 0.85 + 0.15 * (spot.y - pf.y) / maxf(FIN_DEPTH * g, 1.0)
+		var size := LIMB * FIN_SIZE * g * depth
+		var dir := (spot - at).normalized() if spot.distance_to(at) > 4.0 else Vector2.DOWN
+		if m == &"fists":
+			fist(at, size, dir, colors[0], fade)
+		else:
+			palm(at, size * 1.1, dir.rotated(-0.4 if n % 2 == 0 else 0.4), colors[n % 2], fade)
+		if lu >= 1.0:
+			spark(spot, SMACK * 1.5 * g, 6, colors[0], colors[1], fade, n * 0.7)
