@@ -315,11 +315,11 @@ def starweaver_helm():
     m += _collar(COSMOS_DARK, hz(-4.0), hz(5.0), (rx + 3.0, ry + 3.0), (rx + 6.5, ry + 5.0), rows=3, cols=10, trim=GOLD)
     for side in (-1, 1):
         m += tube([on_skull(side * 40, hz(6.5), 3.0), on_skull(side * 14, hz(7.8), 3.2)], [1.2, 1.2], 4, GOLD)
-    # The astrolabe: three thin crossed rings floating behind the head, with stars on them.
+    # The astrolabe: two thin rings (few plain shapes: three crossed ones read as a tangle) floating behind the head, with stars on them.
     cz = hz(8.0)
     rings = Mesh()
-    for tilt, turn, r in ((90, 0, 21.0), (90, 65, 21.0), (66, 0, 15.0)):
-        rg = loop(r, GOLD, n=18, thick=0.8, glow=True)
+    for tilt, turn, r in ((90, 0, 19.0), (62, 0, 13.0)):
+        rg = loop(r, GOLD, n=18, thick=1.0, glow=True)
         rg += dots([(r * math.cos(a), r * math.sin(a), 0) for a in (0.6, 2.7, 4.5)], 1.0, STAR)
         rings += rg.rot("x", tilt).rot("z", turn)
     m += rings.move(0, -12.0, cz + 4)
