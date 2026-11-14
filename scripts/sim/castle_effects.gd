@@ -75,3 +75,56 @@ static func fallen_percent(state: KingdomState, castle: CastleConfig) -> int:
 ## (`tree_percent`) added, never more than the config's cap.
 static func fallen_back_percent(state: KingdomState, castle: CastleConfig, tree_percent: int) -> int:
 	return mini(fallen_percent(state, castle) + tree_percent, castle.fallen_cap_percent)
+
+
+# --- The courtyard's buildings (section 4): the only way their perks reach the game. None touches the combat sim ---
+
+## Tenths of a percent (Vault: slots) the building gives now: its perk x the levels above 1.
+static func yard_perk(state: KingdomState, id: StringName, castle: CastleConfig) -> int:
+	return (state.yard_level(id) - 1) * castle.yard_perk_per_level(id)
+
+
+## Percent less the Forge takes off the gold an upgrade costs (the Chaos insurance).
+static func forge_percent(state: KingdomState, castle: CastleConfig) -> int:
+	return yard_perk(state, &"forge", castle) / 10
+
+
+## Bank slots the Vault adds to the shared Bank.
+static func vault_slots(state: KingdomState, castle: CastleConfig) -> int:
+	return yard_perk(state, &"vault", castle)
+
+
+## Tenths of a percent more XP for a character under level 30 (Training yard).
+static func training_tenths(state: KingdomState, castle: CastleConfig) -> int:
+	return yard_perk(state, &"training_yard", castle)
+
+
+## Percent more weapon mastery earned (School of arms).
+static func school_percent(state: KingdomState, castle: CastleConfig) -> int:
+	return yard_perk(state, &"school_of_arms", castle) / 10
+
+
+## Percent more Skill quest progress (Library).
+static func library_percent(state: KingdomState, castle: CastleConfig) -> int:
+	return yard_perk(state, &"library", castle) / 10
+
+
+## Percent off the Gambler's price (Dice table).
+static func dice_percent(state: KingdomState, castle: CastleConfig) -> int:
+	return yard_perk(state, &"dice_table", castle) / 10
+
+
+## The same by plain levels ({building id: level}), for a rule that holds only the levels (a device's cache, a server's
+## state): the perk of `id` in the units above.
+static func yard_perk_at(levels: Dictionary, id: StringName, castle: CastleConfig) -> int:
+	return (clampi(int(levels.get(str(id), 1)), 1, CastleConfig.MAX_YARD_LEVEL) - 1) * castle.yard_perk_per_level(id)
+
+
+## `base` lowered by a building's percent and a passive tree's added, never more than the config's cap off.
+static func less_total(base: int, building_percent: int, passive_percent: int, castle: CastleConfig) -> int:
+	return base * (100 - mini(building_percent + passive_percent, castle.perk_cap_percent)) / 100
+
+
+## `base` raised by a building's percent and a passive tree's added, never more than the config's cap.
+static func more_total(base: int, building_percent: int, passive_percent: int, castle: CastleConfig) -> int:
+	return base * (100 + mini(building_percent + passive_percent, castle.perk_cap_percent)) / 100

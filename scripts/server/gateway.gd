@@ -438,7 +438,7 @@ func _room_descent(room: Room, setup: Dictionary, ids: Array) -> void:
 			else DungeonReferee.new(state, setup, ids, players, func(id: int, text: String): room.link.tell(id, text), room.saves))
 	if not referee.valid:
 		return
-	if referee is DungeonReferee and room.kingdom:
+	if (referee is DungeonReferee or referee is WorldKeeper or referee is SurvivorKeeper) and room.kingdom:
 		referee.kingdom = room.code
 	room.referees.append(referee)
 	room.referee_of_run[int(setup.get("run", 0))] = referee
@@ -463,6 +463,8 @@ func _room_resumed(room: Room, run: int, kept: Dictionary) -> void:
 			else DungeonReferee.resumed(state, kept, func(id: int, text: String): room.link.tell(id, text), room.saves)
 	if not referee.valid:
 		return
+	if referee is SurvivorKeeper and room.kingdom:
+		referee.kingdom = room.code
 	room.referees.append(referee)
 	room.referee_of_run[run] = referee
 

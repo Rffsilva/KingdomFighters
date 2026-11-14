@@ -30,6 +30,8 @@ GROUPS = [
      ["sound-bible", "sound-audit", "create-sound", "sound-frames", "resound-pass", "sound-review"]),
     ("Armor and dungeons", "Wearable gear and procedurally generated maps.",
      ["create-armor", "create-dungeon"]),
+    ("Kingdom and castle", "How something the Kingdom builds or buys is added: buildings, the estate, courtyard levels, the Great Tree.",
+     ["create-castle-building"]),
     ("Project workflow", "Run by the coordinator or by every thread, not tied to one piece of content. add-anything is the checklist for whatever a thread adds.",
      ["add-anything", "todo-on-close", "todo-ready", "next-steps", "deploy-new-development", "tutorial-update",
       "pre-merge-check", "ui-shots", "data-sync", "docs-sync", "balance-pass", "gameplay-review", "thread-handoff", "skill-scout", "fable-orchestrator", "mac-testing", "steam-release", "performance-pass"]),

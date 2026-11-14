@@ -23,10 +23,10 @@ static func less(ranks: Dictionary, id: StringName, base: int) -> int:
 	return base * (100 - mini(percent(ranks, id), 50)) / 100
 
 
-## The perks a dungeon chest reads: {rare, jewel, gold} in percent. `deep` adds the Deep's pay as "deep_gold".
+## The perks a dungeon chest reads: {rare, jewel, gold, cart (Pack mule, the id is delver_potion's)} in percent. `deep` adds the Deep's pay as "deep_gold".
 static func dungeon_perks(ranks: Dictionary, deep := false) -> Dictionary:
 	var out := {"rare": percent(ranks, &"delver_rare"), "jewel": percent(ranks, &"delver_jewel"),
-		"gold": percent(ranks, &"delver_gold")}
+		"gold": percent(ranks, &"delver_gold"), "cart": percent(ranks, &"delver_potion")}
 	if deep:
 		out["gold"] = int(out.gold) + percent(ranks, &"delver_sand")
 	return out

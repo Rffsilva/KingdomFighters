@@ -18,7 +18,7 @@ passives = [
 {"id": "delver_rare", "branch": "delver", "name": "Keen eye", "per_rank": 3, "unit": "percent", "text": "Rare or better gear in chests"},
 {"id": "delver_jewel", "branch": "delver", "name": "Jewel hunter", "per_rank": 5, "unit": "percent", "text": "Jewel drop chance"},
 {"id": "delver_gold", "branch": "delver", "name": "Deep pockets", "per_rank": 5, "unit": "percent", "text": "Gold in chests"},
-{"id": "delver_potion", "branch": "delver", "name": "Haggler", "per_rank": 8, "unit": "percent", "text": "Potions cheaper"},
+{"id": "delver_potion", "branch": "delver", "name": "Pack mule", "per_rank": 4, "unit": "percent", "text": "Goods in dungeon carts"},
 {"id": "delver_sand", "branch": "delver", "name": "Sand scribe", "per_rank": 4, "unit": "percent", "text": "Deep gold pay"},
 {"id": "wanderer_camp", "branch": "wanderer", "name": "Camp raider", "per_rank": 5, "unit": "percent", "text": "Gold in camp chests"},
 {"id": "wanderer_renown", "branch": "wanderer", "name": "Herald", "per_rank": 5, "unit": "percent", "text": "Renown from field bosses and gods"},

@@ -349,6 +349,7 @@ func start(at := &"") -> void:
 	view.center_on(sim.fighters[0].pos)
 	touch.sim = sim
 	painter = CourtyardPainter.new(LAYOUT, STYLE, view)
+	_read_growth()
 	view.floor_drawer = painter.draw_ground
 	view.props = painter.props()
 	view.light_scene(CourtyardPainter.AMBIENT)
@@ -1161,6 +1162,16 @@ func _open_bank() -> void:
 	kingdom_bank.open(roster, CharactersScreen.courtyard_slot)
 
 
+## The courtyard buildings' and the castle's levels the painter grows the stops by: the device's Kingdom, or what the game
+## server last said Online.
+func _read_growth() -> void:
+	if painter == null:
+		return
+	var account := AccountStore.load_saved(account_path)
+	painter.yard_levels = KingdomDues.my_yard(account)
+	painter.castle_levels = RealmDesk.online_buildings.duplicate() if _bank_kingdom() != "" else account.realm.buildings.duplicate()
+
+
 ## On arrival: the Renown the character earned out in the world goes to its Kingdom (docs/design/kingdom.md), on the
 ## device or, in an Online Kingdom, to the server. One line says so.
 func _pay_kingdom_dues() -> void:
@@ -1173,7 +1184,10 @@ func _pay_kingdom_dues() -> void:
 		if look:
 			look.request({"op": "realm_get", "kingdom": code}, func(a: Dictionary):
 				if a.get("ok", false):
-					_remote_level = KingdomState.from_dict(a.get("realm", {})).level(KingdomDues.CONFIG)
+					var state := KingdomState.from_dict(a.get("realm", {}))
+					KingdomDues.note_online(state)
+					_read_growth()
+					_remote_level = state.level(KingdomDues.CONFIG)
 					_kingdom_tick = 0)
 		return
 	if code == "" and character.renown_owed <= 0:
@@ -1194,6 +1208,7 @@ func _pay_kingdom_dues() -> void:
 	KingdomDues.pay_remote(character, code, sync.request, func(paid: Dictionary):
 		_remote_level = int(paid.get("level", 0))
 		_kingdom_tick = 0
+		_read_growth()
 		roster.save()
 		var line := KingdomDues.line(paid)
 		if line != "":

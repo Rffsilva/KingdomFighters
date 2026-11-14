@@ -37,14 +37,15 @@ func free_slots(config: ChestConfig) -> int:
 	return maxi(config.armory_capacity - pieces.size(), 0)
 
 
-func kingdom_free_slots(config: ChestConfig) -> int:
-	return maxi(config.kingdom_capacity - kingdom.size(), 0)
+## `extra` is the Vault's added slots (CastleEffects.vault_slots).
+func kingdom_free_slots(config: ChestConfig, extra := 0) -> int:
+	return maxi(config.kingdom_capacity + extra - kingdom.size(), 0)
 
 
 ## Moves `piece` from the Armory to the Kingdom Bank. False when it isn't in
 ## the Armory or the Kingdom Bank is full.
-func move_to_kingdom(piece: LootItem, config: ChestConfig) -> bool:
-	if piece not in pieces or kingdom_free_slots(config) == 0:
+func move_to_kingdom(piece: LootItem, config: ChestConfig, extra := 0) -> bool:
+	if piece not in pieces or kingdom_free_slots(config, extra) == 0:
 		return false
 	pieces.erase(piece)
 	kingdom.append(piece)

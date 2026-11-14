@@ -122,7 +122,7 @@ static func combine_chests(device: Dictionary, account: Dictionary) -> Dictionar
 	var seen := {}
 	var left_out := 0
 	for key in ["pieces", "kingdom"]:
-		var room: int = (CHEST_CONFIG.kingdom_capacity if key == "kingdom"
+		var room: int = (CHEST_CONFIG.kingdom_capacity + CastleEffects.vault_slots(KingdomState.from_dict(out.get("realm", {})), YardPerks.CASTLE) if key == "kingdom"
 				else (CHEST_CONFIG.armory_capacity if CHEST_CONFIG.armory_capacity > 0 else 1 << 30))
 		var target: Array = out.get(key, [])
 		for e in device.get(key, []):

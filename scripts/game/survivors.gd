@@ -555,7 +555,7 @@ func finish(result: String) -> void:
 		chest_xp = XpRules.chest_xp(XP_CONFIG, run.top_level, run.top_level, character.level, 1) * RUN_CONFIG.xp_percent / 100
 	account.gold += PassiveEffects.more(KingdomDues.my_ranks(account), &"survivor_coins", sim.gold)
 	AccountStore.save(account, account_path)
-	levels_gained = character.gain_xp(xp_banked + chest_xp, rules, XP_CONFIG)
+	levels_gained = character.gain_xp(xp_banked + chest_xp, rules, XP_CONFIG, KingdomDues.xp_tenths(account))
 	xp_banked += chest_xp
 	character.bump_quest("survivors_runs")
 	# Quick study: a run may count for more on the Skill quests, decided by the run's seed.

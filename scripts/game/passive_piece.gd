@@ -8,7 +8,7 @@ const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const SIZE := Vector2(78, 78)
 ## The glyph each passive wears.
 const GLYPHS := {
-	"delver_rare": "star", "delver_jewel": "gem", "delver_gold": "coin", "delver_potion": "flask", "delver_sand": "hourglass",
+	"delver_rare": "star", "delver_jewel": "gem", "delver_gold": "coin", "delver_potion": "cart", "delver_sand": "hourglass",
 	"wanderer_camp": "tent", "wanderer_renown": "crown", "wanderer_unique": "sword", "wanderer_cart": "cart", "wanderer_boss_jewel": "gem",
 	"survivor_coins": "coin", "survivor_lump": "coin", "survivor_rarity": "star", "survivor_quest": "scroll", "survivor_chest": "clock",
 	"warlord_gold": "sword", "warlord_food": "loaf", "warlord_repair": "wall", "warlord_spoils": "cart", "warlord_fallen": "cross",

@@ -13,6 +13,10 @@ const LOCAL_MEMBER := "you"
 
 ## The passive tree ranks the game server last told this player Online ({passive id: rank}); KingdomDues.my_ranks.
 static var online_ranks: Dictionary = {}
+## The courtyard buildings' levels the game server last told this player Online ({building id: level}); KingdomDues.my_yard.
+static var online_yard: Dictionary = {}
+## The castle's building levels the same way ({building id: level}); the courtyard draws the Barracks and Walls from them.
+static var online_buildings: Dictionary = {}
 
 ## The server's Kingdom code, "" for the device's own.
 var kingdom_code := ""
@@ -289,6 +293,24 @@ func tree_recommend(done: Callable) -> void:
 	_ask({"op": "realm_tree_recommend"}, func(_a): done.call(0))
 
 
+# --- The courtyard's buildings (docs/design/castle-management.md, section 4) ---
+
+## The levels as last known: {building id: level} (a stop not listed is at 1).
+func yard() -> Dictionary:
+	return _kingdom().yard.duplicate()
+
+
+## Orders the next level of courtyard building `id` (admins); `done` gets the reason it failed ("" when it worked).
+func yard_build(id: StringName, done: Callable) -> void:
+	if not is_online():
+		var account := _load()
+		var why := account.realm.yard_build(LOCAL_MEMBER, id, _now(), KINGDOM, CASTLE)
+		_keep_solo(account)
+		done.call(why)
+		return
+	_ask({"op": "realm_yard_build", "building": str(id)}, func(a: Dictionary): done.call(_reason(a)))
+
+
 func _member_id() -> String:
 	return _member if is_online() else KingdomDues.LOCAL_MEMBER
 
@@ -334,7 +356,7 @@ func _ask(op: Dictionary, done: Callable) -> void:
 			_state = KingdomState.from_dict(a.realm)
 			_known = true
 			_member = str(a.get("member", _member))
-			online_ranks = _state.tree_ranks()
+			KingdomDues.note_online(_state)
 		done.call(a)
 	if request.is_valid():
 		request.call(op, take)

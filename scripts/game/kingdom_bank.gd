@@ -58,6 +58,7 @@ func member() -> String:
 
 func _take_realm(a: Dictionary) -> void:
 	shared_realm = KingdomState.from_dict(a.get("realm", {}))
+	KingdomDues.note_online(shared_realm)
 	shared_member = str(a.get("member", ""))
 
 
@@ -260,6 +261,10 @@ func help_topic_name() -> StringName:
 	return &"kingdom"
 
 
+func _yard_building() -> StringName:
+	return &"vault"
+
+
 func _title_text() -> String:
 	return "Kingdom Bank"
 
@@ -274,7 +279,7 @@ func _fill_tab() -> Button:
 	if tab == TREASURY_TAB:
 		return _fill_treasury()
 	_small(_list, ("Kingdom Bank, shared with your Kingdom: %d of %d pieces." if remote_kingdom != "" else
-		"Kingdom Bank: %d of %d pieces.") % [bank_pieces().size(), CHEST_CONFIG.kingdom_capacity]
+		"Kingdom Bank: %d of %d pieces.") % [bank_pieces().size(), CHEST_CONFIG.kingdom_capacity + CastleEffects.vault_slots(realm(), KingdomDues.CASTLE)]
 		+ ("" if _loaded else " Loading..."))
 	var first := _piece_grid(_list, bank_pieces(), func(piece): return "Take to the Armory  %s\n%s%s" % [
 		piece_title(piece), slot_text(piece), _damage_line(piece)], func(piece): to_account(piece))
@@ -307,7 +312,7 @@ func from_account(piece: LootItem) -> bool:
 	if remote_kingdom != "":
 		return _remote_move(piece, true)
 	var spot := _focus_spot()
-	if not account.move_to_kingdom(piece, CHEST_CONFIG):
+	if not account.move_to_kingdom(piece, CHEST_CONFIG, CastleEffects.vault_slots(realm(), KingdomDues.CASTLE)):
 		return _refused("The Kingdom Bank is full." if piece in account.pieces else "That piece isn't in the Armory.")
 	return _moved("%s was put in the Kingdom Bank." % piece_name(piece), spot)
 
