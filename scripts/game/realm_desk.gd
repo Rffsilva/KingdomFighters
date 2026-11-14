@@ -15,6 +15,8 @@ const LOCAL_MEMBER := "you"
 static var online_ranks: Dictionary = {}
 ## The courtyard buildings' levels the game server last told this player Online ({building id: level}); KingdomDues.my_yard.
 static var online_yard: Dictionary = {}
+## The castle's building levels the same way ({building id: level}); the courtyard draws the Barracks and Walls from them.
+static var online_buildings: Dictionary = {}
 
 ## The server's Kingdom code, "" for the device's own.
 var kingdom_code := ""
@@ -354,9 +356,7 @@ func _ask(op: Dictionary, done: Callable) -> void:
 			_state = KingdomState.from_dict(a.realm)
 			_known = true
 			_member = str(a.get("member", _member))
-			online_ranks = _state.tree_ranks()
-			online_yard = _state.yard.duplicate()
-			YardPerks.set_from(online_yard)
+			KingdomDues.note_online(_state)
 		done.call(a)
 	if request.is_valid():
 		request.call(op, take)

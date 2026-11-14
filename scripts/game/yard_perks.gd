@@ -9,11 +9,23 @@ extends RefCounted
 static var school_percent := 0
 static var library_percent := 0
 
+const CASTLE: CastleConfig = preload("res://data/kingdom/castle_config.tres")
+
+
+## Reads the levels from the Kingdom `account` is in: the game server's last word Online, else its own. Loads the screens'
+## scripts when it runs, so AccountStore does not depend on them at compile time.
+static func set_from_account(account: AccountChest) -> void:
+	var room = load("res://scripts/game/throne_room.gd")
+	if str(room.kingdom) != "":
+		set_from(load("res://scripts/game/realm_desk.gd").online_yard)
+	else:
+		set_from(account.realm.yard)
+
 
 ## Reads both from the levels `yard` ({building id: level}).
 static func set_from(yard: Dictionary) -> void:
-	school_percent = KingdomDues.perk(yard, &"school_of_arms") / 10
-	library_percent = KingdomDues.perk(yard, &"library") / 10
+	school_percent = CastleEffects.yard_perk_at(yard, &"school_of_arms", CASTLE) / 10
+	library_percent = CastleEffects.yard_perk_at(yard, &"library", CASTLE) / 10
 
 
 ## `n` raised by `percent`, the part short of a whole point carried in `flags[key]` (hundredths) for next time.

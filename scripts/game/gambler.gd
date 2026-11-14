@@ -194,6 +194,7 @@ func _fill(focus_slot: int) -> void:
 		child.queue_free()
 	_tiles.clear()
 	_header.show_character(sheet, account.gold)
+	_header.show_yard(&"dice_table", KingdomDues.my_yard(account))
 	var cost := price()
 	var short := account.gold < cost
 	_line("The dice pick a piece of your kind and level.")

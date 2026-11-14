@@ -17,6 +17,10 @@ func uses_bank() -> bool:
 	return false
 
 
+func _yard_building() -> StringName:
+	return &""
+
+
 func _take_realm(a: Dictionary) -> void:
 	super(a)
 	shared_admin = bool(a.get("admin", false))
@@ -121,6 +125,17 @@ func estate_build(plot: int, id: StringName) -> bool:
 			return "%s is ordered." % CASTLE.out_name(id))
 
 
+## Orders the next level of courtyard building `id` (a stop of the courtyard grown into a building).
+func yard_build(id: StringName) -> bool:
+	return _castle_op({"op": "realm_yard_build", "building": str(id)},
+		func(st: KingdomState) -> String: return st.yard_build(sheet.name if sheet != null else member(), id, int(clock.call()), KINGDOM, CASTLE),
+		&"castle_build_stone",
+		func(st: KingdomState) -> String:
+			if st.queued_levels("yard", id, -1) == 0:
+				return "%s is now level %d." % [CASTLE.yard_name(id), st.yard_level(id)]
+			return "%s is ordered." % CASTLE.yard_name(id))
+
+
 ## Clears estate plot `plot` (half its timber and stone come back).
 func estate_clear(plot: int) -> bool:
 	return _castle_op({"op": "realm_estate_clear", "plot": plot},
@@ -166,12 +181,12 @@ func steward(done := Callable()) -> void:
 
 func _steward_step(placed: int, done: Callable) -> void:
 	var best := CastleAdvice.best(realm(), CASTLE, KINGDOM)
-	if placed >= 12 or best.kind not in ["castle", "estate"]:
+	if placed >= 12 or best.kind not in ["castle", "estate", "yard"]:
 		if done.is_valid():
 			done.call(placed)
 		return
 	var id := StringName(str(best.id))
-	var ok := build(id) if best.kind == "castle" else estate_build(int(best.plot), id)
+	var ok := build(id) if best.kind == "castle" else (yard_build(id) if best.kind == "yard" else estate_build(int(best.plot), id))
 	if not ok:
 		if done.is_valid():
 			done.call(placed)

@@ -16,7 +16,7 @@ static func load_saved(save_path := "") -> AccountChest:
 	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if data is Dictionary:
 		from_dict(data, chest)
-	YardPerks.set_from(KingdomDues.my_yard(chest))
+	YardPerks.set_from_account(chest)
 	return chest
 
 

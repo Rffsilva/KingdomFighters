@@ -143,6 +143,8 @@ func _test_perks() -> void:
 	var full := forge.insurance_cost(chaos)
 	forge.forge_percent = 20
 	_check(forge.insurance_cost(chaos) == full * 80 / 100, "the Forge makes the insurance 20% cheaper")
+	# Pack mule (the old Haggler's id): 4% more goods in a dungeon chest's cart a rank.
+	_check(PassiveEffects.dungeon_perks({"delver_potion": 5}).cart == 20 and PassiveEffects.dungeon_perks({}).cart == 0, "Pack mule: +20% cart goods at rank 5")
 	# The Vault's slots.
 	var bank := AccountChest.new()
 	_check(bank.kingdom_free_slots(CHEST, 40) == CHEST.kingdom_capacity + 40, "the Vault adds Bank slots")

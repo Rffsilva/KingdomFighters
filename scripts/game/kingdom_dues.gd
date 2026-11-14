@@ -39,6 +39,14 @@ static func my_yard(account: AccountChest) -> Dictionary:
 	return account.realm.yard.duplicate() if account != null else {}
 
 
+## Keeps what the game server last said about the Kingdom's tree, courtyard buildings and castle, for the stops to read.
+static func note_online(state: KingdomState) -> void:
+	RealmDesk.online_ranks = state.tree_ranks()
+	RealmDesk.online_yard = state.yard.duplicate()
+	RealmDesk.online_buildings = state.buildings.duplicate()
+	YardPerks.set_from(RealmDesk.online_yard)
+
+
 ## The perk of courtyard building `id` in the units CastleEffects.yard_perk gives, for the levels `yard`.
 static func perk(yard: Dictionary, id: StringName) -> int:
 	return CastleEffects.yard_perk_at(yard, id, CASTLE)
@@ -61,6 +69,7 @@ static func pay_remote(sheet: CharacterSheet, code: String, request: Callable, d
 		var before := sheet.renown_owed
 		sheet.renown_owed = maxi(before - mini(owed, CONFIG.report_cap), 0)
 		var state := KingdomState.from_dict(a.get("realm", {}))
+		note_online(state)
 		var now := state.level(CONFIG)
 		var was := KingdomState.new()
 		was.renown = maxi(state.renown - mini(owed, CONFIG.report_cap), 0)

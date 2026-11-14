@@ -46,6 +46,7 @@ func open(character: CharacterSheet) -> void:
 	_panel.visible = true
 	SoundPlayer.window_opened()
 	_header.show_character(sheet)
+	_header.show_yard(&"school_of_arms", KingdomDues.my_yard(AccountStore.load_saved()))
 	_fill()
 	if _first:
 		_first.grab_focus()

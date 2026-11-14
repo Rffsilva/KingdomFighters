@@ -2263,6 +2263,13 @@ func _organic_props() -> Array[Dictionary]:
 		var depth: int = CourtyardLayout.DRESSING_FOOTPRINTS.get(kind, Vector2i(0, 0)).y / 2
 		out.append({"y": (spot.y + depth) * CombatSim.UNITS_PER_PX,
 			"draw": func(canvas): _draw_dressing(canvas, kind, Vector2(spot))})
+	# The stops that grew into buildings (castle management, section 4): their look by level, drawn beside them.
+	for id in GROWTH_STOPS:
+		if id == &"barracks" and not Marshal.available():
+			continue
+		var stop: Rect2i = layout.get(GROWTH_STOPS[id])
+		var ground := Rect2(stop)
+		out.append({"y": int(ground.end.y + 6.0) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_growth(canvas, id, ground)})
 	for bastion in layout.bastions:
 		out.append({"y": bastion.end.y * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_bastion(canvas, Rect2(bastion))})
 	out.append({"y": layout.open_world_gate.end.y * CombatSim.UNITS_PER_PX + 1, "draw": _draw_open_world_gate})
@@ -2484,3 +2491,83 @@ static func _ellipse_screen(c: Vector2, rx: float, ry: float, n := 16) -> Packed
 		var a := TAU * k / n
 		out.append(c + Vector2(cos(a) * rx, sin(a) * ry))
 	return out
+
+
+# --- The courtyard's buildings grow (castle management, section 4) ---
+
+## Which stop each building stands for (its CourtyardLayout rect): the six courtyard buildings, then the Barracks at the
+## Marshal's yard and the Walls and gate at the Gatekeeper's gate (their castle levels, three looks like the castle's).
+const GROWTH_STOPS := {&"forge": "blacksmith", &"vault": "kingdom_bank", &"training_yard": "trainer", &"school_of_arms": "weapon_master",
+	&"library": "book", &"dice_table": "gambler", &"barracks": "marshal", &"walls": "gatekeeper"}
+## The levels the painter draws, set by the courtyard: {courtyard building id: 1 to 5} and {castle building id: 0 to 10}.
+var yard_levels: Dictionary = {}
+var castle_levels: Dictionary = {}
+
+
+## The look (1 to 3) of growth stop `id`: a courtyard building's level 1-2, 3-4, 5; a castle building's CastleArt.stage_of.
+func growth_look(id: StringName) -> int:
+	if id == &"barracks" or id == &"walls":
+		return CastleArt.stage_of(int(castle_levels.get(str(id), 0)))
+	var level := int(yard_levels.get(str(id), 1))
+	return 1 if level <= 2 else (2 if level <= 4 else 3)
+
+
+## What a grown stop adds beside itself, from what the painter already draws: look 2 a stone plinth either side with a
+## banner on the right and a sign of the stop's trade on it; look 3 a second banner, a lamp and a gilded plinth. Colours
+## are the ArtStyle's.
+func _draw_growth(canvas: CanvasItem, id: StringName, r: Rect2) -> void:
+	var look := growth_look(id)
+	if look <= 1 or not _on_screen(canvas, at(r.get_center())):
+		return
+	var gap := 22.0
+	var plinths := [Rect2(r.position.x - gap - 30.0, r.end.y - 14.0, 30.0, 16.0), Rect2(r.end.x + gap, r.end.y - 14.0, 30.0, 16.0)]
+	for k in plinths.size():
+		var top: Color = style.grace.darkened(0.25) if look >= 3 else style.keep_light
+		_block(canvas, plinths[k], 10.0 if look == 2 else 14.0, top, style.keep_stone, 0.5)
+	var right_top := at(Vector2(plinths[1].get_center().x, plinths[1].position.y + 8.0)) - Vector2(0, 10.0 if look == 2 else 14.0)
+	_draw_trade_sign(canvas, id, right_top)
+	_draw_dressing(canvas, &"banner_pole", Vector2(plinths[1].end.x + 8.0, r.end.y))
+	if look >= 3:
+		_draw_dressing(canvas, &"banner_pole", Vector2(plinths[0].position.x - 8.0, r.end.y))
+		_draw_lamp(canvas, at(Vector2(plinths[0].get_center().x, r.end.y - 2.0)), int(r.position.x))
+		var left_top := at(Vector2(plinths[0].get_center().x, plinths[0].position.y + 8.0)) - Vector2(0, 14.0)
+		_draw_trade_sign(canvas, id, left_top)
+
+
+## A small sign of the stop's trade standing on a plinth at screen point `p`.
+func _draw_trade_sign(canvas: CanvasItem, id: StringName, p: Vector2) -> void:
+	match str(id):
+		"forge", "barracks":
+			# An anvil.
+			_poly(canvas, PackedVector2Array([p + Vector2(-9, 0), p + Vector2(-6, -6), p + Vector2(6, -6), p + Vector2(9, 0)]), style.iron.darkened(0.2), 1.2)
+			_poly(canvas, PackedVector2Array([p + Vector2(-13, -6), p + Vector2(-13, -10), p + Vector2(9, -10), p + Vector2(12, -6)]), style.iron.lightened(0.1), 1.2)
+		"vault":
+			# Coin stacks.
+			for k in 3:
+				for j in 2 + k % 2:
+					canvas.draw_circle(p + Vector2(-8.0 + k * 8.0, -3.0 - j * 4.0), 4.0, style.grace)
+					canvas.draw_arc(p + Vector2(-8.0 + k * 8.0, -3.0 - j * 4.0), 4.0, 0.0, TAU, 10, style.ink, 1.0)
+		"training_yard":
+			# A target.
+			canvas.draw_line(p, p + Vector2(0, -12), style.wood_dark, 3.0)
+			canvas.draw_circle(p + Vector2(0, -17), 8.0, style.bone)
+			canvas.draw_circle(p + Vector2(0, -17), 5.0, style.banner)
+			canvas.draw_circle(p + Vector2(0, -17), 2.0, style.bone)
+		"school_of_arms", "walls":
+			# Crossed blades.
+			canvas.draw_line(p + Vector2(-8, 0), p + Vector2(8, -18), style.bone, 2.5)
+			canvas.draw_line(p + Vector2(8, 0), p + Vector2(-8, -18), style.bone, 2.5)
+			canvas.draw_line(p + Vector2(-10, -4), p + Vector2(-4, -6), style.grace, 2.5)
+			canvas.draw_line(p + Vector2(10, -4), p + Vector2(4, -6), style.grace, 2.5)
+		"library":
+			# A stack of books.
+			for k in 3:
+				var w := 20.0 - k * 3.0
+				_poly(canvas, _rect(Rect2(p + Vector2(-w / 2.0, -5.0 * (k + 1)), Vector2(w, 5.0))), [style.banner, style.wood, style.parry_magic][k], 1.0)
+		"dice_table":
+			# Two dice.
+			for k in 2:
+				var d := p + Vector2(-8.0 + k * 14.0, -2.0 - k * 2.0)
+				_poly(canvas, _rect(Rect2(d + Vector2(-6, -12), Vector2(12, 12))), style.bone, 1.2)
+				canvas.draw_circle(d + Vector2(-2, -8), 1.3, style.ink)
+				canvas.draw_circle(d + Vector2(2, -4), 1.3, style.ink)

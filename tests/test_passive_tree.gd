@@ -58,7 +58,7 @@ func _test_config() -> void:
 	for b in T.branch_ids():
 		_check(T.passives_of(b).size() == 5, "%s has five passives" % b)
 	_check(T.above(&"delver_rare") == &"" and T.above(&"delver_jewel") == &"delver_rare", "a passive needs the one above")
-	_check(T.per_rank(&"delver_potion") == 8 and T.per_rank(&"survivor_chest") == 20, "per-rank numbers come from the data")
+	_check(T.per_rank(&"delver_potion") == 4 and T.per_rank(&"survivor_chest") == 20, "per-rank numbers come from the data")
 	var style: ArtStyle = load("res://art/style/kingdom.tres")
 	for b in T.branches:
 		_check(style.get(str(b.color)) is Color, "branch %s takes its colour from ArtStyle" % b.id)

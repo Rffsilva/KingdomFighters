@@ -58,6 +58,7 @@ func member() -> String:
 
 func _take_realm(a: Dictionary) -> void:
 	shared_realm = KingdomState.from_dict(a.get("realm", {}))
+	KingdomDues.note_online(shared_realm)
 	shared_member = str(a.get("member", ""))
 
 
@@ -258,6 +259,10 @@ func _error_text(a: Dictionary) -> String:
 
 func help_topic_name() -> StringName:
 	return &"kingdom"
+
+
+func _yard_building() -> StringName:
+	return &"vault"
 
 
 func _title_text() -> String:

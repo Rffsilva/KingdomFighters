@@ -23,7 +23,7 @@ PASSIVES = [
     ("delver_rare", "delver", "Keen eye", 3, "percent", "Rare or better gear in chests"),
     ("delver_jewel", "delver", "Jewel hunter", 5, "percent", "Jewel drop chance"),
     ("delver_gold", "delver", "Deep pockets", 5, "percent", "Gold in chests"),
-    ("delver_potion", "delver", "Haggler", 8, "percent", "Potions cheaper"),
+    ("delver_potion", "delver", "Pack mule", 4, "percent", "Goods in dungeon carts"),   # the id stays: a save may hold it
     ("delver_sand", "delver", "Sand scribe", 4, "percent", "Deep gold pay"),
     ("wanderer_camp", "wanderer", "Camp raider", 5, "percent", "Gold in camp chests"),
     ("wanderer_renown", "wanderer", "Herald", 5, "percent", "Renown from field bosses and gods"),

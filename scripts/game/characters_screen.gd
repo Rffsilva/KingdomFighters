@@ -1059,6 +1059,7 @@ func _start_page(page: Page, title: String) -> void:
 	if page in [Page.TRAINER, Page.COMBAT, Page.STATS, Page.WEAPONS, Page.ARMOR, Page.SKILLS, Page.DONE]:
 		shown = _draft if _draft != null else (roster.slots[_slot] if roster and _slot >= 0 and _slot < roster.slots.size() else null)
 	_header.show_character(shown)
+	_header.show_yard(&"training_yard" if page == Page.TRAINER else &"", KingdomDues.my_yard(AccountStore.load_saved()) if page == Page.TRAINER else {})
 	_side.visible = false
 	_size_box(BOX_SIZE)
 	if _scroll:

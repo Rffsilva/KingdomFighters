@@ -126,6 +126,9 @@ func _ready() -> void:
 	add_child(layer)
 	throne_menu = _make_menu(ThroneMenu.new(), layer)
 	table_menu = _make_menu(CastleTable.new(), layer)
+	table_menu.open_map = func():
+		table_menu.close()
+		use_spot(&"map")
 	roll_menu = _make_menu(RollMenu.new(), layer)
 	tree_menu = _make_menu(GreatTree.new(), layer)
 	map_menu = _make_menu(RealmMap.new(), layer)

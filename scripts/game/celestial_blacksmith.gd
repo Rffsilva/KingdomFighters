@@ -53,6 +53,10 @@ func help_topic_name() -> StringName:
 	return &"gear_levels"
 
 
+func _yard_building() -> StringName:
+	return &"forge"
+
+
 func _title_text() -> String:
 	return "Celestial Blacksmith"
 
