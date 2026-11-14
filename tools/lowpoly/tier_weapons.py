@@ -969,17 +969,40 @@ def crooked_branch():
     return m
 
 
+AMBER = "#ffb02e"
+BONE_WHITE = "#f6f0dc"
+BERRY = "#d02438"
+WARDEN_WOOD = "#3a2a26"
+WARDEN_WOOD_LIGHT = "#54403a"
+
+
+def _berries(points, r=2.0):
+    m = Mesh()
+    for p in points:
+        m += sphere(p, r, 5, 2, BERRY)
+    return m
+
+
 def thornwarden_cudgel():
-    """A stone-grey root club crowned with antlers, thorns along its head."""
-    m = swap(thornroot_cudgel(), {BARK: ELDER_BARK, BONE: THORN, MOSS: "#54565c", LEAF: "#7a7c80"})
+    """Dark root wood crowned with antlers: pale bone thorns, red berries and an amber sap core glowing in its head."""
+    m = shaft(1, -26, 2.8, WARDEN_WOOD, r1=3.6)
+    head = column([(-20, 4.4, 3.8), (-34, 8.0, 7.0), (-50, 11.5, 9.5), (-60, 9.5, 8.0), (-64, 3.0, 3.0)], 7, WARDEN_WOOD)
+    m += head.jitter(1.0, 21)
+    m += tube([(-3, 6.4, -30), (4, 8.6, -38), (-4, 9.6, -46), (4, 9.2, -54), (-2, 6.8, -60)], [1.3] * 5, 4, WARDEN_WOOD_LIGHT)
+    # amber sap core in the head
+    m += sphere((0, 8.6, -45), (4.4, 3.0, 6.0), 6, 3, AMBER, glow=True)
+    m += tube([(0, 9.0, -50), (0.5, 9.2, -56), (0, 8.0, -62)], [1.8, 1.4, 0], 4, AMBER, glow=True)
     for k in range(8):
-        a = k * 2.0 + 1.0
-        z = -32 - k * 3.6
-        m += cone((math.cos(a) * 7, math.sin(a) * 6, z), (math.cos(a) * 12, math.sin(a) * 9, z + 1), 1.2, 3, THORN)
+        a = k * 2.2 + 0.4
+        z = -30 - k * 3.8
+        r = 7.5 + k * 0.3
+        m += cone((math.cos(a) * r * 0.8, math.sin(a) * r * 0.6, z), (math.cos(a) * (r + 7.5), math.sin(a) * (r + 6), z - 2),
+                  2.0, 3, BONE_WHITE)
     for side in (-1, 1):
         m += tube([(side * 3, 0, -60), (side * 9, 0, -64), (side * 14, 0, -62), (side * 17, 0, -56)],
-                  [1.8, 1.5, 1.2, 0.4], 4, THORN)
-        m += cone((side * 12, 0, -64), (side * 14, 0, -70), 1.1, 3, THORN)
+                  [2.2, 1.9, 1.4, 0.4], 4, BONE_WHITE)
+        m += cone((side * 12, 0, -64), (side * 14, 0, -71), 1.4, 3, BONE_WHITE)
+    m += _berries([(-7, 5.5, -26), (-9.5, 4.0, -28), (7.5, 5, -27), (-5, 6.5, -24)], 2.1)
     return m
 
 
@@ -1009,15 +1032,21 @@ def sharpened_branch():
 
 
 def thornwarden_spear():
-    """A thorn-studded spear whose head is forked like antlers."""
+    """A dark thorn spear: bone-white thorns, red berries and an amber sap core in a forked antler head."""
     L = 108
-    m = swap(elderthorn_spear(), {MOSS: "#54565c", LEAF: THORN, BARK: ELDER_BARK})
-    for z in (-12, -36, -62):
-        m += cone((-2.0, 0.6, z), (-6.0, 1.0, z - 3), 1.2, 3, THORN)
+    m = shaft(1, -L + 24, 2.5, WARDEN_WOOD).jitter(0.3, 5)
+    m += tube([(0, 0, -4), (3.0, 1.0, -20), (-2.8, 1.2, -38), (3.0, 0.8, -56), (-2.6, 1.2, -72), (2.0, 1.0, -84)],
+              [1.3] * 6, 4, WARDEN_WOOD_LIGHT)
+    for z, sg in ((-14, -1), (-34, 1), (-54, -1), (-74, 1)):
+        m += cone((sg * 2.4, 0.6, z), (sg * 9.5, 1.0, z - 3), 2.0, 3, BONE_WHITE)
+    m += _berries([(3.4, 2.4, -22), (5.4, 1.6, -25), (-3.4, 2.4, -44), (-5.4, 1.6, -47), (3.4, 2.4, -64)], 2.0)
     for side in (-1, 1):
         m += tube([(side * 2, 0, -L + 34), (side * 8, 0, -L + 26), (side * 11, 0, -L + 14), (side * 9, 0, -L + 5)],
-                  [1.8, 1.6, 1.3, 0.4], 4, THORN)
-        m += cone((side * 9.5, 0, -L + 24), (side * 13, 0, -L + 28), 1.0, 3, THORN)
+                  [2.2, 1.9, 1.5, 0.4], 4, BONE_WHITE)
+        m += cone((side * 9.5, 0, -L + 24), (side * 14, 0, -L + 29), 1.5, 3, BONE_WHITE)
+    m += blade([(0, -L + 26), (5.0, -L + 16), (1.5, -L + 9), (4.0, -L + 6), (0, -L), (-4.0, -L + 7), (-1.5, -L + 10),
+                (-5.0, -L + 16)], 3.0, BONE_WHITE)
+    m += blade([(0, -L + 22), (1.6, -L + 16), (0, -L + 8), (-1.6, -L + 16)], 3.6, AMBER, inset=0.0, glow=True)
     return m
 
 

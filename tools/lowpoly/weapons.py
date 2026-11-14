@@ -107,19 +107,36 @@ def club():
     return m
 
 
+LIVING = "#8a6238"
+LIVING_DARK = "#5e4226"
+LEAF_BRIGHT = "#5fd03a"
+LEAF_LIGHT = "#9cec52"
+THORN_PALE = "#efe2b4"
+
+
+def _leaf(base, tip, w, color, sq=0.35, bend=(0, 0, 0)):
+    """A bold leaf: a flat spindle from base to tip, `w` wide at its middle."""
+    mid = tuple((base[i] + tip[i]) / 2 + bend[i] for i in range(3))
+    return tube([base, mid, tip], [0.4, w, 0], 4, color, squash=sq)
+
+
 def thornroot_cudgel():
-    m = shaft(1, -26, 2.8, BARK_DARK, r1=3.6)
-    head = column([(-20, 4.4, 3.8), (-34, 8.0, 7.0), (-50, 11.5, 9.5), (-60, 9.5, 8.0), (-64, 3.0, 3.0)], 7, BARK)
+    """Living wood: a warm bark head wound with a green vine, bright leaves sprouting from it, big pale thorns."""
+    m = shaft(1, -26, 2.8, LIVING_DARK, r1=3.6)
+    head = column([(-20, 4.4, 3.8), (-34, 8.0, 7.0), (-50, 11.5, 9.5), (-60, 9.5, 8.0), (-64, 3.0, 3.0)], 7, LIVING)
     m += head.jitter(1.0, 21)
-    m += sphere((-3, 6.0, -48), (6.5, 4.0, 6.0), 6, 3, MOSS).jitter(0.6, 2)
-    m += sphere((5, 5.5, -54), (4.5, 3.4, 4.5), 5, 3, LEAF).jitter(0.5, 4)
-    for k in range(9):
-        a = k * 2.4
-        z = -30 - k * 3.4
-        r = 7 + k * 0.4
-        m += cone((math.cos(a) * r * 0.8, math.sin(a) * r * 0.6, z), (math.cos(a) * (r + 4), math.sin(a) * (r + 3), z - 1),
-                  1.2, 3, BONE)
-    m += tube([(0, 3.2, -2), (3, 2.5, -10), (-3, 2.8, -18), (2, 3.5, -24)], [0.8] * 4, 4, MOSS)
+    m += tube([(-3, 6.4, -30), (4, 8.6, -38), (-4, 9.6, -46), (4, 9.2, -54), (-2, 6.8, -60)], [1.3] * 5, 4, MOSS)
+    # leaves sprouting from the neck and the head's side
+    for (bx, bz, tx, tz, w, col) in ((-3, -22, -11, -28, 3.4, LEAF_BRIGHT), (3, -22, 11, -30, 3.4, LEAF_LIGHT),
+                                      (0, -22, -4, -12, 3.0, LEAF_LIGHT), (-6, -40, -12, -50, 3.6, LEAF_BRIGHT),
+                                      (6, -46, 12, -56, 3.2, LEAF_BRIGHT)):
+        m += _leaf((bx, 4.0, bz), (tx, 7.0, tz), w, col, sq=0.45, bend=(0, 2.0, 0))
+    for k in range(7):
+        a = k * 2.5
+        z = -32 - k * 4.0
+        r = 7.5 + k * 0.4
+        m += cone((math.cos(a) * r * 0.8, math.sin(a) * r * 0.6, z), (math.cos(a) * (r + 5.5), math.sin(a) * (r + 4), z - 2),
+                  2.0, 3, THORN_PALE)
     return m
 
 
@@ -131,12 +148,18 @@ def spear(length=108):
 
 
 def elderthorn_spear():
+    """A living-wood spear: a bright vine round the shaft, big green leaves, pale thorns, a bone blade in a leaf collar."""
     L = 108
-    m = shaft(1, -L + 24, 2.3, BARK).jitter(0.3, 5)
-    m += tube([(0, 0, -4), (2.4, 0.8, -20), (-2.2, 1.0, -38), (2.4, 0.6, -56), (-2.0, 1.0, -72), (1.6, 0.8, -84)],
-              [0.8] * 6, 4, MOSS)
-    for z in (-24, -50, -78):
-        m += cone((2.2, 0.6, z), (6.0, 1.0, z - 3), 1.6, 3, LEAF)
+    m = shaft(1, -L + 24, 2.5, LIVING).jitter(0.3, 5)
+    m += tube([(0, 0, -4), (3.0, 1.0, -20), (-2.8, 1.2, -38), (3.0, 0.8, -56), (-2.6, 1.2, -72), (2.0, 1.0, -84)],
+              [1.4] * 6, 4, MOSS)
+    for k, z in enumerate((-18, -38, -58, -78)):
+        sg = 1 if k % 2 == 0 else -1
+        m += _leaf((sg * 2.0, 0.8, z), (sg * 10.5, 1.6, z - 8), 3.2, LEAF_BRIGHT if k % 2 == 0 else LEAF_LIGHT, sq=0.5)
+    for z, sg in ((-28, -1), (-48, 1), (-68, -1)):
+        m += cone((sg * 2.4, 0.6, z), (sg * 9.0, 1.0, z - 3), 1.9, 3, THORN_PALE)
+    for sg in (-1, 1):
+        m += _leaf((sg * 1.5, 0.5, -L + 28), (sg * 10.5, 1.0, -L + 20), 3.0, LEAF_BRIGHT, sq=0.5)
     m += blade([(0, -L + 26), (5.0, -L + 16), (1.5, -L + 9), (4.0, -L + 6), (0, -L), (-4.0, -L + 7), (-1.5, -L + 10),
                 (-5.0, -L + 16)], 3.0, BONE)
     return m
