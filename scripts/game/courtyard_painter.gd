@@ -1079,6 +1079,17 @@ const YARD_WALL_HEIGHT := 128.0
 const YARD_LABELS := {&"online": "ONLINE STAGING", &"arena": "SURVIVE STAGING", &"duel_pit": "DUEL PIT STAGING",
 	&"dungeon": "STAGING AREA"}
 const SIGN_FONT := 24
+## The throne room's door (a taller block, a wider arched doorway with its light) and its hanging sign: its post's offset from
+## the door's left edge and ground line, the post's height, the board's drop under the arm, its size and font (px).
+const THRONE_DOOR_HEIGHT := 56.0
+const THRONE_DOOR_INSET := 6.0
+const THRONE_OPENING := 46.0
+const THRONE_DOOR_LIGHT := 90.0
+const THRONE_SIGN_POST := Vector2(-30, 6)
+const THRONE_SIGN_POST_HEIGHT := 78.0
+const THRONE_SIGN_DROP := 14.0
+const THRONE_SIGN_SIZE := Vector2(172, 34)
+const THRONE_SIGN_FONT := 16
 ## How much of a gate's height its cast shadow takes.
 const GATE_CAST_SHARE := 0.6
 ## How tall the gate pilasters' pointed caps are, px.
@@ -1163,7 +1174,7 @@ func _draw_pennant(canvas: CanvasItem, top: Vector2, color: Color) -> void:
 
 ## The sign: a wide board with a trim, an icon on the left and the name in
 ## big letters (it stays readable on a phone). It lights up with the door.
-func _draw_door_sign(canvas: CanvasItem, center: Vector2, look: Dictionary, lit: bool, size := SIGN_SIZE) -> void:
+func _draw_door_sign(canvas: CanvasItem, center: Vector2, look: Dictionary, lit: bool, size := SIGN_SIZE, font := SIGN_FONT) -> void:
 	var board := Rect2(center - size / 2.0, size)
 	_textured(canvas, _rect(board), "prop_wood_top", look.board)
 	var trim: Color = style.grace if lit else look.trim
@@ -1171,7 +1182,7 @@ func _draw_door_sign(canvas: CanvasItem, center: Vector2, look: Dictionary, lit:
 	for corner in [board.position, Vector2(board.end.x, board.position.y), board.end, Vector2(board.position.x, board.end.y)]:
 		canvas.draw_circle(corner + (board.get_center() - corner).normalized() * 5.0, 2.0, trim)
 	_draw_door_icon(canvas, Vector2(board.position.x + 22, center.y), look.icon, trim)
-	_centered(canvas, Vector2(center.x + 14, center.y + 8), look.label, SIGN_FONT, style.bone if not lit else style.grace_pale)
+	_centered(canvas, Vector2(center.x + 14, center.y + font / 3), look.label, font, style.bone if not lit else style.grace_pale)
 
 
 ## The sign's icon, in a few strokes: crossed swords, two fists, a skull or a globe.
@@ -1199,6 +1210,10 @@ func _draw_door_icon(canvas: CanvasItem, c: Vector2, kind: StringName, color: Co
 			canvas.draw_colored_polygon(PackedVector2Array([c + Vector2(-2, 9), c + Vector2(7, -11), c + Vector2(14, 9)]), color)
 			canvas.draw_polyline(PackedVector2Array([c + Vector2(-2, 12), c + Vector2(2, 6), c + Vector2(-1, 1), c + Vector2(3, -3)]),
 				style.ink, 2.0)
+		&"crown":
+			canvas.draw_colored_polygon(PackedVector2Array([c + Vector2(-10, 8), c + Vector2(-11, -6), c + Vector2(-5, 0), c + Vector2(0, -9),
+				c + Vector2(5, 0), c + Vector2(11, -6), c + Vector2(10, 8)]), color)
+			canvas.draw_line(c + Vector2(-10, 5), c + Vector2(10, 5), style.ink, 1.5)
 		&"globe":
 			canvas.draw_arc(c, 11.0, 0.0, TAU, 20, color, 2.5)
 			canvas.draw_line(c + Vector2(-11, 0), c + Vector2(11, 0), color, 2.0)
@@ -1696,13 +1711,47 @@ static func _pips(face: int) -> Array[Vector2]:
 ## stands at it. PLACEHOLDER (the castle's art pass replaces it).
 func _draw_throne_door(canvas: CanvasItem) -> void:
 	var r := Rect2(layout.throne_door)
-	_block(canvas, r, 44.0, style.keep_stone, style.keep_stone.lightened(0.1))
-	var a := at(Vector2(r.position.x + 12.0, r.end.y))
-	var b := at(Vector2(r.end.x - 12.0, r.end.y))
-	canvas.draw_rect(Rect2(a + Vector2(0, -34), Vector2(b.x - a.x, 34)), style.ink)
-	canvas.draw_rect(Rect2(at(Vector2(r.get_center().x - 6.0, r.end.y)) + Vector2(0, -60), Vector2(12, 22)), style.banner)
-	if highlight == &"throne":
-		canvas.draw_rect(Rect2(a + Vector2(-14, -48), Vector2(b.x - a.x + 28, 48)), style.grace, false, 2.5)
+	var lit := highlight == &"throne"
+	_block(canvas, r, THRONE_DOOR_HEIGHT, style.keep_stone, style.keep_stone.lightened(0.1))
+	# The doorway: taller and wider than the block's face used to hold, arched, with a warm light inside that spills a little
+	# onto the step, and a torch each side. The interact rect is the layout's, untouched.
+	var a := at(Vector2(r.position.x + THRONE_DOOR_INSET, r.end.y))
+	var b := at(Vector2(r.end.x - THRONE_DOOR_INSET, r.end.y))
+	var w := b.x - a.x
+	var arch := PackedVector2Array([a, a + Vector2(0, -THRONE_OPENING + w * 0.25), a + Vector2(w * 0.25, -THRONE_OPENING),
+		a + Vector2(w * 0.75, -THRONE_OPENING), b + Vector2(0, -THRONE_OPENING + w * 0.25), b])
+	_poly(canvas, arch, style.ink, 2.0)
+	var mid := (a + b) / 2.0
+	var glow := style.grace_pale if lit else style.grace
+	canvas.draw_colored_polygon(PackedVector2Array([a + Vector2(5, -2), a + Vector2(5, -THRONE_OPENING * 0.55), mid + Vector2(0, -THRONE_OPENING + 6),
+		b + Vector2(-5, -THRONE_OPENING * 0.55), b + Vector2(-5, -2)]), Color(glow, 0.55 if lit else 0.38))
+	canvas.draw_circle(mid + Vector2(0, 6), w * 0.7, Color(style.grace, 0.10))
+	view.note_light(canvas, mid + Vector2(0, -8), THRONE_DOOR_LIGHT, style.grace)
+	canvas.draw_rect(Rect2(mid + Vector2(-w * 0.62, 1), Vector2(w * 1.24, 4)), style.keep_light)
+	for side in [-1.0, 1.0]:
+		_draw_torch(canvas, mid + Vector2(side * (w / 2.0 + 14.0), -THRONE_OPENING * 0.62), int(r.position.x) + int(side), style.grace)
+	if lit:
+		canvas.draw_rect(Rect2(a + Vector2(-14, -THRONE_OPENING - 12), Vector2(w + 28, THRONE_OPENING + 12)), style.grace, false, 2.5)
+	_draw_throne_sign(canvas, r, lit)
+
+
+## The throne room's hanging sign: a post beside the door with an arm and the board on two chains, a crown and "THRONE ROOM",
+## the way the gates' signs read. It hangs to the left, clear of the Duel Pit's sign above and the CLOSED board over the door.
+func _draw_throne_sign(canvas: CanvasItem, r: Rect2, lit: bool) -> void:
+	var foot := at(Vector2(r.position.x + THRONE_SIGN_POST.x, r.end.y + THRONE_SIGN_POST.y))
+	var top := foot + Vector2(0, -THRONE_SIGN_POST_HEIGHT)
+	var arm_end := top + Vector2(-THRONE_SIGN_SIZE.x - 16.0, 0)
+	if not _in_view(canvas, Rect2(arm_end, Vector2(THRONE_SIGN_SIZE.x + 40.0, THRONE_SIGN_POST_HEIGHT + 20.0)), 0.0):
+		return
+	Depth.cast(canvas, style, foot, POST_SHADOW_HALF_WIDTH, THRONE_SIGN_POST_HEIGHT, POST_SHADOW_STRENGTH)
+	_beam(canvas, foot, top, style.wood, 5.0, "prop_wood_face")
+	_beam(canvas, top, arm_end, style.wood, 4.0, "prop_wood_face")
+	canvas.draw_line(top + Vector2(0, 20), top + Vector2(-20, 0), style.iron, 3.0)
+	var board_center := top + Vector2(-8.0 - THRONE_SIGN_SIZE.x / 2.0, THRONE_SIGN_DROP + THRONE_SIGN_SIZE.y / 2.0)
+	for x in [board_center.x - THRONE_SIGN_SIZE.x / 2.0 + 10.0, board_center.x + THRONE_SIGN_SIZE.x / 2.0 - 10.0]:
+		canvas.draw_line(Vector2(x, top.y), Vector2(x, top.y + THRONE_SIGN_DROP), style.iron, 2.0)
+	var look := {"board": style.banner.darkened(0.45), "trim": style.grace, "icon": &"crown", "label": "THRONE ROOM"}
+	_draw_door_sign(canvas, board_center, look, lit, THRONE_SIGN_SIZE, THRONE_SIGN_FONT)
 
 
 ## The Marshal (Battles, 2026-11-12): an old campaigner, bare headed and grey, in a crimson war coat, behind his map
