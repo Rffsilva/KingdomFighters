@@ -25,6 +25,9 @@ const FIRE_TONGUES := 5
 const HALOS := 2
 ## The lotus's bolt width, the cross's spin per tick.
 const BOLT_WIDTH := 12.0
+## The cross's forecast: a ghost column and cross rising over the warning, its share of the full height and its alpha.
+const FORECAST_HEIGHT := 0.8
+const FORECAST_ALPHA := 0.45
 const CROSS_TURN := 0.03
 
 ## Per Special: form.
@@ -84,6 +87,15 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 	for s in ground_strikes(run):
 		var age := int(s.age)
 		var live := _live(s)
+		if age < 0 and form == &"cross":
+			var wp := float(s.warn)
+			var wfoot: Vector2 = s.foot
+			var wr: float = maxf(float(s.r), 18.0)
+			if wp > 0.0:
+				stand(wfoot, func():
+					column(wfoot, COLUMN_HEIGHT * FORECAST_HEIGHT, wr * WIDTH_SHARE * 0.6, colors, al * FORECAST_ALPHA * wp, wp)
+					cross(wfoot - Vector2(0, COLUMN_HEIGHT * FORECAST_HEIGHT + 22.0), 30.0 * wp, colors, al * FORECAST_ALPHA * wp, tick() * CROSS_TURN))
+			continue
 		if age < 0 or live <= 0.0:
 			continue
 		var foot: Vector2 = s.foot
