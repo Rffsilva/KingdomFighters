@@ -63,6 +63,7 @@ const PILASTER_HEIGHT := 96.0
 const MERLON_GAP := 1.0
 const OUTLINE := 2.0
 const ArenaView := preload("res://scripts/game/arena_view.gd")
+const Outside := preload("res://scripts/game/courtyard_outside.gd")
 
 var layout: CourtyardLayout
 var style: ArtStyle
@@ -279,6 +280,8 @@ func draw_ground(canvas: CanvasItem) -> void:
 	# Turf over the whole castle with its paved squares, worn paths and earth yards; the keep's hall and forecourt are
 	# flagstones (`_draw_keep_apron`).
 	_draw_bailey(canvas, Rect2(left, top, right - left, hh - top))
+	# The land past the wall, the moat and the road (a castle on land, not a square of stone).
+	Outside.draw_land(self, canvas)
 	# The pen: packed earth, scuffed.
 	var pen := Rect2(layout.pen.grow(layout.fence_thickness))
 	_earth(canvas, pen, style.dirt)
@@ -293,11 +296,6 @@ func draw_ground(canvas: CanvasItem) -> void:
 	_draw_stairs(canvas, Rect2(layout.stairs_upper()))
 	_draw_stairs(canvas, Rect2(layout.stairs_lower()))
 	_draw_hall_shafts(canvas)
-	# Mist at the castle's sides and front.
-	var edge := [at(Vector2(left, top)), at(Vector2(left, hh)), at(Vector2(right, hh)), at(Vector2(right, top)),
-		at(Vector2(left, top))]
-	for k in 4:
-		canvas.draw_polyline(PackedVector2Array(edge), Color(style.void_color, 0.35), 40.0 - k * 9.0)
 
 
 ## A flight of wide steps through an inner wall (`rect`): flat art, pale treads.
@@ -682,8 +680,6 @@ func props() -> Array[Dictionary]:
 		out.append({"y": int(mark.y - 40) * CombatSim.UNITS_PER_PX,
 			"draw": func(canvas): _draw_duel_mark(canvas, mark, k)})
 	out.append({"y": layout.stands.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_stands})
-	out.append({"y": layout.east_wall().end.y * CombatSim.UNITS_PER_PX, "draw": _draw_east_wall})
-	out.append({"y": (layout.bounds.end.y + CURTAIN_THICKNESS) * CombatSim.UNITS_PER_PX, "draw": _draw_south_wall})
 	# Each handler stands behind a lectern, so is drawn first.
 	for id in CourtyardLayout.YARD_IDS:
 		var lectern := layout.lectern_of(id)
@@ -912,7 +908,7 @@ func _draw_tower(canvas: CanvasItem, foot: Vector2, width: float, height: float,
 	var peak := Vector2(foot.x, eave_y - 8.0 - ROOF_HEIGHT)
 	var left := Vector2(body.position.x - ov, eave_y - 8.0)
 	var right := Vector2(body.end.x + ov, eave_y - 8.0)
-	var roof := style.banner.darkened(0.25)
+	var roof := style.roof_tile
 	_poly(canvas, PackedVector2Array([left, peak, Vector2(foot.x, eave_y - 8.0)]), roof.lightened(0.15))
 	_poly(canvas, PackedVector2Array([Vector2(foot.x, eave_y - 8.0), peak, right]), roof.darkened(0.15))
 	# Pennant.
@@ -2379,7 +2375,7 @@ func _castle_props() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var u := CombatSim.UNITS_PER_PX
 	# The castle's north wall (the hall's back wall), the keep's sides and low front, its corner towers.
-	var north := Rect2(layout.north_wall())
+	var north := Rect2(layout.keep.position.x, layout.bounds.position.y, layout.keep.size.x, layout.keep.position.y - layout.bounds.position.y)
 	out.append({"y": north.end.y * u, "draw": func(c): _block(c, north, HALL_WALL_HEIGHT, style.keep_light, style.keep_stone, 1.75)})
 	for side in layout.keep_sides():
 		var r := Rect2(side)
@@ -2397,12 +2393,8 @@ func _castle_props() -> Array[Dictionary]:
 	for wall in layout.ward_walls():
 		var r := Rect2(wall)
 		out.append({"y": r.end.y * u, "draw": func(c): _block(c, r, WARD_WALL_HEIGHT, style.keep_light, style.keep_stone, 1.25)})
-	# The outline's stepped cuts.
-	for cut in layout.outline_cuts():
-		var r := Rect2(cut)
-		if r.size.x <= 0.0 or r.size.y <= 0.0:
-			continue
-		out.append({"y": r.end.y * u, "draw": func(c): _block(c, r, CURTAIN_HEIGHT, style.keep_light, style.keep_stone, 1.5)})
+	# The curtain wall on the outline's stepped cuts, its towers and the land past it.
+	out.append_array(Outside.props(self))
 	# The buildings: the Herald's tower, the sally port, the Descent, the barracks, the Tavern and the Clock tower.
 	var herald := Rect2(layout.herald_tower)
 	out.append({"y": herald.end.y * u, "draw": func(c):

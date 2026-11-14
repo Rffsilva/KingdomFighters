@@ -191,6 +191,12 @@ extends Resource
 @export var hay := Color("b89a52")
 ## The keep's banners.
 @export var banner := Color("8c2a2e")
+## The three roof colors of the castle (courtyard look pass 2026-11-14): red tile for the keep and the towers, slate for
+## the stone buildings, thatch for the timber ones; and the moat's lighter edge and ripples.
+@export var roof_tile := Color("6e2226")
+@export var roof_slate := Color("4d5563")
+@export var roof_thatch := Color("a88c4a")
+@export var water_light := Color("3c607e")
 
 @export_group("Realm map")
 ## The painted realm map (2026-11-13): the parchment, its shaded edge and ink lines, and each land's tint by its

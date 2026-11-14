@@ -34,6 +34,8 @@ const FACET_MIN_SIDES := 5
 const FACET_MAX_SIDES := 9
 ## Mist around the ground, in screen pixels.
 const FLOOR_MARGIN := 40.0
+## How much ground the floor draws past the area's edge (the castle shows its moat and the land past it).
+var floor_margin := FLOOR_MARGIN
 const FACET_RING_SIDES := 10.0
 ## Big rings: about one side per this many pixels of radius, at most this many sides.
 const FACET_RING_SPAN := 5.0
@@ -675,7 +677,7 @@ func _floor_rect() -> Rect2:
 	if bounds.size != Vector2i.ZERO:
 		area = Rect2(bounds)
 	var world := Rect2(ARENA_CENTER + Vector2(area.position.x, area.position.y * Y_SCALE),
-		Vector2(area.size.x, area.size.y * Y_SCALE)).grow(FLOOR_MARGIN)
+		Vector2(area.size.x, area.size.y * Y_SCALE)).grow(floor_margin)
 	return rect.merge(world)
 
 

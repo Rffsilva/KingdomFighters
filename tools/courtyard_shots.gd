@@ -88,8 +88,8 @@ func _process(_delta: float) -> bool:
 		_scene.view._floor_key = []
 		_hide_ui()
 		var floor_rect: Rect2 = view._floor_rect()
-		floor_rect.position.y -= 260.0
-		floor_rect.size.y += 300.0
+		floor_rect.position.y -= 0.0
+		floor_rect.size.y += 40.0
 		# The east wall and its towers stand past the ground.
 		floor_rect = floor_rect.grow_individual(20.0, 0.0, 80.0, 0.0)
 		_origin = floor_rect.position
