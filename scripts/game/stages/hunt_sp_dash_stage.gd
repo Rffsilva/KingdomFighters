@@ -47,6 +47,9 @@ const FAN_NEAR := 50.0
 const FAN_FAR := 140.0
 const FAN_FLY := 12.0
 const X_W := 22.0
+const SWIRL_R := 96.0
+const SWIRL_W := 9.0
+const SWIRL_TURN := 0.22
 const PUFF_RADIUS := 44.0
 const FOOT_EVERY := 6
 const WHEEL_RADIUS := 70.0
@@ -119,6 +122,12 @@ func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) ->
 				light_pool(from, PUFF_RADIUS * 1.6, Color(colors[0], 1.0), 0.8 * al)
 	if int(run.hit_tick) >= 0 and kind_of == &"tempest":
 		var prey := to_screen(run.hit_pos)
+		var swirl_age := float(v.sim.tick - int(run.hit_tick))
+		var swirl_fade := 1.0 - clampf(swirl_age / (HIT_TICKS * 1.2), 0.0, 1.0)
+		light_pool(prey, SWIRL_R * 1.6, Color(colors[0], 1.0), al * swirl_fade)
+		for n in 4:
+			var a0 := swirl_age * SWIRL_TURN + n * TAU / 4.0
+			floor_arc(prey, SWIRL_R * (0.5 + 0.17 * n), a0, a0 + 3.2, Color(lit_tone(Color(colors[n % 2], 1.0)), 0.95 * al * swirl_fade), SWIRL_W, 4.0)
 		for n in 3:
 			var ang := PI * (0.15 + 0.3 * n)
 			var dv := ground(Vector2.ZERO, Vector2.from_angle(ang)) * ZIG * 1.6
