@@ -31,9 +31,9 @@ const CROSSBOW := 100.0
 const FANG_LENGTH := 170.0
 const FANG_CLOSE := 5
 const FANG_DROP := 70.0
-const FANG_CURL := 34.0
-const FANG_STEPS := 8
-const FANG_WIDTH := 56.0
+## The tooth's girth against its old profile, and its bite flash (times the flash radius).
+const FANG_GIRTH := 1.5
+const FANG_FLASH := 0.8
 ## Hunter's Verdict: tally strokes, their height, the gap; the boot's size.
 const TALLY := 5
 const TALLY_HEIGHT := 90.0
@@ -176,42 +176,18 @@ func _fangs(run: Dictionary, live: Array, colors: Array, al: float) -> void:
 func _fang(prey: Vector2, root: Vector2, s: float, shut: float, colors: Array, al: float) -> void:
 	var drop := ease_in(shut) * FANG_DROP
 	var r := root + Vector2(s * 16.0 * (1.0 - shut), drop)
-	var tip := r + Vector2(-s * FANG_CURL, FANG_LENGTH)
-	var left := PackedVector2Array()
-	var right := PackedVector2Array()
-	for k in FANG_STEPS + 1:
-		var u := float(k) / FANG_STEPS
-		var mid := r.lerp(tip, u) + Vector2(-s * FANG_CURL * 0.9 * sin(u * PI * 0.5) * u, 0.0)
-		var w := FANG_WIDTH * (1.0 - u) * 0.5
-		left.append(mid + Vector2(-w, 0.0))
-		right.append(mid + Vector2(w, 0.0))
+	var tip := r + Vector2(-s * 14.0, FANG_LENGTH)
+	# The tooth is a lathe-turned cone, pale bone, so it reads as one fang at any size.
+	var profile := []
+	for q in FANG_PROFILE:
+		profile.append(Vector2(q[0] * FANG_GIRTH, q[1] * FANG_LENGTH))
 	drop_shadow(Vector2(tip.x, prey.y), OVER_HEAD - drop, 18.0, al)
-	var bone := Color(style().bone.lerp(Color(colors[0], 1.0), 0.1), al)
-	var lit_poly := PackedVector2Array()
-	var shade_poly := PackedVector2Array()
-	for k in left.size():
-		lit_poly.append(left[k])
-		shade_poly.append(right[left.size() - 1 - k])
-	var spine := PackedVector2Array()
-	for k in left.size():
-		spine.append((left[k] + right[k]) * 0.5)
-	var half_l := PackedVector2Array(left)
-	var spine_rev := PackedVector2Array(spine)
-	spine_rev.reverse()
-	half_l.append_array(spine_rev)
-	var half_r := PackedVector2Array(spine)
-	var right_rev := PackedVector2Array(right)
-	right_rev.reverse()
-	half_r.append_array(right_rev)
-	var lit_left := s > 0.0
-	inked_thick(half_l, lit_tone(bone) if lit_left else shade_tone(bone), 2.5)
-	inked_thick(half_r, shade_tone(bone) if lit_left else lit_tone(bone), 2.5)
-	v.draw_line(r + Vector2(0, 4), tip, Color(colors[0], al * 0.9), 4.0)
-	solid_ball(r, FANG_WIDTH * 0.45, Color(colors[1], al), 1.0)
+	solid_lathe(tip, profile, Color(style().bone.lerp(Color(colors[0], 1.0), 0.1), al), 1.0, Vector2(s * 0.12, 0.0), 0.0, false, true)
+	v.draw_line(r + Vector2(0, 6), tip, Color(colors[0], al * 0.8), 5.0)
 	if shut >= 1.0:
 		solid_ring(prey, 66.0, 9.0, Color(colors[0], 1.0), al)
 		floor_pit(Vector2(tip.x, prey.y), 9.0, 6.0, 4.0, Color(colors[1], 1.0).darkened(0.5), al)
-		impact(prey - Vector2(0, 26.0), prey, FLASH_R * 1.3, colors, al, 0.3, int(s))
+		impact(prey - Vector2(0, 26.0), prey, FLASH_R * FANG_FLASH, colors, al * 0.7, 0.3, int(s))
 
 
 

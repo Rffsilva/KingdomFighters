@@ -35,6 +35,9 @@ const X_ARM := 120.0
 const X_TICKS := 18.0
 const GHOST_H := 100.0
 const SMOKE_PUFFS := 6
+## Vanishing Assault: the afterimage's opacity and the slash lines' half length where the hunter vanished.
+const VANISH_GHOST := 0.55
+const VANISH_SLASH := 90.0
 ## Hidden Blade Barrage: thrusts drawn at once, how far out they start, their length.
 const THRUSTS := 12
 const THRUST_FROM := 120.0
@@ -57,6 +60,10 @@ const SEAL_TILT := 0.7
 const SCROLL_THICK := 16.0
 const SCROLL_D := 150.0
 const SEAL_H := 26.0
+## Final Contract: ticks the scroll takes to fade after the cut, the stamped seal's size and its plate's opacity.
+const SCROLL_FADE := 8.0
+const STAMP_SIZE := 1.9
+const STAMP_PLATE := 0.5
 
 
 func after_ticks() -> int:
@@ -184,9 +191,13 @@ func draw_air(run: Dictionary, al: float) -> void:
 			for s in run.smoke:
 				var u := clampf(float(v.sim.tick - int(s[2])) / 24.0, 0.0, 1.0)
 				if u < 1.0:
-					# The hunter's dark shape fades into the smoke where it vanished.
-					figure(s[1], GHOST_H, Color(style().void_color.lerp(Color(colors[1], 1.0), 0.2), 0.95 * (1.0 - u) * al), Color(lit_tone(Color(colors[0], 1.0)), (1.0 - u) * al), 0.0)
-					_smoke(s[1], SMOKE * (0.6 + 0.6 * u), colors, al * (1.0 - u), int(s[2]))
+					# The hunter's dark shape fades where it vanished, three slash lines tearing through the spot.
+					figure(s[1], GHOST_H, Color(style().void_color.lerp(Color(colors[1], 1.0), 0.2), VANISH_GHOST * (1.0 - u) * al), Color(lit_tone(Color(colors[0], 1.0)), (1.0 - u) * al), 0.0)
+					var hc: Vector2 = (s[1] as Vector2) - Vector2(0, GHOST_H * 0.5)
+					for q in 3:
+						var sd := Vector2.from_angle(-0.5 + 0.5 * float(q) + 0.2 * noise(q, int(s[2])))
+						var reach := VANISH_SLASH * (0.6 + 0.4 * minf(1.0, u * 4.0))
+						band_line(hc - sd * reach, hc + sd * reach, Color(lit_tone(Color(colors[1], 1.0)), 0.9 * (1.0 - u) * al), 6.0, 0.0, 0.0)
 		&"barrage":
 			if part(run) == 0 and not ended(run) and since >= -2:
 				for n in count(THRUSTS):
@@ -237,7 +248,7 @@ func _contract(run: Dictionary, prey: Vector2, colors: Array, al: float, since: 
 	var a: ActionData = run.action
 	var home := to_screen(run.origin) + Vector2(-SCROLL_SIDE * 0.6, SCROLL_FOOT * 0.5)
 	var unroll := ease_out(float(int(run.at) + 1) / a.startup) if not ended(run) else 1.0
-	var scroll_al := al * (1.0 - clampf(float(since) / 24.0, 0.0, 1.0)) if since >= 0 or ended(run) else al
+	var scroll_al := al * (1.0 - clampf(float(since) / SCROLL_FADE, 0.0, 1.0)) if since >= 0 or ended(run) else al
 	if ended(run):
 		scroll_al = 0.0
 	if scroll_al > 0.01:
@@ -274,10 +285,10 @@ func _contract(run: Dictionary, prey: Vector2, colors: Array, al: float, since: 
 			bold_blade(tip - d * 120.0, tip + d * 40.0, 24.0, colors, al * fade)
 		if u >= 1.0 or ended(run):
 			var press := ease_out(clampf((age - 6.0) / 6.0, 0.0, 1.0))
-			_seal(pf + Vector2(0, 4), SEAL * 2.4 * (0.7 + 0.3 * press), colors, al * fade * press, true)
+			_seal(pf + Vector2(0, 4), SEAL * STAMP_SIZE * (0.7 + 0.3 * press), colors, al * fade * press, true)
 			solid_ring(pf, 92.0, 11.0, Color(lit_tone(Color(colors[1], 1.0)), 1.0), al * fade * press)
 			light_pool(pf, 130.0, Color(colors[0], 1.0), al * fade)
-			impact(c, pf, FLASH_R * 1.6, colors, al, clampf((age - 8.0) / 24.0, 0.0, 1.0), 2)
+			impact(c, pf, FLASH_R * 1.1, colors, al, clampf((age - 8.0) / 24.0, 0.0, 1.0), 2)
 
 
 func _seal(c: Vector2, r: float, colors: Array, al: float, on_floor := false) -> void:
@@ -286,8 +297,8 @@ func _seal(c: Vector2, r: float, colors: Array, al: float, on_floor := false) ->
 	var x := r * 0.35
 	if on_floor:
 		var k := ArenaView.Y_SCALE
-		floor_plate(c, r * 1.1, r * 1.1 * k, 9.0, Color(colors[1], 1.0), al)
-		floor_plate(c, r, r * k, 9.0, Color(colors[0], 1.0), al)
+		floor_plate(c, r * 1.1, r * 1.1 * k, 6.0, Color(colors[1], 1.0), al * STAMP_PLATE)
+		floor_plate(c, r, r * k, 6.0, Color(colors[0], 1.0), al * STAMP_PLATE)
 		for sg in [-1.0, 1.0]:
 			floor_crack(PackedVector2Array([c + Vector2(-x * 1.4, -x * 1.4 * k * sg), c + Vector2(x * 1.4, x * 1.4 * k * sg)]), 9.0, MARK_DEPTH * 2.0, Color(style().ink, 1.0), al, 0.2)
 		return
