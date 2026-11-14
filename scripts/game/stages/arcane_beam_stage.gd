@@ -48,6 +48,9 @@ const LAST_GROWTH := 1.4
 const RING_DEPTH := 4.0
 const RING_POINTS := 28
 const TABLET := 30.0
+## Verses: how much of the stream's colour the tablets take (brighter than dark stone), the glow round each roller.
+const VERSE_TABLET_TINT := 0.5
+const VERSE_GLOW := 0.12
 ## The prism's width (share of its height) and the roller's width.
 const PRISM_WIDE := 0.9
 const ROLLER_W := 18.0
@@ -272,7 +275,8 @@ func _verses(run: Dictionary, al: float) -> void:
 		var y := -SCROLL * 0.35 + SCROLL * 0.17 * n
 		v.draw_line(c + span * -w * 0.38 + Vector2(0, y), c + span * w * (0.38 - 0.2 * noise(n, 131)) + Vector2(0, y), Color(colors[0], al), 2.0)
 	for side: float in [-1.0, 1.0]:
-		solid_post(c + span * side * w * 0.5 + Vector2(0, SCROLL * 0.6), SCROLL * 1.2, ROLLER_W, Color(colors[0], 1.0), al)
+		facet(c + span * side * w * 0.5, SCROLL * 0.5, Color(colors[1], VERSE_GLOW * al))
+		solid_post(c + span * side * w * 0.5 + Vector2(0, SCROLL * 0.6), SCROLL * 1.2, ROLLER_W, Color(colors[1].lerp(colors[0], 0.3), 1.0), al)
 	if at < a.startup:
 		return
 	# The stream of verses: glyphs running off the scroll down the line to the shot's head.
@@ -285,7 +289,7 @@ func _verses(run: Dictionary, al: float) -> void:
 		var u := fmod(float(k) / STREAM_GLYPHS + tick() * 0.03, 1.0)
 		var wob := sin(tick() * 0.3 + k) * _width(run) * 0.25
 		var p := c + run_span * u + run_span.normalized().orthogonal() * wob
-		solid_box(p + Vector2(0, TABLET * 0.7), TABLET, TABLET * 0.5, TABLET * 1.4, style().stone_dark.lerp(colors[0], 0.35), al * fade, tick() * 0.1 + k)
+		solid_box(p + Vector2(0, TABLET * 0.7), TABLET, TABLET * 0.5, TABLET * 1.4, style().stone_light.lerp(colors[0], VERSE_TABLET_TINT), al * fade, tick() * 0.1 + k)
 		glyph(p, TABLET * 0.8, k + tick() / 20, colors[1], al * fade)
 
 
