@@ -1,12 +1,12 @@
 # The castle, step 1 (built 2026-11-12, numbers Proposed)
 
-Ricardo, 2026-11-12, "Go with your answers". Spec: project files `specs/castle-step-1.md`. The Kingdom's seat: a throne room behind the keep's door, three goods that grow in real time, eight buildings built at once, and sworn fighters who lead the side lanes of a siege. All numbers are Proposed and live in `data/kingdom/castle_config.tres` (`CastleConfig`, made by `tools/gen_castle_config.py`); nothing here is needed to reach level 30.
+Ricardo, 2026-11-12, "Go with your answers". Spec: project files `specs/castle-step-1.md`. The Kingdom's seat: a throne room behind the keep's door, three goods that grow in real time, eight buildings, and sworn fighters who lead the side lanes of a siege. All numbers are Proposed and live in `data/kingdom/castle_config.tres` (`CastleConfig`, made by `tools/gen_castle_config.py`); nothing here is needed to reach level 30.
 
 ## What is built
 - **The throne room** (`throne_room.gd`, `ThroneRoomLayout`, `data/kingdom/throne_room.tres`): the door on the keep's steps, open from level 10 with the Marshal (a CLOSED board before). The hall's own sim walks the character; three stations, Interact opens one, the door leaves. The Steward (NPC cast) looks up when you come near. Look: the sample sheet's 1A, tall west windows throw light shafts and braziers answer, one long banner (1C). The light and the banner are two constants in `ThroneRoomPainter` (`LIGHT` `window` or `dusk`, `BANNER` `long` or `pair`); the choice is Proposed until Ricardo picks.
 - **Three stations**: the **throne** (`throne_menu.gd`: name, level, Renown, treasury and ledger, the reward to claim, who may do what), the **castle table** (`castle_table.gd`: the castle model, a piece for each building with its look by level, cost as icons, Build) and the **roll of fighters** (`roll_menu.gd`: swear in, the oath seal on a sworn fighter). All three stand on `castle_menu.gd`, which stands on the Kingdom Bank's menu.
 - **Goods**: Food, Timber, Stone, the Kingdom's, shown as icons with numbers (`GoodIcons`). Farm, Lumber camp and Quarry make them by the hour, also while away, up to the Storehouse; every chest brings a cart home by the monsters' level (`RunLoot`, `KingdomDues`).
-- **Buildings**: Keep, Farm, Lumber camp, Quarry, Storehouse, Barracks, Walls and gate, Watchtower, ten levels each, three looks (levels 1-3, 4-7, 8-10) and a plot of stakes and string. Building is instant; buildings make no gold; the Keep caps the others and the Kingdom's level caps the Keep. `CastleEffects` is the one interface `BattleConfig` reads.
+- **Buildings**: Keep, Farm, Lumber camp, Quarry, Storehouse, Barracks, Walls and gate, Watchtower, ten levels each, three looks (levels 1-3, 4-7, 8-10) and a plot of stakes and string. Levels 1 to 3 build at once and the rest take time in the crew's queue (castle management, [castle-management.md](castle-management.md)); buildings make no gold; the Keep caps the others and the Kingdom's level caps the Keep. `CastleEffects` is the one interface `BattleConfig` reads.
 - **Hiring costs food** as well as gold, once, no upkeep.
 - **Who may do what**: every member gives and hires, admins build; a solo Kingdom's member is its admin.
 - **Sworn fighters**: 2 per member, level 10 or more, not locked; they lead the side lanes in a siege (AI, real gear and Skills).
@@ -26,7 +26,8 @@ Ricardo, 2026-11-12, "Go with your answers". Spec: project files `specs/castle-s
 
 ## Not built
 - Online lanes (Battles on three lanes with others): not built.
-- More buildings (forge, chapel, market, tavern), trading between Kingdoms, attacking other castles, a world map, roles beyond admin and member, build queues.
+- Castle management: the queue, Ages and the estate are built (2026-11-14); courtyard buildings are designed, not built: [castle-management.md](castle-management.md).
+- More buildings (chapel, tavern), trading between Kingdoms, attacking other castles, a world map, roles beyond admin and member.
 
 ## Pace (measured 2026-11-12, Proposed)
 `tools/castle_sim.gd` plays the rules day by day (one login a day, every building raised to the Keep's level before the next Keep level; gold and the Kingdom's level taken as never short). Solo at one hour a day: Keep 5 on day 10, Keep 10 on day 101. Four members at one hour each: days 4 and 57. A Kingdom that only collects once a day: days 21 and 141. The whole castle costs about 192000 gold and Keep 10 needs Kingdom level 22, which are the longer brakes. Storage is a day of production or enough room for the next level's dearest price, whichever is more. The knobs are at the top of `tools/gen_castle_config.py`.

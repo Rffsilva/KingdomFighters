@@ -22,6 +22,8 @@ const TRUNK_H := 170.0
 const TRUNK_W := 46.0
 const TREE_BEHIND := 34.0
 const CANOPY := 9
+## The whole tree is drawn at this share so its crown stays inside the screen with a margin.
+const TREE_SCALE := 0.5
 const CLUMP := 46.0
 const LEAVES := 14
 ## Spikes: rings of them, spikes a ring, height and width (px).
@@ -99,8 +101,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var t := since_end(run)
 				for k in count(LEAVES):
 					var u := fmod(float(t) / 90.0 + noise(k, 3), 1.0)
-					var start := feet + Vector2((noise(k, int(run.seed)) - 0.5) * 300.0 * g, -TRUNK_H * g)
-					var p := start + Vector2(sin(u * 8.0 + k) * 20.0, TRUNK_H * g * u)
+					var start := feet + Vector2((noise(k, int(run.seed)) - 0.5) * 300.0 * g * TREE_SCALE, -TRUNK_H * g * TREE_SCALE)
+					var p := start + Vector2(sin(u * 8.0 + k) * 20.0, TRUNK_H * g * TREE_SCALE * u)
 					drop_shadow(Vector2(p.x, feet.y), maxf(feet.y - p.y, 1.0), 9.0, al * (1.0 - u) * 0.6)
 					plate(p, LEAF_PTS, 11.0, colors[0], al * (1.0 - u), u * 6.0 + k, plate_tilt(u * 10.0 + k))
 		&"bloom":
@@ -150,12 +152,12 @@ func _roots(run: Dictionary, feet: Vector2, al: float, grow: float) -> void:
 
 func _tree(run: Dictionary, feet: Vector2, al: float) -> void:
 	var colors: Array = run.colors
-	var g := grand(run)
+	var g := grand(run) * TREE_SCALE
 	var since := _since(run)
 	if since < 0:
 		return
 	var rise := ease_out(clampf(float(since + 1) / 8.0, 0.0, 1.0))
-	var foot := feet - Vector2(0, TREE_BEHIND)
+	var foot := feet - Vector2(0, TREE_BEHIND * TREE_SCALE)
 	var h := TRUNK_H * g * rise
 	var w := TRUNK_W * g
 	shadow(foot, w * 1.2, al)

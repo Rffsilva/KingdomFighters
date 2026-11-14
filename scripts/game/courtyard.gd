@@ -1204,19 +1204,19 @@ func _pay_kingdom_dues() -> void:
 ## On arrival: the goods the runs' chests carried (RunLoot's entries) go to the Kingdom's stores, on the device or, in
 ## an Online Kingdom, to the server (`realm_cart`). What does not fit the Storehouse is lost, never held back.
 func _pay_goods_cart() -> void:
-	var cart := KingdomDues.cart_of(_loot_queue)
+	var cart := KingdomDues.cart_of(_loot_queue, KingdomDues.my_ranks(AccountStore.load_saved(account_path)))
 	if cart.is_empty():
 		return
 	SoundPlayer.sfx(&"castle_goods")
 	var code := _bank_kingdom()
 	if code == "":
 		var account := AccountStore.load_saved(account_path)
-		KingdomDues.pay_cart_local(account, cart, int(Time.get_unix_time_from_system()))
+		KingdomDues.pay_cart_local(account, cart, int(Time.get_unix_time_from_system()), KingdomDues.depth_of(_loot_queue))
 		AccountStore.save(account, account_path)
 		return
 	var sync := VaultSync.service()
 	if sync != null:
-		KingdomDues.pay_cart_remote(cart, code, sync.request, func(_stored): pass)
+		KingdomDues.pay_cart_remote(cart, code, sync.request, func(_stored): pass, KingdomDues.depth_of(_loot_queue))
 
 
 ## The Kingdom's level for the chip beside the XP bar: the device's, or the one the server last told us.

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Screenshots of the siege's screens (Battles step 1, B6 and the final art B4). Needs a display (not --headless):
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/battle_shots.gd -- <mode> out.png [race=orc] [attack=<territory>] [ticks=N] [gate=40] [at=x,y] [walls=N] [tower=N]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/battle_shots.gd -- <mode> out.png [race=orc] [attack=<territory>] [outpost=<fort 0-5>] [territory=<id>] [ticks=N] [gate=40] [at=x,y] [walls=N] [tower=N]
 ## Modes:
 ##   marshal   the Marshal's page over the courtyard's dark
 ##   stop      the Marshal at his stop in the courtyard (his map table, banner and horn), the character at it
@@ -12,6 +12,8 @@ extends SceneTree
 ##   wheel     the order wheel open over the character, Push lit
 ##   summary   wins a siege and shoots the courtyard with the loot summary on it
 
+## outpost=<fort>: the defence of a territory (docs/design/battles.md, Defending a territory) at that Fort level, on
+## `territory` (6, a barrowfields farm) against `race` raiders; with `mid` the camera is on the gate mid raid.
 const Battle := preload("res://scripts/game/battle.gd")
 const Courtyard := preload("res://scripts/game/courtyard.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
@@ -91,6 +93,12 @@ func _initialize() -> void:
 			if _args.has("race"):
 				BattleSetup.defender["race"] = str(_args.race)
 			BattleSetup.threat = int(BattleSetup.defender.get("threat", 1))
+		if _args.has("outpost"):
+			var kit := {"territory": int(_args.get("territory", "6")), "threat": 3, "race": str(_args.get("race", "orc")), "level": 14,
+				"soldiers": 24, "fort": int(_args.outpost), "garrison": 6, "governor": ""}
+			BattleSetup.outpost = kit
+			BattleSetup.threat = 3
+			BattleSetup.race = StringName(kit.race)
 		_scene = load("res://scenes/battle.tscn").instantiate()
 		get_root().add_child(_scene)
 	else:

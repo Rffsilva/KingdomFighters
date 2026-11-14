@@ -15,9 +15,13 @@ const FADE_TICKS := 30
 ## Host: the floor wheel's spokes, how high the angels fly, their size.
 const HOST_SPOKES := 12
 const FLY_HEIGHT := 70.0
-const ANGEL_SIZE := 52.0
+const ANGEL_SIZE := 34.0
+## Host: the glow (share of full), and how faint an angel in front of the caster is (they must not hide it).
+const HOST_DIM := 0.7
+const HOST_FRONT_DIM := 0.35
+const HOST_FLY := 56.0
 ## At most this many angels are drawn round the ring, however many orbiters the sim has.
-const ANGELS_MAX := 6
+const ANGELS_MAX := 5
 ## An angel's wing span (share of its size).
 const ANGEL_WING := 1.2
 ## Halos: their size, height, and the trail's length (radians).
@@ -95,7 +99,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 		if form == &"halos":
 			drop_shadow(at, HALO_HEIGHT, 30.0, al * on)
 		else:
-			drop_shadow(at, FLY_HEIGHT, 16.0, al * on)
+			drop_shadow(at, HOST_FLY, 16.0, al * on)
 		if form == &"halos":
 			var ang := (at - c).angle()
 			var rr := Vector2((at - c).x, (at - c).y / ArenaView.Y_SCALE).length()
@@ -129,7 +133,9 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	for p in _shown(run):
 		var at := to_screen((p as ProjectileState).pos)
 		if form == &"host":
-			_angel(at - Vector2(0, FLY_HEIGHT + 4.0 * sin(tick() * 0.2 + k)), colors, al * on, k, screen_dir(int(run.facing)))
+			var front := at.y > feet_of(run).y + 6.0
+			_angel(at - Vector2(0, HOST_FLY + 4.0 * sin(tick() * 0.2 + k)), colors,
+				al * on * HOST_DIM * (HOST_FRONT_DIM / HOST_DIM if front else 1.0), k, screen_dir(int(run.facing)))
 		else:
 			var spin := tick() * 0.25 + k
 			var hc := at - Vector2(0, HALO_HEIGHT)
@@ -149,7 +155,7 @@ func _angel(c: Vector2, colors: Array, al: float, k: int, dir: Vector2) -> void:
 	for side in [-1.0, 1.0]:
 		wing(c - Vector2(0, s * 0.4), side, s * ANGEL_WING, 1.0, beat, wing_colors, al, 3, dir)
 	var foot := c + Vector2(0, s * 0.5)
-	drop_shadow(foot + Vector2(0, FLY_HEIGHT), FLY_HEIGHT, s * 0.6, al)
+	drop_shadow(foot + Vector2(0, HOST_FLY), HOST_FLY, s * 0.6, al)
 	solid_lathe(foot, [Vector2(s * 0.34, 0.0), Vector2(s * 0.28, s * 0.25), Vector2(s * 0.2, s * 0.75), Vector2(s * 0.14, s * 1.0)],
 		robe, al, Vector2.ZERO, 0.0, true, false)
 	solid_lathe(foot + Vector2(0, -s * 0.5), [Vector2(s * 0.3, 0.0), Vector2(s * 0.28, s * 0.1)], Color(colors[0], 1.0), al, Vector2.ZERO, 0.0, true, false)

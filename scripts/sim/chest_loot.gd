@@ -20,3 +20,5 @@ var unique_rolls: Dictionary = {}
 var gold := 0
 ## The cart of goods this chest carries home to the Kingdom ({good: amount}, CastleConfig.cart_for).
 var cart: Dictionary = {}
+## The chest's depth (1 to 4): each point takes ten minutes off the castle's running order when its cart comes home.
+var depth := 1

@@ -55,7 +55,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 	var spot := sp_spot(run, REACH_FALLBACK * sp_size(run))
 	var age := act_age(run)
 	if age < 0:
-		solid_ring(spot, 24.0 * startup_share(run) + 8.0, 2.5, colors[0], 0.7 * al)
+		cast_mark(spot, 24.0 * startup_share(run) + 8.0, 2.5, colors[0], startup_share(run), al)
 		return
 	var fade := burst_fade(run) * al
 	var u := burst_u(run)

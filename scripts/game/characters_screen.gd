@@ -205,8 +205,7 @@ func _show_slots(focus_slot := -1) -> void:
 	_start_page(Page.SLOTS, "Kingdom")
 	var free := roster.slots.count(null)
 	_text("Pick a banner to enter the Kingdom." if free > 0 else
-		"Pick a banner to enter the Kingdom. All %d slots are full: a Kingdom keeps %d characters, so delete one to make room for a new one." % [
-			CharacterRoster.SLOTS, CharacterRoster.SLOTS])
+		"Pick a banner to enter the Kingdom. All %d slots are full." % CharacterRoster.SLOTS)
 	var first: Button = null
 	var focus: Button = null
 	if roster.slots.count(null) < CharacterRoster.SLOTS:
@@ -318,8 +317,6 @@ func _family_row() -> void:
 	custom.pressed.connect(func(): _pick_family_custom(custom))
 	flow.add_child(custom)
 	swatches.append(custom)
-	for sw in swatches:
-		sw.mouse_entered.connect(sw.grab_focus)
 	if _family_focus >= 0 and _family_focus < swatches.size():
 		swatches[_family_focus].grab_focus.call_deferred()
 	for k in swatches.size():
@@ -370,7 +367,7 @@ func _show_name(slot: int) -> void:
 	_slot = slot
 	var c: CharacterSheet = roster.slots[slot]
 	_start_page(Page.NAME, "Rename: %s" % c.name)
-	_text("Change %s's name. A character's name and look can always change; their level, stats, Skills and gear are earned in the Kingdom." % c.name)
+	_text("Name and look can always change.")
 	_name_edit = LineEdit.new()
 	_name_edit.text = c.name
 	_name_edit.max_length = 24
@@ -549,7 +546,7 @@ func _show_trainer(slot: int) -> void:
 func _show_combat_options() -> void:
 	var c: CharacterSheet = roster.slots[_slot]
 	_start_page(Page.COMBAT, "The Trainer: combat options")
-	_text("\"Fight how you like. Tell me what the game should swing for you, and what stays in your hands. Block and parry are always yours.\"")
+	_text("\"Tell me what the game should swing for you.\"")
 	var page := CombatOptionsPage.new()
 	combat_page = page
 	_body.add_child(page)
@@ -616,7 +613,7 @@ func _show_stats(focus_row := 0, focus_plus := true) -> void:
 	_start_page(Page.STATS, "%s: %s" % [_draft.name, "reset points" if _respend else "level %d" % _draft.level])
 	var left := _points_left()
 	if _respend:
-		_text("Spend all %d stat points again (%d left). Skills you have learned stay, but one whose stats you no longer meet stays locked." % [
+		_text("Spend all %d points again (%d left). A learned Skill whose stats you no longer meet locks." % [
 			CharacterSheet.points_at(_draft.level, rules), left])
 	else:
 		var owed := left

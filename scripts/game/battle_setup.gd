@@ -19,6 +19,9 @@ static var castle_state: KingdomState = null
 ## the siege is over (`on_done(won, lost, spoils)`) and the scene to go back to ("" the courtyard's Marshal).
 static var mode: StringName = &"defend"
 static var defender := {}
+## The defence of a territory (docs/design/battles.md, Defending a territory): its outpost kit ({territory, threat, race,
+## level, soldiers, fort, garrison, governor}, and optionally `army`); empty for the castle's defence.
+static var outpost := {}
 static var on_done := Callable()
 static var return_scene := ""
 
@@ -35,5 +38,6 @@ static func reset() -> void:
 	castle_state = null
 	mode = &"defend"
 	defender = {}
+	outpost = {}
 	on_done = Callable()
 	return_scene = ""

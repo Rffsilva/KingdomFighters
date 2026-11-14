@@ -36,6 +36,31 @@ BARRACKS_GOLD_PERCENT_PER_LEVEL = 3
 WATCHTOWER_ARCHERS = [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6]
 FOOD_TO_HIRE = {"grunt": 5, "archer": 8, "champion": 20, "elite": 60}
 STARTING_GOODS = {"food": 100, "timber": 400, "stone": 300}
+# --- Castle management parts 1 to 3 (docs/design/castle-management.md; Proposed) ---
+# Build time in seconds by the level reached: levels 1 to 3 of a castle building are at once, level 1 of an outbuilding too.
+TIME_SCALE = 100             # percent of the design's times (castle_sim.gd measured them; lower it to shorten every time)
+CASTLE_MINUTES = [0, 0, 0, 0, 15, 30, 60, 120, 240, 480, 720]          # index = level reached
+OUT_MINUTES = [0, 0, 30, 120, 360, 720]
+QUEUE_SIZE = 3
+SECOND_CREW_KEEP = 8
+CHEST_SECONDS_PER_DEPTH = 600
+CHEST_DEPTH_CAP = 40
+CANCEL_RUNNING_REFUND_PERCENT = 50
+AGE_NAMES = ["Fort", "Castle", "Citadel"]
+AGE_KEEP = [1, 4, 8]
+PLOT_KEEP = [2, 3, 4, 6, 8, 10]
+KEEP_PER_OUT_LEVEL = 2
+OUT_GOLD = [500, 1500, 4000, 10000, 25000]
+OUTBUILDINGS = ["mill", "sawmill", "stonemason", "granary", "market", "stables", "workshop", "infirmary"]
+OUT_NAMES = {"mill": "Mill", "sawmill": "Sawmill", "stonemason": "Stonemason", "granary": "Granary", "market": "Market",
+             "stables": "Stables", "workshop": "Workshop", "infirmary": "Infirmary"}
+OUT_PERCENT = {"mill": 10, "sawmill": 10, "stonemason": 10, "granary": 15, "market": 0, "stables": 10, "workshop": 8,
+               "infirmary": 10}
+CLEAR_REFUND_PERCENT = 50
+MARKET_GIVE = [0, 2, 7, 3, 4, 5]
+MARKET_GET = [0, 1, 4, 2, 3, 4]
+MARKET_BATCH = 10
+FALLEN_CAP_PERCENT = 50
 CART_PER_LEVEL = {"food": 6, "timber": 8, "stone": 6}   # per monster level at depth 100%
 CART_DEPTH_PERCENT = [0, 50, 100, 160, 250]                # chest depth 1 (a Survivor run) to 4 (a god)
 CART_CAP = {"food": 2000, "timber": 2000, "stone": 2000}   # one report, a server clamps to it
@@ -90,6 +115,28 @@ def main():
     L.append("cart_per_level = {" + ", ".join('"%s": %d' % (k, v) for k, v in CART_PER_LEVEL.items()) + "}")
     L.append("cart_depth_percent = " + arr(CART_DEPTH_PERCENT))
     L.append("cart_cap = {" + ", ".join('"%s": %d' % (k, v) for k, v in CART_CAP.items()) + "}")
+    L.append("castle_seconds = " + arr([m * 60 * TIME_SCALE // 100 for m in CASTLE_MINUTES]))
+    L.append("outbuilding_seconds = " + arr([m * 60 * TIME_SCALE // 100 for m in OUT_MINUTES]))
+    L.append("queue_size = %d" % QUEUE_SIZE)
+    L.append("second_crew_keep = %d" % SECOND_CREW_KEEP)
+    L.append("chest_seconds_per_depth = %d" % CHEST_SECONDS_PER_DEPTH)
+    L.append("chest_depth_cap = %d" % CHEST_DEPTH_CAP)
+    L.append("cancel_running_refund_percent = %d" % CANCEL_RUNNING_REFUND_PERCENT)
+    L.append("age_names = [" + ", ".join('"%s"' % n for n in AGE_NAMES) + "]")
+    L.append("age_keep = " + arr(AGE_KEEP))
+    L.append("plot_keep = " + arr(PLOT_KEEP))
+    L.append("keep_per_out_level = %d" % KEEP_PER_OUT_LEVEL)
+    L.append("outbuildings = {" + ", ".join('"%s": {"name": "%s", "percent": %d}' % (o, OUT_NAMES[o], OUT_PERCENT[o]) for o in OUTBUILDINGS) + "}")
+    # An outbuilding of level L costs Timber and Stone as a producer of level 2L (111 / 74 up to 15230 / 10153).
+    prod_t = cost_curve(BASE_TIMBER)
+    prod_s = cost_curve(BASE_STONE)
+    L.append("outbuilding_cost = {\"timber\": %s, \"stone\": %s, \"gold\": %s}" % (
+        arr([prod_t[2 * l - 1] for l in range(1, 6)]), arr([prod_s[2 * l - 1] for l in range(1, 6)]), arr(OUT_GOLD)))
+    L.append("clear_refund_percent = %d" % CLEAR_REFUND_PERCENT)
+    L.append("market_give = " + arr(MARKET_GIVE))
+    L.append("market_get = " + arr(MARKET_GET))
+    L.append("market_batch = %d" % MARKET_BATCH)
+    L.append("fallen_cap_percent = %d" % FALLEN_CAP_PERCENT)
     L.append("sworn_limit = %d" % SWORN_LIMIT)
     L.append("sworn_min_level = %d" % SWORN_MIN_LEVEL)
     with open(OUT, "w") as f:

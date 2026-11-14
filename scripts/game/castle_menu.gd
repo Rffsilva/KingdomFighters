@@ -52,35 +52,136 @@ func _save_and_show(text: String, focus := false) -> void:
 		_refresh(focus)
 
 
-## Raises building `id` one level. False when it was refused before it was asked.
-func build(id: StringName) -> bool:
+## Runs one castle op for an admin. On the device `local` (a Callable taking the KingdomState, returning "" or the problem)
+## changes the account's Kingdom and it is saved; Online the same Callable first checks a copy and then the server is
+## asked `op`. `said` takes the new state and gives the line to show. False when it was refused before it was asked.
+func _castle_op(op: Dictionary, local: Callable, sound: StringName, said: Callable) -> bool:
 	if not is_admin():
 		return _refused("Only the Kingdom's admins build.")
 	var state := realm()
 	if remote_kingdom == "":
 		state.settle(int(clock.call()), CASTLE)
-	var why := state.build_problem(id, CASTLE, KINGDOM)
-	if why != "":
-		return _refused(why)
-	if remote_kingdom != "":
-		if _busy or not _loaded:
-			return _refused("Wait a moment: the castle is answering.")
-		_busy = true
-		_ask({"op": "realm_build", "building": str(id)}, func(a: Dictionary):
-			_busy = false
-			if not a.get("ok", false):
-				_refused("Only the Kingdom's admins build." if a.get("error", "") == "not_admin" else "That can't be built now.")
-				return
-			_take_realm(a)
-			SoundPlayer.sfx(build_sound(id))
-			message = "%s is now level %d." % [CASTLE.name_of(id), realm().building_level(id)]
-			if visible:
-				_refresh(true))
+		var why: String = local.call(state)
+		if why != "":
+			return _refused(why)
+		SoundPlayer.sfx(sound)
+		_save_and_show(_with_tip(str(said.call(state)), state), true)
 		return true
-	account.realm.build(sheet.name, id, int(clock.call()), KINGDOM, CASTLE)
-	SoundPlayer.sfx(build_sound(id))
-	_save_and_show("%s is now level %d." % [CASTLE.name_of(id), account.realm.building_level(id)], true)
+	var copy := KingdomState.from_dict(state.to_dict())
+	copy.settle(int(clock.call()), CASTLE)
+	var problem: String = local.call(copy)
+	if problem != "":
+		return _refused(problem)
+	if _busy or not _loaded:
+		return _refused("Wait a moment: the castle is answering.")
+	_busy = true
+	_ask(op, func(a: Dictionary):
+		_busy = false
+		if not a.get("ok", false):
+			_refused("Only the Kingdom's admins build." if a.get("error", "") == "not_admin" else "That can't be done now.")
+			return
+		_take_realm(a)
+		SoundPlayer.sfx(sound)
+		message = _with_tip(str(said.call(realm())), realm())
+		if visible:
+			_refresh(true))
 	return true
+
+
+## The first timed order teaches how the crew works (once).
+func _with_tip(text: String, state: KingdomState) -> String:
+	if state.orders.is_empty():
+		return text
+	var tip := Tips.take(&"first_order")
+	return text if tip == "" else text + " " + tip
+
+
+## Orders the next level of building `id`: at once for levels 1 to 3, else it goes to the crew or waits in the queue.
+func build(id: StringName) -> bool:
+	var before := realm().building_level(id)
+	return _castle_op({"op": "realm_build", "building": str(id)},
+		func(st: KingdomState) -> String: return st.order_castle(sheet.name if sheet != null else member(), id, int(clock.call()), KINGDOM, CASTLE),
+		build_sound(id),
+		func(st: KingdomState) -> String:
+			var now := st.building_level(id)
+			if now > before:
+				return "%s is now level %d." % [CASTLE.name_of(id), now]
+			return "%s %d is ordered." % [CASTLE.name_of(id), now + st.queued_levels("castle", id, -1)])
+
+
+## Builds outbuilding `id` on estate plot `plot` (level 1 at once) or orders its next level.
+func estate_build(plot: int, id: StringName) -> bool:
+	return _castle_op({"op": "realm_estate_build", "plot": plot, "building": str(id)},
+		func(st: KingdomState) -> String: return st.estate_build(sheet.name if sheet != null else member(), plot, id, int(clock.call()), KINGDOM, CASTLE),
+		&"castle_build_wood",
+		func(st: KingdomState) -> String:
+			var here := st.estate_at(plot)
+			if not here.is_empty() and str(here.id) == str(id) and st.queued_levels("estate", id, plot) == 0:
+				return "%s is now level %d." % [CASTLE.out_name(id), int(here.level)]
+			return "%s is ordered." % CASTLE.out_name(id))
+
+
+## Clears estate plot `plot` (half its timber and stone come back).
+func estate_clear(plot: int) -> bool:
+	return _castle_op({"op": "realm_estate_clear", "plot": plot},
+		func(st: KingdomState) -> String: return st.estate_clear(plot, int(clock.call()), CASTLE),
+		&"castle_goods",
+		func(_st: KingdomState) -> String: return "The plot is clear.")
+
+
+## Calls off order `index` of the queue.
+func cancel_order(index: int) -> bool:
+	return _castle_op({"op": "realm_order_cancel", "index": index},
+		func(st: KingdomState) -> String: return st.order_cancel(index, int(clock.call()), CASTLE),
+		&"castle_goods",
+		func(_st: KingdomState) -> String: return "The order is called off.")
+
+
+## The Market swaps one batch of `from` for `to`.
+func swap_goods(from: StringName, to: StringName) -> bool:
+	return _castle_op({"op": "realm_swap", "from": str(from), "to": str(to), "times": 1},
+		func(st: KingdomState) -> String:
+			var why := st.swap(from, to, 1, int(clock.call()), CASTLE)
+			return "" if why == "" else _swap_text(why),
+		&"castle_goods",
+		func(_st: KingdomState) -> String: return "Swapped.")
+
+
+static func _swap_text(why: String) -> String:
+	match why:
+		"market":
+			return "Build a Market first."
+		"short":
+			return "Not enough to give."
+		"full":
+			return "The Storehouse has no room for it."
+	return "That can't be swapped."
+
+
+## The Steward's order: places the best order now, then the next, until the queue is full or nothing is left. `done` is
+## called with the number placed.
+func steward(done := Callable()) -> void:
+	_steward_step(0, done)
+
+
+func _steward_step(placed: int, done: Callable) -> void:
+	var best := CastleAdvice.best(realm(), CASTLE, KINGDOM)
+	if placed >= 12 or best.kind not in ["castle", "estate"]:
+		if done.is_valid():
+			done.call(placed)
+		return
+	var id := StringName(str(best.id))
+	var ok := build(id) if best.kind == "castle" else estate_build(int(best.plot), id)
+	if not ok:
+		if done.is_valid():
+			done.call(placed)
+		return
+	if remote_kingdom != "":
+		# Online the answer comes later: one order a press.
+		if done.is_valid():
+			done.call(placed + 1)
+		return
+	_steward_step(placed + 1, done)
 
 
 static func build_sound(id: StringName) -> StringName:

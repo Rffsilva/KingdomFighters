@@ -580,7 +580,12 @@ static func _realm(h: Color) -> String:
 [b]Taking land[/b]: you may attack a territory that touches your castle or land you hold. An attack is a siege: your army and you push the three lanes to [b]their[/b] gate. Break it and the land is yours; soldiers who fall are lost. The skulls on a territory's card show how hard it is, from 1 at the rim to 5 at a capital. One attack at a time.
 [b]Gold[/b]: each territory pays %d gold an hour into its chest (a market town twice that, a capital four times), also while you are away, for up to %d hours. [b]Collect[/b] at the map empties every chest into the treasury.
 [b]How much land[/b]: the Kingdom holds at most %d territories plus its Keep's level, so a bigger castle means a bigger realm.
-""" % [c.territory_count(), plain, c.chest_hours, c.land_limit(0)]
+[b]Upgrades[/b]: each held territory has three tracks of %d levels, bought at its card with gold and goods and capped by the Keep's level. [b]Yield[/b] pays %d%% more gold a level and the land's goods by the hour (farmland Food, forest Timber, hills Stone, a shrine Renown). [b]Fort[/b] is its wall and gate. [b]Garrison[/b] is soldiers who live there, apart from your army. A sworn fighter stationed as [b]governor[/b] leads its defence and the land pays %d%% more.
+[b]Hold[/b]: the ring round a territory's banner, 0 to %d. It starts at %d, rises %d a day and %d when a raid is beaten. Land is lost only when Hold reaches 0; it goes back to the race and each track drops a level.
+[b]Raids[/b]: the races strike back at [b]border[/b] land, the land that still touches theirs: at most one raid a day, announced %d hours ahead on the map, as hard as that land was to take. Ride out with [b]Defend[/b] and play it, or let the land hold itself: its defence (%d a Fort level, %d a Garrison level, %d for a governor) is weighed against the raid (%d for each skull). A lost raid costs %d Hold and half the gold waiting there. Land with no race beside it is never raided.
+[b]The Steward's advice[/b]: the line at the foot of the map names the best thing to do now, and its button does it.
+""" % [c.territory_count(), plain, c.chest_hours, c.land_limit(0), c.max_track_level, c.yield_percent_per_level, c.governor_percent,
+	c.hold_max, c.hold_start, c.hold_per_day, c.hold_beaten, c.raid_notice_hours, c.defence_per_fort, c.defence_per_garrison, c.defence_governor, c.strength_of(1), c.hold_lost]
 
 
 static func _castle(h: Color) -> String:
@@ -588,13 +593,33 @@ static func _castle(h: Color) -> String:
 	var top := CastleConfig.MAX_LEVEL
 	return _section("The castle", h, "Through the keep's door is the throne room, where the Kingdom grows its goods and its buildings.") + """[b]The throne room[/b]: the door on the keep's steps opens at level %d, with the Marshal. Inside, the Steward watches three stations. The [b]throne[/b] shows the Kingdom's name, level, Renown, treasury and ledger, the reward to claim and who may do what. The [b]castle table[/b] is a model of the castle, a piece for each building that grows as it is built; pick one to see what it does and to build or upgrade it. The [b]roll of fighters[/b] is where you swear your fighters in. Nothing here is needed to reach level 30.
 [b]Goods[/b]: [b]Food[/b], [b]Timber[/b] and [b]Stone[/b], beside gold. They belong to the Kingdom, never to a character. The Farm, the Lumber camp and the Quarry make them by the hour (%d to %d an hour for a Farm's food, from level 1 to %d), also while you are away, up to what the Storehouse holds (%d of each at level 1, %d at level %d). Being away is never punished: the stores only stop growing when they are full. Every chest from a dungeon, a land, a Survivor run, the Deep or a siege also carries a cart of goods home by the monsters' level, so playing always beats waiting; what does not fit the Storehouse is lost.
-[b]Buildings[/b]: eight, each up to level %d, built at once by paying timber, stone and gold from the Kingdom's stores. The [b]Keep[/b] caps every other building, and the Kingdom's level caps the Keep. The [b]Farm[/b], [b]Lumber camp[/b] and [b]Quarry[/b] make the goods. The [b]Storehouse[/b] sets how much of each the Kingdom can hold. The [b]Barracks[/b] make soldiers fight %d level higher for every %d building levels and cost %d%% less gold for each. The [b]Walls and gate[/b] make the gate hold %d%% more for each level in a siege. The [b]Watchtower[/b] puts archers on the wall: %d at level %d. Buildings make no gold.
+[b]Buildings[/b]: eight, each up to level %d, paid for with timber, stone and gold from the Kingdom's stores. Levels 1 to 3 are built at once; the next take time (see [b]Orders[/b]). The [b]Keep[/b] caps every other building, and the Kingdom's level caps the Keep. The [b]Farm[/b], [b]Lumber camp[/b] and [b]Quarry[/b] make the goods. The [b]Storehouse[/b] sets how much of each the Kingdom can hold. The [b]Barracks[/b] make soldiers fight %d level higher for every %d building levels and cost %d%% less gold for each. The [b]Walls and gate[/b] make the gate hold %d%% more for each level in a siege. The [b]Watchtower[/b] puts archers on the wall: %d at level %d. Buildings make no gold.
+[b]Orders[/b]: from level 4 up a level takes time (%s for level 4, %s for level %d). It is paid when you place the order. One crew works one order at a time, %d more wait in the queue, and a second crew comes at Keep %d. The crew works while you are away, and every chest you open takes %d minutes times its depth off the running order. Called off before it starts, an order pays everything back; under way, %d%%.
+[b]Ages[/b]: the Keep's levels are three Ages: [b]%s[/b] (Keep 1 to %d), [b]%s[/b] (Keep %d to %d) and [b]%s[/b] (Keep %d to %d). Reaching one is a moment in the ledger, and an Age opens more of the estate.
+[b]The estate[/b]: outside the walls are %d plots (they open at Keep %s) for %d outbuildings of %d levels, and a Kingdom cannot have them all. The [b]Mill[/b], [b]Sawmill[/b] and [b]Stonemason[/b] make %d%% more Food, Timber and Stone for each level; the [b]Granary[/b] holds %d%% more; the [b]Stables[/b] put %d%% more goods in every cart; the [b]Workshop[/b] takes %d%% off every order's time; the [b]Infirmary[/b] brings back %d%% of the fallen of a won siege for each level (at most %d%% with the Great Tree); the [b]Market[/b] swaps one good for another, %d for %d at level 1 up to %d for %d at level %d. An outbuilding of level L needs Keep %d x L. Clear a plot and half its timber and stone come back.
 [b]Hiring[/b]: a soldier costs food as well as gold (Grunt %d, Archer %d, Champion %d, Elite %d food), spent once when he is hired. There is no upkeep and nobody deserts.
 [b]Who may do what[/b]: every member gives gold and hires soldiers, and only admins build. In a Kingdom of one you are the admin.
 [b]Sworn fighters[/b]: on the roll, each member swears in up to %d of their characters of level %d or more. In a siege the Kingdom's sworn fighters lead the two side lanes, played by the AI with their gear and Skills as they were when sworn in; swear one again to renew it. A sworn fighter is not locked: you can still play it.""" % [
 		ThroneRoomLayout.OPEN_LEVEL, c.production_at(&"food", 1), c.production_at(&"food", top), top, c.storage_at(1), c.storage_at(top), top,
 		top, 1, c.barracks_levels_per_soldier_level, c.barracks_gold_percent_per_level, c.gate_percent_per_level, c.archers_at(top), top,
-		c.food_of(&"grunt"), c.food_of(&"archer"), c.food_of(&"champion"), c.food_of(&"elite"), c.sworn_limit, c.sworn_min_level] + "\n"
+		RealmAdvice.time_text(c.castle_build_seconds(4)), RealmAdvice.time_text(c.castle_build_seconds(top)), top, c.queue_size, c.second_crew_keep,
+		c.chest_seconds_per_depth / 60, c.cancel_running_refund_percent,
+		c.age_name(1), int(c.age_keep[1]) - 1, c.age_name(2), int(c.age_keep[1]), int(c.age_keep[2]) - 1, c.age_name(3), int(c.age_keep[2]), top,
+		c.plots(), ", ".join(c.plot_keep.map(func(k): return str(k))), CastleConfig.OUTBUILDINGS.size(), CastleConfig.MAX_OUT_LEVEL,
+		c.out_percent_per_level(&"mill"), c.out_percent_per_level(&"granary"), c.out_percent_per_level(&"stables"), c.out_percent_per_level(&"workshop"),
+		c.out_percent_per_level(&"infirmary"), c.fallen_cap_percent, int(c.swap_rate(1).give), int(c.swap_rate(1).get),
+		int(c.swap_rate(5).give), int(c.swap_rate(5).get), CastleConfig.MAX_OUT_LEVEL, c.keep_per_out_level,
+		c.food_of(&"grunt"), c.food_of(&"archer"), c.food_of(&"champion"), c.food_of(&"elite"), c.sworn_limit, c.sworn_min_level] + "\n" + _great_tree()
+
+
+## The Great Tree's paragraph for the castle page, from PassiveTreeConfig.
+static func _great_tree() -> String:
+	var t: PassiveTreeConfig = PassiveEffects.CONFIG
+	var names: Array[String] = []
+	for b in t.branches:
+		names.append("[b]%s[/b] (%s)" % [b.name, str(b.mode).to_lower()])
+	return "[b]The Great Tree[/b]: the tapestry behind the throne shows once the Kingdom has a point or one of your characters reached level %d. There is [b]one tree for the whole Kingdom[/b], and every member gains from what it holds. The Kingdom earns [b]%d points[/b] for each of its levels, which Renown raises. There are %d branches, one for each way of playing: %s. A branch has %d passives of %d ranks, one point a rank, and a passive opens when the one above it has %d ranks. No passive makes you stronger: they only make play pay better or cost less (more rare gear, jewels and gold, cheaper troops and repairs, better odds at the Blacksmith and the Gambler). Admins spend the points, like building; [b]Refund[/b] takes every point back, free, at any time, and [b]Recommended[/b] spends the waiting points evenly. A leaf on the throne room door shows while a point waits. Nothing needs a point.\n" % [
+		t.open_level, t.points_per_kingdom_level, t.branches.size(), ", ".join(names), t.passives_of(&"delver").size(), PassiveTreeConfig.MAX_RANK, t.gate_ranks]
 
 
 static func _battles(h: Color) -> String:

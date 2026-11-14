@@ -42,7 +42,7 @@ func _ready() -> void:
 	column.add_child(title)
 	_hint = Label.new()
 	_hint.add_theme_font_size_override("font_size", 14)
-	_hint.text = "Pick a sound to hear it. Music plays on Enter / A or a double click; pick Stop music to end it."
+	_hint.text = "Music plays on Enter / A or a double click; pick Stop music to end it."
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_hint)
 	_list = ItemList.new()

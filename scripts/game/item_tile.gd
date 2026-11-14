@@ -34,7 +34,6 @@ func _init(side := 72) -> void:
 	focus_entered.connect(ring.queue_redraw)
 	focus_exited.connect(ring.queue_redraw)
 	add_child(ring)
-	mouse_entered.connect(grab_focus)
 
 
 ## A tile showing `item` (null: an empty slot `slot`), with `tip` as its

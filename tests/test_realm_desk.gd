@@ -99,6 +99,119 @@ func _initialize() -> void:
 	_check(results[3] == R.pay_of(0), "collect through the server")
 	_check(seen == ["realm_map", "realm_attack", "realm_attack", "realm_settle_attack", "realm_collect"], "the ops asked")
 
+	# Step 2 on the same desks: upgrade, govern, defend, stores, raid.
+	var hero := JSON.stringify({"name": "Bran", "level": 30})
+	var chest := AccountStore.load_saved(ACCOUNT)
+	chest.realm.treasury = 100000
+	chest.realm.goods = {"food": 500, "timber": 500, "stone": 500}
+	chest.realm.buildings["keep"] = 2
+	chest.realm.sworn = {KingdomDues.LOCAL_MEMBER: [hero]}
+	AccountStore.save(chest, ACCOUNT)
+	desk.refresh(func(): pass)
+	_check(desk.stores().gold == 100000 and desk.stores().timber == 500 and desk.raid().is_empty(), "stores and no raid")
+	_check(desk.sworn_fighters() == [{"code": hero, "name": "Bran", "level": 30}], "the sworn fighters for the picker")
+	var why := ["?"]
+	desk.upgrade(0, "fort", func(r): why[0] = r)
+	_check(why[0] == "" and desk.realm().track_level(0, "fort") == 1 and desk.stores().gold < 100000, "solo upgrade pays")
+	desk.upgrade(0, "wall", func(r): why[0] = r)
+	_check(why[0] == "track", "solo upgrade refusal reason")
+	desk.govern(0, hero, func(r): why[0] = r)
+	_check(why[0] == "" and desk.realm().governors.has(0), "solo govern")
+	desk.govern(0, hero, func(r): why[0] = r)
+	_check(why[0] == "taken", "solo govern refusal")
+	desk.ungovern(0, func(r): why[0] = r)
+	_check(why[0] == "" and not desk.realm().governors.has(0), "solo ungovern")
+	var kitted := []
+	desk.begin_defence(func(r, k): kitted.append([r, k]))
+	_check(kitted[0][0] == "no_raid" and kitted[0][1].is_empty(), "no raid to defend")
+	var day := 86400
+	now[0] += 2 * day
+	desk.refresh(func(): pass)
+	var raided := not desk.raid().is_empty()
+	while not raided and now[0] < 20 * day:
+		now[0] += 6 * HOUR
+		desk.refresh(func(): pass)
+		raided = not desk.raid().is_empty()
+	_check(raided, "a raid is announced and the desk knows it")
+	var solo_army := AccountStore.load_saved(ACCOUNT)
+	solo_army.realm.army = {"grunt": 10}
+	AccountStore.save(solo_army, ACCOUNT)
+	desk.refresh(func(): pass)
+	if raided:
+		var hold0 := desk.realm().hold_of(int(desk.raid().territory))
+		desk.begin_defence(func(r, k): kitted.append([r, k]))
+		_check(kitted[1][0] == "" and kitted[1][1].territory == desk.raid().territory and kitted[1][1].has("fort"), "solo defence kit")
+		var paid := []
+		RealmDesk.defender(desk).call(true, {"grunt": 3}, 0)
+		_check(desk.raid().is_empty() and desk.realm().hold_of(int(kitted[1][1].territory)) > hold0 - 1 and AccountStore.load_saved(ACCOUNT).realm.army_count(&"grunt") == 7, "defender() settles a won defence once")
+		desk.settle_defence(true, {}, func(p): paid.append(p))
+		_check(paid[0].is_empty(), "nothing to settle twice")
+
+	# Online step 2: a pretend server.
+	var srv := KingdomState.new()
+	srv.buildings["keep"] = 2
+	srv.treasury = 50000
+	srv.goods = {"food": 100, "timber": 100, "stone": 100}
+	srv.map.held = [0]
+	srv.map.chest_gold[0] = 0
+	srv.map.chest_at[0] = 0
+	srv.sworn = {"7": [hero]}
+	srv.realm_settle(0, R, RealmDesk.CASTLE)
+	var asked := []
+	var line := RealmDesk.new()
+	line.kingdom_code = "KING2"
+	line.request = func(op: Dictionary, done: Callable):
+		asked.append(op.op)
+		var t := int(now[0])
+		var reply := {"ok": true, "member": "7"}
+		match op.op:
+			"realm_upgrade":
+				reply["reason"] = srv.realm_upgrade(int(op.territory), str(op.track), "Ann", t, R, RealmDesk.KINGDOM, RealmDesk.CASTLE)
+			"realm_govern":
+				reply["reason"] = srv.realm_govern(int(op.territory), "7", str(op.code), t, R, RealmDesk.CASTLE)
+			"realm_ungovern":
+				reply["reason"] = srv.realm_ungovern(int(op.territory), "7", t, R, RealmDesk.CASTLE)
+			"realm_defend":
+				var k := srv.realm_begin_defence(t, R, RealmDesk.CASTLE)
+				if k.is_empty():
+					reply = {"ok": false, "error": "no_raid"}
+				else:
+					reply["kit"] = k
+			"realm_settle_defence":
+				var p := srv.realm_settle_defence(bool(op.won), op.lost, "Ann", t, R, RealmDesk.KINGDOM, RealmDesk.BATTLES, RealmDesk.CASTLE)
+				if p.is_empty():
+					reply = {"ok": false, "error": "no_defence"}
+				else:
+					reply["paid"] = p
+					reply["won"] = bool(op.won)
+		reply["realm"] = srv.to_dict()
+		done.call(reply)
+	var res := []
+	line.upgrade(0, "fort", func(r): res.append(r))
+	line.upgrade(0, "wall", func(r): res.append(r))
+	line.govern(0, hero, func(r): res.append(r))
+	_check(res == ["", "track", ""] and line.realm().governors.has(0) and line.realm().track_level(0, "fort") == 1, "online upgrade and govern")
+	_check(line.sworn_fighters().size() == 1 and line.stores().gold == srv.treasury, "online sworn fighters (by the member the server named) and stores")
+	line.ungovern(0, func(r): res.append(r))
+	_check(res[3] == "" and not line.realm().governors.has(0), "online ungovern")
+	line.begin_defence(func(r, k): res.append([r, k]))
+	_check(res[4][0] == "no_raid", "online: no raid, a reason")
+	line.settle_defence(true, {}, func(p): res.append(p))
+	_check(res[5].is_empty(), "online: nothing to settle")
+	var when := 0
+	while srv.map.raid.is_empty() and when < 20 * day:
+		when += 6 * HOUR
+		srv.realm_settle(when, R, RealmDesk.CASTLE)
+	now[0] = when
+	line.refresh(func(): pass)
+	_check(not srv.map.raid.is_empty() and line.raid() == srv.map.raid, "online raid read")
+	srv.army = {"grunt": 6}
+	line.begin_defence(func(r, k): res.append([r, k]))
+	_check(res[6][0] == "" and res[6][1].territory == srv.map.raid.territory, "online defence kit")
+	RealmDesk.defender(line).call(false, {"grunt": 2}, 0)
+	_check(srv.map.raid.is_empty() and srv.army_count(&"grunt") == 4, "online defender() settles a lost defence once")
+	_check(asked == ["realm_upgrade", "realm_upgrade", "realm_govern", "realm_ungovern", "realm_defend", "realm_settle_defence", "realm_map", "realm_defend", "realm_settle_defence"], "the ops asked")
+
 	# current() finds the solo desk when no Kingdom is named.
 	var found := RealmDesk.current()
 	_check(found != null and not found.is_online(), "current() is solo outside an Online Kingdom")

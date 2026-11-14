@@ -69,8 +69,8 @@ func _button(parent: Control, text: String, action: Callable) -> Button:
 ## Opens the menu; `online` is the mode the player is in now.
 func open(online: bool) -> void:
 	_header.show_character(sheet)
-	_note.text = ("You are in a server's castle. Stay, or go back to your own castle with the same character." if online
-		else "You are in your own castle. Stay, or go online with the same character.")
+	_note.text = ("A server's castle. Stay, or go back to your own." if online
+		else "Your own castle. Stay, or go online with this character.")
 	visible = true
 	SoundPlayer.window_opened()
 	(_offline if online else _online).grab_focus()

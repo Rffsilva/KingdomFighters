@@ -10,7 +10,7 @@ extends VBoxContainer
 
 signal changed
 
-const HELP := "An automated kind goes off by itself at the nearest enemy in range, only while an enemy is near (a heal Skill goes off when it would heal). Pressing its button does nothing. The stick, the dash, the parry and the block always stay in your hands. Changes apply at once, in every game mode."
+const HELP := "An automated attack fires by itself at the nearest enemy. Moving, the dash, the parry and the block stay yours."
 
 var preset_buttons := {}
 var custom_label: Label

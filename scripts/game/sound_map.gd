@@ -127,6 +127,11 @@ func pain_sound(race_id: StringName, poise: int) -> StringName:
 	return StringName("pain_" + _voice_of(race_id))
 
 
+## The effort of a fighter of race `race_id` putting a Super out (rung 4 and 5).
+func effort_sound(race_id: StringName) -> StringName:
+	return StringName("effort_" + _voice_of(race_id))
+
+
 ## The death cry of a fighter of race `race_id`.
 func death_sound(race_id: StringName) -> StringName:
 	return StringName("death_" + _voice_of(race_id))
@@ -183,6 +188,7 @@ func names_in_data() -> Array:
 	for race in voiced_races:
 		out.append(StringName("pain_" + race))
 		out.append(StringName("death_" + race))
+		out.append(StringName("effort_" + race))
 	return out
 
 

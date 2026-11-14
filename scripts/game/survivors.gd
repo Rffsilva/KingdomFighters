@@ -519,6 +519,19 @@ func _input(event: InputEvent) -> void:
 
 # --- The end ---
 
+## Ticks a run must last for its chest: the config's, less Early chest's seconds.
+func _chest_ticks() -> int:
+	var sooner := PassiveEffects.percent(KingdomDues.my_ranks(account), &"survivor_chest")
+	return maxi(RUN_CONFIG.chest_after_ticks - sooner * CombatSim.TICKS_PER_SECOND, 0)
+
+
+## The chest's passive perks (Lucky find, Loot sack).
+func _perks() -> Dictionary:
+	var ranks := KingdomDues.my_ranks(account)
+	var perks := PassiveEffects.survivor_perks(ranks)
+	perks["gold"] = PassiveEffects.percent(ranks, &"survivor_lump")
+	return perks
+
 ## The run is over: its XP goes to the character, and a run that lasted long
 ## enough rolls a chest into the Armory.
 func finish(result: String) -> void:
@@ -535,16 +548,19 @@ func finish(result: String) -> void:
 	var chest_xp := 0
 	var loot: ChestLoot = null
 	var result_of := {}
-	if run.tick >= RUN_CONFIG.chest_after_ticks or result == "won":
+	if run.tick >= _chest_ticks() or result == "won":
 		loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, RUN_CONFIG.chest_depth(run.boss_kills.size()), run.top_level, 1, character.archetype, _seed, 0,
-			result == "won", character.fighter_stats(), run.bosses_killed, &"", 0, run.boss_kills, account.unique_misses, true)
+			result == "won", character.fighter_stats(), run.bosses_killed, &"", 0, run.boss_kills, account.unique_misses, true, 0, false, _perks())
 		result_of = account.receive(loot, CHEST_CONFIG)
 		chest_xp = XpRules.chest_xp(XP_CONFIG, run.top_level, run.top_level, character.level, 1) * RUN_CONFIG.xp_percent / 100
-	account.gold += sim.gold
+	account.gold += PassiveEffects.more(KingdomDues.my_ranks(account), &"survivor_coins", sim.gold)
 	AccountStore.save(account, account_path)
 	levels_gained = character.gain_xp(xp_banked + chest_xp, rules, XP_CONFIG)
 	xp_banked += chest_xp
 	character.bump_quest("survivors_runs")
+	# Quick study: a run may count for more on the Skill quests, decided by the run's seed.
+	if _seed % 100 < PassiveEffects.percent(KingdomDues.my_ranks(account), &"survivor_quest"):
+		character.bump_quest("survivors_runs")
 	view.super_tally.save_into(character)
 	character.note_quest("survivors_best_seconds", run.tick / CombatSim.TICKS_PER_SECOND)
 	roster.save()
@@ -574,8 +590,8 @@ func _lesson() -> String:
 func _summary_note(result: String) -> String:
 	var words: String = {"won": "You survived all %d acts.", "fell": "You fell in act %d.", "left": "You left the field in act %d."}[result]
 	words = words % (run.themes.size() if result == "won" else run.act + 1)
-	if run.tick < RUN_CONFIG.chest_after_ticks and result != "won":
-		words += " Survive %d minutes to bring loot home." % (RUN_CONFIG.chest_after_ticks / 3600)
+	if run.tick < _chest_ticks() and result != "won":
+		words += " Survive %d minutes to bring loot home." % (_chest_ticks() / 3600)
 	var learned := view.super_tally.learned_note()
 	return words + ("\n" + learned if learned != "" else "")
 
@@ -700,8 +716,8 @@ func _draw_overlay() -> void:
 		"Time %s   Kills %d   Bosses %d   Run level %d" % [clock, run.kills, run.bosses_killed, run.run_level],
 		"Experience +%d%s   Gold +%d" % [xp_banked, "   Level up! Visit the Trainer" if levels_gained > 0 else "", sim.gold],
 	]
-	if run.tick < RUN_CONFIG.chest_after_ticks and outcome != "won":
-		lines.append("Survive %d minutes to bring loot home" % (RUN_CONFIG.chest_after_ticks / 3600))
+	if run.tick < _chest_ticks() and outcome != "won":
+		lines.append("Survive %d minutes to bring loot home" % (_chest_ticks() / 3600))
 	if _end_ticks > LEAVE_DELAY:
 		lines.append("Press %s to leave" % bindings.use_names())
 		touch.interact_name = "Leave"

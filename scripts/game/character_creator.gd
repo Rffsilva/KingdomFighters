@@ -499,7 +499,7 @@ func _zoom_to(view: float, animate: bool) -> void:
 
 func _build_archetype() -> void:
 	_head_row("Sex", "sex", Appearance.SEX_NAMES)
-	_label("Pick an archetype: it spends your first %d stat points and gives your starting armor (swap the weapons on the next step). Nothing stays locked in: your stats and weapons decide what you become." % rules.stat_points_per_level)
+	_label("Pick a start. Nothing is locked in: stats and weapons decide what you become.")
 	# The archetype's card sits above its tiles, so it never falls below the fold.
 	_detail = _label(archetype_text(archetype))
 	_detail.custom_minimum_size = Vector2(0, 100)
@@ -731,7 +731,6 @@ func _head_row(title: String, part: String, names: Array) -> void:
 		var tile := HeadTile.new(self, part, i, HEAD_TILE)
 		tile.tooltip_text = names[i]
 		tile.pressed.connect(func(): pick(part, i))
-		tile.mouse_entered.connect(tile.grab_focus)
 		flow.add_child(tile)
 		buttons.append(tile)
 		_head_tiles.append(tile)
@@ -761,7 +760,6 @@ func _swatch_row(title: String, part: String, names: Array, tones: PackedColorAr
 			var tip: String = names[i] if i < names.size() else "%d / %d" % [i + 1, count]
 			swatch.tooltip_text = tip
 			swatch.pressed.connect(func(): pick(part, i))
-		swatch.mouse_entered.connect(swatch.grab_focus)
 		flow.add_child(swatch)
 		buttons.append(swatch)
 	var shown_names: Array = []
