@@ -8,11 +8,11 @@ extends HuntStage
 const LOOK := &"hunt_sp_buff"
 const AFTER_TICKS := 120
 ## Ticks the stances fade over after their active frames; Night Incarnate holds its aura the whole AFTER_TICKS, fading to NIGHT_KEEP.
-const FADE_TICKS := 22.5
+const FADE_TICKS := 34.0
 const NIGHT_KEEP := 0.45
 const RING_RADIUS := 72.0
-const EYE_WIDTH := 60.0
-const BIRD_SPAN := 110.0
+const EYE_WIDTH := 84.0
+const BIRD_SPAN := 170.0
 const AURA_H := 120.0
 const AURA_W := 40.0
 const EYE_LIFT := 40.0
@@ -21,7 +21,9 @@ const GHOST_HEIGHT := 90.0
 const MOON_RADIUS := 46.0
 const CHEVRONS := 3
 ## How far the swept arrow trail of the back-hop reaches away from the prey.
-const LEAP_SWEEP := 170.0
+const LEAP_SWEEP := 270.0
+const EYE_R := 74.0
+const BURST_R := 74.0
 
 
 func after_ticks() -> int:
@@ -43,10 +45,11 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	if kind(run) == &"leap":
 		var d := ground(Vector2.ZERO, sim_dir(int(run.facing))).normalized()
 		var from := to_screen(run.origin)
-		cloud(from - Vector2(0, 18.0), from, 62.0, Color(style().bone, 1.0), 0.85 * al * fade, int(run.seed), 6)
+		cloud(from - Vector2(0, 18.0), from, 80.0, Color(style().bone.lerp(Color(colors[0], 1.0), 0.35), 1.0), 0.9 * al * fade, int(run.seed), 6)
 		var tip := from - d * LEAP_SWEEP * ease_out(minf(u * 2.0, 1.0))
-		bold_trail(from - Vector2(0, 40.0) + (tip - from), d, LEAP_SWEEP * 1.1, 38.0, colors, 0.85 * al * fade)
-		arrow(tip - Vector2(0, 40.0), -d, 90.0, colors, al * fade, 7.0, 40.0)
+		bold_trail(from - Vector2(0, 40.0) + (tip - from), d, LEAP_SWEEP * 1.1, 62.0, colors, 0.95 * al * fade)
+		impact(from - Vector2(0, 30.0), from, BURST_R, colors, al, clampf(u * 1.5, 0.0, 1.0), int(run.seed))
+		arrow(tip - Vector2(0, 40.0), -d, 140.0, colors, al * fade, 10.0, 40.0)
 		for n in CHEVRONS:
 			var at := from - d * (30.0 + 36.0 * n) * ease_out(minf(u * 2.0, 1.0))
 			var side := d.orthogonal() * 22.0
@@ -60,7 +63,9 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 	var head := feet - Vector2(0, head_top(f) + EYE_LIFT)
 	match kind(run):
 		&"eye":
-			reticle(feet, EYE_WIDTH * 1.2, 6.0, colors, al * fade)
+			reticle(feet, EYE_WIDTH * 1.2, 9.0, colors, al * fade)
+			eye(head - Vector2(0, EYE_R * 0.4), EYE_R, 1.0 - 0.5 * u, colors, al * fade, EYE_R * 0.9)
+			light_pool(feet, EYE_WIDTH * 1.6, Color(colors[1], 1.0), 0.9 * al * fade)
 			var dx := 1.0 if sim_dir(int(run.facing)).x >= 0.0 else -1.0
 			bird_solid(feet + Vector2(-dx * 30.0, -head_top(f) - 4.0), BIRD_SPAN, dx, Color(colors[0], 1.0), Color(colors[1], 1.0), al * fade, 0.0, &"eagle")
 		&"ghost":
