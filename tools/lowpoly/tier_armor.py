@@ -1666,20 +1666,24 @@ def _worldroot_band():
 
 
 def worldroot_helm():
-    """A king's crown grown, not forged: tall uneven spires of white root rising round the head, sap glowing
-    up their inner faces, a sap wisp floating in the middle."""
-    rx, ry = H.skull_radius(hz(5), 1.4)
+    """The elder's face: a carved white-bark mask with glowing sap eyes, and a mane of long green leaves
+    swept back over the head."""
+    rx, ry = H.skull_radius(hz(0), 1.6)
     m = _worldroot_band()
-    spires = ((0, 17.0), (38, 11.0), (-38, 12.5), (80, 15.0), (-80, 13.5), (125, 10.0), (-125, 11.5), (180, 16.0))
-    for k, (a, h) in enumerate(spires):
-        base = on_skull(a, hz(5.0), 1.6)
-        lean = 0.22
-        tip = (base[0] * (1 + lean), base[1] * (1 + lean) - 0.4, base[2] + h)
-        mid = (base[0] * 1.06, base[1] * 1.06, base[2] + h * 0.5)
-        m += tube([base, mid, tip], [2.5, 1.9, 0.0], 4, BIRCH if k % 2 else BIRCH_SHADE, squash=0.7)
-        m += lit(tube([(base[0] * 0.9, base[1] * 0.9, base[2] + 1.0), (mid[0] * 0.9, mid[1] * 0.9, mid[2])],
-                      [0.5, 0.3], 3, SAP))
-    m += lit(sphere((0, -0.4, hz(13.0)), (2.0, 2.0, 2.8), 5, 2, SAP))
+    pts = [(-rx * 0.9, hz(7)), (rx * 0.9, hz(7)), (rx * 0.85, hz(-1)), (rx * 0.45, hz(-6.5)), (0, hz(-8.5)),
+           (-rx * 0.45, hz(-6.5)), (-rx * 0.85, hz(-1))]
+    face = slab(pts, 1.6, BIRCH, axis="y", inset=0.4).move(0, ry + 0.8, 0)
+    m += face.apply(lambda p: p + np.stack([np.zeros(len(p)), -np.abs(p[:, 0]) * 0.35, np.zeros(len(p))], axis=1))
+    for side in (-1, 1):
+        m += lit(box((side * 4.2, ry + 1.6, hz(1.6)), (3.2, 0.8, 1.5), SAP))
+        m += box((side * 2.4, ry + 1.5, hz(-4.5)), (0.8, 0.8, 5.0), BIRCH_DARK)
+    m += box((0, ry + 1.7, hz(4.6)), (1.4, 0.8, 4.0), BIRCH_DARK)
+    for row, (n, ln, z, tilt) in enumerate(((7, 13.0, 9.0, 150), (5, 15.0, 11.0, 128), (3, 16.0, 12.0, 108))):
+        for k in range(n):
+            x = (k - (n - 1) / 2) * 4.2
+            c = (LEAF, MOSS, "#a8d860")[(k + row) % 3]
+            lf = _leaf(ln, 6.0, c, glow=(row == 2 and k == 1)).rot("x", tilt).rot("z", -x * 2.2)
+            m += lf.move(x, 1.5 - row * 3.5, hz(z))
     return m
 
 

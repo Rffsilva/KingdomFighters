@@ -639,7 +639,7 @@ Weapons show base damage / the top scaling weight; armor shows a full set's valu
 | 1 (3) | **Grove Tender** | A grass circlet, a woven grass tunic, a crooked branch | Crooked Branch 15 / 29, Sharpened Branch 15 / 34 | 12 defense, 64 Barrier, weight 18 |
 | 2 (15) | **Barkhide** | Antler crown and barkhide | Thornroot Cudgel 15 / 60, Elderthorn Spear 15 / 60 | 15 defense, 80 Barrier, weight 23 |
 | 3 (30) | **Thornwarden** | A wolf's head hood, thorny bark, a wolf pelt cloak | Thornwarden Cudgel 15 / 81, Thornwarden Spear 15 / 78 | 19 defense, 99 Barrier, weight 30 |
-| 4 (45) | **Worldroot** | The World Tree itself: white bark over deep moss, a crown of white root spires with glowing sap lines and a sap wisp above it (no antlers: those are tier 2's; no flowers on the head, Ricardo 2026-11-14), a mantle of petals down the back, white bark shoulders with glowing mushrooms and sap | Worldroot Club 15 / 99, World-Tree Spear 15 / 94 | 23 defense, 122 Barrier, weight 36 |
+| 4 (45) | **Worldroot** | The World Tree itself: white bark over deep moss, a carved white-bark face mask with glowing sap eyes and a mane of long green leaves swept back over the head (Ricardo's pick, 2026-11-14; no antlers: those are tier 2's; no flowers on the head, Ricardo 2026-11-14), a mantle of petals down the back, white bark shoulders with glowing mushrooms and sap | Worldroot Club 15 / 99, World-Tree Spear 15 / 94 | 23 defense, 122 Barrier, weight 36 |
 
 **Assassin** (Int / Dex)
 

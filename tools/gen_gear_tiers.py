@@ -233,7 +233,7 @@ ARCHETYPES = {
             _set_names("grove_tender", "Grove Tender's", "Circlet", "Gloves", "Tunic", "Leggings"),
             ("barkhide", None),
             _set_names("thornwarden", "Thornwarden", "Wolf Hood", "Gloves", "Hauberk", "Leggings"),
-            _set_names("worldroot", "Worldroot", "Crown", "Gloves", "Hauberk", "Leggings"),
+            _set_names("worldroot", "Worldroot", "Mask", "Gloves", "Hauberk", "Leggings"),
         ],
     },
     "assassin": {
