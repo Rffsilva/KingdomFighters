@@ -39,7 +39,11 @@ const WYRM_WAVES := 2.0
 const WYRM_REAR_POW := 2.4
 const WYRM_WIDTH := 0.38
 const WYRM_RISE := 1.5
-const WYRM_REAR_STAY := 1.9
+const WYRM_REAR_STAY := 2.7
+## A standing serpent's tail sits this share of the way from its gate toward the target, so the body coils there and the neck rises over it.
+const WYRM_TAIL_SHARE := 0.6
+## How much of the standing neck is the climb (px share of size).
+const WYRM_STAND_CLIMB := 1.0
 const TREE_HEIGHT := 110.0
 const TREES := 6
 const LANTERN_HEIGHT := 70.0
@@ -345,9 +349,10 @@ func _beasts(run: Dictionary, al: float) -> void:
 			var bob := sin(float(t) * 0.2 + k) * 3.0
 			if snake:
 				var head2 := to - Vector2(0, size * WYRM_REAR_STAY + bob)
+				var tail2 := foot.lerp(to, WYRM_TAIL_SHARE)
 				stand(to, func():
 					cast(to, size * 0.6, size, stay * 0.8)
-					StageCreatures.serpent(self, _wyrm_path(foot, head2, size * 0.35, size * 0.5, phase + float(t) * 0.1),
+					StageCreatures.serpent(self, _wyrm_path(tail2, head2, size * 0.3, size * WYRM_STAND_CLIMB, phase + float(t) * 0.1),
 						size * WYRM_WIDTH, ArcaneStage.KIT_SERPENT[kind], Color(colors[0], 1.0), stay))
 			elif flier:
 				var lift := size * STAY_LIFT + bob + FLIER_STAY_LIFT
@@ -360,8 +365,9 @@ func _beasts(run: Dictionary, al: float) -> void:
 		var ground_pt := foot.lerp(to, ease_out(u))
 		var hop := LEAP_ARC * sin(PI * u)
 		if snake:
-			var head3 := ground_pt - Vector2(0, hop * 0.6 + size * WYRM_RISE * (1.0 - u) * 0.5)
-			stand(ground_pt, func(): StageCreatures.serpent(self, _wyrm_path(foot, head3, size * 0.35, size * 0.4 * u, phase + float(t) * 0.15),
+			var head3 := ground_pt - Vector2(0, hop * 0.6 + size * (WYRM_REAR_STAY * u + WYRM_RISE * (1.0 - u)))
+			var tail3 := foot.lerp(ground_pt, WYRM_TAIL_SHARE * u)
+			stand(ground_pt, func(): StageCreatures.serpent(self, _wyrm_path(tail3, head3, size * 0.3, size * WYRM_STAND_CLIMB * u, phase + float(t) * 0.15),
 				size * WYRM_WIDTH, ArcaneStage.KIT_SERPENT[kind], Color(colors[0], 1.0), al))
 		else:
 			var height := ((RISE_HEIGHT + size) * (1.0 - u) if flier else 0.0) + hop

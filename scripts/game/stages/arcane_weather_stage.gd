@@ -21,9 +21,9 @@ const SNOW_SLANT := 0.45
 const SNOW_TICKS := 18
 ## Hurricane: bands, the funnel's height, its foot and top in times the field, its turn a tick, debris.
 const BANDS := 9
-const FUNNEL_HEIGHT := 200.0
+const FUNNEL_HEIGHT := 225.0
 const FUNNEL_FOOT := 0.25
-const FUNNEL_TOP := 0.7
+const FUNNEL_TOP := 1.1
 const FUNNEL_SPIN := 0.2
 ## The funnel's back and front halves sort this many px behind and in front of its foot.
 const FUNNEL_SORT := 2.0
@@ -36,7 +36,7 @@ const SLASH_LIFE := 12
 const SLASH_SIZE := 46.0
 ## A drift's height, the funnel's body alpha, a slash blade's width, the moon's corona (share of its radius, flat).
 const DRIFT_HEIGHT := 5.0
-const FUNNEL_BODY := 0.2
+const FUNNEL_BODY := 0.55
 const SLASH_WIDTH := 10.0
 const CORONA := 1.5
 const CORONA_FLAT := 0.3
