@@ -64,6 +64,8 @@ class FakeLink:
 	func send(text: String) -> void:
 		if not is_open():
 			return
+		if net.mute.has(owner):
+			return
 		if net.direct_loss > 0 and net.rng.randi_range(0, 99) < net.direct_loss:
 			return
 		other.inbox.append({"at": net.tick + net.direct_latency, "text": text})
@@ -99,6 +101,8 @@ class Net:
 	## Ticks a packet takes straight, and the share lost.
 	var direct_latency := 1
 	var direct_loss := 0
+	## Players whose straight packets never arrive, though their links look open ("G1").
+	var mute := {}
 
 	func _init() -> void:
 		rng.seed = 7
@@ -141,7 +145,7 @@ class Loop:
 		connected.emit()
 
 	func send(peer: String, channel: String, text: String) -> void:
-		if upstream == null and channel == "inp" and text.begins_with("Q|"):
+		if upstream == null and channel == "inp" and (text.begins_with("Q|") or text.begins_with("n|")):
 			net.relayed += 1
 		var target: Loop = guests.get(peer) if upstream == null else upstream
 		if target and target.open:
@@ -201,6 +205,7 @@ func _init() -> void:
 		test_a_quiet_link_is_not_trusted_alone,
 		test_the_party_plays_straight_and_the_room_carries_the_rest,
 		test_a_room_that_passes_no_texts_plays_as_before,
+		test_a_link_that_loses_packets_one_way_is_carried_by_the_room,
 		test_a_leaver_ends_at_a_frame_everybody_holds,
 		test_a_duel_goes_straight_and_the_stands_still_watch,
 	]
@@ -469,6 +474,44 @@ func test_a_room_that_passes_no_texts_plays_as_before() -> void:
 	_check(not party[0].link.mesh.ever_open, "no link opened")
 	_check(r.net.relayed > PLAY_TICKS, "every packet went through the server (%d)" % r.net.relayed)
 	_check_against_reference(party)
+
+
+func test_a_link_that_loses_packets_one_way_is_carried_by_the_room() -> void:
+	# G1's straight packets stop arriving, but G1 still hears G0: only G0 can tell, and says so through the room.
+	var r := _server_room(2, true)
+	var net: Net = r.net
+	var party := _go_down(r)
+	_stand_in_a_fight(party)
+	_play(r, party, 60)
+	net.mute["G1"] = true
+	var before: int = party[0].descent.session.frame
+	_play(r, party, 200)
+	_check(party[1].link.mesh.healthy(party[0].link.my_id), "G1 still hears G0 straight")
+	_check(party[0].descent.session.frame > before + 140, "G0 plays on (%d frames in 200 ticks)" % (party[0].descent.session.frame - before))
+	# The link heals: both go back to it and the room carries nothing.
+	net.mute.clear()
+	_play(r, party, WorldLink.UNHEARD_TICKS + 40)
+	net.relayed = 0
+	_play(r, party, PLAY_TICKS)
+	_check(net.relayed == 0, "healed, the packets go straight again (%d through the room)" % net.relayed)
+	_check_against_reference(party)
+	# A duel: the side that hears nothing says so, and the other answers through the room.
+	var d := _server_room(2, true)
+	var a: Player = d.players[0]
+	var b: Player = d.players[1]
+	a.link.ready_at(0)
+	b.link.ready_at(1)
+	_walk(d, 12)
+	_check(a.link.mesh.healthy(b.link.my_id), "the duelists hold a link")
+	var got: Array[String] = []
+	b.link.duel_packet.connect(func(packet: String): got.append(packet))
+	d.net.mute["G0"] = true
+	_walk(d, a.link.mesh.quiet_ticks + 4)
+	b.link.send_duel_packet("from b")
+	_walk(d, 6)
+	a.link.send_duel_packet("from a")
+	_walk(d, 6)
+	_check(got == ["from a"], "the muted side's packet comes through the room: %s" % [got])
 
 
 func test_a_leaver_ends_at_a_frame_everybody_holds() -> void:
