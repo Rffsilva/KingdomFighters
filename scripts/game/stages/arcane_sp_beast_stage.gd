@@ -11,8 +11,10 @@ const AFTER_TICKS := 110
 const EMBLEM := 38.0
 const RISE_TICKS := 16
 const LEAP_TICKS := 14
-const AURA_R := 26.0
-const AURA_PIECES := 4
+const AURA_R := 38.0
+const AURA_PIECES := 6
+const GLOW_SHARE := 1.5
+const AURA_PIECE := 7.0
 const AURA_LIFT := 14.0
 const DRAW_CAP_SP := 80
 ## The familiar itself, fighter-sized: its half size (px), how far a flier hovers, the bob, its shadow size share.
@@ -85,6 +87,7 @@ func _familiar(run: Dictionary, p: ProjectileState, kind: StringName, foot: Vect
 	var dx := signf(sp_dir(p).x)
 	if dx == 0.0:
 		dx = 1.0
+	facet(foot - Vector2(0, lift + size * KIT_FOOT), size * GLOW_SHARE, Color(run.colors[0], 0.28 * al * born))
 	cast(foot, size * 0.5, lift, al * born)
 	drop_shadow(foot, lift, size * SHADOW_SHARE, al * born)
 	beast(kind, foot - Vector2(0, lift + size * KIT_FOOT), size, dx, run.colors, al * born, tick() + k * 7, foot)
@@ -101,13 +104,14 @@ func _aura(run: Dictionary, foot: Vector2, k: int, al: float) -> void:
 		var at := ground(foot, Vector2.from_angle(ang) * AURA_R) - Vector2(0, AURA_LIFT + 6.0 * sin(t * 0.2 + n))
 		match kind:
 			&"ember":
-				sp_motif(&"mote", at, 4.0, Vector2.UP, run.colors, al, t, n)
+				sp_motif(&"mote", at, AURA_PIECE, Vector2.UP, run.colors, al, t, n)
 			&"shadow":
-				solid_ball(at, 5.0, Color(style().ink.lerp(run.colors[0], 0.3), 1.0), al)
+				solid_ball(at, AURA_PIECE * 1.5, Color(style().ink.lerp(run.colors[0], 0.3), 1.0), al)
 			&"storm":
-				bolt(at, at + Vector2(noise(n, t / 4) - 0.5, -0.8) * 16.0, Color(run.colors[1], al), 2.0, n + t / 3)
+				bolt(at, at + Vector2(noise(n, t / 4) - 0.5, -0.8) * 40.0, Color(run.colors[0], 0.7 * al), 7.0, n + t / 3 + 5)
+				bolt(at, at + Vector2(noise(n, t / 4) - 0.5, -0.8) * 40.0, Color(run.colors[1], al), 3.0, n + t / 3)
 			&"moss":
-				sp_motif(&"leaf", at, 4.0, Vector2.UP, run.colors, al, t, n)
+				sp_motif(&"leaf", at, AURA_PIECE, Vector2.UP, run.colors, al, t, n)
 			&"wisp":
 				solid_ball(at, 5.0, Color(run.colors[0], 1.0), al * 0.7)
 				solid_ball(at, 2.5, Color(run.colors[1], 1.0), al, false)

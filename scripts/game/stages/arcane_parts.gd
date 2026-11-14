@@ -611,12 +611,19 @@ func sp_motif(kind: StringName, c: Vector2, size: float, d: Vector2, colors: Arr
 			var rot := Vector2.from_angle(t * 0.1 + seed)
 			solid_blade(c - rot * size * 1.4, c + rot * size * 1.4, size * 0.9, colors[0].lerp(style().bone, 0.4), al)
 		&"wasp":
-			var j := Vector2(noise(seed, t / 3) - 0.5, noise(seed, t / 3 + 9) - 0.5) * size * 0.8
+			# A wasp seen from the side: a striped yellow abdomen with a stinger, a dark thorax and head, two wings beating.
+			var j := Vector2(noise(seed, t / 3) - 0.5, noise(seed, t / 3 + 9) - 0.5) * size * 0.6
 			var b := c + j
-			for s in [-1.0, 1.0]:
-				solid_blade(b, b + Vector2(s * size * 1.1, -size * 0.8), size * 0.5, Color(style().bone, 0.75), al)
-			solid_ball(b + Vector2(0, size * 0.4), size * 0.55, Color(colors[1], 1.0), al)
-			solid_ball(b - Vector2(0, size * 0.2), size * 0.42, Color(ink, 1.0), al)
+			var beat := 0.55 + 0.45 * sin(t * 1.3 + seed)
+			for sgn in [-1.0, 1.0]:
+				solid_blade(b + Vector2(sgn * size * 0.1, -size * 0.1), b + Vector2(sgn * size * 0.9, -size * 0.9 * beat - size * 0.2), size * 0.45, Color(style().bone, 0.8), al)
+			var tail := b - Vector2(size * 0.75, -size * 0.1)
+			solid_blade(tail - Vector2(size * 0.3, 0), tail - Vector2(size * 0.95, -size * 0.1), size * 0.2, Color(ink, 1.0), al)
+			solid_ball(tail, size * 0.5, Color(colors[1], 1.0).lerp(Color(1.0, 0.85, 0.2), 0.5), al)
+			for sx in [-0.15, 0.2]:
+				v.draw_line(tail + Vector2(size * sx, -size * 0.42), tail + Vector2(size * sx, size * 0.42), Color(ink, al), maxf(2.0, size * 0.14))
+			solid_ball(b, size * 0.42, Color(ink, 1.0), al)
+			solid_ball(b + Vector2(size * 0.55, 0), size * 0.3, Color(ink.lerp(colors[0], 0.2), 1.0), al)
 		&"page":
 			page(c, size * 2.0, t * 0.2 + seed, colors, al)
 		&"tome":
