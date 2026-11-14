@@ -1,0 +1,43 @@
+---
+name: create-castle-building
+description: Add or change something the Kingdom builds or buys - a castle building, an estate outbuilding, a courtyard building level, a passive of the Great Tree, a station in the throne room - with its numbers, state, effects, server op, screen, Steward advice, tests and docs. Use whenever castle management, the passive tree or a Kingdom-wide perk gains or changes an entry.
+---
+
+# Create a castle building, outbuilding, courtyard level or passive
+
+Design: [docs/design/castle-management.md](../../../docs/design/castle-management.md), [castle.md](../../../docs/design/castle.md), [kingdom.md](../../../docs/design/kingdom.md). Use with `add-anything` and `controller-menus`.
+
+## The rules that never bend
+- Nothing here is needed to reach level 30. Level 1 of a stop is the stop as it always was.
+- **No power**: no passive, perk or building changes damage, Health, defence, speed or any number of the combat sim. Only prices, pay, drops, odds at a stop, and time.
+- Everything is the **Kingdom's** and every member gains it. Admins order and spend; every member can read.
+- Being away is never punished; no upkeep.
+
+## Where each thing lives
+| What | Where |
+|---|---|
+| Numbers (never typed in code or text) | `tools/gen_castle_config.py` -> `data/kingdom/castle_config.tres`; `tools/gen_passive_tree.py` -> `data/kingdom/passive_tree.tres` |
+| State, integer math, time passed in as an argument | `scripts/sim/kingdom_state.gd`: `buildings`, `orders`, `estate`, `yard`, `tree`; saved in `to_dict`, old saves load at the default |
+| Effects, read-only | `CastleEffects` (buildings, estate, courtyard levels), `PassiveEffects` (the tree). Callers never read the state themselves |
+| A stop reading the Kingdom | `KingdomDues.my_ranks` and its neighbours (device Kingdom solo, the server's Online) |
+| Server | `ServerState.realm_op` (admin check, the server's own state, never a device's numbers) |
+| Screens | `castle_table.gd` (Castle, Estate, Courtyard pages), `great_tree.gd`, on `castle_menu.gd` |
+| Advice | `castle_advice.gd` (and `realm_advice.gd` for the map): a new thing to buy needs a line here so the Steward's button can pick it |
+| Pace | `tools/castle_sim.gd`: run it and put the days in the design doc's Built note |
+
+## Steps
+1. Add the entry to the generator, regenerate, never hand edit the `.tres`.
+2. State and its `*_problem` reason strings, then the effect in `CastleEffects` or `PassiveEffects`. Where a building perk and a passive touch the same thing they add, capped at 50 percent.
+3. Hook the effect where the roll or price is made, on the device and in the server's keeper for it (Online chests are rolled by server keepers that must be handed the Kingdom's ranks and levels).
+4. Server op, the page's tile (picture, pips, one number, cost as icons), the Steward's advice, Glossary, a tip if it is a first.
+5. Tests: state, gates, cost, the effect, the cap, the server op; then the tests `tools/tests_for_changes.py` names.
+6. Docs: the design doc's Built note, `docs/status.md`, `docs/todo.md`.
+
+## Gotchas
+- After a new `class_name`, run `godot --headless --path . --import` twice.
+- A Kingdom whose only data is a new field is not saved unless `AccountStore`'s write condition knows the field.
+- Do not name `KingdomDues` from `account_store.gd` or `vault_merge.gd`: cyclic reference.
+- A texture drawn from `_draw` in these menus renders white; use a `TextureRect`.
+- A new page on the castle table changes the page count `test_castle_table_orders` checks.
+- A passive must change an odds table or a price, not add a random call that shifts later rolls.
+- The art budget is nearly full: courtyard looks are drawn procedurally in the courtyard's painter, icons are glyphs.
