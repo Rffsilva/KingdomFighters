@@ -16,9 +16,20 @@ static func pay_local(sheet: CharacterSheet, account: AccountChest) -> Dictionar
 	var owed := sheet.renown_owed
 	var levels := 0
 	if owed > 0:
+		var before := account.realm.renown
 		levels = account.realm.add_renown(owed, CONFIG)
+		account.realm.tree_credit(LOCAL_MEMBER, account.realm.renown - before)
 		sheet.renown_owed = 0
 	return {"renown": owed, "levels": levels, "level": account.realm.level(CONFIG)}
+
+
+## The player's passive tree ranks in the Kingdom they play in: the device's own solo, the ones the game server last
+## told Online (RealmDesk keeps them). Empty when nothing is known: no passive then changes anything.
+static func my_ranks(account: AccountChest) -> Dictionary:
+	var room = load("res://scripts/game/throne_room.gd")
+	if str(room.kingdom) != "":
+		return RealmDesk.online_ranks.duplicate()
+	return account.realm.tree_ranks(LOCAL_MEMBER) if account != null else {}
 
 
 ## Pays what `sheet` owes into Kingdom `code` on the game server through `request` (op, done). `done` gets the
@@ -49,14 +60,14 @@ static func line(paid: Dictionary) -> String:
 
 
 ## The goods the waiting loot entries (RunLoot.take) carry home, added up: {good: amount}.
-static func cart_of(entries: Array) -> Dictionary:
+static func cart_of(entries: Array, ranks: Dictionary = {}) -> Dictionary:
 	var total := {}
 	for e in entries:
 		var loot: Variant = e.get("loot")
 		if loot is ChestLoot:
 			for good in loot.cart:
 				total[good] = int(total.get(good, 0)) + int(loot.cart[good])
-	return CASTLE.clamp_cart(total)
+	return CASTLE.clamp_cart(PassiveEffects.cart(ranks, total))
 
 
 ## Pays a cart into the device's Kingdom. Returns what was stored ({good: amount}; the Storehouse's room is the limit).

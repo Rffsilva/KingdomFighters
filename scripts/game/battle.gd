@@ -774,7 +774,7 @@ func finish(retreat: bool) -> void:
 	elif online != null:
 		_settle_online(result, retreat)
 	elif kingdom_code == "":
-		paid = account.realm.apply_battle(result, character.name, int(Time.get_unix_time_from_system()), KINGDOM, battle)
+		paid = account.realm.apply_battle(result, character.name, int(Time.get_unix_time_from_system()), KINGDOM, battle, account.realm.tree_ranks(KingdomDues.LOCAL_MEMBER))
 		AccountStore.save(account, account_path)
 		_settled = true
 	else:

@@ -14,15 +14,18 @@ const DEEP: DeepConfig = preload("res://data/dungeons/deep_config.tres")
 const CASTLE: CastleConfig = preload("res://data/kingdom/castle_config.tres")
 
 
-## `archetype` is the player's archetype id; `slot` the player's slot (0 to 3).
+## `archetype` is the player's archetype id; `slot` the player's slot (0 to 3). `perks` are the passive tree's pay
+## (PassiveEffects.dungeon_perks and the like, in percent): "rare" (the Rare weight), "jewel" (a chance of one more
+## jewel per jewel roll), "gold", "cart" and "unique". They change the odds table or the sums and use their own seeded
+## roll, so every other roll of the chest is the same with or without them.
 static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level: int, difficulty: int, archetype: StringName,
 		dungeon_seed: int, slot: int, boss_room_cleared := false, stats: FighterStats = null,
 		fighters_beaten := 0, boss_id: StringName = &"", unique_misses := 0, boss_kills: Array = [], misses_by: Dictionary = {},
-		survivors_uniques := false, deep_depth := 0, deep_first_clear := false) -> ChestLoot:
+		survivors_uniques := false, deep_depth := 0, deep_first_clear := false, perks: Dictionary = {}) -> ChestLoot:
 	var rng := DungeonRng.new(dungeon_seed * 31 + slot * 7919 + 101)
 	var loot := ChestLoot.new()
 	var tiers := ChestConfig.as_weights(config.tier_row(monster_level))
-	var rarities := ChestConfig.as_weights(config.rarity_row(level, difficulty))
+	var rarities := lean_rare(ChestConfig.as_weights(config.rarity_row(level, difficulty)), int(perks.get("rare", 0)))
 	var base_rolls: int = config.gear_rolls + config.extra_gear_rolls[difficulty]
 	var own := 0
 	for i in base_rolls:
@@ -52,15 +55,22 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level:
 	var jewels := ChestConfig.as_weights(config.jewel_row(level))
 	for i in jewel_rolls:
 		loot.jewels[rng.pick_weighted(jewels)] += 1
+	# Jewel hunter: each jewel roll has the perk's chance of one more jewel, from its own seed.
+	if int(perks.get("jewel", 0)) > 0:
+		var extra := DungeonRng.new(dungeon_seed * 43 + slot * 6151 + 13)
+		for i in jewel_rolls:
+			if extra.chance(int(perks.jewel)):
+				loot.jewels[extra.pick_weighted(jewels)] += 1
 	# A character's first clear of a Depth pays its jewel on top (not rolled).
 	if deep_first_clear and DEEP.first_clear_pays(deep_depth):
 		loot.jewels[DEEP.first_clear_jewel] += DEEP.first_clear_jewels
 	loot.gold = config.gold_for(monster_level, level, difficulty)
 	if deep_depth > 0:
 		loot.gold = loot.gold * DEEP.gold_percent(deep_depth) / 100
-	loot.cart = CASTLE.cart_for(monster_level, level)
+	loot.gold = loot.gold * (100 + int(perks.get("gold", 0))) / 100
+	loot.cart = scale_cart(CASTLE.cart_for(monster_level, level), int(perks.get("cart", 0)))
 	if boss_room_cleared and boss_id != &"":
-		_roll_unique(loot, config, boss_id, unique_misses, dungeon_seed, slot, stats, false, DEEP.unique_percent(deep_depth))
+		_roll_unique(loot, config, boss_id, unique_misses, dungeon_seed, slot, stats, false, DEEP.unique_percent(deep_depth) * (100 + int(perks.get("unique", 0))) / 100)
 	# A Survivors run: each act boss that fell rolls its own unique, at a lower chance.
 	var by_name := {}
 	for k in misses_by:
@@ -71,6 +81,27 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level:
 			continue
 		_roll_unique(loot, config, id, int(by_name.get(str(id), 0)), dungeon_seed, slot, stats, survivors_uniques)
 	return loot
+
+
+## `weights` (Normal, Uncommon, Rare) with the Rare weight raised by `percent` (the others keep their share: all are
+## scaled by 100 first so a small weight loses nothing).
+static func lean_rare(weights: Dictionary, percent: int) -> Dictionary:
+	if percent <= 0:
+		return weights
+	var out := {}
+	for k in weights:
+		out[k] = int(weights[k]) * (100 + (percent if int(k) >= ArmorData.Rarity.RARE else 0))
+	return out
+
+
+## A cart of goods raised by `percent`.
+static func scale_cart(cart: Dictionary, percent: int) -> Dictionary:
+	if percent <= 0:
+		return cart
+	var out := {}
+	for good in cart:
+		out[good] = int(cart[good]) * (100 + percent) / 100
+	return out
 
 
 ## The boss's unique (docs/design/boss-uniques.md), if it has one and the roll lands: the chance
@@ -164,7 +195,7 @@ enum Gamble { MAIN_HAND, OFF_HAND, HELM, GLOVES, CHEST, PANTS }
 ## as a chest's follows its monsters, its rarity at the Gambler's depth, leaning to what `stats` can use. Null when
 ## the archetype has nothing for the slot. `seed_value` decides it all.
 static func gamble(config: ChestConfig, pool: GearPool, archetype: StringName, slot: int, level: int, seed_value: int,
-		stats: FighterStats = null) -> LootItem:
+		stats: FighterStats = null, rare_percent := 0) -> LootItem:
 	var entry := pool.entry_of(archetype)
 	if entry == null:
 		return null
@@ -193,7 +224,7 @@ static func gamble(config: ChestConfig, pool: GearPool, archetype: StringName, s
 		item = list[0]
 	if item == null:
 		return null
-	var rarity: int = rng.pick_weighted(ChestConfig.as_weights(config.rarity_row(config.gamble_depth, 0)))
+	var rarity: int = rng.pick_weighted(lean_rare(ChestConfig.as_weights(config.rarity_row(config.gamble_depth, 0)), rare_percent))
 	var piece := LootItem.new(item, rarity, owner_of.get(item, archetype))
 	piece.gems = _roll_attributes(rng, config, item, rarity, stats)
 	return piece

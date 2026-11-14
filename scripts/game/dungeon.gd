@@ -499,7 +499,8 @@ func _pay_chest_early() -> void:
 func _roll_chest(boss_cleared: bool, misses: int, first_clear := false) -> ChestLoot:
 	return ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, run.monster_level, runner.mode, character.archetype,
 		run.seed_value, me, boss_cleared, character.fighter_stats(), run.theme.fighters_guarding(run.level),
-		runner.boss_unit_id(), misses, [], {}, false, run.depth, first_clear or bool(deep_result.get("first", false)))
+		runner.boss_unit_id(), misses, [], {}, false, run.depth, first_clear or bool(deep_result.get("first", false)),
+		PassiveEffects.dungeon_perks(KingdomDues.my_ranks(account), run.depth > 0))
 
 
 ## Leaving a cleared dungeon: the run's loot goes to the Armory (the pieces that don't fit are

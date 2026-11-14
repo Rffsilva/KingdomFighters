@@ -72,7 +72,7 @@ func close() -> void:
 
 
 func price() -> int:
-	return CHEST_CONFIG.gamble_price(sheet.level)
+	return PassiveEffects.less(KingdomDues.my_ranks(account), &"artisan_price", CHEST_CONFIG.gamble_price(sheet.level))
 
 
 ## Pays for a piece in `slot` (a ChestRoller.Gamble) and puts it in the Armory. False when the gold is short or
@@ -83,7 +83,8 @@ func gamble(slot: int, seed_value := -1) -> bool:
 		_fill(slot)
 		return false
 	var piece := ChestRoller.gamble(CHEST_CONFIG, GEAR_POOL, sheet.archetype, slot, sheet.level,
-		seed_value if seed_value >= 0 else int(rng.randi() & 0x3FFFFFFF), sheet.fighter_stats())
+		seed_value if seed_value >= 0 else int(rng.randi() & 0x3FFFFFFF), sheet.fighter_stats(),
+		PassiveEffects.percent(KingdomDues.my_ranks(account), &"artisan_gamble"))
 	if piece == null:
 		message = "Nothing for that slot today."
 		_fill(slot)
