@@ -12,10 +12,12 @@ const PANE_WIDTH := 96.0
 const FRAME := 9.0
 const PANE_RISE := 4.0
 ## The shatter: pieces, how far they fly, ticks.
-const PIECES := 9
+const PIECES := 14
 ## A flying shard's size and its spread (px).
-const SHARD_SIZE := 22.0
-const SHARD_VAR := 10.0
+const SHARD_SIZE := 36.0
+const SHARD_VAR := 16.0
+const GLASS_SIZE := 24.0
+const SHARD_EDGE_PX := 5.0
 const SHATTER_REACH := 120.0
 const SHATTER_TICKS := 38
 ## The nova at the end: ticks and reach (times the area).
@@ -93,7 +95,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var tri := PackedVector2Array()
 		for q: Vector2 in [Vector2.from_angle(turn) * s, Vector2.from_angle(turn + 2.2) * s * 0.6, Vector2.from_angle(turn + 4.0) * s * 0.8]:
 			tri.append(p + Vector2(q.x, q.y * tilt))
-		thick(tri, Vector2(0, SHARD_EDGE), style().bone.lerp(colors[1], 0.4), al * (1.0 - u * 0.8), 2.0)
+		facet(p, s * 1.2, Color(colors[0], 0.22 * al * (1.0 - u)))
+		thick(tri, Vector2(0, SHARD_EDGE_PX), colors[1].lerp(style().bone, 0.3), al * (1.0 - u * 0.6), 2.5)
 		drop_shadow(ground(foot, d * SHATTER_REACH * ease_out(u)), maxf(foot.y - p.y, 0.0) * 0.0 + h * (1.0 - u * u), s * 0.7, al * (1.0 - u))
 	if b == 0:
 		light(foot - Vector2(0, PANE_HEIGHT * 0.5), 160.0, colors[0])
@@ -104,10 +107,10 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	for k in GLASS:
 		var d := Vector2.from_angle(TAU * noise(int(run.seed), k + 161)) * SHATTER_REACH * (0.4 + 0.6 * noise(k, 169))
 		var p := ground(foot, d)
-		var s := 14.0 + 8.0 * noise(k, 167)
+		var s := GLASS_SIZE + 12.0 * noise(k, 167)
 		var pts := floor_poly(p, PackedVector2Array([Vector2.from_angle(k) * s, Vector2.from_angle(k + 2.3) * s * 0.6,
 			Vector2.from_angle(k + 4.1) * s * 0.8]))
-		thick(pts, Vector2(0, 1.5), style().bone.lerp(run.colors[1], 0.4), 0.85 * al, 1.5)
+		thick(pts, Vector2(0, 3.0), run.colors[1].lerp(style().bone, 0.3), 0.95 * al, 2.0)
 
 
 ## The mirror standing on the floor at `foot`: frame, glass, a glint running down; it rises through the startup.

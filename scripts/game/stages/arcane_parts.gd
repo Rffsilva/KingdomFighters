@@ -551,7 +551,7 @@ func sp_motif(kind: StringName, c: Vector2, size: float, d: Vector2, colors: Arr
 	var side := d.orthogonal()
 	# The floor under it: a standing thorn or icicle casts along the light, the rest drop a shadow.
 	if kind == &"thorn" or kind == &"icicle":
-		cast(c, size * 0.5, size * 2.4, al)
+		cast(c, size * 0.4, size * 1.3, al * 0.8)
 	else:
 		drop_shadow(c + Vector2(0, SP_CHEST), SP_CHEST, size * 1.2, al * SP_MOTIF_SHADOW)
 	match kind:
@@ -631,7 +631,8 @@ func sp_motif(kind: StringName, c: Vector2, size: float, d: Vector2, colors: Arr
 		&"leaf":
 			page_leaf(c, size, t * 0.25 + seed, colors, al)
 		&"thorn":
-			solid_spike(c, size * 2.2, size * 0.8, fill, al, size * 0.2)
+			facet(c - Vector2(0, size), size * 1.6, Color(colors[0], 0.22 * al))
+			solid_spike(c, size * 2.4, size * 1.25, glow.lerp(style().bone, 0.1), al, size * 0.2)
 		&"icicle":
 			solid_spike(c, size * 2.6, size * 1.0, colors[0].lerp(style().bone, 0.45), al)
 

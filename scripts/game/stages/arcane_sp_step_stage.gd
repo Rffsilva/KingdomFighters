@@ -12,7 +12,10 @@ const AFTER_TICKS := 70
 const DOOR_W := 30.0
 const DOOR_H := 72.0
 const PIECES_DEFAULT := 9
-const PIECE_SIZE := 13.0
+const PIECE_SIZE := 15.0
+const NOTE_SIZE := 30.0
+const THORN_BOOST := 1.5
+const CARPET_GLOW := 0.3
 const POOL_R := 40.0
 const STREAK_WIDTH := 5.0
 const NOVA_TICKS := 14
@@ -95,6 +98,17 @@ func standing(run: Dictionary, al: float) -> void:
 			var foot: Vector2 = e
 			stand(foot, func(): _door(foot, run, fade))
 		return
+	if kind == &"notes":
+		var m := count(int(vk(run, "pieces", PIECES_DEFAULT)))
+		for k in m:
+			var foot2 := from.lerp(to, float(k + 1) / (m + 1))
+			var kk := k
+			var grow2 := clampf(float(tick() - int(run.start) - k * 2) / 8.0, 0.0, 1.0)
+			stand(foot2, func():
+				contact_shadow(foot2, NOTE_SIZE * 0.6, fade)
+				facet(foot2 - Vector2(0, NOTE_SIZE), NOTE_SIZE * 1.6, Color(run.colors[0], 0.25 * fade * grow2))
+				rune_tablet(foot2 - Vector2(0, NOTE_SIZE * (0.9 + 0.2 * sin(tick() * 0.15 + kk))), NOTE_SIZE * grow2, int(run.seed) + kk, Color(run.colors[1], 1.0), fade, 0.5 * sin(tick() * 0.05 + kk)))
+		return
 	if kind != &"flame" and kind != &"thorn":
 		return
 	var n := count(int(vk(run, "pieces", PIECES_DEFAULT)))
@@ -112,10 +126,12 @@ func _piece(kind: StringName, foot: Vector2, k: int, run: Dictionary, al: float)
 	contact_shadow(foot, PIECE_SIZE, al)
 	var t := tick() - int(run.start)
 	var grow := clampf(float(t - k * 2) / 8.0, 0.0, 1.0)
+	if kind == &"thorn":
+		facet(foot, PIECE_SIZE * 3.0, Color(run.colors[0], CARPET_GLOW * al))
 	if kind == &"flame":
 		sp_motif(&"mote", foot - Vector2(0, PIECE_SIZE * 1.5 * grow), PIECE_SIZE * grow, Vector2.UP, run.colors, al, t + k * 5, k)
 	else:
-		sp_motif(&"thorn", foot, PIECE_SIZE * grow, Vector2.UP, run.colors, al, t, k)
+		sp_motif(&"thorn", foot, PIECE_SIZE * THORN_BOOST * grow, Vector2.UP, run.colors, al, t, k)
 
 
 func draw_air(run: Dictionary, al: float) -> void:

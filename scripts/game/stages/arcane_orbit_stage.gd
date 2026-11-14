@@ -254,17 +254,18 @@ func _note(at: Vector2, size: float, colors: Array, al: float, k: int) -> void:
 func _vine(foot: Vector2, tip: Vector2, size: float, colors: Array, al: float, k: int) -> void:
 	var pts := PackedVector2Array()
 	var sway := sin(tick() * 0.12 + k) * size
+	facet(foot, size * 1.8, Color(colors[0], 0.22 * al))
 	for n in 7:
 		var u := float(n) / 6.0
 		pts.append(foot.lerp(tip, u) + Vector2(sway * sin(PI * u) * (1.0 if k % 2 == 0 else -1.0), 0))
 	for n in 7:
 		var u := float(n) / 6.0
-		solid_ball(pts[n], lerpf(9.0, 5.0, u), Color(style().ink.lerp(colors[0], 0.6), 1.0), al)
+		solid_ball(pts[n], lerpf(11.0, 6.0, u), Color(style().ink.lerp(colors[0], 0.85), 1.0), al)
 	for t in THORNS:
 		var p := pts[1 + t]
 		var side := 1.0 if t % 2 == 0 else -1.0
-		solid_blade(p, p + Vector2(side * size * 0.8, -size * 0.4), 8.0, Color(colors[1], 1.0), al)
-	solid_spike(tip + Vector2(0, 2), size * 0.8, 9.0, Color(colors[0], 1.0), al)
+		solid_blade(p, p + Vector2(side * size * 1.0, -size * 0.5), 11.0, Color(colors[1], 1.0), al)
+	solid_spike(tip + Vector2(0, 2), size * 0.9, 13.0, Color(colors[0], 1.0), al)
 
 
 # --- Air pieces ---
