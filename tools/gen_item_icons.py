@@ -183,7 +183,7 @@ def _card_job(key):
 
 
 def castle_keys():
-    return list(castle_table.GOODS) + list(castle_table.IDS) + ["oath"]
+    return list(castle_table.GOODS) + list(castle_table.IDS) + list(castle_table.OUT_IDS) + ["oath"]
 
 
 def _castle_job(key):
@@ -192,6 +192,8 @@ def _castle_job(key):
         model = castle_table.good_icon(key)
     elif key == "oath":
         model = castle_table.oath_mark()
+    elif key in castle_table.OUT_IDS:
+        model = castle_table.out_icon(key)
     else:
         model = castle_table.icon(key)
     save(fit(tight(model)), "castle", key + ".png")

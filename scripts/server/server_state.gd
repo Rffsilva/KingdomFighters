@@ -143,9 +143,11 @@ func _realm_view(code: String, account_id: int) -> Dictionary:
 ## things, or an error: forbidden (not a member), invalid, no_gold, no_reward. The army (docs/design/battles.md):
 ## "realm_hire" hires `count` soldiers of `kind` with the treasury (errors unknown, full, archers, elite, gold),
 ## The castle (docs/design/castle.md): "realm_build" raises `building` one level (admins only: not_admin; cannot_build
-## when the Keep, goods or gold fall short), "realm_swear" / "realm_unswear" put a character `code` on the member's roll
+## when the Keep, goods or gold fall short; levels from 4 up are orders for the crew: castle management, section 1),
+## "realm_order_cancel" (`index`; admins), "realm_estate_build" (`plot`, `building`; admins; cannot_build), "realm_estate_clear"
+## (`plot`; errors empty, busy), "realm_swap" (`from`, `to`, `times`; admins; errors market, unknown, short, full), "realm_swear" / "realm_unswear" put a character `code` on the member's roll
 ## (errors level, limit, already, invalid), "realm_cart" brings a chest's goods home ({food, timber, stone}, clamped;
-## answers "stored"); "realm_get" settles the goods up to the server's clock first.
+## answers "stored"; an optional `depth`, the sum of the chests' depths, takes ten minutes each off the running order, clamped); "realm_get" settles the goods up to the server's clock first.
 ## The realm map (docs/design/realm.md), any member: "realm_map" answers the realm settled to now ("map"), "realm_collect"
 ## opens every chest into the treasury ("gold"), "realm_attack" `territory` begins the Kingdom's one attack (errors from
 ## RealmState.can_attack: own, attacking, not_adjacent, limit) and answers the defender "kit" {race, threat, level,
@@ -210,10 +212,35 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 		"realm_build":
 			if not kingdoms.is_admin(code, id):
 				return fail("not_admin")
-			var why := state.build(str(account.name), StringName(str(op.get("building", ""))), int(kingdoms.clock.call()),
+			var why := state.order_castle(str(account.name), StringName(str(op.get("building", ""))), int(kingdoms.clock.call()),
 					KINGDOM_CONFIG, CASTLE_CONFIG)
 			if why != "":
 				return fail("cannot_build")
+		"realm_order_cancel":
+			if not kingdoms.is_admin(code, id):
+				return fail("not_admin")
+			if state.order_cancel(int(op.get("index", -1)), int(kingdoms.clock.call()), CASTLE_CONFIG) != "":
+				return fail("invalid")
+		"realm_estate_build":
+			if not kingdoms.is_admin(code, id):
+				return fail("not_admin")
+			var why := state.estate_build(str(account.name), int(op.get("plot", -1)), StringName(str(op.get("building", ""))),
+					int(kingdoms.clock.call()), KINGDOM_CONFIG, CASTLE_CONFIG)
+			if why != "":
+				return fail("cannot_build")
+		"realm_estate_clear":
+			if not kingdoms.is_admin(code, id):
+				return fail("not_admin")
+			var why := state.estate_clear(int(op.get("plot", -1)), int(kingdoms.clock.call()), CASTLE_CONFIG)
+			if why != "":
+				return fail(why)
+		"realm_swap":
+			if not kingdoms.is_admin(code, id):
+				return fail("not_admin")
+			var why := state.swap(StringName(str(op.get("from", ""))), StringName(str(op.get("to", ""))), int(op.get("times", 1)),
+					int(kingdoms.clock.call()), CASTLE_CONFIG)
+			if why != "":
+				return fail(why)
 		"realm_swear":
 			var sheet := CharacterSheet.from_code(str(op.get("code", "")), AccountVault.rules())
 			if sheet == null:
@@ -233,7 +260,7 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 			var cart: Variant = op.get("cart", {})
 			if not cart is Dictionary or cart.is_empty():
 				return fail("invalid")
-			var stored := state.add_goods(str(account.name), CASTLE_CONFIG.clamp_cart(cart), int(kingdoms.clock.call()), CASTLE_CONFIG)
+			var stored := state.add_cart(str(account.name), CASTLE_CONFIG.clamp_cart(cart), int(op.get("depth", 0)), int(kingdoms.clock.call()), CASTLE_CONFIG)
 			_save_realm(code)
 			var carted := _realm_view(code, id)
 			carted["stored"] = stored
@@ -860,7 +887,7 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			return {"ok": true, "pieces": bank(code).pieces}
 		"bank_put", "bank_take":
 			return bank_move(code, id, name == "bank_put", op.get("piece"))
-		"realm_get", "realm_give", "realm_renown", "realm_tree_buy", "realm_tree_refund", "realm_tree_recommend", "realm_claim", "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_swear", "realm_unswear", "realm_cart", "realm_map", "realm_collect", "realm_attack", "realm_settle_attack", "realm_upgrade", "realm_govern", "realm_ungovern", "realm_defend", "realm_settle_defence":
+		"realm_get", "realm_give", "realm_renown", "realm_tree_buy", "realm_tree_refund", "realm_tree_recommend", "realm_claim", "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_order_cancel", "realm_estate_build", "realm_estate_clear", "realm_swap", "realm_swear", "realm_unswear", "realm_cart", "realm_map", "realm_collect", "realm_attack", "realm_settle_attack", "realm_upgrade", "realm_govern", "realm_ungovern", "realm_defend", "realm_settle_defence":
 			return realm_op(name, code, account, op)
 		"send_confirmation":
 			if not mailer.enabled():

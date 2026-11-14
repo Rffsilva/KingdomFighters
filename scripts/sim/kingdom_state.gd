@@ -9,6 +9,8 @@ const GIFT := "gift"
 const SPEND := "spend"
 const INCOME := "income"
 const REALM := "realm"
+## A line the castle's crew wrote: an order done or called off, an Age reached (no gold in it).
+const ORDER := "order"
 
 ## The treasury: gold for soldiers, repairs and buildings. It never goes back to a purse.
 var treasury := 0
@@ -36,8 +38,16 @@ var map := RealmState.new()
 ## Kingdom. Old saves have none.
 var tree: Dictionary = {}
 
+## Castle management (docs/design/castle-management.md, sections 1 to 3). `orders` is the crew's list in the order they were
+## placed: {kind: "castle" | "estate", id, level (the level it reaches), plot (-1 for the castle), base (seconds before the
+## Workshop), start, end (unix seconds; 0 while it waits for a crew), paid: {timber, stone, gold}}. `estate` is the six
+## plots, each {} (empty) or {id, level}. Old saves have neither.
+var orders: Array = []
+var estate: Array = []
+
 const TREE: PassiveTreeConfig = preload("res://data/kingdom/passive_tree.tres")
 const KINGDOM_CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
+const CASTLE_CFG: CastleConfig = preload("res://data/kingdom/castle_config.tres")
 
 
 # --- The passive tree (docs/design/castle-management.md, section 5): one tree for the Kingdom, every member gains ---
@@ -275,13 +285,13 @@ func building_level(id: StringName) -> int:
 
 ## What each good can hold with this Kingdom's Storehouse.
 func storage_of(_good: StringName, castle: CastleConfig) -> int:
-	return castle.storage_at(building_level(&"storehouse"))
+	return castle.storage_at(building_level(&"storehouse")) * (100 + CastleEffects.storage_percent(self, castle)) / 100
 
 
 ## Units of `good` made an hour.
 func production_of(good: StringName, castle: CastleConfig) -> int:
 	var maker := CastleConfig.producer_of(good)
-	return 0 if maker == &"" else castle.production_at(good, building_level(maker))
+	return 0 if maker == &"" else castle.production_at(good, building_level(maker)) * (100 + CastleEffects.production_percent(self, good, castle)) / 100
 
 
 ## Brings the goods up to `at`: the first settle grants the starting goods, later ones add whole hours of production
@@ -294,12 +304,12 @@ func settle(at: int, castle: CastleConfig) -> void:
 			goods[str(good)] = maxi(goods_of(good), mini(start, storage_of(good, castle)))
 		return
 	var hours := (at - produced_at) / 3600
-	if hours <= 0:
-		return
-	produced_at += hours * 3600
-	for good in CastleConfig.GOODS:
-		var have := goods_of(good)
-		goods[str(good)] = maxi(have, mini(have + production_of(good, castle) * hours, storage_of(good, castle)))
+	if hours > 0:
+		produced_at += hours * 3600
+		for good in CastleConfig.GOODS:
+			var have := goods_of(good)
+			goods[str(good)] = maxi(have, mini(have + production_of(good, castle) * hours, storage_of(good, castle)))
+	settle_orders(at, castle)
 
 
 ## Why building `id` one level up cannot happen now, "" when it can (the goods and gold as they stand).
@@ -339,7 +349,7 @@ func build(who: String, id: StringName, at: int, config: KingdomConfig, castle: 
 		spend(who, gold, "Built %s %d" % [castle.name_of(id), next], at, config)
 	else:
 		_note(who, SPEND, 0, "Built %s %d" % [castle.name_of(id), next], at, config)
-	buildings[str(id)] = next
+	_set_level(id, next, at, config)
 	return ""
 
 
@@ -355,6 +365,355 @@ func add_goods(_who: String, amounts: Dictionary, at: int, castle: CastleConfig)
 			goods[str(good)] = goods_of(good) + put
 			stored[str(good)] = put
 	return stored
+
+
+## Sets building `id` to `level`; a Keep that crosses into a new Age writes the Age's line in the ledger.
+func _set_level(id: StringName, level: int, at: int, config: KingdomConfig) -> void:
+	var age := CASTLE_CFG.age_of(keep_level())
+	buildings[str(id)] = level
+	if id == CastleConfig.KEEP and CASTLE_CFG.age_of(level) != age:
+		_note("", ORDER, 0, "The Kingdom reached the %s Age" % CASTLE_CFG.age_name(CASTLE_CFG.age_of(level)), at, config)
+
+
+# --- Orders, Ages and the estate (docs/design/castle-management.md, sections 1 to 3) ---
+
+## The Age (1 to 3) the Keep is in.
+func age() -> int:
+	return CASTLE_CFG.age_of(keep_level())
+
+
+## Level of outbuilding `id` on the estate (0 when none stands).
+func estate_level(id: StringName) -> int:
+	var n := 0
+	for p in estate:
+		if p is Dictionary and str(p.get("id", "")) == str(id):
+			n += int(p.get("level", 0))
+	return n
+
+
+## The plot (0 to 5) outbuilding `id` stands on, -1 for none.
+func estate_plot_of(id: StringName) -> int:
+	for k in estate.size():
+		if estate[k] is Dictionary and str(estate[k].get("id", "")) == str(id):
+			return k
+	return -1
+
+
+## What stands on plot `plot`: {id, level} or {}.
+func estate_at(plot: int) -> Dictionary:
+	if plot < 0 or plot >= estate.size() or not estate[plot] is Dictionary:
+		return {}
+	return (estate[plot] as Dictionary).duplicate()
+
+
+## The orders waiting or running for this building (`plot` -1 for a castle building).
+func queued_levels(kind: String, id: StringName, plot: int) -> int:
+	var n := 0
+	for o in orders:
+		if str(o.kind) == kind and str(o.id) == str(id) and int(o.plot) == plot:
+			n += 1
+	return n
+
+
+func orders_running() -> int:
+	var n := 0
+	for o in orders:
+		if int(o.end) > 0:
+			n += 1
+	return n
+
+
+## Orders the crews and the queue can hold now.
+func order_room(castle: CastleConfig) -> int:
+	return castle.crews_at(keep_level()) + castle.queue_size - orders.size()
+
+
+## Seconds an order takes once its crew starts it, the Workshop taken off (at least 1).
+func order_seconds(base: int, castle: CastleConfig) -> int:
+	return maxi(base * (100 - CastleEffects.order_time_less_percent(self, castle)) / 100, 1) if base > 0 else 0
+
+
+## What reaching `level` of a castle building (`plot` -1) or of an outbuilding costs: {timber, stone, gold}.
+func order_cost(kind: String, id: StringName, level: int, castle: CastleConfig) -> Dictionary:
+	if kind == "estate":
+		return {"timber": castle.out_cost(level, &"timber"), "stone": castle.out_cost(level, &"stone"), "gold": castle.out_cost(level, &"gold")}
+	return {"timber": castle.cost_of(id, level, &"timber"), "stone": castle.cost_of(id, level, &"stone"), "gold": castle.cost_of(id, level, &"gold")}
+
+
+## The seconds order for `level` takes before the Workshop.
+func order_base(kind: String, level: int, castle: CastleConfig) -> int:
+	return castle.out_build_seconds(level) if kind == "estate" else castle.castle_build_seconds(level)
+
+
+func _cost_problem(cost: Dictionary) -> String:
+	for good in [&"timber", &"stone"]:
+		var short: int = int(cost.get(str(good), 0)) - goods_of(good)
+		if short > 0:
+			return "Short of %d %s." % [short, good]
+	var gold_short: int = int(cost.get("gold", 0)) - treasury
+	if gold_short > 0:
+		return "Short of %d gold." % gold_short
+	return ""
+
+
+## Why the next level of castle building `id` (after the ones queued) cannot be ordered now, "" when it can. The Keep's
+## level is the one that is built, not the one that waits.
+func order_problem(id: StringName, castle: CastleConfig, config: KingdomConfig) -> String:
+	if not castle.has_building(id):
+		return "There is no such building."
+	var next := building_level(id) + queued_levels("castle", id, -1) + 1
+	if next > CastleConfig.MAX_LEVEL:
+		return "It is at its highest level."
+	if id == CastleConfig.KEEP:
+		var need := castle.keep_needs(next)
+		if level(config) < need:
+			return "The Kingdom must reach level %d first." % need
+	elif next > building_level(CastleConfig.KEEP):
+		return "The Keep must reach level %d first." % next
+	var why := _cost_problem(order_cost("castle", id, next, castle))
+	if why != "":
+		return why
+	if order_base("castle", next, castle) > 0 and order_room(castle) <= 0:
+		return "The queue is full."
+	return ""
+
+
+## `who` orders the next level of castle building `id`: paid now, built at once when its time is 0, else it goes to the
+## crew or waits in the queue. Settles first. Returns "" or the problem.
+func order_castle(who: String, id: StringName, at: int, config: KingdomConfig, castle: CastleConfig) -> String:
+	settle(at, castle)
+	var problem := order_problem(id, castle, config)
+	if problem != "":
+		return problem
+	var next := building_level(id) + queued_levels("castle", id, -1) + 1
+	if order_base("castle", next, castle) == 0:
+		return build(who, id, at, config, castle)
+	_place("castle", id, next, -1, who, at, config, castle)
+	return ""
+
+
+## Why outbuilding `id` cannot be ordered on plot `plot` now, "" when it can.
+func estate_problem(plot: int, id: StringName, castle: CastleConfig, _config: KingdomConfig) -> String:
+	if plot < 0 or plot >= castle.plots():
+		return "There is no such plot."
+	if not castle.has_outbuilding(id):
+		return "There is no such building."
+	if keep_level() < castle.plot_needs(plot):
+		return "This plot opens at Keep %d." % castle.plot_needs(plot)
+	var here := estate_at(plot)
+	var next := 1
+	if not here.is_empty():
+		if str(here.id) != str(id):
+			return "The plot is taken."
+		next = int(here.level) + queued_levels("estate", id, plot) + 1
+	elif estate_plot_of(id) >= 0:
+		return "It stands on another plot."
+	if next > CastleConfig.MAX_OUT_LEVEL:
+		return "It is at its highest level."
+	if keep_level() < castle.out_needs(next):
+		return "The Keep must reach level %d first." % castle.out_needs(next)
+	var why := _cost_problem(order_cost("estate", id, next, castle))
+	if why != "":
+		return why
+	if order_base("estate", next, castle) > 0 and order_room(castle) <= 0:
+		return "The queue is full."
+	return ""
+
+
+## `who` builds outbuilding `id` on plot `plot`, or raises it a level: paid now, at once for level 1, else ordered.
+func estate_build(who: String, plot: int, id: StringName, at: int, config: KingdomConfig, castle: CastleConfig) -> String:
+	settle(at, castle)
+	var problem := estate_problem(plot, id, castle, config)
+	if problem != "":
+		return problem
+	var here := estate_at(plot)
+	var next := 1 if here.is_empty() else int(here.level) + queued_levels("estate", id, plot) + 1
+	if order_base("estate", next, castle) == 0:
+		_pay(order_cost("estate", id, next, castle), who, "Built %s %d" % [castle.out_name(id), next], at, config)
+		_put_plot(plot, id, next)
+		return ""
+	_place("estate", id, next, plot, who, at, config, castle)
+	return ""
+
+
+## Clears plot `plot`: the outbuilding is gone and `clear_refund_percent` of its timber and stone comes back (as much as
+## the Storehouse holds). Returns "" or why not: empty, busy (an order is on the plot).
+func estate_clear(plot: int, at: int, castle: CastleConfig) -> String:
+	settle(at, castle)
+	var here := estate_at(plot)
+	if here.is_empty():
+		return "empty"
+	if queued_levels("estate", StringName(str(here.id)), plot) > 0:
+		return "busy"
+	var back := {}
+	for good in [&"timber", &"stone"]:
+		var sum := 0
+		for lvl in range(1, int(here.level) + 1):
+			sum += castle.out_cost(lvl, good)
+		back[str(good)] = sum * castle.clear_refund_percent / 100
+	_put_plot(plot, &"", 0)
+	_refund_goods(back, castle)
+	return ""
+
+
+func _put_plot(plot: int, id: StringName, lvl: int) -> void:
+	while estate.size() <= plot:
+		estate.append({})
+	estate[plot] = {} if lvl <= 0 else {"id": str(id), "level": lvl}
+
+
+## Takes the price (goods now, gold from the treasury with a ledger line).
+func _pay(cost: Dictionary, who: String, what: String, at: int, config: KingdomConfig) -> void:
+	for good in [&"timber", &"stone"]:
+		goods[str(good)] = goods_of(good) - int(cost.get(str(good), 0))
+	var gold := int(cost.get("gold", 0))
+	if gold > 0:
+		spend(who, gold, what, at, config)
+	else:
+		_note(who, SPEND, 0, what, at, config)
+
+
+## Puts back goods, never past the Storehouse and never taking stock away.
+func _refund_goods(back: Dictionary, castle: CastleConfig) -> void:
+	for good in [&"timber", &"stone", &"food"]:
+		var n := int(back.get(str(good), 0))
+		if n > 0:
+			goods[str(good)] = maxi(goods_of(good), mini(goods_of(good) + n, storage_of(good, castle)))
+
+
+func _place(kind: String, id: StringName, lvl: int, plot: int, who: String, at: int, config: KingdomConfig, castle: CastleConfig) -> void:
+	var cost := order_cost(kind, id, lvl, castle)
+	var name := castle.out_name(id) if kind == "estate" else castle.name_of(id)
+	_pay(cost, who, "Ordered %s %d" % [name, lvl], at, config)
+	orders.append({"kind": kind, "id": str(id), "level": lvl, "plot": plot, "base": order_base(kind, lvl, castle), "start": 0, "end": 0,
+		"paid": {"timber": int(cost.timber), "stone": int(cost.stone), "gold": int(cost.gold)}})
+	_start_waiting(at, castle)
+
+
+## Crews that are free take the waiting orders, in the order they were placed, starting at `t`.
+func _start_waiting(t: int, castle: CastleConfig) -> void:
+	for o in orders:
+		if int(o.end) > 0:
+			continue
+		if orders_running() >= castle.crews_at(keep_level()):
+			return
+		o["start"] = maxi(t, 1)
+		o["end"] = maxi(t, 1) + order_seconds(int(o.base), castle)
+
+
+## Brings the crews up to `at`: every running order whose time is up is finished (in the order they end, the next one
+## starting the moment its crew is free), so a queue goes on while everyone is away. Integer math, same everywhere.
+func settle_orders(at: int, castle: CastleConfig) -> void:
+	var guard := 0
+	while guard < 64:
+		guard += 1
+		var best := -1
+		for i in orders.size():
+			var e := int(orders[i].end)
+			if e > 0 and e <= at and (best < 0 or e < int(orders[best].end)):
+				best = i
+		if best < 0:
+			break
+		var done: Dictionary = orders[best]
+		orders.remove_at(best)
+		_finish(done, int(done.end), castle)
+		_start_waiting(int(done.end), castle)
+	_start_waiting(at, castle)
+
+
+func _finish(o: Dictionary, at: int, castle: CastleConfig) -> void:
+	var name := castle.out_name(StringName(str(o.id))) if str(o.kind) == "estate" else castle.name_of(StringName(str(o.id)))
+	if str(o.kind) == "estate":
+		_put_plot(int(o.plot), StringName(str(o.id)), int(o.level))
+	else:
+		_set_level(StringName(str(o.id)), int(o.level), at, KINGDOM_CONFIG)
+	_note("", ORDER, 0, "%s %d is done" % [name, int(o.level)], at, KINGDOM_CONFIG)
+
+
+## Seconds left on a running order at `at` (its whole time for one that waits).
+func order_left(o: Dictionary, at: int, castle: CastleConfig) -> int:
+	return maxi(int(o.end) - at, 0) if int(o.end) > 0 else order_seconds(int(o.base), castle)
+
+
+## Calls off order `index`: before it starts it pays everything back, under way `cancel_running_refund_percent`. Orders
+## placed after it for the same building (the next levels) are called off too. Returns "" or "none" when there is no such order.
+func order_cancel(index: int, at: int, castle: CastleConfig) -> String:
+	settle(at, castle)
+	if index < 0 or index >= orders.size():
+		return "none"
+	var first: Dictionary = orders[index]
+	var gone: Array = []
+	for o in orders:
+		if str(o.kind) == str(first.kind) and str(o.id) == str(first.id) and int(o.plot) == int(first.plot) and int(o.level) >= int(first.level):
+			gone.append(o)
+	var back := {"timber": 0, "stone": 0}
+	var gold := 0
+	for o in gone:
+		var pct := castle.cancel_running_refund_percent if int(o.end) > 0 else 100
+		back.timber += int(o.paid.timber) * pct / 100
+		back.stone += int(o.paid.stone) * pct / 100
+		gold += int(o.paid.gold) * pct / 100
+		orders.erase(o)
+	_refund_goods(back, castle)
+	if gold > 0:
+		treasury += gold
+		_note("", INCOME, gold, "An order called off", at, KINGDOM_CONFIG)
+	_start_waiting(at, castle)
+	return ""
+
+
+## A chest's cart comes home: the Stables add their share, the goods are stored (add_goods) and the chest takes
+## `chest_seconds_per_depth` x `depth` off the running order that ends first (never past `at`). Returns what was stored.
+func add_cart(who: String, cart: Dictionary, depth: int, at: int, castle: CastleConfig) -> Dictionary:
+	settle(at, castle)
+	var more := {}
+	var pct := CastleEffects.cart_percent(self, castle)
+	for good in cart:
+		more[str(good)] = int(cart[good]) * (100 + pct) / 100
+	var stored := add_goods(who, more, at, castle)
+	speed_up(clampi(depth, 0, castle.chest_depth_cap) * castle.chest_seconds_per_depth, at, castle)
+	return stored
+
+
+## Takes `seconds` off the running order that ends first.
+func speed_up(seconds: int, at: int, castle: CastleConfig) -> void:
+	if seconds <= 0:
+		return
+	var best := -1
+	for i in orders.size():
+		var e := int(orders[i].end)
+		if e > 0 and (best < 0 or e < int(orders[best].end)):
+			best = i
+	if best >= 0:
+		orders[best]["end"] = maxi(int(orders[best].end) - seconds, maxi(at, int(orders[best].start)))
+	settle_orders(at, castle)
+
+
+## Why `times` swaps of `from` for `to` cannot happen, "" when they can: market (no Market), unknown, short (not enough
+## of `from`), full (no room for the result).
+func swap_problem(from: StringName, to: StringName, times: int, castle: CastleConfig) -> String:
+	var rate := CastleEffects.swap_rate(self, castle)
+	if int(rate.give) <= 0:
+		return "market"
+	if from == to or from not in CastleConfig.GOODS or to not in CastleConfig.GOODS or times <= 0:
+		return "unknown"
+	if goods_of(from) < int(rate.give) * castle.market_batch * times:
+		return "short"
+	if goods_of(to) + int(rate.get) * castle.market_batch * times > storage_of(to, castle):
+		return "full"
+	return ""
+
+
+## Gives `times` x (the Market's give x the batch) of `from` for the get of `to`. Returns "" or swap_problem's.
+func swap(from: StringName, to: StringName, times: int, at: int, castle: CastleConfig) -> String:
+	settle(at, castle)
+	var why := swap_problem(from, to, times, castle)
+	if why != "":
+		return why
+	var rate := CastleEffects.swap_rate(self, castle)
+	goods[str(from)] = goods_of(from) - int(rate.give) * castle.market_batch * times
+	goods[str(to)] = goods_of(to) + int(rate.get) * castle.market_batch * times
+	return ""
 
 
 func sworn_of(member: String) -> Array:
@@ -429,7 +788,7 @@ func apply_battle(result: Dictionary, who: String, at: int, config: KingdomConfi
 				out.lost[str(kind)] = gone
 	if bool(result.get("won", false)):
 		# Field surgeons: a share of the fallen come home after a won siege.
-		var back_percent := PassiveEffects.percent(ranks, &"warlord_fallen")
+		var back_percent := CastleEffects.fallen_back_percent(self, CASTLE_CFG, PassiveEffects.percent(ranks, &"warlord_fallen"))
 		for kind in out.lost:
 			var back: int = int(out.lost[kind]) * back_percent / 100
 			if back > 0:
@@ -610,6 +969,12 @@ func to_dict() -> Dictionary:
 		out["buildings"] = buildings.duplicate()
 	if not sworn.is_empty():
 		out["sworn"] = sworn.duplicate(true)
+	if not orders.is_empty():
+		out["orders"] = orders.duplicate(true)
+	for p in estate:
+		if p is Dictionary and not p.is_empty():
+			out["estate"] = estate.duplicate(true)
+			break
 	if not tree_ranks().is_empty():
 		out["tree"] = {"ranks": tree_ranks()}
 	if not map.held.is_empty() or map.attacking >= 0 or not map.news.is_empty() or not map.owed.is_empty():
@@ -667,6 +1032,26 @@ static func from_dict(d: Variant) -> KingdomState:
 			# A save never holds more ranks than the Kingdom's level pays for: the extra are taken back.
 			if s.tree_spent() > s.tree_points_total():
 				s.tree = {}
+	# Saves from before castle management have no orders and an empty estate.
+	var plots: Variant = d.get("estate", [])
+	if plots is Array:
+		for p in plots:
+			var id := StringName(str(p.get("id", ""))) if p is Dictionary else &""
+			if s.estate.size() >= CASTLE_CFG.plots():
+				break
+			if id in CastleConfig.OUTBUILDINGS and int(p.get("level", 0)) > 0 and s.estate_plot_of(id) < 0:
+				s.estate.append({"id": str(id), "level": clampi(int(p.level), 1, CastleConfig.MAX_OUT_LEVEL)})
+			else:
+				s.estate.append({})
+	var queue: Variant = d.get("orders", [])
+	if queue is Array:
+		for o in queue:
+			if o is Dictionary and str(o.get("kind", "")) in ["castle", "estate"] and int(o.get("level", 0)) > 0 and s.orders.size() < 16:
+				var paid: Variant = o.get("paid", {})
+				var pay: Dictionary = paid if paid is Dictionary else {}
+				s.orders.append({"kind": str(o.kind), "id": str(o.get("id", "")), "level": int(o.level), "plot": int(o.get("plot", -1)),
+					"base": maxi(int(o.get("base", 0)), 0), "start": maxi(int(o.get("start", 0)), 0), "end": maxi(int(o.get("end", 0)), 0),
+					"paid": {"timber": maxi(int(pay.get("timber", 0)), 0), "stone": maxi(int(pay.get("stone", 0)), 0), "gold": maxi(int(pay.get("gold", 0)), 0)}})
 	var oaths: Variant = d.get("sworn", {})
 	if oaths is Dictionary:
 		for member in oaths:

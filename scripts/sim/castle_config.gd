@@ -11,6 +11,9 @@ const KEEP := &"keep"
 ## The buildings in display order.
 const BUILDINGS: Array[StringName] = [&"keep", &"farm", &"lumber_camp", &"quarry", &"storehouse", &"barracks", &"walls", &"watchtower"]
 const MAX_LEVEL := 10
+## The estate's outbuildings in display order (docs/design/castle-management.md, section 3).
+const OUTBUILDINGS: Array[StringName] = [&"mill", &"sawmill", &"stonemason", &"granary", &"market", &"stables", &"workshop", &"infirmary"]
+const MAX_OUT_LEVEL := 5
 
 ## building id -> {name, timber: [10], stone: [10], gold: [10]}: the price of reaching level 1 to 10.
 @export var buildings: Dictionary = {}
@@ -36,6 +39,36 @@ const MAX_LEVEL := 10
 @export var cart_per_level: Dictionary = {}
 @export var cart_depth_percent: Array = []
 @export var cart_cap: Dictionary = {}
+## Build time (castle management, section 1), in seconds: a castle building by the level reached (index L, 0 to 10), an
+## outbuilding by its level (index L, 0 to 5). 0 is at once.
+@export var castle_seconds: Array = []
+@export var outbuilding_seconds: Array = []
+## Orders waiting behind the crew's, the Keep level of the second crew, the seconds a chest takes off the running order for
+## each point of its depth, and the most depth one report may claim (a server clamps a client's claim).
+@export var queue_size := 3
+@export var second_crew_keep := 8
+@export var chest_seconds_per_depth := 600
+@export var chest_depth_cap := 40
+## Calling an order off: the percent of its price that returns once it has started (before, all of it).
+@export var cancel_running_refund_percent := 50
+## Ages (section 2): each Age's name and the Keep level it begins at; the Keep level each estate plot opens at; an
+## outbuilding of level L needs Keep `keep_per_out_level` x L.
+@export var age_names: Array = []
+@export var age_keep: Array = []
+@export var plot_keep: Array = []
+@export var keep_per_out_level := 2
+## The estate (section 3): outbuilding id -> {name, percent: the percent each level gives}; the price of reaching level
+## 1 to 5 ({timber, stone, gold}: index 0 is level 1); the share of its goods a cleared plot returns.
+@export var outbuildings: Dictionary = {}
+@export var outbuilding_cost: Dictionary = {}
+@export var clear_refund_percent := 50
+## The Market: by Market level (index 0 unused) the units given and the units got of another good, and the units one swap
+## moves at a time (rates multiply by it).
+@export var market_give: Array = []
+@export var market_get: Array = []
+@export var market_batch := 10
+## The most the Infirmary and the passive tree's field surgeons bring back of the fallen of a won siege, in percent.
+@export var fallen_cap_percent := 50
 ## Sworn fighters per member and the level a character needs to be sworn.
 @export var sworn_limit := 2
 @export var sworn_min_level := 10
@@ -109,3 +142,76 @@ func clamp_cart(cart: Dictionary) -> Dictionary:
 		if n > 0:
 			out[str(good)] = n
 	return out
+
+
+# --- Build time, Ages and the estate (docs/design/castle-management.md) ---
+
+## Seconds building castle level `level` takes before the Workshop (0: at once).
+func castle_build_seconds(level: int) -> int:
+	return int(castle_seconds[clampi(level, 0, castle_seconds.size() - 1)]) if not castle_seconds.is_empty() else 0
+
+
+## Seconds an outbuilding's level `level` takes before the Workshop (0: at once).
+func out_build_seconds(level: int) -> int:
+	return int(outbuilding_seconds[clampi(level, 0, outbuilding_seconds.size() - 1)]) if not outbuilding_seconds.is_empty() else 0
+
+
+## The crews a Keep of `keep` level has.
+func crews_at(keep: int) -> int:
+	return 2 if keep >= second_crew_keep else 1
+
+
+## The Age (1 to 3) a Keep of `keep` level is in.
+func age_of(keep: int) -> int:
+	var age := 1
+	for k in age_keep.size():
+		if keep >= int(age_keep[k]):
+			age = k + 1
+	return age
+
+
+func age_name(age: int) -> String:
+	return str(age_names[clampi(age - 1, 0, age_names.size() - 1)]) if not age_names.is_empty() else ""
+
+
+func plots() -> int:
+	return plot_keep.size()
+
+
+## The Keep level estate plot `plot` (0 to 5) opens at.
+func plot_needs(plot: int) -> int:
+	return int(plot_keep[plot]) if plot >= 0 and plot < plot_keep.size() else 1 << 20
+
+
+## The Keep level an outbuilding of level `level` needs.
+func out_needs(level: int) -> int:
+	return keep_per_out_level * level
+
+
+func has_outbuilding(id: StringName) -> bool:
+	return outbuildings.has(str(id))
+
+
+func out_name(id: StringName) -> String:
+	return str(Dictionary(outbuildings.get(str(id), {})).get("name", str(id)))
+
+
+## The percent each level of outbuilding `id` gives.
+func out_percent_per_level(id: StringName) -> int:
+	return int(Dictionary(outbuildings.get(str(id), {})).get("percent", 0))
+
+
+## What reaching outbuilding level `level` (1 to 5) costs in `good` (&"timber", &"stone" or &"gold").
+func out_cost(level: int, good: StringName) -> int:
+	if level < 1 or level > MAX_OUT_LEVEL:
+		return 0
+	var costs: Array = outbuilding_cost.get(str(good), [])
+	return int(costs[level - 1]) if level - 1 < costs.size() else 0
+
+
+## The Market's rate at `level` (1 to 5): {give, get} units, {0, 0} with no Market.
+func swap_rate(level: int) -> Dictionary:
+	if level < 1 or market_give.is_empty():
+		return {"give": 0, "get": 0}
+	var k := clampi(level, 1, market_give.size() - 1)
+	return {"give": int(market_give[k]), "get": int(market_get[k])}

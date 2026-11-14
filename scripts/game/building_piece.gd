@@ -11,6 +11,8 @@ var level := 0
 var max_level := 10
 ## The cursor is on this piece's building and it can be built now.
 var affordable := false
+## An order is building this (the scaffold mark).
+var scaffold := false
 
 
 func _init() -> void:
@@ -43,6 +45,8 @@ func _draw() -> void:
 	for k in max_level:
 		var r := Rect2(x0 + k * pip_w + 1.0, size.y - 14.0, pip_w - 2.0, 6.0)
 		draw_rect(r, STYLE.grace if k < level else Color(STYLE.bone, 0.2))
+	if scaffold:
+		EstatePlot._scaffold(self, Rect2(8, 8, size.x - 16, size.y - 22))
 	if affordable:
 		draw_circle(Vector2(size.x - 14, 14), 6.0, STYLE.grace_pale)
 	if has_focus():

@@ -194,6 +194,8 @@ static func ledger_line(e: Dictionary) -> String:
 			return "%s gave %d gold." % [e.get("who", "Someone"), int(e.get("amount", 0))]
 		KingdomState.SPEND:
 			return "%s spent %d gold on %s." % [e.get("who", "Someone"), int(e.get("amount", 0)), e.get("what", "the Kingdom")]
+	if str(e.get("kind", "")) == KingdomState.ORDER:
+		return "%s." % e.get("what", "The crew finished")
 	return "%d gold came in from %s." % [int(e.get("amount", 0)), e.get("what", "the Kingdom's holdings")]
 
 

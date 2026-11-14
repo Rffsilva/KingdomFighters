@@ -34,6 +34,8 @@ Today the castle is a list: eight buildings, press Build, done. Castle managemen
 - Settled lazily from the clock, in integer math, on the device and on the server, like production today: no held connection, no server sim ([server.md](server.md), the server as a shared cloud save).
 - Being away is never punished: a queue only ever finishes.
 
+**Built 2026-11-14 (parts 1 to 3, numbers Proposed).** `KingdomState.orders` (kind, id, level, plot, base seconds, start, end, paid) settled by `settle_orders` from the clock every `KingdomState` call takes (`settle` calls it); `order_castle`, `order_cancel`, `add_cart` (the chest speed-up, depth sum clamped by `chest_depth_cap`; the cut goes to the running order that ends first and never past now), `speed_up`; `CastleConfig` (`castle_seconds`, `outbuilding_seconds`, `queue_size`, `second_crew_keep`, `chest_seconds_per_depth`, `cancel_running_refund_percent`) written by `tools/gen_castle_config.py` (`TIME_SCALE` shortens every time). Calling off an order also calls off the later levels of the same building. Server ops `realm_build` (now an order), `realm_order_cancel`, `realm_cart` with `depth`; the table's queue is `castle_table.gd` and `order_tile.gd`; a scaffold is drawn on `BuildingPiece`. `ChestLoot.depth` carries the chest's depth home (`KingdomDues.depth_of`). Tests: `tests/test_castle_orders.gd`, `tests/test_castle_table_orders.gd`.
+
 ### 2. Ages
 The Keep's three looks become named Ages. Reaching one is a moment (a fanfare, the castle table's model and the courtyard's keep and walls change, a line in the ledger).
 
@@ -44,6 +46,8 @@ The Keep's three looks become named Ages. Reaching one is a moment (a fanfare, t
 | **Citadel** | 8 to 10 | estate plots 5 and 6 (Keep 8 and 10), levels 4 and 5, the second crew |
 
 The rule underneath is one line: an outbuilding or courtyard building of level L needs **Keep 2L**. The Kingdom's level still caps the Keep (Keep 10 needs Kingdom level 22), so Renown is what turns the Ages.
+
+**Built 2026-11-14.** `CastleConfig.age_of` / `age_name` / `plot_needs` / `out_needs` (the rule "outbuilding level L needs Keep 2L"); `KingdomState.age()`; a Keep that crosses into a new Age writes a ledger line (kind `order`) and the table plays `jingle_levelup` with the Age's name; the emblem is the Keep in that Age's look (`castle_table.gd` `AgeBadge`), no new big art.
 
 ### 3. The estate (farm buildings)
 The land outside the walls, on the castle table as a second page and drawn round the castle model. **Six plots, eight outbuildings, five levels each.** A Kingdom cannot have them all, which is the choice.
@@ -63,6 +67,8 @@ The land outside the walls, on the castle table as a second page and drawn round
 - A plot can be cleared: the outbuilding is gone and half its goods come back. So a choice is never a trap.
 - Buildings still make no gold. The Market only swaps goods; gold comes from land and from play.
 - Kinds of Kingdom this makes: a builder (Mill, Sawmill, Stonemason, Granary, Workshop), a war Kingdom (Infirmary, Mill for hiring food, Stables), a Kingdom of players who are rarely on (Granary, Workshop, Market).
+
+**Built 2026-11-14.** `KingdomState.estate` (six plots, `{id, level}` or `{}`), `estate_build`, `estate_clear` (half the timber and stone back, no gold; refused while an order is on the plot), `swap` (the Market: `market_batch` units a time at the Market's rate); one of each outbuilding. Costs: gold 500 to 25000, timber and stone as a producer of level 2L (`tools/gen_castle_config.py`). Effects only through `CastleEffects` (production, storage, cart, order time, swap rate, Infirmary added to the passive tree's field surgeons and capped at `fallen_cap_percent`). Server ops `realm_estate_build`, `realm_estate_clear`, `realm_swap` (admins). The Estate page (`castle_table.gd`, `estate_plot.gd`), the Steward at the table (`castle_advice.gd`: the Keep, the default estate, the castle furthest behind, then outbuilding levels; one press places orders until the queue is full, Online one a press), icons `art/icons/castle/<outbuilding>.png` (`tools/lowpoly/castle_table.py`). Test: `tests/test_estate.gd`. `tools/castle_sim.gd` (`mode=all` raises every building to the Keep's level; `mode=steward`), solo at one hour a day with 4 chests an hour at depth 2: Keep 5 on day 10 and Keep 10 on day 101 with every building raised (day 95 following the Steward, who ends with all six default outbuildings at level 5); a login once a day with no play: days 21 and 143; four members: days 4 and 57. Goods, not build time, are the brake (the crew's queue added no days), so no time was shortened. The realm map's urgent things are not shown at the table (the Steward there only orders); the courtyard buildings (part 4) are not built.
 
 ### 4. The courtyard's stops as buildings
 Six stops become buildings with **five levels**. Level 1 is the stop exactly as it is today, free and already standing. A level adds a perk for **every member** and, at levels 3 and 5, a bigger building in the courtyard (three looks, like the castle's).

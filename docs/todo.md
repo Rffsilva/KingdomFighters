@@ -328,8 +328,10 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
   **Status:** ask · **Size:** S · **Waiting for:** Ricardo's hand-check
 - [ ] **Kingdom: soldiers, buildings and who may spend** (Ricardo's defaults 2026-11-11: everyone hires soldiers, admins build, the Armory stays personal): what the treasury is for (`KingdomState.spend`, ledger kind `spend`, is built and unused), roles on the Kingdom's members, a Kingdom Armory. Not designed beyond the defaults. (added 2026-11-11)
   **Status:** blocked · **Size:** L · **Waiting for:** the castle and Battles designs
-- [ ] **Castle management, what is left** (green light 2026-11-14, numbers Proposed; design: [design/castle-management.md](design/castle-management.md)): the queue and Ages, the estate, the courtyard buildings, each its own PR. Run `castle_sim` on the numbers with each. (added 2026-11-11)
-  **Status:** ready · **Size:** L · **Waiting for:** nothing (being built in order)
+- [x] **Castle management: the queue, Ages and the estate** (built 2026-11-14, numbers Proposed; design: [design/castle-management.md](design/castle-management.md)). (added 2026-11-11)
+- [ ] **Castle management, what is left** (green light 2026-11-14): the courtyard's six stops as buildings with levels; the Steward at the castle table does not yet name the realm map's urgent things. (added 2026-11-14; design: [design/castle-management.md](design/castle-management.md))
+  **Status:** ready · **Size:** M · **Waiting for:** nothing (being built)
+- [ ] **Castle orders and estate: Ricardo's hand-checks** (2026-11-14): the castle table's queue and Estate page on pad, touch and mouse; an order finishing while away; a chest taking time off an order. **Status:** ask · **Size:** S · **Waiting for:** Ricardo's hand-check
 - [x] **The castle's passive tree** (built 2026-11-14, numbers Proposed): one tree per Kingdom, 5 points a Kingdom level, five branches, the Great Tree station in the throne room. (added 2026-11-14)
 - [ ] **Passive tree: what is not wired** (2026-11-14): the Delver's cheaper potions (no potion shop exists; pick another effect or build the price); Online land and Survivor chests roll without the tree (their server keepers do not know the Kingdom). (added 2026-11-14; design: [design/castle-management.md](design/castle-management.md))
   **Status:** ready · **Size:** S · **Waiting for:** nothing
