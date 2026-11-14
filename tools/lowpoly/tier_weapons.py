@@ -470,19 +470,52 @@ def poacher_buckler():
     return _buckler(16, [WOOD, WOOD_LIGHT], ROPE, WOOD_DARK).jitter(0.3, 5)
 
 
-def falconer_buckler():
-    """A leather buckler with a gilt hawk-boss and feathered rim."""
-    m = _buckler(18, [FALCON, FEATHER], GILT, GILT, spike=GILT)
-    for k in range(7):
-        a = 2 * math.pi * (k + 0.5) / 7
-        m += sphere((19 * math.cos(a), 1.6, 19 * math.sin(a)), 1.7, 4, 2, GILT)
-        m += sphere((10 * math.cos(a), 1.9, 10 * math.sin(a)), 1.2, 4, 2, GILT)
+def _wings_emblem(spread, y, color, tip):
+    """A falcon's spread wings, flat on a shield face: brown wings with cream feather tips."""
+    m = Mesh()
+    for sg in (-1, 1):
+        outline = [(sg * 1.5, -2), (sg * 5, 5), (sg * 10, 9), (sg * spread, 7), (sg * (spread - 2.5), 3.5),
+                   (sg * (spread + 0.5), 0.5), (sg * (spread - 3), -2), (sg * (spread - 1), -5.5), (sg * (spread - 5.5), -5),
+                   (sg * 8, -7), (sg * 3, -8)]
+        m += slab(outline, 1.0, color, axis="y", inset=0.2, center=(0, y, 0))
+        tipo = [(sg * (spread - 2.5), 3.5), (sg * (spread + 0.5), 0.5), (sg * (spread - 3), -2), (sg * (spread - 1), -5.5),
+                (sg * (spread - 5.5), -5), (sg * (spread - 6), -1)]
+        m += slab(tipo, 1.0, tip, axis="y", inset=0.2, center=(0, y + 0.5, 0))
     return m
 
 
+def falconer_buckler():
+    """A cream and brown buckler, a brass rim, a falcon's spread wings and a hooked brass beak as its emblem."""
+    m = _buckler(18, [FEATHER, "#e8dcc2"], "#e0b040", GILT)
+    for k in range(8):
+        a = 2 * math.pi * (k + 0.5) / 8
+        m += sphere((19.2 * math.cos(a), 1.6, 19.2 * math.sin(a)), 1.5, 4, 2, "#e0b040")
+    m += _wings_emblem(15.5, 1.8, FALCON, "#c9a678")
+    # the hooked beak boss
+    m += sphere((0, 3.2, 1.0), (4.2, 2.6, 4.2), 6, 3, GILT)
+    m += tube([(0, 4.0, 3.5), (0, 5.4, 0.5), (0, 5.0, -4.5), (0, 3.6, -8)], [2.2, 2.0, 1.4, 0], 4, GILT)
+    return m
+
+
+def _bolt(y, color, s=1.0):
+    pts = [(4, 17), (-7, 1), (-1, 1), (-5, -16), (8, -2), (2, -2), (7, 8), (1.5, 8)]
+    pts = [(p[0] * s, p[1] * s) for p in pts]
+    return slab(pts, 1.4, color, axis="y", inset=0.0, glow=True, center=(0, y, 0))
+
+
 def stormfeather_buckler():
-    """A storm-blue buckler with a gold rim and a lightning boss."""
-    m = _buckler(19, [STORM, "#1e2a4a"], GOLD, LIGHTNING, spike=LIGHTNING)
+    """A storm-navy buckler with a glowing lightning bolt and a rim of white eagle feathers."""
+    m = _buckler(16.5, ["#1c2a52", "#141e3c"], "#c8d4e6", "#3a5a9a")
+    n = 16
+    for k in range(n):
+        a = 2 * math.pi * (k + 0.5) / n
+        ca, sa = math.cos(a), math.sin(a)
+        r0, r1 = 15.0, 21.8
+        w = 3.1
+        pts = [(r0 * ca, r0 * sa), (((r0 + r1) / 2) * ca - w * sa, ((r0 + r1) / 2) * sa + w * ca), (r1 * ca, r1 * sa),
+               (((r0 + r1) / 2) * ca + w * sa, ((r0 + r1) / 2) * sa - w * ca)]
+        m += slab(pts, 1.6 + (k % 2) * 0.6, "#f4f7fc" if k % 2 else "#dde6f2", axis="y", inset=0.2, center=(0, -0.2 + (k % 2) * 0.4, 0))
+    m += _bolt(5.2, LIGHTNING)
     return m
 
 
