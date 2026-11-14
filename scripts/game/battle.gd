@@ -735,7 +735,7 @@ func finish(retreat: bool) -> void:
 		_chest_result = account.receive(loot, CHEST_CONFIG)
 		xp_banked += XpRules.chest_xp(XP_CONFIG, run.enemy_level, battle.chest_depth_of(threat), character.level, 1)
 	if not (online != null and server_pays):
-		levels_gained = character.gain_xp(xp_banked, rules, XP_CONFIG)
+		levels_gained = character.gain_xp(xp_banked, rules, XP_CONFIG, KingdomDues.xp_tenths(account))
 	view.super_tally.save_into(character)
 	roster.save()
 	AccountStore.save(account, account_path)

@@ -443,7 +443,7 @@ func _pay_xp(span: Dictionary) -> void:
 		return
 	span.paid_xp += xp
 	var who: Dictionary = span.who
-	state.grant(who.account, func(v): DungeonRewards.grant(v, who.slot, xp, 0))
+	state.grant(who.account, func(v): DungeonRewards.grant(v, who.slot, xp, 0, state.xp_tenths(kingdom)))
 
 
 func _pay_gold(span: Dictionary, gold: int) -> void:
@@ -470,7 +470,7 @@ func report(from: int, kill_xp: int, gold: int, cleared: bool, boss := false, in
 	var xp := maxi(kill_xp, 0) - int(span.paid_xp)
 	if xp > 0:
 		span.paid_xp += xp
-		state.grant(who.account, func(v): DungeonRewards.grant(v, who.slot, xp, 0))
+		state.grant(who.account, func(v): DungeonRewards.grant(v, who.slot, xp, 0, state.xp_tenths(kingdom)))
 	span["cleared"] = cleared
 	if cleared and gold > 0 and not span.get("gold_paid", false):
 		span["gold_paid"] = true
@@ -577,7 +577,7 @@ static func grant_chest(server_state: ServerState, who: Dictionary, seat: int, s
 		if got[1] < 0:
 			got[1] = XpRules.chest_xp(DungeonRewards.XP_CONFIG, setup.monster_level, setup.level,
 					DungeonRewards.level_of(v, slot), setup.mode)
-		var levels := DungeonRewards.grant(v, slot, got[1], 0)
+		var levels := DungeonRewards.grant(v, slot, got[1], 0, server_state.xp_tenths(str(setup.get("kingdom", ""))))
 		var depth: int = DungeonRun.DEEP.depth_of(int(setup.monster_level)) if setup.has("theme") else 0
 		var deep := {"depth": 0, "first": false, "weekly": 0}
 		if depth > 0:
@@ -591,6 +591,9 @@ static func grant_chest(server_state: ServerState, who: Dictionary, seat: int, s
 		var code := str(setup.get("kingdom", ""))
 		if code != "" and setup.has("theme"):
 			perks = PassiveEffects.dungeon_perks(server_state.realm(code).tree_ranks(), deep.depth > 0)
+		elif setup.has("perks"):
+			# An Open World or Survivor chest: the keeper read the Kingdom's ranks on the server (Wanderer, Survivor).
+			perks = setup.perks
 		got[0] = {"levels": levels, "deep_first": deep.first, "weekly": deep.weekly, "opened": DungeonRewards.chest(v, slot, seat, setup.level, int(setup.get("gear_level", setup.monster_level)), setup.mode,
 				setup.seed, boss, DungeonRewards.fighters_guarding(setup.get("theme", &""), setup.level),
 				StringName(setup.get("boss_id", &"")), setup.get("boss_kills", []), bool(setup.get("survivors", false)),

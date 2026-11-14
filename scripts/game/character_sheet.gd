@@ -560,8 +560,11 @@ func bump_quest(key: String) -> void:
 ## Adds experience: levels rise as it fills (the level-up pages are shown for
 ## them later), and it is dropped at the highest level. Returns the levels
 ## gained.
-func gain_xp(amount: int, rules: StatRules, config: XpConfig) -> int:
+## `bonus_tenths` is the Training yard's tenths of a percent more, for a character under the highest level.
+func gain_xp(amount: int, rules: StatRules, config: XpConfig, bonus_tenths := 0) -> int:
 	var before := level
+	if bonus_tenths > 0 and level < rules.max_level:
+		amount += amount * bonus_tenths / 1000
 	picked_level = picked()
 	renown_owed += XpRules.spill(config, level, xp, amount, rules.max_level) * KINGDOM.xp_renown_percent / 100
 	var result := XpRules.add_xp(config, level, xp, amount, rules.max_level)

@@ -33,6 +33,7 @@ func _make_shops() -> void:
 	super()
 	forge = GearUpgrade.new(JEWELS, account)
 	forge.ranks = KingdomDues.my_ranks(account)
+	forge.forge_percent = KingdomDues.perk(KingdomDues.my_yard(account), &"forge") / 10
 	craft = GearCraft.new(account)
 	rng.randomize()
 

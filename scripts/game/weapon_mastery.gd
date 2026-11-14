@@ -188,6 +188,8 @@ static func note_events(sheet: CharacterSheet, me: int, events: Array) -> int:
 		return 0
 	var before := rank(sheet, ms)
 	var key := String(ms.family)
+	# The School of arms: a share more points, the part short of a whole point kept for next time.
+	gained = YardPerks.boosted(gained, YardPerks.school_percent, sheet.quest_flags, "wm+%" + key)
 	sheet.weapon_mastery[key] = int(sheet.weapon_mastery.get(key, 0)) + gained
 	return rank(sheet, ms) - before
 

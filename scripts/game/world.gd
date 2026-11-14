@@ -921,7 +921,7 @@ func finish(result: String, go_home := true) -> void:
 		# The server pays the XP, the coins and a chest for each one opened, and the vault comes back with it.
 		online.link.ask_server("WORLD|%d|%d|%d|%d|%s" % [xp_banked, gold, _server_chests, 1 if _god_chest else 0, ",".join(_server_units)])
 	else:
-		levels_gained = character.gain_xp(xp_banked, rules, XP_CONFIG)
+		levels_gained = character.gain_xp(xp_banked, rules, XP_CONFIG, KingdomDues.xp_tenths(account))
 		account.gold += gold
 		AccountStore.save(account, account_path)
 		character.bump_quest("world_outings")

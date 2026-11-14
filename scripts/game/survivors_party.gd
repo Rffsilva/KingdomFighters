@@ -385,7 +385,7 @@ func _pay_locally(result: String, xp: int, gold: int, chest: bool, chest_xp: int
 		result_of = account.receive(loot, CHEST_CONFIG)
 	account.gold += gold
 	AccountStore.save(account, account_path)
-	levels_gained = character.gain_xp(xp + chest_xp, rules, XP_CONFIG)
+	levels_gained = character.gain_xp(xp + chest_xp, rules, XP_CONFIG, KingdomDues.xp_tenths(account))
 	xp_banked = xp + chest_xp
 	character.bump_quest("survivors_runs")
 	view.super_tally.save_into(character)

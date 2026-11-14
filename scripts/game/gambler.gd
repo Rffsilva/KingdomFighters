@@ -72,7 +72,8 @@ func close() -> void:
 
 
 func price() -> int:
-	return PassiveEffects.less(KingdomDues.my_ranks(account), &"artisan_price", CHEST_CONFIG.gamble_price(sheet.level))
+	return CastleEffects.less_total(CHEST_CONFIG.gamble_price(sheet.level), KingdomDues.perk(KingdomDues.my_yard(account), &"dice_table") / 10,
+		PassiveEffects.percent(KingdomDues.my_ranks(account), &"artisan_price"), KingdomDues.CASTLE)
 
 
 ## Pays for a piece in `slot` (a ChestRoller.Gamble) and puts it in the Armory. False when the gold is short or

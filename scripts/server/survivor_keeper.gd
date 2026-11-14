@@ -20,6 +20,8 @@ var ids: Array[int] = []
 var valid := true
 var over := false
 var save_id := 0
+## The Kingdom's code (the Gateway sets it): its passive tree and courtyard buildings pay this party's run.
+var kingdom := ""
 var _setup := {}
 var _names: Array[String] = ["", "", "", ""]
 ## Seat -> {id, account, slot, in, paid_xp, chest_done}.
@@ -135,20 +137,24 @@ func reward(from: int, kill_xp: int, chest_xp: int, chest_level: int, rounds: in
 	var fresh := maxi(kill_xp - int(s.paid_xp), 0)
 	s.paid_xp = maxi(kill_xp, int(s.paid_xp))
 	var gold := maxi(total_gold - int(s.get("paid_gold", 0)), 0)
+	var ranks: Dictionary = state.realm(kingdom).tree_ranks() if kingdom != "" else {}
+	gold = PassiveEffects.more(ranks, &"survivor_coins", gold)
 	s.paid_gold = maxi(total_gold, int(s.get("paid_gold", 0)))
 	var cash: bool = chest_level > 0 and not s.chest_done
 	var slot: int = s.slot
 	var account: int = s.account
 	if not cash:
 		if fresh > 0 or gold > 0:
-			state.grant(account, func(v): DungeonRewards.grant(v, slot, fresh, gold))
+			state.grant(account, func(v): DungeonRewards.grant(v, slot, fresh, gold, state.xp_tenths(kingdom)))
 		return
 	s.chest_done = true
 	if fresh > 0 or gold > 0:
-		state.grant(account, func(v): DungeonRewards.grant(v, slot, fresh, gold))
+		state.grant(account, func(v): DungeonRewards.grant(v, slot, fresh, gold, state.xp_tenths(kingdom)))
+	var perks := PassiveEffects.survivor_perks(ranks)
+	perks["gold"] = PassiveEffects.percent(ranks, &"survivor_lump")
 	var boss: bool = rounds >= SurvivorGame.WON_ROUNDS
 	var got := DungeonReferee.grant_chest(state, {"account": account, "slot": slot}, seat, {"level": SURVIVORS.chest_depth(boss_kills.size()),
-			"gear_level": chest_level, "monster_level": 1, "mode": int(_setup.mode), "seed": int(_setup.seed) + rounds, "boss_kills": boss_kills, "survivors": true}, boss, maxi(chest_xp, 0))
+			"gear_level": chest_level, "monster_level": 1, "mode": int(_setup.mode), "seed": int(_setup.seed) + rounds, "boss_kills": boss_kills, "survivors": true, "kingdom": kingdom, "perks": perks}, boss, maxi(chest_xp, 0))
 	var opened: Dictionary = got.opened
 	var sold := []
 	if not opened.is_empty():

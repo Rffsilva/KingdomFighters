@@ -631,7 +631,7 @@ func _bank_xp() -> int:
 		return 0
 	xp_banked += fresh
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
-	var levels := character.gain_xp(fresh, rules, XP_CONFIG)
+	var levels := character.gain_xp(fresh, rules, XP_CONFIG, KingdomDues.xp_tenths(account))
 	levels_gained += levels
 	if levels > 0:
 		SoundPlayer.sfx(&"jingle_levelup")
