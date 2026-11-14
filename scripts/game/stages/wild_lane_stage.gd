@@ -15,6 +15,11 @@ const SPARK := 14.0
 const BURST_TICKS := 16
 const BURST_SHARE := 1.0
 const FUSE_HEIGHT := 6.0
+## The lit fuse's width and glow opacity, the bomb's size and its shadow (px).
+const FUSE_W := 6.0
+const FUSE_GLOW := 0.9
+const BOMB_SIZE := 18.0
+const BOMB_SHADOW := 24.0
 
 
 func after_ticks() -> int:
@@ -141,9 +146,13 @@ func _bombs_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 	for p in live:
 		fuse.append(to_screen(p.pos))
 	if fuse.size() > 1:
-		floor_crack(fuse, 3.5, 2.0, style().wood_dark, al, 0.0)
+		floor_crack(fuse, FUSE_W, 2.0, style().wood_dark, al, 0.0)
+		# The lit fuse: a bright burning line over it, a hot glow along it.
+		for n in fuse.size() - 1:
+			band_line(fuse[n], fuse[n + 1], Color(colors[1], FUSE_GLOW * al), FUSE_W * 0.6, 2.0, 0.6)
+			wash(fuse[n].lerp(fuse[n + 1], 0.5), fuse[n].distance_to(fuse[n + 1]) * 0.45, Color(colors[0], 0.12 * al))
 	for p in live:
-		shadow(to_screen(p.pos), 16.0 * grand(run), al)
+		shadow(to_screen(p.pos), BOMB_SHADOW * grand(run), al)
 	var now := tick()
 	for key: String in run.get("bomb_spots", {}):
 		var e: Dictionary = run.bomb_spots[key]
@@ -171,7 +180,7 @@ func _bombs_air(run: Dictionary, feet: Vector2, al: float) -> void:
 		var at := to_screen(live[n].pos) - Vector2(0, 26.0 * g + FUSE_HEIGHT)
 		var flick := 0.7 + 0.3 * sin(now * 0.9 + n)
 		spark(at, SPARK * g * flick * (1.3 if n == 0 else 1.0) * 1.6, 5, colors[1], style().bone, al, now * 0.3 + n)
-		emblem(&"bomb", at + Vector2(0, 16.0 * g), 14.0 * g, colors, al, Vector2.RIGHT, 0.0, false)
+		emblem(&"bomb", at + Vector2(0, 16.0 * g), BOMB_SIZE * g, colors, al, Vector2.RIGHT, 0.0, false)
 	# Bursts standing up: flame tongues round each spot as it goes.
 	for key: String in run.get("bomb_spots", {}):
 		var e: Dictionary = run.bomb_spots[key]
