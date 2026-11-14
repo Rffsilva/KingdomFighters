@@ -35,6 +35,9 @@ const MARK_GLOW := 0.8
 const HEART_R := 36.0
 const HEART_TURN := 0.22
 const HEART_RISE := 14.0
+## The heart locks on over the prey during the draw: its share of full size at first and its alpha.
+const LOCK_FROM := 0.35
+const LOCK_ALPHA := 0.7
 const SIGHT_W := 7.0
 
 
@@ -129,6 +132,10 @@ func draw_air(run: Dictionary, al: float) -> void:
 		for n in 9:
 			pts.append(lob(to_screen(run.origin), me, float(n) / 8.0, 44.0) - Vector2(0, 20.0) + back * 0.0)
 		band_polyline(pts, Color(colors[0], al * (1.0 - u * 0.5)), 3.0)
+	if StringName(variant(run).get("hit", &"")) == &"heart" and not ended(run) and int(run.hit_tick) < 0:
+		var lu := clampf(float(int(run.at) + 1) / maxf(a_startup(run), 1.0), 0.0, 1.0)
+		var pf := prey_feet(run)
+		heart(chest(pf), HEART_R * lerpf(LOCK_FROM, 1.0, ease_out(lu)), v.sim.tick * HEART_TURN, colors, al * LOCK_ALPHA * lu, CHEST_LIFT)
 	if int(run.hit_tick) >= 0:
 		_hit_air(run, al)
 
