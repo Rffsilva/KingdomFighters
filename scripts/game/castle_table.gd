@@ -459,16 +459,12 @@ func _yard_detail() -> void:
 	var badge := YardBadge.new()
 	badge.show_building(id, level)
 	perk.add_child(badge)
-	_small(perk, "%s: %s" % [CASTLE.yard_stop(id), YardBadge.perk_word(id)])
+	_small(_detail, "%s: %s" % [CASTLE.yard_stop(id), YardBadge.perk_word(id)])
 	if level + queued >= CastleConfig.MAX_YARD_LEVEL:
 		_small(_detail, "It is at its highest level." if queued == 0 else "Its last level is ordered.")
 		return
 	var target := level + queued + 1
-	var next := HBoxContainer.new()
-	next.add_theme_constant_override("separation", 10)
-	_detail.add_child(next)
-	_small(next, "Next:")
-	_small(next, YardBadge.perk_text(id, target))
+	_small(_detail, "Next: %s" % YardBadge.perk_text(id, target))
 	_cost_row(state.order_cost("yard", id, target, CASTLE), state.order_seconds(state.order_base("yard", target, CASTLE), CASTLE))
 	var why := state.yard_problem(id, CASTLE, KINGDOM)
 	if why != "":

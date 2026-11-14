@@ -21,13 +21,23 @@ func _init() -> void:
 	focus_exited.connect(queue_redraw)
 
 
+## The picture is a TextureRect child: a texture painted straight from `_draw` the first time it loads came up blank.
+func _ready() -> void:
+	var icon := TextureRect.new()
+	icon.texture = YardBadge.icon(building)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.custom_minimum_size = Vector2(52, 52)
+	icon.position = Vector2(SIZE.x / 2.0 - 26.0, 6.0)
+	icon.size = Vector2(52, 52)
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(icon)
+
+
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	draw_rect(Rect2(6, 6, size.x - 12, size.y - 12), Color(STYLE.stone_dark, 0.55))
-	var icon := YardBadge.icon(building)
-	if icon != null:
-		draw_texture_rect(icon, Rect2(size.x / 2.0 - 30, 10, 60, 60), false)
-	draw_string(font, Vector2(0, 86), YardBadge.perk_text(building, level) if level > 1 else "Lv 1", HORIZONTAL_ALIGNMENT_CENTER, size.x, 20,
+	draw_string(font, Vector2(0, 84), YardBadge.perk_text(building, level) if level > 1 else "Lv 1", HORIZONTAL_ALIGNMENT_CENTER, size.x, 20,
 		STYLE.grace if level > 1 else Color(STYLE.bone, 0.6))
 	for k in CastleConfig.MAX_YARD_LEVEL:
 		var r := Rect2(size.x / 2.0 - CastleConfig.MAX_YARD_LEVEL * 11.0 / 2.0 + k * 11.0 + 1.0, size.y - 22.0, 9.0, 6.0)
