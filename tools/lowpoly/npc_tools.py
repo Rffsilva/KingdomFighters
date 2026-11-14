@@ -200,6 +200,7 @@ def steward_ledger():
         for z in (-9.6, -30.4):
             m += box((x, 2.0, z), (1.8, 1.2, 1.8), STEEL_DARK)
     m += box((0, 2.3, -20), (1.6, 0.8, 22.8), LEATHER)
+    return m
 
 
 def farmer_pitchfork():

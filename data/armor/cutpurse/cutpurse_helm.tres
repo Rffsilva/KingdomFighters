@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"cutpurse_helm"
-display_name = "Cutpurse's Hood"
+display_name = "Cutpurse's Scarf"
 slot = 0
 rarity = 0
 armor_type = 8
