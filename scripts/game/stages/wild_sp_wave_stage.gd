@@ -20,7 +20,7 @@ const CLAP_TICKS := 8
 ## The pressure ring on the floor under a wave's head (share of the head's size).
 const FRONT_RING := 2.2
 ## The crescent rides low and smaller so the foe stays in view: size share, lift (px).
-const CRESCENT_SHARE := 1.0
+const CRESCENT_SHARE := 1.3
 const CRESCENT_LIFT := 16.0
 
 
@@ -163,6 +163,6 @@ func draw_air(run: Dictionary, al: float) -> void:
 				pass
 	var hit := impact(run)
 	if not hit.is_empty():
-		if m != &"gust" and m != &"firewall" and m != &"crescent":
+		if m != &"gust" and m != &"firewall":
 			linger(_burst_kind(run), hit, float(run.get("last_size", 20.0)) * 1.4, colors, al, run.get("last_dir", Vector2.RIGHT))
 		burst(_burst_kind(run), hit.foot, int(hit.age), colors, float(run.get("last_size", 20.0)) * 1.5, al, &"pieces", 5)
