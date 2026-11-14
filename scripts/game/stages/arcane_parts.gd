@@ -551,7 +551,7 @@ func sp_motif(kind: StringName, c: Vector2, size: float, d: Vector2, colors: Arr
 	var side := d.orthogonal()
 	# The floor under it: a standing thorn or icicle casts along the light, the rest drop a shadow.
 	if kind == &"thorn" or kind == &"icicle":
-		cast(c, size * 0.5, size * 2.4, al)
+		cast(c, size * 0.4, size * 1.3, al * 0.8)
 	else:
 		drop_shadow(c + Vector2(0, SP_CHEST), SP_CHEST, size * 1.2, al * SP_MOTIF_SHADOW)
 	match kind:
@@ -565,27 +565,40 @@ func sp_motif(kind: StringName, c: Vector2, size: float, d: Vector2, colors: Arr
 			solid_box(foot, size * 1.5, size * 0.5, size * 1.6, fill, al, t * 0.15)
 			glyph(c, size * 0.9, seed, Color(colors[1], al), al)
 		&"ink":
-			solid_ball(c, size * 0.8, Color(ink.lerp(colors[0], 0.25), 1.0), al)
-			solid_ball(c - d * size * 1.4, size * 0.4, glow, al)
-			solid_ball(c - d * size * 2.1 + side * size * 0.3, size * 0.3, glow, al)
+			# A thick ink blob with a bright rim and a dripping dark trail.
+			light_tube(c - d * size * 3.2, c - d * size * 0.6, size * 0.9, Color(ink.lerp(colors[0], 0.3), 1.0), glow, al * 0.9)
+			facet(c, size * 1.9, Color(colors[0], 0.3 * al))
+			solid_ball(c, size * 1.25, glow.lerp(style().bone, 0.25), al, false)
+			solid_ball(c, size * 1.05, Color(ink.lerp(colors[0], 0.3), 1.0), al)
+			solid_ball(c - d * size * 1.8 + side * size * 0.3, size * 0.55, glow, al)
+			solid_ball(c - d * size * 2.7 - side * size * 0.3, size * 0.4, glow, al)
 		&"missile":
-			solid_blade(c - d * size * 1.0, c + d * size * 1.8, size * 1.1, fill, al)
-			solid_ball(c - d * size * 0.9, size * 0.45, Color(colors[1], 1.0), al, false)
+			light_tube(c - d * size * 3.4, c - d * size * 0.6, size * 0.9, glow, Color(colors[1], 1.0), al * 0.9)
+			facet(c, size * 2.2, Color(colors[0], 0.3 * al))
+			solid_blade(c - d * size * 1.2, c + d * size * 2.2, size * 1.5, glow.lerp(style().bone, 0.25), al)
+			solid_ball(c + d * size * 0.3, size * 0.8, Color(style().bone, 1.0), al, false)
 		&"spark":
-			bolt(c - d * size * 2.6, c + d * size * 0.4, Color(colors[1], al), 3.0, seed + t / 2)
-			solid_ball(c, size * 0.7, glow, al)
+			var sd := seed + t / 2
+			bolt(c - d * size * 3.4, c + d * size * 0.6, Color(colors[0], 0.7 * al), size * 0.75, sd + 5)
+			bolt(c - d * size * 3.4, c + d * size * 0.6, Color(colors[1], al), size * 0.38, sd)
+			bolt(c - d * size * 3.4, c + d * size * 0.6, Color(style().bone, al), maxf(2.5, size * 0.15), sd + 2)
+			facet(c, size * 2.4, Color(colors[0], 0.35 * al))
+			solid_ball(c, size * 0.9, Color(style().bone, 1.0), al, false)
 		&"card":
 			page(c, size * 2.0, t * 0.35 + seed, colors, al)
 		&"lance":
 			solid_blade(c - d * size * 1.6, c + d * size * 2.8, size * 0.9, fill, al)
 			v.draw_line(c - d * size * 1.2, c + d * size * 2.2, Color(colors[1], al), 2.0)
 		&"wall":
-			# Three slabs standing in a plane across the way, turned with it.
-			for k in 3:
-				var foot := c - d * size * 0.7 * k + Vector2(0, size * 0.9)
-				var h := size * (1.7 - 0.2 * k)
-				var local := PackedVector2Array([Vector2(-size * 1.4, 0), Vector2(size * 1.4, 0), Vector2(size * 1.1, -h), Vector2(-size * 1.1, -h)])
-				inked_thick(turned(foot, d, local), Color(colors[0].lerp(ink, 0.15 * k), al * (1.0 - 0.3 * k)), 3.0)
+			# A bowed wall of slabs across the way (a shove front), each a box with a lit top, over a dust trail.
+			for k in 5:
+				var off := float(k - 2)
+				var foot := c + Vector2(0, size * 0.9) + side * off * size * 0.6 * Vector2(0.5, 0.55) - d * absf(off) * size * 0.3
+				var wc: Color = colors[0].lerp(style().bone, 0.3 - 0.06 * absf(off))
+				solid_box(foot, size * 0.55, size * 0.6, size * (1.2 - 0.12 * absf(off)), wc, al, d.angle())
+			facet(c, size * 1.7, Color(colors[0], 0.25 * al))
+			for k in 5:
+				solid_ball(foot_dust(c, d, size, k, t, seed), size * (0.3 + 0.07 * k), Color(style().bone.lerp(colors[0], 0.3), 1.0), al * 0.55, false)
 		&"funnel":
 			var tip := c + Vector2(0, size * 1.4)
 			solid_lathe(tip, [Vector2(size * 0.12, 0.0), Vector2(size * 0.45, size * 1.1), Vector2(size * 1.0, size * 2.4)], fill, al,
@@ -598,12 +611,19 @@ func sp_motif(kind: StringName, c: Vector2, size: float, d: Vector2, colors: Arr
 			var rot := Vector2.from_angle(t * 0.1 + seed)
 			solid_blade(c - rot * size * 1.4, c + rot * size * 1.4, size * 0.9, colors[0].lerp(style().bone, 0.4), al)
 		&"wasp":
-			var j := Vector2(noise(seed, t / 3) - 0.5, noise(seed, t / 3 + 9) - 0.5) * size * 0.8
+			# A wasp seen from the side: a striped yellow abdomen with a stinger, a dark thorax and head, two wings beating.
+			var j := Vector2(noise(seed, t / 3) - 0.5, noise(seed, t / 3 + 9) - 0.5) * size * 0.6
 			var b := c + j
-			for s in [-1.0, 1.0]:
-				solid_blade(b, b + Vector2(s * size * 1.1, -size * 0.8), size * 0.5, Color(style().bone, 0.75), al)
-			solid_ball(b + Vector2(0, size * 0.4), size * 0.55, Color(colors[1], 1.0), al)
-			solid_ball(b - Vector2(0, size * 0.2), size * 0.42, Color(ink, 1.0), al)
+			var beat := 0.55 + 0.45 * sin(t * 1.3 + seed)
+			for sgn in [-1.0, 1.0]:
+				solid_blade(b + Vector2(sgn * size * 0.1, -size * 0.1), b + Vector2(sgn * size * 0.9, -size * 0.9 * beat - size * 0.2), size * 0.45, Color(style().bone, 0.8), al)
+			var tail := b - Vector2(size * 0.75, -size * 0.1)
+			solid_blade(tail - Vector2(size * 0.3, 0), tail - Vector2(size * 0.95, -size * 0.1), size * 0.2, Color(ink, 1.0), al)
+			solid_ball(tail, size * 0.5, Color(colors[1], 1.0).lerp(Color(1.0, 0.85, 0.2), 0.5), al)
+			for sx in [-0.15, 0.2]:
+				v.draw_line(tail + Vector2(size * sx, -size * 0.42), tail + Vector2(size * sx, size * 0.42), Color(ink, al), maxf(2.0, size * 0.14))
+			solid_ball(b, size * 0.42, Color(ink, 1.0), al)
+			solid_ball(b + Vector2(size * 0.55, 0), size * 0.3, Color(ink.lerp(colors[0], 0.2), 1.0), al)
 		&"page":
 			page(c, size * 2.0, t * 0.2 + seed, colors, al)
 		&"tome":
@@ -611,9 +631,16 @@ func sp_motif(kind: StringName, c: Vector2, size: float, d: Vector2, colors: Arr
 		&"leaf":
 			page_leaf(c, size, t * 0.25 + seed, colors, al)
 		&"thorn":
-			solid_spike(c, size * 2.2, size * 0.8, fill, al, size * 0.2)
+			facet(c - Vector2(0, size), size * 1.6, Color(colors[0], 0.22 * al))
+			solid_spike(c, size * 2.4, size * 1.25, glow.lerp(style().bone, 0.1), al, size * 0.2)
 		&"icicle":
 			solid_spike(c, size * 2.6, size * 1.0, colors[0].lerp(style().bone, 0.45), al)
+
+
+## A dust puff `k` of a shoved wave: low behind the wall, drifting back and sideways.
+func foot_dust(c: Vector2, d: Vector2, size: float, k: int, t: int, seed: int) -> Vector2:
+	var u := fmod(float(t) * 0.05 + k * 0.2, 1.0)
+	return c + Vector2(0, size * 1.7) - d * size * (1.0 + 2.2 * u) + d.orthogonal() * size * (noise(seed, k) - 0.5) * 3.0 - Vector2(0, size * 0.6 * u)
 
 
 ## A leaf: a thin pointed slab that tumbles (turned round the vertical, tipped by its own spin).

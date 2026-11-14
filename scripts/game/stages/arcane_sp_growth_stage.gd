@@ -22,6 +22,7 @@ const LINE_PIECES := 9
 const LINE_LEN := 260.0
 const FADE_TICKS := 30
 const LEAF_RINGS := 3
+const LEAF_SIZE := 16.0
 const DRAW_CAP_SP := 90
 
 
@@ -142,4 +143,5 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var ang := TAU * k / n + t * (0.07 + 0.02 * ring)
 		var rad := r * (0.35 + 0.22 * ring)
 		var at := ground(spot, Vector2.from_angle(ang) * rad) - Vector2(0, 14.0 + 16.0 * ring + 4.0 * sin(t * 0.2 + k))
-		sp_motif(&"leaf", at, 11.0, Vector2.RIGHT, run.colors, a, t, k)
+		facet(at, LEAF_SIZE * 2.2, Color(run.colors[0], 0.2 * a))
+		sp_motif(&"leaf", at, LEAF_SIZE, Vector2.RIGHT, run.colors, a, t, k)

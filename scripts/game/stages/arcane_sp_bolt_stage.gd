@@ -20,12 +20,15 @@ const PRISM_FAN := 0.2
 const PRISM_BANDS := 3
 const VINE_WAVES := 3
 const TRAIL_BALLS := 9
-const VINE_AMP := 14.0
+const VINE_AMP := 20.0
+const VINE_W0 := 9.0
+const VINE_W1 := 18.0
+const PUSH_DUST := 7
 const HIT_SIZE := 110.0
-const LINGER_TICKS := 26.0
-const BOLT_SCALE := 1.5
+const LINGER_TICKS := 44.0
+const BOLT_SCALE := 1.9
 const TRAIL_TUBE_SHARE := 1.1
-const IMPACT_TICKS := 28
+const IMPACT_TICKS := 36
 const IMPACT_SPIKES := 9
 const IMPACT_LEN := 2.6
 const CHAIN_FORKS := 3
@@ -167,9 +170,14 @@ func _vine(from: Vector2, to: Vector2, run: Dictionary, al: float) -> void:
 	for k in n + 1:
 		var u := float(k) / n
 		pts.append(from.lerp(to, u) + side * sin(u * TAU * VINE_WAVES + t * 0.4) * VINE_AMP * u)
-	for k in pts.size():
-		solid_ball(pts[k], lerpf(5.0, 9.0, float(k) / pts.size()), Color(run.colors[0], 1.0), al, false)
-	sp_motif(&"leaf", to, 12.0, side, run.colors, al, int(t), int(run.seed))
+	for k in pts.size() - 1:
+		var w := lerpf(VINE_W0, VINE_W1, float(k) / pts.size())
+		light_tube(pts[k], pts[k + 1], w, Color(run.colors[0], 1.0), Color(run.colors[1], 1.0), al, SP_CHEST * 0.5)
+	for k in range(2, pts.size(), 3):
+		solid_ball(pts[k], VINE_W1 * 0.5, Color(run.colors[1], 1.0), al, false)
+	solid_ball(to, VINE_W1 * 1.1, Color(run.colors[0], 1.0), al)
+	sp_motif(&"leaf", to, 16.0, side, run.colors, al, int(t), int(run.seed))
+	sp_motif(&"leaf", to + side * 30.0, 12.0, side, run.colors, al, int(t) + 9, int(run.seed) + 3)
 
 
 ## A forked bright bolt: a wide glow, a white core, forks off it, and a second arc that jumps on past the target.

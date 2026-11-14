@@ -37,7 +37,9 @@ const BOOK_WIDTH := 34.0
 ## The library's bookcases ringing the wheel: how many, their width, depth and height.
 const SHELVES := 6
 const SHELF_W := 44.0
-const SHELF_D := 14.0
+const SHELF_D := 30.0
+const SHELF_ANG := 0.45
+const SHELF_SIDE := 14.0
 const SHELF_H := 120.0
 const BOOK_DEPTH := 4.0
 ## The crown's spikes' height, the eye's ring.
@@ -100,15 +102,19 @@ func standing(run: Dictionary, al: float) -> void:
 
 func _shelf(run: Dictionary, foot: Vector2, h: float, al: float) -> void:
 	var colors: Array = run.colors
-	cast(foot, SHELF_W * 0.8, h, al)
-	solid_box(foot, SHELF_W, SHELF_D, h, style().ink.lerp(colors[0], 0.4), al)
+	var wood: Color = style().stone_dark.lerp(Color(0.35, 0.2, 0.1), 0.6)
+	cast(foot, SHELF_W * 0.9, h, al)
+	# A box turned so its front, its shaded side and a lit top all show; a wider cornice caps it.
+	solid_box(foot, SHELF_W, SHELF_D, h, wood, al, SHELF_ANG)
+	solid_box(foot - Vector2(0, h), SHELF_W * 1.1, SHELF_D * 1.1, 5.0, wood.lightened(0.15), al, SHELF_ANG)
 	var face := foot + Vector2(0, SHELF_D * ArenaView.Y_SCALE * 0.5)
 	for n in 4:
-		var y := -h * (0.18 + 0.2 * n)
-		v.draw_line(face + Vector2(-SHELF_W * 0.42, y), face + Vector2(SHELF_W * 0.42, y), Color(colors[1], al), 2.0)
-		for b in 5:
-			var x := -SHELF_W * 0.38 + SHELF_W * 0.19 * b
-			v.draw_line(face + Vector2(x, y), face + Vector2(x, y - h * 0.15), Color(colors[b % 2], al), 5.0)
+		var y := -h * (0.16 + 0.21 * n)
+		for b in 6:
+			var x := -SHELF_W * 0.4 + SHELF_W * 0.15 * b
+			var bh := h * (0.13 + 0.04 * noise(int(run.seed) + n * 7 + b, 5))
+			v.draw_line(face + Vector2(x, y), face + Vector2(x, y - bh), Color(colors[b % 2].lerp(style().bone, 0.15 * (b % 3)), al), 7.0)
+		v.draw_line(face + Vector2(-SHELF_W * 0.46, y + 2.0), face + Vector2(SHELF_W * 0.46, y + 2.0), Color(style().ink, al), 3.0)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
@@ -248,17 +254,18 @@ func _note(at: Vector2, size: float, colors: Array, al: float, k: int) -> void:
 func _vine(foot: Vector2, tip: Vector2, size: float, colors: Array, al: float, k: int) -> void:
 	var pts := PackedVector2Array()
 	var sway := sin(tick() * 0.12 + k) * size
+	facet(foot, size * 1.8, Color(colors[0], 0.22 * al))
 	for n in 7:
 		var u := float(n) / 6.0
 		pts.append(foot.lerp(tip, u) + Vector2(sway * sin(PI * u) * (1.0 if k % 2 == 0 else -1.0), 0))
 	for n in 7:
 		var u := float(n) / 6.0
-		solid_ball(pts[n], lerpf(9.0, 5.0, u), Color(style().ink.lerp(colors[0], 0.6), 1.0), al)
+		solid_ball(pts[n], lerpf(11.0, 6.0, u), Color(style().ink.lerp(colors[0], 0.85), 1.0), al)
 	for t in THORNS:
 		var p := pts[1 + t]
 		var side := 1.0 if t % 2 == 0 else -1.0
-		solid_blade(p, p + Vector2(side * size * 0.8, -size * 0.4), 8.0, Color(colors[1], 1.0), al)
-	solid_spike(tip + Vector2(0, 2), size * 0.8, 9.0, Color(colors[0], 1.0), al)
+		solid_blade(p, p + Vector2(side * size * 1.0, -size * 0.5), 11.0, Color(colors[1], 1.0), al)
+	solid_spike(tip + Vector2(0, 2), size * 0.9, 13.0, Color(colors[0], 1.0), al)
 
 
 # --- Air pieces ---

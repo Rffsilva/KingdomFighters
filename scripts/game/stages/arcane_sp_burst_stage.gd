@@ -23,7 +23,9 @@ const ICICLE := 18.0
 const BOOK_SIZE := 32.0
 const PAGE_SIZE := 26.0
 const SPARKS := 12
-const SPARK_W := 10.0
+const SPARK_W := 16.0
+const FLASH_U := 0.35
+const FLASH_R := 60.0
 const SHELL_H := 0.55
 const DRAW_CAP_SP := 70
 
@@ -129,6 +131,11 @@ func _wave(run: Dictionary, al: float) -> void:
 	var fade := al * (1.0 - u * u)
 	var colors: Array = run.colors
 	light_pool(feet, r * 1.1 * e, colors[0], fade)
+	if u < FLASH_U:
+		var fl := 1.0 - u / FLASH_U
+		var core := feet - Vector2(0, SP_CHEST)
+		wash(core, FLASH_R * 2.0, Color(colors[0], 0.45 * fl * al))
+		solid_ball(core, FLASH_R * (0.4 + 0.6 * fl), Color(colors[1], 1.0).lerp(style().bone, 0.4), al * fl, false)
 	solid_shell(feet - Vector2(0, 4.0), r * e, r * e * SHELL_H, Color(colors[0], 1.0), fade, true)
 	for k in count(SPARKS):
 		var d := Vector2.from_angle(TAU * k / SPARKS + noise(k, 5) * 0.3)

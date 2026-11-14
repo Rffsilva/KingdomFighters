@@ -66,6 +66,6 @@ func _orbiters(run: Dictionary, live_p: Array, al: float, back: bool) -> void:
 		# A glow round it and a streak behind it along the way it circles, so the swarm reads as one wheel of things.
 		var rel := foot - feet
 		var tang := Vector2(-rel.y, rel.x).normalized() if rel.length() > 1.0 else Vector2.RIGHT
-		facet(at, size * GLOW_SHARE, Color(run.colors[0], 0.22 * al * fade))
+		facet(at, size * GLOW_SHARE, Color(run.colors[0], 0.38 * al * fade))
 		light_tube(at - tang * size * TAIL_SHARE, at, size * 0.5, Color(run.colors[0], 1.0), Color(run.colors[1], 1.0), 0.6 * al * fade)
 		sp_motif(motif, at, size, Vector2.RIGHT, run.colors, al * fade, t, int(run.seed) + k * 7)

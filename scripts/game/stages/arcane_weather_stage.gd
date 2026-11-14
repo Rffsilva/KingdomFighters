@@ -12,11 +12,15 @@ const AFTER_TICKS := 140
 ## The field's radius when the zone has none.
 const FIELD_RADIUS := 120.0
 ## Blizzard: the cloud's height, puffs, puff size; snow streaks, their length, slant and fall speed.
-const CLOUD_HEIGHT := 235.0
+const CLOUD_HEIGHT := 215.0
 const CLOUD_PUFFS := 9
-const PUFF := 44.0
+const PUFF := 28.0
 const FLAKES := 60
-const FLAKE_SIZE := 4.0
+const FLAKE_SIZE := 6.0
+const SHARDS := 14
+const SHARD_LEN := 26.0
+const SHARD_W := 9.0
+const CLOUD_SPREAD := 1.15
 const SNOW_SLANT := 0.45
 const SNOW_TICKS := 18
 ## Hurricane: bands, the funnel's height, its foot and top in times the field, its turn a tick, debris.
@@ -141,6 +145,13 @@ func _blizzard(run: Dictionary, al: float) -> void:
 			v.draw_circle(at + sway, FLAKE_SIZE, Color(style().ink, 0.5 * al))
 			v.draw_circle(at + sway, FLAKE_SIZE * 0.75, Color(colors[1].lerp(style().bone, 0.6), al))
 			v.draw_circle(land + Vector2(0, 2), FLAKE_SIZE * 0.6, Color(style().ink, 0.18 * al * life))
+		# Thick ice shards falling with the snow, each a faceted blade that lands frosted on the floor.
+		for k in count(SHARDS):
+			var life2 := fmod(float(tick() + k * 11) / (SNOW_TICKS * 1.3), 1.0)
+			var land2 := ground(c, Vector2.from_angle(TAU * noise(k, 197)) * r * noise(k, 199) * 0.95)
+			var at2 := (land2 + Vector2(-CLOUD_HEIGHT * SNOW_SLANT, -CLOUD_HEIGHT * 0.9)).lerp(land2, life2)
+			var dir := Vector2(SNOW_SLANT, 1.0).normalized()
+			solid_blade(at2 - dir * SHARD_LEN, at2 + dir * SHARD_LEN * 0.4, SHARD_W, colors[0].lerp(style().bone, 0.45), al)
 	# The cloud: one soft clump of overlapping puffs (shaded underside, body, lit tops), a flat slab under it.
 	_cloud(sky, r * g, colors, al, int(run.seed))
 
@@ -149,9 +160,10 @@ func _blizzard(run: Dictionary, al: float) -> void:
 func _cloud(sky: Vector2, half: float, colors: Array, al: float, seed: int) -> void:
 	if half < 4.0:
 		return
-	var dark := style().stone_dark.lerp(colors[0], 0.35)
-	var mid := style().stone_light.lerp(colors[0], 0.3)
-	var top := style().bone.lerp(colors[1], 0.35)
+	var dark := style().ink.lerp(colors[0], 0.3)
+	var mid := style().stone_dark.lerp(colors[0], 0.4).lightened(0.12)
+	var top := style().bone.lerp(colors[1], 0.55)
+	half *= CLOUD_SPREAD
 	var n := CLOUD_PUFFS
 	var puffs := []
 	for k in n:
@@ -175,7 +187,7 @@ func _cloud(sky: Vector2, half: float, colors: Array, al: float, seed: int) -> v
 				1:
 					v.draw_circle(c, sz * 0.92, Color(mid, al))
 				2:
-					v.draw_circle(c + Vector2(-sz * 0.2, -sz * 0.28), sz * 0.62, Color(top, al))
+					v.draw_circle(c + Vector2(-sz * 0.2, -sz * 0.28), sz * 0.5, Color(top, 0.85 * al))
 
 
 # --- Hurricane ---
