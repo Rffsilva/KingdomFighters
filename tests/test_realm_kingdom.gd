@@ -183,9 +183,14 @@ func _test_governors() -> void:
 	# a governor comes home when the land is lost
 	var l := _kingdom()
 	l.sworn = {"Ann": [bran]}
-	l.realm_govern(0, "Ann", bran, 0, R, C)
-	l.realm_settle(10 * DAY, R, C)
-	_check(not l.map.is_held(0) and l.map.governors.is_empty(), "lost land sends the governor home")
+	# territory 1 (threat 2) is more than a governor alone can hold
+	l.map.held = [0, 1]
+	l.map.chest_gold[1] = 0
+	l.map.chest_at[1] = 0
+	l.realm_settle(0, R, C)
+	l.realm_govern(1, "Ann", bran, 0, R, C)
+	l.realm_settle(20 * DAY, R, C)
+	_check(not l.map.is_held(1) and not l.map.governors.has(1), "lost land sends the governor home")
 	# the save keeps them
 	var g := _kingdom()
 	g.sworn = {"Ann": [bran]}

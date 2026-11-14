@@ -245,14 +245,14 @@ func _test_hold_and_raids() -> void:
 	g.settle(2 * DAY + 17 * HOUR, R)
 	_check(not g.raid.is_empty() and int(g.raid.announced_at) >= 2 * DAY, "a raid the day after")
 
-	# A raid is announced 8 hours ahead, on border land, with the strongest neighbour's threat.
+	# A raid is announced 8 hours ahead, on border land, as hard as the land itself was to take.
 	var a := RealmState.new()
 	_take(a, 0, 1, 0)
 	var r := _first_raid(a)
 	_check(not r.is_empty() and int(r.territory) == 0, "the one border territory is raided")
 	_check(int(r.lands_at) - int(r.announced_at) == 8 * HOUR, "announced 8 hours ahead")
 	_check(int(r.announced_at) >= DAY and int(r.announced_at) < DAY + 16 * HOUR, "announced in the first 16 hours of a day")
-	_check(int(r.threat) == 5 and int(r.strength) == R.strength_of(5) and R.race_of(int(r.from)) != "", "threat of the strongest neighbour")
+	_check(int(r.threat) == R.threat_of(0) and int(r.strength) == R.strength_of(R.threat_of(0)) and R.race_of(int(r.from)) != "", "the raid is as hard as the land itself")
 	_check(a.news.back().kind == "raid", "the announcement is in the news")
 	# every member sees the same: the same state settled in small steps or in one
 	var b := RealmState.from_dict(JSON.parse_string(JSON.stringify(RealmState.new().to_dict())))
@@ -282,9 +282,7 @@ func _test_hold_and_raids() -> void:
 	# three lost raids on three days lose one territory: tracks each one down, governor home
 	var l := RealmState.new()
 	_take(l, 0, 5, 0)
-	l.set_track(0, "fort", 2)
-	l.set_track(0, "yield", 1)
-	l.governors[0] = {"member": "Ann", "code": "x"}
+	l.set_track(0, "yield", 2)
 	l.settle(DAY + 17 * HOUR, R)
 	_check(l.is_held(0) and l.hold_of(0) > 0, "one raid does not take it")
 	l.settle(2 * DAY + 17 * HOUR, R)
@@ -295,7 +293,7 @@ func _test_hold_and_raids() -> void:
 		if e.kind == "lost_raid":
 			lost_raids += 1
 	_check(lost_raids == 3 and not l.is_held(0) and l.news.back().kind == "land_lost", "three lost raids on three days lose the land")
-	_check(l.track_level(0, "fort") == 1 and l.track_level(0, "yield") == 0 and l.track_level(0, "garrison") == 0, "each track drops one level, never below 0")
+	_check(l.track_level(0, "fort") == 0 and l.track_level(0, "yield") == 1 and l.track_level(0, "garrison") == 0, "each track drops one level, never below 0")
 	_check(not l.governors.has(0) and not l.chest_gold.has(0), "the governor goes home, the chest goes with the land")
 	# a long absence replays every missed day in order
 	var m := RealmState.new()
@@ -321,7 +319,7 @@ func _test_inner_and_border() -> void:
 				seen[int(e.territory)] = int(e.n)
 	_check(seen.size() > 0 and not seen.has(0) and not seen.has(1) and not seen.has(4) and not seen.has(5), "inner land is never raided")
 	_check(seen.keys().all(func(k): return k == 2 or k == 3), "only border land is raided")
-	_check(seen.values().all(func(v): return v == 2), "the neighbours' threat is 2")
+	_check(seen.keys().all(func(k): return seen[k] == R.threat_of(k)), "each raid has its land's threat")
 	var beaten := 0
 	for e in s.news:
 		beaten += 1 if e.kind == "beaten" else 0
@@ -356,8 +354,8 @@ func _test_played_defence() -> void:
 	s.set_track(0, "garrison", 2)
 	s.governors[0] = {"member": "Ann", "code": "gov"}
 	var kit := s.begin_defence(lands - 100, R)
-	_check(int(kit.territory) == 0 and int(kit.threat) == 5 and kit.race == R.race_of(int(r.from)), "the kit names the raid")
-	_check(int(kit.level) == R.raid_level[4] and int(kit.soldiers) == R.raid_soldiers[4], "raiders by threat")
+	_check(int(kit.territory) == 0 and int(kit.threat) == R.threat_of(0) and kit.race == R.race_of(int(r.from)), "the kit names the raid")
+	_check(int(kit.level) == R.raid_level[R.threat_of(0) - 1] and int(kit.soldiers) == R.raid_soldiers[R.threat_of(0) - 1], "raiders by threat")
 	_check(int(kit.fort) == 3 and int(kit.garrison) == R.garrison_of(2) and kit.governor == "gov", "fort, garrison soldiers, governor")
 	_check(s.begin_defence(lands - 50, R).is_empty(), "a defence begins once")
 	# nothing settles it by the clock before the timeout; then it counts as lost

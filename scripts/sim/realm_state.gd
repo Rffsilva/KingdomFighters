@@ -409,7 +409,8 @@ func _announce(day: int, at: int, cfg: RealmConfig) -> void:
 	for n in cfg.neighbours_of(target):
 		if not is_held(int(n)) and (from < 0 or cfg.threat_of(int(n)) > cfg.threat_of(from)):
 			from = int(n)
-	var threat := cfg.threat_of(from)
+	# The raid is as hard as the land itself was to take (not its strongest neighbour: every land touches a capital).
+	var threat := cfg.threat_of(target)
 	raid = {"territory": target, "from": from, "threat": threat, "strength": cfg.strength_of(threat),
 		"announced_at": at, "lands_at": at + cfg.raid_notice_hours * 3600, "begun_at": -1}
 	_log("raid", target, 0, at, cfg, threat)
