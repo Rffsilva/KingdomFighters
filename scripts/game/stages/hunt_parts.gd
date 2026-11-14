@@ -269,9 +269,9 @@ func javelin(tip: Vector2, dir: Vector2, length: float, colors: Array, al: float
 	dir = dir.normalized()
 	var tail := tip - dir * length
 	shaft_shadow(tip, tail, lift, 5.0, al)
-	rod(tip - dir * length * 0.15, tail, Color(style().wood_light, al), maxf(3.0, length * 0.05))
+	rod(tip - dir * length * 0.15, tail, Color(style().wood_light, al), maxf(4.0, length * 0.07))
 	var head := length * 0.22
-	solid_blade(tip - dir * head, tip, head * 0.5, Color(style().arrowhead, al))
+	solid_blade(tip - dir * head, tip, head * 0.7, Color(style().arrowhead, al))
 	var wrap := tip - dir * length * 0.55
 	rod(wrap - dir * length * 0.06, wrap + dir * length * 0.06, Color(colors[0], al), maxf(5.0, length * 0.08))
 
@@ -467,18 +467,18 @@ func chain(a: Vector2, b: Vector2, link: float, colors: Array, al: float, phase 
 	var side := dir.orthogonal()
 	var steel: Color = style().arrowhead if metal.a <= 0.0 else metal
 	shaft_shadow(a, b, lift, link * 0.35, al)
-	v.draw_line(a, b, Color(style().ink, 0.7 * al), link * 0.35)
+	v.draw_line(a, b, Color(style().ink, 0.7 * al), link * 0.45)
 	for k in n:
 		var c := a + dir * link * (k + 0.5 + fposmod(phase, 1.0) - 0.5)
 		if k % 2 == 0:
 			var pts := PackedVector2Array()
 			for m in 8:
 				var ang := TAU * m / 8.0
-				pts.append(c + dir * cos(ang) * link * 0.55 + side * sin(ang) * link * 0.3)
+				pts.append(c + dir * cos(ang) * link * 0.55 + side * sin(ang) * link * 0.4)
 			inked_thick(pts, Color(steel, al), 2.0)
 			solid_ball(c, link * 0.14, Color(style().ink, al), 1.0, false)
 		else:
-			rod(c - dir * link * 0.45, c + dir * link * 0.45, Color(colors[0], al), link * 0.22)
+			rod(c - dir * link * 0.45, c + dir * link * 0.45, Color(colors[0], al), link * 0.32)
 
 
 ## A net lying on the floor round `c`: `r` across, `cells` squares a side. A dark footprint, rope with a shaded

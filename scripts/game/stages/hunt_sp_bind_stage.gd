@@ -10,25 +10,26 @@ extends HuntStage
 const LOOK := &"hunt_sp_bind"
 const AFTER_TICKS := 50
 const HOLD_TICKS := 44
-const COIL_RADIUS := 56.0
+const COIL_RADIUS := 72.0
 const NET_RADIUS := 92.0
 const NET_FALL := 110.0
-const LINK := 26.0
-const JAVELIN_LENGTH := 130.0
-const TRIDENT_LENGTH := 150.0
-const FLASH_R := 56.0
+const LINK := 36.0
+const JAVELIN_LENGTH := 210.0
+const TRIDENT_LENGTH := 220.0
+const FLASH_R := 80.0
 ## The cage closes in on the prey during the last share of the flight (from this travel on), at most this alpha.
 const CAGE_FROM := 0.35
 const CAGE_ALPHA := 0.8
-const POST_H := 54.0
-const POST_R := 62.0
-const WIRE_BOLD := 5.0
+const POST_H := 74.0
+const POST_R := 76.0
+const WIRE_BOLD := 9.0
 const PULL_CHEVRONS := 3
 ## A landed net drapes over the prey this many px at its middle and lies turned by NET_TURN radians.
 const NET_DRAPE := 12.0
 const NET_TURN := 0.0
-const RING_W := 6.0
-const CHEVRON_W := 3.5
+const HOOK_R := 70.0
+const RING_W := 11.0
+const CHEVRON_W := 8.0
 const CHEVRON_DEPTH := 3.0
 
 
@@ -91,11 +92,13 @@ func draw_air(run: Dictionary, al: float) -> void:
 					style().arrowhead if kind_of != &"wire" else Color(lit_tone(Color(colors[0], 1.0)), 1.0), lift.y)
 				if kind_of == &"coil" or kind_of == &"wire":
 					solid_ball(head, LINK * 0.8, Color(colors[0], al))
+					bold_trail(head, -fd, 170.0, 22.0, colors, 0.6 * al)
 				if kind_of == &"hook":
 					trident(head, fd, TRIDENT_LENGTH, colors, al, lift.y)
 					bold_trail(head - fd * TRIDENT_LENGTH, -fd, 150.0, 18.0, colors, 0.6 * al)
 				elif kind_of == &"scythe":
-					hook(head, 34.0, v.sim.tick * 0.2, colors, al)
+					hook(head, HOOK_R, v.sim.tick * 0.2, colors, al)
+					bold_trail(head, -fd, 170.0, 26.0, colors, 0.7 * al)
 			&"net":
 				net(head, NET_RADIUS * 0.6, 5, colors, al, 0.0, v.sim.tick * 0.2)
 				bold_trail(head, -fd, 200.0, 20.0, colors, 0.6 * al)
@@ -118,7 +121,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 		chain(me, c, LINK if kind_of != &"wire" else LINK * 0.7, colors, al * fade, 0.0,
 			style().arrowhead if kind_of != &"wire" else Color(lit_tone(Color(colors[0], 1.0)), 1.0), lift.y * 0.6)
 		if kind_of == &"scythe":
-			hook(c + d * 10.0, 34.0, 0.4, colors, al * fade)
+			hook(c + d * 10.0, HOOK_R, 0.4, colors, al * fade)
 	match kind_of:
 		&"net":
 			var fall := clampf(1.0 - float(s) / 8.0, 0.0, 1.0)
@@ -132,9 +135,9 @@ func draw_air(run: Dictionary, al: float) -> void:
 			chain(me, c, LINK, colors, al * fade, 0.0, style().arrowhead, lift.y * 0.6)
 		&"scythe":
 			var behind := c + d * 22.0
-			moon_plane(behind, -d, 26.0, 0.22, Color(colors[0], 0.9), al * fade, CHEST_LIFT)
+			moon_plane(behind, -d, HOOK_R * 1.1, 0.3, Color(colors[0], 1.0), al * fade, CHEST_LIFT)
 		&"pin":
-			stuck(feet + Vector2(12, 2), 0.2, JAVELIN_LENGTH, colors, al * fade, &"javelin")
+			stuck(feet + Vector2(12, 2), 0.2, JAVELIN_LENGTH * 0.72, colors, al * fade, &"javelin")
 		&"coil":
 			_coil(feet, run, al * fade, RING_PART_NEAR)
 			impact(c, feet, FLASH_R, colors, al, 1.0 - fade, int(run.seed))
@@ -152,8 +155,8 @@ func _wire_posts(feet: Vector2, colors: Array, al: float) -> void:
 	posts.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y < b.y)
 	for p: Vector2 in posts:
 		cast(p, 4.0, POST_H, al)
-		solid_post(p, POST_H, 9.0, Color(style().wood_light, al))
-		solid_ball(p - Vector2(0, POST_H), 6.0, Color(colors[0], al), 1.0, false)
+		solid_post(p, POST_H, 14.0, Color(style().wood_light, al))
+		solid_ball(p - Vector2(0, POST_H), 10.0, Color(colors[0], al), 1.0, false)
 	for k in 4:
 		var a: Vector2 = ground(feet, Vector2.from_angle(TAU * k / 4.0 + 0.4) * POST_R) - Vector2(0, POST_H * 0.8)
 		var b: Vector2 = ground(feet, Vector2.from_angle(TAU * (k + 1) / 4.0 + 0.4) * POST_R) - Vector2(0, POST_H * 0.8)
