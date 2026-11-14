@@ -9,14 +9,16 @@ const LOOK := &"wild_sp_wave"
 const AFTER_TICKS := 150
 ## The gust: rings in the funnel, its height (px) and base radius.
 const FUNNEL_RINGS := 5
-const FUNNEL_H := 70.0
-const FUNNEL_R := 24.0
+const FUNNEL_H := 120.0
+const FUNNEL_R := 36.0
 ## The flame wall: flames across the line, their spacing and height (px).
-const WALL_FLAMES := 5
-const WALL_GAP := 20.0
-const WALL_H := 34.0
+const WALL_FLAMES := 7
+const WALL_GAP := 26.0
+const WALL_H := 90.0
 ## The clap: ticks the hands take to meet.
 const CLAP_TICKS := 8
+## The pressure ring on the floor under a wave's head (share of the head's size).
+const FRONT_RING := 2.2
 
 
 func after_ticks() -> int:
@@ -60,6 +62,11 @@ func draw_floor(run: Dictionary, al: float) -> void:
 			drop_shadow(s.foot, SP_SHOT_LIFT, s.size * 1.5, al * 0.9)
 		if mode(run) == &"firewall" or mode(run) == &"crescent":
 			floor_crack(PackedVector2Array([s.foot - s.dir * 60.0, s.foot]), 4.0, 2.0, run.colors[0], 0.6 * al, 0.8)
+		elif mode(run) != &"gust":
+			# The pressure ring the wave pushes along the floor: a raised rim and a ring, the shot riding its front.
+			var rr: float = s.size * FRONT_RING
+			floor_wave(s.foot, rr, 8.0, 7.0, run.colors[0], al * 0.9)
+			floor_ring(s.foot, rr * 1.12, Color(run.colors[1], 0.8 * al), 3.0)
 	var hit := impact(run)
 	if not hit.is_empty():
 		burst(_burst_kind(run), hit.foot, int(hit.age), run.colors, float(run.get("last_size", 20.0)) * 1.5, al, &"ring")
@@ -67,14 +74,16 @@ func draw_floor(run: Dictionary, al: float) -> void:
 
 func standing(run: Dictionary, al: float) -> void:
 	var m := mode(run)
-	if m != &"gust" and m != &"firewall":
+	if m != &"gust" and m != &"firewall" and m != &"wail":
 		return
 	for s in shots(run):
 		var foot: Vector2 = s.foot
 		var dir: Vector2 = s.dir
 		var colors: Array = run.colors
 		var size: float = s.size
-		if m == &"gust":
+		if m == &"wail":
+			stand(foot, func() -> void: _ghost(foot, dir, colors, al), GHOST_H)
+		elif m == &"gust":
 			stand(foot, func() -> void: _funnel(foot, size, colors, al))
 		else:
 			var perp := dir.orthogonal().normalized()
@@ -85,6 +94,25 @@ func standing(run: Dictionary, al: float) -> void:
 				stand(fpos, func() -> void:
 					contact_shadow(fpos, 12.0, al)
 					flame(fpos, WALL_H * (0.8 + 0.4 * noise(seed, 3)), colors, al, seed + tick() / 3))
+
+
+## The wail's ghost: a tapering robe that trails to a tail, a skull for a head, two reaching arms; it floats a little
+## over the floor, tilted along the line, in the Skill's colours.
+const GHOST_H := 96.0
+const GHOST_R := 30.0
+const GHOST_BOB := 4.0
+func _ghost(foot: Vector2, dir: Vector2, colors: Array, al: float) -> void:
+	var bob := sin(tick() * 0.2) * GHOST_BOB
+	var f := foot - Vector2(0, 8.0 + bob)
+	var lean := Vector2(dir.x * 0.25, 0.0)
+	var robe: Color = Color(colors[0]).lightened(0.25)
+	var prof := [Vector2(5.0, 0.0), Vector2(14.0, 14.0), Vector2(GHOST_R * 0.9, 38.0), Vector2(GHOST_R, 62.0), Vector2(GHOST_R * 0.7, 80.0), Vector2(8.0, GHOST_H - 6.0)]
+	solid_lathe(f, prof, Color(robe, 0.92), al, lean, 0.0, false, true)
+	for k in 2:
+		var sd := -1.0 if k == 0 else 1.0
+		var sh := f + Vector2(sd * GHOST_R * 0.8, -58.0)
+		solid_blade(sh, sh + dir * 30.0 + Vector2(0, 10.0 * sd), 12.0, robe, al)
+	skull_solid(f + Vector2(lean.x * GHOST_H, -GHOST_H + 2.0), 38.0, colors[1], al)
 
 
 func _funnel(foot: Vector2, size: float, colors: Array, al: float) -> void:
@@ -124,7 +152,6 @@ func draw_air(run: Dictionary, al: float) -> void:
 				pass
 			&"wail":
 				emblem(&"rings", c - dir * 22.0, size * 1.5, colors, al * 0.8, dir, 0.0, false)
-				emblem(&"skull", c, size, colors, al, dir, 0.0, false)
 			&"note":
 				emblem(&"rings", c - dir * 16.0, size * 1.4, colors, al * 0.8, dir, 0.0, false)
 				emblem(&"note", c + Vector2(0, -4.0 * sin(tick() * 0.4)), size * 1.2, colors, al, dir, 0.0, false)
@@ -132,4 +159,6 @@ func draw_air(run: Dictionary, al: float) -> void:
 				pass
 	var hit := impact(run)
 	if not hit.is_empty():
+		if m != &"gust" and m != &"firewall":
+			linger(_burst_kind(run), hit, float(run.get("last_size", 20.0)) * 1.4, colors, al, run.get("last_dir", Vector2.RIGHT))
 		burst(_burst_kind(run), hit.foot, int(hit.age), colors, float(run.get("last_size", 20.0)) * 1.5, al, &"pieces", 5)

@@ -16,9 +16,12 @@ const REST_TICKS := 16
 const REST_FADE := 8
 const SHOCK_TICKS := 18
 ## Hammer: head width and height, haft length, wind-up angle (radians).
-const HEAD_W := 120.0
-const HEAD_H := 62.0
-const HAFT := 150.0
+const HEAD_W := 190.0
+const HEAD_H := 100.0
+const HAFT := 210.0
+const HEAD_D := 60.0
+const HAFT_W := 32.0
+const GLOW_TICKS := 90
 const WIND_UP := 1.1
 ## Crater rays.
 const CRATER_RAYS := 10
@@ -26,7 +29,7 @@ const CRATER_RAYS := 10
 const CRATER_DEPTH := 4.0
 const SHOCK_HEIGHT := 8.0
 const HEAD_DEPTH := 18.0
-const HAND_SCALE := 1.3
+const HAND_SCALE := 2.4
 ## The floor y under the falling piece (set before it is drawn).
 var _ground_y := 0.0
 ## Palm: its size (share of the projectile's radius).
@@ -86,6 +89,9 @@ func floor_layer(run: Dictionary, al: float) -> void:
 		floor_wave(c, r * (0.6 + 0.8 * ease_out(u)), 9.0, SHOCK_HEIGHT, Color(colors[0], 1.0), al * (1.0 - u))
 		floor_wave(c, r * (0.3 + 1.2 * ease_out(u)), 5.0, SHOCK_HEIGHT * 0.6, Color(colors[1], 1.0), al * (1.0 - u))
 		wash(c, r * 1.2, Color(colors[0], 0.3 * al * (1.0 - u)))
+	var glow := clampf(1.0 - float(age) / GLOW_TICKS, 0.0, 1.0)
+	floor_oval(c, r * 0.9, colors, al * glow * 0.8)
+	light_pool(c, r * 1.2, colors[0], al * glow)
 	if _form(run) == &"hammer":
 		_crater(c, r, colors, al)
 	else:
@@ -130,8 +136,6 @@ func _descend(run: Dictionary, al: float) -> void:
 		if age == 0:
 			light(c, r * 2.5, colors[0])
 	else:
-		if age >= 0:
-			return
 		var lift := SKY_HEIGHT * (1.0 - fall)
 		var squash := lerpf(1.0, ArenaView.Y_SCALE, fall)
 		_ground_y = c.y
@@ -145,13 +149,28 @@ func _hammer(head: Vector2, swing: float, colors: Array, al: float) -> void:
 	var side := up.orthogonal()
 	var grip := head + up * (HEAD_H * 0.5 + HAFT)
 	drop_shadow(Vector2(head.x, _ground_y), _ground_y - head.y, HEAD_W * 0.6, al)
-	solid_blade(grip, head, 12.0, Color(ArenaView.STYLE.wood_light, 1.0), al)
+	# A glow round the head, then the haft: a thick banded staff with a pommel ball.
+	v._facet(head, HEAD_W * 0.75, Color(colors[1], 0.22 * al))
+	var wood := Color(ArenaView.STYLE.wood_light, 1.0)
+	var hwid := HAFT_W * 0.5
+	var shaft := PackedVector2Array([head + side * hwid, grip + side * hwid * 0.8, grip - side * hwid * 0.8, head - side * hwid])
+	thick(shaft, side_vec(HAFT_W * 0.5), wood, al, 2.5, true)
+	for q in 3:
+		var at := head.lerp(grip, 0.3 + 0.22 * q)
+		v.draw_line(at + side * hwid * 1.15, at - side * hwid * 1.15, Color(colors[1], al), 5.0)
+	solid_ball(grip, HAFT_W * 0.8, Color(colors[0], 1.0), al)
 	var hw := HEAD_W * 0.5
 	var hh := HEAD_H * 0.5
-	var pts := PackedVector2Array([head + side * hw + up * hh, head - side * hw + up * hh, head - side * hw - up * hh,
-		head + side * hw - up * hh])
-	thick(pts, side_vec(HEAD_DEPTH), Color(colors[0], 1.0), al)
-	sun(head, hh * 0.45, 8, 1.6, colors, al, tick() * 0.05)
+	var gold := Color(colors[0], 1.0)
+	# The maul head side on: a waist block with a flared striking face at each end, thick, lit on the left.
+	thick(PackedVector2Array([head + side * hw + up * hh, head - side * hw + up * hh, head - side * hw - up * hh, head + side * hw - up * hh]),
+		side_vec(HEAD_D * 0.7), gold, al, 3.0, true)
+	for e in [-1.0, 1.0]:
+		var cap := PackedVector2Array([head + side * e * hw + up * hh * 1.25, head + side * e * hw * 0.78 + up * hh * 0.8,
+			head + side * e * hw * 0.78 - up * hh * 0.8, head + side * e * hw - up * hh * 1.25])
+		thick(cap, side_vec(HEAD_D * 0.7), Color(colors[1], 1.0), al, 3.0, true)
+	v._facet(head, hh * 0.55, Color(colors[1], 0.95 * al))
+	sun(head, hh * 0.4, 8, 1.8, colors, al * 0.9, 0.0)
 
 
 ## An open hand of light: a flat box palm with blade fingers (`palm`) coming down onto its shadow; once it has

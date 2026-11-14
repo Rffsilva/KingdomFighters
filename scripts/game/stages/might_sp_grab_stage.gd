@@ -10,6 +10,11 @@ const AFTER_TICKS := 26
 const GRIP := 30.0
 const ARC_HEIGHT := {&"pile": 90.0, &"suplex": 120.0, &"throat": 60.0, &"hook": 0.0, &"reap": 10.0}
 const SLAMS := 3
+## The carried prey's size and its trail's width.
+const BODY := 36.0
+const BODY_TRAIL := 14.0
+## The carried prey's solid, against BODY.
+const BODY_SCALE := 1.1
 const SLAM_GAP := 6
 const CHAIN_LINKS := 6
 const REACH_FALLBACK := 80.0
@@ -34,7 +39,7 @@ func _hook(c: Vector2, r: float, from: float, to: float, al: float) -> void:
 	var prev := c + Vector2.from_angle(from) * r
 	for k in HOOK_STEPS:
 		var p := c + Vector2.from_angle(lerpf(from, to, float(k + 1) / HOOK_STEPS)) * r
-		bar(prev, p, 6.0, style().bone, al)
+		bar(prev, p, 12.0, style().bone, al)
 		prev = p
 
 
@@ -81,10 +86,11 @@ func draw_air(run: Dictionary, al: float) -> void:
 			if run.v == &"reap":
 				bar(feet - Vector2(0, 40), from - Vector2(0, 30), 6.0, style().wood_light, fade)
 				var tip := from - Vector2(0, 30)
-				_hook(tip + Vector2(0, 14), 16.0, PI, TAU * 0.95, fade)
+				_hook(tip + Vector2(0, 14), 16.0 * sp_size(run) * 0.8, PI, TAU * 0.95, fade)
 			else:
 				chain_line(feet - Vector2(0, 36), from - Vector2(0, 30), CHAIN_LINKS, colors, fade)
-				_hook(from - Vector2(0, 30), 14.0, -PI * 0.2, PI * 1.3, fade)
+				sp_impact(from, sp_radius(run, 0.5), burst_u(run) if age >= 0 else 0.0, fade if age >= 0 else 0.0, colors)
+				_hook(from - Vector2(0, 30), 14.0 * sp_size(run) * 0.8, -PI * 0.2, PI * 1.3, fade)
 			if age >= 0:
 				var tail := from.lerp(feet, 0.55 * ease_out(burst_u(run)))
 				band_line(from, tail, Color(colors[1], 0.9 * fade), 4.0, 3.0, 0.5)
@@ -92,11 +98,26 @@ func draw_air(run: Dictionary, al: float) -> void:
 			var from := feet - Vector2(0, 30) if run.v != &"suplex" else spot - Vector2(0, 30)
 			var to := spot if run.v != &"suplex" else feet - ahead(run) * 40.0
 			var pts := _arc_pts(from, to, h, 10, clampf(u, 0.05, 1.0) if age < 0 else 1.0)
-			band_polyline(pts, Color(colors[0], 0.85 * fade), 6.0, 3.0, 0.6)
+			# The path as a faint trail on the floor side, the prey as a big solid body with two ghosts behind it.
+			band_polyline(pts, Color(colors[0], 0.4 * fade), BODY_TRAIL * 0.6, 3.0, 0.3)
 			var head := pts[pts.size() - 1]
 			var prev := pts[pts.size() - 2]
 			var d := (head - prev).normalized()
-			solid_blade(head - d * 2.0, head + d * 14.0, 16.0, colors[1], fade)
-			if run.v == &"throat" and age < 8:
-				for k in 4:
-					band_line(spot - Vector2(0, h) + Vector2((k - 1.5) * 8.0, 0), spot - Vector2(0, h - 22.0) + Vector2((k - 1.5) * 8.0, 0), Color(style().bone, fade), 4.0, 3.0, 0.7)
+			var gp := from.lerp(to, clampf(u, 0.05, 1.0) if age < 0 else 1.0)
+			var st := style()
+			var bs := BODY * sp_size(run) * BODY_SCALE
+			var bodyal := minf(1.0, fade * 1.5)
+			drop_shadow(gp + Vector2(0, 30.0), maxf(gp.y - head.y, 0.0) + h * 0.5, bs * 1.3, bodyal * 0.8)
+			for g in 2:
+				var gi := pts.size() - 2 - g * 2
+				if gi >= 1:
+					prey_body(pts[gi], (pts[gi] - pts[gi - 1]).normalized(), bs, [Color(colors[0], 0.5), colors[1]], bodyal * (0.3 - 0.12 * g))
+			prey_body(head, d, bs, colors, bodyal)
+			if age >= 0 and run.v != &"throat":
+				floor_pit(to, bs * 0.7, bs * 0.7 * ArenaView.Y_SCALE, 7.0, style().ink, fade)
+			if run.v == &"throat" and age < 12:
+				fist_block(spot - Vector2(0, h + 10.0), 56.0 * sp_size(run) * 0.5, st.bone.lerp(colors[0], 0.3), minf(1.0, fade * 1.6))
+				for k in 3:
+					solid_ring(spot - Vector2(0, h * 0.3), (22.0 + 12.0 * k) * (0.6 + 0.4 * ease_out(burst_u(run))), 3.5, colors[1], fade * (1.0 - 0.25 * k))
+			if age >= 0:
+				sp_impact(to, sp_radius(run, 0.6), burst_u(run), fade, colors)

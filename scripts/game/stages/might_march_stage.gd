@@ -13,8 +13,8 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_march"
 const AFTER_TICKS := 130
 ## Standards: pole height, flag size, flames on top.
-const POLE_H := 110.0
-const FLAG := 34.0
+const POLE_H := 170.0
+const FLAG := 60.0
 const POLE_FLAME := 26.0
 ## The pillar of fire: flames stacked, its width, ticks it burns.
 const PILLAR_FLAMES := 6
@@ -27,19 +27,30 @@ const SHIELD_H := 64.0
 const SHIELD_W := 38.0
 const SHIELD_GAP := 44.0
 ## A branded cross and a footprint (flat px).
-const CROSS := 30.0
-const FOOT := 72.0
+const CROSS := 56.0
+## A cross stands this far to the near side of the step, so it never covers the health bars.
+const CROSS_SIDE := 100.0
+const FOOT := 100.0
 ## Stomp slabs and ticks a stomp rings out.
 const STOMP_SLABS := 8
 const STOMP_TICKS := 10
+## The stomp's cracks stay lit this many times longer than its ring; the footprint pit's alpha.
+const CRACK_STAY := 4
+const PRINT_ALPHA := 0.5
 ## How deep a footprint is pressed (px).
 const PRINT_DEPTH := 6.0
 ## The canyon: spires per lip a step, their height, the trench width (flat px). The eruption's spires.
 const LIP_SPIRES := 2
-const LIP_H := 66.0
-const TRENCH := 46.0
+const LIP_H := 110.0
+const LIP_W := 36.0
+## The stomp's slab size and lift, and its cracks' width; the eruption spires' width.
+const SLAB_SIZE := 44.0
+const SLAB_LIFT := 44.0
+const STOMP_CRACK_W := 14.0
+const ERUPT_W := 48.0
+const TRENCH := 70.0
 const ERUPT_SPIRES := 10
-const ERUPT_H := 90.0
+const ERUPT_H := 190.0
 const ERUPT_TICKS := 10
 
 
@@ -199,14 +210,21 @@ func _crosses(run: Dictionary, al: float) -> void:
 	var planted: Array = run.planted
 	var colors: Array = run.colors
 	for k in planted.size():
-		var c := to_screen(planted[k])
+		var c := ground(to_screen(planted[k]), flat_dir(run).orthogonal() * CROSS_SIDE)
 		var age := run_tick(run) - (int(run.action.startup) + k * maxi(run.action.rehit_interval, 1)) if not ended(run) else 99
 		var flare := clampf(1.0 - float(age) / 8.0, 0.0, 1.0)
 		var s := CROSS * (1.0 + 0.4 * flare)
 		var t := s * 0.28
-		floor_poly(c, PackedVector2Array([Vector2(-t, -s), Vector2(t, -s), Vector2(t, -t), Vector2(s, -t), Vector2(s, t), Vector2(t, t),
-			Vector2(t, s), Vector2(-t, s), Vector2(-t, t), Vector2(-s, t), Vector2(-s, -t), Vector2(-t, -t)]),
-			Color(colors[0].lerp(colors[1], flare), (0.6 + 0.4 * flare) * al), INK)
+		# A tall cross standing in the floor: an upright post and a crossbar, lit, with a cast shadow and a glow.
+		var gold: Color = colors[0].lerp(colors[1], flare)
+		var ca := minf(1.0, (0.8 + 0.2 * flare) * al)
+		var h := s * 1.8
+		wash(c, s * 2.2, Color(colors[1], 0.3 * ca))
+		cast(c, t, h, ca)
+		solid_pillar(c, h, t * 2.0, gold, ca)
+		var bar_y := c - Vector2(0, h * 0.7)
+		thick(PackedVector2Array([bar_y + Vector2(-s * 0.7, -t), bar_y + Vector2(s * 0.7, -t), bar_y + Vector2(s * 0.7, t), bar_y + Vector2(-s * 0.7, t)]),
+			side_vec(t), lit_tone(gold), ca, INK)
 
 
 # --- Earthquake Rampage ---
@@ -223,18 +241,21 @@ func _stomps(run: Dictionary, al: float) -> void:
 		var side := dir.orthogonal() * (14.0 if k % 2 == 0 else -14.0)
 		# The footprint: a sole and five toes, pressed into the floor.
 		var pit_col: Color = style().ink.lerp(colors[0], 0.3)
-		floor_pit(ground(c, side), FOOT * 0.5, FOOT * 0.26 * 2.0 * ArenaView.Y_SCALE, PRINT_DEPTH, pit_col, al)
+		floor_pit(ground(c, side), FOOT * 0.5, FOOT * 0.26 * 2.0 * ArenaView.Y_SCALE, PRINT_DEPTH, pit_col, al * PRINT_ALPHA)
 		for t in 5:
 			var toe := side + dir * FOOT * 0.62 + dir.orthogonal() * (t - 2) * FOOT * 0.12
 			floor_pit(ground(c, toe), FOOT * 0.08, FOOT * 0.08 * ArenaView.Y_SCALE, PRINT_DEPTH * 0.5, pit_col, al)
-		if u < 1.0:
+		var cu := clampf(float(age) / (STOMP_TICKS * CRACK_STAY), 0.0, 1.0)
+		if age >= 0 and cu < 1.0:
+			var lit: Array = [lit_tone(colors[0]), lit_tone(colors[1])]
 			for n in 5:
 				var d := Vector2.from_angle(TAU * (n + noise(k, n)) / 5.0)
-				crack(c, d * FOOT * 0.4, d, reach * 0.8, 6.0, colors, al * (1.0 - u * 0.5), k * 11 + n, ease_out(u * 2.0), false)
-			ring(c, reach * ease_out(u), colors, al * (1.0 - u), 5.0)
+				crack(c, d * FOOT * 0.4, d, reach * 0.8, STOMP_CRACK_W, lit, al * (1.0 - cu * cu), k * 11 + n, ease_out(minf(u * 2.0, 1.0)), false)
+		if u < 1.0:
+			ring(c, reach * ease_out(u), colors, al * (1.0 - u), 9.0)
 			for n in count(STOMP_SLABS):
 				var ang := TAU * (n + noise(n, k)) / STOMP_SLABS
-				slab(ground(c, Vector2.from_angle(ang) * reach * (0.5 + 0.4 * ease_out(u))), 26.0, ang, 22.0 * sin(PI * u),
+				slab(ground(c, Vector2.from_angle(ang) * reach * (0.5 + 0.4 * ease_out(u))), SLAB_SIZE, ang, SLAB_LIFT * sin(PI * u),
 					al * (1.0 - u * u), colors[0])
 
 
@@ -264,7 +285,7 @@ func _canyon(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 					continue
 				var h := LIP_H * (0.6 + 0.6 * noise(k + n, 9)) * rise * (1.0 - 0.3 * n)
 				shadow(foot, 12.0, al)
-				spire(foot, h, 22.0, al, colors[0], lip * h * 0.35 * (side.y if absf(side.y) > 0.3 else side.x))
+				spire(foot, h, LIP_W, al, colors[0], lip * h * 0.35 * (side.y if absf(side.y) > 0.3 else side.x))
 
 
 ## The Eruption: a ring of spires bursting up round the caster, back ones under it, front ones over it.
@@ -289,4 +310,4 @@ func _eruption(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 			continue
 		var h := ERUPT_H * size_of(run) * ease_out(u) * (0.6 + 0.5 * noise(k, 4)) * (1.0 - fall)
 		shadow(foot, 16.0, al)
-		spire(foot, h, 30.0, al, run.colors[0], cos(ang) * h * 0.25)
+		spire(foot, h, ERUPT_W, al, run.colors[0], cos(ang) * h * 0.25)

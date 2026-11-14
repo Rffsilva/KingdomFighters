@@ -8,10 +8,10 @@ const LOOK := &"wild_sp_buff"
 const AFTER_TICKS := 40
 ## The whole picture's length in ticks from the cast and the ring's radius (px).
 const LIFE := 48
-const RING := 40.0
+const RING := 46.0
 ## Bark plates, their height; the avatar's size; the eye's height over the feet; the lotus size.
-const PLATES := 6
-const PLATE_H := 34.0
+const PLATES := 8
+const PLATE_H := 56.0
 const AVATAR := 46.0
 const EYE_HEIGHT := 88.0
 const EYE_RAYS := 8
@@ -20,6 +20,11 @@ const LOTUS := 34.0
 
 func after_ticks() -> int:
 	return AFTER_TICKS
+
+
+## A buff does not rush: no afterimages, so no grey capsule hides the caster.
+func ghost(_f: FighterState, _colors: Array) -> Dictionary:
+	return {}
 
 
 func _u(run: Dictionary) -> float:
@@ -90,6 +95,6 @@ func _plates(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 		if in_front(foot, feet) != front:
 			continue
 		contact_shadow(foot, 8.0, al)
-		solid_box(foot, 16.0, 7.0, PLATE_H * up, style().wood, al, ang + PI * 0.5)
+		solid_box(foot, 20.0, 8.0, PLATE_H * up * (0.8 + 0.2 * noise(k, 2)), style().wood, al * (0.5 if front else 0.9), ang + PI * 0.5)
 		if k % 2 == 0:
 			emblem(&"leaf", foot - Vector2(0, PLATE_H * up + 4.0), 9.0, run.colors, al, Vector2.RIGHT, ang, false)

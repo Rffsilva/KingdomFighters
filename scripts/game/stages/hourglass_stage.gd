@@ -14,10 +14,16 @@ const CLOCK_REWIND_TURNS := 2.5
 ## The hourglass stands on the floor at the clock's twelve (behind the caster, perspective pass 2026-11-12):
 ## its height, where on the face it stands (share of the face's radius, up the screen), how high it leaps
 ## while it flips over the active frames, and its contact shadow's width (share of its height).
-const HOURGLASS_HEIGHT := 92.0
+const HOURGLASS_HEIGHT := 150.0
+## Ticks it stays after the flip, fading.
+const HOURGLASS_HOLD := 16
 const HOURGLASS_AT := 1.0
 const HOURGLASS_FLIP_LIFT := 26.0
 const HOURGLASS_SHADOW := 0.42
+## The hourglass's width (share of its height), the lean while it flips (share), the glass's opacity.
+const HOURGLASS_WIDTH := 0.3
+const HOURGLASS_LEAN := 0.12
+const HOURGLASS_GLASS := 0.7
 ## The face shatters into this many wedges, flying over SHATTER_TICKS out to SHARD_REACH times the face,
 ## leaping SHARD_LIFT px.
 const SHARDS := 12
@@ -45,7 +51,7 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 func standing(run: Dictionary, al: float) -> void:
 	var a: ActionData = run.action
 	var at := int(run.at)
-	if ended(run) or at >= a.startup + a.active:
+	if ended(run) or at >= a.startup + a.active + HOURGLASS_HOLD:
 		return
 	var feet := to_screen(run.pos)
 	var p := clampf(float(at + 1) / a.startup, 0.0, 1.0)
@@ -53,7 +59,7 @@ func standing(run: Dictionary, al: float) -> void:
 	var face := float(run.reach) * CLOCK_SCALE * (0.6 + 0.4 * ease_out(p))
 	var foot := ground(feet, Vector2(0, -face * HOURGLASS_AT))
 	var h := HOURGLASS_HEIGHT * (0.6 + 0.4 * ease_out(p * 2.0))
-	var shown := al * clampf(p * 3.0, 0.0, 1.0)
+	var shown := al * clampf(p * 3.0, 0.0, 1.0) * clampf(1.0 - float(at - a.startup - a.active) / HOURGLASS_HOLD, 0.0, 1.0)
 	var lift := HOURGLASS_FLIP_LIFT * sin(PI * flip)
 	var colors: Array = run.colors
 	stand(foot, func():
@@ -153,38 +159,28 @@ func _hourglass_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float
 		v.draw_line(at_pt, at_pt + Vector2(d.x, d.y * ArenaView.Y_SCALE) * 10.0, Color(ArenaView.STYLE.grace, al * (1.0 - rec)), 2.5)
 
 
-## An hourglass `h` tall at `c`, turned by `turn`: brass caps, glass bulbs, sand `p` of the way up.
+## An hourglass `h` tall at `c` (its middle), a solid: glass cones (a lathe), brass caps, sand piles that swap as time
+## runs `p` of the way up, a thin stream, leaning `HOURGLASS_LEAN` of its height while it flips (`turn` 0 to PI).
 func _hourglass(c: Vector2, h: float, colors: Array, al: float, p: float, turn: float) -> void:
 	if al <= 0.01:
 		return
-	var ink := ArenaView.STYLE.ink
-	var w := h * 0.42
-	v.draw_set_transform(c, turn, Vector2.ONE)
-	var upper := PackedVector2Array([Vector2(-w, -h * 0.45), Vector2(w, -h * 0.45), Vector2(w * 0.1, 0), Vector2(-w * 0.1, 0)])
-	var lower := PackedVector2Array([Vector2(-w * 0.1, 0), Vector2(w * 0.1, 0), Vector2(w, h * 0.45), Vector2(-w, h * 0.45)])
-	v._inked(upper, Color(colors[0], 0.3 * al), 3.0)
-	v._inked(lower, Color(colors[0], 0.3 * al), 3.0)
-	# Sand: the top fills as the bottom empties (it runs up: time rewinds).
+	var w := h * HOURGLASS_WIDTH
+	var foot := c + Vector2(0, h * 0.5)
+	var lean := Vector2(sin(turn * 2.0) * h * HOURGLASS_LEAN, 0.0)
+	var glass := Color(colors[0].lerp(ArenaView.STYLE.bone, 0.55), 1.0)
+	solid_lathe(foot, [Vector2(w, 0.0), Vector2(w * 0.8, h * 0.08), Vector2(w * 0.1, h * 0.5), Vector2(w * 0.8, h * 0.92), Vector2(w, h)],
+		glass, al * HOURGLASS_GLASS, lean, 0.0, true, true)
 	var up := clampf(p, 0.0, 1.0)
-	var top_fill := 0.45 * h * up
-	if top_fill > 1.0:
-		var k := top_fill / (h * 0.45)
-		v.draw_colored_polygon(PackedVector2Array([Vector2(-w, -h * 0.45), Vector2(w, -h * 0.45),
-			Vector2(w * (1.0 - 0.9 * k), -h * 0.45 + top_fill), Vector2(-w * (1.0 - 0.9 * k), -h * 0.45 + top_fill)]),
-			Color(colors[1], al))
-	var low := 0.45 * h * (1.0 - up)
-	if low > 1.0:
-		var k := low / (h * 0.45)
-		v.draw_colored_polygon(PackedVector2Array([Vector2(-w * (0.1 + 0.9 * (1.0 - k)), h * 0.45 - low),
-			Vector2(w * (0.1 + 0.9 * (1.0 - k)), h * 0.45 - low), Vector2(w, h * 0.45), Vector2(-w, h * 0.45)]),
-			Color(colors[1], al))
-	v.draw_line(Vector2(0, h * 0.4), Vector2(0, -h * 0.4), Color(colors[1], 0.8 * al), 2.0)
-	for y in [-h * 0.5, h * 0.5]:
-		var cap := PackedVector2Array([Vector2(-w * 1.25, y - 4), Vector2(w * 1.25, y - 4), Vector2(w * 1.25, y + 4), Vector2(-w * 1.25, y + 4)])
-		v._inked(cap, Color(ArenaView.STYLE.grace, al), 2.5)
-	v.draw_line(Vector2(-w * 1.05, -h * 0.5), Vector2(-w * 1.05, h * 0.5), Color(ink, 0.8 * al), 4.0)
-	v.draw_line(Vector2(w * 1.05, -h * 0.5), Vector2(w * 1.05, h * 0.5), Color(ink, 0.8 * al), 4.0)
-	v.draw_set_transform(Vector2.ZERO)
+	var sand := Color(colors[1], 1.0)
+	# Sand: the top pile grows as the bottom shrinks (it runs up: time rewinds), and a thin stream between them.
+	solid_ball(foot + lean * 0.9 - Vector2(0, h * 0.78), w * (0.15 + 0.55 * up), sand, al)
+	solid_ball(foot + lean * 0.1 - Vector2(0, h * 0.1), w * (0.15 + 0.55 * (1.0 - up)), sand, al)
+	v.draw_line(foot + lean * 0.5 - Vector2(0, h * 0.2), foot + lean * 0.5 - Vector2(0, h * 0.5), Color(sand, 0.9 * al), 3.0)
+	var brass := Color(ArenaView.STYLE.grace, 1.0)
+	solid_pillar(foot + Vector2(0, 2.0), h * 0.07, w * 2.7, brass, al)
+	solid_pillar(foot + lean - Vector2(0, h * 0.93), h * 0.07, w * 2.7, brass, al)
+	for side: float in [-1.0, 1.0]:
+		solid_post(foot + Vector2(side * w * 1.2, 0), h * 0.95, 5.0, Color(ArenaView.STYLE.grace.darkened(0.2), 1.0), al)
 
 
 func _hourglass_after(run: Dictionary, al: float) -> void:

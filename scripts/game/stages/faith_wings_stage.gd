@@ -11,13 +11,17 @@ const LOOK := &"faith_wings"
 const AFTER_TICKS := 110
 ## Wing span (angel, seraph), where the wings root on the body, ticks to unfurl, the beat while flying.
 const ANGEL_SPAN := 120.0
-const SERAPH_SPAN := 72.0
+const SERAPH_SPAN := 130.0
 const UNFURL_TICKS := 10
 const BEAT := 0.35
 ## The landing: the column's height and width, the ring's life.
 const LAND_COLUMN_HEIGHT := 220.0
-const LAND_COLUMN_WIDTH := 70.0
-const LAND_RING_TICKS := 16
+const LAND_COLUMN_WIDTH := 120.0
+## Ticks the column stands and fades, ticks the wings stay spread before folding, extra bright pool at the landing.
+const COLUMN_TICKS := 40
+const WING_FOLD_TICKS := 44
+const WING_HOLD_TICKS := 14
+const LAND_RING_TICKS := 28
 ## Feathers left by the angel; the seraph's cross (share of the reach) and flames on it.
 const FEATHERS := 12
 const CROSS_SHARE := 1.0
@@ -68,7 +72,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 	var c := to_screen(run.pos)
 	var u := clampf(float(age) / LAND_RING_TICKS, 0.0, 1.0)
 	if u < 1.0:
-		floor_ring(c, r * (0.4 + 0.8 * ease_out(u)), colors, al * (1.0 - u), 6.0)
+		floor_ring(c, r * (0.4 + 1.0 * ease_out(u)), colors, al * (1.0 - u * 0.6), 10.0)
 		wash(c, r * 1.2, Color(colors[0], 0.3 * al * (1.0 - u)))
 	if _form(run) == &"angel":
 		for k in count(FEATHERS):
@@ -88,6 +92,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 			pts.append((p as Vector2).rotated(dir.angle() + PI * 0.5))
 		var glow := 1.0 - 0.5 * clampf(float(age) / 40.0, 0.0, 1.0)
 		floor_poly(c, pts, Color(ArenaView.STYLE.ink.lerp(colors[0], 0.7 * glow), 0.9 * al), 3.0)
+		floor_oval(c, r * 0.7, colors, al * glow * 0.6)
 
 
 ## A feather lying on the floor (squashed).
@@ -123,7 +128,7 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 				foot = ground(c, dir * size * 0.2)
 			if is_front(run, foot) != front:
 				continue
-			tongue(foot, 50.0 * burn * (0.7 + 0.5 * noise(k, 3)), 22.0, colors, al * burn, k)
+			tongue(foot, 90.0 * burn * (0.7 + 0.5 * noise(k, 3)), 40.0, colors, al * burn, k)
 		if age == 0:
 			light(c, size * 1.5, colors[0])
 
@@ -139,7 +144,7 @@ func _wings(run: Dictionary, al: float) -> void:
 	var open := ease_out(float(run_tick(run) + 1) / UNFURL_TICKS)
 	var age := since_peak(run)
 	if age >= 0:
-		open *= clampf(1.0 - float(age) / 12.0, 0.0, 1.0)
+		open *= clampf(1.0 - float(age - WING_HOLD_TICKS) / (WING_FOLD_TICKS - WING_HOLD_TICKS), 0.0, 1.0)
 	var dir := screen_dir(int(run.facing))
 	var beat := BEAT * sin(run_tick(run) * 0.6) if age < 0 and run_tick(run) > UNFURL_TICKS else 0.0
 	if _form(run) == &"angel":
@@ -151,5 +156,5 @@ func _wings(run: Dictionary, al: float) -> void:
 			for side in [-1.0, 1.0]:
 				wing(root + Vector2(0, 8.0 * (p - 1)), side, SERAPH_SPAN * (1.0 if p == 1 else 0.8), open, float(lifts[p]) + beat,
 					colors, al, 5, dir)
-		halo(root - Vector2(0, 34), 16.0, colors, al * open)
+		halo(root - Vector2(0, 40), 30.0, colors, al * open, 0.35, 6.0)
 	drop_shadow(feet, ArenaView.RIG.shoulder_height, ANGEL_SPAN * 0.5, al * open * 0.6)

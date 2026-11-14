@@ -12,14 +12,30 @@ const LOCK_PX := 260.0
 const AHEAD_PX := 90.0
 ## A limb's size, its life in ticks, how far round the prey's chest the strikes land (px), how far it starts
 ## from the caster's shoulder.
-const LIMB := 44.0
+const LIMB := 46.0
 const LIMB_LIFE := 12
-const SPREAD := 56.0
+## Strikes land this many px below the prey's chest, clear of the health bars.
+const SPOT_SINK := 14.0
+const SPREAD := 70.0
 const LAUNCH := 24.0
 ## The finisher's limb times a limb, and its shock ring on the floor (px).
 const GREAT := 2.3
 const SHOCK := 150.0
 const SHOCK_TICKS := 16
+## The finisher of fists, palms and slaps: one big limb (the great fist, about 70 percent of its old size) flies in from
+## the caster's side and lands this many px over the prey's feet (chest-to-feet, clear of the health bars), and is gone
+## this many ticks after the strike starts.
+const FIN_LAND_UP := 22.0
+## Palms and slaps land several hands: count, size (times a limb), spread and depth spread (px), drop height (px),
+## stagger, and how far below the feet line they land (px).
+const FIN_HANDS := 5
+const FIN_HAND := 0.8
+const FIN_SPREAD := 52.0
+const FIN_DEPTH := 14.0
+const FIN_DROP := 40.0
+const FIN_STAGGER := 0.12
+const FIN_SINK := 10.0
+const FIN_FADE_TICKS := 12
 ## The halo of hands of light: hands on it, its width and height (px), its centre's height over the feet.
 const HALO_HANDS := 10
 const HALO_W := 58.0
@@ -29,6 +45,8 @@ const HALO_LIFT := 96.0
 const POINTS := [Vector2(0.0, 58.0), Vector2(-14.0, 48.0), Vector2(14.0, 48.0), Vector2(0.0, 38.0),
 	Vector2(-10.0, 26.0), Vector2(10.0, 26.0), Vector2(0.0, 16.0), Vector2(-16.0, 34.0), Vector2(16.0, 34.0)]
 const POINT_R := 8.0
+## A lit point is a glowing star this many radii across.
+const POINT_SPARK := 2.2
 ## The points' chart: offsets times this, and the standing frame round the prey (px).
 const POINT_SCALE := 1.35
 const CHART_W := 62.0
@@ -37,7 +55,7 @@ const CHART_H := 100.0
 const FAN := 0.9
 const KICK_ARC := 70.0
 ## A slap's smack star (px).
-const SMACK := 24.0
+const SMACK := 38.0
 ## The blur: ghost limbs fanned in front of the caster through the flurry, the fan's radius (px) and half angle.
 const BLUR_GHOSTS := 7
 const BLUR_RADIUS := 70.0
@@ -79,7 +97,7 @@ func _strikes(run: Dictionary) -> Array:
 func _spot(run: Dictionary, k: int, prey_chest: Vector2) -> Vector2:
 	var ang := TAU * noise(int(run.seed) + k, 17)
 	var r := SPREAD * sqrt(noise(k, int(run.seed) + 19))
-	return prey_chest + Vector2(cos(ang), sin(ang) * 0.8) * r
+	return prey_chest + Vector2(cos(ang), sin(ang) * 0.8) * r + Vector2(0, SPOT_SINK)
 
 
 func draw_under(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> void:
@@ -232,8 +250,8 @@ func _points(run: Dictionary, pf: Vector2, al: float, g: float) -> void:
 	for k in lit:
 		var p := pf - Vector2(-POINTS[k].x, POINTS[k].y) * POINT_SCALE
 		var flare := 1.6 if _finishing(run) else 1.0
-		solid_ball(p, POINT_R * 1.3 * flare * g, colors[0], al)
-		solid_ball(p, POINT_R * 0.45 * g, colors[1], al, false)
+		wash(p, POINT_R * 3.0 * flare * g, Color(colors[1], 0.5 * al))
+		spark(p, POINT_R * POINT_SPARK * flare * g, 8, colors[0], colors[1], al, tick() * 0.05 + k)
 
 
 # --- The finisher ---
@@ -283,14 +301,8 @@ func _finisher(run: Dictionary, feet: Vector2, pf: Vector2, al: float, g: float)
 				solid_blade(to + Vector2.from_angle(ang) * 50.0 * g, to + Vector2.from_angle(ang) * (50.0 - 30.0 * u) * g, 7.0, colors[0], fade)
 		&"legs":
 			foot_shape(p, size * 1.2, dir, colors[0], fade)
-		&"palms", &"slaps":
-			palm(p, size * 1.1, dir, colors[0], fade)
-			if u > 0.6:
-				spark(to + dir * 10.0, SMACK * 2.8 * g, 8, colors[0], colors[1], fade)
 		_:
-			fist(p, size, dir, colors[0], fade)
-			if u > 0.6:
-				spark(to + dir * 10.0, SMACK * 2.8 * g, 8, colors[0], colors[1], fade)
+			_finish_limbs(run, m, feet, pf, u, al, g)
 	if since_active(run) == 0:
 		light(to, SHOCK * g, colors[0])
 
@@ -311,3 +323,33 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 					LIMB * 0.09 * g * ArenaView.Y_SCALE, 2.0, colors[0], 0.7 * al)
 	elif m == &"points":
 		floor_ring(pf, 44.0 * g, Color(colors[0], 0.6 * al), 2.0)
+
+
+## The finisher of fists, palms and slaps: one great limb flying in from the caster onto the prey's chest-to-feet area.
+func _finish_limbs(run: Dictionary, m: StringName, feet: Vector2, pf: Vector2, u: float, al: float, g: float) -> void:
+	var colors: Array = run.colors
+	var a: ActionData = run.action
+	var gone := clampf(float(int(run.at) - a.startup - a.active) / FIN_FADE_TICKS, 0.0, 1.0)
+	var fade := al * (1.0 - gone)
+	if fade <= 0.01:
+		return
+	var land := pf - Vector2(0, FIN_LAND_UP)
+	if m != &"fists":
+		# Palms and slaps: several hands staggered in depth, each landing on its own spot round the prey's feet line.
+		for n in FIN_HANDS:
+			var side := float(n) / (FIN_HANDS - 1) * 2.0 - 1.0
+			var spot := pf + Vector2(side * FIN_SPREAD * g, FIN_SINK * g + (noise(n, int(run.seed) + 41) - 0.5) * 2.0 * FIN_DEPTH * g)
+			var lu := clampf(u * (1.0 + FIN_STAGGER * (FIN_HANDS - 1)) - n * FIN_STAGGER, 0.0, 1.0)
+			var at := chest(feet).lerp(spot, ease_out(lu)) - Vector2(0, FIN_DROP * g * (1.0 - lu) * (1.0 - lu))
+			var depth := 0.85 + 0.15 * (spot.y - pf.y) / maxf(FIN_DEPTH * g, 1.0)
+			var dirk := (spot - at).normalized() if spot.distance_to(at) > 4.0 else Vector2.DOWN
+			palm(at, LIMB * FIN_HAND * g * depth, dirk.rotated(-0.4 if n % 2 == 0 else 0.4), colors[n % 2], fade)
+			if lu >= 1.0:
+				spark(spot, SMACK * 1.5 * g, 6, colors[0], colors[1], fade, n * 0.7)
+		return
+	var p := chest(feet).lerp(land, ease_out(u))
+	var dir := (land - chest(feet)).normalized() if land.distance_to(chest(feet)) > 4.0 else screen_dir(int(run.facing))
+	var size := LIMB * GREAT * g
+	fist(p, size, dir, colors[0], fade)
+	if u > 0.6:
+		spark(land, SMACK * 2.2 * g, 8, colors[0], colors[1], fade)

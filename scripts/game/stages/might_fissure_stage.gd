@@ -9,19 +9,26 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_fissure"
 const AFTER_TICKS := 150
 ## The wind-up crater at the feet and its cracks.
-const SLAM_R := 46.0
+const SLAM_R := 70.0
 ## The fissure's width, its jag (px), how often it zigs (px), slabs along its lips.
-const SPLIT_W := 18.0
-const JAG := 22.0
+const SPLIT_W := 58.0
+const JAG := 30.0
 const ZIG := 34.0
-const LIP_EVERY := 46.0
+const LIP_EVERY := 38.0
+## A lip slab's size and lift; a tectonic plate's size and lift; the tectonic cracks' width; the glow wash along the path.
+const LIP_SLAB := 36.0
+const LIP_LIFT := 34.0
+const PLATE_SIZE := 44.0
+const PLATE_LIFT := 40.0
+const CRACK_W := 16.0
+const GLOW_R := 80.0
 ## The fan's spread (radians) and plates between the cracks.
 const FAN := 0.32
 const PLATE_EVERY := 56.0
 ## Spires: how often along the path, their height and width, ticks they stand before sinking.
 const SPIKE_EVERY := 44.0
-const SPIKE_H := 110.0
-const SPIKE_W := 34.0
+const SPIKE_H := 170.0
+const SPIKE_W := 50.0
 const SPIKE_STAND := 18
 ## The slam crater's depth (share of its radius) and the split's depth (share of its width).
 const PIT_DEPTH := 0.3
@@ -112,19 +119,21 @@ func _path(run: Dictionary, al: float, live: bool) -> void:
 				var jag := (noise(int(run.seed), k) - 0.5) * 2.0 * JAG * (0.0 if k == 0 else 1.0)
 				pts.append(ground(l.start, dir * length * u + dir.orthogonal() * jag))
 			floor_crack(pts, SPLIT_W * (1.0 if live else 0.7) + 6.0, SPLIT_W * SPLIT_DEPTH, st.void_color, al, 0.0)
-			v.draw_polyline(pts, Color(red[0], al * (1.0 if live else 0.5)), SPLIT_W * 0.4)
-			v.draw_polyline(pts, Color(red[1], al * (0.9 if live else 0.3)), 2.0)
+			v.draw_polyline(pts, Color(red[0], al * (1.0 if live else 0.5)), SPLIT_W * 0.55)
+			v.draw_polyline(pts, Color(lit_tone(red[1]), al * (0.9 if live else 0.3)), SPLIT_W * 0.18)
+			if live:
+				wash(l.head, GLOW_R, Color(red[0], 0.35 * al))
 			if live:
 				for k in int(length / LIP_EVERY):
 					var u := (k + 0.5) * LIP_EVERY / length
 					var near := clampf(1.0 - (length - u * length) / 120.0, 0.0, 1.0)
 					for sgn in [-1.0, 1.0]:
 						var c := ground(l.start, dir * length * u + dir.orthogonal() * sgn * (SPLIT_W + 8.0))
-						slab(c, 20.0, dir.angle() + 0.3 * sgn, 16.0 * near, al, colors[0])
+						slab(c, LIP_SLAB, dir.angle() + 0.3 * sgn, LIP_LIFT * near, al, colors[0])
 		&"tectonic":
 			for k in 3:
 				var d := dir.rotated((k - 1) * FAN)
-				crack(l.start, Vector2.ZERO, d, length, (7.0 if live else 4.0), colors, al * (1.0 if live else 0.7),
+				crack(l.start, Vector2.ZERO, d, length, (CRACK_W if live else CRACK_W * 0.5), colors, al * (1.0 if live else 0.7),
 					int(run.seed) + k * 17, 1.0, live)
 			if live:
 				for k in int(length / PLATE_EVERY):
@@ -132,7 +141,7 @@ func _path(run: Dictionary, al: float, live: bool) -> void:
 					var near := clampf(1.0 - (length - u * length) / 140.0, 0.0, 1.0)
 					for sgn in [-1.0, 1.0]:
 						var d := dir.rotated(sgn * FAN * 0.5)
-						slab(ground(l.start, d * length * u), 26.0 + 10.0 * u, d.angle(), 26.0 * near * (0.5 + 0.5 * u), al, colors[0])
+						slab(ground(l.start, d * length * u), PLATE_SIZE + 12.0 * u, d.angle(), PLATE_LIFT * near * (0.5 + 0.5 * u), al, colors[0])
 		_:
 			if live:
 				floor_crack(PackedVector2Array([l.start, l.head]), 10.0, 6.0, st.ink.lerp(colors[0], 0.3), al * 0.7)

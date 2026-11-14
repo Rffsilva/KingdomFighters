@@ -17,31 +17,33 @@ const HALO_EVERY := 70.0
 const HALO := 18.0
 ## Coils wrapped round a bound prey: count, width, the height they climb.
 const COILS := 3
-const COIL_WIDTH := 30.0
+const COIL_WIDTH := 48.0
+const FLASH_R := 50.0
+const LION_SIZE := 84.0
 const COIL_CLIMB := 36.0
 ## Wires: strands, their spread, a barb's size and spacing; the posts' height and how far either side.
 const STRANDS := 3
-const STRAND_SPREAD := 9.0
-const BARB := 5.0
+const STRAND_SPREAD := 10.0
+const BARB := 7.0
 const BARB_EVERY := 22.0
-const POST_HEIGHT := 40.0
-const POST_SIDE := 60.0
+const POST_HEIGHT := 72.0
+const POST_SIDE := 110.0
 ## The whip: its sway; the hoop's radius and lift; the claw marks' length.
 const WHIP_SWAY := 26.0
-const HOOP := 62.0
+const HOOP := 95.0
 const CLAWS := 3
-const CLAW_LENGTH := 110.0
+const CLAW_LENGTH := 180.0
 ## The net: its size flying, cells; the trident's length.
-const NET_SIZE := 110.0
+const NET_SIZE := 190.0
 const NET_CELLS := 4
-const TRIDENT := 110.0
+const TRIDENT := 190.0
 ## Rain of Hooks: hooks in the ring; ticks they fly out and haul back.
 const HOOKS := 8
 const HOOK_OUT := 6
 const HOOK_IN := 12
 const MARK_DEPTH := 3.0
 const MARK_GLOW := 0.8
-const COIL_RING_W := 5.0
+const COIL_RING_W := 9.0
 const PRONG_BLADE := 8.0
 
 
@@ -113,7 +115,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 				if ps.action.id == run.chain[0]:
 					var grow := clampf(float(age_of(ps) + 2) / 8.0, 0.3, 1.0)
 					_flying_net(head, NET_SIZE * grow, colors, al)
-					rod(from, head, Color(style().bone, 0.8 * al), 1.5)
+					rod(from, head, Color(style().bone, 0.9 * al), 5.0)
 				else:
 					_trident(head, _dir(run), TRIDENT, colors, al)
 	# While the prey is held the line stays taut from the hand to it.
@@ -157,7 +159,7 @@ func _wire(a: Vector2, b: Vector2, colors: Array, al: float) -> void:
 	var span := a.distance_to(b)
 	for s in STRANDS:
 		var off := side * STRAND_SPREAD * (s - (STRANDS - 1) * 0.5)
-		rod(a + off * 0.3, b + off, Color(style().arrowhead, al), 1.5)
+		rod(a + off * 0.3, b + off, Color(colors[0], al), 5.0)
 		for n in int(span / BARB_EVERY):
 			var c := a.lerp(b, (n + 0.5) * BARB_EVERY / span) + off * lerpf(0.3, 1.0, (n + 0.5) * BARB_EVERY / span)
 			solid_ball(c, BARB * 0.5, Color(colors[0], al), 1.0, false)
@@ -169,8 +171,8 @@ func _whip(a: Vector2, b: Vector2, colors: Array, al: float, t: int) -> void:
 	for n in 13:
 		var u := float(n) / 12.0
 		pts.append(a.lerp(b, u) + side * sin(u * PI * 2.0 - t * 0.6) * WHIP_SWAY * u * (1.0 - u) * 2.0)
-	band_polyline(pts, Color(style().wood_light.darkened(0.3), al), 6.0, 3.0, 0.85)
-	band_polyline(pts.slice(9), Color(colors[0], al), 2.0, 2.0, 0.6)
+	band_polyline(pts, Color(style().wood_light.darkened(0.3), al), 12.0, 3.0, 0.85)
+	band_polyline(pts.slice(9), Color(colors[0], al), 5.0, 2.0, 0.6)
 
 
 ## The net flying open toward the camera: a square of rope, sagging, weighted corners.
@@ -179,17 +181,9 @@ func _flying_net(c: Vector2, s: float, colors: Array, al: float) -> void:
 
 
 func _trident(tip: Vector2, d: Vector2, length: float, colors: Array, al: float) -> void:
-	var side := d.orthogonal()
-	var base := tip - d * length * 0.25
-	var steel := Color(style().arrowhead, al)
-	drop_shadow(tip + Vector2(0, _lift().y), _lift().y, 14.0, al)
-	rod(base, tip - d * length, Color(style().wood_light, al), 4.0)
-	rod(base - side * 12.0, base + side * 12.0, steel, 4.0)
-	for s in [-1.0, 0.0, 1.0]:
-		var root := base + side * 12.0 * float(s)
-		var point := tip + side * 12.0 * float(s) - d * absf(float(s)) * 6.0
-		rod(root, point, steel, 3.0)
-		solid_blade(point, point + d * 12.0, PRONG_BLADE, Color(colors[0], al))
+	drop_shadow(tip + Vector2(0, _lift().y), _lift().y, 26.0, al)
+	bold_trail(tip - d * length, -d, 200.0, 22.0, colors, 0.6 * al)
+	trident(tip, d, length, colors, al, _lift().y)
 
 
 func _slam(run: Dictionary, colors: Array, al: float) -> void:
@@ -198,12 +192,18 @@ func _slam(run: Dictionary, colors: Array, al: float) -> void:
 		# The hoop stands upright on the floor round the prey: back half here (it is over the prey, so all of
 		# it shows), a shadow at its foot, flames on its rim.
 		var c := prey - Vector2(0, HOOP)
+		solid_ring(prey, HOOP * 1.2, 9.0, Color(style().arrowhead, 1.0), al)
+		light_pool(prey, HOOP * 1.6, Color(colors[0], 1.0), al)
+		var lx := prey + Vector2(-LION_SIZE * 1.1, -LION_SIZE * 0.3)
+		cast(prey + Vector2(-LION_SIZE, 6.0), LION_SIZE * 0.4, LION_SIZE * 0.6, al)
+		lion_solid(lx, LION_SIZE, 1.0, Color(colors[0], 1.0), Color(colors[0], 1.0).darkened(0.35), colors[1], al, sin(v.sim.tick * 0.4) * LION_SIZE * 0.2)
+		impact(chest(prey), prey, FLASH_R, colors, al, clampf(float(v.sim.tick - int(run.slam_tick)) / 30.0, 0.0, 1.0) if int(run.slam_tick) >= 0 else 0.3, 2)
 		drop_shadow(prey, HOOP * 0.5, HOOP * 0.6, al)
-		solid_loop(c, HOOP * 0.45, HOOP, 0.0, 7.0, Color(colors[0], 1.0), al)
+		solid_loop(c, HOOP * 0.45, HOOP, 0.0, 12.0, Color(colors[0], 1.0), al)
 		for n in 6:
 			var ang := TAU * n / 6.0 + v.sim.tick * 0.05
 			var at := c + Vector2(cos(ang) * HOOP * 0.45, sin(ang) * HOOP)
-			solid_spike(at, 12.0 + 4.0 * sin(v.sim.tick * 0.5 + n), 8.0, Color(colors[1], al), 1.0)
+			solid_spike(at, 26.0 + 8.0 * sin(v.sim.tick * 0.5 + n), 14.0, Color(colors[1], al), 1.0)
 	if part(run) == 1 and not ended(run) and int(run.at) >= (run.action as ActionData).startup and int(run.slam_tick) < 0:
 		run.slam_tick = v.sim.tick
 		light(prey, 120.0, colors[0])
@@ -218,21 +218,28 @@ func _floor(run: Dictionary, al: float) -> void:
 			if int(run.slam_tick) >= 0:
 				var u := clampf(float(v.sim.tick - int(run.slam_tick)) / 6.0, 0.0, 1.0)
 				for n in CLAWS:
-					var off := Vector2(0, (n - 1) * 14.0)
+					var off := Vector2(0, (n - 1) * 24.0)
 					var a := ground(prey, Vector2(-CLAW_LENGTH * 0.5, 0)) + off + Vector2(0, -10)
 					var b := ground(prey, Vector2(CLAW_LENGTH * 0.5, 0)) + off + Vector2(0, 10)
-					floor_crack(PackedVector2Array([a, a.lerp(b, u)]), 6.0, MARK_DEPTH, Color(colors[0], 1.0), al, MARK_GLOW)
+					floor_crack(PackedVector2Array([a, a.lerp(b, u)]), 14.0, MARK_DEPTH, Color(colors[0], 1.0), al, MARK_GLOW)
 		&"trident":
 			if run.bound and (ended(run) or part(run) == 1):
-				net(prey, NET_SIZE * 0.6, NET_CELLS, colors, al, 0.0, 0.3)
+				net(prey, NET_SIZE * 0.6, NET_CELLS, colors, al, 0.0, 0.0)
+				cast(prey + Vector2(46, 10), 6.0, 110.0, al)
+				trident(prey + Vector2(46, -110), Vector2(-0.08, -1.0), TRIDENT * 0.85, colors, al)
+				impact(chest(prey), prey, FLASH_R, colors, al, 0.4, 3)
 		&"wires":
 			if run.bound:
 				var d := _dir(run).orthogonal()
-				for s in [-1.0, 1.0]:
-					var foot := prey + d * POST_SIDE * float(s)
-					cast(foot, 5.0, POST_HEIGHT, al)
-					solid_post(foot, POST_HEIGHT, 7.0, Color(style().wood_light, al))
-					_wire(foot - Vector2(0, POST_HEIGHT * 0.7), prey - Vector2(0, 24), colors, al * 0.8)
+				var offs := [d * POST_SIDE, -d * POST_SIDE, Vector2(0, POST_SIDE * 0.5), Vector2(0, -POST_SIDE * 0.5)]
+				offs.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y < b.y)
+				for off: Vector2 in offs:
+					var foot := prey + off
+					cast(foot, 8.0, POST_HEIGHT, al)
+					solid_post(foot, POST_HEIGHT, 12.0, Color(style().wood_light, al))
+					solid_ball(foot - Vector2(0, POST_HEIGHT), 8.0, Color(colors[0], al), 1.0, false)
+					_wire(foot - Vector2(0, POST_HEIGHT * 0.7), prey - Vector2(0, 30), colors, al * 0.9)
+				impact(chest(prey), prey, FLASH_R, colors, al, 0.4, 5)
 		&"hooks":
 			if ended(run):
 				var c := to_screen(run.origin)

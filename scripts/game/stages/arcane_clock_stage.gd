@@ -22,6 +22,12 @@ const CRACK_REACH := 1.25
 const PAGE_HEIGHT := 150.0
 const PAGE_SIZE := 70.0
 const SHOCK_TICKS := 16
+## The upright clock face: how far behind the dial's centre (share of its radius), its height, band, post and hand widths.
+const FACE_BACK := 0.9
+const FACE_H := 130.0
+const FACE_RING_W := 9.0
+const FACE_POST_W := 14.0
+const FACE_HAND_W := 8.0
 
 
 func after_ticks() -> int:
@@ -80,24 +86,25 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 func draw_air(run: Dictionary, al: float) -> void:
 	if _ice(run) or int(run.ended) >= 0:
 		return
-	# The page of time turns back over the dial: it swings from right to left, upright, its shadow below.
+	# A great clock face stands upright at the dial's far edge, its hands racing back, its shadow on the dial.
 	var c := zone_screen(run)
 	var a: ActionData = run.action
-	var u := clampf(float(int(run.at) + 1) / float(a.startup + 6), 0.0, 1.0)
-	var spine := c - Vector2(0, PAGE_HEIGHT)
-	var w := PAGE_SIZE * cos(PI * u)
-	var h := PAGE_SIZE * 1.3
-	drop_shadow(c, PAGE_HEIGHT, PAGE_SIZE * 0.9, al)
-	var pg := PackedVector2Array([spine + Vector2(0, -h * 0.5), spine + Vector2(w, -h * 0.5 - 10.0 * sin(PI * u)),
-		spine + Vector2(w, h * 0.5 - 10.0 * sin(PI * u)), spine + Vector2(0, h * 0.5)])
-	solid_post(spine + Vector2(0, h * 0.55), h * 1.1, 7.0, Color(style().ink.lerp(run.colors[0], 0.6), 1.0), al)
-	thick(pg, Vector2(3.0 + 3.0 * absf(sin(PI * u)), 0), style().bone, al, 2.5)
-	for n in 4:
-		var y := -h * 0.3 + h * 0.2 * n
-		v.draw_line(spine + Vector2(w * 0.15, y), spine + Vector2(w * 0.8, y - 6.0 * sin(PI * u)), Color(run.colors[0], al), 2.0)
+	var u := ease_out(clampf(float(int(run.at) + 1) / float(a.startup + 6), 0.0, 1.0))
+	var foot := ground(c, Vector2(0, -_r(run) * FACE_BACK))
+	var h := FACE_H * u
+	var colors: Array = run.colors
+	solid_post(foot, h * 0.35, FACE_POST_W, Color(style().ink.lerp(colors[0], 0.6), 1.0), al)
+	upright_ring(foot - Vector2(0, h * 0.2), Vector2(0, 1), h, 1.0, FACE_RING_W, colors[0], Color(style().bone, 0.9), al)
+	var mid := foot - Vector2(0, h * 0.2 + h * 0.5)
+	var t := float(mini(int(run.at), a.startup))
+	for hand in [[-t * HAND_RACE * 0.25, 0.28], [-t * HAND_RACE, 0.42]]:
+		var d := Vector2.from_angle(float(hand[0]) - PI * 0.5)
+		solid_blade(mid, mid + d * h * float(hand[1]), FACE_HAND_W, Color(colors[1], 1.0), al)
+	for k in 12:
+		var d2 := Vector2.from_angle(TAU * k / 12.0)
+		v.draw_line(mid + d2 * h * 0.4, mid + d2 * h * 0.46, Color(colors[0], al), 3.0)
 
 
-## Ice crystals snapping up round the rim at the peak, standing on the floor; back ones under the caster.
 func _crystals(run: Dictionary, c: Vector2, feet: Vector2, al: float, back: bool) -> void:
 	var a: ActionData = run.action
 	var since := int(run.at) - a.startup

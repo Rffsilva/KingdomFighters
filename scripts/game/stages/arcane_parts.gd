@@ -20,81 +20,25 @@ const SHADOW_ALPHA := 0.45
 const SHADOW_SQUASH := 0.7
 const POOL_ALPHA := 0.16
 
-## Beast models, built from solids (Skill depth pass, 2026-11-13): a list of parts per kind on a 2 by 2 box, facing
-## right, y down, drawn in order (far parts first). A part is [shape, ...numbers, tone]: ["b", x, y, r, tone] a ball,
-## ["k", x, y, height, width, lean, tone] a spike standing at (x, y), ["l", x0, y0, x1, y1, width, tone] a blade
-## (a wing, a tail, a beak), ["p", x, y, height, width, tone] a post (a leg) standing at (x, y). Tones: 0 body, 1 accent
-## (the glow), 2 core (eyes), 3 dark body, 4 bone.
-const BEAST_PARTS := {
-	&"owl": [["w", -0.25, -0.1, -1.05, 0.55, 3], ["w", 0.25, -0.1, 1.05, 0.55, 3],
-		["g", [-0.35, -0.2, -0.3, -0.5, 0.0, -0.62, 0.3, -0.5, 0.35, -0.2, 0.25, 0.5, 0.0, 0.7, -0.25, 0.5], 1],
-		["g", [-0.2, 0.0, 0.2, 0.0, 0.15, 0.45, 0.0, 0.58, -0.15, 0.45], 4],
-		["k", -0.27, -0.55, 0.38, 0.17, -0.1, 3], ["k", 0.27, -0.55, 0.38, 0.17, 0.1, 3],
-		["b", -0.14, -0.3, 0.16, 4], ["b", 0.14, -0.3, 0.16, 4], ["b", -0.14, -0.3, 0.08, 2], ["b", 0.14, -0.3, 0.08, 2],
-		["g", [-0.06, -0.22, 0.06, -0.22, 0.0, -0.08], 2]],
-	&"wolf": [["p", -0.55, 0.75, 0.5, 0.15, 3], ["p", 0.45, 0.75, 0.5, 0.15, 3],
-		["g", [-0.55, 0.15, -1.15, 0.0, -1.1, -0.15, -0.5, -0.1], 3],
-		["g", [-0.6, -0.2, -0.3, -0.42, 0.25, -0.45, 0.5, -0.25, 0.5, 0.2, 0.2, 0.38, -0.4, 0.34, -0.6, 0.1], 1],
-		["p", -0.3, 0.78, 0.5, 0.15, 0], ["p", 0.6, 0.78, 0.5, 0.15, 0],
-		["g", [0.35, -0.45, 0.5, -0.7, 0.65, -0.75, 0.95, -0.55, 1.2, -0.5, 1.2, -0.38, 0.9, -0.3, 0.55, -0.2, 0.4, -0.2], 1],
-		["g", [0.62, -0.4, 0.95, -0.52, 1.18, -0.48, 1.0, -0.3, 0.7, -0.28], 0],
-		["k", 0.52, -0.72, 0.35, 0.15, 0.0, 3], ["k", 0.74, -0.72, 0.35, 0.14, 0.05, 3],
-		["b", 1.2, -0.46, 0.06, 3], ["b", 0.8, -0.55, 0.06, 2]],
-	&"bear": [["p", -0.5, 0.78, 0.5, 0.3, 3], ["p", 0.5, 0.78, 0.5, 0.3, 3],
-		["g", [-0.75, 0.2, -0.65, -0.35, -0.2, -0.55, 0.3, -0.4, 0.55, -0.1, 0.5, 0.45, -0.1, 0.55, -0.6, 0.5], 1],
-		["g", [-0.55, -0.3, -0.2, -0.52, 0.2, -0.38, -0.1, -0.2], 0],
-		["p", -0.2, 0.8, 0.5, 0.3, 0], ["p", 0.3, 0.8, 0.5, 0.3, 0],
-		["b", 0.5, -0.62, 0.15, 3], ["b", 0.82, -0.6, 0.14, 3],
-		["g", [0.4, -0.45, 0.55, -0.7, 0.85, -0.72, 1.0, -0.5, 1.15, -0.32, 1.1, -0.15, 0.7, -0.12, 0.45, -0.2], 1],
-		["g", [0.5, -0.62, 0.85, -0.68, 1.0, -0.5, 0.7, -0.42], 0],
-		["b", 1.13, -0.3, 0.09, 3], ["b", 0.78, -0.5, 0.06, 2]],
-	&"cat": [["g", [-0.55, 0.05, -1.05, -0.3, -1.1, -0.55, -1.0, -0.6, -0.9, -0.4, -0.5, -0.12], 3],
-		["p", -0.4, 0.68, 0.45, 0.13, 3], ["p", 0.35, 0.68, 0.45, 0.13, 3],
-		["g", [-0.65, 0.0, -0.4, -0.25, 0.3, -0.28, 0.55, -0.1, 0.5, 0.25, 0.1, 0.35, -0.5, 0.28], 1],
-		["p", -0.15, 0.7, 0.45, 0.13, 0], ["p", 0.6, 0.7, 0.45, 0.13, 0],
-		["g", [0.45, -0.25, 0.55, -0.55, 0.7, -0.62, 0.78, -0.72, 0.9, -0.55, 1.05, -0.42, 0.95, -0.28, 0.6, -0.18], 1],
-		["g", [0.6, -0.5, 0.9, -0.5, 1.0, -0.4, 0.7, -0.3], 0], ["b", 0.78, -0.45, 0.05, 2]],
-	&"raven": [["w", -0.1, -0.05, -1.0, -0.7, 3], ["w", 0.1, -0.05, 0.9, -0.9, 3],
-		["g", [-0.55, 0.15, -0.3, -0.1, 0.2, -0.15, 0.4, 0.0, 0.2, 0.3, -0.2, 0.4], 1],
-		["g", [-0.5, 0.2, -1.0, 0.45, -0.9, 0.55, -0.4, 0.35], 3],
-		["g", [0.2, -0.15, 0.4, -0.4, 0.62, -0.4, 0.7, -0.22, 0.95, -0.15, 0.7, -0.08, 0.4, 0.0], 1],
-		["b", 0.55, -0.3, 0.05, 2]],
-	&"serpent": [["g", [-0.5, 0.9, -0.1, 0.8, 0.3, 0.55, 0.1, 0.35, -0.3, 0.45, -0.5, 0.65], 3],
-		["g", [-0.35, 0.4, 0.2, 0.25, 0.4, -0.1, 0.1, -0.35, -0.3, -0.1, -0.1, 0.05, -0.15, 0.25], 1],
-		["g", [0.1, -0.2, 0.45, -0.5, 0.55, -0.85, 0.75, -0.9, 0.8, -0.65, 0.65, -0.3, 0.35, 0.0], 1],
-		["g", [0.5, -0.9, 0.9, -0.95, 1.1, -0.8, 0.9, -0.65, 0.55, -0.68], 1],
-		["g", [0.6, -0.85, 0.95, -0.9, 1.05, -0.8, 0.7, -0.72], 0],
-		["l", 1.05, -0.78, 1.25, -0.7, 0.05, 2], ["b", 0.75, -0.82, 0.05, 2]],
-	&"dragon": [["w", -0.2, -0.3, -1.05, -0.95, 1], ["p", -0.35, 0.8, 0.5, 0.2, 3],
-		["g", [-0.45, 0.25, -1.2, 0.5, -1.35, 0.42, -0.5, 0.05], 3], ["k", -1.3, 0.45, 0.2, 0.1, -0.1, 1],
-		["g", [-0.55, 0.1, -0.35, -0.25, 0.15, -0.3, 0.35, -0.05, 0.3, 0.4, -0.1, 0.52, -0.5, 0.4], 1],
-		["g", [-0.35, 0.3, 0.3, 0.3, 0.25, 0.48, -0.1, 0.52, -0.4, 0.42], 0],
-		["p", 0.1, 0.8, 0.5, 0.2, 0], ["w", 0.0, -0.3, -0.35, -1.1, 1],
-		["g", [0.15, -0.25, 0.35, -0.9, 0.62, -1.0, 0.7, -0.8, 0.5, -0.3, 0.35, -0.02], 1],
-		["g", [0.55, -1.12, 0.9, -1.1, 1.25, -0.92, 1.25, -0.8, 0.9, -0.76, 0.6, -0.8], 1],
-		["g", [0.7, -0.98, 1.2, -0.84, 0.95, -0.76, 0.65, -0.8], 4],
-		["k", 0.55, -1.1, 0.5, 0.1, -0.25, 4], ["k", 0.72, -1.12, 0.5, 0.1, -0.15, 4],
-		["b", 0.85, -1.0, 0.06, 2], ["g", [-0.1, -0.3, 0.0, -0.5, 0.1, -0.3], 4]],
-	&"phoenix": [["w", -0.1, -0.1, -1.05, -0.8, 1], ["w", 0.1, -0.1, 0.5, -1.0, 1],
-		["g", [-0.2, 0.2, -0.55, 1.0, -0.4, 1.05, -0.05, 0.45], 1], ["g", [-0.05, 0.25, -0.1, 1.1, 0.1, 1.0, 0.1, 0.3], 2],
-		["g", [0.05, 0.2, 0.4, 0.95, 0.5, 0.85, 0.25, 0.2], 1],
-		["g", [-0.35, -0.1, -0.2, -0.35, 0.25, -0.35, 0.4, -0.05, 0.2, 0.35, -0.2, 0.35], 1],
-		["g", [0.25, -0.35, 0.4, -0.6, 0.6, -0.6, 0.65, -0.4, 0.95, -0.3, 0.65, -0.25, 0.4, -0.1], 2],
-		["b", 0.5, -0.5, 0.05, 4]],
-}
-## Beast tones: how far the body leans from ink to the glow, the dark parts' lean, the aura wash behind it.
-const BEAST_BODY := 0.62
-## Beast models: depth vector of a polygon (x size); a wing's bone width, feather rows and their length, tone step.
-const BEAST_DEPTH_X := 0.07
-const BEAST_DEPTH_Y := 0.06
-const BWING_BONE := 0.1
-const BWING_FEATHER_W := 0.3
-const BWING_ROWS := 3
-const BWING_FEATHERS := 5
-const BWING_FEATHER_LEN := 0.5
-const BWING_ROW_DARK := 0.18
-const BEAST_DARKER := 0.4
-const BEAST_AURA := 0.14
+## The creature kit's animals (round 3 rollout, 2026-11-13): which kit kind each arcane beast is, the kit's length per
+## half size of the old emblem, how far a body stands over its feet and a bird over its floor (share of size), the
+## gait and flap in cycles a tick, and a serpent's width and how high its head rears (shares of size).
+const KIT_QUAD := {&"wolf": &"wolf", &"bear": &"bear", &"cat": &"cat"}
+const KIT_BIRD := {&"owl": &"owl", &"raven": &"raven", &"phoenix": &"phoenix"}
+const KIT_SERPENT := {&"serpent": &"wyrm", &"dragon": &"dragon"}
+const KIT_QUAD_LEN := 2.2
+const KIT_BIRD_SPAN := 2.8
+const KIT_BIRD_PER_SIZE := 92.0
+const KIT_FOOT := 0.8
+const KIT_GROUND := 1.15
+const KIT_STRIDE := 0.09
+const KIT_FLAP := 0.12
+const KIT_SERPENT_W := 0.5
+const KIT_SERPENT_RUN := 2.2
+const KIT_SERPENT_SEGS := 10
+const KIT_SERPENT_REAR := 1.1
+const KIT_SERPENT_WAVE := 0.35
+
 
 
 # --- Depth pass (2026-11-13): solids for the emblems, books, pages, stones, seals, eyes and stars ---
@@ -124,10 +68,10 @@ const STONE_W := 0.9
 ## A seal circle: the plate's thickness, the wall's height, how much lower and fainter the far wall is, its segments
 ## (both halves), its alphas, the spin, the wash, the inner ring and star and polygon radii (shares), ticks.
 const SEAL_PLATE := 3.0
-const SEAL_WALL_H := 12.0
+const SEAL_WALL_H := 26.0
 const SEAL_WALL_FAR := 0.7
 const SEAL_WALL_SEGS := 24
-const SEAL_WALL_ALPHA := 0.55
+const SEAL_WALL_ALPHA := 0.8
 const SEAL_WALL_TOP := 0.05
 const SEAL_SPIN := 0.03
 const SEAL_WASH := 0.18
@@ -158,7 +102,7 @@ const TUBE_TOP := 0.16
 const TUBE_CORE := 0.38
 const TUBE_SHADOW := 0.3
 ## A flame: the tallest, its height factor, sway (share of size), width (share), alpha.
-const FLAME_TALL := 60.0
+const FLAME_TALL := 80.0
 const FLAME_BASE_H := 1.15
 const FLAME_SWAY := 0.22
 const FLAME_WIDTH := 0.9
@@ -256,63 +200,36 @@ func floor_poly(c: Vector2, pts: PackedVector2Array) -> PackedVector2Array:
 	return out
 
 
-## A beast `size` px from its centre to its edge, facing `dir_x` (1 right, -1 left), in [glow, core]: a model of balls,
-## spikes, blades and posts (BEAST_PARTS), lit like every solid. Its shadow is the caller's.
-func beast(kind: StringName, c: Vector2, size: float, dir_x: float, colors: Array, al: float, turn := 0.0) -> void:
-	if al <= 0.01 or not BEAST_PARTS.has(kind):
+## A beast `size` px from its centre to its edge, facing `dir_x` (1 right, -1 left), drawn by the creature kit: a
+## quadruped stands with its feet below `c` (or on `ground`), a bird flies at `c` over `ground`, a serpent coils along
+## the floor under `c` and rears its head up. `t` is the gait phase in ticks. The kit casts its own contact shadow.
+func beast(kind: StringName, c: Vector2, size: float, dir_x: float, colors: Array, al: float, t := 0, ground := Vector2.INF) -> void:
+	if al <= 0.01 or size < 2.0:
 		return
-	var ink: Color = style().ink
-	var tones := [Color(ink.lerp(colors[0], BEAST_BODY), 1.0), Color(colors[0], 1.0), Color(colors[1], 1.0),
-		Color(ink.lerp(colors[0], BEAST_DARKER), 1.0), Color(style().bone, 1.0)]
-	if not reduced():
-		facet(c, size * 0.9, Color(colors[0], BEAST_AURA * al))
-	for part: Array in BEAST_PARTS[kind]:
-		var tone: Color = tones[int(part[part.size() - 1])]
-		match String(part[0]):
-			"b":
-				solid_ball(_beast_at(c, part[1], part[2], size, dir_x, turn), maxf(1.5, float(part[3]) * size), tone, al)
-			"k":
-				solid_spike(_beast_at(c, part[1], part[2], size, dir_x, turn), float(part[3]) * size, float(part[4]) * size, tone, al,
-					float(part[5]) * size * dir_x)
-			"l":
-				solid_blade(_beast_at(c, part[1], part[2], size, dir_x, turn), _beast_at(c, part[3], part[4], size, dir_x, turn),
-					maxf(2.0, float(part[5]) * size), tone, al)
-			"p":
-				solid_post(_beast_at(c, part[1], part[2], size, dir_x, turn), float(part[3]) * size, float(part[4]) * size, tone, al)
-			"g":
-				var pts := PackedVector2Array()
-				var flat: Array = part[1]
-				for i in range(0, flat.size(), 2):
-					pts.append(_beast_at(c, flat[i], flat[i + 1], size, dir_x, turn))
-				thick(pts, Vector2(size * BEAST_DEPTH_X, size * BEAST_DEPTH_Y), tone, al)
-			"w":
-				_beast_wing(c, Vector2(part[1], part[2]), Vector2(part[3], part[4]), size, dir_x, turn, tone, al)
+	var col := Color(colors[0], 1.0)
+	if KIT_QUAD.has(kind):
+		var foot := ground if ground.is_finite() else c + Vector2(0, size * KIT_FOOT)
+		StageCreatures.quadruped(self, foot, dir_x, size * KIT_QUAD_LEN / StageCreatures.FIGHTER_H, KIT_QUAD[kind], col, al, float(t) * KIT_STRIDE)
+	elif KIT_BIRD.has(kind):
+		var floor_pt := ground if ground.is_finite() else c + Vector2(0, size * KIT_GROUND)
+		StageCreatures.bird(self, c, floor_pt, dir_x, size * KIT_BIRD_SPAN / KIT_BIRD_PER_SIZE, KIT_BIRD[kind], col, al, float(t) * KIT_FLAP)
+	elif KIT_SERPENT.has(kind):
+		var floor_pt := ground if ground.is_finite() else c + Vector2(0, size * KIT_FOOT)
+		serpent_rise(floor_pt, floor_pt + Vector2(dir_x * size * KIT_SERPENT_RUN, 0), size * KIT_SERPENT_REAR, size * KIT_SERPENT_W, KIT_SERPENT[kind], col, al, t)
 
 
-## A wing: a thick tapered leading-edge bone root to tip, three rows of overlapping feather blades hanging from it,
-## each row shorter and a tone darker.
-func _beast_wing(c: Vector2, root: Vector2, tip: Vector2, size: float, dir_x: float, turn: float, tone: Color, al: float) -> void:
-	var r0 := _beast_at(c, root.x, root.y, size, dir_x, turn)
-	var r1 := _beast_at(c, tip.x, tip.y, size, dir_x, turn)
-	var hang := Vector2(0.0, 1.0).rotated(turn)
-	var span := (r1 - r0)
-	var back := span.orthogonal().normalized()
-	if back.y < 0.0:
-		back = -back
-	for row in range(BWING_ROWS - 1, -1, -1):
-		var len := size * BWING_FEATHER_LEN * (1.0 - 0.22 * row)
-		var col := tone.lerp(style().ink, BWING_ROW_DARK * row)
-		for i in BWING_FEATHERS:
-			var t := (i + 1.0) / BWING_FEATHERS
-			var at := r0 + span * t
-			var tipf := at + (back * 0.8 + hang * 0.2).normalized() * len * (0.55 + 0.45 * t) + span.normalized() * size * 0.06 * row
-			solid_blade(at, tipf, size * BWING_FEATHER_W, col, al)
-	solid_blade(r0, r1, size * BWING_BONE * 1.6, tone.lightened(0.1), al)
-	solid_ball(r1, size * BWING_BONE, tone.lightened(0.2), al, false)
-
-
-func _beast_at(c: Vector2, x: float, y: float, size: float, dir_x: float, turn: float) -> Vector2:
-	return c + Vector2(x * dir_x, y).rotated(turn) * size
+## A serpent of the kit along a curved floor path from `from` to `to` whose head rears up `rear` px at the far end.
+func serpent_rise(from: Vector2, to: Vector2, rear: float, width: float, kind: StringName, col: Color, al: float, t := 0) -> void:
+	var pts := PackedVector2Array()
+	var span := to - from
+	var side := span.orthogonal().normalized()
+	if side.y < 0.0:
+		side = -side
+	for i in KIT_SERPENT_SEGS + 1:
+		var u := float(i) / KIT_SERPENT_SEGS
+		var wave := sin(u * TAU * 1.5 + float(t) * 0.12) * (1.0 - u) * span.length() * KIT_SERPENT_WAVE * 0.5
+		pts.append(from + span * u + side * wave - Vector2(0, rear * pow(u, 2.2)))
+	StageCreatures.serpent(self, pts, width, kind, col, al)
 
 
 ## A rune glyph of `size` px: a stem and two strokes picked by `seed`, inked.
@@ -383,7 +300,7 @@ func page(c: Vector2, size: float, turn: float, colors: Array, al: float) -> voi
 
 
 ## How far a dial's face is raised off the floor (a seal with an edge), px.
-const DIAL_HEIGHT := 4.0
+const DIAL_HEIGHT := 10.0
 ## How far the hands float over the dial's face.
 const DIAL_HAND_UP := 3.0
 
@@ -397,9 +314,9 @@ func dial(c: Vector2, r: float, hour: float, minute: float, colors: Array, al: f
 	for k in 12:
 		var d := Vector2.from_angle(TAU * k / 12.0 - PI * 0.5)
 		var long := 0.74 if k % 3 == 0 else 0.8
-		band_line(ground(c, d * r * long), ground(c, d * r * 0.94), Color(colors[1], al), 4.0 if k % 3 == 0 else 2.0)
+		band_line(ground(c, d * r * long), ground(c, d * r * 0.94), Color(colors[1], al), 7.0 if k % 3 == 0 else 3.0)
 	var hub := c - Vector2(0, DIAL_HEIGHT + DIAL_HAND_UP)
-	for hand in [[hour, 0.55, 13.0], [minute, 0.82, 8.0]]:
+	for hand in [[hour, 0.55, 20.0], [minute, 0.82, 13.0]]:
 		var d := Vector2.from_angle(float(hand[0]) - PI * 0.5)
 		solid_blade(hub, ground(hub, d * r * float(hand[1])), float(hand[2]), Color(colors[0], 1.0), al)
 	_seal_wall(c - Vector2(0, DIAL_HEIGHT), r, 0.0, PI, colors[0], al, true)
@@ -438,23 +355,23 @@ func seal_circle(c: Vector2, r: float, colors: Array, al: float, t: int, sides :
 	wash(c, r * 1.1, Color(colors[0], wash_alpha * al))
 	floor_plate(c, r, r * ArenaView.Y_SCALE, SEAL_PLATE, Color(style().stone_dark.lerp(colors[0], SEAL_PLATE_MIX), 0.9), al)
 	_seal_wall(top, r, PI, TAU, colors[0], al, false)
-	floor_arc(top, r, 0.0, TAU, Color(colors[0], al), 3.0)
-	floor_arc(top, r * SEAL_INNER, 0.0, TAU, Color(colors[1], 0.8 * al), 1.5, 2.0)
+	floor_arc(top, r, 0.0, TAU, Color(colors[0], al), 7.0)
+	floor_arc(top, r * SEAL_INNER, 0.0, TAU, Color(colors[1], 0.9 * al), 3.0, 2.0)
 	var turn := t * spin
 	for k in SEAL_TICKS:
 		var d := Vector2.from_angle(turn + TAU * k / SEAL_TICKS)
 		var long := SEAL_TICK_LONG if k % 2 == 0 else SEAL_TICK_SHORT
-		band_line(ground(top, d * r * SEAL_INNER), ground(top, d * r * long), Color(colors[1], al), 2.0, 1.0, 0.5)
+		band_line(ground(top, d * r * SEAL_INNER), ground(top, d * r * long), Color(colors[1], al), 4.0, 1.0, 0.5)
 	if sides >= 3:
 		var poly := floor_poly(top, ngon(Vector2.ZERO, r * SEAL_POLY, sides, -turn))
 		poly.append(poly[0])
-		band_polyline(poly, Color(colors[1], 0.9 * al), 2.0)
+		band_polyline(poly, Color(colors[1], 0.9 * al), 4.0)
 	if star_pts >= 3:
 		var pts := PackedVector2Array()
 		var skip := 2 if star_pts >= 5 else 1
 		for k in star_pts + 1:
 			pts.append(ground(top, Vector2.from_angle(-turn * 2.0 + TAU * (k * skip % star_pts) / star_pts) * r * SEAL_STAR))
-		band_polyline(pts, Color(colors[1], 0.95 * al), 2.5)
+		band_polyline(pts, Color(colors[1], 0.95 * al), 5.0)
 		v.draw_polyline(pts + PackedVector2Array(), Color(lit_tone(colors[1]), 0.5 * al), 1.0)
 	_seal_wall(top, r, 0.0, PI, colors[0], al, true)
 
@@ -550,7 +467,11 @@ const SP_FLOURISH_GLYPH := 14.0
 const SP_HIT_TICKS := 18
 const SP_HIT_R := 50.0
 ## Every motif's size is drawn this much larger, and its fill leans this far from ink to the run's colour.
-const SP_MOTIF_BOOST := 1.5
+## The hit ring's band width and height, and the share of its life the hit flash lasts.
+const SP_HIT_WAVE_W := 14.0
+const SP_HIT_WAVE_H := 10.0
+const SP_HIT_FLASH_U := 0.4
+const SP_MOTIF_BOOST := 2.2
 const SP_MOTIF_FILL := 0.9
 ## A motif's drop shadow strength, and a shadow's reach (share of its radius).
 const SP_MOTIF_SHADOW := 0.8
@@ -601,7 +522,11 @@ func sp_hit_ring(run: Dictionary, al: float, size: float) -> void:
 		return
 	var at := to_screen(run.hit_pos)
 	var r := size * (0.5 + 0.5 * ease_out(u))
-	floor_wave(at, r, 8.0, 6.0, Color(run.colors[0], 1.0), al * (1.0 - u))
+	floor_wave(at, r, SP_HIT_WAVE_W, SP_HIT_WAVE_H, Color(run.colors[0], 1.0), al * (1.0 - u))
+	if u < SP_HIT_FLASH_U:
+		var fl := 1.0 - u / SP_HIT_FLASH_U
+		facet(at - Vector2(0, SP_CHEST * 0.7), size * 0.5 * (0.6 + 0.4 * fl), Color(run.colors[0], 0.5 * al * fl))
+		solid_ball(at - Vector2(0, SP_CHEST * 0.7), size * 0.2 * fl, Color(run.colors[1], 1.0), al * fl, false)
 	floor_arc(at, r * 0.55, 0.0, TAU, Color(run.colors[1], al * (1.0 - u)), 2.0, 2.0)
 
 
@@ -682,7 +607,7 @@ func sp_motif(kind: StringName, c: Vector2, size: float, d: Vector2, colors: Arr
 		&"page":
 			page(c, size * 2.0, t * 0.2 + seed, colors, al)
 		&"tome":
-			book(c, size * 1.3, 0.2 + 0.1 * sin(t * 0.2), colors, al, 3)
+			book(c, size * 1.7, 0.75 + 0.25 * sin(t * 0.3), colors, al, 3)
 		&"leaf":
 			page_leaf(c, size, t * 0.25 + seed, colors, al)
 		&"thorn":
@@ -781,3 +706,34 @@ func upright_ring(foot: Vector2, dir: Vector2, h: float, w_share: float, width: 
 	v.draw_polyline(front, Color(style().ink, 0.7 * al), width + 3.0)
 	v.draw_polyline(front, Color(color, al), width)
 	v.draw_polyline(front, Color(lit_tone(color), 0.7 * al), maxf(1.0, width * 0.3))
+
+
+const FLAME_CONE_STEPS := 9
+
+
+## A burning tail behind a falling thing at `head`: three nested jagged cones tapering back along `-along`, `r` wide at the
+## head, `tail` long, with a few embers; the outer one inked.
+func flame_cone(head: Vector2, along: Vector2, r: float, tail: float, colors: Array, al: float, seed: int) -> void:
+	# The burning tail: three nested flame cones tapering back from the stone, jagged edges, then a few embers.
+	var side0 := along.orthogonal()
+	for layer in 3:
+		var k := 1.0 - 0.3 * layer
+		var col := Color(colors[0], 1.0).lerp(colors[1], 0.35 * layer).lerp(style().bone, 0.15 * layer)
+		var pts := PackedVector2Array([head + side0 * r * k])
+		for q in range(1, FLAME_CONE_STEPS):
+			var u := float(q) / FLAME_CONE_STEPS
+			var wob := (noise(seed + layer, q + tick() / 3) - 0.5) * r * 0.5
+			pts.append(head - along * tail * u * k + side0 * (r * k * (1.0 - u) + wob))
+		pts.append(head - along * tail * k)
+		for q in range(FLAME_CONE_STEPS - 1, 0, -1):
+			var u := float(q) / FLAME_CONE_STEPS
+			var wob := (noise(seed + layer + 5, q + tick() / 3) - 0.5) * r * 0.5
+			pts.append(head - along * tail * u * k - side0 * (r * k * (1.0 - u) + wob))
+		pts.append(head - side0 * r * k)
+		if layer == 0:
+			inked(pts, Color(col, 0.92 * al), 3.0)
+		else:
+			v.draw_colored_polygon(pts, Color(col, 0.95 * al))
+	for q in 4:
+		var u := 0.2 + 0.2 * q
+		solid_ball(head - along * tail * u + side0 * (noise(seed + q, 7) - 0.5) * r * 1.6, r * 0.14, Color(colors[1], 1.0), al, false)

@@ -90,7 +90,9 @@ func floor_layer(run: Dictionary, al: float) -> void:
 	al *= za
 	if al <= 0.01:
 		return
-	wash(c, r, Color(colors[0], 0.18 * al))
+	wash(c, r, Color(colors[0], 0.3 * al))
+	floor_oval(c, r * 0.9, colors, al * 0.55)
+	floor_wave(c, r * 0.97, 14.0, 7.0, Color(colors[0], 1.0), al)
 	# The rim runs round through the startup, then holds.
 	var turn := -PI * 0.5 + tick() * 0.004
 	_rim(c, r, turn, TAU * ease_out(g), colors, al)
@@ -279,3 +281,8 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	var r := _radius(run)
 	var sky := c - Vector2(0, RAPTURE_HEIGHT)
 	halo(sky, r * RAPTURE_RING, run.colors, al * up, ArenaView.Y_SCALE, 7.0)
+	var me := feet_of(run)
+	column(me, RAPTURE_HEIGHT, 80.0 * up, run.colors, 0.7 * al * up, up)
+	var dir := screen_dir(int(run.facing))
+	for side in [-1.0, 1.0]:
+		wing(me - Vector2(0, RAPTURE_HEIGHT * 0.5), side, 130.0, up, 0.3, run.colors, al * up, WING_FEATHERS, dir)

@@ -192,6 +192,10 @@ def main():
     crop = tuple(int(x) for x in args.crop.split(","))
     strip.stitch(name, out, rows, crop, args.scale)
     print(out)
+    # A scratch folder of our own is about 12 MB: remove it, or a few hundred
+    # strips fill the disk. Kept when --keep names it or the strip lives in it.
+    if not args.keep and args.out:
+        shutil.rmtree(keep, ignore_errors=True)
 
 
 if __name__ == "__main__":

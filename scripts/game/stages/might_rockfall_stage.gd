@@ -16,8 +16,8 @@ const SLOPE_BACK := 60.0
 ## Rocks spilling down the face in the wind-up.
 const SPILL := 6
 ## The boulders round the head: count, size, spread (flat px) and bounce height.
-const BOULDERS := 5
-const BOULDER := 22.0
+const BOULDERS := 8
+const BOULDER := 40.0
 const SPREAD := 40.0
 const BOUNCE := 26.0
 ## Pebbles left along the way.

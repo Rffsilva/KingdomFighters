@@ -43,6 +43,29 @@ const RING_COLUMNS := 6
 const RING_SHARE := 1.25
 ## Triune: spots ahead of the caster (from each part's spawn distance).
 const TRIUNE_WIDTH := 46.0
+## The crowns: the floating cross and book (rites), candles round the foot, the wings and flames (wrath), the scales
+## (judgment), the cap of a triune pillar; the floor plate's share of the sigil.
+const CROSS_CROWN := 84.0
+const BOOK_CROWN := 62.0
+const CANDLES := 6
+const CANDLE_FLAME := 30.0
+const WRATH_WING := 130.0
+const WRATH_FLAME := 74.0
+const CAP_R := 26.0
+const JUDGE_SWORD := 0.8
+const JUDGE_MIN_WIDTH := 100.0
+## Judgment Day owns the screen: its column stands this much taller and its ring (the sigil) this much wider.
+const JUDGE_TALL := 1.35
+const JUDGE_RING := 1.3
+## Ticks a triune pillar stands on past its projectile, so all three show together.
+const TRIUNE_LINGER := 60
+const TRIUNE_STAGGER := 5
+## The triangle round the foe: its radius (px) and how far the stage looks for the foe.
+const TRIUNE_RING := 66.0
+const TRIUNE_SEEK := 420.0
+const PLATE_SHARE := 0.9
+const WAVE_BAND := 10.0
+const WAVE_RISE := 5.0
 
 ## Per Super: form (verdict, rites, sun, ring6, judgment, triune).
 const VARIANTS := {
@@ -89,9 +112,38 @@ func _strikes(run: Dictionary) -> Array:
 					"age": tick() - int(m.born) - n * every, "life": a.projectile.lifetime - n * every, "k": n,
 					"center": foot, "every": every})
 		else:
-			out.append({"foot": foot, "r": r, "age": tick() - int(m.born), "life": a.projectile.lifetime, "k": k,
+			var late := 0
+			if form == &"triune":
+				# All three stand together: each lasts until the last one has had its time, plus a linger.
+				var last_born := 0
+				for key2 in keys:
+					last_born = maxi(last_born, int(marks[key2].born))
+				late = last_born - int(m.born) + TRIUNE_LINGER
+			out.append({"foot": foot, "r": r, "age": tick() - int(m.born), "life": a.projectile.lifetime + late, "k": k,
 				"center": foot, "every": maxi(a.projectile.hit_interval, 1)})
 		k += 1
+	if form == &"triune" and not keys.is_empty():
+		# The other two pillars of the chain stand beside the first even when only the first part was cast.
+		var first: Dictionary = marks[keys[0]]
+		var centre := to_screen(first.pos)
+		var me := int(run.me)
+		if me >= 0 and me < v.sim.fighters.size():
+			var j := prey(v.sim, me, v.sim.fighters[me], TRIUNE_SEEK)
+			if j >= 0:
+				centre = to_screen(v.sim.fighters[j].pos)
+		var feet := []
+		for n in 3:
+			feet.append(ground(centre, Vector2.from_angle(PI * 0.5 + TAU * n / 3.0) * TRIUNE_RING))
+		out[0]["foot"] = feet[0]
+		var part: ActionData = run.head
+		var n := 0
+		while part != null and n < 2:
+			if part.projectile != null and part.id != first.id:
+				n += 1
+				out.append({"foot": feet[n], "r": float(part.projectile.radius), "age": tick() - int(first.born) - n * TRIUNE_STAGGER,
+					"life": part.projectile.lifetime + TRIUNE_LINGER * 2, "k": k, "center": centre, "every": maxi(part.projectile.hit_interval, 1)})
+				k += 1
+			part = part.next_action
 	return out
 
 
@@ -156,7 +208,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 				floor_oval(foot, 8.0, colors, al * 0.6)
 			continue
 		var live := _strike_alpha(s)
-		var r: float = float(s.r) * SIGIL_SHARE
+		var r: float = float(s.r) * SIGIL_SHARE * (JUDGE_RING if form == &"judgment" else 1.0)
 		if live > 0.0:
 			wash(foot, r * 1.3, Color(colors[0], 0.22 * al * live))
 		_sigil(foot, r, form, colors, al * maxf(live, SCORCH_ALPHA), int(s.k))
@@ -169,7 +221,9 @@ func floor_layer(run: Dictionary, al: float) -> void:
 ## The floor sigil of a form: a ring with glowing walls rising from its near arc and its own glyph, pressed
 ## into the floor as raised cracks.
 func _sigil(foot: Vector2, r: float, form: StringName, colors: Array, al: float, k: int) -> void:
-	floor_ring(foot, r, colors, al, 4.0)
+	floor_oval(foot, r * PLATE_SHARE, colors, al * 0.8)
+	floor_wave(foot, r, WAVE_BAND, WAVE_RISE, Color(colors[0], 1.0), al)
+	floor_ring(foot, r, colors, al, 5.0)
 	seal_walls(foot, r, SIGIL_WALL, colors, al)
 	var lit := Color(colors[1], 1.0)
 	match form:
@@ -259,17 +313,55 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 		if form == &"rites":
 			width *= 0.6
 		elif form == &"judgment":
-			width *= 1.0 + 0.2 * int(s.k)
+			width = maxf(width * (1.0 + 0.2 * int(s.k)), JUDGE_MIN_WIDTH)
 		elif form == &"triune":
 			width = TRIUNE_WIDTH
 		var every := maxi(int(s.every), 6)
 		var pulse := 1.0 + PULSE * maxf(0.0, 1.0 - float(age % every) / 4.0)
 		var drop := clampf(float(age + 1) / DROP_TICKS, 0.0, 1.0)
-		var tall := h * (0.8 if form == &"ring6" else 1.0)
+		var tall := h * (0.8 if form == &"ring6" else (JUDGE_TALL if form == &"judgment" else 1.0))
 		if age == 0:
 			light(foot, width * 3.0, colors[0])
 		# A column of light at a foe's spot stands just in front of it (it is lit from within).
-		stand(foot + Vector2(0, COLUMN_SORT), func(): column(foot, tall, width * pulse, colors, al * live, drop))
+		var k := int(s.k)
+		stand(foot + Vector2(0, COLUMN_SORT), func():
+			column(foot, tall, width * pulse, colors, al * live, drop)
+			_crown(form, foot, tall * drop, width, r, colors, al * live, k, run))
+
+
+## What tops (and stands round) a column, so each Super reads as its own: a cross and a book over a grave with
+## candles at its foot (rites), wings and fire (wrath), the scales (judgment), a lit cap (triune).
+func _crown(form: StringName, foot: Vector2, tall: float, width: float, r: float, colors: Array, a: float, k: int, run: Dictionary) -> void:
+	var top := foot - Vector2(0, tall)
+	match form:
+		&"rites":
+			for n in CANDLES:
+				var ang := TAU * n / CANDLES + 0.3
+				var p := ground(foot, Vector2.from_angle(ang) * r * 0.85)
+				solid_post(p, 14.0, 7.0, Color(style().bone, 1.0), a)
+				tongue(p - Vector2(0, 14.0), CANDLE_FLAME, CANDLE_FLAME * 0.6, colors, a, n)
+			book(foot - Vector2(0, tall * 0.3), BOOK_CROWN, colors, a, 1.0)
+			cross(foot - Vector2(0, tall * 0.62), CROSS_CROWN, colors, a, tick() * CROSS_TURN, 1.0, 0.62, foot)
+		&"ring6":
+			var dir := screen_dir(int(run.facing))
+			var root := foot - Vector2(0, tall * 0.55)
+			for side in [-1.0, 1.0]:
+				wing(root, side, WRATH_WING, 1.0, 0.15 * sin(tick() * 0.2), colors, a, 6, dir)
+			for n in 3:
+				tongue(foot + Vector2((n - 1) * 20.0, 0), WRATH_FLAME - 12.0 * absf(n - 1), 34.0, colors, a, n + k)
+			tongue(top + Vector2(0, 10.0), WRATH_FLAME * 0.8, 40.0, colors, a, k + 5)
+		&"judgment":
+			# The sword of judgment plunged tip down into the foe's spot: a long bright blade, a gold crossguard, a pommel.
+			var blade_top := foot - Vector2(0, tall * JUDGE_SWORD)
+			solid_blade(blade_top, foot, width * 0.9, Color(style().bone, 1.0), a)
+			solid_blade(blade_top, foot, width * 0.3, Color(colors[1], 1.0), a)
+			solid_box(blade_top + Vector2(0, 8.0), width * 1.5, 18.0, 14.0, Color(colors[0], 1.0), a)
+			solid_post(blade_top - Vector2(0, 6.0), 32.0, 12.0, Color(colors[0], 1.0), a)
+			solid_ball(blade_top - Vector2(0, 40.0), 12.0, Color(colors[1], 1.0), a)
+			_scales(foot - Vector2(0, tall * 0.66), 0.12 * sin(tick() * 0.1), colors, a)
+		&"triune":
+			solid_ball(top, CAP_R, Color(colors[1], 1.0), a)
+			solid_ball(top + light_dir() * CAP_R * 0.12, CAP_R * 0.55, Color(colors[0].lightened(0.3), 1.0), a, false)
 
 
 # --- Air: the scales and the sun over their sigil ---

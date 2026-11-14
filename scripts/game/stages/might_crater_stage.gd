@@ -13,24 +13,25 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_crater"
 const AFTER_TICKS := 140
 ## The fists: size, how high they fall from, how far out either side (share of the reach).
-const FIST := 96.0
+const FIST := 130.0
 const FIST_FROM := 280.0
 const FIST_OUT := 0.9
 ## Chevrons dragging in.
 const CHEVRONS := 10
 ## The halberd: length and blade size; the ripples: waves and the ticks between them.
 const HALBERD := 190.0
-const HALBERD_BLADE := 60.0
+const HALBERD_BLADE := 120.0
 const WAVES := 3
+const HALBERD_SHAFT := 18.0
 const WAVE_GAP := 6
 const WAVE_TICKS := 22
 ## A sand wave's band width and how high it stands.
-const WAVE_BAND := 14.0
-const WAVE_RISE := 9.0
+const WAVE_BAND := 28.0
+const WAVE_RISE := 20.0
 ## The pit: its share of the reach, rim rocks; the leap arc's height and dots.
 const PIT := 0.55
 ## How deep a fist dent and the crater are (px; the crater's is a share of its radius).
-const DENT_DEPTH := 8.0
+const DENT_DEPTH := 12.0
 const PIT_DEPTH := 0.3
 const RIM_ROCKS := 12
 const LEAP_H := 120.0
@@ -40,7 +41,7 @@ const SHOCK_SLABS := 12
 const SHOCK_TICKS := 16
 ## The peak: spires, height, ticks it stands before it shatters, shards.
 const PEAK_SPIRES := 7
-const PEAK_H := 210.0
+const PEAK_H := 260.0
 const PEAK_STAND := 14
 const PEAK_SHARDS := 10
 
@@ -182,7 +183,7 @@ func _halberd(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 			return
 		shadow(foot, 12.0, al)
 	var top := base - Vector2(0, length)
-	solid_pillar(base, length, 9.0, st.wood_light, al)
+	solid_pillar(base, length, HALBERD_SHAFT, st.wood_light, al)
 	var blade := PackedVector2Array([top + Vector2(0, length * 0.06), top + Vector2(HALBERD_BLADE * sz * 0.7, length * 0.02),
 		top + Vector2(HALBERD_BLADE * sz * 0.85, length * 0.18), top + Vector2(HALBERD_BLADE * sz * 0.6, length * 0.3),
 		top + Vector2(0, length * 0.24)])

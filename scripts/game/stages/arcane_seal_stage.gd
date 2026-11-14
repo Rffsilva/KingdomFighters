@@ -30,12 +30,18 @@ const WING_SPAN := 170.0
 const WING_HEIGHT := 120.0
 const WING_ROWS := 5
 const BEAT_TICKS := 20
+const TOME_RISE := 80.0
+const TOME_BASE := 40.0
+const TOME_W := 70.0
+const RAYS := 7
+const PAGES := 8
 ## Card: its size and lift over the head; bullet rings, bullets a ring, their size and height.
 const CARD := 44.0
 const CARD_LIFT := 26.0
 const BULLET_RINGS := 4
-const BULLETS := 12
-const BULLET := 8.0
+const BULLETS := 14
+const BULLET := 15.0
+const DOME_SHARE := 0.6
 const BULLET_HEIGHT := 30.0
 
 
@@ -65,8 +71,8 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 
 
 func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> void:
-	if _kind(run) == &"card":
-		_card(feet - Vector2(0, head_top(f) + CARD_LIFT), run, al)
+	# The declared card is no sticker over the head any more: the field itself rises as a dome (see _bullets).
+	pass
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -204,19 +210,22 @@ func _wings(run: Dictionary, al: float) -> void:
 	if since >= 0 and since < BEAT_TICKS:
 		beat = sin(PI * float(since) / BEAT_TICKS)
 	var fade := 1.0 if int(run.ended) < 0 else clampf(1.0 - float(since_end(run)) / 50.0, 0.0, 1.0)
-	var root := c - Vector2(0, 50.0)
-	for side: float in [-1.0, 1.0]:
-		for row in WING_ROWS:
-			var u := float(row) / (WING_ROWS - 1)
-			var ang := lerpf(-PI * 0.45, PI * 0.02, u) - beat * 0.35
-			var span := WING_SPAN * g * (1.0 - 0.3 * u)
-			var tip := root + Vector2(cos(ang) * side, sin(ang)) * span
-			solid_blade(root, tip, 15.0 - 3.0 * u, Color(colors[0], 1.0), al * fade)
-			var n := 5 - row / 2
-			for k in n:
-				var p := root.lerp(tip, (k + 1.0) / (n + 0.5))
-				solid_ball(p, 3.5 * g, Color(colors[1], 1.0), al * fade, false)
-	solid_ball(root, 16.0 * g, Color(colors[1], 1.0), al * fade)
+	# A huge open tome rises out of the circle, its pages glowing, rays of light fanning from it, glyph pages falling.
+	var rise := TOME_RISE * g
+	var at := c - Vector2(0, TOME_BASE + rise + sin(tick() * 0.08) * 4.0)
+	var open := clampf(0.35 + 0.65 * g + beat * 0.1, 0.0, 1.0)
+	drop_shadow(c, TOME_BASE + rise, TOME_W * 0.9, al * fade)
+	light_pool(c, _r(run) * 0.9, colors[0], al * fade)
+	for k in RAYS:
+		var ang := PI * (0.12 + 0.76 * float(k) / (RAYS - 1)) + PI
+		var tip := at + Vector2.from_angle(ang) * TOME_W * (1.6 + 0.5 * noise(k, 181)) * g
+		light_tube(at, tip, 10.0 - 3.0 * float(absi(k - RAYS / 2)) / RAYS * 2.0, Color(colors[0], 1.0), Color(colors[1], 1.0), al * fade * 0.7)
+	solid_ball(at - Vector2(0, 6), TOME_W * 0.5, Color(colors[1], 1.0), al * fade * 0.5, false)
+	book(at, TOME_W, open, [colors[0], colors[1]], al * fade, 6)
+	for k in count(PAGES):
+		var life := fmod(float(tick()) / 70.0 + float(k) / PAGES, 1.0)
+		var px := (noise(k, 183) - 0.5) * TOME_W * 2.2
+		page_leaf(at + Vector2(px, -20.0 + life * (TOME_BASE + rise + 20.0)), 9.0, tick() * 0.1 + k, colors, al * fade * g)
 
 
 # --- Bullet Hell ---
@@ -241,14 +250,17 @@ func _bullets(run: Dictionary, al: float) -> void:
 	var r := _r(run)
 	var colors: Array = run.colors
 	var fade := 1.0 if int(run.ended) < 0 else clampf(1.0 - float(since_end(run)) / 60.0, 0.0, 1.0)
+	var up := ease_out(startup_share(run)) if int(run.ended) < 0 else fade
+	solid_shell(c, r * 1.1 * up, r * DOME_SHARE * up, Color(colors[0], 1.0), al * fade, true)
 	for ring_i in BULLET_RINGS:
 		var u := fmod(float(since) / 40.0 + float(ring_i) / BULLET_RINGS, 1.0)
-		var rr := r * 1.2 * u
+		var rr := r * (0.3 + 0.9 * u)
 		var turn := u * 2.0 * (1.0 if ring_i % 2 == 0 else -1.0) + ring_i
 		for k in count(BULLETS):
 			var d := Vector2.from_angle(turn + TAU * k / BULLETS)
 			var foot := ground(c, d * rr)
 			var p := foot - Vector2(0, BULLET_HEIGHT)
+			facet(p, BULLET * 2.0, Color(colors[0], 0.25 * al * fade * (1.0 - u * u)))
 			var a := al * fade * (1.0 - u * u)
 			drop_shadow(foot, BULLET_HEIGHT, BULLET, a)
 			solid_ball(p, BULLET, Color(colors[0] if k % 2 == 0 else colors[1], 1.0), a)

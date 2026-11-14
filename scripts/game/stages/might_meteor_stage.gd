@@ -9,18 +9,21 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_meteor"
 const AFTER_TICKS := 140
 ## The flail: ball size, orbit radius (share of the reach), its height, turns a tick, fire trail length.
-const BALL := 22.0
+const BALL := 34.0
 const ORBIT := 0.75
 const ORBIT_LIFT := 34.0
 const ORBIT_SPIN := 0.5
 const TRAIL := 1.8
 ## The meteor: size, how high it falls from.
-const METEOR := 46.0
+const METEOR := 84.0
 const METEOR_FROM := 320.0
 ## Hellfire: flames in the landing ring, the wall's flames and width (flat px).
 const RING_FLAMES := 10
 const WALL_FLAMES := 7
-const WALL_W := 150.0
+const WALL_W := 170.0
+## The wall stays translucent and its upper tongues short, so it never hides the health bars.
+const WALL_ALPHA := 0.45
+const WALL_UPPER := 14.0
 ## Scorch marks along the wave's way.
 const SCORCH_EVERY := 40.0
 ## The scorch hollow's radius and depth (px).
@@ -211,5 +214,5 @@ func _wall(run: Dictionary, al: float) -> void:
 	for k in WALL_FLAMES:
 		var o := (float(k) / (WALL_FLAMES - 1) - 0.5) * WALL_W
 		var foot := ground(head, side * o)
-		flame(foot, 30.0 * (1.0 - 0.4 * absf(o) / WALL_W), fire, al * fade, k + tick() / 2)
-		flame(foot - Vector2(0, 22.0), 22.0, fire, al * fade * 0.8, k + 5 + tick() / 2)
+		flame(foot, 26.0 * (1.0 - 0.4 * absf(o) / WALL_W), fire, al * fade * WALL_ALPHA, k + tick() / 2)
+		flame(foot - Vector2(0, WALL_UPPER), 16.0, fire, al * fade * WALL_ALPHA * 0.6, k + 5 + tick() / 2)

@@ -18,11 +18,11 @@ const FADE_TICKS := 30
 ## How high the signs hang over the caster.
 const SKY_HEIGHT := 200.0
 ## Hand: the cloud ring's size, the arm's width, the hand's size.
-const CLOUD_RING := 90.0
+const CLOUD_RING := 130.0
 ## How far over the caster the reaching hand stops.
-const HAND_STOP := 150.0
-const ARM_WIDTH := 46.0
-const HAND_SIZE := 92.0
+const HAND_STOP := 230.0
+const ARM_WIDTH := 56.0
+const HAND_SIZE := 150.0
 ## Ankh: the column's width, the ankh's height, how high it rises.
 const ANKH_COLUMN := 120.0
 const ANKH_HEIGHT := 70.0
@@ -96,7 +96,8 @@ func floor_layer(run: Dictionary, al: float) -> void:
 	var form := _form(run)
 	if up <= 0.01:
 		return
-	wash(c, r, Color(colors[0], 0.22 * al * up))
+	wash(c, r, Color(colors[0], 0.3 * al * up))
+	floor_oval(c, r * 0.8, colors, al * up * 0.7)
 	floor_ring(c, r, colors, al * up * (0.5 if age < 0 else 1.0), 3.0)
 	if age >= 0 and age < BURST_TICKS and form != &"bell":
 		var u := float(age) / BURST_TICKS
@@ -162,11 +163,11 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	var sky := c - Vector2(0, SKY_HEIGHT)
 	match _form(run):
 		&"hand":
-			cloud_ring(sky - Vector2(0, 20), CLOUD_RING, up, colors, al * up)
+			cloud_bank(sky - Vector2(0, 10), CLOUD_RING * 1.8, up, Color(0.78, 0.76, 0.8), colors, al * up, 9, 0.16)
 			var reach := ease_out(gather(run))
 			if age >= 0:
 				reach = 1.0 - 0.6 * clampf(float(age - BURST_TICKS) / 30.0, 0.0, 1.0)
-			_reaching_hand(sky - Vector2(0, 20), c - Vector2(0, HAND_STOP), reach, age >= 0, colors, al * up)
+			_reaching_hand(sky - Vector2(0, 20), c - Vector2(0, HAND_STOP), reach, age >= 0, colors, al * up, c)
 		&"ankh":
 			var rise := ease_out(float(age + 1) / 30.0) if age >= 0 else 0.0
 			var at := c - Vector2(0, 50.0 + ANKH_RISE * rise)
@@ -184,27 +185,16 @@ func sky_layer(run: Dictionary, al: float) -> void:
 
 ## An arm of light reaching down out of the cloud: a forearm (a lit pillar), a box palm and blade fingers pointing
 ## down (open at the peak).
-func _reaching_hand(from: Vector2, to: Vector2, reach: float, open: bool, colors: Array, al: float) -> void:
+func _reaching_hand(from: Vector2, to: Vector2, reach: float, open: bool, colors: Array, al: float, c_ground := Vector2.INF) -> void:
 	var wrist := from.lerp(to, reach)
 	var w := ARM_WIDTH
 	var col := Color(colors[0], 1.0)
 	if wrist.y - from.y > 2.0:
-		var arm := PackedVector2Array([Vector2(wrist.x - w, from.y), Vector2(wrist.x + w, from.y), Vector2(wrist.x + w, wrist.y), Vector2(wrist.x - w, wrist.y)])
-		thick(arm, side_vec(w * 0.8), col, al, 2.0, true)
-		thick(PackedVector2Array([arm[0], Vector2(wrist.x - w * 0.1, from.y), Vector2(wrist.x - w * 0.1, wrist.y), arm[3]]), Vector2.ZERO, lit_tone(col), al, 0.0, false)
-		thick(PackedVector2Array([Vector2(wrist.x - w * 1.2, wrist.y - w), Vector2(wrist.x + w * 1.2, wrist.y - w), Vector2(wrist.x + w * 1.2, wrist.y - w * 0.2), Vector2(wrist.x - w * 1.2, wrist.y - w * 0.2)]),
-			side_vec(w * 0.8), Color(colors[1], 1.0), al, 2.0, false)
+		solid_pillar(wrist, wrist.y - from.y, w * 1.6, col, al)
+		solid_box(wrist + Vector2(0, w * 0.4), w * 2.1, w * 1.2, w * 0.5, col.lightened(0.15), al)
 	var s := HAND_SIZE
-	var palm := wrist + Vector2(0, s * 0.35)
-	solid_box(palm + Vector2(0, s * 0.2), s * 0.72, s * 0.42, s * 0.34, col, al)
-	var spread := 0.35 if open else 0.08
-	for k in 4:
-		var ang := PI * 0.5 + (k - 1.5) * spread
-		var base := palm + Vector2((k - 1.5) * s * 0.18, s * 0.12)
-		var tip := base + Vector2.from_angle(ang) * s * (0.42 if k == 1 or k == 2 else 0.34)
-		solid_blade(base, tip, s * 0.14, col, al)
-	solid_blade(palm + Vector2(-s * 0.34, -s * 0.05), palm + Vector2(-s * (0.6 if open else 0.45), s * 0.12), s * 0.14, col, al)
-	solid_ball(palm - Vector2(0, s * 0.1), s * 0.12, Color(colors[1], 1.0), al)
+	palm(wrist + Vector2(0, s * 0.45), s, PI * 0.5, colors, al, c_ground)
+	v._facet(wrist + Vector2(0, s * 0.45), s * 0.12, Color(colors[1], 0.9 * al))
 
 
 ## A great bell hanging from a yoke (a box beam on two posts), swung by `swing` radians.

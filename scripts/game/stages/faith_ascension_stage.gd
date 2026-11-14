@@ -12,17 +12,17 @@ const LOOK := &"faith_ascension"
 const AFTER_TICKS := 120
 ## Avatar: the figure's height, its shoulders' width, the wings' span.
 const AVATAR_HEIGHT := 210.0
-const AVATAR_SHOULDERS := 90.0
-const AVATAR_WINGS := 120.0
+const AVATAR_SHOULDERS := 56.0
+const AVATAR_WINGS := 150.0
 ## Sun: its radius and how high its centre is; the crown's size.
-const SUN_RADIUS := 62.0
+const SUN_RADIUS := 82.0
 const SUN_OVER := 125.0
 const CROWN := 26.0
 ## How see-through the avatar's robe is.
-const AVATAR_BODY_ALPHA := 0.55
+const AVATAR_BODY_ALPHA := 0.28
 ## Ticks the ring runs out and the form stays up after the peak before sinking.
 const RING_TICKS := 18
-const STAND_TICKS := 30
+const STAND_TICKS := 60
 
 ## Per Super: form (avatar, sun).
 const VARIANTS := {
@@ -58,6 +58,8 @@ func floor_layer(run: Dictionary, al: float) -> void:
 	var up := _up(run)
 	wash(c, 110.0, Color(colors[0], 0.25 * al * up))
 	shadow(c - Vector2(0, 6), 50.0 * up, al * up)
+	floor_oval(c, 100.0 * up, colors, al * up * 0.8)
+	motes(c, 80.0, 10, 120.0, colors, al * up, int(run.seed))
 	if age >= 0 and age < RING_TICKS:
 		var u := float(age) / RING_TICKS
 		var r := float(run.reach) if float(run.reach) > 0.0 else float((run.head as ActionData).area_radius)
@@ -80,7 +82,7 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 		var neck := c - Vector2(0, h * 0.78)
 		var dir := screen_dir(int(run.facing))
 		for side in [-1.0, 1.0]:
-			wing(neck + Vector2(side * sh * 0.3, 10), side, AVATAR_WINGS, up, 0.2, colors, 0.75 * al * up, WING_FEATHERS, dir)
+			wing(neck + Vector2(side * sh * 0.3, 10), side, AVATAR_WINGS, up, 0.2, [colors[0].lightened(0.15), colors[1]], al * up, WING_FEATHERS, dir)
 		solid_lathe(c, [Vector2(sh * 0.6, 0.0), Vector2(sh * 0.5, h * 0.4), Vector2(sh * 0.3, h * 0.78)], Color(colors[0], AVATAR_BODY_ALPHA),
 			al * up, Vector2.ZERO, 0.0, false, true)
 		solid_ball(neck - Vector2(0, 24), 20.0, Color(colors[1], 1.0), al * up * 0.85)

@@ -19,7 +19,8 @@ const CHEST := 34.0
 const GATHER_SIZE := 30.0
 const GATHER_AHEAD := 30.0
 ## Ray: the beam's width, the bound chains' ring and height.
-const BEAM_WIDTH := 16.0
+const BEAM_WIDTH := 38.0
+const IMPACT_CROSS := 80.0
 ## The cross's spin per tick.
 const CROSS_TURN := 0.03
 const BIND_RING := 34.0
@@ -30,8 +31,8 @@ const ORB_RADIUS := 34.0
 const TAIL := 150.0
 const STREAK_WIDTH := 20.0
 ## Wave: the wall's half width (share of the shot's radius x 3), flames in it, fires left behind.
-const WALL_FLAMES := 7
-const WALL_HALF := 70.0
+const WALL_FLAMES := 9
+const WALL_HALF := 110.0
 const EMBER_FIRES := 6
 ## Dawn: the sun's radius and height behind the caster, the fan's half angle.
 const SUN_RADIUS := 44.0
@@ -108,7 +109,8 @@ func floor_layer(run: Dictionary, al: float) -> void:
 				shadow(at, ORB_RADIUS, al)
 		&"wave":
 			if live:
-				wash(at, WALL_HALF, Color(colors[0], 0.25 * al))
+				wash(at, WALL_HALF * 1.3, Color(colors[0], 0.4 * al))
+				floor_crack(PackedVector2Array([from, at]), 30.0, FLOOR_POLY_RISE, Color(ArenaView.STYLE.ink.lerp(colors[0], 0.35), 1.0), 0.7 * al, 0.7)
 		&"dawn":
 			var d := _dir(run)
 			var reach := (at - from).length() / maxf(absf(d.x) + absf(d.y) * ArenaView.Y_SCALE, 0.5) if age >= 0 else 60.0 * g
@@ -154,7 +156,7 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 					var foot := ground(at, side * WALL_HALF * ((float(k) / (WALL_FLAMES - 1)) * 2.0 - 1.0))
 					if is_front(run, foot) != front:
 						continue
-					tongue(foot, 56.0 * (0.75 + 0.5 * noise(k, 5)), 30.0, colors, al, k)
+					tongue(foot, 92.0 * (0.75 + 0.5 * noise(k, 5)), 48.0, colors, al, k)
 			# Small fires dying behind it along the path.
 			var from := _from(run)
 			var age := since_peak(run)
@@ -164,7 +166,7 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 				if is_front(run, foot) != front:
 					continue
 				var die := clampf(1.0 - float(age - int(u * 20.0)) / 70.0, 0.0, 1.0)
-				tongue(foot, 22.0 * die, 16.0, colors, al * die, k + 20)
+				tongue(foot, 40.0 * die, 26.0, colors, al * die, k + 20)
 
 
 func sky_layer(run: Dictionary, al: float) -> void:
@@ -183,7 +185,8 @@ func sky_layer(run: Dictionary, al: float) -> void:
 			elif live:
 				solid_blade(from - chest, at - chest, BEAM_WIDTH * 1.4, Color(colors[0], 0.9), al)
 				solid_blade(from - chest, at - chest, BEAM_WIDTH * 0.5, Color(colors[1], 1.0), al)
-				cross(at - chest, 30.0, colors, al, tick() * CROSS_TURN)
+				solid_ball(at - chest, BEAM_WIDTH * 0.8, Color(colors[1], 1.0), al)
+				cross(at - chest, IMPACT_CROSS, colors, al, tick() * CROSS_TURN)
 		&"fireball":
 			if age < 0 and not ended(run):
 				_orb(from - chest, ORB_RADIUS * g, _dir(run), 0.0, colors, al * g)

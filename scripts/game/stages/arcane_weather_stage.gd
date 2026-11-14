@@ -12,18 +12,18 @@ const AFTER_TICKS := 140
 ## The field's radius when the zone has none.
 const FIELD_RADIUS := 120.0
 ## Blizzard: the cloud's height, puffs, puff size; snow streaks, their length, slant and fall speed.
-const CLOUD_HEIGHT := 190.0
+const CLOUD_HEIGHT := 235.0
 const CLOUD_PUFFS := 9
-const PUFF := 30.0
-const FLAKES := 22
-const FLAKE_LENGTH := 16.0
+const PUFF := 44.0
+const FLAKES := 60
+const FLAKE_SIZE := 4.0
 const SNOW_SLANT := 0.45
 const SNOW_TICKS := 18
 ## Hurricane: bands, the funnel's height, its foot and top in times the field, its turn a tick, debris.
-const BANDS := 7
-const FUNNEL_HEIGHT := 230.0
+const BANDS := 9
+const FUNNEL_HEIGHT := 225.0
 const FUNNEL_FOOT := 0.25
-const FUNNEL_TOP := 1.05
+const FUNNEL_TOP := 1.1
 const FUNNEL_SPIN := 0.2
 ## The funnel's back and front halves sort this many px behind and in front of its foot.
 const FUNNEL_SORT := 2.0
@@ -36,7 +36,7 @@ const SLASH_LIFE := 12
 const SLASH_SIZE := 46.0
 ## A drift's height, the funnel's body alpha, a slash blade's width, the moon's corona (share of its radius, flat).
 const DRIFT_HEIGHT := 5.0
-const FUNNEL_BODY := 0.5
+const FUNNEL_BODY := 0.55
 const SLASH_WIDTH := 10.0
 const CORONA := 1.5
 const CORONA_FLAT := 0.3
@@ -102,11 +102,13 @@ func _floor(run: Dictionary, al: float) -> void:
 			wash(c, r, Color(colors[1], 0.18 * al))
 			solid_ring(c, r, 4.0, Color(colors[0], 1.0), al)
 			# Drifts: pale banks lying on the floor, more as the snow keeps falling.
-			for k in count(7):
-				var d := Vector2.from_angle(TAU * noise(int(run.seed) + k, 91)) * r * (0.3 + 0.6 * noise(k, 93))
+			wash(c, r * 0.9, Color(colors[1].lerp(style().bone, 0.4), 0.3 * al))
+			for k in count(4):
+				var d := Vector2.from_angle(TAU * noise(int(run.seed) + k, 91)) * r * (0.3 + 0.5 * noise(k, 93))
 				var p := ground(c, d)
-				var w := 16.0 + 10.0 * noise(k, 95)
-				floor_plate(p, w, w * ArenaView.Y_SCALE * 0.6, DRIFT_HEIGHT, Color(colors[1], 1.0).lerp(style().bone, 0.3), al)
+				for q in 3:
+					var w := 22.0 + 12.0 * noise(k + q, 95)
+					solid_rock(p + Vector2(q * 10.0 - 10.0, 0), w * 0.5, k * 3 + q, Color(colors[1], 1.0).lerp(style().bone, 0.5), al)
 		&"funnel":
 			floor_arc(c, r * FUNNEL_FOOT * 2.0, tick() * 0.1, tick() * 0.1 + PI * 1.5, Color(colors[0], al), 3.0)
 			for k in 4:
@@ -135,14 +137,45 @@ func _blizzard(run: Dictionary, al: float) -> void:
 			var land := ground(c, d)
 			var from := land + Vector2(-CLOUD_HEIGHT * SNOW_SLANT, -CLOUD_HEIGHT)
 			var at := from.lerp(land, life)
-			var along := (land - from).normalized()
-			band_line(at - along * FLAKE_LENGTH, at, Color(colors[1], al * 0.9), 2.5, 1.5, 0.5)
-	for k in CLOUD_PUFFS:
-		var x := (float(k) / (CLOUD_PUFFS - 1) - 0.5) * r * 2.0 * g
-		var y := sin(k * 1.7) * 10.0
-		var p := sky + Vector2(x, y)
-		var s := PUFF * (0.75 + 0.5 * noise(k, 101)) * g
-		solid_ball(p, s, Color(style().stone_light.lerp(colors[0], 0.45), 1.0).lerp(style().bone, 0.25), al)
+			var sway := Vector2(sin(float(tick()) * 0.2 + k) * 4.0, 0)
+			v.draw_circle(at + sway, FLAKE_SIZE, Color(style().ink, 0.5 * al))
+			v.draw_circle(at + sway, FLAKE_SIZE * 0.75, Color(colors[1].lerp(style().bone, 0.6), al))
+			v.draw_circle(land + Vector2(0, 2), FLAKE_SIZE * 0.6, Color(style().ink, 0.18 * al * life))
+	# The cloud: one soft clump of overlapping puffs (shaded underside, body, lit tops), a flat slab under it.
+	_cloud(sky, r * g, colors, al, int(run.seed))
+
+
+## A cloud as a clump, not a row: dark underside puffs, body puffs, lit upper-left caps, no ink between puffs.
+func _cloud(sky: Vector2, half: float, colors: Array, al: float, seed: int) -> void:
+	if half < 4.0:
+		return
+	var dark := style().stone_dark.lerp(colors[0], 0.35)
+	var mid := style().stone_light.lerp(colors[0], 0.3)
+	var top := style().bone.lerp(colors[1], 0.35)
+	var n := CLOUD_PUFFS
+	var puffs := []
+	for k in n:
+		var ang := TAU * k / n
+		var ring := 0.55 + 0.45 * noise(seed + k, 101)
+		var p := Vector2(cos(ang) * half * 0.9 * ring, sin(ang) * half * 0.28 * ring)
+		puffs.append([p, PUFF * (0.75 + 0.5 * noise(seed + k, 103)) * (1.3 - 0.5 * absf(cos(ang)) * 0.6)])
+	puffs.append([Vector2.ZERO, PUFF * 1.45])
+	# Flat soft underside slab.
+	v.draw_set_transform(sky + Vector2(0, PUFF * 0.7), 0.0, Vector2(1.0, 0.28))
+	v.draw_circle(Vector2.ZERO, half * 1.05, Color(dark, 0.9 * al))
+	v.draw_set_transform(Vector2.ZERO)
+	for pass_i in 3:
+		for pf in puffs:
+			var p: Vector2 = pf[0]
+			var sz: float = pf[1]
+			var c := sky + p
+			match pass_i:
+				0:
+					v.draw_circle(c + Vector2(0, sz * 0.3), sz, Color(dark, al))
+				1:
+					v.draw_circle(c, sz * 0.92, Color(mid, al))
+				2:
+					v.draw_circle(c + Vector2(-sz * 0.2, -sz * 0.28), sz * 0.62, Color(top, al))
 
 
 # --- Hurricane ---

@@ -10,17 +10,25 @@ const LOOK := &"might_execution"
 const AFTER_TICKS := 130
 ## The axe: haft length, head size, how far it swings (radians from overhead to the floor ahead).
 const HAFT := 170.0
-const HEAD := 70.0
+const HEAD := 100.0
 const SWING := 2.3
 const FALL_TICKS := 4
+## The sweep: how many ticks the swept crescent lingers after the fall, its alpha, steps along the arc.
+const SWEEP_LINGER := 14
+const SWEEP_ALPHA := 0.3
+const SWEEP_STEPS := 12
+## The blow's burst on the block: radius (flat px).
+const STRIKE_R := 90.0
 ## The block line and the cleft (flat px).
-const BLOCK := 70.0
+const BLOCK := 100.0
 ## How deep the blood pool lies (px).
 const POOL_DEPTH := 3.0
 const CLEFT := 120.0
 ## The skull: size, height over the prey's head; the X: size, ticks it cuts.
-const SKULL := 70.0
+const SKULL := 80.0
 const SKULL_LIFT := 50.0
+## The skull stands on the floor this far beside the prey, not over it.
+const SKULL_SIDE := 70.0
 const X_SIZE := 130.0
 const X_TICKS := 14
 
@@ -81,6 +89,7 @@ func _block(run: Dictionary, feet: Vector2, al: float) -> void:
 	var hit := clampf(float(since_active(run)) / 14.0, 0.0, 1.0)
 	floor_crack(PackedVector2Array([ground(c, -d * CLEFT * 0.5), ground(c, d * CLEFT * 0.5)]), 12.0, 6.0, st.void_color, al, 0.0)
 	ring(c, 40.0 + 80.0 * ease_out(hit), run.colors, al * (1.0 - hit), 6.0)
+	sp_impact(c, STRIKE_R, hit, al * (1.0 - hit), run.colors)
 	dust(c, 70.0, hit, al, int(run.seed), 8)
 
 
@@ -115,12 +124,21 @@ func _axe(run: Dictionary, feet: Vector2, al: float) -> void:
 	v.draw_line(top + edge * hs * 0.9 - haft_dir * hs * 0.2, top + edge * hs * 0.95 + haft_dir * hs * 0.25,
 		Color(st.health, al * fade), 4.0)
 	solid_blade(top - edge * hs * 0.05, top - edge * hs * 0.4, hs * 0.14, st.stone_dark, al * fade)
-	if at >= a.startup and at < a.startup + FALL_TICKS + 2:
-		var sweep := PackedVector2Array()
-		for n in 7:
-			var q := ang * n / 6.0
-			sweep.append(base + Vector2(sin(q) * sx, -cos(q)) * (length + hs * 0.6))
-		band_polyline(sweep, Color(run.colors[1], al), 8.0, 4.0, 0.6)
+	if at >= a.startup and at < a.startup + FALL_TICKS + SWEEP_LINGER:
+		# The swept crescent: a wide pale band from the haft's middle to past the head, over the whole arc so far.
+		var life := clampf(1.0 - float(at - a.startup - FALL_TICKS) / SWEEP_LINGER, 0.0, 1.0)
+		var inner := PackedVector2Array()
+		var outer := PackedVector2Array()
+		for n in SWEEP_STEPS + 1:
+			var q := ang * n / SWEEP_STEPS
+			var dq := Vector2(sin(q) * sx, -cos(q))
+			inner.append(base + dq * length * 0.55)
+			outer.append(base + dq * (length + hs * 0.6))
+		var crescent := PackedVector2Array(outer)
+		for n in range(SWEEP_STEPS, -1, -1):
+			crescent.append(inner[n])
+		v.draw_colored_polygon(crescent, Color(run.colors[1].lerp(st.bone, 0.5), SWEEP_ALPHA * al * life))
+		band_polyline(outer, Color(st.bone, al * life), 12.0, 4.0, 0.6)
 
 
 # --- Execution ---
@@ -143,7 +161,7 @@ func _sentence(run: Dictionary, al: float) -> void:
 	var prey := prey_feet(run, 60.0)
 	var t := tick() - int(run.hit_tick) if int(run.hit_tick) >= 0 else 0
 	var appear := ease_out(clampf(float(t) / 6.0, 0.0, 1.0))
-	var c := prey - Vector2(0, ArenaView.RIG.shoulder_height + 30.0 + SKULL_LIFT)
+	var c := prey + Vector2(SKULL_SIDE, -SKULL * size_of(run) * 0.45)
 	var cut := 0.0
 	if part(run) == 1 and int(run.at) >= run.action.startup:
 		cut = clampf(float(since_active(run)) / X_TICKS, 0.0, 1.0)
@@ -151,9 +169,9 @@ func _sentence(run: Dictionary, al: float) -> void:
 		cut = 1.0
 	var fade := 1.0 - cut * cut
 	var size := SKULL * size_of(run) * appear
-	drop_shadow(prey, ArenaView.RIG.shoulder_height + 30.0 + SKULL_LIFT, size * 0.6, al * fade)
+	cast(prey + Vector2(SKULL_SIDE, 0), size * 0.25, size * 0.6, al * fade)
 	if cut <= 0.0:
-		skull(c, size, al * appear)
+		skull(c, size, al * appear, true, prey + Vector2(SKULL_SIDE, 0))
 	else:
 		# The skull splits along the cut, halves sliding apart.
 		var drift := 20.0 * ease_out(cut)
@@ -166,5 +184,5 @@ func _sentence(run: Dictionary, al: float) -> void:
 		for sgn in [-1.0, 1.0]:
 			var a := mid + Vector2(-xs * 0.5, sgn * -xs * 0.5)
 			var b := mid + Vector2(xs * 0.5, sgn * xs * 0.5)
-			band_line(a, a.lerp(b, grow), Color(style().bone, al * (1.0 - cut)), 12.0, 5.0, 0.9)
-			v.draw_line(a, a.lerp(b, grow), Color(style().health, al * (1.0 - cut)), 4.0)
+			solid_blade(a, a.lerp(b, grow), 22.0, style().health.lerp(style().bone, 0.25), al * (1.0 - cut))
+			solid_blade(a.lerp(b, 0.5 - 0.5 * grow), a.lerp(b, 0.5 + 0.5 * grow), 8.0, lit_tone(style().health), al * (1.0 - cut))

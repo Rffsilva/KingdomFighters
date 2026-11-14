@@ -16,6 +16,8 @@ const AFTER_TICKS := 110
 const FURROW := 16.0
 ## The emblem: how far ahead of the caster, its height over the floor and its size.
 const LEAD := 46.0
+const BERSERK_BEHIND := 70.0
+const BERSERK_SKULL := 0.8
 const LEAD_LIFT := 62.0
 const EMBLEM := 150.0
 ## The bull head's size against the emblem.
@@ -33,9 +35,12 @@ const WALL_TICKS := 22
 ## A brick's depth (share of its size).
 const BRICK_DEPTH := 0.6
 ## The herd: beasts, lane offset (flat px), their size and bob.
-const HERD := 4
-const LANE := 70.0
+const HERD := 3
+const LANE := 120.0
 const BEAST := 104.0
+## The bull's length over the old beast's size, and its stride (cycles a tick).
+const BEAST_LEN := 0.85
+const BEAST_STRIDE := 0.1
 ## Claw rakes: marks a rake, their length and spacing, ticks they show.
 const RAKE_CLAWS := 3
 const RAKE_LEN := 130.0
@@ -129,7 +134,11 @@ func _lead(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
 	var size := EMBLEM * size_of(run) * (0.5 + 0.5 * grow)
 	drop_shadow(foot, LEAD_LIFT, size * 0.35, al * out)
 	if run.v == &"berserk":
-		skull(c, size, al * out, true)
+		# A small horned skull standing on the floor behind the caster, with its shadow: not over the bodies.
+		var bfoot := ground(feet, -flat_dir(run) * BERSERK_BEHIND)
+		var bsz := size * BERSERK_SKULL
+		cast(bfoot, bsz * 0.25, bsz * 0.6, al * out)
+		skull(bfoot - Vector2(0, bsz * 0.45), bsz, al * out, true, bfoot)
 	else:
 		_bull(c, size, ahead(run), al * out, run.colors)
 
@@ -242,51 +251,10 @@ func _herd(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 		dust(foot - ground(Vector2.ZERO, dir * BEAST * 0.6), 20.0, fmod(float(at + k * 3) / 8.0, 1.0), al * out, k, 3)
 
 
-## The beast's build (share of its size, x along its facing, y up from the foot): the legs' height and width,
-## the body wedge, its back plane, the head wedge and the horns.
-const BEAST_LEG_H := 0.36
-const BEAST_LEG_W := 0.13
-const BEAST_BODY := [Vector2(-0.6, -0.52), Vector2(-0.35, -0.86), Vector2(0.1, -1.0), Vector2(0.45, -0.85), Vector2(0.55, -0.45),
-	Vector2(0.2, -0.3), Vector2(-0.4, -0.32), Vector2(-0.62, -0.4)]
-const BEAST_BACK := [Vector2(-0.6, -0.52), Vector2(-0.35, -0.86), Vector2(0.1, -1.0), Vector2(0.45, -0.85), Vector2(0.38, -0.7),
-	Vector2(0.05, -0.8), Vector2(-0.3, -0.68), Vector2(-0.58, -0.45)]
-const BEAST_HEAD := [Vector2(0.4, -0.86), Vector2(0.72, -0.76), Vector2(1.0, -0.5), Vector2(0.92, -0.36), Vector2(0.65, -0.38), Vector2(0.42, -0.5)]
-const BEAST_SNOUT := [Vector2(0.72, -0.76), Vector2(1.0, -0.5), Vector2(0.92, -0.36), Vector2(0.7, -0.5)]
-const BEAST_SIDE := 0.16
-const BEAST_HORN_LEN := 0.34
-
-
-func _beast_pts(foot: Vector2, size: float, sx: float, local: Array) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	for p in local:
-		out.append(foot + Vector2(p.x * sx, p.y) * size)
-	return out
-
-
-## A charging beast standing on `foot`, low-poly: four post legs at a gallop, a faceted body wedge with a lit
-## back plane, a head wedge with a pale snout and two horns, a tail.
+## A charging bull standing on `foot`, from the creature kit (StageCreatures).
 func _beast(foot: Vector2, size: float, dir: Vector2, al: float, colors: Array, t: int) -> void:
-	if al <= 0.01:
-		return
-	var st := style()
 	var sx := -1.0 if dir.x < -0.05 else 1.0
-	var hide: Color = colors[0].lerp(st.bone, 0.08)
-	var side := side_vec(size * BEAST_SIDE)
-	for k in 4:
-		var x := (-0.4 + 0.22 * k + (0.05 if k >= 2 else 0.0)) * sx * size
-		var swing := sin(t * 0.6 + k * 1.7) * size * 0.12 * sx
-		var lift := maxf(0.0, -swing) * 0.5
-		solid_post(foot + Vector2(x + swing, -lift), size * BEAST_LEG_H, size * BEAST_LEG_W, shade_tone(hide), al)
-	solid_blade(foot + Vector2(-0.58 * sx, -0.55) * size, foot + Vector2(-0.82 * sx, -0.3) * size, size * 0.08, shade_tone(hide), al)
-	thick(_beast_pts(foot, size, sx, BEAST_BODY), side, hide, al, INK_FINE, true)
-	thick(_beast_pts(foot, size, sx, BEAST_BACK), Vector2.ZERO, lit_tone(hide), al, 0.0, false)
-	thick(_beast_pts(foot, size, sx, BEAST_HEAD), side * 0.7, hide.darkened(0.08), al, INK_FINE, true)
-	thick(_beast_pts(foot, size, sx, BEAST_SNOUT), Vector2.ZERO, lit_tone(hide.lerp(st.bone, 0.35)), al, INK_FINE, false)
-	var brow := foot + Vector2(0.5 * sx, -0.84) * size
-	for k in 2:
-		var root := brow + Vector2(-0.04 * sx, 0.0) * size + Vector2(0, 4.0 * k)
-		solid_blade(root, root + Vector2(0.14 * sx, -BEAST_HORN_LEN) * size * (1.0 - 0.1 * k), size * 0.1, st.bone.lightened(0.1), al)
-	v.draw_circle(foot + Vector2(0.68 * sx, -0.62) * size, size * 0.03, Color(st.ink, al))
+	StageCreatures.quadruped(self, foot, sx, size * BEAST_LEN / StageCreatures.FIGHTER_H, &"bull", Color(colors[0], 1.0), al, float(t) * BEAST_STRIDE)
 
 
 func _herd_prints(run: Dictionary, origin: Vector2, feet: Vector2, al: float) -> void:

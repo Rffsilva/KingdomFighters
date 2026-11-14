@@ -14,6 +14,12 @@ const RING_HEIGHT := 92.0
 const DRUM := 17.0
 ## Bolts a drum throws down on the strike, ticks one lives.
 const BOLT_TICKS := 10
+## The links between the drums: ticks a jag holds, widths (px), glow and crossing-link opacity.
+const LINK_HOLD := 3
+const LINK_W := 2.5
+const LINK_GLOW_W := 8.0
+const LINK_GLOW_ALPHA := 0.4
+const LINK_CROSS_ALPHA := 0.7
 ## Drum look: lightening toward white, halo size (x drum) and alpha; bolt glow / mid / core widths, flash pool and flash ball (px).
 const DRUM_BRIGHT := 0.35
 const DRUM_HALO := 1.9
@@ -28,8 +34,12 @@ const BOLT_FLASH := 9.0
 const GLYPHS := 10
 const MANTRA_R := 80.0
 const CLOUD_HEIGHT := 210.0
-const CLOUD_PUFFS := 8
+const CLOUD_PUFFS := 10
 const BOLT_W := 9.0
+## The cloud holds this many ticks after the strike and clears over the next; its grey leans this far toward the colour.
+const CLOUD_HOLD := 10
+const CLOUD_CLEAR := 20.0
+const CLOUD_TINT := 0.35
 
 
 func after_ticks() -> int:
@@ -127,6 +137,19 @@ func _drums(run: Dictionary, feet: Vector2, al: float) -> void:
 			bolt(d, spot, Color(Color.WHITE, al), BOLT_CORE_W, seed)
 			light_pool(spot, BOLT_POOL * g, colors[1], al)
 			v.draw_circle(spot - Vector2(0, 4.0), BOLT_FLASH * g, Color(Color.WHITE, 0.7 * al))
+	# Arcing lightning links between the drums: each to its neighbour and every other one across the ring.
+	if rise > 0.5 and since >= 0:
+		var flick := tick() / LINK_HOLD
+		for k in DRUMS:
+			var a0 := TAU * k / DRUMS - PI * 0.5 + tick() * 0.01
+			var a1 := TAU * (k + 1) / DRUMS - PI * 0.5 + tick() * 0.01
+			var p0 := c + Vector2.from_angle(a0) * RING_R * g * rise
+			var p1 := c + Vector2.from_angle(a1) * RING_R * g * rise
+			bolt(p0, p1, Color(colors[0], LINK_GLOW_ALPHA * al), LINK_GLOW_W, flick * 7 + k)
+			bolt(p0, p1, Color(Color.WHITE, al), LINK_W, flick * 7 + k)
+			if k % 2 == 0:
+				var p2 := c + Vector2.from_angle(a0 + PI) * RING_R * g * rise
+				bolt(p0, p2, Color(colors[1], LINK_CROSS_ALPHA * al), LINK_W, flick * 5 + k)
 	if since >= BOLT_TICKS:
 		# Sparks crawling round the halo.
 		for n in count(4):
@@ -141,13 +164,24 @@ func _storm(run: Dictionary, al: float) -> void:
 	var spot: Vector2 = run.get("spot", _spot(run))
 	var gather := ease_out(startup_share(run)) if int(run.ended) < 0 else 1.0
 	var since := since_active(run) if int(run.ended) < 0 else 99
-	var fade := al * (1.0 - clampf(float(since_end(run)) / 40.0, 0.0, 1.0))
+	var clear := clampf(float(since - CLOUD_HOLD) / CLOUD_CLEAR, 0.0, 1.0)
+	var fade := al * (1.0 - clampf(float(since_end(run)) / 20.0, 0.0, 1.0)) * (1.0 - clear)
 	var top := spot - Vector2(0, CLOUD_HEIGHT * g)
-	for n in count(CLOUD_PUFFS):
-		var ang := TAU * n / CLOUD_PUFFS
-		var pc := top + Vector2(cos(ang) * 70.0 * g * gather, sin(ang) * 22.0 * g * gather)
-		drop_shadow(Vector2(pc.x, spot.y), CLOUD_HEIGHT * g, 22.0 * g * gather, fade * 0.5)
-		solid_ball(pc, 26.0 * g * gather, style().stone_light.lerp(colors[0], 0.25), 0.95 * fade)
+	# A storm cloud: a dark flat base, a ring of big grey puffs and a second, lighter row stacked on them, lit on top.
+	if fade > 0.02:
+		v.draw_colored_polygon(ellipse_pts(top + Vector2(0, 6.0), 84.0 * g * gather, 16), Color(style().ink, 0.45 * fade))
+		var low: Color = style().stone_light.lerp(colors[0], CLOUD_TINT).lightened(0.15)
+		for n in count(CLOUD_PUFFS):
+			var ang := TAU * n / CLOUD_PUFFS
+			var pc := top + Vector2(cos(ang) * 64.0 * g * gather, sin(ang) * 20.0 * g * gather)
+			drop_shadow(Vector2(pc.x, spot.y), CLOUD_HEIGHT * g, 22.0 * g * gather, fade * 0.5)
+			solid_ball(pc, 32.0 * g * gather, low, 0.95 * fade)
+		for n in count(CLOUD_PUFFS - 2):
+			var ang2 := TAU * (n + 0.5) / (CLOUD_PUFFS - 2)
+			var pc2 := top + Vector2(cos(ang2) * 40.0 * g * gather, sin(ang2) * 12.0 * g * gather - 18.0 * g * gather)
+			solid_ball(pc2, 30.0 * g * gather, low.lightened(0.3), 0.95 * fade)
+		if since >= 0 and since < 8:
+			wash(top, 90.0 * g, Color(colors[1], 0.35 * al))
 	if int(run.ended) < 0 and since >= -3 and since < 10:
 		var u := clampf(float(since + 3) / 13.0, 0.0, 1.0)
 		var w := BOLT_W * g * (1.0 - u * 0.6)

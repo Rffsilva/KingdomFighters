@@ -58,4 +58,7 @@ Ricardo on the staged Skills: "Some things look very 2d also perspectives can be
 - Keep the silhouette and give it volume (thickness, two or three tone planes, a lit rim, a cast shadow). A lump of balls is not a bull: the first pass lost impact that way and a joining pass had to restore it.
 - Light (lightning, flames, glow) stays bright: layer it and give it a pool on the floor, never grey it.
 - What surrounds a fighter has a far half behind and a near half in front; overhead things clear the head and the health bars.
+- An animal comes from the creature kit `scripts/game/stages/stage_creatures.gd` (`StageCreatures.quadruped`, `bird`, `serpent`), never drawn by hand: big (a Super's at least 1.2 fighter heights), few, staggered in depth, running through the target.
+- A shot the sim lands in a few ticks is flown by the view (`flight` helpers in the parts files), so the player sees it in the air, at the hit and after.
+- Look rounds (2026-11-14): shoot every Skill, a reviewer per group judges sheets against four bars, a fixer works the list, then compare before against now and repair what got worse. The fixer checks a claim on all eight frames first; say which size to keep when asking to clear the health bars.
 

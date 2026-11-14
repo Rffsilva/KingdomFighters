@@ -27,6 +27,9 @@ const HORN_FLAMES := 3
 const RAGE_BURST := 90.0
 const RAGE_BURST_TICKS := 12
 const CLAW_HOLD := 16
+## Rage Grab: two claws close from the sides; their size over the base and how far apart they start.
+const CLAW_BIG := 0.8
+const CLAW_SIDE := 70.0
 ## The weight: width, how high it falls from, ticks it lies on the prey before fading.
 const WEIGHT := 100.0
 const WEIGHT_FROM := 300.0
@@ -44,8 +47,14 @@ const COLUMN_H := 330.0
 const STEM_H := 130.0
 const CAP_W := 170.0
 const MUSHROOM_TICKS := 26
+## The atomic drop: ticks it takes to fall, the height it falls from, the body's size, how far ahead it lands.
+const DROP_TICKS := 8
+const DROP_HEIGHT := 90.0
+const DROP_BODY := 90.0
+const DROP_AHEAD := 50.0
 ## The swing's comets: count, waist height, tail length (radians).
 const COMETS := 3
+const SWING_BODY := 80.0
 const COMET_LIFT := 30.0
 const COMET_TAIL := 1.6
 ## The fling arrow's length.
@@ -138,9 +147,11 @@ func _claw_at(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> voi
 		# Closed on the prey: the claw sits on its chest a moment, then lets go.
 		foot = foot.lerp(prey_feet(run, CLAW_AHEAD), 0.6)
 		hold = clampf(1.0 - float(tick() - int(run.hit_tick) - CLAW_HOLD) / 8.0, 0.0, 1.0)
-	var size := CLAW * size_of(run)
-	drop_shadow(foot, CLAW_LIFT, size * 0.7, al * hold)
-	_claw(foot - Vector2(0, CLAW_LIFT), size, dir, open * (1.0 - shut), al * hold, run.colors)
+	var size := CLAW * size_of(run) * CLAW_BIG
+	for sgn in [-1.0, 1.0]:
+		var side_foot: Vector2 = foot + Vector2(0.0, sgn * CLAW_SIDE * (1.0 - 0.55 * shut))
+		drop_shadow(side_foot, CLAW_LIFT, size * 0.7, al * hold)
+		_claw(side_foot - Vector2(0, CLAW_LIFT), size, Vector2(0.25, -sgn).normalized(), open * (1.0 - shut), al * hold, run.colors)
 
 
 ## A clawed hand as a solid: a forearm back toward the caster, a block palm, four bone talons of two blade segments
@@ -307,29 +318,29 @@ func _atomic_air(run: Dictionary, al: float) -> void:
 	var fire: Array = style().type_colors(&"fire")
 	var at := int(run.at)
 	if at < a.startup and not ended(run):
-		# The column of light: the pair rises into the sky.
+		# The wind-up: the prey is hoisted overhead, a pool of fire light growing on the floor under it.
 		var u := startup_share(run)
-		var top := feet - Vector2(0, COLUMN_H * ease_out(u * 1.6))
-		var w := COLUMN_W * (1.0 - 0.5 * u)
-		wash(feet, w * 2.2, Color(fire[0], 0.3 * al))
-		solid_lathe(feet, [Vector2(w * 0.5, 0), Vector2(w * 0.3, feet.y - top.y)], Color(fire[0], 0.6), al, Vector2.ZERO, 0.0, false, true)
-		speed_lines(feet - Vector2(0, COLUMN_H * 0.4), Vector2.DOWN, 7, 60.0, COLUMN_W * 2.5, al, fire, int(run.seed))
+		var hoist := DROP_HEIGHT * 0.8 * ease_out(u) * size_of(run)
+		var spot := feet + ahead(run) * DROP_AHEAD
+		wash(spot, 70.0, Color(fire[0], 0.3 * al * u))
+		drop_shadow(spot, hoist, 50.0 * size_of(run), al)
+		prey_body(spot - Vector2(0, hoist + DROP_BODY * size_of(run) * 0.5), Vector2.DOWN, DROP_BODY * size_of(run), fire, al)
 		return
-	# The mushroom cloud: a stem climbing, a cap swelling over it, then drifting up and fading.
+	# The drop: the prey is held up over the caster's head, then slammed head first into a crater with dust.
 	var since := since_active(run) if not ended(run) else a.active + a.recovery + after_t(run)
-	var u := clampf(float(since) / MUSHROOM_TICKS, 0.0, 1.0)
-	var fade := clampf(1.0 - float(since - MUSHROOM_TICKS * 2) / 30.0, 0.0, 1.0)
-	var e := ease_out(u)
+	var u := clampf(float(since) / DROP_TICKS, 0.0, 1.0)
+	var fade := clampf(1.0 - float(since - DROP_TICKS * 3) / 30.0, 0.0, 1.0)
 	var sz := size_of(run)
-	var stem_top := feet - Vector2(0, STEM_H * sz * e)
-	var sw := 26.0 * sz
-	solid_lathe(feet, [Vector2(sw * 1.4, 0), Vector2(sw * 0.6, feet.y - stem_top.y)], Color(fire[0], 0.85), al * fade, Vector2.ZERO, 0.0, false, true)
-	var cap_w := CAP_W * sz * (0.3 + 0.7 * e)
-	var cap_c := stem_top - Vector2(0, cap_w * 0.12)
-	cloud(cap_c, cap_w, cap_w * 0.5, 6, style().ink.lerp(fire[0], 0.8), al * fade, int(run.seed))
-	cloud(cap_c - Vector2(0, cap_w * 0.12), cap_w * 0.55, cap_w * 0.3, 4, fire[1], al * fade, int(run.seed) + 5)
-	if since == 0:
-		light(feet, CAP_W * 2.0, fire[0])
+	var land := feet + ahead(run) * DROP_AHEAD
+	var height := DROP_HEIGHT * sz * (1.0 - ease_in(u))
+	if u < 1.0:
+		drop_shadow(land, height + 8.0, 50.0 * sz, al)
+	prey_body(land - Vector2(0, height + DROP_BODY * sz * 0.5), Vector2.DOWN, DROP_BODY * sz, fire, al * (1.0 if u < 1.0 else fade))
+	if u >= 1.0:
+		var e := ease_out(clampf(float(since - DROP_TICKS) / 16.0, 0.0, 1.0))
+		floor_pit(land, 46.0 * sz, 46.0 * sz * ArenaView.Y_SCALE, 9.0, style().ink, al * fade)
+		solid_ring(land, 120.0 * sz * e, 8.0, fire[1], al * fade)
+		sp_impact(land, 110.0 * sz, e, al * fade, fire)
 
 
 # --- Giant Swing ---
@@ -374,4 +385,8 @@ func _comets(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 		drop_shadow(foot, COMET_LIFT, 26.0, al)
 		band_polyline(pts, Color(run.colors[0], al), 12.0, 5.0, 0.8)
 		v.draw_polyline(pts, Color(run.colors[1], al), 4.0)
-		facet(pts[0], 14.0, Color(run.colors[1], al))
+		if k == 0:
+			var tan := (pts[0] - pts[1]).normalized()
+			prey_body(pts[0] + tan * 20.0, tan, SWING_BODY, run.colors, al)
+		else:
+			facet(pts[0], 14.0, Color(run.colors[1], al))

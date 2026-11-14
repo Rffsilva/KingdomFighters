@@ -11,24 +11,31 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_flurry"
 const AFTER_TICKS := 110
 ## The bone: length, knob size, height over the prey's feet; how far the halves fly.
-const BONE := 120.0
-const KNOB := 18.0
-const BONE_LIFT := 110.0
+const BONE := 150.0
+const KNOB := 36.0
+const BONE_LIFT := 56.0
 const SNAP_FLY := 70.0
 ## The flail heads: size, chain length, ticks a strike shows.
-const FLAIL := 22.0
+const FLAIL := 58.0
 const CHAIN := 110.0
 const STRIKE_TICKS := 5
 ## Links in a flail's chain and how far it sags.
 const CHAIN_LINKS := 6
 const CHAIN_SAG := 10.0
 ## The cross of the Blast: size and ticks.
-const CROSS := 90.0
+const CROSS := 130.0
+const TEMPLAR_LIGHT := 110.0
 const CROSS_TICKS := 16
 ## Cuts: the most kept, their length; the thrown axe's size.
-const CUTS_MAX := 14
-const CUT_LEN := 90.0
-const AXE_SIZE := 46.0
+const CUTS_MAX := 30
+const CUT_LEN := 190.0
+## A cut's width fresh and old, and the red flash behind the cuts.
+const CUT_W := 34.0
+const CUT_W_OLD := 18.0
+const CUT_FLASH := 90.0
+## The bone's hit stars: size and the bone's tint toward the style's bone.
+const HIT_STAR := 46.0
+const AXE_SIZE := 70.0
 
 
 func after_ticks() -> int:
@@ -107,9 +114,16 @@ func _bone(run: Dictionary, al: float) -> void:
 			inner + Vector2(0, KNOB * 0.45)])
 		for k in shaft.size():
 			shaft[k] = mid + shaft[k].rotated(turn)
-		thick(shaft, side_vec(KNOB * 0.5), st.bone, al * fade, INK)
+		thick(shaft, side_vec(KNOB * 0.5), st.bone.darkened(0.12), al * fade, INK)
 		for sgn in [-1.0, 1.0]:
-			solid_ball(mid + Vector2(x0, sgn * KNOB * 0.5).rotated(turn), KNOB * 0.62, st.bone, al * fade)
+			solid_ball(mid + Vector2(x0, sgn * KNOB * 0.5).rotated(turn), KNOB * 0.62, st.bone.darkened(0.12), al * fade)
+	if hit_now and snap <= 0.0:
+		var since_hit := since_active(run)
+		var every := maxi(a.rehit_interval, 1)
+		var t_hit := since_hit % every if since_hit >= 0 else 99
+		if t_hit < 5:
+			star(prey - Vector2(0, BONE_LIFT * 0.5), HIT_STAR * (0.6 + 0.4 * ease_out(float(t_hit) / 4.0)), 7,
+				Color(st.bone, al), Color(st.health, al), p, INK_FINE)
 	# The cracks so far, red at the heart.
 	for k in mini(cracks, 3):
 		var x := (k - 1) * len * 0.18
@@ -144,6 +158,8 @@ func _flails(run: Dictionary, al: float) -> void:
 			var head := chest + dir * (CHAIN * (1.0 - ease_in(u)) + FLAIL)
 			var hand := chest + dir * (CHAIN + 60.0)
 			var fade := 1.0 if t < every else clampf(1.0 - float(t - every) / 4.0, 0.0, 1.0)
+			if u >= 1.0 and t < every:
+				wash(chest, TEMPLAR_LIGHT, Color(st.grace, 0.4 * al))
 			chain_line(hand, head, CHAIN_LINKS, [st.stone_light, st.stone_light], al * fade, CHAIN_SAG)
 			_spiked(head, FLAIL * size_of(run), run.colors, al * fade, n)
 			if u >= 1.0 and t < every:
@@ -191,8 +207,11 @@ func _cuts(run: Dictionary, al: float) -> void:
 			var fresh := k == n - 1
 			var u := clampf(float(since - k * every) / 3.0, 0.0, 1.0)
 			var a2 := chest - d * CUT_LEN * 0.5
-			band_line(a2, a2 + d * CUT_LEN * ease_out(u), Color(st.bone if fresh else st.health, al * (1.0 if fresh else 0.75)),
-				5.0 if fresh else 3.0, 3.0, 0.8)
+			var tip := a2 + d * CUT_LEN * ease_out(u)
+			solid_blade(a2, tip, CUT_W if fresh else CUT_W_OLD, lit_tone(st.bone if fresh else st.health), al * (1.0 if fresh else 0.85))
+			if fresh and u >= 1.0:
+				star(chest + d * CUT_LEN * 0.35, 30.0, 6, Color(st.health, al), Color(st.bone, al), k, INK_FINE)
+		wash(chest, CUT_FLASH, Color(st.health, 0.35 * al))
 		return
 	# The throw: the cuts fall away and a spinning axe flies after the prey.
 	var s := shot(run)

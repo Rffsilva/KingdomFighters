@@ -21,16 +21,16 @@ const ICE_H := 60.0
 const PLATES := 6
 const PLATE_R := 26.0
 const PLATE_FROM := 90.0
-const PLATE_H := 66.0
+const PLATE_H := 110.0
 ## A plate's thickness (px).
-const PLATE_T := 7.0
+const PLATE_T := 16.0
 ## Ticks the plates hold after the clang; sparks.
 const PLATE_HOLD := 22
 const SPARKS := 10
 ## The sun's rays and their reach (share of the reach); the crown's size and fall; roses.
 const SUN_RAYS := 16
 ## How high the sun medallion stands off the sand (px).
-const MEDALLION_H := 5.0
+const MEDALLION_H := 18.0
 const CROWN := 46.0
 const CROWN_FROM := 140.0
 const ROSES := 12
@@ -106,6 +106,12 @@ func _giant(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void
 	var hs := GIANT_HEAD * sz
 	var skin := st.stone.lerp(ice[0], 0.75).lightened(0.1)
 	shadow(foot, hs * 1.2, gal * 0.6)
+	# The torso below the shoulders and two arms hanging to big fists, so the giant is a body.
+	solid_pillar(foot, GIANT_H * sz * rise - hs * 0.5, hs * 2.4, skin.darkened(0.1), gal * 0.85)
+	for sgn in [-1.0, 1.0]:
+		var hand := foot + Vector2(sgn * hs * 2.5, -hs * 0.4)
+		bar(head + Vector2(sgn * hs * 1.7, hs * 1.3), hand, hs * 0.75, skin.darkened(0.05), gal * 0.9)
+		solid_ball(hand, hs * 0.55, skin.lightened(0.1), gal)
 	# The shoulders and chest (a thick slab), the beard, the face and the helm (balls), the horns (curved solids).
 	thick(PackedVector2Array([head + Vector2(-hs * 1.9, hs * 1.4), head + Vector2(-hs * 1.2, hs * 0.75), head + Vector2(hs * 1.2, hs * 0.75),
 		head + Vector2(hs * 1.9, hs * 1.4), head + Vector2(hs * 1.5, hs * 2.6), head + Vector2(-hs * 1.5, hs * 2.6)]),

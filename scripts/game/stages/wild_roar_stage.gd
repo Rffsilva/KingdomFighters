@@ -29,6 +29,9 @@ const SHOCK_TICKS := 24
 const FACE := 58.0
 const FACE_HEIGHT := 130.0
 const HAIR := 7
+## The ghost stands this far to the side and down-screen of the caster (px).
+const GHOST_SIDE := 74.0
+const GHOST_BACK := 18.0
 
 
 func after_ticks() -> int:
@@ -180,18 +183,18 @@ func _banshee(run: Dictionary, feet: Vector2, al: float, g: float) -> void:
 	var fade := al * (1.0 - clampf(float(since - a.active) / 30.0, 0.0, 1.0))
 	if fade <= 0.01:
 		return
-	var c := feet - Vector2(0, FACE_HEIGHT * g * (0.6 + 0.4 * rise))
-	var size := FACE * g
-	# Hair streaming back and up in waves.
-	for k in HAIR:
-		var root := c + Vector2((k - (HAIR - 1) * 0.5) * size * 0.22, -size * 0.55)
-		var pts := PackedVector2Array()
-		for n in 7:
-			var u := float(n) / 6.0
-			var out := (k - (HAIR - 1) * 0.5) / HAIR
-			pts.append(root + Vector2(out * size * 1.6 * u + sin(tick() * 0.2 + k + u * 4.0) * 10.0 * u,
-				-size * 0.3 * u + size * 1.9 * u * u))
-		chain_blades(pts, 6.0 - 2.0 * absf(k - (HAIR - 1) * 0.5) / HAIR, colors[0], 0.9 * fade)
+	# A ghost standing beside the caster, rising off the floor: a sheet body (a flared, wavering hem) under the face,
+	# kept clear of the health bars.
+	var side_s := 1.0 if screen_dir(int(run.facing)).x >= 0.0 else -1.0
+	var base := feet + Vector2(-side_s * GHOST_SIDE * g, GHOST_BACK * g)
+	var c := base - Vector2(0, FACE_HEIGHT * g * (0.55 + 0.45 * rise))
+	var size := FACE * g * 0.8
+	var body_h: float = base.y - c.y
+	var hem := size * 0.75 * (1.0 + 0.08 * sin(tick() * 0.3))
+	var prof := [Vector2(hem, 0.0), Vector2(hem * 0.8, body_h * 0.2), Vector2(hem * 0.62, body_h * 0.55), Vector2(size * 0.5, body_h * 0.85)]
+	var sheet: Color = colors[1].lerp(Color.WHITE, 0.25)
+	drop_shadow(base, 30.0, hem * 1.6, fade * 0.7)
+	solid_lathe(base - Vector2(0, 8.0), prof, Color(sheet, 0.95), fade, Vector2(sin(tick() * 0.15) * 0.08, 0.0), 0.0, false, true)
 	# The face: a long oval, hollow eyes, a mouth stretching open.
 	solid_ball(c, size * 0.62, colors[1].lerp(colors[0], 0.3), fade)
 	for side: float in [-1.0, 1.0]:

@@ -9,19 +9,19 @@ const LOOK := &"wild_ring"
 const AFTER_TICKS := 120
 ## Cinders spiralling out, the scythe's size (px).
 const CINDERS := 16
-const SCYTHE := 70.0
+const SCYTHE := 100.0
 ## Axes orbiting, their size (px), height over the floor.
 const AXES := 2
-const AXE := 46.0
+const AXE := 70.0
 const AXE_HEIGHT := 34.0
 ## The tail: its segments and their spikes.
 const TAIL_SEGMENTS := 14
-const TAIL_W := 26.0
+const TAIL_W := 40.0
 ## Runes standing round the hex ring, their size; hands round the graves' ring, their size.
 const RUNES := 10
-const RUNE := 30.0
+const RUNE := 46.0
 const HANDS := 10
-const HAND := 46.0
+const HAND := 66.0
 
 
 func after_ticks() -> int:
@@ -113,11 +113,18 @@ func _scythe(run: Dictionary, feet: Vector2, al: float) -> void:
 	blade_arc(feet, _reach(run) * 0.85, ang - 1.2, ang, 9.0, Color(colors[0], 0.8), al, ArenaView.Y_SCALE)
 
 
+## An orbiting axe is the kit's axe (haft, thick iron head) this share of the old size.
+const AXE_EMBLEM := 0.65
+## The axes keep spinning this many ticks past the active frames.
+const AXE_HOLD := 12
+
+
 func _axes(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 	var colors: Array = run.colors
 	var g := grand(run)
 	var since := _since(run)
-	if since < -4 or (since > 0 and _sweep(run) >= 1.0):
+	var a: ActionData = run.action
+	if since < -4 or since > a.active + AXE_HOLD:
 		return
 	var r := _reach(run) * 0.8
 	var spin := tick() * 0.5
@@ -127,11 +134,9 @@ func _axes(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 			continue
 		var dir := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
 		var c := feet + dir * r - Vector2(0, AXE_HEIGHT * g)
-		solid_blade(chest(feet), c, 7.0, style().wood, al)
 		var tangent := Vector2(-sin(ang), cos(ang) * ArenaView.Y_SCALE).normalized()
 		drop_shadow(Vector2(c.x, feet.y + dir.y * r), AXE_HEIGHT * g, AXE * g * 0.8, al * 0.7)
-		thick(lune(c, AXE * g * 0.6, tangent, 0.42), side_vec(7.0), style().iron.lightened(0.25), al, 3.0)
-		thick(lune(c, AXE * g * 0.6, -tangent, 0.42), side_vec(7.0), style().iron.lightened(0.25), al, 3.0)
+		emblem(&"axe", c, AXE * g * AXE_EMBLEM, colors, al, tangent, spin + k * 1.7, false)
 		blade_arc(feet - Vector2(0, AXE_HEIGHT * g), r, ang - 0.9, ang, 7.0, Color(colors[1], 0.5), al, ArenaView.Y_SCALE, 6)
 
 

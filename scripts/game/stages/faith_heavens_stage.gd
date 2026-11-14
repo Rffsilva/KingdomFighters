@@ -14,27 +14,35 @@ const LOOK := &"faith_heavens"
 const AFTER_TICKS := 300
 const FADE_TICKS := 30
 ## Gate: door height and width (share of the zone's radius), ticks to open, spiral arms.
-const DOOR_HEIGHT := 150.0
-const DOOR_WIDTH := 0.9
+const DOOR_HEIGHT := 230.0
+const DOOR_WIDTH := 1.25
 const OPEN_TICKS := 16
 const SPIRAL_ARMS := 4
 ## Thunder: the cloud ring's height and size (share of radius), a bolt's life, scorches kept.
-const CLOUD_HEIGHT := 220.0
+const CLOUD_HEIGHT := 270.0
 const CLOUD_SHARE := 0.8
-const BOLT_TICKS := 8
+const BOLT_TICKS := 14
+const STORM := Color(0.3, 0.32, 0.45)
+const BOLT_FLASH := 46.0
 const SCORCHES := 9
 ## Spears: one lands every this many ticks, how long it falls, its length, at most this many stand.
-const SPEAR_EVERY := 6
+const SPEAR_EVERY := 3
 const SPEAR_FALL := 6
-const SPEAR_LENGTH := 90.0
-const SPEARS_MAX := 30
+const SPEAR_LENGTH := 160.0
+const SPEARS_MAX := 36
 ## Doors: thickness, the light pool's offset; the cross's spin per tick; a bolt's steps, jag and width.
 const DOOR_DEPTH := 8.0
 const DOOR_POOL := 12.0
 const CROSS_TURN := 0.03
 const ZAP_STEPS := 5
-const ZAP_JAG := 30.0
-const ZAP_WIDTH := 9.0
+const ZAP_JAG := 56.0
+const ZAP_WIDTH := 30.0
+## The storm cloud: puffs in a flat bottomed bank, its width (share of radius), puff size, and the lit top tint.
+const STORM_PUFFS := 9
+const STORM_WIDTH := 1.7
+const STORM_PUFF := 0.15
+const STORM_BANK := 3
+const SPEAR_WIDTH := 18.0
 const SPEAR_SLANT := Vector2(70.0, -220.0)
 
 ## Per Super: form (gate, thunder, spears).
@@ -104,8 +112,9 @@ func floor_layer(run: Dictionary, al: float) -> void:
 				if int(s.age) >= SPEAR_FALL:
 					var u := float(int(s.age) - SPEAR_FALL) / 10.0
 					if u < 1.0:
-						floor_wave(s.foot, 26.0 * ease_out(u), 5.0, 4.0, Color(colors[1], 1.0), mark * (1.0 - u))
-					shadow(s.foot, 7.0, mark)
+						floor_wave(s.foot, 46.0 * ease_out(u), 8.0, 5.0, Color(colors[1], 1.0), mark * (1.0 - u))
+					light_pool(s.foot, 30.0, colors[1], mark * (1.0 - u))
+					shadow(s.foot, 10.0, mark)
 				else:
 					shadow(s.foot, 4.0 + 6.0 * float(s.age) / SPEAR_FALL, mark * 0.6)
 
@@ -176,9 +185,9 @@ func _spear(foot: Vector2, u: float, colors: Array, al: float) -> void:
 	if u >= 1.0:
 		tip = foot - slant * 6.0
 		butt = tip + slant * SPEAR_LENGTH
-	cast(foot, 5.0, SPEAR_LENGTH * 0.5, al * u)
-	solid_blade(butt, tip, 9.0, Color(colors[0], 1.0), al)
-	solid_blade(tip + slant * 26.0, tip - slant * 4.0, 20.0, Color(colors[1], 1.0), al)
+	cast(foot, 9.0, SPEAR_LENGTH * 0.5, al * u)
+	solid_blade(butt, tip, SPEAR_WIDTH, Color(colors[0], 1.0), al)
+	solid_blade(tip + slant * 50.0, tip - slant * 6.0, SPEAR_WIDTH * 2.2, Color(colors[1], 1.0), al)
 
 
 ## Two door leaves under an arch, standing on `foot`, swinging open with `open` (each leaf narrows as it turns):
@@ -211,28 +220,35 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	var open := _open(run) if since_peak(run) >= 0 else 0.0
 	var sky := c - Vector2(0, CLOUD_HEIGHT)
 	var a := al * maxf(g, open)
-	cloud_ring(sky, r * CLOUD_SHARE, maxf(open, 0.3 * g), colors, a)
-	# The small gate at the cloud's heart: a glowing ball.
-	solid_ball(sky, 16.0, Color(colors[1], 1.0), a * maxf(open, 0.4))
+	_storm(sky, r * STORM_WIDTH, maxf(open, 0.3 * g), colors, a)
 	for s in _bolts(run):
 		var age := int(s.age)
 		if age < 0 or age >= BOLT_TICKS:
 			continue
 		var u := float(age) / BOLT_TICKS
 		var spot: Vector2 = s.spot
-		var from := sky + (spot - c) * 0.5
-		_zap(from, spot, int(s.k) + tick(), colors, al * (1.0 - u))
+		var from := sky + Vector2((spot.x - c.x) * 0.5, 26.0)
+		_zap(from, spot, int(s.k) + int(s.age), colors, al * minf(1.0, 2.0 * (1.0 - u)))
+		solid_ball(spot - Vector2(0, 8.0), BOLT_FLASH * (1.0 - u), Color(colors[1], 1.0), al * (1.0 - u), false)
+		solid_ball(from, BOLT_FLASH * 0.5 * (1.0 - u), Color(colors[1], 1.0), al * (1.0 - u), false)
 		if age == 0:
 			light(spot, 120.0, colors[0])
 
 
-## A bolt as a zigzag of blades (a lit body and a bright core) from `a` down to `b`.
+## A bolt: one forked, jagged strip from `a` down to `b` (a glowing wide body, a bright core), with a branch.
 func _zap(a: Vector2, b: Vector2, seed: int, colors: Array, al: float) -> void:
-	var prev := a
+	var pts := [a]
 	var side := (b - a).orthogonal().normalized()
 	for n in range(1, ZAP_STEPS + 1):
 		var t := float(n) / ZAP_STEPS
-		var p := a.lerp(b, t) + (side * (noise(seed, n) - 0.5) * ZAP_JAG if n < ZAP_STEPS else Vector2.ZERO)
-		solid_blade(prev, p, ZAP_WIDTH, Color(colors[0], 1.0), al)
-		solid_blade(prev, p, ZAP_WIDTH * 0.35, Color(colors[1], 1.0), al)
-		prev = p
+		pts.append(a.lerp(b, t) + (side * (noise(seed, n) - 0.5) * ZAP_JAG if n < ZAP_STEPS else Vector2.ZERO))
+	bolt_strip(pts, ZAP_WIDTH, Color(colors[0], 1.0), al, true)
+	bolt_strip(pts, ZAP_WIDTH * 0.4, Color(colors[1], 1.0).lightened(0.4), al, false)
+	var mid: Vector2 = pts[2]
+	var fork := [mid, mid + side * ZAP_JAG * (1.0 if noise(seed, 21) > 0.5 else -1.0) + Vector2(0, (b.y - a.y) * 0.25)]
+	bolt_strip(fork, ZAP_WIDTH * 0.45, Color(colors[0], 1.0), al, true)
+
+
+## A cloud of storm (see `cloud_bank`).
+func _storm(c: Vector2, w: float, open: float, colors: Array, al: float) -> void:
+	cloud_bank(c, w, open, STORM, colors, al, STORM_PUFFS, STORM_PUFF)

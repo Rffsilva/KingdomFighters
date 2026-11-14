@@ -501,22 +501,35 @@ const SKULL_R := 0.34
 const SKULL_JAW_W := 0.9
 const SKULL_JAW_H := 0.55
 const SKULL_SOCKET := 0.27
+## The thumb-down hand's side depth (share of its size).
+const THUMB_DEPTH := 0.14
+## The cast shadow under a skull that has a floor point, its share of alpha; the bone is this much darker than the style's.
+const SKULL_SHADOW := 0.9
+const SKULL_BONE_DARK := 0.18
 ## A skull as a solid: a cranium ball, a jaw block under its front with teeth, two dark sockets with a red glint
 ## and a nose hole on the ball's lower face, horns (curved solids) if `horned`.
-func skull(c: Vector2, size: float, al: float, horned := false) -> void:
+func skull(c: Vector2, size: float, al: float, horned := false, foot := Vector2.INF) -> void:
 	if al <= 0.01:
 		return
 	var st := style()
 	var r := size * SKULL_R
+	if foot.is_finite():
+		cast(foot, r * 1.1, maxf(foot.y - c.y, r), al * SKULL_SHADOW)
+		drop_shadow(foot, maxf(foot.y - c.y, 0.0), r * 2.0, al * SKULL_SHADOW)
 	if horned:
 		horns(c - Vector2(0, r * 0.1), size * 1.1, st.bone.darkened(0.15), al)
-	var jaw_foot := c + Vector2(0, r * 1.05)
-	solid_box(jaw_foot, r * SKULL_JAW_W * 2.0, r * 1.1, r * SKULL_JAW_H, st.bone.darkened(0.1), al)
-	var jaw_front := jaw_foot.y + r * 0.55 * ArenaView.Y_SCALE - r * SKULL_JAW_H
+	# The jaw: a tapered block under the cranium in the shaded bone, a lit top lip, teeth lines, thick side face.
+	var bone := st.bone.darkened(SKULL_BONE_DARK)
+	var jw := r * SKULL_JAW_W
+	var jt := c.y + r * 0.55
+	var jb := c.y + r * (0.55 + SKULL_JAW_H * 2.0)
+	var jaw := PackedVector2Array([Vector2(c.x - jw, jt), Vector2(c.x + jw, jt), Vector2(c.x + jw * 0.7, jb), Vector2(c.x - jw * 0.7, jb)])
+	thick(jaw, side_vec(r * 0.45), shade_tone(bone), al, INK)
 	for k in 3:
-		var x := c.x + (k - 1) * r * 0.36
-		v.draw_line(Vector2(x, jaw_front), Vector2(x, jaw_front + r * 0.4), Color(st.ink, al), INK_FINE)
-	solid_ball(c, r, st.bone, al)
+		var x := c.x + (k - 1) * r * 0.4
+		v.draw_line(Vector2(x, jt + r * 0.2), Vector2(x, jb - r * 0.05), Color(st.ink, al), INK_FINE)
+	solid_ball(c, r, st.bone.darkened(SKULL_BONE_DARK), al)
+	v.draw_arc(c, r, 0.0, TAU, 20, Color(st.ink, al), INK)
 	for sgn in [-1.0, 1.0]:
 		var eye := c + Vector2(sgn * r * 0.42, r * 0.18)
 		v.draw_colored_polygon(_ell(eye, r * SKULL_SOCKET, r * SKULL_SOCKET * 1.1, 10), Color(st.ink, al))
@@ -619,7 +632,24 @@ func sun(c: Vector2, r: float, rays: int, fill: Color, ray_fill: Color, al: floa
 
 ## A thumb pointing down (a fist with the thumb stuck out and hanging), `size` px, for the crowd's verdict.
 func thumb_down(c: Vector2, size: float, fill: Color, al: float) -> void:
-	fist_block(c, size, fill, al, true)
+	if al <= 0.01:
+		return
+	var st := style()
+	var sd := side_vec(size * THUMB_DEPTH)
+	var q := func(x0: float, x1: float, y0: float, y1: float) -> PackedVector2Array:
+		return _quad(c, size, x0, x1, y0, y1)
+	# The sleeve and a gold cuff coming down from above, then the fist's mass with four finger bars on its front.
+	thick(q.call(-0.2, 0.3, -1.0, -0.4), sd, st.health.darkened(0.1), al, INK)
+	thick(q.call(-0.26, 0.36, -0.5, -0.36), sd, st.grace, al, INK)
+	thick(PackedVector2Array([c + Vector2(-0.42, -0.36) * size, c + Vector2(0.42, -0.36) * size, c + Vector2(0.56, -0.1) * size,
+		c + Vector2(0.5, 0.34) * size, c + Vector2(-0.42, 0.36) * size]), sd, fill, al, INK, true)
+	for k in 4:
+		var y0 := -0.3 + 0.16 * k
+		thick(q.call(0.05, 0.56 - 0.02 * k, y0, y0 + 0.14), sd * 0.6, lit_tone(fill).lerp(st.bone, 0.1 * k), al, INK_FINE, false)
+	# The thumb: a thick finger hanging straight down from the fist's back edge with a nail at its tip.
+	thick(q.call(-0.5, -0.2, 0.0, 0.95), sd, fill.lerp(st.bone, 0.1), al, INK, true)
+	solid_ball(c + Vector2(-0.35, 0.95) * size, size * 0.15, fill.lerp(st.bone, 0.1), al)
+	solid_ball(c + Vector2(-0.35, 0.99) * size, size * 0.08, st.bone, al)
 
 
 ## A spiked ball (a morning star's head, a flail's) at `c`, `r` px, with `spikes` points round it: the spikes on its
@@ -648,9 +678,99 @@ func chain_line(a: Vector2, b: Vector2, links: int, colors: Array, al: float, sa
 		solid_ball(p, 3.6, style().stone_light.lerp(colors[0], 0.3), al)
 
 ## A Special reads small beside a Super; its pieces are drawn this much larger than the rung's size.
-const SP_BOOST := 2.4
+const SP_BOOST := 3.2
 
 
 ## The size factor of a Special's pieces (the rung's, boosted so the one bold shape reads at fight distance).
 func sp_size(run: Dictionary) -> float:
 	return size_of(run) * SP_BOOST
+
+
+## A Special's impact: a bright pool of light on the floor, a ring, and lit rays lying on the floor plane, so the
+## blow owns a good part of the screen. `u` is the burst's 0..1, `fade` its alpha, `r` flat px.
+const IMPACT_RAYS := 8
+const IMPACT_MAX_R := 95.0
+const IMPACT_POOL := 0.55
+const IMPACT_RAY_LEN := 0.95
+func sp_impact(spot: Vector2, r: float, u: float, fade: float, colors: Array) -> void:
+	if fade <= 0.01:
+		return
+	r = minf(r, IMPACT_MAX_R)
+	var e := ease_out(u)
+	wash(spot, r * 0.85, Color(colors[0], IMPACT_POOL * 0.8 * fade))
+	wash(spot, r * 0.55, Color(lit_tone(colors[1]), IMPACT_POOL * fade))
+	solid_ring(spot, r * (0.3 + 0.7 * e), 6.0, colors[1], fade)
+	for k in IMPACT_RAYS:
+		var ang := TAU * k / IMPACT_RAYS + 0.2
+		var d := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
+		var len := r * IMPACT_RAY_LEN * e * (0.7 if k % 2 else 1.0)
+		solid_blade(spot + d * r * 0.12, spot + d * (r * 0.12 + len), r * 0.12, lit_tone(colors[k % 2]), 0.9 * fade)
+
+
+## A heavy hammer or club as a solid in the room: a haft from `c` along `dir` (screen) and a boxy head at its end,
+## `size` px long overall, a cast shadow under it.
+const HAMMER_HEAD := 0.42
+const HAMMER_HEAD_THICK := 0.26
+## The chopping axe's head: how far back of the haft end it starts and how wide it spreads (share of the size).
+const AXE_HEAD_BACK := 0.3
+const AXE_HEAD_SPAN := 0.62
+func hammer(c: Vector2, dir: Vector2, size: float, head: Color, al: float) -> void:
+	if al <= 0.01:
+		return
+	var st := style()
+	var f := dir.normalized()
+	var o := f.orthogonal()
+	var end := c + f * size
+	bar(c, end, size * 0.1, st.wood_light, al)
+	var h0 := end - f * size * HAMMER_HEAD * 0.5
+	var h1 := end + f * size * HAMMER_HEAD * 0.5
+	var w := size * HAMMER_HEAD_THICK
+	thick(PackedVector2Array([h0 + o * w, h1 + o * w, h1 - o * w, h0 - o * w]), side_vec(w * 0.9), head, al, INK)
+
+
+## A beveled axe falling or chopping: haft plus a wedge head with a thick side, over `c`.
+func chop_axe(c: Vector2, dir: Vector2, size: float, colors: Array, al: float) -> void:
+	if al <= 0.01:
+		return
+	var st := style()
+	var f := dir.normalized()
+	var o := f.orthogonal()
+	var end := c + f * size
+	bar(c, end, size * 0.1, st.wood_light, al)
+	var steel := st.stone_light.lerp(colors[0], 0.25)
+	var base := end - f * size * AXE_HEAD_BACK
+	var head := PackedVector2Array([base - o * size * 0.05, end - o * size * 0.05 + f * size * 0.04,
+		end + o * size * AXE_HEAD_SPAN * 0.7 + f * size * 0.22, end + o * size * AXE_HEAD_SPAN + f * size * 0.32,
+		base + o * size * AXE_HEAD_SPAN + f * size * 0.04, base + o * size * AXE_HEAD_SPAN * 0.7 - f * size * 0.2])
+	thick(head, side_vec(size * 0.1), steel, al, INK)
+	v.draw_line(head[3], head[4], Color(lit_tone(st.bone), al), maxf(2.0, size * 0.05))
+
+
+## A fighter's body as a solid (a torso bar, two legs, a head ball) with its feet toward `-dir`, `size` px long: the
+## prey lifted, thrown or swung. Drawn over `c` (the head end); give it a `drop_shadow` on the floor under it.
+const BODY_TORSO_W := 0.5
+const BODY_LEG_W := 0.24
+const BODY_HEAD_R := 0.24
+const BODY_ARM_W := 0.18
+## How red the prey's skin runs (the hit blood in the face).
+const BODY_SKIN_FLUSH := 0.3
+func prey_body(c: Vector2, dir: Vector2, size: float, colors: Array, al: float) -> void:
+	if al <= 0.01:
+		return
+	var st := style()
+	var d := dir.normalized()
+	var o := d.orthogonal()
+	var skin := st.bone.lerp(st.health, BODY_SKIN_FLUSH)
+	var cloth := lit_tone(colors[0].lerp(st.health, 0.25))
+	var legs := shade_tone(colors[0]).darkened(0.25)
+	var hip := c - d * size * 0.9
+	var shoulder := c - d * size * 0.25
+	for sgn in [-1.0, 1.0]:
+		var foot: Vector2 = hip - d * size * 0.8 + o * sgn * size * 0.24
+		bar(hip + o * sgn * size * 0.1, foot, size * BODY_LEG_W, legs, al)
+		solid_ball(foot, size * 0.13, st.ink, al)
+	for sgn in [-1.0, 1.0]:
+		bar(shoulder + o * sgn * size * 0.2, shoulder - d * size * 0.35 + o * sgn * size * 0.55, size * BODY_ARM_W, skin, al)
+	bar(hip, c - d * size * 0.1, size * BODY_TORSO_W, cloth, al)
+	solid_ball(c + d * size * 0.2, size * BODY_HEAD_R, skin, al)
+	v.draw_arc(c + d * size * 0.2, size * BODY_HEAD_R, 0.0, TAU, 14, Color(st.ink, al), INK_FINE)

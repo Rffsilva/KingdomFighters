@@ -9,32 +9,111 @@ extends HuntStage
 const LOOK := &"hunt_sp_trap"
 const AFTER_TICKS := 40
 const MAX_PIECES := 14
-const CALTROP := 10.5
-const JAW_RADIUS := 24.0
+const WISPS := 4
+const CRYSTALS := 7
+const CRYSTAL_H := 46.0
+const WIRE_W := 5.0
+const CALTROP_RING := 6
+const CALTROP_REACH := 52.0
+const WIRE_RADIUS := 46.0
+const LAND_TICKS := 14
+const CALTROP := 24.0
+const JAW_RADIUS := 42.0
 const TEETH := 6
-const BUBBLES := 3
-const POST_HEIGHT := 27.0
-const CLOUD_PUFFS := 3
-const CLOUD_RADIUS := 22.5
-const SIGIL_RADIUS := 51.0
+const BUBBLES := 6
+const POST_HEIGHT := 52.0
+const CLOUD_PUFFS := 7
+const CLOUD_RADIUS := 50.0
+const SIGIL_RADIUS := 78.0
 const FALL_HEIGHT := 150.0
 const FALL_TICKS := 16
-const FALL_LENGTH := 66.0
-const RING_W := 3.0
-const TOOTH_H := 15.0
-const TOOTH_W := 6.0
+const FALL_LENGTH := 150.0
+const RING_W := 5.0
+const TOOTH_H := 30.0
+const TOOTH_W := 12.0
 const PLATE_H := 3.0
 const CALTROP_LEAN := 0.5
-const POST_W := 5.0
+const POST_W := 9.0
+## Rain: how many arrows fall into a zone, how wide it is, the ticks between arrows, how long the zone and its stuck
+## arrows stay in the view (the sim's volley is gone in 20 ticks), the stuck arrows' length.
+const RAIN_ARROWS := 10
+const RAIN_RADIUS := 92.0
+const RAIN_STAGGER := 2
+const RAIN_LIFE := 110
+const RAIN_STUCK := 84.0
 
 
 func after_ticks() -> int:
 	return AFTER_TICKS
 
 
+## The rain zones the view keeps: {at (screen), born (tick)} for every sim volley seen, so the arrows stay after it.
+func _zones(run: Dictionary) -> Array:
+	if not run.has("zones"):
+		run["zones"] = {}
+	var zs: Dictionary = run["zones"]
+	for p in shots(run):
+		var ps := p as ProjectileState
+		var born := v.sim.tick - age_of(ps)
+		if not zs.has(born):
+			zs[born] = {"at": to_screen(ps.pos), "born": born}
+	return zs.values()
+
+
+func _rain_floor(run: Dictionary, al: float) -> void:
+	var colors: Array = run.colors
+	for z in _zones(run):
+		var age: int = v.sim.tick - int(z.born)
+		if age > RAIN_LIFE:
+			continue
+		var fade := clampf(1.0 - float(age - RAIN_LIFE + 30) / 30.0, 0.0, 1.0)
+		var at: Vector2 = z.at
+		light_pool(at, RAIN_RADIUS * 1.3, Color(colors[0], 1.0), 0.8 * al * fade)
+		solid_ring(at, RAIN_RADIUS, RING_W * 1.4, Color(colors[1], 1.0), 0.95 * al * fade)
+		solid_ring(at, RAIN_RADIUS * 0.6, RING_W, Color(colors[0], 1.0), 0.8 * al * fade)
+
+
+func _rain_air(run: Dictionary, al: float) -> void:
+	var colors: Array = run.colors
+	var kunai: bool = variant(run).get("missile", &"arrow") == &"kunai"
+	var order := []
+	for z in _zones(run):
+		var age: int = v.sim.tick - int(z.born)
+		if age > RAIN_LIFE:
+			continue
+		var fade := clampf(1.0 - float(age - RAIN_LIFE + 30) / 30.0, 0.0, 1.0)
+		for j in count(RAIN_ARROWS):
+			var land: Vector2 = (z.at as Vector2) + ground(Vector2.ZERO, Vector2.from_angle(TAU * noise(j, int(run.seed)) + j) * RAIN_RADIUS * (0.2 + 0.8 * sqrt(noise(j, int(run.seed) + 9))))
+			order.append([land, age - j * RAIN_STAGGER, fade, j])
+	order.sort_custom(func(a, b) -> bool: return a[0].y < b[0].y)
+	for o in order:
+		var land: Vector2 = o[0]
+		var a: int = o[1]
+		var fade: float = o[2]
+		if a < 0:
+			continue
+		var u := clampf(float(a) / FALL_TICKS, 0.0, 1.0)
+		if u < 1.0:
+			var h := FALL_HEIGHT * 1.6 * (1.0 - u * u)
+			var head := land - Vector2(0, h)
+			drop_shadow(land, h, 24.0, al * u)
+			bold_trail(head, Vector2(0, -1), FALL_LENGTH * 1.2, 16.0, colors, al * 0.8)
+			if kunai:
+				knife(head + Vector2(0, FALL_LENGTH * 0.6), Vector2(0, 1), FALL_LENGTH * 0.8, colors, al, true)
+			else:
+				arrow(head + Vector2(0, FALL_LENGTH), Vector2(0, 1), FALL_LENGTH, colors, al, 8.0)
+		else:
+			if a - FALL_TICKS < LAND_TICKS:
+				impact(land - Vector2(0, 10.0), land, 30.0, colors, al, float(a - FALL_TICKS) / LAND_TICKS, int(o[3]))
+			stuck(land, 0.2 * (noise(int(o[3]), 1) - 0.5), RAIN_STUCK, colors, al * fade, &"needle" if kunai else &"arrow")
+
+
 func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) -> void:
 	var colors: Array = run.colors
 	var kind_of := kind(run)
+	if kind_of == &"fall":
+		_rain_floor(run, al)
+		return
 	var n := 0
 	for p in shots(run):
 		if n >= count(MAX_PIECES):
@@ -47,6 +126,13 @@ func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) ->
 				floor_plate(at, SIGIL_RADIUS * 1.12, SIGIL_RADIUS * 1.12 * ArenaView.Y_SCALE, PLATE_H, Color(colors[1], 1.0).lerp(style().ink, 0.45), 0.8 * al)
 				snowflake(at, SIGIL_RADIUS, spin, colors, 0.85 * al, ArenaView.Y_SCALE, 3.0)
 				solid_ring(at, SIGIL_RADIUS * 1.15, RING_W, Color(colors[0], 1.0), 0.9 * al)
+				light_pool(at, SIGIL_RADIUS * 1.4, Color(colors[0], 1.0), al)
+				for ci in CRYSTALS:
+					var ca := TAU * ci / CRYSTALS + 0.4
+					var foot := ground(at, Vector2.from_angle(ca) * SIGIL_RADIUS * 0.85)
+					var rise := clampf(float(age_of(p as ProjectileState)) / 20.0, 0.1, 1.0)
+					cast(foot, 6.0, CRYSTAL_H * rise, al)
+					solid_spike(foot, CRYSTAL_H * rise * (0.7 + 0.5 * noise(ci, 8)), 14.0, Color(colors[1], 0.95 * al), 1.0, 0.0)
 			&"jaws":
 				floor_pit(at, JAW_RADIUS, JAW_RADIUS * ArenaView.Y_SCALE, 4.0, Color(colors[1], 1.0), al)
 				solid_ring(at, JAW_RADIUS, RING_W, Color(colors[1], 1.0), 0.8 * al)
@@ -59,13 +145,22 @@ func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) ->
 					solid_spike(base, TOOTH_H, TOOTH_W, Color(style().arrowhead, al), 1.0, -cos(ang) * 0.35 * TOOTH_H)
 					cast(base, TOOTH_W * 0.4, TOOTH_H, al)
 			&"fall":
-				solid_ring(at, 20.0, RING_W, Color(colors[1], 1.0), 0.9 * al)
+				solid_ring(at, 44.0, RING_W, Color(colors[1], 1.0), 0.9 * al)
+				light_pool(at, 40.0, Color(colors[0], 1.0), 0.8 * al)
+			&"cloud":
+				light_pool(at, CLOUD_RADIUS * 1.5, Color(colors[0], 1.0), 0.9 * al)
+			&"caltrops":
+				light_pool(at, CALTROP * 1.6, Color(colors[0], 1.0), 0.7 * al)
 
 
 func draw_air(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	var kind_of := kind(run)
+	if kind_of == &"fall":
+		_rain_air(run, al)
+		return
 	var n := 0
+	var posts := []
 	for p in shots(run):
 		if n >= count(MAX_PIECES):
 			break
@@ -75,33 +170,52 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var age := age_of(ps)
 		match kind_of:
 			&"caltrops":
-				cast(at, CALTROP * 0.5, CALTROP, al)
-				for k in 3:
-					solid_spike(at, CALTROP, 4.0, Color(style().arrowhead, al), 1.0, (k - 1) * CALTROP_LEAN * CALTROP)
-				solid_ball(at - Vector2(0, CALTROP * 0.9), 2.0, Color(colors[0], al), 1.0, false)
+				var ring_pts := []
+				for k in CALTROP_RING:
+					ring_pts.append(ground(at, Vector2.from_angle(TAU * k / CALTROP_RING + 0.3) * CALTROP_REACH) if k > 0 else at)
+				ring_pts.sort_custom(func(x: Vector2, y: Vector2) -> bool: return x.y < y.y)
+				for cp: Vector2 in ring_pts:
+					cast(cp, CALTROP * 0.5, CALTROP, al)
+					for k in 3:
+						solid_spike(cp, CALTROP, 9.0, Color(style().arrowhead, al), 1.0, (k - 1) * CALTROP_LEAN * CALTROP)
+					solid_ball(cp - Vector2(0, CALTROP * 0.9), 5.0, Color(colors[0], al), 1.0, false)
 			&"jaws":
+				cloud(at - Vector2(0, 18.0), at, JAW_RADIUS * 0.9, Color(colors[0], 1.0), 0.7 * al, n, 5)
 				for b in BUBBLES:
 					var u := fposmod(float(age) * 0.02 + float(b) / BUBBLES, 1.0)
-					var c := at + Vector2((noise(b, 1) - 0.5) * 16.0, -4.0 - 22.0 * u)
-					solid_ball(c, 3.0 * (1.0 - u * 0.4), Color(colors[0], al * (1.0 - u)))
+					var c := at + Vector2((noise(b, 1) - 0.5) * 50.0, -10.0 - 56.0 * u)
+					solid_ball(c, 7.0 * (1.0 - u * 0.4), Color(colors[0], al * (1.0 - u)))
 			&"wire":
-				solid_post(at, POST_HEIGHT, POST_W, Color(style().wood_light, al))
-				cast(at, POST_W * 0.6, POST_HEIGHT, al)
-				solid_ball(at - Vector2(0, POST_HEIGHT), 3.0, Color(colors[0], al), 1.0, false)
+				for k in 4:
+					var pa := ground(at, Vector2.from_angle(TAU * k / 4.0 + 0.4) * WIRE_RADIUS)
+					cast(pa, POST_W * 0.6, POST_HEIGHT, al)
+					posts.append(pa)
+					solid_post(pa, POST_HEIGHT, POST_W, Color(style().wood_light, al))
+					solid_ball(pa - Vector2(0, POST_HEIGHT), 6.0, Color(colors[0], al), 1.0, false)
 			&"cloud":
-				for c_i in CLOUD_PUFFS:
-					var ang := age * 0.03 + TAU * c_i / CLOUD_PUFFS
-					var c := ground(at, Vector2.from_angle(ang) * CLOUD_RADIUS * 0.8) - Vector2(0, 12.0 + 4.0 * sin(age * 0.07 + c_i))
-					solid_ball(c, CLOUD_RADIUS * (0.8 + 0.2 * noise(c_i, 2)), Color(colors[0], 0.8 * al))
+				cloud(at - Vector2(0, 22.0), at, CLOUD_RADIUS, Color(colors[0], 1.0), 0.66 * al, n * 3, CLOUD_PUFFS)
+				for w in WISPS:
+					var wu := fposmod(float(age) * 0.015 + float(w) / WISPS, 1.0)
+					solid_ball(at + Vector2((noise(w, n) - 0.5) * CLOUD_RADIUS * 1.2, -40.0 - 50.0 * wu), 9.0 * (1.0 - wu * 0.5), Color(colors[1], al * (1.0 - wu)), 1.0, false)
 			&"fall":
 				var u := clampf(float(age) / FALL_TICKS, 0.0, 1.0)
 				if u < 1.0:
 					var head := at - Vector2(0, FALL_HEIGHT * (1.0 - u * u))
-					drop_shadow(at, FALL_HEIGHT * (1.0 - u * u), 12.0, al * u)
+					drop_shadow(at, FALL_HEIGHT * (1.0 - u * u), 26.0, al * u)
 					var down := Vector2(0, 1)
 					if variant(run).get("missile", &"arrow") == &"kunai":
 						knife(head + down * FALL_LENGTH * 0.6, down, FALL_LENGTH * 0.7, colors, al, true)
+						bold_trail(head, -down, FALL_LENGTH * 1.4, 12.0, colors, al * 0.7)
 					else:
-						arrow(head + down * FALL_LENGTH, down, FALL_LENGTH, colors, al, 2.5)
+						bold_trail(head, -down, FALL_LENGTH * 1.3, 14.0, colors, al * 0.7)
+						arrow(head + down * FALL_LENGTH, down, FALL_LENGTH, colors, al, 8.0)
 				else:
-					stuck(at, 0.15 * (noise(n, 1) - 0.5), 30.0, colors, al * clampf(1.0 - float(age - FALL_TICKS) / 120.0, 0.0, 1.0))
+					if age - FALL_TICKS < LAND_TICKS:
+						impact(at - Vector2(0, 12.0), at, 34.0, colors, al, float(age - FALL_TICKS) / LAND_TICKS, n)
+					stuck(at, 0.15 * (noise(n, 1) - 0.5), 70.0, colors, al * clampf(1.0 - float(age - FALL_TICKS) / 120.0, 0.0, 1.0))
+	if kind_of == &"wire" and posts.size() > 1:
+		for k in posts.size():
+			var a: Vector2 = posts[k] - Vector2(0, POST_HEIGHT * 0.9)
+			var b: Vector2 = posts[(k + 1) % posts.size()] - Vector2(0, POST_HEIGHT * 0.9)
+			band_line(a, b, Color(colors[0], 0.95 * al), WIRE_W, 3.0, 0.7)
+			v.draw_line(a, b, Color(lit_tone(Color(colors[0], 1.0)), al), 1.5)

@@ -25,14 +25,21 @@ const TRENCH := 16.0
 const JUDGMENT_SCALE := 1.5
 const GAP_SHARE := 0.22
 const SPLIT_TICKS := 6
+## The blade's whole life (ticks after the strike), its sweep, the burst's life and the scar's lit linger.
+const BLADE_LIFE := 44
+const BLADE_SWEEP := 18.0
+const BURST_LIFE := 44
+const SCAR_GLOW := 40.0
 ## Winter Moon: the wave's height and width, crystals in its trail.
-const WAVE_HEIGHT := 56.0
-const WAVE_WIDTH := 70.0
+const WAVE_HEIGHT := 130.0
+const BLADE_R := 90.0
+const FLASH_R := 60.0
+const WAVE_WIDTH := 170.0
 const TRAIL_EVERY := 24.0
 const MOON_TILT := 0.85
 const MARK_DEPTH := 3.0
 const RIFT_STEPS := 24
-const SPIKE_W := 8.0
+const SPIKE_W := 16.0
 
 
 func after_ticks() -> int:
@@ -120,6 +127,23 @@ func _judgment_air(run: Dictionary, colors: Array, al: float) -> void:
 	var a: ActionData = run.action
 	if not ended(run) and int(run.at) == a.startup:
 		light(to_screen(run.origin), float(a.reach) * JUDGMENT_SCALE * scale_of(run) * 1.5, colors[0])
+	# A lit crescent blade sweeps the arc, a flash where it lands on the prey.
+	var c := to_screen(run.origin)
+	var reach := float(a.reach) * JUDGMENT_SCALE * scale_of(run)
+	var ang := _dir(run).angle()
+	var since := int(run.at) - a.startup
+	if not ended(run) and since >= -4 and since < BLADE_LIFE:
+		var u := clampf(float(since + 4) / BLADE_SWEEP, 0.0, 1.0)
+		var life := 1.0 - clampf(float(since - BLADE_SWEEP) / (BLADE_LIFE - BLADE_SWEEP), 0.0, 1.0) * 0.6
+		var at_ang := lerpf(ang - 1.1, ang + 1.1, u)
+		var pos := ground(c, Vector2.from_angle(at_ang) * reach * 0.9) - _lift()
+		var dir := Vector2.from_angle(at_ang + PI * 0.5)
+		var sweep := ground(Vector2.ZERO, dir).normalized()
+		bold_trail(pos, -sweep, 260.0, 40.0, colors, al * (1.0 - u * 0.4) * life)
+		moon_plane(pos, sweep, BLADE_R * scale_of(run), 0.34, Color(colors[0], 1.0), al * life, _lift().y)
+	if since >= 0 and since < BURST_LIFE:
+		var pf := prey_feet(run)
+		impact(chest(pf), pf, FLASH_R * 1.4, colors, al, float(since) / BURST_LIFE, 2)
 
 
 ## The Final Judgment's cut: a rift in the floor along an arc round the caster (a hairline traced first, then a gap of
@@ -141,16 +165,18 @@ func _judgment_floor(run: Dictionary, colors: Array, al: float) -> void:
 			open = ease_out(float(since + 1) / SPLIT_TICKS) * (1.0 - clampf(float(since - SPLIT_TICKS * 3) / 20.0, 0.0, 1.0))
 		for n in steps + 1:
 			scar.append(ground(c, Vector2.from_angle(lerpf(from, to, float(n) / steps)) * reach))
-		floor_crack(scar, 5.0 + reach * GAP_SHARE * open * 0.5, 3.0 + open * 8.0, Color(style().void_color, 1.0), 0.85 * al, 0.1)
+		floor_crack(scar, 10.0 + reach * GAP_SHARE * open * 0.6, 4.0 + open * 10.0, Color(style().void_color, 1.0), 0.85 * al, 0.1)
 		if open > 0.0:
-			v.draw_polyline(scar, Color(colors[0], al * open), 3.0)
+			v.draw_polyline(scar, Color(colors[0], al * open), 7.0)
+		elif not ended(run):
+			v.draw_polyline(scar, Color(colors[0], al * 0.8 * (1.0 - clampf(float(since - SPLIT_TICKS * 3) / SCAR_GLOW, 0.0, 1.0))), 5.0)
 		return
 	var u := float(at + 1) / a.startup
 	var line := PackedVector2Array()
 	for n in int(steps * u) + 1:
 		line.append(ground(c, Vector2.from_angle(lerpf(from, to, float(n) / steps)) * reach))
 	if line.size() > 1:
-		floor_crack(line, 3.0, 2.0, Color(colors[1], 1.0), al, 0.8)
+		floor_crack(line, 8.0, 3.0, Color(colors[1], 1.0), al, 0.8)
 
 
 func _winter_air(run: Dictionary, colors: Array, al: float) -> void:
@@ -162,7 +188,7 @@ func _winter_air(run: Dictionary, colors: Array, al: float) -> void:
 		for n in 8:
 			var ang := TAU * n / 8.0 + int(run.at) * 0.1
 			var at := ground(me, Vector2.from_angle(ang) * 60.0 * (1.0 - u)) - _lift()
-			solid_ball(at, 4.0, Color(colors[1], 1.0), al, false)
+			solid_ball(at, 9.0, Color(colors[1], 1.0), al, false)
 	_path(run)
 	for p in shots(run):
 		var ps := p as ProjectileState
@@ -170,7 +196,9 @@ func _winter_air(run: Dictionary, colors: Array, al: float) -> void:
 		# The wave stands on the floor: an upright crescent plane leaning forward over a raised icy patch.
 		var w := WAVE_WIDTH * scale_of(run)
 		var h := WAVE_HEIGHT * scale_of(run)
-		floor_plate(foot, w * 0.55, w * 0.55 * ArenaView.Y_SCALE, 3.0, Color(colors[0], 1.0), 0.5 * al)
+		floor_plate(foot, w * 0.55, w * 0.55 * ArenaView.Y_SCALE, 4.0, Color(colors[0], 1.0), 0.6 * al)
+		light_pool(foot, w * 0.8, Color(colors[0], 1.0), 0.8 * al)
+		bold_trail(foot - Vector2(0, h * 0.5), -d, 260.0, h * 0.5, colors, 0.6 * al)
 		moon_plane(foot - Vector2(0, h * 0.55), d, h * 0.7, 0.4, Color(colors[0], 1.0), al, h * 0.55)
 
 
@@ -217,8 +245,8 @@ func _floor(run: Dictionary, al: float) -> void:
 				if last != Vector2.INF and at.distance_to(last) < TRAIL_EVERY:
 					continue
 				last = at
-				floor_plate(at, 16.0, 16.0 * ArenaView.Y_SCALE, 2.0, Color(colors[0], 1.0), 0.4 * al)
+				floor_plate(at, 34.0, 34.0 * ArenaView.Y_SCALE, 3.0, Color(colors[0], 1.0), 0.55 * al)
 				for s in [-1.0, 0.0, 1.0]:
-					var foot := at + Vector2(float(s) * 10.0, float(s) * 2.0)
-					var h := 12.0 + 8.0 * noise(n, int(s) + 5)
+					var foot := at + Vector2(float(s) * 20.0, float(s) * 4.0)
+					var h := 28.0 + 18.0 * noise(n, int(s) + 5)
 					solid_spike(foot, h, SPIKE_W, Color(colors[1], al), 1.0, float(s) * 2.0)

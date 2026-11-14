@@ -101,7 +101,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 	elif m == &"crown" and s < HOLD_TICKS:
 		_hover(land, &"blade", land + Vector2(0, -34.0), SIZE * 1.3, colors, al * (1.0 - clampf(float(s - 10) / 12.0, 0.0, 1.0)), Vector2(0, 1), PI * 0.5)
 	elif m == &"toll" and s < HOLD_TICKS:
-		_hover(land, &"bell", land + Vector2(sin(s * 1.2) * 3.0, -76.0), SIZE * 1.1, colors, al * (1.0 - clampf(float(s - 10) / 12.0, 0.0, 1.0)))
+		_hover(land, &"bell", land + Vector2(sin(s * 1.2) * 3.0, -76.0), SIZE * 1.1, colors, al * (1.0 - clampf(float(s - 2) / 6.0, 0.0, 1.0)))
 
 
 ## A thing hanging over the floor spot `land`: its drop shadow on the floor, then the emblem.

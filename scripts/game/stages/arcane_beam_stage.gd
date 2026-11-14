@@ -21,7 +21,7 @@ const BEAM_FADE := 14
 const ORB := 18.0
 ## The orb core's tint toward the beam colour; the narrowest a barrage circle's span gets (so it never goes edge-on).
 const ORB_CORE_TINT := 0.75
-const RING_MIN_SPAN := 0.4
+const RING_MIN_SPAN := 0.55
 const ORB_SPACING := 26.0
 const CHARGE_LINES := 6
 ## Chevrons racing down Hyper Beam's rails.
@@ -32,21 +32,34 @@ const TRACK_ALPHA := 0.4
 const PRISM := 48.0
 const BANDS := [&"fire", &"holy", &"nature", &"ice", &"arcane"]
 const FAN := 0.22
+## Prismatic Ray's beam: its least full width, the solid white core under the bands (share of it), the glow along it.
+const PRISM_BEAM := 68.0
+const PRISM_CORE := 0.7
+const PRISM_GLOW := 0.35
 ## Verses: the scroll's height, glyphs in the stream, their size.
-const SCROLL := 70.0
-const STREAM_GLYPHS := 14
+const SCROLL := 120.0
+const STREAM_GLYPHS := 32
 const STREAM_SIZE := 16.0
 ## Barrage: the circles' radius and spacing along the line, the last one's growth.
-const CIRCLE := 26.0
-const CIRCLE_STEP := 30.0
+const CIRCLE := 48.0
+const CIRCLE_STEP := 50.0
 const LAST_GROWTH := 1.4
 ## A standing ring: its depth along the line (px), points; a verse tablet's size.
 const RING_DEPTH := 4.0
 const RING_POINTS := 28
-const TABLET := 11.0
+const TABLET := 30.0
+## Verses: how much of the stream's colour the tablets take (brighter than dark stone), the glow round each roller.
+const VERSE_TABLET_TINT := 0.5
+const VERSE_GLOW := 0.12
 ## The prism's width (share of its height) and the roller's width.
 const PRISM_WIDE := 0.9
-const ROLLER_W := 7.0
+const ROLLER_W := 18.0
+## A volley's missiles: how many fly side by side, their spread, width, head and tail length.
+const VOLLEY := 3
+const VOLLEY_SPREAD := 30.0
+const MISSILE_W := 24.0
+const MISSILE_HEAD := 14.0
+const MISSILE_TAIL := 140.0
 
 
 func after_ticks() -> int:
@@ -224,7 +237,19 @@ func _prism(run: Dictionary, al: float) -> void:
 		var bc: Array = style().type_colors(BANDS[b])
 		_tube(c, end, 8.0 - 4.0 * close, Color(bc[0], 1.0), Color(bc[1], 1.0), al * fade, false)
 	if close > 0.0:
-		_band(c, to, _width(run) * close, colors, al * fade)
+		# One beam split in rainbow bands lying side by side, glowing, with a flare at the head.
+		var side := span.normalized().orthogonal()
+		var total := maxf(_width(run), PRISM_BEAM) * close
+		var bw := total / BANDS.size()
+		v.draw_colored_polygon(PackedVector2Array([c + side * total * 1.5, to + side * total * 1.5, to - side * total * 1.5, c - side * total * 1.5]),
+			Color(style().bone, PRISM_GLOW * al * fade * 0.5))
+		_tube(c, to, total * PRISM_CORE, Color(style().bone, 1.0), Color(style().bone, 1.0), al * fade, false)
+		for b in BANDS.size():
+			var bc: Array = style().type_colors(BANDS[b])
+			var o := side * (float(b) - (BANDS.size() - 1) * 0.5) * bw
+			_tube(c + o, to + o, bw * 1.15, Color(bc[0], 1.0), Color(bc[1], 1.0), al * fade, b == 2)
+		solid_ball(to, bw * 2.6, Color(style().bone, 1.0), al * fade * close)
+		facet(to, bw * 5.0, Color(colors[0], 0.3 * al * fade * close))
 
 
 func _verses(run: Dictionary, al: float) -> void:
@@ -250,7 +275,8 @@ func _verses(run: Dictionary, al: float) -> void:
 		var y := -SCROLL * 0.35 + SCROLL * 0.17 * n
 		v.draw_line(c + span * -w * 0.38 + Vector2(0, y), c + span * w * (0.38 - 0.2 * noise(n, 131)) + Vector2(0, y), Color(colors[0], al), 2.0)
 	for side: float in [-1.0, 1.0]:
-		solid_post(c + span * side * w * 0.5 + Vector2(0, SCROLL * 0.6), SCROLL * 1.2, ROLLER_W, Color(colors[0], 1.0), al)
+		facet(c + span * side * w * 0.5, SCROLL * 0.5, Color(colors[1], VERSE_GLOW * al))
+		solid_post(c + span * side * w * 0.5 + Vector2(0, SCROLL * 0.6), SCROLL * 1.2, ROLLER_W, Color(colors[1].lerp(colors[0], 0.3), 1.0), al)
 	if at < a.startup:
 		return
 	# The stream of verses: glyphs running off the scroll down the line to the shot's head.
@@ -258,12 +284,12 @@ func _verses(run: Dictionary, al: float) -> void:
 	var to: Vector2 = head[0] if head[0] != null else c + dir * BEAM_REACH * 0.5
 	var fade := _fade(run, head[1])
 	var run_span := to - c
-	_tube(c, to, _width(run) * 0.6, Color(colors[0], 1.0), Color(colors[1], 1.0), 0.35 * al * fade)
+	_tube(c, to, _width(run) * 1.2, Color(colors[0], 1.0), Color(colors[1], 1.0), 0.9 * al * fade)
 	for k in count(STREAM_GLYPHS):
 		var u := fmod(float(k) / STREAM_GLYPHS + tick() * 0.03, 1.0)
 		var wob := sin(tick() * 0.3 + k) * _width(run) * 0.25
 		var p := c + run_span * u + run_span.normalized().orthogonal() * wob
-		solid_box(p + Vector2(0, TABLET * 0.7), TABLET, TABLET * 0.5, TABLET * 1.4, style().stone_dark.lerp(colors[0], 0.35), al * fade, tick() * 0.1 + k)
+		solid_box(p + Vector2(0, TABLET * 0.7), TABLET, TABLET * 0.5, TABLET * 1.4, style().stone_light.lerp(colors[0], VERSE_TABLET_TINT), al * fade, tick() * 0.1 + k)
 		glyph(p, TABLET * 0.8, k + tick() / 20, colors[1], al * fade)
 
 
@@ -287,8 +313,8 @@ func _barrage(run: Dictionary, al: float) -> void:
 		light_pool(foot, r * 0.7, colors[0], al * fade * lit)
 		# Each circle stands facing down the line: a ring in the plane across it, with a back rim a little behind.
 		var sp := turn_span(dir)
-		if sp.length() < RING_MIN_SPAN:
-			sp = (sp.normalized() if sp.length() > 0.01 else Vector2.RIGHT) * RING_MIN_SPAN
+		# Never edge on: the circle keeps at least this much width on the screen.
+		sp.x = (signf(sp.x) if sp.x != 0.0 else 1.0) * maxf(absf(sp.x), RING_MIN_SPAN)
 		var back := PackedVector2Array()
 		var front := PackedVector2Array()
 		for q in RING_POINTS + 1:
@@ -308,7 +334,12 @@ func _barrage(run: Dictionary, al: float) -> void:
 		if data == null or data.speed == 0:
 			continue
 		var head := to_screen(p.pos) - Vector2(0, CHEST)
-		var tail := head - dir * 70.0
-		_tube(tail, head, 12.0, Color(colors[0], 1.0), Color(colors[1], 1.0), al, false)
-		solid_ball(head, 8.0, Color(colors[1], 1.0), al)
-		drop_shadow(to_screen(p.pos), CHEST, 12.0, al)
+		var side := dir.orthogonal()
+		for q in VOLLEY:
+			var off := side * (float(q) - (VOLLEY - 1) * 0.5) * VOLLEY_SPREAD + dir * (q % 2) * 24.0
+			var h := head + off
+			var tail := h - dir * MISSILE_TAIL
+			_tube(tail, h, MISSILE_W, Color(colors[0], 1.0), Color(colors[1], 1.0), al, false)
+			solid_ball(h, MISSILE_HEAD, Color(colors[1], 1.0), al)
+			facet(h, MISSILE_HEAD * 2.2, Color(colors[0], 0.3 * al))
+			drop_shadow(to_screen(p.pos) + off, CHEST, MISSILE_W, al)
