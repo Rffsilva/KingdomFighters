@@ -14,8 +14,11 @@ const LOOK := &"might_crater"
 const AFTER_TICKS := 140
 ## The fists: size, how high they fall from, how far out either side (share of the reach).
 const FIST := 130.0
-const FIST_FROM := 280.0
-const FIST_OUT := 0.9
+const FIST_FROM := 150.0
+## The fists land on the target: this far ahead (share of the reach), side by side (px) and set back (px) so they stay above the health bars.
+const WRATH_FWD := 1.0
+const WRATH_SIDE := 48.0
+const WRATH_SETBACK := 70.0
 ## Chevrons dragging in.
 const CHEVRONS := 10
 ## The halberd: length and blade size; the ripples: waves and the ticks between them.
@@ -103,7 +106,8 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 
 ## Where a fist lands: left and right of the caster on screen, whatever it faces, so both read apart.
 func _fist_foot(run: Dictionary, feet: Vector2, sgn: float) -> Vector2:
-	return ground(feet, Vector2(sgn, 0.15) * maxf(float(run.reach), 90.0) * FIST_OUT)
+	var reach := maxf(float(run.reach), 90.0)
+	return ground(feet, flat_dir(run) * reach * WRATH_FWD) + Vector2(sgn * WRATH_SIDE, -WRATH_SETBACK)
 
 
 func _fists_floor(run: Dictionary, feet: Vector2, al: float) -> void:
