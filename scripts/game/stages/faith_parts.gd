@@ -80,6 +80,9 @@ func note_marks(run: Dictionary) -> Dictionary:
 		var key := "%s:%d:%d" % [ps.action.id, born, ps.angle]
 		if not marks.has(key):
 			marks[key] = {"pos": ps.pos, "born": born, "id": ps.action.id}
+	# A frame can miss a short projectile (a slow machine): the hit's own spot stands in for it.
+	if marks.is_empty() and int(run.hit_tick) >= 0:
+		marks["hit"] = {"pos": run.hit_pos, "born": int(run.hit_tick), "id": (run.head as ActionData).id}
 	return marks
 
 
