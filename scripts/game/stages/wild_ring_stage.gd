@@ -8,10 +8,15 @@ extends "res://scripts/game/stages/wild_parts.gd"
 const LOOK := &"wild_ring"
 const AFTER_TICKS := 120
 ## Cinders spiralling out, the scythe's size (px).
-const CINDERS := 16
+const CINDERS := 24
+## The ember ring: its floor ring width (px), the cinder size and the flame size (px), and how long the cinders glow (share of the sweep).
+const EMBER_RING_W := 9.0
+const CINDER_R := 9.0
+const EMBER_FLAME := 38.0
+const EMBER_HOLD := 0.7
 const SCYTHE := 100.0
 ## Axes orbiting, their size (px), height over the floor.
-const AXES := 2
+const AXES := 4
 const AXE := 70.0
 const AXE_HEIGHT := 34.0
 ## The tail: its segments and their spikes.
@@ -54,7 +59,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	var m := mode(run)
 	var gather := ease_out(startup_share(run)) if since < 0 else 1.0
 	wash(feet, reach, Color(colors[0], 0.16 * al * gather))
-	floor_ring(feet, reach * (1.3 - 0.3 * gather), Color(colors[0], al * gather * (0.6 if since < 0 else 1.0)), 3.0)
+	floor_ring(feet, reach * (1.3 - 0.3 * gather), Color(colors[0], al * gather * (0.6 if since < 0 else 1.0)), EMBER_RING_W if m == &"cinders" else 3.0)
 	if since == 0:
 		light(feet, reach * 2.0, colors[0])
 	match m:
@@ -94,9 +99,9 @@ func _cinders(run: Dictionary, feet: Vector2, al: float) -> void:
 	for k in count(CINDERS):
 		var ang := TAU * k / CINDERS + u * 3.0
 		var c := ground(feet, Vector2.from_angle(ang) * reach * (0.4 + 0.8 * u)) - Vector2(0, 20.0 * sin(u * PI + k))
-		solid_ball(c, 5.5, colors[k % 2], al * (1.0 - u * 0.7), false)
+		solid_ball(c, CINDER_R, colors[k % 2], al * (1.0 - u * 0.3 * EMBER_HOLD), false)
 	for k in count(8):
-		flame(ground(feet, Vector2.from_angle(TAU * k / 8.0 + u) * reach * 0.95), 24.0 * grand(run), colors, al * (1.0 - u * 0.5), k + tick() / 3)
+		flame(ground(feet, Vector2.from_angle(TAU * k / 8.0 + u) * reach * 0.95), EMBER_FLAME * grand(run), colors, al * (1.0 - u * 0.3), k + tick() / 3)
 
 
 func _scythe(run: Dictionary, feet: Vector2, al: float) -> void:
@@ -114,9 +119,9 @@ func _scythe(run: Dictionary, feet: Vector2, al: float) -> void:
 
 
 ## An orbiting axe is the kit's axe (haft, thick iron head) this share of the old size.
-const AXE_EMBLEM := 0.65
+const AXE_EMBLEM := 0.78
 ## The axes keep spinning this many ticks past the active frames.
-const AXE_HOLD := 12
+const AXE_HOLD := 30
 
 
 func _axes(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
