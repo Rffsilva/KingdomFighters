@@ -8,7 +8,7 @@ extends "res://scripts/game/stages/wild_parts.gd"
 ## burst out in a ring.
 
 const LOOK := &"wild_beast"
-const AFTER_TICKS := 120
+const AFTER_TICKS := 300
 const LOCK_PX := 260.0
 const AHEAD_PX := 80.0
 ## The bear's head: size a unit (px), how high over the feet, how far behind.
@@ -24,7 +24,10 @@ const BEAR_PAW_GAP := 40.0
 const BEAR_PAW_AHEAD := 14.0
 const BEAR_PAW_FRONT := 16.0
 ## The creature kit's lengths in fighter heights: the bear, the grizzly, the wolf, a stag of the herd and the spirit's scale over it.
-const BEAR_LEN := 2.4
+## The bear stays over the caster as a spirit for the whole buff: how much it fades and shrinks when it settles.
+const BEAR_HOLD_FADE := 0.3
+const BEAR_HOLD_SHRINK := 0.25
+const BEAR_LEN := 2.6
 const GRIZZLY_LEN := 2.6
 const WOLF_LEN := 1.8
 const STAG_LEN := 1.4
@@ -147,10 +150,10 @@ func _bear(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 	var rise := ease_out(startup_share(run)) if int(run.ended) < 0 else 1.0
 	var since := since_active(run) if int(run.ended) < 0 else a.active + a.recovery + since_end(run)
 	# After the roar the spirit sinks into the caster and fades.
-	var sink := clampf(float(since - a.active) / 30.0, 0.0, 1.0)
-	var fade := al * (1.0 - sink * 0.85)
+	var sink := clampf(float(since - a.active) / 40.0, 0.0, 1.0)
+	var fade := al * (1.0 - sink * BEAR_HOLD_FADE)
 	var s := _s(run)
-	var k := g * rise * (1.0 - 0.35 * sink)
+	var k := g * rise * (1.0 - BEAR_HOLD_SHRINK * sink)
 	var open := clampf(startup_share(run) * 1.2 - 0.2, 0.0, 1.0) * (1.0 - sink)
 	# A hulking spirit bear stands behind the caster, shoulders over its head, facing the foe; it sinks in after the roar.
 	if front:
@@ -293,6 +296,9 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	var g := grand(run)
 	match mode(run):
 		&"bear", &"grizzly":
+			if mode(run) == &"bear":
+				# The spirit bear stays over the caster for the whole buff (the run's floor hook stops at the end of the cast).
+				_bear(run, to_screen(run.pos), al, false)
 			_paw(run, to_screen(run.pos) + screen_dir(int(run.facing)) * 40.0, al * 0.7, 1.0)
 		&"wolf":
 			var at := to_screen(run.hit_pos if int(run.hit_tick) >= 0 else run.pos)
