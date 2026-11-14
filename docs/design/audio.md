@@ -265,6 +265,8 @@ The siege at the castle's gate (`battle.gd`, the Marshal's `marshal.gd`) has sou
 | `realm_move` | the map's cursor moves, in place of `ui_move` | a soft piece set down: a short felted wood knock, quiet; 0.1 s |
 | `realm_collect` | the map's Collect pays gold, in place of `gold_pickup` | a strongbox of coins poured, short knocks of thin metal thinning out on the wood; 0.9 s |
 | `realm_march` | the Attack button is accepted (solo and the party's) | a short drum call: two quick strikes and a heavy one; 0.5 s |
+| `realm_raid` | a raid is announced on the realm map, once for each raid the screen sees | the raiders' horn far off, rough and low, answered by two slow drums; 1.3 s |
+| `realm_beaten` | a played defence of a territory is won (`RealmMap.finish_defence`) | three drum strikes closing in and our own horn, short and level; 0.9 s |
 
 The field's bed is `siege` (`tools/audio/ambience.py`: a low wind, the wall's torches, the enemy host's murmur, far war drums two by two), heard as open ground (`spaces.json`: `field`); the gate, horns, orders, waves and the final push carry into it. The music is `siege` with its fight stem, whatever race comes (the Kingdom's own voices, marcato and cello, never a land's instrument). The bank's size cap went from 9.5 to 10.75 MB for these (about 1.1 MB). Listening files: project files `battles/sound/`.
 

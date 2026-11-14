@@ -25,6 +25,11 @@ extends Control
 
 signal closed
 signal attack_started(territory: int, kit: Dictionary)
+
+## What an upgrade sounds like: the castle's build stings by what the track is made of.
+const UPGRADE_SOUNDS := {"yield": &"castle_build_wood", "fort": &"castle_build_stone", "garrison": &"castle_build_iron"}
+## The announced_at of the last raid whose horn this screen played.
+var _raid_heard := -1
 signal defence_started(kit: Dictionary)
 
 ## Online, with friends (docs/design/realm.md, Friends in an attack): the room's way to start an attack, `(territory)`. When
@@ -1011,7 +1016,7 @@ func upgrade(id: int, track: String) -> void:
 			_refuse_upgrade(reason, id, track)
 			return
 		message = "%s raised to %d at %s." % [TRACK_NAMES.get(track, track), realm().track_level(id, track), RealmAdvice.where(config(), id)]
-		SoundPlayer.sfx(&"ui_select")
+		SoundPlayer.sfx(UPGRADE_SOUNDS.get(track, &"ui_select"))
 		_rebuild("track:" + track)
 		_update())
 
@@ -1057,6 +1062,8 @@ func defend_raid() -> void:
 
 ## The defence is over (the later siege scene calls this): the desk settles it and the map refreshes.
 func finish_defence(won: bool, lost: Dictionary) -> void:
+	if won:
+		SoundPlayer.sfx(&"realm_beaten")
 	desk.settle_defence(won, lost, func(_paid = null):
 		desk.refresh(func():
 			message = "The raid is beaten." if won else "The raid was lost."
@@ -1378,6 +1385,10 @@ func _update() -> void:
 	var raid := _raid()
 	_raid_text(raid)
 	if not raid.is_empty():
+		# The raiders' horn, once for each raid this screen sees.
+		if int(raid.get("announced_at", 0)) != _raid_heard:
+			_raid_heard = int(raid.get("announced_at", 0))
+			SoundPlayer.sfx(&"realm_raid")
 		var tip := Tips.take(&"realm_raid")
 		if tip != "":
 			message = tip
