@@ -9,7 +9,7 @@ const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const BASE_RULES: ServerRules = preload("res://data/server_rules.tres")
-const HALL: ThroneRoomLayout = preload("res://data/kingdom/throne_room.tres")
+const HALL: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
 const REALM: RealmConfig = preload("res://data/kingdom/realm_config.tres")
 const DIR := "user://test_realm_party_server"
 
@@ -40,9 +40,8 @@ func _rules() -> StatRules:
 	return CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 
 
-func _hall(room: Gateway.Room, id: String, at: Vector2i) -> void:
+func _stand(room: Gateway.Room, id: String, at: Vector2i) -> void:
 	var r: WorldLink.Remote = room.link.remotes[room.link.player_of(id)]
-	r.place = WorldLink.PLACE_HALL
 	r.pos = at * CombatSim.UNITS_PER_PX
 
 
@@ -57,7 +56,7 @@ func _initialize() -> void:
 	_state.kingdoms.clock = func() -> int: return now[0]
 	var ann := _account("a@x.com", "Ann", _state.ensure_bootstrap(), "Una")
 	var bob := _account("b@x.com", "Bob", _ask({"op": "make_access", "token": ann.token}).token, "Bran")
-	var yard := HALL.map_yard()
+	var yard: Rect2i = HALL.map_yard()
 	var gateway := Gateway.new(_rules(), Vector2i(5000, 6000), _state, Rect2i(), Rect2i(), Rect2i())
 	gateway.siege_yard = Rect2i(100, 100, 50, 50)
 	gateway.map_yard = yard
@@ -83,22 +82,22 @@ func _initialize() -> void:
 			break
 	var ask := "S|%d|0|1|0|0|%d"
 
-	# Refusals: standing in the courtyard, standing off the table, a land too far, a bad number.
+	# Refusals: standing in the yard, standing off the table, a land too far, a bad number.
 	for id in [1, 2]:
-		room.link.remotes[room.link.player_of(str(id))].pos = yard.get_center() * CombatSim.UNITS_PER_PX
+		_stand(room, str(id), Vector2i(-400, 280))
 	room.transport.deliver("1", "ctl", ask % [BattleGame.SIEGE_KIND, land])
-	_check(room.referees.is_empty() and realm.map.attacking < 0, "in the courtyard the table is out of reach and nothing is locked")
-	_hall(room, "1", Vector2i(-400, 280))
+	_check(room.referees.is_empty() and realm.map.attacking < 0, "away from the table nothing is in reach and nothing is locked")
+	_stand(room, "1", Vector2i(-400, 280))
 	room.transport.deliver("1", "ctl", ask % [BattleGame.SIEGE_KIND, land])
 	_check(room.referees.is_empty() and realm.map.attacking < 0, "off the map table is refused")
-	_hall(room, "1", yard.get_center())
-	_hall(room, "2", yard.get_center())
+	_stand(room, "1", yard.get_center())
+	_stand(room, "2", yard.get_center())
 	room.transport.deliver("1", "ctl", ask % [BattleGame.SIEGE_KIND, far])
 	_check(room.referees.is_empty() and realm.map.attacking < 0, "land too far is refused and nothing is locked")
 	room.transport.deliver("1", "ctl", ask % [BattleGame.SIEGE_KIND, 999])
 	_check(room.referees.is_empty() and realm.map.attacking < 0, "a territory that does not exist is refused")
 	room.transport.deliver("1", "ctl", "S|%d|0|1|0|0" % BattleGame.SIEGE_KIND)
-	_check(room.referees.is_empty(), "a request that names no territory is the Marshal's, refused from the hall")
+	_check(room.referees.is_empty(), "a request that names no territory is the Marshal's, refused")
 
 	# The march: both at the table go, the starter first, the attack is locked and the kit says attack.
 	room.transport.deliver("2", "ctl", ask % [BattleGame.SIEGE_KIND, land])
@@ -146,8 +145,8 @@ func _initialize() -> void:
 			next = t
 			break
 	_check(next >= 0, "there is more land to attack")
-	_hall(room, "1", yard.get_center())
-	_hall(room, "2", yard.get_center())
+	_stand(room, "1", yard.get_center())
+	_stand(room, "2", yard.get_center())
 	if next >= 0:
 		room.transport.deliver("1", "ctl", ask % [BattleGame.SIEGE_KIND, next])
 		_check(room.referees.size() == 1 and realm.map.attacking == next, "the next march begins")
@@ -161,8 +160,8 @@ func _initialize() -> void:
 
 		# Abandoned: both leave without a word and the attack ends as lost.
 		# The other member walked away from the table (the room knows a player by what their game reports).
-		_hall(room, "2", yard.get_center() + Vector2i(4000, 4000))
-		_hall(room, "1", yard.get_center())
+		_stand(room, "2", yard.get_center() + Vector2i(4000, 4000))
+		_stand(room, "1", yard.get_center())
 		room.transport.deliver("1", "ctl", ask % [BattleGame.SIEGE_KIND, next])
 		_check(room.referees.size() == 1 and realm.map.attacking == next, "a lone member marches alone: a party of one")
 		room.transport.deliver("1", "ctl", "O")
@@ -173,8 +172,8 @@ func _initialize() -> void:
 	_check(room.link.defence_kit.is_valid(), "the room's host can begin defences")
 	for t in 60:
 		gateway.tick()
-	_hall(room, "1", yard.get_center())
-	_hall(room, "2", yard.get_center())
+	_stand(room, "1", yard.get_center())
+	_stand(room, "2", yard.get_center())
 	room.transport.deliver("1", "ctl", defend)
 	_check(room.referees.is_empty(), "no raid in the air: refused")
 	var raided := false
@@ -188,10 +187,10 @@ func _initialize() -> void:
 	if raided:
 		var tre := realm.treasury
 		realm.army = {"grunt": 6}
-		_hall(room, "2", yard.get_center() + Vector2i(4000, 4000))
+		_stand(room, "2", yard.get_center() + Vector2i(4000, 4000))
 		room.transport.deliver("1", "ctl", "S|%d|0|1|0|0|-1" % BattleGame.SIEGE_KIND)
 		_check(room.referees.is_empty() and int(realm.map.raid.begun_at) < 0, "a request without the 8th field is no defence")
-		_hall(room, "2", yard.get_center())
+		_stand(room, "2", yard.get_center())
 		room.transport.deliver("2", "ctl", defend)
 		_check(room.referees.size() == 1 and room.referees[0].defending and int(realm.map.raid.begun_at) >= 0, "the party rides out and the raid is locked")
 		var guard: SiegeKeeper = room.referees[0]
@@ -231,8 +230,8 @@ func _initialize() -> void:
 		_check(raided, "another raid is announced")
 		if raided:
 			var held_hold := realm.map.hold_of(int(realm.map.raid.territory))
-			_hall(room, "1", yard.get_center())
-			_hall(room, "2", yard.get_center() + Vector2i(4000, 4000))
+			_stand(room, "1", yard.get_center())
+			_stand(room, "2", yard.get_center() + Vector2i(4000, 4000))
 			room.transport.deliver("1", "ctl", defend)
 			_check(room.referees.size() == 1 and int(realm.map.raid.begun_at) >= 0, "a lone member rides out")
 			room.transport.deliver("1", "ctl", "O")

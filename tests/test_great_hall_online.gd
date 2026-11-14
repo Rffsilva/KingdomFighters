@@ -1,16 +1,14 @@
 extends SceneTree
-## Headless test for Online presence in the throne room: players of the same place (courtyard or hall) see each
-## other walk, players of different places do not, going back shows them again, the place field is backward
-## compatible, and the throne room scene keeps the room's link across the scene change. Run with:
-##   godot --headless --path . --script res://tests/test_throne_room_online.gd
+## Headless test for Online presence in the keep's great hall: the hall is part of the courtyard's one ground, so
+## players in the hall and players in the yard see each other, a walker is seen walking, the map table's ground is
+## inside the hall, and the hall's spots (throne, table, roll, map, tree) are the courtyard's own. Run with:
+##   godot --headless --path . --script res://tests/test_great_hall_online.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const Courtyard := preload("res://scripts/game/courtyard.gd")
-const Room := preload("res://scripts/game/throne_room.gd")
-const Screen := preload("res://scripts/game/characters_screen.gd")
-const ROSTER := "user://test_throne_room_online.json"
+const ROOM: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
 
 var _failures: Array[String] = []
 
@@ -129,20 +127,19 @@ func _rules() -> StatRules:
 	return CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 
 
-## A player in the courtyard or in the hall, as the scenes build them.
-func _player(net: Net, name: String, host: bool, hall: bool) -> Player:
+## A player in the courtyard, as the scene builds one.
+func _player(net: Net, name: String, host: bool) -> Player:
 	var p := Player.new()
 	p.name = name
 	p.sheet = _sheet(name)
 	p.transport = Loop.new(net, name)
-	p.sim = Room.make_sim(p.sheet) if hall else Courtyard.make_sim(p.sheet)
+	p.sim = Courtyard.make_sim(p.sheet)
 	if host:
 		p.transport.host()
 		p.link = WorldLink.new(p.transport, true, p.sheet, _rules())
 	else:
 		p.transport.join("ROOM2")
 		p.link = WorldLink.new(p.transport, false, p.sheet, _rules())
-	p.link.set_place(WorldLink.PLACE_HALL if hall else WorldLink.PLACE_COURTYARD)
 	p.world = OnlineWorld.new(p.link, p.sim, CATALOG.presets, BASE)
 	return p
 
@@ -160,17 +157,13 @@ func _sees(a: Player, b: Player) -> bool:
 
 func _run() -> void:
 	var net := Net.new()
-	var hana := _player(net, "Hana", true, true)
-	var gil := _player(net, "Gil", false, true)
-	var ivo := _player(net, "Ivo", false, false)
+	var hana := _player(net, "Hana", true)
+	var gil := _player(net, "Gil", false)
+	var ivo := _player(net, "Ivo", false)
 	var all := [hana, gil, ivo]
 	_run_ticks(net, all, 12)
 	_check(hana.link.remotes.size() == 2 and ivo.link.remotes.size() == 2, "all three are in the room")
-	_check(_sees(hana, gil) and _sees(gil, hana), "two players in the hall see each other")
-	_check(not _sees(hana, ivo) and not _sees(gil, ivo), "the hall does not see the courtyard")
-	_check(not _sees(ivo, hana) and not _sees(ivo, gil), "the courtyard does not see the hall")
-	_check(hana.sim.fighters.size() == 2 and ivo.sim.fighters.size() == 2, "no replica of the other place in either sim")
-	# Gil walks in the hall and Hana sees him move.
+	_check(_sees(hana, gil) and _sees(gil, hana) and _sees(ivo, hana) and _sees(ivo, gil), "everybody sees everybody on the one ground")
 	var before: Vector2i = hana.world.fighter_of(gil.link.my_id).pos
 	for k in 30:
 		net.tick += 1
@@ -179,58 +172,23 @@ func _run() -> void:
 			if p == gil:
 				input.move_dir = 0
 			p.world.step(input)
-	_check(hana.world.fighter_of(gil.link.my_id).pos != before, "a walker in the hall is seen walking")
-	# Gil goes back to the courtyard: Ivo sees him, Hana no longer does.
-	gil.link.set_place(WorldLink.PLACE_COURTYARD)
-	gil.sim = Courtyard.make_sim(gil.sheet)
-	gil.world.set_sim(gil.sim)
-	_run_ticks(net, all, 12)
-	_check(_sees(ivo, gil) and _sees(gil, ivo), "a player back in the courtyard is seen there again")
-	_check(not _sees(hana, gil) and not _sees(gil, hana), "and no longer in the hall")
-	# An old client sends no place: it is the courtyard.
-	hana.link.remotes[ivo.link.my_id].place = WorldLink.PLACE_HALL
-	hana.link._host_gets("Ivo", "inp", "P|0|0|0|0|")
-	_check(hana.link.remotes[ivo.link.my_id].place == WorldLink.PLACE_COURTYARD, "a packet without a place is the courtyard")
-	await _scene()
+	_check(hana.world.fighter_of(gil.link.my_id).pos != before, "a walker is seen walking")
+	# The hall's stations are spots of the courtyard, and the map table's ground is in the hall.
+	CourtyardLayout.force_on = true
+	var ids := []
+	for s in ROOM.spots():
+		ids.append(s.id)
+	CourtyardLayout.force_on = false
+	for want in [&"throne", &"table", &"roll", &"map", &"tree"]:
+		_check(ids.has(want), "the hall's %s is a spot of the courtyard" % want)
+	_check(ROOM.map_yard().intersects(ROOM.great_hall()), "the map table's ground is in the great hall")
+	# An extra field in a state packet is harmless.
+	hana.link._host_gets("Ivo", "inp", "P|0|0|0|0|0:0:0|1")
+	_check(hana.link.remotes.has(ivo.link.my_id), "a state packet with an extra field still parses")
 	if _failures.is_empty():
-		print("test_throne_room_online: all passed")
+		print("test_great_hall_online: all passed")
 		quit(0)
 	else:
 		for f in _failures:
 			printerr("FAIL: ", f)
 		quit(1)
-
-
-## The scene takes the open link in, shows the hall's other players, and gives the same link back.
-func _scene() -> void:
-	var roster := CharacterRoster.new(ROSTER)
-	roster.slots[0] = _sheet("Una")
-	roster.save()
-	Room.roster_path = ROSTER
-	Screen.courtyard_slot = 0
-	var net := Net.new()
-	var host := Loop.new(net, "Una")
-	host.host()
-	var link := WorldLink.new(host, true, roster.slots[0], _rules())
-	var other := _player(net, "Gil", false, true)
-	other.sim.fighters[0].pos = Vector2i(40, 40) * CombatSim.UNITS_PER_PX
-	Room.online = {"link": link, "back": {"code": "ROOM2", "account": true, "kingdom": {"code": "K"}, "slot": 0}}
-	var left: Array[String] = []
-	var room = load("res://scenes/throne_room.tscn").instantiate()
-	room.open_scene = func(path: String): left.append(path)
-	root.add_child(room)
-	await process_frame
-	_check(room.link == link and room.world != null and link.my_place == WorldLink.PLACE_HALL, "the hall takes the courtyard's link")
-	for k in 12:
-		net.tick += 1
-		room._physics_process(1.0 / 60.0)
-		other.world.step(SimInput.new())
-	_check(room.world.fighter_of(other.link.my_id) != null, "the scene shows the other player in the hall")
-	room.leave()
-	_check(left == ["res://scenes/online.tscn"], "leaving goes back to the Online scene")
-	_check(OnlineMode.resume.get("link") == link and not link._over and link.my_place == WorldLink.PLACE_COURTYARD,
-		"the same open link is handed back, in the courtyard")
-	OnlineMode.resume = {}
-	room.queue_free()
-	await process_frame
-	_check(not link._over, "the link survives the scene change")

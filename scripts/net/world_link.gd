@@ -187,20 +187,8 @@ const MAX_GAP := 30
 ## A replica further than this (in sim units, 60 pixels) from where it should
 ## be jumps there; closer, it moves half of the way each tick.
 const SNAP_UNITS := 30000
-## Where a player stands: the courtyard's ground (also what a missing place means). PLACE_HALL (the throne room, a
-## second place until 2026-11-14) is no longer used: the great hall is part of the courtyard's ground.
-## Players only see (and the server only simulates with) those of their own place.
 const CHALLENGE_DECLINED := 0
 const CHALLENGE_GONE := 2
-const PLACE_COURTYARD := 0
-const PLACE_HALL := 1
-
-
-## Whether player `id` is on the same ground as this player (PLACE_*).
-func shares_place(id: int) -> bool:
-	return remotes.has(id) and remotes[id].place == my_place
-
-
 ## Another player, as this side knows them.
 class Remote:
 	extends RefCounted
@@ -226,8 +214,6 @@ class Remote:
 	var entry := ""
 	## Host with a courtyard sim: their reported position is off the sim's.
 	var diverged := false
-	## Which ground they stand on (PLACE_*), from their packets.
-	var place := PLACE_COURTYARD
 
 	func _init(player_id: int, character: CharacterSheet, character_code: String, at: Vector2i, face: int) -> void:
 		id = player_id
@@ -246,8 +232,6 @@ var dedicated := false
 var my_id := -1
 var my_sheet: CharacterSheet
 var my_code := ""
-## Which ground this player stands on (PLACE_*), sent with every state packet.
-var my_place := PLACE_COURTYARD
 ## Everybody else, by player id (the host is 0).
 var remotes := {}
 ## Where a newcomer appears (sim units): set by the host.
@@ -405,9 +389,6 @@ func set_position(pos: Vector2i, facing: int) -> void:
 	_my_facing = facing
 
 
-## This player changed place (PLACE_*; only the courtyard is in use).
-func set_place(place: int) -> void:
-	my_place = place
 
 
 ## The character of this player changed.
@@ -801,7 +782,7 @@ func release_listeners() -> void:
 
 ## "start,x,y,facing,i:i:i": this player's last inputs and where it stands.
 func _state_fields() -> String:
-	return "%d,%d,%d,%d,%s,%d" % [_frame - _history.size(), _my_pos.x, _my_pos.y, _my_facing, _inputs_text(_history), my_place]
+	return "%d,%d,%d,%d,%s" % [_frame - _history.size(), _my_pos.x, _my_pos.y, _my_facing, _inputs_text(_history)]
 
 
 static func _inputs_text(values: Array) -> String:
@@ -984,12 +965,10 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 	elif channel == "inp" and text.begins_with("P|"):
 		var parts := text.split("|")
 		if parts.size() >= 6:
-			# A seventh field is the place (a missing one is the courtyard).
-			r.place = int(parts[6]) if parts.size() >= 7 else PLACE_COURTYARD
-			r.entry = "%d,%s,%s,%s,%s,%s,%d" % [id, parts[1], parts[2], parts[3], parts[4], parts[5], r.place]
+			r.entry = "%d,%s,%s,%s,%s,%s" % [id, parts[1], parts[2], parts[3], parts[4], parts[5]]
 			_ingest(r, int(parts[1]), parts[5], Vector2i(int(parts[2]), int(parts[3])), int(parts[4]))
 			if simulated and r.diverged:
-				r.entry = "%d,%s,%d,%d,%d,%s,%d" % [id, parts[1], r.pos.x, r.pos.y, r.facing, parts[5], r.place]
+				r.entry = "%d,%s,%d,%d,%d,%s" % [id, parts[1], r.pos.x, r.pos.y, r.facing, parts[5]]
 
 
 func _guest_gets(channel: String, text: String) -> void:
@@ -1018,7 +997,6 @@ func _guest_gets(channel: String, text: String) -> void:
 			for entry in text.substr(2).split(";"):
 				var f := entry.split(",")
 				if f.size() >= 6 and remotes.has(int(f[0])):
-					remotes[int(f[0])].place = int(f[6]) if f.size() >= 7 else PLACE_COURTYARD
 					_ingest(remotes[int(f[0])], int(f[1]), f[5], Vector2i(int(f[2]), int(f[3])), int(f[4]))
 		return
 	var parts := text.split("|", true, 5)
@@ -1368,14 +1346,12 @@ func _ids_of(text: String) -> Array[int]:
 
 
 ## Host: whether player `id` stands in `area` (pixels).
-func _stands_in(id: int, area: Rect2i, place := PLACE_COURTYARD) -> bool:
+func _stands_in(id: int, area: Rect2i) -> bool:
 	var at := _my_pos
 	if id != 0:
-		if not remotes.has(id) or remotes[id].place != place:
+		if not remotes.has(id):
 			return false
 		at = remotes[id].pos
-	elif my_place != place:
-		return false
 	return area.has_point(at / CombatSim.UNITS_PER_PX)
 
 
