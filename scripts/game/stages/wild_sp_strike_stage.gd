@@ -13,15 +13,22 @@ const SEEK_PX := 170.0
 const BODY_HEIGHT := 44.0
 ## The heel's drop height, the flip's radius, the column's height, the serpent's height (px).
 const HEEL_DROP := 120.0
-const FLIP_R := 66.0
-const COLUMN_H := 120.0
-const SERPENT_H := 150.0
+const FLIP_R := 92.0
+const COLUMN_H := 160.0
+const SERPENT_H := 175.0
+const SERPENT_W := 38.0
+const SERPENT_SWAY := 40.0
 ## The cone: length, half width (px) and its flames.
 const CONE_LEN := 190.0
 const CONE_HALF := 70.0
 const CONE_FLAMES := 6
 ## Shape size (px).
 const SHAPE := 40.0
+## The heel's leg thickness and the flip's trail width and foot size, the dragon's body and head scale (px).
+const LEG_W := 28.0
+const FLIP_TRAIL := 30.0
+const FLIP_FOOT := 38.0
+const DRAGON_SCALE := 1.6
 ## The tiger knuckle: its fist (times SHAPE) lands this far below the strike point and this far short of it (px),
 ## beside the prey and clear of its health bar.
 const TIGER_FIST := 0.6
@@ -113,7 +120,12 @@ func draw_air(run: Dictionary, al: float) -> void:
 	match mode(run):
 		&"heel":
 			var drop := HEEL_DROP * (1.0 - ease_in(w)) if s < 0 else 0.0
-			emblem(&"foot", spot - Vector2(0, BODY_HEIGHT * 0.3 + drop), SHAPE * 1.0, colors, al * (1.0 if s < 0 else life), dir)
+			var heel := spot - Vector2(0, BODY_HEIGHT * 0.3 + drop)
+			var hal := al * (1.0 if s < 0 else life)
+			drop_shadow(spot, BODY_HEIGHT * 0.3 + drop, SHAPE * 1.3, hal * 0.8)
+			# A whole leg chopping down: the thigh from high above, the shin, the boot at the end.
+			solid_blade(heel - Vector2(side * 14.0, HEEL_DROP * 0.9), heel, LEG_W, colors[0], hal)
+			emblem(&"foot", heel, SHAPE * 1.3, colors, hal, dir, 0.0, false)
 		&"knee":
 			var from := chest(feet)
 			var k := ease_out(w) if s < 0 else 1.0
@@ -142,27 +154,30 @@ func draw_air(run: Dictionary, al: float) -> void:
 			var span := w if s < 0 else 1.0
 			var c0 := chest(feet) + Vector2(-side * 10.0, 0)
 			blade_arc(c0, FLIP_R, -PI * 0.15 if side > 0 else PI * 1.15, -PI * 0.15 - PI * 0.95 * span if side > 0 else PI * 1.15 + PI * 0.95 * span,
-				18.0, colors[0], 0.9 * al * life, 0.6)
+				FLIP_TRAIL, colors[0], 0.95 * al * life, 0.6)
 			var ang := (-PI * 0.15 - PI * 0.95 * span) if side > 0 else (PI * 1.15 + PI * 0.95 * span)
-			emblem(&"foot", c0 + Vector2.from_angle(ang) * FLIP_R, 24.0, colors, al * life, Vector2.from_angle(ang + PI * 0.5 * side))
+			var foot_p := c0 + Vector2.from_angle(ang) * FLIP_R
+			drop_shadow(Vector2(foot_p.x, feet.y), maxf(feet.y - foot_p.y, 1.0), FLIP_FOOT * 1.4, al * life * 0.8)
+			solid_blade(c0 + Vector2.from_angle(ang) * FLIP_R * 0.45, foot_p, FLIP_FOOT * 0.6, colors[0], al * life)
+			emblem(&"foot", foot_p, FLIP_FOOT, colors, al * life, Vector2.from_angle(ang + PI * 0.5 * side), 0.0, false)
 		&"dragon":
 			var rise := ease_out(w) if s < 0 else 1.0
 			var base := feet + dir * 20.0
 			for n in 3:
 				var hgt := COLUMN_H * rise * (0.25 + 0.25 * n)
-				emblem(&"bolt", base - Vector2(0, hgt), 30.0 - 4.0 * n, colors, al * life * (1.0 - 0.2 * n), dir)
-			emblem(&"fist", base - Vector2(0, COLUMN_H * rise * 0.25 + 10.0), 26.0, colors, al * life, dir)
-			beast_head(&"dragon", base - Vector2(side * 10.0, COLUMN_H * rise * 0.95 + 36.0), 34.0, side, 0.5 * rise,
+				emblem(&"bolt", base - Vector2(0, hgt), (30.0 - 4.0 * n) * DRAGON_SCALE, colors, al * life * (1.0 - 0.2 * n), dir)
+			emblem(&"fist", base - Vector2(0, COLUMN_H * rise * 0.25 + 10.0), 26.0 * DRAGON_SCALE, colors, al * life, dir)
+			beast_head(&"dragon", base - Vector2(side * 10.0, COLUMN_H * rise * 0.95 + 36.0), 34.0 * DRAGON_SCALE, side, 0.5 * rise,
 				Color(colors[0].lightened(0.15), al * life), colors[1], al * life, -PI * 0.35 * side)
 		&"serpent":
 			var rise2 := ease_out(w) if s < 0 else 1.0
 			var pts := PackedVector2Array()
-			for n in 13:
-				var u := float(n) / 12.0 * rise2
-				pts.append(feet + dir * 10.0 + Vector2(sin(u * 9.0 + tick() * 0.2) * 22.0 * u, -SERPENT_H * u))
-			cast(feet + dir * 10.0, 10.0, SERPENT_H * rise2, al * life)
-			chain_blades(pts, 22.0, colors[0], al * life, true)
-			beast_head(&"dragon", pts[pts.size() - 1] + Vector2(0, -18.0), 28.0, side, 0.5 * rise2, Color(colors[0].lightened(0.1), al * life), colors[1], al * life, -PI * 0.5 * side)
+			var root := feet + dir * 10.0
+			for n in 21:
+				var u := float(n) / 20.0 * rise2
+				pts.append(root + Vector2(sin(u * 7.0 + tick() * 0.1) * SERPENT_SWAY * u, -SERPENT_H * u))
+			drop_shadow(root, 4.0, SERPENT_W * 2.0, al * life * 0.8)
+			StageCreatures.serpent(self, pts, SERPENT_W, &"dragon", colors[0], al * life)
 		&"bash":
 			var k4 := ease_out(w) if s < 0 else 1.0
 			emblem(&"shield", chest(feet).lerp(at, k4) , SHAPE * 1.0, colors, al * life, dir)
