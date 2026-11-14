@@ -1553,15 +1553,38 @@ ICE = "#c8f4ff"
 
 
 def cutpurse_helm():
-    m = swap(shadowweave_cowl(), {SHADOW: CUT, SHADOW_DARK: CUT_DARK, FROST: CUT_LIGHT})
-    rx, ry = H.skull_radius(hz(-4), 2.2)
-    m += box((0, ry - 0.4, hz(-4.5)), (rx * 1.5, 3.0, 6.0), CUT_DARK, top_scale=(1.0, 0.9))
+    """No hood up: a cloth scarf over nose and mouth, the hood bunched down
+    round the neck and shoulders, the hair showing."""
+    rx, ry = H.skull_radius(hz(-6), 1.5)
+    m = column([(hz(-10.0), rx - 0.4, ry - 0.4, 0, -0.4), (hz(-7.0), rx + 0.2, ry + 0.2, 0, -0.4),
+                (hz(-3.0), rx, ry, 0, -0.4)], 10, CUT_DARK)
+    # The hood lying down: a thick roll round the neck, folds, a tail on the back.
+    m += column([(NECK_Z - 3.5, 14.8, 10.8, 0, -0.8), (NECK_Z - 0.5, 15.6, 11.4, 0, -0.8),
+                 (NECK_Z + 2.2, 12.6, 9.6, 0, -0.8)], 10, CUT)
+    for k in range(7):
+        a = math.radians(-150 + k * 50)
+        m += sphere((14.8 * math.sin(a), -0.8 + 10.8 * math.cos(a), NECK_Z - 1.0), (3.6, 3.2, 2.6), 4, 2,
+                    CUT_LIGHT if k % 2 else CUT).jitter(0.4, k)
+    m += cone((0, -9.5, NECK_Z + 1.0), (0, -12.5, NECK_Z - 11.0), 6.0, 4, CUT, squash=0.4).jitter(0.3, 2)
+    # The scarf's knot and a loose end.
+    m += sphere((-7.5, ry - 1.0, hz(-6.5)), 2.2, 4, 2, CUT_DARK)
+    m += tube([(-7.5, ry - 1.0, hz(-7)), (-9.5, ry - 3.0, hz(-12)), (-8.5, ry - 4.0, hz(-17))], [1.6, 1.4, 0.3], 4, CUT_DARK)
     return m
 
 
 def cutpurse_chest():
     m = swap(leather_jerkin(), {LEATHER: CUT, LEATHER_DARK: CUT_DARK, LEATHER_LIGHT: CUT_LIGHT})
+    # A diagonal bandolier of small knives (left shoulder to right hip) and a coin pouch.
+    pts = [front(54, 1.9, -8.0), front(46, 2.2, -2.0), front(38, 2.2, 4.0), front(HIP_Z + 4, 2.1, 9.0)]
+    m += tube(pts, [1.3] * 4, 4, LEATHER_DARK, squash=0.5)
+    for k in range(5):
+        t = (k + 0.5) / 5.0
+        x = -8.0 + 17.0 * t
+        z = 53.0 - (53.0 - HIP_Z - 4) * t
+        f = front(z, 3.0, x)
+        m += cone((f[0], f[1], f[2] + 2.2), (f[0] + 0.4, f[1], f[2] - 2.6), 0.9, 3, CUT_LIGHT, squash=0.4)
     m += box((-9.0, 7.4, HIP_Z - 1.0), (3.4, 2.6, 4.0), LEATHER_DARK)
+    m += sphere((-9.0, 7.6, HIP_Z + 1.4), (1.6, 1.2, 0.8), 4, 2, "#c9a23a")
     m += back_sheaths(CUT_DARK, crossed=False)
     return m
 
@@ -1667,7 +1690,7 @@ TIER1_ACCENTS = {
     "novice": ("#dc7a24", "#f4e8c4", 2.2, 3.2),         # saffron, cream
     "scribe": ("#2c4c94", "#d8b048", 2.6, 3.0),         # ink blue, gold
     "grove_tender": ("#c43e56", "#f0e8d0", 2.4, 3.0),   # berry red, cream
-    "cutpurse": ("#b02c40", "#a4a4ae", 3.6, 1.2),       # crimson scarf, steel
+    "cutpurse": ("#b02c40", "#a4a4ae", 2.4, -5.0),       # crimson scarf, steel
 }
 
 
@@ -1727,7 +1750,7 @@ for _name in TIER1_ACCENTS:
         accent_set(SETS, _name, globals())
 
 # Helms that leave the hair showing (circlets, headbands); the rest cover it.
-_OPEN = ["novice", "ascended", "scribe", "grove_tender", "worldroot"]
+_OPEN = ["novice", "ascended", "scribe", "grove_tender", "worldroot", "cutpurse"]
 HIDE_HAIR = ["%s_helm" % name for name in TIER_SETS if name not in _OPEN]
 
 DYES = {
