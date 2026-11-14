@@ -7,15 +7,21 @@ extends "res://scripts/game/stages/wild_parts.gd"
 ## the ring. Floor marks under the body, the rest over it.
 
 const LOOK := &"wild_sp_burst"
-const AFTER_TICKS := 30
+const AFTER_TICKS := 60
 ## The least reach (px) when a Skill has no area, and the pieces on the ring.
 const MIN_REACH := 90.0
 const PIECES := 8
 ## Ticks the burst takes to reach the edge and fade.
 const RUN_TICKS := 14
-const FADE_TICKS := 16
+const FADE_TICKS := 40
 ## Bolts of the palm and their jaggedness width.
 const BOLTS := 6
+## The pieces are this much bigger; the ring's width (px); the cry's extra rings; the sweep's leg thickness (px).
+const PIECE_BOOST := 1.7
+const RING_W := 9.0
+const CRY_RINGS := 3
+const LEG_W := 26.0
+const LEG_LIFT := 22.0
 
 
 func after_ticks() -> int:
@@ -52,15 +58,32 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 		return
 	var u := ease_out(_u(run))
 	var fade := _fade(run)
-	floor_ring(feet, reach * u, Color(colors[0], al * fade), 5.0 * fade + 1.0)
+	floor_ring(feet, reach * u, Color(colors[0], al * fade), RING_W * fade + 2.0)
+	floor_ring(feet, reach * u * 0.94, Color(colors[1], 0.8 * al * fade), 3.0)
 	wash(feet, reach * u, Color(colors[0], 0.3 * al * fade))
 	if mode(run) == &"palm":
 		for k in count(BOLTS):
 			var ang := TAU * (k + 0.3 * noise(k, 2)) / BOLTS
 			bolt(feet, ground(feet, Vector2.from_angle(ang) * reach * u), Color(colors[1], al * fade), 3.5, int(run.seed) + k + tick() / 2)
+	elif mode(run) == &"cry":
+		for k in range(1, CRY_RINGS + 1):
+			var uk := clampf(u - 0.18 * k, 0.0, 1.0)
+			if uk > 0.0:
+				floor_ring(feet, reach * uk, Color(colors[0], al * fade * (1.0 - 0.2 * k)), RING_W * 0.6)
+				floor_wave(feet, reach * uk, 8.0, 5.0, colors[1], al * fade * 0.7)
 	elif mode(run) == &"sweep":
-		var a0 := tick() * 0.0 + float(s) * 0.45
-		floor_wave(feet, reach * 0.85, 9.0, 4.0, colors[1], al * fade)
+		floor_wave(feet, reach * 0.85, 12.0, 6.0, colors[1], al * fade)
+		# A leg runs round the ring: a thick lit limb from the hip out to a boot, its dust behind it.
+		var ang := float(s) * 0.5 + float(int(run.seed))
+		var out := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
+		var hip := feet - Vector2(0, LEG_LIFT * 1.6)
+		var boot := ground(feet, Vector2.from_angle(ang) * reach * 0.85 * minf(u * 2.0, 1.0)) - Vector2(0, LEG_LIFT)
+		drop_shadow(boot + Vector2(0, LEG_LIFT), LEG_LIFT, LEG_W * 1.2, al * fade * 0.8)
+		solid_blade(hip, boot, LEG_W, colors[0], al * fade)
+		foot_shape(boot, LEG_W * 1.6, out, colors[1], al * fade)
+		for d in 4:
+			var da := ang - 0.35 * (d + 1)
+			solid_ball(ground(feet, Vector2.from_angle(da) * reach * 0.85) - Vector2(0, 6.0), 9.0 * (1.0 - 0.18 * d), style().dirt, 0.7 * al * fade, false)
 	elif mode(run) in [&"wings", &"gravy"]:
 		for k in count(PIECES):
 			var ang2 := TAU * (k + noise(k, 3) * 0.5) / PIECES
@@ -122,21 +145,21 @@ func _piece(run: Dictionary, pos: Vector2, ang: float, u: float, fade: float, al
 	var m := mode(run)
 	var out := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE).normalized()
 	var lift := 20.0 + 10.0 * sin(PI * u)
-	drop_shadow(pos, lift, 14.0, al * fade * 0.8)
+	drop_shadow(pos, lift, 14.0 * PIECE_BOOST, al * fade * 0.8)
 	var spin := tick() * 0.3 + ang
 	match m:
 		&"cry":
-			emblem(&"rings", pos - Vector2(0, lift), 20.0, colors, al * fade, out, 0.0, false)
+			emblem(&"rings", pos - Vector2(0, lift), 20.0 * PIECE_BOOST, colors, al * fade, out, 0.0, false)
 		&"palm":
-			emblem(&"bolt", pos - Vector2(0, lift * 0.6), 16.0, colors, al * fade, out, 0.0, false)
+			emblem(&"bolt", pos - Vector2(0, lift * 0.6), 16.0 * PIECE_BOOST, colors, al * fade, out, 0.0, false)
 		&"chi":
-			emblem(&"leaf", pos - Vector2(0, lift + 12.0 * u), 12.0, colors, al * fade, out, spin, false)
+			emblem(&"leaf", pos - Vector2(0, lift + 12.0 * u), 12.0 * PIECE_BOOST, colors, al * fade, out, spin, false)
 		&"wings":
-			emblem(&"leaf", pos - Vector2(0, lift * 0.5), 12.0, [style().dirt, colors[1]], al * fade, out, spin, false)
+			emblem(&"leaf", pos - Vector2(0, lift * 0.5), 12.0 * PIECE_BOOST, [style().dirt, colors[1]], al * fade, out, spin, false)
 		&"gale":
-			emblem(&"leaf", pos - Vector2(0, lift), 14.0, colors, al * fade, out, spin, false)
+			emblem(&"leaf", pos - Vector2(0, lift), 14.0 * PIECE_BOOST, colors, al * fade, out, spin, false)
 		&"gravy":
-			emblem(&"glob", pos - Vector2(0, lift + 10.0 * sin(PI * u)), 12.0, [Color(0.78, 0.64, 0.2), colors[1]], al * fade, Vector2.RIGHT, 0.0, false)
+			emblem(&"glob", pos - Vector2(0, lift + 10.0 * sin(PI * u)), 12.0 * PIECE_BOOST, [Color(0.78, 0.64, 0.2), colors[1]], al * fade, Vector2.RIGHT, 0.0, false)
 		&"sweep":
 			if int(round(ang * 10.0)) % 2 == 0:
-				emblem(&"swirl", pos - Vector2(0, 10.0), 14.0, colors, al * fade * 0.8, out, spin, false)
+				emblem(&"swirl", pos - Vector2(0, 10.0), 14.0 * PIECE_BOOST, colors, al * fade * 0.8, out, spin, false)
