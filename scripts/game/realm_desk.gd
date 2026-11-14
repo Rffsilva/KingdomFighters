@@ -256,6 +256,11 @@ func _load() -> AccountChest:
 	return AccountStore.load_saved(account_path)
 
 
+## The clock the realm is settled by (the map's countdowns read it).
+func now_seconds() -> int:
+	return _now()
+
+
 func _now() -> int:
 	return int(clock.call())
 
