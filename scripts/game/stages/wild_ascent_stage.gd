@@ -9,13 +9,13 @@ extends "res://scripts/game/stages/wild_parts.gd"
 const LOOK := &"wild_ascent"
 const AFTER_TICKS := 100
 ## The dragon's coil: radius (px), height, turns, the body's width, the head's size a unit.
-const COIL_R := 54.0
+const COIL_R := 66.0
 const COIL_H := 190.0
 const COIL_TURNS := 1.6
-const DRAGON_W := 26.0
+const DRAGON_W := 40.0
 ## How much of the coil the body shows behind the head (share of the climb), and for how many ticks the whole serpent drifts up after the strike.
 const DRAGON_BODY := 1.0
-const DRIFT_FADE := 40.0
+const DRIFT_FADE := 80.0
 const COIL_W := 18.0
 const COIL_STEPS := 28
 const DRAGON_HEAD := 40.0
@@ -48,7 +48,11 @@ const CYCLONE_BLADE_DEPTH := 6.0
 const CYCLONE_DEBRIS := 6
 const CYCLONE_ROCK := 7.0
 ## The bird: the blades' length (px), their height over the feet, feathers dropped along the way.
-const BLADE := 96.0
+const BLADE := 128.0
+## The wings: how many sweep the disc, their width (share of the reach), and the ticks the ring lingers after the kick.
+const WINGS := 4
+const WING_W := 0.42
+const BIRD_LINGER := 14
 const BLADE_HEIGHT := 34.0
 const DROPPED := 10
 
@@ -138,7 +142,7 @@ func _dragon_head(run: Dictionary, feet: Vector2, al: float) -> void:
 	var colors: Array = run.colors
 	var a: ActionData = run.action
 	var g := grand(run)
-	var drift := float(since_end(run)) * 2.0
+	var drift := float(since_end(run)) * 0.8
 	var lead := _lead(run) if int(run.ended) < 0 else 1.0
 	var head := _coil_pt(feet, run, lead) - Vector2(0, drift)
 	var s := 1.0 if screen_dir(int(run.facing)).x >= 0.0 else -1.0
@@ -295,21 +299,24 @@ func _bird(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 		var u := startup_share(run)
 		solid_loop(feet, BLADE * g * u, BLADE * g * u * ArenaView.Y_SCALE, 0.0, 4.0, Color(colors[0], 0.7), al)
 		return
-	if since >= a.active:
+	var late := since - a.active
+	if late >= BIRD_LINGER:
 		return
+	al *= 1.0 - clampf(float(late) / BIRD_LINGER, 0.0, 1.0) if late > 0 else 1.0
 	var spin := tick() * 0.7
 	# The disc the blades sweep, flat at the waist: its back half behind the body, its front before it.
 	solid_loop(c, BLADE * g, BLADE * g * ArenaView.Y_SCALE, 0.0, 7.0, colors[0], al, RING_PART_NEAR if front else RING_PART_FAR)
-	for b in 2:
-		var ang := spin + PI * b
+	for b in WINGS:
+		var ang := spin + TAU * b / WINGS
 		if (sin(ang) >= 0.0) != front:
 			continue
 		var dir := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
 		var side := Vector2(-sin(ang), cos(ang) * ArenaView.Y_SCALE)
 		# A wing: a long feather blade with a lit spine and a smear behind it.
 		var tip := c + dir * BLADE * g
-		solid_blade(c, tip, 44.0 * g, colors[0], al)
-		solid_blade(c, tip, 8.0, colors[1], al)
+		solid_blade(c, tip, BLADE * WING_W * g, colors[0], al)
+		solid_blade(c, tip, 10.0, colors[1], al)
+		solid_blade(c + dir * BLADE * g * 0.5, tip + dir * 14.0, BLADE * WING_W * 0.5 * g, colors[1], al * 0.9)
 		blade_arc(c, BLADE * g, ang - 0.9, ang, 8.0, Color(colors[0], 0.5), al, ArenaView.Y_SCALE, 6)
 
 
