@@ -194,7 +194,7 @@ func _fill(focus_slot: int) -> void:
 	_header.show_character(sheet, account.gold)
 	var cost := price()
 	var short := account.gold < cost
-	_line("Pick what you want and pay. What you get is up to the dice: one of your own kind, for your level. It goes to your Armory.")
+	_line("The dice pick a piece of your kind and level.")
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 14)

@@ -34,7 +34,6 @@ var room: TrainingRoom
 
 var _panel: Control
 var _tabs: TabContainer
-var _hint: Label
 var _controls: SettingsPage
 var _info: CharacterPage
 var _resume: Button
@@ -66,8 +65,6 @@ func open() -> void:
 	_controls.refresh()
 	_info.show_fighters(room.sim, [room.sim.fighters[0]] as Array[FighterState])
 	_resume.text = UiTheme.keyed("Resume", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_START))
-	_hint.text = "Gamepad: %s / %s switch tabs, %s closes." % [Gamepads.button_name(JOY_BUTTON_LEFT_SHOULDER),
-		Gamepads.button_name(JOY_BUTTON_RIGHT_SHOULDER), Gamepads.button_name(JOY_BUTTON_B)]
 	_focus_tab()
 
 
@@ -165,9 +162,6 @@ func _build() -> void:
 	title.add_theme_font_size_override("font_size", 26)
 	column.add_child(title)
 
-	_hint = Label.new()
-	_hint.add_theme_font_size_override("font_size", 14)
-	column.add_child(_hint)
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	# Gamepads switch tabs with LB / RB, so focus stays in the pages.
