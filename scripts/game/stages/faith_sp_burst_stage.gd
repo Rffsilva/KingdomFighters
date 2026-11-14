@@ -43,6 +43,8 @@ const WALL_HEIGHT := 70.0
 const SWORD_FLAMES := 6
 const SHADOW_SIZE := 0.9
 const CROSS_TURN := 0.03
+## How much lighter the rays' cross is than the faith gold.
+const CROSS_BRIGHT := 0.3
 ## The floor chains: reach, fan (radians), links, link size.
 const CHAIN_REACH := 110.0
 const CHAIN_FAN := 0.5
@@ -196,7 +198,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		shadow(c + Vector2(0, -2), 14.0 * life, a * 0.8)
 	match form:
 		&"rays":
-			cross(at, s * 1.3, colors, a, tick() * CROSS_TURN)
+			cross(at, s * 1.3, [Color(colors[0]).lightened(CROSS_BRIGHT), Color(colors[1]).lightened(CROSS_BRIGHT)], a, tick() * CROSS_TURN)
 		&"sun":
 			sun(at, s * 0.5, 12, 1.8, colors, a, tick() * 0.04)
 		&"heart":

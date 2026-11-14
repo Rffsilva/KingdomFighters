@@ -23,6 +23,9 @@ const BACK_DIM := 0.65
 const FEATHER_FAN := 0.22
 const VERSE_TICKS := 0.012
 const SPOKES_ALPHA := 0.9
+## The halos' forecast in the startup: how many gather round the caster and how strong they show.
+const FORECAST_HALOS := 3
+const FORECAST_ALPHA := 0.8
 
 ## Per Special: form.
 const VARIANTS := {
@@ -83,6 +86,16 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	var form := _form(run)
 	var c := feet_of(run)
 	var k := 0
+	if form == &"halos" and projs(run).is_empty() and not ended(run) and since_peak(run) < 0:
+		var g := gather(run)
+		for n in FORECAST_HALOS:
+			var ang := tick() * 0.06 + TAU * n / FORECAST_HALOS
+			var foot := c + Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE) * _radius(run) * g
+			var at := foot - Vector2(0, FLY_HEIGHT)
+			var a := al * g * FORECAST_ALPHA
+			light_pool(foot, HALO_SIZE * 0.9, colors[0], a * 0.7)
+			solid_ball(at, 10.0 * g, Color(colors[1], 1.0), a)
+			halo(at - Vector2(0, 6.0), HALO_SIZE * g, colors, a, 0.45, 8.0)
 	for p in projs(run):
 		var ps: ProjectileState = p
 		var foot := to_screen(ps.pos)

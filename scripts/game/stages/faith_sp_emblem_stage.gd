@@ -44,6 +44,8 @@ const SHIELD_FRONT := 44.0
 const SHIELD_FLOAT := 8.0
 const SHADOW_SIZE := 0.9
 const CROSS_TURN := 0.03
+## How much lighter the Heal cross is than the faith gold, so it reads bright on the dim floor.
+const CROSS_BRIGHT := 0.3
 const PLATE_HEIGHT := 60.0
 
 ## Per Special: emblem.
@@ -135,7 +137,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		&"plates":
 			_plates(c, colors, a)
 		&"cross":
-			cross(at, s * 1.4, colors, a, tick() * CROSS_TURN)
+			cross(at, s * 1.4, [Color(colors[0]).lightened(CROSS_BRIGHT), Color(colors[1]).lightened(CROSS_BRIGHT)], a, tick() * CROSS_TURN)
 		&"drops":
 			_drops(at, s, colors, a, int(run.seed))
 		&"sun":

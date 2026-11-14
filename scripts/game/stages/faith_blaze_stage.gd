@@ -17,9 +17,9 @@ const RING_FLAME_W := 36.0
 const LEAP := 0.35
 const LEAP_TICKS := 8
 ## Inferno: the column's radius, height and its flames; the field's flames.
-const COLUMN_RADIUS := 30.0
-const COLUMN_HEIGHT := 230.0
-const COLUMN_FLAMES := 6
+const COLUMN_RADIUS := 44.0
+const COLUMN_HEIGHT := 260.0
+const COLUMN_FLAMES := 8
 const FIELD_FLAMES := 14
 ## The field's flames stand on the outer share of the reach, so the fighters stay in view.
 const FIELD_INNER := 0.72
