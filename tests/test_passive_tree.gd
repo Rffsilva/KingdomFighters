@@ -34,6 +34,7 @@ func _initialize() -> void:
 	_test_warlord()
 	_test_artisan()
 	_test_cart_and_dues()
+	_test_quick_study()
 	_test_server()
 	if _failures.is_empty():
 		print("test_passive_tree: all passed")
@@ -253,6 +254,13 @@ func _ask(op: Dictionary) -> Dictionary:
 	var got := [{}]
 	_state.handle(op, func(a: Dictionary): got[0] = a)
 	return got[0]
+
+
+func _test_quick_study() -> void:
+	var per := PassiveEffects.CONFIG.per_rank(&"survivor_quest")
+	var r := {"survivor_quest": 2}
+	_check(PassiveEffects.quick_study(r, per * 2 - 1) and not PassiveEffects.quick_study(r, per * 2), "Quick study: seed under the percent counts")
+	_check(not PassiveEffects.quick_study({}, 0), "no rank, no extra count")
 
 
 func _test_server() -> void:

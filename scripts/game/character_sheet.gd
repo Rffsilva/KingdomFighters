@@ -557,14 +557,21 @@ func bump_quest(key: String) -> void:
 	note_quest(key, int(quest_flags.get(key, 0)) + 1)
 
 
+## What `amount` XP becomes when paid to this character with the Training yard's `bonus_tenths`. gain_xp pays exactly this,
+## and every place that shows XP before it is paid (end screens, the XP bar, reward lines) shows this, so they cannot drift.
+func xp_with_bonus(amount: int, rules: StatRules, bonus_tenths := 0) -> int:
+	if bonus_tenths > 0 and level < rules.max_level:
+		return amount + amount * bonus_tenths / 1000
+	return amount
+
+
 ## Adds experience: levels rise as it fills (the level-up pages are shown for
 ## them later), and it is dropped at the highest level. Returns the levels
 ## gained.
 ## `bonus_tenths` is the Training yard's tenths of a percent more, for a character under the highest level.
 func gain_xp(amount: int, rules: StatRules, config: XpConfig, bonus_tenths := 0) -> int:
 	var before := level
-	if bonus_tenths > 0 and level < rules.max_level:
-		amount += amount * bonus_tenths / 1000
+	amount = xp_with_bonus(amount, rules, bonus_tenths)
 	picked_level = picked()
 	renown_owed += XpRules.spill(config, level, xp, amount, rules.max_level) * KINGDOM.xp_renown_percent / 100
 	var result := XpRules.add_xp(config, level, xp, amount, rules.max_level)

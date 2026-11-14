@@ -189,6 +189,17 @@ func _test_xp_and_progress() -> void:
 	cap.gain_xp(5000, rules, xp, 100)
 	cap_plain.gain_xp(5000, rules, xp)
 	_check(cap.renown_owed == cap_plain.renown_owed, "no bonus Renown past level 30 either")
+	# What a run's end screen shows is what is paid, with the yard at level 3 (one helper, CharacterSheet.xp_with_bonus).
+	var tenths := CastleEffects.yard_perk_at({"training_yard": 3}, &"training_yard", load("res://data/kingdom/castle_config.tres"))
+	_check(tenths == 50, "the Training yard at level 3 is +5%%: %d" % tenths)
+	var shown := CharacterSheet.new()
+	var paid := CharacterSheet.new()
+	var preview := shown.xp_with_bonus(1000, rules, tenths)
+	paid.gain_xp(1000, rules, xp, tenths)
+	var plain_sheet := CharacterSheet.new()
+	plain_sheet.gain_xp(preview, rules, xp)
+	_check(preview == 1050 and [paid.level, paid.xp] == [plain_sheet.level, plain_sheet.xp], "the preview equals the payment with the yard at level 3")
+	_check(top.xp_with_bonus(1000, rules, tenths) == 1000, "no preview bonus at level 30")
 	# Carried parts: 5% of 1 point is nothing, twenty of them make one.
 	var flags := {}
 	var total := 0

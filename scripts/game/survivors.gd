@@ -52,6 +52,8 @@ var touch: TouchControls
 var outcome := ""
 var levels_gained := 0
 var xp_banked := 0
+## The same XP as the character is paid (with the Training yard), for what the end screens show.
+var xp_paid := 0
 var loot_text := ""
 var open_scene := func(path: String): get_tree().change_scene_to_file(path)
 var _seed := 1
@@ -135,6 +137,7 @@ func start_run() -> void:
 	outcome = ""
 	levels_gained = 0
 	xp_banked = 0
+	xp_paid = 0
 	loot_text = ""
 	_end_ticks = 0
 	_seed = int(kept.seed) if not kept.is_empty() else randi()
@@ -555,11 +558,12 @@ func finish(result: String) -> void:
 		chest_xp = XpRules.chest_xp(XP_CONFIG, run.top_level, run.top_level, character.level, 1) * RUN_CONFIG.xp_percent / 100
 	account.gold += PassiveEffects.more(KingdomDues.my_ranks(account), &"survivor_coins", sim.gold)
 	AccountStore.save(account, account_path)
+	xp_paid = character.xp_with_bonus(xp_banked + chest_xp, rules, KingdomDues.xp_tenths(account))
 	levels_gained = character.gain_xp(xp_banked + chest_xp, rules, XP_CONFIG, KingdomDues.xp_tenths(account))
 	xp_banked += chest_xp
 	character.bump_quest("survivors_runs")
 	# Quick study: a run may count for more on the Skill quests, decided by the run's seed.
-	if _seed % 100 < PassiveEffects.percent(KingdomDues.my_ranks(account), &"survivor_quest"):
+	if PassiveEffects.quick_study(KingdomDues.my_ranks(account), _seed):
 		character.bump_quest("survivors_runs")
 	view.super_tally.save_into(character)
 	character.note_quest("survivors_best_seconds", run.tick / CombatSim.TICKS_PER_SECOND)
@@ -576,9 +580,9 @@ func finish(result: String) -> void:
 	_banner_ticks = 0
 	# The loot summary waits in the courtyard (RunLoot); the run's end screen only says the numbers.
 	if loot != null:
-		RunLoot.push("Survivor mode", loot, result_of, xp_banked, levels_gained, _summary_note(result), _lesson())
+		RunLoot.push("Survivor mode", loot, result_of, xp_paid, levels_gained, _summary_note(result), _lesson())
 	else:
-		RunLoot.push_none("Survivor mode", sim.gold, xp_banked, levels_gained, _summary_note(result), _lesson())
+		RunLoot.push_none("Survivor mode", sim.gold, xp_paid, levels_gained, _summary_note(result), _lesson())
 
 
 ## The one lesson of the run for the summary (RunCoach), "" with Hints off.
@@ -714,7 +718,7 @@ func _draw_overlay() -> void:
 	var lines: Array[String] = [
 		{"won": "You survived", "fell": "You fell", "left": "You left the field"}[outcome],
 		"Time %s   Kills %d   Bosses %d   Run level %d" % [clock, run.kills, run.bosses_killed, run.run_level],
-		"Experience +%d%s   Gold +%d" % [xp_banked, "   Level up! Visit the Trainer" if levels_gained > 0 else "", sim.gold],
+		"Experience +%d%s   Gold +%d" % [xp_paid, "   Level up! Visit the Trainer" if levels_gained > 0 else "", sim.gold],
 	]
 	if run.tick < _chest_ticks() and outcome != "won":
 		lines.append("Survive %d minutes to bring loot home" % (_chest_ticks() / 3600))

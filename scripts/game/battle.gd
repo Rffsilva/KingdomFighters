@@ -163,6 +163,8 @@ var kingdom_code := ""
 var paid := {}
 var levels_gained := 0
 var xp_banked := 0
+## The same XP as the character is paid (with the Training yard), for what the end screens show.
+var xp_paid := 0
 var loot: ChestLoot
 var open_scene := func(path: String): get_tree().change_scene_to_file(path)
 var _seed := 1
@@ -263,6 +265,7 @@ func start_siege() -> void:
 	paid = {}
 	levels_gained = 0
 	xp_banked = 0
+	xp_paid = 0
 	loot = null
 	_end_ticks = 0
 	_kill_xp = 0
@@ -734,6 +737,7 @@ func finish(retreat: bool) -> void:
 			_seed + _me * 7919, 0, true, character.fighter_stats(), 1, &"", 0, [], account.unique_misses)
 		_chest_result = account.receive(loot, CHEST_CONFIG)
 		xp_banked += XpRules.chest_xp(XP_CONFIG, run.enemy_level, battle.chest_depth_of(threat), character.level, 1)
+	xp_paid = character.xp_with_bonus(xp_banked, rules, KingdomDues.xp_tenths(account))
 	if not (online != null and server_pays):
 		levels_gained = character.gain_xp(xp_banked, rules, XP_CONFIG, KingdomDues.xp_tenths(account))
 	view.super_tally.save_into(character)
@@ -821,9 +825,9 @@ func _settle_tick() -> void:
 	var note := summary_note()
 	var lesson := view.coach.lesson() if ViewSettings.hints_enabled() else ""
 	if loot != null:
-		RunLoot.push("The siege", loot, _chest_result, xp_banked, levels_gained, note, lesson)
+		RunLoot.push("The siege", loot, _chest_result, xp_paid, levels_gained, note, lesson)
 	else:
-		RunLoot.push_none("The siege", 0, xp_banked, levels_gained, note, lesson)
+		RunLoot.push_none("The siege", 0, xp_paid, levels_gained, note, lesson)
 
 
 ## The lines under the loot summary: how it ended, the spoils and Renown, the soldiers lost, the repair bill.
@@ -1106,7 +1110,7 @@ func _draw_end(screen: Vector2) -> void:
 			"fell": "The attack failed: the land is held" if attack else ("The raid broke through" if outpost else ("The gate fell" if _saved_result.reason == "gate" else "You fell")),
 			"left": "You gave up the siege"}[outcome],
 		"Time %02d:%02d   Kills %d   Gate %d / %d" % [seconds / 60, seconds % 60, run.kills, _saved_result.gate_left, _saved_result.gate_max],
-		"Experience +%d%s" % [xp_banked, "   Level up! Visit the Trainer" if levels_gained > 0 else ""],
+		"Experience +%d%s" % [xp_paid, "   Level up! Visit the Trainer" if levels_gained > 0 else ""],
 	]
 	if _summary_pushed:
 		lines.append("Press %s to leave" % bindings.use_names())

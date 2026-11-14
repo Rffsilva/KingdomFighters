@@ -81,6 +81,8 @@ var banked := 0
 ## The XP already added to the character, the levels it gave, and what the
 ## chest gave (for the end screen).
 var xp_banked := 0
+## The same XP as the character is paid (with the Training yard), summed per payment, for what the end screens show.
+var xp_paid := 0
 ## Online through the game server: it follows the party's game and pays the
 ## kills' XP, the gold and the chest into the account itself (DungeonReferee),
 ## so this scene saves nothing and asks the server to open the chest.
@@ -315,7 +317,7 @@ func _tick() -> void:
 		_keep_solo_run()
 	minimap.explore(_player_tile())
 	xp_bar.show_sheet(character, CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new(), XP_CONFIG,
-			maxi(runner.xp_of(me) - xp_banked, 0))
+			character.xp_with_bonus(maxi(runner.xp_of(me) - xp_banked, 0), CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new(), KingdomDues.xp_tenths(account)))
 	_read_events(runner.events)
 	view.center_on(sim.fighters[_followed()].pos, CAMERA_FOLLOW)
 	if message_ticks > 0:
@@ -624,6 +626,7 @@ func _bank_xp() -> int:
 	if server_pays:
 		# The server pays what this game reports (kills here, the chest's on its request).
 		xp_banked = maxi(xp_banked, runner.xp_of(me))
+		xp_paid = character.xp_with_bonus(xp_banked, CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new(), KingdomDues.xp_tenths(account))
 		_report_to_server()
 		return 0
 	var fresh := runner.xp_of(me) - xp_banked
@@ -631,6 +634,7 @@ func _bank_xp() -> int:
 		return 0
 	xp_banked += fresh
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+	xp_paid += character.xp_with_bonus(fresh, rules, KingdomDues.xp_tenths(account))
 	var levels := character.gain_xp(fresh, rules, XP_CONFIG, KingdomDues.xp_tenths(account))
 	levels_gained += levels
 	if levels > 0:
@@ -658,7 +662,7 @@ func _go_up() -> bool:
 		_bank_xp()
 		if not _summary_queued and outcome != "cleared":
 			_summary_queued = true
-			RunLoot.push_none(_source_name(), 0, xp_banked, levels_gained, _summary_note(), _lesson())
+			RunLoot.push_none(_source_name(), 0, xp_paid, levels_gained, _summary_note(), _lesson())
 	if run != null and run.online != null:
 		_go_up_online()
 		return true
@@ -779,7 +783,7 @@ func _draw_overlay() -> void:
 	elif outcome != "":
 		var text := "Gold kept: %d" % banked if outcome == "cleared" else "Gold lost: %d" % sim.gold
 		_bubble(Vector2(640, 380), text, STYLE.grace)
-		var xp := "Experience: +%d" % xp_banked
+		var xp := "Experience: +%d" % xp_paid
 		if levels_gained > 0:
 			xp += "   Level up! Visit the Trainer"
 		_bubble(Vector2(640, 424), xp, STYLE.grace_pale)

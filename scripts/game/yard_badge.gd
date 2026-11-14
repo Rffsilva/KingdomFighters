@@ -11,7 +11,7 @@ const ICONS := {
 	&"forge": "res://art/icons/menu/stop_blacksmith.png",
 	&"vault": "res://art/icons/menu/stop_kingdom_bank.png",
 	&"training_yard": "res://art/icons/menu/stop_trainer.png",
-	&"school_of_arms": "res://art/icons/menu/stop_armory.png",
+	&"school_of_arms": "res://art/icons/menu/stop_school_of_arms.png",
 	&"library": "res://art/icons/menu/info.png",
 	&"dice_table": "res://art/icons/loot/jewel_chance.png",
 }

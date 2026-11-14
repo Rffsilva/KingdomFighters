@@ -13,6 +13,12 @@ static func percent(ranks: Dictionary, id: StringName, config: PassiveTreeConfig
 	return clampi(int(ranks.get(str(id), 0)), 0, PassiveTreeConfig.MAX_RANK) * config.per_rank(id)
 
 
+## Quick study: whether the run with `seed_value` counts one more on the Skill quests, decided by the Kingdom's ranks
+## (the server's Online, sent with the run's reward; the device's solo).
+static func quick_study(ranks: Dictionary, seed_value: int) -> bool:
+	return posmod(seed_value, 100) < percent(ranks, &"survivor_quest")
+
+
 ## `base` raised by the passive: base x (100 + percent) / 100.
 static func more(ranks: Dictionary, id: StringName, base: int) -> int:
 	return base * (100 + percent(ranks, id)) / 100

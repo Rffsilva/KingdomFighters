@@ -105,6 +105,8 @@ var loot_total := ChestLoot.new()
 var result_total := {"stored": [], "sold": [], "gold": 0}
 var levels_gained := 0
 var xp_banked := 0
+## The same XP as the character is paid (with the Training yard), for what the end screens show.
+var xp_paid := 0
 ## Camps, landmarks and the gates seen so far (the minimap shows them), by key.
 var seen := {}
 var _beacon := false
@@ -287,7 +289,7 @@ func _physics_process(_delta: float) -> void:
 		if _fall_ticks == 0 and online == null:
 			_stand_up()
 	xp_bar.show_sheet(character, CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new(), XP_CONFIG,
-		maxi(runner.xp - xp_banked, 0))
+		character.xp_with_bonus(maxi(runner.xp - xp_banked, 0), CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new(), KingdomDues.xp_tenths(account)))
 	if map.arena and map.region.god != null:
 		view.zoom = lerpf(view.zoom, god_zoom(), CAMERA_FOLLOW)
 	view.center_on(camera_focus(), CAMERA_FOLLOW)
@@ -915,6 +917,7 @@ func finish(result: String, go_home := true) -> void:
 	touch.release_all()
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	xp_banked = runner.xp
+	xp_paid = character.xp_with_bonus(xp_banked, rules, KingdomDues.xp_tenths(account))
 	# A party shares the coins on the floor.
 	var gold := sim.gold / maxi(online.present().size(), 1) if online != null else sim.gold
 	if online != null and server_pays:
@@ -937,9 +940,9 @@ func finish(result: String, go_home := true) -> void:
 	if not (online != null and server_pays) and (not runner.chests_opened.is_empty() or gold > 0 or xp_banked > 0):
 		var lesson := view.coach.lesson() if ViewSettings.hints_enabled() else ""
 		if runner.chests_opened.is_empty():
-			RunLoot.push_none("The Open World", gold, xp_banked, levels_gained, note, lesson)
+			RunLoot.push_none("The Open World", gold, xp_paid, levels_gained, note, lesson)
 		else:
-			RunLoot.push("The Open World", loot_total, result_total, xp_banked, levels_gained, note, lesson)
+			RunLoot.push("The Open World", loot_total, result_total, xp_paid, levels_gained, note, lesson)
 	if online != null:
 		if go_home:
 			_go_up_online()

@@ -41,3 +41,4 @@ Design: [docs/design/castle-management.md](../../../docs/design/castle-managemen
 - A new page on the castle table changes the page count `test_castle_table_orders` checks.
 - A passive must change an odds table or a price, not add a random call that shifts later rolls.
 - The art budget is nearly full: courtyard looks are drawn procedurally in the courtyard's painter, icons are glyphs.
+- A stop's growth that stands behind its figure goes in its own prop at the footprint's back edge (_draw_growth_back), so the figure and table draw over it; tall roofs near another stop can overlap it (check the Marshal above the School of arms).
