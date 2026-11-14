@@ -26,6 +26,8 @@ var seed_value := 1
 var threat := 1
 ## "defend" or "attack" (the kit's `mode`; a kit with none is a defence, as every kit sent before attacks was).
 var mode: StringName = BattleRunner.MODE_DEFEND
+## A territory's defence (the kit's `outpost`, see outpost_of); empty for the castle's.
+var outpost := {}
 ## Seat -> the fighter slot of its player, -1 for a seat nobody sits in.
 var slot_of: Array[int] = [-1, -1, -1]
 ## Seat -> whether the player is still in the siege.
@@ -45,6 +47,9 @@ func _init(siege_seed: int, siege_threat: int, race: StringName, sheets: Array, 
 	battle = config if config != null else BATTLE
 	seed_value = siege_seed
 	threat = clampi(siege_threat, 1, battle.max_threat)
+	var raw_outpost: Variant = kit.get("outpost", null)
+	if raw_outpost is Dictionary and not raw_outpost.is_empty():
+		threat = clampi(int(raw_outpost.get("threat", threat)), 1, battle.max_threat)
 	sim = CombatSim.new(BattleRunner.sim_config(CONFIG, battle), seed_value)
 	sim.cache_stats = true
 	var players: Array[int] = []
@@ -58,7 +63,12 @@ func _init(siege_seed: int, siege_threat: int, race: StringName, sheets: Array, 
 			seated[seat] = true
 	mode = mode_of(kit)
 	var defender := defender_of(kit) if mode == BattleRunner.MODE_ATTACK else {}
-	runner = BattleRunner.new(battle, sim, seed_value, threat, kit_army(kit), players, race, castle_of(kit, names), mode, defender)
+	outpost = outpost_of(kit, names) if mode == BattleRunner.MODE_DEFEND else {}
+	var castle_names := names.duplicate()
+	if outpost.has("governor_name"):
+		castle_names.append(str(outpost.governor_name))
+	runner = BattleRunner.new(battle, sim, seed_value, threat, kit_army(kit), players, race, castle_of(kit, castle_names), mode, defender,
+		outpost)
 	threat = runner.threat
 
 
@@ -98,6 +108,30 @@ static func defender_of(kit: Dictionary) -> Dictionary:
 			mix[str(kind)] = int(soldiers[kind])
 		out["soldiers"] = mix
 	return out
+
+
+## The outpost kit for the runner from a kit's `outpost` ({territory, threat, race, level, soldiers, fort, garrison,
+## governor: a sworn fighter's code or ""}): the numbers as sent and the governor built as an AI leader (unless a player
+## of this siege is that fighter). Empty when the kit has none: the castle's defence.
+static func outpost_of(kit: Dictionary, player_names: Array[String] = []) -> Dictionary:
+	var raw: Variant = kit.get("outpost", null)
+	if not raw is Dictionary or raw.is_empty():
+		return {}
+	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+	var governor: Array = []
+	var governor_name := ""
+	var code := str(raw.get("governor", ""))
+	if code != "":
+		var sheet := CharacterSheet.from_code(code, rules)
+		if sheet != null:
+			governor_name = sheet.name
+		if sheet != null and not sheet.name in player_names:
+			var stats := WorldGame.stats_of(sheet)
+			stats.ai = SWORN_AI
+			governor.append(stats)
+	return {"governor_name": governor_name, "territory": int(raw.get("territory", -1)), "threat": int(raw.get("threat", 1)), "race": str(raw.get("race", "")),
+		"level": int(raw.get("level", 0)), "soldiers": int(raw.get("soldiers", 0)), "fort": int(raw.get("fort", 0)),
+		"garrison": int(raw.get("garrison", 0)), "governor_stats": governor}
 
 
 static func kit_army(kit: Dictionary) -> Dictionary:
