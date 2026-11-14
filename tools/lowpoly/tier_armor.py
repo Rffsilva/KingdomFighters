@@ -194,30 +194,53 @@ STARCLOTH = "#e4e8f4"
 MOON = "#fff4c8"
 
 
-def _floppy_hat(color, band, extra=None):
-    rx, ry = H.skull_radius(hz(2.0), 2.4)
-    m = column([(hz(1.0), rx + 8.0, ry + 8.0, 0, -0.4), (hz(2.2), rx + 5.5, ry + 5.5, 0, -0.4),
-                (hz(3.0), rx, ry, 0, -0.4)], 10, color)
-    m += helm_shell(2.4, hz(2.0), color)
-    m += ring_band(hz(3.0), hz(4.8), rx - 0.4, ry - 0.4, band, n=10, cy=-0.4)
-    # The cone, slumped over to one side.
-    path = [(0, -0.6, hz(4)), (0.5, -1.5, hz(10)), (3.0, -3.0, hz(15)), (8.0, -5.0, hz(16)), (12.0, -6.0, hz(12))]
-    m += tube(path, [rx - 0.5, 6.4, 4.0, 2.2, 0.0], 8, color)
+def _collar(color, z0, z1, r0, r1, back_only=True, rows=3, cols=8, trim=None):
+    """A tall stand-up collar behind and beside the neck (open at the front)."""
+    rws = []
+    for i in range(rows + 1):
+        t = i / rows
+        z = z0 + (z1 - z0) * t
+        rx, ry = r0[0] + (r1[0] - r0[0]) * t, r0[1] + (r1[1] - r0[1]) * t
+        row = []
+        for j in range(cols + 1):
+            a = math.radians(70 + 220 * j / cols)
+            row.append((rx * math.sin(a), ry * math.cos(a) - 1.0, z + (1.8 if (i == rows and j % 2) else 0.0)))
+        rws.append(row)
+    m = sheet(rws, color, seed=3, jitter=0.2)
+    if trim:
+        m += tube(rws[-1], [0.6] * (cols + 1), 3, trim)
     return m
 
 
 def apprentice_helm():
-    m = _floppy_hat(APP_GREY, ROPE_TAN)
-    m += box(on_skull(30, hz(8), 3.2), (4.0, 1.0, 3.6), APP_PATCH).rot("z", -30, about=on_skull(30, hz(8), 3.2))
+    """A student's cap: a small soft cap, no brim, a short tip drooping back."""
+    rx, ry = H.skull_radius(hz(2.0), 2.4)
+    m = helm_shell(2.2, hz(1.0), APP_GREY)
+    m += ring_band(hz(1.0), hz(2.4), rx - 0.2, ry - 0.2, APP_GREY_DARK, n=10, cy=-0.4)
+    top = SKULL_TOP + 1.5
+    m += tube([(0, 0.0, top - 2.0), (1.5, 0.0, top + 3.5), (6.0, -1.0, top + 3.5), (10.5, -2.0, top - 4.0)],
+              [4.6, 3.4, 2.4, 0.0], 6, APP_GREY)
+    m += sphere((10.5, -2.0, top - 4.5), 1.6, 4, 2, APP_PATCH)
+    m += box(on_skull(35, hz(6), 2.6), (3.6, 1.0, 3.2), APP_PATCH).rot("z", -35, about=on_skull(35, hz(6), 2.6))
     return m
 
 
 def apprentice_chest():
-    m = swap(arcane_robe(), {VIOLET: APP_GREY, VIOLET_DARK: ROPE_TAN, VIOLET_LIGHT: APP_GREY_LIGHT,
-                             GOLD: APP_GREY_DARK, CRYSTAL: None})
+    m = torso(APP_GREY, pad=1.2)
+    m += skirt(HIP_Z + 4, 15.0, (12.6, 8.8), (15.2, 11.4), APP_GREY, points=0)
+    m += torso_band(HIP_Z + 2.0, HIP_Z + 4.5, 1.9, ROPE_TAN)       # the rope belt
+    m += tube([front(HIP_Z + 3.3, 2.6, 4.0), (5.0, 12.0, HIP_Z - 3.0), (4.4, 12.4, HIP_Z - 9.0)], [0.7] * 3, 4, ROPE_TAN)
+    m += column([(SHOULDER_Z + 0.5, 11.5, 7.8, 0, -1.4), (SHOULDER_Z + 3.0, 9.2, 6.6, 0, -1.8)], 8, APP_GREY_LIGHT)
     m += box(front(40, 1.6, -5), (4.6, 1.0, 4.0), APP_PATCH).rot("y", 8, about=front(40, 1.6, -5))
-    m += box((6.0, 13.2, 16.0), (4.0, 1.0, 3.6), APP_PATCH_2)
+    # A satchel on the back and a rolled scroll tied across it.
+    m += box(back(30, 3.4, 3.0), (11.0, 4.0, 9.0), LEATHER, top_scale=(0.9, 0.8))
+    m += box(back(34.5, 3.4, 3.0), (11.6, 4.4, 2.6), LEATHER_DARK)
+    m += tube([back(37, 1.8, -9.0), back(HIP_Z + 5, 3.8, 9.0)], [1.0] * 2, 4, LEATHER_DARK)
+    m += tube([back(40, 4.2, -8.0), back(HIP_Z + 11, 4.2, 9.0)], [2.2, 2.2], 6, PARCH)
+    for p in (back(40, 4.2, -8.0), back(HIP_Z + 11, 4.2, 9.0)):
+        m += sphere(p, 2.4, 5, 2, ROPE_TAN)
     return m
+
 
 
 def apprentice_gloves():
@@ -229,59 +252,118 @@ def apprentice_pants(frame):
 
 
 def archmage_helm():
-    m = swap(wizard_hat(), {VIOLET: MIDNIGHT, CRYSTAL: (RUNE_GLOW, True)})
-    # Gold stars up the cone and a glowing rune band round the brim.
-    for k, (dy, z) in enumerate(((1.0, hz(13)), (-1.0, hz(18)), (-5.0, hz(22)))):
-        m += sun((2.0 + k, 5.0 + dy - k * 2.2, z), 1.6, GOLD, rays=4)
+    """A tall pointed hat, grander than tier 2: a wide brim, a bent tip, a jewelled band."""
     rx, ry = H.skull_radius(hz(2.0), 2.4)
-    for p in around(hz(1.4), rx + 7.4, ry + 7.4, 12, cy=-0.4):
-        m += box(p, (1.4, 1.4, 0.6), RUNE_GLOW, glow=True)
+    m = column([(hz(0.4), rx + 11.5, ry + 11.5, 0, -0.4), (hz(1.8), rx + 8.0, ry + 8.0, 0, -0.4),
+                (hz(3.0), rx, ry, 0, -0.4)], 12, MIDNIGHT)
+    m += ring_band(hz(-0.1), hz(0.7), rx + 11.6, ry + 11.6, GOLD, n=12, cy=-0.4)
+    m += helm_shell(2.4, hz(2.0), MIDNIGHT)
+    m += ring_band(hz(3.0), hz(5.6), rx - 0.2, ry - 0.2, GOLD, n=12, cy=-0.4)
+    for p in around(hz(4.3), rx + 0.4, ry + 0.4, 6, cy=-0.4)[::1]:
+        m += sphere(p, (1.1, 1.1, 1.0), 4, 2, RUNE_GLOW, glow=True)
+    path = [(0, -0.6, hz(4)), (0, -1.0, hz(13)), (0, -2.0, hz(22)), (0, -5.0, hz(30)), (0, -11.0, hz(33.5)),
+            (0, -16.0, hz(31))]
+    m += tube(path, [rx - 0.5, 7.2, 5.0, 3.0, 1.8, 0.0], 8, MIDNIGHT)
+    m += ring_band(hz(11), hz(12.2), 6.9, 6.0, GOLD, n=8, cy=-1.4)
+    for k, (dy, z) in enumerate(((0.8, hz(15)), (-0.6, hz(20)), (-2.6, hz(25)))):
+        m += sun((1.5, 5.0 + dy - k * 0.8, z), 1.5, GOLD, rays=4)
+    m += sphere((0, -16.0, hz(30.6)), 1.3, 4, 2, RUNE_GLOW, glow=True)
     return m
 
 
 def archmage_chest():
-    m = swap(arcane_robe(), {VIOLET: MIDNIGHT, VIOLET_DARK: MIDNIGHT_DARK, VIOLET_LIGHT: MIDNIGHT_LIGHT,
-                             CRYSTAL: (RUNE_GLOW, True)})
+    m = torso(MIDNIGHT, pad=1.3)
+    m += skirt(HIP_Z + 4, 11.0, (12.8, 9.0), (16.0, 12.0), MIDNIGHT)
+    m += skirt(11.8, 11.0, (16.1, 12.1), (16.2, 12.2), GOLD)
+    m += torso_band(HIP_Z + 2.5, HIP_Z + 5.0, 1.9, MIDNIGHT_DARK)
+    for side in (-1, 1):
+        m += tube([front(50, 1.5, side * 2.8), front(40, 1.7, side * 3.4), (side * 4.5, 12.4, HIP_Z),
+                   (side * 6.5, 15.0, 13.0)], [0.9] * 4, 4, GOLD)
+    # The shoulder mantle with a gold hem, and a tall stand-up collar.
+    m += skirt(SHOULDER_Z + 2.5, SHOULDER_Z - 6.5, (14.6, 10.0), (19.8, 13.6), MIDNIGHT_LIGHT, n=14)
+    m += skirt(SHOULDER_Z - 5.8, SHOULDER_Z - 6.5, (19.6, 13.5), (19.9, 13.7), GOLD, n=14)
+    m += _collar(MIDNIGHT_DARK, SHOULDER_Z + 1.0, SHOULDER_Z + 11.0, (10.8, 7.6), (13.6, 9.6), trim=GOLD)
     for side in (-1, 1):
         m += pauldron(side, MIDNIGHT_LIGHT, 0.8, GOLD, layers=2)
-    # Two bands of runes floating round the robe.
-    for z, r, n in ((38.0, 16.5, 14), (20.0, 19.0, 16)):
-        for k, p in enumerate(around(z, r, r * 0.74, n, phase=0.2)):
-            m += box(p, (1.6, 1.6, 1.0 + (k % 2) * 0.8), RUNE_GLOW, glow=True)
     m += sun(front(45, 2.0), 2.4, GOLD, rays=4)
+    m += sun(back(38, 1.8), 5.0, GOLD, rays=5)
+    # Three small crystals orbiting the shoulders.
+    for p in ((-22.0, 3.0, 56.0), (23.0, -3.0, 61.0), (-6.0, -17.0, 66.0)):
+        m += lit(sphere(p, (1.5, 1.5, 2.6), 4, 2, RUNE_GLOW))
     return m
 
 
 def archmage_gloves():
     m = swap(spellweave_gloves(), {VIOLET: MIDNIGHT, VIOLET_LIGHT: MIDNIGHT_LIGHT, CRYSTAL: (RUNE_GLOW, True)})
-    for p in around(-11.5, 6.4, 6.4, 6):
-        m += box(p, (1.2, 1.2, 1.2), RUNE_GLOW, glow=True)
     return m
+
 
 
 def archmage_pants(frame):
     return swap(arcane_leggings(frame), {VIOLET: MIDNIGHT, VIOLET_DARK: MIDNIGHT_DARK})
 
 
+NIGHT_CAPE = "#161838"
+
+
 def starweaver_helm():
-    """A tall straight hat of deep cosmic violet with a wide gold-rimmed brim,
-    a gold armillary ring round the cone and a crescent moon at its tip."""
-    rx, ry = H.skull_radius(hz(2.0), 2.4)
-    m = column([(hz(0.4), rx + 10.5, ry + 10.5, 0, -0.4), (hz(1.4), rx + 7.5, ry + 7.5, 0, -0.4),
-                (hz(2.6), rx, ry, 0, -0.4)], 12, COSMOS)
-    m += ring_band(hz(-0.1), hz(0.6), rx + 10.6, ry + 10.6, GOLD, n=12, cy=-0.4)
-    m += helm_shell(2.4, hz(2.0), COSMOS)
-    m += ring_band(hz(2.6), hz(5.2), rx - 0.2, ry - 0.2, STARCLOTH, n=12, cy=-0.4)
-    m += sphere((0, ry - 0.2, hz(3.9)), (1.6, 1.0, 1.6), 4, 2, STAR, glow=True)
-    path = [(0, -0.6, hz(4)), (0, -1.0, hz(12)), (0, -1.8, hz(19)), (0, -2.6, hz(26))]
-    m += tube(path, [rx - 0.5, 6.4, 3.4, 0.0], 10, COSMOS)
-    # The armillary ring, tilted round the cone, with three stars on it.
-    ring_m = loop(9.0, GOLD, n=16, thick=0.7)
-    ring_m += dots([(9.0 * math.cos(a), 9.0 * math.sin(a), 0) for a in (0.3, 2.4, 4.4)], 1.1, STAR)
-    m += ring_m.rot("x", 18).rot("y", -14).move(0, -1.2, hz(11))
-    m += crescent(4.6, MOON, thick=1.8).rot("z", 20).move(0, -2.8, hz(29.5))
-    m += dots(around(hz(1.5), rx + 8.6, ry + 8.6, 9, phase=0.35, cy=-0.4), 0.7, STAR)
+    """An open-faced cowl with a tall collar and a floating astrolabe: crossed thin rings behind
+    and above the head, one bright star above the brow."""
+    rx, ry = H.skull_radius(hz(2.0), 2.6)
+    cowl = helm_shell(2.6, hz(-3.0), COSMOS_DARK, n=12)
+    m = _cut_front(cowl, hz(-3.5), hz(6.0), 38)
+    m += _collar(COSMOS_DARK, hz(-4.0), hz(5.0), (rx + 3.0, ry + 3.0), (rx + 6.5, ry + 5.0), rows=3, cols=10, trim=GOLD)
+    for side in (-1, 1):
+        m += tube([on_skull(side * 40, hz(6.5), 3.0), on_skull(side * 14, hz(7.8), 3.2)], [1.2, 1.2], 4, GOLD)
+    # The astrolabe: three thin crossed rings floating behind the head, with stars on them.
+    cz = hz(8.0)
+    rings = Mesh()
+    for tilt, turn, r in ((90, 0, 21.0), (90, 65, 21.0), (66, 0, 15.0)):
+        rg = loop(r, GOLD, n=18, thick=0.8, glow=True)
+        rg += dots([(r * math.cos(a), r * math.sin(a), 0) for a in (0.6, 2.7, 4.5)], 1.0, STAR)
+        rings += rg.rot("x", tilt).rot("z", turn)
+    m += rings.move(0, -12.0, cz + 4)
+    # The bright star above the brow.
+    m += lit(sun((0, ry + 0.8, hz(7.2)), 4.2, STAR, rays=4))
+    m += sphere((0, ry + 1.6, hz(7.2)), 1.5, 4, 2, "#ffffff", glow=True)
     return m
+
+
+def starweaver_chest():
+    m = torso(STARCLOTH, pad=1.1)
+    m += skirt(HIP_Z + 4, 11.0, (12.7, 8.9), (15.4, 11.4), STARCLOTH)
+    m += _open_coat(COSMOS, 1.9, 9.0, (17.6, 13.6), 26)
+    for side in (-1, 1):
+        edge = [on_torso(side * 27, z, 2.0) for z in (SHOULDER_Z - 4, 44, 38, HIP_Z + 4)]
+        edge += [(side * 7.6, 13.4, 18.0), (side * 9.0, 15.6, 9.5)]
+        m += tube(edge, [0.8] * len(edge), 4, GOLD)
+    m += torso_band(HIP_Z + 2.5, HIP_Z + 4.5, 2.2, COSMOS_DARK)
+    m += box(front(HIP_Z + 3.5, 2.6), (3.0, 1.0, 3.0), GOLD)
+    m += lit(sun(front(47, 2.2), 2.6, STAR, rays=4)).move(0, 0.4, 0)
+    # The long near-black indigo cape, strewn with stars, a glowing hem line.
+    rows, bottom, spread = 7, 6.0, 1.3
+    m += cape(NIGHT_CAPE, bottom=bottom, spread=spread, rows=rows, back=1.4, seed=12)
+    rnd = np.random.default_rng(5)
+    stars = []
+    for _ in range(22):
+        t, u = rnd.uniform(0.08, 0.92), rnd.uniform(0.08, 0.92)
+        z = SHOULDER_Z + 1.5 + (bottom - SHOULDER_Z - 1.5) * t
+        a = math.radians(95 + 170 * u)
+        rx, ry = 13.5 + 5.5 * t * spread + 1.2, 8.8 + 4.0 * t * 1.4 + 1.2 + 1.2
+        stars.append((rx * math.sin(a), ry * math.cos(a) - 0.5, z))
+    m += dots(stars, 0.85, STAR)
+    hem = []
+    for j in range(15):
+        a = math.radians(95 + 170 * j / 14)
+        rx, ry = 13.5 + 5.5 * spread + 2.3, 8.8 + 4.0 * 1.4 + 2.3
+        hem.append((rx * math.sin(a), ry * math.cos(a) - 0.5, bottom + 1.8))
+    m += lit(tube(hem, [0.7] * 15, 4, "#a8b8ff"))
+    for side in (-1, 1):
+        m += pauldron(side, COSMOS_LIGHT, 0.85, COSMOS, layers=2)
+        m += crescent(5.6, GOLD, thick=1.6, glow=False).rot("z", 90).move(side * (SHOULDER_X + 1.5), 0.4,
+                                                                            SHOULDER_Z + 1.5)
+    return m
+
 
 
 def _open_coat(color, pad, bottom, r_bottom, half_angle):
@@ -289,49 +371,6 @@ def _open_coat(color, pad, bottom, r_bottom, half_angle):
     m = torso(color, pad=pad, n=16)
     m += skirt(HIP_Z + 4, bottom, (12.8 + pad - 1.2, 9.0 + pad - 1.2), r_bottom, color, n=16)
     return _cut_front(m, bottom - 1, SHOULDER_Z - 4, half_angle)
-
-
-def starweaver_chest():
-    # A night-sky cape down to the heels, strewn with stars.
-    m = cape(COSMOS, bottom=9.0, spread=1.25, rows=7, back=1.2, seed=12)
-    rnd = np.random.default_rng(5)
-    stars = []
-    for _ in range(16):
-        t, u = rnd.uniform(0.1, 0.95), rnd.uniform(0.1, 0.9)
-        z = SHOULDER_Z + 1.5 + (6.0 - SHOULDER_Z - 1.5) * t
-        a = math.radians(95 + 170 * u)
-        rx, ry = 13.5 + 5.5 * t * 1.25 + 0.7, 8.8 + 4.0 * t * 1.2 + 1.2 + 0.7
-        stars.append((rx * math.sin(a), ry * math.cos(a) - 0.5, z))
-    m += dots(stars, 0.7, STAR)
-    m += torso(STARCLOTH, pad=1.1)
-    m += skirt(HIP_Z + 4, 11.0, (12.7, 8.9), (15.4, 11.4), STARCLOTH)
-    m += _open_coat(COSMOS, 1.9, 9.0, (17.6, 13.6), 26)
-    # Gold trim down both edges of the opening, and a silver sash.
-    for side in (-1, 1):
-        edge = [on_torso(side * 27, z, 2.0) for z in (SHOULDER_Z - 4, 44, 38, HIP_Z + 4)]
-        edge += [(side * 7.6, 13.4, 18.0), (side * 9.0, 15.6, 9.5)]
-        m += tube(edge, [0.8] * len(edge), 4, GOLD)
-    m += torso_band(HIP_Z + 2.5, HIP_Z + 4.5, 2.2, COSMOS_DARK)
-    m += box(front(HIP_Z + 3.5, 2.6), (3.0, 1.0, 3.0), GOLD)
-    # A glowing star clasp and stars down the silver robe.
-    m += sun(front(47, 2.2), 2.6, STAR, rays=4).move(0, 0.4, 0)
-    m.glow[-1:] = True
-    m += dots([front(41, 1.6), front(36, 1.4), (0, 12.0, 20.0), (0, 13.4, 14.0)], 0.7, STAR)
-    # Constellations on the coat's sides and back.
-    for pts in (((40, 46), (52, 41), (46, 35), (60, 31)), ((-130, 44), (-150, 38), (-170, 42), (-160, 33)),
-                ((150, 24), (165, 18), (140, 15))):
-        ps = [on_torso(a, z, 2.4) if z > HIP_Z + 4 else
-              (14.6 * math.sin(math.radians(a)), 11.0 * math.cos(math.radians(a)), z) for a, z in pts]
-        m += dots(ps, 0.75, STAR)
-        for p, q in zip(ps, ps[1:]):
-            m += tube([p, q], [0.25, 0.25], 3, COSMOS_LIGHT)
-    # Crescent moons over the shoulders.
-    for side in (-1, 1):
-        m += pauldron(side, COSMOS_LIGHT, 0.85, COSMOS, layers=2)
-        m += crescent(5.6, GOLD, thick=1.6, glow=False).rot("z", 90).move(side * (SHOULDER_X + 1.5), 0.4,
-                                                                            SHOULDER_Z + 1.5)
-    m += dots(around(9.6, 17.2, 13.2, 14, phase=0.2), 0.7, STAR)
-    return m
 
 
 def starweaver_gloves():
@@ -343,6 +382,7 @@ def starweaver_gloves():
     m += forearm(STARCLOTH, (4.6, 4.2))
     m += fist(STARCLOTH, 0.4)
     m += sphere((0, 4.6, -19.5), (1.3, 0.9, 1.3), 4, 2, STAR, glow=True)
+    m += dots([(3.4, 3.4, -16.0), (-3.4, 3.4, -17.5), (0, -4.8, -15.5)], 0.9, STAR)
     return m
 
 
@@ -1659,7 +1699,7 @@ TIER_SETS = ["apprentice", "archmage", "starweaver", "acolyte", "hierophant", "s
 # richest. name: (accent, trim, helm band pad, helm band height).
 TIER1_ACCENTS = {
     "tribesman": ("#3a7ab0", "#ece0c4", 2.6, 4.0),      # woad blue, bone studs
-    "apprentice": ("#7a50c8", "#e0b858", 4.0, 1.6),     # violet, gold stitches
+    "apprentice": ("#7a50c8", "#e0b858", 2.6, 2.4),     # violet, gold stitches
     "acolyte": ("#e0a41e", "#a8502e", 3.8, -3.0),       # sun gold, terracotta
     "poacher": ("#b8502e", "#dcd0a4", 3.2, 1.4),        # rust red, cream
     "squire": ("#2f62b0", "#d4aa48", 3.6, 3.0),         # heraldic blue, brass
