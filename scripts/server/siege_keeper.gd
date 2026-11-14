@@ -21,6 +21,9 @@ var threat := 1
 var begun_at := 0
 var kingdom := ""
 var settled := false
+## An attack on a territory of the realm map (docs/design/realm.md, Friends in an attack), -1 for a defence: settled by
+## the realm's rule (the land, the dead, the spoils) instead of the defence's.
+var territory := -1
 ## Seat -> {id, account, slot, in}; seat 0 is the starter.
 var _seats: Array[Dictionary] = [{}, {}, {}]
 var _send: Callable
@@ -33,6 +36,7 @@ func _init(server_state: ServerState, setup: Dictionary, party_ids: Array, playe
 	kingdom = kingdom_code
 	ids.assign(party_ids)
 	threat = int(setup.get("monster_level", 1))
+	territory = int(setup.get("territory", -1))
 	begun_at = int(state.kingdoms.clock.call())
 	for i in mini(ids.size(), _seats.size()):
 		_seats[i] = {"id": ids[i], "account": int(players[i].get("account", 0)), "slot": int(players[i].get("slot", -1)), "in": true, "paid": false}
@@ -59,6 +63,11 @@ func left(from: int, _last: int) -> void:
 	for seat in _seats:
 		if seat.get("id", -1) == from:
 			seat["in"] = false
+	# An attack left by everyone without a word ends as lost, so the Kingdom's one attack is not locked.
+	if territory >= 0 and not settled and done():
+		settled = true
+		var last: Dictionary = _seats[maxi(ids.find(from), 0)]
+		state.settle_attack(kingdom, int(last.get("account", 0)), false, {})
 
 
 func done() -> bool:
@@ -120,7 +129,10 @@ func settle(from: int, won: bool, lost: Dictionary) -> bool:
 		return false
 	settled = true
 	var seat: Dictionary = _seats[ids.find(from)] if ids.has(from) else {}
-	var answer := state.settle_siege(kingdom, int(seat.get("account", 0)), threat, begun_at, won, lost)
+	var answer := state.settle_attack(kingdom, int(seat.get("account", 0)), won, lost) if territory >= 0 \
+			else state.settle_siege(kingdom, int(seat.get("account", 0)), threat, begun_at, won, lost)
+	if not answer.get("ok", false):
+		return true
 	var text := "SIEGE|" + JSON.stringify({"paid": answer.paid, "won": answer.won})
 	for s in _seats:
 		if s.get("in", false):

@@ -71,6 +71,15 @@ extends Resource
 ## Off since 2026-11-01 (Ricardo: trust the client for everything): a save is
 ## kept as the device sends it, only cleaned. True brings the check back.
 @export var vault_check := false
+## Whether the server walks a fighter of its own for every player in a lobby
+## (`ServerCourtyard`, about 0.2 ms a tick each). Off since 2026-11-13: the
+## player's game has been the source of truth since 2026-11-01, so the walk
+## decided nothing; the room passes on what each player reports. True brings
+## the server's copy back.
+@export var courtyard_sim := false
+## The biggest solo run in progress an account may keep, in characters (a run is
+## a few thousand to a few tens of thousands). Proposed.
+@export var run_max_bytes := 400000
 @export var allow_xp_start := 600000
 @export var allow_xp_cap := 90000
 @export var allow_xp_per_minute := 600

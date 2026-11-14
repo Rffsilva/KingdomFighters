@@ -20,8 +20,11 @@ signal account_disabled(account_id: int)
 const BANK_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const KINGDOM_CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
 const BATTLE_CONFIG: BattleConfig = preload("res://data/battles/battle_config.tres")
+const REALM_CONFIG: RealmConfig = preload("res://data/kingdom/realm_config.tres")
 const CASTLE_CONFIG: CastleConfig = preload("res://data/kingdom/castle_config.tres")
 
+## The kinds of solo run an account keeps in progress (RunSync).
+const RUN_KINDS := ["dungeon", "survivor"]
 var rules: ServerRules
 var accounts: AccountBook
 var kingdoms: KingdomBook
@@ -141,6 +144,11 @@ func _realm_view(code: String, account_id: int) -> Dictionary:
 ## when the Keep, goods or gold fall short), "realm_swear" / "realm_unswear" put a character `code` on the member's roll
 ## (errors level, limit, already, invalid), "realm_cart" brings a chest's goods home ({food, timber, stone}, clamped;
 ## answers "stored"); "realm_get" settles the goods up to the server's clock first.
+## The realm map (docs/design/realm.md), any member: "realm_map" answers the realm settled to now ("map"), "realm_collect"
+## opens every chest into the treasury ("gold"), "realm_attack" `territory` begins the Kingdom's one attack (errors from
+## RealmState.can_attack: own, attacking, not_adjacent, limit) and answers the defender "kit" {race, threat, level,
+## soldiers, leaders, walls, watchtower}, "realm_settle_attack" (`won`, `lost` by kind) ends it and answers "paid" (error
+## no_attack); an attack open for RealmConfig.attack_timeout seconds ends as lost.
 ## "realm_siege" says the member begins a siege at `threat` (locked above the open one), "realm_battle" reports it
 ## ended: `won` and the soldiers `lost` by kind; the pay is the config's, for the threat the siege began at, a win
 ## not sooner than BattleConfig.min_real_seconds (too_fast), and only after a "realm_siege" (no_siege). The answer
@@ -210,6 +218,36 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 			var carted := _realm_view(code, id)
 			carted["stored"] = stored
 			return carted
+		"realm_map":
+			state.realm_settle(int(kingdoms.clock.call()), REALM_CONFIG)
+			_save_realm(code)
+			var mapped := _realm_view(code, id)
+			mapped["map"] = state.map.to_dict()
+			return mapped
+		"realm_collect":
+			var gold := state.realm_collect(str(account.name), int(kingdoms.clock.call()), REALM_CONFIG, KINGDOM_CONFIG)
+			_save_realm(code)
+			var collected := _realm_view(code, id)
+			collected["gold"] = gold
+			return collected
+		"realm_attack":
+			var land := int(op.get("territory", -1))
+			var why := state.realm_begin_attack(land, int(kingdoms.clock.call()), REALM_CONFIG)
+			_save_realm(code)
+			if why != "":
+				return fail(why)
+			var attacked := _realm_view(code, id)
+			attacked["kit"] = REALM_CONFIG.defender_kit(land)
+			attacked["territory"] = land
+			return attacked
+		"realm_settle_attack":
+			var done := settle_attack(code, id, bool(op.get("won", false)), op.get("lost", {}))
+			if not done.ok:
+				return done
+			var ended := _realm_view(code, id)
+			ended["paid"] = done.paid
+			ended["won"] = done.won
+			return ended
 		"realm_siege":
 			var threat := int(op.get("threat", 0))
 			if threat < 1 or threat > mini(state.siege_open, BATTLE_CONFIG.max_threat):
@@ -244,15 +282,52 @@ func siege_kit(code: String, threat: int) -> Dictionary:
 	var state := realm(code)
 	if threat < 1 or threat > mini(state.siege_open, BATTLE_CONFIG.max_threat):
 		return fail("locked")
+	return {"ok": true, "kit": _castle_kit(code)}
+
+
+## The castle's part of a kit: the army, the gate, the soldier level bonus, wall archers, sworn fighters, Walls and
+## Watchtower levels, as the Kingdom's own state has them now.
+func _castle_kit(code: String) -> Dictionary:
+	var state := realm(code)
 	state.settle(int(kingdoms.clock.call()), CASTLE_CONFIG)
 	var codes: Array = []
 	var members: Array = state.sworn.keys()
 	members.sort()
 	for member in members:
 		codes.append_array(state.sworn_of(str(member)))
-	return {"ok": true, "kit": {"army": state.army.duplicate(), "gate": CastleEffects.gate_percent(state, CASTLE_CONFIG),
+	return {"army": state.army.duplicate(), "gate": CastleEffects.gate_percent(state, CASTLE_CONFIG),
 		"bonus": CastleEffects.soldier_level_bonus(state, CASTLE_CONFIG), "archers": CastleEffects.wall_archers(state, CASTLE_CONFIG),
-		"sworn": codes, "walls": state.building_level(&"walls"), "tower": state.building_level(&"watchtower")}}
+		"sworn": codes, "walls": state.building_level(&"walls"), "tower": state.building_level(&"watchtower")}
+
+
+## A party's attack on `territory` begins (docs/design/realm.md, Friends in an attack): the Kingdom's one attack is
+## locked (errors from RealmState.can_attack: own, attacking, not_adjacent, limit) and the kit is the castle's plus
+## mode "attack" and the territory's defender. Answers {"ok": true, "kit", "threat"} or the error.
+func attack_kit(code: String, territory: int) -> Dictionary:
+	var state := realm(code)
+	var why := state.realm_begin_attack(territory, int(kingdoms.clock.call()), REALM_CONFIG)
+	_save_realm(code)
+	if why != "":
+		return fail(why)
+	var kit := _castle_kit(code)
+	kit["mode"] = "attack"
+	kit["defender"] = REALM_CONFIG.defender_kit(territory)
+	return {"ok": true, "kit": kit, "threat": REALM_CONFIG.threat_of(territory)}
+
+
+## The party's attack ended, reported by account `account_id`: the realm's rule (realm_settle_attack: the dead leave
+## the army, spoils on a win, the land taken), once; a win sooner than BattleConfig.min_real_seconds after the attack
+## began counts as a loss. Answers {"ok": true, "paid", "won"} or no_attack when none is open.
+func settle_attack(code: String, account_id: int, won: bool, lost: Variant) -> Dictionary:
+	var state := realm(code)
+	if state.map.attacking < 0:
+		return fail("no_attack")
+	var now := int(kingdoms.clock.call())
+	var fought := won and now - state.map.attack_at >= BATTLE_CONFIG.min_real_seconds
+	var who := str(accounts.accounts.get(account_id, {}).get("name", ""))
+	var settled := state.realm_settle_attack(fought, lost if lost is Dictionary else {}, who, now, REALM_CONFIG, KINGDOM_CONFIG, BATTLE_CONFIG)
+	_save_realm(code)
+	return {"ok": true, "paid": settled, "won": fought}
 
 
 ## An online siege ended: the Kingdom is settled once, by the account `account_id` (the starter's, or the lowest seat
@@ -667,18 +742,39 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 				current.roster = AccountVault.clean_roster(roster_in)
 				current.chest = AccountVault.clean_chest(chest_in)
 			if op.has("settings"):
-				current["settings"] = AccountVault.clean_settings(op.settings)
+				current["settings"] = AccountVault.clean_settings(op.settings, current.get("settings", {}))
 			AccountVault.tuck_spares(current)
 			current.rev = int(current.rev) + 1
 			store.write("vault_%d" % id, current)
 			return {"ok": true, "rev": current.rev}
+		"run_get":
+			# The solo runs in progress this account keeps (RunSync): kind -> the run as text.
+			var held_runs: Dictionary = store.read("runs_%d" % id)
+			var out_runs := {}
+			for kind in RUN_KINDS:
+				out_runs[kind] = str(held_runs.get(kind, ""))
+			return {"ok": true, "runs": out_runs}
+		"run_put":
+			var run_kind := _text(op, "kind")
+			var run_text: Variant = op.get("text", "")
+			if not RUN_KINDS.has(run_kind) or not run_text is String:
+				return fail("invalid_run")
+			if run_text.length() > rules.run_max_bytes:
+				return fail("too_big")
+			var kept_runs: Dictionary = store.read("runs_%d" % id)
+			if run_text == "":
+				kept_runs.erase(run_kind)
+			else:
+				kept_runs[run_kind] = run_text
+			store.write("runs_%d" % id, kept_runs)
+			return {"ok": true}
 		"bank_get":
 			if kingdoms.role_of(code, id) == "":
 				return fail("forbidden")
 			return {"ok": true, "pieces": bank(code).pieces}
 		"bank_put", "bank_take":
 			return bank_move(code, id, name == "bank_put", op.get("piece"))
-		"realm_get", "realm_give", "realm_renown", "realm_claim", "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_swear", "realm_unswear", "realm_cart":
+		"realm_get", "realm_give", "realm_renown", "realm_claim", "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_swear", "realm_unswear", "realm_cart", "realm_map", "realm_collect", "realm_attack", "realm_settle_attack":
 			return realm_op(name, code, account, op)
 		"send_confirmation":
 			if not mailer.enabled():

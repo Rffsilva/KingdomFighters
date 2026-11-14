@@ -87,6 +87,7 @@ func test_bank_has_the_sounds() -> void:
 	# 9.5 MB with the Barrowfields' own cues (polish round 6, 2026-11-11: eighteen short dry cues, about 530 KB).
 	# 10.75 MB with the siege's sounds (Battles, 2026-11-11: horns, the gate, orders and stings, about 1.1 MB).
 	# 11.5 MB with the castle's sounds (the castle, 2026-11-12: three build stings, goods, the oath, the door, about 680 KB).
+	# Still 11.5 MB with the attack's and the realm map's eight sounds (2026-11-13, about 580 KB: the bank is 11.41 MB, so the next sounds need room).
 	_check(bytes < 11.5 * 1024 * 1024, "the bank stays small (%d KB)" % (bytes / 1024))
 	for n in ["ui_move", "ui_select", "ko", "jingle_victory", "swing_fist_l", "hit_blunt_h", "gold_drop", "gold_pickup", "potion_pickup", "gem_upgrade", "gem_upgrade_fail", "gem_destroyed", "gate_open", "chest_open", "parry_perfect", "deflect"]:
 		_check(_bank.has(n), "%s exists" % n)
@@ -387,6 +388,15 @@ func test_volumes_start_quiet() -> void:
 	_check(SoundPlayer.FIRST_FADE >= 2.0, "the first track fades in")
 	var layout := FileAccess.get_file_as_string("res://scripts/game/audio_settings.gd")
 	_check(layout.contains("set_master_volume"), "Settings has a Master slider")
+	# Ricardo, 2026-11-13: the Master starts at half and the music 15 points up; a settings file that still
+	# holds the old defaults moves with them, a level the player set stays.
+	_check(is_equal_approx(SoundPlayer.DEFAULT_MASTER, 0.5), "the Master starts at 50%")
+	_check(is_equal_approx(SoundPlayer.DEFAULT_MUSIC, 0.45), "the music starts at 45%")
+	_check(SoundPlayer.moved_defaults(2, 0.8, 0.3) == [SoundPlayer.DEFAULT_MASTER, SoundPlayer.DEFAULT_MUSIC],
+		"an untouched settings file takes the new defaults")
+	_check(SoundPlayer.moved_defaults(2, 0.65, 0.1) == [0.65, 0.1], "a level the player set is kept")
+	_check(SoundPlayer.moved_defaults(3, 0.8, 0.3) == [0.8, 0.3], "a new file set to the old numbers is kept")
+	_check(SoundPlayer.moved_defaults(1, 0.8, 0.0)[1] == SoundPlayer.DEFAULT_MUSIC, "a file from before the curve gets its music back")
 
 
 ## Every sound a scene asks for by name is in the bank (it has no fallback:

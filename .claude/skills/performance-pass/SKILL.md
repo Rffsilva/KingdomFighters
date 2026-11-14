@@ -27,6 +27,7 @@ There is no profiler outside the editor. Wrap suspects with `var t := Time.get_t
 - **Nothing slow in an overlay's `_draw`**: a quest chain, a save, a search over every item is read on a timer or on the event that changes it (`Courtyard._quest_stop`).
 - **A screen where nothing moves must rest**: `FramePace` turns on the engine's low processor mode, so a menu that calls `queue_redraw()` or sets a property every frame for no reason keeps the whole game drawing. Check with a `perf` line without `raw`.
 - **The frame cap is `FramePace.MAX_FPS`** (the sim's tick rate) on screens faster than 70 Hz; never set `Engine.max_fps` elsewhere.
+- **What a painter keeps must go when its scene goes** (memory, 2026-11-13, [tech.md](../../../docs/tech.md#memory)): a kept prop whose `draw` is a lambda holds its painter, and a helper handed `self` holds its owner; two counted objects that hold each other are never freed, so each visit to the scene stays in memory with its art (the browser tab died after some minutes). The scene calls `SceneRelease.drop(obj)` in `_exit_tree` for each view object it made, a helper holds its owner with `weakref`, and `tests/test_scene_release.gd` must stay green (add a new scene to its `SCENES`). Measure with `Performance.RENDER_TEXTURE_MEM_USED` across scene changes, or quit with `--verbose` and read what is still in use.
 - View side only: none of this may change what the sim does or what the picture shows. Shots before and after must match (`shot` in the perf scripts, then compare the PNGs).
 
 ## 4. Close

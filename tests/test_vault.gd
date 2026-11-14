@@ -76,6 +76,30 @@ func _initialize() -> void:
 	_check(_ask(again, {"op": "vault_put", "token": login.token, "rev": 3, "roster": {"slots": []}}).ok and _ask(again, {"op": "vault_get", "token": login.token}).settings.auto_flags == 7, "a put without settings keeps them")
 	_check(_ask(again, {"op": "vault_get", "token": bob.token}).settings == {}, "and they are the account's own")
 
+	# A solo run in progress: one per kind, the account's own, bounded.
+	_check(_ask(again, {"op": "run_get", "token": login.token}).runs == {"dungeon": "", "survivor": ""}, "an account starts with no run in progress")
+	_check(_ask(again, {"op": "run_put", "token": login.token, "kind": "dungeon", "text": "abc"}).ok, "a run is kept")
+	_check(_ask(again, {"op": "run_get", "token": login.token}).runs == {"dungeon": "abc", "survivor": ""}, "and given back")
+	_check(_ask(again, {"op": "run_get", "token": bob.token}).runs.dungeon == "", "to its own account only")
+	_check(_ask(again, {"op": "run_put", "token": login.token, "kind": "arena", "text": "abc"}).error == "invalid_run", "an unknown kind is refused")
+	_check(_ask(again, {"op": "run_put", "token": login.token, "kind": "dungeon", "text": "x".repeat(rules.run_max_bytes + 1)}).error == "too_big", "a run that is too big is refused")
+	_check(_ask(again, {"op": "run_put", "token": login.token, "kind": "dungeon", "text": ""}).ok and _ask(again, {"op": "run_get", "token": login.token}).runs.dungeon == "", "an empty text takes it off")
+
+	# What the player was taught rides in the settings: names only ever add, a put without progress keeps it.
+	var rev_p := int(_ask(again, {"op": "vault_get", "token": login.token}).rev)
+	_check(_ask(again, {"op": "vault_put", "token": login.token, "rev": rev_p, "roster": {"slots": []},
+			"settings": {"auto_flags": 7, "progress": {"lessons": ["move", "combo", 5, "x".repeat(200)], "tour_offered": true,
+				"tips": ["dodge"], "gate": [2, 3], "junk": 1}}}).ok, "progress is taken")
+	var kept: Dictionary = _ask(again, {"op": "vault_get", "token": login.token}).settings.progress
+	_check(kept == {"lessons": ["combo", "move"], "tour_offered": true, "tips": ["dodge"], "gate": [2, 3]}, "progress is cleaned: %s" % kept)
+	_check(_ask(again, {"op": "vault_put", "token": login.token, "rev": rev_p + 1, "roster": {"slots": []},
+			"settings": {"auto_flags": 7}}).ok, "an older build sends settings without progress")
+	_check(_ask(again, {"op": "vault_get", "token": login.token}).settings.progress == kept, "and the progress stays")
+	_check(_ask(again, {"op": "vault_put", "token": login.token, "rev": rev_p + 2, "roster": {"slots": []},
+			"settings": {"progress": {"lessons": ["parry"], "gate": [1, 0]}}}).ok, "another device knows other lessons")
+	var joined: Dictionary = _ask(again, {"op": "vault_get", "token": login.token}).settings.progress
+	_check(joined.lessons == ["combo", "move", "parry"] and joined.gate == [1, 0] and joined.tips == ["dodge"], "lessons join, the gate is the last one: %s" % joined)
+
 
 
 	# The Tutorial's feedback inbox: any signed-in player writes, only the owner reads.

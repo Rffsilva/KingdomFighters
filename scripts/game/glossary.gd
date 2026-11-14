@@ -10,6 +10,7 @@ const FISTS_PARRY: ActionData = preload("res://data/weapons/fists/parry.tres")
 const KINGDOM_CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
 const BATTLE_CONFIG: BattleConfig = preload("res://data/battles/battle_config.tres")
 const CASTLE_CONFIG: CastleConfig = preload("res://data/kingdom/castle_config.tres")
+const REALM_CONFIG: RealmConfig = preload("res://data/kingdom/realm_config.tres")
 const DODGE: ActionData = preload("res://data/actions/dodge.tres")
 const WAR_HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
@@ -40,7 +41,7 @@ static func text(config: SimConfig, heading: Color) -> String:
 	parts.append(_frame_data(config, heading))
 	parts.append(_defending(config, r, heading) + "\n" + _poise(config, heading))
 	parts.append(_attributes(heading) + "\n" + _gear_levels(heading))
-	parts.append(_kingdom(heading) + "\n" + _dungeons(r, heading) + "\n" + _open_world(heading) + "\n" + _battles(heading) + "\n" + _castle(heading))
+	parts.append(_kingdom(heading) + "\n" + _dungeons(r, heading) + "\n" + _open_world(heading) + "\n" + _battles(heading) + "\n" + _castle(heading) + "\n" + _realm(heading))
 	parts.append(_races(heading))
 	return "\n\n".join(parts)
 
@@ -71,6 +72,7 @@ const TOPICS := {
 	&"open_world": "The Open World",
 	&"battles": "Battles",
 	&"castle": "The castle",
+	&"realm": "The realm",
 	&"races": "Races",
 }
 
@@ -98,6 +100,7 @@ static func topic(id: StringName, config: SimConfig, heading: Color) -> String:
 		&"open_world": return _open_world(heading)
 		&"battles": return _battles(heading)
 		&"castle": return _castle(heading)
+		&"realm": return _realm(heading)
 		&"races": return _races(heading)
 	return ""
 
@@ -569,6 +572,17 @@ static func _kingdom(h: Color) -> String:
 
 
 ## The castle (docs/design/castle.md), numbers read from CastleConfig.
+## The realm map (docs/design/realm.md): numbers from the realm's data.
+static func _realm(h: Color) -> String:
+	var c := REALM_CONFIG
+	var plain := c.pay_of(0)
+	return _section("The realm", h, "The map table in the throne room shows the land around your castle. Take it from the races and it pays the Kingdom gold.") + """[b]The map[/b]: %d territories, six in each of the six lands, with the race's [b]capital[/b] in the middle of its land. The whole Kingdom shares one map.
+[b]Taking land[/b]: you may attack a territory that touches your castle or land you hold. An attack is a siege: your army and you push the three lanes to [b]their[/b] gate. Break it and the land is yours; soldiers who fall are lost. The skulls on a territory's card show how hard it is, from 1 at the rim to 5 at a capital. One attack at a time.
+[b]Gold[/b]: each territory pays %d gold an hour into its chest (a market town twice that, a capital four times), also while you are away, for up to %d hours. [b]Collect[/b] at the map empties every chest into the treasury.
+[b]How much land[/b]: the Kingdom holds at most %d territories plus its Keep's level, so a bigger castle means a bigger realm.
+""" % [c.territory_count(), plain, c.chest_hours, c.land_limit(0)]
+
+
 static func _castle(h: Color) -> String:
 	var c := CASTLE_CONFIG
 	var top := CastleConfig.MAX_LEVEL

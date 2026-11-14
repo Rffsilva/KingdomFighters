@@ -32,10 +32,14 @@ var run_id := 0
 var threat := 1
 var seed_value := 1
 var kit := {}
+## "defend" or "attack": the kit's mode, a defence when it says none.
+var mode: StringName = BattleRunner.MODE_DEFEND
 var game: BattleGame
 var session: PartySession
 ## What the Online courtyard is rebuilt from when the siege is left: {code, account, kingdom, slot}.
 var resume := {}
+## The siege marched from the throne room's map table: leaving it brings the player back there.
+var from_throne := false
 ## The ids of the players who have left the siege.
 var left: Array[int] = []
 ## The Kingdom's settling was sent (by this game), once.
@@ -69,6 +73,8 @@ func _init(world_link: WorldLink, setup: Dictionary, party_ids: Array, resume_in
 		seat_levels[k] = sheet.level
 		sheets.append(sheet)
 	game = BattleGame.new(seed_value, threat, &"", sheets, kit, config)
+	mode = game.mode
+	threat = game.threat
 	var present: Array = []
 	for k in seat_ids.size():
 		present.append(seat_ids[k] >= 0)

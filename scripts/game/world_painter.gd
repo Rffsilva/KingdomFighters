@@ -18,6 +18,8 @@ const CELL := 64.0
 const GROUND_WOBBLE := 110.0
 const GROUND_REACH := 22.0
 const GROUND_EDGE_STEPS := 6
+## How far in from the land's edge the ground starts to darken, world pixels.
+const LAND_EDGE_FADE := 150.0
 ## How many cells across one swell of lighter or darker ground is.
 const GROUND_SWELL := 5.0
 ## Rolling hills (depth pass 2026-11-07): waves of the height field as [wave
@@ -141,7 +143,9 @@ func draw_floor(canvas: CanvasItem) -> void:
 	var half := map.half_px
 	var tl := _to_world(Vector2(-CELL, -CELL))
 	var br := _to_world(seen + Vector2(CELL, CELL))
-	var lim := half / int(CELL)
+	# Up to the land's edge: a land that is not a whole number of cells wide left its last strip unpainted
+	# and the character stood on the void (2026-11-13).
+	var lim := ceili(float(half) / CELL)
 	var t0 := Vector2i((tl / CELL).floor()).clamp(Vector2i(-lim, -lim), Vector2i(lim, lim))
 	var t1 := Vector2i((br / CELL).ceil()).clamp(Vector2i(-lim, -lim), Vector2i(lim, lim))
 	# The kinds of the visible cells and a row and column past them (for the edges).
@@ -187,6 +191,32 @@ func draw_floor(canvas: CanvasItem) -> void:
 		_draw_paths(canvas)
 		_draw_camp_rings(canvas)
 	_draw_yards(canvas)
+	_draw_land_edge(canvas)
+
+
+## The land's edge: its last LAND_EDGE_FADE pixels sink into the dark, so the ground does not stop at a
+## straight cut and the edge reads as the end of the land (2026-11-13). Past the edge is the void.
+func _draw_land_edge(canvas: CanvasItem) -> void:
+	var h := float(map.half_px)
+	var a := at(Vector2(-h, -h))
+	var b := at(Vector2(h, h))
+	if a.x < -LAND_EDGE_FADE and a.y < -LAND_EDGE_FADE and b.x > seen.x + LAND_EDGE_FADE and b.y > seen.y + LAND_EDGE_FADE:
+		return
+	var dark: Color = c(&"void")
+	var clear := Color(dark, 0.0)
+	var fx := LAND_EDGE_FADE
+	var fy := LAND_EDGE_FADE * ArenaView.Y_SCALE
+	var over := CELL
+	# Each side: a band that darkens toward the edge, then the dark over the cells' overhang.
+	for side in [[Vector2(a.x, a.y), Vector2(a.x, b.y), Vector2(fx, 0)], [Vector2(b.x, a.y), Vector2(b.x, b.y), Vector2(-fx, 0)],
+			[Vector2(a.x, a.y), Vector2(b.x, a.y), Vector2(0, fy)], [Vector2(a.x, b.y), Vector2(b.x, b.y), Vector2(0, -fy)]]:
+		var p0: Vector2 = side[0]
+		var p1: Vector2 = side[1]
+		var inward: Vector2 = side[2]
+		var out := -inward.normalized() * over
+		canvas.draw_polygon(PackedVector2Array([p0, p1, p1 + inward, p0 + inward]), PackedColorArray([dark, dark, clear, clear]))
+		var along := (p1 - p0).normalized() * over
+		canvas.draw_colored_polygon(PackedVector2Array([p0 - along, p1 + along, p1 + along + out, p0 - along + out]), dark)
 
 
 ## Clustered ground clutter (depth pass 2026-11-07): tufts of tall grass, weeds,

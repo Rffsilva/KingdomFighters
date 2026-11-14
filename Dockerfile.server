@@ -6,4 +6,5 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 WORKDIR /srv
 COPY build/server/kf-server.x86_64 /srv/kf-server.x86_64
 EXPOSE 8080
-CMD ["/srv/kf-server.x86_64", "--headless", "--", "port=8080"]
+# idle_exit: the server stops after 10 minutes with nobody connected; Fly starts it on the next connection.
+CMD ["/srv/kf-server.x86_64", "--headless", "--", "port=8080", "idle_exit=10"]

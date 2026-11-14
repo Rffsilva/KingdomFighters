@@ -47,7 +47,11 @@ const MAP_SIZE := 170.0
 ## How far the Use prompt rises per unit of the phone's HUD scale (the Skill bar's height and gap).
 const PROMPT_LIFT := 100.0
 const SEEN_PX := 1700
+## How far the camera looks past the land's sides, top and bottom (screen pixels), so a character at the
+## map's edge stands clear of the bars, the minimap and the Skill bar.
+const EDGE_ROOM := Vector3(260.0, 160.0, 110.0)
 static var roster_path := ""
+var _map_alpha := 1.0
 static var account_path := ""
 
 var open_scene := func(path: String): get_tree().change_scene_to_file(path)
@@ -153,6 +157,9 @@ func _ready() -> void:
 	view.plain_hud = true
 	view.show_opponent = false
 	view.scroll_vertical = true
+	view.side_margin = EDGE_ROOM.x
+	view.top_margin = EDGE_ROOM.y
+	view.bottom_margin = EDGE_ROOM.z
 	add_child(view)
 	_overlay.draw.connect(_draw_overlay)
 	view.add_overlay(_overlay)
@@ -880,6 +887,10 @@ func _input(event: InputEvent) -> void:
 
 func _exit_tree() -> void:
 	get_tree().set_auto_accept_quit(true)
+	# The view's objects hold each other through their props' draw lambdas: let go, or the whole outing
+	# (map, sim, cached art) stays in memory for good (SceneRelease).
+	SceneRelease.drop(alive)
+	SceneRelease.drop(painter)
 	if online != null and not _left:
 		online.link.leave_descent()
 
@@ -979,13 +990,15 @@ func _bubble(center: Vector2, text: String, color: Color, alpha := 1.0) -> void:
 func _draw_minimap() -> void:
 	var k := MAP_SIZE / float(map.half_px * 2)
 	var box := Rect2(MAP_AT, Vector2(MAP_SIZE, MAP_SIZE))
-	_overlay.draw_rect(box.grow(3), Color(STYLE.ink, 0.85))
+	# Faded while a fighter stands under it, so it never hides a monster.
+	_map_alpha = view.hud_alpha(box.grow(3))
+	_overlay.draw_rect(box.grow(3), Color(STYLE.ink, 0.85 * _map_alpha))
 	var n := map.ground.size()
 	var cell := MAP_SIZE / n
 	for r in n:
 		for c in n:
-			_overlay.draw_rect(Rect2(MAP_AT + Vector2(c, r) * cell, Vector2(cell + 0.5, cell + 0.5)), map.region.color(map.ground[r][c]).darkened(0.1))
-	_overlay.draw_rect(box.grow(3), STYLE.grace_dark, false, 2.0)
+			_overlay.draw_rect(Rect2(MAP_AT + Vector2(c, r) * cell, Vector2(cell + 0.5, cell + 0.5)), _faded(map.region.color(map.ground[r][c]).darkened(0.1)))
+	_overlay.draw_rect(box.grow(3), _faded(STYLE.grace_dark), false, 2.0)
 	_dot(map.outpost, STYLE.bone, 4.0, k)
 	if seen.has("mast"):
 		_dot(map.mast, map.region.color(&"gold"), 3.0, k)
@@ -1004,16 +1017,21 @@ func _draw_minimap() -> void:
 			col = STYLE.grace
 		_dot(map.camps[i].center, col, 6.0 if runner.is_hard(i) and state != WorldRunner.Camp.CLEARED else 4.0, k, true)
 	var me_px := Vector2(sim.fighters[me].pos / CombatSim.UNITS_PER_PX)
-	_overlay.draw_circle(MAP_AT + (me_px + Vector2(map.half_px, map.half_px)) * k, 3.5, STYLE.grace_pale)
+	_overlay.draw_circle(MAP_AT + (me_px + Vector2(map.half_px, map.half_px)) * k, 3.5, _faded(STYLE.grace_pale, 0.8))
 
 
 func _dot(p: Vector2i, color: Color, radius: float, k: float, square := false) -> void:
 	var at := MAP_AT + (Vector2(p) + Vector2(map.half_px, map.half_px)) * k
 	if square:
-		_overlay.draw_rect(Rect2(at - Vector2(radius, radius), Vector2(radius, radius) * 2.0), color)
-		_overlay.draw_rect(Rect2(at - Vector2(radius, radius), Vector2(radius, radius) * 2.0), STYLE.ink, false, 1.0)
+		_overlay.draw_rect(Rect2(at - Vector2(radius, radius), Vector2(radius, radius) * 2.0), _faded(color, 0.7))
+		_overlay.draw_rect(Rect2(at - Vector2(radius, radius), Vector2(radius, radius) * 2.0), _faded(STYLE.ink), false, 1.0)
 	else:
-		_overlay.draw_circle(at, radius, color)
+		_overlay.draw_circle(at, radius, _faded(color, 0.7))
+
+
+## `color` at the minimap's strength now; `least` keeps a dot readable on a faded map.
+func _faded(color: Color, least := 0.0) -> Color:
+	return Color(color, color.a * maxf(_map_alpha, least))
 
 
 ## Where the camera looks: the player, or in a god's arena a point between the player and the god's chest.

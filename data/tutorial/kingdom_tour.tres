@@ -125,7 +125,7 @@ script = ExtResource("2_stop")
 id = &"throne"
 spot = &"throne"
 title = "The throne room"
-intro = "Through the keep's door is the throne room, open from level 10. Three stations: the throne shows the Kingdom's level, Renown, treasury and ledger; the castle table is a model of the castle where timber, stone and gold build the Farm, the Lumber camp, the Quarry, the Storehouse, the Barracks, the walls and the Watchtower; the roll of fighters is where you swear in the fighters who lead the side lanes in a siege. Goods grow while you are away and chests bring more home. Press {use} at a station to open it."
+intro = "Through the keep's door is the throne room, open from level 10. Four stations: the throne shows the Kingdom's level, Renown, treasury and ledger; the castle table is a model of the castle where timber, stone and gold build the Farm, the Lumber camp, the Quarry, the Storehouse, the Barracks, the walls and the Watchtower; the roll of fighters is where you swear in the fighters who lead the side lanes in a siege; the map table shows the realm, where land you take from the races in a siege pays the Kingdom gold every hour. Goods grow while you are away and chests bring more home. Press {use} at a station to open it."
 instruction = "Walk up the keep's steps to the throne room's door."
 hint = "The Kingdom's level, treasury and castle."
 

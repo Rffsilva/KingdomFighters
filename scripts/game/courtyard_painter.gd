@@ -1369,7 +1369,8 @@ func _draw_teller(canvas: CanvasItem, win: Rect2) -> void:
 	# glancing at the character at the counter now and then.
 	var life := figures.live(&"banker", Vector2(layout.kingdom_bank.get_center()), watch_at, watching, highlight == &"kingdom_bank", t)
 	figures.draw(canvas, &"banker", Vector2(mid, base + 2.0), life.toward, 0.0, t)
-	var n := float(t % 60) / 60.0
+	# The coin is tossed in the teller's act and rests on the counter between tosses.
+	var n := NpcMotion.act_progress(&"banker", t)
 	var flip := Vector2(lerpf(-9.0, 9.0, n), -sin(PI * n) * 12.0)
 	var coin := Vector2(mid, base - 8) + flip
 	canvas.draw_circle(coin, 3.0, style.grace)

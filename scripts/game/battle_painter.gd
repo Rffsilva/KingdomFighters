@@ -19,6 +19,7 @@ extends "res://scripts/game/courtyard_painter.gd"
 ## `gate_ratio()` (0 to 1); `draw_fighter_mark(canvas, i, f, feet, behind)` (ArenaView.fighter_marks).
 
 const WorldAlive := preload("res://scripts/game/world_alive.gd")
+const StrongholdArt := preload("res://scripts/game/stronghold_art.gd")
 const COURTYARD_LAYOUT: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
 
 ## The attackers' land by race: its palette dresses their camp.
@@ -69,6 +70,25 @@ const LEAF_RIVET := 2.5
 const POST_HALF := Vector2(26.0, 12.0)
 const POST_HEIGHT := 8.0
 const GATE_ARCH := 112.0
+## A stronghold's wall is at least this tall (pixels), so its look reads even on a plot without a Walls level.
+const STRONGHOLD_MIN_HEIGHT := 112.0
+## The battering ram before the gate: how far in front of the wall its head rests (pixels), its size, how far the log
+## pulls back (screen pixels), and the share of the beat at which the swing lands (pull back, thrust, land, settle).
+## The defender's side: where its god's shrine and the war banner stand off the gate (pixels), and what lies about the
+## field by look (prop keys of the terrain art, tinted by the land).
+const DEFENDER_SHRINE_X := 470.0
+const DEFENDER_SHRINE_Y := 70.0
+const DEFENDER_CLUTTER := {
+	&"goblin": ["prop_junk_heap", "prop_stake_post"], &"skeleton": ["prop_headstone", "prop_bone_pile"],
+	&"orc": ["prop_stake_post", "prop_war_drum_broken"], &"troll": ["prop_boulder_0", "prop_boulder_1"],
+	&"demon": ["prop_spike", "prop_bones"], &"dragonkin": ["prop_boulder_1", "prop_bones"],
+}
+const RAM_FRONT := 70.0
+const RAM_HALF := Vector2(62.0, 36.0)
+const RAM_HEIGHT := 64.0
+const RAM_PULL := 26.0
+const RAM_LAND := 0.75
+const RAM_PULL_SHARE := 0.6
 ## The paved forecourt before the gate: its half width and depth (pixels), a kerb above the field.
 const FORECOURT_HALF := 300.0
 const FORECOURT_DEPTH := 150.0
@@ -142,6 +162,11 @@ const CAMERA_HEADROOM := 180.0
 
 var run: BattleRunner
 var region: WorldRegion
+## The defender's stronghold (an attack on a race with a look), else null: the plain stone castle.
+var stronghold: StrongholdArt = null
+## The ram: the sim tick it came up at (-1: not yet) and its beat in ticks (the scene sets both).
+var ram_origin := -1
+var ram_beat := 54
 ## The Kingdom's building levels this siege draws ({"walls": n, "watchtower": n}); empty: the plot's look.
 var levels := {}
 var _lanes: Array[PackedVector2Array] = []
@@ -159,6 +184,8 @@ func _init(art_style: ArtStyle, arena_view: ArenaView, battle_run: BattleRunner,
 	run = battle_run
 	levels = building_levels
 	region = load(CAMP_REGIONS.get(run.race_id, DEFAULT_CAMP))
+	if run.is_attack() and StrongholdArt.look_of(run.race_id) != &"":
+		stronghold = StrongholdArt.new(self, StrongholdArt.look_of(run.race_id))
 	var cfg := run.config
 	_wall_y = float(cfg.gate_y_px + cfg.wall_front_px)
 	_palisade_y = float(cfg.spawn_y_px) + PALISADE_BEHIND
@@ -458,15 +485,30 @@ func props() -> Array[Dictionary]:
 		for slot in run.wall:
 			var post := Vector2(run.wall[slot])
 			out.append({"y": int(post.y - POST_HALF.y) * u, "draw": func(c): _draw_archer_post(c, post)})
-	for spot in BRAZIER_SPOTS:
+	for i in BRAZIER_SPOTS.size():
+		var spot: Vector2 = BRAZIER_SPOTS[i]
 		var p: Vector2 = Vector2(spot.x, _wall_y + spot.y)
-		out.append({"y": int(p.y) * u, "draw": func(c): _draw_brazier(c, p)})
+		if stronghold != null and i < 2:
+			# The defender's own piece before its gate (the race's motif), in place of the Kingdom's brazier.
+			out.append({"y": int(p.y) * u, "draw": func(c): _draw_defender_piece(c, p, i)})
+		else:
+			var fire: Color = stronghold.c.glow if stronghold != null else style.grace
+			out.append({"y": int(p.y) * u, "draw": func(c): _draw_brazier(c, p, fire)})
+	if stronghold != null:
+		# The god's shrine on one side of the gate and the race's war banner on the other.
+		var shrine := Vector2(-DEFENDER_SHRINE_X, _wall_y + DEFENDER_SHRINE_Y)
+		var banner := Vector2(DEFENDER_SHRINE_X, _wall_y + DEFENDER_SHRINE_Y)
+		out.append({"y": int(shrine.y) * u, "draw": func(c): _draw_shrine(c, shrine)})
+		out.append({"y": int(banner.y) * u, "draw": func(c): _draw_war_banner(c, banner)})
 	# Sharpened stakes in clumps out on the flanks, tall things the fighters pass behind.
 	for k in STAKE_CLUMPS:
 		var p := Vector2((n01(k * 19 + 3) - 0.5) * 2.0 * (_half_x + 300.0), lerpf(_wall_y + 360.0, _palisade_y - 200.0, n01(k * 19 + 4)))
 		if lane_distance(p) < LANE_HALF + 90.0:
 			continue
-		out.append({"y": int(p.y) * u, "draw": func(c): _draw_stakes(c, p)})
+		if stronghold != null:
+			out.append({"y": int(p.y) * u, "draw": func(c): _draw_defender_clutter(c, p, k)})
+		else:
+			out.append({"y": int(p.y) * u, "draw": func(c): _draw_stakes(c, p)})
 	# Groves past the field's edges, thicker the further out.
 	for g in GROVES:
 		var side := -1.0 if g % 2 == 0 else 1.0
@@ -475,8 +517,26 @@ func props() -> Array[Dictionary]:
 			var k := g * 10 + j
 			var p := c0 + Vector2((n01(k * 7) - 0.5) * 180.0, (n01(k * 7 + 1) - 0.5) * 120.0)
 			out.append({"y": int(p.y) * u, "draw": func(c): _draw_grove_tree(c, p, k)})
-	_camp_props(out)
+	if not run.is_attack():
+		_camp_props(out)
+	else:
+		out.append({"y": int(_wall_y + RAM_FRONT + 20.0) * u, "draw": _draw_ram})
 	return out
+
+
+## An attack's castle is the defender's: its banners are the race's dark cloth with a bone diamond, not the Kingdom's.
+func _draw_banner(canvas: CanvasItem, top_mid: Vector2) -> void:
+	if not run.is_attack():
+		super(canvas, top_mid)
+		return
+	var w := 26.0
+	var h := 58.0
+	var cloth := PackedVector2Array([top_mid + Vector2(-w / 2, 0), top_mid + Vector2(w / 2, 0),
+		top_mid + Vector2(w / 2, h), top_mid + Vector2(0, h - 10), top_mid + Vector2(-w / 2, h)])
+	_textured(canvas, cloth, "prop_cloth", style.void_color.lerp(region.color(&"mud"), 0.45))
+	var c := top_mid + Vector2(0, h * 0.42)
+	_poly(canvas, PackedVector2Array([c + Vector2(0, -9), c + Vector2(7, 0), c + Vector2(0, 9), c + Vector2(-7, 0)]), style.bone, 1.0)
+	canvas.draw_line(top_mid + Vector2(-w / 2 - 4, 0), top_mid + Vector2(w / 2 + 4, 0), style.iron, 3.0)
 
 
 func _draw_grove_tree(canvas: CanvasItem, p: Vector2, k: int) -> void:
@@ -526,7 +586,9 @@ func _camp_props(out: Array[Dictionary]) -> void:
 	out.append({"y": int(drum.y) * u, "draw": func(c): _draw_drum(c, drum)})
 
 
-func _draw_brazier(canvas: CanvasItem, p: Vector2) -> void:
+func _draw_brazier(canvas: CanvasItem, p: Vector2, fire := Color.TRANSPARENT) -> void:
+	if fire.a == 0.0:
+		fire = style.grace
 	var s := at(p)
 	if not _visible(canvas, s):
 		return
@@ -534,10 +596,10 @@ func _draw_brazier(canvas: CanvasItem, p: Vector2) -> void:
 	_poly(canvas, PackedVector2Array([s + Vector2(-4, 0), s + Vector2(4, 0), s + Vector2(3, -34), s + Vector2(-3, -34)]), style.iron)
 	_poly(canvas, PackedVector2Array([s + Vector2(-16, -46), s + Vector2(16, -46), s + Vector2(10, -32), s + Vector2(-10, -32)]), style.iron.darkened(0.2))
 	Depth.shade_post(canvas, style, s, 8.0, 34.0)
-	_flame(canvas, s + Vector2(-6, -46), 18.0, style.grace, int(p.x))
-	_flame(canvas, s + Vector2(6, -46), 22.0, style.grace, int(p.x) + 3)
-	canvas.draw_circle(s + Vector2(0, -56), 26.0, Color(style.grace, 0.12))
-	view.note_light(canvas, s + Vector2(0, 30), BRAZIER_LIGHT, style.grace)
+	_flame(canvas, s + Vector2(-6, -46), 18.0, fire, int(p.x))
+	_flame(canvas, s + Vector2(6, -46), 22.0, fire, int(p.x) + 3)
+	canvas.draw_circle(s + Vector2(0, -56), 26.0, Color(fire, 0.12))
+	view.note_light(canvas, s + Vector2(0, 30), BRAZIER_LIGHT, fire)
 
 
 func _draw_stakes(canvas: CanvasItem, p: Vector2) -> void:
@@ -630,12 +692,17 @@ func _draw_outer_wall(canvas: CanvasItem) -> void:
 		return
 	var stage := wall_stage()
 	var height: float = WALL_STAGE_HEIGHT[stage]
+	if stronghold != null:
+		height = maxf(height, STRONGHOLD_MIN_HEIGHT)
 	var top := foot_y - height
 	var reach := _half_x + LAND_MARGIN
 	for wall in [Rect2(-reach, _wall_y - WALL_THICK, reach - GATE_HALF + 10.0, WALL_THICK),
 			Rect2(GATE_HALF - 10.0, _wall_y - WALL_THICK, reach - GATE_HALF + 10.0, WALL_THICK)]:
 		var a := at(Vector2(wall.position.x, _wall_y)).x
 		var b := at(Vector2(wall.end.x, _wall_y)).x
+		if stronghold != null:
+			stronghold.segment(canvas, wall, maxf(height, STRONGHOLD_MIN_HEIGHT), view_rect)
+			continue
 		if stage == 1:
 			_block(canvas, wall, height, style.wood_light, style.wood, 0.0, true)
 			var sx := a
@@ -667,8 +734,11 @@ func _draw_outer_wall(canvas: CanvasItem) -> void:
 		if absf(tx) > GATE_HALF + 160.0:
 			var foot := at(Vector2(tx, _wall_y + 12.0))
 			if foot.x > view_rect.position.x and foot.x < view_rect.end.x:
-				_draw_tower(canvas, foot, WALL_TOWER_WIDTH, WALL_TOWER_HEIGHT, int(tx))
-				_draw_torch(canvas, foot + Vector2(0, -height * 0.55), int(tx))
+				if stronghold != null:
+					stronghold.tower(canvas, foot, WALL_TOWER_WIDTH, WALL_TOWER_HEIGHT, int(tx))
+				else:
+					_draw_tower(canvas, foot, WALL_TOWER_WIDTH, WALL_TOWER_HEIGHT, int(tx))
+					_draw_torch(canvas, foot + Vector2(0, -height * 0.55), int(tx))
 		var mid := tx + WALL_TOWER_STEP / 2.0
 		var bx := at(Vector2(mid, _wall_y)).x
 		if absf(mid) > GATE_HALF + 60.0 and bx > view_rect.position.x and bx < view_rect.end.x:
@@ -698,10 +768,13 @@ func _draw_gatehouse(canvas: CanvasItem) -> void:
 	var lx0 := at(Vector2(-PASSAGE_HALF, _wall_y)).x
 	var lx1 := at(Vector2(PASSAGE_HALF, _wall_y)).x
 	var view_rect := ArenaView.screen_rect(canvas).grow(300.0)
-	_block(canvas, Rect2(-GATE_HALF, _wall_y - WALL_THICK - 20.0, GATE_HALF * 2.0, WALL_THICK + 20.0), GATE_LINTEL + 30.0,
-		style.keep_light, style.keep_stone, 1.5)
+	var lintel_ground := Rect2(-GATE_HALF, _wall_y - WALL_THICK - 20.0, GATE_HALF * 2.0, WALL_THICK + 20.0)
 	var top := foot.y - GATE_LINTEL - 30.0
-	_merlons(canvas, at(Vector2(-GATE_HALF, _wall_y)).x + 6.0, at(Vector2(GATE_HALF, _wall_y)).x - 6.0, top, view_rect)
+	if stronghold != null:
+		stronghold.segment(canvas, lintel_ground, GATE_LINTEL + 30.0, view_rect)
+	else:
+		_block(canvas, lintel_ground, GATE_LINTEL + 30.0, style.keep_light, style.keep_stone, 1.5)
+		_merlons(canvas, at(Vector2(-GATE_HALF, _wall_y)).x + 6.0, at(Vector2(GATE_HALF, _wall_y)).x - 6.0, top, view_rect)
 	var half := (lx1 - lx0) / 2.0
 	var arch := PackedVector2Array([Vector2(lx0, foot.y), Vector2(lx0, foot.y - GATE_ARCH + 30.0)])
 	for k in 11:
@@ -710,12 +783,19 @@ func _draw_gatehouse(canvas: CanvasItem) -> void:
 	arch.append(Vector2(lx1, foot.y - GATE_ARCH + 30.0))
 	arch.append(Vector2(lx1, foot.y))
 	_poly(canvas, arch, style.void_color, 0.0)
-	_gate_frame(canvas, foot, half, GATE_ARCH - half, 14.0, style.keep_light)
 	var grille := Rect2(lx0 + 4, foot.y - GATE_ARCH + 4.0, lx1 - lx0 - 8, GATE_ARCH - 4.0)
 	var wstage := wall_stage()
-	if wstage > 0:
-		_draw_gate_leaf(canvas, grille, wstage, strength)
-	if wstage == 1 or wstage == 2:
+	if stronghold != null:
+		# The race's leaf, breached and hanging by its strength, under the race's frame; the cracks, fire and rubble follow.
+		stronghold.leaf(canvas, grille, strength)
+		stronghold.frame(canvas, foot, half, GATE_ARCH)
+	else:
+		_gate_frame(canvas, foot, half, GATE_ARCH - half, 14.0, style.keep_light)
+		if wstage > 0:
+			_draw_gate_leaf(canvas, grille, wstage, strength)
+	if stronghold != null:
+		pass
+	elif wstage == 1 or wstage == 2:
 		# A timber or iron-bound leaf has no portcullis; its damage is the leaf's own (below the cracks and fire).
 		if strength > 0.0 and strength < BROKEN_BELOW:
 			for k in 4:
@@ -737,7 +817,10 @@ func _draw_gatehouse(canvas: CanvasItem) -> void:
 		TerrainArt.draw_portcullis(canvas, stub, style.iron.darkened(0.35))
 	for side in [-1.0, 1.0]:
 		var tf := at(Vector2(side * (GATE_HALF - 30.0), _wall_y + 16.0))
-		_draw_tower(canvas, tf, GATE_TOWER_WIDTH, GATEHOUSE_HEIGHT, int(side * 31))
+		if stronghold != null:
+			stronghold.tower(canvas, tf, GATE_TOWER_WIDTH, GATEHOUSE_HEIGHT, int(side * 31))
+		else:
+			_draw_tower(canvas, tf, GATE_TOWER_WIDTH, GATEHOUSE_HEIGHT, int(side * 31))
 		_draw_banner(canvas, tf + Vector2(0, -GATEHOUSE_HEIGHT * 0.6))
 		_draw_torch(canvas, Vector2(foot.x + side * (half + 26.0), foot.y - GATE_ARCH * 0.62), int(side * 9) + 4)
 	if strength < CRACKS_BELOW:
@@ -765,6 +848,9 @@ func _draw_gatehouse(canvas: CanvasItem) -> void:
 ## A Watchtower tower at `stage` (1 a timber lookout on its platform, 2 a stone tower with a crenellated top, 3 the
 ## tall tower with iron bands, a banner and a torch), standing on `foot` (screen).
 func _draw_watch_tower(canvas: CanvasItem, foot: Vector2, stage: int, variant: int) -> void:
+	if stronghold != null:
+		stronghold.tower(canvas, foot, WATCH_WIDTH[stage], WATCH_HEIGHT[stage], variant)
+		return
 	var w: float = WATCH_WIDTH[stage]
 	var h: float = WATCH_HEIGHT[stage]
 	var body := Rect2(foot.x - w / 2.0, foot.y - h, w, h)
@@ -867,3 +953,104 @@ func draw_fighter_mark(canvas: CanvasItem, i: int, f: FighterState, feet: Vector
 	var d := top + Vector2(back * w * 0.42, hh * 0.55 + wave * 0.5)
 	canvas.draw_colored_polygon(PackedVector2Array([d + Vector2(0, -5), d + Vector2(4, 0), d + Vector2(0, 5), d + Vector2(-4, 0)]), style.grace)
 	canvas.draw_circle(top, 3.0, style.grace)
+
+
+# --- The battering ram (attack sieges) ---
+
+## Where the swing is, -0.3 (the log thrust in, landed) to 1 (pulled all the way back), at `tick`.
+func ram_swing(tick: int) -> float:
+	var ph := float(posmod(tick - ram_origin, maxi(ram_beat, 2))) / float(maxi(ram_beat, 2))
+	if ph < RAM_PULL_SHARE:
+		return sin(ph / RAM_PULL_SHARE * PI * 0.5)
+	if ph < RAM_LAND:
+		return lerpf(1.0, -0.3, (ph - RAM_PULL_SHARE) / (RAM_LAND - RAM_PULL_SHARE))
+	return lerpf(-0.3, 0.0, (ph - RAM_LAND) / (1.0 - RAM_LAND))
+
+
+## Our ram at the gate: a hide roofed frame on wheels seen from behind, its log swinging out of the front under an
+## iron head. Drawn once the scene has brought it up (`ram_origin`) and while the gate stands.
+func _draw_ram(canvas: CanvasItem) -> void:
+	if ram_origin < 0 or run.gate_milli <= 0:
+		return
+	var s := at(Vector2(0, _wall_y + RAM_FRONT * 0.6))
+	if not _visible(canvas, s, 200.0):
+		return
+	var sw := ram_swing(_tick())
+	var hx := RAM_HALF.x
+	var y0 := s.y + RAM_HALF.y
+	var y1 := s.y - RAM_HALF.y
+	var wood := style.wood
+	var hide := style.wood_light.lerp(style.banner, 0.3)
+	Depth.cast(canvas, style, s + Vector2(0, RAM_HALF.y), hx, RAM_HEIGHT, 0.8)
+	# Wheels on both sides.
+	for side in [-1.0, 1.0]:
+		for yy in [y0 - 6.0, y1 + 10.0]:
+			canvas.draw_circle(Vector2(s.x + side * (hx + 2.0), yy), 12.0, style.ink)
+			canvas.draw_circle(Vector2(s.x + side * (hx + 2.0), yy), 9.5, style.wood_dark)
+			canvas.draw_circle(Vector2(s.x + side * (hx + 2.0), yy), 3.0, style.iron)
+	# The frame: posts at the corners and the roof, two slopes of hide meeting at a ridge.
+	for side in [-1.0, 1.0]:
+		_beam(canvas, Vector2(s.x + side * (hx - 6.0), y0), Vector2(s.x + side * (hx - 6.0), y0 - RAM_HEIGHT * 0.7), style.wood_dark, 9.0, "prop_wood_face")
+	var eave_back := y0 - RAM_HEIGHT * 0.7
+	var eave_front := y1 - RAM_HEIGHT * 0.7
+	var ridge := RAM_HEIGHT * 0.3
+	_textured(canvas, PackedVector2Array([Vector2(s.x - hx, eave_back), Vector2(s.x, eave_back - ridge), Vector2(s.x, eave_front - ridge), Vector2(s.x - hx, eave_front)]), "prop_cloth", hide.lightened(0.08))
+	_textured(canvas, PackedVector2Array([Vector2(s.x, eave_back - ridge), Vector2(s.x + hx, eave_back), Vector2(s.x + hx, eave_front), Vector2(s.x, eave_front - ridge)]), "prop_cloth", hide.darkened(0.18))
+	# Shields along the front eave and the back gable's dark opening.
+	for k in 5:
+		var m := Vector2(s.x - hx + 12.0 + k * (hx * 2.0 - 24.0) / 4.0, eave_back + 8.0)
+		canvas.draw_circle(m, 8.0, style.ink)
+		canvas.draw_circle(m, 6.5, style.banner if k % 2 == 0 else style.iron)
+	canvas.draw_line(Vector2(s.x - hx, eave_back), Vector2(s.x, eave_back - ridge), style.ink, 2.0)
+	canvas.draw_line(Vector2(s.x, eave_back - ridge), Vector2(s.x + hx, eave_back), style.ink, 2.0)
+	# The log out of the roof's front under its iron head, and the glint on the landing.
+	var front := Vector2(s.x, eave_front - ridge + 6.0)
+	var head := Vector2(s.x, eave_front - ridge - 14.0 + sw * RAM_PULL)
+	_beam(canvas, front, head, wood, 20.0, "prop_wood_face")
+	canvas.draw_circle(head, 15.0, style.ink)
+	canvas.draw_circle(head, 13.0, style.iron)
+	canvas.draw_circle(head + Vector2(-3, -3), 5.0, style.iron.lightened(0.3))
+	if sw < -0.1:
+		canvas.draw_circle(head + Vector2(0, -8.0), 22.0, Color(style.grace_pale, 0.35))
+
+
+# --- The defender's side of the field (attack sieges) ---
+
+## The race's god on its shrine (the land's shrine prop), before the wall.
+func _draw_shrine(canvas: CanvasItem, p: Vector2) -> void:
+	var s := at(p)
+	if not _visible(canvas, s, 200.0):
+		return
+	Depth.cast(canvas, style, s, 30.0, 70.0, 0.8)
+	TerrainArt.draw_prop(canvas, "prop_shrine_%s" % run.race_id, s, Color.WHITE, Vector2.ONE * 1.3, false)
+	view.note_light(canvas, s + Vector2(0, 30), BRAZIER_LIGHT, stronghold.c.glow)
+
+
+## One of the two pieces beside the gate: the race's motif in place of the Kingdom's brazier.
+func _draw_defender_piece(canvas: CanvasItem, p: Vector2, i: int) -> void:
+	var s := at(p)
+	if not _visible(canvas, s, 200.0):
+		return
+	var keys: Array = DEFENDER_CLUTTER[stronghold.look]
+	Depth.cast(canvas, style, s, 34.0, 50.0, 0.8)
+	var tint := Color.WHITE
+	if stronghold.look in [&"troll", &"dragonkin", &"skeleton"]:
+		tint = stronghold.c.rock.lightened(0.15)
+	if stronghold.look == &"demon":
+		_flame(canvas, s + Vector2(0, -2), 26.0, stronghold.c.ember, i)
+	TerrainArt.draw_prop(canvas, keys[i % keys.size()], s, tint, Vector2.ONE * 1.5)
+	if stronghold.look == &"troll":
+		stronghold._crystal(canvas, s + Vector2(10, -16), 5.0, 28.0, stronghold.c.crystal)
+
+
+func _draw_defender_clutter(canvas: CanvasItem, p: Vector2, k: int) -> void:
+	var s := at(p)
+	if not _visible(canvas, s):
+		return
+	var keys: Array = DEFENDER_CLUTTER[stronghold.look]
+	var key: String = keys[k % keys.size()]
+	Depth.cast(canvas, style, s, 26.0, 36.0, 0.7)
+	var tint := region.color(&"wood").lerp(style.wood_dark, 0.4) if key == "prop_stake_post" else Color.WHITE
+	if key.begins_with("prop_boulder") or key == "prop_headstone":
+		tint = stronghold.c.rock.lightened(0.1)
+	TerrainArt.draw_prop(canvas, key, s, tint, Vector2.ONE * (1.0 + n01(k) * 0.3), key in ["prop_stake_post", "prop_boulder_0", "prop_boulder_1", "prop_headstone", "prop_spike"])

@@ -20,7 +20,7 @@ const BuffIcons := preload("res://scripts/game/buff_icons.gd")
 const GROUPS := [
 	["Fighting", [&"basics", &"resources", &"skills", &"buffs", &"frame_data", &"defending", &"poise"]],
 	["Your build", [&"stats", &"power", &"damage", &"defenses", &"attributes", &"gear_levels"]],
-	["The world", [&"kingdom", &"dungeons", &"open_world", &"battles", &"castle", &"races"]],
+	["The world", [&"kingdom", &"dungeons", &"open_world", &"battles", &"castle", &"realm", &"races"]],
 ]
 
 ## Each part's icon: an icon the game already draws (no new art), and the tint it takes on the ink.
@@ -43,6 +43,7 @@ const PART_ICONS := {
 	&"open_world": ["res://art/icons/menu/brazier_lit.png", &""],
 	&"battles": ["res://art/icons/menu/siege_gate.png", &""],
 	&"castle": ["res://art/icons/castle/keep.png", &""],
+	&"realm": ["res://art/castle/map_table.png", &""],
 	&"races": ["res://art/icons/menu/rank_champion.png", &""],
 }
 

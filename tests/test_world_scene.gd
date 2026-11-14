@@ -99,6 +99,8 @@ func _scene() -> void:
 	_check(scene.sim.fighters[0].pos / CombatSim.UNITS_PER_PX == spawn, "the character stands at the outpost")
 	for n in 120:
 		scene._physics_process(0.0)
+	_edge_of_the_land(scene)
+	scene.sim.fighters[0].pos = spawn * CombatSim.UNITS_PER_PX
 	# Wake and clear camp 0, then open its chest.
 	var runner: WorldRunner = scene.runner
 	var camp: Dictionary = scene.map.camps[0]
@@ -158,6 +160,34 @@ func _scene() -> void:
 	WorldScene.roster_path = ""
 	WorldScene.account_path = ""
 	Screen.courtyard_slot = -1
+
+
+## Ricardo, 2026-11-13: "you can walk outside the map" and "monsters can hide behind the minimap". At every
+## corner of the land the character stays on it, the camera looks far enough past the edge that the character
+## stands clear of the bars, the minimap and the Skill bar, and the minimap fades while a fighter is under it.
+func _edge_of_the_land(scene: Node) -> void:
+	var half: int = scene.map.half_px
+	var me: FighterState = scene.sim.fighters[0]
+	var clear := Rect2(Vector2(270, 150), Vector2(1280 - 270 - 215, 720 - 150 - 100))
+	for corner in [Vector2i(1, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, -1)]:
+		me.pos = corner * (half + 500) * CombatSim.UNITS_PER_PX
+		scene.sim._clamp_to_arena(me)
+		var px := Vector2(me.pos) / CombatSim.UNITS_PER_PX
+		_check(absf(px.x) <= half and absf(px.y) <= half, "the character is kept on the land at corner %s (%s)" % [corner, px])
+		scene.view.center_on(me.pos, 1.0)
+		var at: Vector2 = scene.view.window_pos(me.pos)
+		_check(clear.has_point(at), "at corner %s the character stands clear of the HUD (%s)" % [corner, at])
+	var box := Rect2(WorldScene.MAP_AT, Vector2(WorldScene.MAP_SIZE, WorldScene.MAP_SIZE))
+	_check(scene.view.hud_alpha(box) == 1.0, "the minimap is solid with nobody under it")
+	var under: Vector2 = scene.view.window_pos(me.pos)
+	_check(scene.view.hud_alpha(Rect2(under - Vector2(40, 80), Vector2(80, 60))) == scene.view.HUD_FADED,
+		"a panel fades while a fighter stands under it")
+	var health := me.health_milli
+	me.health_milli = 0
+	_check(scene.view.hud_alpha(Rect2(under - Vector2(40, 80), Vector2(80, 60))) == 1.0, "a fallen fighter does not fade it")
+	me.health_milli = health
+	# The ground is painted out to the land's edge, whatever the cell size.
+	_check(ceili(float(half) / WorldScene.Painter.CELL) * WorldScene.Painter.CELL >= half, "the painted ground reaches the land's edge")
 
 
 ## The Hoard Gate and the god's arena: barred until the four braziers burn, then it starts the god's outing; the arena

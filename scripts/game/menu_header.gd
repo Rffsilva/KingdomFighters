@@ -17,6 +17,8 @@ const XP: XpConfig = preload("res://data/xp_config.tres")
 ## A character name of this many letters is shown whole.
 const NAME_LETTERS := 12
 const STATS_SIZE := Vector2(520, 560)
+## The room left between the Stats panel and the view's edge on a small view.
+const STATS_GAP := 8.0
 
 var title: Label
 ## Compact: the name, level and gold only, for a menu that lists the numbers itself.
@@ -238,6 +240,20 @@ func toggle_stats() -> void:
 	_panel.visible = not _panel.visible
 	if _panel.visible:
 		_fill_stats()
+		_place_panel()
+		if not get_viewport().size_changed.is_connected(_place_panel):
+			get_viewport().size_changed.connect(_place_panel)
+
+
+## The Stats panel in the middle of the view, no bigger than the view.
+func _place_panel() -> void:
+	if _panel == null or not _panel.is_inside_tree():
+		return
+	var view := _panel.get_viewport_rect().size
+	var size := STATS_SIZE.min(view - Vector2(STATS_GAP, STATS_GAP) * 2.0)
+	_panel.custom_minimum_size = size
+	_panel.size = size
+	_panel.global_position = ((view - size) / 2.0).round()
 
 
 func close_stats() -> void:
@@ -248,9 +264,9 @@ func close_stats() -> void:
 func _build_panel() -> void:
 	_panel = PanelContainer.new()
 	_panel.custom_minimum_size = STATS_SIZE
-	_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	# Placed in the middle of the view by its own numbers (_place_panel), never by its parent's box: a menu
+	# whose root had no size yet put the panel half off the screen's corner (the Kingdom bank, 2026-11-13).
+	_panel.top_level = true
 	_panel.visible = false
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:

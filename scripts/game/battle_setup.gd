@@ -14,6 +14,13 @@ static var army := {}
 static var config: BattleConfig = null
 ## The Kingdom's castle for this siege (an Online Kingdom's, from the server); null: the device's own.
 static var castle_state: KingdomState = null
+## An attack (docs/design/battles.md, Attack sieges): the mode ("defend" or "attack"), the defender's kit ({race, threat,
+## level, soldiers, leaders: [sworn codes], walls, watchtower}, and optionally `army` to fight with), what is called when
+## the siege is over (`on_done(won, lost, spoils)`) and the scene to go back to ("" the courtyard's Marshal).
+static var mode: StringName = &"defend"
+static var defender := {}
+static var on_done := Callable()
+static var return_scene := ""
 
 
 ## Back to what a normal visit hands over.
@@ -26,3 +33,7 @@ static func reset() -> void:
 	army = {}
 	config = null
 	castle_state = null
+	mode = &"defend"
+	defender = {}
+	on_done = Callable()
+	return_scene = ""

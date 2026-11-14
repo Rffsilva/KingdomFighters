@@ -52,6 +52,24 @@ func _init() -> void:
 	header.toggle_stats()
 	_check(header.is_stats_open(), "Stats opens")
 	_check(header._stats.get_child_count() > 0, "Stats lists the numbers")
+	# 2026-11-13: the Stats panel sat half off the screen's corner in a menu whose root had no size
+	# (the Kingdom bank): it is placed in the middle of the view whatever its parent's box is.
+	await process_frame
+	var view := header.get_viewport().get_visible_rect()
+	var panel: Rect2 = header._panel.get_global_rect()
+	_check(view.encloses(panel), "the Stats panel is inside the view (%s in %s)" % [panel, view])
+	_check(panel.get_center().distance_to(view.get_center()) < 2.0, "the Stats panel is in the middle of the view")
+	var corner := Control.new()
+	root.add_child(corner)
+	var lost := MenuHeader.new()
+	lost.overlay_parent = corner
+	corner.add_child(lost)
+	lost.show_character(hero)
+	lost.toggle_stats()
+	await process_frame
+	_check(view.encloses(lost._panel.get_global_rect()), "a menu with no size still shows its Stats on screen (%s)" % lost._panel.get_global_rect())
+	lost.close_stats()
+	corner.queue_free()
 	var esc := InputEventKey.new()
 	esc.physical_keycode = KEY_ESCAPE
 	esc.pressed = true
