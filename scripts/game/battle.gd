@@ -873,6 +873,9 @@ func leave() -> void:
 		return
 	get_tree().paused = false
 	if (attack or outpost) and BattleSetup.return_scene != "":
+		if BattleSetup.return_scene == COURTYARD:
+			# A march from the map table: back beside it in the keep's hall.
+			CourtyardScene.arrive_at = &"map"
 		open_scene.call(BattleSetup.return_scene)
 		return
 	CourtyardScene.arrive_at = &"marshal"
@@ -889,14 +892,9 @@ func _leave_online() -> void:
 	var back: Dictionary = online.resume.duplicate()
 	back.link = online.link
 	get_tree().paused = false
-	if online.from_throne:
-		# An attack marched from the map table: back in the throne room, whose map asks the server afresh.
-		var room = load("res://scripts/game/throne_room.gd")
-		room.online = {"link": online.link, "back": online.resume}
-		open_scene.call("res://scenes/throne_room.tscn")
-		return
 	OnlineMode.resume = back
-	CourtyardScene.arrive_at = &"marshal"
+	# An attack marched from the map table comes back beside it in the keep's hall (its map asks the server afresh).
+	CourtyardScene.arrive_at = &"map" if online.from_throne else &"marshal"
 	open_scene.call(ONLINE)
 
 

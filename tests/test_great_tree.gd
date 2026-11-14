@@ -5,10 +5,10 @@ extends SceneTree
 ## seal. Run with:
 ##   godot --headless --path . --script res://tests/test_great_tree.gd
 
-const Room := preload("res://scripts/game/throne_room.gd")
+const Room := preload("res://scripts/game/courtyard.gd")
 const GreatTree := preload("res://scripts/game/great_tree.gd")
 const Glossary := preload("res://scripts/game/glossary.gd")
-const ROOM: ThroneRoomLayout = preload("res://data/kingdom/throne_room.tres")
+const ROOM: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
 const T: PassiveTreeConfig = preload("res://data/kingdom/passive_tree.tres")
 const ROSTER := "user://test_great_tree.json"
 const ACCOUNT := "user://test_great_tree_account.json"
@@ -65,9 +65,9 @@ func _menu(roster: CharacterRoster) -> GreatTree:
 
 
 func _test_layout() -> void:
-	_check(ROOM.spot_at(Vector2i(ROOM.tree.get_center())).get("id", &"") == &"tree", "the tapestry is a station")
-	_check(ROOM.spot_at(ROOM.spawn).get("id", &"") != &"tree", "...away from the door")
-	_check(Room.spot_text(&"tree") != "", "the station has a line")
+	_check(Room.spot_at(Vector2i(ROOM.tree.get_center())).get("id", &"") == &"tree", "the tapestry is a station in the great hall")
+	_check(Room.spot_at(ROOM.spawn).get("id", &"") != &"tree", "...away from the keep's steps")
+	_check(Room.new()._spot_text(&"tree") != "", "the station has a line")
 	_check(GreatTree.value_text(&"survivor_chest", 3) == "60 s" and GreatTree.value_text(&"delver_rare", 5) == "+15%", "a rank's number is written plainly")
 	_check(GreatTree.value_text(&"delver_rare", 0) == "", "no rank, no number")
 	_check(PassivePiece.GLYPHS.size() == 25, "every passive has a glyph")

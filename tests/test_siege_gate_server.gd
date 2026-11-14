@@ -53,7 +53,7 @@ func _initialize() -> void:
 	var ann := _account("a@x.com", "Ann", _state.ensure_bootstrap(), "Una")
 	var bob := _account("b@x.com", "Bob", _ask({"op": "make_access", "token": ann.token}).token, "Bran")
 	var yard := LAYOUT.marshal_yard()
-	var gateway := Gateway.new(_rules(), Vector2i(5000, 6000), _state, LAYOUT.hall, LAYOUT.yard_rect(LAYOUT.arena_door_x), LAYOUT.open_world_spot)
+	var gateway := Gateway.new(_rules(), Vector2i(5000, 6000), _state, LAYOUT.hall, LAYOUT.yard_rect(&"arena"), LAYOUT.open_world_spot)
 	gateway.siege_yard = yard
 	var room := gateway._open_room("KING1")
 	_check(room.link.siege_yard == yard and room.link.siege_kit.is_valid(), "the room's host knows the Marshal's table and the Kingdom's kit")

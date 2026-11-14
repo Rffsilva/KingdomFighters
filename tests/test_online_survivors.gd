@@ -163,7 +163,7 @@ func _sheet(name: String, archetype := &"barbarian") -> CharacterSheet:
 
 
 func _yard() -> Rect2i:
-	return LAYOUT.yard_rect(LAYOUT.arena_door_x)
+	return LAYOUT.yard_rect(&"arena")
 
 
 func _yard_spot(k: int) -> Vector2i:

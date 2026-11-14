@@ -21,8 +21,9 @@ const RULES := {
 	&"gambler": {"quest": "", "level": OPEN_ALL_LEVEL, "hint": "Reach level 5."},
 	# The Marshal (Battles step 1) opens at his own level, not with everything at level 5 (`late`).
 	&"marshal": {"quest": "", "level": Marshal.OPEN_LEVEL, "late": true, "gated": true, "hint": "Reach level 10."},
-	# The throne room (The castle, step 1) opens with the Marshal.
-	&"throne": {"quest": "", "level": ThroneRoomLayout.OPEN_LEVEL, "late": true, "gated": true, "hint": "Reach level 10."},
+	# The keep's great hall (the throne room, The castle step 1; folded into the courtyard 2026-11-14) opens with the Marshal:
+	# its stations (table, roll, map, tree) read this rule too (`HALL_STATIONS`).
+	&"throne": {"quest": "", "level": CourtyardLayout.OPEN_LEVEL, "late": true, "gated": true, "hint": "Reach level 10."},
 	&"online": {"quest": "", "level": OPEN_ALL_LEVEL, "hint": "Reach level 5."},
 	&"duel_pit": {"quest": "", "level": OPEN_ALL_LEVEL, "hint": "Reach level 5."},
 }
@@ -30,6 +31,7 @@ const RULES := {
 
 ## Whether the stop `id` (a spot id) is open to `sheet`.
 static func is_open(id: StringName, sheet: CharacterSheet) -> bool:
+	id = rule_id(id)
 	if not RULES.has(id) or sheet == null:
 		return true
 	var rule: Dictionary = RULES[id]
@@ -40,11 +42,16 @@ static func is_open(id: StringName, sheet: CharacterSheet) -> bool:
 	return rule.quest != "" and rule.quest in sheet.quests_done
 
 
+## The rule that governs a spot: the great hall's stations all follow `throne`.
+static func rule_id(id: StringName) -> StringName:
+	return &"throne" if id in CourtyardLayout.HALL_STATIONS else id
+
+
 ## The closed sign's line for a stop that is not open, or "".
 static func hint(id: StringName, sheet: CharacterSheet) -> String:
 	if is_open(id, sheet):
 		return ""
-	return RULES[id].hint
+	return RULES[rule_id(id)].hint
 
 
 ## The ids of the stops closed to `sheet`.
@@ -52,7 +59,7 @@ static func closed_ids(sheet: CharacterSheet) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for id in RULES:
 		# A stop still behind its dev gate is not on the map at all, so it has no closed sign.
-		if RULES[id].get("gated", false) and not (ThroneRoomLayout.available() if id == &"throne" else Marshal.available()):
+		if RULES[id].get("gated", false) and not (CourtyardLayout.hall_available() if id == &"throne" else Marshal.available()):
 			continue
 		if not is_open(id, sheet):
 			out.append(id)

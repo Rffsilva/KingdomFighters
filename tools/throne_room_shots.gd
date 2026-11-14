@@ -1,9 +1,9 @@
 extends SceneTree
-## One contact sheet of the throne room: the room from the door, the throne, the castle table young and grown, and the
+## One contact sheet of the keep's great hall: the room from the door, the throne, the castle table young and grown, and the
 ## roll of fighters (1280 wide, 2 columns, 3 rows). Needs a display (not --headless):
 ##   xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/throne_room_shots.gd -- out.png
 
-const Room := preload("res://scripts/game/throne_room.gd")
+const Room := preload("res://scripts/game/courtyard.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
 const ROSTER := "user://throne_shots_roster.json"
 const ACCOUNT := "user://throne_shots_account.json"
@@ -41,8 +41,10 @@ func _initialize() -> void:
 	Room.roster_path = ROSTER
 	Room.account_path = ACCOUNT
 	Screen.courtyard_slot = 0
-	_room = load("res://scenes/throne_room.tscn").instantiate()
+	_room = load("res://scenes/courtyard.tscn").instantiate()
 	get_root().add_child(_room)
+	# The keep's great hall is part of the courtyard: stand in it, in front of the throne.
+	_room.sim.fighters[0].pos = Vector2i(0, -560) * CombatSim.UNITS_PER_PX
 
 
 func _process(_delta: float) -> bool:

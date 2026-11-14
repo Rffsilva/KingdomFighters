@@ -50,7 +50,7 @@ func _initialize() -> void:
 	var ann := _account("a@x.com", "Ann", _state.ensure_bootstrap(), "Una")
 	var bob := _account("b@x.com", "Bob", _ask({"op": "make_access", "token": ann.token}).token, "Bran")
 	var yard := LAYOUT.open_world_spot
-	var gateway := Gateway.new(_rules(), Vector2i(5000, 6000), _state, LAYOUT.hall, LAYOUT.yard_rect(LAYOUT.arena_door_x), yard)
+	var gateway := Gateway.new(_rules(), Vector2i(5000, 6000), _state, LAYOUT.hall, LAYOUT.yard_rect(&"arena"), yard)
 	var room := gateway._open_room("KING1")
 	var accounts := {1: ann, 2: bob}
 	for id in accounts:

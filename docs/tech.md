@@ -72,7 +72,7 @@ Performance pass 2026-11-13 (Ricardo: "the game is heating my Mac"). The view dr
 | Main menu, standing still | 0 ms | 0 ms | 35, drawn every frame | 35, not drawn again |
 | Training Room, nobody moving | 6.6 ms | 3.3 ms | 357 | 287 |
 | Courtyard | 24.5 ms (41 fps reached) | 13.3 ms (60) | 4,224 | 2,506 |
-| Throne room | 3.3 ms | 3.3 ms | 225 | 169 |
+| Throne room (scene removed 2026-11-14) | 3.3 ms | 3.3 ms | 225 | 169 |
 | Open World, the outpost | 33.3 ms (30 fps) | 16.8 ms (60) | 5,806 | 2,600 |
 | Survivor run, 15 fighters | 18.6 ms (54 fps) | 13.5 ms (59) | 1,178 | 1,071 |
 | Crypt fight | 18.0 ms (56 fps) | 13.8 ms (58) | 1,124 | 1,084 |

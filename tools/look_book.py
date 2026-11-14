@@ -36,6 +36,11 @@ SCENES = {
     # Areas: where the game is played.
     "courtyard_well": ("areas", "courtyard_shots", ["at=0,200", "{out}"], "Courtyard, the well square"),
     "courtyard_yard": ("areas", "courtyard_shots", ["at=700,-250", "{out}"], "Courtyard, the training yard"),
+    # The castle courtyard as one place (2026-11-14): the old two above are stale (their points moved with the new layout).
+    "castle_overview": ("areas", "courtyard_shots", ["overview", "{out}", "scale=0.5", "level=30"], "Castle, the whole place from above"),
+    "castle_keep": ("areas", "courtyard_shots", ["at=0,-440", "{out}", "level=30"], "Castle, the keep's great arch and steps"),
+    "castle_market": ("areas", "courtyard_shots", ["at=0,430", "{out}", "level=30"], "Castle, the market street and the gatehouse"),
+    "castle_tiltyard": ("areas", "courtyard_shots", ["at=-700,80", "{out}", "level=30"], "Castle, the tiltyard and the middle ward"),
     "gate_hall": ("areas", "dungeon_shots", ["hall", "{out}"], "Gate hall"),
     "crypt_start": ("areas", "dungeon_shots", ["dungeon", "{out}", "theme=crypt"], "Crypt, start room"),
     "crypt_combat": ("areas", "dungeon_shots", ["dungeon", "{out}", "theme=crypt", "room=combat"], "Crypt, a fight room"),

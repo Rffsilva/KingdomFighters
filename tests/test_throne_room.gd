@@ -1,11 +1,11 @@
 extends SceneTree
-## Headless tests for the throne room (The castle, step 1): the stop on the keep's steps and its CLOSED board before
-## level 10, the room's scene (walk, stations, the door), the three menus (Throne, Castle table, Roll of fighters) on
+## Headless tests for the keep's great hall (the throne room of The castle step 1, folded into the courtyard 2026-11-14):
+## the hall's stations as courtyard spots and their CLOSED board before level 10, the courtyard scene (walk into the
+## hall, use a station, its menu over the courtyard, no scene change), the three menus (Throne, Castle table, Roll of fighters) on
 ## the device's Kingdom and on a pretend server, admins only for building, the roll's limit and level, and that a pad
 ## reaches every control. Run with:
 ##   godot --headless --path . --script res://tests/test_throne_room.gd
 
-const Room := preload("res://scripts/game/throne_room.gd")
 const ThroneMenu := preload("res://scripts/game/throne_menu.gd")
 const CastleTable := preload("res://scripts/game/castle_table.gd")
 const RollMenu := preload("res://scripts/game/roll_menu.gd")
@@ -13,7 +13,7 @@ const Courtyard := preload("res://scripts/game/courtyard.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
 const C: CastleConfig = preload("res://data/kingdom/castle_config.tres")
 const K: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
-const ROOM: ThroneRoomLayout = preload("res://data/kingdom/throne_room.tres")
+const ROOM: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
 const COURT: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
 const ROSTER := "user://test_throne_room.json"
 const ACCOUNT := "user://test_throne_room_account.json"
@@ -44,6 +44,14 @@ func _run() -> void:
 		for f in _failures:
 			printerr("FAIL: ", f)
 		quit(1)
+
+
+## The character walks north for `ticks` (the sim alone: a scene's own input is the pad's).
+func _walk(sim: CombatSim, ticks: int) -> void:
+	for k in ticks:
+		var input := SimInput.new()
+		input.move_dir = 6
+		sim.step([input] as Array[SimInput])
 
 
 func _hero(level: int, name := "Dice") -> CharacterSheet:
@@ -97,8 +105,8 @@ func _test_art() -> void:
 		_check(GoodIcons.texture(good) != null, "%s has its icon" % good)
 	_check(GoodIcons.oath() != null, "the oath has its icon")
 	_check(CastleArt.stage_of(0) == 0 and CastleArt.stage_of(3) == 1 and CastleArt.stage_of(7) == 2 and CastleArt.stage_of(8) == 3, "three looks by level")
-	var painter = load("res://scripts/game/throne_room_painter.gd").new(ROOM, load("res://art/style/kingdom.tres"), load("res://scripts/game/arena_view.gd").new())
-	_check(painter.ambient().r > 0.0 and painter.props().size() >= 8, "the painter has its light and props")
+	var painter = load("res://scripts/game/courtyard_painter.gd").new(ROOM, load("res://art/style/kingdom.tres"), load("res://scripts/game/arena_view.gd").new())
+	_check(painter.props().size() >= 40, "the painter draws the castle, the hall's stations included")
 	painter.view.free()
 
 
@@ -111,16 +119,16 @@ func _test_stop_and_layout() -> void:
 	var ids := []
 	for s in COURT.spots():
 		ids.append(s.id)
-	_check(&"throne" in ids, "the keep's steps have the throne room's door as a stop")
-	_check(Courtyard.start_point(&"throne") == COURT.spawn_throne and COURT.bounds.has_point(COURT.spawn_throne), "coming back lands by the door")
-	_check(ROOM.bounds.has_point(ROOM.spawn) and ROOM.spot_at(ROOM.spawn).get("id", &"") != &"throne", "the room's spawn is inside it")
-	for id in [&"throne", &"table", &"roll", &"door"]:
-		var found := false
-		for s in ROOM.spots():
-			found = found or s.id == id
-		_check(found and Room.spot_text(id) != "", "the room has a %s station with a prompt" % id)
-	for r in ROOM.solid:
-		_check(not r.has_point(ROOM.spawn), "the spawn is not inside a solid piece")
+	for id in [&"throne", &"table", &"roll", &"map", &"tree"]:
+		_check(id in ids, "the hall has a %s station as a courtyard spot" % id)
+		_check(not StopReveal.is_open(id, low) and StopReveal.hint(id, low) != "" and StopReveal.is_open(id, high), "%s is shut below level 10 and open from it" % id)
+		_check(COURT.great_hall().intersects(COURT.spots()[ids.find(id)].area), "%s stands inside the keep's hall" % id)
+	_check(Courtyard.start_point(&"throne") == COURT.spawn, "the retired throne room's id falls back to the keep's steps")
+	_check(Courtyard.start_point(&"map") == COURT.spawn_map and COURT.great_hall().has_point(COURT.spawn_map), "coming back from a march lands by the map table")
+	for r in COURT.hall_solid():
+		_check(not r.has_point(COURT.spawn_map), "the arrival is not inside a solid piece")
+	for id in [&"throne", &"table", &"roll", &"map", &"tree"]:
+		_check(Courtyard.new()._spot_text(id) != "", "the %s station has a prompt" % id)
 
 
 # --- The scene ---
@@ -128,29 +136,56 @@ func _test_stop_and_layout() -> void:
 func _test_scene() -> void:
 	_roster([12])
 	_account()
-	Room.roster_path = ROSTER
-	Room.account_path = ACCOUNT
+	Courtyard.roster_path = ROSTER
+	Courtyard.account_path = ACCOUNT
 	Screen.courtyard_slot = 0
-	var room: Node = load("res://scenes/throne_room.tscn").instantiate()
-	var left := []
-	room.open_scene = func(path: String): left.append(path)
-	root.add_child(room)
+	var yard: Node = load("res://scenes/courtyard.tscn").instantiate()
+	root.add_child(yard)
 	for i in 5:
 		await process_frame
-	_check(room.sim != null and room.sim.fighters.size() == 1, "the room boots with the character alone")
-	room.sim.fighters[0].pos = Vector2i(ROOM.table.get_center().x, ROOM.table.end.y + 20) * CombatSim.UNITS_PER_PX
+	_check(yard.sim != null and yard.throne_menu != null and yard.map_menu != null, "the courtyard has the hall's menus")
+	# Walk in through the open front: one scene, no loading.
+	yard.sim.fighters[0].pos = Vector2i(0, COURT.keep.end.y + 40) * CombatSim.UNITS_PER_PX
+	_walk(yard.sim, 200)
+	yard._physics_process(1.0 / 60.0)
+	_check(COURT.great_hall().has_point(yard.feet()), "a level 12 character walks up the steps into the hall")
+	yard.sim.fighters[0].pos = Vector2i(COURT.table.get_center().x, COURT.table.end.y + 20) * CombatSim.UNITS_PER_PX
 	for i in 3:
-		await physics_frame
-	_check(room.spot.get("id", &"") == &"table", "standing by the table finds its station")
-	room.use_spot(&"table")
-	_check(room.table_menu.visible and room.get_tree().paused, "using it opens the castle table and holds the room")
-	room.table_menu.close()
+		yard._physics_process(1.0 / 60.0)
+	_check(yard.spot.get("id", &"") == &"table", "standing by the table finds its station")
+	yard.use_spot(&"table")
+	_check(yard.table_menu.visible and yard.get_tree().paused, "using it opens the castle table over the courtyard and holds the room")
+	yard.table_menu.close()
 	await process_frame
-	_check(not room.get_tree().paused, "closing it gives the room back")
-	room.use_spot(&"door")
-	_check(left == ["res://scenes/courtyard.tscn"] and Courtyard.arrive_at == &"throne", "the door leads back to the courtyard's steps")
-	Courtyard.arrive_at = &""
-	room.queue_free()
+	_check(not yard.get_tree().paused and not yard._menu_up(), "closing it gives the courtyard back")
+	for id in [&"throne", &"roll"]:
+		yard.use_spot(id)
+		_check(yard._menu_up(), "%s opens its menu" % id)
+		(yard.throne_menu if id == &"throne" else yard.roll_menu).close()
+		await process_frame
+	_check(not yard.tree_open() and yard.painter.tree_shown == false, "the Great Tree stays hidden until a point waits or a character reaches level 30")
+	yard.use_spot(&"tree")
+	_check(not yard._menu_up(), "...and using it does nothing")
+	yard.use_spot(&"map")
+	_check(yard.map_menu.visible, "the map table opens the realm map")
+	yard.map_menu.close()
+	await process_frame
+	_check(Courtyard.arrive_at == &"", "no arrival is left set by a station")
+	yard.queue_free()
+	await process_frame
+	# Below level 10 the hall's doors are shut: the steps are a wall and the stations say so.
+	_roster([5])
+	var young: Node = load("res://scenes/courtyard.tscn").instantiate()
+	root.add_child(young)
+	for i in 3:
+		await process_frame
+	young.sim.fighters[0].pos = Vector2i(0, COURT.keep.end.y + 40) * CombatSim.UNITS_PER_PX
+	_walk(young.sim, 200)
+	young._physics_process(1.0 / 60.0)
+	_check(not COURT.great_hall().has_point(young.feet()) and young.painter.hall_closed, "a level 5 character finds the hall's doors shut")
+	young.use_spot(&"throne")
+	_check(not young._menu_up() and young.message.contains("level 10"), "its throne says to reach level 10")
+	young.queue_free()
 	await process_frame
 
 

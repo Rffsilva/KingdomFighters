@@ -916,7 +916,7 @@ func _build_picker(id: int) -> void:
 	var fighters: Array = desk.sworn_fighters() if desk.has_method("sworn_fighters") else []
 	var first: Button = null
 	if fighters.is_empty():
-		var none := _label("No fighter is sworn in. Swear one in at the roll in the throne room.", 14, STYLE.grace_pale)
+		var none := _label("No fighter is sworn in. Swear one in at the roll in the great hall.", 14, STYLE.grace_pale)
 		none.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		none.custom_minimum_size.x = HELD_CARD_WIDTH - 40.0
 		box.add_child(none)

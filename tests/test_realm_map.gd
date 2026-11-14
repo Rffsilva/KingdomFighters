@@ -7,9 +7,9 @@ extends SceneTree
 
 const Screen := preload("res://scripts/game/realm_map.gd")
 const Desk := preload("res://tests/support/fake_realm_desk.gd")
-const Room := preload("res://scripts/game/throne_room.gd")
+const Room := preload("res://scripts/game/courtyard.gd")
 const CFG: RealmConfig = preload("res://data/kingdom/realm_config.tres")
-const ROOM: ThroneRoomLayout = preload("res://data/kingdom/throne_room.tres")
+const ROOM: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
 const ROSTER := "user://test_realm_map.json"
 const ACCOUNT := "user://test_realm_map_account.json"
 
@@ -243,7 +243,7 @@ func _test_pad_and_touch() -> void:
 	await process_frame
 
 
-# --- The throne room's fourth station ---
+# --- The great hall's fourth station ---
 
 func _test_room() -> void:
 	var sheet := CharacterSheet.new()
@@ -258,20 +258,18 @@ func _test_room() -> void:
 	load("res://scripts/game/characters_screen.gd").courtyard_slot = 0
 	var desk := Desk.new()
 	Room.realm_desk = desk
-	var room: Node = load("res://scenes/throne_room.tscn").instantiate()
-	room.open_scene = func(_path: String): pass
+	var room: Node = load("res://scenes/courtyard.tscn").instantiate()
 	root.add_child(room)
 	for i in 5:
 		await process_frame
 	var found := false
 	for s in ROOM.spots():
 		found = found or s.id == &"map"
-	_check(found and Room.spot_text(&"map") != "", "the room has a map table station with a prompt")
-	for r in ROOM.solid:
-		_check(not r.has_point(ROOM.spawn), "the spawn is not inside a solid piece")
+	_check(found and room._spot_text(&"map") != "", "the courtyard has a map table station with a prompt")
+	for r in ROOM.hall_solid():
+		_check(not r.has_point(ROOM.spawn_map), "the arrival is not inside a solid piece")
 	room.sim.fighters[0].pos = Vector2i(ROOM.map_table.get_center().x, ROOM.map_table.end.y + 20) * CombatSim.UNITS_PER_PX
-	for i in 3:
-		await physics_frame
+	room._physics_process(1.0 / 60.0)
 	_check(room.spot.get("id", &"") == &"map", "standing by the map table finds its station")
 	room.use_spot(&"map")
 	_check(room.map_menu.visible and room.get_tree().paused, "using it opens the realm map and holds the room")
