@@ -1,6 +1,7 @@
 extends SceneTree
-## One contact sheet of the realm map (4 shots, 2 x 2): the map at the start, five territories held with gold waiting and
-## one under attack, a territory card, and the map at phone size (844 x 390, shown at its own pixels). Needs a display (not --headless):
+## One contact sheet of the realm map, step 2 (4 shots, 2 x 2): the map with tracks, forts, a governor and a raid announced;
+## a held territory's card; the governor picker; and the map at phone size (844 x 390, shown at its own pixels) with the
+## Steward's advice. Needs a display (not --headless):
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/realm_shots.gd -- out.png [full-size-shot-2.png]
 
 const Room := preload("res://scripts/game/throne_room.gd")
@@ -32,9 +33,35 @@ func _initialize() -> void:
 	Room.account_path = ACCOUNT
 	Room.realm_desk = _desk
 	Screen.courtyard_slot = 0
-	_desk.keep = 4
+	_set_realm()
 	_room = load("res://scenes/throne_room.tscn").instantiate()
 	get_root().add_child(_room)
+
+
+## Five territories held (the capital of the Scrapmoor among them), tracks built, a governor in the hills, two more
+## fighters sworn in (one governs the farmland), a raid on the shrine announced for 5 h 12 m from now.
+func _set_realm() -> void:
+	_desk.keep = 3
+	_desk.hold([0, 4, 1, 5, 2], 9)
+	_desk.treasury = 700
+	_desk.kingdom.goods = {"food": 120, "timber": 100, "stone": 90}
+	var r := _desk.state
+	for row in [[0, 2, 1, 1], [1, 1, 0, 0], [2, 2, 2, 1], [4, 0, 0, 0], [5, 3, 3, 2]]:
+		r.set_track(row[0], "yield", row[1])
+		r.set_track(row[0], "fort", row[2])
+		r.set_track(row[0], "garrison", row[3])
+	r.hold[4] = 28
+	r.hold[2] = 74
+	r.hold[0] = 90
+	r.governors[2] = {"member": "Ann", "code": _desk.swear("Ivo", 14, "barbarian")}
+	r.governors[0] = {"member": "Ann", "code": _desk.swear("Mara", 22, "wizard")}
+	_desk.swear("Osk", 9, "ranger")
+	r.chest_gold[0] = 130
+	r.chest_gold[2] = 45
+	r.raid = {"territory": 4, "from": 3, "threat": 1, "strength": 8, "announced_at": _desk.now - 2 * 3600,
+		"lands_at": _desk.now + 5 * 3600 + 12 * 60, "begun_at": -1}
+	r._log("raid", 4, 0, _desk.now - 2 * 3600, _desk.config(), 1)
+	r._log("upgraded", 2, 0, _desk.now - 3 * 3600, _desk.config(), 2, "fort")
 
 
 func _process(_delta: float) -> bool:
@@ -49,17 +76,18 @@ func _process(_delta: float) -> bool:
 	match _shots.size():
 		0:
 			_shots.append(get_root().get_texture().get_image())
-			_desk.hold([0, 4, 1, 5, 2], 9)
-			_desk.state.attacking = 3
-			_room.map_menu.cursor = 18
-			_room.map_menu._update()
+			_room.map_menu.cursor = 2
+			_room.map_menu.open_card()
 		1:
 			_shots.append(get_root().get_texture().get_image())
+			_room.map_menu.close_card()
+			_room.map_menu.cursor = 1
 			_room.map_menu.open_card()
+			_room.map_menu.open_picker(1)
 		2:
 			_shots.append(get_root().get_texture().get_image())
 			_room.map_menu.close_card()
-			_room.map_menu.cursor = 18
+			_room.map_menu.cursor = 4
 			_room.map_menu._update()
 			get_root().size = Vector2i(844, 390)
 		_:

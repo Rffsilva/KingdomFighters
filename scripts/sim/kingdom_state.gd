@@ -340,20 +340,130 @@ func keep_level() -> int:
 	return building_level(&"keep")
 
 
-## The realm settled to `at`: chests filled, an attack left open too long ended as lost.
-func realm_settle(at: int, realm_cfg: RealmConfig) -> void:
+## The realm settled to `at`: Hold, raids and chests settled, a governor whose oath was withdrawn sent home, an attack
+## left open too long ended as lost, and (with `castle`) the goods and Renown the Yields made put in the stores, up to
+## the Storehouse. Without `castle` they wait in map.owed.
+func realm_settle(at: int, realm_cfg: RealmConfig, castle: CastleConfig = null) -> void:
 	map.expire_attack(at, realm_cfg)
+	for t in map.governors.keys():
+		var g: Dictionary = map.governors[t]
+		if not _is_sworn(str(g.member), str(g.code)):
+			map.governors.erase(t)
 	map.settle(at, realm_cfg)
+	if castle != null and not map.owed.is_empty():
+		var stock := map.owed.duplicate()
+		var renown_made := int(stock.get("renown", 0))
+		stock.erase("renown")
+		add_goods("", stock, at, castle)
+		renown += renown_made
+		map.owed = {}
+
+
+func _is_sworn(member: String, code: String) -> bool:
+	var name := code_name(code)
+	for c in sworn_of(member):
+		if str(c) == code or (name != "" and code_name(str(c)) == name):
+			return true
+	return false
 
 
 ## Opens every chest of the realm into the treasury, with a ledger line (kind "realm"). Returns the gold.
-func realm_collect(who: String, at: int, realm_cfg: RealmConfig, config: KingdomConfig) -> int:
-	realm_settle(at, realm_cfg)
+func realm_collect(who: String, at: int, realm_cfg: RealmConfig, config: KingdomConfig, castle: CastleConfig = null) -> int:
+	realm_settle(at, realm_cfg, castle)
 	var gold := map.collect(at, realm_cfg)
 	if gold > 0:
 		treasury += gold
 		_note(who, REALM, gold, "Realm gold", at, config)
 	return gold
+
+
+## `who` buys the next level of `track` ("yield", "fort", "garrison") for `territory`: gold from the treasury, goods
+## from the stores. Returns "" or why not: not_held, track, max, keep (the Keep's level caps it, at least 1), gold, goods.
+func realm_upgrade(territory: int, track: String, who: String, at: int, realm_cfg: RealmConfig, config: KingdomConfig, castle: CastleConfig = null) -> String:
+	realm_settle(at, realm_cfg, castle)
+	if castle != null:
+		settle(at, castle)
+	if not map.is_held(territory):
+		return "not_held"
+	if track not in RealmState.TRACKS:
+		return "track"
+	var next := map.track_level(territory, track) + 1
+	if next > realm_cfg.max_track_level:
+		return "max"
+	if next > maxi(keep_level(), 1):
+		return "keep"
+	var cost := realm_cfg.track_cost(track, next)
+	if int(cost.get("gold", 0)) > treasury:
+		return "gold"
+	for good in CastleConfig.GOODS:
+		if int(cost.get(str(good), 0)) > goods_of(good):
+			return "goods"
+	for good in CastleConfig.GOODS:
+		if int(cost.get(str(good), 0)) > 0:
+			goods[str(good)] = goods_of(good) - int(cost[str(good)])
+	spend(who, int(cost.get("gold", 0)), "Upgraded %s %d" % [track, next], at, config)
+	map.set_track(territory, track, next)
+	map._log("upgraded", territory, 0, at, realm_cfg, next, track)
+	return ""
+
+
+## `member` stations the sworn fighter `code` as governor of `territory`. Returns "" or why not: not_held, not_sworn (not on
+## the Kingdom's roll under that member), taken (it has a governor), busy (the fighter governs elsewhere).
+func realm_govern(territory: int, member: String, code: String, at: int, realm_cfg: RealmConfig, castle: CastleConfig = null) -> String:
+	realm_settle(at, realm_cfg, castle)
+	if not map.is_held(territory):
+		return "not_held"
+	if not _is_sworn(member, code):
+		return "not_sworn"
+	if map.governors.has(territory):
+		return "taken"
+	if map.governing(member, code) >= 0:
+		return "busy"
+	map.governors[territory] = {"member": member, "code": code}
+	return ""
+
+
+## Sends the governor of `territory` home (only the member who posted it). Returns "" or not_held, none, not_yours.
+func realm_ungovern(territory: int, member: String, at: int, realm_cfg: RealmConfig, castle: CastleConfig = null) -> String:
+	realm_settle(at, realm_cfg, castle)
+	if not map.is_held(territory):
+		return "not_held"
+	if not map.governors.has(territory):
+		return "none"
+	if str(map.governors[territory].member) != member:
+		return "not_yours"
+	map.governors.erase(territory)
+	return ""
+
+
+## Locks the raid in the air for a played defence. Returns the defence kit (RealmState.begin_defence) or {}.
+func realm_begin_defence(at: int, realm_cfg: RealmConfig, castle: CastleConfig = null) -> Dictionary:
+	realm_settle(at, realm_cfg, castle)
+	return map.begin_defence(at, realm_cfg)
+
+
+## Ends the played defence. The dead leave the army; a win pays spoils like a defence siege (apply_battle at the raid's
+## threat) and beats the raid; a loss is a lost raid. Returns apply_battle's pay (a loss pays nothing) plus "territory",
+## "won" and "land_lost"; {} when no defence was begun (or it already timed out as lost).
+func realm_settle_defence(won: bool, lost: Dictionary, who: String, at: int, realm_cfg: RealmConfig, config: KingdomConfig, battles: BattleConfig, castle: CastleConfig = null) -> Dictionary:
+	realm_settle(at, realm_cfg, castle)
+	if map.raid.is_empty() or int(map.raid.begun_at) < 0:
+		return {}
+	var threat := int(map.raid.threat)
+	var paid := {"spoils": 0, "renown": 0, "repair": 0, "levels": 0, "lost": {}}
+	if won:
+		paid = apply_battle({"won": true, "threat": threat, "lost": lost}, who, at, config, battles)
+	else:
+		for kind in lost:
+			var gone := clampi(int(lost[kind]), 0, army_count(StringName(str(kind))))
+			if gone > 0 and str(kind) in army:
+				army[str(kind)] = army_count(StringName(str(kind))) - gone
+				paid.lost[str(kind)] = gone
+	var ended := map.end_defence(won, at, realm_cfg)
+	paid["territory"] = int(ended.get("territory", -1))
+	paid["won"] = won
+	paid["land_lost"] = bool(ended.get("land_lost", false))
+	return paid
 
 
 ## "" when the Kingdom may attack `territory` (and the attack is begun), else the reason (RealmState.can_attack).
@@ -389,7 +499,7 @@ func to_dict() -> Dictionary:
 		out["buildings"] = buildings.duplicate()
 	if not sworn.is_empty():
 		out["sworn"] = sworn.duplicate(true)
-	if not map.held.is_empty() or map.attacking >= 0 or not map.news.is_empty():
+	if not map.held.is_empty() or map.attacking >= 0 or not map.news.is_empty() or not map.owed.is_empty():
 		out["map"] = map.to_dict()
 	return out
 

@@ -20,6 +20,7 @@
   attack_taken          the land is taken: the family's call on low horns and drums
   attack_repelled       the attack fails: a falling low horn and a far gate shutting
   realm_open / _move / _collect / _march   the realm map: a map unrolled, a piece set down, a strongbox poured, a drum call
+  realm_raid / realm_beaten                a raid announced (the raiders' far horn, two drums), a raid beaten (drums, our horn)
 
 The horns are not the brass the music gave up: a lip buzz through two throat
 formants, rolled off under 1.6 kHz, scooping at most a semitone into the note
@@ -318,6 +319,20 @@ def realm_march():
     return dk.level(dk.room(dk.punch(x), dk.RT * 0.3, dk.WET * 0.4), -15.0)
 
 
+def realm_raid():
+    """A raid is announced on the realm map: the raiders' horn far off, rough and low, answered by two slow drums."""
+    horn_ = _horn(73.4, 0.9, scoop=0.4, fall=-1.5, top=900, rasp=0.45)
+    x = dk.mix((dk.lp(horn_, 1100) * 0.9, 0, 1), (_strike(85, 0.7, 0.35), 0.62, 1), (_strike(80, 0.9, 0.4), 0.9, 1))
+    return dk.level(dk.room(x, dk.RT * 0.9, dk.WET * 0.9), -15.0)
+
+
+def realm_beaten():
+    """A raid is beaten: three drum strikes closing in and our own horn, short and level, over them."""
+    horn_ = dk.mix(_horn(98.0, 0.6, scoop=0.15, fall=0.0, top=1100, rasp=0.25), (_horn(146.8, 0.6, scoop=0.15, fall=0.0, top=1100, rasp=0.2) * 0.5, 0, 1))
+    x = dk.mix((_strike(120, 0.6, 0.14), 0, 1), (_strike(120, 0.7, 0.14), 0.12, 1), (_strike(95, 1.0, 0.35), 0.26, 1), (horn_, 0.3, 0.9))
+    return dk.level(dk.room(dk.punch(x), dk.RT * 0.5, dk.WET * 0.6), -15.0)
+
+
 def recipes():
     r = {
         "siege_horn": horn, "siege_horn_enemy": horn_enemy, "siege_gate_hit": gate_hit,
@@ -327,6 +342,7 @@ def recipes():
         "siege_won": won, "siege_lost": lost, "siege_hire": hire,
         "attack_march": attack_march, "attack_ram": attack_ram, "attack_taken": attack_taken, "attack_repelled": attack_repelled,
         "realm_open": realm_open, "realm_move": realm_move, "realm_collect": realm_collect, "realm_march": realm_march,
+        "realm_raid": realm_raid, "realm_beaten": realm_beaten,
     }
     for take in range(2, len(GATE_TAKES) + 1):
         r["siege_gate_hit_%d" % take] = lambda k=take: gate_hit(k)

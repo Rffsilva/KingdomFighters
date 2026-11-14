@@ -34,6 +34,8 @@ var seed_value := 1
 var kit := {}
 ## "defend" or "attack": the kit's mode, a defence when it says none.
 var mode: StringName = BattleRunner.MODE_DEFEND
+## A territory's defence: the kit's `outpost` (see BattleGame.outpost_of), empty for the castle's.
+var outpost := {}
 var game: BattleGame
 var session: PartySession
 ## What the Online courtyard is rebuilt from when the siege is left: {code, account, kingdom, slot}.
@@ -74,6 +76,7 @@ func _init(world_link: WorldLink, setup: Dictionary, party_ids: Array, resume_in
 		sheets.append(sheet)
 	game = BattleGame.new(seed_value, threat, &"", sheets, kit, config)
 	mode = game.mode
+	outpost = game.outpost
 	threat = game.threat
 	var present: Array = []
 	for k in seat_ids.size():
