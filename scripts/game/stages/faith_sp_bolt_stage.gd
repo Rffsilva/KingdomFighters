@@ -25,9 +25,9 @@ const FIREBALL := 34.0
 const BEAM_WIDTH := 64.0
 const ARCHES := 5
 const CHAIN_LINKS := 8
-const LINK_SIZE := 24.0
+const LINK_SIZE := 30.0
 const WRAP_LINKS := 8
-const WRAP_R := 30.0
+const WRAP_R := 40.0
 const TETHER_HEIGHT := 230.0
 const TETHER_WIDTH := 26.0
 const TRAIL_LEN := 3.0
@@ -229,6 +229,10 @@ func _hook(at: Vector2, d: Vector2, colors: Array, al: float) -> void:
 func _wrap(end: Vector2, colors: Array, al: float, s: int) -> void:
 	var centre := end - Vector2(0, HIP)
 	var r := WRAP_R * (1.35 - 0.35 * minf(1.0, s / 6.0))
+	# The shackle: a bold gold ring round the hips with a glow, then the lashed links over it.
+	wash(centre, r * 2.2, Color(colors[1], 0.4 * al))
+	halo(centre, r * 1.25, colors, al, 0.4, 10.0)
+	light_pool(end, r * 1.8, colors[0], al * 0.8)
 	for n in WRAP_LINKS:
 		var ang := TAU * n / WRAP_LINKS + s * 0.05
 		var p := centre + Vector2(cos(ang) * r, sin(ang) * r * ArenaView.Y_SCALE)
