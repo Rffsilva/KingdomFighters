@@ -8,12 +8,14 @@ const LOOK := &"wild_sp_hurl"
 const AFTER_TICKS := 150
 ## Spin speed (radians a tick), arc height at its top (px) and the shadow's growth as it comes down.
 const SPIN := 0.28
-const ARC := 38.0
+const ARC := 52.0
+## The thing's size over its projectile (share).
+const THING_BOOST := 1.8
 const SHADOW_FROM := 0.6
 ## Overhead cock: height over the feet (px).
 const COCK_SIDE := -26.0
 const COCK_RAISE := 14.0
-const COCK_SIZE := 30.0
+const COCK_SIZE := 44.0
 ## The landing's size (share of the thing) and its pieces.
 const BURST_SHARE := 1.6
 const BURST_PIECES := 7
@@ -62,10 +64,10 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var turn := tick() * SPIN * (1.0 if int(run.seed) % 2 == 0 else -1.0)
 		if kind in [&"spear", &"shard", &"spray"]:
 			turn = s.dir.angle()
-		echoes(kind, c, s.dir, s.size, run.colors, al, turn, count(2), 16.0)
-		emblem(kind, c, s.size * 1.1, run.colors, al, s.dir, turn, false)
+		echoes(kind, c, s.dir, s.size * THING_BOOST, run.colors, al, turn, count(2), 16.0)
+		emblem(kind, c, s.size * THING_BOOST, run.colors, al, s.dir, turn, false)
 	var hit := impact(run)
 	if not hit.is_empty():
 		var size: float = float(run.get("last_size", 20.0)) * BURST_SHARE
-		linger(kind, hit, float(run.get("last_size", 20.0)) * 1.1, run.colors, al, run.get("last_dir", Vector2.RIGHT), tick() * SPIN)
+		linger(kind, hit, float(run.get("last_size", 20.0)) * THING_BOOST, run.colors, al, run.get("last_dir", Vector2.RIGHT), tick() * SPIN)
 		burst(kind, hit.foot, int(hit.age), run.colors, size, al, &"pieces", BURST_PIECES)
