@@ -33,8 +33,12 @@ func _ready() -> void:
 	_apply(DisplayServer.screen_get_refresh_rate())
 
 
-## Whether this run draws for a person: not a headless run, not a movie being written.
+## Whether this run draws for a person: not a headless run, not a movie being written,
+## not a tool run by `--script` (a shot tool draws into a SubViewport and waits for
+## `frame_post_draw`: with the engine resting, that frame never comes and the tool hangs).
 static func paces_here() -> bool:
+	if OS.get_cmdline_args().has("--script") or OS.get_cmdline_args().has("-s"):
+		return false
 	return enabled and DisplayServer.get_name() != "headless" and not OS.has_feature("movie")
 
 
