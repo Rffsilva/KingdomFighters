@@ -47,7 +47,7 @@ const CREST_AHEAD := 50.0
 const SWORD_W := 26.0
 const LINK := 12.0
 const AURA_FLAMES := 8
-const AURA_RADIUS := 92.0
+const AURA_RADIUS := 68.0
 
 ## Per Super: form (hymn, ankh, vow, aegis).
 const VARIANTS := {
@@ -147,7 +147,7 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 				var d := Vector2.from_angle(tick() * 0.06 + TAU * k / AURA_FLAMES)
 				if (d.y >= 0.0) != front:
 					continue
-				tongue(ground(c, d * AURA_RADIUS), 56.0 * g * stay, 36.0, colors, al * stay, k)
+				tongue(ground(c, d * AURA_RADIUS), 44.0 * g * stay, 26.0, colors, al * stay, k)
 
 
 func sky_layer(run: Dictionary, al: float) -> void:
