@@ -11,19 +11,19 @@ const BLADE := 150.0
 const BLADE_W := 36.0
 const BLADE_HEIGHT := 30.0
 ## The bombs: the spark's size, the burst's size (times the bomb's burst radius), ticks it shows.
-const SPARK := 14.0
-const BURST_TICKS := 16
+const SPARK := 22.0
+const BURST_TICKS := 30
 const BURST_SHARE := 1.0
 const FUSE_HEIGHT := 6.0
 ## The lit fuse's width and glow opacity, the bomb's size and its shadow (px).
-const FUSE_W := 6.0
+const FUSE_W := 10.0
 const FUSE_GLOW := 0.9
-const BOMB_R := 26.0
+const BOMB_R := 40.0
 ## Bombs in the row, ticks between one blast and the next, a blast's radius (px).
 const BOMB_ROW := 4
 const BLAST_STAGGER := 3
-const BLAST_R := 62.0
-const BOMB_SHADOW := 24.0
+const BLAST_R := 90.0
+const BOMB_SHADOW := 34.0
 
 
 func after_ticks() -> int:

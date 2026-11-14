@@ -14,7 +14,10 @@ const LOTUS := 26.0
 const GREAT_LOTUS := 70.0
 const LOTUS_PETALS := 8
 ## The reaper's wheel: radius (px), blades, its spin a tick.
-const WHEEL := 70.0
+const WHEEL := 100.0
+const WHEEL_HOLD := 14
+const BLADE_W := 9.0
+const BLADE_SIZE := 0.8
 const BLADES := 4
 const WHEEL_SPIN := 0.45
 ## Souls: how far from the path a foe gives up a wisp (px), the ghost scythe's size.
@@ -24,6 +27,10 @@ const SCYTHE := 130.0
 const LANE_W := 40.0
 const CHEVRONS := 6
 const LANCE := 120.0
+## The charger: length (fighter heights), how far ahead and down the lane it runs (px).
+const KNIGHT_LEN := 1.3
+const KNIGHT_AHEAD := 40.0
+const KNIGHT_LANE := 30.0
 const HOOVES := 10
 ## The meteor: its rock's size (px), how high it starts, the crater's size, the trail's length.
 const ROCK := 44.0
@@ -138,8 +145,9 @@ func _wheel(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 	var g := grand(run)
 	var since := since_active(run)
 	var grow := ease_out(startup_share(run))
-	if since >= a.active:
+	if since >= a.active + WHEEL_HOLD:
 		return
+	al *= 1.0 - clampf(float(since - a.active) / WHEEL_HOLD, 0.0, 1.0) if since > a.active else 1.0
 	var c := chest(feet)
 	var dir := screen_dir(int(run.facing))
 	var spin := tick() * WHEEL_SPIN * (1.0 if dir.x >= 0.0 else -1.0)
@@ -153,8 +161,8 @@ func _wheel(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 		var p := c + Vector2(cos(ang) * r * dir.x * 0.5, sin(ang) * r)
 		var out := (p - c).normalized() if p.distance_to(c) > 1.0 else Vector2.UP
 		var tangent := out.orthogonal() * (1.0 if dir.x >= 0.0 else -1.0)
-		solid_blade(c, p - out * r * 0.3, 6.0, style().wood, al)
-		thick(lune(p, r * 0.55, tangent, 0.28), side_vec(7.0), style().iron.lightened(0.3).lerp(colors[0], 0.3), al, 3.0)
+		solid_blade(c, p - out * r * 0.3, BLADE_W, style().wood, al)
+		thick(lune(p, r * BLADE_SIZE, tangent, 0.28), side_vec(10.0), style().iron.lightened(0.3).lerp(colors[0], 0.5), al, 3.0)
 	if front and since >= 0:
 		for k in count(6):
 			var u := fmod(tick() * 0.06 + k / 6.0, 1.0)
@@ -199,7 +207,7 @@ func _souls(run: Dictionary, feet: Vector2, al: float) -> void:
 			var mid := src.lerp(me, 0.5) - Vector2(0, 70.0 * g)
 			var p := src.lerp(mid, u).lerp(mid.lerp(me, u), u)
 			solid_blade(p, p + (src - me).normalized() * 18.0, 6.0, colors[0], al * (1.0 - u))
-			solid_ball(p, 7.0 * g, colors[0], al * (1.0 - u))
+			solid_ball(p, 11.0 * g, colors[0], al * (1.0 - u))
 			solid_ball(p, 3.5 * g, colors[1], al * (1.0 - u), false)
 
 
@@ -234,6 +242,12 @@ func _lance(run: Dictionary, feet: Vector2, al: float) -> void:
 	var u := ease_out(startup_share(run))
 	if int(run.at) >= a.startup + a.active + 6:
 		return
+	# The charger: a bull of the creature kit on the lane ahead of the caster, its rider's lance couched over it.
+	var lane_foot := feet + dir * KNIGHT_AHEAD + Vector2(0, KNIGHT_LANE)
+	drop_shadow(lane_foot, 6.0, 44.0 * KNIGHT_LEN, al * 0.8)
+	StageCreatures.quadruped(self, lane_foot, 1.0 if dir.x >= 0.0 else -1.0, KNIGHT_LEN * u, &"bull", colors[0], al * 0.95, tick() * 0.25)
+	for d in 4:
+		solid_ball(lane_foot - dir * (30.0 + 18.0 * d) + Vector2(0, -4.0), 9.0 * (1.0 - 0.15 * d), style().dirt, 0.7 * al, false)
 	# A ghost lance couched ahead and a kite shield before the body.
 	var base := chest(feet) + dir * 10.0
 	var tip := base + dir * LANCE * g * u

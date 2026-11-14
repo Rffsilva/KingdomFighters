@@ -15,8 +15,14 @@ const ECHO_GAP := 14.0
 ## The shadow's width as a share of the emblem and its darkness.
 const SHADOW_SHARE := 0.9
 ## The burst's size (share of the emblem), its pieces.
-const BURST_SHARE := 1.5
-const BURST_PIECES := 5
+const BURST_SHARE := 2.4
+## The bolt's size boost, the target-side emblem's hold and fade (ticks after the burst), its size over the bolt.
+const BOLT_BOOST := 1.45
+const HOLD_TICKS := 34
+const FADE_TICKS := 22
+const HIT_SHARE := 1.8
+const HIT_LIFT := 30.0
+const BURST_PIECES := 7
 
 
 func after_ticks() -> int:
@@ -39,10 +45,15 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 func draw_floor(run: Dictionary, al: float) -> void:
 	for s in shots(run):
 		drop_shadow(s.foot, SP_SHOT_LIFT, s.size * SHADOW_SHARE * 1.4, al * 0.9)
-	var hit := impact(run)
+	var hit := impact(run, HOLD_TICKS + FADE_TICKS)
 	if not hit.is_empty():
 		var size: float = float(run.get("last_size", 20.0)) * BURST_SHARE
 		burst(_kind(run), hit.foot, int(hit.age), run.colors, size, al, &"ring")
+		var hold := 1.0 - clampf(float(int(hit.age) - HOLD_TICKS) / FADE_TICKS, 0.0, 1.0)
+		if hold > 0.01:
+			var sz: float = float(run.get("last_size", 20.0)) * HIT_SHARE
+			floor_ring(hit.foot, sz * 0.9, Color(run.colors[0], 0.9 * al * hold), 4.0)
+			drop_shadow(hit.foot, HIT_LIFT, sz * 1.2, al * hold)
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -50,10 +61,12 @@ func draw_air(run: Dictionary, al: float) -> void:
 	for s in shots(run):
 		var c: Vector2 = s.foot - Vector2(0, SP_SHOT_LIFT)
 		var turn := tick() * SPIN + float(run.seed)
-		echoes(kind, c, s.dir, s.size, run.colors, al, turn, count(ECHOES), ECHO_GAP)
-		emblem(kind, c, s.size, run.colors, al, s.dir, turn, false)
-	var hit := impact(run)
+		echoes(kind, c, s.dir, s.size * BOLT_BOOST, run.colors, al, turn, count(ECHOES), ECHO_GAP)
+		emblem(kind, c, s.size * BOLT_BOOST, run.colors, al, s.dir, turn, false)
+	var hit := impact(run, HOLD_TICKS + FADE_TICKS)
 	if not hit.is_empty():
 		var size: float = float(run.get("last_size", 20.0)) * BURST_SHARE
-		linger(kind, hit, float(run.get("last_size", 20.0)), run.colors, al, run.get("last_dir", Vector2.RIGHT), tick() * SPIN)
+		var hold := 1.0 - clampf(float(int(hit.age) - HOLD_TICKS) / FADE_TICKS, 0.0, 1.0)
+		var settle := ease_out(minf(float(hit.age) / 4.0, 1.0))
+		emblem(kind, hit.foot - Vector2(0, HIT_LIFT), float(run.get("last_size", 20.0)) * HIT_SHARE * (1.15 - 0.15 * settle), run.colors, al * hold, run.get("last_dir", Vector2.RIGHT), tick() * SPIN, false)
 		burst(kind, hit.foot, int(hit.age), run.colors, size, al, &"pieces", BURST_PIECES)

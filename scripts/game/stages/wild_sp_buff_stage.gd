@@ -5,13 +5,19 @@ extends "res://scripts/game/stages/wild_parts.gd"
 ## Lotus: a lotus blooms at the feet and its petals drift up. Over in about a second and a half.
 
 const LOOK := &"wild_sp_buff"
-const AFTER_TICKS := 40
+const AFTER_TICKS := 90
 ## The whole picture's length in ticks from the cast and the ring's radius (px).
-const LIFE := 48
-const RING := 46.0
+const LIFE := 120
+const RING := 56.0
 ## Bark plates, their height; the avatar's size; the eye's height over the feet; the lotus size.
 const PLATES := 8
-const PLATE_H := 56.0
+const PLATE_H := 84.0
+const PLATE_W := 28.0
+## The avatar spirit's length (fighter heights), how far behind the caster it stands, its glow radius; the share the buff holds at.
+const AVATAR_LEN := 1.9
+const AVATAR_BACK := 40.0
+const AVATAR_GLOW := 90.0
+const HOLD := 0.55
 const AVATAR := 46.0
 const EYE_HEIGHT := 88.0
 const EYE_RAYS := 8
@@ -33,20 +39,16 @@ func _u(run: Dictionary) -> float:
 
 func _fade(run: Dictionary) -> float:
 	var u := _u(run)
-	return minf(ease_out(minf(u * 4.0, 1.0)), 1.0 - ease_in(clampf((u - 0.6) / 0.4, 0.0, 1.0)))
+	return minf(ease_out(minf(u * 4.0, 1.0)), 1.0 - (1.0 - HOLD) * ease_in(clampf((u - 0.3) / 0.5, 0.0, 1.0)) - HOLD * ease_in(clampf((u - 0.85) / 0.15, 0.0, 1.0)))
 
 
 func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
 	var f := _fade(run)
 	var colors: Array = run.colors
 	floor_ring(feet, RING * (1.4 - 0.4 * ease_out(_u(run) * 2.0)), Color(colors[0], 0.95 * al * f), 3.0)
-	if mode(run) == &"avatar":
-		_avatar(run, feet, al * f)
-	_plates(run, feet, al * f, false)
 
 
-func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
-	_plates(run, feet, al * _fade(run), true)
+
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -54,6 +56,12 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var f := _fade(run)
 	var u := _u(run)
 	var colors: Array = run.colors
+	if mode(run) == &"avatar":
+		_avatar(run, feet, al * f)
+	if mode(run) == &"bark":
+		light_pool(feet, RING * 1.3, colors[1], al * f * 0.6)
+		_plates(run, feet, al * f, false)
+		_plates(run, feet, al * f, true)
 	match mode(run):
 		&"eye":
 			# A third eye floats at the chest, a halo of rays turning round it on a floor parallel ellipse.
@@ -81,8 +89,11 @@ func draw_air(run: Dictionary, al: float) -> void:
 func _avatar(run: Dictionary, feet: Vector2, al: float) -> void:
 	var u := _u(run)
 	var s := side_of(run)
-	var c := feet + Vector2(-s * 26.0, -70.0 - 20.0 * ease_out(minf(u * 3.0, 1.0)))
-	beast_head(&"bear", c, AVATAR * ease_out(minf(u * 3.0, 1.0)), s, 0.6 * sin(u * PI), Color(run.colors[0], 0.55 * al), run.colors[1], 0.6 * al)
+	var rise := ease_out(minf(u * 3.0, 1.0))
+	var back := feet + Vector2(-s * AVATAR_BACK, -10.0)
+	wash(back - Vector2(0, 50.0), AVATAR_GLOW, Color(run.colors[1], 0.3 * al))
+	StageCreatures.quadruped(self, back, s, AVATAR_LEN * rise, &"bear", run.colors[0], 0.85 * al, tick() * 0.03)
+	beast_head(&"bear", feet + Vector2(-s * 26.0, -120.0 - 14.0 * rise), AVATAR * rise, s, 0.6 * sin(u * PI), Color(run.colors[0], 0.7 * al), run.colors[1], 0.7 * al)
 
 
 func _plates(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
@@ -95,6 +106,6 @@ func _plates(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 		if in_front(foot, feet) != front:
 			continue
 		contact_shadow(foot, 8.0, al)
-		solid_box(foot, 20.0, 8.0, PLATE_H * up * (0.8 + 0.2 * noise(k, 2)), style().wood, al * (0.5 if front else 0.9), ang + PI * 0.5)
+		solid_box(foot, PLATE_W, 12.0, PLATE_H * up * (0.8 + 0.2 * noise(k, 2)), style().wood, al * (0.8 if front else 0.95), ang + PI * 0.5)
 		if k % 2 == 0:
-			emblem(&"leaf", foot - Vector2(0, PLATE_H * up + 4.0), 9.0, run.colors, al, Vector2.RIGHT, ang, false)
+			emblem(&"leaf", foot - Vector2(0, PLATE_H * up + 4.0), 14.0, run.colors, al, Vector2.RIGHT, ang, false)
