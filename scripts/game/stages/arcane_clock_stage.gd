@@ -24,7 +24,8 @@ const PAGE_SIZE := 70.0
 const SHOCK_TICKS := 16
 ## The upright clock face: how far behind the dial's centre (share of its radius), its height, band, post and hand widths.
 const FACE_BACK := 0.9
-const FACE_H := 130.0
+const FACE_H := 150.0
+const FACE_TILT := 0.5
 const FACE_RING_W := 9.0
 const FACE_POST_W := 14.0
 const FACE_HAND_W := 8.0
@@ -93,16 +94,26 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var foot := ground(c, Vector2(0, -_r(run) * FACE_BACK))
 	var h := FACE_H * u
 	var colors: Array = run.colors
-	solid_post(foot, h * 0.35, FACE_POST_W, Color(style().ink.lerp(colors[0], 0.6), 1.0), al)
-	upright_ring(foot - Vector2(0, h * 0.2), Vector2(0, 1), h, 1.0, FACE_RING_W, colors[0], Color(style().bone, 0.9), al)
-	var mid := foot - Vector2(0, h * 0.2 + h * 0.5)
+	var rad := h * 0.5
+	var mid := foot - Vector2(0, h * 0.62)
+	var sq := cos(FACE_TILT)
+	# A thick clock standing on a short post, tipped back toward the camera: a rim disc, a pale face, ticks and hands
+	# laid on the face (squashed with the tilt), a cast shadow on the dial.
+	cast(foot, rad * 0.9, h * 0.6, al * 0.7)
+	drop_shadow(foot, h * 0.4, rad * 1.1, al)
+	solid_post(foot, h * 0.3, FACE_POST_W, Color(style().ink.lerp(colors[0], 0.6), 1.0), al)
+	solid_disc(mid, rad, FACE_TILT, Color(colors[0], 1.0), al)
+	solid_disc(mid - Vector2(0, rad * 0.06), rad * 0.84, FACE_TILT, Color(style().bone.lerp(colors[1], 0.25), 1.0), al)
 	var t := float(mini(int(run.at), a.startup))
-	for hand in [[-t * HAND_RACE * 0.25, 0.28], [-t * HAND_RACE, 0.42]]:
-		var d := Vector2.from_angle(float(hand[0]) - PI * 0.5)
-		solid_blade(mid, mid + d * h * float(hand[1]), FACE_HAND_W, Color(colors[1], 1.0), al)
 	for k in 12:
 		var d2 := Vector2.from_angle(TAU * k / 12.0)
-		v.draw_line(mid + d2 * h * 0.4, mid + d2 * h * 0.46, Color(colors[0], al), 3.0)
+		var e2 := Vector2(d2.x, d2.y * sq)
+		v.draw_line(mid + e2 * rad * 0.66, mid + e2 * rad * 0.8, Color(style().ink, al), 4.0 if k % 3 == 0 else 2.0)
+	for hand in [[-t * HAND_RACE * 0.25, 0.45], [-t * HAND_RACE, 0.7]]:
+		var d := Vector2.from_angle(float(hand[0]) - PI * 0.5)
+		var tip := mid + Vector2(d.x, d.y * sq) * rad * float(hand[1])
+		solid_blade(mid, tip, FACE_HAND_W, Color(style().ink.lerp(colors[0], 0.5), 1.0), al)
+	solid_ball(mid, rad * 0.1, Color(colors[1], 1.0), al)
 
 
 func _crystals(run: Dictionary, c: Vector2, feet: Vector2, al: float, back: bool) -> void:
