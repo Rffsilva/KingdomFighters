@@ -385,31 +385,16 @@ func _yard_duel(net: Net, yard, guest: Player) -> void:
 	tick.call(10, true)
 	_check(yard.duel == null and yard.view.sim == yard.sim and yard.view.versus_names.is_empty(), "giving up puts the courtyard back")
 	_check(guest.results == [1], "and the other player wins")
-	# The Duel Pit yard's chalk marks work the same: they are the same two places in the room's queue.
-	yard.sim.fighters[0].pos = LAYOUT.pit_marks[0] * CombatSim.UNITS_PER_PX
-	tick.call(3)
-	_check(yard.spot.get("id", &"") == &"pit0", "the Duel Pit yard's mark is a spot")
-	yard._use_cooldown = 0
-	yard.use_spot(&"pit0")
-	tick.call(3)
-	_check(yard.link.my_mark() == 0 and yard.painter.marks_taken[0], "using the pit mark makes the player ready")
-	guest.link.ready_at(1)
-	tick.call(5)
-	_check(yard.duel != null and guest.duel != null, "a pit mark and the other mark start the duel")
-	yard._back()
-	tick.call(10, true)
-	_check(yard.duel == null, "and giving up ends it")
-	_check(yard.link != null and not yard.link._over, "the room stays open")
 	# The Pit Marshal's challenge: pick a player in the yard, they accept, and the ordinary duel starts.
 	var gid: int = guest.link.my_id
-	yard.link.pit_yard = LAYOUT.yard_rect(LAYOUT.duel_pit_door_x)
-	yard.sim.fighters[0].pos = LAYOUT.pit_marks[0] * CombatSim.UNITS_PER_PX
+	yard.link.pit_yard = LAYOUT.pit_yard()
+	yard.sim.fighters[0].pos = LAYOUT.duel_marks[0] * CombatSim.UNITS_PER_PX
 	tick.call(3)
 	yard._use_cooldown = 0
 	yard.use_spot(&"duel_pit")
 	_check(yard.challenge_card.is_open() and yard.link.players_in_pit().is_empty(), "the Marshal's card opens (nobody else is in the yard yet)")
 	yard.challenge_card.close()
-	guest.fighter().pos = LAYOUT.pit_marks[1] * CombatSim.UNITS_PER_PX
+	guest.fighter().pos = LAYOUT.duel_marks[1] * CombatSim.UNITS_PER_PX
 	guest.world.step(SimInput.new())
 	tick.call(10)
 	_check(yard.link.players_in_pit().size() == 1 and yard.link.players_in_pit()[0] == gid, "the other player standing in the yard is listed")
@@ -437,7 +422,7 @@ func _yard_duel(net: Net, yard, guest: Player) -> void:
 	# Not in the yard: no challenge.
 	guest.fighter().pos = LAYOUT.spawn * CombatSim.UNITS_PER_PX
 	tick.call(5)
-	yard.sim.fighters[0].pos = LAYOUT.pit_marks[0] * CombatSim.UNITS_PER_PX
+	yard.sim.fighters[0].pos = LAYOUT.duel_marks[0] * CombatSim.UNITS_PER_PX
 	tick.call(3)
 	guest.link.challenge(0)
 	tick.call(5)

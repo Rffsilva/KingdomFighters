@@ -1702,6 +1702,9 @@ func _draw_closed_signs() -> void:
 			if s.id != id:
 				continue
 			var area: Rect2i = s.area
+			if id == &"throne":
+				# The hall's board hangs on its shut doors, not on the throne inside.
+				area = LAYOUT.hall_door()
 			var top := view.window_pos((area.position + Vector2i(area.size.x / 2, 0)) * CombatSim.UNITS_PER_PX)
 			if top.x < -80 or top.x > 1360 or top.y < -40 or top.y > 760:
 				continue
