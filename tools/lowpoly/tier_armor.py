@@ -397,8 +397,17 @@ def cloak(angles, rows, color, seed=0):
 
 
 def acolyte_helm():
-    m = hood(ACOLYTE, peak=(0, -7.5, 15.5), seed=2)
-    m += column([(NECK_Z - 2.2, 13.1, 9.7, 0, -0.8), (NECK_Z - 0.8, 12.6, 9.3, 0, -0.8)], 10, ACOLYTE_DARK)
+    """A linen coif and veil round the head, falling rounded onto the shoulders,
+    with a thin gold circlet across the brow."""
+    rx, ry = H.skull_radius(hz(0), 2.6)
+    rings = [ring(0, -0.8, NECK_Z - 7.0, 18.0, 12.4, 12), ring(0, -0.8, NECK_Z - 2.5, 15.0, 11.0, 12),
+             ring(0, -1.0, hz(-6), rx + 0.8, ry + 0.6, 12), ring(0, -0.8, hz(3), rx + 0.6, ry + 0.4, 12),
+             ring(0, -1.0, hz(8), rx - 0.2, ry - 0.2, 12), ring(0, -1.2, hz(11.5), rx - 3.4, ry - 3.4, 12), [(0, -1.4, hz(13.2))]]
+    m = _cut_front(loft(rings, ACOLYTE, cap_bottom=False), hz(-6.5), hz(7.5), 46).jitter(0.2, 2)
+    m += column([(NECK_Z - 2.7, 15.2, 11.2, 0, -0.8), (NECK_Z - 1.0, 14.0, 10.4, 0, -0.8)], 12, ACOLYTE_DARK)
+    c = H.skull_radius(hz(5.0), 3.2)
+    m += column([(hz(4.2), c[0], c[1], 0, -0.4), (hz(5.4), c[0], c[1], 0, -0.4)], 12, PONTIFF_GOLD)
+    m += sphere((0, c[1] - 0.4, hz(4.8)), 1.1, 4, 2, PONTIFF_GOLD)
     return m
 
 
@@ -414,7 +423,15 @@ def acolyte_chest():
               ACOLYTE_ROPE)
     m += sphere((6.4, 11.4, HIP_Z - 9.5), 1.2, 5, 2, ACOLYTE_ROPE)
     m += tube([(-5.5, 10.0, 51.0), (0, 13.0, 43.5), (5.5, 10.0, 51.0)], [0.35] * 3, 3, ACOLYTE_ROPE)
-    m += sun((0, 13.4, 41.5), 2.6, WOOD_SUN, rays=6)
+    m += sun((0, 13.4, 41.5), 2.6, PONTIFF_GOLD, rays=6)
+    # A gold stole over the shoulders, hanging front and back, a sun mark on the back.
+    for side in (-1, 1):
+        m += tube([front(SHOULDER_Z + 3.0, 7.0, side * 8.0), front(40.0, 3.4, side * 7.5), front(HIP_Z - 4.0, 3.0, side * 7.0)],
+                  [2.6, 2.4, 2.6], 4, PONTIFF_GOLD, squash=0.35)
+        m += tube([back(SHOULDER_Z + 3.0, 7.0, side * 8.0), back(40.0, 8.0, side * 8.0), back(HIP_Z + 2.0, 8.5, side * 7.5)],
+                  [2.6, 2.4, 2.6], 4, PONTIFF_GOLD, squash=0.35)
+    m += box(back(HIP_Z + 8.0, 8.6), (13.0, 1.0, 16.0), PONTIFF_GOLD)
+    m += sun(back(HIP_Z + 8.0, 9.4), 5.0, ACOLYTE_ROPE, rays=8)
     return m
 
 
@@ -1733,7 +1750,7 @@ TIER_SETS = ["apprentice", "archmage", "starweaver", "acolyte", "hierophant", "s
 TIER1_ACCENTS = {
     "tribesman": ("#3a7ab0", "#ece0c4", 2.6, 4.0),      # woad blue, bone studs
     "apprentice": ("#7a50c8", "#e0b858", 4.0, 1.6),     # violet, gold stitches
-    "acolyte": ("#e0a41e", "#a8502e", 3.8, -3.0),       # sun gold, terracotta
+    "acolyte": ("#e0a41e", "#a8502e", 2.6, 4.8),       # sun gold, terracotta
     "poacher": ("#b8502e", "#dcd0a4", 2.6, -0.2),        # rust red, cream
     "squire": ("#2f62b0", "#d4aa48", 3.6, 3.0),         # heraldic blue, brass
     "pit_fighter": ("#b02a2e", "#ecdcb8", 2.6, 3.0),    # crimson, ivory

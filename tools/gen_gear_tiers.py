@@ -132,7 +132,7 @@ ARCHETYPES = {
         ],
         "armor_type": 4,
         "sets": [
-            _set_names("acolyte", "Acolyte's", "Hood", "Gloves", "Linen Robe", "Leggings"),
+            _set_names("acolyte", "Acolyte's", "Coif", "Gloves", "Linen Robe", "Leggings"),
             ("dawn_vestments", None),
             _set_names("hierophant", "Hierophant's", "Nemes", "Bracers", "Robe", "Kilt"),
             _set_names("sun_pontiff", "Sun Pontiff's", "Mitre", "Gloves", "Vestment", "Cassock"),
@@ -150,7 +150,7 @@ ARCHETYPES = {
         ],
         "armor_type": 3,
         "sets": [
-            _set_names("poacher", "Poacher's", "Hood", "Gloves", "Jerkin", "Breeches"),
+            _set_names("poacher", "Poacher's", "Cap", "Gloves", "Jerkin", "Breeches"),
             ("duelist", None),
             _set_names("falconer", "Falconer's", "Hood", "Gauntlets", "Mantle", "Breeches"),
             _set_names("stormfeather", "Stormfeather", "Crest", "Gloves", "Cloak", "Leggings"),
@@ -247,7 +247,7 @@ ARCHETYPES = {
         ],
         "armor_type": 8,
         "sets": [
-            _set_names("cutpurse", "Cutpurse's", "Hood", "Gloves", "Jerkin", "Leggings"),
+            _set_names("cutpurse", "Cutpurse's", "Scarf", "Gloves", "Jerkin", "Leggings"),
             ("shadowweave", None),
             _set_names("frostfang", "Frostfang", "Mask", "Wraps", "Coat", "Leggings"),
             _set_names("gloam_wraith", "Gloam Wraith", "Mask", "Wraps", "Shroud", "Leggings"),
