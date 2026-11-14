@@ -2321,6 +2321,9 @@ func _organic_props() -> Array[Dictionary]:
 		var stop: Rect2i = layout.get(GROWTH_STOPS[id])
 		var ground := Rect2(stop)
 		out.append({"y": int(ground.end.y + 6.0) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_growth(canvas, id, ground)})
+		# What stands behind the stop's figure (wall, roof, work pieces) draws before it.
+		if id != &"vault" and id != &"barracks" and id != &"walls":
+			out.append({"y": int(ground.position.y - GROWTH_BACK - 2.0) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_growth_back(canvas, id, ground)})
 	for bastion in layout.bastions:
 		out.append({"y": bastion.end.y * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_bastion(canvas, Rect2(bastion))})
 	out.append({"y": layout.open_world_gate.end.y * CombatSim.UNITS_PER_PX + 1, "draw": _draw_open_world_gate})
@@ -2550,6 +2553,17 @@ static func _ellipse_screen(c: Vector2, rx: float, ry: float, n := 16) -> Packed
 ## Marshal's yard and the Walls and gate at the Gatekeeper's gate (their castle levels, three looks like the castle's).
 const GROWTH_STOPS := {&"forge": "blacksmith", &"vault": "kingdom_bank", &"training_yard": "trainer", &"school_of_arms": "weapon_master",
 	&"library": "book", &"dice_table": "gambler", &"barracks": "marshal", &"walls": "gatekeeper"}
+## The grown stops' structure (look 2 timber, look 3 stone and tile), px: the wall's margin past the footprint, its distance behind
+## the footprint, its height by look (2, 3), the roof's rise above it, its reach toward the viewer and the stone base course.
+const GROWTH_PAD := 26.0
+const GROWTH_BACK := 6.0
+const GROWTH_WALL := {2: 88.0, 3: 104.0}
+const GROWTH_ROOF_RISE := 12.0
+const GROWTH_ROOF_REACH := 24.0
+const GROWTH_BASE_COURSE := 14.0
+## The Vault's annex beside the building (width, height), its strongbox stack's offset from the building's right edge.
+const GROWTH_ANNEX := Vector2(56.0, 48.0)
+const GROWTH_STACK_OFFSET := 84.0
 ## The levels the painter draws, set by the courtyard: {courtyard building id: 1 to 5} and {castle building id: 0 to 10}.
 var yard_levels: Dictionary = {}
 var castle_levels: Dictionary = {}
@@ -2573,16 +2587,182 @@ func _draw_growth(canvas: CanvasItem, id: StringName, r: Rect2) -> void:
 	var gap := 22.0
 	var plinths := [Rect2(r.position.x - gap - 30.0, r.end.y - 14.0, 30.0, 16.0), Rect2(r.end.x + gap, r.end.y - 14.0, 30.0, 16.0)]
 	for k in plinths.size():
+		if id == &"vault" and k == 0:
+			continue
 		var top: Color = style.grace.darkened(0.25) if look >= 3 else style.keep_light
 		_block(canvas, plinths[k], 10.0 if look == 2 else 14.0, top, style.keep_stone, 0.5)
 	var right_top := at(Vector2(plinths[1].get_center().x, plinths[1].position.y + 8.0)) - Vector2(0, 10.0 if look == 2 else 14.0)
 	_draw_trade_sign(canvas, id, right_top)
 	_draw_dressing(canvas, &"banner_pole", Vector2(plinths[1].end.x + 8.0, r.end.y))
-	if look >= 3:
+	if look >= 3 and id != &"vault":
 		_draw_dressing(canvas, &"banner_pole", Vector2(plinths[0].position.x - 8.0, r.end.y))
 		_draw_lamp(canvas, at(Vector2(plinths[0].get_center().x, r.end.y - 2.0)), int(r.position.x))
 		var left_top := at(Vector2(plinths[0].get_center().x, plinths[0].position.y + 8.0)) - Vector2(0, 14.0)
 		_draw_trade_sign(canvas, id, left_top)
+	if id == &"vault":
+		_draw_vault_growth(canvas, r, look)
+
+
+## What stands behind a grown stop's figure. Look 2 (levels 3 and 4): a timber wall on a stone base course, a shingled lean-to
+## roof on two posts and the stop's second work piece. Look 3 (level 5): stone, a tiled roof with gold trim, two banners.
+## The footprint, the figure and the interact area stay clear: everything stands behind the footprint's back edge.
+func _draw_growth_back(canvas: CanvasItem, id: StringName, r: Rect2) -> void:
+	var look := growth_look(id)
+	if look <= 1 or not _on_screen(canvas, at(r.get_center())):
+		return
+	var x0 := r.position.x - GROWTH_PAD
+	var x1 := r.end.x + GROWTH_PAD
+	var yb := r.position.y - GROWTH_BACK
+	var h: float = GROWTH_WALL[look]
+	var stone := look >= 3
+	_block(canvas, Rect2(x0, yb - 8.0, x1 - x0, 8.0), h, style.keep_light if stone else style.wood_light,
+		style.keep_stone if stone else style.wood, 0.5 if stone else 0.0, not stone)
+	_block(canvas, Rect2(x0 - 2.0, yb - 8.0, x1 - x0 + 4.0, 10.0), GROWTH_BASE_COURSE, style.keep_light, style.keep_stone, 0.5)
+	var ba := at(Vector2(x0, yb))
+	var bb := at(Vector2(x1, yb))
+	var face := Rect2(ba.x, ba.y - h, bb.x - ba.x, h)
+	_draw_growth_piece(canvas, id, face, look)
+	_draw_growth_roof(canvas, id, face, look)
+	if look >= 3:
+		for end in [face.position.x + 16.0, face.end.x - 16.0]:
+			_draw_banner(canvas, Vector2(end, face.position.y + 8.0))
+
+
+## The lean-to roof over the wall's face: a slab whose far edge sits above the wall and whose near edge reaches toward the
+## viewer, on two posts at the wall's ends. Shingles of wood at look 2, red tiles and a gold fascia at look 3. The Dice table's
+## roof is its striped awning at look 2.
+func _draw_growth_roof(canvas: CanvasItem, id: StringName, face: Rect2, look: int) -> void:
+	var back_y := face.position.y - GROWTH_ROOF_RISE
+	var front_y := back_y + GROWTH_ROOF_REACH
+	var over := 10.0
+	var left := face.position.x - over
+	var right := face.end.x + over
+	var slab := PackedVector2Array([Vector2(left, back_y), Vector2(right, back_y), Vector2(right + 5.0, front_y), Vector2(left - 5.0, front_y)])
+	for x in [face.position.x + 1.0, face.end.x - 1.0]:
+		_beam(canvas, Vector2(x, face.end.y + 4.0), Vector2(x, front_y + 4.0), style.wood_dark, 6.0, "prop_wood_face")
+	if look >= 3:
+		var tile := style.banner.darkened(0.2)
+		_poly(canvas, slab, tile)
+		var rows := 3
+		for k in rows:
+			var y := lerpf(back_y, front_y, float(k + 1) / float(rows + 1))
+			canvas.draw_line(Vector2(left - 2.0, y), Vector2(right + 2.0, y), style.ink, 1.0)
+			var x := left + (8.0 if k % 2 == 0 else 0.0)
+			while x < right:
+				canvas.draw_line(Vector2(x, y), Vector2(x, lerpf(back_y, front_y, float(k + 2) / float(rows + 1))), Color(style.ink, 0.6), 1.0)
+				x += 16.0
+		canvas.draw_rect(Rect2(left - 5.0, front_y, right - left + 10.0, 4.0), style.grace)
+		for x in [face.position.x + 1.0, face.end.x - 1.0]:
+			canvas.draw_circle(Vector2(x, front_y + 4.0), 4.0, style.grace)
+	elif id == &"dice_table":
+		var stripes := 8
+		var span := (right - left + 10.0) / stripes
+		for k in stripes:
+			var xa := left - 5.0 + k * span
+			_poly(canvas, PackedVector2Array([Vector2(xa + 5.0 * k / stripes, back_y), Vector2(xa + span + 5.0 * (k + 1) / stripes, back_y),
+				Vector2(xa + span, front_y + 8.0), Vector2(xa, front_y + 8.0)]), style.bone if k % 2 == 0 else style.banner, 1.0)
+	else:
+		_textured(canvas, slab, "prop_wood_top", style.wood_light)
+		canvas.draw_rect(Rect2(left - 5.0, front_y, right - left + 10.0, 4.0), style.wood_dark)
+
+
+## The stop's second work piece on the wall's face (`face`, screen px): the Forge's second anvil and chimney, the Training
+## yard's straw dummies and weapon rack, the School of arms' practice weapons and pennant line, the Library's shelves and
+## reading lamp, the Dice table's lantern string.
+func _draw_growth_piece(canvas: CanvasItem, id: StringName, face: Rect2, look: int) -> void:
+	var fy := face.end.y
+	var left := face.position.x
+	var right := face.end.x
+	match str(id):
+		"forge":
+			# A second anvil on a stump, and a stone chimney through the roof with a hearth's glow and a little smoke.
+			canvas.draw_rect(Rect2(left + 8.0, fy - 12.0, 16.0, 12.0), style.wood_dark)
+			_draw_trade_sign(canvas, id, Vector2(left + 16.0, fy - 12.0))
+			var chim := Rect2(right - 34.0, face.position.y - 34.0, 18.0, 40.0)
+			_poly(canvas, _rect(chim), style.keep_stone, 1.5)
+			canvas.draw_rect(Rect2(chim.position + Vector2(-3, -4), Vector2(24, 6)), style.keep_light)
+			canvas.draw_circle(Vector2(right - 25.0, fy - 8.0), 12.0, Color(style.hyperarmor_rim, 0.28))
+			for k in 3:
+				var rise := fmod(_tick() * 0.4 + k * 14.0, 42.0)
+				canvas.draw_circle(chim.position + Vector2(9.0 + sin(rise * 0.2 + k) * 4.0, -8.0 - rise), 4.0 + rise * 0.08, Color(style.stone_light, 0.5 - rise * 0.01))
+		"training_yard":
+			# Two straw dummies on posts, and a weapon rack.
+			for dx in [left + 18.0, right - 20.0]:
+				_beam(canvas, Vector2(dx, fy), Vector2(dx, fy - 52.0), style.wood_dark, 4.0, "prop_wood_face")
+				canvas.draw_line(Vector2(dx - 15.0, fy - 38.0), Vector2(dx + 15.0, fy - 38.0), style.wood_dark, 4.0)
+				canvas.draw_circle(Vector2(dx, fy - 30.0), 10.0, style.grace_pale.darkened(0.25))
+				canvas.draw_circle(Vector2(dx, fy - 54.0), 7.0, style.grace_pale.darkened(0.2))
+				canvas.draw_line(Vector2(dx - 8.0, fy - 31.0), Vector2(dx + 8.0, fy - 31.0), style.banner, 3.0)
+			var rack := right - 52.0
+			canvas.draw_line(Vector2(rack - 14.0, fy), Vector2(rack - 14.0, fy - 36.0), style.wood_dark, 3.0)
+			canvas.draw_line(Vector2(rack + 14.0, fy), Vector2(rack + 14.0, fy - 36.0), style.wood_dark, 3.0)
+			canvas.draw_line(Vector2(rack - 16.0, fy - 24.0), Vector2(rack + 16.0, fy - 24.0), style.wood_dark, 3.0)
+			for k in 3:
+				canvas.draw_line(Vector2(rack - 9.0 + k * 9.0, fy - 22.0), Vector2(rack - 6.0 + k * 9.0, fy - 46.0), style.bone if k != 1 else style.iron, 3.0)
+		"school_of_arms":
+			# Racks of practice weapons each side of the figure, and a pennant line under the roof.
+			for k in 2:
+				var bx := left + 22.0 + k * (right - left - 44.0)
+				canvas.draw_line(Vector2(bx - 14.0, fy - 22.0), Vector2(bx + 14.0, fy - 22.0), style.wood_dark, 3.0)
+				for j in 3:
+					canvas.draw_line(Vector2(bx - 10.0 + j * 10.0, fy - 24.0), Vector2(bx - 8.0 + j * 10.0, fy - 52.0), style.bone if j != 1 else style.wood_light, 3.0)
+					canvas.draw_line(Vector2(bx - 13.0 + j * 10.0, fy - 36.0), Vector2(bx - 5.0 + j * 10.0, fy - 36.0), style.grace_dark, 2.0)
+			var ly := face.position.y + 6.0
+			canvas.draw_line(Vector2(left, ly), Vector2(right, ly + 6.0), style.wood_dark, 1.5)
+			for k in 6:
+				var px := lerpf(left + 6.0, right - 12.0, k / 5.0)
+				var py := ly + 6.0 * (px - left) / (right - left)
+				_poly(canvas, PackedVector2Array([Vector2(px, py), Vector2(px + 10.0, py), Vector2(px + 5.0, py + 13.0)]), style.banner if k % 2 == 0 else style.grace, 1.0)
+		"library":
+			# Shelves of books each side of the figure, and a reading lamp.
+			var tones := [style.banner, style.wood_light, style.parry_magic, style.grace_dark, style.moss]
+			for row in 2:
+				var sy := fy - 26.0 - row * 26.0
+				for side in 2:
+					var sx := left + 6.0 if side == 0 else right - 40.0
+					canvas.draw_line(Vector2(sx, sy), Vector2(sx + 34.0, sy), style.wood_dark, 3.0)
+					for k in 5:
+						var bh := 14.0 + float((k * 7 + row * 3 + side) % 5)
+						_poly(canvas, _rect(Rect2(Vector2(sx + 1.0 + k * 6.6, sy - bh), Vector2(6.0, bh))), tones[(k + row + side) % tones.size()], 1.0)
+			var lamp := Vector2(right - 6.0, fy - 4.0)
+			canvas.draw_line(lamp, lamp + Vector2(0, -26.0), style.iron, 3.0)
+			_poly(canvas, PackedVector2Array([lamp + Vector2(-8, -26), lamp + Vector2(8, -26), lamp + Vector2(4, -36), lamp + Vector2(-4, -36)]), style.grace_dark, 1.0)
+			canvas.draw_circle(lamp + Vector2(0, -22.0), 14.0, Color(style.grace, 0.2))
+		"dice_table":
+			# A string of lanterns across the front of the roof.
+			var ly := face.position.y + GROWTH_ROOF_REACH - GROWTH_ROOF_RISE + 4.0
+			canvas.draw_line(Vector2(left - 6.0, ly), Vector2(right + 6.0, ly), style.iron, 1.5)
+			for k in 6:
+				var px := lerpf(left, right, (k + 0.5) / 6.0)
+				var py := ly + 8.0 + 3.0 * sin(k * 1.2 + _tick() * 0.05)
+				canvas.draw_line(Vector2(px, ly), Vector2(px, py - 4.0), style.iron, 1.0)
+				canvas.draw_circle(Vector2(px, py + 2.0), 11.0, Color(style.grace, 0.14))
+				canvas.draw_circle(Vector2(px, py + 2.0), 4.5, style.grace if k % 2 == 0 else style.grace_pale)
+
+
+## The Vault's growth: a stone annex with a barred window and a roof on its left, an iron-bound strongbox stack on its right.
+func _draw_vault_growth(canvas: CanvasItem, r: Rect2, look: int) -> void:
+	var annex := Rect2(r.position.x - GROWTH_ANNEX.x - 6.0, r.end.y - 22.0, GROWTH_ANNEX.x, 22.0)
+	_block(canvas, annex, GROWTH_ANNEX.y + (16.0 if look >= 3 else 0.0), style.keep_light, style.keep_stone, 0.5)
+	var a := at(Vector2(annex.position.x, annex.end.y))
+	var b := at(Vector2(annex.end.x, annex.end.y))
+	var h := GROWTH_ANNEX.y + (16.0 if look >= 3 else 0.0)
+	var window := Rect2(a.x + 14.0, a.y - h + 12.0, b.x - a.x - 28.0, 22.0)
+	canvas.draw_rect(window, style.ink)
+	canvas.draw_rect(window.grow(2.0), style.iron, false, 2.0)
+	for k in 4:
+		canvas.draw_line(Vector2(window.position.x + 4.0 + k * (window.size.x - 8.0) / 3.0, window.position.y), Vector2(window.position.x + 4.0 + k * (window.size.x - 8.0) / 3.0, window.end.y), style.iron, 2.0)
+	var top := a.y - h
+	_draw_growth_roof(canvas, &"vault", Rect2(a.x, top, b.x - a.x, h), look)
+	for k in 3:
+		var w := 30.0 - k * 4.0
+		var base := at(Vector2(r.end.x + GROWTH_STACK_OFFSET, r.end.y - 4.0)) + Vector2(0, -k * 17.0)
+		_poly(canvas, _rect(Rect2(base + Vector2(-w / 2.0, -17.0), Vector2(w, 17.0))), style.wood, 1.5)
+		canvas.draw_rect(Rect2(base + Vector2(-w / 2.0, -17.0), Vector2(w, 4.0)), style.iron)
+		for dx in [-w * 0.3, w * 0.3]:
+			canvas.draw_line(base + Vector2(dx, -17.0), base + Vector2(dx, 0.0), style.iron, 3.0)
+		canvas.draw_circle(base + Vector2(0, -9.0), 2.5, style.grace)
+
 
 
 ## A small sign of the stop's trade standing on a plinth at screen point `p`.

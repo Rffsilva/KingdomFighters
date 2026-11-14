@@ -54,18 +54,19 @@ func _process(_delta: float) -> bool:
 	var stop: Rect2i = Courtyard.LAYOUT.get(_scene.painter.GROWTH_STOPS[id])
 	var step := (_frames - 14) % 24
 	if step == 0:
-		var middle := Vector2(stop.get_center()) + Vector2(0, 260)
-		_scene.sim.fighters[0].pos = Vector2i(middle) * CombatSim.UNITS_PER_PX
-		_scene.view.center_on(_scene.sim.fighters[0].pos)
+		# Park the character in the pen, freeze the camera with the stop's middle at the screen's (640, 430).
+		_scene.sim.fighters[0].pos = Courtyard.LAYOUT.dummy_spot * CombatSim.UNITS_PER_PX
+		_scene.set_physics_process(false)
+		_scene.view.zoom = 1.0
 		_scene.painter.yard_levels = {id: shot[1]}
+		_scene.view.camera = Vector2.ZERO
+		_scene.view.camera = _scene.painter.at(Vector2(stop.get_center())) - Vector2(640, 430)
 		_scene.view._floor_key = []
+		_scene.view.queue_redraw()
 	if step == 20:
 		var img: Image = get_root().get_texture().get_image()
-		var focus: Vector2 = _scene.painter.at(Vector2(stop.get_center()))
-		var from := Vector2i(int(focus.x) - CROP.x / 2, int(focus.y) - 200)
 		var piece := Image.create(CROP.x, CROP.y, false, Image.FORMAT_RGBA8)
-		from = Vector2i(clampi(from.x, 0, 1280 - CROP.x), clampi(from.y, 0, 720 - CROP.y))
-		piece.blit_rect(img, Rect2i(from, CROP), Vector2i.ZERO)
+		piece.blit_rect(img, Rect2i(640 - CROP.x / 2, 430 - 215, CROP.x, CROP.y), Vector2i.ZERO)
 		_crops.append(piece)
 		_phase += 1
 		if _phase >= SHOTS.size():
