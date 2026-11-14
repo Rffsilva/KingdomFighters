@@ -105,7 +105,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 	if not show:
 		return
 	var c := spot - Vector2(0, _fall_h(run) * (1.0 - fall) + 8.0)
-	var a_al := al if age < 0 else al * (1.0 - clampf(float(age) / 14.0, 0.0, 1.0))
+	var a_al := al if age < 0 else al * (1.0 - clampf(float(age) / (24.0 if run.v == &"shove" else 14.0), 0.0, 1.0))
 	a_al = clampf(a_al * 1.8, 0.0, 1.0)
 	var down := Vector2(0.12, 1.0)
 	var st := style()

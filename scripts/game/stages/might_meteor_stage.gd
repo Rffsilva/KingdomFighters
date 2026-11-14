@@ -22,7 +22,7 @@ const RING_FLAMES := 10
 const WALL_FLAMES := 7
 const WALL_W := 170.0
 ## The wall stays translucent and its upper tongues short, so it never hides the health bars.
-const WALL_ALPHA := 0.6
+const WALL_ALPHA := 0.45
 const WALL_UPPER := 14.0
 ## Scorch marks along the wave's way.
 const SCORCH_EVERY := 40.0
