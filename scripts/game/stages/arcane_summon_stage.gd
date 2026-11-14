@@ -41,6 +41,9 @@ const WYRM_WIDTH := 0.38
 const WYRM_RISE := 1.5
 const WYRM_REAR_STAY := 2.7
 ## A standing serpent's tail sits this share of the way from its gate toward the target, so the body coils there and the neck rises over it.
+## A dragon's body is this many times a serpent's width and rears this share as high (a big winged body, not a thin neck).
+const DRAGON_WIDTH := 1.3
+const DRAGON_REAR := 0.5
 const WYRM_TAIL_SHARE := 0.6
 ## How much of the standing neck is the climb (px share of size).
 const WYRM_STAND_CLIMB := 1.0
@@ -330,7 +333,7 @@ func _beasts(run: Dictionary, al: float) -> void:
 			if snake:
 				var head := foot - Vector2(0, size * WYRM_RISE * rise)
 				stand(foot, func(): StageCreatures.serpent(self, _wyrm_path(foot, head, size * 0.3, 0.0, phase + float(t) * 0.1),
-					size * WYRM_WIDTH * (0.4 + 0.6 * rise), ArcaneStage.KIT_SERPENT[kind], Color(colors[0], 1.0), al * rise))
+					size * _wyrm_width(kind) * (0.4 + 0.6 * rise), ArcaneStage.KIT_SERPENT[kind], Color(colors[0], 1.0), al * rise))
 			else:
 				stand(foot, func(): beast(kind, perch, size * (0.5 + 0.5 * rise), dir_x, colors, al * rise, t + k * 7, Vector2.INF if flier else foot))
 			continue
@@ -348,12 +351,12 @@ func _beasts(run: Dictionary, al: float) -> void:
 			var stay := al * _open(run)
 			var bob := sin(float(t) * 0.2 + k) * 3.0
 			if snake:
-				var head2 := to - Vector2(0, size * WYRM_REAR_STAY + bob)
+				var head2 := to - Vector2(0, size * WYRM_REAR_STAY * (DRAGON_REAR if kind == &"dragon" else 1.0) + bob)
 				var tail2 := foot.lerp(to, WYRM_TAIL_SHARE)
 				stand(to, func():
 					cast(to, size * 0.6, size, stay * 0.8)
 					StageCreatures.serpent(self, _wyrm_path(tail2, head2, size * 0.3, size * WYRM_STAND_CLIMB, phase + float(t) * 0.1),
-						size * WYRM_WIDTH, ArcaneStage.KIT_SERPENT[kind], Color(colors[0], 1.0), stay))
+						size * _wyrm_width(kind), ArcaneStage.KIT_SERPENT[kind], Color(colors[0], 1.0), stay))
 			elif flier:
 				var lift := size * STAY_LIFT + bob + FLIER_STAY_LIFT
 				stand(to, func():
@@ -365,10 +368,10 @@ func _beasts(run: Dictionary, al: float) -> void:
 		var ground_pt := foot.lerp(to, ease_out(u))
 		var hop := LEAP_ARC * sin(PI * u)
 		if snake:
-			var head3 := ground_pt - Vector2(0, hop * 0.6 + size * (WYRM_REAR_STAY * u + WYRM_RISE * (1.0 - u)))
+			var head3 := ground_pt - Vector2(0, hop * 0.6 + size * ((WYRM_REAR_STAY * (DRAGON_REAR if kind == &"dragon" else 1.0)) * u + WYRM_RISE * (1.0 - u)))
 			var tail3 := foot.lerp(ground_pt, WYRM_TAIL_SHARE * u)
 			stand(ground_pt, func(): StageCreatures.serpent(self, _wyrm_path(tail3, head3, size * 0.3, size * WYRM_STAND_CLIMB * u, phase + float(t) * 0.15),
-				size * WYRM_WIDTH, ArcaneStage.KIT_SERPENT[kind], Color(colors[0], 1.0), al))
+				size * _wyrm_width(kind), ArcaneStage.KIT_SERPENT[kind], Color(colors[0], 1.0), al))
 		else:
 			var height := ((RISE_HEIGHT + size) * (1.0 - u) if flier else 0.0) + hop
 			stand(ground_pt, func():
@@ -377,6 +380,10 @@ func _beasts(run: Dictionary, al: float) -> void:
 					Vector2.INF if flier else ground_pt))
 		if since_loose == 0 and k == 0:
 			light(c, _radius(run) * 2.0, colors[0])
+
+
+func _wyrm_width(kind: StringName) -> float:
+	return WYRM_WIDTH * (DRAGON_WIDTH if kind == &"dragon" else 1.0)
 
 
 func _is_flier(kind: StringName) -> bool:
