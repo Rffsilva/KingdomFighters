@@ -269,6 +269,10 @@ const TONGUE_LAYERS := [1.0, 0.7, 0.4]
 const TONGUE_RED := 0.45
 const TONGUE_PUSH := 0.12
 const TONGUE_POOL := 1.4
+const TONGUE_LICK_MIN_W := 22.0
+const TONGUE_LICK_AT := 0.42
+const TONGUE_LICK_H := 0.6
+const TONGUE_LICK_W := 0.7
 const TONGUE_POOL_ALPHA := 0.5
 const FLAME_WIDTH := 0.5
 const CHAIN_FLAT := 0.6
@@ -603,11 +607,19 @@ func draw_air(run: Dictionary, al: float) -> void:
 func tongue(base: Vector2, h: float, w: float, colors: Array, al: float, seed: int) -> void:
 	if al <= 0.01 or h <= 1.0:
 		return
+	# A light pool under it, then the lobes: side licks first (lower), the main tongue last.
+	light_pool(base, w * TONGUE_POOL, colors[0], al * TONGUE_POOL_ALPHA)
+	if w >= TONGUE_LICK_MIN_W and not reduced():
+		for side in [-1.0, 1.0]:
+			_tongue_lobe(base + Vector2(side * w * TONGUE_LICK_AT, -1.0), h * TONGUE_LICK_H, w * TONGUE_LICK_W, colors, al, seed + int(side) * 5)
+	_tongue_lobe(base, h, w, colors, al, seed)
+
+
+func _tongue_lobe(base: Vector2, h: float, w: float, colors: Array, al: float, seed: int) -> void:
 	var tt := tick() + seed * 7
 	var height := h * (1.0 + 0.12 * sin(tt * 0.4 + seed * 1.7))
 	var sway := sin(tt * 0.25 + seed) * w * 0.35
-	# A light pool under it, then three layers: a dark red outer tongue, the orange body, a yellow core pushed toward the light.
-	light_pool(base, w * TONGUE_POOL, colors[0], al * TONGUE_POOL_ALPHA)
+	# Three layers: a dark red outer tongue, the orange body, a yellow-white core pushed toward the light.
 	for layer in 3:
 		var k: float = TONGUE_LAYERS[layer]
 		var hw := w * 0.5 * k
@@ -616,7 +628,6 @@ func tongue(base: Vector2, h: float, w: float, colors: Array, al: float, seed: i
 		for n in 5:
 			var a := PI * n / 4.0
 			pts.append(base + Vector2(cos(a) * hw, sin(a) * hw * 0.3))
-		# A teardrop: a round belly low down, the sides drawing in to a swaying tip, licking as they go.
 		for n in range(1, 8):
 			var u := n / 7.0
 			pts.append(base + Vector2(-hw * pow(1.0 - u, 0.7) * (1.0 + 0.5 * sin(PI * u * 0.9)) + sway * u * u
@@ -632,9 +643,9 @@ func tongue(base: Vector2, h: float, w: float, colors: Array, al: float, seed: i
 			0:
 				inked(pts, Color(colors[0].lerp(Color(0.6, 0.05, 0.05), TONGUE_RED), al), 2.5)
 			1:
-				v.draw_colored_polygon(pts, Color(colors[0].lightened(0.1), 0.95 * al))
+				v.draw_colored_polygon(pts, Color(colors[0].lightened(0.15), 0.97 * al))
 			_:
-				v.draw_colored_polygon(pts, Color(colors[1].lerp(Color(1, 0.95, 0.55), 0.5).lightened(0.1), 0.95 * al))
+				v.draw_colored_polygon(pts, Color(colors[1].lerp(Color(1, 0.97, 0.7), 0.6).lightened(0.15), 0.97 * al))
 
 
 # --- Small emblems for the Specials (faith_sp_*; 2026-11-13): quick, bold, a fighter's size or less ---
