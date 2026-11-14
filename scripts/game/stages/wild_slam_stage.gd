@@ -29,8 +29,13 @@ const HOLD_TICKS := 30
 ## Pieces in front of the caster stand this share as high, so the fighter stays in view.
 const FRONT_LOW := 0.55
 ## The weapon's fist and slab sizes (times the weapon size).
-const BIG_FIST := 1.9
-const SLAB_W := 1.5
+const BIG_FIST := 0.95
+const SLAB_W := 0.9
+## The molten glob of the magma slam (times the weapon size).
+const MOLTEN_BALL := 0.5
+## Ticks the weapon stays after the strike starts, and its fade.
+const WEAPON_STAY := 5
+const WEAPON_FADE := 3.0
 
 
 func after_ticks() -> int:
@@ -133,14 +138,14 @@ func _pieces(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 ## The boss's weapon raised overhead through the startup, brought down on the strike.
 func _weapon(run: Dictionary, feet: Vector2, al: float) -> void:
 	var since := _since(run)
-	if since > 8 or int(run.ended) >= 0:
+	if since > WEAPON_STAY or int(run.ended) >= 0:
 		return
 	var colors: Array = run.colors
 	var g := grand(run)
 	var s := 1.0 if screen_dir(int(run.facing)).x >= 0.0 else -1.0
 	var wind := startup_share(run)
 	var lift := ease_out(wind) * (1.0 - clampf((wind - DROP_FROM) / (1.0 - DROP_FROM), 0.0, 1.0)) if since < 0 else 0.0
-	var fade := al * (1.0 - clampf(float(since - 4) / 4.0, 0.0, 1.0))
+	var fade := al * (1.0 - clampf(float(since - 2) / WEAPON_FADE, 0.0, 1.0))
 	var size := WEAPON * g
 	# Raised over the caster, then brought down onto the spot it strikes (not hanging at the caster's chest).
 	var strike := ground(feet, screen_dir(int(run.facing)) * _reach(run) * STRIKE_AHEAD)
@@ -153,10 +158,10 @@ func _weapon(run: Dictionary, feet: Vector2, al: float) -> void:
 			thick(lune(c - Vector2(s * size * 0.1, size * 0.5), size * 0.6, Vector2(s, 0), 0.4), side_vec(9.0), style().iron.lightened(0.25), fade, 3.0)
 		&"hammer":
 			if mode(run) == &"magma":
-				# A molten slab: bright orange sides, a lit yellow top, a glow round it.
-				wash(c, size * 1.5, Color(colors[1], 0.35 * fade))
-				solid_box(c, size * SLAB_W, size * 0.9, size * 0.7, colors[0], fade)
-				solid_box(c + Vector2(0, -size * 0.7), size * SLAB_W * 0.7, size * 0.55, size * 0.1, colors[1], fade)
+				# A glob of molten rock dropping onto the floor, a glow round it (the burst on the ground is the pieces).
+				wash(c, size * 0.9, Color(colors[1], 0.3 * fade))
+				solid_ball(c, size * MOLTEN_BALL, colors[0], fade)
+				solid_ball(c - Vector2(0, size * 0.1), size * MOLTEN_BALL * 0.5, colors[1], fade, false)
 			else:
 				solid_blade(c + Vector2(0, size), c - Vector2(0, size * 0.5), 8.0, style().wood, fade)
 				solid_box(c + Vector2(0, -size * 0.3), size * 1.2, size * 0.6, size * 0.6, style().iron.lerp(colors[0], 0.3), fade)
