@@ -6,7 +6,14 @@ extends "res://scripts/game/stages/might_parts.gd"
 ## `rend` a crack torn along the floor from the caster to the projectile.
 
 const LOOK := &"might_sp_throw"
-const AFTER_TICKS := 20
+const AFTER_TICKS := 44
+## The spear stays planted and the rending stays up this many ticks after the hit; how many roots / spires.
+const LINGER := 40.0
+const ROOTS := 6
+const ROOT_H := 46.0
+const PLANT_LEN := 150.0
+const REND_SPIRES := 5
+const REND_SPIRE_H := 95.0
 const LIFT := 34.0
 const STONE := {&"boulder": 26.0, &"toss": 19.0, &"fling": 16.0}
 const SPEAR_LEN := 70.0
@@ -43,6 +50,10 @@ func feet_lift(run: Dictionary) -> Vector2:
 func draw_air(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	var sh := shot(run)
+	if not sh.seen and int(run.hit_tick) >= 0:
+		# The projectile was too quick to see: the hit's spot stands in.
+		_linger(run, to_screen(run.hit_pos), al, float(tick() - int(run.hit_tick)))
+		return
 	if not sh.seen:
 		# The wind-up: the thing hoisted over the caster's head, growing until it is thrown.
 		if act_age(run) < SP_LIFE and run.v in [&"boulder", &"toss", &"fling", &"hatchet"]:
@@ -52,12 +63,22 @@ func draw_air(run: Dictionary, al: float) -> void:
 				axe(up, Vector2(0.2, -1.0), r0 * 1.1, colors, al, 0.0)
 			else:
 				rock(up, r0, int(run.seed), al, colors[0])
+		elif act_age(run) < SP_LIFE and run.v == &"spear":
+			# The spear raised over the caster's head, pointing ahead, growing as it is drawn back.
+			var up2 := feet_lift(run)
+			var d0 := ahead(run)
+			var g := 0.5 + 0.5 * startup_share(run)
+			bar(up2 - d0 * PLANT_LEN * 0.5 * g, up2 + d0 * PLANT_LEN * 0.4 * g, 8.0, style().wood_light, al)
+			solid_blade(up2 + d0 * PLANT_LEN * 0.35 * g, up2 + d0 * PLANT_LEN * 0.75 * g, 26.0, style().bone, al)
+		elif act_age(run) < SP_LIFE and run.v == &"rend":
+			ring(to_screen(run.pos), 60.0 * (1.5 - 0.5 * startup_share(run)), colors, al * startup_share(run), 5.0)
 		return
 	var p: Vector2 = sh.pos
 	if not sh.alive:
 		var ut := clampf(float(tick() - int(run.shot_end if run.has("shot_end") else tick())) / 16.0, 0.0, 1.0)
 		dust(p, 70.0, ut, al, int(run.seed), 6)
 		sp_impact(p, sp_radius(run, 0.6), ut, al * (1.0 - ut), colors)
+		_linger(run, p, al, float(tick() - int(run.shot_end if run.has("shot_end") else tick())))
 		return
 	var c := p - Vector2(0, LIFT)
 	var back: Vector2 = (Vector2(sh.from) - p).normalized() if Vector2(sh.from).distance_to(p) > 2.0 else -ahead(run)
@@ -84,3 +105,33 @@ func draw_air(run: Dictionary, al: float) -> void:
 			arc(c, 26.0, spin + 1.0, spin + 2.6, Color(colors[1], 0.7 * al), 3.0, 8)
 		&"rend":
 			spire(p, 26.0 * sp_size(run) + 8.0, 12.0, al, colors[0], 0.0)
+
+
+## What stays after the hit: the spear planted in the floor with roots bursting round it; the rending's spires
+## standing along the torn floor. Both fade out over LINGER ticks.
+func _linger(run: Dictionary, p: Vector2, al: float, t: float) -> void:
+	var fade := clampf(1.0 - (t - LINGER * 0.5) / (LINGER * 0.5), 0.0, 1.0) * al
+	if fade <= 0.0:
+		return
+	var rise := ease_out(clampf(t / 6.0, 0.0, 1.0))
+	var colors: Array = run.colors
+	var back := Vector2.from_angle(0.0)
+	if run.has("shot_from"):
+		var dd := p - to_screen(run.pos)
+		back = dd.normalized() if dd.length() > 2.0 else ahead(run)
+	match run.v:
+		&"spear":
+			var tip := p
+			var tail := p - Vector2(back.x * 30.0, PLANT_LEN * rise)
+			cast(p, 14.0, 40.0, fade)
+			bar(tip, tail, 8.0, style().wood_light, fade)
+			solid_blade(tip + Vector2(0, 6.0), tip - (tip - tail).normalized() * 40.0, 24.0, style().bone, fade)
+			for k in ROOTS:
+				var ang := TAU * (k + 0.3) / ROOTS
+				var base := ground(p, Vector2.from_angle(ang) * 50.0 * rise)
+				spire(base, ROOT_H * sp_size(run) * 0.5 * rise + 8.0, 14.0, fade, colors[0], cos(ang) * 6.0)
+		&"rend":
+			var from := to_screen(run.origin)
+			for k in REND_SPIRES:
+				var base2 := from.lerp(p, 0.35 + 0.65 * float(k) / (REND_SPIRES - 1)) + Vector2(0, (noise(k, 5) - 0.5) * 30.0)
+				spire(base2, REND_SPIRE_H * rise * (0.6 + 0.5 * noise(k, 2)) + 6.0, 28.0, fade, colors[0], (noise(k, 7) - 0.5) * 20.0)

@@ -43,6 +43,11 @@ const BEAR_LEAD := 100.0
 const BEAR_PAW_BACK := 0.9
 ## The Skull Splitter's skull against the emblem.
 const SKULL_SPLIT := 0.55
+## Crusader's Charge: the mace ball and the glow round it stay compact (shares of the emblem), so neither
+## fighter is covered.
+const HOLY_BALL := 0.17
+const HOLY_WASH := 0.45
+const HOLY_WASH_ALPHA := 0.2
 
 
 func after_ticks() -> int:
@@ -139,8 +144,8 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 			var bsx := 1.0 if dir.x >= 0.0 else -1.0
 			StageCreatures.quadruped(self, bull_at, bsx, BULL_LEN, &"bull", Color(colors[0], 1.0), al, float(tick()) * BEAST_STRIDE)
 		&"holy":
-			wash(c, s * 0.9, Color(colors[1], 0.35 * al))
-			spiked_ball(c, s * 0.3, 8, lit_tone(st.stone_light.lerp(colors[0], 0.35)), al)
+			wash(c, s * HOLY_WASH, Color(colors[1], HOLY_WASH_ALPHA * al))
+			spiked_ball(c, s * HOLY_BALL, 8, lit_tone(st.stone_light.lerp(colors[0], 0.35)), al)
 		&"skull":
 			skull(c - Vector2(0, 8), s * SKULL_SPLIT, al, true, feet + dir * LEAD)
 		&"decree":

@@ -12,6 +12,8 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_sp_crater"
 const AFTER_TICKS := 30
 const FALL := 150.0
+## The most the object falls (px), so it never leaves the top of the screen on a big rung.
+const FALL_MAX := 190.0
 const OBJECT := 60.0
 const SHADOW := 34.0
 const CRACKS := {&"slam": 4, &"leap": 2, &"titan": 5, &"faith": 2, &"crush": 3, &"fist": 4, &"knee": 3, &"shatter": 2, &"axe": 3, &"oak": 3}
@@ -87,6 +89,10 @@ func draw_floor(run: Dictionary, al: float) -> void:
 			rock(spot + Vector2((noise(k, int(run.seed)) - 0.5) * r, -sin(PI * u) * 50.0 * (0.5 + noise(k, 9)) + 4.0), 10.0, k, fade, colors[0])
 
 
+func _fall_h(run: Dictionary) -> float:
+	return minf(FALL * sp_size(run), FALL_MAX)
+
+
 func draw_air(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	var spot := _spot(run)
@@ -95,10 +101,10 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var show := age < SP_LIFE
 	var s := OBJECT * sp_size(run) * 1.3
 	if age < 0:
-		drop_shadow(spot, FALL * (1.0 - fall) * sp_size(run) + 8.0, SHADOW * (0.4 + 0.6 * fall) * sp_size(run) * (1.6 if run.v == &"titan" else 1.0) * 1.8, al * 0.9)
+		drop_shadow(spot, _fall_h(run) * (1.0 - fall) + 8.0, SHADOW * (0.4 + 0.6 * fall) * sp_size(run) * (1.6 if run.v == &"titan" else 1.0) * 1.8, al * 0.9)
 	if not show:
 		return
-	var c := spot - Vector2(0, FALL * (1.0 - fall) * sp_size(run) + 8.0)
+	var c := spot - Vector2(0, _fall_h(run) * (1.0 - fall) + 8.0)
 	var a_al := al if age < 0 else al * (1.0 - clampf(float(age) / 14.0, 0.0, 1.0))
 	a_al = clampf(a_al * 1.8, 0.0, 1.0)
 	var down := Vector2(0.12, 1.0)
