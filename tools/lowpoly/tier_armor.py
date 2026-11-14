@@ -1655,26 +1655,35 @@ BIRCH_DARK = "#4a4038"
 PETAL = "#e87aa6"
 
 
-def worldroot_helm():
-    """The World Tree's own crown (tier 2 owns the antlers): a white bark band, two short boughs and a round
-    canopy of blossom over the head, a few petals and sap buds glowing in it."""
+def _worldroot_band():
     rx, ry = H.skull_radius(hz(4), 1.6)
-    m = column([(hz(3.0), rx + 0.8, ry + 0.8, 0, -0.4), (hz(5.4), rx + 0.4, ry + 0.4, 0, -0.4)], 10, BIRCH)
-    for a in (-55, 0, 55, 125, 180, 235):
+    m = helm_shell(1.2, hz(5.0), BIRCH_DARK)
+    m += column([(hz(3.0), rx + 0.8, ry + 0.8, 0, -0.4), (hz(5.4), rx + 0.4, ry + 0.4, 0, -0.4)], 10, BIRCH)
+    for a in (-55, 55, 125, 180, 235):
         m += box(on_skull(a, hz(4.2), 2.2), (2.4, 2.4, 0.8), BIRCH_DARK)
-    top = hz(6)
-    for side in (-1, 1):
-        base = on_skull(side * 60, hz(6), 1.0)
-        m += tube([base, (base[0] + side * 3, base[1] - 1, base[2] + 5), (base[0] + side * 8, base[1] - 2, base[2] + 8)],
-                  [2.0, 1.5, 0.9], 5, BIRCH)
-    m += helm_shell(1.2, hz(5.0), BIRCH_DARK)
-    puffs = [(0, -1, 10.0, 10.5), (-10, -2, 6.5, 8.4), (10, -2, 6.5, 8.4), (-4, 5, 7.5, 7.4), (5, -7, 8.0, 7.8),
-             (-15.5, -1, 2.5, 5.6), (15.5, -1, 2.5, 5.6)]
-    for k, (x, y, z, r) in enumerate(puffs):
-        m += sphere((x, y, top + z), (r, r * 0.82, r * 0.72), 6, 3, (BLOSSOM, PETAL, BLOSSOM_LIGHT)[k % 3]).jitter(0.5, k)
-    for k, (x, y, z) in enumerate(((-6, 9, 9), (8, 7, 6), (0, 9, 15), (-14, 4, 4), (13, -7, 9), (-3, -10, 13))):
-        m += lit(sphere((x, y, top + z), 1.1, 4, 2, SAP if k % 2 else BLOSSOM_LIGHT))
     m += sphere(on_skull(0, hz(5), 2.0), (1.4, 1.0, 1.8), 4, 2, SAP, glow=True)
+    return m
+
+
+def worldroot_helm():
+    """The elder's face: a carved white-bark mask with glowing sap eyes, and a mane of long green leaves
+    swept back over the head."""
+    rx, ry = H.skull_radius(hz(0), 1.6)
+    m = _worldroot_band()
+    pts = [(-rx * 0.9, hz(7)), (rx * 0.9, hz(7)), (rx * 0.85, hz(-1)), (rx * 0.45, hz(-6.5)), (0, hz(-8.5)),
+           (-rx * 0.45, hz(-6.5)), (-rx * 0.85, hz(-1))]
+    face = slab(pts, 1.6, BIRCH, axis="y", inset=0.4).move(0, ry + 0.8, 0)
+    m += face.apply(lambda p: p + np.stack([np.zeros(len(p)), -np.abs(p[:, 0]) * 0.35, np.zeros(len(p))], axis=1))
+    for side in (-1, 1):
+        m += lit(box((side * 4.2, ry + 1.6, hz(1.6)), (3.2, 0.8, 1.5), SAP))
+        m += box((side * 2.4, ry + 1.5, hz(-4.5)), (0.8, 0.8, 5.0), BIRCH_DARK)
+    m += box((0, ry + 1.7, hz(4.6)), (1.4, 0.8, 4.0), BIRCH_DARK)
+    for row, (n, ln, z, tilt) in enumerate(((7, 13.0, 9.0, 150), (5, 15.0, 11.0, 128), (3, 16.0, 12.0, 108))):
+        for k in range(n):
+            x = (k - (n - 1) / 2) * 4.2
+            c = (LEAF, MOSS, "#a8d860")[(k + row) % 3]
+            lf = _leaf(ln, 6.0, c, glow=(row == 2 and k == 1)).rot("x", tilt).rot("z", -x * 2.2)
+            m += lf.move(x, 1.5 - row * 3.5, hz(z))
     return m
 
 
