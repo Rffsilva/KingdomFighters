@@ -64,6 +64,7 @@ const MERLON_GAP := 1.0
 const OUTLINE := 2.0
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 const Outside := preload("res://scripts/game/courtyard_outside.gd")
+const Wards := preload("res://scripts/game/courtyard_wards.gd")
 const Keep := preload("res://scripts/game/courtyard_keep.gd")
 const Buildings := preload("res://scripts/game/courtyard_buildings.gd")
 
@@ -295,8 +296,7 @@ func draw_ground(canvas: CanvasItem) -> void:
 	for id in CourtyardLayout.YARD_IDS:
 		if id != &"duel_pit":
 			_draw_yard_floor(canvas, id, Rect2(layout.yard_rect(id)))
-	_draw_stairs(canvas, Rect2(layout.stairs_upper()))
-	_draw_stairs(canvas, Rect2(layout.stairs_lower()))
+	Wards.draw_ground(self, canvas)
 	Keep.draw_ground(self, canvas)
 	_draw_hall_shafts(canvas)
 
@@ -2381,9 +2381,7 @@ func _castle_props() -> Array[Dictionary]:
 	# The keep: back wall with its windows, the side walls, the roofed wings, the towers and the great arch.
 	out.append_array(Keep.props(self))
 	# The inner walls between the wards.
-	for wall in layout.ward_walls():
-		var r := Rect2(wall)
-		out.append({"y": r.end.y * u, "draw": func(c): _block(c, r, WARD_WALL_HEIGHT, style.keep_light, style.keep_stone, 1.25)})
+	out.append_array(Wards.props(self))
 	# The curtain wall on the outline's stepped cuts, its towers and the land past it.
 	out.append_array(Outside.props(self))
 	# The buildings: the Herald's tower, the sally port, the Descent, the barracks, the Tavern and the Clock tower.
