@@ -16,6 +16,12 @@ const SPHERE_CORE := 0.6
 ## The demon's fists in the storm: how many, and their size (share of the sphere).
 const DEMON_FISTS := 5
 const DEMON_FIST := 0.38
+## The one big fist at the end of the storm: its window (share of the active frames), size (share of the sphere), and
+## how far over the prey's feet it lands (px).
+const DEMON_BIG_FROM := 0.4
+const DEMON_BIG_TO := 0.95
+const DEMON_BIG := 0.7
+const DEMON_LAND_UP := 22.0
 const FLASHES := 5
 const FLASH := 70.0
 ## The heaven glyph: its size (px) and height over the feet.
@@ -129,11 +135,20 @@ func _demon(run: Dictionary, feet: Vector2, al: float) -> void:
 		drop_shadow(Vector2(c.x, feet.y), maxf(feet.y - c.y, 1.0), rr * 1.2, al * 0.8)
 		# The demon's fists pounding out of a faint hot glow: several small fists flicking about the prey's lower body.
 		wash(c, rr * 1.0, Color(colors[1], 0.2 * al))
+		var au := active_share(run)
 		for k in DEMON_FISTS:
+			if au >= DEMON_BIG_FROM:
+				break
 			var n := tick() / 3 + k * 5
 			var off := Vector2((noise(n, int(run.seed) + k) - 0.5) * 2.0 * rr * 0.7, rr * (0.25 + 0.2 * noise(n, 9 + k)))
 			var dirk := screen_dir(int(run.facing)).rotated((noise(n, 4) - 0.5) * 1.2)
 			fist(c + off, rr * DEMON_FIST * (0.8 + 0.4 * noise(k, 6)), dirk, Color(colors[0], 0.9), al)
+		if au >= DEMON_BIG_FROM and au < DEMON_BIG_TO:
+			# The one big fist flies in from the caster's side and lands on the prey between chest and feet.
+			var bu := (au - DEMON_BIG_FROM) / (DEMON_BIG_TO - DEMON_BIG_FROM)
+			var land := prey_feet(run) - Vector2(0, DEMON_LAND_UP)
+			var dirf := (land - c).normalized() if land.distance_to(c) > 4.0 else screen_dir(int(run.facing))
+			fist(c.lerp(land, ease_out(minf(bu * 2.0, 1.0))), rr * DEMON_BIG, dirf, colors[0].lightened(0.1), al * (1.0 - maxf(bu - 0.6, 0.0) / 0.4))
 		solid_loop(c, rr * 1.25, rr * 0.4, tick() * 0.1, 4.0, colors[0], al, RING_PART_FAR)
 		for k in FLASHES:
 			var n := tick() / 2 + k * 7

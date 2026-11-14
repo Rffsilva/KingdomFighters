@@ -22,17 +22,20 @@ const LAUNCH := 24.0
 const GREAT := 2.3
 const SHOCK := 150.0
 const SHOCK_TICKS := 16
-## The finisher of fists, palms and slaps: several limbs (not one giant), each this times a limb, landing round the
-## prey's feet line (spread px across, px in depth), dropping in from this many px above, one after another.
-const FIN_LIMBS := 5
-const FIN_SIZE := 0.8
+## The finisher of fists, palms and slaps: one big limb (the great fist, about 70 percent of its old size) flies in from
+## the caster's side and lands this many px over the prey's feet (chest-to-feet, clear of the health bars), and is gone
+## this many ticks after the strike starts.
+const FIN_LAND_UP := 22.0
+## Palms and slaps land several hands: count, size (times a limb), spread and depth spread (px), drop height (px),
+## stagger, and how far below the feet line they land (px).
+const FIN_HANDS := 5
+const FIN_HAND := 0.8
 const FIN_SPREAD := 52.0
 const FIN_DEPTH := 14.0
 const FIN_DROP := 40.0
 const FIN_STAGGER := 0.12
-const FIN_FADE_TICKS := 8
-## How far below the prey's feet line the limbs land (px), clear of the health bars.
 const FIN_SINK := 10.0
+const FIN_FADE_TICKS := 12
 ## The halo of hands of light: hands on it, its width and height (px), its centre's height over the feet.
 const HALO_HANDS := 10
 const HALO_W := 58.0
@@ -322,26 +325,31 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 		floor_ring(pf, 44.0 * g, Color(colors[0], 0.6 * al), 2.0)
 
 
-## The finisher of fists, palms and slaps: FIN_LIMBS limbs of staggered size drop onto spots round the prey's feet
-## line (never one giant limb over the bodies), each with a smack star, gone a few ticks after the active frames start.
+## The finisher of fists, palms and slaps: one great limb flying in from the caster onto the prey's chest-to-feet area.
 func _finish_limbs(run: Dictionary, m: StringName, feet: Vector2, pf: Vector2, u: float, al: float, g: float) -> void:
 	var colors: Array = run.colors
 	var a: ActionData = run.action
-	var gone := clampf(float(int(run.at) - a.startup) / FIN_FADE_TICKS, 0.0, 1.0)
+	var gone := clampf(float(int(run.at) - a.startup - a.active) / FIN_FADE_TICKS, 0.0, 1.0)
 	var fade := al * (1.0 - gone)
 	if fade <= 0.01:
 		return
-	for n in FIN_LIMBS:
-		var side := float(n) / (FIN_LIMBS - 1) * 2.0 - 1.0
-		var spot := pf + Vector2(side * FIN_SPREAD * g, FIN_SINK * g + (noise(n, int(run.seed) + 41) - 0.5) * 2.0 * FIN_DEPTH * g)
-		var lu := clampf(u * (1.0 + FIN_STAGGER * (FIN_LIMBS - 1)) - n * FIN_STAGGER, 0.0, 1.0)
-		var at := chest(feet).lerp(spot, ease_out(lu)) - Vector2(0, FIN_DROP * g * (1.0 - lu) * (1.0 - lu))
-		var depth := 0.85 + 0.15 * (spot.y - pf.y) / maxf(FIN_DEPTH * g, 1.0)
-		var size := LIMB * FIN_SIZE * g * depth
-		var dir := (spot - at).normalized() if spot.distance_to(at) > 4.0 else Vector2.DOWN
-		if m == &"fists":
-			fist(at, size, dir, colors[0], fade)
-		else:
-			palm(at, size * 1.1, dir.rotated(-0.4 if n % 2 == 0 else 0.4), colors[n % 2], fade)
-		if lu >= 1.0:
-			spark(spot, SMACK * 1.5 * g, 6, colors[0], colors[1], fade, n * 0.7)
+	var land := pf - Vector2(0, FIN_LAND_UP)
+	if m != &"fists":
+		# Palms and slaps: several hands staggered in depth, each landing on its own spot round the prey's feet line.
+		for n in FIN_HANDS:
+			var side := float(n) / (FIN_HANDS - 1) * 2.0 - 1.0
+			var spot := pf + Vector2(side * FIN_SPREAD * g, FIN_SINK * g + (noise(n, int(run.seed) + 41) - 0.5) * 2.0 * FIN_DEPTH * g)
+			var lu := clampf(u * (1.0 + FIN_STAGGER * (FIN_HANDS - 1)) - n * FIN_STAGGER, 0.0, 1.0)
+			var at := chest(feet).lerp(spot, ease_out(lu)) - Vector2(0, FIN_DROP * g * (1.0 - lu) * (1.0 - lu))
+			var depth := 0.85 + 0.15 * (spot.y - pf.y) / maxf(FIN_DEPTH * g, 1.0)
+			var dirk := (spot - at).normalized() if spot.distance_to(at) > 4.0 else Vector2.DOWN
+			palm(at, LIMB * FIN_HAND * g * depth, dirk.rotated(-0.4 if n % 2 == 0 else 0.4), colors[n % 2], fade)
+			if lu >= 1.0:
+				spark(spot, SMACK * 1.5 * g, 6, colors[0], colors[1], fade, n * 0.7)
+		return
+	var p := chest(feet).lerp(land, ease_out(u))
+	var dir := (land - chest(feet)).normalized() if land.distance_to(chest(feet)) > 4.0 else screen_dir(int(run.facing))
+	var size := LIMB * GREAT * g
+	fist(p, size, dir, colors[0], fade)
+	if u > 0.6:
+		spark(land, SMACK * 2.2 * g, 8, colors[0], colors[1], fade)

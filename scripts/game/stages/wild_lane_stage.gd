@@ -18,7 +18,11 @@ const FUSE_HEIGHT := 6.0
 ## The lit fuse's width and glow opacity, the bomb's size and its shadow (px).
 const FUSE_W := 6.0
 const FUSE_GLOW := 0.9
-const BOMB_SIZE := 18.0
+const BOMB_R := 26.0
+## Bombs in the row, ticks between one blast and the next, a blast's radius (px).
+const BOMB_ROW := 4
+const BLAST_STAGGER := 3
+const BLAST_R := 62.0
 const BOMB_SHADOW := 24.0
 
 
@@ -121,81 +125,78 @@ func _bombs(run: Dictionary, feet: Vector2) -> Array:
 	return out
 
 
-## Remembers where each bomb lies and when it went, so the burst shows where it was.
-func _track(run: Dictionary, live: Array) -> void:
-	var seen: Dictionary = run.get("bomb_spots", {})
+## The row of bombs: BOMB_ROW bombs strung along the line from the caster to the farthest live bomb, remembered in
+## run.bomb_row (screen spots), each blasting in turn once the real bombs are gone (run.bomb_gone is that tick).
+func _row(run: Dictionary, feet: Vector2) -> Array:
+	var live := _bombs(run, feet)
 	var now := tick()
-	var keys := {}
-	for p in live:
-		var key := "%d,%d" % [p.pos.x, p.pos.y]
-		keys[key] = true
-		if not seen.has(key):
-			seen[key] = {"pos": p.pos, "gone": -1, "burst": float(p.action.projectile.burst_radius) if p.action.projectile != null else 60.0}
-	for key: String in seen:
-		if not keys.has(key) and int(seen[key].gone) < 0:
-			seen[key].gone = now
-	run.bomb_spots = seen
+	var row: Array = run.get("bomb_row", [])
+	if not live.is_empty():
+		var far := to_screen(live[live.size() - 1].pos)
+		row = []
+		for n in BOMB_ROW:
+			row.append(feet.lerp(far, float(n + 1) / BOMB_ROW))
+		run.bomb_row = row
+		run.bomb_gone = -1
+	elif not row.is_empty() and int(run.get("bomb_gone", -1)) < 0:
+		run.bomb_gone = now
+	return row
+
+
+## Ticks since bomb n blasted (negative while it still lies there, or when nothing is gone yet).
+func _blast_age(run: Dictionary, n: int) -> int:
+	var gone := int(run.get("bomb_gone", -1))
+	return -1 if gone < 0 else tick() - gone - n * BLAST_STAGGER
 
 
 func _bombs_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 	var colors: Array = run.colors
-	var live := _bombs(run, feet)
-	_track(run, live)
-	# The fuse runs along the floor from the caster to each bomb in turn, burning back from the hand.
+	var row := _row(run, feet)
+	# The fuse runs along the floor from the caster through every bomb, burning bright.
 	var fuse := PackedVector2Array([feet])
-	for p in live:
-		fuse.append(to_screen(p.pos))
-	if fuse.size() > 1:
+	for at: Vector2 in row:
+		fuse.append(at)
+	if fuse.size() > 1 and int(run.get("bomb_gone", -1)) < 0:
 		floor_crack(fuse, FUSE_W, 2.0, style().wood_dark, al, 0.0)
-		# The lit fuse: a bright burning line over it, a hot glow along it.
 		for n in fuse.size() - 1:
 			band_line(fuse[n], fuse[n + 1], Color(colors[1], FUSE_GLOW * al), FUSE_W * 0.6, 2.0, 0.6)
-			wash(fuse[n].lerp(fuse[n + 1], 0.5), fuse[n].distance_to(fuse[n + 1]) * 0.45, Color(colors[0], 0.12 * al))
-	for p in live:
-		shadow(to_screen(p.pos), BOMB_SHADOW * grand(run), al)
-	var now := tick()
-	for key: String in run.get("bomb_spots", {}):
-		var e: Dictionary = run.bomb_spots[key]
-		if int(e.gone) < 0:
-			continue
-		var age := now - int(e.gone)
-		if age > BURST_TICKS:
-			continue
-		var u := ease_out(float(age) / BURST_TICKS)
-		var at := to_screen(e.pos)
-		var r := float(e.burst) * BURST_SHARE * (0.4 + 0.6 * u)
-		wash(at, r, Color(colors[0], 0.25 * al * (1.0 - u)))
-		floor_ring(at, r, Color(colors[0], al * (1.0 - u)), 6.0 * (1.0 - u) + 2.0)
-		if age == 0:
-			light(at, r * 2.0, colors[0])
+	for n in row.size():
+		var age := _blast_age(run, n)
+		if age < 0:
+			shadow(row[n], BOMB_SHADOW * grand(run), al)
+		elif age <= BURST_TICKS:
+			var u := ease_out(float(age) / BURST_TICKS)
+			var r := BLAST_R * grand(run) * (0.4 + 0.6 * u)
+			wash(row[n], r, Color(colors[0], 0.3 * al * (1.0 - u)))
+			floor_ring(row[n], r, Color(colors[0], al * (1.0 - u)), 6.0 * (1.0 - u) + 2.0)
+			if age == 0:
+				light(row[n], r * 2.0, colors[0])
 
 
 func _bombs_air(run: Dictionary, feet: Vector2, al: float) -> void:
 	var colors: Array = run.colors
 	var g := grand(run)
 	var now := tick()
-	var live := _bombs(run, feet)
-	# A spark on each live bomb's fuse; the nearest burns brightest.
-	for n in live.size():
-		var at := to_screen(live[n].pos) - Vector2(0, 26.0 * g + FUSE_HEIGHT)
-		var flick := 0.7 + 0.3 * sin(now * 0.9 + n)
-		spark(at, SPARK * g * flick * (1.3 if n == 0 else 1.0) * 1.6, 5, colors[1], style().bone, al, now * 0.3 + n)
-		emblem(&"bomb", at + Vector2(0, 16.0 * g), BOMB_SIZE * g, colors, al, Vector2.RIGHT, 0.0, false)
-	# Bursts standing up: flame tongues round each spot as it goes.
-	for key: String in run.get("bomb_spots", {}):
-		var e: Dictionary = run.bomb_spots[key]
-		if int(e.gone) < 0:
-			continue
-		var age := now - int(e.gone)
-		if age > BURST_TICKS:
-			continue
-		var u := float(age) / BURST_TICKS
-		var at := to_screen(e.pos)
-		var r := float(e.burst) * 0.6 * ease_out(u)
-		for k in count(6):
-			var foot := ground(at, Vector2.from_angle(TAU * k / 6.0 + noise(k, int(run.seed))) * r)
-			flame(foot, 34.0 * g * (1.0 - u), colors, al * (1.0 - u), k + now / 3)
-		solid_ball(at - Vector2(0, 20.0 * g), 22.0 * g * (1.0 - u), colors[1], al * (1.0 - u), false)
+	var row := _row(run, feet)
+	for n in row.size():
+		var age := _blast_age(run, n)
+		var at: Vector2 = row[n]
+		if age < 0:
+			# A dark iron bomb with a lit side and a bright sparking fuse.
+			var c := at - Vector2(0, BOMB_R * g)
+			solid_ball(c, BOMB_R * g, style().iron.darkened(0.45), al)
+			solid_ball(c + Vector2(BOMB_R * 0.3, -BOMB_R * 0.3) * g, BOMB_R * 0.5 * g, colors[0].darkened(0.2), al * 0.8, false)
+			var tip := c - Vector2(0, BOMB_R * g * 1.25)
+			solid_blade(c - Vector2(0, BOMB_R * g * 0.8), tip, 3.0, style().wood_dark, al)
+			var flick := 0.7 + 0.3 * sin(now * 0.9 + n)
+			spark(tip - Vector2(0, 4.0), SPARK * g * flick * 1.6, 5, colors[1], style().bone, al, now * 0.3 + n)
+		elif age <= BURST_TICKS:
+			var u := float(age) / BURST_TICKS
+			var r := BLAST_R * 0.6 * g * ease_out(u)
+			for k in count(6):
+				var foot := ground(at, Vector2.from_angle(TAU * k / 6.0 + noise(k, int(run.seed) + n)) * r)
+				flame(foot, 34.0 * g * (1.0 - u), colors, al * (1.0 - u), k + now / 3)
+			solid_ball(at - Vector2(0, 20.0 * g), 24.0 * g * (1.0 - u), colors[1], al * (1.0 - u), false)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
@@ -203,11 +204,9 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	var feet := to_screen(run.origin)
 	var tone := (colors[0] as Color).darkened(0.6)
 	if mode(run) == &"bombs":
-		for key: String in run.get("bomb_spots", {}):
-			var e: Dictionary = run.bomb_spots[key]
-			var at := to_screen(e.pos)
-			floor_pit(at, float(e.burst) * 0.4, float(e.burst) * 0.4 * ArenaView.Y_SCALE, 4.0, style().ink, 0.7 * al)
-			cracks(at, float(e.burst) * 0.5, 5, int(run.seed) + int(at.x), tone, al * 0.5)
+		for at: Vector2 in run.get("bomb_row", []):
+			floor_pit(at, BLAST_R * 0.4, BLAST_R * 0.4 * ArenaView.Y_SCALE, 4.0, style().ink, 0.7 * al)
+			cracks(at, BLAST_R * 0.5, 5, int(run.seed) + int(at.x), tone, al * 0.5)
 		return
 	var d := _dir(run)
 	var reach := _reach(run)
