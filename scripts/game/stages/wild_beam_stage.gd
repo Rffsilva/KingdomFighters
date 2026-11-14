@@ -9,17 +9,17 @@ extends "res://scripts/game/stages/wild_parts.gd"
 const LOOK := &"wild_beam"
 const AFTER_TICKS := 100
 ## The ki ball between the hands (px), how far ahead of the chest, streaks rushing in and their start radius.
-const BALL := 28.0
+const BALL := 40.0
 const BALL_AHEAD := 30.0
 const STREAKS := 10
 const STREAK_FROM := 120.0
 ## The beam's width (px), rings running down it (spacing px, speed px a tick).
-const BEAM_W := 34.0
+const BEAM_W := 54.0
 const BEAM_RING_GAP := 70.0
 const BEAM_RING_SPEED := 9.0
 ## The sun: height over the feet, radius, rays, how far it leans behind.
 const SUN_HEIGHT := 190.0
-const SUN_R := 40.0
+const SUN_R := 62.0
 const SUN_RAYS := 12
 const SUN_LEAN := -50.0
 ## The gale's heavens: rings of cloud, the lowest ring's height, the step, radius; the funnel's height and

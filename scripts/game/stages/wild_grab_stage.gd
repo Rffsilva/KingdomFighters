@@ -39,6 +39,10 @@ const KI_LINES := 12
 const KI_FROM := 150.0
 const GREAT_FIST := 110.0
 const LAUNCH_RINGS := 5
+## The shock disc at the foe: how far ahead, how low and how wide (px).
+const SHOCK_AHEAD := 80.0
+const SHOCK_SINK := 34.0
+const SHOCK_R := 90.0
 const LAUNCH := 420.0
 
 
@@ -241,9 +245,14 @@ func _finale(run: Dictionary, feet: Vector2, al: float) -> void:
 		return
 	var since := since_active(run) if int(run.ended) < 0 else a.active + a.recovery + since_end(run)
 	var u := clampf(float(since + 1) / 22.0, 0.0, 1.0)
-	var fade := al * (1.0 - clampf((u - 0.55) / 0.45, 0.0, 1.0))
+	var fade := al * (1.0 - clampf((u - 0.8) / 0.2, 0.0, 1.0))
 	if fade <= 0.01:
 		return
+	# The shock disc where the one-inch punch lands: a raised rim wave and a bright ring growing at the foe.
+	var shock := hand + dir * SHOCK_AHEAD * g + Vector2(0, SHOCK_SINK)
+	floor_wave(shock, SHOCK_R * g * ease_out(u), 10.0, 6.0, colors[0], fade)
+	floor_ring(shock, SHOCK_R * g * ease_out(u), Color(colors[1], fade), 6.0)
+	wash(shock, SHOCK_R * g, Color(colors[0], 0.35 * fade))
 	var push := ease_out(minf(u * 3.0, 1.0))
 	fist(hand + dir * 50.0 * g * push, GREAT_FIST * g, dir, colors[0], fade)
 	for k in LAUNCH_RINGS:
