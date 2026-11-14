@@ -32,114 +32,100 @@ var produced_at := 0
 var sworn: Dictionary = {}
 ## The Kingdom's realm (docs/design/realm.md): its land, chests, attack and news. Old saves have an empty one.
 var map := RealmState.new()
-## The castle's passive tree (docs/design/castle-management.md, section 5), by member key: {"earned": Renown the member
-## paid in, "ranks": {passive id: rank}}. Old saves have none.
+## The castle's passive tree (docs/design/castle-management.md, section 5): {"ranks": {passive id: rank}}, one for the
+## Kingdom. Old saves have none.
 var tree: Dictionary = {}
 
 const TREE: PassiveTreeConfig = preload("res://data/kingdom/passive_tree.tres")
+const KINGDOM_CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
 
 
-# --- The passive tree (docs/design/castle-management.md, section 5) ---
+# --- The passive tree (docs/design/castle-management.md, section 5): one tree for the Kingdom, every member gains ---
 
-## `amount` Renown `member` paid in, which earns tree points (one per `point_xp`). Returns the points gained.
-func tree_credit(member: String, amount: int, config: PassiveTreeConfig = TREE) -> int:
-	if amount <= 0 or member == "":
-		return 0
-	var before := tree_points_total(member, config)
-	var entry := _tree_entry(member)
-	entry["earned"] = int(entry.earned) + amount
-	return tree_points_total(member, config) - before
+## Every point the Kingdom has: `points_per_kingdom_level` for each Kingdom level past the first.
+func tree_points_total(config: PassiveTreeConfig = TREE) -> int:
+	return config.points_per_kingdom_level * (level(KINGDOM_CONFIG) - 1)
 
 
-func _tree_entry(member: String) -> Dictionary:
-	if not tree.has(member):
-		tree[member] = {"earned": 0, "ranks": {}}
-	return tree[member]
-
-
-## Every point `member` has earned, spent or not.
-func tree_points_total(member: String, config: PassiveTreeConfig = TREE) -> int:
-	return int(tree.get(member, {}).get("earned", 0)) / maxi(config.point_xp, 1)
-
-
-## `member`'s ranks: {passive id: rank} (a copy; empty when none).
-func tree_ranks(member: String) -> Dictionary:
-	var r: Variant = tree.get(member, {}).get("ranks", {})
+## The Kingdom's ranks: {passive id: rank} (a copy; empty when none).
+func tree_ranks() -> Dictionary:
+	var r: Variant = tree.get("ranks", {})
 	return (r as Dictionary).duplicate() if r is Dictionary else {}
 
 
-func tree_rank(member: String, id: StringName) -> int:
-	return int(tree_ranks(member).get(str(id), 0))
+func tree_rank(id: StringName) -> int:
+	return int(tree_ranks().get(str(id), 0))
 
 
-func tree_spent(member: String) -> int:
+func tree_spent() -> int:
 	var n := 0
-	var r := tree_ranks(member)
+	var r := tree_ranks()
 	for id in r:
 		n += int(r[id])
 	return n
 
 
-## Points `member` has earned and not spent.
-func tree_points(member: String, config: PassiveTreeConfig = TREE) -> int:
-	return maxi(tree_points_total(member, config) - tree_spent(member), 0)
+## Points the Kingdom has and has not spent.
+func tree_points(config: PassiveTreeConfig = TREE) -> int:
+	return maxi(tree_points_total(config) - tree_spent(), 0)
 
 
-## Why `member` cannot take a rank of `id` now, "" when they can: unknown, max, locked (the passive above holds fewer
-## than `gate_ranks`), points.
-func tree_problem(member: String, id: StringName, config: PassiveTreeConfig = TREE) -> String:
+## Why a rank of `id` cannot be taken now, "" when it can: unknown, max, locked (the passive above holds fewer than
+## `gate_ranks`), points.
+func tree_problem(id: StringName, config: PassiveTreeConfig = TREE) -> String:
 	if not config.has_passive(id):
 		return "unknown"
-	if tree_rank(member, id) >= PassiveTreeConfig.MAX_RANK:
+	if tree_rank(id) >= PassiveTreeConfig.MAX_RANK:
 		return "max"
 	var up := config.above(id)
-	if up != &"" and tree_rank(member, up) < config.gate_ranks:
+	if up != &"" and tree_rank(up) < config.gate_ranks:
 		return "locked"
-	if tree_points(member, config) <= 0:
+	if tree_points(config) <= 0:
 		return "points"
 	return ""
 
 
-## `member` puts one point into `id`. Returns "" or the problem (see tree_problem).
-func tree_buy(member: String, id: StringName, config: PassiveTreeConfig = TREE) -> String:
-	var problem := tree_problem(member, id, config)
+## Puts one point into `id` (the caller checks who may: admins). Returns "" or the problem (see tree_problem).
+func tree_buy(id: StringName, config: PassiveTreeConfig = TREE) -> String:
+	var problem := tree_problem(id, config)
 	if problem != "":
 		return problem
-	var entry := _tree_entry(member)
-	entry.ranks[str(id)] = tree_rank(member, id) + 1
+	var ranks := tree_ranks()
+	ranks[str(id)] = tree_rank(id) + 1
+	tree["ranks"] = ranks
 	return ""
 
 
-## Takes back every point `member` spent (free, at any time). Returns how many.
-func tree_refund(member: String) -> int:
-	var n := tree_spent(member)
-	if tree.has(member):
-		tree[member]["ranks"] = {}
+## Takes back every point (free, at any time). Returns how many.
+func tree_refund() -> int:
+	var n := tree_spent()
+	tree = {}
 	return n
 
 
-## Spends the waiting points: in the branch with the most ranks (Delver when none), always on the open passive with the
-## fewest ranks, then the next branch when one is full. Returns the ranks bought.
-func tree_recommend(member: String, config: PassiveTreeConfig = TREE) -> int:
+## Spends the waiting points evenly: each point goes to the branch with the fewest ranks that can still take one, on its
+## top open passive. Returns the ranks bought.
+func tree_recommend(config: PassiveTreeConfig = TREE) -> int:
 	var bought := 0
-	var ranks := tree_ranks(member)
-	var order: Array = []
-	for b in config.branch_ids():
-		var n := 0
-		for id in config.passives_of(b):
-			n += int(ranks.get(str(id), 0))
-		order.append([b, n])
-	order.sort_custom(func(a, c): return a[1] > c[1])
-	for pair in order:
-		while tree_points(member, config) > 0:
-			var pick := &""
-			for id in config.passives_of(pair[0]):
-				if tree_problem(member, id, config) == "" and (pick == &"" or tree_rank(member, id) < tree_rank(member, pick)):
-					pick = id
-			if pick == &"":
-				break
-			tree_buy(member, pick, config)
-			bought += 1
+	while tree_points(config) > 0:
+		var best := &""
+		var best_ranks := 1 << 30
+		var pick := &""
+		for b in config.branch_ids():
+			var open := &""
+			var total := 0
+			for id in config.passives_of(b):
+				total += tree_rank(id)
+				if open == &"" and tree_problem(id, config) == "":
+					open = id
+			if open != &"" and total < best_ranks:
+				best_ranks = total
+				best = b
+				pick = open
+		if pick == &"":
+			break
+		tree_buy(pick, config)
+		bought += 1
 	return bought
 
 
@@ -624,8 +610,8 @@ func to_dict() -> Dictionary:
 		out["buildings"] = buildings.duplicate()
 	if not sworn.is_empty():
 		out["sworn"] = sworn.duplicate(true)
-	if not tree.is_empty():
-		out["tree"] = tree.duplicate(true)
+	if not tree_ranks().is_empty():
+		out["tree"] = {"ranks": tree_ranks()}
 	if not map.held.is_empty() or map.attacking >= 0 or not map.news.is_empty() or not map.owed.is_empty():
 		out["map"] = map.to_dict()
 	return out
@@ -671,20 +657,16 @@ static func from_dict(d: Variant) -> KingdomState:
 			if int(built.get(str(id), 0)) > 0:
 				s.buildings[str(id)] = clampi(int(built[str(id)]), 0, CastleConfig.MAX_LEVEL)
 	var grown: Variant = d.get("tree", {})
-	if grown is Dictionary:
-		for member in grown:
-			if not grown[member] is Dictionary:
-				continue
-			var ranks := {}
-			var given: Variant = grown[member].get("ranks", {})
-			if given is Dictionary:
-				for id in given:
-					if TREE.has_passive(StringName(str(id))) and int(given[id]) > 0:
-						ranks[str(id)] = clampi(int(given[id]), 0, PassiveTreeConfig.MAX_RANK)
-			s.tree[str(member)] = {"earned": maxi(int(grown[member].get("earned", 0)), 0), "ranks": ranks}
-			# A save never holds more ranks than the points earned: the extra are taken back.
-			if s.tree_spent(str(member)) > s.tree_points_total(str(member)):
-				s.tree[str(member)]["ranks"] = {}
+	if grown is Dictionary and grown.get("ranks") is Dictionary:
+		var ranks := {}
+		for id in grown.ranks:
+			if TREE.has_passive(StringName(str(id))) and int(grown.ranks[id]) > 0:
+				ranks[str(id)] = clampi(int(grown.ranks[id]), 0, PassiveTreeConfig.MAX_RANK)
+		if not ranks.is_empty():
+			s.tree = {"ranks": ranks}
+			# A save never holds more ranks than the Kingdom's level pays for: the extra are taken back.
+			if s.tree_spent() > s.tree_points_total():
+				s.tree = {}
 	var oaths: Variant = d.get("sworn", {})
 	if oaths is Dictionary:
 		for member in oaths:

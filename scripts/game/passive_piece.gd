@@ -5,7 +5,7 @@ extends Button
 ## one number it gives. Dim while locked. Colours come from ArtStyle.
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
-const SIZE := Vector2(104, 104)
+const SIZE := Vector2(78, 78)
 ## The glyph each passive wears.
 const GLYPHS := {
 	"delver_rare": "star", "delver_jewel": "gem", "delver_gold": "coin", "delver_potion": "flask", "delver_sand": "hourglass",
@@ -36,23 +36,23 @@ func _init() -> void:
 
 
 func _draw() -> void:
-	var c := Vector2(size.x / 2.0, 44.0)
+	var c := Vector2(size.x / 2.0, 33.0)
 	var dim := 0.35 if locked else 1.0
-	draw_circle(c, 38.0, Color(STYLE.stone_dark, 0.85))
-	draw_arc(c, 36.0, 0.0, TAU, 40, Color(color, dim * (1.0 if rank > 0 else 0.7)), 4.0 if rank > 0 else 2.5)
-	draw_circle(c, 31.0, Color(color.darkened(0.55), dim))
-	draw_glyph(self, str(GLYPHS.get(str(passive), "star")), c, 20.0, Color(STYLE.bone, dim))
-	var pip_w := 14.0
+	draw_circle(c, 29.0, Color(STYLE.stone_dark, 0.85))
+	draw_arc(c, 27.0, 0.0, TAU, 40, Color(color, dim * (1.0 if rank > 0 else 0.7)), 3.5 if rank > 0 else 2.0)
+	draw_circle(c, 23.0, Color(color.darkened(0.55), dim))
+	draw_glyph(self, str(GLYPHS.get(str(passive), "star")), c, 15.0, Color(STYLE.bone, dim))
+	var pip_w := 12.0
 	var x0 := size.x / 2.0 - max_rank * pip_w / 2.0
 	for k in max_rank:
-		draw_rect(Rect2(x0 + k * pip_w + 1.0, size.y - 14.0, pip_w - 3.0, 7.0), color if k < rank else Color(STYLE.bone, 0.2))
+		draw_rect(Rect2(x0 + k * pip_w + 1.0, size.y - 11.0, pip_w - 3.0, 6.0), color if k < rank else Color(STYLE.bone, 0.2))
 	if value_text != "":
 		var font := ThemeDB.fallback_font
-		var w := font.get_string_size(value_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-		draw_rect(Rect2(size.x - w - 10.0, 2.0, w + 8.0, 20.0), Color(STYLE.ink, 0.85))
-		draw_string(font, Vector2(size.x - w - 6.0, 17.0), value_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, STYLE.grace_pale)
+		var w := font.get_string_size(value_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		draw_rect(Rect2(size.x - w - 6.0, 0.0, w + 6.0, 16.0), Color(STYLE.ink, 0.85))
+		draw_string(font, Vector2(size.x - w - 3.0, 13.0), value_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, STYLE.grace_pale)
 	if can_buy:
-		draw_circle(Vector2(12, 12), 6.0, STYLE.grace_pale)
+		draw_circle(Vector2(9, 9), 5.0, STYLE.grace_pale)
 	if has_focus():
 		FocusRing.draw_on(self, Rect2(Vector2.ZERO, size))
 

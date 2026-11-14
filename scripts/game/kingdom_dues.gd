@@ -16,20 +16,18 @@ static func pay_local(sheet: CharacterSheet, account: AccountChest) -> Dictionar
 	var owed := sheet.renown_owed
 	var levels := 0
 	if owed > 0:
-		var before := account.realm.renown
 		levels = account.realm.add_renown(owed, CONFIG)
-		account.realm.tree_credit(LOCAL_MEMBER, account.realm.renown - before)
 		sheet.renown_owed = 0
-	return {"renown": owed, "levels": levels, "level": account.realm.level(CONFIG), "points": account.realm.tree_points(LOCAL_MEMBER)}
+	return {"renown": owed, "levels": levels, "level": account.realm.level(CONFIG), "points": account.realm.tree_points()}
 
 
-## The player's passive tree ranks in the Kingdom they play in: the device's own solo, the ones the game server last
-## told Online (RealmDesk keeps them). Empty when nothing is known: no passive then changes anything.
+## The Kingdom's passive tree ranks, which every member's rolls read: the device's own Kingdom solo, the ones the game
+## server last told Online (RealmDesk keeps them). Empty when nothing is known: no passive then changes anything.
 static func my_ranks(account: AccountChest) -> Dictionary:
 	var room = load("res://scripts/game/throne_room.gd")
 	if str(room.kingdom) != "":
 		return RealmDesk.online_ranks.duplicate()
-	return account.realm.tree_ranks(LOCAL_MEMBER) if account != null else {}
+	return account.realm.tree_ranks() if account != null else {}
 
 
 ## Pays what `sheet` owes into Kingdom `code` on the game server through `request` (op, done). `done` gets the
@@ -48,7 +46,7 @@ static func pay_remote(sheet: CharacterSheet, code: String, request: Callable, d
 		var was := KingdomState.new()
 		was.renown = maxi(state.renown - mini(owed, CONFIG.report_cap), 0)
 		done.call({"renown": mini(owed, CONFIG.report_cap), "levels": now - was.level(CONFIG), "level": now,
-			"points": state.tree_points(str(a.get("member", "")))}))
+			"points": state.tree_points()}))
 
 
 ## The line the courtyard says after a payment ("" when nothing was paid).

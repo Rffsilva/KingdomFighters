@@ -138,7 +138,7 @@ func _realm_view(code: String, account_id: int) -> Dictionary:
 ## A member's request on the Kingdom's own things: "realm_get" reads them; "realm_give" moves `amount` gold from
 ## the member's purse (the vault's chest) to the treasury; "realm_renown" hands in the Renown a character earned;
 ## The passive tree (docs/design/castle-management.md, section 5): "realm_tree_buy" (`passive`; errors unknown, max, locked,
-## points), "realm_tree_refund" and "realm_tree_recommend" act on the caller's own ranks; "realm_renown" earns points.
+## points), "realm_tree_refund" and "realm_tree_recommend": the Kingdom's one tree, admins only (not_admin); every member's rolls read its ranks.
 ## "realm_claim" takes jewel `kind` for the Kingdom level whose reward waits for this member. Answers the Kingdom's
 ## things, or an error: forbidden (not a member), invalid, no_gold, no_reward. The army (docs/design/battles.md):
 ## "realm_hire" hires `count` soldiers of `kind` with the treasury (errors unknown, full, archers, elite, gold),
@@ -178,15 +178,20 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 			if amount <= 0:
 				return fail("invalid")
 			state.add_renown(amount, KINGDOM_CONFIG)
-			state.tree_credit(str(id), mini(amount, KINGDOM_CONFIG.report_cap))
 		"realm_tree_buy":
-			var why := state.tree_buy(str(id), StringName(str(op.get("passive", ""))))
+			if not kingdoms.is_admin(code, id):
+				return fail("not_admin")
+			var why := state.tree_buy(StringName(str(op.get("passive", ""))))
 			if why != "":
 				return fail(why)
 		"realm_tree_refund":
-			state.tree_refund(str(id))
+			if not kingdoms.is_admin(code, id):
+				return fail("not_admin")
+			state.tree_refund()
 		"realm_tree_recommend":
-			state.tree_recommend(str(id))
+			if not kingdoms.is_admin(code, id):
+				return fail("not_admin")
+			state.tree_recommend()
 		"realm_claim":
 			var kind := int(op.get("kind", -1))
 			if not state.claim(str(id), kind, KINGDOM_CONFIG):
@@ -199,7 +204,7 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 				vault.chest["jewels"] = jewels)
 		"realm_hire":
 			var problem := state.hire(str(account.name), StringName(str(op.get("kind", ""))), int(op.get("count", 0)),
-					int(kingdoms.clock.call()), KINGDOM_CONFIG, BATTLE_CONFIG, CASTLE_CONFIG, state.tree_ranks(str(id)))
+					int(kingdoms.clock.call()), KINGDOM_CONFIG, BATTLE_CONFIG, CASTLE_CONFIG, state.tree_ranks())
 			if problem != "":
 				return fail(problem)
 		"realm_build":
@@ -310,7 +315,7 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 				return fail("too_fast")
 			_sieges.erase(key)
 			var paid := state.apply_battle({"won": won, "threat": begun.threat, "lost": op.get("lost", {})},
-					str(account.name), int(kingdoms.clock.call()), KINGDOM_CONFIG, BATTLE_CONFIG, state.tree_ranks(str(id)))
+					str(account.name), int(kingdoms.clock.call()), KINGDOM_CONFIG, BATTLE_CONFIG, state.tree_ranks())
 			_save_realm(code)
 			var view := _realm_view(code, id)
 			view["paid"] = paid
@@ -372,7 +377,7 @@ func settle_attack(code: String, account_id: int, won: bool, lost: Variant) -> D
 	var now := int(kingdoms.clock.call())
 	var fought := won and now - state.map.attack_at >= BATTLE_CONFIG.min_real_seconds
 	var who := str(accounts.accounts.get(account_id, {}).get("name", ""))
-	var settled := state.realm_settle_attack(fought, lost if lost is Dictionary else {}, who, now, REALM_CONFIG, KINGDOM_CONFIG, BATTLE_CONFIG, state.tree_ranks(str(account_id)))
+	var settled := state.realm_settle_attack(fought, lost if lost is Dictionary else {}, who, now, REALM_CONFIG, KINGDOM_CONFIG, BATTLE_CONFIG, state.tree_ranks())
 	_save_realm(code)
 	return {"ok": true, "paid": settled, "won": fought}
 
@@ -404,7 +409,7 @@ func settle_defence(code: String, account_id: int, won: bool, lost: Variant) -> 
 		return fail("no_defence")
 	var fought := won and now - int(state.map.raid.begun_at) >= BATTLE_CONFIG.min_real_seconds
 	var who := str(accounts.accounts.get(account_id, {}).get("name", ""))
-	var paid := state.realm_settle_defence(fought, lost if lost is Dictionary else {}, who, now, REALM_CONFIG, KINGDOM_CONFIG, BATTLE_CONFIG, CASTLE_CONFIG, state.tree_ranks(str(account_id)))
+	var paid := state.realm_settle_defence(fought, lost if lost is Dictionary else {}, who, now, REALM_CONFIG, KINGDOM_CONFIG, BATTLE_CONFIG, CASTLE_CONFIG, state.tree_ranks())
 	_save_realm(code)
 	if paid.is_empty():
 		return fail("no_defence")
@@ -420,7 +425,7 @@ func settle_siege(code: String, account_id: int, threat: int, begun_at: int, won
 	var now := int(kingdoms.clock.call())
 	var counted := won and now - begun_at >= BATTLE_CONFIG.min_real_seconds
 	var who := str(accounts.accounts.get(account_id, {}).get("name", ""))
-	var paid := state.apply_battle({"won": counted, "threat": threat, "lost": lost}, who, now, KINGDOM_CONFIG, BATTLE_CONFIG, state.tree_ranks(str(account_id)))
+	var paid := state.apply_battle({"won": counted, "threat": threat, "lost": lost}, who, now, KINGDOM_CONFIG, BATTLE_CONFIG, state.tree_ranks())
 	_save_realm(code)
 	return {"ok": true, "paid": paid, "won": counted}
 

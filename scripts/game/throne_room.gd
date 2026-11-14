@@ -184,8 +184,14 @@ func _make_menu(menu, layer: CanvasLayer):
 	return menu
 
 
-## Whether the Great Tree shows: the account has a character who reached the tree's level (30).
+## Points the Kingdom's tree has waiting, as last read (_read_levels).
+var _tree_points := 0
+
+
+## Whether the Great Tree shows: the Kingdom has a point, or the account has a character who reached the tree's level (30).
 func tree_open() -> bool:
+	if _tree_points > 0:
+		return true
 	for c in roster.slots:
 		if c != null and c.level >= PassiveEffects.CONFIG.open_level:
 			return true
@@ -198,8 +204,10 @@ func _read_levels() -> void:
 	if remote_kingdom == "":
 		var realm := AccountStore.load_saved(account_path).realm
 		painter.levels = realm.buildings.duplicate()
-		painter.points_waiting = painter.tree_shown and realm.tree_points(KingdomDues.LOCAL_MEMBER) > 0
-		painter.tree_ranks = realm.tree_ranks(KingdomDues.LOCAL_MEMBER)
+		_tree_points = realm.tree_points()
+		painter.tree_shown = tree_open()
+		painter.points_waiting = _tree_points > 0
+		painter.tree_ranks = realm.tree_ranks()
 	else:
 		var sync := VaultSync.service()
 		if sync != null:
@@ -207,9 +215,10 @@ func _read_levels() -> void:
 				if a.get("ok", false) and painter != null:
 					var realm := KingdomState.from_dict(a.get("realm", {}))
 					painter.levels = realm.buildings.duplicate()
-					var who := str(a.get("member", ""))
-					painter.points_waiting = painter.tree_shown and realm.tree_points(who) > 0
-					painter.tree_ranks = realm.tree_ranks(who))
+					_tree_points = realm.tree_points()
+					painter.tree_shown = tree_open()
+					painter.points_waiting = _tree_points > 0
+					painter.tree_ranks = realm.tree_ranks())
 
 
 func _menu_up() -> bool:

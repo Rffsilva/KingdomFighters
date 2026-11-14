@@ -44,15 +44,16 @@ func _initialize() -> void:
 		quit(1)
 
 
-## A Kingdom where "me" has earned `points` tree points.
-func _with_points(points: int) -> KingdomState:
+## A Kingdom at Kingdom level `lvl` (so 5 x (lvl - 1) points).
+func _at_level(lvl: int) -> KingdomState:
 	var s := KingdomState.new()
-	s.tree_credit("me", points * T.point_xp, T)
+	for l in range(1, lvl):
+		s.renown += K.renown_to_next(l)
 	return s
 
 
 func _test_config() -> void:
-	_check(T.point_xp == K.renown_per_level and T.point_xp == 27000, "a point is 27000 Renown")
+	_check(T.points_per_kingdom_level == 5, "five points a Kingdom level")
 	_check(T.branches.size() == 5 and T.passives.size() == 25, "five branches, 25 passives")
 	for b in T.branch_ids():
 		_check(T.passives_of(b).size() == 5, "%s has five passives" % b)
@@ -64,46 +65,42 @@ func _test_config() -> void:
 
 
 func _test_points_and_buying() -> void:
-	var s := KingdomState.new()
-	_check(s.tree_credit("me", 26999, T) == 0 and s.tree_points("me", T) == 0, "26999 Renown is no point yet")
-	_check(s.tree_credit("me", 1, T) == 1 and s.tree_points("me", T) == 1, "27000 Renown is one point")
-	_check(s.tree_credit("you", 54000, T) == 2 and s.tree_points("me", T) == 1, "points are per member")
-	_check(s.tree_buy("me", &"delver_rare", T) == "" and s.tree_rank("me", &"delver_rare") == 1, "a point buys a rank")
-	_check(s.tree_buy("me", &"delver_rare", T) == "points", "no point left")
-	_check(s.tree_buy("you", &"delver_jewel", T) == "locked", "the next passive waits for 3 ranks above")
-	_check(s.tree_buy("you", &"nonsense", T) == "unknown", "unknown passive")
-	var r := _with_points(30)
+	var s := _at_level(1)
+	_check(s.tree_points_total(T) == 0 and s.tree_buy(&"delver_rare", T) == "points", "a level 1 Kingdom has no point")
+	s = _at_level(2)
+	_check(s.tree_points_total(T) == 5 and s.tree_points(T) == 5, "Kingdom level 2 gives 5 points")
+	_check(_at_level(30).tree_points_total(T) == 145, "level 30 gives 145 points, more than the tree's 125")
+	_check(s.tree_buy(&"delver_rare", T) == "" and s.tree_rank(&"delver_rare") == 1 and s.tree_points(T) == 4, "a point buys a rank")
+	_check(s.tree_buy(&"delver_jewel", T) == "locked", "the next passive waits for 3 ranks above")
+	_check(s.tree_buy(&"nonsense", T) == "unknown", "unknown passive")
+	var r := _at_level(10)
 	for i in 3:
-		r.tree_buy("me", &"delver_rare", T)
-	_check(r.tree_buy("me", &"delver_jewel", T) == "", "three ranks open the next")
+		r.tree_buy(&"delver_rare", T)
+	_check(r.tree_buy(&"delver_jewel", T) == "", "three ranks open the next")
 	for i in 2:
-		r.tree_buy("me", &"delver_rare", T)
-	_check(r.tree_buy("me", &"delver_rare", T) == "max" and r.tree_rank("me", &"delver_rare") == 5, "a passive stops at rank 5")
-	_check(r.tree_refund("me") == 6 and r.tree_points("me", T) == 30 and r.tree_ranks("me").is_empty(), "refund gives every point back")
-	# Recommended: the branch with most ranks, else Delver; lowest rank first, so the gate opens.
-	var d := _with_points(4)
-	_check(d.tree_recommend("me", T) == 4 and d.tree_rank("me", &"delver_rare") == 2 or d.tree_rank("me", &"delver_rare") == 3, "Recommended spends in Delver when nothing is owned")
-	_check(d.tree_points("me", T) == 0, "...and spends every point")
-	var w := _with_points(6)
-	w.tree_buy("me", &"warlord_gold", T)
-	w.tree_recommend("me", T)
-	var in_warlord := 0
-	for id in T.passives_of(&"warlord"):
-		in_warlord += w.tree_rank("me", id)
-	_check(in_warlord >= 4 and w.tree_points("me", T) == 0, "Recommended follows the branch with most ranks")
-	var full := _with_points(200)
-	_check(full.tree_recommend("me", T) == 125 and full.tree_points("me", T) == 75, "the whole tree takes 125 points")
+		r.tree_buy(&"delver_rare", T)
+	_check(r.tree_buy(&"delver_rare", T) == "max" and r.tree_rank(&"delver_rare") == 5, "a passive stops at rank 5")
+	_check(r.tree_refund() == 6 and r.tree_points(T) == 45 and r.tree_ranks().is_empty(), "refund gives every point back")
+	# Recommended spreads evenly, top passive first.
+	var d := _at_level(2)
+	_check(d.tree_recommend(T) == 5 and d.tree_points(T) == 0, "Recommended spends every point")
+	var heads := 0
+	for b in T.branch_ids():
+		heads += d.tree_rank(T.passives_of(b)[0])
+	_check(heads == 5, "...one in each branch's top passive")
+	var full := _at_level(30)
+	_check(full.tree_recommend(T) == 125 and full.tree_points(T) == 20, "the whole tree takes 125 points")
 
 
 func _test_save() -> void:
-	var s := _with_points(5)
-	s.tree_buy("me", &"delver_rare", T)
+	var s := _at_level(2)
+	s.tree_buy(&"delver_rare", T)
 	var back := KingdomState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
-	_check(back.tree_rank("me", &"delver_rare") == 1 and back.tree_points("me", T) == 4, "the tree survives a save")
+	_check(back.tree_rank(&"delver_rare") == 1 and back.tree_points(T) == 4, "the tree survives a save")
 	_check(KingdomState.new().to_dict().has("tree") == false, "an empty tree is not written")
 	_check(KingdomState.from_dict({"treasury": 5}).tree.is_empty(), "an old save loads with an empty tree")
-	var cheat := KingdomState.from_dict({"tree": {"me": {"earned": 27000, "ranks": {"delver_rare": 5, "bogus": 3}}}})
-	_check(cheat.tree_ranks("me").is_empty(), "a save with more ranks than points is taken back")
+	var cheat := KingdomState.from_dict({"tree": {"ranks": {"delver_rare": 5, "bogus": 3}}})
+	_check(cheat.tree_ranks().is_empty(), "a save with more ranks than the level pays for is taken back")
 
 
 func _test_effects() -> void:
@@ -246,10 +243,10 @@ func _test_cart_and_dues() -> void:
 	_check(int(KingdomDues.cart_of(entries).get("timber", 0)) == 100, "a cart without ranks is as it was")
 	_check(int(KingdomDues.cart_of(entries, {"wanderer_cart": 5}).get("timber", 0)) == 130, "Caravan: carts +30%")
 	var sheet := CharacterSheet.new()
-	sheet.renown_owed = 27000 * 2
+	sheet.renown_owed = K.renown_to_next(1)
 	var account := AccountChest.new()
-	KingdomDues.pay_local(sheet, account)
-	_check(account.realm.tree_points("me") == 2 and account.realm.renown == 54000, "Renown paid at the courtyard earns points and still counts")
+	var paid := KingdomDues.pay_local(sheet, account)
+	_check(int(paid.points) == 5 and account.realm.tree_points() == 5, "Renown that raises the Kingdom's level pays points")
 
 
 func _ask(op: Dictionary) -> Dictionary:
@@ -272,17 +269,17 @@ func _test_server() -> void:
 	var code: String = _ask({"op": "create_kingdom", "token": ann.token, "name": "Ember"}).code
 	_ask({"op": "join", "token": bob.token, "invite": _ask({"op": "make_invite", "token": ann.token, "kingdom": code}).token})
 	_check(_ask({"op": "realm_tree_buy", "token": ann.token, "kingdom": code, "passive": "delver_rare"}).get("error") == "points", "no points, no rank")
-	_ask({"op": "realm_renown", "token": ann.token, "kingdom": code, "amount": 27000 * 4})
-	_ask({"op": "realm_renown", "token": bob.token, "kingdom": code, "amount": 27000})
+	_ask({"op": "realm_renown", "token": bob.token, "kingdom": code, "amount": K.renown_to_next(1)})
+	_check(_ask({"op": "realm_tree_buy", "token": bob.token, "kingdom": code, "passive": "delver_rare"}).get("error") == "not_admin", "a member may not spend the points")
 	var bought := _ask({"op": "realm_tree_buy", "token": ann.token, "kingdom": code, "passive": "delver_rare"})
 	var view := KingdomState.from_dict(bought.realm)
-	var ann_id: String = bought.member
-	_check(view.tree_rank(ann_id, &"delver_rare") == 1 and view.tree_points(ann_id) == 3, "the server keeps a member's ranks")
+	_check(view.tree_rank(&"delver_rare") == 1 and view.tree_points() == 4, "an admin spends, and the server keeps the Kingdom's ranks")
 	var bob_view := KingdomState.from_dict(_ask({"op": "realm_get", "token": bob.token, "kingdom": code}).realm)
-	_check(bob_view.tree_points_total(bob_view.tree.keys()[0] if bob_view.tree.keys()[0] != ann_id else bob_view.tree.keys()[1]) == 1, "...and the other member's points apart")
+	_check(bob_view.tree_rank(&"delver_rare") == 1, "every member reads the same tree")
 	_check(_ask({"op": "realm_tree_buy", "token": ann.token, "kingdom": code, "passive": "delver_jewel"}).get("error") == "locked", "the gate holds on the server")
+	_check(_ask({"op": "realm_tree_recommend", "token": bob.token, "kingdom": code}).get("error") == "not_admin", "Recommended is for admins")
 	var rec := KingdomState.from_dict(_ask({"op": "realm_tree_recommend", "token": ann.token, "kingdom": code}).realm)
-	_check(rec.tree_points(ann_id) == 0, "the server spends waiting points on Recommended")
+	_check(rec.tree_points() == 0, "the server spends waiting points on Recommended")
 	var refunded := KingdomState.from_dict(_ask({"op": "realm_tree_refund", "token": ann.token, "kingdom": code}).realm)
-	_check(refunded.tree_points(ann_id) == 4 and refunded.tree_ranks(ann_id).is_empty(), "the server refunds")
+	_check(refunded.tree_points() == 5 and refunded.tree_ranks().is_empty(), "the server refunds")
 	_check(_ask({"op": "realm_tree_buy", "token": "nope", "kingdom": code, "passive": "delver_rare"}).get("ok", false) == false, "a stranger cannot buy")

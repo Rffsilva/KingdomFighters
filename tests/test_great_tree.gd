@@ -39,9 +39,10 @@ func _run() -> void:
 		quit(1)
 
 
-func _account(points: int) -> AccountChest:
+func _account(lvl: int) -> AccountChest:
 	var account := AccountChest.new()
-	account.realm.tree_credit(KingdomDues.LOCAL_MEMBER, points * T.point_xp)
+	for l in range(1, lvl):
+		account.realm.renown += KingdomDues.CONFIG.renown_to_next(l)
 	AccountStore.save(account, ACCOUNT)
 	return account
 
@@ -76,12 +77,12 @@ func _test_layout() -> void:
 
 func _test_screen() -> void:
 	var roster := _roster(30)
-	_account(5)
+	_account(2)
 	var m := _menu(roster)
 	await process_frame
-	_check(m.realm().tree_points("me") == 5, "the screen reads the waiting points")
-	_check(m.buy(&"delver_rare") and m.realm().tree_rank("me", &"delver_rare") == 1, "a press buys a rank")
-	_check(AccountStore.load_saved(ACCOUNT).realm.tree_rank("me", &"delver_rare") == 1, "...and saves it")
+	_check(m.realm().tree_points() == 5, "the screen reads the waiting points")
+	_check(m.buy(&"delver_rare") and m.realm().tree_rank(&"delver_rare") == 1, "a press buys a rank")
+	_check(AccountStore.load_saved(ACCOUNT).realm.tree_rank(&"delver_rare") == 1, "...and saves it")
 	_check(not m.buy(&"delver_jewel"), "a locked passive is refused")
 	_check(m.message.contains("Delver") or m.message.contains("Keen"), "...and says which passive opens it")
 	var pieces := m.find_children("*", "PassivePiece", true, false)
@@ -91,9 +92,9 @@ func _test_screen() -> void:
 		if piece.can_buy:
 			open += 1
 	_check(open == 5 - 5 + 5 - 4 or open >= 1, "the open seals are marked")
-	_check(m.recommend() and m.realm().tree_points("me") == 0, "Recommended spends the rest")
+	_check(m.recommend() and m.realm().tree_points() == 0, "Recommended spends the rest")
 	_check(not m.recommend(), "...and refuses when none waits")
-	_check(m.refund() and m.realm().tree_points("me") == 5 and m.realm().tree_spent("me") == 0, "Refund takes every point back")
+	_check(m.refund() and m.realm().tree_points() == 5 and m.realm().tree_spent() == 0, "Refund takes every point back")
 	_check(not m.refund(), "...and refuses with nothing spent")
 	# A pad reaches every seal: they all take focus.
 	var focusable := 0
@@ -111,25 +112,28 @@ func _test_remote() -> void:
 	m.account_path = ACCOUNT
 	m.remote_kingdom = "KING"
 	var server := KingdomState.new()
-	server.tree_credit("7", 3 * T.point_xp)
+	server.renown = KingdomDues.CONFIG.renown_to_next(1)
 	var calls: Array[String] = []
 	m.bank_request = func(op: Dictionary, done: Callable):
 		calls.append(str(op.op))
 		match str(op.op):
 			"realm_tree_buy":
-				server.tree_buy("7", StringName(str(op.passive)))
+				server.tree_buy(StringName(str(op.passive)))
 			"realm_tree_refund":
-				server.tree_refund("7")
+				server.tree_refund()
 			"realm_tree_recommend":
-				server.tree_recommend("7")
-		done.call({"ok": true, "realm": server.to_dict(), "member": "7", "admin": false, "name": "K"})
+				server.tree_recommend()
+		done.call({"ok": true, "realm": server.to_dict(), "member": "7", "admin": true, "name": "K"})
 	root.add_child(m)
 	m.open(roster, 0)
 	await process_frame
-	_check(m.realm().tree_points("7") == 3 and m.member() == "7", "an Online screen reads the server's points")
-	_check(m.buy(&"delver_rare") and calls.has("realm_tree_buy") and m.realm().tree_rank("7", &"delver_rare") == 1, "a buy goes to the server")
-	_check(m.recommend() and calls.has("realm_tree_recommend") and m.realm().tree_points("7") == 0, "Recommended goes to the server")
-	_check(m.refund() and calls.has("realm_tree_refund") and m.realm().tree_points("7") == 3, "Refund goes to the server")
+	_check(m.realm().tree_points() == 5, "an Online screen reads the server's points")
+	_check(m.buy(&"delver_rare") and calls.has("realm_tree_buy") and m.realm().tree_rank(&"delver_rare") == 1, "a buy goes to the server")
+	_check(m.recommend() and calls.has("realm_tree_recommend") and m.realm().tree_points() == 0, "Recommended goes to the server")
+	_check(m.refund() and calls.has("realm_tree_refund") and m.realm().tree_points() == 5, "Refund goes to the server")
+	# A member who is not an admin reads the tree but cannot spend.
+	m.shared_admin = false
+	_check(not m.buy(&"delver_rare") and not m.refund() and not m.recommend(), "only admins spend the points")
 	m.queue_free()
 	await process_frame
 
@@ -139,4 +143,4 @@ func _test_words() -> void:
 	var line := KingdomDues.line({"renown": 100, "levels": 0, "level": 2, "points": 0})
 	_check(line == "+100 Renown for your Kingdom.", "no point, no tip in the Renown line")
 	var glossary: String = Glossary._great_tree()
-	_check(glossary.contains("Great Tree") and glossary.contains("27000"), "the Glossary explains the Tree with the config's numbers")
+	_check(glossary.contains("Great Tree") and glossary.contains("one tree for the whole Kingdom"), "the Glossary explains the Tree with the config's numbers")

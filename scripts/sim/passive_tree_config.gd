@@ -6,9 +6,10 @@ extends Resource
 
 const MAX_RANK := 5
 
-## Renown a member pays in for one point.
-@export var point_xp := 27000
-## The level a character must have reached before the Great Tree shows in the throne room.
+## Points the Kingdom has for each of its levels past the first (one tree per Kingdom, every member gains).
+@export var points_per_kingdom_level := 5
+## The level a character must have reached before the Great Tree shows in the throne room (it also shows once the
+## Kingdom has a point).
 @export var open_level := 30
 ## Ranks needed in the passive above before the next one opens.
 @export var gate_ranks := 3

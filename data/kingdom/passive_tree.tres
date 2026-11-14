@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-point_xp = 27000
+points_per_kingdom_level = 5
 gate_ranks = 3
 open_level = 30
 branches = [
