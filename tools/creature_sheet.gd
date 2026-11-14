@@ -80,8 +80,8 @@ func _paint() -> void:
 					StageCreatures.bird(_st, g + Vector2(0, -60), g, flip, (1.0 if big else 0.8) * _zoom, kd, col, 1.0, 0.2 + 0.17 * r)
 				"serp":
 					var pts := PackedVector2Array()
-					var base := Vector2(cx, gy - 20)
+					var base := Vector2(cx, gy - 30)
 					for n in 24:
 						var u := float(n) / 23.0
-						pts.append(base + Vector2(-_cw * 0.45 + u * _cw * 0.9, -sin(u * TAU * 1.2) * 22.0 * _zoom - u * 20.0))
-					StageCreatures.serpent(_st, pts, 14.0 * _zoom * (1.5 if kd != &"snake" else 0.9), kd, col, 1.0)
+						pts.append(base + Vector2(-_cw * 0.45 + u * _cw * 0.9, -sin(u * TAU * 1.2) * 26.0 * _zoom - u * 20.0))
+					StageCreatures.serpent(_st, pts, 20.0 * _zoom * (1.35 if kd != &"snake" else 0.9), kd, col, 1.0)

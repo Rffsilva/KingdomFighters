@@ -744,15 +744,20 @@ static func _wing(s: StageSolids, root: Vector2, f: float, B: float, sp: Diction
 
 # --- Serpent ---
 
-const SERP_SEG_PER_WIDTH := 0.9
+const SERP_SEG_PER_WIDTH := 0.6
 const SERP_SEG_MIN := 10
-const SERP_SEG_MAX := 28
+const SERP_SEG_MAX := 36
 const SERP_TAIL_W := 0.1
 const SERP_TAIL_FULL := 0.42
 const SERP_NECK_W := 0.22
-const SERP_LIT_EDGE := 0.38
+const SERP_LIT_EDGE := -0.3
 const SERP_MID_EDGE := -0.3
 const SERP_SPIKE := 0.95
+## The belly wall's depth (share of the local width), and how far each segment reaches into its neighbour.
+const SERP_WALL := 0.4
+const SERP_HEAD_DEPTH := 0.6
+const WING_SLAB := 0.3
+const SERP_OVERLAP := 0.12
 const SERP_SPIKE_EVERY := 2
 const SERP_HEAD_LEN := 1.7
 const SERP_HEAD_W := 0.62
@@ -799,7 +804,7 @@ static func serpent(s: StageSolids, points: PackedVector2Array, width: float, ki
 	# Shadow under the low parts.
 	var lowp := PackedVector2Array()
 	for i in n + 1:
-		lowp.append(P[i] + Vector2(0.0, width * SERP_LIFT) + st.shadow_dir * width * 0.3)
+		lowp.append(P[i] + Vector2(0.0, width * SERP_LIFT * 0.9) + st.shadow_dir * width * 0.25)
 	var sw := PackedFloat32Array()
 	for i in n + 1:
 		sw.append(W[i] * 0.9)
@@ -822,26 +827,33 @@ static func serpent(s: StageSolids, points: PackedVector2Array, width: float, ki
 		var b := P[i + 1]
 		var d := (b - a)
 		var nrm := d.orthogonal().normalized()
-		if nrm.dot(light) < 0.0:
+		if nrm.y < 0.0:
 			nrm = -nrm
 		var wa := W[i]
 		var wb := W[i + 1]
+		var drop := Vector2(0.0, (wa + wb) * SERP_WALL)
+		var ex := d * SERP_OVERLAP
+		var a2 := a - ex
+		var b2 := b + ex
 		var q := func(e0: float, e1: float) -> PackedVector2Array:
-			return PackedVector2Array([a + nrm * wa * e0, b + nrm * wb * e0, b + nrm * wb * e1, a + nrm * wa * e1])
-		var ext := d.normalized() * 0.6
-		s.v.draw_colored_polygon(q.call(-1.0, SERP_MID_EDGE), Color(shade, alpha))
-		s.v.draw_colored_polygon(q.call(SERP_MID_EDGE, SERP_LIT_EDGE), Color(base_color, alpha))
-		s.v.draw_colored_polygon(q.call(SERP_LIT_EDGE, 1.0), Color(lit, alpha))
+			return PackedVector2Array([a2 + nrm * wa * e0, b2 + nrm * wb * e0, b2 + nrm * wb * e1, a2 + nrm * wa * e1])
+		# The belly wall under the near edge, the three strips of the back, then the rim and the segment line.
+		var wall := PackedVector2Array([a2 + nrm * wa, b2 + nrm * wb, b2 + nrm * wb + drop, a2 + nrm * wa + drop])
+		s.v.draw_colored_polygon(wall, Color(StageSolids.shade_tone(shade), alpha))
+		s.v.draw_colored_polygon(q.call(-1.0, SERP_LIT_EDGE), Color(lit, alpha))
+		s.v.draw_colored_polygon(q.call(SERP_LIT_EDGE, SERP_MID_EDGE + 0.9), Color(base_color, alpha))
+		s.v.draw_colored_polygon(q.call(SERP_MID_EDGE + 0.9, 1.0), Color(shade, alpha))
 		var ic := Color(st.ink, INK_ALPHA * alpha)
-		s.v.draw_line(a + nrm * wa, b + nrm * wb, ic, ink)
-		s.v.draw_line(a - nrm * wa, b - nrm * wb, ic, ink)
+		s.v.draw_line(a2 - nrm * wa, b2 - nrm * wb, ic, ink)
+		s.v.draw_line(a2 + nrm * wa + drop, b2 + nrm * wb + drop, ic, ink)
+		s.v.draw_line(a - nrm * wa * 0.55, b - nrm * wb * 0.55, Color(st.bone, 0.5 * alpha), maxf(1.0, ink * 0.7))
 		if sp.spikes and i % SERP_SPIKE_EVERY == 0 and i > n * 0.25 and i < n - 1:
-			var m := (a + b) * 0.5 + nrm * (wa + wb) * 0.5
+			var m := (a + b) * 0.5 - nrm * (wa + wb) * 0.5
 			var h := width * SERP_SPIKE * 0.5 * (1.0 - 0.4 * absf(float(i) / n - 0.5))
 			var back := -d.normalized()
-			_poly(s, PackedVector2Array([m + back * h * 0.5, m + nrm * h + back * h * 0.7, m - back * h * 0.5]), lit.lerp(_tone(base_color, 0.4), 0.5), alpha, ink * 0.8)
+			_poly(s, PackedVector2Array([m + back * h * 0.5, m - nrm * h + back * h * 0.7, m - back * h * 0.5]), lit.lerp(_tone(base_color, 0.4), 0.5), alpha, ink * 0.8)
 		else:
-			s.v.draw_line(a + nrm * wa * 0.1, a - nrm * wa * 0.1, Color(st.ink, 0.28 * alpha), 1.0)
+			s.v.draw_line(a - nrm * wa, a + nrm * wa + drop * 0.5, Color(st.ink, 0.45 * alpha), 1.2)
 	if sp.wings:
 		_dragon_wing(s, P[wing_i], width, base_color, alpha, ink, false, head_dir)
 
@@ -877,8 +889,8 @@ static func _serpent_head(s: StageSolids, h: Vector2, d: Vector2, hw: float, wid
 	_poly(s, jaw, shade, al, ink)
 	var skull := PackedVector2Array([h - d * wd * 0.35 + nrm * wd * SERP_HEAD_W, h + d * wd * 0.5 + nrm * wd * SERP_HEAD_W * 1.05, h + d * wd * SERP_HEAD_LEN + nrm * wd * 0.12,
 		h + d * wd * SERP_HEAD_LEN - nrm * wd * 0.22, h + d * wd * 0.4 - nrm * wd * 0.5, h - d * wd * 0.35 - nrm * wd * 0.6])
-	_poly(s, skull, base, al, ink)
-	_poly(s, PackedVector2Array([skull[0], skull[1], skull[2], skull[2] - nrm * wd * 0.2, h + d * wd * 0.4 + nrm * wd * 0.35, h - d * wd * 0.3 + nrm * wd * 0.25]), lit, al)
+	var hdep := wd * SERP_HEAD_DEPTH
+	_prism(s, skull, Vector2(signf(d.x) * hdep * DEPTH_SHEAR, -hdep), base, lit.lerp(st.bone, TOP_BRIGHT), base.lerp(shade, FRONT_MIX), al, ink)
 	_eye(s, h + d * wd * 0.65 + nrm * wd * 0.35, maxf(1.5, wd * 0.2), base, al)
 	if kind == &"snake":
 		var tp := h + d * wd * SERP_HEAD_LEN
@@ -888,11 +900,11 @@ static func _serpent_head(s: StageSolids, h: Vector2, d: Vector2, hw: float, wid
 
 static func _dragon_wing(s: StageSolids, root: Vector2, width: float, base: Color, al: float, ink: float, far: bool, head_dir: Vector2) -> void:
 	var span := width * SERP_WING
-	var fwd := head_dir if head_dir.x >= 0.0 else -head_dir
-	fwd = Vector2(signf(head_dir.x) if absf(head_dir.x) > 0.2 else 1.0, 0.0)
-	var up := Vector2(0.0, -1.0)
+	var fwd := Vector2(signf(head_dir.x) if absf(head_dir.x) > 0.2 else 1.0, 0.0)
+	# The far wing rises up the screen behind the back; the near one opens toward the camera, down the screen.
+	var up := Vector2(0.0, -1.0) if far else Vector2(0.0, 0.8)
 	var tone := StageSolids.shade_tone(base) if far else base
-	var o := root + up * width * 0.3 + fwd * (-width * 2.2 if far else width * 0.5)
+	var o := root + up * width * 0.3 + fwd * (-width * 0.5 if far else width * 0.2)
 	var m := func(x: float, y: float) -> Vector2:
 		return o + (fwd * x * (WING_FAR_LEAN if far else 1.0) + up * y) * span
 	var wrist: Vector2 = m.call(0.1, 0.7)
@@ -903,15 +915,22 @@ static func _dragon_wing(s: StageSolids, root: Vector2, width: float, base: Colo
 	var rim: Array = [tips[0], notch[0], tips[1], notch[1], tips[2], notch[2], tips[3], m.call(-0.28, 0.0)]
 	var dark := Color(StageSolids.shade_tone(tone), al)
 	var bright := Color(StageSolids.lit_tone(tone), al)
-	for j in rim.size() - 1:
-		s.v.draw_colored_polygon(PackedVector2Array([wrist, rim[j], rim[j + 1]]), bright if j < 3 else dark)
-	s.v.draw_colored_polygon(PackedVector2Array([o, wrist, rim[rim.size() - 1]]), dark)
+	# The slab: thickness along the leading edge, then the membrane panels between the finger bones.
 	var outline := PackedVector2Array([o, wrist])
 	for r in rim:
 		outline.append(r)
-	outline.append(o)
-	s.v.draw_polyline(outline, Color(StageSolids._st().ink, INK_ALPHA * al), ink)
-	var ic := Color(StageSolids._st().ink, 0.8 * al)
-	s.v.draw_line(o, wrist, ic, ink * 1.5)
-	for t in tips:
-		s.v.draw_line(wrist, t, ic, ink * 1.1)
+	var t := width * WING_SLAB
+	_prism(s, outline, Vector2(fwd.x * t * DEPTH_SHEAR, -t), StageSolids.shade_tone(tone), StageSolids.lit_tone(tone), StageSolids.shade_tone(tone), al, ink)
+	for j in rim.size() - 1:
+		s.v.draw_colored_polygon(PackedVector2Array([wrist, rim[j], rim[j + 1]]), bright if j < 3 else dark)
+	s.v.draw_colored_polygon(PackedVector2Array([o, wrist, rim[rim.size() - 1]]), dark)
+	var ic := Color(StageSolids._st().ink, 0.85 * al)
+	var bone_c := Color(StageSolids._st().bone.lerp(tone, 0.45), al)
+	s.v.draw_polyline(outline + PackedVector2Array([o]), ic, ink)
+	# Arm and finger bones: a dark line with a bone-tone core.
+	s.v.draw_line(o, wrist, ic, ink * 2.2)
+	s.v.draw_line(o, wrist, bone_c, ink * 1.1)
+	for tp in tips:
+		s.v.draw_line(wrist, tp, ic, ink * 1.8)
+		s.v.draw_line(wrist, tp, bone_c, ink * 0.8)
+	s.v.draw_circle(wrist, ink * 1.4, bone_c)
