@@ -375,7 +375,12 @@ func ankh(c: Vector2, h: float, colors: Array, al: float, ground_at: Vector2) ->
 	var bar := foot - Vector2(0, h * 0.6)
 	solid_box(foot, w * 2.0, w * 2.0, h * 0.95, col, al, yaw)
 	solid_box(bar, h * 0.64, w * 1.6, w * 1.6, col, al, yaw)
-	solid_loop(bar - Vector2(0, h * 0.2), h * 0.16, h * 0.2, 0.0, w * 2.0, col, al)
+	solid_loop(bar - Vector2(0, h * 0.22), h * 0.19, h * 0.23, 0.0, w * 1.1, col, al)
+	# Rim light: a bright bevel down the post and along the bar, a glow where the arms meet.
+	var lit := Color(colors[1], 0.9 * al)
+	v.draw_line(foot + Vector2(-w * 0.7, -4.0), bar + Vector2(-w * 0.7, 0.0), lit, maxf(2.0, w * 0.35))
+	v.draw_line(bar + Vector2(-h * 0.3, -w * 0.4), bar + Vector2(h * 0.3, -w * 0.4), lit, maxf(2.0, w * 0.3))
+	v._facet(bar, w * 1.3, Color(colors[1], 0.7 * al))
 
 
 ## A halo: a tilted loop `r` wide at `c` (`solid_loop`: far half thin and dim behind, near half thick and bright
@@ -807,7 +812,7 @@ func note(c: Vector2, s: float, colors: Array, al: float, ground_at := Vector2.I
 	if ground_at.is_finite():
 		drop_shadow(ground_at, ground_at.y - c.y, s * 0.4, al)
 	var stem := Color(colors[0], 1.0)
-	solid_post(c + Vector2(s * 0.16, 0), s, maxf(2.5, s * 0.09), stem, al)
+	solid_post(c + Vector2(s * 0.16, 0), s, maxf(3.0, s * 0.12), stem, al)
 	var top := c + Vector2(s * 0.16, -s)
 	solid_blade(top, top + Vector2(s * 0.38, s * 0.34), s * 0.16, stem, al)
 	solid_ball(c, s * 0.2, Color(colors[1], 1.0), al)
