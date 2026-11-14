@@ -18,7 +18,16 @@ static func pay_local(sheet: CharacterSheet, account: AccountChest) -> Dictionar
 	if owed > 0:
 		levels = account.realm.add_renown(owed, CONFIG)
 		sheet.renown_owed = 0
-	return {"renown": owed, "levels": levels, "level": account.realm.level(CONFIG)}
+	return {"renown": owed, "levels": levels, "level": account.realm.level(CONFIG), "points": account.realm.tree_points()}
+
+
+## The Kingdom's passive tree ranks, which every member's rolls read: the device's own Kingdom solo, the ones the game
+## server last told Online (RealmDesk keeps them). Empty when nothing is known: no passive then changes anything.
+static func my_ranks(account: AccountChest) -> Dictionary:
+	var room = load("res://scripts/game/throne_room.gd")
+	if str(room.kingdom) != "":
+		return RealmDesk.online_ranks.duplicate()
+	return account.realm.tree_ranks() if account != null else {}
 
 
 ## Pays what `sheet` owes into Kingdom `code` on the game server through `request` (op, done). `done` gets the
@@ -36,27 +45,30 @@ static func pay_remote(sheet: CharacterSheet, code: String, request: Callable, d
 		var now := state.level(CONFIG)
 		var was := KingdomState.new()
 		was.renown = maxi(state.renown - mini(owed, CONFIG.report_cap), 0)
-		done.call({"renown": mini(owed, CONFIG.report_cap), "levels": now - was.level(CONFIG), "level": now}))
+		done.call({"renown": mini(owed, CONFIG.report_cap), "levels": now - was.level(CONFIG), "level": now,
+			"points": state.tree_points()}))
 
 
 ## The line the courtyard says after a payment ("" when nothing was paid).
 static func line(paid: Dictionary) -> String:
 	if int(paid.get("renown", 0)) <= 0:
 		return ""
+	var tip := Tips.take(&"tree_point") if int(paid.get("points", 0)) > 0 else ""
+	var said := "+%d Renown for your Kingdom." % int(paid.renown)
 	if int(paid.get("levels", 0)) > 0:
-		return "Your Kingdom reached level %d. A reward waits for every member at the Kingdom Bank." % int(paid.level)
-	return "+%d Renown for your Kingdom." % int(paid.renown)
+		said = "Your Kingdom reached level %d. A reward waits for every member at the Kingdom Bank." % int(paid.level)
+	return said if tip == "" else said + " " + tip
 
 
 ## The goods the waiting loot entries (RunLoot.take) carry home, added up: {good: amount}.
-static func cart_of(entries: Array) -> Dictionary:
+static func cart_of(entries: Array, ranks: Dictionary = {}) -> Dictionary:
 	var total := {}
 	for e in entries:
 		var loot: Variant = e.get("loot")
 		if loot is ChestLoot:
 			for good in loot.cart:
 				total[good] = int(total.get(good, 0)) + int(loot.cart[good])
-	return CASTLE.clamp_cart(total)
+	return CASTLE.clamp_cart(PassiveEffects.cart(ranks, total))
 
 
 ## Pays a cart into the device's Kingdom. Returns what was stored ({good: amount}; the Storehouse's room is the limit).

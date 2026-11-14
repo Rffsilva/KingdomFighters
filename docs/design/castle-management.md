@@ -85,11 +85,11 @@ Six stops become buildings with **five levels**. Level 1 is the stop exactly as 
 ### 5. The castle's passive tree (Ricardo, 2026-11-14)
 Ricardo: "New level 30 functionalities. Players can spend experience accumulated on the castle passive tree. The tree should support all play styles or have a tree per play style. No passives should increase power directly. So no more damage or alike. They should focus on making gameplay more efficient. Cheaper troops. Less repair costs. More rare drops, more gold drops. Better chances at the gambler and the blacksmith. Better jewel drop chance."
 
-- **Where**: a fifth station in the throne room, the **Great Tree** tapestry behind the throne. It opens when a member's first character reaches level 30. Before that it is not shown.
-- **Points**: XP a level 30 character earns already becomes Renown for the Kingdom ([kingdom.md](kingdom.md)). The same XP now also fills that member's own meter: every **27000 XP** (a level 30 level's worth) is **one point**. Nothing is taken from the Kingdom: Renown still raises the Kingdom's level, the point is on top.
-- **Whose**: the points and the tree are the **member's**, for all the characters of their account, in the Kingdom they were earned in. Friends in one Kingdom each grow the branch of how they play. (The other reading, one tree shared by the Kingdom, is question 5.)
+- **Where**: a fifth station in the throne room, the **Great Tree** tapestry behind the throne. It shows once the Kingdom has a point or the account has a level 30 character.
+- **Points come from Renown** (Ricardo, 2026-11-14: "Just keep renown and tie it to the tree unlocks. No need for additional XP then."): there is no second meter. Renown raises the Kingdom's level ([kingdom.md](kingdom.md)) and every Kingdom level gained gives **5 points** (Proposed; the tree is full near Kingdom level 26). The Renown is not spent.
+- **Whose** (Ricardo, 2026-11-14: "Everyone in the kingdom gets the benefits from the tree yes."): **one tree per Kingdom**. Every member gains what it holds. Admins spend and refund the points, like building; every member can read the tree. A solo Kingdom's member is its admin.
 - **One tree, five branches, one per way of playing.** Five passives a branch, five ranks a passive, one point a rank: 25 points fill a branch, 125 the tree. A branch's passives open top to bottom, each needing three ranks in the one above.
-- **The rule**: no passive raises damage, Health, defence, speed or any number in the sim. A passive only makes play pay better or cost less. In a party each player's passives count for their own chest, hires and visits only.
+- **The rule**: no passive raises damage, Health, defence, speed or any number in the sim. A passive only makes play pay better or cost less.
 
 | Branch | For | Passives (per rank, at rank 5) |
 |---|---|---|
@@ -99,12 +99,14 @@ Ricardo: "New level 30 functionalities. Players can spend experience accumulated
 | **Warlord** | Battles, the realm | troops 4% cheaper in gold (20%) · 6% less Food to hire (30%) · gate repairs 8% cheaper (40%) · siege spoils +5% (+25%) · 4% of the fallen return after a won siege (20%) |
 | **Artisan** | Blacksmith, Gambler | upgrade success +1% on the steps that can fail (+5%) · Chaos insurance 6% cheaper (30%) · the Gambler's rarity roll +3% (+15%) · the Gambler 4% cheaper (20%) · a failed upgrade gives back 10% of its gold (50%) |
 
-- **Refund**: points can be taken back and spent again at any time, free, like stat points.
-- **Zero configuration**: a point is never needed for anything. The tree has a **Recommended** button that spends waiting points in the branch of the mode the member earned them in, and a waiting point shows as a leaf on the throne room door.
+- **Refund**: an admin can take all points back and spend them again at any time, free.
+- **Zero configuration**: a point is never needed for anything. The tree has a **Recommended** button that spreads the waiting points evenly over the branches, and a waiting point shows as a leaf on the throne room door.
 - **Pictures**: each passive is an icon with its rank as pips and one number; the branch is drawn in its mode's colour.
-- **Against the buildings**: a courtyard building's perk is the Kingdom's, bought with gold and goods, and about price. A passive is the member's, bought with play, and mostly about luck and pay. Where both touch one thing (the Gambler's price, the fallen who return) they add, and the sum is capped at half.
-- **Server**: the member's XP meter, points and ranks are kept with the Kingdom's state per account; drop and price rolls the server makes (Online chests, hires, upgrades) read the ranks there, never from the device.
+- **Against the buildings**: a courtyard building's perk is the Kingdom's, bought with gold and goods, and about price. A passive is also the Kingdom's, bought with the points its level gives, and mostly about luck and pay. Where both touch one thing (the Gambler's price, the fallen who return) they add, and the sum is capped at half.
+- **Server**: the ranks are kept in the Kingdom's state; drop and price rolls the server makes read them there, never from a device.
 - Numbers are guesses until `tools/pacing_sim` says how many points a week of level 30 play gives; the aim is a first branch in about a month of regular play and the whole tree as a long chase.
+- **Built (2026-11-14, the Kingdom's one tree)**: `PassiveTreeConfig` (`data/kingdom/passive_tree.tres`, written by `tools/gen_passive_tree.py`), `KingdomState.tree` and `tree_*`, `PassiveEffects` (read-only, like `CastleEffects`), the Great Tree station (`great_tree.gd`, `passive_piece.gd`, tapestry and door leaf in `throne_room_painter.gd`), `RealmDesk.tree_*` and the server ops `realm_tree_buy`, `realm_tree_refund`, `realm_tree_recommend` (admins). Tests: `tests/test_passive_tree.gd`, `tests/test_great_tree.gd`. Wired: delver rare, jewel, gold, sand (Deep gold); wanderer camp gold, renown, unique, cart, boss jewel; survivor coins, lump, rarity, quest (seeded extra count), chest sooner; warlord gold, food, repair, spoils, fallen; artisan success, insurance, gambler rarity, gambler price, salvage (the insurance premium). Not wired: delver potion (no potion shop; the Quartermaster's restock is priced inside the sim). Online server rolls read the Kingdom's ranks for dungeon chests and hires and sieges; Online world and Survivor chests are paid by keepers that do not know the Kingdom yet, so they roll without perks.
+- **Not wired yet**: the Delver's cheaper potions (there is no potion shop to discount), and Online land and Survivor chests, whose server keepers do not know the Kingdom and roll without the tree. Two readings taken in the build: the Deep passive raises the Deep's gold pay, and the Artisan's gold back returns a share of the Chaos insurance paid on a failed try. See [todo.md](../todo.md).
 
 ## Zero configuration, optional depth
 - Nothing here is needed to reach level 30 and no quest waits on it. Every stop works at level 1 as it does today; a Kingdom that never opens the castle table loses nothing it has now.
@@ -132,13 +134,13 @@ Shared rules, unchanged: the Keep's level caps a territory track and the land li
 3. **The passive tree**: the meter, points, the station and its screen, the five branches wired into chests, hires, repairs, the Blacksmith and the Gambler, on the device and the server. It can be built first: it needs none of the other parts.
 4. **Courtyard buildings**: six stops with levels, perks through `CastleEffects`, the courtyard's looks. The art budget is nearly full (158 of 160 MB on 2026-11-12), so the looks are drawn from parts already in the courtyard or the budget is raised first.
 
-## Open questions for Ricardo
+## Open questions for Ricardo (1 to 4 answered 2026-11-14 as recommended: timed orders, the estate as a choice, small Kingdom-wide perks, the tree first)
 1. **Build time or instant?** The design moves from instant to timed orders with a queue. It is the heart of the Travian loop and the reason to come back, but it is the one thing here that makes the castle slower than today. The other parts work without it.
 2. **The estate as a choice** (six plots for eight outbuildings) or simply eight more buildings everyone ends up owning?
 3. **The courtyard perks**: are small Kingdom-wide discounts and faster meters right (XP under 30, upgrade cost, mastery, Skill quests), or should a courtyard building only change how the stop looks?
 4. **Order**: queue and Ages first, as above, or the courtyard buildings first because they are what a player sees?
-5. **The passive tree: each member's own or the Kingdom's?** The design gives every member their own points and ranks (it supports each play style, and a friend who joins late is not behind). The other way is one tree the Kingdom fills together from its Renown.
-6. **Does the XP count twice?** The design lets XP past 30 raise the Kingdom's level and also earn the member's points. The other way is a choice each time: Renown for the Kingdom or a point for the tree.
+5. **The passive tree: each member's own or the Kingdom's?** Answered: the Kingdom's, everyone benefits.
+6. **Does the XP count twice?** Answered: there is only Renown; the Kingdom's level gives the points.
 
 ## Not in this design
 Trading between Kingdoms, attacking another Kingdom's castle, villagers or population, a research tree, roles beyond admin and member, new courtyard stops (chapel, tavern), upkeep.

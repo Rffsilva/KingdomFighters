@@ -475,7 +475,8 @@ func _boss_beaten(id: StringName) -> void:
 	SoundPlayer.fall(SoundScore.sting(land, map.arena, 0 if map.arena else runner.braziers_lit()))
 	SoundPlayer.music(map.region.music)
 	character.note_quest(WorldRun.boss_flag(id))
-	character.earn_renown(CharacterSheet.KINGDOM.god_renown if map.arena else CharacterSheet.KINGDOM.field_boss_renown)
+	character.earn_renown(PassiveEffects.more(KingdomDues.my_ranks(account), &"wanderer_renown",
+		CharacterSheet.KINGDOM.god_renown if map.arena else CharacterSheet.KINGDOM.field_boss_renown))
 	if map.arena:
 		# The god: its flag (and so its title, RaceGod.title) is kept; the message comes with `god_beaten`.
 		roster.save()
@@ -800,11 +801,11 @@ func _open_chest(k: int) -> void:
 	var loot: ChestLoot
 	if camp.has("god"):
 		loot = WorldLoot.god_chest(map.region, CHEST_CONFIG, GEAR_POOL, runner.map.monster_level, character.archetype,
-			run.seed_value, character.fighter_stats(), int(account.unique_misses.get(map.region.god.unit, 0)))
+			run.seed_value, character.fighter_stats(), int(account.unique_misses.get(map.region.god.unit, 0)), PassiveEffects.world_perks(KingdomDues.my_ranks(account)))
 	else:
 		loot = WorldLoot.camp_chest(map.region, CHEST_CONFIG, GEAR_POOL, runner.map.monster_level, character.archetype,
 			run.seed_value, k, camp.fighter, character.fighter_stats(), camp.has("boss"), _boss_unit(camp),
-			int(account.unique_misses.get(_boss_unit(camp), 0)), runner.is_hard(k))
+			int(account.unique_misses.get(_boss_unit(camp), 0)), runner.is_hard(k), PassiveEffects.world_perks(KingdomDues.my_ranks(account)))
 	var result := account.receive(loot, CHEST_CONFIG)
 	AccountStore.save(account, account_path)
 	WorldLoot.add(loot_total, loot)

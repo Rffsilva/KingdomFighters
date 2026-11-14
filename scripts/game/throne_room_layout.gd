@@ -29,6 +29,8 @@ static func available() -> bool:
 @export var roll := Rect2i(300, -40, 70, 40)
 ## The map table by the west wall (the realm map, 2026-11-13).
 @export var map_table := Rect2i(-370, -50, 100, 60)
+## The Great Tree's tapestry on the back wall, left of the throne (the passive tree; shown to a level 30 account).
+@export var tree := Rect2i(-300, -300, 120, 50)
 ## How far from a station the character may stand to use it.
 @export var reach := 70
 ## How far round the map table a member may stand to march with the party on a territory (Online, Friends in an
@@ -71,6 +73,7 @@ func spots() -> Array[Dictionary]:
 		{"id": &"table", "name": "Castle table", "area": table.grow(reach)},
 		{"id": &"roll", "name": "Roll of fighters", "area": roll.grow(reach)},
 		{"id": &"map", "name": "Map table", "area": map_table.grow(reach)},
+		{"id": &"tree", "name": "Great Tree", "area": tree.grow(reach / 2)},
 		{"id": &"door", "name": "Door", "area": door.grow(reach / 2)},
 	]
 

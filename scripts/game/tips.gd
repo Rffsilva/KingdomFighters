@@ -13,6 +13,7 @@ const LEGEND_RUNS := 3
 
 ## id -> the line. Plain words, no numbers that retuning could make wrong.
 const TEXTS := {
+	&"tree_point": "A point waits for the Great Tree. It hangs behind the throne, and a leaf on the throne room door shows while a point is unspent.",
 	&"low_stamina": "Stamina is low. Attacks, blocks and dashes cost it, and it refills by itself when you hold back for a moment.",
 	&"skill_ready": "A Skill is ready: its slot on the bar lights up. Specials cost Mana, and your weapon hits feed it.",
 	&"super_ready": "Your Super is ready. It costs gauge, not Stamina, and you are safe while it starts up.",

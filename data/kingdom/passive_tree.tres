@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="PassiveTreeConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/passive_tree_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+points_per_kingdom_level = 5
+gate_ranks = 3
+open_level = 30
+branches = [
+{"id": "delver", "name": "Delver", "color": "mana", "mode": "Dungeons and the Deep"},
+{"id": "wanderer", "name": "Wanderer", "color": "stamina", "mode": "The six lands"},
+{"id": "survivor", "name": "Survivor", "color": "timing", "mode": "Survivor runs"},
+{"id": "warlord", "name": "Warlord", "color": "health", "mode": "Battles and the realm"},
+{"id": "artisan", "name": "Artisan", "color": "grace", "mode": "Blacksmith and Gambler"}
+]
+passives = [
+{"id": "delver_rare", "branch": "delver", "name": "Keen eye", "per_rank": 3, "unit": "percent", "text": "Rare or better gear in chests"},
+{"id": "delver_jewel", "branch": "delver", "name": "Jewel hunter", "per_rank": 5, "unit": "percent", "text": "Jewel drop chance"},
+{"id": "delver_gold", "branch": "delver", "name": "Deep pockets", "per_rank": 5, "unit": "percent", "text": "Gold in chests"},
+{"id": "delver_potion", "branch": "delver", "name": "Haggler", "per_rank": 8, "unit": "percent", "text": "Potions cheaper"},
+{"id": "delver_sand", "branch": "delver", "name": "Sand scribe", "per_rank": 4, "unit": "percent", "text": "Deep gold pay"},
+{"id": "wanderer_camp", "branch": "wanderer", "name": "Camp raider", "per_rank": 5, "unit": "percent", "text": "Gold in camp chests"},
+{"id": "wanderer_renown", "branch": "wanderer", "name": "Herald", "per_rank": 5, "unit": "percent", "text": "Renown from field bosses and gods"},
+{"id": "wanderer_unique", "branch": "wanderer", "name": "Trophy hunter", "per_rank": 2, "unit": "percent", "text": "A boss's unique drop chance"},
+{"id": "wanderer_cart", "branch": "wanderer", "name": "Caravan", "per_rank": 6, "unit": "percent", "text": "Goods in carts"},
+{"id": "wanderer_boss_jewel", "branch": "wanderer", "name": "Gem finder", "per_rank": 5, "unit": "percent", "text": "Jewel chance from field bosses"},
+{"id": "survivor_coins", "branch": "survivor", "name": "Coin purse", "per_rank": 6, "unit": "percent", "text": "Coins in a run"},
+{"id": "survivor_lump", "branch": "survivor", "name": "Loot sack", "per_rank": 5, "unit": "percent", "text": "The run's gold lump"},
+{"id": "survivor_rarity", "branch": "survivor", "name": "Lucky find", "per_rank": 3, "unit": "percent", "text": "The chest's rarity roll"},
+{"id": "survivor_quest", "branch": "survivor", "name": "Quick study", "per_rank": 5, "unit": "percent", "text": "Skill quest progress from a run"},
+{"id": "survivor_chest", "branch": "survivor", "name": "Early chest", "per_rank": 20, "unit": "seconds", "text": "The chest comes sooner"},
+{"id": "warlord_gold", "branch": "warlord", "name": "Cheap recruits", "per_rank": 4, "unit": "percent", "text": "Troops cheaper in gold"},
+{"id": "warlord_food", "branch": "warlord", "name": "Lean rations", "per_rank": 6, "unit": "percent", "text": "Less Food to hire"},
+{"id": "warlord_repair", "branch": "warlord", "name": "Mason's pride", "per_rank": 8, "unit": "percent", "text": "Gate repairs cheaper"},
+{"id": "warlord_spoils", "branch": "warlord", "name": "Plunder", "per_rank": 5, "unit": "percent", "text": "Siege spoils"},
+{"id": "warlord_fallen", "branch": "warlord", "name": "Field surgeons", "per_rank": 4, "unit": "percent", "text": "Of the fallen return after a won siege"},
+{"id": "artisan_success", "branch": "artisan", "name": "Steady hand", "per_rank": 1, "unit": "percent", "text": "Upgrade success on steps that can fail"},
+{"id": "artisan_insure", "branch": "artisan", "name": "Fair premium", "per_rank": 6, "unit": "percent", "text": "Chaos insurance cheaper"},
+{"id": "artisan_gamble", "branch": "artisan", "name": "Gambler's luck", "per_rank": 3, "unit": "percent", "text": "The Gambler's rarity roll"},
+{"id": "artisan_price", "branch": "artisan", "name": "Sweet talker", "per_rank": 4, "unit": "percent", "text": "The Gambler cheaper"},
+{"id": "artisan_salvage", "branch": "artisan", "name": "Salvage", "per_rank": 10, "unit": "percent", "text": "Of a failed upgrade's gold back"}
+]

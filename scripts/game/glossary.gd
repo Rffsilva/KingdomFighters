@@ -599,7 +599,17 @@ static func _castle(h: Color) -> String:
 [b]Sworn fighters[/b]: on the roll, each member swears in up to %d of their characters of level %d or more. In a siege the Kingdom's sworn fighters lead the two side lanes, played by the AI with their gear and Skills as they were when sworn in; swear one again to renew it. A sworn fighter is not locked: you can still play it.""" % [
 		ThroneRoomLayout.OPEN_LEVEL, c.production_at(&"food", 1), c.production_at(&"food", top), top, c.storage_at(1), c.storage_at(top), top,
 		top, 1, c.barracks_levels_per_soldier_level, c.barracks_gold_percent_per_level, c.gate_percent_per_level, c.archers_at(top), top,
-		c.food_of(&"grunt"), c.food_of(&"archer"), c.food_of(&"champion"), c.food_of(&"elite"), c.sworn_limit, c.sworn_min_level] + "\n"
+		c.food_of(&"grunt"), c.food_of(&"archer"), c.food_of(&"champion"), c.food_of(&"elite"), c.sworn_limit, c.sworn_min_level] + "\n" + _great_tree()
+
+
+## The Great Tree's paragraph for the castle page, from PassiveTreeConfig.
+static func _great_tree() -> String:
+	var t: PassiveTreeConfig = PassiveEffects.CONFIG
+	var names: Array[String] = []
+	for b in t.branches:
+		names.append("[b]%s[/b] (%s)" % [b.name, str(b.mode).to_lower()])
+	return "[b]The Great Tree[/b]: the tapestry behind the throne shows once the Kingdom has a point or one of your characters reached level %d. There is [b]one tree for the whole Kingdom[/b], and every member gains from what it holds. The Kingdom earns [b]%d points[/b] for each of its levels, which Renown raises. There are %d branches, one for each way of playing: %s. A branch has %d passives of %d ranks, one point a rank, and a passive opens when the one above it has %d ranks. No passive makes you stronger: they only make play pay better or cost less (more rare gear, jewels and gold, cheaper troops and repairs, better odds at the Blacksmith and the Gambler). Admins spend the points, like building; [b]Refund[/b] takes every point back, free, at any time, and [b]Recommended[/b] spends the waiting points evenly. A leaf on the throne room door shows while a point waits. Nothing needs a point.\n" % [
+		t.open_level, t.points_per_kingdom_level, t.branches.size(), ", ".join(names), t.passives_of(&"delver").size(), PassiveTreeConfig.MAX_RANK, t.gate_ranks]
 
 
 static func _battles(h: Color) -> String:

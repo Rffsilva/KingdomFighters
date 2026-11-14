@@ -9,7 +9,7 @@ extends RefCounted
 
 
 static func camp_chest(region: WorldRegion, config: ChestConfig, pool: GearPool, level: int, archetype: StringName,
-		seed_value: int, camp: int, fighter_camp: bool, stats: FighterStats = null, boss_camp := false, boss_id: StringName = &"", unique_misses := 0, hard := false) -> ChestLoot:
+		seed_value: int, camp: int, fighter_camp: bool, stats: FighterStats = null, boss_camp := false, boss_id: StringName = &"", unique_misses := 0, hard := false, perks: Dictionary = {}) -> ChestLoot:
 	var depth := region.boss_chest_depth if boss_camp else region.chest_depth
 	if hard and not boss_camp:
 		depth = mini(depth + region.hard_chest_depth_bonus, 4)
@@ -24,12 +24,22 @@ static func camp_chest(region: WorldRegion, config: ChestConfig, pool: GearPool,
 	for kind in [ChestLoot.Jewel.UPGRADE, ChestLoot.Jewel.SHUFFLE]:
 		weights[kind] = int(weights.get(kind, 0)) * region.jewel_boost_percent / 100
 	var rng := DungeonRng.new(seed_value * 53 + camp * 7919 + 11)
-	for i in (region.boss_chest_jewels if boss_camp else region.chest_jewels):
+	var jewel_count: int = region.boss_chest_jewels if boss_camp else region.chest_jewels
+	for i in jewel_count:
 		loot.jewels[rng.pick_weighted(weights)] += 1
+	# Gem finder (a field boss's chest): a chance of one more jewel per jewel, from its own seed.
+	if boss_camp and int(perks.get("jewel", 0)) > 0:
+		var extra := DungeonRng.new(seed_value * 59 + camp * 6007 + 17)
+		for i in jewel_count:
+			if extra.chance(int(perks.jewel)):
+				loot.jewels[extra.pick_weighted(weights)] += 1
 	loot.gold = config.gold_for(level, config.max_depth(), 0) * (region.boss_gold_percent if boss_camp else region.chest_gold_percent) / 100
+	# Camp raider: a camp's chest (not a boss's) pays more gold.
+	if not boss_camp:
+		loot.gold = loot.gold * (100 + int(perks.get("gold", 0))) / 100
 	# A field boss that has a unique rolls it (the Armory counts the kills without it, like a dungeon boss's).
 	if boss_camp and boss_id != &"":
-		ChestRoller._roll_unique(loot, config, boss_id, unique_misses, seed_value, camp, stats)
+		ChestRoller._roll_unique(loot, config, boss_id, unique_misses, seed_value, camp, stats, false, 100 + int(perks.get("unique", 0)))
 	return loot
 
 
@@ -37,9 +47,9 @@ static func camp_chest(region: WorldRegion, config: ChestConfig, pool: GearPool,
 ## Upgrade and Shuffle at double weight, the gold in full. A god that has a unique rolls it (`unique_misses` is the
 ## Armory's count of kills without it).
 static func god_chest(region: WorldRegion, config: ChestConfig, pool: GearPool, level: int, archetype: StringName,
-		seed_value: int, stats: FighterStats = null, unique_misses := 0) -> ChestLoot:
+		seed_value: int, stats: FighterStats = null, unique_misses := 0, perks: Dictionary = {}) -> ChestLoot:
 	var boss_id: StringName = region.god.unit if region.god != null else &""
-	var loot := ChestRoller.roll(config, pool, region.god_chest_depth, level, 0, archetype, seed_value, 0, true, stats, 0, boss_id, unique_misses)
+	var loot := ChestRoller.roll(config, pool, region.god_chest_depth, level, 0, archetype, seed_value, 0, true, stats, 0, boss_id, unique_misses, [], {}, false, 0, false, {"unique": int(perks.get("unique", 0))})
 	var weights := ChestConfig.as_weights(config.jewel_row(region.god_chest_depth))
 	for kind in [ChestLoot.Jewel.UPGRADE, ChestLoot.Jewel.SHUFFLE]:
 		weights[kind] = int(weights.get(kind, 0)) * region.jewel_boost_percent / 100

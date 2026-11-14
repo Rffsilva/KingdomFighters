@@ -11,6 +11,9 @@ const BATTLES: BattleConfig = preload("res://data/battles/battle_config.tres")
 const CASTLE: CastleConfig = preload("res://data/kingdom/castle_config.tres")
 const LOCAL_MEMBER := "you"
 
+## The passive tree ranks the game server last told this player Online ({passive id: rank}); KingdomDues.my_ranks.
+static var online_ranks: Dictionary = {}
+
 ## The server's Kingdom code, "" for the device's own.
 var kingdom_code := ""
 var account_path := ""
@@ -137,7 +140,7 @@ func begin_attack(territory: int, done: Callable) -> void:
 func settle_attack(won: bool, lost: Dictionary, done: Callable) -> void:
 	if not is_online():
 		var account := _load()
-		var paid := account.realm.realm_settle_attack(won, lost, LOCAL_MEMBER, _now(), REALM, KINGDOM, BATTLES)
+		var paid := account.realm.realm_settle_attack(won, lost, LOCAL_MEMBER, _now(), REALM, KINGDOM, BATTLES, account.realm.tree_ranks())
 		paid["won"] = won and not paid.is_empty()
 		AccountStore.save(account, account_path)
 		_state = account.realm
@@ -206,7 +209,7 @@ func begin_defence(done: Callable) -> void:
 func settle_defence(won: bool, lost: Dictionary, done: Callable) -> void:
 	if not is_online():
 		var account := _load()
-		var paid := account.realm.realm_settle_defence(won, lost, LOCAL_MEMBER, _now(), REALM, KINGDOM, BATTLES, CASTLE)
+		var paid := account.realm.realm_settle_defence(won, lost, LOCAL_MEMBER, _now(), REALM, KINGDOM, BATTLES, CASTLE, account.realm.tree_ranks())
 		_keep_solo(account)
 		done.call(paid)
 		return
@@ -239,6 +242,51 @@ func stores() -> Dictionary:
 ## The raid in the air as last known ({} for none): RealmState.raid.
 func raid() -> Dictionary:
 	return _kingdom().map.raid.duplicate()
+
+
+# --- The castle's passive tree (docs/design/castle-management.md, section 5) ---
+
+## The Kingdom's ranks as last known: {passive id: rank}.
+func tree_ranks() -> Dictionary:
+	return _kingdom().tree_ranks()
+
+
+## Points waiting to be spent.
+func tree_points() -> int:
+	return _kingdom().tree_points()
+
+
+## Puts one point into `passive` (admins; a solo Kingdom's member is one); `done` gets the reason it failed ("" when it worked).
+func tree_buy(passive: StringName, done: Callable) -> void:
+	if not is_online():
+		var account := _load()
+		var why := account.realm.tree_buy(passive)
+		_keep_solo(account)
+		done.call(why)
+		return
+	_ask({"op": "realm_tree_buy", "passive": str(passive)}, func(a: Dictionary): done.call(_reason(a)))
+
+
+## Takes every point back; `done` gets no argument.
+func tree_refund(done: Callable) -> void:
+	if not is_online():
+		var account := _load()
+		account.realm.tree_refund()
+		_keep_solo(account)
+		done.call()
+		return
+	_ask({"op": "realm_tree_refund"}, func(_a): done.call())
+
+
+## Spends the waiting points evenly; `done` gets the ranks bought.
+func tree_recommend(done: Callable) -> void:
+	if not is_online():
+		var account := _load()
+		var n := account.realm.tree_recommend()
+		_keep_solo(account)
+		done.call(n)
+		return
+	_ask({"op": "realm_tree_recommend"}, func(_a): done.call(0))
 
 
 func _member_id() -> String:
@@ -286,6 +334,7 @@ func _ask(op: Dictionary, done: Callable) -> void:
 			_state = KingdomState.from_dict(a.realm)
 			_known = true
 			_member = str(a.get("member", _member))
+			online_ranks = _state.tree_ranks()
 		done.call(a)
 	if request.is_valid():
 		request.call(op, take)

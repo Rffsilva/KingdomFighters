@@ -104,6 +104,11 @@ func close() -> void:
 
 
 ## The Kingdom's own things as this page holds them: the server's in an Online Kingdom, else the device's.
+## The player's passive ranks (Cheap recruits, Lean rations).
+func _ranks() -> Dictionary:
+	return KingdomDues.my_ranks(account)
+
+
 func realm() -> KingdomState:
 	return shared_realm if remote_kingdom != "" else account.realm
 
@@ -149,7 +154,7 @@ func hire(kind: StringName) -> String:
 			if is_open():
 				_fill(kind))
 		return ""
-	var done := account.realm.hire(sheet.name, kind, 1, int(clock.call()), KINGDOM, BATTLE, CASTLE)
+	var done := account.realm.hire(sheet.name, kind, 1, int(clock.call()), KINGDOM, BATTLE, CASTLE, _ranks())
 	if done != "":
 		message = _problem_text(done, kind)
 		_fill(kind)
@@ -183,11 +188,11 @@ func pick_threat(t: int) -> void:
 
 func _problem_text(problem: String, kind: StringName) -> String:
 	match problem:
-		"gold": return "The treasury holds %d gold; a %s costs %d." % [realm().treasury, kind, realm().hire_price(kind, BATTLE, CASTLE)]
+		"gold": return "The treasury holds %d gold; a %s costs %d." % [realm().treasury, kind, realm().hire_price(kind, BATTLE, CASTLE, _ranks())]
 		"full": return "The army is full: %d soldiers." % BATTLE.army_cap()
 		"archers": return "Archers are at most one in %d of the army." % BATTLE.archer_one_in
 		"elite": return "One Elite to a battalion."
-		"food": return "The stores hold %d food; a %s needs %d." % [realm().goods_of(&"food"), kind, CASTLE.food_of(kind)]
+		"food": return "The stores hold %d food; a %s needs %d." % [realm().goods_of(&"food"), kind, realm().hire_food(kind, CASTLE, _ranks())]
 	return "That can't be hired."
 
 
@@ -292,9 +297,9 @@ func _chip(parent: Control, kind: StringName, problem: String) -> void:
 	var red := STYLE.health.lightened(0.15)
 	match problem:
 		"gold":
-			_mark(parent, ItemIcons.gold_texture(), "%d / %d" % [state.treasury, realm().hire_price(kind, BATTLE, CASTLE)], 15, red)
+			_mark(parent, ItemIcons.gold_texture(), "%d / %d" % [state.treasury, realm().hire_price(kind, BATTLE, CASTLE, _ranks())], 15, red)
 		"food":
-			_mark(parent, GoodIcons.texture(&"food"), "%d / %d" % [state.goods_of(&"food"), CASTLE.food_of(kind)], 15, red)
+			_mark(parent, GoodIcons.texture(&"food"), "%d / %d" % [state.goods_of(&"food"), realm().hire_food(kind, CASTLE, _ranks())], 15, red)
 		"full":
 			_mark(parent, ItemIcons.menu_texture(&"kingdom"), "%d / %d" % [state.army_total(), BATTLE.army_cap()], 15, red)
 		"archers", "elite":
@@ -331,14 +336,14 @@ func _fill(focus: StringName) -> void:
 		tile.icon_view.set_texture(kind_texture(kind))
 		tile.icon_view.set_count(state.army_count(kind))
 		tile.name = str(kind)
-		tile.tooltip_text = "%s: %d gold" % [str(kind).capitalize(), realm().hire_price(kind, BATTLE, CASTLE)]
+		tile.tooltip_text = "%s: %d gold" % [str(kind).capitalize(), realm().hire_price(kind, BATTLE, CASTLE, _ranks())]
 		tile.modulate = Color(1, 1, 1, 0.55) if problem != "" else Color.WHITE
 		tile.pressed.connect(hire.bind(kind))
-		tile.focus_entered.connect(func(): _focus_line.text = "Hire a %s for %d gold" % [str(kind).capitalize(), realm().hire_price(kind, BATTLE, CASTLE)])
+		tile.focus_entered.connect(func(): _focus_line.text = "Hire a %s for %d gold" % [str(kind).capitalize(), realm().hire_price(kind, BATTLE, CASTLE, _ranks())])
 		cell.add_child(tile)
 		_tiles.append(tile)
 		if problem == "":
-			_mark(cell, ItemIcons.gold_texture(), str(realm().hire_price(kind, BATTLE, CASTLE)), 15)
+			_mark(cell, ItemIcons.gold_texture(), str(realm().hire_price(kind, BATTLE, CASTLE, _ranks())), 15)
 		else:
 			_chip(cell, kind, problem)
 		if focus == kind:

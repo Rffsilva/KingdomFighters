@@ -1204,7 +1204,7 @@ func _pay_kingdom_dues() -> void:
 ## On arrival: the goods the runs' chests carried (RunLoot's entries) go to the Kingdom's stores, on the device or, in
 ## an Online Kingdom, to the server (`realm_cart`). What does not fit the Storehouse is lost, never held back.
 func _pay_goods_cart() -> void:
-	var cart := KingdomDues.cart_of(_loot_queue)
+	var cart := KingdomDues.cart_of(_loot_queue, KingdomDues.my_ranks(AccountStore.load_saved(account_path)))
 	if cart.is_empty():
 		return
 	SoundPlayer.sfx(&"castle_goods")

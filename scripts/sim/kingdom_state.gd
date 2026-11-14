@@ -32,6 +32,101 @@ var produced_at := 0
 var sworn: Dictionary = {}
 ## The Kingdom's realm (docs/design/realm.md): its land, chests, attack and news. Old saves have an empty one.
 var map := RealmState.new()
+## The castle's passive tree (docs/design/castle-management.md, section 5): {"ranks": {passive id: rank}}, one for the
+## Kingdom. Old saves have none.
+var tree: Dictionary = {}
+
+const TREE: PassiveTreeConfig = preload("res://data/kingdom/passive_tree.tres")
+const KINGDOM_CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
+
+
+# --- The passive tree (docs/design/castle-management.md, section 5): one tree for the Kingdom, every member gains ---
+
+## Every point the Kingdom has: `points_per_kingdom_level` for each Kingdom level past the first.
+func tree_points_total(config: PassiveTreeConfig = TREE) -> int:
+	return config.points_per_kingdom_level * (level(KINGDOM_CONFIG) - 1)
+
+
+## The Kingdom's ranks: {passive id: rank} (a copy; empty when none).
+func tree_ranks() -> Dictionary:
+	var r: Variant = tree.get("ranks", {})
+	return (r as Dictionary).duplicate() if r is Dictionary else {}
+
+
+func tree_rank(id: StringName) -> int:
+	return int(tree_ranks().get(str(id), 0))
+
+
+func tree_spent() -> int:
+	var n := 0
+	var r := tree_ranks()
+	for id in r:
+		n += int(r[id])
+	return n
+
+
+## Points the Kingdom has and has not spent.
+func tree_points(config: PassiveTreeConfig = TREE) -> int:
+	return maxi(tree_points_total(config) - tree_spent(), 0)
+
+
+## Why a rank of `id` cannot be taken now, "" when it can: unknown, max, locked (the passive above holds fewer than
+## `gate_ranks`), points.
+func tree_problem(id: StringName, config: PassiveTreeConfig = TREE) -> String:
+	if not config.has_passive(id):
+		return "unknown"
+	if tree_rank(id) >= PassiveTreeConfig.MAX_RANK:
+		return "max"
+	var up := config.above(id)
+	if up != &"" and tree_rank(up) < config.gate_ranks:
+		return "locked"
+	if tree_points(config) <= 0:
+		return "points"
+	return ""
+
+
+## Puts one point into `id` (the caller checks who may: admins). Returns "" or the problem (see tree_problem).
+func tree_buy(id: StringName, config: PassiveTreeConfig = TREE) -> String:
+	var problem := tree_problem(id, config)
+	if problem != "":
+		return problem
+	var ranks := tree_ranks()
+	ranks[str(id)] = tree_rank(id) + 1
+	tree["ranks"] = ranks
+	return ""
+
+
+## Takes back every point (free, at any time). Returns how many.
+func tree_refund() -> int:
+	var n := tree_spent()
+	tree = {}
+	return n
+
+
+## Spends the waiting points evenly: each point goes to the branch with the fewest ranks that can still take one, on its
+## top open passive. Returns the ranks bought.
+func tree_recommend(config: PassiveTreeConfig = TREE) -> int:
+	var bought := 0
+	while tree_points(config) > 0:
+		var best := &""
+		var best_ranks := 1 << 30
+		var pick := &""
+		for b in config.branch_ids():
+			var open := &""
+			var total := 0
+			for id in config.passives_of(b):
+				total += tree_rank(id)
+				if open == &"" and tree_problem(id, config) == "":
+					open = id
+			if open != &"" and total < best_ranks:
+				best_ranks = total
+				best = b
+				pick = open
+		if pick == &"":
+			break
+		tree_buy(pick, config)
+		bought += 1
+	return bought
 
 
 ## The Kingdom's level (from 1) for its Renown.
@@ -124,7 +219,7 @@ func army_total() -> int:
 
 ## Why `count` soldiers of `kind` cannot be hired now, "" when they can: unknown (not a kind or count), full (past the
 ## army's battalions), archers (past one in five), elite (past one a battalion), gold (the treasury holds less).
-func hire_problem(kind: StringName, count: int, battles: BattleConfig, castle: CastleConfig = null) -> String:
+func hire_problem(kind: StringName, count: int, battles: BattleConfig, castle: CastleConfig = null, ranks: Dictionary = {}) -> String:
 	if kind not in BattleConfig.KINDS or count <= 0:
 		return "unknown"
 	var after := army_total() + count
@@ -132,29 +227,38 @@ func hire_problem(kind: StringName, count: int, battles: BattleConfig, castle: C
 		return "full"
 	if kind in [&"archer", &"elite"] and army_count(kind) + count > battles.allowed_of(kind, after):
 		return "archers" if kind == &"archer" else "elite"
-	if hire_price(kind, battles, castle) * count > treasury:
+	if hire_price(kind, battles, castle, ranks) * count > treasury:
 		return "gold"
-	if castle != null and castle.food_of(kind) * count > goods_of(&"food"):
+	if castle != null and hire_food(kind, castle, ranks) * count > goods_of(&"food"):
 		return "food"
 	return ""
 
 
 ## The gold one soldier of `kind` costs: the config's price, less the Barracks' share when a castle is passed.
-func hire_price(kind: StringName, battles: BattleConfig, castle: CastleConfig = null) -> int:
+## `ranks` are the hirer's passive ranks (Cheap recruits): with the Barracks the two cuts add, at most half off.
+func hire_price(kind: StringName, battles: BattleConfig, castle: CastleConfig = null, ranks: Dictionary = {}) -> int:
 	var base := battles.price_of(kind)
-	return base if castle == null else base * CastleEffects.hire_gold_percent(self, castle) / 100
+	if castle == null:
+		return PassiveEffects.less(ranks, &"warlord_gold", base)
+	var cut := 100 - CastleEffects.hire_gold_percent(self, castle) + PassiveEffects.percent(ranks, &"warlord_gold")
+	return base * (100 - mini(cut, maxi(50, 100 - CastleEffects.hire_gold_percent(self, castle)))) / 100
+
+
+## The Food one soldier of `kind` costs to hire (Lean rations lowers it).
+func hire_food(kind: StringName, castle: CastleConfig, ranks: Dictionary = {}) -> int:
+	return PassiveEffects.less(ranks, &"warlord_food", castle.food_of(kind))
 
 
 ## `who` hires `count` soldiers of `kind` with the treasury, with a ledger line. Returns "" or the problem.
-func hire(who: String, kind: StringName, count: int, at: int, config: KingdomConfig, battles: BattleConfig, castle: CastleConfig = null) -> String:
+func hire(who: String, kind: StringName, count: int, at: int, config: KingdomConfig, battles: BattleConfig, castle: CastleConfig = null, ranks: Dictionary = {}) -> String:
 	if castle != null:
 		settle(at, castle)
-	var problem := hire_problem(kind, count, battles, castle)
+	var problem := hire_problem(kind, count, battles, castle, ranks)
 	if problem != "":
 		return problem
 	if castle != null:
-		goods["food"] = goods_of(&"food") - castle.food_of(kind) * count
-	spend(who, hire_price(kind, battles, castle) * count, "Hired %d %s" % [count, kind], at, config)
+		goods["food"] = goods_of(&"food") - hire_food(kind, castle, ranks) * count
+	spend(who, hire_price(kind, battles, castle, ranks) * count, "Hired %d %s" % [count, kind], at, config)
 	army[str(kind)] = army_count(kind) + count
 	return ""
 
@@ -313,9 +417,9 @@ func unswear(member: String, code: String) -> bool:
 ## Renown and opens the next threat, a loss costs a repair bill (what the treasury holds, at most). `result` is
 ## {won, threat, lost: {kind: count}}; the pay is the config's, never the result's. Returns {spoils, renown, repair,
 ## levels, lost}.
-func apply_battle(result: Dictionary, who: String, at: int, config: KingdomConfig, battles: BattleConfig) -> Dictionary:
+func apply_battle(result: Dictionary, who: String, at: int, config: KingdomConfig, battles: BattleConfig, ranks: Dictionary = {}) -> Dictionary:
 	var threat := clampi(int(result.get("threat", 1)), 1, battles.max_threat)
-	var out := {"spoils": 0, "renown": 0, "repair": 0, "levels": 0, "lost": {}}
+	var out := {"spoils": 0, "renown": 0, "repair": 0, "levels": 0, "lost": {}, "returned": {}}
 	var lost: Variant = result.get("lost", {})
 	if lost is Dictionary:
 		for kind in lost:
@@ -324,13 +428,20 @@ func apply_battle(result: Dictionary, who: String, at: int, config: KingdomConfi
 				army[str(kind)] = army_count(StringName(str(kind))) - gone
 				out.lost[str(kind)] = gone
 	if bool(result.get("won", false)):
-		out.spoils = battles.spoils_of(threat)
+		# Field surgeons: a share of the fallen come home after a won siege.
+		var back_percent := PassiveEffects.percent(ranks, &"warlord_fallen")
+		for kind in out.lost:
+			var back: int = int(out.lost[kind]) * back_percent / 100
+			if back > 0:
+				army[str(kind)] = army_count(StringName(str(kind))) + back
+				out.returned[str(kind)] = back
+		out.spoils = PassiveEffects.more(ranks, &"warlord_spoils", battles.spoils_of(threat))
 		earn("Siege spoils", out.spoils, at, config)
 		out.renown = battles.renown_of(threat)
 		out.levels = add_renown(out.renown, config)
 		siege_open = clampi(maxi(siege_open, threat + 1), 1, battles.max_threat)
 	else:
-		out.repair = mini(battles.repair_of(threat), treasury)
+		out.repair = mini(PassiveEffects.less(ranks, &"warlord_repair", battles.repair_of(threat)), treasury)
 		spend(who, out.repair, "Repairs", at, config)
 	return out
 
@@ -445,14 +556,14 @@ func realm_begin_defence(at: int, realm_cfg: RealmConfig, castle: CastleConfig =
 ## Ends the played defence. The dead leave the army; a win pays spoils like a defence siege (apply_battle at the raid's
 ## threat) and beats the raid; a loss is a lost raid. Returns apply_battle's pay (a loss pays nothing) plus "territory",
 ## "won" and "land_lost"; {} when no defence was begun (or it already timed out as lost).
-func realm_settle_defence(won: bool, lost: Dictionary, who: String, at: int, realm_cfg: RealmConfig, config: KingdomConfig, battles: BattleConfig, castle: CastleConfig = null) -> Dictionary:
+func realm_settle_defence(won: bool, lost: Dictionary, who: String, at: int, realm_cfg: RealmConfig, config: KingdomConfig, battles: BattleConfig, castle: CastleConfig = null, ranks: Dictionary = {}) -> Dictionary:
 	realm_settle(at, realm_cfg, castle)
 	if map.raid.is_empty() or int(map.raid.begun_at) < 0:
 		return {}
 	var threat := int(map.raid.threat)
 	var paid := {"spoils": 0, "renown": 0, "repair": 0, "levels": 0, "lost": {}}
 	if won:
-		paid = apply_battle({"won": true, "threat": threat, "lost": lost}, who, at, config, battles)
+		paid = apply_battle({"won": true, "threat": threat, "lost": lost}, who, at, config, battles, ranks)
 	else:
 		for kind in lost:
 			var gone := clampi(int(lost[kind]), 0, army_count(StringName(str(kind))))
@@ -474,12 +585,12 @@ func realm_begin_attack(territory: int, at: int, realm_cfg: RealmConfig) -> Stri
 
 ## Ends the open attack: the dead leave the army and a win pays spoils like a defence siege (apply_battle at the
 ## territory's threat), then the land is taken. Returns apply_battle's pay plus "territory"; {} when no attack is open.
-func realm_settle_attack(won: bool, lost: Dictionary, who: String, at: int, realm_cfg: RealmConfig, config: KingdomConfig, battles: BattleConfig) -> Dictionary:
+func realm_settle_attack(won: bool, lost: Dictionary, who: String, at: int, realm_cfg: RealmConfig, config: KingdomConfig, battles: BattleConfig, ranks: Dictionary = {}) -> Dictionary:
 	realm_settle(at, realm_cfg)
 	var t := map.attacking
 	if t < 0:
 		return {}
-	var paid := apply_battle({"won": won, "threat": realm_cfg.threat_of(t), "lost": lost}, who, at, config, battles)
+	var paid := apply_battle({"won": won, "threat": realm_cfg.threat_of(t), "lost": lost}, who, at, config, battles, ranks)
 	map.end_attack(won, at, realm_cfg)
 	paid["territory"] = t
 	return paid
@@ -499,6 +610,8 @@ func to_dict() -> Dictionary:
 		out["buildings"] = buildings.duplicate()
 	if not sworn.is_empty():
 		out["sworn"] = sworn.duplicate(true)
+	if not tree_ranks().is_empty():
+		out["tree"] = {"ranks": tree_ranks()}
 	if not map.held.is_empty() or map.attacking >= 0 or not map.news.is_empty() or not map.owed.is_empty():
 		out["map"] = map.to_dict()
 	return out
@@ -543,6 +656,17 @@ static func from_dict(d: Variant) -> KingdomState:
 		for id in CastleConfig.BUILDINGS:
 			if int(built.get(str(id), 0)) > 0:
 				s.buildings[str(id)] = clampi(int(built[str(id)]), 0, CastleConfig.MAX_LEVEL)
+	var grown: Variant = d.get("tree", {})
+	if grown is Dictionary and grown.get("ranks") is Dictionary:
+		var ranks := {}
+		for id in grown.ranks:
+			if TREE.has_passive(StringName(str(id))) and int(grown.ranks[id]) > 0:
+				ranks[str(id)] = clampi(int(grown.ranks[id]), 0, PassiveTreeConfig.MAX_RANK)
+		if not ranks.is_empty():
+			s.tree = {"ranks": ranks}
+			# A save never holds more ranks than the Kingdom's level pays for: the extra are taken back.
+			if s.tree_spent() > s.tree_points_total():
+				s.tree = {}
 	var oaths: Variant = d.get("sworn", {})
 	if oaths is Dictionary:
 		for member in oaths:
