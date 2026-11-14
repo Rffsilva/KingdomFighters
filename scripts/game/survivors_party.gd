@@ -375,7 +375,8 @@ func _perks() -> Dictionary:
 
 
 ## Without the server: the XP, gold and chest go to this player's own character and Armory.
-func _pay_locally(result: String, xp: int, gold: int, chest: bool, chest_xp: int) -> void:
+func _pay_locally(result: String, xp: int, gold: int, chest: bool, chest_xp_raw: int) -> void:
+	var chest_xp := chest_xp_raw
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	var loot: ChestLoot = null
 	var result_of := {}
@@ -385,8 +386,10 @@ func _pay_locally(result: String, xp: int, gold: int, chest: bool, chest_xp: int
 		result_of = account.receive(loot, CHEST_CONFIG)
 	account.gold += gold
 	AccountStore.save(account, account_path)
-	levels_gained = character.gain_xp(xp + chest_xp, rules, XP_CONFIG, KingdomDues.xp_tenths(account))
-	xp_banked = xp + chest_xp
+	var yard := KingdomDues.xp_tenths(account)
+	xp_banked = character.xp_with_bonus(xp + chest_xp, rules, yard)
+	chest_xp = character.xp_with_bonus(chest_xp, rules, yard)
+	levels_gained = character.gain_xp(xp + chest_xp_raw, rules, XP_CONFIG, yard)
 	character.bump_quest("survivors_runs")
 	view.super_tally.save_into(character)
 	character.note_quest("survivors_best_seconds", run.tick / CombatSim.TICKS_PER_SECOND)
