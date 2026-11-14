@@ -340,18 +340,26 @@ def acolyte_staff():
 
 
 def solar_disc_sceptre():
-    """A gold disc held in a lapis-tipped crescent of horns, a sun at its heart."""
+    """A big gold sun disc between two lapis-blue wings, a little glow in its heart."""
     L = 105
     m = shaft(1, -L + 22, 2.2, GOLD_DARK)
     m += bands([-8, -38, -68], 3.0, GOLD, 2.4)
     c = -L + 13
-    m += slab([(11 * math.cos(2 * math.pi * k / 16), c + 11 * math.sin(2 * math.pi * k / 16)) for k in range(16)],
-              1.8, GOLD, axis="y", inset=0.3)
-    m += _sun((0, 1.4, c), 7.5, DAWN, rays=8, glow=True, thick=1.2)
-    m += _crescent((0, 0, c), 14.5, GOLD, thick=2.0, span=210)
+    m += slab([(10.5 * math.cos(2 * math.pi * k / 20), c + 10.5 * math.sin(2 * math.pi * k / 20)) for k in range(20)],
+              2.0, GOLD, axis="y", inset=0.3)
+    m += _sun((0, 1.4, c), 12.0, GOLD_DARK, rays=8, glow=False, thick=1.0).move(0, -2.0, 0)
+    m += slab([(8.0 * math.cos(2 * math.pi * k / 16), c + 8.0 * math.sin(2 * math.pi * k / 16)) for k in range(16)],
+              1.4, DAWN, axis="y", inset=0.2, glow=True, center=(0, 1.2, 0))
+    m += slab([(3.2 * math.cos(2 * math.pi * k / 10), c + 3.2 * math.sin(2 * math.pi * k / 10)) for k in range(10)],
+              1.6, "#c8202e", axis="y", inset=0.2, center=(0, 2.0, 0))
     for side in (-1, 1):
-        m += cone((side * 13, 0, c - 8), (side * 15.5, 0, c - 14), 1.8, 4, LAPIS)
-    m += cone((0, 0, c + 11), (0, 0, c + 16), 2.2, 4, GOLD)
+        for k in range(4):
+            y0 = c + 4.0 - k * 3.4
+            ext = 17.0 - k * 1.3
+            pts = [(side * 9.5, y0 + 2.0), (side * ext, y0 - 0.6 + 1.2), (side * (ext - 0.4), y0 - 3.2),
+                   (side * 9.5, y0 - 1.6)]
+            m += slab(pts, 1.4, LAPIS if k % 2 == 0 else "#4a72c8", axis="y", inset=0.2, center=(0, -1.8, 0))
+    m += cone((0, 0, c + 11), (0, 0, c + 16), 2.4, 4, GOLD)
     return m
 
 
