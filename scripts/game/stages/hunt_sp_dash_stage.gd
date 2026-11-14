@@ -51,6 +51,10 @@ const SWIRL_R := 96.0
 const SWIRL_W := 9.0
 const SWIRL_TURN := 0.22
 const PUFF_RADIUS := 44.0
+## Izuna Drop: the landing cloud's size, how high it rises off the floor and its opacity (low, clear of the health bars).
+const SLAM_CLOUD := 42.0
+const SLAM_RISE := 2.0
+const SLAM_CLOUD_ALPHA := 0.5
 const FOOT_EVERY := 6
 const WHEEL_RADIUS := 70.0
 const ZIG := 22.0
@@ -277,7 +281,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var fade := 1.0 - float(hit_age) / HIT_TICKS
 				var feet := prey + Vector2(0, 26)
 				impact(prey, prey_feet(run), FLASH_R * 1.2, colors, al, 1.0 - fade, int(run.seed))
-				cloud(feet - Vector2(0, 14.0), feet, 70.0 * (1.2 - fade * 0.4), Color(style().bone, 1.0), 0.7 * fade * al, int(run.seed), 7)
+				cloud(feet - Vector2(0, SLAM_RISE), feet + Vector2(0, 8.0), SLAM_CLOUD * (1.2 - fade * 0.4), Color(style().bone, 1.0), SLAM_CLOUD_ALPHA * fade * al, int(run.seed), 7)
 				for n in 6:
 					var dv := ground(Vector2.ZERO, Vector2.from_angle(TAU * n / 6.0 + 0.3)) * 90.0
 					floor_crack(PackedVector2Array([feet + dv * 0.3, feet + dv]), 9.0, MARK_DEPTH, Color(colors[n % 2], 1.0), fade * al, MARK_GLOW)

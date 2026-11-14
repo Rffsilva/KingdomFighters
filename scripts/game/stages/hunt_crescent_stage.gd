@@ -32,7 +32,7 @@ const BURST_LIFE := 44
 const SCAR_GLOW := 40.0
 ## Winter Moon: the wave's height and width, crystals in its trail.
 const WAVE_HEIGHT := 130.0
-const BLADE_R := 90.0
+const BLADE_R := 115.0
 const FLASH_R := 60.0
 const WAVE_WIDTH := 170.0
 const TRAIL_EVERY := 24.0
@@ -40,6 +40,8 @@ const MOON_TILT := 0.85
 const MARK_DEPTH := 3.0
 const RIFT_STEPS := 24
 const SPIKE_W := 16.0
+## Winter Moon: ticks the wave rolls on, fading, once its shot is gone.
+const WAVE_LINGER := 30
 
 
 func after_ticks() -> int:
@@ -139,7 +141,7 @@ func _judgment_air(run: Dictionary, colors: Array, al: float) -> void:
 		var pos := ground(c, Vector2.from_angle(at_ang) * reach * 0.9) - _lift()
 		var dir := Vector2.from_angle(at_ang + PI * 0.5)
 		var sweep := ground(Vector2.ZERO, dir).normalized()
-		bold_trail(pos, -sweep, 260.0, 40.0, colors, al * (1.0 - u * 0.4) * life)
+		bold_trail(pos, -sweep, 340.0, 48.0, colors, al * (1.0 - u * 0.4) * life)
 		moon_plane(pos, sweep, BLADE_R * scale_of(run), 0.34, Color(colors[0], 1.0), al * life, _lift().y)
 	if since >= 0 and since < BURST_LIFE:
 		var pf := prey_feet(run)
@@ -190,16 +192,34 @@ func _winter_air(run: Dictionary, colors: Array, al: float) -> void:
 			var at := ground(me, Vector2.from_angle(ang) * 60.0 * (1.0 - u)) - _lift()
 			solid_ball(at, 9.0, Color(colors[1], 1.0), al, false)
 	_path(run)
-	for p in shots(run):
-		var ps := p as ProjectileState
-		var foot := to_screen(ps.pos)
-		# The wave stands on the floor: an upright crescent plane leaning forward over a raised icy patch.
-		var w := WAVE_WIDTH * scale_of(run)
-		var h := WAVE_HEIGHT * scale_of(run)
-		floor_plate(foot, w * 0.55, w * 0.55 * ArenaView.Y_SCALE, 4.0, Color(colors[0], 1.0), 0.6 * al)
-		light_pool(foot, w * 0.8, Color(colors[0], 1.0), 0.8 * al)
-		bold_trail(foot - Vector2(0, h * 0.5), -d, 260.0, h * 0.5, colors, 0.6 * al)
-		moon_plane(foot - Vector2(0, h * 0.55), d, h * 0.7, 0.4, Color(colors[0], 1.0), al, h * 0.55)
+	var live := shots(run)
+	var at_now := int(run.at)
+	if not live.is_empty():
+		var ps := live[0] as ProjectileState
+		if run.has("w_pos") and at_now > int(run.w_at):
+			var step := Vector2(ps.pos - (run.w_pos as Vector2i)) / float(at_now - int(run.w_at))
+			if step != Vector2.ZERO:
+				run.w_step = step
+		run.w_pos = ps.pos
+		run.w_at = at_now
+		for p in live:
+			_wave(run, to_screen((p as ProjectileState).pos), d, run.colors, al)
+	elif run.has("w_pos") and not ended(run):
+		# The wave rolls on a while after the shot is gone, fading, so the moon is still seen past the hit.
+		var since := at_now - int(run.w_at)
+		if since < WAVE_LINGER:
+			var gone := Vector2(run.w_pos as Vector2i) + (run.get("w_step", Vector2.ZERO) as Vector2) * since
+			_wave(run, to_screen(Vector2i(gone)), d, run.colors, al * (1.0 - float(since) / WAVE_LINGER))
+
+
+## The wave stands on the floor: an upright crescent plane leaning forward over a raised icy patch.
+func _wave(run: Dictionary, foot: Vector2, d: Vector2, colors: Array, al: float) -> void:
+	var w := WAVE_WIDTH * scale_of(run)
+	var h := WAVE_HEIGHT * scale_of(run)
+	floor_plate(foot, w * 0.55, w * 0.55 * ArenaView.Y_SCALE, 4.0, Color(colors[0], 1.0), 0.6 * al)
+	light_pool(foot, w * 0.8, Color(colors[0], 1.0), 0.8 * al)
+	bold_trail(foot - Vector2(0, h * 0.5), -d, 260.0, h * 0.5, colors, 0.6 * al)
+	moon_plane(foot - Vector2(0, h * 0.55), d, h * 0.7, 0.4, Color(colors[0], 1.0), al, h * 0.55)
 
 
 func _floor(run: Dictionary, al: float) -> void:
