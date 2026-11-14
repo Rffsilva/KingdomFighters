@@ -20,7 +20,7 @@ static func pay_local(sheet: CharacterSheet, account: AccountChest) -> Dictionar
 		levels = account.realm.add_renown(owed, CONFIG)
 		account.realm.tree_credit(LOCAL_MEMBER, account.realm.renown - before)
 		sheet.renown_owed = 0
-	return {"renown": owed, "levels": levels, "level": account.realm.level(CONFIG)}
+	return {"renown": owed, "levels": levels, "level": account.realm.level(CONFIG), "points": account.realm.tree_points(LOCAL_MEMBER)}
 
 
 ## The player's passive tree ranks in the Kingdom they play in: the device's own solo, the ones the game server last
@@ -47,16 +47,19 @@ static func pay_remote(sheet: CharacterSheet, code: String, request: Callable, d
 		var now := state.level(CONFIG)
 		var was := KingdomState.new()
 		was.renown = maxi(state.renown - mini(owed, CONFIG.report_cap), 0)
-		done.call({"renown": mini(owed, CONFIG.report_cap), "levels": now - was.level(CONFIG), "level": now}))
+		done.call({"renown": mini(owed, CONFIG.report_cap), "levels": now - was.level(CONFIG), "level": now,
+			"points": state.tree_points(str(a.get("member", "")))}))
 
 
 ## The line the courtyard says after a payment ("" when nothing was paid).
 static func line(paid: Dictionary) -> String:
 	if int(paid.get("renown", 0)) <= 0:
 		return ""
+	var tip := Tips.take(&"tree_point") if int(paid.get("points", 0)) > 0 else ""
+	var said := "+%d Renown for your Kingdom." % int(paid.renown)
 	if int(paid.get("levels", 0)) > 0:
-		return "Your Kingdom reached level %d. A reward waits for every member at the Kingdom Bank." % int(paid.level)
-	return "+%d Renown for your Kingdom." % int(paid.renown)
+		said = "Your Kingdom reached level %d. A reward waits for every member at the Kingdom Bank." % int(paid.level)
+	return said if tip == "" else said + " " + tip
 
 
 ## The goods the waiting loot entries (RunLoot.take) carry home, added up: {good: amount}.

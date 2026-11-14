@@ -8,6 +8,7 @@ Five branches of five passives; per_rank is the percent (or seconds) one rank ad
 OUT = "data/kingdom/passive_tree.tres"
 POINT_XP = 27000   # Renown per point (the Kingdom's renown_per_level)
 GATE_RANKS = 3
+OPEN_LEVEL = 30    # a level 30 character opens the Great Tree
 
 # (id, name, ArtStyle colour property, mode it is for)
 BRANCHES = [
@@ -54,7 +55,7 @@ def q(s):
 def main():
     L = ['[gd_resource type="Resource" script_class="PassiveTreeConfig" load_steps=2 format=3]', "",
          '[ext_resource type="Script" path="res://scripts/sim/passive_tree_config.gd" id="1"]', "", "[resource]",
-         'script = ExtResource("1")', "point_xp = %d" % POINT_XP, "gate_ranks = %d" % GATE_RANKS]
+         'script = ExtResource("1")', "point_xp = %d" % POINT_XP, "gate_ranks = %d" % GATE_RANKS, "open_level = %d" % OPEN_LEVEL]
     b = ['{"id": %s, "name": %s, "color": %s, "mode": %s}' % (q(i), q(n), q(c), q(m)) for i, n, c, m in BRANCHES]
     L.append("branches = [\n" + ",\n".join(b) + "\n]")
     p = ['{"id": %s, "branch": %s, "name": %s, "per_rank": %d, "unit": %s, "text": %s}' % (q(i), q(br), q(n), v, q(u), q(t))

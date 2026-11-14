@@ -8,6 +8,8 @@ const MAX_RANK := 5
 
 ## Renown a member pays in for one point.
 @export var point_xp := 27000
+## The level a character must have reached before the Great Tree shows in the throne room.
+@export var open_level := 30
 ## Ranks needed in the passive above before the next one opens.
 @export var gate_ranks := 3
 ## The branches in display order: {id, name, color (an ArtStyle property), mode}.

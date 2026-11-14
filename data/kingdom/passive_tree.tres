@@ -6,6 +6,7 @@
 script = ExtResource("1")
 point_xp = 27000
 gate_ranks = 3
+open_level = 30
 branches = [
 {"id": "delver", "name": "Delver", "color": "mana", "mode": "Dungeons and the Deep"},
 {"id": "wanderer", "name": "Wanderer", "color": "stamina", "mode": "The six lands"},
