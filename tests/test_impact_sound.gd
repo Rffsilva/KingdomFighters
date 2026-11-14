@@ -21,6 +21,7 @@ func _init() -> void:
 	test_kill_layer()
 	test_blasts_are_rationed_in_a_crowd()
 	test_super_start_timing()
+	test_effort_voice()
 	test_big_super_dips_the_music()
 	test_every_blast_exists()
 	test_mix_climbs()
@@ -216,6 +217,45 @@ func test_super_start_timing() -> void:
 		var cue := _cue(cues, &"super_start")
 		_check(not cue.is_empty(), "a Super's start plays the inhale: %s" % [_names(cues)])
 		_check(cue.get("from_ms", 0) == timing.from_ms and cue.get("delay_ms", 0) == timing.delay_ms, "with its timing")
+
+
+## The caster heaves on a Super (rung 4) and a big Super (rung 5), on the first active frame, a third lower on the big
+## one; not on a Combo hit or a Special; every race has its sound.
+func test_effort_voice() -> void:
+	var map := SoundMap.new()
+	for race in map.voiced_races:
+		_check(map.effort_sound(race) == StringName("effort_%s" % race),
+			"%s has an effort sound" % race)
+	_check(map.effort_sound(&"ogre") == &"effort_human", "an unvoiced race heaves like a human")
+	var one_bar: ActionData = load("res://data/supers/aegis_of_flame.tres")
+	var two_bar: ActionData = load("res://data/supers/absolute_zero.tres")
+	var pitches := []
+	for a in [one_bar, two_bar]:
+		var sim := _fight()
+		var f: FighterState = sim.fighters[0]
+		f.status = FighterState.Status.ACTION
+		f.action = a
+		f.action_serial = 1
+		f.action_tick = 0
+		var director := SoundDirector.new()
+		director.spread = false
+		sim.step([SimInput.new(), SimInput.new()] as Array[SimInput])
+		var cue := _cue(director.cues(sim, sim.events), &"effort_human")
+		_check(not cue.is_empty(), "%s: the caster heaves" % a.id)
+		if not cue.is_empty():
+			_check(cue.get("delay_ms", 0) == int(a.startup * SoundDirector.MS_PER_TICK), "%s: on the first active frame" % a.id)
+			pitches.append(cue.pitch)
+	if pitches.size() == 2:
+		_check(pitches[1] < pitches[0], "the big Super is lower")
+	var combo: ActionData = load("res://data/weapons/fists/light.tres")
+	var sim2 := _fight()
+	sim2.fighters[0].status = FighterState.Status.ACTION
+	sim2.fighters[0].action = combo
+	sim2.fighters[0].action_serial = 1
+	sim2.fighters[0].action_tick = 0
+	var d2 := SoundDirector.new()
+	sim2.step([SimInput.new(), SimInput.new()] as Array[SimInput])
+	_check(_cue(d2.cues(sim2, sim2.events), &"effort_human").is_empty(), "a Combo hit has no effort")
 
 
 func test_big_super_dips_the_music() -> void:
