@@ -937,32 +937,72 @@ def pit_fighter_pants(frame):
 
 
 def myrmidon_helm():
-    m = swap(crested_galea(), {BRONZE: BLACK_BRONZE, BRONZE_DARK: BLACK_BRONZE_MID, CREST: None})
-    # A tall horsehair crest from brow to nape.
-    crest = []
-    for k in range(9):
-        a = math.radians(-70 + 160 * k / 8)
-        crest.append((0, math.cos(a + math.pi / 2) * -12.0, SKULL_TOP + 2.0 + math.sin(a + math.pi / 2) * 6.0))
-    m += tube(crest, [1.6] + [2.4] * 7 + [1.0], 5, HORSEHAIR, squash=0.5).jitter(0.3, 7)
-    m += tube([crest[-1], (0, crest[-1][1] - 3.0, crest[-1][2] - 10.0)], [1.8, 0.4], 4, HORSEHAIR)
-    m += box(on_skull(0, hz(2.0), 2.4), (2.2, 1.0, 9.0), BLACK_BRONZE_MID)
+    """A murmillo helm: polished steel, a broad brim, a tall fin crest front to back, a grille visor."""
+    rx, ry = H.skull_radius(hz(1.0), 2.0)
+    m = helm_shell(2.2, hz(-1.5), STEEL)
+    m += column([(hz(-0.6), rx + 6.5, ry + 6.0, 0, -0.4), (hz(0.8), rx + 3.6, ry + 3.4, 0, -0.4),
+                 (hz(1.6), rx + 1.0, ry + 1.0, 0, -0.4)], 10, STEEL_MID)
+    m += ring_band(hz(-0.9), hz(-0.1), rx + 6.6, ry + 6.1, BRONZE, n=10, cy=-0.4)
+    m += ring_band(hz(2.6), hz(4.0), rx + 0.4, ry + 0.4, BRONZE, n=10, cy=-0.4)
+    # The fin crest, a tall blade of crimson from brow to nape, bronze along its edge.
+    top = SKULL_TOP + 1.5
+    fin = [(ry + 2.0, top - 6.0), (ry - 1.0, top + 4.0), (ry - 7.0, top + 10.0), (-ry + 3.0, top + 8.0),
+           (-ry - 3.0, top - 1.0), (-ry - 3.0, top - 6.0)]
+    m += slab(fin, 2.4, CREST, axis="x", inset=0.3)
+    m += tube([(0.0, y, z) for y, z in fin[:5]], [0.7] * 5, 4, BRONZE)
+    # The grille visor over the face, and cheek plates.
+    for a in (-24, -8, 8, 24):
+        p = on_skull(a, hz(-1.8), 1.6)
+        m += box(p, (0.9, 1.0, 7.4), STEEL_DARK)
+    for z in (hz(-3.8), hz(-0.4)):
+        m += ring_band(z, z + 0.9, rx + 1.6, ry + 1.6, BRONZE, n=10, cy=-0.4).scale(1.0, 1.0, 1.0)
+    for side in (-1, 1):
+        c = on_skull(side * 66, hz(-3.5), 1.6)
+        m += box(c, (3.0, 4.6, 8.0), STEEL, top_scale=(1.0, 1.2)).rot("z", side * -25, about=c)
+    m += column([(hz(-3.5), rx + 2.5, ry + 2.0, 0, -3.0), (hz(0.0), rx + 1.4, ry + 1.0, 0, -1.6)], 10, STEEL_MID)
     return m
 
 
 def myrmidon_chest():
-    m = swap(gladiator_half_plate(), {SKIN: BLACK_BRONZE, BRONZE: BLACK_BRONZE_MID, BRONZE_DARK: BLACK_BRONZE,
-                                      CREST: CRIMSON, STRAP: BLACK_BRONZE_MID, LEATHER: LEATHER_DARK})
-    m += pauldron(-1, BLACK_BRONZE_MID, 1.0, BLACK_BRONZE, layers=2)
+    m = torso(STEEL, pad=1.0)
+    m += torso_band(HIP_Z + 1, HIP_Z + 4.5, 1.7, BRONZE)
+    m += torso_band(SHOULDER_Z - 1.5, SHOULDER_Z - 0.3, 1.5, BRONZE)
+    # Muscle lines and a bronze boss on the chest, a crimson sash across it.
+    m += box(front(44, 1.6, 0), (6.0, 1.4, 5.0), BRONZE, top_scale=(0.9, 0.8))
+    m += tube([front(53, 1.6, 8.5), front(46, 2.0, 3.0), front(38, 2.0, -3.0), front(HIP_Z + 4, 2.0, -8.5)],
+              [2.2] * 4, 4, CREST, squash=0.5)
+    # Crimson pteruges strips at the hips, bronze studs on them.
+    for k in range(9):
+        a = math.radians(-96 + k * 24)
+        p = (math.sin(a) * 12.2, math.cos(a) * 8.8, HIP_Z - 3.5)
+        m += box(p, (3.8, 1.0, 8.0), CREST if k % 2 else BRONZE_DARK).rot("z", -math.degrees(a), about=p)
+        m += sphere((p[0] * 1.02, p[1] * 1.02 + 0.7, p[2] + 2.0), 0.7, 4, 2, BRONZE)
+    # The one big shoulder: four overlapping steel and bronze plates on the weapon side.
+    m += pauldron(1, STEEL_LIGHT, 1.55, STEEL, layers=4)
+    m += pauldron(1, BRONZE, 1.62, BRONZE, layers=1).move(0.5, 0, 0.8)
+    m += (tube([(SHOULDER_X + 5, 0.4, SHOULDER_Z + 4), (SHOULDER_X + 10, 0.4, SHOULDER_Z - 1)], [0.8, 0.8], 4, CREST))
+    # A bare-ish left side: a leather strap and a bronze disc.
+    m += pauldron(-1, LEATHER_DARK, 0.7, STRAP, layers=1)
+    # The back: a crimson half cloak and a bronze disc.
+    m += cape(CREST, bottom=26.0, spread=0.7, rows=3, back=0.8, seed=9)
+    m += sphere(back(40, 3.0), (4.2, 1.0, 4.2), 8, 3, BRONZE)
+    m += sphere(back(40, 3.6), (2.0, 0.8, 2.0), 6, 2, CREST)
     return m
 
 
 def myrmidon_gloves():
-    return swap(gladiator_manica(), {SKIN: LEATHER_DARK, STEEL: BLACK_BRONZE_MID, STEEL_MID: BLACK_BRONZE,
-                                     LEATHER: LEATHER_DARK})
+    m = arm_sleeve(CREST, (5.6, 4.7))
+    for k in range(4):
+        z = 1.5 - k * 4.4
+        m += column([(z - 4.0, 5.2 - k * 0.15, 5.0), (z, 6.0 - k * 0.15, 5.8)], 6, STEEL_LIGHT if k % 2 else STEEL)
+    m += forearm(STEEL, (5.0, 4.5))
+    m += cuff(-14.5, 4.9, BRONZE, 1.4, 0.4)
+    m += fist(LEATHER_DARK, 0.4)
+    return m
 
 
 def myrmidon_pants(frame):
-    return swap(gladiator_greaves(frame), {BRONZE: BLACK_BRONZE_MID, LEATHER_DARK: BLACK_BRONZE, CREST: CRIMSON})
+    return swap(gladiator_greaves(frame), {BRONZE: STEEL, LEATHER_DARK: "#6a1a22", CREST: BRONZE, LEATHER: LEATHER_DARK})
 
 
 def imperator_helm():
