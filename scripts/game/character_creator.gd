@@ -499,7 +499,7 @@ func _zoom_to(view: float, animate: bool) -> void:
 
 func _build_archetype() -> void:
 	_head_row("Sex", "sex", Appearance.SEX_NAMES)
-	_label("Pick an archetype: it spends your first %d stat points and gives your starting armor (swap the weapons on the next step). Nothing stays locked in: your stats and weapons decide what you become." % rules.stat_points_per_level)
+	_label("Pick a start. Nothing is locked in: stats and weapons decide what you become.")
 	# The archetype's card sits above its tiles, so it never falls below the fold.
 	_detail = _label(archetype_text(archetype))
 	_detail.custom_minimum_size = Vector2(0, 100)

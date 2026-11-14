@@ -353,8 +353,7 @@ func _show_skill(r: Dictionary) -> void:
 	var lines: Array[String] = [
 		"Next Skill: " + (a.display_name if a and known else "a Skill to come"),
 		SkillQuests.quest_text_for(sheet, t, r.step) + ".",
-		"", "Skill quests run on their own in dungeons and Survivor runs: no need to take them.",
-		"The Skill book (the lectern in the courtyard) shows every theme."]
+		"", "Counted by itself in dungeons and Survivor runs."]
 	_detail.text = "\n".join(lines)
 	var reqs: Array = StatMarks.requirements_of(a) if a != null else []
 	StatMarks.fill(_req_row, reqs, sheet.fighter_stats() if sheet != null and sheet.owns_gear() else null, 16)
