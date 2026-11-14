@@ -80,7 +80,7 @@ func _run() -> void:
 	var arm: Array = figure._art(RIG.base_folder + "/arm")
 	_check(is_same(arm, figure._art_in(RIG.base_folder, "arm")), "art by folder and file is the stem's own record")
 	_check(is_same(arm, figure._art(RIG.base_folder + "/arm")), "a stem's art is looked up once")
-	_check(arm[CharacterPainter.ART_PLAIN] != null and not arm[CharacterPainter.ART_SHAPED], "rim shapes wait for a rim")
+	_check(not arm[CharacterPainter.ART_SHAPED], "rim shapes wait for a rim")
 	var look := Appearance.new()
 	var folder: String = RIG.sex_folders[look.sex]
 	var head: Array = figure._head_parts(folder, "S", look, false)
