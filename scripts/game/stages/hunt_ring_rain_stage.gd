@@ -26,6 +26,11 @@ const AXE_RING := 46.0
 ## At most this many axes fall, one every AXE_GAP ticks.
 const AXE_MAX := 8
 const AXE_GAP := 5
+## Landing dust of an axe: ticks it lingers, its radius, the share of the impact's life, its alpha.
+const DUST_TICKS := 22
+const DUST_R := 62.0
+const DUST_ALPHA := 0.85
+const IMPACT_TICKS := 4
 const FALL_HEIGHT := 200.0
 ## Most missiles left lying after.
 const LEFT_MAX := 36
@@ -83,13 +88,16 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var land := _land(run, k)
 		var fall := AXE_FALL_TICKS if kind(run) == &"axes" else FALL_TICKS
 		var s := since - (land - fall)
-		if s < 0 or s >= fall + 4:
+		if s < 0 or s >= fall + (DUST_TICKS if kind(run) == &"axes" else IMPACT_TICKS):
 			continue
 		var at := _spot(run, c, k)
 		if s >= fall:
-			impact(at - Vector2(0, 10.0), at, FLASH_R * (1.6 if kind(run) == &"axes" else 1.0), colors, al, float(s - fall) / 4.0, k)
+			var lu := float(s - fall)
+			if lu < IMPACT_TICKS:
+				impact(at - Vector2(0, 10.0), at, FLASH_R * (1.6 if kind(run) == &"axes" else 1.0), colors, al, lu / IMPACT_TICKS, k)
 			if kind(run) == &"axes":
-				cloud(at - Vector2(0, 12.0), at, 42.0, Color(style().bone, 1.0), 0.6 * al * (1.0 - float(s - fall) / 4.0), k, 5)
+				var du := lu / DUST_TICKS
+				cloud(at - Vector2(0, 12.0 + 14.0 * du), at, DUST_R * (0.7 + 0.5 * ease_out(du)), Color(style().bone, 1.0), DUST_ALPHA * al * (1.0 - du), k, 7)
 			continue
 		var u := float(s + 1) / fall
 		var drop := at - Vector2(0, FALL_HEIGHT * (1.0 - u * u))
