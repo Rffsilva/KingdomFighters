@@ -28,7 +28,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 	var r := sp_radius(run)
 	var age := act_age(run)
 	if age < 0:
-		solid_ring(feet, r * (1.0 - 0.5 * startup_share(run)), 4.0, colors[0], 0.9 * al * startup_share(run))
+		cast_mark(feet, r * (1.0 - 0.5 * startup_share(run)), 4.0, colors[0], startup_share(run), al)
 		if run.v == &"gut":
 			_gut_plates(run, feet, false, al)
 		return

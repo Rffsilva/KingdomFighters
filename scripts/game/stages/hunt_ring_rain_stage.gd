@@ -34,6 +34,13 @@ const IMPACT_TICKS := 4
 const FALL_HEIGHT := 200.0
 ## Most missiles left lying after.
 const LEFT_MAX := 36
+## Arrows and needles left standing: at most this many, kept this many ticks after landing, then fading over FADE.
+const STUCK_MAX := 18
+const STUCK_HOLD := 14
+const STUCK_FADE := 26
+## Needle Rain's cloud: share of its old size and alpha.
+const CLOUD_SIZE := 0.8
+const CLOUD_ALPHA := 0.55
 const RING_W := 6.0
 
 
@@ -75,7 +82,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 			pass
 		&"needles":
 			var cr := CLOUD_RADIUS * scale_of(run)
-			cloud(sky, c, cr * 1.3, style().ink.lerp(colors[0], 0.22), 0.95 * ea, int(run.seed), 8)
+			cloud(sky, c, cr * 1.3 * CLOUD_SIZE, style().ink.lerp(colors[0], 0.22), CLOUD_ALPHA * ea, int(run.seed), 8)
 			for n in count(12):
 				var o := Vector2((noise(n, 9) - 0.5) * 2.0 * cr, (noise(n, 11) - 0.5) * cr * 0.3)
 				needle(sky + o + Vector2(0, 30), Vector2(0, 1), 64.0, colors, ea, c.y - sky.y)
@@ -165,25 +172,30 @@ func _floor(run: Dictionary, al: float) -> void:
 	var a: ActionData = run.action
 	var t := run_tick(run)
 	var p := ease_out(float(t + 1) / maxf(a.startup, 1.0)) if part(run) == 0 and not ended(run) else 1.0
-	var since := t - a.startup if not ended(run) else 999
+	var since := t - a.startup if not ended(run) else 999 + since_end(run)
 	if not ended(run):
 		var tint: Color = style().health if kind(run) == &"moon" else colors[0]
 		wash(c, r, Color(tint, 0.18 * al))
 		solid_ring(c, r * (1.3 - 0.3 * p), RING_W, Color(colors[0], 1.0), al)
 		solid_ring(c, r * 0.5, RING_W * 0.6, Color(colors[1], 1.0), 0.5 * al * p)
 	# What landed stays.
-	var n := mini(_total(run), count(LEFT_MAX))
+	var n := mini(_total(run), count(LEFT_MAX if kind(run) == &"axes" else STUCK_MAX))
 	for k in n:
 		if since < _land(run, k):
 			continue
 		var at := _spot(run, c, k)
+		var keep := 1.0
+		if kind(run) != &"axes":
+			keep = clampf(1.0 - float(since - _land(run, k) - STUCK_HOLD) / STUCK_FADE, 0.0, 1.0)
+			if keep <= 0.0:
+				continue
 		match kind(run):
 			&"axes":
 				_bitten_axe(at, k, colors, al)
 			&"needles":
-				stuck(at, (noise(k, 17) - 0.5) * 0.6, 60.0, colors, al, &"needle")
+				stuck(at, (noise(k, 17) - 0.5) * 0.6, 60.0, colors, al * keep, &"needle")
 			_:
-				stuck(at, (at - c).x * 0.003, 60.0, colors, al)
+				stuck(at, (at - c).x * 0.003, 60.0, colors, al * keep)
 
 
 ## An axe bitten into the floor: the head buried, the haft standing up and leaning.

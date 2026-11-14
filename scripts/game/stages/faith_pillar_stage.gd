@@ -40,7 +40,14 @@ const SUN_RADIUS := 34.0
 const SUN_RAYS := 12
 ## Seraph's Wrath: columns round the foe (one per hit) and their distance (share of the radius).
 const RING_COLUMNS := 6
-const RING_SHARE := 1.25
+const RING_SHARE := 0.9
+## Seraph's Wrath: seraphs standing at once (the newest; the oldest fades first), a seraph's column height and
+## width, its wings and flames (about a fighter).
+const SERAPH_MAX := 3
+const SERAPH_TALL := 76.0
+const SERAPH_WIDTH := 16.0
+const SERAPH_WING := 58.0
+const SERAPH_FLAME := 34.0
 ## Triune: spots ahead of the caster (from each part's spawn distance).
 const TRIUNE_WIDTH := 46.0
 ## The crowns: the floating cross and book (rites), candles round the foot, the wings and flames (wrath), the scales
@@ -324,13 +331,25 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 		var pulse := 1.0 + PULSE * maxf(0.0, 1.0 - float(age % every) / 4.0)
 		var drop := clampf(float(age + 1) / DROP_TICKS, 0.0, 1.0)
 		var tall := h * (0.8 if form == &"ring6" else (JUDGE_TALL if form == &"judgment" else 1.0))
+		var shown := al
+		if form == &"ring6":
+			# Only the newest few seraphs stand; the oldest of them is already thinning out.
+			var rank := 0
+			for o in _strikes(run):
+				if int(o.age) >= 0 and int(o.age) < age:
+					rank += 1
+			if rank >= SERAPH_MAX:
+				continue
+			shown = al * (0.5 if rank == SERAPH_MAX - 1 else 1.0)
+			tall = SERAPH_TALL
+			width = SERAPH_WIDTH
 		if age == 0:
 			light(foot, width * 3.0, colors[0])
 		# A column of light at a foe's spot stands just in front of it (it is lit from within).
 		var k := int(s.k)
 		stand(foot + Vector2(0, COLUMN_SORT), func():
-			column(foot, tall, width * pulse, colors, al * live, drop)
-			_crown(form, foot, tall * drop, width, r, colors, al * live, k, run))
+			column(foot, tall, width * pulse, colors, shown * live, drop)
+			_crown(form, foot, tall * drop, width, r, colors, shown * live, k, run))
 
 
 ## What tops (and stands round) a column, so each Super reads as its own: a cross and a book over a grave with
@@ -350,10 +369,10 @@ func _crown(form: StringName, foot: Vector2, tall: float, width: float, r: float
 			var dir := screen_dir(int(run.facing))
 			var root := foot - Vector2(0, tall * 0.55)
 			for side in [-1.0, 1.0]:
-				wing(root, side, WRATH_WING, 1.0, 0.15 * sin(tick() * 0.2), colors, a, 6, dir)
+				wing(root, side, SERAPH_WING, 1.0, 0.15 * sin(tick() * 0.2), colors, a, 6, dir)
 			for n in 3:
-				tongue(foot + Vector2((n - 1) * 20.0, 0), WRATH_FLAME - 12.0 * absf(n - 1), 34.0, colors, a, n + k)
-			tongue(top + Vector2(0, 10.0), WRATH_FLAME * 0.8, 40.0, colors, a, k + 5)
+				tongue(foot + Vector2((n - 1) * 10.0, 0), SERAPH_FLAME - 8.0 * absf(n - 1), 18.0, colors, a, n + k)
+			tongue(top + Vector2(0, 6.0), SERAPH_FLAME * 0.8, 22.0, colors, a, k + 5)
 		&"judgment":
 			# The sword of judgment plunged tip down into the foe's spot: a long bright blade, a gold crossguard, a pommel.
 			var blade_top := foot - Vector2(0, tall * JUDGE_SWORD)

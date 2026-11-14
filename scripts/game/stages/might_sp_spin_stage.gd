@@ -57,7 +57,10 @@ func draw_floor(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	var age := act_age(run)
 	var fade := al * (startup_share(run) if age < 0 else burst_fade(run))
-	solid_ring(feet, sp_radius(run), 3.5, colors[1], 0.9 * fade)
+	if age < 0:
+		cast_mark(feet, sp_radius(run), 3.5, colors[1], startup_share(run), al)
+	else:
+		solid_ring(feet, sp_radius(run), 3.5, colors[1], 0.9 * fade)
 	if run.v == &"maelstrom":
 		chevrons(feet, sp_radius(run) * 0.8, 6, fade, colors, float(tick()) * 0.06, true, 11.0)
 	if run.v == &"reaver" and age >= 0:
