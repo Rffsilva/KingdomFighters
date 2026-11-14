@@ -44,6 +44,10 @@ const SHELF_H := 120.0
 const BOOK_DEPTH := 4.0
 ## The crown's spikes' height, the eye's ring.
 const CROWN_SPIKE_H := 28.0
+## Stars and storm balls ride smaller than the other motifs, so the wheel reads as a ring with trails.
+const RING_ORB_SCALE := 0.5
+const TRAIL_LEN := 2.6
+const TRAIL_W := 0.35
 const EYE_RING := 1.25
 const EYE_RING_FLAT := 0.28
 
@@ -204,6 +208,8 @@ func _motifs(run: Dictionary, feet: Vector2, al: float, back: bool, after := fal
 	var colors: Array = run.colors
 	var motif: StringName = vk(run, "motif", &"star")
 	var size := _size(run)
+	if motif == &"star" or motif == &"storm":
+		size *= RING_ORB_SCALE
 	var spots := _spots(run, feet)
 	var rise := 1.0 if after else ease_out(startup_share(run))
 	var lift := MOTIF_LIFT * rise
@@ -215,13 +221,17 @@ func _motifs(run: Dictionary, feet: Vector2, al: float, back: bool, after := fal
 			continue
 		var at := foot - Vector2(0, lift)
 		var spin := tick() * 0.08 + k
+		if motif == &"star" or motif == &"storm":
+			var rel := foot - feet
+			var tang := Vector2(-rel.y, rel.x).normalized() if rel.length() > 1.0 else Vector2.RIGHT
+			light_tube(at - tang * size * TRAIL_LEN, at, size * TRAIL_W, Color(colors[0], 1.0), Color(colors[1], 1.0), 0.6 * al)
 		if motif != &"thorn":
 			drop_shadow(foot, lift, size * 1.1, al)
 		match motif:
 			&"star":
 				star_solid(at, size * 1.2, 5, spin * 0.5, colors, al)
 			&"storm":
-				facet(at, size * 1.4, Color(colors[0], 0.3 * al))
+				facet(at, size * 1.4, Color(colors[0], 0.2 * al))
 				solid_ball(at, size * 0.8, Color(colors[0], 1.0), al)
 				solid_ball(at + light_dir() * size * 0.1, size * 0.35, Color(colors[1], 1.0), al, false)
 				if spots.size() > 1:

@@ -21,13 +21,15 @@ const SHARDS := 14
 const SHARD_LEN := 26.0
 const SHARD_W := 9.0
 const CLOUD_SPREAD := 1.15
+## The cloud's lit top is a soft wide wash on each puff, not a ball.
+const CLOUD_TOP_ALPHA := 0.55
 const SNOW_SLANT := 0.45
 const SNOW_TICKS := 18
 ## Hurricane: bands, the funnel's height, its foot and top in times the field, its turn a tick, debris.
 const BANDS := 9
-const FUNNEL_HEIGHT := 225.0
+const FUNNEL_HEIGHT := 150.0
 const FUNNEL_FOOT := 0.25
-const FUNNEL_TOP := 1.1
+const FUNNEL_TOP := 0.85
 const FUNNEL_SPIN := 0.2
 ## The funnel's back and front halves sort this many px behind and in front of its foot.
 const FUNNEL_SORT := 2.0
@@ -40,7 +42,7 @@ const SLASH_LIFE := 12
 const SLASH_SIZE := 46.0
 ## A drift's height, the funnel's body alpha, a slash blade's width, the moon's corona (share of its radius, flat).
 const DRIFT_HEIGHT := 5.0
-const FUNNEL_BODY := 0.55
+const FUNNEL_BODY := 0.28
 const SLASH_WIDTH := 10.0
 const CORONA := 1.5
 const CORONA_FLAT := 0.3
@@ -161,8 +163,8 @@ func _cloud(sky: Vector2, half: float, colors: Array, al: float, seed: int) -> v
 	if half < 4.0:
 		return
 	var dark := style().ink.lerp(colors[0], 0.3)
-	var mid := style().stone_dark.lerp(colors[0], 0.4).lightened(0.12)
-	var top := style().bone.lerp(colors[1], 0.55)
+	var mid := style().bone.lerp(colors[1], 0.35).darkened(0.12)
+	var top := style().bone.lerp(colors[1], 0.7)
 	half *= CLOUD_SPREAD
 	var n := CLOUD_PUFFS
 	var puffs := []
@@ -187,7 +189,7 @@ func _cloud(sky: Vector2, half: float, colors: Array, al: float, seed: int) -> v
 				1:
 					v.draw_circle(c, sz * 0.92, Color(mid, al))
 				2:
-					v.draw_circle(c + Vector2(-sz * 0.2, -sz * 0.28), sz * 0.5, Color(top, 0.85 * al))
+					v.draw_circle(c + Vector2(-sz * 0.15, -sz * 0.2), sz * 0.8, Color(top, CLOUD_TOP_ALPHA * al))
 
 
 # --- Hurricane ---
