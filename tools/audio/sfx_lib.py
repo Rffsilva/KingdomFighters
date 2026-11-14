@@ -942,6 +942,38 @@ def voice(race, kind):
     return x
 
 
+# Effort (2026-11-14): the breath a fighter puts into a Super, a short bark that
+# starts hard and falls; (start Hz, end Hz, length, vowels, rasp, drive, dB). Lower
+# and rounder than the same race's pain cry, so a Super's caster sounds like it is
+# heaving the blow out, not being hurt. The big Super plays it a third lower.
+EFFORT = {
+    "human": (115, 80, 0.30, ((600, 1000), (500, 900)), 0.30, 2.2, -12.5),
+    "goblin": (220, 140, 0.24, ((600, 1500), (500, 1100)), 0.5, 2.6, -14.0),
+    "orc": (88, 62, 0.34, ((520, 880), (480, 820)), 0.5, 3.2, -11.5),
+    "troll": (62, 44, 0.42, ((400, 760), (380, 700)), 0.45, 2.8, -11.5),
+    "demon": (120, 76, 0.32, ((460, 1200), (360, 900)), 0.65, 3.6, -13.0),
+    "dragonkin": (78, 54, 0.38, ((430, 850), (400, 780)), 0.55, 3.2, -11.0),
+}
+
+
+def effort(race):
+    """A fighter's effort on a Super: the human heaves, the goblin barks, the
+    orc, troll and dragonkin roar from the chest, the demon growls in two voices,
+    the skeleton has no breath, only a hollow rush and a knock of bones."""
+    if race == "skeleton":
+        d = 0.3
+        x = dk.mix(_clatter(d, 90, 600, 2600, 0.1), (_hollow(d, 420, 200) * 0.6, 0, 1), (dk.thud(0.08, 420) * 0.5, 0, 1))
+        return dk.level(x, -15.0)
+    f0, f1, d, vowels, rasp, drive, db = EFFORT[race]
+    x = dk.throat(f0, f1, d, vowels, rasp=rasp, breath=0.4, drive=drive)
+    x = dk.lp(x, VOICE_TOP.get(race, dk.TOP + 1000))
+    if race == "demon":
+        x = dk.mix(x, (dk.throat(f0 * 0.5, f1 * 0.5, d, ((380, 900), (300, 700)), rasp=0.6, drive=drive) * 0.7, 0.01, 1))
+    if race in ("troll", "orc", "dragonkin"):
+        x = dk.mix(x, (dk.rumble(d * 0.8, 150) * 0.3, 0, 1))
+    return dk.level(x, db)
+
+
 def _clatter(dur, rate, lo, hi, tau, level=1.0):
     """Bones knocking: dry, low-cut clicks that die away (no hiss over
     dark.TOP)."""
@@ -1132,6 +1164,8 @@ def recipes():
     for race in RACES:
         for kind in ("pain", "death"):
             r["%s_%s" % (kind, race)] = lambda rc=race, k=kind: voice(rc, k)
+    for race in RACES:
+        r["effort_%s" % race] = lambda rc=race: effort(rc)
     r["gold_pickup"] = gold_pickup
     r["gold_drop"] = gold_drop
     r["potion_pickup"] = potion_pickup

@@ -194,7 +194,7 @@ func _fill(focus_slot: int) -> void:
 	_header.show_character(sheet, account.gold)
 	var cost := price()
 	var short := account.gold < cost
-	_line("Pick what you want and pay. What you get is up to the dice: one of your own kind, for your level. It goes to your Armory.")
+	_line("The dice pick a piece of your kind and level.")
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 14)
@@ -248,10 +248,9 @@ func _won_row() -> void:
 	var kind := Label.new()
 	kind.text = "Tier %d, %s" % [won.tier(), RARITY_NAMES[clampi(won.rarity, 0, 3)]]
 	text.add_child(kind)
-	for code in won.gems:
-		var attribute := Label.new()
-		attribute.text = ATTRIBUTES.text_of(code)
-		text.add_child(attribute)
+	var chips := AttributeChips.row()
+	text.add_child(chips)
+	AttributeChips.fill(chips, won.gems, 18, won.item)
 	var where := Label.new()
 	where.text = message
 	where.add_theme_color_override("font_color", STYLE.bone.darkened(0.2))

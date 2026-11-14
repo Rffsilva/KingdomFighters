@@ -580,7 +580,12 @@ static func _realm(h: Color) -> String:
 [b]Taking land[/b]: you may attack a territory that touches your castle or land you hold. An attack is a siege: your army and you push the three lanes to [b]their[/b] gate. Break it and the land is yours; soldiers who fall are lost. The skulls on a territory's card show how hard it is, from 1 at the rim to 5 at a capital. One attack at a time.
 [b]Gold[/b]: each territory pays %d gold an hour into its chest (a market town twice that, a capital four times), also while you are away, for up to %d hours. [b]Collect[/b] at the map empties every chest into the treasury.
 [b]How much land[/b]: the Kingdom holds at most %d territories plus its Keep's level, so a bigger castle means a bigger realm.
-""" % [c.territory_count(), plain, c.chest_hours, c.land_limit(0)]
+[b]Upgrades[/b]: each held territory has three tracks of %d levels, bought at its card with gold and goods and capped by the Keep's level. [b]Yield[/b] pays %d%% more gold a level and the land's goods by the hour (farmland Food, forest Timber, hills Stone, a shrine Renown). [b]Fort[/b] is its wall and gate. [b]Garrison[/b] is soldiers who live there, apart from your army. A sworn fighter stationed as [b]governor[/b] leads its defence and the land pays %d%% more.
+[b]Hold[/b]: the ring round a territory's banner, 0 to %d. It starts at %d, rises %d a day and %d when a raid is beaten. Land is lost only when Hold reaches 0; it goes back to the race and each track drops a level.
+[b]Raids[/b]: the races strike back at [b]border[/b] land, the land that still touches theirs: at most one raid a day, announced %d hours ahead on the map, as hard as that land was to take. Ride out with [b]Defend[/b] and play it, or let the land hold itself: its defence (%d a Fort level, %d a Garrison level, %d for a governor) is weighed against the raid (%d for each skull). A lost raid costs %d Hold and half the gold waiting there. Land with no race beside it is never raided.
+[b]The Steward's advice[/b]: the line at the foot of the map names the best thing to do now, and its button does it.
+""" % [c.territory_count(), plain, c.chest_hours, c.land_limit(0), c.max_track_level, c.yield_percent_per_level, c.governor_percent,
+	c.hold_max, c.hold_start, c.hold_per_day, c.hold_beaten, c.raid_notice_hours, c.defence_per_fort, c.defence_per_garrison, c.defence_governor, c.strength_of(1), c.hold_lost]
 
 
 static func _castle(h: Color) -> String:

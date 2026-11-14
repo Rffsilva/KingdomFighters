@@ -97,6 +97,40 @@ static func start_attack(kit: Dictionary, on_done: Callable, tree: SceneTree = n
 	t.change_scene_to_file(SCENE)
 
 
+## Plays the defence of one of the realm's territories (docs/design/battles.md, Defending a territory): the raid
+## comes down the lanes in the waves of its threat, against the territory's Fort, its garrison, its governor and the
+## Kingdom's army. `kit`: {territory, threat, race, level, soldiers, fort, garrison, governor ("" for none)}, and `army` to
+## fight with (otherwise the device's own). Then `on_done(won: bool, lost: Dictionary, spoils: int)`: whether the raid
+## was beaten, the army's soldiers lost by kind (the garrison's are never counted) and the gold the spoils are worth
+## (0 on a loss). The scene changes the Kingdom's army and treasury not at all: the caller settles it.
+static func start_defence_of(kit: Dictionary, on_done: Callable, tree: SceneTree = null, return_to := "") -> void:
+	BattleSetup.reset()
+	BattleSetup.outpost = kit
+	BattleSetup.threat = int(kit.get("threat", 1))
+	BattleSetup.race = StringName(str(kit.get("race", "")))
+	if kit.get("army", null) is Dictionary:
+		BattleSetup.army = kit.army
+	BattleSetup.on_done = on_done
+	BattleSetup.return_scene = return_to
+	var t: SceneTree = tree if tree != null else Engine.get_main_loop() as SceneTree
+	t.change_scene_to_file(SCENE)
+
+
+## The names of the kinds of land a territory is, for "Hold the ...".
+const LAND_NAMES := {"farmland": "farmland", "forest": "forest", "hills": "hills", "shrine": "shrine",
+	"market_town": "market town", "capital": "capital"}
+const REALM: RealmConfig = preload("res://data/kingdom/realm_config.tres")
+
+
+## What the painter draws a territory's outpost by: the wall and towers by Fort level (the castle's own stages), the
+## territory's land and kind.
+func outpost_levels(o: Dictionary) -> Dictionary:
+	var fort := clampi(int(o.get("fort", 0)), 0, battle.max_fort)
+	var territory := int(o.get("territory", -1))
+	return {"walls": battle.fort_walls_level_of(fort), "watchtower": battle.fort_watch_level_of(fort), "fort": fort,
+		"land": REALM.land_of(territory), "land_race": REALM.race_of(territory), "kind": REALM.kind_of(territory)}
+
+
 static var roster_path := ""
 static var account_path := ""
 ## The siege's setup is BattleSetup's (the Marshal fills it, tests may too).
@@ -120,6 +154,9 @@ var outcome := ""
 var threat := 1
 ## An attack on a defender's castle (the runner's mode), and what to call when it is over.
 var attack := false
+## The defence of a territory (the runner's outpost kit).
+var outpost := false
+var _levels := {}
 var _on_done := Callable()
 var kingdom_code := ""
 ## What the Kingdom's settling answered ({spoils, renown, repair, levels, lost}), once it did.
@@ -240,6 +277,7 @@ func start_siege() -> void:
 	_pay_in = false
 	var levels := {}
 	attack = online.mode == BattleRunner.MODE_ATTACK if online != null else BattleSetup.mode == BattleRunner.MODE_ATTACK
+	outpost = not online.outpost.is_empty() if online != null else not BattleSetup.outpost.is_empty()
 	_on_done = BattleSetup.on_done
 	if online != null:
 		# The party's game: the field, the sim and the runner are the session's; the kit came with the start.
@@ -264,6 +302,8 @@ func start_siege() -> void:
 		if attack:
 			var d: Dictionary = BattleGame.defender_of(online.kit)
 			levels = {"walls": int(d.walls), "watchtower": int(d.watchtower)}
+		elif outpost:
+			levels = outpost_levels(online.outpost)
 	else:
 		_me = 0
 		_pk = 0
@@ -282,9 +322,16 @@ func start_siege() -> void:
 				BattleRunner.MODE_ATTACK, d)
 			threat = run.threat
 			levels = {"walls": int(d.walls), "watchtower": int(d.watchtower)}
+		elif outpost:
+			var o := BattleGame.outpost_of({"outpost": BattleSetup.outpost}, [character.name] as Array[String])
+			run = BattleRunner.new(battle, sim, _seed, threat, army, [index] as Array[int], &"", _castle_effects(str(o.get("governor_name", ""))),
+				BattleRunner.MODE_DEFEND, {}, o)
+			threat = run.threat
+			levels = outpost_levels(o)
 		else:
 			run = BattleRunner.new(battle, sim, _seed, threat, army, [index] as Array[int], BattleSetup.race, _castle_effects())
 			levels = {"walls": state.building_level(&"walls"), "watchtower": state.building_level(&"watchtower")}
+	_levels = levels
 	painter = BattlePainterRef.new(STYLE, view, run, levels)
 	view.sim = sim
 	view.hud_fighter = _me
@@ -312,6 +359,8 @@ func start_siege() -> void:
 	SoundPlayer.sfx(&"attack_march" if attack else &"siege_horn")
 	if attack:
 		_banner("Take the gate: %s, level %d" % [str(run.race_id).capitalize(), run.enemy_level], STYLE.grace)
+	elif outpost:
+		_banner("Hold the %s: %s, level %d" % [LAND_NAMES.get(str(levels.get("kind", "")), "land"), str(run.race_id).capitalize(), run.enemy_level], STYLE.grace)
 	else:
 		_banner("Defend the gate: %s, level %d" % [str(run.race_id).capitalize(), run.enemy_level], STYLE.grace)
 	# The first siege of a device tells how to give orders, once.
@@ -320,7 +369,7 @@ func start_siege() -> void:
 		view.tips.show(order_tip)
 	if online != null:
 		_say("You lead the %s." % LANE_NAMES[run.player_lane[_pk]].to_lower(), STYLE.grace)
-	elif attack:
+	elif attack or outpost:
 		pass
 	elif kingdom_code != "":
 		_ask({"op": "realm_siege", "threat": threat}, func(a: Dictionary):
@@ -330,7 +379,7 @@ func start_siege() -> void:
 
 ## What the Kingdom's buildings do for this siege (CastleEffects) and the sworn fighters of the Kingdom, other than the
 ## one played, built as AI leaders for the side lanes.
-func _castle_effects() -> Dictionary:
+func _castle_effects(skip_name := "") -> Dictionary:
 	var state: KingdomState = BattleSetup.castle_state if BattleSetup.castle_state != null else account.realm
 	var list: Array = []
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
@@ -339,7 +388,7 @@ func _castle_effects() -> Dictionary:
 	for member in members:
 		for code in state.sworn_of(str(member)):
 			var sheet := CharacterSheet.from_code(str(code), rules)
-			if sheet == null or sheet.name == character.name:
+			if sheet == null or sheet.name == character.name or (skip_name != "" and sheet.name == skip_name):
 				continue
 			var stats := sheet.to_preset(CATALOG.presets, BASE)
 			stats.ai = SWORN_AI
@@ -692,7 +741,7 @@ func finish(retreat: bool) -> void:
 	AccountStore.save(account, account_path)
 	match outcome:
 		"won":
-			_banner("The gate fell: the land is taken" if attack else "The gate held", STYLE.grace)
+			_banner("The gate fell: the land is taken" if attack else ("The raid is beaten" if outpost else "The gate held"), STYLE.grace)
 			_duck_for_sting()
 			if attack:
 				SoundPlayer.sfx(&"siege_gate_break")
@@ -702,6 +751,8 @@ func finish(retreat: bool) -> void:
 		"fell":
 			if attack:
 				_banner("The attack failed: the land is held", STYLE.health.lightened(0.2))
+			elif outpost:
+				_banner("The raid broke through", STYLE.health.lightened(0.2))
 			else:
 				_banner("The gate fell" if result.reason == "gate" else "You fell, and no one raised you", STYLE.health.lightened(0.2))
 			_duck_for_sting()
@@ -711,7 +762,7 @@ func finish(retreat: bool) -> void:
 		_:
 			_banner("You gave up the siege", STYLE.bone)
 	_banner_ticks = 0
-	if attack:
+	if attack or outpost:
 		# The Kingdom is not settled here: the caller gets the result and settles it (the army's dead, the spoils).
 		paid = {"spoils": int(result.get("spoils", 0))}
 		if online != null:
@@ -781,10 +832,15 @@ func summary_note() -> String:
 	var race := str(run.race_id).capitalize()
 	match outcome:
 		"won":
-			lines.append(("The gate fell: the %s land is taken." % race) if attack else "The gate held against the %s at threat %d." % [race, threat])
+			if outpost:
+				lines.append("The raid is beaten: the %s were thrown back from the %s." % [race, LAND_NAMES.get(str(_levels.get("kind", "")), "land")])
+			else:
+				lines.append(("The gate fell: the %s land is taken." % race) if attack else "The gate held against the %s at threat %d." % [race, threat])
 		"fell":
 			if attack:
 				lines.append("The attack failed: the %s land is held." % race)
+			elif outpost:
+				lines.append("The raid broke through: the %s overran the %s." % [race, LAND_NAMES.get(str(_levels.get("kind", "")), "land")])
 			else:
 				lines.append("The gate fell." if _saved_result.reason == "gate" else "You fell and no soldier raised you.")
 		_:
@@ -812,7 +868,7 @@ func leave() -> void:
 		_leave_online()
 		return
 	get_tree().paused = false
-	if attack and BattleSetup.return_scene != "":
+	if (attack or outpost) and BattleSetup.return_scene != "":
 		open_scene.call(BattleSetup.return_scene)
 		return
 	CourtyardScene.arrive_at = &"marshal"
@@ -1046,8 +1102,8 @@ func _draw_wheel() -> void:
 func _draw_end(screen: Vector2) -> void:
 	var seconds := run.tick / CombatSim.TICKS_PER_SECOND
 	var lines: Array[String] = [
-		{"won": "The land is taken" if attack else "The gate held",
-			"fell": "The attack failed: the land is held" if attack else ("The gate fell" if _saved_result.reason == "gate" else "You fell"),
+		{"won": "The land is taken" if attack else ("The raid is beaten" if outpost else "The gate held"),
+			"fell": "The attack failed: the land is held" if attack else ("The raid broke through" if outpost else ("The gate fell" if _saved_result.reason == "gate" else "You fell")),
 			"left": "You gave up the siege"}[outcome],
 		"Time %02d:%02d   Kills %d   Gate %d / %d" % [seconds / 60, seconds % 60, run.kills, _saved_result.gate_left, _saved_result.gate_max],
 		"Experience +%d%s" % [xp_banked, "   Level up! Visit the Trainer" if levels_gained > 0 else ""],

@@ -17,7 +17,7 @@ signal packet(from: int, text: String)
 var open_timeout_ticks := 600
 ## Ticks without a packet after which an open link is not trusted alone: the
 ## room carries the packets too until it speaks again.
-var quiet_ticks := 90
+var quiet_ticks := 30
 ## Ticks between two tries with a player whose link failed.
 var retry_ticks := 1800
 

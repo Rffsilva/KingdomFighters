@@ -88,7 +88,9 @@ func test_bank_has_the_sounds() -> void:
 	# 10.75 MB with the siege's sounds (Battles, 2026-11-11: horns, the gate, orders and stings, about 1.1 MB).
 	# 11.5 MB with the castle's sounds (the castle, 2026-11-12: three build stings, goods, the oath, the door, about 680 KB).
 	# Still 11.5 MB with the attack's and the realm map's eight sounds (2026-11-13, about 580 KB: the bank is 11.41 MB, so the next sounds need room).
-	_check(bytes < 11.5 * 1024 * 1024, "the bank stays small (%d KB)" % (bytes / 1024))
+	# 11.75 MB with the realm's raid sounds (step 2, 2026-11-14: realm_raid, realm_beaten, about 100 KB).
+	# 12 MB with the fighters' effort voices on Supers (2026-11-14, seven short sounds, about 150 KB).
+	_check(bytes < 12 * 1024 * 1024, "the bank stays small (%d KB)" % (bytes / 1024))
 	for n in ["ui_move", "ui_select", "ko", "jingle_victory", "swing_fist_l", "hit_blunt_h", "gold_drop", "gold_pickup", "potion_pickup", "gem_upgrade", "gem_upgrade_fail", "gem_destroyed", "gate_open", "chest_open", "parry_perfect", "deflect"]:
 		_check(_bank.has(n), "%s exists" % n)
 

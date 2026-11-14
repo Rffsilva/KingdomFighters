@@ -458,8 +458,6 @@ func _update_info_hints() -> void:
 func _show_info() -> void:
 	_main.visible = false
 	_info.visible = true
-	_info_hint.text = "Switch tabs: %s / %s or Q / E." % [Gamepads.button_name(JOY_BUTTON_LEFT_SHOULDER),
-		Gamepads.button_name(JOY_BUTTON_RIGHT_SHOULDER)]
 	_info_back.text = UiTheme.back_text()
 	_fit_info()
 	if _info_tabs.get_current_tab_control() == _glossary:

@@ -282,7 +282,6 @@ func _fill() -> void:
 		var b := QuestRow.of(q, sheet, ctx)
 		b.focus_entered.connect(_show.bind(q))
 		b.pressed.connect(_pick.bind(q))
-		b.mouse_entered.connect(b.grab_focus)
 		_list.add_child(b)
 		_quests_by_button[b] = q
 		if _focus == null or q == now:
@@ -328,7 +327,6 @@ func _fill_skills() -> void:
 				t.name, _skill_reward(r.step))
 		b.tooltip_text = "%s   %s" % [t.name, progress if progress != "" else str(r.step.get("text", ""))]
 		b.focus_entered.connect(_show_skill.bind(r))
-		b.mouse_entered.connect(b.grab_focus)
 		_list.add_child(b)
 		if _focus == null:
 			_focus = b
@@ -355,8 +353,7 @@ func _show_skill(r: Dictionary) -> void:
 	var lines: Array[String] = [
 		"Next Skill: " + (a.display_name if a and known else "a Skill to come"),
 		SkillQuests.quest_text_for(sheet, t, r.step) + ".",
-		"", "Skill quests run on their own in dungeons and Survivor runs: no need to take them.",
-		"The Skill book (the lectern in the courtyard) shows every theme."]
+		"", "Counted by itself in dungeons and Survivor runs."]
 	_detail.text = "\n".join(lines)
 	var reqs: Array = StatMarks.requirements_of(a) if a != null else []
 	StatMarks.fill(_req_row, reqs, sheet.fighter_stats() if sheet != null and sheet.owns_gear() else null, 16)

@@ -345,6 +345,7 @@ func _open_room(code := "") -> Room:
 		if state:
 			room.link.siege_kit = func(_requester: int, threat: int) -> Dictionary: return state.siege_kit(room.code, threat)
 			room.link.attack_kit = func(_requester: int, territory: int) -> Dictionary: return state.attack_kit(room.code, territory)
+			room.link.defence_kit = func(_requester: int) -> Dictionary: return state.defence_kit(room.code)
 		room.link.descent_started.connect(func(setup: Dictionary, ids: Array): _room_descent(room, setup, ids))
 		room.link.descent_relayed.connect(func(from: int, packet: String): _room_relayed(room, from, packet))
 		room.link.descent_left.connect(func(id: int, last: int): _room_left(room, id, last))
