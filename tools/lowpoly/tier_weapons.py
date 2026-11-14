@@ -340,18 +340,26 @@ def acolyte_staff():
 
 
 def solar_disc_sceptre():
-    """A gold disc held in a lapis-tipped crescent of horns, a sun at its heart."""
+    """A big gold sun disc between two lapis-blue wings, a little glow in its heart."""
     L = 105
     m = shaft(1, -L + 22, 2.2, GOLD_DARK)
     m += bands([-8, -38, -68], 3.0, GOLD, 2.4)
     c = -L + 13
-    m += slab([(11 * math.cos(2 * math.pi * k / 16), c + 11 * math.sin(2 * math.pi * k / 16)) for k in range(16)],
-              1.8, GOLD, axis="y", inset=0.3)
-    m += _sun((0, 1.4, c), 7.5, DAWN, rays=8, glow=True, thick=1.2)
-    m += _crescent((0, 0, c), 14.5, GOLD, thick=2.0, span=210)
+    m += slab([(10.5 * math.cos(2 * math.pi * k / 20), c + 10.5 * math.sin(2 * math.pi * k / 20)) for k in range(20)],
+              2.0, GOLD, axis="y", inset=0.3)
+    m += _sun((0, 1.4, c), 12.0, GOLD_DARK, rays=8, glow=False, thick=1.0).move(0, -2.0, 0)
+    m += slab([(8.0 * math.cos(2 * math.pi * k / 16), c + 8.0 * math.sin(2 * math.pi * k / 16)) for k in range(16)],
+              1.4, DAWN, axis="y", inset=0.2, glow=True, center=(0, 1.2, 0))
+    m += slab([(3.2 * math.cos(2 * math.pi * k / 10), c + 3.2 * math.sin(2 * math.pi * k / 10)) for k in range(10)],
+              1.6, "#c8202e", axis="y", inset=0.2, center=(0, 2.0, 0))
     for side in (-1, 1):
-        m += cone((side * 13, 0, c - 8), (side * 15.5, 0, c - 14), 1.8, 4, LAPIS)
-    m += cone((0, 0, c + 11), (0, 0, c + 16), 2.2, 4, GOLD)
+        for k in range(4):
+            y0 = c + 4.0 - k * 3.4
+            ext = 17.0 - k * 1.3
+            pts = [(side * 9.5, y0 + 2.0), (side * ext, y0 - 0.6 + 1.2), (side * (ext - 0.4), y0 - 3.2),
+                   (side * 9.5, y0 - 1.6)]
+            m += slab(pts, 1.4, LAPIS if k % 2 == 0 else "#4a72c8", axis="y", inset=0.2, center=(0, -1.8, 0))
+    m += cone((0, 0, c + 11), (0, 0, c + 16), 2.4, 4, GOLD)
     return m
 
 
@@ -470,19 +478,52 @@ def poacher_buckler():
     return _buckler(16, [WOOD, WOOD_LIGHT], ROPE, WOOD_DARK).jitter(0.3, 5)
 
 
-def falconer_buckler():
-    """A leather buckler with a gilt hawk-boss and feathered rim."""
-    m = _buckler(18, [FALCON, FEATHER], GILT, GILT, spike=GILT)
-    for k in range(7):
-        a = 2 * math.pi * (k + 0.5) / 7
-        m += sphere((19 * math.cos(a), 1.6, 19 * math.sin(a)), 1.7, 4, 2, GILT)
-        m += sphere((10 * math.cos(a), 1.9, 10 * math.sin(a)), 1.2, 4, 2, GILT)
+def _wings_emblem(spread, y, color, tip):
+    """A falcon's spread wings, flat on a shield face: brown wings with cream feather tips."""
+    m = Mesh()
+    for sg in (-1, 1):
+        outline = [(sg * 1.5, -2), (sg * 5, 5), (sg * 10, 9), (sg * spread, 7), (sg * (spread - 2.5), 3.5),
+                   (sg * (spread + 0.5), 0.5), (sg * (spread - 3), -2), (sg * (spread - 1), -5.5), (sg * (spread - 5.5), -5),
+                   (sg * 8, -7), (sg * 3, -8)]
+        m += slab(outline, 1.0, color, axis="y", inset=0.2, center=(0, y, 0))
+        tipo = [(sg * (spread - 2.5), 3.5), (sg * (spread + 0.5), 0.5), (sg * (spread - 3), -2), (sg * (spread - 1), -5.5),
+                (sg * (spread - 5.5), -5), (sg * (spread - 6), -1)]
+        m += slab(tipo, 1.0, tip, axis="y", inset=0.2, center=(0, y + 0.5, 0))
     return m
 
 
+def falconer_buckler():
+    """A cream and brown buckler, a brass rim, a falcon's spread wings and a hooked brass beak as its emblem."""
+    m = _buckler(18, [FEATHER, "#e8dcc2"], "#e0b040", GILT)
+    for k in range(8):
+        a = 2 * math.pi * (k + 0.5) / 8
+        m += sphere((19.2 * math.cos(a), 1.6, 19.2 * math.sin(a)), 1.5, 4, 2, "#e0b040")
+    m += _wings_emblem(15.5, 1.8, FALCON, "#c9a678")
+    # the hooked beak boss
+    m += sphere((0, 3.2, 1.0), (4.2, 2.6, 4.2), 6, 3, GILT)
+    m += tube([(0, 4.0, 3.5), (0, 5.4, 0.5), (0, 5.0, -4.5), (0, 3.6, -8)], [2.2, 2.0, 1.4, 0], 4, GILT)
+    return m
+
+
+def _bolt(y, color, s=1.0):
+    pts = [(4, 17), (-7, 1), (-1, 1), (-5, -16), (8, -2), (2, -2), (7, 8), (1.5, 8)]
+    pts = [(p[0] * s, p[1] * s) for p in pts]
+    return slab(pts, 1.4, color, axis="y", inset=0.0, glow=True, center=(0, y, 0))
+
+
 def stormfeather_buckler():
-    """A storm-blue buckler with a gold rim and a lightning boss."""
-    m = _buckler(19, [STORM, "#1e2a4a"], GOLD, LIGHTNING, spike=LIGHTNING)
+    """A storm-navy buckler with a glowing lightning bolt and a rim of white eagle feathers."""
+    m = _buckler(16.5, ["#1c2a52", "#141e3c"], "#c8d4e6", "#3a5a9a")
+    n = 16
+    for k in range(n):
+        a = 2 * math.pi * (k + 0.5) / n
+        ca, sa = math.cos(a), math.sin(a)
+        r0, r1 = 15.0, 21.8
+        w = 3.1
+        pts = [(r0 * ca, r0 * sa), (((r0 + r1) / 2) * ca - w * sa, ((r0 + r1) / 2) * sa + w * ca), (r1 * ca, r1 * sa),
+               (((r0 + r1) / 2) * ca + w * sa, ((r0 + r1) / 2) * sa - w * ca)]
+        m += slab(pts, 1.6 + (k % 2) * 0.6, "#f4f7fc" if k % 2 else "#dde6f2", axis="y", inset=0.2, center=(0, -0.2 + (k % 2) * 0.4, 0))
+    m += _bolt(5.2, LIGHTNING)
     return m
 
 
@@ -494,14 +535,36 @@ def poacher_shortbow():
     return m
 
 
+def _bow_pt(height, depth, recurve, t):
+    z = (0.5 - t) * height
+    x = depth * math.sin(math.pi * t) - depth * 0.55
+    tip = abs(t - 0.5) * 2
+    if recurve and tip > 0.75:
+        x += recurve * (tip - 0.75) * 4
+    return x, z
+
+
 def bone_recurve():
-    """A bone recurve with hawk-beak tips and a trailing feather tassel."""
-    m = _bow(86, 18, BONE, recurve=6.0, grip=FALCON)
+    """A bone recurve: pale knuckled bone limbs with dark joints, carved hawk-beak tips and feather tassels
+    in falcon brown and cream."""
+    H, D, R = 86, 18, 6.0
+    m = _bow(H, D, "#efe8d4", recurve=R, grip=FALCON)
+    for t in (0.14, 0.27, 0.36, 0.64, 0.73, 0.86):
+        x, z = _bow_pt(H, D, R, t)
+        m += sphere((x, 0, z), (3.5, 3.3, 3.0), 5, 2, "#fbf6e6")
+        m += sphere((x, 0, z + (1.8 if t < 0.5 else -1.8)), (3.1, 3.0, 1.0), 5, 2, FALCON)
+    for t, s in ((0.0, 1), (1.0, -1)):
+        x, z = _bow_pt(H, D, R, t)
+        # a carved hawk-beak cap: hooks toward the belly
+        m += tube([(x - 0.5, 0, z - s * 1.5), (x + 2.5, 0, z - s * 0.5), (x + 6.0, 0, z - s * 1.0), (x + 8.0, 0, z - s * 5.0)],
+                  [2.6, 2.4, 1.8, 0], 5, FALCON)
+        m += sphere((x, 0, z - s * 2.0), (2.6, 2.6, 1.8), 5, 2, "#fbf6e6")
+        # the feather tassel hanging along the limb
+        for dx, col, ln in ((3.2, FALCON, 15), (5.6, FEATHER, 12), (0.4, FEATHER, 10)):
+            m += tube([(x + dx, 0.4, z - s * 2), (x + dx + 1.2, 0.4, z - s * (2 + ln * 0.5)), (x + dx + 0.4, 0.4, z - s * (2 + ln))],
+                      [0.5, 1.6, 0], 4, col, squash=0.5)
     for z in (-6, -3, 0):
-        m += cone((14, 0, z), (19, 0, z - 4), 1.6, 3, FEATHER if z % 2 else FALCON)
-    for s in (-1, 1):
-        m += cone((-8.0, 0, s * 43), (-12.0, 0, s * 49), 1.8, 4, GILT)
-    m += _wing(-8, -42, -1, 170, 8, FALCON, n=2) + _wing(-8, -42, 1, 170, 7, FEATHER, n=1)
+        m += cone((14, 0, z), (19, 0, z - 4), 1.8, 3, FEATHER if z % 2 else FALCON)
     return m
 
 
@@ -669,20 +732,27 @@ def chipped_hatchet():
     return m
 
 
+POLISHED = "#cdd5e0"
+SHAFT_WARM = "#4a3428"
+
+
 def myrmidon_axe():
-    """A black bronze crescent axe: horns above and below, a serrated back."""
+    """A crescent axe in polished steel: a crimson-painted cheek, bronze langets, collar and butt cap; horns above and below."""
     L = 62
-    m = shaft(1, -L, 2.4, "#2a2420")
-    m += bands([-3, -7], 3.0, BLACK_BRONZE, 3)
+    m = shaft(1, -L, 2.4, SHAFT_WARM)
+    m += bands([-3, -7], 3.0, BRONZE, 3)
+    m += tube([(0, 0, 2), (0, 0, -2.5)], [3.4, 3.4], 6, BRONZE)
     hz_ = -L + 18
-    m += box((0, 0, hz_), (8, 6, 14), BLACK_BRONZE)
+    m += box((0, 0, hz_), (8, 6, 14), BRONZE)
+    for sx in (-1, 1):
+        m += box((sx * 2.8, 0, hz_ + 20), (1.2, 4.0, 14), BRONZE)
     m += blade([(3, hz_ + 9), (9, hz_ + 14), (17, hz_ + 20), (13, hz_ + 8), (15, hz_ + 1), (13, hz_ - 8), (17, hz_ - 20),
-                (9, hz_ - 14), (3, hz_ - 9)], 3.0, DARK_STEEL, inset=0.4)
-    m += blade([(16, hz_ + 19), (13.4, hz_ + 8), (15.2, hz_ + 1), (13.4, hz_ - 8), (16, hz_ - 19), (17.6, hz_ + 1)], 3.1,
-               CRIMSON, inset=0.15)
+                (9, hz_ - 14), (3, hz_ - 9)], 3.0, POLISHED, inset=0.4)
+    m += blade([(4.5, hz_ + 8), (9, hz_ + 12), (12, hz_ + 7), (12.5, hz_ + 1), (12, hz_ - 7), (9, hz_ - 12), (4.5, hz_ - 8)], 3.5,
+               CRIMSON, inset=0.2)
     for k in range(4):
         z = hz_ + 6 - k * 4.4
-        m += cone((-3, 0, z), (-10, 0, z - 1.5), 1.5, 3, DARK_STEEL)
+        m += cone((-3, 0, z), (-10, 0, z - 1.5), 1.5, 3, POLISHED)
     return m
 
 
@@ -718,18 +788,21 @@ def pit_halberd():
 
 
 def myrmidon_halberd():
-    """A black bronze glaive: one wide serrated blade sweeping into a hook."""
+    """A glaive in polished steel: one wide blade with a crimson-painted cheek, bronze langets, collar and butt cap."""
     L = 124
-    m = shaft(1, -L + 14, 2.4, "#2a2420")
-    m += bands([-8, -30], 3.0, BLACK_BRONZE, 3)
+    m = shaft(1, -L + 14, 2.4, SHAFT_WARM)
+    m += bands([-8, -30], 3.0, BRONZE, 3)
+    m += tube([(0, 0, 2), (0, 0, -2.5)], [3.4, 3.4], 6, BRONZE)
     hz_ = -L + 36
-    m += box((0, 0, hz_), (6, 5.5, 12), BLACK_BRONZE)
+    m += box((0, 0, hz_), (6, 5.5, 12), BRONZE)
+    for sx in (-1, 1):
+        m += box((sx * 2.6, 0, hz_ + 22), (1.2, 4.0, 18), BRONZE)
     m += blade([(2, hz_ + 8), (12, hz_ + 12), (18, hz_ + 4), (16, hz_ - 8), (10, hz_ - 20), (4, -L + 4), (0, -L), (-3, hz_ - 14),
-                (-3, hz_ - 2)], 3.0, DARK_STEEL, inset=0.4)
-    m += blade([(15, hz_ + 4), (13.6, hz_ - 8), (9, hz_ - 19), (12, hz_ - 8), (16.4, hz_ + 4)], 3.1, CRIMSON, inset=0.1)
+                (-3, hz_ - 2)], 3.0, POLISHED, inset=0.4)
+    m += blade([(4, hz_ + 7), (11, hz_ + 10), (15, hz_ + 3), (13, hz_ - 7), (8, hz_ - 16), (4, hz_ - 8)], 3.5, CRIMSON, inset=0.2)
     for k in range(5):
         z = hz_ + 8 - k * 6
-        m += cone((-2.5, 0, z), (-8.5, 0, z - 2), 1.3, 3, DARK_STEEL)
+        m += cone((-2.5, 0, z), (-8.5, 0, z - 2), 1.3, 3, POLISHED)
     return m
 
 
@@ -936,17 +1009,40 @@ def crooked_branch():
     return m
 
 
+AMBER = "#ffb02e"
+BONE_WHITE = "#f6f0dc"
+BERRY = "#d02438"
+WARDEN_WOOD = "#3a2a26"
+WARDEN_WOOD_LIGHT = "#54403a"
+
+
+def _berries(points, r=2.0):
+    m = Mesh()
+    for p in points:
+        m += sphere(p, r, 5, 2, BERRY)
+    return m
+
+
 def thornwarden_cudgel():
-    """A stone-grey root club crowned with antlers, thorns along its head."""
-    m = swap(thornroot_cudgel(), {BARK: ELDER_BARK, BONE: THORN, MOSS: "#54565c", LEAF: "#7a7c80"})
+    """Dark root wood crowned with antlers: pale bone thorns, red berries and an amber sap core glowing in its head."""
+    m = shaft(1, -26, 2.8, WARDEN_WOOD, r1=3.6)
+    head = column([(-20, 4.4, 3.8), (-34, 8.0, 7.0), (-50, 11.5, 9.5), (-60, 9.5, 8.0), (-64, 3.0, 3.0)], 7, WARDEN_WOOD)
+    m += head.jitter(1.0, 21)
+    m += tube([(-3, 6.4, -30), (4, 8.6, -38), (-4, 9.6, -46), (4, 9.2, -54), (-2, 6.8, -60)], [1.3] * 5, 4, WARDEN_WOOD_LIGHT)
+    # amber sap core in the head
+    m += sphere((0, 8.6, -45), (4.4, 3.0, 6.0), 6, 3, AMBER, glow=True)
+    m += tube([(0, 9.0, -50), (0.5, 9.2, -56), (0, 8.0, -62)], [1.8, 1.4, 0], 4, AMBER, glow=True)
     for k in range(8):
-        a = k * 2.0 + 1.0
-        z = -32 - k * 3.6
-        m += cone((math.cos(a) * 7, math.sin(a) * 6, z), (math.cos(a) * 12, math.sin(a) * 9, z + 1), 1.2, 3, THORN)
+        a = k * 2.2 + 0.4
+        z = -30 - k * 3.8
+        r = 7.5 + k * 0.3
+        m += cone((math.cos(a) * r * 0.8, math.sin(a) * r * 0.6, z), (math.cos(a) * (r + 7.5), math.sin(a) * (r + 6), z - 2),
+                  2.0, 3, BONE_WHITE)
     for side in (-1, 1):
         m += tube([(side * 3, 0, -60), (side * 9, 0, -64), (side * 14, 0, -62), (side * 17, 0, -56)],
-                  [1.8, 1.5, 1.2, 0.4], 4, THORN)
-        m += cone((side * 12, 0, -64), (side * 14, 0, -70), 1.1, 3, THORN)
+                  [2.2, 1.9, 1.4, 0.4], 4, BONE_WHITE)
+        m += cone((side * 12, 0, -64), (side * 14, 0, -71), 1.4, 3, BONE_WHITE)
+    m += _berries([(-7, 5.5, -26), (-9.5, 4.0, -28), (7.5, 5, -27), (-5, 6.5, -24)], 2.1)
     return m
 
 
@@ -976,15 +1072,21 @@ def sharpened_branch():
 
 
 def thornwarden_spear():
-    """A thorn-studded spear whose head is forked like antlers."""
+    """A dark thorn spear: bone-white thorns, red berries and an amber sap core in a forked antler head."""
     L = 108
-    m = swap(elderthorn_spear(), {MOSS: "#54565c", LEAF: THORN, BARK: ELDER_BARK})
-    for z in (-12, -36, -62):
-        m += cone((-2.0, 0.6, z), (-6.0, 1.0, z - 3), 1.2, 3, THORN)
+    m = shaft(1, -L + 24, 2.5, WARDEN_WOOD).jitter(0.3, 5)
+    m += tube([(0, 0, -4), (3.0, 1.0, -20), (-2.8, 1.2, -38), (3.0, 0.8, -56), (-2.6, 1.2, -72), (2.0, 1.0, -84)],
+              [1.3] * 6, 4, WARDEN_WOOD_LIGHT)
+    for z, sg in ((-14, -1), (-34, 1), (-54, -1), (-74, 1)):
+        m += cone((sg * 2.4, 0.6, z), (sg * 9.5, 1.0, z - 3), 2.0, 3, BONE_WHITE)
+    m += _berries([(3.4, 2.4, -22), (5.4, 1.6, -25), (-3.4, 2.4, -44), (-5.4, 1.6, -47), (3.4, 2.4, -64)], 2.0)
     for side in (-1, 1):
         m += tube([(side * 2, 0, -L + 34), (side * 8, 0, -L + 26), (side * 11, 0, -L + 14), (side * 9, 0, -L + 5)],
-                  [1.8, 1.6, 1.3, 0.4], 4, THORN)
-        m += cone((side * 9.5, 0, -L + 24), (side * 13, 0, -L + 28), 1.0, 3, THORN)
+                  [2.2, 1.9, 1.5, 0.4], 4, BONE_WHITE)
+        m += cone((side * 9.5, 0, -L + 24), (side * 14, 0, -L + 29), 1.5, 3, BONE_WHITE)
+    m += blade([(0, -L + 26), (5.0, -L + 16), (1.5, -L + 9), (4.0, -L + 6), (0, -L), (-4.0, -L + 7), (-1.5, -L + 10),
+                (-5.0, -L + 16)], 3.0, BONE_WHITE)
+    m += blade([(0, -L + 22), (1.6, -L + 16), (0, -L + 8), (-1.6, -L + 16)], 3.6, AMBER, inset=0.0, glow=True)
     return m
 
 
@@ -992,7 +1094,7 @@ def world_tree_spear():
     """A glowing sap-green leaf blade over a ring of blossoms, roots curling
     down the shaft."""
     L = 108
-    m = swap(elderthorn_spear(), {BARK: ELDER_BARK, LEAF: BLOSSOM, BONE: None, MOSS: "#3e6028"})
+    m = swap(elderthorn_spear(), {LIVING: ELDER_BARK, LEAF_BRIGHT: BLOSSOM, LEAF_LIGHT: BLOSSOM, THORN_PALE: None, BONE: None, MOSS: "#3e6028"})
     m += lit(blade([(0, -L + 34), (8, -L + 22), (7.5, -L + 10), (0, -L), (-7.5, -L + 10), (-8, -L + 22)], 3.0, SAP, inset=0.4))
     m += lit(blade([(-0.8, -L + 32), (0.8, -L + 32), (0.6, -L + 6), (-0.6, -L + 6)], 3.4, "#e8ffc0", inset=0.1))
     for k in range(6):
