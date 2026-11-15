@@ -95,6 +95,8 @@ The game has **one element** ([damage-types.md](soft-classes/damage-types.md)); 
 - **Neutral** Skills (no type yet) use Blunt's colors. The Neutral body Skills' ki (palms, ki balls, beams, auras) has a look of its own, **Ki** (#3ec9a7 / #e6fff8, a jade green), an art-only entry in `element_colors`: not an element of the sim.
 
 ## Skill effects
+**The picture is where the blow lands (2026-11-15, Ricardo: "The hitboxes of the skills and their animations have nothing to do with each other").** The hit (the sim's box, area or projectile) is the design; every effect is placed and sized by it, never by a constant or by the rung alone: an area round the caster is drawn round the caster at its radius, a shot's picture flies where the projectile flies and ends where it ends, a prey the Skill cannot reach is never flown to, and a Super's gather and release rings stay inside its area or within 56 px of the caster. A Super stays big by height, brightness, density and the sky. `HitShape` (`scripts/game/hit_shape.gd`) reads the hit for the view, a stage run carries it (`run.hit`, helpers in `stages/stage_base.gd`), and the measured audit `tools/hit_look.sh` (skill `hit-look-audit`, rows in `data/hit_look_audit.json`, `tests/test_hit_look.gd`) keeps it so.
+
 Every Skill has a **look** of its own, as data in the `EffectLooks` resource ([art/style/effects.tres](../../art/style/effects.tres), class in `scripts/game/effect_looks.gd`): its **element** (the colors above) and the **shape** of its projectile, ground strike or area. The arena view draws the shapes; the sim never reads this file.
 
 | Kind | Shapes |

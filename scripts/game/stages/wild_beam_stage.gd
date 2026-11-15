@@ -15,13 +15,18 @@ const STREAKS := 10
 const STREAK_FROM := 120.0
 ## The beam's width (px), rings running down it (spacing px, speed px a tick).
 const BEAM_W := 54.0
+## Widths follow the hit: at most this many px per px of its half width (the beam, a cloud ring, the funnel's top).
+const BEAM_PER_HALF := 1.4
+const HEAVEN_PER_HALF := 1.3
+const FUNNEL_PER_HALF := 1.1
+const SUN_PER_HALF := 0.55
 const BEAM_RING_GAP := 70.0
 const BEAM_RING_SPEED := 9.0
 ## The sun: height over the feet, radius, rays, how far it leans behind.
 const SUN_HEIGHT := 190.0
-const SUN_R := 62.0
+const SUN_R := 40.0
 const SUN_RAYS := 12
-const SUN_LEAN := -50.0
+const SUN_LEAN := 0.0
 ## The gale's heavens: rings of cloud, the lowest ring's height, the step, radius; the funnel's height and
 ## its rings, the cloud's puffs.
 const HEAVENS := 9
@@ -50,7 +55,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	var a: ActionData = run.action
 	if m == &"sun":
 		var sun_feet := feet + Vector2(SUN_LEAN, 0)
-		wash(sun_feet, 120.0 * g, Color(colors[0], 0.22 * al * ease_out(startup_share(run))))
+		wash(sun_feet, minf(120.0 * g, hit_half(run, 120.0 * g) * 2.0), Color(colors[0], 0.22 * al * ease_out(startup_share(run))))
 	if m != &"gale" and int(run.at) < a.startup + 2:
 		# The light pool under the ball in the hands.
 		var under := _hand(run, feet) + Vector2(0, chest(Vector2.ZERO).y * -1.0)
@@ -67,8 +72,9 @@ func _beam_floor(run: Dictionary, al: float) -> void:
 	for p in run_projectiles(run):
 		var to := to_screen(p.pos)
 		if mode(run) == &"gale":
-			shadow(to, FUNNEL_TOP * 0.45 * g, al)
-			wash(to, FUNNEL_TOP * g, Color(colors[0], 0.2 * al))
+			var floor_w := minf(FUNNEL_TOP * g, hit_half(run, FUNNEL_TOP * g) * FUNNEL_PER_HALF)
+			shadow(to, floor_w * 0.45, al)
+			wash(to, floor_w, Color(colors[0], 0.2 * al))
 			continue
 		band_line(from, to, Color(style().ink, 0.3 * al), BEAM_W * 0.7 * g, 0.0, 0.0)
 		band_line(from, to, Color(colors[0], 0.25 * al), BEAM_W * 0.25 * g, 0.0, 0.0)
@@ -117,7 +123,7 @@ func _beam(run: Dictionary, from: Vector2, head: Vector2, al: float, g: float) -
 	if from.distance_to(head) < 4.0:
 		return
 	var along := (head - from).normalized()
-	var w := BEAM_W * g * (0.85 + 0.15 * sin(tick() * 0.9))
+	var w := minf(BEAM_W * g, hit_half(run, BEAM_W * g) * BEAM_PER_HALF) * (0.85 + 0.15 * sin(tick() * 0.9))
 	if mode(run) == &"sun":
 		w *= 0.75
 	# A beam is a round volume: a prism along its length (lit and shaded facets), a hot core, rings round it.
@@ -143,7 +149,7 @@ func _sun(run: Dictionary, feet: Vector2, al: float, g: float, gather: float) ->
 	var past := int(run.at) - a.startup - a.active if int(run.ended) < 0 else a.recovery + since_end(run)
 	al *= 1.0 - clampf(float(past) / 30.0, 0.0, 1.0)
 	c.y += maxf(0.0, past) * 1.5
-	var r := SUN_R * g * gather
+	var r := minf(SUN_R * g, hit_half(run, SUN_R * g) * SUN_PER_HALF) * gather
 	if r < 1.0:
 		return
 	for near in [false, true]:
@@ -172,7 +178,7 @@ func _heavens(run: Dictionary, feet: Vector2, al: float, g: float, gather: float
 	var shown := int(ceil(gather * HEAVENS))
 	for k in shown:
 		var h := (HEAVEN_FROM + HEAVEN_STEP * k) * g
-		var r := HEAVEN_R * g * (1.0 - 0.085 * k)
+		var r := minf(HEAVEN_R * g, hit_half(run, HEAVEN_R * g) * HEAVEN_PER_HALF) * (1.0 - 0.085 * k)
 		var c := feet - Vector2(0, h)
 		var turn := tick() * 0.05 * (1.0 if k % 2 == 0 else -1.0)
 		solid_loop(c, r, r * ArenaView.Y_SCALE * 0.5, 0.0, 7.0, Color(colors[0], 0.9), al)
@@ -183,26 +189,27 @@ func _heavens(run: Dictionary, feet: Vector2, al: float, g: float, gather: float
 func _funnel(run: Dictionary, foot: Vector2, al: float, g: float) -> void:
 	var colors: Array = run.colors
 	var prof := []
+	var top_w := minf(FUNNEL_TOP * g, hit_half(run, FUNNEL_TOP * g) * FUNNEL_PER_HALF) / g
 	for k in FUNNEL_RINGS:
 		var u := float(k) / (FUNNEL_RINGS - 1)
-		prof.append(Vector2(lerpf(18.0, FUNNEL_TOP, u * u) * g, FUNNEL_H * g * u))
+		prof.append(Vector2(lerpf(18.0, top_w, u * u) * g, FUNNEL_H * g * u))
 	var lean := Vector2(sin(tick() * 0.15 + 1.5) * 14.0 / maxf(FUNNEL_H * g, 1.0), 0.0)
 	solid_lathe(foot, prof, Color(colors[0], FUNNEL_SKIN), al, lean, 0.0, false, true)
 	for k in FUNNEL_RINGS:
 		var u2 := float(k) / (FUNNEL_RINGS - 1)
 		var sway := sin(tick() * 0.15 + u2 * 3.0) * 14.0 * u2
 		var turn := tick() * 0.4 + u2 * 2.0
-		solid_loop(foot + Vector2(sway, -FUNNEL_H * g * u2), lerpf(18.0, FUNNEL_TOP, u2 * u2) * g * 1.06,
-			lerpf(18.0, FUNNEL_TOP, u2 * u2) * g * ArenaView.Y_SCALE * 0.5, turn * 0.2, 3.0, Color(colors[1], 0.7), al, RING_PART_NEAR)
+		solid_loop(foot + Vector2(sway, -FUNNEL_H * g * u2), lerpf(18.0, top_w, u2 * u2) * g * 1.06,
+			lerpf(18.0, top_w, u2 * u2) * g * ArenaView.Y_SCALE * 0.5, turn * 0.2, 3.0, Color(colors[1], 0.7), al, RING_PART_NEAR)
 	var top := foot + Vector2(sin(tick() * 0.15 + 3.0) * 14.0, -FUNNEL_H * g)
-	drop_shadow(Vector2(top.x, foot.y), FUNNEL_H * g, FUNNEL_TOP * g * 1.4, al * 0.7)
-	v.draw_colored_polygon(ellipse_pts(top + Vector2(0, 4.0), FUNNEL_TOP * g * 1.25, 14), Color(style().ink, 0.4 * al))
+	drop_shadow(Vector2(top.x, foot.y), FUNNEL_H * g, top_w * g * 1.4, al * 0.7)
+	v.draw_colored_polygon(ellipse_pts(top + Vector2(0, 4.0), top_w * g * 1.25, 14), Color(style().ink, 0.4 * al))
 	for near in [false, true]:
 		for n in count(CLOUD_PUFFS):
 			var ang := TAU * n / CLOUD_PUFFS
 			if (sin(ang) >= 0.0) != near:
 				continue
-			var pc := top + Vector2(cos(ang) * FUNNEL_TOP * g * 1.1, sin(ang) * FUNNEL_TOP * g * 0.3)
+			var pc := top + Vector2(cos(ang) * top_w * g * 1.1, sin(ang) * top_w * g * 0.3)
 			solid_ball(pc, 14.0 * g, style().stone_light.lerp(colors[0], 0.3).lightened(0.3), 0.9 * al)
 
 

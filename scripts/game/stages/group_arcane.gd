@@ -240,6 +240,7 @@ const VARIANTS := {
 	&"familiar_tome": {"motif": &"tome", "size": 10.0, "lift": 20.0},
 	&"blink": {"kind": &"blink"},
 	&"blink_nova": {"kind": &"nova"},
+	&"blink_nova_nova": {"kind": &"nova"},
 	&"flame_stride": {"kind": &"flame", "pieces": 7},
 	&"thorn_carpet": {"kind": &"thorn", "pieces": 8},
 	&"umbral_step": {"kind": &"umbral"},

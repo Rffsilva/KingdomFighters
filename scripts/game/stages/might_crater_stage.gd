@@ -16,7 +16,9 @@ const AFTER_TICKS := 140
 const FIST := 130.0
 const FIST_FROM := 150.0
 ## The fists land on the target: this far ahead (share of the reach), side by side (px) and set back (px) so they stay above the health bars.
-const WRATH_FWD := 1.0
+const WRATH_FWD := 0.45
+## A fist's footprint (dent, landing ring, dust) is at most this share of the hit's radius, so it stays inside the hit.
+const FOOT_SHARE := 0.5
 const WRATH_SIDE := 48.0
 const WRATH_SETBACK := 70.0
 ## Chevrons dragging in.
@@ -83,13 +85,13 @@ func draw_air(run: Dictionary, al: float) -> void:
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
-	var feet := to_screen(run.pos)
-	var reach := maxf(float(run.reach), 90.0)
+	var feet := hit_center(run)
+	var reach := hit_radius(run, 90.0)
 	var colors: Array = run.colors
 	match run.v:
 		&"fists":
 			for sgn in [-1.0, 1.0]:
-				_dent(_fist_foot(run, feet, sgn), FIST * 0.6, colors, al)
+				_dent(_fist_foot(run, feet, sgn), _foot_size(run) * 0.6, colors, al)
 		&"ripples":
 			for k in WAVES:
 				ring(feet, reach * (0.5 + 0.25 * k), [style().ink, style().grace_pale], al * 0.5, 3.0)
@@ -106,13 +108,18 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 
 ## Where a fist lands: left and right of the caster on screen, whatever it faces, so both read apart.
 func _fist_foot(run: Dictionary, feet: Vector2, sgn: float) -> Vector2:
-	var reach := maxf(float(run.reach), 90.0)
+	var reach := hit_radius(run, 90.0)
 	return ground(feet, flat_dir(run) * reach * WRATH_FWD) + Vector2(sgn * WRATH_SIDE, -WRATH_SETBACK)
+
+
+func _foot_size(run: Dictionary) -> float:
+	return minf(FIST, hit_radius(run, 90.0) * FOOT_SHARE)
 
 
 func _fists_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 	var a: ActionData = run.action
-	var reach := maxf(float(run.reach), 90.0)
+	var reach := hit_radius(run, 90.0)
+	var fs := _foot_size(run)
 	var colors: Array = run.colors
 	var u := startup_share(run)
 	wash(feet, reach, Color(colors[0], 0.16 * al))
@@ -122,12 +129,12 @@ func _fists_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 		var hit := clampf(float(since_active(run)) / 14.0, 0.0, 1.0)
 		for sgn in [-1.0, 1.0]:
 			var foot := _fist_foot(run, feet, sgn)
-			_dent(foot, FIST * 0.6, colors, al)
-			ring(foot, FIST * (0.5 + 0.9 * ease_out(hit)), colors, al * (1.0 - hit), 6.0)
-			dust(foot, FIST * 0.9, hit, al, int(sgn) + 3, 6)
+			_dent(foot, fs * 0.6, colors, al)
+			ring(foot, fs * (0.5 + 0.9 * ease_out(hit)), colors, al * (1.0 - hit), 6.0)
+			dust(foot, fs * 0.9, hit, al, int(sgn) + 3, 6)
 	elif u > 0.0:
 		for sgn in [-1.0, 1.0]:
-			ring(_fist_foot(run, feet, sgn), FIST * 0.5 * (1.4 - 0.4 * u), colors, al * u, 3.0)
+			ring(_fist_foot(run, feet, sgn), fs * 0.5 * (1.4 - 0.4 * u), colors, al * u, 3.0)
 
 
 ## Two fists falling out of the sky onto either side of the caster.
@@ -223,7 +230,8 @@ func _ripples(run: Dictionary, feet: Vector2, al: float) -> void:
 func _pit_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 	var a: ActionData = run.action
 	var colors: Array = run.colors
-	var reach := maxf(float(run.reach), 80.0)
+	var reach := hit_radius(run, 80.0)
+	feet = hit_center(run)
 	if part(run) == 0:
 		var origin := to_screen(run.origin)
 		var land := ground(origin, flat_dir(run) * float(a.move_distance))
@@ -242,7 +250,7 @@ func _pit_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 		return
 	# The Aftershock (the landing's burst keeps going: the leap's active frames are already counted).
 	_pit_burst(run, feet, reach, al, run_tick(run) - int(run.part_start) + 4)
-	_pit(feet, maxf(float(run.reach), 80.0) * 0.4, colors, al, int(run.seed))
+	_pit(feet, reach * 0.4, colors, al, int(run.seed))
 	reach_ring(feet, run, al)
 	_shock_slabs(run, feet, al, true)
 
@@ -297,7 +305,8 @@ func _shock_slabs(run: Dictionary, feet: Vector2, al: float, back: bool) -> void
 	var since := since_active(run)
 	if since < -3:
 		return
-	var reach := maxf(float(run.reach), 80.0)
+	var reach := hit_radius(run, 80.0)
+	feet = hit_center(run)
 	var u := clampf(float(since + 3) / SHOCK_TICKS, 0.0, 1.0)
 	if back:
 		ring(feet, reach * ease_out(u), run.colors, al * (1.0 - u), 7.0)
@@ -314,21 +323,22 @@ func _shock_slabs(run: Dictionary, feet: Vector2, al: float, back: bool) -> void
 
 func _peak_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 	var a: ActionData = run.action
-	var reach := maxf(float(run.reach), 80.0)
+	var reach := hit_radius(run, 80.0)
 	var colors: Array = run.colors
 	if int(run.at) < a.startup:
 		var origin := to_screen(run.origin)
 		if origin.distance_to(feet) > 6.0:
 			band_line(origin, feet, Color(style().ink.lerp(colors[0], 0.3), 0.6 * al), 14.0, 3.0, 0.4)
-		ring(feet, reach * (1.4 - 0.4 * startup_share(run)), colors, al * startup_share(run), 3.0)
+		ring(hit_center(run), reach * (1.2 - 0.2 * startup_share(run)), colors, al * startup_share(run), 3.0)
 		return
+	feet = hit_center(run)
 	var since := since_active(run)
 	var u := clampf(float(since) / 18.0, 0.0, 1.0)
-	wash(feet, reach * 1.3, Color(colors[0], 0.2 * al * (1.0 - u)))
-	ring(feet, reach * (0.8 + 0.8 * ease_out(u)), colors, al * (1.0 - u), 7.0)
+	wash(feet, reach * 1.1, Color(colors[0], 0.2 * al * (1.0 - u)))
+	ring(feet, reach * (0.6 + 0.5 * ease_out(u)), colors, al * (1.0 - u), 7.0)
 	for k in 6:
 		var d := Vector2.from_angle(TAU * (k + noise(int(run.seed), k)) / 6.0)
-		crack(feet, d * reach * 0.2, d, reach * 1.2, 5.0, colors, al, k + int(run.seed), ease_out(u * 2.0))
+		crack(feet, d * reach * 0.2, d, reach * 0.8, 5.0, colors, al, k + int(run.seed), ease_out(u * 2.0))
 
 
 ## The peak: spires burst up round the caster, stand, then shatter into shards flying out.
@@ -339,7 +349,8 @@ func _peak(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 	var since := since_active(run)
 	var rise := ease_out(clampf(float(since + 1) / 4.0, 0.0, 1.0))
 	var sz := size_of(run)
-	var reach := maxf(float(run.reach), 80.0)
+	var reach := hit_radius(run, 80.0)
+	feet = hit_center(run)
 	if since < PEAK_STAND:
 		for k in PEAK_SPIRES:
 			var mid := k == 0

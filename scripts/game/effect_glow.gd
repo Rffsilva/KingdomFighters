@@ -15,6 +15,8 @@ const PROJECTILE_CORE := 0.55
 const PROJECTILE_CORE_REACH := 3.2
 const PROJECTILE_POOL := 0.28
 const PROJECTILE_POOL_REACH := 5.0
+## A shot's glow reaches at most this many px past its own radius (a body radius and a little), so a big shot's glow stays about where it hits (hit-look audit).
+const PROJECTILE_GLOW_PAD := 36.0
 const PHYSICAL_SHARE := 0.25
 const IMPACT_FLASH := 0.9
 const IMPACT_REACH := 46.0
@@ -104,8 +106,8 @@ func _draw() -> void:
 			_blob(ground, r * 1.5, colors[0], ZONE_POOL * fade * share, true)
 			continue
 		var c := ground - Vector2(0, shoulder) if not data.familiar else ground - Vector2(0, shoulder * 1.2)
-		_blob(c, maxf(r, 6.0) * PROJECTILE_CORE_REACH, colors[1], PROJECTILE_CORE * share)
-		_blob(ground, maxf(r, 6.0) * PROJECTILE_POOL_REACH, colors[0], PROJECTILE_POOL * share, true)
+		_blob(c, minf(maxf(r, 6.0) * PROJECTILE_CORE_REACH, r + PROJECTILE_GLOW_PAD), colors[1], PROJECTILE_CORE * share)
+		_blob(ground, minf(maxf(r, 6.0) * PROJECTILE_POOL_REACH, r + PROJECTILE_GLOW_PAD), colors[0], PROJECTILE_POOL * share, true)
 	for f in sim.fighters:
 		if f.status != FighterState.Status.ACTION or f.action.area_radius <= 0:
 			continue

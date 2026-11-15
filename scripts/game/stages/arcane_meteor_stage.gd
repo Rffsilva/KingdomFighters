@@ -25,8 +25,10 @@ const CRACK_FLAT := 0.3
 const CRATER_DEPTH := 20.0
 ## The landing: shock ring ticks and size (times the zone), shards.
 const SHOCK_TICKS := 18
-const SHOCK_REACH := 1.8
+const SHOCK_REACH := 1.25
 const SHARDS := 8
+## The shards fly out to this many times the crater's radius.
+const SHARD_REACH := 1.25
 
 
 func after_ticks() -> int:
@@ -42,7 +44,7 @@ func _scale(run: Dictionary) -> float:
 
 
 func _r(run: Dictionary) -> float:
-	return zone_radius(run, 60.0)
+	return hit_radius(run, zone_radius(run, 60.0))
 
 
 ## Ticks from the run's action start the rock lands (its first active frame).
@@ -86,7 +88,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	var s := _scale(run)
 	var fall := mini(FALL_TICKS + (8 if _grand(run) else 0), land)
-	var top := c + Vector2(FALL_BACK * s, -FALL_HEIGHT)
+	# The rock leans in from the caster's side, so it never swings out past where the hit reaches.
+	var top := c + Vector2(-signf(screen_dir(int(run.facing)).x) * FALL_BACK * s, -FALL_HEIGHT)
 	if _grand(run) and at < land + 6:
 		# The sky splits over the spot: a jagged crack that opens through the startup.
 		var open := ease_out(clampf(float(at + 1) / float(maxi(land - fall, 1) + 4), 0.0, 1.0)) * (1.0 if at < land else 1.0 - float(at - land) / 6.0)
@@ -109,10 +112,10 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var after := at - land
 	if after >= 0 and after < SHOCK_TICKS:
 		var u := float(after) / SHOCK_TICKS
-		ring(c, _r(run) * SHOCK_REACH * s * ease_out(u), colors, al * (1.0 - u), 12.0)
-		shards(c, _r(run) * 0.8, colors, u, al * (1.0 - u * 0.5), SHARDS, 2.2 * s, 60.0 * s, 0.35)
+		ring(c, _r(run) * SHOCK_REACH * ease_out(u), colors, al * (1.0 - u), 12.0)
+		shards(c, _r(run) * 0.8, colors, u, al * (1.0 - u * 0.5), SHARDS, SHARD_REACH, 60.0 * s, 0.35)
 		if after == 0:
-			light(c, _r(run) * 3.0 * s, colors[0])
+			light(c, _r(run) * 3.0, colors[0])
 
 
 ## A falling rock: a tapered burning tail behind, an inked faceted stone with a molten crack.

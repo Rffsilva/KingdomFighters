@@ -67,7 +67,8 @@ func track_spot(run: Dictionary, f: FighterState) -> Vector2:
 	elif f != null and not ended(run) and f.action != null and f.action.projectile != null \
 			and int(run.at) < f.action.startup:
 		run.spot = _guess_spot(v.sim, f, f.action)
-	return to_screen(run.spot)
+	# A guess at the target is pulled into the hit; once the projectile is out its own spot stands.
+	return to_screen(run.spot) if not live.is_empty() else hit_spot(run, run.spot)
 
 
 ## Remembers each projectile of the run as it appears (`marks`: key -> {pos, born, id}) so a stage can keep
@@ -157,11 +158,11 @@ func note_flights(run: Dictionary) -> Array:
 		var me := int(run.get("me", -1))
 		var d := screen_dir(int(run.facing))
 		var foot := feet_of(run)
-		var end := foot + d * FLIGHT_REACH
+		var end := foot + d * minf(FLIGHT_REACH, hit_far(run, FLIGHT_REACH))
 		if me >= 0 and me < v.sim.fighters.size():
 			var j := prey(v.sim, me, v.sim.fighters[me], FLIGHT_SEEK)
 			if j >= 0:
-				end = to_screen(v.sim.fighters[j].pos)
+				end = hit_spot(run, v.sim.fighters[j].pos)
 		fl["synth"] = {"born": int(run.start) + peak_tick(run), "from": foot + d * 14.0, "dir": (end - foot).normalized() if end.distance_to(foot) > 1.0 else d, "end": end}
 	return fl.values()
 
@@ -666,8 +667,8 @@ const PERCH_HOVER := 62.0
 const PERCH_RING := 0.62
 const PERCH_SHAFT := 0.1
 const PERCH_GLOW := 0.8
-func perch(c: Vector2, side: float, size: float, colors: Array, al: float, hover := PERCH_HOVER) -> Vector2:
-	var foot := c + Vector2(side * PERCH_SIDE, 6.0)
+func perch(c: Vector2, side: float, size: float, colors: Array, al: float, hover := PERCH_HOVER, side_px := PERCH_SIDE) -> Vector2:
+	var foot := c + Vector2(side * side_px, 6.0)
 	var at := foot - Vector2(0, hover + size * 0.5)
 	light_pool(foot, size * 1.1, colors[0], al * 0.9)
 	floor_oval(foot, size * PERCH_RING, colors, al * 0.85)

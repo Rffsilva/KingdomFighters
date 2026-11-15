@@ -19,8 +19,8 @@ const CHEST := 34.0
 const CONE := 0.7
 ## Whip: lash life and length (share of reach), the final lash's extra length.
 const LASH_TICKS := 14
-const LASH_SHARE := 1.4
-const FINAL_EXTRA := 1.9
+const LASH_SHARE := 1.0
+const FINAL_EXTRA := 1.0
 ## Zealot: star life and size; the finisher's star.
 const STAR_TICKS := 14
 const STAR_SIZE := 70.0
@@ -31,15 +31,19 @@ const SWORD_HANG := 220.0
 const SWORD_HOLD := 50
 ## Crusade: banner size and pole height; fires on the trail; the smite cross.
 const POLE := 150.0
-const BANNER_W := 96.0
+const BANNER_W := 56.0
 const BANNER_H := 62.0
 const TRAIL_FIRES := 8
 const SMITE_CROSS := 130.0
 const SMITE_TICKS := 24
 ## A lash's width, the banner cloth's thickness, the cross's spin per tick.
 const LASH_WIDTH := 30.0
+const LASH_SWAY := 0.12
 ## The aura round the caster for the whole move: flames (zealot) or a gold halo (whip), their size and count.
 const AURA_R := 82.0
+const AURA_MIN := 30.0
+## A blow's far end is this much short of the hit's (the target's body).
+const BODY_INSET := 20.0
 const AURA_FLAMES := 7
 const AURA_FLAME_H := 56.0
 const AURA_LIGHT := 1.0
@@ -47,7 +51,7 @@ const WHIP_POOL := 78.0
 const AURA_HALO := 52.0
 ## The flail's head at a lash's tip, and the flash it throws.
 const FLAIL_HEAD := 17.0
-const FLAIL_FLASH := 56.0
+const FLAIL_FLASH := 44.0
 const LASH_THICK := 11.0
 ## Floor plate under a landed blow (px), the flames of a trail, the zealot trail count.
 const PLATE_R := 70.0
@@ -83,9 +87,15 @@ func _is_finisher(run: Dictionary) -> bool:
 
 
 ## Reach of the run's current action in px (its data, at least a body's width).
+## How far the blow reaches: the hit's own length, so a lash or a star ends where it lands.
 func _reach(run: Dictionary) -> float:
 	var a: ActionData = run.action
-	return maxf(float(a.reach), 40.0) + 30.0
+	return maxf(hit_far(run, float(a.reach) + 30.0) - BODY_INSET, 40.0)
+
+
+## The aura round the caster: the Skill's radius, but never past what it hits plus a little, and at least AURA_MIN.
+func _aura_r(run: Dictionary) -> float:
+	return minf(AURA_R, maxf(AURA_MIN, hit_half(run, AURA_R) - 20.0))
 
 
 func ghost(_f: FighterState, colors: Array) -> Dictionary:
@@ -222,28 +232,33 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 				var t := tick() - int(run.hit_tick)
 				if t < SMITE_TICKS and is_front(run, hit) == front:
 					var u := float(t) / SMITE_TICKS
-					column(hit, SMITE_CROSS * 1.6, 30.0, colors, al * (1.0 - u))
-					cross(hit - Vector2(0, SMITE_CROSS * 0.8), SMITE_CROSS * (0.8 + 0.2 * u), colors, al * (1.0 - u), tick() * CROSS_TURN)
+					column(hit, SMITE_CROSS * 1.6, minf(30.0, _smite(run)), colors, al * (1.0 - u))
+					cross(hit - Vector2(0, SMITE_CROSS * 0.8), minf(SMITE_CROSS, _smite(run) * 2.0) * (0.8 + 0.2 * u), colors, al * (1.0 - u), tick() * CROSS_TURN)
 
 
 ## What the caster wears while the blows fall: a ring of flames round the feet (the zealot), or a gold halo wheeling
 ## round the body with a light pool (the whip), the far half behind the body and the near half in front.
+## Half the width a smite's cross may have: the hit's half width plus a margin.
+func _smite(run: Dictionary) -> float:
+	return hit_half(run, SMITE_CROSS) + 20.0
+
+
 func _aura(run: Dictionary, feet: Vector2, colors: Array, al: float, front: bool) -> void:
 	if _form(run) == &"zealot":
 		if not front:
-			light_pool(feet, AURA_R * 1.2, colors[0], al * 0.9)
+			light_pool(feet, _aura_r(run) * 1.2, colors[0], al * 0.9)
 		for k in AURA_FLAMES:
 			var ang := TAU * k / AURA_FLAMES + tick() * 0.05
-			var foot := feet + Vector2(cos(ang) * AURA_R, sin(ang) * AURA_R * ArenaView.Y_SCALE)
+			var foot := feet + Vector2(cos(ang) * _aura_r(run), sin(ang) * _aura_r(run) * ArenaView.Y_SCALE)
 			if (sin(ang) >= 0.0) != front:
 				continue
 			tongue(foot, AURA_FLAME_H * (0.8 + 0.4 * noise(k, 9)), 34.0, colors, al, k + 60)
 	else:
 		if not front:
 			# A modest lit pool with a bright rim, not a disc across the whole fight.
-			light_pool(feet, WHIP_POOL, colors[0], al * 0.45)
-			floor_ring(feet, WHIP_POOL * 0.85, colors, al * 0.8, 5.0)
-		halo(feet - Vector2(0, 30.0), AURA_HALO, colors, al, 0.45, 6.0, RING_PART_NEAR if front else RING_PART_FAR)
+			light_pool(feet, _aura_r(run) * 1.2, colors[0], al * 0.45)
+			floor_ring(feet, _aura_r(run),  colors, al * 0.8, 5.0)
+		halo(feet - Vector2(0, 30.0), minf(AURA_HALO, _aura_r(run) * 1.2), colors, al, 0.45, 6.0, RING_PART_NEAR if front else RING_PART_FAR)
 
 
 ## A lash: a curling whip line out along `dir` from `hand`, `length` long (curls one way or the other by k).
@@ -255,7 +270,7 @@ func _lash(hand: Vector2, dir: Vector2, length: float, k: int, colors: Array, al
 	var pts := PackedVector2Array()
 	for n in 10:
 		var t := n / 9.0
-		pts.append(hand + flat * length * t + side * sin(t * PI * 1.5) * length * 0.18)
+		pts.append(hand + flat * length * t + side * sin(t * PI * 1.5) * length * LASH_SWAY)
 	# A bold chain lash: a thick bright band with ink, links across it, a flail head at the tip with a flash.
 	var bright := Color(colors[0], 1.0).lightened(0.2)
 	v.draw_polyline(pts, Color(style().ink, 0.9 * al), LASH_THICK + 4.0)

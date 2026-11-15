@@ -13,9 +13,9 @@ const ARC := 52.0
 const THING_BOOST := 1.8
 const SHADOW_FROM := 0.6
 ## Overhead cock: height over the feet (px).
-const COCK_SIDE := -26.0
+const COCK_SIDE := -16.0
 const COCK_RAISE := 14.0
-const COCK_SIZE := 44.0
+const COCK_SIZE := 16.0
 ## The landing's size (share of the thing) and its pieces.
 const BURST_SHARE := 1.6
 const BURST_PIECES := 7
@@ -29,6 +29,16 @@ func after_ticks() -> int:
 func _kind(run: Dictionary) -> StringName:
 	var m := mode(run)
 	return m if m != &"" else &"rock"
+
+
+## The burst's size: its ring never spreads past the hit's radius plus a little.
+func _burst_size(run: Dictionary) -> float:
+	return minf(float(run.get("last_size", 20.0)) * BURST_SHARE, (hit_radius(run, 40.0) + SP_BURST_PAD) / SP_BURST_RING)
+
+
+## The largest the thing may be drawn where it struck: its emblem stays within the hit's radius.
+func _fit_size(run: Dictionary) -> float:
+	return (hit_radius(run, 40.0) + SP_SHOT_FIT) / SP_EMBLEM_EXTENT
 
 
 func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
@@ -48,8 +58,10 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		var rise := sin(PI * s.u)
 		drop_shadow(s.foot, SP_SHOT_LIFT + ARC * rise, s.size * (SHADOW_FROM + 0.4 * (1.0 - rise)) * 1.4, al * 0.9)
 	var hit := impact(run, SCUFF_TICKS)
-	if not hit.is_empty():
-		var size: float = float(run.get("last_size", 20.0)) * BURST_SHARE
+	if hit.is_empty():
+		landing_zone(run, al)
+	else:
+		var size := _burst_size(run)
 		var age: int = hit.age
 		burst(_kind(run), hit.foot, age, run.colors, size, al, &"ring")
 		if age > SP_IMPACT_TICKS and not reduced():
@@ -64,10 +76,11 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var turn := tick() * SPIN * (1.0 if int(run.seed) % 2 == 0 else -1.0)
 		if kind in [&"spear", &"shard", &"spray"]:
 			turn = s.dir.angle()
-		echoes(kind, c, s.dir, s.size * THING_BOOST, run.colors, al, turn, count(2), 16.0)
-		emblem(kind, c, s.size * THING_BOOST, run.colors, al, s.dir, turn, false)
+		var sz := minf(s.size * THING_BOOST, float(s.fit))
+		echoes(kind, c, s.dir, sz, run.colors, al, turn, count(2), 16.0, float(s.tail))
+		emblem(kind, c, sz, run.colors, al, s.dir, turn, false)
 	var hit := impact(run)
 	if not hit.is_empty():
-		var size: float = float(run.get("last_size", 20.0)) * BURST_SHARE
-		linger(kind, hit, float(run.get("last_size", 20.0)) * THING_BOOST, run.colors, al, run.get("last_dir", Vector2.RIGHT), tick() * SPIN)
+		var size := _burst_size(run)
+		linger(kind, hit, minf(float(run.get("last_size", 20.0)) * THING_BOOST, _fit_size(run)), run.colors, al, run.get("last_dir", Vector2.RIGHT), tick() * SPIN)
 		burst(kind, hit.foot, int(hit.age), run.colors, size, al, &"pieces", BURST_PIECES)

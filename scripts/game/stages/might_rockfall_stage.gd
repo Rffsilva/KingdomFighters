@@ -12,7 +12,9 @@ const PEAK_FRONT_Y := 0.16
 const PEAK_SNOW := 0.34
 const SLOPE_H := 190.0
 const SLOPE_W := 260.0
-const SLOPE_BACK := 60.0
+const SLOPE_BACK := 30.0
+## The massif is at most this many times the hit's half width wide (its height stays).
+const SLOPE_PER_HALF := 4.2
 ## Rocks spilling down the face in the wind-up.
 const SPILL := 6
 ## The boulders round the head: count, size, spread (flat px) and bounce height.
@@ -110,7 +112,7 @@ func _slope(run: Dictionary, feet: Vector2, al: float) -> void:
 	var dir := ahead(run)
 	var sx := -1.0 if dir.x < -0.05 else 1.0
 	var foot := ground(feet, -flat_dir(run) * SLOPE_BACK) - Vector2(0, 10.0)
-	var w := SLOPE_W * size_of(run)
+	var w := minf(SLOPE_W * size_of(run), hit_half(run, SLOPE_W) * SLOPE_PER_HALF)
 	var peak := foot + Vector2(-sx * w * 0.15, -h)
 	cast(foot, w * 0.3, h, al * rise * (1.0 - sink))
 	var rock_tone := st.stone_light.lerp(run.colors[0], 0.3).lightened(0.05)

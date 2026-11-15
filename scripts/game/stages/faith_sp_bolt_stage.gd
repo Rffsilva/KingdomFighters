@@ -44,6 +44,10 @@ const FIRE_RED := Color(0.78, 0.16, 0.06)
 const SCORCH := Color(0.2, 0.06, 0.03)
 ## The beam lasts this share of the blast.
 const BEAM_HOLD := 0.8
+## The picture is scaled so its blast reaches the hit's radius plus this (px) at most; never grown past 1.
+const FIT_MARGIN := 30.0
+const FIT_MIN := 0.3
+var _k := 1.0
 
 ## Per Special: form.
 const VARIANTS := {
@@ -85,7 +89,13 @@ func _live(run: Dictionary) -> Array:
 	return out
 
 
+func _set_fit(run: Dictionary) -> void:
+	var r := hit_radius(run, 0.0)
+	_k = 1.0 if r <= 0.0 else clampf((r + FIT_MARGIN) / BLAST_R, FIT_MIN, 1.0)
+
+
 func floor_layer(run: Dictionary, al: float) -> void:
+	_set_fit(run)
 	var form := _form(run)
 	var colors: Array = run.colors
 	for e in _live(run):
@@ -102,9 +112,9 @@ func floor_layer(run: Dictionary, al: float) -> void:
 			var k := float(s) / BLAST_TICKS
 			var fade := 1.0 - k
 			var end: Vector2 = f.end
-			floor_pit(end, BLAST_R * 0.55, BLAST_R * 0.55 * ArenaView.Y_SCALE, 4.0, Color(SCORCH if form == &"fireball" or form == &"saffron" or form == &"censer" else Color(colors[0]).darkened(0.55), 0.9), al * minf(1.0, fade * 2.0))
-			floor_wave(end, BLAST_R * ease_out(minf(1.0, k * 2.5)), 8.0, 5.0, Color(colors[0], 1.0), al * fade)
-			light_pool(end, BLAST_R * 1.3, Color(colors[1]), al * fade)
+			floor_pit(end, (BLAST_R * _k) * 0.55, (BLAST_R * _k) * 0.55 * ArenaView.Y_SCALE, 4.0, Color(SCORCH if form == &"fireball" or form == &"saffron" or form == &"censer" else Color(colors[0]).darkened(0.55), 0.9), al * minf(1.0, fade * 2.0))
+			floor_wave(end, (BLAST_R * _k) * ease_out(minf(1.0, k * 2.5)), 8.0, 5.0, Color(colors[0], 1.0), al * fade)
+			light_pool(end, (BLAST_R * _k) * 1.3, Color(colors[1]), al * fade)
 		if form == &"beam" and s < BLAST_TICKS * BEAM_HOLD:
 			var c: Vector2 = f.from
 			var a := 0.55 * al * (1.0 if s < 0 else 1.0 - float(s) / (BLAST_TICKS * BEAM_HOLD))
@@ -112,6 +122,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 
 
 func sky_layer(run: Dictionary, al: float) -> void:
+	_set_fit(run)
 	var colors: Array = run.colors
 	var form := _form(run)
 	var c := feet_of(run)
@@ -120,10 +131,10 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		if not ended(run) and since_peak(run) < 0:
 			var g := gather(run)
 			var hand := c + screen_dir(int(run.facing)) * 14.0 - Vector2(0, HAND_HEIGHT)
-			solid_ball(hand, GLINT_RADIUS * g, Color(colors[0], 1.0), al)
-			v._facet(hand, GLINT_RADIUS * g * 0.5, Color(colors[1], al))
+			solid_ball(hand, (GLINT_RADIUS * _k) * g, Color(colors[0], 1.0), al)
+			v._facet(hand, (GLINT_RADIUS * _k) * g * 0.5, Color(colors[1], al))
 			if form == &"fireball" or form == &"saffron" or form == &"censer":
-				tongue(hand + Vector2(0, GLINT_RADIUS * g * 0.4), GLINT_RADIUS * 1.8 * g, GLINT_RADIUS * g, colors, al, 3)
+				tongue(hand + Vector2(0, (GLINT_RADIUS * _k) * g * 0.4), (GLINT_RADIUS * _k) * 1.8 * g, (GLINT_RADIUS * _k) * g, colors, al, 3)
 		return
 	var k := 0
 	for e in live:
@@ -146,7 +157,7 @@ func _head(form: StringName, f: Dictionary, hand: Vector2, at: Vector2, d: Vecto
 		&"beam":
 			_beam(hand, at, colors, al, 1.0)
 		&"chain":
-			chain(hand, at, colors, al, CHAIN_LINKS, LINK_SIZE)
+			chain(hand, at, colors, al, CHAIN_LINKS, (LINK_SIZE * _k))
 			_hook(at, d, colors, al)
 			light_pool(at, 40.0, colors[0], al * 0.5)
 		&"tether":
@@ -157,9 +168,9 @@ func _head(form: StringName, f: Dictionary, hand: Vector2, at: Vector2, d: Vecto
 		&"shard":
 			_shard(at, d, colors, al, k)
 		&"spark":
-			_trail(at, d, colors, al, SPARK * 0.7)
-			sun(at, SPARK, 6, 2.4, colors, al, tick() * 0.2)
-			halo(at, SPARK * 1.6, colors, al * 0.9, 0.6, 4.0)
+			_trail(at, d, colors, al, (SPARK * _k) * 0.7)
+			sun(at, (SPARK * _k), 6, 2.4, colors, al, tick() * 0.2)
+			halo(at, (SPARK * _k) * 1.6, colors, al * 0.9, 0.6, 4.0)
 		&"censer":
 			chain(hand, at, colors, al, 6, 12.0)
 			for n in 4:
@@ -170,11 +181,11 @@ func _head(form: StringName, f: Dictionary, hand: Vector2, at: Vector2, d: Vecto
 				var back := at - d * (n * 18.0)
 				tongue(back, 40.0 - 7.0 * n, 26.0, colors, al, n + k)
 		&"fireball":
-			_fire_trail(at, d, FIREBALL, colors, al)
-			_ball(at, FIREBALL, colors, al)
+			_fire_trail(at, d, (FIREBALL * _k), colors, al)
+			_ball(at, (FIREBALL * _k), colors, al)
 			for n in 4:
 				var ang := tick() * 0.25 + TAU * n / 4.0
-				solid_ball(at + Vector2.from_angle(ang) * Vector2(1.0, ArenaView.Y_SCALE + 0.3) * FIREBALL * 1.5, 4.0, Color(colors[1], 1.0), al * 0.9, false)
+				solid_ball(at + Vector2.from_angle(ang) * Vector2(1.0, ArenaView.Y_SCALE + 0.3) * (FIREBALL * _k) * 1.5, 4.0, Color(colors[1], 1.0), al * 0.9, false)
 
 
 ## The blast where the head landed, `s` ticks ago.
@@ -189,21 +200,21 @@ func _blast(form: StringName, f: Dictionary, hand: Vector2, d: Vector2, colors: 
 				_beam(hand, up, colors, al * (1.0 - float(s) / (BLAST_TICKS * BEAM_HOLD)), 1.0)
 		&"chain":
 			if s < BLAST_TICKS * BEAM_HOLD:
-				chain(hand, up, colors, al * fade, CHAIN_LINKS, LINK_SIZE)
+				chain(hand, up, colors, al * fade, CHAIN_LINKS, (LINK_SIZE * _k))
 			_wrap(end, colors, al * minf(1.0, fade * 1.6), s)
 		&"tether":
 			_tether(hand, up, colors, al * fade, 1.0)
 		&"censer", &"fireball", &"saffron":
 			for n in BLAST_FLAMES:
 				var ang := TAU * n / BLAST_FLAMES + 0.5
-				var base := end + Vector2.from_angle(ang) * Vector2(1.0, ArenaView.Y_SCALE) * BLAST_R * 0.6 * minf(1.0, k * 4.0)
-				tongue(base, BLAST_FLAME_H * minf(1.0, 0.4 + k * 3.0) * fade, 28.0, colors, al * minf(1.0, fade * 2.0), n)
-			_sparks(up, colors, al, k, BLAST_R * 1.4)
+				var base := end + Vector2.from_angle(ang) * Vector2(1.0, ArenaView.Y_SCALE) * (BLAST_R * _k) * 0.6 * minf(1.0, k * 4.0)
+				tongue(base, (BLAST_FLAME_H * _k) * minf(1.0, 0.4 + k * 3.0) * fade, 28.0, colors, al * minf(1.0, fade * 2.0), n)
+			_sparks(up, colors, al, k, (BLAST_R * _k) * 1.4)
 		&"lance", &"shard", &"spark":
-			_sparks(up, colors, al, k, BLAST_R * 1.5)
+			_sparks(up, colors, al, k, (BLAST_R * _k) * 1.5)
 			if form == &"shard":
 				_shards(up, colors, al, k)
-	var flash := FLASH_R * (1.0 - k) * 1.3
+	var flash := (FLASH_R * _k) * (1.0 - k) * 1.3
 	if k < 0.5:
 		solid_ball(up, flash, Color(colors[1], 1.0), al * (1.0 - k * 2.0), false)
 		sun(up, flash * 0.7, 4, 3.0, colors, al * (1.0 - k * 2.0), 0.0)
@@ -228,7 +239,7 @@ func _hook(at: Vector2, d: Vector2, colors: Array, al: float) -> void:
 ## Links lashed round the target at hip height, tightening, with a spark at each.
 func _wrap(end: Vector2, colors: Array, al: float, s: int) -> void:
 	var centre := end - Vector2(0, HIP)
-	var r := WRAP_R * (1.35 - 0.35 * minf(1.0, s / 6.0))
+	var r := (WRAP_R * _k) * (1.35 - 0.35 * minf(1.0, s / 6.0))
 	# The shackle: a bold gold ring round the hips with a glow, then the lashed links over it.
 	wash(centre, r * 2.2, Color(colors[1], 0.4 * al))
 	halo(centre, r * 1.25, colors, al, 0.4, 10.0)
@@ -238,7 +249,7 @@ func _wrap(end: Vector2, colors: Array, al: float, s: int) -> void:
 		var p := centre + Vector2(cos(ang) * r, sin(ang) * r * ArenaView.Y_SCALE)
 		var tangent := ang + PI * 0.5
 		var near := sin(ang) >= 0.0
-		solid_loop(p, LINK_SIZE, LINK_SIZE * (0.35 if n % 2 == 0 else 0.7), tangent, 5.0, Color(colors[0] if near else colors[1], 1.0), al * (1.0 if near else 0.7))
+		solid_loop(p, (LINK_SIZE * _k), (LINK_SIZE * _k) * (0.35 if n % 2 == 0 else 0.7), tangent, 5.0, Color(colors[0] if near else colors[1], 1.0), al * (1.0 if near else 0.7))
 		if n % 2 == 0:
 			v._facet(p, 4.0, Color(colors[1], al))
 
@@ -274,15 +285,15 @@ func _shards(at: Vector2, colors: Array, al: float, k: float) -> void:
 	for n in BLAST_SPARKS:
 		var ang := TAU * n / BLAST_SPARKS + 0.3
 		var dir := Vector2.from_angle(ang)
-		var p := at + dir * BLAST_R * 1.2 * ease_out(k) - Vector2(0, 30.0 * sin(PI * k))
+		var p := at + dir * (BLAST_R * _k) * 1.2 * ease_out(k) - Vector2(0, 30.0 * sin(PI * k))
 		solid_blade(p, p + dir * 18.0, 11.0, Color(colors[0], 1.0), al * (1.0 - k))
 
 
 func _censer(at: Vector2, colors: Array, al: float) -> void:
-	solid_ball(at, EMBER, Color(colors[0].darkened(0.25), 1.0), al)
-	solid_pillar(at + Vector2(0, EMBER * 0.5), EMBER * 0.7, EMBER * 1.4, Color(colors[0], 1.0), al)
+	solid_ball(at, (EMBER * _k), Color(colors[0].darkened(0.25), 1.0), al)
+	solid_pillar(at + Vector2(0, (EMBER * _k) * 0.5), (EMBER * _k) * 0.7, (EMBER * _k) * 1.4, Color(colors[0], 1.0), al)
 	for n in 3:
-		v._facet(at + Vector2(sin(tick() * 0.3 + n * 2.1) * EMBER * 0.5, EMBER * 0.1 + n * 2.0), 3.5, Color(colors[1], al))
+		v._facet(at + Vector2(sin(tick() * 0.3 + n * 2.1) * (EMBER * _k) * 0.5, (EMBER * _k) * 0.1 + n * 2.0), 3.5, Color(colors[1], al))
 
 
 func _ball(at: Vector2, r: float, colors: Array, al: float) -> void:

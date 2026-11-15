@@ -18,10 +18,19 @@ const THICKET_R := 70.0
 const ARCHES := 7
 const LASHES := 5
 const LASH := 110.0
+## The lashes reach this share of the thicket's radius past its edge at most; the lance ends a body's radius short of
+## the hit's far end.
+const LASH_SHARE := 0.5
+const BODY_R := 20.0
 
 
 func after_ticks() -> int:
 	return AFTER_TICKS
+
+
+## The thicket's radius: the true radius of what it hits, never more than THICKET_R.
+func _tr(run: Dictionary, g: float) -> float:
+	return minf(THICKET_R * g, hit_radius(run, THICKET_R * g))
 
 
 func _spot(run: Dictionary) -> Vector2:
@@ -50,10 +59,10 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 		return
 	var spot := _spot(run)
 	var grow := ease_out(startup_share(run)) if int(run.ended) < 0 else 1.0
-	wash(spot, THICKET_R * 1.4 * g, Color(colors[0], 0.2 * al))
-	floor_wave(spot, THICKET_R * g * (1.4 - 0.4 * grow), 8.0, 4.0, colors[0], al)
-	cracks(spot, THICKET_R * g * 1.1, 6, int(run.seed), style().wood_dark, al, grow)
-	shadow(spot, THICKET_R * 0.8 * g * grow, al)
+	wash(spot, _tr(run, g) * 1.4, Color(colors[0], 0.2 * al))
+	floor_wave(spot, _tr(run, g) * (1.4 - 0.4 * grow), 8.0, 4.0, colors[0], al)
+	cracks(spot, _tr(run, g) * 1.1, 6, int(run.seed), style().wood_dark, al, grow)
+	shadow(spot, _tr(run, g) * 0.8 * grow, al)
 
 
 func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
@@ -71,9 +80,10 @@ func draw_air(run: Dictionary, al: float) -> void:
 func _lance_len(run: Dictionary) -> float:
 	var a: ActionData = run.action
 	var g := grand(run)
+	var most := hit_far(run, 10000.0) - BODY_R
 	if part(run) != &"":
-		return (float(a.reach) * 0.5 + LANCE_LONG) * g
-	return (float(a.reach) + LANCE_LONG) * g * ease_out(clampf(float(int(run.at) + 1) / (a.startup + a.active), 0.0, 1.0))
+		return minf((float(a.reach) * 0.5 + LANCE_LONG) * g, most)
+	return minf((float(a.reach) + LANCE_LONG) * g, most) * ease_out(clampf(float(int(run.at) + 1) / (a.startup + a.active), 0.0, 1.0))
 
 
 func _lance(run: Dictionary, feet: Vector2, al: float) -> void:
@@ -116,7 +126,7 @@ func _thicket(run: Dictionary, al: float) -> void:
 	if fade <= 0.01:
 		return
 	var vine: Color = style().leaf_dark.lerp(colors[0], 0.35)
-	var r := THICKET_R * g * grow
+	var r := _tr(run, g) * grow
 	# Arches of briar standing from the ring's edge over the spot: a dome.
 	for k in ARCHES:
 		var ang := TAU * k / ARCHES + 0.3
@@ -138,7 +148,7 @@ func _thicket(run: Dictionary, al: float) -> void:
 		for n in 7:
 			var s := float(n) / 6.0
 			var curl := ang + s * s * 2.0 * (1.0 - u)
-			pts.append(ground(spot, Vector2.from_angle(curl) * (r * 0.5 + LASH * g * s * u * grow)) - Vector2(0, 30.0 * g * s))
+			pts.append(ground(spot, Vector2.from_angle(curl) * (r * 0.5 + minf(LASH * g, r * LASH_SHARE) * s * u * grow)) - Vector2(0, 30.0 * g * s))
 		chain_blades(pts, 5.0 * g, vine.lightened(0.15), fade, true)
 
 
@@ -153,4 +163,4 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 			floor_crack(PackedVector2Array([at, at + Vector2.from_angle(TAU * noise(k, 7)) * 14.0 * Vector2(1, ArenaView.Y_SCALE)]), 3.5, 3.0, style().wood, al, 0.0)
 		return
 	var spot: Vector2 = run.get("spot", to_screen(run.origin))
-	floor_wave(spot, THICKET_R * 0.8 * g, 7.0, 3.0, style().leaf_dark, 0.9 * al)
+	floor_wave(spot, _tr(run, g) * 0.8, 7.0, 3.0, style().leaf_dark, 0.9 * al)

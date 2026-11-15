@@ -65,7 +65,7 @@ func _pieces(run: Dictionary) -> Array:
 		if int(run.hit_tick) >= 0:
 			run["zone"] = {"at": to_screen(run.hit_pos), "born": int(run.hit_tick)}
 		elif not ended(run) and since_active(run) >= 0:
-			run["zone"] = {"at": prey_feet(run) if int(run.target) >= 0 else ahead(run, ZONE_AHEAD), "born": v.sim.tick}
+			run["zone"] = {"at": hit_center(run), "born": v.sim.tick}
 	if run.has("zone"):
 		var z: Dictionary = run["zone"]
 		var age: int = v.sim.tick - int(z.born)
@@ -85,6 +85,11 @@ func _zones(run: Dictionary) -> Array:
 	return zs.values()
 
 
+## A zone piece's radius: the hit's own where there is one (the picture is as big as what it hits), else `base`.
+func _zr(run: Dictionary, base: float) -> float:
+	return hit_radius(run, base)
+
+
 func _rain_floor(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	for z in _zones(run):
@@ -93,9 +98,9 @@ func _rain_floor(run: Dictionary, al: float) -> void:
 			continue
 		var fade := clampf(1.0 - float(age - RAIN_LIFE + 30) / 30.0, 0.0, 1.0)
 		var at: Vector2 = z.at
-		light_pool(at, RAIN_RADIUS * 1.3, Color(colors[0], 1.0), 0.8 * al * fade)
-		solid_ring(at, RAIN_RADIUS, RING_W * 1.4, Color(colors[1], 1.0), 0.95 * al * fade)
-		solid_ring(at, RAIN_RADIUS * 0.6, RING_W, Color(colors[0], 1.0), 0.8 * al * fade)
+		light_pool(at, _zr(run, RAIN_RADIUS) * 1.3, Color(colors[0], 1.0), 0.8 * al * fade)
+		solid_ring(at, _zr(run, RAIN_RADIUS), RING_W * 1.4, Color(colors[1], 1.0), 0.95 * al * fade)
+		solid_ring(at, _zr(run, RAIN_RADIUS) * 0.6, RING_W, Color(colors[0], 1.0), 0.8 * al * fade)
 
 
 func _rain_air(run: Dictionary, al: float) -> void:
@@ -108,7 +113,7 @@ func _rain_air(run: Dictionary, al: float) -> void:
 			continue
 		var fade := clampf(1.0 - float(age - RAIN_LIFE + 30) / 30.0, 0.0, 1.0)
 		for j in count(RAIN_ARROWS):
-			var land: Vector2 = (z.at as Vector2) + ground(Vector2.ZERO, Vector2.from_angle(TAU * noise(j, int(run.seed)) + j) * RAIN_RADIUS * (0.2 + 0.8 * sqrt(noise(j, int(run.seed) + 9))))
+			var land: Vector2 = (z.at as Vector2) + ground(Vector2.ZERO, Vector2.from_angle(TAU * noise(j, int(run.seed)) + j) * _zr(run, RAIN_RADIUS) * (0.2 + 0.8 * sqrt(noise(j, int(run.seed) + 9))))
 			order.append([land, age - j * RAIN_STAGGER, fade, j])
 	order.sort_custom(func(a, b) -> bool: return a[0].y < b[0].y)
 	for o in order:
@@ -158,33 +163,35 @@ func _floor(run: Dictionary, al_in: float) -> void:
 		match kind_of:
 			&"sigil":
 				var spin := int(p.age) * 0.03
-				floor_plate(at, SIGIL_RADIUS * 1.12, SIGIL_RADIUS * 1.12 * ArenaView.Y_SCALE, PLATE_H, Color(colors[1], 1.0).lerp(style().ink, 0.25), 0.9 * al)
-				floor_zone(at, SIGIL_RADIUS * 1.15, colors, al)
-				snowflake(at, SIGIL_RADIUS, spin, colors, al, ArenaView.Y_SCALE, 6.0)
+				var sig := _zr(run, SIGIL_RADIUS)
+				floor_plate(at, sig * 1.12, sig * 1.12 * ArenaView.Y_SCALE, PLATE_H, Color(colors[1], 1.0).lerp(style().ink, 0.25), 0.9 * al)
+				floor_zone(at, sig * 1.15, colors, al)
+				snowflake(at, sig, spin, colors, al, ArenaView.Y_SCALE, 6.0)
 				for ci in CRYSTALS:
 					var ca := TAU * ci / CRYSTALS + 0.4
-					var foot := ground(at, Vector2.from_angle(ca) * SIGIL_RADIUS * 0.85)
+					var foot := ground(at, Vector2.from_angle(ca) * sig * 0.85)
 					var rise := clampf(float(int(p.age)) / 20.0, 0.1, 1.0)
 					cast(foot, 6.0, CRYSTAL_H * rise, al)
 					solid_spike(foot, CRYSTAL_H * rise * (0.7 + 0.5 * noise(ci, 8)), 22.0, Color(colors[1], al), 1.0, 0.0)
 			&"jaws":
-				floor_pit(at, JAW_RADIUS, JAW_RADIUS * ArenaView.Y_SCALE, 4.0, Color(colors[1], 1.0), al)
-				solid_ring(at, JAW_RADIUS, RING_W, Color(colors[1], 1.0), 0.8 * al)
+				var jaw := _zr(run, JAW_RADIUS)
+				floor_pit(at, jaw, jaw * ArenaView.Y_SCALE, 4.0, Color(colors[1], 1.0), al)
+				solid_ring(at, jaw, RING_W, Color(colors[1], 1.0), 0.8 * al)
 				var order := []
 				for t in TEETH:
 					order.append(TAU * t / TEETH)
 				order.sort_custom(func(x: float, y: float) -> bool: return sin(x) < sin(y))
 				for ang in order:
-					var base := ground(at, Vector2.from_angle(ang) * JAW_RADIUS)
+					var base := ground(at, Vector2.from_angle(ang) * jaw)
 					solid_spike(base, TOOTH_H, TOOTH_W, Color(style().arrowhead, al), 1.0, -cos(ang) * 0.35 * TOOTH_H)
 					cast(base, TOOTH_W * 0.4, TOOTH_H, al)
 			&"fall":
-				solid_ring(at, 44.0, RING_W, Color(colors[1], 1.0), 0.9 * al)
-				light_pool(at, 40.0, Color(colors[0], 1.0), 0.8 * al)
+				solid_ring(at, _zr(run, 44.0), RING_W, Color(colors[1], 1.0), 0.9 * al)
+				light_pool(at, _zr(run, 40.0), Color(colors[0], 1.0), 0.8 * al)
 			&"cloud":
-				light_pool(at, CLOUD_RADIUS * 1.5, Color(colors[0], 1.0), 0.9 * al)
+				light_pool(at, _zr(run, CLOUD_RADIUS) * 1.5, Color(colors[0], 1.0), 0.9 * al)
 			&"caltrops":
-				floor_zone(at, CALTROP_REACH * 1.2, colors, al * clampf(float(int(p.age)) / 8.0 + 0.3, 0.0, 1.0))
+				floor_zone(at, _zr(run, CALTROP_REACH * 1.2), colors, al * clampf(float(int(p.age)) / 8.0 + 0.3, 0.0, 1.0))
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -207,7 +214,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 			&"caltrops":
 				var ring_pts := []
 				for k in CALTROP_RING:
-					ring_pts.append(ground(at, Vector2.from_angle(TAU * k / CALTROP_RING + 0.3) * CALTROP_REACH) if k > 0 else at)
+					ring_pts.append(ground(at, Vector2.from_angle(TAU * k / CALTROP_RING + 0.3) * _zr(run, CALTROP_REACH)) if k > 0 else at)
 				ring_pts.sort_custom(func(x: Vector2, y: Vector2) -> bool: return x.y < y.y)
 				for cp: Vector2 in ring_pts:
 					cast(cp, CALTROP * 0.5, CALTROP, al)
@@ -215,23 +222,23 @@ func draw_air(run: Dictionary, al: float) -> void:
 						solid_spike(cp, CALTROP, 14.0, Color(lit_tone(style().arrowhead), al), 1.0, (k - 1) * CALTROP_LEAN * CALTROP)
 					solid_ball(cp - Vector2(0, CALTROP * 0.9), 8.0, Color(colors[0], al), 1.0, false)
 			&"jaws":
-				cloud(at - Vector2(0, 18.0), at, JAW_RADIUS * 0.9, Color(colors[0], 1.0), 0.7 * al, n, 5)
+				cloud(at - Vector2(0, 18.0), at, _zr(run, JAW_RADIUS) * 0.9, Color(colors[0], 1.0), 0.7 * al, n, 5)
 				for b in BUBBLES:
 					var u := fposmod(float(age) * 0.02 + float(b) / BUBBLES, 1.0)
 					var c := at + Vector2((noise(b, 1) - 0.5) * 50.0, -10.0 - 56.0 * u)
 					solid_ball(c, 7.0 * (1.0 - u * 0.4), Color(colors[0], al * (1.0 - u)))
 			&"wire":
 				for k in 4:
-					var pa := ground(at, Vector2.from_angle(TAU * k / 4.0 + 0.4) * WIRE_RADIUS)
+					var pa := ground(at, Vector2.from_angle(TAU * k / 4.0 + 0.4) * _zr(run, WIRE_RADIUS))
 					cast(pa, POST_W * 0.6, POST_HEIGHT, al)
 					posts.append(pa)
 					solid_post(pa, POST_HEIGHT, POST_W, Color(style().wood_light, al))
 					solid_ball(pa - Vector2(0, POST_HEIGHT), 6.0, Color(colors[0], al), 1.0, false)
 			&"cloud":
-				cloud(at - Vector2(0, 22.0), at, CLOUD_RADIUS, Color(colors[0], 1.0), 0.66 * al, n * 3, CLOUD_PUFFS)
+				cloud(at - Vector2(0, 22.0), at, _zr(run, CLOUD_RADIUS), Color(colors[0], 1.0), 0.66 * al, n * 3, CLOUD_PUFFS)
 				for w in WISPS:
 					var wu := fposmod(float(age) * 0.015 + float(w) / WISPS, 1.0)
-					solid_ball(at + Vector2((noise(w, n) - 0.5) * CLOUD_RADIUS * 1.2, -40.0 - 50.0 * wu), 9.0 * (1.0 - wu * 0.5), Color(colors[1], al * (1.0 - wu)), 1.0, false)
+					solid_ball(at + Vector2((noise(w, n) - 0.5) * _zr(run, CLOUD_RADIUS) * 1.2, -40.0 - 50.0 * wu), 9.0 * (1.0 - wu * 0.5), Color(colors[1], al * (1.0 - wu)), 1.0, false)
 			&"fall":
 				var u := clampf(float(age) / FALL_TICKS, 0.0, 1.0)
 				if u < 1.0:

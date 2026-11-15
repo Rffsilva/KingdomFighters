@@ -15,6 +15,8 @@ const FUNNEL_R := 36.0
 const WALL_FLAMES := 7
 const WALL_GAP := 26.0
 const WALL_H := 90.0
+## The wall reaches this far past the hit's half width (px).
+const WALL_PAD := 15.0
 ## The clap: ticks the hands take to meet.
 const CLAP_TICKS := 8
 ## The pressure ring on the floor under a wave's head (share of the head's size).
@@ -37,6 +39,16 @@ func _burst_kind(run: Dictionary) -> StringName:
 		&"note": return &"note"
 		&"firewall": return &"flame"
 	return &"orb"
+
+
+## The burst's size: its ring never spreads past the hit's radius plus a little; a thing standing where it struck
+## stays within the hit too.
+func _burst_size(run: Dictionary) -> float:
+	return minf(float(run.get("last_size", 20.0)) * 1.5, (hit_radius(run, 40.0) + SP_BURST_PAD) / SP_BURST_RING)
+
+
+func _fit_size(run: Dictionary) -> float:
+	return (hit_radius(run, 40.0) + SP_SHOT_FIT) / SP_EMBLEM_EXTENT
 
 
 func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
@@ -64,15 +76,15 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		else:
 			drop_shadow(s.foot, SP_SHOT_LIFT, s.size * 1.5, al * 0.9)
 		if mode(run) == &"firewall" or mode(run) == &"crescent":
-			floor_crack(PackedVector2Array([s.foot - s.dir * 60.0, s.foot]), 4.0, 2.0, run.colors[0], 0.6 * al, 0.8)
+			floor_crack(PackedVector2Array([s.foot - s.dir * minf(60.0, float(s.tail)), s.foot]), 4.0, 2.0, run.colors[0], 0.6 * al, 0.8)
 		elif mode(run) != &"gust":
 			# The pressure ring the wave pushes along the floor: a raised rim and a ring, the shot riding its front.
-			var rr: float = s.size * FRONT_RING
+			var rr: float = minf(s.size * FRONT_RING, hit_radius(run, 40.0) + SP_BURST_PAD)
 			floor_wave(s.foot, rr, 8.0, 7.0, run.colors[0], al * 0.9)
 			floor_ring(s.foot, rr * 1.12, Color(run.colors[1], 0.8 * al), 3.0)
 	var hit := impact(run)
 	if not hit.is_empty():
-		burst(_burst_kind(run), hit.foot, int(hit.age), run.colors, float(run.get("last_size", 20.0)) * 1.5, al, &"ring")
+		burst(_burst_kind(run), hit.foot, int(hit.age), run.colors, _burst_size(run), al, &"ring")
 
 
 func standing(run: Dictionary, al: float) -> void:
@@ -91,7 +103,7 @@ func standing(run: Dictionary, al: float) -> void:
 		else:
 			var perp := dir.orthogonal().normalized()
 			for k in WALL_FLAMES:
-				var off := (k - (WALL_FLAMES - 1) * 0.5) * WALL_GAP
+				var off := (k - (WALL_FLAMES - 1) * 0.5) * minf(WALL_GAP, (hit_half(run, 60.0) + WALL_PAD) * 2.0 / (WALL_FLAMES - 1))
 				var fpos := foot + Vector2(perp.x * off, perp.y * off * ArenaView.Y_SCALE)
 				var seed := k + int(run.seed)
 				stand(fpos, func() -> void:
@@ -139,30 +151,32 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	for s in shots(run):
 		var dir: Vector2 = s.dir
+		var fit: float = s.fit
 		var size: float = s.size
 		var c: Vector2 = s.foot - Vector2(0, SP_SHOT_LIFT)
 		match m:
 			&"crescent":
 				var low := c + Vector2(0, SP_SHOT_LIFT - CRESCENT_LIFT)
-				echoes(&"crescent", low, dir, size * CRESCENT_SHARE, colors, al, 0.0, count(3), 16.0)
-				emblem(&"crescent", low, size * CRESCENT_SHARE, colors, al, dir, 0.0, false)
+				var cs := minf(size * CRESCENT_SHARE, fit)
+				echoes(&"crescent", low, dir, cs, colors, al, 0.0, count(3), 16.0, float(s.tail))
+				emblem(&"crescent", low, cs, colors, al, dir, 0.0, false)
 			&"palm":
-				emblem(&"rings", c - dir * 18.0, size * 1.4, colors, al * 0.8, dir, 0.0, false)
-				emblem(&"palm", c, size * 1.5, colors, al, dir, 0.0, false)
+				emblem(&"rings", c - dir * 18.0, minf(size * 1.4, fit), colors, al * 0.8, dir, 0.0, false)
+				emblem(&"palm", c, minf(size * 1.5, fit), colors, al, dir, 0.0, false)
 			&"clap":
-				emblem(&"rings", c - dir * 10.0, size * 1.3, colors, al, dir, 0.0, false)
-				emblem(&"bolt", c, size * 1.4, colors, al, dir, 0.0, false)
+				emblem(&"rings", c - dir * 10.0, minf(size * 1.3, fit), colors, al, dir, 0.0, false)
+				emblem(&"bolt", c, minf(size * 1.4, fit), colors, al, dir, 0.0, false)
 			&"gust":
 				pass
 			&"wail":
-				emblem(&"rings", c - dir * 22.0, size * 1.5, colors, al * 0.8, dir, 0.0, false)
+				emblem(&"rings", c - dir * 22.0, minf(size * 1.5, fit), colors, al * 0.8, dir, 0.0, false)
 			&"note":
-				emblem(&"rings", c - dir * 16.0, size * 1.4, colors, al * 0.8, dir, 0.0, false)
-				emblem(&"note", c + Vector2(0, -4.0 * sin(tick() * 0.4)), size * 1.2, colors, al, dir, 0.0, false)
+				emblem(&"rings", c - dir * 16.0, minf(size * 1.4, fit), colors, al * 0.8, dir, 0.0, false)
+				emblem(&"note", c + Vector2(0, -4.0 * sin(tick() * 0.4)), minf(size * 1.2, fit), colors, al, dir, 0.0, false)
 			&"firewall":
 				pass
 	var hit := impact(run)
 	if not hit.is_empty():
 		if m != &"gust" and m != &"firewall":
-			linger(_burst_kind(run), hit, float(run.get("last_size", 20.0)) * 1.4, colors, al, run.get("last_dir", Vector2.RIGHT))
-		burst(_burst_kind(run), hit.foot, int(hit.age), colors, float(run.get("last_size", 20.0)) * 1.5, al, &"pieces", 5)
+			linger(_burst_kind(run), hit, minf(float(run.get("last_size", 20.0)) * 1.4, _fit_size(run)), colors, al, run.get("last_dir", Vector2.RIGHT))
+		burst(_burst_kind(run), hit.foot, int(hit.age), colors, _burst_size(run), al, &"pieces", 5)

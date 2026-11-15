@@ -17,7 +17,7 @@ const FADE_TICKS := 40
 ## Bolts of the palm and their jaggedness width.
 const BOLTS := 6
 ## The pieces are this much bigger; the ring's width (px); the cry's extra rings; the sweep's leg thickness (px).
-const PIECE_BOOST := 1.7
+const PIECE_BOOST := 1.0
 const RING_W := 9.0
 const CRY_RINGS := 3
 const LEG_W := 26.0
@@ -29,7 +29,7 @@ func after_ticks() -> int:
 
 
 func _reach(run: Dictionary) -> float:
-	return maxf(float(run.reach), MIN_REACH)
+	return hit_radius(run, maxf(float(run.reach), MIN_REACH))
 
 
 func _u(run: Dictionary) -> float:

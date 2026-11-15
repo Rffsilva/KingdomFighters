@@ -65,12 +65,12 @@ const JUDGE_MIN_WIDTH := 100.0
 const JUDGE_TALL := 1.35
 ## How long the sword and its column stay after the strike (ticks).
 const JUDGE_LINGER := 40
-const JUDGE_RING := 1.3
+const JUDGE_RING := 1.0
 ## Ticks a triune pillar stands on past its projectile, so all three show together.
 const TRIUNE_LINGER := 60
 const TRIUNE_STAGGER := 5
 ## The triangle round the foe: its radius (px) and how far the stage looks for the foe.
-const TRIUNE_RING := 66.0
+const TRIUNE_RING := 34.0
 const TRIUNE_SEEK := 420.0
 const PLATE_SHARE := 0.9
 const WAVE_BAND := 10.0
@@ -141,7 +141,7 @@ func _strikes(run: Dictionary) -> Array:
 		if me >= 0 and me < v.sim.fighters.size():
 			var j := prey(v.sim, me, v.sim.fighters[me], TRIUNE_SEEK)
 			if j >= 0:
-				centre = to_screen(v.sim.fighters[j].pos)
+				centre = hit_spot(run, v.sim.fighters[j].pos)
 		var feet := []
 		for n in 3:
 			feet.append(ground(centre, Vector2.from_angle(PI * 0.5 + TAU * n / 3.0) * TRIUNE_RING))

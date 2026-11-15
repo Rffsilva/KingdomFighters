@@ -54,6 +54,26 @@ still plays), its hits' shared burst is toned down into its own colours (`Impact
 reach of an area is the stage's to show (`reach_ring`). Supers and Specials both work: nothing in the
 dispatcher assumes a Super (a Special runs at rung 3).
 
+## Where the Skill hits (2026-11-15: the picture is where the blow lands)
+
+Ricardo: "The hitboxes of the skills and their animations have nothing to do with each other." The rule: **a
+picture lands where the Skill hits and is as big as what it hits.** A stage never places by a constant "ahead" or a
+raw prey position and never sizes its floor footprint by the rung alone. The run carries the hit (`run.hit`, a
+`HitShape`: kind AREA / BOX / SHOT / ZONE / ORBIT / SEEK / RAIN / NONE, radius, ahead, near, far, half, travel,
+burst) and follows its projectile (`run.shot_pos`, `shot_live`, `shot_seen`):
+
+| Call | What it gives |
+|---|---|
+| `hit_center(run)` | The screen point of the hit's centre now: the caster's feet (an area round it), the middle of a box, the run's projectile once it is out |
+| `hit_radius(run, fallback)` / `hit_far` / `hit_half` | The hit's radius, its reach ahead (a shot's whole flight), its half width, in px; the fallback only for a Skill that hits nothing |
+| `hit_spot(run, world_pos)` | A prey or a spot ahead pulled into the hit: where a picture aimed there may land at most (`prey_feet` of the might, hunt and wild parts already does) |
+| `hit_round_caster(run)`, `hit_dir(run)`, `hit_shots(run)` | Whether the hit is a circle round the caster; the facing on the floor; the live projectiles |
+
+A Super stays big by height, brightness, density and the sky, not by floor footprint; a cast mark or gather round
+the caster stays within about 55 px. The check is measured, not read: `tools/hit_look.sh` (the `hit-look-audit`
+skill) draws every Skill with the real view and compares the picture's span with the hit's;
+`tests/test_hit_look.gd` fails when a Skill is flagged or its row is older than its stage file.
+
 ## The hooks (all optional; `al` already holds the boss-telegraph yield and the after's fade)
 
 | Hook | When |

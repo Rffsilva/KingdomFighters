@@ -11,6 +11,9 @@ const WOBBLE := 0.18
 ## The splat: radius share of the glob, droplets, ticks it stays and fades.
 const SPLAT_SHARE := 1.5
 const DROPLETS := 6
+## The puddle's edge (share of the hit's radius) and the droplets' reach (the radius over this times their size).
+const PUDDLE_FIT := 0.8
+const DROPLET_FIT := 1.6
 const SPLAT_TICKS := 60
 ## The grease and the coins' colour.
 const PUDDLE_SIDES := 12
@@ -63,9 +66,10 @@ func draw_floor(run: Dictionary, al: float) -> void:
 			wash(s.foot, s.size * 1.6, Color(run.colors[0], 0.3 * al))
 	var hit := impact(run, SPLAT_TICKS)
 	if hit.is_empty():
+		landing_zone(run, al)
 		return
 	var body := _body(run)
-	var size: float = float(run.get("last_size", 20.0)) * SPLAT_SHARE
+	var size := hit_radius(run, float(run.get("last_size", 20.0)) * SPLAT_SHARE) * PUDDLE_FIT
 	var age: int = hit.age
 	var fade := 1.0 - clampf(float(age - SP_IMPACT_TICKS) / SPLAT_TICKS, 0.0, 1.0)
 	var grow := ease_out(minf(float(age) / 8.0, 1.0))
@@ -94,7 +98,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var rise := sin(PI * s.u) if kind == &"glob" else 0.2
 		var c: Vector2 = s.foot - Vector2(0, SP_SHOT_LIFT + ARC * rise)
 		var size: float = s.size * (1.0 + WOBBLE * sin(tick() * 0.5))
-		echoes(kind, c, s.dir, size, body, al, 0.0, count(2), 16.0)
+		size = minf(size, float(s.fit))
+		echoes(kind, c, s.dir, size, body, al, 0.0, count(2), 16.0, float(s.tail))
 		emblem(kind, c, size, body, al, s.dir, 0.0, false)
 		if mode(run) == &"hoard":
 			for k in 3:
@@ -103,7 +108,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 			solid_blade(c + Vector2(-size * 0.3, 0), c + Vector2(size * 0.1, size * 0.3), 4.0, body[1], al)
 	var hit := impact(run, SPLAT_TICKS)
 	if not hit.is_empty() and int(hit.age) <= SP_IMPACT_TICKS:
-		var size2: float = float(run.get("last_size", 20.0))
+		var size2 := hit_radius(run, float(run.get("last_size", 20.0)) * 1.4) / DROPLET_FIT
 		var u := float(hit.age) / SP_IMPACT_TICKS
 		for k in count(DROPLETS):
 			var ang := TAU * (k + noise(k, 9) * 0.5) / DROPLETS

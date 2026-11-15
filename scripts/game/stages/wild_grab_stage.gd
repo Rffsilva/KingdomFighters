@@ -50,6 +50,26 @@ func after_ticks() -> int:
 	return AFTER_TICKS
 
 
+## The finale's launch: how far its fist drives, the end of the hit less a body's radius (the picture ends where
+## the punch does); and the most a disc, a ring or a fist round it is wide (the hit's half width plus a little).
+const BODY_R := 20.0
+const LAUNCH_MIN := 40.0
+const FINALE_PAD := 10.0
+func _launch(run: Dictionary, g: float) -> float:
+	return maxf(minf(LAUNCH * g, hit_far(run, LAUNCH * g) - BODY_R), LAUNCH_MIN)
+
+
+## The ink sphere's size: its rings reach the hit's half width plus a little.
+const SPHERE_PAD := 20.0
+const SPHERE_RING := 1.25
+func _sphere(run: Dictionary, g: float) -> float:
+	return minf(SPHERE * g, (hit_half(run, SPHERE * g) + SPHERE_PAD) / SPHERE_RING)
+
+
+func _span(run: Dictionary, size: float) -> float:
+	return minf(size, hit_half(run, size) + FINALE_PAD)
+
+
 func start(run: Dictionary, sim: CombatSim, i: int, f: FighterState) -> void:
 	super.start(run, sim, i, f)
 	lock_prey(run, sim, i, f, LOCK_PX, AHEAD_PX)
@@ -67,8 +87,8 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 			if part(run) == &"":
 				_ribbon(run, feet, al)
 			else:
-				shadow(feet, SPHERE * 0.9 * g, al)
-				wash(feet, SPHERE * 1.4 * g, Color(style().ink, 0.4 * al))
+				shadow(feet, _sphere(run, g) * 0.9, al)
+				wash(feet, _sphere(run, g) * 1.4, Color(style().ink, 0.4 * al))
 		&"swing":
 			if part(run) == &"spin":
 				var u := active_share(run)
@@ -82,12 +102,12 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 			var dir := screen_dir(int(run.facing))
 			if int(run.at) < a.startup:
 				var u := startup_share(run)
-				floor_ring(feet + dir * 20.0, 90.0 * g * (1.0 - 0.8 * u), Color(colors[0], al * u), 3.0)
+				floor_ring(feet + dir * 20.0, _span(run, 90.0 * g) * (1.0 - 0.8 * u), Color(colors[0], al * u), 3.0)
 			else:
 				var u := clampf(float(since_active(run) + 1) / 12.0, 0.0, 1.0)
 				var from := feet + dir * 30.0
-				band_line(from, from + dir * LAUNCH * g * ease_out(u), Color(style().ink, 0.4 * al), 16.0 * g, 0.0, 0.0)
-				band_line(from, from + dir * LAUNCH * g * ease_out(u), Color(colors[0], 0.6 * al), 4.0, 0.0, 0.0)
+				band_line(from, from + dir * _launch(run, g) * ease_out(u), Color(style().ink, 0.4 * al), 16.0 * g, 0.0, 0.0)
+				band_line(from, from + dir * _launch(run, g) * ease_out(u), Color(colors[0], 0.6 * al), 4.0, 0.0, 0.0)
 
 
 func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
@@ -135,7 +155,7 @@ func _demon(run: Dictionary, feet: Vector2, al: float) -> void:
 		# The ink sphere: the foe and the demon vanish in it; strikes flash inside.
 		var c := chest(feet) + screen_dir(int(run.facing)) * 14.0
 		var grow := ease_out(clampf(float(int(run.at) + 1) / 5.0, 0.0, 1.0))
-		var rr := SPHERE * g * grow
+		var rr := _sphere(run, g) * grow
 		drop_shadow(Vector2(c.x, feet.y), maxf(feet.y - c.y, 1.0), rr * 1.2, al * 0.8)
 		# The demon's fists pounding out of a faint hot glow: several small fists flicking about the prey's lower body.
 		wash(c, rr * 1.0, Color(colors[1], 0.2 * al))
@@ -157,10 +177,10 @@ func _demon(run: Dictionary, feet: Vector2, al: float) -> void:
 		for k in FLASHES:
 			var n := tick() / 2 + k * 7
 			var ang := TAU * noise(n, int(run.seed))
-			var mid := c + Vector2.from_angle(TAU * noise(n, 3)) * SPHERE * g * 0.45 * noise(n, 5)
+			var mid := c + Vector2.from_angle(TAU * noise(n, 3)) * _sphere(run, g) * 0.45 * noise(n, 5)
 			var half := Vector2.from_angle(ang) * FLASH * g * 0.5
 			solid_blade(mid - half, mid + half, 6.0, colors[k % 2], al)
-		solid_loop(c, SPHERE * g * grow * 1.25, SPHERE * g * grow * 0.4, tick() * 0.1, 4.0, colors[0], al, RING_PART_NEAR)
+		solid_loop(c, _sphere(run, g) * grow * 1.25, _sphere(run, g) * grow * 0.4, tick() * 0.1, 4.0, colors[0], al, RING_PART_NEAR)
 		return
 	if p == &"finisher" or int(run.ended) >= 0:
 		# The sphere bursts into shards; the heaven glyph stands over the fallen.
@@ -168,7 +188,7 @@ func _demon(run: Dictionary, feet: Vector2, al: float) -> void:
 		var since := int(run.at) if int(run.ended) < 0 else a.startup + a.active + a.recovery + since_end(run)
 		var u := clampf(float(since) / 10.0, 0.0, 1.0)
 		if u < 1.0:
-			shards(feet, SPHERE * 0.7 * g, [style().ink, colors[0]], u, al, 8, 2.2, 40.0, 0.35)
+			shards(feet, _sphere(run, g) * 0.7, [style().ink, colors[0]], u, al, 8, 2.2, 40.0, 0.35)
 		_glyph(feet, GLYPH * g * 1.3, colors, al * clampf(float(since - 2) / 4.0, 0.0, 1.0))
 
 
@@ -239,7 +259,7 @@ func _finale(run: Dictionary, feet: Vector2, al: float) -> void:
 		for n in count(KI_LINES):
 			var ang := TAU * n / KI_LINES + noise(n, int(run.seed))
 			var uu := fmod(u * 1.6 + float(n) / KI_LINES, 1.0)
-			var p0 := hand + Vector2.from_angle(ang) * KI_FROM * g * (1.0 - uu)
+			var p0 := hand + Vector2.from_angle(ang) * _span(run, KI_FROM * g) * (1.0 - uu)
 			band_line(p0, p0 - Vector2.from_angle(ang) * 26.0, Color(colors[0], al * uu), 3.0, 2.0, 0.6)
 		solid_ball(hand, 6.0 + 10.0 * u * g, colors[1], al, false)
 		return
@@ -249,16 +269,17 @@ func _finale(run: Dictionary, feet: Vector2, al: float) -> void:
 	if fade <= 0.01:
 		return
 	# The shock disc where the one-inch punch lands: a raised rim wave and a bright ring growing at the foe.
-	var shock := hand + dir * SHOCK_AHEAD * g + Vector2(0, SHOCK_SINK)
-	floor_wave(shock, SHOCK_R * g * ease_out(u), 10.0, 6.0, colors[0], fade)
-	floor_ring(shock, SHOCK_R * g * ease_out(u), Color(colors[1], fade), 6.0)
-	wash(shock, SHOCK_R * g, Color(colors[0], 0.35 * fade))
+	var shock := hand + dir * minf(SHOCK_AHEAD * g, _launch(run, g)) + Vector2(0, SHOCK_SINK)
+	var shock_r := _span(run, SHOCK_R * g)
+	floor_wave(shock, shock_r * ease_out(u), 10.0, 6.0, colors[0], fade)
+	floor_ring(shock, shock_r * ease_out(u), Color(colors[1], fade), 6.0)
+	wash(shock, shock_r, Color(colors[0], 0.35 * fade))
 	var push := ease_out(minf(u * 3.0, 1.0))
-	fist(hand + dir * 50.0 * g * push, GREAT_FIST * g, dir, colors[0], fade)
+	fist(hand + dir * minf(50.0 * g, _launch(run, g)) * push, _span(run, GREAT_FIST * g), dir, colors[0], fade)
 	for k in LAUNCH_RINGS:
-		var d := LAUNCH * g * ease_out(u) * (k + 1) / LAUNCH_RINGS
+		var d := _launch(run, g) * ease_out(u) * (k + 1) / LAUNCH_RINGS
 		var c := hand + dir * d
-		var r := 60.0 * g * (1.0 - 0.12 * k)
+		var r := _span(run, 60.0 * g) * (1.0 - 0.12 * k)
 		solid_loop(c, r * 0.3, r, dir.angle(), 5.0, colors[k % 2], fade)
 	if since == 0:
 		light(hand + dir * 60.0, 200.0 * g, colors[0])
@@ -271,10 +292,10 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	match mode(run):
 		&"demon":
 			# An ink splash where the storm was.
-			floor_pit(feet, SPHERE * 0.7 * g, SPHERE * 0.7 * g * ArenaView.Y_SCALE, 4.0, style().ink, 0.8 * al)
+			floor_pit(feet, _sphere(run, g) * 0.7, _sphere(run, g) * 0.7 * ArenaView.Y_SCALE, 4.0, style().ink, 0.8 * al)
 		&"finale":
 			var dir := screen_dir(int(run.facing))
-			floor_crack(PackedVector2Array([feet + dir * 30.0, feet + dir * LAUNCH * g]), 10.0 * g, 3.0, style().ink, 0.7 * al, 0.0)
-			cracks(feet + dir * 40.0, 60.0 * g, 6, int(run.seed), (colors[0] as Color).darkened(0.5), al * 0.6)
+			floor_crack(PackedVector2Array([feet + dir * 30.0, feet + dir * _launch(run, g)]), 10.0 * g, 3.0, style().ink, 0.7 * al, 0.0)
+			cracks(feet + dir * minf(40.0, _launch(run, g)), _span(run, 60.0 * g), 6, int(run.seed), (colors[0] as Color).darkened(0.5), al * 0.6)
 		_:
 			floor_ring(feet, ORBIT * g * 1.3, Color(colors[0].darkened(0.4), 0.5 * al), 3.0)

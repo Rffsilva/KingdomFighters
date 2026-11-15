@@ -38,12 +38,14 @@ const FUR_SNOUT := 0.07
 const FUR_HEAD := Vector2(0.5, 0.7)
 const FUR_EAR_GAP := 0.07
 const BEAR_LEN := 2.6
-const GRIZZLY_LEN := 2.6
-const WOLF_LEN := 1.8
+const GRIZZLY_LEN := 1.7
+const WOLF_LEN := 1.2
 const STAG_LEN := 1.4
 ## The grizzly: its height (px), how far to the caster's side and behind it stands; a rake's length.
 const GRIZZLY_H := 170.0
 const GRIZZLY_SIDE := 70.0
+## How far ahead of the caster the grizzly stands, inside the reach of its rakes (px).
+const GRIZZLY_AHEAD := 50.0
 const RAKE := 80.0
 const RAKE_TICKS := 8
 ## The wolf: head size a unit (px), its body's length.
@@ -51,7 +53,7 @@ const WOLF_HEAD := 40.0
 const WOLF_BODY := 100.0
 const WOLF_THICK := 44.0
 ## How far ahead of the caster's feet the wolf's body stands (px).
-const WOLF_AHEAD := 40.0
+const WOLF_AHEAD := 10.0
 ## The herd: stags, their head's size a unit (px), how far apart they run.
 const STAGS := 3
 const STAG_HEAD := 26.0
@@ -215,7 +217,7 @@ func _paw(run: Dictionary, c: Vector2, al: float, scale: float) -> void:
 # --- The grizzly (Grizzly Rampage) ---
 
 func _grizzly_foot(run: Dictionary, feet: Vector2) -> Vector2:
-	return feet + Vector2(-_s(run) * GRIZZLY_SIDE * 0.6, -GRIZZLY_SIDE * 0.5)
+	return feet + screen_dir(int(run.facing)) * GRIZZLY_AHEAD + Vector2(-_s(run) * GRIZZLY_SIDE * 0.3, -GRIZZLY_SIDE * 0.3)
 
 
 ## A spirit bear standing on its hind legs beside and behind the caster (under its body).

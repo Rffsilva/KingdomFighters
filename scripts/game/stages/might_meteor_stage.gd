@@ -210,9 +210,10 @@ func _wall(run: Dictionary, al: float) -> void:
 	var head: Vector2 = s.pos
 	var side := flat_dir(run).orthogonal()
 	var fire := _fire()
-	shadow(head, WALL_W * 0.4, al * fade * 0.6)
+	var wall_w := minf(WALL_W, hit_half(run, WALL_W) * 1.6)
+	shadow(head, wall_w * 0.4, al * fade * 0.6)
 	for k in WALL_FLAMES:
-		var o := (float(k) / (WALL_FLAMES - 1) - 0.5) * WALL_W
+		var o := (float(k) / (WALL_FLAMES - 1) - 0.5) * wall_w
 		var foot := ground(head, side * o)
-		flame(foot, 26.0 * (1.0 - 0.4 * absf(o) / WALL_W), fire, al * fade * WALL_ALPHA, k + tick() / 2)
+		flame(foot, 26.0 * (1.0 - 0.4 * absf(o) / wall_w), fire, al * fade * WALL_ALPHA, k + tick() / 2)
 		flame(foot - Vector2(0, WALL_UPPER), 16.0, fire, al * fade * WALL_ALPHA * 0.6, k + 5 + tick() / 2)

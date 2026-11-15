@@ -41,6 +41,7 @@ Transformations (Demon Install), time rewinds (Time Warp), buffs that start with
 
 ## Art
 - Add the id (and each follow-up's id) to `attack_motions` in `art/human/rig.tres`: pick a motion from its `motions` library (`beam`, `barrage`, `spin`, `uppercut`, `slam`, `dash`, `grab`, `sky`, ...). If none fits, add a new entry to `motions` (data, no code).
+- **The picture is where it hits**: an effect is placed and sized by the hit (`HitShape`, the stage helpers `hit_center` / `hit_radius` / `hit_spot`), never by a constant; after adding or changing a Skill, its stage or its hitbox, run the `hit-look-audit` skill and commit `data/hit_look_audit.json` (`tests/test_hit_look.gd` fails on a missing, flagged or stale row).
 - **Give it a look of its own** in `art/style/effects.tres`: its element in `elements` (every stage), and the shape of its projectile (`projectile_shapes`) or area (`area_shapes`) from the lists in `docs/design/art-style.md` (Skill effects), picked for what the Skill is (a thrown axe is an `axe`, a magic circle a `rune`), not reused from a Skill that only shares its numbers. Pick an arm motion in `attack_motions` (`art/human/rig.tres`) that acts it out. If no shape fits, propose a new one (art only). `tests/test_effect_looks.gd` checks it. Shapes that share a drawing stay alike: every crack in the floor goes through `_draw_floor_crack` in `arena_view.gd`, and the glow and floor light come from `EffectGlow` by themselves (see the `art-bible` skill, Effects). A new shape that looks like an existing one reuses its helper.
 
 ## Tests to add

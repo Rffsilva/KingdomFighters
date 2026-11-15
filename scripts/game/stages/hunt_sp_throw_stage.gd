@@ -45,6 +45,7 @@ func _dir(run: Dictionary) -> Vector2:
 
 
 func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
+	move_streak(run, al)
 	var a: ActionData = run.action
 	if ended(run) or int(run.at) > a.startup + 6:
 		return
@@ -54,13 +55,13 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 		&"fan":
 			var base := atan2(sim_dir(int(run.facing)).y, sim_dir(int(run.facing)).x)
 			for s in [-1.0, -0.5, 0.0, 0.5, 1.0]:
-				var tip := ground(feet, Vector2.from_angle(base + float(s) * WEDGE_HALF) * WEDGE_REACH * ease_out(u))
+				var tip := ground(feet, Vector2.from_angle(base + float(s) * WEDGE_HALF) * mark_r(run, WEDGE_REACH) * ease_out(u))
 				floor_crack(PackedVector2Array([feet, tip]), 6.0, MARK_DEPTH, Color(colors[1], 1.0), al, MARK_GLOW)
 		&"lotus":
 			for n in PETALS:
 				var ang := TAU * n / PETALS + u * 1.2
-				var tip := ground(feet, Vector2.from_angle(ang) * PETAL_REACH * ease_out(u))
-				var mid := ground(feet, Vector2.from_angle(ang + 0.35) * PETAL_REACH * 0.55 * ease_out(u))
+				var tip := ground(feet, Vector2.from_angle(ang) * mark_r(run, PETAL_REACH) * ease_out(u))
+				var mid := ground(feet, Vector2.from_angle(ang + 0.35) * mark_r(run, PETAL_REACH) * 0.55 * ease_out(u))
 				inked_thick(PackedVector2Array([feet, mid, tip]), Color(colors[n % 2], 0.9 * al), 2.0)
 
 
@@ -72,7 +73,7 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 		return
 	var fade := 1.0 - float(s) / HIT_TICKS
 	var feet := prey_feet(run)
-	solid_ring(feet, HIT_RADIUS * (0.6 + 0.6 * float(s) / HIT_TICKS), RING_W, Color(run.colors[0], 1.0), al * fade)
+	solid_ring(feet, mark_r(run, HIT_RADIUS) * (0.6 + 0.6 * float(s) / HIT_TICKS), RING_W, Color(run.colors[0], 1.0), al * fade)
 	if StringName(variant(run).get("trail", &"")) == &"mark":
 		for n in 2:
 			var at := feet - Vector2(0, 6.0 * n) - Vector2(0, 8.0)
@@ -92,11 +93,11 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var fd: Vector2 = fl.dir
 		var lift_px: float = fl.lift
 		var spin := float(fl.since) * SPIN_RATE
-		var trail_len := minf(TRAIL_LENGTH, (head - (fl.from as Vector2)).length() + 40.0)
+		var trail_len := minf(TRAIL_LENGTH, tail_len(fl, TRAIL_LENGTH))
 		# Axes and needles come as a spread of three, a knife as one (the ghost trail adds its twins).
 		var copies := [-1.0, 0.0, 1.0] if missile == &"axe" and trail == &"blur" else [0.0]
 		for c in copies:
-			var off := fd.orthogonal() * MISSILE_SPREAD * float(c)
+			var off := fd.orthogonal() * mark_w(run, MISSILE_SPREAD) * float(c)
 			var h := head + off
 			match trail:
 				&"ghost":
@@ -119,13 +120,13 @@ func draw_air(run: Dictionary, al: float) -> void:
 		if s >= 0 and s < HIT_TICKS:
 			var fade := 1.0 - float(s) / HIT_TICKS
 			var c := chest(prey_feet(run))
-			impact(c, prey_feet(run), FLASH_R, colors, al, float(s) / HIT_TICKS, int(run.seed))
+			impact(c, prey_feet(run), mark_r(run, FLASH_R), colors, al, float(s) / HIT_TICKS, int(run.seed))
 			if missile != &"needle" and missile != &"axe":
 				for n in 3:
 					knife(c + Vector2((n - 1) * 14.0, -6.0 * n), Vector2(0.15 * (n - 1), 1.0).normalized(), KNIFE_LENGTH * 0.7, colors, al * fade, false)
 			if missile == &"needle":
 				for n in NEEDLES:
-					var off := Vector2(noise(n, int(run.seed)) - 0.5, noise(n, int(run.seed) + 5) - 0.5) * NEEDLE_SPREAD
+					var off := Vector2(noise(n, int(run.seed)) - 0.5, noise(n, int(run.seed) + 5) - 0.5) * mark_w(run, NEEDLE_SPREAD)
 					needle(c + off, d.rotated((noise(n, 3) - 0.5) * 0.6), 50.0, colors, al * fade, CHEST_LIFT)
 
 

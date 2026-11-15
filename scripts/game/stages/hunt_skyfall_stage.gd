@@ -73,6 +73,11 @@ func _zone(run: Dictionary) -> Vector2:
 	return to_screen(run.zone)
 
 
+## The zone's radius as drawn: the rung's size, never past what the volley covers.
+func _zone_r(run: Dictionary) -> float:
+	return minf(float(run.zone_r) * scale_of(run), hit_radius(run, float(run.zone_r) * scale_of(run)))
+
+
 func _missile(run: Dictionary) -> StringName:
 	return StringName(variant(run).get("missile", &"arrow"))
 
@@ -105,7 +110,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 func _floor(run: Dictionary, al: float) -> void:
 	var zone := _zone(run)
 	var colors: Array = run.colors
-	var r := float(run.zone_r) * scale_of(run)
+	var r := _zone_r(run)
 	var t := run_tick(run)
 	var raining := t < int(run.spawn) + int(run.life)
 	var k_name := kind(run)
@@ -146,7 +151,7 @@ func _net_floor(run: Dictionary, zone: Vector2, r: float, colors: Array, al: flo
 func _air(run: Dictionary, al: float) -> void:
 	var zone := _zone(run)
 	var colors: Array = run.colors
-	var r := float(run.zone_r) * scale_of(run)
+	var r := _zone_r(run)
 	var t := run_tick(run)
 	var spawn := int(run.spawn)
 	var life := int(run.life)

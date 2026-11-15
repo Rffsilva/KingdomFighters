@@ -12,6 +12,8 @@ extends HuntStage
 
 const LOOK := &"hunt_blink"
 const AFTER_TICKS := 120
+## What stays round the caster itself (a cast mark, the scroll, a vanish): within this many px.
+const NEAR_CAP := 55.0
 ## Cuts: half their length through the prey, their width.
 const CUT_THICK := 4.0
 const FLASH_R := 60.0
@@ -94,6 +96,8 @@ func ghost(_f: FighterState, colors: Array) -> Dictionary:
 
 func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) -> void:
 	_floor(run, al)
+	reach_mark(run, al)
+	move_streak(run, al)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
@@ -137,15 +141,17 @@ func _cut_line(run: Dictionary, k: int, prey: Vector2) -> Array:
 	var c := chest(prey)
 	match kind(run):
 		&"triangle":
-			var p1 := c + Vector2.from_angle(_cut_angle(run, k)) * TRIANGLE * Vector2(1.0, ArenaView.Y_SCALE)
-			var p2 := c + Vector2.from_angle(_cut_angle(run, k + 1)) * TRIANGLE * Vector2(1.0, ArenaView.Y_SCALE)
+			var p1 := c + Vector2.from_angle(_cut_angle(run, k)) * mark_r(run, TRIANGLE) * Vector2(1.0, ArenaView.Y_SCALE)
+			var p2 := c + Vector2.from_angle(_cut_angle(run, k + 1)) * mark_r(run, TRIANGLE) * Vector2(1.0, ArenaView.Y_SCALE)
 			return [p1 + (p1 - p2) * 0.25, p2 + (p2 - p1) * 0.25]
 		&"contract":
 			var d := ground(Vector2.ZERO, sim_dir(int(run.facing))).normalized()
-			return [c - d * CUT_HALF * 1.8, c + d * CUT_HALF * 1.8]
+			var half := minf(CUT_HALF * 1.8, hit_radius(run, CUT_HALF * 1.8))
+			return [c - d * half, c + d * half]
 		_:
 			var d := Vector2.from_angle(_cut_angle(run, k))
-			return [c - d * CUT_HALF, c + d * CUT_HALF]
+			var half := mark_r(run, CUT_HALF)
+			return [c - d * half, c + d * half]
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -172,12 +178,12 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var cc := chest(prey)
 				var dd: Vector2 = ((ln[1] as Vector2) - (ln[0] as Vector2)).normalized()
 				for sg in [-1.0, 1.0]:
-					var arm: Vector2 = dd.rotated(0.9 * float(sg)) * X_ARM * (0.6 + 0.4 * (1.0 - xf))
+					var arm: Vector2 = dd.rotated(0.9 * float(sg)) * mark_r(run, X_ARM) * (0.6 + 0.4 * (1.0 - xf))
 					bold_blade(cc - arm, cc + arm, 26.0, colors, al * end_fade * minf(1.0, xf * 2.0), false)
 		if fresh > 0.0:
 			band_line(ln[0], ln[1], Color(lit_tone(Color(colors[1], 1.0)), al * fresh), w * 0.7, 0.0, 0.0)
-			knife(ln[1], ((ln[1] as Vector2) - ln[0]).normalized(), 100.0, colors, al * fresh, true)
-			impact(chest(prey), prey, FLASH_R, colors, al * end_fade, 1.0 - fresh, k)
+			knife(ln[1], ((ln[1] as Vector2) - ln[0]).normalized(), mark_r(run, 100.0), colors, al * fresh, true)
+			impact(chest(prey), prey, mark_r(run, FLASH_R), colors, al * end_fade, 1.0 - fresh, k)
 	match kind(run):
 		&"star":
 			pass
@@ -196,7 +202,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 					var hc: Vector2 = (s[1] as Vector2) - Vector2(0, GHOST_H * 0.5)
 					for q in 3:
 						var sd := Vector2.from_angle(-0.5 + 0.5 * float(q) + 0.2 * noise(q, int(s[2])))
-						var reach := VANISH_SLASH * (0.6 + 0.4 * minf(1.0, u * 4.0))
+						var reach := minf(VANISH_SLASH, NEAR_CAP) * (0.6 + 0.4 * minf(1.0, u * 4.0))
 						band_line(hc - sd * reach, hc + sd * reach, Color(lit_tone(Color(colors[1], 1.0)), 0.9 * (1.0 - u) * al), 6.0, 0.0, 0.0)
 		&"barrage":
 			if part(run) == 0 and not ended(run) and since >= -2:
@@ -204,15 +210,16 @@ func draw_air(run: Dictionary, al: float) -> void:
 					var cycle := fposmod(float(since + n * 2) / 6.0, 1.0)
 					var ang := TAU * noise(n, int(run.seed) + since / 6)
 					var d := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
-					var tip := chest(prey) + d * lerpf(THRUST_FROM, 18.0, ease_in(cycle))
-					bold_trail(tip + d * THRUST_LENGTH * 0.3, -d, THRUST_LENGTH * 1.4, 16.0, colors, 0.8 * al)
-					knife(tip, -d, THRUST_LENGTH * 0.7, colors, al * (1.0 - cycle * 0.5), true)
+					var tl := mark_r(run, THRUST_LENGTH)
+					var tip := chest(prey) + d * lerpf(mark_r(run, THRUST_FROM), 18.0, ease_in(cycle))
+					bold_trail(tip + d * tl * 0.3, -d, tl * 1.4, 16.0, colors, 0.8 * al)
+					knife(tip, -d, tl * 0.7, colors, al * (1.0 - cycle * 0.5), true)
 					if cycle > 0.8:
-						impact(chest(prey), prey, FLASH_R * 0.6, colors, al, 0.5, n)
+						impact(chest(prey), prey, mark_r(run, FLASH_R * 0.6), colors, al, 0.5, n)
 			if part(run) == 1 and not ended(run) and since >= 0:
 				var u := clampf(float(since + 1) / 6.0, 0.0, 1.0)
 				var d := ground(Vector2.ZERO, sim_dir(int(run.facing))).normalized()
-				moon_plane(chest(prey), d.rotated(-0.6), CUT_HALF * 1.2 * ease_out(u), 0.25, Color(colors[0], 1.0), al * (1.0 - u * 0.6), CHEST_LIFT)
+				moon_plane(chest(prey), d.rotated(-0.6), mark_r(run, CUT_HALF * 1.2) * ease_out(u), 0.25, Color(colors[0], 1.0), al * (1.0 - u * 0.6), CHEST_LIFT)
 		&"contract":
 			_contract(run, prey, colors, al * end_fade, since)
 
@@ -246,18 +253,18 @@ func _smoke(at: Vector2, s: float, colors: Array, al: float, seed: int) -> void:
 ## the prey and stamps on it.
 func _contract(run: Dictionary, prey: Vector2, colors: Array, al: float, since: int) -> void:
 	var a: ActionData = run.action
-	var home := to_screen(run.origin) + Vector2(-SCROLL_SIDE * 0.6, SCROLL_FOOT * 0.5)
+	var home := to_screen(run.origin) + Vector2(0.0, SCROLL_FOOT * 0.5)
 	var unroll := ease_out(float(int(run.at) + 1) / a.startup) if not ended(run) else 1.0
 	var scroll_al := al * (1.0 - clampf(float(since) / SCROLL_FADE, 0.0, 1.0)) if since >= 0 or ended(run) else al
 	if ended(run):
 		scroll_al = 0.0
 	if scroll_al > 0.01:
 		# A scroll lying open on the floor: a paper slab with thick wooden rollers, lines of writing and a wax seal.
-		var w := SCROLL_W * unroll
+		var w := minf(SCROLL_W, NEAR_CAP * 2.0) * unroll
 		var paper := Color(style().bone, 1.0)
 		cast(home, w * 0.4, SCROLL_THICK * 2.0, scroll_al)
 		solid_box(home, w, SCROLL_D, SCROLL_THICK, paper, scroll_al, 0.0)
-		light_pool(home, SCROLL_W * 0.9, Color(colors[0], 1.0), 0.5 * scroll_al)
+		light_pool(home, minf(SCROLL_W * 0.9, NEAR_CAP), Color(colors[0], 1.0), 0.5 * scroll_al)
 		for sd in [-1.0, 1.0]:
 			var roll := ground(home, Vector2(w * 0.5 * float(sd), 0.0))
 			solid_pillar(roll + Vector2(0, SCROLL_D * ArenaView.Y_SCALE * 0.5), SCROLL_D * ArenaView.Y_SCALE + 14.0, 18.0, Color(style().wood_light, scroll_al), 1.0)
@@ -280,15 +287,15 @@ func _contract(run: Dictionary, prey: Vector2, colors: Array, al: float, since: 
 		var c := chest(prey)
 		var d := (c - home).normalized()
 		for k in 2:
-			var tip := home.lerp(c + d * 80.0, ease_out(u)) + d.orthogonal() * (float(k) - 0.5) * 30.0
+			var tip := home.lerp(c + d * minf(80.0, hit_radius(run, 80.0)), ease_out(u)) + d.orthogonal() * (float(k) - 0.5) * 30.0
 			bold_trail(tip, d, 200.0 * u, 26.0, colors, al * fade)
 			bold_blade(tip - d * 120.0, tip + d * 40.0, 24.0, colors, al * fade)
 		if u >= 1.0 or ended(run):
 			var press := ease_out(clampf((age - 6.0) / 6.0, 0.0, 1.0))
-			_seal(pf + Vector2(0, 4), SEAL * STAMP_SIZE * (0.7 + 0.3 * press), colors, al * fade * press, true)
-			solid_ring(pf, 92.0, 11.0, Color(lit_tone(Color(colors[1], 1.0)), 1.0), al * fade * press)
-			light_pool(pf, 130.0, Color(colors[0], 1.0), al * fade)
-			impact(c, pf, FLASH_R * 1.1, colors, al, clampf((age - 8.0) / 24.0, 0.0, 1.0), 2)
+			_seal(pf + Vector2(0, 4), mark_r(run, SEAL * STAMP_SIZE) * (0.7 + 0.3 * press), colors, al * fade * press, true)
+			solid_ring(pf, mark_r(run, 92.0), 11.0, Color(lit_tone(Color(colors[1], 1.0)), 1.0), al * fade * press)
+			light_pool(pf, mark_r(run, 130.0), Color(colors[0], 1.0), al * fade)
+			impact(c, pf, mark_r(run, FLASH_R * 1.1), colors, al, clampf((age - 8.0) / 24.0, 0.0, 1.0), 2)
 
 
 func _seal(c: Vector2, r: float, colors: Array, al: float, on_floor := false) -> void:
@@ -320,22 +327,22 @@ func _floor(run: Dictionary, al: float) -> void:
 			# The star cut into the floor under the prey.
 			for k in cuts:
 				var d := Vector2.from_angle(_cut_angle(run, k))
-				floor_crack(PackedVector2Array([ground(prey, -d * CUT_HALF * 0.8), ground(prey, d * CUT_HALF * 0.8)]), 8.0, MARK_DEPTH, Color(colors[0], 1.0), 0.7 * al, MARK_GLOW)
+				floor_crack(PackedVector2Array([ground(prey, -d * mark_r(run, CUT_HALF) * 0.8), ground(prey, d * mark_r(run, CUT_HALF) * 0.8)]), 8.0, MARK_DEPTH, Color(colors[0], 1.0), 0.7 * al, MARK_GLOW)
 			var a: ActionData = run.action
 			if part(run) == 1 or (ended(run) and since_end(run) < 20):
 				var lock := ease_out(float(int(run.at) + 1) / 6.0) if not ended(run) else 1.0
-				_reticle(prey, RETICLE * (1.6 - 0.6 * lock), colors, al * ((1.0 - clampf(float(since_end(run)) / 30.0, 0.0, 1.0)) if ended(run) else 1.0), lock * PI * 0.25)
+				_reticle(prey, mark_r(run, RETICLE) * (1.6 - 0.6 * lock), colors, al * ((1.0 - clampf(float(since_end(run)) / 30.0, 0.0, 1.0)) if ended(run) else 1.0), lock * PI * 0.25)
 		&"triangle":
 			if cuts.size() >= 3 or ended(run):
 				for k in 3:
-					var foot := ground(prey, Vector2.from_angle(_cut_angle(run, k)) * TRIANGLE)
+					var foot := ground(prey, Vector2.from_angle(_cut_angle(run, k)) * mark_r(run, TRIANGLE))
 					var lean := (prey - foot).normalized().x * 0.6
 					stuck(foot, lean, 80.0, colors, al, &"needle")
 		&"barrage":
 			if part(run) == 1 or ended(run):
 				for n in 16:
 					var d := Vector2.from_angle(TAU * n / 16.0)
-					floor_crack(PackedVector2Array([ground(prey, d * 60.0), ground(prey, d * 100.0)]), 8.0, MARK_DEPTH, Color(colors[0], 1.0), 0.8 * al, MARK_GLOW)
+					floor_crack(PackedVector2Array([ground(prey, d * mark_r(run, 60.0)), ground(prey, d * mark_r(run, 100.0))]), 8.0, MARK_DEPTH, Color(colors[0], 1.0), 0.8 * al, MARK_GLOW)
 		&"contract":
 			if ended(run):
-				_seal(prey + Vector2(0, 4), SEAL * 1.8, colors, al * 0.85, true)
+				_seal(prey + Vector2(0, 4), mark_r(run, SEAL * 1.8), colors, al * 0.85, true)

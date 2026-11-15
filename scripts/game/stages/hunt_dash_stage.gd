@@ -80,6 +80,7 @@ func _track(run: Dictionary) -> Array:
 
 func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) -> void:
 	_floor(run, al)
+	move_streak(run, al)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
@@ -94,6 +95,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var lift := Vector2(0, ArenaView.RIG.shoulder_height)
 	var d := ground(Vector2.ZERO, sim_dir(int(run.facing))).normalized()
 	var side := d.orthogonal()
+	var fling := mark_w(run, FLING_OUT)
+	var whirl := minf(WHIRL_RADIUS, mark_r(run, WHIRL_RADIUS))
 	match kind(run):
 		&"strafe":
 			for n in range(a.move_start, mini(path.size(), a.move_start + a.move_frames), FLING_EVERY):
@@ -103,16 +106,16 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var from := to_screen(path[n]) - lift
 				for s in [-1.0, 1.0]:
 					var dir := (side * float(s) + d * 0.3).normalized()
-					var tip := from + dir * FLING_OUT * ease_out(u) + Vector2(0, lift.y * u)
-					drop_shadow(from + lift + dir * FLING_OUT * ease_out(u), lift.y * (1.0 - u), 14.0, al)
+					var tip := from + dir * fling * ease_out(u) + Vector2(0, lift.y * u)
+					drop_shadow(from + lift + dir * fling * ease_out(u), lift.y * (1.0 - u), 14.0, al)
 					bold_trail(tip, dir, FLING_LENGTH * 1.6, 14.0, colors, 0.8 * al)
 					knife(tip, dir, FLING_LENGTH, colors, al, true)
 			if not ended(run) and at >= a.move_start and at < a.move_start + a.move_frames:
 				var me := to_screen(run.pos) - lift
-				bold_trail(me, d, 320.0, STREAK_WIDTH, colors, 0.8 * al)
+				bold_trail(me, d, minf(320.0, to_screen(run.origin).distance_to(me + lift) + 24.0), STREAK_WIDTH, colors, 0.8 * al)
 				impact(me + d * 40.0, me + lift + d * 40.0, FLASH_R, colors, al, 0.4, at)
 				for n in 2:
-					arrow(me + d * (150.0 + 130.0 * n), d, 110.0, colors, al, 7.0, lift.y)
+					arrow(me + d * minf(150.0 + 130.0 * n, hit_far(run, 400.0) - 20.0), d, 110.0, colors, al, 7.0, lift.y)
 		&"dance":
 			if not ended(run):
 				var me := to_screen(run.pos)
@@ -120,14 +123,14 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var spin := at * WHIRL_TURN
 				for n in WHIRL_KNIVES:
 					var ang := spin + TAU * n / WHIRL_KNIVES
-					var at_pt := ground(me, Vector2.from_angle(ang) * WHIRL_RADIUS) - waist
+					var at_pt := ground(me, Vector2.from_angle(ang) * whirl) - waist
 					var tangent := ground(Vector2.ZERO, Vector2.from_angle(ang + PI * 0.5)).normalized()
 					drop_shadow(at_pt + waist, waist.y, 12.0, al)
 					knife(at_pt, tangent, FLING_LENGTH * 0.5 * orbit_scale(ang), colors, al, true)
 				# One bright trail winds behind the dancer; the ring is a thin hoop well clear of the body.
 				var back := -d
 				bold_trail(me - Vector2(0, WAIST_LIFT) + back * 30.0, back, 240.0, 26.0, colors, 0.7 * al)
-				solid_loop(me - waist, WHIRL_RADIUS, WHIRL_RADIUS * ArenaView.Y_SCALE, 0.0, 4.0, Color(colors[1], 1.0), 0.5 * al)
+				solid_loop(me - waist, whirl, whirl * ArenaView.Y_SCALE, 0.0, 4.0, Color(colors[1], 1.0), 0.5 * al)
 		&"pools":
 			_leaps(run, path, colors, al, at)
 
@@ -157,7 +160,7 @@ func _leaps(run: Dictionary, path: Array, colors: Array, al: float, at: int) -> 
 			band_polyline(pts, Color(colors[0], al * (1.0 - float(age) / 20.0)), 14.0)
 			# A bold slash across the prey's side as the shadow self lands.
 			var prey_c := chest(prey_feet(run))
-			cut_crescent(prey_c - Vector2(70.0 - 40.0 * (k % 2), 40.0), prey_c + Vector2(70.0, 30.0 * (1 + k % 2)), 26.0, Color(colors[k % 2], 1.0), al * (1.0 - float(age) / 20.0))
+			cut_crescent(prey_c - Vector2(mark_r(run, 70.0) - 40.0 * (k % 2), 40.0), prey_c + Vector2(mark_r(run, 70.0), 30.0 * (1 + k % 2)), 26.0, Color(colors[k % 2], 1.0), al * (1.0 - float(age) / 20.0))
 
 
 ## Dark selves of the hunter circling the prey, each with a bright purple slash across it.
@@ -173,7 +176,7 @@ func _circle_selves(run: Dictionary, colors: Array, al: float, at: int) -> void:
 	var order := []
 	for n in SELVES:
 		var ang := TAU * n / SELVES + float(at) * SELF_TURN
-		order.append([ground(prey, Vector2.from_angle(ang) * SELF_RADIUS), ang])
+		order.append([ground(prey, Vector2.from_angle(ang) * mark_r(run, SELF_RADIUS)), ang])
 	order.sort_custom(func(x, y) -> bool: return x[0].y < y[0].y)
 	var c := chest(prey)
 	for o in order:
@@ -199,7 +202,7 @@ func _floor(run: Dictionary, al: float) -> void:
 					continue
 				var from := to_screen(path[n])
 				for s in [-1.0, 1.0]:
-					var foot := from + (side * float(s) + d * 0.3).normalized() * FLING_OUT
+					var foot := from + (side * float(s) + d * 0.3).normalized() * mark_w(run, FLING_OUT)
 					stuck(foot, float(s) * 0.5, 80.0, colors, al, &"needle")
 		&"dance":
 			for n in range(0, path.size(), STEP_EVERY):
@@ -207,19 +210,19 @@ func _floor(run: Dictionary, al: float) -> void:
 				floor_plate(foot, 12.0, 12.0 * ArenaView.Y_SCALE, 2.0, Color(style().ink, 1.0), 0.5 * al)
 			for n in range(a.move_start, path.size(), CIRCLES_EVERY):
 				var c := to_screen(path[n])
-				solid_ring(c, WHIRL_RADIUS, 6.0, Color(colors[0], 1.0), 0.6 * al)
+				solid_ring(c, mark_r(run, WHIRL_RADIUS), 6.0, Color(colors[0], 1.0), 0.6 * al)
 		&"pools":
 			for p in shots(run):
 				var ps := p as ProjectileState
 				var c := to_screen(ps.pos)
 				var fade := clampf(float(ps.ticks_left) / 20.0, 0.0, 1.0)
 				var grow := ease_out(float(age_of(ps) + 1) / 6.0)
-				floor_pit(c, POOL * grow, POOL * grow * ArenaView.Y_SCALE, PIT_DEPTH, Color(style().void_color, 1.0), 0.9 * al * fade)
-				solid_ring(c, POOL * grow * 0.8, 6.0, Color(colors[0], 1.0), 0.8 * al * fade)
-				light_pool(c, POOL * grow * 1.4, Color(colors[0], 1.0), 0.9 * al * fade)
+				floor_pit(c, mark_r(run, POOL) * grow, mark_r(run, POOL) * grow * ArenaView.Y_SCALE, PIT_DEPTH, Color(style().void_color, 1.0), 0.9 * al * fade)
+				solid_ring(c, mark_r(run, POOL) * grow * 0.8, 6.0, Color(colors[0], 1.0), 0.8 * al * fade)
+				light_pool(c, mark_r(run, POOL) * grow * 1.4, Color(colors[0], 1.0), 0.9 * al * fade)
 				# Tendrils of shadow licking up from its edge.
 				for n in 4:
 					var ang := TAU * n / 4.0 + v.sim.tick * 0.05
-					var foot := ground(c, Vector2.from_angle(ang) * POOL * grow * 0.9)
+					var foot := ground(c, Vector2.from_angle(ang) * mark_r(run, POOL) * grow * 0.9)
 					var sway := sin(v.sim.tick * 0.2 + n) * 6.0
 					solid_spike(foot, 34.0 + 10.0 * sin(v.sim.tick * 0.15 + n), TENDRIL_W, Color(style().void_color, 0.9 * al * fade), 1.0, sway)

@@ -94,14 +94,32 @@ func ahead(run: Dictionary) -> Vector2:
 
 ## The run's prey on screen: its target, else its first hit, else `fallback_px` ahead of the caster.
 func prey_feet(run: Dictionary, fallback_px: float) -> Vector2:
+	# A prey or a spot the Skill cannot reach is not flown to: every spot is pulled into the hit (hit_spot).
 	var t := int(run.target)
 	if t >= 0 and t < v.sim.fighters.size() and not ended(run):
-		return to_screen(v.sim.fighters[t].pos)
+		return hit_spot(run, v.sim.fighters[t].pos)
 	if int(run.hit_tick) >= 0:
 		return to_screen(run.hit_pos)
 	if t >= 0:
-		return to_screen(run.target_pos)
-	return ground(to_screen(run.pos), flat_dir(run) * fallback_px)
+		return hit_spot(run, run.target_pos)
+	return hit_spot(run, run.pos + Vector2i(flat_dir(run) * fallback_px * CombatSim.UNITS_PER_PX))
+
+
+## A screen spot pulled back from the far end of a BOX hit by `inset` px (the half size of the picture drawn
+## there), so a picture centred on a prey at the hit's edge still ends inside the hit.
+func hit_inset(run: Dictionary, p: Vector2, inset: float) -> Vector2:
+	var shape := hit(run)
+	if int(shape.kind) != HitShape.Kind.BOX:
+		return p
+	var feet := to_screen(run.pos)
+	var rel := p - feet
+	var flat := Vector2(rel.x, rel.y / ArenaView.Y_SCALE)
+	var dir := hit_dir(run)
+	var limit := maxf(float(shape.far) - inset, float(shape.radius) * 0.5)
+	var over := flat.dot(dir) - limit
+	if over > 0.0:
+		flat -= dir * over
+	return feet + Vector2(flat.x, flat.y * ArenaView.Y_SCALE)
 
 
 ## Locks the nearest prey within `px` on the run (target and target_pos), else a spot `px` * 0.5 ahead.
@@ -606,13 +624,19 @@ func burst_fade(run: Dictionary) -> float:
 	return 1.0 - clampf(float(act_age(run) - SP_LIFE) / float(SP_LIFE), 0.0, 1.0)
 
 
-## The radius of a Special's burst in flat px: its area's true reach, else the default scaled by the rung.
+## The radius of a Special's burst in flat px: the radius of what it hits (its area, its zone, half its box);
+## only a Skill that hits nothing takes the default scaled by the rung.
 func sp_radius(run: Dictionary, share := 1.0) -> float:
-	return maxf(float(run.reach), SP_RADIUS * 0.6 * sp_size(run) * share) if float(run.reach) > 0.0 else SP_RADIUS * sp_size(run) * share
+	return hit_radius(run, SP_RADIUS * sp_size(run) * share)
 
 
-## Where a Special lands in front of the caster (its prey, else `ahead_px` along the facing).
+## Where a Special lands: the centre of its hit when that is round the caster or its projectile is out, else
+## its prey pulled into the hit, else `ahead_px` along the facing (only for a Skill that hits nothing).
 func sp_spot(run: Dictionary, ahead_px: float) -> Vector2:
+	if hit_round_caster(run) or bool(run.get("shot_seen", false)):
+		return hit_center(run)
+	if int(hit(run).kind) != HitShape.Kind.NONE and int(run.target) < 0 and int(run.hit_tick) < 0:
+		return hit_center(run)
 	return prey_feet(run, ahead_px)
 
 

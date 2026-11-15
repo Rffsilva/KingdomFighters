@@ -172,8 +172,13 @@ func step(sim: CombatSim, events: Array[Dictionary]) -> void:
 			run.facing = f.facing
 			if f.action.area_radius > 0:
 				run.reach = float(sim.area_radius_of(f))
+			if run.hit_action != f.action:
+				run.hit = HitShape.of(sim, f)
+				run.hit_action = f.action
 		elif not run.is_empty() and int(run.ended) < 0:
 			run.ended = sim.tick
+		if not run.is_empty():
+			_follow_shot(sim, i, run)
 		if not run.is_empty() and int(run.ended) < 0:
 			for e in events:
 				if e.get("type", "") == "hit" and int(e.get("attacker", -1)) == i and int(run.hit_tick) < 0:
@@ -202,14 +207,28 @@ static func chain_of(a: ActionData) -> Array:
 func _start(sim: CombatSim, i: int, f: FighterState, look: StringName, st: SkillStage) -> Dictionary:
 	var a := f.action
 	var reach := float(sim.area_radius_of(f)) if a.area_radius > 0 else 0.0
-	var run := {"look": look, "chain": chain_of(a), "head_serial": f.action_serial, "start": sim.tick - f.action_tick,
+	var run := {"look": look, "fighter": i, "chain": chain_of(a), "head_serial": f.action_serial, "start": sim.tick - f.action_tick,
 		"origin": f.pos, "pos": f.pos, "facing": f.facing, "colors": SkillShapes.colors_of(a, f.stats),
 		"archetype": SkillShapes.archetype_of(a, f.stats), "element": ArenaView.LOOKS.element(a.id),
 		"rung": ImpactWeight.rung(a), "hits": hits_of(a), "seed": f.action_serial % 997, "reach": reach,
 		"action": a, "at": f.action_tick, "ended": -1, "target": -1, "target_pos": f.pos,
-		"hit_tick": -1, "hit_pos": f.pos, "part_start": 0}
+		"hit_tick": -1, "hit_pos": f.pos, "part_start": 0,
+		"hit": HitShape.of(sim, f), "hit_action": a, "shot_pos": f.pos, "shot_live": false, "shot_seen": false}
 	st.start(run, sim, i, f)
 	return run
+
+
+## Keeps where the run's projectile is (the first one fighter i owns that an action of the chain fired):
+## `shot_pos`, `shot_live` while it flies or lies, `shot_seen` once there was one. A stage draws its missile,
+## zone or burst there (SkillStage.hit_center), so the picture is where the sim hits.
+func _follow_shot(sim: CombatSim, i: int, run: Dictionary) -> void:
+	run.shot_live = false
+	for p in sim.projectiles:
+		if p.owner == i and p.action != null and p.action.id in run.chain:
+			run.shot_pos = p.pos
+			run.shot_live = true
+			run.shot_seen = true
+			return
 
 
 ## How many hits an action lands on one target at most: one, or one per rehit over its active frames.

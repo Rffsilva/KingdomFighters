@@ -165,7 +165,7 @@ func zone_screen(run: Dictionary) -> Vector2:
 	for p in live(run):
 		if p.action.projectile != null and p.action.projectile.speed == 0:
 			return to_screen(p.pos)
-	return to_screen(run.zone)
+	return hit_spot(run, run.zone)
 
 
 ## The radius (px) of the run's projectile zone, or `fallback`.

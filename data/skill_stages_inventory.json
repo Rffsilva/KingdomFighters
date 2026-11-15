@@ -3939,7 +3939,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "arcane_sp_field"
+			"stage": "arcane_sp_blackhole3d"
 		},
 		{
 			"archetype": "wizard",
@@ -9596,7 +9596,7 @@
 				"catalog",
 				"preset"
 			],
-			"stage": "faith_sp_burst"
+			"stage": "faith_sp_bell3d"
 		},
 		{
 			"archetype": "cleric",

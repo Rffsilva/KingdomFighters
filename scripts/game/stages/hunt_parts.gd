@@ -39,10 +39,22 @@ func kind(run: Dictionary, fallback := &"") -> StringName:
 	return StringName(variant(run).get("kind", fallback))
 
 
+## The variant of a chain's first action; a follow-up cast alone (`twin_fangs_second`) takes its first part's.
+func _variant_of(id: StringName) -> Dictionary:
+	var all := variants()
+	var name := String(id)
+	while not all.has(StringName(name)):
+		var cut := name.rfind("_")
+		if cut <= 0:
+			return {}
+		name = name.substr(0, cut)
+	return all[StringName(name)]
+
+
 ## Keeps the caster's index, the variant and the prey (with none, a spot `PREY_PX` / 2 ahead).
 func start(run: Dictionary, sim: CombatSim, i: int, f: FighterState) -> void:
 	run.caster = i
-	run.variant = variants().get(StringName(run.chain[0]), {})
+	run.variant = _variant_of(StringName(run.chain[0]))
 	run.target = prey(sim, i, f, PREY_PX)
 	run.target_pos = sim.fighters[run.target].pos if run.target >= 0 \
 		else f.pos + Vector2i(sim_dir(f.facing) * PREY_PX * 0.5 * CombatSim.UNITS_PER_PX)
@@ -101,10 +113,128 @@ static func age_of(p: ProjectileState) -> int:
 ## The prey's feet on screen (live while the run is on, its last place after).
 func prey_feet(run: Dictionary) -> Vector2:
 	var t := int(run.target)
+	var aim := _aim_run(run)
 	if t >= 0 and t < v.sim.fighters.size() and not ended(run):
 		run.target_pos = v.sim.fighters[t].pos
-		return to_screen(v.sim.fighters[t].pos)
-	return to_screen(run.hit_pos if int(run.hit_tick) >= 0 else run.target_pos)
+		# A prey the Skill cannot reach is not flown to: the picture goes where the Skill really lands.
+		if hit_spot_world(aim, run.target_pos) != run.target_pos:
+			var spot := _open_spot(aim)
+			if spot.is_finite():
+				return spot
+		return _held_in(aim, hit_spot(aim, v.sim.fighters[t].pos))
+	if int(run.hit_tick) >= 0:
+		return to_screen(run.hit_pos)
+	if t < 0:
+		var open := _open_spot(aim)
+		if open.is_finite():
+			return open
+	return _held_in(aim, hit_spot(aim, run.target_pos))
+
+
+## A BOX hit's spot held this share of the box's half length inside its far end, so a picture centred on a prey at
+## the far end still ends about where the hit does.
+const BOX_INSET_SHARE := 0.6
+func _held_in(aim: Dictionary, p: Vector2) -> Vector2:
+	var shape := hit(aim)
+	if int(shape.kind) != HitShape.Kind.BOX:
+		return p
+	var feet := to_screen(aim.pos)
+	var rel := p - feet
+	var flat := Vector2(rel.x, rel.y / ArenaView.Y_SCALE)
+	var dir := hit_dir(aim)
+	var limit := maxf(float(shape.far) - float(shape.radius) * BOX_INSET_SHARE, float(shape.near))
+	var over := flat.dot(dir) - limit
+	if over > 0.0:
+		flat -= dir * over
+	return feet + Vector2(flat.x, flat.y * ArenaView.Y_SCALE)
+
+
+## The run as its missile sees it: a melee move that also fires (a hop and a throw) lands its picture where the
+## projectile lands, so the run's hit is the shot's own shape; the run itself otherwise.
+func _aim_run(run: Dictionary) -> Dictionary:
+	var shape := hit(run)
+	if not shape.has("shot"):
+		return run
+	var aim := run.duplicate()
+	aim.hit = shape.shot
+	return aim
+
+
+## Where a Skill with no prey in reach lands: a shot's whole flight, a box's far end, a zone's own centre; INF for a
+## hit that is round the caster (the caller pulls its spot into it).
+func _open_spot(run: Dictionary) -> Vector2:
+	match int(hit(run).kind):
+		HitShape.Kind.SHOT, HitShape.Kind.SEEK:
+			return ground(to_screen(run.pos), sim_dir(int(run.facing)) * maxf(hit_far(run), 1.0))
+		HitShape.Kind.BOX:
+			return _held_in(run, ground(to_screen(run.pos), sim_dir(int(run.facing)) * maxf(hit_far(run), 1.0)))
+		HitShape.Kind.ZONE:
+			return hit_center(run)
+	return Vector2.INF
+
+
+## A mark's size kept to what the hit covers: `base` px, at most the hit's radius plus MARK_SLACK (a Skill that hits
+## nothing keeps `base`).
+const MARK_SLACK := 6.0
+func mark_r(run: Dictionary, base: float) -> float:
+	return minf(base, hit_radius(run, base) + MARK_SLACK)
+
+
+## How far behind its head a flown missile may draw its trail or shaft: what it has flown plus TRAIL_PAD, so a short
+## shot never trails behind the caster. `want` is the length the picture would like.
+const TRAIL_PAD := 24.0
+func tail_len(fl: Dictionary, want: float) -> float:
+	return minf(want, (fl.head as Vector2).distance_to(fl.from as Vector2) + TRAIL_PAD)
+
+
+## The true reach of a close blow, drawn on the floor for REACH_TICKS from its first active frame: a ring at an area's
+## radius round the caster, a strip along a box. A shot, a zone and a rain draw their own flight.
+const REACH_TICKS := 16
+const REACH_W := 6.0
+const REACH_STRIP := 16.0
+func reach_mark(run: Dictionary, al: float, colors: Array = []) -> void:
+	if ended(run) or run.action == null:
+		return
+	var s := since_active(run)
+	if s < 0 or s > REACH_TICKS:
+		return
+	var tone: Color = (colors if not colors.is_empty() else run.colors)[0]
+	var fade := 1.0 - float(s) / REACH_TICKS
+	var shape := hit(run)
+	var feet := to_screen(run.pos)
+	match int(shape.kind):
+		HitShape.Kind.AREA:
+			solid_ring(feet, float(shape.radius), REACH_W, tone, al * fade)
+		HitShape.Kind.BOX:
+			var d := hit_dir(run)
+			band_line(ground(feet, d * float(shape.near)), ground(feet, d * float(shape.far)), Color(tone, 0.85 * al * fade),
+				minf(float(shape.half) * 2.0, REACH_STRIP), 3.0, 0.6)
+
+
+## The path of a caster that blinks or dashes (the hit follows it): a bright strip on the floor from where the run began
+## to where the caster stands, fading over STREAK_TICKS after the move.
+const STREAK_TICKS := 20
+const STREAK_W := 14.0
+func move_streak(run: Dictionary, al: float) -> void:
+	var a: ActionData = run.action
+	if a == null or a.move_frames <= 0:
+		return
+	var from := to_screen(run.origin)
+	var to := to_screen(run.pos)
+	if from.distance_to(to) < 24.0:
+		return
+	var late := int(run.at) - (a.move_start + a.move_frames)
+	var fade := 1.0 if late <= 0 else 1.0 - float(late) / STREAK_TICKS
+	if ended(run):
+		fade = 1.0 - float(since_end(run)) / STREAK_TICKS
+	if fade <= 0.01 or int(run.at) < a.move_start:
+		return
+	band_line(from, to, Color(run.colors[0], 0.7 * al * fade), STREAK_W, 3.0, 0.6)
+
+
+## The same for a width across the facing: at most the hit's half width plus MARK_SLACK.
+func mark_w(run: Dictionary, base: float) -> float:
+	return minf(base, hit_half(run, base) + MARK_SLACK)
 
 
 ## A fighter's chest over its feet.

@@ -12,7 +12,9 @@ const LOOK := &"arcane_orbit"
 const AFTER_TICKS := 150
 ## The wheel: its radius when the data has none, how far past the orbit the rim lies, spokes' width.
 const WHEEL_RADIUS := 100.0
+const WHEEL_HIT_PAD := -20.0
 const RIM_SHARE := 1.15
+const SEEK_WHEEL := 0.8
 const SPOKE_WIDTH := 3.0
 ## A motif's half size by rung and how high it rides over the floor.
 const MOTIF_SIZE := {3: 18.0, 4: 25.0, 5: 32.0}
@@ -66,8 +68,11 @@ func draw_cap() -> int:
 
 func _orbit_radius(run: Dictionary) -> float:
 	var a: ActionData = run.action
-	if a != null and a.projectile != null and a.projectile.orbit_radius > 0 and a.projectile.motion == ProjectileData.Motion.ORBIT:
-		return float(a.projectile.orbit_radius)
+	if a != null and a.projectile != null and a.projectile.orbit_radius > 0 and a.projectile.motion in [ProjectileData.Motion.ORBIT, ProjectileData.Motion.SEEK]:
+		# A seeking familiar's ring is the wait before it goes: a little tighter than the hit's own ring.
+		var r := float(a.projectile.orbit_radius) * (SEEK_WHEEL if a.projectile.motion == ProjectileData.Motion.SEEK else 1.0)
+		# The wheel and the shelves round it stay inside the hit's width.
+		return minf(r, (hit_half(run, 1000.0) + WHEEL_HIT_PAD) / (RIM_SHARE * 1.05))
 	return WHEEL_RADIUS
 
 

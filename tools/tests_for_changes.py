@@ -32,6 +32,9 @@ for c in changed:
         needles.add(p.parent.name) if p.parent.name not in ("data", "tools") else None
     if p.parts[:2] in (("scripts", "server"), ("scripts", "net")) or "character_sheet" in p.name or "character_stats" in p.name or "account" in p.name:
         picked.update(t for t in tests if re.search(r"server|vault|accounts|online|rollback", t.name))
+    # A stage, a Skill's data or the hit shape changed: the measured audit's rows may be stale.
+    if p.parts[:3] == ("scripts", "game", "stages") or p.parts[:2] in (("data", "specials"), ("data", "supers")) or p.name == "hit_shape.gd":
+        picked.add(Path("tests/test_hit_look.gd"))
 for t, text in tests.items():
     if any(len(n) > 4 and re.search(r"\b" + re.escape(n) + r"\b", text) for n in needles):
         picked.add(t)

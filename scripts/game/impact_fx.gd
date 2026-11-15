@@ -189,12 +189,13 @@ func step(sim: CombatSim) -> void:
 			continue
 		if g.is_empty() or g.serial != f.action_serial:
 			g = {"serial": f.action_serial, "rung": ImpactWeight.rung(f.action), "released": false,
-				"colors": SkillShapes.colors_of(f.action, f.stats), "staged": SuperStages.owns(f.action)}
+				"colors": SkillShapes.colors_of(f.action, f.stats), "staged": SuperStages.owns(f.action),
+				"cap": _tell_cap(sim, f)}
 			gathers[i] = g
 		if not g.released and f.phase() != FighterState.Phase.STARTUP:
 			g.released = true
 			releases.append({"pos": f.pos, "rung": g.rung, "colors": g.colors, "age": 0, "who": i,
-				"staged": g.get("staged", false)})
+				"staged": g.get("staged", false), "cap": g.get("cap", RELEASE_REACH)})
 			if releases.size() > MAX_RELEASES:
 				releases.pop_front()
 
@@ -891,6 +892,17 @@ func _strip(points: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32
 
 ## While a fighter starts a Super: a ring of inked facets pulled in to its chest, a ring closing on
 ## the floor, and for a big Super rocks rising round it. Drawn over the fighter.
+## How far a Super's gather and release rings may reach round the caster (px): the radius of an area round the
+## caster, else TELL_NEAR. The rings are round the caster, so a ring wider than the hit reads as an area the Super
+## does not have (2026-11-15, the hit look rule: tools/hit_look_audit.gd).
+const TELL_NEAR := 56.0
+func _tell_cap(sim: CombatSim, f: FighterState) -> float:
+	var shape := HitShape.of(sim, f)
+	if int(shape.kind) in [HitShape.Kind.AREA, HitShape.Kind.RAIN, HitShape.Kind.ORBIT]:
+		return maxf(float(shape.radius), TELL_NEAR)
+	return TELL_NEAR
+
+
 func draw_gather(i: int, f: FighterState, feet: Vector2, chest: Vector2) -> void:
 	var g: Dictionary = gathers.get(i, {})
 	if g.is_empty() or g.released or f.action == null:
@@ -899,7 +911,7 @@ func draw_gather(i: int, f: FighterState, feet: Vector2, chest: Vector2) -> void
 	var big: bool = g.rung >= ImpactWeight.RUNG_BIG_SUPER
 	var colors: Array = g.colors
 	var pull := p * p
-	var reach := GATHER_REACH * (1.25 if big else 1.0)
+	var reach := minf(GATHER_REACH * (1.25 if big else 1.0), float(g.get("cap", GATHER_REACH)))
 	var r := lerpf(reach, GATHER_END, pull)
 	var count := _count(GATHER_FACETS[1 if big else 0])
 	var ink: Color = ArenaView.STYLE.ink
@@ -913,7 +925,7 @@ func draw_gather(i: int, f: FighterState, feet: Vector2, chest: Vector2) -> void
 	if big:
 		for k in _count(RISE_ROCKS):
 			var ang := TAU * (k + 0.5 * v._hash(k, 131)) / RISE_ROCKS
-			var at: Vector2 = v._ground(feet, Vector2(cos(ang), sin(ang)) * (52.0 + 26.0 * v._hash(k, 133)))
+			var at: Vector2 = v._ground(feet, Vector2(cos(ang), sin(ang)) * (52.0 + 26.0 * v._hash(k, 133)) * minf(reach / GATHER_REACH, 1.0))
 			var lift := RISE_HEIGHT * p * (0.6 + 0.6 * v._hash(k, 135)) + sin(f.action_tick * 0.3 + k) * 2.0
 			var rr := 4.0 + 3.0 * v._hash(k, 137)
 			v.draw_set_transform(at, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
@@ -945,7 +957,8 @@ func draw_releases() -> void:
 		var ground: Vector2 = v.to_screen(rl.pos)
 		var chest := ground - Vector2(0, v._painter.head_top() * 0.5)
 		var ease_out := 1.0 - pow(1.0 - t, 3.0)
-		var reach := RELEASE_REACH * (1.3 if big else 1.0)
+		var reach := minf(RELEASE_REACH * (1.3 if big else 1.0), float(rl.get("cap", RELEASE_REACH)))
+		var spread := reach / RELEASE_REACH
 		v.draw_set_transform(ground, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
 		v._arc(Vector2.ZERO, reach * ease_out, 0.0, TAU, 40, Color(ArenaView.STYLE.ink, 0.7 * alpha), 7.0 * alpha + 1.0)
 		v._arc(Vector2.ZERO, reach * ease_out, 0.0, TAU, 40, Color(colors[1], alpha), 3.0 * alpha + 1.0)
@@ -962,7 +975,7 @@ func draw_releases() -> void:
 		if big:
 			for k in _count(RISE_ROCKS):
 				var ang := TAU * (k + 0.5 * v._hash(k, 131)) / RISE_ROCKS
-				var out := (52.0 + 26.0 * v._hash(k, 133)) + 120.0 * ease_out
+				var out := ((52.0 + 26.0 * v._hash(k, 133)) + 120.0 * ease_out) * minf(spread, 1.0)
 				var at: Vector2 = v._ground(ground, Vector2(cos(ang), sin(ang)) * out)
 				var lift := RISE_HEIGHT * (0.6 + 0.6 * v._hash(k, 135)) * (1.0 - t * t)
 				v._draw_rock(at - Vector2(0, lift), 4.0 + 3.0 * v._hash(k, 137), t * 8.0 + k, colors, alpha, k)

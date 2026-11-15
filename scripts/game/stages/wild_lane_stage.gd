@@ -20,7 +20,10 @@ const FUSE_W := 7.0
 const FUSE_GLOW := 0.9
 const BOMB_R := 20.0
 ## The row runs on past the farthest live bomb by this share, so the bombs lie apart.
-const BOMB_REACH := 1.5
+const BOMB_REACH := 1.0
+## The least reach of the lane (px) and a body's radius.
+const MIN_REACH := 110.0
+const BODY_R := 20.0
 ## Bombs in the row, ticks between one blast and the next, a blast's radius (px).
 const BOMB_ROW := 4
 const BLAST_STAGGER := 3
@@ -35,7 +38,8 @@ func after_ticks() -> int:
 
 
 func _reach(run: Dictionary) -> float:
-	return maxf(float(run.reach), 110.0)
+	# The lane runs to where the blow really ends (the far end less a body's radius).
+	return maxf(hit_far(run, float(run.reach)) - BODY_R, MIN_REACH)
 
 
 func _since(run: Dictionary) -> int:
@@ -168,9 +172,10 @@ func _bombs_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 		var age := _blast_age(run, n)
 		if age < 0:
 			shadow(row[n], BOMB_SHADOW * grand(run), al)
+			zone_mark(row[n], hit_radius(run, BLAST_R * grand(run)) * ZONE_FIT, colors[0], al)
 		elif age <= BURST_TICKS:
 			var u := ease_out(float(age) / BURST_TICKS)
-			var r := BLAST_R * grand(run) * (0.4 + 0.6 * u)
+			var r := hit_radius(run, BLAST_R * grand(run)) * (0.4 + 0.6 * u)
 			wash(row[n], r, Color(colors[0], 0.3 * al * (1.0 - u)))
 			floor_ring(row[n], r, Color(colors[0], al * (1.0 - u)), 6.0 * (1.0 - u) + 2.0)
 			if age == 0:
@@ -196,7 +201,7 @@ func _bombs_air(run: Dictionary, feet: Vector2, al: float) -> void:
 			spark(tip - Vector2(0, 4.0), SPARK * g * flick * 1.6, 5, colors[1], style().bone, al, now * 0.3 + n)
 		elif age <= BURST_TICKS:
 			var u := float(age) / BURST_TICKS
-			var r := BLAST_R * 0.6 * g * ease_out(u)
+			var r := hit_radius(run, BLAST_R * g) * 0.6 * ease_out(u)
 			for k in count(6):
 				var foot := ground(at, Vector2.from_angle(TAU * k / 6.0 + noise(k, int(run.seed) + n)) * r)
 				flame(foot, 34.0 * g * (1.0 - u), colors, al * (1.0 - u), k + now / 3)

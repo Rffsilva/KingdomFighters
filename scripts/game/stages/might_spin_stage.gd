@@ -38,6 +38,8 @@ const CURLS := 3
 const AXES := 3
 const AXE := 60.0
 const WHIRL_R := 70.0
+## The whirl is at most this share of the hit's radius.
+const WHIRL_FIT := 0.9
 const WHIRL_H := 90.0
 
 
@@ -188,20 +190,21 @@ func _cone(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 func _whirl(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 	var a: ActionData = run.action
 	var at := int(run.at)
+	var whirl_r := minf(WHIRL_R, hit_radius(run, WHIRL_R) * WHIRL_FIT)
 	var grow := ease_out(startup_share(run))
 	var out := 1.0 if at < a.startup + a.active else clampf(1.0 - float(at - a.startup - a.active) / 6.0, 0.0, 1.0)
 	var colors: Array = run.colors
 	var turn := float(at) * 0.5
 	if back:
 		_path_spiral(run, feet, al * 0.7)
-		shadow(feet, WHIRL_R * 0.7, al * grow * out)
+		shadow(feet, whirl_r * 0.7, al * grow * out)
 	# Wind curls: rising spiral strokes round the body.
 	for k in CURLS:
 		var pts_b := PackedVector2Array()
 		for n in 13:
 			var u := float(n) / 12.0
 			var ang := turn + TAU * k / CURLS + u * 3.4
-			var r := WHIRL_R * (0.55 + 0.45 * u) * grow
+			var r := whirl_r * (0.55 + 0.45 * u) * grow
 			var p := feet + Vector2(cos(ang) * r, sin(ang) * r * ArenaView.Y_SCALE - WHIRL_H * u * grow)
 			if (sin(ang) >= 0.0) != back:
 				pts_b.append(p)
@@ -217,7 +220,7 @@ func _whirl(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 		var ang := turn * 1.3 + TAU * k / AXES
 		if (sin(ang) >= 0.0) == back:
 			continue
-		var foot := ground(feet, Vector2.from_angle(ang) * WHIRL_R * grow)
+		var foot := ground(feet, Vector2.from_angle(ang) * whirl_r * grow)
 		drop_shadow(foot, ArenaView.RIG.hip_height + 8.0, 22.0, al * out)
 		var p := foot - Vector2(0, ArenaView.RIG.hip_height + 8.0)
 		var tang := Vector2(-sin(ang), cos(ang) * ArenaView.Y_SCALE).normalized()

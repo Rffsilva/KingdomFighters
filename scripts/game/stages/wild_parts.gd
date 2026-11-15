@@ -115,9 +115,10 @@ func lock_prey(run: Dictionary, sim: CombatSim, i: int, f: FighterState, within_
 ## The feet of the run's prey on screen (its spot once the run is over or with none).
 func prey_feet(run: Dictionary) -> Vector2:
 	var t := int(run.target)
+	# A prey the Skill cannot reach is not flown to: the spot is pulled into the hit (hit_spot).
 	if t >= 0 and t < v.sim.fighters.size() and int(run.ended) < 0:
-		return to_screen(v.sim.fighters[t].pos)
-	return to_screen(run.hit_pos if int(run.hit_tick) >= 0 else run.target_pos)
+		return hit_spot(run, v.sim.fighters[t].pos)
+	return to_screen(run.hit_pos) if int(run.hit_tick) >= 0 else hit_spot(run, run.target_pos)
 
 
 ## The chest of a fighter standing at `feet` (screen).
@@ -602,6 +603,15 @@ const SP_SHOT_MIN := 18.0
 const SP_SHOT_MAX := 28.0
 ## A projectile's body height over its floor point (px), and the most projectiles one run draws.
 const SP_SHOT_LIFT := 34.0
+## How far behind its launch point a flying emblem's tail may reach (px), so the tail stays where the Skill hits.
+const SP_TAIL_BACK := 25.0
+## A shot's emblem reaches at most its hit radius plus this (px) to each side (drawn half width of an emblem is about
+## `SP_EMBLEM_EXTENT` times the size its stage asks for).
+const SP_SHOT_FIT := 30.0
+const SP_EMBLEM_EXTENT := 4.0
+## A burst's ring reaches at most the hit's radius plus this (px).
+const SP_BURST_PAD := 30.0
+const SP_BURST_RING := 1.9
 const SP_SHOTS_MAX := 4
 ## Ticks a hit or landing burst stays.
 const SP_IMPACT_TICKS := 28
@@ -625,6 +635,8 @@ func shots(run: Dictionary) -> Array:
 		var life := maxf(float(d.lifetime), 1.0)
 		out.append({"foot": to_screen(p.pos), "u": clampf(1.0 - float(p.ticks_left) / life, 0.0, 1.0),
 			"size": clampf(float(d.radius) * SP_SHOT_SCALE, SP_SHOT_MIN, SP_SHOT_MAX),
+			"fit": (float(d.radius) + SP_SHOT_FIT) / SP_EMBLEM_EXTENT,
+			"tail": maxf((to_screen(p.pos) - to_screen(run.origin)).dot(screen_dir(int(p.facing))), 0.0) + SP_TAIL_BACK,
 			"dir": screen_dir(int(p.facing)), "p": p})
 	if out.size() > count(SP_SHOTS_MAX):
 		out.resize(count(SP_SHOTS_MAX))
@@ -652,11 +664,35 @@ func impact(run: Dictionary, linger := 0) -> Dictionary:
 	return {"foot": foot, "age": age}
 
 
+## A bomb's landing mark while it flies: a faint disc and a ring on the floor where it will burst, as wide as the
+## burst really hits, so the blast's reach is drawn before it goes off.
+const ZONE_FILL := 0.3
+const ZONE_RING := 0.75
+const ZONE_FIT := 0.95
+func landing_zone(run: Dictionary, al: float) -> void:
+	var shape := hit(run)
+	if int(shape.kind) != HitShape.Kind.SHOT or float(shape.burst) <= 0.0 or run_projectiles(run).is_empty():
+		return
+	var spot := ground(to_screen(run.origin), hit_dir(run) * (float(shape.far) - float(shape.half)))
+	zone_mark(spot, float(shape.burst) * ZONE_FIT, run.colors[0], al)
+
+
+## A faint disc with a ring on the floor at `spot`, `r` px: where a blast will reach.
+func zone_mark(spot: Vector2, r: float, col: Color, al: float) -> void:
+	v.draw_colored_polygon(ellipse_pts(spot, r, ELLIPSE_POINTS), Color(col, ZONE_FILL * al))
+	floor_ring(spot, r, Color(col, ZONE_RING * al), 3.0)
+
+
 ## The spot a melee or area Skill strikes: its prey (kept by `lock_prey` in start) else ahead of the caster.
 func strike_spot(run: Dictionary, feet: Vector2) -> Vector2:
 	if int(run.get("target", -1)) >= 0:
 		return prey_feet(run)
-	return feet + screen_dir(int(run.facing)) * SP_AHEAD_PX
+	if int(hit(run).kind) == HitShape.Kind.NONE:
+		return feet + screen_dir(int(run.facing)) * SP_AHEAD_PX
+	# Nobody to strike: the middle of the hit, or a little ahead inside an area round the caster.
+	if hit_round_caster(run):
+		return ground(feet, hit_dir(run) * hit_radius(run) * HitShape.AREA_SPOT_SHARE)
+	return hit_center(run)
 
 
 ## A small named emblem as a solid, centre `c`, about `size` px across, pointing along `dir` (screen), turned
@@ -1010,7 +1046,7 @@ func burst(kind: StringName, foot: Vector2, age: int, colors: Array, size: float
 
 ## The startup flourish of a Special: a ring closing on the floor at the feet (call under the body) and, in
 ## `gather_over`, the emblem swelling at the hand (call over the body). Short: it is over with the startup.
-const SP_GATHER_RING := 72.0
+const SP_GATHER_RING := 40.0
 const SP_GATHER_AHEAD := 44.0
 const SP_GATHER_SIZE := 24.0
 
@@ -1039,12 +1075,15 @@ const TRAIL_RIBBON := 0.5
 const TRAIL_GLOW := 1.5
 ## A flying emblem's tail: a stream of shrinking, fading lit balls at its height (a comet, with volume), a glowing
 ## ribbon lying on the floor under it and a wash of its colour; no flat wedge.
-func trail(c: Vector2, dir: Vector2, size: float, colors: Array, al: float) -> void:
+func trail(c: Vector2, dir: Vector2, size: float, colors: Array, al: float, back_max := -1.0) -> void:
 	if size < 4.0 or al <= 0.01:
 		return
 	size *= SP_EMBLEM_BOOST
 	var back := -dir.normalized()
 	var span := size * TRAIL_LEN
+	# The tail never reaches back past `back_max` (px; the run's launch point), so nothing is drawn where nothing hits.
+	if back_max >= 0.0:
+		span = minf(span, back_max)
 	var glow: Color = colors[0]
 	var core: Color = colors[1]
 	# The ribbon on the floor: a thin tapered strip with a lit middle, under the stream.
@@ -1079,9 +1118,11 @@ func linger(kind: StringName, hit: Dictionary, size: float, colors: Array, al: f
 
 ## Faded echoes of a flying emblem behind it, along -dir, `n` of them `gap` px apart.
 func echoes(kind: StringName, c: Vector2, dir: Vector2, size: float, colors: Array, al: float, turn: float, n := 3,
-		gap := 14.0) -> void:
-	trail(c, dir, size, colors, al)
+		gap := 14.0, back_max := -1.0) -> void:
+	trail(c, dir, size, colors, al, back_max)
 	for k in range(n, 0, -1):
+		if back_max >= 0.0 and gap * k > back_max:
+			continue
 		var f := 1.0 - float(k) / (n + 1)
 		emblem(kind, c - dir * gap * k, size * (0.55 + 0.3 * f), colors, al * 0.3 * f, dir, turn - 0.4 * k, false)
 

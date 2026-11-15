@@ -173,6 +173,7 @@ const VARIANTS := {
 	&"ghost_wail_skill": {"mode": &"banshee"},
 	&"skyward_dragon": {"mode": &"dragon"},
 	&"phoenix_dive": {"mode": &"phoenix"},
+	&"phoenix_dive_crash": {"mode": &"phoenix"},
 	&"cyclone_ascension": {"mode": &"cyclone"},
 	&"spinning_bird_kick": {"mode": &"bird"},
 	&"raging_demon": {"mode": &"demon"},

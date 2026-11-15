@@ -16,7 +16,7 @@ const AFTER_TICKS := 110
 const LOCK_PX := 420.0
 ## The standard: pole height, how far behind the caster, the eagle's span.
 const POLE_H := 190.0
-const POLE_BACK := 130.0
+const POLE_BACK := 10.0
 const EAGLE := 110.0
 ## The javelin's streak width and the cleave's crescent radius.
 const STREAK := 10.0
@@ -44,6 +44,29 @@ const ARCH_HOLE := 0.28
 const ARCH_SPRING := 0.5
 const ARCH_RISE := 0.3
 const ARCH_ARC := 8
+## The arches stand at this share of the hit's radius (rising to ARCH_FALL_SHARE as they fall outward), never outside the hit.
+const ARCH_SHARE := 0.8
+const ARCH_FALL_SHARE := 0.95
+## The cleave's crescent reaches at most this share of the hit's far end (its centre is 0.3 of its radius ahead), and the
+## hand of the verdict is held this far (px) inside the hit's far end.
+const CLEAVE_SHARE := 1.0
+## The crescent's centre is this share of its radius ahead of the caster.
+const CLEAVE_AHEAD := 0.6
+const HAND_INSET := 60.0
+
+
+## The crescent's radius: its size, at most as far as the hit reaches.
+func _cleave_r(run: Dictionary) -> float:
+	return minf(CRESCENT * size_of(run), hit_far(run, CRESCENT) * CLEAVE_SHARE)
+
+
+## The run's action is the cleave itself (also when it is cast alone, as the Training Room's hit boxes show it).
+func _is_cleave(run: Dictionary) -> bool:
+	return String(run.action.id).ends_with("_cleave")
+
+
+func _thumb_prey(run: Dictionary) -> Vector2:
+	return hit_inset(run, prey_feet(run, 200.0), HAND_INSET)
 
 
 func after_ticks() -> int:
@@ -70,10 +93,10 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 	match run.v:
 		&"eagle":
 			_standard(run, f, al, false)
-			_cleave(run, feet, al, part(run) == 2)
+			_cleave(run, feet, al, part(run) == 2 or _is_cleave(run))
 		&"arches":
 			_arches(run, feet, al, false)
-			_cleave(run, feet, al, part(run) == 1)
+			_cleave(run, feet, al, part(run) == 1 or _is_cleave(run))
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -90,8 +113,8 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	if run.v == &"thumb":
 		return
 	var dir := flat_dir(run)
-	var c := ground(feet, dir * CRESCENT * 0.35)
-	var pts := lune(Vector2.ZERO, CRESCENT * 0.8, dir, 0.18)
+	var c := ground(feet, dir * _cleave_r(run) * CLEAVE_AHEAD)
+	var pts := lune(Vector2.ZERO, _cleave_r(run) * 0.8, dir, 0.18)
 	var flat := PackedVector2Array()
 	for p in pts:
 		flat.append(p)
@@ -183,8 +206,8 @@ func _cleave(run: Dictionary, feet: Vector2, al: float, on: bool) -> void:
 	var u := clampf(float(since + 3) / CRESCENT_TICKS, 0.0, 1.0)
 	var fade := 1.0 - u * u
 	var dir := ahead(run)
-	var r := CRESCENT * size_of(run) * (0.6 + 0.4 * ease_out(u))
-	var c := feet + dir * r * 0.3 - Vector2(0, ArenaView.RIG.hip_height)
+	var r := _cleave_r(run) * (0.6 + 0.4 * ease_out(u))
+	var c := feet + dir * r * CLEAVE_AHEAD - Vector2(0, ArenaView.RIG.hip_height)
 	var colors := [style().grace, style().grace_pale]
 	shadow(ground(feet, flat_dir(run) * r * 0.6), r * 0.45, al * fade)
 	thick(lune(c, r, dir.rotated(-0.5 + 0.9 * ease_out(u)), 0.26), side_vec(r * 0.07), colors[0], al * fade, INK_HEAVY)
@@ -198,7 +221,7 @@ func _cleave(run: Dictionary, feet: Vector2, al: float, on: bool) -> void:
 # --- Pollice Verso ---
 
 func _thumb_floor(run: Dictionary, al: float) -> void:
-	var prey := prey_feet(run, 200.0)
+	var prey := _thumb_prey(run)
 	var a: ActionData = run.action
 	var u := startup_share(run)
 	var red := style().health
@@ -218,7 +241,7 @@ func _chevron_brand(c: Vector2, size: float, fill: Color, al: float) -> void:
 
 func _hand_air(run: Dictionary, al: float) -> void:
 	var a: ActionData = run.action
-	var prey := prey_feet(run, 200.0)
+	var prey := _thumb_prey(run)
 	var at := int(run.at)
 	var turn := ease_in(startup_share(run))
 	var jab := 0.0
@@ -250,20 +273,20 @@ func _thumb_hand(c: Vector2, size: float, _rot: float, al: float) -> void:
 
 func _arches(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 	var a: ActionData = run.action
-	var reach := maxf(float(run.reach), 100.0)
+	var reach := hit_radius(run, 100.0)
 	var p := part(run)
 	var rise := ease_out(float(run_tick(run) + 1) / 12.0)
 	var fall := 0.0
 	if p == 1:
 		fall = clampf(float(int(run.at)) / (a.startup + 6.0), 0.0, 1.0)
 	if back:
-		wash(feet, reach * 1.2, Color(style().grace_pale, 0.12 * al))
+		wash(feet, reach, Color(style().grace_pale, 0.12 * al))
 		reach_ring(feet, run, al * (1.0 - fall))
 	var turn := float(run_tick(run)) * ARCH_SPIN * TAU
 	var st := style()
 	for k in count(ARCHES):
 		var ang := turn + TAU * k / ARCHES
-		var foot := ground(feet, Vector2.from_angle(ang) * reach * (1.15 + 0.3 * fall))
+		var foot := ground(feet, Vector2.from_angle(ang) * reach * lerpf(ARCH_SHARE, ARCH_FALL_SHARE, fall))
 		if behind(foot, feet) != back:
 			continue
 		var h := ARCH_H * rise * (1.0 - fall)

@@ -36,7 +36,13 @@ func _arc_pts(a: Vector2, b: Vector2, h: float, steps: int, u: float) -> PackedV
 
 ## A hook as a solid: an arc of thick steel bars with a lit edge and a barbed spike at its tip, from..to radians round `c`.
 const HOOK_R := 44.0
+## The hook is at most this many px per px of the hit's half width.
+const HOOK_PER_HALF := 0.8
 const HOOK_BAR := 20.0
+func _hook_r(run: Dictionary) -> float:
+	return minf(HOOK_R, hit_half(run, HOOK_R) * HOOK_PER_HALF)
+
+
 func _hook(c: Vector2, r: float, from: float, to: float, al: float) -> void:
 	var st := style()
 	var steel := lit_tone(st.stone_light.lerp(st.bone, 0.45))
@@ -94,13 +100,13 @@ func draw_air(run: Dictionary, al: float) -> void:
 				bar(feet - Vector2(0, 40), from - Vector2(0, 30), 11.0, style().wood_light, fade)
 				chain_line(feet - Vector2(0, 30), from - Vector2(0, 22), CHAIN_LINKS, colors, fade, 14.0)
 				var tip := from - Vector2(0, 30)
-				_hook(tip + Vector2(0, 14), HOOK_R * 1.15, PI, TAU * 0.95, fade)
-				thick(lune(tip + Vector2(0, 14), HOOK_R * 2.0, Vector2.from_angle(-PI * 0.25), 0.3), side_vec(7.0), lit_tone(style().stone_light.lerp(colors[0], 0.3)), minf(1.0, fade * 1.5), 3.0)
+				_hook(tip + Vector2(0, 14), _hook_r(run) * 1.15, PI, TAU * 0.95, fade)
+				thick(lune(tip + Vector2(0, 14), _hook_r(run) * 2.0, Vector2.from_angle(-PI * 0.25), 0.3), side_vec(7.0), lit_tone(style().stone_light.lerp(colors[0], 0.3)), minf(1.0, fade * 1.5), 3.0)
 			else:
 				band_line(feet - Vector2(0, 36), from - Vector2(0, 30), Color(lit_tone(style().stone_light), 0.7 * fade), 6.0, 3.0, 0.7)
 				chain_line(feet - Vector2(0, 36), from - Vector2(0, 30), CHAIN_LINKS, colors, fade, 10.0)
 				sp_impact(from, sp_radius(run, 0.5), burst_u(run) if age >= 0 else 0.0, fade if age >= 0 else 0.0, colors)
-				_hook(from - Vector2(0, 30), HOOK_R, -PI * 0.2, PI * 1.3, fade)
+				_hook(from - Vector2(0, 30), _hook_r(run), -PI * 0.2, PI * 1.3, fade)
 			if age >= 0:
 				var tail := from.lerp(feet, 0.55 * ease_out(burst_u(run)))
 				band_line(from, tail, Color(colors[1], 0.9 * fade), 4.0, 3.0, 0.5)

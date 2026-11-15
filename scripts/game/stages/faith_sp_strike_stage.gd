@@ -10,6 +10,9 @@ const AFTER_TICKS := 36
 const FADE_TICKS := 14
 const PALM_SIZE := 130.0
 const PALM_AHEAD := 50.0
+## The palm's centre is this share of the hit's length ahead, and the palm is at most as long as the hit.
+const PALM_AT := 0.4
+const SHOCK_STEP := 22.0
 const PALM_HEIGHT := 44.0
 const SHOCK_ARCS := 2
 const SWING_SPEED := 0.45
@@ -48,6 +51,14 @@ func _reach(run: Dictionary) -> float:
 
 
 ## 1 through the active frames, fading over FADE_TICKS after them; 0 before.
+func _ahead(run: Dictionary) -> float:
+	return minf(PALM_AHEAD, hit_far(run, PALM_AHEAD) * PALM_AT)
+
+
+func _palm(run: Dictionary) -> float:
+	return minf(PALM_SIZE, hit_far(run, PALM_SIZE))
+
+
 func _alive(run: Dictionary) -> float:
 	var a: ActionData = run.head
 	var age := since_peak(run)
@@ -73,7 +84,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 	if form == &"palm":
 		var d := screen_dir(int(run.facing))
 		for n in SHOCK_ARCS:
-			var at := c + d * (PALM_AHEAD + 22.0 * (n + 1) * ease_out(float(since_peak(run)) / 6.0))
+			var at := c + d * (_ahead(run) + minf(SHOCK_STEP, hit_far(run, SHOCK_STEP) * 0.15) * (n + 1) * ease_out(float(since_peak(run)) / 6.0))
 			var arc_pts := PackedVector2Array()
 			for q in 7:
 				arc_pts.append(ground(at, Vector2.from_angle(d.angle() - 1.0 + 2.0 * q / 6.0) * (20.0 + 10.0 * n) / ArenaView.Y_SCALE * ArenaView.Y_SCALE))
@@ -115,7 +126,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	if form == &"palm":
 		var d := screen_dir(int(run.facing))
 		var u := ease_out(float(since_peak(run) + 1) / 4.0)
-		palm(c + d * PALM_AHEAD * (0.5 + 0.5 * u) - Vector2(0, PALM_HEIGHT), PALM_SIZE, d.angle(), colors, a, c + d * PALM_AHEAD * (0.5 + 0.5 * u))
+		palm(c + d * _ahead(run) * (0.5 + 0.5 * u) - Vector2(0, PALM_HEIGHT), _palm(run), d.angle(), colors, a, c + d * _ahead(run) * (0.5 + 0.5 * u))
 		return
 	var r := _reach(run)
 	var heads: int = int(variant(run, VARIANTS).get("heads", 1))
