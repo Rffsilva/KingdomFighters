@@ -70,7 +70,7 @@ const JUDGE_RING := 1.0
 const TRIUNE_LINGER := 60
 const TRIUNE_STAGGER := 5
 ## The triangle round the foe: its radius (px) and how far the stage looks for the foe.
-const TRIUNE_RING := 50.0
+const TRIUNE_RING := 34.0
 const TRIUNE_SEEK := 420.0
 const PLATE_SHARE := 0.9
 const WAVE_BAND := 10.0

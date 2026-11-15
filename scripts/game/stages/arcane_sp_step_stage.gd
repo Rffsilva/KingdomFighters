@@ -9,6 +9,8 @@ extends ArcaneStage
 
 const LOOK := &"arcane_sp_step"
 const AFTER_TICKS := 70
+## The path ends this far inside the hit's far end.
+const END_PULL := 40.0
 const DOOR_W := 30.0
 const DOOR_H := 72.0
 const PIECES_DEFAULT := 9
@@ -57,7 +59,19 @@ func _fade(run: Dictionary) -> float:
 
 func _path(run: Dictionary) -> Array:
 	# Where the caster came out is pulled into the hit: a picture never lands past where the step reaches.
-	return [to_screen(run.origin), hit_spot(run, run.pos)]
+	return [to_screen(run.origin), _pulled(run, hit_spot_world(run, run.pos))]
+
+
+## The path's far end pulled in so the picture there (a pool, a door) ends about where the hit does, not a whole piece past it.
+func _pulled(run: Dictionary, world: Vector2i) -> Vector2:
+	if int(hit(run).kind) == HitShape.Kind.NONE:
+		return to_screen(world)
+	var at := Vector2(world - run.origin) / CombatSim.UNITS_PER_PX
+	var dir := hit_dir(run)
+	var over := at.dot(dir) - (hit_far(run) - END_PULL)
+	if over > 0.0:
+		at -= dir * over
+	return to_screen(run.origin + Vector2i(at * CombatSim.UNITS_PER_PX))
 
 
 func draw_floor(run: Dictionary, al: float) -> void:

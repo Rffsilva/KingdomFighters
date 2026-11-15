@@ -20,6 +20,9 @@ const FALL_START := 0.35
 ## The holy hammer and the heartwood club (px long) and the glow round them.
 const HEAVY_LEN := 120.0
 const HEAVY_GLOW := 90.0
+## The glow and the falling shadow are at most these shares of the hit's radius.
+const GLOW_FIT := 0.5
+const SHADOW_FIT := 0.8
 const OBJECT := 60.0
 const SHADOW := 34.0
 const CRACKS := {&"slam": 4, &"leap": 2, &"titan": 5, &"faith": 4, &"crush": 3, &"fist": 4, &"knee": 3, &"shatter": 2, &"axe": 3, &"oak": 3}
@@ -109,6 +112,11 @@ func draw_floor(run: Dictionary, al: float) -> void:
 			rock(spot + Vector2((noise(k, int(run.seed)) - 0.5) * r, -sin(PI * u) * 50.0 * (0.5 + noise(k, 9)) + 4.0), 10.0, k, fade, colors[0])
 
 
+## The heavy hammer's glow, at most half the hit's radius.
+func _glow(run: Dictionary) -> float:
+	return minf(HEAVY_GLOW, sp_radius(run, GLOW_FIT))
+
+
 func _fall_h(run: Dictionary) -> float:
 	return minf(FALL * sp_size(run), FALL_MAX)
 
@@ -122,7 +130,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var show := age < SP_LIFE
 	var s := minf(OBJECT * sp_size(run) * 1.3, hit_half(run, OBJECT) * OBJECT_PER_HALF)
 	if age < 0:
-		drop_shadow(spot, _fall_h(run) * (1.0 - fall) + 8.0, SHADOW * (0.4 + 0.6 * fall) * sp_size(run) * (1.6 if run.v == &"titan" else 1.0) * 1.8, al * 0.9)
+		drop_shadow(spot, _fall_h(run) * (1.0 - fall) + 8.0, minf(SHADOW * (0.4 + 0.6 * fall) * sp_size(run) * (1.6 if run.v == &"titan" else 1.0) * 1.8, sp_radius(run, SHADOW_FIT)), al * 0.9)
 	if not show:
 		return
 	var c := spot - Vector2(0, _fall_h(run) * (1.0 - fall) + 8.0)
@@ -134,7 +142,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 		&"slam", &"split", &"shatter":
 			hammer(c - down * s * 0.7, down, s * 0.7, st.stone_light.lerp(colors[0], 0.35), a_al)
 		&"roots":
-			wash(c, HEAVY_GLOW, Color(colors[1], 0.3 * a_al))
+			wash(c, _glow(run), Color(colors[1], 0.3 * a_al))
 			hammer(c - down * HEAVY_LEN, down, HEAVY_LEN, st.wood_light.lerp(colors[0], 0.3), a_al)
 			solid_ball(c - down * HEAVY_LEN * 0.55, 14.0, lit_tone(colors[0]), a_al)
 		&"titan", &"leap":
@@ -160,9 +168,9 @@ func draw_air(run: Dictionary, al: float) -> void:
 						thick(shown, side_vec(s * 0.08), lit_tone(colors[k % 2]), minf(1.0, rake * 1.6), 3.5)
 					cast(spot, s * 0.5, s * 0.5, rake * 0.8)
 		&"faith":
-			wash(c, HEAVY_GLOW * 1.3, Color(colors[1], 0.4 * a_al))
+			wash(c, _glow(run) * 1.3, Color(colors[1], 0.4 * a_al))
 			hammer(c - down * HEAVY_LEN, down, HEAVY_LEN, lit_tone(st.bone.lerp(colors[1], 0.35)), a_al)
-			wash(c, HEAVY_GLOW * 0.6, Color(lit_tone(colors[1]), 0.45 * a_al))
+			wash(c, _glow(run) * 0.6, Color(lit_tone(colors[1]), 0.45 * a_al))
 		&"crush":
 			spiked_ball(c, s * 0.28, 8, style().stone_light.lerp(colors[0], 0.3), a_al)
 			bar(c, c - Vector2(0, 90), 6.0, style().wood_light, a_al)

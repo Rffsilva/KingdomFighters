@@ -57,6 +57,8 @@ const BULL_FIT := 1.5
 const BEAR_FIT := 2.0
 const BULL_HALF := 60.0
 const BEAR_HALF := 85.0
+## The bear's scale is at most this per px of the hit's half width.
+const BEAR_PER_HALF := 0.03
 
 
 func after_ticks() -> int:
@@ -125,9 +127,10 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 			for k in 2:
 				var wp := c - dir * (WEDGE_BACK + k * WEDGE_GAP)
 				var wo := dir.orthogonal() * WEDGE_SPREAD
-				var wtip := wp + dir * WEDGE_LEN
-				solid_blade(wp - dir * WEDGE_LEN * 0.4 + wo, wtip, WEDGE_W, lit_tone(colors[0]), al)
-				solid_blade(wp - dir * WEDGE_LEN * 0.4 - wo, wtip, WEDGE_W, lit_tone(colors[0]), al)
+				var wlen := minf(WEDGE_LEN, maxf(far - lead_at - WEDGE_END_PAD, WEDGE_MIN))
+				var wtip := wp + dir * wlen
+				solid_blade(wp - dir * wlen * 0.4 + wo, wtip, WEDGE_W, lit_tone(colors[0]), al)
+				solid_blade(wp - dir * wlen * 0.4 - wo, wtip, WEDGE_W, lit_tone(colors[0]), al)
 			_shoulder_guard(c, dir, colors, al, minf(GUARD_R, hit_half(run, GUARD_R) * GUARD_PER_HALF))
 			if run.v == &"shoulder" and int(run.hit_tick) >= 0:
 				floor_arc(to_screen(run.hit_pos), 30.0 + 40.0 * burst_u(run), 0.0, TAU, Color(colors[1], al * burst_fade(run)), 4.0)
@@ -135,9 +138,10 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 			_rubble_wave(run, feet, dir, colors, al)
 		&"paw":
 			# A great paw print pressed into the floor under the lead: a raised pad, four toe pads, claws.
-			var bear_at := feet + dir * minf(BEAR_LEAD, maxf(hit_far(run, BEAR_LEAD) - BEAR_HALF, 20.0))
+			var bear_len := minf(minf(BEAR_LEN, BEAR_FIT), hit_half(run, BEAR_FIT / BEAR_PER_HALF) * BEAR_PER_HALF)
+			var bear_at := feet + dir * minf(BEAR_LEAD, maxf(hit_far(run, BEAR_LEAD) - BEAR_HALF * bear_len / BEAR_FIT, 20.0))
 			var bearx := 1.0 if dir.x >= 0.0 else -1.0
-			StageCreatures.quadruped(self, bear_at, bearx, minf(BEAR_LEN, BEAR_FIT), &"bear", Color(colors[0], 1.0), al, float(tick()) * BEAST_STRIDE)
+			StageCreatures.quadruped(self, bear_at, bearx, bear_len, &"bear", Color(colors[0], 1.0), al, float(tick()) * BEAST_STRIDE)
 			# Two paw prints left behind it on the floor.
 			var pad_c := Color(st.bone.lerp(colors[0], 0.5), 1.0)
 			for k in 2:
@@ -194,6 +198,9 @@ const WAKE_CHEV_GAP := 14.0
 const WAKE_CHEV_ARM := 24.0
 ## The wedge blades: length, width, spread either side, first distance behind the guard and the gap between pairs (px).
 const WEDGE_LEN := 110.0
+## The wedge blades end this far short of the hit's far end, at least this long.
+const WEDGE_END_PAD := 20.0
+const WEDGE_MIN := 50.0
 const WEDGE_W := 40.0
 const WEDGE_SPREAD := 46.0
 const WEDGE_BACK := 0.0

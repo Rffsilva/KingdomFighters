@@ -31,8 +31,8 @@ const CROSS := 56.0
 ## A cross stands this far to the near side of the step, so it never covers the health bars.
 const CROSS_SIDE := 100.0
 ## The branded crosses and the shield phalanx stay within the hit's width: their offset and size at most these shares of its half width.
-const SIDE_PER_HALF := 0.9
-const CROSS_PER_HALF := 1.4
+const SIDE_PER_HALF := 0.7
+const CROSS_PER_HALF := 1.1
 const FOOT := 100.0
 ## Stomp slabs and ticks a stomp rings out.
 const STOMP_SLABS := 8

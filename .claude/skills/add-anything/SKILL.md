@@ -41,6 +41,8 @@ A new thing is never just its own data. The game has many systems that list, dra
 15. **Balance only on request**: never tune or run a balance pass unasked. Say what looks off and, if useful, add an `on request` to-do entry.
 16. **Ship**: branch, PR, merge once checks pass (project instructions; merging deploys the web build). The last reply says how to try it in the game and ends with the covered / n/a / deferred list.
 
+- **Anything that hits and draws an effect**: the picture is where it hits and as big as what it hits; run the `hit-look-audit` skill and commit `data/hit_look_audit.json`.
+
 ## By kind
 Only the touchpoints beyond "Always". Each kind's `create-*` skill, where there is one, holds the build steps.
 

@@ -39,10 +39,22 @@ func kind(run: Dictionary, fallback := &"") -> StringName:
 	return StringName(variant(run).get("kind", fallback))
 
 
+## The variant of a chain's first action; a follow-up cast alone (`twin_fangs_second`) takes its first part's.
+func _variant_of(id: StringName) -> Dictionary:
+	var all := variants()
+	var name := String(id)
+	while not all.has(StringName(name)):
+		var cut := name.rfind("_")
+		if cut <= 0:
+			return {}
+		name = name.substr(0, cut)
+	return all[StringName(name)]
+
+
 ## Keeps the caster's index, the variant and the prey (with none, a spot `PREY_PX` / 2 ahead).
 func start(run: Dictionary, sim: CombatSim, i: int, f: FighterState) -> void:
 	run.caster = i
-	run.variant = variants().get(StringName(run.chain[0]), {})
+	run.variant = _variant_of(StringName(run.chain[0]))
 	run.target = prey(sim, i, f, PREY_PX)
 	run.target_pos = sim.fighters[run.target].pos if run.target >= 0 \
 		else f.pos + Vector2i(sim_dir(f.facing) * PREY_PX * 0.5 * CombatSim.UNITS_PER_PX)
@@ -109,14 +121,32 @@ func prey_feet(run: Dictionary) -> Vector2:
 			var spot := _open_spot(aim)
 			if spot.is_finite():
 				return spot
-		return hit_spot(aim, v.sim.fighters[t].pos)
+		return _held_in(aim, hit_spot(aim, v.sim.fighters[t].pos))
 	if int(run.hit_tick) >= 0:
 		return to_screen(run.hit_pos)
 	if t < 0:
 		var open := _open_spot(aim)
 		if open.is_finite():
 			return open
-	return hit_spot(aim, run.target_pos)
+	return _held_in(aim, hit_spot(aim, run.target_pos))
+
+
+## A BOX hit's spot held this share of the box's half length inside its far end, so a picture centred on a prey at
+## the far end still ends about where the hit does.
+const BOX_INSET_SHARE := 0.6
+func _held_in(aim: Dictionary, p: Vector2) -> Vector2:
+	var shape := hit(aim)
+	if int(shape.kind) != HitShape.Kind.BOX:
+		return p
+	var feet := to_screen(aim.pos)
+	var rel := p - feet
+	var flat := Vector2(rel.x, rel.y / ArenaView.Y_SCALE)
+	var dir := hit_dir(aim)
+	var limit := maxf(float(shape.far) - float(shape.radius) * BOX_INSET_SHARE, float(shape.near))
+	var over := flat.dot(dir) - limit
+	if over > 0.0:
+		flat -= dir * over
+	return feet + Vector2(flat.x, flat.y * ArenaView.Y_SCALE)
 
 
 ## The run as its missile sees it: a melee move that also fires (a hop and a throw) lands its picture where the
@@ -134,8 +164,10 @@ func _aim_run(run: Dictionary) -> Dictionary:
 ## hit that is round the caster (the caller pulls its spot into it).
 func _open_spot(run: Dictionary) -> Vector2:
 	match int(hit(run).kind):
-		HitShape.Kind.SHOT, HitShape.Kind.SEEK, HitShape.Kind.BOX:
+		HitShape.Kind.SHOT, HitShape.Kind.SEEK:
 			return ground(to_screen(run.pos), sim_dir(int(run.facing)) * maxf(hit_far(run), 1.0))
+		HitShape.Kind.BOX:
+			return _held_in(run, ground(to_screen(run.pos), sim_dir(int(run.facing)) * maxf(hit_far(run), 1.0)))
 		HitShape.Kind.ZONE:
 			return hit_center(run)
 	return Vector2.INF
@@ -143,7 +175,7 @@ func _open_spot(run: Dictionary) -> Vector2:
 
 ## A mark's size kept to what the hit covers: `base` px, at most the hit's radius plus MARK_SLACK (a Skill that hits
 ## nothing keeps `base`).
-const MARK_SLACK := 30.0
+const MARK_SLACK := 6.0
 func mark_r(run: Dictionary, base: float) -> float:
 	return minf(base, hit_radius(run, base) + MARK_SLACK)
 

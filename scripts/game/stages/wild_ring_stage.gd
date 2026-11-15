@@ -122,6 +122,9 @@ func _scythe(run: Dictionary, feet: Vector2, al: float) -> void:
 
 ## An orbiting axe is the kit's axe (haft, thick iron head) this share of the old size.
 const AXE_EMBLEM := 0.78
+## The axes orbit at this share of the reach, each at most this share of it in size.
+const AXE_ORBIT := 0.6
+const AXE_PER_REACH := 0.3
 ## The axes keep spinning this many ticks past the active frames.
 const AXE_HOLD := 30
 
@@ -133,7 +136,8 @@ func _axes(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 	var a: ActionData = run.action
 	if since < -4 or since > a.active + AXE_HOLD:
 		return
-	var r := _reach(run) * 0.8
+	var r := _reach(run) * AXE_ORBIT
+	var axe_size := minf(AXE * g * AXE_EMBLEM, _reach(run) * AXE_PER_REACH)
 	var spin := tick() * 0.5
 	for k in AXES:
 		var ang := spin + TAU * k / AXES
@@ -142,8 +146,8 @@ func _axes(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 		var dir := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
 		var c := feet + dir * r - Vector2(0, AXE_HEIGHT * g)
 		var tangent := Vector2(-sin(ang), cos(ang) * ArenaView.Y_SCALE).normalized()
-		drop_shadow(Vector2(c.x, feet.y + dir.y * r), AXE_HEIGHT * g, AXE * g * 0.8, al * 0.7)
-		emblem(&"axe", c, AXE * g * AXE_EMBLEM, colors, al, tangent, spin + k * 1.7, false)
+		drop_shadow(Vector2(c.x, feet.y + dir.y * r), AXE_HEIGHT * g, axe_size * 1.3, al * 0.7)
+		emblem(&"axe", c, axe_size, colors, al, tangent, spin + k * 1.7, false)
 		blade_arc(feet - Vector2(0, AXE_HEIGHT * g), r, ang - 0.9, ang, 7.0, Color(colors[1], 0.5), al, ArenaView.Y_SCALE, 6)
 
 

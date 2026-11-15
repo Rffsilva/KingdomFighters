@@ -10,7 +10,9 @@ const AFTER_TICKS := 110
 ## The target is found within this many px; the floor ring round it (radius, how much wider it starts).
 const PREY_PX := 220.0
 const RING := 100.0
-const RING_WIDE := 0.6
+const RING_WIDE := 0.25
+## The ring's centre stands this share of its radius short of the hit's far end.
+const RING_PULL := 0.9
 ## Words thrown: the most at once, their size, flight ticks, their orbit's radius and height.
 const WORDS := 8
 const WORD := 40.0
@@ -63,9 +65,23 @@ func start(run: Dictionary, sim: CombatSim, i: int, f: FighterState) -> void:
 
 func _prey(run: Dictionary) -> Vector2:
 	var t := int(run.target)
+	var world: Vector2i = run.target_pos
 	if t >= 0 and t < v.sim.fighters.size() and int(run.ended) < 0:
-		return hit_spot(run, v.sim.fighters[t].pos)
-	return hit_spot(run, run.target_pos)
+		world = v.sim.fighters[t].pos
+	return _inside(run, hit_spot_world(run, world))
+
+
+## The ring's centre pulled back so the ring ends about where the hit does (not a whole ring past it).
+func _inside(run: Dictionary, world: Vector2i) -> Vector2:
+	if int(hit(run).kind) == HitShape.Kind.NONE:
+		return to_screen(world)
+	var at := Vector2(world - run.pos) / CombatSim.UNITS_PER_PX
+	var dir := hit_dir(run)
+	var limit := hit_far(run) - _fit(run, RING) * RING_PULL
+	var proj := at.dot(dir)
+	if proj > limit:
+		at -= dir * (proj - limit)
+	return to_screen(run.pos + Vector2i(at * CombatSim.UNITS_PER_PX))
 
 
 func _amen(run: Dictionary) -> bool:
@@ -89,7 +105,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 func draw_after_floor(run: Dictionary, al: float) -> void:
 	if not _amen(run):
 		return
-	_floor_cross(run, hit_spot(run, run.target_pos) if int(run.hit_tick) < 0 else to_screen(run.hit_pos), al, 1.0)
+	_floor_cross(run, _prey(run) if int(run.hit_tick) < 0 else to_screen(run.hit_pos), al, 1.0)
 
 
 ## The orbiting words and Amen's cross of light stand round the target and sort with every fighter.

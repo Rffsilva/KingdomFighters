@@ -13,6 +13,11 @@ const AFTER_TICKS := 80
 const GATE_SORT := 2.0
 ## The gate: its centre this far ahead of the caster, its radius by rung.
 const GATE_AHEAD := 45.0
+## The gate and the beasts stay within the hit's half width plus this many px.
+const GATE_SIDE_EXTRA := 14.0
+const BEAST_SIDE_EXTRA := 0.0
+## Beasts spread along the facing (the hit is long), and only this share of the spread sideways.
+const SIDE_SPREAD_SHARE := 0.3
 const GATE_RADIUS := {4: 56.0, 5: 66.0}
 ## A beast emblem's half size by rung, how high it stands over the gate at the end of the startup, how far
 ## apart beasts stand, ticks of the leap, its arc's height and how far it flies with no familiar to go to.
@@ -43,6 +48,8 @@ const WYRM_REAR_STAY := 2.7
 ## A standing serpent's tail sits this share of the way from its gate toward the target, so the body coils there and the neck rises over it.
 ## A dragon's body is this many times a serpent's width and rears this share as high (a big winged body, not a thin neck).
 const DRAGON_WIDTH := 1.3
+const WING_SPREAD := 2.4
+const WING_SIDE_EXTRA := 0.0
 const DRAGON_REAR := 0.5
 const WYRM_TAIL_SHARE := 0.6
 ## How much of the standing neck is the climb (px share of size).
@@ -93,7 +100,18 @@ func _gate(run: Dictionary) -> Vector2:
 
 
 func _radius(run: Dictionary) -> float:
-	return float(GATE_RADIUS.get(int(run.rung), 70.0))
+	var r := float(GATE_RADIUS.get(int(run.rung), 70.0))
+	if int(hit(run).kind) != HitShape.Kind.NONE:
+		r = minf(r, hit_half(run) + GATE_SIDE_EXTRA)
+	return r
+
+
+## A beast emblem's half size, no wider than the hit plus the free margin.
+func _beast_size(run: Dictionary) -> float:
+	var s: float = float(BEAST_SIZE.get(int(run.rung), 34.0)) * float(vk(run, "size", 1.0))
+	if int(hit(run).kind) != HitShape.Kind.NONE:
+		s = minf(s, hit_half(run) + BEAST_SIDE_EXTRA)
+	return s
 
 
 ## 0 to 1: the gate opening through the startup, 1 open, then closing through the after.
@@ -137,7 +155,7 @@ func _floor(run: Dictionary, al: float) -> void:
 	wash(c, r * 1.15, Color(colors[0], 0.2 * al))
 	if int(run.ended) < 0 and int(run.at) < (run.action as ActionData).startup:
 		var kinds: Array = vk(run, "beasts", [&"wolf"])
-		var size: float = float(BEAST_SIZE.get(int(run.rung), 34.0)) * float(vk(run, "size", 1.0))
+		var size: float = _beast_size(run)
 		for k in kinds.size():
 			shadow(_beast_foot(run, k, kinds.size()), size * 0.7 * ease_out(startup_share(run)), al)
 	if &"moon" in vk(run, "extra", []):
@@ -313,7 +331,7 @@ func _beasts(run: Dictionary, al: float) -> void:
 	var c := _gate(run)
 	var a: ActionData = run.action
 	var colors: Array = run.colors
-	var size: float = float(BEAST_SIZE.get(int(run.rung), 34.0)) * float(vk(run, "size", 1.0))
+	var size: float = _beast_size(run)
 	var at := at_now(run)
 	var rise := ease_out(startup_share(run)) if int(run.ended) < 0 else 1.0
 	var since_loose := at - a.startup
@@ -333,7 +351,7 @@ func _beasts(run: Dictionary, al: float) -> void:
 			if snake:
 				var head := foot - Vector2(0, size * WYRM_RISE * rise)
 				stand(foot, func(): StageCreatures.serpent(self, _wyrm_path(foot, head, size * 0.3, 0.0, phase + float(t) * 0.1),
-					size * _wyrm_width(kind) * (0.4 + 0.6 * rise), ArcaneStage.KIT_SERPENT[kind], Color(colors[0], 1.0), al * rise))
+					size * _wyrm_width(run, kind, size) * (0.4 + 0.6 * rise), ArcaneStage.KIT_SERPENT[kind], Color(colors[0], 1.0), al * rise))
 			else:
 				stand(foot, func(): beast(kind, perch, size * (0.5 + 0.5 * rise), dir_x, colors, al * rise, t + k * 7, Vector2.INF if flier else foot))
 			continue
@@ -356,7 +374,7 @@ func _beasts(run: Dictionary, al: float) -> void:
 				stand(to, func():
 					cast(to, size * 0.6, size, stay * 0.8)
 					StageCreatures.serpent(self, _wyrm_path(tail2, head2, size * 0.3, size * WYRM_STAND_CLIMB, phase + float(t) * 0.1),
-						size * _wyrm_width(kind), ArcaneStage.KIT_SERPENT[kind], Color(colors[0], 1.0), stay))
+						size * _wyrm_width(run, kind, size), ArcaneStage.KIT_SERPENT[kind], Color(colors[0], 1.0), stay))
 			elif flier:
 				var lift := size * STAY_LIFT + bob + FLIER_STAY_LIFT
 				stand(to, func():
@@ -371,7 +389,7 @@ func _beasts(run: Dictionary, al: float) -> void:
 			var head3 := ground_pt - Vector2(0, hop * 0.6 + size * ((WYRM_REAR_STAY * (DRAGON_REAR if kind == &"dragon" else 1.0)) * u + WYRM_RISE * (1.0 - u)))
 			var tail3 := foot.lerp(ground_pt, WYRM_TAIL_SHARE * u)
 			stand(ground_pt, func(): StageCreatures.serpent(self, _wyrm_path(tail3, head3, size * 0.3, size * WYRM_STAND_CLIMB * u, phase + float(t) * 0.15),
-				size * _wyrm_width(kind), ArcaneStage.KIT_SERPENT[kind], Color(colors[0], 1.0), al))
+				size * _wyrm_width(run, kind, size), ArcaneStage.KIT_SERPENT[kind], Color(colors[0], 1.0), al))
 		else:
 			var height := ((RISE_HEIGHT + size) * (1.0 - u) if flier else 0.0) + hop
 			stand(ground_pt, func():
@@ -382,8 +400,12 @@ func _beasts(run: Dictionary, al: float) -> void:
 			light(c, _radius(run) * 2.0, colors[0])
 
 
-func _wyrm_width(kind: StringName) -> float:
-	return WYRM_WIDTH * (DRAGON_WIDTH if kind == &"dragon" else 1.0)
+func _wyrm_width(run: Dictionary, kind: StringName, size: float) -> float:
+	var w := WYRM_WIDTH * (DRAGON_WIDTH if kind == &"dragon" else 1.0)
+	if kind == &"dragon" and int(hit(run).kind) != HitShape.Kind.NONE:
+		# The wings are about WING_SPREAD widths wide each side: they stay inside the hit's width.
+		w = minf(w, (hit_half(run) + WING_SIDE_EXTRA) / (WING_SPREAD * size))
+	return w
 
 
 func _is_flier(kind: StringName) -> bool:
@@ -394,4 +416,5 @@ func _is_flier(kind: StringName) -> bool:
 func _beast_foot(run: Dictionary, k: int, n: int) -> Vector2:
 	var spread := (float(k) - (n - 1) * 0.5) * BEAST_SPREAD * _radius(run) * 2.0 / maxf(n, 1)
 	var depth := 0.0 if n < 2 else (float(k % 2) * 2.0 - 1.0) * _radius(run) * GATE_DEPTH
-	return ground(_gate(run), Vector2(spread, depth))
+	var d := hit_dir(run)
+	return ground(_gate(run), d * spread + d.orthogonal() * depth * SIDE_SPREAD_SHARE)

@@ -31,8 +31,8 @@ const SPIKE_H := 170.0
 const SPIKE_W := 50.0
 const SPIKE_STAND := 18
 ## Every width of the wave (fissure, jag, glow, slabs, spires, the fan's spread) is at most this many times the hit's half width.
-const WIDTH_PER_HALF := 1.5
-const SPLIT_PER_HALF := 0.9
+const WIDTH_PER_HALF := 1.0
+const SPLIT_PER_HALF := 0.75
 ## The slam crater's depth (share of its radius) and the split's depth (share of its width).
 const PIT_DEPTH := 0.3
 const SPLIT_DEPTH := 0.8

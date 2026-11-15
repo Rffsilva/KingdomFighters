@@ -47,6 +47,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	sp_flourish(run, feet, al)
 
 
+
 func _kinds(run: Dictionary) -> Array:
 	return vk(run, "beasts", [&"wolf"])
 

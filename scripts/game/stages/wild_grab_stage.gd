@@ -54,7 +54,7 @@ func after_ticks() -> int:
 ## the punch does); and the most a disc, a ring or a fist round it is wide (the hit's half width plus a little).
 const BODY_R := 20.0
 const LAUNCH_MIN := 40.0
-const FINALE_PAD := 30.0
+const FINALE_PAD := 10.0
 func _launch(run: Dictionary, g: float) -> float:
 	return maxf(minf(LAUNCH * g, hit_far(run, LAUNCH * g) - BODY_R), LAUNCH_MIN)
 

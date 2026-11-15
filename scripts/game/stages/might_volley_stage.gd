@@ -23,10 +23,10 @@ const WHIRL_SPIN := 0.35
 const AXE := 88.0
 const SLASH_EVERY := 55.0
 ## Every picture is at most this many times the hit's half width: the whirl's radius, an axe, the rolling wave, the raised crescent.
-const WHIRL_PER_HALF := 1.5
-const AXE_PER_HALF := 2.6
-const WAVE_PER_HALF := 2.6
-const CRESCENT_PER_HALF := 3.0
+const WHIRL_PER_HALF := 1.2
+const AXE_PER_HALF := 1.8
+const WAVE_PER_HALF := 1.8
+const CRESCENT_PER_HALF := 2.0
 
 
 func after_ticks() -> int:

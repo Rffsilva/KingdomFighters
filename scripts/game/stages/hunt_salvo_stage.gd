@@ -31,6 +31,11 @@ const BELT_LIFE := 70
 const CROSSBOW := 100.0
 ## Twin Fangs: the fangs' length over the prey, ticks one takes to close.
 const FANG_LENGTH := 170.0
+## The fangs stand this far apart (px each side), their half span, the width pad past the hit, the least fit.
+const FANG_APART := 28.0
+const FANG_SPAN := 62.0
+const FANG_SIDE_PAD := 15.0
+const FANG_FIT_MIN := 0.4
 const FANG_CLOSE := 5
 const FANG_DROP := 70.0
 ## The tooth's girth against its old profile, and its bite flash (times the flash radius).
@@ -167,8 +172,8 @@ func _fangs(run: Dictionary, live: Array, colors: Array, al: float) -> void:
 	var fade := 1.0 - clampf(float(since_end(run)) / 24.0, 0.0, 1.0) if ended(run) else 1.0
 	var open_al := al * fade * minf(1.0, float(t + 1) / 5.0)
 	if open_al > 0.01:
-		_fang(run, prey, top + Vector2(-28, 0), -1.0, first_shut, colors, open_al)
-		_fang(run, prey, top + Vector2(28, 0), 1.0, second_shut, colors, open_al)
+		_fang(run, prey, top + Vector2(-FANG_APART * _fang_fit(run), 0), -1.0, first_shut, colors, open_al)
+		_fang(run, prey, top + Vector2(FANG_APART * _fang_fit(run), 0), 1.0, second_shut, colors, open_al)
 	for p in live:
 		var h := to_screen((p as ProjectileState).pos) - _lift()
 		drop_shadow(h + _lift(), _lift().y, 7.0, al)
@@ -177,20 +182,26 @@ func _fangs(run: Dictionary, live: Array, colors: Array, al: float) -> void:
 		arrow(h, _dir(run), minf(100.0, tl), colors, al, 8.0, _lift().y)
 
 
+## How much of its width a fang keeps so the pair stays about as wide as the hit.
+func _fang_fit(run: Dictionary) -> float:
+	return clampf((hit_half(run, FANG_SPAN) + FANG_SIDE_PAD) / FANG_SPAN, FANG_FIT_MIN, 1.0)
+
+
 ## A fang hanging over the prey, curved in toward its middle; `shut` 0 open (high and out), 1 bitten (down).
 func _fang(run: Dictionary, prey: Vector2, root: Vector2, s: float, shut: float, colors: Array, al: float) -> void:
+	var fit := _fang_fit(run)
 	var drop := ease_in(shut) * FANG_DROP
-	var r := root + Vector2(s * 16.0 * (1.0 - shut), drop)
-	var tip := r + Vector2(-s * 14.0, FANG_LENGTH)
+	var r := root + Vector2(s * 16.0 * fit * (1.0 - shut), drop)
+	var tip := r + Vector2(-s * 14.0 * fit, FANG_LENGTH)
 	# The tooth is a lathe-turned cone, pale bone, so it reads as one fang at any size.
 	var profile := []
 	for q in FANG_PROFILE:
-		profile.append(Vector2(q[0] * FANG_GIRTH, q[1] * FANG_LENGTH))
+		profile.append(Vector2(q[0] * FANG_GIRTH * fit, q[1] * FANG_LENGTH))
 	drop_shadow(Vector2(tip.x, prey.y), OVER_HEAD - drop, 18.0, al)
 	solid_lathe(tip, profile, Color(style().bone.lerp(Color(colors[0], 1.0), 0.1), al), 1.0, Vector2(s * 0.12, 0.0), 0.0, false, true)
 	v.draw_line(r + Vector2(0, 6), tip, Color(colors[0], al * 0.8), 5.0)
 	if shut >= 1.0:
-		solid_ring(prey, mark_r(run, 66.0), 9.0, Color(colors[0], 1.0), al)
+		solid_ring(prey, mark_r(run, 66.0) * fit, 9.0, Color(colors[0], 1.0), al)
 		floor_pit(Vector2(tip.x, prey.y), 9.0, 6.0, 4.0, Color(colors[1], 1.0).darkened(0.5), al)
 		impact(prey - Vector2(0, 26.0), prey, mark_r(run, FLASH_R * FANG_FLASH), colors, al * 0.7, 0.3, int(s))
 

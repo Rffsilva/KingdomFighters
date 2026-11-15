@@ -329,16 +329,16 @@ func _peak_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 		var origin := to_screen(run.origin)
 		if origin.distance_to(feet) > 6.0:
 			band_line(origin, feet, Color(style().ink.lerp(colors[0], 0.3), 0.6 * al), 14.0, 3.0, 0.4)
-		ring(hit_center(run), reach * (1.4 - 0.4 * startup_share(run)), colors, al * startup_share(run), 3.0)
+		ring(hit_center(run), reach * (1.2 - 0.2 * startup_share(run)), colors, al * startup_share(run), 3.0)
 		return
 	feet = hit_center(run)
 	var since := since_active(run)
 	var u := clampf(float(since) / 18.0, 0.0, 1.0)
-	wash(feet, reach * 1.3, Color(colors[0], 0.2 * al * (1.0 - u)))
-	ring(feet, reach * (0.8 + 0.8 * ease_out(u)), colors, al * (1.0 - u), 7.0)
+	wash(feet, reach * 1.1, Color(colors[0], 0.2 * al * (1.0 - u)))
+	ring(feet, reach * (0.6 + 0.5 * ease_out(u)), colors, al * (1.0 - u), 7.0)
 	for k in 6:
 		var d := Vector2.from_angle(TAU * (k + noise(int(run.seed), k)) / 6.0)
-		crack(feet, d * reach * 0.2, d, reach * 1.2, 5.0, colors, al, k + int(run.seed), ease_out(u * 2.0))
+		crack(feet, d * reach * 0.2, d, reach * 0.8, 5.0, colors, al, k + int(run.seed), ease_out(u * 2.0))
 
 
 ## The peak: spires burst up round the caster, stand, then shatter into shards flying out.

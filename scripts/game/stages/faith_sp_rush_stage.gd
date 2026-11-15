@@ -25,7 +25,7 @@ const MIN_PATH := 150.0
 const BODY_INSET := 20.0
 const MIN_REACH := 40.0
 ## Wings and the censer stay within the hit's half width plus this (px).
-const SIDE_MARGIN := 24.0
+const SIDE_MARGIN := 8.0
 const SMOKE_PUFFS := 9
 const EMBER_POOL := 22.0
 const EMBER_R := 7.0

@@ -69,7 +69,7 @@
 <main>
   <header>
     <h1>Kingdom Fighters Skills</h1>
-    <p class="lede">The 74 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
+    <p class="lede">The 75 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
     <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#menus-and-controls">Menus and controls</a><a href="#art-ui-and-icons">Art, UI and icons</a><a href="#art-revamp">Art revamp</a><a href="#sound-and-music">Sound and music</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#kingdom-and-castle">Kingdom and castle</a><a href="#project-workflow">Project workflow</a><a href="#other">Other</a></nav>
   </header>
   <div class="filter">
@@ -277,7 +277,7 @@
   </ul>
 </section>
 <section id="art-revamp">
-  <h2>Art revamp <span class="count">9</span></h2>
+  <h2>Art revamp <span class="count">10</span></h2>
   <p class="blurb">The look&#x27;s rules, fixed before and after shots, automatic checks, trying a new look, rolling it out and reviewing the whole game (started 2026-11-05).</p>
   <ul class="list">
 <li class="skill" data-hay="art-bible the rules of kingdom fighters&#x27; look in one place - what never changes, where each part of the look is set (renderer, palettes, painters, rig), the current look per asset family with its known problems, and the art revamp&#x27;s priorities and status. read it before making or changing any sprite, animation, area, effect, icon or ui art, and update it when ricardo decides something about the look. ">
@@ -314,6 +314,11 @@
   <div class="head"><code>depth-pass</code></div>
   <p class="what">The depth cues that keep Kingdom Fighters from reading as flat 2D - one light, soft cast shadows, lit and shaded sides, ambient occlusion, terrain relief, clustered dressing, things that overlap the fighters, light sources with pools - and how to give any new area, prop, building or NPC all of them through the shared Depth helper.</p>
   <p class="when"><b>Use when</b> Adding or reviewing anything that stands in a scene, and whenever Ricardo says something looks flat or 2D.</p>
+</li>
+<li class="skill" data-hay="hit-look-audit measures whether what a skill, weapon move or boss move draws agrees with where it really hits (tools/hit_look.sh under xvfb), reads the flags (far, decoy, back, wide, short), fixes the stage with the hit helpers and refreshes data/hit_look_audit.json. a skill stage, a skill&#x27;s hitbox, area or projectile, or an effect&#x27;s size changes, when test_hit_look fails, and when someone says an effect looks bigger, smaller or elsewhere than what it hits.">
+  <div class="head"><code>hit-look-audit</code></div>
+  <p class="what">Measures whether what a Skill, weapon move or boss move draws agrees with where it really hits (tools/hit_look.sh under xvfb), reads the flags (FAR, DECOY, BACK, WIDE, SHORT), fixes the stage with the hit helpers and refreshes data/hit_look_audit.json.</p>
+  <p class="when"><b>Use when</b> A Skill stage, a Skill&#x27;s hitbox, area or projectile, or an effect&#x27;s size changes, when test_hit_look fails, and when someone says an effect looks bigger, smaller or elsewhere than what it hits.</p>
 </li>
 <li class="skill" data-hay="create-npc add or change a kingdom fighters npc (a courtyard handler, a shopkeeper, the scrapmoor&#x27;s quartermaster or goblin folk) as a low-poly figure - its entry in data/kingdom/npc_cast.json (look, armor, weapon, race, size, act), its idle timing in npcmotion, where the painter stands it, its shadow and highlight, and the test. a new person stands in a scene or an npc&#x27;s look changes.">
   <div class="head"><code>create-npc</code></div>

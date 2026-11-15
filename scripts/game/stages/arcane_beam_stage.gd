@@ -15,6 +15,8 @@ const CHEST := 44.0
 const PROP_AHEAD := 60.0
 ## The beam: its width when the shot has none, the most it reaches, ticks it fades once the shot is gone.
 const BEAM_WIDTH := 40.0
+## Prismatic Ray: the band of rainbow lines is this share of the hit's half width across.
+const PRISM_HIT_SHARE := 1.0
 const BEAM_REACH := 720.0
 const BEAM_FADE := 14
 ## Hyper Beam: the orbs' size and their spacing either side of the chest, the charge spirals.
@@ -233,15 +235,18 @@ func _prism(run: Dictionary, al: float) -> void:
 	var close := clampf(float(at - a.startup) / 10.0, 0.0, 1.0)
 	for b in BANDS.size():
 		var off := (float(b) - (BANDS.size() - 1) * 0.5) * FAN * (1.0 - close)
+		# The fan never opens wider than the hit.
+		var lim := hit_half(run, 1000.0) / maxf(span.length(), 1.0)
+		off = clampf(off, -lim, lim)
 		var end := c + span.rotated(off)
 		var bc: Array = style().type_colors(BANDS[b])
 		_tube(c, end, 8.0 - 4.0 * close, Color(bc[0], 1.0), Color(bc[1], 1.0), al * fade, false)
 	if close > 0.0:
 		# One beam split in rainbow bands lying side by side, glowing, with a flare at the head.
 		var side := span.normalized().orthogonal()
-		var total := maxf(_width(run), PRISM_BEAM) * close
+		var total := minf(maxf(_width(run), PRISM_BEAM), hit_half(run, 1000.0) * PRISM_HIT_SHARE) * close
 		var bw := total / BANDS.size()
-		v.draw_colored_polygon(PackedVector2Array([c + side * total * 1.5, to + side * total * 1.5, to - side * total * 1.5, c - side * total * 1.5]),
+		v.draw_colored_polygon(PackedVector2Array([c + side * total * 1.2, to + side * total * 1.2, to - side * total * 1.2, c - side * total * 1.2]),
 			Color(style().bone, PRISM_GLOW * al * fade * 0.5))
 		_tube(c, to, total * PRISM_CORE, Color(style().bone, 1.0), Color(style().bone, 1.0), al * fade, false)
 		for b in BANDS.size():

@@ -240,7 +240,7 @@ Follow-ups: 83.
 | Arcane Orb (`arcane_orb`) | wizard | arcane | 3 |  | projectile (orb) | arcane_sp_bolt | Launches a slow arcane orb that drifts forward and hits up to three times; contact briefly makes your Skills cheaper. |
 | Arcane Rune (`arcane_rune`) | wizard | arcane | 3 |  | projectile (rune) | arcane_sp_seal | Places an arcane rune on the ground ahead that lingers for a couple of seconds and roots whoever steps on it. |
 | Black Frost (`black_frost`) | wizard | ice | 3 |  | area (frost) | arcane_sp_burst | A ring of black frost bursts around you, untouchable as it starts, and Slows everyone it touches. |
-| Black Hole (`black_hole`) | wizard | arcane | 3 |  | projectile (rune) | arcane_sp_field | Tears a black hole open on the nearest enemy: for four seconds it drags in and crushes everything around it. |
+| Black Hole (`black_hole`) | wizard | arcane | 3 |  | projectile (rune) | arcane_sp_blackhole3d | Tears a black hole open on the nearest enemy: for four seconds it drags in and crushes everything around it. |
 | Blink (`blink`) | wizard | arcane | 3 |  | strike shape (rush) | arcane_sp_step | Teleports a long way forward, invulnerable and passing through enemies, then makes your Skills cheaper for several seconds. |
 | Blink Nova (`blink_nova`) | wizard | arcane | 3 |  | strike shape (rush) | arcane_sp_step | Steps through space a short way forward and bursts in a nova of force on arrival. |
 | &nbsp;&nbsp;then Blink Nova Burst (`blink_nova_nova`) |  | arcane | 1 |  | area (nova) | arcane_sp_step | Hits everything around you. |
@@ -523,7 +523,7 @@ Follow-ups: 83.
 | Holy Pillar (`holy_pillar`) | cleric | holy | 3 |  | projectile (pillar) | faith_sp_pillar | Calls down a pillar of holy light a short distance ahead that binds the target in place for a while. |
 | Holy Spark (`holy_spark`) | cleric | holy | 3 |  | projectile (spark) | faith_sp_bolt | Flicks a spark of light that bursts on the enemy and sets them Burning. |
 | Incense Trail (`incense_trail`) | cleric | fire | 3 |  | strike shape (rush) | faith_sp_rush | Walks a quick circle of prayer: burning incense stays on the floor behind you, and your steps mend you. |
-| Judgment Bell (`judgment_bell`) | cleric | holy | 3 |  | area (shockwave) | faith_sp_burst | Rings a great bell of light: a wide shockwave that pushes everyone off and roots them. |
+| Judgment Bell (`judgment_bell`) | cleric | holy | 3 |  | area (shockwave) | faith_sp_bell3d | Rings a great bell of light: a wide shockwave that pushes everyone off and roots them. |
 | Judgment Smite (`judgment_smite`) | cleric | holy | 3 |  | projectile (pillar) | faith_sp_pillar | A pillar of holy fire on the nearest enemy that pins them (Rooted). |
 | Lantern Verse (`lantern_verse`) | cleric | holy | 3 |  | projectile (glyph) | faith_sp_orbit | A verse of light circles you for five seconds, burning foes that come close; each line also mends you. |
 | Lightwing Dash (`lightwing_dash`) | cleric | holy | 3 |  | strike shape (rush) | faith_sp_rush | Glides forward on wings of light, untouchable for a moment, leaving a trail of holy fire. |

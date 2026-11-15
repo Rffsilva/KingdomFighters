@@ -11,6 +11,8 @@ const AFTER_TICKS := 130
 ## The axe: haft length, head size, how far it swings (radians from overhead to the floor ahead).
 const HAFT := 170.0
 const HEAD := 100.0
+## The axe head is at most this many px per px of the hit's half width.
+const HEAD_PER_HALF := 1.1
 const SWING := 2.3
 const FALL_TICKS := 4
 ## The sweep: how many ticks the swept crescent lingers after the fall, its alpha, steps along the arc.
@@ -32,9 +34,9 @@ const SKULL_SIDE := 70.0
 const X_SIZE := 130.0
 const X_TICKS := 14
 ## The sentence's skull, X and ring stay inside the hit: at most this many times its half width across.
-const SENTENCE_PER_HALF := 2.4
+const SENTENCE_PER_HALF := 2.0
 ## The block (flat px) at most this share of the hit's span from the caster, and the cleft at most this many times the hit's half width.
-const CLEFT_PER_HALF := 2.0
+const CLEFT_PER_HALF := 1.7
 
 
 func after_ticks() -> int:
@@ -126,7 +128,7 @@ func _axe(run: Dictionary, feet: Vector2, al: float) -> void:
 		fade = clampf(1.0 - float(at - a.startup - 10) / 12.0, 0.0, 1.0)
 	# The axe falls toward the facing (not always across the screen), its sideways reach held inside the hit.
 	var length := HAFT * size_of(run)
-	var hs := HEAD * size_of(run)
+	var hs := minf(HEAD * size_of(run), hit_half(run, HEAD) * HEAD_PER_HALF)
 	var squeeze := minf(1.0, hit_far(run, length) / (length * sin(SWING) + hs * 0.9))
 	var fdir := ahead(run).normalized()
 	var haft_dir := Vector2(sin(ang) * fdir.x * squeeze, -cos(ang) + sin(ang) * fdir.y * squeeze)

@@ -38,12 +38,12 @@ const HIT_STAR := 46.0
 const AXE_SIZE := 70.0
 ## Every picture round the prey is at most this many times the hit's half width: the bone's length, the flail heads' reach,
 ## a flail head, the cross, a cut's length, the startup ring (px per half width).
-const BONE_PER_HALF := 3.6
-const CHAIN_PER_HALF := 1.0
-const FLAIL_PER_HALF := 0.6
-const CROSS_PER_HALF := 1.4
-const CUT_PER_HALF := 3.4
-const RING_PER_HALF := 0.9
+const BONE_PER_HALF := 3.0
+const CHAIN_PER_HALF := 0.85
+const FLAIL_PER_HALF := 0.5
+const CROSS_PER_HALF := 1.2
+const CUT_PER_HALF := 3.0
+const RING_PER_HALF := 0.8
 
 
 ## `per` times the hit's half width, at most `cap`.

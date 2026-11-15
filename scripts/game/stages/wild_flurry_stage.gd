@@ -92,12 +92,14 @@ func after_ticks() -> int:
 ## Every size of the flurry follows what it hits: the share of FIT_HALF the hit's half width is (the rung's scale
 ## when the Skill hits nothing), so a limb is as big as the blow and the picture stays on it.
 const FIT_HALF := 40.0
+## Of that, the share the flurry takes (the picture is a little narrower than the hit).
+const FIT_SHARE := 0.65
 const FIT_MIN := 0.4
 const FIT_MAX := 1.4
 func _g(run: Dictionary) -> float:
 	if int(hit(run).kind) == HitShape.Kind.NONE:
 		return grand(run)
-	return clampf(hit_half(run) / FIT_HALF, FIT_MIN, FIT_MAX)
+	return clampf(hit_half(run) / FIT_HALF * FIT_SHARE, FIT_MIN, FIT_MAX)
 
 
 func start(run: Dictionary, sim: CombatSim, i: int, f: FighterState) -> void:
