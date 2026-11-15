@@ -55,6 +55,7 @@ func start(run: Dictionary, sim: CombatSim, i: int, f: FighterState) -> void:
 
 func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) -> void:
 	_floor(run, al)
+	reach_mark(run, al)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
@@ -81,7 +82,7 @@ func _path(run: Dictionary) -> Array:
 
 func draw_air(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
-	match kind(run):
+	match kind(run, &"black_moon"):
 		&"black_moon":
 			_black_moon_air(run, colors, al)
 		&"reaver":
@@ -120,18 +121,18 @@ func _reaver_air(run: Dictionary, colors: Array, al: float) -> void:
 	for p in shots(run):
 		var ps := p as ProjectileState
 		var h := to_screen(ps.pos) - _lift()
-		var r := float(ps.action.projectile.radius) * REAVER_SCALE * scale_of(run)
-		streak(h - d * r * 0.3, d, 160.0, r * 1.4, Color(colors[0], 0.3 * al))
+		var r := minf(float(ps.action.projectile.radius) * REAVER_SCALE * scale_of(run), mark_r(run, 80.0))
+		streak(h - d * r * 0.3, d, mark_r(run, 160.0), r * 1.4, Color(colors[0], 0.3 * al))
 		moon_plane(h, d, r, 0.32, Color(style().void_color.lerp(Color(colors[0], 1.0), 0.35), 1.0), al, _lift().y)
 
 
 func _judgment_air(run: Dictionary, colors: Array, al: float) -> void:
 	var a: ActionData = run.action
 	if not ended(run) and int(run.at) == a.startup:
-		light(to_screen(run.origin), float(a.reach) * JUDGMENT_SCALE * scale_of(run) * 1.5, colors[0])
+		light(to_screen(run.origin), hit_radius(run, float(a.reach)) * 1.5, colors[0])
 	# A lit crescent blade sweeps the arc, a flash where it lands on the prey.
 	var c := to_screen(run.origin)
-	var reach := float(a.reach) * JUDGMENT_SCALE * scale_of(run)
+	var reach := hit_radius(run, float(a.reach) * JUDGMENT_SCALE * scale_of(run))
 	var ang := _dir(run).angle()
 	var since := int(run.at) - a.startup
 	if not ended(run) and since >= -4 and since < BLADE_LIFE:
@@ -141,11 +142,11 @@ func _judgment_air(run: Dictionary, colors: Array, al: float) -> void:
 		var pos := ground(c, Vector2.from_angle(at_ang) * reach * 0.9) - _lift()
 		var dir := Vector2.from_angle(at_ang + PI * 0.5)
 		var sweep := ground(Vector2.ZERO, dir).normalized()
-		bold_trail(pos, -sweep, 340.0, 48.0, colors, al * (1.0 - u * 0.4) * life)
-		moon_plane(pos, sweep, BLADE_R * scale_of(run), 0.34, Color(colors[0], 1.0), al * life, _lift().y)
+		bold_trail(pos, -sweep, mark_r(run, 340.0), 48.0, colors, al * (1.0 - u * 0.4) * life)
+		moon_plane(pos, sweep, minf(BLADE_R * scale_of(run), mark_r(run, BLADE_R)), 0.34, Color(colors[0], 1.0), al * life, _lift().y)
 	if since >= 0 and since < BURST_LIFE:
 		var pf := prey_feet(run)
-		impact(chest(pf), pf, FLASH_R * 1.4, colors, al, float(since) / BURST_LIFE, 2)
+		impact(chest(pf), pf, mark_r(run, FLASH_R * 1.4), colors, al, float(since) / BURST_LIFE, 2)
 
 
 ## The Final Judgment's cut: a rift in the floor along an arc round the caster (a hairline traced first, then a gap of
@@ -154,7 +155,7 @@ func _judgment_floor(run: Dictionary, colors: Array, al: float) -> void:
 	var a: ActionData = run.action
 	var at := int(run.at)
 	var c := to_screen(run.origin)
-	var reach := float(a.reach) * JUDGMENT_SCALE * scale_of(run)
+	var reach := hit_radius(run, float(a.reach) * JUDGMENT_SCALE * scale_of(run))
 	var ang := _dir(run).angle()
 	var from := ang - 1.1
 	var to := ang + 1.1
@@ -214,19 +215,25 @@ func _winter_air(run: Dictionary, colors: Array, al: float) -> void:
 
 ## The wave stands on the floor: an upright crescent plane leaning forward over a raised icy patch.
 func _wave(run: Dictionary, foot: Vector2, d: Vector2, colors: Array, al: float) -> void:
-	var w := WAVE_WIDTH * scale_of(run)
+	var w := minf(WAVE_WIDTH * scale_of(run), mark_r(run, WAVE_WIDTH * 0.5) * 2.0)
 	var h := WAVE_HEIGHT * scale_of(run)
 	floor_plate(foot, w * 0.55, w * 0.55 * ArenaView.Y_SCALE, 4.0, Color(colors[0], 1.0), 0.6 * al)
 	light_pool(foot, w * 0.8, Color(colors[0], 1.0), 0.8 * al)
-	bold_trail(foot - Vector2(0, h * 0.5), -d, 260.0, h * 0.5, colors, 0.6 * al)
+	bold_trail(foot - Vector2(0, h * 0.5), -d, mark_r(run, 260.0), h * 0.5, colors, 0.6 * al)
 	moon_plane(foot - Vector2(0, h * 0.55), d, h * 0.7, 0.4, Color(colors[0], 1.0), al, h * 0.55)
 
 
 func _floor(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
-	match kind(run):
+	match kind(run, &"black_moon"):
 		&"black_moon":
 			var live := shots(run)
+			# The moon's blow is an area round the caster: its edge is drawn at the true reach while the moon lies.
+			if int(hit(run).kind) in [HitShape.Kind.AREA, HitShape.Kind.ZONE, HitShape.Kind.BOX] and (not live.is_empty() or (not ended(run) and since_active(run) >= 0)):
+				var edge := hit_center(run)
+				var open := 1.0 if ended(run) else clampf(float(since_active(run) + 1) / MOON_FALL, 0.0, 1.0)
+				wash(edge, hit_radius(run), Color(style().void_color, 0.3 * al * open))
+				solid_ring(edge, hit_radius(run), REACH_W, Color(colors[0], 1.0), al * open)
 			if live.is_empty():
 				return
 			var p := live[0] as ProjectileState

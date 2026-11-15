@@ -38,6 +38,14 @@ const LINK_R := 8.0
 const BANDS := 3
 const BAND_R := 30.0
 const BAND_W := 8.0
+## A floor mark's radius is kept to the hit's half width plus this (px).
+const FIT_MARGIN := 24.0
+const FIT_FLOOR := 30.0
+
+
+## `base` px cut to the hit's half width plus FIT_MARGIN.
+func _fit(run: Dictionary, base: float) -> float:
+	return minf(base, maxf(hit_half(run, base), FIT_FLOOR) + FIT_MARGIN)
 const BAND_STEP := 26.0
 const BAND_RISE := 14
 
@@ -56,8 +64,8 @@ func start(run: Dictionary, sim: CombatSim, i: int, f: FighterState) -> void:
 func _prey(run: Dictionary) -> Vector2:
 	var t := int(run.target)
 	if t >= 0 and t < v.sim.fighters.size() and int(run.ended) < 0:
-		return to_screen(v.sim.fighters[t].pos)
-	return to_screen(run.target_pos)
+		return hit_spot(run, v.sim.fighters[t].pos)
+	return hit_spot(run, run.target_pos)
 
 
 func _amen(run: Dictionary) -> bool:
@@ -69,7 +77,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 	var c := _prey(run)
 	var colors: Array = run.colors
 	var close := clampf(float(run_tick(run)) / 20.0, 0.0, 1.0)
-	var r := RING * (1.0 + RING_WIDE * (1.0 - close))
+	var r := _fit(run, RING) * (1.0 + RING_WIDE * (1.0 - close))
 	if not _amen(run):
 		seal_circle(c, r, colors, al, tick(), 0, 0, SEAL_SPIN, 0.16)
 		for k in 10:
@@ -81,7 +89,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 func draw_after_floor(run: Dictionary, al: float) -> void:
 	if not _amen(run):
 		return
-	_floor_cross(run, to_screen(run.target_pos if int(run.hit_tick) < 0 else run.hit_pos), al, 1.0)
+	_floor_cross(run, hit_spot(run, run.target_pos) if int(run.hit_tick) < 0 else to_screen(run.hit_pos), al, 1.0)
 
 
 ## The orbiting words and Amen's cross of light stand round the target and sort with every fighter.
@@ -101,9 +109,9 @@ func standing(run: Dictionary, al: float) -> void:
 			var arrive := k * every
 			var fly := clampf(float(since - arrive + 1) / WORD_FLY, 0.0, 1.0)
 			var ang := tick() * 0.12 + TAU * k / WORDS
-			var spot := mid + Vector2(cos(ang) * ORBIT, sin(ang) * ORBIT * 0.35)
+			var spot := mid + Vector2(cos(ang) * _fit(run, ORBIT), sin(ang) * _fit(run, ORBIT) * 0.35)
 			var p := hand.lerp(spot, ease_out(fly))
-			var foot := to_screen(run.pos).lerp(c + Vector2(0, sin(ang) * ORBIT * 0.35), ease_out(fly))
+			var foot := to_screen(run.pos).lerp(c + Vector2(0, sin(ang) * _fit(run, ORBIT) * 0.35), ease_out(fly))
 			var size := WORD * (1.3 - 0.3 * fly)
 			var col: Color = colors[1] if sin(ang) >= 0.0 else colors[0]
 			stand(foot, func():
@@ -112,7 +120,7 @@ func standing(run: Dictionary, al: float) -> void:
 		var chest := c - Vector2(0, ORBIT_HEIGHT)
 		for q in CHAINS:
 			var ang2 := TAU * (q + 0.5) / CHAINS + 0.3
-			var rim := ground(c, Vector2.from_angle(ang2) * RING * 0.95) - Vector2(0, 8.0)
+			var rim := ground(c, Vector2.from_angle(ang2) * _fit(run, RING) * 0.95) - Vector2(0, 8.0)
 			var link := rim.lerp(chest, ease_out(clampf(float(int(run.at) - q) / 8.0, 0.0, 1.0)))
 			ball_chain(rim, link, LINKS, LINK_R, LINK_R * 0.7, Color(colors[0], 1.0), al)
 		var rise := clampf(float(int(run.at) - a.startup) / BAND_RISE, 0.0, 1.0)
@@ -144,13 +152,13 @@ func standing(run: Dictionary, al: float) -> void:
 ## The cross of text on the floor under the target (squashed), `u` how far it is stamped.
 func _floor_cross(run: Dictionary, c: Vector2, al: float, u: float) -> void:
 	var colors: Array = run.colors
-	wash(c, CIRCLE_R * 1.1, Color(colors[0], CIRCLE_GLOW * al * u))
-	solid_ring(c, CIRCLE_R * u, CIRCLE_W, Color(colors[0], 1.0), al)
-	solid_ring(c, CIRCLE_R * u * 0.8, CIRCLE_W * 0.5, Color(colors[1], 1.0), al * 0.8)
+	wash(c, _fit(run, CIRCLE_R) * 1.1, Color(colors[0], CIRCLE_GLOW * al * u))
+	solid_ring(c, _fit(run, CIRCLE_R) * u, CIRCLE_W, Color(colors[0], 1.0), al)
+	solid_ring(c, _fit(run, CIRCLE_R) * u * 0.8, CIRCLE_W * 0.5, Color(colors[1], 1.0), al * 0.8)
 	for q in 8:
 		var ang3 := TAU * q / 8.0 + 0.2
-		ball_chain(ground(c, Vector2.from_angle(ang3) * CIRCLE_R * u), ground(c, Vector2.from_angle(ang3 + 0.4) * CIRCLE_R * u), 3, 5.0, 5.0, Color(colors[1], 1.0), al * 0.9)
-	var arm := CROSS * u
+		ball_chain(ground(c, Vector2.from_angle(ang3) * _fit(run, CIRCLE_R) * u), ground(c, Vector2.from_angle(ang3 + 0.4) * _fit(run, CIRCLE_R) * u), 3, 5.0, 5.0, Color(colors[1], 1.0), al * 0.9)
+	var arm := _fit(run, CROSS) * u
 	for d: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
 		var reach := arm * (1.4 if d.y > 0.0 else 1.0)
 		var n := d.orthogonal() * CROSS_HALF

@@ -60,6 +60,7 @@ func _lift(run: Dictionary) -> Vector2:
 
 
 func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
+	move_streak(run, al)
 	if ended(run) or int(run.at) > a_startup(run) + 4:
 		return
 	var colors: Array = run.colors
@@ -73,7 +74,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 				floor_crack(PackedVector2Array([at + side - d * 8.0, at, at - side - d * 8.0]), 3.5, MARK_DEPTH,
 					Color(colors[1], 1.0), al * (1.0 - 0.25 * n), MARK_GLOW)
 		&"sight":
-			solid_ring(prey_feet(run), HIT_RADIUS * (1.6 - 0.6 * u), SIGHT_W, Color(colors[0], 1.0), al * u)
+			solid_ring(prey_feet(run), mark_r(run, HIT_RADIUS) * (1.6 - 0.6 * u), SIGHT_W, Color(colors[0], 1.0), al * u)
 		&"cross":
 			var at := ground(feet, sim_dir(int(run.facing)) * 34.0)
 			for s in [-1.0, 1.0]:
@@ -97,29 +98,31 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var head: Vector2 = fl.head
 		var fd: Vector2 = fl.dir
 		var lift_px: float = fl.lift
-		var trail_len := minf(WAKE_LENGTH, (head - (fl.from as Vector2)).length() + 50.0)
+		var trail_len := minf(WAKE_LENGTH, (head - (fl.from as Vector2)).length() + TRAIL_PAD)
 		drop_shadow(head + Vector2(0, lift_px), lift_px, 26.0, al)
+		# The arrow grows out of the hand: it never reaches back past the muzzle (a short shot stays in its reach).
+		var alen := minf(SHOT_LENGTH * HEAD_BOOST, trail_len)
 		match wake:
 			&"twin":
 				for s in [-1.0, 1.0]:
 					var off := fd.orthogonal() * TWIN_GAP * float(s)
 					bold_trail(head + off, fd, trail_len * 0.8, WAKE_WIDTH * 0.7, colors, al)
-					arrow(head + off, fd, SHOT_LENGTH * HEAD_BOOST, colors, al, SHOT_W, lift_px)
+					arrow(head + off, fd, alen, colors, al, SHOT_W, lift_px)
 			&"bolt":
 				bold_trail(head, fd, trail_len * 0.8, WAKE_WIDTH * 0.8, colors, al)
 				bolt(head - fd * trail_len, head, Color(lit_tone(Color(colors[0], 1.0)), al), SHOT_W * 1.6, v.sim.tick)
-				arrow(head, fd, SHOT_LENGTH * HEAD_BOOST, colors, al, SHOT_W, lift_px)
+				arrow(head, fd, alen, colors, al, SHOT_W, lift_px)
 			&"line":
 				band_line(head - fd * trail_len, head, Color(colors[1], 0.85 * al), 7.0, 3.0, 0.5)
 				bold_trail(head, fd, trail_len, WAKE_WIDTH * 0.7, colors, al)
-				arrow(head, fd, SHOT_LENGTH * HEAD_BOOST, colors, al, SHOT_W, lift_px)
+				arrow(head, fd, alen, colors, al, SHOT_W, lift_px)
 			&"split":
 				for sp in [-0.2, 0.0, 0.2]:
 					bold_trail(head, fd.rotated(float(sp)), trail_len * 0.7, WAKE_WIDTH * 0.6, colors, al)
-				arrow(head, fd, SHOT_LENGTH * HEAD_BOOST, colors, al, SHOT_W, lift_px)
+				arrow(head, fd, alen, colors, al, SHOT_W, lift_px)
 			_:
 				bold_trail(head, fd, trail_len, WAKE_WIDTH, colors, al)
-				arrow(head, fd, SHOT_LENGTH * HEAD_BOOST, colors, al, SHOT_W, lift_px)
+				arrow(head, fd, alen, colors, al, SHOT_W, lift_px)
 		# The muzzle flare where the shot left, a bright bloom at the hand.
 		var born_at: Vector2 = fl.from
 		impact(born_at - Vector2(0, ArenaView.RIG.shoulder_height), born_at, FLASH_R * 0.5, colors, al,
@@ -158,7 +161,7 @@ func _hit_air(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	var feet := prey_feet(run)
 	var c := chest(feet)
-	impact(c, feet, FLASH_R, colors, al, float(s) / HIT_TICKS, int(run.seed))
+	impact(c, feet, mark_r(run, FLASH_R), colors, al, float(s) / HIT_TICKS, int(run.seed))
 	match StringName(variant(run).get("hit", &"")):
 		&"heart":
 			var u := float(s) / HIT_TICKS
@@ -179,17 +182,17 @@ func _hit_floor(run: Dictionary, al: float) -> void:
 	var along := ground(Vector2.ZERO, sim_dir(int(run.facing))).normalized()
 	match StringName(variant(run).get("hit", &"")):
 		&"pin":
-			solid_ring(feet, HIT_RADIUS, SIGHT_W, Color(colors[1], 1.0), al * fade)
+			solid_ring(feet, mark_r(run, HIT_RADIUS), SIGHT_W, Color(colors[1], 1.0), al * fade)
 		&"chevron":
 			if StringName(variant(run).get("glyph", &"")) == &"skull":
-				skull_floor(feet, GLYPH_R, colors, al * fade)
+				skull_floor(feet, mark_r(run, GLYPH_R), colors, al * fade)
 			else:
-				reticle(feet, HIT_RADIUS * (1.1 - 0.3 * u), RETICLE_W, colors, al * fade)
+				reticle(feet, mark_r(run, HIT_RADIUS) * (1.1 - 0.3 * u), RETICLE_W, colors, al * fade)
 		&"cross":
 			for sg in [-1.0, 1.0]:
 				floor_crack(PackedVector2Array([feet + Vector2(-18, -9 * sg), feet + Vector2(18, 9 * sg)]), MARK_W,
 					MARK_DEPTH, Color(colors[0], 1.0), al * fade, MARK_GLOW)
-			solid_ring(feet, HIT_RADIUS * (0.7 + 0.5 * u), SIGHT_W * 0.8, Color(colors[0], 1.0), al * fade)
+			solid_ring(feet, mark_r(run, HIT_RADIUS) * (0.7 + 0.5 * u), SIGHT_W * 0.8, Color(colors[0], 1.0), al * fade)
 		&"legs":
 			floor_crack(PackedVector2Array([feet + Vector2(-26, -7), feet + Vector2(26, -2)]), MARK_W, MARK_DEPTH,
 				Color(colors[0], 1.0), al * fade, MARK_GLOW)

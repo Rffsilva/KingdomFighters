@@ -13,9 +13,9 @@ const AFTER_TICKS := 140
 ## how far behind; the moonlight's pool on the floor round the caster (px).
 const MOON_RADIUS := 58.0
 const MOON_LIFT := 120.0
-const MOON_BACK := 34.0
+const MOON_BACK := 0.0
 const MOON_DEPTH := 120.0
-const MOONLIGHT_POOL := 70.0
+const MOONLIGHT_POOL := 55.0
 ## How much of the body still shows while it has vanished; ticks it takes to come back after the cut.
 const VANISH_ALPHA := 0.22
 const REAPPEAR_TICKS := 8
@@ -23,6 +23,8 @@ const REAPPEAR_TICKS := 8
 const RIBBON_WIDTH := 40.0
 ## The execution cut: radius, ticks it snaps in, holds, and splits apart over; how far the halves drift.
 const CUT_RADIUS := 128.0
+## The cut is at most the hit's half width plus this many px.
+const CUT_SLACK := 40.0
 const CUT_SNAP := 3
 const CUT_HOLD := 8
 const CUT_SPLIT := 24
@@ -45,7 +47,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 	var since := _cut_since(run)
 	if since >= 0 and since < CUT_SNAP + CUT_HOLD:
 		var at_pos: Vector2i = run.hit_pos if int(run.hit_tick) >= 0 else run.pos
-		var r := CUT_RADIUS * (1.0 if int(run.hit_tick) >= 0 else 0.7)
+		var r := _cut_r(run)
 		v._draw_ring(to_screen(at_pos), r * 0.9 * ease_out(float(since + 1) / CUT_SNAP),
 			[ArenaView.STYLE.void_color, run.colors[0]], al, 4.0)
 
@@ -172,7 +174,7 @@ func _moon_air(run: Dictionary, al: float) -> void:
 	var along := v._screen_dir(int(run.facing))
 	# The cut sweeps down across the facing, bulging forward.
 	var dir := along.rotated(-0.5 if along.x >= 0.0 else 0.5)
-	var r := CUT_RADIUS * (1.0 if hit >= 0 else 0.7)
+	var r := _cut_r(run)
 	var snap := ease_out(float(since + 1) / CUT_SNAP)
 	var split := clampf(float(since - CUT_SNAP - CUT_HOLD) / CUT_SPLIT, 0.0, 1.0)
 	var cut_al := al * (1.0 - split)
@@ -189,11 +191,17 @@ func _moon_air(run: Dictionary, al: float) -> void:
 		v.note_light(v, v.to_screen(at_pos), r * 2.0, colors[0])
 
 
+## The cut's radius: its look size, never past what the blow covers (a box's half width plus a body's reach).
+func _cut_r(run: Dictionary) -> float:
+	var r := CUT_RADIUS * (1.0 if int(run.hit_tick) >= 0 else 0.7)
+	return minf(r, hit_half(run, r) + CUT_SLACK)
+
+
 func _moon_after(run: Dictionary, al: float) -> void:
 	var at_pos: Vector2i = run.hit_pos if int(run.hit_tick) >= 0 else run.pos
 	var feet := v.to_screen(at_pos)
 	var along := v._screen_dir(int(run.facing))
-	var lune := lune(feet, CUT_RADIUS * 0.75, along, 0.3, ArenaView.Y_SCALE)
+	var lune := lune(feet, _cut_r(run) * 0.75, along, 0.3, ArenaView.Y_SCALE)
 	v.draw_colored_polygon(lune, Color(ArenaView.STYLE.void_color, 0.55 * al))
 	var rim := lune.duplicate()
 	rim.append(lune[0])

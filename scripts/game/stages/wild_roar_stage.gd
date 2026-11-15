@@ -17,13 +17,15 @@ const MANE_SPIKES := 14
 const WAVE_ARCS := 3
 const WAVE_GAP := 34.0
 const WAVE_R := 70.0
+## The least reach (px) of an area-less roar.
+const MIN_REACH := 80.0
 ## The sky's rift: its height over the feet, length, how wide it opens; shock rings on the floor (times the
 ## reach) and ticks they spread.
 const RIFT_HEIGHT := 160.0
 const RIFT_LEN := 200.0
 const RIFT_OPEN := 44.0
 const SHOCK_RINGS := 3
-const SHOCK_REACH := 1.6
+const SHOCK_REACH := 1.0
 const SHOCK_TICKS := 24
 ## The banshee: face size (px), height over the feet, hair streamers.
 const FACE := 58.0
@@ -36,6 +38,17 @@ const GHOST_BACK := 18.0
 
 func after_ticks() -> int:
 	return AFTER_TICKS
+
+
+## The roar's reach: the true radius of its area (the rings and cracks stop at it).
+func _reach(run: Dictionary) -> float:
+	return hit_radius(run, maxf(float(run.reach), MIN_REACH))
+
+
+## A sound crescent's size: no wider than the wave's half width plus a little.
+const WAVE_PAD := 15.0
+func _wave_r(run: Dictionary, g: float) -> float:
+	return minf(WAVE_R * g, hit_half(run, WAVE_R * g) + WAVE_PAD)
 
 
 func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
@@ -52,10 +65,10 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 				var c := to_screen(p.pos)
 				var dir := screen_dir(int(run.facing))
 				var flat := Vector2(dir.x, dir.y / ArenaView.Y_SCALE).normalized()
-				blade_arc(c, WAVE_R * g, flat.angle() - 1.0, flat.angle() + 1.0, 8.0, Color(colors[0], 0.85), al, ArenaView.Y_SCALE)
-				drop_shadow(c, CHEST_UP, WAVE_R * g * 0.9, al * 0.7)
+				blade_arc(c, _wave_r(run, g), flat.angle() - 1.0, flat.angle() + 1.0, 8.0, Color(colors[0], 0.85), al, ArenaView.Y_SCALE)
+				drop_shadow(c, CHEST_UP, _wave_r(run, g) * 0.9, al * 0.7)
 		&"heaven", &"banshee":
-			var reach := float(run.reach)
+			var reach := _reach(run)
 			var gather := ease_out(startup_share(run))
 			wash(feet, reach, Color(colors[0], 0.18 * al * gather))
 			reach_ring(feet, run, al * (0.5 + 0.5 * gather))
@@ -69,7 +82,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 						continue
 					floor_ring(feet, reach * SHOCK_REACH * ease_out(uk), Color(colors[0], al * (1.0 - uk)), 6.0 - k)
 				if m == &"heaven":
-					cracks(feet, reach * 1.1, 8, int(run.seed), colors[0], al, ease_out(u * 2.0))
+					cracks(feet, reach, 8, int(run.seed), colors[0], al, ease_out(u * 2.0))
 				if since == 0:
 					light(feet, reach * 2.0, colors[0])
 	if a == null:
@@ -124,7 +137,7 @@ func _wave(run: Dictionary, c: Vector2, al: float, g: float) -> void:
 	var dir := screen_dir(int(run.facing))
 	for k in WAVE_ARCS:
 		var at := c - dir * WAVE_GAP * k * g
-		var r := WAVE_R * g * (1.0 - 0.18 * k)
+		var r := _wave_r(run, g) * (1.0 - 0.18 * k)
 		thick(lune(at, r, dir, 0.16), side_vec(9.0), colors[0], al * (1.0 - 0.25 * k), 3.0)
 		blade_arc(at, r * 0.9, dir.angle() - 1.1, dir.angle() + 1.1, 3.0, colors[1], al * (1.0 - 0.25 * k), 1.0, 6)
 
@@ -215,12 +228,12 @@ func _banshee(run: Dictionary, feet: Vector2, al: float, g: float) -> void:
 		for side: float in [-1.0, 1.0]:
 			for k in 3:
 				var uk := fmod(u + k / 3.0, 1.0)
-				var at := c + Vector2(side * (size * 0.6 + 140.0 * g * uk), size * 0.3)
+				var at := c + Vector2(side * lerpf(size * 0.6, maxf(_reach(run) - size, size * 0.6), uk), size * 0.3)
 				thick(lune(at, size * (0.6 + uk), Vector2(side, 0), 0.14), side_vec(8.0), colors[0], fade * (1.0 - uk), 2.5)
 	shadow(feet, size * 0.6, fade * 0.6)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
 	var feet := to_screen(run.origin)
-	var reach := maxf(float(run.reach), 80.0)
+	var reach := _reach(run)
 	cracks(feet, reach * (0.9 if mode(run) == &"heaven" else 0.5), 7, int(run.seed), (run.colors[0] as Color).darkened(0.5), al * 0.6)

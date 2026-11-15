@@ -40,6 +40,8 @@ const DOME_ALPHA := 0.55
 const CENTRE_FLAME := 70.0
 const RIM_BONE := 0.45
 const DRAW_CAP_SP := 90
+## A seal is at most the hit's radius plus this (px) wide.
+const FIT_MARGIN := 30.0
 
 
 func after_ticks() -> int:
@@ -54,6 +56,11 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	sp_flourish(run, feet, al)
 
 
+func _fit(run: Dictionary, radius: float) -> float:
+	var r := hit_radius(run, 0.0)
+	return radius if r <= 0.0 else minf(radius, r + FIT_MARGIN)
+
+
 func draw_floor(run: Dictionary, al: float) -> void:
 	var live_p := live(run)
 	var radius := RADIUS_DEFAULT
@@ -63,13 +70,13 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		# An area ward (no projectile): lies round the caster through its active frames and a little after.
 		var w := float(at_now(run) - (run.action as ActionData).startup) / WARD_TICKS
 		if w >= 0.0 and w <= 1.0:
-			_seal(run, to_screen(run.pos), float(run.reach) * (0.5 + 0.5 * ease_out(w)), al * (1.0 - w * w))
+			_seal(run, to_screen(run.pos), _fit(run, float(run.reach)) * (0.5 + 0.5 * ease_out(w)), al * (1.0 - w * w))
 		return
 	if live_p.is_empty() and int(run.hit_tick) >= 0:
 		# The zone was sprung (a rune goes at a touch): the seal flares once on the spot it hit.
 		var h := float(tick() - int(run.hit_tick)) / FLARE_TICKS
 		if h <= 1.0:
-			var rr := maxf(zone_radius(run, RADIUS_DEFAULT), RADIUS_MIN) * float(vk(run, "size", 1.0))
+			var rr := _fit(run, maxf(zone_radius(run, RADIUS_DEFAULT), RADIUS_MIN) * float(vk(run, "size", 1.0)))
 			_seal(run, to_screen(run.hit_pos), rr * (1.0 + 0.3 * ease_out(h)), al * (1.0 - h * h))
 		return
 	if live_p.is_empty():
@@ -77,7 +84,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 			return
 		# The reticle before the zone exists: a thin ring closing in on the spot.
 		var u := startup_share(run)
-		solid_ring(spot, zone_radius(run, RADIUS_DEFAULT) * (1.6 - 0.6 * u), 2.5, Color(run.colors[0], 1.0), 0.6 * al * u)
+		solid_ring(spot, _fit(run, zone_radius(run, RADIUS_DEFAULT)) * (1.6 - 0.6 * u), 2.5, Color(run.colors[0], 1.0), 0.6 * al * u)
 		return
 	var p: ProjectileState = live_p[0]
 	radius = zone_radius(run, RADIUS_DEFAULT) if float(run.reach) <= 0.0 else float(run.reach)
@@ -87,7 +94,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		spot = to_screen(run.pos)
 	elif p.action.projectile != null and p.action.projectile.speed > 0:
 		spot = to_screen(p.pos)
-	radius = maxf(radius, RADIUS_MIN) * float(vk(run, "size", 1.0))
+	radius = _fit(run, maxf(radius, RADIUS_MIN) * float(vk(run, "size", 1.0)))
 	open = ease_out(clampf((float(tick() - int(run.start)) - (run.action as ActionData).startup) / 8.0, 0.0, 1.0))
 	open *= clampf(life_left(p) / FADE_SHARE, 0.0, 1.0)
 	_seal(run, spot, radius * (0.4 + 0.6 * open), al * open)

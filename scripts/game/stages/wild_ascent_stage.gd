@@ -9,7 +9,7 @@ extends "res://scripts/game/stages/wild_parts.gd"
 const LOOK := &"wild_ascent"
 const AFTER_TICKS := 100
 ## The dragon's coil: radius (px), height, turns, the body's width, the head's size a unit.
-const COIL_R := 66.0
+const COIL_R := 40.0
 const COIL_H := 190.0
 const COIL_TURNS := 1.6
 const DRAGON_W := 40.0
@@ -27,7 +27,7 @@ const TAIL_LEN := 120.0
 ## The crash: feathers thrown out, their size, how far (times the reach); the binding ring's runes.
 const CRASH_FEATHERS := 12
 const FEATHER := 30.0
-const CRASH_REACH := 1.25
+const CRASH_REACH := 1.0
 const BIND_RUNES := 8
 ## The cyclone: feet on the spiral, its radius, height, turns.
 const CYCLONE_FEET := 8
@@ -61,6 +61,24 @@ func after_ticks() -> int:
 	return AFTER_TICKS
 
 
+## Whether the phoenix's crash runs (as the follow-up of the dive, or cast on its own).
+func _crash(run: Dictionary) -> bool:
+	return part(run) != &"" or String((run.action as ActionData).id).ends_with("_crash")
+
+
+## The cyclone's base radius: its widest loop (at the top) reaches this share past the hit's radius.
+const CYCLONE_FIT := 1.1
+func _cr(run: Dictionary) -> float:
+	return hit_radius(run, CYCLONE_R * grand(run)) * CYCLONE_FIT / (CYCLONE_R_MIN + CYCLONE_R_GAIN)
+
+
+## The bird's blades: their length follows the hit's half width.
+const BLADE_FIT := 2.0
+const BLADE_MIN := 50.0
+func _blade(run: Dictionary) -> float:
+	return clampf(hit_half(run, BLADE) * BLADE_FIT, BLADE_MIN, BLADE * grand(run))
+
+
 func ghost(_f: FighterState, colors: Array) -> Dictionary:
 	return {"color": Color(colors[0], 0.5 * yield_share()), "every": 2, "most": 5, "life": 14}
 
@@ -73,7 +91,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 			_coil(run, feet, al, false)
 		&"phoenix":
 			_phoenix_floor(run, feet, al)
-			if part(run) == &"":
+			if not _crash(run):
 				_wings(run, feet, al)
 		&"cyclone":
 			_cyclone_floor(run, feet, al)
@@ -91,7 +109,7 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 		&"bird":
 			_bird(run, feet, al, true)
 		&"phoenix":
-			if part(run) == &"":
+			if not _crash(run):
 				_tail(run, feet, al)
 
 
@@ -199,14 +217,14 @@ func _tail(run: Dictionary, feet: Vector2, al: float) -> void:
 func _phoenix_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 	var colors: Array = run.colors
 	var g := grand(run)
-	if part(run) == &"":
+	if not _crash(run):
 		# The leap's line on the floor ahead, where it will land.
 		var a: ActionData = run.action
 		var land := to_screen(run.origin) + screen_dir(int(run.facing)) * float(a.move_distance)
 		floor_wave(land, 50.0 * g * (0.6 + 0.4 * startup_share(run)), 6.0, 3.0, colors[0], 0.8 * al)
 		return
 	# The crash: feathers thrown out on the floor over a binding ring of runes, flames at its edge.
-	var reach := float(run.reach)
+	var reach := hit_radius(run, float(run.reach))
 	var u := ease_out(float(int(run.at) + 1) / 10.0)
 	wash(feet, reach * 1.2, Color(colors[0], 0.2 * al))
 	floor_ring(feet, reach * u, Color(colors[0], al), 5.0)
@@ -229,11 +247,11 @@ func _phoenix_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 func _cyclone_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 	var colors: Array = run.colors
 	var g := grand(run)
-	shadow(feet, CYCLONE_R * g * 0.8, al * 0.5)
-	floor_wave(feet, CYCLONE_R * g * 1.3, 8.0, 4.0, colors[0], 0.9 * al)
+	shadow(feet, _cr(run) * 0.8, al * 0.5)
+	floor_wave(feet, _cr(run) * 1.3, 8.0, 4.0, colors[0], 0.9 * al)
 	for k in 6:
 		var ang := TAU * k / 6.0 - tick() * 0.25
-		floor_arc(feet, CYCLONE_R * g * 1.15, ang, ang + 0.5, Color(colors[1], 0.8 * al), 2.5)
+		floor_arc(feet, _cr(run) * 1.15, ang, ang + 0.5, Color(colors[1], 0.8 * al), 2.5)
 
 
 func _cyclone(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
@@ -245,7 +263,7 @@ func _cyclone(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 	# The tornado: stacked tilted loops widening upward, far halves behind the caster, near halves in front.
 	for n in CYCLONE_LOOPS:
 		var un := (n + 1.0) / CYCLONE_LOOPS
-		var r := CYCLONE_R * g * (CYCLONE_R_MIN + CYCLONE_R_GAIN * un)
+		var r := _cr(run) * (CYCLONE_R_MIN + CYCLONE_R_GAIN * un)
 		var tone: Color = colors[0].lerp(colors[1], 0.35 * un)
 		solid_loop(feet - Vector2(0, CYCLONE_H * g * climb * un), r, r * ArenaView.Y_SCALE, 0.0, CYCLONE_LOOP_W * g,
 			tone, al, RING_PART_NEAR if front else RING_PART_FAR)
@@ -255,7 +273,7 @@ func _cyclone(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 		var ang := tick() * CYCLONE_SPIN * (1.0 + 0.2 * un) + TAU * k / CYCLONE_BLADES * 1.7
 		if (sin(ang) >= 0.0) != front:
 			continue
-		var r := CYCLONE_R * g * (CYCLONE_R_MIN + CYCLONE_R_GAIN * un)
+		var r := _cr(run) * (CYCLONE_R_MIN + CYCLONE_R_GAIN * un)
 		var sc := orbit_scale(ang)
 		var c := feet - Vector2(0, CYCLONE_H * g * climb * un)
 		var pts := PackedVector2Array()
@@ -276,7 +294,7 @@ func _cyclone(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 		var ang := un * CYCLONE_TURNS * TAU + tick() * 0.3 + k
 		if (sin(ang) >= 0.0) != front:
 			continue
-		var r := CYCLONE_R * g * (CYCLONE_R_MIN + CYCLONE_R_GAIN * un) * 1.1
+		var r := _cr(run) * (CYCLONE_R_MIN + CYCLONE_R_GAIN * un) * 1.1
 		var h := CYCLONE_H * g * un * climb
 		var at := feet + Vector2(cos(ang) * r, sin(ang) * r * ArenaView.Y_SCALE)
 		drop_shadow(at, h, 7.0 * g, al * 0.5)
@@ -293,11 +311,11 @@ func _bird(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 	var since := since_active(run)
 	var c := feet - Vector2(0, BLADE_HEIGHT * g)
 	if not front:
-		shadow(feet, BLADE * g * 0.7, al * 0.5)
+		shadow(feet, _blade(run) * 0.7, al * 0.5)
 	if since < 0:
 		# Coiling up: the blades fold in.
 		var u := startup_share(run)
-		solid_loop(feet, BLADE * g * u, BLADE * g * u * ArenaView.Y_SCALE, 0.0, 4.0, Color(colors[0], 0.7), al)
+		solid_loop(feet, _blade(run) * u, _blade(run) * u * ArenaView.Y_SCALE, 0.0, 4.0, Color(colors[0], 0.7), al)
 		return
 	var late := since - a.active
 	if late >= BIRD_LINGER:
@@ -305,7 +323,7 @@ func _bird(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 	al *= 1.0 - clampf(float(late) / BIRD_LINGER, 0.0, 1.0) if late > 0 else 1.0
 	var spin := tick() * 0.7
 	# The disc the blades sweep, flat at the waist: its back half behind the body, its front before it.
-	solid_loop(c, BLADE * g, BLADE * g * ArenaView.Y_SCALE, 0.0, 7.0, colors[0], al, RING_PART_NEAR if front else RING_PART_FAR)
+	solid_loop(c, _blade(run), _blade(run) * ArenaView.Y_SCALE, 0.0, 7.0, colors[0], al, RING_PART_NEAR if front else RING_PART_FAR)
 	for b in WINGS:
 		var ang := spin + TAU * b / WINGS
 		if (sin(ang) >= 0.0) != front:
@@ -313,11 +331,11 @@ func _bird(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 		var dir := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
 		var side := Vector2(-sin(ang), cos(ang) * ArenaView.Y_SCALE)
 		# A wing: a long feather blade with a lit spine and a smear behind it.
-		var tip := c + dir * BLADE * g
-		solid_blade(c, tip, BLADE * WING_W * g, colors[0], al)
+		var tip := c + dir * _blade(run)
+		solid_blade(c, tip, _blade(run) * WING_W, colors[0], al)
 		solid_blade(c, tip, 10.0, colors[1], al)
-		solid_blade(c + dir * BLADE * g * 0.5, tip + dir * 14.0, BLADE * WING_W * 0.5 * g, colors[1], al * 0.9)
-		blade_arc(c, BLADE * g, ang - 0.9, ang, 8.0, Color(colors[0], 0.5), al, ArenaView.Y_SCALE, 6)
+		solid_blade(c + dir * _blade(run) * 0.5, tip + dir * 14.0, _blade(run) * WING_W * 0.5, colors[1], al * 0.9)
+		blade_arc(c, _blade(run), ang - 0.9, ang, 8.0, Color(colors[0], 0.5), al, ArenaView.Y_SCALE, 6)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
@@ -333,9 +351,9 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 				plate(c, LEAF_PTS, 16.0 * g, colors[0], 0.8 * al, TAU * noise(k, 7), ArenaView.Y_SCALE)
 		&"phoenix":
 			var feet := to_screen(run.pos)
-			floor_ring(feet, float(run.reach) * 0.8, Color(colors[0].darkened(0.4), 0.6 * al), 4.0)
+			floor_ring(feet, hit_radius(run, float(run.reach)) * 0.8, Color(colors[0].darkened(0.4), 0.6 * al), 4.0)
 			for k in 8:
 				var ang := TAU * k / 8.0
-				floor_pit(ground(feet, Vector2.from_angle(ang) * float(run.reach) * 1.1), FEATHER * g * 0.6, FEATHER * g * 0.6 * ArenaView.Y_SCALE, 3.0, style().ink, 0.7 * al)
+				floor_pit(ground(feet, Vector2.from_angle(ang) * hit_radius(run, float(run.reach)) * 1.1), FEATHER * g * 0.6, FEATHER * g * 0.6 * ArenaView.Y_SCALE, 3.0, style().ink, 0.7 * al)
 		_:
 			floor_ring(to_screen(run.pos), COIL_R * g, Color(colors[0].darkened(0.4), 0.5 * al), 3.0)

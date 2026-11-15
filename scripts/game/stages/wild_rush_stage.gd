@@ -37,10 +37,20 @@ const ROCK := 44.0
 const METEOR_HEIGHT := 260.0
 const CRATER := 90.0
 const TRAIL := 160.0
+## The crater reaches at most the hit's radius plus this (px); the wheel its half width plus this; the rock falls from
+## this far behind (px).
+const CRATER_PAD := 30.0
+const WHEEL_PAD := 40.0
+const METEOR_BACK := 40.0
 
 
 func after_ticks() -> int:
 	return AFTER_TICKS
+
+
+## The crater's radius: what the landing really hits (plus a little), never more than CRATER.
+func _crater(run: Dictionary, g: float) -> float:
+	return minf(CRATER * g, hit_radius(run, CRATER * g) + CRATER_PAD)
 
 
 func ghost(_f: FighterState, colors: Array) -> Dictionary:
@@ -72,7 +82,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 		&"souls":
 			shadow(feet, SCYTHE * 0.3 * grand(run), al * 0.5)
 		&"reaper":
-			shadow(feet, WHEEL * 0.6 * grand(run), al)
+			shadow(feet, minf(WHEEL * grand(run), hit_half(run, WHEEL) + WHEEL_PAD) * 0.6, al)
 			_wheel(run, feet, al, false)
 
 
@@ -151,7 +161,7 @@ func _wheel(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 	var c := chest(feet)
 	var dir := screen_dir(int(run.facing))
 	var spin := tick() * WHEEL_SPIN * (1.0 if dir.x >= 0.0 else -1.0)
-	var r := WHEEL * g * grow
+	var r := minf(WHEEL * g, hit_half(run, WHEEL * g) + WHEEL_PAD) * grow
 	for b in BLADES:
 		var ang := spin + TAU * b / BLADES
 		var near := sin(ang) > 0.0
@@ -270,21 +280,21 @@ func _meteor_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 	var a: ActionData = run.action
 	var fall := clampf(float(int(run.at) + 1) / (a.move_start + a.move_frames), 0.0, 1.0)
 	# The landing spot: a ring closing in and the falling rock's shadow growing on it.
-	floor_ring(land, CRATER * g * (1.4 - 0.4 * fall), Color(colors[0], al * (0.5 + 0.5 * fall)), 3.0)
+	floor_ring(land, _crater(run, g) * (1.4 - 0.4 * fall), Color(colors[0], al * (0.5 + 0.5 * fall)), 3.0)
 	shadow(feet, ROCK * g * fall, al)
 	var since := int(run.at) - a.move_start - a.move_frames
 	if since >= 0:
 		var u := clampf(float(since) / 16.0, 0.0, 1.0)
 		land = run.get("crash", feet)
 		run.crash = land
-		floor_ring(land, CRATER * 1.6 * g * ease_out(u), Color(colors[0], al * (1.0 - u)), 5.0)
-		cracks(land, CRATER * g, 7, int(run.seed), colors[0], al, ease_out(u * 2.0))
+		floor_ring(land, _crater(run, g) * 1.6 * ease_out(u), Color(colors[0], al * (1.0 - u)), 5.0)
+		cracks(land, _crater(run, g), 7, int(run.seed), colors[0], al, ease_out(u * 2.0))
 		for k in count(7):
 			var ang := TAU * k / 7.0 + 0.3
-			spike(ground(land, Vector2.from_angle(ang) * CRATER * 0.7 * g), 30.0 * g * (1.0 - u * 0.5), 18.0 * g,
+			spike(ground(land, Vector2.from_angle(ang) * _crater(run, g) * 0.7), 30.0 * g * (1.0 - u * 0.5), 18.0 * g,
 				style().stone_light, al, cos(ang) * 10.0)
 		if since == 0:
-			light(land, CRATER * 3.0 * g, colors[0])
+			light(land, _crater(run, g) * 3.0, colors[0])
 
 
 func _meteor(run: Dictionary, feet: Vector2, al: float) -> void:
@@ -298,7 +308,7 @@ func _meteor(run: Dictionary, feet: Vector2, al: float) -> void:
 	if fall >= 1.0:
 		return
 	# A burning rock falls from high behind the caster down onto the landing point.
-	var sky := land + Vector2(-screen_dir(int(run.facing)).x * 120.0, -METEOR_HEIGHT) * g * (1.0 - fall)
+	var sky := land + Vector2(-screen_dir(int(run.facing)).x * METEOR_BACK, -METEOR_HEIGHT) * g * (1.0 - fall)
 	var head := sky.lerp(chest(land), fall * fall)
 	var along := (chest(land) - sky).normalized()
 	var side := along.orthogonal()
@@ -326,7 +336,7 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 				floor_pit(c, 6.0, 4.0, 2.0, style().ink, 0.8 * al)
 		&"meteor":
 			end = run.get("crash", end)
-			floor_pit(end, CRATER * 0.7 * g, CRATER * 0.7 * g * ArenaView.Y_SCALE, 7.0, colors[0].darkened(0.4), al)
+			floor_pit(end, _crater(run, g) * 0.7, _crater(run, g) * 0.7 * ArenaView.Y_SCALE, 7.0, colors[0].darkened(0.4), al)
 		_:
 			if from.distance_to(end) > 4.0:
 				floor_crack(PackedVector2Array([from, end]), 10.0, 3.0, style().ink, 0.7 * al, 0.0)

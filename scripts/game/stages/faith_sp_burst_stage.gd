@@ -52,6 +52,9 @@ const CHAIN_LINKS := 8
 const CHAIN_RISE := 110.0
 const CHAIN_LINK := 21.0
 const BELL_PERCH_HOVER := 40.0
+## An emblem on its perch stands this share of the hit's radius to the side and is at most this share of it wide.
+const PERCH_SHARE := 0.55
+const PERCH_SIZE_SHARE := 1.1
 
 ## Per Special: form, and how big its emblem is next to the usual.
 const VARIANTS := {
@@ -64,6 +67,7 @@ const VARIANTS := {
 	&"wings_of_mercy": {"form": &"wings"},
 	&"avatar_of_dawn": {"form": &"flamewings", "big": 1.2},
 	&"vow_of_the_martyr": {"form": &"sword"},
+	&"vow_of_the_martyr_answer": {"form": &"sword"},
 	&"falling_star": {"form": &"star"},
 	&"judgment_bell": {"form": &"bell", "big": 1.3},
 	&"temple_bell": {"form": &"temple", "big": 0.9},
@@ -73,6 +77,15 @@ const VARIANTS := {
 
 func after_ticks() -> int:
 	return AFTER_TICKS
+
+
+## The perch's emblem size and its distance to the side, kept inside the hit.
+func _perch_size(run: Dictionary, size: float) -> float:
+	return minf(size, _reach(run) * PERCH_SIZE_SHARE)
+
+
+func _perch_side(run: Dictionary) -> float:
+	return minf(PERCH_SIDE, _reach(run) * PERCH_SHARE)
 
 
 func _form(run: Dictionary) -> StringName:
@@ -197,22 +210,22 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		shadow(c + Vector2(0, -2), 14.0 * life, a * 0.8)
 	match form:
 		&"rays":
-			var cp := perch(c, -1.0, s * 1.5, colors, a)
-			cross(cp, s * 1.5, [Color(colors[0]).lightened(CROSS_BRIGHT), Color(colors[1]).lightened(CROSS_BRIGHT)], a, tick() * CROSS_TURN)
+			var cp := perch(c, -1.0, _perch_size(run, s * 1.5), colors, a, PERCH_HOVER, _perch_side(run))
+			cross(cp, _perch_size(run, s * 1.5), [Color(colors[0]).lightened(CROSS_BRIGHT), Color(colors[1]).lightened(CROSS_BRIGHT)], a, tick() * CROSS_TURN)
 		&"sun":
 			sun(at, s * 0.5, 12, 1.8, colors, a, tick() * 0.04)
 		&"heart":
 			heart(at + Vector2(0, 14.0), s * (0.7 + 0.12 * pulse), colors, a)
 		&"arrows":
-			var pp := perch(c, -1.0, s * 1.3, colors, a)
-			palm(pp, s * 1.4, -PI * 0.5, colors, a)
+			var pp := perch(c, -1.0, _perch_size(run, s * 1.3), colors, a, PERCH_HOVER, _perch_side(run))
+			palm(pp, _perch_size(run, s * 1.4), -PI * 0.5, colors, a)
 		&"hush":
-			var lp := perch(c, -1.0, s * 1.2, colors, a)
-			lock(lp, s * 1.05, colors, a)
+			var lp := perch(c, -1.0, _perch_size(run, s * 1.2), colors, a, PERCH_HOVER, _perch_side(run))
+			lock(lp, _perch_size(run, s * 1.05), colors, a)
 		&"runes":
 			seal_walls(c, r * 0.7 * maxf(u, 0.4), WALL_HEIGHT, colors, a, PI, TAU)
-			var hp := perch(c, -1.0, s * 1.3, colors, a)
-			_hourglass(hp, s * 1.3, colors, a)
+			var hp := perch(c, -1.0, _perch_size(run, s * 1.3), colors, a, PERCH_HOVER, _perch_side(run))
+			_hourglass(hp, _perch_size(run, s * 1.3), colors, a)
 		&"wings":
 			_wings(run, c, s, false, colors, a, g, u)
 		&"flamewings":
@@ -226,7 +239,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 			var bh := s * 0.9
 			bell(c - Vector2(0, BELL_LIP + bh), bh, colors, a, swing)
 		&"temple":
-			_temple(c, s, colors, a, g, u)
+			_temple(run, c, s, colors, a, g, u)
 		&"chains":
 			# Three chains of light lying along the floor, fanned toward the foe, each ending in a shackle ring.
 			var fwd := screen_dir(int(run.facing))
@@ -259,10 +272,10 @@ func _hourglass(c: Vector2, h: float, colors: Array, a: float) -> void:
 
 
 ## The temple bell, hung high, and its striker log swung against it on two ropes.
-func _temple(c: Vector2, s: float, colors: Array, a: float, g: float, u: float) -> void:
+func _temple(run: Dictionary, c: Vector2, s: float, colors: Array, a: float, g: float, u: float) -> void:
 	# The bell hangs on its perch beside the caster and rings: it swings, and sound waves (loops) ring out from it.
-	var bh := s * 1.05
-	var at := perch(c, -1.0, bh, colors, a, BELL_PERCH_HOVER)
+	var bh := _perch_size(run, s * 1.05)
+	var at := perch(c, -1.0, bh, colors, a, BELL_PERCH_HOVER, _perch_side(run))
 	var ring := since_peak_u(g, u)
 	var swing := 0.3 * sin(tick() * 0.6) * ring
 	bell(at - Vector2(0, bh * 0.5), bh, colors, a, swing)

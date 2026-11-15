@@ -9,7 +9,7 @@ const LOOK := &"hourglass"
 ## Ticks the after stays once the Skill is over (decals and settling pieces).
 const AFTER_TICKS := 80
 ## The clock face's radius in times the true reach, and how many turns its hands spin back in the startup.
-const CLOCK_SCALE := 1.45
+const CLOCK_SCALE := 1.0
 const CLOCK_REWIND_TURNS := 2.5
 ## The hourglass stands on the floor at the clock's twelve (behind the caster, perspective pass 2026-11-12):
 ## its height, where on the face it stands (share of the face's radius, up the screen), how high it leaps
@@ -28,7 +28,7 @@ const HOURGLASS_GLASS := 0.7
 ## leaping SHARD_LIFT px.
 const SHARDS := 12
 const SHATTER_TICKS := 16
-const SHARD_REACH := 1.25
+const SHARD_REACH := 1.0
 const SHARD_LIFT := 70.0
 const SHARD_SIZE := 0.26
 ## The ring of ticks that runs forward round the caster through its recovery (the speed-up).
@@ -93,13 +93,13 @@ func _hourglass_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 	# The time blast: two rings race out to the reach, the second a beat behind; tick marks fly with them.
 	if u < 1.0:
 		var e := ease_out(u)
-		v._draw_ring(feet, reach * (0.3 + 0.8 * e), colors, al * (1.0 - u), 5.0)
+		v._draw_ring(feet, reach * (0.3 + 0.7 * e), colors, al * (1.0 - u), 5.0)
 		var brass := [ArenaView.STYLE.grace, ArenaView.STYLE.grace_pale]
 		v._draw_ring(feet, reach * ease_out(maxf(u * 1.4 - 0.4, 0.0)), brass, al * (1.0 - u), 3.0)
 		for k in 24:
 			var dir := Vector2.from_angle(TAU * k / 24.0)
-			var from: Vector2 = v._ground(feet, dir * face * (0.5 + 0.8 * e))
-			var to: Vector2 = v._ground(feet, dir * face * (0.58 + 0.9 * e))
+			var from: Vector2 = v._ground(feet, dir * face * (0.5 + 0.45 * e))
+			var to: Vector2 = v._ground(feet, dir * face * (0.58 + 0.42 * e))
 			v.draw_line(from, to, Color(ArenaView.STYLE.ink, 0.7 * al * (1.0 - u)), 6.0)
 			v.draw_line(from, to, Color(colors[1], al * (1.0 - u)), 2.5)
 	shards(feet, face, colors, u, al, SHARDS, SHARD_REACH, SHARD_LIFT, SHARD_SIZE)

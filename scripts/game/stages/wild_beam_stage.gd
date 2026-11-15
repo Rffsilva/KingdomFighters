@@ -19,9 +19,9 @@ const BEAM_RING_GAP := 70.0
 const BEAM_RING_SPEED := 9.0
 ## The sun: height over the feet, radius, rays, how far it leans behind.
 const SUN_HEIGHT := 190.0
-const SUN_R := 62.0
+const SUN_R := 40.0
 const SUN_RAYS := 12
-const SUN_LEAN := -50.0
+const SUN_LEAN := 0.0
 ## The gale's heavens: rings of cloud, the lowest ring's height, the step, radius; the funnel's height and
 ## its rings, the cloud's puffs.
 const HEAVENS := 9

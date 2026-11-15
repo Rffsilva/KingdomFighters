@@ -74,7 +74,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 	if m == &"net":
 		var fade := 1.0 - clampf(float(age - 6) / NET_TICKS, 0.0, 1.0)
 		var u := ease_out(minf(float(age) / 6.0, 1.0))
-		var r := NET_FLOOR * u
+		var r := minf(NET_FLOOR, hit_radius(run, NET_FLOOR) + SP_BURST_PAD) * u
 		floor_plate(hit.foot, r, r * ArenaView.Y_SCALE, 2.5, Color(colors[0], 0.35), al * fade)
 		floor_wave(hit.foot, r * 0.95, 6.0, 3.0, colors[0], al * fade)
 		for k in range(-2, 3):
@@ -190,7 +190,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 			emblem(&"leaf", c, s.size * 1.5, colors, al, s.dir, tick() * 0.2, false)
 		elif m == &"net":
 			drop_shadow(s.foot, SP_SHOT_LIFT, NET_AIR, al * 0.8)
-			emblem(&"net", c, NET_AIR * (0.6 + 0.8 * s.u), colors, al, s.dir, 0.0, false)
+			emblem(&"net", c, minf(NET_AIR * (0.6 + 0.8 * s.u), float(s.fit)), colors, al, s.dir, 0.0, false)
 		elif m == &"roots":
 			emblem(&"swirl", c, s.size * 0.8, [style().wood, colors[1]], al, s.dir, tick() * 0.2, false)
 		else:

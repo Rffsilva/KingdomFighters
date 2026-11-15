@@ -23,6 +23,18 @@ const AHEAD := 70.0
 const SWEEP_SPAN := 1.3
 ## How much the facing's depth slants a cut on screen.
 const SLASH_SLANT := 0.35
+## The cut is at most this share of the hit's far end across, the thumb this share, and the spot is held SPOT_INSET px inside the hit.
+const SLASH_SHARE := 0.6
+const THUMB_SHARE := 0.9
+const SPOT_INSET := 30.0
+
+
+func _slash(run: Dictionary) -> float:
+	return minf(SLASH * sp_size(run) * SLASH_SCALE, hit_far(run, SLASH) * SLASH_SHARE)
+
+
+func _spot(run: Dictionary) -> Vector2:
+	return hit_inset(run, sp_spot(run, AHEAD * sp_size(run)), SPOT_INSET)
 
 
 func after_ticks() -> int:
@@ -50,7 +62,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 			var tip := ground(feet, Vector2.from_angle(base + SWEEP_SPAN * (2.0 * e - 1.0)) * r * 0.75)
 			spiked_ball(tip - Vector2(0, 14), 12.0, 6, style().stone_light.lerp(colors[0], 0.3), fade)
 	else:
-		sp_impact(sp_spot(run, AHEAD * sp_size(run)), sp_radius(run, 0.6), burst_u(run), fade, colors)
+		sp_impact(_spot(run), sp_radius(run, 0.6), burst_u(run), fade, colors)
 
 
 ## The swung weapon of Worldbreaker and Worldsplitter: height of the hand and the swing's path above the floor, the
@@ -98,7 +110,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 		_swing(run, al)
 		return
 	var colors: Array = run.colors
-	var spot := sp_spot(run, AHEAD * sp_size(run))
+	var spot := _spot(run)
 	var age := act_age(run)
 	var d := ahead(run)
 	var fade := al * (0.0 if age < 0 else burst_fade(run))
@@ -109,7 +121,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 		return
 	var e := ease_out(clampf(float(age) / 8.0, 0.0, 1.0))
 	var c := spot - Vector2(0, LIFT)
-	var s := SLASH * sp_size(run) * SLASH_SCALE
+	var s := _slash(run)
 	cast(spot, 16.0, LIFT, fade)
 	# The cut lies in the plane that holds the facing (seen from the side, wide), never edge on as a bar.
 	var span := Vector2(1.0 if d.x >= 0.0 else -1.0, d.y * SLASH_SLANT)
@@ -139,7 +151,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 			band_line(seg2[0], seg2[1], Color(colors[0], fade), 16.0, 4.0, 0.7)
 			band_line(seg2[0], seg2[1], Color(colors[1], fade), 4.0, 0.0, 0.0)
 		&"thumb":
-			thumb_down(c - Vector2(0, THUMB_LIFT + (THUMB_SIZE * 0.5 * (1.0 - ease_out(maxf(startup_share(run), float(age >= 0))))) ), THUMB_SIZE, style().bone.lerp(colors[1], 0.25), minf(1.0, fade * 1.6))
+			thumb_down(c - Vector2(0, THUMB_LIFT + (THUMB_SIZE * 0.5 * (1.0 - ease_out(maxf(startup_share(run), float(age >= 0))))) ), minf(THUMB_SIZE, hit_far(run, THUMB_SIZE) * THUMB_SHARE), style().bone.lerp(colors[1], 0.25), minf(1.0, fade * 1.6))
 			thick(turn_pts.call(lune(mid, s * 0.8 * e, Vector2(1.0, -0.9).normalized(), 0.24)), side_vec(s * 0.1), colors[0], minf(1.0, fade * 1.6), 3.5)
 	if run.v in [&"rend", &"rise", &"gash"]:
 		for k in DROPS:

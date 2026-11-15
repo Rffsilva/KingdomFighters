@@ -30,6 +30,9 @@ const SPIKE_EVERY := 44.0
 const SPIKE_H := 170.0
 const SPIKE_W := 50.0
 const SPIKE_STAND := 18
+## Every width of the wave (fissure, jag, glow, slabs, spires, the fan's spread) is at most this many times the hit's half width.
+const WIDTH_PER_HALF := 1.5
+const SPLIT_PER_HALF := 0.9
 ## The slam crater's depth (share of its radius) and the split's depth (share of its width).
 const PIT_DEPTH := 0.3
 const SPLIT_DEPTH := 0.8
@@ -37,6 +40,10 @@ const SPLIT_DEPTH := 0.8
 
 func after_ticks() -> int:
 	return AFTER_TICKS
+
+
+func _half(run: Dictionary, per: float, cap: float) -> float:
+	return minf(cap, maxf(hit_half(run, cap) * per, 12.0))
 
 
 func start(run: Dictionary, sim: CombatSim, i: int, f: FighterState) -> void:
@@ -87,15 +94,16 @@ func _slam(run: Dictionary, feet: Vector2, al: float) -> void:
 	var colors: Array = run.colors
 	var at := int(run.at)
 	var front := ground(feet, flat_dir(run) * 26.0)
+	var slam := _half(run, WIDTH_PER_HALF, SLAM_R)
 	if at < a.startup:
 		var u := startup_share(run)
-		ring(front, SLAM_R * (1.5 - 0.5 * u), colors, al * u, 3.0)
+		ring(front, slam * (1.5 - 0.5 * u), colors, al * u, 3.0)
 		return
 	var since := since_active(run)
 	var u := clampf(float(since) / 14.0, 0.0, 1.0)
-	floor_pit(front, SLAM_R * 0.6, SLAM_R * 0.6 * ArenaView.Y_SCALE, SLAM_R * PIT_DEPTH, style().void_color, al)
-	ring(front, SLAM_R * (0.6 + 1.0 * ease_out(u)), colors, al * (1.0 - u), 6.0)
-	dust(front, SLAM_R * 1.4, u, al, int(run.seed), 7)
+	floor_pit(front, slam * 0.6, slam * 0.6 * ArenaView.Y_SCALE, slam * PIT_DEPTH, style().void_color, al)
+	ring(front, slam * (0.6 + 1.0 * ease_out(u)), colors, al * (1.0 - u), 6.0)
+	dust(front, slam * 1.4, u, al, int(run.seed), 7)
 
 
 ## The torn path behind the head; `live` while the wave runs (with lifting pieces), else the scar left.
@@ -109,6 +117,10 @@ func _path(run: Dictionary, al: float, live: bool) -> void:
 	if length < 4.0:
 		return
 	var st := style()
+	var split_w := _half(run, SPLIT_PER_HALF, SPLIT_W)
+	var jag_w := _half(run, SPLIT_PER_HALF, JAG)
+	var wide := _half(run, WIDTH_PER_HALF, GLOW_R)
+	var fan := minf(FAN, hit_half(run, 100.0) * WIDTH_PER_HALF / maxf(length, 1.0))
 	match run.v:
 		&"split":
 			var red := [st.health, st.parry_aura_core]
@@ -116,23 +128,23 @@ func _path(run: Dictionary, al: float, live: bool) -> void:
 			var n := maxi(2, int(length / ZIG))
 			for k in n + 1:
 				var u := float(k) / n
-				var jag := (noise(int(run.seed), k) - 0.5) * 2.0 * JAG * (0.0 if k == 0 else 1.0)
+				var jag := (noise(int(run.seed), k) - 0.5) * 2.0 * jag_w * (0.0 if k == 0 else 1.0)
 				pts.append(ground(l.start, dir * length * u + dir.orthogonal() * jag))
-			floor_crack(pts, SPLIT_W * (1.0 if live else 0.7) + 6.0, SPLIT_W * SPLIT_DEPTH, st.void_color, al, 0.0)
-			v.draw_polyline(pts, Color(red[0], al * (1.0 if live else 0.5)), SPLIT_W * 0.55)
-			v.draw_polyline(pts, Color(lit_tone(red[1]), al * (0.9 if live else 0.3)), SPLIT_W * 0.18)
+			floor_crack(pts, split_w * (1.0 if live else 0.7) + 6.0, split_w * SPLIT_DEPTH, st.void_color, al, 0.0)
+			v.draw_polyline(pts, Color(red[0], al * (1.0 if live else 0.5)), split_w * 0.55)
+			v.draw_polyline(pts, Color(lit_tone(red[1]), al * (0.9 if live else 0.3)), split_w * 0.18)
 			if live:
-				wash(l.head, GLOW_R, Color(red[0], 0.35 * al))
+				wash(l.head, wide, Color(red[0], 0.35 * al))
 			if live:
 				for k in int(length / LIP_EVERY):
 					var u := (k + 0.5) * LIP_EVERY / length
 					var near := clampf(1.0 - (length - u * length) / 120.0, 0.0, 1.0)
 					for sgn in [-1.0, 1.0]:
-						var c := ground(l.start, dir * length * u + dir.orthogonal() * sgn * (SPLIT_W + 8.0))
-						slab(c, LIP_SLAB, dir.angle() + 0.3 * sgn, LIP_LIFT * near, al, colors[0])
+						var c := ground(l.start, dir * length * u + dir.orthogonal() * sgn * (split_w + 8.0))
+						slab(c, minf(LIP_SLAB, wide * 0.6), dir.angle() + 0.3 * sgn, LIP_LIFT * near, al, colors[0])
 		&"tectonic":
 			for k in 3:
-				var d := dir.rotated((k - 1) * FAN)
+				var d := dir.rotated((k - 1) * fan)
 				crack(l.start, Vector2.ZERO, d, length, (CRACK_W if live else CRACK_W * 0.5), colors, al * (1.0 if live else 0.7),
 					int(run.seed) + k * 17, 1.0, live)
 			if live:
@@ -140,8 +152,8 @@ func _path(run: Dictionary, al: float, live: bool) -> void:
 					var u := (k + 0.6) * PLATE_EVERY / length
 					var near := clampf(1.0 - (length - u * length) / 140.0, 0.0, 1.0)
 					for sgn in [-1.0, 1.0]:
-						var d := dir.rotated(sgn * FAN * 0.5)
-						slab(ground(l.start, d * length * u), PLATE_SIZE + 12.0 * u, d.angle(), PLATE_LIFT * near * (0.5 + 0.5 * u), al, colors[0])
+						var d := dir.rotated(sgn * fan * 0.5)
+						slab(ground(l.start, d * length * u), minf(PLATE_SIZE + 12.0 * u, wide * 0.6), d.angle(), PLATE_LIFT * near * (0.5 + 0.5 * u), al, colors[0])
 		_:
 			if live:
 				floor_crack(PackedVector2Array([l.start, l.head]), 10.0, 6.0, st.ink.lerp(colors[0], 0.3), al * 0.7)
@@ -175,6 +187,6 @@ func _spike_row(run: Dictionary, _feet: Vector2, al: float) -> void:
 		var h := SPIKE_H * sz * rise * (1.0 - sink) * (0.75 + 0.5 * noise(k, int(run.seed)))
 		if h < 2.0:
 			continue
-		var foot := ground(l.start, dir * at + dir.orthogonal() * (noise(k, 3) - 0.5) * 24.0)
-		shadow(foot, SPIKE_W * 0.5, al)
-		spire(foot, h, SPIKE_W * sz, al, run.colors[0], (noise(k, 5) - 0.5) * h * 0.4)
+		var foot := ground(l.start, dir * at + dir.orthogonal() * (noise(k, 3) - 0.5) * minf(24.0, _half(run, 0.5, 24.0)))
+		shadow(foot, minf(SPIKE_W, _half(run, WIDTH_PER_HALF, SPIKE_W)) * 0.5, al)
+		spire(foot, h, minf(SPIKE_W * sz, _half(run, WIDTH_PER_HALF, SPIKE_W)), al, run.colors[0], (noise(k, 5) - 0.5) * h * 0.4)

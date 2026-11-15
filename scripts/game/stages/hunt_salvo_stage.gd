@@ -13,6 +13,8 @@ extends HuntStage
 
 const LOOK := &"hunt_salvo"
 const AFTER_TICKS := 110
+## What stays round the caster itself (the crossbow, the howling head): within this many px.
+const NEAR_CAP := 55.0
 ## Bolt Storm: bolts drawn along the stream, their spacing and length; the crossbow's size.
 const STREAM_BOLTS := 7
 const STREAM_SPACING := 72.0
@@ -124,21 +126,23 @@ func _crossbow(run: Dictionary, live: Array, colors: Array, al: float) -> void:
 		var hold := minf(1.0, float(at + 1) / 4.0) * (1.0 - clampf(float(at - a.startup - 12) / 10.0, 0.0, 1.0))
 		if hold > 0.01:
 			var c := me + d * 26.0
+			var cb := minf(CROSSBOW, NEAR_CAP * 1.8)
 			var cal := al * hold
 			var wood := Color(style().wood_light, cal)
-			rod(c - d * CROSSBOW * 0.5, c + d * CROSSBOW * 0.6, wood, 12.0)
-			var tip_a := c + d * 12.0 + side * CROSSBOW * 0.6
-			var tip_b := c + d * 12.0 - side * CROSSBOW * 0.6
+			rod(c - d * cb * 0.5, c + d * cb * 0.6, wood, 12.0)
+			var tip_a := c + d * 12.0 + side * cb * 0.6
+			var tip_b := c + d * 12.0 - side * cb * 0.6
 			rod(tip_a, c + d * 22.0, Color(style().arrowhead, cal), 7.0)
 			rod(c + d * 22.0, tip_b, Color(style().arrowhead, cal), 7.0)
 			# The drum magazine: a standing drum on the stock.
 			var drum := c - d * 4.0 - Vector2(0, 6)
 			solid_pillar(drum, 18.0, 34.0, Color(colors[0], cal))
-	for b in volley(run, BELT_BOLTS, BELT_EVERY, BELT_FLY, BELT_SPREAD, BELT_LIFE):
+	for b in volley(run, BELT_BOLTS, BELT_EVERY, BELT_FLY, mark_w(run, BELT_SPREAD), BELT_LIFE):
 		if int(b.s) < 0:
 			drop_shadow((b.head as Vector2) + Vector2(0, float(b.lift)), float(b.lift), 18.0, al)
-			bold_trail(b.head, b.dir, BOLT_LENGTH * 1.8, 20.0, colors, al)
-			arrow(b.head, b.dir, BOLT_LENGTH * 1.1, colors, al, BOLT_W, b.lift)
+			var tl := minf(BOLT_LENGTH * 1.8, (b.head as Vector2).distance_to(b.from) + TRAIL_PAD)
+			bold_trail(b.head, b.dir, tl, 20.0, colors, al)
+			arrow(b.head, b.dir, minf(BOLT_LENGTH * 1.1, tl), colors, al, BOLT_W, b.lift)
 		else:
 			if int(b.s) < 8:
 				impact((b.land as Vector2) - Vector2(0, 8.0), b.land, 26.0, colors, al, float(b.s) / 8.0, int(b.j))
@@ -163,17 +167,18 @@ func _fangs(run: Dictionary, live: Array, colors: Array, al: float) -> void:
 	var fade := 1.0 - clampf(float(since_end(run)) / 24.0, 0.0, 1.0) if ended(run) else 1.0
 	var open_al := al * fade * minf(1.0, float(t + 1) / 5.0)
 	if open_al > 0.01:
-		_fang(prey, top + Vector2(-28, 0), -1.0, first_shut, colors, open_al)
-		_fang(prey, top + Vector2(28, 0), 1.0, second_shut, colors, open_al)
+		_fang(run, prey, top + Vector2(-28, 0), -1.0, first_shut, colors, open_al)
+		_fang(run, prey, top + Vector2(28, 0), 1.0, second_shut, colors, open_al)
 	for p in live:
 		var h := to_screen((p as ProjectileState).pos) - _lift()
 		drop_shadow(h + _lift(), _lift().y, 7.0, al)
-		bold_trail(h, _dir(run), 160.0, 26.0, colors, al)
-		arrow(h, _dir(run), 100.0, colors, al, 8.0, _lift().y)
+		var tl := minf(160.0, h.distance_to(to_screen(run.origin) - _lift()) + TRAIL_PAD)
+		bold_trail(h, _dir(run), tl, 26.0, colors, al)
+		arrow(h, _dir(run), minf(100.0, tl), colors, al, 8.0, _lift().y)
 
 
 ## A fang hanging over the prey, curved in toward its middle; `shut` 0 open (high and out), 1 bitten (down).
-func _fang(prey: Vector2, root: Vector2, s: float, shut: float, colors: Array, al: float) -> void:
+func _fang(run: Dictionary, prey: Vector2, root: Vector2, s: float, shut: float, colors: Array, al: float) -> void:
 	var drop := ease_in(shut) * FANG_DROP
 	var r := root + Vector2(s * 16.0 * (1.0 - shut), drop)
 	var tip := r + Vector2(-s * 14.0, FANG_LENGTH)
@@ -185,9 +190,9 @@ func _fang(prey: Vector2, root: Vector2, s: float, shut: float, colors: Array, a
 	solid_lathe(tip, profile, Color(style().bone.lerp(Color(colors[0], 1.0), 0.1), al), 1.0, Vector2(s * 0.12, 0.0), 0.0, false, true)
 	v.draw_line(r + Vector2(0, 6), tip, Color(colors[0], al * 0.8), 5.0)
 	if shut >= 1.0:
-		solid_ring(prey, 66.0, 9.0, Color(colors[0], 1.0), al)
+		solid_ring(prey, mark_r(run, 66.0), 9.0, Color(colors[0], 1.0), al)
 		floor_pit(Vector2(tip.x, prey.y), 9.0, 6.0, 4.0, Color(colors[1], 1.0).darkened(0.5), al)
-		impact(prey - Vector2(0, 26.0), prey, FLASH_R * FANG_FLASH, colors, al * 0.7, 0.3, int(s))
+		impact(prey - Vector2(0, 26.0), prey, mark_r(run, FLASH_R * FANG_FLASH), colors, al * 0.7, 0.3, int(s))
 
 
 
@@ -224,19 +229,20 @@ func _verdict(run: Dictionary, live: Array, colors: Array, al: float) -> void:
 			var e := top + Vector2(w * 0.5 + 8.0, -TALLY_HEIGHT * 0.35) + off
 			solid_blade(b, b.lerp(e, grow), BAR_W * 1.2, Color(colors[1], 1.0), tal)
 	drop_shadow(prey, OVER_HEAD, 40.0, tal)
-	reticle(prey, 84.0, 8.0, colors, al * clampf(strokes / TALLY, 0.0, 1.0))
+	reticle(prey, mark_r(run, 84.0), 8.0, colors, al * clampf(strokes / TALLY, 0.0, 1.0))
 	for p in live:
 		var h := to_screen((p as ProjectileState).pos) - _lift()
 		drop_shadow(h + _lift(), _lift().y, 16.0, al)
-		bold_trail(h, _dir(run), 220.0, 28.0, colors, al)
-		arrow(h, _dir(run), 130.0, colors, al, 9.0, _lift().y)
+		var tl := minf(220.0, h.distance_to(to_screen(run.origin) - _lift()) + TRAIL_PAD)
+		bold_trail(h, _dir(run), tl, 28.0, colors, al)
+		arrow(h, _dir(run), minf(130.0, tl), colors, al, 9.0, _lift().y)
 	# The kick lands: a star of the glow at the prey's chest.
 	if int(run.kick_tick) >= 0:
 		var since_kick := v.sim.tick - int(run.kick_tick)
 		if since_kick < 10:
 			var u := float(since_kick) / 10.0
-			floor_wave(prey, BOOT * (0.6 + 0.8 * u), 12.0, 10.0, Color(colors[0], 1.0), al * (1.0 - u))
-			impact(prey - Vector2(0, 28.0), prey, FLASH_R * 1.3, colors, al, u, 3)
+			floor_wave(prey, mark_r(run, BOOT) * (0.6 + 0.8 * u), 12.0, 10.0, Color(colors[0], 1.0), al * (1.0 - u))
+			impact(prey - Vector2(0, 28.0), prey, mark_r(run, FLASH_R * 1.3), colors, al, u, 3)
 			arrow(prey + Vector2(-6, -8), Vector2(0.1, 1.0), 110.0, colors, al * (1.0 - u * 0.5), 9.0)
 
 
@@ -249,14 +255,14 @@ func _wolves(run: Dictionary, live: Array, colors: Array, al: float) -> void:
 	# The howling head rises over the hunter through the startup and stays while the pack runs.
 	var rise := ease_out(float(run_tick(run) + 1) / maxf(a.startup, 1.0))
 	var stay := 1.0 if not live.is_empty() or not ended(run) else 1.0 - clampf(float(since_end(run)) / 20.0, 0.0, 1.0)
-	_howl(me - Vector2(0, OVER_HEAD + 50.0 * rise), HOWL * scale_of(run), colors, al * rise * stay)
+	_howl(me - Vector2(0, OVER_HEAD + 50.0 * rise), minf(HOWL * scale_of(run), NEAR_CAP * 1.4), colors, al * rise * stay)
 	var k := 0
 	for p in live:
 		var ps := p as ProjectileState
 		var h := to_screen(ps.pos) - _lift()
 		var dir := _screen_vector_of(ps, run)
 		drop_shadow(h + _lift(), _lift().y, 22.0, al)
-		bold_trail(h - dir * WOLF * 0.6, dir, 220.0, 34.0, colors, 0.8 * al)
+		bold_trail(h - dir * WOLF * 0.6, dir, minf(220.0, h.distance_to(me - _lift()) + TRAIL_PAD), 34.0, colors, 0.8 * al)
 		var side := dir.orthogonal()
 		var per := maxi(1, ceili(float(PACK) / maxf(live.size(), 1.0)))
 		for w in per:
@@ -302,11 +308,12 @@ func _hail(run: Dictionary, live: Array, colors: Array, al: float) -> void:
 			var ang := (float(n) / (FAN_KNIVES - 1) - 0.5) * FAN_SPREAD * open
 			var kd := d.rotated(ang)
 			knife(me + kd * (24.0 + FAN_KNIFE), kd, FAN_KNIFE, colors, al, false)
-	for kn in volley(run, HAIL_KNIVES, 1, HAIL_FLY, HAIL_SPREAD, HAIL_LIFE, HAIL_GAP):
+	for kn in volley(run, HAIL_KNIVES, 1, HAIL_FLY, mark_w(run, HAIL_SPREAD), HAIL_LIFE, HAIL_GAP):
 		if int(kn.s) < 0:
 			drop_shadow((kn.head as Vector2) + Vector2(0, float(kn.lift)), float(kn.lift), 20.0, al)
-			bold_trail(kn.head, kn.dir, 150.0, 16.0, colors, 0.85 * al)
-			knife(kn.head, kn.dir, HAIL_KNIFE, colors, al, true)
+			var tl := minf(150.0, (kn.head as Vector2).distance_to(kn.from) + TRAIL_PAD)
+			bold_trail(kn.head, kn.dir, tl, 16.0, colors, 0.85 * al)
+			knife(kn.head, kn.dir, minf(HAIL_KNIFE, tl), colors, al, true)
 		else:
 			if int(kn.s) < 6:
 				impact((kn.land as Vector2) - Vector2(0, 8.0), kn.land, 22.0, colors, al, float(kn.s) / 6.0, int(kn.j))
@@ -341,13 +348,13 @@ func _floor(run: Dictionary, al: float) -> void:
 		&"hail":
 			if ended(run):
 				for n in count(6):
-					var at := scatter(end, 70.0, run, n)
+					var at := scatter(end, mark_w(run, 70.0), run, n)
 					stuck(at, (noise(n, 5) - 0.5) * 0.8, 70.0, colors, al, &"needle")
-				light_pool(end, 90.0, Color(colors[0], 1.0), 0.8 * al)
+				light_pool(end, mark_w(run, 90.0), Color(colors[0], 1.0), 0.8 * al)
 		&"crossbow":
 			if ended(run):
 				for n in count(6):
-					stuck(scatter(end, 60.0, run, n), (noise(n, 7) - 0.5) * 0.8, 60.0, colors, al)
+					stuck(scatter(end, mark_w(run, 60.0), run, n), (noise(n, 7) - 0.5) * 0.8, 60.0, colors, al)
 
 
 ## A paw print on the floor: a pad and four toes, squashed.

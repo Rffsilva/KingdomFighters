@@ -34,6 +34,13 @@ const IMPACT_LEN := 2.6
 const CHAIN_FORKS := 3
 const CHAIN_JUMP := 90.0
 const DRAW_CAP_SP := 60
+## The impact burst reaches at most the hit's radius plus this (px).
+const IMPACT_MARGIN := 30.0
+## A shot's picture is at most this much wider than the hit's radius (px), and how many px of width one unit of
+## `s` draws for each shape (a motif is boosted by SP_MOTIF_BOOST, a chain forks out four times, a beam is a tube).
+const SHOT_MARGIN := 44.0
+const SHOT_WIDTH := {&"chain": 4.2, &"beam": 1.8, &"prism": 1.6, &"vine": 1.0, &"lance": 1.4, &"spark": 5.3, &"missile": 4.8, &"ink": 4.2}
+const SHOT_WIDTH_MOTIF := 3.4
 ## Shapes that gather in the hand through the startup (a growing motif held ahead of the chest), how far ahead (px).
 const CHARGE_SHAPES := [&"orb", &"lance", &"card"]
 const CHARGE_AHEAD := 34.0
@@ -82,7 +89,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 	for sh in shots:
 		var foot: Vector2 = sh[0]
 		var d: Vector2 = sh[1]
-		var s: float = sh[2] * BOLT_SCALE
+		var s: float = _fit(run, sh[2] * BOLT_SCALE, shape)
 		var a: float = sh[3]
 		var head: Vector2 = foot - Vector2(0, SP_CHEST * HEAD_LIFT)
 		light_pool(foot, s * POOL_SHARE, run.colors[0], a * (CARD_GLARE if shape == &"card" else 1.0))
@@ -108,6 +115,14 @@ func draw_air(run: Dictionary, al: float) -> void:
 	_impact(run, al)
 
 
+## A shot's size kept to what it hits: its drawn width stays within the hit's radius plus SHOT_MARGIN.
+func _fit(run: Dictionary, s: float, shape: StringName) -> float:
+	var width := hit_radius(run, 0.0)
+	if width <= 0.0:
+		return s
+	return minf(s, (width + SHOT_MARGIN) / float(SHOT_WIDTH.get(shape, SHOT_WIDTH_MOTIF)))
+
+
 ## The shot gathering ahead of the hand through the startup: grows from nothing to its flying size.
 func _charge(run: Dictionary, shape: StringName, size: float, al: float) -> void:
 	var a: ActionData = run.action
@@ -116,7 +131,7 @@ func _charge(run: Dictionary, shape: StringName, size: float, al: float) -> void
 	var g := ease_out(startup_share(run))
 	var d := screen_dir(int(run.facing)).normalized()
 	var at := sp_chest(run) + d * CHARGE_AHEAD * g
-	var s := size * BOLT_SCALE * g
+	var s := _fit(run, size * BOLT_SCALE, shape) * g
 	if shape == &"lance":
 		_lance(at, d, s, run, al)
 	else:
@@ -209,9 +224,11 @@ func _impact(run: Dictionary, al: float) -> void:
 	var c := at - Vector2(0, SP_CHEST * 0.7)
 	var e := ease_out(u)
 	var fade := 1.0 - u
-	floor_wave(at, HIT_SIZE * (0.4 + 0.5 * e), SP_HIT_WAVE_W * 0.6, SP_HIT_WAVE_H * 0.6, Color(run.colors[0], 1.0), al * fade)
-	wash(at, HIT_SIZE * 0.8, Color(run.colors[0], 0.35 * fade * al))
-	var len_px := size * BOLT_SCALE * IMPACT_LEN * (0.4 + 0.6 * e)
+	var reach := minf(HIT_SIZE, hit_radius(run, HIT_SIZE * 0.5) + IMPACT_MARGIN)
+	var rs := reach / HIT_SIZE
+	floor_wave(at, reach * (0.45 + 0.55 * e), SP_HIT_WAVE_W * 0.6 * rs, SP_HIT_WAVE_H * 0.6 * rs, Color(run.colors[0], 1.0), al * fade)
+	wash(at, reach * 0.9, Color(run.colors[0], 0.35 * fade * al))
+	var len_px := minf(size * BOLT_SCALE * IMPACT_LEN, reach) * (0.4 + 0.6 * e)
 	for k in IMPACT_SPIKES:
 		var ang := TAU * k / IMPACT_SPIKES + noise(int(run.seed), k) * 0.4
 		var dir := Vector2.from_angle(ang)

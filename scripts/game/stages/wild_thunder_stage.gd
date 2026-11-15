@@ -46,6 +46,18 @@ func after_ticks() -> int:
 	return AFTER_TICKS
 
 
+## The mantra's ring: the true radius of what it hits (never more than MANTRA_R); the storm cloud over it shrinks the
+## same way, to where its width (CLOUD_WIDE px, a puff and its spread) stays within the hit plus CLOUD_PAD.
+const CLOUD_WIDE := 96.0
+const CLOUD_PAD := 30.0
+func _mr(run: Dictionary, g: float) -> float:
+	return minf(MANTRA_R * g, hit_radius(run, MANTRA_R * g))
+
+
+func _cs(run: Dictionary) -> float:
+	return minf(1.0, (hit_radius(run, CLOUD_WIDE) + CLOUD_PAD) / CLOUD_WIDE)
+
+
 ## The spot ahead the mantra's bolt falls on (the projectile's, or its spawn distance ahead).
 func _spot(run: Dictionary) -> Vector2:
 	for p in run_projectiles(run):
@@ -80,7 +92,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	var spot := _spot(run)
 	run.spot = spot
 	var close := ease_out(startup_share(run))
-	var r := MANTRA_R * g * (1.5 - 0.5 * close)
+	var r := _mr(run, g) * (1.2 - 0.2 * close)
 	wash(spot, r, Color(colors[0], 0.2 * al))
 	floor_plate(spot, r, r * ArenaView.Y_SCALE, 3.0, Color(colors[0].darkened(0.3), 0.6), al)
 	floor_wave(spot, r, 6.0, 3.0, colors[0], al)
@@ -88,10 +100,10 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	for k in GLYPHS:
 		var ang := TAU * k / GLYPHS + tick() * 0.04
 		rune(ground(spot, Vector2.from_angle(ang) * r * 0.81), 16.0 * g, int(run.seed) + k, colors[0], al, true)
-	shadow(spot, 60.0 * g * close, al * 0.7)
+	shadow(spot, minf(60.0 * g, r) * close, al * 0.7)
 	if since >= 0:
 		var u := clampf(float(since) / 18.0, 0.0, 1.0)
-		floor_ring(spot, r * 1.8 * ease_out(u), Color(colors[0], al * (1.0 - u)), 5.0)
+		floor_ring(spot, r * 1.2 * ease_out(u), Color(colors[0], al * (1.0 - u)), 5.0)
 		cracks(spot, r, 6, int(run.seed), colors[1], al, ease_out(u * 2.0))
 		if since == 0:
 			light(spot, r * 3.0, colors[0])
@@ -161,6 +173,7 @@ func _drums(run: Dictionary, feet: Vector2, al: float) -> void:
 func _storm(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	var g := grand(run)
+	var cs := _cs(run)
 	var spot: Vector2 = run.get("spot", _spot(run))
 	var gather := ease_out(startup_share(run)) if int(run.ended) < 0 else 1.0
 	var since := since_active(run) if int(run.ended) < 0 else 99
@@ -169,17 +182,17 @@ func _storm(run: Dictionary, al: float) -> void:
 	var top := spot - Vector2(0, CLOUD_HEIGHT * g)
 	# A storm cloud: a dark flat base, a ring of big grey puffs and a second, lighter row stacked on them, lit on top.
 	if fade > 0.02:
-		v.draw_colored_polygon(ellipse_pts(top + Vector2(0, 6.0), 84.0 * g * gather, 16), Color(style().ink, 0.45 * fade))
+		v.draw_colored_polygon(ellipse_pts(top + Vector2(0, 6.0), 84.0 * g * cs * gather, 16), Color(style().ink, 0.45 * fade))
 		var low: Color = style().stone_light.lerp(colors[0], CLOUD_TINT).lightened(0.15)
 		for n in count(CLOUD_PUFFS):
 			var ang := TAU * n / CLOUD_PUFFS
-			var pc := top + Vector2(cos(ang) * 64.0 * g * gather, sin(ang) * 20.0 * g * gather)
-			drop_shadow(Vector2(pc.x, spot.y), CLOUD_HEIGHT * g, 22.0 * g * gather, fade * 0.5)
-			solid_ball(pc, 32.0 * g * gather, low, 0.95 * fade)
+			var pc := top + Vector2(cos(ang) * 64.0 * g * cs * gather, sin(ang) * 20.0 * g * cs * gather)
+			drop_shadow(Vector2(pc.x, spot.y), CLOUD_HEIGHT * g, 22.0 * g * cs * gather, fade * 0.5)
+			solid_ball(pc, 32.0 * g * cs * gather, low, 0.95 * fade)
 		for n in count(CLOUD_PUFFS - 2):
 			var ang2 := TAU * (n + 0.5) / (CLOUD_PUFFS - 2)
-			var pc2 := top + Vector2(cos(ang2) * 40.0 * g * gather, sin(ang2) * 12.0 * g * gather - 18.0 * g * gather)
-			solid_ball(pc2, 30.0 * g * gather, low.lightened(0.3), 0.95 * fade)
+			var pc2 := top + Vector2(cos(ang2) * 40.0 * g * cs * gather, sin(ang2) * 12.0 * g * cs * gather - 18.0 * g * gather)
+			solid_ball(pc2, 30.0 * g * cs * gather, low.lightened(0.3), 0.95 * fade)
 		if since >= 0 and since < 8:
 			wash(top, 90.0 * g, Color(colors[1], 0.35 * al))
 	if int(run.ended) < 0 and since >= -3 and since < 10:
@@ -202,5 +215,5 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 			floor_pit(spot, 14.0 * g, 14.0 * g * ArenaView.Y_SCALE, 4.0, style().ink, 0.8 * al)
 		return
 	var spot: Vector2 = run.get("spot", to_screen(run.origin))
-	floor_pit(spot, MANTRA_R * 0.6 * g, MANTRA_R * 0.6 * g * ArenaView.Y_SCALE, 5.0, style().ink, 0.8 * al)
-	floor_wave(spot, MANTRA_R * g, 6.0, 3.0, colors[0].darkened(0.4), 0.8 * al)
+	floor_pit(spot, _mr(run, g) * 0.6, _mr(run, g) * 0.6 * ArenaView.Y_SCALE, 5.0, style().ink, 0.8 * al)
+	floor_wave(spot, _mr(run, g), 6.0, 3.0, colors[0].darkened(0.4), 0.8 * al)

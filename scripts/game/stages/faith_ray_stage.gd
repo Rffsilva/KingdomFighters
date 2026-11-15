@@ -44,6 +44,14 @@ const SUN_RADIUS := 44.0
 const SUN_BEHIND := 60.0
 const SUN_HEIGHT := 150.0
 const FAN_HALF := 0.4
+## A picture's half width is kept within the hit's half width plus this (px).
+const FIT_MARGIN := 24.0
+
+
+## `base` px, cut to the hit's half width plus FIT_MARGIN.
+func _fit(run: Dictionary, base: float) -> float:
+	var half := maxf(hit_half(run, 0.0) - 20.0, hit_radius(run, 0.0))
+	return base if half <= 0.0 else minf(base, half + FIT_MARGIN)
 
 ## Per Super: form (ray, fireball, wave, dawn).
 const VARIANTS := {
@@ -117,8 +125,8 @@ func floor_layer(run: Dictionary, al: float) -> void:
 				shadow(at, ORB_RADIUS, al)
 		&"wave":
 			if live:
-				wash(at, WALL_HALF * 1.3, Color(colors[0], 0.5 * al))
-				floor_oval(at, WALL_HALF * 0.55, colors, al * 0.6)
+				wash(at, _fit(run, WALL_HALF) * 1.3, Color(colors[0], 0.5 * al))
+				floor_oval(at, _fit(run, WALL_HALF) * 0.55, colors, al * 0.6)
 			if live or age >= 0:
 				# The lit scorch the wave leaves: a wide glowing crack along its whole path.
 				var keep := 1.0 if live else clampf(1.0 - float(age - zone_life(run)) / 90.0, 0.0, 1.0)
@@ -166,16 +174,16 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 			var side := d.orthogonal()
 			if live:
 				for k in WALL_FLAMES:
-					var foot := ground(at, side * WALL_HALF * ((float(k) / (WALL_FLAMES - 1)) * 2.0 - 1.0))
+					var foot := ground(at, side * _fit(run, WALL_HALF) * ((float(k) / (WALL_FLAMES - 1)) * 2.0 - 1.0))
 					if is_front(run, foot) != front:
 						continue
-					tongue(foot, 112.0 * (0.75 + 0.5 * noise(k, 5)), 56.0, colors, al, k)
+					tongue(foot, 112.0 * (0.75 + 0.5 * noise(k, 5)), minf(56.0, _fit(run, WALL_HALF) * 0.5), colors, al, k)
 			# Small fires dying behind it along the path.
 			var from := _from(run)
 			var age := since_peak(run)
 			for k in EMBER_FIRES:
 				var u := (k + 0.5) / EMBER_FIRES
-				var foot := from.lerp(at, u) + (ground(Vector2.ZERO, side * WALL_HALF * (noise(k, 7) * 1.6 - 0.8)))
+				var foot := from.lerp(at, u) + (ground(Vector2.ZERO, side * _fit(run, WALL_HALF) * (noise(k, 7) * 1.6 - 0.8)))
 				if is_front(run, foot) != front:
 					continue
 				var die := clampf(1.0 - float(age - int(u * 20.0)) / EMBER_LIFE, 0.0, 1.0)
@@ -201,12 +209,12 @@ func sky_layer(run: Dictionary, al: float) -> void:
 				solid_blade(from - chest, at - chest, BEAM_WIDTH * 1.4, Color(colors[0], 0.9), al)
 				solid_blade(from - chest, at - chest, BEAM_WIDTH * 0.5, Color(colors[1], 1.0), al)
 				solid_ball(at - chest, BEAM_WIDTH * 0.8, Color(colors[1], 1.0), al)
-				cross(at - chest, IMPACT_CROSS, colors, al, tick() * CROSS_TURN)
+				cross(at - chest, _fit(run, IMPACT_CROSS), colors, al, tick() * CROSS_TURN)
 		&"fireball":
 			if age < 0 and not ended(run):
-				_orb(from - chest, ORB_RADIUS * g, _dir(run), 0.0, colors, al * g)
+				_orb(from - chest, _fit(run, ORB_RADIUS) * g, _dir(run), 0.0, colors, al * g)
 			elif live:
-				_orb(at - chest, ORB_RADIUS, (at - from).normalized(), TAIL, colors, al)
+				_orb(at - chest, _fit(run, ORB_RADIUS), (at - from).normalized(), TAIL, colors, al)
 		&"dawn":
 			var up := ease_out(g) * clampf(1.0 - float(age - 40) / 30.0, 0.0, 1.0)
 			if up <= 0.01:

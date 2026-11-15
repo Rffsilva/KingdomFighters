@@ -76,6 +76,7 @@ func _finish(run: Dictionary) -> int:
 
 func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) -> void:
 	_floor(run, al)
+	reach_mark(run, al)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
@@ -95,37 +96,37 @@ func draw_air(run: Dictionary, al: float) -> void:
 					var u := fposmod(float(v.sim.tick) / 5.0 + float(n) / STREAM, 1.0)
 					var off := Vector2(0, (noise(n, 5) - 0.5) * 44.0)
 					var at := hand.lerp(target, u) + off * (1.0 - u)
-					bold_trail(at, (target - hand).normalized(), KNIFE_LENGTH * 1.4, 12.0, colors, 0.7 * al)
-					knife(at, (target - hand).normalized(), KNIFE_LENGTH, colors, al, true)
-				impact(target, prey, FLASH_R, colors, al, fposmod(float(v.sim.tick) / 8.0, 1.0), 1)
+					bold_trail(at, (target - hand).normalized(), minf(KNIFE_LENGTH * 1.4, hand.distance_to(at) + TRAIL_PAD), 12.0, colors, 0.7 * al)
+					knife(at, (target - hand).normalized(), minf(KNIFE_LENGTH, hand.distance_to(at) + TRAIL_PAD), colors, al, true)
+				impact(target, prey, mark_r(run, FLASH_R), colors, al, fposmod(float(v.sim.tick) / 8.0, 1.0), 1)
 			if fin >= 0:
 				var u := clampf(float(v.sim.tick - fin) / THROW_TICKS, 0.0, 1.0)
 				if u < 1.0:
 					var d := _dir(run)
 					var me := to_screen(run.pos) - _lift()
-					var at := me.lerp(chest(prey) + d * THROW_PAST, ease_out(u))
+					var at := me.lerp(chest(prey) + d * minf(THROW_PAST, MARK_SLACK), ease_out(u))
 					drop_shadow(at + _lift(), _lift().y, 20.0, al)
-					bold_trail(at, d, 260.0, 40.0, colors, al * (1.0 - u))
+					bold_trail(at, d, minf(260.0, me.distance_to(at) + TRAIL_PAD), 40.0, colors, al * (1.0 - u))
 					knife(at, d.rotated(u * 10.0), GREAT_KNIFE, colors, al, true)
 		&"frost":
 			_crystal(run, al)
 			if fin >= 0:
 				var u := clampf(float(v.sim.tick - fin) / SHATTER_TICKS, 0.0, 1.0)
 				if u < 1.0:
-					_ice_burst(prey, colors, u, al)
-					impact(chest(prey), prey, FLASH_R * 1.4, colors, al, u, 5)
+					_ice_burst(run, prey, colors, u, al)
+					impact(chest(prey), prey, mark_r(run, FLASH_R * 1.4), colors, al, u, 5)
 		&"waltz":
 			_waltz_air(run, colors, al)
 
 
 ## Ice shards bursting from the prey's chest in a tight ring, all icy (u 0 to 1); at 1 they lie on the floor.
-func _ice_burst(prey: Vector2, colors: Array, u: float, al: float) -> void:
+func _ice_burst(run: Dictionary, prey: Vector2, colors: Array, u: float, al: float) -> void:
 	var ice := Color(colors[0], 1.0)
 	var e := ease_out(u)
 	for k in BURST_SHARDS:
 		var ang := TAU * (k + 0.5) / BURST_SHARDS + 0.3
 		var dir := Vector2.from_angle(ang)
-		var reach := BURST_REACH * (0.7 + 0.3 * noise(k, 61))
+		var reach := mark_w(run, BURST_REACH) * (0.7 + 0.3 * noise(k, 61))
 		var up := sin(PI * minf(u, 1.0)) * BURST_LIFT * (0.5 + 0.5 * noise(k, 63))
 		var at := ground(prey, dir * reach * (0.25 + 0.75 * e)) - Vector2(0, up + (1.0 - u) * CHEST_LIFT)
 		var d2 := Vector2(dir.x, dir.y * (ArenaView.Y_SCALE if u >= 1.0 else 0.7)).normalized()
@@ -147,12 +148,12 @@ func _crystal(run: Dictionary, al: float) -> void:
 	for k in n:
 		var ang := -PI * 0.5 + (float(k) / (FACETS - 1) - 0.5) * 2.2
 		var h := CRYSTAL_HEIGHT * (0.6 + 0.4 * noise(k, 9)) * (1.0 if k % 2 == 0 else 0.8)
-		var foot := prey + Vector2((float(k) / (FACETS - 1) - 0.5) * CRYSTAL_WIDTH, 0)
+		var foot := prey + Vector2((float(k) / (FACETS - 1) - 0.5) * mark_w(run, CRYSTAL_WIDTH), 0)
 		var tip := Vector2.from_angle(ang) * h
 		cast(foot, 12.0, h * absf(tip.y) / h, al)
 		var crystal := Color(colors[0], 0.85 * al).lerp(Color(colors[1], al), 0.25)
 		solid_spike(foot, absf(tip.y), 46.0, crystal, 1.0, tip.x)
-		impact(chest(prey), prey, FLASH_R * 0.7, colors, al, 0.6, k)
+		impact(chest(prey), prey, mark_r(run, FLASH_R * 0.7), colors, al, 0.6, k)
 
 
 func _waltz_air(run: Dictionary, colors: Array, al: float) -> void:
@@ -167,7 +168,7 @@ func _waltz_air(run: Dictionary, colors: Array, al: float) -> void:
 		return
 	var d := _dir(run).angle()
 	var turn := d - RIBBON_SWEEP * 0.5 + float(part(run)) * 0.9 * (1.0 if part(run) % 2 == 0 else -1.0)
-	var r := RIBBON * scale_of(run) * (1.0 + 0.2 * part(run))
+	var r := minf(RIBBON * scale_of(run) * (1.0 + 0.2 * part(run)), hit_radius(run, RIBBON))
 	var pts := PackedVector2Array()
 	for n in 15:
 		var ang := turn + RIBBON_SWEEP * u * float(n) / 14.0
@@ -190,13 +191,13 @@ func _floor(run: Dictionary, al: float) -> void:
 		&"knives":
 			var n := mini(_stabs(run), count(HEAP_MAX))
 			for k in n:
-				var at := scatter(prey, 60.0, run, k, 0.1)
+				var at := scatter(prey, mark_w(run, 60.0), run, k, 0.1)
 				var d := Vector2.from_angle(TAU * noise(k, 21))
 				knife(at + Vector2(d.x, d.y * ArenaView.Y_SCALE) * 10.0, Vector2(d.x, d.y * ArenaView.Y_SCALE), KNIFE_LENGTH * 0.8, colors, al * 0.9, false)
-			light_pool(prey, 80.0, Color(colors[0], 1.0), 0.6 * al)
+			light_pool(prey, mark_w(run, 80.0), Color(colors[0], 1.0), 0.6 * al)
 		&"frost":
 			if _finish(run) >= 0 and (ended(run) or v.sim.tick - _finish(run) >= SHATTER_TICKS):
-				_ice_burst(prey, colors, 1.0, al)
+				_ice_burst(run, prey, colors, 1.0, al)
 		&"waltz":
 			var steps: Array = run.steps
 			if not ended(run):
@@ -210,7 +211,7 @@ func _floor(run: Dictionary, al: float) -> void:
 			var fin := _finish(run)
 			if fin >= 0 or ended(run):
 				var bloom := ease_out(float(v.sim.tick - fin + 1) / 10.0) if fin >= 0 else 1.0
-				_rose(prey, ROSE * scale_of(run) * bloom, colors, al)
+				_rose(prey, mark_r(run, ROSE * scale_of(run)) * bloom, colors, al)
 
 
 ## A frozen rose on the floor: two whorls of pointed petals and a heart, squashed.

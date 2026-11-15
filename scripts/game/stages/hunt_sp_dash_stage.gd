@@ -102,6 +102,8 @@ func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) ->
 	var kind_of := kind(run)
 	var from := to_screen(run.origin)
 	var to := to_screen(run.pos)
+	reach_mark(run, al)
+	move_streak(run, al)
 	# The path on the floor: a bold line while the move runs.
 	if path.size() > 1 and not ended(run):
 		var tail := to_screen(path[maxi(0, path.size() - 24)])
@@ -116,10 +118,10 @@ func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) ->
 				if u > 0.0:
 					floor_plate(at, 16.0, 16.0 * ArenaView.Y_SCALE, 3.0, Color(colors[0], 1.0), 0.9 * u * al)
 		&"clock", &"moment":
-			solid_ring(to, 70.0, RING_W * 1.6, Color(colors[0], 1.0), 0.95 * al)
-			light_pool(to, 90.0, Color(colors[0], 1.0), al)
+			solid_ring(to, mark_r(run, 70.0), RING_W * 1.6, Color(colors[0], 1.0), 0.95 * al)
+			light_pool(to, mark_r(run, 90.0), Color(colors[0], 1.0), al)
 			var hand := _t(run) * 0.05
-			floor_crack(PackedVector2Array([to, ground(to, Vector2.from_angle(hand) * 60.0)]), 7.0, MARK_DEPTH, Color(colors[1], 1.0), al, MARK_GLOW)
+			floor_crack(PackedVector2Array([to, ground(to, Vector2.from_angle(hand) * mark_r(run, 60.0))]), 7.0, MARK_DEPTH, Color(colors[1], 1.0), al, MARK_GLOW)
 		&"puffs":
 			if not ended(run):
 				solid_ring(from, PUFF_RADIUS * 1.3, RING_W * 1.5, Color(colors[0], 1.0), 0.9 * al)
@@ -128,17 +130,17 @@ func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) ->
 		var prey := to_screen(run.hit_pos)
 		var swirl_age := float(v.sim.tick - int(run.hit_tick))
 		var swirl_fade := 1.0 - clampf(swirl_age / (HIT_TICKS * 1.2), 0.0, 1.0)
-		light_pool(prey, SWIRL_R * 1.6, Color(colors[0], 1.0), al * swirl_fade)
+		light_pool(prey, mark_r(run, SWIRL_R) * 1.6, Color(colors[0], 1.0), al * swirl_fade)
 		for n in 4:
 			var a0 := swirl_age * SWIRL_TURN + n * TAU / 4.0
-			floor_arc(prey, SWIRL_R * (0.5 + 0.17 * n), a0, a0 + 3.2, Color(lit_tone(Color(colors[n % 2], 1.0)), 0.95 * al * swirl_fade), SWIRL_W, 4.0)
+			floor_arc(prey, mark_r(run, SWIRL_R) * (0.5 + 0.17 * n), a0, a0 + 3.2, Color(lit_tone(Color(colors[n % 2], 1.0)), 0.95 * al * swirl_fade), SWIRL_W, 4.0)
 		for n in 3:
 			var ang := PI * (0.15 + 0.3 * n)
-			var dv := ground(Vector2.ZERO, Vector2.from_angle(ang)) * ZIG * 1.6
+			var dv := ground(Vector2.ZERO, Vector2.from_angle(ang)) * mark_w(run, ZIG * 1.6)
 			floor_crack(PackedVector2Array([prey - dv, prey + dv]), 8.0, MARK_DEPTH, Color(colors[n % 2], 1.0), al, MARK_GLOW)
 	if kind_of == &"waltz" and not ended(run) and a != null:
 		var spin := _t(run) * 0.5
-		solid_ring(to, WHEEL_RADIUS, RING_W + 1.0, Color(colors[0], 1.0), 0.8 * al)
+		solid_ring(to, mark_r(run, WHEEL_RADIUS), RING_W + 1.0, Color(colors[0], 1.0), 0.8 * al)
 
 
 func draw_over(_run: Dictionary, _f: FighterState, _feet: Vector2, _al: float) -> void:
@@ -168,14 +170,14 @@ func _lane(run: Dictionary, al: float) -> void:
 
 
 ## The finish: a big flash at the prey and two bold blades crossing in it.
-func _finish(prey: Vector2, d: Vector2, floor_pt: Vector2, colors: Array, al: float, u: float, seed: int, cross := true) -> void:
-	impact(prey, floor_pt, END_FLASH, colors, al, u, seed)
+func _finish(run: Dictionary, prey: Vector2, d: Vector2, floor_pt: Vector2, colors: Array, al: float, u: float, seed: int, cross := true) -> void:
+	impact(prey, floor_pt, mark_r(run, END_FLASH), colors, al, u, seed)
 	if not cross:
 		return
 	var fade := 1.0 - clampf(u, 0.0, 1.0)
 	var grow := 0.6 + 0.4 * ease_out(clampf(u * 3.0, 0.0, 1.0))
 	for k in 2:
-		var dir := (d.rotated(0.75 if k == 0 else -0.75)).normalized() * X_LEN * 0.5 * grow
+		var dir := (d.rotated(0.75 if k == 0 else -0.75)).normalized() * mark_w(run, X_LEN * 0.5) * grow
 		bold_blade(prey - dir, prey + dir, X_W, colors, fade * al, false)
 
 
@@ -236,36 +238,36 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var fpos := lob(from, to, fu, ARC_HEIGHT) - Vector2(0, 24 + BIRD_LIFT * (1.0 - FALCON_DIVE_DROP * fu))
 				var fground := from.lerp(to, fu)
 				var fdir := (to - from).x
-				StageCreatures.bird(self, fpos, fground, signf(fdir) if absf(fdir) > 1.0 else 1.0, BIRD_SPAN / BIRD_SPAN_PER_SIZE, &"falcon",
+				StageCreatures.bird(self, fpos, fground, signf(fdir) if absf(fdir) > 1.0 else 1.0, minf(BIRD_SPAN, mark_w(run, BIRD_SPAN * 0.5) * 2.0) / BIRD_SPAN_PER_SIZE, &"falcon",
 					Color(colors[0], 1.0), al * (1.0 if not ended(run) else fade_arc), float(t) * BIRD_FLAP)
 			elif kind_of == &"pole":
 				var plant := from.lerp(to, 0.5)
 				rod(plant, apex, Color(style().wood_light, al), 9.0)
-				moon_plane(apex + Vector2(0, -6), d, SCYTHE_R, 0.32, Color(style().arrowhead, al), al, ARC_HEIGHT * 0.5)
-				bold_trail(apex, -d, 160.0, 24.0, colors, 0.7 * al)
+				moon_plane(apex + Vector2(0, -6), d, mark_r(run, SCYTHE_R), 0.32, Color(style().arrowhead, al), al, ARC_HEIGHT * 0.5)
+				bold_trail(apex, -d, mark_r(run, 160.0), 24.0, colors, 0.7 * al)
 	if kind_of == &"vault":
 		var fl := flight(run)
 		if not fl.is_empty():
 			var fd: Vector2 = fl.dir
-			bold_trail(fl.head, fd, 160.0, 24.0, colors, al)
-			arrow(fl.head, fd, 110.0, colors, al, 8.0, fl.lift)
+			bold_trail(fl.head, fd, tail_len(fl, 160.0), 24.0, colors, al)
+			arrow(fl.head, fd, tail_len(fl, 110.0), colors, al, 8.0, fl.lift)
 	match kind_of:
 		&"strike", &"thrust", &"wraith":
 			if hit_age >= 0 and hit_age < HIT_TICKS:
 				var fade := 1.0 - float(hit_age) / HIT_TICKS
 				var reach: float = {&"thrust": 150.0, &"wraith": 210.0}.get(kind_of, 100.0)
 				var from := prey - d * reach
-				bold_trail(prey, d, reach * 1.2, PATH_W, colors, fade * al)
-				impact(prey, prey_feet(run), FLASH_R, colors, al, 1.0 - fade, int(run.seed))
-				knife(prey, d, CUT_LENGTH * (1.7 if kind_of != &"strike" else 1.1), colors, fade * al, false)
+				bold_trail(prey, d, minf(reach * 1.2, to_screen(run.origin).distance_to(prey) + TRAIL_PAD), PATH_W, colors, fade * al)
+				impact(prey, prey_feet(run), mark_r(run, FLASH_R), colors, al, 1.0 - fade, int(run.seed))
+				knife(prey, d, mark_w(run, CUT_LENGTH) * (1.7 if kind_of != &"strike" else 1.1), colors, fade * al, false)
 		&"cuts":
 			if hit_age >= 0 and hit_age < HIT_TICKS:
 				var fade := 1.0 - float(hit_age) / HIT_TICKS
-				_finish(prey, d, prey_feet(run), colors, al, 1.0 - fade, int(run.seed), false)
+				_finish(run, prey, d, prey_feet(run), colors, al, 1.0 - fade, int(run.seed), false)
 				for n in count(CUTS):
 					var ang := (noise(n, int(run.seed)) - 0.5) * 2.4 + PI * 0.25
-					var off := Vector2(noise(n, 4) - 0.5, noise(n, 5) - 0.5) * 64.0
-					var dv := Vector2.from_angle(ang) * CUT_LENGTH * (0.6 + 0.6 * noise(n, 6))
+					var off := Vector2(noise(n, 4) - 0.5, noise(n, 5) - 0.5) * mark_w(run, 64.0)
+					var dv := Vector2.from_angle(ang) * mark_w(run, CUT_LENGTH) * (0.6 + 0.6 * noise(n, 6))
 					cut_crescent(prey + off - dv, prey + off + dv, CUT_THICK, Color(colors[n % 2], 1.0), fade * al)
 					v.draw_line(prey + off - dv, prey + off + dv, Color(lit_tone(Color(colors[(n + 1) % 2], 1.0)), fade * al), 3.0)
 		&"stab":
@@ -274,23 +276,23 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var feet := prey + Vector2(0, 26)
 				var back := feet - d * 30.0
 				figure(back, IMAGE_HEIGHT, Color(style().void_color.lerp(Color(colors[1], 1.0), FIG_TINT), 0.95 * fade * al), Color(lit_tone(Color(colors[0], 1.0)), fade * al), 0.6)
-				_finish(prey, d, prey_feet(run), colors, al, 1.0 - fade, int(run.seed))
+				_finish(run, prey, d, prey_feet(run), colors, al, 1.0 - fade, int(run.seed))
 				stuck(prey + Vector2(0, 8), 0.0, 120.0, colors, fade * al, &"needle")
 		&"slam":
 			if hit_age >= 0 and hit_age < HIT_TICKS:
 				var fade := 1.0 - float(hit_age) / HIT_TICKS
 				var feet := prey + Vector2(0, 26)
-				impact(prey, prey_feet(run), FLASH_R * 1.2, colors, al, 1.0 - fade, int(run.seed))
-				cloud(feet - Vector2(0, SLAM_RISE), feet + Vector2(0, 8.0), SLAM_CLOUD * (1.2 - fade * 0.4), Color(style().bone, 1.0), SLAM_CLOUD_ALPHA * fade * al, int(run.seed), 7)
+				impact(prey, prey_feet(run), mark_r(run, FLASH_R * 1.2), colors, al, 1.0 - fade, int(run.seed))
+				cloud(feet - Vector2(0, SLAM_RISE), feet + Vector2(0, 8.0), mark_r(run, SLAM_CLOUD) * (1.2 - fade * 0.4), Color(style().bone, 1.0), SLAM_CLOUD_ALPHA * fade * al, int(run.seed), 7)
 				for n in 6:
-					var dv := ground(Vector2.ZERO, Vector2.from_angle(TAU * n / 6.0 + 0.3)) * 90.0
+					var dv := ground(Vector2.ZERO, Vector2.from_angle(TAU * n / 6.0 + 0.3)) * mark_r(run, 90.0)
 					floor_crack(PackedVector2Array([feet + dv * 0.3, feet + dv]), 9.0, MARK_DEPTH, Color(colors[n % 2], 1.0), fade * al, MARK_GLOW)
 		&"volley":
 			if not ended(run) and t >= a.startup:
 				for n in 3:
 					var at := to_screen(run.pos) - lift + d * (16.0 + 18.0 * n)
-					bold_trail(at, d, VOLLEY_LEN * 1.5, 22.0, colors, al * (1.0 - 0.2 * n))
-					arrow(at + d * 40.0 * n, d, VOLLEY_LEN, colors, al * (1.0 - 0.2 * n), 8.0, lift.y)
+					bold_trail(at, d, minf(VOLLEY_LEN * 1.5, to_screen(run.origin).distance_to(at) + TRAIL_PAD), 22.0, colors, al * (1.0 - 0.2 * n))
+					arrow(at + d * 40.0 * n, d, minf(VOLLEY_LEN, to_screen(run.origin).distance_to(at + d * 40.0 * n) + TRAIL_PAD), colors, al * (1.0 - 0.2 * n), 8.0, lift.y)
 					impact(at - d * 20.0, at + lift - d * 20.0, 24.0, colors, al, 0.5, n)
 			elif ended(run) and since_end(run) < HIT_TICKS:
 				# The roll is over: three arrows fan out of the roll's end, fly and stand in a burst.
@@ -299,8 +301,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var u := ease_out(clampf(float(age) / FAN_FLY, 0.0, 1.0))
 				var root := to_screen(run.pos) - lift * 0.6
 				for n in 3:
-					var dir := d.rotated((n - 1) * FAN_SPREAD).normalized()
-					var head := root + dir * (FAN_NEAR + FAN_FAR * u)
+					var dir := d.rotated((n - 1) * minf(FAN_SPREAD, mark_w(run, FAN_SPREAD * (FAN_NEAR + FAN_FAR)) / (FAN_NEAR + FAN_FAR))).normalized()
+					var head := root + dir * (FAN_NEAR + minf(FAN_FAR, maxf(hit_far(run, FAN_FAR) - FAN_NEAR, 0.0)) * u)
 					bold_trail(head, dir, VOLLEY_LEN * 1.3 * u, 20.0, colors, al * fade)
 					arrow(head, dir, VOLLEY_LEN, colors, al * fade, 9.0, 0.0)
 					if u >= 1.0:
@@ -310,4 +312,4 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var spin := t * 0.5
 				var me := to_screen(run.pos)
 				var c := me - Vector2(0, 30)
-				moon_plane(c, Vector2.from_angle(spin), WHEEL_RADIUS, 0.28, Color(colors[0], 0.85), al, 30.0)
+				moon_plane(c, Vector2.from_angle(spin), mark_r(run, WHEEL_RADIUS), 0.28, Color(colors[0], 0.85), al, 30.0)

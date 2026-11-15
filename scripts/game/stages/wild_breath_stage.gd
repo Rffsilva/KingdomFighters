@@ -16,6 +16,9 @@ const HALF_ANGLE := 0.42
 const LOBES := 7
 const ROWS := 3
 const LOBE := 26.0
+## The least reach (px) and the share of the hit's far end a body's radius takes off.
+const MIN_REACH := 120.0
+const BODY_R := 20.0
 
 
 func after_ticks() -> int:
@@ -23,7 +26,8 @@ func after_ticks() -> int:
 
 
 func _reach(run: Dictionary) -> float:
-	return maxf(float(run.reach), 160.0)
+	# The breath rolls out to where the cone really hits (the far end less a body's radius).
+	return maxf(hit_far(run, float(run.reach)) - BODY_R, MIN_REACH)
 
 
 func _since(run: Dictionary) -> int:

@@ -149,7 +149,7 @@ func _claw_at(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> voi
 		hold = clampf(1.0 - float(tick() - int(run.hit_tick) - CLAW_HOLD) / 8.0, 0.0, 1.0)
 	var size := CLAW * size_of(run) * CLAW_BIG
 	for sgn in [-1.0, 1.0]:
-		var side_foot: Vector2 = foot + Vector2(0.0, sgn * CLAW_SIDE * (1.0 - 0.55 * shut))
+		var side_foot: Vector2 = foot + Vector2(0.0, sgn * minf(CLAW_SIDE, hit_half(run, CLAW_SIDE)) * (1.0 - 0.55 * shut))
 		drop_shadow(side_foot, CLAW_LIFT, size * 0.7, al * hold)
 		_claw(side_foot - Vector2(0, CLAW_LIFT), size, Vector2(0.25, -sgn).normalized(), open * (1.0 - shut), al * hold, run.colors)
 
@@ -360,8 +360,8 @@ func _swing_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 		var u := clampf(1.0 - left / 8.0, 0.0, 1.0)
 		var d := flat_dir(run)
 		var o := d.orthogonal()
-		var base := d * reach * 0.6
-		var tip := d * (reach * 0.6 + ARROW * ease_out(u))
+		var base := d * reach * 0.4
+		var tip := d * (reach * 0.4 + minf(ARROW, reach * 0.55) * ease_out(u))
 		floor_poly(feet, PackedVector2Array([base + o * 12.0, tip - d * 30.0 + o * 12.0, tip - d * 30.0 + o * 32.0, tip,
 			tip - d * 30.0 - o * 32.0, tip - d * 30.0 - o * 12.0, base - o * 12.0]), Color(run.colors[0], al), INK)
 

@@ -35,6 +35,9 @@ const AHEAD := {&"leap": 150.0, &"titan": 190.0, &"faith": 170.0, &"roots": 170.
 const DEFAULT_AHEAD := 90.0
 ## The shoved wall's turn, so a top and a side show.
 const SHOVE_ANGLE := 0.5
+## The falling object is at most this many times the hit's half width; a spot on a box hit is held this far (px) inside its far end.
+const OBJECT_PER_HALF := 3.0
+const SPOT_INSET := 30.0
 
 
 func after_ticks() -> int:
@@ -42,7 +45,7 @@ func after_ticks() -> int:
 
 
 func _spot(run: Dictionary) -> Vector2:
-	return sp_spot(run, minf(float(AHEAD.get(run.v, DEFAULT_AHEAD)) * sp_size(run), SPOT_MAX))
+	return hit_inset(run, sp_spot(run, minf(float(AHEAD.get(run.v, DEFAULT_AHEAD)) * sp_size(run), SPOT_MAX)), SPOT_INSET)
 
 
 ## Where the object comes down: the hit's centre, or a little ahead inside an area round the caster (so it
@@ -117,7 +120,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 	# The object is in the picture from the first frame (it starts FALL_START of the way down) and falls from there.
 	var fall := lerpf(FALL_START, 1.0, ease_in(startup_share(run))) if age < 0 else 1.0
 	var show := age < SP_LIFE
-	var s := OBJECT * sp_size(run) * 1.3
+	var s := minf(OBJECT * sp_size(run) * 1.3, hit_half(run, OBJECT) * OBJECT_PER_HALF)
 	if age < 0:
 		drop_shadow(spot, _fall_h(run) * (1.0 - fall) + 8.0, SHADOW * (0.4 + 0.6 * fall) * sp_size(run) * (1.6 if run.v == &"titan" else 1.0) * 1.8, al * 0.9)
 	if not show:

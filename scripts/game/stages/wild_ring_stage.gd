@@ -15,6 +15,8 @@ const CINDER_R := 9.0
 const EMBER_FLAME := 38.0
 const EMBER_HOLD := 0.7
 const SCYTHE := 100.0
+## The ring closes in from this much past the reach (share) while it gathers.
+const RING_GATHER := 0.1
 ## Axes orbiting, their size (px), height over the floor.
 const AXES := 4
 const AXE := 70.0
@@ -38,7 +40,7 @@ func _reach(run: Dictionary) -> float:
 		for p in run_projectiles(run):
 			return float(p.action.projectile.radius) if p.action.projectile != null else 120.0
 		return 120.0
-	return maxf(float(run.reach), 90.0)
+	return hit_radius(run, maxf(float(run.reach), 90.0))
 
 
 func _since(run: Dictionary) -> int:
@@ -59,7 +61,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	var m := mode(run)
 	var gather := ease_out(startup_share(run)) if since < 0 else 1.0
 	wash(feet, reach, Color(colors[0], 0.16 * al * gather))
-	floor_ring(feet, reach * (1.3 - 0.3 * gather), Color(colors[0], al * gather * (0.6 if since < 0 else 1.0)), EMBER_RING_W if m == &"cinders" else 3.0)
+	floor_ring(feet, reach * (1.0 + RING_GATHER * (1.0 - gather)), Color(colors[0], al * gather * (0.6 if since < 0 else 1.0)), EMBER_RING_W if m == &"cinders" else 3.0)
 	if since == 0:
 		light(feet, reach * 2.0, colors[0])
 	match m:
@@ -173,7 +175,7 @@ func _runes(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 	var fade := al * (1.0 - clampf(float(since - 14) / 14.0, 0.0, 1.0))
 	for k in RUNES:
 		var ang := TAU * k / RUNES
-		var foot := ground(feet, Vector2.from_angle(ang) * _reach(run) * (0.8 + 0.5 * u))
+		var foot := ground(feet, Vector2.from_angle(ang) * _reach(run) * (0.7 + 0.3 * u))
 		if in_front(foot, feet) != front:
 			continue
 		cast(foot, 9.0, RUNE * 1.3, fade)

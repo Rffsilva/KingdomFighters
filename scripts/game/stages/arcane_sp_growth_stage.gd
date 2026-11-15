@@ -24,6 +24,8 @@ const FADE_TICKS := 30
 const LEAF_RINGS := 3
 const LEAF_SIZE := 16.0
 const DRAW_CAP_SP := 90
+## The snare's thorns and vines stand on a ring this share of the hit's radius (the thorns have a width of their own).
+const SNARE_RING := 0.6
 
 
 func after_ticks() -> int:
@@ -49,7 +51,7 @@ func standing(run: Dictionary, al: float) -> void:
 	if kind == &"ice":
 		_ice(run, live_p, al, t)
 		return
-	var r := maxf(zone_radius(run, RADIUS_DEFAULT), MIN_R)
+	var r := hit_radius(run, maxf(zone_radius(run, RADIUS_DEFAULT), MIN_R))
 	var spot: Vector2
 	var age: int
 	var a: float
@@ -68,7 +70,7 @@ func standing(run: Dictionary, al: float) -> void:
 	var n := count(int(vk(run, "pieces", PIECES_DEFAULT)))
 	for k in n:
 		var ang := TAU * k / n + noise(k, 5) * 0.4
-		var rad := r * (0.9 if kind == &"snare" else (0.25 + 0.7 * noise(k, 11)))
+		var rad := r * (SNARE_RING if kind == &"snare" else (0.25 + 0.7 * noise(k, 11)))
 		var foot := ground(spot, Vector2.from_angle(ang) * rad)
 		var grow := clampf(float(age - k) / RISE_TICKS, 0.0, 1.0)
 		if kind == &"leaves":
@@ -82,7 +84,7 @@ func standing(run: Dictionary, al: float) -> void:
 			stand(spot + Vector2(0, dy), func():
 				for q in VINE_LOOPS:
 					var y := 6.0 + VINE_STEP * q * rise
-					solid_loop(spot - Vector2(0, y), r * 0.9, r * 0.9 * ArenaView.Y_SCALE * 0.6, sin(float(t) * 0.1 + q) * 0.1,
+					solid_loop(spot - Vector2(0, y), r * SNARE_RING, r * SNARE_RING * ArenaView.Y_SCALE * 0.6, sin(float(t) * 0.1 + q) * 0.1,
 						VINE_W * (1.0 - 0.2 * q), Color(run.colors[0] if q == 0 else run.colors[1], 1.0), a, part))
 
 
@@ -133,7 +135,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 		return
 	var p: ProjectileState = live_p[0]
 	var spot := to_screen(p.pos)
-	var r := zone_radius(run, RADIUS_DEFAULT)
+	var r := hit_radius(run, zone_radius(run, RADIUS_DEFAULT))
 	var t := tick() - int(run.start)
 	var a: float = al * clampf(life_left(p) * 10.0, 0.0, 1.0)
 	light_pool(spot, r * 0.5, run.colors[0], a)

@@ -16,20 +16,20 @@ const REST_TICKS := 16
 const REST_FADE := 8
 const SHOCK_TICKS := 18
 ## Hammer: head width and height, haft length, wind-up angle (radians).
-const HEAD_W := 190.0
+const HEAD_W := 150.0
 const HEAD_H := 100.0
 const HAFT := 210.0
 const HEAD_D := 60.0
 const HAFT_W := 32.0
 const GLOW_TICKS := 90
-const WIND_UP := 1.1
+const WIND_UP := 0.35
 ## Crater rays.
 const CRATER_RAYS := 10
 ## The crater's depth, the shock wave's height, the maul head's thickness, the palm's length (share of its size).
 const CRATER_DEPTH := 4.0
 const SHOCK_HEIGHT := 8.0
 const HEAD_DEPTH := 18.0
-const HAND_SCALE := 2.4
+const HAND_SCALE := 1.5
 ## The floor y under the falling piece (set before it is drawn).
 var _ground_y := 0.0
 ## Palm: its size (share of the projectile's radius).
@@ -86,12 +86,12 @@ func floor_layer(run: Dictionary, al: float) -> void:
 		return
 	var u := clampf(float(age) / SHOCK_TICKS, 0.0, 1.0)
 	if u < 1.0:
-		floor_wave(c, r * (0.6 + 0.8 * ease_out(u)), 9.0, SHOCK_HEIGHT, Color(colors[0], 1.0), al * (1.0 - u))
-		floor_wave(c, r * (0.3 + 1.2 * ease_out(u)), 5.0, SHOCK_HEIGHT * 0.6, Color(colors[1], 1.0), al * (1.0 - u))
-		wash(c, r * 1.2, Color(colors[0], 0.3 * al * (1.0 - u)))
+		floor_wave(c, r * (0.5 + 0.5 * ease_out(u)), 9.0, SHOCK_HEIGHT, Color(colors[0], 1.0), al * (1.0 - u))
+		floor_wave(c, r * (0.3 + 0.7 * ease_out(u)), 5.0, SHOCK_HEIGHT * 0.6, Color(colors[1], 1.0), al * (1.0 - u))
+		wash(c, r, Color(colors[0], 0.3 * al * (1.0 - u)))
 	var glow := clampf(1.0 - float(age) / GLOW_TICKS, 0.0, 1.0)
 	floor_oval(c, r * 0.9, colors, al * glow * 0.8)
-	light_pool(c, r * 1.2, colors[0], al * glow)
+	light_pool(c, r, colors[0], al * glow)
 	if _form(run) == &"hammer":
 		_crater(c, r, colors, al)
 	else:
@@ -134,7 +134,7 @@ func _descend(run: Dictionary, al: float) -> void:
 		_ground_y = c.y
 		_hammer(head, swing, colors, a)
 		if age == 0:
-			light(c, r * 2.5, colors[0])
+			light(c, r * 0.5, colors[0])
 	else:
 		var lift := SKY_HEIGHT * (1.0 - fall)
 		var squash := lerpf(1.0, ArenaView.Y_SCALE, fall)

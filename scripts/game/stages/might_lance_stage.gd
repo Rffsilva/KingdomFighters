@@ -23,6 +23,11 @@ const LIFT := 90.0
 const HURL_H := 120.0
 const HURL_LEN := 260.0
 const DROPS := 9
+## The lift's turn (radians) at most, and its sideways reach at most this many times the hit's half width.
+const LIFT_TURN := 0.9
+## The prey the pike runs through is held this far (px) inside the hit's far end: the head reaches past it.
+const PIKE_INSET := 70.0
+const LIFT_PER_HALF := 1.2
 
 
 func after_ticks() -> int:
@@ -139,7 +144,7 @@ func _pike(run: Dictionary, feet: Vector2, al: float) -> void:
 	var a: ActionData = run.action
 	var hands := feet - Vector2(0, ArenaView.RIG.shoulder_height)
 	var st := style()
-	var prey := prey_feet(run, 200.0)
+	var prey := hit_inset(run, prey_feet(run, 200.0), PIKE_INSET)
 	var chest := prey - Vector2(0, ArenaView.RIG.hip_height + 10.0)
 	var d := (chest - hands).normalized()
 	if p == 0:
@@ -153,7 +158,10 @@ func _pike(run: Dictionary, feet: Vector2, al: float) -> void:
 		return
 	if p == 1:
 		var u := ease_out(startup_share(run)) if int(run.at) < a.startup else 1.0
-		var top := hands + (chest - hands).rotated(-0.9 * u * signf(d.x if absf(d.x) > 0.05 else 1.0)) \
+		# The lift turns the pike up and aside, but never further sideways than the hit is wide.
+		var span := maxf((chest - hands).length(), 1.0)
+		var turn := minf(LIFT_TURN, asin(clampf(hit_half(run, span) * LIFT_PER_HALF / span, 0.0, 1.0)))
+		var top := hands + (chest - hands).rotated(-turn * u * signf(d.x if absf(d.x) > 0.05 else 1.0)) \
 			- Vector2(0, LIFT * u)
 		_shaft(hands, top + (top - hands).normalized() * 50.0, run, al)
 		shadow(prey, 30.0, al)

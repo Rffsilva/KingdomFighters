@@ -94,7 +94,7 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 				javelin(foot, (d + Vector2(0, 0.9)).normalized(), BOLT_LENGTH * 0.8, colors, al)
 		&"gale":
 			for k in count(8):
-				var at := scatter(end, 70.0, run, k)
+				var at := scatter(end, mark_r(run, 70.0), run, k)
 				var u := float(since_end(run)) / AFTER_TICKS
 				_leaf(at - Vector2(0, 30.0 * (1.0 - u) * noise(k, 3)), noise(k, 9) * TAU + u * 3.0, colors, al)
 
@@ -125,7 +125,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 	if kind(run) == &"ballista" and land_tick(run) >= 0 and v.sim.tick >= land_tick(run) and not ended(run):
 		var pin := prey_feet(run)
 		floor_pit(pin, 20.0, 20.0 * ArenaView.Y_SCALE, 4.0, Color(style().ink, 1.0), al)
-		impact(pin - Vector2(0, 26.0), pin, FLASH_R, colors, al, clampf(float(v.sim.tick - land_tick(run)) / 30.0, 0.0, 1.0), 4)
+		impact(pin - Vector2(0, 26.0), pin, mark_r(run, FLASH_R), colors, al, clampf(float(v.sim.tick - land_tick(run)) / 30.0, 0.0, 1.0), 4)
 		javelin(pin, (_dir(run) + Vector2(0, 0.9)).normalized(), BOLT_LENGTH * 0.8, colors, al)
 	# The shot and its wake.
 	var fl := flight(run)
@@ -135,22 +135,23 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var from: Vector2 = (fl.from as Vector2) - _lift()
 		var d := _dir(run)
 		drop_shadow(head + _lift(), _lift().y, 20.0, al)
+		var reach := tail_len(fl, INF)
 		match kind(run):
 			&"eye":
-				bold_trail(head, d, 300.0, 30.0, colors, al)
+				bold_trail(head, d, minf(300.0, reach), 30.0, colors, al)
 				bolt(from, head, Color(colors[0], al), 10.0, v.sim.tick)
 				bolt(from, head, Color(lit_tone(Color(colors[1], 1.0)), al), 4.0, v.sim.tick + 7)
-				arrow(head, d, SHOT_LENGTH, colors, al, ARROW_W, _lift().y)
+				arrow(head, d, minf(SHOT_LENGTH, reach), colors, al, ARROW_W, _lift().y)
 			&"bullseye":
 				band_line(from, head, Color(colors[1], al), 14.0, 4.0, 0.7)
-				bold_trail(head, d, 320.0, 34.0, colors, al)
-				arrow(head, d, SHOT_LENGTH * 1.2, colors, al, ARROW_W + 2.0, _lift().y)
+				bold_trail(head, d, minf(320.0, reach), 34.0, colors, al)
+				arrow(head, d, minf(SHOT_LENGTH * 1.2, reach), colors, al, ARROW_W + 2.0, _lift().y)
 				solid_loop(head - d * HALO_RX * 2.0, HALO_RX, HALO_RY, 0.0, 8.0, Color(colors[0], 1.0), al)
 			&"ballista":
-				bold_trail(head - d * BOLT_LENGTH * 0.7, d, 380.0, 44.0, colors, al)
-				javelin(head, d, BOLT_LENGTH, colors, al, _lift().y)
+				bold_trail(head - d * minf(BOLT_LENGTH * 0.7, reach), d, minf(380.0, reach), 44.0, colors, al)
+				javelin(head, d, minf(BOLT_LENGTH, reach), colors, al, _lift().y)
 			&"gale":
-				var span := minf(head.distance_to(from), GALE_HELIX_LEN)
+				var span := minf(minf(head.distance_to(from), GALE_HELIX_LEN), reach)
 				var side := d.orthogonal()
 				for strand in 2:
 					var pts := PackedVector2Array()
@@ -160,10 +161,10 @@ func draw_air(run: Dictionary, al: float) -> void:
 						var amp := GALE_AMP * (0.25 + 0.75 * u)
 						pts.append(head - d * span * u + side * sin(phase + u * GALE_TURNS * TAU) * amp * ArenaView.Y_SCALE * 1.4)
 					band_polyline(pts, Color(style().bone if strand == 0 else colors[1], 0.95 * al), GALE_RIBBON, 3.0, 0.7)
-				bold_trail(head, d, 260.0, 30.0, colors, al)
-				arrow(head, d, SHOT_LENGTH, colors, al, ARROW_W, _lift().y)
+				bold_trail(head, d, minf(260.0, reach), 30.0, colors, al)
+				arrow(head, d, minf(SHOT_LENGTH, reach), colors, al, ARROW_W, _lift().y)
 				for k in 3:
-					var c := head - d * (GALE_SPACING * (k + 1.0))
+					var c := head - d * minf(GALE_SPACING * (k + 1.0), reach)
 					solid_loop(c, GALE_RING * 0.3, GALE_RING * (0.9 - 0.15 * k), 0.0, 8.0, Color(colors[0], 1.0), al * (1.0 - 0.25 * k))
 	# The gale's vortex: whirling rings and leaves stand round the prey after the hit.
 	if kind(run) == &"gale" and int(run.hit_tick) >= 0:
@@ -173,9 +174,9 @@ func draw_air(run: Dictionary, al: float) -> void:
 			var pf := prey_feet(run)
 			for k in 4:
 				var h := 20.0 + 34.0 * k
-				var rr := (34.0 + 14.0 * k) * (0.6 + 0.4 * ease_out(clampf(float(age) / 8.0, 0.0, 1.0)))
+				var rr := minf(34.0 + 14.0 * k, mark_r(run, 34.0 + 14.0 * k)) * (0.6 + 0.4 * ease_out(clampf(float(age) / 8.0, 0.0, 1.0)))
 				solid_loop(pf - Vector2(0, h), rr, rr * ArenaView.Y_SCALE, 0.0, 9.0, Color(style().bone if k % 2 == 0 else colors[1], 1.0), al * fade * 0.95)
-			impact(chest(pf), pf, FLASH_R * 1.5, colors, al, clampf(float(age) / 24.0, 0.0, 1.0), 7)
+			impact(chest(pf), pf, mark_r(run, FLASH_R * 1.5), colors, al, clampf(float(age) / 24.0, 0.0, 1.0), 7)
 
 
 ## The great eye over the hunter's head: opens through the startup, burns while the shot flies, then closes
@@ -191,9 +192,9 @@ func _eye(run: Dictionary, al: float) -> void:
 	var w := EYE_WIDTH * scale_of(run)
 	var feet := to_screen(run.pos)
 	# A scope ring round the hunter and a bold reticle laid on the floor under the prey: nothing floats over the heads.
-	light_pool(feet, w, Color(colors[0], 1.0), al * open)
-	solid_ring(feet, w * 0.8, 7.0, Color(colors[0], 1.0), al * open)
-	reticle(prey_feet(run), w * 1.1, 8.0, colors, al * open)
+	light_pool(feet, mark_r(run, w), Color(colors[0], 1.0), al * open)
+	solid_ring(feet, mark_r(run, w * 0.8), 7.0, Color(colors[0], 1.0), al * open)
+	reticle(prey_feet(run), mark_r(run, w * 1.1), 8.0, colors, al * open)
 
 
 ## The ballista standing on the floor before the hunter: a trestle, the bow arms across the line, the string
@@ -219,7 +220,7 @@ func _ballista(run: Dictionary, foot: Vector2, al: float) -> void:
 	rod(top - d * 80.0, top + d * 60.0, wood, 15.0)
 	# Bow arms bent back, the string drawn.
 	var pull := (0.0 if fired else draw_u) * 34.0
-	var arm := BALLISTA_SPAN * 0.5
+	var arm := minf(BALLISTA_SPAN * 0.5, mark_r(run, BALLISTA_SPAN * 0.5))
 	for s in [-1.0, 1.0]:
 		var tip := top + d * 18.0 + side * arm * float(s) - d * (10.0 + pull * 0.3)
 		rod(top + d * 24.0, tip, Color(style().wood_light.darkened(0.2), bal), 12.0)
@@ -239,9 +240,9 @@ func _floor(run: Dictionary, al: float) -> void:
 		&"bullseye":
 			var prey := prey_feet(run)
 			var target_al := al * (p if not ended(run) else 1.0)
-			reticle(prey, BULLSEYE * 1.25, 8.0, colors, target_al)
+			reticle(prey, mark_r(run, BULLSEYE * 1.25), 8.0, colors, target_al)
 			for n in 3:
-				solid_ring(prey, BULLSEYE * (1.0 - 0.3 * n) * (1.0 + 0.5 * (1.0 - p)), RING_W, Color(colors[n % 2], 1.0), target_al)
+				solid_ring(prey, mark_r(run, BULLSEYE) * (1.0 - 0.3 * n) * (1.0 + 0.5 * (1.0 - p)), RING_W, Color(colors[n % 2], 1.0), target_al)
 			# The sight line on the floor across the arena; it scars the floor after the shot.
 			var sight := me + d * SIGHT_LENGTH * (p if not ended(run) else 1.0)
 			if ended(run):

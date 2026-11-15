@@ -21,6 +21,11 @@ const WREATH := 5
 const PATH_WIDTH := 30.0
 ## The path is drawn at least this long behind the caster; the incense smoke puffs along it; the wing streak's width.
 const MIN_PATH := 150.0
+## The path's far end is this much short of the hit's (the target's body); the shortest it is made.
+const BODY_INSET := 20.0
+const MIN_REACH := 40.0
+## Wings and the censer stay within the hit's half width plus this (px).
+const SIDE_MARGIN := 24.0
 const SMOKE_PUFFS := 9
 const EMBER_POOL := 22.0
 const EMBER_R := 7.0
@@ -70,12 +75,18 @@ func _alive(run: Dictionary) -> float:
 
 
 ## Screen point `u` (0..1) of the way along the path from where the dash began to where the caster is.
+func _side(run: Dictionary, base: float) -> float:
+	return minf(base, maxf(hit_half(run, base) - 20.0, MIN_REACH) + SIDE_MARGIN)
+
+
 func _along(run: Dictionary, u: float) -> Vector2:
 	var a := to_screen(run.origin)
 	var b := feet_of(run)
-	if a.distance_to(b) < MIN_PATH:
-		var back := (a - b).normalized() if a.distance_to(b) > 1.0 else -screen_dir(int(run.facing))
-		a = b + back * MIN_PATH
+	# A path shorter than MIN_PATH runs on ahead (never behind), but only as far as the blow reaches.
+	var need := minf(MIN_PATH, maxf(hit_far(run, MIN_PATH) - BODY_INSET, MIN_REACH))
+	if a.distance_to(b) < need:
+		var fwd := (b - a).normalized() if a.distance_to(b) > 1.0 else screen_dir(int(run.facing))
+		b = a + fwd * need
 	var p := a.lerp(b, u)
 	if _form(run) == &"incense":
 		# A loop of prayer: the path bows out sideways and back.
@@ -138,8 +149,8 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 				var side := Vector2(-1.0 if screen_dir(int(run.facing)).x >= 0.0 else 1.0, 0.0)
 				var pivot := feet - Vector2(0, CHAIN_PIVOT)
 				var swing := sin(float(tick() - int(run.start)) * SWING_RATE)
-				var swinger := pivot + side * (CENSER_OUT + swing * CENSER_SWING) + Vector2(0, CHAIN_DROP - absf(swing) * 6.0)
-				stand(feet + side * CENSER_OUT, func():
+				var swinger := pivot + side * (minf(CENSER_OUT, _side(run, CENSER_OUT) - CENSER_SWING) + swing * CENSER_SWING) + Vector2(0, CHAIN_DROP - absf(swing) * 6.0)
+				stand(feet + side * minf(CENSER_OUT, _side(run, CENSER_OUT) - CENSER_SWING), func():
 					chain(pivot + side * 6.0, swinger - Vector2(0, CENSER * 0.5), colors, a, CHAIN_LINKS, CHAIN_LINK)
 					solid_lathe(swinger, [Vector2(CENSER * 0.3, 0.0), Vector2(CENSER * 0.6, CENSER * 0.4), Vector2(CENSER * 0.75, CENSER * 0.95)],
 						Color(colors[0], 1.0), a, Vector2.ZERO, 0.0, true, false)
@@ -192,7 +203,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	match form:
 		&"wings":
 			for side in [-1.0, 1.0]:
-				wing(c - Vector2(0, 52.0), side, WING_SPAN, open, 0.15 * sin(tick() * 0.5), colors, a, 6, screen_dir(int(run.facing)))
+				wing(c - Vector2(0, 52.0), side, _side(run, WING_SPAN), open, 0.15 * sin(tick() * 0.5), colors, a, 6, screen_dir(int(run.facing)))
 			# Wing feathers streak out BEHIND the caster along the path, fanned in pairs, body left clear.
 			for k in FEATHER_FAN:
 				var u := 1.0 - FAN_STEP * (k + 1) * open

@@ -43,6 +43,16 @@ func _kind(run: Dictionary) -> StringName:
 	return m if m != &"" else &"orb"
 
 
+## The burst's size: its ring never spreads past the hit's radius plus a little.
+func _burst_size(run: Dictionary) -> float:
+	return minf(float(run.get("last_size", 20.0)) * BURST_SHARE, (hit_radius(run, 40.0) + SP_BURST_PAD) / SP_BURST_RING)
+
+
+## The largest the emblem may be drawn where it struck: it stays within the hit's radius.
+func _fit_size(run: Dictionary) -> float:
+	return (hit_radius(run, 40.0) + SP_SHOT_FIT) / SP_EMBLEM_EXTENT
+
+
 func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
 	gather_ring(run, feet, al)
 
@@ -56,13 +66,13 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		drop_shadow(s.foot, SP_SHOT_LIFT, s.size * SHADOW_SHARE * 1.4, al * 0.9)
 	var hit := impact(run, HOLD_TICKS + FADE_TICKS)
 	if not hit.is_empty():
-		var size: float = float(run.get("last_size", 20.0)) * BURST_SHARE
+		var size := _burst_size(run)
 		burst(_kind(run), hit.foot, int(hit.age), run.colors, size, al, &"ring")
 		var hold := 1.0 - clampf(float(int(hit.age) - HOLD_TICKS) / FADE_TICKS, 0.0, 1.0)
 		if hold > 0.01 and _kind(run) == &"inkblot":
-			_splat(run, hit.foot, float(run.get("last_size", 20.0)) * HIT_SHARE * SPLAT_SIZE, al * hold)
+			_splat(run, hit.foot, minf(float(run.get("last_size", 20.0)) * HIT_SHARE, _fit_size(run)) * SPLAT_SIZE, al * hold)
 		elif hold > 0.01:
-			var sz: float = float(run.get("last_size", 20.0)) * HIT_SHARE
+			var sz := minf(float(run.get("last_size", 20.0)) * HIT_SHARE, _fit_size(run))
 			floor_ring(hit.foot, sz * 0.9, Color(run.colors[0], 0.9 * al * hold), 4.0)
 			drop_shadow(hit.foot, HIT_LIFT, sz * 1.2, al * hold)
 
@@ -72,18 +82,19 @@ func draw_air(run: Dictionary, al: float) -> void:
 	for s in shots(run):
 		var c: Vector2 = s.foot - Vector2(0, SP_SHOT_LIFT)
 		var turn := tick() * SPIN + float(run.seed)
-		echoes(kind, c, s.dir, s.size * BOLT_BOOST, run.colors, al, turn, count(ECHOES), ECHO_GAP)
-		emblem(kind, c, s.size * BOLT_BOOST, run.colors, al, s.dir, turn, false)
+		var sz := minf(s.size * BOLT_BOOST, float(s.fit))
+		echoes(kind, c, s.dir, sz, run.colors, al, turn, count(ECHOES), ECHO_GAP, float(s.tail))
+		emblem(kind, c, sz, run.colors, al, s.dir, turn, false)
 	var hit := impact(run, HOLD_TICKS + FADE_TICKS)
 	if not hit.is_empty():
-		var size: float = float(run.get("last_size", 20.0)) * BURST_SHARE
+		var size := _burst_size(run)
 		var hold := 1.0 - clampf(float(int(hit.age) - HOLD_TICKS) / FADE_TICKS, 0.0, 1.0)
 		var settle := ease_out(minf(float(hit.age) / 4.0, 1.0))
 		if kind == &"inkblot":
 			solid_ball(hit.foot - Vector2(0, float(run.get("last_size", 20.0)) * SPLAT_DOME), float(run.get("last_size", 20.0)) * SPLAT_DOME,
 				(run.colors[0] as Color).darkened(SPLAT_DARKEN), al * hold)
 			return
-		emblem(kind, hit.foot - Vector2(0, HIT_LIFT), float(run.get("last_size", 20.0)) * HIT_SHARE * (1.15 - 0.15 * settle), run.colors, al * hold, run.get("last_dir", Vector2.RIGHT), tick() * SPIN, false)
+		emblem(kind, hit.foot - Vector2(0, HIT_LIFT), minf(float(run.get("last_size", 20.0)) * HIT_SHARE, _fit_size(run)) * (1.15 - 0.15 * settle), run.colors, al * hold, run.get("last_dir", Vector2.RIGHT), tick() * SPIN, false)
 		burst(kind, hit.foot, int(hit.age), run.colors, size, al, &"pieces", BURST_PIECES)
 
 

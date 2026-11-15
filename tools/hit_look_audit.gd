@@ -409,6 +409,15 @@ func _hit_spans(sim: CombatSim, f: FighterState) -> Array[Vector2]:
 			for c in sim.hitbox_corners(f):
 				lo = minf(lo, c.x / u)
 				hi = maxf(hi, c.x / u)
+			# The cone a Combo attack also covers widens the far end of the box.
+			var cone := sim.cone_percent_of(f.action)
+			if cone > 0:
+				var corners := sim.hitbox_corners(f)
+				var tip := (Vector2(corners[1]) + Vector2(corners[2])) * 0.5 / u
+				var along := tip - Vector2(f.pos) / u
+				var side := along.orthogonal() * cone / 100.0
+				lo = minf(lo, minf(tip.x + side.x, tip.x - side.x))
+				hi = maxf(hi, maxf(tip.x + side.x, tip.x - side.x))
 			out.append(Vector2(lo, hi))
 	for p in sim.projectiles:
 		if p.owner != 0:

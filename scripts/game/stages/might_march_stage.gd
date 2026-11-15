@@ -30,6 +30,9 @@ const SHIELD_GAP := 44.0
 const CROSS := 56.0
 ## A cross stands this far to the near side of the step, so it never covers the health bars.
 const CROSS_SIDE := 100.0
+## The branded crosses and the shield phalanx stay within the hit's width: their offset and size at most these shares of its half width.
+const SIDE_PER_HALF := 0.9
+const CROSS_PER_HALF := 1.4
 const FOOT := 100.0
 ## Stomp slabs and ticks a stomp rings out.
 const STOMP_SLABS := 8
@@ -186,7 +189,7 @@ func _shields(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 	var st := style()
 	var colors: Array = run.colors
 	for k in SHIELDS:
-		var off := (k - (SHIELDS - 1) * 0.5) * SHIELD_GAP
+		var off := (k - (SHIELDS - 1) * 0.5) * minf(SHIELD_GAP, hit_half(run, SHIELD_GAP) * SIDE_PER_HALF)
 		var foot := ground(feet, dir * SHIELD_AHEAD * (0.6 + 0.4 * grow) + side * off)
 		if behind(foot, feet) != back:
 			continue
@@ -210,16 +213,16 @@ func _crosses(run: Dictionary, al: float) -> void:
 	var planted: Array = run.planted
 	var colors: Array = run.colors
 	for k in planted.size():
-		var c := ground(to_screen(planted[k]), flat_dir(run).orthogonal() * CROSS_SIDE)
+		var c := ground(to_screen(planted[k]), flat_dir(run).orthogonal() * minf(CROSS_SIDE, hit_half(run, CROSS_SIDE) * SIDE_PER_HALF))
 		var age := run_tick(run) - (int(run.action.startup) + k * maxi(run.action.rehit_interval, 1)) if not ended(run) else 99
 		var flare := clampf(1.0 - float(age) / 8.0, 0.0, 1.0)
-		var s := CROSS * (1.0 + 0.4 * flare)
+		var s := minf(CROSS, hit_half(run, CROSS) * CROSS_PER_HALF) * (1.0 + 0.4 * flare)
 		var t := s * 0.28
 		# A tall cross standing in the floor: an upright post and a crossbar, lit, with a cast shadow and a glow.
 		var gold: Color = colors[0].lerp(colors[1], flare)
 		var ca := minf(1.0, (0.8 + 0.2 * flare) * al)
 		var h := s * 1.8
-		wash(c, s * 2.2, Color(colors[1], 0.3 * ca))
+		wash(c, s * 1.2, Color(colors[1], 0.3 * ca))
 		cast(c, t, h, ca)
 		solid_pillar(c, h, t * 2.0, gold, ca)
 		var bar_y := c - Vector2(0, h * 0.7)

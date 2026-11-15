@@ -105,6 +105,23 @@ func prey_feet(run: Dictionary, fallback_px: float) -> Vector2:
 	return hit_spot(run, run.pos + Vector2i(flat_dir(run) * fallback_px * CombatSim.UNITS_PER_PX))
 
 
+## A screen spot pulled back from the far end of a BOX hit by `inset` px (the half size of the picture drawn
+## there), so a picture centred on a prey at the hit's edge still ends inside the hit.
+func hit_inset(run: Dictionary, p: Vector2, inset: float) -> Vector2:
+	var shape := hit(run)
+	if int(shape.kind) != HitShape.Kind.BOX:
+		return p
+	var feet := to_screen(run.pos)
+	var rel := p - feet
+	var flat := Vector2(rel.x, rel.y / ArenaView.Y_SCALE)
+	var dir := hit_dir(run)
+	var limit := maxf(float(shape.far) - inset, float(shape.radius) * 0.5)
+	var over := flat.dot(dir) - limit
+	if over > 0.0:
+		flat -= dir * over
+	return feet + Vector2(flat.x, flat.y * ArenaView.Y_SCALE)
+
+
 ## Locks the nearest prey within `px` on the run (target and target_pos), else a spot `px` * 0.5 ahead.
 func lock_prey(run: Dictionary, sim: CombatSim, i: int, f: FighterState, px: float) -> void:
 	run.target = prey(sim, i, f, px)

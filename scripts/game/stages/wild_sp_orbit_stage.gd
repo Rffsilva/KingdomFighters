@@ -31,7 +31,7 @@ func _spec(run: Dictionary) -> Dictionary:
 
 
 func _reach(run: Dictionary) -> float:
-	return maxf(float(run.reach), MIN_REACH)
+	return hit_radius(run, maxf(float(run.reach), MIN_REACH))
 
 
 func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:

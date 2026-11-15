@@ -23,6 +23,16 @@ const BERSERK_BEHIND := 70.0
 const BERSERK_SKULL := 0.8
 const LEAD_LIFT := 62.0
 const EMBLEM := 150.0
+## The emblem is at most this many times the hit's half width wide, and the trail behind the caster at most this long (px).
+const EMBLEM_PER_HALF := 2.4
+const TRAIL_MAX := 50.0
+## The glory wall stands this share of the hit's reach ahead and its bricks fly this share further.
+const WALL_AT_SHARE := 0.3
+const WALL_FLY_SHARE := 0.55
+## The herd's lanes: this share of the hit's half width.
+const LANE_SHARE := 0.7
+## The herd's stagger between lanes is only this share of HERD_LAG, so no beast runs far behind the caster.
+const HERD_LAG_SHARE := 0.25
 ## The bull head's size against the emblem.
 const BULL_SCALE := 0.8
 ## The war paint: streaks, their spacing and length.
@@ -81,7 +91,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 		if run.v == &"feral":
 			_scored_path(run, origin, feet, al)
 	if int(run.at) < a.startup and part(run) == 0:
-		ring(feet, 50.0 * (1.4 - 0.4 * startup_share(run)), colors, al * startup_share(run), 3.0)
+		ring(feet, minf(50.0 * (1.4 - 0.4 * startup_share(run)), TRAIL_MAX), colors, al * startup_share(run), 3.0)
 	match run.v:
 		&"herd":
 			_herd(run, feet, al, true)
@@ -146,11 +156,11 @@ func _lead(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
 	var out := 1.0 if at < a.startup + a.active else clampf(1.0 - float(at - a.startup - a.active) / 8.0, 0.0, 1.0)
 	var foot := ground(feet, flat_dir(run) * LEAD)
 	var c := foot - Vector2(0, LEAD_LIFT)
-	var size := EMBLEM * size_of(run) * (0.5 + 0.5 * grow)
+	var size := minf(EMBLEM * size_of(run), hit_half(run, EMBLEM) * EMBLEM_PER_HALF) * (0.5 + 0.5 * grow)
 	drop_shadow(foot, LEAD_LIFT, size * 0.35, al * out)
 	if run.v == &"berserk":
-		# A small horned skull standing on the floor behind the caster, with its shadow: not over the bodies.
-		var bfoot := ground(feet, -flat_dir(run) * BERSERK_BEHIND)
+		# A small horned skull standing on the floor ahead of the caster, inside the hit, with its shadow.
+		var bfoot := foot
 		var bsz := size * BERSERK_SKULL
 		cast(bfoot, bsz * 0.25, bsz * 0.6, al * out)
 		skull(bfoot - Vector2(0, bsz * 0.45), bsz, al * out, true, bfoot)
@@ -183,7 +193,7 @@ func _streaks(run: Dictionary, feet: Vector2, al: float) -> void:
 	var dir := (feet - origin).normalized()
 	var side := dir.orthogonal()
 	var lift := Vector2(0, ArenaView.RIG.hip_height + 10.0)
-	var tail := maxf(0.0, origin.distance_to(feet) - 140.0)
+	var tail := maxf(0.0, origin.distance_to(feet) - TRAIL_MAX)
 	for k in STREAKS:
 		var o := side * (k - 1) * STREAK_GAP
 		var b := feet - lift + o - dir * 18.0
@@ -220,7 +230,8 @@ func _wall(run: Dictionary, al: float) -> void:
 	var feet := to_screen(run.pos)
 	var dir := flat_dir(run)
 	var side := dir.orthogonal()
-	var foot0 := ground(feet, dir * 70.0)
+	var reach := hit_far(run, 140.0)
+	var foot0 := ground(feet, dir * reach * WALL_AT_SHARE)
 	var rise := ease_out(clampf(float(since + 12) / 10.0, 0.0, 1.0))
 	var burst := clampf(float(since) / WALL_TICKS, 0.0, 1.0)
 	var st := style()
@@ -233,7 +244,7 @@ func _wall(run: Dictionary, al: float) -> void:
 			var h := (row + 0.5) * BRICK * 0.62 * rise
 			# Bursting: each brick flies on, tumbling, and falls to the floor.
 			var fly := burst * (0.8 + 0.4 * noise(k, 9))
-			foot = ground(foot, (dir * (140.0 + 60.0 * noise(k, 5)) + side * (noise(k, 7) - 0.5) * 120.0) * fly)
+			foot = ground(foot, (dir * reach * WALL_FLY_SHARE * (0.7 + 0.3 * noise(k, 5)) + side * (noise(k, 7) - 0.5) * minf(120.0, hit_half(run, 60.0) * 1.6)) * fly)
 			h = h * (1.0 - fly) + 50.0 * sin(PI * minf(fly, 1.0)) * (1.0 - fly * 0.5)
 			var c := foot - Vector2(0, h)
 			var turn := fly * (noise(k, 3) - 0.5) * 6.0
@@ -259,9 +270,9 @@ func _herd(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 	var side := dir.orthogonal()
 	var sdir := ahead(run)
 	for k in HERD:
-		var lane := (float(k) - float(HERD - 1) * 0.5) * HERD_LANE
-		var lag := -float(k) * HERD_LAG + 20.0 * noise(k, 3)
-		var foot := ground(feet, side * lane + dir * (lerpf(-HERD_FROM, HERD_SPAN, u) + lag))
+		var lane := (float(k) - float(HERD - 1) * 0.5) * minf(HERD_LANE, hit_half(run, HERD_LANE) * LANE_SHARE)
+		var lag := -float(k) * HERD_LAG * HERD_LAG_SHARE + 20.0 * noise(k, 3)
+		var foot := ground(feet, side * lane + dir * (lerpf(-TRAIL_MAX, hit_far(run, HERD_SPAN), u) + lag))
 		if behind(foot, feet) != back:
 			continue
 		var bob := absf(sin(float(at) * 0.5 + k)) * 8.0
@@ -282,7 +293,7 @@ func _herd_prints(run: Dictionary, origin: Vector2, feet: Vector2, al: float) ->
 	var span := feet.distance_to(origin)
 	var n := int(span / 30.0)
 	for k in HERD:
-		var lane := (float(k % 2) * 2.0 - 1.0) * LANE * (1.0 + float(k / 2) * 0.9)
+		var lane := (float(k % 2) * 2.0 - 1.0) * minf(LANE, hit_half(run, LANE) * LANE_SHARE) * (1.0 + float(k / 2) * 0.9)
 		for m in n:
 			var p := ground(origin.lerp(feet, (m + 0.5) / maxf(n, 1)), side * (lane + (8.0 if m % 2 == 0 else -8.0)))
 			floor_pit(p, 5.0, 5.0 * ArenaView.Y_SCALE, 2.0, style().ink, 0.7 * al)

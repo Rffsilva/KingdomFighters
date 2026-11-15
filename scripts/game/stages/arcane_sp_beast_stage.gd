@@ -26,6 +26,9 @@ const BOB := 3.0
 const SHADOW_SHARE := 1.1
 const FLIERS := [&"owl", &"raven", &"phoenix"]
 const SPAWN_FADE := 6
+## The familiar and its aura stay within the hit's radius plus this (px); the emblem rising at the caster is at most EMBLEM_MAX.
+const FAMILIAR_MARGIN := 10.0
+const EMBLEM_MAX := 24.0
 
 
 func after_ticks() -> int:
@@ -50,7 +53,7 @@ func _kinds(run: Dictionary) -> Array:
 
 func draw_air(run: Dictionary, al: float) -> void:
 	var kinds := _kinds(run)
-	var size: float = EMBLEM * float(vk(run, "size", 1.0))
+	var size: float = minf(EMBLEM * float(vk(run, "size", 1.0)), EMBLEM_MAX)
 	var feet := to_screen(run.pos)
 	var since := run_tick(run) - (run.action as ActionData).startup
 	var live_p := live(run)
@@ -80,7 +83,7 @@ func _familiar(run: Dictionary, p: ProjectileState, kind: StringName, foot: Vect
 	var born := float(clampi(tick() - int(run.start) - int((run.action as ActionData).startup) - RISE_TICKS, 0, SPAWN_FADE)) / SPAWN_FADE
 	if born <= 0.0:
 		return
-	var size: float = FAMILIAR * minf(float(vk(run, "size", 1.0)), FAMILIAR_MAX_SIZE)
+	var size: float = minf(FAMILIAR * minf(float(vk(run, "size", 1.0)), FAMILIAR_MAX_SIZE), hit_radius(run, FAMILIAR) + FAMILIAR_MARGIN)
 	var bob := sin(float(tick()) * 0.2 + k) * BOB
 	var lift := bob
 	if kind in FLIERS:
@@ -97,12 +100,13 @@ func _familiar(run: Dictionary, p: ProjectileState, kind: StringName, foot: Vect
 func _aura(run: Dictionary, foot: Vector2, k: int, al: float) -> void:
 	var kind := StringName(vk(run, "aura", &"none"))
 	var t := tick() - int(run.start)
-	light_pool(foot, AURA_R, run.colors[0], al)
+	var aura_r := minf(AURA_R, hit_radius(run, AURA_R) + FAMILIAR_MARGIN)
+	light_pool(foot, aura_r, run.colors[0], al)
 	if kind == &"none":
 		return
 	for n in count(AURA_PIECES):
 		var ang := TAU * n / AURA_PIECES + t * 0.08 + k
-		var at := ground(foot, Vector2.from_angle(ang) * AURA_R) - Vector2(0, AURA_LIFT + 6.0 * sin(t * 0.2 + n))
+		var at := ground(foot, Vector2.from_angle(ang) * aura_r) - Vector2(0, AURA_LIFT + 6.0 * sin(t * 0.2 + n))
 		match kind:
 			&"ember":
 				sp_motif(&"mote", at, AURA_PIECE, Vector2.UP, run.colors, al, t, n)

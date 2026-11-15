@@ -16,11 +16,11 @@ const LIMB := 66.0
 const LIMB_LIFE := 18
 ## Strikes land this many px below the prey's chest, clear of the health bars.
 const SPOT_SINK := 14.0
-const SPREAD := 70.0
+const SPREAD := 36.0
 const LAUNCH := 24.0
 ## The finisher's limb times a limb, and its shock ring on the floor (px).
 const GREAT := 2.3
-const SHOCK := 150.0
+const SHOCK := 100.0
 const SHOCK_TICKS := 16
 ## The finisher of fists, palms and slaps: one big limb (the great fist, about 70 percent of its old size) flies in from
 ## the caster's side and lands this many px over the prey's feet (chest-to-feet, clear of the health bars), and is gone
@@ -41,6 +41,10 @@ const HALO_HANDS := 10
 const HALO_W := 58.0
 const HALO_H := 170.0
 const HALO_LIFT := 96.0
+## The seal on the floor under the prey (finisher of the halo and the points): its two rings and the runes' ring (px).
+const SEAL_OUT := 56.0
+const SEAL_IN := 40.0
+const SEAL_RUNES := 48.0
 ## The pressure points on the prey's body (unit offsets: x across, y up from the feet, times POINT_SCALE).
 const POINTS := [Vector2(0.0, 58.0), Vector2(-14.0, 48.0), Vector2(14.0, 48.0), Vector2(0.0, 38.0),
 	Vector2(-10.0, 26.0), Vector2(10.0, 26.0), Vector2(0.0, 16.0), Vector2(-16.0, 34.0), Vector2(16.0, 34.0)]
@@ -85,6 +89,17 @@ func after_ticks() -> int:
 	return AFTER_TICKS
 
 
+## Every size of the flurry follows what it hits: the share of FIT_HALF the hit's half width is (the rung's scale
+## when the Skill hits nothing), so a limb is as big as the blow and the picture stays on it.
+const FIT_HALF := 40.0
+const FIT_MIN := 0.4
+const FIT_MAX := 1.4
+func _g(run: Dictionary) -> float:
+	if int(hit(run).kind) == HitShape.Kind.NONE:
+		return grand(run)
+	return clampf(hit_half(run) / FIT_HALF, FIT_MIN, FIT_MAX)
+
+
 func start(run: Dictionary, sim: CombatSim, i: int, f: FighterState) -> void:
 	super.start(run, sim, i, f)
 	lock_prey(run, sim, i, f, LOCK_PX, AHEAD_PX)
@@ -119,15 +134,15 @@ func _spot(run: Dictionary, k: int, prey_chest: Vector2) -> Vector2:
 		# visits every height before repeating) and swinging to either side.
 		var row := float((k * 3) % 5) / 4.0
 		var side := (noise(k, int(run.seed) + 19) - 0.5) * 2.0
-		return prey_chest + Vector2(side * HANDS_SIDE, row * HANDS_DROP)
+		return prey_chest + Vector2(side * HANDS_SIDE, row * HANDS_DROP) * _g(run)
 	var ang := TAU * noise(int(run.seed) + k, 17)
 	var r := SPREAD * sqrt(noise(k, int(run.seed) + 19))
-	return prey_chest + Vector2(cos(ang), sin(ang) * 0.8) * r + Vector2(0, SPOT_SINK)
+	return prey_chest + Vector2(cos(ang), sin(ang) * 0.8) * r * _g(run) + Vector2(0, SPOT_SINK)
 
 
 func draw_under(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> void:
 	var colors: Array = run.colors
-	var g := grand(run)
+	var g := _g(run)
 	var pf := prey_feet(run)
 	var m := mode(run)
 	# Shadows of the limbs in flight on the floor, under the line from caster to prey.
@@ -145,7 +160,7 @@ func draw_under(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> v
 
 func draw_air(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
-	var g := grand(run)
+	var g := _g(run)
 	var feet := to_screen(run.pos)
 	var pf := prey_feet(run)
 	var m := mode(run)
@@ -189,7 +204,7 @@ func _limb_at(run: Dictionary, feet: Vector2, pf: Vector2, k: int, u: float) -> 
 		var dir := screen_dir(int(run.facing))
 		var ang := -FAN + 2.0 * FAN * noise(k, int(run.seed) + 23)
 		var sweep := ang + (1.0 - ease_out(minf(u * 2.0, 1.0))) * 0.9 * (1.0 if k % 2 == 0 else -1.0)
-		return chest(feet) + dir.rotated(sweep) * KICK_ARC * grand(run)
+		return chest(feet) + dir.rotated(sweep) * KICK_ARC * _g(run)
 	return from.lerp(to, ease_out(minf(u * 2.2, 1.0)))
 
 
@@ -299,11 +314,11 @@ func _finisher_floor(run: Dictionary, pf: Vector2, al: float, g: float) -> void:
 	if m == &"points" or m == &"halo":
 		# A seal on the floor under the prey: a ring of runes binding it.
 		var u := ease_out(float(int(run.at) + 1) / 8.0)
-		floor_ring(pf, 86.0 * g * u, Color(colors[0], al), 4.0)
-		floor_ring(pf, 64.0 * g * u, Color(colors[1], 0.8 * al), 2.0)
+		floor_ring(pf, SEAL_OUT * g * u, Color(colors[0], al), 4.0)
+		floor_ring(pf, SEAL_IN * g * u, Color(colors[1], 0.8 * al), 2.0)
 		for n in 8:
 			var ang := TAU * n / 8.0 + tick() * 0.02
-			rune(ground(pf, Vector2.from_angle(ang) * 75.0 * g * u), 16.0 * g, int(run.seed) + n, colors[0], al, true)
+			rune(ground(pf, Vector2.from_angle(ang) * SEAL_RUNES * g * u), 12.0 * g, int(run.seed) + n, colors[0], al, true)
 		return
 	if since < 0:
 		return
@@ -347,7 +362,7 @@ func _finisher(run: Dictionary, feet: Vector2, pf: Vector2, al: float, g: float)
 func draw_after_floor(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	var pf := prey_feet(run)
-	var g := grand(run)
+	var g := _g(run)
 	var m := mode(run)
 	cracks(pf, SHOCK * 0.45 * g, 5, int(run.seed), (colors[0] as Color).darkened(0.5), al * 0.6)
 	if m == &"palms" or m == &"slaps" or m == &"halo":

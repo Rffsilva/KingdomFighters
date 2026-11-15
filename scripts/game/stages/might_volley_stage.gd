@@ -22,6 +22,11 @@ const WHIRL_LIFT := 50.0
 const WHIRL_SPIN := 0.35
 const AXE := 88.0
 const SLASH_EVERY := 55.0
+## Every picture is at most this many times the hit's half width: the whirl's radius, an axe, the rolling wave, the raised crescent.
+const WHIRL_PER_HALF := 1.5
+const AXE_PER_HALF := 2.6
+const WAVE_PER_HALF := 2.6
+const CRESCENT_PER_HALF := 3.0
 
 
 func after_ticks() -> int:
@@ -37,7 +42,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 			ring(ground(feet, flat_dir(run) * 60.0), 50.0 * (1.4 - 0.4 * startup_share(run)), run.colors,
 				al * startup_share(run), 3.0)
 	elif s.seen and s.alive:
-		shadow(s.pos, WHIRL * 0.9, al)
+		shadow(s.pos, _whirl_r(run) * 0.9, al)
 
 
 func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
@@ -47,7 +52,7 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 	if run.v == &"ragnarok":
 		# The crescent raised overhead, growing through the wind-up.
 		var c := feet - Vector2(0, CRESCENT_LIFT * (0.6 + 0.4 * u))
-		var r := CRESCENT * size_of(run) * (0.5 + 0.5 * u)
+		var r := minf(CRESCENT * size_of(run), hit_half(run, CRESCENT) * CRESCENT_PER_HALF) * (0.5 + 0.5 * u)
 		thick(lune(c, r, Vector2.UP, 0.35), side_vec(r * 0.08), run.colors[0], al * u, INK_HEAVY)
 		thick(lune(c, r * 0.8, Vector2.UP, 0.12), side_vec(r * 0.03), run.colors[1], 0.8 * al * u, 0.0)
 	else:
@@ -57,7 +62,7 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 			var ang := (float(k) / (AXES - 1) - 0.5) * 2.2
 			var d := Vector2.UP.rotated(ang)
 			var c := feet - Vector2(0, ArenaView.RIG.shoulder_height) + back * 14.0 + d * 44.0 * u
-			axe(c, d, AXE * size_of(run), run.colors, al * u)
+			axe(c, d, _axe_size(run), run.colors, al * u)
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -114,7 +119,7 @@ func _rift(from: Vector2, to: Vector2, run: Dictionary, al: float) -> void:
 ## The wave of force: an upright crescent rolling ahead with the shot, its foot on the floor.
 func _wave(run: Dictionary, s: Dictionary, al: float) -> void:
 	var foot: Vector2 = s.pos
-	var r := WAVE * size_of(run)
+	var r := minf(WAVE * size_of(run), hit_half(run, WAVE) * WAVE_PER_HALF)
 	shadow(foot, r * 0.5, al)
 	var c := foot - Vector2(0, r * 0.55)
 	var d := ahead(run)
@@ -129,8 +134,18 @@ func _wave(run: Dictionary, s: Dictionary, al: float) -> void:
 # --- Axe Storm ---
 
 ## Axes whirling round the shot, back ones dimmer (drawn first), blood shed from the edges.
+func _whirl_r(run: Dictionary) -> float:
+	return minf(WHIRL, hit_half(run, WHIRL) * WHIRL_PER_HALF)
+
+
+func _axe_size(run: Dictionary) -> float:
+	return minf(AXE * size_of(run), hit_half(run, AXE) * AXE_PER_HALF)
+
+
 func _whirl(run: Dictionary, s: Dictionary, al: float) -> void:
 	var foot: Vector2 = s.pos
+	var whirl := _whirl_r(run)
+	var axe_s := _axe_size(run)
 	var turn := float(s.age) * WHIRL_SPIN
 	var c := foot - Vector2(0, WHIRL_LIFT)
 	var order := []
@@ -138,14 +153,14 @@ func _whirl(run: Dictionary, s: Dictionary, al: float) -> void:
 		var ang := turn + TAU * k / AXES
 		order.append([sin(ang), ang])
 	order.sort_custom(func(a, b): return a[0] < b[0])
-	solid_loop(c, WHIRL * 1.05, WHIRL * 1.05 * ArenaView.Y_SCALE, 0.0, 6.0, run.colors[1], al * 0.8)
+	solid_loop(c, whirl * 1.05, whirl * 1.05 * ArenaView.Y_SCALE, 0.0, 6.0, run.colors[1], al * 0.8)
 	for e in order:
 		var ang: float = e[1]
-		var p := c + Vector2(cos(ang) * WHIRL, sin(ang) * WHIRL * ArenaView.Y_SCALE)
+		var p := c + Vector2(cos(ang) * whirl, sin(ang) * whirl * ArenaView.Y_SCALE)
 		var spin := Vector2.from_angle(ang * 3.0)
 		var dim := 0.6 if e[0] < 0.0 else 1.0
-		wash(p, AXE * 0.55, Color(run.colors[1], 0.25 * al * dim))
-		axe(p, spin, AXE * size_of(run), run.colors, al * dim, ang * 2.0)
+		wash(p, axe_s * 0.55, Color(run.colors[1], 0.25 * al * dim))
+		axe(p, spin, axe_s, run.colors, al * dim, ang * 2.0)
 	for k in 3:
-		var drop := c + Vector2(cos(turn * 2.0 + k * 2.1) * WHIRL * 1.3, 10.0 + 6.0 * k)
+		var drop := c + Vector2(cos(turn * 2.0 + k * 2.1) * whirl * 1.3, 10.0 + 6.0 * k)
 		solid_ball(drop, 3.5, style().health, 0.8 * al, false)

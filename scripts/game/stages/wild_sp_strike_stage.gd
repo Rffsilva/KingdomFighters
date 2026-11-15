@@ -13,22 +13,25 @@ const SEEK_PX := 170.0
 const BODY_HEIGHT := 44.0
 ## The heel's drop height, the flip's radius, the column's height, the serpent's height (px).
 const HEEL_DROP := 120.0
-const FLIP_R := 92.0
+const FLIP_R := 30.0
 const COLUMN_H := 160.0
 const SERPENT_H := 175.0
-const SERPENT_W := 38.0
-const SERPENT_SWAY := 40.0
+const SERPENT_W := 26.0
+const SERPENT_SWAY := 18.0
 ## The cone: length, half width (px) and its flames.
 const CONE_LEN := 190.0
 const CONE_HALF := 70.0
 const CONE_FLAMES := 6
 ## Shape size (px).
 const SHAPE := 40.0
+const SHAPE_MIN := 20.0
+## The chain's tip stops this far short of the end of the reach (a body's radius).
+const CHAIN_END := 20.0
 ## The heel's leg thickness and the flip's trail width and foot size, the dragon's body and head scale (px).
 const LEG_W := 28.0
-const FLIP_TRAIL := 30.0
-const FLIP_FOOT := 38.0
-const DRAGON_SCALE := 1.6
+const FLIP_TRAIL := 22.0
+const FLIP_FOOT := 14.0
+const DRAGON_SCALE := 1.1
 ## The tiger knuckle: its fist (times SHAPE) lands this far below the strike point and this far short of it (px),
 ## beside the prey and clear of its health bar.
 const TIGER_FIST := 0.6
@@ -46,7 +49,15 @@ func start(run: Dictionary, sim: CombatSim, i: int, f: FighterState) -> void:
 
 
 func _spot(run: Dictionary, feet: Vector2) -> Vector2:
+	if int(run.get("target", -1)) < 0 and mode(run) == &"chain":
+		# The chain cracks out to the end of its reach.
+		return ground(feet, hit_dir(run) * maxf(hit_far(run, SP_AHEAD_PX) - CHAIN_END, 0.0))
 	return strike_spot(run, feet)
+
+
+## The size of the shape that lands: its ring never spreads past what the blow hits.
+func _shape(run: Dictionary) -> float:
+	return clampf((hit_half(run, SHAPE) + SP_BURST_PAD) / SP_BURST_RING, SHAPE_MIN, SHAPE)
 
 
 func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
@@ -59,7 +70,8 @@ func draw_floor(run: Dictionary, al: float) -> void:
 	if s < 0 or s > SP_IMPACT_TICKS:
 		return
 	var spot := _spot(run, feet)
-	burst(&"rock", spot, s, run.colors, SHAPE, al, &"ring")
+	var shp := _shape(run)
+	burst(&"rock", spot, s, run.colors, shp, al, &"ring")
 	var m := mode(run)
 	if m == &"cone":
 		var dir := screen_dir(int(run.facing))
@@ -67,7 +79,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		var tip := feet + dir * CONE_LEN
 		v.draw_colored_polygon(PackedVector2Array([feet, tip + side, tip - side]), Color(run.colors[0], 0.3 * al * (1.0 - float(s) / SP_IMPACT_TICKS)))
 	if m == &"heel" or m == &"palm":
-		cracks(spot, SHAPE * 1.6, 5, int(run.seed), run.colors[0], al * (1.0 - float(s) / SP_IMPACT_TICKS), ease_out(float(s) / 6.0))
+		cracks(spot, shp * 1.6, 5, int(run.seed), run.colors[0], al * (1.0 - float(s) / SP_IMPACT_TICKS), ease_out(float(s) / 6.0))
 
 
 func standing(run: Dictionary, al: float) -> void:
@@ -94,13 +106,13 @@ func standing(run: Dictionary, al: float) -> void:
 ## The hit's flash: a layered star at the foe over a lit wash, bright in the first ticks, with a pool on the floor.
 const FLASH_R := 1.5
 const FLASH_TICKS := 10
-func _hit_flash(at: Vector2, s: int, colors: Array, al: float) -> void:
+func _hit_flash(at: Vector2, s: int, colors: Array, al: float, shp: float) -> void:
 	if s > FLASH_TICKS:
 		return
 	var u := ease_out(minf(float(s) / 3.0, 1.0))
 	var fade := 1.0 - float(s) / FLASH_TICKS
-	wash(at, SHAPE * 2.2, Color(colors[1], 0.45 * al * fade))
-	spark(at, SHAPE * FLASH_R * u, 10, colors[0], colors[1], al * fade, 0.15)
+	wash(at, shp * 2.2, Color(colors[1], 0.45 * al * fade))
+	spark(at, shp * FLASH_R * u, 10, colors[0], colors[1], al * fade, 0.15)
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -111,21 +123,22 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var s := since_strike(run)
 	var w := wind_up(run)
 	var spot := _spot(run, feet)
+	var shp := _shape(run)
 	var at := spot - Vector2(0, BODY_HEIGHT)
 	var life := 1.0 - clampf(float(s) / SP_IMPACT_TICKS, 0.0, 1.0)
 	if s > SP_IMPACT_TICKS:
 		return
 	if s >= 0 and mode(run) != &"cone":
-		_hit_flash(at, s, colors, al * life)
+		_hit_flash(at, s, colors, al * life, shp)
 	match mode(run):
 		&"heel":
 			var drop := HEEL_DROP * (1.0 - ease_in(w)) if s < 0 else 0.0
 			var heel := spot - Vector2(0, BODY_HEIGHT * 0.3 + drop)
 			var hal := al * (1.0 if s < 0 else life)
-			drop_shadow(spot, BODY_HEIGHT * 0.3 + drop, SHAPE * 1.3, hal * 0.8)
+			drop_shadow(spot, BODY_HEIGHT * 0.3 + drop, shp * 1.3, hal * 0.8)
 			# A whole leg chopping down: the thigh from high above, the shin, the boot at the end.
 			solid_blade(heel - Vector2(side * 14.0, HEEL_DROP * 0.9), heel, LEG_W, colors[0], hal)
-			emblem(&"foot", heel, SHAPE * 1.3, colors, hal, dir, 0.0, false)
+			emblem(&"foot", heel, shp * 1.3, colors, hal, dir, 0.0, false)
 		&"knee":
 			var from := chest(feet)
 			var k := ease_out(w) if s < 0 else 1.0
@@ -133,17 +146,17 @@ func draw_air(run: Dictionary, al: float) -> void:
 			solid_blade(from, knee, 24.0, colors[0], al * life)
 			solid_ball(knee, 17.0, colors[0].lightened(0.2), al * life)
 			if s >= 0:
-				spark(at, SHAPE * 0.9 * ease_out(minf(float(s) / 3.0, 1.0)), 8, colors[0], colors[1], al * life, 0.2)
+				spark(at, shp * 0.9 * ease_out(minf(float(s) / 3.0, 1.0)), 8, colors[0], colors[1], al * life, 0.2)
 		&"head":
 			var k2 := ease_out(w) if s < 0 else 1.0
 			var head := chest(feet).lerp(at, k2)
 			solid_ball(head, 24.0, colors[0].lightened(0.15), al * life)
 			if s >= 0:
-				spark(at + dir * 8.0, SHAPE * 1.6 * ease_out(minf(float(s) / 3.0, 1.0)), 10, colors[1], colors[0], al * life, 0.0)
+				spark(at + dir * 8.0, shp * 1.6 * ease_out(minf(float(s) / 3.0, 1.0)), 10, colors[1], colors[0], al * life, 0.0)
 		&"tiger":
 			var k3 := ease_out(w) if s < 0 else 1.0
 			var fist_at := (at + Vector2(0, TIGER_SINK) - dir * TIGER_BESIDE)
-			emblem(&"fist", chest(feet).lerp(fist_at, k3), SHAPE * TIGER_FIST, colors, al * life, dir)
+			emblem(&"fist", chest(feet).lerp(fist_at, k3), shp * TIGER_FIST, colors, al * life, dir)
 			if s >= 0:
 				for n in 3:
 					var o := (n - 1) * 11.0
@@ -180,7 +193,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 			StageCreatures.serpent(self, pts, SERPENT_W, &"dragon", colors[0], al * life)
 		&"bash":
 			var k4 := ease_out(w) if s < 0 else 1.0
-			emblem(&"shield", chest(feet).lerp(at, k4) , SHAPE * 1.0, colors, al * life, dir)
+			emblem(&"shield", chest(feet).lerp(at, k4) , shp * 1.0, colors, al * life, dir)
 		&"chop":
 			for n in 2:
 				var t0 := n * 6

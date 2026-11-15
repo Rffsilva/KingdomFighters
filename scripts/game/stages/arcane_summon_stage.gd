@@ -12,8 +12,8 @@ const AFTER_TICKS := 80
 ## The gate's back and front standing halves sort this many px behind and in front of its centre.
 const GATE_SORT := 2.0
 ## The gate: its centre this far ahead of the caster, its radius by rung.
-const GATE_AHEAD := 90.0
-const GATE_RADIUS := {4: 70.0, 5: 92.0}
+const GATE_AHEAD := 45.0
+const GATE_RADIUS := {4: 56.0, 5: 66.0}
 ## A beast emblem's half size by rung, how high it stands over the gate at the end of the startup, how far
 ## apart beasts stand, ticks of the leap, its arc's height and how far it flies with no familiar to go to.
 const BEAST_SIZE := {4: 42.0, 5: 50.0}
@@ -338,9 +338,9 @@ func _beasts(run: Dictionary, al: float) -> void:
 				stand(foot, func(): beast(kind, perch, size * (0.5 + 0.5 * rise), dir_x, colors, al * rise, t + k * 7, Vector2.INF if flier else foot))
 			continue
 		var u := clampf(float(since_loose) / LEAP_TICKS, 0.0, 1.0)
-		var to := foot + screen_dir(int(run.facing)) * Vector2(1.0, ArenaView.Y_SCALE) * LEAP_DEFAULT
+		var to := foot + screen_dir(int(run.facing)) * Vector2(1.0, ArenaView.Y_SCALE) * minf(LEAP_DEFAULT, hit_far(run, LEAP_DEFAULT))
 		if targets.size() > 0:
-			to = to_screen(targets[k % targets.size()].pos)
+			to = hit_spot(run, targets[k % targets.size()].pos)
 		# Beasts stagger in depth on the target so they do not stack into one mass.
 		to += Vector2(-dir_x * size * LAND_BACK * float(k), (float(k) - (n - 1) * 0.5) * size * LAND_DEPTH)
 		var face := 1.0 if to.x >= foot.x else -1.0
