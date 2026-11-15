@@ -101,10 +101,11 @@ static func age_of(p: ProjectileState) -> int:
 ## The prey's feet on screen (live while the run is on, its last place after).
 func prey_feet(run: Dictionary) -> Vector2:
 	var t := int(run.target)
+	# A prey the Skill cannot reach is not flown to: the spot is pulled into the hit (hit_spot).
 	if t >= 0 and t < v.sim.fighters.size() and not ended(run):
 		run.target_pos = v.sim.fighters[t].pos
-		return to_screen(v.sim.fighters[t].pos)
-	return to_screen(run.hit_pos if int(run.hit_tick) >= 0 else run.target_pos)
+		return hit_spot(run, v.sim.fighters[t].pos)
+	return to_screen(run.hit_pos) if int(run.hit_tick) >= 0 else hit_spot(run, run.target_pos)
 
 
 ## A fighter's chest over its feet.

@@ -22,7 +22,9 @@ extends StageSolids
 ##   (ImpactWeight.rung), hits (the Skill's hits: its rehits over its active frames, at least 1), reach (an
 ##   area's true radius in px, 0 without one), seed (0..996), ended (sim tick it ended, -1 while running),
 ##   hit_tick and hit_pos (its first hit, -1 / origin before), target and target_pos (-1 / origin unless
-##   `start` sets them, e.g. with `prey`).
+##   `start` sets them, e.g. with `prey`), hit (the HitShape of the action now running: where it can hit),
+##   shot_pos / shot_live / shot_seen (the run's projectile: where it is, whether it is alive, whether there
+##   was one). Place and size by the hit: `hit_center`, `hit_radius`, `hit_far`, `hit_half`, `hit_spot`.
 ##
 ## One stage for several Skills: take every size that should differ from the run, never from the Skill's
 ## id. The colours already follow the element and archetype; scale by the rung and count by the hits, e.g.
@@ -245,6 +247,80 @@ func screen_dir(facing: int) -> Vector2:
 ## The height of a fighter's head over its feet (px).
 func head_top(f: FighterState) -> float:
 	return v._head_top(f)
+
+
+# --- Where the Skill hits (HitShape; the dispatcher keeps `run.hit` and the run's projectile) ---
+# The rule (2026-11-15): a picture lands where the blow lands and is as big as what it hits. Place by
+# `hit_center`, size by `hit_radius` / `hit_far` / `hit_half`, and pull any prey or "spot ahead" through
+# `hit_spot` before drawing there. tools/hit_look_audit.gd measures every Skill against it.
+
+## The run's hit shape (HitShape: kind, radius, ahead, near, far, half, travel, burst).
+func hit(run: Dictionary) -> Dictionary:
+	return run.get("hit", HitShape.none())
+
+
+## The run's facing as a floor unit vector.
+func hit_dir(run: Dictionary) -> Vector2:
+	return (Vector2(Facing.VECTORS[int(run.facing)]) / Facing.SCALE).normalized()
+
+
+## Whether the hit is a circle round the caster (an area, a rain, an orbit).
+func hit_round_caster(run: Dictionary) -> bool:
+	return int(hit(run).kind) in [HitShape.Kind.AREA, HitShape.Kind.RAIN, HitShape.Kind.ORBIT]
+
+
+## The screen point of the hit's centre now: the caster's feet for an area round it, the middle of a box, the
+## run's projectile while there is or was one (a zone where it lies, a shot where it flies), else where it will
+## appear.
+func hit_center(run: Dictionary) -> Vector2:
+	var shape := hit(run)
+	if int(shape.kind) in [HitShape.Kind.SHOT, HitShape.Kind.ZONE, HitShape.Kind.SEEK] and bool(run.get("shot_seen", false)):
+		return to_screen(run.shot_pos)
+	return ground(to_screen(run.pos), HitShape.center(shape, hit_dir(run)))
+
+
+## The radius of the hit's circle in px (an area's, a zone's, a shot's, a burst's when it is larger), half the
+## length of a box; `fallback` when the Skill hits nothing (a buff).
+func hit_radius(run: Dictionary, fallback := 0.0) -> float:
+	var shape := hit(run)
+	if int(shape.kind) == HitShape.Kind.NONE:
+		return fallback
+	return maxf(float(shape.radius), float(shape.burst))
+
+
+## How far in front of the caster the hit reaches (px, a shot's whole flight), and its half width.
+func hit_far(run: Dictionary, fallback := 0.0) -> float:
+	var shape := hit(run)
+	return fallback if int(shape.kind) == HitShape.Kind.NONE else float(shape.far)
+
+
+func hit_half(run: Dictionary, fallback := 0.0) -> float:
+	var shape := hit(run)
+	return fallback if int(shape.kind) == HitShape.Kind.NONE else float(shape.half)
+
+
+## A sim position pulled into the hit: where a picture aimed at `world` (a prey, a spot ahead) may land at
+## most. A prey the Skill can reach keeps its place; one it cannot is not flown to.
+func hit_spot_world(run: Dictionary, world: Vector2i) -> Vector2i:
+	var shape := hit(run)
+	if int(shape.kind) == HitShape.Kind.NONE:
+		return world
+	var at := Vector2(world - run.pos) / CombatSim.UNITS_PER_PX
+	return run.pos + Vector2i(HitShape.clamp(shape, at, hit_dir(run)) * CombatSim.UNITS_PER_PX)
+
+
+## The same on screen.
+func hit_spot(run: Dictionary, world: Vector2i) -> Vector2:
+	return to_screen(hit_spot_world(run, world))
+
+
+## The run's live projectiles (every one its fighter owns that an action of the chain fired).
+func hit_shots(run: Dictionary) -> Array[ProjectileState]:
+	var out: Array[ProjectileState] = []
+	for p in v.sim.projectiles:
+		if p.owner == int(run.fighter) and p.action != null and p.action.id in run.chain:
+			out.append(p)
+	return out
 
 
 ## The nearest hostile fighter within `within_px` of fighter i, those in front first; -1 for none.

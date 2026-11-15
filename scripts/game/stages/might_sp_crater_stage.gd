@@ -45,6 +45,14 @@ func _spot(run: Dictionary) -> Vector2:
 	return sp_spot(run, minf(float(AHEAD.get(run.v, DEFAULT_AHEAD)) * sp_size(run), SPOT_MAX))
 
 
+## Where the object comes down: the hit's centre, or a little ahead inside an area round the caster (so it
+## does not fall on the caster's head while the ring stays round the caster).
+func _drop(run: Dictionary) -> Vector2:
+	if hit_round_caster(run):
+		return ground(_spot(run), flat_dir(run) * hit_radius(run) * HitShape.AREA_SPOT_SHARE)
+	return _spot(run)
+
+
 func draw_floor(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	var spot := _spot(run)
@@ -104,7 +112,7 @@ func _fall_h(run: Dictionary) -> float:
 
 func draw_air(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
-	var spot := _spot(run)
+	var spot := _drop(run)
 	var age := act_age(run)
 	# The object is in the picture from the first frame (it starts FALL_START of the way down) and falls from there.
 	var fall := lerpf(FALL_START, 1.0, ease_in(startup_share(run))) if age < 0 else 1.0

@@ -115,9 +115,10 @@ func lock_prey(run: Dictionary, sim: CombatSim, i: int, f: FighterState, within_
 ## The feet of the run's prey on screen (its spot once the run is over or with none).
 func prey_feet(run: Dictionary) -> Vector2:
 	var t := int(run.target)
+	# A prey the Skill cannot reach is not flown to: the spot is pulled into the hit (hit_spot).
 	if t >= 0 and t < v.sim.fighters.size() and int(run.ended) < 0:
-		return to_screen(v.sim.fighters[t].pos)
-	return to_screen(run.hit_pos if int(run.hit_tick) >= 0 else run.target_pos)
+		return hit_spot(run, v.sim.fighters[t].pos)
+	return to_screen(run.hit_pos) if int(run.hit_tick) >= 0 else hit_spot(run, run.target_pos)
 
 
 ## The chest of a fighter standing at `feet` (screen).
