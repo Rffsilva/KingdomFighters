@@ -16100,7 +16100,7 @@
 			"stage": "arcane_weather"
 		},
 		"morning_star_crush": {
-			"fingerprint": "9081ba101194",
+			"fingerprint": "485afd82ed71",
 			"group": "might",
 			"id": "morning_star_crush",
 			"kind": "special",
@@ -16108,34 +16108,34 @@
 				"decoy": {
 					"flags": [],
 					"hit": [
-						-80,
-						80
+						-52,
+						148
 					],
 					"seen": [
-						-60,
-						76
+						-20,
+						132
 					]
 				},
 				"e": {
 					"flags": [],
 					"hit": [
-						-80,
-						80
+						-52,
+						148
 					],
 					"seen": [
-						-60,
-						76
+						-20,
+						132
 					]
 				},
 				"s": {
 					"flags": [],
 					"hit": [
-						-80,
-						80
+						-100,
+						100
 					],
 					"seen": [
-						-60,
-						60
+						-84,
+						84
 					]
 				}
 			},

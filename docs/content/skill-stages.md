@@ -130,7 +130,7 @@ Follow-ups: 83.
 | Leap Slam (`leap_slam`) | barbarian | blunt | 3 |  | area (quake) | might_sp_crater | Leaps forward and slams down, hitting an area around the landing spot and staggering foes (slowed movement and actions). |
 | Mauling Frenzy (`mauling_frenzy`) | barbarian | blunt | 3 |  | strike shape (slam) | might_sp_crater | A savage flurry of club blows, Hyperarmored, the last one sending the enemy flying. |
 | &nbsp;&nbsp;then Mauling Frenzy Finish (`mauling_frenzy_finish`) |  | blunt | 1 |  | melee shape (crash) | might_sp_crater | Strikes whatever is close in front of you. |
-| Morning Star Crush (`morning_star_crush`) | barbarian | blunt | 3 |  | area (quake) | might_sp_crater | A two-handed overhead crush, Hyperarmored, that staggers everything under it. |
+| Morning Star Crush (`morning_star_crush`) | barbarian | blunt | 3 |  | area (quake) | might_sp_crater | Steps in with a two-handed overhead crush, Hyperarmored, that staggers everything under it. |
 | Mountain Shove (`mountain_shove`) | barbarian | blunt | 3 |  | melee shape (crash) | might_sp_crater | A two-handed shove that launches the enemy across the floor into a wall. |
 | Oak Bash (`oak_bash`) | barbarian | blunt | 3 |  | melee shape (crash) | might_sp_crater | A heavy, Hyperarmored swing of the club that knocks the enemy off balance (Staggered). |
 | Piledriver (`piledriver`) | barbarian | blunt | 3 |  | strike shape (slam) | might_sp_grab | Seizes the enemy, leaps and spikes them head-first into the floor, a shockwave knocking everyone near away. |

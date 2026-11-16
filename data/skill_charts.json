@@ -1794,13 +1794,13 @@
  },
  "res://data/specials/morning_star_crush.tres": {
   "area": 7,
-  "cast": 2,
+  "cast": 3,
   "disp": 5,
   "dmg": 6,
   "dur": 0,
   "hs": 6,
   "poise": 3,
-  "rng": 0,
+  "rng": 1,
   "util": 8
  },
  "res://data/specials/mountain_shove.tres": {
