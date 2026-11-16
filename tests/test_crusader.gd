@@ -66,6 +66,7 @@ func _init() -> void:
 		test_censer_storm_hits_three_times_all_around,
 		test_hallowed_embers_burn_a_spot_ahead,
 		test_falling_star_leaps_in,
+		test_morning_star_crush_combos_from_the_combo,
 		test_zealots_fury_flurry_ends_in_a_finisher,
 		test_aegis_of_flame_burns_around_and_buffs_hit_or_miss,
 		test_cleansing_fire_is_a_multi_hit_wave,
@@ -307,6 +308,42 @@ func test_dawnbreaker_full_gatling_is_a_true_combo() -> void:
 	_gatling_is_a_true_combo(STAR, null)
 	_check(STAR.light_attack.hitstun >= STAR.medium_attack.startup + 2
 		and STAR.medium_attack.hitstun >= STAR.heavy_attack.startup + 2, "hitstun >= next SF + 2")
+
+
+## Morning Star Crush steps in, so it connects out of one, two or all three
+## Combo hits of the morning star while the target is still in hitstun, also
+## from the Combo's far range (Ricardo, 2026-11-16: it was too hard to combo into).
+func test_morning_star_crush_combos_from_the_combo() -> void:
+	var crush: ActionData = load("res://data/specials/morning_star_crush.tres")
+	for combo_hits in [1, 2, 3]:
+		for distance in [52, 75]:
+			var player: FighterStats = PLAYER.duplicate()
+			player.weapon = STAR
+			player.off_hand = null
+			var specials: Array[ActionData] = [crush]
+			player.specials = specials
+			var dummy_stats: FighterStats = DUMMY.duplicate()
+			dummy_stats.ai_attack_interval = 0
+			var sim := CombatSim.new(CONFIG)
+			sim.add_fighter(player, Vector2i(0, 0), 0)
+			sim.add_fighter(dummy_stats, Vector2i(distance, 0), 4)
+			var me := sim.fighters[0]
+			var dummy := sim.fighters[1]
+			me.mana_milli = me.max_mana() * 1000
+			var hits := 0
+			var escaped := false
+			var crushed := false
+			for _i in 300:
+				var button := "x" if hits >= combo_hits else ("light" if hits > 0 or me.status != FighterState.Status.ACTION else "")
+				for e in _run(sim, 1, {sim.tick: [_input(button), null]}):
+					if e.type == "hit":
+						hits += 1
+						crushed = hits > combo_hits
+				if crushed:
+					break
+				if hits > 0 and dummy.status != FighterState.Status.HITSTUN:
+					escaped = true
+			_check(crushed and not escaped, "Morning Star Crush is a true combo after %d Combo hit(s) from %d px" % [combo_hits, distance])
 
 
 func test_dawn_smite_hits_all_around() -> void:

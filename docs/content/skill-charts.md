@@ -205,7 +205,7 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Mist Veil | Assassin Kris, Assassin Twin Kris, Assassin | Magic | 8 | 5 | 5 | 8 | 2 | 5 | 2 | 6 | 0 | **41** |
 | Moment of the Hunt | Ranger | Ranged | 4 | 9 | 5 | 5 | 4 | 0 | 2 | 9 | 0 | **38** |
 | Moon Fang | Monk | Ranged | 3 | 6 | 6 | 4 | 4 | 0 | 4 | 3 | 0 | **30** |
-| Morning Star Crush | Crusader Flail, Crusader | Melee | 6 | 2 | 0 | 7 | 6 | 0 | 5 | 8 | 3 | **37** |
+| Morning Star Crush | Crusader Flail, Crusader | Melee | 6 | 3 | 1 | 7 | 6 | 0 | 5 | 8 | 3 | **39** |
 | Mountain Shove | Barbarian | Melee | 2 | 5 | 1 | 5 | 4 | 0 | 10 | 0 | 3 | **30** |
 | Mountain Slam | prototype | Neutral | 4 | 3 | 0 | 10 | 8 | 0 | 6 | 6 | 6 | **43** |
 | Mountain Toss | prototype | Neutral | 4 | 4 | 4 | 5 | 7 | 0 | 0 | 0 | 6 | **30** |
@@ -626,8 +626,8 @@ Each archetype's average score on each axis, per category: the shape of its star
 | Cleric | 4.8 | 4.3 | 2.8 | 4.5 | 2.8 | 1.7 | 3.3 | 4.3 |
 | Cleric Lash | 2.8 | 3.3 | 2.1 | 3.2 | 4.0 | 0.3 | 2.5 | 3.9 |
 | Monk Wraps | 6.0 | 3.9 | 4.4 | 4.8 | 5.4 | 0.1 | 3.9 | 5.4 |
-| Crusader Flail | 6.8 | 3.8 | 3.3 | 5.6 | 5.1 | 0.8 | 4.2 | 5.3 |
-| Crusader | 5.9 | 4.5 | 2.6 | 5.1 | 4.1 | 1.3 | 4.2 | 5.4 |
+| Crusader Flail | 6.8 | 3.9 | 3.4 | 5.6 | 5.1 | 0.8 | 4.2 | 5.3 |
+| Crusader | 5.9 | 4.6 | 2.7 | 5.1 | 4.1 | 1.3 | 4.2 | 5.4 |
 | Druid | 6.5 | 4.7 | 5.4 | 4.2 | 3.8 | 2.7 | 3.9 | 4.9 |
 | Gladiator | 4.4 | 5.3 | 3.5 | 4.5 | 3.9 | 0.6 | 3.6 | 5.7 |
 | Ranger Bow | 5.2 | 6.2 | 7.2 | 2.9 | 3.2 | 1.7 | 2.0 | 5.4 |

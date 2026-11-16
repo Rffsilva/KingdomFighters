@@ -161,7 +161,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Penitent Prayer | Holy | Spirit 12 | 12 / 4 / 14 | - | 25 | A short prayer between blows that heals you. | 0 7 0 0 0 0 0 4 0 | **11** |
 | Chain Snap | Melee | Str 12 | 10 / 4 / 20 | 70% | 30 | Snaps the flail's chain out at mid range and yanks the enemy into reach. | 2 6 2 3 5 0 6 0 0 | **24** |
 | Burning Ground | Holy | Spirit 24 | 14 / 2 / 22 | 5 x 8 | 35 | Sets the ground around you alight for four seconds: it burns every enemy who stands on it. | 8 5 0 7 2 5 2 3 0 | **32** |
-| Morning Star Crush | Melee | Str 30 | 20 / 4 / 26 | 220% | 40 | A two-handed overhead crush, Hyperarmored, that staggers everything under it. | 6 2 0 7 6 0 5 8 3 | **37** |
+| Morning Star Crush | Melee | Str 30 | 16 / 4 / 26 | 220% | 40 | Steps in with a two-handed overhead crush, Hyperarmored, that staggers everything under it. | 6 3 1 7 6 0 5 8 3 | **39** |
 | Holy Flail Spin | Melee | Str 24 / Spirit 12 | 12 / 24 / 26 | 40% x 3 | 35 | Whirls the flail around you, Hyperarmored, a ring of holy fire that burns everyone near. | 6 4 0 8 4 0 4 6 3 | **35** |
 | Blessed Armor | Holy | Spirit 30 | 10 / 4 / 14 | - | 30 | Your armor glows: a heal, then steadier footing and cheaper costs for a while. | 0 8 0 0 0 0 0 7 0 | **15** |
 | Judgment Smite | Holy | Spirit 30 | 18 / 2 / 24 | 26 | 35 | A pillar of holy fire on the nearest enemy that pins them (Rooted). | 6 3 5 5 5 0 0 4 3 | **31** |

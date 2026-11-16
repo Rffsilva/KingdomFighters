@@ -245,7 +245,7 @@
   "res://data/specials/mist_veil.tres": "control",
   "res://data/specials/moment_of_the_hunt.tres": "reversal",
   "res://data/specials/moon_fang.tres": "zoning",
-  "res://data/specials/morning_star_crush.tres": "control",
+  "res://data/specials/morning_star_crush.tres": "starter",
   "res://data/specials/mountain_shove.tres": "displacement",
   "res://data/specials/net_throw.tres": "zoning",
   "res://data/specials/night_incarnate.tres": "buff",
