@@ -17,7 +17,7 @@ func _init() -> void:
 	var labels: Array = rows.map(func(r): return r.label)
 	for want in ["Combo hit 1", "Unique", "Health", "Armor", "Stamina", "Armor weight"]:
 		_check(labels.has(want), "the list has %s: %s" % [want, labels])
-	for want in ["Strength", "Dexterity", "Speed", "Spirit", "Intelligence", "Carry Weight"]:
+	for want in ["Strength", "Precision", "Spirit", "Intelligence", "Carry Weight"]:
 		_check(labels.has(want), "the Stats group has %s" % want)
 	var str_row: Dictionary = rows[labels.find("Strength")]
 	_check(str_row.group == "Stats" and str_row.value == p.strength and str_row.stat == 0, "Strength row reads the points")

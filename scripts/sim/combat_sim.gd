@@ -474,7 +474,7 @@ func school_stat_of_action(f: FighterState, a: ActionData) -> StringName:
 func spell_power_of(f: FighterState, c: int) -> int:
 	var best := 0
 	for w in weapons_of_type(f, c):
-		best = maxi(best, w.spell_power_at_level())
+		best = maxi(best, w.spell_power_milli_at_level())
 	return best
 
 
@@ -532,7 +532,7 @@ func _hit_damage_base_milli(f: FighterState, a: ActionData, _melee: bool) -> int
 		return 0
 	if c == ActionData.WeaponClass.NONE:
 		return _school_grow(f, a.damage * 1000, key)
-	return _dual_wield(_school_grow(f, (a.damage + spell_power_of(f, c)) * 1000, key),
+	return _dual_wield(_school_grow(f, a.damage * 1000 + spell_power_of(f, c), key),
 		f.stats.attack_weapons(config.default_weapon).size())
 
 

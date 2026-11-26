@@ -184,9 +184,9 @@ func scaling_points(s: FighterStats) -> int:
 	return scaling.points(s) if scaling else 0
 
 
-## The wielder's spell power from this weapon at its upgrade level.
-func spell_power_at_level() -> int:
-	return spell_power * GearLevels.percent(self) / 100
+## The wielder's spell power from this weapon at its upgrade level (x1000, so a small ladder still grows).
+func spell_power_milli_at_level() -> int:
+	return spell_power * 1000 * GearLevels.percent(self) / 100
 
 
 ## The base damage (whole points) of attack `a` with this weapon, before
