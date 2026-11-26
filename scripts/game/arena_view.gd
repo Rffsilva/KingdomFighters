@@ -5186,8 +5186,8 @@ func _draw_legend() -> void:
 		return
 	# Three short rows keep to the left of the Skill bar in the middle.
 	var rows := [
-		[["Combo", "normal"], ["Unique", "unique"], ["Defend", "defense"]],
-		[["Dodge", "dodge"], ["Interact", "interact"], ["Super", "super"]],
+		[["Combo", "normal"], ["Unique", "unique"], ["Dodge", "dodge"]],
+		[["Interact", "interact"], ["Super", "super"]],
 		[["Special 1", "special_1"], ["Special 2", "special_2"]],
 	]
 	for r in rows.size():
@@ -5199,7 +5199,7 @@ func _draw_legend() -> void:
 
 func _controls_text() -> String:
 	var parts: Array[String] = []
-	for pair in [["Combo", "normal"], ["Unique", "unique"], ["Defend", "defense"], ["Dodge", "dodge"]]:
+	for pair in [["Combo", "normal"], ["Unique", "unique"], ["Dodge", "dodge"]]:
 		parts.append("%s: %s" % [pair[0], _button_names(pair[1])])
 	parts.append("Menu: Esc / %s" % Gamepads.button_name(JOY_BUTTON_START))
 	return "   ".join(parts)

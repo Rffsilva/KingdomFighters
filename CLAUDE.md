@@ -6,7 +6,7 @@ An **action RPG** with a **roguelike** layer. The player names a **family of fig
 The per-system history (what is built, when, which classes, tests and tools) is in [docs/status.md](docs/status.md), 80 KB. **Never read it whole**: `grep -n -i "<system>" docs/status.md | cut -c1-200`, then read that entry. New status goes there, not here.
 
 The game today, in short:
-- **Kit**: Combo (X), Unique (Y), 2 Specials (LB / RB, Mana), 1 Super (RT, 1 to 3 bars), Dodge (B), Defend and parry (LT), Interact (A); main hand and off hand; a poise bar. No Ultimates, no gems or sockets (gear rolls attributes by rarity), no wave Arena, no Gemsmith.
+- **Kit**: Combo (X), Unique (Y, the shield's Block when one is held), 2 Specials (LB / RB, Mana), 1 Super (RT, 1 to 3 bars), Dodge (B, two charges, no Stamina), LT empty, Interact (A); main hand and off hand; a poise bar. No Ultimates, no gems or sockets (gear rolls attributes by rarity), no wave Arena, no Gemsmith.
 - **Characters**: 10 archetypes, level 1 to 30, 7 stats, levels give stats only, fixed starting kits, Skills earned by Skill quests (Skill book), weapon moves at the Weapon Master, gear in 4 tiers with upgrade levels +1 to +12 at the Celestial Blacksmith.
 - **Modes**: the Kingdom courtyard (NPC stops, quests, guidance), six dungeons of 3 floors to level 30, the Deep (10 Depths), six Open World lands with field bosses and a god each, Survivor mode, Battles (sieges with the Kingdom's army), Duel Pit (at the tiltyard), Versus, Training Room, Tutorial; Online Kingdoms on the hosted server with co-op on rollback netcode.
 - **Kingdom**: Renown, Kingdom level, treasury, bank, the castle (one place: the courtyard in three wards with the great hall in the keep, goods, buildings ordered through a queue, the estate, courtyard stops with levels, the passive tree, sworn fighters), the realm map (land taken in attack sieges pays gold, is upgraded and governed, and is defended against raids). All progression besides a character's is the Kingdom's.
@@ -98,7 +98,7 @@ The skills in `.claude/skills/` are listed with their descriptions in every sess
 ## Conventions
 - **Frame notation**: **SF** = startup, **AF** = active, **RF** = recovery frames. Written `SF / AF / RF`, e.g. `2 / 10 / 4`.
 - **Contact** = hit or block. **Whiff** = connected with nothing.
-- **Naming**: **Skills** = Specials and Supers (Ultimates were retired into 2-bar Supers, 2026-11-03). **Special** (2: LB / RB on the gamepad; Mana only), **Super** (1 slot: RT; 1 to 3 bars of the **SG**, the Super gauge). Combo is X and Unique Y, A is Interact, B Dodge, LT Defend.
+- **Naming**: **Skills** = Specials and Supers (Ultimates were retired into 2-bar Supers, 2026-11-03). **Special** (2: LB / RB on the gamepad; Mana only), **Super** (1 slot: RT; 1 to 3 bars of the **SG**, the Super gauge). Combo is X and Unique Y, A is Interact, B Dodge, LT empty.
 - Numbers in the docs are examples unless stated otherwise.
 - Items marked **Proposed** are Claude's suggestions, not confirmed by the user.
 
