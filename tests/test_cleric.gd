@@ -399,7 +399,7 @@ func test_miracle_of_mending_heals_big() -> void:
 	player.health_milli = 50 * 1000
 	_use(sim, MIRACLE, MIRACLE.startup + 1)
 	_check(player.health() == 50 + MIRACLE.heal, "heals %d at 0 stats" % MIRACLE.heal)
-	_check(MIRACLE.heal >= 2 * HEAL.heal and MIRACLE.cooldown_ticks > HEAL.cooldown_ticks, "twice Heal, for a longer cooldown")
+	_check(MIRACLE.heal >= 2 * HEAL.heal and MIRACLE.cooldown_ticks >= HEAL.cooldown_ticks, "twice Heal, for no shorter a cooldown")
 
 
 func test_aegis_of_faith_shrugs_off_lights() -> void:

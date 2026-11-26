@@ -115,8 +115,8 @@ func _idle(sim: CombatSim, ticks: int) -> Array[Dictionary]:
 
 func _test_table() -> void:
 	_check(TABLE.gems.size() == 47, "47 gem kinds")
-	_check(TABLE.kinds_of_face(AttributeData.Face.WEAPON).size() == 28 and TABLE.kinds_of_face(AttributeData.Face.ARMOR).size() == 15,
-		"28 weapon and 16 armor gems (Ward, Quickmend and Stoic retired into Bulwark, Siphon Soul into Lifesteal)")
+	_check(TABLE.kinds_of_face(AttributeData.Face.WEAPON).size() == 27 and TABLE.kinds_of_face(AttributeData.Face.ARMOR).size() == 14,
+		"27 weapon and 14 armor gems (Ward, Quickmend and Stoic retired into Bulwark, Siphon Soul into Lifesteal, Soul Tap into Surge, Wellspring into Regrowth)")
 	var seen := {}
 	for g in TABLE.gems:
 		_check(not seen.has(g.effect), "%s has its own effect" % g.id)

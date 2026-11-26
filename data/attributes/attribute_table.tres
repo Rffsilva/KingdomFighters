@@ -443,7 +443,7 @@ face = 1
 scope = 2
 effect = 39
 values = Array[int]([2, 4, 8])
-description = "Decrease the cooldown of your Specials by {v}%"
+description = "Reduce the cooldown of your Specials by {v}%"
 display_divisor = 1
 
 [sub_resource type="Resource" id="Resource_regrowth"]

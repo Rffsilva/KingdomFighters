@@ -19,7 +19,7 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 | Stat | Kind | Influences | Scales |
 |---|---|---|---|
 | **Strength** | Combat | **Increase to Combo and Unique damage** | Blunt damage, Strength weapons and Skills |
-| **Intelligence** | Combat | Max Mana | Arcane damage, Intelligence weapons and Skills |
+| **Intelligence** | Combat | Shorter Special cooldowns | Arcane damage, Intelligence weapons and Skills |
 | **Dexterity** | Combat | Max **Stamina** | Pierce damage, Dexterity weapons and Skills |
 | **Spirit** | Combat | Super gauge capacity (gain scales with its size) | Holy damage, Spirit weapons and Skills |
 | **Speed** | Secondary | Speed of attacks and Specials, movement speed | Nothing directly (**Proposed**) |
@@ -54,8 +54,7 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 
 ## Intelligence: the Wizard
 **Identity**: the primordial Special user. Plays from afar.
-- **Mana**: raises max Mana. **Proposed** (built): +4 max Mana per point (the Wizard preset: 400 Mana).
-- **Mana regeneration** is no longer a stat effect (2026-10-27): Mana refills from empty in 30 seconds, whatever the stats.
+- **Special cooldowns** (built 2026-11-26, step 3; Mana is gone): each effective point shortens every Special's cooldown by 0.3% (`StatRules.cooldown_cut_tenths_per_point`), applied when the cooldown is set. Never cast time, never the Super.
 
 ## Dexterity: the Ranger
 **Identity**: the active play style. Risky, relies on dodge immunity. Cheaper Stamina makes it feel more active than the others.

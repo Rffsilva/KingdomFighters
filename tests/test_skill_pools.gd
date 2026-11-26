@@ -256,7 +256,7 @@ func test_pool_skills_connect_or_buff() -> void:
 		_check(hit, "%s hits a dummy at some distance" % a.id)
 
 
-func test_pool_specials_cost_mana_only() -> void:
+func test_pool_specials_have_cooldowns_only() -> void:
 	for archetype in _pools:
 		for a in _skills(archetype, "special"):
 			var sim := _sim(a, 200)

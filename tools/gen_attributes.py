@@ -116,7 +116,7 @@ ATTRIBUTES = [
     ("stamina_reservoir", "Stamina Reservoir", A, BODY, "ADD_MAX_STAMINA", (10, 20, 40), 1,
      "Add {v} max Stamina"),
     ("recall", "Recall", A, BODY, "DECREASE_COOLDOWN_BODY", (2, 4, 8), 1,
-     "Decrease the cooldown of your Specials by {v}%"),
+     "Reduce the cooldown of your Specials by {v}%"),
     ("regrowth", "Regrowth", A, BODY, "ADD_HEALTH_REGEN", (500, 1000, 2000), 1000,
      "Add {v} Health regeneration a second"),
     ("ward", "Ward", A, BODY, "ADD_BARRIER", (8, 16, 32), 1,

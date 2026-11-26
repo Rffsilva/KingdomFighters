@@ -35,7 +35,7 @@ This covers attacks, parries, blocks, dodges, Specials, Supers, Ultimates and we
 - **Follow-up actions**: an action can chain into another one by itself when it ends, at no cost (e.g. a barrage's finishing blow).
 - **Movement that stops on contact**: a dash-in move stops where it connects (e.g. a grab).
 - **Status effects**: an action can put a status effect on whoever it hits (see Status Effects below).
-- **Buffs**: an action can give the attacker a temporary state on contact, with a duration, extra poise defense, cheaper Stamina and Mana, and refills when it starts (e.g. Enraged from the Rage Grab, see [skills.md](skills.md)). Buff timers pause during hitstop like every timer.
+- **Buffs**: an action can give the attacker a temporary state on contact, with a duration, extra poise defense, cheaper Stamina, and Stamina refills when it starts (e.g. Enraged from the Rage Grab, see [skills.md](skills.md)). Buff timers pause during hitstop like every timer.
 
 ## Invulnerable Frames
 - Any action can have a window of **invulnerable frames** (a start frame and a count), e.g. a reversal invulnerable during its SF. The dodge's AF and the parry immunity work the same way.
@@ -120,7 +120,7 @@ Like SF6, a button pressed while the character can't act yet is remembered and c
 - **Heavy attacks cancel into Supers** on contact, like into Specials.
 - **Dash attacks**: the **medium attack** cancels the **last 10 frames of a dodge** (see [Dodge](#dodge-a)). Even on whiff: the dodge hits nothing.
 - **Projectile heavies** (Wand, Staff, Catalyst, bow): their AF is over before the projectile lands, so the projectile's contact (hit or block) opens the cancel into Specials and Supers for the rest of the heavy.
-- **A Super or the Ultimate replaces any action still in its SF**: this is the two-button input rule (see [controls.md](controls.md)). The replaced action's Stamina and Mana are given back, since it never came out.
+- **A Super or the Ultimate replaces any action still in its SF**: this is the two-button input rule (see [controls.md](controls.md)). The replaced action's Stamina and Special cooldown are given back, since it never came out.
 
 ## Combos: Gatlings
 Attacks chain into stronger ones by canceling during **any of their AF**, **only on contact** (hit or block, never on whiff):
@@ -159,15 +159,15 @@ Built 2026-10-15 (the user: "the game is a bit slow").
 
 | Resource | Spent by | Recovered by |
 |---|---|---|
-| **Health** | Taking damage | Regeneration: refills from empty in 60 seconds (`StatRules.health_regen_seconds`, decided 2026-10-27; Mana 30 s, Stamina 15 s) for a fighter that regenerates |
+| **Health** | Taking damage | Regeneration: refills from empty in 60 seconds (`StatRules.health_regen_seconds`, decided 2026-10-27; Stamina 10 s) for a fighter that regenerates |
 | **Stamina** | Attacks, dodges, Specials, parries, blocks | Flat regeneration (a variable) |
-| **Mana** | Specials | Attack damage (in proportion to damage dealt), mana regeneration (Intelligence) |
+| **Special cooldowns** (no Mana since 2026-11-26) | Starting a Special sets its slot's cooldown (`ActionData.cooldown_ticks`) | Time; Combo and Unique hits take `cooldown_shave_ticks_per_hit` (6 = 0.1 s) off every running cooldown; Intelligence shortens it when it is set |
 | **Super gauge** | Supers (1 bar), Ultimates (3 bars) | Attack damage and Special damage, dealt and (less) taken |
 
 - **Stamina rule**: an action can only start if the character has **enough Stamina for its full cost**, and the **whole cost is paid when the action starts**. The only ongoing cost is the block's per-frame drain.
 - **Stamina doesn't regenerate during any frame (SF, AF, RF) of an action that costs Stamina.** Movement, Supers and Ultimates don't stop regeneration.
 - **Movement, Supers and Ultimates cost no Stamina**, so a combo can always end with a Super or Ultimate.
-- **Mana**: Specials need their full Mana cost to start, paid upfront like Stamina. Weapon attack damage restores Mana (100% of the damage dealt, a variable). Special damage restores none. Mana also regenerates slowly (prototype: 3 per second, from Intelligence later).
+- **Special cooldowns** (trinity step 3, 2026-11-26): there is no Mana. Each Special slot has a counter; a Special starts only when its slot's counter is 0 and sets the full cooldown (Mana 20 became 4 s, 40 became 20 s, linear between, rounded to 0.5 s: `tools/gen_cooldowns.py`). A Combo or Unique hit shaves every running cooldown; Special damage does not. Intelligence: cooldown x (1000 - eff(Intelligence) x 3 / 1000) / 1000, when it is set. A Super that replaces a Special in its SF gives its cooldown back. The slot shows a dark sweep while cooling and a flash when ready.
 
 ## Status Effects (crowd control)
 Built 2026-10-15. **Cut to six on 2026-10-27** (streamlining round 2): Bound became Rooted (75 frames now, not 150), Chilled became Slowed, and Winded and Dazed became Staggered; the **Proposed** mapping, numbers unchanged on the survivors. Every number is **Proposed**. An attack, Skill or projectile can carry a **status effect** that it puts on whoever it **hits** (not on a block or a parry). It's data: a `BuffData` on the action's `hit_status`. A fighter has one status effect at a time; a new one replaces the old one. Status timers pause during hitstop like every timer, and a KO clears the effect.
@@ -193,10 +193,10 @@ The data is in `data/statuses/`. The arena tints a fighter toward the status's c
 ## Damage
 The game has **one element**; Skills have an element only as flavor (look and sound, see [damage-types.md](soft-classes/damage-types.md)).
 
-- **Attack damage** comes from weapon attacks (RB, RT, LB). It restores Mana in proportion to the damage dealt and builds the Super gauge.
-- **Special damage** comes from Specials. It scales with the held weapons of the Special's type (a Neutral Special: its own scaling; see Scaling). It does **not** restore Mana but does build the Super gauge.
+- **Attack damage** comes from weapon attacks (RB, RT, LB). It shaves the Special cooldowns and builds the Super gauge.
+- **Special damage** comes from Specials. It scales with the held weapons of the Special's type (a Neutral Special: its own scaling; see Scaling). It shaves no cooldown but does build the Super gauge.
 - **Damage taken** from weapon attacks and Specials also builds the target's Super gauge, at half the rate of dealing it (see [skills.md](skills.md#super-gauge-supers-and-ultimates)).
-- This creates the loop: **weapon attacks → Mana → Specials**.
+- This creates the loop: **weapon attacks → shorter cooldowns → Specials**.
 - **Armor defense** reduces all damage taken (see [equipment-and-loot.md](equipment-and-loot.md)).
 
 ## Scaling
