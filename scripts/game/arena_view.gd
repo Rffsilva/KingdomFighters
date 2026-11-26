@@ -1350,6 +1350,7 @@ func _draw() -> void:
 	_draw_bursts()
 	_draw_beams()
 	_draw_heal_waves()
+	_draw_cast_indicators()
 	_draw_sky_strikes()
 	_draw_race_motes()
 	_draw_impacts()
@@ -2609,6 +2610,61 @@ func _draw_heal_waves() -> void:
 			var a := TAU * k / 8.0 + 0.3
 			var at := _ground(ground, Vector2(cos(a), sin(a)) * radius) - Vector2(0, t * 34.0)
 			_draw_heal_cross(at, 5.0 * (1.0 - t * 0.5), Color(colors[1], alpha))
+
+
+## The cast indicator: every Skill button a fighter holds past the tap shows where the Skill will go (a line for
+## a projectile, a circle for an area, a cone, an arrow for a dash, a ring on the chosen ally for an aimed heal),
+## in its element's colors. View only (CastIndicator reads the sim).
+func _draw_cast_indicators() -> void:
+	for i in sim.fighters.size():
+		var f := sim.fighters[i]
+		for k in 3:
+			if f.status == FighterState.Status.KO or not CastIndicator.showing(sim, f, k):
+				continue
+			_draw_cast_shape(f, CastIndicator.describe(sim, f, k), CastIndicator.skill_of(f, k))
+
+
+func _draw_cast_shape(f: FighterState, d: Dictionary, a: ActionData) -> void:
+	if d.is_empty():
+		return
+	var colors: Array = SkillShapes.colors_of(a, f.stats)
+	var pulse := 0.65 + 0.2 * sin(sim.tick * 0.3)
+	var feet := to_screen(f.pos)
+	var dir: Vector2 = Vector2(Facing.VECTORS[d.dir]) / Facing.SCALE
+	var core: Color = Color(colors[1], pulse)
+	var edge := Color(STYLE.ink, 0.5)
+	match d.shape:
+		CastIndicator.SHAPE_LINE, CastIndicator.SHAPE_ARROW:
+			var tip := _ground(feet, dir * float(d.length))
+			draw_line(feet, tip, edge, 7.0)
+			draw_line(feet, tip, core, 3.0)
+			var side := Vector2(-dir.y, dir.x) * 10.0
+			var back := dir * 14.0
+			var head := PackedVector2Array([tip, _ground(tip, -back + side), _ground(tip, -back - side)])
+			draw_colored_polygon(head, core)
+		CastIndicator.SHAPE_CONE:
+			var length: float = d.length
+			var half: float = length * float(d.cone) / 100.0
+			var side2 := Vector2(-dir.y, dir.x)
+			var pts := PackedVector2Array([feet, _ground(feet, dir * length + side2 * half), _ground(feet, dir * length - side2 * half)])
+			draw_colored_polygon(pts, Color(colors[0], 0.25 * pulse))
+			draw_polyline(PackedVector2Array([pts[1], pts[0], pts[2]]), core, 2.0)
+		CastIndicator.SHAPE_CIRCLE:
+			var at := _ground(feet, dir * float(d.center))
+			var r: float = d.radius
+			draw_set_transform(at, 0.0, Vector2(1.0, Y_SCALE))
+			_floor_wash(r, Color(colors[0], 0.16 * pulse))
+			_arc(Vector2.ZERO, r, 0.0, TAU, 0, edge, 5.0)
+			_arc(Vector2.ZERO, r, 0.0, TAU, 0, core, 2.5)
+			draw_set_transform(Vector2.ZERO)
+		CastIndicator.SHAPE_RING:
+			var ring_at := to_screen(sim.fighters[d.target].pos)
+			var rr := float(sim.fighters[d.target].stats.radius()) + 8.0
+			draw_set_transform(ring_at, 0.0, Vector2(1.0, Y_SCALE))
+			_arc(Vector2.ZERO, rr, 0.0, TAU, 0, edge, 5.0)
+			_arc(Vector2.ZERO, rr, 0.0, TAU, 0, core, 2.5)
+			draw_set_transform(Vector2.ZERO)
+			_draw_heal_cross(ring_at - Vector2(0, rr * 2.2), 5.0, core)
 
 
 ## A small cross of light (a heal mote).

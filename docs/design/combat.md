@@ -87,6 +87,9 @@ Like SF6, a button pressed while the character can't act yet is remembered and c
 - **Hyperarmor** is a property of certain attacks, Supers and Ultimates.
 - **Invulnerability**: Supers and Ultimates are invulnerable during their **SF**. Ultimates are also invulnerable during their **AF**.
 
+## Casting on release
+Skills start on the tick their button is let go (`SimInput.*_held`, `CombatSim._cast_releases`); a press from the AI or auto combat still casts at once. Held past `cast_tap_ticks` the held direction aims the cast, and a single-target heal lands on the ally nearest that direction (`heal_target_of`, the attack lock's cosine rule), on the caster with no direction.
+
 ## Cancels
 - **On hit**, all attacks, Specials, Supers and Ultimates can be canceled into a **dodge**.
 - **Some Specials** can be canceled into **Supers and Ultimates**.

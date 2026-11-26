@@ -121,6 +121,9 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## pixels of the user (centre to centre) is healed by the same `heal`.
 ## 0: the user alone.
 @export var heal_radius := 0
+## A single-target heal (no heal_radius) held toward an ally lands on the one within this many pixels; 0 uses
+## SimConfig.heal_aim_range_px.
+@export var heal_range := 0
 ## The action hits nothing: no melee hitbox (e.g. a heal or a buff).
 @export var no_hitbox := false
 

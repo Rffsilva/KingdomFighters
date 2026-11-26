@@ -179,6 +179,13 @@ extends Resource
 @export var auto_support_range := 160
 ## A heal goes off only below this percent of max Health.
 @export var auto_heal_below_percent := 70
+## Cast on release: a Skill button let go within this many ticks is a tap (the Skill goes where the stick pointed
+## at the release); held longer, it was aimed (the cast indicator shows from here). Proposed.
+@export var cast_tap_ticks := 8
+## A single-target heal aimed with a direction reaches the ally nearest that direction within this many pixels
+## (an ActionData's own `heal_range` first), and only one inside the cone of this cosine (x 1000, 500 is 60 degrees).
+@export var heal_aim_range_px := 260
+@export var heal_aim_min_permille := 500
 ## Walking speed, in percent, while an automatic attack plays (one that
 ## doesn't move the fighter itself).
 @export var auto_walk_percent := 70

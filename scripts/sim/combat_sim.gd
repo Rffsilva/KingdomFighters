@@ -213,9 +213,14 @@ func step(inputs: Array[SimInput]) -> void:
 
 func _handle_input(f: FighterState, input: SimInput) -> void:
 	if f.status == FighterState.Status.KO:
+		f.cast_hold = [0, 0, 0]
+		f.cast_cancelled = 0
 		return
 	f.defense_held = input.defense_held
-	var pressed := _pressed_action(f, input)
+	var released := _cast_releases(f, input)
+	if f.status == FighterState.Status.KO:
+		return
+	var pressed := _pressed_action(f, input, released)
 	if pressed:
 		f.buffered = pressed
 		f.buffer_ticks = buffer_frames_early(pressed) + 1
@@ -229,7 +234,10 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 		elif can_start(f, f.buffered):
 			next = f.buffered
 	if next:
-		_start_action(f, next, input.aim_dir if input.aim_dir != Facing.NONE else input.move_dir)
+		var dir := input.aim_dir if input.aim_dir != Facing.NONE else input.move_dir
+		if dir == Facing.NONE and released != 0:
+			dir = f.cast_aim
+		_start_action(f, next, dir, dir if released != 0 else input.move_dir)
 		f.buffered = null
 		f.buffer_ticks = 0
 	if f.status == FighterState.Status.FREE and input.move_dir != Facing.NONE:
@@ -255,16 +263,41 @@ func _walks_while_attacking(f: FighterState) -> bool:
 	return a.move_distance == 0 or f.action_tick < a.move_start or f.action_tick >= a.move_start + a.move_frames
 
 
-func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
+## Cast on release: counts how long each Skill button (LB, RB, RT) has been held and returns the buttons that
+## let go this tick as a mask (bit 0 LB, 1 RB, 2 RT), unless another action was pressed during the hold (it
+## cancelled the aim). Keeps the direction held while aiming. A press (the AI, auto combat) needs none of this.
+func _cast_releases(f: FighterState, input: SimInput) -> int:
+	var held := [input.special_1_held, input.special_2_held, input.super_held]
+	var other := input.normal or input.unique or input.dodge or input.medium_attack or input.defense
+	var dir := input.aim_dir if input.aim_dir != Facing.NONE else input.move_dir
+	var released := 0
+	for k in 3:
+		if held[k]:
+			f.cast_hold[k] += 1
+			if other:
+				f.cast_cancelled |= 1 << k
+			if dir != Facing.NONE and f.cast_hold[k] > config.cast_tap_ticks:
+				f.cast_aim = dir
+		elif f.cast_hold[k] > 0:
+			if f.cast_cancelled & (1 << k) == 0 and f.status != FighterState.Status.KO:
+				released |= 1 << k
+			f.cast_hold[k] = 0
+			f.cast_cancelled &= ~(1 << k)
+	if not held[0] and not held[1] and not held[2] and released == 0:
+		f.cast_aim = -1
+	return released
+
+
+func _pressed_action(f: FighterState, input: SimInput, released := 0) -> ActionData:
 	var supers := f.supers()
-	if input.super_move and not supers.is_empty() and supers[0]:
+	if (input.super_move or released & 4 != 0) and not supers.is_empty() and supers[0]:
 		return supers[0]
 	var dodge := f.stats.usable_dodge()
 	if input.dodge and dodge:
 		return dodge
 	var w := weapon_of(f)
 	var specials := f.specials()
-	var special_buttons := [input.special_1, input.special_2]
+	var special_buttons := [input.special_1 or released & 1 != 0, input.special_2 or released & 2 != 0]
 	for k in mini(special_buttons.size(), specials.size()):
 		if special_buttons[k] and specials[k]:
 			return specials[k]
@@ -827,7 +860,7 @@ func _apply_cost_buff(f: FighterState, cost: int) -> int:
 	return cost * f.buff.cost_percent / 100 if f.buff else cost
 
 
-func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
+func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.NONE) -> void:
 	var cooldown := cooldown_ticks_of(f, a)
 	if a.is_special:
 		# Echo gems: a chance for a Special to start no cooldown.
@@ -861,6 +894,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 		f.facing = dir
 	_auto_face(f, a, dir)
 	_enter_action(f, a)
+	f.heal_target = heal_target_of(f, a, heal_dir)
 	if a.kind == ActionData.Kind.DODGE and f.unique_mask & Uniques.bit(Uniques.SKYFALL) and f.dive_rest_ticks <= 0:
 		f.dive_ticks = Uniques.value(f.stats, Uniques.SKYFALL, 0) * TICKS_PER_SECOND
 	if dash_attack:
@@ -882,6 +916,34 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 		f.paid_cd_slot = slot
 	if a == weapon_of(f).unique and AutoCombat.applies(f):
 		f.auto_unique_ticks = config.auto_unique_cooldown_ticks
+
+
+## Who a single-target heal `a` cast by `f` lands on: the ally nearest the held direction `dir` (the integer
+## cosine rule of the attack lock) within its range, the caster (-1) with no direction or no ally there.
+## Party heals (heal_radius) and anything else keep their shape.
+func heal_target_of(f: FighterState, a: ActionData, dir: int) -> int:
+	if a.heal <= 0 or a.heal_radius > 0 or dir == Facing.NONE:
+		return -1
+	var reach := f.stats.scaled(a.heal_range if a.heal_range > 0 else config.heal_aim_range_px)
+	var best := -1
+	var best_aim := 0
+	var best_gap := 0
+	for j in fighters.size():
+		var t := fighters[j]
+		if t == f or t.stats.replica or t.lies_dead() or t.status == FighterState.Status.KO or t.health_milli <= 0 \
+				or hostile(f, t):
+			continue
+		var gap := gap_px(f, t)
+		if gap > reach:
+			continue
+		var aim := _aim_score(f, t, dir)
+		if aim < config.heal_aim_min_permille:
+			continue
+		if best == -1 or aim > best_aim or (aim == best_aim and gap < best_gap):
+			best = j
+			best_aim = aim
+			best_gap = gap
+	return best
 
 
 ## Proximity lock: every attack and Skill turns toward an opponent in its
@@ -2815,8 +2877,11 @@ func _apply_self_effects() -> void:
 				"count": f.action.summon_count, "action": f.action.id, "tempered": tempered})
 		if f.action.heal > 0:
 			var amount := skill_heal_milli(f, f.action, f.action.heal)
-			var healed := heal(f, amount)
-			events.append({"type": "heal", "target": i, "amount": (healed + 500) / 1000})
+			var who := f.heal_target if f.heal_target >= 0 and f.heal_target < fighters.size() else i
+			if who != i and (fighters[who].health_milli <= 0 or fighters[who].lies_dead()):
+				who = i
+			var healed := heal(fighters[who], amount)
+			events.append({"type": "heal", "target": who, "amount": (healed + 500) / 1000})
 			if f.action.heal_radius > 0:
 				events.append({"type": "heal_wave", "fighter": i, "pos": f.pos, "radius": f.action.heal_radius,
 					"action": f.action.id})
