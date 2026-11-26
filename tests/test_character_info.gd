@@ -17,7 +17,7 @@ func _init() -> void:
 	_check(text.contains("Weapons: Myrmidon Halberd"), "the weapons are listed: %s" % text)
 	_check(text.contains("Armor %d" % f.stats.total_defense(sim.rules)), "Armor is listed")
 	_check(text.contains("Health %d" % f.max_health()), "the maximums are listed")
-	_check(text.contains("Combo hit 1 ") and text.contains("Stamina regen a second ") and text.contains("Carry capacity "),
+	_check(text.contains("Combo hit 1 ") and text.contains("Health regen a second ") and text.contains("Carry capacity "),
 		"damage per hit, regeneration and the rest are listed")
 	# The page: Overview cards, then the Skills tab.
 	var page := CharacterPage.new()

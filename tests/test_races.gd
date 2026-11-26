@@ -144,7 +144,7 @@ func _test_humans_are_the_frame_of_reference() -> void:
 	for pair in [[HUMAN, null], [null, FIGHTER], [HUMAN, FIGHTER]]:
 		var f := FighterState.new(PLAYER.with_race(pair[0], pair[1]), _rules)
 		_check(f.max_health() == plain.max_health() and f.stats.recharge_percent() == 100
-			and f.max_stamina() == plain.max_stamina() and f.stats.radius() == plain.stats.radius()
+			and f.stats.dodge_percent() == 100 and f.stats.radius() == plain.stats.radius()
 			and f.stats.size_percent() == 100 and f.stats.damage_percent() == 100
 			and f.stats.speed_percent() == 100, "%s / %s is the plain fighter" % pair)
 
@@ -200,8 +200,8 @@ func _test_skeleton_chart() -> void:
 	# Brittle and short of Mana and Spirit, but tireless, hard hitting and strong.
 	_check(SKELETON.health_percent < 100 and SKELETON.recharge_percent < 100 and SKELETON.spirit_percent < 100,
 		"skeletons have less Health, Recharge and Spirit")
-	_check(SKELETON.stamina_percent > 100 and SKELETON.damage_percent > 100 and SKELETON.carry_weight_percent > 100,
-		"skeletons have more Stamina, Damage and Carry Weight")
+	_check(SKELETON.dodge_percent > 100 and SKELETON.damage_percent > 100 and SKELETON.carry_weight_percent > 100,
+		"skeletons have more Dodge, Damage and Carry Weight")
 	_check(SKELETON.speed_percent == 100 and SKELETON.size_percent == 100, "and a human's speed and size")
 	_check(SKELETON.revive_ticks == 5 * 60, "the bones come back after 5 seconds")
 	_check(HUMAN.revive_ticks == 0 and GOBLIN.revive_ticks == 0, "other races stay down")
@@ -233,20 +233,15 @@ func _test_resources() -> void:
 	var special: ActionData = load("res://data/specials/fireball.tres")
 	_check(sim_g.cooldown_ticks_of(sim_g.fighters[0], special) == sim_h.cooldown_ticks_of(sim_h.fighters[0], special) * 100 / GOBLIN.recharge_percent,
 		"goblins' Specials come back sooner by their Recharge")
-	_check(goblin.max_stamina() == human.max_stamina(), "goblins have a human's Stamina")
 	_check(_rules.carry_capacity(goblin.stats) == _rules.carry_capacity(human.stats), "goblins carry as much as humans")
 	var big := FighterState.new(PLAYER.with_race(HUMAN, ELITE), _rules)
 	_check(big.max_health() == human.max_health() * 3, "an Elite has a big Health pool")
 	var grunt := FighterState.new(PLAYER.with_race(HUMAN, GRUNT), _rules)
 	_check(grunt.max_health() == human.max_health() / 2, "a Grunt has half the Health")
-	# Stamina and Carry Weight scale too.
+	# Carry Weight scales too.
 	var hardy: RaceData = HUMAN.duplicate()
-	hardy.stamina_percent = 150
 	hardy.carry_weight_percent = 50
 	var f := FighterState.new(PLAYER.with_race(hardy, null), _rules)
-	_check(f.max_stamina() == human.max_stamina() * 150 / 100, "the race scales Stamina")
-	_check(absi(_rules.stamina_regen_milli_per_second(f.stats)
-		- _rules.stamina_regen_milli_per_second(human.stats) * 150 / 100) <= 40, "and Stamina regen")
 	_check(_rules.carry_capacity(f.stats) == _rules.carry_capacity(human.stats) / 2, "Carry Weight scales capacity")
 
 
@@ -421,7 +416,7 @@ func _gatling_length(r: RaceData, u: UnitData) -> int:
 
 
 func _test_elite_limits() -> void:
-	for button in ["light", "medium", "heavy", "defense"]:
+	for button in ["light", "medium", "heavy"]:
 		var sim := _sim(HUMAN, ELITE, 10)
 		_check(not _actions_seen(sim, 0, 40, {0: [_input(button)]}).is_empty(), "an Elite can use the %s" % button)
 	var sim := _sim(HUMAN, ELITE, 10)
@@ -636,7 +631,7 @@ func _test_grunt_archers() -> void:
 func _test_soldier_weapons_follow_the_weapon_rules() -> void:
 	for w in GOBLIN.soldier_weapons:
 		var moves := [w.light_attack, w.medium_attack, w.heavy_attack]
-		_check(w.defense != null and not moves.has(null), "%s has all 4 moves" % w.id)
+		_check(not moves.has(null), "%s has its 3 attacks" % w.id)
 		_check(not w.types().is_empty() and w.scaling != null, "%s has a type and a scaling" % w.id)
 		_check(w.has_type(ActionData.WeaponClass.RANGED) == (w.id == &"scrap_bow"), "only the scrap bow is Ranged")
 		_check(w.two_handed == (w.id in [&"scrap_bow", &"warcleaver"]), "%s hands" % w.id)
@@ -681,8 +676,8 @@ func _test_skeleton_gear() -> void:
 		_check(not weapons.is_empty(), "skeleton %ss have a weapon" % u.id)
 		for w in weapons:
 			_check(w.soldier_unit == u.id and not CATALOG.weapons.has(w), "%s is the %s's, and soldiers only" % [w.id, u.id])
-			_check(w.light_attack != null and w.medium_attack != null and w.heavy_attack != null and w.defense != null,
-				"%s has all 4 moves" % w.id)
+			_check(w.light_attack != null and w.medium_attack != null and w.heavy_attack != null,
+				"%s has its 3 attacks" % w.id)
 			_check(ResourceLoader.exists("res://art/weapons/%s/weapon.png" % w.id), "%s has art" % w.id)
 			_check(w.has_type(ActionData.WeaponClass.RANGED) == (w.id == &"bone_bow"), "only the bone bow is Ranged")
 			_check(w.two_handed == (w.id in [&"bone_bow", &"bone_halberd"]), "%s hands" % w.id)
@@ -889,8 +884,8 @@ func _test_late_races() -> void:
 			for w in weapons:
 				_check(ResourceLoader.exists("res://art/weapons/%s/weapon.png" % w.id), "%s has art" % w.id)
 				_check(w.two_handed == (u == ELITE or w.archer), "%s hands" % w.id)
-				_check(w.light_attack != null and w.medium_attack != null and w.heavy_attack != null and w.defense != null,
-					"%s has its moves" % w.id)
+				_check(w.light_attack != null and w.medium_attack != null and w.heavy_attack != null,
+					"%s has its 3 attacks" % w.id)
 		_check(not CATALOG.weapons.has(race.soldier_weapons[0]), "%s's soldier weapons stay out of the catalog" % race.id)
 		_test_race_body_and_armor(race, look)
 	_check(ORC.carry_weight_percent > 100 and ORC.speed_percent < 100, "orcs carry more and move slower")

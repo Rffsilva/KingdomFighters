@@ -57,7 +57,7 @@ func _test_bake() -> void:
 	var quick := SkillUpgrades.bake(FIREBALL, ["b"])
 	_check(quick.startup == FIREBALL.startup - 2 and quick.recovery == FIREBALL.recovery - 3, "Technique: faster")
 	var cheap := SkillUpgrades.bake(FIREBALL, ["b", "b1"])
-	_check(cheap.cooldown_ticks == FIREBALL.cooldown_ticks * 75 / 100 and cheap.stamina_cost == 8, "Tempo: costs 25% less")
+	_check(cheap.cooldown_ticks == FIREBALL.cooldown_ticks * 75 / 100, "Tempo: costs 25% less")
 	var reach := SkillUpgrades.bake(FIREBALL, ["a", "a1"])
 	_check(reach.projectile != FIREBALL.projectile and reach.projectile.speed > FIREBALL.projectile.speed, "Reach: a faster projectile, its own copy")
 	var guard := SkillUpgrades.bake(FIREBALL, ["b", "b2"])
@@ -80,7 +80,7 @@ func _test_every_skill() -> void:
 			for path in [["a", "a1", "a1m"], ["a", "a1", "a1n"], ["a", "a2", "a2m"], ["a", "a2", "a2n"],
 					["b", "b1", "b1m"], ["b", "b1", "b1n"], ["b", "b2", "b2m"], ["b", "b2", "b2n"]]:
 				var baked := SkillUpgrades.bake(skill, path)
-				_check(baked.startup >= 1 and baked.recovery >= 0 and baked.cooldown_ticks >= 0 and baked.stamina_cost >= 0,
+				_check(baked.startup >= 1 and baked.recovery >= 0 and baked.cooldown_ticks >= 0,
 					"%s along %s stays legal" % [skill.id, path])
 				_check(baked.id == skill.id and baked.is_special == skill.is_special and baked.super_cost == skill.super_cost,
 					"%s along %s keeps its kind and cost" % [skill.id, path])

@@ -67,19 +67,19 @@ func _test_tips() -> void:
 	ViewSettings.set_hints(true, VIEW_FILE)
 	Tips.load_again()
 	_check(Tips.take(&"nonsense") == "", "an unknown tip says nothing")
-	var first := Tips.take(&"low_stamina")
+	var first := Tips.take(&"no_dodge")
 	_check(first != "", "a tip is told the first time")
-	_check(Tips.take(&"low_stamina") == "", "...and never again")
-	_check(Tips.is_shown(&"low_stamina"), "...it is remembered")
+	_check(Tips.take(&"no_dodge") == "", "...and never again")
+	_check(Tips.is_shown(&"no_dodge"), "...it is remembered")
 	Tips.load_again()
-	_check(Tips.is_shown(&"low_stamina") and Tips.take(&"low_stamina") == "", "...also after a restart")
+	_check(Tips.is_shown(&"no_dodge") and Tips.take(&"no_dodge") == "", "...also after a restart")
 	ViewSettings.set_hints(false, VIEW_FILE)
 	_check(Tips.take(&"skill_ready") == "" and not Tips.is_shown(&"skill_ready"), "Hints off tells nothing and spends nothing")
 	_check(not Tips.take_legend_run(), "...and no legend")
 	ViewSettings.set_hints(true, VIEW_FILE)
 	_check(Tips.take(&"skill_ready") != "", "Hints on again tells it")
 	Tips.reset()
-	_check(Tips.shown_ids().is_empty() and Tips.take(&"low_stamina") != "", "reset tells every tip again")
+	_check(Tips.shown_ids().is_empty() and Tips.take(&"no_dodge") != "", "reset tells every tip again")
 	var runs := 0
 	while Tips.take_legend_run() and runs < 10:
 		runs += 1
@@ -107,12 +107,12 @@ func _test_tracker() -> void:
 	tracker.observe(sim, 0, none)
 	_check(tracker.text == "", "a tracker that is off says nothing")
 	tracker.enabled = true
-	sim.fighters[0].stamina_milli = 0
+	sim.fighters[0].dodge_charges = 0
 	for k in TipTracker.SETTLE_TICKS - 1:
 		tracker.observe(sim, 0, none)
-	_check(tracker.text == "", "low Stamina has to hold for a moment first")
+	_check(tracker.text == "", "no dodge charge has to hold for a moment first")
 	tracker.observe(sim, 0, none)
-	_check(tracker.text == Tips.TEXTS[&"low_stamina"], "low Stamina is told")
+	_check(tracker.text == Tips.TEXTS[&"no_dodge"], "no dodge charge is told")
 	_check(tracker.ticks > 0, "...and stays on screen for a while")
 	for k in 3 * (TipTracker.SHOW_TICKS + 1):
 		tracker.observe(sim, 0, none)
@@ -120,7 +120,7 @@ func _test_tracker() -> void:
 	_check(Tips.is_shown(&"skill_ready"), "...a Skill that is ready was told after it")
 	var parry: Array[Dictionary] = [{"type": "parry", "perfect": true, "target": 0, "attacker": 0}]
 	tracker.observe(sim, 0, parry)
-	_check(tracker.text == Tips.TEXTS[&"perfect_parry"], "a first Perfect parry is told")
+	_check(tracker.text == Tips.TEXTS[&"perfect_block"], "a first Perfect parry is told")
 	var other: Array[Dictionary] = [{"type": "parry", "perfect": true, "target": 5, "attacker": 0}]
 	Tips.reset()
 	tracker.text = ""
@@ -250,14 +250,14 @@ func _test_coach() -> void:
 	_check(c.lesson().contains("mid attack"), "hits taken mid swing are named")
 	c.hits_while_acting = 2
 	c.blocks = 0
-	_check(c.lesson().contains("never blocked"), "no block is named")
+	_check(c.lesson().contains("never dodged or blocked"), "no block is named")
 	c.parries = 1
 	c.dashes = 0
 	_check(c.lesson().contains("never dashed"), "no dash is named")
 	c.dashes = 1
-	c.empty_stamina_ticks = c.ticks
-	_check(c.lesson().contains("Stamina"), "an empty Stamina is named")
-	c.empty_stamina_ticks = 0
+	c.no_dodge_ticks = c.ticks
+	_check(c.lesson().contains("dodge charge"), "no dodge charge is named")
+	c.no_dodge_ticks = 0
 	c.has_special = true
 	_check(c.lesson().contains("Special"), "no Special used is named")
 	c.has_super = true

@@ -63,7 +63,6 @@ func _skill(id: StringName, startup := 10, active := 4, recovery := 10) -> Actio
 	a.hitstun = 18
 	a.blockstun = 10
 	a.cooldown_ticks = 0
-	a.stamina_cost = 0
 	return a
 
 
@@ -84,7 +83,7 @@ func _sim(skill: ActionData, gap := 10) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	player.specials = [skill, null]
 	player.infinite_specials = true
-	player.infinite_stamina = true
+	player.infinite_dodges = true
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	var sim := CombatSim.new(CONFIG)

@@ -343,7 +343,7 @@ func test_execution_dashes_in_and_the_blow_connects() -> void:
 	var sim := _sim(AXE, AXE, 130, EXECUTION)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
-	player.stamina_milli = 0
+	player.dodge_charges = 0
 	var hits := 0
 	var escaped := false
 	for _i in 90:
@@ -353,7 +353,7 @@ func test_execution_dashes_in_and_the_blow_connects() -> void:
 	_check(hits == 2, "the dash-in and the death blow hit (%d)" % hits)
 	_check(not escaped, "the blow lands inside the dash's hitstun")
 	_check(player.buff == CROWDS_FAVOR, "the crowd's favor on contact")
-	_check(player.stamina_milli >= (player.stats.max_stamina - 5) * 1000, "Stamina refilled")
+	_check(player.dodge_charges == sim.rules.dodge_charges, "dodge charges refilled")
 	_check(EXECUTION.poise == ActionData.Poise.ULTIMATE and EXECUTION.cancels_anything, "an Ultimate")
 
 

@@ -368,7 +368,7 @@ func test_forbidden_chapter_enlightens_on_contact_only() -> void:
 	_check(_hits(events) == 5 and _taken_milli(sim) - _dot_milli(events) == 5 * FORBIDDEN_CHAPTER.damage * 1000,
 		"5 hits of %d (got %d)" % [FORBIDDEN_CHAPTER.damage, _hits(events)])
 	_check(flinched, "a Boss flinches")
-	_check(player.buff == FORBIDDEN_CHAPTER.contact_buff and player.buff.cost_percent == 50,
+	_check(player.buff == FORBIDDEN_CHAPTER.contact_buff,
 		"Enlightened on contact")
 	var whiff := _sim(SCROLL, null, Vector2i(500, 0), [FORBIDDEN_CHAPTER])
 	whiff.fighters[0].super_milli = 3 * BAR
@@ -381,7 +381,7 @@ func test_time_warp_rewinds() -> void:
 	var player := sim.fighters[0]
 	player.super_milli = 3 * BAR
 	player.health_milli = 100 * 1000
-	player.stamina_milli = 0
+	player.dodge_charges = 0
 	_run(sim, 1, {0: _input("ult")})
 	_check(player.action == TIME_WARP, "starts with the Codex (Magic)")
 	_run(sim, TIME_WARP.startup - 2)
@@ -391,7 +391,7 @@ func test_time_warp_rewinds() -> void:
 	_check(player.is_invulnerable(), "and its AF")
 	_check(player.health_milli >= 140 * 1000, "heals 40 (got %d)" % player.health_milli)
 	_check(player.buff == TIME_WARP.self_buff
-		and player.stamina_milli == player.max_stamina() * 1000, "Stamina rewound to full")
+		and player.dodge_charges == sim.rules.dodge_charges, "dodge charges rewound to full")
 	_check(sim.fighters[1].status == FighterState.Status.HITSTUN and _taken_milli(sim) == TIME_WARP.damage * 1000,
 		"the burst makes a Boss flinch for %d" % TIME_WARP.damage)
 	for _i in 60:

@@ -38,7 +38,7 @@ func _init() -> void:
 	var tiers: BuffTiers = preload("res://data/buff_tiers.tres")
 	_check(text.contains("Buffs") and text.contains("art/ui/buffs/poise.svg"),
 		"buff icons")
-	_check(text.contains("%d%% cheaper" % tiers.cost_cut[2]) and text.contains("+%d damage" % tiers.hit_damage[0]),
+	_check(text.contains("+%d damage" % tiers.hit_damage[0]),
 		"buff tier values from BuffTiers")
 	# The Fists light: 4 / 3 / 6 with 10 hitstun is +2 on hit.
 	var light: ActionData = Glossary.FISTS_LIGHT

@@ -787,7 +787,7 @@ func _test_barrowfields() -> void:
 	_check(s.status_effect != null and s.status_effect.id == &"slowed", "Death Knell: a neighbour of the fallen is slowed")
 
 
-## Gor'Thak's Line Breaker: a block is broken by the wearer's melee hit (a share of it comes through, a longer stun,
+## Gor'Thak's Line Breaker: a Block is broken by the wearer's melee hit (the hit lands,
 ## no guard to come back to), then it rests; without the unique a block holds.
 func _test_line_break() -> void:
 	var shield: WeaponData = load("res://data/weapons/round_shield/round_shield.tres")
@@ -814,8 +814,7 @@ func _test_line_break() -> void:
 		var low := hp
 		for k in 90:
 			var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
-			inputs[1].defense = true
-			inputs[1].defense_held = true
+			inputs[1].unique = k % 30 == 0
 			inputs[0].normal = k % 30 == 5
 			sim.step(inputs)
 			low = mini(low, foe.health_milli - foe.stagger_milli - foe.barrier_milli)
@@ -960,13 +959,13 @@ func _test_orc_field() -> void:
 	var dsim := _sim(null, null, 1)
 	_wear(dsim, "pants", &"warchanters_greaves")
 	var d := dsim.fighters[0]
-	d.stamina_milli = 0
+	d.dodge_charges = 0
 	var plain := _sim(null, null, 1)
-	plain.fighters[0].stamina_milli = 0
+	plain.fighters[0].dodge_charges = 0
 	var ticks := Uniques.value(d.stats, Uniques.DRUMBEAT, 0) * 60 + 5
 	_step(dsim, ticks)
 	_step(plain, ticks)
-	_check(d.stamina_milli > plain.fighters[0].stamina_milli, "the chant beats and gives Stamina back")
+	_check(d.dodge_charges > plain.fighters[0].dodge_charges, "the chant beats and gives a dodge charge back")
 
 
 func _test_troll_field() -> void:

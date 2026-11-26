@@ -1131,7 +1131,12 @@ func _resolve_hits() -> void:
 			f.connected_with.append(j)
 			# Remember the action and poise now: in a trade, applying the
 			# first hit clears the other attacker's action.
-			results.append({"type": _defense_type(t, f.pos), "attacker": i, "target": j,
+			var kind := _defense_type(t, f.pos)
+			if kind == "parry" and _line_break_ready(f, t):
+				# Line Breaker: a melee hit breaks a Block and lands.
+				_line_broken(f, i, t)
+				kind = "hit"
+			results.append({"type": kind, "attacker": i, "target": j,
 				"action": f.action, "poise": attack_poise(f), "facing": _push_facing(f, t), "melee": true,
 				"damage_milli": hit_damage_milli(f, f.action, true)})
 		_bat_bombs(f, i)
@@ -3345,6 +3350,8 @@ func poise_damage_milli(f: FighterState, level: int) -> int:
 func apply_buff(f: FighterState, b: BuffData) -> void:
 	f.buff = b
 	f.buff_ticks = b.duration + f.stats.armor_attribute(AttributeData.Effect.ADD_BUFF_SECONDS) * TICKS_PER_SECOND
+	if b.refill_dodge_percent > 0:
+		f.dodge_charges = mini(f.dodge_charges + (rules.dodge_charges * b.refill_dodge_percent + 99) / 100, rules.dodge_charges)
 
 
 ## Damage (×1000) an attack deals to `t` after its armor's defense.

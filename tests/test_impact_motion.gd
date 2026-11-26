@@ -74,7 +74,7 @@ func _player(preset: String) -> FighterStats:
 			"intelligence", "dexterity", "spirit", "speed", "carry_weight", "vitality", "level"]:
 		s.set(key, p.get(key))
 	s.infinite_specials = true
-	s.infinite_stamina = true
+	s.infinite_dodges = true
 	s.infinite_super = true
 	return s
 

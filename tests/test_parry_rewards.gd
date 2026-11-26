@@ -1,14 +1,15 @@
 extends SceneTree
-## Headless tests for the parry rewards (decided 2026-10-30): a Perfect parry
-## in the first frames of the window is Stamina positive, a normal parry refunds
-## part of its cost, the parried attacker takes poise damage (and a Perfect
-## parry stuns it), the first hit after a parry deals more, and what is
-## cancelled out of a parry is immune through its SF and AF. Run with:
+## Headless tests for the Block rewards (the parry rewards of 2026-10-30, kept as the
+## shield's Block, 2026-11-26): a Perfect Block in the first frames of the window
+## stuns the attacker, the blocked attacker takes poise damage, the first hit after
+## a Block deals more, and what is cancelled out of a Block is immune through its SF and AF. Run with:
 ##   godot --headless --path . --script res://tests/test_parry_rewards.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
+const HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
+const SHIELD: WeaponData = preload("res://data/weapons/round_shield/round_shield.tres")
 
 var _failures: Array[String] = []
 var _current := ""
@@ -17,15 +18,13 @@ var _current := ""
 func _init() -> void:
 	var tests: Array[Callable] = [
 		test_the_window_has_a_perfect_part_and_a_normal_part,
-		test_a_perfect_parry_is_stamina_positive,
-		test_a_normal_parry_refunds_part_of_its_cost,
 		test_a_perfect_parry_stuns_the_attacker_once_in_a_while,
 		test_a_normal_parry_adds_poise_damage_to_the_attacker,
 		test_the_first_hit_after_a_parry_hits_harder,
 		test_a_cancel_out_of_a_parry_is_immune_through_sf_and_af,
 		test_the_immune_af_is_capped,
 		test_a_parry_catches_you_immune_until_its_recovery_ends,
-		test_every_weapon_has_the_same_parry,
+		test_only_a_shield_blocks,
 		test_a_perfect_parry_builds_a_streak_that_a_hit_ends,
 		test_the_streak_stops_at_its_maximum,
 		test_an_ultimate_can_be_parried,
@@ -50,33 +49,31 @@ func _check(condition: bool, message: String) -> void:
 		_failures.append("%s: %s" % [_current, message])
 
 
-## The dummy attacks at once; the player presses the parry `delay` ticks later,
-## at half Stamina. Returns the sim once the parry is in.
+## The dummy attacks at once; the player (with a shield) presses Block `delay` ticks later.
 func _sim() -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
+	player.off_hand = SHIELD
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(player, Vector2i(0, 0), 0)
 	sim.add_fighter(dummy, Vector2i(player.body_radius + dummy.body_radius + 10, 0), 4)
-	sim.fighters[0].stamina_milli = sim.fighters[0].max_stamina() * 500
 	return sim
 
 
-## Steps until the first parry event; returns {sim, event, stamina_before}, or an
+## Steps until the first parry event; returns {sim, event}, or an
 ## empty dictionary when the delay did not parry.
 func _parry_after(delay: int) -> Dictionary:
 	var sim := _sim()
-	var before: int = sim.fighters[0].stamina_milli
 	for i in 80:
 		var p := SimInput.new()
 		var d := SimInput.new()
 		d.normal = i == 0
-		p.defense = i == delay
+		p.unique = i == delay
 		sim.step([p, d])
 		for e in sim.events:
 			if e.get("type", "") == "parry":
-				return {"sim": sim, "event": e, "stamina_before": before}
+				return {"sim": sim, "event": e}
 	return {}
 
 
@@ -99,32 +96,6 @@ func test_the_window_has_a_perfect_part_and_a_normal_part() -> void:
 	_check(d.perfect.size() <= CONFIG.perfect_parry_frames, "the Perfect part is %d frames at most" % CONFIG.perfect_parry_frames)
 
 
-func test_a_perfect_parry_is_stamina_positive() -> void:
-	var d := _delays()
-	if d.perfect.is_empty():
-		_check(false, "no Perfect timing found")
-		return
-	var r := _parry_after(d.perfect[0])
-	var player: FighterState = r.sim.fighters[0]
-	var cost: int = player.paid_stamina_milli
-	_check(player.stamina_milli > r.stamina_before, "stamina went up (%d to %d)" % [r.stamina_before, player.stamina_milli])
-	_check(player.stamina_milli - r.stamina_before >= cost * 9 / 10, "a Perfect parry nets a whole parry's cost of %d" % cost)
-
-
-func test_a_normal_parry_refunds_part_of_its_cost() -> void:
-	var d := _delays()
-	if d.normal.is_empty():
-		_check(false, "no normal timing found")
-		return
-	var r := _parry_after(d.normal[0])
-	var player: FighterState = r.sim.fighters[0]
-	var cost: int = player.paid_stamina_milli
-	var spent: int = r.stamina_before - player.stamina_milli
-	_check(cost > 0, "the parry costs Stamina")
-	# 100% back: the parry pays for itself (a tick or two of regen aside).
-	_check(spent <= cost / 10 and spent > -cost / 2, "a normal parry refunds its whole cost of %d (net cost %d, regen aside)" % [cost, spent])
-
-
 func test_a_perfect_parry_stuns_the_attacker_once_in_a_while() -> void:
 	var d := _delays()
 	if d.perfect.is_empty():
@@ -142,7 +113,7 @@ func test_a_perfect_parry_stuns_the_attacker_once_in_a_while() -> void:
 		var p := SimInput.new()
 		var dm := SimInput.new()
 		dm.normal = i == 0
-		p.defense = i == d.perfect[0]
+		p.unique = i == d.perfect[0]
 		sim.step([p, dm])
 		if sim.fighters[1].status == FighterState.Status.HITSTUN:
 			longest = maxi(longest, sim.fighters[1].stun_ticks)
@@ -179,6 +150,7 @@ func test_the_first_hit_after_a_parry_hits_harder() -> void:
 ## Health the dummy loses to the player's first hit with a riposte bonus.
 func _hit_damage(percent: int, ticks: int) -> int:
 	var sim := _sim()
+	sim.fighters[0].stats.weapon = HAMMER
 	sim.fighters[0].riposte_bonus_percent = percent
 	sim.fighters[0].riposte_bonus_ticks = ticks
 	var before: int = sim.fighters[1].health_milli
@@ -198,7 +170,7 @@ func _cancel_after_parry(unique: bool) -> FighterState:
 	var player: FighterState = sim.fighters[0]
 	for i in 20:
 		var p := SimInput.new()
-		p.unique = i == 0
+		p.medium_attack = i == 0
 		sim.step([p, SimInput.new()])
 		if player.status == FighterState.Status.ACTION and player.action.kind == ActionData.Kind.ATTACK:
 			break
@@ -207,7 +179,7 @@ func _cancel_after_parry(unique: bool) -> FighterState:
 
 func test_a_cancel_out_of_a_parry_is_immune_through_sf_and_af() -> void:
 	var player := _cancel_after_parry(true)
-	_check(player.status == FighterState.Status.ACTION, "the Unique cancelled the parry")
+	_check(player.status == FighterState.Status.ACTION, "the Combo cancelled the Block")
 	var a := player.action
 	var expected := a.startup + mini(a.active, CONFIG.parry_cancel_immune_active_cap)
 	_check(player.parry_immunity_ticks >= expected - 1 and player.parry_immunity_ticks <= expected, "immune for its SF and AF (%d, expected %d)" % [player.parry_immunity_ticks, expected])
@@ -229,19 +201,18 @@ func test_a_parry_catches_you_immune_until_its_recovery_ends() -> void:
 	_check(player.parry_immunity_ticks >= parry.recovery, "and for at least the parry's recovery")
 
 
-func test_every_weapon_has_the_same_parry() -> void:
-	var fists := preload("res://data/weapons/fists/parry.tres")
-	var n := 0
+func test_only_a_shield_blocks() -> void:
+	var sim := _sim()
+	_check(sim.weapon_of(sim.fighters[0]).defense == SHIELD.defense, "a shield gives the Block")
+	_check(SHIELD.defense.startup == 2 and SHIELD.defense.active == 14 and SHIELD.defense.recovery == 6, "2 / 14 / 6")
+	var bare: FighterStats = PLAYER.duplicate()
+	bare.off_hand = null
+	var sim2 := CombatSim.new(CONFIG)
+	sim2.add_fighter(bare, Vector2i.ZERO, 0)
+	_check(sim2.weapon_of(sim2.fighters[0]).defense == null, "no shield, no Block: the Unique button is the Unique")
 	var dir := DirAccess.open("res://data/weapons")
 	for d in dir.get_directories():
-		var path := "res://data/weapons/%s/parry.tres" % d
-		if not ResourceLoader.exists(path):
-			continue
-		var p: ActionData = load(path)
-		n += 1
-		_check(p.startup == fists.startup and p.active == fists.active and p.recovery == fists.recovery \
-			and p.stamina_cost == fists.stamina_cost, "%s: the shared parry" % d)
-	_check(n > 20, "checked %d parries" % n)
+		_check(not ResourceLoader.exists("res://data/weapons/%s/parry.tres" % d), "%s has no parry" % d)
 
 
 
@@ -280,7 +251,7 @@ func test_the_streak_stops_at_its_maximum() -> void:
 		var p := SimInput.new()
 		var dm := SimInput.new()
 		dm.normal = i == 0
-		p.defense = i == d.perfect[0]
+		p.unique = i == d.perfect[0]
 		sim.step([p, dm])
 		stacks = maxi(stacks, sim.fighters[0].perfect_streak)
 	_check(stacks == CONFIG.parry_streak_max, "no more than %d stacks" % CONFIG.parry_streak_max)
@@ -304,6 +275,7 @@ func test_a_parried_projectile_flies_back() -> void:
 		var dummy: FighterStats = DUMMY.duplicate()
 		dummy.ai_attack_interval = 0
 		dummy.weapon = load("res://data/weapons/fists/fists.tres")
+		dummy.off_hand = SHIELD
 		var sim := CombatSim.new(CONFIG)
 		sim.add_fighter(player, Vector2i(0, 0), 0)
 		sim.add_fighter(dummy, Vector2i(330, 0), 4)
@@ -314,7 +286,7 @@ func test_a_parried_projectile_flies_back() -> void:
 			var shooter_in := SimInput.new()
 			var target_in := SimInput.new()
 			shooter_in.unique = i == 0
-			target_in.defense = i == delay
+			target_in.unique = i == delay
 			sim.step([shooter_in, target_in])
 			for e in sim.events:
 				if e.get("type", "") == "deflect":
@@ -336,6 +308,7 @@ func test_an_ultimate_can_be_parried() -> void:
 	var found := false
 	for delay in range(0, 80):
 		var player: FighterStats = PLAYER.duplicate()
+		player.off_hand = SHIELD
 		var dummy: FighterStats = DUMMY.duplicate()
 		dummy.ai_attack_interval = 0
 		dummy.supers = [load("res://data/supers/rage_grab.tres") as ActionData]
@@ -347,7 +320,7 @@ func test_an_ultimate_can_be_parried() -> void:
 			var p := SimInput.new()
 			var d := SimInput.new()
 			d.super_move = i == 0
-			p.defense = i == delay
+			p.unique = i == delay
 			sim.step([p, d])
 			for e in sim.events:
 				if e.get("type", "") == "parry" and e.get("perfect", false):

@@ -78,7 +78,6 @@ func _army(grunts: int, archers := 0, champions := 0, elites := 0) -> Dictionary
 func _make(config: BattleConfig, army: Dictionary, threat := 1, race := &"goblin", seed_value := 5, leaders := 1, level := 6, castle := {}) -> Dictionary:
 	var run_config: SurvivorConfig = load("res://data/survivors/survivor_config.tres")
 	var sim_cfg := BattleRunner.sim_config(load("res://data/sim_config.tres"), config)
-	sim_cfg.free_attack_stamina = true
 	var sim := CombatSim.new(sim_cfg, seed_value)
 	var slots: Array[int] = []
 	for k in leaders:

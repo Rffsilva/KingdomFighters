@@ -110,11 +110,11 @@ func is_off_hand() -> bool:
 
 
 ## Whether a one-handed weapon may go in the off hand (dual wield): it then
-## gives its parry and a share of its damage and scaling. Soldier weapons, the
+## gives a share of its damage and scaling. Soldier weapons, the
 ## Fists and the training dummy's weapon do not.
 func can_off_hand() -> bool:
 	return (not two_handed and off_hand_kind == OffHand.NONE and soldier_unit == &""
-		and light_attack != null and defense != null and id != &"fists" and id != &"training_dummy")
+		and light_attack != null and id != &"fists" and id != &"training_dummy")
 
 
 ## The attack on the Unique button.
@@ -207,10 +207,9 @@ func types_text() -> String:
 	return " / ".join(names)
 
 
-## Whether the weapon gives action `a` (one of its moves, or its guard counter).
+## Whether the weapon gives action `a` (one of its moves).
 func has_move(a: ActionData) -> bool:
-	var counter: ActionData = defense.guard_counter if defense else null
-	return a != null and a in [light_attack, medium_attack, heavy_attack, unique, defense, counter]
+	return a != null and a in [light_attack, medium_attack, heavy_attack, unique, defense]
 
 
 ## The stats the requirement is needed in: the main ones of its scaling

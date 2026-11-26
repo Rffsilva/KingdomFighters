@@ -331,7 +331,7 @@ func test_every_throwing_weapon_is_a_ranged_one_hander() -> void:
 
 
 func test_buckler_is_a_dexterity_off_hand() -> void:
-	_check(BUCKLER.is_off_hand() and BUCKLER.defense != null, "an off hand that blocks")
+	_check(BUCKLER.is_off_hand() and BUCKLER.defense == null, "an off hand with no block of its own")
 	_check(BUCKLER.scaling.dexterity == 100, "scales with Dexterity")
 
 
@@ -480,8 +480,8 @@ func test_deadeye_buffs_hit_or_miss() -> void:
 	f.facing = 4
 	_run(sim, DEADEYE.startup + 2, {0: [_input("ult"), null]})
 	_check(f.buff != null and f.buff.id == &"deadeye", "the buff is on after a whiff")
-	_check(f.buff and f.buff.cost_percent < 100 and f.buff.action_speed_percent > 100
-		and f.buff.hit_bonus_damage > 0, "cheaper, faster, harder")
+	_check(f.buff and f.buff.action_speed_percent > 100
+		and f.buff.hit_bonus_damage > 0, "faster, harder")
 	_check(_hits(_use(DEADEYE, RECURVE, null, 250, 60)) == 1, "the arrow hits from 250 px")
 
 
