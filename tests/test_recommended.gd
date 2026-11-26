@@ -68,8 +68,8 @@ func _test_spread() -> void:
 	var none := RecommendedBuild.spread(barb.stats, 0, RecommendedBuild.weights(&"barbarian"))
 	_check(none.all(func(n): return n == 0), "no points, nothing added")
 	# From a full 180 the stats land on the shares.
-	var all := RecommendedBuild.spread([0, 0, 0, 0, 0, 0, 0], 180, RecommendedBuild.weights(&"wizard"))
-	_check(all[1] >= 115 and all[1] <= 119 and all[6] >= 25 and all[6] <= 29, "180 points follow the Wizard's shares (%s)" % str(all))
+	var all := RecommendedBuild.spread([0, 0, 0, 0, 0, 0], 180, RecommendedBuild.weights(&"wizard"))
+	_check(all[1] >= 133 and all[1] <= 137 and all[5] >= 25 and all[5] <= 29, "180 points follow the Wizard's shares (%s)" % str(all))
 	_check(RecommendedBuild.weights(&"nobody").all(func(n): return n == 1), "an unknown archetype shares equally")
 
 

@@ -98,7 +98,7 @@ func _test_roster() -> void:
 	_check(back != null and back.stats == c.stats, "stats saved")
 	# A save from before 2026-10-27 has 7 stats: Endurance's points go to Strength.
 	var old := CharacterSheet.from_dict({"name": "Old", "level": 5, "stats": [10, 1, 2, 3, 4, 20, 6]})
-	_check(old.stats == [30, 1, 2, 3, 4, 6, 0], "an old save folds Endurance into Strength (%s)" % [old.stats])
+	_check(old.stats == [30, 1, 6, 3, 6, 0], "an old save folds Endurance into Strength (%s)" % [old.stats])
 	_check(back != null and back.specials.slice(0, 2) == c.specials, "Specials saved, in order")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 

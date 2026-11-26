@@ -86,7 +86,7 @@ func _requirement(tier: int, stats: int, off_hand := false) -> int:
 
 func _top_weight(w: WeaponData) -> int:
 	var top := 0
-	for key in [&"strength", &"intelligence", &"dexterity", &"spirit", &"speed"]:
+	for key in [&"strength", &"intelligence", &"dexterity", &"spirit"]:
 		top = maxi(top, int(w.scaling.get(key)))
 	return top
 
@@ -126,14 +126,12 @@ func _test_weapon_tiers() -> void:
 					_check(w.damage <= below.damage, "%s: a lower base than %s" % [w.id, below.id])
 					_check(_top_weight(w) > _top_weight(below), "%s: higher scaling than %s" % [w.id, below.id])
 				elif spell:
-					_check(w.damage == below.damage, "%s: the same base as %s" % [w.id, below.id])
-					_check(_top_weight(w) > _top_weight(below), "%s: higher scaling than %s" % [w.id, below.id])
+					# A caster weapon's base is its own and grows with the tier; its Spell power too.
+					_check(w.damage >= below.damage and w.spell_power >= below.spell_power,
+						"%s: no lower than %s" % [w.id, below.id])
 				else:
-					# About one scaling for every tier (2026-10-30): the base makes the step, the
-					# weight only takes up what whole-point bases miss.
+					# Trinity step 2: no scaling weights, the base alone makes each tier's step.
 					_check(w.damage > below.damage, "%s: a higher base than %s" % [w.id, below.id])
-					_check(absi(_top_weight(w) - _top_weight(below)) * 100 <= _top_weight(below) * 20,
-						"%s: about the same scaling as %s" % [w.id, below.id])
 
 
 ## The light, medium and heavy attacks' damage with `w` in hand at `points`
@@ -165,9 +163,10 @@ func _test_weapon_ladder() -> void:
 				continue
 			var at: int = w.requirement
 			var gain := _attacks_damage(w, at) * 1000 / _attacks_damage(below, at)
-			# The ladder was solved with Strength's old flat melee bonus (10%); Strength is
-			# a percent now, so the gain reads up to about 16%.
-			_check(gain >= 1080 and gain <= 1170, "%s is about 10%% over %s at %d (%.1f%%)" % [
+			# Trinity step 2: the bases were solved to the old growth at typical points, so at a tier's
+			# own requirement each step reads steeper than the old 10% (and a caster's moves ride on
+			# Spell power instead).
+			_check(gain >= 1020 and gain <= 1500, "%s is about 10%% over %s at %d (%.1f%%)" % [
 				w.id, below.id, at, gain / 10.0 - 100])
 
 
