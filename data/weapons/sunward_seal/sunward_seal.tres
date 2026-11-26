@@ -18,6 +18,7 @@ damage = 10
 requirement = 15
 tier = 2
 school = 3
+spell_power = 2
 display_name = "Sunward Seal"
 projectile_offset = 55
 off_hand_kind = 2

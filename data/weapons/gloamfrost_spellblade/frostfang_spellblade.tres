@@ -21,7 +21,6 @@ requirement = 30
 tier = 3
 family = &"gloamfrost_spellblade"
 school = 1
-spell_power = 6
 display_name = "Frostfang Spellblade"
 projectile_offset = 60
 two_handed = true

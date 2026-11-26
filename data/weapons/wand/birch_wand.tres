@@ -21,7 +21,6 @@ requirement = 6
 tier = 1
 family = &"wand"
 school = 2
-spell_power = 1
 display_name = "Birch Wand"
 projectile_offset = 35
 scaling = SubResource("StatScaling_1")

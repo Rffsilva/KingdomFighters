@@ -21,7 +21,6 @@ requirement = 30
 tier = 3
 family = &"thornroot_cudgel"
 school = 0
-spell_power = 5
 display_name = "Thornwarden Cudgel"
 projectile_offset = 50
 scaling = SubResource("StatScaling_melee")

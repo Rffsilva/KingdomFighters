@@ -21,7 +21,6 @@ requirement = 3
 tier = 1
 family = &"censer_flail"
 school = 0
-spell_power = 1
 display_name = "Squire's Flail"
 projectile_offset = 35
 scaling = SubResource("StatScaling_1")

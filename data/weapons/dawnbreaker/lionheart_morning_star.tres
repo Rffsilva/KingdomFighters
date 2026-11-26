@@ -21,7 +21,6 @@ requirement = 30
 tier = 3
 family = &"dawnbreaker"
 school = 0
-spell_power = 6
 display_name = "Lionheart Morning Star"
 projectile_offset = 60
 two_handed = true

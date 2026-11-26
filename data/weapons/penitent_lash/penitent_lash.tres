@@ -19,7 +19,6 @@ damage = 11
 requirement = 30
 tier = 2
 school = 3
-spell_power = 2
 display_name = "Penitent's Lash"
 projectile_offset = 60
 light_attack = ExtResource("2_light_attack")

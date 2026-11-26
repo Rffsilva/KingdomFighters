@@ -20,7 +20,6 @@ damage = 14
 requirement = 15
 tier = 2
 school = 0
-spell_power = 3
 display_name = "Dawnbreaker"
 projectile_offset = 60
 two_handed = true

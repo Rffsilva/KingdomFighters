@@ -23,7 +23,6 @@ requirement = 45
 tier = 4
 family = &"dawnfist_wraps"
 school = 1
-spell_power = 8
 two_handed = false
 scaling = SubResource("StatScaling_1")
 ranged = true

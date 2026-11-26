@@ -21,7 +21,6 @@ requirement = 45
 tier = 4
 family = &"rimeblood_kris"
 school = 1
-spell_power = 8
 display_name = "Wraith Kris"
 projectile_offset = 40
 scaling = SubResource("StatScaling_1")

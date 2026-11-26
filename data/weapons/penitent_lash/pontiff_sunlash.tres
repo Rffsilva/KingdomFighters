@@ -20,7 +20,6 @@ requirement = 90
 tier = 4
 family = &"penitent_lash"
 school = 3
-spell_power = 4
 display_name = "Pontiff's Sunlash"
 projectile_offset = 60
 light_attack = ExtResource("2_light_attack")

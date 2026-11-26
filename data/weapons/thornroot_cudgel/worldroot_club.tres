@@ -21,7 +21,6 @@ requirement = 45
 tier = 4
 family = &"thornroot_cudgel"
 school = 0
-spell_power = 8
 display_name = "Worldroot Club"
 projectile_offset = 50
 scaling = SubResource("StatScaling_melee")

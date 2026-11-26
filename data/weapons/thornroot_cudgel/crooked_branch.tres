@@ -21,7 +21,6 @@ requirement = 3
 tier = 1
 family = &"thornroot_cudgel"
 school = 0
-spell_power = 1
 display_name = "Crooked Branch"
 projectile_offset = 50
 scaling = SubResource("StatScaling_melee")

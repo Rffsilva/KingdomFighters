@@ -21,7 +21,6 @@ requirement = 3
 tier = 1
 family = &"rimeblood_kris"
 school = 1
-spell_power = 1
 display_name = "Rusty Dagger"
 projectile_offset = 40
 scaling = SubResource("StatScaling_1")

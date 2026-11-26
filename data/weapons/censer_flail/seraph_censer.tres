@@ -21,7 +21,6 @@ requirement = 45
 tier = 4
 family = &"censer_flail"
 school = 0
-spell_power = 8
 display_name = "Seraph's Censer"
 projectile_offset = 35
 scaling = SubResource("StatScaling_1")

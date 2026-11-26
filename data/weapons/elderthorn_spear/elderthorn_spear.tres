@@ -20,7 +20,6 @@ damage = 22
 requirement = 15
 tier = 2
 school = 0
-spell_power = 3
 display_name = "Elderthorn Spear"
 projectile_offset = 60
 scaling = SubResource("StatScaling_melee")

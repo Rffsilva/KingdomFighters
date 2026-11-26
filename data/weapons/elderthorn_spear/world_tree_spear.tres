@@ -21,7 +21,6 @@ requirement = 45
 tier = 4
 family = &"elderthorn_spear"
 school = 0
-spell_power = 8
 display_name = "World-Tree Spear"
 projectile_offset = 60
 scaling = SubResource("StatScaling_melee")

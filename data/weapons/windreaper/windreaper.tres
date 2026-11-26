@@ -22,7 +22,6 @@ damage = 21
 requirement = 15
 tier = 2
 school = 1
-spell_power = 3
 two_handed = true
 scaling = SubResource("StatScaling_1")
 ranged = true

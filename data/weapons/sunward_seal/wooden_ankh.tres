@@ -19,6 +19,7 @@ requirement = 3
 tier = 1
 family = &"sunward_seal"
 school = 3
+spell_power = 1
 display_name = "Wooden Ankh"
 projectile_offset = 55
 off_hand_kind = 2

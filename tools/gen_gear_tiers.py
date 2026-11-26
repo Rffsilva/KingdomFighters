@@ -454,7 +454,10 @@ def curve_ladder(damage, weight, two_handed, flat_bonus, percents, stats, requir
 SCHOOLS = {"barbarian": 0, "crusader": 0, "druid": 0, "gladiator": 0,
            "ranger": 1, "assassin": 1, "monk": 1,
            "wizard": 2, "scholar": 2, "cleric": 3}
-# Every weapon with a Magic or Holy type carries Spell power (the old ladder's spell weapons).
+# The caster weapons carry Spell power (docs/design/roles-and-stats.md): staff, catalyst, seal, sceptre, tome, scroll.
+# An off hand caster (Catalyst, Seal) has no attacks to solve a ladder on: the Wizard's one-handed ladder.
+OFF_HAND_SPELL_POWER = [1, 2, 3, 5]
+CASTER_FAMILIES = ("staff", "catalyst", "sunward_seal", "last_rite_sceptre", "codex_of_ages", "litany_scroll")
 # The Skill damage a tier's Spell power is solved on (the middle of the Magic and Holy Skills' own damage).
 SPELL_REFERENCE = 10
 
@@ -567,16 +570,21 @@ def weapons(spec_name, spec, requirement_main):
                 # weapon) deal the same at the requirement. Spell power takes the spells' share.
                 old_weights = weights
                 bases = school_bases(bases, old_weights, two_handed, flat_bonus, percents, spec["stats"], requirement, spec_name)
-                if spell:
+                if family in CASTER_FAMILIES:
                     powers = spell_powers(old_weights, two_handed, len(main), requirement)
         else:  # no attack to solve a step on: the other tiers' files stay as they are
             bases, weights = [damage] * 4, [weight] * 4
+        if family in CASTER_FAMILIES and not any(powers):
+            powers = OFF_HAND_SPELL_POWER  # a Catalyst or Seal: an off hand that only blocks
         names = [others[0], (family, _field(text, "display_name").strip('"')), others[1], others[2]]
         for t, (wid, name) in enumerate(names):
             path = "data/weapons/%s/%s.tres" % (family, wid)
             if not percents and t != 1:  # kept as it is
                 kept = _set(open(os.path.join(ROOT, path)).read(), "requirement", requirement[t], "damage")
                 kept = _set(kept, "school", school, "tier")
+                kept = re.sub(r"^spell_power = .*\n", "", kept, flags=re.M)
+                if powers[t]:
+                    kept = _set(kept, "spell_power", powers[t], "school")
                 out.append((path, kept, t + 1, wid))
                 continue
             w = _set(text, "requirement", requirement[t], "damage")
@@ -594,6 +602,7 @@ def weapons(spec_name, spec, requirement_main):
                 w = re.sub(SCALING_STATS, lambda m: "%s = %d" % (m.group(1), round(scaling[m.group(1)] * weights[t] / weight)),
                            w, flags=re.M)
             w = _set(w, "school", school, "tier")
+            w = re.sub(r"^spell_power = .*\n", "", w, flags=re.M)
             if powers[t]:
                 w = _set(w, "spell_power", powers[t], "school")
             out.append((path, w, t + 1, wid))

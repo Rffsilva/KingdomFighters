@@ -21,7 +21,6 @@ requirement = 30
 tier = 3
 family = &"rimeblood_kris"
 school = 1
-spell_power = 5
 display_name = "Frostfang Kris"
 projectile_offset = 40
 scaling = SubResource("StatScaling_1")

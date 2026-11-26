@@ -21,7 +21,6 @@ requirement = 45
 tier = 4
 family = &"gloamfrost_spellblade"
 school = 1
-spell_power = 8
 display_name = "Black Ice Spellblade"
 projectile_offset = 60
 two_handed = true

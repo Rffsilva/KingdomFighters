@@ -21,7 +21,6 @@ requirement = 30
 tier = 3
 family = &"censer_flail"
 school = 0
-spell_power = 5
 display_name = "Lionheart Censer"
 projectile_offset = 35
 scaling = SubResource("StatScaling_1")

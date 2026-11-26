@@ -20,7 +20,6 @@ damage = 21
 requirement = 15
 tier = 2
 school = 0
-spell_power = 3
 display_name = "Censer Flail"
 projectile_offset = 35
 scaling = SubResource("StatScaling_1")

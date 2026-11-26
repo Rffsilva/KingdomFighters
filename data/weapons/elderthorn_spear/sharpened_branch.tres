@@ -21,7 +21,6 @@ requirement = 3
 tier = 1
 family = &"elderthorn_spear"
 school = 0
-spell_power = 1
 display_name = "Sharpened Branch"
 projectile_offset = 60
 scaling = SubResource("StatScaling_melee")

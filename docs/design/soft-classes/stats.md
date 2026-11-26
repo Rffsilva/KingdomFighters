@@ -1,6 +1,6 @@
 # Stats
 
-> **Superseded in design 2026-11-26**: see [roles-and-stats.md](../roles-and-stats.md) (Precision replaces Dexterity and Speed, four schools, no Stamina or Mana). This file describes the game as built until that rework ships.
+> **History, superseded 2026-11-26** (the trinity rework, step 2 built): see [roles-and-stats.md](../roles-and-stats.md). Precision (the `dexterity` key) replaced Dexterity and Speed, four schools each grow damage by one stat (no per-weapon scaling weights, no Power), Spirit grows heals, Precision amplifies all damage and healing, Strength gives poise. Mana and Stamina go in step 3. Everything below that says Speed, Power, scaling weights or two-handed scaling is history.
 
 > **Reworked 2026-11-01** (Ricardo): Strength Increases Combo and Unique damage (no flat bonus, no Stamina); **Precision was renamed Dexterity** (it gives max Stamina only: no cost cut, no extra dodge i-frames) and **Dexterity was renamed Speed**; Spirit gives gauge capacity only and the gauge fills in proportion to its size. Older lines below that say Precision, i-frames, cost reduction or a flat melee bonus are history. Every character was reset.
 
