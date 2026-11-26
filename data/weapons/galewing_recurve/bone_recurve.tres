@@ -15,10 +15,11 @@ dexterity = 362
 [resource]
 script = ExtResource("1_script")
 id = &"bone_recurve"
-damage = 15
+damage = 14
 requirement = 60
 tier = 3
 family = &"galewing_recurve"
+school = 1
 display_name = "Bone Recurve"
 projectile_offset = 60
 scaling = SubResource("StatScaling_1")

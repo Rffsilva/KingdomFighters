@@ -16,10 +16,12 @@ intelligence = 251
 [resource]
 script = ExtResource("1_script")
 id = &"sharpened_branch"
-damage = 15
+damage = 16
 requirement = 3
 tier = 1
 family = &"elderthorn_spear"
+school = 0
+spell_power = 1
 display_name = "Sharpened Branch"
 projectile_offset = 60
 scaling = SubResource("StatScaling_melee")

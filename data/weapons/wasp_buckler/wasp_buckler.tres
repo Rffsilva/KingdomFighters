@@ -14,6 +14,7 @@ id = &"wasp_buckler"
 damage = 1
 requirement = 15
 tier = 2
+school = 1
 display_name = "Wasp Buckler"
 projectile_offset = 30
 scaling = SubResource("StatScaling_1")

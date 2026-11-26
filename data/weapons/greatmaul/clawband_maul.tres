@@ -15,10 +15,11 @@ strength = 381
 [resource]
 script = ExtResource("1_script")
 id = &"clawband_maul"
-damage = 12
+damage = 17
 requirement = 60
 tier = 3
 family = &"greatmaul"
+school = 0
 display_name = "Clawband Maul"
 projectile_offset = 60
 two_handed = true

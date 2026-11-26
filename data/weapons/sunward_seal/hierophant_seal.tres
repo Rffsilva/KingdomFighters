@@ -18,6 +18,7 @@ damage = 10
 requirement = 30
 tier = 3
 family = &"sunward_seal"
+school = 3
 display_name = "Hierophant's Seal"
 projectile_offset = 55
 off_hand_kind = 2

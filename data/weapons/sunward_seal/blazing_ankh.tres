@@ -18,6 +18,7 @@ damage = 10
 requirement = 45
 tier = 4
 family = &"sunward_seal"
+school = 3
 display_name = "Blazing Ankh"
 projectile_offset = 55
 off_hand_kind = 2

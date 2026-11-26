@@ -16,10 +16,12 @@ intelligence = 417
 [resource]
 script = ExtResource("1_script")
 id = &"thornwarden_cudgel"
-damage = 15
+damage = 30
 requirement = 30
 tier = 3
 family = &"thornroot_cudgel"
+school = 0
+spell_power = 5
 display_name = "Thornwarden Cudgel"
 projectile_offset = 50
 scaling = SubResource("StatScaling_melee")

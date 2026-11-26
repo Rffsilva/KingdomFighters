@@ -15,10 +15,12 @@ spirit = 475
 [resource]
 script = ExtResource("1_script")
 id = &"solar_disc_sceptre"
-damage = 20
+damage = 23
 requirement = 60
 tier = 3
 family = &"last_rite_sceptre"
+school = 3
+spell_power = 3
 display_name = "Solar Disc Sceptre"
 projectile_offset = 55
 two_handed = true

@@ -16,10 +16,11 @@ dexterity = 273
 [resource]
 script = ExtResource("1_script")
 id = &"myrmidon_halberd"
-damage = 21
+damage = 31
 requirement = 30
 tier = 3
 family = &"colosseum_halberd"
+school = 0
 display_name = "Myrmidon Halberd"
 projectile_offset = 60
 scaling = SubResource("StatScaling_1")

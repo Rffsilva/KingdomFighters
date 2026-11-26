@@ -15,10 +15,11 @@ dexterity = 452
 [resource]
 script = ExtResource("1_script")
 id = &"stormfeather_knives"
-damage = 17
+damage = 16
 requirement = 90
 tier = 4
 family = &"kestrel_knives"
+school = 1
 display_name = "Stormfeather Knives"
 projectile_offset = 40
 scaling = SubResource("StatScaling_1")

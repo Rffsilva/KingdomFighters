@@ -16,10 +16,12 @@ dexterity = 251
 [resource]
 script = ExtResource("1_script")
 id = &"cutpurse_blade"
-damage = 10
+damage = 11
 requirement = 3
 tier = 1
 family = &"gloamfrost_spellblade"
+school = 1
+spell_power = 1
 display_name = "Cutpurse's Blade"
 projectile_offset = 60
 two_handed = true

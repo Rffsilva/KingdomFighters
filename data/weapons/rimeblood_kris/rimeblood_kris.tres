@@ -16,9 +16,11 @@ dexterity = 364
 [resource]
 script = ExtResource("1_script")
 id = &"rimeblood_kris"
-damage = 22
+damage = 26
 requirement = 15
 tier = 2
+school = 1
+spell_power = 3
 display_name = "Rimeblood Kris"
 projectile_offset = 40
 scaling = SubResource("StatScaling_1")

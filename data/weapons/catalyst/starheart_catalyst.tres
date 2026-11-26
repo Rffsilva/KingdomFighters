@@ -19,6 +19,7 @@ damage = 23
 requirement = 45
 tier = 4
 family = &"catalyst"
+school = 2
 display_name = "Starheart Catalyst"
 projectile_offset = 30
 off_hand_kind = 3

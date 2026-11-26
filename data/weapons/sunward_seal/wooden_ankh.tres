@@ -18,6 +18,7 @@ damage = 10
 requirement = 3
 tier = 1
 family = &"sunward_seal"
+school = 3
 display_name = "Wooden Ankh"
 projectile_offset = 55
 off_hand_kind = 2

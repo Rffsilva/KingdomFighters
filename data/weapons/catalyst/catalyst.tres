@@ -18,6 +18,7 @@ id = &"catalyst"
 damage = 23
 requirement = 15
 tier = 2
+school = 2
 display_name = "Catalyst"
 projectile_offset = 30
 off_hand_kind = 3

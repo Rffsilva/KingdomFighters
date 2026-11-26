@@ -82,7 +82,7 @@ extends Resource
 ## Magic Intelligence, Holy Spirit), a Neutral Skill by the stat it names. In tenths of a percent per effective
 ## point (5 = +0.5% a point). Weapons carry no scaling weights any more: their base damage is solved to this rate
 ## by tools/gen_gear_tiers.py (Proposed; calibrated in docs/content/trinity-stats-calibration.md).
-@export var school_damage_tenths_per_point := 40
+@export var school_damage_tenths_per_point := 47
 
 @export_group("Strength")
 ## Max poise and poise damage dealt, percent per effective point (the same rule for every fighter).

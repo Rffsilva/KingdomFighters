@@ -16,10 +16,11 @@ dexterity = 333
 [resource]
 script = ExtResource("1_script")
 id = &"imperator_axe"
-damage = 15
+damage = 24
 requirement = 45
 tier = 4
 family = &"bloodsand_axe"
+school = 0
 display_name = "Imperator's Axe"
 projectile_offset = 50
 scaling = SubResource("StatScaling_1")

@@ -18,6 +18,7 @@ id = &"galewing_recurve"
 damage = 13
 requirement = 30
 tier = 2
+school = 1
 display_name = "Galewing Recurve"
 projectile_offset = 60
 scaling = SubResource("StatScaling_1")

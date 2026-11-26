@@ -16,10 +16,11 @@ dexterity = 290
 [resource]
 script = ExtResource("1_script")
 id = &"pit_halberd"
-damage = 17
+damage = 18
 requirement = 3
 tier = 1
 family = &"colosseum_halberd"
+school = 0
 display_name = "Pit Fighter's Halberd"
 projectile_offset = 60
 scaling = SubResource("StatScaling_1")
