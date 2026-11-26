@@ -19,7 +19,6 @@ description = "You upend a tureen: a ring of scalding gravy bursts around you."
 startup = 18
 active = 6
 recovery = 20
-stamina_cost = 12
 damage = 10
 hitstun = 32
 blockstun = 14

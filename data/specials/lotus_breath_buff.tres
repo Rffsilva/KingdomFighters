@@ -8,4 +8,4 @@ id = &"lotus_breath"
 display_name = "Lotus Breath"
 duration = 360
 move_speed_percent = 110
-refill_stamina_percent = 100
+refill_dodge_percent = 100

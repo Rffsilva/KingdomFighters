@@ -27,7 +27,6 @@ description = "You heave a boulder: it rolls to a stop, and bursts into stone."
 startup = 16
 active = 4
 recovery = 21
-stamina_cost = 12
 damage = 16
 hitstun = 36
 blockstun = 16

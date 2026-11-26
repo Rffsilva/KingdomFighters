@@ -7,7 +7,7 @@ extends CanvasLayer
 ##   grid of tiles (polish round 7, pictures over text): the saved characters
 ##   on top with their archetype's badge, then a column per archetype with its
 ##   presets' main hand icons, and a card of the tile under the cursor (name,
-##   weapons and Skills as icons, Health, Stamina). A controller picks for
+##   weapons and Skills as icons, Health). A controller picks for
 ##   its own side; the main controller then picks for the AI sides. The arrows
 ##   walk the grid, and a gamepad player switches their gamepad controls with
 ##   LB / RB. Each side's controller (or the AI) is shown as an emblem chip.
@@ -548,7 +548,7 @@ func _card(p: FighterStats, is_character: bool) -> Control:
 			icons.add_child(_card_icon(a.display_name, func(v: ItemIcon): v.set_skill(a)))
 	var rules: StatRules = TrainingRoom.CONFIG.stat_rules if TrainingRoom.CONFIG.stat_rules else StatRules.new()
 	var totals := Label.new()
-	totals.text = "Health %d   Stamina %d" % [rules.max_health(p), rules.max_stamina(p)]
+	totals.text = "Health %d" % rules.max_health(p)
 	totals.add_theme_font_size_override("font_size", 15)
 	card.add_child(totals)
 	return card

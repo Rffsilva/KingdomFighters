@@ -10,7 +10,7 @@ extends Resource
 ## Damage and Speed are worth the most, Size and Carry Weight the least.
 @export var health_weight := 10
 @export var recharge_weight := 5
-@export var stamina_weight := 8
+@export var dodge_weight := 8
 @export var spirit_weight := 5
 @export var damage_weight := 15
 @export var speed_weight := 12

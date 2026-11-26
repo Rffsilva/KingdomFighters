@@ -17,7 +17,6 @@ const POOLS := "res://data/skill_pools.json"
 ## Proposed numbers.
 const DURATION := 720 ## 12 seconds
 const FORM_DAMAGE := 120 ## the form's moves hit 20% harder
-const UNIQUE_STAMINA := 30 ## the form's Unique costs Stamina, no Mana
 const POISE_BONUS := 1
 ## The pinnacle Super of its class (Ricardo, 2026-11-03: thematically, not
 ## the strongest): needs what a character
@@ -33,25 +32,25 @@ const REQUIREMENT := START_POINTS + POINTS_PER_LEVEL * (TOP_LEVEL - 1)
 ## Special that becomes the Unique, the sentence.
 const FORMS := [
 	["jotun_wrath", "barbarian", "Jotun Wrath", "barbarian_greatmaul", "worldbreaker_swing",
-		"You grow into a frost giant's fury: your Combo swings a greatmaul's chain and your Unique is Worldbreaker Swing, for Stamina."],
+		"You grow into a frost giant's fury: your Combo swings a greatmaul's chain and your Unique is Worldbreaker Swing."],
 	["archon", "wizard", "Archon", "wizard_staff", "prism_lance",
-		"You rise as an archon of pure arcana: your Combo casts a staff's chain and your Unique fires Prism Lance, for Stamina."],
+		"You rise as an archon of pure arcana: your Combo casts a staff's chain and your Unique fires Prism Lance."],
 	["wild_hunt", "ranger", "Wild Hunt", "ranger_kestrel_knives", "chakram_storm",
-		"The hunt takes you: your Combo is a flurry of knives and your Unique throws Chakram Storm, for Stamina."],
+		"The hunt takes you: your Combo is a flurry of knives and your Unique throws Chakram Storm."],
 	["avatar_of_light", "cleric", "Avatar of Light", "cleric_last_rite_sceptre", "column_of_judgment",
-		"You become an avatar of light: your Combo strikes with a sceptre's chain and your Unique calls a Column of Judgment, for Stamina."],
+		"You become an avatar of light: your Combo strikes with a sceptre's chain and your Unique calls a Column of Judgment."],
 	["umbral_ascension", "assassin", "Umbral Ascension", "assassin_rimeblood_kris", "death_lotus",
-		"You melt into shadow: your Combo cuts with a kris's chain and your Unique blooms a Death Lotus, for Stamina."],
+		"You melt into shadow: your Combo cuts with a kris's chain and your Unique blooms a Death Lotus."],
 	["sun_champion", "crusader", "Sun Champion", "crusader_censer_flail", "hammer_of_faith",
-		"The sun crowns you: your Combo swings a censer flail's chain and your Unique brings down the Hammer of Faith, for Stamina."],
+		"The sun crowns you: your Combo swings a censer flail's chain and your Unique brings down the Hammer of Faith."],
 	["primal_ascension", "druid", "Primal Ascension", "druid_thornroot_cudgel", "heartwood_slam",
-		"The wild wakes in you: your Combo is a cudgel's chain and your Unique is Heartwood Slam, for Stamina."],
+		"The wild wakes in you: your Combo is a cudgel's chain and your Unique is Heartwood Slam."],
 	["champion_of_the_sands", "gladiator", "Champion of the Sands", "gladiator_bloodsand_axe", "bloodsand_maelstrom",
-		"The crowd roars your name: your Combo swings an axe's chain and your Unique spins a Bloodsand Maelstrom, for Stamina."],
+		"The crowd roars your name: your Combo swings an axe's chain and your Unique spins a Bloodsand Maelstrom."],
 	["thousand_palms", "monk", "Thousand Palms", "monk_dawnfist_wraps", "sunrise_wheel",
-		"Your body becomes the prayer: your Combo is a flurry of fists and your Unique turns the Sunrise Wheel, for Stamina."],
+		"Your body becomes the prayer: your Combo is a flurry of fists and your Unique turns the Sunrise Wheel."],
 	["living_grimoire", "scholar", "Living Grimoire", "scholar_litany_scroll", "cathedral_beam",
-		"You become the book: your Combo reads a scroll's chain and your Unique opens a Cathedral Beam, for Stamina."],
+		"You become the book: your Combo reads a scroll's chain and your Unique opens a Cathedral Beam."],
 ]
 
 
@@ -72,7 +71,6 @@ func _init() -> void:
 		unique.cooldown_ticks = 0
 		# The form's Unique sits on the Unique rung of the hit freeze ladder.
 		unique.hitstop = Ladder.freeze(unique, Ladder.ENDER_UNIQUE)
-		unique.stamina_cost = UNIQUE_STAMINA
 		for key in ["strength", "intelligence", "dexterity", "spirit"]:
 			unique.set("requires_" + key, 0)
 		_save(unique, OUT + id + "_unique.tres")

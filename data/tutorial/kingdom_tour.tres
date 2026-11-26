@@ -53,7 +53,7 @@ script = ExtResource("2_stop")
 id = &"pen"
 spot = &"pen"
 title = "The training pen"
-intro = "Out here you only walk. Inside the fenced pen your whole fight kit works: the Combo, the Unique, block or parry, the dash and your Skills, against a dummy that stands still. Come here to try a new weapon or Skill before you take it down a dungeon. The Esc menu's Training pen page sets the dummy's race and level, and gives endless Stamina and Mana."
+intro = "Out here you only walk. Inside the fenced pen your whole fight kit works: the Combo, the Unique, block with a shield, the dash and your Skills, against a dummy that stands still. Come here to try a new weapon or Skill before you take it down a dungeon. The Esc menu's Training pen page sets the dummy's race and level, and gives endless Stamina and Mana."
 instruction = "Walk through the gate in the pen's fence, east of the well."
 hint = "Try your kit on a dummy."
 
@@ -143,7 +143,7 @@ script = ExtResource("2_stop")
 id = &"arena"
 spot = &"arena"
 title = "Survive"
-intro = "The Warden sends you into Survivor mode: 20 minutes on open ground against endless monsters of every race, a boss at the end of each act. You only move, dash, parry and fire your Super: your attacks and Specials fight by themselves. Kills drop soul shards, and each run level lets you pick a card: a new Special, an upgrade, a stat. Last 5 minutes for a chest. Press {use} by the Warden when you are ready."
+intro = "The Warden sends you into Survivor mode: 20 minutes on open ground against endless monsters of every race, a boss at the end of each act. You only move, dash and fire your Super: your attacks and Specials fight by themselves. Kills drop soul shards, and each run level lets you pick a card: a new Special, an upgrade, a stat. Last 5 minutes for a chest. Press {use} by the Warden when you are ready."
 instruction = "Walk to the sally port in the castle's west wall and the Warden's lectern."
 hint = "Survive mode: fight waves, earn rewards."
 

@@ -408,8 +408,8 @@ func _show_detail(ms: WeaponMoveSet, kind: StringName, i: int) -> void:
 	_detail_text.text = MoveDiagram.sentence_of(ms, kind, i)
 	_detail_lock.text = "" if open else "Unlocks at mastery rank %d." % WeaponMastery.rank_needed(kind, i)
 	_detail_lock.visible = not open
-	_detail_numbers.text = "Frames %d/%d/%d   Damage %d%%   Stamina %d" % [a.startup, a.active, a.recovery,
-		a.damage_percent, a.stamina_cost]
+	_detail_numbers.text = "Frames %d/%d/%d   Damage %d%%" % [a.startup, a.active, a.recovery,
+		a.damage_percent]
 
 
 ## The rendered pose of move `a` with its hit area, or null.

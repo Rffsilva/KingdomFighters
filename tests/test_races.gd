@@ -505,7 +505,7 @@ func _test_ai_soldiers_stay_in_their_limits() -> void:
 					if pair[0] == GRUNT:
 						_check(f.action == slot.light_attack, "the Grunt AI only uses lights (%s)" % f.action.id)
 		_check(attacks > 3, "the %s AI attacks (%d)" % [pair[0].id, attacks])
-		var defends: bool = kinds.has(ActionData.Kind.BLOCK) or kinds.has(ActionData.Kind.PARRY)
+		var defends: bool = kinds.has(ActionData.Kind.BLOCK)
 		_check(not defends or pair[0] == ELITE, "the %s AI never blocks or parries" % pair[0].id)
 		_check(not kinds.has(ActionData.Kind.DODGE) or pair[0] != GRUNT, "the Grunt AI never dodges")
 

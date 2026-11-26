@@ -2,7 +2,7 @@ class_name EnemyAi
 extends RefCounted
 ## Decides an AI fighter's input for one tick, from what it can see in the
 ## sim. It only presses buttons, like a player: the sim applies the same rules
-## to it (Stamina, buffer, cancels, poise). Random choices use the sim's seeded
+## to it (dodge charges, buffer, cancels, poise). Random choices use the sim's seeded
 ## RNG, so the AI stays deterministic.
 
 ## Gap an archer keeps from its target while the bow reloads, in px.
@@ -46,6 +46,9 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		_walk_to_goal(f, input)
 		return input
 	var w := sim.weapon_of(f)
+	# An attack string is the time spent in attacks; past the profile's limit the AI backs off for a while.
+	if f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.ATTACK:
+		f.ai_string_ticks += 1
 
 	# Mid-attack, once it made contact: a heavy may end in a melee Super;
 	# anything else may gatling, by pressing the chain's first attack again.
@@ -131,12 +134,12 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 			_start_attack(sim, f, input, punish, toward)
 			return input
 
-	# Low on Stamina: back off until it has recovered.
-	if f.stamina() < p.retreat_stamina:
-		f.ai_recovering = true
-	elif f.stamina() >= p.engage_stamina:
-		f.ai_recovering = false
-	if f.ai_recovering:
+	# After an attack string (a timer, not a bar): back off for a while.
+	if p.retreat_after_string_ticks > 0 and f.ai_string_ticks >= p.retreat_after_string_ticks:
+		f.ai_string_ticks = 0
+		f.ai_retreat_ticks = p.retreat_ticks
+	if f.ai_retreat_ticks > 0:
+		f.ai_retreat_ticks -= 1
 		f.ai_mode = Mode.RETREAT
 		if gap < p.spacing * 2:
 			input.move_dir = away
@@ -191,7 +194,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		if gap > dash_in_reach(f, w) - p.reach_margin:
 			f.ai_mode = Mode.APPROACH
 			input.move_dir = toward
-		elif f.stamina_milli >= sim.stamina_cost_milli(f, a) + sim.stamina_cost_milli(f, w.medium_attack):
+		elif f.dodge_charges > 0:
 			_start_attack(sim, f, input, a, toward)
 			f.ai_mode = Mode.DASH_IN
 			f.ai_dash_attack = true
@@ -371,9 +374,7 @@ static func _press(sim: CombatSim, input: SimInput, a: ActionData, f: FighterSta
 				input.special_extra = k
 	elif a.kind == ActionData.Kind.DODGE:
 		input.dodge = true
-	elif a == w.defense:
-		input.defense = true
-	elif a == w.unique_action():
+	elif a == w.defense or a == w.unique_action():
 		input.unique = true
 	elif a == w.medium_attack:
 		input.medium_attack = true
@@ -409,11 +410,14 @@ static func _can_use_gauge_move(sim: CombatSim, f: FighterState, a: ActionData) 
 static func _defend(sim: CombatSim, f: FighterState, input: SimInput, w: WeaponData, toward: int) -> bool:
 	var p := f.stats.ai
 	var roll := sim.roll_percent()
-	if roll < p.parry_percent and w.defense and _affordable(sim, f, w.defense):
+	# A shield blocks where the profile parries; everyone else dodges instead.
+	var block_percent := p.parry_percent if w.defense else 0
+	var dodge_percent := p.dodge_percent + (0 if w.defense else p.parry_percent)
+	if roll < block_percent:
 		f.ai_mode = Mode.DEFEND
 		_press(sim, input, w.defense, f, Facing.NONE)
 		return true
-	if roll < p.parry_percent + p.dodge_percent and f.stats.usable_dodge() and _affordable(sim, f, f.stats.usable_dodge()):
+	if roll < block_percent + dodge_percent and f.stats.usable_dodge() and _affordable(sim, f, f.stats.usable_dodge()):
 		f.ai_mode = Mode.DEFEND
 		# Sidestep: perpendicular to the target, to a random side. Planning a
 		# dash attack out of it: diagonally forward, to stay in its reach.
@@ -470,7 +474,7 @@ static func _is_attacking(f: FighterState) -> bool:
 
 
 static func _affordable(sim: CombatSim, f: FighterState, a: ActionData) -> bool:
-	return f.stamina_milli >= sim.stamina_cost_milli(f, a)
+	return a.kind != ActionData.Kind.DODGE or f.dodge_charges > 0
 
 
 static func _attacks(w: WeaponData) -> Array[ActionData]:

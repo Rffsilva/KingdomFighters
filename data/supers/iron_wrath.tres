@@ -8,5 +8,4 @@ id = &"iron_wrath"
 display_name = "Iron Wrath"
 duration = 900
 poise_bonus = 1
-cost_percent = 50
 hit_bonus_damage = 2

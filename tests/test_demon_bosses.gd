@@ -111,7 +111,7 @@ func _test_rules() -> void:
 	_check(not ClauseRules.broken(f, ClauseRules.ATTACK), "a dodge is no attack")
 	a.kind = ActionData.Kind.ATTACK
 	_check(ClauseRules.broken(f, ClauseRules.ATTACK), "an attack breaks no striking")
-	a.kind = ActionData.Kind.PARRY
+	a.kind = ActionData.Kind.BLOCK
 	_check(ClauseRules.broken(f, ClauseRules.DEFEND), "a parry breaks no defending")
 	_check(ClauseRules.broken(f, ClauseRules.STILL, false, true), "walking breaks standing still")
 	_check(not ClauseRules.broken(f, ClauseRules.STILL), "standing is fine")

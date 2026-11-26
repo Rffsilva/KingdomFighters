@@ -7,7 +7,7 @@
 script = ExtResource("1_2di05")
 id = &"umbral_ascension"
 display_name = "Umbral Ascension"
-description = "You melt into shadow: your Combo cuts with a kris's chain and your Unique blooms a Death Lotus, for Stamina."
+description = "You melt into shadow: your Combo cuts with a kris's chain and your Unique blooms a Death Lotus."
 startup = 14
 active = 6
 recovery = 20

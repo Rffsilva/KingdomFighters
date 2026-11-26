@@ -374,7 +374,6 @@ func set_player_stats(stats: FighterStats, seat := 0) -> void:
 	stats.team = PLAYER_TEAM
 	f.stats = stats
 	f.health_milli = clampi(f.max_health() * share, 1, f.max_health() * 1000)
-	f.stamina_milli = mini(f.stamina_milli, f.max_stamina() * 1000)
 
 
 ## A card was picked: one run level fewer waiting.

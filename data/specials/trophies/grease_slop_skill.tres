@@ -28,7 +28,6 @@ description = "You fling a ladle of rancid grease: it bursts where it lands and 
 startup = 16
 active = 4
 recovery = 21
-stamina_cost = 12
 damage = 10
 hitstun = 30
 blockstun = 14

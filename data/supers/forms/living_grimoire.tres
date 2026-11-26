@@ -7,7 +7,7 @@
 script = ExtResource("1_4wwif")
 id = &"living_grimoire"
 display_name = "Living Grimoire"
-description = "You become the book: your Combo reads a scroll's chain and your Unique opens a Cathedral Beam, for Stamina."
+description = "You become the book: your Combo reads a scroll's chain and your Unique opens a Cathedral Beam."
 startup = 14
 active = 6
 recovery = 20

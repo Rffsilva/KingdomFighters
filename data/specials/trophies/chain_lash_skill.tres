@@ -19,7 +19,6 @@ description = "You crack a burning chain down a long line: heavy to catch."
 startup = 16
 active = 14
 recovery = 23
-stamina_cost = 12
 damage = 16
 hitstun = 38
 blockstun = 16

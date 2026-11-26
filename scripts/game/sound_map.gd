@@ -64,7 +64,7 @@ func start_sound(a: ActionData) -> StringName:
 	if start_overrides.has(a.id):
 		return start_overrides[a.id]
 	match a.kind:
-		ActionData.Kind.PARRY, ActionData.Kind.BLOCK:
+		ActionData.Kind.BLOCK:
 			return &"guard_raise"
 		ActionData.Kind.DODGE:
 			return &"dodge"

@@ -18,7 +18,6 @@ description = "You lower your shoulder and charge the length of the room, knocki
 startup = 17
 active = 16
 recovery = 26
-stamina_cost = 12
 damage = 16
 hitstun = 42
 blockstun = 16

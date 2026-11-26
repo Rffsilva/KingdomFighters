@@ -20,7 +20,6 @@ description = "You loose a bolt of golden fire down the line: it burns whoever i
 startup = 16
 active = 4
 recovery = 22
-stamina_cost = 12
 damage = 10
 hitstun = 28
 blockstun = 14

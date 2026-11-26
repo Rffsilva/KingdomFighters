@@ -13,7 +13,6 @@ kind = 0
 startup = 6
 active = 18
 recovery = 14
-stamina_cost = 0
 damage_percent = 42
 hitstun = 52
 blockstun = 20

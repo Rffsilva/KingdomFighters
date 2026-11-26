@@ -56,8 +56,7 @@ ENDERS = {
 # Uniques may change their shape (Uniques have their own boxes).
 UNIQUE_TEMPLATES = {
     "impale": ("single target: one long, hard hit",
-               dict(startup=add(4), damage_percent=x(120), hitstun=add(6), reach=add(30), half_width=16,
-                    stamina_cost=add(4))),
+               dict(startup=add(4), damage_percent=x(120), hitstun=add(6), reach=add(30), half_width=16)),
     "lunge": ("mobility: a dash across the floor into the hit",
               dict(move_distance=160, move_start=0, move_frames=12, stop_in_range="true", damage_percent=x(90),
                    startup=add(2))),
@@ -70,7 +69,7 @@ UNIQUE_TEMPLATES = {
     "volley": ("reach: a fast throw or shot",
                dict(projectile="own", reach=180, damage_percent=x(85), startup=add(-2))),
     "bolt": ("reach: a slow, heavy shot",
-             dict(projectile="own", reach=180, damage_percent=x(120), startup=add(6), stamina_cost=add(4))),
+             dict(projectile="own", reach=180, damage_percent=x(120), startup=add(6))),
     "repel": ("space: knocks the target far away",
               dict(push_distance=x(250), damage_percent=x(85), hitstun=add(4))),
 }

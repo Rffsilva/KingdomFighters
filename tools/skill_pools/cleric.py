@@ -40,7 +40,7 @@ SKILLS = [
     dict(id="renewing_aura", name="Renewing Aura", cat="special", type="holy", req=dict(spirit=24), mana=30, stam=10,
          desc="Heals you and wraps you in a calm aura that refills your Stamina and steadies you.",
          f=(12, 4, 14), no_hitbox=True, heal=12,
-         self_buff=dict(id="renewing_aura", name="Renewing Aura", duration=480, poise=1, refill_stamina=1),
+         self_buff=dict(id="renewing_aura", name="Renewing Aura", duration=480, poise=1, refill_dodge=1),
          motion="pray", look="holy"),
     dict(id="judgment_bell", name="Judgment Bell", cat="special", type="holy", req=dict(spirit=30),
          desc="Rings a great bell of light: a wide shockwave that pushes everyone off and roots them.",

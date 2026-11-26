@@ -28,7 +28,6 @@ description = "You breathe out a cloud of moss spores: it bursts a short way ahe
 startup = 15
 active = 4
 recovery = 21
-stamina_cost = 12
 damage = 10
 hitstun = 30
 blockstun = 14

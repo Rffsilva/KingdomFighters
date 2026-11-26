@@ -28,7 +28,6 @@ description = "You let a pale orb drift forward: it bursts when its time is up."
 startup = 15
 active = 4
 recovery = 21
-stamina_cost = 12
 damage = 14
 hitstun = 34
 blockstun = 16

@@ -19,7 +19,6 @@ description = "Hurls an axe down the line."
 startup = 15
 active = 4
 recovery = 20
-stamina_cost = 12
 damage = 11
 hitstun = 28
 blockstun = 14

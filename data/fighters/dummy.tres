@@ -7,7 +7,6 @@
 script = ExtResource("1_script")
 display_name = "Training Dummy"
 max_health = 200
-max_stamina = 100
 health_regen = false
 move_speed = 0
 body_radius = 26

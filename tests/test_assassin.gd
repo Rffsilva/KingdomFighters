@@ -298,7 +298,7 @@ func test_ritual_dagger_stats() -> void:
 		"the medium and the heavy are melee cuts")
 	_check(KRIS.medium_attack.scaling_type == ActionData.WeaponClass.MAGIC
 		and KRIS.heavy_attack.scaling_type == ActionData.WeaponClass.MAGIC, "the thrown knife and the lunge are Magic")
-	_check(KRIS.defense.kind == ActionData.Kind.PARRY, "LT parries")
+	_check(KRIS.defense.kind == ActionData.Kind.BLOCK, "LT parries")
 
 
 func test_ritual_dagger_is_the_fastest_weapon() -> void:

@@ -20,7 +20,6 @@ description = "You send a green hex down the line: it slows whoever it strikes."
 startup = 14
 active = 4
 recovery = 20
-stamina_cost = 12
 damage = 7
 hitstun = 22
 blockstun = 10

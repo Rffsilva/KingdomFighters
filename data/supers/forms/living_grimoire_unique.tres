@@ -12,7 +12,6 @@ description = "Holds the book high: a beam of cathedral light pierces everything
 startup = 18
 active = 2
 recovery = 26
-stamina_cost = 30
 damage = 60
 hitstun = 30
 blockstun = 10

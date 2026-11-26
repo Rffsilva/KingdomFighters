@@ -4,8 +4,8 @@
 [ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="2_lesson"]
 [ext_resource type="Resource" path="res://data/tutorial/lessons/01_move.tres" id="l1"]
 [ext_resource type="Resource" path="res://data/tutorial/lessons/02_attacks.tres" id="l2"]
-[ext_resource type="Resource" path="res://data/tutorial/lessons/04_stamina.tres" id="l3"]
-[ext_resource type="Resource" path="res://data/tutorial/lessons/10_dodge_parry.tres" id="l4"]
+[ext_resource type="Resource" path="res://data/tutorial/lessons/04_dodge_charges.tres" id="l3"]
+[ext_resource type="Resource" path="res://data/tutorial/lessons/10_dodge.tres" id="l4"]
 [ext_resource type="Resource" path="res://data/tutorial/lessons/07_combo_routes.tres" id="l5"]
 [ext_resource type="Resource" path="res://data/tutorial/lessons/09_wall.tres" id="l6"]
 [ext_resource type="Resource" path="res://data/tutorial/lessons/15_shield.tres" id="l7"]
@@ -17,10 +17,9 @@
 [ext_resource type="Resource" path="res://data/tutorial/lessons/27_slow.tres" id="l13"]
 [ext_resource type="Resource" path="res://data/tutorial/lessons/28_root.tres" id="l14"]
 [ext_resource type="Resource" path="res://data/tutorial/lessons/29_damage_over_time.tres" id="l15"]
-[ext_resource type="Resource" path="res://data/tutorial/lessons/16_offhand.tres" id="l17"]
 [ext_resource type="Resource" path="res://data/tutorial/lessons/29_barrier.tres" id="l18"]
 [ext_resource type="Resource" path="res://data/tutorial/lessons/30_final.tres" id="l16"]
 
 [resource]
 script = ExtResource("1_script")
-lessons = Array[ExtResource("2_lesson")]([ExtResource("l1"), ExtResource("l2"), ExtResource("l3"), ExtResource("l4"), ExtResource("l5"), ExtResource("l6"), ExtResource("l7"), ExtResource("l17"), ExtResource("l8"), ExtResource("l9"), ExtResource("l10"), ExtResource("l11"), ExtResource("l12"), ExtResource("l13"), ExtResource("l14"), ExtResource("l15"), ExtResource("l18"), ExtResource("l16")])
+lessons = Array[ExtResource("2_lesson")]([ExtResource("l1"), ExtResource("l2"), ExtResource("l3"), ExtResource("l4"), ExtResource("l5"), ExtResource("l6"), ExtResource("l7"), ExtResource("l8"), ExtResource("l9"), ExtResource("l10"), ExtResource("l11"), ExtResource("l12"), ExtResource("l13"), ExtResource("l14"), ExtResource("l15"), ExtResource("l18"), ExtResource("l16")])

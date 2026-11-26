@@ -19,7 +19,6 @@ description = "You raise your blade and slam it into the floor: a ring bursts ar
 startup = 18
 active = 6
 recovery = 22
-stamina_cost = 12
 damage = 16
 hitstun = 40
 blockstun = 16

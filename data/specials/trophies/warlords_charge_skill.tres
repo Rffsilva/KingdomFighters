@@ -18,7 +18,6 @@ description = "You lower a shoulder and run a long lane through whatever is in t
 startup = 15
 active = 14
 recovery = 26
-stamina_cost = 12
 damage = 14
 hitstun = 40
 blockstun = 16

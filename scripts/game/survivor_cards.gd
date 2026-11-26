@@ -12,7 +12,7 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 ## The stats a card can train (Carry Weight only moves armor limits).
 const TRAINED := [0, 1, 2, 3, 5]
 const STAT_TEXT := ["More damage from Melee, more max poise and poise damage", "More damage from Spells, shorter Special cooldowns",
-	"More damage from Ranged, a flat amplifier on all damage and healing, max Stamina",
+	"More damage from Ranged, a flat amplifier on all damage and healing",
 	"More damage and healing from Incantations, the Super gauge", "", "More max Health"]
 ## How often each kind of card is drawn, against the others: a kind is
 ## drawn first, then one of its cards.
@@ -190,7 +190,7 @@ func _fx_of_slot(slot: String) -> Dictionary:
 
 
 ## A weapon move with `fx` applied. Weapon hits deal a percent of the weapon's
-## damage; a swing's cone widens with Spread; Stamina costs are free in a run.
+## damage; a swing's cone widens with Spread.
 static func _weapon_move(a: ActionData, fx: Dictionary) -> ActionData:
 	if a == null:
 		return null

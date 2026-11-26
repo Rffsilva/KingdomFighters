@@ -7,28 +7,27 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "Stamina is the green bar. Every attack and dodge spends some, and without enough you can't start an attack or a dodge. Keep an eye on it so you're never caught with nothing left."
-instruction = "Attack until the green bar is under a quarter full."
+intro = "You can dodge twice in a row: the two pips under your Health bar are your dodge charges. Every dodge spends one, and with none left you cannot dodge. Attacks cost nothing: only their timing limits them."
+instruction = "Dodge twice to spend both pips."
 goal = 8
-amount = 25
-demo = Array[String](["10 dodge W", "28 dodge E", "46 dodge W", "64 dodge E", "82 dodge W", "100 dodge E", "118 dodge W", "136 dodge E", "154 dodge W", "172 dodge E"])
+amount = 0
+demo = Array[String](["10 dodge W", "40 dodge E"])
 
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2")
-intro = "Stamina only refills while you're not attacking or dodging. Stepping back to catch your breath is part of fighting."
-instruction = "Stop and wait until the green bar is full again."
+intro = "One charge comes back every three seconds, whatever you are doing. Spend them on the attacks that matter."
+instruction = "Wait until both pips are full again."
 goal = 9
-start_stamina_percent = 70
-demo = Array[String](["0-300"])
+demo = Array[String](["0-420"])
 
 [resource]
 script = ExtResource("1")
-title = "Stamina"
+title = "Dodge charges"
+infinite_dodges = false
 chapter = "Basics"
 level = 0
 player = ExtResource("3")
 player_pos = Vector2i(-60, 0)
-infinite_stamina = false
 opponent = ExtResource("4")
 opponent_pos = Vector2i(0, 0)
 steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2")])

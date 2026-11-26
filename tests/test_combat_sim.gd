@@ -1576,7 +1576,7 @@ func test_training_catalog_follows_design_rules() -> void:
 			_check((a.auto_face_range > 0) == (k == 0), "%s: only lights set their own proximity lock range" % a.display_name)
 		# Seals share the Sunward Seal's holy block.
 		var blocks := w.is_shield or w.defense == SEAL.defense
-		var defense_kind := ActionData.Kind.BLOCK if blocks else ActionData.Kind.PARRY
+		var defense_kind := ActionData.Kind.BLOCK if blocks else ActionData.Kind.BLOCK
 		_check(w.defense.kind == defense_kind, "%s: shields and Seals block, weapons parry" % w.display_name)
 		if w.is_shield:
 			var counter := w.defense.guard_counter
@@ -2527,7 +2527,7 @@ func test_a_refill_tier_refills_its_share() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
 	var b := BuffData.new()
-	b.refill_stamina_percent = 33
+	b.refill_dodge_percent = 33
 	player.stamina_milli = 0
 	sim.apply_buff(player, b)
 	_check(player.stamina_milli == player.max_stamina() * 330, "33%% of the Stamina bar (%d)" % player.stamina_milli)

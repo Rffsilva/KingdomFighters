@@ -19,7 +19,6 @@ description = "You call a ring of ritual flame around you: it burns whoever it t
 startup = 18
 active = 6
 recovery = 19
-stamina_cost = 12
 damage = 8
 hitstun = 30
 blockstun = 14

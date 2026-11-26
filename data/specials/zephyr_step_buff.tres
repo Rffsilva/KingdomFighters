@@ -8,4 +8,3 @@ id = &"zephyr_step"
 display_name = "Nirvana"
 duration = 480
 poise_bonus = 1
-cost_percent = 80

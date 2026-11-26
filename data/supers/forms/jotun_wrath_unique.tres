@@ -10,7 +10,6 @@ description = "A full-body, Hyperarmored swing that sweeps everything in front o
 startup = 22
 active = 6
 recovery = 30
-stamina_cost = 30
 damage_percent = 280
 hitstun = 38
 blockstun = 12

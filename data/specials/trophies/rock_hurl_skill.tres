@@ -27,7 +27,6 @@ description = "You sling a rock down the line: heavy to catch."
 startup = 16
 active = 4
 recovery = 22
-stamina_cost = 12
 damage = 12
 hitstun = 34
 blockstun = 16

@@ -20,7 +20,6 @@ description = "A bolt of ash down the line: it burns."
 startup = 14
 active = 4
 recovery = 20
-stamina_cost = 12
 damage = 10
 hitstun = 28
 blockstun = 14

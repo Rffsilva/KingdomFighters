@@ -20,7 +20,6 @@ description = "You spit a glob of midden: it bursts where it lands, and whoever 
 startup = 16
 active = 4
 recovery = 22
-stamina_cost = 12
 damage = 9
 hitstun = 26
 blockstun = 12

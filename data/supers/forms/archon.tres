@@ -7,7 +7,7 @@
 script = ExtResource("1_y7ue2")
 id = &"archon"
 display_name = "Archon"
-description = "You rise as an archon of pure arcana: your Combo casts a staff's chain and your Unique fires Prism Lance, for Stamina."
+description = "You rise as an archon of pure arcana: your Combo casts a staff's chain and your Unique fires Prism Lance."
 startup = 14
 active = 6
 recovery = 20

@@ -28,9 +28,9 @@ extends Resource
 ## Seconds a fighter that regenerates takes to heal from empty to full Health,
 ## the same for everyone (decided 2026-10-27): no stat or gear changes it.
 @export var health_regen_seconds := 60
-## The same for Stamina: seconds to refill from empty.
-@export var stamina_regen_seconds := 10
-@export var stamina_per_level := 4
+## The dodge works on charges (step 4a): how many a fighter holds, and the ticks for one to come back.
+@export var dodge_charges := 2
+@export var dodge_recharge_ticks := 180
 @export var carry_capacity_per_level := 1
 ## Soldiers have no stats to spend, so their level scales their damage on a
 ## straight line instead (decided 2026-10-25): each level past 1 adds this
@@ -89,8 +89,6 @@ extends Resource
 ## The flat amplifier on every damage and every heal, in hundredths of a percent per effective point of Precision
 ## (key `dexterity`; 15 = +0.15% a point), crit-like but always on.
 @export var amplifier_hundredths_per_point := 15
-## Max Stamina per effective point of Precision (Strength's job until 2026-11-01); Stamina goes in step 3.
-@export var stamina_per_point := 3
 
 @export_group("Intelligence")
 ## Shorter Special cooldowns, tenths of a percent per effective point (3 = -0.3%), applied when a Special's
@@ -204,15 +202,6 @@ func coop_percent(s: FighterStats, per_extra_player: int) -> int:
 ## health_regen_seconds, whatever the stats and the gear.
 func health_regen_milli_per_second(s: FighterStats) -> int:
 	return max_health(s) * 1000 / health_regen_seconds
-
-
-func max_stamina(s: FighterStats) -> int:
-	return (s.max_stamina + stamina_per_level * levels_past_first(s) + eff(s.dexterity) * stamina_per_point / 1000
-		+ s.armor_attribute(AttributeData.Effect.ADD_MAX_STAMINA)) * s.stamina_percent() / 100
-
-
-func stamina_regen_milli_per_second(s: FighterStats) -> int:
-	return max_stamina(s) * 1000 / stamina_regen_seconds
 
 
 func carry_capacity(s: FighterStats) -> int:

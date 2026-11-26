@@ -74,8 +74,7 @@ extends Resource
 ## with the target still in hitstun (e.g. a heavy after the grab).
 @export var followup_percent := 80
 
-@export_group("Stamina")
-## Below this Stamina, the AI backs off...
-@export var retreat_stamina := 25
-## ...until it has this much again.
-@export var engage_stamina := 60
+@export_group("Retreat")
+## After this many ticks spent in attacks (one attack string), the AI backs off for `retreat_ticks`. 0 = never.
+@export var retreat_after_string_ticks := 60
+@export var retreat_ticks := 60

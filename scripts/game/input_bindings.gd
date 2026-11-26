@@ -36,7 +36,7 @@ const ALL_GAMEPADS := -1
 const SAVE_PATH := "user://bindings.cfg"
 ## How far a stick axis must go to count as pressed.
 const AXIS_THRESHOLD := 0.5
-## How far a trigger must go to count as pressed: low, so Defend on LT (and
+## How far a trigger must go to count as pressed: low, so LT (and
 ## its 5 frame Perfect parry window) answers as fast as a button (Proposed,
 ## 2026-11-03).
 const TRIGGER_THRESHOLD := 0.2
@@ -48,7 +48,7 @@ const ACTIONS := [
 	["move_up", "Move up"], ["move_down", "Move down"],
 	["move_left", "Move left"], ["move_right", "Move right"],
 	["normal", "Combo attack"], ["unique", "Unique attack"],
-	["defense", "Defend (block / parry)"], ["dodge", "Dodge"],
+	["defense", "Third Skill (later)"], ["dodge", "Dodge"],
 	["special_1", "Special 1"], ["special_2", "Special 2"],
 	["super", "Super"],
 	["interact", "Interact"],
@@ -107,7 +107,7 @@ const DEFAULT_GAMEPAD_PRESET := "arcade"
 
 ## Default (called Arcade until 2026-11-03, and its id still is): A
 ## interacts, B dodges, X Combo, Y Unique, the shoulders are the Specials, LT
-## defends (block or parry) and RT is the Super (the Ultimate, on the right
+## does nothing yet (the third Skill later) and RT is the Super (the Ultimate, on the right
 ## stick's click for a day, was retired into the Supers 2026-11-03).
 const ARCADE := {
 	"move_up": ["b:%d" % JOY_BUTTON_DPAD_UP], "move_down": ["b:%d" % JOY_BUTTON_DPAD_DOWN],

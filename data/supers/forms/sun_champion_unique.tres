@@ -11,7 +11,6 @@ description = "Leaps and brings the morning star down far ahead, Hyperarmored, a
 startup = 22
 active = 4
 recovery = 28
-stamina_cost = 30
 damage_percent = 240
 hitstun = 36
 blockstun = 12

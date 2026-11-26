@@ -223,7 +223,7 @@ func test_monk_weapon_stats() -> void:
 		var sc: StatScaling = w.scaling
 		_check(sc.dexterity == sc.spirit and sc.dexterity > 0 and sc.strength == 0 and sc.intelligence == 0,
 			"%s: equal Precision and Spirit" % w.display_name)
-		_check(w.defense.kind == ActionData.Kind.PARRY and not w.is_shield, "%s parries" % w.display_name)
+		_check(w.defense.kind == ActionData.Kind.BLOCK and not w.is_shield, "%s parries" % w.display_name)
 	_check(WRAPS.damage == 23 and not WRAPS.two_handed, "Spirit Fists: 23, weight 2, one-handed")
 	_check(SCYTHE.damage == 21 and SCYTHE.two_handed, "Scythe: 21, weight 8, two-handed")
 	_check([WRAPS.attack_damage(WRAPS.light_attack), WRAPS.attack_damage(WRAPS.medium_attack),

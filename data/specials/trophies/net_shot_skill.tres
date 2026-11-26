@@ -20,7 +20,6 @@ description = "You fire a weighted net down the line: it roots whoever it hits."
 startup = 15
 active = 4
 recovery = 22
-stamina_cost = 12
 damage = 5
 hitstun = 20
 blockstun = 10

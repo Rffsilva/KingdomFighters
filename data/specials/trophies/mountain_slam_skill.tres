@@ -19,7 +19,6 @@ description = "You bring both fists down: the floor heaves in a wide ring."
 startup = 18
 active = 6
 recovery = 24
-stamina_cost = 12
 damage = 17
 hitstun = 42
 blockstun = 16

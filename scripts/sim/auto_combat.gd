@@ -4,7 +4,7 @@ extends RefCounted
 ## attack a fighter's `auto_flags` name (Combo, Unique, Specials, Supers)
 ## go off by themselves at the nearest opponent their range
 ## reaches, and a heal Skill goes off when it would heal; the stick, the
-## dash, the parry and block and every kind not named stay in the player's
+## dash, the Block and every kind not named stay in the player's
 ## hands. Read from the sim's state only, so every machine works out the same
 ## attacks. The sim calls `fill` for each such fighter. Integer math only.
 
@@ -29,20 +29,18 @@ static func fill(sim: CombatSim, index: int, raw: SimInput) -> SimInput:
 	var flags := f.auto_flags
 	var input := SimInput.new()
 	input.move_dir = raw.move_dir
-	input.defense = raw.defense
-	input.defense_held = raw.defense_held
 	input.dodge = raw.dodge
 	input.auto_flags = raw.auto_flags
 	input.normal = raw.normal and flags & AutoFlags.COMBO == 0
-	input.unique = raw.unique and flags & AutoFlags.UNIQUE == 0
+	# With a shield Y is Block, which stays in the player's hands.
+	input.unique = raw.unique and (flags & AutoFlags.UNIQUE == 0 or sim.weapon_of(f).defense != null)
 	if flags & AutoFlags.SPECIALS == 0:
 		input.special_1 = raw.special_1
 		input.special_2 = raw.special_2
 	input.super_move = raw.super_move and flags & AutoFlags.SUPERS == 0
 	if f.auto_unique_ticks > 0:
 		f.auto_unique_ticks -= 1
-	if (f.status == FighterState.Status.KO or raw.dodge or raw.defense or raw.defense_held
-			or raw.super_move):
+	if (f.status == FighterState.Status.KO or raw.dodge or raw.super_move):
 		return input
 	# A heal that would heal goes off with no opponent near.
 	if flags & AutoFlags.SPECIALS != 0 and _auto_heal(sim, f, input):
@@ -72,8 +70,8 @@ static func fill(sim: CombatSim, index: int, raw: SimInput) -> SimInput:
 				input.special_extra = k
 			return input
 	var w := sim.weapon_of(f)
-	if flags & AutoFlags.UNIQUE != 0 and w.unique and f.auto_unique_ticks == 0 \
-			and gap <= reach_px(sim, f, w.unique) and _can_afford(sim, f, w.unique):
+	if flags & AutoFlags.UNIQUE != 0 and w.unique and w.defense == null and f.auto_unique_ticks == 0 \
+			and gap <= reach_px(sim, f, w.unique):
 		input.unique = true
 		return input
 	if flags & AutoFlags.COMBO != 0 and w.light_attack and gap <= reach_px(sim, f, w.light_attack):
@@ -124,15 +122,6 @@ static func _auto_heal(sim: CombatSim, f: FighterState, input: SimInput) -> bool
 			input.special_extra = k
 		return true
 	return false
-
-
-## Whether the Unique `a` leaves the dash and the parry their Stamina (always
-## true when attacks are free).
-static func _can_afford(sim: CombatSim, f: FighterState, a: ActionData) -> bool:
-	if sim.config.free_attack_stamina:
-		return true
-	var reserve := f.max_stamina() * 1000 * sim.config.auto_unique_reserve_percent / 100
-	return f.stamina_milli >= sim.stamina_cost_milli(f, a) + reserve
 
 
 ## Whether Special `a` should go off now, against an opponent `gap` px away.

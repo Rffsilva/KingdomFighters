@@ -27,7 +27,6 @@ description = "You spit a mouthful of cave rubble down the line: heavy to catch.
 startup = 15
 active = 4
 recovery = 21
-stamina_cost = 12
 damage = 11
 hitstun = 32
 blockstun = 14

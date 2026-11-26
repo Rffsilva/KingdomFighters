@@ -20,7 +20,6 @@ description = "Throws a burning brand down the line: whoever it hits burns."
 startup = 13
 active = 4
 recovery = 20
-stamina_cost = 12
 damage = 10
 hitstun = 26
 blockstun = 12

@@ -3,7 +3,7 @@ extends RefCounted
 ## The one lesson a run's summary ends on (2026-11-02, docs/design/guidance.md):
 ## counts what the followed fighter did and was done to, from the sim's events,
 ## and `lesson()` picks the first rule that fits: a Super never used, hits
-## taken in the middle of swings, no block, no dash, empty Stamina... View side:
+## taken in the middle of swings, no block, no dash, no dodge charge left... View side:
 ## it reads the sim and never changes it. The ArenaView feeds it every tick.
 
 ## A run shorter than this (30 seconds) teaches nothing.
@@ -14,10 +14,8 @@ const READY_TICKS := 600
 const MIN_HITS := 8
 ## The share of hits taken mid swing (in percent) that is too many.
 const SWING_HIT_PERCENT := 50
-## The share of the run (in percent) spent with the Stamina nearly empty that is too much.
-const EMPTY_STAMINA_PERCENT := 15
-## Stamina under this share of the maximum counts as empty.
-const EMPTY_STAMINA_SHARE := 10
+## The share of the run (in percent) spent with no dodge charge left that is too much.
+const NO_DODGE_PERCENT := 15
 
 var enabled := false
 var ticks := 0
@@ -30,7 +28,7 @@ var dashes := 0
 var specials_used := 0
 var supers_used := 0
 var super_ready_ticks := 0
-var empty_stamina_ticks := 0
+var no_dodge_ticks := 0
 var has_special := false
 var has_super := false
 
@@ -79,9 +77,8 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 	has_super = super_skill != null
 	if has_super and f.super_milli >= sim.super_cost_milli(super_skill, f):
 		super_ready_ticks += 1
-	var max_stamina := f.max_stamina()
-	if max_stamina > 0 and f.stamina() * 100 < max_stamina * EMPTY_STAMINA_SHARE:
-		empty_stamina_ticks += 1
+	if f.dodge_charges <= 0:
+		no_dodge_ticks += 1
 
 
 func _count_action(f: FighterState) -> void:
@@ -101,15 +98,15 @@ func lesson() -> String:
 	if not enabled or ticks < MIN_TICKS:
 		return ""
 	if has_super and supers_used == 0 and super_ready_ticks >= READY_TICKS:
-		return "You never used your Super, though the gauge could pay for it for %d seconds. Supers cost no Stamina and protect you while they start." % (super_ready_ticks / 60)
+		return "You never used your Super, though the gauge could pay for it for %d seconds. Supers protect you while they start." % (super_ready_ticks / 60)
 	if hits_taken >= MIN_HITS and hits_while_acting * 100 >= hits_taken * SWING_HIT_PERCENT:
 		return "%d of the %d hits you took landed while you were mid attack. An attack commits you: look for the moment the enemy is not about to swing." % [hits_while_acting, hits_taken]
 	if hits_taken >= MIN_HITS and blocks + parries == 0:
-		return "You took %d hits and never blocked. Hold Defend as a hit lands: a block costs less than the damage, and a Perfect parry stuns the attacker." % hits_taken
+		return "You took %d hits and never dodged or blocked. Dodge out of an attack, or with a shield press the Unique button just before a hit lands: a Perfect Block stuns the attacker." % hits_taken
 	if hits_taken >= MIN_HITS and dashes == 0:
 		return "You took %d hits and never dashed. The dash makes you hard to hit for a moment: use it to leave an attack, not only to run." % hits_taken
-	if empty_stamina_ticks * 100 >= ticks * EMPTY_STAMINA_PERCENT:
-		return "You were out of Stamina for %d seconds. Attacks, blocks and dashes cost it, and it only refills while you hold back." % (empty_stamina_ticks / 60)
+	if no_dodge_ticks * 100 >= ticks * NO_DODGE_PERCENT:
+		return "You had no dodge charge for %d seconds. You hold two, and one comes back every three seconds: spend them on the attacks that matter." % (no_dodge_ticks / 60)
 	if has_special and specials_used == 0:
 		return "You never used a Special. Each has a cooldown that your Combo and Unique hits shorten: they are the moves a build is made around."
 	if hits_taken <= 2:

@@ -7,7 +7,7 @@
 script = ExtResource("1_rskqi")
 id = &"thousand_palms"
 display_name = "Thousand Palms"
-description = "Your body becomes the prayer: your Combo is a flurry of fists and your Unique turns the Sunrise Wheel, for Stamina."
+description = "Your body becomes the prayer: your Combo is a flurry of fists and your Unique turns the Sunrise Wheel."
 startup = 14
 active = 6
 recovery = 20

@@ -10,7 +10,6 @@ description = "Spins on one heel and lets knives fly in every direction: whoever
 startup = 10
 active = 12
 recovery = 22
-stamina_cost = 30
 damage_percent = 50
 hitstun = 22
 blockstun = 7

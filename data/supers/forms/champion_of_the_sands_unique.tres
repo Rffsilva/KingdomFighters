@@ -11,7 +11,6 @@ description = "A walking whirlwind of axe blades, Hyperarmored, that drags foes 
 startup = 12
 active = 30
 recovery = 26
-stamina_cost = 30
 damage_percent = 45
 hitstun = 24
 blockstun = 8

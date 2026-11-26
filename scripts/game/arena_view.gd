@@ -362,8 +362,7 @@ var show_opponent := true
 ## (a dungeon is too big for one): Callable(canvas), culled to the screen by
 ## the caller.
 var live_floor: Callable
-## The stack of thin bars over a played fighter's head: Stamina and
-## Mana while they are spent, then the Super gauge once it holds a bar.
+## The stack of thin bars over a played fighter's head: the Super gauge once it holds a bar.
 var halo_bars := true
 ## False draws no bar over a head (the Steam store art, tools/steam/store_art.py; view only).
 var unit_bars := true
@@ -517,7 +516,7 @@ const HUD_FADE_SPEED := 0.2
 ## The corner the bars cover, and how far a fighter's body reaches above and
 ## below its feet and to each side, in screen pixels.
 const HUD_COVER := Rect2(10, 10, 440, 125)
-## The HUD's Health and Stamina bars, their text size, and the Barrier
+## The HUD's Health bar, its text size, and the Barrier
 ## value's text size and usual place along the Health bar.
 const BAR_SIZE := Vector2(240, 18)
 const BAR_TEXT_SIZE := 14
@@ -525,8 +524,10 @@ const BARRIER_TEXT_SIZE := 13
 const BARRIER_TEXT_X := 170.0
 ## The fight HUD speaks in glyphs (Ricardo's rule: visual language over text): a player's bars are a heart,
 ## a bolt and a drop, the Super gauge a star, the Barrier a shield and Delayed damage an hourglass.
-const BAR_GLYPHS := {"Health": &"health", "Stamina": &"stamina"}
+const BAR_GLYPHS := {"Health": &"health"}
 const HUD_GLYPH := 14.0
+## A dodge pip's radius.
+const PIP_RADIUS := 7.0
 const BARRIER_GLYPH_ROOM := 14.0
 const HUD_COVER_OPPONENT := Rect2(930, 10, 340, 110)
 const BODY_UP := 110.0
@@ -989,7 +990,7 @@ func _boss_strikes() -> void:
 		var f := sim.fighters[i]
 		if f.status != FighterState.Status.ACTION or not BossRules.is_boss(f) or f.action == null:
 			continue
-		if f.action_tick != f.action.startup or f.action.kind in [ActionData.Kind.DODGE, ActionData.Kind.PARRY, ActionData.Kind.BLOCK]:
+		if f.action_tick != f.action.startup or f.action.kind in [ActionData.Kind.DODGE, ActionData.Kind.BLOCK]:
 			continue
 		if f.action.projectile != null and f.action.reach <= 0:
 			continue
@@ -1123,7 +1124,7 @@ func _track_swings() -> void:
 		if _swing_serial.get(i, -1) == f.action_serial:
 			continue
 		_swing_serial[i] = f.action_serial
-		if f.action.kind in [ActionData.Kind.DODGE, ActionData.Kind.PARRY, ActionData.Kind.BLOCK]:
+		if f.action.kind in [ActionData.Kind.DODGE, ActionData.Kind.BLOCK]:
 			continue
 		_last_rung[i] = r
 		if i == hud_fighter and f.action.super_cost > 0 and f.action.is_gauge_move:
@@ -1850,7 +1851,6 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 		_draw_mark(f, top)
 	if f.is_parrying():
 		_draw_parry(f, feet)
-	_draw_block_arc(f, feet)
 
 	if not unit_bars:
 		return
@@ -2869,43 +2869,6 @@ func _draw_parry(f: FighterState, feet: Vector2) -> void:
 				Color(1, 1, 1, 0.6), 2.0)
 		_:
 			_arc(mid, r, 0.0, TAU, 32, STYLE.parry, 4.0)
-
-
-## While blocking: an arc on the ground over the directions the block covers.
-## The holy block also raises a golden ward of light in front of the fighter.
-func _draw_block_arc(f: FighterState, feet: Vector2) -> void:
-	var block := f.current_block()
-	if block == null:
-		return
-	var holy := LOOKS.defense_shape(block.id) == &"holy"
-	var color: Color = STYLE.element_colors[&"holy"][0] if holy else STYLE.parry
-	var facing := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE
-	var half := (block.block_arc + sim.block_arc_bonus(f) + 0.5) * TAU / Facing.COUNT
-	var points := PackedVector2Array()
-	for k in 13:
-		var dir := facing.rotated(lerpf(-half, half, k / 12.0)) * 30.0
-		points.append(feet + Vector2(dir.x, dir.y * Y_SCALE))
-	draw_polyline(points, color, 4.0)
-	if holy:
-		_draw_holy_ward(points, feet, facing)
-
-
-## The holy block's ward: pale columns of light rising from the block's arc
-## and a radiant sun sigil held up in front of the fighter, its rays turning.
-func _draw_holy_ward(arc: PackedVector2Array, feet: Vector2, facing: Vector2) -> void:
-	var colors: Array = STYLE.element_colors[&"holy"]
-	var height := _painter.head_top()
-	for k in range(0, arc.size(), 2):
-		var shimmer := 0.3 + 0.25 * sin(sim.tick * 0.2 + k)
-		draw_line(arc[k], arc[k] - Vector2(0, height * 0.7), Color(colors[1], shimmer), 2.0)
-	var sun := feet + Vector2(facing.x, facing.y * Y_SCALE) * 26.0 - Vector2(0, height * 0.5)
-	_facet(sun, 24.0, Color(colors[0], 0.22))
-	_arc(sun, 16.0, 0.0, TAU, 24, colors[0], 3.0)
-	for k in 8:
-		var a := TAU * k / 8.0 + sim.tick * 0.05
-		var ray := Vector2(cos(a), sin(a))
-		draw_line(sun + ray * 19.0, sun + ray * (26.0 if k % 2 == 0 else 23.0), colors[0], 2.5)
-	_facet(sun, 7.0 + sin(sim.tick * 0.25), colors[1])
 
 
 ## An area attack around its user, shaped by its look (art/style/effects.tres):
@@ -4969,16 +4932,13 @@ func _head_bar_rects() -> Array[Rect2]:
 	return rects
 
 
-## The halo over a played fighter's head: Health always, Stamina and Mana only
-## while below full (so the stack stays small at rest), and the Super gauge with
+## The halo over a played fighter's head: the Super gauge with
 ## a tick per bar once it holds some. Each row is a thin ink-framed bar.
 func _draw_halo(f: FighterState) -> void:
 	if f.status == FighterState.Status.KO:
 		return
 	# No Health row: the HUD already shows it, one Health bar at a time.
 	var rows: Array[Array] = []
-	if f.stamina() < f.max_stamina():
-		rows.append([f.stamina() / maxf(f.max_stamina(), 1.0), STYLE.stamina, 3.0])
 	var super_max := sim.super_max_milli(f)
 	if f.stats.has_super_gauge() and super_max > 0 and f.super_milli > 0:
 		rows.append([f.super_milli / float(super_max), STYLE.grace, 3.0])
@@ -5074,6 +5034,23 @@ func _hud_plain() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## The dodge's charges as small pips under the Health bar: a filled pip per charge, the next one filling as its
+## recharge runs.
+func _draw_dodge_pips(at: Vector2, f: FighterState) -> void:
+	var total := sim.rules.dodge_charges
+	var recharge := maxi(1, sim.rules.dodge_recharge_ticks * 100 / maxi(1, f.stats.dodge_percent()))
+	for i in total:
+		var c := at + Vector2(PIP_RADIUS + i * (PIP_RADIUS * 2.0 + 6.0), PIP_RADIUS + 2.0)
+		draw_circle(c, PIP_RADIUS + 1.5, Color(STYLE.ink, 0.85))
+		if i < f.dodge_charges:
+			draw_circle(c, PIP_RADIUS, STYLE.stamina)
+		else:
+			draw_arc(c, PIP_RADIUS - 1.0, 0.0, TAU, 20, Color(STYLE.stamina, 0.45), 2.0)
+			if i == f.dodge_charges and f.dodge_recharge_ticks > 0:
+				var share := 1.0 - float(f.dodge_recharge_ticks) / recharge
+				draw_arc(c, PIP_RADIUS - 1.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(share, 0.0, 1.0), 20, STYLE.stamina, 2.5)
+
+
 func _draw_hud() -> void:
 	var player := sim.fighters[hud_fighter]
 	_hud_corner(Vector2.ZERO)
@@ -5081,7 +5058,7 @@ func _draw_hud() -> void:
 	_draw_barrier(Vector2(20, 20), player)
 	_draw_poise(Vector2(20, 20), player)
 	_draw_health_cues(Vector2(20, 20), player)
-	_draw_bar(Vector2(20, 46), "Stamina", player.stamina(), player.max_stamina(), STYLE.stamina)
+	_draw_dodge_pips(Vector2(20, 46), player)
 	_draw_super_gauge(Vector2(270, 72), player)
 	if player.buff:
 		BuffIcons.draw_row(self, STYLE, player.buff, Vector2(270, 16))
@@ -5155,7 +5132,7 @@ func _draw_hud() -> void:
 	_text(Vector2(20, 626), _controls_text(), 14, Color(STYLE.bone, 0.6))
 
 
-## Versus: both sides' name, Health, Stamina, Super gauge and buff,
+## Versus: both sides' name, Health, dodge pips, Super gauge and buff,
 ## P1 on the left and P2 on the right.
 func _draw_versus_hud() -> void:
 	for side in mini(versus_names.size(), sim.fighters.size()):
@@ -5165,7 +5142,7 @@ func _draw_versus_hud() -> void:
 		_title(Vector2(x, 24), versus_names[side], 20, STYLE.grace)
 		_draw_bar(Vector2(x, 36), "Health", f.health(), f.max_health(), STYLE.health, f.stagger())
 		_draw_poise(Vector2(x, 36), f)
-		_draw_bar(Vector2(x, 62), "Stamina", f.stamina(), f.max_stamina(), STYLE.stamina)
+		_draw_dodge_pips(Vector2(x, 62), f)
 		_draw_super_gauge(Vector2(x, 114), f)
 		_hud_corner(Vector2(0, 720) if side == 0 else Vector2(1280, 720))
 		_draw_skill_bar(f, 20.0 if side == 0 else 1260.0 - SKILL_BAR_WIDTH, "side%d" % side)
@@ -5265,7 +5242,7 @@ func _state_text(f: FighterState) -> String:
 			return "HITSTUN  %d" % f.stun_ticks
 		FighterState.Status.BLOCKSTUN:
 			if f.guard_cancel_ticks > 0:
-				# A parry or a block cancels into the Combo, Unique, Skills and the dash.
+				# A Block cancels into the Combo, Unique, Skills and the dash.
 				var cancels := "CANCEL"
 				return "BLOCKSTUN  %d   %s %d" % [f.stun_ticks, cancels, f.guard_cancel_ticks]
 			return "BLOCKSTUN  %d" % f.stun_ticks
@@ -5277,10 +5254,7 @@ func _state_text(f: FighterState) -> String:
 				FighterState.Phase.STARTUP:
 					phase_text = "SF %d/%d" % [t + 1, a.startup]
 				FighterState.Phase.ACTIVE:
-					if f.holding_block:
-						phase_text = "AF (held)"
-					else:
-						phase_text = "AF %d/%d" % [t - a.startup + 1, a.active]
+					phase_text = "AF %d/%d" % [t - a.startup + 1, a.active]
 				_:
 					phase_text = "RF %d/%d" % [t - a.startup - a.active + 1, a.recovery]
 			return "%s   %s   (%s)" % [a.display_name, phase_text, a.frame_data_text()]

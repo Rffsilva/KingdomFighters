@@ -20,7 +20,6 @@ description = "You sweep the hammer along the floor: a wall of fire runs down th
 startup = 15
 active = 4
 recovery = 20
-stamina_cost = 12
 damage = 14
 hitstun = 34
 blockstun = 16

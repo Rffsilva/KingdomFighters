@@ -7,6 +7,5 @@ script = ExtResource("1_script")
 id = &"grand_grimoire"
 display_name = "Grand Grimoire"
 duration = 600
-cost_percent = 80
 action_speed_percent = 110
 hit_bonus_damage = 4

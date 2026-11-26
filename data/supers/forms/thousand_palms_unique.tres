@@ -12,7 +12,6 @@ description = "A wheel of holy fire spins around you for four seconds, burning e
 startup = 14
 active = 2
 recovery = 24
-stamina_cost = 30
 damage = 8
 hitstun = 20
 blockstun = 6

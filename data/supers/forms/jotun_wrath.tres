@@ -7,7 +7,7 @@
 script = ExtResource("1_ivrsy")
 id = &"jotun_wrath"
 display_name = "Jotun Wrath"
-description = "You grow into a frost giant's fury: your Combo swings a greatmaul's chain and your Unique is Worldbreaker Swing, for Stamina."
+description = "You grow into a frost giant's fury: your Combo swings a greatmaul's chain and your Unique is Worldbreaker Swing."
 startup = 14
 active = 6
 recovery = 20

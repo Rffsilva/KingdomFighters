@@ -140,7 +140,7 @@ UNIQUES = [
      "Hold the Line: every enemy close round you (within %d px, %d at most) each cuts %d%% of the damage you take. Stand in the crowd."),
     ("warchanters_greaves", "Warchanter's Greaves", "orc_urzha", "cleric", "data/armor/hierophant/hierophant_pants.tres",
      "armor", "drumbeat", [5, 250, 40], [F, F, T],
-     "Drumbeat: with an enemy near, the chant beats every %d seconds: you and your allies within %d px recover %d Stamina."),
+     "Drumbeat: with an enemy near, the chant beats every %d seconds: you and your allies within %d px gain a dodge charge."),
     ("cleaver_twins_gauntlets", "Cleaver-Twin's Gauntlets", "orc_gorrek", "gladiator", "data/armor/gladiator/gladiator_manica.tres",
      "armor", "blood_bond", [30], [T],
      "Blood Bond: %d%% of the damage you take is dealt, too, to the enemy you last hit. A boss takes it but is never moved."),

@@ -7,7 +7,7 @@
 script = ExtResource("1_cxati")
 id = &"sun_champion"
 display_name = "Sun Champion"
-description = "The sun crowns you: your Combo swings a censer flail's chain and your Unique brings down the Hammer of Faith, for Stamina."
+description = "The sun crowns you: your Combo swings a censer flail's chain and your Unique brings down the Hammer of Faith."
 startup = 14
 active = 6
 recovery = 20

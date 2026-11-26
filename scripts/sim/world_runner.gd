@@ -642,16 +642,15 @@ func relight(k: int, slot: int, unit_id: StringName, at: Vector2i) -> void:
 	_counted.erase(slot)
 
 
-## What the Quartermaster asks for a restock of Health, Specials and Stamina.
+## What the Quartermaster asks for a restock of Health and Specials.
 func restock_cost() -> int:
 	return map.region.quartermaster_gold_per_level * map.monster_level
 
 
-## Whether player `p` lacks Health, Stamina or a ready Special.
+## Whether player `p` lacks Health or a ready Special.
 func needs_restock(p: int) -> bool:
 	var f := sim.fighters[p]
-	return (f.health_milli < f.max_health() * 1000 or f.special_cd.any(func(c): return c > 0)
-		or f.stamina_milli < f.max_stamina() * 1000)
+	return (f.health_milli < f.max_health() * 1000 or f.special_cd.any(func(c): return c > 0))
 
 
 ## Fills player `p` up (the gold is the caller's to take).
@@ -659,7 +658,7 @@ func restock(p: int) -> void:
 	var f := sim.fighters[p]
 	f.health_milli = f.max_health() * 1000
 	sim.reset_cooldowns(f)
-	f.stamina_milli = f.max_stamina() * 1000
+	f.dodge_charges = sim.rules.dodge_charges
 	events.append({"type": "restock", "fighter": p})
 
 

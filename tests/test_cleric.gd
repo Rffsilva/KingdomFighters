@@ -232,7 +232,7 @@ func test_cleric_weapons_stats() -> void:
 			_check(moves[k].damage_percent < moves[k + 1].damage_percent,
 				"%s hits softer than %s" % [moves[k].display_name, moves[k + 1].display_name])
 		# The Seal has the holy block (2026-10-21); the others parry.
-		var kind := ActionData.Kind.BLOCK if w == SEAL else ActionData.Kind.PARRY
+		var kind := ActionData.Kind.BLOCK if w == SEAL else ActionData.Kind.BLOCK
 		_check(w.defense.kind == kind, "%s: its defense" % w.display_name)
 	# The Seal is an off hand: its weight is the strength of its block, not a damage scaling.
 	_check(LASH.scaling.spirit > SCEPTRE.scaling.spirit, "the Lash scales above the two-handed Sceptre")

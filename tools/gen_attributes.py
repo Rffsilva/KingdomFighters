@@ -12,23 +12,25 @@ OUT = os.path.join(ROOT, "data", "attributes", "attribute_table.tres")
 
 W, A = 0, 1                      # AttributeData.Face
 ATK, SKL, BODY = 0, 1, 2         # AttributeData.Scope
-EFFECTS = ["LIFESTEAL", "ADD_POISE", "INCREASE_ATTACK_SPEED", "ADD_HITSTUN", "DECREASE_STAMINA_COST",
+EFFECTS = ["LIFESTEAL", "ADD_POISE", "INCREASE_ATTACK_SPEED", "ADD_HITSTUN", "RETIRED_THRIFT",
            "ADD_SUPER_GAIN", "INCREASE_PROJECTILE_SPEED", "DECREASE_SPECIAL_COOLDOWN", "DECREASE_SUPER_COST",
            "INCREASE_STATUS_DURATION", "INCREASE_DEFENSES", "ADD_HEALTH", "ADD_MANA_REGEN",
-           "ADD_STAMINA_REGEN", "ADD_SUPER_CAPACITY", "ADD_BUFF_SECONDS", "ADD_MOVE_SPEED",
+           "RETIRED_SECOND_WIND", "ADD_SUPER_CAPACITY", "ADD_BUFF_SECONDS", "ADD_MOVE_SPEED",
            "BARBS", "CHANCE_BLEEDING", "CHANCE_POISONED", "CHANCE_BURNING", "CHANCE_SLOWED",
            "INCREASE_FINISHER_DAMAGE", "INCREASE_MOMENTUM_SPEED", "INCREASE_POISE_DAMAGE", "ADD_REACH",
-           "INCREASE_RIPOSTE_DAMAGE", "DECREASE_BLOCK_STAMINA",
+           "INCREASE_RIPOSTE_DAMAGE", "RETIRED_BASTION",
            "CHANCE_FREE_CAST", "DECREASE_SPECIAL_STARTUP", "SKILL_LIFESTEAL", "ADD_MANA_ON_SKILL_HIT",
            "ADD_SUPER_ON_SKILL_HIT", "INCREASE_SKILL_AREA", "INCREASE_SKILL_HEALING", "ADD_BARRIER_ON_CAST",
-           "ADD_THORNS", "REDUCE_DASH_STAMINA", "ADD_MAX_STAMINA", "DECREASE_COOLDOWN_BODY", "ADD_HEALTH_REGEN",
+           "ADD_THORNS", "RETIRED_NIMBLE", "RETIRED_RESERVOIR", "DECREASE_COOLDOWN_BODY", "ADD_HEALTH_REGEN",
            "ADD_BARRIER", "ADD_BARRIER_REFILL", "ADD_SUPER_WHEN_HIT", "REDUCE_STATUS_TIME", "ADD_MAX_POISE",
            "ADD_POTION_HEALING"]
 
 # Retired kinds keep their place in the table (a gem is saved as its kind's index) and count as the
 # gem they point to: one Bulwark raises everything a piece gives, so there is no gem per defense.
 RETIRED = {"wellspring": "regrowth", "soul_tap": "surge", "ward": "bulwark", "quickmend": "bulwark", "siphon_soul": "lifesteal",
-           "stoic": "bulwark"}
+           "stoic": "bulwark",
+           "thrift": "swiftness", "second_wind": "regrowth", "bastion": "poise", "nimble": "fleetfoot",
+           "stamina_reservoir": "vitality"}
 
 # id, name, face, scope, effect, small / medium / large, display divisor, description
 # Armor gems Add (flat) what a build lacks; weapon gems Decrease (a percent of) costs or change what
@@ -42,8 +44,8 @@ ATTRIBUTES = [
      "Increase the attack speed of your attacks by {v}%"),
     ("concussion", "Concussion", W, ATK, "ADD_HITSTUN", (1, 2, 4), 1,
      "Add {v} frame(s) of hitstun to your attacks"),
-    ("thrift", "Thrift", W, ATK, "DECREASE_STAMINA_COST", (5, 10, 20), 1,
-     "Decrease the Stamina cost of your attacks by {v}%"),
+    ("thrift", "Thrift", W, ATK, "RETIRED_THRIFT", (5, 10, 20), 1,
+     "Retired: counts as Swiftness"),
     ("surge", "Surge", W, ATK, "ADD_SUPER_GAIN", (2, 4, 8), 1,
      "Add {v}% of a Super bar every time your attacks hit"),
     ("fleetshot", "Fleetshot", W, ATK, "INCREASE_PROJECTILE_SPEED", (10, 20, 40), 1,
@@ -60,8 +62,8 @@ ATTRIBUTES = [
      "Add {v} max Health"),
     ("wellspring", "Wellspring", A, BODY, "ADD_MANA_REGEN", (500, 1000, 2000), 1000,
      "Add {v} Mana regeneration a second"),
-    ("second_wind", "Second Wind", A, BODY, "ADD_STAMINA_REGEN", (500, 1000, 2000), 1000,
-     "Add {v} Stamina regeneration a second"),
+    ("second_wind", "Second Wind", A, BODY, "RETIRED_SECOND_WIND", (500, 1000, 2000), 1000,
+     "Retired: counts as Regrowth"),
     ("soul_vessel", "Soul Vessel", A, BODY, "ADD_SUPER_CAPACITY", (5, 10, 20), 1,
      "Add {v}% of a bar to your max Super gauge"),
     ("enduring", "Enduring", A, BODY, "ADD_BUFF_SECONDS", (1, 2, 4), 1,
@@ -88,9 +90,9 @@ ATTRIBUTES = [
     ("reach", "Reach", W, ATK, "ADD_REACH", (4, 8, 16), 1,
      "Add {v} pixels of reach to your attacks"),
     ("riposte", "Riposte", W, ATK, "INCREASE_RIPOSTE_DAMAGE", (8, 16, 32), 1,
-     "Increase your attacks' damage by {v}% for 3 seconds after a parry"),
-    ("bastion", "Bastion", W, ATK, "DECREASE_BLOCK_STAMINA", (5, 10, 20), 1,
-     "Decrease the Stamina this off hand loses blocking by {v}%"),
+     "Increase your attacks' damage by {v}% for 3 seconds after a Block"),
+    ("bastion", "Bastion", W, ATK, "RETIRED_BASTION", (5, 10, 20), 1,
+     "Retired: counts as Poise"),
     # Skill gems.
     ("echo", "Echo", W, SKL, "CHANCE_FREE_CAST", (5, 10, 20), 1,
      "{v}% chance for a Special to start no cooldown"),
@@ -111,10 +113,10 @@ ATTRIBUTES = [
     # Armor gems.
     ("thorns", "Thorns", A, BODY, "ADD_THORNS", (3, 6, 12), 1,
      "Add {v} Thorns damage: whoever hits you in melee takes it"),
-    ("nimble", "Nimble", A, BODY, "REDUCE_DASH_STAMINA", (1, 2, 4), 1,
-     "Reduce the Stamina cost of dashing by {v}"),
-    ("stamina_reservoir", "Stamina Reservoir", A, BODY, "ADD_MAX_STAMINA", (10, 20, 40), 1,
-     "Add {v} max Stamina"),
+    ("nimble", "Nimble", A, BODY, "RETIRED_NIMBLE", (1, 2, 4), 1,
+     "Retired: counts as Fleetfoot"),
+    ("stamina_reservoir", "Stamina Reservoir", A, BODY, "RETIRED_RESERVOIR", (10, 20, 40), 1,
+     "Retired: counts as Vitality"),
     ("recall", "Recall", A, BODY, "DECREASE_COOLDOWN_BODY", (2, 4, 8), 1,
      "Reduce the cooldown of your Specials by {v}%"),
     ("regrowth", "Regrowth", A, BODY, "ADD_HEALTH_REGEN", (500, 1000, 2000), 1000,
