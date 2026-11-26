@@ -16,10 +16,11 @@ intelligence = 392
 [resource]
 script = ExtResource("1_script")
 id = &"world_tree_spear"
-damage = 15
+damage = 37
 requirement = 45
 tier = 4
 family = &"elderthorn_spear"
+school = 0
 display_name = "World-Tree Spear"
 projectile_offset = 60
 scaling = SubResource("StatScaling_melee")

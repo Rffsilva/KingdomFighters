@@ -16,10 +16,11 @@ dexterity = 348
 [resource]
 script = ExtResource("1_script")
 id = &"frostfang_spellblade"
-damage = 10
+damage = 13
 requirement = 30
 tier = 3
 family = &"gloamfrost_spellblade"
+school = 1
 display_name = "Frostfang Spellblade"
 projectile_offset = 60
 two_handed = true

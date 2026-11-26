@@ -1,13 +1,13 @@
 class_name CharacterStats
 extends RefCounted
-## The character's numbers in one list (2026-10-27): damage, Power, Health,
+## The character's numbers in one list (2026-10-27): damage, its bonus, Health,
 ## defenses, regeneration and the rest, read through the same rules the sim
 ## uses (StatRules, WeaponReadout, FighterStats), and the before / after of
 ## wearing another item. The Armory's Character panel draws it. Pure numbers,
 ## no nodes. "Add" is a flat increase, "Increase" a percentage.
 
 ## How a row's `value` is written: whole numbers, thousandths (one decimal),
-## percent in hundredths (Power) or percent in tenths.
+## percent in hundredths (the damage bonus) or percent in tenths.
 enum Fmt { INT, MILLI, HUNDREDTH_PERCENT, TENTH_PERCENT, PERCENT }
 
 ## `better`: 1 when a higher number is better, 0 when it just is (weight).
@@ -19,13 +19,13 @@ static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[
 	var out: Array[Dictionary] = []
 	# The stat points themselves (2026-11-03): what the levels bought, and what
 	# each counts for after diminishing returns. Gear and gems give no stat points.
-	var points := [p.strength, p.intelligence, p.dexterity, p.spirit, p.speed, p.carry_weight, p.vitality]
-	var stat_names := ["Strength", "Intelligence", "Dexterity", "Spirit", "Speed", "Carry Weight", "Health points"]
+	var points := [p.strength, p.intelligence, p.dexterity, p.spirit, p.carry_weight, p.vitality]
+	var stat_names := ["Strength", "Intelligence", "Precision", "Spirit", "Carry Weight", "Health points"]
 	for k in points.size():
 		var counts: int = rules.eff(points[k]) / 1000
 		var row: Dictionary = _add(out, "Stats", stat_names[k], points[k], Fmt.INT)
 		row.stat = k if k < StatMarks.KEYS.size() else -1
-		row.note = "counts as %d" % counts if k < 6 and counts != points[k] else ""
+		row.note = "counts as %d" % counts if k < 5 and counts != points[k] else ""
 	var attackers := p.attack_weapons(config.default_weapon)
 	var w: WeaponData = attackers[0] if not attackers.is_empty() else null
 	var partner: WeaponData = attackers[1] if attackers.size() > 1 else null
@@ -34,7 +34,7 @@ static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[
 		var names := ["Combo hit 1", "Combo hit 2", "Combo hit 3", "Unique"]
 		for k in damage.size():
 			_add(out, "Damage", names[k], damage[k], Fmt.INT)
-		_add(out, "Damage", "Power", rules.power(WeaponReadout.hands(w, partner), p),
+		_add(out, "Damage", "Damage bonus (%s)" % WeaponReadout.SCHOOL_NAMES[w.school], rules.school_bonus_hundredths(p, w),
 			Fmt.HUNDREDTH_PERCENT)
 	_add(out, "Vitals", "Health", rules.max_health(p), Fmt.INT)
 	_add(out, "Vitals", "Health regen a second", p.health_regen_milli(rules) + p.armor_attribute(AttributeData.Effect.ADD_HEALTH_REGEN), Fmt.MILLI)
@@ -49,9 +49,8 @@ static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[
 	_add(out, "Defense", "Barrier", p.max_barrier(rules), Fmt.INT)
 	_add(out, "Defense", "Delayed damage share", p.glancing_percent(rules), Fmt.PERCENT)
 	_add(out, "Defense", "Percent Health (Increase to max Health)", p.armor_health_percent(rules), Fmt.PERCENT)
-	_add(out, "Other", "Movement speed (Increase)", rules.move_speed_bonus(p), Fmt.TENTH_PERCENT)
-	_add(out, "Other", "Action speed (Increase)", rules.action_speed_bonus(p), Fmt.TENTH_PERCENT)
-	_add(out, "Other", "Combo and Unique damage (Increase)", rules.attack_damage_bonus_tenths(p), Fmt.TENTH_PERCENT)
+	_add(out, "Other", "Damage and healing amplifier (Precision)", rules.amplifier_permille(p) - 1000, Fmt.TENTH_PERCENT)
+	_add(out, "Other", "Max poise and poise damage (Strength)", rules.poise_permille(p) - 1000, Fmt.TENTH_PERCENT)
 	_add(out, "Other", "Armor weight", CharacterSheet.armor_weight(p.armor()), Fmt.INT, 0)
 	_add(out, "Other", "Carry capacity", rules.carry_capacity(p), Fmt.INT)
 	return out

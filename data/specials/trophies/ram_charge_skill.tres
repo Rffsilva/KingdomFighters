@@ -6,7 +6,6 @@
 [sub_resource type="Resource" id="Resource_fexy4"]
 script = ExtResource("1_368a8")
 strength = 135
-speed = 135
 intelligence = 135
 dexterity = 135
 spirit = 135

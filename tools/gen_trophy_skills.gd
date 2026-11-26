@@ -241,10 +241,10 @@ func _convert(source: String, is_super: bool, written: Dictionary, bars := 1) ->
 		bomb.lifetime = maxi(1, (BOMB_RANGE - bomb.spawn_distance) * 60 / bomb.speed)
 		a.projectile = bomb
 	a.summon_unit = &""
-	for key in ["strength", "intelligence", "dexterity", "spirit", "speed"]:
+	for key in ["strength", "intelligence", "dexterity", "spirit"]:
 		a.set("requires_" + key, 0)
 	var scaling := StatScaling.new()
-	for key in ["strength", "intelligence", "dexterity", "spirit", "speed"]:
+	for key in ["strength", "intelligence", "dexterity", "spirit"]:
 		scaling.set(key, SCALING)
 	a.own_scaling = scaling
 	if is_super:

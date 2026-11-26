@@ -14,7 +14,7 @@ extends Resource
 @export var is_shield := false
 ## Off hands (combat rework): what the item is, if it only goes in the off
 ## hand. They have no attacks of their own: they give the block (B), and their
-## scaling does something for the block instead of adding to Power. A Shield's
+## scaling does something for the block instead. A Shield's
 ## Strength cuts the Stamina each blocked hit costs, a Seal's Spirit the
 ## Stamina holding the block drains, a Catalyst's Intelligence widens the
 ## block's area and a Buckler's Dexterity speeds the block up.
@@ -67,10 +67,20 @@ enum OffHand { NONE, SHIELD, SEAL, CATALYST, BUCKLER }
 ## Boss unique (docs/design/boss-uniques.md): the UniqueData id this piece is, empty for a normal piece.
 @export var unique_id: StringName = &""
 
-## The weapon's one stat scaling (decided 2026-10-16): it converts the
-## wielder's stats into Power, which scales all its attacks and Skills (see
-## StatRules.power). None = no scaling.
+## The stats the weapon needs (`requirement`, `required_stats`): its weights only name them (the trinity
+## rework, 2026-11-26: damage no longer grows from per-weapon weights, see `school`). None = no stat needed.
 @export var scaling: StatScaling
+
+@export_group("School")
+## The school of the weapon's own Combo and Unique (docs/design/roles-and-stats.md): the one stat that grows
+## their damage, Strength for Melee, Precision (`dexterity`) for Ranged, Intelligence for Spells and Spirit for
+## Incantations. A hybrid weapon does its Combo and Unique in one school. Set by tools/gen_gear_tiers.py.
+enum School { MELEE, RANGED, SPELLS, INCANTATIONS }
+@export var school: School = School.MELEE
+## A caster weapon's Spell power, by tier (tools/gen_gear_tiers.py), times its upgrade level (GearLevels): added
+## to the base of the Spells and Incantations (Magic and Holy Skills) of the wielder before the stat grows them.
+## 0 on weapons that cast nothing.
+@export var spell_power := 0
 
 @export_group("Types")
 ## Its types: Melee, Ranged, Magic and/or Holy. A Skill of a type needs a
@@ -141,20 +151,42 @@ func primary_type() -> int:
 	return t[0] if not t.is_empty() else ActionData.WeaponClass.NONE
 
 
-## Its scaling bonus (hundredths of a percent) for `s`: what this hand
-## brings to the wielder's Power. Two-handed weapons get
-## StatRules.two_handed_scaling_percent of it.
-func scaling_bonus(s: FighterStats, rules: StatRules) -> int:
-	if scaling == null:
-		return 0
-	var b := scaling.bonus(s, rules)
-	return b * rules.two_handed_scaling_percent / 100 if two_handed else b
+## The stat key the weapon's school grows its Combo and Unique with.
+func school_stat() -> StringName:
+	return school_stat_of(school)
 
 
-## The wielder's points in the stats it scales with: how much this hand
-## counts in Power (StatRules.combine_hands).
+static func school_stat_of(s: int) -> StringName:
+	match s:
+		School.RANGED:
+			return &"dexterity"
+		School.SPELLS:
+			return &"intelligence"
+		School.INCANTATIONS:
+			return &"spirit"
+	return &"strength"
+
+
+## The Skill type (ActionData.WeaponClass) that goes with a school.
+static func class_of_school(s: int) -> int:
+	match s:
+		School.RANGED:
+			return ActionData.WeaponClass.RANGED
+		School.SPELLS:
+			return ActionData.WeaponClass.MAGIC
+		School.INCANTATIONS:
+			return ActionData.WeaponClass.HOLY
+	return ActionData.WeaponClass.MELEE
+
+
+## The wielder's points in the stats it names: what sizes an off hand's effect (StatRules.off_hand_effect).
 func scaling_points(s: FighterStats) -> int:
 	return scaling.points(s) if scaling else 0
+
+
+## The wielder's spell power from this weapon at its upgrade level (x1000, so a small ladder still grows).
+func spell_power_milli_at_level() -> int:
+	return spell_power * 1000 * GearLevels.percent(self) / 100
 
 
 ## The base damage (whole points) of attack `a` with this weapon, before
@@ -189,9 +221,9 @@ func required_stats() -> Array[StringName]:
 	if requirement <= 0 or scaling == null:
 		return out
 	var top := 0
-	for key in [&"strength", &"intelligence", &"dexterity", &"spirit", &"speed"]:
+	for key in [&"strength", &"intelligence", &"dexterity", &"spirit"]:
 		top = maxi(top, int(scaling.get(key)))
-	for key in [&"strength", &"intelligence", &"dexterity", &"spirit", &"speed"]:
+	for key in [&"strength", &"intelligence", &"dexterity", &"spirit"]:
 		if top > 0 and int(scaling.get(key)) == top:
 			out.append(key)
 	return out
@@ -220,8 +252,7 @@ func requirement_in(_in_off_hand: bool) -> int:
 ## The requirement as shown in menus, e.g. "Str 10 / Int 10" ("" for none).
 func requirement_text(in_off_hand := false) -> String:
 	var parts := PackedStringArray()
-	var short := {&"strength": "Str", &"intelligence": "Int", &"dexterity": "Dex", &"spirit": "Spirit",
-		&"speed": "Spd"}
+	var short := {&"strength": "Str", &"intelligence": "Int", &"dexterity": "Prec", &"spirit": "Spirit"}
 	for key in required_stats():
 		parts.append("%s %d" % [short[key], requirement_in(in_off_hand)])
 	return " / ".join(parts)

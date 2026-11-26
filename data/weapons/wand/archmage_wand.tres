@@ -16,10 +16,12 @@ dexterity = 114
 [resource]
 script = ExtResource("1_script")
 id = &"archmage_wand"
-damage = 23
+damage = 24
 requirement = 60
 tier = 3
 family = &"wand"
+school = 2
+spell_power = 3
 display_name = "Archmage's Wand"
 projectile_offset = 35
 scaling = SubResource("StatScaling_1")

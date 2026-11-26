@@ -15,10 +15,11 @@ strength = 464
 [resource]
 script = ExtResource("1_script")
 id = &"clawband_hammer"
-damage = 12
+damage = 16
 requirement = 60
 tier = 3
 family = &"war_hammer"
+school = 0
 display_name = "Clawband Hammer"
 projectile_offset = 60
 scaling = SubResource("StatScaling_1")

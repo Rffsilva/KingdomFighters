@@ -11,15 +11,15 @@
 [sub_resource type="Resource" id="StatScaling_1"]
 script = ExtResource("9_scaling")
 dexterity = 377
-speed = 113
 
 [resource]
 script = ExtResource("1_script")
 id = &"stormfeather_longbow"
-damage = 16
+damage = 15
 requirement = 90
 tier = 4
 family = &"galewing_recurve"
+school = 1
 display_name = "Stormfeather Longbow"
 projectile_offset = 60
 scaling = SubResource("StatScaling_1")

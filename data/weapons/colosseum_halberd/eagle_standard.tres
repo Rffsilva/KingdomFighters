@@ -16,10 +16,11 @@ dexterity = 277
 [resource]
 script = ExtResource("1_script")
 id = &"eagle_standard"
-damage = 23
+damage = 36
 requirement = 45
 tier = 4
 family = &"colosseum_halberd"
+school = 0
 display_name = "Eagle Standard"
 projectile_offset = 60
 scaling = SubResource("StatScaling_1")

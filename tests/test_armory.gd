@@ -73,7 +73,7 @@ func _test_equip_from_armory() -> void:
 	var roster := CharacterRoster.new(TEST_ROSTER)
 	var c := _fighter("Ivo")
 	c.stats[0] = 100
-	c.stats[5] = 100
+	c.stats[4] = 100
 	roster.slots[0] = c
 	var menu = await _menu(roster)
 	var slot := GearChest.HANDS + int(ArmorData.Slot.CHEST)
@@ -100,7 +100,7 @@ func _test_equip_leveled_piece() -> void:
 	var roster := CharacterRoster.new(TEST_ROSTER)
 	var c := _fighter("Ivo")
 	c.stats[0] = 100
-	c.stats[5] = 100
+	c.stats[4] = 100
 	roster.slots[0] = c
 	var menu = await _menu(roster)
 	var slot := GearChest.HANDS + int(ArmorData.Slot.CHEST)
@@ -121,7 +121,7 @@ func _test_equal_plain_pieces() -> void:
 	var roster := CharacterRoster.new(TEST_ROSTER)
 	var c := _fighter("Twin")
 	c.stats[0] = 100
-	c.stats[5] = 100
+	c.stats[4] = 100
 	roster.slots[0] = c
 	var menu = await _menu(roster)
 	menu.account.pieces.clear()
@@ -146,7 +146,7 @@ func _test_full_armory_refuses() -> void:
 	var roster := CharacterRoster.new(TEST_ROSTER)
 	var c := _fighter("Ivo")
 	c.stats[0] = 100
-	c.stats[5] = 100
+	c.stats[4] = 100
 	roster.slots[0] = c
 	var menu = await _menu(roster)
 	var slot := GearChest.HANDS + int(ArmorData.Slot.CHEST)

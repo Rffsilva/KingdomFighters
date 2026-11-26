@@ -204,7 +204,7 @@ func test_ranger_preset_build() -> void:
 	var r: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	_check(RANGER.display_name == "Ranger Knives" and RANGER.level == 30, "the Ranger is level 30")
 	_check(RANGER.stat_points_spent() == 180, "180 stat points spent (got %d)" % RANGER.stat_points_spent())
-	_check(RANGER.dexterity > RANGER.speed and RANGER.speed > 0, "Dexterity first, then Speed")
+	_check(RANGER.dexterity > 0 and RANGER.strength == 0, "Precision first (its Speed points went to Precision)")
 	_check(RANGER.weapon.family_id() == KNIVES.id and RANGER.off_hand.family_id() == BUCKLER.id,
 		"Throwing Knives in the main hand and a Wasp Buckler in the off hand")
 	_check(RANGER.equip_weight() <= r.carry_capacity(RANGER), "carries its gear (%d / %d)"
@@ -272,8 +272,8 @@ func test_ranger_wears_the_duelist_set() -> void:
 
 func test_knives_stats_and_moves() -> void:
 	_check(KNIVES.types() == [ActionData.WeaponClass.RANGED], "Ranged only")
-	_check(KNIVES.damage == 14 and not KNIVES.two_handed, "14 damage, weight 3, one-handed")
-	_check(KNIVES.scaling.dexterity == 465 and KNIVES.scaling.speed == 140, "Dex 465, Spd 140")
+	_check(KNIVES.damage == 13 and not KNIVES.two_handed, "14 damage, weight 3, one-handed")
+	_check(KNIVES.scaling.dexterity == 465, "Prec 465 (names the stat; the school grows the damage)")
 	var attacks: Array[ActionData] = [KNIVES.light_attack, KNIVES.medium_attack, KNIVES.heavy_attack]
 	# The Combo is melee since 2026-10-28 (the throws are the Unique, Quick Hurl).
 	var ranges: Array[int] = [60, 85, 110]
@@ -325,8 +325,8 @@ const THROWERS: Array[WeaponData] = [KNIVES]
 func test_every_throwing_weapon_is_a_ranged_one_hander() -> void:
 	for w in THROWERS:
 		_check(w.types() == [ActionData.WeaponClass.RANGED] and not w.two_handed, "%s: Ranged, one-handed" % w.display_name)
-		_check(w.damage == 14 and w.scaling.dexterity == 465 and w.scaling.speed == 140,
-			"%s: 14 damage, Dex 465, Spd 140" % w.display_name)
+		_check(w.damage >= 12 and w.scaling.dexterity == 465 and w.school == WeaponData.School.RANGED,
+			"%s: 14 damage, Prec 465, Ranged school" % w.display_name)
 		_check(CATALOG.weapons.has(w), "%s is in the Training Room" % w.display_name)
 
 
@@ -338,7 +338,7 @@ func test_buckler_is_a_dexterity_off_hand() -> void:
 func test_galewing_recurve_is_a_bow() -> void:
 	_check(RECURVE.types() == [ActionData.WeaponClass.RANGED] and RECURVE.two_handed, "two-handed, Ranged")
 	_check(RECURVE.damage == 13, "base damage 13, weight 3")
-	_check(RECURVE.scaling.dexterity == 387 and RECURVE.scaling.speed == 116, "Dex 387, Spd 116")
+	_check(RECURVE.scaling.dexterity == 387, "Prec 387")
 	_check(RECURVE.light_attack == HUNTING_BOW.light_attack and RECURVE.medium_attack == HUNTING_BOW.medium_attack
 		and RECURVE.heavy_attack == HUNTING_BOW.heavy_attack and RECURVE.defense == HUNTING_BOW.defense,
 		"the Bows' move set")

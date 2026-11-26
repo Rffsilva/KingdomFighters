@@ -15,9 +15,10 @@ strength = 387
 [resource]
 script = ExtResource("1_script")
 id = &"greatmaul"
-damage = 11
+damage = 16
 requirement = 30
 tier = 2
+school = 0
 display_name = "Greatmaul"
 projectile_offset = 60
 two_handed = true

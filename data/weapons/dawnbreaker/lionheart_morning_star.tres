@@ -16,10 +16,11 @@ spirit = 348
 [resource]
 script = ExtResource("1_script")
 id = &"lionheart_morning_star"
-damage = 10
+damage = 22
 requirement = 30
 tier = 3
 family = &"dawnbreaker"
+school = 0
 display_name = "Lionheart Morning Star"
 projectile_offset = 60
 two_handed = true

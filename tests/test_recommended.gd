@@ -68,8 +68,8 @@ func _test_spread() -> void:
 	var none := RecommendedBuild.spread(barb.stats, 0, RecommendedBuild.weights(&"barbarian"))
 	_check(none.all(func(n): return n == 0), "no points, nothing added")
 	# From a full 180 the stats land on the shares.
-	var all := RecommendedBuild.spread([0, 0, 0, 0, 0, 0, 0], 180, RecommendedBuild.weights(&"wizard"))
-	_check(all[1] >= 115 and all[1] <= 119 and all[6] >= 25 and all[6] <= 29, "180 points follow the Wizard's shares (%s)" % str(all))
+	var all := RecommendedBuild.spread([0, 0, 0, 0, 0, 0], 180, RecommendedBuild.weights(&"wizard"))
+	_check(all[1] >= 133 and all[1] <= 137 and all[5] >= 25 and all[5] <= 29, "180 points follow the Wizard's shares (%s)" % str(all))
 	_check(RecommendedBuild.weights(&"nobody").all(func(n): return n == 1), "an unknown archetype shares equally")
 
 
@@ -151,7 +151,7 @@ func _test_equip_best() -> void:
 	var roster := CharacterRoster.new(TEST_ROSTER)
 	var c := _fighter(&"barbarian")
 	c.stats[0] = 100
-	c.stats[5] = 100
+	c.stats[4] = 100
 	roster.slots[0] = c
 	var menu: Control = GearChest.new()
 	menu.account_path = TEST_ACCOUNT
@@ -190,7 +190,7 @@ func _test_equip_best() -> void:
 	# Auto equip of a bare slot from loot.
 	var bare := _fighter(&"barbarian")
 	bare.stats[0] = 100
-	bare.stats[5] = 100
+	bare.stats[4] = 100
 	bare.armor[ArmorData.Slot.HELM] = null
 	roster.slots[0] = bare
 	menu.open(roster, 0)

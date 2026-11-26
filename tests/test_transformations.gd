@@ -47,7 +47,7 @@ func _test_data() -> void:
 			_check(m.unique.mana_cost == 0 and m.unique.stamina_cost > 0, "%s's Unique costs Stamina, no Mana" % a.id)
 			_check(SuperMods.max_picks(a) == 1, "%s carries only its free modifier" % a.id)
 			# The class's pinnacle Super: level 30 with 4 points a level in its stats.
-			var total := a.requires_strength + a.requires_intelligence + a.requires_dexterity + a.requires_spirit + a.requires_speed
+			var total := a.requires_strength + a.requires_intelligence + a.requires_dexterity + a.requires_spirit
 			_check(total >= 120 and total <= 122, "%s needs a level 30 archetype's stats (%d)" % [a.id, total])
 			# A pure class's pinnacle asks the most of its stat of any Super.
 			if total == a.requires_strength or total == a.requires_intelligence or total == a.requires_dexterity or total == a.requires_spirit:
@@ -156,7 +156,7 @@ func _test_quest() -> void:
 	# Learned with the stats alone: nothing below 122 Strength, the form at 122.
 	var c := CharacterSheet.new()
 	c.archetype = &"barbarian"
-	c.stats.assign([121, 0, 0, 0, 0, 0, 0])
+	c.stats.assign([121, 0, 0, 0, 0, 0])
 	_check(FORM not in SkillQuests.learn_earned(c), "121 Strength does not teach the form")
 	c.stats[0] = 122
 	_check(FORM in SkillQuests.learn_earned(c) and c.knows(FORM), "122 Strength teaches the form, no Super count")

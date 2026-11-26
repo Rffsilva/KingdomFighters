@@ -11,15 +11,15 @@
 [sub_resource type="Resource" id="StatScaling_1"]
 script = ExtResource("9_scaling")
 dexterity = 429
-speed = 129
 
 [resource]
 script = ExtResource("1_script")
 id = &"poacher_knives"
-damage = 13
+damage = 12
 requirement = 6
 tier = 1
 family = &"kestrel_knives"
+school = 1
 display_name = "Poacher's Knives"
 projectile_offset = 40
 scaling = SubResource("StatScaling_1")

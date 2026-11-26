@@ -154,7 +154,7 @@ func _test_skill_ladder() -> void:
 func _test_every_fighter_every_level() -> void:
 	for race in RACES:
 		for rf in RaceFighters.of_race(race):
-			_check(RaceFighters.stat_points(rf, 30).size() == 7, "%s: stat points" % rf.id)
+			_check(RaceFighters.stat_points(rf, 30).size() == 6, "%s: stat points" % rf.id)
 			for level in LEVELS:
 				var s := _build(rf, level)
 				_check(s.weapon != null, "%s level %d has a weapon" % [rf.id, level])

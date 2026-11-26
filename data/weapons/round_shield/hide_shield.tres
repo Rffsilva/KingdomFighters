@@ -18,6 +18,7 @@ damage = 9
 requirement = 3
 tier = 1
 family = &"round_shield"
+school = 0
 display_name = "Hide Shield"
 projectile_offset = 50
 off_hand_kind = 1

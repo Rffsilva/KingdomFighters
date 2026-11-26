@@ -14,6 +14,7 @@ id = &"falconer_buckler"
 damage = 1
 requirement = 30
 tier = 3
+school = 1
 family = &"wasp_buckler"
 display_name = "Falconer's Buckler"
 projectile_offset = 30

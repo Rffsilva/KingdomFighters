@@ -81,7 +81,7 @@ static func archetype_of(action: ActionData, stats: FighterStats = null) -> Stri
 	if w != null and w.scaling != null:
 		var s := w.scaling
 		var found := _from_weights({&"strength": s.strength, &"intelligence": s.intelligence,
-			&"dexterity": s.dexterity + s.speed, &"spirit": s.spirit}, true)
+			&"dexterity": s.dexterity, &"spirit": s.spirit}, true)
 		if found != &"":
 			return found
 	return _from_weights({&"strength": stats.strength, &"intelligence": stats.intelligence,

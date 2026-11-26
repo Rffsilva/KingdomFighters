@@ -38,6 +38,8 @@ var _current := ""
 func _init() -> void:
 	CONFIG.set("stat_rules", StatRules.unboosted())  # these check the Skills' own data
 	PoiseLegacy.apply(CONFIG)
+	for w in [SCROLL, CODEX]:
+		w.set("spell_power", 0)  # these check the Spells' own damage (Spell power has its own tests, test_trinity_stats)
 	var tests: Array[Callable] = [
 		test_scholar_preset,
 		test_litany_scroll_stats,
@@ -199,13 +201,13 @@ func test_scholar_preset() -> void:
 
 func test_litany_scroll_stats() -> void:
 	_check(SCROLL.types() == [ActionData.WeaponClass.MAGIC, ActionData.WeaponClass.HOLY], "Magic and Holy")
-	_check(SCROLL.damage == 11 and not SCROLL.two_handed and not SCROLL.is_shield,
+	_check(SCROLL.damage == 14 and not SCROLL.two_handed and not SCROLL.is_shield,
 		"one-handed, base damage 11, weight 1")
 	for sc in [SCROLL.scaling]:
 		_check(sc.intelligence == 364 and sc.spirit == 364 and sc.strength == 0 and sc.dexterity == 0,
 			"each type scales Int 364, Spirit 364")
-	_check(SCROLL.attack_damage(SCROLL.light_attack) == 8 and SCROLL.attack_damage(SCROLL.medium_attack) == 15
-		and SCROLL.attack_damage(SCROLL.heavy_attack) == 19, "light 8, medium 15, heavy 19")
+	_check(SCROLL.attack_damage(SCROLL.light_attack) == 10 and SCROLL.attack_damage(SCROLL.medium_attack) == 19
+		and SCROLL.attack_damage(SCROLL.heavy_attack) == 24, "light 8, medium 15, heavy 19")
 	# The Combo is melee since 2026-10-28; the Scroll's ray is its Unique (Recitation).
 	_check(SCROLL.heavy_attack.projectile == null and SCROLL.heavy_attack.reach > 0, "the heavy is a melee strike")
 
@@ -223,20 +225,16 @@ func test_litany_scroll_full_gatling_is_a_true_combo() -> void:
 
 func test_codex_of_ages_stats() -> void:
 	_check(CODEX.types() == [ActionData.WeaponClass.MAGIC, ActionData.WeaponClass.HOLY], "Magic and Holy")
-	_check(CODEX.damage == 13 and CODEX.two_handed, "two-handed, base damage 13, weight 2")
+	_check(CODEX.damage == 16 and CODEX.two_handed, "two-handed, base damage 13, weight 2")
 	for sc in [CODEX.scaling]:
 		_check(sc.intelligence == 303 and sc.spirit == 303, "each type scales Int 303, Spirit 303")
 	_check(CODEX.medium_attack.projectile == null and CODEX.medium_attack.reach > 0, "the medium is a melee strike")
 	_check(CODEX.heavy_attack.area_radius == 0 and CODEX.heavy_attack.reach == CODEX.light_attack.reach
 		and CODEX.heavy_attack.scaling_type == ActionData.WeaponClass.HOLY,
 		"the heavy is a Holy strike in the Combo's one hitbox")
-	# 60 Int and 60 Spirit (60 effective each): +72%, two-handed +20% on top.
-	var s := FighterStats.new()
-	s.intelligence = 60
-	s.spirit = 60
-	var rules := StatRules.new()
-	_check(SCROLL.scaling_bonus(s, rules) == 43680, "Scroll: +436.8% at Int 60 / Spirit 60")
-	_check(CODEX.scaling_bonus(s, rules) == 43632, "Codex: +436.3% (two-handed)")
+	# The trinity rework: one school (Spells, grown by Intelligence), and Spell power on both.
+	_check(SCROLL.school == WeaponData.School.SPELLS and CODEX.school == WeaponData.School.SPELLS, "Spells school")
+	_check(SCROLL.spell_power > 0 and CODEX.spell_power > 0, "both carry Spell power")
 
 
 func test_codex_of_ages_full_gatling_is_a_true_combo() -> void:

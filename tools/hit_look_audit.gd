@@ -238,7 +238,7 @@ func _stats(job: Dictionary) -> FighterStats:
 	var p: FighterStats = load("res://data/presets/%s.tres" % PRESETS.get(archetype, PRESETS.barbarian))
 	var s: FighterStats = PLAYER.duplicate()
 	for key in ["weapon", "off_hand", "helm", "gloves", "chest", "pants", "specials", "supers", "strength",
-			"intelligence", "dexterity", "spirit", "speed", "carry_weight", "vitality", "level"]:
+			"intelligence", "dexterity", "spirit", "carry_weight", "vitality", "level"]:
 		s.set(key, p.get(key))
 	# A Skill is cast bare-handed unless weapon=<id> says otherwise: the swing of a long weapon (its arc and smear)
 	# is the body's motion, measured with the weapons (set=weapons, tests/test_animation_hitbox.gd), not the Skill's

@@ -24,7 +24,7 @@ const TINTS := {
 	"magnet": &"lightning", "stat_health": &"rage", "mark_up": &"holy", "mark_evolve": &"holy",
 }
 ## The Health stat's index in CharacterSheet.STAT_NAMES (it has no StatMarks mark).
-const HEALTH_STAT := 6
+const HEALTH_STAT := 5
 ## Where the corner pictures sit on a 96 px icon, and how big they are.
 const MARK_AT := Vector2i(25, 25)
 const MARK_SIZE := 48

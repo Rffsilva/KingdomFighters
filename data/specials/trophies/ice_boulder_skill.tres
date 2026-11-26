@@ -8,7 +8,6 @@
 [sub_resource type="Resource" id="Resource_d5b1q"]
 script = ExtResource("2_ic7yb")
 strength = 135
-speed = 135
 intelligence = 135
 dexterity = 135
 spirit = 135

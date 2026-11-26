@@ -237,8 +237,8 @@ func test_assassin_preset_is_a_level_30_build() -> void:
 	_check(p.display_name == "Assassin Spellblade", "named Assassin Spellblade")
 	_check(p.level == 30, "level 30")
 	_check(p.stat_points_spent() == 180, "180 stat points (got %d)" % p.stat_points_spent())
-	_check(p.intelligence >= 50 and p.dexterity >= 45 and p.speed >= 30,
-		"Intelligence and Dexterity first, real Speed")
+	_check(p.intelligence >= 50 and p.dexterity >= 45,
+		"Intelligence and Precision first")
 	_check(p.weapon.family_id() == SPELLBLADE.id and p.weapon.tier == 3 and p.off_hand == null,
 		"set 1: the tier 3 Gloamfrost Spellblade family")
 	_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 9,
@@ -288,12 +288,12 @@ func test_assassin_preset_is_in_the_catalog() -> void:
 
 func test_ritual_dagger_stats() -> void:
 	_check(KRIS.types() == [ActionData.WeaponClass.RANGED, ActionData.WeaponClass.MAGIC], "Ranged and Magic")
-	_check(KRIS.damage == 22 and not KRIS.two_handed and not KRIS.is_shield,
-		"base damage 22, weight 1, one-handed")
+	_check(KRIS.damage == 26 and not KRIS.two_handed and not KRIS.is_shield,
+		"base damage 26 (raised for the school rework), one-handed")
 	for sc in [KRIS.scaling]:
 		_check(sc.intelligence == 364 and sc.dexterity == 364 and sc.strength == 0, "Int 364, Dex 364")
-	_check(KRIS.attack_damage(KRIS.light_attack) == 9 and KRIS.attack_damage(KRIS.medium_attack) == 18
-		and KRIS.attack_damage(KRIS.heavy_attack) == 32, "light 9, medium 18, heavy 32")
+	_check(KRIS.attack_damage(KRIS.light_attack) == 11 and KRIS.attack_damage(KRIS.medium_attack) == 21
+		and KRIS.attack_damage(KRIS.heavy_attack) == 38, "light 11, medium 21, heavy 38")
 	_check(KRIS.medium_attack.projectile == null and KRIS.heavy_attack.projectile == null,
 		"the medium and the heavy are melee cuts")
 	_check(KRIS.medium_attack.scaling_type == ActionData.WeaponClass.MAGIC
@@ -316,13 +316,13 @@ func test_ritual_dagger_is_the_fastest_weapon() -> void:
 
 func test_spellblade_stats() -> void:
 	_check(SPELLBLADE.types() == [ActionData.WeaponClass.RANGED, ActionData.WeaponClass.MAGIC], "Ranged and Magic")
-	_check(SPELLBLADE.damage == 10 and SPELLBLADE.two_handed,
-		"base damage 10, weight 7, two-handed")
+	_check(SPELLBLADE.damage == 12 and SPELLBLADE.two_handed,
+		"base damage 12, two-handed")
 	for sc in [SPELLBLADE.scaling]:
 		_check(sc.intelligence == 303 and sc.dexterity == 303, "Int 303, Dex 303")
-	_check(SPELLBLADE.attack_damage(SPELLBLADE.light_attack) == 6
-		and SPELLBLADE.attack_damage(SPELLBLADE.medium_attack) == 10
-		and SPELLBLADE.attack_damage(SPELLBLADE.heavy_attack) == 13, "light 6, medium 10, heavy 13")
+	_check(SPELLBLADE.attack_damage(SPELLBLADE.light_attack) == 7
+		and SPELLBLADE.attack_damage(SPELLBLADE.medium_attack) == 12
+		and SPELLBLADE.attack_damage(SPELLBLADE.heavy_attack) == 15, "light 7, medium 12, heavy 15")
 	_check(SPELLBLADE.heavy_attack.projectile == null
 		and SPELLBLADE.heavy_attack.scaling_type == ActionData.WeaponClass.MAGIC, "the heavy is a melee Magic cut")
 

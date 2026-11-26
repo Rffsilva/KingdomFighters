@@ -15,10 +15,11 @@ strength = 396
 [resource]
 script = ExtResource("1_script")
 id = &"jotun_rune_maul"
-damage = 13
+damage = 24
 requirement = 90
 tier = 4
 family = &"greatmaul"
+school = 0
 display_name = "Jotun Rune Maul"
 projectile_offset = 60
 two_handed = true

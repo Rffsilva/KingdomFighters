@@ -48,16 +48,12 @@ extends Resource
 @export var super_gain_percent_at_first_level := 175
 
 @export_group("Weapons")
-## Two-handed weapons get this percent of their scalings (120 = +20%).
-@export var two_handed_scaling_percent := 120
 ## When a Skill uses both hands, its damage gets this much extra, in percent
 ## (0 = none; the parked dual wielding bonus).
 @export var dual_wield_bonus_percent := 0
 ## A one-handed weapon in the off hand (decided 2026-10-30) adds this percent
-## of its base damage to the base of the wearer's attacks, and this percent of
-## its scaling bonus to the wearer's Power.
+## of its base damage to the base of the wearer's attacks.
 @export var off_hand_weapon_damage_percent := 10
-@export var off_hand_weapon_scaling_percent := 10
 
 @export_group("Skill damage")
 ## A Special's and Super's damage times this percent (2026-11-01 balance
@@ -80,30 +76,37 @@ extends Resource
 @export var buckler_speed_per_point := 8
 @export var buckler_speed_cap := 500
 
+@export_group("Schools")
+## The trinity rework (docs/design/roles-and-stats.md, 2026-11-26): the stat that owns an action's school grows its
+## damage: Combo and Unique by their weapon's school, a Skill by its own type (Melee Strength, Ranged Precision,
+## Magic Intelligence, Holy Spirit), a Neutral Skill by the stat it names. In tenths of a percent per effective
+## point (5 = +0.5% a point). Weapons carry no scaling weights any more: their base damage is solved to this rate
+## by tools/gen_gear_tiers.py (Proposed; calibrated in docs/content/trinity-stats-calibration.md).
+@export var school_damage_tenths_per_point := 47
+
 @export_group("Strength")
-## Increase to the damage of a weapon's Combo hits and Unique, in tenths of a
-## percent per effective point (5 = +0.5% per point). Skills don't get it.
-@export var attack_damage_tenths_per_point := 5
+## Max poise and poise damage dealt, percent per effective point (the same rule for every fighter).
+@export var poise_percent_per_point := 1
+
+@export_group("Precision")
+## The flat amplifier on every damage and every heal, in hundredths of a percent per effective point of Precision
+## (key `dexterity`; 15 = +0.15% a point), crit-like but always on.
+@export var amplifier_hundredths_per_point := 15
+## Max Stamina per effective point of Precision (Strength's job until 2026-11-01); Stamina goes in step 3.
+@export var stamina_per_point := 3
 
 @export_group("Intelligence")
-## Max Mana per effective point.
+## Max Mana per effective point (Mana goes in step 3).
 @export var mana_per_point := 4
-
-@export_group("Dexterity")
-## Max Stamina per effective point of Dexterity (Strength's job until 2026-11-01).
-@export var stamina_per_point := 3
+## Shorter Special cooldowns, tenths of a percent per effective point (3 = -0.3%). Only stored here: step 3 puts
+## cooldowns in and applies and shows it. Never cast time, never the Super.
+@export var cooldown_cut_tenths_per_point := 3
 
 @export_group("Spirit")
 ## Super gauge capacity per effective point, in thousandths of a gauge point
 ## (4000 = +4 points, so 20 Spirit, worth 24, holds about 4 bars at 100
-## points a bar).
+## points a bar). Heals also grow by the school rate per point of Spirit.
 @export var super_capacity_milli_per_point := 4000
-
-@export_group("Speed")
-## Speed of attacks and Specials, and movement speed, per effective point,
-## in tenths of a percent.
-@export var action_speed_per_point := 4
-@export var move_speed_per_point := 4
 
 @export_group("Carry Weight")
 @export var carry_capacity_per_point := 1
@@ -234,43 +237,44 @@ func carry_capacity(s: FighterStats) -> int:
 		+ eff(s.carry_weight) * carry_capacity_per_point / 1000) * s.carry_weight_percent() / 100
 
 
-## Two hands' values combined (decided 2026-10-14): a stat-weighted average,
-## (v1 × p1 + v2 × p2) / (p1 + p2), where each p is the wielder's points in
-## the stats that hand's weapon scales with. With no points in either, a
-## plain average. The values are scaling bonuses (spells) or damages (attack
-## Skills). Kept in one place so the formula is easy to tinker with.
-func combine_hands(values: Array[int], points: Array[int]) -> int:
-	if values.size() == 1:
-		return values[0]
-	var total_points := 0
-	var weighted := 0
-	var plain := 0
-	for k in values.size():
-		total_points += points[k]
-		weighted += values[k] * points[k]
-		plain += values[k]
-	return weighted / total_points if total_points > 0 else plain / values.size()
+## What a weapon's school stat adds to its Combo and Unique damage, in hundredths of a percent (for the menus).
+func school_bonus_hundredths(s: FighterStats, w: WeaponData) -> int:
+	return (school_permille(s, w.school_stat()) - 1000) * 10
 
 
-## Power (decided 2026-10-16), in hundredths of a percent: the scaling bonus
-## of everything the fighter deals (weapon attacks and typed Skills). Each
-## hand brings its weapon's scaling bonus, every stat it scales with counted,
-## and the hands combine by combine_hands, whatever their types. `hands` is
-## what's held (FighterStats.held_weapons).
-func power(hands: Array[WeaponData], s: FighterStats) -> int:
-	var values: Array[int] = []
-	var points: Array[int] = []
-	for w in hands:
-		values.append(w.scaling_bonus(s, self))
-		points.append(w.scaling_points(s))
-	var main := combine_hands(values, points) if not values.is_empty() else 0
-	var off := s.off_hand_weapon()
-	return main + off.scaling_bonus(s, self) * off_hand_weapon_scaling_percent / 100 if off else main
+## The effective points (thousandths) in stat `key` (`strength`, `dexterity`, `intelligence` or `spirit`).
+func stat_eff(s: FighterStats, key: StringName) -> int:
+	return eff(int(s.get(key)))
 
 
-## Strength's Increase to a weapon's Combo and Unique damage, in tenths of a percent.
-func attack_damage_bonus_tenths(s: FighterStats) -> int:
-	return eff(s.strength) * attack_damage_tenths_per_point / 1000
+## The permille a school's stat grows damage by: 1000 plus tenths of a percent per effective point.
+func school_permille(s: FighterStats, key: StringName) -> int:
+	return 1000 + stat_eff(s, key) * school_damage_tenths_per_point / 1000
+
+
+## `amount` grown by the stat `key`.
+func grow(amount: int, s: FighterStats, key: StringName) -> int:
+	return amount * school_permille(s, key) / 1000
+
+
+## The Precision amplifier on every damage and heal, in tenths of a percent over 1000 (a permille factor).
+func amplifier_permille(s: FighterStats) -> int:
+	return 1000 + eff(s.dexterity) * amplifier_hundredths_per_point / 10000
+
+
+## Heals grow by Spirit at the school rate, then by the Precision amplifier (permille factor of the base).
+func heal_permille(s: FighterStats) -> int:
+	return school_permille(s, &"spirit")
+
+
+## Strength's percent more max poise and poise dealt, as a permille factor.
+func poise_permille(s: FighterStats) -> int:
+	return 1000 + eff(s.strength) * poise_percent_per_point / 100
+
+
+## The shorter Special cooldown from Intelligence, in tenths of a percent (read in step 3).
+func cooldown_cut_tenths(s: FighterStats) -> int:
+	return eff(s.intelligence) * cooldown_cut_tenths_per_point / 1000
 
 
 ## What the off hand `w` does for its wearer `s`: tenths of a percent for a
@@ -305,12 +309,3 @@ func super_gain_level_percent(s: FighterStats) -> int:
 ## Extra Super gauge capacity from Spirit, ×1000 gauge points.
 func super_capacity_bonus_milli(s: FighterStats) -> int:
 	return eff(s.spirit) * super_capacity_milli_per_point / 1000
-
-
-## Extra action and movement speed from Speed, in tenths of a percent.
-func action_speed_bonus(s: FighterStats) -> int:
-	return eff(s.speed) * action_speed_per_point / 1000
-
-
-func move_speed_bonus(s: FighterStats) -> int:
-	return eff(s.speed) * move_speed_per_point / 1000

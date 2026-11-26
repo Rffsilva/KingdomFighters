@@ -107,15 +107,16 @@ func test_strength_adds_no_poise_damage() -> void:
 	var weak := _sim(0)
 	var strong := _sim(60)
 	var light := ActionData.Poise.LIGHT
-	_check(strong.poise_damage_milli(strong.fighters[0], light) == weak.poise_damage_milli(weak.fighters[0], light),
-		"a Strength build hits the bar like anyone (since 2026-10-27)")
+	# Trinity step 2 (2026-11-26): Strength gives a percent of poise damage a point.
+	_check(strong.poise_damage_milli(strong.fighters[0], light) > weak.poise_damage_milli(weak.fighters[0], light),
+		"a Strength build hits the bar harder (poise_percent_per_point)")
 
 
 func test_players_have_a_static_bar() -> void:
 	var a := _sim(0)
 	var b := _sim(90)
-	_check(a.poise_max_of(a.fighters[0]) == CONFIG.player_poise_max and b.poise_max_of(b.fighters[0]) == CONFIG.player_poise_max,
-		"every player has the same bar, whatever their stats")
+	_check(a.poise_max_of(a.fighters[0]) == CONFIG.player_poise_max and b.poise_max_of(b.fighters[0]) > CONFIG.player_poise_max,
+		"a player with no Strength has the base bar; Strength grows it a percent a point")
 
 
 func test_bosses_and_ranks_have_bigger_bars() -> void:

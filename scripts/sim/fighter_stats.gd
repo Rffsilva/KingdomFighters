@@ -41,14 +41,13 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var curse_damage_percent := 100
 @export var curse_health_percent := 100
 @export var curse_no_potions := false
-## The 4 combat stats (Strength, Intelligence, Dexterity, Spirit) and the 3
-## secondary stats (Speed, Carry Weight). All start at 0. What
+## The 4 combat stats (Strength, Intelligence, Dexterity (shown as Precision), Spirit), Carry Weight and the Health
+## stat. All start at 0 (the Speed stat went in the trinity rework, 2026-11-26). What
 ## each one does is in StatRules; they count after diminishing returns.
 @export var strength := 0
 @export var intelligence := 0
 @export var dexterity := 0
 @export var spirit := 0
-@export var speed := 0
 @export var carry_weight := 0
 ## The Health stat (key `vitality`, shown as "Health"): flat Health per point.
 @export var vitality := 0
@@ -531,7 +530,7 @@ func equip_weight() -> int:
 
 ## Stat points spent: 5 per level past 1 for a fighter built by the rules.
 func stat_points_spent() -> int:
-	return strength + intelligence + dexterity + spirit + speed + carry_weight + vitality
+	return strength + intelligence + dexterity + spirit + carry_weight + vitality
 
 
 ## The lowest attack poise level this fighter flinches from.

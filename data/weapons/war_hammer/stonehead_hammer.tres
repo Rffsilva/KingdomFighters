@@ -19,6 +19,7 @@ damage = 10
 requirement = 6
 tier = 1
 family = &"war_hammer"
+school = 0
 display_name = "Stonehead Hammer"
 projectile_offset = 60
 scaling = SubResource("StatScaling_1")

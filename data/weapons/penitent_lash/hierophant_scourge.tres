@@ -15,10 +15,11 @@ spirit = 570
 [resource]
 script = ExtResource("1_script")
 id = &"hierophant_scourge"
-damage = 10
+damage = 12
 requirement = 60
 tier = 3
 family = &"penitent_lash"
+school = 3
 display_name = "Hierophant's Scourge"
 projectile_offset = 60
 light_attack = ExtResource("2_light_attack")

@@ -16,10 +16,11 @@ dexterity = 344
 [resource]
 script = ExtResource("1_script")
 id = &"chipped_hatchet"
-damage = 11
+damage = 12
 requirement = 3
 tier = 1
 family = &"bloodsand_axe"
+school = 0
 display_name = "Chipped Hatchet"
 projectile_offset = 50
 scaling = SubResource("StatScaling_1")

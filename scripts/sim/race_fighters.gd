@@ -9,7 +9,7 @@ extends RefCounted
 const RULES: RaceFighterRules = preload("res://data/race_fighters/rules.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
-const STAT_KEYS := [&"strength", &"intelligence", &"dexterity", &"spirit", &"speed", &"carry_weight", &"vitality"]
+const STAT_KEYS := [&"strength", &"intelligence", &"dexterity", &"spirit", &"carry_weight", &"vitality"]
 const ARMOR_KEYS := [&"helm", &"gloves", &"chest", &"pants"]
 
 
@@ -76,7 +76,7 @@ static func upgrade_tiers_at(level: int) -> int:
 ## The stat points of a player at `level`, split by `f`'s weights.
 static func stat_points(f: RaceFighterData, level: int) -> Array[int]:
 	var total: int = clampi(level, 1, stat_rules().max_level) * stat_rules().stat_points_per_level
-	var out: Array[int] = [0, 0, 0, 0, 0, 0, 0]
+	var out: Array[int] = [0, 0, 0, 0, 0, 0]
 	var given := 0
 	var first := -1
 	for k in STAT_KEYS.size():

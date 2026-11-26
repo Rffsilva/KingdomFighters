@@ -424,7 +424,7 @@ static func preset_summary(p: FighterStats, with_learned := true) -> String:
 	for w in [p.main_hand(), p.off_hand]:
 		if w:
 			hands.append(w.display_name)
-	lines.append("%s.  Power %s" % [" + ".join(hands) if not hands.is_empty() else "Fists",
+	lines.append("%s.  Damage %s" % [" + ".join(hands) if not hands.is_empty() else "Fists",
 		_percent(_set_power(p, rules))])
 	lines.append("    Specials: %s" % _names(p.specials_of()))
 	lines.append("    Super: %s" % _names(p.supers_of()))
@@ -442,10 +442,10 @@ static func preset_summary(p: FighterStats, with_learned := true) -> String:
 	return "\n".join(lines)
 
 
-## Power (hundredths of a percent): the scaling bonus of the attacking
-## weapons (StatRules.power).
+## The damage bonus (hundredths of a percent) the main weapon's school stat gives (StatRules.school_bonus_hundredths).
 static func _set_power(p: FighterStats, rules: StatRules) -> int:
-	return rules.power(p.attack_weapons(TrainingRoom.CONFIG.default_weapon), p)
+	var weapons := p.attack_weapons(TrainingRoom.CONFIG.default_weapon)
+	return rules.school_bonus_hundredths(p, weapons[0]) if not weapons.is_empty() else 0
 
 
 ## Hundredths of a percent as "+73.37%".

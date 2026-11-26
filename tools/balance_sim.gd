@@ -104,7 +104,7 @@ func _fighter(p: FighterStats) -> FighterStats:
 	Versus.dress(f, p)
 	if _level > 0 and _level < f.level:
 		# Scale every stat down to the points the level has.
-		for stat in ["strength", "intelligence", "dexterity", "spirit", "speed", "carry_weight", "vitality"]:
+		for stat in ["strength", "intelligence", "dexterity", "spirit", "carry_weight", "vitality"]:
 			f.set(stat, f.get(stat) * (_level - 1) / maxi(1, f.level - 1))
 		f.level = _level
 	f.refill_on_ko = false

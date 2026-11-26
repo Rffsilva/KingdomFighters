@@ -16,10 +16,11 @@ dexterity = 301
 [resource]
 script = ExtResource("1_script")
 id = &"rusty_dagger"
-damage = 22
+damage = 23
 requirement = 3
 tier = 1
 family = &"rimeblood_kris"
+school = 1
 display_name = "Rusty Dagger"
 projectile_offset = 40
 scaling = SubResource("StatScaling_1")

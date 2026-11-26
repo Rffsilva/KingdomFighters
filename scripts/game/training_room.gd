@@ -107,9 +107,9 @@ var loadout_off_hand: WeaponData
 var loadout_armor: Array[ArmorData] = []
 var loadout_specials: Array[ActionData] = []
 var loadout_supers: Array[ActionData] = []
-## The 4 combat stats, then the 3 secondary stats, in that order.
-const STAT_NAMES := ["Strength", "Intelligence", "Dexterity", "Spirit", "Speed", "Carry Weight", "Health"]
-const STAT_KEYS := [&"strength", &"intelligence", &"dexterity", &"spirit", &"speed",
+## The 4 combat stats, then Carry Weight and Health, in that order (Precision is the `dexterity` key).
+const STAT_NAMES := ["Strength", "Intelligence", "Precision", "Spirit", "Carry Weight", "Health"]
+const STAT_KEYS := [&"strength", &"intelligence", &"dexterity", &"spirit",
 	&"carry_weight", &"vitality"]
 var loadout_stats: Array[int] = []
 var loadout_level := 1

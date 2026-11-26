@@ -50,9 +50,9 @@ extends Resource
 @export_range(0, 2) var ender_pick := 0
 @export_range(0, 2) var unique_pick := 0
 ## Where its stat points go, in percent in CharacterSheet.STAT_KEYS order
-## (Strength, Intelligence, Dexterity, Spirit, Speed, Carry Weight, Health); they
+## (Strength, Intelligence, Precision, Spirit, Carry Weight, Health); they
 ## add up to 100. A shorter list (the files from before the Health stat) counts 0 for the rest.
-@export var stat_weights: Array[int] = [0, 0, 0, 0, 0, 0, 0]
+@export var stat_weights: Array[int] = [0, 0, 0, 0, 0, 0]
 ## The gems in its weapon and in each piece of armor, by AttributeData id, filled
 ## into the slots its rarity has, in order, round again.
 @export var weapon_attributes: Array[StringName] = []

@@ -395,12 +395,6 @@ func held_weapons(f: FighterState) -> Array[WeaponData]:
 	return f.stats.held_weapons(config.default_weapon)
 
 
-## The fighter's Power (hundredths of a percent): the scaling bonus of its
-## typed Skills, from both hands whatever their types (StatRules.power).
-func power(f: FighterState) -> int:
-	return rules.power(f.stats.attack_weapons(config.default_weapon), f.stats)
-
-
 ## The base damage (×1000) a weapon in the off hand adds to attack `a`: its
 ## share of the damage the attack would deal with it, upgrade level included.
 func off_hand_base_milli(f: FighterState, a: ActionData) -> int:
@@ -446,34 +440,60 @@ func weapons_of_type(f: FighterState, c: int) -> Array[WeaponData]:
 	return out
 
 
-## The stat bonus (hundredths of a percent) on an action's damage and heals:
-## the fighter's Power for a weapon's own moves and typed Skills (Melee,
-## Ranged, Magic, Holy); a Neutral Skill's own scaling.
-func scaling_bonus(f: FighterState, a: ActionData) -> int:
-	if weapon_with_move(f, a):
-		return power(f)
-	if a.required_class == ActionData.WeaponClass.NONE:
-		return a.own_scaling.bonus(f.stats, rules) if a.own_scaling else 0
-	return power(f)
+## The stat that grows action `a`'s damage for `f`, its school (the trinity rework): a weapon's own move by the
+## weapon's school, a typed Skill by its type (Melee Strength, Ranged Precision, Magic Intelligence, Holy Spirit),
+## a Neutral Skill by the stat it requires most or, with no requirement, the best stat its own scaling names.
+## `&""` for none.
+func school_stat_of_action(f: FighterState, a: ActionData) -> StringName:
+	var own := weapon_with_move(f, a)
+	if own:
+		return own.school_stat()
+	match a.required_class:
+		ActionData.WeaponClass.MELEE:
+			return &"strength"
+		ActionData.WeaponClass.RANGED:
+			return &"dexterity"
+		ActionData.WeaponClass.MAGIC:
+			return &"intelligence"
+		ActionData.WeaponClass.HOLY:
+			return &"spirit"
+	var best: StringName = &""
+	var most := 0
+	for pair in [[&"strength", a.requires_strength], [&"intelligence", a.requires_intelligence],
+			[&"dexterity", a.requires_dexterity], [&"spirit", a.requires_spirit]]:
+		if pair[1] > most:
+			most = pair[1]
+			best = pair[0]
+	if best == &"" and a.own_scaling:
+		return a.own_scaling.best_stat(f.stats)
+	return best
 
 
-## Damage (×1000, before armor) of one hit of `a` by `f` (see
-## docs/design/soft-classes/weapons.md, "Damage and scaling"):
-## - a weapon's own moves: the weapon's damage × the attack's percent ×
-##   (1 + Power);
-## - Melee and Ranged Skills: the held weapons of the Skill's type give the
-##   base (the weapon's damage × the attack's percent; both hands' bases
-##   combined by StatRules.combine_hands when both are of its type), then
-##   × (1 + Power);
-## - spells (Magic and Holy Skills): the Skill's own damage × (1 + Power);
-## - Neutral Skills: their own damage × (1 + their own scaling).
-## Strength Increases the damage of a weapon's own moves (its Combo hits and
-## Unique) by a percent, and nothing else. The upgrade level of the weapons behind
-## the hit multiplies their base (gear_level_percent; per hand for Melee and
-## Ranged Skills).
+## The Spell power (damage points) the weapons in hand of Skill type `c` add to a Spell or Incantation: the
+## highest of them, at its upgrade level.
+func spell_power_of(f: FighterState, c: int) -> int:
+	var best := 0
+	for w in weapons_of_type(f, c):
+		best = maxi(best, w.spell_power_milli_at_level())
+	return best
+
+
+## `amount` grown by the stat `key` of `f` (the school rate); no stat: as it is.
+func _school_grow(f: FighterState, amount: int, key: StringName) -> int:
+	return rules.grow(amount, f.stats, key) if key != &"" else amount
+
+
+## Damage (×1000, before armor) of one hit of `a` by `f` (docs/design/roles-and-stats.md, "The stats"):
+## - a weapon's own moves (Combo, Unique): the weapon's damage × the attack's percent × (1 + its school's stat);
+## - Melee and Ranged Skills: the held weapons of the Skill's type give the base the same way (their average when
+##   both hands are of its type), grown by the Skill's school stat;
+## - Spells and Incantations (Magic and Holy Skills): never the weapon's damage: the Skill's own damage plus the
+##   held weapon's Spell power (at its upgrade level), grown by Intelligence or Spirit;
+## - Neutral Skills: their own damage grown by the stat they name;
+## then every damage grows by the Precision amplifier (StatRules.amplifier_permille).
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	var skill := 100 if f.stats.unit != null and f.stats.unit.category == UnitData.Category.BOSS else rules.skill_damage_percent(a)
-	return (_hit_damage_base_milli(f, a, melee) * skill / 100 * f.stats.damage_percent() / 100
+	return (_hit_damage_base_milli(f, a, melee) * rules.amplifier_permille(f.stats) / 1000 * skill / 100 * f.stats.damage_percent() / 100
 		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100 * _bloodrage_damage_percent(f) / 100 * BossRules.ramp_percent(f, true) / 100 * BossRules.sacrifice_percent(f, a) / 100)
 
 
@@ -495,26 +515,25 @@ func _rage_percent(f: FighterState) -> int:
 func _hit_damage_base_milli(f: FighterState, a: ActionData, _melee: bool) -> int:
 	var own := weapon_with_move(f, a)
 	if own:
-		return (_attack_base_milli(own, a) * GearLevels.percent(own) / 100 + off_hand_base_milli(f, a)) * (10000 + power(f)) / 10000 \
-			* (1000 + rules.attack_damage_bonus_tenths(f.stats)) / 1000
+		return rules.grow(_attack_base_milli(own, a) * GearLevels.percent(own) / 100 + off_hand_base_milli(f, a),
+			f.stats, own.school_stat())
 	var c := a.required_class
+	var key := school_stat_of_action(f, a)
 	if c == ActionData.WeaponClass.MELEE or c == ActionData.WeaponClass.RANGED:
 		var held := weapons_of_type(f, c)
 		if held.is_empty() or a.damage_percent <= 0:
 			return 0
-		var bases: Array[int] = []
-		var points: Array[int] = []
+		var total := 0
 		for w in held:
-			bases.append(_attack_base_milli(w, a) * GearLevels.percent(w) / 100)
-			points.append(w.scaling_points(f.stats))
-		var base := rules.combine_hands(bases, points) + off_hand_base_milli(f, a)
-		return _dual_wield(base * (10000 + power(f)) / 10000, f.stats.attack_weapons(config.default_weapon).size())
+			total += _attack_base_milli(w, a) * GearLevels.percent(w) / 100
+		var base := total / held.size() + off_hand_base_milli(f, a)
+		return _dual_wield(_school_grow(f, base, key), f.stats.attack_weapons(config.default_weapon).size())
 	if a.damage <= 0:
 		return 0
-	var bonus := scaling_bonus(f, a)
 	if c == ActionData.WeaponClass.NONE:
-		return a.damage * 1000 * (10000 + bonus) / 10000
-	return _dual_wield(scaled_milli(a.damage, bonus) * gear_level_percent(f, a) / 100, f.stats.attack_weapons(config.default_weapon).size())
+		return _school_grow(f, a.damage * 1000, key)
+	return _dual_wield(_school_grow(f, a.damage * 1000 + spell_power_of(f, c), key),
+		f.stats.attack_weapons(config.default_weapon).size())
 
 
 ## What the upgrade level of the weapons behind `a` adds (JewelTable), as a
@@ -2844,10 +2863,10 @@ func _apply_self_effects() -> void:
 				_heal_allies(i, f.pos, f.action.heal_radius, amount, false)
 
 
-## A Skill's heal for `f` (Health x 1000): `base` scaled with stats like
-## damage, with the Skill's Upgrade levels and Increase Skill healing gems.
+## A Skill's heal for `f` (Health x 1000): `base` grown by Spirit (the school rate) and the Precision amplifier,
+## with the Skill's Upgrade levels and Increase Skill healing gems.
 func skill_heal_milli(f: FighterState, a: ActionData, base: int) -> int:
-	return (scaled_milli(base, scaling_bonus(f, a)) * gear_level_percent(f, a) / 100
+	return (base * 1000 * rules.heal_permille(f.stats) / 1000 * rules.amplifier_permille(f.stats) / 1000 * gear_level_percent(f, a) / 100
 		* (100 + skill_attribute(f, a, AttributeData.Effect.INCREASE_SKILL_HEALING)) / 100)
 
 
@@ -2898,9 +2917,9 @@ func _walk_speed_exempt(f: FighterState) -> bool:
 	return false
 
 
-## Movement speed in pixels per second, with Speed and any buff.
+## Movement speed in pixels per second, with any buff.
 func move_speed_of(f: FighterState) -> int:
-	var speed := f.stats.move_speed * (1000 + rules.move_speed_bonus(f.stats)) / 1000
+	var speed := f.stats.move_speed
 	speed = speed * f.stats.speed_percent() / 100
 	speed += f.stats.armor_attribute(AttributeData.Effect.ADD_MOVE_SPEED)
 	if f.momentum_ticks > 0:
@@ -3352,6 +3371,7 @@ func poise_max_of(t: FighterState) -> int:
 	elif t.stats.effective_rank() != FighterStats.Rank.NORMAL:
 		size = config.rank_poise_max[clampi(t.stats.effective_rank(), 0, config.rank_poise_max.size() - 1)]
 	size = size * rules.coop_percent(t.stats, config.coop_poise_percent_per_player) / 100
+	size = size * rules.poise_permille(t.stats) / 1000
 	return size + (t.buff.poise_bonus * config.poise_buff_step if t.buff else 0)
 
 
@@ -3368,7 +3388,7 @@ func flinch_threshold(t: FighterState) -> int:
 ## Poise damage (×1000) a hit of poise level `level` deals: the level's, plus
 ## the attacker's Strength.
 func poise_damage_milli(f: FighterState, level: int) -> int:
-	return (config.poise_damage[clampi(level, 0, config.poise_damage.size() - 1)]) * 1000
+	return (config.poise_damage[clampi(level, 0, config.poise_damage.size() - 1)]) * 1000 * rules.poise_permille(f.stats) / 1000
 
 
 func apply_buff(f: FighterState, b: BuffData) -> void:
@@ -3651,7 +3671,7 @@ func _speed_up(f: FighterState) -> void:
 	if a.kind != ActionData.Kind.ATTACK:
 		return
 	# Tenths of a percent faster than normal.
-	var faster := rules.action_speed_bonus(f.stats)
+	var faster := 0
 	if f.stats.unit == null or not f.stats.unit.stands_still:
 		faster += (f.stats.speed_percent() - 100) * 10
 	if f.stats.unit:

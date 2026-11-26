@@ -180,9 +180,8 @@ func test_cleric_preset_is_a_level_30_spirit_build() -> void:
 	_check(CATALOG.presets.has(p), "the Cleric is in the Presets tab")
 	_check(p.display_name == "Cleric Lash" and p.level == 30, "a level 30 Cleric Lash")
 	_check(p.stat_points_spent() == 180, "180 stat points (got %d)" % p.stat_points_spent())
-	_check(p.spirit > p.speed and p.strength == 0 and p.speed > 0
-		and p.intelligence == 0 and p.dexterity == 0,
-		"Spirit first, a little Speed, no Strength (its Stamina comes from gems)")
+	_check(p.spirit > 0 and p.strength == 0 and p.intelligence == 0 and p.dexterity == 0,
+		"Spirit only, no Strength (its Stamina comes from gems)")
 	_check(p.weapon.family_id() == LASH.id and p.off_hand.family_id() == SEAL.id,
 		"a Penitent's Lash family weapon and a Sunward Seal family off hand")
 	_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 9,
@@ -221,7 +220,7 @@ func test_cleric_sets_use_their_skills() -> void:
 
 func test_cleric_weapons_stats() -> void:
 	var holy: Array[int] = [ActionData.WeaponClass.HOLY]
-	for entry in [[LASH, 10, 503, 2, false], [SEAL, 10, 120, 1, false], [SCEPTRE, 20, 419, 5, true]]:
+	for entry in [[LASH, 11, 503, 2, false], [SEAL, 10, 120, 1, false], [SCEPTRE, 21, 419, 5, true]]:
 		var w: WeaponData = entry[0]
 		_check(CATALOG.weapons.has(w), "%s is in the catalog" % w.display_name)
 		_check(w.types() == holy, "%s is Holy only" % w.display_name)
@@ -434,7 +433,7 @@ func test_ray_of_absolution_hits_five_times() -> void:
 	var sim := _sim(SEAL, null, 200, RAY)
 	var events := _use(sim, RAY, 90)
 	var hits := _hits(events, [RAY.id])
-	_check(hits.size() == 5 and _total(hits) == 5 * RAY.damage, "5 hits, %d damage 200 px away (got %d, %d)"
+	_check(hits.size() == 5 and _total(hits) == 5 * (RAY.damage + 2), "5 hits, %d damage 200 px away (got %d, %d)"
 		% [5 * RAY.damage, hits.size(), _total(hits)])
 
 
@@ -522,7 +521,7 @@ func test_heavens_verdict_fervor_only_on_contact() -> void:
 	var events := _use(sim, VERDICT, 70)
 	var hits := _hits(events, [VERDICT.id])
 	_check(hits.size() == 6, "the column strikes 6 times (got %d)" % hits.size())
-	_check(_total(hits) == 6 * VERDICT.damage, "%d damage at 0 stats (got %d)" % [6 * VERDICT.damage, _total(hits)])
+	_check(_total(hits) == 6 * (VERDICT.damage + 2), "%d damage at 0 stats, with Spell power 2 (got %d)" % [6 * (VERDICT.damage + 2), _total(hits)])
 	_check(player.buff == VERDICT.contact_buff, "Zealous Fervor on contact")
 	_check(player.buff.action_speed_percent == 120 and player.buff.hit_bonus_damage == 3,
 		"attacks 20% faster, +3 damage a hit")
@@ -535,7 +534,7 @@ func test_requiem_of_light_hits_five_times() -> void:
 	var sim := _sim(SEAL, null, 60, REQUIEM)
 	var events := _use(sim, REQUIEM, REQUIEM.startup + REQUIEM.active + 5 * REQUIEM.hitstop + 5)
 	var hits := _hits(events, [REQUIEM.id])
-	_check(hits.size() == 5 and _total(hits) == 45, "5 hits, 45 damage (got %d, %d)" % [hits.size(), _total(hits)])
+	_check(hits.size() == 5 and _total(hits) == 55, "5 hits, 55 damage with Spell power 2 (got %d, %d)" % [hits.size(), _total(hits)])
 
 
 func test_cleric_supers_invulnerable_during_startup() -> void:

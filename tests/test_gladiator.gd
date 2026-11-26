@@ -180,7 +180,7 @@ func test_gladiator_preset_is_a_level_30_build() -> void:
 	var p := GLADIATOR
 	_check(p.display_name == "Gladiator Halberd" and p.level == 30, "a level 30 Gladiator")
 	_check(p.stat_points_spent() == 180, "180 stat points (%d)" % p.stat_points_spent())
-	_check(p.strength >= p.dexterity and p.dexterity > p.speed, "Strength and Dexterity first (Strength has the Stamina too)")
+	_check(p.strength >= p.dexterity and p.dexterity > 0, "Strength and Precision first")
 	_check(p.weapon.family_id() == HALBERD.id and p.off_hand == null,
 		"a Colosseum Halberd family weapon")
 	_check(CATALOG.presets.has(p), "in the Presets tab")
@@ -212,19 +212,19 @@ func test_gladiator_sets_use_their_skills() -> void:
 
 func test_bloodsand_axe_stats() -> void:
 	_check(AXE.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.RANGED], "Melee and Ranged")
-	_check(AXE.damage == 12 and not AXE.two_handed and not AXE.is_shield,
+	_check(AXE.damage == 16 and not AXE.two_handed and not AXE.is_shield,
 		"one-handed, base damage 18, weight 5")
 	for sc in [AXE.scaling]:
 		_check(sc.strength == 341 and sc.dexterity == 341, "scaling Str 341 / Dex 341")
-	_check(AXE.attack_damage(AXE.light_attack) == 9 and AXE.attack_damage(AXE.medium_attack) == 15
-		and AXE.attack_damage(AXE.heavy_attack) == 18, "71 / 124 / 148% of 12")
+	_check(AXE.attack_damage(AXE.light_attack) == 11 and AXE.attack_damage(AXE.medium_attack) == 20
+		and AXE.attack_damage(AXE.heavy_attack) == 24, "71 / 124 / 148% of 16")
 	_check(AXE.heavy_attack.projectile == null, "the heavy is a melee chop (the Combo is melee since 2026-10-28)")
 	_check(AXE.light_attack.auto_face_range > 0, "the light has the proximity lock")
 
 
 func test_colosseum_halberd_stats() -> void:
 	_check(HALBERD.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.RANGED], "Melee and Ranged")
-	_check(HALBERD.damage == 19 and HALBERD.two_handed, "two-handed, 20, weight 10")
+	_check(HALBERD.damage == 25 and HALBERD.two_handed, "two-handed, 20, weight 10")
 	for sc in [HALBERD.scaling]:
 		_check(sc.strength == 284 and sc.dexterity == 284, "scaling Str 284 / Dex 284")
 	_check(HALBERD.heavy_attack.projectile == null, "the heavy is a melee thrust (the Combo is melee since 2026-10-28)")

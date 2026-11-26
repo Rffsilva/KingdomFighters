@@ -75,6 +75,8 @@ func _dmg(a: ActionData, w: WeaponData = null) -> int:
 
 func _init() -> void:
 	CONFIG.set("stat_rules", StatRules.unboosted())  # these check the Skills' own data
+	for w in (load("res://data/training_catalog.tres") as TrainingCatalog).weapons:
+		w.set("spell_power", 0)  # and the Spells' own damage (Spell power has its own tests, test_trinity_stats)
 	PoiseLegacy.apply(CONFIG)
 	var tests: Array[Callable] = [
 		test_unarmed_fighter_uses_fists,
@@ -262,12 +264,11 @@ func _init() -> void:
 		test_class_skill_scales_with_its_weapon,
 		test_neutral_skill_uses_its_own_scaling,
 		test_one_scaling_for_every_type,
-		test_hands_combine_by_stat_weighted_average,
-		test_two_handed_weapons_get_more_scaling,
+		test_two_handed_weapons_have_no_scaling_bonus,
 		test_weapon_attacks_deal_a_percent_of_the_weapon_damage,
 		test_attack_skills_take_the_weapon_damage,
-		test_typed_skills_scale_with_power,
-		test_weapon_attacks_scale_with_power,
+		test_typed_skills_scale_with_their_type,
+		test_weapon_attacks_scale_with_their_school,
 		test_projectile_keeps_the_scaling_it_was_fired_with,
 		test_staff_full_gatling_ends_in_a_bolt,
 		test_bow_combo_is_a_melee_chain,
@@ -296,10 +297,9 @@ func _init() -> void:
 		test_levels_raise_resources,
 		test_levels_stop_at_max_level,
 		test_intelligence_and_dexterity_raise_resources,
-		test_strength_bonus_is_for_weapon_moves_only,
+		test_strength_grows_melee_only,
 		test_dexterity_adds_stamina_and_nothing_else,
 		test_spirit_raises_the_super_gauge,
-		test_speed_speeds_up_moves_and_movement,
 		test_armor_works_without_requirements,
 		test_barrier_soaks_pokes_and_breaks,
 		test_barrier_refills_after_a_delay,
@@ -3503,12 +3503,22 @@ func _scaled(damage: int, bonus: int) -> int:
 	return damage * 1000 * (10000 + bonus) / 10000
 
 
+## `milli` grown by the school stat at `points` (StatRules.grow): the trinity rework's one growth rule.
+func _grown(milli: int, points: int) -> int:
+	return milli * (1000 + _rules().eff(points) * _rules().school_damage_tenths_per_point / 1000) / 1000
+
+
+## `milli` amplified by Precision at `points`.
+func _amplified(milli: int, points: int) -> int:
+	return milli * (1000 + _rules().eff(points) * _rules().amplifier_hundredths_per_point / 10000) / 1000
+
+
 func test_strength_scales_melee_damage() -> void:
 	# Fists: Strength 100. 50 Strength counts as 50 (diminishing returns start at 60): +50%.
-	# Strength Increases the weapon's own moves by 0.5% a point: +25% for 50.
+	# The Fists are a Melee weapon: Strength alone grows their Combo (the school rate a point).
 	var light := FISTS.light_attack
 	for entry in [[{}, _scaled(_dmg(light), 0)],
-			[{"strength": 50}, _dmg(light) * 1000 * 15000 / 10000 * 1250 / 1000],
+			[{"strength": 50}, _grown(_dmg(light) * 1000, 50)],
 			[{"intelligence": 50}, _scaled(_dmg(light), 0)]]:
 		var sim := _class_sim(null, null, 20, [], entry[0])
 		_run(sim, light.startup + 1, {0: [_input("light"), null]})
@@ -3517,15 +3527,15 @@ func test_strength_scales_melee_damage() -> void:
 
 
 func test_class_skill_scales_with_its_weapon() -> void:
-	# Staff: Magic scaling by Intelligence and Dexterity, +20% for being
-	# two-handed. The Fireball is a projectile, so Strength adds nothing.
-	var two := _rules().two_handed_scaling_percent
-	for entry in [[{"intelligence": 50}, 50 * STAFF.scaling.intelligence * two / 100],
-			[{"dexterity": 50}, 50 * STAFF.scaling.dexterity * two / 100], [{"strength": 50}, 0]]:
+	# Staff: the Fireball (a move of the Staff) is grown by Intelligence alone (the Staff's school);
+	# Precision only amplifies it and Strength adds nothing.
+	var spells := _dmg(FIREBALL) * 1000
+	for entry in [[{"intelligence": 50}, _grown(spells, 50)],
+			[{"dexterity": 50}, _amplified(spells, 50)], [{"strength": 50}, spells]]:
 		var sim := _class_sim(STAFF, null, 100, [FIREBALL], entry[0])
 		_run(sim, 60, {0: [_input("x"), null]})
-		_check(_damage_taken_milli(sim) == _scaled(_dmg(FIREBALL), entry[1]),
-			"Fireball with %s (got %d)" % [entry[0], _damage_taken_milli(sim)])
+		_check(_damage_taken_milli(sim) == entry[1],
+			"Fireball with %s (got %d, wanted %d)" % [entry[0], _damage_taken_milli(sim), entry[1]])
 
 
 func test_neutral_skill_uses_its_own_scaling() -> void:
@@ -3539,34 +3549,28 @@ func test_neutral_skill_uses_its_own_scaling() -> void:
 	scaled.own_scaling.dexterity = 100
 	var sim := _class_sim(STAFF, null, 40, [scaled], {"dexterity": 50})
 	_run(sim, DASH.total_frames(), {0: [_input("x"), null]})
-	_check(_damage_taken_milli(sim) == _scaled(_dmg(DASH), 5000), "with its own Dexterity scaling: +50%")
+	_check(_damage_taken_milli(sim) == _amplified(_grown(_dmg(DASH) * 1000, 50), 50), "with its own Dexterity scaling: grown by Precision, which also amplifies")
 
 
 func test_one_scaling_for_every_type() -> void:
-	# Sacred Mace: Melee and Holy, one scaling (Strength 50 + Spirit 50). Its
-	# attacks and its Holy Skills get the same Power: +25% at Spirit 50.
+	# Sacred Mace: Melee and Holy. Its Combo is Melee school (Strength), its Holy Skills grow by Spirit (the Mace
+	# has no Spell power): Spirit 50 leaves the Combo as it is.
 	_check(MACE.has_type(ActionData.WeaponClass.MELEE) and MACE.has_type(ActionData.WeaponClass.HOLY),
 		"the Mace is Melee and Holy")
 	var light := MACE.light_attack
 	var sim := _class_sim(MACE, null, 20, [], {"spirit": 50})
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
-	_check(_damage_taken_milli(sim) == _scaled(_dmg(light), 2500), "Mace light with Spirit 50: Power +25%")
+	_check(_damage_taken_milli(sim) == _scaled(_dmg(light), 0), "Mace light with Spirit 50: a Melee Combo, no growth")
 	var pillar := _class_sim(MACE, null, 0, [HOLY_PILLAR], {"spirit": 50})
 	pillar.fighters[1].pos = Vector2i(100, 0) * CombatSim.UNITS_PER_PX
 	_run(pillar, HOLY_PILLAR.startup + HOLY_PILLAR.projectile.lifetime + 1, {0: [_input("x"), null]})
-	_check(_damage_taken_milli(pillar) == _scaled(_dmg(HOLY_PILLAR), 2500), "Holy Pillar with Spirit 50: +25%")
+	_check(_damage_taken_milli(pillar) == _grown(_dmg(HOLY_PILLAR) * 1000, 50), "Holy Pillar with Spirit 50: grown by Spirit")
 
 
 
 
-func test_hands_combine_by_stat_weighted_average() -> void:
-	var rules := _rules()
-	_check(rules.combine_hands([100], [0]) == 100, "one hand: its own value")
-	_check(rules.combine_hands([100, 40], [3, 1]) == 85, "(100 × 3 + 40 × 1) / 4")
-	_check(rules.combine_hands([100, 40], [0, 0]) == 70, "no points in either: a plain average")
-
-
-func test_two_handed_weapons_get_more_scaling() -> void:
+func test_two_handed_weapons_have_no_scaling_bonus() -> void:
+	# The trinity rework: damage grows from the school stat alone, one or two hands.
 	var one_handed: WeaponData = STAFF.duplicate()
 	one_handed.two_handed = false
 	var stats := {"intelligence": 50}
@@ -3574,10 +3578,7 @@ func test_two_handed_weapons_get_more_scaling() -> void:
 	var one := _class_sim(one_handed, null, 100, [FIREBALL], stats)
 	for sim in [two, one]:
 		_run(sim, 60, {0: [_input("x"), null]})
-	var bonus := 50 * STAFF.scaling.intelligence
-	_check(_damage_taken_milli(one) == _scaled(_dmg(FIREBALL), bonus), "one-handed: its scaling")
-	_check(_damage_taken_milli(two) == _scaled(_dmg(FIREBALL), bonus * _rules().two_handed_scaling_percent / 100),
-		"two-handed: +20% on the scaling")
+	_check(_damage_taken_milli(one) == _damage_taken_milli(two), "one hand or two: the same growth")
 
 
 func test_weapon_attacks_deal_a_percent_of_the_weapon_damage() -> void:
@@ -3599,18 +3600,14 @@ func test_attack_skills_take_the_weapon_damage() -> void:
 		_run(sim, LUNGE.total_frames(), {0: [_input("x"), null]})
 		_check(_damage_taken_milli(sim) == w.attack_damage(LUNGE) * 1000,
 			"Lunge with %s: %d" % [w.display_name, w.attack_damage(LUNGE)])
-	# Dual wielded: War Hammer and Round Shield both scale with Strength, so
-	# the two hands' damages average.
+	# Dual wielded: the held weapons of the Skill's type give the average of their bases, grown by Strength.
 	var stats := {"strength": 40}
 	var dual := _class_sim(WAR_HAMMER, SHIELD, 70, [LUNGE], stats)
 	_run(dual, LUNGE.total_frames(), {0: [_input("x"), null]})
 	var hands: Array[int] = []
 	for w in [WAR_HAMMER, SHIELD]:
 		hands.append(w.attack_damage(LUNGE) * 1000)
-	# The Shield is an off hand, so Power is the main hand's alone.
-	var held: Array[WeaponData] = [WAR_HAMMER]
-	var power := dual.rules.power(held, dual.fighters[0].stats)
-	_check(_damage_taken_milli(dual) == (hands[0] + hands[1]) / 2 * (10000 + power) / 10000,
+	_check(_damage_taken_milli(dual) == _grown((hands[0] + hands[1]) / 2, 40),
 		"War Hammer + Round Shield: the average of both hands (got %d)" % _damage_taken_milli(dual))
 
 
@@ -3618,28 +3615,24 @@ func test_attack_skills_take_the_weapon_damage() -> void:
 
 
 
-func test_weapon_attacks_scale_with_power() -> void:
-	# The hammer's light, with a crossbow in the other hand: the hammer's base
-	# × (1 + Power), and Power counts both hands.
+func test_weapon_attacks_scale_with_their_school() -> void:
+	# The hammer's light: its base grown by Strength (Melee), then amplified by Precision.
 	var light := WAR_HAMMER.light_attack
 	var sim := _class_sim(WAR_HAMMER, null, 20, [], {"strength": 40, "dexterity": 20})
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
-	var f := sim.fighters[0]
 	var base: int = WAR_HAMMER.attack_damage(light) * 1000
-	var expected: int = base * (10000 + sim.power(f)) / 10000 * (1000 + sim.rules.attack_damage_bonus_tenths(f.stats)) / 1000
-	_check(_damage_taken_milli(sim) == expected, "hammer light: base × (1 + Power) = %d (got %d)" % [expected, _damage_taken_milli(sim)])
+	var expected := _amplified(_grown(base, 40), 20)
+	_check(_damage_taken_milli(sim) == expected, "hammer light: base x (1 + Strength) x Precision = %d (got %d)" % [expected, _damage_taken_milli(sim)])
 
 
-func test_typed_skills_scale_with_power() -> void:
+func test_typed_skills_scale_with_their_type() -> void:
 	var stats := {"strength": 40, "dexterity": 20}
-	# Lunge (Melee) with the hammer in hand and a crossbow in the other: the
-	# hammer's base, scaled by Power.
+	# Lunge (Melee) with the hammer in hand: the hammer's base, grown by Strength, amplified by Precision.
 	var sim := _class_sim(WAR_HAMMER, null, 70, [LUNGE], stats)
 	_run(sim, LUNGE.total_frames(), {0: [_input("x"), null]})
-	var f := sim.fighters[0]
 	var base: int = WAR_HAMMER.attack_damage(LUNGE) * 1000
-	var expected: int = base * (10000 + sim.power(f)) / 10000
-	_check(_damage_taken_milli(sim) == expected, "Lunge: hammer base × (1 + Power) = %d (got %d)" % [expected, _damage_taken_milli(sim)])
+	var expected := _amplified(_grown(base, 40), 20)
+	_check(_damage_taken_milli(sim) == expected, "Lunge: hammer base x (1 + Strength) x Precision = %d (got %d)" % [expected, _damage_taken_milli(sim)])
 
 
 func test_projectile_keeps_the_scaling_it_was_fired_with() -> void:
@@ -3648,7 +3641,7 @@ func test_projectile_keeps_the_scaling_it_was_fired_with() -> void:
 	_check(sim.projectiles.size() == 1, "the Fireball is in flight")
 	sim.fighters[0].stats.intelligence = 0
 	_run(sim, 60)
-	_check(_damage_taken_milli(sim) == _scaled(_dmg(FIREBALL), 50 * STAFF.scaling.intelligence * _rules().two_handed_scaling_percent / 100),
+	_check(_damage_taken_milli(sim) == _grown(_dmg(FIREBALL) * 1000, 50),
 		"it hits with the Intelligence it was fired with")
 
 
@@ -3854,7 +3847,7 @@ func test_holy_pillar_strikes_a_spot_ahead() -> void:
 
 func test_heal_restores_scaled_health() -> void:
 	var top := PLAYER.max_health
-	for entry in [[{}, 30, 50], [{"spirit": 50}, 30, 55], [{}, top - 5, top]]:
+	for entry in [[{}, 30, 30 + HEAL.heal], [{"spirit": 50}, 30, 30 + _grown(HEAL.heal * 1000, 50) / 1000], [{}, top - 5, top]]:
 		var sim := _class_sim(MACE, null, 0, [HEAL], entry[0])
 		var player := sim.fighters[0]
 		player.stats.health_regen = false
@@ -4131,15 +4124,12 @@ func test_intelligence_and_dexterity_raise_resources() -> void:
 	_check(r.stamina_regen_milli_per_second(f.stats) == f.max_stamina() * 1000 / r.stamina_regen_seconds, "Stamina refills in 10 seconds")
 
 
-func test_strength_bonus_is_for_weapon_moves_only() -> void:
-	# Strength Increases a weapon's own moves (Combo and Unique), whatever its
-	# types: the Staff's swing gets it. Skills (the Fireball) get none.
+func test_strength_grows_melee_only() -> void:
+	# The Staff's swing is Spells school: Strength does nothing to it, nor to the Fireball.
 	var light := STAFF.light_attack
 	var sim := _class_sim(STAFF, null, 20, [], {"strength": 50})
-	var f0 := sim.fighters[0]
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
-	var base: int = _dmg(light) * 1000 * (10000 + sim.power(f0)) / 10000
-	_check(_damage_taken_milli(sim) == base * 1250 / 1000, "the staff swing: +25%% from 50 Strength (got %d)" % _damage_taken_milli(sim))
+	_check(_damage_taken_milli(sim) == _dmg(light) * 1000, "the staff swing: no Strength growth (got %d)" % _damage_taken_milli(sim))
 	var bolt := _class_sim(STAFF, null, 100, [FIREBALL], {"strength": 50})
 	_run(bolt, 60, {0: [_input("x"), null]})
 	var plain := _class_sim(STAFF, null, 100, [FIREBALL], {})
@@ -4147,11 +4137,9 @@ func test_strength_bonus_is_for_weapon_moves_only() -> void:
 	_check(_damage_taken_milli(bolt) == _damage_taken_milli(plain), "the Fireball: no Strength bonus")
 	var hammer := WAR_HAMMER.light_attack
 	var melee := _class_sim(WAR_HAMMER, null, 20, [], {"strength": 50})
-	var f := melee.fighters[0]
 	_run(melee, hammer.startup + 1, {0: [_input("light"), null]})
 	var hammer_base: int = WAR_HAMMER.attack_damage(hammer) * 1000
-	_check(_damage_taken_milli(melee) == hammer_base * (10000 + melee.power(f)) / 10000 * 1250 / 1000,
-		"the hammer swing: Strength's Increase")
+	_check(_damage_taken_milli(melee) == _grown(hammer_base, 50), "the hammer swing: grown by Strength")
 
 
 func test_dexterity_adds_stamina_and_nothing_else() -> void:
@@ -4181,16 +4169,6 @@ func test_spirit_raises_the_super_gauge() -> void:
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
 	var base := _gauge_for(_dmg(light), CONFIG.super_gain_milli_per_damage)
 	_check(absi(f.super_milli - base * 380 / 300) <= 2, "gain scales with the gauge's size, 380 over 300 (%d)" % f.super_milli)
-
-
-func test_speed_speeds_up_moves_and_movement() -> void:
-	var slow := _stat_sim({}, 300)
-	var fast := _stat_sim({"speed": 50}, 300)
-	_check(fast.move_speed_of(fast.fighters[0]) == PLAYER.move_speed * 1200 / 1000, "+20%% movement")
-	var heavy := FISTS.heavy_attack
-	_run(slow, heavy.total_frames() - 2, {0: [_input("heavy"), null]})
-	_run(fast, heavy.total_frames() - 2, {0: [_input("heavy"), null]})
-	_check(slow.fighters[0].action == heavy and fast.fighters[0].action == null, "the heavy ends sooner")
 
 
 ## Armor worn short of its stat requirement gives nothing (2026-10-30).

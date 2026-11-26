@@ -19,6 +19,7 @@ damage = 10
 requirement = 6
 tier = 1
 family = &"penitent_lash"
+school = 3
 display_name = "Rope Scourge"
 projectile_offset = 60
 light_attack = ExtResource("2_light_attack")

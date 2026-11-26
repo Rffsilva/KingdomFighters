@@ -15,10 +15,11 @@ strength = 376
 [resource]
 script = ExtResource("1_script")
 id = &"stonehead_maul"
-damage = 10
+damage = 11
 requirement = 6
 tier = 1
 family = &"greatmaul"
+school = 0
 display_name = "Stonehead Maul"
 projectile_offset = 60
 two_handed = true

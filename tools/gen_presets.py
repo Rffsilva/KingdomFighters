@@ -17,7 +17,12 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 
-STATS = ["strength", "intelligence", "dexterity", "spirit", "speed", "carry_weight"]
+STATS = ["strength", "intelligence", "dexterity", "spirit", "carry_weight"]
+# The Speed stat went in the trinity rework (2026-11-26): its share of the leftover points goes to Precision
+# (`dexterity`) for the Ranged archetypes and to the main stat for the rest.
+SPEED_TO = {"ranger": "dexterity", "assassin": "dexterity", "monk": "dexterity", "barbarian": "strength",
+            "crusader": "strength", "druid": "strength", "gladiator": "strength", "wizard": "intelligence",
+            "scholar": "intelligence", "cleric": "spirit"}
 POINTS = 180
 CLS = {"melee": 1, "magic": 2, "holy": 3, "ranged": 4}
 
@@ -105,7 +110,7 @@ def load_weapons():
         sc = {}
         m = re.search(r"\[sub_resource[^\n]*\n(.*?)\n\n\[resource\]", t, re.S)
         if m:
-            for k, v in re.findall(r"^(strength|intelligence|dexterity|spirit|speed) = (\d+)", m.group(1), re.M):
+            for k, v in re.findall(r"^(strength|intelligence|dexterity|spirit) = (\d+)", m.group(1), re.M):
                 sc[k] = int(v)
         types = [k for k in CLS if field(t, k) == "true"]
         out[(fam, int(field(t, "tier")))] = dict(family=fam, path="res://" + f, req=int(field(t, "requirement", "0")),
@@ -117,7 +122,7 @@ def required_stats(sc, req):
     if req <= 0 or not sc:
         return []
     top = max(sc.values())
-    return [k for k in STATS[:5] if sc.get(k, 0) == top]
+    return [k for k in STATS[:4] if sc.get(k, 0) == top]
 
 
 def load_armor(archetype, tier):
@@ -142,8 +147,7 @@ def skill_info(path):
             cc = True
     return dict(path=path, cls=int(g("required_class")),
         req={"strength": int(g("requires_strength")), "intelligence": int(g("requires_intelligence")),
-             "dexterity": int(g("requires_dexterity")), "spirit": int(g("requires_spirit")),
-             "speed": int(g("requires_speed"))}, cc=cc, name=g("display_name").strip('"'))
+             "dexterity": int(g("requires_dexterity")), "spirit": int(g("requires_spirit"))}, cc=cc, name=g("display_name").strip('"'))
 
 
 # Skills the preset harness (tests/test_combat_sim.gd) can't hit with at its distances.
@@ -164,6 +168,9 @@ def main():
     docs = []
     files = []
     for n, (arch, fam, off, tier, leftover, title, desc) in enumerate(PRESETS):
+        leftover = dict(leftover)
+        if "speed" in leftover:
+            leftover[SPEED_TO[arch]] = leftover.get(SPEED_TO[arch], 0) + leftover.pop("speed")
         main_w = weapons[(fam, tier)]
         off_w = weapons[(off, tier)] if off else None
         armor = load_armor(arch, tier)
@@ -337,7 +344,7 @@ def write_doc(files):
         "3 old Ultimates learned (Supers since 2026-11-03), 2 Specials and 1 Super equipped (the old Ultimate). No gems or upgrade levels. The first is the Training Room's starting loadout.", "",
         "| Preset | Archetype | Main hand | Off hand | Armor | Stats | Equipped Skills | About |", "|---|---|---|---|---|---|---|---|"]
     for arch, fam, title, tier, mw, ow, armor, need, learned, sp, su, ul, desc in files:
-        stats = ", ".join("%s %d" % ({"strength": "Str", "intelligence": "Int", "dexterity": "Dex", "spirit": "Spirit", "speed": "Spd", "carry_weight": "Carry"}[k], v) for k, v in need.items() if v)
+        stats = ", ".join("%s %d" % ({"strength": "Str", "intelligence": "Int", "dexterity": "Prec", "spirit": "Spirit", "carry_weight": "Carry"}[k], v) for k, v in need.items() if v)
         skills = ", ".join(i["name"] for i in sp + ul)
         out.append("| %s | %s | %s (T%d) | %s | %s | %s | %s | %s |" % (title, arch.capitalize(), mw["name"], tier,
             ow["name"] if ow else "(two-handed)" if mw["two"] else "none", ARMOR_SETS[arch][tier - 1].replace("_", " ").title(),

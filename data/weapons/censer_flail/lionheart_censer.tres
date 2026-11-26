@@ -16,10 +16,11 @@ spirit = 417
 [resource]
 script = ExtResource("1_script")
 id = &"lionheart_censer"
-damage = 14
+damage = 28
 requirement = 30
 tier = 3
 family = &"censer_flail"
+school = 0
 display_name = "Lionheart Censer"
 projectile_offset = 35
 scaling = SubResource("StatScaling_1")

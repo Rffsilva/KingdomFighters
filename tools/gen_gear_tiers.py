@@ -268,7 +268,11 @@ def _rule(name, text):
 RULES_TEXT = open(STAT_RULES).read()
 THRESHOLDS = _rule("thresholds", RULES_TEXT)
 PERCENTS = _rule("percents", RULES_TEXT)
-TWO_HANDED = _rule("two_handed_scaling_percent", RULES_TEXT)
+# The old model's two-handed scaling bonus (StatRules.two_handed_scaling_percent until the trinity rework, 2026-11-26):
+# frozen here, since the ladder below still works out each tier's old damage to keep the tiers' strength.
+TWO_HANDED = 120
+# The trinity rework: the school stat's damage per effective point, in tenths of a percent.
+SCHOOL_RATE = _rule("school_damage_tenths_per_point", RULES_TEXT)
 # Strength no longer adds a flat melee bonus (2026-11-01: it Increases Combo and Unique
 # damage by a percent). The tier math keeps the old 0.125 per point as a calibration
 # constant so the weapon data stays as it was; re-solving the ladder without it is a
@@ -444,6 +448,82 @@ def curve_ladder(damage, weight, two_handed, flat_bonus, percents, stats, requir
     return bases, weights
 
 
+# --- The trinity rework (2026-11-26): the school stat, not per-weapon weights, grows damage ---
+
+# Each archetype's weapons all share one school (WeaponData.School): hybrids keep their Combo and Unique in one.
+SCHOOLS = {"barbarian": 0, "crusader": 0, "druid": 0, "gladiator": 0,
+           "ranger": 1, "assassin": 1, "monk": 1,
+           "wizard": 2, "scholar": 2, "cleric": 3}
+# The caster weapons carry Spell power (docs/design/roles-and-stats.md): staff, catalyst, seal, sceptre, tome, scroll.
+# An off hand caster (Catalyst, Seal) has no attacks to solve a ladder on: the Wizard's one-handed ladder.
+OFF_HAND_SPELL_POWER = [1, 2, 3, 5]
+CASTER_FAMILIES = ("staff", "wand", "catalyst", "sunward_seal", "last_rite_sceptre", "codex_of_ages", "litany_scroll")
+# The Skill damage a tier's Spell power is solved on (the middle of the Magic and Holy Skills' own damage).
+SPELL_REFERENCE = 10
+
+
+def school_hit(damage, points, percents):
+    """The light, medium and heavy attacks' damage (x1000) added up for a wielder with `points` in the school stat:
+    each attack's base grown by SCHOOL_RATE (CombatSim._hit_damage_base_milli)."""
+    mult = 1000 + effective_milli(points) * SCHOOL_RATE // 1000
+    return sum((damage * pct + 50) // 100 * 1000 * mult // 1000 for pct in percents)
+
+
+# The stat points (all combat stats together) a character typically has when it wields each tier: level 1's 6, then
+# the points a character of the tier's requirement has grown into, up to a level 30 preset's 160 or so. The new
+# bases and Spell power are solved to deal what the old model dealt at these points (Proposed; the check is the
+# calibration table, docs/content/trinity-stats-calibration.md).
+TYPICAL_POINTS = [6, 50, 105, 160]
+# The old Strength Increase of Combo and Unique damage (tenths of a percent per effective point), frozen like TWO_HANDED.
+OLD_STRENGTH_TENTHS = 5
+
+
+# Each archetype's last correction (percent of the base at tier 4; 0 at tier 1, a third and two thirds between): the level 30
+# presets spend their Speed points on their main stat now and some keep more points than the typical 160, so the
+# solved bases are trimmed until the presets' Combo hits land near today's (docs/content/trinity-stats-calibration.md).
+# A trim on top of the archetype's for a family whose level 30 preset's Combo hit sat off the old number
+# (trinity step 2 calibration, docs/content/trinity-stats-calibration.md): the weapons of one archetype differ in
+# how much of their old damage came from the Strength Combo bonus and from the second stat of a hybrid.
+FAMILY_FIT = {"war_hammer": 90, "kestrel_knives": 78, "penitent_lash": 89, "dawnbreaker": 111, "greatmaul": 115,
+              "galewing_recurve": 83}
+ARCHETYPE_FIT = {"barbarian": 100, "wizard": 88, "cleric": 94, "ranger": 80, "crusader": 105, "gladiator": 87,
+                 "monk": 83, "scholar": 90, "druid": 100, "assassin": 78}
+
+
+def school_bases(old_bases, old_weights, two_handed, flat_bonus, percents, stats_list, requirement, archetype, family=""):
+    """The base damage per tier that deals, with the points a character of the tier typically has spread over the
+    archetype's stats, what the old model dealt there (its weights on every stat and Strength's Combo bonus),
+    when only the school stat grows it now. A pure archetype comes out near the old bases; a hybrid, whose
+    second stat no longer counts, gets a higher base."""
+    n = len(stats_list)
+    out = []
+    for t in range(4):
+        q = max(TYPICAL_POINTS[t] // n, 1)
+        target = hit(old_bases[t], old_weights[t], q, two_handed, flat_bonus, percents, n)
+        if "strength" in stats_list:
+            target = target * (1000 + effective_milli(q) * OLD_STRENGTH_TENTHS // 1000) // 1000
+        fit = 100 + (ARCHETYPE_FIT[archetype] - 100) * t // 3
+        target = target * fit // 100 * (100 + (FAMILY_FIT.get(family, 100) - 100) * (15, 100, 100, 100)[t] // 100) // 100
+        out.append(min(range(1, 600), key=lambda b: abs(school_hit(b, q, percents) - target)))
+    for t in (1, 2, 3):
+        out[t] = max(out[t], out[t - 1] + 1)
+    return out
+
+
+def spell_powers(old_weights, two_handed, stats, requirement):
+    """A weapon's Spell power per tier: what lifts SPELL_REFERENCE damage of a Skill to what the old weights gave it
+    at the tier's typical points, once the school stat's rate grows it."""
+    out = []
+    for t in range(4):
+        q = max(TYPICAL_POINTS[t] // stats, 1)
+        old_mult = 1 + _bonus(old_weights[t], q, stats, two_handed)
+        new_mult = 1 + effective_milli(q) * SCHOOL_RATE / 1e6
+        out.append(max(1, round(SPELL_REFERENCE * (old_mult / new_mult - 1))))
+    for t in (1, 2, 3):
+        out[t] = max(out[t], out[t - 1] + 1)
+    return out
+
+
 def _set(text, name, value, after):
     """Sets `name = value` in a resource's [resource] section, adding it after
     the line `after` if missing."""
@@ -452,10 +532,10 @@ def _set(text, name, value, after):
     return re.sub(r"^(%s = .*)$" % after, r"\g<1>\n%s = %s" % (name, value), text, count=1, flags=re.M)
 
 
-SCALING_STATS = r"^(strength|intelligence|dexterity|spirit|speed) = (\d+)$"
+SCALING_STATS = r"^(strength|intelligence|dexterity|spirit) = (\d+)$"
 
 
-def weapons(spec, requirement_main):
+def weapons(spec_name, spec, requirement_main):
     out = []
     for family, others in spec["weapons"]:
         requirement = requirement_main
@@ -485,16 +565,31 @@ def weapons(spec, requirement_main):
             ref = found.group(1)
             move_path = re.search(r'path="res://([^"]+)" id="%s"' % re.escape(ref), text).group(1)
             percents.append(int(_field(open(os.path.join(ROOT, move_path)).read(), "damage_percent", "100")))
+        school = SCHOOLS[spec_name]
+        powers = [0, 0, 0, 0]
         if percents:
             ladder = weapon_ladder if _field(text, "off_hand_kind", "0") != "0" else curve_ladder
             bases, weights = ladder(damage, weight, two_handed, flat_bonus, percents, len(main), requirement, spell)
+            if ladder is curve_ladder:
+                # The old weights and bases still give each tier's strength; the new bases (one rate for every
+                # weapon) deal the same at the requirement. Spell power takes the spells' share.
+                old_weights = weights
+                bases = school_bases(bases, old_weights, two_handed, flat_bonus, percents, spec["stats"], requirement, spec_name, family)
+                if family in CASTER_FAMILIES:
+                    powers = spell_powers(old_weights, two_handed, len(main), requirement)
         else:  # no attack to solve a step on: the other tiers' files stay as they are
             bases, weights = [damage] * 4, [weight] * 4
+        if family in CASTER_FAMILIES and not any(powers):
+            powers = OFF_HAND_SPELL_POWER  # a Catalyst or Seal: an off hand that only blocks
         names = [others[0], (family, _field(text, "display_name").strip('"')), others[1], others[2]]
         for t, (wid, name) in enumerate(names):
             path = "data/weapons/%s/%s.tres" % (family, wid)
             if not percents and t != 1:  # kept as it is
                 kept = _set(open(os.path.join(ROOT, path)).read(), "requirement", requirement[t], "damage")
+                kept = _set(kept, "school", school, "tier")
+                kept = re.sub(r"^spell_power = .*\n", "", kept, flags=re.M)
+                if powers[t]:
+                    kept = _set(kept, "spell_power", powers[t], "school")
                 out.append((path, kept, t + 1, wid))
                 continue
             w = _set(text, "requirement", requirement[t], "damage")
@@ -511,6 +606,10 @@ def weapons(spec, requirement_main):
                 # Every stat of the scaling grows alike (a Wand's Dexterity share too).
                 w = re.sub(SCALING_STATS, lambda m: "%s = %d" % (m.group(1), round(scaling[m.group(1)] * weights[t] / weight)),
                            w, flags=re.M)
+            w = _set(w, "school", school, "tier")
+            w = re.sub(r"^spell_power = .*\n", "", w, flags=re.M)
+            if powers[t]:
+                w = _set(w, "spell_power", powers[t], "school")
             out.append((path, w, t + 1, wid))
     return out
 
@@ -630,7 +729,7 @@ def main():
     by_archetype = {}
     for name, spec in ARCHETYPES.items():
         requirement = [r // len(spec["stats"]) for r in REQUIREMENT]
-        mine = [i + ("weapons",) for i in weapons(spec, requirement)]
+        mine = [i + ("weapons",) for i in weapons(name, spec, requirement)]
         mine += [i + ("armor",) for i in armor(spec, requirement)]
         by_archetype[name] = mine
         items += mine

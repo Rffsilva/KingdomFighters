@@ -34,7 +34,7 @@ func _initialize() -> void:
 	c.armor.assign([pr.helm, pr.gloves, pr.chest, pr.pants])
 	c.weapons_chosen = true
 	c.armor_chosen = true
-	c.stats.assign([pr.strength, pr.intelligence, pr.dexterity, pr.spirit, pr.speed, pr.carry_weight, pr.vitality])
+	c.stats.assign([pr.strength, pr.intelligence, pr.dexterity, pr.spirit, pr.carry_weight, pr.vitality])
 	c.specials.assign(pr.specials)
 	c.supers.assign(pr.supers)
 	c.set_skills.resize(CharacterSheet.SET_SIZE)
