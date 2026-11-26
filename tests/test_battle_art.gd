@@ -79,8 +79,7 @@ func _test_weapons() -> void:
 		for move in ["light_attack", "medium_attack", "heavy_attack", "defense", "unique"]:
 			if move in twin:
 				_check(w.get(move) == twin.get(move), "%s's %s is its twin's very move" % [w.id, move])
-		_check(w.scaling.strength == twin.scaling.strength and w.scaling.dexterity == twin.scaling.dexterity
-			and w.scaling.speed == twin.scaling.speed, "%s scales like its twin" % w.id)
+		_check(w.scaling.strength == twin.scaling.strength and w.scaling.dexterity == twin.scaling.dexterity, "%s scales like its twin" % w.id)
 		_check(not CATALOG.weapons.has(w), "%s stays out of the training catalog" % w.id)
 		_check(ItemIcons.has_icon(w), "%s has an icon" % w.id)
 		_check(ResourceLoader.exists("res://art/weapons/%s/weapon.png" % w.id), "%s has art" % w.id)

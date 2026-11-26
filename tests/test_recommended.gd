@@ -151,7 +151,7 @@ func _test_equip_best() -> void:
 	var roster := CharacterRoster.new(TEST_ROSTER)
 	var c := _fighter(&"barbarian")
 	c.stats[0] = 100
-	c.stats[5] = 100
+	c.stats[4] = 100
 	roster.slots[0] = c
 	var menu: Control = GearChest.new()
 	menu.account_path = TEST_ACCOUNT
@@ -190,7 +190,7 @@ func _test_equip_best() -> void:
 	# Auto equip of a bare slot from loot.
 	var bare := _fighter(&"barbarian")
 	bare.stats[0] = 100
-	bare.stats[5] = 100
+	bare.stats[4] = 100
 	bare.armor[ArmorData.Slot.HELM] = null
 	roster.slots[0] = bare
 	menu.open(roster, 0)

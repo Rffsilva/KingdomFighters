@@ -11,7 +11,6 @@ func _init() -> void:
 	var r := StatRules.new()
 	var s := FighterStats.new()
 	s.strength = 40
-	_check(r.attack_damage_bonus_tenths(s) == 40 * r.attack_damage_tenths_per_point, "Strength: 0.5%% a point")
 	var plain := FighterStats.new()
 	var stamina := r.max_stamina(plain)
 	s.strength = 60
@@ -19,7 +18,7 @@ func _init() -> void:
 	s.strength = 0
 	s.dexterity = 40
 	_check(r.max_stamina(s) == stamina + 40 * r.stamina_per_point, "Dexterity gives Stamina")
-	_check(r.attack_damage_bonus_tenths(s) == 0, "Dexterity gives no attack damage")
+	_check(r.school_permille(s, &"strength") == 1000, "Precision does not grow Melee damage")
 
 	# Characters from before the rework are dropped; new ones are saved current.
 	var c := CharacterSheet.new()
@@ -28,8 +27,8 @@ func _init() -> void:
 	_check(CharacterSheet.is_current(d), "a new save is current")
 	d.erase("stats_v")
 	_check(not CharacterSheet.is_current(d), "a save without the stats version is old")
-	d["stats_v"] = 2
-	_check(not CharacterSheet.is_current(d), "stats_v 2 is old")
+	d["stats_v"] = 3
+	_check(not CharacterSheet.is_current(d), "stats_v 3 (the Speed stat) is old")
 	var cleaned := AccountVault.clean_roster({"slots": [d, c.to_dict()]})
 	_check(cleaned.slots[0] == null and cleaned.slots[1] is Dictionary, "the vault drops the old character and keeps the new")
 	var vault := {"roster": {"slots": [d, c.to_dict(), null]}}

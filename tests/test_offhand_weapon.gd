@@ -23,7 +23,6 @@ func _init() -> void:
 		test_which_weapons_may_go_in_the_off_hand,
 		test_the_off_hand_weapon_gives_its_parry,
 		test_the_off_hand_weapon_adds_a_share_of_its_damage,
-		test_the_off_hand_weapon_adds_a_share_of_its_scaling,
 		test_the_off_hand_weapon_does_not_attack_but_gives_types,
 		test_a_two_handed_main_hand_ignores_it,
 		test_a_shield_still_blocks,
@@ -89,17 +88,10 @@ func test_the_off_hand_weapon_adds_a_share_of_its_damage() -> void:
 	var base := plain.hit_damage_milli(plain.fighters[0], a, true)
 	var more := dual.hit_damage_milli(dual.fighters[0], a, true)
 	_check(more > base, "the hit is stronger (%d vs %d)" % [more, base])
-	var power: int = dual.power(dual.fighters[0])
-	var expected := ((HAMMER.attack_damage(a) * 1000) + KNIVES.damage * 1000 * a.damage_percent / 100 * 10 / 100) * (10000 + power) / 10000 * (1000 + dual.rules.attack_damage_bonus_tenths(dual.fighters[0].stats)) / 1000
+	var s := dual.fighters[0].stats
+	var expected := ((HAMMER.attack_damage(a) * 1000) + KNIVES.damage * 1000 * a.damage_percent / 100 * 10 / 100)
+	expected = dual.rules.grow(expected, s, &"strength") * dual.rules.amplifier_permille(s) / 1000
 	_check(absi(more - expected) <= 3, "the base grows by 10%% of the knives' damage (%d, expected %d)" % [more, expected])
-
-
-func test_the_off_hand_weapon_adds_a_share_of_its_scaling() -> void:
-	var plain := _sim(HAMMER, null, 30, 60)
-	var dual := _sim(HAMMER, KNIVES, 30, 60)
-	var knives_bonus := KNIVES.scaling_bonus(dual.fighters[0].stats, dual.rules)
-	_check(knives_bonus > 0, "the knives scale with the wearer's stats")
-	_check(dual.power(dual.fighters[0]) == plain.power(plain.fighters[0]) + knives_bonus / 10, "Power grows by 10%% of the knives' bonus")
 
 
 func test_the_off_hand_weapon_does_not_attack_but_gives_types() -> void:

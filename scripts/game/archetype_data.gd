@@ -11,7 +11,7 @@ extends Resource
 @export_multiline var description: String
 ## Level 1's stat points, in CharacterSheet.STAT_KEYS order: 6 in a pure
 ## archetype's stat, 3 in each of a hybrid's two.
-@export var starting_stats: Array[int] = [0, 0, 0, 0, 0, 0, 0]
+@export var starting_stats: Array[int] = [0, 0, 0, 0, 0, 0]
 ## The recommended build (2026-11-02, Proposed): how the Recommended button and
 ## Auto-spend share a level's stat points, as weights in CharacterSheet.STAT_KEYS
 ## order (the stats stay as close to these shares as the points allow); the

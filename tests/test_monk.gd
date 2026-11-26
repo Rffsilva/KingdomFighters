@@ -183,7 +183,7 @@ func test_monk_preset_is_a_level_30_monk() -> void:
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	_check(MONK.display_name == "Monk Scythe" and MONK.level == 30, "a level 30 Monk")
 	_check(MONK.stat_points_spent() == 180, "180 stat points (got %d)" % MONK.stat_points_spent())
-	_check(MONK.dexterity >= 60 and MONK.spirit >= 60 and MONK.speed > 0, "Dexterity and Spirit first, then Speed")
+	_check(MONK.dexterity >= 60 and MONK.spirit >= 60, "Precision and Spirit first")
 	_check(MONK.intelligence == 0, "no Intelligence")
 	_check(MONK.weapon.family_id() == SCYTHE.id and MONK.weapon.two_handed and MONK.off_hand == null, "set 1: the Windreaper family")
 	_check(MONK.learned_specials.size() == 10 and MONK.learned_supers.size() == 9, "10 Specials and 9 Supers learned")
@@ -221,8 +221,8 @@ func test_monk_weapon_stats() -> void:
 	for w in [WRAPS, SCYTHE]:
 		_check(w.types() == both, "%s is Ranged and Holy" % w.display_name)
 		var sc: StatScaling = w.scaling
-		_check(sc.dexterity == sc.spirit and sc.dexterity > 0 and sc.strength == 0 and sc.intelligence == 0
-			and sc.speed == 0, "%s: equal Dexterity and Spirit" % w.display_name)
+		_check(sc.dexterity == sc.spirit and sc.dexterity > 0 and sc.strength == 0 and sc.intelligence == 0,
+			"%s: equal Precision and Spirit" % w.display_name)
 		_check(w.defense.kind == ActionData.Kind.PARRY and not w.is_shield, "%s parries" % w.display_name)
 	_check(WRAPS.damage == 19 and not WRAPS.two_handed, "Spirit Fists: 19, weight 2, one-handed")
 	_check(SCYTHE.damage == 17 and SCYTHE.two_handed, "Scythe: 17, weight 8, two-handed")

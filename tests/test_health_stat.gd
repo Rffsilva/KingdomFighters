@@ -24,29 +24,29 @@ func _init() -> void:
 		"Health is the last stat of the sheet")
 	var c := CharacterSheet.new()
 	c.level = 5
-	c.stats[6] = 7
+	c.stats[5] = 7
 	_check(c.fighter_stats().vitality == 7, "the sheet gives its Health points to the fighter")
 	var back := CharacterSheet.from_dict(c.to_dict())
-	_check(back.stats.size() == 7 and back.stats[6] == 7, "Health points are saved")
+	_check(back.stats.size() == 6 and back.stats[5] == 7, "Health points are saved")
 	var coded := CharacterSheet.from_code(c.to_code(), rules)
-	_check(coded != null and coded.stats[6] == 7, "Health points travel in the code")
+	_check(coded != null and coded.stats[5] == 7, "Health points travel in the code")
 
 	# An old save with 6 stats loads with 0 Health points.
 	var old := c.to_dict()
 	old["stats"] = [1, 2, 3, 4, 5, 6]
 	old.erase("stats_v")
 	var o6 := CharacterSheet.from_dict(old)
-	_check(o6.stats.size() == 7 and o6.stats[5] == 6 and o6.stats[6] == 0, "a 6 stat save loads with 0 Health points")
+	_check(o6.stats.size() == 6 and o6.stats[4] == 6 and o6.stats[5] == 0 and o6.stats[2] == 3 + 5, "a 6 stat save loads with 0 Health points and its Speed in Precision")
 	# The Endurance format (7 entries, no stats_v) still migrates.
 	old["stats"] = [1, 2, 3, 4, 5, 6, 7]
 	var o7 := CharacterSheet.from_dict(old)
-	_check(o7.stats[0] == 1 + 6 and o7.stats[5] == 7 and o7.stats[6] == 0, "an Endurance save still migrates (%s)" % str(o7.stats))
+	_check(o7.stats[0] == 1 + 6 and o7.stats[4] == 7 and o7.stats[5] == 0, "an Endurance save still migrates (%s)" % str(o7.stats))
 
 	# Race Fighters with weights written before the stat still split their points.
 	var f := RaceFighterData.new()
 	f.stat_weights = [100, 0, 0, 0, 0, 0] as Array[int]
 	var pts := RaceFighters.stat_points(f, 10)
-	_check(pts.size() == 7 and pts[0] == 60 and pts[6] == 0, "old race fighter weights load (%s)" % str(pts))
+	_check(pts.size() == 6 and pts[0] == 60 and pts[5] == 0, "old race fighter weights load (%s)" % str(pts))
 
 	if _failures.is_empty():
 		print("test_health_stat: all passed")

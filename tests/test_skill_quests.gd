@@ -201,7 +201,7 @@ func _test_tally() -> void:
 	_check(int(tally.quest_counts.get("hits_melee", 0)) >= 1, "a Melee weapon's hits count for Melee (%s)" % str(tally.quest_counts))
 	var c := CharacterSheet.new()
 	c.archetype = &"barbarian"
-	c.stats = [6, 0, 0, 0, 0, 0, 0]
+	c.stats = [6, 0, 0, 0, 0, 0]
 	_check(tally.save_into(c) and int(c.quest_flags.get("skillq:hits_melee@melee_strength_0", 0)) >= 1,
 		"the run's hits go into the character's shown ladder")
 	# A Survivor run adds a quarter, keeping the rest for next time; bosses count in full.

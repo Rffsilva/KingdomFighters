@@ -276,12 +276,8 @@ func test_censer_flail_stats() -> void:
 	_check(FLAIL.light_attack == MACE.light_attack and FLAIL.medium_attack == MACE.medium_attack
 		and FLAIL.heavy_attack == MACE.heavy_attack and FLAIL.defense == MACE.defense, "the Flails' move set")
 	_check(FLAIL.attack_damage(FLAIL.light_attack) == 9, "light: 9 at 0 stats")
-	# Strength 60 against the Sacred Mace's 50.
-	var s: FighterStats = PLAYER.duplicate()
-	s.strength = 30
-	var r: StatRules = RULES.new()
-	_check(FLAIL.scaling_bonus(s, r) > MACE.scaling_bonus(s, r),
-		"more Strength scaling than the Sacred Mace")
+	_check(FLAIL.school == WeaponData.School.MELEE and MACE.school == WeaponData.School.MELEE,
+		"Melee school: Strength grows both")
 
 
 func test_dawnbreaker_stats() -> void:

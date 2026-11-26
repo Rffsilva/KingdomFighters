@@ -156,7 +156,7 @@ func _test_quest() -> void:
 	# Learned with the stats alone: nothing below 122 Strength, the form at 122.
 	var c := CharacterSheet.new()
 	c.archetype = &"barbarian"
-	c.stats.assign([121, 0, 0, 0, 0, 0, 0])
+	c.stats.assign([121, 0, 0, 0, 0, 0])
 	_check(FORM not in SkillQuests.learn_earned(c), "121 Strength does not teach the form")
 	c.stats[0] = 122
 	_check(FORM in SkillQuests.learn_earned(c) and c.knows(FORM), "122 Strength teaches the form, no Super count")

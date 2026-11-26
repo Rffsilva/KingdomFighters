@@ -230,13 +230,9 @@ func test_codex_of_ages_stats() -> void:
 	_check(CODEX.heavy_attack.area_radius == 0 and CODEX.heavy_attack.reach == CODEX.light_attack.reach
 		and CODEX.heavy_attack.scaling_type == ActionData.WeaponClass.HOLY,
 		"the heavy is a Holy strike in the Combo's one hitbox")
-	# 60 Int and 60 Spirit (60 effective each): +72%, two-handed +20% on top.
-	var s := FighterStats.new()
-	s.intelligence = 60
-	s.spirit = 60
-	var rules := StatRules.new()
-	_check(SCROLL.scaling_bonus(s, rules) == 43680, "Scroll: +436.8% at Int 60 / Spirit 60")
-	_check(CODEX.scaling_bonus(s, rules) == 43632, "Codex: +436.3% (two-handed)")
+	# The trinity rework: one school (Spells, grown by Intelligence), and Spell power on both.
+	_check(SCROLL.school == WeaponData.School.SPELLS and CODEX.school == WeaponData.School.SPELLS, "Spells school")
+	_check(SCROLL.spell_power > 0 and CODEX.spell_power > 0, "both carry Spell power")
 
 
 func test_codex_of_ages_full_gatling_is_a_true_combo() -> void:

@@ -237,8 +237,8 @@ func test_assassin_preset_is_a_level_30_build() -> void:
 	_check(p.display_name == "Assassin Spellblade", "named Assassin Spellblade")
 	_check(p.level == 30, "level 30")
 	_check(p.stat_points_spent() == 180, "180 stat points (got %d)" % p.stat_points_spent())
-	_check(p.intelligence >= 50 and p.dexterity >= 45 and p.speed >= 30,
-		"Intelligence and Dexterity first, real Speed")
+	_check(p.intelligence >= 50 and p.dexterity >= 45,
+		"Intelligence and Precision first")
 	_check(p.weapon.family_id() == SPELLBLADE.id and p.weapon.tier == 3 and p.off_hand == null,
 		"set 1: the tier 3 Gloamfrost Spellblade family")
 	_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 9,

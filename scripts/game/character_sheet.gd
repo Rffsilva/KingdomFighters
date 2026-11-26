@@ -70,7 +70,7 @@ var saved_at := 0
 ## and Skills. -1: all of them (the level itself) until XP is gained.
 var picked_level := -1
 ## Points in each stat, in STAT_KEYS order.
-var stats: Array[int] = [0, 0, 0, 0, 0, 0, 0]
+var stats: Array[int] = [0, 0, 0, 0, 0, 0]
 ## Learned Skills, in the order they were picked.
 var specials: Array[ActionData] = []
 var supers: Array[ActionData] = []
