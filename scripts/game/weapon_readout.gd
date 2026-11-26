@@ -1,17 +1,17 @@
 class_name WeaponReadout
 extends RefCounted
 ## What menus say about a weapon's damage (2026-10-26): its base damage, its
-## scaling and the damage a character really deals with it, upgrade level
+## school and the damage a character really deals with it, upgrade level
 ## included. The numbers are read through the same rules the sim uses
 ## (CombatSim.hit_damage_milli for a weapon's own moves): the attack's percent
-## of the weapon's damage, plus that percent of Strength's flat bonus for a
-## Melee weapon, times the upgrade level, times (1 + Power), times the dual wield
-## bonus. Power combines both hands (StatRules.power), so `partner` is the
-## weapon in the other hand of the set (null for none, and for a two-handed
-## weapon). "Add" is a flat increase, "Increase" a percentage.
+## of the weapon's damage, times the upgrade level, grown by its school's stat
+## (StatRules.school_permille), times the dual wield bonus and the Precision
+## amplifier. `partner` is the weapon in the other hand of the set (null for
+## none, and for a two-handed weapon).
 
-const STAT_NAMES := {&"strength": "Strength", &"speed": "Speed",
-	&"intelligence": "Intelligence", &"dexterity": "Dexterity", &"spirit": "Spirit"}
+const STAT_NAMES := {&"strength": "Strength", &"intelligence": "Intelligence", &"dexterity": "Precision",
+	&"spirit": "Spirit"}
+const SCHOOL_NAMES := ["Melee", "Ranged", "Spells", "Incantations"]
 
 
 ## The weapon's damage with attack `a` for a character with `stats`, whole
@@ -31,10 +31,10 @@ static func attack_damage_milli(w: WeaponData, a: ActionData, stats: FighterStat
 	var off := stats.off_hand_weapon()
 	if off != null and off != w and a.damage_percent > 0:
 		base += off.attack_damage_milli(a) * rules.off_hand_weapon_damage_percent / 100 * GearLevels.percent(off) / 100
-	var scaled := base * (10000 + rules.power(held, stats)) / 10000
+	var scaled := rules.grow(base, stats, w.school_stat())
 	if held.size() > 1:
 		scaled = scaled * (100 + rules.dual_wield_bonus_percent) / 100
-	scaled = scaled * (1000 + rules.attack_damage_bonus_tenths(stats)) / 1000
+	scaled = scaled * rules.amplifier_permille(stats) / 1000
 	return scaled * stats.damage_percent() / 100 * rules.soldier_level_damage_percent(stats) / 100
 
 
@@ -55,28 +55,24 @@ static func base_text(w: WeaponData) -> String:
 	return "Base damage %d (+%d: %d)" % [w.damage, w.gear_level, w.damage * GearLevels.percent(w) / 100]
 
 
-## "Scales with Strength 1.0%, Dexterity 0.5% a point", the Increase to damage
-## per stat point before diminishing returns; "" for a weapon without scaling.
+## "Melee: Strength grows its damage 4.0% a point" (the school of its Combo and Unique), and its Spell power
+## for a caster weapon.
 static func scaling_text(w: WeaponData, rules: StatRules) -> String:
-	if w.scaling == null:
+	if w.is_off_hand():
 		return ""
-	var parts := PackedStringArray()
-	var mult := rules.two_handed_scaling_percent / 100.0 if w.two_handed else 1.0
-	for key in STAT_NAMES:
-		var weight := int(w.scaling.get(key))
-		if weight != 0:
-			parts.append("%s +%s%%" % [STAT_NAMES[key], String.num(weight * mult / 100.0, 2)])
-	if parts.is_empty():
-		return ""
-	return "Scaling: %s damage a point%s" % [", ".join(parts), " (two-handed)" if w.two_handed else ""]
+	var text := "%s: %s grows its damage %s%% a point" % [SCHOOL_NAMES[w.school],
+		STAT_NAMES[w.school_stat()], String.num(rules.school_damage_tenths_per_point / 10.0, 1)]
+	if w.spell_power > 0:
+		text += "\nSpell power %d: added to your Spells and Incantations" % w.spell_power
+	return text
 
 
-## Power as a percent: "+34.5%" (Increase to damage, both hands combined).
-static func power_text(w: WeaponData, stats: FighterStats, rules: StatRules, partner: WeaponData = null) -> String:
-	return "+%s%%" % String.num(rules.power(hands(w, partner), stats) / 100.0, 1)
+## The school's damage bonus as a percent: "+34.5%" (what the stat adds to its Combo and Unique).
+static func power_text(w: WeaponData, stats: FighterStats, rules: StatRules, _partner: WeaponData = null) -> String:
+	return "+%s%%" % String.num(rules.school_bonus_hundredths(stats, w) / 100.0, 1)
 
 
-## The lines a detail panel shows for `w`: base damage, scaling, Power and the
+## The lines a detail panel shows for `w`: base damage, school, damage bonus and the
 ## damage of the light, medium and heavy attacks. `stats` null shows only the
 ## weapon's own numbers.
 static func text(w: WeaponData, stats: FighterStats, rules: StatRules, partner: WeaponData = null) -> String:
@@ -91,8 +87,7 @@ static func text(w: WeaponData, stats: FighterStats, rules: StatRules, partner: 
 		return "\n".join(lines)
 	if stats == null:
 		return "\n".join(lines)
-	if w.scaling != null:
-		lines.append("Power %s" % power_text(w, stats, rules, partner))
+	lines.append("Damage bonus %s" % power_text(w, stats, rules, partner))
 	lines.append("Damage: Combo %d, %d, %d, Unique %d" % attack_damage_list(w, stats, rules, partner))
 	return "\n".join(lines)
 
@@ -109,7 +104,7 @@ static func off_hand_text(w: WeaponData, stats: FighterStats, rules: StatRules) 
 		WeaponData.OffHand.CATALYST:
 			return "Catalyst: the block covers %d more directions on each side with Intelligence" % amount if stats else "Catalyst: its scaling widens the block's area"
 		WeaponData.OffHand.BUCKLER:
-			return "Buckler: the block is %.1f%% faster with Dexterity" % (amount / 10.0) if stats else "Buckler: its scaling speeds up the block"
+			return "Buckler: the block is %.1f%% faster with Precision" % (amount / 10.0) if stats else "Buckler: its scaling speeds up the block"
 	return ""
 
 
@@ -122,19 +117,16 @@ static func attack_damage_list(w: WeaponData, stats: FighterStats, rules: StatRu
 
 
 ## What a one-handed weapon does in the off hand (dual wield): its parry and
-## the share of its damage and scaling it adds. `stats` null: the rule only.
+## the share of its damage it adds. `stats` null: the rule only.
 static func dual_text(w: WeaponData, stats: FighterStats, rules: StatRules) -> String:
 	var parry := ""
 	if w.defense:
 		parry = "B parries with its %s (%d / %d / %d)" % [w.defense.display_name, w.defense.startup, w.defense.active, w.defense.recovery]
 	var lines := PackedStringArray([base_text(w), scaling_text(w, rules), parry])
 	if stats == null:
-		lines.append("Off hand: adds %d%% of its base damage and %d%% of its scaling to your attacks" % [
-			rules.off_hand_weapon_damage_percent, rules.off_hand_weapon_scaling_percent])
+		lines.append("Off hand: adds %d%% of its base damage to your attacks" % rules.off_hand_weapon_damage_percent)
 	else:
-		var power := w.scaling_bonus(stats, rules) * rules.off_hand_weapon_scaling_percent / 100
-		lines.append("Off hand: +%s base damage on every attack, +%s%% Power" % [
-			String.num(w.damage * rules.off_hand_weapon_damage_percent / 100.0, 1), String.num(power / 100.0, 1)])
+		lines.append("Off hand: +%s base damage on every attack" % String.num(w.damage * rules.off_hand_weapon_damage_percent / 100.0, 1))
 	lines.append("It makes no attacks of its own; needs half its requirement")
 	var out := PackedStringArray()
 	for line in lines:

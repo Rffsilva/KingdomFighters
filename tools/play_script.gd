@@ -108,7 +108,7 @@ func _seed_character(char_name: String, level: int, preset := "") -> void:
 		c.armor.assign([p.helm, p.gloves, p.chest, p.pants])
 		c.weapons_chosen = true
 		c.armor_chosen = true
-		c.stats.assign([p.strength, p.intelligence, p.dexterity, p.spirit, p.speed, p.carry_weight, p.vitality])
+		c.stats.assign([p.strength, p.intelligence, p.dexterity, p.spirit, p.carry_weight, p.vitality])
 		c.specials.assign(p.specials)
 		c.supers.assign(p.supers)
 		c.set_skills.resize(CharacterSheet.SET_SIZE)

@@ -59,7 +59,7 @@ static func spread(stats: Array[int], points: int, weight: Array[int]) -> Array[
 ## added up (0 for a Skill that requires nothing).
 static func skill_fit(skill: ActionData, weight: Array[int]) -> int:
 	var needs := [skill.requires_strength, skill.requires_intelligence, skill.requires_dexterity,
-		skill.requires_spirit, skill.requires_speed]
+		skill.requires_spirit]
 	var fit := 0
 	for k in needs.size():
 		if needs[k] > 0 and k < weight.size():

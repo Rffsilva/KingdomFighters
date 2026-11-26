@@ -249,7 +249,7 @@ const LEVEL_OFFSETS := {
 	"bare__4:3": 3,
 	"bare_strength_0:3": 5
 }
-const STAT_NAMES := {"strength": "Strength", "intelligence": "Intelligence", "dexterity": "Dexterity", "spirit": "Spirit", "speed": "Speed"}
+const STAT_NAMES := {"strength": "Strength", "intelligence": "Intelligence", "dexterity": "Precision", "spirit": "Spirit"}
 
 
 var _purposes := {}
@@ -528,7 +528,7 @@ static func _needs_text(a: ActionData) -> String:
 static func _stats_of(a: ActionData) -> Array:
 	var out := []
 	for pair in [["strength", a.requires_strength], ["intelligence", a.requires_intelligence],
-			["dexterity", a.requires_dexterity], ["spirit", a.requires_spirit], ["speed", a.requires_speed]]:
+			["dexterity", a.requires_dexterity], ["spirit", a.requires_spirit]]:
 		if int(pair[1]) > 0:
 			out.append(pair[0])
 	return out
@@ -567,7 +567,7 @@ static func theme_of(a: ActionData) -> String:
 
 
 static func _total(a: ActionData) -> int:
-	return a.requires_strength + a.requires_intelligence + a.requires_dexterity + a.requires_spirit + a.requires_speed
+	return a.requires_strength + a.requires_intelligence + a.requires_dexterity + a.requires_spirit
 
 
 ## `n` rounded to a round number: itself under 10 (at least 1), 5s under 100,

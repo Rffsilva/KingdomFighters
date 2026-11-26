@@ -10,10 +10,10 @@ const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 ## The stats a card can train (Carry Weight only moves armor limits).
-const TRAINED := [0, 1, 2, 3, 4, 6]
-const STAT_TEXT := ["Power of Strength weapons and Skills, more Combo and Unique damage", "Power of Intelligence weapons and spells, max Mana",
-	"Power of Dexterity weapons, max Stamina", "Power of Holy weapons and heals, the Super gauge",
-	"Faster actions and longer dodges", "", "More max Health"]
+const TRAINED := [0, 1, 2, 3, 5]
+const STAT_TEXT := ["More damage from Melee, more max poise and poise damage", "More damage from Spells, max Mana",
+	"More damage from Ranged, a flat amplifier on all damage and healing, max Stamina",
+	"More damage and healing from Incantations, the Super gauge", "", "More max Health"]
 ## How often each kind of card is drawn, against the others: a kind is
 ## drawn first, then one of its cards.
 ## The Empower slots of the weapon's own moves.
@@ -32,7 +32,7 @@ const BOONS := [
 ]
 ## What an evolved Skill gains (SkillUpgrades.apply_fx).
 const EVOLVE_FX := {"damage": 50, "range": 20, "span": 20, "cost": -20}
-const STAT_OF_NAME := {"Str": 0, "Int": 1, "Dex": 2, "Spirit": 3, "Spd": 4}
+const STAT_OF_NAME := {"Str": 0, "Int": 1, "Prec": 2, "Spirit": 3}
 ## Empower cards: one per axis of the Skill star chart. `fx` is what one card
 ## adds (SkillUpgrades.apply_fx), `max` how many a Skill takes.
 const EMPOWER := [
@@ -435,7 +435,7 @@ static func sample_character(archetype_id: StringName, level: int) -> CharacterS
 			var share := extra * 2 / 3 * a.starting_stats[k] / main
 			c.stats[k] += share
 			given += share
-	c.stats[6] += extra - given
+	c.stats[CharacterSheet.STAT_KEYS.find(&"vitality")] += extra - given
 	if c.level >= 15:
 		# By then a character wears better than tier 1: the archetype preset's gear.
 		c.weapons_chosen = false

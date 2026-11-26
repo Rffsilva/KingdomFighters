@@ -113,8 +113,7 @@ static func status_mark(a: ActionData) -> StringName:
 ## Which stat `a` needs most (an index into STAT_MARKS), or -1 for a Skill with
 ## no stat requirements.
 static func main_stat(a: ActionData) -> int:
-	var needs := [a.requires_strength, a.requires_intelligence, a.requires_dexterity, a.requires_spirit,
-		a.requires_speed]
+	var needs := [a.requires_strength, a.requires_intelligence, a.requires_dexterity, a.requires_spirit]
 	var best := -1
 	var most := 0
 	for i in needs.size():

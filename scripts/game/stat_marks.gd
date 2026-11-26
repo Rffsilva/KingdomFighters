@@ -1,23 +1,22 @@
 class_name StatMarks
 extends RefCounted
-## The one look of the four combat stats and Speed in every menu (2026-11-02):
+## The one look of the four combat stats in every menu (2026-11-02):
 ## an icon and a color each (Strength orange, Intelligence blue, Dexterity green,
-## Spirit violet, Speed cyan), and the requirement chips a Skill card, a gear
+## Spirit violet), and the requirement chips a Skill card, a gear
 ## tile or a gem shows. A requirement the character meets reads in the normal
 ## text color; one it misses is red, with what the character has ("Str 7/12").
 ## View only: no menu may print "Str 12" on its own any more, it calls `row`.
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
-const KEYS: Array[StringName] = [&"strength", &"intelligence", &"dexterity", &"spirit", &"speed"]
-const SHORT := {&"strength": "Str", &"intelligence": "Int", &"dexterity": "Dex", &"spirit": "Spirit", &"speed": "Spd"}
-const NAMES := {&"strength": "Strength", &"intelligence": "Intelligence", &"dexterity": "Dexterity",
-	&"spirit": "Spirit", &"speed": "Speed"}
-## The mark files (art/icons/skills/marks/); Dexterity's is still named after the
-## old Precision and Speed's after the old Dexterity.
+const KEYS: Array[StringName] = [&"strength", &"intelligence", &"dexterity", &"spirit"]
+const SHORT := {&"strength": "Str", &"intelligence": "Int", &"dexterity": "Prec", &"spirit": "Spirit"}
+const NAMES := {&"strength": "Strength", &"intelligence": "Intelligence", &"dexterity": "Precision",
+	&"spirit": "Spirit"}
+## The mark files (art/icons/skills/marks/); Precision's (key `dexterity`) is named after the old Precision.
 const FILES := {&"strength": "stat_str", &"intelligence": "stat_int", &"dexterity": "stat_pre",
-	&"spirit": "stat_spi", &"speed": "stat_dex"}
+	&"spirit": "stat_spi"}
 const COLORS := {&"strength": Color("e8803c"), &"intelligence": Color("5fa3e8"), &"dexterity": Color("6cc070"),
-	&"spirit": Color("d58be8"), &"speed": Color("4fd6d0")}
+	&"spirit": Color("d58be8")}
 const MARK_DIR := "res://art/icons/skills/marks/"
 const MISSING := Color("ff5a4d")
 const ICON_SIZE := 20
@@ -60,8 +59,7 @@ static func requirements_of(item, in_off_hand := false) -> Array:
 	var out := []
 	if item is ActionData:
 		for pair in [[&"strength", item.requires_strength], [&"intelligence", item.requires_intelligence],
-				[&"dexterity", item.requires_dexterity], [&"spirit", item.requires_spirit],
-				[&"speed", item.requires_speed]]:
+				[&"dexterity", item.requires_dexterity], [&"spirit", item.requires_spirit]]:
 			if pair[1] > 0:
 				out.append(pair)
 	elif item is WeaponData:
@@ -159,7 +157,7 @@ static func fill(box: Container, reqs: Array, stats: FighterStats = null, font_s
 
 
 ## The icon of the stat at `index` of CharacterSheet.STAT_NAMES (Strength,
-## Intelligence, Dexterity, Spirit, Speed), a Control to put in front of its
+## Intelligence, Precision, Spirit), a Control to put in front of its
 ## name; null for Carry Weight and Health.
 static func icon_rect(index: int, size := ICON_SIZE) -> TextureRect:
 	if index < 0 or index >= KEYS.size() or icon(KEYS[index]) == null:

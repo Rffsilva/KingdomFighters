@@ -16,16 +16,16 @@ OUT = os.path.join(ROOT, "data", "race_fighters")
 # Stat weights in CharacterSheet.STAT_KEYS order: Strength, Intelligence, Dexterity, Spirit, Speed, Carry Weight.
 # A fighter's archetype stat(s) take most of the points; heavy armor wants some Carry Weight.
 STATS = {
-    "assassin": [0, 45, 45, 0, 10, 0],
-    "barbarian": [70, 0, 0, 0, 0, 30],
-    "cleric": [0, 0, 0, 80, 0, 20],
-    "crusader": [35, 0, 0, 35, 0, 30],
-    "druid": [40, 40, 0, 0, 0, 20],
-    "gladiator": [40, 0, 40, 0, 0, 20],
-    "monk": [0, 0, 45, 45, 10, 0],
-    "ranger": [0, 0, 85, 0, 15, 0],
-    "scholar": [0, 45, 0, 45, 0, 10],
-    "wizard": [0, 85, 0, 0, 0, 15],
+    "assassin": [0, 45, 55, 0, 0],
+    "barbarian": [70, 0, 0, 0, 30],
+    "cleric": [0, 0, 0, 80, 20],
+    "crusader": [35, 0, 0, 35, 30],
+    "druid": [40, 40, 0, 0, 20],
+    "gladiator": [40, 0, 40, 0, 20],
+    "monk": [0, 0, 55, 45, 0],
+    "ranger": [0, 0, 100, 0, 0],
+    "scholar": [0, 45, 0, 45, 10],
+    "wizard": [0, 85, 0, 0, 15],
 }
 
 # id, race, archetype, name, epithet, bio, main, off, weapon gems, armor gems, upgrade path,

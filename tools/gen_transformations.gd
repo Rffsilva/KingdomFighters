@@ -73,7 +73,7 @@ func _init() -> void:
 		# The form's Unique sits on the Unique rung of the hit freeze ladder.
 		unique.hitstop = Ladder.freeze(unique, Ladder.ENDER_UNIQUE)
 		unique.stamina_cost = UNIQUE_STAMINA
-		for key in ["strength", "intelligence", "dexterity", "spirit", "speed"]:
+		for key in ["strength", "intelligence", "dexterity", "spirit"]:
 			unique.set("requires_" + key, 0)
 		_save(unique, OUT + id + "_unique.tres")
 		var moves := WeaponData.new()

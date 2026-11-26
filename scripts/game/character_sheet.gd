@@ -8,14 +8,16 @@ extends RefCounted
 ## 2026-11-03): a save's Ultimates are read as Supers.
 enum Kind { SPECIAL, SUPER }
 
-const STAT_NAMES := ["Strength", "Intelligence", "Dexterity", "Spirit", "Speed", "Carry Weight", "Health"]
-const STAT_KEYS := [&"strength", &"intelligence", &"dexterity", &"spirit", &"speed",
+## Precision is the `dexterity` key (kept in saves, data and requirements); Speed is gone (2026-11-26).
+const STAT_NAMES := ["Strength", "Intelligence", "Precision", "Spirit", "Carry Weight", "Health"]
+const STAT_KEYS := [&"strength", &"intelligence", &"dexterity", &"spirit",
 	&"carry_weight", &"vitality"]
 const KIND_NAMES := ["Special", "Super"]
 ## The stats rework (2026-11-01: Stamina on Dexterity, Precision renamed Dexterity,
 ## Dexterity renamed Speed) reset every character: a saved character from
-## before it (`stats_v` below this) is dropped, not migrated.
-const STATS_VERSION := 3
+## before it (`stats_v` below this) is dropped, not migrated. The trinity rework (2026-11-26: five stats, Precision
+## replaces Dexterity and Speed) resets every character once more.
+const STATS_VERSION := 4
 ## Skill rework 2 step 3 (2026-11-03): saves before it drop their Skill upgrade picks.
 const SKILLS_VERSION := 2
 
@@ -676,6 +678,11 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 		# Saved with Endurance (before 2026-10-27): its points go to Strength,
 		# which gives the Stamina now.
 		saved = [int(saved[0]) + int(saved[5]), saved[1], saved[2], saved[3], saved[4], saved[6]]
+	# Before the trinity rework (stats_v 4) Speed was the 5th entry: its points go to Precision.
+	if int(d.get("stats_v", 0)) < 4 and saved.size() >= 5:
+		saved = saved.duplicate()
+		saved[2] = int(saved[2]) + int(saved[4])
+		saved.remove_at(4)
 	for k in mini(saved.size(), c.stats.size()):
 		c.stats[k] = int(saved[k])
 	c.specials = _skills(d.get("specials", []))

@@ -280,67 +280,66 @@ static func _purposes() -> String:
 
 static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
 	var bars_per_point := _milli(r.super_capacity_milli_per_point * 1000 / (c.super_bar_size * 1000))
-	return _section("Stats, damage and defenses", h, "Your stats and weapons decide how hard you hit, and your armor decides how much you survive.") + """Every stat starts at 0 and there's no limit on where points go. There are four [b]combat stats[/b] (Strength, Intelligence, Dexterity, Spirit), each with its own weapons and armor, and three [b]secondary stats[/b] (Speed, Carry Weight, Health) that help every build.
+	return _section("Stats, damage and defenses", h, "Your stats and weapons decide how hard you hit, and your armor decides how much you survive.") + """Every stat starts at 0 and there's no limit on where points go. There are four [b]combat stats[/b] (Strength, Precision, Intelligence, Spirit), one for each school of damage, and two stats that help every build (Carry Weight, Health).
 [b]Diminishing returns[/b]: points are worth %d%% each up to %d, %d%% up to %d and %d%% after. So 60 points count as %s and 80 as %s. Every number below counts these effective points, which makes spreading points worthwhile.
-[b]Strength[/b]: %s%% more damage per point on your weapon's Combo hits and Unique (see Damage); Skills don't get it. Powers Strength weapons.
-[b]Intelligence[/b]: +%d max Mana per point. Powers Intelligence weapons.
-[b]Dexterity[/b]: +%d max Stamina per point. Powers Dexterity weapons.
-[b]Spirit[/b]: the Super gauge holds %s more gauge points per point (%s of a bar), so it can go past %d bars. A bigger gauge fills just as fast per bar: gauge gained is the damage times the gauge's size over the base size. Powers Spirit weapons.
-[b]Speed[/b]: attacks and Skills (Specials and Supers) %s%% faster per point, and you walk %s%% faster per point. Only startup and recovery frames get shorter: active frames, and so hits and cancel windows, stay the same. Parries, blocks and dashes aren't sped up.
+[b]Schools[/b]: every attack belongs to a school, and the stat of that school grows its damage by %s%% per point. Melee (Strength), Ranged (Precision), Spells (Intelligence) and Incantations (Spirit). A weapon's Combo and Unique use the school of the weapon; a Skill uses its own type.
+[b]Strength[/b]: Melee damage, and %d%% more max poise and poise damage dealt per point.
+[b]Precision[/b]: Ranged damage, and a flat amplifier on all your damage and healing, whatever the school: +%s%% per point. Max Stamina +%d per point.
+[b]Intelligence[/b]: Spell damage, and +%d max Mana per point. Later it shortens your Special cooldowns.
+[b]Spirit[/b]: Incantation damage, more healing (%s%% per point), and the Super gauge holds %s more gauge points per point (%s of a bar), so it can go past %d bars. A bigger gauge fills just as fast per bar: gauge gained is the damage times the gauge's size over the base size.
 [b]Regeneration[/b]: no stat changes it. Stamina refills from empty in {stamina} seconds, Mana in {mana} and Health in {health}, for everyone.
 [b]Carry Weight[/b]: +%d carry capacity per point. Capacity is how much weight in armor you can wear (weapons weigh nothing): a piece that would take you over it cannot be put on, and Reset points takes armor off, helm first, until you fit. Heavier armor protects more, and it's your main way to stay alive. You start with %d, plus %d per level.
 [b]Health[/b]: +%d max Health per point. It is flat Health, added to your base Health and your levels; armor that gives Percent Health then multiplies the total.""".replace("{stamina}", str(r.stamina_regen_seconds)).replace("{mana}", str(r.mana_regen_seconds)).replace("{health}", str(r.health_regen_seconds)) % [
 		r.percents[0], r.thresholds[0], r.percents[1], r.thresholds[1], r.percents[2],
 		_milli(r.effective_milli(60)), _milli(r.effective_milli(80)),
-		_num(r.attack_damage_tenths_per_point / 10.0, 1),
+		_num(r.school_damage_tenths_per_point / 10.0, 1),
+		r.poise_percent_per_point,
+		_num(r.amplifier_hundredths_per_point / 100.0, 2), r.stamina_per_point,
 		r.mana_per_point,
-		r.stamina_per_point,
+		_num(r.school_damage_tenths_per_point / 10.0, 1),
 		_milli(r.super_capacity_milli_per_point), bars_per_point, c.super_bars,
-		_num(r.action_speed_per_point / 10.0, 1), _num(r.move_speed_per_point / 10.0, 1),
 		r.carry_capacity_per_point, r.base_carry_capacity, r.carry_capacity_per_level, r.health_per_point]
 
 
 static func _power(r: StatRules, h: Color) -> String:
-	return _part("Weapons and Power", h) + """[b]Weapon types[/b]: a weapon is Melee, Ranged, Magic or Holy, or several of them (a throwing axe can be Melee and Ranged). Its types decide which Skills it lets you use.
+	return _part("Weapons and schools", h) + """[b]Weapon types[/b]: a weapon is Melee, Ranged, Magic or Holy, or several of them (a throwing axe can be Melee and Ranged). Its types decide which Skills it lets you use.
 [b]Base damage[/b]: every weapon has one. Its Combo hits and its Unique deal a percent of it (the chain's hits less than 100%% to a bit over, the Unique more), and so do Melee and Ranged Skills. Caster weapons have a low base damage: their strength is in their spells.
-[b]Scaling[/b]: each weapon scales with one or two stats. A scaling of 100 in Strength means +1%% damage per effective Strength point. Two-handed weapons get +%d%% scaling on top.
-[b]Power[/b]: the bonus your weapons give to everything you deal, in percent. It's your main hand weapon's scaling with your stats, whatever its types. An off hand (a shield, seal, catalyst or buckler) adds nothing to it: it only blocks, and it needs only half the stat points of a main hand weapon of its tier, so a hybrid can use the shield of either parent. You pick your starting weapons when you create a character. Your Power is shown in the Training Room's Character tab.
-[b]Weapon readout[/b]: the Armory and the Celestial Blacksmith show each weapon's base damage, its scaling, your Power with it and the damage its Combo chain and its Unique deal you now (upgrade level included, before the target's armor). The Blacksmith also shows what the next level would deal.
-[b]Neutral Skills[/b] ignore Power: they have their own damage and scaling.""" % [
-		r.two_handed_scaling_percent - 100]
+[b]School[/b]: each weapon has one school for its Combo and Unique, Melee, Ranged, Spells or Incantations, and the stat of that school grows the damage (%s%% per effective point). Weapons carry no scaling weights any more. A hybrid weapon uses one stat only. It still needs points in the stats it names to be wielded.
+[b]Spell power[/b]: a caster weapon (staff, catalyst, seal, sceptre, tome, scroll) carries Spell power, more with its tier and its upgrade level. It is added to the damage of your Spells and Incantations, which never use the weapon's base damage.
+[b]Off hands[/b] (a shield, seal, catalyst or buckler) add nothing to your damage: they only block, and they need only half the stat points of a main hand weapon of its tier, so a hybrid can use the shield of either parent. You pick your starting weapons when you create a character. Your damage bonus is shown in the Training Room's Character tab.
+[b]Weapon readout[/b]: the Armory and the Celestial Blacksmith show each weapon's base damage, its school, your damage bonus with it and the damage its Combo chain and its Unique deal you now (upgrade level included, before the target's armor). The Blacksmith also shows what the next level would deal.
+[b]Neutral Skills[/b] have their own damage, grown by the stat they require.""" % [_num(r.school_damage_tenths_per_point / 10.0, 1)]
 
 
 static func _damage(c: SimConfig, r: StatRules, h: Color) -> String:
 	# The worked example, computed with the real rules and data.
 	var s := FighterStats.new()
 	s.strength = EXAMPLE_STRENGTH
-	var hands: Array[WeaponData] = [WAR_HAMMER]
-	var power := r.power(hands, s)
 	var medium := WAR_HAMMER.medium_attack
 	var base := WAR_HAMMER.attack_damage(medium) * 1000
-	var hit := base * (10000 + power) / 10000 * (1000 + r.attack_damage_bonus_tenths(s)) / 1000
+	var hit := r.grow(base, s, &"strength")
 	var armored := hit * c.defense_scale / (c.defense_scale + EXAMPLE_DEFENSE)
-	var spell := EXAMPLE_SPELL * 1000 * (10000 + power) / 10000
+	var spell := r.grow(EXAMPLE_SPELL * 1000, s, &"intelligence")
 	return _part("How damage is calculated", h) + """[b]Attacks[/b] (your weapon's Combo chain and Unique, and Melee and Ranged Skills):
-    weapon base damage × attack percent × (1 + Power) × (1 + Strength bonus)
-The Strength bonus only goes on your weapon's own moves, its Combo hits and Unique. Skills don't get it.
-[b]Spells[/b] (Magic and Holy Skills) use their own base damage instead of the weapon's. The weapon only brings its Power:
-    spell damage × (1 + Power)
+    weapon base damage × attack percent × (1 + school stat bonus)
+[b]Spells and Incantations[/b] (Magic and Holy Skills) use their own base damage instead of the weapon's. The weapon only brings its Spell power:
+    (spell damage + Spell power) × (1 + Intelligence or Spirit bonus)
+[b]Precision[/b] then amplifies every damage and every heal you deal, whatever the school.
 [b]Then defenses[/b]: Armor cuts what's left, then the Barrier soaks it, then Health takes the rest, and Delayed damage put a share of that off as Delayed damage.
 
-[b]Example[/b]: %d Strength counts as %s and gives a %s (scaling %d Strength) a Power of +%s%% and a Strength bonus of +%s%%. Its medium (%d%% of %d) deals %d × %d%% × %s × %s = %s. Against %d Armor that becomes %s. A %d damage spell cast with the same Power deals %s.
+[b]Example[/b]: %d Strength counts as %s and gives a %s a Melee bonus of +%s%%. Its medium (%d%% of %d) deals %d × %d%% × %s = %s. Against %d Armor that becomes %s. A %d damage spell with the same points in Intelligence deals %s.
 [b]Super gauge and Mana[/b] are counted on the damage actually dealt.""" % [
 		EXAMPLE_STRENGTH, _milli(r.effective_milli(EXAMPLE_STRENGTH)), WAR_HAMMER.display_name,
-		WAR_HAMMER.scaling.strength, _num(power / 100.0, 2), _num(r.attack_damage_bonus_tenths(s) / 10.0, 1),
+		_num((r.school_permille(s, &"strength") - 1000) / 10.0, 1),
 		medium.damage_percent, WAR_HAMMER.damage, WAR_HAMMER.damage, medium.damage_percent,
-		_num((10000 + power) / 10000.0, 4), _num((1000 + r.attack_damage_bonus_tenths(s)) / 1000.0, 3), _num(hit / 1000.0, 1),
+		_num(r.school_permille(s, &"strength") / 1000.0, 3), _num(hit / 1000.0, 1),
 		EXAMPLE_DEFENSE, _num(armored / 1000.0, 1), EXAMPLE_SPELL, _num(spell / 1000.0, 1)]
 
 
 static func _defenses(c: SimConfig, r: StatRules, h: Color) -> String:
 	var cut := 100 - 100 * c.defense_scale / (c.defense_scale + EXAMPLE_DEFENSE)
 	return _part("Defenses", h) + """Defenses come from armor, not stats. The armor you wear can't weigh more than your carry capacity, and heavier pieces give more.
-[b]Gear tiers[/b]: each archetype's weapons and armor come in 4 tiers, each with its own look. A tier needs points in its stat before the Armory lets you equip it (tier 1 needs the points your archetype starts with). A higher tier has a higher base damage (a weapon scales about the same at every tier; a Magic or Holy weapon, whose spells don't use its base, gets a bigger scaling instead), so it pulls ahead once you meet its needs, and tiered armor gives a little more with every point in its stat.
+[b]Gear tiers[/b]: each archetype's weapons and armor come in 4 tiers, each with its own look. A tier needs points in its stat before the Armory lets you equip it (tier 1 needs the points your archetype starts with). A higher tier has a higher base damage (a Magic or Holy weapon, whose spells don't use its base, gets more Spell power instead), so it pulls ahead once you meet its needs, and tiered armor gives a little more with every point in its stat.
 [b]Armor[/b] (Plate armor): cuts every hit. Damage taken is multiplied by %d / (%d + Armor), so %d Armor takes about %d%% off. The most reliable defense, and the heaviest.
 [b]Barrier[/b] (Arcane armor): a shield on top of your Health, the violet band over the Health bar. Hits empty it first. After %s seconds without taking damage it refills, full in %s seconds. A hit bigger than what's left breaks it and the rest goes into Health, so it soaks pokes, not big hits.
 [b]Delayed damage[/b] (Duelist armor): a share of the Health damage from each hit is put off as [b]Delayed damage[/b], shown at the end of the Health bar. Every %s s you take %d%% of it (at least %d) as damage, Barrier first (it doesn't hold back its refill), and every hit you land takes %d%% of its damage off it. It only works on Health: what the Barrier soaks from a hit is never staggered.
