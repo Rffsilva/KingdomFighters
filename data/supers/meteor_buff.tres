@@ -7,3 +7,4 @@ script = ExtResource("1_script")
 id = &"meteor"
 display_name = "Arcane Surge"
 duration = 780
+cooldown_cut_percent = 30

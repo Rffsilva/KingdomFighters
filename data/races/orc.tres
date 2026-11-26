@@ -24,7 +24,7 @@
 script = ExtResource("1_script")
 id = &"orc"
 display_name = "Orc"
-description = "Big, tough and hot-blooded: more Health, Stamina and Carry Weight than a human, and a heavier build, but slower, with little Mana or Spirit. Hurt badly, they fight harder."
+description = "Big, tough and hot-blooded: more Health, Dodge and Carry Weight than a human, and a heavier build, but slower, with little Mana or Spirit. Hurt badly, they fight harder."
 health_percent = 115
 recharge_percent = 60
 dodge_percent = 110

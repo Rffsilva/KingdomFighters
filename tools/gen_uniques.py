@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes each weapon family's Unique attack (combat rework stage 5).
 
-A Unique is an attack of its own (Y: Stamina only, no cooldown), one per
+A Unique is an attack of its own (Y: no cooldown), one per
 family and shared by every tier of it. Each is written from the family's heavy
 move (the same projectile, the same family feel) with the changes in UNIQUES,
 into data/weapons/<family>/unique.tres, and hooked into the family's weapon

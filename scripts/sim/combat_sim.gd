@@ -3586,6 +3586,11 @@ func _advance_timers(f: FighterState, index: int) -> void:
 	for k in f.special_cd.size():
 		if f.special_cd[k] > 0:
 			f.special_cd[k] -= 1
+			if f.buff != null and f.buff.cooldown_cut_percent > 0 and f.special_cd[k] > 0:
+				# Faster while a buff lasts: an extra tick off, spread by the tick count.
+				var pct := f.buff.cooldown_cut_percent
+				f.special_cd[k] -= (tick + 1) * pct / 100 - tick * pct / 100
+				f.special_cd[k] = maxi(0, f.special_cd[k])
 	_regen_barrier(f, d[1])
 	if f.stats.infinite_dodges:
 		f.dodge_charges = rules.dodge_charges

@@ -7,3 +7,4 @@ script = ExtResource("1_script")
 id = &"glaive_rhythm"
 display_name = "Glaive Rhythm"
 duration = 300
+action_speed_percent = 120

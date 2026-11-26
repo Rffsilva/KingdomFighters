@@ -31,6 +31,10 @@ extends Resource
 ## Percent of the dodge charges refilled when the buff starts (a BuffTiers refill step).
 @export var refill_dodge_percent := 0
 
+@export_group("While it lasts")
+## Percent faster running Special cooldowns (20 = they count down 20% faster).
+@export var cooldown_cut_percent := 0
+
 @export_group("Transformation")
 ## A transformation (skill rework 2, 3-bar Supers): while the buff lasts, the
 ## moves this holds replace the fighter's Combo chain (light, medium, heavy)

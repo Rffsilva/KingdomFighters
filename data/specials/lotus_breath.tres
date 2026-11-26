@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"lotus_breath"
 display_name = "Lotus Breath"
-description = "A calm breath that refills your Stamina and lightens your step for a few seconds."
+description = "A calm breath that refills your dodge charges and lightens your step for a few seconds."
 kind = 0
 startup = 10
 active = 4

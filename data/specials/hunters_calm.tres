@@ -7,3 +7,4 @@ script = ExtResource("1_script")
 id = &"hunters_calm"
 display_name = "Hunter's Calm"
 duration = 300
+action_speed_percent = 120

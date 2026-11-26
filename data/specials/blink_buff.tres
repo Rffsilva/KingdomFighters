@@ -7,3 +7,4 @@ script = ExtResource("1_script")
 id = &"blink"
 display_name = "Mana Surge"
 duration = 480
+cooldown_cut_percent = 30

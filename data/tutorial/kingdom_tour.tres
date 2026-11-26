@@ -53,7 +53,7 @@ script = ExtResource("2_stop")
 id = &"pen"
 spot = &"pen"
 title = "The training pen"
-intro = "Out here you only walk. Inside the fenced pen your whole fight kit works: the Combo, the Unique, block with a shield, the dash and your Skills, against a dummy that stands still. Come here to try a new weapon or Skill before you take it down a dungeon. The Esc menu's Training pen page sets the dummy's race and level, and gives endless Stamina and Mana."
+intro = "Out here you only walk. Inside the fenced pen your whole fight kit works: the Combo, the Unique, block with a shield, the dash and your Skills, against a dummy that stands still. Come here to try a new weapon or Skill before you take it down a dungeon. The Esc menu's Training pen page sets the dummy's race and level, and gives endless dodges and Mana."
 instruction = "Walk through the gate in the pen's fence, east of the well."
 hint = "Try your kit on a dummy."
 
@@ -89,7 +89,7 @@ script = ExtResource("2_stop")
 id = &"open_world"
 spot = &"open_world"
 title = "The Open World gate"
-intro = "This big gate in the castle's south wall opens onto the Open World, once you reach level 3 or bring home your first loot. Press {use} and then Go: you walk out into the goblin lands, levels 1 to 5, with no timer. Banners mark camps of sleeping soldiers; step close to wake one, win, and open its chest with Interact. Patrols walk between camps and hunt you if they spot you. At the outpost the Quartermaster refills Health, Mana and Stamina for gold, the board pays for jobs, and four beaten field bosses open the Hoard Gate to Skrabba. If you fall you wake at the outpost and lose the chests you did not open. A party of up to 4 can go out together online."
+intro = "This big gate in the castle's south wall opens onto the Open World, once you reach level 3 or bring home your first loot. Press {use} and then Go: you walk out into the goblin lands, levels 1 to 5, with no timer. Banners mark camps of sleeping soldiers; step close to wake one, win, and open its chest with Interact. Patrols walk between camps and hunt you if they spot you. At the outpost the Quartermaster refills Health and Mana for gold, the board pays for jobs, and four beaten field bosses open the Hoard Gate to Skrabba. If you fall you wake at the outpost and lose the chests you did not open. A party of up to 4 can go out together online."
 instruction = "Follow the market street south from the well square to the gatehouse in the castle's south wall."
 hint = "The road out to camps, bosses and loot."
 

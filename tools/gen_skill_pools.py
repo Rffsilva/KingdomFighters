@@ -60,7 +60,7 @@ def load_specs(name):
 
 def settle(s):
     """Rules every pool Skill keeps whatever its spec says: a follow-up has its Skill's class, and a Special
-    without a hitbox costs Mana and Stamina and buffs its user (a short step of speed after a dash, a poise
+    without a hitbox costs Mana and buffs its user (a short step of speed after a dash, a poise
     step after a prayer)."""
     s = dict(s)
     n = s

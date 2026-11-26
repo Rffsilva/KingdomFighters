@@ -7,3 +7,4 @@ script = ExtResource("1_script")
 id = &"arcane_barrage"
 display_name = "Arcane Surge"
 duration = 180
+cooldown_cut_percent = 30

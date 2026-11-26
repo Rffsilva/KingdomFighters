@@ -3,7 +3,7 @@ extends RefCounted
 ## What the fight HUD no longer shows, read in the Start menu instead (decided
 ## 2026-10-25): the weapons with their types and the defenses (Armor,
 ## Barrier, Delayed damage) of a fighter, then every number of the character
-## (`CharacterStats`: damage per hit, Health, Stamina, regeneration ...).
+## (`CharacterStats`: damage per hit, Health, regeneration ...).
 
 
 ## The lines of the Character page for `f`, the weapons and one line of defenses.

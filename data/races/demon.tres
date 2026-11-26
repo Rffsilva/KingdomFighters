@@ -25,7 +25,7 @@
 script = ExtResource("1_script")
 id = &"demon"
 display_name = "Demon"
-description = "Fire in a frail body: lots of Mana, Spirit and Damage, but little Health, Stamina and Carry Weight, and a little slower. Whoever they hit begins to burn."
+description = "Fire in a frail body: lots of Mana, Spirit and Damage, but little Health, Dodge and Carry Weight, and a little slower. Whoever they hit begins to burn."
 health_percent = 70
 recharge_percent = 150
 dodge_percent = 80

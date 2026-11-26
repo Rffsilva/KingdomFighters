@@ -181,6 +181,7 @@ func _init() -> void:
 		test_heavy_follows_up_after_the_grab,
 		test_enraged_adds_poise,
 		test_every_buff_is_on_a_tier,
+		test_every_buff_has_an_effect,
 		test_a_refill_tier_refills_its_share,
 		test_thunder_god_needs_two_bars_and_cancels_anything,
 		test_thunder_god_hits_all_around_the_user,
@@ -2426,9 +2427,6 @@ func test_heavy_follows_up_after_the_grab() -> void:
 
 ## Every buff's effects are BuffTiers steps (decided 2026-10-18), so each
 ## shows as an icon with 1 to 3 arrows.
-const RETIRED_COST_BUFFS: Array[StringName] = [&"arcane_orb", &"blink", &"glaive_rhythm", &"hunters_calm", &"magic_missile", &"arcane_barrage", &"mana_surge", &"meteor"]
-
-
 func test_every_buff_is_on_a_tier() -> void:
 	var tiers: BuffTiers = preload("res://data/buff_tiers.tres")
 	var count := 0
@@ -2443,8 +2441,7 @@ func test_every_buff_is_on_a_tier() -> void:
 			for e in BuffTiers.Effect.values():
 				_check(BuffTiers.amount(b, e) == 0 or tiers.tier(b, e) != 0,
 					"%s: %s %d is a tier" % [b.id, BuffTiers.Effect.keys()[e], BuffTiers.amount(b, e)])
-			# The buffs whose only effect was cheaper Stamina (retired in step 4a) are empty for now.
-			_check(not tiers.tiers(b).is_empty() or b.id in RETIRED_COST_BUFFS, "%s gives an effect" % b.id)
+			_check(not tiers.tiers(b).is_empty(), "%s gives an effect" % b.id)
 	_check(count > 100, "found the buffs (%d)" % count)
 
 
@@ -4339,3 +4336,26 @@ func test_block_cancels_into_everything() -> void:
 		_check(sim.in_parry_counter(p), "blocked (%s)" % button)
 		_run(sim, 1, {sim.tick: [_input(button), null]})
 		_check(p.status == FighterState.Status.ACTION, "parry cancels into %s" % button)
+
+
+## No buff is empty (step 4a): every BuffData under data/ gives at least one non-zero effect.
+func test_every_buff_has_an_effect() -> void:
+	var count := 0
+	var dirs: Array[String] = ["res://data/"]
+	while not dirs.is_empty():
+		var dir: String = dirs.pop_back()
+		for sub in DirAccess.get_directories_at(dir):
+			dirs.append(dir + sub + "/")
+		for file in DirAccess.get_files_at(dir):
+			if not file.ends_with(".tres"):
+				continue
+			var b = load(dir + file)
+			if not b is BuffData:
+				continue
+			count += 1
+			var gives: bool = (b.poise_bonus != 0 or b.move_speed_percent != 100 or b.action_speed_percent != 100 or b.hit_bonus_damage != 0
+				or b.rooted or b.dot_damage != 0 or b.refill_dodge_percent != 0 or b.cooldown_cut_percent != 0 or b.form_moves != null
+				or b.damage_taken_percent != 100 or b.crack_percent != 0)
+			# Stunned acts through the sim's stun rules, not a field.
+			_check(gives or b.id == &"stunned", "%s (%s) has an effect" % [b.id, dir + file])
+	_check(count > 100, "found the buffs (%d)" % count)
