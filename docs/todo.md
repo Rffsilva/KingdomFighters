@@ -88,6 +88,20 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
 - [ ] **Play test the level 11 to 30 dungeons Online and balance them** (added 2026-10-27): the new races, passives and bosses are Proposed numbers and untested in co-op.
   **Status:** on request · **Size:** M · **Waiting for:** the user asking (and play time)
 
+## Roles, stats and Skills (decided 2026-11-26, design: [design/roles-and-stats.md](design/roles-and-stats.md))
+- [ ] **Stats step**: Precision (Dexterity + Speed), school scaling by stat, Spell power, Strength poise and threat, Intelligence cooldown cut, Precision amplifier, one reset of points. (added 2026-11-26, trinity thread)
+  **Status:** ready · **Size:** L · **Waiting for:** nothing
+- [ ] **Mana to cooldowns**: a cooldown per Special, Combo hits shave it, the Mana bar leaves. (added 2026-11-26, trinity thread)
+  **Status:** blocked · **Size:** L · **Waiting for:** Stats step
+- [ ] **Stamina out**: dodge charges, Block and Unique on Y, parry and off-hand blocks removed, shield weapons, third Skill on LT, AI retreat timer, tutorial and Glossary. (added 2026-11-26, trinity thread)
+  **Status:** blocked · **Size:** L · **Waiting for:** Mana to cooldowns
+- [ ] **Threat and roles**: attention from poise damage, taunts, role icon, boss hits scale with the party, cast on release and aimed heals. (added 2026-11-26, trinity thread)
+  **Status:** blocked · **Size:** L · **Waiting for:** Stamina out
+- [ ] **Skill cut and Skill trees**: 12 Skills per class with the hybrid signatures, Skill experience by use, a tree per Skill. (added 2026-11-26, trinity thread)
+  **Status:** blocked · **Size:** L · **Waiting for:** Threat and roles
+- [ ] **Kingdom wars**: many fronts of one party, a shared war score, role fronts. (added 2026-11-26, trinity thread)
+  **Status:** on request · **Size:** L · **Waiting for:** the user asking (parked by Ricardo 2026-11-26)
+
 ## Weapon customization (built 2026-11-03, design: [design/weapon-customization.md](design/weapon-customization.md))
 - [ ] **Balance run for the enders and Uniques** (`tools/weapon_sim.gd` with each pick; the test only keeps damage per frame within 55-160% of the default). **Status:** ask · **Size:** S · **Waiting for:** the user asking (balance runs only on request)
   Sim 2026-11-13: `weapon_sim` repaired and run (1 round a matchup, every round a timeout, so the ranking is Health at the timer); nothing changed.

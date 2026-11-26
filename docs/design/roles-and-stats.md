@@ -1,0 +1,88 @@
+# Roles, stats and Skills (the trinity rework)
+
+> **Decided 2026-11-26** (Ricardo, thread "Design roles, stats and Kingdom wars"). Numbers are **Proposed** unless marked decided. Nothing here is built yet: see [Build steps](#build-steps). Where this file and [soft-classes/stats.md](soft-classes/stats.md), [combat.md](combat.md), [combat-rework.md](combat-rework.md), [parry-and-dual-wield.md](parry-and-dual-wield.md), [skill-rework.md](skill-rework.md) or [class-identity.md](class-identity.md) disagree, this file wins. The discussion: https://claude.ai/artifact/JvMeJZQF9PY19azBoYfAQS
+
+## Why
+Ricardo wants WoW's holy trinity (tanks, healers, damage) with roles that come from stats, fewer bars on screen, and character choices that matter: "simplicity but still complexity". Playing with friends is the hook after level 30.
+
+## Rules in short
+1. **Five stats**: Strength, Precision, Intelligence, Spirit, Carry Weight. **Dexterity and Speed merge into Precision** (decided). Carry Weight stays its own stat so armor is a real stat choice (decided).
+2. **Four schools, each scaled by one stat** (decided): Melee = Strength, Ranged = Precision, Spells = Intelligence, Incantations = Spirit. Scaling comes from the stat, **not per-weapon scaling weights** (decided). Melee and Ranged take weapon damage; Spells and Incantations never do (decided).
+3. **Two bars go** (decided): no Mana (Specials get cooldowns), no Stamina. Health, the Super gauge (SG) and poise stay.
+4. **Block and Unique share Y** (decided): a shield weapon blocks, any other weapon uses its Unique. **Parry is removed**; Block is today's parry window. Shields are for Strength only and come **attached to the weapon** (one item, decided). Most weapons are two-handed.
+5. **Three Skills plus the Super** (decided): LB, RB and LT are Skills, RT the Super.
+6. **Aimed casting** (decided): Skills fire on **button release**; holding shows a cast indicator. Heals are aimed or area: no direction held heals yourself, a held direction sends the heal that way.
+7. **Roles like WoW** (decided): every Strength class can tank, every Spirit class can heal, every class can deal damage. Any class that can tank or heal can be the **main** tank or healer: no class is best, only different flavors (equal strength, different shape). The Assassin is damage only (decided).
+8. **12 Skills per class** (Ricardo: 10 to 15), which **grow the more you use them**, like Last Epoch (decided; the details are Proposed).
+9. **Wars are parked** (decided): the sketch below waits until the rest is built.
+
+## The stats
+| Stat | School | Second effect | Proposed numbers |
+|---|---|---|---|
+| **Strength** | Melee (weapon damage) | **Poise and threat, linked** (decided): more max poise, more poise damage dealt | +0.5% Melee damage per point (as today's Combo bonus), +1% max poise and +1% poise damage per point |
+| **Precision** | Ranged (weapon damage) | **Flat amplifier** on all damage and healing, crit-like but deterministic (decided: "anyone can take, not everyone takes") | +0.5% Ranged damage, +0.15% all damage and healing per point; the amplifier per point stays below any main stat's gain in its own school |
+| **Intelligence** | Spells (no weapon damage) | **Shorter Special cooldowns** (decided) | +0.5% Spell damage, -0.3% Special cooldowns per point (60 points: -18%); never cast time, never the Super |
+| **Spirit** | Incantations (no weapon damage) | Bigger SG (as today) | +0.5% Incantation damage and healing per point, +4 gauge points per point |
+| **Carry Weight** | none | Armor capacity (as today) | +1 capacity per point |
+
+- **Hybrid weapons** do their Combo and Unique in one school (one stat, no averaging). Diminishing returns (100% to 60, 75% to 80, 50% past) keep splits fair: 180 points in one stat count as 125, 90 and 90 count as 80 each.
+- **Spell power** (decided): caster weapons (staff, catalyst, seal, sceptre, tome, scroll) carry a Spell power number by tier and upgrade level that adds to Spells and Incantations, so casters keep the loot loop.
+- **Respec**: every character's points are reset once when this ships, as on 2026-11-01.
+
+## Bars and defense
+| Today | Becomes |
+|---|---|
+| Mana for Specials | A cooldown per Special by its strength (about 4 to 20 s), shown on its button; Combo and Unique hits shave a little off it (today's "attacks give Mana" loop) |
+| Stamina for attacks, dodge, parry, block | Gone. Attacks are limited by their frames. Dodge: **2 charges**, one back every 3 s (Proposed) |
+| Parry (everyone) | Gone. Block is a short **timed** defense, today's parry window `2 / 14 / 6`, for shield weapons only; a missed Block's recovery is its only cost (decided) |
+| Held shield block, Seal / Catalyst / Buckler blocks | Gone |
+| Perfect parry rewards | Kept as the shield's **Perfect Block** (stun, riposte, streak), so tanking has a skill ceiling |
+| AI backs off when tired | AI backs off on a timer after an attack string (a number in its profile) |
+
+## Threat and roles
+- **Threat is poise damage** (Proposed): a monster goes for whoever has dealt it the most poise damage lately, plus a smaller share of plain damage. Shield weapons double their threat; taunts set it outright. Bosses follow threat too (they are still never stunned or moved). It only changes whom the AI picks, so the sim stays symmetric.
+- **The weapon picks the tank role** (decided): every Strength class has two-handers (damage, Unique on Y) and shield weapons (tank, Block on Y).
+- **Skills pick the healer role** (decided): Spirit classes have offensive Incantations too.
+- **Party scaling**: from 3 players up, boss hits grow with the party so roles matter; solo never asks for a role, and sworn fighters fill missing roles (Proposed).
+- A small **role icon** (shield, cross, sword) is read from the equipped weapon and Skills, never picked in a menu (Proposed).
+
+| Role | Class | Flavor |
+|---|---|---|
+| Tank | Barbarian | Soaks: hyperarmor, takes the big hits |
+| Tank | Crusader | Holds ground: Consecration, heals itself |
+| Tank | Druid | Bear form: the most Health, swaps shape to deal damage |
+| Tank | Gladiator | Duelist: Challenge pins the one big threat |
+| Healer | Cleric | Direct: big aimed heals and party bursts |
+| Healer | Scholar | Helpers: healing familiars |
+| Healer | Crusader | Ground: heals whoever stands in its circle |
+| Healer | Monk | In the fight: heals by hitting the marked enemy, dashing through allies |
+
+## Hybrid signatures
+A hybrid fuses its parents' uniques (Strength Hyperarmor and taunts, Intelligence Familiars, Precision Mark, Spirit Heal). Scholar's is Ricardo's; the rest are Claude's, agreed as direction.
+
+| Hybrid | Schools | Signature | Role build | Damage build |
+|---|---|---|---|---|
+| Scholar | Spells + Incantations | Healing familiars that follow an ally | Healer | Familiars that burn with holy light |
+| Crusader | Melee + Incantations | Consecration: taunts enemies on it, heals allies on it, hyperarmor while it burns | Tank or healer | The ground burns instead |
+| Druid | Melee + Spells | Wild shape: become your familiar (bear tanks, wolf hits) | Tank | Wolf or raptor form |
+| Gladiator | Melee + Ranged | Challenge: a marked duel, the target must attack you, hyperarmor against it, the party hits it harder | Tank | Mark and execute with thrown weapons |
+| Assassin | Ranged + Spells | Shades hunt the marked target; blink to your shade | none | Damage only |
+| Monk | Ranged + Incantations | Mark of Life: hits on the mark heal the hitter; dashing through an ally heals them | Healer | The mark makes the enemy take more damage |
+
+## Skills: fewer, growing with use
+- **12 Skills per class**, pure and hybrid; a hybrid's are about 5 per parent school plus 2 signatures. Every Strength class keeps taunts and control, every Spirit class heals and offensive Incantations, every class a movement Skill.
+- **Skill levels by use**: a Skill earns its own experience when it hits or heals, levels 1 to 20, one point per level in its own tree of about 8 nodes that change how it plays. The Super's six modifiers move into its tree.
+- **Zero configuration**: unspent points follow a default path by themselves; trees reset for free.
+- The Skill book and Skill quests stay with fewer entries; the starter kit gives the first three. Cut Skills are retired with their quests; an equipped cut Skill is swapped for its closest kept one.
+
+## Kingdom wars (parked)
+One war over one realm territory in a set window, many fronts at once, each a fight for one party (5 seats, test 8) plus the Kingdom's soldiers; any number of parties fight the same front in their own copies; wins add to a shared war score on a board in the great hall. Fronts ask for roles: the gate (tanks), the siege camp (damage), the field hospital (healers), the god (a full party). One giant shared fight would need server-run fights (against the cloud-save decision of 2026-11-13) and is a separate project.
+
+## Build steps
+Each step is its own PR, merged and hand-checked before the next.
+1. **Docs** (this file, decisions log, status, to-do).
+2. **Stats**: Precision (Dexterity + Speed), school scaling by stat, Spell power, poise and threat numbers on Strength, Intelligence cooldown cut, the amplifier; reset points.
+3. **Mana to cooldowns**: cooldown per Special, Combo hits shave them, the Mana bar leaves the HUD.
+4. **Stamina out**: dodge charges, Block and Unique on Y, parry and off-hand blocks removed, shield weapons, third Skill on LT, AI retreat timer, tutorial and Glossary.
+5. **Threat and roles**: attention from poise damage, taunts, role icon, party scaling of boss hits, cast on release and aimed heals.
+6. **Skills**: the cut to 12 per class with the hybrid signatures, Skill experience and trees.
