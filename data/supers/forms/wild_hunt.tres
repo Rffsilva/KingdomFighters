@@ -7,7 +7,7 @@
 script = ExtResource("1_m7ons")
 id = &"wild_hunt"
 display_name = "Wild Hunt"
-description = "The hunt takes you: your Combo is a flurry of knives and your Unique throws Chakram Storm, for Stamina."
+description = "The hunt takes you: your Combo is a flurry of knives and your Unique throws Chakram Storm."
 startup = 14
 active = 6
 recovery = 20

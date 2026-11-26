@@ -20,7 +20,6 @@ description = "Spits a gout of burning blood down the line."
 startup = 16
 active = 4
 recovery = 23
-stamina_cost = 12
 damage = 10
 hitstun = 26
 blockstun = 12

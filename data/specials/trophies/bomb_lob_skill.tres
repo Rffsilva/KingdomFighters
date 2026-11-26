@@ -29,7 +29,6 @@ description = "You lob a lit bomb a short way: it bursts after its fuse."
 startup = 13
 active = 4
 recovery = 20
-stamina_cost = 12
 damage = 15
 hitstun = 34
 blockstun = 16

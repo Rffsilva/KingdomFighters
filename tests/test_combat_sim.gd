@@ -10,6 +10,7 @@ const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const FISTS: WeaponData = preload("res://data/weapons/fists/fists.tres")
 const SPEAR: WeaponData = preload("res://data/weapons/spear/spear.tres")
 const SHIELD: WeaponData = preload("res://data/weapons/round_shield/round_shield.tres")
+const BLOCK: ActionData = preload("res://data/weapons/round_shield/guard.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
 const LEATHER_CHEST: ArmorData = preload("res://data/armor/leather/chest.tres")
 const LEATHER_HELM: ArmorData = preload("res://data/armor/leather/helm.tres")
@@ -72,7 +73,6 @@ func _dmg(a: ActionData, w: WeaponData = null) -> int:
 	return a.damage
 
 
-
 func _init() -> void:
 	CONFIG.set("stat_rules", StatRules.unboosted())  # these check the Skills' own data
 	for w in (load("res://data/training_catalog.tres") as TrainingCatalog).weapons:
@@ -85,9 +85,7 @@ func _init() -> void:
 		test_dodge_active_frames_are_invulnerable,
 		test_dodge_is_invulnerable_from_first_frame,
 		test_wall_grid_clamps_like_the_plain_loop,
-		test_action_needs_full_stamina_cost,
 		test_skill_slots_show_what_can_be_used,
-		test_stamina_regen_pauses_during_stamina_actions,
 		test_dodge_cancel_on_hit,
 		test_no_dodge_cancel_on_whiff,
 		test_input_buffer_starts_action_when_free,
@@ -111,7 +109,7 @@ func _init() -> void:
 		test_parry_immunity_lasts_until_the_parrys_recovery_ends,
 		test_parry_immunity_covers_the_blockstun,
 		test_parry_counter_in_the_window,
-		test_parry_and_block_cancel_into_everything,
+		test_block_cancels_into_everything,
 		test_parry_counter_wide_window_after_a_heavy,
 		test_parry_counter_window_closes,
 		test_parry_cancels_into_the_normal_the_unique_and_the_dash,
@@ -161,18 +159,18 @@ func _init() -> void:
 		test_ground_slam_hits_wide,
 		test_ground_slam_is_punishable_on_parry,
 		test_heavy_cancels_into_ground_slam_combo,
-		test_infinite_stamina_and_specials,
+		test_infinite_dodges_and_specials,
 		test_super_gauge_fills_from_attacks_and_specials,
 		test_average_round_builds_three_to_four_bars,
 		test_low_levels_build_super_gauge_faster,
-		test_super_needs_a_bar_and_costs_no_stamina,
+		test_super_needs_a_bar,
 		test_super_fireball_is_a_multi_hit_beam,
 		test_supers_invulnerable_during_startup,
 		test_supers_invulnerable_through_active_not_recovery,
 		test_barrage_ends_in_a_finisher_with_pushback,
 		test_super_replaces_an_action_in_its_startup,
 		test_dodge_cancels_into_super_at_any_point,
-		test_whirlwind_needs_a_bar_and_costs_no_stamina,
+		test_whirlwind_needs_a_bar,
 		test_whirlwind_invulnerable_during_startup,
 		test_whirlwind_spins_through_with_several_hits,
 		test_whirlwind_is_not_minus_on_hit,
@@ -181,8 +179,9 @@ func _init() -> void:
 		test_ultimate_grab_pulls_in_and_enrages_on_contact,
 		test_ultimate_whiff_does_not_enrage,
 		test_heavy_follows_up_after_the_grab,
-		test_enraged_cuts_costs_and_adds_poise,
+		test_enraged_adds_poise,
 		test_every_buff_is_on_a_tier,
+		test_every_buff_has_an_effect,
 		test_a_refill_tier_refills_its_share,
 		test_thunder_god_needs_two_bars_and_cancels_anything,
 		test_thunder_god_hits_all_around_the_user,
@@ -219,7 +218,7 @@ func _init() -> void:
 		test_ai_cannot_react_to_a_fast_attack,
 		test_ai_dodges_an_attack_it_can_react_to,
 		test_ai_punishes_a_whiff,
-		test_ai_backs_off_when_low_on_stamina,
+		test_ai_backs_off_after_an_attack_string,
 		test_ai_gatlings_on_contact,
 		test_dash_attack_skips_the_medium_startup,
 		test_dash_attack_only_in_the_dodge_end,
@@ -228,7 +227,6 @@ func _init() -> void:
 		test_dash_attack_starts_a_gatling,
 		test_ai_dashes_in_with_a_dash_attack,
 		test_ai_dash_attacks_out_of_a_sidestep,
-		test_ai_combos_without_stamina,
 		test_ai_match_is_deterministic,
 		test_spear_is_two_handed_with_long_reach,
 		test_spear_hits_at_max_reach_and_misses_past_it,
@@ -236,23 +234,7 @@ func _init() -> void:
 		test_projectile_ends_at_the_target_after_its_melee_hit,
 		test_spellblade_unique_is_a_short_thick_lightning_beam,
 		test_spear_full_gatling_is_a_true_combo_from_max_light_range,
-		test_tapped_block_lasts_its_af_then_rf,
-		test_held_block_stays_up_then_rf,
-		test_block_drains_stamina_and_drops_at_zero,
-		test_block_stops_hits_from_the_front,
-		test_block_does_not_stop_hits_from_behind,
-		test_shield_block_does_not_parry,
 		test_parry_catches_for_its_active_frames,
-		test_magic_parry_recovers_fast,
-		test_holy_block_is_the_shield_block,
-		test_holy_counter_in_the_window,
-		test_can_turn_but_not_move_while_blocking,
-		test_block_resumes_after_blockstun_when_held,
-		test_letting_go_in_blockstun_goes_to_rf,
-		test_guard_counter_in_the_window,
-		test_guard_counter_window_closes,
-		test_block_dash_in_the_window,
-		test_guard_counter_gatlings_into_the_heavy,
 		test_class_skill_needs_a_weapon_of_its_class,
 		test_fists_count_as_a_melee_weapon,
 		test_either_hand_gives_its_class,
@@ -298,7 +280,6 @@ func _init() -> void:
 		test_levels_stop_at_max_level,
 		test_intelligence_and_dexterity_raise_resources,
 		test_strength_grows_melee_only,
-		test_dexterity_adds_stamina_and_nothing_else,
 		test_spirit_raises_the_super_gauge,
 		test_armor_works_without_requirements,
 		test_barrier_soaks_pokes_and_breaks,
@@ -317,11 +298,9 @@ func _init() -> void:
 		test_body_skills_need_no_weapon_or_stats,
 		test_body_skills_stagger,
 		test_battle_cry_and_iron_body_buff_the_user,
-		test_second_wind_refills_stamina,
 		test_somersault_kick_is_invulnerable_as_it_starts,
 		test_giant_swing_grabs_then_swings,
 		test_inner_awakening_buffs_only_on_contact,
-		test_combo_hits_cost_no_stamina,
 		test_barrier_timing_is_8_seconds_then_5_seconds,
 	]
 	for t in tests:
@@ -405,13 +384,20 @@ func _arm_with_fists(s: FighterStats, classes: Array) -> void:
 	s.off_hand = _fists_of_class(classes[1]) if classes.size() > 1 else null
 
 
+## Gives fighter `index` a Shield: its Unique button is a Block (the only defense).
+func _shield(sim: CombatSim, index := 0) -> void:
+	var stats: FighterStats = sim.fighters[index].stats.duplicate()
+	stats.off_hand = SHIELD
+	sim.fighters[index].stats = stats
+	sim.fighters[index].moveset = null
+
+
 func _input(button := "", dir := Facing.NONE) -> SimInput:
 	var input := SimInput.new()
 	input.move_dir = dir
 	input.normal = button == "light"
 	input.medium_attack = button == "medium"
-	input.unique = button == "heavy"
-	input.defense = button == "defense"
+	input.unique = button == "heavy" or button == "defense"
 	input.dodge = button == "dodge"
 	input.special_1 = button == "x"
 	input.special_2 = button == "b"
@@ -464,10 +450,11 @@ func test_light_attack_hits_on_first_active_frame() -> void:
 
 func test_parry_negates_damage_and_causes_blockstun() -> void:
 	var sim := _make_sim()
+	_shield(sim, 0)
 	var player := sim.fighters[0]
 	var strike := DUMMY.weapon.light_attack
 	# The strike's first AF tick is `strike.startup`; parry so its AF covers it.
-	var parry_tick := strike.startup - FISTS.defense.startup - 1
+	var parry_tick := strike.startup - BLOCK.startup - 1
 	var events := _run(sim, strike.startup + 1, {
 		0: [null, _input("light", 4)],
 		parry_tick: [_input("defense"), null],
@@ -534,31 +521,6 @@ func test_wall_grid_clamps_like_the_plain_loop() -> void:
 	_check(same, "the grid and the plain loop give the same position")
 
 
-func test_action_needs_full_stamina_cost() -> void:
-	var sim := _make_sim()
-	var player := sim.fighters[0]
-	player.stamina_milli = (FISTS.heavy_attack.stamina_cost - 1) * 1000
-	_run(sim, 1, {0: [_input("heavy"), null]})
-	_check(player.status == FighterState.Status.FREE, "attack did not start")
-	player.stamina_milli = FISTS.heavy_attack.stamina_cost * 1000
-	_run(sim, 1, {1: [_input("heavy"), null]})
-	_check(player.status == FighterState.Status.ACTION, "attack started with exact cost")
-	_check(player.stamina_milli < 1000, "whole cost paid on start")
-
-
-func test_combo_hits_cost_no_stamina() -> void:
-	var sim := _make_sim()
-	var player := sim.fighters[0]
-	player.stamina_milli = 0
-	_run(sim, 1, {0: [_input("light"), null]})
-	_check(player.status == FighterState.Status.ACTION, "the Combo starts with no Stamina")
-	# Stamina regenerates while the chain plays; nothing is taken from it.
-	player.stamina_milli = 50000
-	var before := player.stamina_milli
-	_run(sim, 40, {0: [_input("light"), null]})
-	_check(player.stamina_milli >= before, "a whole chain leaves Stamina where it was or higher (%d, %d)" % [before, player.stamina_milli])
-
-
 func test_skill_slots_show_what_can_be_used() -> void:
 	var sim := CombatSim.new(CONFIG)
 	var stats: FighterStats = BARBARIAN.duplicate()
@@ -575,29 +537,13 @@ func test_skill_slots_show_what_can_be_used() -> void:
 		if slot.skill != null and slot.state != SkillSlots.State.LOCKED:
 			_check(slot.state == SkillSlots.State.SHORT, "%s is short with empty resources" % slot.skill.display_name)
 	f.special_cd = [0, 0] as Array[int]
-	f.stamina_milli = f.stats.max_stamina * 1000
+	f.dodge_charges = sim.rules.dodge_charges
 	f.super_milli = sim.super_max_milli(f)
 	slots = SkillSlots.slots(sim, f)
 	for slot in slots:
 		if slot.skill != null and slot.state != SkillSlots.State.LOCKED:
 			_check(slot.state == SkillSlots.State.READY and is_equal_approx(slot.fill, 1.0),
 				"%s is ready with full resources" % slot.skill.display_name)
-
-
-func test_stamina_regen_pauses_during_stamina_actions() -> void:
-	var sim := _make_sim(400)
-	var player := sim.fighters[0]
-	var a := FISTS.heavy_attack
-	_run(sim, 1, {0: [_input("heavy"), null]})
-	var after_start := player.stamina_milli
-	_run(sim, a.total_frames() - 1)
-	_check(player.status == FighterState.Status.FREE, "attack finished")
-	_check(player.stamina_milli == after_start, "no regen during SF, AF or RF")
-	_run(sim, 1)
-	_check(player.stamina_milli > after_start, "regen resumes once free")
-	var before_move := player.stamina_milli
-	_run(sim, 1, {sim.tick: [_input("", 0), null]})
-	_check(player.stamina_milli > before_move, "moving doesn't stop regen")
 
 
 func test_dodge_cancel_on_hit() -> void:
@@ -655,13 +601,11 @@ func test_gatling_light_into_medium_on_hit() -> void:
 	var light := FISTS.light_attack
 	var medium := FISTS.medium_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
-	var before := player.stamina_milli
 	_run(sim, 1, {sim.tick: [_input("light"), null]})
 	_check(player.action == light, "still frozen in the light right after the hit")
 	_run(sim, light.hitstop - 1)
 	_check(player.action == medium, "medium canceled the light when the freeze ended")
 	_check(player.chain_length == 2, "chain length is 2")
-	_check(before == player.stamina_milli, "a Combo chain hit costs no Stamina")
 
 
 func test_full_gatling_is_a_true_combo() -> void:
@@ -745,6 +689,7 @@ func test_gatling_needs_contact() -> void:
 
 func test_gatling_works_on_block() -> void:
 	var sim := _make_sim()
+	_shield(sim, 1)
 	_without_parry_punishment(sim)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
@@ -752,7 +697,7 @@ func test_gatling_works_on_block() -> void:
 	var light := FISTS.light_attack
 	_run(sim, light.startup + 1, {
 		0: [_input("light"), null],
-		light.startup - FISTS.defense.startup - 1: [null, _input("defense")],
+		light.startup - BLOCK.startup - 1: [null, _input("defense")],
 	})
 	_check(dummy.status == FighterState.Status.BLOCKSTUN, "light was parried")
 	while player.hitstop_ticks > 0:
@@ -887,8 +832,6 @@ func test_ai_fires_a_projectile_attack_from_range() -> void:
 		"from within the projectile's range")
 
 
-
-
 func test_ai_waits_between_attacks() -> void:
 	var cooldown := 60
 	var sim := _make_ai_sim(20, func(p: AiProfile):
@@ -912,8 +855,9 @@ func test_ai_waits_between_attacks() -> void:
 
 func test_ai_parries_an_attack_it_can_react_to() -> void:
 	var sim := _make_ai_sim(30, func(p: AiProfile): p.parry_percent = 100, true)
+	_shield(sim, 1)
 	var heavy := FISTS.heavy_attack
-	_check(heavy.startup >= BRIGAND.ai.reaction_frames + BRIGAND.weapon.defense.startup,
+	_check(heavy.startup >= BRIGAND.ai.reaction_frames + BLOCK.startup,
 		"the heavy is slow enough to react to")
 	var events := _run(sim, heavy.startup + 1, {0: [_input("heavy"), null]})
 	_check(_has_event(events, "parry"), "the AI parried the heavy")
@@ -926,6 +870,7 @@ func test_ai_parries_a_projectile_it_sees_coming() -> void:
 		var sim := _make_ai_sim(200, func(p: AiProfile):
 			p.parry_percent = 100
 			p.projectile_warning_ticks = warning, true)
+		_shield(sim, 1)
 		var shooter: FighterStats = PLAYER.duplicate()
 		shooter.weapon = wand
 		sim.fighters[0].stats = shooter
@@ -1081,14 +1026,18 @@ func test_ai_punishes_a_whiff() -> void:
 	_check(player.health() < PLAYER.max_health, "the player took damage")
 
 
-func test_ai_backs_off_when_low_on_stamina() -> void:
+func test_ai_backs_off_after_an_attack_string() -> void:
 	var sim := _make_ai_sim(20)
 	var brigand := sim.fighters[1]
-	brigand.stamina_milli = (BRIGAND.ai.retreat_stamina - 1) * 1000
+	brigand.ai_string_ticks = BRIGAND.ai.retreat_after_string_ticks
 	_run(sim, 30)
 	_check(brigand.ai_mode == EnemyAi.Mode.RETREAT, "the AI is retreating")
 	_check(sim.gap_px(brigand, sim.fighters[0]) > 20, "and moved away")
 	_check(brigand.action_serial == 0, "without attacking")
+	var never := _make_ai_sim(20, func(p: AiProfile): p.retreat_after_string_ticks = 0)
+	never.fighters[1].ai_string_ticks = 1000
+	_run(never, 30)
+	_check(never.fighters[1].ai_mode != EnemyAi.Mode.RETREAT, "a profile with no limit never backs off")
 
 
 func test_ai_gatlings_on_contact() -> void:
@@ -1104,18 +1053,6 @@ func test_ai_gatlings_on_contact() -> void:
 		if brigand.status == FighterState.Status.ACTION:
 			longest = maxi(longest, brigand.chain_length)
 	_check(longest == 3, "the AI chained light, medium and heavy (got %d)" % longest)
-
-
-func test_ai_combos_without_stamina() -> void:
-	var sim := _make_ai_sim(20, func(p: AiProfile):
-		p.retreat_stamina = 0
-		p.medium_weight = 0
-		p.heavy_weight = 0)
-	var brigand := sim.fighters[1]
-	brigand.stamina_milli = 0
-	# Stamina refills in 10 seconds, so it is back within 9 ticks.
-	_run(sim, 5)
-	_check(brigand.action_serial > 0, "the AI Combos with no Stamina, it costs none")
 
 
 func test_ai_match_is_deterministic() -> void:
@@ -1145,6 +1082,7 @@ func _without_parry_punishment(sim: CombatSim) -> void:
 ## Dummy with Fists attacks the player with a light; the player parries it.
 func _parried_light_sim() -> CombatSim:
 	var sim := _make_sim()
+	_shield(sim, 0)
 	_without_parry_punishment(sim)
 	sim.fighters[1].stats.weapon = FISTS
 	_run(sim, FISTS.light_attack.startup + 1, {
@@ -1185,8 +1123,8 @@ func test_parry_immunity_lasts_until_the_parrys_recovery_ends() -> void:
 			elif player.status == FighterState.Status.BLOCKSTUN:
 				protected_stun_frames += 1
 	_check(protected_stun_frames > 0, "immune through the blockstun")
-	_check(protected_free_frames == FISTS.defense.recovery,
-		"immune for the parry's %d recovery frames after blockstun (got %d)" % [FISTS.defense.recovery, protected_free_frames])
+	_check(protected_free_frames == BLOCK.recovery,
+		"immune for the parry's %d recovery frames after blockstun (got %d)" % [BLOCK.recovery, protected_free_frames])
 	_check(not player.is_invulnerable(), "immunity is over")
 
 
@@ -1257,9 +1195,10 @@ func _parried_after_freeze(delay := 0, heavy := false) -> CombatSim:
 	var sim := _parried_light_sim()
 	if heavy:
 		sim = _make_sim()
+		_shield(sim)
 		sim.fighters[1].stats.weapon = FISTS
 		var strike := FISTS.heavy_attack
-		var parry_tick := strike.startup - FISTS.defense.startup - 1
+		var parry_tick := strike.startup - BLOCK.startup - 1
 		_run(sim, strike.startup + 1, {0: [null, _input("heavy", 4)], parry_tick: [_input("defense"), null]})
 	while sim.fighters[0].hitstop_ticks > 0:
 		_run(sim, 1)
@@ -1298,17 +1237,15 @@ func test_parry_counter_window_closes() -> void:
 	_check(FISTS.heavy_attack.blockstun > CONFIG.parry_counter_frames + 1, "test setup: long blockstun")
 	var sim := _parried_after_freeze(CONFIG.parry_counter_frames, true)
 	var player := sim.fighters[0]
-	_check(player.status == FighterState.Status.BLOCKSTUN and player.block_resume == null, "the heavy was parried")
+	_check(player.status == FighterState.Status.BLOCKSTUN, "the heavy was parried")
 	_run(sim, 1, {sim.tick: [_input("medium"), null]})
 	_check(player.status == FighterState.Status.BLOCKSTUN, "too late: still in blockstun, no counter")
 
 
 func test_parry_cancels_into_the_normal_the_unique_and_the_dash() -> void:
 	var sim := _parried_after_freeze()
-	_run(sim, 1, {sim.tick: [_input("heavy"), null]})
-	_check(sim.fighters[0].action == sim.weapon_of(sim.fighters[0]).unique_action(), "the Unique cancels the parry's blockstun")
-	# A successful parry can be dash-cancelled (combat rework).
-	sim = _parried_after_freeze()
+	# Y is the Block with a shield in hand, so the Unique no longer cancels a Block (step 4a).
+	# A successful Block can be dash-cancelled (combat rework).
 	_run(sim, 1, {sim.tick: [_input("dodge"), null]})
 	_check(sim.fighters[0].action == sim.fighters[0].stats.usable_dodge(), "the dash cancels the parry")
 	sim = _parried_after_freeze()
@@ -1442,6 +1379,7 @@ func test_heavy_pulls_target_in() -> void:
 
 func test_no_push_on_parry() -> void:
 	var sim := _make_sim()
+	_shield(sim, 1)
 	var dummy := sim.fighters[1]
 	dummy.stats.weapon = FISTS
 	var x := dummy.pos.x
@@ -1560,10 +1498,11 @@ func test_skill_review_crowd_control() -> void:
 func test_training_catalog_follows_design_rules() -> void:
 	for w in CATALOG.weapons:
 		if w.is_off_hand():
-			_check(w.defense != null, "%s: an off hand blocks" % w.display_name)
+			# Only a Shield blocks: its Block is 2 / 14 / 6, the Seal, the Catalyst and the Buckler have none.
+			_check(w.defense == null or w.is_shield, "%s: only a shield has a Block" % w.display_name)
 			continue
-		var moves := [w.light_attack, w.medium_attack, w.heavy_attack, w.defense]
-		_check(not moves.has(null), "%s has all 4 moves" % w.display_name)
+		var moves := [w.light_attack, w.medium_attack, w.heavy_attack]
+		_check(not moves.has(null) and w.defense == null, "%s has its 3 attacks and no parry" % w.display_name)
 		if moves.has(null):
 			continue
 		var slots := [ActionData.GatlingSlot.LIGHT, ActionData.GatlingSlot.MEDIUM, ActionData.GatlingSlot.HEAVY]
@@ -1574,17 +1513,6 @@ func test_training_catalog_follows_design_rules() -> void:
 			_check(a.gatling_slot == slots[k] and a.poise == poises[k], "%s gatling slot and poise" % a.display_name)
 			_check(a.dodge_cancel_on_hit, "%s dodge-cancels on hit" % a.display_name)
 			_check((a.auto_face_range > 0) == (k == 0), "%s: only lights set their own proximity lock range" % a.display_name)
-		# Seals share the Sunward Seal's holy block.
-		var blocks := w.is_shield or w.defense == SEAL.defense
-		var defense_kind := ActionData.Kind.BLOCK if blocks else ActionData.Kind.PARRY
-		_check(w.defense.kind == defense_kind, "%s: shields and Seals block, weapons parry" % w.display_name)
-		if w.is_shield:
-			var counter := w.defense.guard_counter
-			_check(counter != null and counter.is_guard_counter and w.defense.guard_cancel_frames > 0,
-				"%s has a guard counter and a cancel window" % w.display_name)
-			if counter:
-				_check(counter.invulnerable_from == 0 and counter.invulnerable_frames == counter.startup,
-					"%s: the counter is invulnerable through its SF" % w.display_name)
 		_check(not (w.is_shield and w.two_handed), "%s: shields are one-handed" % w.display_name)
 		# A shield's bash combos inside every one-handed main hand's gatling.
 		if w.is_shield:
@@ -1609,18 +1537,18 @@ func test_training_catalog_follows_design_rules() -> void:
 		_check(ResourceLoader.exists("res://art/armor/%s/%s" % [piece.art_folder(), file]),
 			"%s has art for its slot" % piece.display_name)
 	for a in CATALOG.specials:
-		_check(a.is_special and a.cooldown_ticks > 0 and a.stamina_cost > 0, "%s has a cooldown and a Stamina cost" % a.display_name)
+		_check(a.is_special and a.cooldown_ticks > 0, "%s has a cooldown" % a.display_name)
 		_check(a.gatling_slot == ActionData.GatlingSlot.NONE, "%s has no gatling slot" % a.display_name)
 		_check(a.poise <= ActionData.Poise.HEAVY, "%s has light, medium or heavy poise" % a.display_name)
 	for a in _small_supers(CATALOG.supers):
-		_check(a.super_cost == 1 and a.stamina_cost == 0, "%s costs 1 bar, no Stamina" % a.display_name)
+		_check(a.super_cost == 1, "%s costs 1 bar" % a.display_name)
 		_check(a.poise == ActionData.Poise.SUPER and a.is_gauge_move, "%s has SUPER poise" % a.display_name)
 		_check(a.invulnerable_from == 0 and a.invulnerable_frames == a.startup,
 			"%s is invulnerable during SF" % a.display_name)
 		_check_follow_ups(a)
 	for a in _big_supers(CATALOG.supers):
 		var bars := 3 if (a.self_buff and a.self_buff.is_form()) or a.trophy else 2
-		_check(a.super_cost == bars and a.stamina_cost == 0, "%s costs %d bars, no Stamina" % [a.display_name, bars])
+		_check(a.super_cost == bars, "%s costs %d bars" % [a.display_name, bars])
 		_check(a.poise == ActionData.Poise.ULTIMATE and a.is_gauge_move and a.cancels_anything,
 			"%s has ULTIMATE poise and cancels anything" % a.display_name)
 		_check(a.invulnerable_from == 0 and a.invulnerable_frames == a.startup + a.active,
@@ -1728,6 +1656,7 @@ func test_ranged_hit_wakes_and_provokes() -> void:
 
 func test_fireball_can_be_parried() -> void:
 	var sim := _special_sim(200)
+	_shield(sim, 1)
 	var dummy := sim.fighters[1]
 	dummy.stats.weapon = FISTS
 	var parry_pressed := false
@@ -2027,15 +1956,10 @@ func test_ground_slam_starts_a_cooldown_only() -> void:
 	_check(player.action == GROUND_SLAM, "x starts the ground slam")
 	_check(player.special_cd[0] >= GROUND_SLAM.cooldown_ticks - 2 and player.special_cd[0] <= GROUND_SLAM.cooldown_ticks,
 		"starts its %d tick cooldown" % GROUND_SLAM.cooldown_ticks)
-	_check(player.stats.max_stamina * 1000 - player.stamina_milli == 0, "costs no Stamina")
 	var cooling := _slam_sim(400)
 	cooling.fighters[0].special_cd = [5, 0] as Array[int]
 	_run(cooling, 1, {0: [_input("x"), null]})
 	_check(cooling.fighters[0].status == FighterState.Status.FREE, "no slam while it cools down")
-	var no_stamina := _slam_sim(400)
-	no_stamina.fighters[0].stamina_milli = 0
-	_run(no_stamina, 1, {0: [_input("x"), null]})
-	_check(no_stamina.fighters[0].action == GROUND_SLAM, "the slam needs no Stamina")
 
 
 func test_ground_slam_leaps_forward_before_hitting() -> void:
@@ -2086,24 +2010,25 @@ func test_ground_slam_hits_wide() -> void:
 
 func test_ground_slam_is_punishable_on_parry() -> void:
 	var sim := _slam_sim(_gap_to_x(80))
+	_shield(sim, 1)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	dummy.stats.weapon = FISTS
-	var parry := FISTS.defense
+	var parry := BLOCK
 	var schedule := {0: [_input("x"), null],
 		GROUND_SLAM.startup - parry.startup: [null, _input("defense", 4)]}
 	var events := _run(sim, GROUND_SLAM.startup + 1, schedule)
 	_check(_has_event(events, "parry"), "parried")
 	_check(dummy.health() == dummy.stats.max_health, "no damage")
-	# The parrier hits back with a heavy as soon as its blockstun ends.
+	# The blocker hits back with a light as soon as its blockstun ends.
 	var punished := false
 	for _i in 60:
 		var press := dummy.status == FighterState.Status.FREE and dummy.action == null
-		var e := _run(sim, 1, {sim.tick: [null, _input("heavy", 4) if press else null]})
+		var e := _run(sim, 1, {sim.tick: [null, _input("light", 4) if press else null]})
 		for ev in e:
 			if ev.type == "hit" and ev.target == 0:
 				punished = true
-	_check(punished, "a heavy punishes it after the parry")
+	_check(punished, "a light punishes it after the Block")
 	_check(player.health() < PLAYER.max_health, "the slammer took damage")
 
 
@@ -2127,13 +2052,14 @@ func test_heavy_cancels_into_ground_slam_combo() -> void:
 		_check(dummy.combo_hits == 2, "%s heavy, slam: a 2-hit combo (got %d)" % [weapon.display_name, dummy.combo_hits])
 
 
-func test_infinite_stamina_and_specials() -> void:
+func test_infinite_dodges_and_specials() -> void:
 	var sim := _make_sim(400)
 	var player := sim.fighters[0]
-	player.stats.infinite_stamina = true
+	player.stats.infinite_dodges = true
 	player.stats.infinite_specials = true
+	player.dodge_charges = 0
 	_run(sim, 1, {0: [_input("x"), null]})
-	_check(player.stamina_milli == PLAYER.max_stamina * 1000, "Stamina refilled the same tick")
+	_check(player.dodge_charges == sim.rules.dodge_charges, "dodge charges refilled the same tick")
 	_check(player.special_cd.max() == 0, "the cooldown cleared the same tick")
 	_check(player.action == FIREBALL, "the special still started")
 	var normal := _make_sim(400)
@@ -2224,18 +2150,16 @@ func test_super_gauge_fills_from_attacks_and_specials() -> void:
 	_check(sup.super_max_milli() == 3 * BAR, "3 bars")
 
 
-func test_super_needs_a_bar_and_costs_no_stamina() -> void:
+func test_super_needs_a_bar() -> void:
 	var sim := _gauge_sim(400, 0)
 	var player := sim.fighters[0]
 	player.super_milli = BAR - 1
 	_run(sim, 1, {0: [_input("s1"), null]})
 	_check(player.status == FighterState.Status.FREE, "no super without a full bar")
 	player.super_milli = BAR
-	var stamina := player.stamina_milli
 	_run(sim, 1, {sim.tick: [_input("s1"), null]})
 	_check(player.action == SUPER_FIREBALL, "Super 1 with a bar")
 	_check(player.super_milli == 0, "one bar spent")
-	_check(player.stamina_milli >= stamina, "no Stamina spent")
 
 
 func test_super_fireball_is_a_multi_hit_beam() -> void:
@@ -2331,18 +2255,16 @@ func _whirlwind_sim(distance: int, bars: int) -> CombatSim:
 	return sim
 
 
-func test_whirlwind_needs_a_bar_and_costs_no_stamina() -> void:
+func test_whirlwind_needs_a_bar() -> void:
 	var sim := _whirlwind_sim(400, 0)
 	var player := sim.fighters[0]
 	player.super_milli = BAR - 1
 	_run(sim, 1, {0: [_input(_promote(sim, "s2")), null]})
 	_check(player.status == FighterState.Status.FREE, "no Whirlwind without a full bar")
 	player.super_milli = 2 * BAR
-	var stamina := player.stamina_milli
 	_run(sim, 1, {sim.tick: [_input(_promote(sim, "s2")), null]})
 	_check(player.action == WHIRLWIND, "Super 2 starts the Whirlwind")
 	_check(player.super_milli == BAR, "exactly one bar spent")
-	_check(player.stamina_milli >= stamina, "no Stamina spent")
 
 
 func test_whirlwind_invulnerable_during_startup() -> void:
@@ -2457,7 +2379,7 @@ func test_ultimate_grab_pulls_in_and_enrages_on_contact() -> void:
 	var sim := _grab_sim(150, 3)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
-	player.stamina_milli = 0
+	player.dodge_charges = 0
 	var hit_tick := -1
 	for _i in 60:
 		_run(sim, 1, {0: [_input("ult"), null]})
@@ -2465,8 +2387,8 @@ func test_ultimate_grab_pulls_in_and_enrages_on_contact() -> void:
 			hit_tick = sim.tick
 	_check(hit_tick >= 0, "the grab connected from 150 px away")
 	_check(player.buff == ENRAGED, "enraged")
-	_check(player.stamina_milli >= (PLAYER.max_stamina - 5) * 1000,
-		"Stamina refilled on contact")
+	_check(player.dodge_charges == sim.rules.dodge_charges,
+		"dodge charges refilled on contact")
 	_check(sim.gap_px(player, dummy) <= 10, "the target is pulled in close (gap %d)" % sim.gap_px(player, dummy))
 	_check(player.pos.x < (RAGE_GRAB.move_distance - 30) * CombatSim.UNITS_PER_PX, "the dash stopped on contact")
 
@@ -2527,24 +2449,22 @@ func test_a_refill_tier_refills_its_share() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
 	var b := BuffData.new()
-	b.refill_stamina_percent = 33
-	player.stamina_milli = 0
+	b.refill_dodge_percent = 50
+	player.dodge_charges = 0
 	sim.apply_buff(player, b)
-	_check(player.stamina_milli == player.max_stamina() * 330, "33%% of the Stamina bar (%d)" % player.stamina_milli)
+	_check(player.dodge_charges == 1, "50%% of the dodge charges (%d)" % player.dodge_charges)
 	for _i in 3:
 		sim.apply_buff(player, b)
-	_check(player.stamina_milli == player.max_stamina() * 1000, "never past a full bar")
+	_check(player.dodge_charges == sim.rules.dodge_charges, "never past full")
 
 
-func test_enraged_cuts_costs_and_adds_poise() -> void:
+func test_enraged_adds_poise() -> void:
 	var sim := _make_sim(50)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	dummy.stats.weapon = FISTS
 	sim.apply_buff(player, ENRAGED)
 	_check(sim.cooldown_ticks_of(player, FIREBALL) == FIREBALL.cooldown_ticks, "the Enraged buff leaves cooldowns alone")
-	_check(sim.stamina_cost_milli(player, FISTS.heavy_attack) == FISTS.heavy_attack.stamina_cost * 1000 / 2,
-		"Stamina costs 50% less")
 	_run(sim, FISTS.light_attack.startup + 1, {0: [null, _input("light", 4)]})
 	_check(player.health() < PLAYER.max_health, "the light hit")
 	_check(player.status != FighterState.Status.HITSTUN, "but a light no longer makes the enraged player flinch")
@@ -2578,11 +2498,9 @@ func test_thunder_god_needs_two_bars_and_cancels_anything() -> void:
 	var light := FISTS.light_attack
 	_run(sim, light.startup + light.active + 1, {sim.tick: [_input("light"), null]})
 	_check(player.phase() == FighterState.Phase.RECOVERY and not player.contact, "in a whiffed light's RF")
-	var stamina := player.stamina_milli
 	_run(sim, 1, {sim.tick: [_input("ult"), null]})
 	_check(player.action == THUNDER_GOD, "Thunder God canceled the whiff")
 	_check(player.super_milli == 0, "2 bars spent")
-	_check(player.stamina_milli >= stamina, "no Stamina spent")
 
 
 func test_thunder_god_hits_all_around_the_user() -> void:
@@ -3007,7 +2925,7 @@ func test_spellblade_unique_is_a_short_thick_lightning_beam() -> void:
 	var u: ActionData = load("res://data/weapons/gloamfrost_spellblade/gloamfrost_spellblade_unique.tres")
 	_check(u.display_name == "Storm Beam" and u.projectile != null, "the Unique fires a beam")
 	_check(u.cone_percent < 0 and u.area_radius == 0 and u.reach <= 80, "a short point-blank box and no cone")
-	_check(u.cooldown_ticks == 0 and u.stamina_cost > 0, "it costs Stamina only")
+	_check(u.cooldown_ticks == 0, "it has no cooldown")
 	var shot := u.projectile
 	var travel := shot.spawn_distance + shot.speed * shot.lifetime / CombatSim.TICKS_PER_SECOND
 	_check(travel <= 200, "the beam is short (%d px)" % travel)
@@ -3080,123 +2998,11 @@ func _moves(main: WeaponData, off: WeaponData) -> WeaponData:
 	return sim.weapon_of(sim.fighters[0])
 
 
-## Player inputs: defense pressed on tick `start`, held for `ticks` ticks.
-func _hold_defense(start: int, ticks: int, dir := Facing.NONE) -> Dictionary:
-	var schedule := {}
-	for k in ticks:
-		var input := _input("defense" if k == 0 else "", dir)
-		input.defense_held = true
-		schedule[start + k] = [input, null]
-	return schedule
-
-
-## Player blocking (holding for `ticks`, facing `dir`); the dummy throws
-## `attack` (light by default) on tick `attack_at`.
-func _block_schedule(ticks: int, attack_at: int, dir := Facing.NONE, attack := "light") -> Dictionary:
-	var schedule := _hold_defense(0, ticks, dir)
-	if schedule.has(attack_at):
-		schedule[attack_at][1] = _input(attack)
-	else:
-		schedule[attack_at] = [null, _input(attack)]
-	return schedule
-
-
-
-
-
-
-func test_tapped_block_lasts_its_af_then_rf() -> void:
-	var sim := _hands_sim(WAR_HAMMER, SHIELD, 200)
-	var player := sim.fighters[0]
-	var g := SHIELD.defense
-	var held := false
-	for k in g.total_frames() - 1:
-		_run(sim, 1, {0: [_input("defense"), null]})
-		held = held or player.holding_block
-	_check(not held, "not held past the AF without holding")
-	_check(player.status == FighterState.Status.ACTION, "still in its RF")
-	_run(sim, 1)
-	_check(player.status == FighterState.Status.FREE, "free after SF + AF + RF")
-
-
-func test_held_block_stays_up_then_rf() -> void:
-	var sim := _hands_sim(WAR_HAMMER, SHIELD, 200)
-	var player := sim.fighters[0]
-	var g := SHIELD.defense
-	_run(sim, g.startup + g.active + 30, _hold_defense(0, g.startup + g.active + 30))
-	_check(player.phase() == FighterState.Phase.ACTIVE and player.holding_block, "held past the AF")
-	_check(player.action_tick == g.startup + g.active - 1, "the timer waits on the last AF frame")
-	# Let go: the RF follows.
-	_run(sim, g.recovery + 1)
-	_check(player.phase() == FighterState.Phase.RECOVERY, "in its RF after letting go")
-	_run(sim, 1)
-	_check(player.status == FighterState.Status.FREE, "free after the RF")
-
-
-func test_block_drains_stamina_and_drops_at_zero() -> void:
-	var sim := _hands_sim(WAR_HAMMER, SHIELD, 200)
-	var player := sim.fighters[0]
-	var g := SHIELD.defense
-	var drain := g.block_stamina_drain_per_second * 1000 / CombatSim.TICKS_PER_SECOND
-	player.stamina_milli = g.stamina_cost * 1000 + 5 * drain
-	var hold := g.startup + g.active + 40
-	_run(sim, g.startup + g.active + 2, _hold_defense(0, hold))
-	_check(player.holding_block, "held")
-	_check(player.stamina_milli < 5 * drain, "Stamina drains while held")
-	_run(sim, 6, _hold_defense(0, hold))
-	_check(not player.holding_block and player.stamina_milli == 0, "the block drops at 0 Stamina")
-	_check(player.phase() == FighterState.Phase.RECOVERY, "into its RF, though still held")
-
-
-func test_block_stops_hits_from_the_front() -> void:
-	var sim := _hands_sim(WAR_HAMMER, SHIELD)
-	var player := sim.fighters[0]
-	var dummy := sim.fighters[1]
-	var g := SHIELD.defense
-	var light := FISTS.light_attack
-	var attack_at := g.startup + g.active + 5
-	var schedule := _block_schedule(attack_at + 60, attack_at)
-	var events := _run(sim, attack_at + light.startup + 1, schedule)
-	_check(_has_event(events, "block") and not _has_event(events, "hit"), "blocked")
-	_check(player.health() == player.stats.max_health, "no damage")
-	_check(player.status == FighterState.Status.BLOCKSTUN and player.stun_ticks == light.blockstun,
-		"the attack's blockstun")
-	_check(dummy.contact and not dummy.hit_landed, "contact for the attacker (gatlings), not a hit")
-	_check(player.parry_immunity_ticks == 0, "no parry immunity from a block")
-	_run(sim, 20, schedule)
-	_check(player.pos.x < 0, "pushed back: the light would have made the player flinch")
-
-
-func test_block_does_not_stop_hits_from_behind() -> void:
-	var sim := _hands_sim(WAR_HAMMER, SHIELD)
-	var player := sim.fighters[0]
-	var g := SHIELD.defense
-	var attack_at := g.startup + g.active + 5
-	# Facing west, away from the dummy.
-	var events := _run(sim, attack_at + FISTS.light_attack.startup + 1,
-		_block_schedule(attack_at + 60, attack_at, 4))
-	_check(_has_event(events, "hit") and not _has_event(events, "block"), "hit in the back")
-	_check(player.health() < player.stats.max_health, "took damage")
-
-
-func test_shield_block_does_not_parry() -> void:
-	var sim := _hands_sim(WAR_HAMMER, SHIELD)
-	var g := SHIELD.defense
-	var light := FISTS.light_attack
-	# Facing away; the light lands inside the block's minimum AF.
-	var schedule := {0: [_input("defense", 4), null]}
-	schedule[g.startup + 1] = [null, _input("light")]
-	var events := _run(sim, g.startup + 1 + light.startup + 1, schedule)
-	_check(_has_event(events, "hit") and not _has_event(events, "parry"), "no parry: hit from behind")
-
-
-## The ticks before the Fists light lands at which pressing `w`'s parry
-## parries it, nearest first.
 func _parry_leads(w: WeaponData) -> Array[int]:
 	var leads: Array[int] = []
 	var light := FISTS.light_attack
 	for lead in range(1, 30):
-		var sim := _hands_sim(w, null)
+		var sim := _hands_sim(w, SHIELD)
 		sim.fighters[1].stats.weapon = FISTS
 		# Pushed on tick 0, the light lands on tick light.startup.
 		var press_at := light.startup - lead
@@ -3215,168 +3021,14 @@ func _parry_leads(w: WeaponData) -> Array[int]:
 
 func test_parry_catches_for_its_active_frames() -> void:
 	var leads := _parry_leads(FISTS)
-	_check(leads.size() == FISTS.defense.active, "catches for its %d AF (%s)" % [FISTS.defense.active, leads])
-	_check(not leads.is_empty() and leads[0] == FISTS.defense.startup,
-		"its first catch is %d frames after the press (%s)" % [FISTS.defense.startup, leads])
+	_check(leads.size() == BLOCK.active, "catches for its %d AF (%s)" % [BLOCK.active, leads])
+	_check(not leads.is_empty() and leads[0] == BLOCK.startup,
+		"its first catch is %d frames after the press (%s)" % [BLOCK.startup, leads])
 
 
-
-
-func test_magic_parry_recovers_fast() -> void:
-	var sim := _hands_sim(CATALYST, null)
-	var player := sim.fighters[0]
-	var p := sim.weapon_of(player).defense
-	_run(sim, p.startup + p.active, {0: [_input("defense"), null]})
-	_check(player.phase() == FighterState.Phase.RECOVERY, "a whiffed magic parry: in RF after its AF")
-	_run(sim, p.recovery)
-	_check(player.status == FighterState.Status.FREE, "free %d frames later" % p.recovery)
-
-
-
-
-func test_holy_block_is_the_shield_block() -> void:
-	var g := SEAL.defense
-	var s := SHIELD.defense
-	_check(g.kind == ActionData.Kind.BLOCK, "the Seal blocks")
-	for key in ["startup", "active", "recovery", "stamina_cost", "block_stamina_drain_per_second", "block_arc",
-			"guard_cancel_frames"]:
-		_check(g.get(key) == s.get(key), "holy block: same %s as the shield's" % key)
-	var c := g.guard_counter
-	_check(c != null and c.is_guard_counter and c.invulnerable_frames == c.startup, "a guard counter, invulnerable in SF")
-	_check(SEAL.has_move(c), "the Seal gives its counter")
-	# It blocks a hit from the front, like the shield.
-	var sim := _hands_sim(WAR_HAMMER, SEAL)
-	var events := _run(sim, g.startup + g.active + 5 + FISTS.heavy_attack.startup + 1,
-		_block_schedule(g.startup + g.active + 5 + FISTS.heavy_attack.startup + 1, g.startup + g.active + 5, Facing.NONE, "heavy"))
-	_check(_has_event(events, "block") and not _has_event(events, "hit"), "the holy block stops a hit")
-
-
-func test_holy_counter_in_the_window() -> void:
-	var counter := SEAL.defense.guard_counter
-	var sim := _press_after_block("medium", 0, SEAL)
-	_check(sim.fighters[0].action == counter and sim.fighters[0].is_invulnerable(), "the Holy Counter, invulnerable")
-	var late := _press_after_block("medium", SEAL.defense.guard_cancel_frames, SEAL)
-	_check(late.fighters[0].action != counter, "not after the window")
-
-
-func test_can_turn_but_not_move_while_blocking() -> void:
-	var sim := _hands_sim(WAR_HAMMER, SHIELD, 200)
-	var player := sim.fighters[0]
-	var g := SHIELD.defense
-	_run(sim, g.startup + g.active + 2, _hold_defense(0, 100))
-	var pos := player.pos
-	_run(sim, 10, _hold_defense(g.startup + g.active + 2, 10, 2))
-	_check(player.holding_block and player.facing == 2, "turned while blocking")
-	_check(player.pos == pos, "didn't move")
-
-
-func test_block_resumes_after_blockstun_when_held() -> void:
-	var sim := _hands_sim(WAR_HAMMER, SHIELD)
-	var player := sim.fighters[0]
-	var g := SHIELD.defense
-	var light := FISTS.light_attack
-	var attack_at := g.startup + g.active + 5
-	_run(sim, attack_at + light.startup + light.hitstop + light.blockstun + 2,
-		_block_schedule(attack_at + 200, attack_at))
-	_check(player.action == g and player.holding_block, "blocking again after the blockstun")
-
-
-func test_letting_go_in_blockstun_goes_to_rf() -> void:
-	var sim := _hands_sim(WAR_HAMMER, SHIELD)
-	var player := sim.fighters[0]
-	var g := SHIELD.defense
-	var light := FISTS.light_attack
-	var attack_at := g.startup + g.active + 5
-	var hit_at := attack_at + light.startup
-	# Held until the block, then let go.
-	_run(sim, hit_at + light.hitstop + light.blockstun + 2, _block_schedule(hit_at + 1, attack_at))
-	_check(player.action == g and player.phase() == FighterState.Phase.RECOVERY,
-		"into the block's RF after the blockstun")
-
-
-## Blocks the dummy's heavy (a blockstun longer than the window) while
-## holding; the player presses `button` `delay` frames after the hit freeze
-## ends. Returns the sim after that press.
-func _press_after_block(button: String, delay: int, off := SHIELD, rich := false, main := WAR_HAMMER) -> CombatSim:
-	var sim := _hands_sim(main, off)
-	if rich:
-		sim.fighters[0].super_milli = sim.super_max_milli(sim.fighters[0])
-	var g := off.defense
-	var heavy := FISTS.heavy_attack
-	var attack_at := g.startup + g.active + 5
-	var free_at := attack_at + heavy.startup + heavy.hitstop
-	var schedule := _block_schedule(free_at + delay + 1, attack_at, Facing.NONE, "heavy")
-	var press := _input(button)
-	press.defense_held = true
-	schedule[free_at + delay] = [press, null]
-	_run(sim, free_at + delay + 1, schedule)
-	return sim
-
-
-func test_guard_counter_in_the_window() -> void:
-	var counter := SHIELD.defense.guard_counter
-	var first := _press_after_block("medium", 0)
-	_check(first.fighters[0].action == counter, "medium on the first frame after the freeze: the counter")
-	_check(first.fighters[0].is_invulnerable(), "invulnerable")
-	var last := _press_after_block("medium", SHIELD.defense.guard_cancel_frames - 1)
-	_check(last.fighters[0].action == counter, "still in the window on its last frame")
-	var player := last.fighters[0]
-	var sim := last
-	# One frame of the counter already ran.
-	_run(sim, counter.invulnerable_frames - 2)
-	_check(player.is_invulnerable(), "invulnerable through its SF")
-	_run(sim, 1)
-	_check(not player.is_invulnerable(), "and no longer once it's active")
-
-
-func test_guard_counter_window_closes() -> void:
-	var sim := _press_after_block("medium", SHIELD.defense.guard_cancel_frames)
-	var player := sim.fighters[0]
-	_check(FISTS.heavy_attack.blockstun > SHIELD.defense.guard_cancel_frames + 1, "test setup: long blockstun")
-	_check(player.status == FighterState.Status.BLOCKSTUN, "too late: still in blockstun, no counter")
-
-
-func test_block_dash_in_the_window() -> void:
-	var sim := _press_after_block("dodge", 0)
-	_check(sim.fighters[0].action == PLAYER.dodge, "dodged out of the blockstun")
-	sim = _press_after_block("dodge", SHIELD.defense.guard_cancel_frames)
-	_check(sim.fighters[0].status == FighterState.Status.BLOCKSTUN, "too late to dash out")
-
-
-
-
-func test_guard_counter_gatlings_into_the_heavy() -> void:
-	var counter := SHIELD.defense.guard_counter
-	var sim := _press_after_block("medium", 0)
-	var player := sim.fighters[0]
-	var dummy := sim.fighters[1]
-	# Press LB again during the counter's hit freeze.
-	var hit_tick := -1
-	for _i in 40:
-		var press := _input("medium") if hit_tick >= 0 and sim.tick == hit_tick + 1 else SimInput.new()
-		_run(sim, 1, {sim.tick: [press, null]})
-		if hit_tick < 0 and player.hit_landed:
-			hit_tick = sim.tick - 1
-	_check(hit_tick >= 0, "the counter hits")
-	_check(player.chain_length == 2 and player.action == WAR_HAMMER.heavy_attack, "LB again: the sword heavy")
-	_check(dummy.health() == dummy.stats.max_health - _dmg(counter) - _dmg(WAR_HAMMER.heavy_attack),
-		"counter and heavy both hit")
-
-
-
-
-# --- Weapon sets ---
-
-## Player with the sword and shield in set 1 and the Spear in set 2.
 func _two_sets_sim() -> CombatSim:
 	var sim := _hands_sim(WAR_HAMMER, SHIELD, 200)
 	return sim
-
-
-
-
-
-
 
 
 # --- Weapon classes and stat scaling ---
@@ -3450,8 +3102,6 @@ func test_two_handed_weapon_ignores_the_off_hand() -> void:
 	_check(not _starts(_class_sim(STAFF, MACE, 300, specials), "x", HOLY_PILLAR),
 		"no Incantation from an off hand next to a two-handed Staff")
 	_check(_starts(_class_sim(STAFF, MACE, 300, specials), "b", FIREBALL), "the Staff's Magic works")
-
-
 
 
 func test_neutral_skill_works_with_any_weapon() -> void:
@@ -3558,8 +3208,6 @@ func test_one_scaling_for_every_type() -> void:
 	_check(_damage_taken_milli(pillar) == _grown(_dmg(HOLY_PILLAR) * 1000, 50), "Holy Pillar with Spirit 50: grown by Spirit")
 
 
-
-
 func test_two_handed_weapons_have_no_scaling_bonus() -> void:
 	# The trinity rework: damage grows from the school stat alone, one or two hands.
 	var one_handed: WeaponData = STAFF.duplicate()
@@ -3600,10 +3248,6 @@ func test_attack_skills_take_the_weapon_damage() -> void:
 		hands.append(w.attack_damage(LUNGE) * 1000)
 	_check(_damage_taken_milli(dual) == _grown((hands[0] + hands[1]) / 2, 40),
 		"War Hammer + Round Shield: the average of both hands (got %d)" % _damage_taken_milli(dual))
-
-
-
-
 
 
 func test_weapon_attacks_scale_with_their_school() -> void:
@@ -3884,10 +3528,6 @@ func _preset_sim(p: FighterStats, distance := 50) -> CombatSim:
 	return sim
 
 
-
-
-
-
 func test_presets_can_use_all_their_skills() -> void:
 	for p in CATALOG.presets:
 		var sim := _preset_sim(p)
@@ -3949,8 +3589,6 @@ func test_preset_weapons_full_gatling_is_a_true_combo() -> void:
 				escaped = true
 		_check(not escaped, "%s: the dummy stays in hitstun until the heavy hits" % w.display_name)
 		_check(dummy.health() == dummy.stats.max_health - total, "%s: all three attacks hit" % w.display_name)
-
-
 
 
 func test_blink_passes_through_untouchable() -> void:
@@ -4087,7 +3725,6 @@ func test_levels_raise_resources() -> void:
 	var f := sim.fighters[0]
 	var r := _rules()
 	_check(f.max_health() == PLAYER.max_health + r.health_per_level * 29, "Health from levels")
-	_check(f.max_stamina() == PLAYER.max_stamina + r.stamina_per_level * 29, "Stamina from levels")
 	_check(f.health() == f.max_health(), "starts full")
 	_check(_rules().carry_capacity(f.stats) == 20 + 29, "+1 carry capacity a level")
 
@@ -4098,7 +3735,6 @@ func test_levels_stop_at_max_level() -> void:
 	var capped := _stat_sim({"level": 60}).fighters[0]
 	var top := _stat_sim({"level": r.max_level}).fighters[0]
 	_check(capped.max_health() == top.max_health()
-		and capped.max_stamina() == top.max_stamina()
 		and r.carry_capacity(capped.stats) == r.carry_capacity(top.stats),
 		"levels past the max count as the max")
 
@@ -4107,9 +3743,7 @@ func test_intelligence_and_dexterity_raise_resources() -> void:
 	var f := _stat_sim({"intelligence": 50, "dexterity": 50}).fighters[0]
 	# 50 points count as 50 (diminishing returns start at 60).
 	var r := _rules()
-	_check(f.max_stamina() == PLAYER.max_stamina + 50 * r.stamina_per_point, "Stamina per Dexterity")
 	_check(r.cooldown_cut_tenths(f.stats) == 50 * r.cooldown_cut_tenths_per_point, "a shorter cooldown per Intelligence")
-	_check(r.stamina_regen_milli_per_second(f.stats) == f.max_stamina() * 1000 / r.stamina_regen_seconds, "Stamina refills in 10 seconds")
 
 
 func test_strength_grows_melee_only() -> void:
@@ -4128,23 +3762,6 @@ func test_strength_grows_melee_only() -> void:
 	_run(melee, hammer.startup + 1, {0: [_input("light"), null]})
 	var hammer_base: int = WAR_HAMMER.attack_damage(hammer) * 1000
 	_check(_damage_taken_milli(melee) == _grown(hammer_base, 50), "the hammer swing: grown by Strength")
-
-
-func test_dexterity_adds_stamina_and_nothing_else() -> void:
-	var r := _rules()
-	var sim := _stat_sim({"dexterity": 50}, 300)
-	var f := sim.fighters[0]
-	var plain := _stat_sim({}, 300).fighters[0]
-	_check(f.max_stamina() == plain.max_stamina() + 50 * r.stamina_per_point, "Stamina per Dexterity point")
-	var strong := _stat_sim({"strength": 50}, 300).fighters[0]
-	_check(strong.max_stamina() == plain.max_stamina(), "Strength adds no Stamina")
-	var light := FISTS.heavy_attack
-	_check(sim.stamina_cost_milli(f, light) == light.stamina_cost * 1000, "no Stamina cost cut")
-	var dodge := PLAYER.dodge
-	_run(sim, 1, {0: [_input("dodge"), null]})
-	_run(sim, dodge.active + 1)
-	_check(f.action == dodge and f.phase() == FighterState.Phase.RECOVERY and not f.is_invulnerable(),
-		"invulnerable only in the dodge's active frames")
 
 
 func test_spirit_raises_the_super_gauge() -> void:
@@ -4639,16 +4256,6 @@ func test_battle_cry_and_iron_body_buff_the_user() -> void:
 	_check(sim.fighters[0].buff == IRON_BODY.self_buff, "Iron Body buffs the user")
 
 
-func test_second_wind_refills_stamina() -> void:
-	# Heals are Holy only (class identity): Second Wind refills Stamina instead.
-	var sim := _class_sim(null, null, 300, [SECOND_WIND])
-	var player := sim.fighters[0]
-	player.stamina_milli = 20 * 1000
-	_run(sim, SECOND_WIND.total_frames(), {0: [_input("x"), null]})
-	_check(SECOND_WIND.heal == 0, "Second Wind does not heal")
-	_check(player.stamina_milli * 2 > player.max_stamina() * 1000, "Second Wind refills Stamina (got %d)" % (player.stamina_milli / 1000))
-
-
 func test_somersault_kick_is_invulnerable_as_it_starts() -> void:
 	var sim := _class_sim(null, null, 300, [SOMERSAULT_KICK])
 	var player := sim.fighters[0]
@@ -4721,14 +4328,34 @@ func _give_barrage(f: FighterState) -> void:
 
 ## Ricardo 2026-11-03: a successful parry or block cancels into the Combo, the
 ## Unique, a Special and the Super (and the dash), with the real buttons.
-func test_parry_and_block_cancel_into_everything() -> void:
-	for button in ["light", "medium", "heavy", "b", "s1", "dodge"]:
+func test_block_cancels_into_everything() -> void:
+	for button in ["light", "medium", "b", "s1", "dodge"]:
 		var sim := _parried_after_freeze()
 		var p := sim.fighters[0]
 		p.super_milli = sim.super_max_milli(p)
-		_check(sim.in_parry_counter(p), "parried (%s)" % button)
+		_check(sim.in_parry_counter(p), "blocked (%s)" % button)
 		_run(sim, 1, {sim.tick: [_input(button), null]})
 		_check(p.status == FighterState.Status.ACTION, "parry cancels into %s" % button)
-		sim = _press_after_block(button, 0, SHIELD, true, WAND if button == "s1" else WAR_HAMMER)
-		p = sim.fighters[0]
-		_check(p.status == FighterState.Status.ACTION, "block cancels into %s (status %d)" % [button, p.status])
+
+
+## No buff is empty (step 4a): every BuffData under data/ gives at least one non-zero effect.
+func test_every_buff_has_an_effect() -> void:
+	var count := 0
+	var dirs: Array[String] = ["res://data/"]
+	while not dirs.is_empty():
+		var dir: String = dirs.pop_back()
+		for sub in DirAccess.get_directories_at(dir):
+			dirs.append(dir + sub + "/")
+		for file in DirAccess.get_files_at(dir):
+			if not file.ends_with(".tres"):
+				continue
+			var b = load(dir + file)
+			if not b is BuffData:
+				continue
+			count += 1
+			var gives: bool = (b.poise_bonus != 0 or b.move_speed_percent != 100 or b.action_speed_percent != 100 or b.hit_bonus_damage != 0
+				or b.rooted or b.dot_damage != 0 or b.refill_dodge_percent != 0 or b.cooldown_cut_percent != 0 or b.form_moves != null
+				or b.damage_taken_percent != 100 or b.crack_percent != 0)
+			# Stunned acts through the sim's stun rules, not a field.
+			_check(gives or b.id == &"stunned", "%s (%s) has an effect" % [b.id, dir + file])
+	_check(count > 100, "found the buffs (%d)" % count)

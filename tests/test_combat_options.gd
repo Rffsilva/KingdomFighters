@@ -28,6 +28,7 @@ func _duel(gap_px: int, with_target := true) -> CombatSim:
 	var sim := CombatSim.new(c, 3)
 	var p: FighterStats = HAMMER.duplicate()
 	p.team = 1
+	p.off_hand = null
 	sim.add_fighter(p, Vector2i.ZERO, 2)
 	if with_target:
 		var t: FighterStats = DUMMY.duplicate()
@@ -104,14 +105,7 @@ func _run() -> void:
 	seen = _started(manual_press, 3, 0, tap2)
 	_check(not seen.is_empty(), "a kind that is not automated still answers its button")
 
-	# Defend and the dash are never automated: a held guard stays a guard.
-	var guard := _duel(20)
-	var block := _in(AutoFlags.FULLY)
-	block.defense = true
-	block.defense_held = true
-	guard.step([block] as Array[SimInput])
-	_check(guard.fighters[0].action == null or guard.fighters[0].action.kind != ActionData.Kind.ATTACK,
-		"Fully: a pressed Defend is not replaced by an attack")
+	# The dash is never automated.
 	var dodge := _in(AutoFlags.FULLY)
 	dodge.dodge = true
 	var dash := _duel(300)

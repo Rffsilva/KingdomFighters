@@ -321,8 +321,6 @@ func _light_up(input: SimInput) -> void:
 	for action in DEMO_BUTTONS:
 		if input.get(action):
 			_lit[action] = PRESS_LIT
-	if input.defense_held:
-		_lit["defense"] = maxi(_lit.get("defense", 0), 2)
 	if input.move_dir != Facing.NONE:
 		_lit["move"] = 2
 	touch.demo_actions.clear()

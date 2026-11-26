@@ -58,7 +58,7 @@ SKILLS = [
          mana=25, stam=10,
          desc="A calm breath that refills your Stamina and lightens your step for a few seconds.",
          f=(10, 4, 16), no_hitbox=True,
-         self_buff=dict(id="lotus_breath", name="Lotus Breath", duration=360, move=110, refill_stamina=True),
+         self_buff=dict(id="lotus_breath", name="Lotus Breath", duration=360, move=110, refill_dodge=True),
          motion="breathe", look="ki"),
     # --- Specials, tier III ---
     dict(id="reapers_waltz", name="Reaper's Waltz", cat="special", type="ranged", req=dict(prec=50),

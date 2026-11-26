@@ -7,7 +7,7 @@
 > **New layout (decided and built 2026-11-03, skill rework step 1, [docs/design/skill-rework.md](skill-rework.md)):** A **interacts**, B **dodges**, LT **defends** and RT is the **Super**; the Soulslike preset is retired (only **Default** and **Custom**); the keyboard's Interact is Enter and P (E until 2026-11-06); touch shows an **Interact** button only while something is in reach. **The Ultimate button is gone** (step 2, 2026-11-03): Ultimates became 2-bar Supers on RT. Where an older line below says otherwise, this wins.
 
 ## The kit
-Eight buttons cover the game (see [combat-rework.md](combat-rework.md)): **Combo** attack, **Unique** attack, **Defend** (block or parry), **Dodge** (the dash), two **Specials**, the **Super** and **Interact**. There is no weapon swap button and no two-button input.
+Eight buttons cover the game (see [combat-rework.md](combat-rework.md)): **Combo** attack, **Unique** attack (a **Block** with a shield in hand, since 2026-11-26), **Dodge** (the dash), two **Specials**, the **Super** and **Interact**. There is no weapon swap button and no two-button input.
 
 ## Gamepad presets
 Chosen in Settings (or the training menu's Controls tab) and, in Versus, by each gamepad player on the character select (LB / RB):
@@ -21,15 +21,15 @@ The **Soulslike** preset was retired on 2026-11-03: a player who had it plays on
 | **A** | Interact (and confirm in menus) |
 | **B** | Dodge (the dash) |
 | **X** | Combo attack |
-| **Y** | Unique attack |
+| **Y** | Unique attack, or Block with a shield in hand |
 | **LB** / **RB** | Special 1 / Special 2 |
-| **LT** | Defend: block with an off hand, parry without |
+| **LT** | Empty for now (the third Skill comes in step 4b); its binding stays |
 | **RT** | Super |
 
 View resets (Training Room) and Start / Menu opens the menu.
 
 - **Interact** uses whatever is in reach: NPCs, doors, chests, the exit gate, the book, and leaving at a run's end. In a fight with nothing in reach it does nothing. Potions and coins are still taken by walking over them.
-- **The triggers count from a light press** (20% of their travel, `InputBindings.TRIGGER_THRESHOLD`, Proposed), so Defend's 5 frame Perfect parry window answers like a button. Sticks keep 50%.
+- **The triggers count from a light press** (20% of their travel, `InputBindings.TRIGGER_THRESHOLD`, Proposed), so Y's 5 frame Perfect Block window answers like a button (LT is empty for now). Sticks keep 50%.
 - **Survivor cards** are picked with Interact (or a tap). For 20 ticks after the cards open no press counts (`CARD_LOCKOUT_TICKS` in `survivors.gd`), so mashing in the fight never picks one.
 - **SG** is the Super gauge: dealing damage fills it twice as fast as taking damage.
 - **Arcade sticks are supported**: the D-pad only moves (like the stick).
@@ -40,7 +40,7 @@ View resets (Training Room) and Start / Menu opens the menu.
 |---|---|
 | Move | W A S D (they steer the menus too, like the arrows) |
 | Combo / Unique | J / K |
-| Defend (block / parry) | L |
+| Third Skill (later; nothing yet) | L |
 | Dodge | Space |
 | Specials | Q / E |
 | Super | I |

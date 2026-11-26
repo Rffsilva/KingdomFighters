@@ -20,7 +20,6 @@ description = "You hurl a spinning thigh bone down the line: heavy to catch."
 startup = 14
 active = 4
 recovery = 20
-stamina_cost = 12
 damage = 14
 hitstun = 34
 blockstun = 16

@@ -60,7 +60,7 @@ def load_specs(name):
 
 def settle(s):
     """Rules every pool Skill keeps whatever its spec says: a follow-up has its Skill's class, and a Special
-    without a hitbox costs Mana and Stamina and buffs its user (a short step of speed after a dash, a poise
+    without a hitbox costs Mana and buffs its user (a short step of speed after a dash, a poise
     step after a prayer)."""
     s = dict(s)
     n = s
@@ -135,20 +135,17 @@ def nearest(v, options):
 
 
 def snap_buff(b):
-    """Puts every effect on a buff tier (data/buff_tiers.tres): speeds +10 / 20 / 30%, cost cuts 20 / 35 / 50%,
+    """Puts every effect on a buff tier (data/buff_tiers.tres): speeds +10 / 20 / 30%,
     hit damage 2 / 3 / 4, refills 33 / 66 / 100%."""
     b = dict(b)
     for key in ("move", "speed"):
         if key in b:
             b[key] = 100 + nearest(b[key] - 100, [10, 20, 30])
-    if "cost" in b:
-        cut = b["cost"] if b["cost"] < 50 else 100 - b["cost"]
-        b["cost"] = 100 - nearest(cut, [20, 35, 50])
     if "bonus" in b:
         b["bonus"] = nearest(b["bonus"], [2, 3, 4])
     if "poise" in b:
         b["poise"] = nearest(b["poise"], [1, 2, 3])
-    for key in ("refill_stamina",):
+    for key in ("refill_dodge",):
         if b.get(key) is not True and b.get(key):
             b[key] = 33 * b[key] + (1 if b[key] == 3 else 0) if b[key] <= 3 else nearest(b[key], [33, 66, 100])
     return b
@@ -158,11 +155,11 @@ def write_buff(rel, b):
     b = snap_buff(b)
     w = Writer("BuffData", "res://scripts/sim/buff_data.gd")
     w.fields += [("id", '&"%s"' % b["id"]), ("display_name", quote(b["name"])), ("duration", b.get("duration", 480))]
-    for key, field in [("poise", "poise_bonus"), ("cost", "cost_percent"), ("move", "move_speed_percent"),
+    for key, field in [("poise", "poise_bonus"), ("move", "move_speed_percent"),
                        ("speed", "action_speed_percent"), ("bonus", "hit_bonus_damage")]:
         if key in b:
             w.fields.append((field, b[key]))
-    for key, field in [("refill_stamina", "refill_stamina_percent")]:
+    for key, field in [("refill_dodge", "refill_dodge_percent")]:
         if b.get(key):
             # True refills the whole bar; a number is a BuffTiers refill step.
             w.fields.append((field, 100 if b[key] is True else b[key]))
@@ -231,7 +228,6 @@ def stage(arche, cat, s, sid, folder, first, looks, motions):
     if typ:
         f.append(("required_class", typ))
     f += [("kind", 0), ("startup", sf), ("active", af), ("recovery", rf)]
-    f.append(("stamina_cost", s.get("stam", 0) if not gauge else 0))
     attack = typ in (1, 4)
     if attack:
         f.append(("damage_percent", s.get("dmg", 0)))
@@ -336,7 +332,7 @@ def stage(arche, cat, s, sid, folder, first, looks, motions):
 
 
 def finish_special_costs(spec, path):
-    """Mana from the budget (hitting Specials), Stamina 10 to 20 by budget."""
+    """Cooldown from the budget (hitting Specials)."""
     action = skill_chart.parse(path)
     sc, _ = skill_chart.score(action, True)
     budget = sum(sc.values())
@@ -344,9 +340,6 @@ def finish_special_costs(spec, path):
     if "mana" not in spec:
         mana = min(40, max(20, int(round((10 + 0.75 * budget) / 5.0)) * 5))
         text = re.sub(r"^cooldown_ticks = \d+$", "cooldown_ticks = %d" % cooldown_ticks_for_mana(mana), text, flags=re.M)
-    if "stam" not in spec:
-        stam = min(20, max(10, 6 + budget // 4))
-        text = re.sub(r"^stamina_cost = \d+$", "stamina_cost = %d" % stam, text, count=1, flags=re.M)
     write(path[6:], text)
     skill_chart._cache.clear()
 

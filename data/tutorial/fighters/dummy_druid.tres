@@ -9,7 +9,6 @@
 script = ExtResource("1_script")
 display_name = "Druid Dummy"
 max_health = 200
-max_stamina = 100
 move_speed = 0
 body_radius = 26
 weapon = ExtResource("2_weapon")

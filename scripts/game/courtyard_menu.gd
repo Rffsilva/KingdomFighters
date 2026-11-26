@@ -268,8 +268,8 @@ func _build_pen(page: Control) -> void:
 		func(): return PenOptions.DROP_NAMES[pen.drops])
 	_pen_row(box, "Level", func(step): pen.level = clampi(pen.level + step, 1, StatRules.new().max_level),
 		func(): return "Level %d" % pen.level)
-	_pen_row(box, "Stamina", func(_step): pen.infinite_stamina = not pen.infinite_stamina,
-		func(): return "Infinite" if pen.infinite_stamina else "Normal")
+	_pen_row(box, "Dodges", func(_step): pen.infinite_dodges = not pen.infinite_dodges,
+		func(): return "Infinite" if pen.infinite_dodges else "Normal")
 	_pen_row(box, "Specials", func(_step): pen.infinite_specials = not pen.infinite_specials,
 		func(): return "Infinite" if pen.infinite_specials else "Normal")
 	_pen_row(box, "Super gauge", func(step): pen.super_mode = PenOptions.cycle(pen.super_mode, step, PenOptions.SUPER_MODE_NAMES.size()),

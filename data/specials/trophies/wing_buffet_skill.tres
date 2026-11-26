@@ -19,7 +19,6 @@ description = "You spread your wings and beat them down: a wide ring knocks ever
 startup = 17
 active = 8
 recovery = 20
-stamina_cost = 12
 damage = 14
 hitstun = 38
 blockstun = 16

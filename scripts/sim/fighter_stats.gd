@@ -9,7 +9,6 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 
 @export var display_name: String
 @export var max_health := 100
-@export var max_stamina := 100
 ## Whether Health regenerates: 1% of max Health a second (StatRules), nothing
 ## else adds to it. Players and the tutorial's students do, soldiers and dummies don't.
 @export var health_regen := false
@@ -29,11 +28,11 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var race_fighter: StringName = &""
 
 @export_group("Stats")
-## 1 to 30 (StatRules.max_level). Each level past 1 adds Health, Stamina and carry capacity
+## 1 to 30 (StatRules.max_level). Each level past 1 adds Health and carry capacity
 ## (see StatRules) and stat points to spend.
 @export var level := 1
-## Levels a Deep monster has past StatRules.max_level (docs/design/the-deep.md): they count as levels for Health,
-## Stamina and a monster's damage. 0 for everyone else (a player's level stops at the top).
+## Levels a Deep monster has past StatRules.max_level (docs/design/the-deep.md): they count as levels for Health
+## and a monster's damage. 0 for everyone else (a player's level stops at the top).
 @export var deep_levels := 0
 ## The Deep's curses on a monster (docs/design/the-deep.md): its damage and Health in percent on top of its race's
 ## and unit's, and whether it drops no potions.
@@ -126,8 +125,8 @@ const SUPER_SLOTS := 1
 ## A defeat leaves a tombstone that the fighter's team can break to bring them
 ## back (co-op dungeons, SimConfig.tombstone_hits).
 @export var tombstone := false
-## Training options: Stamina always full, Specials always ready.
-@export var infinite_stamina := false
+## Training options: dodge charges always full, Specials always ready.
+@export var infinite_dodges := false
 @export var infinite_specials := false
 @export var infinite_super := false
 ## When above 0, the fighter is a training dummy that presses light attack
@@ -214,8 +213,8 @@ func recharge_percent() -> int:
 	return _stacked(&"recharge_percent", &"")
 
 
-func stamina_percent() -> int:
-	return _stacked(&"stamina_percent", &"")
+func dodge_percent() -> int:
+	return _stacked(&"dodge_percent", &"")
 
 
 func spirit_percent() -> int:
@@ -357,6 +356,12 @@ func blocking_off_hand() -> WeaponData:
 	if off_hand and off_hand.is_off_hand() and not (weapon and weapon.two_handed):
 		return off_hand
 	return null
+
+
+## The shield that blocks, or null: Y is Block only with one in hand.
+func shield_off_hand() -> WeaponData:
+	var off := blocking_off_hand()
+	return off if off != null and off.off_hand_kind == WeaponData.OffHand.SHIELD else null
 
 
 ## The weapons in hand: the main hand first, then the off hand (none next to

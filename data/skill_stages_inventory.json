@@ -148,7 +148,7 @@
 		{
 			"archetype": "barbarian",
 			"bars": 3,
-			"description": "You grow into a frost giant's fury: your Combo swings a greatmaul's chain and your Unique is Worldbreaker Swing, for Stamina.",
+			"description": "You grow into a frost giant's fury: your Combo swings a greatmaul's chain and your Unique is Worldbreaker Swing.",
 			"drawn": "area (shockwave)",
 			"element": "blunt",
 			"follow_ups": [],
@@ -211,7 +211,7 @@
 		{
 			"archetype": "barbarian",
 			"bars": 2,
-			"description": "Charges forward and grabs the first enemy it reaches for a brutal, bleeding hit, then Enrages you: refilled Stamina and Mana, extra poise and much cheaper costs for a long while.",
+			"description": "Charges forward and grabs the first enemy it reaches for a brutal, bleeding hit, then Enrages you: refilled dodge charges, extra poise for a long while.",
 			"drawn": "strike shape (rush)",
 			"element": "blunt",
 			"follow_ups": [],
@@ -273,7 +273,7 @@
 		{
 			"archetype": "barbarian",
 			"bars": 2,
-			"description": "Slams the ground in a huge area, dragging foes in for massive damage and bleeding, then grants Titan: refilled Stamina, much more poise, cheaper costs and faster movement.",
+			"description": "Slams the ground in a huge area, dragging foes in for massive damage and bleeding, then grants Titan: refilled dodge charges, much more poise and faster movement.",
 			"drawn": "area (quake)",
 			"element": "blunt",
 			"follow_ups": [],
@@ -2376,7 +2376,7 @@
 		{
 			"archetype": "gladiator",
 			"bars": 3,
-			"description": "The crowd roars your name: your Combo swings an axe's chain and your Unique spins a Bloodsand Maelstrom, for Stamina.",
+			"description": "The crowd roars your name: your Combo swings an axe's chain and your Unique spins a Bloodsand Maelstrom.",
 			"drawn": "area (shockwave)",
 			"element": "slash",
 			"follow_ups": [],
@@ -2435,7 +2435,7 @@
 		{
 			"archetype": "gladiator",
 			"bars": 2,
-			"description": "Hurls a multi-hit projectile that staggers the target; landing it grants Crowd's Favor: refilled Stamina, extra poise, cheaper costs and faster movement and attacks.",
+			"description": "Hurls a multi-hit projectile that staggers the target; landing it grants Crowd's Favor: refilled dodge charges, extra poise and faster movement and attacks.",
 			"drawn": "projectile (spear)",
 			"element": "pierce",
 			"follow_ups": [],
@@ -2884,7 +2884,7 @@
 		{
 			"archetype": "wizard",
 			"bars": 2,
-			"description": "Erupts in an arcane blast around you that blows foes away and roots them, then grants Archmage: refilled Mana, cheaper Skills and faster casting for a long while.",
+			"description": "Erupts in an arcane blast around you that blows foes away and roots them, then grants Archmage: refilled Mana and faster casting for a long while.",
 			"drawn": "area (sky_bolts)",
 			"element": "arcane",
 			"follow_ups": [],
@@ -2904,7 +2904,7 @@
 		{
 			"archetype": "wizard",
 			"bars": 3,
-			"description": "You rise as an archon of pure arcana: your Combo casts a staff's chain and your Unique fires Prism Lance, for Stamina.",
+			"description": "You rise as an archon of pure arcana: your Combo casts a staff's chain and your Unique fires Prism Lance.",
 			"drawn": "area (shockwave)",
 			"element": "arcane",
 			"follow_ups": [],
@@ -4962,7 +4962,7 @@
 		{
 			"archetype": "scholar",
 			"bars": 3,
-			"description": "You become the book: your Combo reads a scroll's chain and your Unique opens a Cathedral Beam, for Stamina.",
+			"description": "You become the book: your Combo reads a scroll's chain and your Unique opens a Cathedral Beam.",
 			"drawn": "area (shockwave)",
 			"element": "holy",
 			"follow_ups": [],
@@ -5024,7 +5024,7 @@
 		{
 			"archetype": "scholar",
 			"bars": 2,
-			"description": "Opens a forbidden seal at range that erupts several times and burns foes; landing it grants Enlightened: refilled Mana, cheaper Skills, faster actions and bonus hit damage.",
+			"description": "Opens a forbidden seal at range that erupts several times and burns foes; landing it grants Enlightened: refilled Mana, faster actions and bonus hit damage.",
 			"drawn": "projectile (rune)",
 			"element": "holy",
 			"follow_ups": [],
@@ -5044,7 +5044,7 @@
 		{
 			"archetype": "scholar",
 			"bars": 2,
-			"description": "Rewinds you a step back with a time blast that heals you a lot, hurls foes away and binds them, then speeds up your movement and actions and refills Stamina and Mana.",
+			"description": "Rewinds you a step back with a time blast that heals you a lot, hurls foes away and binds them, then speeds up your movement and actions and refills your dodge charges and Mana.",
 			"drawn": "area (clock)",
 			"element": "arcane",
 			"follow_ups": [],
@@ -5350,7 +5350,7 @@
 		{
 			"archetype": "scholar",
 			"bars": 0,
-			"description": "Opens the grimoire's last chapter: faster casts, cheaper Skills and a little more on every hit for a while.",
+			"description": "Opens the grimoire's last chapter: faster casts and a little more on every hit for a while.",
 			"drawn": "cast only",
 			"element": "arcane",
 			"follow_ups": [],
@@ -5497,7 +5497,7 @@
 		{
 			"archetype": "ranger",
 			"bars": 2,
-			"description": "Fires a lightning-fast arrow that blasts the target away and makes them bleed, then grants Deadeye: faster attacks and movement, cheaper costs and bonus hit damage.",
+			"description": "Fires a lightning-fast arrow that blasts the target away and makes them bleed, then grants Deadeye: faster attacks and movement and bonus hit damage.",
 			"drawn": "projectile (arrow)",
 			"element": "pierce",
 			"follow_ups": [],
@@ -5725,7 +5725,7 @@
 		{
 			"archetype": "ranger",
 			"bars": 3,
-			"description": "The hunt takes you: your Combo is a flurry of knives and your Unique throws Chakram Storm, for Stamina.",
+			"description": "The hunt takes you: your Combo is a flurry of knives and your Unique throws Chakram Storm.",
 			"drawn": "area (shockwave)",
 			"element": "slash",
 			"follow_ups": [],
@@ -7843,7 +7843,7 @@
 		{
 			"archetype": "assassin",
 			"bars": 2,
-			"description": "Vanishes into a very long dash that strikes the first enemy reached for huge damage and poisons them; landing it grants Wraith Veil: faster movement and attacks, cheaper costs.",
+			"description": "Vanishes into a very long dash that strikes the first enemy reached for huge damage and poisons them; landing it grants Wraith Veil: faster movement and attacks.",
 			"drawn": "strike shape (rush)",
 			"element": "arcane",
 			"follow_ups": [],
@@ -7863,7 +7863,7 @@
 		{
 			"archetype": "assassin",
 			"bars": 3,
-			"description": "You melt into shadow: your Combo cuts with a kris's chain and your Unique blooms a Death Lotus, for Stamina.",
+			"description": "You melt into shadow: your Combo cuts with a kris's chain and your Unique blooms a Death Lotus.",
 			"drawn": "area (shockwave)",
 			"element": "slash",
 			"follow_ups": [],
@@ -8275,7 +8275,7 @@
 		{
 			"archetype": "cleric",
 			"bars": 3,
-			"description": "You become an avatar of light: your Combo strikes with a sceptre's chain and your Unique calls a Column of Judgment, for Stamina.",
+			"description": "You become an avatar of light: your Combo strikes with a sceptre's chain and your Unique calls a Column of Judgment.",
 			"drawn": "area (shockwave)",
 			"element": "holy",
 			"follow_ups": [],
@@ -8296,7 +8296,7 @@
 		{
 			"archetype": "cleric",
 			"bars": 2,
-			"description": "Bursts with divine light around you that heals you, blasts foes away and burns them, then grants Divine Grace: refilled Stamina and Mana, extra poise and cheaper costs.",
+			"description": "Bursts with divine light around you that heals you, blasts foes away and burns them, then grants Divine Grace: refilled dodge charges, extra poise.",
 			"drawn": "area (holy_light)",
 			"element": "holy",
 			"follow_ups": [],
@@ -8723,7 +8723,7 @@
 		{
 			"archetype": "cleric",
 			"bars": 1,
-			"description": "Sings a hymn that refills your Stamina and, for several seconds, grants extra poise and cheaper Skills.",
+			"description": "Sings a hymn that refills your dodge charges and, for several seconds, grants extra poise.",
 			"drawn": "cast only",
 			"element": "holy",
 			"follow_ups": [],
@@ -9214,7 +9214,7 @@
 		{
 			"archetype": "cleric",
 			"bars": 0,
-			"description": "Your armor glows: a heal, then steadier footing and cheaper costs for a while.",
+			"description": "Your armor glows: a heal, then steadier footing for a while.",
 			"drawn": "cast only",
 			"element": "holy",
 			"follow_ups": [],
@@ -9921,7 +9921,7 @@
 		{
 			"archetype": "cleric",
 			"bars": 0,
-			"description": "Heals you and wraps you in a calm aura that refills your Stamina and steadies you.",
+			"description": "Heals you and wraps you in a calm aura that refills your dodge charges and steadies you.",
 			"drawn": "cast only",
 			"element": "holy",
 			"follow_ups": [],
@@ -10345,7 +10345,7 @@
 		{
 			"archetype": "crusader",
 			"bars": 2,
-			"description": "Charges far forward and smites the first enemy hit, setting them burning, then grants Crusade: refilled Stamina, extra poise, cheaper costs and bonus hit damage.",
+			"description": "Charges far forward and smites the first enemy hit, setting them burning, then grants Crusade: refilled dodge charges, extra poise and bonus hit damage.",
 			"drawn": "strike shape (rush)",
 			"element": "fire",
 			"follow_ups": [],
@@ -10385,7 +10385,7 @@
 		{
 			"archetype": "crusader",
 			"bars": 3,
-			"description": "The sun crowns you: your Combo swings a censer flail's chain and your Unique brings down the Hammer of Faith, for Stamina.",
+			"description": "The sun crowns you: your Combo swings a censer flail's chain and your Unique brings down the Hammer of Faith.",
 			"drawn": "area (shockwave)",
 			"element": "blunt",
 			"follow_ups": [],
@@ -10841,7 +10841,7 @@
 		{
 			"archetype": "druid",
 			"bars": 3,
-			"description": "The wild wakes in you: your Combo is a cudgel's chain and your Unique is Heartwood Slam, for Stamina.",
+			"description": "The wild wakes in you: your Combo is a cudgel's chain and your Unique is Heartwood Slam.",
 			"drawn": "area (shockwave)",
 			"element": "nature",
 			"follow_ups": [],
@@ -10943,7 +10943,7 @@
 		{
 			"archetype": "druid",
 			"bars": 2,
-			"description": "Unleashes nature's wrath over a very wide area for a long time, pulling foes in and poisoning them; landing it grants Wild Heart: refilled resources, poise and cheaper costs.",
+			"description": "Unleashes nature's wrath over a very wide area for a long time, pulling foes in and poisoning them; landing it grants Wild Heart: refilled resources, poise.",
 			"drawn": "area (thorns)",
 			"element": "nature",
 			"follow_ups": [],
@@ -11373,7 +11373,7 @@
 		{
 			"archetype": "monk",
 			"bars": 2,
-			"description": "Dashes far forward into a rapid flurry of blows that sets the target burning; landing it grants Nirvana, extra poise and cheaper costs for a few seconds.",
+			"description": "Dashes far forward into a rapid flurry of blows that sets the target burning; landing it grants Nirvana, extra poise for a few seconds.",
 			"drawn": "strike shape (rush)",
 			"element": "lightning",
 			"follow_ups": [],
@@ -11416,7 +11416,7 @@
 		{
 			"archetype": "monk",
 			"bars": 3,
-			"description": "Your body becomes the prayer: your Combo is a flurry of fists and your Unique turns the Sunrise Wheel, for Stamina.",
+			"description": "Your body becomes the prayer: your Combo is a flurry of fists and your Unique turns the Sunrise Wheel.",
 			"drawn": "area (shockwave)",
 			"element": "fire",
 			"follow_ups": [],
@@ -11616,7 +11616,7 @@
 		{
 			"archetype": "monk",
 			"bars": 1,
-			"description": "Calls a thunderbolt down at a distance that hits hard and staggers the target, slowing them; landing it briefly adds poise and cheaper Skills.",
+			"description": "Calls a thunderbolt down at a distance that hits hard and staggers the target, slowing them; landing it briefly adds poise.",
 			"drawn": "projectile (lightning)",
 			"element": "lightning",
 			"follow_ups": [],
@@ -11676,7 +11676,7 @@
 		{
 			"archetype": "monk",
 			"bars": 1,
-			"description": "Fires a beam of sunlight from your palm that hits several times and roots the target; landing it adds poise and cheaper Skills for a while.",
+			"description": "Fires a beam of sunlight from your palm that hits several times and roots the target; landing it adds poise for a while.",
 			"drawn": "projectile (beam)",
 			"element": "holy",
 			"follow_ups": [],
@@ -11801,7 +11801,7 @@
 		{
 			"archetype": "monk",
 			"bars": 0,
-			"description": "A calm breath that refills your Stamina and lightens your step for a few seconds.",
+			"description": "A calm breath that refills your dodge charges and lightens your step for a few seconds.",
 			"drawn": "cast only",
 			"element": "ki",
 			"follow_ups": [],
@@ -11887,7 +11887,7 @@
 		{
 			"archetype": "monk",
 			"bars": 0,
-			"description": "Spins the scythe around you, hitting nearby foes repeatedly and staggering them; contact grants brief extra poise and cheaper Skills.",
+			"description": "Spins the scythe around you, hitting nearby foes repeatedly and staggering them; contact grants brief extra poise.",
 			"drawn": "area (spin)",
 			"element": "slash",
 			"follow_ups": [],
@@ -11907,7 +11907,7 @@
 		{
 			"archetype": "monk",
 			"bars": 0,
-			"description": "An invulnerable backstep on the wind, followed by several seconds of extra poise and cheaper Skills.",
+			"description": "An invulnerable backstep on the wind, followed by several seconds of extra poise.",
 			"drawn": "strike shape (rush)",
 			"element": "slash",
 			"follow_ups": [],
@@ -11985,7 +11985,7 @@
 		{
 			"archetype": "neutral",
 			"bars": 2,
-			"description": "Releases your inner energy in a burst that blasts enemies around you away, staggered; if it touches one, you awaken: refilled Stamina and Mana, faster attacks and movement, more poise and cheaper costs for a long while.",
+			"description": "Releases your inner energy in a burst that blasts enemies around you away, staggered; if it touches one, you awaken: refilled dodge charges, faster attacks and movement, more poise for a long while.",
 			"drawn": "area (chi)",
 			"element": "ki",
 			"follow_ups": [],
@@ -12560,7 +12560,7 @@
 		{
 			"archetype": "neutral",
 			"bars": 0,
-			"description": "Takes a deep breath that refills your Stamina, letting out a burst of ki that pushes close enemies away.",
+			"description": "Takes a deep breath that refills your dodge charges, letting out a burst of ki that pushes close enemies away.",
 			"drawn": "area (chi)",
 			"element": "ki",
 			"follow_ups": [],

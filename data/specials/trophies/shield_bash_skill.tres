@@ -19,7 +19,6 @@ description = "You slam your shield into whoever is in front of you: it staggers
 startup = 10
 active = 6
 recovery = 23
-stamina_cost = 12
 damage = 18
 hitstun = 42
 blockstun = 16

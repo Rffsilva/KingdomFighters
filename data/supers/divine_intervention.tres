@@ -8,13 +8,12 @@
 script = ExtResource("1_script")
 id = &"divine_intervention"
 display_name = "Divine Intervention"
-description = "Bursts with divine light around you that heals you, blasts foes away and burns them, then grants Divine Grace: refilled Stamina, extra poise and cheaper costs."
+description = "Bursts with divine light around you that heals you, blasts foes away and burns them, then grants Divine Grace: refilled dodge charges, extra poise."
 required_class = 3
 kind = 0
 startup = 11
 active = 8
 recovery = 31
-stamina_cost = 0
 damage = 10
 hitstun = 43
 blockstun = 16

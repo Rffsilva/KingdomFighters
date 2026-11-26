@@ -19,7 +19,6 @@ description = "You draw a deep breath, then burn a long cone in front of you: it
 startup = 18
 active = 20
 recovery = 24
-stamina_cost = 12
 damage = 17
 hitstun = 40
 blockstun = 18

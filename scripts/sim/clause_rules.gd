@@ -44,7 +44,7 @@ static func broken(f: FighterState, rule: StringName, was_dodging := false, move
 			return f.status == FighterState.Status.ACTION and f.action != null and f.action.kind == ActionData.Kind.ATTACK
 		DEFEND:
 			return f.status == FighterState.Status.ACTION and f.action != null \
-				and (f.action.kind == ActionData.Kind.PARRY or f.action.kind == ActionData.Kind.BLOCK)
+				and (f.action.kind == ActionData.Kind.BLOCK)
 		STILL:
 			return moved
 	return false

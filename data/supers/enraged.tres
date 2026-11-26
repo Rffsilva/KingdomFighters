@@ -8,5 +8,4 @@ id = &"enraged"
 display_name = "Enraged"
 duration = 600
 poise_bonus = 1
-cost_percent = 50
-refill_stamina_percent = 100
+refill_dodge_percent = 100

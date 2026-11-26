@@ -38,7 +38,6 @@ func _run() -> void:
 		test_one_level_alone,
 		test_feedback_note,
 		test_cards_name_real_buttons,
-		test_parry_counter_window,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -91,8 +90,8 @@ func test_idle_player_completes_nothing() -> void:
 	for l in COURSE.lessons:
 		var runner := TutorialRunner.new(l)
 		var s := l.steps[0]
-		# Stamina starts full, so "let it refill" alone would pass.
-		if s.goal == LessonStep.Goal.STAMINA_FULL or s.goal == LessonStep.Goal.HURT:
+		# The dodge charges start full, so "let them refill" alone would pass.
+		if s.goal == LessonStep.Goal.DODGE_FULL or s.goal == LessonStep.Goal.HURT:
 			continue
 		var done := false
 		for t in 600:
@@ -157,8 +156,7 @@ func test_a_light_combo_on_a_champion_is_not_a_combo() -> void:
 func test_demo_tracks_parse() -> void:
 	var track := TutorialRunner.parse_track(PackedStringArray(["5 light", "10-12 NE block", "12 sp2"]))
 	_check(track[5].normal, "light pressed on 5")
-	_check(track[10].defense and track[10].defense_held, "block pressed on 10")
-	_check(not track[11].defense and track[11].defense_held, "block held on 11")
+	_check(track[10].unique, "block is the Unique button, pressed on 10")
 	_check(track[12].move_dir == 7, "NE held on 12")
 	_check(track[12].special_2, "sp2 pressed on 12")
 	_check(TutorialRunner.track_length(track) == 12, "track length")
@@ -278,7 +276,7 @@ func _trace(file: String, index: int) -> void:
 			var a := f.action.id if f.status == FighterState.Status.ACTION else &""
 			line += "  | %s %s t%d pos%s hp%d st%d cd%d sg%d combo%d" % [
 				FighterState.Status.keys()[f.status], a, f.action_tick, f.pos / CombatSim.UNITS_PER_PX,
-				f.health(), f.stamina(), f.special_cd.size(), f.super_milli / 1000, f.combo_hits]
+				f.health(), f.special_cd.size(), f.super_milli / 1000, f.combo_hits]
 			if f.status_effect:
 				line += " [%s]" % f.status_effect.id
 		for e in runner.sim.events:
@@ -289,24 +287,3 @@ func _trace(file: String, index: int) -> void:
 			return
 	print("NOT DONE (progress %d/%d)" % [runner.progress, runner.needed()])
 
-
-## The parry counter step counts a Combo pressed anywhere in the counter
-## window after the parry, and not one pressed after it closed.
-func test_parry_counter_window() -> void:
-	var l := _lesson("10_dodge_parry.tres")
-	if l == null:
-		return
-	for delay in [8, 14, 18, 40]:
-		var runner := TutorialRunner.new(l, 3)
-		var done := false
-		for t in 400:
-			var input := SimInput.new()
-			if t == 114:
-				input.defense = true
-				input.defense_held = true
-			if t == 114 + delay:
-				input.normal = true
-			if runner.step(input):
-				done = true
-				break
-		_check(done == (delay < 30), "parry counter %d ticks after the parry press (the window is the freeze + 12 frames): done=%s" % [delay, done])

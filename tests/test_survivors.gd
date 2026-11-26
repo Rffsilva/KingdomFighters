@@ -28,7 +28,6 @@ func _check(ok: bool, what: String) -> void:
 
 func _sim(run_config: SurvivorConfig, stats: FighterStats, seed_value := 5) -> CombatSim:
 	var config: SimConfig = CONFIG.duplicate()
-	config.free_attack_stamina = true
 	config.arena_half_width = run_config.field_half_px
 	config.arena_half_height = run_config.field_half_px
 	var sim := CombatSim.new(config, seed_value)

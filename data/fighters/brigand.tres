@@ -17,7 +17,6 @@
 script = ExtResource("1_script")
 display_name = "Brigand"
 max_health = 120
-max_stamina = 100
 health_regen = false
 move_speed = 207
 body_radius = 25

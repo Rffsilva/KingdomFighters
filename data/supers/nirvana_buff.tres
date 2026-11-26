@@ -8,4 +8,3 @@ id = &"nirvana"
 display_name = "Nirvana"
 duration = 300
 poise_bonus = 1
-cost_percent = 80

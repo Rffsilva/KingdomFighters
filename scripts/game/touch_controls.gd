@@ -4,7 +4,7 @@ extends Node2D
 ## thumb lands) and the gamepad's buttons on the right, placed like on the
 ## pad: the face buttons in a diamond (Y Unique, X Combo, B Dodge, A
 ## Interact) with the shoulders (LB, RB: the Specials) and triggers (LT
-## Defend, RT Super) above. Each button shows its pad name and
+## empty for now, RT Super) above. Each button shows its pad name and
 ## what it does with the loadout in hand. Interact shows only while something
 ## is in reach (`interact_name`), so a fight keeps the other buttons.
 ##
@@ -44,7 +44,7 @@ const BUTTONS := [
 const GAUGE_MOVES := ["super"]
 ## Fixed names; the Skills are named from the loadout.
 const NAMES := {
-	"normal": "Combo", "unique": "Unique",
+	"normal": "Combo",
 	"dodge": "Dodge", "reset": "Reset", "menu": "Menu",
 	"order_push": "Push", "order_hold": "Hold", "order_fall_back": "Fall back",
 }
@@ -229,10 +229,13 @@ func button_at(pos: Vector2) -> int:
 	return best
 
 
-## Whether button `b` is on screen (Interact only while something is in reach).
+## Whether button `b` is on screen (Interact only while something is in reach; LT has no move yet, so its button
+## stays off until the third Skill, and keeps its slot).
 func shown(b: int) -> bool:
 	if BUTTONS[b].has("order"):
 		return battle_orders
+	if BUTTONS[b].action == "defense":
+		return false
 	return BUTTONS[b].action != "interact" or interact_name != ""
 
 
@@ -301,8 +304,8 @@ func _to_view(screen_pos: Vector2) -> Vector2:
 
 
 ## What a button does with the player's loadout: the Skill's name for the
-## Specials and the Super (empty when the slot is), Parry or Block for
-## the defense. Second value: whether it can be used now (a Skill needs a
+## Specials and the Super (empty when the slot is), Block for the Unique
+## button while a shield is in hand. Second value: whether it can be used now (a Skill needs a
 ## weapon of its class in hand).
 func button_name(action: String) -> Array:
 	if name_overrides.has(action):
@@ -316,8 +319,8 @@ func button_name(action: String) -> Array:
 		return ["", true]
 	var skill: ActionData = null
 	match action:
-		"defense":
-			return ["Block" if sim.weapon_of(f).defense.kind == ActionData.Kind.BLOCK else "Parry", true]
+		"unique":
+			return ["Block" if sim.weapon_of(f).defense != null else "Unique", true]
 		"special_1", "special_2":
 			var k := 0 if action == "special_1" else 1
 			var specials := f.specials()

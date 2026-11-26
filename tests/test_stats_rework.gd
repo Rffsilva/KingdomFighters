@@ -10,14 +10,8 @@ var _failures: Array[String] = []
 func _init() -> void:
 	var r := StatRules.new()
 	var s := FighterStats.new()
-	s.strength = 40
-	var plain := FighterStats.new()
-	var stamina := r.max_stamina(plain)
-	s.strength = 60
-	_check(r.max_stamina(s) == stamina, "Strength gives no Stamina")
 	s.strength = 0
 	s.dexterity = 40
-	_check(r.max_stamina(s) == stamina + 40 * r.stamina_per_point, "Dexterity gives Stamina")
 	_check(r.school_permille(s, &"strength") == 1000, "Precision does not grow Melee damage")
 
 	# Characters from before the rework are dropped; new ones are saved current.

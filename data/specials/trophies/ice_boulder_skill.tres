@@ -28,7 +28,6 @@ description = "You heave a block of ice: it shatters, and whoever it touches is 
 startup = 16
 active = 4
 recovery = 21
-stamina_cost = 12
 damage = 15
 hitstun = 36
 blockstun = 16

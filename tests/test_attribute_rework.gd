@@ -96,7 +96,7 @@ func _idle(sim: CombatSim, ticks: int) -> Array[Dictionary]:
 func _test_table() -> void:
 	_check(TABLE.slots_by_rarity == [0, 1, 2, 1], "Normal 0, Uncommon 1, Rare 2, Unique 1 attributes")
 	for g in TABLE.gems:
-		if g.face == AttributeData.Face.ARMOR:
+		if g.face == AttributeData.Face.ARMOR and g.retired_into == &"":
 			_check(g.description.begins_with("Add") or g.description.begins_with("Reduce")
 				or g.description.begins_with("Increase"), "%s: armor gems Add, Reduce or Increase" % g.id)
 
@@ -232,13 +232,6 @@ func _test_hit_gems() -> void:
 
 
 func _test_cost_gems() -> void:
-	# Nimble: a flat cut to the Stamina a dash costs.
-	var plain := _sim(HAMMER)
-	var nimble := _sim(HAMMER, null, [_gemmed(CHESTPLATE, [[&"nimble", 2]])])
-	var dash: ActionData = plain.fighters[0].stats.usable_dodge()
-	var base: int = plain.stamina_cost_milli(plain.fighters[0], dash)
-	var cut: int = nimble.stamina_cost_milli(nimble.fighters[0], dash)
-	_check(base > 0 and cut == maxi(0, base - 4000), "a large Nimble reduces a dash by 4 Stamina (%d -> %d)" % [base, cut])
 	# Quickcast: a Special plays faster.
 	var slow := _sim(WAND)
 	var fast := _sim(_gemmed(WAND, [[&"quickcast", 2], [&"quickcast", 2], [&"quickcast", 2]]))
@@ -260,11 +253,10 @@ func _test_cost_gems() -> void:
 
 func _test_body_gems() -> void:
 	var base := _sim(HAMMER)
-	var worn := _sim(HAMMER, null, [_gemmed(CHESTPLATE, [[&"stamina_reservoir", 2], [&"recall", 2]]),
+	var worn := _sim(HAMMER, null, [_gemmed(CHESTPLATE, [[&"recall", 2]]),
 		_gemmed(HELM, [[&"stoic", 2], [&"regrowth", 2], [&"vitality", 0]])])
 	var f := worn.fighters[0]
 	var b := base.fighters[0]
-	_check(f.max_stamina() >= b.max_stamina() + 40, "Stamina Reservoir adds max Stamina")
 	var plain_cd := base.cooldown_ticks_of(b, FIREBALL)
 	_check(worn.cooldown_ticks_of(f, FIREBALL) == plain_cd * 92 / 100, "Recall (8%) shortens a Special's cooldown")
 	_check(GearAttributes.TABLE.canonical(GearAttributes.TABLE.code(_kind(&"ward"), 2)) == GearAttributes.TABLE.code(_kind(&"bulwark"), 2),
@@ -282,15 +274,6 @@ func _test_body_gems() -> void:
 
 
 func _test_block_and_status_time() -> void:
-	# Bastion in the off hand cuts what a blocked hit costs.
-	var plain := _sim(HAMMER, SHIELD)
-	var bastion := _sim(HAMMER, _gemmed(SHIELD, [[&"bastion", 2]]))
-	for s in [plain, bastion]:
-		s.fighters[0].stamina_milli = 100000
-		s._pay_block_hit(s.fighters[0], 50000)
-	var lost_plain: int = 100000 - plain.fighters[0].stamina_milli
-	var lost_gem: int = 100000 - bastion.fighters[0].stamina_milli
-	_check(lost_plain > 0 and lost_gem == lost_plain * 80 / 100, "a large Bastion cuts what a block costs by 20%% (%d -> %d)" % [lost_plain, lost_gem])
 	# Steadfast shortens a status on the wearer.
 	var burning: BuffData = preload("res://data/statuses/burning.tres")
 	var steadfast := _sim(HAMMER, null, [_gemmed(CHESTPLATE, [[&"steadfast", 2]])])

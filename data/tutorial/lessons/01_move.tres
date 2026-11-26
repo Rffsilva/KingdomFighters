@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "Your bars are at the top left: red is Health, green is Stamina and blue is Mana. We'll explain them as we go. You walk in 8 directions (up, down, left, right and the 4 diagonals) to stay out of the opponent's way. Esc, or Start on a gamepad, opens the menu."
+intro = "Your bars are at the top left: red is Health and the two pips under it are your dodge charges. We'll explain them as we go. You walk in 8 directions (up, down, left, right and the 4 diagonals) to stay out of the opponent's way. Esc, or Start on a gamepad, opens the menu."
 instruction = "Walk onto the glowing marker with {move}. A new one appears each time: reach all 3."
 goal = 0
 markers = Array[Vector2i]([Vector2i(30, -150), Vector2i(30, 150), Vector2i(-200, 150)])

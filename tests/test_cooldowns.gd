@@ -53,7 +53,7 @@ func _sim(gap := 400, intelligence := 0) -> CombatSim:
 	p.weapon = _fists_both()
 	p.off_hand = null
 	p.intelligence = intelligence
-	p.infinite_stamina = true
+	p.infinite_dodges = true
 	var d: FighterStats = DUMMY.duplicate()
 	d.ai_attack_interval = 0
 	var sim := CombatSim.new(CONFIG, 1)
@@ -161,7 +161,7 @@ func _test_replaced_in_startup_gives_back() -> void:
 	p.specials = [GROUND_SLAM, FIREBALL] as Array[ActionData]
 	p.weapon = _fists_both()
 	p.off_hand = null
-	p.infinite_stamina = true
+	p.infinite_dodges = true
 	var super_move: ActionData = null
 	for s in p.supers:
 		if s != null:

@@ -1,7 +1,7 @@
 class_name TipTracker
 extends RefCounted
 ## Watches the fighter the HUD follows and tells the one line tips (`Tips`) at
-## their moment: low Stamina, a Skill that becomes ready, a full Super gauge, a
+## their moment: no dodge charge, a Skill that becomes ready, a full Super gauge, a
 ## first Perfect parry. Also keeps the first runs' button legend. View side:
 ## it reads the sim and the events, never changes them. A scene turns it on
 ## with `enabled` (the dungeon, Survivor mode, the courtyard's pen); the
@@ -9,8 +9,6 @@ extends RefCounted
 
 ## Ticks a tip stays on screen (6 seconds).
 const SHOW_TICKS := 360
-## Stamina under this share of the maximum is low (a fifth).
-const LOW_STAMINA_PERCENT := 20
 ## Ticks a state must hold before it counts, so a flicker tells nothing.
 const SETTLE_TICKS := 30
 
@@ -43,12 +41,11 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 		return
 	for e in events:
 		if e.type == "parry" and e.get("perfect", false) and e.get("target", -1) == me:
-			_tell(&"perfect_parry")
-	var max_stamina := f.max_stamina()
-	if max_stamina > 0 and f.stamina() * 100 < max_stamina * LOW_STAMINA_PERCENT:
+			_tell(&"perfect_block")
+	if f.dodge_charges <= 0:
 		_low_ticks += 1
 		if _low_ticks >= SETTLE_TICKS:
-			_tell(&"low_stamina")
+			_tell(&"no_dodge")
 	else:
 		_low_ticks = 0
 	var slots := SkillSlots.slots(sim, f)

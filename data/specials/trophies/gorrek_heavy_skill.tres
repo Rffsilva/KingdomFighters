@@ -18,7 +18,6 @@ description = "You bring both blades down in two heavy chops, one after the othe
 startup = 13
 active = 6
 recovery = 17
-stamina_cost = 12
 damage = 1
 damage_percent = 180
 hitstun = 38

@@ -452,11 +452,11 @@ func test_divine_verdict_two_blows_combo() -> void:
 func test_crusade_dashes_in_and_buffs_on_contact() -> void:
 	var sim := _crusader_sim(160)
 	var player := sim.fighters[0]
-	player.stamina_milli = 0
+	player.dodge_charges = 0
 	_run(sim, CRUSADE.total_frames(), {0: [_input("ult"), null]})
 	_check(_lost(sim) == FLAIL.attack_damage(CRUSADE), "connected from 160 px away (lost %d)" % _lost(sim))
 	_check(player.buff == CRUSADE.contact_buff, "Crusade buff on contact")
-	_check(player.stamina_milli >= (PLAYER.max_stamina - 5) * 1000, "Stamina refilled")
+	_check(player.dodge_charges == sim.rules.dodge_charges, "dodge charges refilled")
 	_check(player.pos.x < CRUSADE.move_distance * CombatSim.UNITS_PER_PX, "the dash stopped on contact")
 	# The buff's burn adds damage to the next weapon attack.
 	_run(sim, 60)

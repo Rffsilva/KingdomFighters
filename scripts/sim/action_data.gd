@@ -4,7 +4,7 @@ extends Resource
 ## Every Action has startup (SF), active (AF) and recovery (RF) frames.
 
 ## BLOCK: a shield's block (directional, held past its AF).
-enum Kind { ATTACK, PARRY, DODGE, BLOCK }
+enum Kind { ATTACK, BLOCK, DODGE }
 
 ## Poise level of an attack, lowest to highest.
 enum Poise { LIGHT, MEDIUM, HEAVY, SUPER, ULTIMATE }
@@ -28,10 +28,6 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 @export var startup := 1
 @export var active := 1
 @export var recovery := 1
-
-@export_group("Cost")
-## Whole cost is paid when the action starts. It can't start without it.
-@export var stamina_cost := 0
 
 @export_group("Attack")
 ## Spells (Magic and Holy Skills) and Neutral Skills: damage per hit, before
@@ -129,8 +125,7 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 @export var no_hitbox := false
 
 @export_group("Super gauge")
-## Supers: bars of the Super gauge spent to start (no
-## Stamina). Their damage builds no gauge and shortens no cooldown, and they
+## Supers: bars of the Super gauge spent to start Their damage builds no gauge and shortens no cooldown, and they
 ## keep their own poise inside a chain.
 @export var super_cost := 0
 ## Percent of `super_cost` really spent (Survivor "Efficient" cards lower it).
@@ -204,21 +199,9 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 @export var trail_interval := 0
 
 @export_group("Block")
-## Blocks (kind BLOCK, shields): the AF is the minimum block; holding the
-## button keeps it up past the AF, then the RF follows the release.
-## Stamina per second while held past the AF. The block drops at 0 Stamina.
-@export var block_stamina_drain_per_second := 0
-## Directions on each side of the facing the block covers: 1 = the front 3 of
-## the 8 directions. Hits from anywhere else land.
+## Block (kind BLOCK, a shield's Y): its AF catches a hit from any direction, 2 / 14 / 6, a Perfect Block in the first
+## frames. Directions on each side of the facing a boss's guard (`guard_cut_percent`) covers: 1 = the front 3 of the 8.
 @export var block_arc := 1
-## Frames after a blocked hit (after the hit freeze) during which the
-## blockstun can be canceled into the guard counter or a dodge.
-@export var guard_cancel_frames := 0
-## What the medium attack button does in that window: a counter attack.
-@export var guard_counter: ActionData
-## This action is a guard counter: it can only start in a block's guard
-## cancel window.
-@export var is_guard_counter := false
 
 @export_group("Invulnerability")
 ## Frames of the action (0 = first SF frame) during which nothing can hit

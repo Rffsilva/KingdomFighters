@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "Time to put it all together. The Brigand fights back: watch its swings, parry or dodge them, and punish with combos, Specials and your Super. You can't lose here: if you fall, your Health refills and the fight goes on."
+intro = "Time to put it all together. The Brigand fights back: watch its swings, block or dodge them, and punish with combos, Specials and your Super. You can't lose here: if you fall, your Health refills and the fight goes on."
 instruction = "Defeat the Brigand."
 goal = 7
 
@@ -18,7 +18,6 @@ chapter = "Final test"
 level = 2
 player = ExtResource("3")
 player_pos = Vector2i(-160, 0)
-infinite_stamina = false
 opponent = ExtResource("4")
 opponent_pos = Vector2i(160, 0)
 steps = Array[ExtResource("2")]([SubResource("step_1")])

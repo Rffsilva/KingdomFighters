@@ -92,13 +92,13 @@ static func open_deep(sheet: CharacterSheet, depth: int, rules: StatRules) -> in
 	return sheet.deep_open
 
 
-## Fills fighter `index` with Health and Stamina.
+## Fills fighter `index` with Health and dodge charges.
 static func refill(sim: CombatSim, index: int) -> void:
 	var f := sim.fighters[index]
 	if f.status == FighterState.Status.KO:
 		return
 	f.health_milli = f.max_health() * 1000
-	f.stamina_milli = f.max_stamina() * 1000
+	f.dodge_charges = sim.rules.dodge_charges
 
 
 ## Defeats every fighter that is not on fighter `me`'s team and still stands.

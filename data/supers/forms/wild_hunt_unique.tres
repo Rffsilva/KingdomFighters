@@ -12,7 +12,6 @@ description = "Two chakrams circle you, cutting anything that comes near for fou
 startup = 10
 active = 2
 recovery = 20
-stamina_cost = 30
 damage_percent = 25
 hitstun = 18
 blockstun = 6

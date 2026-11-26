@@ -5,7 +5,6 @@
 [ext_resource type="Resource" path="res://data/weapons/kestrel_knives/medium.tres" id="3_medium_attack"]
 [ext_resource type="Resource" path="res://data/weapons/kestrel_knives/heavy.tres" id="4_heavy_attack"]
 [ext_resource type="Resource" path="res://data/weapons/kestrel_knives/kestrel_knives_unique.tres" id="99_unique"]
-[ext_resource type="Resource" path="res://data/weapons/kestrel_knives/parry.tres" id="5_defense"]
 [ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
 
 [sub_resource type="Resource" id="StatScaling_1"]
@@ -29,4 +28,3 @@ light_attack = ExtResource("2_light_attack")
 medium_attack = ExtResource("3_medium_attack")
 heavy_attack = ExtResource("4_heavy_attack")
 unique = ExtResource("99_unique")
-defense = ExtResource("5_defense")

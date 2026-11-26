@@ -8,6 +8,5 @@ id = &"titan"
 display_name = "Titan"
 duration = 450
 poise_bonus = 2
-cost_percent = 50
 move_speed_percent = 110
-refill_stamina_percent = 100
+refill_dodge_percent = 100

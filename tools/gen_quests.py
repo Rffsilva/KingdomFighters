@@ -224,7 +224,7 @@ q(M, "legend", "worn_plus_12", "Everything at +12",
 
 # --- Fight tutorials (optional side quests, one per difficulty) ---
 q(S, "tutorials", "tutorial_beginner", "Learn to fight",
-  "Finish the Beginner tutorial: moving, the Combo, the Unique, Stamina, the dodge and the parry.",
+  "Finish the Beginner tutorial: moving, the Combo, the Unique, the dodge and the Block.",
   "Talk to the Helper, west of where you arrive (or Battle, then Tutorial, in the main menu).", "tutorial", "0", 1, 50)
 q(S, "tutorials", "tutorial_intermediate", "Links and cancels",
   "Finish the Intermediate tutorial: links, dash attacks, cancels, the shield block and your first Specials.",

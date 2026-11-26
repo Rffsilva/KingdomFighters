@@ -9,10 +9,10 @@ enum Goal {
 	REACH,
 	## Hit the opponent `count` times with an action matching the filters.
 	HIT,
-	## Parry `count` attacks (only projectiles with `projectile`).
+	## Block `count` attacks with a shield's Block (only projectiles with `projectile`; `perfect`: Perfect Blocks).
 	PARRY,
-	## Block `count` attacks with a shield.
-	BLOCK,
+	## Retired with the held block (2026-11-26); keeps its place in the saved lessons.
+	RETIRED_BLOCK,
 	## Let `count` attacks pass through you (dodge i-frames, invulnerability),
 	## while doing an action of `roles` (any when empty).
 	EVADE,
@@ -23,10 +23,10 @@ enum Goal {
 	STATUS,
 	## Bring the opponent's Health to 0.
 	KO,
-	## Get your Stamina below `amount` percent.
-	STAMINA_BELOW,
-	## Let your Stamina refill completely.
-	STAMINA_FULL,
+	## Spend your dodge charges down to `amount` (0: none left).
+	NO_DODGE_CHARGE,
+	## Wait until every dodge charge is back.
+	DODGE_FULL,
 	## Get your first Special ready again (its cooldown run out).
 	SPECIAL_READY,
 	## Take `count` hits (the opponent's attacks that land on you). With
@@ -63,7 +63,7 @@ enum Goal {
 @export var perfect := false
 ## HURT: only hits the Barrier absorbed (some or all of) count.
 @export var barrier := false
-## PARRY: only projectiles count.
+## PARRY (a Block): only projectiles count.
 @export var projectile := false
 ## STATUS: the status ids that count.
 @export var statuses: Array[StringName] = []
@@ -71,7 +71,7 @@ enum Goal {
 @export var self_status: StringName
 ## REACH: the markers, in arena pixels.
 @export var markers: Array[Vector2i] = []
-## STAMINA_BELOW: percent of max Stamina.
+## NO_DODGE_CHARGE: the charges left.
 @export var amount := 0
 
 @export_group("Combat options")
@@ -80,9 +80,9 @@ enum Goal {
 @export var auto_flags := -1
 
 @export_group("Start")
-## Each step starts the lesson over. Stamina at the step's start, in percent of the max, and the share of each
+## Each step starts the lesson over. Dodge charges at the step's start (-1: as they are), and the share of each
 ## Special's cooldown that is running (percent of the full cooldown); -1 for the lesson's.
-@export var start_stamina_percent := -1
+@export var start_dodge_charges := -1
 @export var start_cooldown_percent := -1
 
 @export_group("Demo")

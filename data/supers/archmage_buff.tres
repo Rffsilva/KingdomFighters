@@ -7,5 +7,4 @@ script = ExtResource("1_script")
 id = &"archmage"
 display_name = "Archmage"
 duration = 600
-cost_percent = 50
 action_speed_percent = 120

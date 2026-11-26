@@ -24,7 +24,6 @@ func _init() -> void:
 			"chase": chase = kv[1] != "0"
 	var run_config: SurvivorConfig = load("res://data/survivors/survivor_config.tres")
 	var config: SimConfig = (load("res://data/sim_config.tres") as SimConfig).duplicate()
-	config.free_attack_stamina = true
 	config.arena_half_width = run_config.field_half_px
 	config.arena_half_height = run_config.field_half_px
 	var sim := CombatSim.new(config, seed_value)

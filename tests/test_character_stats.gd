@@ -15,7 +15,7 @@ func _init() -> void:
 	var p := GLADIATOR.duplicate()
 	var rows := CharacterStats.rows(p, rules, CONFIG)
 	var labels: Array = rows.map(func(r): return r.label)
-	for want in ["Combo hit 1", "Unique", "Health", "Armor", "Stamina", "Armor weight"]:
+	for want in ["Combo hit 1", "Unique", "Health", "Armor", "Armor weight"]:
 		_check(labels.has(want), "the list has %s: %s" % [want, labels])
 	for want in ["Strength", "Precision", "Spirit", "Intelligence", "Carry Weight"]:
 		_check(labels.has(want), "the Stats group has %s" % want)

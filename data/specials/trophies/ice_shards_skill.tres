@@ -20,7 +20,6 @@ description = "You beat your wings and throw a spray of ice down the line: it ch
 startup = 15
 active = 4
 recovery = 19
-stamina_cost = 12
 damage = 11
 hitstun = 30
 blockstun = 14

@@ -43,8 +43,8 @@ func _test_every_race_has_an_archer() -> void:
 		_check(bow.ranged and bow.archer and bow.two_handed, "%s: the bow is Ranged, an archer's and two handed" % id)
 		_check(bow.soldier_unit == GRUNT.id and not CATALOG.weapons.has(bow), "%s: the bow is a Grunt's, soldiers only" % id)
 		_check(bow.shot_cooldown_ticks >= 300, "%s: at least 5 seconds between shots" % id)
-		_check(bow.light_attack != null and bow.medium_attack != null and bow.heavy_attack != null and bow.defense != null,
-			"%s: the bow has all 4 moves" % id)
+		_check(bow.light_attack != null and bow.medium_attack != null and bow.heavy_attack != null,
+			"%s: the bow has its 3 attacks" % id)
 		_check(bow.light_attack.projectile != null, "%s: the bow's light shoots an arrow" % id)
 		_check(ResourceLoader.exists("res://art/weapons/%s/weapon.png" % bow.id), "%s: the bow has art" % id)
 		_check(ResourceLoader.exists("res://art/icons/weapons/%s.png" % bow.id), "%s: the bow has an icon" % id)

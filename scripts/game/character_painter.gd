@@ -739,7 +739,7 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 			for side in targets:
 				targets[side] += race_arms.rest_arms
 		elif p == FighterState.Phase.STARTUP and race_arms.windup_arm_scale != 1.0 \
-				and not f.action.kind in [ActionData.Kind.DODGE, ActionData.Kind.PARRY, ActionData.Kind.BLOCK]:
+				and not f.action.kind in [ActionData.Kind.DODGE, ActionData.Kind.BLOCK]:
 			for side in targets:
 				targets[side] = GUARD + (targets[side] - GUARD) * race_arms.windup_arm_scale
 	# A boss's own stance while it waits (data/boss_builds.json).
@@ -787,7 +787,7 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		FighterState.Status.ACTION:
 			if f.action.kind == ActionData.Kind.DODGE:
 				lean = rig.dodge_lean
-			elif f.action.kind in [ActionData.Kind.PARRY, ActionData.Kind.BLOCK]:
+			elif f.action.kind in [ActionData.Kind.BLOCK]:
 				lean = rig.lean_block
 			elif p == FighterState.Phase.STARTUP:
 				lean = rig.lean_startup * (race_look.windup_scale if race_look else 1.0)
@@ -1108,7 +1108,7 @@ func _twist_target(f: FighterState, facing_index: int, walk_ticks: int) -> float
 		_:
 			return 0.0
 	var a := f.action
-	if a == null or a.kind in [ActionData.Kind.DODGE, ActionData.Kind.PARRY, ActionData.Kind.BLOCK]:
+	if a == null or a.kind in [ActionData.Kind.DODGE, ActionData.Kind.BLOCK]:
 		return 0.0
 	var motion := _motion_of(f)
 	if motion.get("spin", false):
@@ -1156,7 +1156,7 @@ func _sweep_of(motion: Dictionary) -> float:
 ## Whether an action moves the whole body (a step into it): attacks and Skills
 ## that hit, not dodges, parries, blocks or moves that already travel.
 func _steps_in(a: ActionData) -> bool:
-	if a == null or a.kind in [ActionData.Kind.DODGE, ActionData.Kind.PARRY, ActionData.Kind.BLOCK]:
+	if a == null or a.kind in [ActionData.Kind.DODGE, ActionData.Kind.BLOCK]:
 		return false
 	return a.move_distance == 0
 
@@ -2374,7 +2374,7 @@ func _guard_hold(weapon: WeaponData) -> Dictionary:
 func _guarding(f: FighterState) -> bool:
 	if f.status == FighterState.Status.BLOCKSTUN:
 		return true
-	return f.status == FighterState.Status.ACTION and f.action.kind in [ActionData.Kind.PARRY, ActionData.Kind.BLOCK] \
+	return f.status == FighterState.Status.ACTION and f.action.kind in [ActionData.Kind.BLOCK] \
 		and _swing_side(f, f.action) != LEFT
 
 
@@ -2494,7 +2494,7 @@ func _pose(f: FighterState, side: int) -> Vector3:
 	match a.kind:
 		ActionData.Kind.DODGE:
 			return TUCK
-		ActionData.Kind.PARRY, ActionData.Kind.BLOCK:
+		ActionData.Kind.BLOCK:
 			# A shield in the off hand guards alone; the weapon arm stays ready.
 			if _swing_side(f, a) == LEFT and side == RIGHT:
 				return guard

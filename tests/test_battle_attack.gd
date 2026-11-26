@@ -52,7 +52,6 @@ func _make(level: int, army: Dictionary, kit: Dictionary, attack := true, seed_v
 	var g := Game.new()
 	var cards := SurvivorCards.new(SurvivorCards.sample_character(&"barbarian", level), load("res://data/survivors/survivor_config.tres"), seed_value)
 	var sc := BattleRunner.sim_config(SIM, c)
-	sc.free_attack_stamina = true
 	g.sim = CombatSim.new(sc, seed_value)
 	g.sim.cache_stats = true
 	var slot := g.sim.add_fighter(cards.stats(), Vector2i.ZERO, 0)

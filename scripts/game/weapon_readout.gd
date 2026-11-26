@@ -92,19 +92,15 @@ static func text(w: WeaponData, stats: FighterStats, rules: StatRules, partner: 
 	return "\n".join(lines)
 
 
-## What an off hand does for its wearer: "Blocked hits cost 32% less Stamina".
+## What an off hand does for its wearer: only a Shield gives a Block (on the Unique button).
 ## `stats` null: what its scaling stat does, without numbers.
 static func off_hand_text(w: WeaponData, stats: FighterStats, rules: StatRules) -> String:
 	var amount := rules.off_hand_effect(w, stats) if stats != null else 0
 	match w.off_hand_kind:
 		WeaponData.OffHand.SHIELD:
-			return "Shield: blocked hits cost %.1f%% less Stamina with Strength" % (amount / 10.0) if stats else "Shield: its scaling cuts the Stamina blocked hits cost"
-		WeaponData.OffHand.SEAL:
-			return "Seal: holding the block drains %.1f%% less Stamina with Spirit" % (amount / 10.0) if stats else "Seal: its scaling cuts the Stamina holding the block drains"
-		WeaponData.OffHand.CATALYST:
-			return "Catalyst: the block covers %d more directions on each side with Intelligence" % amount if stats else "Catalyst: its scaling widens the block's area"
-		WeaponData.OffHand.BUCKLER:
-			return "Buckler: the block is %.1f%% faster with Precision" % (amount / 10.0) if stats else "Buckler: its scaling speeds up the block"
+			return "Shield: the Unique button blocks (time it for a Perfect Block)"
+		_:
+			return "Off hand: it gives no block"
 	return ""
 
 
@@ -116,13 +112,9 @@ static func attack_damage_list(w: WeaponData, stats: FighterStats, rules: StatRu
 		attack_damage(w, w.unique_action(), stats, rules, partner)]
 
 
-## What a one-handed weapon does in the off hand (dual wield): its parry and
-## the share of its damage it adds. `stats` null: the rule only.
+## What a one-handed weapon does in the off hand (dual wield): the share of its damage it adds. `stats` null: the rule only.
 static func dual_text(w: WeaponData, stats: FighterStats, rules: StatRules) -> String:
-	var parry := ""
-	if w.defense:
-		parry = "B parries with its %s (%d / %d / %d)" % [w.defense.display_name, w.defense.startup, w.defense.active, w.defense.recovery]
-	var lines := PackedStringArray([base_text(w), scaling_text(w, rules), parry])
+	var lines := PackedStringArray([base_text(w), scaling_text(w, rules)])
 	if stats == null:
 		lines.append("Off hand: adds %d%% of its base damage to your attacks" % rules.off_hand_weapon_damage_percent)
 	else:

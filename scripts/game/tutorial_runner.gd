@@ -19,7 +19,7 @@ const SEED := 1
 
 const BUTTONS := {
 	"normal": "normal", "light": "normal", "medium": "normal", "unique": "unique", "heavy": "unique",
-	"parry": "defense", "block": "defense", "dodge": "dodge", "dash": "dodge",
+	"parry": "unique", "block": "unique", "dodge": "dodge", "dash": "dodge",
 	"sp1": "special_1", "sp2": "special_2", "super": "super_move",
 }
 
@@ -48,7 +48,7 @@ func _init(l: LessonData, start_step := 0) -> void:
 	var player: FighterStats = l.player.duplicate()
 	if not l.specials.is_empty():
 		player.specials = l.specials.duplicate()
-	player.infinite_stamina = l.infinite_stamina
+	player.infinite_dodges = l.infinite_dodges
 	player.infinite_specials = l.infinite_specials
 	player.infinite_super = l.super_gauge == LessonData.SuperGauge.INFINITE
 	player.refill_on_ko = true
@@ -60,7 +60,7 @@ func _init(l: LessonData, start_step := 0) -> void:
 	opponent.rank = l.opponent_rank
 	opponent.refill_on_ko = true
 	if opponent.ai == null:
-		opponent.infinite_stamina = true
+		opponent.infinite_dodges = true
 		opponent.infinite_specials = true
 	sim.add_fighter(opponent, l.opponent_pos, l.opponent_facing)
 	var p := sim.fighters[0]
@@ -71,8 +71,8 @@ func _init(l: LessonData, start_step := 0) -> void:
 	var specials := p.specials()
 	for k in specials.size():
 		p.special_cd.append(sim.cooldown_ticks_of(p, specials[k]) * cooldown_percent / 100 if specials[k] else 0)
-	if first and first.start_stamina_percent >= 0:
-		p.stamina_milli = p.max_stamina() * 1000 * first.start_stamina_percent / 100
+	if first and first.start_dodge_charges >= 0:
+		p.dodge_charges = mini(first.start_dodge_charges, sim.rules.dodge_charges)
 	if l.super_gauge != LessonData.SuperGauge.EMPTY:
 		p.super_milli = sim.super_max_milli(p)
 	_build_roles(p)
@@ -163,11 +163,11 @@ func _count(s: LessonStep) -> int:
 				var d: Vector2i = p.pos / CombatSim.UNITS_PER_PX - m
 				if d.length_squared() <= MARKER_PX * MARKER_PX:
 					n = 1
-		LessonStep.Goal.STAMINA_BELOW:
-			if p.stamina() * 100 < p.max_stamina() * s.amount:
+		LessonStep.Goal.NO_DODGE_CHARGE:
+			if p.dodge_charges <= s.amount:
 				n = 1
-		LessonStep.Goal.STAMINA_FULL:
-			if p.stamina() >= p.max_stamina():
+		LessonStep.Goal.DODGE_FULL:
+			if p.dodge_charges >= sim.rules.dodge_charges:
 				n = 1
 		LessonStep.Goal.SPECIAL_READY:
 			if p.special_cd.size() > 0 and p.special_cd[0] <= 0:
@@ -187,9 +187,6 @@ func _count(s: LessonStep) -> int:
 				if e.target == 0 and s.goal == LessonStep.Goal.PARRY:
 					if (not s.projectile or _is_projectile(e)) and (not s.perfect or e.get("perfect", false)):
 						n += 1
-			"block":
-				if e.target == 0 and s.goal == LessonStep.Goal.BLOCK:
-					n += 1
 			"evade":
 				if e.target == 0 and s.goal == LessonStep.Goal.EVADE:
 					var current: Array = roles_of(p.action) if p.status == FighterState.Status.ACTION else []
@@ -298,9 +295,7 @@ func _build_roles(p: FighterState) -> void:
 		if w.unique:
 			_add_role(w.unique, [&"heavy"])
 		if w.defense:
-			_add_role(w.defense, [&"block" if w.defense.kind == ActionData.Kind.BLOCK else &"parry"])
-			if w.defense.guard_counter:
-				_add_role(w.defense.guard_counter, [&"guard_counter", &"medium"])
+			_add_role(w.defense, [&"block"])
 	_add_role(s.dodge, [&"dodge"])
 	var slots := [&"special_1", &"special_2"]
 	for list in [s.specials]:
@@ -347,15 +342,9 @@ static func parse_track(lines: Array[String]) -> Dictionary:
 				var dir := Facing.NAMES.find(token)
 				if dir != -1:
 					input.move_dir = dir
-				elif token == "block":
-					input.defense_held = true
-					if t == from:
-						input.defense = true
 				elif BUTTONS.has(token):
 					if t == from:
 						input.set(BUTTONS[token], true)
-					if token == "parry":
-						input.defense_held = true
 				else:
 					push_error("Unknown demo token: %s" % token)
 	return track

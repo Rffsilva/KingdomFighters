@@ -2,7 +2,7 @@ class_name FighterState
 extends RefCounted
 ## Everything the simulation knows about one fighter on the current tick.
 ## Positions are in sim units (1 pixel = CombatSim.UNITS_PER_PX units).
-## Health and stamina are stored ×1000 so per-tick regen stays an integer.
+## Health is stored ×1000 so per-tick regen stays an integer.
 
 ## KO = defeated: can't act or be hit (only without refill_on_ko).
 enum Status { FREE, ACTION, HITSTUN, BLOCKSTUN, KO }
@@ -14,7 +14,9 @@ var rules: StatRules
 var pos := Vector2i.ZERO
 var facing := 0
 var health_milli := 0
-var stamina_milli := 0
+## Dodge charges left, and the ticks until the next one comes back (SimConfig.dodge_charges, dodge_recharge_ticks).
+var dodge_charges := 0
+var dodge_recharge_ticks := 0
 ## Ticks left on each Special slot's cooldown (CombatSim.special_slot); grows when a slot first starts.
 var special_cd: Array[int] = []
 ## Barrier ×1000 (from Arcane armor), and the ticks left before it starts
@@ -32,9 +34,9 @@ var poise_milli := 0
 var poise_delay_ticks := 0
 ## Super gauge points ×1000 (one bar = SimConfig.super_bar_size points).
 var super_milli := 0
-## Stamina paid and the Special slot whose cooldown the current action set (-1: none), both given back if a Super
-## replaces it during its SF (the two-button input rule).
-var paid_stamina_milli := 0
+## 1 if the current action paid a dodge charge, and the Special slot whose cooldown it set (-1: none), both given back if a
+## Super replaces it during its SF (the two-button input rule).
+var paid_dodge_charge := 0
 var paid_cd_slot := -1
 ## Action frame on which a re-hitting attack last reset its targets.
 var rehit_tick := -1
@@ -93,15 +95,7 @@ var contact := false
 ## while the action is still going (a projectile heavy can then be canceled
 ## into a Skill for the rest of its frames).
 var projectile_contact := false
-## A block held past its minimum AF: the action timer waits on its last AF
-## frame while the button is held.
-var holding_block := false
-## Set in the blockstun of a blocked hit: the block action to go back to
-## (still held: blocking again; let go: its RF). Also keeps blocking hits
-## from the front during the blockstun.
-var block_resume: ActionData
-## Frames left to cancel a blocked hit's blockstun into the guard counter or
-## a dodge.
+## Frames left to cancel a Block's blockstun into the counter (SimConfig.parry_counter_frames).
 var guard_cancel_ticks := 0
 ## The defense button is held this tick.
 var defense_held := false
@@ -287,8 +281,9 @@ var auto_flags := 0
 var auto_unique_ticks := 0
 ## The attack the AI is closing in to use.
 var ai_intent: ActionData
-## Backing off to regain Stamina.
-var ai_recovering := false
+## Backing off after an attack string (AIProfile.retreat_after_string_ticks).
+var ai_string_ticks := 0
+var ai_retreat_ticks := 0
 ## Serials of the last actions the AI already rolled a reaction for.
 var ai_defend_serial := 0
 var ai_punish_serial := 0
@@ -312,7 +307,7 @@ func _init(fighter_stats: FighterStats, stat_rules: StatRules = null) -> void:
 	stats = fighter_stats
 	rules = stat_rules if stat_rules else StatRules.new()
 	health_milli = max_health() * 1000
-	stamina_milli = max_stamina() * 1000
+	dodge_charges = rules.dodge_charges
 	barrier_milli = max_barrier() * 1000
 	unique_mask = Uniques.mask_of(fighter_stats)
 
@@ -321,10 +316,6 @@ func _init(fighter_stats: FighterStats, stat_rules: StatRules = null) -> void:
 
 func max_health() -> int:
 	return rules.max_health(stats)
-
-
-func max_stamina() -> int:
-	return rules.max_stamina(stats)
 
 
 func max_barrier() -> int:
@@ -417,40 +408,15 @@ func supers() -> Array[ActionData]:
 
 
 func is_parrying() -> bool:
-	return is_in(ActionData.Kind.PARRY, Phase.ACTIVE)
+	return is_in(ActionData.Kind.BLOCK, Phase.ACTIVE)
 
 
 func health() -> int:
 	return health_milli / 1000
 
 
-func stamina() -> int:
-	return stamina_milli / 1000
-
-
 func stagger() -> int:
 	return stagger_milli / 1000
-
-
-## The block being held: in a block's AF, or in the blockstun of a blocked hit.
-func current_block() -> ActionData:
-	if is_in(ActionData.Kind.BLOCK, Phase.ACTIVE):
-		return action
-	if status == Status.BLOCKSTUN:
-		return block_resume
-	return null
-
-
-## Blocking something coming from `dir_to_it`: only inside the block's arc
-## around the facing.
-func blocks_from(dir_to_it: int, extra_arc := 0) -> bool:
-	var block := current_block()
-	if block == null:
-		return false
-	if dir_to_it == Facing.NONE:
-		return true
-	var steps := absi(dir_to_it - facing) % Facing.COUNT
-	return mini(steps, Facing.COUNT - steps) <= block.block_arc + extra_arc
 
 
 ## Guarding (ActionData.guard_cut_percent) a hit that comes from `dir_to_it`:
@@ -465,8 +431,6 @@ func guards_from(dir_to_it: int) -> bool:
 
 
 func clear_action() -> void:
-	holding_block = false
-	block_resume = null
 	guard_cancel_ticks = 0
 	action = null
 	action_tick = 0
@@ -482,13 +446,13 @@ func clear_action() -> void:
 ## A stable text dump of the state, used to check determinism.
 func snapshot() -> String:
 	return "%s|%d|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%s|%d|%d|%s|%d|%d|%d|%d|%d|%d|%s|%s|%d|%d|%d" % [
-		pos, facing, health_milli, stamina_milli, special_cd.hash(), status,
+		pos, facing, health_milli, dodge_charges, special_cd.hash(), status,
 		action.id if action else &"-", action_tick * 1000 + moved_on_tick + 1, stun_ticks, buffer_ticks,
 		chain_length, chain_poise, chain_start.id if chain_start else &"-", hitstop_ticks, combo_hits, push_total, push_frames, push_done, action_serial, parry_immunity_ticks,
-		ai_mode, ai_cooldown, ai_intent.id if ai_intent else &"-", ai_recovering,
+		ai_mode, ai_cooldown, ai_intent.id if ai_intent else &"-", ai_string_ticks * 1000 + ai_retreat_ticks,
 		ai_defend_serial, ai_punish_serial, ai_combo_serial,
 	] + "|%s" % ai_followup_armed + "|%d|%d|%d|%d|%s|%d" % [
-		super_milli, paid_stamina_milli, paid_cd_slot, rehit_tick,
+		super_milli, paid_dodge_charge * 1000 + dodge_recharge_ticks, paid_cd_slot, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
-	] + "|%d|%d|%d|%d|%d|%d" % [barrier_milli, barrier_delay_ticks, stagger_milli, stagger_ticks, poise_milli, poise_delay_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, 0, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held] + "|%s|%d" % [projectile_contact, projectile_serial] + "|%s|%d|%d" % [
+	] + "|%d|%d|%d|%d|%d|%d" % [barrier_milli, barrier_delay_ticks, stagger_milli, stagger_ticks, poise_milli, poise_delay_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, 0, false, &"-", guard_cancel_ticks, defense_held] + "|%s|%d" % [projectile_contact, projectile_serial] + "|%s|%d|%d" % [
 		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks] + "|%d|%d|%d" % [bones_ticks, momentum_ticks, riposte_ticks] + "|%d|%d" % [boss_phase, boss_queue.size()] + "|%d|%d" % [bones_falls, bones_hits_left] + "|%d|%d|%d" % [riposte_bonus_percent, riposte_bonus_ticks, parried_immune_ticks] + "|%d|%d" % [perfect_streak, perfect_streak_ticks] + "|%d|%d" % [mark_ticks, mark_percent] + "|%d|%d|%d" % [hex_ticks, hex_owner, hex_percent] + "|%d|%d|%d" % [int(rise_used), int(bones_unique), grasp_ticks] + "|%d|%d" % [thrall_ticks, ram_serial] + "|%d|%d|%d|%d" % [still_ticks, chill_count, chill_ticks, frozen_ticks] + "|%d|%d|%d" % [heat, hook_serial, ash_serial] + "|%d|%d|%d" % [airborne_ticks, trail_ticks, whiteout_ticks] + "|%d|%d" % [banner_index, crack_milli] + "|%d|%d|%d" % [dive_ticks, dive_rest_ticks, arc_count] + "|%d" % debt_hits + "|%d|%d|%d|%d" % [veil_rest_ticks, last_kind, plume_target, plume_stacks] + "|%d" % breaker_rest_ticks + "|%d" % reforge_stacks + "|%d|%d|%d|%d" % [cairn_stones, cairn_ticks, regrow_milli, regrow_ticks] + "|%d|%d" % [chant_ticks, bond_target] + "|%d|%d|%d|%d" % [hunt_index, hunt_ticks, boss_heat, wall_ticks] + "|%d" % beam_serial + "|%d|%d|%d" % [molt_count, molt_cracks, beam_ticks] + "|%d|%d" % [sweep_done, sweep_way] + ("|g%s|%d|%d" % [ai_goal, ai_goal_leash, ai_rescue] if ai_goal_on else "") + "|%d|%d" % [int(stunned), stun_immunity_ticks]

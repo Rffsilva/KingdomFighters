@@ -12,7 +12,6 @@ description = "A column of light falls on the nearest enemy and keeps burning th
 startup = 20
 active = 2
 recovery = 26
-stamina_cost = 30
 damage = 10
 hitstun = 28
 blockstun = 9

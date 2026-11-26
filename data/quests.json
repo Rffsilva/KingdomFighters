@@ -1124,7 +1124,7 @@
 			"id": "tutorial_beginner",
 			"chapter": "tutorials",
 			"title": "Learn to fight",
-			"text": "Finish the Beginner tutorial: moving, the Combo, the Unique, Stamina, the dodge and the parry.",
+			"text": "Finish the Beginner tutorial: moving, the Combo, the Unique, the dodge and the Block.",
 			"hint": "Talk to the Helper, west of where you arrive (or Battle, then Tutorial, in the main menu).",
 			"goal": "tutorial",
 			"key": "0",

@@ -10,5 +10,4 @@ duration = 900
 poise_bonus = 1
 action_speed_percent = 120
 move_speed_percent = 110
-cost_percent = 50
-refill_stamina_percent = 100
+refill_dodge_percent = 100

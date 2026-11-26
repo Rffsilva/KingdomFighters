@@ -115,8 +115,8 @@ func _idle(sim: CombatSim, ticks: int) -> Array[Dictionary]:
 
 func _test_table() -> void:
 	_check(TABLE.gems.size() == 47, "47 gem kinds")
-	_check(TABLE.kinds_of_face(AttributeData.Face.WEAPON).size() == 27 and TABLE.kinds_of_face(AttributeData.Face.ARMOR).size() == 14,
-		"27 weapon and 14 armor gems (Ward, Quickmend and Stoic retired into Bulwark, Siphon Soul into Lifesteal, Soul Tap into Surge, Wellspring into Regrowth)")
+	_check(TABLE.kinds_of_face(AttributeData.Face.WEAPON).size() == 25 and TABLE.kinds_of_face(AttributeData.Face.ARMOR).size() == 11,
+		"25 weapon and 11 armor gems (Thrift, Bastion, Second Wind, Nimble and Stamina Reservoir retired with Stamina; Ward, Quickmend and Stoic retired into Bulwark, Siphon Soul into Lifesteal, Soul Tap into Surge, Wellspring into Regrowth)")
 	var seen := {}
 	for g in TABLE.gems:
 		_check(not seen.has(g.effect), "%s has its own effect" % g.id)
@@ -160,15 +160,6 @@ func _test_two_handed_gems() -> void:
 
 
 func _test_attack_gem_costs_and_speed() -> void:
-	var plain := _sim(HAMMER)
-	var gemmed := _sim(_gemmed(HAMMER, [[&"thrift", 2]]))
-	var light: ActionData = HAMMER.unique_action()
-	var base: int = plain.stamina_cost_milli(plain.fighters[0], light)
-	var cut: int = gemmed.stamina_cost_milli(gemmed.fighters[0], light)
-	_check(base > 0 and cut == base * 80 / 100, "a large Thrift cuts attack Stamina by 20%% (%d -> %d)" % [base, cut])
-	# It cuts attacks, not Specials.
-	_check(gemmed.stamina_cost_milli(gemmed.fighters[0], FIREBALL) == plain.stamina_cost_milli(plain.fighters[0], FIREBALL),
-		"Thrift leaves Specials alone")
 	# Swiftness plays an attack faster.
 	var slow := _sim(HAMMER)
 	var fast := _sim(_gemmed(HAMMER, [[&"swiftness", 2], [&"swiftness", 2], [&"swiftness", 2]]))
@@ -262,15 +253,6 @@ func _test_armor_gems() -> void:
 	_check(sim.super_max_milli(f) == base.super_max_milli(b) + 20 * CONFIG.super_bar_size * 10, "Soul Vessel adds Super gauge")
 	_check(sim.move_speed_of(f) > sim.move_speed_of(b) + 11, "Fleetfoot (Add 12) speeds walking")
 	# Regeneration gems.
-	var spring: ArmorData = _gemmed(HELM, [[&"second_wind", 2]])
-	var regen_sim := _sim(HAMMER, null, [spring])
-	var rf := regen_sim.fighters[0]
-	rf.stamina_milli = 0
-	var plain_sim := _sim(HAMMER, null, [HELM])
-	plain_sim.fighters[0].stamina_milli = 0
-	_idle(regen_sim, 60)
-	_idle(plain_sim, 60)
-	_check(rf.stamina_milli - plain_sim.fighters[0].stamina_milli >= 1900, "Second Wind adds 2 Stamina a second")
 	# Enduring lengthens buffs.
 	var enduring: ArmorData = _gemmed(HELM, [[&"enduring", 2]])
 	var buff_sim := _sim(HAMMER, null, [enduring])

@@ -12,7 +12,7 @@ enum State { READY, SHORT, LOCKED, EMPTY }
 ## One entry per slot, in input order: {action, skill, state, fill, cost, short, cooldown_left, cooldown_total}.
 ## `fill` (0 to 1) is how much of the cost is held (a cooling Special: how much of its cooldown has passed), `cost`
 ## the text to show (a Special: its cooldown, or the time left while it cools) and `short` which resources are
-## missing (any of "stamina", "cooldown", "gauge"). `cooldown_left` and `cooldown_total` are in ticks (0: no cooldown).
+## missing (any of "cooldown", "gauge"). `cooldown_left` and `cooldown_total` are in ticks (0: no cooldown).
 static func slots(sim: CombatSim, f: FighterState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var specials := f.specials()
@@ -32,20 +32,15 @@ static func _slot(sim: CombatSim, f: FighterState, action: String, skill: Action
 		return slot
 	var cooldown_total := sim.cooldown_ticks_of(f, skill)
 	var cooldown_left := sim.special_cooldown_left(f, skill) if skill.is_special else 0
-	var stamina_cost := sim.stamina_cost_milli(f, skill)
 	var gauge_cost := sim.super_cost_milli(skill, f)
 	var short: Array[String] = []
 	if cooldown_left > 0:
 		short.append("cooldown")
-	if f.stamina_milli < stamina_cost:
-		short.append("stamina")
 	if f.super_milli < gauge_cost:
 		short.append("gauge")
 	var fill := 1.0
 	if cooldown_left > 0 and cooldown_total > 0:
 		fill = minf(fill, 1.0 - float(cooldown_left) / maxi(cooldown_total, cooldown_left))
-	if stamina_cost > 0:
-		fill = minf(fill, float(f.stamina_milli) / stamina_cost)
 	if gauge_cost > 0:
 		fill = minf(fill, float(f.super_milli) / gauge_cost)
 	slot.fill = fill

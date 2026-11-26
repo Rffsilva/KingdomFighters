@@ -21,12 +21,6 @@ extends Resource
 ## whose first `perfect_parry_frames` active frames catch the hit is Perfect.
 ## Every parry in the game is the same, so this is the only Perfect window.
 @export var perfect_parry_frames := 5
-## Stamina a parry gives back, in percent of what it cost: a normal parry a
-## part of it, a Perfect one more than it cost (Stamina positive), plus a
-## percent of what the parried attack cost its attacker.
-@export var parry_refund_percent := 100
-@export var perfect_parry_refund_percent := 200
-@export var perfect_parry_attacker_refund_percent := 25
 ## The parried attacker's poise bar takes the blocked hit's poise damage times
 ## this percent. A full bar flinches it for `parry_flinch_frames`; a Perfect
 ## parry stuns it for `perfect_parried_stun_frames` whatever its bar (not
@@ -122,19 +116,11 @@ extends Resource
 ## The bar waits this many frames after a hit, then drains this much a second.
 @export var poise_drain_delay_frames := 60
 @export var poise_drain_per_second := 60
-## A blocked hit costs the blocker this percent of its damage in Stamina
-## (before a Shield's cut). Parries cost nothing; at 0 Stamina the block drops.
-@export var block_hit_stamina_percent := 60
-## Stamina cost of attacks after the first in a gatling chain, in percent.
-@export var gatling_stamina_percent := 120
 ## Damage taken is multiplied by scale / (scale + total defense): with a
 ## scale of 50, 10 defense takes about 17% off every hit and 30 about 38%.
 @export var defense_scale := 50
 ## Ticks a Combo or Unique hit takes off every running Special cooldown (6 = 0.1 s). Special damage takes none.
 @export var cooldown_shave_ticks_per_hit := 6
-## Whether Specials also cost Stamina. Off since the combat rework: they have a
-## cooldown only.
-@export var specials_cost_stamina := false
 ## The Super gauge (SG): bars of this many points each. Supers cost 1 to 3
 ## bars. Damage from weapon attacks and Specials fills it, in
 ## thousandths of a gauge point per point of damage: the attacker gains
@@ -184,12 +170,5 @@ extends Resource
 ## Walking speed, in percent, while an automatic attack plays (one that
 ## doesn't move the fighter itself).
 @export var auto_walk_percent := 70
-## The Unique's cooldown on auto combat: its Stamina cost times this, in frames.
-@export var auto_unique_frames_per_stamina := 6
-## Auto combat with Stamina on (the Survivors run): the Unique only goes off
-## while this percent of the max Stamina stays left after paying for it, so
-## the dash and the parry always have some.
-@export var auto_unique_reserve_percent := 30
-## Attacks and Skills cost no Stamina (only the dash and the block do), and
-## attacking doesn't pause its regeneration.
-@export var free_attack_stamina := false
+## Ticks before the Unique goes off again on auto combat.
+@export var auto_unique_cooldown_ticks := 90

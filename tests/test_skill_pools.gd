@@ -261,10 +261,8 @@ func test_pool_specials_have_cooldowns_only() -> void:
 		for a in _skills(archetype, "special"):
 			var sim := _sim(a, 200)
 			var player := sim.fighters[0]
-			var stamina := player.stamina_milli
 			sim.step([_input("x"), SimInput.new()])
 			_check(player.special_cd.size() > 0 and player.special_cd[0] > 0, "%s starts its cooldown" % a.id)
-			_check(player.stamina_milli >= stamina, "%s spends no Stamina" % a.id)
 
 
 func test_pool_follow_ups_all_land() -> void:

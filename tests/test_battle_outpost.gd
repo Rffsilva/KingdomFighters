@@ -61,7 +61,6 @@ func _make(level: int, army: Dictionary, kit: Variant, seed_value := 7, castle :
 	var g := Game.new()
 	var cards := SurvivorCards.new(SurvivorCards.sample_character(&"barbarian", level), load("res://data/survivors/survivor_config.tres"), seed_value)
 	var sc := BattleRunner.sim_config(SIM, c)
-	sc.free_attack_stamina = true
 	g.sim = CombatSim.new(sc, seed_value)
 	g.sim.cache_stats = true
 	var slot := g.sim.add_fighter(cards.stats(), Vector2i.ZERO, 0)
@@ -117,7 +116,6 @@ func _test_castle_and_attack_unchanged() -> void:
 	_check(g.run.checksum() == DEFENCE_CHECKSUM, "the defence checksum at tick 600 is unchanged (%d)" % g.run.checksum())
 	var cards := SurvivorCards.new(SurvivorCards.sample_character(&"barbarian", 10), load("res://data/survivors/survivor_config.tres"), 7)
 	var sc := BattleRunner.sim_config(SIM, B)
-	sc.free_attack_stamina = true
 	var sim := CombatSim.new(sc, 7)
 	sim.cache_stats = true
 	var slot := sim.add_fighter(cards.stats(), Vector2i.ZERO, 0)

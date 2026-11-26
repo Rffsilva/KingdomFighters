@@ -7,6 +7,5 @@ script = ExtResource("1_script")
 id = &"night_incarnate"
 display_name = "Night Incarnate"
 duration = 600
-cost_percent = 80
 move_speed_percent = 120
 hit_bonus_damage = 4

@@ -47,33 +47,9 @@ This covers attacks, parries, blocks, dodges, Specials, Supers, Ultimates and we
 - **No push back on the attacker at walls.** A target pinned against a wall stays in range, so the wall is where big punishes happen.
 - **Proposed** Fists values: light pushes back 8 px, the hook (medium) 12 px, and the heavy **pulls in** 10 px. This keeps light → light → light (light, hook, heavy) connecting, and leaves the target at point blank after the heavy for the heavy → light link.
 
-## Defense: Parry and Block (LT)
-- **Parry rewards and dual wield (decided and built 2026-10-30)**: a Perfect parry, Stamina back, a stunned attacker, a built-in riposte, Mana and SG, deflected projectiles, a streak of up to 10 with a red aura, and immunity for whatever is cancelled out of a parry replace the older lines below where they differ (in particular, the parrier is immune from the parry until its recovery ends, not for 10 frames after the blockstun). See [parry-and-dual-wield.md](parry-and-dual-wield.md).
-- **Parry is the defense of every weapon. Shields and Seals block instead.**
-- Defending successfully negates the damage and puts the defender in **blockstun instead of hitstun**, as in fighting games.
-- **Parry**: SF, then a **fixed AF window that depends on the weapon**, then RF. During its AF, a parry counts as a block. Costs a fixed amount of Stamina.
-  - Example: `2 / 10 / 4`, costing 10 Stamina.
-- **A successful parry makes the parrier immune for 10 frames after its blockstun** (a variable), so they can **counter out of the parry**: attacks landing in those frames pass through, and the counter can't be traded. There is **no immunity during the blockstun itself**, so attacks that are safe on parry stay safe. The immunity stays on if the parrier starts an attack, and shows as the same white tint as dodge i-frames.
-- **The parry counter** (decided 2026-10-18): for **12 frames after a parry** (5 until 2026-10-28) (counted after the hit freeze; `SimConfig.parry_counter_frames`), the medium attack cancels the parry's blockstun, like the shield's guard counter. It is the weapon's own medium, gatlings like it, and is **invulnerable through its SF** (the parry immunity is cut to its SF), like the guard counter. Any counter out of a parry or a block is invulnerable during its startup.
-- **One parry for everyone** (decided 2026-10-30, replaces the Improved and Magic parries of 2026-10-21): every weapon and fighter has the same parry, `2 / 14 / 6`, 10 Stamina, with the same Perfect window; every move can be parried.
-- Both are parries like any other: the parry immunity and the parry counter work the same.
-- **Block (shields and Seals)**: shields **block instead of parrying** (no parry window). A block is **SF, then AF, then RF**:
-  - **AF** is the block's **minimum** length. **Holding the button keeps the block up past it**; letting go starts the RF. Shields have a **heavier RF than a parry**, so dropping a block carelessly is punishable.
-  - The block is **directional**: it only stops attacks from the front (the facing and one direction to each side, 3 of the 8 directions; a variable per shield). Hits from the sides or behind land.
-  - **The defender can turn while blocking, but not move.**
-  - Costs Stamina to start, plus a **flat drain per second** while held past the AF. **Running out of Stamina just drops the shield** into its RF (no guard break).
-  - **Blocked hits**: no damage, the attack's blockstun, push only if the hit would have made the defender flinch, no parry immunity. The attacker made contact, so it can still gatling. Later hits during the blockstun are blocked too.
-  - **After the blockstun**: still holding goes straight back to blocking; letting go goes into the RF.
-  - **Getting out safely: the guard cancel window.** For **5 frames after a blocked hit** (counted after the hit freeze; a variable per shield), the blockstun can be canceled into:
-    - **the guard counter** (press the medium attack, LB): the shield's medium attack, **invulnerable through its SF** (10 frames for the Round Shield; data per shield), or
-    - **a guard dash** (the dodge).
-    Each shield is self-contained: its block carries its counter and its window. Outside the window, LB is the normal shield bash.
-  - **The guard counter is the medium attack out of the blockstun**: it gatlings like the medium (LB again → the heavy) and its invulnerability only covers its SF, so the attacker can still **parry the counter** and punish it: blocking doesn't make the defender untouchable.
-  - Example (Round Shield): `3 / 10+ / 16`, costing 8 Stamina + 12 per second held past the AF; guard cancel window 5 frames; Shield Counter `10 / 4 / 14`, reaching as far as the Shield Bash (135 px).
-- **Holy block (Seals)** (decided 2026-10-21): a Seal blocks instead of parrying, with the Round Shield's block exactly (`3 / 10+ / 16`, 8 Stamina + 12 per second, arc 1, guard cancel 5 frames). Only the look differs: a golden ward of light rises from the block's arc. Its guard counter, the **Holy Counter**, is the Shield Counter's numbers as a holy palm strike (holy scaling).
-- **Some shields allow attacking while blocking.** This is why the Ultimate is on RB + LB, which never overlaps with holding block (LT).
-- SF, AF and RF of parries and blocks depend on the weapon or shield, and are **not** affected by Speed.
-- **Shield trade-off**: a shield gives the safer, sustained block but takes the off-hand slot.
+## Defense: Block (Y with a shield)
+**Changed 2026-11-26 (trinity step 4a, [roles-and-stats.md](roles-and-stats.md) wins over everything below it in the old text):** nobody parries, and there is no held block. Only a **Shield** defends: with one in hand the **Unique button (Y) is Block** instead of the Unique, and it is today's parry window, `2 / 14 / 6`. During its AF it catches a hit from any direction (a Block event, the old "parry" internally). A missed Block's recovery is its only cost: there is no Stamina. A Block that catches the hit in its first `perfect_parry_frames` (5) active frames is a **Perfect Block**: the attacker is stunned (not a Boss), the attacker's poise bar takes the hit's poise damage, the next hit deals more (riposte), the Super gauge fills, a projectile flies back, and a streak of Perfect Blocks grows an aura. After a Block the Combo, a Special, the Super or a dodge cancel the blockstun (immune through the cancelled move's SF and AF). Seals, Catalysts and Bucklers give no block, and LT does nothing until the third Skill (step 4b). The long text below is the history of the parry and the held block; the numbers of the rewards (`SimConfig.parry_*`) are the Perfect Block's.
+
 
 ## Hitstop (Hit Freeze)
 When an attack makes contact (hit or parry), the fighters freeze for a few frames, like in Street Fighter. It gives hits impact and makes cancels easy to input.
@@ -139,9 +115,10 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
 - **Combo counter**: hits that land while the target is still in hitstun count as one combo, shown on screen as "N HITS" on the attacker's side.
 - **A gatling keeps the poise of its first attack that hits.** Start with a light and every attack in the chain counts as light. This makes players choose between long combos and staggering tougher enemies.
 - **Supers and Ultimates keep their own poise** (super, ultimate) even inside a chain.
-- **Every attack after the first in a chain costs 20% more Stamina**, flat (it doesn't stack). The 20% is a variable.
+- **Attacks cost nothing** (no Stamina since 2026-11-26): only their frames limit a chain.
 
-## Dodge (A)
+## Dodge (B)
+**Charges (2026-11-26):** the dodge needs a charge; a fighter holds 2 and one comes back every 180 ticks (3 s). No Stamina cost.
 - Dash in one of the 8 directions. The AF are **i-frames**, shown by a **white tint** on the character.
 - **The dodge has 0 SF: i-frames start on its very first frame.**
 - The dodge's **total length is fixed**. **Dexterity adds AF (i-frames) up to a cap**, and RF is whatever frames remain.
@@ -160,7 +137,7 @@ Built 2026-10-15 (the user: "the game is a bit slow").
 | Resource | Spent by | Recovered by |
 |---|---|---|
 | **Health** | Taking damage | Regeneration: refills from empty in 60 seconds (`StatRules.health_regen_seconds`, decided 2026-10-27; Stamina 10 s) for a fighter that regenerates |
-| **Stamina** | Attacks, dodges, Specials, parries, blocks | Flat regeneration (a variable) |
+| **Dodge charges** | A dodge spends one | Two charges, one back every 3 s (`StatRules.dodge_charges`, `dodge_recharge_ticks`); no Stamina since 2026-11-26 |
 | **Special cooldowns** (no Mana since 2026-11-26) | Starting a Special sets its slot's cooldown (`ActionData.cooldown_ticks`) | Time; Combo and Unique hits take `cooldown_shave_ticks_per_hit` (6 = 0.1 s) off every running cooldown; Intelligence shortens it when it is set |
 | **Super gauge** | Supers (1 bar), Ultimates (3 bars) | Attack damage and Special damage, dealt and (less) taken |
 
@@ -219,6 +196,6 @@ The game has **one element**; Skills have an element only as flavor (look and so
   - **Reactions**: it needs to see an attack's SF for a number of frames (its reaction time) before it can parry or dodge it. Fast attacks can't be reacted to; slow ones (heavies) can. It can also punish a whiffed attack's RF with its fastest attack in range.
   - **Projectiles** (the Versus profile): it may parry or dodge a projectile that will reach it within `projectile_warning_ticks`, and it lines up on one of the 8 lines before firing one.
   - **Dash attacks** (**Proposed**): when picking its next attack, it may **dash in** instead (`dash_in_percent`, 25): it walks in until a dodge toward the target ends with it inside the medium's reach, dodges, then dash attacks. After a sidestep, it may dash attack too (`dash_attack_percent`, 50); planning one, it sidesteps diagonally forward instead of straight aside so the target stays in reach.
-  - **Retreat**: below a Stamina threshold, it backs off until it has recovered.
+  - **Retreat**: after an attack string (`retreat_after_string_ticks` of attacking, default 60; 0 = never) it backs off for `retreat_ticks`. It blocks where its profile parries only with a shield, otherwise it dodges.
   - **Supers and Ultimate** (when its gauge allows): it may end a heavy that lands with a melee Super, answer an attack it sees coming with a Super (invulnerable during SF) as a reversal, fire a projectile Super from range, use the Ultimate when the target is within its dash, and follow up when its own Super or Ultimate leaves the target in hitstun (the hardest attack that still combos). It picks Supers by what they do (melee or projectile), not by slot.
 - Random choices use a seeded random number generator inside the sim, so the AI stays deterministic (rollback-ready).

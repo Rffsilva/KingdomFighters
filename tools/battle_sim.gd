@@ -59,7 +59,6 @@ func _siege(threat: int, level: int, archetype: String, army_size: int, policy: 
 	var run_config: SurvivorConfig = load("res://data/survivors/survivor_config.tres")
 	var cards := SurvivorCards.new(SurvivorCards.sample_character(StringName(archetype), level), run_config, seed_value)
 	var config := BattleRunner.sim_config(load("res://data/sim_config.tres"), CONFIG)
-	config.free_attack_stamina = true
 	var sim := CombatSim.new(config, seed_value)
 	sim.cache_stats = true
 	var slot := sim.add_fighter(cards.stats(), Vector2i.ZERO, 0)

@@ -298,7 +298,7 @@ func test_ritual_dagger_stats() -> void:
 		"the medium and the heavy are melee cuts")
 	_check(KRIS.medium_attack.scaling_type == ActionData.WeaponClass.MAGIC
 		and KRIS.heavy_attack.scaling_type == ActionData.WeaponClass.MAGIC, "the thrown knife and the lunge are Magic")
-	_check(KRIS.defense.kind == ActionData.Kind.PARRY, "LT parries")
+	_check(KRIS.defense == null, "no parry: only a shield blocks")
 
 
 func test_ritual_dagger_is_the_fastest_weapon() -> void:
@@ -309,9 +309,6 @@ func test_ritual_dagger_is_the_fastest_weapon() -> void:
 		_check(light.startup < w.light_attack.startup and light.recovery < w.light_attack.recovery,
 			"the Kris Stab beats %s's light (SF %d, RF %d)" % [w.display_name, w.light_attack.startup,
 				w.light_attack.recovery])
-	var parry := KRIS.defense
-	_check(parry.active == FISTS.defense.active and parry.recovery == FISTS.defense.recovery,
-		"the shared parry (every parry is the same since 2026-10-30)")
 
 
 func test_spellblade_stats() -> void:
@@ -532,14 +529,12 @@ func test_nightfall_execution_dashes_in_and_veils_on_contact() -> void:
 	var sim := _sim(200, 1, 3)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
-	player.stamina_milli = 0
+	player.dodge_charges = 0
 	var events := _run(sim, 40, {0: [_input("ult"), null]})
 	_check(_hits(events) == 1, "the execution connected from 200 px away")
 	_check(player.buff == WRAITH_VEIL, "Wraith Veil on contact")
 	_check(sim.gap_px(player, dummy) <= 24, "the target is kept close (gap %d)" % sim.gap_px(player, dummy))
 	_check(dummy.max_health() - dummy.health() == SPELLBLADE.attack_damage(NIGHTFALL), "250% of the Spellblade")
-	_check(sim.stamina_cost_milli(player, SPELLBLADE.unique_action())
-		== SPELLBLADE.unique_action().stamina_cost * 1000 * WRAITH_VEIL.cost_percent / 100, "costs cut to 60%")
 	# The long hitstun leaves time for the Spellblade's heavy.
 	var follow := _sim(200, 1, 3)
 	var p2 := follow.fighters[0]

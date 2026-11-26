@@ -1,3 +1,5 @@
+> **RETIRED 2026-11-26 (trinity step 4a):** no Stamina, no parry, no held block, and one-handed weapons in the off hand no longer parry. The Perfect parry rewards live on as the shield's **Perfect Block** (Y with a shield, `2 / 14 / 6`, [combat.md](combat.md#defense-block-y-with-a-shield)); dual wield keeps only its damage share. The text below is history.
+
 # Parry rewards and dual wield (decided and built 2026-10-30, numbers Proposed)
 
 Ricardo (2026-10-30): "make parry way more rewarding and also allow for people to use one handed weapons on the offhand so that they can parry and get a 10 percent base damage and scaling for it." The full proposal, with the options that were weighed, is in the project files (`offhand-parry/proposal.md`); this page is what was decided and built. Every number is **Proposed** and lives in `SimConfig` (`data/sim_config.tres`) and `StatRules`, nothing is hard-coded. Tests: `tests/test_parry_rewards.gd`, `tests/test_offhand_weapon.gd`.

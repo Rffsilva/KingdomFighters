@@ -1365,7 +1365,6 @@ status_types = {
 &"bleeding": &"rage", &"staggered": &"blunt", &"stunned": &"blunt"
 }
 defense_shapes = {
-&"catalyst_guard": &"bubble", &"sunward_seal_guard": &"holy"
 }
 super_stages = {
 &"time_warp": &"hourglass", &"starfall": &"constellation", &"eye_of_the_storm": &"tempest",

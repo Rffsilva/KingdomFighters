@@ -8,6 +8,5 @@ id = &"crusade"
 display_name = "Crusade"
 duration = 600
 poise_bonus = 1
-cost_percent = 50
 hit_bonus_damage = 3
-refill_stamina_percent = 100
+refill_dodge_percent = 100

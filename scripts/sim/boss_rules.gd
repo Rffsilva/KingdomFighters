@@ -580,7 +580,7 @@ static func raise_fallen(sim: CombatSim, index: int, f: FighterState) -> void:
 		var c := sim.fighters[best]
 		c.raised = true
 		c.health_milli = c.max_health() * 10 * a.raise_health_percent
-		c.stamina_milli = c.max_stamina() * 1000
+		c.dodge_charges = sim.rules.dodge_charges
 		c.stagger_milli = 0
 		c.status = FighterState.Status.FREE
 		sim.events.append({"type": "raise_fallen", "target": best, "boss": index, "pos": c.pos})

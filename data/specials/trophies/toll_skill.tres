@@ -18,7 +18,6 @@ description = "Strikes the spade on the ground: a ring of shock round him."
 startup = 18
 active = 6
 recovery = 19
-stamina_cost = 12
 damage = 9
 hitstun = 30
 blockstun = 14

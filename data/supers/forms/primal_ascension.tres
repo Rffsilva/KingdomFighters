@@ -7,7 +7,7 @@
 script = ExtResource("1_ipq61")
 id = &"primal_ascension"
 display_name = "Primal Ascension"
-description = "The wild wakes in you: your Combo is a cudgel's chain and your Unique is Heartwood Slam, for Stamina."
+description = "The wild wakes in you: your Combo is a cudgel's chain and your Unique is Heartwood Slam."
 startup = 14
 active = 6
 recovery = 20

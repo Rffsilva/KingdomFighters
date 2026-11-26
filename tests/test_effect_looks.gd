@@ -32,15 +32,11 @@ func _init() -> void:
 		_check(LOOKS.area_shapes[id] in EffectLooks.AREA_SHAPES, "%s: known area shape" % id)
 	for id in LOOKS.defense_shapes:
 		_check(LOOKS.defense_shapes[id] in EffectLooks.DEFENSE_SHAPES, "%s: known defense shape" % id)
-	_check(moves.any(func(a): return a.id in LOOKS.defense_shapes), "defense shapes name real actions")
 	for id in LOOKS.defense_shapes:
 		_check(moves.any(func(a): return a.id == id and a.kind != ActionData.Kind.ATTACK),
 			"%s: a parry or block" % id)
-	# The magic block is a purple bubble,
-	# the holy block a golden ward.
-	_check(LOOKS.defense_shape(&"catalyst_guard") == &"bubble", "the magic parry is a bubble")
-	_check(LOOKS.defense_shape(&"sunward_seal_guard") == &"holy", "the holy block is a ward")
-	_check(LOOKS.defense_shape(&"fists_parry") == &"plain", "other parries are plain")
+	# The Seal's and the Catalyst's blocks are gone (step 4a): every block is plain.
+	_check(LOOKS.defense_shape(&"round_shield_guard") == &"plain", "the shield's Block is plain")
 	# Shapes that fit: arrows for bows, a quake for Earthquake, a clock for Time Warp.
 	_check(LOOKS.projectile_shape(&"hunting_bow_light", 600) == &"arrow", "bow shoots arrows")
 	_check(LOOKS.projectile_shape(&"boulder_toss", 300) == &"boulder", "Boulder Toss throws a boulder")

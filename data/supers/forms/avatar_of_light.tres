@@ -7,7 +7,7 @@
 script = ExtResource("1_18xb0")
 id = &"avatar_of_light"
 display_name = "Avatar of Light"
-description = "You become an avatar of light: your Combo strikes with a sceptre's chain and your Unique calls a Column of Judgment, for Stamina."
+description = "You become an avatar of light: your Combo strikes with a sceptre's chain and your Unique calls a Column of Judgment."
 startup = 14
 active = 6
 recovery = 20

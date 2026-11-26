@@ -9,8 +9,6 @@ extends Resource
 ## Poise levels added to the fighter's rank when attacked: 1 means light
 ## attacks no longer make a Normal-rank fighter flinch.
 @export var poise_bonus := 0
-## Stamina costs are multiplied by this percent (25 = 75% cheaper).
-@export var cost_percent := 100
 ## Movement speed, in percent of the fighter's own (130 = 30% faster).
 @export var move_speed_percent := 100
 ## Attack and Special speed, in percent: their SF and RF play this much faster
@@ -30,8 +28,12 @@ extends Resource
 @export var dot_interval := 30
 
 @export_group("When applied")
-## Percent of the Stamina bar refilled when the buff starts (a BuffTiers refill step).
-@export var refill_stamina_percent := 0
+## Percent of the dodge charges refilled when the buff starts (a BuffTiers refill step).
+@export var refill_dodge_percent := 0
+
+@export_group("While it lasts")
+## Percent faster running Special cooldowns (20 = they count down 20% faster).
+@export var cooldown_cut_percent := 0
 
 @export_group("Transformation")
 ## A transformation (skill rework 2, 3-bar Supers): while the buff lasts, the

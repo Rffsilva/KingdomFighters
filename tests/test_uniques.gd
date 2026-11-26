@@ -15,7 +15,7 @@ func _init() -> void:
 	var tests: Array[Callable] = [
 		test_every_family_has_its_own_unique,
 		test_tiers_share_the_families_unique,
-		test_uniques_are_stamina_attacks,
+		test_uniques_are_free_attacks,
 		test_each_unique_hits_a_dummy_in_front,
 		test_unique_button_plays_the_unique,
 		test_each_unique_has_its_own_motion,
@@ -76,12 +76,12 @@ func test_tiers_share_the_families_unique() -> void:
 			_check(w.unique == base.unique, "%s shares %s's Unique" % [w.display_name, base.display_name])
 
 
-func test_uniques_are_stamina_attacks() -> void:
+func test_uniques_are_free_attacks() -> void:
 	for w in _families():
 		var u := w.unique
 		_check(u.kind == ActionData.Kind.ATTACK, "%s is an attack" % u.display_name)
-		_check(u.stamina_cost > 0 and u.cooldown_ticks == 0 and u.super_cost == 0 and not u.is_special,
-			"%s costs Stamina only" % u.display_name)
+		_check(u.cooldown_ticks == 0 and u.super_cost == 0 and not u.is_special,
+			"%s costs nothing but its recovery" % u.display_name)
 		_check(u.gatling_slot != ActionData.GatlingSlot.NONE, "%s cancels on hit like a Combo" % u.display_name)
 
 

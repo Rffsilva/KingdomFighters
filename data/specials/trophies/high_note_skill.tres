@@ -20,7 +20,6 @@ description = "A shrill note down the line: it slows."
 startup = 13
 active = 4
 recovery = 20
-stamina_cost = 12
 damage = 8
 hitstun = 24
 blockstun = 12

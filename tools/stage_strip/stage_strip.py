@@ -118,7 +118,7 @@ def steps(rel, slot, preset, walk, shots, off, reduced):
         out.append("static res://scripts/game/view_settings.gd reduced_effects 1")
     out += ["wait 5", "view show_hitboxes false",
             "preset res://data/presets/%s.tres %s=%s" % (preset, slot, rel), "set infinite_specials true",
-            "set infinite_stamina true", "set super_mode 2", "call reset", "wait 20"]
+            "set infinite_dodges true", "set super_mode 2", "call reset", "wait 20"]
     if walk:
         out.append("hold D %d" % walk)
     out += ["wait 20", "tap %s %d" % ("I" if slot == "super" else "Q", CAST_HOLD), "waituntil 0 STARTUP 0"]

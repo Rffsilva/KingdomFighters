@@ -45,7 +45,6 @@ func _init() -> void:
 	config.walls = map.wall_rects()
 	config.arena_half_width = map.half_px
 	config.arena_half_height = map.half_px
-	config.free_attack_stamina = true
 	var sim := CombatSim.new(config, seed_value)
 	# A level 30 preset (tier 3 or 4 gear, a spread that meets every requirement) by file name, else a sample character.
 	var stats: FighterStats

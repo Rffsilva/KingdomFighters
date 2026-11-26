@@ -7,5 +7,4 @@ script = ExtResource("1_script")
 id = &"scripture"
 display_name = "Scripture"
 duration = 570
-cost_percent = 50
 hit_bonus_damage = 2

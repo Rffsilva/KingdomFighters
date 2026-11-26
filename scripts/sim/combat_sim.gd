@@ -45,7 +45,7 @@ var next_action_serial := 1
 ## Movesets held back for a unit type (see weapon_of): built from data alone,
 ## so not part of the saved state.
 var _restricted_cache := {}
-## What a fighter's stats work out to (full Health, Stamina, Barrier ×1000
+## What a fighter's stats work out to (full Health, Barrier ×1000
 ## and the regen numerators), by the stats object itself (never by its id: a
 ## freed one's id can be given to another). Stats never change during a sim.
 var _derived_cache := {}
@@ -232,9 +232,6 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 		_start_action(f, next, input.aim_dir if input.aim_dir != Facing.NONE else input.move_dir)
 		f.buffered = null
 		f.buffer_ticks = 0
-	# Blocking: the fighter can turn but not move.
-	if f.is_in(ActionData.Kind.BLOCK, FighterState.Phase.ACTIVE) and input.move_dir != Facing.NONE:
-		f.facing = input.move_dir
 	if f.status == FighterState.Status.FREE and input.move_dir != Facing.NONE:
 		f.facing = input.move_dir
 		if f.status_effect and f.status_effect.rooted:
@@ -266,8 +263,6 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 	if input.dodge and dodge:
 		return dodge
 	var w := weapon_of(f)
-	if input.defense and w.defense:
-		return w.defense
 	var specials := f.specials()
 	var special_buttons := [input.special_1, input.special_2]
 	for k in mini(special_buttons.size(), specials.size()):
@@ -275,13 +270,13 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 			return specials[k]
 	if input.special_extra >= 0 and input.special_extra < specials.size() and specials[input.special_extra]:
 		return specials[input.special_extra]
-	if input.unique and w.unique_action():
-		return w.unique_action()
+	if input.unique:
+		# Y is Block with a shield in hand, the weapon's Unique otherwise (docs/design/roles-and-stats.md).
+		if w.defense:
+			return w.defense
+		if w.unique_action():
+			return w.unique_action()
 	if input.medium_attack or input.normal:
-		# Right after a blocked hit, the Combo (or medium) is the block's
-		# guard counter.
-		if in_guard_cancel(f) and f.block_resume.guard_counter:
-			return f.block_resume.guard_counter
 		if input.medium_attack and w.medium_attack:
 			return w.medium_attack
 		# Right after a parry, and in the last frames of a dash, the Combo is
@@ -298,6 +293,7 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 ## - a main hand weapon: all of its moves (two-handed ones too);
 ## - an off hand next to it (or alone, with Fists): its block replaces the
 ##   main hand's parry (B blocks with an off hand, parries without one).
+## Only a Shield gives a defense (Block, on the Unique button): nobody else defends.
 func weapon_of(f: FighterState) -> WeaponData:
 	var moves := _moveset_of(f)
 	if f.buff and f.buff.form_moves:
@@ -305,9 +301,23 @@ func weapon_of(f: FighterState) -> WeaponData:
 	var unit := f.stats.unit
 	if unit != null and unit.unarmed_weapon != null and weapon_away(f):
 		moves = unit.unarmed_weapon
+	if f.stats.shield_off_hand() == null:
+		moves = _undefended(moves)
 	if unit == null or (unit.uses_all_attacks() and unit.can_block):
 		return moves
 	return _restricted(unit, moves)
+
+
+## `moves` without a defense: only a shield blocks. Built once per moveset.
+func _undefended(moves: WeaponData) -> WeaponData:
+	if moves.defense == null:
+		return moves
+	var key := "undefended|%d" % moves.get_instance_id()
+	if not _restricted_cache.has(key):
+		var w: WeaponData = moves.duplicate()
+		w.defense = null
+		_restricted_cache[key] = w
+	return _restricted_cache[key]
 
 
 ## True while a weapon `f` threw to come back (ProjectileData.returns) is still in the air.
@@ -574,10 +584,8 @@ func buffer_frames_early(a: ActionData) -> int:
 ## `chain` is true when `a` comes from repeating the chain's button (see
 ## gatling_follow_up): only that cancels an attack into the next one.
 func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
-	if (f.stamina_milli < stamina_cost_milli(f, a) or f.super_milli < super_cost_milli(a, f)
-			or special_cooling(f, a)):
-		return false
-	if a.is_guard_counter and not in_guard_cancel(f):
+	if (f.super_milli < super_cost_milli(a, f) or special_cooling(f, a)
+			or (a.kind == ActionData.Kind.DODGE and f.dodge_charges <= 0)):
 		return false
 	if not has_class_for(f, a):
 		return false
@@ -587,16 +595,12 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 		FighterState.Status.FREE:
 			return true
 		FighterState.Status.BLOCKSTUN:
-			# A blocked hit's blockstun cancels into the guard counter or a dodge,
-			# a parry's into the parry counter (the medium attack).
+			# A Block's blockstun cancels into the counter (the medium attack), a Special, the Super or a dodge.
 			if in_parry_counter(f):
 				var w := weapon_of(f)
 				return (a == w.medium_attack or a == w.unique_action() or a.is_special
 					or a.super_cost > 0 or a.kind == ActionData.Kind.DODGE)
-			# A successful block cancels like a parry: the guard counter, the
-			# Unique, a Special, the Super or a dodge.
-			return in_guard_cancel(f) and (a.is_guard_counter or a == weapon_of(f).unique_action()
-				or a.is_special or a.super_cost > 0 or a.kind == ActionData.Kind.DODGE)
+			return false
 		FighterState.Status.ACTION:
 			# On hit, attacks can be canceled into a dodge.
 			var dodge_cancel := (a.kind == ActionData.Kind.DODGE
@@ -621,14 +625,9 @@ func is_auto_cancel(f: FighterState, a: ActionData) -> bool:
 	return a.kind != ActionData.Kind.ATTACK or a.super_cost > 0
 
 
-## In the guard cancel window right after a blocked hit.
-func in_guard_cancel(f: FighterState) -> bool:
-	return f.status == FighterState.Status.BLOCKSTUN and f.block_resume != null and f.guard_cancel_ticks > 0
-
-
-## In the parry counter window right after a parry (SimConfig.parry_counter_frames).
+## In the counter window right after a Block caught a hit (SimConfig.parry_counter_frames).
 func in_parry_counter(f: FighterState) -> bool:
-	return f.status == FighterState.Status.BLOCKSTUN and f.block_resume == null and f.guard_cancel_ticks > 0
+	return f.status == FighterState.Status.BLOCKSTUN and f.guard_cancel_ticks > 0
 
 
 ## Whether starting `a` now would be a dash attack: the medium attack, pressed
@@ -725,28 +724,6 @@ func is_gauge_cancel(f: FighterState, a: ActionData) -> bool:
 	if f.action.kind == ActionData.Kind.DODGE or f.phase() == FighterState.Phase.STARTUP:
 		return true
 	return in_heavy_cancel(f)
-
-
-## Attacks after the first in a chain cost more Stamina. Dexterity makes
-## every Stamina cost cheaper, and a buff can make everything cheaper.
-func stamina_cost_milli(f: FighterState, a: ActionData) -> int:
-	# Specials cost no Stamina (they have a cooldown instead, docs/design/roles-and-stats.md).
-	if a.is_special and not config.specials_cost_stamina:
-		return 0
-	# A Survivors run: attacks are free, only the dash and the block cost Stamina.
-	if config.free_attack_stamina and a.kind == ActionData.Kind.ATTACK:
-		return 0
-	# Combo hits (the X chain) are free for everyone: press whenever you want.
-	if is_combo_hit(f, a):
-		return 0
-	var cost := a.stamina_cost * 1000
-	if is_gatling(f, a) or is_special_cancel(f, a):
-		cost = cost * config.gatling_stamina_percent / 100
-	cost = cost * maxi(0, 100 - attack_attribute(f, a, AttributeData.Effect.DECREASE_STAMINA_COST)) / 100
-	if a.kind == ActionData.Kind.DODGE:
-		# Armor gems Reduce the Stamina a dash costs by a flat amount.
-		cost = maxi(0, cost - f.stats.armor_attribute(AttributeData.Effect.REDUCE_DASH_STAMINA) * 1000)
-	return _apply_cost_buff(f, cost)
 
 
 ## True for a hit of the Combo chain (the weapon's light, medium and heavy slots), not its Unique.
@@ -851,7 +828,6 @@ func _apply_cost_buff(f: FighterState, cost: int) -> int:
 
 
 func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
-	var stamina := stamina_cost_milli(f, a)
 	var cooldown := cooldown_ticks_of(f, a)
 	if a.is_special:
 		# Echo gems: a chance for a Special to start no cooldown.
@@ -870,10 +846,6 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 		f.chain_length = 1
 		f.chain_poise = -1
 		f.chain_start = a if a.kind == ActionData.Kind.ATTACK else null
-		# A guard counter is the medium attack with invulnerability: pressing
-		# the medium again continues its chain.
-		if a.is_guard_counter:
-			f.chain_start = weapon_of(f).medium_attack
 	# The parry counter cuts the blockstun short; whatever is cancelled out of
 	# the parry is immune through its SF and AF (the AF capped).
 	if in_parry_counter(f):
@@ -882,7 +854,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	# that action cost: it never came out.
 	if (a.super_cost > 0 and f.status == FighterState.Status.ACTION
 			and f.phase() == FighterState.Phase.STARTUP):
-		f.stamina_milli += f.paid_stamina_milli
+		f.dodge_charges = mini(rules.dodge_charges, f.dodge_charges + f.paid_dodge_charge)
 		if f.paid_cd_slot >= 0 and f.paid_cd_slot < f.special_cd.size():
 			f.special_cd[f.paid_cd_slot] = 0
 	if dir != Facing.NONE:
@@ -896,17 +868,20 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 		f.action_tick = a.startup
 		f.moved_on_tick = a.startup - 1
 		events.append({"type": "dash_attack", "attacker": fighters.find(f)})
-	f.stamina_milli -= stamina
 	f.super_milli -= super_cost_milli(a, f)
-	f.paid_stamina_milli = stamina
+	if a.kind == ActionData.Kind.DODGE:
+		f.dodge_charges -= 1
+		f.paid_dodge_charge = 1
+		if f.dodge_recharge_ticks <= 0:
+			f.dodge_recharge_ticks = _dodge_recharge_of(f)
 	var slot := special_slot(f, a)
 	if slot >= 0 and cooldown > 0:
 		while f.special_cd.size() <= slot:
 			f.special_cd.append(0)
 		f.special_cd[slot] = cooldown
 		f.paid_cd_slot = slot
-	if config.free_attack_stamina and a == weapon_of(f).unique and AutoCombat.applies(f):
-		f.auto_unique_ticks = a.stamina_cost * config.auto_unique_frames_per_stamina
+	if a == weapon_of(f).unique and AutoCombat.applies(f):
+		f.auto_unique_ticks = config.auto_unique_cooldown_ticks
 
 
 ## Proximity lock: every attack and Skill turns toward an opponent in its
@@ -969,7 +944,7 @@ func _enter_action(f: FighterState, a: ActionData) -> void:
 	f.action = a
 	f.action_serial = next_action_serial
 	next_action_serial += 1
-	f.paid_stamina_milli = 0
+	f.paid_dodge_charge = 0
 	f.paid_cd_slot = -1
 
 
@@ -1156,7 +1131,12 @@ func _resolve_hits() -> void:
 			f.connected_with.append(j)
 			# Remember the action and poise now: in a trade, applying the
 			# first hit clears the other attacker's action.
-			results.append({"type": _defense_type(t, f.pos), "attacker": i, "target": j,
+			var kind := _defense_type(t, f.pos)
+			if kind == "parry" and _line_break_ready(f, t):
+				# Line Breaker: a melee hit breaks a Block and lands.
+				_line_broken(f, i, t)
+				kind = "hit"
+			results.append({"type": kind, "attacker": i, "target": j,
 				"action": f.action, "poise": attack_poise(f), "facing": _push_facing(f, t), "melee": true,
 				"damage_milli": hit_damage_milli(f, f.action, true)})
 		_bat_bombs(f, i)
@@ -1251,7 +1231,7 @@ func _resolve_hits() -> void:
 			continue
 		var a: ActionData = r.action
 		if r.has("projectile"):
-			if r.type == "block" and t.unique_mask & Uniques.bit(Uniques.MIRROR_WALL):
+			if r.type == "parry" and t.unique_mask & Uniques.bit(Uniques.MIRROR_WALL):
 				_mirror(t, r.target, r.projectile, r.attacker, Uniques.value(t.stats, Uniques.MIRROR_WALL, 0))
 			elif r.type == "guard" and t.stats.unit != null and t.stats.unit.reflect_percent > 0:
 				_mirror(t, r.target, r.projectile, r.attacker, t.stats.unit.reflect_percent)
@@ -1308,34 +1288,6 @@ func _resolve_hits() -> void:
 			continue
 		if flinches and not _multi_hit_projectile(a):
 			t.hitstop_ticks = maxi(t.hitstop_ticks, a.hitstop)
-		if r.type == "block":
-			# No damage. Blockstun, with a short window to cancel it into the
-			# guard counter or a dodge; then back to the block (or its RF).
-			# Push only if the hit would have made the defender flinch.
-			var block := t.current_block()
-			_pay_block_hit(t, r.damage_milli)
-			t.clear_action()
-			t.status = FighterState.Status.BLOCKSTUN
-			t.stun_ticks = a.blockstun
-			t.block_resume = block
-			t.guard_cancel_ticks = block.guard_cancel_frames
-			if flinches:
-				_push(t, r.facing, a)
-			if r.melee and _line_break_ready(f, t):
-				# Line Breaker: part of the hit comes through, the block stays broken for a moment (no guard to
-				# come back to, no counter), and the guard cannot be raised until the stun is over.
-				_line_broken(f, r.attacker, t)
-				var chip := after_defense_milli(r.damage_milli, t) * Uniques.value(f.stats, Uniques.LINE_BREAK, 0) / 100
-				if chip > 0:
-					_take_damage(t, chip, true)
-				t.stun_ticks += Uniques.value(f.stats, Uniques.LINE_BREAK, 1) * TICKS_PER_SECOND / 10
-				t.block_resume = null
-				t.guard_cancel_ticks = 0
-				_check_ko(t, r.target)
-			var blocked := _event(r)
-			blocked["defense"] = block.id if block else &""
-			events.append(blocked)
-			continue
 		if r.type == "parry":
 			var perfect := is_perfect_parry(t)
 			var parry_recovery := t.action.recovery if t.action else 0
@@ -1346,7 +1298,6 @@ func _resolve_hits() -> void:
 			t.riposte_bonus_percent = ((config.perfect_parry_riposte_percent if perfect else config.parry_riposte_percent)
 				+ t.perfect_streak * config.parry_streak_riposte_percent)
 			t.riposte_bonus_ticks = config.parry_riposte_frames
-			_refund_parry(t, f, r.melee, perfect)
 			_fill_from_parry(t, r.damage_milli, perfect)
 			var freeze := config.perfect_parry_hitstop_frames if perfect else config.parry_hitstop_frames
 			t.hitstop_ticks = maxi(t.hitstop_ticks, freeze)
@@ -1786,7 +1737,7 @@ func _blood_bond(t: FighterState, f: FighterState, damage_milli: int) -> void:
 
 
 ## Urzha's Drumbeat: while an enemy is within 600 px, every `value 0` seconds the chant beats and the wearer and
-## the allies within `value 1` px recover `value 2` Stamina.
+## the allies within `value 1` px each get a dodge charge back.
 func _drumbeat(f: FighterState, index: int) -> void:
 	var near := false
 	for e in fighters:
@@ -1808,7 +1759,7 @@ func _drumbeat(f: FighterState, index: int) -> void:
 			continue
 		var d := ally.pos - f.pos
 		if d.x * d.x + d.y * d.y <= reach * reach:
-			ally.stamina_milli = mini(ally.max_stamina() * 1000, ally.stamina_milli + Uniques.value(f.stats, Uniques.DRUMBEAT, 2) * 1000)
+			ally.dodge_charges = mini(rules.dodge_charges, ally.dodge_charges + 1)
 	events.append({"type": "drumbeat", "attacker": index, "pos": f.pos, "radius": Uniques.value(f.stats, Uniques.DRUMBEAT, 1)})
 
 
@@ -2280,19 +2231,6 @@ func _apply_uniques() -> void:
 				break
 
 
-## A blocked hit costs Stamina: a share of its damage, cut by a Shield's
-## Strength. At 0 the block drops when its blockstun ends.
-func _pay_block_hit(t: FighterState, damage_milli: int) -> void:
-	var cost := damage_milli * config.block_hit_stamina_percent / 100
-	var off := t.stats.blocking_off_hand()
-	if off and off.off_hand_kind == WeaponData.OffHand.SHIELD:
-		cost = cost * (1000 - rules.off_hand_effect(off, t.stats)) / 1000
-	if off:
-		# Bastion gems in the off hand Decrease what blocking costs.
-		cost = cost * maxi(0, 100 - GearAttributes.sum(off, AttributeData.Effect.DECREASE_BLOCK_STAMINA)) / 100
-	t.stamina_milli = maxi(0, t.stamina_milli - cost)
-
-
 ## Bombs (ProjectileData.burst_radius) whose fuse ends this tick burst: every
 ## fighter hostile to the thrower within the radius of where the bomb lies is
 ## hit once, as by a projectile of its action (a block or parry still counts).
@@ -2462,7 +2400,7 @@ func _hit_tombstone(t: FighterState, index: int, attacker: int) -> void:
 
 
 ## `t` gets up from its pile of bones after revive_ticks: with a share of its
-## Health (RaceData.revive_health_percent), a full Barrier and Stamina.
+## Health (RaceData.revive_health_percent), a full Barrier and all its dodge charges.
 func _rise(t: FighterState, index: int) -> void:
 	t.bones_ticks = 0
 	if t.bones_unique:
@@ -2480,7 +2418,8 @@ func _rise(t: FighterState, index: int) -> void:
 func _stand_up(t: FighterState, health_milli: int) -> void:
 	t.health_milli = health_milli
 	t.barrier_milli = t.max_barrier() * 1000
-	t.stamina_milli = t.max_stamina() * 1000
+	t.dodge_charges = rules.dodge_charges
+	t.dodge_recharge_ticks = 0
 	t.stagger_milli = 0
 	t.status = FighterState.Status.FREE
 
@@ -2759,21 +2698,11 @@ func _advance_stagger(f: FighterState, index: int) -> void:
 ## Whether `t`'s parry is in its first active frames: a Perfect parry.
 func is_perfect_parry(t: FighterState) -> bool:
 	var a := t.action
-	if a == null or a.kind != ActionData.Kind.PARRY or t.status != FighterState.Status.ACTION:
+	if a == null or a.kind != ActionData.Kind.BLOCK or t.status != FighterState.Status.ACTION:
 		return false
 	var into := t.action_tick - a.startup
 	var frames := config.perfect_parry_frames
 	return into >= 0 and into < frames
-
-
-## Stamina back for a parry: a share of its cost (more than all of it when
-## Perfect), and for a Perfect parry of a melee hit, a share of what the
-## attacker paid.
-func _refund_parry(t: FighterState, attacker: FighterState, melee: bool, perfect: bool) -> void:
-	var back := t.paid_stamina_milli * (config.perfect_parry_refund_percent if perfect else config.parry_refund_percent) / 100
-	if perfect and melee:
-		back += attacker.paid_stamina_milli * config.perfect_parry_attacker_refund_percent / 100
-	t.stamina_milli = mini(t.max_stamina() * 1000, t.stamina_milli + back)
 
 
 ## A parry fills the Super gauge as if it had dealt part of the parried hit's damage.
@@ -2830,24 +2759,14 @@ func _punish_parried(f: FighterState, poise_level: int, perfect: bool) -> void:
 
 
 ## How `t` takes an attack coming from `from_pos`: "parry" during a parry's
-## AF (from any direction), "block" while a block faces it, else "hit".
+## AF (from any direction), "guard" for a boss's shield wall, else "hit".
 func _defense_type(t: FighterState, from_pos: Vector2i) -> String:
 	if t.is_parrying():
 		return "parry"
 	var d := from_pos - t.pos
-	if t.blocks_from(Facing.from_offset(d.x, d.y), block_arc_bonus(t)):
-		return "block"
 	if t.guards_from(Facing.from_offset(d.x, d.y)):
 		return "guard"
 	return "hit"
-
-
-## The steps a Catalyst in the off hand widens the block's area by.
-func block_arc_bonus(t: FighterState) -> int:
-	var off := t.stats.blocking_off_hand()
-	if off and off.off_hand_kind == WeaponData.OffHand.CATALYST:
-		return rules.off_hand_effect(off, t.stats)
-	return 0
 
 
 ## Pushes `t` back (or pulls it in) along the attacker's (or projectile's) facing.
@@ -3431,8 +3350,8 @@ func poise_damage_milli(f: FighterState, level: int) -> int:
 func apply_buff(f: FighterState, b: BuffData) -> void:
 	f.buff = b
 	f.buff_ticks = b.duration + f.stats.armor_attribute(AttributeData.Effect.ADD_BUFF_SECONDS) * TICKS_PER_SECOND
-	if b.refill_stamina_percent > 0:
-		f.stamina_milli = mini(f.stamina_milli + f.max_stamina() * b.refill_stamina_percent * 10, f.max_stamina() * 1000)
+	if b.refill_dodge_percent > 0:
+		f.dodge_charges = mini(f.dodge_charges + (rules.dodge_charges * b.refill_dodge_percent + 99) / 100, rules.dodge_charges)
 
 
 ## Damage (×1000) an attack deals to `t` after its armor's defense.
@@ -3555,24 +3474,42 @@ func _is_resting(f: FighterState) -> bool:
 			or f.barrier_delay_ticks != 0 or f.momentum_ticks != 0 or f.riposte_ticks != 0 or f.mark_ticks != 0 or f.hex_ticks != 0 or f.riposte_bonus_ticks != 0 or f.perfect_streak_ticks != 0 or f.parried_immune_ticks != 0 or f.poise_milli != 0 or f.poise_delay_ticks != 0 or f.stats.infinite_super):
 		return false
 	var d := _derived(f)
-	return (f.health_milli >= d[0] and f.stamina_milli == d[1]
-			and f.barrier_milli >= d[2] and not f.special_cd.any(func(c): return c > 0))
+	return (f.health_milli >= d[0] and f.dodge_charges >= rules.dodge_charges
+			and f.barrier_milli >= d[1] and not f.special_cd.any(func(c): return c > 0))
 
 
-## [full Health, Stamina, Barrier (×1000), Health and Stamina
-## regen per second (×1000)] of `f`'s stats.
+## [full Health, Barrier (×1000), Health regen per second (×1000)] of `f`'s stats.
 func _derived(f: FighterState) -> Array:
 	var stats := f.stats
 	if not cache_stats or not _derived_cache.has(stats):
-		var made := [f.max_health() * 1000, f.max_stamina() * 1000,
+		var made := [f.max_health() * 1000,
 			f.max_barrier() * 1000,
 			stats.health_regen_milli(rules) + f.max_health() * 10 * stats.race_regen_percent()
-				+ stats.armor_attribute(AttributeData.Effect.ADD_HEALTH_REGEN),
-			rules.stamina_regen_milli_per_second(stats) + stats.armor_attribute(AttributeData.Effect.ADD_STAMINA_REGEN)]
+				+ stats.armor_attribute(AttributeData.Effect.ADD_HEALTH_REGEN)]
 		if not cache_stats:
 			return made
 		_derived_cache[stats] = made
 	return _derived_cache[stats]
+
+
+## Ticks for one dodge charge to come back: the rule's, faster with the race's dodge percent.
+func _dodge_recharge_of(f: FighterState) -> int:
+	return maxi(1, rules.dodge_recharge_ticks * 100 / maxi(1, f.stats.dodge_percent()))
+
+
+## One dodge charge comes back every `dodge_recharge_ticks`; the timer runs only while a charge is missing.
+func _recharge_dodge(f: FighterState) -> void:
+	if f.dodge_charges >= rules.dodge_charges:
+		f.dodge_charges = rules.dodge_charges
+		f.dodge_recharge_ticks = 0
+		return
+	if f.dodge_recharge_ticks <= 0:
+		f.dodge_recharge_ticks = _dodge_recharge_of(f)
+	f.dodge_recharge_ticks -= 1
+	if f.dodge_recharge_ticks <= 0:
+		f.dodge_charges += 1
+		if f.dodge_charges < rules.dodge_charges:
+			f.dodge_recharge_ticks = _dodge_recharge_of(f)
 
 
 func _advance_timers(f: FighterState, index: int) -> void:
@@ -3603,11 +3540,6 @@ func _advance_timers(f: FighterState, index: int) -> void:
 		f.riposte_bonus_ticks -= 1
 		if f.riposte_bonus_ticks == 0:
 			f.riposte_bonus_percent = 0
-	# Stamina doesn't regenerate during any frame of an action that costs it.
-	var regen_stamina := not (f.status == FighterState.Status.ACTION and f.action.stamina_cost > 0
-			and (config.specials_cost_stamina or not f.action.is_special)
-			and not (config.free_attack_stamina and f.action.kind == ActionData.Kind.ATTACK)
-			and not is_combo_hit(f, f.action))
 	# During hit freeze, action and stun timers and the buffer countdown pause.
 	var frozen := f.hitstop_ticks > 0
 	if frozen:
@@ -3626,48 +3558,42 @@ func _advance_timers(f: FighterState, index: int) -> void:
 			return
 		match f.status:
 			FighterState.Status.ACTION:
-				# A held block waits on its last AF frame.
-				if f.holding_block:
-					_hold_block(f)
-				else:
-					f.action_tick += 1
-					_speed_up(f)
-					if f.action.sweep_turns > 0:
-						_sweep(f, index)
-					if _block_holds(f):
-						f.action_tick -= 1
-						f.holding_block = true
-					elif f.action_tick >= f.action.total_frames():
-						if f.action.next_action:
-							_enter_action(f, f.action.next_action)
-						else:
-							f.status = FighterState.Status.FREE
-							f.clear_action()
+				f.action_tick += 1
+				_speed_up(f)
+				if f.action.sweep_turns > 0:
+					_sweep(f, index)
+				if f.action_tick >= f.action.total_frames():
+					if f.action.next_action:
+						_enter_action(f, f.action.next_action)
+					else:
+						f.status = FighterState.Status.FREE
+						f.clear_action()
 			FighterState.Status.HITSTUN, FighterState.Status.BLOCKSTUN:
 				f.stun_ticks -= 1
 				if f.guard_cancel_ticks > 0:
 					f.guard_cancel_ticks -= 1
 				if f.stun_ticks <= 0:
-					var resume := f.block_resume
 					if f.stunned:
 						f.stunned = false
 						f.stun_immunity_ticks = config.stun_immunity_frames
 					f.status = FighterState.Status.FREE
 					f.guard_cancel_ticks = 0
 					f.combo_hits = 0
-					if resume:
-						_resume_block(f, resume)
 
 	var d := _derived(f)
-	if regen_stamina:
-		f.stamina_milli = mini(d[1], f.stamina_milli + d[4] / TICKS_PER_SECOND)
-	heal(f, d[3] / TICKS_PER_SECOND)
+	_recharge_dodge(f)
+	heal(f, d[2] / TICKS_PER_SECOND)
 	for k in f.special_cd.size():
 		if f.special_cd[k] > 0:
 			f.special_cd[k] -= 1
-	_regen_barrier(f, d[2])
-	if f.stats.infinite_stamina:
-		f.stamina_milli = f.max_stamina() * 1000
+			if f.buff != null and f.buff.cooldown_cut_percent > 0 and f.special_cd[k] > 0:
+				# Faster while a buff lasts: an extra tick off, spread by the tick count.
+				var pct := f.buff.cooldown_cut_percent
+				f.special_cd[k] -= (tick + 1) * pct / 100 - tick * pct / 100
+				f.special_cd[k] = maxi(0, f.special_cd[k])
+	_regen_barrier(f, d[1])
+	if f.stats.infinite_dodges:
+		f.dodge_charges = rules.dodge_charges
 	if f.stats.infinite_specials:
 		reset_cooldowns(f)
 	if f.stats.infinite_super:
@@ -3697,13 +3623,6 @@ func _regen_barrier(f: FighterState, cap: int) -> void:
 ## projectiles and cancel windows are unchanged.
 func _speed_up(f: FighterState) -> void:
 	var a := f.action
-	if a.kind == ActionData.Kind.BLOCK:
-		# A Buckler's Dexterity plays the block's SF and RF faster.
-		var off := f.stats.blocking_off_hand()
-		if off == null or off.off_hand_kind != WeaponData.OffHand.BUCKLER:
-			return
-		_carry_speed(f, a, rules.off_hand_effect(off, f.stats))
-		return
 	if a.kind != ActionData.Kind.ATTACK:
 		return
 	# Tenths of a percent faster than normal.
@@ -3747,38 +3666,6 @@ func _carry_speed(f: FighterState, a: ActionData, faster: int) -> void:
 	var next := f.action_tick + 1
 	if next < a.startup or (f.action_tick >= a.startup + a.active and next < a.total_frames()):
 		f.action_tick = next
-
-
-## A block reaching the end of its AF with the button still held stays up.
-func _block_holds(f: FighterState) -> bool:
-	var a := f.action
-	return (a.kind == ActionData.Kind.BLOCK and f.defense_held and f.stamina_milli > 0
-		and f.action_tick == a.startup + a.active)
-
-
-## One frame of a block held past its AF: drains Stamina. Letting go, or
-## running out of Stamina, drops it: its RF follows.
-func _hold_block(f: FighterState) -> void:
-	if f.defense_held:
-		var drain := f.action.block_stamina_drain_per_second * 1000 / TICKS_PER_SECOND
-		var off := f.stats.blocking_off_hand()
-		if off and off.off_hand_kind == WeaponData.OffHand.SEAL:
-			drain = drain * (1000 - rules.off_hand_effect(off, f.stats)) / 1000
-		f.stamina_milli -= drain
-	if not f.defense_held or f.stamina_milli <= 0:
-		f.stamina_milli = maxi(0, f.stamina_milli)
-		f.holding_block = false
-
-
-## After the blockstun of a blocked hit: back into the block if it's still
-## held (and there's Stamina), otherwise into its RF.
-func _resume_block(f: FighterState, block: ActionData) -> void:
-	_enter_action(f, block)
-	if f.defense_held and f.stamina_milli > 0:
-		f.action_tick = block.startup + block.active - 1
-		f.holding_block = true
-	else:
-		f.action_tick = block.startup + block.active
 
 
 ## Fighters from which `_separate_fighters` groups them in cells instead of testing every pair.

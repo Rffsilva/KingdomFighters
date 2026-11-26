@@ -8,13 +8,12 @@
 script = ExtResource("1_script")
 id = &"crusade"
 display_name = "Crusade"
-description = "Charges far forward and smites the first enemy hit, setting them burning, then grants Crusade: refilled Stamina, extra poise, cheaper costs and bonus hit damage."
+description = "Charges far forward and smites the first enemy hit, setting them burning, then grants Crusade: refilled dodge charges, extra poise and bonus hit damage."
 required_class = 1
 kind = 0
 startup = 6
 active = 16
 recovery = 14
-stamina_cost = 0
 damage_percent = 87
 hitstun = 50
 blockstun = 20

@@ -18,7 +18,6 @@ description = "You shriek: a ring of wind bursts round you."
 startup = 17
 active = 6
 recovery = 18
-stamina_cost = 12
 damage = 8
 hitstun = 28
 blockstun = 14

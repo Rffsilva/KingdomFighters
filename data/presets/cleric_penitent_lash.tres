@@ -33,7 +33,6 @@
 script = ExtResource("1_script")
 display_name = "Cleric Lash"
 max_health = 200
-max_stamina = 150
 health_regen = true
 move_speed = 260
 body_radius = 24

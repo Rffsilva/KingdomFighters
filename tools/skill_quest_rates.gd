@@ -89,7 +89,6 @@ func _init() -> void:
 func _run(archetype: StringName, seconds: int, level: int) -> Dictionary:
 	var run_config: SurvivorConfig = load("res://data/survivors/survivor_config.tres")
 	var config: SimConfig = (load("res://data/sim_config.tres") as SimConfig).duplicate()
-	config.free_attack_stamina = true
 	config.arena_half_width = run_config.field_half_px
 	config.arena_half_height = run_config.field_half_px
 	var seed_value := 11

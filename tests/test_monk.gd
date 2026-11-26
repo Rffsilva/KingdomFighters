@@ -223,7 +223,7 @@ func test_monk_weapon_stats() -> void:
 		var sc: StatScaling = w.scaling
 		_check(sc.dexterity == sc.spirit and sc.dexterity > 0 and sc.strength == 0 and sc.intelligence == 0,
 			"%s: equal Precision and Spirit" % w.display_name)
-		_check(w.defense.kind == ActionData.Kind.PARRY and not w.is_shield, "%s parries" % w.display_name)
+		_check(w.defense == null and not w.is_shield, "%s has no block" % w.display_name)
 	_check(WRAPS.damage == 23 and not WRAPS.two_handed, "Spirit Fists: 23, weight 2, one-handed")
 	_check(SCYTHE.damage == 21 and SCYTHE.two_handed, "Scythe: 21, weight 8, two-handed")
 	_check([WRAPS.attack_damage(WRAPS.light_attack), WRAPS.attack_damage(WRAPS.medium_attack),
@@ -312,14 +312,13 @@ func test_ascending_dragon_is_an_invulnerable_ranged_uppercut() -> void:
 	_check(a.required_class == ActionData.WeaponClass.RANGED and a.is_special, "a Ranged Special")
 	var sim := _sim(WRAPS, null, 10, a)
 	var player := sim.fighters[0]
-	var stamina := player.stamina_milli
 	var strike := DUMMY.weapon.light_attack
 	# The dummy's strike becomes active on the uppercut's last SF frame.
 	var start := strike.startup - a.startup + 1
 	_run(sim, start + 1, {0: [null, _input("light", 4)], start: [_input("x"), null]})
 	_check(player.action == a, "starts")
-	_check(player.special_cd.size() > 0 and player.special_cd[0] > 0 and player.stamina_milli >= stamina,
-		"starts its cooldown, costs no Stamina")
+	_check(player.special_cd.size() > 0 and player.special_cd[0] > 0,
+		"starts its cooldown")
 	var events := _run(sim, strike.startup + 1 - sim.tick)
 	_check(events.any(func(e): return e.type == "evade"), "invulnerable during its SF")
 	_check(player.health() == player.max_health(), "no damage taken")
@@ -523,8 +522,8 @@ func test_nirvana_rush_dashes_in_and_buffs_on_contact() -> void:
 	_check(_hits(events) >= hits - 1, "rushes 150 px and lands its flurry (%d hits)" % _hits(events))
 	_check(_taken(sim) - _dot(events) == _hits(events) * WRAPS.attack_damage(a), "%d damage each" % WRAPS.attack_damage(a))
 	_check(player.buff == a.contact_buff, "Nirvana on contact")
-	_check(a.contact_buff.poise_bonus == 1 and a.contact_buff.cost_percent == 80 and a.contact_buff.duration > 0,
-		"+1 poise, costs × 80%")
+	_check(a.contact_buff.poise_bonus == 1 and a.contact_buff.duration > 0,
+		"+1 poise")
 	var whiff := _sim(WRAPS, null, 600, a)
 	_use(whiff, a)
 	_check(whiff.fighters[0].buff == null, "no buff on a whiff")

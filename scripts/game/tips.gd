@@ -14,10 +14,10 @@ const LEGEND_RUNS := 3
 ## id -> the line. Plain words, no numbers that retuning could make wrong.
 const TEXTS := {
 	&"tree_point": "A point waits for the Great Tree. It hangs behind the throne, and a leaf on its tapestry shows while a point is unspent.",
-	&"low_stamina": "Stamina is low. Attacks, blocks and dashes cost it, and it refills by itself when you hold back for a moment.",
+	&"no_dodge": "No dodge charge left. You hold two, and one comes back every three seconds.",
 	&"skill_ready": "A Skill is ready: its slot on the bar lights up. A Special has a cooldown, and your Combo and Unique hits shorten it.",
-	&"super_ready": "Your Super is ready. It costs gauge, not Stamina, and you are safe while it starts up.",
-	&"perfect_parry": "Perfect parry! Block just before a hit lands: it stuns the attacker, refills Stamina and feeds your gauge.",
+	&"super_ready": "Your Super is ready. It costs gauge, and you are safe while it starts up.",
+	&"perfect_block": "Perfect Block! Press the Unique button just before a hit lands: it stuns the attacker and feeds your gauge.",
 	&"level_waiting": "You have levels waiting. Walk to the Trainer to spend them.",
 	&"world_camp": "A banner marks a goblin camp. Step close and it wakes; win, and its chest is yours.",
 	&"world_chest": "A chest opened with Interact stays yours even if you fall later. Unopened ones are lost when you fall.",

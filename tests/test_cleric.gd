@@ -231,9 +231,7 @@ func test_cleric_weapons_stats() -> void:
 		for k in 2:
 			_check(moves[k].damage_percent < moves[k + 1].damage_percent,
 				"%s hits softer than %s" % [moves[k].display_name, moves[k + 1].display_name])
-		# The Seal has the holy block (2026-10-21); the others parry.
-		var kind := ActionData.Kind.BLOCK if w == SEAL else ActionData.Kind.PARRY
-		_check(w.defense.kind == kind, "%s: its defense" % w.display_name)
+		_check(w.defense == null, "%s: no block of its own" % w.display_name)
 	# The Seal is an off hand: its weight is the strength of its block, not a damage scaling.
 	_check(LASH.scaling.spirit > SCEPTRE.scaling.spirit, "the Lash scales above the two-handed Sceptre")
 	# 0 stats: the light deals its percent; Spirit raises it.
@@ -470,11 +468,11 @@ func test_triune_pillars_strike_three_spots() -> void:
 func test_hymn_of_the_faithful_blesses_the_user() -> void:
 	var sim := _sim(SEAL, null, 200, HYMN)
 	var player := sim.fighters[0]
-	player.stamina_milli = 0
+	player.dodge_charges = 0
 	_use(sim, HYMN, HYMN.startup + 1)
 	var b := HYMN.self_buff
-	_check(player.buff == b and b.poise_bonus == 1 and b.cost_percent == 65, "+1 poise, costs x 65%")
-	_check(player.stamina_milli == player.max_stamina() * 1000, "Stamina refilled")
+	_check(player.buff == b and b.poise_bonus == 1, "+1 poise")
+	_check(player.dodge_charges == sim.rules.dodge_charges, "dodge charges refilled")
 
 
 func test_seraphs_descent_leaps_through() -> void:
@@ -501,8 +499,8 @@ func test_divine_intervention_saves_the_day() -> void:
 	_check(player.is_invulnerable(), "through SF and AF")
 	_check(player.health() == 20 + DIVINE.heal, "heals %d" % DIVINE.heal)
 	_check(player.buff == DIVINE.self_buff, "Divine Grace")
-	_check(player.buff.poise_bonus == 1 and player.buff.cost_percent == 50 and player.buff.duration > 0,
-		"+1 poise, costs halved")
+	_check(player.buff.poise_bonus == 1 and player.buff.duration > 0,
+		"+1 poise")
 	_check(_hits(events, [DIVINE.id]).size() == 1, "and blasts the target away")
 	_run(sim, DIVINE.hitstop + 3)
 	_check(not player.is_invulnerable(), "hittable in RF")

@@ -7,7 +7,7 @@
 script = ExtResource("1_k5ut6")
 id = &"champion_of_the_sands"
 display_name = "Champion of the Sands"
-description = "The crowd roars your name: your Combo swings an axe's chain and your Unique spins a Bloodsand Maelstrom, for Stamina."
+description = "The crowd roars your name: your Combo swings an axe's chain and your Unique spins a Bloodsand Maelstrom."
 startup = 14
 active = 6
 recovery = 20

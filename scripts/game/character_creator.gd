@@ -77,15 +77,15 @@ var look: Appearance
 ## The new character's archetype (null while changing the look of one made).
 var archetype: ArchetypeData
 ## Weapon style help on the Weapons step.
-const STYLE_TWO_HANDED := "Two-handed: fills both hands, so no off hand. Its base damage is higher, and it still parries with B, but you cannot block."
-const STYLE_ONE_HANDED := "One-handed alone: the other hand stays free. B parries (time it to counter), and you keep the freedom to add an off hand, or a second one-handed weapon, later."
-const STYLE_OFF_HAND := "One-handed plus an off hand: the off hand has no attacks, but B holds a block that soaks hits, safer than a parry. Your damage comes from the main hand only."
-const STYLE_DUAL_WIELD := "Dual wield: a one-handed weapon in the off hand. B parries with it (time it for a Perfect parry), it makes no attacks, and it adds %d%% of its base damage to your attacks. You give up the block."
+const STYLE_TWO_HANDED := "Two-handed: fills both hands, so no off hand. Its base damage is higher, but it has no shield, so the Unique button is its Unique."
+const STYLE_ONE_HANDED := "One-handed alone: the other hand stays free. Y is its Unique, and you keep the freedom to add an off hand, or a second one-handed weapon, later."
+const STYLE_OFF_HAND := "One-handed plus an off hand: a Shield has no attacks, but Y becomes a timed Block: a Perfect Block stuns the attacker. Your damage comes from the main hand only."
+const STYLE_DUAL_WIELD := "Dual wield: a one-handed weapon in the off hand. it makes no attacks and adds %d%% of its base damage to your attacks. No one parries."
 const OFF_HAND_HELP := {
-	WeaponData.OffHand.SHIELD: "Shield (Strength): each blocked hit costs less Stamina.",
-	WeaponData.OffHand.SEAL: "Seal (Spirit): holding the block drains less Stamina.",
-	WeaponData.OffHand.CATALYST: "Catalyst (Intelligence): the block covers a wider arc.",
-	WeaponData.OffHand.BUCKLER: "Buckler (Precision): the block comes up faster.",
+	WeaponData.OffHand.SHIELD: "Shield (Strength): Y blocks instead of the Unique.",
+	WeaponData.OffHand.SEAL: "Seal (Spirit): an off hand with no block.",
+	WeaponData.OffHand.CATALYST: "Catalyst (Intelligence): an off hand with no block.",
+	WeaponData.OffHand.BUCKLER: "Buckler (Precision): an off hand with no block.",
 }
 
 ## The new character's weapons: main hand and off hand (null = empty), the

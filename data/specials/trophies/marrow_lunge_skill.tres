@@ -18,7 +18,6 @@ description = "A long lunge across the floor."
 startup = 15
 active = 6
 recovery = 19
-stamina_cost = 12
 damage = 11
 hitstun = 32
 blockstun = 14

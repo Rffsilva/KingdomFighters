@@ -18,7 +18,6 @@ description = "Drives the pole into the ground: a ring of force."
 startup = 18
 active = 6
 recovery = 20
-stamina_cost = 12
 damage = 10
 hitstun = 30
 blockstun = 14

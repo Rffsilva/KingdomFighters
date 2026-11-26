@@ -55,7 +55,7 @@ extends Resource
 @export var patrol_sight_px := 420
 ## Pixels a tick a patrol walks.
 @export var patrol_speed := 2
-## The Quartermaster's restock (Health, Stamina and Specials to full) costs this much gold a monster level.
+## The Quartermaster's restock (Health and Specials to full) costs this much gold a monster level.
 @export var quartermaster_gold_per_level := 6
 ## The board: how many bounties stand at once, and the gold of one a monster level (a jewel too).
 @export var bounty_count := 3

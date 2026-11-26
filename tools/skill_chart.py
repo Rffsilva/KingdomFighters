@@ -123,9 +123,8 @@ def buff_value(b):
     effect = (b.get("poise_bonus", 0) * 2
               + abs(100 - b.get("move_speed_percent", 100)) / 10
               + abs(100 - b.get("action_speed_percent", 100)) / 10
-              + (100 - b.get("cost_percent", 100)) / 10
               + b.get("hit_bonus_damage", 0) / 2)
-    return effect * min(seconds, 20) / 5 + 3 * (b.get("refill_stamina_percent", 0)) / 100
+    return effect * min(seconds, 20) / 5 + 3 * (b.get("refill_dodge_percent", 0)) / 100
 
 
 def cc_value(status):
