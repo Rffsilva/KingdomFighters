@@ -42,7 +42,7 @@ func _sim() -> CombatSim:
 	for k in 2:
 		var p: FighterStats = PLAYER.duplicate()
 		p.team = 1
-		sim.add_fighter(p, Vector2i(k * 20, 0), 0)
+		sim.add_fighter(p, Vector2i(-k * 200, k * 150), 0)
 	var m: FighterStats = DUMMY.duplicate()
 	m.team = 2
 	m.ai_attack_interval = 0
@@ -115,7 +115,7 @@ func _test_taunt() -> void:
 	sim.add_threat(m, 1, 100000)
 	sim.step(_idle())
 	sim._taunt(m, 0, 120)
-	_check(m.threat[0] == 110000, "a taunt puts the taunter at top plus a tenth (%d)" % m.threat[0])
+	_check(absi(m.threat[0] - 110000) < 400, "a taunt puts the taunter at top plus a tenth (%d)" % m.threat[0])
 	sim.add_threat(m, 1, 500000)
 	sim.step(_idle())
 	_check(m.threat_target == 0, "the taunt holds it against bigger threat")

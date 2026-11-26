@@ -3558,7 +3558,7 @@ func add_heal_threat(healer: int, healed_milli: int) -> void:
 	if amount <= 0:
 		return
 	for t in fighters:
-		if t.status == FighterState.Status.KO or t.dormant or not hostile(t, fighters[healer]) or t.stats.unit == null:
+		if t.status == FighterState.Status.KO or t.dormant or not hostile(t, fighters[healer]):
 			continue
 		var fighting := false
 		for v in t.threat:
