@@ -134,6 +134,18 @@ extends Resource
 @export var super_bar_size := 100
 @export var super_gain_milli_per_damage := 300
 @export var super_taken_milli_per_damage := 150
+## Threat (docs/design/roles-and-stats.md, Proposed): a monster goes for whoever earned the most. Poise damage
+## dealt adds `threat_per_poise` percent of itself, plain damage `threat_per_damage`, a heal on an ally
+## `threat_per_heal` (to every monster already fighting); a fighter with a shield in hand makes
+## `shield_threat_percent`. It decays `threat_decay_percent_per_second`. A new target must beat the current
+## one by `threat_switch_percent` (percent of it). A taunt sets the taunter to the top plus `taunt_top_percent`.
+@export var threat_per_poise := 100
+@export var threat_per_damage := 25
+@export var threat_per_heal := 50
+@export var shield_threat_percent := 200
+@export var threat_decay_percent_per_second := 10
+@export var threat_switch_percent := 110
+@export var taunt_top_percent := 10
 ## Arena size in pixels, centered on the origin.
 @export var arena_half_width := 560
 @export var arena_half_height := 400
@@ -167,6 +179,13 @@ extends Resource
 @export var auto_support_range := 160
 ## A heal goes off only below this percent of max Health.
 @export var auto_heal_below_percent := 70
+## Cast on release: a Skill button let go within this many ticks is a tap (the Skill goes where the stick pointed
+## at the release); held longer, it was aimed (the cast indicator shows from here). Proposed.
+@export var cast_tap_ticks := 8
+## A single-target heal aimed with a direction reaches the ally nearest that direction within this many pixels
+## (an ActionData's own `heal_range` first), and only one inside the cone of this cosine (x 1000, 500 is 60 degrees).
+@export var heal_aim_range_px := 260
+@export var heal_aim_min_permille := 500
 ## Walking speed, in percent, while an automatic attack plays (one that
 ## doesn't move the fighter itself).
 @export var auto_walk_percent := 70

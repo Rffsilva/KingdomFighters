@@ -163,6 +163,8 @@ var controller := ANY_CONTROLLER
 ## Touch: action -> held, and the on-screen stick (length 0 to 1).
 var touch_held := {}
 var touch_stick := Vector2.ZERO
+## Touch: where a thumb dragging off a held Skill button aims it (length 1), ZERO when it isn't aiming.
+var touch_aim := Vector2.ZERO
 
 ## Per device (and "touch"): action -> whether it was active last poll.
 var _was_active := {}
@@ -378,9 +380,12 @@ func sim_input(state: Dictionary) -> SimInput:
 	input.defense = state.defense.pressed
 	input.defense_held = state.defense.held
 	input.dodge = state.dodge.pressed
-	input.special_1 = state.special_1.pressed
-	input.special_2 = state.special_2.pressed
-	input.super_move = state.super.pressed
+	# The Skills cast when the button lets go (SimInput.special_1_held): a tap casts at once, a hold aims.
+	input.special_1_held = state.special_1.held
+	input.special_2_held = state.special_2.held
+	input.super_held = state.super.held
+	if touch_aim != Vector2.ZERO and (input.special_1_held or input.special_2_held or input.super_held):
+		input.aim_dir = Facing.from_stick(touch_aim, 0.01)
 	input.auto_flags = AutoSettings.flags()
 	return input
 

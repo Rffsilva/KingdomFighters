@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"vow_of_the_martyr"
 display_name = "Vow of the Martyr"
-description = "Takes the blow and answers it: a Hyperarmored stance that heals you and ends in a crushing swing."
+description = "Takes the blow and answers it: a Hyperarmored stance that heals you and ends in a crushing swing. Taunts what it hits."
 required_class = 1
 kind = 0
 startup = 4
@@ -28,3 +28,4 @@ hyperarmor_percent = 60
 requires_strength = 48
 requires_spirit = 36
 next_action = ExtResource("2_ref")
+taunt_ticks = 300

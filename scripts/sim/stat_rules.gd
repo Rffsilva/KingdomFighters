@@ -25,6 +25,9 @@ extends Resource
 ## for each player past the first, and the most players it counts.
 @export var coop_health_percent_per_player := 30
 @export var coop_max_players := 8
+## A Boss made for a party of 3 or more hits this many percent harder for each player past 2
+## (FighterStats.party_scale), so roles matter. Solo and duo bosses are unchanged (Proposed).
+@export var boss_party_damage_percent_per_player := 10
 ## Seconds a fighter that regenerates takes to heal from empty to full Health,
 ## the same for everyone (decided 2026-10-27): no stat or gear changes it.
 @export var health_regen_seconds := 60
@@ -189,6 +192,13 @@ func max_health(s: FighterStats) -> int:
 	# Health, then by the race and co-op percentages.
 	var flat := s.max_health + health_per_level * levels_past_first(s) + s.armor_health(self) + eff(s.vitality) * health_per_point / 1000
 	return flat * (100 + s.armor_health_percent(self)) / 100 * s.health_percent() * coop_percent(s, coop_health_percent_per_player) / 10000
+
+
+## A Boss's damage percent for its party (see `boss_party_damage_percent_per_player`); 100 for all else.
+func boss_party_damage_percent(s: FighterStats) -> int:
+	if s.unit == null or s.unit.category != UnitData.Category.BOSS or s.party_scale <= 2:
+		return 100
+	return 100 + boss_party_damage_percent_per_player * (mini(s.party_scale, coop_max_players) - 2)
 
 
 ## A monster made for a party has this many percent more Health (and poise,
