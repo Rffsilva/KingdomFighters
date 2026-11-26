@@ -86,8 +86,8 @@ extends Resource
 ## A stat card's points, and how much of max Health Second Breath heals.
 @export var stat_points := 4
 @export var heal_percent := 50
-## Run boons: percent a card adds (move speed, every area's radius, Mana
-## regeneration and Super gauge gain) and how many of each a run takes.
+## Run boons: percent a card adds (move speed, every area's radius, Special
+## recharge and Super gauge gain) and how many of each a run takes.
 @export var speed_boon_percent := 8
 @export var area_boon_percent := 10
 @export var recovery_boon_percent := 15

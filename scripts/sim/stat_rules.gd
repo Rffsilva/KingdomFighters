@@ -28,11 +28,8 @@ extends Resource
 ## Seconds a fighter that regenerates takes to heal from empty to full Health,
 ## the same for everyone (decided 2026-10-27): no stat or gear changes it.
 @export var health_regen_seconds := 60
-## The same for Mana and Stamina: seconds to refill from empty, so Stamina
-## comes back in 15 seconds, Mana in 30 and Health in a minute.
-@export var mana_regen_seconds := 30
+## The same for Stamina: seconds to refill from empty.
 @export var stamina_regen_seconds := 10
-@export var mana_per_level := 1
 @export var stamina_per_level := 4
 @export var carry_capacity_per_level := 1
 ## Soldiers have no stats to spend, so their level scales their damage on a
@@ -96,10 +93,8 @@ extends Resource
 @export var stamina_per_point := 3
 
 @export_group("Intelligence")
-## Max Mana per effective point (Mana goes in step 3).
-@export var mana_per_point := 4
-## Shorter Special cooldowns, tenths of a percent per effective point (3 = -0.3%). Only stored here: step 3 puts
-## cooldowns in and applies and shows it. Never cast time, never the Super.
+## Shorter Special cooldowns, tenths of a percent per effective point (3 = -0.3%), applied when a Special's
+## cooldown is set (CombatSim.cooldown_ticks_of). Never cast time, never the Super.
 @export var cooldown_cut_tenths_per_point := 3
 
 @export_group("Spirit")
@@ -211,21 +206,9 @@ func health_regen_milli_per_second(s: FighterStats) -> int:
 	return max_health(s) * 1000 / health_regen_seconds
 
 
-## Soldiers have no Mana.
-func max_mana(s: FighterStats) -> int:
-	if not s.has_mana():
-		return 0
-	return (s.max_mana + mana_per_level * levels_past_first(s) + eff(s.intelligence) * mana_per_point / 1000
-		+ s.armor_attribute(AttributeData.Effect.ADD_MAX_MANA)) * s.mana_percent() / 100
-
-
 func max_stamina(s: FighterStats) -> int:
 	return (s.max_stamina + stamina_per_level * levels_past_first(s) + eff(s.dexterity) * stamina_per_point / 1000
 		+ s.armor_attribute(AttributeData.Effect.ADD_MAX_STAMINA)) * s.stamina_percent() / 100
-
-
-func mana_regen_milli_per_second(s: FighterStats) -> int:
-	return max_mana(s) * 1000 / mana_regen_seconds
 
 
 func stamina_regen_milli_per_second(s: FighterStats) -> int:
@@ -272,7 +255,7 @@ func poise_permille(s: FighterStats) -> int:
 	return 1000 + eff(s.strength) * poise_percent_per_point / 100
 
 
-## The shorter Special cooldown from Intelligence, in tenths of a percent (read in step 3).
+## The shorter Special cooldown from Intelligence, in tenths of a percent.
 func cooldown_cut_tenths(s: FighterStats) -> int:
 	return eff(s.intelligence) * cooldown_cut_tenths_per_point / 1000
 

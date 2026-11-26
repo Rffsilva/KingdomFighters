@@ -15,7 +15,8 @@ var pos := Vector2i.ZERO
 var facing := 0
 var health_milli := 0
 var stamina_milli := 0
-var mana_milli := 0
+## Ticks left on each Special slot's cooldown (CombatSim.special_slot); grows when a slot first starts.
+var special_cd: Array[int] = []
 ## Barrier ×1000 (from Arcane armor), and the ticks left before it starts
 ## refilling (any damage taken resets it).
 var barrier_milli := 0
@@ -31,10 +32,10 @@ var poise_milli := 0
 var poise_delay_ticks := 0
 ## Super gauge points ×1000 (one bar = SimConfig.super_bar_size points).
 var super_milli := 0
-## Stamina and Mana paid for the current action, refunded if a Super
+## Stamina paid and the Special slot whose cooldown the current action set (-1: none), both given back if a Super
 ## replaces it during its SF (the two-button input rule).
 var paid_stamina_milli := 0
-var paid_mana_milli := 0
+var paid_cd_slot := -1
 ## Action frame on which a re-hitting attack last reset its targets.
 var rehit_tick := -1
 ## action_serial of the action whose projectile was last fired: an attack fires
@@ -312,7 +313,6 @@ func _init(fighter_stats: FighterStats, stat_rules: StatRules = null) -> void:
 	rules = stat_rules if stat_rules else StatRules.new()
 	health_milli = max_health() * 1000
 	stamina_milli = max_stamina() * 1000
-	mana_milli = max_mana() * 1000
 	barrier_milli = max_barrier() * 1000
 	unique_mask = Uniques.mask_of(fighter_stats)
 
@@ -325,10 +325,6 @@ func max_health() -> int:
 
 func max_stamina() -> int:
 	return rules.max_stamina(stats)
-
-
-func max_mana() -> int:
-	return rules.max_mana(stats)
 
 
 func max_barrier() -> int:
@@ -420,10 +416,6 @@ func supers() -> Array[ActionData]:
 	return stats.supers_of()
 
 
-func mana() -> int:
-	return mana_milli / 1000
-
-
 func is_parrying() -> bool:
 	return is_in(ActionData.Kind.PARRY, Phase.ACTIVE)
 
@@ -490,13 +482,13 @@ func clear_action() -> void:
 ## A stable text dump of the state, used to check determinism.
 func snapshot() -> String:
 	return "%s|%d|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%s|%d|%d|%s|%d|%d|%d|%d|%d|%d|%s|%s|%d|%d|%d" % [
-		pos, facing, health_milli, stamina_milli, mana_milli, status,
+		pos, facing, health_milli, stamina_milli, special_cd.hash(), status,
 		action.id if action else &"-", action_tick * 1000 + moved_on_tick + 1, stun_ticks, buffer_ticks,
 		chain_length, chain_poise, chain_start.id if chain_start else &"-", hitstop_ticks, combo_hits, push_total, push_frames, push_done, action_serial, parry_immunity_ticks,
 		ai_mode, ai_cooldown, ai_intent.id if ai_intent else &"-", ai_recovering,
 		ai_defend_serial, ai_punish_serial, ai_combo_serial,
 	] + "|%s" % ai_followup_armed + "|%d|%d|%d|%d|%s|%d" % [
-		super_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
+		super_milli, paid_stamina_milli, paid_cd_slot, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
 	] + "|%d|%d|%d|%d|%d|%d" % [barrier_milli, barrier_delay_ticks, stagger_milli, stagger_ticks, poise_milli, poise_delay_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, 0, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held] + "|%s|%d" % [projectile_contact, projectile_serial] + "|%s|%d|%d" % [
 		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks] + "|%d|%d|%d" % [bones_ticks, momentum_ticks, riposte_ticks] + "|%d|%d" % [boss_phase, boss_queue.size()] + "|%d|%d" % [bones_falls, bones_hits_left] + "|%d|%d|%d" % [riposte_bonus_percent, riposte_bonus_ticks, parried_immune_ticks] + "|%d|%d" % [perfect_streak, perfect_streak_ticks] + "|%d|%d" % [mark_ticks, mark_percent] + "|%d|%d|%d" % [hex_ticks, hex_owner, hex_percent] + "|%d|%d|%d" % [int(rise_used), int(bones_unique), grasp_ticks] + "|%d|%d" % [thrall_ticks, ram_serial] + "|%d|%d|%d|%d" % [still_ticks, chill_count, chill_ticks, frozen_ticks] + "|%d|%d|%d" % [heat, hook_serial, ash_serial] + "|%d|%d|%d" % [airborne_ticks, trail_ticks, whiteout_ticks] + "|%d|%d" % [banner_index, crack_milli] + "|%d|%d|%d" % [dive_ticks, dive_rest_ticks, arc_count] + "|%d" % debt_hits + "|%d|%d|%d|%d" % [veil_rest_ticks, last_kind, plume_target, plume_stacks] + "|%d" % breaker_rest_ticks + "|%d" % reforge_stacks + "|%d|%d|%d|%d" % [cairn_stones, cairn_ticks, regrow_milli, regrow_ticks] + "|%d|%d" % [chant_ticks, bond_target] + "|%d|%d|%d|%d" % [hunt_index, hunt_ticks, boss_heat, wall_ticks] + "|%d" % beam_serial + "|%d|%d|%d" % [molt_count, molt_cracks, beam_ticks] + "|%d|%d" % [sweep_done, sweep_way] + ("|g%s|%d|%d" % [ai_goal, ai_goal_leash, ai_rescue] if ai_goal_on else "") + "|%d|%d" % [int(stunned), stun_immunity_ticks]

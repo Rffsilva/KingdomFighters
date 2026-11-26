@@ -21,7 +21,6 @@ area_radius = 135
 push_distance = 80
 push_frames = 10
 is_special = true
-mana_cost = 0
 invulnerable_from = 28
 invulnerable_frames = 80
 move_distance = 380

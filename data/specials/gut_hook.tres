@@ -24,6 +24,6 @@ half_width = 20
 push_distance = -60
 push_frames = 10
 is_special = true
-mana_cost = 30
+cooldown_ticks = 720
 hit_status = ExtResource("2_ref")
 requires_strength = 12

@@ -28,7 +28,7 @@ func _init() -> void:
 	_test_gold_goes_to_one_shared_pool()
 	_test_health_potion_heals_a_quarter()
 	_test_full_health_leaves_the_potion()
-	_test_mana_potion_restores_mana()
+	_test_recall_potion_resets_cooldowns()
 	_test_potions_disappear()
 	_test_coins_stay()
 	_test_floor_holds_a_few_potions()
@@ -91,7 +91,7 @@ func _count(sim: CombatSim, kind: PickupState.Kind) -> int:
 
 
 func _potions(sim: CombatSim) -> int:
-	return _count(sim, PickupState.Kind.HEALTH_POTION) + _count(sim, PickupState.Kind.MANA_POTION)
+	return _count(sim, PickupState.Kind.HEALTH_POTION) + _count(sim, PickupState.Kind.RECALL_POTION)
 
 
 func _test_baseline_numbers() -> void:
@@ -100,8 +100,8 @@ func _test_baseline_numbers() -> void:
 	_check(GRUNT.potion_drop_percent == 8 and CHAMPION.potion_drop_percent == 20
 		and ELITE.potion_drop_percent == 50 and FIGHTER.potion_drop_percent == 100,
 		"potion chances are 8 / 20 / 50 / 100 percent by unit type")
-	_check(loot.health_potion_percent == 60 and loot.health_restore_percent == 25 and loot.mana_restore_percent == 40,
-		"potions: 60% Health, restoring 25% Health or 40% Mana")
+	_check(loot.health_potion_percent == 60 and loot.health_restore_percent == 25,
+		"potions: 60% Health, restoring 25% Health, the rest Recall")
 	_check(loot.potion_life_ticks == 1800 and loot.potion_blink_ticks == 360 and loot.max_floor_potions == 8,
 		"potions last 30 s, blink for 6 s, and 8 fit on the floor")
 
@@ -156,9 +156,9 @@ func _test_potion_kinds_follow_the_split() -> void:
 		var sim := _sim(null, 0, 0, 1, s + 1)
 		_kill(sim)
 		health += _count(sim, PickupState.Kind.HEALTH_POTION)
-		mana += _count(sim, PickupState.Kind.MANA_POTION)
+		mana += _count(sim, PickupState.Kind.RECALL_POTION)
 	_check(health + mana == 300 and health > mana and mana > 0 and health > 150 and health < 220,
-		"about 60%% of potions are Health (%d Health, %d Mana)" % [health, mana])
+		"about 60%% of potions are Health (%d Health, %d Recall)" % [health, mana])
 
 
 func _test_mini_boss_coin_burst() -> void:
@@ -242,24 +242,22 @@ func _test_full_health_leaves_the_potion() -> void:
 	_check(sim.pickups.is_empty(), "and is taken once the player is hurt")
 
 
-func _test_mana_potion_restores_mana() -> void:
+func _test_recall_potion_resets_cooldowns() -> void:
 	var sim := _sim(null, 0, 0, 1)
 	_kill(sim)
 	var potion: PickupState = sim.pickups[0]
-	potion.kind = PickupState.Kind.MANA_POTION
+	potion.kind = PickupState.Kind.RECALL_POTION
 	var player := sim.fighters[0]
-	var max_milli := player.max_mana() * 1000
-	player.mana_milli = 0
+	player.special_cd = [900, 600] as Array[int]
 	_idle(sim, CONFIG.loot.potion_ready_ticks)
 	_walk_onto(sim, potion)
-	_check(player.mana_milli >= max_milli * 40 / 100 and player.mana_milli < max_milli * 45 / 100,
-		"a Mana potion gives 40%% of max Mana (%d of %d)" % [player.mana_milli, max_milli])
+	_check(player.special_cd.max() == 0, "a Recall potion makes every Special ready (%s)" % [player.special_cd])
 	var sim2 := _sim(null, 0, 0, 1)
 	_kill(sim2)
-	sim2.pickups[0].kind = PickupState.Kind.MANA_POTION
+	sim2.pickups[0].kind = PickupState.Kind.RECALL_POTION
 	_idle(sim2, CONFIG.loot.potion_ready_ticks)
 	_walk_onto(sim2, sim2.pickups[0])
-	_check(sim2.pickups.size() == 1, "a Mana potion waits while Mana is full")
+	_check(sim2.pickups.size() == 1, "a Recall potion waits while every Special is ready")
 
 
 func _test_potions_disappear() -> void:

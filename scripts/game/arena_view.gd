@@ -422,6 +422,11 @@ const BEAM_LIFE := 26
 var _sparks: Array[Dictionary] = []
 var _shards: Array[Dictionary] = []
 var _barrier_flash := {}
+## The Special slots' ready flash (view only): per fighter and slot, whether it was cooling last frame, and the
+## frames the flash has left.
+var _slot_cooling := {}
+var _slot_flash := {}
+const SLOT_FLASH_FRAMES := 24
 ## The additive light of the effects (EffectGlow), a child drawn over the view.
 var _glow: EffectGlow
 ## Its floor half (pools of light under the fighters), drawn behind the view's own drawing.
@@ -512,7 +517,7 @@ const HUD_FADE_SPEED := 0.2
 ## The corner the bars cover, and how far a fighter's body reaches above and
 ## below its feet and to each side, in screen pixels.
 const HUD_COVER := Rect2(10, 10, 440, 125)
-## The HUD's Health, Stamina and Mana bars, their text size, and the Barrier
+## The HUD's Health and Stamina bars, their text size, and the Barrier
 ## value's text size and usual place along the Health bar.
 const BAR_SIZE := Vector2(240, 18)
 const BAR_TEXT_SIZE := 14
@@ -520,7 +525,7 @@ const BARRIER_TEXT_SIZE := 13
 const BARRIER_TEXT_X := 170.0
 ## The fight HUD speaks in glyphs (Ricardo's rule: visual language over text): a player's bars are a heart,
 ## a bolt and a drop, the Super gauge a star, the Barrier a shield and Delayed damage an hourglass.
-const BAR_GLYPHS := {"Health": &"health", "Stamina": &"stamina", "Mana": &"mana"}
+const BAR_GLYPHS := {"Health": &"health", "Stamina": &"stamina"}
 const HUD_GLYPH := 14.0
 const BARRIER_GLYPH_ROOM := 14.0
 const HUD_COVER_OPPONENT := Rect2(930, 10, 340, 110)
@@ -950,7 +955,9 @@ func on_step(events: Array[Dictionary]) -> void:
 				_popups.append(_popup("+%d" % e.amount, target.pos, STYLE.type_colors(&"holy")[1]))
 			"pickup":
 				# Coins only sound and count in the gold total, see _draw_hud.
-				if e.kind != &"gold":
+				if e.kind == &"recall":
+					_popups.append(_popup("READY", target.pos, STYLE.mana.lightened(0.35)))
+				elif e.kind != &"gold":
 					_popups.append(_popup("+%d" % e.amount, target.pos,
 						(STYLE.health if e.kind == &"health" else STYLE.mana).lightened(0.35)))
 
@@ -4785,6 +4792,7 @@ func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary, buttons :=
 		draw_rect(rect, Color(STYLE.grace, 0.35))
 	elif ready:
 		draw_rect(rect.grow(2.0), Color(lit, 0.9), false, 1.5)
+	_draw_cooldown_sweep(rect, f, slot)
 	# What fills the strip along the bottom: the share of the cost held.
 	var strip := Rect2(rect.position + Vector2(0, rect.size.y - 5), Vector2(rect.size.x * slot.fill, 5))
 	draw_rect(strip, lit if ready else Color(STYLE.bone, 0.35))
@@ -4813,6 +4821,29 @@ func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary, buttons :=
 	_text_centered(Vector2(text_x, rect.position.y + 43), slot.cost, 10, cost_color, text_width)
 	if state == SkillSlots.State.LOCKED:
 		draw_line(rect.position + Vector2(6, rect.size.y - 8), rect.position + Vector2(rect.size.x - 6, 8), Color(STYLE.health, 0.7), 2.0)
+
+
+## A Special's cooldown on its slot: a dark sweep over the icon that shrinks as the cooldown runs out, and a short
+## white flash when it comes back. View only.
+func _draw_cooldown_sweep(rect: Rect2, f: FighterState, slot: Dictionary) -> void:
+	var key := "%d/%s" % [f.get_instance_id(), slot.action]
+	var left: int = slot.cooldown_left
+	var total: int = slot.cooldown_total
+	if left > 0 and total > 0:
+		var share := clampf(float(left) / total, 0.0, 1.0)
+		var icon_box := Rect2(rect.position + Vector2(3, 3), Vector2.ONE * SLOT_ICON)
+		var h := icon_box.size.y * share
+		draw_rect(Rect2(icon_box.position, Vector2(icon_box.size.x, h)), Color(STYLE.ink, 0.72))
+		draw_line(icon_box.position + Vector2(0, h), icon_box.position + Vector2(icon_box.size.x, h), Color(STYLE.bone, 0.5), 1.0)
+		_slot_cooling[key] = true
+		return
+	if _slot_cooling.get(key, false):
+		_slot_cooling[key] = false
+		_slot_flash[key] = SLOT_FLASH_FRAMES
+	var frames: int = _slot_flash.get(key, 0)
+	if frames > 0:
+		_slot_flash[key] = frames - 1
+		draw_rect(rect.grow(2.0), Color(STYLE.bone, 0.55 * frames / SLOT_FLASH_FRAMES))
 
 
 ## The gamepad name of an action's binding, with the keyboard's when it
@@ -4948,8 +4979,6 @@ func _draw_halo(f: FighterState) -> void:
 	var rows: Array[Array] = []
 	if f.stamina() < f.max_stamina():
 		rows.append([f.stamina() / maxf(f.max_stamina(), 1.0), STYLE.stamina, 3.0])
-	if f.max_mana() > 0 and f.mana() < f.max_mana():
-		rows.append([f.mana() / maxf(f.max_mana(), 1.0), STYLE.mana, 3.0])
 	var super_max := sim.super_max_milli(f)
 	if f.stats.has_super_gauge() and super_max > 0 and f.super_milli > 0:
 		rows.append([f.super_milli / float(super_max), STYLE.grace, 3.0])
@@ -5053,7 +5082,6 @@ func _draw_hud() -> void:
 	_draw_poise(Vector2(20, 20), player)
 	_draw_health_cues(Vector2(20, 20), player)
 	_draw_bar(Vector2(20, 46), "Stamina", player.stamina(), player.max_stamina(), STYLE.stamina)
-	_draw_bar(Vector2(20, 72), "Mana", player.mana(), player.max_mana(), STYLE.mana)
 	_draw_super_gauge(Vector2(270, 72), player)
 	if player.buff:
 		BuffIcons.draw_row(self, STYLE, player.buff, Vector2(270, 16))
@@ -5127,7 +5155,7 @@ func _draw_hud() -> void:
 	_text(Vector2(20, 626), _controls_text(), 14, Color(STYLE.bone, 0.6))
 
 
-## Versus: both sides' name, Health, Stamina, Mana, Super gauge and buff,
+## Versus: both sides' name, Health, Stamina, Super gauge and buff,
 ## P1 on the left and P2 on the right.
 func _draw_versus_hud() -> void:
 	for side in mini(versus_names.size(), sim.fighters.size()):
@@ -5138,7 +5166,6 @@ func _draw_versus_hud() -> void:
 		_draw_bar(Vector2(x, 36), "Health", f.health(), f.max_health(), STYLE.health, f.stagger())
 		_draw_poise(Vector2(x, 36), f)
 		_draw_bar(Vector2(x, 62), "Stamina", f.stamina(), f.max_stamina(), STYLE.stamina)
-		_draw_bar(Vector2(x, 88), "Mana", f.mana(), f.max_mana(), STYLE.mana)
 		_draw_super_gauge(Vector2(x, 114), f)
 		_hud_corner(Vector2(0, 720) if side == 0 else Vector2(1280, 720))
 		_draw_skill_bar(f, 20.0 if side == 0 else 1260.0 - SKILL_BAR_WIDTH, "side%d" % side)

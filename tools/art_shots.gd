@@ -154,7 +154,7 @@ func _player(preset: String) -> FighterStats:
 	if super_id != "":
 		var supers: Array[ActionData] = [load("res://data/supers/%s.tres" % super_id)]
 		s.supers = supers
-	s.infinite_mana = true
+	s.infinite_specials = true
 	s.infinite_stamina = true
 	s.infinite_super = true
 	# prace=goblin punit=grunt: the fighter is of that race and unit.

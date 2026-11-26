@@ -2,14 +2,14 @@ class_name BuffTiers
 extends Resource
 ## The tiers of a buff's effects (decided 2026-10-18): every buff gives some
 ## of 7 effects, each at tier 1, 2 or 3 (shown as 1 to 3 arrows up by its icon
-## next to Health and Mana), or at tier -1 to -3 for a drawback (arrows down).
+## next to Health), or at tier -1 to -3 for a drawback (arrows down).
 ## A buff's numbers (BuffData) are always one of these steps.
 
-enum Effect { POISE, COST, MOVE_SPEED, ACTION_SPEED, HIT_DAMAGE, STAMINA, MANA }
+enum Effect { POISE, COST, MOVE_SPEED, ACTION_SPEED, HIT_DAMAGE, STAMINA }
 
 ## Poise levels added, per tier.
 @export var poise: Array[int] = [1, 2, 3]
-## Percent cut from Stamina and Mana costs, per tier.
+## Percent cut from Stamina costs, per tier.
 @export var cost_cut: Array[int] = [20, 35, 50]
 ## Percent added to movement speed, per tier.
 @export var move_speed: Array[int] = [10, 20, 30]
@@ -17,7 +17,7 @@ enum Effect { POISE, COST, MOVE_SPEED, ACTION_SPEED, HIT_DAMAGE, STAMINA, MANA }
 @export var action_speed: Array[int] = [10, 20, 30]
 ## Extra damage on every weapon attack or Special hit, per tier.
 @export var hit_damage: Array[int] = [2, 3, 4]
-## Percent of the bar refilled when the buff starts (Stamina and Mana), per tier.
+## Percent of the bar refilled when the buff starts (Stamina), per tier.
 @export var refill: Array[int] = [33, 66, 100]
 
 
@@ -41,7 +41,7 @@ static func amount(b: BuffData, effect: Effect) -> int:
 		Effect.ACTION_SPEED: return b.action_speed_percent - 100
 		Effect.HIT_DAMAGE: return b.hit_bonus_damage
 		Effect.STAMINA: return b.refill_stamina_percent
-	return b.refill_mana_percent
+	return 0
 
 
 ## The tier of `effect` on `b`: 1 to 3, -1 to -3 for a drawback, 0 if it

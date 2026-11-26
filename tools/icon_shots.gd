@@ -238,7 +238,7 @@ func _sheet() -> void:
 		grid.columns = 8
 		for k in ChestLoot.Jewel.size():
 			grid.add_child(ItemTile.of_jewel(k, 3, "", 64))
-		for kind in [PickupState.Kind.HEALTH_POTION, PickupState.Kind.MANA_POTION]:
+		for kind in [PickupState.Kind.HEALTH_POTION, PickupState.Kind.RECALL_POTION]:
 			var t := ItemTile.new(64)
 			t.icon_view.set_texture(ItemIcons.potion_texture(kind))
 			grid.add_child(t)
@@ -389,7 +389,7 @@ func _process(_delta: float) -> bool:
 		var sim: CombatSim = _room.sim
 		var origin := Vector2i(-60, 40)
 		for k in 7:
-			var kind: PickupState.Kind = [PickupState.Kind.GOLD, PickupState.Kind.HEALTH_POTION, PickupState.Kind.MANA_POTION][k % 3]
+			var kind: PickupState.Kind = [PickupState.Kind.GOLD, PickupState.Kind.HEALTH_POTION, PickupState.Kind.RECALL_POTION][k % 3]
 			sim._add_pickup(kind, origin * CombatSim.UNITS_PER_PX, 5, 150, 1, 0)
 	if _frames == 8 and _room and _mode == "form":
 		# A transformation's look (BuffData.form_moves): form=<id>, default jotun_wrath.

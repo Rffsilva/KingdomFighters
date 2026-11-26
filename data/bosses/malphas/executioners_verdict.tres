@@ -18,7 +18,6 @@ blockstun = 18
 poise = 3
 hitstop = 18
 is_special = true
-mana_cost = 0
 max_boss_phase = 1
 telegraphed = true
 projectile = ExtResource("2_r")

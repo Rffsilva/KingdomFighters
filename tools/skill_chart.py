@@ -125,7 +125,7 @@ def buff_value(b):
               + abs(100 - b.get("action_speed_percent", 100)) / 10
               + (100 - b.get("cost_percent", 100)) / 10
               + b.get("hit_bonus_damage", 0) / 2)
-    return effect * min(seconds, 20) / 5 + 3 * (b.get("refill_stamina_percent", 0) + b.get("refill_mana_percent", 0)) / 100
+    return effect * min(seconds, 20) / 5 + 3 * (b.get("refill_stamina_percent", 0)) / 100
 
 
 def cc_value(status):
@@ -325,7 +325,7 @@ def main(argv):
     if "--json" in argv:
         out = {k: {"name": e["action"]["display_name"], "category": e["cat"], "archetypes": e["archetypes"],
                    "scores": e["scores"], "raw": e["raw"], "budget": e["budget"],
-                   "mana": e["action"].get("mana_cost", 0)} for k, e in skills.items()}
+                   "cooldown": e["action"].get("cooldown_ticks", 0)} for k, e in skills.items()}
         json.dump(out, open(argv[argv.index("--json") + 1], "w"), indent=1)
     print("Scored %d Skills into %s" % (len(skills), os.path.relpath(CHARTS, ROOT)))
 

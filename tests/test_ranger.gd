@@ -360,7 +360,7 @@ func test_skirmish_throw_closes_in_and_links_into_a_light() -> void:
 		most = maxi(most, dummy.combo_hits)
 	_check(_px(sim.fighters[0].pos.x) >= 60, "it runs in")
 	_check(most == 2, "skirmish throw, flick knife: a 2-hit combo (got %d)" % most)
-	_check(SKIRMISH_THROW.mana_cost <= 15, "cheap")
+	_check(SKIRMISH_THROW.cooldown_ticks <= 4 * 60, "quick to come back")
 
 
 func test_counter_shot_is_an_invulnerable_reversal() -> void:
@@ -386,7 +386,7 @@ func test_vaulting_shot_ends_behind_the_target() -> void:
 
 
 func test_snap_shot_is_a_fast_bolt() -> void:
-	_check(SNAP_SHOT.startup <= 6 and SNAP_SHOT.mana_cost <= 12, "fast and cheap")
+	_check(SNAP_SHOT.startup <= 6 and SNAP_SHOT.cooldown_ticks <= 4 * 60, "fast and quick to come back")
 	_check(_hits(_use(SNAP_SHOT, KNIVES, BUCKLER, 300, 60)) == 1, "hits from 300 px")
 
 

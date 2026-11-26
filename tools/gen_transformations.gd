@@ -69,7 +69,7 @@ func _init() -> void:
 			continue
 		var unique: ActionData = special.duplicate()
 		unique.id = StringName(id + "_unique")
-		unique.mana_cost = 0
+		unique.cooldown_ticks = 0
 		# The form's Unique sits on the Unique rung of the hit freeze ladder.
 		unique.hitstop = Ladder.freeze(unique, Ladder.ENDER_UNIQUE)
 		unique.stamina_cost = UNIQUE_STAMINA

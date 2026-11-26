@@ -49,11 +49,9 @@ def gear(set_id, helm=None):
 STILL = dict(aggro_range=1, spacing=0, spacing_tolerance=0, light_weight=0, medium_weight=0, heavy_weight=0,
              special_weight=0, attack_cooldown_min=9999, attack_cooldown_max=9999)
 
-BOSS = dict(allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False, uses_skills=True, has_mana=False,
-            has_super_gauge=False, potion_drop_percent=100, rank=3)
+BOSS = dict(allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False, uses_skills=True, has_super_gauge=False, potion_drop_percent=100, rank=3)
 HELPER = dict(damage_percent=0, speed_percent=1, rank=0, potion_drop_percent=0, allow_medium=False,
-              allow_heavy=False, can_block=False, can_dodge=False, uses_skills=False, has_mana=False,
-              has_super_gauge=False)
+              allow_heavy=False, can_block=False, can_dodge=False, uses_skills=False, has_super_gauge=False)
 
 
 def inert(uid, title, desc, hp, size, set_id="warchief", weapon_path=None, path_d="res://data/bosses/gorthak/", helm=None):
@@ -73,12 +71,11 @@ def brakka():
         damage=32, weight=12, requirement=0, melee=True, two_handed=True, soldier_unit="orc_brakka")
     rally = action(
         d + "rally_cry.tres", "rally_cry", "Rally Cry", "Bellows for his guards: two orcs run to the banner.",
-        startup=56, active=6, recovery=40, no_hitbox=True, is_special=True, mana_cost=0,
-        summon_unit="orc_guard", summon_count=2, **TELEGRAPH)
+        startup=56, active=6, recovery=40, no_hitbox=True, is_special=True, summon_unit="orc_guard", summon_count=2, **TELEGRAPH)
     stomp = action(
         d + "standard_stomp.tres", "standard_stomp", "Standard Stomp", "Drives the pole into the ground: a ring of force.",
         startup=62, active=6, recovery=50, damage=40, hitstun=30, blockstun=14, poise="super", hitstop=14,
-        area_radius=140, push_distance=90, push_frames=10, is_special=True, mana_cost=0, **TELEGRAPH)
+        area_radius=140, push_distance=90, push_frames=10, is_special=True, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=130, spacing_tolerance=30, light_weight=18, medium_weight=16,
                  heavy_weight=18, special_weight=20, attack_cooldown_min=90, attack_cooldown_max=150)
     unit("orc_brakka", "Brakka Skullbanner",
@@ -94,8 +91,7 @@ def brakka():
              heavy_weight=0, special_weight=0, attack_cooldown_min=50, attack_cooldown_max=90)
     unit("orc_guard", "Banner Guard", "One of Brakka's guards. It hits harder in the banner's light.", 0,
          health_percent=140, damage_percent=100, speed_percent=100, size_percent=100, rank=0, potion_drop_percent=0,
-         allow_medium=False, allow_heavy=False, can_block=False, can_dodge=False, uses_skills=False, has_mana=False,
-         has_super_gauge=False, gear=gear("warchief"), weapon=cleaver, ai=gai)
+         allow_medium=False, allow_heavy=False, can_block=False, can_dodge=False, uses_skills=False, has_super_gauge=False, gear=gear("warchief"), weapon=cleaver, ai=gai)
     buff(d + "rallied.tres", "rallied", "Rallied", duration=60, hit_bonus_damage=10, action_speed_percent=125)
 
 
@@ -113,11 +109,11 @@ def urzha():
     bolt = action(
         d + "skull_bolt.tres", "skull_bolt", "Skull Bolt", "A howling skull down the line: it burns.",
         startup=50, active=4, recovery=50, damage=40, hitstun=28, blockstun=14, poise="heavy", hitstop=14,
-        is_special=True, mana_cost=0, projectile=skull, hit_status=STATUS("burning"), **TELEGRAPH)
+        is_special=True, projectile=skull, hit_status=STATUS("burning"), **TELEGRAPH)
     beat = action(
         d + "drum_beat.tres", "drum_beat", "Drum Beat", "Pounds a drum: a ring of thunder shoves you away.",
         startup=58, active=6, recovery=48, damage=34, hitstun=30, blockstun=14, poise="super", hitstop=14,
-        area_radius=120, push_distance=90, push_frames=10, is_special=True, mana_cost=0, **TELEGRAPH)
+        area_radius=120, push_distance=90, push_frames=10, is_special=True, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=240, spacing_tolerance=30, light_weight=10, medium_weight=8, heavy_weight=6,
                  special_weight=36, attack_cooldown_min=70, attack_cooldown_max=120)
     unit("orc_urzha", "Urzha Warchanter",
@@ -147,7 +143,7 @@ def gorrek():
     whirl = action(
         d + "bladestorm.tres", "bladestorm", "Bladestorm", "Spins both cleavers: a ring of steel.",
         startup=56, active=8, recovery=50, damage=36, hitstun=30, blockstun=14, poise="super", hitstop=14,
-        area_radius=110, push_distance=70, push_frames=10, is_special=True, mana_cost=0, **TELEGRAPH)
+        area_radius=110, push_distance=70, push_frames=10, is_special=True, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=100, spacing_tolerance=26, light_weight=20, medium_weight=16,
                  heavy_weight=14, special_weight=14, attack_cooldown_min=80, attack_cooldown_max=130)
     common = dict(damage_percent=100, speed_percent=95, size_percent=140, gear=gear("gorrek"), weapon=cleavers,
@@ -175,8 +171,7 @@ def hakka():
     toss = projectile(d + "axe_toss_projectile.tres", speed=240, lifetime=100, radius=20, spawn_distance=44)
     throw = action(
         d + "axe_toss.tres", "axe_toss", "Axe Toss", "Hurls an axe down the line.", startup=50, active=4,
-        recovery=52, damage=44, hitstun=28, blockstun=14, poise="heavy", hitstop=14, is_special=True, mana_cost=0,
-        projectile=toss, **TELEGRAPH)
+        recovery=52, damage=44, hitstun=28, blockstun=14, poise="heavy", hitstop=14, is_special=True, projectile=toss, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=120, spacing_tolerance=26, light_weight=18, medium_weight=16,
                  heavy_weight=18, special_weight=14, attack_cooldown_min=80, attack_cooldown_max=140)
     unit("orc_hakka", "Bloodrage Hakka",
@@ -194,7 +189,7 @@ def hakka():
     unit("orc_escort", "Hakka's Escort", "One of Hakka's five escorts. It feeds his Barrier while it stands, and "
          "his rage when it is hurt.", 1, health_percent=300, damage_percent=100, speed_percent=100, size_percent=115,
          rank=1, potion_drop_percent=0, allow_medium=False, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=False, has_mana=False, has_super_gauge=False, gear=gear("siegebreaker"), weapon=esw, ai=eai)
+         uses_skills=False, has_super_gauge=False, gear=gear("siegebreaker"), weapon=esw, ai=eai)
     for n in range(1, 6):
         buff(d + "rage_%d.tres" % n, "rage_%d" % n, "Bloodrage %d" % n, duration=60, hit_bonus_damage=6 * n,
              action_speed_percent=100 + 6 * n, move_speed_percent=100 + 5 * n)
@@ -221,11 +216,11 @@ def gorthak():
     spit = action(
         d + "bloodfire.tres", "bloodfire", "Bloodfire", "Spits a gout of burning blood down the line.",
         startup=56, active=4, recovery=58, damage=42, hitstun=26, blockstun=12, poise="heavy", hitstop=12,
-        is_special=True, mana_cost=0, projectile=spit_shot, hit_status=STATUS("burning"), **TELEGRAPH)
+        is_special=True, projectile=spit_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     roar = action(
         d + "maw_roar.tres", "maw_roar", "Maw Roar", "The god roars: a ring of force shoves you out of reach.",
         startup=64, active=8, recovery=56, damage=38, hitstun=32, blockstun=14, poise="super", hitstop=14,
-        area_radius=240, push_distance=110, push_frames=12, is_special=True, mana_cost=0, **TELEGRAPH)
+        area_radius=240, push_distance=110, push_frames=12, is_special=True, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=220, spacing_tolerance=40, light_weight=14, medium_weight=14,
                  heavy_weight=18, special_weight=24, attack_cooldown_min=100, attack_cooldown_max=170)
     health = TARGET_SECONDS_SOLO * ASSUMED_DPS * 100 // HEALTH_PER_100_PERCENT * UPTIME_PERCENT // 100

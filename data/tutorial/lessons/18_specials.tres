@@ -7,19 +7,20 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "Specials are strong extra moves of your weapon, on keys {special_1} and {special_2}; the bar at the bottom of the screen (the Skill bar) shows them. Each one costs Mana (the blue bar), and your weapon hits refill it: fight with attacks to earn Mana for Specials."
-instruction = "Hit the dummy with attacks until you have 50 Mana."
-goal = 10
-amount = 50
-demo = Array[String](["10 light", "30 light", "50 light", "70 light", "100 light", "130 light"])
+intro = "Specials are strong extra moves of your weapon, on keys {special_1} and {special_2}; the bar at the bottom of the screen (the Skill bar) shows them. Each one has a cooldown shown on its button: a dark sweep that clears when it is ready. Your Combo and Unique hits take time off it, so fight with attacks to bring your Specials back sooner."
+instruction = "Hit the dummy with 5 attacks and watch the Special on {special_1} come back sooner."
+goal = 1
+count = 5
+roles = Array[StringName]([&"light"])
+start_cooldown_percent = 100
+demo = Array[String](["10 light", "40 light", "70 light", "100 light", "130 light"])
 
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2")
-intro = "Using a Special spends its Mana cost. Ground Slam is the Special on {special_1}: a leap forward ending in a heavy slam on the ground."
+intro = "Using a Special starts its cooldown. Ground Slam is the Special on {special_1}: a leap forward ending in a heavy slam on the ground."
 instruction = "Now spend it: press {special_1} for Ground Slam."
 goal = 1
 roles = Array[StringName]([&"special"])
-start_mana_percent = 100
 demo = Array[String](["10 sp1"])
 
 [sub_resource type="Resource" id="step_3"]
@@ -33,13 +34,13 @@ demo = Array[String](["10 heavy", "32 sp2"])
 
 [resource]
 script = ExtResource("1")
-title = "Specials and Mana"
+title = "Specials and cooldowns"
 chapter = "Specials"
 level = 1
 player = ExtResource("3")
 player_pos = Vector2i(-80, 0)
-infinite_mana = false
-start_mana_percent = 0
+start_cooldown_percent = 0
+infinite_specials = false
 opponent = ExtResource("4")
 opponent_pos = Vector2i(0, 0)
 steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3")])

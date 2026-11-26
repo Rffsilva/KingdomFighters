@@ -29,7 +29,7 @@ func _init() -> void:
 		test_a_perfect_parry_builds_a_streak_that_a_hit_ends,
 		test_the_streak_stops_at_its_maximum,
 		test_an_ultimate_can_be_parried,
-		test_a_parry_fills_mana_and_the_super_gauge,
+		test_a_parry_fills_the_super_gauge,
 		test_a_parried_projectile_flies_back,
 	]
 	for t in tests:
@@ -286,7 +286,7 @@ func test_the_streak_stops_at_its_maximum() -> void:
 	_check(stacks == CONFIG.parry_streak_max, "no more than %d stacks" % CONFIG.parry_streak_max)
 
 
-func test_a_parry_fills_mana_and_the_super_gauge() -> void:
+func test_a_parry_fills_the_super_gauge() -> void:
 	var d := _delays()
 	var r := _parry_after(d.perfect[0])
 	_check(r.sim.fighters[0].super_milli > 0, "the Super gauge filled")

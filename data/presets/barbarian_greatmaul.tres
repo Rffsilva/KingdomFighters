@@ -34,7 +34,6 @@ display_name = "Barbarian Maul"
 max_health = 200
 max_stamina = 150
 health_regen = true
-max_mana = 100
 move_speed = 260
 body_radius = 24
 level = 30

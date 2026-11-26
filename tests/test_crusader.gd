@@ -325,7 +325,6 @@ func test_morning_star_crush_combos_from_the_combo() -> void:
 			sim.add_fighter(dummy_stats, Vector2i(distance, 0), 4)
 			var me := sim.fighters[0]
 			var dummy := sim.fighters[1]
-			me.mana_milli = me.max_mana() * 1000
 			var hits := 0
 			var escaped := false
 			var crushed := false

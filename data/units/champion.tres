@@ -31,6 +31,5 @@ allow_heavy = true
 can_block = false
 can_dodge = true
 uses_skills = false
-has_mana = false
 has_super_gauge = false
 potion_drop_percent = 20

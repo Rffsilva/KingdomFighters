@@ -14,7 +14,6 @@ active = 6
 recovery = 44
 no_hitbox = true
 is_special = true
-mana_cost = 0
 shatter_walls = true
 shatter_damage = 60
 shatter_radius = 150

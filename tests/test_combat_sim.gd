@@ -136,9 +136,9 @@ func _init() -> void:
 		test_iron_helm_reduces_damage,
 		test_training_catalog_follows_design_rules,
 		test_skill_review_crowd_control,
-		test_special_buttons_start_specials_and_cost_mana,
-		test_special_needs_mana,
-		test_weapon_hits_restore_mana_special_hits_dont,
+		test_special_buttons_start_specials_and_set_cooldowns,
+		test_special_needs_its_cooldown_over,
+		test_weapon_hits_shave_cooldowns_special_hits_dont,
 		test_fireball_flies_and_hits_with_light_poise,
 		test_fireball_can_be_parried,
 		test_ranged_hit_wakes_and_provokes,
@@ -155,13 +155,13 @@ func _init() -> void:
 		test_projectile_heavy_cancels_into_skills_on_contact,
 		test_ground_cast_lands_on_the_target_inside_its_range,
 		test_no_projectile_heavy_cancel_on_whiff,
-		test_ground_slam_costs_mana_only,
+		test_ground_slam_starts_a_cooldown_only,
 		test_ground_slam_leaps_forward_before_hitting,
 		test_ground_slam_hits_hard_at_its_range,
 		test_ground_slam_hits_wide,
 		test_ground_slam_is_punishable_on_parry,
 		test_heavy_cancels_into_ground_slam_combo,
-		test_infinite_stamina_and_mana,
+		test_infinite_stamina_and_specials,
 		test_super_gauge_fills_from_attacks_and_specials,
 		test_average_round_builds_three_to_four_bars,
 		test_low_levels_build_super_gauge_faster,
@@ -568,13 +568,13 @@ func test_skill_slots_show_what_can_be_used() -> void:
 	var slots := SkillSlots.slots(sim, f)
 	_check(slots.size() == 3, "2 Specials and a Super")
 	_check(slots[0].action == "special_1" and slots[2].action == "super", "slots follow the input order")
-	f.mana_milli = 0
+	f.special_cd = [600, 600] as Array[int]
 	f.super_milli = 0
 	slots = SkillSlots.slots(sim, f)
 	for slot in slots:
 		if slot.skill != null and slot.state != SkillSlots.State.LOCKED:
 			_check(slot.state == SkillSlots.State.SHORT, "%s is short with empty resources" % slot.skill.display_name)
-	f.mana_milli = f.stats.max_mana * 1000
+	f.special_cd = [0, 0] as Array[int]
 	f.stamina_milli = f.stats.max_stamina * 1000
 	f.super_milli = sim.super_max_milli(f)
 	slots = SkillSlots.slots(sim, f)
@@ -1609,7 +1609,7 @@ func test_training_catalog_follows_design_rules() -> void:
 		_check(ResourceLoader.exists("res://art/armor/%s/%s" % [piece.art_folder(), file]),
 			"%s has art for its slot" % piece.display_name)
 	for a in CATALOG.specials:
-		_check(a.is_special and a.mana_cost > 0 and a.stamina_cost > 0, "%s costs Mana and Stamina" % a.display_name)
+		_check(a.is_special and a.cooldown_ticks > 0 and a.stamina_cost > 0, "%s has a cooldown and a Stamina cost" % a.display_name)
 		_check(a.gatling_slot == ActionData.GatlingSlot.NONE, "%s has no gatling slot" % a.display_name)
 		_check(a.poise <= ActionData.Poise.HEAVY, "%s has light, medium or heavy poise" % a.display_name)
 	for a in _small_supers(CATALOG.supers):
@@ -1643,41 +1643,41 @@ func _special_sim(distance: int, dummy_rank := FighterStats.Rank.NORMAL) -> Comb
 	return _make_sim(distance, dummy_rank)
 
 
-func test_special_buttons_start_specials_and_cost_mana() -> void:
+func test_special_buttons_start_specials_and_set_cooldowns() -> void:
 	for pair in [["x", FIREBALL], ["b", DASH], ["y", DRAGON_PUNCH]]:
 		var sim := _special_sim(400)
 		var player := sim.fighters[0]
 		var special: ActionData = pair[1]
 		_run(sim, 1, {0: [_input(_promote(sim, pair[0])), null]})
 		_check(player.action == special, "%s starts %s" % [pair[0], special.display_name])
-		# One tick of Mana regen comes back on the same tick.
-		var regen: int = _rules().mana_regen_milli_per_second(player.stats) / CombatSim.TICKS_PER_SECOND
-		_check(player.stats.max_mana * 1000 - player.mana_milli == special.mana_cost * 1000 - regen,
-			"%s costs %d Mana" % [special.display_name, special.mana_cost])
+		var left: int = player.special_cd.max() if not player.special_cd.is_empty() else 0
+		_check(left >= special.cooldown_ticks - 2 and left <= special.cooldown_ticks, "%s sets its %d tick cooldown (%d)" % [
+			special.display_name, special.cooldown_ticks, left])
 
 
-func test_special_needs_mana() -> void:
+func test_special_needs_its_cooldown_over() -> void:
 	var sim := _special_sim(400)
 	var player := sim.fighters[0]
-	player.mana_milli = (FIREBALL.mana_cost - 1) * 1000
+	player.special_cd = [1, 0] as Array[int]
 	_run(sim, 1, {0: [_input("x"), null]})
-	_check(player.status == FighterState.Status.FREE, "no fireball without enough Mana")
+	_check(player.status == FighterState.Status.FREE, "no fireball while its cooldown runs")
+	_run(sim, 1, {1: [_input("x"), null]})
+	_check(player.action == FIREBALL, "the fireball starts once the cooldown is over")
 
 
-func test_weapon_hits_restore_mana_special_hits_dont() -> void:
+func test_weapon_hits_shave_cooldowns_special_hits_dont() -> void:
 	var sim := _special_sim(50)
 	var player := sim.fighters[0]
-	player.mana_milli = 0
+	player.special_cd = [600, 600] as Array[int]
 	_run(sim, FISTS.light_attack.startup + 1, {0: [_input("light"), null]})
-	var gained := player.mana_milli
-	_check(gained >= _dmg(FISTS.light_attack) * 1000 * CONFIG.mana_gain_percent / 100 - 100,
-		"a light hit restores Mana (got %d)" % gained)
+	var shaved := 600 - FISTS.light_attack.startup - 1 - player.special_cd[0]
+	_check(shaved >= CONFIG.cooldown_shave_ticks_per_hit, "a light hit shaves its cooldown (got %d)" % shaved)
 	var sim2 := _special_sim(50)
 	var p2 := sim2.fighters[0]
 	_run(sim2, 60, {0: [_input(_promote(sim2, "y")), null]})
 	_check(sim2.fighters[1].health() < sim2.fighters[1].stats.max_health, "the dragon punch hit")
-	_check(p2.mana_milli <= (p2.stats.max_mana - DRAGON_PUNCH.mana_cost) * 1000 + 60 * 4 * 1000 / 60,
-		"a special hit restores no Mana beyond regen")
+	_check(p2.special_cd.is_empty() or p2.special_cd.max() >= DRAGON_PUNCH.cooldown_ticks - 61,
+		"a special hit shaves no cooldown")
 
 
 func test_fireball_flies_and_hits_with_light_poise() -> void:
@@ -1960,7 +1960,6 @@ func _give_shock(sim: CombatSim) -> void:
 	var player := sim.fighters[0]
 	var specials: Array[ActionData] = [GROUND_CAST, null, null]
 	player.stats.specials = specials
-	player.mana_milli = player.max_mana() * 1000
 
 
 func sim_ground(a: ActionData) -> bool:
@@ -2021,19 +2020,18 @@ func _gap_to_x(gap: int) -> int:
 	return PLAYER.body_radius + DUMMY.body_radius + gap
 
 
-func test_ground_slam_costs_mana_only() -> void:
+func test_ground_slam_starts_a_cooldown_only() -> void:
 	var sim := _slam_sim(400)
 	var player := sim.fighters[0]
 	_run(sim, 1, {0: [_input("x"), null]})
 	_check(player.action == GROUND_SLAM, "x starts the ground slam")
-	var mana_regen: int = _rules().mana_regen_milli_per_second(player.stats) / CombatSim.TICKS_PER_SECOND
-	_check(player.stats.max_mana * 1000 - player.mana_milli == GROUND_SLAM.mana_cost * 1000 - mana_regen,
-		"costs %d Mana" % GROUND_SLAM.mana_cost)
+	_check(player.special_cd[0] >= GROUND_SLAM.cooldown_ticks - 2 and player.special_cd[0] <= GROUND_SLAM.cooldown_ticks,
+		"starts its %d tick cooldown" % GROUND_SLAM.cooldown_ticks)
 	_check(player.stats.max_stamina * 1000 - player.stamina_milli == 0, "costs no Stamina")
-	var no_mana := _slam_sim(400)
-	no_mana.fighters[0].mana_milli = (GROUND_SLAM.mana_cost - 1) * 1000
-	_run(no_mana, 1, {0: [_input("x"), null]})
-	_check(no_mana.fighters[0].status == FighterState.Status.FREE, "no slam without enough Mana")
+	var cooling := _slam_sim(400)
+	cooling.fighters[0].special_cd = [5, 0] as Array[int]
+	_run(cooling, 1, {0: [_input("x"), null]})
+	_check(cooling.fighters[0].status == FighterState.Status.FREE, "no slam while it cools down")
 	var no_stamina := _slam_sim(400)
 	no_stamina.fighters[0].stamina_milli = 0
 	_run(no_stamina, 1, {0: [_input("x"), null]})
@@ -2129,18 +2127,18 @@ func test_heavy_cancels_into_ground_slam_combo() -> void:
 		_check(dummy.combo_hits == 2, "%s heavy, slam: a 2-hit combo (got %d)" % [weapon.display_name, dummy.combo_hits])
 
 
-func test_infinite_stamina_and_mana() -> void:
+func test_infinite_stamina_and_specials() -> void:
 	var sim := _make_sim(400)
 	var player := sim.fighters[0]
 	player.stats.infinite_stamina = true
-	player.stats.infinite_mana = true
+	player.stats.infinite_specials = true
 	_run(sim, 1, {0: [_input("x"), null]})
 	_check(player.stamina_milli == PLAYER.max_stamina * 1000, "Stamina refilled the same tick")
-	_check(player.mana_milli == PLAYER.max_mana * 1000, "Mana refilled the same tick")
+	_check(player.special_cd.max() == 0, "the cooldown cleared the same tick")
 	_check(player.action == FIREBALL, "the special still started")
 	var normal := _make_sim(400)
 	_run(normal, 1, {0: [_input("x"), null]})
-	_check(normal.fighters[0].mana_milli < PLAYER.max_mana * 1000, "without the option, Mana is spent")
+	_check(normal.fighters[0].special_cd.max() > 0, "without the option, the cooldown runs")
 
 
 const BAR := 100 * 1000
@@ -2305,7 +2303,7 @@ func test_super_replaces_an_action_in_its_startup() -> void:
 	_check(player.action == FIREBALL, "fireball started")
 	_run(sim, 1, {1: [_input("s1"), null]})
 	_check(player.action == SUPER_FIREBALL, "the super replaced the fireball during its SF")
-	_check(player.mana_milli >= (PLAYER.max_mana - 1) * 1000, "the fireball's Mana came back")
+	_check(player.special_cd.max() == 0, "the fireball's cooldown came back")
 	# Not once the action is past its SF.
 	var late := _gauge_sim(400, 1)
 	_run(late, FIREBALL.startup + 1, {0: [_input("x"), null]})
@@ -2460,7 +2458,6 @@ func test_ultimate_grab_pulls_in_and_enrages_on_contact() -> void:
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	player.stamina_milli = 0
-	player.mana_milli = 0
 	var hit_tick := -1
 	for _i in 60:
 		_run(sim, 1, {0: [_input("ult"), null]})
@@ -2468,8 +2465,8 @@ func test_ultimate_grab_pulls_in_and_enrages_on_contact() -> void:
 			hit_tick = sim.tick
 	_check(hit_tick >= 0, "the grab connected from 150 px away")
 	_check(player.buff == ENRAGED, "enraged")
-	_check(player.stamina_milli >= (PLAYER.max_stamina - 5) * 1000 and player.mana_milli >= (PLAYER.max_mana - 5) * 1000,
-		"Stamina and Mana refilled on contact")
+	_check(player.stamina_milli >= (PLAYER.max_stamina - 5) * 1000,
+		"Stamina refilled on contact")
 	_check(sim.gap_px(player, dummy) <= 10, "the target is pulled in close (gap %d)" % sim.gap_px(player, dummy))
 	_check(player.pos.x < (RAGE_GRAB.move_distance - 30) * CombatSim.UNITS_PER_PX, "the dash stopped on contact")
 
@@ -2531,15 +2528,12 @@ func test_a_refill_tier_refills_its_share() -> void:
 	var player := sim.fighters[0]
 	var b := BuffData.new()
 	b.refill_stamina_percent = 33
-	b.refill_mana_percent = 66
 	player.stamina_milli = 0
-	player.mana_milli = 0
 	sim.apply_buff(player, b)
 	_check(player.stamina_milli == player.max_stamina() * 330, "33%% of the Stamina bar (%d)" % player.stamina_milli)
-	_check(player.mana_milli == player.max_mana() * 660, "66%% of the Mana bar (%d)" % player.mana_milli)
-	sim.apply_buff(player, b)
-	sim.apply_buff(player, b)
-	_check(player.mana_milli == player.max_mana() * 1000, "never past a full bar")
+	for _i in 3:
+		sim.apply_buff(player, b)
+	_check(player.stamina_milli == player.max_stamina() * 1000, "never past a full bar")
 
 
 func test_enraged_cuts_costs_and_adds_poise() -> void:
@@ -2548,8 +2542,7 @@ func test_enraged_cuts_costs_and_adds_poise() -> void:
 	var dummy := sim.fighters[1]
 	dummy.stats.weapon = FISTS
 	sim.apply_buff(player, ENRAGED)
-	_check(sim.mana_cost_milli(player, FIREBALL) == FIREBALL.mana_cost * 1000 * ENRAGED.cost_percent / 100,
-		"Mana costs 50% less")
+	_check(sim.cooldown_ticks_of(player, FIREBALL) == FIREBALL.cooldown_ticks, "the Enraged buff leaves cooldowns alone")
 	_check(sim.stamina_cost_milli(player, FISTS.heavy_attack) == FISTS.heavy_attack.stamina_cost * 1000 / 2,
 		"Stamina costs 50% less")
 	_run(sim, FISTS.light_attack.startup + 1, {0: [null, _input("light", 4)]})
@@ -2760,7 +2753,6 @@ func test_ai_cancels_a_heavy_into_a_special() -> void:
 	var brigand := sim.fighters[1]
 	var specials: Array[ActionData] = [LUNGE]
 	brigand.stats.specials = specials
-	brigand.mana_milli = brigand.max_mana() * 1000
 	_check(_ai_used(sim, 120, LUNGE), "the AI canceled its heavy into the Lunge")
 	_run(sim, LUNGE.startup + LUNGE.active + 1)
 	_check(sim.fighters[0].combo_hits >= 2, "as one combo (%d hits)" % sim.fighters[0].combo_hits)
@@ -3015,7 +3007,7 @@ func test_spellblade_unique_is_a_short_thick_lightning_beam() -> void:
 	var u: ActionData = load("res://data/weapons/gloamfrost_spellblade/gloamfrost_spellblade_unique.tres")
 	_check(u.display_name == "Storm Beam" and u.projectile != null, "the Unique fires a beam")
 	_check(u.cone_percent < 0 and u.area_radius == 0 and u.reach <= 80, "a short point-blank box and no cone")
-	_check(u.mana_cost == 0 and u.stamina_cost > 0, "it costs Stamina only")
+	_check(u.cooldown_ticks == 0 and u.stamina_cost > 0, "it costs Stamina only")
 	var shot := u.projectile
 	var travel := shot.spawn_distance + shot.speed * shot.lifetime / CombatSim.TICKS_PER_SECOND
 	_check(travel <= 200, "the beam is short (%d px)" % travel)
@@ -3308,7 +3300,6 @@ func test_letting_go_in_blockstun_goes_to_rf() -> void:
 func _press_after_block(button: String, delay: int, off := SHIELD, rich := false, main := WAR_HAMMER) -> CombatSim:
 	var sim := _hands_sim(main, off)
 	if rich:
-		sim.fighters[0].mana_milli = sim.fighters[0].max_mana() * 1000
 		sim.fighters[0].super_milli = sim.super_max_milli(sim.fighters[0])
 	var g := off.defense
 	var heavy := FISTS.heavy_attack
@@ -3438,7 +3429,7 @@ func _damage_taken_milli(sim: CombatSim) -> int:
 func test_class_skill_needs_a_weapon_of_its_class() -> void:
 	var sim := _class_sim(SPEAR, null, 300, [FIREBALL])
 	_check(not _starts(sim, "x", FIREBALL), "no Fireball (Magic) with a Spear (Melee)")
-	_check(sim.fighters[0].mana_milli == PLAYER.max_mana * 1000, "and no Mana spent")
+	_check(sim.fighters[0].special_cd.is_empty() or sim.fighters[0].special_cd.max() == 0, "and no cooldown started")
 	_check(_starts(_class_sim(STAFF, null, 300, [FIREBALL]), "x", FIREBALL), "Fireball with a Staff (Magic)")
 
 
@@ -4096,9 +4087,8 @@ func test_levels_raise_resources() -> void:
 	var f := sim.fighters[0]
 	var r := _rules()
 	_check(f.max_health() == PLAYER.max_health + r.health_per_level * 29, "Health from levels")
-	_check(f.max_mana() == PLAYER.max_mana + r.mana_per_level * 29
-		and f.max_stamina() == PLAYER.max_stamina + r.stamina_per_level * 29, "Mana and Stamina from levels")
-	_check(f.health() == f.max_health() and f.mana() == f.max_mana(), "starts full")
+	_check(f.max_stamina() == PLAYER.max_stamina + r.stamina_per_level * 29, "Stamina from levels")
+	_check(f.health() == f.max_health(), "starts full")
 	_check(_rules().carry_capacity(f.stats) == 20 + 29, "+1 carry capacity a level")
 
 
@@ -4107,7 +4097,7 @@ func test_levels_stop_at_max_level() -> void:
 	_check(r.max_level == 30, "max level is 30")
 	var capped := _stat_sim({"level": 60}).fighters[0]
 	var top := _stat_sim({"level": r.max_level}).fighters[0]
-	_check(capped.max_health() == top.max_health() and capped.max_mana() == top.max_mana()
+	_check(capped.max_health() == top.max_health()
 		and capped.max_stamina() == top.max_stamina()
 		and r.carry_capacity(capped.stats) == r.carry_capacity(top.stats),
 		"levels past the max count as the max")
@@ -4117,10 +4107,8 @@ func test_intelligence_and_dexterity_raise_resources() -> void:
 	var f := _stat_sim({"intelligence": 50, "dexterity": 50}).fighters[0]
 	# 50 points count as 50 (diminishing returns start at 60).
 	var r := _rules()
-	_check(f.max_mana() == PLAYER.max_mana + 50 * r.mana_per_point
-		and f.max_stamina() == PLAYER.max_stamina + 50 * r.stamina_per_point,
-		"Mana per Intelligence, Stamina per Dexterity")
-	_check(r.mana_regen_milli_per_second(f.stats) == f.max_mana() * 1000 / r.mana_regen_seconds, "Mana refills in 30 seconds")
+	_check(f.max_stamina() == PLAYER.max_stamina + 50 * r.stamina_per_point, "Stamina per Dexterity")
+	_check(r.cooldown_cut_tenths(f.stats) == 50 * r.cooldown_cut_tenths_per_point, "a shorter cooldown per Intelligence")
 	_check(r.stamina_regen_milli_per_second(f.stats) == f.max_stamina() * 1000 / r.stamina_regen_seconds, "Stamina refills in 10 seconds")
 
 
@@ -4737,7 +4725,6 @@ func test_parry_and_block_cancel_into_everything() -> void:
 	for button in ["light", "medium", "heavy", "b", "s1", "dodge"]:
 		var sim := _parried_after_freeze()
 		var p := sim.fighters[0]
-		p.mana_milli = p.max_mana() * 1000
 		p.super_milli = sim.super_max_milli(p)
 		_check(sim.in_parry_counter(p), "parried (%s)" % button)
 		_run(sim, 1, {sim.tick: [_input(button), null]})

@@ -93,7 +93,7 @@ var dummy_drops := DropMode.OFF
 ## 0 = the unit's own weapon, then an index into SOLDIER_WEAPONS plus 1.
 var dummy_weapon := 0
 var infinite_stamina := false
-var infinite_mana := false
+var infinite_specials := false
 ## The Super gauge: empty or full at the start of each round (both
 ## fighters), or infinite (the player only).
 enum SuperMode { EMPTY, FULL, INFINITE }
@@ -250,7 +250,7 @@ static func _padded(actions: Array[ActionData], size: int) -> Array[ActionData]:
 func apply_options() -> void:
 	var player := sim.fighters[0].stats
 	player.infinite_stamina = infinite_stamina
-	player.infinite_mana = infinite_mana
+	player.infinite_specials = infinite_specials
 	player.infinite_super = super_mode == SuperMode.INFINITE
 	sim.fighters[1].stats.rank = dummy_rank
 	view.frame_by_frame = frame_by_frame

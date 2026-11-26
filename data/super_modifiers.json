@@ -898,7 +898,7 @@
 		{
 			"id": "restoring",
 			"name": "Clock Refunded",
-			"text": "Time Slip refills half your Stamina and Mana as it starts.",
+			"text": "Time Slip refills half your Stamina as it starts.",
 			"fx": {
 				"refill": 50
 			},
@@ -2426,7 +2426,7 @@
 		{
 			"id": "restoring",
 			"name": "Refreshing Psalm",
-			"text": "Hymn of the Faithful refills half your Stamina and Mana as it starts.",
+			"text": "Hymn of the Faithful refills half your Stamina as it starts.",
 			"fx": {
 				"refill": 50
 			},
@@ -5664,7 +5664,7 @@
 		{
 			"id": "restoring",
 			"name": "Full Breath",
-			"text": "Second Life refills half your Stamina and Mana as it starts.",
+			"text": "Second Life refills half your Stamina as it starts.",
 			"fx": {
 				"refill": 50
 			},
@@ -9830,7 +9830,7 @@
 		{
 			"id": "restoring",
 			"name": "Fresh Lungs",
-			"text": "Unbreakable refills half your Stamina and Mana as it starts.",
+			"text": "Unbreakable refills half your Stamina as it starts.",
 			"fx": {
 				"refill": 50
 			},

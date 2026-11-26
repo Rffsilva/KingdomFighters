@@ -7,4 +7,4 @@ script = ExtResource("1_script")
 id = &"arcane_siphon"
 display_name = "Arcane Siphon"
 duration = 60
-refill_mana_percent = 100
+refill_stamina_percent = 100

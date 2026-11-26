@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1_script")
 id = &"meteor"
-display_name = "Mana Surge"
+display_name = "Arcane Surge"
 duration = 780
 cost_percent = 65

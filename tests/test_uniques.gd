@@ -80,7 +80,7 @@ func test_uniques_are_stamina_attacks() -> void:
 	for w in _families():
 		var u := w.unique
 		_check(u.kind == ActionData.Kind.ATTACK, "%s is an attack" % u.display_name)
-		_check(u.stamina_cost > 0 and u.mana_cost == 0 and u.super_cost == 0 and not u.is_special,
+		_check(u.stamina_cost > 0 and u.cooldown_ticks == 0 and u.super_cost == 0 and not u.is_special,
 			"%s costs Stamina only" % u.display_name)
 		_check(u.gatling_slot != ActionData.GatlingSlot.NONE, "%s cancels on hit like a Combo" % u.display_name)
 

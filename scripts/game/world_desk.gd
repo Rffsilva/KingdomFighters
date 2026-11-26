@@ -50,7 +50,7 @@ func is_open() -> bool:
 	return _root != null and _root.visible
 
 
-## The Quartermaster: `cost` gold refills Health, Mana and Stamina; `hurt` whether there is anything to fill;
+## The Quartermaster: `cost` gold refills Health, Stamina and Specials; `hurt` whether there is anything to fill;
 ## `note` a line under it (what he said last).
 func open_quartermaster(cost: int, hurt: bool, note := "") -> void:
 	_ensure()
@@ -58,10 +58,10 @@ func open_quartermaster(cost: int, hurt: bool, note := "") -> void:
 	_title.text = "Quartermaster"
 	_clear()
 	var row := _row()
-	for k in [PickupState.Kind.HEALTH_POTION, PickupState.Kind.MANA_POTION]:
+	for k in [PickupState.Kind.HEALTH_POTION, PickupState.Kind.RECALL_POTION]:
 		row.add_child(_icon(ItemIcons.potion_texture(k), _mark_side()))
 	var words := Label.new()
-	words.text = "Health, Mana and Stamina, full"
+	words.text = "Health, Stamina and Specials, full"
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(words)

@@ -270,8 +270,8 @@ func _build_pen(page: Control) -> void:
 		func(): return "Level %d" % pen.level)
 	_pen_row(box, "Stamina", func(_step): pen.infinite_stamina = not pen.infinite_stamina,
 		func(): return "Infinite" if pen.infinite_stamina else "Normal")
-	_pen_row(box, "Mana", func(_step): pen.infinite_mana = not pen.infinite_mana,
-		func(): return "Infinite" if pen.infinite_mana else "Normal")
+	_pen_row(box, "Specials", func(_step): pen.infinite_specials = not pen.infinite_specials,
+		func(): return "Infinite" if pen.infinite_specials else "Normal")
 	_pen_row(box, "Super gauge", func(step): pen.super_mode = PenOptions.cycle(pen.super_mode, step, PenOptions.SUPER_MODE_NAMES.size()),
 		func(): return PenOptions.SUPER_MODE_NAMES[pen.super_mode])
 	_pen_row(box, "Frame by frame", func(_step): pen.frame_by_frame = not pen.frame_by_frame,

@@ -14,7 +14,6 @@ active = 6
 recovery = 40
 no_hitbox = true
 is_special = true
-mana_cost = 0
 summon_unit = &"grunt"
 summon_count = 3
 telegraphed = true

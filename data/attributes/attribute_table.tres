@@ -88,7 +88,7 @@ face = 0
 scope = 1
 effect = 7
 values = Array[int]([5, 10, 20])
-description = "Decrease the Mana cost of your Specials by {v}%"
+description = "Decrease the cooldown of your Specials by {v}%"
 display_divisor = 1
 
 [sub_resource type="Resource" id="Resource_reserve"]
@@ -145,6 +145,7 @@ effect = 12
 values = Array[int]([500, 1000, 2000])
 description = "Add {v} Mana regeneration a second"
 display_divisor = 1000
+retired_into = &"regrowth"
 
 [sub_resource type="Resource" id="Resource_second_wind"]
 script = ExtResource("2_gem")
@@ -319,7 +320,7 @@ face = 0
 scope = 1
 effect = 28
 values = Array[int]([5, 10, 20])
-description = "{v}% chance for a Special to cost no Mana"
+description = "{v}% chance for a Special to start no cooldown"
 display_divisor = 1
 
 [sub_resource type="Resource" id="Resource_quickcast"]
@@ -355,6 +356,7 @@ effect = 31
 values = Array[int]([2, 4, 8])
 description = "Add {v} Mana every time a Skill hits"
 display_divisor = 1
+retired_into = &"surge"
 
 [sub_resource type="Resource" id="Resource_resonance"]
 script = ExtResource("2_gem")
@@ -433,15 +435,15 @@ values = Array[int]([10, 20, 40])
 description = "Add {v} max Stamina"
 display_divisor = 1
 
-[sub_resource type="Resource" id="Resource_mana_font"]
+[sub_resource type="Resource" id="Resource_recall"]
 script = ExtResource("2_gem")
-id = &"mana_font"
-display_name = "Mana Font"
+id = &"recall"
+display_name = "Recall"
 face = 1
 scope = 2
 effect = 39
-values = Array[int]([10, 20, 40])
-description = "Add {v} max Mana"
+values = Array[int]([2, 4, 8])
+description = "Reduce the cooldown of your Specials by {v}%"
 display_divisor = 1
 
 [sub_resource type="Resource" id="Resource_regrowth"]
@@ -526,4 +528,4 @@ display_divisor = 1
 
 [resource]
 script = ExtResource("1_table")
-gems = Array[ExtResource("2_gem")]([SubResource("Resource_lifesteal"), SubResource("Resource_poise"), SubResource("Resource_swiftness"), SubResource("Resource_concussion"), SubResource("Resource_thrift"), SubResource("Resource_surge"), SubResource("Resource_fleetshot"), SubResource("Resource_focus"), SubResource("Resource_reserve"), SubResource("Resource_lingering"), SubResource("Resource_bulwark"), SubResource("Resource_vitality"), SubResource("Resource_wellspring"), SubResource("Resource_second_wind"), SubResource("Resource_soul_vessel"), SubResource("Resource_enduring"), SubResource("Resource_fleetfoot"), SubResource("Resource_barbs"), SubResource("Resource_rending"), SubResource("Resource_venom"), SubResource("Resource_cinder"), SubResource("Resource_frost"), SubResource("Resource_executioner"), SubResource("Resource_momentum"), SubResource("Resource_breaker"), SubResource("Resource_reach"), SubResource("Resource_riposte"), SubResource("Resource_bastion"), SubResource("Resource_echo"), SubResource("Resource_quickcast"), SubResource("Resource_siphon_soul"), SubResource("Resource_soul_tap"), SubResource("Resource_resonance"), SubResource("Resource_wide_cast"), SubResource("Resource_mending"), SubResource("Resource_warding_cast"), SubResource("Resource_thorns"), SubResource("Resource_nimble"), SubResource("Resource_stamina_reservoir"), SubResource("Resource_mana_font"), SubResource("Resource_regrowth"), SubResource("Resource_ward"), SubResource("Resource_quickmend"), SubResource("Resource_reprisal"), SubResource("Resource_steadfast"), SubResource("Resource_stoic"), SubResource("Resource_medic")])
+gems = Array[ExtResource("2_gem")]([SubResource("Resource_lifesteal"), SubResource("Resource_poise"), SubResource("Resource_swiftness"), SubResource("Resource_concussion"), SubResource("Resource_thrift"), SubResource("Resource_surge"), SubResource("Resource_fleetshot"), SubResource("Resource_focus"), SubResource("Resource_reserve"), SubResource("Resource_lingering"), SubResource("Resource_bulwark"), SubResource("Resource_vitality"), SubResource("Resource_wellspring"), SubResource("Resource_second_wind"), SubResource("Resource_soul_vessel"), SubResource("Resource_enduring"), SubResource("Resource_fleetfoot"), SubResource("Resource_barbs"), SubResource("Resource_rending"), SubResource("Resource_venom"), SubResource("Resource_cinder"), SubResource("Resource_frost"), SubResource("Resource_executioner"), SubResource("Resource_momentum"), SubResource("Resource_breaker"), SubResource("Resource_reach"), SubResource("Resource_riposte"), SubResource("Resource_bastion"), SubResource("Resource_echo"), SubResource("Resource_quickcast"), SubResource("Resource_siphon_soul"), SubResource("Resource_soul_tap"), SubResource("Resource_resonance"), SubResource("Resource_wide_cast"), SubResource("Resource_mending"), SubResource("Resource_warding_cast"), SubResource("Resource_thorns"), SubResource("Resource_nimble"), SubResource("Resource_stamina_reservoir"), SubResource("Resource_recall"), SubResource("Resource_regrowth"), SubResource("Resource_ward"), SubResource("Resource_quickmend"), SubResource("Resource_reprisal"), SubResource("Resource_steadfast"), SubResource("Resource_stoic"), SubResource("Resource_medic")])

@@ -136,13 +136,11 @@ func _run() -> void:
 	var prayer: ActionData = load("res://data/specials/iron_saint.tres")
 	var healer := _duel(900, false)
 	healer.fighters[0].stats.specials = [prayer]
-	healer.fighters[0].mana_milli = 100000
 	healer.fighters[0].health_milli = healer.fighters[0].max_health() * 300
 	var healed := _started(healer, 20, AutoFlags.SPECIALS)
 	_check(healed.has(prayer.id) or healer.fighters[0].status == FighterState.Status.ACTION, "a hurt fighter's heal goes off with no enemy near")
 	var full := _duel(900, false)
 	full.fighters[0].stats.specials = [prayer]
-	full.fighters[0].mana_milli = 100000
 	_check(_started(full, 20, AutoFlags.SPECIALS).is_empty(), "a heal does not go off at full Health")
 
 	# The AI is never touched by the mask.

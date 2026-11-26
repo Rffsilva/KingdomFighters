@@ -13,7 +13,6 @@ active = 6
 recovery = 48
 no_hitbox = true
 is_special = true
-mana_cost = 0
 summon_unit = &"grease_blob"
 summon_count = 2
 telegraphed = true

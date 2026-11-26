@@ -68,7 +68,7 @@ piece = ExtResource("p1")
 effect = &"hex_siphon"
 values = Array[int]([500, 20, 10])
 grows = Array[bool]([false, true, true])
-text = "Hex Siphon: while an enemy within %d px carries a status, your Barrier recovers %d a second and your Specials cost %d%% less Mana."
+text = "Hex Siphon: while an enemy within %d px carries a status, your Barrier recovers %d a second and your Specials' cooldowns are %d%% shorter."
 
 [sub_resource type="Resource" id="Unique_2"]
 script = ExtResource("2_data")
@@ -308,7 +308,7 @@ piece = ExtResource("p21")
 effect = &"venom_hex"
 values = Array[int]([6])
 grows = Array[bool]([true])
-text = "Venom Hex: a Special that hits poisons the target and refills %d%% of your Mana."
+text = "Venom Hex: a Special that hits poisons the target and takes %d%% off your Specials' running cooldowns."
 
 [sub_resource type="Resource" id="Unique_22"]
 script = ExtResource("2_data")

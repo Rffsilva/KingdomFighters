@@ -10,4 +10,3 @@ duration = 600
 cost_percent = 50
 action_speed_percent = 110
 hit_bonus_damage = 2
-refill_mana_percent = 100

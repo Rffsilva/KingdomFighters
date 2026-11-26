@@ -23,6 +23,6 @@ half_width = 40
 push_distance = 220
 push_frames = 18
 is_special = true
-mana_cost = 50
+cooldown_ticks = 1200
 hyperarmor_percent = 70
 requires_strength = 108

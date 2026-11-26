@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## The Training Room menu. Esc or the gamepad's Menu button opens and closes
 ## it; the game is paused while it's open. Five tabs:
-## - Training: dummy type, race, unit and rank, Stamina, Mana and Super gauge,
+## - Training: dummy type, race, unit and rank, Stamina, Special cooldowns and Super gauge,
 ##   hitboxes, frame-by-frame, reset.
 ## - Presets: ready-made characters (the training catalog's presets). Loading
 ##   one puts its whole loadout on the player and resets.
@@ -259,9 +259,9 @@ func _build_training_tab() -> Control:
 		func(i):
 			room.infinite_stamina = i == 1
 			room.apply_options())
-	_add_choice(grid, "Mana", ON_OFF, int(room.infinite_mana),
+	_add_choice(grid, "Specials ready", ON_OFF, int(room.infinite_specials),
 		func(i):
-			room.infinite_mana = i == 1
+			room.infinite_specials = i == 1
 			room.apply_options())
 	_add_choice(grid, "Super gauge", TrainingRoom.SUPER_MODE_NAMES, room.super_mode,
 		func(i):
@@ -382,7 +382,7 @@ static func preset_card(p: FighterStats, is_character := false) -> String:
 	var worn := PackedStringArray()
 	for piece in p.armor():
 		worn.append(piece.display_name)
-	var totals := "Health %d  Mana %d  Stamina %d" % [rules.max_health(p), rules.max_mana(p), rules.max_stamina(p)]
+	var totals := "Health %d  Stamina %d" % [rules.max_health(p), rules.max_stamina(p)]
 	if p.max_barrier(rules) > 0:
 		totals += "  Barrier %d" % p.max_barrier(rules)
 	if p.total_defense(rules) > 0:
@@ -408,7 +408,7 @@ static func preset_summary(p: FighterStats, with_learned := true) -> String:
 		if v > 0:
 			stats.append("%s %d" % [TrainingRoom.STAT_NAMES[k], v])
 	var lines := PackedStringArray(["Level %d: %s" % [p.level, ", ".join(stats) if not stats.is_empty() else "no stats"]])
-	var totals := "Health %d, Mana %d, Stamina %d" % [rules.max_health(p), rules.max_mana(p), rules.max_stamina(p)]
+	var totals := "Health %d, Stamina %d" % [rules.max_health(p), rules.max_stamina(p)]
 	if p.max_barrier(rules) > 0:
 		totals += ", Barrier %d" % p.max_barrier(rules)
 	if p.total_defense(rules) > 0:

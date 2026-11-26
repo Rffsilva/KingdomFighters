@@ -2,21 +2,20 @@ extends RefCounted
 ## The icons of a buff's effects (decided 2026-10-18): one icon per effect
 ## (art/ui/buffs/, tinted with the ArtStyle's buff_icon_colors) with 1 to 3
 ## arrows for its tier, up for a boost and down for a drawback. Drawn next to
-## Health and Mana, and shown in the Glossary.
+## Health, and shown in the Glossary.
 
 const TIERS: BuffTiers = preload("res://data/buff_tiers.tres")
 const ARROW: Texture2D = preload("res://art/ui/buffs/arrow.svg")
 ## Icon art and color key of each BuffTiers.Effect, in Effect order.
-const KEYS: Array[StringName] = [&"poise", &"cost", &"move_speed", &"action_speed", &"hit_damage", &"stamina", &"mana"]
+const KEYS: Array[StringName] = [&"poise", &"cost", &"move_speed", &"action_speed", &"hit_damage", &"stamina"]
 const ICONS: Array[Texture2D] = [
 	preload("res://art/ui/buffs/poise.svg"), preload("res://art/ui/buffs/cost.svg"),
 	preload("res://art/ui/buffs/move_speed.svg"), preload("res://art/ui/buffs/action_speed.svg"),
 	preload("res://art/ui/buffs/hit_damage.svg"), preload("res://art/ui/buffs/stamina.svg"),
-	preload("res://art/ui/buffs/mana.svg"),
 ]
 ## The effects' names, in Effect order.
 const NAMES: Array[String] = ["Poise", "Cheaper costs", "Movement speed", "Attack speed", "Bonus damage on hit",
-	"Stamina refill", "Mana refill"]
+	"Stamina refill"]
 ## Icon size and the gap between icons, in px.
 const SIZE := 24.0
 const GAP := 8.0

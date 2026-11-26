@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"second_life"
 display_name = "Second Life"
-description = "Heals you deeply and blesses you: harder hits, steady footing and full Mana for a while."
+description = "Heals you deeply and blesses you: harder hits, steady footing and a long while."
 required_class = 3
 kind = 0
 startup = 10

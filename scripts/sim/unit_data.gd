@@ -40,7 +40,7 @@ enum Category { SOLDIER, FIGHTER, BOSS, CIVILIAN }
 ## The weapon the unit carries in both hands, over the race's soldier weapons.
 @export var weapon: WeaponData
 ## The unit's own Skills, on X, B and Y: moves it picks by itself (the AI's
-## `special_weight`). They cost no Mana.
+## `special_weight`). They have no cooldown.
 @export var specials: Array[ActionData] = []
 ## How the unit fights. Empty: the fighter's own.
 @export var ai: AiProfile
@@ -87,8 +87,7 @@ enum Category { SOLDIER, FIGHTER, BOSS, CIVILIAN }
 @export var can_dodge := true
 ## Specials and Supers.
 @export var uses_skills := true
-## Soldiers have no Mana and no Super gauge ("Spirit").
-@export var has_mana := true
+## Soldiers have no Super gauge ("Spirit").
 @export var has_super_gauge := true
 
 

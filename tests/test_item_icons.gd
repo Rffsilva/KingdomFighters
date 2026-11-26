@@ -78,8 +78,8 @@ func _test_gems_loot_and_statuses() -> void:
 	for kind in ChestLoot.Jewel.size():
 		_check(ItemIcons.jewel_texture(kind) != null, "jewel %d has an icon" % kind)
 	_check(ItemIcons.potion_texture(PickupState.Kind.HEALTH_POTION) != null, "the Health potion has an icon")
-	_check(ItemIcons.potion_texture(PickupState.Kind.MANA_POTION) != null, "the Mana potion has an icon")
-	_check(ItemIcons.potion_texture(PickupState.Kind.HEALTH_POTION) != ItemIcons.potion_texture(PickupState.Kind.MANA_POTION),
+	_check(ItemIcons.potion_texture(PickupState.Kind.RECALL_POTION) != null, "the Mana potion has an icon")
+	_check(ItemIcons.potion_texture(PickupState.Kind.HEALTH_POTION) != ItemIcons.potion_texture(PickupState.Kind.RECALL_POTION),
 		"and they differ")
 	_check(ItemIcons.gold_texture() != null, "the gold coin has an icon")
 	var style: ArtStyle = load("res://art/style/kingdom.tres")

@@ -21,7 +21,6 @@ half_width = 66
 push_distance = 100
 push_frames = 10
 is_special = true
-mana_cost = 0
 move_distance = 470
 move_start = 44
 move_frames = 18

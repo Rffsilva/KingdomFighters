@@ -375,7 +375,7 @@ func test_rime_knife_flies_its_range() -> void:
 	_check(_hits(r[1]) == 1, "the Rime Knife hit 280 px away")
 	var cost := _sim(280)
 	_run(cost, 1, {0: [_input("x"), null]})
-	_check(cost.fighters[0].mana() == cost.fighters[0].max_mana() - RIME_KNIFE.mana_cost, "costs its Mana")
+	_check(cost.fighters[0].special_cd.size() > 0 and cost.fighters[0].special_cd[0] > 0, "starts its cooldown")
 	var p := RIME_KNIFE.projectile
 	_check(p.speed * p.lifetime / 60 == 312, "flies 312 px")
 	_check(RIME_KNIFE.poise == ActionData.Poise.LIGHT and RIME_KNIFE.required_class == ActionData.WeaponClass.RANGED,

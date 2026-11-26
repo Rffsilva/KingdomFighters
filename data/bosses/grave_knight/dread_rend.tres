@@ -21,6 +21,5 @@ half_width = 44
 push_distance = 80
 push_frames = 10
 is_special = true
-mana_cost = 0
 min_boss_phase = 1
 telegraphed = true

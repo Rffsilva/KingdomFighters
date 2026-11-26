@@ -48,7 +48,7 @@ func _check(condition: bool, message: String) -> void:
 		_failures.append("%s: %s" % [_current, message])
 
 
-## A Neutral Special that needs no weapon, Mana or Stamina.
+## A Neutral Special that needs no weapon, cooldown or Stamina.
 func _skill(id: StringName, startup := 10, active := 4, recovery := 10) -> ActionData:
 	var a := ActionData.new()
 	a.id = id
@@ -62,7 +62,7 @@ func _skill(id: StringName, startup := 10, active := 4, recovery := 10) -> Actio
 	a.damage = 10
 	a.hitstun = 18
 	a.blockstun = 10
-	a.mana_cost = 0
+	a.cooldown_ticks = 0
 	a.stamina_cost = 0
 	return a
 
@@ -83,7 +83,7 @@ func _projectile(motion: int, lifetime := 300) -> ProjectileData:
 func _sim(skill: ActionData, gap := 10) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	player.specials = [skill, null]
-	player.infinite_mana = true
+	player.infinite_specials = true
 	player.infinite_stamina = true
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0

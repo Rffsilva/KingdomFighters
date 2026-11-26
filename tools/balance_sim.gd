@@ -66,8 +66,8 @@ func _init() -> void:
 		var s := CombatSim.new(CONFIG, 1)
 		s.add_fighter(f, Vector2i.ZERO, 0)
 		var st := s.fighters[0]
-		print("%s: Health %d, Mana %d (+%.1f/s), Stamina %d (+%.1f/s), defense %d, Barrier %d, gauge %.1f bars" % [
-			p.display_name, st.max_health(), st.max_mana(), rules.mana_regen_milli_per_second(f) / 1000.0,
+		print("%s: Health %d, Stamina %d (+%.1f/s), defense %d, Barrier %d, gauge %.1f bars" % [
+			p.display_name, st.max_health(),
 			st.max_stamina(), rules.stamina_regen_milli_per_second(f) / 1000.0, f.total_defense(),
 			f.max_barrier(), s.super_max_milli(st) / float(CONFIG.super_bar_size * 1000)])
 	print("")

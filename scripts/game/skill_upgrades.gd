@@ -239,7 +239,7 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 				# spends a share less of them (at least a quarter).
 				a.super_cost_percent = maxi(25, _pct(a.super_cost_percent, cost))
 			else:
-				a.mana_cost = _pct(a.mana_cost, cost)
+				a.cooldown_ticks = _pct(a.cooldown_ticks, cost)
 				a.stamina_cost = _pct(a.stamina_cost, cost)
 		var invuln := int(fx.get("invuln", 0))
 		if invuln > 0:
@@ -382,7 +382,7 @@ static func _buff_longer(b: BuffData, percent: int) -> BuffData:
 
 
 ## `b` (a copy) with its effects `percent` stronger, `refill` percent more of
-## Stamina and Mana refilled when it starts and `poise` more poise levels; `b`
+## Stamina refilled when it starts and `poise` more poise levels; `b`
 ## itself when null or a transformation.
 static func _buff_stronger(b: BuffData, percent: int, refill: int, poise: int) -> BuffData:
 	if b == null or b.is_form():
@@ -397,10 +397,8 @@ static func _buff_stronger(b: BuffData, percent: int, refill: int, poise: int) -
 			s.cost_percent = maxi(10, 100 - _pct(100 - s.cost_percent, percent))
 		s.hit_bonus_damage = _pct(s.hit_bonus_damage, percent)
 		s.refill_stamina_percent = mini(100, _pct(s.refill_stamina_percent, percent))
-		s.refill_mana_percent = mini(100, _pct(s.refill_mana_percent, percent))
 	if refill > 0:
 		s.refill_stamina_percent = mini(100, s.refill_stamina_percent + refill)
-		s.refill_mana_percent = mini(100, s.refill_mana_percent + refill)
 	s.poise_bonus += poise
 	return s
 
@@ -448,8 +446,8 @@ static func numbers(a: ActionData) -> Dictionary:
 		out["Heal"] = a.heal
 	out["Startup"] = a.startup
 	out["Recovery"] = a.recovery
-	if a.mana_cost > 0:
-		out["Mana"] = a.mana_cost
+	if a.cooldown_ticks > 0:
+		out["Cooldown (s)"] = a.cooldown_ticks / CombatSim.TICKS_PER_SECOND
 	if a.stamina_cost > 0:
 		out["Stamina"] = a.stamina_cost
 	if a.area_radius > 0:

@@ -36,7 +36,6 @@ allow_heavy = true
 can_block = false
 can_dodge = false
 uses_skills = true
-has_mana = false
 has_super_gauge = false
 blink_range_px = 130
 blink_seconds = 7

@@ -21,7 +21,6 @@ area_radius = 122
 push_distance = 60
 push_frames = 10
 is_special = true
-mana_cost = 0
 sacrifice_raised_percent = 25
 sacrifice_max = 4
 telegraphed = true

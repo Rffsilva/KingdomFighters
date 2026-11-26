@@ -9,4 +9,3 @@ display_name = "Second Life"
 duration = 600
 poise_bonus = 2
 hit_bonus_damage = 4
-refill_mana_percent = 100

@@ -36,7 +36,6 @@ allow_heavy = true
 can_block = false
 can_dodge = false
 uses_skills = true
-has_mana = false
 has_super_gauge = false
 plague_radius_px = 110
 plague_seconds = 2

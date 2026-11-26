@@ -14,7 +14,7 @@ const TAB_NAMES := ["Overview", "Skills"]
 const SLOT_NAMES := ["Helm", "Gloves", "Chest", "Pants"]
 const HAND_NAMES := ["Main hand", "Off hand"]
 ## What a row of `CharacterStats` the cards lead with, in the order shown.
-const GROUP_HINTS := {"Damage": "What your hits deal", "Vitals": "Health, Stamina and Mana",
+const GROUP_HINTS := {"Damage": "What your hits deal", "Vitals": "Health, Stamina and Special cooldowns",
 	"Stats": "Points from your levels", "Defense": "What you take off a hit", "Other": "Speed, costs and carrying"}
 
 ## LB / RB (Q / E) switch the page's tabs; off inside a menu with tabs of its own.

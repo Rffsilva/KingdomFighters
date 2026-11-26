@@ -49,7 +49,7 @@ func _init() -> void:
 	_test_champion_limits()
 	_test_elite_limits()
 	_test_poise_by_unit()
-	_test_soldiers_have_no_mana_or_gauge()
+	_test_soldiers_have_no_gauge()
 	_test_spirit_scales_the_gauge()
 	_test_ai_soldiers_stay_in_their_limits()
 	_test_determinism()
@@ -143,7 +143,7 @@ func _test_humans_are_the_frame_of_reference() -> void:
 	var plain := FighterState.new(PLAYER, _rules)
 	for pair in [[HUMAN, null], [null, FIGHTER], [HUMAN, FIGHTER]]:
 		var f := FighterState.new(PLAYER.with_race(pair[0], pair[1]), _rules)
-		_check(f.max_health() == plain.max_health() and f.max_mana() == plain.max_mana()
+		_check(f.max_health() == plain.max_health() and f.stats.recharge_percent() == 100
 			and f.max_stamina() == plain.max_stamina() and f.stats.radius() == plain.stats.radius()
 			and f.stats.size_percent() == 100 and f.stats.damage_percent() == 100
 			and f.stats.speed_percent() == 100, "%s / %s is the plain fighter" % pair)
@@ -160,8 +160,7 @@ func _test_every_race_is_in_budget() -> void:
 		_check(BUDGET.problems(race).is_empty(), "%s is in budget: %s" % [file, BUDGET.problems(race)])
 	_check(count >= 2, "the races folder holds the humans and the goblins")
 	for u in [GRUNT, CHAMPION, ELITE, FIGHTER]:
-		# A unit with no Mana can't use Skills (they cost it).
-		_check(u.has_mana or not u.uses_skills, "%s: no Mana, no Skills" % u.id)
+		_check(u.uses_skills or not u.has_super_gauge, "%s: no Skills, no gauge" % u.id)
 
 
 func _test_budget_rejects_unbalanced_races() -> void:
@@ -173,7 +172,7 @@ func _test_budget_rejects_unbalanced_races() -> void:
 	strong.health_percent = 99
 	_check(BUDGET.problems(strong).size() == 1, "one tiny con still leaves the net too high")
 	strong.health_percent = 70
-	strong.mana_percent = 70
+	strong.recharge_percent = 70
 	strong.damage_percent = 130
 	_check(BUDGET.problems(strong).is_empty(), "benefits offset by cons are in budget: %s" % [BUDGET.problems(strong)])
 	strong.damage_percent = 10
@@ -193,14 +192,14 @@ func _test_goblin_chart() -> void:
 	# more Mana, the same Carry Weight.
 	_check(GOBLIN.speed_percent > 100 and GOBLIN.size_percent < 100, "goblins are faster and smaller")
 	_check(GOBLIN.damage_percent < 100 and GOBLIN.spirit_percent < 100, "goblins deal less and have less Spirit")
-	_check(GOBLIN.mana_percent > 100 and GOBLIN.carry_weight_percent == 100, "goblins have more Mana, the same Carry Weight")
+	_check(GOBLIN.recharge_percent > 100 and GOBLIN.carry_weight_percent == 100, "goblins recharge faster, the same Carry Weight")
 	_check(GOBLIN.dodge_distance_percent == 120, "goblins' dash is 20% faster")
 
 
 func _test_skeleton_chart() -> void:
 	# Brittle and short of Mana and Spirit, but tireless, hard hitting and strong.
-	_check(SKELETON.health_percent < 100 and SKELETON.mana_percent < 100 and SKELETON.spirit_percent < 100,
-		"skeletons have less Health, Mana and Spirit")
+	_check(SKELETON.health_percent < 100 and SKELETON.recharge_percent < 100 and SKELETON.spirit_percent < 100,
+		"skeletons have less Health, Recharge and Spirit")
 	_check(SKELETON.stamina_percent > 100 and SKELETON.damage_percent > 100 and SKELETON.carry_weight_percent > 100,
 		"skeletons have more Stamina, Damage and Carry Weight")
 	_check(SKELETON.speed_percent == 100 and SKELETON.size_percent == 100, "and a human's speed and size")
@@ -227,9 +226,13 @@ func _test_resources() -> void:
 	var human := FighterState.new(PLAYER, _rules)
 	var goblin := FighterState.new(PLAYER.with_race(GOBLIN, null), _rules)
 	_check(goblin.max_health() == human.max_health() * GOBLIN.health_percent / 100, "goblin Health")
-	_check(goblin.max_mana() == human.max_mana() * GOBLIN.mana_percent / 100, "goblin Mana")
-	_check(absi(_rules.mana_regen_milli_per_second(goblin.stats)
-		- _rules.mana_regen_milli_per_second(human.stats) * GOBLIN.mana_percent / 100) <= 40, "goblin Mana regen")
+	var sim_g := CombatSim.new(CONFIG)
+	sim_g.add_fighter(PLAYER.with_race(GOBLIN, null), Vector2i.ZERO, 0)
+	var sim_h := CombatSim.new(CONFIG)
+	sim_h.add_fighter(PLAYER, Vector2i.ZERO, 0)
+	var special: ActionData = load("res://data/specials/fireball.tres")
+	_check(sim_g.cooldown_ticks_of(sim_g.fighters[0], special) == sim_h.cooldown_ticks_of(sim_h.fighters[0], special) * 100 / GOBLIN.recharge_percent,
+		"goblins' Specials come back sooner by their Recharge")
 	_check(goblin.max_stamina() == human.max_stamina(), "goblins have a human's Stamina")
 	_check(_rules.carry_capacity(goblin.stats) == _rules.carry_capacity(human.stats), "goblins carry as much as humans")
 	var big := FighterState.new(PLAYER.with_race(HUMAN, ELITE), _rules)
@@ -446,13 +449,11 @@ func _test_poise_by_unit() -> void:
 		_check(flinched == pair[2], "a %s %s from a %s" % [pair[0].id, "flinches" if pair[2] else "holds", pair[1]])
 
 
-func _test_soldiers_have_no_mana_or_gauge() -> void:
+func _test_soldiers_have_no_gauge() -> void:
 	for u in [GRUNT, CHAMPION, ELITE]:
 		var sim := CombatSim.new(CONFIG)
 		sim.add_fighter(PLAYER.with_race(HUMAN, u), Vector2i.ZERO, 0)
 		var f := sim.fighters[0]
-		_check(f.max_mana() == 0 and f.mana() == 0 and _rules.mana_regen_milli_per_second(f.stats) == 0,
-			"%s has no Mana" % u.id)
 		_check(sim.super_max_milli(f) == 0, "%s has no Super gauge" % u.id)
 		f.super_milli = 5000
 		_run(sim, 1)
@@ -460,7 +461,7 @@ func _test_soldiers_have_no_mana_or_gauge() -> void:
 		_check(f.super_milli <= 5000, "%s gains no Super gauge" % u.id)
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(PLAYER, Vector2i.ZERO, 0)
-	_check(sim.super_max_milli(sim.fighters[0]) > 0 and sim.fighters[0].max_mana() > 0, "Fighters keep both")
+	_check(sim.super_max_milli(sim.fighters[0]) > 0, "Fighters keep the gauge")
 
 
 func _test_spirit_scales_the_gauge() -> void:
@@ -507,7 +508,6 @@ func _test_ai_soldiers_stay_in_their_limits() -> void:
 		var defends: bool = kinds.has(ActionData.Kind.BLOCK) or kinds.has(ActionData.Kind.PARRY)
 		_check(not defends or pair[0] == ELITE, "the %s AI never blocks or parries" % pair[0].id)
 		_check(not kinds.has(ActionData.Kind.DODGE) or pair[0] != GRUNT, "the Grunt AI never dodges")
-		_check(sim.fighters[1].mana() == 0, "the %s AI has no Mana" % pair[0].id)
 
 
 func _test_determinism() -> void:
@@ -895,7 +895,7 @@ func _test_late_races() -> void:
 		_test_race_body_and_armor(race, look)
 	_check(ORC.carry_weight_percent > 100 and ORC.speed_percent < 100, "orcs carry more and move slower")
 	_check(TROLL.size_percent > ORC.size_percent and TROLL.health_percent > ORC.health_percent, "trolls are the biggest")
-	_check(DEMON.mana_percent > 100 and DEMON.health_percent < 100, "demons have Mana and little Health")
+	_check(DEMON.recharge_percent > 100 and DEMON.health_percent < 100, "demons recharge fast and have little Health")
 
 
 ## The races' own bodies and soldier armor: 4 pieces per unit type, worn by its soldiers and not by a boss.

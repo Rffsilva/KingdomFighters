@@ -27,8 +27,8 @@ enum Goal {
 	STAMINA_BELOW,
 	## Let your Stamina refill completely.
 	STAMINA_FULL,
-	## Get your Mana to at least `amount`.
-	MANA_AT_LEAST,
+	## Get your first Special ready again (its cooldown run out).
+	SPECIAL_READY,
 	## Take `count` hits (the opponent's attacks that land on you). With
 	## `barrier` only the hits your Barrier soaked up count.
 	HURT,
@@ -71,7 +71,7 @@ enum Goal {
 @export var self_status: StringName
 ## REACH: the markers, in arena pixels.
 @export var markers: Array[Vector2i] = []
-## STAMINA_BELOW: percent of max Stamina. MANA_AT_LEAST: Mana points.
+## STAMINA_BELOW: percent of max Stamina.
 @export var amount := 0
 
 @export_group("Combat options")
@@ -80,10 +80,10 @@ enum Goal {
 @export var auto_flags := -1
 
 @export_group("Start")
-## Each step starts the lesson over. Stamina and Mana at the step's start,
-## in percent of the max; -1 for the lesson's.
+## Each step starts the lesson over. Stamina at the step's start, in percent of the max, and the share of each
+## Special's cooldown that is running (percent of the full cooldown); -1 for the lesson's.
 @export var start_stamina_percent := -1
-@export var start_mana_percent := -1
+@export var start_cooldown_percent := -1
 
 @export_group("Demo")
 ## The demo's input track, one entry per line: "TICK tokens" or

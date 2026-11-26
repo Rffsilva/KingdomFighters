@@ -73,7 +73,7 @@ def still_ai(path):
 def helper(uid, title, desc, hp, size, key, w, d, speed=1):
     unit(uid, title, desc, 0, health_percent=hp, damage_percent=0, speed_percent=speed, size_percent=size, rank=0,
          potion_drop_percent=0, allow_medium=False, allow_heavy=False, can_block=False, can_dodge=False,
-         uses_skills=False, has_mana=False, has_super_gauge=False, gear=gear(key, 0), weapon=w, ai=still_ai(d + f"{uid}_ai.tres"))
+         uses_skills=False, has_super_gauge=False, gear=gear(key, 0), weapon=w, ai=still_ai(d + f"{uid}_ai.tres"))
 
 
 def mossback():
@@ -82,19 +82,18 @@ def mossback():
     slam_buff = None
     root = action(d + "root_slam.tres", "root_slam", "Root Slam", "Slams the club into the ground: roots burst up in a ring and hold whoever they catch.",
                   startup=66, active=6, recovery=56, damage=54, hitstun=36, blockstun=16, poise="super", hitstop=16,
-                  area_radius=130, push_distance=40, push_frames=8, is_special=True, mana_cost=0, hit_status=STATUS("rooted"), **TELEGRAPH)
+                  area_radius=130, push_distance=40, push_frames=8, is_special=True, hit_status=STATUS("rooted"), **TELEGRAPH)
     shot = projectile(d + "spore_projectile.tres", speed=200, lifetime=100, radius=26, spawn_distance=60, burst_radius=90)
     spore = action(d + "spore_puff.tres", "spore_puff", "Spore Puff", "Coughs a cloud of spores: it bursts where the ring shows and poisons.",
                    startup=52, active=4, recovery=54, damage=40, hitstun=30, blockstun=14, poise="heavy", hitstop=14,
-                   is_special=True, mana_cost=0, projectile=shot, hit_status=STATUS("poisoned"), **TELEGRAPH)
+                   is_special=True, projectile=shot, hit_status=STATUS("poisoned"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=90, spacing_tolerance=30, light_weight=20, medium_weight=22, heavy_weight=18,
                  special_weight=24, attack_cooldown_min=90, attack_cooldown_max=150)
     unit("troll_mossback", "Mossback",
          "A troll so old that moss grows where he walks. The moss heals him while he stands near it: cut it (three hits "
          "a patch) or drag him away from it.",
          2, health_percent=1000, damage_percent=100, speed_percent=60, size_percent=185, rank=3, potion_drop_percent=100,
-         allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False, uses_skills=True, has_mana=False,
-         has_super_gauge=False, gear=gear("mossback"), weapon=w, specials=[root, spore], ai=profile)
+         allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False, uses_skills=True, has_super_gauge=False, gear=gear("mossback"), weapon=w, specials=[root, spore], ai=profile)
     helper("moss_patch", "Moss Patch", "Living moss that heals Mossback while he stands near it. Three hits cut it.", 800, 70,
            "mossback", w, d)
     for a, m in (("mossback_light", "boss_jab"), ("mossback_medium", "boss_sweep"), ("mossback_heavy", "boss_smash"),
@@ -108,19 +107,17 @@ def boulderchin():
     shot = projectile(d + "rock_hurl_projectile.tres", speed=230, lifetime=100, radius=30, spawn_distance=60, burst_radius=90)
     hurl = action(d + "rock_hurl.tres", "rock_hurl", "Rock Hurl", "Hurls a rock down the line: it bursts where the ring shows.",
                   startup=56, active=4, recovery=56, damage=50, hitstun=34, blockstun=16, poise="heavy", hitstop=14,
-                  is_special=True, mana_cost=0, projectile=shot, **TELEGRAPH)
+                  is_special=True, projectile=shot, **TELEGRAPH)
     charge = action(d + "shoulder_charge.tres", "shoulder_charge", "Shoulder Charge", "Lowers his head and charges a short lane.",
                     startup=54, active=14, recovery=70, damage=52, hitstun=38, blockstun=16, poise="heavy", hitstop=16,
-                    reach=40, half_width=54, push_distance=70, push_frames=10, is_special=True, mana_cost=0,
-                    move_distance=300, move_start=54, move_frames=14, **TELEGRAPH)
+                    reach=40, half_width=54, push_distance=70, push_frames=10, is_special=True, move_distance=300, move_start=54, move_frames=14, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=200, spacing_tolerance=40, light_weight=14, medium_weight=14, heavy_weight=14,
                  special_weight=36, attack_cooldown_min=80, attack_cooldown_max=130)
     unit("troll_boulderchin", "Boulderchin",
          "A troll with a jaw like a quarry. He throws boulders from a stock; the ones that land are cover for a while "
          "and then roll home. Break them and, empty-handed, he is easy to hit.",
          2, health_percent=900, damage_percent=100, speed_percent=65, size_percent=180, rank=3, potion_drop_percent=100,
-         allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False, uses_skills=True, has_mana=False,
-         has_super_gauge=False, gear=gear("boulderchin"), weapon=w, specials=[hurl, charge], ai=profile)
+         allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False, uses_skills=True, has_super_gauge=False, gear=gear("boulderchin"), weapon=w, specials=[hurl, charge], ai=profile)
     helper("troll_boulder", "Boulder", "A thrown boulder at rest: cover from Boulderchin's throws. Four hits break it.", 1000, 100,
            "boulderchin", w, d)
     for a, m in (("boulderchin_light", "boss_jab"), ("boulderchin_medium", "boss_sweep"), ("boulderchin_heavy", "boss_smash"),
@@ -132,20 +129,18 @@ def greasetooth():
     d = "res://data/bosses/greasetooth/"
     w = moves(d, "greasetooth", "greasetooth_ladle", "Greasetooth's Ladle", ("Ladle Bonk", "Stew Sweep", "Pot Slam"), "troll_greasetooth")
     stir = action(d + "stir_the_pot.tres", "stir_the_pot", "Stir the Pot", "Stirs the cauldron: the gas rises and two grease blobs bubble up.",
-                  startup=70, active=6, recovery=48, no_hitbox=True, is_special=True, mana_cost=0,
-                  summon_unit="grease_blob", summon_count=2, **TELEGRAPH)
+                  startup=70, active=6, recovery=48, no_hitbox=True, is_special=True, summon_unit="grease_blob", summon_count=2, **TELEGRAPH)
     shot = projectile(d + "slop_projectile.tres", speed=210, lifetime=100, radius=28, spawn_distance=60, burst_radius=100)
     slop = action(d + "grease_slop.tres", "grease_slop", "Grease Slop", "Lobs a ladle of grease: it bursts where the ring shows and slows.",
                   startup=54, active=4, recovery=54, damage=42, hitstun=30, blockstun=14, poise="heavy", hitstop=14,
-                  is_special=True, mana_cost=0, projectile=shot, hit_status=STATUS("slowed"), **TELEGRAPH)
+                  is_special=True, projectile=shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=140, spacing_tolerance=30, light_weight=14, medium_weight=16, heavy_weight=14,
                  special_weight=36, attack_cooldown_min=80, attack_cooldown_max=130)
     unit("troll_greasetooth", "Old Greasetooth",
          "A troll cook who never stopped stirring. His cauldron fills with gas that poisons in a growing cloud and "
          "boils over at the top: hit the cauldron to vent it.",
          2, health_percent=900, damage_percent=100, speed_percent=70, size_percent=170, rank=3, potion_drop_percent=100,
-         allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False, uses_skills=True, has_mana=False,
-         has_super_gauge=False, gear=gear("greasetooth"), weapon=w, specials=[stir, slop], ai=profile)
+         allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False, uses_skills=True, has_super_gauge=False, gear=gear("greasetooth"), weapon=w, specials=[stir, slop], ai=profile)
     helper("troll_cauldron", "Cauldron", "Greasetooth's cauldron. It cannot be broken: a hit lets some gas out.", 5000, 110,
            "greasetooth", w, d)
     helper("grease_blob", "Grease Blob", "A blob of grease. It bursts when hit.", 40, 60, "greasetooth", w, d, speed=100)
@@ -160,18 +155,17 @@ def stalagmaw():
     shot = projectile(d + "rubble_projectile.tres", speed=220, lifetime=100, radius=26, spawn_distance=60, burst_radius=90)
     spit = action(d + "rubble_spit.tres", "rubble_spit", "Rubble Spit", "Spits a mouthful of rubble: it bursts where the ring shows.",
                   startup=52, active=4, recovery=54, damage=44, hitstun=32, blockstun=14, poise="heavy", hitstop=14,
-                  is_special=True, mana_cost=0, projectile=shot, **TELEGRAPH)
+                  is_special=True, projectile=shot, **TELEGRAPH)
     fury = buff(d + "cavern_fury_buff.tres", "cavern_fury", "Cavern Fury", duration=3600, move_speed_percent=115, action_speed_percent=115)
     roar = action(d + "cavern_roar.tres", "cavern_roar", "Cavern Roar", "Roars at the ceiling: faster for the rest of the fight.",
-                  startup=60, active=4, recovery=40, no_hitbox=True, is_special=True, mana_cost=0, self_buff=fury, **TELEGRAPH)
+                  startup=60, active=4, recovery=40, no_hitbox=True, is_special=True, self_buff=fury, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=110, spacing_tolerance=30, light_weight=20, medium_weight=18, heavy_weight=18,
                  special_weight=22, attack_cooldown_min=90, attack_cooldown_max=150)
     unit("troll_stalagmaw", "Stalagmaw",
          "A troll that is more cave than troll, teeth like stalagmites. He brings the ceiling down in patterns shown on "
          "the floor a beat before: read them, and move.",
          2, health_percent=950, damage_percent=100, speed_percent=62, size_percent=190, rank=3, potion_drop_percent=100,
-         allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False, uses_skills=True, has_mana=False,
-         has_super_gauge=False, gear=gear("stalagmaw"), weapon=w, specials=[spit, roar], ai=profile,
+         allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False, uses_skills=True, has_super_gauge=False, gear=gear("stalagmaw"), weapon=w, specials=[spit, roar], ai=profile,
          phases=[phase(d + "phase_1.tres", 50, roar)])
     for a, m in (("stalagmaw_light", "boss_jab"), ("stalagmaw_medium", "boss_sweep"), ("stalagmaw_heavy", "boss_smash"),
                  ("rubble_spit", "boss_hurl"), ("cavern_roar", "boss_roar")):
@@ -184,11 +178,10 @@ def ulgrim():
     shot = projectile(d + "rubble_breath_projectile.tres", speed=230, lifetime=110, radius=34, spawn_distance=100, burst_radius=110)
     breath = action(d + "rubble_breath.tres", "rubble_breath", "Rubble Breath", "Breathes a gout of rubble: it bursts where the ring shows.",
                     startup=60, active=4, recovery=60, damage=56, hitstun=34, blockstun=16, poise="heavy", hitstop=14,
-                    is_special=True, mana_cost=0, projectile=shot, **TELEGRAPH)
+                    is_special=True, projectile=shot, **TELEGRAPH)
     slam = action(d + "mountain_slam.tres", "mountain_slam", "Mountain Slam", "Brings a fist the size of a hill down on the floor: a wide ring.",
                   startup=72, active=6, recovery=62, damage=68, hitstun=42, blockstun=16, poise="super", hitstop=18,
-                  area_radius=160, push_distance=60, push_frames=10, is_special=True, mana_cost=0,
-                  hit_status=STATUS("staggered"), **TELEGRAPH)
+                  area_radius=160, push_distance=60, push_frames=10, is_special=True, hit_status=STATUS("staggered"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=220, spacing_tolerance=40, light_weight=14, medium_weight=14, heavy_weight=16,
                  special_weight=28, attack_cooldown_min=100, attack_cooldown_max=170)
     health = TARGET_SECONDS_SOLO * ASSUMED_DPS * 100 // HEALTH_PER_100_PERCENT
@@ -196,8 +189,7 @@ def ulgrim():
          "The troll god: the old thing under the mountain that the trolls worship, a vast, sleepy toad beneath a mushroom cap, hung with their charms and cairns. The room is his body: slabs heave, walls close, the "
          "floor tilts and sinks. Five phases; nothing he does is a hurry.",
          2, health_percent=health, damage_percent=100, speed_percent=30, size_percent=360, rank=3, potion_drop_percent=100,
-         allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False, uses_skills=True, has_mana=False,
-         has_super_gauge=False, gear=gear("ulgrim", 2), weapon=w, specials=[breath, slam], ai=profile)
+         allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False, uses_skills=True, has_super_gauge=False, gear=gear("ulgrim", 2), weapon=w, specials=[breath, slam], ai=profile)
     # The troll passive (1% of his Health a second) would outheal any player: the god does not regenerate.
     ulgrim_path = ROOT + "/data/units/troll_ulgrim.tres"
     text = open(ulgrim_path).read()

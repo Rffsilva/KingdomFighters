@@ -3,7 +3,7 @@ extends RefCounted
 ## Something on the floor that is picked up by walking over it: a potion or a
 ## gold coin. Positions in sim units, like fighters.
 
-enum Kind { HEALTH_POTION, MANA_POTION, GOLD }
+enum Kind { HEALTH_POTION, RECALL_POTION, GOLD }
 
 var kind := Kind.GOLD
 var pos := Vector2i.ZERO

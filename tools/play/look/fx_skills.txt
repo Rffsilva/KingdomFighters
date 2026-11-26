@@ -4,7 +4,7 @@ static res://scripts/game/view_settings.gd hints false
 wait 5
 view show_hitboxes false
 preset res://data/presets/barbarian_war_hammer.tres
-set infinite_mana true
+set infinite_specials true
 set infinite_stamina true
 wait 40
 tap I
@@ -14,7 +14,7 @@ wait 80
 tap Q
 wait 160
 preset res://data/presets/wizard_staff.tres
-set infinite_mana true
+set infinite_specials true
 set infinite_stamina true
 wait 40
 tap I
@@ -24,7 +24,7 @@ wait 80
 tap Q
 wait 160
 preset res://data/presets/cleric_last_rite_sceptre.tres
-set infinite_mana true
+set infinite_specials true
 set infinite_stamina true
 wait 40
 tap I
@@ -34,7 +34,7 @@ wait 80
 tap Q
 wait 160
 preset res://data/presets/ranger_galewing_recurve.tres
-set infinite_mana true
+set infinite_specials true
 set infinite_stamina true
 wait 40
 tap I
@@ -44,7 +44,7 @@ wait 80
 tap Q
 wait 160
 preset res://data/presets/monk_dawnfist_wraps.tres
-set infinite_mana true
+set infinite_specials true
 set infinite_stamina true
 wait 40
 tap I

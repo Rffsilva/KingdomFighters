@@ -9,4 +9,3 @@ display_name = "Holy Might"
 duration = 600
 poise_bonus = 1
 hit_bonus_damage = 2
-refill_mana_percent = 100

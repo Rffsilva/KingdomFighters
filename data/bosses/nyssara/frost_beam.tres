@@ -20,7 +20,6 @@ hitstop = 14
 reach = 520
 half_width = 34
 is_special = true
-mana_cost = 0
 beam_bounces = 4
 beam_unit = &"frost_crystal"
 beam_width_px = 44

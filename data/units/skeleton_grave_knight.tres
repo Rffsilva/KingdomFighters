@@ -31,7 +31,6 @@ allow_heavy = true
 can_block = false
 can_dodge = false
 uses_skills = true
-has_mana = false
 has_super_gauge = false
 revives = 0
 reflect_percent = 100

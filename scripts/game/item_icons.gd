@@ -49,7 +49,7 @@ static func jewel_texture(kind: int) -> Texture2D:
 	return _load(LOOT_DIR + "jewel_%s.png" % ChestLoot.Jewel.keys()[kind].to_lower())
 
 
-## The icon of the potion `kind` (PickupState.Kind.HEALTH_POTION or MANA_POTION).
+## The icon of the potion `kind` (PickupState.Kind.HEALTH_POTION or RECALL_POTION).
 static func potion_texture(kind: int) -> Texture2D:
 	return _load(LOOT_DIR + "potion_%s.png" % ("health" if kind == PickupState.Kind.HEALTH_POTION else "mana"))
 

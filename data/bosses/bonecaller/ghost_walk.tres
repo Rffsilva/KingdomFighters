@@ -15,7 +15,6 @@ active = 6
 recovery = 30
 no_hitbox = true
 is_special = true
-mana_cost = 0
 raise_fallen = 6
 raise_health_percent = 40
 telegraphed = true

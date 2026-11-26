@@ -217,13 +217,11 @@ func _test_hit_gems() -> void:
 	_check(siphon.fighters[0].health_milli > siphon_plain.fighters[0].health_milli, "Lifesteal heals from a Special that hits")
 	_check(old_siphon.fighters[0].health_milli == siphon.fighters[0].health_milli, "an old Siphon Soul heals like a Lifesteal")
 	_check(not GearAttributes.TABLE.kinds_of_face(AttributeData.Face.WEAPON).has(_kind(&"siphon_soul")), "Siphon Soul is no longer rolled or listed")
-	# Soul Tap: a Skill that hits adds Mana.
-	var tap := _sim(_gemmed(WAND, [[&"soul_tap", 2]]))
-	var tap_plain := _sim(WAND)
-	for s in [tap, tap_plain]:
-		_press(s, false, true)
-		_idle(s, 120)
-	_check(tap.fighters[0].mana_milli - tap_plain.fighters[0].mana_milli >= 7000, "Soul Tap adds Mana when a Special hits")
+	# Soul Tap and Wellspring (the Mana gems) are retired: old ones count as Surge and Regrowth.
+	_check(GearAttributes.TABLE.canonical(GearAttributes.TABLE.code(_kind(&"soul_tap"), 1)) == GearAttributes.TABLE.code(_kind(&"surge"), 1),
+		"an old Soul Tap is a Surge of the same size")
+	_check(GearAttributes.TABLE.canonical(GearAttributes.TABLE.code(_kind(&"wellspring"), 1)) == GearAttributes.TABLE.code(_kind(&"regrowth"), 1),
+		"an old Wellspring is a Regrowth of the same size")
 	# Reprisal: being hit fills the wearer's gauge.
 	var rep := _sim(HAMMER, null, [], [_gemmed(CHESTPLATE, [[&"reprisal", 2]])])
 	var rep_plain := _sim(HAMMER)
@@ -248,14 +246,13 @@ func _test_cost_gems() -> void:
 		_press(s, false, true)
 		_idle(s, 8)
 	_check(fast.fighters[0].action_tick > slow.fighters[0].action_tick, "Quickcast plays a Special faster")
-	# Echo: a Special sometimes costs no Mana.
+	# Echo: a Special sometimes starts no cooldown.
 	var echo := _sim(_gemmed(WAND, [[&"echo", 2], [&"echo", 2], [&"echo", 2]]))
 	var free := 0
 	for k in 20:
-		echo.fighters[0].mana_milli = 100000
 		echo.fighters[0].health_milli = 100000
 		_press(echo, false, true)
-		if echo.fighters[0].paid_mana_milli == 0:
+		if echo.fighters[0].special_cd.max() == 0:
 			free += 1
 		_idle(echo, 120)
 	_check(free > 0, "Echo makes some Specials free (%d of 20)" % free)
@@ -263,12 +260,13 @@ func _test_cost_gems() -> void:
 
 func _test_body_gems() -> void:
 	var base := _sim(HAMMER)
-	var worn := _sim(HAMMER, null, [_gemmed(CHESTPLATE, [[&"stamina_reservoir", 2], [&"mana_font", 2]]),
+	var worn := _sim(HAMMER, null, [_gemmed(CHESTPLATE, [[&"stamina_reservoir", 2], [&"recall", 2]]),
 		_gemmed(HELM, [[&"stoic", 2], [&"regrowth", 2], [&"vitality", 0]])])
 	var f := worn.fighters[0]
 	var b := base.fighters[0]
 	_check(f.max_stamina() >= b.max_stamina() + 40, "Stamina Reservoir adds max Stamina")
-	_check(f.max_mana() >= b.max_mana() + 40, "Mana Font adds max Mana")
+	var plain_cd := base.cooldown_ticks_of(b, FIREBALL)
+	_check(worn.cooldown_ticks_of(f, FIREBALL) == plain_cd * 92 / 100, "Recall (8%) shortens a Special's cooldown")
 	_check(GearAttributes.TABLE.canonical(GearAttributes.TABLE.code(_kind(&"ward"), 2)) == GearAttributes.TABLE.code(_kind(&"bulwark"), 2),
 		"an old Ward gem is a Bulwark of the same size")
 	_check(GearAttributes.TABLE.attribute_of(GearAttributes.TABLE.code(_kind(&"quickmend"), 0)).id == &"bulwark", "an old Quickmend is a Bulwark")

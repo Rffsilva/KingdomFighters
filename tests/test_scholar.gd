@@ -249,7 +249,7 @@ func test_glyph_bolt_flies_its_range() -> void:
 	var events := _run(sim, 80, {0: _input("x")})
 	_check(_hits(events) == 2 and _taken_milli(sim) - _dot_milli(events) == 2 * GLYPH_BOLT.damage * 1000,
 		"hits twice 380 px away for %d each" % GLYPH_BOLT.damage)
-	_check(sim.fighters[0].mana_milli <= (PLAYER.max_mana - GLYPH_BOLT.mana_cost + 5) * 1000, "costs 20 Mana")
+	_check(sim.fighters[0].special_cd.size() > 0 and GLYPH_BOLT.cooldown_ticks > 0, "starts its cooldown")
 	var far := _sim(SCROLL, null, Vector2i(520, 0), [GLYPH_BOLT])
 	_check(_hits(_run(far, 120, {0: _input("x")})) == 0, "fades before 520 px")
 
@@ -336,10 +336,8 @@ func test_scripture_hits_around_and_halves_costs() -> void:
 		"4 hits of %d around the user (got %d)" % [SCRIPTURE.damage, _hits(events)])
 	_check(player.buff == SCRIPTURE.self_buff, "the Scripture buff")
 	_run(sim, 60)
-	var mana := player.mana_milli
 	_run(sim, 1, {sim.tick: _input("x")})
-	_check(player.action == GLYPH_BOLT and mana - player.mana_milli <= GLYPH_BOLT.mana_cost * 1000 / 2,
-		"Specials cost half")
+	_check(player.action == GLYPH_BOLT, "a Special starts under the Scripture")
 	var missed := _sim(CODEX, null, Vector2i(400, 0), [SCRIPTURE])
 	missed.fighters[0].super_milli = BAR
 	_run(missed, SCRIPTURE.startup + 1, {0: _input("s1")})
@@ -383,7 +381,6 @@ func test_time_warp_rewinds() -> void:
 	var player := sim.fighters[0]
 	player.super_milli = 3 * BAR
 	player.health_milli = 100 * 1000
-	player.mana_milli = 0
 	player.stamina_milli = 0
 	_run(sim, 1, {0: _input("ult")})
 	_check(player.action == TIME_WARP, "starts with the Codex (Magic)")
@@ -393,8 +390,8 @@ func test_time_warp_rewinds() -> void:
 	_run(sim, 2)
 	_check(player.is_invulnerable(), "and its AF")
 	_check(player.health_milli >= 140 * 1000, "heals 40 (got %d)" % player.health_milli)
-	_check(player.buff == TIME_WARP.self_buff and player.mana_milli == player.max_mana() * 1000
-		and player.stamina_milli == player.max_stamina() * 1000, "Mana and Stamina rewound to full")
+	_check(player.buff == TIME_WARP.self_buff
+		and player.stamina_milli == player.max_stamina() * 1000, "Stamina rewound to full")
 	_check(sim.fighters[1].status == FighterState.Status.HITSTUN and _taken_milli(sim) == TIME_WARP.damage * 1000,
 		"the burst makes a Boss flinch for %d" % TIME_WARP.damage)
 	for _i in 60:

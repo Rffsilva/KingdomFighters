@@ -13,7 +13,6 @@ active = 6
 recovery = 46
 no_hitbox = true
 is_special = true
-mana_cost = 0
 summon_unit = &"frost_crystal"
 summon_count = 3
 telegraphed = true

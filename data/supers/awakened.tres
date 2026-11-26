@@ -12,4 +12,3 @@ action_speed_percent = 120
 move_speed_percent = 110
 cost_percent = 50
 refill_stamina_percent = 100
-refill_mana_percent = 100
