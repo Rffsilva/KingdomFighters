@@ -280,8 +280,7 @@ func test_hurled_hatchet_hits_at_range() -> void:
 	var player := sim.fighters[0]
 	var events := _run(sim, 90, {0: [_input("x"), null]})
 	_check(_hits(events) == 1, "the hatchet hits 350 px away")
-	_check(player.mana_milli <= (player.stats.max_mana - HURLED_HATCHET.mana_cost) * 1000 + 90 * 4 * 1000 / 60,
-		"costs its Mana")
+	_check(player.special_cd.size() > 0 and player.special_cd[0] > 0, "starts its cooldown")
 	_check(HURLED_HATCHET.required_class == ActionData.WeaponClass.RANGED, "a Ranged Special")
 
 

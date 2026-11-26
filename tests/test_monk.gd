@@ -312,15 +312,14 @@ func test_ascending_dragon_is_an_invulnerable_ranged_uppercut() -> void:
 	_check(a.required_class == ActionData.WeaponClass.RANGED and a.is_special, "a Ranged Special")
 	var sim := _sim(WRAPS, null, 10, a)
 	var player := sim.fighters[0]
-	var mana := player.mana_milli
 	var stamina := player.stamina_milli
 	var strike := DUMMY.weapon.light_attack
 	# The dummy's strike becomes active on the uppercut's last SF frame.
 	var start := strike.startup - a.startup + 1
 	_run(sim, start + 1, {0: [null, _input("light", 4)], start: [_input("x"), null]})
 	_check(player.action == a, "starts")
-	_check(player.mana_milli < mana - (a.mana_cost - 1) * 1000 and player.stamina_milli >= stamina,
-		"costs Mana only")
+	_check(player.special_cd.size() > 0 and player.special_cd[0] > 0 and player.stamina_milli >= stamina,
+		"starts its cooldown, costs no Stamina")
 	var events := _run(sim, strike.startup + 1 - sim.tick)
 	_check(events.any(func(e): return e.type == "evade"), "invulnerable during its SF")
 	_check(player.health() == player.max_health(), "no damage taken")

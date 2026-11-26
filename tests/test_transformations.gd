@@ -44,7 +44,7 @@ func _test_data() -> void:
 			_check(a.super_cost == 3 and a.cancels_anything, "%s is a 3-bar big Super" % a.id)
 			var m := a.self_buff.form_moves
 			_check(m.light_attack and m.medium_attack and m.heavy_attack and m.unique, "%s swaps the whole Combo and the Unique" % a.id)
-			_check(m.unique.mana_cost == 0 and m.unique.stamina_cost > 0, "%s's Unique costs Stamina, no Mana" % a.id)
+			_check(m.unique.cooldown_ticks == 0 and m.unique.stamina_cost > 0, "%s's Unique costs Stamina, no cooldown" % a.id)
 			_check(SuperMods.max_picks(a) == 1, "%s carries only its free modifier" % a.id)
 			# The class's pinnacle Super: level 30 with 4 points a level in its stats.
 			var total := a.requires_strength + a.requires_intelligence + a.requires_dexterity + a.requires_spirit

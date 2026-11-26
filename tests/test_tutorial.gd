@@ -276,9 +276,9 @@ func _trace(file: String, index: int) -> void:
 		var line := "%3d" % (runner.sim.tick - 1)
 		for f in runner.sim.fighters:
 			var a := f.action.id if f.status == FighterState.Status.ACTION else &""
-			line += "  | %s %s t%d pos%s hp%d st%d mp%d sg%d combo%d" % [
+			line += "  | %s %s t%d pos%s hp%d st%d cd%d sg%d combo%d" % [
 				FighterState.Status.keys()[f.status], a, f.action_tick, f.pos / CombatSim.UNITS_PER_PX,
-				f.health(), f.stamina(), f.mana(), f.super_milli / 1000, f.combo_hits]
+				f.health(), f.stamina(), f.special_cd.size(), f.super_milli / 1000, f.combo_hits]
 			if f.status_effect:
 				line += " [%s]" % f.status_effect.id
 		for e in runner.sim.events:

@@ -433,7 +433,6 @@ func test_wrath_of_the_wild_is_invulnerable_and_blesses_on_contact() -> void:
 	var sim := _druid_sim(0, 100)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
-	player.mana_milli = 0
 	var invulnerable := true
 	var events: Array[Dictionary] = []
 	events.append_array(_run(sim, 1, {0: [_input("ult"), null]}))
@@ -448,7 +447,6 @@ func test_wrath_of_the_wild_is_invulnerable_and_blesses_on_contact() -> void:
 	_check(_lost(dummy) - _dot(events) == hits * WRATH.damage, "%d damage" % (hits * WRATH.damage))
 	_check(_dot(events) > 0, "the Wrath poisons its targets")
 	_check(player.buff == WRATH.contact_buff, "Wild Heart on contact")
-	_check(player.mana_milli >= (player.max_mana() - 5) * 1000, "Mana refilled")
 	var whiff := _druid_sim(0, 400)
 	_run(whiff, WRATH.total_frames() + 2, {0: [_input("ult"), null]})
 	_check(whiff.fighters[0].buff == null, "no Wild Heart on a whiff")

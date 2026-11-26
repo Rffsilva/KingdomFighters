@@ -151,15 +151,15 @@ func _test_plain_text() -> void:
 	var heal := ActionData.new()
 	heal.heal = 30
 	heal.heal_radius = 200
-	heal.mana_cost = 20
-	_check(PlainText.skill(heal) == "Heals you and the allies near you. Costs 20 Mana.", "a party heal reads right: " + PlainText.skill(heal))
+	heal.cooldown_ticks = 1200
+	_check(PlainText.skill(heal) == "Heals you and the allies near you. Comes back after 20 seconds.", "a party heal reads right: " + PlainText.skill(heal))
 	var strike := ActionData.new()
 	strike.damage = 10
 	strike.area_radius = 100
-	strike.mana_cost = 30
+	strike.cooldown_ticks = 720
 	strike.hit_status = load("res://data/statuses/burning.tres") if ResourceLoader.exists("res://data/statuses/burning.tres") else null
 	var words := PlainText.skill(strike)
-	_check(words.begins_with("Hits everything around you") and words.ends_with("Costs 30 Mana."), "an area hit reads right: " + words)
+	_check(words.begins_with("Hits everything around you") and words.ends_with("Comes back after 12 seconds."), "an area hit reads right: " + words)
 	var ult := ActionData.new()
 	ult.damage = 10
 	ult.super_cost = 2

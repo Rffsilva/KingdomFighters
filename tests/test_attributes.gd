@@ -187,16 +187,16 @@ func _test_skill_gems() -> void:
 	var plain := _sim(HAMMER, SHIELD)
 	var sim := _sim(hammer, shield)
 	var f := sim.fighters[0]
-	_check(f.stats.worn_attribute(E.DECREASE_MANA_COST) == 15, "Focus adds up over both hands (10 + 5)")
-	var base := plain.mana_cost_milli(plain.fighters[0], FIREBALL)
-	_check(sim.mana_cost_milli(f, FIREBALL) == base * 85 / 100, "Focus cuts a Special's Mana cost by 15%")
+	_check(f.stats.worn_attribute(E.DECREASE_SPECIAL_COOLDOWN) == 15, "Focus adds up over both hands (10 + 5)")
+	var base := plain.cooldown_ticks_of(plain.fighters[0], FIREBALL)
+	_check(sim.cooldown_ticks_of(f, FIREBALL) == base * 85 / 100, "Focus cuts a Special's cooldown by 15%")
 	var super_skill: ActionData = PLAYER.supers[0]
 	var super_base := plain.super_cost_milli(super_skill, plain.fighters[0])
 	_check(sim.super_cost_milli(super_skill, f) == super_base * 94 / 100, "Reserve (6%) cuts a Super's gauge cost")
 	_check(sim.super_cost_milli(super_skill) == super_base, "without a fighter the cost is the base cost")
 	# Attack gems don't touch Skills.
 	var thrifty := _sim(_gemmed(HAMMER, [[&"thrift", 2]]))
-	_check(thrifty.mana_cost_milli(thrifty.fighters[0], FIREBALL) == base, "Thrift leaves a Special's Mana alone")
+	_check(thrifty.cooldown_ticks_of(thrifty.fighters[0], FIREBALL) == base, "Thrift leaves a Special's cooldown alone")
 	# Lingering lengthens a status of a Skill.
 	var burning: BuffData = preload("res://data/statuses/burning.tres")
 	var target := sim.fighters[1]
@@ -262,18 +262,14 @@ func _test_armor_gems() -> void:
 	_check(sim.super_max_milli(f) == base.super_max_milli(b) + 20 * CONFIG.super_bar_size * 10, "Soul Vessel adds Super gauge")
 	_check(sim.move_speed_of(f) > sim.move_speed_of(b) + 11, "Fleetfoot (Add 12) speeds walking")
 	# Regeneration gems.
-	var spring: ArmorData = _gemmed(HELM, [[&"wellspring", 2], [&"second_wind", 2]])
+	var spring: ArmorData = _gemmed(HELM, [[&"second_wind", 2]])
 	var regen_sim := _sim(HAMMER, null, [spring])
 	var rf := regen_sim.fighters[0]
-	rf.mana_milli = 0
 	rf.stamina_milli = 0
 	var plain_sim := _sim(HAMMER, null, [HELM])
-	plain_sim.fighters[0].mana_milli = 0
 	plain_sim.fighters[0].stamina_milli = 0
 	_idle(regen_sim, 60)
 	_idle(plain_sim, 60)
-	_check(rf.mana_milli - plain_sim.fighters[0].mana_milli >= 1900, "Wellspring adds 2 Mana a second (%d)" % (
-		rf.mana_milli - plain_sim.fighters[0].mana_milli))
 	_check(rf.stamina_milli - plain_sim.fighters[0].stamina_milli >= 1900, "Second Wind adds 2 Stamina a second")
 	# Enduring lengthens buffs.
 	var enduring: ArmorData = _gemmed(HELM, [[&"enduring", 2]])

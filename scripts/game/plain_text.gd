@@ -2,7 +2,7 @@ class_name PlainText
 extends RefCounted
 ## One plain sentence for a Skill or a piece of gear (2026-11-02, docs/design/guidance.md),
 ## built from its data, to open a card before the numbers: "Hits everything
-## around you and leaves the target Burning. Cooldown 12 s." It reads the
+## around you and leaves the target Burning. Comes back after 12 seconds." It reads the
 ## resource and never a hand written line, so a retuned Skill stays true and
 ## every new one has a sentence; tests/test_guidance.gd checks that none is empty.
 
@@ -63,11 +63,11 @@ static func _skill_cost(a: ActionData) -> String:
 	if a.super_cost > 0:
 		return "Costs %d %s of the Super gauge" % [a.super_cost, "bar" if a.super_cost == 1 else "bars"]
 	var parts := PackedStringArray()
-	if a.cooldown_ticks > 0:
-		parts.append("%d s cooldown" % ((a.cooldown_ticks + 59) / 60))
 	if a.stamina_cost > 0:
-		parts.append("%d Stamina" % a.stamina_cost)
-	return "Costs " + " and ".join(parts) if not parts.is_empty() else ""
+		parts.append("Costs %d Stamina" % a.stamina_cost)
+	if a.cooldown_ticks > 0:
+		parts.append("Comes back after %d seconds" % ((a.cooldown_ticks + 59) / 60))
+	return ". ".join(parts)
 
 
 ## "a Rage", "an Aegis": the buff's name with its article.

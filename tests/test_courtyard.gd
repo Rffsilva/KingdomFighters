@@ -560,7 +560,7 @@ func _test_scene() -> void:
 		and dummy.stats.ai_attack_interval == PenOptions.INTERVAL_TICKS, "the pen's dummy follows the options")
 	var me: FighterState = yard.sim.fighters[0]
 	_check(me.stats.infinite_stamina and me.stats.infinite_specials and me.stats.infinite_super and me.super_milli > 0,
-		"infinite Stamina, Mana and Super gauge reach the character")
+		"infinite Stamina, ready Specials and Super gauge reach the character")
 	_check(yard.feet() == where and yard.view.show_hitboxes, "the character stays put and the hitboxes show")
 	pen.super_mode = PenOptions.SuperMode.EMPTY
 	yard._on_pen_changed()

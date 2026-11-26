@@ -399,7 +399,7 @@ func test_miracle_of_mending_heals_big() -> void:
 	player.health_milli = 50 * 1000
 	_use(sim, MIRACLE, MIRACLE.startup + 1)
 	_check(player.health() == 50 + MIRACLE.heal, "heals %d at 0 stats" % MIRACLE.heal)
-	_check(MIRACLE.heal >= 2 * HEAL.heal and MIRACLE.mana_cost > HEAL.mana_cost, "twice Heal, for more Mana")
+	_check(MIRACLE.heal >= 2 * HEAL.heal and MIRACLE.cooldown_ticks > HEAL.cooldown_ticks, "twice Heal, for a longer cooldown")
 
 
 func test_aegis_of_faith_shrugs_off_lights() -> void:
@@ -494,15 +494,13 @@ func test_divine_intervention_saves_the_day() -> void:
 	var player := sim.fighters[0]
 	player.stats.health_regen = false
 	player.health_milli = 20 * 1000
-	player.mana_milli = 0
 	_check(sim.super_cost_milli(DIVINE) == 2 * CONFIG.super_bar_size * 1000, "costs 2 bars")
 	_use(sim, DIVINE, 1)
 	_check(player.is_invulnerable(), "invulnerable from its first frame")
 	var events := _run(sim, DIVINE.startup + DIVINE.active - 1)
 	_check(player.is_invulnerable(), "through SF and AF")
 	_check(player.health() == 20 + DIVINE.heal, "heals %d" % DIVINE.heal)
-	_check(player.buff == DIVINE.self_buff and player.mana_milli >= player.max_mana() * 1000 - 1000,
-		"Divine Grace: Mana refilled")
+	_check(player.buff == DIVINE.self_buff, "Divine Grace")
 	_check(player.buff.poise_bonus == 1 and player.buff.cost_percent == 50 and player.buff.duration > 0,
 		"+1 poise, costs halved")
 	_check(_hits(events, [DIVINE.id]).size() == 1, "and blasts the target away")

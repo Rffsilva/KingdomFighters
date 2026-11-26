@@ -116,9 +116,8 @@ func _test_bake() -> void:
 		if a.self_buff != null and not a.self_buff.is_form() and a.self_buff.move_speed_percent > 100:
 			var b := SkillUpgrades.from_fx(a, {"buff_power": 50, "refill": 50, "buff_poise": 1})
 			_check(b.self_buff.move_speed_percent > a.self_buff.move_speed_percent, "Empowered makes %s's buff stronger" % a.id)
-			_check(b.self_buff.refill_stamina_percent >= 50 and b.self_buff.refill_mana_percent >= 50, "Restoring refills Stamina and Mana")
+			_check(b.self_buff.refill_stamina_percent >= 50, "Restoring refills Stamina")
 			_check(b.self_buff.poise_bonus == a.self_buff.poise_bonus + 1, "Unshaken adds a poise level")
-			_check(a.self_buff.refill_mana_percent < 100 or true, "the data file is untouched")
 			break
 	# A big Super (2 bars) takes 2 at most.
 	for a in CATALOG.supers:
