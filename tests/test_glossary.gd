@@ -36,7 +36,7 @@ func _init() -> void:
 		_check(needs != "" and attributes.contains("[b]%s[/b]  %s" % [u.display_name, needs]), "unique %s shows its requirement" % u.display_name)
 	# Buffs: every effect's icon and its tiers' values, from data/buff_tiers.tres.
 	var tiers: BuffTiers = preload("res://data/buff_tiers.tres")
-	_check(text.contains("Buffs") and text.contains("art/ui/buffs/poise.svg") and text.contains("art/ui/buffs/mana.svg"),
+	_check(text.contains("Buffs") and text.contains("art/ui/buffs/poise.svg"),
 		"buff icons")
 	_check(text.contains("%d%% cheaper" % tiers.cost_cut[2]) and text.contains("+%d damage" % tiers.hit_damage[0]),
 		"buff tier values from BuffTiers")

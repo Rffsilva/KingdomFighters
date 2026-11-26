@@ -230,7 +230,7 @@ static func _sf_af_rf(a: ActionData) -> String:
 
 
 static func _basics(r: StatRules, h: Color) -> String:
-	return _section("The basics and resources", h, "Who you play, your buttons, and the bars that every action spends or fills.") + """[b]Level[/b]: every member of your family starts at level 1 as a blank shell and grows to their peak at level %d. Each level gives %d stat points to spend (your archetype spends level 1's), and each level past the first +%d Health, +%d Mana, +%d Stamina and +%d carry capacity.
+	return _section("The basics and resources", h, "Who you play, your buttons, and the bars that every action spends or fills.") + """[b]Level[/b]: every member of your family starts at level 1 as a blank shell and grows to their peak at level %d. Each level gives %d stat points to spend (your archetype spends level 1's), and each level past the first +%d Health, +%d Stamina and +%d carry capacity.
 [b]Archetype[/b]: a new character picks one of 10: a Barbarian, a Wizard, a Ranger, a Cleric or one of the six hybrids between them. It spends your first stat points and gives your starting gear. After that nothing locks you in: your stats and weapons decide what you become.
 [b]Your kit[/b]: seven fighting buttons. The [b]Combo[/b] attack, the [b]Unique[/b] attack, [b]Defend[/b] (block or parry), [b]Dodge[/b] (the dash), two [b]Specials[/b] and a [b]Super[/b]; an eighth, [b]Interact[/b], uses the world. There is no weapon swap: you carry one weapon set.
 [b]Combo and Unique attacks[/b]: the Combo is the weapon's quick attack and chains into itself when it connects. The Unique is the weapon family's own attack (a bow fires an arrow). The block is a parry, or a block for shields.

@@ -8,10 +8,12 @@
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
 intro = "Specials are strong extra moves of your weapon, on keys {special_1} and {special_2}; the bar at the bottom of the screen (the Skill bar) shows them. Each one has a cooldown shown on its button: a dark sweep that clears when it is ready. Your Combo and Unique hits take time off it, so fight with attacks to bring your Specials back sooner."
-instruction = "Hit the dummy with attacks until your Special on {special_1} is ready."
-goal = 10
-start_cooldown_percent = 3
-demo = Array[String](["10 light", "30 light", "50 light", "70 light", "100 light", "130 light"])
+instruction = "Hit the dummy with 5 attacks and watch the Special on {special_1} come back sooner."
+goal = 1
+count = 5
+roles = Array[StringName]([&"light"])
+start_cooldown_percent = 100
+demo = Array[String](["10 light", "40 light", "70 light", "100 light", "130 light"])
 
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2")
