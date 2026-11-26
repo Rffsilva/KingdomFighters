@@ -504,7 +504,7 @@ func _school_grow(f: FighterState, amount: int, key: StringName) -> int:
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	var skill := 100 if f.stats.unit != null and f.stats.unit.category == UnitData.Category.BOSS else rules.skill_damage_percent(a)
 	return (_hit_damage_base_milli(f, a, melee) * rules.amplifier_permille(f.stats) / 1000 * skill / 100 * f.stats.damage_percent() / 100
-		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100 * _bloodrage_damage_percent(f) / 100 * BossRules.ramp_percent(f, true) / 100 * BossRules.sacrifice_percent(f, a) / 100)
+		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100 * _bloodrage_damage_percent(f) / 100 * BossRules.ramp_percent(f, true) / 100 * BossRules.sacrifice_percent(f, a) / 100 * rules.boss_party_damage_percent(f.stats) / 100)
 
 
 ## A transformation's damage percent on its own moves, else 100.
@@ -1361,6 +1361,10 @@ func _resolve_hits() -> void:
 			damage_milli = damage_milli * (100 - Uniques.value(t.stats, Uniques.ROCKHIDE, 0)) / 100
 		damage_milli = _hold_line(t, f, damage_milli)
 		var absorbed := _take_damage(t, damage_milli, true)
+		if hostile(t, f):
+			add_threat(t, r.attacker, poise_damage * config.threat_per_poise / 100 + damage_milli * config.threat_per_damage / 100)
+			if a.taunt_ticks > 0 and t.health_milli > 0:
+				_taunt(t, r.attacker, a.taunt_ticks)
 		_blood_bond(t, f, damage_milli)
 		_reduce_stagger(f, damage_milli)
 		# Hexed: the damage this fighter deals feeds the Barrier of whoever hexed it.
@@ -2843,6 +2847,8 @@ func _heal_allies(i: int, at: Vector2i, radius_px: int, amount_milli: int, with_
 		if d.x * d.x + d.y * d.y > reach * reach:
 			continue
 		var healed := heal(t, amount_milli)
+		if j != i:
+			add_heal_threat(i, healed)
 		events.append({"type": "heal", "target": j, "amount": (healed + 500) / 1000, "healer": i})
 
 
@@ -3465,6 +3471,97 @@ func _advance_poise(f: FighterState) -> void:
 	elif f.poise_milli > 0:
 		f.poise_milli = maxi(0, f.poise_milli - config.poise_drain_per_second * 1000 / TICKS_PER_SECOND)
 
+## Threat of `by` on `t` grows by `amount_milli`, times the shield percent when `by` holds a shield.
+func add_threat(t: FighterState, by: int, amount_milli: int) -> void:
+	if amount_milli <= 0 or by < 0 or by >= fighters.size():
+		return
+	while t.threat.size() < fighters.size():
+		t.threat.append(0)
+	if holds_shield(fighters[by]):
+		amount_milli = amount_milli * config.shield_threat_percent / 100
+	t.threat[by] += amount_milli
+
+
+## Whether `f` has a shield in hand (the Block off hand, or a shield as the weapon).
+static func holds_shield(f: FighterState) -> bool:
+	return f.stats.shield_off_hand() != null or (f.stats.weapon != null and f.stats.weapon.is_shield)
+
+
+## A heal on an ally adds threat on every monster already fighting (one that holds threat on someone).
+func add_heal_threat(healer: int, healed_milli: int) -> void:
+	var amount := healed_milli * config.threat_per_heal / 100
+	if amount <= 0:
+		return
+	for t in fighters:
+		if t.status == FighterState.Status.KO or t.dormant or not hostile(t, fighters[healer]):
+			continue
+		var fighting := false
+		for v in t.threat:
+			if v > 0:
+				fighting = true
+				break
+		if fighting:
+			add_threat(t, healer, amount)
+
+
+## A taunt: the taunter's threat on `t` goes to the top plus `taunt_top_percent`, and `t` stays on it for `ticks`.
+func _taunt(t: FighterState, by: int, ticks: int) -> void:
+	var top := 0
+	for v in t.threat:
+		top = maxi(top, v)
+	while t.threat.size() < fighters.size():
+		t.threat.append(0)
+	t.threat[by] = maxi(t.threat[by], top * (100 + config.taunt_top_percent) / 100)
+	t.taunt_by = by
+	t.taunt_ticks = ticks
+	events.append({"type": "taunt", "attacker": by, "target": fighters.find(t)})
+
+
+## Threat fades each tick (`threat_decay_percent_per_second`), a taunt runs out.
+func _advance_threat(f: FighterState, index: int) -> void:
+	if f.threat.is_empty() and f.taunt_ticks <= 0:
+		return
+	if f.taunt_ticks > 0:
+		f.taunt_ticks -= 1
+		if f.taunt_ticks == 0:
+			f.taunt_by = -1
+	for k in f.threat.size():
+		var v := f.threat[k]
+		if v > 0:
+			f.threat[k] = v - (v * config.threat_decay_percent_per_second + 100 * TICKS_PER_SECOND - 1) / (100 * TICKS_PER_SECOND)
+	threat_target(index)
+
+
+## Who monster `i` goes for by threat, or -1 when none has any (the first pull keeps the aggro rule).
+## A taunt holds it; otherwise the highest threat among those standing, and the one it holds now is
+## dropped only for a threat `threat_switch_percent` of its own.
+func threat_target(i: int) -> int:
+	var f := fighters[i]
+	if f.taunt_ticks > 0 and f.taunt_by >= 0 and f.taunt_by < fighters.size() \
+			and fighters[f.taunt_by].status != FighterState.Status.KO and hostile(f, fighters[f.taunt_by]):
+		f.threat_target = f.taunt_by
+		return f.taunt_by
+	var best := -1
+	var best_v := 0
+	for k in f.threat.size():
+		if f.threat[k] > best_v and k < fighters.size() and fighters[k].status != FighterState.Status.KO \
+				and hostile(f, fighters[k]) and not fighters[k].lies_dead():
+			best = k
+			best_v = f.threat[k]
+	if best == -1:
+		f.threat_target = -1
+		return -1
+	var cur := f.threat_target
+	if cur >= 0 and cur != best and cur < f.threat.size() and cur < fighters.size() \
+			and fighters[cur].status != FighterState.Status.KO and f.threat[cur] > 0 \
+			and best_v * 100 < f.threat[cur] * config.threat_switch_percent:
+		return cur
+	if cur != best:
+		events.append({"type": "threat_switch", "fighter": i, "from": cur, "to": best})
+	f.threat_target = best
+	return best
+
+
 ## Whether a sleeping monster has nothing to count down or refill, so
 ## _advance_timers would change nothing.
 func _is_resting(f: FighterState) -> bool:
@@ -3554,6 +3651,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 		_advance_status(f, index)
 		_advance_stagger(f, index)
 		_advance_poise(f)
+		_advance_threat(f, index)
 		if f.status == FighterState.Status.KO:
 			return
 		match f.status:

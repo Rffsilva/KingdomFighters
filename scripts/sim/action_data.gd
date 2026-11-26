@@ -140,6 +140,9 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## A status effect (slow, root, damage over time) put on the target when
 ## this hits (not on block or parry). It replaces the target's current one.
 @export var hit_status: BuffData
+## Taunt (docs/design/roles-and-stats.md, Threat): a hit sets the target's threat for the user to the
+## top plus `SimConfig.taunt_top_percent` and holds it on the user for this many frames. 0 = none.
+@export var taunt_ticks := 0
 ## Applied to the user on the action's first active frame, hit or not.
 @export var self_buff: BuffData
 ## Starts by itself when this action ends, at no cost (e.g. a barrage's

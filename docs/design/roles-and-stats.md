@@ -40,6 +40,7 @@ Ricardo wants WoW's holy trinity (tanks, healers, damage) with roles that come f
 | AI backs off when tired | AI backs off on a timer after an attack string (a number in its profile) |
 
 ## Threat and roles
+**Built 2026-11-26 (step 5a):** threat, taunts, boss party damage, the role icon and the Glossary entries; see docs/status.md.
 - **Threat is poise damage** (Proposed): a monster goes for whoever has dealt it the most poise damage lately, plus a smaller share of plain damage. Shield weapons double their threat; taunts set it outright. Bosses follow threat too (they are still never stunned or moved). It only changes whom the AI picks, so the sim stays symmetric.
 - **The weapon picks the tank role** (decided): every Strength class has two-handers (damage, Unique on Y) and shield weapons (tank, Block on Y).
 - **Skills pick the healer role** (decided): Spirit classes have offensive Incantations too.

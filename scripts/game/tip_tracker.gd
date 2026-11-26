@@ -42,6 +42,9 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 	for e in events:
 		if e.type == "parry" and e.get("perfect", false) and e.get("target", -1) == me:
 			_tell(&"perfect_block")
+		elif e.type == "threat_switch" and e.to >= 0 and e.to < sim.fighters.size() \
+				and PartyRole.role_of(sim.fighters[e.to].stats) == PartyRole.Role.HEALER:
+			_tell(&"monster_healer")
 	if f.dodge_charges <= 0:
 		_low_ticks += 1
 		if _low_ticks >= SETTLE_TICKS:

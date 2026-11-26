@@ -32,6 +32,10 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	if by >= 0 and by < sim.fighters.size() and sim.fighters[by].status != FighterState.Status.KO \
 			and (target_index == -1 or sim.gap_px(f, sim.fighters[target_index]) > p.aggro_range):
 		target_index = by
+	# In a fight a monster goes for whoever has the most threat (CombatSim.threat_target, set each tick).
+	var hated := f.threat_target
+	if hated >= 0 and hated < sim.fighters.size() and sim.fighters[hated].status != FighterState.Status.KO and not f.dormant:
+		target_index = hated
 	if target_index == -1:
 		f.ai_mode = Mode.IDLE
 		_walk_to_goal(f, input)

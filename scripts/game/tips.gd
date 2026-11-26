@@ -31,6 +31,7 @@ const TEXTS := {
 	&"first_order": "Your first timed order. The crew works while you are away, and every chest you open takes minutes off it, the deeper the chest the more.",
 	&"map_table": "The realm. Pick land that touches yours and attack it: break its gate and it pays the Kingdom gold every hour. Collect opens every chest.",
 	&"realm_raid": "A raid is coming: the races want their land back. Open the raided land's card and Defend it, or build its Fort and Garrison until it holds itself. The Steward at the foot of the map says what to do first.",
+	&"monster_healer": "A monster turned on your healer. Heals draw attention: a tank can hold it with a taunt, or step in front.",
 	&"skill_book": "A Skill quest taught you a Skill. The Skill book (the lectern) shows every quest and what comes next.",
 }
 

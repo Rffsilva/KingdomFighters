@@ -1852,6 +1852,10 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 	if f.is_parrying():
 		_draw_parry(f, feet)
 
+	if f.taunt_ticks > 0 and f.status != FighterState.Status.KO:
+		var mark := ItemIcons.menu_texture(&"taunt")
+		if mark:
+			draw_texture_rect(mark, Rect2(top + Vector2(-9, -34), Vector2(18, 18)), false)
 	if not unit_bars:
 		return
 	# One Health bar per fighter: this one over the head, except for a boss
@@ -1878,6 +1882,9 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 		draw_rect(bar.grow(1.0), STYLE.ink)
 		draw_rect(Rect2(bar.position, Vector2(bar.size.x * f.health() / f.max_health(), bar.size.y)), STYLE.health)
 		if seat:
+			var role_icon := PartyRole.icon(PartyRole.role_of(f.stats))
+			if role_icon:
+				draw_texture_rect(role_icon, Rect2(bar.position + Vector2(-18, -4), Vector2(14, 14)), false)
 			var w := _title_font.get_string_size(party_names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 			_title(Vector2(bar.position.x + bar.size.x / 2.0 - w / 2.0, bar.position.y - 6.0), party_names[i], 14, rim)
 	_draw_stagger(bar, f)
