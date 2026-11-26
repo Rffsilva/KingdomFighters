@@ -15,7 +15,7 @@ strength = 464
 [resource]
 script = ExtResource("1_script")
 id = &"clawband_hammer"
-damage = 17
+damage = 16
 requirement = 60
 tier = 3
 family = &"war_hammer"

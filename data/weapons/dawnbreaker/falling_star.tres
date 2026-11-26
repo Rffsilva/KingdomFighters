@@ -16,7 +16,7 @@ spirit = 392
 [resource]
 script = ExtResource("1_script")
 id = &"falling_star"
-damage = 25
+damage = 28
 requirement = 45
 tier = 4
 family = &"dawnbreaker"

@@ -195,7 +195,7 @@ func _test_generated_data() -> void:
 		if w.tier <= 0:
 			continue
 		seen[w.family_id()] = true
-		var is_caster: bool = w.family_id() in [&"staff", &"catalyst", &"sunward_seal", &"last_rite_sceptre", &"codex_of_ages", &"litany_scroll"]
+		var is_caster: bool = w.family_id() in [&"staff", &"wand", &"catalyst", &"sunward_seal", &"last_rite_sceptre", &"codex_of_ages", &"litany_scroll"]
 		_check((w.spell_power > 0) == is_caster, "%s: Spell power only on the caster families" % w.id)
 	_check(seen.size() >= 24, "the families are all checked (%d)" % seen.size())
 	var schools := {&"war_hammer": 0, &"kestrel_knives": 1, &"staff": 2, &"last_rite_sceptre": 3, &"elderthorn_spear": 0,

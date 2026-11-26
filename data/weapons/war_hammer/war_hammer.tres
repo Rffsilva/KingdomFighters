@@ -15,7 +15,7 @@ strength = 465
 [resource]
 script = ExtResource("1_script")
 id = &"war_hammer"
-damage = 14
+damage = 12
 requirement = 30
 tier = 2
 school = 0

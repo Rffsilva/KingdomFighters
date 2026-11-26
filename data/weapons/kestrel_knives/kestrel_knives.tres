@@ -15,7 +15,7 @@ dexterity = 465
 [resource]
 script = ExtResource("1_script")
 id = &"kestrel_knives"
-damage = 14
+damage = 13
 requirement = 30
 tier = 2
 school = 1

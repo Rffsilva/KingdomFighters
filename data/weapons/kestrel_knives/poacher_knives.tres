@@ -15,7 +15,7 @@ dexterity = 429
 [resource]
 script = ExtResource("1_script")
 id = &"poacher_knives"
-damage = 13
+damage = 12
 requirement = 6
 tier = 1
 family = &"kestrel_knives"

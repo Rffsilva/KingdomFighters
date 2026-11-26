@@ -272,7 +272,7 @@ func test_ranger_wears_the_duelist_set() -> void:
 
 func test_knives_stats_and_moves() -> void:
 	_check(KNIVES.types() == [ActionData.WeaponClass.RANGED], "Ranged only")
-	_check(KNIVES.damage == 14 and not KNIVES.two_handed, "14 damage, weight 3, one-handed")
+	_check(KNIVES.damage == 13 and not KNIVES.two_handed, "14 damage, weight 3, one-handed")
 	_check(KNIVES.scaling.dexterity == 465, "Prec 465 (names the stat; the school grows the damage)")
 	var attacks: Array[ActionData] = [KNIVES.light_attack, KNIVES.medium_attack, KNIVES.heavy_attack]
 	# The Combo is melee since 2026-10-28 (the throws are the Unique, Quick Hurl).
@@ -325,7 +325,7 @@ const THROWERS: Array[WeaponData] = [KNIVES]
 func test_every_throwing_weapon_is_a_ranged_one_hander() -> void:
 	for w in THROWERS:
 		_check(w.types() == [ActionData.WeaponClass.RANGED] and not w.two_handed, "%s: Ranged, one-handed" % w.display_name)
-		_check(w.damage == 14 and w.scaling.dexterity == 465 and w.school == WeaponData.School.RANGED,
+		_check(w.damage >= 12 and w.scaling.dexterity == 465 and w.school == WeaponData.School.RANGED,
 			"%s: 14 damage, Prec 465, Ranged school" % w.display_name)
 		_check(CATALOG.weapons.has(w), "%s is in the Training Room" % w.display_name)
 

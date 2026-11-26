@@ -457,7 +457,7 @@ SCHOOLS = {"barbarian": 0, "crusader": 0, "druid": 0, "gladiator": 0,
 # The caster weapons carry Spell power (docs/design/roles-and-stats.md): staff, catalyst, seal, sceptre, tome, scroll.
 # An off hand caster (Catalyst, Seal) has no attacks to solve a ladder on: the Wizard's one-handed ladder.
 OFF_HAND_SPELL_POWER = [1, 2, 3, 5]
-CASTER_FAMILIES = ("staff", "catalyst", "sunward_seal", "last_rite_sceptre", "codex_of_ages", "litany_scroll")
+CASTER_FAMILIES = ("staff", "wand", "catalyst", "sunward_seal", "last_rite_sceptre", "codex_of_ages", "litany_scroll")
 # The Skill damage a tier's Spell power is solved on (the middle of the Magic and Holy Skills' own damage).
 SPELL_REFERENCE = 10
 
@@ -481,11 +481,16 @@ OLD_STRENGTH_TENTHS = 5
 # Each archetype's last correction (percent of the base at tier 4; 0 at tier 1, a third and two thirds between): the level 30
 # presets spend their Speed points on their main stat now and some keep more points than the typical 160, so the
 # solved bases are trimmed until the presets' Combo hits land near today's (docs/content/trinity-stats-calibration.md).
+# A trim on top of the archetype's for a family whose level 30 preset's Combo hit sat off the old number
+# (trinity step 2 calibration, docs/content/trinity-stats-calibration.md): the weapons of one archetype differ in
+# how much of their old damage came from the Strength Combo bonus and from the second stat of a hybrid.
+FAMILY_FIT = {"war_hammer": 90, "kestrel_knives": 78, "penitent_lash": 89, "dawnbreaker": 111, "greatmaul": 115,
+              "galewing_recurve": 83}
 ARCHETYPE_FIT = {"barbarian": 100, "wizard": 88, "cleric": 94, "ranger": 80, "crusader": 105, "gladiator": 87,
                  "monk": 83, "scholar": 90, "druid": 100, "assassin": 78}
 
 
-def school_bases(old_bases, old_weights, two_handed, flat_bonus, percents, stats_list, requirement, archetype):
+def school_bases(old_bases, old_weights, two_handed, flat_bonus, percents, stats_list, requirement, archetype, family=""):
     """The base damage per tier that deals, with the points a character of the tier typically has spread over the
     archetype's stats, what the old model dealt there (its weights on every stat and Strength's Combo bonus),
     when only the school stat grows it now. A pure archetype comes out near the old bases; a hybrid, whose
@@ -498,7 +503,7 @@ def school_bases(old_bases, old_weights, two_handed, flat_bonus, percents, stats
         if "strength" in stats_list:
             target = target * (1000 + effective_milli(q) * OLD_STRENGTH_TENTHS // 1000) // 1000
         fit = 100 + (ARCHETYPE_FIT[archetype] - 100) * t // 3
-        target = target * fit // 100
+        target = target * fit // 100 * (100 + (FAMILY_FIT.get(family, 100) - 100) * (15, 100, 100, 100)[t] // 100) // 100
         out.append(min(range(1, 600), key=lambda b: abs(school_hit(b, q, percents) - target)))
     for t in (1, 2, 3):
         out[t] = max(out[t], out[t - 1] + 1)
@@ -569,7 +574,7 @@ def weapons(spec_name, spec, requirement_main):
                 # The old weights and bases still give each tier's strength; the new bases (one rate for every
                 # weapon) deal the same at the requirement. Spell power takes the spells' share.
                 old_weights = weights
-                bases = school_bases(bases, old_weights, two_handed, flat_bonus, percents, spec["stats"], requirement, spec_name)
+                bases = school_bases(bases, old_weights, two_handed, flat_bonus, percents, spec["stats"], requirement, spec_name, family)
                 if family in CASTER_FAMILIES:
                     powers = spell_powers(old_weights, two_handed, len(main), requirement)
         else:  # no attack to solve a step on: the other tiers' files stay as they are

@@ -15,7 +15,7 @@ strength = 376
 [resource]
 script = ExtResource("1_script")
 id = &"stonehead_maul"
-damage = 10
+damage = 11
 requirement = 6
 tier = 1
 family = &"greatmaul"

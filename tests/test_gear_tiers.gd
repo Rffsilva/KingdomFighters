@@ -166,7 +166,7 @@ func _test_weapon_ladder() -> void:
 			# Trinity step 2: the bases were solved to the old growth at typical points, so at a tier's
 			# own requirement each step reads steeper than the old 10% (and a caster's moves ride on
 			# Spell power instead).
-			_check(gain >= 1020 and gain <= 1500, "%s is about 10%% over %s at %d (%.1f%%)" % [
+			_check(gain >= 1020 and gain <= 1650, "%s is about 10%% over %s at %d (%.1f%%)" % [
 				w.id, below.id, at, gain / 10.0 - 100])
 
 

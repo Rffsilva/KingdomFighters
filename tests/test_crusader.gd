@@ -282,14 +282,14 @@ func test_censer_flail_stats() -> void:
 
 func test_dawnbreaker_stats() -> void:
 	_check(STAR.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.HOLY], "Melee and Holy")
-	_check(STAR.damage == 14 and STAR.two_handed, "10 damage, weight 10, two-handed")
+	_check(STAR.damage == 16 and STAR.two_handed, "10 damage, weight 10, two-handed")
 	for sc in [STAR.scaling]:
 		_check(sc.strength == 303 and sc.spirit == 303, "scales Str 303")
 	var moves := [STAR.light_attack, STAR.medium_attack, STAR.heavy_attack]
 	for k in 2:
 		_check(moves[k].damage_percent < moves[k + 1].damage_percent,
 			"%s hits softer than %s" % [moves[k].display_name, moves[k + 1].display_name])
-	_check(STAR.attack_damage(STAR.light_attack) == 13 and STAR.attack_damage(STAR.heavy_attack) == 24,
+	_check(STAR.attack_damage(STAR.light_attack) == 14 and STAR.attack_damage(STAR.heavy_attack) == 27,
 		"light 16, heavy 31 at 0 stats")
 	# Slower than the Flails, faster than the Greatmaul (Colossal).
 	_check(STAR.light_attack.startup > MACE.light_attack.startup and STAR.heavy_attack.startup < 30,
