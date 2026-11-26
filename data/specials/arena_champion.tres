@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"arena_champion"
 display_name = "Champion's Gambit"
-description = "A Hyperarmored lunge that Marks the enemy, then a spin that cuts everything near."
+description = "A Hyperarmored lunge that Marks the enemy, then a spin that cuts everything near. Taunts what it hits."
 required_class = 1
 kind = 0
 startup = 10
@@ -33,3 +33,4 @@ move_frames = 8
 requires_strength = 30
 requires_dexterity = 30
 next_action = ExtResource("2_ref")
+taunt_ticks = 300

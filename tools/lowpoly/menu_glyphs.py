@@ -148,6 +148,28 @@ def m_rank_fighter():
     return shield + cross + sword
 
 
+# --- Party roles and the taunt mark (trinity step 5a) ---
+
+def m_role_tank():
+    return poly([(-15, 15), (15, 15), (15, -2), (0, -19), (-15, -2)], STONE, 5.0, 0.2) + \
+        poly([(-9, 10), (9, 10), (9, -1), (0, -12), (-9, -1)], GOLD, 6.0, 0.2)
+
+
+def m_role_healer():
+    return rod((0, 16), (0, -16), 5.0, GOLD, 5.0) + rod((-16, 0), (16, 0), 5.0, GOLD, 5.0)
+
+
+def m_role_damage():
+    blade = poly([(-3, 20), (3, 20), (3, -6), (0, -12), (-3, -6)], BONE, 4.0, 0.2)
+    guard = rod((-11, -9), (11, -9), 2.4, GOLD, 5.0)
+    grip = rod((0, -9), (0, -19), 2.0, IRON, 5.0)
+    return blade + guard + grip
+
+
+def m_taunt():
+    return poly([(-3, 20), (3, 20), (2, 2), (-2, 2)], GOLD, 4.0, 0.2) + disc(3.4, GOLD, at=(0, -7), n=8)
+
+
 def m_rank_boss():
     skull = disc(12, BONE, at=(0, 0), n=12) + poly([(-7, -6), (7, -6), (6, -15), (-6, -15)], BONE, 6.0, 0.15)
     eyes = disc(3.4, DARK, at=(-5, 0), n=6).move(0, 7, 0) + disc(3.4, DARK, at=(5, 0), n=6).move(0, 7, 0)

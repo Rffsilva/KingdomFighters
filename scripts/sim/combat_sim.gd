@@ -213,9 +213,14 @@ func step(inputs: Array[SimInput]) -> void:
 
 func _handle_input(f: FighterState, input: SimInput) -> void:
 	if f.status == FighterState.Status.KO:
+		f.cast_hold = [0, 0, 0]
+		f.cast_cancelled = 0
 		return
 	f.defense_held = input.defense_held
-	var pressed := _pressed_action(f, input)
+	var released := _cast_releases(f, input)
+	if f.status == FighterState.Status.KO:
+		return
+	var pressed := _pressed_action(f, input, released)
 	if pressed:
 		f.buffered = pressed
 		f.buffer_ticks = buffer_frames_early(pressed) + 1
@@ -229,7 +234,10 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 		elif can_start(f, f.buffered):
 			next = f.buffered
 	if next:
-		_start_action(f, next, input.aim_dir if input.aim_dir != Facing.NONE else input.move_dir)
+		var dir := input.aim_dir if input.aim_dir != Facing.NONE else input.move_dir
+		if dir == Facing.NONE and released != 0:
+			dir = f.cast_aim
+		_start_action(f, next, dir, dir if released != 0 else input.move_dir)
 		f.buffered = null
 		f.buffer_ticks = 0
 	if f.status == FighterState.Status.FREE and input.move_dir != Facing.NONE:
@@ -255,16 +263,41 @@ func _walks_while_attacking(f: FighterState) -> bool:
 	return a.move_distance == 0 or f.action_tick < a.move_start or f.action_tick >= a.move_start + a.move_frames
 
 
-func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
+## Cast on release: counts how long each Skill button (LB, RB, RT) has been held and returns the buttons that
+## let go this tick as a mask (bit 0 LB, 1 RB, 2 RT), unless another action was pressed during the hold (it
+## cancelled the aim). Keeps the direction held while aiming. A press (the AI, auto combat) needs none of this.
+func _cast_releases(f: FighterState, input: SimInput) -> int:
+	var held := [input.special_1_held, input.special_2_held, input.super_held]
+	var other := input.normal or input.unique or input.dodge or input.medium_attack or input.defense
+	var dir := input.aim_dir if input.aim_dir != Facing.NONE else input.move_dir
+	var released := 0
+	for k in 3:
+		if held[k]:
+			f.cast_hold[k] += 1
+			if other:
+				f.cast_cancelled |= 1 << k
+			if dir != Facing.NONE and f.cast_hold[k] > config.cast_tap_ticks:
+				f.cast_aim = dir
+		elif f.cast_hold[k] > 0:
+			if f.cast_cancelled & (1 << k) == 0 and f.status != FighterState.Status.KO:
+				released |= 1 << k
+			f.cast_hold[k] = 0
+			f.cast_cancelled &= ~(1 << k)
+	if not held[0] and not held[1] and not held[2] and released == 0:
+		f.cast_aim = -1
+	return released
+
+
+func _pressed_action(f: FighterState, input: SimInput, released := 0) -> ActionData:
 	var supers := f.supers()
-	if input.super_move and not supers.is_empty() and supers[0]:
+	if (input.super_move or released & 4 != 0) and not supers.is_empty() and supers[0]:
 		return supers[0]
 	var dodge := f.stats.usable_dodge()
 	if input.dodge and dodge:
 		return dodge
 	var w := weapon_of(f)
 	var specials := f.specials()
-	var special_buttons := [input.special_1, input.special_2]
+	var special_buttons := [input.special_1 or released & 1 != 0, input.special_2 or released & 2 != 0]
 	for k in mini(special_buttons.size(), specials.size()):
 		if special_buttons[k] and specials[k]:
 			return specials[k]
@@ -504,7 +537,7 @@ func _school_grow(f: FighterState, amount: int, key: StringName) -> int:
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	var skill := 100 if f.stats.unit != null and f.stats.unit.category == UnitData.Category.BOSS else rules.skill_damage_percent(a)
 	return (_hit_damage_base_milli(f, a, melee) * rules.amplifier_permille(f.stats) / 1000 * skill / 100 * f.stats.damage_percent() / 100
-		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100 * _bloodrage_damage_percent(f) / 100 * BossRules.ramp_percent(f, true) / 100 * BossRules.sacrifice_percent(f, a) / 100)
+		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100 * _bloodrage_damage_percent(f) / 100 * BossRules.ramp_percent(f, true) / 100 * BossRules.sacrifice_percent(f, a) / 100 * rules.boss_party_damage_percent(f.stats) / 100)
 
 
 ## A transformation's damage percent on its own moves, else 100.
@@ -827,7 +860,7 @@ func _apply_cost_buff(f: FighterState, cost: int) -> int:
 	return cost * f.buff.cost_percent / 100 if f.buff else cost
 
 
-func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
+func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.NONE) -> void:
 	var cooldown := cooldown_ticks_of(f, a)
 	if a.is_special:
 		# Echo gems: a chance for a Special to start no cooldown.
@@ -861,6 +894,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 		f.facing = dir
 	_auto_face(f, a, dir)
 	_enter_action(f, a)
+	f.heal_target = heal_target_of(f, a, heal_dir)
 	if a.kind == ActionData.Kind.DODGE and f.unique_mask & Uniques.bit(Uniques.SKYFALL) and f.dive_rest_ticks <= 0:
 		f.dive_ticks = Uniques.value(f.stats, Uniques.SKYFALL, 0) * TICKS_PER_SECOND
 	if dash_attack:
@@ -882,6 +916,34 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 		f.paid_cd_slot = slot
 	if a == weapon_of(f).unique and AutoCombat.applies(f):
 		f.auto_unique_ticks = config.auto_unique_cooldown_ticks
+
+
+## Who a single-target heal `a` cast by `f` lands on: the ally nearest the held direction `dir` (the integer
+## cosine rule of the attack lock) within its range, the caster (-1) with no direction or no ally there.
+## Party heals (heal_radius) and anything else keep their shape.
+func heal_target_of(f: FighterState, a: ActionData, dir: int) -> int:
+	if a.heal <= 0 or a.heal_radius > 0 or dir == Facing.NONE:
+		return -1
+	var reach := f.stats.scaled(a.heal_range if a.heal_range > 0 else config.heal_aim_range_px)
+	var best := -1
+	var best_aim := 0
+	var best_gap := 0
+	for j in fighters.size():
+		var t := fighters[j]
+		if t == f or t.stats.replica or t.lies_dead() or t.status == FighterState.Status.KO or t.health_milli <= 0 \
+				or hostile(f, t):
+			continue
+		var gap := gap_px(f, t)
+		if gap > reach:
+			continue
+		var aim := _aim_score(f, t, dir)
+		if aim < config.heal_aim_min_permille:
+			continue
+		if best == -1 or aim > best_aim or (aim == best_aim and gap < best_gap):
+			best = j
+			best_aim = aim
+			best_gap = gap
+	return best
 
 
 ## Proximity lock: every attack and Skill turns toward an opponent in its
@@ -1361,6 +1423,10 @@ func _resolve_hits() -> void:
 			damage_milli = damage_milli * (100 - Uniques.value(t.stats, Uniques.ROCKHIDE, 0)) / 100
 		damage_milli = _hold_line(t, f, damage_milli)
 		var absorbed := _take_damage(t, damage_milli, true)
+		if hostile(t, f):
+			add_threat(t, r.attacker, poise_damage * config.threat_per_poise / 100 + damage_milli * config.threat_per_damage / 100)
+			if a.taunt_ticks > 0 and t.health_milli > 0:
+				_taunt(t, r.attacker, a.taunt_ticks)
 		_blood_bond(t, f, damage_milli)
 		_reduce_stagger(f, damage_milli)
 		# Hexed: the damage this fighter deals feeds the Barrier of whoever hexed it.
@@ -2811,8 +2877,11 @@ func _apply_self_effects() -> void:
 				"count": f.action.summon_count, "action": f.action.id, "tempered": tempered})
 		if f.action.heal > 0:
 			var amount := skill_heal_milli(f, f.action, f.action.heal)
-			var healed := heal(f, amount)
-			events.append({"type": "heal", "target": i, "amount": (healed + 500) / 1000})
+			var who := f.heal_target if f.heal_target >= 0 and f.heal_target < fighters.size() else i
+			if who != i and (fighters[who].health_milli <= 0 or fighters[who].lies_dead()):
+				who = i
+			var healed := heal(fighters[who], amount)
+			events.append({"type": "heal", "target": who, "amount": (healed + 500) / 1000})
 			if f.action.heal_radius > 0:
 				events.append({"type": "heal_wave", "fighter": i, "pos": f.pos, "radius": f.action.heal_radius,
 					"action": f.action.id})
@@ -2843,6 +2912,8 @@ func _heal_allies(i: int, at: Vector2i, radius_px: int, amount_milli: int, with_
 		if d.x * d.x + d.y * d.y > reach * reach:
 			continue
 		var healed := heal(t, amount_milli)
+		if j != i:
+			add_heal_threat(i, healed)
 		events.append({"type": "heal", "target": j, "amount": (healed + 500) / 1000, "healer": i})
 
 
@@ -3465,6 +3536,97 @@ func _advance_poise(f: FighterState) -> void:
 	elif f.poise_milli > 0:
 		f.poise_milli = maxi(0, f.poise_milli - config.poise_drain_per_second * 1000 / TICKS_PER_SECOND)
 
+## Threat of `by` on `t` grows by `amount_milli`, times the shield percent when `by` holds a shield.
+func add_threat(t: FighterState, by: int, amount_milli: int) -> void:
+	if amount_milli <= 0 or by < 0 or by >= fighters.size():
+		return
+	while t.threat.size() < fighters.size():
+		t.threat.append(0)
+	if holds_shield(fighters[by]):
+		amount_milli = amount_milli * config.shield_threat_percent / 100
+	t.threat[by] += amount_milli
+
+
+## Whether `f` has a shield in hand (the Block off hand, or a shield as the weapon).
+static func holds_shield(f: FighterState) -> bool:
+	return f.stats.shield_off_hand() != null or (f.stats.weapon != null and f.stats.weapon.is_shield)
+
+
+## A heal on an ally adds threat on every monster already fighting (one that holds threat on someone).
+func add_heal_threat(healer: int, healed_milli: int) -> void:
+	var amount := healed_milli * config.threat_per_heal / 100
+	if amount <= 0:
+		return
+	for t in fighters:
+		if t.status == FighterState.Status.KO or t.dormant or not hostile(t, fighters[healer]):
+			continue
+		var fighting := false
+		for v in t.threat:
+			if v > 0:
+				fighting = true
+				break
+		if fighting:
+			add_threat(t, healer, amount)
+
+
+## A taunt: the taunter's threat on `t` goes to the top plus `taunt_top_percent`, and `t` stays on it for `ticks`.
+func _taunt(t: FighterState, by: int, ticks: int) -> void:
+	var top := 0
+	for v in t.threat:
+		top = maxi(top, v)
+	while t.threat.size() < fighters.size():
+		t.threat.append(0)
+	t.threat[by] = maxi(t.threat[by], top * (100 + config.taunt_top_percent) / 100)
+	t.taunt_by = by
+	t.taunt_ticks = ticks
+	events.append({"type": "taunt", "attacker": by, "target": fighters.find(t)})
+
+
+## Threat fades each tick (`threat_decay_percent_per_second`), a taunt runs out.
+func _advance_threat(f: FighterState, index: int) -> void:
+	if f.threat.is_empty() and f.taunt_ticks <= 0:
+		return
+	if f.taunt_ticks > 0:
+		f.taunt_ticks -= 1
+		if f.taunt_ticks == 0:
+			f.taunt_by = -1
+	for k in f.threat.size():
+		var v := f.threat[k]
+		if v > 0:
+			f.threat[k] = v - (v * config.threat_decay_percent_per_second + 100 * TICKS_PER_SECOND - 1) / (100 * TICKS_PER_SECOND)
+	threat_target(index)
+
+
+## Who monster `i` goes for by threat, or -1 when none has any (the first pull keeps the aggro rule).
+## A taunt holds it; otherwise the highest threat among those standing, and the one it holds now is
+## dropped only for a threat `threat_switch_percent` of its own.
+func threat_target(i: int) -> int:
+	var f := fighters[i]
+	if f.taunt_ticks > 0 and f.taunt_by >= 0 and f.taunt_by < fighters.size() \
+			and fighters[f.taunt_by].status != FighterState.Status.KO and hostile(f, fighters[f.taunt_by]):
+		f.threat_target = f.taunt_by
+		return f.taunt_by
+	var best := -1
+	var best_v := 0
+	for k in f.threat.size():
+		if f.threat[k] > best_v and k < fighters.size() and fighters[k].status != FighterState.Status.KO \
+				and hostile(f, fighters[k]) and not fighters[k].lies_dead():
+			best = k
+			best_v = f.threat[k]
+	if best == -1:
+		f.threat_target = -1
+		return -1
+	var cur := f.threat_target
+	if cur >= 0 and cur != best and cur < f.threat.size() and cur < fighters.size() \
+			and fighters[cur].status != FighterState.Status.KO and f.threat[cur] > 0 \
+			and best_v * 100 < f.threat[cur] * config.threat_switch_percent:
+		return cur
+	if cur != best:
+		events.append({"type": "threat_switch", "fighter": i, "from": cur, "to": best})
+	f.threat_target = best
+	return best
+
+
 ## Whether a sleeping monster has nothing to count down or refill, so
 ## _advance_timers would change nothing.
 func _is_resting(f: FighterState) -> bool:
@@ -3554,6 +3716,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 		_advance_status(f, index)
 		_advance_stagger(f, index)
 		_advance_poise(f)
+		_advance_threat(f, index)
 		if f.status == FighterState.Status.KO:
 			return
 		match f.status:

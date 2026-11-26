@@ -874,6 +874,9 @@ func _draw_party_names() -> void:
 		var at := view.window_pos(f.pos) - Vector2((width + 14.0) / 2.0, 112.0 * view.zoom)
 		_overlay.draw_rect(Rect2(at + Vector2(0, -11), Vector2(10, 10)), STYLE.ink)
 		_overlay.draw_rect(Rect2(at + Vector2(1, -10), Vector2(8, 8)), color)
+		var role_icon := PartyRole.icon(PartyRole.role_of(f.stats))
+		if role_icon:
+			_overlay.draw_texture_rect(role_icon, Rect2(at + Vector2(-16, -12), Vector2(14, 14)), false)
 		at.x += 14.0
 		_overlay.draw_string(_font, at + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(STYLE.ink, 0.9))
 		_overlay.draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)

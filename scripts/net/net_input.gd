@@ -18,6 +18,13 @@ const RESTOCK_BIT := DIR_BITS + 9 + PICK_BITS + AUTO_BITS
 const ORDER_SHIFT := RESTOCK_BIT + 1
 const ORDER_BITS := 2
 const ORDER_MASK := ((1 << ORDER_BITS) - 1) << ORDER_SHIFT
+## Three more after the order: the Skill buttons held (cast on release, SimInput.special_1_held ...), then
+## the aim direction + 1 (AIM_BITS, a touch drag on a Skill button aims apart from the stick). A packed input without
+## these bits (an older game or replay) reads as no hold and no aim.
+const SKILL_HELD_SHIFT := ORDER_SHIFT + ORDER_BITS
+const SKILL_HELD := [&"special_1_held", &"special_2_held", &"super_held"]
+const AIM_SHIFT := SKILL_HELD_SHIFT + 3
+const AIM_BITS := 4
 ## Bit of defense_held: the only button a prediction keeps.
 const HELD_BIT := DIR_BITS + 4
 
@@ -34,6 +41,10 @@ static func pack(input: SimInput) -> int:
 	if input.restock:
 		v |= 1 << RESTOCK_BIT
 	v |= clampi(input.order, 0, (1 << ORDER_BITS) - 1) << ORDER_SHIFT
+	for i in SKILL_HELD.size():
+		if input.get(SKILL_HELD[i]):
+			v |= 1 << (SKILL_HELD_SHIFT + i)
+	v |= ((input.aim_dir + 1) & ((1 << AIM_BITS) - 1)) << AIM_SHIFT
 	return v
 
 
@@ -46,10 +57,14 @@ static func unpack(v: int) -> SimInput:
 	input.auto_flags = (v >> (DIR_BITS + BUTTONS.size() + PICK_BITS)) & AutoFlags.ALL
 	input.restock = (v >> RESTOCK_BIT) & 1 == 1
 	input.order = (v >> ORDER_SHIFT) & ((1 << ORDER_BITS) - 1)
+	for i in SKILL_HELD.size():
+		input.set(SKILL_HELD[i], (v >> (SKILL_HELD_SHIFT + i)) & 1 == 1)
+	input.aim_dir = ((v >> AIM_SHIFT) & ((1 << AIM_BITS) - 1)) - 1
 	return input
 
 
 ## What a fighter is probably still doing when its next input hasn't arrived:
 ## keep walking and holding the guard, but a press happens once.
 static func predict(last: int) -> int:
-	return last & (((1 << DIR_BITS) - 1) | (1 << HELD_BIT) | (AutoFlags.ALL << (DIR_BITS + BUTTONS.size() + PICK_BITS)))
+	return last & (((1 << DIR_BITS) - 1) | (1 << HELD_BIT) | (AutoFlags.ALL << (DIR_BITS + BUTTONS.size() + PICK_BITS))
+		| (7 << SKILL_HELD_SHIFT) | (((1 << AIM_BITS) - 1) << AIM_SHIFT))

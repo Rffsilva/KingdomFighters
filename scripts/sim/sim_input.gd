@@ -29,6 +29,13 @@ var special_1 := false
 var special_extra := -1 ## AI/boss only: index of a Special beyond the two buttons
 var special_2 := false
 var super_move := false
+## Cast on release (docs/design/roles-and-stats.md rule 6): the player's Skill buttons are sent as held, and the
+## sim casts on the tick a button lets go (a tap casts at once, a longer hold aims with the held direction first).
+## The `special_1` / `special_2` / `super_move` presses above cast the same tick (the AI, auto combat, the
+## tutorial's demos: a press and a release in one tick).
+var special_1_held := false
+var special_2_held := false
+var super_held := false
 ## A Survivors card picked this tick (1 to 3), 0 for none: the run's cards
 ## travel in the input so a party's games all pick the same.
 var pick := 0

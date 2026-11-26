@@ -303,11 +303,11 @@ func _hand_input(input: SimInput, state: Dictionary) -> SimInput:
 	var pick := 0
 	if _nav.update(bindings, state, hand.size()):
 		pick = _nav.index + 1
-	if pick == 0 and input.special_1:
+	if pick == 0 and state.special_1.pressed:
 		pick = 1
-	elif pick == 0 and input.special_2:
+	elif pick == 0 and state.special_2.pressed:
 		pick = 2
-	elif pick == 0 and input.super_move:
+	elif pick == 0 and state.super.pressed:
 		pick = 3
 	for k in 3:
 		var down := Input.is_physical_key_pressed(KEY_1 + k)
@@ -320,6 +320,9 @@ func _hand_input(input: SimInput, state: Dictionary) -> SimInput:
 	input.special_1 = false
 	input.special_2 = false
 	input.super_move = false
+	input.special_1_held = false
+	input.special_2_held = false
+	input.super_held = false
 	input.pick = pick if pick <= hand.size() else 0
 	return input
 

@@ -87,6 +87,9 @@ Like SF6, a button pressed while the character can't act yet is remembered and c
 - **Hyperarmor** is a property of certain attacks, Supers and Ultimates.
 - **Invulnerability**: Supers and Ultimates are invulnerable during their **SF**. Ultimates are also invulnerable during their **AF**.
 
+## Casting on release
+Skills start on the tick their button is let go (`SimInput.*_held`, `CombatSim._cast_releases`); a press from the AI or auto combat still casts at once. Held past `cast_tap_ticks` the held direction aims the cast, and a single-target heal lands on the ally nearest that direction (`heal_target_of`, the attack lock's cosine rule), on the caster with no direction.
+
 ## Cancels
 - **On hit**, all attacks, Specials, Supers and Ultimates can be canceled into a **dodge**.
 - **Some Specials** can be canceled into **Supers and Ultimates**.
@@ -187,6 +190,7 @@ The game has **one element**; Skills have an element only as flavor (look and so
 - **Dexterity** extends dodge i-frames, up to a cap (see Dodge), and cuts Stamina costs.
 
 ## Enemy AI
+- **Threat (built 2026-11-26, Proposed numbers, SimConfig)**: every monster keeps threat per fighter. Poise damage dealt adds 100%, plain damage 25%, a heal on an ally 50% on every monster already fighting; a shield in hand makes x2; it fades 10% a second. A monster in a fight goes for the highest threat (the first pull keeps the aggro range rule); a new target must beat the current by 110%. A taunt (`ActionData.taunt_ticks`: War Stomp, Primal Roar, Vow of the Martyr, Arena Champion) puts the taunter at the top plus 10% and holds the monster on them. Bosses follow threat too. It only picks whom the AI targets, so the sim stays symmetric. Bosses made for a party of 3+ hit 10% harder per player past 2.
 - **The AI only presses buttons.** It decides a controller input each tick, and the sim applies every rule to it the same way it does to a player: Stamina costs, the input buffer, cancels, poise, hitstop. No AI-only shortcuts, so any fighter can be AI-controlled (this also keeps PvP and co-op symmetric).
 - **Behavior is data.** Each enemy has an AI profile with its tunables: spacing, attack weights, cooldown between attacks, combo, parry, dodge and punish chances, reaction time, and Stamina thresholds.
 - **Proposed** first behavior (the Brigand):

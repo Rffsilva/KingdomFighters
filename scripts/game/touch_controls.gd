@@ -58,6 +58,10 @@ const STICK_RADIUS := 90.0
 const KNOB_RADIUS := 38.0
 const STICK_HOME := Vector2(170, 560)
 const STICK_ZONE_X := 560.0
+## The Skill buttons that aim when dragged, and how far off the button's centre (a share of its radius) a thumb
+## must go to aim.
+const AIM_ACTIONS := ["special_1", "special_2", "super"]
+const AIM_DRAG_SHARE := 0.5
 ## A short buzz when a button goes down (phones that can vibrate), in ms.
 const HAPTIC_MS := 12
 
@@ -184,6 +188,8 @@ static func mirror_point(p: Vector2, mirrored: bool) -> Vector2:
 ## Lets go of every button and the stick (e.g. when the menu opens).
 func release_all() -> void:
 	_held.clear()
+	if bindings:
+		bindings.touch_aim = Vector2.ZERO
 	_stick_touch = -1
 	_stick_center = _stick_home
 	_set_stick(Vector2.ZERO)
@@ -212,6 +218,9 @@ func _input(event: InputEvent) -> void:
 		queue_redraw()
 	elif event is InputEventScreenDrag and event.index == _stick_touch:
 		drag_stick(_to_view(event.position))
+		queue_redraw()
+	elif event is InputEventScreenDrag and _held.has(event.index):
+		drag_aim(event.index, _to_view(event.position))
 		queue_redraw()
 
 
@@ -260,6 +269,16 @@ func drag_stick(pos: Vector2) -> void:
 	_set_stick(offset)
 
 
+## A thumb held on a Skill button (LB, RB, RT) and dragged off it aims the cast: the direction from the button's
+## centre once it is out of the inner half of the button (cast on release, SimInput.aim_dir).
+func drag_aim(index: int, pos: Vector2) -> void:
+	var b: int = _held[index]
+	if bindings == null or not AIM_ACTIONS.has(BUTTONS[b].get("action", "")):
+		return
+	var offset := pos - _centers[b]
+	bindings.touch_aim = offset.normalized() if offset.length() > _radii[b] * AIM_DRAG_SHARE else Vector2.ZERO
+
+
 func _touch_down(index: int, pos: Vector2) -> void:
 	var b := button_at(pos)
 	if b != -1:
@@ -283,6 +302,8 @@ func _touch_down(index: int, pos: Vector2) -> void:
 
 func _touch_up(index: int) -> void:
 	if _held.has(index):
+		if bindings and AIM_ACTIONS.has(BUTTONS[_held[index]].get("action", "")):
+			bindings.touch_aim = Vector2.ZERO
 		if not BUTTONS[_held[index]].has("order"):
 			bindings.touch_held[BUTTONS[_held[index]].action] = false
 		_held.erase(index)

@@ -6,6 +6,9 @@
 
 > **New layout (decided and built 2026-11-03, skill rework step 1, [docs/design/skill-rework.md](skill-rework.md)):** A **interacts**, B **dodges**, LT **defends** and RT is the **Super**; the Soulslike preset is retired (only **Default** and **Custom**); the keyboard's Interact is Enter and P (E until 2026-11-06); touch shows an **Interact** button only while something is in reach. **The Ultimate button is gone** (step 2, 2026-11-03): Ultimates became 2-bar Supers on RT. Where an older line below says otherwise, this wins.
 
+## Casting on release (built 2026-11-26, numbers Proposed)
+Skills (the Specials and the Super) go off when you let go of their button. A tap (under `SimConfig.cast_tap_ticks`, 8) casts at once; held longer, a cast indicator shows the Skill's shape (a line, a circle, a cone, an arrow, a ring on the chosen ally for a heal) while you keep walking, the held direction aims it, and release casts that way. Combo, Unique or Dodge pressed while holding cancels the aim. Touch: hold the button and drag the thumb off it to aim (`InputBindings.touch_aim`). The AI and auto combat press and release in one tick.
+
 ## The kit
 Eight buttons cover the game (see [combat-rework.md](combat-rework.md)): **Combo** attack, **Unique** attack (a **Block** with a shield in hand, since 2026-11-26), **Dodge** (the dash), two **Specials**, the **Super** and **Interact**. There is no weapon swap button and no two-button input.
 
@@ -22,7 +25,7 @@ The **Soulslike** preset was retired on 2026-11-03: a player who had it plays on
 | **B** | Dodge (the dash) |
 | **X** | Combo attack |
 | **Y** | Unique attack, or Block with a shield in hand |
-| **LB** / **RB** | Special 1 / Special 2 |
+| **LB** / **RB** | Special 1 / Special 2 (cast on release) |
 | **LT** | Empty for now (the third Skill comes in step 4b); its binding stays |
 | **RT** | Super |
 
