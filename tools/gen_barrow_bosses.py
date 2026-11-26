@@ -84,12 +84,12 @@ def choir():
     dirge = action(
         d + "dirge.tres", "dirge", "Dirge", "A low note rolls out from the choirmaster in a ring.",
         startup=62, active=6, recovery=50, damage=40, hitstun=30, blockstun=14, poise="super", hitstop=14,
-        area_radius=130, push_distance=70, push_frames=10, is_special=True, mana_cost=0, **TELEGRAPH)
+        area_radius=130, push_distance=70, push_frames=10, is_special=True, **TELEGRAPH)
     note_shot = projectile(d + "high_note_projectile.tres", speed=240, lifetime=100, radius=16, spawn_distance=44)
     note = action(
         d + "high_note.tres", "high_note", "High Note", "A shrill note down the line: it slows.",
         startup=46, active=4, recovery=50, damage=32, hitstun=24, blockstun=12, poise="heavy", hitstop=12,
-        is_special=True, mana_cost=0, projectile=note_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
+        is_special=True, projectile=note_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=180, spacing_tolerance=40, light_weight=14, medium_weight=12,
                  heavy_weight=10, special_weight=40, attack_cooldown_min=80, attack_cooldown_max=140)
     unit("skeleton_choir", "The Hollow Choir",
@@ -97,7 +97,7 @@ def choir():
          "kind of hit hurts him: iron, arrows, runes or light. Sing the wrong one and the note heals him back.",
          2, health_percent=700, damage_percent=100, speed_percent=80, size_percent=140, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False, revives=0,
+         uses_skills=True, has_super_gauge=False, revives=0,
          gear=kit_gear("choir_hood", "Choirmaster's Hood", 1, 1), weapon=rod, specials=[dirge, note], ai=profile)
 
 
@@ -113,11 +113,11 @@ def knell():
     clod = action(
         d + "grave_clod.tres", "grave_clod", "Grave Clod", "Flings a clod of grave dirt: it slows.",
         startup=48, active=4, recovery=52, damage=34, hitstun=26, blockstun=12, poise="heavy", hitstop=12,
-        is_special=True, mana_cost=0, projectile=clod_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
+        is_special=True, projectile=clod_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     toll = action(
         d + "toll.tres", "toll", "Toll", "Strikes the spade on the ground: a ring of shock round him.",
         startup=60, active=6, recovery=48, damage=38, hitstun=30, blockstun=14, poise="super", hitstop=14,
-        area_radius=120, push_distance=70, push_frames=10, is_special=True, mana_cost=0, **TELEGRAPH)
+        area_radius=120, push_distance=70, push_frames=10, is_special=True, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=120, spacing_tolerance=30, light_weight=18, medium_weight=16,
                  heavy_weight=16, special_weight=26, attack_cooldown_min=90, attack_cooldown_max=150)
     unit("skeleton_knell", "Knell the Gravedigger",
@@ -125,7 +125,7 @@ def knell():
          "Champion when its bell rings. Hit a grave three times to fill it before it does.",
          2, health_percent=720, damage_percent=100, speed_percent=75, size_percent=150, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False, revives=0,
+         uses_skills=True, has_super_gauge=False, revives=0,
          gear=kit_gear("knell_hat", "Gravedigger's Hat", 2, 2), weapon=spade, specials=[clod, toll], ai=profile)
 
     still = ai(d + "grave_ai.tres", aggro_range=1, spacing=0, spacing_tolerance=0, light_weight=0, medium_weight=0,
@@ -134,7 +134,7 @@ def knell():
          "An open grave. Something is climbing out of it. It takes three hits to fill it in before the bell.",
          0, health_percent=800, damage_percent=0, speed_percent=1, size_percent=70, rank=0,
          potion_drop_percent=0, allow_medium=False, allow_heavy=False, can_block=False, can_dodge=False,
-         uses_skills=False, has_mana=False, has_super_gauge=False, revives=0,
+         uses_skills=False, has_super_gauge=False, revives=0,
          gear=kit_gear("grave_cap", "Grave Cap", 0, 0), weapon=spade, ai=still)
 
 
@@ -152,11 +152,11 @@ def marrow():
         d + "lunge.tres", "marrow_lunge", "Duellist's Lunge", "A long lunge across the floor.",
         startup=50, active=6, recovery=48, damage=44, hitstun=32, blockstun=14, poise="heavy", hitstop=14,
         reach=150, half_width=36, push_distance=60, push_frames=10, move_distance=120, move_start=0, move_frames=16,
-        is_special=True, mana_cost=0, **TELEGRAPH)
+        is_special=True, **TELEGRAPH)
     flourish = action(
         d + "flourish.tres", "flourish", "Flourish", "A sweeping flourish: a ring of cuts round him.",
         startup=56, active=6, recovery=44, damage=36, hitstun=28, blockstun=14, poise="heavy", hitstop=14,
-        area_radius=110, push_distance=60, push_frames=10, is_special=True, mana_cost=0, **TELEGRAPH)
+        area_radius=110, push_distance=60, push_frames=10, is_special=True, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=90, spacing_tolerance=25, light_weight=24, medium_weight=18,
                  heavy_weight=12, special_weight=26, attack_cooldown_min=60, attack_cooldown_max=110)
     unit("skeleton_marrow", "Sir Marrow-and-Wren",
@@ -164,7 +164,7 @@ def marrow():
          "Hit him with that kind again, after a pause, and the wren parries and ripostes. Change your attack.",
          2, health_percent=650, damage_percent=100, speed_percent=95, size_percent=120, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False, revives=0,
+         uses_skills=True, has_super_gauge=False, revives=0,
          gear=kit_gear("marrow_plume", "Duellist's Plume", 2, 2), weapon=rapier, specials=[lunge, flourish],
          ai=profile)
 
@@ -181,11 +181,11 @@ def cartographer():
     blot = action(
         d + "ink_blot.tres", "ink_blot", "Ink Blot", "A blot of black ink down the line: it slows.",
         startup=46, active=4, recovery=50, damage=32, hitstun=24, blockstun=12, poise="heavy", hitstop=12,
-        is_special=True, mana_cost=0, projectile=blot_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
+        is_special=True, projectile=blot_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     sweep = action(
         d + "legend_sweep.tres", "legend_sweep", "Legend Sweep", "Sweeps the map's legend round him in a ring.",
         startup=60, active=6, recovery=48, damage=38, hitstun=30, blockstun=14, poise="super", hitstop=14,
-        area_radius=120, push_distance=70, push_frames=10, is_special=True, mana_cost=0, **TELEGRAPH)
+        area_radius=120, push_distance=70, push_frames=10, is_special=True, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=220, spacing_tolerance=40, light_weight=10, medium_weight=8,
                  heavy_weight=8, special_weight=46, attack_cooldown_min=70, attack_cooldown_max=120)
     unit("skeleton_cartographer", "The Bone Cartographer",
@@ -193,7 +193,7 @@ def cartographer():
          "before they burn: read the pattern and stand on the white.",
          2, health_percent=680, damage_percent=100, speed_percent=85, size_percent=130, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False, revives=0,
+         uses_skills=True, has_super_gauge=False, revives=0,
          gear=kit_gear("cartographer_cowl", "Cartographer's Cowl", 1, 1), weapon=compass, specials=[blot, sweep],
          ai=profile)
 
@@ -219,7 +219,7 @@ def morwen():
     wail = action(
         d + "grave_wail.tres", "grave_wail", "Grave Wail", "A wail of the dead down the line: it slows.",
         startup=54, active=4, recovery=56, damage=36, hitstun=26, blockstun=12, poise="heavy", hitstop=12,
-        is_special=True, mana_cost=0, projectile=wail_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
+        is_special=True, projectile=wail_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=200, spacing_tolerance=40, light_weight=14, medium_weight=14,
                  heavy_weight=18, special_weight=26, attack_cooldown_min=100, attack_cooldown_max=170)
     health = TARGET_SECONDS_SOLO * ASSUMED_DPS * 100 // HEALTH_PER_100_PERCENT
@@ -228,7 +228,7 @@ def morwen():
          "a heap at the end of each of five phases and rises with a rule changed.",
          2, health_percent=health, damage_percent=100, speed_percent=30, size_percent=300, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False, revives=0,
+         uses_skills=True, has_super_gauge=False, revives=0,
          gear=kit_gear("morwen_crown", "The Hollow Crown", 4, 4), weapon=sceptre, specials=[wail], ai=profile)
 
 

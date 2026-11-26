@@ -6,11 +6,10 @@ extends Resource
 ## mini-boss drops is on its FighterStats.
 
 @export_group("Potions")
-## Of the potions that drop, this percent are Health potions, the rest Mana.
+## Of the potions that drop, this percent are Health potions, the rest Recall potions (every Special ready).
 @export var health_potion_percent := 65
 ## What a potion restores on pickup, in percent of the maximum.
 @export var health_restore_percent := 25
-@export var mana_restore_percent := 40
 ## Ticks before a potion disappears, and how many of the last ones it blinks.
 @export var potion_life_ticks := 1200
 @export var potion_blink_ticks := 300

@@ -25,7 +25,6 @@ allow_heavy = false
 can_block = false
 can_dodge = false
 uses_skills = false
-has_mana = false
 has_super_gauge = false
 death_burst_radius = 110
 death_burst_damage = 40

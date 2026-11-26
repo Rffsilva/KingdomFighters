@@ -28,7 +28,8 @@ const RECOVERY_MIN := 14
 const RECOVERY_MAX := 26
 const SPECIAL_DAMAGE_PERCENT := 25 ## of the boss's damage (Specials then deal x2.5)
 const SUPER_DAMAGE_PERCENT := 35
-const SPECIAL_MANA := 35
+## A trophy Special's cooldown: 16 s (what a Mana cost of 35 became, tools/gen_cooldowns.py).
+const SPECIAL_COOLDOWN_TICKS := 960
 const SPECIAL_STAMINA := 12
 const BOMB_RANGE := 180 ## px from the thrower where a bomb bursts
 const SCALING := 135 ## every stat, like the Neutral body Skills
@@ -250,7 +251,7 @@ func _convert(source: String, is_super: bool, written: Dictionary, bars := 1) ->
 	if is_super:
 		a.damage = maxi(1, b.damage * SUPER_DAMAGE_PERCENT / 100)
 		a.is_special = false
-		a.mana_cost = 0
+		a.cooldown_ticks = 0
 		a.stamina_cost = 0
 		a.super_cost = 1
 		a.is_gauge_move = true
@@ -265,7 +266,7 @@ func _convert(source: String, is_super: bool, written: Dictionary, bars := 1) ->
 	else:
 		a.damage = maxi(1, b.damage * SPECIAL_DAMAGE_PERCENT / 100)
 		a.is_special = true
-		a.mana_cost = SPECIAL_MANA
+		a.cooldown_ticks = SPECIAL_COOLDOWN_TICKS
 		a.stamina_cost = SPECIAL_STAMINA
 		a.super_cost = 0
 		a.is_gauge_move = false

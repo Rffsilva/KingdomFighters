@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1_script")
 id = &"arcane_barrage"
-display_name = "Mana Surge"
+display_name = "Arcane Surge"
 duration = 180
 cost_percent = 65

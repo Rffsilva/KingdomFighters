@@ -75,11 +75,10 @@ def snaggle():
     spit = action(
         d + "mud_spit.tres", "mud_spit", "Mud Spit", "Spits a glob of mud down the line: it slows.",
         startup=46, active=4, recovery=50, damage=34, hitstun=26, blockstun=12, poise="heavy", hitstop=12,
-        is_special=True, mana_cost=0, projectile=spit_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
+        is_special=True, projectile=spit_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     squeal = action(
         d + "squeal.tres", "squeal", "Squeal", "Calls two piglets. When one is hit it bursts into mud.",
-        startup=60, active=6, recovery=40, no_hitbox=True, is_special=True, mana_cost=0,
-        summon_unit="piglet", summon_count=2, **TELEGRAPH)
+        startup=60, active=6, recovery=40, no_hitbox=True, is_special=True, summon_unit="piglet", summon_count=2, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=140, spacing_tolerance=30, light_weight=22, medium_weight=16,
                  heavy_weight=14, special_weight=24, attack_cooldown_min=80, attack_cooldown_max=140)
     phases = [phase(d + "phase_1.tres", 70, squeal), phase(d + "phase_2.tres", 35, squeal)]
@@ -88,7 +87,7 @@ def snaggle():
          "keep moving when the bell rings.",
          2, health_percent=700, damage_percent=100, speed_percent=85, size_percent=150, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False,
+         uses_skills=True, has_super_gauge=False,
          gear=god_gear("snaggle_crown", "Pit Queen's Crown", [("snaggle_mantle", "Pit Queen's Mantle", 2), ("snaggle_wraps", "Pit Queen's Wraps", 1), ("snaggle_skirt", "Pit Queen's Skirt", 3)], 2, 2), weapon=ladle, specials=[spit, squeal], ai=profile,
          phases=phases)
 
@@ -101,7 +100,7 @@ def snaggle():
          "A squealing piglet. Hit it and it bursts into a patch of mud that slows whoever stands in it.",
          0, health_percent=30, damage_percent=100, speed_percent=125, size_percent=60, rank=0,
          potion_drop_percent=0, allow_medium=False, allow_heavy=False, can_block=False, can_dodge=False,
-         uses_skills=False, has_mana=False, has_super_gauge=False,
+         uses_skills=False, has_super_gauge=False,
          gear=kit_gear("piglet_cap", "Piglet Cap", 0, 0), weapon=nipper, ai=pig_ai)
 
 
@@ -118,16 +117,16 @@ def fenwick():
     lob = action(
         d + "gear_lob.tres", "gear_lob", "Gear Lob", "Lobs a spiked gear: it lands where the ring shows.",
         startup=48, active=4, recovery=54, damage=44, hitstun=30, blockstun=14, poise="heavy", hitstop=14,
-        is_special=True, mana_cost=0, projectile=lob_shot, **TELEGRAPH)
+        is_special=True, projectile=lob_shot, **TELEGRAPH)
     net_shot = projectile(d + "net_shot_projectile.tres", speed=260, lifetime=90, radius=16, spawn_distance=40)
     net = action(
         d + "net_shot.tres", "net_shot", "Net Shot", "Fires a weighted net: it roots whoever it hits.",
         startup=52, active=4, recovery=56, damage=20, hitstun=20, blockstun=10, poise="heavy", hitstop=10,
-        is_special=True, mana_cost=0, projectile=net_shot, hit_status=STATUS("rooted"), **TELEGRAPH)
+        is_special=True, projectile=net_shot, hit_status=STATUS("rooted"), **TELEGRAPH)
     wind_buff = buff(d + "wound_up.tres", "wound_up", "Wound Up", duration=3600, action_speed_percent=125)
     wind = action(
         d + "wind_up.tres", "wind_up", "Wind Up", "Winds himself up: faster for the rest of the fight.",
-        startup=50, active=4, recovery=36, no_hitbox=True, is_special=True, mana_cost=0, self_buff=wind_buff,
+        startup=50, active=4, recovery=36, no_hitbox=True, is_special=True, self_buff=wind_buff,
         **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=300, spacing_tolerance=40, light_weight=8, medium_weight=6, heavy_weight=6,
                  special_weight=50, attack_cooldown_min=70, attack_cooldown_max=120)
@@ -136,7 +135,7 @@ def fenwick():
          "springs. He holds his ground, so you must cross the floor to reach him.",
          2, health_percent=650, damage_percent=100, speed_percent=45, size_percent=120, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False,
+         uses_skills=True, has_super_gauge=False,
          gear=god_gear("fenwick_goggles", "Trapwright's Goggles", [("fenwick_vest", "Trapwright's Vest", 2), ("fenwick_gloves", "Trapwright's Gloves", 1), ("fenwick_overalls", "Trapwright's Overalls", 3)], 2, 2), weapon=wrench, specials=[lob, net, wind],
          ai=profile, phases=[phase(d + "phase_1.tres", 50, wind)])
 
@@ -152,13 +151,12 @@ def gutrot():
     gravy = action(
         d + "gravy_splash.tres", "gravy_splash", "Gravy Splash", "Upends the tureen: a ring of scalding gravy.",
         startup=64, active=6, recovery=50, damage=40, hitstun=32, blockstun=14, poise="super", hitstop=14,
-        area_radius=130, push_distance=80, push_frames=10, is_special=True, mana_cost=0,
-        hit_status=STATUS("burning"), **TELEGRAPH)
+        area_radius=130, push_distance=80, push_frames=10, is_special=True, hit_status=STATUS("burning"), **TELEGRAPH)
     roar_buff = buff(d + "bellow.tres", "bellow", "Bellow", duration=3600, move_speed_percent=115,
                      action_speed_percent=115)
     roar = action(
         d + "bellow_move.tres", "bellow", "Bellow", "Bellows: faster for the rest of the fight.",
-        startup=50, active=4, recovery=36, no_hitbox=True, is_special=True, mana_cost=0, self_buff=roar_buff,
+        startup=50, active=4, recovery=36, no_hitbox=True, is_special=True, self_buff=roar_buff,
         **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=110, spacing_tolerance=30, light_weight=18, medium_weight=16,
                  heavy_weight=18, special_weight=18, attack_cooldown_min=90, attack_cooldown_max=150)
@@ -167,7 +165,7 @@ def gutrot():
          "posts, and a wheel breaks. Three wheels, and he is stuck.",
          2, health_percent=800, damage_percent=100, speed_percent=70, size_percent=170, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False,
+         uses_skills=True, has_super_gauge=False,
          gear=god_gear("gutrot_helmet", "Baron's Helmet", [("gutrot_planks", "Baron's Planks", 2), ("gutrot_fists", "Baron's Banded Fists", 1), ("gutrot_chaps", "Baron's Chaps", 3)], 3, 4), weapon=scepter, specials=[gravy], ai=profile,
          phases=[phase(d + "phase_1.tres", 50, roar)])
 
@@ -184,12 +182,11 @@ def mazka():
     bolt = action(
         d + "ember_bolt.tres", "ember_bolt", "Ember Bolt", "A slow bolt of cinders down the line: it burns.",
         startup=48, active=4, recovery=50, damage=40, hitstun=28, blockstun=14, poise="heavy", hitstop=14,
-        is_special=True, mana_cost=0, projectile=bolt_shot, hit_status=STATUS("burning"), **TELEGRAPH)
+        is_special=True, projectile=bolt_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     ring = action(
         d + "flame_ring.tres", "flame_ring", "Flame Ring", "A ring of flame bursts round her and shoves you away.",
         startup=60, active=6, recovery=48, damage=34, hitstun=30, blockstun=14, poise="super", hitstop=14,
-        area_radius=120, push_distance=90, push_frames=10, is_special=True, mana_cost=0,
-        hit_status=STATUS("burning"), **TELEGRAPH)
+        area_radius=120, push_distance=90, push_frames=10, is_special=True, hit_status=STATUS("burning"), **TELEGRAPH)
     buff(d + "fire_fury.tres", "fire_fury", "Fire Fury", duration=60, move_speed_percent=130,
          action_speed_percent=130)
     profile = ai(d + "ai.tres", spacing=250, spacing_tolerance=30, light_weight=10, medium_weight=8, heavy_weight=4,
@@ -199,7 +196,7 @@ def mazka():
          "and fast. Put the fires out; she relights one every twenty seconds.",
          2, health_percent=600, damage_percent=100, speed_percent=90, size_percent=110, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False, hover_px=30,
+         uses_skills=True, has_super_gauge=False, hover_px=30,
          ward_unit="ritual_fire", ward_gain_per_second=40, ward_max=400,
          gear=god_gear("mazka_headdress", "Flamecaller's Headdress", [("mazka_robe", "Flamecaller's Robe", 2), ("mazka_gloves", "Flamecaller's Gloves", 1), ("mazka_hem", "Flamecaller's Hem", 3)], 1, 1), weapon=staff, specials=[bolt, ring],
          ai=profile)
@@ -210,7 +207,7 @@ def mazka():
          "One of Mazka's six ritual fires. It takes three hits to put out; while it burns it feeds her a Barrier.",
          0, health_percent=800, damage_percent=0, speed_percent=1, size_percent=70, rank=0,
          potion_drop_percent=0, allow_medium=False, allow_heavy=False, can_block=False, can_dodge=False,
-         uses_skills=False, has_mana=False, has_super_gauge=False,
+         uses_skills=False, has_super_gauge=False,
          gear=kit_gear("fire_cap", "Fire Cap", 0, 0), weapon=staff, ai=still)
 
 
@@ -234,7 +231,7 @@ def skrabba():
     spit = action(
         d + "mud_glob.tres", "mud_glob", "Mud Glob", "Spits a glob of midden: it slows.",
         startup=54, active=4, recovery=56, damage=36, hitstun=26, blockstun=12, poise="heavy", hitstop=12,
-        is_special=True, mana_cost=0, projectile=glob, hit_status=STATUS("slowed"), **TELEGRAPH)
+        is_special=True, projectile=glob, hit_status=STATUS("slowed"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=200, spacing_tolerance=40, light_weight=14, medium_weight=14,
                  heavy_weight=18, special_weight=26, attack_cooldown_min=100, attack_cooldown_max=170)
     health = TARGET_SECONDS_SOLO * ASSUMED_DPS * 100 // HEALTH_PER_100_PERCENT
@@ -243,7 +240,7 @@ def skrabba():
          "it. She sings a lullaby, and is, for a god, almost kind. Five phases; nothing she does is a hurry.",
          2, health_percent=health, damage_percent=100, speed_percent=30, size_percent=320, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False,
+         uses_skills=True, has_super_gauge=False,
          gear=god_gear("skrabba_crown", "The Hoard Mother's Crown", [
              ("skrabba_gloves", "The Hoard Mother's Rings", 1), ("skrabba_gown", "The Hoard Mother's Gown", 2),
              ("skrabba_skirt", "The Hoard Mother's Skirt", 3)]), weapon=maw, specials=[spit], ai=profile)
@@ -261,7 +258,7 @@ def skrabba():
              "glints can be broken.", 400, 90)):
         unit(uid, title, desc, 0, health_percent=hp, damage_percent=0, speed_percent=1, size_percent=size, rank=0,
              potion_drop_percent=0, allow_medium=False, allow_heavy=False, can_block=False, can_dodge=False,
-             uses_skills=False, has_mana=False, has_super_gauge=False,
+             uses_skills=False, has_super_gauge=False,
              gear=kit_gear({"offering_cart": "cart_cap", "bomb_larva": "larva_cap", "skrabba_hand": "hand_cap",
                             "gold_plate": "plate_cap"}[uid], title, 0, 0),
              weapon=maw, ai=still)

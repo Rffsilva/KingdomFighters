@@ -13,7 +13,6 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## Whether Health regenerates: 1% of max Health a second (StatRules), nothing
 ## else adds to it. Players and the tutorial's students do, soldiers and dummies don't.
 @export var health_regen := false
-@export var max_mana := 100
 ## Pixels per second.
 @export var move_speed := 260
 ## Pixels.
@@ -30,10 +29,10 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var race_fighter: StringName = &""
 
 @export_group("Stats")
-## 1 to 30 (StatRules.max_level). Each level past 1 adds Health, Mana, Stamina and carry capacity
+## 1 to 30 (StatRules.max_level). Each level past 1 adds Health, Stamina and carry capacity
 ## (see StatRules) and stat points to spend.
 @export var level := 1
-## Levels a Deep monster has past StatRules.max_level (docs/design/the-deep.md): they count as levels for Health, Mana,
+## Levels a Deep monster has past StatRules.max_level (docs/design/the-deep.md): they count as levels for Health,
 ## Stamina and a monster's damage. 0 for everyone else (a player's level stops at the top).
 @export var deep_levels := 0
 ## The Deep's curses on a monster (docs/design/the-deep.md): its damage and Health in percent on top of its race's
@@ -127,9 +126,9 @@ const SUPER_SLOTS := 1
 ## A defeat leaves a tombstone that the fighter's team can break to bring them
 ## back (co-op dungeons, SimConfig.tombstone_hits).
 @export var tombstone := false
-## Training options: Stamina or Mana always full.
+## Training options: Stamina always full, Specials always ready.
 @export var infinite_stamina := false
-@export var infinite_mana := false
+@export var infinite_specials := false
 @export var infinite_super := false
 ## When above 0, the fighter is a training dummy that presses light attack
 ## toward the nearest fighter every this many ticks.
@@ -144,7 +143,7 @@ const SUPER_SLOTS := 1
 ## everyone in a duel stay at 1, so PvP never changes.
 @export var party_scale := 1
 ## Survivor mode run boons (docs/design/survivors.md): every area action's
-## radius, and Mana regeneration and Super gauge gain, in percent of normal.
+## radius, and Special recharge and Super gauge gain, in percent of normal.
 @export var run_area_percent := 100
 @export var run_recovery_percent := 100
 
@@ -211,8 +210,8 @@ func health_percent() -> int:
 	return _stacked(&"health_percent", &"health_percent") * curse_health_percent / 100
 
 
-func mana_percent() -> int:
-	return _stacked(&"mana_percent", &"")
+func recharge_percent() -> int:
+	return _stacked(&"recharge_percent", &"")
 
 
 func stamina_percent() -> int:
@@ -282,10 +281,6 @@ func can_block() -> bool:
 
 func uses_skills() -> bool:
 	return unit == null or unit.uses_skills
-
-
-func has_mana() -> bool:
-	return unit == null or unit.has_mana
 
 
 func has_super_gauge() -> bool:

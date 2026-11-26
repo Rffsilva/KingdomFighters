@@ -19,6 +19,5 @@ blockstun = 6
 poise = 0
 hitstop = 4
 is_special = true
-mana_cost = 0
 projectile = ExtResource("2_r")
 hit_status = ExtResource("3_r")

@@ -34,7 +34,7 @@ You name a family of fighters, a dynasty of warriors passing their craft down th
 Every attack, parry, dodge and spell is an action with startup, active and recovery frames, like in a fighting game. Read your opponent, punish their mistakes and chain light, medium and heavy attacks into Specials. Fights are seen from above at a steep isometric angle, like a classic dungeon-crawling action RPG.
 
 [b]Skills[/b]
-Specials cost Mana. Supers spend 1 or 2 bars of the Super gauge (SG); the biggest can cancel almost anything. On a run, Skills are offered at random, weighted by your stats, so no two builds are alike.
+Specials have a cooldown that your Combo and Unique hits shorten. Supers spend 1 or 2 bars of the Super gauge (SG); the biggest can cancel almost anything. On a run, Skills are offered at random, weighted by your stats, so no two builds are alike.
 
 [b]A soft class system[/b]
 Six stats and dozens of weapon families shape ten archetypes, from the Barbarian and the Wizard to the Ranger, the Cleric and the Monk. Nothing locks you in: mix weapons, armor and Skills as your stats allow.

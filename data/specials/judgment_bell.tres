@@ -23,6 +23,6 @@ area_radius = 100
 push_distance = 60
 push_frames = 10
 is_special = true
-mana_cost = 35
+cooldown_ticks = 960
 hit_status = ExtResource("2_ref")
 requires_spirit = 30

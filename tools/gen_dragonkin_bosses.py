@@ -69,7 +69,7 @@ def skaldrake():
                   "skaldrake_spear", "Skaldrake's Stormspear", "dragonkin_skaldrake")
     gale = action(d + "gale_cry.tres", "gale_cry", "Gale Cry", "A shriek that throws a ring of wind round him.",
                   startup=58, active=6, recovery=46, damage=34, hitstun=28, blockstun=14, poise="super", hitstop=14,
-                  area_radius=150, push_distance=120, push_frames=10, is_special=True, mana_cost=0, **TELEGRAPH)
+                  area_radius=150, push_distance=120, push_frames=10, is_special=True, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=130, spacing_tolerance=30, light_weight=20, medium_weight=16, heavy_weight=18,
                  special_weight=14, attack_cooldown_min=80, attack_cooldown_max=140)
     unit("dragonkin_skaldrake", "Skaldrake the Storm Drake",
@@ -77,7 +77,7 @@ def skaldrake():
          "shadow on you: watch the ground, and when he lands, hit him while he catches his breath.",
          2, health_percent=percent_for(FIELD_SECONDS), damage_percent=100, speed_percent=85, size_percent=210, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False, gear=gear("skaldrake", "Skaldrake's", 8, 6),
+         uses_skills=True, has_super_gauge=False, gear=gear("skaldrake", "Skaldrake's", 8, 6),
          weapon=spear, specials=[gale], ai=profile)
 
 
@@ -89,7 +89,7 @@ def emberquill():
     spit_shot = projectile(d + "ember_spit_projectile.tres", speed=230, lifetime=100, radius=18, spawn_distance=44)
     spit = action(d + "ember_spit.tres", "ember_spit", "Ember Spit", "Spits a slow bolt of embers: it burns.",
                   startup=46, active=4, recovery=50, damage=38, hitstun=26, blockstun=12, poise="heavy", hitstop=12,
-                  is_special=True, mana_cost=0, projectile=spit_shot, hit_status=STATUS("burning"), **TELEGRAPH)
+                  is_special=True, projectile=spit_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=220, spacing_tolerance=40, light_weight=14, medium_weight=12, heavy_weight=12,
                  special_weight=26, attack_cooldown_min=80, attack_cooldown_max=140)
     unit("dragonkin_emberquill", "Emberquill the Cinder Mother",
@@ -97,7 +97,7 @@ def emberquill():
          "half a minute: the yard fills up, and the party must keep finding a way round the flames.",
          2, health_percent=percent_for(FIELD_SECONDS), damage_percent=100, speed_percent=80, size_percent=190, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False, gear=gear("emberquill", "Emberquill's", 8, 6),
+         uses_skills=True, has_super_gauge=False, gear=gear("emberquill", "Emberquill's", 8, 6),
          weapon=axe, specials=[spit], ai=profile)
 
 
@@ -107,12 +107,11 @@ def ossuun():
                   (4, 4, 32, 80, 66, 34, 24), (5, 6, 40, 130, 62, 66, 30), (7, 8, 50, 190, 66, 52, 40),
                   "ossuun_staff", "Ossuun's Brood Staff", "dragonkin_ossuun")
     call = action(d + "brood_call.tres", "brood_call", "Brood Call", "Calls two wyrmlings to his side.",
-                  startup=60, active=6, recovery=40, no_hitbox=True, is_special=True, mana_cost=0,
-                  summon_unit="wyrmling", summon_count=2, **TELEGRAPH)
+                  startup=60, active=6, recovery=40, no_hitbox=True, is_special=True, summon_unit="wyrmling", summon_count=2, **TELEGRAPH)
     hex_shot = projectile(d + "scale_hex_projectile.tres", speed=240, lifetime=100, radius=16, spawn_distance=40)
     hexa = action(d + "scale_hex.tres", "scale_hex", "Scale Hex", "A green hex: it slows whoever it strikes.",
                   startup=48, active=4, recovery=52, damage=28, hitstun=22, blockstun=10, poise="heavy", hitstop=10,
-                  is_special=True, mana_cost=0, projectile=hex_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
+                  is_special=True, projectile=hex_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=260, spacing_tolerance=40, light_weight=8, medium_weight=6, heavy_weight=6,
                  special_weight=46, attack_cooldown_min=70, attack_cooldown_max=120)
     unit("dragonkin_ossuun", "Wyrm-Priest Ossuun",
@@ -120,7 +119,7 @@ def ossuun():
          "living wyrmlings feed his Barrier. Break the eggs early.",
          2, health_percent=percent_for(FIELD_SECONDS), damage_percent=100, speed_percent=75, size_percent=160, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False, ward_unit="wyrmling", ward_gain_per_second=40,
+         uses_skills=True, has_super_gauge=False, ward_unit="wyrmling", ward_gain_per_second=40,
          ward_max=500, gear=gear("ossuun", "Ossuun's", 6, 4), weapon=staff, specials=[call, hexa], ai=profile)
 
 
@@ -132,11 +131,10 @@ def vael():
     shard_shot = projectile(d + "rime_shard_projectile.tres", speed=240, lifetime=100, radius=16, spawn_distance=44)
     shard = action(d + "rime_shard.tres", "rime_shard", "Rime Shard", "A shard of ice down the line: it slows.",
                    startup=46, active=4, recovery=52, damage=34, hitstun=24, blockstun=12, poise="heavy", hitstop=12,
-                   is_special=True, mana_cost=0, projectile=shard_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
+                   is_special=True, projectile=shard_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     stomp = action(d + "glacial_stomp.tres", "glacial_stomp", "Glacial Stomp", "Stamps the ice: a ring of frost.",
                    startup=62, active=6, recovery=48, damage=36, hitstun=30, blockstun=14, poise="super", hitstop=14,
-                   area_radius=140, push_distance=70, push_frames=10, is_special=True, mana_cost=0,
-                   hit_status=STATUS("slowed"), **TELEGRAPH)
+                   area_radius=140, push_distance=70, push_frames=10, is_special=True, hit_status=STATUS("slowed"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=150, spacing_tolerance=30, light_weight=16, medium_weight=14, heavy_weight=16,
                  special_weight=22, attack_cooldown_min=90, attack_cooldown_max=150)
     unit("dragonkin_vael", "Glacial Vael",
@@ -144,7 +142,7 @@ def vael():
          "run and the ice cracks under you. Keep walking.",
          2, health_percent=percent_for(FIELD_SECONDS), damage_percent=100, speed_percent=70, size_percent=215, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False, gear=gear("vael", "Vael's", 10, 8),
+         uses_skills=True, has_super_gauge=False, gear=gear("vael", "Vael's", 10, 8),
          weapon=glaive, specials=[shard, stomp], ai=profile)
 
 
@@ -156,10 +154,10 @@ def aurelion():
     breath_shot = projectile(d + "dawn_breath_projectile.tres", speed=220, lifetime=120, radius=26, spawn_distance=100)
     breath = action(d + "dawn_breath.tres", "dawn_breath", "Dawn Breath", "A bolt of golden fire: it burns.",
                     startup=54, active=4, recovery=56, damage=40, hitstun=28, blockstun=14, poise="heavy", hitstop=14,
-                    is_special=True, mana_cost=0, projectile=breath_shot, hit_status=STATUS("burning"), **TELEGRAPH)
+                    is_special=True, projectile=breath_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     skyfall = action(d + "skyfall_ring.tres", "skyfall_ring", "Skyfall Ring", "Slams the roost: a ring of light.",
                      startup=66, active=6, recovery=50, damage=42, hitstun=32, blockstun=14, poise="super", hitstop=14,
-                     area_radius=200, push_distance=100, push_frames=10, is_special=True, mana_cost=0, **TELEGRAPH)
+                     area_radius=200, push_distance=100, push_frames=10, is_special=True, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=220, spacing_tolerance=40, light_weight=12, medium_weight=12, heavy_weight=16,
                  special_weight=28, attack_cooldown_min=100, attack_cooldown_max=170)
     unit("dragonkin_aurelion", "Aurelion, the Sky-Father",
@@ -168,7 +166,7 @@ def aurelion():
          "nothing he does is a hurry.",
          2, health_percent=percent_for(GOD_PHASE5_SECONDS, GOD_DPS), damage_percent=100, speed_percent=35, size_percent=380,
          rank=3, potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False, hover_px=24, gear=gear("aurelion", "Aurelion's", 12, 10),
+         uses_skills=True, has_super_gauge=False, hover_px=24, gear=gear("aurelion", "Aurelion's", 12, 10),
          weapon=glaive, specials=[breath, skyfall], ai=profile)
     helpers(d)
 
@@ -182,8 +180,7 @@ def helpers(d):
                  medium_weight=0, heavy_weight=0, special_weight=0, attack_cooldown_min=50, attack_cooldown_max=90)
     unit("wyrmling", "Wyrmling", "A hatchling, all teeth and hurry. Living wyrmlings feed Ossuun's Barrier.", 0,
          health_percent=140, damage_percent=100, speed_percent=125, size_percent=70, rank=0, potion_drop_percent=0,
-         allow_medium=False, allow_heavy=False, can_block=False, can_dodge=False, uses_skills=False, has_mana=False,
-         has_super_gauge=False, gear=SOLDIER, weapon=biter, ai=bite_ai)
+         allow_medium=False, allow_heavy=False, can_block=False, can_dodge=False, uses_skills=False, has_super_gauge=False, gear=SOLDIER, weapon=biter, ai=bite_ai)
     still = still_ai(d)
     for uid, title, desc, hp, size in (
             ("dragon_egg", "Dragon Egg", "A clutch egg. Break it before it hatches.", 90, 80),
@@ -192,7 +189,7 @@ def helpers(d):
             ("wing_pinion", "Wing Pinion", "A great feather of Aurelion's wing. Break it and its strikes stop.", 260, 150)):
         unit(uid, title, desc, 0, health_percent=hp, damage_percent=0, speed_percent=1, size_percent=size, rank=0,
              potion_drop_percent=0, allow_medium=False, allow_heavy=False, can_block=False, can_dodge=False,
-             uses_skills=False, has_mana=False, has_super_gauge=False, gear=SOLDIER, weapon=biter,
+             uses_skills=False, has_super_gauge=False, gear=SOLDIER, weapon=biter,
              ai=still)
 
 

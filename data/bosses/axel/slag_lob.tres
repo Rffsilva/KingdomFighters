@@ -18,6 +18,5 @@ blockstun = 14
 poise = 2
 hitstop = 14
 is_special = true
-mana_cost = 0
 telegraphed = true
 projectile = ExtResource("2_r")

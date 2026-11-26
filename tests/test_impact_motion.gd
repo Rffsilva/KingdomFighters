@@ -73,7 +73,7 @@ func _player(preset: String) -> FighterStats:
 	for key in ["weapon", "off_hand", "helm", "gloves", "chest", "pants", "specials", "supers", "strength",
 			"intelligence", "dexterity", "spirit", "speed", "carry_weight", "vitality", "level"]:
 		s.set(key, p.get(key))
-	s.infinite_mana = true
+	s.infinite_specials = true
 	s.infinite_stamina = true
 	s.infinite_super = true
 	return s

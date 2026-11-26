@@ -20,5 +20,4 @@ area_radius = 240
 push_distance = 110
 push_frames = 12
 is_special = true
-mana_cost = 0
 telegraphed = true

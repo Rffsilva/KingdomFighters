@@ -13,7 +13,6 @@ active = 6
 recovery = 48
 no_hitbox = true
 is_special = true
-mana_cost = 0
 summon_unit = &"grunt"
 summon_count = 3
 summon_temper_at = &"forge_anvil"

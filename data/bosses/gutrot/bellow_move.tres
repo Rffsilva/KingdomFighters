@@ -14,6 +14,5 @@ active = 4
 recovery = 36
 no_hitbox = true
 is_special = true
-mana_cost = 0
 telegraphed = true
 self_buff = ExtResource("2_r")

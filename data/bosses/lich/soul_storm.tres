@@ -14,7 +14,6 @@ active = 6
 recovery = 40
 no_hitbox = true
 is_special = true
-mana_cost = 0
 summon_unit = &"lich_thrall"
 summon_count = 4
 telegraphed = true

@@ -91,7 +91,7 @@ func _count(sim: CombatSim, kind: PickupState.Kind) -> int:
 
 
 func _potions(sim: CombatSim) -> int:
-	return _count(sim, PickupState.Kind.HEALTH_POTION) + _count(sim, PickupState.Kind.MANA_POTION)
+	return _count(sim, PickupState.Kind.HEALTH_POTION) + _count(sim, PickupState.Kind.RECALL_POTION)
 
 
 func _test_baseline_numbers() -> void:
@@ -156,7 +156,7 @@ func _test_potion_kinds_follow_the_split() -> void:
 		var sim := _sim(null, 0, 0, 1, s + 1)
 		_kill(sim)
 		health += _count(sim, PickupState.Kind.HEALTH_POTION)
-		mana += _count(sim, PickupState.Kind.MANA_POTION)
+		mana += _count(sim, PickupState.Kind.RECALL_POTION)
 	_check(health + mana == 300 and health > mana and mana > 0 and health > 150 and health < 220,
 		"about 60%% of potions are Health (%d Health, %d Mana)" % [health, mana])
 
@@ -246,7 +246,7 @@ func _test_mana_potion_restores_mana() -> void:
 	var sim := _sim(null, 0, 0, 1)
 	_kill(sim)
 	var potion: PickupState = sim.pickups[0]
-	potion.kind = PickupState.Kind.MANA_POTION
+	potion.kind = PickupState.Kind.RECALL_POTION
 	var player := sim.fighters[0]
 	var max_milli := player.max_mana() * 1000
 	player.mana_milli = 0
@@ -256,7 +256,7 @@ func _test_mana_potion_restores_mana() -> void:
 		"a Mana potion gives 40%% of max Mana (%d of %d)" % [player.mana_milli, max_milli])
 	var sim2 := _sim(null, 0, 0, 1)
 	_kill(sim2)
-	sim2.pickups[0].kind = PickupState.Kind.MANA_POTION
+	sim2.pickups[0].kind = PickupState.Kind.RECALL_POTION
 	_idle(sim2, CONFIG.loot.potion_ready_ticks)
 	_walk_onto(sim2, sim2.pickups[0])
 	_check(sim2.pickups.size() == 1, "a Mana potion waits while Mana is full")

@@ -13,7 +13,6 @@ active = 6
 recovery = 44
 no_hitbox = true
 is_special = true
-mana_cost = 0
 summon_unit = &"hex_acolyte"
 summon_count = 2
 telegraphed = true

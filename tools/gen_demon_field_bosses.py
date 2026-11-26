@@ -94,12 +94,11 @@ def cinderwick():
     brand = action(
         d + "brand.tres", "brand", "Brand", "Throws a burning brand down the line: whoever it hits burns.",
         startup=46, active=4, recovery=50, damage=40, hitstun=26, blockstun=12, poise="heavy", hitstop=12,
-        is_special=True, mana_cost=0, projectile=brand_shot, hit_status=STATUS("burning"), **TELEGRAPH)
+        is_special=True, projectile=brand_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     interest = action(
         d + "interest.tres", "interest", "Interest", "A ring of ledger-fire bursts round him.",
         startup=60, active=6, recovery=48, damage=36, hitstun=28, blockstun=14, poise="super", hitstop=14,
-        area_radius=130, push_distance=80, push_frames=10, is_special=True, mana_cost=0,
-        hit_status=STATUS("burning"), **TELEGRAPH)
+        area_radius=130, push_distance=80, push_frames=10, is_special=True, hit_status=STATUS("burning"), **TELEGRAPH)
     for n in (1, 2, 3):
         buff(d + f"debt_{n}.tres", f"debt_{n}", f"Debt Collected {n}", duration=60,
              hit_bonus_damage=8 * n, action_speed_percent=100 + 8 * n if n < 3 else 125)
@@ -111,7 +110,7 @@ def cinderwick():
          "stronger.",
          2, health_percent=720, damage_percent=100, speed_percent=95, size_percent=140, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False,
+         uses_skills=True, has_super_gauge=False,
          gear=kit_gear("cinderwick", "cinderwick_hat", "Contractor's Hat", 3, 3), weapon=lance,
          specials=[brand, interest], ai=profile,
          phases=[phase(d + "phase_1.tres", 66, interest), phase(d + "phase_2.tres", 33, brand)])
@@ -130,12 +129,11 @@ def brimstone():
     lob = action(
         d + "magma_lob.tres", "magma_lob", "Magma Lob", "Lobs a blob of magma: it bursts where the ring shows.",
         startup=50, active=4, recovery=54, damage=44, hitstun=30, blockstun=14, poise="heavy", hitstop=14,
-        is_special=True, mana_cost=0, projectile=lob_shot, hit_status=STATUS("burning"), **TELEGRAPH)
+        is_special=True, projectile=lob_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     pyre = action(
         d + "pyre_ring.tres", "pyre_ring", "Pyre Ring", "A ring of flame bursts round her and shoves you away.",
         startup=60, active=6, recovery=48, damage=36, hitstun=30, blockstun=14, poise="super", hitstop=14,
-        area_radius=130, push_distance=90, push_frames=10, is_special=True, mana_cost=0,
-        hit_status=STATUS("burning"), **TELEGRAPH)
+        area_radius=130, push_distance=90, push_frames=10, is_special=True, hit_status=STATUS("burning"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=260, spacing_tolerance=40, light_weight=12, medium_weight=10, heavy_weight=6,
                  special_weight=42, attack_cooldown_min=70, attack_cooldown_max=120)
     unit("demon_brimstone", "Lady Brimstone",
@@ -143,7 +141,7 @@ def brimstone():
          "glows, run for one of the two lit islands, for the pair shifts every time.",
          2, health_percent=680, damage_percent=100, speed_percent=85, size_percent=135, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False, hover_px=40,
+         uses_skills=True, has_super_gauge=False, hover_px=40,
          gear=kit_gear("brimstone", "brimstone_crown", "Duchess's Crown", 2, 2), weapon=fan,
          specials=[lob, pyre], ai=profile, phases=[phase(d + "phase_1.tres", 40, pyre)])
 
@@ -160,12 +158,11 @@ def magistrate():
     sentence = action(
         d + "sentence.tres", "sentence", "Sentence", "A bolt of ash down the line: it burns.",
         startup=48, active=4, recovery=52, damage=40, hitstun=28, blockstun=14, poise="heavy", hitstop=14,
-        is_special=True, mana_cost=0, projectile=sentence_shot, hit_status=STATUS("burning"), **TELEGRAPH)
+        is_special=True, projectile=sentence_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     contempt = action(
         d + "contempt.tres", "contempt", "Contempt of Court", "The gavel comes down: a ring of ash shoves you away.",
         startup=64, active=6, recovery=50, damage=40, hitstun=32, blockstun=14, poise="super", hitstop=14,
-        area_radius=140, push_distance=90, push_frames=10, is_special=True, mana_cost=0,
-        hit_status=STATUS("slowed"), **TELEGRAPH)
+        area_radius=140, push_distance=90, push_frames=10, is_special=True, hit_status=STATUS("slowed"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=120, spacing_tolerance=30, light_weight=18, medium_weight=16,
                  heavy_weight=18, special_weight=20, attack_cooldown_min=90, attack_cooldown_max=150)
     unit("demon_magistrate", "The Ashen Magistrate",
@@ -173,7 +170,7 @@ def magistrate():
          "lower your weapons or put your guard down. Whoever breaks it pays; a court that keeps it is overruled.",
          2, health_percent=780, damage_percent=100, speed_percent=70, size_percent=165, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False,
+         uses_skills=True, has_super_gauge=False,
          gear=kit_gear("magistrate", "magistrate_wig", "Burning Wig", 4, 4), weapon=gavel,
          specials=[sentence, contempt], ai=profile, phases=[phase(d + "phase_1.tres", 50, contempt)])
 
@@ -189,14 +186,13 @@ def axel():
     sparks = action(
         d + "sparks.tres", "sparks", "Sparks", "A ring of sparks bursts off the anvil.",
         startup=58, active=6, recovery=48, damage=34, hitstun=28, blockstun=14, poise="super", hitstop=14,
-        area_radius=120, push_distance=80, push_frames=10, is_special=True, mana_cost=0,
-        hit_status=STATUS("burning"), **TELEGRAPH)
+        area_radius=120, push_distance=80, push_frames=10, is_special=True, hit_status=STATUS("burning"), **TELEGRAPH)
     slag_shot = projectile(d + "slag_projectile.tres", speed=210, lifetime=80, radius=16, spawn_distance=50,
                            burst_radius=90, hit_back_percent=0, hit_back_speed=0, hit_back_fuse=0)
     slag = action(
         d + "slag_lob.tres", "slag_lob", "Slag Lob", "Flings a gob of slag: it bursts where the ring shows.",
         startup=52, active=4, recovery=54, damage=46, hitstun=30, blockstun=14, poise="heavy", hitstop=14,
-        is_special=True, mana_cost=0, projectile=slag_shot, **TELEGRAPH)
+        is_special=True, projectile=slag_shot, **TELEGRAPH)
     buff(d + "cold_armor.tres", "cold_armor", "Cold Armor", duration=60, damage_taken_percent=50)
     buff(d + "cold_armor_2.tres", "cold_armor_2", "Cold Armor, Twice Forged", duration=60, damage_taken_percent=25)
     profile = ai(d + "ai.tres", spacing=110, spacing_tolerance=30, light_weight=16, medium_weight=16,
@@ -206,7 +202,7 @@ def axel():
          "it. Miss, and it comes back twice as hard.",
          2, health_percent=850, damage_percent=100, speed_percent=68, size_percent=175, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False,
+         uses_skills=True, has_super_gauge=False,
          gear=kit_gear("axel", "axel_helm", "Smith's Helm", 5, 5), weapon=hammer, specials=[sparks, slag],
          ai=profile, phases=[phase(d + "phase_1.tres", 66, sparks), phase(d + "phase_2.tres", 33, slag)])
 
@@ -235,7 +231,7 @@ def zulvahar():
     crown_fire = action(
         d + "crown_fire.tres", "crown_fire", "Crown Fire", "Hurls fire from his crown: it bursts where the ring shows.",
         startup=56, active=4, recovery=56, damage=46, hitstun=28, blockstun=12, poise="heavy", hitstop=12,
-        is_special=True, mana_cost=0, projectile=brand_shot, hit_status=STATUS("burning"), **TELEGRAPH)
+        is_special=True, projectile=brand_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=220, spacing_tolerance=40, light_weight=14, medium_weight=14,
                  heavy_weight=18, special_weight=26, attack_cooldown_min=100, attack_cooldown_max=170)
     health = TARGET_SECONDS_SOLO * GOD_DPS * 100 // HEALTH_PER_100_PERCENT
@@ -245,7 +241,7 @@ def zulvahar():
          "rule.",
          2, health_percent=health, damage_percent=100, speed_percent=30, size_percent=340, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False,
+         uses_skills=True, has_super_gauge=False,
          gear=kit_gear("zulvahar", "zul_crown", "The Ember Crown", 5, 5), weapon=scepter, specials=[crown_fire],
          ai=profile)
     still = ai(d + "still_ai.tres", aggro_range=1, spacing=0, spacing_tolerance=0, light_weight=0, medium_weight=0,
@@ -256,7 +252,7 @@ def zulvahar():
          "before it arrives.",
          0, health_percent=450, damage_percent=0, speed_percent=1, size_percent=85, rank=0,
          potion_drop_percent=0, allow_medium=False, allow_heavy=False, can_block=False, can_dodge=False,
-         uses_skills=False, has_mana=False, has_super_gauge=False,
+         uses_skills=False, has_super_gauge=False,
          gear=kit_gear("collector", "collector_cap", "Collector's Cap", 0, 0), weapon=scepter, ai=still)
 
 

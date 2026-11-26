@@ -111,7 +111,7 @@ func lesson() -> String:
 	if empty_stamina_ticks * 100 >= ticks * EMPTY_STAMINA_PERCENT:
 		return "You were out of Stamina for %d seconds. Attacks, blocks and dashes cost it, and it only refills while you hold back." % (empty_stamina_ticks / 60)
 	if has_special and specials_used == 0:
-		return "You never used a Special. They cost Mana, which your weapon hits fill: they are the moves a build is made around."
+		return "You never used a Special. Each has a cooldown that your Combo and Unique hits shorten: they are the moves a build is made around."
 	if hits_taken <= 2:
 		return "A clean run: you took only %d hit%s. Keep fighting like this." % [hits_taken, "" if hits_taken == 1 else "s"]
 	return ""

@@ -46,7 +46,7 @@ extends Resource
 ## freeze), a Perfect one longer, so it lands with weight.
 @export var parry_hitstop_frames := 8
 @export var perfect_parry_hitstop_frames := 14
-## A parry fills Mana and the Super gauge as if it had dealt this percent of the
+## A parry fills the Super gauge as if it had dealt this percent of the
 ## parried hit's damage (at the rate damage dealt fills them).
 @export var parry_gauge_percent := 50
 @export var perfect_parry_gauge_percent := 100
@@ -130,11 +130,10 @@ extends Resource
 ## Damage taken is multiplied by scale / (scale + total defense): with a
 ## scale of 50, 10 defense takes about 17% off every hit and 30 about 38%.
 @export var defense_scale := 50
-## Mana restored by weapon attack damage, in percent of the damage dealt.
-## Special damage restores none.
-@export var mana_gain_percent := 100
-## Whether Specials also cost Stamina. Off since the combat rework: they cost
-## Mana only (docs/design/combat-rework.md).
+## Ticks a Combo or Unique hit takes off every running Special cooldown (6 = 0.1 s). Special damage takes none.
+@export var cooldown_shave_ticks_per_hit := 6
+## Whether Specials also cost Stamina. Off since the combat rework: they have a
+## cooldown only.
 @export var specials_cost_stamina := false
 ## The Super gauge (SG): bars of this many points each. Supers cost 1 to 3
 ## bars. Damage from weapon attacks and Specials fills it, in

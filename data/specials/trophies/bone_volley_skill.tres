@@ -27,6 +27,6 @@ poise = 2
 hitstop = 12
 own_scaling = SubResource("Resource_rea8u")
 is_special = true
-mana_cost = 35
+cooldown_ticks = 960
 projectile = ExtResource("2_e0v6i")
 trophy = true

@@ -22,7 +22,6 @@ hitstop = 14
 invulnerable_from = 0
 invulnerable_frames = 74
 is_special = true
-mana_cost = 0
 fly_from_px = 150
 fly_to_px = 150
 telegraphed = true

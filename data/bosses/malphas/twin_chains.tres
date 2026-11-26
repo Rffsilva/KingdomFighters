@@ -23,7 +23,6 @@ half_width = 52
 push_distance = -170
 push_frames = 8
 is_special = true
-mana_cost = 0
 min_boss_phase = 2
 telegraphed = true
 hit_status = ExtResource("2_r")

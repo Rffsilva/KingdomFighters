@@ -12,7 +12,6 @@ active = 6
 recovery = 36
 no_hitbox = true
 is_special = true
-mana_cost = 0
 summon_unit = &"spirit_totem"
 summon_count = 3
 telegraphed = true

@@ -173,7 +173,7 @@ func _test_budget_rejects_unbalanced_races() -> void:
 	strong.health_percent = 99
 	_check(BUDGET.problems(strong).size() == 1, "one tiny con still leaves the net too high")
 	strong.health_percent = 70
-	strong.mana_percent = 70
+	strong.recharge_percent = 70
 	strong.damage_percent = 130
 	_check(BUDGET.problems(strong).is_empty(), "benefits offset by cons are in budget: %s" % [BUDGET.problems(strong)])
 	strong.damage_percent = 10
@@ -193,13 +193,13 @@ func _test_goblin_chart() -> void:
 	# more Mana, the same Carry Weight.
 	_check(GOBLIN.speed_percent > 100 and GOBLIN.size_percent < 100, "goblins are faster and smaller")
 	_check(GOBLIN.damage_percent < 100 and GOBLIN.spirit_percent < 100, "goblins deal less and have less Spirit")
-	_check(GOBLIN.mana_percent > 100 and GOBLIN.carry_weight_percent == 100, "goblins have more Mana, the same Carry Weight")
+	_check(GOBLIN.recharge_percent > 100 and GOBLIN.carry_weight_percent == 100, "goblins have more Mana, the same Carry Weight")
 	_check(GOBLIN.dodge_distance_percent == 120, "goblins' dash is 20% faster")
 
 
 func _test_skeleton_chart() -> void:
 	# Brittle and short of Mana and Spirit, but tireless, hard hitting and strong.
-	_check(SKELETON.health_percent < 100 and SKELETON.mana_percent < 100 and SKELETON.spirit_percent < 100,
+	_check(SKELETON.health_percent < 100 and SKELETON.recharge_percent < 100 and SKELETON.spirit_percent < 100,
 		"skeletons have less Health, Mana and Spirit")
 	_check(SKELETON.stamina_percent > 100 and SKELETON.damage_percent > 100 and SKELETON.carry_weight_percent > 100,
 		"skeletons have more Stamina, Damage and Carry Weight")
@@ -227,9 +227,9 @@ func _test_resources() -> void:
 	var human := FighterState.new(PLAYER, _rules)
 	var goblin := FighterState.new(PLAYER.with_race(GOBLIN, null), _rules)
 	_check(goblin.max_health() == human.max_health() * GOBLIN.health_percent / 100, "goblin Health")
-	_check(goblin.max_mana() == human.max_mana() * GOBLIN.mana_percent / 100, "goblin Mana")
+	_check(goblin.max_mana() == human.max_mana() * GOBLIN.recharge_percent / 100, "goblin Mana")
 	_check(absi(_rules.mana_regen_milli_per_second(goblin.stats)
-		- _rules.mana_regen_milli_per_second(human.stats) * GOBLIN.mana_percent / 100) <= 40, "goblin Mana regen")
+		- _rules.mana_regen_milli_per_second(human.stats) * GOBLIN.recharge_percent / 100) <= 40, "goblin Mana regen")
 	_check(goblin.max_stamina() == human.max_stamina(), "goblins have a human's Stamina")
 	_check(_rules.carry_capacity(goblin.stats) == _rules.carry_capacity(human.stats), "goblins carry as much as humans")
 	var big := FighterState.new(PLAYER.with_race(HUMAN, ELITE), _rules)
@@ -895,7 +895,7 @@ func _test_late_races() -> void:
 		_test_race_body_and_armor(race, look)
 	_check(ORC.carry_weight_percent > 100 and ORC.speed_percent < 100, "orcs carry more and move slower")
 	_check(TROLL.size_percent > ORC.size_percent and TROLL.health_percent > ORC.health_percent, "trolls are the biggest")
-	_check(DEMON.mana_percent > 100 and DEMON.health_percent < 100, "demons have Mana and little Health")
+	_check(DEMON.recharge_percent > 100 and DEMON.health_percent < 100, "demons have Mana and little Health")
 
 
 ## The races' own bodies and soldier armor: 4 pieces per unit type, worn by its soldiers and not by a boss.

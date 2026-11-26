@@ -19,7 +19,6 @@ level = 2
 player = ExtResource("3")
 player_pos = Vector2i(-160, 0)
 infinite_stamina = false
-infinite_mana = false
 opponent = ExtResource("4")
 opponent_pos = Vector2i(160, 0)
 steps = Array[ExtResource("2")]([SubResource("step_1")])

@@ -112,7 +112,7 @@ static func _auto_heal(sim: CombatSim, f: FighterState, input: SimInput) -> bool
 	var specials := f.specials()
 	for k in specials.size():
 		var a := specials[k]
-		if a == null or not heals(a) or f.mana_milli < sim.mana_cost_milli(f, a) or not sim.has_class_for(f, a):
+		if a == null or not heals(a) or sim.special_cooling(f, a) or not sim.has_class_for(f, a):
 			continue
 		if not heal_useful(sim, f, a):
 			continue
@@ -137,7 +137,7 @@ static func _can_afford(sim: CombatSim, f: FighterState, a: ActionData) -> bool:
 
 ## Whether Special `a` should go off now, against an opponent `gap` px away.
 static func _wants(sim: CombatSim, f: FighterState, a: ActionData, gap: int) -> bool:
-	if f.mana_milli < sim.mana_cost_milli(f, a) or not sim.has_class_for(f, a):
+	if sim.special_cooling(f, a) or not sim.has_class_for(f, a):
 		return false
 	if f.super_milli < sim.super_cost_milli(a, f):
 		return false

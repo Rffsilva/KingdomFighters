@@ -49,7 +49,7 @@ func _init(l: LessonData, start_step := 0) -> void:
 	if not l.specials.is_empty():
 		player.specials = l.specials.duplicate()
 	player.infinite_stamina = l.infinite_stamina
-	player.infinite_mana = l.infinite_mana
+	player.infinite_specials = l.infinite_specials
 	player.infinite_super = l.super_gauge == LessonData.SuperGauge.INFINITE
 	player.refill_on_ko = true
 	player.ai = null
@@ -61,14 +61,16 @@ func _init(l: LessonData, start_step := 0) -> void:
 	opponent.refill_on_ko = true
 	if opponent.ai == null:
 		opponent.infinite_stamina = true
-		opponent.infinite_mana = true
+		opponent.infinite_specials = true
 	sim.add_fighter(opponent, l.opponent_pos, l.opponent_facing)
 	var p := sim.fighters[0]
 	var first := step_data()
-	var mana_percent := l.start_mana_percent
-	if first and first.start_mana_percent >= 0:
-		mana_percent = first.start_mana_percent
-	p.mana_milli = p.max_mana() * 1000 * mana_percent / 100
+	var cooldown_percent := l.start_cooldown_percent
+	if first and first.start_cooldown_percent >= 0:
+		cooldown_percent = first.start_cooldown_percent
+	var specials := p.specials()
+	for k in specials.size():
+		p.special_cd.append(sim.cooldown_ticks_of(p, specials[k]) * cooldown_percent / 100 if specials[k] else 0)
 	if first and first.start_stamina_percent >= 0:
 		p.stamina_milli = p.max_stamina() * 1000 * first.start_stamina_percent / 100
 	if l.super_gauge != LessonData.SuperGauge.EMPTY:
@@ -167,8 +169,8 @@ func _count(s: LessonStep) -> int:
 		LessonStep.Goal.STAMINA_FULL:
 			if p.stamina() >= p.max_stamina():
 				n = 1
-		LessonStep.Goal.MANA_AT_LEAST:
-			if p.mana() >= s.amount:
+		LessonStep.Goal.SPECIAL_READY:
+			if p.special_cd.size() > 0 and p.special_cd[0] <= 0:
 				n = 1
 		LessonStep.Goal.START:
 			if _started and _matches(roles_of(p.action), s.roles) and _matches(_started_from, s.from_roles):

@@ -105,10 +105,13 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 @export var requires_spirit := 0
 
 @export_group("Special")
-## Specials (X, B, Y) cost Mana as well as Stamina, deal Special damage (which
-## restores no Mana) and can cancel a heavy attack on contact.
+## Specials (LB, RB) have a cooldown, deal Special damage (which shortens no cooldown)
+## and can cancel a heavy attack on contact.
 @export var is_special := false
-@export var mana_cost := 0
+## Ticks a Special's slot waits after it starts before it can start again (0: none).
+## Written by tools/gen_cooldowns.py from the Special's old Mana cost; Combo and Unique hits
+## shave it (SimConfig.cooldown_shave_ticks_per_hit), Intelligence shortens it.
+@export var cooldown_ticks := 0
 ## Fired on the first active frame, with its own hitbox (its radius). Every
 ## weapon attack also has a melee hitbox (a reach or area); Skills that fire a
 ## projectile don't. The melee hit can start or continue a gatling, the
@@ -127,7 +130,7 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 
 @export_group("Super gauge")
 ## Supers: bars of the Super gauge spent to start (no
-## Stamina). Their damage builds no gauge and restores no Mana, and they
+## Stamina). Their damage builds no gauge and shortens no cooldown, and they
 ## keep their own poise inside a chain.
 @export var super_cost := 0
 ## Percent of `super_cost` really spent (Survivor "Efficient" cards lower it).

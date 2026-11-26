@@ -9,7 +9,7 @@
 script = ExtResource("1_script")
 id = &"forbidden_chapter"
 display_name = "The Forbidden Chapter"
-description = "Opens a forbidden seal at range that erupts several times and burns foes; landing it grants Enlightened: refilled Mana, cheaper Skills, faster actions and bonus hit damage."
+description = "Opens a forbidden seal at range that erupts several times and burns foes; landing it grants Enlightened: cheaper Skills, faster actions and bonus hit damage."
 required_class = 3
 kind = 0
 startup = 15

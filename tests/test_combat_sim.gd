@@ -2133,7 +2133,7 @@ func test_infinite_stamina_and_mana() -> void:
 	var sim := _make_sim(400)
 	var player := sim.fighters[0]
 	player.stats.infinite_stamina = true
-	player.stats.infinite_mana = true
+	player.stats.infinite_specials = true
 	_run(sim, 1, {0: [_input("x"), null]})
 	_check(player.stamina_milli == PLAYER.max_stamina * 1000, "Stamina refilled the same tick")
 	_check(player.mana_milli == PLAYER.max_mana * 1000, "Mana refilled the same tick")

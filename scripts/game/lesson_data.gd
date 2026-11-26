@@ -19,9 +19,9 @@ enum Level { BEGINNER, INTERMEDIATE, ADVANCED }
 @export var player_pos := Vector2i(-120, 0)
 @export var player_facing := 0
 @export var infinite_stamina := true
-@export var infinite_mana := true
-## Mana at the start, in percent of the max.
-@export var start_mana_percent := 100
+@export var infinite_specials := true
+## How much of each Special's cooldown is running at the start, in percent of its full cooldown.
+@export var start_cooldown_percent := 0
 @export var super_gauge: SuperGauge = SuperGauge.EMPTY
 
 @export_group("Opponent")

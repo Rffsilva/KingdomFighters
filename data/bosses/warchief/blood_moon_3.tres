@@ -21,5 +21,4 @@ half_width = 70
 push_distance = 70
 push_frames = 10
 is_special = true
-mana_cost = 0
 telegraphed = true

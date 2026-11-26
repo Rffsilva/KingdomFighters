@@ -238,28 +238,24 @@ def warlord():
         d + "skull_crusher.tres", "skull_crusher", "Skull Crusher",
         "Raises the cleaver and slams it into the floor: a ring around him, with a long wind-up.",
         startup=60, active=6, recovery=56, damage=64, hitstun=40, blockstun=16, poise="super", hitstop=16,
-        area_radius=100, push_distance=70, push_frames=10, is_special=True, mana_cost=0,
-        hit_status=STATUS("staggered"), **TELEGRAPH)
+        area_radius=100, push_distance=70, push_frames=10, is_special=True, hit_status=STATUS("staggered"), **TELEGRAPH)
     charge = action(
         d + "warlords_charge.tres", "warlords_charge", "Warlord's Charge",
         "Lowers a shoulder and runs a long lane through whatever is in the way, then stands staggered.",
         startup=50, active=14, recovery=72, damage=56, hitstun=40, blockstun=16, poise="heavy", hitstop=16,
-        reach=40, half_width=52, push_distance=80, push_frames=10, is_special=True, mana_cost=0,
-        move_distance=360, move_start=50, move_frames=14, **TELEGRAPH)
+        reach=40, half_width=52, push_distance=80, push_frames=10, is_special=True, move_distance=360, move_start=50, move_frames=14, **TELEGRAPH)
     rally_buff = buff(d + "rallied_buff.tres", "rallied", "Rallied", duration=900, move_speed_percent=110,
                       action_speed_percent=110)
     drum = action(
         d + "war_drum.tres", "war_drum", "War Drum",
         "Beats the war drum: grunts run in, one carries his banner. While the bearer lives Gruk is Rallied: break the bearer.",
-        startup=80, active=6, recovery=50, no_hitbox=True, is_special=True, mana_cost=0,
-        summon_unit="grunt", summon_count=3, **TELEGRAPH)
+        startup=80, active=6, recovery=50, no_hitbox=True, is_special=True, summon_unit="grunt", summon_count=3, **TELEGRAPH)
     bloodied_buff = buff(d + "bloodied_buff.tres", "bloodied", "Bloodied", duration=3600,
                          move_speed_percent=120, action_speed_percent=130)
     roar = action(
         d + "bloodied_roar.tres", "bloodied_roar", "Bloodied Roar",
         "Roars in pain and fury: faster for the rest of the fight.",
-        startup=60, active=4, recovery=40, no_hitbox=True, is_special=True, mana_cost=0,
-        self_buff=bloodied_buff, **TELEGRAPH)
+        startup=60, active=4, recovery=40, no_hitbox=True, is_special=True, self_buff=bloodied_buff, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=60, light_weight=30, medium_weight=30, heavy_weight=20,
                  special_weight=25, attack_cooldown_min=70, attack_cooldown_max=130)
     gear = {
@@ -275,7 +271,7 @@ def warlord():
          "slow and heavy, and he beats a war drum to call his horde.",
          2, health_percent=1000, damage_percent=100, speed_percent=70, size_percent=200, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False,
+         uses_skills=True, has_super_gauge=False,
          gear=gear, weapon=cleaver, specials=[crusher, charge, drum], ai=profile, phases=phases, banner_buff=rally_buff)
 
 
@@ -296,25 +292,23 @@ def hexmaster():
         d + "hex_bolt.tres", "hex_bolt", "Hex Bolt",
         "Gathers a slow, heavy bolt of curse and sends it down the line; it poisons.",
         startup=50, active=4, recovery=52, damage=46, hitstun=30, blockstun=14, poise="heavy", hitstop=14,
-        is_special=True, mana_cost=0, projectile=bolt_shot, hit_status=STATUS("poisoned"), **TELEGRAPH)
+        is_special=True, projectile=bolt_shot, hit_status=STATUS("poisoned"), **TELEGRAPH)
     circle = action(
         d + "curse_circle.tres", "curse_circle", "Curse Circle",
         "A ring of curse bursts around him, slowing everyone in it. A hexed fighter's blows feed his Barrier for six seconds.",
         startup=64, active=6, recovery=50, damage=38, hitstun=32, blockstun=14, poise="super", hitstop=14,
-        area_radius=120, push_distance=90, push_frames=10, is_special=True, mana_cost=0, hex_frames=360, hex_ward_percent=50,
+        area_radius=120, push_distance=90, push_frames=10, is_special=True, hex_frames=360, hex_ward_percent=50,
         hit_status=STATUS("slowed"), **TELEGRAPH)
     call = action(
         d + "call_acolytes.tres", "call_acolytes", "Call Acolytes",
         "Calls two Hex Acolytes. While they live, they feed him a Barrier.",
-        startup=72, active=6, recovery=44, no_hitbox=True, is_special=True, mana_cost=0,
-        summon_unit="hex_acolyte", summon_count=2, **TELEGRAPH)
+        startup=72, active=6, recovery=44, no_hitbox=True, is_special=True, summon_unit="hex_acolyte", summon_count=2, **TELEGRAPH)
     frenzy_buff = buff(d + "frenzied_buff.tres", "frenzied", "Frenzied", duration=3600,
                        move_speed_percent=120, action_speed_percent=130)
     frenzy = action(
         d + "frenzied_hex.tres", "frenzied_hex", "Frenzied Hex",
         "Howls the last of his curses: faster for the rest of the fight.",
-        startup=50, active=4, recovery=36, no_hitbox=True, is_special=True, mana_cost=0,
-        self_buff=frenzy_buff, **TELEGRAPH)
+        startup=50, active=4, recovery=36, no_hitbox=True, is_special=True, self_buff=frenzy_buff, **TELEGRAPH)
     profile = ai(d + "ai.tres", aggro_range=900, spacing=260, spacing_tolerance=30,
                  light_weight=10, medium_weight=8, heavy_weight=4, special_weight=40,
                  attack_cooldown_min=60, attack_cooldown_max=110, punish_percent=10)
@@ -331,7 +325,7 @@ def hexmaster():
          "acolytes that feed him a Barrier: break the acolytes first.",
          2, health_percent=600, damage_percent=100, speed_percent=90, size_percent=110, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False, hover_px=36,
+         uses_skills=True, has_super_gauge=False, hover_px=36,
          ward_unit="hex_acolyte", ward_gain_per_second=30, ward_max=400,
          gear=gear, weapon=staff, specials=[bolt, circle, call], ai=profile, phases=phases)
 
@@ -342,7 +336,7 @@ def hexmaster():
         d + "curse_bolt.tres", "curse_bolt", "Curse Bolt",
         "A small, slow curse that slows whoever it hits.",
         startup=40, active=3, recovery=60, damage=14, hitstun=16, blockstun=8, poise="light", hitstop=8,
-        is_special=True, mana_cost=0, projectile=curse_shot, hit_status=STATUS("slowed"))
+        is_special=True, projectile=curse_shot, hit_status=STATUS("slowed"))
     acolyte_ai = ai(d + "acolyte_ai.tres", aggro_range=700, spacing=220, spacing_tolerance=30,
                     light_weight=20, medium_weight=0, heavy_weight=0, special_weight=45,
                     attack_cooldown_min=90, attack_cooldown_max=150, projectile_warning_ticks=0)
@@ -354,7 +348,7 @@ def hexmaster():
          "living acolyte feeds the Hexmaster a Barrier.",
          0, health_percent=40, damage_percent=100, speed_percent=100, size_percent=85, rank=0,
          potion_drop_percent=10, allow_medium=False, allow_heavy=False, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False,
+         uses_skills=True, has_super_gauge=False,
          gear=pieces, weapon=staff, specials=[curse], ai=acolyte_ai)
 
 
@@ -377,7 +371,7 @@ def bomb_king():
         d + "bomb_lob.tres", "bomb_lob", "Bomb Lob",
         "Lobs a lit bomb: it lands where the ring shows and bursts after its fuse.",
         startup=44, active=4, recovery=52, damage=60, hitstun=34, blockstun=16, poise="heavy", hitstop=14,
-        is_special=True, mana_cost=0, projectile=lob_shot, hit_status=STATUS("burning"), **TELEGRAPH)
+        is_special=True, projectile=lob_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     plant = []
     for k, (dist, startup, recovery) in enumerate(((110, 50, 1), (230, 8, 1), (350, 8, 62))):
         shot = projectile(d + f"bomb_line_{k + 1}_projectile.tres", speed=0, lifetime=72, radius=14,
@@ -387,29 +381,28 @@ def bomb_king():
     line3 = action(
         d + "bomb_line_3.tres", "bomb_line_3", "Bomb Line", startup=plant[2][1], active=3,
         recovery=plant[2][2], damage=52, hitstun=34, blockstun=16, poise="heavy", hitstop=14, is_special=True,
-        mana_cost=0, projectile=plant[2][0], hit_status=STATUS("burning"))
+        projectile=plant[2][0], hit_status=STATUS("burning"))
     line2 = action(
         d + "bomb_line_2.tres", "bomb_line_2", "Bomb Line", startup=plant[1][1], active=3,
         recovery=plant[1][2], damage=52, hitstun=34, blockstun=16, poise="heavy", hitstop=14, is_special=True,
-        mana_cost=0, projectile=plant[1][0], hit_status=STATUS("burning"), next_action=line3)
+        projectile=plant[1][0], hit_status=STATUS("burning"), next_action=line3)
     line = action(
         d + "bomb_line.tres", "bomb_line", "Bomb Line",
         "Plants three bombs in a row in front of him, and they go off one after another.",
         startup=plant[0][1], active=3, recovery=plant[0][2], damage=52, hitstun=34, blockstun=16,
-        poise="heavy", hitstop=14, is_special=True, mana_cost=0, projectile=plant[0][0],
+        poise="heavy", hitstop=14, is_special=True, projectile=plant[0][0],
         hit_status=STATUS("burning"), next_action=line2, **TELEGRAPH)
     blast = action(
         d + "chain_blast.tres", "chain_blast", "Chain Blast",
         "Sets off the vat on his back: a huge burning ring, after the longest wind-up he has.",
         startup=80, active=8, recovery=60, damage=90, hitstun=44, blockstun=18, poise="super", hitstop=18,
-        area_radius=190, push_distance=80, push_frames=10, is_special=True, mana_cost=0,
-        hit_status=STATUS("burning"), **TELEGRAPH)
+        area_radius=190, push_distance=80, push_frames=10, is_special=True, hit_status=STATUS("burning"), **TELEGRAPH)
     lit_buff = buff(d + "lit_buff.tres", "lit_fuse", "Lit Fuse", duration=3600, move_speed_percent=130,
                     action_speed_percent=120)
     lit = action(
         d + "light_the_fuse.tres", "light_the_fuse", "Light the Fuse",
         "Lights his own fuse: faster for the rest of the fight.",
-        startup=56, active=4, recovery=40, no_hitbox=True, is_special=True, mana_cost=0, self_buff=lit_buff,
+        startup=56, active=4, recovery=40, no_hitbox=True, is_special=True, self_buff=lit_buff,
         **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=200, spacing_tolerance=30, light_weight=20,
                  medium_weight=15, heavy_weight=15, special_weight=30, attack_cooldown_min=80,
@@ -426,7 +419,7 @@ def bomb_king():
          "and a fuse he lights when he is hurt.",
          2, health_percent=900, damage_percent=100, speed_percent=60, size_percent=170, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False,
+         uses_skills=True, has_super_gauge=False,
          gear=gear, weapon=maul, specials=[lob, line, blast], ai=profile, phases=phases)
 
 

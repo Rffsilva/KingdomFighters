@@ -661,7 +661,7 @@ func _open_quartermaster(note := "") -> void:
 	desk.open_quartermaster(runner.restock_cost(), runner.needs_restock(me), note)
 
 
-## The Quartermaster fills Health, Mana and Stamina for gold (the outing's coins first, then the account's): the
+## The Quartermaster fills Health, Stamina and Specials for gold (the outing's coins first, then the account's): the
 ## window's Restock.
 func _quartermaster() -> void:
 	if not runner.needs_restock(me):

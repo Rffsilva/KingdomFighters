@@ -2,7 +2,7 @@ class_name PenOptions
 extends RefCounted
 ## The Kingdom courtyard's training pen settings (the courtyard menu's Training
 ## pen page): what the dummy is (how it fights, its race, unit type and level),
-## the character's infinite Stamina and Mana, the Super gauge, and whether the
+## the character's infinite Stamina and ready Specials, the Super gauge, and whether the
 ## attacks' hitboxes are drawn. The same limit tests as the Training Room, with
 ## the character's own build. Applied when the courtyard builds its sim.
 
@@ -33,7 +33,7 @@ var drops := TrainingRoom.DropMode.OFF
 ## Step the pen one frame at a time with the Step one frame control (Period on the keyboard).
 var frame_by_frame := false
 var infinite_stamina := false
-var infinite_mana := false
+var infinite_specials := false
 var super_mode := SuperMode.FULL
 var show_hitboxes := false
 
@@ -88,7 +88,7 @@ func make_dummy() -> FighterStats:
 func apply(sim: CombatSim) -> void:
 	var player := sim.fighters[0].stats
 	player.infinite_stamina = infinite_stamina
-	player.infinite_mana = infinite_mana
+	player.infinite_specials = infinite_specials
 	player.infinite_super = super_mode == SuperMode.INFINITE
 	for f in sim.fighters:
 		f.super_milli = 0 if super_mode == SuperMode.EMPTY else sim.super_max_milli(f)

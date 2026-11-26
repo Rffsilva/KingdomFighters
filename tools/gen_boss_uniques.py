@@ -23,7 +23,7 @@ UNIQUES = [
      "Rally: %d kills within %d seconds Rally you and allies within %d px for 15 seconds (faster to move and attack)."),
     ("hexmasters_focus", "Hexmaster's Focus", "goblin_hexmaster", "wizard", "data/weapons/catalyst/cracked_crystal.tres",
      "weapon", "hex_siphon", [500, 20, 10], [F, T, T],
-     "Hex Siphon: while an enemy within %d px carries a status, your Barrier recovers %d a second and your Specials cost %d%% less Mana."),
+     "Hex Siphon: while an enemy within %d px carries a status, your Barrier recovers %d a second and your Specials' cooldowns are %d%% shorter."),
     ("helm_of_bombardment", "Helm of Bombardment", "goblin_bomb_king", "ranger", "data/armor/poacher/poacher_helm.tres",
      "armor", "bombardment", [60, 3, 72], [T, F, F],
      "Bombardment: an enemy you defeat drops a bomb that bursts after a moment for %d%% of your Combo hit around it, hitting enemies only. A bomb's kill drops another, up to %d in a row."),
@@ -83,7 +83,7 @@ UNIQUES = [
      "Cinder Quills: a Combo or Unique hit has a %d%% chance to lodge a burning quill that sets the target alight."),
     ("priests_venom_vestment", "Wyrm-Priest's Venom Vestment", "dragonkin_ossuun", "scholar", "data/armor/runescribe/chest.tres",
      "armor", "venom_hex", [6], [T],
-     "Venom Hex: a Special that hits poisons the target and refills %d%% of your Mana."),
+     "Venom Hex: a Special that hits poisons the target and takes %d%% off your Specials' running cooldowns."),
     ("glacial_grasp", "Glacial Grasp", "dragonkin_vael", "cleric", "data/armor/hierophant/hierophant_gloves.tres",
      "armor", "rime", [25], [T],
      "Rime: your Combo hits slow the target; a hit on a slowed enemy deals %d%% more damage."),
@@ -224,7 +224,6 @@ blockstun = 6
 poise = 0
 hitstop = 4
 is_special = true
-mana_cost = 0
 projectile = ExtResource("2_r")
 hit_status = ExtResource("3_s")
 """)
@@ -262,7 +261,6 @@ blockstun = 6
 poise = 0
 hitstop = 4
 is_special = true
-mana_cost = 0
 projectile = ExtResource("2_r")
 hit_status = ExtResource("3_s")
 """)
@@ -359,7 +357,6 @@ blockstun = 12
 poise = 1
 hitstop = 8
 is_special = true
-mana_cost = 0
 projectile = ExtResource("2_r")
 """)
 

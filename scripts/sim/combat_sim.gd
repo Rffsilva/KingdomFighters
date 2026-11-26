@@ -45,7 +45,7 @@ var next_action_serial := 1
 ## Movesets held back for a unit type (see weapon_of): built from data alone,
 ## so not part of the saved state.
 var _restricted_cache := {}
-## What a fighter's stats work out to (full Health, Stamina, Mana, Barrier ×1000
+## What a fighter's stats work out to (full Health, Stamina, Barrier ×1000
 ## and the regen numerators), by the stats object itself (never by its id: a
 ## freed one's id can be given to another). Stats never change during a sim.
 var _derived_cache := {}
@@ -574,8 +574,8 @@ func buffer_frames_early(a: ActionData) -> int:
 ## `chain` is true when `a` comes from repeating the chain's button (see
 ## gatling_follow_up): only that cancels an attack into the next one.
 func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
-	if (f.stamina_milli < stamina_cost_milli(f, a) or f.mana_milli < mana_cost_milli(f, a)
-			or f.super_milli < super_cost_milli(a, f)):
+	if (f.stamina_milli < stamina_cost_milli(f, a) or f.super_milli < super_cost_milli(a, f)
+			or special_cooling(f, a)):
 		return false
 	if a.is_guard_counter and not in_guard_cancel(f):
 		return false
@@ -730,7 +730,7 @@ func is_gauge_cancel(f: FighterState, a: ActionData) -> bool:
 ## Attacks after the first in a chain cost more Stamina. Dexterity makes
 ## every Stamina cost cheaper, and a buff can make everything cheaper.
 func stamina_cost_milli(f: FighterState, a: ActionData) -> int:
-	# Specials cost Mana only (docs/design/combat-rework.md).
+	# Specials cost no Stamina (they have a cooldown instead, docs/design/roles-and-stats.md).
 	if a.is_special and not config.specials_cost_stamina:
 		return 0
 	# A Survivors run: attacks are free, only the dash and the block cost Stamina.
@@ -757,14 +757,54 @@ func is_combo_hit(f: FighterState, a: ActionData) -> bool:
 	return a in [w.light_attack, w.medium_attack, w.heavy_attack] and a != w.unique_action()
 
 
-func mana_cost_milli(f: FighterState, a: ActionData) -> int:
-	var cost := a.mana_cost * 1000
-	if a.is_special:
-		var cut := skill_attribute(f, a, AttributeData.Effect.DECREASE_MANA_COST)
-		if f.unique_mask & Uniques.bit(Uniques.HEX_SIPHON):
-			cut += Uniques.value(f.stats, Uniques.HEX_SIPHON, 2)
-		cost = cost * maxi(0, 100 - cut) / 100
-	return _apply_cost_buff(f, cost)
+## The slot (0, 1, ...) of Special `a` among `f`'s Specials, -1 when it is not one of them (a boss's queued
+## move, a replica's): those have no cooldown.
+func special_slot(f: FighterState, a: ActionData) -> int:
+	if a == null or not a.is_special:
+		return -1
+	return f.specials().find(a)
+
+
+## Whether Special `a` is cooling down: its slot's counter is still running.
+func special_cooling(f: FighterState, a: ActionData) -> bool:
+	if a.cooldown_ticks <= 0 or not a.is_special:
+		return false
+	var slot := special_slot(f, a)
+	return slot >= 0 and slot < f.special_cd.size() and f.special_cd[slot] > 0
+
+
+## Ticks left on the cooldown of Special `a` (0: ready).
+func special_cooldown_left(f: FighterState, a: ActionData) -> int:
+	var slot := special_slot(f, a)
+	return f.special_cd[slot] if slot >= 0 and slot < f.special_cd.size() else 0
+
+
+## The cooldown `a` sets when it starts, in ticks: its own, cut by Intelligence (StatRules.cooldown_cut_tenths),
+## by Focus gems and recall armor (percent), and by the Hex Siphon unique; scaled by the race's recharge percent and a Survivor run's recovery boon.
+func cooldown_ticks_of(f: FighterState, a: ActionData) -> int:
+	var ticks := a.cooldown_ticks
+	if ticks <= 0 or not a.is_special:
+		return 0
+	ticks = ticks * (1000 - rules.cooldown_cut_tenths(f.stats)) / 1000
+	var cut := skill_attribute(f, a, AttributeData.Effect.DECREASE_SPECIAL_COOLDOWN)
+	cut += f.stats.armor_attribute(AttributeData.Effect.DECREASE_COOLDOWN_BODY)
+	if f.unique_mask & Uniques.bit(Uniques.HEX_SIPHON):
+		cut += Uniques.value(f.stats, Uniques.HEX_SIPHON, 2)
+	ticks = ticks * maxi(0, 100 - cut) / 100
+	return ticks * 100 * 100 / maxi(1, f.stats.recharge_percent() * f.stats.run_recovery_percent)
+
+
+## Takes `ticks` off every running Special cooldown of `f`.
+func shave_cooldowns(f: FighterState, ticks: int) -> void:
+	for k in f.special_cd.size():
+		if f.special_cd[k] > 0:
+			f.special_cd[k] = maxi(0, f.special_cd[k] - ticks)
+
+
+## Sets every Special of `f` ready.
+func reset_cooldowns(f: FighterState) -> void:
+	for k in f.special_cd.size():
+		f.special_cd[k] = 0
 
 
 ## The Super gauge a Super costs; with `f`, after its Decrease gems.
@@ -812,12 +852,12 @@ func _apply_cost_buff(f: FighterState, cost: int) -> int:
 
 func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	var stamina := stamina_cost_milli(f, a)
-	var mana := mana_cost_milli(f, a)
+	var cooldown := cooldown_ticks_of(f, a)
 	if a.is_special:
-		# Echo gems: a chance for a Special to cost no Mana.
+		# Echo gems: a chance for a Special to start no cooldown.
 		var echo := skill_attribute(f, a, AttributeData.Effect.CHANCE_FREE_CAST)
-		if echo > 0 and mana > 0 and roll_percent() < echo:
-			mana = 0
+		if echo > 0 and cooldown > 0 and roll_percent() < echo:
+			cooldown = 0
 		# Warding Cast gems: casting a Special adds Barrier.
 		var ward := skill_attribute(f, a, AttributeData.Effect.ADD_BARRIER_ON_CAST)
 		if ward > 0 and f.max_barrier() > 0:
@@ -843,7 +883,8 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	if (a.super_cost > 0 and f.status == FighterState.Status.ACTION
 			and f.phase() == FighterState.Phase.STARTUP):
 		f.stamina_milli += f.paid_stamina_milli
-		f.mana_milli += f.paid_mana_milli
+		if f.paid_cd_slot >= 0 and f.paid_cd_slot < f.special_cd.size():
+			f.special_cd[f.paid_cd_slot] = 0
 	if dir != Facing.NONE:
 		f.facing = dir
 	_auto_face(f, a, dir)
@@ -856,10 +897,14 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 		f.moved_on_tick = a.startup - 1
 		events.append({"type": "dash_attack", "attacker": fighters.find(f)})
 	f.stamina_milli -= stamina
-	f.mana_milli -= mana
 	f.super_milli -= super_cost_milli(a, f)
 	f.paid_stamina_milli = stamina
-	f.paid_mana_milli = mana
+	var slot := special_slot(f, a)
+	if slot >= 0 and cooldown > 0:
+		while f.special_cd.size() <= slot:
+			f.special_cd.append(0)
+		f.special_cd[slot] = cooldown
+		f.paid_cd_slot = slot
 	if config.free_attack_stamina and a == weapon_of(f).unique and AutoCombat.applies(f):
 		f.auto_unique_ticks = a.stamina_cost * config.auto_unique_frames_per_stamina
 
@@ -925,7 +970,7 @@ func _enter_action(f: FighterState, a: ActionData) -> void:
 	f.action_serial = next_action_serial
 	next_action_serial += 1
 	f.paid_stamina_milli = 0
-	f.paid_mana_milli = 0
+	f.paid_cd_slot = -1
 
 
 ## Moves the fighter along its facing during the action's movement frames.
@@ -1377,16 +1422,11 @@ func _resolve_hits() -> void:
 		var steal := f.stats.worn_attribute(AttributeData.Effect.LIFESTEAL) if f.stats.has_weapon_attributes() else 0
 		if steal > 0 and f.status != FighterState.Status.KO:
 			heal(f, damage_milli * steal / 100)
-		# Soul Tap gems: a Skill that hits adds Mana.
-		var tap := skill_attribute(f, a, AttributeData.Effect.ADD_MANA_ON_SKILL_HIT)
-		if tap > 0 and f.status != FighterState.Status.KO:
-			f.mana_milli = mini(f.max_mana() * 1000, f.mana_milli + tap * 1000)
-		# Weapon attack damage restores Mana; Special damage doesn't. Both fill
+		# A Combo or Unique hit brings the Specials back sooner; Special damage doesn't. Both fill
 		# the Super gauge, of the attacker and (less) of the target; Supers fill
 		# nobody's.
 		if not a.is_special and not a.is_gauge_move:
-			f.mana_milli = mini(f.max_mana() * 1000,
-				f.mana_milli + damage_milli * config.mana_gain_percent / 100)
+			shave_cooldowns(f, config.cooldown_shave_ticks_per_hit)
 		if not a.is_gauge_move:
 			_gain_super(f, damage_milli, config.super_gain_milli_per_damage)
 			_gain_super(t, damage_milli, config.super_taken_milli_per_damage)
@@ -1680,7 +1720,7 @@ const DRAGONKIN_UNIQUES := (1 << 19) | (1 << 20) | (1 << 21) | (1 << 22)
 
 ## The four Cinder Spine uniques, after a hit of the wearer `f` on `t` with `a` (docs/design/boss-uniques.md).
 ## Storm Arc: every Nth Combo hit arcs to the nearest others. Cinder Quills: a Combo or Unique hit may lodge a burning quill.
-## Venom Hex: a Special that hits poisons and refills Mana. Rime: Combo hits slow; a hit on a slowed enemy bites harder.
+## Venom Hex: a Special that hits poisons and takes a share off the Specials' running cooldowns. Rime: Combo hits slow; a hit on a slowed enemy bites harder.
 func _dragonkin_uniques(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:
 	var w := weapon_of(f)
 	var combo := not a.is_special and a != w.unique
@@ -1706,7 +1746,8 @@ func _dragonkin_uniques(f: FighterState, index: int, t: FighterState, a: ActionD
 		apply_status(t, BURNING)
 	if f.unique_mask & Uniques.bit(Uniques.VENOM_HEX) and a.is_special:
 		apply_status(t, POISONED)
-		f.mana_milli = mini(f.max_mana() * 1000, f.mana_milli + f.max_mana() * 10 * Uniques.value(f.stats, Uniques.VENOM_HEX, 0))
+		for k in f.special_cd.size():
+			f.special_cd[k] -= f.special_cd[k] * Uniques.value(f.stats, Uniques.VENOM_HEX, 0) / 100
 	if f.unique_mask & Uniques.bit(Uniques.RIME) and not a.is_special:
 		if t.status_effect != null and t.status_effect.id == &"slowed" and t.status_ticks > 0:
 			_take_damage(t, after_defense_milli(hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.RIME, 0) / 100, t))
@@ -2456,7 +2497,7 @@ func _drop_loot(t: FighterState) -> void:
 		potions += 1
 	for k in potions:
 		var kind := PickupState.Kind.HEALTH_POTION if roll_percent() < loot.health_potion_percent \
-			else PickupState.Kind.MANA_POTION
+			else PickupState.Kind.RECALL_POTION
 		_add_pickup(kind, t.pos, 0, loot.potion_scatter_px, loot.potion_ready_ticks, loot.potion_life_ticks)
 		events.append({"type": "drop", "kind": &"potion", "pos": t.pos})
 	if t.stats.drop_coins > 0:
@@ -2557,12 +2598,10 @@ func _taken(p: PickupState, radius: int) -> bool:
 				if healed > 0:
 					events.append({"type": "pickup", "kind": &"health", "target": i, "amount": healed / 1000})
 					return true
-			PickupState.Kind.MANA_POTION:
-				var room := f.max_mana() * 1000 - f.mana_milli
-				var gained := clampi(f.max_mana() * 1000 * config.loot.mana_restore_percent / 100, 0, maxi(room, 0))
-				if gained > 0:
-					f.mana_milli += gained
-					events.append({"type": "pickup", "kind": &"mana", "target": i, "amount": gained / 1000})
+			PickupState.Kind.RECALL_POTION:
+				if f.special_cd.any(func(c): return c > 0):
+					reset_cooldowns(f)
+					events.append({"type": "pickup", "kind": &"recall", "target": i, "amount": 0})
 					return true
 	return false
 
@@ -2737,11 +2776,9 @@ func _refund_parry(t: FighterState, attacker: FighterState, melee: bool, perfect
 	t.stamina_milli = mini(t.max_stamina() * 1000, t.stamina_milli + back)
 
 
-## A parry fills Mana and the Super gauge as if it had dealt part of the
-## parried hit's damage.
+## A parry fills the Super gauge as if it had dealt part of the parried hit's damage.
 func _fill_from_parry(t: FighterState, damage_milli: int, perfect: bool) -> void:
 	var dealt := damage_milli * (config.perfect_parry_gauge_percent if perfect else config.parry_gauge_percent) / 100
-	t.mana_milli = mini(t.max_mana() * 1000, t.mana_milli + dealt * config.mana_gain_percent / 100)
 	_gain_super(t, dealt, config.super_gain_milli_per_damage)
 
 
@@ -3396,8 +3433,6 @@ func apply_buff(f: FighterState, b: BuffData) -> void:
 	f.buff_ticks = b.duration + f.stats.armor_attribute(AttributeData.Effect.ADD_BUFF_SECONDS) * TICKS_PER_SECOND
 	if b.refill_stamina_percent > 0:
 		f.stamina_milli = mini(f.stamina_milli + f.max_stamina() * b.refill_stamina_percent * 10, f.max_stamina() * 1000)
-	if b.refill_mana_percent > 0:
-		f.mana_milli = mini(f.mana_milli + f.max_mana() * b.refill_mana_percent * 10, f.max_mana() * 1000)
 
 
 ## Damage (×1000) an attack deals to `t` after its armor's defense.
@@ -3520,21 +3555,20 @@ func _is_resting(f: FighterState) -> bool:
 			or f.barrier_delay_ticks != 0 or f.momentum_ticks != 0 or f.riposte_ticks != 0 or f.mark_ticks != 0 or f.hex_ticks != 0 or f.riposte_bonus_ticks != 0 or f.perfect_streak_ticks != 0 or f.parried_immune_ticks != 0 or f.poise_milli != 0 or f.poise_delay_ticks != 0 or f.stats.infinite_super):
 		return false
 	var d := _derived(f)
-	return (f.health_milli >= d[0] and f.stamina_milli == d[1] and f.mana_milli == d[2]
-			and f.barrier_milli >= d[3])
+	return (f.health_milli >= d[0] and f.stamina_milli == d[1]
+			and f.barrier_milli >= d[2] and not f.special_cd.any(func(c): return c > 0))
 
 
-## [full Health, Stamina, Mana, Barrier (×1000), Health, Stamina and Mana
+## [full Health, Stamina, Barrier (×1000), Health and Stamina
 ## regen per second (×1000)] of `f`'s stats.
 func _derived(f: FighterState) -> Array:
 	var stats := f.stats
 	if not cache_stats or not _derived_cache.has(stats):
-		var made := [f.max_health() * 1000, f.max_stamina() * 1000, f.max_mana() * 1000,
+		var made := [f.max_health() * 1000, f.max_stamina() * 1000,
 			f.max_barrier() * 1000,
 			stats.health_regen_milli(rules) + f.max_health() * 10 * stats.race_regen_percent()
 				+ stats.armor_attribute(AttributeData.Effect.ADD_HEALTH_REGEN),
-			rules.stamina_regen_milli_per_second(stats) + stats.armor_attribute(AttributeData.Effect.ADD_STAMINA_REGEN),
-			(rules.mana_regen_milli_per_second(stats) + stats.armor_attribute(AttributeData.Effect.ADD_MANA_REGEN)) * stats.run_recovery_percent / 100]
+			rules.stamina_regen_milli_per_second(stats) + stats.armor_attribute(AttributeData.Effect.ADD_STAMINA_REGEN)]
 		if not cache_stats:
 			return made
 		_derived_cache[stats] = made
@@ -3626,14 +3660,16 @@ func _advance_timers(f: FighterState, index: int) -> void:
 
 	var d := _derived(f)
 	if regen_stamina:
-		f.stamina_milli = mini(d[1], f.stamina_milli + d[5] / TICKS_PER_SECOND)
-	heal(f, d[4] / TICKS_PER_SECOND)
-	f.mana_milli = mini(d[2], f.mana_milli + d[6] / TICKS_PER_SECOND)
-	_regen_barrier(f, d[3])
+		f.stamina_milli = mini(d[1], f.stamina_milli + d[4] / TICKS_PER_SECOND)
+	heal(f, d[3] / TICKS_PER_SECOND)
+	for k in f.special_cd.size():
+		if f.special_cd[k] > 0:
+			f.special_cd[k] -= 1
+	_regen_barrier(f, d[2])
 	if f.stats.infinite_stamina:
 		f.stamina_milli = f.max_stamina() * 1000
-	if f.stats.infinite_mana:
-		f.mana_milli = f.max_mana() * 1000
+	if f.stats.infinite_specials:
+		reset_cooldowns(f)
 	if f.stats.infinite_super:
 		f.super_milli = super_max_milli(f)
 

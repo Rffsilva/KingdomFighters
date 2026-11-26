@@ -22,6 +22,6 @@ area_radius = 120
 push_distance = 150
 push_frames = 16
 is_special = true
-mana_cost = 40
+cooldown_ticks = 1200
 hyperarmor_percent = 60
 requires_strength = 61
