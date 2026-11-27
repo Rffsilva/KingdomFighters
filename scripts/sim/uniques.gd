@@ -62,9 +62,8 @@ static func worn(stats: FighterStats) -> Array:
 	var pieces: Array = []
 	for a in stats.active_armor():
 		pieces.append(a)
-	for w in [stats.main_hand(), stats.off_hand]:
-		if w:
-			pieces.append(w)
+	if stats.main_hand():
+		pieces.append(stats.main_hand())
 	for p in pieces:
 		if p.unique_id != &"":
 			var u := TABLE.of_id(p.unique_id)

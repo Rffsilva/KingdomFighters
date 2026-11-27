@@ -20,7 +20,7 @@ const SEED := 1
 const BUTTONS := {
 	"normal": "normal", "light": "normal", "medium": "normal", "unique": "unique", "heavy": "unique",
 	"parry": "unique", "block": "unique", "dodge": "dodge", "dash": "dodge",
-	"sp1": "special_1", "sp2": "special_2", "super": "super_move",
+	"sp1": "special_1", "sp2": "special_2", "sp3": "special_3", "super": "super_move",
 }
 
 var lesson: LessonData
@@ -286,7 +286,7 @@ func roles_of(a: ActionData) -> Array:
 
 func _build_roles(p: FighterState) -> void:
 	var s := p.stats
-	for w in [s.weapon, s.off_hand, CONFIG.default_weapon]:
+	for w in [s.weapon, CONFIG.default_weapon]:
 		if w == null:
 			continue
 		for pair in [[w.light_attack, &"light"], [w.medium_attack, &"medium"],
@@ -297,7 +297,7 @@ func _build_roles(p: FighterState) -> void:
 		if w.defense:
 			_add_role(w.defense, [&"block"])
 	_add_role(s.dodge, [&"dodge"])
-	var slots := [&"special_1", &"special_2"]
+	var slots := [&"special_1", &"special_2", &"special_3"]
 	for list in [s.specials]:
 		for k in mini(list.size(), FighterStats.SPECIAL_SLOTS):
 			_add_role(list[k], [&"special", slots[k]])

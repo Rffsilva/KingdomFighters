@@ -13,7 +13,6 @@ const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
 const MAUL: WeaponData = preload("res://data/weapons/greatmaul/greatmaul.tres")
-const SHIELD: WeaponData = preload("res://data/weapons/round_shield/round_shield.tres")
 const BOW: WeaponData = preload("res://data/weapons/hunting_bow/hunting_bow.tres")
 const FIREBALL: ActionData = preload("res://data/specials/fireball.tres")
 const HELM: ArmorData = preload("res://data/armor/leather/helm.tres")
@@ -79,7 +78,6 @@ func _gemmed(item: Resource, ids_sizes: Array) -> Resource:
 func _sim(main: WeaponData, off: WeaponData = null, armor: Array = []) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = main
-	player.off_hand = off
 	for piece in armor:
 		player.set("helm" if piece.slot == ArmorData.Slot.HELM else "chest", piece)
 	var dummy: FighterStats = DUMMY.duplicate()
@@ -172,13 +170,12 @@ func _test_attack_gem_costs_and_speed() -> void:
 
 
 func _test_skill_gems() -> void:
-	# The Skill gems of both hands of the set add up.
-	var hammer: WeaponData = _gemmed(HAMMER, [[&"focus", 1], [&"reserve", 1]])
-	var shield: WeaponData = _gemmed(SHIELD, [[&"focus", 0], [&"lingering", 2]])
-	var plain := _sim(HAMMER, SHIELD)
-	var sim := _sim(hammer, shield)
+	# The Skill gems of the weapon add up.
+	var hammer: WeaponData = _gemmed(HAMMER, [[&"focus", 1], [&"focus", 0], [&"reserve", 1], [&"lingering", 2]])
+	var plain := _sim(HAMMER)
+	var sim := _sim(hammer)
 	var f := sim.fighters[0]
-	_check(f.stats.worn_attribute(E.DECREASE_SPECIAL_COOLDOWN) == 15, "Focus adds up over both hands (10 + 5)")
+	_check(f.stats.worn_attribute(E.DECREASE_SPECIAL_COOLDOWN) == 15, "Focus adds up (10 + 5)")
 	var base := plain.cooldown_ticks_of(plain.fighters[0], FIREBALL)
 	_check(sim.cooldown_ticks_of(f, FIREBALL) == base * 85 / 100, "Focus cuts a Special's cooldown by 15%")
 	var super_skill: ActionData = PLAYER.supers[0]

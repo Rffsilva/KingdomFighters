@@ -30,7 +30,7 @@ func _initialize() -> void:
 	c.level = 12
 	c.xp = 1500
 	var pr = load("res://data/presets/barbarian_war_hammer.tres")
-	c.weapons.assign([pr.weapon, pr.off_hand])
+	c.weapons.assign([pr.weapon])
 	c.armor.assign([pr.helm, pr.gloves, pr.chest, pr.pants])
 	c.weapons_chosen = true
 	c.armor_chosen = true

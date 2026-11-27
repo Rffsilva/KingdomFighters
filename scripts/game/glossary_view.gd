@@ -81,7 +81,7 @@ const TERM_ICONS := {
 	"Base damage": ["res://art/icons/cards/axis_damage.png", &""],
 	"School": ["res://art/icons/cards/mark_up.png", &""],
 	"Spell power": ["res://art/icons/skills/magic.png", &"mana"],
-	"Off hands": ["res://art/icons/weapons/war_hammer.png", &""],
+	"Shield weapons": ["res://art/icons/weapons/war_hammer.png", &""],
 	"Weapon readout": ["res://art/icons/cards/axis_range.png", &""],
 	"Attacks": ["res://art/icons/skills/slash.png", &"grace"],
 	"Spells": ["res://art/icons/skills/magic.png", &"mana"],

@@ -122,12 +122,8 @@ static func _wear(f: RaceFighterData, s: FighterStats) -> void:
 	var gear_level := gear_level_at(s.level)
 	var size := attribute_size_at(s.level)
 	var main := _weapon(entry, f.main_family, tier)
-	var off := _weapon(entry, f.off_family, tier) if f.off_family != &"" else null
 	if main:
 		s.weapon = WeaponPicks.baked(GearInstance.make(main, rarity, _gems(f.weapon_attributes, rarity, size), gear_level), f.ender_pick, f.unique_pick)
-	if main and main.two_handed:
-		off = null
-	s.off_hand = GearInstance.make(off, 0, [], gear_level) if off else null
 	var pieces: Array = []
 	for slot in 4:
 		var piece := _armor(entry, tier, slot)

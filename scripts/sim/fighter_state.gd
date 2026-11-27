@@ -109,7 +109,7 @@ var guard_cancel_ticks := 0
 var defense_held := false
 ## Cast on release: ticks each Skill button (LB, RB, RT) has been held, 0 when up; bits of the buttons whose
 ## hold another action cancelled (their release casts nothing); the last direction held while aiming.
-var cast_hold: Array[int] = [0, 0, 0]
+var cast_hold: Array[int] = [0, 0, 0, 0]
 var cast_cancelled := 0
 var cast_aim := -1
 ## The ally a single-target heal in this action lands on (a fighter index), -1 for the caster.
@@ -277,14 +277,6 @@ var rally_ticks := 0
 var buffered: ActionData
 var buffer_ticks := 0
 
-## The weapon set in hand: 0 or 1 (see FighterStats.main_hand).
-
-## The moveset built for a main-hand weapon plus an off-hand one (see
-## CombatSim.weapon_of), cached with the two weapons it was built from.
-var moveset: WeaponData
-var moveset_main: WeaponData
-var moveset_off: WeaponData
-
 ## AI memory (only used when stats.ai is set). Kept here so a snapshot
 ## holds the whole state of the sim.
 var ai_mode := 0
@@ -404,13 +396,9 @@ func in_invulnerable_frames() -> bool:
 	return k >= 0 and k < action.invulnerable_frames
 
 
-## The main-hand and off-hand weapons.
+## The weapon in hand.
 func main_hand() -> WeaponData:
 	return stats.weapon
-
-
-func off_hand() -> WeaponData:
-	return stats.off_hand
 
 
 ## The Specials and the Super.

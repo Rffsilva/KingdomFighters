@@ -79,7 +79,6 @@
 			"pants": "res://data/npc_gear/npc_keeper_hose.tres"
 		},
 		"weapon": "res://data/npc_gear/tools/keeper_pike.tres",
-		"off_hand": "res://data/weapons/round_shield/round_shield.tres",
 		"size": 98,
 		"act": "light",
 		"width": 118
@@ -394,7 +393,6 @@
 			"pants": "res://data/npc_gear/npc_teller_trousers.tres"
 		},
 		"weapon": "",
-		"off_hand": "",
 		"size": 48,
 		"act": "",
 		"width": 88

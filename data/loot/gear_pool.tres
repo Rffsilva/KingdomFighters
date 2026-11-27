@@ -12,10 +12,6 @@
 [ext_resource type="Resource" path="res://data/weapons/greatmaul/greatmaul.tres" id="p_greatmaul"]
 [ext_resource type="Resource" path="res://data/weapons/greatmaul/clawband_maul.tres" id="p_clawband_maul"]
 [ext_resource type="Resource" path="res://data/weapons/greatmaul/jotun_rune_maul.tres" id="p_jotun_rune_maul"]
-[ext_resource type="Resource" path="res://data/weapons/round_shield/hide_shield.tres" id="p_hide_shield"]
-[ext_resource type="Resource" path="res://data/weapons/round_shield/round_shield.tres" id="p_round_shield"]
-[ext_resource type="Resource" path="res://data/weapons/round_shield/bloodbear_shield.tres" id="p_bloodbear_shield"]
-[ext_resource type="Resource" path="res://data/weapons/round_shield/jotun_bulwark.tres" id="p_jotun_bulwark"]
 [ext_resource type="Resource" path="res://data/armor/tribesman/tribesman_hood.tres" id="p_tribesman_hood"]
 [ext_resource type="Resource" path="res://data/armor/tribesman/tribesman_wraps.tres" id="p_tribesman_wraps"]
 [ext_resource type="Resource" path="res://data/armor/tribesman/tribesman_vest.tres" id="p_tribesman_vest"]
@@ -36,10 +32,6 @@
 [ext_resource type="Resource" path="res://data/weapons/wand/wand.tres" id="p_wand"]
 [ext_resource type="Resource" path="res://data/weapons/wand/archmage_wand.tres" id="p_archmage_wand"]
 [ext_resource type="Resource" path="res://data/weapons/wand/starweaver_wand.tres" id="p_starweaver_wand"]
-[ext_resource type="Resource" path="res://data/weapons/catalyst/cracked_crystal.tres" id="p_cracked_crystal"]
-[ext_resource type="Resource" path="res://data/weapons/catalyst/catalyst.tres" id="p_catalyst"]
-[ext_resource type="Resource" path="res://data/weapons/catalyst/caged_crystal.tres" id="p_caged_crystal"]
-[ext_resource type="Resource" path="res://data/weapons/catalyst/starheart_catalyst.tres" id="p_starheart_catalyst"]
 [ext_resource type="Resource" path="res://data/weapons/staff/birch_staff.tres" id="p_birch_staff"]
 [ext_resource type="Resource" path="res://data/weapons/staff/staff.tres" id="p_staff"]
 [ext_resource type="Resource" path="res://data/weapons/staff/archmage_staff.tres" id="p_archmage_staff"]
@@ -64,10 +56,6 @@
 [ext_resource type="Resource" path="res://data/weapons/penitent_lash/penitent_lash.tres" id="p_penitent_lash"]
 [ext_resource type="Resource" path="res://data/weapons/penitent_lash/hierophant_scourge.tres" id="p_hierophant_scourge"]
 [ext_resource type="Resource" path="res://data/weapons/penitent_lash/pontiff_sunlash.tres" id="p_pontiff_sunlash"]
-[ext_resource type="Resource" path="res://data/weapons/sunward_seal/wooden_ankh.tres" id="p_wooden_ankh"]
-[ext_resource type="Resource" path="res://data/weapons/sunward_seal/sunward_seal.tres" id="p_sunward_seal"]
-[ext_resource type="Resource" path="res://data/weapons/sunward_seal/hierophant_seal.tres" id="p_hierophant_seal"]
-[ext_resource type="Resource" path="res://data/weapons/sunward_seal/blazing_ankh.tres" id="p_blazing_ankh"]
 [ext_resource type="Resource" path="res://data/weapons/last_rite_sceptre/acolyte_staff.tres" id="p_acolyte_staff"]
 [ext_resource type="Resource" path="res://data/weapons/last_rite_sceptre/last_rite_sceptre.tres" id="p_last_rite_sceptre"]
 [ext_resource type="Resource" path="res://data/weapons/last_rite_sceptre/solar_disc_sceptre.tres" id="p_solar_disc_sceptre"]
@@ -92,10 +80,6 @@
 [ext_resource type="Resource" path="res://data/weapons/kestrel_knives/kestrel_knives.tres" id="p_kestrel_knives"]
 [ext_resource type="Resource" path="res://data/weapons/kestrel_knives/falconer_knives.tres" id="p_falconer_knives"]
 [ext_resource type="Resource" path="res://data/weapons/kestrel_knives/stormfeather_knives.tres" id="p_stormfeather_knives"]
-[ext_resource type="Resource" path="res://data/weapons/wasp_buckler/poacher_buckler.tres" id="p_poacher_buckler"]
-[ext_resource type="Resource" path="res://data/weapons/wasp_buckler/wasp_buckler.tres" id="p_wasp_buckler"]
-[ext_resource type="Resource" path="res://data/weapons/wasp_buckler/falconer_buckler.tres" id="p_falconer_buckler"]
-[ext_resource type="Resource" path="res://data/weapons/wasp_buckler/stormfeather_buckler.tres" id="p_stormfeather_buckler"]
 [ext_resource type="Resource" path="res://data/weapons/galewing_recurve/poacher_shortbow.tres" id="p_poacher_shortbow"]
 [ext_resource type="Resource" path="res://data/weapons/galewing_recurve/galewing_recurve.tres" id="p_galewing_recurve"]
 [ext_resource type="Resource" path="res://data/weapons/galewing_recurve/bone_recurve.tres" id="p_bone_recurve"]
@@ -264,25 +248,25 @@
 [sub_resource type="Resource" id="Resource_barbarian"]
 script = ExtResource("2_entry")
 archetype = &"barbarian"
-weapons = Array[ExtResource("3_weapon")]([ExtResource("p_stonehead_hammer"), ExtResource("p_war_hammer"), ExtResource("p_clawband_hammer"), ExtResource("p_jotun_rune_hammer"), ExtResource("p_stonehead_maul"), ExtResource("p_greatmaul"), ExtResource("p_clawband_maul"), ExtResource("p_jotun_rune_maul"), ExtResource("p_hide_shield"), ExtResource("p_round_shield"), ExtResource("p_bloodbear_shield"), ExtResource("p_jotun_bulwark")])
+weapons = Array[ExtResource("3_weapon")]([ExtResource("p_stonehead_hammer"), ExtResource("p_war_hammer"), ExtResource("p_clawband_hammer"), ExtResource("p_jotun_rune_hammer"), ExtResource("p_stonehead_maul"), ExtResource("p_greatmaul"), ExtResource("p_clawband_maul"), ExtResource("p_jotun_rune_maul")])
 armor = Array[ExtResource("4_armor")]([ExtResource("p_tribesman_hood"), ExtResource("p_tribesman_wraps"), ExtResource("p_tribesman_vest"), ExtResource("p_tribesman_leggings"), ExtResource("p_horned_helm"), ExtResource("p_iron_bracers"), ExtResource("p_fur_mantle"), ExtResource("p_iron_greaves"), ExtResource("p_bloodbear_hood"), ExtResource("p_bloodbear_claws"), ExtResource("p_bloodbear_pelt"), ExtResource("p_bloodbear_greaves"), ExtResource("p_jotun_skull_crown"), ExtResource("p_jotun_gauntlets"), ExtResource("p_jotun_bone_plate"), ExtResource("p_jotun_greaves")])
 
 [sub_resource type="Resource" id="Resource_wizard"]
 script = ExtResource("2_entry")
 archetype = &"wizard"
-weapons = Array[ExtResource("3_weapon")]([ExtResource("p_birch_wand"), ExtResource("p_wand"), ExtResource("p_archmage_wand"), ExtResource("p_starweaver_wand"), ExtResource("p_cracked_crystal"), ExtResource("p_catalyst"), ExtResource("p_caged_crystal"), ExtResource("p_starheart_catalyst"), ExtResource("p_birch_staff"), ExtResource("p_staff"), ExtResource("p_archmage_staff"), ExtResource("p_sunspire_staff")])
+weapons = Array[ExtResource("3_weapon")]([ExtResource("p_birch_wand"), ExtResource("p_wand"), ExtResource("p_archmage_wand"), ExtResource("p_starweaver_wand"), ExtResource("p_birch_staff"), ExtResource("p_staff"), ExtResource("p_archmage_staff"), ExtResource("p_sunspire_staff")])
 armor = Array[ExtResource("4_armor")]([ExtResource("p_apprentice_helm"), ExtResource("p_apprentice_gloves"), ExtResource("p_apprentice_chest"), ExtResource("p_apprentice_pants"), ExtResource("p_wizard_hat"), ExtResource("p_spellweave_gloves"), ExtResource("p_arcane_robe"), ExtResource("p_arcane_leggings"), ExtResource("p_archmage_helm"), ExtResource("p_archmage_gloves"), ExtResource("p_archmage_chest"), ExtResource("p_archmage_pants"), ExtResource("p_starweaver_helm"), ExtResource("p_starweaver_gloves"), ExtResource("p_starweaver_chest"), ExtResource("p_starweaver_pants")])
 
 [sub_resource type="Resource" id="Resource_cleric"]
 script = ExtResource("2_entry")
 archetype = &"cleric"
-weapons = Array[ExtResource("3_weapon")]([ExtResource("p_rope_scourge"), ExtResource("p_penitent_lash"), ExtResource("p_hierophant_scourge"), ExtResource("p_pontiff_sunlash"), ExtResource("p_wooden_ankh"), ExtResource("p_sunward_seal"), ExtResource("p_hierophant_seal"), ExtResource("p_blazing_ankh"), ExtResource("p_acolyte_staff"), ExtResource("p_last_rite_sceptre"), ExtResource("p_solar_disc_sceptre"), ExtResource("p_sun_pontiff_sceptre")])
+weapons = Array[ExtResource("3_weapon")]([ExtResource("p_rope_scourge"), ExtResource("p_penitent_lash"), ExtResource("p_hierophant_scourge"), ExtResource("p_pontiff_sunlash"), ExtResource("p_acolyte_staff"), ExtResource("p_last_rite_sceptre"), ExtResource("p_solar_disc_sceptre"), ExtResource("p_sun_pontiff_sceptre")])
 armor = Array[ExtResource("4_armor")]([ExtResource("p_acolyte_helm"), ExtResource("p_acolyte_gloves"), ExtResource("p_acolyte_chest"), ExtResource("p_acolyte_pants"), ExtResource("p_dawn_mitre"), ExtResource("p_votive_gloves"), ExtResource("p_dawn_chasuble"), ExtResource("p_hallowed_cassock"), ExtResource("p_hierophant_helm"), ExtResource("p_hierophant_gloves"), ExtResource("p_hierophant_chest"), ExtResource("p_hierophant_pants"), ExtResource("p_sun_pontiff_helm"), ExtResource("p_sun_pontiff_gloves"), ExtResource("p_sun_pontiff_chest"), ExtResource("p_sun_pontiff_pants")])
 
 [sub_resource type="Resource" id="Resource_ranger"]
 script = ExtResource("2_entry")
 archetype = &"ranger"
-weapons = Array[ExtResource("3_weapon")]([ExtResource("p_poacher_knives"), ExtResource("p_kestrel_knives"), ExtResource("p_falconer_knives"), ExtResource("p_stormfeather_knives"), ExtResource("p_poacher_buckler"), ExtResource("p_wasp_buckler"), ExtResource("p_falconer_buckler"), ExtResource("p_stormfeather_buckler"), ExtResource("p_poacher_shortbow"), ExtResource("p_galewing_recurve"), ExtResource("p_bone_recurve"), ExtResource("p_stormfeather_longbow")])
+weapons = Array[ExtResource("3_weapon")]([ExtResource("p_poacher_knives"), ExtResource("p_kestrel_knives"), ExtResource("p_falconer_knives"), ExtResource("p_stormfeather_knives"), ExtResource("p_poacher_shortbow"), ExtResource("p_galewing_recurve"), ExtResource("p_bone_recurve"), ExtResource("p_stormfeather_longbow")])
 armor = Array[ExtResource("4_armor")]([ExtResource("p_poacher_helm"), ExtResource("p_poacher_gloves"), ExtResource("p_poacher_chest"), ExtResource("p_poacher_pants"), ExtResource("p_duelist_plumed_hat"), ExtResource("p_duelist_fencing_gloves"), ExtResource("p_duelist_doublet"), ExtResource("p_duelist_breeches"), ExtResource("p_falconer_helm"), ExtResource("p_falconer_gloves"), ExtResource("p_falconer_chest"), ExtResource("p_falconer_pants"), ExtResource("p_stormfeather_helm"), ExtResource("p_stormfeather_gloves"), ExtResource("p_stormfeather_chest"), ExtResource("p_stormfeather_pants")])
 
 [sub_resource type="Resource" id="Resource_crusader"]

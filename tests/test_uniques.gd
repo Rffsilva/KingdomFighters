@@ -45,7 +45,7 @@ func _check(ok: bool, message: String) -> void:
 func _families() -> Array[WeaponData]:
 	var out: Array[WeaponData] = []
 	for w in CATALOG.weapons:
-		if w.tier == 2 and not w.is_off_hand() and w.unique != null and not w.soldier_unit:
+		if w.tier == 2 and w.unique != null and not w.soldier_unit:
 			out.append(w)
 	return out
 
@@ -64,7 +64,7 @@ func test_every_family_has_its_own_unique() -> void:
 
 func test_tiers_share_the_families_unique() -> void:
 	for w in CATALOG.weapons:
-		if w.is_off_hand() or w.soldier_unit or w.tier == 2 or w.id == &"fists":
+		if w.soldier_unit or w.tier == 2 or w.id == &"fists":
 			continue
 		if w.family_id() == w.id:
 			continue
@@ -85,10 +85,14 @@ func test_uniques_are_free_attacks() -> void:
 		_check(u.gatling_slot != ActionData.GatlingSlot.NONE, "%s cancels on hit like a Combo" % u.display_name)
 
 
-func _sim_with(w: WeaponData, gap: int) -> CombatSim:
+## A shield weapon's Y is the Block (trinity step 4b), so the Unique itself is tested on a copy without the shield.
+func _sim_with(w: WeaponData, gap: int, keep_shield := false) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = w
-	player.off_hand = null
+	if w.shield and not keep_shield:
+		player.weapon = w.duplicate()
+		player.weapon.shield = false
+		player.weapon.defense = null
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	var sim := CombatSim.new(CONFIG)
@@ -116,9 +120,10 @@ func test_each_unique_hits_a_dummy_in_front() -> void:
 
 func test_unique_button_plays_the_unique() -> void:
 	for w in _families():
-		var sim := _sim_with(w, 20)
+		var sim := _sim_with(w, 20, true)
 		_press_unique(sim, 1)
-		_check(sim.fighters[0].action == w.unique, "%s: Y starts %s" % [w.display_name, w.unique.display_name])
+		var want: ActionData = w.defense if w.blocks() else w.unique
+		_check(sim.fighters[0].action == want, "%s: Y starts %s" % [w.display_name, want.display_name])
 
 
 func _unused() -> void:

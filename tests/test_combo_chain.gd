@@ -31,8 +31,6 @@ func _init() -> void:
 		if id in SKIP or not ResourceLoader.exists(path):
 			continue
 		var w: WeaponData = load(path)
-		if w.is_off_hand():
-			continue
 		for facing in Facing.COUNT:
 			for gap in GAPS:
 				for off in OFFSETS:
@@ -67,7 +65,6 @@ func _chain_hits(w: WeaponData, facing: int, gap: int, off_deg := 0, delay := 4,
 	var sim := CombatSim.new(CONFIG)
 	var player: FighterStats = (preset if preset else PLAYER).duplicate()
 	player.weapon = w
-	player.off_hand = null
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.rank = rank
 	dummy.ai_attack_interval = 0

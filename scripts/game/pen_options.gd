@@ -73,7 +73,6 @@ func make_dummy() -> FighterStats:
 		stats.team = TrainingRoom.BOSS_TEAM
 	if weapon > 0:
 		stats.weapon = TrainingRoom.SOLDIER_WEAPONS[weapon - 1]
-		stats.off_hand = null
 	if drops == TrainingRoom.DropMode.MINI_BOSS:
 		stats.drop_coins = TrainingRoom.MINI_BOSS_COINS
 		stats.coin_value = TrainingRoom.MINI_BOSS_COIN_VALUE

@@ -103,7 +103,6 @@ func _render(id: String, weapons: bool) -> Image:
 	stats.ai_attack_interval = 0
 	if not weapons:
 		stats.weapon = null
-		stats.off_hand = null
 	var sim := CombatSim.new(CONFIG, 1)
 	sim.add_fighter(stats, Vector2i(0, 0), int(args.get("facing", "1")))
 	var painter := CharacterPainter.new(RIG)

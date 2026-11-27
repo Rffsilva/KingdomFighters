@@ -28,7 +28,7 @@ STATS = {
     "wizard": [0, 85, 0, 0, 15],
 }
 
-# id, race, archetype, name, epithet, bio, main, off, weapon gems, armor gems, upgrade path,
+# id, race, archetype, name, epithet, bio, main, off (always empty: one weapon, trinity step 4b), weapon gems, armor gems, upgrade path,
 # specials (6, in the order learned), supers (3), ultimates (2)
 # The Combo ender and Unique each Fighter plays out of its family's move set (index 0 is the family's own;
 # docs/design/weapon-customization.md). Fixed here, never rolled, so a Fighter always fights the same way.
@@ -57,7 +57,7 @@ FIGHTERS = [
      ["hunters_verdict", "storm_of_arrows", "perfect_kill"], ["infinite_blades", "final_hunt"]),
     ("mizzle_sparkfinger", "goblin", "wizard", "Mizzle Sparkfinger", "the Fuse-Witch",
      "The Crypt's bomb-maker turned sorcerer: Mizzle found out the fuse is optional. Loud, delighted and a little singed, they cast first and apologize never.",
-     "wand", "catalyst", ["cinder", "quickcast"], ["ward", "soul_vessel"], "a1m",
+     "wand", "", ["cinder", "quickcast"], ["ward", "soul_vessel"], "a1m",
      ["spirit_owl", "salamander", "storm_crow", "glacier_spikes", "thunder_dome", "black_hole"],
      ["owl_parliament", "blizzard", "hyperbeam"], ["star_familiars", "apocalypse_dragon"]),
     ("grubnok_pitbrawler", "goblin", "gladiator", "Grubnok Pitbrawler", "Ten-Teeth",
@@ -73,7 +73,7 @@ FIGHTERS = [
      ["sacred_flames", "holy_crusade", "hellfire_slam"], ["holy_inferno", "last_crusade"]),
     ("sister_mourn", "skeleton", "cleric", "Sister Mourn", "Bride of Bells",
      "She rings the Graveyard bell at the hour of every burial, and the bell has not stopped ringing since. Mourn means it kindly. The kindness is the dangerous part: she is here to give you the last rites.",
-     "penitent_lash", "sunward_seal", ["mending", "warding_cast"], ["vitality", "medic"], "b1n",
+     "penitent_lash", "", ["mending", "warding_cast"], ["vitality", "medic"], "b1n",
      ["consecrate", "shove_of_faith", "halo_of_light", "sanctified_ground", "seraph_guard", "miracle"],
      ["hammer_of_dawn", "exorcism", "judgment_day"], ["host_of_angels", "divine_resurrection"]),
     ("archivist_ossian", "skeleton", "scholar", "Archivist Ossian", "the Last Reader",
@@ -110,7 +110,7 @@ FIGHTERS = [
     # --- Trolls, the Troll Caverns (levels 16-20) ---
     ("boulderhand_tuk", "troll", "barbarian", "Boulderhand Tuk", "the Mountain's Son",
      "Tuk was born holding a rock and has been throwing them ever since. He is not clever and does not need to be: he is the size of a doorway and a shield is a lid on a pot.",
-     "war_hammer", "round_shield", ["breaker", "poise"], ["bulwark", "vitality"], "a1m",
+     "war_hammer", "", ["breaker", "poise"], ["bulwark", "vitality"], "a1m",
      ["skull_cracker", "iron_gut", "reaver_spin", "titan_drop", "bloodfang_rend", "colossus_fist"],
      ["raging_bull", "titan_swing", "headsman"], ["hundred_ton_hold", "wrath_of_the_mountain"]),
     ("mossmother_gurl", "troll", "druid", "Mossmother Gurl", "Hag of the Bog",
@@ -125,7 +125,7 @@ FIGHTERS = [
      ["owl_parliament_court", "hymn_of_dawn", "wisp_choir"], ["infinite_library", "revelation"]),
     ("brom_ridgehunter", "troll", "ranger", "Brom Ridgehunter", "the Cave-Stalker",
      "Brom hunts the ridges above the Caverns with a belt of throwing knives and a patience no troll should have. He knows every shadow in the mine and he is always standing in one.",
-     "kestrel_knives", "wasp_buckler", ["fleetshot", "rending"], ["nimble", "fleetfoot"], "a1n",
+     "kestrel_knives", "", ["fleetshot", "rending"], ["nimble", "fleetfoot"], "a1n",
      ["snare_wire", "venom_trap", "thousand_needles", "chakram_storm", "tempest_step", "hunting_ground"],
      ["storm_of_arrows", "vanishing_assault", "rain_of_hooks"], ["hunters_moon", "final_hunt"]),
     # --- Demons, the Ember Forge (levels 21-25) ---
@@ -157,17 +157,17 @@ FIGHTERS = [
      ["blade_dancer", "wolf_pack_volley", "perfect_kill"], ["infinite_blades", "final_hunt"]),
     ("drakkon_scalewarden", "dragonkin", "barbarian", "Drakkon Scalewarden", "Wyrm-Shield",
      "Drakkon is the Roost's gatekeeper, and he is the gate. Scales like plate, a hammer like a landslide, and a shield that has turned back three armies and one very confident dragon.",
-     "war_hammer", "round_shield", ["breaker", "executioner"], ["bulwark", "thorns"], "a1m",
+     "war_hammer", "", ["breaker", "executioner"], ["bulwark", "thorns"], "a1m",
      ["bull_rush", "piledriver", "iron_gut", "titan_drop", "throat_crusher", "worldbreaker_swing"],
      ["bloodstorm", "mountain_sunderer", "final_atomic_drop"], ["wrath_of_the_mountain", "godhand_strike"]),
     ("sunjael_dawnscale", "dragonkin", "cleric", "Sunjael Dawnscale", "the Flame-Priest",
      "Sunjael tends the Roost's sacred hearth. The flame they carry never goes out, and they say the dragon who lit it never really left.",
-     "penitent_lash", "sunward_seal", ["mending", "cinder"], ["vitality", "medic"], "a1m",
+     "penitent_lash", "", ["mending", "cinder"], ["vitality", "medic"], "a1m",
      ["mending_light", "consecrate", "halo_of_light", "sanctified_ground", "radiant_lance", "sacred_heart"],
      ["hallowed_circle", "heavens_gate", "judgment_day"], ["sanctuary", "divine_resurrection"]),
     ("ilvane_frostbrand", "dragonkin", "wizard", "Ilvane Frostbrand", "the Winter Wyrmling",
      "Ilvane hatched in the Roost's coldest cave, and never learned that dragons are meant to be warm. A frost wyrmling in a robe: the room gets quiet when she enters, and then colder.",
-     "wand", "catalyst", ["frost", "quickcast"], ["ward", "soul_vessel"], "a1m",
+     "wand", "", ["frost", "quickcast"], ["ward", "soul_vessel"], "a1m",
      ["spirit_owl", "salamander", "storm_crow", "meteor_shower", "phoenix_familiar", "black_hole"],
      ["fire_carpet", "storm_halo", "arcane_tempest"], ["sea_of_flames", "star_familiars"]),
 ]
@@ -318,7 +318,7 @@ def write_fighter(f):
     lines += ["", "[resource]", 'script = ExtResource("1_script")', 'id = &"%s"' % fid, 'race = &"%s"' % race,
               'archetype = &"%s"' % arch, 'display_name = "%s"' % name.replace('"', '\\"'),
               'epithet = "%s"' % epithet, 'bio = "%s"' % bio.replace('"', '\\"'),
-              'main_family = &"%s"' % main, 'off_family = &"%s"' % off,
+              'main_family = &"%s"' % main, 
               "ender_pick = %d" % PICKS[fid][0], "unique_pick = %d" % PICKS[fid][1],
               "stat_weights = Array[int](%s)" % STATS[arch],
               "weapon_attributes = Array[StringName]([%s])" % ", ".join('&"%s"' % g for g in wgems),

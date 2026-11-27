@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
 [ext_resource type="Resource" path="res://data/weapons/dawnfist_wraps/wraps_of_light.tres" id="r3"]
-[ext_resource type="Resource" path="res://data/weapons/sunward_seal/blazing_ankh.tres" id="r4"]
 [ext_resource type="Resource" path="res://data/armor/ascended/ascended_helm.tres" id="r5"]
 [ext_resource type="Resource" path="res://data/armor/ascended/ascended_gloves.tres" id="r6"]
 [ext_resource type="Resource" path="res://data/armor/ascended/ascended_chest.tres" id="r7"]
@@ -42,7 +41,6 @@ spirit = 90
 weapon = ExtResource("r3")
 ender_pick = 0
 unique_pick = 1
-off_hand = ExtResource("r4")
 helm = ExtResource("r5")
 gloves = ExtResource("r6")
 chest = ExtResource("r7")

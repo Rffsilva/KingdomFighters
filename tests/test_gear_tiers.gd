@@ -80,8 +80,8 @@ func _weapon(family: String, tier: int) -> WeaponData:
 
 
 ## A tier's requirement: half in each stat for a hybrid.
-func _requirement(tier: int, stats: int, off_hand := false) -> int:
-	return REQUIREMENTS[tier - 1] / stats / (2 if off_hand else 1)
+func _requirement(tier: int, stats: int) -> int:
+	return REQUIREMENTS[tier - 1] / stats
 
 
 func _top_weight(w: WeaponData) -> int:
@@ -97,7 +97,7 @@ func _top_weight(w: WeaponData) -> int:
 ## (a spell weapon keeps its base and grows its scaling, an off hand grows its weight), all in the catalog and drawn.
 func _test_weapon_tiers() -> void:
 	var families := _families()
-	_check(families.size() == 24, "24 weapon families have tiers (%d)" % families.size())
+	_check(families.size() == 20, "20 weapon families have tiers (%d)" % families.size())
 	for two in families:
 		var stats := two.required_stats()
 		for t in range(1, 5):
@@ -105,13 +105,13 @@ func _test_weapon_tiers() -> void:
 			if w == null:
 				_check(false, "%s has a tier %d" % [two.id, t])
 				continue
-			_check(w.requirement == _requirement(t, stats.size(), two.is_off_hand()),
-				"%s needs %d (an off hand needs half)" % [w.id, _requirement(t, stats.size(), two.is_off_hand())])
+			_check(w.requirement == _requirement(t, stats.size()),
+				"%s needs %d" % [w.id, _requirement(t, stats.size())])
 			_check(w.required_stats() == stats, "%s needs its family's stats" % w.id)
 			_check(w.family_id() == two.id, "%s is of the %s family" % [w.id, two.id])
 			_check(w.light_attack == two.light_attack and w.medium_attack == two.medium_attack
 				and w.heavy_attack == two.heavy_attack and w.defense == two.defense, "%s has its family's moves" % w.id)
-			_check(w.two_handed == two.two_handed and w.is_shield == two.is_shield and w.melee == two.melee
+			_check(w.two_handed == two.two_handed and w.shield == two.shield and w.melee == two.melee
 				and w.magic == two.magic and w.holy == two.holy and w.ranged == two.ranged,
 				"%s is the same kind of weapon" % w.id)
 			_check(ResourceLoader.exists("res://art/weapons/%s/weapon.png" % w.id)
@@ -121,11 +121,7 @@ func _test_weapon_tiers() -> void:
 				if below == null:
 					continue
 				var spell := two.magic or two.holy
-				if two.is_off_hand():
-					# An off hand's weight is the strength of its block: it grows with the tier.
-					_check(w.damage <= below.damage, "%s: a lower base than %s" % [w.id, below.id])
-					_check(_top_weight(w) > _top_weight(below), "%s: higher scaling than %s" % [w.id, below.id])
-				elif spell:
+				if spell:
 					# A caster weapon's base is its own and grows with the tier; its Spell power too.
 					_check(w.damage >= below.damage and w.spell_power >= below.spell_power,
 						"%s: no lower than %s" % [w.id, below.id])
@@ -140,8 +136,7 @@ func _attacks_damage(w: WeaponData, points: int) -> int:
 	var s: FighterStats = PLAYER.duplicate()
 	for key in w.required_stats():
 		s.set(key, points)
-	s.weapon = null if w.is_shield else w
-	s.off_hand = w if w.is_shield else null
+	s.weapon = w
 	var sim := CombatSim.new(CONFIG, 1)
 	sim.add_fighter(s, Vector2i.ZERO, 0)
 	var f := sim.fighters[0]
@@ -159,7 +154,7 @@ func _test_weapon_ladder() -> void:
 		for t in range(2, 5):
 			var w := _tier_of(two, t)
 			var below := _tier_of(two, t - 1)
-			if w == null or below == null or w.is_off_hand():
+			if w == null or below == null:
 				continue
 			var at: int = w.requirement
 			var gain := _attacks_damage(w, at) * 1000 / _attacks_damage(below, at)
@@ -320,7 +315,7 @@ func _test_archetypes_start_in_tier_1() -> void:
 		_check(preset.weapon.tier >= 3 and preset.chest.tier == preset.weapon.tier, "the %s preset fights in tier 3 or 4" % arch.id)
 	var barbarian := CharacterSheet.new()
 	barbarian.start_as(BARBARIAN)
-	_check(barbarian.owned.size() == 6, "a Barbarian starts with a weapon, a shield and 4 armor pieces")
+	_check(barbarian.owned.size() == 5, "a Barbarian starts with a weapon and 4 armor pieces")
 	_check(PRESET.weapon.tier == 4, "the Barbarian preset fights in the Jotun King tier")
 
 

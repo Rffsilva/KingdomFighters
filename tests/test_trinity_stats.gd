@@ -45,7 +45,6 @@ func _rules() -> StatRules:
 func _fighter(weapon: WeaponData, stats := {}) -> Array:
 	var s: FighterStats = PLAYER.duplicate()
 	s.weapon = weapon
-	s.off_hand = null
 	for key in ["strength", "intelligence", "dexterity", "spirit"]:
 		s.set(key, int(stats.get(key, 0)))
 	var sim := CombatSim.new(CONFIG, 1)
@@ -195,9 +194,9 @@ func _test_generated_data() -> void:
 		if w.tier <= 0:
 			continue
 		seen[w.family_id()] = true
-		var is_caster: bool = w.family_id() in [&"staff", &"wand", &"catalyst", &"sunward_seal", &"last_rite_sceptre", &"codex_of_ages", &"litany_scroll"]
+		var is_caster: bool = w.family_id() in [&"staff", &"wand", &"last_rite_sceptre", &"codex_of_ages", &"litany_scroll"]
 		_check((w.spell_power > 0) == is_caster, "%s: Spell power only on the caster families" % w.id)
-	_check(seen.size() >= 24, "the families are all checked (%d)" % seen.size())
+	_check(seen.size() >= 20, "the families are all checked (%d)" % seen.size())
 	var schools := {&"war_hammer": 0, &"kestrel_knives": 1, &"staff": 2, &"last_rite_sceptre": 3, &"elderthorn_spear": 0,
 		&"windreaper": 1, &"codex_of_ages": 2, &"rimeblood_kris": 1, &"bloodsand_axe": 0, &"censer_flail": 0}
 	for w in (load("res://data/training_catalog.tres") as TrainingCatalog).weapons:

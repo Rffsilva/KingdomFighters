@@ -70,7 +70,7 @@ func _duel(stats: FighterStats, gap := 60) -> CombatSim:
 func _player(preset: String) -> FighterStats:
 	var p: FighterStats = load("res://data/presets/%s.tres" % preset)
 	var s: FighterStats = PLAYER.duplicate()
-	for key in ["weapon", "off_hand", "helm", "gloves", "chest", "pants", "specials", "supers", "strength",
+	for key in ["weapon", "helm", "gloves", "chest", "pants", "specials", "supers", "strength",
 			"intelligence", "dexterity", "spirit", "speed", "carry_weight", "vitality", "level"]:
 		s.set(key, p.get(key))
 	s.infinite_specials = true

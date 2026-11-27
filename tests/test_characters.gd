@@ -39,14 +39,13 @@ func _test_typed_skills_in_hand() -> void:
 	var magic := ActionData.new()
 	magic.required_class = ActionData.WeaponClass.MAGIC
 	var flail: WeaponData = load("res://data/weapons/censer_flail/squire_flail.tres")
-	var shield: WeaponData = load("res://data/weapons/round_shield/hide_shield.tres")
 	var hammer: WeaponData = load("res://data/weapons/war_hammer/stonehead_hammer.tres")
 	var c := CharacterSheet.new()
 	c.start_as(load("res://data/archetypes/crusader.tres"))
-	for hands in [[flail, null], [flail, shield], [hammer, flail], c.weapons.duplicate()]:
+	for hands in [[flail], c.weapons.duplicate()]:
 		c.weapons.assign(hands)
 		var s := c.fighter_stats()
-		var names := "%s + %s" % [hands[0].display_name, hands[1].display_name if hands[1] else "nothing"]
+		var names: String = hands[0].display_name
 		_check(s.weapon == hands[0], "%s: the character's fighter holds its main hand" % names)
 		_check(CharacterSheet.usable(holy, CharacterSheet.hands(s)), "%s: a Holy Skill has its weapon" % names)
 		_check(CharacterSheet.usable(melee, CharacterSheet.hands(s)), "%s: a Melee Skill has its weapon" % names)
@@ -160,9 +159,8 @@ func _test_to_preset() -> void:
 	# Only Skills the set's weapons can use are equipped, in learned order.
 	for a in p.specials:
 		if a:
-			_check(a.required_class == ActionData.WeaponClass.NONE or p.weapon.has_type(a.required_class)
-				or (p.off_hand and p.off_hand.has_type(a.required_class)), "%s usable in set 1" % a.display_name)
-	_check(p.specials.size() == 2 and p.supers.size() == 1, "2 Special and 1 Super slots")
+			_check(a.required_class == ActionData.WeaponClass.NONE or p.weapon.has_type(a.required_class), "%s usable in set 1" % a.display_name)
+	_check(p.specials.size() == 3 and p.supers.size() == 1, "3 Special and 1 Super slots")
 	_check(p.specials[0].data_path() == thorn.resource_path, "first learned usable Special in slot 1")
 	# A Dexterity character dresses like the Ranger.
 	var f := CharacterSheet.new()
@@ -190,21 +188,18 @@ func _test_weapons_and_code() -> void:
 		weapons_by_name[w.display_name] = w
 	var two_handed: WeaponData = null
 	var one_handed: WeaponData = null
-	var off_item: WeaponData = null
 	for w in CATALOG.weapons:
 		if w.two_handed and two_handed == null:
 			two_handed = w
-		if not w.two_handed and not w.is_off_hand() and one_handed == null:
+		if not w.two_handed and one_handed == null:
 			one_handed = w
-		if w.is_off_hand() and off_item == null:
-			off_item = w
 	# Picked weapons replace the borrowed ones; an off hand next to a
 	# two-handed weapon is dropped.
-	c.weapons = [one_handed, off_item]
+	c.weapons = [one_handed]
 	c.weapons_chosen = true
 	c.grant_free_skills()
 	var p := c.to_preset(CATALOG.presets, PLAYER)
-	_check(p.weapon == one_handed and p.off_hand == off_item, "picked weapons")
+	_check(p.weapon == one_handed, "picked weapons")
 	_check(p.chest == c.closest_preset(CATALOG.presets).chest, "armor still from the closest archetype")
 	# The code carries everything the fight needs, and builds the same fighter.
 	var code := c.to_code()
@@ -213,7 +208,7 @@ func _test_weapons_and_code() -> void:
 	_check(back != null and back.specials == c.specials and back.supers == c.supers, "code: Skills")
 	_check(back != null and back.weapons == c.weapons and back.weapons_chosen, "code: weapons")
 	var q := back.to_preset(CATALOG.presets, PLAYER)
-	for key in [&"weapon", &"off_hand", &"chest", &"specials", &"supers",
+	for key in [&"weapon", &"chest", &"specials", &"supers",
 			&"strength", &"intelligence", &"dexterity", &"level"]:
 		_check(_same(p.get(key), q.get(key)), "both players build the same %s" % key)
 	# Bad or out-of-bounds codes are refused or clamped.
@@ -240,7 +235,7 @@ func _test_gear() -> void:
 	var slam: ActionData = load("res://data/specials/ground_slam.tres")
 	var pillar: ActionData = load("res://data/specials/holy_pillar.tres")
 	c.specials = [fireball, slam, pillar]
-	c.weapons = [wand, null, hammer, null]
+	c.weapons = [wand]
 	c.weapons_chosen = true
 	var helm: ArmorData = load("res://data/armor/tiers/barkhide/heavy_helm.tres")
 	var chest: ArmorData = load("res://data/armor/tiers/plate/fortified_chest.tres")
@@ -253,23 +248,25 @@ func _test_gear() -> void:
 	c.skills_chosen = true
 	var p := c.to_preset(CATALOG.presets, PLAYER)
 	_check(p.helm == helm and p.chest == chest and p.gloves == null and p.pants == null, "picked armor worn")
-	_check(p.specials == [fireball, null], "Fireball, Holy Pillar left out (%s)" % [p.specials])
+	_check(p.specials == [fireball, null, null], "Fireball, Holy Pillar left out (%s)" % [p.specials])
 	_check(p.supers == [null], "empty slots stay empty")
 	# A character saved with 3 Specials, 2 Supers and an Ultimate keeps its first 2 and the first Super.
 	var barrage: ActionData = load("res://data/supers/arcane_barrage.tres")
 	var grab: ActionData = load("res://data/supers/rage_grab.tres")
 	var old_save := c.to_dict()
+	old_save.erase("slots_v")
 	old_save["set_skills"] = [fireball.resource_path, slam.resource_path, pillar.resource_path,
 		barrage.resource_path, "", grab.resource_path]
 	var migrated := CharacterSheet.from_dict(old_save)
-	_check(migrated.set_skills.size() == 3 and migrated.set_skills[0] == fireball and migrated.set_skills[1] == slam
-		and migrated.set_skills[2] == barrage, "an old 6 slot save moves to 3 slots")
+	_check(migrated.set_skills.size() == 4 and migrated.set_skills[0] == fireball and migrated.set_skills[1] == slam
+		and migrated.set_skills[2] == barrage and migrated.set_skills[3] == null, "an old 6 slot save moves to 4 slots, the third Special empty")
 	# The retired Ultimate slot (2026-11-03): its Skill is learned as a Super and fills an empty Super slot.
 	var four := c.to_dict()
+	four.erase("slots_v")
 	four["set_skills"] = [fireball.resource_path, slam.resource_path, "", grab.resource_path]
 	four["ultimates"] = [grab.resource_path]
 	var moved := CharacterSheet.from_dict(four)
-	_check(moved.set_skills == [fireball, slam, grab] and grab in moved.supers, "an old Ultimate takes the empty Super slot")
+	_check(moved.set_skills == [fireball, slam, grab, null] and grab in moved.supers, "an old Ultimate takes the empty Super slot")
 	four["set_skills"] = [fireball.resource_path, slam.resource_path, barrage.resource_path, grab.resource_path]
 	_check(CharacterSheet.from_dict(four).set_skills[2] == barrage, "but never replaces an equipped Super")
 	# Weapons have no stat requirements.
@@ -339,7 +336,7 @@ func _test_archetypes() -> void:
 		var GearChest := load("res://scripts/game/gear_chest.gd")
 		for hand in GearChest.HANDS:
 			var options: Array = GearChest.choices(hand, c)
-			_check(options.size() == 1 + a.weapons.filter(func(w): return w != null and w.is_off_hand() == (hand == 1)).size(),
+			_check(options.size() == 1 + a.weapons.filter(func(w): return w != null).size(),
 				"%s: only its own weapons in the chest" % a.display_name)
 		for slot in 4:
 			_check(GearChest.choices(GearChest.HANDS + slot, c) == [null, a.armor[slot]],
@@ -352,7 +349,7 @@ func _test_archetypes() -> void:
 	_check(names.size() == 10, "10 different archetypes")
 	# A character made before archetypes still gets every piece.
 	var old := CharacterSheet.from_dict({"name": "Old", "level": 1})
-	_check(not old.owns_gear() and Screen.CATALOG.weapons.filter(func(w): return not w.is_off_hand()).size() + 1 == load("res://scripts/game/gear_chest.gd").choices(0, old).size(),
+	_check(not old.owns_gear() and Screen.CATALOG.weapons.size() + 1 == load("res://scripts/game/gear_chest.gd").choices(0, old).size(),
 		"a character made before archetypes keeps the whole chest")
 
 
@@ -537,42 +534,29 @@ func _test_creator() -> void:
 func _test_creator_weapons(creator: CharacterCreator) -> void:
 	for a in Screen.ARCHETYPES.archetypes:
 		creator.choose_archetype(a)
-		var mains := creator.weapon_choices(0)
-		var offs := creator.weapon_choices(1)
-		_check(not mains.is_empty(), "%s can pick a main hand" % a.id)
-		for k in 2:
-			var own: WeaponData = a.weapons[k] if k < a.weapons.size() else null
-			if own:
-				_check(own in (mains if k == 0 else offs), "%s: its own %s is among the choices" % [a.id, own.id])
+		var mains := creator.weapon_choices()
+		_check(not mains.is_empty(), "%s can pick a weapon" % a.id)
+		if a.weapons[0]:
+			_check(a.weapons[0] in mains, "%s: its own %s is among the choices" % [a.id, a.weapons[0].id])
 		for w in mains:
 			_check(w.tier == 1 and a.can_start_with(w), "%s can start with %s" % [a.id, w.id])
-		for w in offs:
-			_check(w.tier == 1 and a.can_start_with(w, w.can_off_hand()), "%s can start with %s in the off hand" % [a.id, w.id])
 	var crusader: ArchetypeData = Screen.ARCHETYPES.find(&"crusader")
 	creator.choose_archetype(crusader)
-	var offs := creator.weapon_choices(1).map(func(w: WeaponData): return w.id)
-	_check(&"hide_shield" in offs and &"wooden_ankh" in offs, "a Crusader can pick the Barbarian's and the Cleric's off hands")
-	_check(&"poacher_buckler" not in offs and &"cracked_crystal" not in offs, "but not the Ranger's or the Wizard's")
-	_check(&"stonehead_hammer" not in creator.weapon_choices(0).map(func(w: WeaponData): return w.id),
-		"nor the Barbarian's hammer, which needs 6 Strength")
+	_check(&"stonehead_hammer" not in creator.weapon_choices().map(func(w: WeaponData): return w.id),
+		"not the Barbarian's hammer, which needs 6 Strength")
 	creator.go_to(CharacterCreator.Step.WEAPONS)
 	_check(not creator._weapon_tiles.is_empty(), "the Weapons step shows tiles")
-	creator.choose_weapon(creator.weapon_choices(0).filter(func(w: WeaponData): return not w.two_handed)[0], 0)
-	var shield: WeaponData = creator.weapon_choices(1).filter(func(w: WeaponData): return w.id == &"hide_shield")[0]
-	creator.choose_weapon(shield, 1)
-	_check(creator._gear.off_hand == shield, "the preview holds the picked off hand")
 	var barbarian: ArchetypeData = Screen.ARCHETYPES.find(&"barbarian")
 	creator.choose_archetype(barbarian)
-	var maul: WeaponData = creator.weapon_choices(0).filter(func(w: WeaponData): return w.two_handed)[0]
-	creator.choose_weapon(maul, 0)
-	_check(creator.weapons[1] == null, "a two-handed main hand empties the off hand")
-	creator.choose_weapon(creator.weapon_choices(1)[0], 1)
-	_check(creator.weapons[1] == null, "and keeps it empty while held")
+	var maul: WeaponData = creator.weapon_choices().filter(func(w: WeaponData): return w.two_handed)[0]
+	creator.choose_weapon(maul)
+	_check(creator.weapons.size() == 1 and creator.weapons[0] == maul, "one weapon slot, the picked one")
+	_check(creator._gear.weapon == maul, "the preview holds the picked weapon")
 	var sheet := CharacterSheet.new()
 	sheet.start_as(barbarian, creator.weapons)
 	_check(sheet.weapons[0] == maul and maul in sheet.owned, "the new character wields and owns the picked weapon")
 	creator.choose_archetype(barbarian)
-	_check(creator.weapons[0] == barbarian.weapons[0], "picking an archetype again resets to its own weapons")
+	_check(creator.weapons[0] == barbarian.weapons[0], "picking an archetype again resets to its own weapon")
 
 
 ## The Online lobby makes characters with the Kingdom screen's own creator:
@@ -593,7 +577,7 @@ func _test_create_only() -> void:
 	creator._name_edit.text = "Online"
 	creator.next()
 	var made: CharacterSheet = screen.roster.slots[2]
-	_check(made != null and made.starter.size() == 3 and made.set_skills.size() == 3, "an Online character has its 3 kit Skills")
+	_check(made != null and made.starter.size() == 4 and made.set_skills.size() == 4, "an Online character has its 4 kit Skills")
 	_check(done[0] == 1, "the lobby is told when it is done")
 	root.remove_child(screen)
 	screen.queue_free()
@@ -627,8 +611,8 @@ func _test_screen() -> void:
 	creator.next()
 	_check(screen._creator == null and screen.roster.slots[0] != null, "Create makes the character: no Skill pages")
 	var made: CharacterSheet = screen.roster.slots[0]
-	var shelf := crusader.fixed_kit([crusader.weapons[0], crusader.weapons[1]])
-	_check(made.set_skills == shelf and made.skills_chosen and made.starter.size() == 3, "with its archetype's fixed kit equipped from level 1")
+	var shelf := crusader.fixed_kit([crusader.weapons[0]])
+	_check(made.set_skills == shelf and made.skills_chosen and made.starter.size() == 4, "with its archetype's fixed kit equipped from level 1")
 	_check(made.archetype == &"crusader" and made.stat(&"strength") == 3 and made.stat(&"spirit") == 3
 		and made.spent_points() == CharacterSheet.points_at(1, screen.rules), "the Crusader spends level 1's 6 points")
 	_check(made.weapons == crusader.weapons and made.armor == crusader.armor and made.owned == crusader.starting_gear(),
@@ -665,8 +649,8 @@ func _test_screen() -> void:
 	_check(screen._page == Screen.Page.WEAPONS, "level 30 ends on the weapons page")
 	var s: FighterStats = screen._draft.fighter_stats()
 	for w in CATALOG.weapons:
-		_check(w in Screen.hand_choices(0) or w in Screen.hand_choices(1), "%s can be picked" % w.display_name)
-	screen._cycle_weapon(0, 1)
+		_check(w in Screen.weapon_choices(), "%s can be picked" % w.display_name)
+	screen._cycle_weapon(1)
 	var picked: WeaponData = screen._draft.weapons[0]
 	screen._show_armor()
 	_check(screen._page == Screen.Page.ARMOR, "then the armor page")
@@ -701,7 +685,7 @@ func _test_screen() -> void:
 	if c:
 		_check(c.spent_points() == 180, "every stat point spent")
 		# Levels give stats only: the kit is still what it knows.
-		_check(c.specials.size() == 2 and c.supers.size() == 1,
+		_check(c.specials.size() == 3 and c.supers.size() == 1,
 			"levels teach no Skills (%d, %d)" % [c.specials.size(), c.supers.size()])
 	_test_kingdom(screen)
 	# Delete empties the slot.

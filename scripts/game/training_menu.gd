@@ -376,7 +376,7 @@ static func preset_card(p: FighterStats, is_character := false) -> String:
 		if v > 0:
 			stats.append("%s %d" % [TrainingRoom.STAT_NAMES[k], v])
 	var hands := PackedStringArray()
-	for w in [p.main_hand(), p.off_hand]:
+	for w in [p.main_hand()]:
 		if w:
 			hands.append(w.display_name)
 	var worn := PackedStringArray()
@@ -421,7 +421,7 @@ static func preset_summary(p: FighterStats, with_learned := true) -> String:
 		worn.append(piece.display_name)
 	lines.append("Armor: %s" % (", ".join(worn) if not worn.is_empty() else "none"))
 	var hands := PackedStringArray()
-	for w in [p.main_hand(), p.off_hand]:
+	for w in [p.main_hand()]:
 		if w:
 			hands.append(w.display_name)
 	lines.append("%s.  Damage %s" % [" + ".join(hands) if not hands.is_empty() else "Fists",
@@ -548,19 +548,11 @@ func _build_character_tab() -> Control:
 				room.loadout_stats[k] = stat_values[i]
 				room.reset())
 
-	# Main hand: any weapon but an off hand. Off hand: a Shield, Seal,
-	# Catalyst or Buckler (ignored next to a two-handed weapon).
+	# The weapon: one, with its shield attached when it has one.
 	var main_hand: Array = [null]
-	var off_hand: Array = [null]
-	for w in catalog.weapons:
-		if w.is_off_hand():
-			off_hand.append(w)
-		else:
-			main_hand.append(w)
-	_add_resource_choice(grid, "Main hand", main_hand, "Empty", room.loadout_weapon,
+	main_hand.append_array(catalog.weapons)
+	_add_resource_choice(grid, "Weapon", main_hand, "Empty", room.loadout_weapon,
 		func(w): room.loadout_weapon = w)
-	_add_resource_choice(grid, "Off hand", off_hand, "Empty", room.loadout_off_hand,
-		func(w): room.loadout_off_hand = w)
 
 	var slot_names := ["Helm", "Gloves", "Chest", "Pants"]
 	for slot in slot_names.size():

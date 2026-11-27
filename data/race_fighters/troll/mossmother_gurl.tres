@@ -23,7 +23,6 @@ display_name = "Mossmother Gurl"
 epithet = "Hag of the Bog"
 bio = "Gurl keeps the Caverns' mushroom beds and the Caverns' secrets. She heals anything that bleeds near her, which includes the things that came to bleed on you."
 main_family = &"thornroot_cudgel"
-off_family = &""
 ender_pick = 1
 unique_pick = 2
 stat_weights = Array[int]([40, 40, 0, 0, 20])

@@ -21,7 +21,7 @@ UNIQUES = [
     ("crown_of_nails", "Crown of Nails", "goblin_warlord", "gladiator", "data/armor/pit_fighter/pit_fighter_helm.tres",
      "armor", "rally", [5, 10, 400], [F, F, T],
      "Rally: %d kills within %d seconds Rally you and allies within %d px for 15 seconds (faster to move and attack)."),
-    ("hexmasters_focus", "Hexmaster's Focus", "goblin_hexmaster", "wizard", "data/weapons/catalyst/cracked_crystal.tres",
+    ("hexmasters_focus", "Hexmaster's Focus", "goblin_hexmaster", "wizard", "data/weapons/wand/birch_wand.tres",
      "weapon", "hex_siphon", [500, 20, 10], [F, T, T],
      "Hex Siphon: while an enemy within %d px carries a status, your Barrier recovers %d a second and your Specials' cooldowns are %d%% shorter."),
     ("helm_of_bombardment", "Helm of Bombardment", "goblin_bomb_king", "ranger", "data/armor/poacher/poacher_helm.tres",
@@ -33,7 +33,7 @@ UNIQUES = [
     ("gloves_of_the_grasping_dead", "Gloves of the Grasping Dead", "skeleton_lich", "scholar", "data/armor/runescribe/gloves.tres",
      "armor", "grasping_hands", [140, 8], [T, F],
      "Grasping Hands: a Special that hits raises a Grave Circle of %d px round the target that roots everyone in it for a second (a boss is slowed instead). It rests %d seconds."),
-    ("aegis_of_the_grave_knight", "Aegis of the Grave Knight", "skeleton_grave_knight", "crusader", "data/weapons/round_shield/round_shield.tres",
+    ("aegis_of_the_grave_knight", "Aegis of the Grave Knight", "skeleton_grave_knight", "crusader", "data/weapons/censer_flail/censer_flail.tres",
      "weapon", "mirror_wall", [100], [T],
      "Mirror Wall: a projectile your shield blocks is thrown back at whoever fired it for %d%% of its damage."),
     ("throks_bloodmaul", "Throk's Bloodmaul", "orc_warchief", "barbarian", "data/weapons/greatmaul/clawband_maul.tres",
@@ -69,7 +69,7 @@ UNIQUES = [
     ("drakeheel_greaves", "Drakeheel Greaves", "dragonkin_ember", "monk", "data/armor/ascended/ascended_pants.tres",
      "armor", "ember_trail", [3, 6], [F, F],
      "Ember Trail: moving fast (a dash, a charge) leaves burning ground for %d seconds that burns enemies, not you or your allies. Walking is slower than %d px a tick, so it leaves none."),
-    ("seal_of_winter", "Seal of Winter", "dragonkin_frost", "cleric", "data/weapons/sunward_seal/blazing_ankh.tres",
+    ("seal_of_winter", "Seal of Winter", "dragonkin_frost", "cleric", "data/weapons/penitent_lash/pontiff_sunlash.tres",
      "weapon", "whiteout", [250, 50, 15], [F, F, F],
      "Whiteout: a cold field of %d px round you: the projectiles enemies fire into it fly %d%% slower, and the enemies in it are %d%% slower. Allies are unaffected."),
     ("skyfathers_crown", "Sky-Father's Crown", "dragonkin_aurelion", "druid", "data/armor/worldroot/worldroot_helm.tres",
@@ -162,17 +162,14 @@ def write(path, text):
 
 
 # A unique's requirement follows its dungeon's gear tier (6 / 30 / 60 / 90 points of the archetype's stat,
-# half of each for a hybrid; an off hand needs half a main hand's), not the piece it was copied from.
+# half of each for a hybrid), not the piece it was copied from.
 TIER_OF = {"goblin": 0, "skeleton": 1, "orc": 2, "troll": 2, "demon": 3, "dragonkin": 3}
 TIER_POINTS = [6, 30, 60, 90]
 PURE = {"barbarian", "wizard", "ranger", "cleric"}
-OFF_HANDS = ("cracked_crystal", "round_shield", "blazing_ankh")
 
 
 def requirement_of(boss, archetype, base_file):
     points = TIER_POINTS[TIER_OF[boss.split("_")[0]]]
-    if os.path.splitext(os.path.basename(base_file))[0] in OFF_HANDS:
-        return points // 2
     return points if archetype in PURE else points // 2
 
 

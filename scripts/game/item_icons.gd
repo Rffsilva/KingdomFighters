@@ -15,8 +15,8 @@ const SLOT_DIR := "res://art/icons/slots/"
 const LOOT_DIR := "res://art/icons/loot/"
 const ARCHETYPE_DIR := "res://art/icons/archetypes/"
 const MENU_DIR := "res://art/icons/menu/"
-## The silhouettes of art/icons/slots/ (the equipment slots, hands first).
-const HAND_SLOTS: Array[StringName] = [&"main_hand", &"off_hand"]
+## The silhouettes of art/icons/slots/ (the equipment slots, the weapon first).
+const HAND_SLOTS: Array[StringName] = [&"main_hand"]
 const ARMOR_SLOTS: Array[StringName] = [&"helm", &"gloves", &"chest", &"pants"]
 
 static var _cache := {}
@@ -36,11 +36,10 @@ static func has_icon(item) -> bool:
 	return texture(item) != null
 
 
-## The silhouette for an empty equipment slot: `k` is a CharacterSheet hand
-## (0 to 3, main hand then off hand of each set) or, from 4, an ArmorData.Slot
+## The silhouette for an empty equipment slot: `k` is 0 for the weapon or, from 4, an ArmorData.Slot
 ## plus 4.
 static func slot_texture(k: int) -> Texture2D:
-	var name: StringName = HAND_SLOTS[k % 2] if k < 4 else ARMOR_SLOTS[k - 4]
+	var name: StringName = HAND_SLOTS[0] if k < 4 else ARMOR_SLOTS[k - 4]
 	return _load(SLOT_DIR + "%s.png" % name)
 
 

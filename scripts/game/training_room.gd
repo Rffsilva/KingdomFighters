@@ -103,7 +103,6 @@ var super_mode := SuperMode.FULL
 ## Starts as the default preset; applied at every reset. Empty entries mean
 ## nothing in that slot (no weapon = Fists).
 var loadout_weapon: WeaponData
-var loadout_off_hand: WeaponData
 var loadout_armor: Array[ArmorData] = []
 var loadout_specials: Array[ActionData] = []
 var loadout_supers: Array[ActionData] = []
@@ -165,7 +164,6 @@ func reset() -> void:
 		opponent.team = BOSS_TEAM
 	if dummy_weapon > 0:
 		opponent.weapon = SOLDIER_WEAPONS[dummy_weapon - 1]
-		opponent.off_hand = null
 	if dummy_type != DummyType.FULL_AI:
 		opponent.ai_attack_interval = INTERVAL_TICKS if dummy_type == DummyType.INTERVAL else 0
 	if dummy_drops == DropMode.MINI_BOSS:
@@ -210,7 +208,6 @@ func _fit_screen() -> void:
 ## Puts the chosen loadout on the player's (duplicated) stats.
 func apply_loadout(player: FighterStats) -> void:
 	player.weapon = loadout_weapon
-	player.off_hand = loadout_off_hand
 	player.helm = loadout_armor[ArmorData.Slot.HELM]
 	player.gloves = loadout_armor[ArmorData.Slot.GLOVES]
 	player.chest = loadout_armor[ArmorData.Slot.CHEST]
@@ -229,7 +226,6 @@ func apply_loadout(player: FighterStats) -> void:
 ## at the next reset).
 func load_preset(p: FighterStats) -> void:
 	loadout_weapon = WeaponPicks.baked(p.weapon, p.ender_pick, p.unique_pick)
-	loadout_off_hand = p.off_hand
 	loadout_armor = [p.helm, p.gloves, p.chest, p.pants]
 	loadout_specials = _padded(p.specials, 3)
 	loadout_supers = _padded(p.supers, 2)

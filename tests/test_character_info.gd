@@ -24,7 +24,7 @@ func _init() -> void:
 	root.add_child(page)
 	var list: Array[FighterState] = [f]
 	page.show_fighters(sim, list)
-	_check(_texts(page).has("Vitals") and _texts(page).has("Main hand"), "the Overview has its cards and gear")
+	_check(_texts(page).has("Vitals") and _texts(page).has("Weapon"), "the Overview has its cards and gear")
 	page.show_tab(1)
 	_check(_texts(page).has("Specials") or _texts(page).has("Super"), "the Skills tab lists the Skills")
 	_check(_texts(page).has(f.stats.supers_of()[0].display_name), "the Super is named")

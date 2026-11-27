@@ -102,10 +102,6 @@ func _test_gear_ladder() -> void:
 	for piece in [top.weapon, top.chest]:
 		for code in piece.gems:
 			_check(GearAttributes.TABLE.attribute_of(code).face == GearAttributes.face_of(piece), "gems fit their piece")
-	# A one-handed weapon keeps the shield, a two-handed one drops the off hand.
-	var tuk := _build(RaceFighters.find(&"boulderhand_tuk"), 20)
-	_check(tuk.off_hand != null and tuk.off_hand.is_off_hand(), "a one-handed Fighter carries an off hand")
-	_check(top.off_hand == null, "a two-handed Fighter carries none")
 	# Stat points are a player's: 6 a level, split by the weights.
 	var total := 0
 	for key in RaceFighters.STAT_KEYS:
@@ -128,10 +124,10 @@ func _test_skill_ladder() -> void:
 		var s := _build(f, level)
 		var names: Array = s.specials.map(func(a): return a.id) + s.supers.map(func(a): return a.id)
 		kits[level] = names
-		_check(s.specials.size() == 2 and s.supers.size() == 1, "level %d: 2 Specials and a Super" % level)
+		_check(s.specials.size() >= 2 and s.specials.size() <= FighterStats.SPECIAL_SLOTS and s.supers.size() == 1, "level %d: up to 3 Specials and a Super" % level)
 	_check(kits[1] != kits[8] and kits[8] != kits[14] and kits[14] != kits[20] and kits[20] != kits[26], "the kit is newer as the level climbs")
 	_check(kits[1][0] == f.specials[0].id and kits[1][1] == f.specials[1].id, "level 1: its first two Specials")
-	_check(kits[30][0] == f.specials[4].id and kits[30][1] == f.specials[5].id, "level 30: its newest two Specials")
+	_check(kits[30][0] == f.specials[3].id and kits[30][1] == f.specials[4].id and kits[30][2] == f.specials[5].id, "level 30: its newest three Specials")
 	# Its old Ultimates are learned 2-bar Supers, not equipped (2026-11-03).
 	_check(_build(f, 1).learned_supers.any(func(a): return a.id == f.ultimates[0].id)
 		and _build(f, 30).learned_supers.any(func(a): return a.id == f.ultimates[1].id), "the old Ultimates are learned as Supers")
@@ -146,7 +142,7 @@ func _test_skill_ladder() -> void:
 		"Skill upgrades come at 10, 18 and 26")
 	var baked := _build(f, 30)
 	var raw := f.specials[5]
-	_check(baked.specials[1] != raw and baked.specials[1].baked_from == raw.resource_path, "the equipped Skills are baked copies")
+	_check(baked.specials[2] != raw and baked.specials[2].baked_from == raw.resource_path, "the equipped Skills are baked copies")
 
 
 ## Every Fighter at several levels: the Skills work with its weapons, upgrade paths are real

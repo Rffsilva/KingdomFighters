@@ -1,5 +1,7 @@
 # Equipment and Loot
 
+> **Step 4b (built 2026-11-27, [roles-and-stats.md](roles-and-stats.md)): one weapon, no off hand.** A fighter holds one weapon. The Hammer, Axe, Flail and Club families come with a **shield attached** (`WeaponData.shield`, set by `tools/gen_gear_tiers.py`; Y is the Block, threat x2, the shield drawn from `shield_look`); two-handers deal damage. The Shield, Seal, Catalyst and Buckler families and dual wielding are **retired**: an owned copy turns into gold once at its sell price (`RetiredGear`) with a one-line notice. Boss uniques that were off hands are now main-hand weapons of the same archetype. Everything below about off hands and dual wielding is history.
+
 ## Weapons
 - **Many weapon types**, as in D&D or Elden Ring. Each one is **one-handed or two-handed** by nature, with no toggle.
 - One-handed weapons can go in **either hand**.

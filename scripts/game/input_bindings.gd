@@ -48,8 +48,8 @@ const ACTIONS := [
 	["move_up", "Move up"], ["move_down", "Move down"],
 	["move_left", "Move left"], ["move_right", "Move right"],
 	["normal", "Combo attack"], ["unique", "Unique attack"],
-	["defense", "Third Skill (later)"], ["dodge", "Dodge"],
-	["special_1", "Special 1"], ["special_2", "Special 2"],
+	["dodge", "Dodge"],
+	["special_1", "Special 1"], ["special_2", "Special 2"], ["special_3", "Special 3"],
 	["super", "Super"],
 	["interact", "Interact"],
 	["order", "Battle orders"],
@@ -64,8 +64,8 @@ const DEFAULTS := {
 		"move_up": ["k:%d" % KEY_W], "move_down": ["k:%d" % KEY_S],
 		"move_left": ["k:%d" % KEY_A], "move_right": ["k:%d" % KEY_D],
 		"normal": ["k:%d" % KEY_J], "unique": ["k:%d" % KEY_K],
-		"defense": ["k:%d" % KEY_L], "dodge": ["k:%d" % KEY_SPACE],
-		"special_1": ["k:%d" % KEY_Q], "special_2": ["k:%d" % KEY_E],
+		"dodge": ["k:%d" % KEY_SPACE],
+		"special_1": ["k:%d" % KEY_Q], "special_2": ["k:%d" % KEY_E], "special_3": ["k:%d" % KEY_F],
 		"super": ["k:%d" % KEY_I],
 		"interact": ["k:%d" % KEY_P],
 		"order": ["k:%d" % KEY_R],
@@ -79,7 +79,7 @@ const SECOND_KEYBOARD := {
 	"move_up": ["k:%d" % KEY_UP], "move_down": ["k:%d" % KEY_DOWN],
 	"move_left": ["k:%d" % KEY_LEFT], "move_right": ["k:%d" % KEY_RIGHT],
 	"normal": ["k:%d" % KEY_M], "unique": ["k:%d" % KEY_COMMA],
-	"defense": ["k:%d" % KEY_SLASH], "dodge": ["k:%d" % KEY_SHIFT],
+	"special_3": ["k:%d" % KEY_SLASH], "dodge": ["k:%d" % KEY_SHIFT],
 	"special_1": ["k:%d" % KEY_SEMICOLON], "special_2": ["k:%d" % KEY_APOSTROPHE],
 	"super": ["k:%d" % KEY_BRACKETLEFT],
 	"interact": ["k:%d" % KEY_BACKSLASH],
@@ -93,7 +93,6 @@ const SECOND_KEYBOARD := {
 ## ignored. On 2026-11-06 the layout became Q / E Specials, I Super, P
 ## Interact (Enter too): the 2026-11-03 defaults migrate like the older ones.
 const OLD_KEYBOARD_DEFAULTS := {
-	"defense": [["k:%d" % KEY_I]],
 	"special_1": [["k:%d" % KEY_1], ["k:%d" % KEY_I]],
 	"special_2": [["k:%d" % KEY_2], ["k:%d" % KEY_O]],
 	"super": [["k:%d" % KEY_Q]],
@@ -107,14 +106,14 @@ const DEFAULT_GAMEPAD_PRESET := "arcade"
 
 ## Default (called Arcade until 2026-11-03, and its id still is): A
 ## interacts, B dodges, X Combo, Y Unique, the shoulders are the Specials, LT
-## does nothing yet (the third Skill later) and RT is the Super (the Ultimate, on the right
+## is the third Special (LT) and RT is the Super (the Ultimate, on the right
 ## stick's click for a day, was retired into the Supers 2026-11-03).
 const ARCADE := {
 	"move_up": ["b:%d" % JOY_BUTTON_DPAD_UP], "move_down": ["b:%d" % JOY_BUTTON_DPAD_DOWN],
 	"move_left": ["b:%d" % JOY_BUTTON_DPAD_LEFT], "move_right": ["b:%d" % JOY_BUTTON_DPAD_RIGHT],
 	"interact": ["b:%d" % JOY_BUTTON_A], "dodge": ["b:%d" % JOY_BUTTON_B],
 	"normal": ["b:%d" % JOY_BUTTON_X], "unique": ["b:%d" % JOY_BUTTON_Y],
-	"defense": ["a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
+	"special_3": ["a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
 	"special_1": ["b:%d" % JOY_BUTTON_LEFT_SHOULDER], "special_2": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER],
 	"super": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT],
 	"order": ["b:%d" % JOY_BUTTON_RIGHT_STICK],
@@ -128,7 +127,7 @@ const LEGACY_SOULSLIKE := {
 		"move_up": ["b:%d" % JOY_BUTTON_DPAD_UP], "move_down": ["b:%d" % JOY_BUTTON_DPAD_DOWN],
 		"move_left": ["b:%d" % JOY_BUTTON_DPAD_LEFT], "move_right": ["b:%d" % JOY_BUTTON_DPAD_RIGHT],
 		"normal": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER],
-		"unique": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT], "defense": ["a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
+		"unique": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT], "special_3": ["a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
 		"dodge": ["b:%d" % JOY_BUTTON_A],
 		"special_1": ["b:%d" % JOY_BUTTON_X], "special_2": ["b:%d" % JOY_BUTTON_B],
 		"super": ["b:%d" % JOY_BUTTON_Y], "ultimate": ["b:%d" % JOY_BUTTON_LEFT_SHOULDER],
@@ -377,14 +376,13 @@ func sim_input(state: Dictionary) -> SimInput:
 	input.move_dir = Facing.from_stick(move_vector(state), 0.01)
 	input.normal = state.normal.pressed
 	input.unique = state.unique.pressed
-	input.defense = state.defense.pressed
-	input.defense_held = state.defense.held
 	input.dodge = state.dodge.pressed
 	# The Skills cast when the button lets go (SimInput.special_1_held): a tap casts at once, a hold aims.
 	input.special_1_held = state.special_1.held
 	input.special_2_held = state.special_2.held
+	input.special_3_held = state.special_3.held
 	input.super_held = state.super.held
-	if touch_aim != Vector2.ZERO and (input.special_1_held or input.special_2_held or input.super_held):
+	if touch_aim != Vector2.ZERO and (input.special_1_held or input.special_2_held or input.special_3_held or input.super_held):
 		input.aim_dir = Facing.from_stick(touch_aim, 0.01)
 	input.auto_flags = AutoSettings.flags()
 	return input

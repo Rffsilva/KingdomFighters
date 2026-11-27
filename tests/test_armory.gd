@@ -90,7 +90,7 @@ func _test_equip_from_armory() -> void:
 		_check(menu.account.pieces.size() == 1 and menu.account.pieces[0].item == GearInstance.base_of(worn),
 			"the piece it replaced went back in")
 		_check(AccountStore.load_saved(TEST_ACCOUNT).pieces.size() == 1, "and the Armory is saved")
-		_check(c.owned.size() == 6, "the character owns only what it wears")
+		_check(c.owned.size() == 5, "the character owns only what it wears")
 	menu.queue_free()
 
 
@@ -179,7 +179,7 @@ func _test_shared_between_characters() -> void:
 	var item := piece.to_instance()
 	b.owned.append(item)
 	chest.pieces.erase(piece)
-	_check(a.owned.size() == 6 and b.owned.size() == 7, "a piece taken by one is no longer there for the other")
+	_check(a.owned.size() == 5 and b.owned.size() == 6, "a piece taken by one is no longer there for the other")
 
 
 func _test_vault_migration() -> void:
@@ -203,7 +203,7 @@ func _test_vault_migration() -> void:
 	_check(chest.pieces.size() == 3 and chest.kingdom.size() == 1 and chest.gold == 77,
 		"the character's 2 spares joined the chest's piece; the Kingdom Bank and the gold are untouched")
 	var back := CharacterSheet.from_dict(vault.roster.slots[0])
-	_check(back.owned.size() == 6 and back.weapons[0] != null, "the character keeps what it wears")
+	_check(back.owned.size() == 5 and back.weapons[0] != null, "the character keeps what it wears")
 	AccountVault.tuck_spares(vault)
 	var again := AccountChest.new()
 	AccountStore.from_dict(vault.chest, again)

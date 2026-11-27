@@ -533,7 +533,7 @@ func _card(p: FighterStats, is_character: bool) -> Control:
 	var icons := HBoxContainer.new()
 	icons.add_theme_constant_override("separation", 4)
 	card.add_child(icons)
-	for w in [p.main_hand(), p.off_hand]:
+	for w in [p.main_hand()]:
 		if w:
 			icons.add_child(_card_icon(w.display_name, func(v: ItemIcon): v.set_item(w)))
 	var skills: Array[ActionData] = []
@@ -562,10 +562,10 @@ func _card_icon(tip: String, show: Callable) -> ItemIcon:
 	return v
 
 
-## "Wand + Catalyst".
+## The weapon's name ("Fists" with none).
 static func loadout_name(p: FighterStats) -> String:
 	var hands := PackedStringArray()
-	for w in [p.main_hand(), p.off_hand]:
+	for w in [p.main_hand()]:
 		if w:
 			hands.append(w.display_name)
 	return " + ".join(hands) if not hands.is_empty() else "Fists"

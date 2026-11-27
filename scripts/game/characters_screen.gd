@@ -806,7 +806,7 @@ func _open_gear(slot: int) -> void:
 	if not _draft.weapons_chosen:
 		for k in CharacterSheet.WEAPON_KEYS.size():
 			var w: WeaponData = gear.get(CharacterSheet.WEAPON_KEYS[k]) if gear else null
-			_draft.weapons[k] = w if w and w in hand_choices(k) else null
+			_draft.weapons[k] = w if w and w in weapon_choices() else null
 	if not _draft.armor_chosen:
 		for k in CharacterSheet.ARMOR_KEYS.size():
 			_draft.armor[k] = gear.get(CharacterSheet.ARMOR_KEYS[k]) if gear else null
@@ -817,22 +817,18 @@ func _open_gear(slot: int) -> void:
 
 
 ## Where the empty armor silhouettes start in ItemIcons.slot_texture (after
-## the 4 hands), and the size of a picker row's icon.
+## the 4 hand slots, only the first used), and the size of a picker row's icon.
 const PICKER_ARMOR_SLOT := 4
 const PICKER_ICON := 48
-const HAND_NAMES := ["Main hand", "Off hand"]
+const WEAPON_NAME := "Weapon"
 const SLOT_NAMES := ["Helm", "Gloves", "Chest", "Pants"]
-const SKILL_SLOT_NAMES := ["Special 1", "Special 2", "Super"]
+const SKILL_SLOT_NAMES := ["Special 1", "Special 2", "Super", "Special 3"]
 
 
-## The weapons a hand can hold: any but an off hand item in the main hand,
-## a Shield, Seal, Catalyst or Buckler or a one-handed weapon in the off hand (weapons have no
-## stat requirements since 2026-10-24); null is empty.
-static func hand_choices(hand: int) -> Array:
+## The weapons a character can hold (weapons have no stat requirements since 2026-10-24); null is empty.
+static func weapon_choices() -> Array:
 	var out: Array = [null]
-	for w in CATALOG.weapons:
-		if w.is_off_hand() == (hand == 1) or (hand == 1 and w.can_off_hand()):
-			out.append(w)
+	out.append_array(CATALOG.weapons)
 	return out
 
 
@@ -860,15 +856,10 @@ func skill_choices(index: int, p: FighterStats) -> Array:
 	return out
 
 
-## " - base 12, Light 14 / Medium 18 / Heavy 22" for the weapon in `hand`: the
-## damage this character deals with it, next to the other hand's weapon.
-func _damage_brief(hand: int, w: WeaponData, s: FighterStats) -> String:
+## " - base 12, Combo 14 / 18 / 22, Unique 30" for the weapon: the damage this character deals with it.
+func _damage_brief(w: WeaponData, s: FighterStats) -> String:
 	if w == null:
 		return ""
-	if w.is_off_hand():
-		return " - %s" % WeaponReadout.off_hand_text(w, s, rules)
-	if hand == 1:
-		return " - %s" % WeaponReadout.dual_text(w, s, rules).replace("\n", "; ")
 	return " - base %d, Combo %d / %d / %d, Unique %d" % [w.damage,
 		WeaponReadout.attack_damage(w, w.light_attack, s, rules),
 		WeaponReadout.attack_damage(w, w.medium_attack, s, rules),
@@ -876,21 +867,15 @@ func _damage_brief(hand: int, w: WeaponData, s: FighterStats) -> String:
 		WeaponReadout.attack_damage(w, w.unique_action(), s, rules)]
 
 
-func _show_weapons(focus_hand := 0, focus_next := true) -> void:
+func _show_weapons(_focus_hand := 0, focus_next := true) -> void:
 	_start_page(Page.WEAPONS, "%s: weapons" % _draft.name)
 	var s := _draft.fighter_stats()
-	_text("Choose your main hand weapon and your off hand: a Shield, Seal, Catalyst or Buckler, which gives the block (without one, B parries). Two-handed weapons take both hands. Next: armor, then Skills.")
+	_text("Choose your weapon. Hammers, Axes, Flails and Clubs come with a shield: Y blocks. Two-handed weapons hit hardest. Next: armor, then Skills.")
 	var grid := _picker_grid()
-	var focus: Button = null
-	for hand in HAND_NAMES.size():
-		var main: WeaponData = _draft.weapons[0]
-		var blocked := hand == 1 and main != null and main.two_handed
-		var w: WeaponData = _draft.weapons[hand]
-		var buttons := _picker_row(grid, HAND_NAMES[hand],
-			"(two-handed main hand)" if blocked else _weapon_text(w) + _damage_brief(hand, w, s), func(step): _cycle_weapon(hand, step), blocked,
-			_item_icon(w, hand))
-		if hand == focus_hand:
-			focus = buttons[1] if focus_next else buttons[0]
+	var w: WeaponData = _draft.weapons[0]
+	var buttons := _picker_row(grid, WEAPON_NAME, _weapon_text(w) + _damage_brief(w, s), func(step): _cycle_weapon(step), false,
+		_item_icon(w, 0))
+	var focus: Button = buttons[1] if focus_next else buttons[0]
 	var p := _draft.to_preset(CATALOG.presets, BASE)
 	var next := _button(_body, "Next: armor", _show_armor)
 	_button(_body, UiTheme.keyed("Cancel", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)), _stop_level)
@@ -898,11 +883,11 @@ func _show_weapons(focus_hand := 0, focus_next := true) -> void:
 	_show_side(p)
 
 
-func _cycle_weapon(hand: int, step: int) -> void:
-	var choices := hand_choices(hand)
-	var i := maxi(choices.find(_draft.weapons[hand]), 0)
-	_draft.weapons[hand] = choices[posmod(i + step, choices.size())]
-	_show_weapons(hand, step > 0)
+func _cycle_weapon(step: int) -> void:
+	var choices := weapon_choices()
+	var i := maxi(choices.find(_draft.weapons[0]), 0)
+	_draft.weapons[0] = choices[posmod(i + step, choices.size())]
+	_show_weapons(0, step > 0)
 
 
 func _show_armor(focus_slot := 0, focus_next := true) -> void:
@@ -992,7 +977,7 @@ func _confirm_gear() -> void:
 static func _weapon_text(w: WeaponData) -> String:
 	if w == null:
 		return "Empty"
-	return "%s  (%s%s)" % [w.display_name, w.types_text(), ", two-handed" if w.two_handed else ""]
+	return "%s  (%s%s)" % [w.display_name, w.types_text(), ", two-handed" if w.two_handed else ", with a shield" if w.blocks() else ""]
 
 
 static func _armor_text(piece: ArmorData, with_needs := true) -> String:

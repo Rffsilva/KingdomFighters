@@ -412,7 +412,7 @@ func meets_piece(piece) -> bool:
 	var base = piece.item if piece is LootItem else piece
 	var p := sheet.fighter_stats()
 	if base is WeaponData:
-		return base.requirements_met(p, false) or (base.is_off_hand() and base.requirements_met(p, true))
+		return base.requirements_met(p)
 	return p.meets_requirement(base)
 
 
@@ -546,20 +546,12 @@ func _piece_header(piece, extra: String, icon_size := 96, with_damage := true) -
 		_small(text, damage_text(piece))
 
 
-## A weapon's base damage, scaling and the damage the character deals with it
-## (WeaponReadout), next to the weapon in the other hand when it is worn.
-func _partner_of(w: WeaponData) -> WeaponData:
-	var k := sheet.weapons.find(w) if sheet else -1
-	return sheet.weapons[k ^ 1] if k >= 0 else null
-
-
+## A weapon's base damage, scaling and the damage the character deals with it (WeaponReadout).
 func damage_text(w: WeaponData, stand_in: WeaponData = null) -> String:
 	var shown := stand_in if stand_in else w
 	if sheet == null:
 		return WeaponReadout.text(shown, null, rules)
-	var k := sheet.weapons.find(w)
-	var partner: WeaponData = sheet.weapons[k ^ 1] if k >= 0 else null
-	return WeaponReadout.text(shown, sheet.fighter_stats(), rules, partner)
+	return WeaponReadout.text(shown, sheet.fighter_stats(), rules)
 
 
 ## A character's piece that is still the shared data (the starting gear, a

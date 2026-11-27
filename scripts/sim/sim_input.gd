@@ -2,7 +2,7 @@ class_name SimInput
 extends RefCounted
 ## One fighter's input for one tick. Buttons are true only on the tick they
 ## were pressed. The kit (docs/design/combat-rework.md): Combo and Unique
-## attacks, Defend (block / parry), Dodge, 2 Specials and a Super (Ultimates
+## attacks, Defend (block / parry), Dodge, 3 Specials (LB, RB, LT) and a Super (Ultimates
 ## were retired into Supers, docs/design/skill-rework.md).
 
 var move_dir := Facing.NONE
@@ -17,17 +17,19 @@ var unique := false
 ## medium through the Combo's chain, counters and dash attack. Only the AI
 ## presses it, so a boss keeps its three attacks.
 var medium_attack := false
-## Block with an off hand, parry without one (the weapon's defense).
+## Block (a shield weapon's defense, on the Unique button).
 var defense := false
 ## Defense is held this tick (keeps a shield's block up).
 var defense_held := false
 ## The dash, which is also the dodge.
 var dodge := false
 ## Switch weapon set. No button sends it any more (the second weapon is gone,
-## The two Specials and the Super.
+## The three Specials and the Super.
 var special_1 := false
-var special_extra := -1 ## AI/boss only: index of a Special beyond the two buttons
+var special_extra := -1 ## AI/boss only: index of a Special beyond the three buttons
 var special_2 := false
+## LT: the third Special (trinity step 4b).
+var special_3 := false
 var super_move := false
 ## Cast on release (docs/design/roles-and-stats.md rule 6): the player's Skill buttons are sent as held, and the
 ## sim casts on the tick a button lets go (a tap casts at once, a longer hold aims with the held direction first).
@@ -35,6 +37,7 @@ var super_move := false
 ## tutorial's demos: a press and a release in one tick).
 var special_1_held := false
 var special_2_held := false
+var special_3_held := false
 var super_held := false
 ## A Survivors card picked this tick (1 to 3), 0 for none: the run's cards
 ## travel in the input so a party's games all pick the same.

@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_weapon"]
 [ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_armor"]
 [ext_resource type="Resource" path="res://data/weapons/wand/birch_wand.tres" id="2_wand"]
-[ext_resource type="Resource" path="res://data/weapons/catalyst/cracked_crystal.tres" id="3_catalyst"]
 [ext_resource type="Resource" path="res://data/armor/apprentice/apprentice_helm.tres" id="4_light_helm"]
 [ext_resource type="Resource" path="res://data/armor/apprentice/apprentice_gloves.tres" id="5_light_gloves"]
 [ext_resource type="Resource" path="res://data/armor/apprentice/apprentice_chest.tres" id="6_light_chest"]
@@ -25,7 +24,7 @@ display_name = "Wizard"
 description = "Intelligence. Fights from afar behind a Barrier that refills when nothing hits it."
 starting_stats = Array[int]([0, 6, 0, 0, 0])
 recommended_stats = Array[int]([0, 75, 5, 0, 5, 15])
-weapons = Array[ExtResource("1_weapon")]([ExtResource("2_wand"), ExtResource("3_catalyst")])
+weapons = Array[ExtResource("1_weapon")]([ExtResource("2_wand")])
 armor = Array[ExtResource("1_armor")]([ExtResource("4_light_helm"), ExtResource("5_light_gloves"), ExtResource("6_light_chest"), ExtResource("7_light_pants")])
 starter_specials = Array[ExtResource("sk_action")]([ExtResource("sk_special_0"), ExtResource("sk_special_1"), ExtResource("sk_special_2"), ExtResource("sk_special_3")])
 starter_supers = Array[ExtResource("sk_action")]([ExtResource("sk_super_0"), ExtResource("sk_super_1"), ExtResource("sk_super_2")])

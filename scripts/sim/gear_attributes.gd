@@ -65,7 +65,7 @@ static func summary(items: Array) -> PackedStringArray:
 ## Lines of "Armor: ...", "Weapons: ..."; empty when no piece holds a gem.
 static func worn_summary(p: FighterStats) -> PackedStringArray:
 	var out := PackedStringArray()
-	var groups := [["Armor", p.armor()], ["Weapons", [p.main_hand(), p.off_hand]]]
+	var groups := [["Armor", p.armor()], ["Weapons", [p.main_hand()]]]
 	for group in groups:
 		var lines := summary(group[1])
 		if not lines.is_empty():

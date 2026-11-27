@@ -56,7 +56,7 @@ func _init() -> void:
 	var worn_weapon = sheet.weapons[0]
 	var other: WeaponData = null
 	for w in load("res://data/training_catalog.tres").weapons:
-		if w != worn_weapon and not w.is_off_hand() and w.damage > 0:
+		if w != worn_weapon and w.damage > 0:
 			other = w
 			break
 	var preview := chest.stat_rows(0, other)

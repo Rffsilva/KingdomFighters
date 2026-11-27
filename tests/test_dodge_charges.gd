@@ -7,8 +7,9 @@ extends SceneTree
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
-const SHIELD: WeaponData = preload("res://data/weapons/round_shield/round_shield.tres")
-const SEAL: WeaponData = preload("res://data/weapons/sunward_seal/sunward_seal.tres")
+## A marker for "this fighter's weapon is a shield weapon" (see _sim); a shield is a flag on the weapon now.
+const SHIELD := "shield"
+const BLOCK: ActionData = preload("res://data/weapons/shield_guard/guard.tres")
 const SPEAR: WeaponData = preload("res://data/weapons/spear/spear.tres")
 const FISTS: WeaponData = preload("res://data/weapons/fists/fists.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
@@ -24,7 +25,6 @@ func _init() -> void:
 	_test_state_and_checksum()
 	_test_y_is_block_with_a_shield()
 	_test_y_is_the_unique_without_one()
-	_test_other_off_hands_do_not_block()
 	_test_nobody_parries()
 	_test_a_missed_block_costs_only_its_recovery()
 	_test_perfect_block_rewards()
@@ -44,10 +44,16 @@ func _check(ok: bool, message: String) -> void:
 		_failures.append(message)
 
 
-func _sim(off_hand: WeaponData = null, main: WeaponData = null, gap := 10) -> CombatSim:
+func _sim(shield_on = null, main: WeaponData = null, gap := 10) -> CombatSim:
 	var p: FighterStats = PLAYER.duplicate()
 	p.weapon = main
-	p.off_hand = off_hand
+	# Any non-null first argument (the old off hand slot) gives the main weapon a shield (Y blocks).
+	if shield_on != null:
+		var w: WeaponData = (main if main else FISTS).duplicate()
+		w.shield = true
+		w.soldier_unit = &""
+		w.defense = BLOCK
+		p.weapon = w
 	var d: FighterStats = DUMMY.duplicate()
 	d.ai_attack_interval = 0
 	var sim := CombatSim.new(CONFIG, 1)
@@ -144,7 +150,7 @@ func _test_state_and_checksum() -> void:
 func _test_y_is_block_with_a_shield() -> void:
 	var sim := _sim(SHIELD)
 	var f := sim.fighters[0]
-	var block := SHIELD.defense
+	var block := BLOCK
 	_check(block.startup == 2 and block.active == 14 and block.recovery == 6, "Block is 2 / 14 / 6")
 	_check(sim.weapon_of(f).defense == block, "a shield gives the Block")
 	_step(sim, 1, "unique")
@@ -162,12 +168,6 @@ func _test_y_is_the_unique_without_one() -> void:
 	_check(bare.fighters[0].action != null and bare.fighters[0].action.kind == ActionData.Kind.ATTACK, "Fists: the Unique too")
 
 
-func _test_other_off_hands_do_not_block() -> void:
-	for off in [SEAL, load("res://data/weapons/catalyst/catalyst.tres"), load("res://data/weapons/wasp_buckler/wasp_buckler.tres")]:
-		var sim := _sim(off)
-		_check(sim.weapon_of(sim.fighters[0]).defense == null, "%s gives no block" % off.display_name)
-
-
 func _test_nobody_parries() -> void:
 	var sim := _sim()
 	_step(sim, 1, "defense")
@@ -182,7 +182,7 @@ func _test_nobody_parries() -> void:
 func _test_a_missed_block_costs_only_its_recovery() -> void:
 	var sim := _sim(SHIELD, null, 300)
 	var f := sim.fighters[0]
-	var block := SHIELD.defense
+	var block := BLOCK
 	var hp := f.health_milli
 	_step(sim, 1, "unique")
 	_step(sim, block.startup + block.active + block.recovery)

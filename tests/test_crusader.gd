@@ -33,14 +33,14 @@ const RULES := preload("res://scripts/sim/stat_rules.gd")
 ## loadout (the Flails on set 1), so each Skill keeps a button whatever the
 ## preset equips now (the preset's own picks are checked by the sets test).
 const TEST_KIT := {
-	"weapon": FLAIL, "off_hand": null, "specials": [preload("res://data/specials/burning_charge.tres"), preload("res://data/specials/censer_storm.tres"), preload("res://data/specials/hallowed_embers.tres")],
+	"weapon": FLAIL, "specials": [preload("res://data/specials/burning_charge.tres"), preload("res://data/specials/censer_storm.tres"), preload("res://data/specials/hallowed_embers.tres")],
 	"supers": [preload("res://data/supers/zealots_fury.tres"), preload("res://data/supers/aegis_of_flame.tres")],
 	"ultimate": preload("res://data/supers/crusade.tres"),
 }
 
 ## The second fixture loadout (the kits that used to be weapon set 2).
 const TEST_KIT_2 := {
-	"weapon": STAR, "off_hand": null,
+	"weapon": STAR,
 	"specials": [preload("res://data/specials/falling_star.tres"), preload("res://data/specials/holy_pillar.tres"), preload("res://data/specials/shoulder_charge.tres")],
 	"supers": [preload("res://data/supers/cleansing_fire.tres"), preload("res://data/supers/divine_verdict.tres")],
 	"ultimate": preload("res://data/supers/pyre.tres"),
@@ -149,7 +149,7 @@ func _dot(events: Array[Dictionary]) -> int:
 ## dummy (no AI) `distance` px to the east (center to center), facing west.
 func _crusader_sim(distance := 60, set := 0, dummy_rank := FighterStats.Rank.NORMAL) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
-	for field in ["weapon", "off_hand", "specials", "supers"]:
+	for field in ["weapon", "specials", "supers"]:
 		player.set(field, CRUSADER.get(field))
 	var kit: Dictionary = TEST_KIT_2 if set == 1 else TEST_KIT
 	for field in kit:
@@ -180,7 +180,6 @@ func _lost(sim: CombatSim) -> int:
 func _gatling_is_a_true_combo(main: WeaponData, off: WeaponData) -> void:
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = main
-	player.off_hand = off
 	var dummy_stats: FighterStats = DUMMY.duplicate()
 	dummy_stats.ai_attack_interval = 0
 	var sim := CombatSim.new(CONFIG)
@@ -217,7 +216,7 @@ func test_crusader_preset_is_a_level_30_build() -> void:
 	_check(CRUSADER.stat_points_spent() == 180, "180 stat points (got %d)" % CRUSADER.stat_points_spent())
 	_check(CRUSADER.strength >= 80 and CRUSADER.spirit >= 80 and CRUSADER.intelligence == 0
 		and CRUSADER.dexterity == 0, "a Strength / Spirit build")
-	_check(CRUSADER.weapon.family_id() == STAR.id and CRUSADER.off_hand == null, "a two-handed Dawnbreaker family weapon")
+	_check(CRUSADER.weapon.family_id() == STAR.id, "a two-handed Dawnbreaker family weapon")
 	_check(CRUSADER.learned_specials.size() == 10 and CRUSADER.learned_supers.size() == 9, "10 Specials and 9 Supers learned")
 	var learned := CRUSADER.learned_specials + CRUSADER.learned_supers
 	for a in learned:
@@ -274,7 +273,7 @@ func test_censer_flail_stats() -> void:
 	for sc in [FLAIL.scaling]:
 		_check(sc.strength == 364 and sc.spirit == 364, "scales Str 364 / Spirit 364")
 	_check(FLAIL.light_attack == MACE.light_attack and FLAIL.medium_attack == MACE.medium_attack
-		and FLAIL.heavy_attack == MACE.heavy_attack and FLAIL.defense == MACE.defense, "the Flails' move set")
+		and FLAIL.heavy_attack == MACE.heavy_attack and (FLAIL.defense == MACE.defense or FLAIL.shield), "the Flails' move set")
 	_check(FLAIL.attack_damage(FLAIL.light_attack) == 13, "light: 9 at 0 stats")
 	_check(FLAIL.school == WeaponData.School.MELEE and MACE.school == WeaponData.School.MELEE,
 		"Melee school: Strength grows both")
@@ -315,7 +314,6 @@ func test_morning_star_crush_combos_from_the_combo() -> void:
 		for distance in [52, 75]:
 			var player: FighterStats = PLAYER.duplicate()
 			player.weapon = STAR
-			player.off_hand = null
 			var specials: Array[ActionData] = [crush]
 			player.specials = specials
 			var dummy_stats: FighterStats = DUMMY.duplicate()
@@ -565,7 +563,6 @@ func test_templar_set_stats() -> void:
 		"without Spirit the Vestments give no Health, its defense stays")
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = STAR
-	player.off_hand = null
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(player, Vector2i(0, 0), 0)
 	sim.add_fighter(wearer, Vector2i(60, 0), 4)

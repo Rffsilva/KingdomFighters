@@ -27,8 +27,12 @@ func _duel(gap_px: int, with_target := true) -> CombatSim:
 	c.arena_half_height = 2000
 	var sim := CombatSim.new(c, 3)
 	var p: FighterStats = HAMMER.duplicate()
+	if p.weapon and p.weapon.shield:
+		# A shield weapon's Y is the Block, which stays in the player's hands; these duels test the Unique.
+		p.weapon = p.weapon.duplicate()
+		p.weapon.shield = false
+		p.weapon.defense = null
 	p.team = 1
-	p.off_hand = null
 	sim.add_fighter(p, Vector2i.ZERO, 2)
 	if with_target:
 		var t: FighterStats = DUMMY.duplicate()

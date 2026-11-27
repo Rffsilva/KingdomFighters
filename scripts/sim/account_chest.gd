@@ -25,6 +25,10 @@ var realm := KingdomState.new()
 ## Boss kills without their unique, per boss (unit id): the chance grows with each
 ## (UniqueTable.miss_percent) until it drops.
 var unique_misses: Dictionary = {}
+## Retired pieces (RetiredGear) the save held, turned into gold when it was read: how many, and the gold they
+## added to `gold`. Never saved; the loader says so once and clears them.
+var retired_gold := 0
+var retired_count := 0
 ## When the chest was last changed (seconds since 1970), written by
 ## AccountStore.save; 0 for a save from before.
 var saved_at := 0

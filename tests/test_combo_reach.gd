@@ -54,7 +54,7 @@ func test_every_weapon_attack_reaches_its_range() -> void:
 		if dir == "training_dummy" or not ResourceLoader.exists(path):
 			continue
 		var w: WeaponData = load(path)
-		if w.is_off_hand() or dir in RANGED_COMBOS:
+		if dir in RANGED_COMBOS:
 			continue
 		for slot in ["light_attack", "medium_attack", "heavy_attack"]:
 			var a: ActionData = w.get(slot)
@@ -89,8 +89,6 @@ func test_every_weapon_attack_follows_the_attack_design() -> void:
 		if dir == "training_dummy" or not ResourceLoader.exists(path):
 			continue
 		var w: WeaponData = load(path)
-		if w.is_off_hand():
-			continue
 		var before: ActionData = null
 		for slot in max_startup:
 			var a: ActionData = w.get(slot)

@@ -35,10 +35,14 @@ func _config() -> SimConfig:
 func _duel(player: FighterStats, gap_px: int, seed_value := 3, with_specials := true) -> CombatSim:
 	var sim := CombatSim.new(_config(), seed_value)
 	var p: FighterStats = player.duplicate()
+	if p.weapon and p.weapon.shield:
+		# A shield weapon's Y is the Block, which stays in the player's hands; these duels test the Unique.
+		p.weapon = p.weapon.duplicate()
+		p.weapon.shield = false
+		p.weapon.defense = null
 	if not with_specials:
 		p.specials = []
 	p.team = 1
-	p.off_hand = null
 	sim.add_fighter(p, Vector2i.ZERO, 2)
 	var t: FighterStats = DUMMY.duplicate()
 	t.ai = null

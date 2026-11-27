@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
 [ext_resource type="Resource" path="res://data/weapons/censer_flail/seraph_censer.tres" id="r3"]
-[ext_resource type="Resource" path="res://data/weapons/round_shield/jotun_bulwark.tres" id="r4"]
 [ext_resource type="Resource" path="res://data/armor/seraph/seraph_helm.tres" id="r5"]
 [ext_resource type="Resource" path="res://data/armor/seraph/seraph_gloves.tres" id="r6"]
 [ext_resource type="Resource" path="res://data/armor/seraph/seraph_chest.tres" id="r7"]
@@ -43,7 +42,6 @@ carry_weight = 18
 weapon = ExtResource("r3")
 ender_pick = 2
 unique_pick = 0
-off_hand = ExtResource("r4")
 helm = ExtResource("r5")
 gloves = ExtResource("r6")
 chest = ExtResource("r7")

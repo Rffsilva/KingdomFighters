@@ -541,6 +541,46 @@ def round_shield():
 
 
 
+def holy_shield():
+    """A big round shield for the Crusader's weapon, centered on the hand: cream and gilded quarters,
+    a gold rim and a domed gilded boss (the Round Shield's build, re-toned holy)."""
+    m = Mesh()
+    n = 24
+    R = 30
+    for k in range(n):
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        color = BONE if (k // 3) % 2 == 0 else STEEL
+        m += slab([(0, 0), (R * math.cos(a0), R * math.sin(a0)), (R * math.cos(a1), R * math.sin(a1))], 3.0,
+                  color, axis="y", inset=0.0)
+        rim = [(R * math.cos(a0), R * math.sin(a0)), (31.5 * math.cos(a0), 31.5 * math.sin(a0)),
+               (31.5 * math.cos(a1), 31.5 * math.sin(a1)), (R * math.cos(a1), R * math.sin(a1))]
+        m += slab(rim, 4.0, GOLD, axis="y", inset=0.0)
+        if k % 2 == 0:
+            m += box((28.5 * math.cos(a0), 2.2, 28.5 * math.sin(a0)), (1.4, 1.0, 1.4), GOLD_DARK)
+    m += sphere((0, 2.0, 0), (9, 5, 9), 8, 3, GOLD)
+    return m
+
+
+def bark_shield():
+    """A big round bark shield for the Druid's weapon, centered on the hand: bark planks, a mossy rim
+    and a knotted wooden boss (the Round Shield's build, re-toned wild)."""
+    m = Mesh()
+    n = 24
+    R = 30
+    for k in range(n):
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        color = BARK if (k // 3) % 2 == 0 else BARK_DARK
+        m += slab([(0, 0), (R * math.cos(a0), R * math.sin(a0)), (R * math.cos(a1), R * math.sin(a1))], 3.0,
+                  color, axis="y", inset=0.0)
+        rim = [(R * math.cos(a0), R * math.sin(a0)), (31.5 * math.cos(a0), 31.5 * math.sin(a0)),
+               (31.5 * math.cos(a1), 31.5 * math.sin(a1)), (R * math.cos(a1), R * math.sin(a1))]
+        m += slab(rim, 4.0, MOSS if k % 3 else WOOD_DARK, axis="y", inset=0.0)
+        if k % 2 == 0:
+            m += box((28.5 * math.cos(a0), 2.2, 28.5 * math.sin(a0)), (1.4, 1.0, 1.4), LEAF)
+    m += sphere((0, 2.0, 0), (9, 5, 9), 8, 3, WOOD_LIGHT)
+    return m
+
+
 # --- The Barbarian's gear tiers: Tribesman (stone and hide), Warlord (the
 # War Hammer, Greatmaul and Round Shield above), Bloodbear (claw-banded iron),
 # Jotun King (frost-giant bone and glowing runes) ---
@@ -1041,6 +1081,8 @@ WEAPONS = {
     "demon_hellbow": (demon_hellbow, (36, 80), True),
     "drake_recurve": (drake_recurve, (40, 88), True),
     "round_shield": (round_shield, (66, 66), True),
+    "holy_shield": (holy_shield, (66, 66), True),
+    "bark_shield": (bark_shield, (66, 66), True),
     "stonehead_hammer": (stonehead_hammer, (40, 76), False),
     "stonehead_maul": (stonehead_maul, (56, 104), False),
     "hide_shield": (hide_shield, (62, 62), True),
@@ -1057,7 +1099,7 @@ WEAPONS = {
 FACING_TURN = 0.7
 
 # Shields, strapped to the forearm: tilted a little, centered.
-SHIELDS = ("wasp_buckler", "poacher_buckler", "falconer_buckler", "stormfeather_buckler", "round_shield", "hide_shield", "bloodbear_shield", "jotun_bulwark")
+SHIELDS = ("holy_shield", "bark_shield", "round_shield", "hide_shield", "bloodbear_shield", "jotun_bulwark")
 
 
 # Held like books (the rig's `books`): centered, upright, facing the viewer.

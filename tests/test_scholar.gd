@@ -85,7 +85,6 @@ func _sim(main: WeaponData, off: WeaponData, offset: Vector2i, skills: Array = [
 		rank := FighterStats.Rank.NORMAL) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = main
-	player.off_hand = off
 	var specials: Array[ActionData] = []
 	var supers: Array[ActionData] = []
 	for a: ActionData in skills:
@@ -173,10 +172,10 @@ func test_scholar_preset() -> void:
 	_check(p.display_name == "Scholar Codex" and p.level == 30, "a level 30 Scholar")
 	_check(p.stat_points_spent() == 180, "180 stat points (got %d)" % p.stat_points_spent())
 	_check(p.intelligence >= 60 and p.spirit >= 60 and p.strength == 0, "Int and Spirit, no Strength (Stamina comes from gems)")
-	_check(p.weapon.family_id() == CODEX.id and p.weapon.two_handed and p.off_hand == null, "set 1: the two-handed Codex of Ages family")
+	_check(p.weapon.family_id() == CODEX.id and p.weapon.two_handed, "set 1: the two-handed Codex of Ages family")
 	var sim := _sim(null, null, Vector2i(400, 0))
 	var f := sim.fighters[0]
-	for field in ["weapon", "off_hand", "specials", "supers"]:
+	for field in ["weapon", "specials", "supers"]:
 		f.stats.set(field, p.get(field))
 	for set in 1:
 		var skills: Array[ActionData] = []
@@ -201,7 +200,7 @@ func test_scholar_preset() -> void:
 
 func test_litany_scroll_stats() -> void:
 	_check(SCROLL.types() == [ActionData.WeaponClass.MAGIC, ActionData.WeaponClass.HOLY], "Magic and Holy")
-	_check(SCROLL.damage == 14 and not SCROLL.two_handed and not SCROLL.is_shield,
+	_check(SCROLL.damage == 14 and not SCROLL.two_handed,
 		"one-handed, base damage 11, weight 1")
 	for sc in [SCROLL.scaling]:
 		_check(sc.intelligence == 364 and sc.spirit == 364 and sc.strength == 0 and sc.dexterity == 0,

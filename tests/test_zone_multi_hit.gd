@@ -47,7 +47,6 @@ func test_planted_zones_hit_everyone() -> void:
 func test_burning_ground_hurts_three_enemies() -> void:
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = HOLY_WEAPON
-	player.off_hand = null
 	var none: Array[ActionData] = []
 	player.supers = none
 	var only: Array[ActionData] = [BURNING_GROUND]

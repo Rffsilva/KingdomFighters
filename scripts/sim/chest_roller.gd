@@ -189,7 +189,7 @@ static func _roll_piece(rng: DungeonRng, config: ChestConfig, pool: GearPool, ti
 
 
 ## The slots the Gambler sells (docs/design/loot-drops.md, the Gambler).
-enum Gamble { MAIN_HAND, OFF_HAND, HELM, GLOVES, CHEST, PANTS }
+enum Gamble { MAIN_HAND, HELM, GLOVES, CHEST, PANTS }
 
 
 ## The Gambler's piece: one of `archetype`'s own in `slot` (a Gamble value), its tier by `level` (the character's)
@@ -202,21 +202,11 @@ static func gamble(config: ChestConfig, pool: GearPool, archetype: StringName, s
 		return null
 	var rng := DungeonRng.new(seed_value * 61 + slot * 7919 + 29)
 	var list: Array = []
-	if slot <= Gamble.OFF_HAND:
+	if slot == Gamble.MAIN_HAND:
 		for w in entry.weapons:
-			if w.is_off_hand() == (slot == Gamble.OFF_HAND):
-				list.append(w)
+			list.append(w)
 	else:
 		list = entry.candidates(false, slot - Gamble.HELM)
-	# A hybrid has no off hand of its own: it carries its parents', so any archetype's can come (the usable lean
-	# picks the ones its stats can hold).
-	var owner_of := {}
-	if list.is_empty() and slot == Gamble.OFF_HAND:
-		for other in pool.entries:
-			for w in other.weapons:
-				if w.is_off_hand():
-					list.append(w)
-					owner_of[w] = other.archetype
 	var tiers := ChestConfig.as_weights(config.tier_row(level))
 	var item := _pick_from(rng, config, list, tiers, stats)
 	if item == null and not list.is_empty():
@@ -226,7 +216,7 @@ static func gamble(config: ChestConfig, pool: GearPool, archetype: StringName, s
 	if item == null:
 		return null
 	var rarity: int = rng.pick_weighted(lean_rare(ChestConfig.as_weights(config.rarity_row(config.gamble_depth, 0)), rare_percent))
-	var piece := LootItem.new(item, rarity, owner_of.get(item, archetype))
+	var piece := LootItem.new(item, rarity, archetype)
 	piece.gems = _roll_attributes(rng, config, item, rarity, stats)
 	return piece
 

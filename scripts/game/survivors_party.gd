@@ -319,9 +319,11 @@ func _hand_input(input: SimInput, state: Dictionary) -> SimInput:
 	_clicked = 0
 	input.special_1 = false
 	input.special_2 = false
+	input.special_3 = false
 	input.super_move = false
 	input.special_1_held = false
 	input.special_2_held = false
+	input.special_3_held = false
 	input.super_held = false
 	input.pick = pick if pick <= hand.size() else 0
 	return input

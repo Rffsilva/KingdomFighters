@@ -374,6 +374,7 @@ static func _press(sim: CombatSim, input: SimInput, a: ActionData, f: FighterSta
 		match f.specials().find(a):
 			0: input.special_1 = true
 			1: input.special_2 = true
+			2: input.special_3 = true
 			var k:
 				input.special_extra = k
 	elif a.kind == ActionData.Kind.DODGE:

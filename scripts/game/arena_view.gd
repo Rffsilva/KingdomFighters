@@ -2618,7 +2618,7 @@ func _draw_heal_waves() -> void:
 func _draw_cast_indicators() -> void:
 	for i in sim.fighters.size():
 		var f := sim.fighters[i]
-		for k in 3:
+		for k in 4:
 			if f.status == FighterState.Status.KO or not CastIndicator.showing(sim, f, k):
 				continue
 			_draw_cast_shape(f, CastIndicator.describe(sim, f, k), CastIndicator.skill_of(f, k))
@@ -5251,7 +5251,7 @@ func _draw_legend() -> void:
 	var rows := [
 		[["Combo", "normal"], ["Unique", "unique"], ["Dodge", "dodge"]],
 		[["Interact", "interact"], ["Super", "super"]],
-		[["Special 1", "special_1"], ["Special 2", "special_2"]],
+		[["Special 1", "special_1"], ["Special 2", "special_2"], ["Special 3", "special_3"]],
 	]
 	for r in rows.size():
 		var parts: Array[String] = []

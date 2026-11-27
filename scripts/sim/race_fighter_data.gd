@@ -40,11 +40,8 @@ extends Resource
 @export var intro := ""
 
 @export_group("Gear")
-## The weapon family of the main hand and of the off hand (the tier 2 weapon's
-## id, WeaponData.family_id), worn at the tier its level has earned. Empty
-## off hand: two hands on one weapon, or nothing.
+## The weapon family it wields (the tier 2 weapon's id, WeaponData.family_id), worn at the tier its level has earned.
 @export var main_family: StringName
-@export var off_family: StringName
 ## The Combo ender and the Unique it plays out of its family's move set (0 is the family's own;
 ## docs/design/weapon-customization.md). Fixed here so a Fighter always fights the same way.
 @export_range(0, 2) var ender_pick := 0

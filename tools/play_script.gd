@@ -104,7 +104,7 @@ func _seed_character(char_name: String, level: int, preset := "") -> void:
 	c.level = level
 	if preset != "":
 		var p = load(preset)
-		c.weapons.assign([p.weapon, p.off_hand])
+		c.weapons.assign([p.weapon])
 		c.armor.assign([p.helm, p.gloves, p.chest, p.pants])
 		c.weapons_chosen = true
 		c.armor_chosen = true
@@ -114,7 +114,7 @@ func _seed_character(char_name: String, level: int, preset := "") -> void:
 		c.set_skills.resize(CharacterSheet.SET_SIZE)
 		c.pick_skills_from(p)
 		c.skills_chosen = true
-		for item in [p.weapon, p.off_hand, p.helm, p.gloves, p.chest, p.pants]:
+		for item in [p.weapon, p.helm, p.gloves, p.chest, p.pants]:
 			if item != null:
 				c.owned.append(item)
 	roster.slots[0] = c

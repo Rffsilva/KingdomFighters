@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/shield_guard/guard.tres" id="shield_guard"]
 [ext_resource type="Resource" path="res://data/weapons/club/light.tres" id="2_light"]
 [ext_resource type="Resource" path="res://data/weapons/club/medium.tres" id="3_medium"]
 [ext_resource type="Resource" path="res://data/weapons/club/heavy.tres" id="4_heavy"]
@@ -20,6 +21,9 @@ rarity = 3
 damage = 15
 requirement = 45
 tier = 4
+shield = true
+shield_look = &"bark_shield"
+defense = ExtResource("shield_guard")
 family = &"thornroot_cudgel"
 display_name = "Forgelord's Hammer"
 projectile_offset = 50

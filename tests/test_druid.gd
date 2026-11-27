@@ -35,14 +35,14 @@ const LEGGINGS: ArmorData = preload("res://data/armor/barkhide/mossweave_legging
 ## loadout (the cudgels on set 1), so each Skill keeps a button whatever the
 ## preset equips now (the preset's own picks are checked by the sets test).
 const TEST_KIT := {
-	"weapon": CUDGEL, "off_hand": null, "specials": [preload("res://data/specials/thorn_lash.tres"), preload("res://data/specials/entangling_roots.tres"), preload("res://data/specials/briar_ward.tres")],
+	"weapon": CUDGEL, "specials": [preload("res://data/specials/thorn_lash.tres"), preload("res://data/specials/entangling_roots.tres"), preload("res://data/specials/briar_ward.tres")],
 	"supers": [preload("res://data/supers/bear_form.tres"), preload("res://data/supers/strangling_briars.tres")],
 	"ultimate": preload("res://data/supers/wrath_of_the_wild.tres"),
 }
 
 ## The second fixture loadout (the kits that used to be weapon set 2).
 const TEST_KIT_2 := {
-	"weapon": ELDERTHORN, "off_hand": null,
+	"weapon": ELDERTHORN,
 	"specials": [preload("res://data/specials/feral_pounce.tres"), preload("res://data/specials/blightspore.tres"), preload("res://data/specials/barkskin.tres")],
 	"supers": [preload("res://data/supers/spirit_stampede.tres"), preload("res://data/supers/heartwood_impaler.tres")],
 	"ultimate": preload("res://data/supers/primal_hunt.tres"),
@@ -103,7 +103,7 @@ func _druid_sim(set: int, gap: int) -> CombatSim:
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	var player: FighterStats = PLAYER.duplicate()
-	for field in ["weapon", "off_hand", "specials", "supers",
+	for field in ["weapon", "specials", "supers",
 			"dodge"]:
 		player.set(field, DRUID.get(field))
 	var kit: Dictionary = TEST_KIT_2 if set == 1 else TEST_KIT
@@ -182,7 +182,7 @@ func test_druid_preset_is_a_level_30_strength_intelligence_build() -> void:
 	_check(DRUID.display_name == "Druid Spear" and DRUID.level == 30, "a level 30 Druid")
 	_check(DRUID.stat_points_spent() == 180, "180 stat points (got %d)" % DRUID.stat_points_spent())
 	_check(DRUID.strength >= 60 and DRUID.intelligence >= 60, "a Strength / Intelligence build")
-	_check(DRUID.weapon.family_id() == ELDERTHORN.id and DRUID.off_hand == null, "set 1: the Elderthorn Spear family")
+	_check(DRUID.weapon.family_id() == ELDERTHORN.id, "set 1: the Elderthorn Spear family")
 	_check(DRUID.chest.armor_type == ArmorData.ArmorType.BARKHIDE, "wears Barkhide")
 	var learned := DRUID.learned_specials + DRUID.learned_supers
 	for a in learned:
@@ -220,7 +220,7 @@ func test_druid_weapons_are_melee_and_magic_hybrids() -> void:
 			_check(sc.strength == entry[5] and sc.intelligence == entry[5] and sc.dexterity == 0 and sc.spirit == 0,
 				"%s scales %d / %d with Strength and Intelligence" % [w.display_name, entry[5], entry[5]])
 		_check(w.light_attack == family.light_attack and w.medium_attack == family.medium_attack
-			and w.heavy_attack == family.heavy_attack and w.defense == family.defense,
+			and w.heavy_attack == family.heavy_attack and (w.defense == family.defense or w.shield),
 			"%s shares the %s's move set" % [w.display_name, family.display_name])
 	_check(CUDGEL.attack_damage(CUDGEL.light_attack) == 17, "a cudgel light deals 12 at 0 stats")
 	_check(ELDERTHORN.attack_damage(ELDERTHORN.heavy_attack) == 41, "a spear heavy deals 28 at 0 stats")
@@ -253,7 +253,7 @@ func test_druid_weapons_full_gatling_is_a_true_combo() -> void:
 				break
 			if sim.tick > light_hit and dummy.status != FighterState.Status.HITSTUN:
 				escaped = true
-		_check(f.moveset == w or f.main_hand() == w, "%s in hand" % w.display_name)
+		_check(f.main_hand() == w, "%s in hand" % w.display_name)
 		_check(not escaped, "%s: the dummy stays in hitstun until the heavy hits" % w.display_name)
 		_check(_lost(dummy) == total, "%s: all three attacks hit (%d of %d)" % [w.display_name, _lost(dummy), total])
 

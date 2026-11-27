@@ -25,7 +25,6 @@ func _init() -> void:
 		p.strength = setup[1]
 		p.intelligence = setup[1]
 		p.weapon = setup[0]
-		p.off_hand = null
 		for c in by_class:
 			var a: ActionData = by_class[c]
 			var sim := CombatSim.new(CONFIG, 1)

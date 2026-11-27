@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
 [ext_resource type="Resource" path="res://data/weapons/war_hammer/jotun_rune_hammer.tres" id="r3"]
-[ext_resource type="Resource" path="res://data/weapons/round_shield/jotun_bulwark.tres" id="r4"]
 [ext_resource type="Resource" path="res://data/armor/jotun_king/jotun_skull_crown.tres" id="r5"]
 [ext_resource type="Resource" path="res://data/armor/jotun_king/jotun_gauntlets.tres" id="r6"]
 [ext_resource type="Resource" path="res://data/armor/jotun_king/jotun_bone_plate.tres" id="r7"]
@@ -43,7 +42,6 @@ carry_weight = 14
 weapon = ExtResource("r3")
 ender_pick = 1
 unique_pick = 1
-off_hand = ExtResource("r4")
 helm = ExtResource("r5")
 gloves = ExtResource("r6")
 chest = ExtResource("r7")

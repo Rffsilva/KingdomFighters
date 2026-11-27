@@ -23,7 +23,6 @@ display_name = "Wen Dusthand"
 epithet = "Silent Reaper"
 bio = "Wen took a vow of silence and a vow of the scythe, and death kept the second. They harvest the Graveyard's overgrowth in slow, even arcs and have never once been rushed."
 main_family = &"windreaper"
-off_family = &""
 ender_pick = 1
 unique_pick = 0
 stat_weights = Array[int]([0, 0, 55, 45, 0])

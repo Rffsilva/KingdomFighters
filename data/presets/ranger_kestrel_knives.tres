@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
 [ext_resource type="Resource" path="res://data/weapons/kestrel_knives/stormfeather_knives.tres" id="r3"]
-[ext_resource type="Resource" path="res://data/weapons/wasp_buckler/stormfeather_buckler.tres" id="r4"]
 [ext_resource type="Resource" path="res://data/armor/stormfeather/stormfeather_helm.tres" id="r5"]
 [ext_resource type="Resource" path="res://data/armor/stormfeather/stormfeather_gloves.tres" id="r6"]
 [ext_resource type="Resource" path="res://data/armor/stormfeather/stormfeather_chest.tres" id="r7"]
@@ -41,7 +40,6 @@ dexterity = 180
 weapon = ExtResource("r3")
 ender_pick = 2
 unique_pick = 0
-off_hand = ExtResource("r4")
 helm = ExtResource("r5")
 gloves = ExtResource("r6")
 chest = ExtResource("r7")

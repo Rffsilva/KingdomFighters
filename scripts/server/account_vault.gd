@@ -79,9 +79,15 @@ static func tuck_spares(vault: Dictionary) -> void:
 			continue
 		var sheet := CharacterSheet.from_dict(slots[k])
 		var n := chest.tuck_spares(sheet)
+		# Retired pieces (RetiredGear) a character held become gold in the account, once.
+		if sheet.retired_count > 0:
+			chest.gold += sheet.retired_gold
+			n += sheet.retired_count
 		if n > 0:
 			slots[k] = sheet.to_dict()
 			moved += n
+	if chest.retired_count > 0:
+		moved += chest.retired_count
 	if moved > 0:
 		vault.chest = AccountStore.to_dict(chest)
 

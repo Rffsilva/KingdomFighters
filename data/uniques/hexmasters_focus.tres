@@ -1,30 +1,33 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/weapons/catalyst/light.tres" id="2_light_attack"]
-[ext_resource type="Resource" path="res://data/weapons/catalyst/medium.tres" id="3_medium_attack"]
-[ext_resource type="Resource" path="res://data/weapons/catalyst/heavy.tres" id="4_heavy_attack"]
+[ext_resource type="Resource" path="res://data/weapons/wand/light.tres" id="2_light_attack"]
+[ext_resource type="Resource" path="res://data/weapons/wand/medium.tres" id="3_medium_attack"]
+[ext_resource type="Resource" path="res://data/weapons/wand/heavy.tres" id="4_heavy_attack"]
+[ext_resource type="Resource" path="res://data/weapons/wand/wand_unique.tres" id="99_unique"]
 [ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
 
 [sub_resource type="Resource" id="StatScaling_1"]
 script = ExtResource("9_scaling")
-intelligence = 30
-dexterity = 6
+intelligence = 427
+dexterity = 85
 
 [resource]
 script = ExtResource("1_script")
 id = &"hexmasters_focus"
 unique_id = &"hexmasters_focus"
 rarity = 3
-damage = 23
-requirement = 3
+damage = 22
+requirement = 6
 tier = 1
-family = &"catalyst"
+family = &"wand"
+school = 2
+spell_power = 1
 display_name = "Hexmaster's Focus"
-projectile_offset = 30
-off_hand_kind = 3
+projectile_offset = 35
 scaling = SubResource("StatScaling_1")
 magic = true
 light_attack = ExtResource("2_light_attack")
 medium_attack = ExtResource("3_medium_attack")
 heavy_attack = ExtResource("4_heavy_attack")
+unique = ExtResource("99_unique")

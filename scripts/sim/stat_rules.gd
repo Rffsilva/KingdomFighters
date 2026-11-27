@@ -48,13 +48,6 @@ extends Resource
 @export var super_gain_percent_at_first_level := 175
 
 @export_group("Weapons")
-## When a Skill uses both hands, its damage gets this much extra, in percent
-## (0 = none; the parked dual wielding bonus).
-@export var dual_wield_bonus_percent := 0
-## A one-handed weapon in the off hand (decided 2026-10-30) adds this percent
-## of its base damage to the base of the wearer's attacks.
-@export var off_hand_weapon_damage_percent := 10
-
 @export_group("Skill damage")
 ## A Special's and Super's damage times this percent (2026-11-01 balance
 ## pass; 100 = the Skill's own numbers). At level 1 a Special was worth about half a
@@ -62,19 +55,6 @@ extends Resource
 ## numbers.
 @export var special_damage_percent := 250
 @export var super_damage_percent := 250
-
-@export_group("Off hands")
-## What an off hand's scaling does for the block (docs/design/combat-rework.md).
-## `eff` of the stat points it scales with times these, in tenths of a percent
-## (capped), except the Catalyst's: effective points per extra step of block arc.
-@export var shield_block_cost_cut_per_point := 8
-@export var shield_block_cost_cut_cap := 600
-@export var seal_drain_cut_per_point := 10
-@export var seal_drain_cut_cap := 700
-@export var catalyst_points_per_arc_step := 20
-@export var catalyst_arc_steps_max := 2
-@export var buckler_speed_per_point := 8
-@export var buckler_speed_cap := 500
 
 @export_group("Schools")
 ## The trinity rework (docs/design/roles-and-stats.md, 2026-11-26): the stat that owns an action's school grows its
@@ -257,26 +237,6 @@ func poise_permille(s: FighterStats) -> int:
 ## The shorter Special cooldown from Intelligence, in tenths of a percent.
 func cooldown_cut_tenths(s: FighterStats) -> int:
 	return eff(s.intelligence) * cooldown_cut_tenths_per_point / 1000
-
-
-## What the off hand `w` does for its wearer `s`: tenths of a percent for a
-## Shield (block cost cut), Seal (drain cut) and Buckler (speed), steps of
-## block arc for a Catalyst.
-func off_hand_effect(w: WeaponData, s: FighterStats) -> int:
-	if w.scaling == null:
-		return 0
-	# The tier's weight (40 / 100 / 150 / 200%) and the upgrade level scale it.
-	var points := eff(w.scaling_points(s)) * w.scaling.top_weight() / 100 * GearLevels.percent(w) / 100
-	match w.off_hand_kind:
-		WeaponData.OffHand.SHIELD:
-			return mini(shield_block_cost_cut_cap, points * shield_block_cost_cut_per_point / 1000)
-		WeaponData.OffHand.SEAL:
-			return mini(seal_drain_cut_cap, points * seal_drain_cut_per_point / 1000)
-		WeaponData.OffHand.CATALYST:
-			return mini(catalyst_arc_steps_max, points / (catalyst_points_per_arc_step * 1000))
-		WeaponData.OffHand.BUCKLER:
-			return mini(buckler_speed_cap, points * buckler_speed_per_point / 1000)
-	return 0
 
 
 ## Super gauge gain for the fighter's level, in percent: from

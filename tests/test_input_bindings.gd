@@ -165,12 +165,12 @@ func test_no_input_does_two_things() -> void:
 
 func test_rebinding_onto_a_used_input_swaps() -> void:
 	var b := InputBindings.new()
-	var block_key := b.binding(K, "defense").duplicate()
+	var block_key := b.binding(K, "special_3").duplicate()
 	var other := b.set_binding(K, "special_1", block_key)
-	_check(other == "defense", "the action that held the input is named (got %s)" % other)
+	_check(other == "special_3", "the action that held the input is named (got %s)" % other)
 	_check(b.binding(K, "special_1") == block_key, "Special 1 has the input")
-	_check(b.binding(K, "defense") == [_k(KEY_Q)], "Block took Special 1's old key (got %s)" % [b.binding(K, "defense")])
-	_check(b.set_binding(K, "dodge", [_k(KEY_F)]) == "", "a free key swaps nothing")
+	_check(b.binding(K, "special_3") == [_k(KEY_Q)], "Special 3 took Special 1's old key (got %s)" % [b.binding(K, "special_3")])
+	_check(b.set_binding(K, "dodge", [_k(KEY_G)]) == "", "a free key swaps nothing")
 
 
 func test_keyboard_default_layout() -> void:
@@ -178,7 +178,7 @@ func test_keyboard_default_layout() -> void:
 	var expected := {
 		"move_up": [KEY_W], "move_left": [KEY_A], "move_down": [KEY_S], "move_right": [KEY_D],
 		"normal": [KEY_J], "unique": [KEY_K],
-		"defense": [KEY_L], "dodge": [KEY_SPACE],
+		"special_3": [KEY_F], "dodge": [KEY_SPACE],
 		"special_1": [KEY_Q], "special_2": [KEY_E],
 		"super": [KEY_I], "interact": [KEY_P],
 	}
@@ -201,13 +201,11 @@ func test_keyboard_default_layout() -> void:
 
 func test_old_keyboard_defaults_migrate() -> void:
 	var cfg := ConfigFile.new()
-	cfg.set_value("KEYBOARD", "defense", PackedStringArray([_k(KEY_I)]))
 	cfg.set_value("KEYBOARD", "special_1", PackedStringArray([_k(KEY_1)]))
 	cfg.set_value("KEYBOARD", "ultimate", PackedStringArray([_k(KEY_R)]))
 	cfg.set_value("KEYBOARD", "special_2", PackedStringArray([_k(KEY_U)]))
 	var b := InputBindings.new()
 	b.from_config(cfg)
-	_check(b.binding(K, "defense") == [_k(KEY_L)], "untouched Block moves to L")
 	_check(b.binding(K, "special_1") == [_k(KEY_Q)], "untouched Special 1 moves to Q")
 	_check(b.binding(K, "special_2") == [_k(KEY_U)], "a rebound Special 2 is kept")
 	# Saved between 2026-10-28 and 2026-11-03: the Ultimate on E, which is Interact now.
@@ -354,7 +352,7 @@ func test_there_is_no_weapon_swap_button() -> void:
 	var rt := "a:%d:+" % JOY_AXIS_TRIGGER_RIGHT
 	var lt := "a:%d:+" % JOY_AXIS_TRIGGER_LEFT
 	var s := b.evaluate(_held([rt, lt]))
-	_check(s.super.pressed and s.defense.pressed, "both triggers: the Super and Defend, no swap")
+	_check(s.super.pressed and s.special_3.pressed, "both triggers: the Super and Special 3, no swap")
 	b = InputBindings.new()
 	s = b.evaluate(_held([_k(KEY_TAB)]))
 	_check(not s.normal.held and not s.unique.held, "Tab does nothing")
@@ -580,7 +578,7 @@ func test_arcade_is_the_default_gamepad_preset() -> void:
 	var expect := {
 		"interact": _b(JOY_BUTTON_A), "dodge": _b(JOY_BUTTON_B),
 		"normal": _b(JOY_BUTTON_X), "unique": _b(JOY_BUTTON_Y),
-		"defense": "a:%d:+" % JOY_AXIS_TRIGGER_LEFT, "special_1": _b(JOY_BUTTON_LEFT_SHOULDER),
+		"special_3": "a:%d:+" % JOY_AXIS_TRIGGER_LEFT, "special_1": _b(JOY_BUTTON_LEFT_SHOULDER),
 		"special_2": _b(JOY_BUTTON_RIGHT_SHOULDER), "super": "a:%d:+" % JOY_AXIS_TRIGGER_RIGHT,
 	}
 	for action in expect:
@@ -589,7 +587,7 @@ func test_arcade_is_the_default_gamepad_preset() -> void:
 	var s := b.evaluate(_held([_b(JOY_BUTTON_B)]))
 	_check(s.dodge.pressed, "B dodges")
 	s = b.evaluate(_held(["a:%d:+" % JOY_AXIS_TRIGGER_LEFT]))
-	_check(s.defense.pressed, "LT blocks or parries")
+	_check(s.special_3.pressed, "LT is the third Special")
 
 
 ## Soulslike was retired (2026-11-03): only Default and Custom, and a saved

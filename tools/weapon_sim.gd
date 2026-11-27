@@ -119,7 +119,6 @@ func _fighter(w: WeaponData) -> FighterStats:
 	var f: FighterStats = PLAYER.duplicate()
 	f.display_name = w.display_name
 	f.weapon = w
-	f.off_hand = null
 	f.specials = []
 	f.supers = []
 	f.level = LEVEL

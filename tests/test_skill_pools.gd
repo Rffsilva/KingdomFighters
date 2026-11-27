@@ -145,7 +145,6 @@ func _button(a: ActionData) -> String:
 func _sim(skill: ActionData, gap: int) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = WEAPONS.get(int(skill.required_class), WEAPONS[1])
-	player.off_hand = null
 	player.strength = skill.requires_strength
 	player.intelligence = skill.requires_intelligence
 	player.dexterity = skill.requires_dexterity

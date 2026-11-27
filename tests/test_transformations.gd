@@ -82,7 +82,6 @@ func _test_pool_reach() -> void:
 func _sim() -> CombatSim:
 	var player: FighterStats = BASE.duplicate()
 	player.weapon = HAMMER
-	player.off_hand = null
 	player.supers = [FORM]
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0

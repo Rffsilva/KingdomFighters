@@ -723,7 +723,7 @@ class Player:
 				if plan[0] == "parry":
 					input.defense = true
 					input.defense_held = true
-					if f.stats.blocking_off_hand() != null:
+					if f.stats.has_shield():
 						_hold = BLOCK_HOLD
 					parried += 1
 				else:

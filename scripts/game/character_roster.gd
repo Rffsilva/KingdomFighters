@@ -32,7 +32,29 @@ func load_saved() -> void:
 	for i in mini(saved.size(), SLOTS):
 		if saved[i] is Dictionary and CharacterSheet.is_current(saved[i]):
 			slots[i] = CharacterSheet.from_dict(saved[i])
+	_take_retired_gold()
 	stamp_family()
+
+
+## Retired pieces (RetiredGear) a character's save held were turned into gold: the account takes it in once and
+## the characters are saved without them.
+func _take_retired_gold() -> void:
+	var gold := 0
+	var count := 0
+	for c in slots:
+		if c and c.retired_count > 0:
+			gold += c.retired_gold
+			count += c.retired_count
+			c.retired_gold = 0
+			c.retired_count = 0
+	if count == 0:
+		return
+	RetiredGear.note(count, gold)
+	if _own_chest:
+		var chest := AccountStore.load_saved()
+		chest.gold += gold
+		AccountStore.save(chest)
+	save()
 
 
 ## Every character wears the account's family color (the chest's, FamilyColor): view data on the sheet.

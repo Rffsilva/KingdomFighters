@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/shield_guard/guard.tres" id="shield_guard"]
 [ext_resource type="Resource" path="res://data/weapons/sacred_mace/light.tres" id="2_light_attack"]
 [ext_resource type="Resource" path="res://data/weapons/sacred_mace/medium.tres" id="3_medium_attack"]
 [ext_resource type="Resource" path="res://data/weapons/sacred_mace/heavy.tres" id="4_heavy_attack"]
@@ -18,6 +19,9 @@ id = &"censer_flail"
 damage = 21
 requirement = 15
 tier = 2
+shield = true
+shield_look = &"holy_shield"
+defense = ExtResource("shield_guard")
 school = 0
 display_name = "Censer Flail"
 projectile_offset = 35

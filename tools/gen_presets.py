@@ -43,15 +43,15 @@ TYPE_STATS = [[], ["strength"], ["intelligence"], ["dexterity"], ["spirit"],
     ["intelligence", "dexterity"], ["intelligence", "spirit"], ["dexterity", "spirit"]]
 SLOTS = ["helm", "gloves", "chest", "pants"]
 
-# (archetype, main hand family, off hand family, tier, leftover weights, title, description)
+# (archetype, weapon family, None (no off hand any more), tier, leftover weights, title, description)
 PRESETS = [
-    ("barbarian", "war_hammer", "round_shield", 4, {"strength": 7, "speed": 1, "carry_weight": 2},
+    ("barbarian", "war_hammer", None, 4, {"strength": 7, "speed": 1, "carry_weight": 2},
      "Barbarian Hammer", "Jotun hammer and bulwark: stands in the front and hits like a landslide."),
-    ("wizard", "wand", "catalyst", 4, {"intelligence": 8, "speed": 2},
+    ("wizard", "wand", None, 4, {"intelligence": 8, "speed": 2},
      "Wizard Wand", "Starweaver wand and catalyst: quick spells behind a Barrier."),
-    ("ranger", "kestrel_knives", "wasp_buckler", 4, {"dexterity": 6, "speed": 4},
+    ("ranger", "kestrel_knives", None, 4, {"dexterity": 6, "speed": 4},
      "Ranger Knives", "Throwing knives and a buckler: skirmishes on the move."),
-    ("cleric", "penitent_lash", "sunward_seal", 4, {"spirit": 8, "speed": 2},
+    ("cleric", "penitent_lash", None, 4, {"spirit": 8, "speed": 2},
      "Cleric Lash", "A sunlash and a seal: holy blows, big heals and a deep Health pool."),
     ("gladiator", "colosseum_halberd", None, 3, {"strength": 4, "dexterity": 4, "carry_weight": 2},
      "Gladiator Halberd", "An arena halberd: long reach and Delayed damage."),
@@ -73,25 +73,19 @@ PRESETS = [
      "Ranger Bow", "A recurve bow: shoots from afar and slips away."),
     ("cleric", "last_rite_sceptre", None, 3, {"spirit": 8, "speed": 2},
      "Cleric Sceptre", "A sun sceptre: areas of light and healing."),
-    ("gladiator", "bloodsand_axe", "wasp_buckler", 4, {"strength": 3, "dexterity": 4, "speed": 3},
+    ("gladiator", "bloodsand_axe", None, 4, {"strength": 3, "dexterity": 4, "speed": 3},
      "Gladiator Axe", "A bloodsand axe and a buckler: a quick brawler."),
-    ("crusader", "censer_flail", "round_shield", 4, {"strength": 5, "spirit": 3, "carry_weight": 2},
+    ("crusader", "censer_flail", None, 4, {"strength": 5, "spirit": 3, "carry_weight": 2},
      "Crusader Flail", "A censer flail and a shield: a holy tank."),
-    ("druid", "thornroot_cudgel", "catalyst", 4, {"strength": 3, "intelligence": 5, "speed": 2},
+    ("druid", "thornroot_cudgel", None, 4, {"strength": 3, "intelligence": 5, "speed": 2},
      "Druid Cudgel", "A thorn cudgel and a catalyst: close fighting with spells."),
-    ("assassin", "rimeblood_kris", "wasp_buckler", 4, {"intelligence": 3, "dexterity": 5, "speed": 2},
+    ("assassin", "rimeblood_kris", None, 4, {"intelligence": 3, "dexterity": 5, "speed": 2},
      "Assassin Kris", "A rime kris and a buckler: a fast duelist."),
-    ("scholar", "litany_scroll", "catalyst", 4, {"intelligence": 5, "spirit": 3, "speed": 2},
+    ("scholar", "litany_scroll", None, 4, {"intelligence": 5, "spirit": 3, "speed": 2},
      "Scholar Scroll", "A litany scroll and a catalyst: a spell caster."),
-    ("monk", "dawnfist_wraps", "sunward_seal", 4, {"dexterity": 4, "spirit": 5, "speed": 1},
+    ("monk", "dawnfist_wraps", None, 4, {"dexterity": 4, "spirit": 5, "speed": 1},
      "Monk Wraps", "Dawnfist wraps and a seal: a martial artist with Health."),
-    # Dual wield (2026-10-31): a one-handed weapon in the off hand parries and adds 10% of its damage.
-    ("assassin", "rimeblood_kris", "rimeblood_kris", 4, {"intelligence": 3, "dexterity": 5, "speed": 2},
-     "Assassin Twin Kris", "Two rime kris: parries with the off hand blade and strikes fast."),
 ]
-# Off hand families that are weapons, not blockers: their preset file gets a "_dual" suffix.
-DUAL_OFF = {"rimeblood_kris"}
-OFF_STAT = {}
 
 
 def field(t, k, d=None):
@@ -241,7 +235,7 @@ def main():
         if kit:
             sp, su, ul = [info(p) for p in kit["specials"]], [info(p) for p in kit["supers"]], [info(kit["ultimate"])]
         else:
-            sp = pick_equipped(learned["special"], purposes, primary, 2)
+            sp = pick_equipped(learned["special"], purposes, primary, 3)
             su = pick_equipped(learned["super"], purposes, primary, 1)
             ul = pick_equipped(learned["ultimate"], purposes, primary, 1)
         files.append((arch, fam, title, tier, main_w, off_w, armor, need, learned, sp, su, ul, desc))
@@ -279,7 +273,7 @@ PICKS = {'bloodsand_axe': (1, 1), 'censer_flail': (2, 0), 'codex_of_ages': (1, 0
 
 
 def preset_path(arch, fam, off=None):
-    return "data/presets/%s_%s%s.tres" % (arch, fam, "_dual" if off in DUAL_OFF else "")
+    return "data/presets/%s_%s.tres" % (arch, fam)
 
 
 def write_preset(arch, fam, title, tier, main_w, off_w, armor, need, learned, sp, su, ul, desc):

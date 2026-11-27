@@ -11,7 +11,7 @@ const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const TABLE: AttributeTable = preload("res://data/attributes/attribute_table.tres")
 const HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
 const WAND: WeaponData = preload("res://data/weapons/wand/wand.tres")
-const SHIELD: WeaponData = preload("res://data/weapons/round_shield/round_shield.tres")
+
 const FIREBALL: ActionData = preload("res://data/specials/fireball.tres")
 const CHESTPLATE: ArmorData = preload("res://data/armor/leather/chest.tres")
 const HELM: ArmorData = preload("res://data/armor/leather/helm.tres")
@@ -64,7 +64,6 @@ func _gemmed(item: Resource, ids_sizes: Array) -> Resource:
 func _sim(main: WeaponData, off: WeaponData = null, worn: Array = [], dummy_armor: Array = []) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = main
-	player.off_hand = off
 	for piece in worn:
 		player.set("helm" if piece.slot == ArmorData.Slot.HELM else "chest", piece)
 	var dummy: FighterStats = DUMMY.duplicate()

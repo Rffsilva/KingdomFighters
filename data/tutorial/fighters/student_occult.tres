@@ -22,7 +22,6 @@ intelligence = 40
 dexterity = 30
 spirit = 40
 weapon = ExtResource("2_kris")
-off_hand = ExtResource("3_flail")
 dodge = ExtResource("4_dodge")
 specials = Array[ExtResource("5_action")]([ExtResource("6_rime_knife"), ExtResource("7_roots"), ExtResource("8_gash")])
 refill_on_ko = true

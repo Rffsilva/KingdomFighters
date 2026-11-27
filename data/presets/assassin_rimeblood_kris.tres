@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
 [ext_resource type="Resource" path="res://data/weapons/rimeblood_kris/wraith_kris.tres" id="r3"]
-[ext_resource type="Resource" path="res://data/weapons/wasp_buckler/stormfeather_buckler.tres" id="r4"]
 [ext_resource type="Resource" path="res://data/armor/gloam_wraith/gloam_wraith_helm.tres" id="r5"]
 [ext_resource type="Resource" path="res://data/armor/gloam_wraith/gloam_wraith_gloves.tres" id="r6"]
 [ext_resource type="Resource" path="res://data/armor/gloam_wraith/gloam_wraith_chest.tres" id="r7"]
@@ -42,7 +41,6 @@ dexterity = 108
 weapon = ExtResource("r3")
 ender_pick = 1
 unique_pick = 0
-off_hand = ExtResource("r4")
 helm = ExtResource("r5")
 gloves = ExtResource("r6")
 chest = ExtResource("r7")

@@ -36,7 +36,7 @@ func _run() -> void:
 	page.open(sheet)
 	await process_frame
 	_check(page.is_open() and page.price() == CHEST_CONFIG.gamble_price(12) and page.price() == 1200, "a level 12 character pays 1200 gold a piece")
-	_check(page._tiles.size() == 6 and not page._tiles[0].disabled, "six slots to pick from, open while the gold is enough")
+	_check(page._tiles.size() == 5 and not page._tiles[0].disabled, "five slots to pick from, open while the gold is enough")
 	_check(page._tiles[0].has_focus(), "the first slot is focused when the page opens")
 	_check(page.gamble(ChestRoller.Gamble.HELM, 4), "a gamble with enough gold goes through")
 	_check(page.account.gold == 1800 and page.account.pieces.size() == 1, "the gold is paid and the piece is in the Armory")
