@@ -41,7 +41,7 @@ Ricardo wants WoW's holy trinity (tanks, healers, damage) with roles that come f
 
 ## Threat and roles
 **Built 2026-11-26 (step 5a):** threat, taunts, boss party damage, the role icon and the Glossary entries; see docs/status.md.
-- **Threat is poise damage** (Proposed): a monster goes for whoever has dealt it the most poise damage lately, plus a smaller share of plain damage. Shield weapons double their threat; taunts set it outright. Bosses follow threat too (they are still never stunned or moved). It only changes whom the AI picks, so the sim stays symmetric.
+- **Threat is damage times poise damage** (decided by Ricardo 2026-11-27): every hit adds its damage times its poise damage to the attacker's threat on the target, accumulated per attacker (not whoever broke the poise last); a heavy hit (100 poise) makes its own damage in threat, a hit with no poise makes none. Shield weapons double their threat; taunts set it outright. Bosses follow threat too (they are still never stunned or moved). It only changes whom the AI picks, so the sim stays symmetric.
 - **The weapon picks the tank role** (decided): every Strength class has two-handers (damage, Unique on Y) and shield weapons (tank, Block on Y).
 - **Skills pick the healer role** (decided): Spirit classes have offensive Incantations too.
 - **Party scaling**: from 3 players up, boss hits grow with the party so roles matter; solo never asks for a role, and sworn fighters fill missing roles (Proposed).
