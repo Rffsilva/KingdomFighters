@@ -75,8 +75,8 @@ func _test_hit_threat() -> void:
 	var dealt := before - m.health_milli
 	_check(m.threat.size() > 0, "a hit gives threat")
 	if m.threat.size() > 0:
-		var want := CONFIG.poise_damage[ActionData.Poise.LIGHT] * 1000 * CONFIG.threat_per_poise / 100 + dealt * CONFIG.threat_per_damage / 100
-		_check(absi(m.threat[0] - want) <= 400, "threat is poise plus a quarter of damage (%d vs %d)" % [m.threat[0], want])
+		var want := dealt * CONFIG.poise_damage[ActionData.Poise.LIGHT] / CONFIG.threat_poise_unit
+		_check(absi(m.threat[0] - want) <= 400, "threat is damage times poise damage (%d vs %d)" % [m.threat[0], want])
 		_check(m.threat[1] == 0, "the other player has none")
 
 

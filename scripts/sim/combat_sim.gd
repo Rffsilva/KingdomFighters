@@ -1381,7 +1381,7 @@ func _resolve_hits() -> void:
 		damage_milli = _hold_line(t, f, damage_milli)
 		var absorbed := _take_damage(t, damage_milli, true)
 		if hostile(t, f):
-			add_threat(t, r.attacker, poise_damage * config.threat_per_poise / 100 + damage_milli * config.threat_per_damage / 100)
+			add_threat(t, r.attacker, threat_of_hit(damage_milli, poise_damage))
 			if a.taunt_ticks > 0 and t.health_milli > 0:
 				_taunt(t, r.attacker, a.taunt_ticks)
 		_blood_bond(t, f, damage_milli)
@@ -3492,6 +3492,12 @@ func _advance_poise(f: FighterState) -> void:
 		f.poise_delay_ticks -= 1
 	elif f.poise_milli > 0:
 		f.poise_milli = maxi(0, f.poise_milli - config.poise_drain_per_second * 1000 / TICKS_PER_SECOND)
+
+## A hit's threat (Ricardo, 2026-11-27): its damage times its poise damage, counted for the attacker on the target.
+## A hit with `threat_poise_unit` poise (a heavy) makes its own damage in threat; one with no poise makes none.
+func threat_of_hit(damage_milli: int, poise_damage_milli: int) -> int:
+	return damage_milli * poise_damage_milli / (config.threat_poise_unit * 1000)
+
 
 ## Threat of `by` on `t` grows by `amount_milli`, times the shield percent when `by` holds a shield.
 func add_threat(t: FighterState, by: int, amount_milli: int) -> void:
