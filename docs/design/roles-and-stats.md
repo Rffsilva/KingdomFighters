@@ -73,6 +73,7 @@ A hybrid fuses its parents' uniques (Strength Hyperarmor and taunts, Intelligenc
 ## Skills: fewer, growing with use
 - **12 Skills per class**, pure and hybrid; a hybrid's are about 5 per parent school plus 2 signatures. Every Strength class keeps taunts and control, every Spirit class heals and offensive Incantations, every class a movement Skill.
 - **Skill levels by use**: a Skill earns its own experience when it hits or heals, levels 1 to 20, one point per level in its own tree of about 8 nodes that change how it plays. The Super's six modifiers move into its tree.
+- **Skill budget, not requirements** (decided by Ricardo 2026-11-27): every Skill opens at a low base requirement, and each active tree node costs the same number of stat points (linear, no rising price) from **one budget shared across all Skills**, so a player can overload a favourite Skill and run others at their base version. The budget is a threshold, not spent stat: it never lowers damage. Proposed: the budget is the class's school stats added up, 3 points per node, about 8 nodes per Skill; a hybrid's two stats feed the same budget.
 - **Zero configuration**: unspent points follow a default path by themselves; trees reset for free.
 - The Skill book and Skill quests stay with fewer entries; the starter kit gives the first three. Cut Skills are retired with their quests; an equipped cut Skill is swapped for its closest kept one.
 
