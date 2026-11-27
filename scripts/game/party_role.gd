@@ -12,7 +12,7 @@ const ICON_KEYS := {Role.DAMAGE: &"role_damage", Role.TANK: &"role_tank", Role.H
 static func role_of(s: FighterStats) -> Role:
 	if s == null:
 		return Role.DAMAGE
-	if s.shield_off_hand() != null or (s.weapon != null and s.weapon.is_shield):
+	if s.has_shield():
 		return Role.TANK
 	if _heals(s) and s.spirit > 0 and s.spirit >= maxi(s.strength, maxi(s.intelligence, s.dexterity)):
 		return Role.HEALER

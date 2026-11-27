@@ -522,7 +522,7 @@ func _posed(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, tic
 	if f.status == FighterState.Status.ACTION or f.status == FighterState.Status.BLOCKSTUN:
 		for arm in arms:
 			var held := _held_in(f, arm.side)
-			if held and held.is_shield and (f.status == FighterState.Status.BLOCKSTUN
+			if held and held.is_shield_prop() and (f.status == FighterState.Status.BLOCKSTUN
 					or _swing_side(f, f.action) * _lead == arm.side):
 				arm.depth = maxf(arm.depth, 0.0)
 	# A held weapon (and the hand on it) is drawn in front of the body unless the
@@ -531,7 +531,7 @@ func _posed(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, tic
 	if Facing.VECTORS[facing].y >= 0:
 		for arm in arms:
 			var held := _held_in(f, arm.side)
-			if held and not held.is_shield and not _thrown(f):
+			if held and not held.is_shield_prop() and not _thrown(f):
 				arm.depth = maxf(arm.depth, 0.0)
 	_update_chains(f, arms, feet, tick)
 	var step_45 := PI / 4.0
@@ -709,7 +709,7 @@ func _grip_and_tip(arm: Dictionary, weapon: WeaponData, feet: Vector2) -> Array:
 	if arm.has("chain"):
 		var chain: PackedVector2Array = arm.chain
 		return [chain[chain.size() / 2] - feet, chain[chain.size() - 1] - feet]
-	if weapon and not weapon.is_shield:
+	if weapon and not weapon.is_shield_prop():
 		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
 		if tex:
 			var aim: Vector2 = arm.weapon
@@ -1278,9 +1278,8 @@ func _draw_kick_leg(canvas: CanvasItem, kick: Dictionary, tint: Color) -> void:
 		_prim(canvas, PackedVector2Array([foot, boot[k], boot[(k + 1) % 6]]), PackedColorArray([c, c, c]))
 
 
-## The weapon or shield held on `side`: the
-## main-hand weapon on the right, the off-hand one on the left (none next to a
-## two-handed weapon).
+## The weapon or shield held on `side`: the main-hand weapon on the right, the shield a shield weapon
+## carries (ShieldProp) on the left.
 func _held_in(f: FighterState, side: int) -> WeaponData:
 	var main := f.main_hand()
 	if main and main.two_handed and _grips_with_both_hands(f):
@@ -1291,9 +1290,7 @@ func _held_in(f: FighterState, side: int) -> WeaponData:
 		return main if side == LEFT else null
 	if side == RIGHT:
 		return main
-	if main and main.two_handed:
-		return null
-	return f.off_hand()
+	return ShieldProp.of(main)
 
 
 ## True while the off hand grips the main-hand weapon: a two-handed weapon
@@ -1332,8 +1329,8 @@ func _swing_side(f: FighterState, a: ActionData) -> int:
 	var main := f.main_hand()
 	if main and main.two_handed:
 		return RIGHT
-	var off := _held_in(f, LEFT)
-	if off and off.has_move(a) and not (main and main.has_move(a)):
+	# The Block is raised with the shield arm.
+	if a.kind == ActionData.Kind.BLOCK and ShieldProp.of(main) != null:
 		return LEFT
 	return RIGHT
 
@@ -2159,7 +2156,7 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 	if weapon and rig.books.has(weapon.family_id()):
 		# A book: upright, held in the hand like a book, not swung.
 		_draw_book(canvas, weapon, origin + reach, tint)
-	elif weapon and not weapon.is_shield and not weapon.family_id() in rig.off_hand_held and not arm.get("released", false):
+	elif weapon and not weapon.is_shield_prop() and not weapon.family_id() in rig.off_hand_held and not arm.get("released", false):
 		var path := _facing_art(weapon)
 		var tex := _texture(path)
 		if tex:
@@ -2179,7 +2176,7 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 		_draw_piece_art(canvas, _art_in(_gear_dir(s.gloves), "arm"), arm_xf, -1.0, tint, s.gloves.gear_level)
 	# Wraps and other weapons worn like gloves are drawn over the hand (their
 	# arm.png), not held.
-	if weapon and not weapon.is_shield:
+	if weapon and not weapon.is_shield_prop():
 		_draw_piece_art(canvas, _art_in(_gear_dir(weapon), "arm"), arm_xf, -1.0, tint, weapon.gear_level, false)
 
 	if weapon and weapon.family_id() in rig.off_hand_held:
@@ -2197,7 +2194,7 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 			_draw_gear(canvas, path, -tex.get_size() / 2.0, weapon.gear_level, tint)
 			_draw_bow_string(canvas, weapon, path, Transform2D(bow_angle, Vector2(rig.art_scale, rig.art_scale), 0.0,
 				origin + reach), arm, tint)
-	elif weapon and weapon.is_shield:
+	elif weapon and weapon.is_shield_prop():
 		# A shield is strapped to the forearm: drawn upright, centered on the hand.
 		var path := _facing_art(weapon)
 		var tex := _texture(path)
@@ -2323,7 +2320,7 @@ static func _boss_hold(unit: UnitData) -> Dictionary:
 ## True when the weapon is carried as a plain shaft (not a shield, a book, a
 ## chain).
 func _holdable(weapon: WeaponData) -> bool:
-	return not (weapon.is_shield or rig.books.has(weapon.family_id()) or rig.dangling.has(weapon.family_id()))
+	return not (weapon.is_shield_prop() or rig.books.has(weapon.family_id()) or rig.dangling.has(weapon.family_id()))
 
 
 ## True while the main weapon has left the hand: thrown by the move playing,
@@ -2574,7 +2571,7 @@ func _off_arm_free(f: FighterState, side: int) -> bool:
 	if _grips_with_both_hands(f) or _two_hand_book(f):
 		return false
 	var held := _held_in(f, side)
-	return held == null or held.is_shield
+	return held == null or held.is_shield_prop()
 
 
 ## A point `u` (0 to 1) of the way along a path of poses.

@@ -12,7 +12,7 @@ const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const MONK: FighterStats = preload("res://data/presets/monk_windreaper.tres")
 const WRAPS: WeaponData = preload("res://data/weapons/dawnfist_wraps/dawnfist_wraps.tres")
 const SCYTHE: WeaponData = preload("res://data/weapons/windreaper/windreaper.tres")
-const SHIELD: WeaponData = preload("res://data/weapons/round_shield/round_shield.tres")
+
 const LIGHTNING_DASH: ActionData = preload("res://data/specials/lightning_dash.tres")
 const ASCENDING_DRAGON: ActionData = preload("res://data/specials/ascending_dragon.tres")
 const THUNDERCLAP_PALM: ActionData = preload("res://data/specials/thunderclap_palm.tres")
@@ -126,7 +126,6 @@ func _sim(main: WeaponData, off: WeaponData, gap: int, skill: ActionData = null,
 		dummy_rank := FighterStats.Rank.NORMAL) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = main
-	player.off_hand = off
 	if skill:
 		var only: Array[ActionData] = [skill]
 		if skill.is_special:
@@ -185,7 +184,7 @@ func test_monk_preset_is_a_level_30_monk() -> void:
 	_check(MONK.stat_points_spent() == 180, "180 stat points (got %d)" % MONK.stat_points_spent())
 	_check(MONK.dexterity >= 60 and MONK.spirit >= 60, "Precision and Spirit first")
 	_check(MONK.intelligence == 0, "no Intelligence")
-	_check(MONK.weapon.family_id() == SCYTHE.id and MONK.weapon.two_handed and MONK.off_hand == null, "set 1: the Windreaper family")
+	_check(MONK.weapon.family_id() == SCYTHE.id and MONK.weapon.two_handed, "set 1: the Windreaper family")
 	_check(MONK.learned_specials.size() == 10 and MONK.learned_supers.size() == 9, "10 Specials and 9 Supers learned")
 	var learned := MONK.learned_specials + MONK.learned_supers
 	for set in 1:
@@ -201,7 +200,7 @@ func test_monk_preset_is_a_level_30_monk() -> void:
 
 func test_monk_sets_use_only_their_skills_types() -> void:
 	var allowed := [ActionData.WeaponClass.NONE, ActionData.WeaponClass.RANGED, ActionData.WeaponClass.HOLY]
-	var sim := _sim(MONK.weapon, MONK.off_hand, 400)
+	var sim := _sim(MONK.weapon, null, 400)
 	var f := sim.fighters[0]
 	var all := {}
 	for set in 1:
@@ -223,7 +222,7 @@ func test_monk_weapon_stats() -> void:
 		var sc: StatScaling = w.scaling
 		_check(sc.dexterity == sc.spirit and sc.dexterity > 0 and sc.strength == 0 and sc.intelligence == 0,
 			"%s: equal Precision and Spirit" % w.display_name)
-		_check(w.defense == null and not w.is_shield, "%s has no block" % w.display_name)
+		_check(w.defense == null, "%s has no block" % w.display_name)
 	_check(WRAPS.damage == 23 and not WRAPS.two_handed, "Spirit Fists: 23, weight 2, one-handed")
 	_check(SCYTHE.damage == 21 and SCYTHE.two_handed, "Scythe: 21, weight 8, two-handed")
 	_check([WRAPS.attack_damage(WRAPS.light_attack), WRAPS.attack_damage(WRAPS.medium_attack),

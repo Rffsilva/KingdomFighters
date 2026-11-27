@@ -1,7 +1,6 @@
 class_name SkillSlots
 extends RefCounted
-## The Skills bar's content: a fighter's 2 Specials and Super (in
-## the weapon set in hand), each with its input action, cost and whether it can
+## The Skills bar's content: a fighter's 3 Specials and Super, each with its input action, cost and whether it can
 ## be used now. Read-only: it never changes the sim.
 
 ## READY: usable now. SHORT: the weapons allow it but a resource is short.

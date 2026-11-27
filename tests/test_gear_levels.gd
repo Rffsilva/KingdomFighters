@@ -11,7 +11,7 @@ const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const JEWELS: JewelTable = preload("res://data/loot/jewel_table.tres")
 const HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
-const SHIELD: WeaponData = preload("res://data/weapons/round_shield/round_shield.tres")
+const SHIELD = null
 const WAND: WeaponData = preload("res://data/weapons/wand/wand.tres")
 const STAFF: WeaponData = preload("res://data/weapons/staff/staff.tres")
 const FIREBALL: ActionData = preload("res://data/specials/fireball.tres")
@@ -146,7 +146,6 @@ func _test_chaos_steps() -> void:
 func _sim(main: WeaponData, off: WeaponData = null, armor: ArmorData = null) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = main
-	player.off_hand = off
 	player.chest = armor
 	var dummy: FighterStats = DUMMY.duplicate()
 	var sim := CombatSim.new(CONFIG, 1)
@@ -169,7 +168,7 @@ func _test_weapon_damage() -> void:
 	var skill_base := plain.hit_damage_milli(plain.fighters[0], ANKLE_HOOK, true)
 	var skill := leveled.hit_damage_milli(leveled.fighters[0], ANKLE_HOOK, true)
 	_check(skill > skill_base, "a Melee Skill grows with the weapon's level")
-	_check(leveled.gear_level_percent(leveled.fighters[0], ANKLE_HOOK) == 110, "its level percent: the Melee hands' average")
+	_check(leveled.gear_level_percent(leveled.fighters[0], ANKLE_HOOK) == 120, "its level percent: the weapon's")
 	# Spells and heals grow with the held weapons of their type.
 	# (Trinity step 2: a Spell takes the held weapon's level through its Spell power, not a percent.)
 	var wand := _sim(STAFF)

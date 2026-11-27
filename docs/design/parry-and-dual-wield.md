@@ -1,3 +1,4 @@
+> **RETIRED 2026-11-27 (trinity step 4b):** dual wield and the off hand are gone; a fighter holds one weapon, and the Hammer, Axe, Flail and Club carry a shield (Y blocks).
 > **RETIRED 2026-11-26 (trinity step 4a):** no Stamina, no parry, no held block, and one-handed weapons in the off hand no longer parry. The Perfect parry rewards live on as the shield's **Perfect Block** (Y with a shield, `2 / 14 / 6`, [combat.md](combat.md#defense-block-y-with-a-shield)); dual wield keeps only its damage share. The text below is history.
 
 # Parry rewards and dual wield (decided and built 2026-10-30, numbers Proposed)

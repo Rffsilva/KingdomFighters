@@ -22,7 +22,7 @@ func _initialize() -> void:
 		if not ResourceLoader.exists(path):
 			continue
 		var w: WeaponData = load(path)
-		if w.is_shield or w.family_id() in RIG.books or w.family_id() in RIG.off_hand_held or RIG.dangling.has(w.family_id()):
+		if w.family_id() in RIG.books or w.family_id() in RIG.off_hand_held or RIG.dangling.has(w.family_id()):
 			continue
 		for a: ActionData in [w.light_attack, w.medium_attack, w.heavy_attack, w.unique]:
 			if a == null or not a.has_melee_hitbox() or a.area_radius > 0 or a.projectile != null:

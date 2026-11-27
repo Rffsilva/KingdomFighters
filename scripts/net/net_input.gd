@@ -25,6 +25,9 @@ const SKILL_HELD_SHIFT := ORDER_SHIFT + ORDER_BITS
 const SKILL_HELD := [&"special_1_held", &"special_2_held", &"super_held"]
 const AIM_SHIFT := SKILL_HELD_SHIFT + 3
 const AIM_BITS := 4
+## Two more bits at the very end (trinity step 4b): the third Special on LT, its press and its hold. A packed input
+## without them (an older game or replay) reads as no third Special.
+const SPECIAL_3_SHIFT := AIM_SHIFT + AIM_BITS
 ## Bit of defense_held: the only button a prediction keeps.
 const HELD_BIT := DIR_BITS + 4
 
@@ -45,6 +48,10 @@ static func pack(input: SimInput) -> int:
 		if input.get(SKILL_HELD[i]):
 			v |= 1 << (SKILL_HELD_SHIFT + i)
 	v |= ((input.aim_dir + 1) & ((1 << AIM_BITS) - 1)) << AIM_SHIFT
+	if input.special_3:
+		v |= 1 << SPECIAL_3_SHIFT
+	if input.special_3_held:
+		v |= 1 << (SPECIAL_3_SHIFT + 1)
 	return v
 
 
@@ -60,6 +67,8 @@ static func unpack(v: int) -> SimInput:
 	for i in SKILL_HELD.size():
 		input.set(SKILL_HELD[i], (v >> (SKILL_HELD_SHIFT + i)) & 1 == 1)
 	input.aim_dir = ((v >> AIM_SHIFT) & ((1 << AIM_BITS) - 1)) - 1
+	input.special_3 = (v >> SPECIAL_3_SHIFT) & 1 == 1
+	input.special_3_held = (v >> (SPECIAL_3_SHIFT + 1)) & 1 == 1
 	return input
 
 
@@ -67,4 +76,4 @@ static func unpack(v: int) -> SimInput:
 ## keep walking and holding the guard, but a press happens once.
 static func predict(last: int) -> int:
 	return last & (((1 << DIR_BITS) - 1) | (1 << HELD_BIT) | (AutoFlags.ALL << (DIR_BITS + BUTTONS.size() + PICK_BITS))
-		| (7 << SKILL_HELD_SHIFT) | (((1 << AIM_BITS) - 1) << AIM_SHIFT))
+		| (7 << SKILL_HELD_SHIFT) | (((1 << AIM_BITS) - 1) << AIM_SHIFT) | (2 << SPECIAL_3_SHIFT))

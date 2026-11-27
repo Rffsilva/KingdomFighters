@@ -33,7 +33,7 @@ const BUTTONS := [
 	{"action": "interact", "pad": "A", "at": [Vector2(1080, 660), 40.0]},
 	{"action": "special_1", "pad": "LB", "at": [Vector2(980, 370), 42.0]},
 	{"action": "special_2", "pad": "RB", "at": [Vector2(1180, 370), 42.0]},
-	{"action": "defense", "pad": "LT", "at": [Vector2(1180, 280), 42.0]},
+	{"action": "special_3", "pad": "LT", "at": [Vector2(1180, 280), 42.0]},
 	{"action": "super", "pad": "RT", "at": [Vector2(980, 280), 42.0]},
 	{"action": "order_push", "pad": "1", "order": 1, "at": [Vector2(860, 470), 38.0]},
 	{"action": "order_hold", "pad": "2", "order": 2, "at": [Vector2(860, 560), 38.0]},
@@ -60,7 +60,7 @@ const STICK_HOME := Vector2(170, 560)
 const STICK_ZONE_X := 560.0
 ## The Skill buttons that aim when dragged, and how far off the button's centre (a share of its radius) a thumb
 ## must go to aim.
-const AIM_ACTIONS := ["special_1", "special_2", "super"]
+const AIM_ACTIONS := ["special_1", "special_2", "special_3", "super"]
 const AIM_DRAG_SHARE := 0.5
 ## A short buzz when a button goes down (phones that can vibrate), in ms.
 const HAPTIC_MS := 12
@@ -238,13 +238,10 @@ func button_at(pos: Vector2) -> int:
 	return best
 
 
-## Whether button `b` is on screen (Interact only while something is in reach; LT has no move yet, so its button
-## stays off until the third Skill, and keeps its slot).
+## Whether button `b` is on screen (Interact only while something is in reach).
 func shown(b: int) -> bool:
 	if BUTTONS[b].has("order"):
 		return battle_orders
-	if BUTTONS[b].action == "defense":
-		return false
 	return BUTTONS[b].action != "interact" or interact_name != ""
 
 
@@ -342,8 +339,8 @@ func button_name(action: String) -> Array:
 	match action:
 		"unique":
 			return ["Block" if sim.weapon_of(f).defense != null else "Unique", true]
-		"special_1", "special_2":
-			var k := 0 if action == "special_1" else 1
+		"special_1", "special_2", "special_3":
+			var k := ["special_1", "special_2", "special_3"].find(action)
 			var specials := f.specials()
 			skill = specials[k] if k < specials.size() else null
 		"super":

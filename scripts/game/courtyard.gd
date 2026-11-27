@@ -524,6 +524,11 @@ func _physics_process(_delta: float) -> void:
 		if deep_tip != "":
 			_say(deep_tip)
 			message_ticks = MESSAGE_TICKS * 2
+	# Retired Shields, Seals, Catalysts and Bucklers turned into gold (RetiredGear): said once, in one line.
+	var retired_line := RetiredGear.take_notice()
+	if retired_line != "":
+		_say(retired_line)
+		message_ticks = MESSAGE_TICKS * 2
 	_kingdom_tick -= 1
 	var was_in_pen := in_pen
 	in_pen = LAYOUT.in_pen(feet())

@@ -327,11 +327,11 @@ func _damage_change(piece) -> String:
 	var up: WeaponData = piece.duplicate()
 	up.gear_level += 1
 	var stats := sheet.fighter_stats()
-	var now := WeaponReadout.attack_damages(piece, stats, rules, _partner_of(piece))
+	var now := WeaponReadout.attack_damages(piece, stats, rules)
 	if forge.next_jewel(piece) < 0:
 		return "+%d: damage (Light/Medium/Heavy) %s" % [piece.gear_level, now]
 	return "+%d: damage (L/M/H) %s, +%d: %s" % [piece.gear_level, now, up.gear_level,
-		WeaponReadout.attack_damages(up, stats, rules, _partner_of(piece))]
+		WeaponReadout.attack_damages(up, stats, rules)]
 
 
 # --- Attributes: the Jewels of Upgrade and Shuffle ---

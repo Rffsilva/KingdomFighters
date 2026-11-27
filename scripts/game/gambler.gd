@@ -16,8 +16,8 @@ const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const GEAR_POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const ATTRIBUTES: AttributeTable = preload("res://data/attributes/attribute_table.tres")
 ## The slots in the order of ChestRoller.Gamble: their names and the empty-slot icon each shows (ItemIcons.slot_texture).
-const SLOT_NAMES: Array[String] = ["Main hand", "Off hand", "Helm", "Gloves", "Chest", "Pants"]
-const SLOT_ICONS: Array[int] = [0, 1, 4, 5, 6, 7]
+const SLOT_NAMES: Array[String] = ["Weapon", "Helm", "Gloves", "Chest", "Pants"]
+const SLOT_ICONS: Array[int] = [0, 4, 5, 6, 7]
 const RARITY_NAMES: Array[String] = ["Normal", "Uncommon", "Rare", "Unique"]
 const TILE := 92
 const WON_TILE := 110

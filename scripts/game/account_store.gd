@@ -16,6 +16,12 @@ static func load_saved(save_path := "") -> AccountChest:
 	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if data is Dictionary:
 		from_dict(data, chest)
+		# Retired pieces were turned into gold (RetiredGear): keep the account that way at once.
+		if chest.retired_count > 0:
+			RetiredGear.note(chest.retired_count, chest.retired_gold)
+			chest.retired_count = 0
+			chest.retired_gold = 0
+			save(chest, save_path)
 	YardPerks.set_from_account(chest)
 	return chest
 
@@ -60,14 +66,16 @@ static func _pieces_to_array(list: Array[LootItem]) -> Array:
 
 
 static func from_dict(d: Dictionary, chest: AccountChest) -> void:
-	_pieces_from_array(d.get("pieces", []), chest.pieces)
+	chest.retired_gold = 0
+	chest.retired_count = 0
+	_pieces_from_array(d.get("pieces", []), chest.pieces, chest)
 	# Saves from before the Kingdom Bank have no "kingdom" key: it starts empty.
-	_pieces_from_array(d.get("kingdom", []), chest.kingdom)
+	_pieces_from_array(d.get("kingdom", []), chest.kingdom, chest)
 	var jewels: Array = d.get("jewels", [])
 	for i in mini(jewels.size(), chest.jewels.size()):
 		chest.jewels[i] = maxi(int(jewels[i]), 0)
 	# (Saves from before 2026-11-05 hold a pouch of gems: it is dropped, gems are gone.)
-	chest.gold = maxi(int(d.get("gold", 0)), 0)
+	chest.gold = maxi(int(d.get("gold", 0)), 0) + chest.retired_gold
 	chest.unique_misses.clear()
 	var misses: Variant = d.get("unique_misses", {})
 	if misses is Dictionary:
@@ -78,9 +86,16 @@ static func from_dict(d: Dictionary, chest: AccountChest) -> void:
 	chest.saved_at = maxi(int(d.get("saved_at", 0)), 0)
 
 
-static func _pieces_from_array(list: Array, into: Array[LootItem]) -> void:
+static func _pieces_from_array(list: Array, into: Array[LootItem], chest: AccountChest = null) -> void:
 	for e in list:
 		if not e is Dictionary:
+			continue
+		var gold := RetiredGear.gold_of_entry(e)
+		if gold > 0:
+			# A retired piece (RetiredGear) is not kept; the account it came from takes its gold.
+			if chest != null:
+				chest.retired_gold += gold
+				chest.retired_count += 1
 			continue
 		var item := CharacterSheet._load(str(e.get("path", "")))
 		if not (item is WeaponData or item is ArmorData):

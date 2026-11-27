@@ -11,11 +11,12 @@ const SHAPE_ARROW := &"arrow"
 const SHAPE_RING := &"ring"
 
 
-## The Skill on button `k` of `f` (0 LB, 1 RB, 2 RT), or null.
+## The Skill on button `k` of `f` (0 LB, 1 RB, 2 RT, 3 LT), or null.
 static func skill_of(f: FighterState, k: int) -> ActionData:
-	if k < 2:
+	if k != 2:
 		var specials := f.specials()
-		return specials[k] if k < specials.size() else null
+		var at := 2 if k == 3 else k
+		return specials[at] if at < specials.size() else null
 	var supers := f.supers()
 	return supers[0] if not supers.is_empty() else null
 

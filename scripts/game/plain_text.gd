@@ -89,8 +89,6 @@ static func gear(item) -> String:
 
 
 static func _weapon(w: WeaponData) -> String:
-	if w.is_off_hand():
-		return "Held in the off hand: it gives you the block, and a little more."
 	var grip := "two-handed" if w.two_handed else "one-handed"
 	var kinds := w.types_text().to_lower().replace(" / ", " and ")
 	var text := "A %s %s weapon" % [grip, kinds if kinds != "" else "melee"]

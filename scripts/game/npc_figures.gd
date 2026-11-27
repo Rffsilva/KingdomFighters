@@ -105,7 +105,6 @@ func fighter(id: StringName) -> FighterState:
 		var path: String = d.get("armor", {}).get(slot, "")
 		stats.set(slot, load(path) if path != "" else null)
 	stats.weapon = load(d.weapon) if d.get("weapon", "") != "" else null
-	stats.off_hand = load(d.off_hand) if d.get("off_hand", "") != "" else null
 	if d.get("race", "") != "":
 		stats.race = load(d.race)
 	var f := FighterState.new(stats)

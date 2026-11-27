@@ -95,6 +95,8 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
   **Status:** blocked · **Size:** L · **Waiting for:** Stats step
 - [ ] **Stamina out**: dodge charges, Block and Unique on Y, parry and off-hand blocks removed, shield weapons, third Skill on LT, AI retreat timer, tutorial and Glossary. (added 2026-11-26, trinity thread)
   **Status:** blocked · **Size:** L · **Waiting for:** Mana to cooldowns
+- [ ] **Step 4b follow-ups** (built 2026-11-27): presets (`data/presets/`) still carry two Specials (`tools/gen_presets.py` now picks three, but `tools/gen_race_fighters.py` stops on a stale "mana_font" gem, so it was not rerun); the retired weapons' art and icons (`art/weapons` and `art/icons/weapons` for the Seal, Catalyst and Buckler families, `rig.tres` entries) are still on disk; the converted off-hand uniques (Hexmaster's Focus, Aegis of the Grave Knight, Seal of Winter) keep their old art, drawn in the main hand. (added 2026-11-27, trinity step 4b)
+  **Status:** ready · **Size:** S
 - [ ] **Threat and roles**: attention from poise damage, taunts, role icon, boss hits scale with the party, cast on release and aimed heals. (added 2026-11-26, trinity thread)
   **Status:** blocked · **Size:** L · **Waiting for:** Stamina out
 - [ ] **Skill cut and Skill trees**: 12 Skills per class with the hybrid signatures, Skill experience by use, a tree per Skill. (added 2026-11-26, trinity thread)

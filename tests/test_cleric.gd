@@ -10,7 +10,6 @@ const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const CLERIC: FighterStats = preload("res://data/presets/cleric_penitent_lash.tres")
 const LASH: WeaponData = preload("res://data/weapons/penitent_lash/penitent_lash.tres")
-const SEAL: WeaponData = preload("res://data/weapons/sunward_seal/sunward_seal.tres")
 const SCEPTRE: WeaponData = preload("res://data/weapons/last_rite_sceptre/last_rite_sceptre.tres")
 const WAR_HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
 const CLUB: WeaponData = preload("res://data/weapons/club/club.tres")
@@ -101,7 +100,6 @@ func _sim(main: WeaponData, off: WeaponData = null, gap := 20, skill: ActionData
 		stats := {}) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = main
-	player.off_hand = off
 	if skill:
 		var only: Array[ActionData] = [skill]
 		if skill.is_special:
@@ -182,8 +180,7 @@ func test_cleric_preset_is_a_level_30_spirit_build() -> void:
 	_check(p.stat_points_spent() == 180, "180 stat points (got %d)" % p.stat_points_spent())
 	_check(p.spirit > 0 and p.strength == 0 and p.intelligence == 0 and p.dexterity == 0,
 		"Spirit only, no Strength (its Stamina comes from gems)")
-	_check(p.weapon.family_id() == LASH.id and p.off_hand.family_id() == SEAL.id,
-		"a Penitent's Lash family weapon and a Sunward Seal family off hand")
+	_check(p.weapon.family_id() == LASH.id, "a Penitent's Lash family weapon")
 	_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 9,
 		"learned 10 Specials and 9 Supers")
 	for a in p.learned_specials + p.learned_supers:
@@ -201,7 +198,7 @@ func test_cleric_preset_is_a_level_30_spirit_build() -> void:
 func test_cleric_sets_use_their_skills() -> void:
 	var sim := _sim(LASH)
 	var f := sim.fighters[0]
-	for field in ["weapon", "off_hand", "specials", "supers"]:
+	for field in ["weapon", "specials", "supers"]:
 		f.stats.set(field, CLERIC.get(field))
 	var all := {}
 	for set in 1:
@@ -220,7 +217,7 @@ func test_cleric_sets_use_their_skills() -> void:
 
 func test_cleric_weapons_stats() -> void:
 	var holy: Array[int] = [ActionData.WeaponClass.HOLY]
-	for entry in [[LASH, 11, 503, 2, false], [SEAL, 10, 120, 1, false], [SCEPTRE, 21, 419, 5, true]]:
+	for entry in [[LASH, 11, 503, 2, false], [SCEPTRE, 21, 419, 5, true]]:
 		var w: WeaponData = entry[0]
 		_check(CATALOG.weapons.has(w), "%s is in the catalog" % w.display_name)
 		_check(w.types() == holy, "%s is Holy only" % w.display_name)
@@ -276,7 +273,7 @@ func _true_combo(main: WeaponData, off: WeaponData, label: String, gap := 2) -> 
 
 
 func test_cleric_weapons_full_gatling_is_a_true_combo() -> void:
-	for w in [LASH, SEAL, SCEPTRE]:
+	for w in [LASH, SCEPTRE]:
 		var moves := [w.light_attack, w.medium_attack, w.heavy_attack]
 		_check(moves[0].hitstun >= moves[1].startup + 2 and moves[1].hitstun >= moves[2].startup + 2,
 			"%s: hitstun covers the next SF + 2" % w.display_name)
@@ -316,7 +313,7 @@ func test_lumen_shard_flies_its_range() -> void:
 	var p := LUMEN_SHARD.projectile
 	var range_px := p.speed * p.lifetime / 60
 	for pair in [[range_px - 40, true], [range_px + 80, false]]:
-		var sim := _sim(SEAL, null, pair[0], LUMEN_SHARD)
+		var sim := _sim(LASH, null, pair[0], LUMEN_SHARD)
 		var events := _use(sim, LUMEN_SHARD, 90)
 		_check((_hits(events, [LUMEN_SHARD.id]).size() == 1) == pair[1], "Lumen Shard at %d px: %s"
 			% [pair[0], pair[1]])
@@ -347,7 +344,7 @@ func test_chains_of_penance_pull_in_and_link() -> void:
 
 
 func test_benediction_heals_and_repels() -> void:
-	var sim := _sim(SEAL, null, 10, BENEDICTION)
+	var sim := _sim(LASH, null, 10, BENEDICTION)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	player.stats.health_regen = false
@@ -362,7 +359,7 @@ func test_benediction_heals_and_repels() -> void:
 
 
 func test_consecrated_ground_hits_three_times() -> void:
-	var sim := _sim(SEAL, null, 30, CONSECRATED)
+	var sim := _sim(LASH, null, 30, CONSECRATED)
 	var events := _use(sim, CONSECRATED, CONSECRATED.startup + CONSECRATED.projectile.lifetime + 5)
 	var hits := _hits(events, [CONSECRATED.id])
 	_check(hits.size() == 3, "the ground burns three times (got %d)" % hits.size())
@@ -371,7 +368,7 @@ func test_consecrated_ground_hits_three_times() -> void:
 
 func test_sacred_rebuke_invulnerable_during_startup() -> void:
 	_check(REBUKE.invulnerable_from == 0 and REBUKE.invulnerable_frames == REBUKE.startup, "invulnerable in SF")
-	var sim := _sim(SEAL, null, 10, REBUKE)
+	var sim := _sim(LASH, null, 10, REBUKE)
 	var player := sim.fighters[0]
 	_use(sim, REBUKE, 1)
 	_check(player.is_invulnerable(), "invulnerable on its first frame")
@@ -382,7 +379,7 @@ func test_sacred_rebuke_invulnerable_during_startup() -> void:
 
 func test_pillar_of_judgment_strikes_far_not_close() -> void:
 	for pair in [[100, true]]:
-		var sim := _sim(SEAL, null, pair[0], JUDGMENT)
+		var sim := _sim(LASH, null, pair[0], JUDGMENT)
 		var events := _use(sim, JUDGMENT, JUDGMENT.startup + 10)
 		_check((_hits(events, [JUDGMENT.id]).size() == 1) == pair[1], "Pillar of Judgment at %d px: %s"
 			% [pair[0], pair[1]])
@@ -391,7 +388,7 @@ func test_pillar_of_judgment_strikes_far_not_close() -> void:
 
 
 func test_miracle_of_mending_heals_big() -> void:
-	var sim := _sim(SEAL, null, 40, MIRACLE)
+	var sim := _sim(LASH, null, 40, MIRACLE)
 	var player := sim.fighters[0]
 	player.stats.health_regen = false
 	player.health_milli = 50 * 1000
@@ -401,7 +398,7 @@ func test_miracle_of_mending_heals_big() -> void:
 
 
 func test_aegis_of_faith_shrugs_off_lights() -> void:
-	var sim := _sim(SEAL, null, 40, AEGIS)
+	var sim := _sim(LASH, null, 40, AEGIS)
 	var player := sim.fighters[0]
 	_use(sim, AEGIS, AEGIS.startup + 1)
 	_check(player.buff == AEGIS.self_buff and player.buff.poise_bonus == 1, "Aegis of Faith: +1 poise")
@@ -428,10 +425,10 @@ func test_flagellants_fury_lashes_then_finishes() -> void:
 
 
 func test_ray_of_absolution_hits_five_times() -> void:
-	var sim := _sim(SEAL, null, 200, RAY)
+	var sim := _sim(LASH, null, 200, RAY)
 	var events := _use(sim, RAY, 90)
 	var hits := _hits(events, [RAY.id])
-	_check(hits.size() == 5 and _total(hits) == 5 * (RAY.damage + 2), "5 hits, %d damage 200 px away (got %d, %d)"
+	_check(hits.size() == 5 and _total(hits) == 5 * (RAY.damage + LASH.spell_power), "5 hits, %d damage 200 px away (got %d, %d)"
 		% [5 * RAY.damage, hits.size(), _total(hits)])
 
 
@@ -466,7 +463,7 @@ func test_triune_pillars_strike_three_spots() -> void:
 
 
 func test_hymn_of_the_faithful_blesses_the_user() -> void:
-	var sim := _sim(SEAL, null, 200, HYMN)
+	var sim := _sim(LASH, null, 200, HYMN)
 	var player := sim.fighters[0]
 	player.dodge_charges = 0
 	_use(sim, HYMN, HYMN.startup + 1)
@@ -476,7 +473,7 @@ func test_hymn_of_the_faithful_blesses_the_user() -> void:
 
 
 func test_seraphs_descent_leaps_through() -> void:
-	var sim := _sim(SEAL, null, 60, SERAPH)
+	var sim := _sim(LASH, null, 60, SERAPH)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	var events := _use(sim, SERAPH, SERAPH.startup + SERAPH.active)
@@ -512,25 +509,25 @@ func test_divine_intervention_saves_the_day() -> void:
 
 
 func test_heavens_verdict_fervor_only_on_contact() -> void:
-	var sim := _sim(LASH, SEAL, 100, VERDICT)
+	var sim := _sim(LASH, null, 100, VERDICT)
 	var player := sim.fighters[0]
 	var events := _use(sim, VERDICT, 70)
 	var hits := _hits(events, [VERDICT.id])
 	_check(hits.size() == 6, "the column strikes 6 times (got %d)" % hits.size())
-	_check(_total(hits) == 6 * (VERDICT.damage + 2), "%d damage at 0 stats, with Spell power 2 (got %d)" % [6 * (VERDICT.damage + 2), _total(hits)])
+	_check(_total(hits) == 6 * (VERDICT.damage + LASH.spell_power), "%d damage at 0 stats, with the Lash's Spell power (got %d)" % [6 * (VERDICT.damage + LASH.spell_power), _total(hits)])
 	_check(player.buff == VERDICT.contact_buff, "Zealous Fervor on contact")
 	_check(player.buff.action_speed_percent == 120 and player.buff.hit_bonus_damage == 3,
 		"attacks 20% faster, +3 damage a hit")
-	var miss := _sim(LASH, SEAL, 400, VERDICT)
+	var miss := _sim(LASH, null, 400, VERDICT)
 	_use(miss, VERDICT, 70)
 	_check(miss.fighters[0].buff == null, "no Fervor on a whiff")
 
 
 func test_requiem_of_light_hits_five_times() -> void:
-	var sim := _sim(SEAL, null, 60, REQUIEM)
+	var sim := _sim(LASH, null, 60, REQUIEM)
 	var events := _use(sim, REQUIEM, REQUIEM.startup + REQUIEM.active + 5 * REQUIEM.hitstop + 5)
 	var hits := _hits(events, [REQUIEM.id])
-	_check(hits.size() == 5 and _total(hits) == 55, "5 hits, 55 damage with Spell power 2 (got %d, %d)" % [hits.size(), _total(hits)])
+	_check(hits.size() == 5 and _total(hits) == 5 * (REQUIEM.damage + LASH.spell_power), "5 hits with the Lash's Spell power (got %d, %d)" % [hits.size(), _total(hits)])
 
 
 func test_cleric_supers_invulnerable_during_startup() -> void:

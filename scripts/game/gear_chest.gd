@@ -36,10 +36,9 @@ const VersusSelectScript := preload("res://scripts/game/versus_select.gd")
 
 enum Tab { EQUIPMENT, SKILLS, BOOK }
 const TAB_NAMES := ["Equipment", "Skills", "Skill book"]
-## The Equipment tab's slots: the weapon hands (CharacterSheet.weapons),
-## then the armor slots (ArmorData.Slot).
-const EQUIPMENT_SLOTS := ["Main hand", "Off hand", "Helm", "Gloves", "Chest", "Pants"]
-const HANDS := 2
+## The Equipment tab's slots: the weapon (CharacterSheet.weapons), then the armor slots (ArmorData.Slot).
+const EQUIPMENT_SLOTS := ["Weapon", "Helm", "Gloves", "Chest", "Pants"]
+const HANDS := 1
 const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos", "Jewel of Upgrade", "Jewel of Shuffle"]
 const PANEL_SIZE := Vector2(1200, 670)
 ## The height of the detail under the list.
@@ -60,7 +59,7 @@ const FORGE_BUTTON := 150
 const SLOTS_WIDTH := 372
 const StarChart := preload("res://scripts/game/star_chart.gd")
 ## The small names under the slot tiles.
-const SLOT_CAPTIONS := ["Main hand", "Off hand", "Helm", "Gloves", "Chest", "Pants"]
+const SLOT_CAPTIONS := ["Weapon", "Helm", "Gloves", "Chest", "Pants"]
 
 var roster: CharacterRoster
 var slot := 0
@@ -381,11 +380,11 @@ func _focus_index(body: Node) -> int:
 	return _focusables(body).find(owner_focus) if owner_focus else -1
 
 
-## The Equipment tab's slots as tiles showing what is worn: the 2 hands, then
+## The Equipment tab's slots as tiles showing what is worn: the weapon, then
 ## the 4 armor slots. Returns them in slot order.
 func _equipment_slots() -> Array[Button]:
 	var tiles: Array[Button] = []
-	_caption(_slots, "Hands")
+	_caption(_slots, "Weapon")
 	var hands_row := _tile_row()
 	for hand in HANDS:
 		tiles.append(_slot_tile(hands_row, hand))
@@ -440,14 +439,14 @@ func _slot_tile(parent: Control, k: int) -> ItemTile:
 
 
 ## The empty slot silhouette ItemIcons.slot_texture draws for slot `k`: the
-## art keeps room for four hands before the armor.
+## art keeps room for four hands before the armor (only the first is used since trinity step 4b).
 static func _silhouette(k: int) -> int:
 	return k if k < HANDS else k + (4 - HANDS)
 
 
 func _equipped_item(k: int):
 	if k < HANDS:
-		return null if k == 1 and _two_handed_main() else sheet.weapons[k]
+		return sheet.weapons[k]
 	return sheet.armor[k - HANDS]
 
 
@@ -487,28 +486,20 @@ func _pick_slot(k: int) -> void:
 
 func _equipped_name(k: int) -> String:
 	if k < HANDS:
-		if k == 1 and _two_handed_main():
-			return "(two-handed main hand)"
 		var w: WeaponData = sheet.weapons[k]
 		return w.display_name + attribute_suffix(w) if w else "Empty"
 	var piece: ArmorData = sheet.armor[k - HANDS]
 	return piece.display_name + attribute_suffix(piece) if piece else "None"
 
 
-func _two_handed_main() -> bool:
-	var main: WeaponData = sheet.weapons[0]
-	return main != null and main.two_handed
-
-
-## The weapons (an off hand item for the off hand, any other for the main
-## hand) or the armor pieces of a slot that
+## The weapons or the armor pieces of a slot that
 ## `c` wears or the Armory holds (`armory`: wearable copies; every piece in the
 ## catalog without `c`, or for a character made before archetypes); null first
 ## (empty).
 static func choices(k: int, c: CharacterSheet = null, armory: Array = []) -> Array:
 	var all: Array = [null]
 	if k < HANDS:
-		all.append_array(CATALOG.weapons.filter(func(w: WeaponData): return _fits_hand(w, k)))
+		all.append_array(CATALOG.weapons)
 	else:
 		all = Screen.armor_choices(k - HANDS)
 	if c == null or not c.owns_gear():
@@ -517,11 +508,7 @@ static func choices(k: int, c: CharacterSheet = null, armory: Array = []) -> Arr
 	for item in c.owned + armory:
 		if item in out:
 			continue
-		# The piece worn in the other hand is not offered again, unless
-		# another copy of it is owned or in the Armory (two daggers).
-		if k < HANDS and item is WeaponData and item == c.weapons[1 - k] and (c.owned + armory).count(item) <= 1:
-			continue
-		if (k < HANDS and item is WeaponData and _fits_hand(item, k)) or (k >= HANDS and item is ArmorData and item.slot == k - HANDS):
+		if (k < HANDS and item is WeaponData) or (k >= HANDS and item is ArmorData and item.slot == k - HANDS):
 			out.append(item)
 	return out
 
@@ -535,16 +522,7 @@ func _usable_first(k: int, list: Array) -> Array:
 	var items: Array = list.filter(func(item): return item != null)
 	return empties + GearOrder.three_groups(items,
 		func(item): return item == current,
-		func(item): return meets(item, k) and (k < HANDS or fits(item, k - HANDS)))
-
-
-## Whether weapon `w` may go in hand `k`: an off hand item only in the off
-## hand, any other weapon in the main hand, and a one-handed weapon in the off
-## hand too (it parries).
-static func _fits_hand(w: WeaponData, k: int) -> bool:
-	if k == 1:
-		return w.is_off_hand() or w.can_off_hand()
-	return not w.is_off_hand()
+		func(item): return meets(item) and (k < HANDS or fits(item, k - HANDS)))
 
 
 ## The Armory's pieces as wearable copies, remembering which piece each is. A
@@ -575,19 +553,17 @@ func fits(piece: ArmorData, armor_slot: int) -> bool:
 ## Whether `sheet`'s stats meet `item`'s requirements (always for a
 ## character made before archetypes, which has no gear requirements, and
 ## for nothing).
-func meets(item, hand := 0) -> bool:
-	return GearBest.meets(sheet, item, hand)
+func meets(item) -> bool:
+	return GearBest.meets(sheet, item)
 
 
-static func _requirement_text(item, hand := 0) -> String:
-	return item.requirement_text(hand == 1) if item is WeaponData else (item as ArmorData).requirement_text()
+static func _requirement_text(item) -> String:
+	return item.requirement_text()
 
 
 func _equipment_list(p: FighterStats) -> Button:
 	var k := picked
 	_list_title.text = EQUIPMENT_SLOTS[k]
-	if k == 1 and _two_handed_main():
-		_small("Two-handed main hand: an off hand replaces it")
 	var current = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
 	if sheet.owns_gear():
 		_best_row()
@@ -595,7 +571,7 @@ func _equipment_list(p: FighterStats) -> Button:
 	var first: Button = null
 	for item in _usable_first(k, choices(k, sheet, _armory_copies())):
 		var heavy := k >= HANDS and item != null and not fits(item, k - HANDS)
-		var locked := not meets(item, k)
+		var locked := not meets(item)
 		if wearable_only and sheet.owns_gear() and item != null and item != current and (heavy or locked):
 			continue
 		var detail := _choice_text(k, item, heavy, locked)
@@ -605,7 +581,7 @@ func _equipment_list(p: FighterStats) -> Button:
 		tile.icon_view.set_better(not locked and not heavy and GearBest.is_better(item, current))
 		tile.pressed.connect(func(): equip(k, item))
 		tile.focus_entered.connect(func():
-			_show_detail(detail, null, item, k)
+			_show_detail(detail, null, item)
 			_show_stats(k, item))
 		grid.add_child(tile)
 		if first == null or item == current:
@@ -613,7 +589,7 @@ func _equipment_list(p: FighterStats) -> Button:
 	# The jewels sit under the pieces: on a phone the list is short, and the
 	# pieces are what this page is for (the jewels are used at the Blacksmith).
 	_jewel_row()
-	_show_detail(_choice_text(k, current, false, false), null, current, k)
+	_show_detail(_choice_text(k, current, false, false), null, current)
 	_show_stats()
 	return first
 
@@ -643,14 +619,11 @@ func _wearable(k: int, item) -> bool:
 
 
 ## Puts the best wearable piece in every slot (GearBest's rule), or only in the
-## bare slots in `only_slots` when given. Never trades a worn off hand for a
-## two-hander. Returns how many slots changed.
+## bare slots in `only_slots` when given. Returns how many slots changed.
 func equip_best(only_slots: Array = []) -> int:
 	var changed := 0
 	var plan := best_plan(only_slots)
 	for k in plan:
-		if k == 1 and _two_handed_main():
-			continue
 		if equip(k, plan[k]):
 			changed += 1
 	return changed
@@ -661,16 +634,12 @@ func equip_best(only_slots: Array = []) -> int:
 func best_plan(only_slots: Array = []) -> Dictionary:
 	var out := {}
 	for k in EQUIPMENT_SLOTS.size():
-		if k == 1 and _two_handed_main():
-			continue
 		var current = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
 		if not only_slots.is_empty() and (k not in only_slots or current != null):
 			continue
 		var best = null
 		for item in choices(k, sheet, _armory_copies()):
 			if item == null or not _wearable(k, item):
-				continue
-			if k == 0 and item.two_handed and not (current != null and current.two_handed) and sheet.weapons[1] != null:
 				continue
 			if best == null or GearBest.score(item) > GearBest.score(best):
 				best = item
@@ -748,8 +717,8 @@ func _jewel_row() -> void:
 
 
 ## Shows `text` (the item's name, then its numbers) under the choices.
-func _show_detail(text: String, skill: ActionData = null, item = null, hand := 0) -> void:
-	var reqs: Array = StatMarks.requirements_of(skill if skill else item, hand == 1)
+func _show_detail(text: String, skill: ActionData = null, item = null) -> void:
+	var reqs: Array = StatMarks.requirements_of(skill if skill else item)
 	var stats: FighterStats = sheet.fighter_stats() if sheet != null and sheet.owns_gear() else null
 	StatMarks.fill(_req_row, reqs, stats, 16, skill != null and skill in sheet.fighter_stats().free_skills)
 	AttributeChips.fill_piece(_attr_row, item, 18) if item != null else AttributeChips.fill(_attr_row, [])
@@ -787,12 +756,10 @@ func _choice_text(k: int, item, heavy: bool, locked: bool) -> String:
 
 
 ## The weapon's base damage, scaling and the damage this character deals with
-## it (an off hand: what its scaling does for the block) (WeaponReadout).
-func _damage_text(k: int, w: WeaponData) -> String:
+## it (WeaponReadout).
+func _damage_text(_k: int, w: WeaponData) -> String:
 	if w == null:
 		return ""
-	if k == 1 and w.can_off_hand():
-		return "\n" + WeaponReadout.dual_text(w, sheet.fighter_stats(), rules)
 	return "\n" + WeaponReadout.text(w, sheet.fighter_stats(), rules)
 
 
@@ -801,7 +768,7 @@ static func _weapon_text(w: WeaponData) -> String:
 	if w == null:
 		return "Empty"
 	return "%s%s\n%s%s%s" % [w.display_name, attribute_suffix(w), Screen._tier_text(w.tier, ""), w.types_text(),
-		", two-handed: takes both hands" if w.two_handed else ", off hand: gives the block" if w.is_off_hand() else ""]
+		", two-handed" if w.two_handed else ", with a shield: Y blocks" if w.blocks() else ""]
 
 
 static func _armor_text(piece: ArmorData) -> String:
@@ -822,11 +789,8 @@ static func attribute_suffix(item) -> String:
 ## Puts `item` in equipment slot `k` (a hand or an armor slot) and saves.
 ## Gear whose requirements aren't met, and armor that would be too heavy,
 ## isn't put on.
-## An off hand item (Shield, Seal, Catalyst, Buckler) goes in the off hand and
-## any other weapon in the main hand; a two-handed one empties the off hand,
-## and an off hand picked next to a two-handed weapon replaces it.
 func equip(k: int, item) -> bool:
-	if not meets(item, 1 if item is WeaponData and k == 1 and _fits_hand(item, 1) else 0):
+	if not meets(item):
 		return false
 	if k >= HANDS and not fits(item, k - HANDS):
 		return false
@@ -866,22 +830,10 @@ func equip(k: int, item) -> bool:
 	return true
 
 
-## Puts `item` in slot `k` of the sheet's gear: an off hand item goes in the
-## off hand and any other weapon in the main hand, a two-handed one empties
-## the off hand, and an off hand next to a two-handed weapon replaces it.
+## Puts `item` in slot `k` of the sheet's gear: the weapon, or an armor piece.
 func _place(k: int, item) -> void:
 	if k < HANDS:
-		var w: WeaponData = item
-		if w and not _fits_hand(w, k):
-			# The wrong hand: an off hand item goes in the off hand, the rest in the main hand.
-			k = 1 if w.is_off_hand() else 0
-		if w and w.two_handed:
-			sheet.weapons[0] = w
-			sheet.weapons[1] = null
-		else:
-			sheet.weapons[k] = w
-			if w and k == 1 and _two_handed_main():
-				sheet.weapons[0] = null
+		sheet.weapons[k] = item
 	else:
 		sheet.armor[k - HANDS] = item
 

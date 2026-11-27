@@ -429,7 +429,6 @@ func ally_stats(kind: StringName, variant := 0) -> FighterStats:
 		for piece in config.armor_for(unit.id):
 			stats.set(ARMOR_SLOTS[piece.slot], piece)
 		stats.weapon = config.weapon_of(kind)
-		stats.off_hand = null
 		stats.display_name = "%s" % unit.display_name
 		stats.level = clampi(soldier_level, 1, RaceFighters.stat_rules().max_level)
 		stats.deep_levels = maxi(soldier_level - RaceFighters.stat_rules().max_level, 0)

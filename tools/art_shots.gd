@@ -130,7 +130,7 @@ func _initialize() -> void:
 func _player(preset: String) -> FighterStats:
 	var p: FighterStats = load(_preset_path(preset))
 	var s: FighterStats = PLAYER.duplicate()
-	for key in ["weapon", "off_hand", "helm", "gloves", "chest", "pants",
+	for key in ["weapon", "helm", "gloves", "chest", "pants",
 			"specials", "supers", "strength",
 			"intelligence", "dexterity", "spirit", "carry_weight", "vitality", "level"]:
 		s.set(key, p.get(key))
@@ -138,11 +138,6 @@ func _player(preset: String) -> FighterStats:
 	var weapon: String = args.get("weapon", "")
 	if weapon != "":
 		s.weapon = load("res://data/weapons/%s/%s.tres" % [weapon, weapon])
-		s.off_hand = null
-	# offweapon=<id>: that one-handed weapon in the off hand (dual wield).
-	var offweapon: String = args.get("offweapon", "")
-	if offweapon != "":
-		s.off_hand = load("res://data/weapons/%s/%s.tres" % [offweapon, offweapon])
 	# special=<id>: puts that Special in the first slot (data/specials/<id>.tres).
 	var special: String = args.get("special", "")
 	if special != "":
@@ -344,7 +339,7 @@ func _levels() -> void:
 	for row in levels.size():
 		for col in facings.size():
 			var stats := _in_tier(_player(preset), int(args.get("tier", "4")))
-			for key in ["weapon", "off_hand", "helm", "gloves", "chest", "pants"]:
+			for key in ["weapon", "helm", "gloves", "chest", "pants"]:
 				var piece: Resource = stats.get(key)
 				if piece:
 					stats.set(key, GearInstance.make(piece, 0, [], levels[row]))
@@ -359,7 +354,7 @@ func _levels() -> void:
 ## `tier` in its line: a weapon with the same moves, a piece of the same armor
 ## type and slot.
 func _in_tier(s: FighterStats, tier: int) -> FighterStats:
-	for key in ["weapon", "off_hand"]:
+	for key in ["weapon"]:
 		var w: WeaponData = s.get(key)
 		for other in CATALOG.weapons:
 			if w and other.tier == tier and other.light_attack == w.light_attack:
@@ -771,14 +766,7 @@ func _uniques() -> void:
 				for slot in ["helm", "gloves", "chest", "pants"]:
 					s.set(slot, null)
 			if u.piece is WeaponData:
-				if u.piece.off_hand_kind != WeaponData.OffHand.NONE:
-					s.off_hand = u.piece
-					if s.weapon and s.weapon.two_handed:
-						s.weapon = null
-				else:
-					s.weapon = u.piece
-					if u.piece.two_handed:
-						s.off_hand = null
+				s.weapon = u.piece
 			else:
 				s.set(["helm", "gloves", "chest", "pants"][u.piece.slot], u.piece)
 			var sim := _new_sim(s, facings[col])

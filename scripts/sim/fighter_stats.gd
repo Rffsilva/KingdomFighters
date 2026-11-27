@@ -54,29 +54,25 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## painter only; null = the default look. The sim never reads it.
 @export var appearance: Resource
 
-## The Skill slots of the kit: 2 Specials and 1 Super (the Ultimate slot was
+## The Skill slots of the kit: 3 Specials (LB, RB, LT) and 1 Super (the Ultimate slot was
 ## retired, docs/design/skill-rework.md).
-const SPECIAL_SLOTS := 2
+const SPECIAL_SLOTS := 3
 const SUPER_SLOTS := 1
 ## How many Specials the fighter uses: SPECIAL_SLOTS, more in a Survivors run
 ## (docs/design/survivors.md), where they all fire by themselves.
 @export var special_slots := SPECIAL_SLOTS
 
 @export_group("Loadout")
-## Main hand. With both hands empty the fighter uses the default weapon
-## (Fists). A one-handed weapon alone gives all 4 of its moves.
+## The one weapon the fighter holds (trinity step 4b: no off hand). With none the fighter uses the
+## default weapon (Fists). A shield weapon also gives Block on Y.
 @export var weapon: WeaponData
 ## The picked Combo ender and Unique of the weapon's family (0 is the family's own), for presets and Race
 ## Fighters; read by WeaponPicks.baked where the stats become a fighter, never by the sim.
 @export var ender_pick := 0
 @export var unique_pick := 0
-## Off hand: a one-handed weapon or a shield. It gives the medium attack and
-## the defense when the main hand also holds a weapon. Ignored next to a
-## two-handed weapon.
-@export var off_hand: WeaponData
 @export var dodge: ActionData
 
-## Specials on LB and RB, in that order. Empty entries mean no Special.
+## Specials on LB, RB and LT, in that order. Empty entries mean no Special.
 @export var specials: Array[ActionData] = []
 ## The Super (later entries are unused).
 @export var supers: Array[ActionData] = []
@@ -187,16 +183,13 @@ func equipped_as_soldier(variant := 0, dungeon_only := false, archer := false) -
 			copy.set(["helm", "gloves", "chest", "pants"][piece.slot], piece)
 	if unit.weapon:
 		copy.weapon = unit.weapon
-		copy.off_hand = null
 	elif race:
 		var options := race.soldier_weapons_for(unit.id, dungeon_only)
 		var bow := race.archer_weapon_for(unit.id) if archer else null
 		if bow:
 			copy.weapon = bow
-			copy.off_hand = null
 		elif not options.is_empty():
 			copy.weapon = options[variant % options.size()]
-			copy.off_hand = null
 	if not unit.specials.is_empty():
 		copy.specials = unit.specials.duplicate()
 		copy.supers = []
@@ -328,53 +321,22 @@ func main_hand() -> WeaponData:
 	return weapon
 
 
-## The weapons that attack: those in hand, but an off hand (it only blocks).
-## Fists with none.
+## The weapons that attack: the one in hand, Fists with none.
 func attack_weapons(default_weapon: WeaponData) -> Array[WeaponData]:
-	var out: Array[WeaponData] = []
-	var dual := off_hand_weapon()
-	for w in held_weapons(null):
-		if not w.is_off_hand() and w != dual:
-			out.append(w)
-	if out.is_empty() and default_weapon:
-		out.append(default_weapon)
-	return out
+	return held_weapons(default_weapon)
 
 
-## The one-handed weapon in the off hand (dual wield), or null: none next to a
-## two-handed weapon, and none for an off hand that blocks. It gives the parry
-## and a share of its damage and scaling (StatRules.power, CombatSim). It is
-## held (its types open Skills, its gems count) but makes no attacks.
-func off_hand_weapon() -> WeaponData:
-	if off_hand and off_hand.can_off_hand() and not (weapon and weapon.two_handed):
-		return off_hand
-	return null
+## Whether Y is Block: the weapon in hand is a shield weapon (WeaponData.blocks).
+func has_shield() -> bool:
+	return weapon != null and weapon.blocks()
 
 
-## The off hand that blocks, or null: none next to a two-handed weapon.
-func blocking_off_hand() -> WeaponData:
-	if off_hand and off_hand.is_off_hand() and not (weapon and weapon.two_handed):
-		return off_hand
-	return null
-
-
-## The shield that blocks, or null: Y is Block only with one in hand.
-func shield_off_hand() -> WeaponData:
-	var off := blocking_off_hand()
-	return off if off != null and off.off_hand_kind == WeaponData.OffHand.SHIELD else null
-
-
-## The weapons in hand: the main hand first, then the off hand (none next to
-## a two-handed weapon). Both hands empty: `default_weapon` (Fists).
+## The weapon in hand (a list of one), or `default_weapon` (Fists) with none.
 func held_weapons(default_weapon: WeaponData) -> Array[WeaponData]:
 	var held: Array[WeaponData] = []
-	var main := weapon
-	var off := off_hand
-	if main:
-		held.append(main)
-	if off and not (main and main.two_handed):
-		held.append(off)
-	if held.is_empty() and default_weapon:
+	if weapon:
+		held.append(weapon)
+	elif default_weapon:
 		held.append(default_weapon)
 	return held
 
@@ -513,10 +475,7 @@ func worn_attribute(effect: int) -> int:
 
 ## Whether any weapon carries a gem (a quick way out for the sim).
 func has_weapon_attributes() -> bool:
-	for w in [weapon, off_hand]:
-		if w and not w.gems.is_empty():
-			return true
-	return false
+	return weapon != null and not weapon.gems.is_empty()
 
 
 ## The weight of everything equipped: the armor (weapons weigh nothing since

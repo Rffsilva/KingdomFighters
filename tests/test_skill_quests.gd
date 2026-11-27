@@ -71,7 +71,7 @@ func _test_data() -> void:
 				_check(step.has("text") or "%d" in str(t.text) or step.get("needs_stats", false), "%s %s has a quest line with its count" % [arch.id, t.id])
 			if t.family in ["Weapon", "Class"]:
 				_check(t.steps[0].get("needs_stats", false), "%s %s: the first step needs only its stats" % [arch.id, t.id])
-		var kit := arch.fixed_kit([arch.weapons[0], arch.weapons[1]])
+		var kit := arch.fixed_kit([arch.weapons[0]])
 		for kind in ["special", "super", "ultimate"]:
 			for path in pools[String(arch.id)][kind]:
 				var a: ActionData = load(path)
@@ -185,7 +185,6 @@ func _test_learning() -> void:
 func _test_tally() -> void:
 	var player: FighterStats = BASE.duplicate()
 	player.weapon = load("res://data/weapons/war_hammer/war_hammer.tres")
-	player.off_hand = null
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	var sim := CombatSim.new(CONFIG)
@@ -227,7 +226,6 @@ func _test_tally() -> void:
 func _test_new_counters() -> void:
 	var player: FighterStats = BASE.duplicate()
 	player.weapon = load("res://data/weapons/war_hammer/war_hammer.tres")
-	player.off_hand = null
 	# A Combo chain against a dummy: chains finished, poise broken, Melee hits.
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(player, Vector2i(0, 0), 0)
@@ -316,7 +314,6 @@ func _test_new_counters() -> void:
 func _test_settled() -> void:
 	var player: FighterStats = BASE.duplicate()
 	player.weapon = load("res://data/weapons/sacred_mace/sacred_mace.tres")
-	player.off_hand = null
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	var sim := CombatSim.new(CONFIG)

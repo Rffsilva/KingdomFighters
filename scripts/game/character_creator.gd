@@ -3,7 +3,7 @@ extends Control
 ## The character creator (reworked 2026-10-25): a few short steps with the
 ## preview always on screen and a Turn control always under it.
 ##   1. Archetype (new characters only): it decides the gear the preview wears.
-##   2. Weapons (new characters only, 2026-10-28): the main hand and off hand,
+##   2. Weapons (new characters only, 2026-10-28): the one weapon,
 ##      from the tier 1 weapons the archetype's starting stats can wield.
 ##   3. Face (zoomed on the face): sex, face shape, skin, eyes, markings.
 ##   4. Hair (zoomed on the face): hair style and color, facial hair (men).
@@ -77,20 +77,13 @@ var look: Appearance
 ## The new character's archetype (null while changing the look of one made).
 var archetype: ArchetypeData
 ## Weapon style help on the Weapons step.
-const STYLE_TWO_HANDED := "Two-handed: fills both hands, so no off hand. Its base damage is higher, but it has no shield, so the Unique button is its Unique."
-const STYLE_ONE_HANDED := "One-handed alone: the other hand stays free. Y is its Unique, and you keep the freedom to add an off hand, or a second one-handed weapon, later."
-const STYLE_OFF_HAND := "One-handed plus an off hand: a Shield has no attacks, but Y becomes a timed Block: a Perfect Block stuns the attacker. Your damage comes from the main hand only."
-const STYLE_DUAL_WIELD := "Dual wield: a one-handed weapon in the off hand. it makes no attacks and adds %d%% of its base damage to your attacks. No one parries."
-const OFF_HAND_HELP := {
-	WeaponData.OffHand.SHIELD: "Shield (Strength): Y blocks instead of the Unique.",
-	WeaponData.OffHand.SEAL: "Seal (Spirit): an off hand with no block.",
-	WeaponData.OffHand.CATALYST: "Catalyst (Intelligence): an off hand with no block.",
-	WeaponData.OffHand.BUCKLER: "Buckler (Precision): an off hand with no block.",
-}
+const STYLE_TWO_HANDED := "Two-handed: its base damage is higher, and Y is its Unique."
+const STYLE_ONE_HANDED := "One-handed: quick, with Y as its Unique."
+const STYLE_SHIELD := "With a shield attached: Y becomes a timed Block (a Perfect Block stuns the attacker), and your threat counts double. A tank's weapon."
 
-## The new character's weapons: main hand and off hand (null = empty), the
-## archetype's own until another is picked on the Weapons step.
-var weapons: Array[WeaponData] = [null, null]
+## The new character's weapon (a list of one, null = empty), the archetype's own until another is picked on the
+## Weapons step.
+var weapons: Array[WeaponData] = [null]
 var character_name := ""
 var facing := FACING_FRONT
 
@@ -470,7 +463,7 @@ func _focus_first() -> void:
 	elif step == Step.WEAPONS and not _weapon_tiles.is_empty():
 		target = _weapon_tiles[0]
 		for tile in _weapon_tiles:
-			if tile.get_meta("hand") == 0 and _tile_weapon(tile) == weapons[0]:
+			if _tile_weapon(tile) == weapons[0]:
 				target = tile
 	else:
 		for row in _rows:
@@ -535,60 +528,48 @@ func choose_archetype(a: ArchetypeData) -> void:
 	_refresh()
 
 
-## The archetype's own starting weapons, as a typed pair.
+## The archetype's own starting weapon, as a typed list of one.
 static func _archetype_weapons(a: ArchetypeData) -> Array[WeaponData]:
-	var out: Array[WeaponData] = [null, null]
-	for k in mini(a.weapons.size() if a else 0, 2):
-		out[k] = a.weapons[k]
+	var out: Array[WeaponData] = [null]
+	if a and not a.weapons.is_empty():
+		out[0] = a.weapons[0]
 	return out
 
 
-## The weapons this archetype can start with in a hand (0 main, 1 off hand).
-func weapon_choices(hand: int) -> Array[WeaponData]:
-	return archetype.starting_weapons(CATALOG.weapons, hand == 1)
+## The weapons this archetype can start with.
+func weapon_choices() -> Array[WeaponData]:
+	return archetype.starting_weapons(CATALOG.weapons)
 
 
-## Picks `w` for a hand (null: no off hand). A two-handed main hand empties the
-## off hand, which stays empty while it is held.
-func choose_weapon(w: WeaponData, hand: int) -> void:
-	if hand == 1 and weapons[0] and weapons[0].two_handed:
-		return
-	weapons[hand] = w
-	if hand == 0 and w and w.two_handed:
-		weapons[1] = null
+## Picks `w` as the character's weapon.
+func choose_weapon(w: WeaponData) -> void:
+	weapons[0] = w
 	_update_gear()
 	_refresh()
-	_show_weapon_detail(w, hand)
+	_show_weapon_detail(w)
 
 
 func _build_weapons() -> void:
-	_label("Pick your weapons. You can wield what your %s starting stats allow; you will find and wear more from the Armory later." % archetype.display_name)
-	for hand in 2:
-		var title := _label("Main hand" if hand == 0 else "Off hand (blocks, or a one-handed weapon that parries)")
-		title.add_theme_font_size_override("font_size", 18)
-		var grid := GridContainer.new()
-		grid.columns = ARCHETYPE_COLUMNS
-		grid.add_theme_constant_override("h_separation", 10)
-		grid.add_theme_constant_override("v_separation", 8)
-		_options.add_child(grid)
-		var choices := weapon_choices(hand)
-		if hand == 1:
-			choices.insert(0, null)
-		for w in choices:
-			var picked: WeaponData = w
-			var tile := ItemTile.of(picked, 1, picked.display_name if picked else "No off hand", ARCHETYPE_TILE)
-			tile.set_meta("hand", hand)
-			tile.set_meta("weapon", picked)
-			tile.pressed.connect(func(): choose_weapon(picked, hand))
-			tile.focus_entered.connect(func(): _show_weapon_detail(picked, hand))
-			grid.add_child(tile)
-			_weapon_tiles.append(tile)
+	_label("Pick your weapon. You can wield what your %s starting stats allow; you will find and wear more from the Armory later." % archetype.display_name)
+	var grid := GridContainer.new()
+	grid.columns = ARCHETYPE_COLUMNS
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 8)
+	_options.add_child(grid)
+	for w in weapon_choices():
+		var picked: WeaponData = w
+		var tile := ItemTile.of(picked, 1, picked.display_name, ARCHETYPE_TILE)
+		tile.set_meta("weapon", picked)
+		tile.pressed.connect(func(): choose_weapon(picked))
+		tile.focus_entered.connect(func(): _show_weapon_detail(picked))
+		grid.add_child(tile)
+		_weapon_tiles.append(tile)
 	_detail = _label("")
 	_detail.custom_minimum_size = Vector2(0, 120)
 	_detail_reqs = HBoxContainer.new()
 	_detail_reqs.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_options.add_child(_detail_reqs)
-	_show_weapon_detail(weapons[0], 0)
+	_show_weapon_detail(weapons[0])
 
 
 ## The weapon a Weapons tile shows (a null weapon is not kept as meta).
@@ -596,30 +577,26 @@ func _tile_weapon(tile: ItemTile) -> WeaponData:
 	return tile.get_meta("weapon") if tile.has_meta("weapon") else null
 
 
-func _show_weapon_detail(w: WeaponData, hand: int) -> void:
+func _show_weapon_detail(w: WeaponData) -> void:
 	if _detail == null or step != Step.WEAPONS:
 		return
 	if w == null:
-		_detail.text = "No off hand\n" + STYLE_ONE_HANDED
+		_detail.text = "No weapon\n" + STYLE_ONE_HANDED
 		StatMarks.fill(_detail_reqs, [])
 		return
 	var lines := PackedStringArray([w.display_name])
 	var kinds := w.types_text()
 	if kinds != "":
 		lines.append(kinds)
-	if w.two_handed:
-		lines.append("Two-handed: no off hand")
 	var text := " · ".join(lines)
-	if w.is_off_hand():
-		text += "\n" + OFF_HAND_HELP[w.off_hand_kind] + "\n" + STYLE_OFF_HAND
+	if w.blocks():
+		text += "\n" + STYLE_SHIELD
 	elif w.two_handed:
 		text += "\n" + STYLE_TWO_HANDED
-	elif hand == 1:
-		text += "\n" + STYLE_DUAL_WIELD % rules.off_hand_weapon_damage_percent
 	else:
 		text += "\n" + STYLE_ONE_HANDED
 	_detail.text = text
-	StatMarks.fill(_detail_reqs, StatMarks.requirements_of(w, hand == 1), null, 16)
+	StatMarks.fill(_detail_reqs, StatMarks.requirements_of(w), null, 16)
 
 
 func _build_face() -> void:
@@ -696,8 +673,7 @@ func _build_name() -> void:
 	summary.add_child(words)
 
 
-## `picked`: the weapons the player chose (main hand, off hand), in place of the
-## archetype's own.
+## `picked`: the weapon the player chose, in place of the archetype's own.
 static func archetype_text(a: ArchetypeData, picked: Array = []) -> String:
 	var stats := PackedStringArray()
 	for k in a.starting_stats.size():
@@ -854,10 +830,7 @@ func _refresh() -> void:
 	for k in _archetype_tiles.size():
 		_archetype_tiles[k].icon_view.set_flags(false, false, ARCHETYPES.archetypes[k] == archetype)
 	for tile in _weapon_tiles:
-		var hand: int = tile.get_meta("hand")
-		var locked: bool = hand == 1 and weapons[0] != null and weapons[0].two_handed and _tile_weapon(tile) != null
-		tile.disabled = locked
-		tile.icon_view.set_flags(locked, false, weapons[hand] == _tile_weapon(tile))
+		tile.icon_view.set_flags(false, false, weapons[0] == _tile_weapon(tile))
 	if step == Step.OUTFIT:
 		for b in _options.find_children("*", "Button", true, false):
 			if b.button_group:
@@ -891,7 +864,7 @@ func _fighter(with_look: Appearance, geared: bool, with_weapons: bool, turned :=
 	stats.appearance = with_look
 	var keys := [] if geared else ["helm", "gloves", "chest", "pants"]
 	if not (geared and with_weapons):
-		keys += ["weapon", "off_hand"]
+		keys += ["weapon"]
 	for key in keys:
 		stats.set(key, null)
 	var f := FighterState.new(stats, rules)

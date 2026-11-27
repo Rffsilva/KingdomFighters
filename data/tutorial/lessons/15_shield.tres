@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "With a shield in hand, the Unique button is a Block: a short window that stops a hit if you time it just before the hit lands. You take no damage, and the attacker is thrown off balance. A missed Block only costs its recovery."
+intro = "With a shield weapon (the Hammer, Axe, Flail and Club come with one), the Unique button is a Block: a short window that stops a hit if you time it just before the hit lands. You take no damage, and the attacker is thrown off balance. A missed Block only costs its recovery."
 instruction = "Press {unique} just before the dummy's attack lands. Block 3 attacks."
 goal = 2
 count = 3

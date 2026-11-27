@@ -37,6 +37,7 @@ static func fill(sim: CombatSim, index: int, raw: SimInput) -> SimInput:
 	if flags & AutoFlags.SPECIALS == 0:
 		input.special_1 = raw.special_1
 		input.special_2 = raw.special_2
+		input.special_3 = raw.special_3
 	input.super_move = raw.super_move and flags & AutoFlags.SUPERS == 0
 	if f.auto_unique_ticks > 0:
 		f.auto_unique_ticks -= 1
@@ -66,6 +67,8 @@ static func fill(sim: CombatSim, index: int, raw: SimInput) -> SimInput:
 				input.special_1 = true
 			elif k == 1:
 				input.special_2 = true
+			elif k == 2:
+				input.special_3 = true
 			else:
 				input.special_extra = k
 			return input
@@ -118,6 +121,8 @@ static func _auto_heal(sim: CombatSim, f: FighterState, input: SimInput) -> bool
 			input.special_1 = true
 		elif k == 1:
 			input.special_2 = true
+		elif k == 2:
+			input.special_3 = true
 		else:
 			input.special_extra = k
 		return true

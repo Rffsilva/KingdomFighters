@@ -36,14 +36,14 @@ const BAR := 100 * 1000
 ## loadout (the Krises on set 1), so each Skill keeps a button whatever the
 ## preset equips now (the preset's own picks are checked by the sets test).
 const TEST_KIT := {
-	"weapon": KRIS, "off_hand": null, "specials": [preload("res://data/specials/rime_knife.tres"), preload("res://data/specials/shadow_step.tres"), preload("res://data/specials/hoarfrost_sigil.tres")],
+	"weapon": KRIS, "specials": [preload("res://data/specials/rime_knife.tres"), preload("res://data/specials/shadow_step.tres"), preload("res://data/specials/hoarfrost_sigil.tres")],
 	"supers": [preload("res://data/supers/frost_flurry.tres"), preload("res://data/supers/hail_of_knives.tres")],
 	"ultimate": preload("res://data/supers/absolute_zero.tres"),
 }
 
 ## The second fixture loadout (the kits that used to be weapon set 2).
 const TEST_KIT_2 := {
-	"weapon": SPELLBLADE, "off_hand": null,
+	"weapon": SPELLBLADE,
 	"specials": [preload("res://data/specials/frost_crescent.tres"), preload("res://data/specials/wraith_thrust.tres"), preload("res://data/specials/shatter.tres")],
 	"supers": [preload("res://data/supers/frozen_waltz.tres"), preload("res://data/supers/winter_moon.tres")],
 	"ultimate": preload("res://data/supers/nightfall_execution.tres"),
@@ -115,7 +115,7 @@ func _sim(distance: int, set := 0, bars := 0) -> CombatSim:
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	var player: FighterStats = PLAYER.duplicate()
-	for field in ["weapon", "off_hand", "specials", "supers"]:
+	for field in ["weapon", "specials", "supers"]:
 		player.set(field, ASSASSIN.get(field))
 	var kit: Dictionary = TEST_KIT_2 if set == 1 else TEST_KIT
 	for field in kit:
@@ -139,7 +139,6 @@ func _sim(distance: int, set := 0, bars := 0) -> CombatSim:
 func _weapon_sim(main: WeaponData, off: WeaponData = null, distance := 50) -> CombatSim:
 	var sim := _sim(distance)
 	sim.fighters[0].stats.weapon = main
-	sim.fighters[0].stats.off_hand = off
 	return sim
 
 
@@ -239,7 +238,7 @@ func test_assassin_preset_is_a_level_30_build() -> void:
 	_check(p.stat_points_spent() == 180, "180 stat points (got %d)" % p.stat_points_spent())
 	_check(p.intelligence >= 50 and p.dexterity >= 45,
 		"Intelligence and Precision first")
-	_check(p.weapon.family_id() == SPELLBLADE.id and p.weapon.tier == 3 and p.off_hand == null,
+	_check(p.weapon.family_id() == SPELLBLADE.id and p.weapon.tier == 3,
 		"set 1: the tier 3 Gloamfrost Spellblade family")
 	_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 9,
 		"10 Specials and 9 Supers learned")
@@ -288,7 +287,7 @@ func test_assassin_preset_is_in_the_catalog() -> void:
 
 func test_ritual_dagger_stats() -> void:
 	_check(KRIS.types() == [ActionData.WeaponClass.RANGED, ActionData.WeaponClass.MAGIC], "Ranged and Magic")
-	_check(KRIS.damage == 26 and not KRIS.two_handed and not KRIS.is_shield,
+	_check(KRIS.damage == 26 and not KRIS.two_handed,
 		"base damage 26 (raised for the school rework), one-handed")
 	for sc in [KRIS.scaling]:
 		_check(sc.intelligence == 364 and sc.dexterity == 364 and sc.strength == 0, "Int 364, Dex 364")

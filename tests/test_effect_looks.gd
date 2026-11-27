@@ -36,7 +36,7 @@ func _init() -> void:
 		_check(moves.any(func(a): return a.id == id and a.kind != ActionData.Kind.ATTACK),
 			"%s: a parry or block" % id)
 	# The Seal's and the Catalyst's blocks are gone (step 4a): every block is plain.
-	_check(LOOKS.defense_shape(&"round_shield_guard") == &"plain", "the shield's Block is plain")
+	_check(LOOKS.defense_shape(&"shield_guard") == &"plain", "the shield's Block is plain")
 	# Shapes that fit: arrows for bows, a quake for Earthquake, a clock for Time Warp.
 	_check(LOOKS.projectile_shape(&"hunting_bow_light", 600) == &"arrow", "bow shoots arrows")
 	_check(LOOKS.projectile_shape(&"boulder_toss", 300) == &"boulder", "Boulder Toss throws a boulder")

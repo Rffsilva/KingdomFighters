@@ -53,7 +53,7 @@ func _check(ok: bool, message: String) -> void:
 func _families() -> Array[WeaponData]:
 	var out: Array[WeaponData] = []
 	for w in CATALOG.weapons:
-		if w.tier == 2 and not w.is_off_hand() and w.unique != null and not w.soldier_unit:
+		if w.tier == 2 and w.unique != null and not w.soldier_unit:
 			out.append(w)
 	return out
 
@@ -77,10 +77,14 @@ func _sheet_with(w: WeaponData, points := 0) -> CharacterSheet:
 	return c
 
 
+## A shield weapon's Y is the Block (trinity step 4b), so its Unique is tested on a copy without the shield.
 func _sim_with(w: WeaponData, gap: int) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = w
-	player.off_hand = null
+	if w.shield:
+		player.weapon = w.duplicate()
+		player.weapon.shield = false
+		player.weapon.defense = null
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	var sim := CombatSim.new(CONFIG)
@@ -115,7 +119,7 @@ func test_every_family_has_a_move_set() -> void:
 ## Every tier of a family finds the same set; Fists and off hands find none.
 func test_defaults_are_the_weapons_own_moves() -> void:
 	for w in CATALOG.weapons:
-		if w.soldier_unit or w.is_off_hand() or w.unique == null:
+		if w.soldier_unit or w.unique == null:
 			continue
 		var ms := WeaponMastery.set_for(w)
 		if ms == null:

@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/shield_guard/guard.tres" id="shield_guard"]
 [ext_resource type="Resource" path="res://data/weapons/war_hammer/light.tres" id="2_light_attack"]
 [ext_resource type="Resource" path="res://data/weapons/war_hammer/medium.tres" id="3_medium_attack"]
 [ext_resource type="Resource" path="res://data/weapons/war_hammer/heavy.tres" id="4_heavy_attack"]
@@ -17,6 +18,9 @@ id = &"clawband_hammer"
 damage = 16
 requirement = 60
 tier = 3
+shield = true
+shield_look = &"bloodbear_shield"
+defense = ExtResource("shield_guard")
 family = &"war_hammer"
 school = 0
 display_name = "Clawband Hammer"

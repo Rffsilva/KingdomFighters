@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/war_hammer/light.tres" id="2_light_attack"]
+[ext_resource type="Resource" path="res://data/weapons/war_hammer/medium.tres" id="3_medium_attack"]
+[ext_resource type="Resource" path="res://data/weapons/war_hammer/heavy.tres" id="4_heavy_attack"]
+[ext_resource type="Resource" path="res://data/weapons/war_hammer/war_hammer_unique.tres" id="99_unique"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
+
+[sub_resource type="Resource" id="StatScaling_1"]
+script = ExtResource("9_scaling")
+strength = 465
+
+[resource]
+script = ExtResource("1_script")
+id = &"war_hammer"
+damage = 12
+requirement = 30
+tier = 2
+school = 0
+display_name = "War Hammer"
+projectile_offset = 60
+scaling = SubResource("StatScaling_1")
+melee = true
+light_attack = ExtResource("2_light_attack")
+medium_attack = ExtResource("3_medium_attack")
+heavy_attack = ExtResource("4_heavy_attack")
+unique = ExtResource("99_unique")

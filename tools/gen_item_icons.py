@@ -109,7 +109,41 @@ def hung(name, handle):
     return handle + M.tube(pts, [1.5, 1.4, 1.2, 1.0, 0.8, 0.5], 5, W.LEATHER)
 
 
+def shield_looks():
+    """Weapon id -> its shield look, read from the weapon data (`shield = true`, `shield_look`)."""
+    out = {}
+    for path in (ICONS.parent.parent / "data" / "weapons").glob("*/*.tres"):
+        text = path.read_text()
+        if "\nshield = true" not in text:
+            continue
+        for line in text.splitlines():
+            if line.startswith("shield_look = &"):
+                out[path.stem] = line.split('"')[1]
+    return out
+
+
+SHIELD_LOOKS = shield_looks()
+# A shield weapon's icon: the shield behind the weapon (trinity step 4b), the shield this part of the square.
+SHIELD_BEHIND = 0.80
+
+
+def shield_behind(img, look):
+    """`img` (a weapon's icon) with its shield look drawn behind it, low and to the left."""
+    shield = fit(tight(W.WEAPONS[look][0]().rot("z", 10), flat=True), size=round(SIZE * SHIELD_BEHIND), pad=2)
+    out = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    out.alpha_composite(shield, (0, SIZE - shield.height))
+    out.alpha_composite(img)
+    return out
+
+
 def weapon_icon(name):
+    img = _weapon_icon(name)
+    if name in SHIELD_LOOKS and SHIELD_LOOKS[name] in W.WEAPONS:
+        img = shield_behind(img, SHIELD_LOOKS[name])
+    return img
+
+
+def _weapon_icon(name):
     if name in W.GLOVES:
         return glove_icon(W.GLOVES[name]())
     m = W.WEAPONS[name][0]()
@@ -206,8 +240,7 @@ def _status_job(key):
 # --- Slots ---
 
 # The silhouette of each equipment slot, from the icon of a typical item.
-SLOT_MODELS = {"main_hand": ("weapons", "club"), "off_hand": ("weapons", "round_shield"),
-               "helm": ("armor", "leather_cap"), "gloves": ("armor", "leather_gloves"),
+SLOT_MODELS = {"main_hand": ("weapons", "club"), "helm": ("armor", "leather_cap"), "gloves": ("armor", "leather_gloves"),
                "chest": ("armor", "leather_jerkin"), "pants": ("armor", "leather_trousers")}
 
 

@@ -18,7 +18,6 @@ func _run() -> void:
 	view.bindings = InputBindings.new()
 	var sim := CombatSim.new(CONFIG, 1)
 	var tank: FighterStats = load("res://data/presets/barbarian_war_hammer.tres").duplicate()
-	tank.off_hand = load("res://data/weapons/round_shield/round_shield.tres")
 	tank.weapon = load("res://data/weapons/war_hammer/war_hammer.tres")
 	var healer: FighterStats = load("res://data/presets/cleric_last_rite_sceptre.tres").duplicate()
 	var dps: FighterStats = load("res://data/presets/assassin_rimeblood_kris.tres").duplicate()

@@ -201,7 +201,6 @@ func _test_tally() -> void:
 	var player: FighterStats = BASE.duplicate()
 	player.supers = [SUPER_FIREBALL]
 	player.weapon = load("res://data/weapons/staff/staff.tres")
-	player.off_hand = null
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	var sim := CombatSim.new(CONFIG)

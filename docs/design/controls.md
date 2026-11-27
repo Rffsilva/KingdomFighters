@@ -26,13 +26,13 @@ The **Soulslike** preset was retired on 2026-11-03: a player who had it plays on
 | **X** | Combo attack |
 | **Y** | Unique attack, or Block with a shield in hand |
 | **LB** / **RB** | Special 1 / Special 2 (cast on release) |
-| **LT** | Empty for now (the third Skill comes in step 4b); its binding stays |
+| **LT** | **Special 3** (built 2026-11-27, trinity step 4b): the third Special, cast on release like LB and RB; keyboard F (the second keyboard /), a touch button above the Specials |
 | **RT** | Super |
 
 View resets (Training Room) and Start / Menu opens the menu.
 
 - **Interact** uses whatever is in reach: NPCs, doors, chests, the exit gate, the book, and leaving at a run's end. In a fight with nothing in reach it does nothing. Potions and coins are still taken by walking over them.
-- **The triggers count from a light press** (20% of their travel, `InputBindings.TRIGGER_THRESHOLD`, Proposed), so Y's 5 frame Perfect Block window answers like a button (LT is empty for now). Sticks keep 50%.
+- **The triggers count from a light press** (20% of their travel, `InputBindings.TRIGGER_THRESHOLD`, Proposed), so Y's 5 frame Perfect Block window answers like a button (LT is the third Special since step 4b). Sticks keep 50%.
 - **Survivor cards** are picked with Interact (or a tap). For 20 ticks after the cards open no press counts (`CARD_LOCKOUT_TICKS` in `survivors.gd`), so mashing in the fight never picks one.
 - **SG** is the Super gauge: dealing damage fills it twice as fast as taking damage.
 - **Arcade sticks are supported**: the D-pad only moves (like the stick).

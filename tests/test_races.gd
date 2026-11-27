@@ -10,7 +10,7 @@ const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
 const FISTS: WeaponData = preload("res://data/weapons/fists/fists.tres")
 const SPEAR: WeaponData = preload("res://data/weapons/spear/spear.tres")
-const SHIELD: WeaponData = preload("res://data/weapons/round_shield/round_shield.tres")
+const SHIELD: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
 const BARBARIAN: FighterStats = preload("res://data/presets/barbarian_war_hammer.tres")
 const HUMAN: RaceData = preload("res://data/races/human.tres")
 const GOBLIN: RaceData = preload("res://data/races/goblin.tres")
@@ -369,15 +369,14 @@ func _test_grunt_limits() -> void:
 	_check(f.stats.usable_dodge() == null, "a Grunt has no dodge")
 	# A shield doesn't give it a block.
 	var shielded: FighterStats = PLAYER.with_race(HUMAN, GRUNT)
-	shielded.weapon = SPEAR
-	shielded.off_hand = SHIELD
+	shielded.weapon = SHIELD
 	var armed := CombatSim.new(CONFIG)
 	armed.add_fighter(shielded, Vector2i.ZERO, 0)
 	armed.add_fighter(DUMMY.duplicate(), Vector2i(300, 0), 4)
 	_check(armed.weapon_of(armed.fighters[0]).defense == null, "a Grunt with a shield can't block")
-	_check(armed.weapon_of(armed.fighters[0]).light_attack == SPEAR.light_attack, "but keeps its weapon's light")
+	_check(armed.weapon_of(armed.fighters[0]).light_attack == SHIELD.light_attack, "but keeps its weapon's light")
 	# The real weapon is untouched.
-	_check(SHIELD.defense != null and SPEAR.medium_attack != null, "the weapon data keeps its moves")
+	_check(SHIELD.shield and SHIELD.defense != null and SHIELD.medium_attack != null, "the weapon data keeps its moves")
 
 
 func _test_champion_limits() -> void:
@@ -566,7 +565,7 @@ func _test_soldier_gear() -> void:
 	var base: FighterStats = DUMMY.with_race(GOBLIN, GRUNT)
 	var cleaver := base.equipped_as_soldier()
 	var bow := base.equipped_as_soldier(1)
-	_check(cleaver.weapon == grunt_weapons[0] and bow.weapon == grunt_weapons[1] and bow.off_hand == null,
+	_check(cleaver.weapon == grunt_weapons[0] and bow.weapon == grunt_weapons[1],
 		"the variant picks the Grunt's weapon")
 	_check(bow.equipped_as_soldier(2).weapon == grunt_weapons[0], "variants wrap around")
 	_check(cleaver.helm in GOBLIN.soldier_armor and cleaver.gloves in GOBLIN.soldier_armor
@@ -789,7 +788,6 @@ func _test_projectiles_break_bones() -> void:
 	var sim := _bones_sim(200)
 	var archer: FighterStats = sim.fighters[0].stats.duplicate()
 	archer.weapon = SKELETON.soldier_weapons_for(GRUNT.id)[1]
-	archer.off_hand = null
 	sim.fighters[0].stats = archer
 	_defeat(sim, 1)
 	var broke := 0

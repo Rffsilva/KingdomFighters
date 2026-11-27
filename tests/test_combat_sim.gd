@@ -9,8 +9,9 @@ const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const FISTS: WeaponData = preload("res://data/weapons/fists/fists.tres")
 const SPEAR: WeaponData = preload("res://data/weapons/spear/spear.tres")
-const SHIELD: WeaponData = preload("res://data/weapons/round_shield/round_shield.tres")
-const BLOCK: ActionData = preload("res://data/weapons/round_shield/guard.tres")
+## A marker for "this fighter holds a shield weapon" (see _hands_sim); a shield is a flag on the main weapon now.
+const SHIELD := "shield"
+const BLOCK: ActionData = preload("res://data/weapons/shield_guard/guard.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
 const LEATHER_CHEST: ArmorData = preload("res://data/armor/leather/chest.tres")
 const LEATHER_HELM: ArmorData = preload("res://data/armor/leather/helm.tres")
@@ -36,8 +37,6 @@ const WIZARD: FighterStats = preload("res://data/presets/wizard_wand.tres")
 const WAR_HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
 const GREATMAUL: WeaponData = preload("res://data/weapons/greatmaul/greatmaul.tres")
 const WAND: WeaponData = preload("res://data/weapons/wand/wand.tres")
-const CATALYST: WeaponData = preload("res://data/weapons/catalyst/catalyst.tres")
-const SEAL: WeaponData = preload("res://data/weapons/sunward_seal/sunward_seal.tres")
 const BLINK: ActionData = preload("res://data/specials/blink.tres")
 const WAR_CRY: ActionData = preload("res://data/specials/war_cry.tres")
 const BONE_CRUSHER: ActionData = preload("res://data/supers/bone_crusher.tres")
@@ -62,7 +61,7 @@ func _dot(events: Array[Dictionary]) -> int:
 
 func _dmg(a: ActionData, w: WeaponData = null) -> int:
 	if w == null:
-		for weapon in [FISTS, SPEAR, SHIELD, WAR_HAMMER, GREATMAUL, WAND, CATALYST, STAFF, MACE, BOW,
+		for weapon in [FISTS, SPEAR, WAR_HAMMER, GREATMAUL, WAND, STAFF, MACE, BOW,
 				BRIGAND.weapon, DUMMY.weapon]:
 			if weapon.has_move(a):
 				return weapon.attack_damage(a)
@@ -237,8 +236,6 @@ func _init() -> void:
 		test_parry_catches_for_its_active_frames,
 		test_class_skill_needs_a_weapon_of_its_class,
 		test_fists_count_as_a_melee_weapon,
-		test_either_hand_gives_its_class,
-		test_two_handed_weapon_ignores_the_off_hand,
 		test_neutral_skill_works_with_any_weapon,
 		test_supers_and_ultimates_need_their_class,
 		test_ai_only_uses_supers_its_weapons_allow,
@@ -356,8 +353,7 @@ func _make_ai_sim(gap := 40, setup := func(_p: AiProfile): pass, passive := fals
 	# A Magic club as well, so it can use all its Supers (Super Fireball is Magic).
 	var magic_club: WeaponData = BRIGAND.weapon.duplicate()
 	magic_club.magic = true
-	magic_club.melee = false
-	brigand.off_hand = magic_club
+	brigand.weapon = magic_club
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(PLAYER, Vector2i(0, 0), 0)
 	sim.add_fighter(brigand, Vector2i(PLAYER.body_radius + BRIGAND.body_radius + gap, 0), 4)
@@ -380,16 +376,29 @@ func _fists_of_class(cls: ActionData.WeaponClass) -> WeaponData:
 ## Fists dual wielded give the same moves as the Fists alone, so tests of
 ## class Skills keep the Fists' moveset.
 func _arm_with_fists(s: FighterStats, classes: Array) -> void:
-	s.weapon = _fists_of_class(classes[0])
-	s.off_hand = _fists_of_class(classes[1]) if classes.size() > 1 else null
+	# One weapon now (trinity step 4b): Fists that count as every given class at once.
+	var w: WeaponData = FISTS.duplicate()
+	w.melee = classes.has(ActionData.WeaponClass.MELEE)
+	w.ranged = classes.has(ActionData.WeaponClass.RANGED)
+	w.magic = classes.has(ActionData.WeaponClass.MAGIC)
+	w.holy = classes.has(ActionData.WeaponClass.HOLY)
+	s.weapon = w
 
 
 ## Gives fighter `index` a Shield: its Unique button is a Block (the only defense).
 func _shield(sim: CombatSim, index := 0) -> void:
 	var stats: FighterStats = sim.fighters[index].stats.duplicate()
-	stats.off_hand = SHIELD
+	stats.weapon = _with_shield(stats.weapon)
 	sim.fighters[index].stats = stats
-	sim.fighters[index].moveset = null
+
+
+## A copy of `w` (Fists when null) that is a shield weapon: its Unique button is the Block.
+func _with_shield(w: WeaponData) -> WeaponData:
+	var copy: WeaponData = (w if w else FISTS).duplicate()
+	copy.shield = true
+	copy.soldier_unit = &""
+	copy.defense = BLOCK
+	return copy
 
 
 func _input(button := "", dir := Facing.NONE) -> SimInput:
@@ -401,6 +410,7 @@ func _input(button := "", dir := Facing.NONE) -> SimInput:
 	input.dodge = button == "dodge"
 	input.special_1 = button == "x"
 	input.special_2 = button == "b"
+	input.special_3 = button == "y"
 	input.super_move = button == "s1" or button == "ult"
 	return input
 
@@ -430,7 +440,6 @@ func test_unarmed_fighter_uses_fists() -> void:
 	var sim := _make_sim()
 	_check(PLAYER.weapon == null, "player data has no weapon equipped")
 	sim.fighters[0].stats.weapon = null
-	sim.fighters[0].stats.off_hand = null
 	_check(sim.weapon_of(sim.fighters[0]) == FISTS, "no weapon means Fists")
 	_check(sim.weapon_of(sim.fighters[1]) == DUMMY.weapon, "an equipped weapon is used")
 	_run(sim, 1, {0: [_input("light"), null]})
@@ -528,15 +537,15 @@ func test_skill_slots_show_what_can_be_used() -> void:
 	sim.add_fighter(DUMMY.duplicate(), Vector2i(50, 0), 4)
 	var f := sim.fighters[0]
 	var slots := SkillSlots.slots(sim, f)
-	_check(slots.size() == 3, "2 Specials and a Super")
-	_check(slots[0].action == "special_1" and slots[2].action == "super", "slots follow the input order")
-	f.special_cd = [600, 600] as Array[int]
+	_check(slots.size() == 4, "3 Specials and a Super")
+	_check(slots[0].action == "special_1" and slots[2].action == "special_3" and slots[3].action == "super", "slots follow the input order")
+	f.special_cd = [600, 600, 600] as Array[int]
 	f.super_milli = 0
 	slots = SkillSlots.slots(sim, f)
 	for slot in slots:
 		if slot.skill != null and slot.state != SkillSlots.State.LOCKED:
 			_check(slot.state == SkillSlots.State.SHORT, "%s is short with empty resources" % slot.skill.display_name)
-	f.special_cd = [0, 0] as Array[int]
+	f.special_cd = [0, 0, 0] as Array[int]
 	f.dodge_charges = sim.rules.dodge_charges
 	f.super_milli = sim.super_max_milli(f)
 	slots = SkillSlots.slots(sim, f)
@@ -693,7 +702,7 @@ func test_gatling_works_on_block() -> void:
 	_without_parry_punishment(sim)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
-	dummy.stats.weapon = FISTS
+	dummy.stats.weapon = _with_shield(FISTS)
 	var light := FISTS.light_attack
 	_run(sim, light.startup + 1, {
 		0: [_input("light"), null],
@@ -820,7 +829,6 @@ func test_ai_fires_a_projectile_attack_from_range() -> void:
 	var brigand := sim.fighters[1]
 	var wand: WeaponData = load("res://data/weapons/wand/wand.tres")
 	brigand.stats.weapon = wand
-	brigand.stats.off_hand = null
 	var fired := false
 	for _i in 300:
 		_run(sim, 1)
@@ -891,7 +899,6 @@ func test_ai_lines_up_before_shooting() -> void:
 	var brigand := sim.fighters[1]
 	var wand: WeaponData = load("res://data/weapons/wand/wand.tres")
 	brigand.stats.weapon = wand
-	brigand.stats.off_hand = null
 	# Off every one of the 8 lines a bolt can fly along.
 	brigand.pos = Vector2i(220, 90) * CombatSim.UNITS_PER_PX
 	_check(EnemyAi._line_up(brigand, sim.fighters[0], wand.heavy_attack) != Facing.NONE, "starts off-line")
@@ -1381,7 +1388,7 @@ func test_no_push_on_parry() -> void:
 	var sim := _make_sim()
 	_shield(sim, 1)
 	var dummy := sim.fighters[1]
-	dummy.stats.weapon = FISTS
+	dummy.stats.weapon = _with_shield(FISTS)
 	var x := dummy.pos.x
 	_run(sim, 60, {0: [_input("light"), _input("defense")]})
 	_check(dummy.status != FighterState.Status.HITSTUN and dummy.health() == dummy.stats.max_health, "parried")
@@ -1497,12 +1504,8 @@ func test_skill_review_crowd_control() -> void:
 
 func test_training_catalog_follows_design_rules() -> void:
 	for w in CATALOG.weapons:
-		if w.is_off_hand():
-			# Only a Shield blocks: its Block is 2 / 14 / 6, the Seal, the Catalyst and the Buckler have none.
-			_check(w.defense == null or w.is_shield, "%s: only a shield has a Block" % w.display_name)
-			continue
 		var moves := [w.light_attack, w.medium_attack, w.heavy_attack]
-		_check(not moves.has(null) and w.defense == null, "%s has its 3 attacks and no parry" % w.display_name)
+		_check(not moves.has(null) and (w.defense == null or w.shield), "%s has its 3 attacks and no parry (a shield weapon blocks)" % w.display_name)
 		if moves.has(null):
 			continue
 		var slots := [ActionData.GatlingSlot.LIGHT, ActionData.GatlingSlot.MEDIUM, ActionData.GatlingSlot.HEAVY]
@@ -1513,15 +1516,7 @@ func test_training_catalog_follows_design_rules() -> void:
 			_check(a.gatling_slot == slots[k] and a.poise == poises[k], "%s gatling slot and poise" % a.display_name)
 			_check(a.dodge_cancel_on_hit, "%s dodge-cancels on hit" % a.display_name)
 			_check((a.auto_face_range > 0) == (k == 0), "%s: only lights set their own proximity lock range" % a.display_name)
-		_check(not (w.is_shield and w.two_handed), "%s: shields are one-handed" % w.display_name)
-		# A shield's bash combos inside every one-handed main hand's gatling.
-		if w.is_shield:
-			for main in CATALOG.weapons:
-				if main.is_shield or main.two_handed:
-					continue
-				_check(main.light_attack.hitstun >= w.medium_attack.startup + 2
-					and w.medium_attack.hitstun >= main.heavy_attack.startup + 2,
-					"%s + %s gatling combos" % [main.display_name, w.display_name])
+		_check(not (w.shield and w.two_handed), "%s: a shield weapon is one-handed" % w.display_name)
 		_check(moves[0].hitstun >= moves[1].startup + 2 and moves[1].hitstun >= moves[2].startup + 2,
 			"%s gatlings combo (hitstun >= next SF + 2)" % w.display_name)
 	for w in CATALOG.weapons:
@@ -1658,7 +1653,7 @@ func test_fireball_can_be_parried() -> void:
 	var sim := _special_sim(200)
 	_shield(sim, 1)
 	var dummy := sim.fighters[1]
-	dummy.stats.weapon = FISTS
+	dummy.stats.weapon = _with_shield(FISTS)
 	var parry_pressed := false
 	var events: Array[Dictionary] = []
 	events.append_array(_run(sim, 1, {0: [_input("x"), null]}))
@@ -1903,7 +1898,6 @@ func test_projectile_heavy_cancels_into_skills_on_contact() -> void:
 			var sim := _preset_sim(WIZARD, 250)
 			var player := sim.fighters[0]
 			player.stats.weapon = weapon
-			player.stats.off_hand = CATALYST if weapon == WAND else null
 			player.super_milli = sim.super_max_milli()
 			var heavy: ActionData = weapon.heavy_attack
 			_run(sim, 1, {0: [_input("heavy"), null]})
@@ -2013,7 +2007,7 @@ func test_ground_slam_is_punishable_on_parry() -> void:
 	_shield(sim, 1)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
-	dummy.stats.weapon = FISTS
+	dummy.stats.weapon = _with_shield(FISTS)
 	var parry := BLOCK
 	var schedule := {0: [_input("x"), null],
 		GROUND_SLAM.startup - parry.startup: [null, _input("defense", 4)]}
@@ -2685,7 +2679,6 @@ func test_ai_links_after_a_heavy() -> void:
 		p.followup_percent = 100)
 	# Fists: their heavy leaves time for a light (the Club's doesn't).
 	sim.fighters[1].stats.weapon = FISTS
-	sim.fighters[1].stats.off_hand = null
 	var link := EnemyAi._hardest_link(sim, sim.fighters[1], sim.fighters[0], FISTS, 10)
 	var most_hits := 0
 	for _i in 150:
@@ -2884,8 +2877,11 @@ func test_projectile_ends_at_the_target_after_its_melee_hit() -> void:
 		if dir == "training_dummy" or not ResourceLoader.exists(path):
 			continue
 		var w: WeaponData = load(path)
-		if w.is_off_hand():
-			continue
+		if w.shield:
+			# A shield weapon's Y (the "heavy" press here) is the Block (trinity step 4b).
+			w = w.duplicate()
+			w.shield = false
+			w.defense = null
 		for button in ["light", "medium", "heavy"]:
 			var a: ActionData = w.get(button + "_attack")
 			if a == null or a.projectile == null or a.projectile.speed == 0:
@@ -2893,7 +2889,6 @@ func test_projectile_ends_at_the_target_after_its_melee_hit() -> void:
 			for distance in range(40, 300, 10):
 				var sim := _make_sim(distance)
 				sim.fighters[0].stats.weapon = w
-				sim.fighters[0].stats.off_hand = null
 				var target := sim.fighters[1]
 				var hits := 0
 				var seen_ticks := 0
@@ -2941,12 +2936,10 @@ func test_spellblade_unique_is_a_short_thick_lightning_beam() -> void:
 	for gap in [100, travel + tip - 40]:
 		var sim := _make_sim(gap)
 		sim.fighters[0].stats.weapon = w
-		sim.fighters[0].stats.off_hand = null
 		var events := _run(sim, 90, {0: [_input("heavy"), null]})
 		_check(_has_event(events, "hit"), "the beam hits a target %d px away" % gap)
 	var far := _make_sim(travel + tip + 120)
 	far.fighters[0].stats.weapon = w
-	far.fighters[0].stats.off_hand = null
 	_check(not _has_event(_run(far, 90, {0: [_input("heavy"), null]}), "hit"), "and not one far past its end")
 
 
@@ -2980,10 +2973,11 @@ func test_spear_full_gatling_is_a_true_combo_from_max_light_range() -> void:
 
 ## Player holding `main` and `off` at (0, 0) facing east; dummy (no AI) `gap`
 ## px away (body edge to body edge) to the east, facing west, with Fists.
-func _hands_sim(main: WeaponData, off: WeaponData, gap := 20) -> CombatSim:
+func _hands_sim(main: WeaponData, off = null, gap := 20) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = main
-	player.off_hand = off
+	if off != null:
+		player.weapon = _with_shield(main)
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	dummy.weapon = null
@@ -2993,7 +2987,7 @@ func _hands_sim(main: WeaponData, off: WeaponData, gap := 20) -> CombatSim:
 	return sim
 
 
-func _moves(main: WeaponData, off: WeaponData) -> WeaponData:
+func _moves(main: WeaponData, off = null) -> WeaponData:
 	var sim := _hands_sim(main, off)
 	return sim.weapon_of(sim.fighters[0])
 
@@ -3049,11 +3043,10 @@ const PINNING_SHOT: ActionData = preload("res://data/specials/pinning_shot.tres"
 ## Player holding `main` and `off` at (0, 0) facing east, with `specials` on X,
 ## B and Y and the given stats ({"strength": 50, ...}); dummy (no AI, no
 ## armor) `gap` px away (body edge to body edge) to the east, facing west.
-func _class_sim(main: WeaponData, off: WeaponData = null, gap := 20, specials: Array[ActionData] = [],
+func _class_sim(main: WeaponData, off = null, gap := 20, specials: Array[ActionData] = [],
 		stats := {}) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = main
-	player.off_hand = off
 	if not specials.is_empty():
 		player.specials = specials
 	for key in stats:
@@ -3090,20 +3083,6 @@ func test_fists_count_as_a_melee_weapon() -> void:
 	_check(not _starts(_class_sim(null, null, 300, [FIREBALL]), "x", FIREBALL), "no Fireball with Fists")
 
 
-func test_either_hand_gives_its_class() -> void:
-	var specials: Array[ActionData] = [HOLY_PILLAR, DRAGON_PUNCH]
-	_check(_starts(_class_sim(WAR_HAMMER, MACE, 300, specials), "x", HOLY_PILLAR), "Incantation from the off-hand Mace")
-	_check(_starts(_class_sim(WAR_HAMMER, MACE, 300, specials), "b", DRAGON_PUNCH), "Martial from the main-hand Sword")
-	_check(_starts(_class_sim(MACE, null, 300, specials), "x", HOLY_PILLAR), "the Mace alone too")
-
-
-func test_two_handed_weapon_ignores_the_off_hand() -> void:
-	var specials: Array[ActionData] = [HOLY_PILLAR, FIREBALL]
-	_check(not _starts(_class_sim(STAFF, MACE, 300, specials), "x", HOLY_PILLAR),
-		"no Incantation from an off hand next to a two-handed Staff")
-	_check(_starts(_class_sim(STAFF, MACE, 300, specials), "b", FIREBALL), "the Staff's Magic works")
-
-
 func test_neutral_skill_works_with_any_weapon() -> void:
 	for w in [null, SPEAR, STAFF, MACE, BOW]:
 		var name: String = "Fists" if w == null else w.display_name
@@ -3134,7 +3113,7 @@ func test_ai_only_uses_supers_its_weapons_allow() -> void:
 		_supers_only(p)
 		p.super_ranged_percent = 100)
 	# The Brigand's own loadout: a Club (Melee) only.
-	sim.fighters[1].stats.off_hand = null
+	sim.fighters[1].stats.weapon = BRIGAND.weapon
 	sim.fighters[1].super_milli = BAR
 	_check(not _ai_used(sim, 60, SUPER_FIREBALL), "no Super Fireball (Magic) with only a Club")
 
@@ -3239,15 +3218,6 @@ func test_attack_skills_take_the_weapon_damage() -> void:
 		_run(sim, LUNGE.total_frames(), {0: [_input("x"), null]})
 		_check(_damage_taken_milli(sim) == w.attack_damage(LUNGE) * 1000,
 			"Lunge with %s: %d" % [w.display_name, w.attack_damage(LUNGE)])
-	# Dual wielded: the held weapons of the Skill's type give the average of their bases, grown by Strength.
-	var stats := {"strength": 40}
-	var dual := _class_sim(WAR_HAMMER, SHIELD, 70, [LUNGE], stats)
-	_run(dual, LUNGE.total_frames(), {0: [_input("x"), null]})
-	var hands: Array[int] = []
-	for w in [WAR_HAMMER, SHIELD]:
-		hands.append(w.attack_damage(LUNGE) * 1000)
-	_check(_damage_taken_milli(dual) == _grown((hands[0] + hands[1]) / 2, 40),
-		"War Hammer + Round Shield: the average of both hands (got %d)" % _damage_taken_milli(dual))
 
 
 func test_weapon_attacks_scale_with_their_school() -> void:
@@ -3523,7 +3493,7 @@ func test_pinning_shot_links_into_a_quick_shot() -> void:
 func _preset_sim(p: FighterStats, distance := 50) -> CombatSim:
 	var sim := _make_sim(distance)
 	var s := sim.fighters[0].stats
-	for field in ["weapon", "off_hand", "specials", "supers"]:
+	for field in ["weapon", "specials", "supers"]:
 		s.set(field, p.get(field))
 	return sim
 
@@ -3545,13 +3515,7 @@ func test_presets_can_use_all_their_skills() -> void:
 		for a in p.specials + p.supers:
 			all[a] = true
 		_check(all.size() >= 3, "%s has its Skills" % p.display_name)
-		# Pure archetypes start with a main hand and an off hand; hybrids with a two-handed weapon.
-		var hybrid := p.display_name in HYBRID_PRESETS
-		_check(p.weapon != null, "%s has a main hand" % p.display_name)
-		if hybrid:
-			_check(p.weapon.two_handed and p.off_hand == null, "%s: a two-handed weapon" % p.display_name)
-		elif p.off_hand:
-			_check(p.off_hand.is_off_hand() or p.off_hand.can_off_hand(), "%s: the left hand holds an off hand item or a one-handed weapon" % p.display_name)
+		_check(p.weapon != null, "%s has a weapon" % p.display_name)
 
 
 ## The hybrid archetypes' presets (two combat stats); the rest are pure.
@@ -3567,7 +3531,6 @@ func test_preset_weapons_full_gatling_is_a_true_combo() -> void:
 	for w in [WAR_HAMMER, GREATMAUL, WAND]:
 		var sim := _make_sim(50)
 		sim.fighters[0].stats.weapon = w
-		sim.fighters[0].stats.off_hand = null
 		var dummy := sim.fighters[1]
 		var light: ActionData = w.light_attack
 		var medium: ActionData = w.medium_attack
@@ -4298,11 +4261,11 @@ func test_inner_awakening_buffs_only_on_contact() -> void:
 			"gap %d: awakened %s" % [gap, gap == 10])
 
 
-## The kit has 2 Specials and a Super: the fixture's third Special ("y") and
-## second Super ("s2") go into the first slot for the test, and the button
+## The kit has 3 Specials (LT is "y") and a Super: the fixture's second
+## Super ("s2") goes into the first slot for the test, and the button
 ## that casts them is returned. Other buttons come back as they are.
 func _promote(sim: CombatSim, button: String) -> String:
-	if button != "y" and button != "s2":
+	if button != "s2":
 		return button
 	var f := sim.fighters[0]
 	var stats := f.stats
@@ -4310,13 +4273,10 @@ func _promote(sim: CombatSim, button: String) -> String:
 		var specials: Array[ActionData] = stats.specials
 		var supers: Array[ActionData] = stats.supers
 		var picked: Array[ActionData] = []
-		picked.append(specials[2] if button == "y" else supers[1])
-		if button == "y":
-			stats.specials = picked
-		else:
-			stats.supers = picked
+		picked.append(supers[1])
+		stats.supers = picked
 		stats.set_meta("promoted", button)
-	return "x" if button == "y" else "s1"
+	return "s1"
 
 
 ## The Barrage as the fighter's only Super (the kit has one), with a bar.

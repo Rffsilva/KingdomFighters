@@ -9,7 +9,7 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
-const SHIELD: WeaponData = preload("res://data/weapons/round_shield/round_shield.tres")
+const BLOCK: ActionData = preload("res://data/weapons/shield_guard/guard.tres")
 
 var _failures: Array[String] = []
 var _current := ""
@@ -44,6 +44,14 @@ func _init() -> void:
 		quit(1)
 
 
+## `w` (Fists when null) as a shield weapon: its Unique button is the Block (trinity step 4b).
+func _shielded(w: WeaponData) -> WeaponData:
+	var copy: WeaponData = (w if w else load("res://data/weapons/fists/fists.tres")).duplicate()
+	copy.shield = true
+	copy.soldier_unit = &""
+	copy.defense = load("res://data/weapons/shield_guard/guard.tres")
+	return copy
+
 func _check(condition: bool, message: String) -> void:
 	if not condition:
 		_failures.append("%s: %s" % [_current, message])
@@ -52,7 +60,7 @@ func _check(condition: bool, message: String) -> void:
 ## The dummy attacks at once; the player (with a shield) presses Block `delay` ticks later.
 func _sim() -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
-	player.off_hand = SHIELD
+	player.weapon = _shielded(player.weapon)
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	var sim := CombatSim.new(CONFIG)
@@ -203,10 +211,9 @@ func test_a_parry_catches_you_immune_until_its_recovery_ends() -> void:
 
 func test_only_a_shield_blocks() -> void:
 	var sim := _sim()
-	_check(sim.weapon_of(sim.fighters[0]).defense == SHIELD.defense, "a shield gives the Block")
-	_check(SHIELD.defense.startup == 2 and SHIELD.defense.active == 14 and SHIELD.defense.recovery == 6, "2 / 14 / 6")
+	_check(sim.weapon_of(sim.fighters[0]).defense == BLOCK, "a shield gives the Block")
+	_check(BLOCK.startup == 2 and BLOCK.active == 14 and BLOCK.recovery == 6, "2 / 14 / 6")
 	var bare: FighterStats = PLAYER.duplicate()
-	bare.off_hand = null
 	var sim2 := CombatSim.new(CONFIG)
 	sim2.add_fighter(bare, Vector2i.ZERO, 0)
 	_check(sim2.weapon_of(sim2.fighters[0]).defense == null, "no shield, no Block: the Unique button is the Unique")
@@ -271,11 +278,10 @@ func test_a_parried_projectile_flies_back() -> void:
 	for delay in range(0, 80):
 		var player: FighterStats = PLAYER.duplicate()
 		player.weapon = wand
-		player.off_hand = null
 		var dummy: FighterStats = DUMMY.duplicate()
 		dummy.ai_attack_interval = 0
 		dummy.weapon = load("res://data/weapons/fists/fists.tres")
-		dummy.off_hand = SHIELD
+		dummy.weapon = _shielded(dummy.weapon)
 		var sim := CombatSim.new(CONFIG)
 		sim.add_fighter(player, Vector2i(0, 0), 0)
 		sim.add_fighter(dummy, Vector2i(330, 0), 4)
@@ -308,7 +314,7 @@ func test_an_ultimate_can_be_parried() -> void:
 	var found := false
 	for delay in range(0, 80):
 		var player: FighterStats = PLAYER.duplicate()
-		player.off_hand = SHIELD
+		player.weapon = _shielded(player.weapon)
 		var dummy: FighterStats = DUMMY.duplicate()
 		dummy.ai_attack_interval = 0
 		dummy.supers = [load("res://data/supers/rage_grab.tres") as ActionData]

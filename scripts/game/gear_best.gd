@@ -21,22 +21,21 @@ static func is_better(item, current) -> bool:
 	return item != null and score(item) > score(current)
 
 
-## The equipment slot (0 main hand, 1 off hand, 2 to 5 armor: helm, gloves,
-## chest, pants) a piece goes in by default.
+## The equipment slot (0 weapon, 1 to 4 armor: helm, gloves, chest, pants) a piece goes in.
 static func slot_of(item) -> int:
 	var piece = item.item if item is LootItem else GearInstance.base_of(item)
 	if piece is ArmorData:
-		return 2 + piece.slot
-	return 1 if (piece as WeaponData).is_off_hand() else 0
+		return 1 + piece.slot
+	return 0
 
 
-## Whether `c` meets the requirements of `item` (for hand `hand` of a weapon).
-static func meets(c: CharacterSheet, item, hand := 0) -> bool:
+## Whether `c` meets the requirements of `item`.
+static func meets(c: CharacterSheet, item) -> bool:
 	if item == null or not c.owns_gear():
 		return true
 	var p := c.fighter_stats()
 	if item is WeaponData:
-		return item.requirements_met(p, hand == 1)
+		return item.requirements_met(p)
 	return p.meets_requirement(item)
 
 
@@ -57,16 +56,15 @@ static func fits(c: CharacterSheet, rules: StatRules, piece: ArmorData, armor_sl
 static func wearable(c: CharacterSheet, rules: StatRules, k: int, item) -> bool:
 	if item == null:
 		return true
-	if k < 2:
-		var off: bool = k == 1 and (item.is_off_hand() or item.can_off_hand())
-		return meets(c, item, 1 if off else 0)
-	return meets(c, item, 0) and fits(c, rules, item, k - 2)
+	if k < 1:
+		return meets(c, item)
+	return meets(c, item) and fits(c, rules, item, k - 1)
 
 
 ## Whether `item` (a LootItem or a piece) beats what `c` wears in its slot and
 ## `c` can wear it.
 static func upgrades(c: CharacterSheet, rules: StatRules, item) -> bool:
 	var k := slot_of(item)
-	var worn = c.weapons[k] if k < 2 else c.armor[k - 2]
+	var worn = c.weapons[k] if k < 1 else c.armor[k - 1]
 	var piece = item.to_instance() if item is LootItem else item
 	return is_better(item, worn) and wearable(c, rules, k, piece)

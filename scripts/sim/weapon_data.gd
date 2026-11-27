@@ -5,21 +5,16 @@ extends Resource
 
 @export var id: StringName
 @export var display_name: String
-## Two-handed weapons fill both hands: nothing goes in the off hand. One-handed
-## ones can go in either hand; when dual wielding, the main hand gives the
-## light and heavy, the off hand the medium and the defense.
+## A two-handed weapon (Spear, Bow, Staff...): it deals damage with its Unique on Y. A fighter holds
+## one weapon (trinity step 4b, 2026-11-27): there is no off hand any more.
 @export var two_handed := false
-## Shields go in the off hand. Their defense can be held into a block. (The
-## shield look; every off hand blocks, see off_hand_kind.)
-@export var is_shield := false
-## Off hands (combat rework): what the item is, if it only goes in the off
-## hand. They have no attacks of their own: they give the block (B), and their
-## scaling does something for the block instead. A Shield's
-## Strength cuts the Stamina each blocked hit costs, a Seal's Spirit the
-## Stamina holding the block drains, a Catalyst's Intelligence widens the
-## block's area and a Buckler's Dexterity speeds the block up.
-enum OffHand { NONE, SHIELD, SEAL, CATALYST, BUCKLER }
-@export var off_hand_kind: OffHand = OffHand.NONE
+## A shield weapon (Hammer, Axe, Flail and Club families, 1H Strength): the shield comes attached.
+## Y is Block (the weapon's `defense`, set by tools/gen_gear_tiers.py) and its threat counts double
+## (docs/design/roles-and-stats.md). Soldier weapons carry the flag for their look only: soldiers keep
+## their Unique on Y (see `blocks`).
+@export var shield := false
+## The art id of the shield drawn on the off arm of a shield weapon (art/weapons/<id>/, view only). Empty: none drawn.
+@export var shield_look: StringName = &""
 
 ## Base damage. The weapon's own attacks and Melee and Ranged Skills deal a
 ## percent of it (ActionData.damage_percent); spells ignore it.
@@ -100,21 +95,18 @@ enum School { MELEE, RANGED, SPELLS, INCANTATIONS }
 ## The family's Unique attack on the Unique button (docs/design/combat-rework.md).
 ## Empty until each family gets its own: the heavy attack stands in for it.
 @export var unique: ActionData
-## B: a parry. A shield's parry can be held into a block.
+## Y on a shield weapon: its Block (null on every other weapon, which uses its Unique).
 @export var defense: ActionData
 
 
-## Whether the item goes in the off hand only.
-func is_off_hand() -> bool:
-	return off_hand_kind != OffHand.NONE
+## Whether this is the view-only stand-in for an attached shield (ShieldProp): it has no moves.
+func is_shield_prop() -> bool:
+	return shield and light_attack == null
 
 
-## Whether a one-handed weapon may go in the off hand (dual wield): it then
-## gives a share of its damage and scaling. Soldier weapons, the
-## Fists and the training dummy's weapon do not.
-func can_off_hand() -> bool:
-	return (not two_handed and off_hand_kind == OffHand.NONE and soldier_unit == &""
-		and light_attack != null and id != &"fists" and id != &"training_dummy")
+## Whether Y is Block with this weapon: a shield weapon that is not a soldier's.
+func blocks() -> bool:
+	return shield and soldier_unit == &""
 
 
 ## The attack on the Unique button.
@@ -179,11 +171,6 @@ static func class_of_school(s: int) -> int:
 	return ActionData.WeaponClass.MELEE
 
 
-## The wielder's points in the stats it names: what sizes an off hand's effect (StatRules.off_hand_effect).
-func scaling_points(s: FighterStats) -> int:
-	return scaling.points(s) if scaling else 0
-
-
 ## The wielder's spell power from this weapon at its upgrade level (x1000, so a small ladder still grows).
 func spell_power_milli_at_level() -> int:
 	return spell_power * 1000 * GearLevels.percent(self) / 100
@@ -233,25 +220,17 @@ func family_id() -> StringName:
 	return family if family != &"" else id
 
 
-func requirements_met(s: FighterStats, in_off_hand := false) -> bool:
-	var needed := requirement_in(in_off_hand)
+func requirements_met(s: FighterStats) -> bool:
 	for key in required_stats():
-		if int(s.get(key)) < needed:
+		if int(s.get(key)) < requirement:
 			return false
 	return true
 
 
-## The points needed in each stat: a one-handed weapon needs all of it in
-## either hand (2026-10-31: only the off hands that only block, Shield, Seal,
-## Catalyst and Buckler, have a requirement of half a main hand's already).
-func requirement_in(_in_off_hand: bool) -> int:
-	return requirement
-
-
 ## The requirement as shown in menus, e.g. "Str 10 / Int 10" ("" for none).
-func requirement_text(in_off_hand := false) -> String:
+func requirement_text() -> String:
 	var parts := PackedStringArray()
 	var short := {&"strength": "Str", &"intelligence": "Int", &"dexterity": "Prec", &"spirit": "Spirit"}
 	for key in required_stats():
-		parts.append("%s %d" % [short[key], requirement_in(in_off_hand)])
+		parts.append("%s %d" % [short[key], requirement])
 	return " / ".join(parts)

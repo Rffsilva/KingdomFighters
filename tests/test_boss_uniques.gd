@@ -70,8 +70,8 @@ func _piece(id: StringName) -> Resource:
 	return Uniques.TABLE.of_id(id).piece
 
 
-## A sim with a roomy arena: fighter 0 (team 1) wearing `armor_piece` or `off_hand`, then `foes` dummies on team 2.
-func _sim(helm: ArmorData, off_hand: WeaponData, foes := 1) -> CombatSim:
+## A sim with a roomy arena: fighter 0 (team 1) wearing `armor_piece` or holding `weapon`, then `foes` dummies on team 2.
+func _sim(helm: ArmorData, weapon: WeaponData, foes := 1) -> CombatSim:
 	var config: SimConfig = CONFIG.duplicate()
 	config.arena_half_width = 2000
 	config.arena_half_height = 2000
@@ -84,8 +84,8 @@ func _sim(helm: ArmorData, off_hand: WeaponData, foes := 1) -> CombatSim:
 	player.dexterity = 50
 	player.intelligence = 50
 	player.helm = helm
-	if off_hand != null:
-		player.off_hand = off_hand
+	if weapon != null:
+		player.weapon = weapon
 	sim.add_fighter(player, Vector2i(0, 0), 0)
 	for k in foes:
 		var d: FighterStats = DUMMY.duplicate()
@@ -117,7 +117,7 @@ func _test_the_table_and_the_pieces() -> void:
 		_check(u.text != "" and u.plain() != "", "%s has a sentence" % u.id)
 		_check(t.of_boss(u.boss) == u, "%s is the unique of %s" % [u.id, u.boss])
 	_check(t.of_boss(&"goblin_warlord").archetype == &"gladiator", "Crown of Nails is built for the Gladiator")
-	_check(t.of_boss(&"goblin_hexmaster").piece is WeaponData and t.of_boss(&"goblin_hexmaster").piece.is_off_hand(), "Hexmaster's Focus is an off hand")
+	_check(t.of_boss(&"goblin_hexmaster").piece is WeaponData and t.of_boss(&"goblin_hexmaster").piece.light_attack != null, "Hexmaster's Focus is a main hand weapon now")
 	for u in t.uniques:
 		_check(ResourceLoader.exists("res://data/archetypes/%s.tres" % u.archetype), "%s is built for a real archetype" % u.id)
 	_check(t.of_boss(&"nobody") == null, "no unique for a boss without one")
@@ -361,7 +361,7 @@ func _test_rise_again() -> void:
 
 func _test_mirror_wall() -> void:
 	var sim := _sim(null, null, 1)
-	_wear(sim, "off_hand", &"aegis_of_the_grave_knight")
+	_wear(sim, "weapon", &"aegis_of_the_grave_knight")
 	var p := ProjectileState.new()
 	p.owner = 1
 	p.pos = Vector2i(100, 0) * CombatSim.UNITS_PER_PX
@@ -589,7 +589,7 @@ func _test_ember_trail() -> void:
 
 func _test_whiteout() -> void:
 	var sim := _sim(null, null, 1)
-	_wear(sim, "off_hand", &"seal_of_winter")
+	_wear(sim, "weapon", &"seal_of_winter")
 	var foe := sim.fighters[1]
 	_step(sim, 3)
 	_check(foe.whiteout_ticks > 0, "an enemy in the cold field is slowed")
@@ -790,14 +790,17 @@ func _test_barrowfields() -> void:
 ## Gor'Thak's Line Breaker: a Block is broken by the wearer's melee hit (the hit lands,
 ## no guard to come back to), then it rests; without the unique a block holds.
 func _test_line_break() -> void:
-	var shield: WeaponData = load("res://data/weapons/round_shield/round_shield.tres")
+	var shield: WeaponData = (load("res://data/weapons/fists/fists.tres") as WeaponData).duplicate()
+	shield.shield = true
+	shield.soldier_unit = &""
+	shield.defense = load("res://data/weapons/shield_guard/guard.tres")
 	var results: Array = []
 	for worn in [false, true]:
 		var sim := _sim(null, null, 0)
 		var guard: FighterStats = PLAYER.duplicate()
 		guard.team = 2
 		guard.max_health = 2000
-		guard.off_hand = shield
+		guard.weapon = shield
 		sim.add_fighter(guard, Vector2i(70, 0), 0)
 		_wear(sim, "gloves", &"red_maw_gauntlets")
 		if not worn:

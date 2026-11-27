@@ -6,7 +6,8 @@ extends SceneTree
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
-const SHIELD: WeaponData = preload("res://data/weapons/round_shield/round_shield.tres")
+## Retired: a shield is a flag on the weapon now; kept as a marker some helpers take as "no off hand".
+const SHIELD: WeaponData = null
 const TAUNTS := ["war_stomp", "primal_roar", "vow_of_the_martyr", "arena_champion"]
 
 var _failures: Array[String] = []
@@ -30,6 +31,14 @@ func _init() -> void:
 			print("FAIL ", f)
 		quit(1)
 
+
+## `w` (Fists when null) as a shield weapon: its Unique button is the Block (trinity step 4b).
+func _shielded(w: WeaponData) -> WeaponData:
+	var copy: WeaponData = (w if w else load("res://data/weapons/fists/fists.tres")).duplicate()
+	copy.shield = true
+	copy.soldier_unit = &""
+	copy.defense = load("res://data/weapons/shield_guard/guard.tres")
+	return copy
 
 func _check(ok: bool, message: String) -> void:
 	if not ok:
@@ -74,8 +83,7 @@ func _test_hit_threat() -> void:
 func _test_shield_doubles() -> void:
 	var sim := _sim()
 	var m := sim.fighters[2]
-	sim.fighters[1].stats.off_hand = SHIELD
-	sim.fighters[1].stats.weapon = null
+	sim.fighters[1].stats.weapon = _shielded(null)
 	sim.add_threat(m, 0, 1000)
 	sim.add_threat(m, 1, 1000)
 	_check(m.threat[0] == 1000, "no shield, plain threat")
@@ -150,13 +158,12 @@ func _test_boss_party_damage() -> void:
 func _test_roles() -> void:
 	var s: FighterStats = PLAYER.duplicate()
 	s.weapon = null
-	s.off_hand = null
 	s.specials = []
 	s.supers = []
 	_check(PartyRole.role_of(s) == PartyRole.Role.DAMAGE, "plain: damage")
-	s.off_hand = SHIELD
+	s.weapon = _shielded(null)
 	_check(PartyRole.role_of(s) == PartyRole.Role.TANK, "shield: tank")
-	s.off_hand = null
+	s.weapon = null
 	var cure: ActionData = load("res://data/specials/benediction.tres")
 	s.specials = [cure]
 	s.spirit = 30

@@ -421,28 +421,19 @@ func _test_chest() -> void:
 	_check(chest.visible and c.weapons_chosen and c.armor_chosen and c.skills_chosen,
 		"the chest starts from what the character fights with")
 	for w in CATALOG.weapons:
-		_check(w in GearChest.choices(1 if w.is_off_hand() else 0), "%s can be picked for its hand" % w.display_name)
-		# An off hand item is for the off hand only; a one-handed weapon fits either hand.
-		_check(not (w in GearChest.choices(0 if w.is_off_hand() else 1)) or w.can_off_hand(), "%s is not offered for the other hand" % w.display_name)
-		_check((w in GearChest.choices(1)) == (w.is_off_hand() or w.can_off_hand()), "%s: the off hand takes off hand items and one-handed weapons" % w.display_name)
+		_check(w in GearChest.choices(0), "%s can be picked for the weapon slot" % w.display_name)
 	for piece in CATALOG.armor:
 		_check(piece in GearChest.choices(GearChest.HANDS + piece.slot), "%s is in the chest" % piece.display_name)
 	# Any weapon, whatever the stats.
 	var maul: WeaponData = load("res://data/weapons/greatmaul/greatmaul.tres")
 	chest.equip(0, maul)
 	_check(c.to_preset(CATALOG.presets, PLAYER).weapon == maul, "a level 1 character wields the Greatmaul")
-	# The main hand takes any weapon (a two-handed one empties the off hand);
-	# the off hand takes only a shield, seal, catalyst or buckler.
-	var shield: WeaponData = load("res://data/weapons/round_shield/round_shield.tres")
+	# One weapon slot: a picked weapon replaces the held one.
 	var club: WeaponData = load("res://data/weapons/club/club.tres")
 	chest.equip(0, club)
-	chest.equip(1, shield)
-	_check(c.weapons[0] == club and c.weapons[1] == shield, "a one-handed main hand and a shield")
+	_check(c.weapons.size() == 1 and c.weapons[0] == club, "the weapon slot takes the picked weapon")
 	chest.equip(0, maul)
-	_check(c.weapons[0] == maul and c.weapons[1] == null, "a two-handed weapon empties the off hand")
-	chest.equip(1, shield)
-	_check(c.weapons[0] == null and c.weapons[1] == shield, "...and an off hand picked next to it replaces it")
-	chest.equip(0, maul)
+	_check(c.weapons[0] == maul, "...and a two-handed one replaces it")
 	# Armor up to the carry capacity.
 	var capacity := chest.rules.carry_capacity(c.fighter_stats())
 	for k in 4:

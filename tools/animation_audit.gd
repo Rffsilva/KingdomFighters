@@ -170,7 +170,7 @@ static func skill_rows(weapons: Array, painter: CharacterPainter, projectiles :=
 static func audit_weapon(w: WeaponData, painter_in: CharacterPainter = null, facings: Array = [0]) -> Array:
 	var painter := painter_in if painter_in else CharacterPainter.new(RIG)
 	var rows: Array = []
-	if w.is_shield or w.family_id() in RIG.books or w.family_id() in RIG.off_hand_held:
+	if w.family_id() in RIG.books or w.family_id() in RIG.off_hand_held:
 		return rows
 	for facing: int in facings:
 		for a: ActionData in [w.light_attack, w.medium_attack, w.heavy_attack, w.unique]:
@@ -183,7 +183,6 @@ static func audit_weapon(w: WeaponData, painter_in: CharacterPainter = null, fac
 static func audit_action(w: WeaponData, a: ActionData, facing: int, painter: CharacterPainter) -> Dictionary:
 	var stats: FighterStats = PLAYER.duplicate()
 	stats.weapon = w
-	stats.off_hand = null
 	var sim := CombatSim.new(CONFIG, 1)
 	sim.add_fighter(stats, Vector2i.ZERO, facing)
 	var f: FighterState = sim.fighters[0]
@@ -306,7 +305,6 @@ static func audit_skill(a: ActionData, facing: int, painter: CharacterPainter, w
 		spawn := -1) -> Dictionary:
 	var stats: FighterStats = PLAYER.duplicate()
 	stats.weapon = weapon
-	stats.off_hand = null
 	var sim := CombatSim.new(CONFIG, 1)
 	sim.add_fighter(stats, Vector2i.ZERO, facing)
 	var f: FighterState = sim.fighters[0]
@@ -373,7 +371,6 @@ static func audit_skill(a: ActionData, facing: int, painter: CharacterPainter, w
 static func max_jump(a: ActionData, w: WeaponData, facing: int, painter: CharacterPainter) -> float:
 	var stats: FighterStats = PLAYER.duplicate()
 	stats.weapon = w
-	stats.off_hand = null
 	var sim := CombatSim.new(CONFIG, 1)
 	sim.add_fighter(stats, Vector2i.ZERO, facing)
 	var f: FighterState = sim.fighters[0]
@@ -397,7 +394,6 @@ static func max_jump(a: ActionData, w: WeaponData, facing: int, painter: Charact
 static func max_step(a: ActionData, w: WeaponData, facing: int, painter: CharacterPainter) -> float:
 	var stats: FighterStats = PLAYER.duplicate()
 	stats.weapon = w
-	stats.off_hand = null
 	var sim := CombatSim.new(CONFIG, 1)
 	sim.add_fighter(stats, Vector2i.ZERO, facing)
 	var f: FighterState = sim.fighters[0]

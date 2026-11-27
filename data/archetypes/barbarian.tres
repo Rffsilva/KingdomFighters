@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_weapon"]
 [ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_armor"]
 [ext_resource type="Resource" path="res://data/weapons/war_hammer/stonehead_hammer.tres" id="2_stonehead_hammer"]
-[ext_resource type="Resource" path="res://data/weapons/round_shield/hide_shield.tres" id="3_hide_shield"]
 [ext_resource type="Resource" path="res://data/armor/tribesman/tribesman_hood.tres" id="4_tribesman_hood"]
 [ext_resource type="Resource" path="res://data/armor/tribesman/tribesman_wraps.tres" id="5_tribesman_wraps"]
 [ext_resource type="Resource" path="res://data/armor/tribesman/tribesman_vest.tres" id="6_tribesman_vest"]
@@ -25,7 +24,7 @@ display_name = "Barbarian"
 description = "Strength. Heavy plate and big weapons: takes a beating and hits back harder."
 starting_stats = Array[int]([6, 0, 0, 0, 0])
 recommended_stats = Array[int]([60, 0, 0, 0, 20, 20])
-weapons = Array[ExtResource("1_weapon")]([ExtResource("2_stonehead_hammer"), ExtResource("3_hide_shield")])
+weapons = Array[ExtResource("1_weapon")]([ExtResource("2_stonehead_hammer")])
 armor = Array[ExtResource("1_armor")]([ExtResource("4_tribesman_hood"), ExtResource("5_tribesman_wraps"), ExtResource("6_tribesman_vest"), ExtResource("7_tribesman_leggings")])
 starter_specials = Array[ExtResource("sk_action")]([ExtResource("sk_special_0"), ExtResource("sk_special_1"), ExtResource("sk_special_2"), ExtResource("sk_special_3")])
 starter_supers = Array[ExtResource("sk_action")]([ExtResource("sk_super_0"), ExtResource("sk_super_1"), ExtResource("sk_super_2")])

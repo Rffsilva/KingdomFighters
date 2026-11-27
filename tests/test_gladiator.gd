@@ -123,7 +123,11 @@ func _sim(main: WeaponData, off: WeaponData = null, gap := 20, skill: ActionData
 		stats := {}) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = main
-	player.off_hand = off
+	if main != null and main.shield:
+		# The axe comes with a shield (Y is the Block, trinity step 4b); these tests press Y for its heavy.
+		player.weapon = main.duplicate()
+		player.weapon.shield = false
+		player.weapon.defense = null
 	for key in stats:
 		player.set(key, stats[key])
 	if skill:
@@ -181,7 +185,7 @@ func test_gladiator_preset_is_a_level_30_build() -> void:
 	_check(p.display_name == "Gladiator Halberd" and p.level == 30, "a level 30 Gladiator")
 	_check(p.stat_points_spent() == 180, "180 stat points (%d)" % p.stat_points_spent())
 	_check(p.strength >= p.dexterity and p.dexterity > 0, "Strength and Precision first")
-	_check(p.weapon.family_id() == HALBERD.id and p.off_hand == null,
+	_check(p.weapon.family_id() == HALBERD.id,
 		"a Colosseum Halberd family weapon")
 	_check(CATALOG.presets.has(p), "in the Presets tab")
 	_check(p.chest.armor_type == ArmorData.ArmorType.BRIGANDINE, "wears Brigandine")
@@ -212,7 +216,7 @@ func test_gladiator_sets_use_their_skills() -> void:
 
 func test_bloodsand_axe_stats() -> void:
 	_check(AXE.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.RANGED], "Melee and Ranged")
-	_check(AXE.damage == 16 and not AXE.two_handed and not AXE.is_shield,
+	_check(AXE.damage == 16 and not AXE.two_handed,
 		"one-handed, base damage 18, weight 5")
 	for sc in [AXE.scaling]:
 		_check(sc.strength == 341 and sc.dexterity == 341, "scaling Str 341 / Dex 341")

@@ -54,8 +54,8 @@ static func icon(stat: StringName) -> Texture2D:
 
 
 ## What an item needs, as [stat key, points] pairs: a Skill (ActionData), a
-## weapon (WeaponData; `in_off_hand` for its off hand cost) or an armor piece.
-static func requirements_of(item, in_off_hand := false) -> Array:
+## weapon (WeaponData) or an armor piece.
+static func requirements_of(item) -> Array:
 	var out := []
 	if item is ActionData:
 		for pair in [[&"strength", item.requires_strength], [&"intelligence", item.requires_intelligence],
@@ -64,7 +64,7 @@ static func requirements_of(item, in_off_hand := false) -> Array:
 				out.append(pair)
 	elif item is WeaponData:
 		for key in item.required_stats():
-			out.append([key, item.requirement_in(in_off_hand)])
+			out.append([key, item.requirement])
 	elif item is ArmorData:
 		for key in item.required_stats():
 			out.append([key, item.requirement])

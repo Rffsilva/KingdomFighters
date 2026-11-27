@@ -46,12 +46,6 @@ TIER_2_SOURCE = os.path.join(ROOT, "tools/gear_tier_2_source.json")
 # Points needed in the archetype's stat (decided 2026-10-25); a hybrid needs
 # half in each of its two stats.
 REQUIREMENT = [6, 30, 60, 90]
-# An off hand (a Shield, Seal, Catalyst or Buckler: it only blocks) needs half
-# of what a main hand weapon does (decided 2026-10-28), so a hybrid, who has
-# half its points in each parent stat, can wear its pure parents' defensive
-# items: the Crusader's 3 Strength opens the Hide Shield (3), its 3 Spirit the
-# Wooden Ankh.
-OFF_HAND_REQUIREMENT_PERCENT = 50
 # Weapons: each tier's scaling weight to start from, in percent of tier 2's
 # (the base damage is then solved for the step, see weapon_ladder).
 WEAPON_SCALING = [40, 100, 150, 200]
@@ -88,8 +82,6 @@ ARCHETYPES = {
                             ("jotun_rune_hammer", "Jotun Rune Hammer")]),
             ("greatmaul", [("stonehead_maul", "Stonehead Maul"), ("clawband_maul", "Clawband Maul"),
                            ("jotun_rune_maul", "Jotun Rune Maul")]),
-            ("round_shield", [("hide_shield", "Hide Shield"), ("bloodbear_shield", "Bloodbear Shield"),
-                              ("jotun_bulwark", "Jotun Bulwark")]),
         ],
         "armor_type": 1,
         "sets": [
@@ -107,8 +99,6 @@ ARCHETYPES = {
         "weapons": [
             ("wand", [("birch_wand", "Birch Wand"), ("archmage_wand", "Archmage's Wand"),
                       ("starweaver_wand", "Starweaver Wand")]),
-            ("catalyst", [("cracked_crystal", "Cracked Crystal"), ("caged_crystal", "Caged Crystal"),
-                          ("starheart_catalyst", "Starheart Catalyst")]),
             ("staff", [("birch_staff", "Birch Staff"), ("archmage_staff", "Archmage's Staff"),
                        ("sunspire_staff", "Sunspire Staff")]),
         ],
@@ -125,8 +115,6 @@ ARCHETYPES = {
         "weapons": [
             ("penitent_lash", [("rope_scourge", "Rope Scourge"), ("hierophant_scourge", "Hierophant's Scourge"),
                                ("pontiff_sunlash", "Pontiff's Sunlash")]),
-            ("sunward_seal", [("wooden_ankh", "Wooden Ankh"), ("hierophant_seal", "Hierophant's Seal"),
-                              ("blazing_ankh", "Blazing Ankh")]),
             ("last_rite_sceptre", [("acolyte_staff", "Acolyte's Staff"), ("solar_disc_sceptre", "Solar Disc Sceptre"),
                                    ("sun_pontiff_sceptre", "Sun Pontiff's Sceptre")]),
         ],
@@ -143,8 +131,6 @@ ARCHETYPES = {
         "weapons": [
             ("kestrel_knives", [("poacher_knives", "Poacher's Knives"), ("falconer_knives", "Falconer's Knives"),
                                 ("stormfeather_knives", "Stormfeather Knives")]),
-            ("wasp_buckler", [("poacher_buckler", "Poacher's Buckler"), ("falconer_buckler", "Falconer's Buckler"),
-                              ("stormfeather_buckler", "Stormfeather Buckler")]),
             ("galewing_recurve", [("poacher_shortbow", "Poacher's Shortbow"), ("bone_recurve", "Bone Recurve"),
                                   ("stormfeather_longbow", "Stormfeather Longbow")]),
         ],
@@ -454,10 +440,8 @@ def curve_ladder(damage, weight, two_handed, flat_bonus, percents, stats, requir
 SCHOOLS = {"barbarian": 0, "crusader": 0, "druid": 0, "gladiator": 0,
            "ranger": 1, "assassin": 1, "monk": 1,
            "wizard": 2, "scholar": 2, "cleric": 3}
-# The caster weapons carry Spell power (docs/design/roles-and-stats.md): staff, catalyst, seal, sceptre, tome, scroll.
-# An off hand caster (Catalyst, Seal) has no attacks to solve a ladder on: the Wizard's one-handed ladder.
-OFF_HAND_SPELL_POWER = [1, 2, 3, 5]
-CASTER_FAMILIES = ("staff", "wand", "catalyst", "sunward_seal", "last_rite_sceptre", "codex_of_ages", "litany_scroll")
+# The caster weapons carry Spell power (docs/design/roles-and-stats.md): staff, wand, sceptre, tome, scroll.
+CASTER_FAMILIES = ("staff", "wand", "last_rite_sceptre", "codex_of_ages", "litany_scroll")
 # The Skill damage a tier's Spell power is solved on (the middle of the Magic and Holy Skills' own damage).
 SPELL_REFERENCE = 10
 
@@ -532,6 +516,27 @@ def _set(text, name, value, after):
     return re.sub(r"^(%s = .*)$" % after, r"\g<1>\n%s = %s" % (name, value), text, count=1, flags=re.M)
 
 
+# Trinity step 4b (2026-11-27): the Hammer, Axe, Flail and Club families come with a shield attached. Y blocks (the
+# shared guard) and the shield is drawn from `shield_look`: the Round Shield's tiers for the Strength fighters, a holy
+# shield for the Crusader's Flail and a bark shield for the Druid's Club (art/weapons/<id>/).
+SHIELD_FAMILIES = {"war_hammer", "bloodsand_axe", "censer_flail", "thornroot_cudgel"}
+SHIELD_LOOKS = {"barbarian": ["hide_shield", "round_shield", "bloodbear_shield", "jotun_bulwark"],
+                "gladiator": ["hide_shield", "round_shield", "bloodbear_shield", "jotun_bulwark"],
+                "crusader": ["holy_shield"] * 4, "druid": ["bark_shield"] * 4}
+GUARD = "res://data/weapons/shield_guard/guard.tres"
+
+
+def _shield(text, archetype, tier):
+    """`text` of a shield weapon with its shield flag, look and Block."""
+    if 'path="%s"' % GUARD not in text:
+        text = re.sub(r'^(\[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="[^"]+"\])$',
+                      lambda m: m.group(1) + '\n[ext_resource type="Resource" path="%s" id="shield_guard"]' % GUARD,
+                      text, count=1, flags=re.M)
+    text = _set(text, "shield", "true", "tier")
+    text = _set(text, "shield_look", '&"%s"' % SHIELD_LOOKS[archetype][tier - 1], "shield")
+    return _set(text, "defense", 'ExtResource("shield_guard")', "shield_look")
+
+
 SCALING_STATS = r"^(strength|intelligence|dexterity|spirit) = (\d+)$"
 
 
@@ -539,8 +544,6 @@ def weapons(spec_name, spec, requirement_main):
     out = []
     for family, others in spec["weapons"]:
         requirement = requirement_main
-        if _field(open(os.path.join(ROOT, "data/weapons/%s/%s.tres" % (family, family))).read(), "off_hand_kind", "0") != "0":
-            requirement = [r * OFF_HAND_REQUIREMENT_PERCENT // 100 for r in requirement]
         path = "data/weapons/%s/%s.tres" % (family, family)
         text = open(os.path.join(ROOT, path)).read()
         source = json.load(open(TIER_2_SOURCE)) if os.path.exists(TIER_2_SOURCE) else {}
@@ -568,7 +571,7 @@ def weapons(spec_name, spec, requirement_main):
         school = SCHOOLS[spec_name]
         powers = [0, 0, 0, 0]
         if percents:
-            ladder = weapon_ladder if _field(text, "off_hand_kind", "0") != "0" else curve_ladder
+            ladder = curve_ladder
             bases, weights = ladder(damage, weight, two_handed, flat_bonus, percents, len(main), requirement, spell)
             if ladder is curve_ladder:
                 # The old weights and bases still give each tier's strength; the new bases (one rate for every
@@ -579,8 +582,6 @@ def weapons(spec_name, spec, requirement_main):
                     powers = spell_powers(old_weights, two_handed, len(main), requirement)
         else:  # no attack to solve a step on: the other tiers' files stay as they are
             bases, weights = [damage] * 4, [weight] * 4
-        if family in CASTER_FAMILIES and not any(powers):
-            powers = OFF_HAND_SPELL_POWER  # a Catalyst or Seal: an off hand that only blocks
         names = [others[0], (family, _field(text, "display_name").strip('"')), others[1], others[2]]
         for t, (wid, name) in enumerate(names):
             path = "data/weapons/%s/%s.tres" % (family, wid)
@@ -610,6 +611,8 @@ def weapons(spec_name, spec, requirement_main):
             w = re.sub(r"^spell_power = .*\n", "", w, flags=re.M)
             if powers[t]:
                 w = _set(w, "spell_power", powers[t], "school")
+            if family in SHIELD_FAMILIES:
+                w = _shield(w, spec_name, t + 1)
             out.append((path, w, t + 1, wid))
     return out
 

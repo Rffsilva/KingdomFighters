@@ -1,5 +1,7 @@
 # Weapons
 
+> **Step 4b (2026-11-27): one weapon, no off hand, no dual wielding.** The dual wield average, the off hand discount and the Shield, Seal, Catalyst and Buckler families below are retired; the Hammer, Axe, Flail and Club come with a shield attached (see [equipment-and-loot.md](../equipment-and-loot.md)).
+
 Part of the [Soft Class System](README.md). Every weapon **belongs to one stat or one hybrid** (its family and design identity) and has one or more **weapon types** (Melee, Ranged, Magic, Holy) and **one stat scaling** that converts into the wielder's **Power** (decided 2026-10-16).
 
 ## Damage and scaling (decided and built 2026-10-14)

@@ -189,15 +189,15 @@ func _test_gambler() -> void:
 	_check(CONFIG.gamble_price(1) == 100 and CONFIG.gamble_price(30) == 3000, "a gamble costs 100 gold a level")
 	var G := ChestRoller.Gamble
 	for seed_value in 120:
-		for slot in [G.MAIN_HAND, G.OFF_HAND, G.HELM, G.GLOVES, G.CHEST, G.PANTS]:
+		for slot in [G.MAIN_HAND, G.HELM, G.GLOVES, G.CHEST, G.PANTS]:
 			var low := ChestRoller.gamble(CONFIG, POOL, &"barbarian", slot, 3, seed_value)
 			var high := ChestRoller.gamble(CONFIG, POOL, &"barbarian", slot, 28, seed_value)
 			_check(low != null and high != null, "every slot pays a piece (slot %d)" % slot)
 			if low == null or high == null:
 				continue
 			_check(low.archetype == &"barbarian" and low.tier() <= 2 and high.tier() >= 3, "your archetype's, in your level's tiers")
-			if slot <= G.OFF_HAND:
-				_check(low.item is WeaponData and low.item.is_off_hand() == (slot == G.OFF_HAND), "a main hand or an off hand as asked")
+			if slot == G.MAIN_HAND:
+				_check(low.item is WeaponData, "a weapon as asked")
 			else:
 				_check(low.item is ArmorData and low.item.slot == slot - G.HELM, "the armor slot asked for")
 	var a := ChestRoller.gamble(CONFIG, POOL, &"wizard", G.HELM, 12, 5)
@@ -205,10 +205,8 @@ func _test_gambler() -> void:
 	_check(a.item == b.item and a.rarity == b.rarity and a.gems == b.gems, "the same seed pays the same piece")
 	_check(ChestRoller.gamble(CONFIG, POOL, &"nobody", G.HELM, 12, 5) == null, "an unknown archetype gets nothing")
 	for entry in POOL.entries:
-		for slot in 6:
+		for slot in 5:
 			_check(ChestRoller.gamble(CONFIG, POOL, entry.archetype, slot, 15, 2) != null, "%s gets a piece in slot %d" % [entry.archetype, slot])
-	var hybrid := ChestRoller.gamble(CONFIG, POOL, &"crusader", G.OFF_HAND, 15, 2)
-	_check(hybrid != null and hybrid.item.is_off_hand(), "a hybrid's off hand comes from the other archetypes'")
 
 
 func _tier_share(level: int, tier: int) -> int:

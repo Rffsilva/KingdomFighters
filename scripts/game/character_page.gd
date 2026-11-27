@@ -12,7 +12,7 @@ const CARD_WIDTH := 300
 const ICON_SIZE := 52
 const TAB_NAMES := ["Overview", "Skills"]
 const SLOT_NAMES := ["Helm", "Gloves", "Chest", "Pants"]
-const HAND_NAMES := ["Main hand", "Off hand"]
+const HAND_NAMES := ["Weapon"]
 ## What a row of `CharacterStats` the cards lead with, in the order shown.
 const GROUP_HINTS := {"Damage": "What your hits deal", "Vitals": "Health, dodge charges and Special cooldowns",
 	"Stats": "Points from your levels", "Defense": "What you take off a hit", "Other": "Speed, costs and carrying"}
@@ -130,7 +130,7 @@ func _build_overview(f: FighterState) -> void:
 		var types := PackedStringArray()
 		for c in w.types():
 			types.append(ActionData.weapon_class_name(c))
-		_gear_row(gear, HAND_NAMES[mini(i, 1)], w.display_name, " + ".join(types))
+		_gear_row(gear, HAND_NAMES[0], w.display_name, " + ".join(types))
 	var slots := [f.stats.helm, f.stats.gloves, f.stats.chest, f.stats.pants]
 	for i in slots.size():
 		var piece: ArmorData = slots[i]

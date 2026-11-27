@@ -123,7 +123,7 @@ func _test_starter_kits() -> void:
 		_check(a.starter_supers.all(func(s: ActionData): return s.super_cost == 1), "%s's starter Supers cost 1 bar" % a.id)
 		var c := CharacterSheet.new()
 		c.start_as(a)
-		var hands := [c.weapons[0], c.weapons[1]]
+		var hands := [c.weapons[0]]
 		for kind in CharacterSheet.Kind.size():
 			for skill in a.shelf(kind):
 				_check(CharacterSheet.usable(skill, hands), "%s's %s works with the starting weapons" % [a.id, skill.id])
@@ -131,7 +131,7 @@ func _test_starter_kits() -> void:
 				if kind > 0:
 					_check(not skill.has_requirements(), "%s's starter %s needs no stats" % [a.id, skill.id])
 		var kit: Array[ActionData] = a.fixed_kit(hands)
-		_check(not kit.has(null) and kit[0] != kit[1], "%s's fixed kit is 2 Specials and a Super" % a.id)
+		_check(not kit.has(null) and kit[0] != kit[1], "%s's fixed kit is 3 Specials and a Super" % a.id)
 		c.start_fixed_kit(a)
 		var s := c.to_preset(CATALOG.presets, BASE)
 		# (Skills that resonate come baked: compare their files.)
@@ -141,7 +141,7 @@ func _test_starter_kits() -> void:
 		_check(c.level == 1 and kit.all(func(k: ActionData): return CharacterSheet.meets(k, c.fighter_stats())),
 			"%s's starter Skills ignore their requirements at level 1" % a.id)
 		var back := CharacterSheet.from_dict(c.to_dict())
-		_check(back.starter.size() == 3 and back.set_skills[2] == kit[2], "%s's kit is saved" % a.id)
+		_check(back.starter.size() == 4 and back.set_skills[2] == kit[2] and back.set_skills[3] == kit[3], "%s's kit is saved" % a.id)
 
 
 ## A baked Skill in a game state travels by its file and effects.

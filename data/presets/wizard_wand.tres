@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
 [ext_resource type="Resource" path="res://data/weapons/wand/starweaver_wand.tres" id="r3"]
-[ext_resource type="Resource" path="res://data/weapons/catalyst/starheart_catalyst.tres" id="r4"]
 [ext_resource type="Resource" path="res://data/armor/starweaver/starweaver_helm.tres" id="r5"]
 [ext_resource type="Resource" path="res://data/armor/starweaver/starweaver_gloves.tres" id="r6"]
 [ext_resource type="Resource" path="res://data/armor/starweaver/starweaver_chest.tres" id="r7"]
@@ -42,7 +41,6 @@ dexterity = 24
 weapon = ExtResource("r3")
 ender_pick = 2
 unique_pick = 2
-off_hand = ExtResource("r4")
 helm = ExtResource("r5")
 gloves = ExtResource("r6")
 chest = ExtResource("r7")

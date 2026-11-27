@@ -91,7 +91,6 @@ func _test_learning() -> void:
 func _test_tally() -> void:
 	var player: FighterStats = BASE.duplicate()
 	player.weapon = load("res://data/weapons/war_hammer/war_hammer.tres")
-	player.off_hand = null
 	var boss: FighterStats = DUMMY.duplicate()
 	boss.ai_attack_interval = 0
 	boss.race = GOBLIN

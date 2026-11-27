@@ -12,7 +12,6 @@ const RANGER: FighterStats = preload("res://data/presets/ranger_kestrel_knives.t
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 
 const KNIVES: WeaponData = preload("res://data/weapons/kestrel_knives/kestrel_knives.tres")
-const BUCKLER: WeaponData = preload("res://data/weapons/wasp_buckler/wasp_buckler.tres")
 const RECURVE: WeaponData = preload("res://data/weapons/galewing_recurve/galewing_recurve.tres")
 const HUNTING_BOW: WeaponData = preload("res://data/weapons/hunting_bow/hunting_bow.tres")
 
@@ -43,7 +42,6 @@ func _init() -> void:
 	var tests: Array[Callable] = [
 		test_ranger_preset_build,
 		test_ranger_sets_can_use_their_skills,
-		test_buckler_is_a_dexterity_off_hand,
 		test_ranger_wears_the_duelist_set,
 		test_knives_stats_and_moves,
 		test_knives_full_gatling_is_a_true_combo,
@@ -96,7 +94,6 @@ func _check(condition: bool, message: String) -> void:
 func _sim(main: WeaponData, off: WeaponData, gap: int, skill: ActionData = null) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = main
-	player.off_hand = off
 	var none: Array[ActionData] = []
 	player.specials = none
 	player.supers = none
@@ -205,8 +202,7 @@ func test_ranger_preset_build() -> void:
 	_check(RANGER.display_name == "Ranger Knives" and RANGER.level == 30, "the Ranger is level 30")
 	_check(RANGER.stat_points_spent() == 180, "180 stat points spent (got %d)" % RANGER.stat_points_spent())
 	_check(RANGER.dexterity > 0 and RANGER.strength == 0, "Precision first (its Speed points went to Precision)")
-	_check(RANGER.weapon.family_id() == KNIVES.id and RANGER.off_hand.family_id() == BUCKLER.id,
-		"Throwing Knives in the main hand and a Wasp Buckler in the off hand")
+	_check(RANGER.weapon.family_id() == KNIVES.id, "Throwing Knives in the hand")
 	_check(RANGER.equip_weight() <= r.carry_capacity(RANGER), "carries its gear (%d / %d)"
 		% [RANGER.equip_weight(), r.carry_capacity(RANGER)])
 	_check(RANGER.learned_specials.size() == 10 and RANGER.learned_supers.size() == 9, "learned 10 Specials and 9 Supers")
@@ -219,9 +215,9 @@ func test_ranger_preset_build() -> void:
 
 
 func test_ranger_sets_can_use_their_skills() -> void:
-	var sim := _sim(KNIVES, BUCKLER, 50)
+	var sim := _sim(KNIVES, null, 50)
 	var f := sim.fighters[0]
-	for field in ["weapon", "off_hand", "specials", "supers"]:
+	for field in ["weapon", "specials", "supers"]:
 		f.stats.set(field, RANGER.get(field))
 	var all := {}
 	for set in 1:
@@ -330,11 +326,6 @@ func test_every_throwing_weapon_is_a_ranged_one_hander() -> void:
 		_check(CATALOG.weapons.has(w), "%s is in the Training Room" % w.display_name)
 
 
-func test_buckler_is_a_dexterity_off_hand() -> void:
-	_check(BUCKLER.is_off_hand() and BUCKLER.defense == null, "an off hand with no block of its own")
-	_check(BUCKLER.scaling.dexterity == 100, "scales with Dexterity")
-
-
 func test_galewing_recurve_is_a_bow() -> void:
 	_check(RECURVE.types() == [ActionData.WeaponClass.RANGED] and RECURVE.two_handed, "two-handed, Ranged")
 	_check(RECURVE.damage == 13, "base damage 13, weight 3")
@@ -349,7 +340,7 @@ func test_galewing_recurve_is_a_bow() -> void:
 # --- Specials ---
 
 func test_skirmish_throw_closes_in_and_links_into_a_light() -> void:
-	var sim := _sim(KNIVES, BUCKLER, 70, SKIRMISH_THROW)
+	var sim := _sim(KNIVES, null, 70, SKIRMISH_THROW)
 	var dummy := sim.fighters[1]
 	# The hit freeze delays its end.
 	var end := SKIRMISH_THROW.total_frames() + SKIRMISH_THROW.hitstop
@@ -364,7 +355,7 @@ func test_skirmish_throw_closes_in_and_links_into_a_light() -> void:
 
 
 func test_counter_shot_is_an_invulnerable_reversal() -> void:
-	var sim := _sim(KNIVES, BUCKLER, 40, COUNTER_SHOT)
+	var sim := _sim(KNIVES, null, 40, COUNTER_SHOT)
 	var f := sim.fighters[0]
 	_run(sim, 1, {0: [_input("x"), null]})
 	var invulnerable := true
@@ -373,13 +364,13 @@ func test_counter_shot_is_an_invulnerable_reversal() -> void:
 		_run(sim, 1)
 	_check(f.action == COUNTER_SHOT and invulnerable, "invulnerable through its SF")
 	_check(_hits(_run(sim, 20)) == 1, "hits 40 px away")
-	_check(_hits(_use(COUNTER_SHOT, KNIVES, BUCKLER, 60)) == 1, "the bolt reaches 60 px away")
-	_check(_hits(_use(COUNTER_SHOT, KNIVES, BUCKLER, 200)) == 0, "but not 200 px away")
+	_check(_hits(_use(COUNTER_SHOT, KNIVES, null, 60)) == 1, "the bolt reaches 60 px away")
+	_check(_hits(_use(COUNTER_SHOT, KNIVES, null, 200)) == 0, "but not 200 px away")
 	_check(COUNTER_SHOT.recovery >= 30, "a big RF pays for it")
 
 
 func test_vaulting_shot_ends_behind_the_target() -> void:
-	var sim := _sim(KNIVES, BUCKLER, 30, VAULTING_SHOT)
+	var sim := _sim(KNIVES, null, 30, VAULTING_SHOT)
 	var events := _run(sim, VAULTING_SHOT.total_frames() + 2, {0: [_input("x"), null]})
 	_check(_hits(events) == 1, "hits once on the way through")
 	_check(sim.fighters[0].pos.x > sim.fighters[1].pos.x, "ends behind the target")
@@ -387,11 +378,11 @@ func test_vaulting_shot_ends_behind_the_target() -> void:
 
 func test_snap_shot_is_a_fast_bolt() -> void:
 	_check(SNAP_SHOT.startup <= 6 and SNAP_SHOT.cooldown_ticks <= 4 * 60, "fast and quick to come back")
-	_check(_hits(_use(SNAP_SHOT, KNIVES, BUCKLER, 300, 60)) == 1, "hits from 300 px")
+	_check(_hits(_use(SNAP_SHOT, KNIVES, null, 300, 60)) == 1, "hits from 300 px")
 
 
 func test_disengage_backs_off_untouchable() -> void:
-	var sim := _sim(KNIVES, BUCKLER, 30, DISENGAGE)
+	var sim := _sim(KNIVES, null, 30, DISENGAGE)
 	var f := sim.fighters[0]
 	_run(sim, 1, {0: [_input("x"), null]})
 	_check(f.action == DISENGAGE and f.is_invulnerable(), "invulnerable from its first frame")
@@ -401,7 +392,7 @@ func test_disengage_backs_off_untouchable() -> void:
 
 
 func test_eagle_eye_speeds_up_the_user() -> void:
-	var sim := _sim(KNIVES, BUCKLER, 300, EAGLE_EYE)
+	var sim := _sim(KNIVES, null, 300, EAGLE_EYE)
 	var f := sim.fighters[0]
 	_run(sim, EAGLE_EYE.startup + 2, {0: [_input("x"), null]})
 	_check(f.buff != null and f.buff.id == &"eagle_eye", "the buff is on")
@@ -422,7 +413,7 @@ func test_arrow_rain_strikes_a_spot_ahead() -> void:
 # --- Supers ---
 
 func test_thousand_knives_flurry_then_finisher() -> void:
-	var sim := _sim(KNIVES, BUCKLER, 10, THOUSAND_KNIVES)
+	var sim := _sim(KNIVES, null, 10, THOUSAND_KNIVES)
 	var dummy := sim.fighters[1]
 	var start_x := _px(dummy.pos.x)
 	var events := _run(sim, 120, {0: [_input("s1"), null]})
@@ -431,14 +422,14 @@ func test_thousand_knives_flurry_then_finisher() -> void:
 
 
 func test_strafing_run_goes_through() -> void:
-	var sim := _sim(KNIVES, BUCKLER, 20, STRAFING_RUN)
+	var sim := _sim(KNIVES, null, 20, STRAFING_RUN)
 	var events := _run(sim, STRAFING_RUN.total_frames() + 2, {0: [_input("s1"), null]})
 	_check(_hits(events) >= 2, "several hits on the way through (got %d)" % _hits(events))
 	_check(sim.fighters[0].pos.x > sim.fighters[1].pos.x, "ends behind the target")
 
 
 func test_bolt_storm_is_a_bolt_stream() -> void:
-	_check(_hits(_use(BOLT_STORM, KNIVES, BUCKLER, 150, 120)) == 6, "6 bolts from 150 px")
+	_check(_hits(_use(BOLT_STORM, KNIVES, null, 150, 120)) == 6, "6 bolts from 150 px")
 
 
 func test_twin_fangs_fires_two_arrows() -> void:
@@ -457,7 +448,7 @@ func test_gale_arrow_hits_four_times() -> void:
 # --- Ultimates ---
 
 func test_hunts_end_dash_volley_finisher() -> void:
-	var sim := _sim(KNIVES, BUCKLER, 120, HUNTS_END)
+	var sim := _sim(KNIVES, null, 120, HUNTS_END)
 	var f := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	_run(sim, 1, {0: [_input("ult"), null]})

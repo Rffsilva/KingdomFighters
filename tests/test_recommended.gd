@@ -143,7 +143,7 @@ func _test_rule() -> void:
 	_check(GearBest.is_better(t2plus, t2gem) and not GearBest.is_better(t2gem, t2plus), "the upgrade level counts before gems")
 	_check(not GearBest.is_better(t2, t2), "a tie is not better")
 	_check(GearBest.is_better(t1, null) and not GearBest.is_better(null, t1), "anything beats a bare slot")
-	_check(GearBest.slot_of(t1) == 2 + int(ArmorData.Slot.CHEST), "a chest piece goes in the chest slot")
+	_check(GearBest.slot_of(t1) == 1 + int(ArmorData.Slot.CHEST), "a chest piece goes in the chest slot")
 
 
 func _test_equip_best() -> void:

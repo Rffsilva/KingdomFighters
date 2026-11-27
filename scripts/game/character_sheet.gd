@@ -87,13 +87,18 @@ var super_mods := {}
 ## Auto-spend (2026-11-02): the Trainer spends this character's stat points by
 ## the archetype's recommended build (RecommendedBuild) as they are earned.
 var auto_spend := false
-## The weapons picked at the end of creation: the main and the off hand
-## (null = empty). Until they're picked (`weapons_chosen`), the closest
-## archetype preset's are used. A save from the two weapon sets keeps its
-## first set; the second set's pieces become spares the Armory takes in
-## (AccountChest.tuck_spares).
-var weapons: Array[WeaponData] = [null, null]
+## The weapon picked at the end of creation (a list of one: a fighter holds one weapon, trinity step 4b;
+## null = empty). Until it is picked (`weapons_chosen`), the closest archetype preset's is used. A save from
+## the two hands keeps its main hand; the off hand's piece becomes a spare the Armory takes in
+## (AccountChest.tuck_spares), a retired one (Shield, Seal, Catalyst, Buckler) gold (RetiredGear).
+var weapons: Array[WeaponData] = [null]
 var weapons_chosen := false
+## Gold from retired pieces (RetiredGear) this save held and how many they were, set when it is read (never
+## saved): the account that loads the character takes them in once, then clears them.
+var retired_gold := 0
+var retired_count := 0
+## Where an "@index" worn entry of a read save points now that retired pieces left `owned`.
+var _owned_map := {}
 ## The armor picked at the end of creation, by ArmorData.Slot (helm, gloves,
 ## chest, pants; null = none). Until it's picked (`armor_chosen`), the
 ## closest archetype preset's is worn.
@@ -114,16 +119,19 @@ var archetype: StringName = &""
 ## (the chest starts empty). The gear chest lists only these.
 var owned: Array[Resource] = []
 
-const WEAPON_KEYS := [&"weapon", &"off_hand"]
+const WEAPON_KEYS := [&"weapon"]
 const ARMOR_KEYS := [&"helm", &"gloves", &"chest", &"pants"]
-## The Skill slots: 2 Specials and a Super (the Ultimate slot was retired
-## 2026-11-03; a save's Ultimate fills an empty Super slot).
-const SET_KINDS := [Kind.SPECIAL, Kind.SPECIAL, Kind.SUPER]
-const SET_SIZE := 3
+## The Skill slots: Special 1 (LB), Special 2 (RB), the Super (RT) and Special 3 (LT, trinity step 4b: last, so a
+## save of 3 slots still reads as it was). The Ultimate slot was retired 2026-11-03; a save's Ultimate fills an
+## empty Super slot.
+const SET_KINDS := [Kind.SPECIAL, Kind.SPECIAL, Kind.SUPER, Kind.SPECIAL]
+const SET_SIZE := 4
+## The save's slot format: 2 has the LT slot, older saves read their slots as before.
+const SLOTS_VERSION := 2
 ## Where the slots of a character saved with 3 Specials, 2 Supers and an Ultimate go.
 const OLD_SLOTS := [0, 1, 3]
 const OLD_ULTIMATE_SLOT := 5
-## The Ultimate's slot in a save with 2 Specials, a Super and an Ultimate.
+## The Ultimate's slot in a save with 2 Specials, a Super and an Ultimate (a save before SLOTS_VERSION 2).
 const ULTIMATE_SLOT := 3
 ## Only resources from here are loaded from a saved or received character.
 const DATA_PREFIX := "res://data/"
@@ -139,14 +147,14 @@ func _init() -> void:
 
 
 ## Starts the character as `a`: its starting stat points and gear, worn,
-## and nothing else owned. `picked` are the main and off hand weapons chosen
-## at creation (2026-10-28); none: the archetype's own.
+## and nothing else owned. `picked` is the weapon chosen at creation
+## (2026-10-28); none: the archetype's own.
 func start_as(a: ArchetypeData, picked: Array[WeaponData] = []) -> void:
 	archetype = a.id
 	stats.assign(a.starting_stats.duplicate())
 	while stats.size() < STAT_KEYS.size():
 		stats.append(0)
-	weapons.assign(picked.duplicate() if picked.size() == 2 else a.weapons.duplicate())
+	weapons.assign(picked.duplicate() if picked.size() == 1 else a.weapons.duplicate())
 	armor.assign(a.armor.duplicate())
 	weapons_chosen = true
 	armor_chosen = true
@@ -156,11 +164,11 @@ func start_as(a: ArchetypeData, picked: Array[WeaponData] = []) -> void:
 ## Gives the character its archetype's fixed kit (ArchetypeData.fixed_kit) for
 ## the weapons it holds.
 func start_fixed_kit(a: ArchetypeData) -> void:
-	start_kit(a.fixed_kit([weapons[0], weapons[1]]))
+	start_kit(a.fixed_kit([weapons[0]]))
 
 
-## Gives the character its first kit: `picks` are the Specials (2) and the Super
-## chosen from the archetype's shelf. They are learned,
+## Gives the character its first kit: `picks` are the Specials (3) and the Super
+## chosen from the archetype's shelf, in slot order (SET_KINDS). They are learned,
 ## equipped and usable whatever their requirements.
 func start_kit(picks: Array[ActionData]) -> void:
 	var kinds := SET_KINDS
@@ -291,8 +299,6 @@ func fighter_stats(base: FighterStats = null) -> FighterStats:
 	if weapons_chosen:
 		for k in WEAPON_KEYS.size():
 			s.set(WEAPON_KEYS[k], weapons[k] if k < weapons.size() else null)
-		if s.weapon and s.weapon.two_handed:
-			s.off_hand = null
 	return s
 
 
@@ -303,7 +309,7 @@ func fighter_stats(base: FighterStats = null) -> FighterStats:
 ## requirements). The picked Skills are equipped, those the weapons can use
 ## and whose requirements are met; until they're picked, the learned Skills
 ## the weapons can use (Neutral ones always) in the order they were learned,
-## 2 Specials and a Super.
+## 3 Specials and a Super.
 func to_preset(presets: Array[FighterStats], base: FighterStats = null) -> FighterStats:
 	var s := fighter_stats(base)
 	var gear := closest_preset(presets)
@@ -325,9 +331,6 @@ func to_preset(presets: Array[FighterStats], base: FighterStats = null) -> Fight
 		var fitted := fit_armor(worn, rules.carry_capacity(s))
 		for k in ARMOR_KEYS.size():
 			s.set(ARMOR_KEYS[k], fitted[k])
-	# An off hand next to a two-handed weapon is ignored.
-	if s.weapon and s.weapon.two_handed:
-		s.off_hand = null
 	var in_hand := hands(s)
 	if skills_chosen:
 		s.specials = set_slots(Kind.SPECIAL, in_hand, s)
@@ -357,9 +360,12 @@ func set_slots(kind: Kind, hands: Array, s: FighterStats = null) -> Array[Action
 ## Picks the Skills from what `p` (to_preset with skills not picked yet)
 ## equips, so the picker starts from the automatic loadout.
 func pick_skills_from(p: FighterStats) -> void:
-	var list: Array = p.specials + p.supers
+	var next := {Kind.SPECIAL: 0, Kind.SUPER: 0}
 	for i in SET_SIZE:
-		set_skills[i] = list[i] if i < list.size() else null
+		var list: Array = p.specials if SET_KINDS[i] == Kind.SPECIAL else p.supers
+		var n: int = next[SET_KINDS[i]]
+		set_skills[i] = list[n] if n < list.size() else null
+		next[SET_KINDS[i]] = n + 1
 
 
 ## The weight of armor pieces (nulls allowed): limited by the carry capacity.
@@ -617,6 +623,7 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"super_mods": super_mods.duplicate(true),
 		"starter": _paths(starter),
 		"skills_v": SKILLS_VERSION,
+		"slots_v": SLOTS_VERSION,
 		"weapons": weapons.map(func(w: WeaponData): return _worn_entry(w, inline_worn)),
 		"weapons_chosen": weapons_chosen,
 		"armor": armor.map(func(a: ArmorData): return _worn_entry(a, inline_worn)),
@@ -720,13 +727,35 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 			var sup := _load(str(key)) as ActionData
 			if sup != null and saved_mods[key] is Array:
 				c.super_mods[str(key)] = SuperMods.cleaned(sup, saved_mods[key])
-	for entry in d.get("owned", []):
+	# Retired pieces (RetiredGear) are not kept: they are turned into gold, which the account takes in
+	# (`retired_gold`). The worn "@index" entries follow the list's new positions (`_owned_map`).
+	var saved_owned: Array = d.get("owned", [])
+	for i in saved_owned.size():
+		var entry = saved_owned[i]
+		var gold := RetiredGear.gold_of_entry(entry)
+		if gold > 0:
+			c.retired_gold += gold
+			c.retired_count += 1
+			continue
 		var item := GearInstance.from_entry(entry, _load)
 		if item is WeaponData or item is ArmorData:
+			c._owned_map[i] = c.owned.size()
 			c.owned.append(item)
 	var saved_weapons: Array = d.get("weapons", [])
+	# A worn piece written whole (no "@index") that was retired also turns into gold.
+	for entry in saved_weapons:
+		var gold := RetiredGear.gold_of_entry(entry)
+		if gold > 0 and not (entry is String and entry.begins_with("@")):
+			c.retired_gold += gold
+			c.retired_count += 1
+	# A save from the two hands keeps its main hand; the off hand's piece stays owned (a spare for the Armory)
+	# unless it was a retired item (RetiredGear turns those into gold when the save is read).
 	for k in mini(saved_weapons.size(), c.weapons.size()):
 		c.weapons[k] = c._worn(saved_weapons[k]) as WeaponData
+	if saved_weapons.size() > 1 and saved_weapons[1] != null and not RetiredGear.is_retired(RetiredGear.path_of(saved_weapons[1])):
+		var off := c._worn(saved_weapons[1]) as WeaponData
+		if off != null and not GearInstance.is_instance(off) and c.owned.count(off) == 0:
+			c.owned.append(off)
 	# Saves from before 2026-10-30 own one copy of a weapon worn in both hands.
 	for k in c.weapons.size():
 		var w := c.weapons[k]
@@ -740,7 +769,10 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	c.armor_chosen = bool(d.get("armor_chosen", false))
 	var saved_skills: Array = d.get("set_skills", [])
 	var ult_slot := -1
-	if saved_skills.size() >= 6:
+	if int(d.get("slots_v", 1)) >= SLOTS_VERSION:
+		for k in mini(saved_skills.size(), c.set_skills.size()):
+			c.set_skills[k] = _load(str(saved_skills[k])) as ActionData
+	elif saved_skills.size() >= 6:
 		# Saved with 3 Specials, 2 Supers and an Ultimate: the first 2 Specials and the first Super stay.
 		for k in OLD_SLOTS.size():
 			c.set_skills[k] = _load(str(saved_skills[OLD_SLOTS[k]])) as ActionData
@@ -748,6 +780,8 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	else:
 		for k in mini(saved_skills.size(), c.set_skills.size()):
 			c.set_skills[k] = _load(str(saved_skills[k])) as ActionData
+		# A save before the LT slot: its 4th entry, if any, is the retired Ultimate, never a Special.
+		c.set_skills[3] = null
 		ult_slot = ULTIMATE_SLOT if saved_skills.size() > ULTIMATE_SLOT else -1
 	# The retired Ultimate slot (2026-11-03): its Skill takes an empty Super slot.
 	var super_slot := SET_KINDS.find(Kind.SUPER)
@@ -755,6 +789,7 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 		c.set_skills[super_slot] = _load(str(saved_skills[ult_slot])) as ActionData
 	c.skills_chosen = bool(d.get("skills_chosen", false))
 	c.archetype = StringName(str(d.get("archetype", "")))
+	c._owned_map = {}
 	return c
 
 
@@ -816,6 +851,8 @@ func _worn_entry(item: Resource, inline: bool):
 func _worn(entry) -> Resource:
 	if entry is String and entry.begins_with("@"):
 		var at := int(entry.substr(1))
+		if not _owned_map.is_empty():
+			at = int(_owned_map.get(at, -1))
 		return owned[at] if at >= 0 and at < owned.size() else null
 	if entry is String and entry == "":
 		return null

@@ -213,7 +213,7 @@ func step(inputs: Array[SimInput]) -> void:
 
 func _handle_input(f: FighterState, input: SimInput) -> void:
 	if f.status == FighterState.Status.KO:
-		f.cast_hold = [0, 0, 0]
+		f.cast_hold = [0, 0, 0, 0]
 		f.cast_cancelled = 0
 		return
 	f.defense_held = input.defense_held
@@ -264,14 +264,14 @@ func _walks_while_attacking(f: FighterState) -> bool:
 
 
 ## Cast on release: counts how long each Skill button (LB, RB, RT) has been held and returns the buttons that
-## let go this tick as a mask (bit 0 LB, 1 RB, 2 RT), unless another action was pressed during the hold (it
+## let go this tick as a mask (bit 0 LB, 1 RB, 2 RT, 3 LT), unless another action was pressed during the hold (it
 ## cancelled the aim). Keeps the direction held while aiming. A press (the AI, auto combat) needs none of this.
 func _cast_releases(f: FighterState, input: SimInput) -> int:
-	var held := [input.special_1_held, input.special_2_held, input.super_held]
+	var held := [input.special_1_held, input.special_2_held, input.super_held, input.special_3_held]
 	var other := input.normal or input.unique or input.dodge or input.medium_attack or input.defense
 	var dir := input.aim_dir if input.aim_dir != Facing.NONE else input.move_dir
 	var released := 0
-	for k in 3:
+	for k in 4:
 		if held[k]:
 			f.cast_hold[k] += 1
 			if other:
@@ -283,7 +283,7 @@ func _cast_releases(f: FighterState, input: SimInput) -> int:
 				released |= 1 << k
 			f.cast_hold[k] = 0
 			f.cast_cancelled &= ~(1 << k)
-	if not held[0] and not held[1] and not held[2] and released == 0:
+	if not held[0] and not held[1] and not held[2] and not held[3] and released == 0:
 		f.cast_aim = -1
 	return released
 
@@ -297,7 +297,8 @@ func _pressed_action(f: FighterState, input: SimInput, released := 0) -> ActionD
 		return dodge
 	var w := weapon_of(f)
 	var specials := f.specials()
-	var special_buttons := [input.special_1 or released & 1 != 0, input.special_2 or released & 2 != 0]
+	var special_buttons := [input.special_1 or released & 1 != 0, input.special_2 or released & 2 != 0,
+			input.special_3 or released & 8 != 0]
 	for k in mini(special_buttons.size(), specials.size()):
 		if special_buttons[k] and specials[k]:
 			return specials[k]
@@ -322,11 +323,9 @@ func _pressed_action(f: FighterState, input: SimInput, released := 0) -> ActionD
 
 
 ## The moveset the fighter fights with:
-## - both hands empty: the default weapon (Fists);
-## - a main hand weapon: all of its moves (two-handed ones too);
-## - an off hand next to it (or alone, with Fists): its block replaces the
-##   main hand's parry (B blocks with an off hand, parries without one).
-## Only a Shield gives a defense (Block, on the Unique button): nobody else defends.
+## - no weapon: the default weapon (Fists);
+## - a weapon: all of its moves (two-handed ones too);
+## Only a shield weapon gives a defense (Block, on the Unique button): nobody else defends.
 func weapon_of(f: FighterState) -> WeaponData:
 	var moves := _moveset_of(f)
 	if f.buff and f.buff.form_moves:
@@ -334,7 +333,7 @@ func weapon_of(f: FighterState) -> WeaponData:
 	var unit := f.stats.unit
 	if unit != null and unit.unarmed_weapon != null and weapon_away(f):
 		moves = unit.unarmed_weapon
-	if f.stats.shield_off_hand() == null:
+	if not f.stats.has_shield():
 		moves = _undefended(moves)
 	if unit == null or (unit.uses_all_attacks() and unit.can_block):
 		return moves
@@ -406,29 +405,7 @@ func _restricted(unit: UnitData, moves: WeaponData) -> WeaponData:
 
 func _moveset_of(f: FighterState) -> WeaponData:
 	var main := f.main_hand()
-	var off := f.stats.blocking_off_hand()
-	if off == null:
-		off = f.stats.off_hand_weapon()
-	if main and main.is_off_hand():
-		main = null
-	if main == null and off == null:
-		return config.default_weapon
-	if off == null:
-		return main
-	var attacker := main if main else config.default_weapon
-	if f.moveset == null or f.moveset_main != attacker or f.moveset_off != off:
-		var w := WeaponData.new()
-		w.id = attacker.id
-		w.display_name = "%s + %s" % [attacker.display_name, off.display_name]
-		w.light_attack = attacker.light_attack
-		w.medium_attack = attacker.medium_attack
-		w.heavy_attack = attacker.heavy_attack
-		w.unique = attacker.unique
-		w.defense = off.defense
-		f.moveset = w
-		f.moveset_main = attacker
-		f.moveset_off = off
-	return f.moveset
+	return main if main else config.default_weapon
 
 
 ## The weapons in the fighter's hands in the current weapon set: the main
@@ -436,15 +413,6 @@ func _moveset_of(f: FighterState) -> WeaponData:
 ## hands empty: the default weapon (Fists).
 func held_weapons(f: FighterState) -> Array[WeaponData]:
 	return f.stats.held_weapons(config.default_weapon)
-
-
-## The base damage (×1000) a weapon in the off hand adds to attack `a`: its
-## share of the damage the attack would deal with it, upgrade level included.
-func off_hand_base_milli(f: FighterState, a: ActionData) -> int:
-	var off := f.stats.off_hand_weapon()
-	if off == null or a.damage_percent <= 0:
-		return 0
-	return off.attack_damage_milli(a) * rules.off_hand_weapon_damage_percent / 100 * GearLevels.percent(off) / 100
 
 
 ## Whether a weapon of `a`'s type is in hand (in either hand of the current
@@ -469,17 +437,12 @@ func weapon_with_move(f: FighterState, a: ActionData) -> WeaponData:
 	return null
 
 
-## The held weapons of type `c` (both hands when dual wielding).
+## The held weapons of type `c` (the one weapon, when it has the type).
 func weapons_of_type(f: FighterState, c: int) -> Array[WeaponData]:
 	var out: Array[WeaponData] = []
-	var dual := f.stats.off_hand_weapon()
 	for w in held_weapons(f):
 		if w.has_type(c):
 			out.append(w)
-	# A weapon in the off hand gives the base only when no other weapon does:
-	# its share otherwise is the 10% (off_hand_base_milli).
-	if out.size() > 1 and dual != null and out.has(dual):
-		out.erase(dual)
 	return out
 
 
@@ -558,7 +521,7 @@ func _rage_percent(f: FighterState) -> int:
 func _hit_damage_base_milli(f: FighterState, a: ActionData, _melee: bool) -> int:
 	var own := weapon_with_move(f, a)
 	if own:
-		return rules.grow(_attack_base_milli(own, a) * GearLevels.percent(own) / 100 + off_hand_base_milli(f, a),
+		return rules.grow(_attack_base_milli(own, a) * GearLevels.percent(own) / 100,
 			f.stats, own.school_stat())
 	var c := a.required_class
 	var key := school_stat_of_action(f, a)
@@ -569,14 +532,12 @@ func _hit_damage_base_milli(f: FighterState, a: ActionData, _melee: bool) -> int
 		var total := 0
 		for w in held:
 			total += _attack_base_milli(w, a) * GearLevels.percent(w) / 100
-		var base := total / held.size() + off_hand_base_milli(f, a)
-		return _dual_wield(_school_grow(f, base, key), f.stats.attack_weapons(config.default_weapon).size())
+		return _school_grow(f, total / held.size(), key)
 	if a.damage <= 0:
 		return 0
 	if c == ActionData.WeaponClass.NONE:
 		return _school_grow(f, a.damage * 1000, key)
-	return _dual_wield(_school_grow(f, a.damage * 1000 + spell_power_of(f, c), key),
-		f.stats.attack_weapons(config.default_weapon).size())
+	return _school_grow(f, a.damage * 1000 + spell_power_of(f, c), key)
 
 
 ## What the upgrade level of the weapons behind `a` adds (JewelTable), as a
@@ -595,10 +556,6 @@ func gear_level_percent(f: FighterState, a: ActionData) -> int:
 ## percent of the weapon's damage.
 func _attack_base_milli(w: WeaponData, a: ActionData) -> int:
 	return w.attack_damage(a) * 1000
-
-
-func _dual_wield(damage_milli: int, hands: int) -> int:
-	return damage_milli * (100 + rules.dual_wield_bonus_percent) / 100 if hands > 1 else damage_milli
 
 
 ## `amount` (×1000) with a scaling bonus of `bonus` hundredths of a percent.
@@ -3547,9 +3504,9 @@ func add_threat(t: FighterState, by: int, amount_milli: int) -> void:
 	t.threat[by] += amount_milli
 
 
-## Whether `f` has a shield in hand (the Block off hand, or a shield as the weapon).
+## Whether `f` holds a shield weapon (Block on Y, threat doubled).
 static func holds_shield(f: FighterState) -> bool:
-	return f.stats.shield_off_hand() != null or (f.stats.weapon != null and f.stats.weapon.is_shield)
+	return f.stats.has_shield()
 
 
 ## A heal on an ally adds threat on every monster already fighting (one that holds threat on someone).

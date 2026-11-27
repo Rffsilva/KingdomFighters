@@ -28,9 +28,8 @@ static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[
 		row.note = "counts as %d" % counts if k < 5 and counts != points[k] else ""
 	var attackers := p.attack_weapons(config.default_weapon)
 	var w: WeaponData = attackers[0] if not attackers.is_empty() else null
-	var partner: WeaponData = attackers[1] if attackers.size() > 1 else null
 	if w != null:
-		var damage := WeaponReadout.attack_damage_list(w, p, rules, partner)
+		var damage := WeaponReadout.attack_damage_list(w, p, rules)
 		var names := ["Combo hit 1", "Combo hit 2", "Combo hit 3", "Unique"]
 		for k in damage.size():
 			_add(out, "Damage", names[k], damage[k], Fmt.INT)
