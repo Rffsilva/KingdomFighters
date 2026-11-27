@@ -134,13 +134,12 @@ extends Resource
 @export var super_bar_size := 100
 @export var super_gain_milli_per_damage := 300
 @export var super_taken_milli_per_damage := 150
-## Threat (docs/design/roles-and-stats.md, Proposed): a monster goes for whoever earned the most. Poise damage
-## dealt adds `threat_per_poise` percent of itself, plain damage `threat_per_damage`, a heal on an ally
+## Threat (docs/design/roles-and-stats.md): a monster goes for whoever earned the most. Each hit adds its damage
+## times its poise damage (Ricardo, 2026-11-27), over `threat_poise_unit` poise points (a heavy hit: its damage), a heal on an ally
 ## `threat_per_heal` (to every monster already fighting); a fighter with a shield in hand makes
 ## `shield_threat_percent`. It decays `threat_decay_percent_per_second`. A new target must beat the current
 ## one by `threat_switch_percent` (percent of it). A taunt sets the taunter to the top plus `taunt_top_percent`.
-@export var threat_per_poise := 100
-@export var threat_per_damage := 25
+@export var threat_poise_unit := 100
 @export var threat_per_heal := 50
 @export var shield_threat_percent := 200
 @export var threat_decay_percent_per_second := 10
