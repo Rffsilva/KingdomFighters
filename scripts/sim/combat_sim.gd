@@ -541,8 +541,16 @@ func _school_grow(f: FighterState, amount: int, keys: Array) -> int:
 ## then every damage grows by the Precision amplifier (StatRules.amplifier_permille).
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	var skill := 100 if f.stats.unit != null and f.stats.unit.category == UnitData.Category.BOSS else rules.skill_damage_percent(a)
-	return (_hit_damage_base_milli(f, a, melee) * rules.amplifier_permille(f.stats) / 1000 * skill / 100 * f.stats.damage_percent() / 100
+	return (_hit_damage_base_milli(f, a, melee) * cast_power_percent(a) / 100 * rules.amplifier_permille(f.stats) / 1000 * skill / 100 * f.stats.damage_percent() / 100
 		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100 * _bloodrage_damage_percent(f) / 100 * BossRules.ramp_percent(f, true) / 100 * BossRules.sacrifice_percent(f, a) / 100 * rules.boss_party_damage_percent(f.stats) / 100)
+
+
+## A cast hits harder the longer it takes (Ricardo, 2026-12-02): a CAST Skill's damage and healing grow by
+## `SimConfig.cast_power_percent_per_second` for each second of its cast time (its startup); else 100.
+func cast_power_percent(a: ActionData) -> int:
+	if a == null or a.cast_shape != ActionData.CastShape.CAST:
+		return 100
+	return 100 + config.cast_power_percent_per_second * a.startup / TICKS_PER_SECOND
 
 
 ## A transformation's damage percent on its own moves, else 100.
@@ -2943,7 +2951,7 @@ func _apply_self_effects() -> void:
 ## A Skill's heal for `f` (Health x 1000): `base` grown by Spirit (the school rate) and the Precision amplifier,
 ## with the Skill's Upgrade levels and Increase Skill healing gems.
 func skill_heal_milli(f: FighterState, a: ActionData, base: int) -> int:
-	return (base * 1000 * rules.heal_permille(f.stats, _heal_stats(f, a)) / 1000 * rules.amplifier_permille(f.stats) / 1000 * gear_level_percent(f, a) / 100
+	return (base * 1000 * cast_power_percent(a) / 100 * rules.heal_permille(f.stats, _heal_stats(f, a)) / 1000 * rules.amplifier_permille(f.stats) / 1000 * gear_level_percent(f, a) / 100
 		* (100 + skill_attribute(f, a, AttributeData.Effect.INCREASE_SKILL_HEALING)) / 100)
 
 

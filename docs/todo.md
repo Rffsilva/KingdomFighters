@@ -96,9 +96,8 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
 - [ ] **Half B, the owner decides in party play**: the probe on a fake bad link, then dungeons and the Deep, then the other modes and a higher party cap. (added 2026-12-02, lag-tolerant combat thread)
   **Status:** ready · **Size:** L · **Waiting for:** nothing (Ricardo's hand checks of Half A first)
 - [x] **Rewrite the overview's Concept and Pillars and CLAUDE.md's Core Rules to the new pitch** (built 2026-12-02, step 5).
-- [ ] **Casters are slower since cast times** (measured 2026-12-02, project files `online-combat/before-after.md`): Survivors kills in 60 s fell for the Wizard (-23%) and the Ranger (-27%) while the Barbarian rose (+16%); Scholar Scroll duels run up to 141% longer; `viper_nest` is still in `KNOWN_FLAGGED`. (added 2026-12-02, lag-tolerant combat thread)
-  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
-  **Ask:** let a CAST Skill hit harder the longer its cast (recommended: +25% damage per second of cast, like WoW's casts against instants), or shorten the casts (cooldown x 0.06 instead of x 0.1)?
+- [ ] **The Wizard's horde pace after cast times** (measured 2026-12-02): casts now hit 25% harder per second of cast (built), which brought the Ranger back to 67 kills a minute in Survivors (78 before cast times) but left the Wizard at 111 (144 before): it already kills a Grunt per cast, so only shorter casts would change it. It still out-kills the Barbarian (99). `viper_nest` is still in `KNOWN_FLAGGED`; Scholar Scroll duels not re-measured (balance_sim does not finish in the cloud). (added 2026-12-02, lag-tolerant combat thread)
+  **Status:** on request · **Size:** S · **Waiting for:** the user asking (and play time)
 - [ ] **Remove dead data**: `ActionData.hitstun` and `blockstun`, Concussion gems. (added 2026-12-02, step 5)
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [ ] **CHANNEL cast shape has no Skill yet**: the rule is built and tested, no Skill uses it. (added 2026-12-02, step 5)

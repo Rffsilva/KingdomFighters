@@ -36,6 +36,7 @@
 | Cast (0.5 to 2.5 s) | Hold shows the aim, release starts a cast bar | Half walking speed; an Interrupt wastes it |
 | Channel | Ticks while held | Standing still |
 
+- **A cast hits harder the longer it takes** (decided by Ricardo 2026-12-02, built): a CAST Skill's damage and healing grow by `SimConfig.cast_power_percent_per_second` (25) for each second of its cast time, so a 1.6 s cast is worth 140%. Measured after: Survivors kills in 60 s, Ranger 57 to 67 (78 before cast times), Wizard 111 unchanged (144 before; it already kills Grunts in one cast, so its pace is the cast time), Barbarian 99.
 - Damage never interrupts or delays a cast; only Interrupt and Stun do, and the Skill is then locked for 3 s. Dodging cancels your own cast for free.
 - Enemy casters get cast bars; one Skill per class carries Interrupt (no new button).
 
