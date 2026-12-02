@@ -110,7 +110,7 @@ func _test_free_skills() -> void:
 	_check(new_c.specials.is_empty() and new_c.supers.is_empty(),
 		"a new character knows no Skills before its first kit is picked")
 	_check(CharacterSheet.from_dict(new_c.to_dict()).specials.is_empty(), "loading grants none either")
-	_check(new_c.grant_free_skills() == 27, "the helper still adds the 27 body Skills when asked")
+	_check(new_c.grant_free_skills() == 18, "the helper still adds the 18 body Skills when asked")
 	# A saved character from before keeps what it has, with the free Skills after.
 	var pick: ActionData = null
 	for a in CATALOG.specials:

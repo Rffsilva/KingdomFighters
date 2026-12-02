@@ -30,6 +30,17 @@ enum Motion { STRAIGHT, ORBIT, SEEK }
 ## its own strikes nobody.
 @export var heal_pulse := 0
 @export var heal_interval := 60
+## Consecration (the Crusader's signature, trinity step 6a): while the zone lasts, its owner standing inside it
+## has hyperarmor (a hit never flinches them and they take this percent less damage). 0 = none.
+@export_range(0, 100) var hyperarmor_percent := 0
+## A familiar that follows an ally (the Scholar's signature, trinity step 6a): an ORBIT projectile circles the
+## ally of its owner with the lowest Health (within `follow_range` px of the owner, the owner when no other
+## is hurt), and its `heal_pulse` mends that ally every `heal_interval` frames.
+@export var follows_ally := false
+@export var follow_range := 500
+## A Shade (the Assassin's signature, trinity step 6a): a SEEK projectile that goes for a Marked fighter first
+## (inside its seek range), and the spot Umbral Step blinks to (ActionData.blink_to_shade).
+@export var shade := false
 ## A bomb (burst_radius) that a hostile melee hit can bat back (Boom the Bomb King's, 2026-11-05):
 ## the batter takes it over, it flies at `hit_back_speed` pixels a second toward whoever lit it,
 ## bursts after at most `hit_back_fuse` frames, and deals this percent of the batter's hit. 0 = it can't be hit.

@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"shadow_clones"
-display_name = "Shadow Clones"
-description = "Splits into three shadow clones that circle you for five seconds, slashing whoever comes near and Marking them."
+display_name = "Shades"
+description = "Splits into three Shades that circle you for five seconds, then hunt the Marked enemy first, slashing whoever they reach and Marking them. Umbral Step blinks to them."
 required_class = 2
 kind = 0
 startup = 10

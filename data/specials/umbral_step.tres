@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"umbral_step"
 display_name = "Umbral Step"
-description = "Sinks into the floor and rises far ahead, untouchable, leaving a pool of shadow that Slows whoever steps in."
+description = "Sinks into the floor and rises at your farthest Shade, or far ahead when there is none, untouchable, leaving a pool of shadow that Slows whoever steps in."
 required_class = 2
 kind = 0
 startup = 4
@@ -23,6 +23,7 @@ is_special = true
 cooldown_ticks = 480
 no_hitbox = true
 self_buff = ExtResource("2_ref")
+blink_to_shade = true
 trail_action = ExtResource("3_ref")
 trail_interval = 8
 move_distance = 220

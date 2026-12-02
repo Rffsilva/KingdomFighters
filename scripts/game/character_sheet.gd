@@ -705,6 +705,8 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	var saved_upgrades = d.get("upgrades", {}) if int(d.get("skills_v", 0)) >= SKILLS_VERSION else {}
 	if saved_upgrades is Dictionary:
 		for key in saved_upgrades:
+			if SkillSwaps.is_cut(str(key)):
+				continue
 			var skill := _load(str(key)) as ActionData
 			var picks: Array = []
 			if saved_upgrades[key] is Array:
@@ -725,7 +727,7 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	if saved_mods is Dictionary:
 		for key in saved_mods:
 			var sup := _load(str(key)) as ActionData
-			if sup != null and saved_mods[key] is Array:
+			if sup != null and not SkillSwaps.is_cut(str(key)) and saved_mods[key] is Array:
 				c.super_mods[str(key)] = SuperMods.cleaned(sup, saved_mods[key])
 	# Retired pieces (RetiredGear) are not kept: they are turned into gold, which the account takes in
 	# (`retired_gold`). The worn "@index" entries follow the list's new positions (`_owned_map`).
@@ -787,6 +789,10 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	var super_slot := SET_KINDS.find(Kind.SUPER)
 	if ult_slot >= 0 and c.set_skills[super_slot] == null:
 		c.set_skills[super_slot] = _load(str(saved_skills[ult_slot])) as ActionData
+	# Two cut Skills swapped for the same kept one (SkillSwaps) take one slot.
+	for k in c.set_skills.size():
+		if c.set_skills[k] != null and c.set_skills.find(c.set_skills[k]) < k:
+			c.set_skills[k] = null
 	c.skills_chosen = bool(d.get("skills_chosen", false))
 	c.archetype = StringName(str(d.get("archetype", "")))
 	c._owned_map = {}
@@ -893,13 +899,14 @@ static func _skills(paths: Array) -> Array[ActionData]:
 	var out: Array[ActionData] = []
 	for p in paths:
 		var a := _load(str(p)) as ActionData
-		if a:
+		if a and a not in out:
 			out.append(a)
 	return out
 
 
 ## The game data resource at `path`, or null if it's not one.
 static func _load(path: String) -> Resource:
+	path = SkillSwaps.of(path)
 	if not path.begins_with(DATA_PREFIX) or not path.ends_with(".tres") or ".." in path:
 		return null
 	return load(path) if ResourceLoader.exists(path) else null

@@ -30,4 +30,4 @@ move_start = 10
 move_frames = 36
 invulnerable_from = 0
 invulnerable_frames = 10
-requires_strength = 24
+requires_strength = 3

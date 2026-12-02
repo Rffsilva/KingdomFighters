@@ -13,9 +13,9 @@
 [ext_resource type="Resource" path="res://data/specials/holy_spark.tres" id="sk_special_1"]
 [ext_resource type="Resource" path="res://data/specials/consecrate.tres" id="sk_special_2"]
 [ext_resource type="Resource" path="res://data/specials/shove_of_faith.tres" id="sk_special_3"]
-[ext_resource type="Resource" path="res://data/supers/iron_body.tres" id="sk_super_0"]
-[ext_resource type="Resource" path="res://data/supers/pressure_points.tres" id="sk_super_1"]
-[ext_resource type="Resource" path="res://data/supers/meteor_drop_kick.tres" id="sk_super_2"]
+[ext_resource type="Resource" path="res://data/supers/hammer_of_dawn.tres" id="sk_super_0"]
+[ext_resource type="Resource" path="res://data/supers/angelic_descent.tres" id="sk_super_1"]
+[ext_resource type="Resource" path="res://data/supers/judgment_day.tres" id="sk_super_2"]
 
 [resource]
 script = ExtResource("1_script")

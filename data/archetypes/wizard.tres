@@ -13,9 +13,9 @@
 [ext_resource type="Resource" path="res://data/specials/arcane_bolt.tres" id="sk_special_1"]
 [ext_resource type="Resource" path="res://data/specials/spirit_owl.tres" id="sk_special_2"]
 [ext_resource type="Resource" path="res://data/specials/frost_circle.tres" id="sk_special_3"]
-[ext_resource type="Resource" path="res://data/supers/hundred_hand_slap.tres" id="sk_super_0"]
-[ext_resource type="Resource" path="res://data/supers/lions_roar.tres" id="sk_super_1"]
-[ext_resource type="Resource" path="res://data/supers/spinning_bird_kick.tres" id="sk_super_2"]
+[ext_resource type="Resource" path="res://data/supers/fire_carpet.tres" id="sk_super_0"]
+[ext_resource type="Resource" path="res://data/supers/owl_parliament.tres" id="sk_super_1"]
+[ext_resource type="Resource" path="res://data/supers/blizzard.tres" id="sk_super_2"]
 
 [resource]
 script = ExtResource("1_script")

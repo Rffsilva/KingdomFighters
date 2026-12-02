@@ -9,18 +9,18 @@
 [ext_resource type="Resource" path="res://data/armor/thornwarden/thornwarden_pants.tres" id="r7"]
 [ext_resource type="Resource" path="res://data/specials/feral_pounce.tres" id="r8"]
 [ext_resource type="Resource" path="res://data/specials/boulder_toss.tres" id="r9"]
-[ext_resource type="Resource" path="res://data/supers/bear_form.tres" id="r10"]
-[ext_resource type="Resource" path="res://data/supers/primal_hunt.tres" id="r11"]
-[ext_resource type="Resource" path="res://data/specials/thorn_lash.tres" id="r12"]
-[ext_resource type="Resource" path="res://data/specials/stomp.tres" id="r13"]
-[ext_resource type="Resource" path="res://data/specials/entangling_roots.tres" id="r14"]
-[ext_resource type="Resource" path="res://data/specials/ground_slam.tres" id="r15"]
-[ext_resource type="Resource" path="res://data/specials/blightspore.tres" id="r16"]
-[ext_resource type="Resource" path="res://data/specials/briar_ward.tres" id="r17"]
-[ext_resource type="Resource" path="res://data/specials/barkskin.tres" id="r18"]
-[ext_resource type="Resource" path="res://data/specials/earthquake.tres" id="r19"]
-[ext_resource type="Resource" path="res://data/supers/heartwood_impaler.tres" id="r20"]
-[ext_resource type="Resource" path="res://data/supers/earthsplitter.tres" id="r21"]
+[ext_resource type="Resource" path="res://data/supers/primal_hunt.tres" id="r10"]
+[ext_resource type="Resource" path="res://data/specials/thorn_lash.tres" id="r11"]
+[ext_resource type="Resource" path="res://data/specials/stomp.tres" id="r12"]
+[ext_resource type="Resource" path="res://data/specials/entangling_roots.tres" id="r13"]
+[ext_resource type="Resource" path="res://data/specials/ground_slam.tres" id="r14"]
+[ext_resource type="Resource" path="res://data/specials/blightspore.tres" id="r15"]
+[ext_resource type="Resource" path="res://data/specials/briar_ward.tres" id="r16"]
+[ext_resource type="Resource" path="res://data/specials/barkskin.tres" id="r17"]
+[ext_resource type="Resource" path="res://data/specials/earthquake.tres" id="r18"]
+[ext_resource type="Resource" path="res://data/supers/heartwood_impaler.tres" id="r19"]
+[ext_resource type="Resource" path="res://data/supers/earthsplitter.tres" id="r20"]
+[ext_resource type="Resource" path="res://data/supers/bear_form.tres" id="r21"]
 [ext_resource type="Resource" path="res://data/supers/spirit_stampede.tres" id="r22"]
 [ext_resource type="Resource" path="res://data/supers/strangling_briars.tres" id="r23"]
 [ext_resource type="Resource" path="res://data/supers/avalanche.tres" id="r24"]
@@ -46,7 +46,7 @@ gloves = ExtResource("r5")
 chest = ExtResource("r6")
 pants = ExtResource("r7")
 specials = Array[ExtResource("2_action")]([ExtResource("r8"), ExtResource("r9")])
-supers = Array[ExtResource("2_action")]([ExtResource("r11")])
-learned_specials = Array[ExtResource("2_action")]([ExtResource("r12"), ExtResource("r13"), ExtResource("r14"), ExtResource("r8"), ExtResource("r15"), ExtResource("r16"), ExtResource("r9"), ExtResource("r17"), ExtResource("r18"), ExtResource("r19")])
-learned_supers = Array[ExtResource("2_action")]([ExtResource("r20"), ExtResource("r21"), ExtResource("r10"), ExtResource("r22"), ExtResource("r23"), ExtResource("r24"), ExtResource("r25"), ExtResource("r11"), ExtResource("r26")])
+supers = Array[ExtResource("2_action")]([ExtResource("r10")])
+learned_specials = Array[ExtResource("2_action")]([ExtResource("r11"), ExtResource("r12"), ExtResource("r13"), ExtResource("r8"), ExtResource("r14"), ExtResource("r15"), ExtResource("r9"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18")])
+learned_supers = Array[ExtResource("2_action")]([ExtResource("r19"), ExtResource("r20"), ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("r24"), ExtResource("r25"), ExtResource("r10"), ExtResource("r26")])
 dodge = ExtResource("r27")

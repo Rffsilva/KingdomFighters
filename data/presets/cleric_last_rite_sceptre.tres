@@ -7,22 +7,22 @@
 [ext_resource type="Resource" path="res://data/armor/hierophant/hierophant_gloves.tres" id="r5"]
 [ext_resource type="Resource" path="res://data/armor/hierophant/hierophant_chest.tres" id="r6"]
 [ext_resource type="Resource" path="res://data/armor/hierophant/hierophant_pants.tres" id="r7"]
-[ext_resource type="Resource" path="res://data/specials/sanctified_ground.tres" id="r8"]
-[ext_resource type="Resource" path="res://data/specials/halo_of_light.tres" id="r9"]
-[ext_resource type="Resource" path="res://data/supers/hammer_of_dawn.tres" id="r10"]
+[ext_resource type="Resource" path="res://data/specials/chains_of_penance.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/specials/lumen_shard.tres" id="r9"]
+[ext_resource type="Resource" path="res://data/specials/radiant_lance.tres" id="r10"]
 [ext_resource type="Resource" path="res://data/supers/divine_resurrection.tres" id="r11"]
-[ext_resource type="Resource" path="res://data/specials/judgment_bell.tres" id="r12"]
-[ext_resource type="Resource" path="res://data/specials/chains_of_penance.tres" id="r13"]
-[ext_resource type="Resource" path="res://data/specials/lumen_shard.tres" id="r14"]
-[ext_resource type="Resource" path="res://data/specials/radiant_lance.tres" id="r15"]
-[ext_resource type="Resource" path="res://data/specials/sacred_heart.tres" id="r16"]
-[ext_resource type="Resource" path="res://data/specials/pillar_of_dawn.tres" id="r17"]
-[ext_resource type="Resource" path="res://data/specials/seraph_guard.tres" id="r18"]
-[ext_resource type="Resource" path="res://data/specials/holy_pillar.tres" id="r19"]
+[ext_resource type="Resource" path="res://data/specials/sacred_heart.tres" id="r12"]
+[ext_resource type="Resource" path="res://data/specials/pillar_of_dawn.tres" id="r13"]
+[ext_resource type="Resource" path="res://data/specials/holy_spark.tres" id="r14"]
+[ext_resource type="Resource" path="res://data/specials/holy_pillar.tres" id="r15"]
+[ext_resource type="Resource" path="res://data/specials/shove_of_faith.tres" id="r16"]
+[ext_resource type="Resource" path="res://data/specials/consecrate.tres" id="r17"]
+[ext_resource type="Resource" path="res://data/specials/consecrated_ground.tres" id="r18"]
+[ext_resource type="Resource" path="res://data/supers/hammer_of_dawn.tres" id="r19"]
 [ext_resource type="Resource" path="res://data/supers/flagellants_fury.tres" id="r20"]
-[ext_resource type="Resource" path="res://data/supers/heavens_gate.tres" id="r21"]
-[ext_resource type="Resource" path="res://data/supers/rain_of_light.tres" id="r22"]
-[ext_resource type="Resource" path="res://data/supers/hallowed_circle.tres" id="r23"]
+[ext_resource type="Resource" path="res://data/supers/judgment_day.tres" id="r21"]
+[ext_resource type="Resource" path="res://data/supers/ray_of_absolution.tres" id="r22"]
+[ext_resource type="Resource" path="res://data/supers/sanctuary_of_light.tres" id="r23"]
 [ext_resource type="Resource" path="res://data/supers/seraphs_descent.tres" id="r24"]
 [ext_resource type="Resource" path="res://data/supers/heavens_verdict.tres" id="r25"]
 [ext_resource type="Resource" path="res://data/supers/sanctuary.tres" id="r26"]
@@ -44,8 +44,8 @@ helm = ExtResource("r4")
 gloves = ExtResource("r5")
 chest = ExtResource("r6")
 pants = ExtResource("r7")
-specials = Array[ExtResource("2_action")]([ExtResource("r8"), ExtResource("r9")])
+specials = Array[ExtResource("2_action")]([ExtResource("r8"), ExtResource("r9"), ExtResource("r10")])
 supers = Array[ExtResource("2_action")]([ExtResource("r11")])
-learned_specials = Array[ExtResource("2_action")]([ExtResource("r8"), ExtResource("r9"), ExtResource("r12"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18"), ExtResource("r19")])
-learned_supers = Array[ExtResource("2_action")]([ExtResource("r10"), ExtResource("r20"), ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("r24"), ExtResource("r11"), ExtResource("r25"), ExtResource("r26")])
+learned_specials = Array[ExtResource("2_action")]([ExtResource("r8"), ExtResource("r9"), ExtResource("r10"), ExtResource("r12"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18")])
+learned_supers = Array[ExtResource("2_action")]([ExtResource("r19"), ExtResource("r20"), ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("r24"), ExtResource("r11"), ExtResource("r25"), ExtResource("r26")])
 dodge = ExtResource("r27")

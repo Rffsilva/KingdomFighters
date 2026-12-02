@@ -6,13 +6,13 @@
 [ext_resource type="Resource" path="res://data/specials/bear_form_charge.tres" id="s1"]
 [ext_resource type="Resource" path="res://data/specials/grizzly_familiar.tres" id="s2"]
 [ext_resource type="Resource" path="res://data/specials/primal_roar.tres" id="s3"]
-[ext_resource type="Resource" path="res://data/specials/worldtree_spear.tres" id="s4"]
-[ext_resource type="Resource" path="res://data/specials/pack_leader.tres" id="s5"]
+[ext_resource type="Resource" path="res://data/specials/mauling_frenzy.tres" id="s4"]
+[ext_resource type="Resource" path="res://data/specials/primal_avatar.tres" id="s5"]
 [ext_resource type="Resource" path="res://data/supers/call_of_the_pack.tres" id="s6"]
 [ext_resource type="Resource" path="res://data/supers/stampede.tres" id="s7"]
-[ext_resource type="Resource" path="res://data/supers/gaias_wrath.tres" id="s8"]
+[ext_resource type="Resource" path="res://data/supers/world_tree.tres" id="s8"]
 [ext_resource type="Resource" path="res://data/supers/feral_rampage.tres" id="s9"]
-[ext_resource type="Resource" path="res://data/supers/spirit_menagerie.tres" id="s10"]
+[ext_resource type="Resource" path="res://data/supers/hurricane.tres" id="s10"]
 
 [resource]
 script = ExtResource("1_script")

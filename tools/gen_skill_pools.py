@@ -159,6 +159,8 @@ def write_buff(rel, b):
                        ("speed", "action_speed_percent"), ("bonus", "hit_bonus_damage")]:
         if key in b:
             w.fields.append((field, b[key]))
+    if b.get("max_health"):
+        w.fields.append(("max_health_percent", b["max_health"]))
     for key, field in [("refill_dodge", "refill_dodge_percent")]:
         if b.get(key):
             # True refills the whole bar; a number is a BuffTiers refill step.
@@ -187,6 +189,13 @@ def write_projectile(rel, p):
     # A healing zone (the Cleric's unique): it heals its owner's side inside it.
     if p.get("heal"):
         w.fields += [("heal_pulse", p["heal"]), ("heal_interval", p.get("heal_every", 60))]
+    # Signatures (trinity step 6a): Consecration's hyperarmor, the Scholar's ally familiar, the Assassin's Shades.
+    if p.get("hyper"):
+        w.fields.append(("hyperarmor_percent", p["hyper"]))
+    if p.get("follows_ally"):
+        w.fields += [("follows_ally", "true"), ("follow_range", p.get("follow_range", 500))]
+    if p.get("shade"):
+        w.fields.append(("shade", "true"))
     write(rel, w.text())
 
 
@@ -282,6 +291,13 @@ def stage(arche, cat, s, sid, folder, first, looks, motions):
     # The uniques (docs/design/class-identity.md): Hyperarmor (Strength), Mark (Dexterity).
     if s.get("hyper"):
         f.append(("hyperarmor_percent", s["hyper"]))
+    # Signatures (trinity step 6a, docs/design/roles-and-stats.md "Hybrid signatures").
+    for key, field in [("taunt", "taunt_ticks"), ("mark_heal", "mark_heal_percent"), ("execute", "execute_percent")]:
+        if s.get(key):
+            f.append((field, s[key]))
+    for key in ("pass_heal", "blink_to_shade"):
+        if s.get(key):
+            f.append((key, "true"))
     if s.get("mark"):
         f += [("mark_percent", s["mark"][0]), ("mark_frames", s["mark"][1])]
     # A carpet: a planted tile laid every `every` active frames where the user stands.

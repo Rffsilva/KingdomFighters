@@ -65,88 +65,6 @@
 		},
 		{
 			"archetype": "barbarian",
-			"bars": 2,
-			"description": "Stops time with a war cry and lands one fist of a god: everything in front is crushed and thrown off the screen.",
-			"drawn": "area (quake)",
-			"element": "blunt",
-			"follow_ups": [],
-			"group": "might",
-			"id": "godhand_strike",
-			"kind": "super",
-			"name": "Godhand Strike",
-			"path": "res://data/supers/godhand_strike.tres",
-			"pools": [
-				"barbarian"
-			],
-			"rung": 5,
-			"sources": [
-				"pool:barbarian",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "might_godhand"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 2,
-			"description": "Grabs the enemy and does it all: a knee, a body slam and a giant swing that hurls them into the crowd.",
-			"drawn": "strike shape (slam)",
-			"element": "blunt",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Hits everything around you.",
-					"drawn": "area (quake)",
-					"element": "blunt",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "hundred_ton_hold_slam",
-					"kind": "super",
-					"name": "Hundred-Ton Slam",
-					"path": "res://data/supers/hundred_ton_hold_slam.tres",
-					"pools": [],
-					"rung": 5,
-					"sources": [],
-					"stage": "might_grapple"
-				},
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Hits everything around you and leaves the target Staggered.",
-					"drawn": "area (spin)",
-					"element": "blunt",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "hundred_ton_hold_slam_throw",
-					"kind": "super",
-					"name": "Hundred-Ton Throw",
-					"path": "res://data/supers/hundred_ton_hold_slam_throw.tres",
-					"pools": [],
-					"rung": 5,
-					"sources": [],
-					"stage": "might_grapple"
-				}
-			],
-			"group": "might",
-			"id": "hundred_ton_hold",
-			"kind": "super",
-			"name": "Hundred-Ton Hold",
-			"path": "res://data/supers/hundred_ton_hold.tres",
-			"pools": [
-				"barbarian"
-			],
-			"rung": 5,
-			"sources": [
-				"pool:barbarian",
-				"quest",
-				"catalog"
-			],
-			"stage": "might_grapple"
-		},
-		{
-			"archetype": "barbarian",
 			"bars": 3,
 			"description": "You grow into a frost giant's fury: your Combo swings a greatmaul's chain and your Unique is Worldbreaker Swing.",
 			"drawn": "area (shockwave)",
@@ -165,48 +83,6 @@
 				"catalog"
 			],
 			"stage": "might_mantle"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 2,
-			"description": "An unstoppable march: crushing everything in your path and leaving it burning behind.",
-			"drawn": "strike shape (rush)",
-			"element": "fire",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Hits everything around you and leaves the target Staggered.",
-					"drawn": "area (quake)",
-					"element": "fire",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "march_of_the_righteous_end",
-					"kind": "super",
-					"name": "March of the Righteous End",
-					"path": "res://data/supers/march_of_the_righteous_end.tres",
-					"pools": [],
-					"rung": 5,
-					"sources": [],
-					"stage": "might_march"
-				}
-			],
-			"group": "might",
-			"id": "march_of_the_righteous",
-			"kind": "super",
-			"name": "March of the Righteous",
-			"path": "res://data/supers/march_of_the_righteous.tres",
-			"pools": [
-				"crusader"
-			],
-			"rung": 5,
-			"sources": [
-				"pool:crusader",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "might_march"
 		},
 		{
 			"archetype": "barbarian",
@@ -292,47 +168,6 @@
 		},
 		{
 			"archetype": "barbarian",
-			"bars": 2,
-			"description": "Charges across the whole arena, leaving a canyon of shattered rock, then erupts in a quake.",
-			"drawn": "strike shape (rush)",
-			"element": "blunt",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Hits everything around you and leaves the target Staggered.",
-					"drawn": "area (quake)",
-					"element": "blunt",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "wrath_of_the_mountain_eruption",
-					"kind": "super",
-					"name": "Wrath of the Mountain Eruption",
-					"path": "res://data/supers/wrath_of_the_mountain_eruption.tres",
-					"pools": [],
-					"rung": 5,
-					"sources": [],
-					"stage": "might_march"
-				}
-			],
-			"group": "might",
-			"id": "wrath_of_the_mountain",
-			"kind": "super",
-			"name": "Wrath of the Mountain",
-			"path": "res://data/supers/wrath_of_the_mountain.tres",
-			"pools": [
-				"barbarian"
-			],
-			"rung": 5,
-			"sources": [
-				"pool:barbarian",
-				"quest",
-				"catalog"
-			],
-			"stage": "might_march"
-		},
-		{
-			"archetype": "barbarian",
 			"bars": 1,
 			"description": "Slams the halberd into the sand: a quake throws everyone around you away.",
 			"drawn": "area (quake)",
@@ -349,6 +184,7 @@
 			"rung": 4,
 			"sources": [
 				"pool:gladiator",
+				"starter:gladiator",
 				"quest",
 				"catalog",
 				"preset"
@@ -378,48 +214,6 @@
 		{
 			"archetype": "barbarian",
 			"bars": 1,
-			"description": "A dash with the spear lowered that skewers everything, then a quake at the end.",
-			"drawn": "strike shape (rush)",
-			"element": "pierce",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Hits everything around you and leaves the target Staggered.",
-					"drawn": "area (quake)",
-					"element": "pierce",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "avalanche_spear_quake",
-					"kind": "super",
-					"name": "Avalanche Spear Quake",
-					"path": "res://data/supers/avalanche_spear_quake.tres",
-					"pools": [],
-					"rung": 4,
-					"sources": [],
-					"stage": "might_lance"
-				}
-			],
-			"group": "might",
-			"id": "avalanche_spear",
-			"kind": "super",
-			"name": "Avalanche Spear",
-			"path": "res://data/supers/avalanche_spear.tres",
-			"pools": [
-				"druid"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:druid",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "might_lance"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 1,
 			"description": "Charges a long way forward, hitting many times and causing bleeding; landing it briefly boosts your poise and speed.",
 			"drawn": "strike shape (rush)",
 			"element": "blunt",
@@ -436,30 +230,6 @@
 				"preset"
 			],
 			"stage": "might_charge"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 1,
-			"description": "A frenzy of spinning slashes that drags enemies in and leaves them bleeding.",
-			"drawn": "area (vortex)",
-			"element": "slash",
-			"follow_ups": [],
-			"group": "might",
-			"id": "bloodstorm",
-			"kind": "super",
-			"name": "Bloodstorm",
-			"path": "res://data/supers/bloodstorm.tres",
-			"pools": [
-				"barbarian"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:barbarian",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "might_maelstrom"
 		},
 		{
 			"archetype": "barbarian",
@@ -519,52 +289,6 @@
 		{
 			"archetype": "barbarian",
 			"bars": 1,
-			"description": "Pounds the floor again and again as you walk forward, each stomp a quake around you.",
-			"drawn": "area (quake)",
-			"element": "blunt",
-			"follow_ups": [],
-			"group": "might",
-			"id": "earthquake_rampage",
-			"kind": "super",
-			"name": "Earthquake Rampage",
-			"path": "res://data/supers/earthquake_rampage.tres",
-			"pools": [
-				"barbarian"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:barbarian",
-				"quest",
-				"catalog"
-			],
-			"stage": "might_march"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 1,
-			"description": "Smashes the floor: three stone spikes race out ahead and launch whatever they hit.",
-			"drawn": "projectile (fissure)",
-			"element": "nature",
-			"follow_ups": [],
-			"group": "might",
-			"id": "earthshaper",
-			"kind": "super",
-			"name": "Earthshaper",
-			"path": "res://data/supers/earthshaper.tres",
-			"pools": [
-				"druid"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:druid",
-				"quest",
-				"catalog"
-			],
-			"stage": "might_fissure"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 1,
 			"description": "Smashes the ground to send a multi-hit quake wave forward that makes the target bleed; landing it boosts your poise and speed briefly.",
 			"drawn": "projectile (fissure)",
 			"element": "blunt",
@@ -585,111 +309,6 @@
 		{
 			"archetype": "barbarian",
 			"bars": 1,
-			"description": "Grabs the enemy, carries them up into the sky and drives them into the floor with a blast that hits all around.",
-			"drawn": "strike shape (slam)",
-			"element": "blunt",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Hits everything around you and leaves the target Staggered.",
-					"drawn": "area (quake)",
-					"element": "blunt",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "final_atomic_drop_drop",
-					"kind": "super",
-					"name": "Final Atomic Drop Impact",
-					"path": "res://data/supers/final_atomic_drop_drop.tres",
-					"pools": [],
-					"rung": 4,
-					"sources": [],
-					"stage": "might_grapple"
-				}
-			],
-			"group": "might",
-			"id": "final_atomic_drop",
-			"kind": "super",
-			"name": "Final Atomic Drop",
-			"path": "res://data/supers/final_atomic_drop.tres",
-			"pools": [
-				"barbarian"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:barbarian",
-				"quest",
-				"catalog"
-			],
-			"stage": "might_grapple"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 1,
-			"description": "Grabs the enemy by the legs and spins, hammering everyone near with them, then lets go across the arena.",
-			"drawn": "strike shape (slam)",
-			"element": "blunt",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Hits everything around you.",
-					"drawn": "area (spin)",
-					"element": "blunt",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "titan_swing_spin",
-					"kind": "super",
-					"name": "Giant Swing Spin",
-					"path": "res://data/supers/titan_swing_spin.tres",
-					"pools": [],
-					"rung": 4,
-					"sources": [],
-					"stage": "might_grapple"
-				}
-			],
-			"group": "might",
-			"id": "titan_swing",
-			"kind": "super",
-			"name": "Giant Swing",
-			"path": "res://data/supers/titan_swing.tres",
-			"pools": [
-				"barbarian"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:barbarian",
-				"quest",
-				"catalog"
-			],
-			"stage": "might_grapple"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 1,
-			"description": "Charges across the arena, carrying the first enemy and slamming them into the wall.",
-			"drawn": "melee shape (crash)",
-			"element": "blunt",
-			"follow_ups": [],
-			"group": "might",
-			"id": "glory_charge",
-			"kind": "super",
-			"name": "Glory Charge",
-			"path": "res://data/supers/glory_charge.tres",
-			"pools": [
-				"gladiator"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:gladiator",
-				"quest",
-				"catalog"
-			],
-			"stage": "might_charge"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 1,
 			"description": "Lifts the weapon high and brings it down in one execution stroke that cleaves a deep, bleeding wound.",
 			"drawn": "melee shape (crash)",
 			"element": "slash",
@@ -706,50 +325,10 @@
 			"sources": [
 				"pool:barbarian",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "might_execution"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 1,
-			"description": "Leaps and slams down in a wave of fire that rolls out ahead and burns everything.",
-			"drawn": "area (quake)",
-			"element": "fire",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Fires a shot down the line and leaves the target Burning.",
-					"drawn": "projectile (fireball)",
-					"element": "fire",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "hellfire_slam_wave",
-					"kind": "super",
-					"name": "Hellfire Wave",
-					"path": "res://data/supers/hellfire_slam_wave.tres",
-					"pools": [],
-					"rung": 4,
-					"sources": [],
-					"stage": "might_meteor"
-				}
-			],
-			"group": "might",
-			"id": "hellfire_slam",
-			"kind": "super",
-			"name": "Hellfire Slam",
-			"path": "res://data/supers/hellfire_slam.tres",
-			"pools": [
-				"crusader"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:crusader",
-				"quest",
-				"catalog"
-			],
-			"stage": "might_meteor"
 		},
 		{
 			"archetype": "barbarian",
@@ -769,93 +348,12 @@
 			"rung": 4,
 			"sources": [
 				"pool:crusader",
+				"starter:crusader",
 				"quest",
 				"catalog",
 				"preset"
 			],
 			"stage": "might_march"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 1,
-			"description": "Swings the flail around and around, then hurls it down like a meteor.",
-			"drawn": "area (spin)",
-			"element": "fire",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Hits everything around you and leaves the target Burning.",
-					"drawn": "area (quake)",
-					"element": "fire",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "meteor_flail_meteor",
-					"kind": "super",
-					"name": "Meteor Flail Impact",
-					"path": "res://data/supers/meteor_flail_meteor.tres",
-					"pools": [],
-					"rung": 4,
-					"sources": [],
-					"stage": "might_meteor"
-				}
-			],
-			"group": "might",
-			"id": "meteor_flail",
-			"kind": "super",
-			"name": "Meteor Flail",
-			"path": "res://data/supers/meteor_flail.tres",
-			"pools": [
-				"crusader"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:crusader",
-				"quest",
-				"catalog"
-			],
-			"stage": "might_meteor"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 1,
-			"description": "Leaps across the arena and lands in a crater, then a second quake throws everyone in it far away.",
-			"drawn": "area (quake)",
-			"element": "blunt",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Hits everything around you and leaves the target Staggered.",
-					"drawn": "area (shockwave)",
-					"element": "blunt",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "mountain_sunderer_aftershock",
-					"kind": "super",
-					"name": "Mountain Breaker Aftershock",
-					"path": "res://data/supers/mountain_sunderer_aftershock.tres",
-					"pools": [],
-					"rung": 4,
-					"sources": [],
-					"stage": "might_crater"
-				}
-			],
-			"group": "might",
-			"id": "mountain_sunderer",
-			"kind": "super",
-			"name": "Mountain Breaker",
-			"path": "res://data/supers/mountain_sunderer.tres",
-			"pools": [
-				"barbarian"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:barbarian",
-				"quest",
-				"catalog"
-			],
-			"stage": "might_crater"
 		},
 		{
 			"archetype": "barbarian",
@@ -895,9 +393,9 @@
 			"rung": 4,
 			"sources": [
 				"pool:barbarian",
+				"starter:barbarian",
 				"quest",
-				"catalog",
-				"preset"
+				"catalog"
 			],
 			"stage": "might_charge"
 		},
@@ -943,6 +441,7 @@
 			"rung": 4,
 			"sources": [
 				"pool:gladiator",
+				"starter:gladiator",
 				"quest",
 				"catalog",
 				"preset"
@@ -967,8 +466,10 @@
 			"rung": 4,
 			"sources": [
 				"pool:druid",
+				"starter:druid",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "might_charge"
 		},
@@ -990,6 +491,7 @@
 			"rung": 4,
 			"sources": [
 				"pool:barbarian",
+				"starter:barbarian",
 				"quest",
 				"catalog",
 				"preset"
@@ -1056,6 +558,7 @@
 			"rung": 4,
 			"sources": [
 				"pool:barbarian",
+				"starter:barbarian",
 				"quest",
 				"catalog"
 			],
@@ -1081,7 +584,8 @@
 				"pool:gladiator",
 				"starter:gladiator",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "might_sp_charge"
 		},
@@ -1104,7 +608,8 @@
 			"sources": [
 				"pool:barbarian",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "might_sp_charge"
 		},
@@ -1151,97 +656,10 @@
 				"pool:druid",
 				"starter:druid",
 				"quest",
-				"catalog"
-			],
-			"stage": "might_sp_charge"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 0,
-			"description": "Two savage rending cuts, the second a rising tear that opens a deep wound (Bleeding).",
-			"drawn": "strike shape (arc)",
-			"element": "slash",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Strikes whatever is close in front of you and leaves the target Bleeding.",
-					"drawn": "strike shape (arc)",
-					"element": "slash",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "bloodfang_rend_tear",
-					"kind": "special",
-					"name": "Bloodfang Tear",
-					"path": "res://data/specials/bloodfang_rend_tear.tres",
-					"pools": [],
-					"rung": 1,
-					"sources": [],
-					"stage": "might_sp_slash"
-				}
-			],
-			"group": "might",
-			"id": "bloodfang_rend",
-			"kind": "special",
-			"name": "Bloodfang Rend",
-			"path": "res://data/specials/bloodfang_rend.tres",
-			"pools": [
-				"barbarian"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:barbarian",
-				"quest",
-				"catalog"
-			],
-			"stage": "might_sp_slash"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 0,
-			"description": "A walking whirlwind of axe blades, Hyperarmored, that drags foes in and leaves them bleeding.",
-			"drawn": "area (vortex)",
-			"element": "slash",
-			"follow_ups": [],
-			"group": "might",
-			"id": "bloodsand_maelstrom",
-			"kind": "special",
-			"name": "Bloodsand Maelstrom",
-			"path": "res://data/specials/bloodsand_maelstrom.tres",
-			"pools": [
-				"gladiator"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:gladiator",
-				"quest",
 				"catalog",
 				"preset"
 			],
-			"stage": "might_sp_spin"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 0,
-			"description": "Tears a boulder out of the ground and heaves it: slow, huge and crushing through three hits.",
-			"drawn": "projectile (boulder)",
-			"element": "blunt",
-			"follow_ups": [],
-			"group": "might",
-			"id": "boulder_hurl",
-			"kind": "special",
-			"name": "Boulder Hurl",
-			"path": "res://data/specials/boulder_hurl.tres",
-			"pools": [
-				"barbarian"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:barbarian",
-				"quest",
-				"catalog"
-			],
-			"stage": "might_sp_throw"
+			"stage": "might_sp_charge"
 		},
 		{
 			"archetype": "barbarian",
@@ -1360,29 +778,6 @@
 		{
 			"archetype": "barbarian",
 			"bars": 0,
-			"description": "Raises your weapon to the crowd and roars: harder hits and steadier footing for a while.",
-			"drawn": "cast only",
-			"element": "blunt",
-			"follow_ups": [],
-			"group": "might",
-			"id": "crowd_pleaser",
-			"kind": "special",
-			"name": "Crowd Pleaser",
-			"path": "res://data/specials/crowd_pleaser.tres",
-			"pools": [
-				"gladiator"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:gladiator",
-				"quest",
-				"catalog"
-			],
-			"stage": "might_sp_stance"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 0,
 			"description": "A long Hyperarmored charge that tramples through the line, leaving a trail of holy fire.",
 			"drawn": "strike shape (rush)",
 			"element": "fire",
@@ -1445,29 +840,6 @@
 				"catalog"
 			],
 			"stage": "might_sp_throw"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 0,
-			"description": "Jumps and brings the halberd down from above, Hyperarmored, in a crushing chop.",
-			"drawn": "melee shape (crash)",
-			"element": "slash",
-			"follow_ups": [],
-			"group": "might",
-			"id": "executioner_drop",
-			"kind": "special",
-			"name": "Executioner Drop",
-			"path": "res://data/specials/executioner_drop.tres",
-			"pools": [
-				"gladiator"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:gladiator",
-				"quest",
-				"catalog"
-			],
-			"stage": "might_sp_crater"
 		},
 		{
 			"archetype": "barbarian",
@@ -1562,53 +934,6 @@
 				"preset"
 			],
 			"stage": "might_sp_crater"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 0,
-			"description": "Leaps and slams the club down far ahead, Hyperarmored: roots erupt around the crater (Rooted).",
-			"drawn": "area (thorns)",
-			"element": "nature",
-			"follow_ups": [],
-			"group": "might",
-			"id": "heartwood_slam",
-			"kind": "special",
-			"name": "Heartwood Slam",
-			"path": "res://data/specials/heartwood_slam.tres",
-			"pools": [
-				"druid"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:druid",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "might_sp_crater"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 0,
-			"description": "Plants your feet and flexes: a long Hyperarmor stance that ends in a roar pushing everyone back.",
-			"drawn": "area (roar)",
-			"element": "blunt",
-			"follow_ups": [],
-			"group": "might",
-			"id": "iron_gut",
-			"kind": "special",
-			"name": "Iron Gut",
-			"path": "res://data/specials/iron_gut.tres",
-			"pools": [
-				"barbarian"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:barbarian",
-				"quest",
-				"catalog"
-			],
-			"stage": "might_sp_stomp"
 		},
 		{
 			"archetype": "barbarian",
@@ -1734,14 +1059,15 @@
 			"sources": [
 				"pool:druid",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "might_sp_crater"
 		},
 		{
 			"archetype": "barbarian",
 			"bars": 0,
-			"description": "A two-handed overhead crush, Hyperarmored, that staggers everything under it.",
+			"description": "Steps in with a two-handed overhead crush, Hyperarmored, that staggers everything under it.",
 			"drawn": "area (quake)",
 			"element": "blunt",
 			"follow_ups": [],
@@ -1812,49 +1138,7 @@
 		{
 			"archetype": "barbarian",
 			"bars": 0,
-			"description": "Seizes the enemy, leaps and spikes them head-first into the floor, a shockwave knocking everyone near away.",
-			"drawn": "strike shape (slam)",
-			"element": "blunt",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Hits everything around you and leaves the target Staggered.",
-					"drawn": "area (quake)",
-					"element": "blunt",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "piledriver_spike",
-					"kind": "special",
-					"name": "Piledriver Spike",
-					"path": "res://data/specials/piledriver_spike.tres",
-					"pools": [],
-					"rung": 1,
-					"sources": [],
-					"stage": "might_sp_grab"
-				}
-			],
-			"group": "might",
-			"id": "piledriver",
-			"kind": "special",
-			"name": "Piledriver",
-			"path": "res://data/specials/piledriver.tres",
-			"pools": [
-				"barbarian"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:barbarian",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "might_sp_grab"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 0,
-			"description": "Roars like a beast, Hyperarmored: everyone near is thrown back and Staggered.",
+			"description": "Roars like a beast, Hyperarmored: everyone near is thrown back and Staggered. Taunts what it hits.",
 			"drawn": "area (roar)",
 			"element": "blunt",
 			"follow_ups": [],
@@ -1897,48 +1181,6 @@
 				"preset"
 			],
 			"stage": "might_sp_spin"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 0,
-			"description": "Two crushing blows, the second Hyperarmored, that knock the enemy across the floor.",
-			"drawn": "strike shape (slam)",
-			"element": "blunt",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Strikes whatever is close in front of you and leaves the target Staggered.",
-					"drawn": "melee shape (crash)",
-					"element": "blunt",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "shatter_the_wicked_second",
-					"kind": "special",
-					"name": "Shatter the Wicked Second",
-					"path": "res://data/specials/shatter_the_wicked_second.tres",
-					"pools": [],
-					"rung": 1,
-					"sources": [],
-					"stage": "might_sp_crater"
-				}
-			],
-			"group": "might",
-			"id": "shatter_the_wicked",
-			"kind": "special",
-			"name": "Shatter the Wicked",
-			"path": "res://data/specials/shatter_the_wicked.tres",
-			"pools": [
-				"crusader"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:crusader",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "might_sp_crater"
 		},
 		{
 			"archetype": "barbarian",
@@ -2052,89 +1294,6 @@
 		{
 			"archetype": "barbarian",
 			"bars": 0,
-			"description": "Grabs the enemy, arches back and slams them behind you so hard the floor ripples outward.",
-			"drawn": "strike shape (slam)",
-			"element": "blunt",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Hits everything around you and leaves the target Staggered.",
-					"drawn": "area (shockwave)",
-					"element": "blunt",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "suplex_quake_slam",
-					"kind": "special",
-					"name": "Suplex Quake Slam",
-					"path": "res://data/specials/suplex_quake_slam.tres",
-					"pools": [],
-					"rung": 1,
-					"sources": [],
-					"stage": "might_sp_grab"
-				}
-			],
-			"group": "might",
-			"id": "suplex_quake",
-			"kind": "special",
-			"name": "Suplex Quake",
-			"path": "res://data/specials/suplex_quake.tres",
-			"pools": [
-				"barbarian"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:barbarian",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "might_sp_grab"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 0,
-			"description": "Grabs the enemy by the throat, lifts them high and smashes them into the floor three times.",
-			"drawn": "strike shape (slam)",
-			"element": "blunt",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Hits everything around you and leaves the target Staggered.",
-					"drawn": "area (quake)",
-					"element": "blunt",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "throat_crusher_smash",
-					"kind": "special",
-					"name": "Throat Crusher Smash",
-					"path": "res://data/specials/throat_crusher_smash.tres",
-					"pools": [],
-					"rung": 1,
-					"sources": [],
-					"stage": "might_sp_grab"
-				}
-			],
-			"group": "might",
-			"id": "throat_crusher",
-			"kind": "special",
-			"name": "Throat Crusher",
-			"path": "res://data/specials/throat_crusher.tres",
-			"pools": [
-				"barbarian"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:barbarian",
-				"quest",
-				"catalog"
-			],
-			"stage": "might_sp_grab"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 0,
 			"description": "Leaps sky-high and crashes down far ahead, Hyperarmored all the way, a crater that staggers everything under it.",
 			"drawn": "area (shockwave)",
 			"element": "blunt",
@@ -2202,7 +1361,7 @@
 		{
 			"archetype": "barbarian",
 			"bars": 0,
-			"description": "Stamps the ground so hard everyone around you is thrown off their feet (Staggered).",
+			"description": "Stamps the ground so hard everyone around you is thrown off their feet (Staggered). Taunts what it hits.",
 			"drawn": "area (quake)",
 			"element": "blunt",
 			"follow_ups": [],
@@ -2245,75 +1404,6 @@
 				"catalog"
 			],
 			"stage": "might_sp_spin"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 0,
-			"description": "A full-body, Hyperarmored swing that sweeps everything in front of you away like a wrecking ball.",
-			"drawn": "area (sweep)",
-			"element": "blunt",
-			"follow_ups": [],
-			"group": "might",
-			"id": "worldbreaker_swing",
-			"kind": "special",
-			"name": "Worldbreaker Swing",
-			"path": "res://data/specials/worldbreaker_swing.tres",
-			"pools": [
-				"barbarian"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:barbarian",
-				"quest",
-				"catalog"
-			],
-			"stage": "might_sp_slash"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 0,
-			"description": "Whips the morning star in one huge Hyperarmored arc that sweeps everything ahead away.",
-			"drawn": "area (sweep)",
-			"element": "blunt",
-			"follow_ups": [],
-			"group": "might",
-			"id": "worldsplitter_flail",
-			"kind": "special",
-			"name": "Worldsplitter Flail",
-			"path": "res://data/specials/worldsplitter_flail.tres",
-			"pools": [
-				"crusader"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:crusader",
-				"quest",
-				"catalog"
-			],
-			"stage": "might_sp_slash"
-		},
-		{
-			"archetype": "barbarian",
-			"bars": 0,
-			"description": "A spear thrust so hard it splits the air: a wave of force pierces everything in a line.",
-			"drawn": "projectile (spear)",
-			"element": "pierce",
-			"follow_ups": [],
-			"group": "might",
-			"id": "worldtree_spear",
-			"kind": "special",
-			"name": "Worldtree Spear",
-			"path": "res://data/specials/worldtree_spear.tres",
-			"pools": [
-				"druid"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:druid",
-				"quest",
-				"catalog"
-			],
-			"stage": "might_sp_throw"
 		},
 		{
 			"archetype": "gladiator",
@@ -2475,89 +1565,6 @@
 		{
 			"archetype": "gladiator",
 			"bars": 1,
-			"description": "The crowd roars: a triple spin, then one great Marking cleave.",
-			"drawn": "area (spin)",
-			"element": "slash",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Strikes whatever is close in front of you and leaves the target Bleeding.",
-					"drawn": "melee shape (crash)",
-					"element": "slash",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "colosseum_finale_cleave",
-					"kind": "super",
-					"name": "Colosseum Finale Cleave",
-					"path": "res://data/supers/colosseum_finale_cleave.tres",
-					"pools": [],
-					"rung": 4,
-					"sources": [],
-					"stage": "might_imperial"
-				}
-			],
-			"group": "might",
-			"id": "colosseum_finale",
-			"kind": "super",
-			"name": "Colosseum Finale",
-			"path": "res://data/supers/colosseum_finale.tres",
-			"pools": [
-				"gladiator"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:gladiator",
-				"quest",
-				"catalog"
-			],
-			"stage": "might_imperial"
-		},
-		{
-			"archetype": "gladiator",
-			"bars": 1,
-			"description": "A blur of axe cuts on one enemy, then a throw that Marks it as it flies.",
-			"drawn": "strike shape (arc)",
-			"element": "slash",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Fires a shot down the line.",
-					"drawn": "projectile (axe)",
-					"element": "slash",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "hundred_cuts_throw",
-					"kind": "super",
-					"name": "Hundred Cuts Throw",
-					"path": "res://data/supers/hundred_cuts_throw.tres",
-					"pools": [],
-					"rung": 4,
-					"sources": [],
-					"stage": "might_flurry"
-				}
-			],
-			"group": "might",
-			"id": "hundred_cuts",
-			"kind": "super",
-			"name": "Hundred Cuts",
-			"path": "res://data/supers/hundred_cuts.tres",
-			"pools": [
-				"gladiator"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:gladiator",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "might_flurry"
-		},
-		{
-			"archetype": "gladiator",
-			"bars": 1,
 			"description": "Impales the target from long range and drags them in, lifts them up, then hurls them far away bleeding.",
 			"drawn": "strike shape (lance)",
 			"element": "pierce",
@@ -2633,7 +1640,7 @@
 		{
 			"archetype": "gladiator",
 			"bars": 0,
-			"description": "A Hyperarmored lunge that Marks the enemy, then a spin that cuts everything near.",
+			"description": "Challenges the enemy: a Hyperarmored lunge that Marks it, so the whole party hits it harder, and makes it attack only you for six seconds, then a spin that cuts everything near.",
 			"drawn": "strike shape (rush)",
 			"element": "slash",
 			"follow_ups": [
@@ -2735,7 +1742,7 @@
 		{
 			"archetype": "gladiator",
 			"bars": 0,
-			"description": "A Hyperarmored dash through the whole crowd that Marks every enemy it cuts.",
+			"description": "A Hyperarmored dash through the whole crowd that Marks every enemy it cuts and hits one under a third of its Health half as hard again.",
 			"drawn": "strike shape (rush)",
 			"element": "slash",
 			"follow_ups": [],
@@ -2751,7 +1758,8 @@
 			"sources": [
 				"pool:gladiator",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "might_sp_charge"
 		},
@@ -2816,48 +1824,6 @@
 			"stage": "might_sp_grab"
 		},
 		{
-			"archetype": "gladiator",
-			"bars": 0,
-			"description": "The crowd decides: a Marked enemy is cut down by a rising cleave and a crushing chop.",
-			"drawn": "strike shape (arc)",
-			"element": "slash",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Strikes whatever is close in front of you and leaves the target Bleeding.",
-					"drawn": "strike shape (arc)",
-					"element": "slash",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "thumbs_down_chop",
-					"kind": "special",
-					"name": "Thumbs Down Chop",
-					"path": "res://data/specials/thumbs_down_chop.tres",
-					"pools": [],
-					"rung": 1,
-					"sources": [],
-					"stage": "might_sp_slash"
-				}
-			],
-			"group": "might",
-			"id": "thumbs_down",
-			"kind": "special",
-			"name": "Thumbs Down",
-			"path": "res://data/specials/thumbs_down.tres",
-			"pools": [
-				"gladiator"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:gladiator",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "might_sp_slash"
-		},
-		{
 			"archetype": "wizard",
 			"bars": 2,
 			"description": "Calls a dragon of pure arcane fire that hunts across the arena for twelve seconds, burning all it bites.",
@@ -2884,7 +1850,7 @@
 		{
 			"archetype": "wizard",
 			"bars": 2,
-			"description": "Erupts in an arcane blast around you that blows foes away and roots them, then grants Archmage: refilled Mana and faster casting for a long while.",
+			"description": "Erupts in an arcane blast around you that blows foes away and roots them, then grants Archmage: cheaper Skills and faster casting for a long while.",
 			"drawn": "area (sky_bolts)",
 			"element": "arcane",
 			"follow_ups": [],
@@ -2925,100 +1891,6 @@
 		{
 			"archetype": "wizard",
 			"bars": 2,
-			"description": "Unfolds a library without end: three starlight owls hunt every enemy for twelve seconds.",
-			"drawn": "projectile (orb)",
-			"element": "arcane",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "infinite_library",
-			"kind": "super",
-			"name": "Infinite Library",
-			"path": "res://data/supers/infinite_library.tres",
-			"pools": [
-				"scholar"
-			],
-			"rung": 5,
-			"sources": [
-				"pool:scholar",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "arcane_summon"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 2,
-			"description": "The night parade marches out: two great shadow beasts hunt every enemy for twelve seconds.",
-			"drawn": "projectile (orb)",
-			"element": "arcane",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "spirit_menagerie_night",
-			"kind": "super",
-			"name": "Night Parade",
-			"path": "res://data/supers/spirit_menagerie_night.tres",
-			"pools": [
-				"assassin"
-			],
-			"rung": 5,
-			"sources": [
-				"pool:assassin",
-				"quest",
-				"catalog"
-			],
-			"stage": "arcane_summon"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 2,
-			"description": "Floods the floor around you with fire for six seconds: everything that stands in it burns.",
-			"drawn": "projectile (flames)",
-			"element": "fire",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "sea_of_flames",
-			"kind": "super",
-			"name": "Sea of Flames",
-			"path": "res://data/supers/sea_of_flames.tres",
-			"pools": [
-				"wizard"
-			],
-			"rung": 5,
-			"sources": [
-				"pool:wizard",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "arcane_fire"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 2,
-			"description": "Seven stars spin out around you in a great wheel for eight seconds, shredding anything that comes near.",
-			"drawn": "projectile (orb)",
-			"element": "arcane",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "star_familiars",
-			"kind": "super",
-			"name": "Seven Stars",
-			"path": "res://data/supers/star_familiars.tres",
-			"pools": [
-				"wizard"
-			],
-			"rung": 5,
-			"sources": [
-				"pool:wizard",
-				"quest",
-				"catalog"
-			],
-			"stage": "arcane_orbit"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 2,
 			"description": "Opens a black hole around you that pulls enemies in and grinds them, then explodes to blast them away and root them. Invulnerable throughout.",
 			"drawn": "area (vortex)",
 			"element": "arcane",
@@ -3053,29 +1925,6 @@
 				"preset"
 			],
 			"stage": "arcane_vortex"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 2,
-			"description": "Opens the spirit grove: a bear and a wolf come out and fight for you for twelve seconds.",
-			"drawn": "projectile (orb)",
-			"element": "nature",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "spirit_menagerie",
-			"kind": "super",
-			"name": "Spirit Menagerie",
-			"path": "res://data/supers/spirit_menagerie.tres",
-			"pools": [
-				"druid"
-			],
-			"rung": 5,
-			"sources": [
-				"pool:druid",
-				"quest",
-				"catalog"
-			],
-			"stage": "arcane_summon"
 		},
 		{
 			"archetype": "wizard",
@@ -3175,29 +2024,6 @@
 		{
 			"archetype": "wizard",
 			"bars": 1,
-			"description": "Becomes the eye of a storm: a wide whirl of arcane blades spins around you, dragging foes in.",
-			"drawn": "area (vortex)",
-			"element": "arcane",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "arcane_tempest",
-			"kind": "super",
-			"name": "Arcane Tempest",
-			"path": "res://data/supers/arcane_tempest.tres",
-			"pools": [
-				"wizard"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:wizard",
-				"quest",
-				"catalog"
-			],
-			"stage": "arcane_vortex"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 1,
 			"description": "A blizzard engulfs the nearest enemy for five seconds, battering and Slowing everyone in a wide area.",
 			"drawn": "projectile (flames)",
 			"element": "ice",
@@ -3213,8 +2039,10 @@
 			"rung": 4,
 			"sources": [
 				"pool:wizard",
+				"starter:wizard",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "arcane_weather"
 		},
@@ -3236,6 +2064,7 @@
 			"rung": 4,
 			"sources": [
 				"pool:scholar",
+				"starter:scholar",
 				"quest",
 				"catalog"
 			],
@@ -3259,8 +2088,10 @@
 			"rung": 4,
 			"sources": [
 				"pool:druid",
+				"starter:druid",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "arcane_summon"
 		},
@@ -3282,6 +2113,7 @@
 			"rung": 4,
 			"sources": [
 				"pool:scholar",
+				"starter:scholar",
 				"quest",
 				"catalog",
 				"preset"
@@ -3306,82 +2138,12 @@
 			"rung": 4,
 			"sources": [
 				"pool:wizard",
+				"starter:wizard",
 				"quest",
 				"catalog",
 				"preset"
 			],
 			"stage": "arcane_fire"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 1,
-			"description": "A serpent of ice coils out of the floor and hunts the nearest enemy, freezing them in place with each bite.",
-			"drawn": "projectile (orb)",
-			"element": "ice",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "frost_wyrm",
-			"kind": "super",
-			"name": "Frost Wyrm",
-			"path": "res://data/supers/frost_wyrm.tres",
-			"pools": [
-				"wizard"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:wizard",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "arcane_summon"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 1,
-			"description": "Time seems to freeze: a field of black ice around you holds everyone in it (Rooted) and cuts them for four seconds.",
-			"drawn": "projectile (rune)",
-			"element": "ice",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "frozen_hour",
-			"kind": "super",
-			"name": "Frozen Hour",
-			"path": "res://data/supers/frozen_hour.tres",
-			"pools": [
-				"assassin"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:assassin",
-				"quest",
-				"catalog"
-			],
-			"stage": "arcane_clock"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 1,
-			"description": "A colossal meteor falls on the nearest enemy and burns the crater for two seconds after.",
-			"drawn": "projectile (meteor)",
-			"element": "fire",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "grand_meteor",
-			"kind": "super",
-			"name": "Grand Meteor",
-			"path": "res://data/supers/grand_meteor.tres",
-			"pools": [
-				"wizard"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:wizard",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "arcane_meteor"
 		},
 		{
 			"archetype": "wizard",
@@ -3401,33 +2163,12 @@
 			"rung": 4,
 			"sources": [
 				"pool:druid",
+				"starter:druid",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "arcane_weather"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 1,
-			"description": "Three shadow serpents uncoil from the floor and hunt for eight seconds, Poisoning everything they bite.",
-			"drawn": "projectile (orb)",
-			"element": "nature",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "hydra_venom",
-			"kind": "super",
-			"name": "Hydra Venom",
-			"path": "res://data/supers/hydra_venom.tres",
-			"pools": [
-				"assassin"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:assassin",
-				"quest",
-				"catalog"
-			],
-			"stage": "arcane_summon"
 		},
 		{
 			"archetype": "wizard",
@@ -3495,54 +2236,6 @@
 		{
 			"archetype": "wizard",
 			"bars": 1,
-			"description": "Under a pale moon a spirit wildcat and a wolf join the hunt, fast and merciless, for ten seconds.",
-			"drawn": "projectile (orb)",
-			"element": "nature",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "moon_and_claw",
-			"kind": "super",
-			"name": "Moon and Claw",
-			"path": "res://data/supers/moon_and_claw.tres",
-			"pools": [
-				"druid"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:druid",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "arcane_summon"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 1,
-			"description": "Darkness falls on the nearest enemy for five seconds: everyone inside is Slowed and cut by unseen blades.",
-			"drawn": "projectile (rune)",
-			"element": "arcane",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "moonless_night",
-			"kind": "super",
-			"name": "Moonless Night",
-			"path": "res://data/supers/moonless_night.tres",
-			"pools": [
-				"assassin"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:assassin",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "arcane_weather"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 1,
 			"description": "Summons two owls of starlight at once; they hunt on their own for a long while.",
 			"drawn": "projectile (orb)",
 			"element": "arcane",
@@ -3558,8 +2251,10 @@
 			"rung": 4,
 			"sources": [
 				"pool:wizard",
+				"starter:wizard",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "arcane_summon"
 		},
@@ -3601,150 +2296,12 @@
 			"rung": 4,
 			"sources": [
 				"pool:assassin",
+				"starter:assassin",
 				"quest",
 				"catalog",
 				"preset"
 			],
 			"stage": "arcane_summon"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 1,
-			"description": "Turns back the page of time: a vast field around you holds everyone fast (Rooted) for three seconds.",
-			"drawn": "projectile (rune)",
-			"element": "arcane",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "stop_the_clock",
-			"kind": "super",
-			"name": "Stop the Clock",
-			"path": "res://data/supers/stop_the_clock.tres",
-			"pools": [
-				"scholar"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:scholar",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "arcane_clock"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 1,
-			"description": "Eight balls of lightning orbit you in two rings for five seconds, pinning anything they touch (Rooted).",
-			"drawn": "projectile (spark)",
-			"element": "lightning",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "storm_halo",
-			"kind": "super",
-			"name": "Storm Halo",
-			"path": "res://data/supers/storm_halo.tres",
-			"pools": [
-				"wizard"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:wizard",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "arcane_orbit"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 1,
-			"description": "Opens a great circle and calls a phoenix and a storm crow together; both fight for you for ten seconds.",
-			"drawn": "projectile (orb)",
-			"element": "fire",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "summoning_circle",
-			"kind": "super",
-			"name": "Summoning Circle",
-			"path": "res://data/supers/summoning_circle.tres",
-			"pools": [
-				"wizard"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:wizard",
-				"quest",
-				"catalog"
-			],
-			"stage": "arcane_summon"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 1,
-			"description": "Eight thorned vines whip around you for five seconds, poisoning anything that comes near.",
-			"drawn": "projectile (vine)",
-			"element": "nature",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "tempest_of_thorns",
-			"kind": "super",
-			"name": "Tempest of Thorns",
-			"path": "res://data/supers/tempest_of_thorns.tres",
-			"pools": [
-				"druid"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:druid",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "arcane_orbit"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 1,
-			"description": "Bends time to greatly speed up your movement and attacks for about 9 seconds. Invulnerable at the start.",
-			"drawn": "cast only",
-			"element": "arcane",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "time_slip",
-			"kind": "super",
-			"name": "Time Slip",
-			"path": "res://data/supers/time_slip.tres",
-			"pools": [],
-			"rung": 4,
-			"sources": [
-				"catalog",
-				"preset"
-			],
-			"stage": "arcane_ascend"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 1,
-			"description": "Six singing wisps circle you for six seconds, burning everything that comes near.",
-			"drawn": "projectile (orb)",
-			"element": "arcane",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "wisp_choir",
-			"kind": "super",
-			"name": "Wisp Choir",
-			"path": "res://data/supers/wisp_choir.tres",
-			"pools": [
-				"scholar"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:scholar",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "arcane_orbit"
 		},
 		{
 			"archetype": "wizard",
@@ -3789,29 +2346,6 @@
 				"catalog"
 			],
 			"stage": "arcane_sp_bolt"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 0,
-			"description": "Six arcane funnels spin up around you and keep cutting everything near for four seconds.",
-			"drawn": "projectile (spark)",
-			"element": "arcane",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "arcane_funnels",
-			"kind": "special",
-			"name": "Arcane Funnels",
-			"path": "res://data/specials/arcane_funnels.tres",
-			"pools": [
-				"wizard"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:wizard",
-				"quest",
-				"catalog"
-			],
-			"stage": "arcane_sp_orbit"
 		},
 		{
 			"archetype": "wizard",
@@ -3913,7 +2447,8 @@
 				"pool:assassin",
 				"starter:assassin",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "arcane_sp_burst"
 		},
@@ -4074,30 +2609,6 @@
 				"preset"
 			],
 			"stage": "arcane_sp_orbit"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 0,
-			"description": "Strikes out a line of the world: the floor around the nearest enemy warps for four seconds, Slowing and tearing.",
-			"drawn": "projectile (rune)",
-			"element": "arcane",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "erratum",
-			"kind": "special",
-			"name": "Erratum",
-			"path": "res://data/specials/erratum.tres",
-			"pools": [
-				"scholar"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:scholar",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "arcane_sp_seal"
 		},
 		{
 			"archetype": "wizard",
@@ -4331,53 +2842,6 @@
 		{
 			"archetype": "wizard",
 			"bars": 0,
-			"description": "Calls small meteors down on the nearest enemy for three seconds, burning everything in the area.",
-			"drawn": "projectile (meteor)",
-			"element": "fire",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "meteor_shower",
-			"kind": "special",
-			"name": "Meteor Shower",
-			"path": "res://data/specials/meteor_shower.tres",
-			"pools": [
-				"wizard"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:wizard",
-				"quest",
-				"catalog"
-			],
-			"stage": "arcane_sp_field"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 0,
-			"description": "A thick freezing mist sits on the nearest enemy for four seconds: everyone inside is cut and Slowed.",
-			"drawn": "projectile (flames)",
-			"element": "ice",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "mist_veil",
-			"kind": "special",
-			"name": "Mist Veil",
-			"path": "res://data/specials/mist_veil.tres",
-			"pools": [
-				"assassin"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:assassin",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "arcane_sp_field"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 0,
 			"description": "A great shadow panther pounces on the nearest enemy and mauls them; its bites Poison.",
 			"drawn": "projectile (orb)",
 			"element": "arcane",
@@ -4393,77 +2857,6 @@
 			"rung": 3,
 			"sources": [
 				"pool:assassin",
-				"quest",
-				"catalog"
-			],
-			"stage": "arcane_sp_beast"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 0,
-			"description": "Four shards of ice wheel around you in a wide ring, cutting and Slowing what they pass.",
-			"drawn": "projectile (shard)",
-			"element": "ice",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "orbital_shards",
-			"kind": "special",
-			"name": "Orbital Shards",
-			"path": "res://data/specials/orbital_shards.tres",
-			"pools": [
-				"wizard"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:wizard",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "arcane_sp_orbit"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 0,
-			"description": "The floor around the nearest enemy bursts into a thicket for five seconds that roots and poisons everyone in it.",
-			"drawn": "projectile (thorns)",
-			"element": "nature",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "overgrowth",
-			"kind": "special",
-			"name": "Overgrowth",
-			"path": "res://data/specials/overgrowth.tres",
-			"pools": [
-				"druid"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:druid",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "arcane_sp_growth"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 0,
-			"description": "Two starlight owls glide out and hunt the nearest enemies for six seconds.",
-			"drawn": "projectile (orb)",
-			"element": "arcane",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "parliament_flight",
-			"kind": "special",
-			"name": "Owl Flight",
-			"path": "res://data/specials/parliament_flight.tres",
-			"pools": [
-				"scholar"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:scholar",
 				"quest",
 				"catalog"
 			],
@@ -4493,29 +2886,6 @@
 				"preset"
 			],
 			"stage": "arcane_sp_orbit"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 0,
-			"description": "Conjures a phoenix that circles you and dives at whatever comes near, burning it.",
-			"drawn": "projectile (orb)",
-			"element": "fire",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "phoenix_familiar",
-			"kind": "special",
-			"name": "Phoenix",
-			"path": "res://data/specials/phoenix_familiar.tres",
-			"pools": [
-				"wizard"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:wizard",
-				"quest",
-				"catalog"
-			],
-			"stage": "arcane_sp_beast"
 		},
 		{
 			"archetype": "wizard",
@@ -4559,29 +2929,6 @@
 				"preset"
 			],
 			"stage": "arcane_sp_burst"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 0,
-			"description": "Summons a fire salamander that scurries after the nearest enemy, setting them Burning with every bite.",
-			"drawn": "projectile (orb)",
-			"element": "fire",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "salamander",
-			"kind": "special",
-			"name": "Salamander",
-			"path": "res://data/specials/salamander.tres",
-			"pools": [
-				"wizard"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:wizard",
-				"quest",
-				"catalog"
-			],
-			"stage": "arcane_sp_beast"
 		},
 		{
 			"archetype": "wizard",
@@ -4655,29 +3002,6 @@
 		{
 			"archetype": "wizard",
 			"bars": 0,
-			"description": "Flings a spell card that blooms into a spiral of seven glyph bullets in front of you.",
-			"drawn": "projectile (glyph)",
-			"element": "arcane",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "spell_card",
-			"kind": "special",
-			"name": "Spell Card",
-			"path": "res://data/specials/spell_card.tres",
-			"pools": [
-				"scholar"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:scholar",
-				"quest",
-				"catalog"
-			],
-			"stage": "arcane_sp_bolt"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 0,
 			"description": "Calls a great spirit bear that lumbers after the nearest enemy and mauls them, slow and heavy.",
 			"drawn": "projectile (orb)",
 			"element": "nature",
@@ -4722,53 +3046,6 @@
 				"catalog"
 			],
 			"stage": "arcane_sp_beast"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 0,
-			"description": "A crow of lightning that dives at the nearest foe over and over, pinning them with each strike (Rooted).",
-			"drawn": "projectile (orb)",
-			"element": "lightning",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "storm_crow",
-			"kind": "special",
-			"name": "Storm Crow",
-			"path": "res://data/specials/storm_crow.tres",
-			"pools": [
-				"wizard"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:wizard",
-				"quest",
-				"catalog"
-			],
-			"stage": "arcane_sp_beast"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 0,
-			"description": "A whirling storm of razor leaves stays on the nearest enemy for three seconds, cutting everything inside.",
-			"drawn": "projectile (pillar)",
-			"element": "nature",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "storm_of_leaves",
-			"kind": "special",
-			"name": "Storm of Leaves",
-			"path": "res://data/specials/storm_of_leaves.tres",
-			"pools": [
-				"druid"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:druid",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "arcane_sp_growth"
 		},
 		{
 			"archetype": "wizard",
@@ -4820,30 +3097,7 @@
 		{
 			"archetype": "wizard",
 			"bars": 0,
-			"description": "A dome of lightning stays around the nearest enemy for three seconds, shocking and pinning everyone inside.",
-			"drawn": "projectile (lightning)",
-			"element": "lightning",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "thunder_dome",
-			"kind": "special",
-			"name": "Thunder Dome",
-			"path": "res://data/specials/thunder_dome.tres",
-			"pools": [
-				"wizard"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:wizard",
-				"quest",
-				"catalog"
-			],
-			"stage": "arcane_sp_field"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 0,
-			"description": "Sinks into the floor and rises far ahead, untouchable, leaving a pool of shadow that Slows whoever steps in.",
+			"description": "Sinks into the floor and rises at your farthest Shade, or far ahead when there is none, untouchable, leaving a pool of shadow that Slows whoever steps in.",
 			"drawn": "strike shape (rush)",
 			"element": "arcane",
 			"follow_ups": [],
@@ -4867,30 +3121,6 @@
 		{
 			"archetype": "wizard",
 			"bars": 0,
-			"description": "A long vine lashes out, wraps the enemy, drags them in and holds them (Rooted).",
-			"drawn": "projectile (vine)",
-			"element": "nature",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "vine_whip",
-			"kind": "special",
-			"name": "Vine Whip",
-			"path": "res://data/specials/vine_whip.tres",
-			"pools": [
-				"druid"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:druid",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "arcane_sp_bolt"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 0,
 			"description": "Two shadow serpents slither out after the nearest enemies, biting and Poisoning for six seconds.",
 			"drawn": "projectile (orb)",
 			"element": "nature",
@@ -4907,30 +3137,8 @@
 			"sources": [
 				"pool:assassin",
 				"quest",
-				"catalog"
-			],
-			"stage": "arcane_sp_beast"
-		},
-		{
-			"archetype": "wizard",
-			"bars": 0,
-			"description": "A spectral wildcat pounces on the nearest enemy and claws at them fast, leaving them Bleeding.",
-			"drawn": "projectile (orb)",
-			"element": "nature",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "wildcat",
-			"kind": "special",
-			"name": "Wildcat",
-			"path": "res://data/specials/wildcat.tres",
-			"pools": [
-				"druid"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:druid",
-				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "arcane_sp_beast"
 		},
@@ -4983,48 +3191,7 @@
 		{
 			"archetype": "scholar",
 			"bars": 2,
-			"description": "Knows everything at once: a ring of wisps guards you while every word of the book rains on the field, mending you as it lands.",
-			"drawn": "projectile (orb)",
-			"element": "arcane",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Heals you and leaves the target Rooted.",
-					"drawn": "projectile (rune)",
-					"element": "sacred",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "omniscience_word",
-					"kind": "super",
-					"name": "Omniscience Word",
-					"path": "res://data/supers/omniscience_word.tres",
-					"pools": [],
-					"rung": 5,
-					"sources": [],
-					"stage": "arcane_orbit"
-				}
-			],
-			"group": "arcane",
-			"id": "omniscience",
-			"kind": "super",
-			"name": "Omniscience",
-			"path": "res://data/supers/omniscience.tres",
-			"pools": [
-				"scholar"
-			],
-			"rung": 5,
-			"sources": [
-				"pool:scholar",
-				"quest",
-				"catalog"
-			],
-			"stage": "arcane_orbit"
-		},
-		{
-			"archetype": "scholar",
-			"bars": 2,
-			"description": "Opens a forbidden seal at range that erupts several times and burns foes; landing it grants Enlightened: refilled Mana, faster actions and bonus hit damage.",
+			"description": "Opens a forbidden seal at range that erupts several times and burns foes; landing it grants Enlightened: cheaper Skills, faster actions and bonus hit damage.",
 			"drawn": "projectile (rune)",
 			"element": "holy",
 			"follow_ups": [],
@@ -5044,7 +3211,7 @@
 		{
 			"archetype": "scholar",
 			"bars": 2,
-			"description": "Rewinds you a step back with a time blast that heals you a lot, hurls foes away and binds them, then speeds up your movement and actions and refills your dodge charges and Mana.",
+			"description": "Rewinds you a step back with a time blast that heals you a lot, hurls foes away and binds them, then speeds up your movement and actions and refills your dodge charges.",
 			"drawn": "area (clock)",
 			"element": "arcane",
 			"follow_ups": [],
@@ -5080,7 +3247,8 @@
 			"sources": [
 				"pool:scholar",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "arcane_seal"
 		},
@@ -5121,47 +3289,6 @@
 				"preset"
 			],
 			"stage": "arcane_litany"
-		},
-		{
-			"archetype": "scholar",
-			"bars": 1,
-			"description": "The shelves come to life: an owl hunts, and a storm of pages circles you, mending you with each cut.",
-			"drawn": "projectile (glyph)",
-			"element": "arcane",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Sends out a familiar that fights on its own.",
-					"drawn": "projectile (orb)",
-					"element": "arcane",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "living_library_owl",
-					"kind": "super",
-					"name": "Living Library Owl",
-					"path": "res://data/supers/living_library_owl.tres",
-					"pools": [],
-					"rung": 4,
-					"sources": [],
-					"stage": "arcane_orbit"
-				}
-			],
-			"group": "arcane",
-			"id": "living_library",
-			"kind": "super",
-			"name": "Living Library",
-			"path": "res://data/supers/living_library.tres",
-			"pools": [
-				"scholar"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:scholar",
-				"quest",
-				"catalog"
-			],
-			"stage": "arcane_orbit"
 		},
 		{
 			"archetype": "scholar",
@@ -5226,33 +3353,15 @@
 		{
 			"archetype": "scholar",
 			"bars": 0,
-			"description": "A burst of scripture shoves everyone back, mends you, and a little wisp stays to guard you.",
-			"drawn": "area (nova)",
+			"description": "A familiar of holy light steps out of the book and hunts the nearest enemy for seven seconds, burning whatever it strikes. The damage build, where the Familiar Tome is the healing one.",
+			"drawn": "projectile (orb)",
 			"element": "sacred",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Sends out a familiar that fights on its own.",
-					"drawn": "projectile (orb)",
-					"element": "arcane",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "chapter_and_verse_wisp",
-					"kind": "special",
-					"name": "Chapter and Verse Wisp",
-					"path": "res://data/specials/chapter_and_verse_wisp.tres",
-					"pools": [],
-					"rung": 1,
-					"sources": [],
-					"stage": "arcane_sp_burst"
-				}
-			],
+			"follow_ups": [],
 			"group": "arcane",
-			"id": "chapter_and_verse",
+			"id": "burning_familiar",
 			"kind": "special",
-			"name": "Chapter and Verse",
-			"path": "res://data/specials/chapter_and_verse.tres",
+			"name": "Burning Familiar",
+			"path": "res://data/specials/burning_familiar.tres",
 			"pools": [
 				"scholar"
 			],
@@ -5262,7 +3371,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "arcane_sp_burst"
+			"stage": "arcane_sp_orbit"
 		},
 		{
 			"archetype": "scholar",
@@ -5307,7 +3416,7 @@
 		{
 			"archetype": "scholar",
 			"bars": 0,
-			"description": "The book itself flies off your hand and orbits you for six seconds, snapping at foes and mending you when it hits.",
+			"description": "The book itself flies off your hand and circles your most hurt ally (you, when nobody else is hurt) for six seconds, snapping at foes and mending them every second.",
 			"drawn": "projectile (orb)",
 			"element": "sacred",
 			"follow_ups": [],
@@ -5346,29 +3455,6 @@
 				"preset"
 			],
 			"stage": "arcane_sp_bolt"
-		},
-		{
-			"archetype": "scholar",
-			"bars": 0,
-			"description": "Opens the grimoire's last chapter: faster casts and a little more on every hit for a while.",
-			"drawn": "cast only",
-			"element": "arcane",
-			"follow_ups": [],
-			"group": "arcane",
-			"id": "grand_grimoire",
-			"kind": "special",
-			"name": "Grand Grimoire",
-			"path": "res://data/specials/grand_grimoire.tres",
-			"pools": [
-				"scholar"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:scholar",
-				"quest",
-				"catalog"
-			],
-			"stage": "arcane_sp_aura"
 		},
 		{
 			"archetype": "scholar",
@@ -5497,7 +3583,7 @@
 		{
 			"archetype": "ranger",
 			"bars": 2,
-			"description": "Fires a lightning-fast arrow that blasts the target away and makes them bleed, then grants Deadeye: faster attacks and movement and bonus hit damage.",
+			"description": "Fires a lightning-fast arrow that blasts the target away and makes them bleed, then grants Deadeye: faster attacks and movement, cheaper costs and bonus hit damage.",
 			"drawn": "projectile (arrow)",
 			"element": "pierce",
 			"follow_ups": [],
@@ -5513,29 +3599,6 @@
 				"preset"
 			],
 			"stage": "hunt_aimed"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 2,
-			"description": "Releases the arena's hunting nets and javelins: everything nearby is Rooted, Marked and pierced.",
-			"drawn": "projectile (arrow_rain)",
-			"element": "pierce",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "hunt_of_the_beasts",
-			"kind": "super",
-			"name": "Hunt of the Beasts",
-			"path": "res://data/supers/hunt_of_the_beasts.tres",
-			"pools": [
-				"gladiator"
-			],
-			"rung": 5,
-			"sources": [
-				"pool:gladiator",
-				"quest",
-				"catalog"
-			],
-			"stage": "hunt_skyfall"
 		},
 		{
 			"archetype": "ranger",
@@ -5591,94 +3654,6 @@
 				"preset"
 			],
 			"stage": "quarry"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 2,
-			"description": "Leaps up under a red moon and rains arrows on everything around you, Marking it all.",
-			"drawn": "area (sky_bolts)",
-			"element": "pierce",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "hunters_moon",
-			"kind": "super",
-			"name": "Hunter's Moon",
-			"path": "res://data/supers/hunters_moon.tres",
-			"pools": [
-				"ranger"
-			],
-			"rung": 5,
-			"sources": [
-				"pool:ranger",
-				"quest",
-				"catalog"
-			],
-			"stage": "hunt_ring_rain"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 2,
-			"description": "Hundreds of knives spin around you in three rings for six seconds, cutting and bleeding everything near.",
-			"drawn": "projectile (knife)",
-			"element": "slash",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "infinite_blades",
-			"kind": "super",
-			"name": "Infinite Blades",
-			"path": "res://data/supers/infinite_blades.tres",
-			"pools": [
-				"ranger"
-			],
-			"rung": 5,
-			"sources": [
-				"pool:ranger",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "hunt_orbit"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 2,
-			"description": "Untouchable, you blink through the prey nine times from every side, then a last shot Marks it for the party's kill.",
-			"drawn": "strike shape (rush)",
-			"element": "slash",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Fires a shot down the line.",
-					"drawn": "projectile (arrow)",
-					"element": "slash",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "final_hunt_shot",
-					"kind": "super",
-					"name": "The Final Hunt Shot",
-					"path": "res://data/supers/final_hunt_shot.tres",
-					"pools": [],
-					"rung": 5,
-					"sources": [],
-					"stage": "hunt_blink"
-				}
-			],
-			"group": "hunt",
-			"id": "final_hunt",
-			"kind": "super",
-			"name": "The Final Hunt",
-			"path": "res://data/supers/final_hunt.tres",
-			"pools": [
-				"ranger"
-			],
-			"rung": 5,
-			"sources": [
-				"pool:ranger",
-				"quest",
-				"catalog"
-			],
-			"stage": "hunt_blink"
 		},
 		{
 			"archetype": "ranger",
@@ -5781,81 +3756,12 @@
 			"rung": 4,
 			"sources": [
 				"pool:ranger",
+				"starter:ranger",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "hunt_skyfall"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 1,
-			"description": "A bolt big as a spear that crosses the arena, carries everything through and pins it (Rooted).",
-			"drawn": "projectile (spear)",
-			"element": "pierce",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "ballista_shot",
-			"kind": "super",
-			"name": "Ballista Shot",
-			"path": "res://data/supers/ballista_shot.tres",
-			"pools": [
-				"ranger"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:ranger",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "hunt_aimed"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 1,
-			"description": "Dances through the crowd, untouchable, a whirl of knives cutting everyone you pass (Bleeding).",
-			"drawn": "area (spin)",
-			"element": "slash",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "blade_dancer",
-			"kind": "super",
-			"name": "Blade Dancer",
-			"path": "res://data/supers/blade_dancer.tres",
-			"pools": [
-				"ranger"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:ranger",
-				"quest",
-				"catalog"
-			],
-			"stage": "hunt_dash"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 1,
-			"description": "A whirlwind of knives orbits you for five seconds, shredding and Marking everyone it touches.",
-			"drawn": "projectile (knife)",
-			"element": "slash",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "blade_tornado",
-			"kind": "super",
-			"name": "Blade Tornado",
-			"path": "res://data/supers/blade_tornado.tres",
-			"pools": [
-				"assassin"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:assassin",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "hunt_orbit"
 		},
 		{
 			"archetype": "ranger",
@@ -5880,53 +3786,6 @@
 		{
 			"archetype": "ranger",
 			"bars": 1,
-			"description": "The chain sash flies out and wraps everyone in a line: Rooted, dragged in and Marked.",
-			"drawn": "projectile (chain)",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "chain_of_heaven",
-			"kind": "super",
-			"name": "Chain of Heaven",
-			"path": "res://data/supers/chain_of_heaven.tres",
-			"pools": [
-				"monk"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:monk",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "hunt_bind"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 1,
-			"description": "Leaps high, untouchable, and throws a storm of axes down in a ring that Marks everything.",
-			"drawn": "area (sky_bolts)",
-			"element": "slash",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "death_from_above",
-			"kind": "super",
-			"name": "Death From Above",
-			"path": "res://data/supers/death_from_above.tres",
-			"pools": [
-				"gladiator"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:gladiator",
-				"quest",
-				"catalog"
-			],
-			"stage": "hunt_ring_rain"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 1,
 			"description": "Seals the contract: a blink, one perfect cut through the enemy and a Mark the whole party feeds on.",
 			"drawn": "strike shape (rush)",
 			"element": "slash",
@@ -5942,33 +3801,12 @@
 			"rung": 4,
 			"sources": [
 				"pool:assassin",
+				"starter:assassin",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "hunt_blink"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 1,
-			"description": "One flawless cut, untouchable: the world splits along the scythe's arc and Marks the enemy for long.",
-			"drawn": "melee shape (crescent)",
-			"element": "ki",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "final_judgment",
-			"kind": "super",
-			"name": "Final Judgment",
-			"path": "res://data/supers/final_judgment.tres",
-			"pools": [
-				"monk"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:monk",
-				"quest",
-				"catalog"
-			],
-			"stage": "hunt_crescent"
 		},
 		{
 			"archetype": "ranger",
@@ -5989,48 +3827,6 @@
 				"preset"
 			],
 			"stage": "hunt_aimed"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 1,
-			"description": "Teleports in, a blinding barrage of thrusts from every side, then a final cut that Marks deep.",
-			"drawn": "strike shape (rush)",
-			"element": "slash",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Strikes whatever is close in front of you and leaves the target Bleeding.",
-					"drawn": "strike shape (arc)",
-					"element": "slash",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "hidden_blade_barrage_finish",
-					"kind": "super",
-					"name": "Hidden Blade Finish",
-					"path": "res://data/supers/hidden_blade_barrage_finish.tres",
-					"pools": [],
-					"rung": 4,
-					"sources": [],
-					"stage": "hunt_blink"
-				}
-			],
-			"group": "hunt",
-			"id": "hidden_blade_barrage",
-			"kind": "super",
-			"name": "Hidden Blade Barrage",
-			"path": "res://data/supers/hidden_blade_barrage.tres",
-			"pools": [
-				"assassin"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:assassin",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "hunt_blink"
 		},
 		{
 			"archetype": "ranger",
@@ -6068,75 +3864,11 @@
 			"rung": 4,
 			"sources": [
 				"pool:ranger",
+				"starter:ranger",
 				"quest",
 				"catalog"
 			],
 			"stage": "hunt_salvo"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 1,
-			"description": "Lashes razor wire across the arena: it holds the nearest enemy fast (Rooted) and Marks them for long.",
-			"drawn": "projectile (chain)",
-			"element": "pierce",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "hunting_wires",
-			"kind": "super",
-			"name": "Hunting Wires",
-			"path": "res://data/supers/hunting_wires.tres",
-			"pools": [
-				"assassin"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:assassin",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "hunt_bind"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 1,
-			"description": "A crack of a chain that wraps the enemy, drags them in, Roots and Marks them.",
-			"drawn": "projectile (chain)",
-			"element": "pierce",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Strikes whatever is close in front of you and leaves the target Staggered.",
-					"drawn": "melee shape (crash)",
-					"element": "pierce",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "lion_tamer_slam",
-					"kind": "super",
-					"name": "Lion Tamer Slam",
-					"path": "res://data/supers/lion_tamer_slam.tres",
-					"pools": [],
-					"rung": 4,
-					"sources": [],
-					"stage": "hunt_bind"
-				}
-			],
-			"group": "hunt",
-			"id": "lion_tamer",
-			"kind": "super",
-			"name": "Lion Tamer",
-			"path": "res://data/supers/lion_tamer.tres",
-			"pools": [
-				"gladiator"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:gladiator",
-				"quest",
-				"catalog"
-			],
-			"stage": "hunt_bind"
 		},
 		{
 			"archetype": "ranger",
@@ -6156,76 +3888,11 @@
 			"rung": 4,
 			"sources": [
 				"pool:monk",
+				"starter:monk",
 				"quest",
 				"catalog"
 			],
 			"stage": "hunt_crescent"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 1,
-			"description": "Leaps up and throws needles down in a ring around you, Poisoning everyone in it.",
-			"drawn": "area (sky_bolts)",
-			"element": "nature",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "needle_rain",
-			"kind": "super",
-			"name": "Needle Rain",
-			"path": "res://data/supers/needle_rain.tres",
-			"pools": [
-				"ranger"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:ranger",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "hunt_ring_rain"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 1,
-			"description": "A wide net that Roots everyone it catches, followed by a javelin that pierces them all.",
-			"drawn": "projectile (chain)",
-			"element": "pierce",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Fires a shot down the line.",
-					"drawn": "projectile (spear)",
-					"element": "pierce",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "net_and_trident_javelin",
-					"kind": "super",
-					"name": "Net and Trident Javelin",
-					"path": "res://data/supers/net_and_trident_javelin.tres",
-					"pools": [],
-					"rung": 4,
-					"sources": [],
-					"stage": "hunt_bind"
-				}
-			],
-			"group": "hunt",
-			"id": "net_and_trident",
-			"kind": "super",
-			"name": "Net and Trident",
-			"path": "res://data/supers/net_and_trident.tres",
-			"pools": [
-				"gladiator"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:gladiator",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "hunt_bind"
 		},
 		{
 			"archetype": "ranger",
@@ -6246,33 +3913,10 @@
 			"sources": [
 				"pool:ranger",
 				"quest",
-				"catalog"
-			],
-			"stage": "hunt_aimed"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 1,
-			"description": "Throws a ring of hooked chains around you that drag every enemy in close, Rooted and Marked.",
-			"drawn": "area (vortex)",
-			"element": "pierce",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "rain_of_hooks",
-			"kind": "super",
-			"name": "Rain of Hooks",
-			"path": "res://data/supers/rain_of_hooks.tres",
-			"pools": [
-				"ranger"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:ranger",
-				"quest",
 				"catalog",
 				"preset"
 			],
-			"stage": "hunt_bind"
+			"stage": "hunt_aimed"
 		},
 		{
 			"archetype": "ranger",
@@ -6292,34 +3936,12 @@
 			"rung": 4,
 			"sources": [
 				"pool:gladiator",
+				"starter:gladiator",
 				"quest",
 				"catalog",
 				"preset"
 			],
 			"stage": "hunt_skyfall"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 1,
-			"description": "Crescents of ki orbit you for six seconds, reaping and Marking whoever comes close.",
-			"drawn": "projectile (crescent)",
-			"element": "ki",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "reaping_season",
-			"kind": "super",
-			"name": "Reaping Season",
-			"path": "res://data/supers/reaping_season.tres",
-			"pools": [
-				"monk"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:monk",
-				"quest",
-				"catalog"
-			],
-			"stage": "hunt_orbit"
 		},
 		{
 			"archetype": "ranger",
@@ -6493,6 +4115,7 @@
 			"rung": 4,
 			"sources": [
 				"pool:ranger",
+				"starter:ranger",
 				"quest",
 				"catalog"
 			],
@@ -6586,7 +4209,8 @@
 				"pool:ranger",
 				"starter:ranger",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "hunt_sp_shot"
 		},
@@ -6641,30 +4265,6 @@
 		{
 			"archetype": "ranger",
 			"bars": 0,
-			"description": "Two chakrams circle you, cutting anything that comes near for four seconds.",
-			"drawn": "projectile (chakram)",
-			"element": "slash",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "chakram_storm",
-			"kind": "special",
-			"name": "Chakram Storm",
-			"path": "res://data/specials/chakram_storm.tres",
-			"pools": [
-				"ranger"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:ranger",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "hunt_sp_orbit"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 0,
 			"description": "Twists aside, invulnerable as it starts, and fires a crossbow bolt point-blank that hits hard with knockback, but is punished if it whiffs.",
 			"drawn": "projectile (arrow)",
 			"element": "pierce",
@@ -6702,7 +4302,8 @@
 				"pool:monk",
 				"starter:monk",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "hunt_sp_bind"
 		},
@@ -6725,7 +4326,8 @@
 			"sources": [
 				"pool:monk",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "hunt_sp_crescent"
 		},
@@ -6779,30 +4381,6 @@
 		{
 			"archetype": "ranger",
 			"bars": 0,
-			"description": "Points the scythe at the nearest enemy and passes sentence: a crescent of ki falls on them and Marks them for long.",
-			"drawn": "projectile (clap)",
-			"element": "ki",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "death_sentence",
-			"kind": "special",
-			"name": "Death Sentence",
-			"path": "res://data/specials/death_sentence.tres",
-			"pools": [
-				"monk"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:monk",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "hunt_sp_crescent"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 0,
 			"description": "Leaps back out of reach, invulnerable, then boosts your attack and movement speed for about ten seconds.",
 			"drawn": "cast only",
 			"element": "pierce",
@@ -6843,29 +4421,6 @@
 		{
 			"archetype": "ranger",
 			"bars": 0,
-			"description": "Leaps over the enemy and stabs down from above, untouchable in the air, landing behind them.",
-			"drawn": "strike shape (rush)",
-			"element": "pierce",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "falcon_dive",
-			"kind": "special",
-			"name": "Falcon Dive",
-			"path": "res://data/specials/falcon_dive.tres",
-			"pools": [
-				"ranger"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:ranger",
-				"quest",
-				"catalog"
-			],
-			"stage": "hunt_sp_dash"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 0,
 			"description": "Throws five knives in a wide fan that leave everything they cut Bleeding.",
 			"drawn": "projectile (twin_knife)",
 			"element": "slash",
@@ -6886,29 +4441,6 @@
 				"preset"
 			],
 			"stage": "hunt_sp_throw"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 0,
-			"description": "A feint that leaves the enemy swinging at nothing: untouchable for a moment, then faster and cheaper for a while.",
-			"drawn": "cast only",
-			"element": "arcane",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "ghost_feint",
-			"kind": "special",
-			"name": "Ghost Feint",
-			"path": "res://data/specials/ghost_feint.tres",
-			"pools": [
-				"ranger"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:ranger",
-				"quest",
-				"catalog"
-			],
-			"stage": "hunt_sp_buff"
 		},
 		{
 			"archetype": "ranger",
@@ -7028,94 +4560,6 @@
 		{
 			"archetype": "ranger",
 			"bars": 0,
-			"description": "Scatters caltrops along your dash; the trail stays five seconds, cutting and Slowing whoever crosses it.",
-			"drawn": "strike shape (rush)",
-			"element": "slash",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "hunting_ground",
-			"kind": "special",
-			"name": "Hunting Ground",
-			"path": "res://data/specials/hunting_ground.tres",
-			"pools": [
-				"ranger"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:ranger",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "hunt_sp_trap"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 0,
-			"description": "Two spinning axes circle you for four seconds, cutting and Marking anything that comes near.",
-			"drawn": "projectile (axe)",
-			"element": "slash",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "hurricane_throw",
-			"kind": "special",
-			"name": "Hurricane Throw",
-			"path": "res://data/specials/hurricane_throw.tres",
-			"pools": [
-				"gladiator"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:gladiator",
-				"quest",
-				"catalog"
-			],
-			"stage": "hunt_sp_orbit"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 0,
-			"description": "Blinks onto the enemy, grabs them, spins up into the air and drives them into the floor.",
-			"drawn": "strike shape (rush)",
-			"element": "slash",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Hits everything around you and leaves the target Staggered.",
-					"drawn": "area (quake)",
-					"element": "slash",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "izuna_drop_drop",
-					"kind": "special",
-					"name": "Izuna Drop Slam",
-					"path": "res://data/specials/izuna_drop_drop.tres",
-					"pools": [],
-					"rung": 1,
-					"sources": [],
-					"stage": "hunt_sp_dash"
-				}
-			],
-			"group": "hunt",
-			"id": "izuna_drop",
-			"kind": "special",
-			"name": "Izuna Drop",
-			"path": "res://data/specials/izuna_drop.tres",
-			"pools": [
-				"assassin"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:assassin",
-				"quest",
-				"catalog"
-			],
-			"stage": "hunt_sp_dash"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 0,
 			"description": "Hurls a javelin that pins the target to the ground (Rooted) and Marks it.",
 			"drawn": "projectile (spear)",
 			"element": "pierce",
@@ -7200,7 +4644,8 @@
 			"sources": [
 				"pool:ranger",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "hunt_sp_shot"
 		},
@@ -7269,72 +4714,6 @@
 				"preset"
 			],
 			"stage": "hunt_sp_shot"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 0,
-			"description": "Shoots a gas arrow at the nearest enemy; the cloud stays four seconds, Poisoning and Marking all inside.",
-			"drawn": "projectile (flames)",
-			"element": "nature",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "poison_cloud",
-			"kind": "special",
-			"name": "Poison Cloud",
-			"path": "res://data/specials/poison_cloud.tres",
-			"pools": [
-				"ranger"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:ranger",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "hunt_sp_trap"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 0,
-			"description": "Dances through foes spinning the scythe like a wheel, cutting again and again, then a last cut that Marks.",
-			"drawn": "strike shape (rush)",
-			"element": "slash",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Hits everything around you and leaves the target Staggered.",
-					"drawn": "area (sweep)",
-					"element": "slash",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "reapers_waltz_mark",
-					"kind": "special",
-					"name": "Reaper's Waltz Mark",
-					"path": "res://data/specials/reapers_waltz_mark.tres",
-					"pools": [],
-					"rung": 1,
-					"sources": [],
-					"stage": "hunt_sp_dash"
-				}
-			],
-			"group": "hunt",
-			"id": "reapers_waltz",
-			"kind": "special",
-			"name": "Reaper's Waltz",
-			"path": "res://data/specials/reapers_waltz.tres",
-			"pools": [
-				"monk"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:monk",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "hunt_sp_dash"
 		},
 		{
 			"archetype": "ranger",
@@ -7540,106 +4919,6 @@
 		{
 			"archetype": "ranger",
 			"bars": 0,
-			"description": "Blinks back and forth through the enemy three times, untouchable, cutting each pass.",
-			"drawn": "strike shape (rush)",
-			"element": "slash",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Strikes whatever is close in front of you.",
-					"drawn": "strike shape (rush)",
-					"element": "slash",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "tempest_step_back",
-					"kind": "special",
-					"name": "Tempest Step Back",
-					"path": "res://data/specials/tempest_step_back.tres",
-					"pools": [],
-					"rung": 1,
-					"sources": [],
-					"stage": "hunt_sp_dash"
-				},
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Strikes whatever is close in front of you and leaves the target Bleeding.",
-					"drawn": "strike shape (rush)",
-					"element": "slash",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "tempest_step_back_last",
-					"kind": "special",
-					"name": "Tempest Step Last",
-					"path": "res://data/specials/tempest_step_back_last.tres",
-					"pools": [],
-					"rung": 1,
-					"sources": [],
-					"stage": "hunt_sp_dash"
-				}
-			],
-			"group": "hunt",
-			"id": "tempest_step",
-			"kind": "special",
-			"name": "Tempest Step",
-			"path": "res://data/specials/tempest_step.tres",
-			"pools": [
-				"ranger"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:ranger",
-				"quest",
-				"catalog"
-			],
-			"stage": "hunt_sp_dash"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 0,
-			"description": "Vanishes and reappears behind the enemy in a blur of steel: a flurry of cuts, then the Mark.",
-			"drawn": "strike shape (rush)",
-			"element": "slash",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Strikes whatever is close in front of you and leaves the target Bleeding.",
-					"drawn": "strike shape (arc)",
-					"element": "slash",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "thousand_cuts_mark",
-					"kind": "special",
-					"name": "Thousand Cuts Mark",
-					"path": "res://data/specials/thousand_cuts_mark.tres",
-					"pools": [],
-					"rung": 1,
-					"sources": [],
-					"stage": "hunt_sp_dash"
-				}
-			],
-			"group": "hunt",
-			"id": "thousand_cuts",
-			"kind": "special",
-			"name": "Thousand Cuts",
-			"path": "res://data/specials/thousand_cuts.tres",
-			"pools": [
-				"assassin"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:assassin",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "hunt_sp_dash"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 0,
 			"description": "A blur of needles that hits the target eight times in a heartbeat and Marks it.",
 			"drawn": "projectile (knife)",
 			"element": "pierce",
@@ -7659,29 +4938,6 @@
 				"catalog"
 			],
 			"stage": "hunt_sp_throw"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 0,
-			"description": "Snags the enemy with a hook on a chain and reels them in for the kill.",
-			"drawn": "projectile (chain)",
-			"element": "pierce",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "trident_hook",
-			"kind": "special",
-			"name": "Trident Hook",
-			"path": "res://data/specials/trident_hook.tres",
-			"pools": [
-				"gladiator"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:gladiator",
-				"quest",
-				"catalog"
-			],
-			"stage": "hunt_sp_bind"
 		},
 		{
 			"archetype": "ranger",
@@ -7706,29 +4962,6 @@
 		{
 			"archetype": "ranger",
 			"bars": 0,
-			"description": "Tosses a trap at the nearest enemy that stays five seconds, Poisoning whoever steps in it.",
-			"drawn": "projectile (thorns)",
-			"element": "nature",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "venom_trap",
-			"kind": "special",
-			"name": "Venom Trap",
-			"path": "res://data/specials/venom_trap.tres",
-			"pools": [
-				"ranger"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:ranger",
-				"quest",
-				"catalog"
-			],
-			"stage": "hunt_sp_trap"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 0,
 			"description": "A flick of a venom-coated knife that Poisons and Marks whoever it hits.",
 			"drawn": "projectile (knife)",
 			"element": "nature",
@@ -7749,53 +4982,6 @@
 				"catalog"
 			],
 			"stage": "hunt_sp_throw"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 0,
-			"description": "Throws three axes in a spread that cut everything they cross (Bleeding).",
-			"drawn": "projectile (axe)",
-			"element": "slash",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "volley_of_axes",
-			"kind": "special",
-			"name": "Volley of Axes",
-			"path": "res://data/specials/volley_of_axes.tres",
-			"pools": [
-				"gladiator"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:gladiator",
-				"quest",
-				"catalog"
-			],
-			"stage": "hunt_sp_throw"
-		},
-		{
-			"archetype": "ranger",
-			"bars": 0,
-			"description": "Strings razor wire at the nearest enemy's feet for four seconds: whoever crosses it bleeds and is Marked.",
-			"drawn": "projectile (thorns)",
-			"element": "pierce",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "wire_trap",
-			"kind": "special",
-			"name": "Wire Trap",
-			"path": "res://data/specials/wire_trap.tres",
-			"pools": [
-				"assassin"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:assassin",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "hunt_sp_trap"
 		},
 		{
 			"archetype": "assassin",
@@ -7836,14 +5022,15 @@
 			"sources": [
 				"pool:assassin",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "hunt_eclipse"
 		},
 		{
 			"archetype": "assassin",
 			"bars": 2,
-			"description": "Vanishes into a very long dash that strikes the first enemy reached for huge damage and poisons them; landing it grants Wraith Veil: faster movement and attacks.",
+			"description": "Vanishes into a very long dash that strikes the first enemy reached for huge damage and poisons them; landing it grants Wraith Veil: faster movement and attacks, cheaper costs.",
 			"drawn": "strike shape (rush)",
 			"element": "arcane",
 			"follow_ups": [],
@@ -7997,29 +5184,6 @@
 		{
 			"archetype": "assassin",
 			"bars": 1,
-			"description": "A great shadow fox circles you, its nine tails lashing everything near for six seconds and Marking it.",
-			"drawn": "projectile (orb)",
-			"element": "fire",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "nine_tails",
-			"kind": "super",
-			"name": "Nine Tails",
-			"path": "res://data/supers/nine_tails.tres",
-			"pools": [
-				"assassin"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:assassin",
-				"quest",
-				"catalog"
-			],
-			"stage": "hunt_orbit"
-		},
-		{
-			"archetype": "assassin",
-			"bars": 1,
 			"description": "Dashes from shadow to shadow across the arena, untouchable, cutting everyone in your path and leaving dark pools.",
 			"drawn": "strike shape (rush)",
 			"element": "arcane",
@@ -8035,10 +5199,31 @@
 			"rung": 4,
 			"sources": [
 				"pool:assassin",
+				"starter:assassin",
 				"quest",
 				"catalog"
 			],
 			"stage": "hunt_dash"
+		},
+		{
+			"archetype": "assassin",
+			"bars": 1,
+			"description": "Bends time to greatly speed up your movement and attacks for about 9 seconds. Invulnerable at the start.",
+			"drawn": "cast only",
+			"element": "arcane",
+			"follow_ups": [],
+			"group": "hunt",
+			"id": "time_slip",
+			"kind": "super",
+			"name": "Time Slip",
+			"path": "res://data/supers/time_slip.tres",
+			"pools": [],
+			"rung": 4,
+			"sources": [
+				"catalog",
+				"preset"
+			],
+			"stage": "arcane_ascend"
 		},
 		{
 			"archetype": "assassin",
@@ -8103,75 +5288,6 @@
 		{
 			"archetype": "assassin",
 			"bars": 0,
-			"description": "Leaps up and fans a rain of kunai down on the nearest enemy, Marking them; shadow lingers where they fall.",
-			"drawn": "projectile (arrow_rain)",
-			"element": "pierce",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "kunai_rain",
-			"kind": "special",
-			"name": "Kunai Rain",
-			"path": "res://data/specials/kunai_rain.tres",
-			"pools": [
-				"assassin"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:assassin",
-				"quest",
-				"catalog"
-			],
-			"stage": "hunt_sp_trap"
-		},
-		{
-			"archetype": "assassin",
-			"bars": 0,
-			"description": "Becomes the night itself: untouchable for a moment, then much faster on your feet and cheaper to fight.",
-			"drawn": "cast only",
-			"element": "arcane",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "night_incarnate",
-			"kind": "special",
-			"name": "Night Incarnate",
-			"path": "res://data/specials/night_incarnate.tres",
-			"pools": [
-				"assassin"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:assassin",
-				"quest",
-				"catalog"
-			],
-			"stage": "hunt_sp_buff"
-		},
-		{
-			"archetype": "assassin",
-			"bars": 0,
-			"description": "A raven circles you for five seconds, then dives at whatever comes near and Marks it.",
-			"drawn": "projectile (orb)",
-			"element": "arcane",
-			"follow_ups": [],
-			"group": "hunt",
-			"id": "raven_scout",
-			"kind": "special",
-			"name": "Raven Scout",
-			"path": "res://data/specials/raven_scout.tres",
-			"pools": [
-				"assassin"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:assassin",
-				"quest",
-				"catalog"
-			],
-			"stage": "hunt_sp_orbit"
-		},
-		{
-			"archetype": "assassin",
-			"bars": 0,
 			"description": "Throws a very fast, short-range icy knife that chills the target, slowing their movement and actions.",
 			"drawn": "projectile (knife)",
 			"element": "ice",
@@ -8192,14 +5308,14 @@
 		{
 			"archetype": "assassin",
 			"bars": 0,
-			"description": "Splits into three shadow clones that circle you for five seconds, slashing whoever comes near and Marking them.",
+			"description": "Splits into three Shades that circle you for five seconds, then hunt the Marked enemy first, slashing whoever they reach and Marking them. Umbral Step blinks to them.",
 			"drawn": "projectile (twin_knife)",
 			"element": "arcane",
 			"follow_ups": [],
 			"group": "hunt",
 			"id": "shadow_clones",
 			"kind": "special",
-			"name": "Shadow Clones",
+			"name": "Shades",
 			"path": "res://data/specials/shadow_clones.tres",
 			"pools": [
 				"assassin"
@@ -8360,76 +5476,6 @@
 		{
 			"archetype": "cleric",
 			"bars": 2,
-			"description": "A pillar of holy fire swallows the arena around you for eight seconds: it heals you once and burns every enemy.",
-			"drawn": "projectile (flames)",
-			"element": "fire",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "holy_inferno",
-			"kind": "super",
-			"name": "Holy Inferno",
-			"path": "res://data/supers/holy_inferno.tres",
-			"pools": [
-				"crusader"
-			],
-			"rung": 5,
-			"sources": [
-				"pool:crusader",
-				"quest",
-				"catalog"
-			],
-			"stage": "faith_blaze"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 2,
-			"description": "Twelve angels of light circle you in a great wheel for eight seconds, striking every enemy that comes near.",
-			"drawn": "projectile (spark)",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "host_of_angels",
-			"kind": "super",
-			"name": "Host of Angels",
-			"path": "res://data/supers/host_of_angels.tres",
-			"pools": [
-				"cleric"
-			],
-			"rung": 5,
-			"sources": [
-				"pool:cleric",
-				"quest",
-				"catalog"
-			],
-			"stage": "faith_wheel"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 2,
-			"description": "A colossal palm of light comes down on the nearest enemy, crushing everything under it, and mends you greatly.",
-			"drawn": "projectile (clap)",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "buddhas_palm",
-			"kind": "super",
-			"name": "Palm of Heaven",
-			"path": "res://data/supers/buddhas_palm.tres",
-			"pools": [
-				"monk"
-			],
-			"rung": 5,
-			"sources": [
-				"pool:monk",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "faith_descend"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 2,
 			"description": "Sings a requiem of light that floods the area around you for a long time, pulling foes in, hitting repeatedly and burning them. Invulnerable throughout.",
 			"drawn": "area (holy_light)",
 			"element": "holy",
@@ -8444,29 +5490,6 @@
 			"sources": [
 				"catalog",
 				"preset"
-			],
-			"stage": "faith_divine"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 2,
-			"description": "The last book opens: heaven's light falls on the whole area for six seconds, burning foes and mending you deeply.",
-			"drawn": "projectile (pillar)",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "revelation",
-			"kind": "super",
-			"name": "Revelation",
-			"path": "res://data/supers/revelation.tres",
-			"pools": [
-				"scholar"
-			],
-			"rung": 5,
-			"sources": [
-				"pool:scholar",
-				"quest",
-				"catalog"
 			],
 			"stage": "faith_divine"
 		},
@@ -8512,56 +5535,11 @@
 			"rung": 4,
 			"sources": [
 				"pool:cleric",
+				"starter:cleric",
 				"quest",
 				"catalog"
 			],
 			"stage": "faith_wings"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 1,
-			"description": "Two rings of halos circle you for six seconds, burning and pushing back everything they touch.",
-			"drawn": "projectile (crescent)",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "choir_of_halos",
-			"kind": "super",
-			"name": "Choir of Halos",
-			"path": "res://data/supers/choir_of_halos.tres",
-			"pools": [
-				"cleric"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:cleric",
-				"quest",
-				"catalog"
-			],
-			"stage": "faith_wheel"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 1,
-			"description": "A blinding nova around you that hits over and over and hurls every enemy out of it.",
-			"drawn": "area (nova)",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "exorcism",
-			"kind": "super",
-			"name": "Exorcism",
-			"path": "res://data/supers/exorcism.tres",
-			"pools": [
-				"cleric"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:cleric",
-				"quest",
-				"catalog"
-			],
-			"stage": "faith_nova"
 		},
 		{
 			"archetype": "cleric",
@@ -8604,30 +5582,6 @@
 		{
 			"archetype": "cleric",
 			"bars": 1,
-			"description": "A great circle of light around you for five seconds: it burns every enemy in it and heals you and every ally inside, every second.",
-			"drawn": "projectile (rune)",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "hallowed_circle",
-			"kind": "super",
-			"name": "Hallowed Circle",
-			"path": "res://data/supers/hallowed_circle.tres",
-			"pools": [
-				"cleric"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:cleric",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "faith_sanctum"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 1,
 			"description": "A giant hammer of light falls on the nearest enemy and roots everything in the crater.",
 			"drawn": "projectile (meteor)",
 			"element": "holy",
@@ -8643,35 +5597,12 @@
 			"rung": 4,
 			"sources": [
 				"pool:cleric",
+				"starter:cleric",
 				"quest",
 				"catalog",
 				"preset"
 			],
 			"stage": "faith_descend"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 1,
-			"description": "Opens a gate of light on the nearest enemy: it drags them in, burns them for four seconds and heals you.",
-			"drawn": "projectile (rune)",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "heavens_gate",
-			"kind": "super",
-			"name": "Heaven's Gate",
-			"path": "res://data/supers/heavens_gate.tres",
-			"pools": [
-				"cleric"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:cleric",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "faith_heavens"
 		},
 		{
 			"archetype": "cleric",
@@ -8691,6 +5622,7 @@
 			"rung": 4,
 			"sources": [
 				"pool:monk",
+				"starter:monk",
 				"quest",
 				"catalog",
 				"preset"
@@ -8715,6 +5647,7 @@
 			"rung": 4,
 			"sources": [
 				"pool:scholar",
+				"starter:scholar",
 				"quest",
 				"catalog"
 			],
@@ -8793,8 +5726,10 @@
 			"rung": 4,
 			"sources": [
 				"pool:cleric",
+				"starter:cleric",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "faith_pillar"
 		},
@@ -8817,81 +5752,10 @@
 			"sources": [
 				"pool:scholar",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "faith_pillar"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 1,
-			"description": "The wheel of rebirth turns: a ring of holy fire throws every enemy back, Burning, and mends you and every ally inside.",
-			"drawn": "area (nova)",
-			"element": "fire",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "nirvana_wheel",
-			"kind": "super",
-			"name": "Nirvana Wheel",
-			"path": "res://data/supers/nirvana_wheel.tres",
-			"pools": [
-				"monk"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:monk",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "faith_wheel"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 1,
-			"description": "Spears of light rain on the nearest enemy for four seconds, rooting everyone under them.",
-			"drawn": "projectile (arrow_rain)",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "rain_of_light",
-			"kind": "super",
-			"name": "Rain of Light",
-			"path": "res://data/supers/rain_of_light.tres",
-			"pools": [
-				"cleric"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:cleric",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "faith_heavens"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 1,
-			"description": "Lifts every enemy around you on chains of light (Rooted), heals you and burns them for three seconds.",
-			"drawn": "projectile (rune)",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "rapture",
-			"kind": "super",
-			"name": "Rapture",
-			"path": "res://data/supers/rapture.tres",
-			"pools": [
-				"crusader"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:crusader",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "faith_sanctum"
 		},
 		{
 			"archetype": "cleric",
@@ -8931,8 +5795,10 @@
 			"rung": 4,
 			"sources": [
 				"pool:crusader",
+				"starter:crusader",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "faith_blaze"
 		},
@@ -8955,53 +5821,6 @@
 				"preset"
 			],
 			"stage": "faith_nova"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 1,
-			"description": "Draws a circle of holy script around you for five seconds: foes inside burn and are Slowed, and every hit mends you.",
-			"drawn": "projectile (rune)",
-			"element": "sacred",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "sanctum_circle",
-			"kind": "super",
-			"name": "Sanctum Circle",
-			"path": "res://data/supers/sanctum_circle.tres",
-			"pools": [
-				"scholar"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:scholar",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "faith_sanctum"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 1,
-			"description": "Heals you deeply and blesses you: harder hits, steady footing and full Mana for a while.",
-			"drawn": "cast only",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "second_life",
-			"kind": "super",
-			"name": "Second Life",
-			"path": "res://data/supers/second_life.tres",
-			"pools": [
-				"cleric"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:cleric",
-				"quest",
-				"catalog"
-			],
-			"stage": "faith_blessing"
 		},
 		{
 			"archetype": "cleric",
@@ -9041,6 +5860,7 @@
 			"rung": 4,
 			"sources": [
 				"pool:crusader",
+				"starter:crusader",
 				"quest",
 				"catalog"
 			],
@@ -9064,6 +5884,7 @@
 			"rung": 4,
 			"sources": [
 				"pool:monk",
+				"starter:monk",
 				"quest",
 				"catalog",
 				"preset"
@@ -9148,29 +5969,6 @@
 		{
 			"archetype": "cleric",
 			"bars": 0,
-			"description": "A great bronze bell of light drops on the nearest enemy and rings, Staggering everyone near.",
-			"drawn": "projectile (clap)",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "bell_of_judgment",
-			"kind": "special",
-			"name": "Bell of Judgment",
-			"path": "res://data/specials/bell_of_judgment.tres",
-			"pools": [
-				"monk"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:monk",
-				"quest",
-				"catalog"
-			],
-			"stage": "faith_sp_pillar"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 0,
 			"description": "A long blessing read aloud: it mends you and every ally near, then lets you move faster for a while.",
 			"drawn": "cast only",
 			"element": "sacred",
@@ -9214,7 +6012,7 @@
 		{
 			"archetype": "cleric",
 			"bars": 0,
-			"description": "Your armor glows: a heal, then steadier footing for a while.",
+			"description": "Your armor glows: a heal, then steadier footing and cheaper costs for a while.",
 			"drawn": "cast only",
 			"element": "holy",
 			"follow_ups": [],
@@ -9237,29 +6035,6 @@
 		{
 			"archetype": "cleric",
 			"bars": 0,
-			"description": "Sets the ground around you alight for four seconds: it burns every enemy who stands on it.",
-			"drawn": "projectile (flames)",
-			"element": "fire",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "burning_ground",
-			"kind": "special",
-			"name": "Burning Ground",
-			"path": "res://data/specials/burning_ground.tres",
-			"pools": [
-				"crusader"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:crusader",
-				"quest",
-				"catalog"
-			],
-			"stage": "faith_sp_zone"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 0,
 			"description": "Holds the book high: a beam of cathedral light pierces everything in a line, and its glow mends you.",
 			"drawn": "projectile (beam)",
 			"element": "holy",
@@ -9276,32 +6051,10 @@
 			"sources": [
 				"pool:scholar",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "faith_sp_bolt"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 0,
-			"description": "Chains of light shoot from the ground around you and drag every enemy near into your reach (Rooted).",
-			"drawn": "area (vortex)",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "chains_of_light",
-			"kind": "special",
-			"name": "Chains of Light",
-			"path": "res://data/specials/chains_of_light.tres",
-			"pools": [
-				"cleric"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:cleric",
-				"quest",
-				"catalog"
-			],
-			"stage": "faith_sp_burst"
 		},
 		{
 			"archetype": "cleric",
@@ -9326,29 +6079,6 @@
 		{
 			"archetype": "cleric",
 			"bars": 0,
-			"description": "A column of light falls on the nearest enemy and keeps burning there for three seconds.",
-			"drawn": "projectile (pillar)",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "column_of_judgment",
-			"kind": "special",
-			"name": "Column of Judgment",
-			"path": "res://data/specials/column_of_judgment.tres",
-			"pools": [
-				"cleric"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:cleric",
-				"quest",
-				"catalog"
-			],
-			"stage": "faith_sp_pillar"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 0,
 			"description": "Blesses the ground around you for four seconds: it burns every enemy that stands on it.",
 			"drawn": "projectile (rune)",
 			"element": "holy",
@@ -9366,7 +6096,8 @@
 				"pool:cleric",
 				"starter:cleric",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "faith_sp_zone"
 		},
@@ -9385,6 +6116,30 @@
 			"pools": [],
 			"rung": 3,
 			"sources": [
+				"catalog",
+				"preset"
+			],
+			"stage": "faith_sp_zone"
+		},
+		{
+			"archetype": "cleric",
+			"bars": 0,
+			"description": "Consecrates the ground around you for four seconds: enemies on it burn and must attack you, allies on it are mended, and you stand on it with hyperarmor.",
+			"drawn": "projectile (flames)",
+			"element": "fire",
+			"follow_ups": [],
+			"group": "faith",
+			"id": "burning_ground",
+			"kind": "special",
+			"name": "Consecration",
+			"path": "res://data/specials/burning_ground.tres",
+			"pools": [
+				"crusader"
+			],
+			"rung": 3,
+			"sources": [
+				"pool:crusader",
+				"quest",
 				"catalog",
 				"preset"
 			],
@@ -9414,54 +6169,6 @@
 				"preset"
 			],
 			"stage": "faith_sp_bolt"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 0,
-			"description": "A halo of four flames circles you for five seconds, burning whoever comes close.",
-			"drawn": "projectile (fireball)",
-			"element": "fire",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "flame_halo",
-			"kind": "special",
-			"name": "Flame Halo",
-			"path": "res://data/specials/flame_halo.tres",
-			"pools": [
-				"crusader"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:crusader",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "faith_sp_orbit"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 0,
-			"description": "Three motes of light circle you for five seconds, burning whoever comes close.",
-			"drawn": "projectile (orb)",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "halo_of_light",
-			"kind": "special",
-			"name": "Halo of Light",
-			"path": "res://data/specials/halo_of_light.tres",
-			"pools": [
-				"cleric"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:cleric",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "faith_sp_orbit"
 		},
 		{
 			"archetype": "cleric",
@@ -9547,14 +6254,15 @@
 				"pool:cleric",
 				"starter:cleric",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "faith_sp_bolt"
 		},
 		{
 			"archetype": "cleric",
 			"bars": 0,
-			"description": "Walks a quick circle of prayer: burning incense stays on the floor behind you, and your steps mend you.",
+			"description": "Walks a quick circle of prayer: burning incense stays on the floor behind you, your steps mend you, and every ally you pass through is mended too.",
 			"drawn": "strike shape (rush)",
 			"element": "fire",
 			"follow_ups": [],
@@ -9577,30 +6285,6 @@
 		{
 			"archetype": "cleric",
 			"bars": 0,
-			"description": "Rings a great bell of light: a wide shockwave that pushes everyone off and roots them.",
-			"drawn": "area (shockwave)",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "judgment_bell",
-			"kind": "special",
-			"name": "Judgment Bell",
-			"path": "res://data/specials/judgment_bell.tres",
-			"pools": [
-				"cleric"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:cleric",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "faith_sp_bell3d"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 0,
 			"description": "A pillar of holy fire on the nearest enemy that pins them (Rooted).",
 			"drawn": "projectile (pillar)",
 			"element": "holy",
@@ -9617,34 +6301,9 @@
 			"sources": [
 				"pool:crusader",
 				"quest",
-				"catalog",
-				"preset"
+				"catalog"
 			],
 			"stage": "faith_sp_pillar"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 0,
-			"description": "A verse of light circles you for five seconds, burning foes that come close; each line also mends you.",
-			"drawn": "projectile (glyph)",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "lantern_verse",
-			"kind": "special",
-			"name": "Lantern Verse",
-			"path": "res://data/specials/lantern_verse.tres",
-			"pools": [
-				"scholar"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:scholar",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "faith_sp_orbit"
 		},
 		{
 			"archetype": "cleric",
@@ -9874,29 +6533,6 @@
 		{
 			"archetype": "cleric",
 			"bars": 0,
-			"description": "A pyre on the nearest enemy that burns five seconds; standing near it heals you as it lights.",
-			"drawn": "projectile (flames)",
-			"element": "fire",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "pyre_of_faith",
-			"kind": "special",
-			"name": "Pyre of Faith",
-			"path": "res://data/specials/pyre_of_faith.tres",
-			"pools": [
-				"crusader"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:crusader",
-				"quest",
-				"catalog"
-			],
-			"stage": "faith_sp_zone"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 0,
 			"description": "Hurls a lance of light that pierces every enemy in a line and sets them Burning.",
 			"drawn": "projectile (spear)",
 			"element": "holy",
@@ -9940,29 +6576,6 @@
 				"catalog"
 			],
 			"stage": "faith_sp_emblem"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 0,
-			"description": "Brands a burning cross on the nearest enemy that keeps burning for three seconds.",
-			"drawn": "projectile (rune)",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "sacred_brand",
-			"kind": "special",
-			"name": "Sacred Brand",
-			"path": "res://data/specials/sacred_brand.tres",
-			"pools": [
-				"crusader"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:crusader",
-				"quest",
-				"catalog"
-			],
-			"stage": "faith_sp_zone"
 		},
 		{
 			"archetype": "cleric",
@@ -10060,54 +6673,6 @@
 		{
 			"archetype": "cleric",
 			"bars": 0,
-			"description": "Draws a holy circle on the nearest enemy that stays five seconds, burning and rooting all inside.",
-			"drawn": "projectile (rune)",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "sanctified_ground",
-			"kind": "special",
-			"name": "Sanctified Ground",
-			"path": "res://data/specials/sanctified_ground.tres",
-			"pools": [
-				"cleric"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:cleric",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "faith_sp_zone"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 0,
-			"description": "Six feathers of light circle you in a wide ring for six seconds, rooting whatever comes too close.",
-			"drawn": "projectile (spark)",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "seraph_guard",
-			"kind": "special",
-			"name": "Seraph Guard",
-			"path": "res://data/specials/seraph_guard.tres",
-			"pools": [
-				"cleric"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:cleric",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "faith_sp_orbit"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 0,
 			"description": "An open-palmed shove that throws the enemy back, Staggered, and heals you a little.",
 			"drawn": "melee shape (palm)",
 			"element": "holy",
@@ -10125,7 +6690,8 @@
 				"pool:cleric",
 				"starter:cleric",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "faith_sp_strike"
 		},
@@ -10152,53 +6718,6 @@
 				"preset"
 			],
 			"stage": "faith_sp_pillar"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 0,
-			"description": "A page of the holy book unfolds into a pillar of sunlight on the nearest enemy that stays three seconds.",
-			"drawn": "projectile (pillar)",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "sunlit_page",
-			"kind": "special",
-			"name": "Sunlit Page",
-			"path": "res://data/specials/sunlit_page.tres",
-			"pools": [
-				"scholar"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:scholar",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "faith_sp_pillar"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 0,
-			"description": "A wheel of holy fire spins around you for four seconds, burning everything that comes near.",
-			"drawn": "projectile (fireball)",
-			"element": "fire",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "sunrise_wheel",
-			"kind": "special",
-			"name": "Sunrise Wheel",
-			"path": "res://data/specials/sunrise_wheel.tres",
-			"pools": [
-				"monk"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:monk",
-				"quest",
-				"catalog"
-			],
-			"stage": "faith_sp_orbit"
 		},
 		{
 			"archetype": "cleric",
@@ -10247,53 +6766,6 @@
 				"preset"
 			],
 			"stage": "faith_sp_pillar"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 0,
-			"description": "Lights a sacred flame inside you: heals, then for a while your hits add holy fire.",
-			"drawn": "cast only",
-			"element": "fire",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "vigil_flame",
-			"kind": "special",
-			"name": "Vigil Flame",
-			"path": "res://data/specials/vigil_flame.tres",
-			"pools": [
-				"cleric"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:cleric",
-				"quest",
-				"catalog"
-			],
-			"stage": "faith_sp_emblem"
-		},
-		{
-			"archetype": "cleric",
-			"bars": 0,
-			"description": "A hush of holy light around you: untouchable as it starts, it Slows everyone near and mends you.",
-			"drawn": "area (holy_light)",
-			"element": "sacred",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "vow_of_silence",
-			"kind": "special",
-			"name": "Vow of Silence",
-			"path": "res://data/specials/vow_of_silence.tres",
-			"pools": [
-				"scholar"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:scholar",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "faith_sp_burst"
 		},
 		{
 			"archetype": "cleric",
@@ -10442,7 +6914,8 @@
 			"sources": [
 				"pool:crusader",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "faith_nova"
 		},
@@ -10483,29 +6956,6 @@
 			"sources": [
 				"catalog",
 				"preset"
-			],
-			"stage": "faith_ray"
-		},
-		{
-			"archetype": "crusader",
-			"bars": 1,
-			"description": "A sun rises behind you: holy fire floods the arena ahead and you are healed as it burns.",
-			"drawn": "projectile (fireball)",
-			"element": "fire",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "dawn_of_the_crusade",
-			"kind": "super",
-			"name": "Dawn of the Crusade",
-			"path": "res://data/supers/dawn_of_the_crusade.tres",
-			"pools": [
-				"crusader"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:crusader",
-				"quest",
-				"catalog"
 			],
 			"stage": "faith_ray"
 		},
@@ -10569,29 +7019,6 @@
 		{
 			"archetype": "crusader",
 			"bars": 1,
-			"description": "Swears an unbreakable vow before the party: a deep heal for you and every ally near, and harder hits for a while.",
-			"drawn": "cast only",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "unbroken_vow",
-			"kind": "super",
-			"name": "Unbroken Vow",
-			"path": "res://data/supers/unbroken_vow.tres",
-			"pools": [
-				"crusader"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:crusader",
-				"quest",
-				"catalog"
-			],
-			"stage": "faith_blessing"
-		},
-		{
-			"archetype": "crusader",
-			"bars": 1,
 			"description": "A rapid flurry of blows ending in a fiery finisher that knocks the target far back and sets them burning.",
 			"drawn": "strike shape (arc)",
 			"element": "fire",
@@ -10646,7 +7073,8 @@
 			"sources": [
 				"pool:crusader",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "faith_sp_burst"
 		},
@@ -10752,54 +7180,7 @@
 		{
 			"archetype": "crusader",
 			"bars": 0,
-			"description": "Whirls the flail around you, Hyperarmored, a ring of holy fire that burns everyone near.",
-			"drawn": "area (spin)",
-			"element": "fire",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "holy_flail_spin",
-			"kind": "special",
-			"name": "Holy Flail Spin",
-			"path": "res://data/specials/holy_flail_spin.tres",
-			"pools": [
-				"crusader"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:crusader",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "faith_sp_strike"
-		},
-		{
-			"archetype": "crusader",
-			"bars": 0,
-			"description": "Becomes an iron saint: Hyperarmored for a moment, healed, then harder hits and big poise for a while.",
-			"drawn": "cast only",
-			"element": "holy",
-			"follow_ups": [],
-			"group": "faith",
-			"id": "iron_saint",
-			"kind": "special",
-			"name": "Iron Saint",
-			"path": "res://data/specials/iron_saint.tres",
-			"pools": [
-				"crusader"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:crusader",
-				"quest",
-				"catalog"
-			],
-			"stage": "faith_sp_emblem"
-		},
-		{
-			"archetype": "crusader",
-			"bars": 0,
-			"description": "Takes the blow and answers it: a Hyperarmored stance that heals you and ends in a crushing swing.",
+			"description": "Takes the blow and answers it: a Hyperarmored stance that heals you and ends in a crushing swing. Taunts what it hits.",
 			"drawn": "area (holy_light)",
 			"element": "holy",
 			"follow_ups": [
@@ -10936,14 +7317,15 @@
 			"sources": [
 				"pool:druid",
 				"quest",
-				"catalog"
+				"catalog",
+				"preset"
 			],
 			"stage": "wild_grove"
 		},
 		{
 			"archetype": "druid",
 			"bars": 2,
-			"description": "Unleashes nature's wrath over a very wide area for a long time, pulling foes in and poisoning them; landing it grants Wild Heart: refilled resources, poise.",
+			"description": "Unleashes nature's wrath over a very wide area for a long time, pulling foes in and poisoning them; landing it grants Wild Heart: refilled resources, poise and cheaper costs.",
 			"drawn": "area (thorns)",
 			"element": "nature",
 			"follow_ups": [],
@@ -10975,90 +7357,6 @@
 			"pools": [],
 			"rung": 4,
 			"sources": [
-				"catalog",
-				"preset"
-			],
-			"stage": "wild_beast"
-		},
-		{
-			"archetype": "druid",
-			"bars": 1,
-			"description": "The earth answers: a slam that raises a forest of spikes, then roots everything around.",
-			"drawn": "area (quake)",
-			"element": "nature",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Calls a strike down in front of you and leaves the target Rooted.",
-					"drawn": "projectile (thorns)",
-					"element": "nature",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "gaias_wrath_roots",
-					"kind": "super",
-					"name": "Gaia's Wrath Roots",
-					"path": "res://data/supers/gaias_wrath_roots.tres",
-					"pools": [],
-					"rung": 4,
-					"sources": [],
-					"stage": "wild_grove"
-				}
-			],
-			"group": "wild",
-			"id": "gaias_wrath",
-			"kind": "super",
-			"name": "Gaia's Wrath",
-			"path": "res://data/supers/gaias_wrath.tres",
-			"pools": [
-				"druid"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:druid",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "wild_grove"
-		},
-		{
-			"archetype": "druid",
-			"bars": 1,
-			"description": "Calls the spirit bear to your side and mauls alongside it: a flurry, then a crushing blow.",
-			"drawn": "strike shape (arc)",
-			"element": "nature",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Sends out a familiar that fights on its own and leaves the target Staggered.",
-					"drawn": "projectile (orb)",
-					"element": "nature",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "grizzly_rampage_maul",
-					"kind": "super",
-					"name": "Grizzly Rampage Maul",
-					"path": "res://data/supers/grizzly_rampage_maul.tres",
-					"pools": [],
-					"rung": 4,
-					"sources": [],
-					"stage": "wild_beast"
-				}
-			],
-			"group": "wild",
-			"id": "grizzly_rampage",
-			"kind": "super",
-			"name": "Grizzly Rampage",
-			"path": "res://data/supers/grizzly_rampage.tres",
-			"pools": [
-				"druid"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:druid",
-				"quest",
 				"catalog",
 				"preset"
 			],
@@ -11165,6 +7463,29 @@
 		{
 			"archetype": "druid",
 			"bars": 0,
+			"description": "Takes the shape of the great bear for ten seconds: half as much Health again and a roar that makes the enemies near you attack you.",
+			"drawn": "area (roar)",
+			"element": "nature",
+			"follow_ups": [],
+			"group": "wild",
+			"id": "primal_avatar",
+			"kind": "special",
+			"name": "Bear Shape",
+			"path": "res://data/specials/primal_avatar.tres",
+			"pools": [
+				"druid"
+			],
+			"rung": 3,
+			"sources": [
+				"pool:druid",
+				"quest",
+				"catalog"
+			],
+			"stage": "wild_sp_buff"
+		},
+		{
+			"archetype": "druid",
+			"bars": 0,
 			"description": "Releases a slow-drifting cloud of spores that hits repeatedly and poisons whoever it touches.",
 			"drawn": "projectile (cloud)",
 			"element": "nature",
@@ -11201,29 +7522,6 @@
 				"preset"
 			],
 			"stage": "wild_sp_orbit"
-		},
-		{
-			"archetype": "druid",
-			"bars": 0,
-			"description": "Stamps the ground and a spike of stone shoots up under the nearest enemy, launching them.",
-			"drawn": "projectile (thorns)",
-			"element": "nature",
-			"follow_ups": [],
-			"group": "wild",
-			"id": "earth_spike",
-			"kind": "special",
-			"name": "Earth Spike",
-			"path": "res://data/specials/earth_spike.tres",
-			"pools": [
-				"druid"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:druid",
-				"quest",
-				"catalog"
-			],
-			"stage": "wild_sp_grow"
 		},
 		{
 			"archetype": "druid",
@@ -11268,53 +7566,6 @@
 		{
 			"archetype": "druid",
 			"bars": 0,
-			"description": "Howls for the pack: two spirit wolves hunt at your side, and you fight on Hyperarmored for a moment.",
-			"drawn": "projectile (orb)",
-			"element": "nature",
-			"follow_ups": [],
-			"group": "wild",
-			"id": "pack_leader",
-			"kind": "special",
-			"name": "Pack Leader",
-			"path": "res://data/specials/pack_leader.tres",
-			"pools": [
-				"druid"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:druid",
-				"quest",
-				"catalog",
-				"preset"
-			],
-			"stage": "wild_sp_bolt"
-		},
-		{
-			"archetype": "druid",
-			"bars": 0,
-			"description": "Takes the shape of the great beast: long Hyperarmor, harder hits and faster steps for a while.",
-			"drawn": "cast only",
-			"element": "nature",
-			"follow_ups": [],
-			"group": "wild",
-			"id": "primal_avatar",
-			"kind": "special",
-			"name": "Primal Avatar",
-			"path": "res://data/specials/primal_avatar.tres",
-			"pools": [
-				"druid"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:druid",
-				"quest",
-				"catalog"
-			],
-			"stage": "wild_sp_buff"
-		},
-		{
-			"archetype": "druid",
-			"bars": 0,
 			"description": "Lashes out with a fast, short-range thorny vine that pulls the target toward you.",
 			"drawn": "projectile (vine)",
 			"element": "nature",
@@ -11331,6 +7582,29 @@
 				"preset"
 			],
 			"stage": "wild_sp_grow"
+		},
+		{
+			"archetype": "druid",
+			"bars": 0,
+			"description": "Takes the shape of the wolf for ten seconds: faster steps, faster Skills and a bite of extra damage on every hit. The damage shape, where the bear is the tank.",
+			"drawn": "cast only",
+			"element": "nature",
+			"follow_ups": [],
+			"group": "wild",
+			"id": "wolf_form",
+			"kind": "special",
+			"name": "Wolf Form",
+			"path": "res://data/specials/wolf_form.tres",
+			"pools": [
+				"druid"
+			],
+			"rung": 3,
+			"sources": [
+				"pool:druid",
+				"quest",
+				"catalog"
+			],
+			"stage": "wild_sp_buff"
 		},
 		{
 			"archetype": "monk",
@@ -11373,7 +7647,7 @@
 		{
 			"archetype": "monk",
 			"bars": 2,
-			"description": "Dashes far forward into a rapid flurry of blows that sets the target burning; landing it grants Nirvana, extra poise for a few seconds.",
+			"description": "Dashes far forward into a rapid flurry of blows that sets the target burning; landing it grants Nirvana, extra poise and cheaper costs for a few seconds.",
 			"drawn": "strike shape (rush)",
 			"element": "lightning",
 			"follow_ups": [],
@@ -11514,70 +7788,6 @@
 		{
 			"archetype": "monk",
 			"bars": 1,
-			"description": "Vaults across the arena reaping everyone in reach, Marking them, and each soul taken mends you.",
-			"drawn": "strike shape (rush)",
-			"element": "arcane",
-			"follow_ups": [],
-			"group": "wild",
-			"id": "harvest_of_souls",
-			"kind": "super",
-			"name": "Harvest of Souls",
-			"path": "res://data/supers/harvest_of_souls.tres",
-			"pools": [
-				"monk"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:monk",
-				"quest",
-				"catalog"
-			],
-			"stage": "wild_rush"
-		},
-		{
-			"archetype": "monk",
-			"bars": 1,
-			"description": "A hundred hands of light pummel the enemy ahead, then the last one Marks them while the prayer mends you.",
-			"drawn": "melee shape (palm)",
-			"element": "holy",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Heals you.",
-					"drawn": "melee shape (palm)",
-					"element": "holy",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "hundred_hand_prayer_seal",
-					"kind": "super",
-					"name": "Hundred Hand Seal",
-					"path": "res://data/supers/hundred_hand_prayer_seal.tres",
-					"pools": [],
-					"rung": 4,
-					"sources": [],
-					"stage": "wild_flurry"
-				}
-			],
-			"group": "wild",
-			"id": "hundred_hand_prayer",
-			"kind": "super",
-			"name": "Hundred Hand Prayer",
-			"path": "res://data/supers/hundred_hand_prayer.tres",
-			"pools": [
-				"monk"
-			],
-			"rung": 4,
-			"sources": [
-				"pool:monk",
-				"quest",
-				"catalog"
-			],
-			"stage": "wild_flurry"
-		},
-		{
-			"archetype": "monk",
-			"bars": 1,
 			"description": "A blur of palm strikes that hits many times, ending in a burning finishing palm that knocks the target far back.",
 			"drawn": "strike shape (arc)",
 			"element": "lightning",
@@ -11616,7 +7826,7 @@
 		{
 			"archetype": "monk",
 			"bars": 1,
-			"description": "Calls a thunderbolt down at a distance that hits hard and staggers the target, slowing them; landing it briefly adds poise.",
+			"description": "Calls a thunderbolt down at a distance that hits hard and staggers the target, slowing them; landing it briefly adds poise and cheaper Skills.",
 			"drawn": "projectile (lightning)",
 			"element": "lightning",
 			"follow_ups": [],
@@ -11676,7 +7886,7 @@
 		{
 			"archetype": "monk",
 			"bars": 1,
-			"description": "Fires a beam of sunlight from your palm that hits several times and roots the target; landing it adds poise for a while.",
+			"description": "Fires a beam of sunlight from your palm that hits several times and roots the target; landing it adds poise and cheaper Skills for a while.",
 			"drawn": "projectile (beam)",
 			"element": "holy",
 			"follow_ups": [],
@@ -11735,30 +7945,7 @@
 		{
 			"archetype": "monk",
 			"bars": 0,
-			"description": "Opens the third eye: faster moves and steps, and a little more damage on every hit for a while.",
-			"drawn": "cast only",
-			"element": "ki",
-			"follow_ups": [],
-			"group": "wild",
-			"id": "enlightenment",
-			"kind": "special",
-			"name": "Enlightenment",
-			"path": "res://data/specials/enlightenment.tres",
-			"pools": [
-				"monk"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:monk",
-				"quest",
-				"catalog"
-			],
-			"stage": "wild_sp_buff"
-		},
-		{
-			"archetype": "monk",
-			"bars": 0,
-			"description": "A full circle of the scythe along the floor that drags foes in, Staggers and Marks them, and mends you.",
+			"description": "A full circle of the scythe along the floor that drags foes in, Staggers them and puts the Mark of Life on them: every hit on the mark mends whoever lands it.",
 			"drawn": "area (sweep)",
 			"element": "slash",
 			"follow_ups": [],
@@ -11801,29 +7988,6 @@
 		{
 			"archetype": "monk",
 			"bars": 0,
-			"description": "A calm breath that refills your dodge charges and lightens your step for a few seconds.",
-			"drawn": "cast only",
-			"element": "ki",
-			"follow_ups": [],
-			"group": "wild",
-			"id": "lotus_breath",
-			"kind": "special",
-			"name": "Lotus Breath",
-			"path": "res://data/specials/lotus_breath.tres",
-			"pools": [
-				"monk"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:monk",
-				"quest",
-				"catalog"
-			],
-			"stage": "wild_sp_buff"
-		},
-		{
-			"archetype": "monk",
-			"bars": 0,
 			"description": "Swings the scythe to send a hard-hitting blade of wind flying forward.",
 			"drawn": "projectile (crescent)",
 			"element": "slash",
@@ -11840,29 +8004,6 @@
 				"preset"
 			],
 			"stage": "wild_sp_wave"
-		},
-		{
-			"archetype": "monk",
-			"bars": 0,
-			"description": "Hangs a soul lantern on the scythe: three spirit flames orbit you, Marking and burning foes, mending you.",
-			"drawn": "projectile (orb)",
-			"element": "ki",
-			"follow_ups": [],
-			"group": "wild",
-			"id": "soul_lantern",
-			"kind": "special",
-			"name": "Soul Lantern",
-			"path": "res://data/specials/soul_lantern.tres",
-			"pools": [
-				"monk"
-			],
-			"rung": 3,
-			"sources": [
-				"pool:monk",
-				"quest",
-				"catalog"
-			],
-			"stage": "wild_sp_bolt"
 		},
 		{
 			"archetype": "monk",
@@ -11887,7 +8028,7 @@
 		{
 			"archetype": "monk",
 			"bars": 0,
-			"description": "Spins the scythe around you, hitting nearby foes repeatedly and staggering them; contact grants brief extra poise.",
+			"description": "Spins the scythe around you, hitting nearby foes repeatedly and staggering them; contact grants brief extra poise and cheaper Skills.",
 			"drawn": "area (spin)",
 			"element": "slash",
 			"follow_ups": [],
@@ -11907,7 +8048,7 @@
 		{
 			"archetype": "monk",
 			"bars": 0,
-			"description": "An invulnerable backstep on the wind, followed by several seconds of extra poise.",
+			"description": "An invulnerable backstep on the wind, followed by several seconds of extra poise and cheaper Skills.",
 			"drawn": "strike shape (rush)",
 			"element": "slash",
 			"follow_ups": [],
@@ -12114,288 +8255,6 @@
 				"catalog"
 			],
 			"stage": "wild_grab"
-		},
-		{
-			"archetype": "neutral",
-			"bars": 1,
-			"description": "Rushes in and grabs the first enemy it reaches, then swings them around, hitting everyone close and hurling them away staggered. Invulnerable at the start.",
-			"drawn": "melee shape (crash)",
-			"element": "blunt",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Hits everything around you and leaves the target Staggered.",
-					"drawn": "area (gale)",
-					"element": "blunt",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "giant_swing_spin",
-					"kind": "super",
-					"name": "Giant Swing Spin",
-					"path": "res://data/supers/giant_swing_spin.tres",
-					"pools": [],
-					"rung": 4,
-					"sources": [],
-					"stage": "wild_grab"
-				}
-			],
-			"group": "wild",
-			"id": "giant_swing",
-			"kind": "super",
-			"name": "Giant Swing",
-			"path": "res://data/supers/giant_swing.tres",
-			"pools": [],
-			"rung": 4,
-			"sources": [
-				"starter:barbarian",
-				"starter:ranger",
-				"starter:druid",
-				"quest",
-				"catalog"
-			],
-			"stage": "wild_grab"
-		},
-		{
-			"archetype": "neutral",
-			"bars": 1,
-			"description": "A blur of open-hand slaps that hits many times, ending in a palm strike that sends the target flying and staggered. Invulnerable at the start.",
-			"drawn": "melee shape (palm)",
-			"element": "blunt",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Strikes whatever is close in front of you and leaves the target Staggered.",
-					"drawn": "melee shape (palm)",
-					"element": "ki",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "hundred_hand_slap_finisher",
-					"kind": "super",
-					"name": "Hundred Hand Slap Finisher",
-					"path": "res://data/supers/hundred_hand_slap_finisher.tres",
-					"pools": [],
-					"rung": 4,
-					"sources": [],
-					"stage": "wild_flurry"
-				}
-			],
-			"group": "wild",
-			"id": "hundred_hand_slap",
-			"kind": "super",
-			"name": "Hundred Hand Slap",
-			"path": "res://data/supers/hundred_hand_slap.tres",
-			"pools": [],
-			"rung": 4,
-			"sources": [
-				"starter:wizard",
-				"starter:crusader",
-				"starter:assassin",
-				"starter:monk",
-				"quest",
-				"catalog"
-			],
-			"stage": "wild_flurry"
-		},
-		{
-			"archetype": "neutral",
-			"bars": 1,
-			"description": "Tenses every muscle with a shout that blasts enemies around you back, then fights on with much more poise and faster attacks for a while. Invulnerable at the start.",
-			"drawn": "area (chi)",
-			"element": "ki",
-			"follow_ups": [],
-			"group": "wild",
-			"id": "iron_body",
-			"kind": "super",
-			"name": "Iron Body",
-			"path": "res://data/supers/iron_body.tres",
-			"pools": [],
-			"rung": 4,
-			"sources": [
-				"starter:cleric",
-				"starter:gladiator",
-				"starter:scholar",
-				"quest",
-				"catalog"
-			],
-			"stage": "wild_aura"
-		},
-		{
-			"archetype": "neutral",
-			"bars": 1,
-			"description": "Kicks so fast the legs blur, hitting everything in front of you ten times, then a last kick knocks the target away, staggered. Invulnerable at the start.",
-			"drawn": "melee shape (kick)",
-			"element": "lightning",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Strikes whatever is close in front of you and leaves the target Staggered.",
-					"drawn": "melee shape (kick)",
-					"element": "lightning",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "lightning_legs_finisher",
-					"kind": "super",
-					"name": "Lightning Legs Finisher",
-					"path": "res://data/supers/lightning_legs_finisher.tres",
-					"pools": [],
-					"rung": 4,
-					"sources": [],
-					"stage": "wild_flurry"
-				}
-			],
-			"group": "wild",
-			"id": "lightning_legs",
-			"kind": "super",
-			"name": "Lightning Legs",
-			"path": "res://data/supers/lightning_legs.tres",
-			"pools": [],
-			"rung": 4,
-			"sources": [
-				"starter:barbarian",
-				"starter:ranger",
-				"starter:druid",
-				"quest",
-				"catalog"
-			],
-			"stage": "wild_flurry"
-		},
-		{
-			"archetype": "neutral",
-			"bars": 1,
-			"description": "Roars a huge wave of sound that rolls forward, hitting three times, pushing enemies back and staggering them. Invulnerable at the start.",
-			"drawn": "projectile (roar)",
-			"element": "blunt",
-			"follow_ups": [],
-			"group": "wild",
-			"id": "lions_roar",
-			"kind": "super",
-			"name": "Lion's Roar",
-			"path": "res://data/supers/lions_roar.tres",
-			"pools": [],
-			"rung": 4,
-			"sources": [
-				"starter:wizard",
-				"starter:crusader",
-				"starter:assassin",
-				"starter:monk",
-				"quest",
-				"catalog"
-			],
-			"stage": "wild_roar"
-		},
-		{
-			"archetype": "neutral",
-			"bars": 1,
-			"description": "Leaps a long way feet first and crashes into the first enemy it reaches, sending them flying and staggered. Invulnerable at the start.",
-			"drawn": "melee shape (kick)",
-			"element": "blunt",
-			"follow_ups": [],
-			"group": "wild",
-			"id": "meteor_drop_kick",
-			"kind": "super",
-			"name": "Meteor Drop Kick",
-			"path": "res://data/supers/meteor_drop_kick.tres",
-			"pools": [],
-			"rung": 4,
-			"sources": [
-				"starter:cleric",
-				"starter:gladiator",
-				"starter:scholar",
-				"quest",
-				"catalog"
-			],
-			"stage": "wild_rush"
-		},
-		{
-			"archetype": "neutral",
-			"bars": 1,
-			"description": "Steps in with quick jabs to the target's pressure points, ending in a strike that binds them in place. Invulnerable at the start.",
-			"drawn": "melee shape (fist)",
-			"element": "blunt",
-			"follow_ups": [
-				{
-					"archetype": "neutral",
-					"bars": 0,
-					"description": "Strikes whatever is close in front of you and leaves the target Rooted.",
-					"drawn": "melee shape (palm)",
-					"element": "ki",
-					"follow_ups": [],
-					"group": "wild",
-					"id": "pressure_points_finisher",
-					"kind": "super",
-					"name": "Pressure Points Finisher",
-					"path": "res://data/supers/pressure_points_finisher.tres",
-					"pools": [],
-					"rung": 4,
-					"sources": [],
-					"stage": "wild_flurry"
-				}
-			],
-			"group": "wild",
-			"id": "pressure_points",
-			"kind": "super",
-			"name": "Pressure Points",
-			"path": "res://data/supers/pressure_points.tres",
-			"pools": [],
-			"rung": 4,
-			"sources": [
-				"starter:cleric",
-				"starter:gladiator",
-				"starter:scholar",
-				"quest",
-				"catalog"
-			],
-			"stage": "wild_flurry"
-		},
-		{
-			"archetype": "neutral",
-			"bars": 1,
-			"description": "Flips upside down and spins forward through enemies with whirling kicks, hitting everyone around you five times. Invulnerable at the start.",
-			"drawn": "area (gale)",
-			"element": "blunt",
-			"follow_ups": [],
-			"group": "wild",
-			"id": "spinning_bird_kick",
-			"kind": "super",
-			"name": "Spinning Bird Kick",
-			"path": "res://data/supers/spinning_bird_kick.tres",
-			"pools": [],
-			"rung": 4,
-			"sources": [
-				"starter:wizard",
-				"starter:crusader",
-				"starter:assassin",
-				"starter:monk",
-				"quest",
-				"catalog"
-			],
-			"stage": "wild_ascent"
-		},
-		{
-			"archetype": "neutral",
-			"bars": 1,
-			"description": "Pours your ki into a huge beam that blasts far ahead, hitting five times and carrying the target with it, staggered. Invulnerable at the start.",
-			"drawn": "projectile (beam)",
-			"element": "ki",
-			"follow_ups": [],
-			"group": "wild",
-			"id": "spirit_cannon",
-			"kind": "super",
-			"name": "Spirit Cannon",
-			"path": "res://data/supers/spirit_cannon.tres",
-			"pools": [],
-			"rung": 4,
-			"sources": [
-				"starter:barbarian",
-				"starter:ranger",
-				"starter:druid",
-				"quest",
-				"catalog"
-			],
-			"stage": "wild_beam"
 		},
 		{
 			"archetype": "neutral",

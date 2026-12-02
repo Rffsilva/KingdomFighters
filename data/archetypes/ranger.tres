@@ -14,9 +14,9 @@
 [ext_resource type="Resource" path="res://data/specials/backflip_shot.tres" id="sk_special_1"]
 [ext_resource type="Resource" path="res://data/specials/snare_wire.tres" id="sk_special_2"]
 [ext_resource type="Resource" path="res://data/specials/hunters_shadow_step.tres" id="sk_special_3"]
-[ext_resource type="Resource" path="res://data/supers/spirit_cannon.tres" id="sk_super_0"]
-[ext_resource type="Resource" path="res://data/supers/giant_swing.tres" id="sk_super_1"]
-[ext_resource type="Resource" path="res://data/supers/lightning_legs.tres" id="sk_super_2"]
+[ext_resource type="Resource" path="res://data/supers/storm_of_arrows.tres" id="sk_super_0"]
+[ext_resource type="Resource" path="res://data/supers/hunters_verdict.tres" id="sk_super_1"]
+[ext_resource type="Resource" path="res://data/supers/wolf_pack_volley.tres" id="sk_super_2"]
 
 [resource]
 script = ExtResource("1_script")

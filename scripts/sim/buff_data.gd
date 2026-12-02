@@ -46,6 +46,9 @@ extends Resource
 ## Damage taken, in percent (60 = 40% less), and a shell that cracks: once the wearer has taken this percent of its max
 ## Health in damage the buff ends. Mogrash's Stoneskin.
 @export var damage_taken_percent := 100
+## A bigger body (the Druid's bear shape, trinity step 6a): max Health in percent (150 = half as much again) while
+## the buff lasts; the extra is given as the buff starts and taken back as it ends (Health never above the max).
+@export var max_health_percent := 100
 @export var crack_percent := 0
 
 

@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"emperors_decree"
 display_name = "Emperor's Decree"
-description = "A Hyperarmored dash through the whole crowd that Marks every enemy it cuts."
+description = "A Hyperarmored dash through the whole crowd that Marks every enemy it cuts and hits one under a third of its Health half as hard again."
 required_class = 1
 kind = 0
 startup = 10
@@ -26,6 +26,7 @@ is_special = true
 cooldown_ticks = 1200
 hit_status = ExtResource("2_ref")
 hyperarmor_percent = 50
+execute_percent = 50
 mark_percent = 25
 mark_frames = 360
 move_distance = 300
