@@ -26,6 +26,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 Everything that waits only for Ricardo to look, listen or play, gathered from the sections they were in (2026-11-11, polish thread). A thread that leaves a hand check adds it here, not under its system.
 
 ### Alone, in a browser, on a pad or a phone
+- [ ] **Ricardo's hand checks for Half A**: a Crypt floor alone, a Versus duel, a cast and an Interrupt, a Champion's painted heavy. (added 2026-12-02, step 5)
+  **Status:** ask · **Size:** S · **Waiting for:** Ricardo
 - [ ] **The castle as one place: walk it** (added 2026-11-14, thread "Castle courtyard"; design: [design/castle.md](design/castle.md)): walk from the gate to the throne at level 10 and at level 30 (and see the shut doors below level 10); open each station in the great hall on pad, touch and mouse; start a two player duel from the Pit Marshal at the tiltyard; judge the look of the whole castle on your machine (dark? the Smithy and Tavern near the wall; the Warden and the Herald stand in front of their own gate and door; the Online sign is partly covered). Shots: `tools/courtyard_shots.gd level=30`. **Status:** ask · **Size:** S · **Waiting for:** Ricardo's hand-check
 - [ ] **Look at the rebuilt armor and weapons** (added 2026-11-14, gear look pass, sheet in project files `gear-look-pass/armor_before_after.png`): in the Armory or the Training Room put on the Assassin's, Wizard's, Ranger's, Cleric's, Gladiator's and Druid's tiers 1 to 4 and say which outlines still read generic. Known weak spots: the Wizard's tier 1 cap and the Cleric's tier 1 coif are still plain blocks from the front; the Barbarian's tier 3 claws and tier 4 runes show less in play than on the icon (the head is seen end-on).
 - [ ] **Use the menus with the mouse alone** (added 2026-11-14, mouse menus thread, [controls.md](design/controls.md#menu-navigation-built-2026-10-25)): hover and click through the Armory (the pointer over a slot rings it, a click shows its choices), the realm map (the cursor follows the pointer) and one long list (hovering must not scroll it). The audit hovered every control; a real mouse in the web build was not tried.
@@ -97,8 +99,6 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [ ] **CHANNEL cast shape has no Skill yet**: the rule is built and tested, no Skill uses it. (added 2026-12-02, step 5)
   **Status:** on request · **Size:** S · **Waiting for:** a Skill that should channel
-- [ ] **Ricardo's hand checks for Half A**: a Crypt floor alone, a Versus duel, a cast and an Interrupt, a Champion's painted heavy. (added 2026-12-02, step 5)
-  **Status:** ask · **Size:** S · **Waiting for:** Ricardo
 
 ## Roles, stats and Skills (decided 2026-11-26, design: [design/roles-and-stats.md](design/roles-and-stats.md))
 - [ ] **Stats step**: Precision (Dexterity + Speed), school scaling by stat, Spell power, Strength poise and threat, Intelligence cooldown cut, Precision amplifier, one reset of points. (added 2026-11-26, trinity thread)
