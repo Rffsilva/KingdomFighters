@@ -77,6 +77,8 @@ extends Resource
 ## Interrupt (or a Stun) on a cast locks the Skill for this many frames.
 @export var cast_walk_percent := 50
 @export var interrupt_lock_frames := 180
+## A CAST Skill's damage and healing grow by this percent for each second of its cast time (0 switches it off).
+@export var cast_power_percent_per_second := 25
 ## Enemy attacks you can read (step 4): a fighter whose unit `telegraphs` winds up its heavy, its Unique and its
 ## Skills for at least this many frames (0.6 s), the view painting where they land. Light and medium swings stay.
 @export var telegraph_min_frames := 36
