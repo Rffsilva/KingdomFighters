@@ -10,3 +10,6 @@ radius = 80
 spawn_distance = 0
 max_hits = 8
 hit_interval = 30
+heal_pulse = 8
+heal_interval = 60
+hyperarmor_percent = 40

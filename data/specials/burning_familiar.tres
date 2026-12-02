@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/burning_familiar_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"burning_familiar"
+display_name = "Burning Familiar"
+description = "A familiar of holy light steps out of the book and hunts the nearest enemy for seven seconds, burning whatever it strikes. The damage build, where the Familiar Tome is the healing one."
+required_class = 2
+kind = 0
+startup = 120
+active = 2
+recovery = 22
+cast_shape = 1
+damage = 14
+hitstun = 18
+blockstun = 6
+poise = 1
+hitstop = 12
+push_distance = 20
+push_frames = 6
+is_special = true
+cooldown_ticks = 1200
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+requires_intelligence = 54
+requires_spirit = 48

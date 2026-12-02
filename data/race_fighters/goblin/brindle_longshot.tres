@@ -5,14 +5,14 @@
 [ext_resource type="Resource" path="res://data/specials/snare_wire.tres" id="s0"]
 [ext_resource type="Resource" path="res://data/specials/hunters_shadow_step.tres" id="s1"]
 [ext_resource type="Resource" path="res://data/specials/mark_for_death.tres" id="s2"]
-[ext_resource type="Resource" path="res://data/specials/venom_trap.tres" id="s3"]
-[ext_resource type="Resource" path="res://data/specials/tempest_step.tres" id="s4"]
+[ext_resource type="Resource" path="res://data/specials/hamstring_bolt.tres" id="s3"]
+[ext_resource type="Resource" path="res://data/specials/afterimage_strike.tres" id="s4"]
 [ext_resource type="Resource" path="res://data/specials/moment_of_the_hunt.tres" id="s5"]
 [ext_resource type="Resource" path="res://data/supers/hunters_verdict.tres" id="s6"]
 [ext_resource type="Resource" path="res://data/supers/storm_of_arrows.tres" id="s7"]
 [ext_resource type="Resource" path="res://data/supers/perfect_kill.tres" id="s8"]
-[ext_resource type="Resource" path="res://data/supers/infinite_blades.tres" id="s9"]
-[ext_resource type="Resource" path="res://data/supers/final_hunt.tres" id="s10"]
+[ext_resource type="Resource" path="res://data/supers/vanishing_assault.tres" id="s9"]
+[ext_resource type="Resource" path="res://data/supers/wolf_pack_volley.tres" id="s10"]
 
 [resource]
 script = ExtResource("1_script")

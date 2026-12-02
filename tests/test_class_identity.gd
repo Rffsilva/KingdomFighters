@@ -486,8 +486,8 @@ func test_the_ai_casts_orbit_and_seek_skills_from_their_ring() -> void:
 	a.projectile = seek
 	_check(EnemyAi.reach_of(a) == 300, "ai_cast_range overrides it")
 	var worst := 0
-	for path in ["res://data/supers/raven_storm_projectile.tres", "res://data/supers/wisp_choir_projectile.tres",
-			"res://data/supers/spirit_menagerie_projectile.tres"]:
+	for path in ["res://data/supers/raven_storm_projectile.tres", "res://data/supers/owl_parliament_court_projectile.tres",
+			"res://data/supers/call_of_the_pack_projectile.tres"]:
 		var shot: ProjectileData = load(path)
 		a.projectile = shot
 		worst = maxi(worst, EnemyAi.reach_of(a))

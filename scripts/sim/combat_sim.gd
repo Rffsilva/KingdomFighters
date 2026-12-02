@@ -1048,6 +1048,9 @@ func _apply_action_motion(f: FighterState) -> void:
 	if a.stop_on_contact and f.contact:
 		return
 	f.moved_on_tick = f.action_tick
+	if a.blink_to_shade and first == 0 and _blink_to_shade(f):
+		f.moved_on_tick = a.move_start + a.move_frames
+		return
 	var distance := a.move_distance
 	if a.kind == ActionData.Kind.DODGE:
 		distance = distance * f.stats.dodge_distance_percent() / 100
@@ -1066,6 +1069,46 @@ func _apply_action_motion(f: FighterState) -> void:
 		if a.stop_in_range and _anyone_in_hitbox(f, true):
 			return
 		f.pos += _spread(total, k, a.move_frames)
+		if a.pass_heal:
+			_mend_passed(f, a)
+
+
+## Incense Trail: the allies the dash passes through are healed once each.
+func _mend_passed(f: FighterState, a: ActionData) -> void:
+	var me := fighters.find(f)
+	for j in fighters.size():
+		var t := fighters[j]
+		if j == me or j >= 62 or (f.pass_healed_mask >> j) & 1 == 1 or hostile(f, t) or t.stats.replica \
+				or t.lies_dead() or t.status == FighterState.Status.KO or t.health_milli <= 0:
+			continue
+		var reach := (f.stats.radius() + t.stats.radius()) * UNITS_PER_PX
+		var d := t.pos - f.pos
+		if d.x * d.x + d.y * d.y > reach * reach:
+			continue
+		f.pass_healed_mask |= 1 << j
+		var healed := heal(t, skill_heal_milli(f, a, a.heal))
+		add_heal_threat(me, healed)
+		events.append({"type": "heal", "target": j, "amount": (healed + 500) / 1000, "healer": me})
+
+
+## Umbral Step: the user rises at its farthest Shade within twice the dash's length. True when it blinked.
+func _blink_to_shade(f: FighterState) -> bool:
+	var me := fighters.find(f)
+	var reach := f.action.move_distance * 2 * UNITS_PER_PX
+	var best: ProjectileState = null
+	var best_d := -1
+	for p in projectiles:
+		if p.owner != me or not p.action.projectile.shade:
+			continue
+		var d := (p.pos - f.pos).length_squared()
+		if d <= reach * reach and d > best_d:
+			best = p
+			best_d = d
+	if best == null:
+		return false
+	f.pos = best.pos
+	events.append({"type": "blink", "fighter": me, "pos": f.pos})
+	return true
 
 
 ## Whether aim assist steers `a` when `f` uses it: a Unique or Skill (not a
@@ -1419,7 +1462,7 @@ func _resolve_hits() -> void:
 		# Riposte gems for a moment after a parry.
 		var more := 0
 		if t.health_milli * 100 < t.max_health() * 1000 * config.finisher_health_percent:
-			more += attack_attribute(f, a, AttributeData.Effect.INCREASE_FINISHER_DAMAGE)
+			more += attack_attribute(f, a, AttributeData.Effect.INCREASE_FINISHER_DAMAGE) + a.execute_percent
 		if f.riposte_ticks > 0:
 			more += attack_attribute(f, a, AttributeData.Effect.INCREASE_RIPOSTE_DAMAGE)
 		# Mark (the Ranger's unique): every hostile hit on a marked target hits harder.
@@ -1449,6 +1492,9 @@ func _resolve_hits() -> void:
 			add_threat(t, r.attacker, threat_of_hit(damage_milli, poise_damage))
 			if a.taunt_ticks > 0 and t.health_milli > 0:
 				_taunt(t, r.attacker, a.taunt_ticks)
+		# Mark of Life: a hit on the mark mends whoever lands it.
+		if t.mark_ticks > 0 and t.mark_heal_percent > 0 and hostile(t, f) and f.health_milli > 0:
+			heal(f, damage_milli * t.mark_heal_percent / 100)
 		_blood_bond(t, f, damage_milli)
 		_reduce_stagger(f, damage_milli)
 		# Hexed: the damage this fighter deals feeds the Barrier of whoever hexed it.
@@ -1509,7 +1555,7 @@ func _resolve_hits() -> void:
 		if hostile(f, t) and t.health_milli > 0:
 			BossRules.molt_hit(self, r.target, t)
 		if a.mark_percent > 0 and t.health_milli > 0:
-			mark(t, a.mark_percent, a.mark_frames)
+			mark(t, a.mark_percent, a.mark_frames, a.mark_heal_percent)
 			events.append({"type": "mark", "attacker": r.attacker, "target": r.target})
 		if a.is_special and f.unique_mask & Uniques.bit(Uniques.GRASPING_HANDS) and f.grasp_ticks <= 0 \
 				and t.health_milli > 0 and hostile(f, t):
@@ -2789,6 +2835,7 @@ func _take_damage(t: FighterState, damage_milli: int, staggerable := false, dela
 		t.crack_milli += rest
 		if t.crack_milli >= t.max_health() * 10 * t.buff.crack_percent:
 			t.buff = null
+			t.health_milli = mini(t.health_milli, t.max_health() * 1000)
 			t.buff_ticks = 0
 			t.crack_milli = 0
 			events.append({"type": "shell_cracked", "target": fighters.find(t)})
@@ -2998,6 +3045,13 @@ func _pulse_heal_zones() -> void:
 		var owner := fighters[p.owner]
 		if owner.lies_dead():
 			continue
+		if data.follows_ally:
+			var j := follow_target(p)
+			var healed := heal(fighters[j], skill_heal_milli(owner, p.action, data.heal_pulse))
+			if j != p.owner:
+				add_heal_threat(p.owner, healed)
+			events.append({"type": "heal", "target": j, "amount": (healed + 500) / 1000, "healer": p.owner})
+			continue
 		events.append({"type": "heal_wave", "fighter": p.owner, "pos": p.pos, "radius": data.radius,
 			"action": p.action.id})
 		_heal_allies(p.owner, p.pos, data.radius, skill_heal_milli(owner, p.action, data.heal_pulse), true)
@@ -3180,8 +3234,9 @@ func _dismiss_old_familiars(owner: int) -> void:
 
 ## Marks `t` (the Ranger's unique): a stronger Mark replaces a weaker one, an
 ## equal one only lasts longer. Marks never stack.
-func mark(t: FighterState, percent: int, frames: int) -> void:
+func mark(t: FighterState, percent: int, frames: int, heal_percent := 0) -> void:
 	if percent > t.mark_percent or (percent == t.mark_percent and frames > t.mark_ticks):
+		t.mark_heal_percent = maxi(heal_percent, t.mark_heal_percent if percent == t.mark_percent else 0)
 		t.mark_percent = percent
 		t.mark_ticks = frames
 
@@ -3189,9 +3244,25 @@ func mark(t: FighterState, percent: int, frames: int) -> void:
 ## The percent of damage `t`'s hyperarmor stops: its running action's, while
 ## that action lasts (startup, active and recovery). 0 = none.
 func hyperarmor_of(t: FighterState) -> int:
-	if t.status != FighterState.Status.ACTION or t.action == null:
-		return 0
-	return t.action.hyperarmor_percent
+	var own := 0
+	if t.status == FighterState.Status.ACTION and t.action != null:
+		own = t.action.hyperarmor_percent
+	# Consecration: its owner standing in the burning ground.
+	var index := -1
+	for p in projectiles:
+		var zone := p.action.projectile.hyperarmor_percent
+		if zone <= own:
+			continue
+		if index < 0:
+			index = fighters.find(t)
+		if p.owner != index:
+			continue
+		var reach := (p.action.projectile.radius + t.stats.radius()) * UNITS_PER_PX
+		var d := t.pos - p.pos
+		if d.x * d.x + d.y * d.y <= reach * reach:
+			own = zone
+	return own
+
 
 
 ## Carpets: an action with a trail_action lays its planted projectile where
@@ -3357,7 +3428,8 @@ func _move_orbiter(p: ProjectileState) -> void:
 	var prey: FighterState = _seek_prey(p) if data.motion == ProjectileData.Motion.SEEK else null
 	if prey == null:
 		p.angle = posmod(p.angle + data.orbit_turn, ORBIT_STEPS)
-		var spot := owner.pos + orbit_offset(p.angle, data.orbit_radius)
+		var centre := fighters[follow_target(p)].pos if data.follows_ally else owner.pos
+		var spot := centre + orbit_offset(p.angle, data.orbit_radius)
 		if data.motion == ProjectileData.Motion.ORBIT:
 			p.pos = spot
 			return
@@ -3384,14 +3456,41 @@ func _seek_prey(p: ProjectileState) -> FighterState:
 	var reach := p.action.projectile.seek_range * UNITS_PER_PX
 	var best: FighterState = null
 	var best_dist := reach * reach
+	var best_marked := false
 	for j in fighters.size():
 		var t := fighters[j]
 		if j == p.owner or t.lies_dead() or t.stats.replica or not can_strike(owner, t):
 			continue
 		var dist := (t.pos - p.pos).length_squared()
-		if dist <= best_dist:
+		# A Shade hunts a Marked fighter first, wherever it is inside the seek range.
+		var marked: bool = p.action.projectile.shade and t.mark_ticks > 0
+		if dist > reach * reach or (best_marked and not marked):
+			continue
+		if marked and not best_marked or dist <= best_dist:
 			best = t
 			best_dist = dist
+			best_marked = best_marked or marked
+	return best
+
+
+## The ally a `follows_ally` familiar circles and mends: the owner's ally (the owner included) with the lowest
+## Health share within `follow_range` of the owner; the owner when everyone is the same or nobody else is near.
+func follow_target(p: ProjectileState) -> int:
+	var owner := fighters[p.owner]
+	var reach := p.action.projectile.follow_range * UNITS_PER_PX
+	var best := p.owner
+	var best_share := owner.health_milli * 1000 / maxi(1, owner.max_health())
+	for j in fighters.size():
+		var t := fighters[j]
+		if j == p.owner or hostile(owner, t) or t.stats.replica or t.lies_dead() or t.status == FighterState.Status.KO 				or t.health_milli <= 0:
+			continue
+		var d := t.pos - owner.pos
+		if d.x * d.x + d.y * d.y > reach * reach:
+			continue
+		var share := t.health_milli * 1000 / maxi(1, t.max_health())
+		if share < best_share:
+			best = j
+			best_share = share
 	return best
 
 
@@ -3488,7 +3587,11 @@ func poise_damage_milli(f: FighterState, level: int) -> int:
 
 
 func apply_buff(f: FighterState, b: BuffData) -> void:
+	var before := f.max_health()
 	f.buff = b
+	if f.max_health() > before:
+		f.health_milli += (f.max_health() - before) * 1000
+	f.health_milli = mini(f.health_milli, f.max_health() * 1000)
 	f.buff_ticks = b.duration + f.stats.armor_attribute(AttributeData.Effect.ADD_BUFF_SECONDS) * TICKS_PER_SECOND
 	if b.refill_dodge_percent > 0:
 		f.dodge_charges = mini(f.dodge_charges + (rules.dodge_charges * b.refill_dodge_percent + 99) / 100, rules.dodge_charges)
@@ -3764,6 +3867,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 	f.mark_ticks = maxi(0, f.mark_ticks - 1)
 	if f.mark_ticks == 0:
 		f.mark_percent = 0
+		f.mark_heal_percent = 0
 	f.hex_ticks = maxi(0, f.hex_ticks - 1)
 	if f.hex_ticks == 0:
 		f.hex_owner = -1
@@ -3788,6 +3892,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 			f.buff_ticks -= 1
 			if f.buff_ticks == 0:
 				f.buff = null
+				f.health_milli = mini(f.health_milli, f.max_health() * 1000)
 		_advance_status(f, index)
 		_advance_stagger(f, index)
 		_advance_poise(f)

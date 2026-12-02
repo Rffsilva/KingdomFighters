@@ -135,7 +135,7 @@ func _test_bake() -> void:
 
 func _test_kinds() -> void:
 	# Follows-you zones, extra waves, familiars, Lasting and the hand names.
-	var meteor: ActionData = load("res://data/supers/grand_meteor.tres")
+	var meteor: ActionData = load("res://data/supers/blizzard.tres")
 	var zone := SkillUpgrades.bake_super(meteor, [], ["follow"])
 	_check(zone.projectile.motion == ProjectileData.Motion.ORBIT and zone.projectile.orbit_radius == 0
 		and zone.projectile.hits_everyone(), "Following makes the zone ride on its owner")
