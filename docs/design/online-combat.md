@@ -1,0 +1,69 @@
+# Combat for online play (the lag-tolerant shift)
+
+> **Asked 2026-12-02** (Ricardo, thread "Reimagine combat to tolerate online lag"): hitstun on every move "doesn't fit" many players on screen, because lag is an issue there; move to "more like wow combat where stuns are more intentional. Cast times is how we create things to be risky", working "even on slower internets". **The direction is his; every rule and number below is Proposed and nothing is built.** The discussion: https://claude.ai/artifact/KqvAwk3ipsu47W3qqwjjtr. It builds on [roles-and-stats.md](roles-and-stats.md) and, once approved, wins over [combat.md](combat.md) where they differ. The pitch it serves is in [overview.md](overview.md#the-pitch-decided-2026-12-02).
+
+## In short
+1. **Hits deal damage, they do not interrupt.** No player flinches from an ordinary hit. A player is stopped only by a named control Skill or a broken poise bar, always with a warning.
+2. **Risk is time, not frame timing.** Strong Skills have cast times with a cast bar, strong enemy attacks paint the ground before they land, and interrupting a cast is a party job.
+3. **What you see is what counts for you.** Your dodge, your Block and the hits you take are judged on your own screen, your hits on monsters too. Nothing rewinds and nobody waits for the slowest player.
+
+## Why today's combat fights the network
+| Today | Why lag hurts it |
+|---|---|
+| Every hit puts the victim in hitstun | A late hit changes what the victim could do, so the fight is replayed; with many players some guess is wrong almost every moment |
+| Cancels and combos open "on hit" | The attacker must know now whether the hit landed |
+| Defense in a few frames (Block `2 / 14 / 6`) | Online, the attack you time against is decided on another machine |
+| The whole party replays one identical game (`PartySession`) | It waits at 10 frames ahead of the slowest player, replays cost more with every fighter, the party tops out at 4 |
+
+## The rules (Proposed)
+**Hits**
+- A hit deals damage and poise damage. It never flinches, freezes or pushes a player. Hitstop becomes view-only; the impact ladder (flash, shake, sound, a drawn recoil) carries the feel.
+- The Combo keeps `SF / AF / RF`: that commitment is the melee cast time. The chain continues on a press whether or not the last hit landed.
+- "On hit" cancels go. Dodge cancels any recovery for a charge. A Skill pressed during a Combo is queued and fires when the swing ends (a 0.4 s queue).
+
+**Control is deliberate**
+- A fighter is stopped two ways only: its poise bar breaks, or a named control Skill lands. Five kinds, each with an icon: Stun, Root, Slow, Knockback, Interrupt. Taunt stays the tank's.
+- Control is long enough to survive lag: stuns 2 to 3 s on monsters, 1.5 s on players, then immunity.
+- Monsters react through the same bar, sized by rank: a Grunt's breaks on nearly every solid hit, a Champion's every few, an Elite's takes a party. Bosses are never stunned or moved.
+- Poise levels and hyperarmor retire (nothing flinches). The Barbarian's "soaks" flavor becomes damage reduction while swinging.
+
+**Cast times**
+| Shape | How it plays | Risk |
+|---|---|---|
+| Instant | Fires on release | Weak, or a long cooldown |
+| Cast (0.5 to 2.5 s) | Hold shows the aim, release starts a cast bar | Half walking speed; an Interrupt wastes it |
+| Channel | Ticks while held | Standing still |
+
+- Damage never interrupts or delays a cast; only Interrupt and Stun do, and the Skill is then locked for 3 s. Dodging cancels your own cast for free.
+- Enemy casters get cast bars; one Skill per class carries Interrupt (no new button).
+
+**Enemy attacks**
+- Anything that hurts paints its shape on the ground while it winds up: at least 0.6 s for a heavy, 1 to 2 s for a boss.
+- Quick Grunt swings are small damage that armor and the healer absorb.
+- Dodge (2 charges) and Block on Y stay, judged on the player's own screen.
+
+## Party netcode: the owner decides (Proposed)
+| Thing | Who decides | What the others see |
+|---|---|---|
+| Your character: movement, casts, dodge, Block | Your machine, at once | You about 0.1 s in the past, smoothed |
+| A hit on you | Your machine (were you in the painted area on your screen) | Your Health dropping |
+| Your hit on a monster | Your machine | The monster's Health dropping when the message arrives |
+| Monsters: Health, target, attacks, poise, stuns | The host of the run | The same monster a moment later |
+| Heals and buffs on an ally | The caster picks the ally, the ally's machine applies it | The Health bar filling |
+
+- No rewinds, no waiting; lag stays with its owner; 8 in one fight is realistic, 10 to be tested.
+- Trade-offs: two screens can disagree for a moment, the out-of-step check leaves party play, cheating gets easier (Ricardo: "I don't care about cheating").
+- Duels and Online Versus keep rollback (`RollbackSession`) with the new rules. Player against player in a crowd stays parked with wars.
+- The sim stays deterministic and integer for solo, tests and duels. The server stays a shared cloud save: no fight runs on it.
+
+## Build steps
+Each step is its own PR, hand-checked before the next.
+- **Half A, the rules** (playable solo, on today's netcode): 1 docs; 2 no flinch on players, view-only hitstop, poise bar by rank, longer stuns, the Skill queue; 3 cast shapes, cast bars, Interrupt; 4 enemy telegraphs, enemy cast bars, AI; 5 tutorial, Glossary, sounds, looks, balance by sim.
+- **Half B, the netcode**: 6 a probe (one dungeon room, owner decides, a fake link of 300 ms and 10% loss, 4 then 8 players) as the go or no-go; 7 dungeons and the Deep, late joining, host leaving; 8 Survivors, Open World, sieges, realm attacks, a higher party cap.
+
+## Open questions (recommended answer in italics)
+1. How far: rules only, or rules and netcode? *Both, rules first, the probe as the checkpoint.*
+2. Do monsters still stagger? *Grunts keep it through a tiny poise bar.*
+3. Casting and moving? *Half speed; standing still only for Channels and a few big casts.*
+4. Small damage that cannot be avoided, as in WoW? *Yes for quick Grunt swings; anything painted on the ground stays avoidable.*
+5. Party sizes? *5 in a dungeon, 8 in the Open World, 10 tested for later.*
