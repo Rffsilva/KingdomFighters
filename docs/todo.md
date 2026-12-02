@@ -91,7 +91,7 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
   **Status:** on request · **Size:** M · **Waiting for:** the user asking (and play time)
 
 ## Combat for online play (asked 2026-12-02, design: [design/online-combat.md](design/online-combat.md))
-- [x] **Half A, the rules** (built 2026-12-02: no flinch #1058, casts #1061, painted attacks #1062, tutorial, Glossary, sounds, icons and the before/after check in this step's PR, #1063 if numbered in order).
+- [x] **Half A, the rules** (built 2026-12-02: no flinch #1058, casts #1061, painted attacks #1062, tutorial, Glossary, sounds, icons and the before/after check in this step's PR, #1063).
 - [ ] **Half B, the owner decides in party play**: the probe on a fake bad link, then dungeons and the Deep, then the other modes and a higher party cap. (added 2026-12-02, lag-tolerant combat thread)
   **Status:** ready · **Size:** L · **Waiting for:** nothing (Ricardo's hand checks of Half A first)
 - [x] **Rewrite the overview's Concept and Pillars and CLAUDE.md's Core Rules to the new pitch** (built 2026-12-02, step 5).
