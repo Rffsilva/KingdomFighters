@@ -245,10 +245,31 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 		if f.status_effect and f.status_effect.rooted:
 			return
 		f.pos += Facing.VECTORS[f.facing] * _units_per_tick(move_speed_of(f)) / Facing.SCALE
+	elif input.move_dir != Facing.NONE and _walks_while_casting(f):
+		# A cast in its SF: walking at half speed (facing, and so the aim, stays).
+		if not (f.status_effect and f.status_effect.rooted):
+			f.pos += (Facing.VECTORS[input.move_dir] * _units_per_tick(move_speed_of(f) * config.cast_walk_percent / 100)
+				/ Facing.SCALE)
 	elif input.move_dir != Facing.NONE and _walks_while_attacking(f):
 		# Auto combat: the attack keeps its aim while the stick walks.
 		f.pos += (Facing.VECTORS[input.move_dir] * _units_per_tick(move_speed_of(f) * config.auto_walk_percent / 100)
 			/ Facing.SCALE)
+
+
+## Whether `f` is in the startup (the cast time) of a CAST.
+func is_casting(f: FighterState) -> bool:
+	return (f.status == FighterState.Status.ACTION and f.action.cast_shape == ActionData.CastShape.CAST
+		and f.phase() == FighterState.Phase.STARTUP)
+
+
+## Whether `f` is in a CHANNEL (its SF and AF).
+func is_channeling(f: FighterState) -> bool:
+	return (f.status == FighterState.Status.ACTION and f.action.cast_shape == ActionData.CastShape.CHANNEL
+		and f.phase() != FighterState.Phase.RECOVERY)
+
+
+func _walks_while_casting(f: FighterState) -> bool:
+	return is_casting(f) and f.hitstop_ticks <= 0
 
 
 ## Auto combat: whether `f` walks during its current action, an attack, Special,
@@ -258,7 +279,7 @@ func _walks_while_attacking(f: FighterState) -> bool:
 	if not AutoCombat.applies(f) or f.status != FighterState.Status.ACTION:
 		return false
 	var a := f.action
-	if a.kind != ActionData.Kind.ATTACK or (f.status_effect and f.status_effect.rooted):
+	if a.kind != ActionData.Kind.ATTACK or (f.status_effect and f.status_effect.rooted) or is_channeling(f):
 		return false
 	return a.move_distance == 0 or f.action_tick < a.move_start or f.action_tick >= a.move_start + a.move_frames
 
@@ -619,7 +640,7 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 			# A dodge cancels any recovery (it costs its charge, as always).
 			var dodge_cancel := (a.kind == ActionData.Kind.DODGE
 				and f.action.kind != ActionData.Kind.DODGE
-				and f.phase() == FighterState.Phase.RECOVERY)
+				and (f.phase() == FighterState.Phase.RECOVERY or is_casting(f) or is_channeling(f)))
 			return (dodge_cancel or (chain and is_gatling(f, a))
 				or is_gauge_cancel(f, a) or is_dash_attack(f, a)
 				or is_auto_cancel(f, a))
@@ -840,6 +861,11 @@ func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.
 		f.dodge_charges = mini(rules.dodge_charges, f.dodge_charges + f.paid_dodge_charge)
 		if f.paid_cd_slot >= 0 and f.paid_cd_slot < f.special_cd.size():
 			f.special_cd[f.paid_cd_slot] = 0
+	# A dodge out of a CAST gives its cooldown back (a CHANNEL's stays spent).
+	if a.kind == ActionData.Kind.DODGE and is_casting(f):
+		if f.paid_cd_slot >= 0 and f.paid_cd_slot < f.special_cd.size():
+			f.special_cd[f.paid_cd_slot] = 0
+		events.append({"type": "cast_cancelled", "target": fighters.find(f)})
 	if dir != Facing.NONE:
 		f.facing = dir
 	_auto_face(f, a, dir)
@@ -1426,6 +1452,8 @@ func _resolve_hits() -> void:
 		t.combo_hits = t.combo_hits + 1 if t.status == FighterState.Status.HITSTUN else 1
 		# The only push back from a hit is one that stuns, or lands on a fighter
 		# already stunned (it is stopped anyway: this keeps a combo's finisher).
+		if a.interrupts:
+			_interrupt(t, r.target)
 		if breaks:
 			_stun(t, r.target)
 			_push(t, r.facing, a)
@@ -2616,6 +2644,7 @@ func _stun(t: FighterState, index: int) -> bool:
 	var frames := stun_frames_of(t)
 	if frames <= 0 or t.stun_immunity_ticks > 0 or is_stunned(t) or _standing(t):
 		return false
+	_interrupt(t, index)
 	t.clear_action()
 	t.buffered = null
 	t.buffer_ticks = 0
@@ -2624,6 +2653,24 @@ func _stun(t: FighterState, index: int) -> bool:
 	t.stun_ticks = frames
 	t.poise_milli = 0
 	events.append({"type": "status", "target": index, "status": &"stunned"})
+	return true
+
+
+## Ends the cast `t` is in (the SF of a CAST, or a CHANNEL) and locks its Skill for
+## SimConfig.interrupt_lock_frames. Does nothing for anything else or an action that isn't interruptible.
+## Returns whether a cast ended. Damage alone never calls this: an Interrupt hit and a Stun do.
+func _interrupt(t: FighterState, index: int) -> bool:
+	if not (is_casting(t) or is_channeling(t)) or not t.action.interruptible:
+		return false
+	var a := t.action
+	var slot := t.paid_cd_slot
+	if slot >= 0 and slot < t.special_cd.size():
+		t.special_cd[slot] = maxi(t.special_cd[slot], config.interrupt_lock_frames)
+	t.clear_action()
+	t.status = FighterState.Status.FREE
+	t.buffered = null
+	t.buffer_ticks = 0
+	events.append({"type": "interrupted", "target": index, "action": a.id})
 	return true
 
 

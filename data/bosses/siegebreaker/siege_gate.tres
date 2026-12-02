@@ -12,6 +12,7 @@ kind = 0
 startup = 70
 active = 6
 recovery = 40
+interruptible = false
 no_hitbox = true
 is_special = true
 telegraphed = true

@@ -25,6 +25,9 @@ const INVENTORY := "res://data/skill_stages_inventory.json"
 ## summoned creatures, a caster's own dash, pillars and dives that land ahead); table in project files
 ## `hit-look/left.md`, to-do entry in docs/todo.md (Art).
 const KNOWN_FLAGGED := {
+	# Added by step 3 (cast times, 2026-12-02): flagged after their cast time grew; re-check with the audit.
+	&"radiant_lance": "BACK",
+	&"viper_nest": "WIDE",
 	&"angelic_descent": "BACK",
 	&"apocalypse_dragon": "WIDE",
 	&"avalanche": "WIDE",

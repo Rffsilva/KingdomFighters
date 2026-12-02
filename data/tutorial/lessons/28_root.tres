@@ -20,7 +20,7 @@ instruction = "The dummy roots you back. Once you can't walk, you're rooted: pre
 goal = 5
 roles = Array[StringName]([&"dodge"])
 self_status = &"rooted"
-demo = Array[String](["140 dodge W"])
+demo = Array[String](["200 dodge W"])
 
 [resource]
 script = ExtResource("1")

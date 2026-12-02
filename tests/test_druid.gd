@@ -267,14 +267,14 @@ func test_thorn_lash_reaches_far_and_pulls_in() -> void:
 	var sim := _druid_sim(0, 120)
 	var dummy := sim.fighters[1]
 	var before := sim.gap_px(sim.fighters[0], dummy)
-	var events := _run(sim, 40, {0: [_input("x"), null]})
+	var events := _run(sim, 40 + THORN_LASH.startup, {0: [_input("x"), null]})
 	_check(_hits(events) == 1 and _lost(dummy) == THORN_LASH.damage,
 		"the lash hits 120 px away for %d" % THORN_LASH.damage)
 	var after := sim.gap_px(sim.fighters[0], dummy)
 	_check(after <= before + THORN_LASH.push_distance + 2,
 		"the thorns drag the target in (gap %d -> %d)" % [before, after])
 	var far := _druid_sim(0, 200 + DRUID.weapon.projectile_offset)  # (the vine leaves the weapon tip)
-	_run(far, 40, {0: [_input("x"), null]})
+	_run(far, 40 + THORN_LASH.startup, {0: [_input("x"), null]})
 	_check(_lost(far.fighters[1]) == 0, "out of reach at 200 px")
 
 
@@ -282,10 +282,10 @@ func test_entangling_roots_strike_ahead_and_link_a_lash() -> void:
 	var p := ROOTS.projectile
 	_check(p.speed * p.lifetime / 60 == 220, "the roots race 220 px along the ground")
 	var mid := _druid_sim(0, 150)
-	_run(mid, 60, {0: [_input("b"), null]})
+	_run(mid, 60 + ROOTS.startup, {0: [_input("b"), null]})
 	_check(_lost(mid.fighters[1]) == ROOTS.damage, "the roots catch a target 150 px away")
 	var far := _druid_sim(0, 260 + DRUID.weapon.projectile_offset)
-	_run(far, 80, {0: [_input("b"), null]})
+	_run(far, 80 + ROOTS.startup, {0: [_input("b"), null]})
 	_check(_lost(far.fighters[1]) == 0, "not one 260 px away")
 	# Rooted (hitstun 36): the Thorn Lash links.
 	var sim := _druid_sim(0, 60)
@@ -295,7 +295,7 @@ func test_entangling_roots_strike_ahead_and_link_a_lash() -> void:
 	var escaped := false
 	var most := 0
 	var lashed := false
-	for _i in 120:
+	for _i in 120 + ROOTS.startup:
 		var schedule := {0: [_input("b"), null]}
 		lashed = lashed or player.action == THORN_LASH
 		if rooted and not lashed:

@@ -73,6 +73,10 @@ extends Resource
 ## A Skill (Special or Super) pressed during any action waits this many frames
 ## and starts when the action ends.
 @export var skill_queue_frames := 24
+## Casting (online combat, step 3): a caster in the SF of a CAST walks at this percent of its speed; an
+## Interrupt (or a Stun) on a cast locks the Skill for this many frames.
+@export var cast_walk_percent := 50
+@export var interrupt_lock_frames := 180
 ## Gems: how long the Momentum speed lasts after a hit and the Riposte damage
 ## after a parry, and the Health percent under which Executioner works.
 @export var momentum_ticks := 120

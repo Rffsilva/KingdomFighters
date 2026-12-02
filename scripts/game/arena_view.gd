@@ -386,6 +386,10 @@ var _sound_director := SoundDirector.new()
 ## The fighters (sim indexes) the person at this screen plays: a hit on one thuds in the chest too.
 var local_fighters: Array[int] = [0]
 var _popups: Array[Dictionary] = []
+## The cast bar over a casting fighter's head: size and how far above the head it floats (pixels).
+const CAST_BAR_WIDTH := 54.0
+const CAST_BAR_HEIGHT := 6.0
+const CAST_BAR_RISE := 22.0
 ## Small lightning bolts on hits (a buff's bonus damage): {pos, age}.
 var _bolts: Array[Dictionary] = []
 ## Familiar sheets by look, loaded on first use (null: no art).
@@ -945,6 +949,8 @@ func on_step(events: Array[Dictionary]) -> void:
 				elif target.in_invulnerable_frames():
 					text = "INVULNERABLE"
 				_popups.append(_popup(text, target.pos, STYLE.bone))
+			"interrupted":
+				_popups.append(_popup("INTERRUPTED", target.pos, STYLE.grace))
 			"ko":
 				_popups.append(_popup("KO", target.pos, STYLE.grace))
 			"dot":
@@ -1704,8 +1710,27 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	CharacterPainter.weapon_away = sim.weapon_away(f)
 	CharacterPainter.rush_ghost = _stage.rush_ghost(f)
 	_draw_fighter_body(i, f)
+	_draw_cast_bar(f)
 	CharacterPainter.weapon_away = false
 	CharacterPainter.rush_ghost = {}
+
+
+## The cast bar over the head of a fighter in the SF of a CAST or in a CHANNEL (online combat, step 3): it
+## fills with the action's time (a channel drains as it runs). View only, colors from ArtStyle.
+func _draw_cast_bar(f: FighterState) -> void:
+	var casting := sim.is_casting(f)
+	if not (casting or sim.is_channeling(f)):
+		return
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var a := f.action
+	var length := a.startup if casting else a.startup + a.active
+	var filled := float(f.action_tick) / maxf(1.0, float(length))
+	if not casting:
+		filled = 1.0 - filled
+	var size := Vector2(CAST_BAR_WIDTH, CAST_BAR_HEIGHT)
+	var at := to_screen(f.pos) - Vector2(size.x * 0.5, _head_top(f) + CAST_BAR_RISE)
+	draw_rect(Rect2(at, size).grow(1.5), Color(STYLE.ink, 0.85))
+	draw_rect(Rect2(at, Vector2(size.x * clampf(filled, 0.0, 1.0), size.y)), STYLE.mana.lightened(0.2))
 
 
 func _draw_fighter_body(i: int, f: FighterState) -> void:

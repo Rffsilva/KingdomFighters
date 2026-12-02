@@ -282,7 +282,7 @@ func test_halberd_hurl_flies_far() -> void:
 func test_hurled_hatchet_hits_at_range() -> void:
 	var sim := _sim(AXE, AXE, 350, HURLED_HATCHET)
 	var player := sim.fighters[0]
-	var events := _run(sim, 90, {0: [_input("x"), null]})
+	var events := _run(sim, 90 + HURLED_HATCHET.startup, {0: [_input("x"), null]})
 	_check(_hits(events) == 1, "the hatchet hits 350 px away")
 	_check(player.special_cd.size() > 0 and player.special_cd[0] > 0, "starts its cooldown")
 	_check(HURLED_HATCHET.required_class == ActionData.WeaponClass.RANGED, "a Ranged Special")

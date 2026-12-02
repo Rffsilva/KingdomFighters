@@ -17,6 +17,11 @@ enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 ## Skill (no weapon needed).
 enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 
+## How a Skill's startup (SF) plays (online combat, step 3). INSTANT: nothing special. CAST: the SF is a cast
+## time (a bar over the head, the caster walks at SimConfig.cast_walk_percent, a dodge cancels it and gives
+## the cooldown back). CHANNEL: the caster stands still through SF and AF; a dodge ends it (the cooldown is kept).
+enum CastShape { INSTANT, CAST, CHANNEL }
+
 @export var id: StringName
 @export var display_name: String
 ## Specials and Supers: what the Skill does, in a sentence or two,
@@ -26,6 +31,13 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 
 @export_group("Frame Data")
 @export var startup := 1
+## See CastShape. Set by tools/gen_cast_shapes.py.
+@export var cast_shape: CastShape = CastShape.INSTANT
+## An Interrupt Skill: a hit of it on a fighter in the SF of a CAST or in a CHANNEL ends the cast and locks
+## that Skill (SimConfig.interrupt_lock_frames). One Special per archetype.
+@export var interrupts := false
+## False: a cast of this action can't be interrupted (every boss action).
+@export var interruptible := true
 @export var active := 1
 @export var recovery := 1
 

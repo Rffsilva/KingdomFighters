@@ -13,6 +13,7 @@ kind = 0
 startup = 58
 active = 6
 recovery = 30
+interruptible = false
 no_hitbox = true
 is_special = true
 raise_fallen = 6
