@@ -89,13 +89,16 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
   **Status:** on request · **Size:** M · **Waiting for:** the user asking (and play time)
 
 ## Combat for online play (asked 2026-12-02, design: [design/online-combat.md](design/online-combat.md))
-- [ ] **Half A, the rules**: no flinch on players, view-only hitstop, poise bar by rank, the Skill queue, cast shapes and cast bars, Interrupt, painted enemy attacks, tutorial and Glossary. (added 2026-12-02, lag-tolerant combat thread)
-  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
-  **Ask:** go with the recommended answers in the design's open questions (both halves, Grunts still stagger, casting at half walking speed, small unavoidable Grunt damage)?
+- [x] **Half A, the rules** (built 2026-12-02: no flinch #1058, casts #1061, painted attacks #1062, tutorial, Glossary, sounds, icons and the before/after check in this step's PR, #1063 if numbered in order).
 - [ ] **Half B, the owner decides in party play**: the probe on a fake bad link, then dungeons and the Deep, then the other modes and a higher party cap. (added 2026-12-02, lag-tolerant combat thread)
-  **Status:** blocked · **Size:** L · **Waiting for:** Half A, the rules
-- [ ] **Rewrite the overview's Concept and Pillars and CLAUDE.md's Core Rules to the new pitch** once Half A is approved. (added 2026-12-02; design: [design/overview.md](design/overview.md#the-pitch-decided-2026-12-02))
-  **Status:** blocked · **Size:** S · **Waiting for:** Half A, the rules
+  **Status:** ready · **Size:** L · **Waiting for:** nothing (Ricardo's hand checks of Half A first)
+- [x] **Rewrite the overview's Concept and Pillars and CLAUDE.md's Core Rules to the new pitch** (built 2026-12-02, step 5).
+- [ ] **Remove dead data**: `ActionData.hitstun` and `blockstun`, Concussion gems. (added 2026-12-02, step 5)
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [ ] **CHANNEL cast shape has no Skill yet**: the rule is built and tested, no Skill uses it. (added 2026-12-02, step 5)
+  **Status:** on request · **Size:** S · **Waiting for:** a Skill that should channel
+- [ ] **Ricardo's hand checks for Half A**: a Crypt floor alone, a Versus duel, a cast and an Interrupt, a Champion's painted heavy. (added 2026-12-02, step 5)
+  **Status:** ask · **Size:** S · **Waiting for:** Ricardo
 
 ## Roles, stats and Skills (decided 2026-11-26, design: [design/roles-and-stats.md](design/roles-and-stats.md))
 - [ ] **Stats step**: Precision (Dexterity + Speed), school scaling by stat, Spell power, Strength poise and threat, Intelligence cooldown cut, Precision amplifier, one reset of points. (added 2026-11-26, trinity thread)

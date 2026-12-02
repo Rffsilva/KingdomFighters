@@ -82,6 +82,7 @@ Rules of thumb that fall out of it:
 - **Skill charts**: if it changes a Skill's power or shape, `tools/skill_chart.py` / `tools/weapon_chart.py` (they score the new field or ignore it) → `docs/content/skill-charts.md`, `weapon-charts.md`, `data/skill_charts.json` `[gen]`.
 - **AI**: `scripts/sim/enemy_ai.gd` decides which moves enemies use and from where; a field that changes range, startup, movement or "safe on block" can break its logic (see the Familiar / orbit AI to-do).
 - **Docs**: `docs/design/combat.md`, `combat-rework.md`, the system's own doc.
+- **Casts and painted attacks** (2026-12-02): a Skill's `cast_shape` comes from `tools/gen_cast_shapes.py`; `UnitData.telegraphs` stretches an enemy's heavy, Unique and Skills; a change to either touches the cast bar and painted zones in `ArenaView`, the AI's `interrupt_chance_percent` / `avoid_telegraph_percent`, the Glossary and tutorial lessons that teach them, and `tests/test_casts.gd`, `test_telegraphs.gd`, `test_no_flinch.gd`.
 
 ### Frame data, damage, reach or hitbox of a move
 - **Tutorial**: lessons teach exact buttons and timings and **Show me** demos replay scripted inputs; `data/tutorial/lessons/*.tres` and `scripts/game/tutorial_runner.gd` check goals from sim events `[T test_tutorial: every step has a demo]`. Fighters in `data/tutorial/fighters/` use real weapons and Skills.
