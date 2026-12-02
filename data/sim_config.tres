@@ -17,6 +17,7 @@ sim_hitstop = false
 skill_queue_frames = 24
 cast_walk_percent = 50
 interrupt_lock_frames = 180
+telegraph_min_frames = 36
 player_poise_max = 300
 rank_poise_max = Array[int]([70, 200, 400, 300])
 default_weapon = ExtResource("2_fists")

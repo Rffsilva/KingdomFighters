@@ -112,6 +112,34 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 			_start_attack(sim, f, input, follow, toward)
 			return input
 
+	# Smarter fighters read the painted zones: step out of one it stands in (online combat, step 4).
+	if p.avoid_telegraph_percent > 0:
+		var zone := _painted_zone_on(sim, f)
+		if zone >= 0 and sim.fighters[zone].action_serial != f.ai_avoid_serial:
+			f.ai_avoid_serial = sim.fighters[zone].action_serial
+			if sim.roll_percent() < p.avoid_telegraph_percent:
+				f.ai_mode = Mode.RETREAT
+				input.move_dir = _out_of_zone(f, sim.fighters[zone])
+				f.ai_avoid_ticks = AVOID_TICKS
+				return input
+		if f.ai_avoid_ticks > 0:
+			f.ai_avoid_ticks -= 1
+			if zone >= 0 and sim.fighters[zone].action_serial == f.ai_avoid_serial:
+				input.move_dir = _out_of_zone(f, sim.fighters[zone])
+				return input
+			f.ai_avoid_ticks = 0
+
+	# An opponent in reach is casting: maybe answer with an Interrupt Skill (rolled once per cast).
+	if p.interrupt_chance_percent > 0:
+		var cast := _interruptible_cast(sim, f)
+		if cast.x >= 0 and sim.fighters[cast.x].action_serial != f.ai_interrupt_serial:
+			f.ai_interrupt_serial = sim.fighters[cast.x].action_serial
+			if sim.roll_percent() < p.interrupt_chance_percent:
+				f.ai_mode = Mode.COMBO
+				_press(sim, input, f.specials()[cast.y], f, Facing.from_offset(
+					sim.fighters[cast.x].pos.x - f.pos.x, sim.fighters[cast.x].pos.y - f.pos.y))
+				return input
+
 	# The target's attack is coming: maybe parry or dodge it.
 	if (_is_attacking(t) and t.phase() == FighterState.Phase.STARTUP
 			and t.action_serial != f.ai_defend_serial and t.action_tick >= p.reaction_frames):
@@ -532,3 +560,41 @@ static func _fastest_in_range(sim: CombatSim, f: FighterState, w: WeaponData, ga
 		if reach_of(a, f.stats.radius(), f.stats.size_percent(), _tip(f)) >= gap and _affordable(sim, f, a) and (best == null or a.startup < best.startup):
 			best = a
 	return best
+
+
+## How many ticks a fighter keeps walking out of a painted zone once it chose to.
+const AVOID_TICKS := 30
+
+
+## An opponent winding up a painted attack whose zone `f` stands in: its index, else -1.
+static func _painted_zone_on(sim: CombatSim, f: FighterState) -> int:
+	for j in sim.fighters.size():
+		var o := sim.fighters[j]
+		if o == f or o.status == FighterState.Status.KO or not CombatSim.hostile(o, f) or not sim.is_telegraphing(o):
+			continue
+		if sim.hitbox_contains(o, f):
+			return j
+	return -1
+
+
+## The direction out of `o`'s zone: straight away from it.
+static func _out_of_zone(f: FighterState, o: FighterState) -> int:
+	var d := f.pos - o.pos
+	return Facing.from_offset(d.x, d.y) if d != Vector2i.ZERO else Facing.from_offset(-Facing.VECTORS[o.facing].x, -Facing.VECTORS[o.facing].y)
+
+
+## An opponent in a CAST within reach of one of `f`'s ready Interrupt Skills: (its index, the Skill's slot), else (-1, 0).
+static func _interruptible_cast(sim: CombatSim, f: FighterState) -> Vector2i:
+	var specials := f.specials()
+	for k in specials.size():
+		var a := specials[k]
+		if a == null or not a.interrupts or sim.special_cooling(f, a) or not sim.has_class_for(f, a):
+			continue
+		for j in sim.fighters.size():
+			var o := sim.fighters[j]
+			if o == f or o.status == FighterState.Status.KO or not CombatSim.hostile(f, o) or not sim.is_casting(o) \
+					or not o.action.interruptible:
+				continue
+			if sim.gap_px(f, o) <= reach_of(a, f.stats.radius(), f.stats.size_percent(), _tip(f)):
+				return Vector2i(j, k)
+	return Vector2i(-1, 0)

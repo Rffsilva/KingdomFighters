@@ -980,10 +980,45 @@ func _enter_action(f: FighterState, a: ActionData) -> void:
 	f.clear_action()
 	f.status = FighterState.Status.ACTION
 	f.action = a
+	f.painted = is_telegraphed_by(f, a)
+	f.windup_total = windup_extra_of(f, a)
+	f.windup_ticks = f.windup_total
 	f.action_serial = next_action_serial
 	next_action_serial += 1
 	f.paid_dodge_charge = 0
 	f.paid_cd_slot = -1
+
+
+## Whether `a` is one of `f`'s strong attacks that is painted while it winds up (online combat step 4): the
+## fighter's unit `telegraphs`, the action hurts (an attack) and is a heavy, the Unique, a Skill; never a boss's
+## own move.
+func is_telegraphed_by(f: FighterState, a: ActionData) -> bool:
+	if a == null or a.kind != ActionData.Kind.ATTACK or a.telegraphed or not f.stats.telegraphs():
+		return false
+	if BossRules.is_boss(f):
+		return false
+	return a.gatling_slot == ActionData.GatlingSlot.HEAVY or a.is_special or a.super_cost > 0 \
+		or a == weapon_of(f).unique
+
+
+## The frames `f` holds still before `a`'s own startup begins, so a painted attack winds up for at least
+## SimConfig.telegraph_min_frames in all (the action's data stays as it is).
+func windup_extra_of(f: FighterState, a: ActionData) -> int:
+	if not is_telegraphed_by(f, a):
+		return 0
+	return maxi(0, config.telegraph_min_frames - a.startup)
+
+
+## Whether `f` is winding up a painted attack (the view draws its zone).
+func is_telegraphing(f: FighterState) -> bool:
+	return f.status == FighterState.Status.ACTION and f.action != null and f.painted \
+		and f.phase() == FighterState.Phase.STARTUP
+
+
+## How far through a painted wind-up `f` is, in permille.
+func windup_permille(f: FighterState) -> int:
+	var total := f.windup_total + f.action.startup
+	return clampi((f.windup_total - f.windup_ticks + f.action_tick) * 1000 / maxi(1, total), 0, 1000)
 
 
 ## Moves the fighter along its facing during the action's movement frames.
@@ -3750,16 +3785,19 @@ func _advance_timers(f: FighterState, index: int) -> void:
 			return
 		match f.status:
 			FighterState.Status.ACTION:
-				f.action_tick += 1
-				_speed_up(f)
-				if f.action.sweep_turns > 0:
-					_sweep(f, index)
-				if f.action_tick >= f.action.total_frames():
-					if f.action.next_action:
-						_enter_action(f, f.action.next_action)
-					else:
-						f.status = FighterState.Status.FREE
-						f.clear_action()
+				if f.windup_ticks > 0:
+					f.windup_ticks -= 1  # a painted wind-up holds the first frame (windup_extra_of)
+				else:
+					f.action_tick += 1
+					_speed_up(f)
+					if f.action.sweep_turns > 0:
+						_sweep(f, index)
+					if f.action_tick >= f.action.total_frames():
+						if f.action.next_action:
+							_enter_action(f, f.action.next_action)
+						else:
+							f.status = FighterState.Status.FREE
+							f.clear_action()
 			FighterState.Status.HITSTUN, FighterState.Status.BLOCKSTUN:
 				f.stun_ticks -= 1
 				if f.guard_cancel_ticks > 0:

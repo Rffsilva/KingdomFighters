@@ -1,6 +1,6 @@
 # Combat for online play (the lag-tolerant shift)
 
-> **Approved by Ricardo 2026-12-02 (go with the recommended answers), step 2 built (no flinch, view-only hitstop, poise bar by rank, the Skill queue), step 3 built 2026-12-02 (cast times, cast bars, Interrupt). Steps 4 and 5 and Half B are not built.** Numbers of step 2 are in `data/sim_config.tres` (`rank_stun_frames`, `player_stun_frames`, `rank_poise_max`, `skill_queue_frames`, `sim_hitstop`); test `tests/test_no_flinch.gd`. Built choices: a hit on an already stunned fighter still pushes (so finishers keep their knockback); the stun's immunity starts when the stun ends; hyperarmor also blocks the stun.
+> **Approved by Ricardo 2026-12-02 (go with the recommended answers), step 2 built (no flinch, view-only hitstop, poise bar by rank, the Skill queue), step 3 built 2026-12-02 (cast times, cast bars, Interrupt), step 4 built 2026-12-02 (painted enemy attacks, AI interrupts). Step 5 and Half B are not built.** Numbers of step 2 are in `data/sim_config.tres` (`rank_stun_frames`, `player_stun_frames`, `rank_poise_max`, `skill_queue_frames`, `sim_hitstop`); test `tests/test_no_flinch.gd`. Built choices: a hit on an already stunned fighter still pushes (so finishers keep their knockback); the stun's immunity starts when the stun ends; hyperarmor also blocks the stun.
 >
 > **Asked 2026-12-02** (Ricardo, thread "Reimagine combat to tolerate online lag"): hitstun on every move "doesn't fit" many players on screen, because lag is an issue there; move to "more like wow combat where stuns are more intentional. Cast times is how we create things to be risky", working "even on slower internets". **The direction is his; every rule and number below is Proposed and nothing is built.** The discussion: https://claude.ai/artifact/KqvAwk3ipsu47W3qqwjjtr. It builds on [roles-and-stats.md](roles-and-stats.md) and, once approved, wins over [combat.md](combat.md) where they differ. The pitch it serves is in [overview.md](overview.md#the-pitch-decided-2026-12-02).
 
@@ -45,6 +45,8 @@
 - Anything that hurts paints its shape on the ground while it winds up: at least 0.6 s for a heavy, 1 to 2 s for a boss.
 - Quick Grunt swings are small damage that armor and the healer absorb.
 - Dodge (2 charges) and Block on Y stay, judged on the player's own screen.
+
+**Built (step 4, 2026-12-02, numbers Proposed):** `UnitData.telegraphs` (true for the Grunt, Champion and Elite; never bosses, fighters or sworn fighters) makes a fighter's heavy, Unique and every Skill wind up for at least `SimConfig.telegraph_min_frames` (36 = 0.6 s): the sim plays a copy of the action (`CombatSim.telegraphed_form`, marked `painted`) with its startup stretched, the data is not edited; light and medium swings and boss moves stay. The view paints the hit shape in `ArtStyle.telegraph`, filling as the wind-up runs out (`ArenaView._draw_painted_attacks`, lanes capped at 360 px, nothing far off screen). AI profile numbers: `interrupt_chance_percent` (Grunt 0, Champion 25, Elite 50, sworn fighter 60, rolled once per cast) and `avoid_telegraph_percent` (sworn fighter 70, monsters 0; steps straight out of a painted hit box it stands in). Test `tests/test_telegraphs.gd`; shot `tools/telegraph_shot.gd`.
 
 ## Party netcode: the owner decides (Proposed)
 | Thing | Who decides | What the others see |

@@ -28,6 +28,10 @@ enum Category { SOLDIER, FIGHTER, BOSS, CIVILIAN }
 ## Body size, and with it the reach of attacks.
 @export var size_percent := 100
 
+## Online combat step 4: this unit's heavy, Unique and Skills wind up for at least SimConfig.telegraph_min_frames
+## and are painted on the ground. Monster and race soldiers; never bosses, fighters or sworn fighters.
+@export var telegraphs := false
+
 @export_group("Soldier gear")
 ## The armor the unit type wears, whatever its race (soldiers only), so the
 ## rank shows at a glance. Empty = whatever the fighter already wears.
