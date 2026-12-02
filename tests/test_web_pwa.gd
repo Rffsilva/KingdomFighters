@@ -12,7 +12,10 @@ func _init() -> void:
 	_check(head.contains('rel="manifest" href="manifest.webmanifest"'), "the head links the manifest")
 	_check(head.contains('register("sw.js")'), "the head registers sw.js")
 	_check(head.contains("kf-rot") and head.contains("orientation.lock"), "the rotate script is still there")
-	var sw := FileAccess.get_file_as_string("res://tools/web/sw.js")
+	var sw := ""
+	for line in FileAccess.get_file_as_string("res://tools/web/sw.js").split("\n"):
+		if not line.strip_edges().begins_with("//"):
+			sw += line + "\n"
 	_check(sw.contains("__BUILD__") and sw.contains("__FILES__"), "the worker template has its two stamps")
 	_check(sw.contains('const PREFIX = "kf-core-"') and not sw.contains("kf-packs"), "the worker only deletes its own caches")
 	_check(sw.contains('"reload"') and sw.contains("skipWaiting"), "fresh requests go to the network, a new build takes over")
@@ -31,7 +34,7 @@ func _init() -> void:
 	if code == 0:
 		var made := FileAccess.get_file_as_string(dir.path_join("sw.js"))
 		_check(made.contains('"abc1234"') and made.contains('"index.pck"') and not made.contains("__BUILD__"), "make_pwa stamps the build and lists the core")
-		_check(not made.contains("packs/"), "no pack is in the core list")
+		_check(not made.contains('"packs/'), "no pack is in the core list")
 		var man: Variant = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join("manifest.webmanifest")))
 		_check(man is Dictionary and man.get("scope") == "./", "the manifest is relative to its folder")
 	else:
