@@ -357,31 +357,25 @@ static func _defenses(c: SimConfig, r: StatRules, h: Color) -> String:
 static func _frame_data(c: SimConfig, h: Color) -> String:
 	var light := FISTS_LIGHT
 	var heavy := FISTS_HEAVY
-	var light_hit := light.hitstun - _frames_after_contact(light)
-	var light_block := light.blockstun - _frames_after_contact(light)
-	var heavy_hit := heavy.hitstun - _frames_after_contact(heavy)
-	return _section("Frame data", h, "Every action is measured in frames, and who can act first after a hit decides who wins the exchange.") + """The game runs at 60 frames per second, and everything except walking is an [b]action[/b] measured in frames: attacks, Skills, parries, blocks and dodges.
+	return _section("Frame data", h, "Every action is measured in frames: how long it takes to start, to hit and to finish.") + """The game runs at 60 frames per second, and everything except walking is an [b]action[/b] measured in frames: attacks, Skills, parries, blocks and dodges.
 [b]Startup (SF)[/b]: frames before the action does anything. The shorter, the harder to react to.
 [b]Active (AF)[/b]: frames where it does its thing: the attack can hit, the parry catches, the dodge is invulnerable.
 [b]Recovery (RF)[/b]: frames after that, before you can act again. This is when you're open.
 Written [b]SF / AF / RF[/b]: the Fists' first Combo hit is %s, their last %s.
-[b]Hitstun[/b] and [b]blockstun[/b]: how long the target can't act after being hit or blocking.
-[b]Frame advantage[/b]: who can act first once a hit is over: the target's hitstun (or blockstun) minus the attacker's frames left. Plus means you act first, minus means they do. The Fists' first Combo hit is %s on hit and %s on block; their last is %s on hit.
-[b]Punish[/b]: hitting someone during their recovery, or while they're at a big disadvantage. [b]Safe[/b]: an attack the opponent can't punish after blocking or parrying it.
+[b]Hits do not interrupt[/b]: a hit deals damage and fills the target's poise bar, and that is all. Nobody is frozen or knocked out of an action by an ordinary hit. A fighter stops only when its poise bar is full (a [b]Stun[/b]) or when a control Skill lands.
+[b]Punish[/b]: hitting someone during their recovery, while they cannot act. [b]Safe[/b]: an attack the opponent can't punish after blocking it.
 [b]Hitstop[/b]: the short hold of the picture when a hit lands, which gives it weight. It is only a look: nobody is frozen, and buttons pressed during it count.
 [b]Input buffer[/b]: press an action up to %d frames before you're allowed (the dodge up to %d) and it comes out on the first frame it can.
-[b]Link[/b]: a new attack that starts after the last one ended and still hits while the target is in hitstun. It needs enough advantage: the Fists' last Combo hit (%s) links into a first hit (%d startup) at point blank.
 [b]Cancel[/b]: cutting an action short to start another. Nothing waits for a hit. The cancels:
     • a dodge cancels any recovery (it costs its charge); a Skill pressed during an action waits (about 0.4 seconds) and starts when the action ends
     • a dash's recovery cancels into an attack (a [b]dash cancel[/b]), and a block or parry that stopped a hit cancels into a dash or an attack
     • a Super pressed during another action's startup replaces it, and its cost is given back
     • anything cancels into a big Super (2 bars), even a whiff
 [b]Combo chain[/b]: press the Combo again in the window after a swing, whether or not it hit, and it continues: about 3 hits, each with its own animation,. It is a cone, so it hits every enemy inside it.
-[b]Combo[/b]: hits landing while the target is still in hitstun, counted on screen as "N HITS".
+[b]Combo[/b]: hits landing close together, counted on screen as "N HITS".
 [b]Invulnerable frames (i-frames)[/b]: frames where attacks pass through you, shown by a white tint.""" % [
-		_sf_af_rf(light), _sf_af_rf(heavy), _signed(light_hit), _signed(light_block), _signed(heavy_hit),
-		c.input_buffer_frames_early, c.dodge_buffer_frames_early,
-		_signed(heavy_hit), light.startup]
+		_sf_af_rf(light), _sf_af_rf(heavy),
+		c.input_buffer_frames_early, c.dodge_buffer_frames_early]
 
 
 static func _defending(c: SimConfig, _r: StatRules, h: Color) -> String:
@@ -397,26 +391,33 @@ static func _defending(c: SimConfig, _r: StatRules, h: Color) -> String:
 
 
 static func _poise(c: SimConfig, h: Color) -> String:
-	return _status_icons(_part("Poise, push and status effects", h) + """[b]Poise[/b]: a bar every fighter has. Each hit adds poise damage (light %d, medium %d, heavy %d, Super %d, big Super %d, plus your Strength); when the bar is full you are Stunned and it empties. Hits never flinch you or push you by themselves: only a full bar stops you. It waits %d frames after a hit, then drains %d a second. Every player has the same bar (%d), so Combos and Uniques stagger each other; tougher enemies have bigger bars (Champion %d, Elite %d, Boss %d), so a Boss's bar fills but never stuns it.
-[b]Push[/b]: each attack pushes the target back (or pulls it in) on hit and block, never on a parry. You don't get pushed off a target pinned against a wall, so walls are where big combos happen.
-[b]Hyperarmor[/b] (Barbarian Skills only): while the Skill lasts, hits never stop or flinch you and you take less of their damage (half, on most). An iron sheen shows it. Supers do not carry it (they are invulnerable while they start and run); a Strength Super can take the Aftershock modifier instead.
+	return _status_icons(_part("Poise, push and status effects", h) + """[b]Poise bar[/b]: every fighter has one. Each hit adds poise damage (light %d, medium %d, heavy %d, Super %d, big Super %d, plus your Strength). When the bar is full the fighter is Stunned and the bar empties. It waits %d frames after a hit, then drains %d a second. Yours holds %d; tougher enemies have bigger bars (Champion %d, Elite %d, Boss %d). A Boss's bar fills but never stuns it.
+[b]Stun[/b] ({s:stunned}Stunned): a stunned fighter can't move or act. It lasts %d frames for a player, %d for a Champion and %d for an Elite. Right after it the fighter is immune for a while (%d frames for a player), and its bar does not fill, so nobody can be stun-locked.
+[b]Stagger[/b]: a Grunt's small stun (%d frames, no immunity). Its bar is tiny, so one medium hit or two lights make it stumble. That is why Grunts stay easy to push around.
+[b]Hits never push or flinch you by themselves[/b]: only a hit that stuns pushes. You don't get pushed off a target pinned against a wall, so walls are where big combos happen.
+[b]Painted attacks[/b]: a monster's strong attack (a heavy, its Unique or a Skill) shows its shape on the ground and fills it while it winds up, for at least %d frames. Step out of the shape and it misses. Quick swings are small and not painted; armor and healing soak those up.
+[b]Skill queue[/b]: press a Skill while another action is still going and it waits (about %d frames) and starts the moment the action ends. Press the dodge any time to cancel a recovery.
+[b]Hyperarmor[/b] (Barbarian Skills only): while the Skill lasts you take less of every hit's damage (half, on most) and the poise bar can't stun you. An iron sheen shows it. Supers do not carry it (they are invulnerable while they start and run); a Strength Super can take the Aftershock modifier instead.
 [b]Mark[/b] (Ranger Skills only): a marked enemy, with a turning sigil over its head, takes more damage from every hit of you and your party for a few seconds. A new Mark never stacks: the stronger one stays.
 [b]Familiars[/b] (Wizard Skills only): a spirit animal that stays on the battlefield for a while and does one job on its own (hunting, guarding, circling you). You keep %d at most: a new one sends the oldest away.
 [b]Heals[/b] (Cleric Skills only): some heal only you; a [b]party heal[/b] sends a ring of light out and heals every ally inside it by the same amount; a [b]healing zone[/b] stays on the ground and heals you and every ally standing in it every second. Heals grow with your stats like damage.
 [b]Proximity lock[/b]: there's no lock-on, but every attack and Skill turns you toward a close opponent: the one nearest the direction you hold, or the nearest one if you hold none. Parries, blocks and dodges go where the stick points.
 [b]Threat[/b]: a monster goes for whoever has earned the most. Every hit counts its damage times how hard it staggers (heavy hits count most, hits that do not stagger count nothing), and a heal on an ally adds some on every monster already fighting; a shield weapon doubles all of it. It fades by a tenth every second, and a monster changes target only when another's threat is a tenth higher. Bosses follow threat too (they are still never stunned or moved). [b]Taunt[/b]: a few Strength Skills (War Stomp, Primal Roar, Vow of the Martyr, Arena Champion) put you on top and hold what they hit on you for a few seconds; a taunted monster shows a mark over its head. [b]Roles[/b]: a small icon by a party member's name: a shield for a tank (a shield in hand), a cross for a healer (a healing Skill with Spirit as the top stat), a sword for the rest. Bosses hit harder in a party of three or more, so roles matter; playing solo never asks for one.
-[b]Status effects[/b]: some attacks leave a lasting effect on a hit (not on a block). [b]Slow[/b] ({s:slowed}Slowed): you walk slower and your attacks and Specials take longer. [b]Stagger[/b] ({s:staggered}Staggered): the heavy hits' effect, a harder and shorter slow than Slowed. [b]Root[/b] ({s:rooted}Rooted): you can't walk, but you can still turn, attack, use Skills and dodge; after a root you're immune to roots for %d frames. [b]Stun[/b] ({s:stunned}Stunned): when a hit breaks your poise bar you can't move or act for a moment (%d frames for a player, a Grunt only %d, a Champion %d, an Elite %d); damage alone doesn't stun, and for %d frames after it you can't be stunned again (the bar stays empty meanwhile). Bosses are never stunned. [b]Damage over time[/b] ({s:burning}Burning, {s:poisoned}Poisoned, {s:bleeding}Bleeding): a little damage every few frames, which can knock you out. Tougher enemies shake effects off faster (%d%% shorter per rank above Normal).""" % [
+[b]Status effects[/b]: some attacks leave a lasting effect on a hit (not on a block). [b]Slow[/b] ({s:slowed}Slowed): you walk slower and your attacks and Specials take longer. [b]Staggered[/b] ({s:staggered}Staggered): a harder and shorter slow than Slowed, left by some heavy hits. [b]Knockback[/b]: a Skill that throws its target back. [b]Root[/b] ({s:rooted}Rooted): you can't walk, but you can still turn, attack, use Skills and dodge; after a root you're immune to roots for %d frames. Bosses are never stunned. [b]Damage over time[/b] ({s:burning}Burning, {s:poisoned}Poisoned, {s:bleeding}Bleeding): a little damage every few frames, which can knock you out. Tougher enemies shake effects off faster (%d%% shorter per rank above Normal).""" % [
 		c.poise_damage[0], c.poise_damage[1], c.poise_damage[2], c.poise_damage[3], c.poise_damage[4],
 		c.poise_drain_delay_frames, c.poise_drain_per_second, c.player_poise_max,
 		c.rank_poise_max[1], c.rank_poise_max[2], c.rank_poise_max[3],
-		c.familiars_per_player, c.root_immunity_frames, c.player_stun_frames, c.rank_stun_frames[0], c.rank_stun_frames[1], c.rank_stun_frames[2], c.player_stun_immunity_frames, c.status_rank_cut_percent]) + _casts(c)
+		c.player_stun_frames, c.rank_stun_frames[1], c.rank_stun_frames[2], c.player_stun_immunity_frames,
+		c.rank_stun_frames[0], c.telegraph_min_frames, c.skill_queue_frames,
+		c.familiars_per_player,
+		c.root_immunity_frames, c.status_rank_cut_percent]) + _casts(c)
 
 
 ## Cast, Channel and Interrupt (online combat, step 3).
 static func _casts(c: SimConfig) -> String:
-	return ("\n[b]Cast[/b]: strong spells, heals and shots take time. A bar over your head fills while you cast; you walk at %d%% speed meanwhile, and a dodge cancels the cast and gives the Skill back for free. Being hit does not stop a cast: only an Interrupt or a Stun does.\n"
-		+ "[b]Channel[/b]: a Skill that works while you stand still. You can't walk, and a dodge ends it early (the Skill is spent).\n"
-		+ "[b]Interrupt[/b]: each class has one Skill that stops a cast or a channel it hits, and locks that Skill for %d frames. Bosses can't be interrupted.") % [
+	return ("\n[b]Cast[/b]: strong spells, heals and shots take time. A bar over your head fills while you cast; you walk at %d%% speed meanwhile, and a dodge cancels the cast and gives the Skill back for free. Being hit does not stop a cast: only an Interrupt or a Stun does. Monsters cast too, with a bar over their heads: stop them with your Interrupt.\n"
+		+ "[b]Channel[/b]: a Skill that works while you stand still. You can't walk, and a dodge ends it early (the Skill is spent). A Stun or an Interrupt stops it too.\n"
+		+ "[b]Interrupt[/b]: each class has one Skill that stops a cast or a channel it hits, and the stopped Skill is locked for %d frames (a few seconds).  Bosses can't be interrupted.") % [
 		c.cast_walk_percent, c.interrupt_lock_frames]
 
 
