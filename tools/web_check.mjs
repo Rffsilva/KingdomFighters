@@ -70,7 +70,7 @@ if (MODE === "play") {
 		await page.screenshot({ path: `${OUT}/${tag}_${ws}.png` });
 		const l = await lines(page);
 		console.log("   " + l.join("\n   "));
-		check(l.some((x) => /music=\S+ playing=true/.test(x)), `${ws}: music is playing`);
+		check(l.some((x) => /music=[a-z_]+ playing=\S+ stream=true/.test(x)), `${ws}: the area track is set and its stream loaded (playing may read false: headless Chromium has no audio output)`);
 		await ctx.close();
 	}
 	if (split) {

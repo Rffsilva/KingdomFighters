@@ -15,6 +15,7 @@
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import { execSync } from "node:child_process";
 import { serve } from "./web_serve.mjs";
 
@@ -38,9 +39,20 @@ const SCENE_URL = (ws) => `index.html?dev=1&kf_server=none&kf_scene=res://tools/
 // Runs in every page before the game: wasm memories, frame gaps, a small thumbnail of the canvas.
 const INIT = `
 (() => {
+	// The wasm memory: Emscripten may make it in JS or export it from the module; catch both.
 	const mems = (window.__mems = []);
 	const M = WebAssembly.Memory;
 	WebAssembly.Memory = class extends M { constructor(d) { super(d); mems.push(this); } };
+	for (const fn of ['instantiate', 'instantiateStreaming']) {
+		const orig = WebAssembly[fn];
+		WebAssembly[fn] = function (...a) {
+			return orig.apply(this, a).then((r) => {
+				const inst = r.instance || r;
+				for (const v of Object.values((inst && inst.exports) || {})) if (v instanceof M && !mems.includes(v)) mems.push(v);
+				return r;
+			});
+		};
+	}
 	window.__gaps = []; window.__rec = false;
 	let last = 0;
 	const tick = (t) => { if (window.__rec && last) window.__gaps.push(t - last); last = t; requestAnimationFrame(tick); };
@@ -64,22 +76,17 @@ const THUMB = `
 	return Array.from(d);
 })()`;
 
-function rssOfTree(rootPid) {
+/** Resident memory of every Chromium process on the machine (run nothing else with a browser meanwhile), in bytes. */
+function rssOfProfile() {
 	try {
-		const rows = execSync("ps -eo pid=,ppid=,rss=", { encoding: "utf8" }).trim().split("\n")
-			.map((l) => l.trim().split(/\s+/).map(Number));
-		const kids = new Map();
-		for (const [pid, ppid, rss] of rows) { if (!kids.has(ppid)) kids.set(ppid, []); kids.get(ppid).push([pid, rss]); }
-		let total = 0;
-		const walk = (p) => { for (const [pid, rss] of kids.get(p) || []) { total += rss; walk(pid); } };
-		walk(rootPid);
-		return total * 1024;
+		const rows = execSync("ps -eo rss=,args=", { encoding: "utf8", maxBuffer: 1 << 26 }).split("\n");
+		let kb = 0;
+		for (const r of rows) if (/chrom|headless_shell/.test(r) && !r.includes('ps -eo')) kb += Number(r.trim().split(/\s+/)[0]) || 0;
+		return kb * 1024;
 	} catch { return 0; }
 }
 
-async function launch() {
-	return chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"] });
-}
+const ARGS = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"];
 
 /** Seconds from navigation to a main menu that stands still (the page's status overlay gone, the picture stable). */
 async function toMenu(page, url, timeoutMs = 300000) {
@@ -107,11 +114,11 @@ async function toMenu(page, url, timeoutMs = 300000) {
 	return (Date.now() - t0 - 750) / 1000;
 }
 
-async function memory(page, cdp, browser) {
+async function memory(page, cdp, profile) {
 	const heap = (await cdp.send("Runtime.getHeapUsage")).usedSize;
 	const wasm = await page.evaluate(() => (window.__mems || []).reduce((a, m) => a + m.buffer.byteLength, 0));
 	const mon = await page.evaluate(() => window.__wsMon || null);
-	return { jsHeapMB: heap / 1048576, wasmMB: wasm / 1048576, rssMB: rssOfTree(browser.process().pid) / 1048576, textureMB: mon ? mon.tex / 1048576 : null, videoMB: mon ? mon.vid / 1048576 : null };
+	return { jsHeapMB: heap / 1048576, wasmMB: wasm / 1048576, rssMB: rssOfProfile(profile) / 1048576, textureMB: mon ? mon.tex / 1048576 : null, videoMB: mon ? mon.vid / 1048576 : null };
 }
 
 function pct(a, p) { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * p))]; }
@@ -141,15 +148,18 @@ async function frames(page, scene) {
 const result = { label: LABEL, dir: DIR, seconds: SECONDS, mbit: MBIT, date: new Date().toISOString() };
 const server = await serve(DIR);
 const base = server.url;
-const browser = await launch();
-result.chromium = browser.version();
+{ const b = await chromium.launch(); result.chromium = b.version(); await b.close(); }
 
+/** A browser with its own empty profile on disk (a persistent context: the HTTP cache, service workers and Cache Storage live in it, as for a player). */
 async function fresh(opts = {}) {
-	const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: opts.sw === false ? "block" : "allow" });
+	const profile = fs.mkdtempSync(path.join(os.tmpdir(), "kf-profile-"));
+	const ctx = await chromium.launchPersistentContext(profile, { args: ARGS, viewport: { width: 1280, height: 720 }, serviceWorkers: opts.sw === false ? "block" : "allow" });
 	await ctx.addInitScript("window.__thumb = " + (opts.thumb ? "true" : "false") + ";" + INIT);
 	const page = await ctx.newPage();
 	page.on("pageerror", (e) => console.error("pageerror", String(e).slice(0, 200)));
-	return { ctx, page, cdp: await ctx.newCDPSession(page) };
+	const close = ctx.close.bind(ctx);
+	ctx.close = async () => { await close(); fs.rmSync(profile, { recursive: true, force: true }); };
+	return { ctx, page, profile, cdp: await ctx.newCDPSession(page) };
 }
 
 // Cold and warm.
@@ -163,7 +173,9 @@ if (!args["skip-cold"]) {
 		result[mbit ? "coldThrottled" : "cold"] = { seconds: secs, bytesMB: bytes / 1048576, requests: reqs };
 		console.log(`cold ${mbit || "unthrottled"}: ${secs.toFixed(1)} s, ${(bytes / 1048576).toFixed(1)} MB, ${reqs} requests`);
 		if (mbit === 0) {
-			await sleep(4000); // idle packs and the service worker settle before the reload
+			await sleep(15000); // idle packs and the service worker settle before the reload
+			result.cold.settledMB = server.stats.bytes / 1048576; // with what the idle prefetch and the worker's install fetched too
+			console.log(`  after 15 s idle: ${result.cold.settledMB.toFixed(1)} MB fetched in all`);
 			server.resetStats();
 			const w = await toMenu(page, base + "index.html");
 			result.warm = { seconds: w, bytesMB: server.stats.bytes / 1048576, requests: server.stats.requests };
@@ -176,10 +188,10 @@ if (!args["skip-cold"]) {
 
 // Memory at the menu (the web_scene "menu" mode reports the renderer's texture memory too).
 {
-	const { ctx, page, cdp } = await fresh({ thumb: true });
+	const { ctx, page, cdp, profile } = await fresh({ thumb: true });
 	await toMenu(page, base + SCENE_URL("menu"));
 	await sleep(4000);
-	result.menu = await memory(page, cdp, browser);
+	result.menu = await memory(page, cdp, profile);
 	console.log("menu memory", JSON.stringify(result.menu));
 	await ctx.close();
 }
@@ -187,7 +199,7 @@ if (!args["skip-cold"]) {
 // Frame times.
 result.scenes = {};
 for (const scene of SCENES) {
-	const { ctx, page, cdp } = await fresh();
+	const { ctx, page, cdp, profile } = await fresh();
 	server.resetStats();
 	const t0 = Date.now();
 	await page.goto(base + SCENE_URL(scene), { waitUntil: "commit" });
@@ -197,7 +209,7 @@ for (const scene of SCENES) {
 	const bytes = server.stats.bytes / 1048576;
 	await sleep(3000);
 	const f = await frames(page, scene);
-	const m = await memory(page, cdp, browser);
+	const m = await memory(page, cdp, profile);
 	fs.mkdirSync("build/measure", { recursive: true });
 	await page.screenshot({ path: `build/measure/${LABEL}_${scene}.png` });
 	result.scenes[scene] = { toSceneSeconds: toScene, bytesMB: bytes, ...f, mem: m };
@@ -208,6 +220,5 @@ for (const scene of SCENES) {
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify(result, null, 2));
 console.log("wrote " + OUT);
-await browser.close();
 await server.stop();
 process.exit(0);
