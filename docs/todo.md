@@ -115,8 +115,10 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
   **Status:** ready · **Size:** S
 - [ ] **Threat and roles**: attention from poise damage, taunts, role icon, boss hits scale with the party, cast on release and aimed heals. (added 2026-11-26, trinity thread)
   **Status:** blocked · **Size:** L · **Waiting for:** Stamina out
-- [ ] **Skill cut and Skill trees**: 12 Skills per class with the hybrid signatures, Skill experience by use, a tree per Skill. (added 2026-11-26, trinity thread)
-  **Status:** blocked · **Size:** L · **Waiting for:** Threat and roles
+- [ ] **Skill cut and Skill trees**: the cut (12 Specials and 5 Supers per class) and the hybrid signatures are **built 2026-12-02** (step 6a, [content/skill-cut.md](content/skill-cut.md)). Left (step 6b): Skill experience by use (levels 1 to 20), a tree of about 8 nodes per Skill, the Super's six modifiers moving into its tree, the Skill budget instead of requirements. (added 2026-11-26, trinity thread)
+  **Status:** ready · **Size:** L · **Waiting for:** the go-ahead for 6b
+- [ ] **Step 6a follow-ups** (built 2026-12-02): the hit-look audit (`tools/hit_look.sh`) was not re-run for the reworked Skills and the two new ones (their rows are missing or stale until it is: `test_hit_look`); the view-side stage tables in `scripts/game/stages/` still list ids of cut Skills (harmless); Wolf Form and Burning Familiar reuse the Druid's and Scholar's looks (no model of their own: a wolf body shape and a holy-fire familiar model); the Skill quest level offsets (`LEVEL_OFFSETS` in `tools/gen_skill_quests.gd`) were not searched again for the shorter ladders; the ~100 non-pool Neutral body Skills are still in the Skill book; `tools/gen_race_fighters.py` still stops on the stale "mana_font" gem (its files were written one by one). (added 2026-12-02, trinity step 6a)
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **Kingdom wars**: many fronts of one party, a shared war score, role fronts. (added 2026-11-26, trinity thread)
   **Status:** on request · **Size:** L · **Waiting for:** the user asking (parked by Ricardo 2026-11-26)
 
