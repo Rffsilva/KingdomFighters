@@ -59,6 +59,7 @@ func _ready() -> void:
 		_say("descend")
 		yard.call("_on_descend", run)
 		await _stands("dungeon")
+		_to_first_room("combat")
 	elif mode == "world":
 		_say("go out")
 		yard.call("_go_out", load("res://data/world/regions/scrapmoor.tres"))
@@ -81,6 +82,21 @@ func _wait_ms(ms: int) -> void:
 		await get_tree().process_frame
 
 
+## Dungeon scene: stands the player in the first room of that kind (what tools/play_script.gd's `room` step does).
+func _to_first_room(kind: String) -> void:
+	var scene := get_tree().current_scene
+	var map = scene.get("map")
+	var sim = scene.get("sim")
+	if map == null or sim == null:
+		return
+	for r in map.rooms:
+		if str(r.kind) == kind:
+			sim.fighters[0].pos = map.tile_to_px(r.rect.get_center()) * CombatSim.UNITS_PER_PX
+			_say("in the first %s room" % kind)
+			return
+	_say("no %s room" % kind)
+
+
 ## Waits until the current scene is the one named (a scene change behind a loading bar takes a while).
 func _stands(scene_name: String) -> void:
 	for i in 1800:
@@ -94,7 +110,7 @@ func _stands(scene_name: String) -> void:
 	if sp != null:
 		var track = sp.get("current_music")
 		var player = sp.get("_music")
-		_say("music=%s playing=%s" % [track, player.playing if player != null else false])
+		_say("music=%s playing=%s stream=%s" % [track, player.playing if player != null else false, player.stream != null if player != null else false])
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("window.__wsScene = '%s'" % scene_name, true)
 
