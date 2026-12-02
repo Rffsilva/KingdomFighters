@@ -146,7 +146,7 @@ func _ready() -> void:
 	if run.region.god != null:
 		# The god is awake from the first tick: its own track, when it has one.
 		var god_track: StringName = run.region.boss_music.get(StringName(String(run.region.god.unit).trim_prefix(run.region.unit_prefix)), &"")
-		if god_track != &"" and ResourceLoader.exists("res://audio/music/%s.ogg" % god_track):
+		if god_track != &"" and ContentPacks.the().may_exist("res://audio/music/%s.ogg" % god_track):
 			SoundPlayer.music(god_track)
 	view = ArenaView.new()
 	view.zoom = ArenaView.CLOSE_ZOOM
@@ -344,7 +344,7 @@ func _read_events(list: Array = runner.events) -> void:
 		if e.has("music"):
 			# A boss's own music (WorldRegion.boss_music, AurelionGod.phase_music): the first track that exists.
 			for track in e.music:
-				if ResourceLoader.exists("res://audio/music/%s.ogg" % track):
+				if ContentPacks.the().may_exist("res://audio/music/%s.ogg" % track):
 					SoundPlayer.music(track)
 					break
 		match e.type:
@@ -445,7 +445,7 @@ func _boss_music(camp: Dictionary) -> void:
 	if not camp.has("boss"):
 		return
 	var track: StringName = map.region.boss_music.get(camp.boss, &"")
-	if track != &"" and ResourceLoader.exists("res://audio/music/%s.ogg" % track):
+	if track != &"" and ContentPacks.the().may_exist("res://audio/music/%s.ogg" % track):
 		SoundPlayer.music(track)
 
 

@@ -202,6 +202,7 @@ var _title_font: Font
 
 
 func _ready() -> void:
+	ContentPacks.the().prefetch_idle()
 	SoundPlayer.music(&"courtyard")
 	SoundPlayer.ambience(&"courtyard")
 	_emitters.add(Vector2(LAYOUT.forge.get_center()), &"amb_forge", 240, 1.0)
@@ -757,7 +758,11 @@ func _use_open_world() -> void:
 ## Walks out to `zone` (null: the land that suits the character).
 func _go_out(zone: WorldRegion) -> void:
 	get_tree().paused = false
-	WorldRun.current = WorldRun.go(character, zone)
+	var run := WorldRun.go(character, zone)
+	# The land's bodies and the character's gear are known needs: they come behind the loading bar (once).
+	await PackLoadingBar.wait_for(get_tree(), ContentPacks.the().packs_for_region(run.region)
+			+ ContentPacks.the().packs_for_stats(character.fighter_stats()))
+	WorldRun.current = run
 	get_tree().change_scene_to_file(WorldRun.SCENE)
 
 
@@ -1087,6 +1092,11 @@ func _on_gate_closed() -> void:
 
 ## The party goes down: the dungeon scene plays the run.
 func _on_descend(run: DungeonRun) -> void:
+	# The dungeon's bodies and the party's gear are known needs: they come behind the loading bar (once).
+	var ids: Array = ContentPacks.the().packs_for_dungeon(run.theme)
+	if character != null:
+		ids += ContentPacks.the().packs_for_stats(character.fighter_stats())
+	await PackLoadingBar.wait_for(get_tree(), ids)
 	get_tree().paused = false
 	DungeonRun.current = run
 	get_tree().change_scene_to_file(DUNGEON)
@@ -1235,6 +1245,7 @@ func _on_marshal_defend(threat: int) -> void:
 	BattleSetup.army = marshal.realm().army.duplicate() if marshal.remote_kingdom != "" else {}
 	BattleSetup.castle_state = marshal.realm() if marshal.remote_kingdom != "" else null
 	arrive_at = &"marshal"
+	await PackLoadingBar.wait_for(get_tree(), ContentPacks.the().packs_for_battle(&""))
 	get_tree().change_scene_to_file(BATTLE_SCENE)
 
 

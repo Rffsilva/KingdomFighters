@@ -39,6 +39,66 @@ Target: **Mac and Windows first**. Long term, also **PlayStation, Xbox, Switch, 
   - **Set up gamepad** (web only, `scripts/game/gamepad_setup.gd`): for a pad whose buttons still land wrong, the game asks for each button, the D-pad and the sticks in turn, reading the browser's raw report, and saves the learned layout for that pad to `user://gamepads.cfg`. It replaces any other layout for that pad; **Forget gamepad setup** goes back to the built-in one.
 - Build locally: `godot --headless --path . --export-release "Web" build/web/index.html` (needs the web export templates). Serve `build/web/` with any static server to test it.
 
+## Content packs
+The web build is a small **core** plus **content packs** fetched when needed and kept on the device (2026-12-02, spec "Browser-first: content packs", row A; sizes Proposed). Desktop, the server, the editor and headless tests are unchanged: without `data/packs/manifest.json` (only the split build has it) `ContentPacks` says every pack is present and fetches nothing.
+
+**How it works**
+- `data/packs/packs.json` (data, written by `tools/gen_content_packs.py` from the dungeon themes, world regions, gods, unit kits and archetypes) maps pack id to res:// prefixes: a directory (trailing `/`, e.g. `res://art/armor/bone_king_crown/`) or one file (`res://audio/music/crypt.ogg`); the deepest prefix wins, everything not matched is core. Its `core` list names the gear folders that must stay core (the starting kits, NPCs, tutorial), `idle` the packs fetched quietly first.
+- `tools/split_web_packs.py` runs after the export: it reads `build/web/index.pck`, follows each `.import` / `.remap` to the imported file it names (they travel with their source), writes `build/web/packs/<id>-<hash>.pck` and a smaller core `index.pck` that holds `data/packs/manifest.json` (id, file, bytes, prefixes, after, music files). Deterministic; fails when a pack is over 15 MB or the core download (pck + wasm, gzip) over 60 MB. The deploy workflow runs it and prints the sizes table in the run summary.
+- Autoload `ContentPacksNode` is the `ContentPacks` class (`ContentPacks.the()`; view side, `scripts/sim` never reads it): `pack_of(path)`, `has(id)`, `exists(path)` (`ResourceLoader.exists` that also asks for the path's pack), `may_exist(path)` (for music a place names), `ensure(ids)` (awaitable), `request(ids)`, `prefetch(ids)` / `prefetch_idle()`, `progress(ids)`, `bytes_left(ids)`, signals `pack_loaded(id)` / `pack_failed(id)`, helpers `packs_for_dungeon / _region / _battle / _stats`.
+- Fetching (web only): a small JS shim (`SHIM` in `content_packs.gd`) does `fetch` with progress and 3 tries, keeps the bytes in **Cache Storage** (`kf-packs-v1`, key = the file name, so a file with a new hash is a new entry and old ones are pruned at start), writes them to the engine's memory file system and `ProjectSettings.load_resource_pack` mounts them. A reload reads Cache Storage: **zero pack requests** (checked in Chromium). `?kf_packs=<url>` fetches from another base URL.
+- Loaders that remember a miss (`CharacterPainter._textures`, its stem, facing and body caches, `SoundPlayer`'s pending track) drop it on `pack_loaded`; they ask `ContentPacks.the().exists(path)` instead of `ResourceLoader.exists`, which also requests the pack. A thing whose pack is not there draws without that art and it pops in when the pack lands; music starts when its pack lands (never blocks).
+- Known needs wait behind the shared loading bar (`PackLoadingBar.wait_for(tree, ids)`, ArtStyle colors, the bar and the size): `Courtyard` before a dungeon descent, an Open World outing and a Battle (`Battle.start_attack` / `start_defence_of`), with the packs of the place and the party's worn gear. A failed fetch shows "No connection" and Retry.
+- While a menu or the courtyard is idle (`MainMenu`, `Courtyard` call `prefetch_idle()`) the `idle` list and the `after` hints of mounted packs are fetched in the background, one at a time, after a few quiet seconds.
+- Probe: `?dev=1&kf_scene=res://tools/pack_probe.tscn&probe=crypt` runs a dungeon entry without the menus and writes `window.__probe`.
+
+**Packs** (`tools/gen_content_packs.py`): `music_menus`, `music_modes`; per race `<race>_base` (bodies, unit gear, the dungeon's and the land's area tracks), `<race>_dungeon` (the three bosses, their gear and music), `<race>_land` (field bosses); `god_<god>` one each; `gear_t1` to `gear_t4` and `gear_misc` (every other piece a chest can give, in chunks under 11 MB); `kingdom_army`. Core: scripts, data, UI, fonts, icons, `sfx.bank`, theme stings, ambience, terrain, castle, familiars, the male/female/base bodies and the starting kits', NPCs', tutorial's and fighters' gear.
+
+**How to add content to a pack**: new gear, a boss or a music track land by themselves when its data is made (its `.tres` is reached from a unit, a theme or a region): run `python3 tools/gen_content_packs.py --sizes build/sizes.json` (the sizes file from `split_web_packs.py --sizes-json`) and commit `data/packs/packs.json`. `tests/test_content_packs.gd` fails for a gear folder, a body or a track that is in no pack and not on the `core` list. Never preload art that sits in a pack; load it by path through `ContentPacks.the().exists` and cache the miss only until `pack_loaded`.
+
+**Sizes** (the table is regenerated by every deploy; this one is the first split, MiB):
+
+| pack | MiB | files |
+|---|---:|---:|
+| core index.pck | 56.4 | 15553 |
+| index.wasm | 37.7 | |
+| **core download, gzip (58.2 MB of 1,000,000 bytes)** | **55.5** | |
+| dragonkin_land | 9.6 | 1288 |
+| gear_t4 | 9.2 | 2042 |
+| gear_t3 | 8.1 | 1710 |
+| orc_base | 7.5 | 1382 |
+| orc_land | 7.2 | 1288 |
+| god_aurelion | 7.1 | 332 |
+| goblin_base | 7.0 | 768 |
+| gear_t2 | 6.8 | 1550 |
+| troll_land | 6.7 | 920 |
+| demon_land | 6.3 | 1288 |
+| music_modes | 6.3 | 12 |
+| skeleton_land | 6.2 | 1128 |
+| goblin_land | 6.0 | 1334 |
+| demon_base | 6.0 | 802 |
+| troll_dungeon | 5.7 | 816 |
+| skeleton_base | 5.5 | 636 |
+| dragonkin_dungeon | 5.5 | 966 |
+| troll_base | 5.5 | 880 |
+| god_ulgrim | 5.4 | 218 |
+| skeleton_dungeon | 5.3 | 846 |
+| goblin_dungeon | 5.0 | 1002 |
+| demon_dungeon | 4.9 | 966 |
+| music_menus | 4.8 | 8 |
+| dragonkin_base | 4.5 | 742 |
+| orc_dungeon | 4.3 | 750 |
+| god_gorthak | 3.8 | 206 |
+| gear_misc | 3.5 | 822 |
+| god_skrabba | 2.8 | 322 |
+| kingdom_army | 1.3 | 254 |
+| god_zul_vahar | 1.2 | 320 |
+| god_morwen | 1.1 | 280 |
+| gear_t1 | 0.5 | 132 |
+| 32 packs, 170.5 MB in all | 226.8 | |
+
+First dungeon (Crypt): `goblin_base` + `goblin_dungeon` = 12 MB. The core download is estimated with gzip (what a web server sends for the wasm); the pck is mostly pictures and sound and gains little. `index.wasm` alone is 37.7 MiB (9.6 MB gzip), so the core's pictures and sound (`sfx.bank` 12 MB, icons 7.5, the starting kits' and NPCs' gear 13, theme stings 4) are what is left to squeeze (bundle C).
+
 ## Desktop builds
 - **Steam release, step S1** (2026-11-12, Ricardo 2026-11-12: public launch on Steam, Windows, Linux and Mac; builds go to a beta Steam branch first; Proposed, spec in project files `specs/steam-release.md`): the game exports as a desktop program too. `export_presets.cfg` has **Windows Desktop** (x86_64, pck embedded, `build/windows/KingdomFighters.exe`), **Linux Desktop** (x86_64, `build/linux/KingdomFighters.x86_64`) and **macOS** (universal, zip, Godot's built-in ad-hoc signing, bundle id `com.kingdomfighters.game`, `build/mac/KingdomFighters.zip`), each with the feature tag `desktop_release`; `build/` is git-ignored. The Web and Linux Server presets are untouched.
 - **CI**: `.github/workflows/build-desktop.yml`, by hand only (`sha` input), installs Godot 4.7.1 and the Windows, Linux and macOS release templates, exports the three presets, starts the Linux build headless for 6 seconds as a smoke test and keeps the three builds as artifacts. No secret is used and nothing is published.
@@ -105,7 +165,7 @@ Performance pass 2026-11-13 (Ricardo: "the game is heating my Mac"). The view dr
 - **A scene's objects must be freed with it** (2026-11-13, Ricardo's browser crashed after 15 minutes and again at the Crypt's mouth). A counted object (`RefCounted`) is freed when nothing holds it, so two that hold each other are never freed. It is easy to write: a painter keeps props whose `draw` is a lambda that uses the painter (a lambda holds the object it is written in and everything it captures), or a helper is handed its owner (`OrcYards.new(self)`). Every Open World outing left its map, sim, painter, life layer and the art they cached in memory this way: in a test browser the picture memory went from 90 MB to 425 MB over six outings, about 55 MB each, with no end.
 - **The rule**: a scene calls `SceneRelease.drop(obj)` in `_exit_tree` for each view object it made (`world.gd` does for its painter and `WorldAlive`); a helper that must know its owner holds it with `weakref` (`OrcYards`). `tests/test_scene_release.gd` opens ten scenes, leaves each and fails when a counted object one of its nodes held is still alive: add a new scene to its `SCENES`.
 - **How to look**: after the game quits with `--verbose`, Godot lists every resource still in use and the textures still allocated; a scene's objects that should be gone show there. Texture memory while playing is `Performance.RENDER_TEXTURE_MEM_USED` (it works in a release web build; `MEMORY_STATIC` does not).
-- **The web build's floor**: the whole `.pck` (236 MB, of it 69 MB music) is held in the page's memory from the first screen, about 660 MB for the tab at the main menu in Chromium. All the art decoded at once would be 2.6 GB, so nothing may cache art across scenes without a cap.
+- **The web build's floor**: before the content packs (2026-12-02) the whole `.pck` (236 MB, of it 69 MB music) was held in the page's memory from the first screen; now it is the core plus the packs the tab has mounted (a mounted pack stays in memory, a returning tab holds only the packs it uses), about 660 MB for the tab at the main menu in Chromium. All the art decoded at once would be 2.6 GB, so nothing may cache art across scenes without a cap.
 
 ## Prototype-Only Choices
 These exist to make the prototype playable. They are not design decisions yet (see Open Questions in [decisions.md](decisions.md)).

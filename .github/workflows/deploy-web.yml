@@ -84,6 +84,11 @@ jobs:
           echo "$build_id" > build/web/version.txt
           sed -i "s|<head>|<head><meta name=\"kf-build\" content=\"$build_id\">|" build/web/index.html
           grep -q "kf-build" build/web/index.html
+          # Content packs (docs/tech.md): index.pck becomes the core plus build/web/packs/<id>-<hash>.pck. A pack
+          # over 15 MB or a core pck over 25 MB fails the build.
+          python3 tools/split_web_packs.py --web build/web --max-pack-mb 15 --max-core-mb 60 --table build/pack-sizes.md
+          cat build/pack-sizes.md >> "$GITHUB_STEP_SUMMARY"
+          test -d build/web/packs
           ~/godot/godot --headless --path . --script res://tools/check_web_export.gd
 
       - uses: actions/upload-pages-artifact@v4

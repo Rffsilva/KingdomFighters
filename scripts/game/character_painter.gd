@@ -139,6 +139,19 @@ const LEVELS: JewelTable = preload("res://data/loot/jewel_table.tres")
 
 func _init(sprite_rig: SpriteRig) -> void:
 	rig = sprite_rig
+	ContentPacks.the().pack_loaded.connect(_on_pack_loaded)
+
+
+## A content pack arrived (ContentPacks): the art looked for and not found is looked for again, and what was
+## worked out from a missing file (a stem's layers, a weapon's facing art, a body folder) is worked out again.
+func _on_pack_loaded(_id: StringName) -> void:
+	for path in _textures.keys():
+		if _textures[path] == null:
+			_textures.erase(path)
+	_stem_art.clear()
+	_art_by.clear()
+	_facing_arts.clear()
+	_unit_bodies.clear()
 
 
 ## Forgets the eased poses: call it when the fighters are replaced (a new
@@ -1600,7 +1613,7 @@ func _art(stem: String) -> Array:
 	var plain := _texture(stem + ".png")
 	if plain:
 		layers.append([stem + ".png", LAYER_PLAIN, plain, NAN, Vector2.ZERO])
-	var art := [layers, ResourceLoader.exists(stem + "_ink.png"), plain, false, null, null, stem, false]
+	var art := [layers, ContentPacks.the().exists(stem + "_ink.png"), plain, false, null, null, stem, false]
 	_stem_art[stem] = art
 	return art
 
@@ -1756,7 +1769,7 @@ func _facing_art(weapon: WeaponData) -> String:
 	var kept: Variant = by_dir.get(_dir)
 	if kept == null:
 		kept = "%s/%s/weapon_%s.png" % [rig.weapon_folder, weapon.id, _dir]
-		if not ResourceLoader.exists(kept):
+		if not ContentPacks.the().exists(kept):
 			kept = "%s/%s/weapon.png" % [rig.weapon_folder, weapon.id]
 		by_dir[_dir] = kept
 	return kept
@@ -2024,8 +2037,8 @@ func _unit_body_folder(f: FighterState, race_folder: String) -> String:
 		return race_folder
 	var id := String(f.stats.unit.id)
 	if not _unit_bodies.has(id):
-		_unit_bodies[id] = ResourceLoader.exists("res://art/human/%s/arm.png" % id) \
-			or ResourceLoader.exists("res://art/human/%s/arm_skin.png" % id)
+		_unit_bodies[id] = ContentPacks.the().exists("res://art/human/%s/arm.png" % id) \
+			or ContentPacks.the().exists("res://art/human/%s/arm_skin.png" % id)
 	return "res://art/human/%s" % id if _unit_bodies[id] else race_folder
 
 
@@ -2629,5 +2642,5 @@ static func _project(v: Vector3, y_scale: float) -> Vector2:
 
 func _texture(path: String) -> Texture2D:
 	if not _textures.has(path):
-		_textures[path] = load(path) if ResourceLoader.exists(path) else null
+		_textures[path] = load(path) if ContentPacks.the().exists(path) else null
 	return _textures[path]
