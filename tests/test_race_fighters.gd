@@ -116,7 +116,7 @@ func _test_gear_ladder() -> void:
 				_check(weight <= RaceFighters.stat_rules().carry_capacity(s), "%s level %d: armor weight %d fits its capacity" % [rf.id, level, weight])
 
 
-## Skills: the kit changes as the level climbs, and upgrades come at 10, 18 and 26.
+## Skills: the kit changes as the level climbs, and Skill levels follow the character level.
 func _test_skill_ladder() -> void:
 	var f := RaceFighters.find(&"mizzle_sparkfinger")
 	var kits := {}
@@ -131,15 +131,16 @@ func _test_skill_ladder() -> void:
 	# Its old Ultimates are learned 2-bar Supers, not equipped (2026-11-03).
 	_check(_build(f, 1).learned_supers.any(func(a): return a.id == f.ultimates[0].id)
 		and _build(f, 30).learned_supers.any(func(a): return a.id == f.ultimates[1].id), "the old Ultimates are learned as Supers")
-	# Upgrades: none below 10, tier I at 10, tier II at 18, a Mutation at 26.
-	var picked := func(level: int) -> int:
+	# Skill levels follow the character level (same rules as a player: the default path, 1 to 20).
+	_check(_build(f, 1).skill_levels.values().all(func(l): return l == 1) and _build(f, 30).skill_levels.values().all(func(l): return l == 20),
+		"its Skills are level 1 at level 1 and level 20 at level 30")
+	var grown := func(level: int) -> int:
 		var s := _build(f, level)
 		var n := 0
 		for skill in s.specials:
-			n = maxi(n, s.upgrades.get(skill.baked_from, []).size())
+			n = maxi(n, skill.baked_nodes.size())
 		return n
-	_check(picked.call(9) == 0 and picked.call(10) == 1 and picked.call(18) == 2 and picked.call(26) == 3,
-		"Skill upgrades come at 10, 18 and 26")
+	_check(grown.call(1) == 0 and grown.call(30) >= grown.call(14), "its Skills grow with the level")
 	var baked := _build(f, 30)
 	var raw := f.specials[5]
 	_check(baked.specials[2] != raw and baked.specials[2].baked_from == raw.resource_path, "the equipped Skills are baked copies")
@@ -160,9 +161,9 @@ func _test_every_fighter_every_level() -> void:
 				for skill in s.specials + s.supers:
 					var src := load(skill.data_path()) as ActionData
 					_check(CharacterSheet.usable(src, hands), "%s level %d: %s is usable with its weapons" % [rf.id, level, src.id])
-				for key in s.upgrades:
-					var skill := load(key) as ActionData
-					_check(SkillUpgrades.valid(skill, s.upgrades[key]), "%s level %d: %s's upgrade path is real" % [rf.id, level, skill.id])
+				for skill in s.specials + s.supers:
+					_check(skill.baked_nodes.size() <= SkillUpgrades.points_at(SkillUpgrades.level_for_character(level)),
+						"%s level %d: %s has no more points than its level gives" % [rf.id, level, skill.id])
 
 
 ## The end of floor 2 (level 3) is one of the race's Fighters, the same on every machine; floor 1 and 3 have none.

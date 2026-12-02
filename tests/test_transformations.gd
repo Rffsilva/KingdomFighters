@@ -45,7 +45,7 @@ func _test_data() -> void:
 			var m := a.self_buff.form_moves
 			_check(m.light_attack and m.medium_attack and m.heavy_attack and m.unique, "%s swaps the whole Combo and the Unique" % a.id)
 			_check(m.unique.cooldown_ticks == 0, "%s's Unique has no cooldown" % a.id)
-			_check(SuperMods.max_picks(a) == 1, "%s carries only its free modifier" % a.id)
+			_check(a.base_requirement(a.requires_strength) == a.requires_strength, "%s keeps its whole requirement (the Ascension)" % a.id)
 			# The class's pinnacle Super: level 30 with 4 points a level in its stats.
 			var total := a.requires_strength + a.requires_intelligence + a.requires_dexterity + a.requires_spirit
 			_check(total >= 120 and total <= 122, "%s needs a level 30 archetype's stats (%d)" % [a.id, total])

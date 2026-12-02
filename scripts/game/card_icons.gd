@@ -21,7 +21,7 @@ const TINTS := {
 	"axis_hitstun": &"holy", "axis_poise": &"blunt", "axis_duration": &"ice", "axis_knock": &"slash",
 	"axis_cost": &"arcane", "axis_heal": &"sacred",
 	"boon_speed": &"ki", "boon_area": &"fire", "boon_recovery": &"arcane",
-	"magnet": &"lightning", "stat_health": &"rage", "mark_up": &"holy", "mark_evolve": &"holy",
+	"magnet": &"lightning", "stat_health": &"rage", "mark_up": &"holy", "mark_evolve": &"holy", "skill_point": &"holy",
 }
 ## The Health stat's index in CharacterSheet.STAT_NAMES (it has no StatMarks mark).
 const HEALTH_STAT := 5

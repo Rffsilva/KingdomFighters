@@ -498,7 +498,7 @@ func _test_book() -> void:
 	_check(c.knows(SkillQuests.skill_of(t.steps[1])), "opening the book teaches what the counts reached")
 	var labels: Array = chest.find_children("*", "Button", true, false).map(func(b: Button): return b.text)
 	_check(labels.any(func(s): return s.begins_with("Melee (Strength) I  2/")), "the Melee page lists 1 learned (%s)" % str(labels.slice(0, 8)))
-	_check("Super forge" in labels, "the book has a Super forge page")
+	_check("Skill trees" in labels, "the book has a Skill trees page")
 	chest.picked = SkillQuests.visible_themes(c).size()
 	chest._refresh(false)
 	labels = chest.find_children("*", "Button", true, false).map(func(b: Button): return b.text)

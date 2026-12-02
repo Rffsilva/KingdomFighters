@@ -67,7 +67,7 @@ TAKE_DB = (0.0, -0.4, -0.2, -0.6)
 ## (the bank's cap: the jingles are shorter than the synthesized ones).
 CAPS = {"ui_move": 0.055, "ui_select": 0.2, "ui_back": 0.24, "ui_error": 0.34, "ui_tab": 0.13, "ui_start": 1.25, "ui_slider": 0.03, "ui_open": 0.34, "ui_close": 0.3, "jingle_levelup": 1.5,
         "jingle_fight": 1.4, "jingle_round_win": 1.4, "jingle_hard_wave": 1.5, "jingle_victory": 2.4,
-        "jingle_defeat": 2.4, "sting_unique": 2.4, "sting_rare": 1.4, "quest_done": 1.2, "skill_learned": 1.2,
+        "jingle_defeat": 2.4, "sting_unique": 2.4, "sting_rare": 1.4, "quest_done": 1.2, "skill_learned": 1.2, "skill_level_up": 0.9,
         "gem_upgrade": 1.0, "chest_open": 1.1, "gate_open": 1.2, "bounty_paid": 0.7, "gem_destroyed": 0.8}
 CEILING = 0.9
 ## The big drum is never pitched lower than this (semitones): under it its boom is all sub, below the body band.
@@ -454,6 +454,13 @@ def skill_learned():
     return room(x, 0.9, -12, "skill", 1500)
 
 
+def skill_level_up():
+    """A Skill grew: a drum pulled in, a hand drum, the struck drum (shorter than the character's level up)."""
+    pull = swell(drum(0, -4, damp=0.6), 0.22)
+    x = sm.layer((pull, 0.0, -8), (hand(0, -5), 0.2, -3), (drum(1, -3, hand_k=1, damp=0.6), 0.34, 0))
+    return room(lp(x, 3000), 0.9, -12, "sklv", 1500)
+
+
 def levelup():
     """The rise: a drum pulled in, a hand drum, then the big drum and iron struck together."""
     pull = swell(drum(0, -4, damp=0.6), 0.42)
@@ -534,7 +541,7 @@ def recipes():
               "gem_destroyed": gem_destroyed, "jewel_shuffle": jewel_shuffle, "chest_open": chest_open,
               "gate_open": gate_open, "book_open": book_open, "book_page": book_page, "bounty_take": bounty_take,
               "bounty_paid": bounty_paid, "quest_done": quest_done, "skill_learned": skill_learned,
-              "jingle_levelup": levelup})
+              "skill_level_up": skill_level_up, "jingle_levelup": levelup})
     for rarity in ("normal", "uncommon", "rare", "unique"):
         r["sting_%s" % rarity] = lambda q=rarity: sting(q)
     for kind in ("fight", "round_win", "hard_wave", "victory", "defeat"):

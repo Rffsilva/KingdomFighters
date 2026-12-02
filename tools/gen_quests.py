@@ -104,9 +104,9 @@ q(M, "skills", "level_3", "Level 3",
   "Every level gives 6 stat points to spend at the Trainer. Reach level 3.", "Dungeons and Survivor mode.",
   "level", "", 3, 100)
 # (The id stays from the Skill upgrade quest it replaced, 2026-11-03.)
-q(M, "skills", "first_upgrade", "Shape your Super",
-  "Change your Super's modifiers: each Super has 6, the first one free, each further one a bar more and harder hitting.",
-  "The Armory's Skills tab, on the Super slot.", "flag", "super_mod_set", 1, 150)
+q(M, "skills", "first_upgrade", "Grow a Skill",
+  "Open a Skill's tree and spend a point: each node changes how the Skill plays.",
+  "The Skill book's trees page (the Armory's third tab).", "flag", "skill_tree_set", 1, 150)
 q(M, "skills", "visit_bank", "Meet the Kingdom Bank",
   "The Bank stores 200 pieces, kept in the Kingdom and shared with friends in an Online Kingdom.",
   "The stone strongroom by the road south of the well.", "flag", "visit_bank", 1, 50)
@@ -130,9 +130,9 @@ q(M, "arena", "arena_6", "Two acts",
 # --- The Graveyard ---
 q(M, "graveyard", "level_6", "Level 6", "Reach level 6. The Graveyard is recommended from here.", "",
   "level", "", 6, 150)
-q(M, "graveyard", "full_tree", "A full gauge",
-  "Carry three modifiers on your Super: it costs the whole gauge and hits much harder.",
-  "The Armory's Skills tab, on the Super slot.", "mods", "", 3, 250)
+q(M, "graveyard", "full_tree", "A Skill that has grown",
+  "Take a Skill to level 5 by hitting and healing with it. Its tree gives a point a level.",
+  "Use your Skills in a dungeon.", "skill_level", "", 5, 250)
 q(M, "graveyard", "graveyard_1", "Into the Graveyard",
   "Clear floor 1 of the Graveyard, the skeletons' dungeon. Skeletons rise again unless a hit breaks their bones.",
   "The Gatekeeper opens it once the Crypt's boss is beaten.", "floors", "graveyard", 1, 200)

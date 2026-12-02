@@ -347,9 +347,9 @@ func _boons() -> void:
 	_check(not cards.can_evolve(skill), "no evolution without its steps")
 	while true:
 		var picks := cards.sheet.upgrade_picks(skill)
-		if SkillUpgrades.finished(picks):
+		if SkillUpgrades.finished(skill, picks):
 			break
-		cards.sheet.pick_upgrade(skill, SkillUpgrades.choices(picks)[0])
+		cards.sheet.pick_upgrade(skill, SkillUpgrades.choices(skill, picks)[0], true)
 	for k in RUN_CONFIG.evolve_empower_cards:
 		cards.apply({"kind": "empower", "slot": skill.data_path(), "axis": "cast"})
 	cards.apply({"kind": "stat", "stat": 0, "title": "", "text": ""})

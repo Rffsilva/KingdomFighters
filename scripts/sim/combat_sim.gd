@@ -1085,7 +1085,7 @@ func _mend_passed(f: FighterState, a: ActionData) -> void:
 		f.pass_healed_mask |= 1 << j
 		var healed := heal(t, skill_heal_milli(f, a, a.heal))
 		add_heal_threat(me, healed)
-		events.append({"type": "heal", "target": j, "amount": (healed + 500) / 1000, "healer": me})
+		events.append({"type": "heal", "target": j, "amount": (healed + 500) / 1000, "healer": me, "action": a.id})
 
 
 ## Umbral Step: the user rises at its farthest Shade within twice the dash's length. True when it blinked.
@@ -2988,7 +2988,7 @@ func _apply_self_effects() -> void:
 			if who != i and (fighters[who].health_milli <= 0 or fighters[who].lies_dead()):
 				who = i
 			var healed := heal(fighters[who], amount)
-			events.append({"type": "heal", "target": who, "amount": (healed + 500) / 1000})
+			events.append({"type": "heal", "target": who, "amount": (healed + 500) / 1000, "action": f.action.id, "caster": i})
 			if f.action.heal_radius > 0:
 				events.append({"type": "heal_wave", "fighter": i, "pos": f.pos, "radius": f.action.heal_radius,
 					"action": f.action.id})
@@ -3027,7 +3027,8 @@ func _heal_allies(i: int, at: Vector2i, radius_px: int, amount_milli: int, with_
 		var healed := heal(t, amount_milli)
 		if j != i:
 			add_heal_threat(i, healed)
-		events.append({"type": "heal", "target": j, "amount": (healed + 500) / 1000, "healer": i})
+		events.append({"type": "heal", "target": j, "amount": (healed + 500) / 1000, "healer": i,
+			"action": fighters[i].action.id if fighters[i].action != null else &""})
 
 
 ## Healing zones (ProjectileData.heal_pulse) heal their owner's side inside
@@ -3047,7 +3048,7 @@ func _pulse_heal_zones() -> void:
 			var healed := heal(fighters[j], skill_heal_milli(owner, p.action, data.heal_pulse))
 			if j != p.owner:
 				add_heal_threat(p.owner, healed)
-			events.append({"type": "heal", "target": j, "amount": (healed + 500) / 1000, "healer": p.owner})
+			events.append({"type": "heal", "target": j, "amount": (healed + 500) / 1000, "healer": p.owner, "action": p.action.id})
 			continue
 		events.append({"type": "heal_wave", "fighter": p.owner, "pos": p.pos, "radius": data.radius,
 			"action": p.action.id})
