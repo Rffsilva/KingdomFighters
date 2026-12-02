@@ -61,6 +61,9 @@ var _slot_holders_by_team := {}
 var _deciding := false
 ## The empty input a sleeping monster gets (never changed).
 var _idle := SimInput.new()
+## Party netcode probe (OwnerSession, a guest's machine): monsters do not think here, whoever drives the sim starts
+## their actions. Never part of the saved state; off in every other game.
+var scripted_monsters := false
 
 
 ## Wall lookup for the clamp (see _build_wall_grid): squares of this many px.
@@ -166,7 +169,7 @@ func step(inputs: Array[SimInput]) -> void:
 	for i in fighters.size():
 		var input: SimInput
 		if fighters[i].stats.ai:
-			input = _idle if fighters[i].dormant else EnemyAi.think(self, i)
+			input = _idle if fighters[i].dormant or scripted_monsters else EnemyAi.think(self, i)
 		elif fighters[i].stats.ai_attack_interval > 0:
 			input = _ai_input(i)
 		elif i < inputs.size() and inputs[i] != null:
