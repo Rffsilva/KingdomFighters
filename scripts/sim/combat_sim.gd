@@ -14,6 +14,8 @@ const UNITS_PER_PX := 100
 const RNG_MASK := 0x7fffffff
 
 var config: SimConfig
+## Painted forms of actions (telegraphed_form), derived data, not state.
+var _telegraph_forms := {}
 ## config.stat_rules, or the defaults.
 var rules: StatRules
 var fighters: Array[FighterState] = []
@@ -979,11 +981,47 @@ func _aim_score(f: FighterState, t: FighterState, dir: int) -> int:
 func _enter_action(f: FighterState, a: ActionData) -> void:
 	f.clear_action()
 	f.status = FighterState.Status.ACTION
-	f.action = a
+	f.action = telegraphed_form(f, a)
 	f.action_serial = next_action_serial
 	next_action_serial += 1
 	f.paid_dodge_charge = 0
 	f.paid_cd_slot = -1
+
+
+## Whether `a` is one of `f`'s strong attacks that is painted while it winds up (online combat step 4): the
+## fighter's unit `telegraphs`, the action hurts (an attack) and is a heavy, the Unique, a Skill; never a boss's
+## own move.
+func is_telegraphed_by(f: FighterState, a: ActionData) -> bool:
+	if a == null or a.kind != ActionData.Kind.ATTACK or a.telegraphed or not f.stats.telegraphs():
+		return false
+	if BossRules.is_boss(f):
+		return false
+	return a.gatling_slot == ActionData.GatlingSlot.HEAVY or a.is_special or a.super_cost > 0 \
+		or a == weapon_of(f).unique
+
+
+## `a` as `f` plays it: when it is painted, a copy marked `painted` with its SF stretched to
+## SimConfig.telegraph_min_frames if shorter (the action's data stays as it is). One copy per action, kept for
+## the sim's life.
+func telegraphed_form(f: FighterState, a: ActionData) -> ActionData:
+	if not is_telegraphed_by(f, a):
+		return a
+	var key := a.get_instance_id()
+	if not _telegraph_forms.has(key):
+		var b: ActionData = a.duplicate()
+		var extra := maxi(0, config.telegraph_min_frames - a.startup)
+		b.startup = a.startup + extra
+		if b.move_start >= a.startup:
+			b.move_start += extra
+		b.painted = true
+		_telegraph_forms[key] = b
+	return _telegraph_forms[key]
+
+
+## Whether `f` is winding up a painted attack (the view draws its zone).
+func is_telegraphing(f: FighterState) -> bool:
+	return f.status == FighterState.Status.ACTION and f.action != null and f.action.painted \
+		and f.phase() == FighterState.Phase.STARTUP
 
 
 ## Moves the fighter along its facing during the action's movement frames.

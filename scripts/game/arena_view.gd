@@ -1297,6 +1297,7 @@ func _draw() -> void:
 	else:
 		_draw_embers(view_size())
 	_draw_ground_zones()
+	_draw_painted_attacks()
 	_draw_boss_rework_floor()
 	_fx.draw_scars()
 	_shapes.draw_marks()
@@ -3831,6 +3832,52 @@ func _draw_pickups() -> void:
 ## Lingering ground effects, drawn under the fighters: a glowing pool under
 ## every planted projectile that lasts (carpet tiles, zones), and the path an
 ## orbit turns along around its owner.
+## Enemy attacks you can read (online combat, step 4): while a monster winds up a strong attack (SimConfig.
+## telegraph_min_frames or more), the ground it will hit is painted in `STYLE.telegraph`, filling from 0 to full as
+## the wind-up runs out. A cone or box from its feet, a projectile's lane, a circle for an area or a spot. A fighter
+## far off screen paints nothing. View only.
+func _draw_painted_attacks() -> void:
+	for f in sim.fighters:
+		if not sim.is_telegraphing(f) or _far_off_screen(f):
+			continue
+		var shape := HitShape.of(sim, f)
+		if int(shape.kind) == HitShape.Kind.NONE:
+			continue
+		var fill := clampf(float(f.action_tick) / float(maxi(1, f.action.startup)), 0.0, 1.0)
+		var feet := to_screen(f.pos)
+		var dir := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE
+		var side := Vector2(-dir.y, dir.x)
+		var edge := Color(STYLE.ink, 0.55)
+		var warn := Color(STYLE.telegraph, 0.9)
+		if HitShape.is_circle(shape) or int(shape.kind) == HitShape.Kind.SEEK:
+			var centre := feet if int(shape.kind) != HitShape.Kind.ZONE else _ground(feet, dir * float(shape.ahead))
+			var r := float(shape.radius) if int(shape.kind) != HitShape.Kind.SEEK else float(shape.far)
+			r = maxf(r, float(shape.far)) if int(shape.kind) in [HitShape.Kind.AREA, HitShape.Kind.RAIN] else r
+			draw_set_transform(centre, 0.0, Vector2(1.0, Y_SCALE))
+			_floor_wash(r, Color(STYLE.telegraph, 0.1))
+			_floor_wash(r * fill, Color(STYLE.telegraph, 0.34))
+			_arc(Vector2.ZERO, r, 0.0, TAU, 0, edge, 5.0)
+			_arc(Vector2.ZERO, r, 0.0, TAU, 0, warn, 2.5)
+			draw_set_transform(Vector2.ZERO)
+			continue
+		# A cone, a box or a shot's lane: its corners on the floor, the fill sliding out to the far end.
+		var far := float(shape.far)
+		var half := float(shape.half)
+		var near_half := half * (0.25 if f.action.cone_percent > 0 else 1.0)
+		var length := far * fill
+		var grow := lerpf(near_half, half, fill)
+		var outline := PackedVector2Array([_ground(feet, side * near_half), _ground(feet, dir * far + side * half),
+			_ground(feet, dir * far - side * half), _ground(feet, -side * near_half)])
+		draw_colored_polygon(outline, Color(STYLE.telegraph, 0.1))
+		if length > 1.0:
+			draw_colored_polygon(PackedVector2Array([_ground(feet, side * near_half), _ground(feet, dir * length + side * grow),
+				_ground(feet, dir * length - side * grow), _ground(feet, -side * near_half)]), Color(STYLE.telegraph, 0.34))
+		var ring := outline.duplicate()
+		ring.append(outline[0])
+		draw_polyline(ring, edge, 5.0)
+		draw_polyline(ring, warn, 2.5)
+
+
 func _draw_ground_zones() -> void:
 	var paths := {}
 	for p in sim.projectiles:

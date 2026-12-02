@@ -169,6 +169,8 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 ## filling as the hit gets close, so a slow, heavy move can be read and
 ## avoided. Bosses' moves have it; it is only the view's.
 @export var telegraphed := false
+## Set by the sim on the copy of a monster's strong attack it plays painted (CombatSim.telegraphed_form).
+var painted := false
 ## A race or boss Skill (tools/gen_trophy_skills.gd): a boss move made a
 ## player's, learned by its own quest (not a Neutral body Skill).
 @export var trophy := false

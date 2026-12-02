@@ -29,3 +29,5 @@ big_super_max_gap = 170
 followup_percent = 80
 projectile_warning_ticks = 10
 special_combo_percent = 60
+interrupt_chance_percent = 60
+avoid_telegraph_percent = 70
