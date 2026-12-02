@@ -154,12 +154,14 @@ func forget_fighters() -> void:
 ## frames the drawn body keeps its hit pose (squash, shake, the attacker's bite)
 ## for each fighter, by instance id. Counted down once a sim step.
 var _holds := {}
+var _held_pose := {}
 
 
 func note_hold(f: FighterState, frames: int) -> void:
 	if frames > 0:
 		var key := f.get_instance_id()
 		_holds[key] = maxi(int(_holds.get(key, 0)), frames)
+		_held_pose.erase(key)
 
 
 func hold_of(f: FighterState) -> int:
@@ -171,6 +173,7 @@ func step_holds() -> void:
 		_holds[key] = int(_holds[key]) - 1
 		if int(_holds[key]) <= 0:
 			_holds.erase(key)
+			_held_pose.erase(key)
 
 
 func note_hit(f: FighterState, rung_: int) -> void:
@@ -487,6 +490,19 @@ func simulate(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, t
 ## The fighter's pose this tick: facing, feet (lifted by a hop), squash,
 ## body and head offsets, and both arms (in drawing order too).
 func _posed(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, tick: int) -> Dictionary:
+	# The impact hold (the sim no longer freezes on a hit): the pose of the hold's
+	# first tick is drawn until the hold ends.
+	var key := f.get_instance_id()
+	if hold_of(f) > 0:
+		if _held_pose.has(key):
+			return _held_pose[key]
+		var held := _posed_now(f, feet, y_scale, walk_ticks, tick)
+		_held_pose[key] = held
+		return held
+	return _posed_now(f, feet, y_scale, walk_ticks, tick)
+
+
+func _posed_now(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, tick: int) -> Dictionary:
 	var facing := _draw_facing(f)
 	var anim := _animate(f, facing, walk_ticks, tick)
 	# A hop lifts the whole fighter (the shadow stays on the floor); an attack steps into it.

@@ -82,9 +82,13 @@ func _player(preset: String) -> FighterStats:
 func _step(sim: CombatSim, painter: CharacterPainter, input: SimInput = null, rung_override := 0) -> void:
 	var inputs: Array[SimInput] = [input if input else SimInput.new(), SimInput.new()]
 	sim.step(inputs)
+	painter.step_holds()
 	for e in sim.events:
 		if e.get("type", "") == "hit" and e.has("target"):
 			painter.note_hit(sim.fighters[e.target], rung_override if rung_override > 0 else ImpactWeight.rung_of_event(sim, e))
+			# The view holds the hit pose for the event's frames (the sim does not freeze).
+			painter.note_hold(sim.fighters[e.target], int(e.get("hitstop", 0)))
+			painter.note_hold(sim.fighters[e.attacker], int(e.get("hitstop", 0)))
 	for f in sim.fighters:
 		painter.simulate(f, FEET, 0.8, 0, sim.tick)
 
@@ -107,7 +111,7 @@ func _freeze_hold() -> void:
 		_step(sim, painter)
 		if f.status != FighterState.Status.ACTION:
 			break
-		if f.phase() == FighterState.Phase.ACTIVE and f.hitstop_ticks > 0:
+		if painter.hold_of(f) > 0:
 			var posed := painter._posed(f, FEET, 0.8, 0, sim.tick)
 			var st: Dictionary = painter._anim_state[f.get_instance_id()]
 			var along := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE
@@ -121,7 +125,6 @@ func _freeze_hold() -> void:
 					_check((st.poses[side] as Vector3).is_equal_approx(poses[side]), "the arms hold through the freeze")
 				_check((st.head as Vector2).is_equal_approx(head), "the head holds through the freeze")
 				_check(now_step >= step - 0.001, "the body drives on into the target through the freeze")
-				_check(f.action_tick == start_tick, "the sim's action stays frozen")
 			step = now_step
 			frozen += 1
 	_check(frozen >= 4, "the heavy lands and freezes (%d frozen ticks)" % frozen)
@@ -169,7 +172,7 @@ func _victim() -> void:
 		var peak := 0.0
 		for t in 70:
 			_step(sim, painter, null, r)
-			hit = hit or target.status == FighterState.Status.HITSTUN
+			hit = hit or target.poise_milli > 0 or target.status == FighterState.Status.HITSTUN
 			peak = maxf(peak, (painter._anim_state[target.get_instance_id()].get("knock", Vector2.ZERO) as Vector2).length())
 		_check(hit, "the heavy hits the dummy")
 		peaks[r] = peak

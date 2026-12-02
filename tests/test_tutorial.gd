@@ -32,7 +32,7 @@ func _run() -> void:
 		test_the_combat_options_step_fires_by_itself,
 		test_a_light_combo_on_a_champion_is_not_a_combo,
 		test_demo_tracks_parse,
-		test_a_whiffed_attack_is_not_a_dash_cancel,
+		test_a_dodge_cancels_a_whiffed_attack_too,
 		test_progress_is_saved_by_lesson_name,
 		test_levels_split_the_course,
 		test_one_level_alone,
@@ -164,13 +164,16 @@ func test_demo_tracks_parse() -> void:
 
 ## Only a hit can be canceled into a dash: a heavy that whiffs, then a
 ## dodge once it's over, doesn't count.
-func test_a_whiffed_attack_is_not_a_dash_cancel() -> void:
+## No flinch (2026-12-02): a dodge cancels any recovery, a whiffed heavy's too.
+func test_a_dodge_cancels_a_whiffed_attack_too() -> void:
 	var l := _lesson("07_combo_routes.tres").duplicate()
 	l.opponent_pos = Vector2i(400, 0)
 	var runner := TutorialRunner.new(l, 3)
 	var track := TutorialRunner.parse_track(PackedStringArray(["10 heavy", "26 dodge W", "40 dodge W", "70 dodge W"]))
+	var done := false
 	for t in 200:
-		_check(not runner.step(track.get(runner.sim.tick, SimInput.new())), "a whiffed heavy counted as a dash cancel")
+		done = runner.step(track.get(runner.sim.tick, SimInput.new())) or done
+	_check(done, "a dodge out of a whiffed heavy's recovery counts")
 
 
 ## Adding a lesson renumbers the files after it: saved progress must still

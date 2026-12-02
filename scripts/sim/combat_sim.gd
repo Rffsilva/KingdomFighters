@@ -653,8 +653,10 @@ func is_gatling(f: FighterState, a: ActionData) -> bool:
 func in_chain_window(f: FighterState) -> bool:
 	if f.status != FighterState.Status.ACTION:
 		return false
+	# Opens after the first active frame, so the swing's own hit lands before a
+	# held press chains on (the chain no longer waits for a hit).
 	return f.action_tick < f.action.startup + f.action.active + config.chain_window_frames \
-		and f.phase() != FighterState.Phase.STARTUP
+		and f.action_tick > f.action.startup
 
 
 ## The gatling a press turns into, or null. Only pressing the attack that

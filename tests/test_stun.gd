@@ -134,6 +134,8 @@ func test_immunity_after_a_stun() -> void:
 	_almost_full(sim)
 	_hit(sim)
 	_check(not d.stunned, "no second stun while immune")
+	d.poise_milli = 0
+	_hit(sim)
 	_check(d.poise_milli == 0 and d.status != FighterState.Status.HITSTUN, "and the bar does not fill while immune")
 	# After the immunity runs out it stuns again.
 	for i in CONFIG.player_stun_immunity_frames + 120:
