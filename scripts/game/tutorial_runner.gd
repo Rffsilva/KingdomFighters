@@ -202,16 +202,27 @@ func _count(s: LessonStep) -> int:
 	return n
 
 
+const STREAK_GAP := 60
+var _streak := 0
+var _streak_tick := -1000
+
+
 func _hit_counts(s: LessonStep, e: Dictionary) -> bool:
 	if s.goal != LessonStep.Goal.HIT:
 		return false
 	var p := sim.fighters[0]
 	var t := sim.fighters[1]
+	# A combo is your hits in a row (a gap of STREAK_GAP frames ends it): a hit no
+	# longer holds the target in hitstun, so the target's own counter cannot tell.
+	if sim.tick - _streak_tick > STREAK_GAP:
+		_streak = 0
+	_streak += 1
+	_streak_tick = sim.tick
 	if not _matches(_roles.get(e.action, []), s.roles):
 		return false
 	if not _matches(_last_from.get(e.action, []), s.from_roles):
 		return false
-	if t.combo_hits < s.min_combo:
+	if _streak < s.min_combo:
 		return false
 	# The counter must have started in the parry counter window (the parry's
 	# immunity only covers its startup, so it is over by the time it hits).

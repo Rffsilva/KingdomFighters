@@ -770,6 +770,10 @@ func play_late(events: Array[Dictionary]) -> void:
 
 func on_step(events: Array[Dictionary]) -> void:
 	_play_sounds(events)
+	_painter.step_holds()
+	for percent in _painters:
+		_painters[percent].step_holds()
+	_note_holds(events)
 	_track_swings()
 	if show_hud and not hud_only:
 		tips.observe(sim, hud_fighter, events)
@@ -1610,6 +1614,24 @@ func _draw_embers(view: Vector2) -> void:
 
 ## The painter for `f`'s body: the usual one, or one drawing a bigger or
 ## smaller body (its race's and unit's size).
+## The impact hold: a hit, a block or a parry event carries its hitstop frames and
+## the drawn bodies keep their hit pose for them (the sim does not freeze).
+func _note_holds(events: Array[Dictionary]) -> void:
+	for e in events:
+		var frames := int(e.get("hitstop", 0))
+		if frames <= 0 or not e.has("target"):
+			continue
+		var target: FighterState = sim.fighters[e.target]
+		_painter_of(target).note_hold(target, frames)
+		if e.get("melee", false):
+			var attacker: FighterState = sim.fighters[e.attacker]
+			_painter_of(attacker).note_hold(attacker, frames)
+
+
+func _hold_of(f: FighterState) -> int:
+	return _painter_of(f).hold_of(f)
+
+
 func _painter_of(f: FighterState) -> CharacterPainter:
 	var percent := f.stats.size_percent()
 	if percent == 100:
@@ -1693,8 +1715,9 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 	var feet := to_screen(f.pos)
 	var r := float(f.stats.radius())
 	# The fighter that got hit shakes during the hit freeze.
-	if f.hitstop_ticks > 0 and f.status != FighterState.Status.ACTION:
-		feet.x += 3.0 if f.hitstop_ticks % 2 == 0 else -3.0
+	var hold := _hold_of(f)
+	if hold > 0 and f.status != FighterState.Status.ACTION:
+		feet.x += 3.0 if hold % 2 == 0 else -3.0
 
 	# Shadow, with a ring in the fighter's team color. Both are as wide as
 	# the chunky sprite, not the (narrower) body in the sim.
@@ -1767,7 +1790,7 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 	elif f.is_invulnerable() and i != _beat_caster:
 		tint = STYLE.tint_invulnerable
 	elif f.status == FighterState.Status.HITSTUN:
-		tint = STYLE.tint_hitstun if f.hitstop_ticks > 0 else STYLE.tint_hitstun_after
+		tint = STYLE.tint_hitstun if _hold_of(f) > 0 else STYLE.tint_hitstun_after
 	elif f.status == FighterState.Status.BLOCKSTUN:
 		tint = STYLE.tint_blockstun
 	elif p == FighterState.Phase.STARTUP:
@@ -2868,7 +2891,7 @@ func _draw_tombstone(f: FighterState, feet: Vector2) -> void:
 	var stone := Color(STYLE.bone).darkened(0.4)
 	var w := 17.0
 	var h := 46.0
-	var shake := Vector2(sin(sim.tick * 1.7) * 1.5, 0.0) if f.hitstop_ticks > 0 else Vector2.ZERO
+	var shake := Vector2(sin(sim.tick * 1.7) * 1.5, 0.0) if _hold_of(f) > 0 else Vector2.ZERO
 	var base := feet + shake
 	var outline := PackedVector2Array()
 	outline.append(base + Vector2(-w, 0))
@@ -5290,8 +5313,8 @@ func _draw_status_chip(at: Vector2, f: FighterState) -> void:
 
 func _status_text(f: FighterState) -> String:
 	var text := _state_text(f)
-	if f.hitstop_ticks > 0:
-		text += "   HITSTOP %d" % f.hitstop_ticks
+	if _hold_of(f) > 0:
+		text += "   HOLD %d" % _hold_of(f)
 	if f.parry_immunity_ticks > 0 and f.status != FighterState.Status.BLOCKSTUN:
 		text += "   IMMUNE %d" % f.parry_immunity_ticks
 	return text

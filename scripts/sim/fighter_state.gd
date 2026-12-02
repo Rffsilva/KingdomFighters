@@ -297,6 +297,8 @@ var ai_punish_serial := 0
 var ai_combo_serial := 0
 ## The AI dash attacks at the end of its current dodge.
 var ai_dash_attack := false
+## The Skill the AI chose on its heavy's contact; it presses it as the heavy ends (the Skill queue).
+var ai_queued: ActionData
 ## Set during the AI's own Super: once free, it may follow up.
 var ai_followup_armed := false
 ## A goal an AI fighter walks to when nothing is in its way (Battles): a spot (sim units), how far from it (px) it
@@ -432,7 +434,8 @@ func guards_from(dir_to_it: int) -> bool:
 	var steps := absi(dir_to_it - facing) % Facing.COUNT
 	return mini(steps, Facing.COUNT - steps) <= action.block_arc
 
-
+	guard_cancel_ticks = 0
+	ai_queued = null
 func clear_action() -> void:
 	guard_cancel_ticks = 0
 	action = null

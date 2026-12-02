@@ -513,13 +513,13 @@ func test_absolute_zero_freezes_for_a_full_gatling() -> void:
 	_check(frozen, "Absolute Zero hit")
 	_check(not escaped, "the target stays frozen until the full gatling lands")
 	_check(most >= 4, "Absolute Zero, light, medium, heavy: 4 hits (got %d)" % most)
-	# A Boss flinches, and it hits a target behind the user too.
+	# A Boss is never stunned, and it hits a target behind the user too.
 	var boss := _sim(_at_gap(60), 0, 3)
 	boss.fighters[1].stats.rank = FighterStats.Rank.BOSS
 	boss.fighters[0].facing = 4
 	var events := _run(boss, 30, {0: [_input("ult"), null]})
-	_check(_hits(events) == 1 and boss.fighters[1].status == FighterState.Status.HITSTUN,
-		"a Boss behind the user is frozen")
+	_check(_hits(events) == 1 and boss.fighters[1].status != FighterState.Status.HITSTUN,
+		"a Boss behind the user is hit, not stunned")
 	# Invulnerable through SF and AF, hittable in RF.
 	_check(ABSOLUTE_ZERO.invulnerable_frames == ABSOLUTE_ZERO.startup + ABSOLUTE_ZERO.active, "invulnerable SF + AF")
 
@@ -533,7 +533,12 @@ func test_nightfall_execution_dashes_in_and_veils_on_contact() -> void:
 	_check(_hits(events) == 1, "the execution connected from 200 px away")
 	_check(player.buff == WRAITH_VEIL, "Wraith Veil on contact")
 	_check(sim.gap_px(player, dummy) <= 24, "the target is kept close (gap %d)" % sim.gap_px(player, dummy))
-	_check(dummy.max_health() - dummy.health() == SPELLBLADE.attack_damage(NIGHTFALL), "250% of the Spellblade")
+	# The Veil's dot (frost) ticks during the run now, nothing freezes on the hit.
+	var cold := 0
+	for e in events:
+		if e.type == "dot":
+			cold += e.damage
+	_check(dummy.max_health() - dummy.health() - cold == SPELLBLADE.attack_damage(NIGHTFALL), "250% of the Spellblade")
 	# The long hitstun leaves time for the Spellblade's heavy.
 	var follow := _sim(200, 1, 3)
 	var p2 := follow.fighters[0]

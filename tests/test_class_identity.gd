@@ -138,8 +138,7 @@ func test_hyperarmor_goes_through_hits_at_half_damage() -> void:
 	var plain := _hit_during_windup(0)
 	var armored := _hit_during_windup(50)
 	_check(plain.damage > 0, "the dummy's hit lands (%d)" % plain.damage)
-	_check(not plain.still_in, "without hyperarmor the hit cuts the Skill")
-	_check(armored.still_in, "with hyperarmor the Skill goes on through the hit")
+	_check(plain.still_in and armored.still_in, "no hit cuts a Skill any more (no flinch); hyperarmor is the damage cut")
 	_check(armored.damage > 0 and armored.damage * 2 <= plain.damage + 1,
 		"half the damage gets through (%d of %d)" % [armored.damage, plain.damage])
 
