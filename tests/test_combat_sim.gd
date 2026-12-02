@@ -73,6 +73,9 @@ func _dmg(a: ActionData, w: WeaponData = null) -> int:
 
 
 func _init() -> void:
+	# These tests check each Skill's own numbers: the rule "a cast hits harder the longer it takes"
+	# is switched off here and has its own test in test_casts.gd.
+	CONFIG.set(&"cast_power_percent_per_second", 0)
 	CONFIG.set("stat_rules", StatRules.unboosted())  # these check the Skills' own data
 	for w in (load("res://data/training_catalog.tres") as TrainingCatalog).weapons:
 		w.set("spell_power", 0)  # and the Spells' own damage (Spell power has its own tests, test_trinity_stats)

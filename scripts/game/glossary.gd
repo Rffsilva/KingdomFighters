@@ -415,7 +415,7 @@ static func _poise(c: SimConfig, h: Color) -> String:
 
 ## Cast, Channel and Interrupt (online combat, step 3).
 static func _casts(c: SimConfig) -> String:
-	return ("\n[b]Cast[/b]: strong spells, heals and shots take time. A bar over your head fills while you cast; you walk at %d%% speed meanwhile, and a dodge cancels the cast and gives the Skill back for free. Being hit does not stop a cast: only an Interrupt or a Stun does. Monsters cast too, with a bar over their heads: stop them with your Interrupt.\n"
+	return ("\n[b]Cast[/b]: strong spells, heals and shots take time. A bar over your head fills while you cast; you walk at %d%% speed meanwhile, and a dodge cancels the cast and gives the Skill back for free. The longer the cast, the harder it hits or heals (25%% more for each second). Being hit does not stop a cast: only an Interrupt or a Stun does. Monsters cast too, with a bar over their heads: stop them with your Interrupt.\n"
 		+ "[b]Channel[/b]: a Skill that works while you stand still. You can't walk, and a dodge ends it early (the Skill is spent). A Stun or an Interrupt stops it too.\n"
 		+ "[b]Interrupt[/b] ({s:interrupted}): each class has one Skill that stops a cast or a channel it hits, and the stopped Skill is locked for %d frames (a few seconds).  Bosses can't be interrupted.") % [
 		c.cast_walk_percent, c.interrupt_lock_frames]

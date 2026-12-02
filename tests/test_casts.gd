@@ -27,6 +27,7 @@ func _init() -> void:
 		test_a_channel_stands_still,
 		test_the_data,
 		test_the_generator_is_idempotent,
+		test_a_cast_hits_harder_the_longer_it_takes,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -260,3 +261,24 @@ func test_the_generator_is_idempotent() -> void:
 	var out: Array = []
 	var code := OS.execute("python3", ["tools/gen_cast_shapes.py", "--table", "/tmp/cast_table_test.md"], out)
 	_check(code == 0 and str(out[0]).begins_with("changed 0 files (+0 boss)"), "a re-run changes nothing (%s)" % str(out).left(80))
+
+
+## A cast hits harder the longer it takes (2026-12-02): +cast_power_percent_per_second per second of cast time,
+## on damage and on healing; an INSTANT of the same startup is unchanged.
+func test_a_cast_hits_harder_the_longer_it_takes() -> void:
+	_check(CONFIG.cast_power_percent_per_second == 25, "25% a second")
+	var sim := _sim(_spell(ActionData.CastShape.CAST))
+	var f := sim.fighters[0]
+	var cast: ActionData = SHARD.duplicate()
+	cast.cast_shape = ActionData.CastShape.CAST
+	cast.startup = 120
+	var instant: ActionData = cast.duplicate()
+	instant.cast_shape = ActionData.CastShape.INSTANT
+	_check(sim.cast_power_percent(cast) == 150, "a 2 s cast is worth 150%%, got %d" % sim.cast_power_percent(cast))
+	_check(sim.cast_power_percent(instant) == 100, "an instant is worth 100%")
+	var plain := sim.hit_damage_milli(f, instant, false)
+	var strong := sim.hit_damage_milli(f, cast, false)
+	_check(plain > 0 and absi(strong * 100 - plain * 150) <= plain, "damage x1.5: %d against %d" % [strong, plain])
+	var heal_plain := sim.skill_heal_milli(f, instant, 10)
+	var heal_strong := sim.skill_heal_milli(f, cast, 10)
+	_check(heal_plain > 0 and absi(heal_strong * 100 - heal_plain * 150) <= heal_plain, "healing x1.5: %d against %d" % [heal_strong, heal_plain])
