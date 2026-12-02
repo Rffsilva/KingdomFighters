@@ -3832,6 +3832,10 @@ func _draw_pickups() -> void:
 ## Lingering ground effects, drawn under the fighters: a glowing pool under
 ## every planted projectile that lasts (carpet tiles, zones), and the path an
 ## orbit turns along around its owner.
+## The longest lane a monster's painted projectile or box shows (a long shot is painted to a sane length).
+const PAINT_LANE_MAX_PX := 360.0
+
+
 ## Enemy attacks you can read (online combat, step 4): while a monster winds up a strong attack (SimConfig.
 ## telegraph_min_frames or more), the ground it will hit is painted in `STYLE.telegraph`, filling from 0 to full as
 ## the wind-up runs out. A cone or box from its feet, a projectile's lane, a circle for an area or a spot. A fighter
@@ -3861,7 +3865,7 @@ func _draw_painted_attacks() -> void:
 			draw_set_transform(Vector2.ZERO)
 			continue
 		# A cone, a box or a shot's lane: its corners on the floor, the fill sliding out to the far end.
-		var far := float(shape.far)
+		var far := minf(float(shape.far), PAINT_LANE_MAX_PX)
 		var half := float(shape.half)
 		var near_half := half * (0.25 if f.action.cone_percent > 0 else 1.0)
 		var length := far * fill
