@@ -84,9 +84,16 @@ const SUPER_SLOTS := 1
 ## Skills whose stat requirements don't apply (a character's starter Skills, see
 ## CharacterSheet.starter).
 @export var free_skills: Array[ActionData] = []
-## The upgrade nodes picked, by Skill file (CharacterSheet.upgrades): what the
-## menus show; the equipped Skills already carry them baked in.
+## The tree points the player spent, by Skill file (CharacterSheet.upgrades); the equipped
+## Skills already carry the active ones baked in (SkillUpgrades.bake_kit).
 @export var upgrades := {}
+## The Skill levels by Skill file (CharacterSheet.skill_levels), 1 when missing, and the order
+## the nodes were first taken in (CharacterSheet.tree_log): what the tree plan is built from.
+@export var skill_levels := {}
+@export var tree_log: Array = []
+## What the last bake made of the equipped Skills' trees (SkillUpgrades.plan): the points they
+## have, the active ones and the nodes the budget left inactive. View side, for the menus.
+@export var skill_plan := {}
 @export var learned_specials: Array[ActionData] = []
 @export var learned_supers: Array[ActionData] = []
 

@@ -283,7 +283,7 @@ func _case(which: String) -> void:
 			var hero := _sheet()
 			# A Super that has modifiers, learned and equipped.
 			for sup in hero.CATALOG.supers:
-				if sup != null and sup.is_body_skill() and not SuperMods.of(sup).is_empty():
+				if sup != null and sup.is_body_skill() and SkillUpgrades.has_tree(sup):
 					hero.supers.append(sup)
 					hero.set_skills[2] = sup
 					break

@@ -66,7 +66,7 @@ const TERM_ICONS := {
 	"Skill types": ["res://art/icons/skills/magic.png", &"grace"],
 	"Skill icons": ["res://art/icons/skills/glyph.png", &"grace"],
 	"Stat requirements": ["stat:intelligence", &""],
-	"Super modifiers": ["res://art/icons/cards/mark_evolve.png", &""],
+	"Skill levels and trees": ["res://art/icons/cards/mark_evolve.png", &""],
 	"Purposes": ["res://art/icons/skills/rune.png", &"grace"],
 	"Your Skills": ["res://art/icons/skills/verse.png", &"grace"],
 	"Every point counts the same": ["res://art/icons/cards/axis_cost.png", &""],

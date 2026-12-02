@@ -18,8 +18,10 @@ const KIND_NAMES := ["Special", "Super"]
 ## before it (`stats_v` below this) is dropped, not migrated. The trinity rework (2026-11-26: five stats, Precision
 ## replaces Dexterity and Speed) resets every character once more.
 const STATS_VERSION := 4
-## Skill rework 2 step 3 (2026-11-03): saves before it drop their Skill upgrade picks.
-const SKILLS_VERSION := 2
+## Skill rework 2 step 3 (2026-11-03): saves before it drop their Skill upgrade picks. Version 3
+## (trinity step 6b, 2026-12-02): Skill trees. An older save's tier upgrades and Super modifiers turn into Skill
+## levels and tree points once, on load (`_convert_old_upgrades`).
+const SKILLS_VERSION := 3
 
 var name := ""
 ## How the character looks, picked in the character creator.
@@ -77,13 +79,14 @@ var supers: Array[ActionData] = []
 ## The Skills picked at creation from the archetype's starter shelf: usable from
 ## level 1 whatever their stat requirements (docs/design/skill-upgrades.md).
 var starter: Array[ActionData] = []
-## The upgrades picked, by Skill: the Skill's data file -> the node ids picked
-## in its tree, in order (docs/design/skill-upgrades.md).
+## The tree points the player spent, by Skill: the Skill's data file -> the node ids, one a point, in
+## the order taken (SkillUpgrades). The points not spent follow the Skill's default path.
 var upgrades := {}
-## The modifiers each Super carries (SuperMods, skill rework 2 step 2b): the
-## Super's data file -> the modifier ids, in order. A Super with no entry
-## carries its first modifier.
-var super_mods := {}
+## The experience each Skill has earned by hitting and healing: the Skill's data file -> damage and
+## healing done (SkillUpgrades.level_of).
+var skill_xp := {}
+## The order the nodes were first taken in ("<file>|<id>"), for the budget (SkillUpgrades.plan).
+var tree_log: Array = []
 ## Auto-spend (2026-11-02): the Trainer spends this character's stat points by
 ## the archetype's recommended build (RecommendedBuild) as they are earned.
 var auto_spend := false
@@ -235,40 +238,124 @@ func knows(skill: ActionData) -> bool:
 	return skill in specials or skill in supers
 
 
-## The nodes picked in `skill`'s upgrade tree, in order.
+## The tree points the player spent on `skill`, in order.
 func upgrade_picks(skill: ActionData) -> Array:
 	return upgrades.get(skill.data_path(), [])
 
 
-## Whether `skill` is known and its tree has a tier left.
+## The Skill's level, 1 to 20.
+func skill_level(skill: ActionData) -> int:
+	return SkillUpgrades.level_of(int(skill_xp.get(skill.data_path(), 0)))
+
+
+## The Skill levels by file, for the fighter.
+func skill_levels() -> Dictionary:
+	var out := {}
+	for path in skill_xp:
+		out[path] = SkillUpgrades.level_of(int(skill_xp[path]))
+	return out
+
+
+## Adds `amount` experience to the Skill file `path`. Returns the levels gained.
+func add_skill_xp(path: String, amount: int) -> int:
+	if amount <= 0 or path == "":
+		return 0
+	var before := SkillUpgrades.level_of(int(skill_xp.get(path, 0)))
+	var top := SkillUpgrades.xp_at(SkillUpgrades.max_level())
+	skill_xp[path] = mini(int(skill_xp.get(path, 0)) + amount, top)
+	return SkillUpgrades.level_of(int(skill_xp[path])) - before
+
+
+## The points of `skill` the player has not spent (they follow the default path by themselves).
+func points_left(skill: ActionData) -> int:
+	return maxi(SkillUpgrades.points_at(skill_level(skill)) - upgrade_picks(skill).size(), 0)
+
+
+## Whether `skill` is known, has a point left and a node to put it in.
 func can_upgrade(skill: ActionData) -> bool:
-	return knows(skill) and not SkillUpgrades.finished(upgrade_picks(skill))
+	return knows(skill) and points_left(skill) > 0 and not SkillUpgrades.choices(skill, upgrade_picks(skill)).is_empty()
 
 
-## Picks node `id` next in `skill`'s tree. False (nothing changes) when the
-## Skill isn't known or `id` isn't one of its next choices.
-func pick_upgrade(skill: ActionData, id: String) -> bool:
+## Spends a point of `skill` on node `id`. False (nothing changes) when the Skill isn't known,
+## it has no point left (`free` ignores the points: a Survivor run's cards) or `id` isn't one of
+## its next choices.
+func pick_upgrade(skill: ActionData, id: String, free := false) -> bool:
 	var picks := upgrade_picks(skill)
-	if not can_upgrade(skill) or id not in SkillUpgrades.choices(picks) or SkillUpgrades.node(skill, id).is_empty():
+	if not knows(skill) or (not free and points_left(skill) <= 0) or id not in SkillUpgrades.choices(skill, picks):
 		return false
+	if SkillUpgrades.rank_of(picks, id) == 0:
+		tree_log.append("%s|%s" % [skill.data_path(), id])
 	upgrades[skill.data_path()] = picks + [id]
 	return true
 
 
-## The modifiers `skill` (a Super) carries now.
-func mod_picks(skill: ActionData) -> Array:
-	return SuperMods.picks_for(skill, super_mods)
+## Spends points to reach node `id`: the nodes above it that hold no point of the player's yet
+## (one each), then one in `id`. False (nothing changes) when the points left do not cover them
+## or the node is full.
+func pick_toward(skill: ActionData, id: String) -> bool:
+	var picks := upgrade_picks(skill)
+	if SkillUpgrades.node(skill, id).is_empty() or SkillUpgrades.rank_of(picks, id) >= SkillUpgrades.max_rank(skill, id):
+		return false
+	var chain: Array[String] = []
+	var n := SkillUpgrades.node(skill, id)
+	while not n.is_empty() and n.parent != "":
+		if SkillUpgrades.rank_of(picks, str(n.parent)) == 0:
+			chain.push_front(str(n.parent))
+		n = SkillUpgrades.node(skill, str(n.parent))
+	if chain.size() + 1 > points_left(skill):
+		return false
+	for link in chain:
+		pick_upgrade(skill, link)
+	return pick_upgrade(skill, id)
 
 
-## (Locked modifiers are refused when they are picked, not when the fighter is
-## built: a character sent as text has no quest flags, and both sides of an
-## Online fight must build the same Super.)
-## Sets the modifiers `skill` carries; locked ones, repeats and those past
-## the gauge are dropped. Returns what it carries now.
-func set_mod_picks(skill: ActionData, picks: Array) -> Array:
-	var kept := SuperMods.cleaned(skill, picks, quest_flags)
-	super_mods[skill.data_path()] = kept
-	return kept
+## Gives the points of `skill` (all Skills when null) back: they follow the default path again.
+## Free, any time.
+func reset_tree(skill: ActionData = null) -> void:
+	if skill == null:
+		upgrades.clear()
+		tree_log.clear()
+		return
+	var path := skill.data_path()
+	upgrades.erase(path)
+	tree_log = tree_log.filter(func(e): return not str(e).begins_with(path + "|"))
+
+
+## The old tier upgrades and Super modifiers of a save from before the Skill trees, turned into
+## Skill levels and tree points once: each old tier picked is 3 Skill levels (a full old tree is
+## level 10); a Super modifier carried is a point in the node of the same id and a level.
+func _convert_old_upgrades(old_upgrades, old_mods) -> void:
+	if old_upgrades is Dictionary:
+		for key in old_upgrades:
+			var skill := _load(str(key)) as ActionData
+			if skill == null or SkillSwaps.is_cut(str(key)) or not old_upgrades[key] is Array:
+				continue
+			var level := mini(1 + 3 * old_upgrades[key].size(), SkillUpgrades.max_level())
+			skill_xp[str(key)] = maxi(int(skill_xp.get(str(key), 0)), SkillUpgrades.xp_at(level))
+	if old_mods is Dictionary:
+		for key in old_mods:
+			var sup := _load(str(key)) as ActionData
+			if sup == null or SkillSwaps.is_cut(str(key)) or not old_mods[key] is Array:
+				continue
+			var picks: Array = []
+			for id in old_mods[key]:
+				var chain := []
+				var n := SkillUpgrades.node(sup, str(id))
+				while not n.is_empty():
+					chain.push_front(str(n.id))
+					n = SkillUpgrades.node(sup, str(n.parent)) if n.parent != "" else {}
+				if chain.is_empty():
+					continue
+				for link in chain:
+					if SkillUpgrades.rank_of(picks, link) == 0:
+						picks.append(link)
+			if SkillUpgrades.valid(sup, picks) and not picks.is_empty():
+				upgrades[str(key)] = picks
+				for link in picks:
+					var entry := "%s|%s" % [key, link]
+					if entry not in tree_log:
+						tree_log.append(entry)
+				skill_xp[str(key)] = maxi(int(skill_xp.get(str(key), 0)), SkillUpgrades.xp_at(1 + picks.size()))
 
 
 ## The kind of a learned Skill, -1 when it isn't learned.
@@ -292,6 +379,8 @@ func fighter_stats(base: FighterStats = null) -> FighterStats:
 		s.set(STAT_KEYS[k], stats[k] if k < stats.size() else 0)
 	s.free_skills = starter.duplicate()
 	s.upgrades = upgrades.duplicate(true)
+	s.skill_levels = skill_levels()
+	s.tree_log = tree_log.duplicate()
 	s.learned_specials = specials.duplicate()
 	s.learned_supers = supers.duplicate()
 	# Its picked weapons are in its hands, so a question about what it holds
@@ -335,12 +424,12 @@ func to_preset(presets: Array[FighterStats], base: FighterStats = null) -> Fight
 	if skills_chosen:
 		s.specials = set_slots(Kind.SPECIAL, in_hand, s)
 		s.supers = set_slots(Kind.SUPER, in_hand, s)
-		SkillUpgrades.bake_kit(s, upgrades, super_mods)
+		SkillUpgrades.bake_kit(s, upgrades, skill_levels(), tree_log)
 		WeaponMastery.bake(s, self)
 		return s
 	s.specials = _equip(specials, FighterStats.SPECIAL_SLOTS, in_hand, [], s)
 	s.supers = _equip(supers, FighterStats.SUPER_SLOTS, in_hand, [], s)
-	SkillUpgrades.bake_kit(s, upgrades, super_mods)
+	SkillUpgrades.bake_kit(s, upgrades, skill_levels(), tree_log)
 	WeaponMastery.bake(s, self)
 	return s
 
@@ -620,7 +709,8 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"upgrades": upgrades.duplicate(true),
 		"weapon_picks": weapon_picks.duplicate(true),
 		"weapon_mastery": weapon_mastery.duplicate(),
-		"super_mods": super_mods.duplicate(true),
+		"skill_xp": skill_xp.duplicate(),
+		"tree_log": tree_log.duplicate(),
 		"starter": _paths(starter),
 		"skills_v": SKILLS_VERSION,
 		"slots_v": SLOTS_VERSION,
@@ -700,19 +790,30 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 			c.supers.append(a)
 	c.auto_spend = bool(d.get("auto_spend", false))
 	c.starter = _skills(d.get("starter", []))
-	# Skill upgrade trees went with skill rework 2 step 3 (2026-11-03): a save
-	# from before drops its picks. Later ones only hold a Survivor run's own.
-	var saved_upgrades = d.get("upgrades", {}) if int(d.get("skills_v", 0)) >= SKILLS_VERSION else {}
-	if saved_upgrades is Dictionary:
-		for key in saved_upgrades:
-			if SkillSwaps.is_cut(str(key)):
-				continue
-			var skill := _load(str(key)) as ActionData
-			var picks: Array = []
-			if saved_upgrades[key] is Array:
-				picks = saved_upgrades[key].map(func(id): return str(id))
-			if skill != null and SkillUpgrades.valid(skill, picks) and not picks.is_empty():
-				c.upgrades[str(key)] = picks
+	# Skill trees (skills_v 3): the points spent, the Skills' experience and the order nodes were taken.
+	var saved_skill_v := int(d.get("skills_v", 0))
+	var saved_xp = d.get("skill_xp", {})
+	if saved_xp is Dictionary:
+		for key in saved_xp:
+			if not SkillSwaps.is_cut(str(key)) and int(saved_xp[key]) > 0:
+				c.skill_xp[str(key)] = clampi(int(saved_xp[key]), 0, SkillUpgrades.xp_at(SkillUpgrades.max_level()))
+	if saved_skill_v >= SKILLS_VERSION:
+		var saved_upgrades = d.get("upgrades", {})
+		if saved_upgrades is Dictionary:
+			for key in saved_upgrades:
+				if SkillSwaps.is_cut(str(key)):
+					continue
+				var skill := _load(str(key)) as ActionData
+				var picks: Array = []
+				if saved_upgrades[key] is Array:
+					picks = saved_upgrades[key].map(func(id): return str(id))
+				if skill != null and SkillUpgrades.valid(skill, picks) and not picks.is_empty():
+					c.upgrades[str(key)] = picks
+		var saved_log = d.get("tree_log", [])
+		if saved_log is Array:
+			c.tree_log = saved_log.map(func(e): return str(e))
+	elif saved_skill_v >= 2:
+		c._convert_old_upgrades(d.get("upgrades", {}), d.get("super_mods", {}))
 	var saved_weapon_picks = d.get("weapon_picks", {})
 	if saved_weapon_picks is Dictionary:
 		for key in saved_weapon_picks:
@@ -723,12 +824,6 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	if saved_mastery is Dictionary:
 		for key in saved_mastery:
 			c.weapon_mastery[str(key)] = maxi(int(saved_mastery[key]), 0)
-	var saved_mods = d.get("super_mods", {})
-	if saved_mods is Dictionary:
-		for key in saved_mods:
-			var sup := _load(str(key)) as ActionData
-			if sup != null and not SkillSwaps.is_cut(str(key)) and saved_mods[key] is Array:
-				c.super_mods[str(key)] = SuperMods.cleaned(sup, saved_mods[key])
 	# Retired pieces (RetiredGear) are not kept: they are turned into gold, which the account takes in
 	# (`retired_gold`). The worn "@index" entries follow the list's new positions (`_owned_map`).
 	var saved_owned: Array = d.get("owned", [])

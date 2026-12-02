@@ -934,8 +934,8 @@ func _skill_list(p: FighterStats) -> Button:
 		_small("No %ss learned yet: Skill quests teach them (see the Skill book)." % CharacterSheet.KIND_NAMES[kind])
 	var target := picked
 	var forge_first: Button = null
-	if kind == CharacterSheet.Kind.SUPER and current != null and not SuperMods.of(current).is_empty():
-		forge_first = _forge(current)
+	if current != null and SkillUpgrades.has_tree(current):
+		forge_first = _tree_button(current, p)
 	var first := _skill_tile(_choice_grid(), null, "", current == null, func(): put_skill(target, null), p)
 	# One captioned group per weapon type, so a long list reads in parts.
 	var groups := {}
@@ -958,77 +958,28 @@ func _skill_list(p: FighterStats) -> Button:
 	return forge_first if forge_first != null else first
 
 
-## The Super forge (skill rework 2 step 2b, for now in the Armory until the big
-## book): the 6 modifiers of `sup` as switches. The first carried is free,
-## each further one costs a bar more and hits harder; locked ones show their
-## quest. Returns the first switch.
-func _forge(sup: ActionData) -> Button:
-	var carried := sheet.mod_picks(sup)
-	var bars := SuperMods.cost(sup, carried)
-	_caption(_list, "Modifiers %d of %d, %d bar%s" % [carried.size(), SuperMods.max_picks(sup), bars,
-		"" if bars == 1 else "s"])
-	# On a phone the modifiers take the Character panel's room (to-do sweep 2026-11-12: they scrolled in a
-	# small box), so all six show in two rows of three.
-	if UiTheme.small_screen():
-		_stats_scroll.visible = false
-	var grid := GridContainer.new()
-	grid.columns = FORGE_COLUMNS
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_list.add_child(grid)
-	var first: Button = null
-	for m in SuperMods.of(sup):
-		var id := str(m.id)
-		var open := SuperMods.unlocked(sup, m, sheet.quest_flags)
-		var on := id in carried
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(FORGE_BUTTON, 0)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.clip_text = true
-		if not open:
-			# Dimmed with its count, the name stays readable (the detail says how to unlock it).
-			var have: Array = SuperMods.progress(sup, m, sheet.quest_flags)
-			b.text = "%s  %d/%d" % [m.name, mini(have[0], have[1]), have[1]]
-			b.modulate = Color(1, 1, 1, 0.6)
-		else:
-			# A switch, lit gold while carried (the tabs' look), not "[x]" text.
-			b.text = str(m.name)
-			b.toggle_mode = true
-			b.button_pressed = on
-		var detail: String = "%s\n%s" % [m.name, m.text]
-		if not open:
-			detail += "\nTo unlock: %s." % m.unlock.text
-		elif not on:
-			detail += "\n" + ("Free: the first modifier costs nothing." if carried.is_empty()
-				else "Costs a bar more and adds %d%% damage." % SuperMods.DAMAGE_PER_BAR)
-		b.focus_entered.connect(func(): _show_detail(detail, sup))
-		b.pressed.connect(func(): toggle_mod(sup, id))
-		grid.add_child(b)
-		if first == null:
-			first = b
-	return first
+## A button that opens the tree of `skill`: its level and how many of its nodes are active.
+func _tree_button(skill: ActionData, p: FighterStats) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(0, 44)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.text = "Skill tree: %s  Lv %d" % [skill.display_name, sheet.skill_level(skill)]
+	b.pressed.connect(func(): open_tree(skill, p))
+	b.focus_entered.connect(func(): _show_detail(_skill_text(skill, "", p), skill))
+	_list.add_child(b)
+	return b
 
 
-## Puts modifier `id` on `sup` or takes it off, and saves. False when it can't
-## go on (locked, or the gauge is full).
-func toggle_mod(sup: ActionData, id: String) -> bool:
-	var carried := sheet.mod_picks(sup)
-	if id in carried:
-		carried.erase(id)
-	else:
-		var m := SuperMods.find(sup, id)
-		if m.is_empty() or not SuperMods.unlocked(sup, m, sheet.quest_flags):
-			_say("Locked: %s." % m.get("unlock", {}).get("text", "not yet"))
-			return false
-		if carried.size() >= SuperMods.max_picks(sup):
-			_say("The gauge holds %d bars: take a modifier off first." % SuperMods.MAX_BARS)
-			return false
-		carried.append(id)
-	sheet.set_mod_picks(sup, carried)
-	sheet.note_quest("super_mod_set")
-	roster.save()
-	if visible:
-		_refresh(false)
-	return true
+## Opens the tree screen of `skill`; the list is redrawn when it closes.
+func open_tree(skill: ActionData, p: FighterStats) -> SkillTreeScreen:
+	var screen := SkillTreeScreen.new()
+	add_child(screen)
+	screen.open(sheet, roster, skill, p)
+	screen.closed.connect(func():
+		if visible:
+			_refresh(false))
+	return screen
 
 
 ## A tile in `grid` for Skill `a` (null: empty), locked when `why` isn't "".
@@ -1055,9 +1006,10 @@ static func _skill_text(a: ActionData, why: String, p: FighterStats = null) -> S
 	# 2026-11-14). Its kind and weapon type are the list's headings.
 	var plain := PlainText.skill(a)
 	var text: String = a.display_name + ("\n" + a.description if plain == "" else "")
-	var picks: Array = p.upgrades_of(a) if p else []
-	if not picks.is_empty():
-		text += "\nUpgrades: " + ", ".join(picks.map(func(id): return str(SkillUpgrades.node(a, str(id)).get("name", id))))
+	var plan: Dictionary = p.skill_plan.get(a.data_path(), {}) if p else {}
+	if not plan.is_empty() and not plan.all.is_empty():
+		var names := SkillUpgrades._distinct_ids(plan.picks)
+		text += "\nTree: %d of %d nodes active" % [names.size(), SkillUpgrades._distinct_ids(plan.all).size()]
 	var damage := SkillReadout.text(a, p, CONFIG) if p else ""
 	if damage != "":
 		text += "\n" + damage
@@ -1126,9 +1078,9 @@ func _book_themes() -> Array[Button]:
 				_refresh(true))
 		out.append(b)
 	if not themes.is_empty():
-		# The last page: the equipped Super's forge (its modifiers).
+		# The last page: the equipped Skills' trees.
 		var k := themes.size()
-		var forge := _button(_slots, "Super forge", func(): _pick_slot(k))
+		var forge := _button(_slots, "Skill trees", func(): _pick_slot(k))
 		forge.toggle_mode = true
 		forge.button_pressed = picked == k
 		forge.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -1227,21 +1179,30 @@ func _book_page(p: FighterStats) -> Button:
 	return first
 
 
-## The book's forge page: the equipped Super's modifiers, with what the Super
-## costs and how hard it hits with them.
+## The book's trees page: the equipped Skills as tiles with their levels; a press opens the tree.
 func _book_forge(p: FighterStats) -> Button:
-	_list_title.text = "Super forge"
-	var sup: ActionData = sheet.set_skills[CharacterSheet.SET_SIZE - 1]
-	if sup == null or SuperMods.of(sup).is_empty():
-		_small("Equip a Super (press one on its theme's page, or on the Skills tab) to set its modifiers here.")
-		_show_detail(_skill_text(sup, "", p), sup)
+	_list_title.text = "Skill trees"
+	var first: Button = null
+	var grid := _choice_grid()
+	var shown := false
+	for slot in sheet.set_skills:
+		var a: ActionData = slot
+		if a == null or not SkillUpgrades.has_tree(a):
+			continue
+		shown = true
+		var tile := ItemTile.of_skill(a, a.display_name, CHOICE_TILE)
+		tile.tooltip_text = "%s  Lv %d" % [a.display_name, sheet.skill_level(a)]
+		tile.pressed.connect(func(): open_tree(a, p))
+		var text := _skill_text(a, "", p)
+		tile.focus_entered.connect(func(): _show_detail(text, a))
+		grid.add_child(tile)
+		if first == null:
+			first = tile
+	if not shown:
+		_small("Equip a Skill to grow it here.")
+		_show_detail("Skill trees\nNo Skill equipped.", null)
 		return null
-	var carried := sheet.mod_picks(sup)
-	_small("Now: %d bar%s, +%d%% damage. The first modifier is free; each further one costs a bar and adds %d%% damage." % [
-		SuperMods.cost(sup, carried), "" if SuperMods.cost(sup, carried) == 1 else "s",
-		maxi(0, carried.size() - 1) * SuperMods.DAMAGE_PER_BAR, SuperMods.DAMAGE_PER_BAR])
-	var first := _forge(sup)
-	_show_detail(_skill_text(sup, "", p), sup)
+	_show_detail(_skill_text(sheet.set_skills[0], "", p), sheet.set_skills[0])
 	return first
 
 

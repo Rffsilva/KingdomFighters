@@ -284,14 +284,29 @@ func has_melee_hitbox() -> bool:
 	return kind == Kind.ATTACK and not no_hitbox and (projectile == null or reach > 0 or area_radius > 0)
 
 
-## The Skill's stat requirements, as [stat name, points] pairs (only the
+## Skills open at a low base requirement (trinity step 6b, Proposed): the file's stat points
+## divided by BASE_REQ_DIVISOR, at least BASE_REQ_MIN. The rest is the Skill tree's budget.
+const BASE_REQ_DIVISOR := 4
+const BASE_REQ_MIN := 3
+
+
+## The base requirement for a stat the Skill's file asks `points` of (0: none). A class's
+## transformation (its pinnacle Super, learned when the stats reach its level 30 build) keeps its
+## whole requirement: the Ascension is the stats.
+func base_requirement(points: int) -> int:
+	if self_buff != null and self_buff.is_form():
+		return points
+	return maxi(points / BASE_REQ_DIVISOR, BASE_REQ_MIN) if points > 0 else 0
+
+
+## The Skill's base stat requirements, as [stat name, points] pairs (only the
 ## ones above 0).
 func requirements() -> Array:
 	var out := []
 	for pair in [["Str", requires_strength], ["Int", requires_intelligence], ["Prec", requires_dexterity],
 			["Spirit", requires_spirit]]:
 		if pair[1] > 0:
-			out.append(pair)
+			out.append([pair[0], base_requirement(pair[1])])
 	return out
 
 
@@ -307,8 +322,8 @@ func is_body_skill() -> bool:
 
 ## Whether `s` has the stats this Skill requires.
 func requirements_met(s: FighterStats) -> bool:
-	return (s.strength >= requires_strength and s.intelligence >= requires_intelligence
-		and s.dexterity >= requires_dexterity and s.spirit >= requires_spirit)
+	return (s.strength >= base_requirement(requires_strength) and s.intelligence >= base_requirement(requires_intelligence)
+		and s.dexterity >= base_requirement(requires_dexterity) and s.spirit >= base_requirement(requires_spirit))
 
 
 func requirements_text() -> String:

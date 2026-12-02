@@ -61,7 +61,7 @@ static func requirements_of(item) -> Array:
 		for pair in [[&"strength", item.requires_strength], [&"intelligence", item.requires_intelligence],
 				[&"dexterity", item.requires_dexterity], [&"spirit", item.requires_spirit]]:
 			if pair[1] > 0:
-				out.append(pair)
+				out.append([pair[0], item.base_requirement(pair[1])])
 	elif item is WeaponData:
 		for key in item.required_stats():
 			out.append([key, item.requirement])

@@ -1,22 +1,26 @@
 class_name SkillUpgrades
 extends RefCounted
-## Skill upgrade trees (docs/design/skill-upgrades.md).
-## The data is data/skill_upgrades.json, written by tools/gen_skill_upgrades.py.
+## Skill trees and Skill levels (docs/design/skill-upgrades.md, docs/design/roles-and-stats.md).
+## The data is data/skill_trees.json, written by tools/gen_skill_trees.py.
 ##
-## A character's `upgrades` map a Skill's data file to the node ids picked, in
-## order (["a", "a1", "a1m"]). The combat sim is not changed: when a fighter is
-## built, each equipped Skill is copied with its upgrades
-## baked into the numbers (`bake`, `bake_kit`). Integer math only.
+## A Skill earns experience when it hits or heals (SuperTally), levels 1 to 20, one point a
+## level (level 1 has none). Its tree has about 8 nodes; a node has ranks (one point each), needs
+## its parent taken, and bakes its effects into the Skill's numbers (`apply_fx`) once per rank.
+## A character's `upgrades` map a Skill's data file to the points the player spent, one node id
+## each (["power", "power", "reach"]); the points not spent follow the Skill's default path by
+## themselves (`effective`). The nodes cost the budget, the four school stats added up: past it
+## the last taken go inactive (`plan`). The combat sim is not changed: when a fighter is built each
+## equipped Skill is copied with its active nodes baked in (`bake`, `bake_kit`). Integer math only.
 
-const PATH := "res://data/skill_upgrades.json"
-## A tree is 3 picks deep: tier I, tier II, the Mutation.
-const DEPTH := 3
+const PATH := "res://data/skill_trees.json"
 ## Effects a chained follow-up (next_action) shares with its head.
 const CHAIN_FX := ["damage", "area", "status", "hitstun", "add_status", "heal", "span", "knock",
 	"set_status", "pull", "mark", "hyperarmor"]
 const STATUS_DIR := "res://data/statuses/"
-## How long a Super modifier's Mark lasts (5 seconds).
+## How long a mark lasts (5 seconds).
 const MARK_FRAMES := 300
+## The most bars a Super can cost: the gauge's size.
+const MAX_BARS := 3
 
 static var _data := {}
 
@@ -34,51 +38,147 @@ static func status_for(purpose: String) -> String:
 	return data().get("purpose_status", {}).get(purpose, data().get("default_status", ""))
 
 
+# --- Skill levels ---
+
+static func max_level() -> int:
+	return int(data().get("max_level", 20))
+
+
+## The experience (damage and healing done) a Skill needs to go from `level` to the next.
+static func xp_to_next(level: int) -> int:
+	return int(data().get("xp_per_level", 1000)) * maxi(level, 1)
+
+
+## The total experience a Skill has at `level`.
+static func xp_at(level: int) -> int:
+	var total := 0
+	for l in range(1, clampi(level, 1, max_level())):
+		total += xp_to_next(l)
+	return total
+
+
+static func level_of(xp: int) -> int:
+	var level := 1
+	var left := maxi(xp, 0)
+	while level < max_level() and left >= xp_to_next(level):
+		left -= xp_to_next(level)
+		level += 1
+	return level
+
+
+## [experience into this level, experience this level needs]; zero at the top.
+static func progress(xp: int) -> Vector2i:
+	var level := level_of(xp)
+	if level >= max_level():
+		return Vector2i.ZERO
+	return Vector2i(maxi(xp, 0) - xp_at(level), xp_to_next(level))
+
+
+## The points a Skill of `level` has: one a level, the first level none.
+static func points_at(level: int) -> int:
+	return clampi(level, 1, max_level()) - 1
+
+
+## The Skill level a fighter that has no Skill experience of its own (a Race Fighter, a sworn
+## fighter) fights with at character level `char_level`: level 20 at character level 30.
+static func level_for_character(char_level: int, max_char_level := 30) -> int:
+	return 1 + (clampi(char_level, 1, max_char_level) - 1) * (max_level() - 1) / maxi(max_char_level - 1, 1)
+
+
 # --- Trees ---
 
-## Support Skills (no hitbox: buffs, heals, shields) have their own tree.
-static func tree_kind(skill: ActionData) -> String:
-	return "support" if skill.no_hitbox else "attack"
+static func has_tree(skill: ActionData) -> bool:
+	return skill != null and data().get("trees", {}).has(skill.data_path())
 
 
-static func tree(skill: ActionData) -> Dictionary:
-	return data().get("trees", {}).get(tree_kind(skill), {})
+## The nodes of `skill`'s tree: {id, name, text, fx, parent, ranks}; [] when it has none.
+static func nodes(skill: ActionData) -> Array:
+	if skill == null:
+		return []
+	return data().get("trees", {}).get(skill.data_path(), {}).get("nodes", [])
 
 
-## The node `id` of `skill`'s tree: {tier, name, text, fx}, empty if none.
+## The node `id` of `skill`'s tree, empty if none.
 static func node(skill: ActionData, id: String) -> Dictionary:
-	return tree(skill).get(id, {})
+	for n in nodes(skill):
+		if n.id == id:
+			return n
+	return {}
 
 
-## The node ids that can be picked next after `picks`: tier I's two, then the
-## two that branch from the last pick, then its Mutation; none once finished.
-static func choices(picks: Array) -> Array[String]:
+static func max_rank(skill: ActionData, id: String) -> int:
+	return int(node(skill, id).get("ranks", 0))
+
+
+## The points in node `id` among `picks`.
+static func rank_of(picks: Array, id: String) -> int:
+	var n := 0
+	for p in picks:
+		if str(p) == id:
+			n += 1
+	return n
+
+
+## The node ids that can take a point after `picks`: not full, and their parent taken.
+static func choices(skill: ActionData, picks: Array) -> Array[String]:
 	var out: Array[String] = []
-	match picks.size():
-		0:
-			out.assign(["a", "b"])
-		1:
-			out.assign([str(picks[0]) + "1", str(picks[0]) + "2"])
-		2:
-			out.assign([str(picks[1]) + "m", str(picks[1]) + "n"])
+	for n in nodes(skill):
+		if rank_of(picks, n.id) < int(n.ranks) and (n.parent == "" or rank_of(picks, n.parent) > 0):
+			out.append(n.id)
 	return out
 
 
-static func finished(picks: Array) -> bool:
-	return picks.size() >= DEPTH
+## Whether every rank of the tree is taken.
+static func finished(skill: ActionData, picks: Array) -> bool:
+	return choices(skill, picks).is_empty()
 
 
-## Whether `picks` is a path of `skill`'s tree.
+## Whether `picks` could have been taken in this order in `skill`'s tree.
 static func valid(skill: ActionData, picks: Array) -> bool:
 	var so_far := []
 	for id in picks:
-		if str(id) not in choices(so_far) or node(skill, str(id)).is_empty():
+		if str(id) not in choices(skill, so_far):
 			return false
 		so_far.append(str(id))
 	return true
 
 
-## The effects of all the nodes in `picks`, added up.
+## The default path: the points unspent follow it by themselves, as one pick a point.
+static func default_picks(skill: ActionData) -> Array:
+	var out := []
+	var order: Array = data().get("trees", {}).get(skill.data_path(), {}).get("default", [])
+	for id in order:
+		for r in max_rank(skill, str(id)):
+			out.append(str(id))
+	return out
+
+
+## The points of a Skill at `level` for the player's own `picks`: those first (as many as
+## it has points), then the default path for the points left.
+static func effective(skill: ActionData, picks: Array, level: int) -> Array:
+	var points := points_at(level)
+	var out := []
+	for id in picks:
+		if out.size() < points and str(id) in choices(skill, out):
+			out.append(str(id))
+	for id in default_picks(skill):
+		if out.size() >= points:
+			break
+		if str(id) in choices(skill, out):
+			out.append(str(id))
+	return out
+
+
+## The distinct node ids of `picks`, in order.
+static func _distinct_ids(picks: Array) -> Array:
+	var out := []
+	for id in picks:
+		if id not in out:
+			out.append(id)
+	return out
+
+
+## The effects of all the points in `picks` (each node's, once a rank), added up.
 static func fx_of(skill: ActionData, picks: Array) -> Dictionary:
 	var out := {}
 	for id in picks:
@@ -96,6 +196,65 @@ static func add_fx(into: Dictionary, fx: Dictionary) -> void:
 			into[key] = int(into.get(key, 0)) + int(fx[key])
 
 
+# --- The budget ---
+
+## The budget of a fighter: the four school stats added up, raw points.
+static func budget_of(s: FighterStats) -> int:
+	return s.strength + s.intelligence + s.dexterity + s.spirit
+
+
+static func node_cost() -> int:
+	return int(data().get("node_cost", 8))
+
+
+## How many active nodes `budget` pays for.
+static func nodes_paid(budget: int) -> int:
+	return maxi(budget, 0) / maxi(node_cost(), 1)
+
+
+## Which nodes are active for `kit` (the equipped Skills, in slot order): path -> {"picks": the
+## points of the active nodes (what is baked), "all": every point it has, "off": the inactive
+## node ids}. `upgrades` are the player's own picks by Skill file, `levels` the Skill levels
+## (1 when missing), `log` the order the player first took nodes in ("<file>|<id>"). The nodes
+## are paid for in the order they were taken (the player's, then the default path's, Skill by
+## Skill in slot order); the ones past `budget` are inactive, the last taken first.
+static func plan(kit: Array, upgrades: Dictionary, levels: Dictionary, log: Array, budget: int) -> Dictionary:
+	var all := {}
+	var order: Array = []
+	for skill in kit:
+		if skill == null or not has_tree(skill):
+			continue
+		var path: String = skill.data_path()
+		all[path] = effective(skill, upgrades.get(path, []), int(levels.get(path, 1)))
+	for entry in log:
+		var parts := str(entry).split("|")
+		if parts.size() == 2 and all.has(parts[0]) and parts[1] in all[parts[0]] and not order.has(str(entry)):
+			order.append(str(entry))
+	for path in all:
+		var seen := []
+		for id in all[path]:
+			if id not in seen:
+				seen.append(id)
+				var key := "%s|%s" % [path, id]
+				if key not in order:
+					order.append(key)
+	var paid := nodes_paid(budget)
+	var active := {}
+	for i in order.size():
+		active[order[i]] = i < paid
+	var out := {}
+	for path in all:
+		var on := []
+		var off := []
+		for id in all[path]:
+			if active.get("%s|%s" % [path, id], false):
+				on.append(id)
+			elif id not in off:
+				off.append(id)
+		out[path] = {"picks": on, "all": all[path], "off": off}
+	return out
+
+
 # --- Baking ---
 
 ## A copy of `skill` with `picks` applied;
@@ -107,17 +266,6 @@ static func bake(skill: ActionData, picks: Array) -> ActionData:
 	if fx.is_empty():
 		return skill
 	return from_fx(skill, fx, picks)
-
-
-## `skill` with its upgrade `picks` and its Super modifiers `mods` baked in.
-static func bake_super(skill: ActionData, picks: Array, mods: Array) -> ActionData:
-	if skill == null:
-		return null
-	var fx := fx_of(skill, picks)
-	add_fx(fx, SuperMods.fx_of(skill, mods))
-	if fx.is_empty():
-		return skill
-	return from_fx(skill, fx, picks + mods.map(func(id): return "m:" + str(id)))
 
 
 ## `skill` copied with the effects `fx` baked in (a copy sent over the network
@@ -305,12 +453,12 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 			a.hit_status = status
 
 
-## The Super modifiers' effects (SuperMods): bars, homing shots, a status, a
+## The Super modifiers' effects (old Super modifiers, now tree nodes): bars, homing shots, a status, a
 ## pull, the class uniques.
 static func _apply_super_fx(a: ActionData, fx: Dictionary, head: bool) -> void:
 	var bars := int(fx.get("bars", 0))
 	if head and bars > 0 and a.super_cost > 0:
-		a.super_cost = mini(SuperMods.MAX_BARS, a.super_cost + bars)
+		a.super_cost = mini(MAX_BARS, a.super_cost + bars)
 	if fx.get("seek", false) and a.projectile != null and a.projectile.motion == ProjectileData.Motion.STRAIGHT:
 		var p: ProjectileData = a.projectile.duplicate()
 		p.motion = ProjectileData.Motion.SEEK
@@ -407,17 +555,19 @@ static func _purpose_status(a: ActionData) -> BuffData:
 	return load(path) if id != "" and ResourceLoader.exists(path) else null
 
 
-## Bakes the equipped Skills of `s` (Specials and Supers) with their
-## `upgrades`, and the Supers with their modifiers when `mods` is given (a
-## character's saved picks, SuperMods.picks_for; `flags` its quest flags).
-static func bake_kit(s: FighterStats, upgrades: Dictionary, mods = null, flags = null) -> void:
+## Bakes the equipped Skills of `s` (Specials and Supers) with their active tree nodes
+## (`plan`): `upgrades` the player's own picks, `levels` the Skill levels, `log` the order the
+## nodes were first taken. The budget is `s`'s school stats added up. The plan is kept on `s`.
+static func bake_kit(s: FighterStats, upgrades: Dictionary, levels: Dictionary = {}, log: Array = []) -> void:
+	var kit: Array = []
+	kit.append_array(s.specials)
+	kit.append_array(s.supers)
+	var plans := plan(kit, upgrades, levels, log, budget_of(s))
+	s.skill_plan = plans
 	var baked := func(skill: ActionData) -> ActionData:
-		if skill == null:
-			return null
-		var picks: Array = upgrades.get(skill.data_path(), [])
-		if mods is Dictionary and not skill.is_special:
-			return bake_super(skill, picks, SuperMods.picks_for(skill, mods, flags))
-		return bake(skill, picks)
+		if skill == null or not plans.has(skill.data_path()):
+			return skill
+		return bake(skill, plans[skill.data_path()].picks)
 	var specials: Array[ActionData] = []
 	for skill in s.specials:
 		specials.append(baked.call(skill))
