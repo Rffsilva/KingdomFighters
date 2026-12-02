@@ -17,6 +17,8 @@ const BARRIER_VOLUME := 1.3
 const ARMOR_VOLUME := 1.1
 const THORNS_VOLUME := 1.2
 const STAGGER_VOLUME := 1.3
+## Cast start, cast release and Interrupted (online combat, step 5): low in the mix.
+const CAST_VOLUME := 0.6
 ## The Perfect parry's tuned ring, over its clang.
 const RING_VOLUME := 0.9
 const DOT_VOLUME := 1.0
@@ -101,6 +103,8 @@ var _tick := -1
 ## of the last whose active-frames sound played.
 var _started := {}
 var _swung := {}
+## Fighter index -> serial of the last cast whose release sound played.
+var _released := {}
 var _coin_tick := -1000
 var _coin_streak := 0
 ## Fighter index -> the rung of the attack it started last (a projectile outlives its action).
@@ -122,6 +126,7 @@ func cues(sim: CombatSim, events: Array[Dictionary]) -> Array[Dictionary]:
 		_tick = -1
 		_started.clear()
 		_swung.clear()
+		_released.clear()
 		_rung_of.clear()
 		_blasted.clear()
 	if sim.tick <= _tick:
@@ -169,6 +174,11 @@ func _action_cues(out: Array[Dictionary], i: int, f: FighterState) -> void:
 		_super_start(out, map.start_extra(a), f.pos, a)
 		_effort(out, f, a)
 		_add(out, windup_sound(a), f.pos, WINDUP_VOLUME)
+		if a.cast_shape != ActionData.CastShape.INSTANT:
+			_add(out, &"cast_start", f.pos, CAST_VOLUME)
+	if a.cast_shape == ActionData.CastShape.CAST and f.action_tick >= a.startup and _released.get(i, 0) < f.action_serial:
+		_released[i] = f.action_serial
+		_add(out, &"cast_release", f.pos, CAST_VOLUME)
 	if a.kind == ActionData.Kind.ATTACK and f.action_tick >= a.startup and _swung.get(i, 0) < f.action_serial:
 		_swung[i] = f.action_serial
 		var swing := map.start_sound(a)
@@ -252,7 +262,9 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 		"bones_hit":
 			_add(out, &"bones_broken", target.pos, 0.6)
 		"status":
-			_add(out, map.status_sound(e.status), target.pos, 0.8)
+			_add(out, &"stunned" if e.status == &"stunned" else map.status_sound(e.status), target.pos, 0.8)
+		"interrupted":
+			_add(out, &"interrupted", target.pos, CAST_VOLUME)
 		"dot":
 			_add(out, &"dot_tick", target.pos, DOT_VOLUME)
 		"stagger":

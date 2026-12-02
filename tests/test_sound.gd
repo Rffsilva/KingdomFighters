@@ -30,6 +30,7 @@ func _init() -> void:
 		test_defense_sounds,
 		test_combat_levels,
 		test_events_without_a_sound_of_their_own,
+		test_cast_and_control_sounds,
 		test_music_tracks_exist,
 		test_fight_stems,
 		test_impact_takes,
@@ -151,6 +152,41 @@ func test_events_without_a_sound_of_their_own() -> void:
 		_check(not out.is_empty(), "%s makes a sound" % e.type)
 		for cue in out:
 			_check(_bank.has(cue.sound), "%s plays a real sound (%s)" % [e.type, cue.sound])
+
+
+## Casts and control (online combat, step 5): a cast hums as it starts and lets go as it ends, an Interrupt
+## cracks, a stun thumps, all four in the bank and low in the mix.
+func test_cast_and_control_sounds() -> void:
+	for n in [&"cast_start", &"cast_release", &"interrupted", &"stunned"]:
+		_check(_bank.has(n), "%s is in the bank" % n)
+	_check(SoundDirector.CAST_VOLUME <= 0.7, "casts sit low in the mix")
+	var sim := CombatSim.new(CONFIG, 1)
+	sim.add_fighter(PLAYER, Vector2i(-100, 0), 0)
+	sim.add_fighter(DUMMY, Vector2i(100, 0), 4)
+	sim.step([SimInput.new()] as Array[SimInput])
+	var director := SoundDirector.new()
+	var cast := ActionData.new()
+	cast.kind = ActionData.Kind.ATTACK
+	cast.is_special = true
+	cast.cast_shape = ActionData.CastShape.CAST
+	cast.startup = 40
+	var f: FighterState = sim.fighters[0]
+	f.status = FighterState.Status.ACTION
+	f.action = cast
+	f.action_tick = 0
+	f.action_serial = 77
+	_check(director.cues(sim, []).any(func(c): return c.sound == &"cast_start"), "a cast starts with its hum")
+	f.action_tick = 40
+	var released: Array[Dictionary] = []
+	director._action_cues(released, 0, f)
+	_check(released.any(func(c): return c.sound == &"cast_release"), "a cast ends with its release")
+	for pair in [["interrupted", &"interrupted"], ["status", &"stunned"]]:
+		var out: Array[Dictionary] = []
+		var e := {"type": pair[0], "target": 1}
+		if pair[0] == "status":
+			e["status"] = &"stunned"
+		director._event_cues(out, sim, e)
+		_check(out.any(func(c): return c.sound == pair[1]), "%s plays %s" % [pair[0], pair[1]])
 
 
 func test_every_weapon_move_has_sounds() -> void:
