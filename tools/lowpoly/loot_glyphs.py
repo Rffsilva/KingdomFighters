@@ -446,4 +446,19 @@ def t_stunned():
     return m
 
 
+def t_knockback():
+    # A body shoved away: a block with three speed bars behind it and an arrow head.
+    m = poly([(2, -9), (14, -9), (14, 9), (2, 9)], LIGHT, 5.0, 0.3)
+    for z in (-6, 0, 6):
+        m += poly([(-15, z - 1.5), (-3, z - 1.5), (-3, z + 1.5), (-15, z + 1.5)], MID, 3.0, 0.0)
+    return m + poly([(16, -4), (22, 0), (16, 4)], CORE, 4.0, 0.0)
+
+
+def t_interrupted():
+    # A cast bar cut in two by a jagged crack.
+    m = poly([(-18, -5), (-3, -5), (-1, 0), (-4, 5), (-18, 5)], LIGHT, 4.0, 0.3)
+    m += poly([(3, -5), (18, -5), (18, 5), (2, 5), (5, 0)], MID, 4.0, 0.3)
+    return m + poly([(-2, -14), (3, -4), (0, -1), (4, 4), (-1, 14), (-2, 4), (-4, 0), (-1, -4)], CORE, 6.0, 0.0)
+
+
 STATUS_GLYPHS = {name[2:]: fn for name, fn in globals().items() if name.startswith("t_")}

@@ -45,6 +45,12 @@ func _init() -> void:
 		_check(not text.contains(old), "no %s" % old)
 	_check(text.contains("Hits do not interrupt"), "hits do not interrupt")
 
+	# Every status look has its icon, and the Glossary shows the control icons.
+	for id in SkillIcons.LOOKS.status_types:
+		_check(ResourceLoader.exists("res://art/icons/status/%s.png" % id), "status icon %s" % id)
+	for id in ["stunned", "rooted", "slowed", "knockback", "interrupted"]:
+		_check(text.contains("status/%s.png" % id), "the Glossary shows the %s icon" % id)
+
 	_test_picture_view()
 	_test_view_input.call_deferred()
 

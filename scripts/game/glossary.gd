@@ -403,21 +403,21 @@ static func _poise(c: SimConfig, h: Color) -> String:
 [b]Heals[/b] (Cleric Skills only): some heal only you; a [b]party heal[/b] sends a ring of light out and heals every ally inside it by the same amount; a [b]healing zone[/b] stays on the ground and heals you and every ally standing in it every second. Heals grow with your stats like damage.
 [b]Proximity lock[/b]: there's no lock-on, but every attack and Skill turns you toward a close opponent: the one nearest the direction you hold, or the nearest one if you hold none. Parries, blocks and dodges go where the stick points.
 [b]Threat[/b]: a monster goes for whoever has earned the most. Every hit counts its damage times how hard it staggers (heavy hits count most, hits that do not stagger count nothing), and a heal on an ally adds some on every monster already fighting; a shield weapon doubles all of it. It fades by a tenth every second, and a monster changes target only when another's threat is a tenth higher. Bosses follow threat too (they are still never stunned or moved). [b]Taunt[/b]: a few Strength Skills (War Stomp, Primal Roar, Vow of the Martyr, Arena Champion) put you on top and hold what they hit on you for a few seconds; a taunted monster shows a mark over its head. [b]Roles[/b]: a small icon by a party member's name: a shield for a tank (a shield in hand), a cross for a healer (a healing Skill with Spirit as the top stat), a sword for the rest. Bosses hit harder in a party of three or more, so roles matter; playing solo never asks for one.
-[b]Status effects[/b]: some attacks leave a lasting effect on a hit (not on a block). [b]Slow[/b] ({s:slowed}Slowed): you walk slower and your attacks and Specials take longer. [b]Staggered[/b] ({s:staggered}Staggered): a harder and shorter slow than Slowed, left by some heavy hits. [b]Knockback[/b]: a Skill that throws its target back. [b]Root[/b] ({s:rooted}Rooted): you can't walk, but you can still turn, attack, use Skills and dodge; after a root you're immune to roots for %d frames. Bosses are never stunned. [b]Damage over time[/b] ({s:burning}Burning, {s:poisoned}Poisoned, {s:bleeding}Bleeding): a little damage every few frames, which can knock you out. Tougher enemies shake effects off faster (%d%% shorter per rank above Normal).""" % [
+[b]Status effects[/b]: some attacks leave a lasting effect on a hit (not on a block). [b]Slow[/b] ({s:slowed}Slowed): you walk slower and your attacks and Specials take longer. [b]Staggered[/b] ({s:staggered}Staggered): a harder and shorter slow than Slowed, left by some heavy hits. [b]Knockback[/b] ({s:knockback}): a Skill that throws its target back. [b]Root[/b] ({s:rooted}Rooted): you can't walk, but you can still turn, attack, use Skills and dodge; after a root you're immune to roots for %d frames. Bosses are never stunned. [b]Damage over time[/b] ({s:burning}Burning, {s:poisoned}Poisoned, {s:bleeding}Bleeding): a little damage every few frames, which can knock you out. Tougher enemies shake effects off faster (%d%% shorter per rank above Normal).""" % [
 		c.poise_damage[0], c.poise_damage[1], c.poise_damage[2], c.poise_damage[3], c.poise_damage[4],
 		c.poise_drain_delay_frames, c.poise_drain_per_second, c.player_poise_max,
 		c.rank_poise_max[1], c.rank_poise_max[2], c.rank_poise_max[3],
 		c.player_stun_frames, c.rank_stun_frames[1], c.rank_stun_frames[2], c.player_stun_immunity_frames,
 		c.rank_stun_frames[0], c.telegraph_min_frames, c.skill_queue_frames,
 		c.familiars_per_player,
-		c.root_immunity_frames, c.status_rank_cut_percent]) + _casts(c)
+		c.root_immunity_frames, c.status_rank_cut_percent]) + _status_icons(_casts(c))
 
 
 ## Cast, Channel and Interrupt (online combat, step 3).
 static func _casts(c: SimConfig) -> String:
 	return ("\n[b]Cast[/b]: strong spells, heals and shots take time. A bar over your head fills while you cast; you walk at %d%% speed meanwhile, and a dodge cancels the cast and gives the Skill back for free. Being hit does not stop a cast: only an Interrupt or a Stun does. Monsters cast too, with a bar over their heads: stop them with your Interrupt.\n"
 		+ "[b]Channel[/b]: a Skill that works while you stand still. You can't walk, and a dodge ends it early (the Skill is spent). A Stun or an Interrupt stops it too.\n"
-		+ "[b]Interrupt[/b]: each class has one Skill that stops a cast or a channel it hits, and the stopped Skill is locked for %d frames (a few seconds).  Bosses can't be interrupted.") % [
+		+ "[b]Interrupt[/b] ({s:interrupted}): each class has one Skill that stops a cast or a channel it hits, and the stopped Skill is locked for %d frames (a few seconds).  Bosses can't be interrupted.") % [
 		c.cast_walk_percent, c.interrupt_lock_frames]
 
 
