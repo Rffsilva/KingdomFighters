@@ -10,12 +10,11 @@ signal closed
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const NODE_SIZE := Vector2(176, 62)
-const ROW_GAP := 26
+const ROW_GAP := 22
 const PIP_FULL := "●"
 const PIP_EMPTY := "○"
 ## Where the frame of a pip row in a node's text starts; the Skill's own icon size.
 const SKILL_TILE := 56
-const POINT_ICON := "res://art/icons/cards/skill_point.png"
 
 var sheet: CharacterSheet
 var roster: CharacterRoster
@@ -27,6 +26,9 @@ var _plan := {}
 var _tree_area: Control
 var _lines: Control
 var _buttons := {}
+var _lines_key := -1.0
+## How many nodes the equipped Skills have in all: the most the budget can ever pay for.
+var _kit_nodes := 0
 var _focus_id := ""
 var _title: Label
 var _xp_bar: ProgressBar
@@ -103,13 +105,12 @@ func _build() -> void:
 	var points_box := HBoxContainer.new()
 	points_box.add_theme_constant_override("separation", 6)
 	head.add_child(points_box)
-	if ResourceLoader.exists(POINT_ICON):
+	if CardIcons.has_glyph("skill_point"):
 		var icon := TextureRect.new()
-		icon.texture = load(POINT_ICON)
+		icon.texture = CardIcons.glyph("skill_point")
 		icon.custom_minimum_size = Vector2(32, 32)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.modulate = STYLE.grace
 		points_box.add_child(icon)
 	_points = Label.new()
 	_points.theme_type_variation = &"TitleLabel"
@@ -129,7 +130,7 @@ func _build() -> void:
 	meter.add_child(_budget_text)
 
 	# The tree: a row of nodes for each depth.
-	_tree_area = Control.new()
+	_tree_area = MarginContainer.new()
 	column.add_child(_tree_area)
 	_lines = Control.new()
 	_lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -185,6 +186,9 @@ func _refresh() -> void:
 		kit.append(skill)
 	var budget := SkillUpgrades.budget_of(fighter) if fighter != null else SkillUpgrades.budget_of(sheet.fighter_stats())
 	_plan = SkillUpgrades.plan(kit, sheet.upgrades, sheet.skill_levels(), sheet.tree_log, budget)
+	_kit_nodes = 0
+	for k in kit:
+		_kit_nodes += SkillUpgrades.nodes(k).size()
 	var xp := int(sheet.skill_xp.get(skill.data_path(), 0))
 	var level := SkillUpgrades.level_of(xp)
 	_title.text = "%s   Lv %d" % [skill.display_name, level]
@@ -203,7 +207,7 @@ func _refresh() -> void:
 	_reset.disabled = sheet.upgrades.get(skill.data_path(), []).is_empty()
 	_build_tree()
 	if _focus_id != "" and _buttons.has(_focus_id):
-		_buttons[_focus_id].grab_focus.call_deferred()
+		_grab.call_deferred(_focus_id)
 
 
 ## Nodes taken (with a point) across the equipped kit that count against the budget.
@@ -240,7 +244,9 @@ func _depth_of(id: String) -> int:
 
 func _build_tree() -> void:
 	for c in _tree_area.get_children():
-		c.queue_free()
+		if c != _lines:
+			_tree_area.remove_child(c)
+			c.queue_free()
 	_buttons.clear()
 	var nodes := SkillUpgrades.nodes(skill)
 	var rows := {}
@@ -251,10 +257,10 @@ func _build_tree() -> void:
 		rows[d].append(n)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", ROW_GAP)
-	box.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	_tree_area.add_child(box)
-	_lines.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_tree_area.add_child(_lines)
+	if _lines.get_parent() == null:
+		_tree_area.add_child(_lines)
+	_tree_area.move_child(_lines, -1)
 	var depths := rows.keys()
 	depths.sort()
 	var path := skill.data_path()
@@ -268,13 +274,25 @@ func _build_tree() -> void:
 			var b := _node_button(n, plan)
 			row.add_child(b)
 			_buttons[str(n.id)] = b
-	_tree_area.custom_minimum_size = Vector2(0, depths.size() * (NODE_SIZE.y + ROW_GAP))
 	if nodes.is_empty():
 		var none := Label.new()
 		none.text = "This Skill has no tree."
 		box.add_child(none)
-	_lines.queue_redraw.call_deferred()
 	_show_node(_focus_id)
+
+
+## The connectors follow the tiles: redrawn whenever a tile has moved (the rows settle a frame or
+## two after they are made, and the window fits itself to the screen).
+func _process(_delta: float) -> void:
+	if _root == null or _lines == null:
+		return
+	var key := 0.0
+	for id in _buttons:
+		var b: Control = _buttons[id]
+		key += b.global_position.x * 3.0 + b.global_position.y * 7.0 + b.size.x
+	if key != _lines_key:
+		_lines_key = key
+		_lines.queue_redraw()
 
 
 func _node_button(n: Dictionary, plan: Dictionary) -> Button:
@@ -285,6 +303,7 @@ func _node_button(n: Dictionary, plan: Dictionary) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = NODE_SIZE
 	b.clip_text = true
+	b.add_theme_font_size_override("font_size", 16)
 	var pips := ""
 	for r in full:
 		pips += PIP_FULL if r < ranks else PIP_EMPTY
@@ -362,15 +381,21 @@ func _on_reset() -> void:
 	_refresh()
 
 
+func _grab(id: String) -> void:
+	var b: Control = _buttons.get(id)
+	if b != null and is_instance_valid(b) and b.is_inside_tree():
+		b.grab_focus()
+
+
 func _focus_first() -> void:
 	var first: Button = _buttons.get(_focus_id) if _focus_id != "" else null
 	if first == null:
 		for id in _buttons:
 			first = _buttons[id]
 			break
-	if first != null:
+	if first != null and first.is_inside_tree():
 		first.grab_focus()
-	elif _reset != null:
+	elif _reset != null and _reset.is_inside_tree():
 		_reset.grab_focus()
 
 
@@ -399,7 +424,7 @@ func _close() -> void:
 func _draw_budget() -> void:
 	var paid: int = int(_budget.get_meta("paid", 0))
 	var taken := _taken_total()
-	var cells := maxi(maxi(paid, taken), 1)
+	var cells := maxi(maxi(mini(paid, _kit_nodes), taken), 1)
 	var size_px := _budget.size
 	var gap := 3.0
 	var w := minf((size_px.x - gap * (cells - 1)) / cells, 34.0)
@@ -421,6 +446,7 @@ func _draw_lines() -> void:
 			continue
 		var a: Control = _buttons[str(n.parent)]
 		var b: Control = _buttons[str(n.id)]
-		var from := a.global_position + Vector2(a.size.x / 2.0, a.size.y) - _lines.global_position
-		var to := b.global_position + Vector2(b.size.x / 2.0, 0) - _lines.global_position
+		var inverse := _lines.get_global_transform().affine_inverse()
+		var from: Vector2 = inverse * (a.get_global_rect().position + Vector2(a.size.x / 2.0, a.size.y))
+		var to: Vector2 = inverse * (b.get_global_rect().position + Vector2(b.size.x / 2.0, 0))
 		_lines.draw_line(from, to, STYLE.grace_dark, 2.0)

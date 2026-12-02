@@ -1006,6 +1006,9 @@ static func _skill_text(a: ActionData, why: String, p: FighterStats = null) -> S
 	# 2026-11-14). Its kind and weapon type are the list's headings.
 	var plain := PlainText.skill(a)
 	var text: String = a.display_name + ("\n" + a.description if plain == "" else "")
+	var level: int = int(p.skill_levels.get(a.data_path(), 1)) if p else 1
+	if level > 1:
+		text += "\nSkill level %d" % level
 	var plan: Dictionary = p.skill_plan.get(a.data_path(), {}) if p else {}
 	if not plan.is_empty() and not plan.all.is_empty():
 		var names := SkillUpgrades._distinct_ids(plan.picks)

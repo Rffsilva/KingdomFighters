@@ -623,7 +623,7 @@ func test_boss_music_hooks_name_tracks() -> void:
 
 ## The systems that were silent (2026-11-07) have sounds, and the names scenes pick at run time exist.
 func test_silent_systems_have_sounds() -> void:
-	for n in ["sting_normal", "sting_uncommon", "sting_rare", "sting_unique", "quest_done", "skill_learned", "weapon_equip",
+	for n in ["sting_normal", "sting_uncommon", "sting_rare", "sting_unique", "quest_done", "skill_learned", "skill_level_up", "weapon_equip",
 			"book_open", "book_page", "quartermaster", "bounty_take", "bounty_paid", "jewel_shuffle", "tombstone_fall",
 			"tombstone_hit", "tombstone_revive", "hit_taken", "ui_back", "ui_start"]:
 		_check(_bank.has(n), "%s is in the bank" % n)

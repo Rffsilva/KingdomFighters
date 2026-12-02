@@ -9,6 +9,7 @@ enum State { READY, SHORT, LOCKED, EMPTY }
 
 
 ## One entry per slot, in input order: {action, skill, state, fill, cost, short, cooldown_left, cooldown_total}.
+## `level` is the Skill's level (trinity step 6b, 1 when it has none).
 ## `fill` (0 to 1) is how much of the cost is held (a cooling Special: how much of its cooldown has passed), `cost`
 ## the text to show (a Special: its cooldown, or the time left while it cools) and `short` which resources are
 ## missing (any of "cooldown", "gauge"). `cooldown_left` and `cooldown_total` are in ticks (0: no cooldown).
@@ -26,9 +27,10 @@ static func slots(sim: CombatSim, f: FighterState) -> Array[Dictionary]:
 
 static func _slot(sim: CombatSim, f: FighterState, action: String, skill: ActionData) -> Dictionary:
 	var slot := {"action": action, "skill": skill, "state": State.EMPTY, "fill": 0.0, "cost": "", "short": [],
-		"cooldown_left": 0, "cooldown_total": 0}
+		"cooldown_left": 0, "cooldown_total": 0, "level": 1}
 	if skill == null:
 		return slot
+	slot.level = int(f.stats.skill_levels.get(skill.data_path(), 1))
 	var cooldown_total := sim.cooldown_ticks_of(f, skill)
 	var cooldown_left := sim.special_cooldown_left(f, skill) if skill.is_special else 0
 	var gauge_cost := sim.super_cost_milli(skill, f)

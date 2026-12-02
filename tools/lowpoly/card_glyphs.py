@@ -167,6 +167,13 @@ def b_health():
 
 # --- Corner marks for Skill cards ---
 
+def m_point():
+    """A Skill point (a tree node's point): a cut diamond with a bright heart."""
+    m = poly([(0, 20), (14, 0), (0, -20), (-14, 0)], LIGHT, 6.0, 0.35)
+    m += poly([(0, 11), (7, 0), (0, -11), (-7, 0)], CORE, 7.0, 0.2, glow=True)
+    return m + rod((-14, 0), (14, 0), 2.4, MID, 6.4)
+
+
 def m_up():
     """Upgrade: a bold double chevron up."""
     return _up_chevron(0, 2, 14, 10, 6.0, CORE, 6.0) + _up_chevron(0, -10, 14, 10, 6.0, LIGHT, 6.0)
@@ -185,4 +192,4 @@ CARD_GLYPHS = {}
 CARD_GLYPHS.update({"axis_" + n[2:]: f for n, f in list(globals().items()) if n.startswith("a_") and callable(f)})
 CARD_GLYPHS.update({"boon_" + n[2:]: f for n, f in list(globals().items())
                     if n.startswith("b_") and n[2:] in ("speed", "area", "recovery") and callable(f)})
-CARD_GLYPHS.update({"magnet": b_magnet, "stat_health": b_health, "mark_up": m_up, "mark_evolve": m_evolve})
+CARD_GLYPHS.update({"skill_point": m_point, "magnet": b_magnet, "stat_health": b_health, "mark_up": m_up, "mark_evolve": m_evolve})

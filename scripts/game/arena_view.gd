@@ -4930,6 +4930,9 @@ func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary, buttons :=
 	if art:
 		draw_texture_rect(art, icon_box.grow(-SLOT_ICON * 0.1), false, Color.WHITE if ready else Color(1, 1, 1, 0.45))
 	IconFrame.draw_pips(self, icon_box, SkillIcons.bars(skill))
+	if int(slot.get("level", 1)) > 1:
+		# The Skill's level (it grows with use), a small gold number in the icon's top right corner.
+		_text_centered(icon_box.position + Vector2(SLOT_ICON - 9, 9), str(slot.level), 10, STYLE.grace_pale if ready else Color(STYLE.bone, 0.5), 18)
 	var text_x := rect.position.x + SLOT_ICON + 6.0 + (rect.size.x - SLOT_ICON - 6.0) / 2.0
 	var text_width := rect.size.x - SLOT_ICON - 8.0
 	# The keyboard key and the pad button on two lines, then the cost.
