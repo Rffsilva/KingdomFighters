@@ -2,6 +2,14 @@
 
 Rewritten 2026-11-11 to the game as it is built (gameplay review). The first version (2026-10-11) promised drafted roguelike builds, a mentoring family, no interaction button, no loot in a mission and loss on death; [What changed](#what-changed-since-the-first-overview) says where each went. Where this page and a system's own doc differ, the system's doc wins.
 
+## The pitch (decided 2026-12-02)
+Ricardo, 2026-12-02: "Lets move away from the pitch. I think the new pitch for the game is an online kingdom you build with yours friends that people can contribute in different ways and no matter how many friends you have you can always do stuff together. It should be a wide game with each subgame having some depth but not infinite progression. We are talking more of an horizontal progression game. Where everybody can contribute differently and share things."
+
+- **The Kingdom is the game**; fighting is one of its subgames, beside building, the realm, Battles and the rest.
+- **Any number of friends**: everything can be done alone, and friends of any number can always do something together.
+- **Wide and simple**: each subgame has some depth but bounded **complexity**, so a new player is on board fast. Ricardo, 2026-12-02: "Not infinite progression was incorrect. Was referring to complexity. One of the things that I realized playing wow forever just how much simpler is to on-board new players than retail and how fun wise and gameplay wise it's almost the same". Progression itself is not capped by this; it is horizontal (more ways to contribute and things to share).
+- The Concept and Pillars below still describe the game as built (Souls-like, frame-precise); they are rewritten as [online-combat.md](online-combat.md) is built.
+
 ## Concept
 Kingdom Fighters is an **action RPG** with a **roguelike** layer. The player names a **family of fighters**, like the Belmonts in Castlevania: up to 5 characters on one account, sharing one Armory, one wallet and one Kingdom. Each starts as a blank **shell** at level 1 and grows to their **peak** at level 30.
 

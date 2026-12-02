@@ -88,6 +88,15 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
 - [ ] **Play test the level 11 to 30 dungeons Online and balance them** (added 2026-10-27): the new races, passives and bosses are Proposed numbers and untested in co-op.
   **Status:** on request · **Size:** M · **Waiting for:** the user asking (and play time)
 
+## Combat for online play (asked 2026-12-02, design: [design/online-combat.md](design/online-combat.md))
+- [ ] **Half A, the rules**: no flinch on players, view-only hitstop, poise bar by rank, the Skill queue, cast shapes and cast bars, Interrupt, painted enemy attacks, tutorial and Glossary. (added 2026-12-02, lag-tolerant combat thread)
+  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
+  **Ask:** go with the recommended answers in the design's open questions (both halves, Grunts still stagger, casting at half walking speed, small unavoidable Grunt damage)?
+- [ ] **Half B, the owner decides in party play**: the probe on a fake bad link, then dungeons and the Deep, then the other modes and a higher party cap. (added 2026-12-02, lag-tolerant combat thread)
+  **Status:** blocked · **Size:** L · **Waiting for:** Half A, the rules
+- [ ] **Rewrite the overview's Concept and Pillars and CLAUDE.md's Core Rules to the new pitch** once Half A is approved. (added 2026-12-02; design: [design/overview.md](design/overview.md#the-pitch-decided-2026-12-02))
+  **Status:** blocked · **Size:** S · **Waiting for:** Half A, the rules
+
 ## Roles, stats and Skills (decided 2026-11-26, design: [design/roles-and-stats.md](design/roles-and-stats.md))
 - [ ] **Stats step**: Precision (Dexterity + Speed), school scaling by stat, Spell power, Strength poise and threat, Intelligence cooldown cut, Precision amplifier, one reset of points. (added 2026-11-26, trinity thread)
   **Status:** ready · **Size:** L · **Waiting for:** nothing

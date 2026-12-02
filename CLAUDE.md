@@ -1,6 +1,6 @@
 # Kingdom Fighters
 
-An **action RPG** with a **roguelike** layer. The player names a **family of fighters** (like the Belmonts); each starts as a blank shell at level 1 and grows to their peak at level 30. **Souls-like combat with fighting-game frame data**, in **2D isometric** (like Diablo, steeper camera). Missions start from the player's castle, solo or in co-op.
+An **online Kingdom you build with your friends** (the pitch since 2026-12-02): everybody contributes in a different way, any number of friends can always do something together, and the game is **wide** (many subgames, each with some depth but **simple to learn**, like classic WoW next to retail; **horizontal progression**). Its combat subgame is an **action RPG** in **2D isometric** (like Diablo, steeper camera): the player names a **family of fighters**, each a blank shell at level 1 that peaks at level 30, and goes out from the castle solo or in co-op. Combat is moving from Souls-like frame timing to **lag-tolerant, WoW-like rules** ([docs/design/online-combat.md](docs/design/online-combat.md), Proposed, not built).
 
 ## Project Status
 The per-system history (what is built, when, which classes, tests and tools) is in [docs/status.md](docs/status.md), 80 KB. **Never read it whole**: `grep -n -i "<system>" docs/status.md | cut -c1-200`, then read that entry. New status goes there, not here.
@@ -47,6 +47,7 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | [docs/design/realm.md](docs/design/realm.md) | **The realm map, steps 1 and 2** (built 2026-11-14, numbers Proposed): one map per Kingdom, 36 territories taken from the races in attack sieges, gold per hour from held land, the map table; upgrades, governors, Hold and raids by the races; what is not built |
 | [docs/design/kingdom.md](docs/design/kingdom.md) | **Kingdom foundation** (built 2026-11-11, numbers Proposed): Renown, the Kingdom's level and jewel rewards, the treasury and its ledger, the Treasury page; device and Online server |
 | [docs/design/guidance.md](docs/design/guidance.md) | **Guidance** (built 2026-11-02, numbers Proposed): guide arrow, one line tips, button legend, plain sentence on cards, "?" help, the run's lesson, the Hints switch |
+| [docs/design/online-combat.md](docs/design/online-combat.md) | **Combat for online play** (asked 2026-12-02, Proposed, not built): no flinch on players, stops only from control Skills and the poise bar, cast times and painted enemy attacks, the owner decides in party play (no rollback), build steps |
 | [docs/design/roles-and-stats.md](docs/design/roles-and-stats.md) | **Roles, stats and Skills** (decided 2026-11-26, not built; wins over the stat, combat and Skill docs): Precision, four schools, no Mana or Stamina, Block on the Unique button, three Skills, roles like WoW, hybrid signatures, 12 Skills per class that grow with use; wars parked |
 | [docs/design/controls.md](docs/design/controls.md) | Button layout, two-button input rule |
 | [docs/design/skills.md](docs/design/skills.md) | Skills: Specials, Supers, Ultimates, roguelike offers, mentoring |
