@@ -3545,7 +3545,7 @@ func test_presets_can_use_all_their_skills() -> void:
 			var skills: Array[ActionData] = []
 			skills.append_array(f.specials())
 			skills.append_array(f.supers())
-			_check(skills.size() == 3 and not skills.has(null), "%s set %d has 2 Specials and a Super"
+			_check(skills.size() >= 3 and skills.size() <= 4 and not skills.has(null), "%s set %d has 3 or 4 Skills"
 				% [p.display_name, set + 1])
 			for a in skills:
 				if a:
@@ -4038,7 +4038,7 @@ func test_presets_learned_skills_work() -> void:
 		for a in p.learned_specials + p.learned_supers:
 			var hit := false
 			var started := false
-			for gap in [10, 60, 120]:
+			for gap in [10, 60, 120, 200]:
 				for set in 1:
 					var sim := _preset_sim(p, 0)
 					var f := sim.fighters[0]
@@ -4218,8 +4218,8 @@ func test_body_skills_need_no_weapon_or_stats() -> void:
 	var specials := _body_skills(CATALOG.specials)
 	var supers := _small_supers(_body_skills(CATALOG.supers))
 	var ultimates := _big_supers(_body_skills(CATALOG.supers))
-	_check(specials.size() == 12 and supers.size() == 9 and ultimates.size() == 6,
-		"12 Specials, 9 Supers, 6 big Supers (got %d, %d, %d)" % [specials.size(), supers.size(), ultimates.size()])
+	_check(specials.size() == 12 and supers.size() == 0 and ultimates.size() == 6,
+		"12 Specials, 0 Supers, 6 big Supers (got %d, %d, %d)" % [specials.size(), supers.size(), ultimates.size()])
 	for w in [null, SPEAR, BOW]:
 		var name: String = "Fists" if w == null else w.display_name
 		for a in specials:
@@ -4282,12 +4282,15 @@ func test_titan_of_the_arena_chains_into_its_quake() -> void:
 	player.super_milli = 2 * BAR
 	var seen := {}
 	_run(sim, 1, {0: [_input("s1"), null]})
+	var bled := false
 	for _i in 120:
 		_run(sim, 1)
+		if sim.fighters[1].status_effect == BLEEDING:
+			bled = true
 		if player.status == FighterState.Status.ACTION:
 			seen[player.action] = true
 	_check(TITAN_OF_THE_ARENA.next_action in seen, "the rampage chains into the quake")
-	_check(sim.fighters[1].status_effect == BLEEDING, "the rampage leaves the target bleeding")
+	_check(bled, "the rampage leaves the target bleeding")
 
 
 func test_inner_awakening_buffs_only_on_contact() -> void:

@@ -3371,7 +3371,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "arcane_sp_orbit"
 		},
 		{
 			"archetype": "scholar",
@@ -7604,7 +7604,7 @@
 				"quest",
 				"catalog"
 			],
-			"stage": "none"
+			"stage": "wild_sp_buff"
 		},
 		{
 			"archetype": "monk",

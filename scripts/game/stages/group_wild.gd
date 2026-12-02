@@ -152,6 +152,7 @@ const SKILLS := {
 	&"toll_skill": &"wild_sp_slam",
 	&"barkskin": &"wild_sp_buff",
 	&"primal_avatar": &"wild_sp_buff",
+	&"wolf_form": &"wild_sp_buff",
 	&"enlightenment": &"wild_sp_buff",
 	&"lotus_breath": &"wild_sp_buff",
 }
@@ -301,6 +302,7 @@ const VARIANTS := {
 	&"toll_skill": {"mode": &"toll"},
 	&"barkskin": {"mode": &"bark"},
 	&"primal_avatar": {"mode": &"avatar"},
+	&"wolf_form": {"mode": &"avatar"},
 	&"enlightenment": {"mode": &"eye"},
 	&"lotus_breath": {"mode": &"lotus"},
 }

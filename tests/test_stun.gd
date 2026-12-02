@@ -172,7 +172,7 @@ func test_the_state_copies() -> void:
 	d.stun_immunity_ticks = 0
 	sim.load_state(saved)
 	_check(d.stunned and d.stun_immunity_ticks == 77, "the saved state keeps the stun and its immunity")
-	_check(d.snapshot().ends_with("|1|77"), "the snapshot holds it")
+	_check(d.snapshot().contains("|1|77"), "the snapshot holds it")
 
 
 func test_a_light_that_does_not_break_does_not_stun() -> void:

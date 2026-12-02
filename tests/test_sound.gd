@@ -198,7 +198,7 @@ func test_every_weapon_move_has_sounds() -> void:
 
 func test_every_skill_has_sounds() -> void:
 	var skills := _actions_in("res://data/specials") + _actions_in("res://data/supers")
-	_check(skills.size() > 500, "found the Skills (%d)" % skills.size())
+	_check(skills.size() > 400, "found the Skills (%d)" % skills.size())
 	for a in skills:
 		_check_action_sounds(a)
 

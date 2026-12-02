@@ -15,10 +15,10 @@ Every Super and Special a player can carry, with what draws it today and its sta
 | Group | Supers | staged | Specials | staged |
 |---|---|---|---|---|
 | might | 28 | 28 | 44 | 44 |
-| arcane | 27 | 27 | 45 | 44 |
+| arcane | 27 | 27 | 45 | 45 |
 | hunt | 30 | 30 | 45 | 45 |
 | faith | 31 | 31 | 45 | 45 |
-| wild | 46 | 46 | 80 | 79 |
+| wild | 46 | 46 | 80 | 80 |
 | **all** | **162** | | **259** | |
 
 Follow-ups: 46.
@@ -199,7 +199,7 @@ Follow-ups: 46.
 | Umbral Step (`umbral_step`) | wizard | arcane | 3 |  | strike shape (rush) | arcane_sp_step | Sinks into the floor and rises at your farthest Shade, or far ahead when there is none, untouchable, leaving a pool of shadow that Slows whoever steps in. |
 | Viper Nest (`viper_nest`) | wizard | nature | 3 |  | projectile (orb) | arcane_sp_beast | Two shadow serpents slither out after the nearest enemies, biting and Poisoning for six seconds. |
 | Wolf Companion (`wolf_companion`) | wizard | nature | 3 |  | projectile (orb) | arcane_sp_beast | Calls a spirit wolf that runs down the nearest enemy and bites again and again for a while. |
-| Burning Familiar (`burning_familiar`) | scholar | sacred | 3 |  | projectile (orb) | none | A familiar of holy light steps out of the book and hunts the nearest enemy for seven seconds, burning whatever it strikes. The damage build, where the Familiar Tome is the healing one. |
+| Burning Familiar (`burning_familiar`) | scholar | sacred | 3 |  | projectile (orb) | arcane_sp_orbit | A familiar of holy light steps out of the book and hunts the nearest enemy for seven seconds, burning whatever it strikes. The damage build, where the Familiar Tome is the healing one. |
 | Circle of Warding (`circle_of_warding`) | scholar | holy | 3 |  | projectile (rune) | arcane_sp_seal | Draws a protective circle around you that hits nearby enemies several times; hitting with it grants a few seconds of extra poise. |
 | Creeping Sigil (`creeping_sigil`) | scholar | arcane | 3 |  | projectile (crawl_rune) | arcane_sp_seal | Sends out a slow sigil that crawls along the ground for a long time, hitting up to twice. |
 | Familiar Tome (`familiar_tome`) | scholar | sacred | 3 |  | projectile (orb) | arcane_sp_orbit | The book itself flies off your hand and circles your most hurt ally (you, when nobody else is hurt) for six seconds, snapping at foes and mending them every second. |
@@ -476,7 +476,7 @@ Follow-ups: 46.
 | Entangling Roots (`entangling_roots`) | druid | nature | 3 |  | projectile (roots) | wild_sp_grow | Sends roots crawling forward that root the target in place; hitting grants a short burst of extra poise. |
 | Feral Pounce (`feral_pounce`) | druid | slash | 3 |  | strike shape (rush) | wild_sp_rush | Leaps forward like a beast, stopping on contact; landing it gives you extra poise for about 14 seconds. |
 | Thorn Lash (`thorn_lash`) | druid | nature | 3 |  | projectile (vine) | wild_sp_grow | Lashes out with a fast, short-range thorny vine that pulls the target toward you. |
-| Wolf Form (`wolf_form`) | druid | nature | 3 |  | cast only | none | Takes the shape of the wolf for ten seconds: faster steps, faster Skills and a bite of extra damage on every hit. The damage shape, where the bear is the tank. |
+| Wolf Form (`wolf_form`) | druid | nature | 3 |  | cast only | wild_sp_buff | Takes the shape of the wolf for ten seconds: faster steps, faster Skills and a bite of extra damage on every hit. The damage shape, where the bear is the tank. |
 | Ascending Dragon (`ascending_dragon`) | monk | lightning | 3 |  | strike shape (arc) | wild_sp_strike | A devastating rising uppercut, briefly invulnerable at the start, that punishes and reverses pressure. |
 | Dragon Punch (`dragon_punch`) | monk | lightning | 3 |  | strike shape (arc) | wild_sp_strike | A rising uppercut that is briefly invulnerable at the start, ideal for reversing pressure; knocks the target back hard. |
 | Harvest Moon (`harvest_moon`) | monk | slash | 3 |  | area (sweep) | wild_sp_orbit | A full circle of the scythe along the floor that drags foes in, Staggers them and puts the Mark of Life on them: every hit on the mark mends whoever lands it. |

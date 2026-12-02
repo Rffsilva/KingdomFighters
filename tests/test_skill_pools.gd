@@ -201,11 +201,14 @@ func test_every_archetype_has_early_specials() -> void:
 		_check(early.size() >= 3, "%s: %d early Specials" % [archetype, early.size()])
 
 
+## The 12 + 5 pool (step 6a, 2026-12-02) keeps no capstone per kind, but each
+## archetype still keeps one Skill that asks for a capstone's stats.
 func test_every_archetype_has_capstones() -> void:
 	for archetype in _pools:
+		var top: Array[ActionData] = []
 		for kind in KINDS:
-			var top := _skills(archetype, kind).filter(func(a): return _total(a) >= CAPSTONE_TOTAL)
-			_check(top.size() >= 1, "%s: a capstone %s (requirements %d or more)" % [archetype, kind, CAPSTONE_TOTAL])
+			top.append_array(_skills(archetype, kind).filter(func(a): return _total(a) >= CAPSTONE_TOTAL))
+		_check(top.size() >= 1, "%s: a capstone Skill (requirements %d or more)" % [archetype, CAPSTONE_TOTAL])
 
 
 func test_pool_skills_are_in_the_catalog() -> void:

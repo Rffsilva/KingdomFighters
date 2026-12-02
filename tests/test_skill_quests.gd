@@ -112,8 +112,9 @@ func _test_achievable() -> void:
 		if str(t.id).begins_with("heal_"):
 			for i in mini(2, t.steps.size()):
 				_check(SkillQuests.needs_of(str(t.steps[i].get("counter", ""))) != "heal", "%s: step %d asks for no heal before the ladder gives one" % [t.id, i])
-			_check(t.steps.any(func(st): return str(st.get("counter", "")) == "healed"), "%s: a Healing ladder asks for heals once it gave one" % t.id)
-	_check(ladders >= 40, "every ladder was checked (%d)" % ladders)
+			# A short ladder (3 steps, step 6a's smaller pools) may end before the heal step.
+			_check(t.steps.size() < 4 or t.steps.any(func(st): return str(st.get("counter", "")) == "healed"), "%s: a Healing ladder asks for heals once it gave one" % t.id)
+	_check(ladders >= 30, "every ladder was checked (%d)" % ladders)
 	# The checker itself: a step asking for heals with no heal before it fails.
 	var bad := {"id": "bad", "family": "Class", "steps": [{"skill": "res://data/specials/skull_cracker.tres", "counter": "healed", "count": 5}]}
 	_check(SkillQuests.needs_of(str(bad.steps[0].counter)) == "heal" and not SkillQuests.features_of(SkillQuests.skill_of(bad.steps[0])).has("heal"),
