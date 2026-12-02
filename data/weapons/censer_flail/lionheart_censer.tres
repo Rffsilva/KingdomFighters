@@ -16,13 +16,13 @@ spirit = 417
 [resource]
 script = ExtResource("1_script")
 id = &"lionheart_censer"
-damage = 28
+damage = 21
 requirement = 30
 tier = 3
+family = &"censer_flail"
 shield = true
 shield_look = &"holy_shield"
 defense = ExtResource("shield_guard")
-family = &"censer_flail"
 school = 0
 display_name = "Lionheart Censer"
 projectile_offset = 35

@@ -15,12 +15,12 @@ spirit = 392
 [resource]
 script = ExtResource("1_script")
 id = &"lectern_tome"
-damage = 21
+damage = 13
 requirement = 45
 tier = 4
 family = &"codex_of_ages"
 school = 2
-spell_power = 8
+spell_power = 4
 two_handed = true
 display_name = "Lectern Tome"
 projectile_offset = 20

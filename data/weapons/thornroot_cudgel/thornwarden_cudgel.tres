@@ -16,13 +16,13 @@ intelligence = 417
 [resource]
 script = ExtResource("1_script")
 id = &"thornwarden_cudgel"
-damage = 30
+damage = 19
 requirement = 30
 tier = 3
+family = &"thornroot_cudgel"
 shield = true
 shield_look = &"bark_shield"
 defense = ExtResource("shield_guard")
-family = &"thornroot_cudgel"
 school = 0
 display_name = "Thornwarden Cudgel"
 projectile_offset = 50

@@ -15,7 +15,7 @@ intelligence = 303
 [resource]
 script = ExtResource("1_script")
 id = &"elderthorn_spear"
-damage = 22
+damage = 14
 requirement = 15
 tier = 2
 school = 0

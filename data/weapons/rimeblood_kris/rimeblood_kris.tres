@@ -15,7 +15,7 @@ dexterity = 364
 [resource]
 script = ExtResource("1_script")
 id = &"rimeblood_kris"
-damage = 26
+damage = 17
 requirement = 15
 tier = 2
 school = 1

@@ -16,13 +16,13 @@ spirit = 301
 [resource]
 script = ExtResource("1_script")
 id = &"squire_flail"
-damage = 15
+damage = 10
 requirement = 3
 tier = 1
+family = &"censer_flail"
 shield = true
 shield_look = &"holy_shield"
 defense = ExtResource("shield_guard")
-family = &"censer_flail"
 school = 0
 display_name = "Squire's Flail"
 projectile_offset = 35

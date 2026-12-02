@@ -14,7 +14,7 @@ spirit = 419
 [resource]
 script = ExtResource("1_script")
 id = &"last_rite_sceptre"
-damage = 21
+damage = 20
 requirement = 30
 tier = 2
 school = 3

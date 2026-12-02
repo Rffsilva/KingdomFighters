@@ -15,11 +15,11 @@ spirit = 303
 [resource]
 script = ExtResource("1_script")
 id = &"codex_of_ages"
-damage = 16
+damage = 10
 requirement = 15
 tier = 2
 school = 2
-spell_power = 3
+spell_power = 2
 two_handed = true
 display_name = "Codex of Ages"
 projectile_offset = 20

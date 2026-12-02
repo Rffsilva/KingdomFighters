@@ -15,7 +15,7 @@ dexterity = 301
 [resource]
 script = ExtResource("1_script")
 id = &"rusty_dagger"
-damage = 23
+damage = 15
 requirement = 3
 tier = 1
 family = &"rimeblood_kris"
