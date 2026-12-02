@@ -1,5 +1,7 @@
 # Combat for online play (the lag-tolerant shift)
 
+> **Approved by Ricardo 2026-12-02 (go with the recommended answers), step 2 built (no flinch, view-only hitstop, poise bar by rank, the Skill queue). Steps 3 to 5 and Half B are not built.** Numbers of step 2 are in `data/sim_config.tres` (`rank_stun_frames`, `player_stun_frames`, `rank_poise_max`, `skill_queue_frames`, `sim_hitstop`); test `tests/test_no_flinch.gd`. Built choices: a hit on an already stunned fighter still pushes (so finishers keep their knockback); the stun's immunity starts when the stun ends; hyperarmor also blocks the stun.
+>
 > **Asked 2026-12-02** (Ricardo, thread "Reimagine combat to tolerate online lag"): hitstun on every move "doesn't fit" many players on screen, because lag is an issue there; move to "more like wow combat where stuns are more intentional. Cast times is how we create things to be risky", working "even on slower internets". **The direction is his; every rule and number below is Proposed and nothing is built.** The discussion: https://claude.ai/artifact/KqvAwk3ipsu47W3qqwjjtr. It builds on [roles-and-stats.md](roles-and-stats.md) and, once approved, wins over [combat.md](combat.md) where they differ. The pitch it serves is in [overview.md](overview.md#the-pitch-decided-2026-12-02).
 
 ## In short
@@ -61,9 +63,9 @@ Each step is its own PR, hand-checked before the next.
 - **Half A, the rules** (playable solo, on today's netcode): 1 docs; 2 no flinch on players, view-only hitstop, poise bar by rank, longer stuns, the Skill queue; 3 cast shapes, cast bars, Interrupt; 4 enemy telegraphs, enemy cast bars, AI; 5 tutorial, Glossary, sounds, looks, balance by sim.
 - **Half B, the netcode**: 6 a probe (one dungeon room, owner decides, a fake link of 300 ms and 10% loss, 4 then 8 players) as the go or no-go; 7 dungeons and the Deep, late joining, host leaving; 8 Survivors, Open World, sieges, realm attacks, a higher party cap.
 
-## Open questions (recommended answer in italics)
-1. How far: rules only, or rules and netcode? *Both, rules first, the probe as the checkpoint.*
-2. Do monsters still stagger? *Grunts keep it through a tiny poise bar.*
-3. Casting and moving? *Half speed; standing still only for Channels and a few big casts.*
-4. Small damage that cannot be avoided, as in WoW? *Yes for quick Grunt swings; anything painted on the ground stays avoidable.*
+## Open questions (decided 2026-12-02 by Ricardo's go: the recommended answers)
+1. How far: rules only, or rules and netcode? *Both, rules first, the probe as the checkpoint.* **Decided.**
+2. Do monsters still stagger? *Grunts keep it through a tiny poise bar.* **Decided.**
+3. Casting and moving? *Half speed; standing still only for Channels and a few big casts.* **Decided.**
+4. Small damage that cannot be avoided, as in WoW? *Yes for quick Grunt swings; anything painted on the ground stays avoidable.* **Decided.**
 5. Party sizes? *5 in a dungeon, 8 in the Open World, 10 tested for later.*
