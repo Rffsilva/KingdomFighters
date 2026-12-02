@@ -16,12 +16,11 @@ const OUT := "res://data/super_modifiers.json"
 const NAMES := "res://data/super_modifier_names.json"
 const COUNT := 6
 ## Supers whose modifiers stay as the file has them: their sources changed after the list was
-## written (the Skill look pass moved Shadow Dance's, Harvest of Souls' and Eye of the Storm's
+## written (the Skill look pass moved Shadow Dance's and Eye of the Storm's
 ## element, and Grasping Dead became a shot), and the new kinds change gameplay, so they wait for
 ## a decision (docs/todo.md). A rerun keeps the stored list (2026-11-13, generator drift).
 const KEEP_STORED := [
 	"res://data/supers/shadow_dance.tres",
-	"res://data/supers/harvest_of_souls.tres",
 	"res://data/supers/eye_of_the_storm.tres",
 	"res://data/supers/trophies/grave_circle_skill.tres",
 ]

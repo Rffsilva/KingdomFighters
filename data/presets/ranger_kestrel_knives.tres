@@ -3,30 +3,30 @@
 [ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
 [ext_resource type="Resource" path="res://data/weapons/kestrel_knives/stormfeather_knives.tres" id="r3"]
-[ext_resource type="Resource" path="res://data/armor/stormfeather/stormfeather_helm.tres" id="r5"]
-[ext_resource type="Resource" path="res://data/armor/stormfeather/stormfeather_gloves.tres" id="r6"]
-[ext_resource type="Resource" path="res://data/armor/stormfeather/stormfeather_chest.tres" id="r7"]
-[ext_resource type="Resource" path="res://data/armor/stormfeather/stormfeather_pants.tres" id="r8"]
-[ext_resource type="Resource" path="res://data/specials/snap_shot.tres" id="r9"]
-[ext_resource type="Resource" path="res://data/specials/skirmish_throw.tres" id="r10"]
-[ext_resource type="Resource" path="res://data/supers/thousand_knives.tres" id="r11"]
-[ext_resource type="Resource" path="res://data/supers/hunts_end.tres" id="r12"]
-[ext_resource type="Resource" path="res://data/specials/retreating_shot.tres" id="r13"]
-[ext_resource type="Resource" path="res://data/specials/pinning_shot.tres" id="r14"]
-[ext_resource type="Resource" path="res://data/specials/counter_shot.tres" id="r15"]
-[ext_resource type="Resource" path="res://data/specials/disengage.tres" id="r16"]
-[ext_resource type="Resource" path="res://data/specials/vaulting_shot.tres" id="r17"]
-[ext_resource type="Resource" path="res://data/specials/arrow_rain.tres" id="r18"]
-[ext_resource type="Resource" path="res://data/specials/heartseeker.tres" id="r19"]
-[ext_resource type="Resource" path="res://data/specials/eagle_eye.tres" id="r20"]
-[ext_resource type="Resource" path="res://data/supers/twin_fangs.tres" id="r21"]
-[ext_resource type="Resource" path="res://data/supers/strafing_run.tres" id="r22"]
-[ext_resource type="Resource" path="res://data/supers/bolt_storm.tres" id="r23"]
-[ext_resource type="Resource" path="res://data/supers/arrow_storm.tres" id="r24"]
-[ext_resource type="Resource" path="res://data/supers/gale_arrow.tres" id="r25"]
-[ext_resource type="Resource" path="res://data/supers/arrow_eclipse.tres" id="r26"]
-[ext_resource type="Resource" path="res://data/supers/deadeye.tres" id="r27"]
-[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="r28"]
+[ext_resource type="Resource" path="res://data/armor/stormfeather/stormfeather_helm.tres" id="r4"]
+[ext_resource type="Resource" path="res://data/armor/stormfeather/stormfeather_gloves.tres" id="r5"]
+[ext_resource type="Resource" path="res://data/armor/stormfeather/stormfeather_chest.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/armor/stormfeather/stormfeather_pants.tres" id="r7"]
+[ext_resource type="Resource" path="res://data/specials/snap_shot.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/specials/skirmish_throw.tres" id="r9"]
+[ext_resource type="Resource" path="res://data/supers/hunts_end.tres" id="r10"]
+[ext_resource type="Resource" path="res://data/specials/retreating_shot.tres" id="r11"]
+[ext_resource type="Resource" path="res://data/specials/pinning_shot.tres" id="r12"]
+[ext_resource type="Resource" path="res://data/specials/counter_shot.tres" id="r13"]
+[ext_resource type="Resource" path="res://data/specials/disengage.tres" id="r14"]
+[ext_resource type="Resource" path="res://data/specials/vaulting_shot.tres" id="r15"]
+[ext_resource type="Resource" path="res://data/specials/arrow_rain.tres" id="r16"]
+[ext_resource type="Resource" path="res://data/specials/heartseeker.tres" id="r17"]
+[ext_resource type="Resource" path="res://data/specials/eagle_eye.tres" id="r18"]
+[ext_resource type="Resource" path="res://data/supers/twin_fangs.tres" id="r19"]
+[ext_resource type="Resource" path="res://data/supers/strafing_run.tres" id="r20"]
+[ext_resource type="Resource" path="res://data/supers/bolt_storm.tres" id="r21"]
+[ext_resource type="Resource" path="res://data/supers/thousand_knives.tres" id="r22"]
+[ext_resource type="Resource" path="res://data/supers/arrow_storm.tres" id="r23"]
+[ext_resource type="Resource" path="res://data/supers/gale_arrow.tres" id="r24"]
+[ext_resource type="Resource" path="res://data/supers/arrow_eclipse.tres" id="r25"]
+[ext_resource type="Resource" path="res://data/supers/deadeye.tres" id="r26"]
+[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="r27"]
 
 [resource]
 script = ExtResource("1_script")
@@ -40,12 +40,12 @@ dexterity = 180
 weapon = ExtResource("r3")
 ender_pick = 2
 unique_pick = 0
-helm = ExtResource("r5")
-gloves = ExtResource("r6")
-chest = ExtResource("r7")
-pants = ExtResource("r8")
-specials = Array[ExtResource("2_action")]([ExtResource("r9"), ExtResource("r10")])
-supers = Array[ExtResource("2_action")]([ExtResource("r12")])
-learned_specials = Array[ExtResource("2_action")]([ExtResource("r9"), ExtResource("r10"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18"), ExtResource("r19"), ExtResource("r20")])
-learned_supers = Array[ExtResource("2_action")]([ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("r11"), ExtResource("r24"), ExtResource("r25"), ExtResource("r26"), ExtResource("r27"), ExtResource("r12")])
-dodge = ExtResource("r28")
+helm = ExtResource("r4")
+gloves = ExtResource("r5")
+chest = ExtResource("r6")
+pants = ExtResource("r7")
+specials = Array[ExtResource("2_action")]([ExtResource("r8"), ExtResource("r9")])
+supers = Array[ExtResource("2_action")]([ExtResource("r10")])
+learned_specials = Array[ExtResource("2_action")]([ExtResource("r8"), ExtResource("r9"), ExtResource("r11"), ExtResource("r12"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18")])
+learned_supers = Array[ExtResource("2_action")]([ExtResource("r19"), ExtResource("r20"), ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("r24"), ExtResource("r25"), ExtResource("r26"), ExtResource("r10")])
+dodge = ExtResource("r27")

@@ -294,9 +294,9 @@ func _init() -> void:
 		test_presets_learned_skills_work,
 		test_body_skills_need_no_weapon_or_stats,
 		test_body_skills_stagger,
-		test_battle_cry_and_iron_body_buff_the_user,
+		test_battle_cry_and_unbreakable_buff_the_user,
 		test_somersault_kick_is_invulnerable_as_it_starts,
-		test_giant_swing_grabs_then_swings,
+		test_titan_of_the_arena_chains_into_its_quake,
 		test_inner_awakening_buffs_only_on_contact,
 		test_barrier_timing_is_8_seconds_then_5_seconds,
 	]
@@ -4181,8 +4181,9 @@ const HEADBUTT: ActionData = preload("res://data/specials/headbutt.tres")
 const BATTLE_CRY: ActionData = preload("res://data/specials/battle_cry.tres")
 const SECOND_WIND: ActionData = preload("res://data/specials/second_wind.tres")
 const SOMERSAULT_KICK: ActionData = preload("res://data/specials/somersault_kick.tres")
-const IRON_BODY: ActionData = preload("res://data/supers/iron_body.tres")
-const GIANT_SWING: ActionData = preload("res://data/supers/giant_swing.tres")
+const UNBREAKABLE: ActionData = preload("res://data/supers/unbreakable.tres")
+const TITAN_OF_THE_ARENA: ActionData = preload("res://data/supers/titan_of_the_arena.tres")
+const BLEEDING: BuffData = preload("res://data/statuses/bleeding.tres")
 const INNER_AWAKENING: ActionData = preload("res://data/supers/inner_awakening.tres")
 
 
@@ -4247,15 +4248,15 @@ func test_body_skills_stagger() -> void:
 		"Staggered slows walking and actions")
 
 
-func test_battle_cry_and_iron_body_buff_the_user() -> void:
+func test_battle_cry_and_unbreakable_buff_the_user() -> void:
 	var sim := _class_sim(null, null, 300, [BATTLE_CRY])
 	_run(sim, BATTLE_CRY.total_frames(), {0: [_input("x"), null]})
 	_check(sim.fighters[0].buff == BATTLE_CRY.self_buff, "Battle Cry buffs the user")
 	sim = _class_sim(SPEAR, null, 300)
-	sim.fighters[0].stats.supers = [IRON_BODY]
+	sim.fighters[0].stats.supers = [UNBREAKABLE]
 	sim.fighters[0].super_milli = BAR
-	_run(sim, IRON_BODY.total_frames(), {0: [_input("s1"), null]})
-	_check(sim.fighters[0].buff == IRON_BODY.self_buff, "Iron Body buffs the user")
+	_run(sim, UNBREAKABLE.total_frames(), {0: [_input("s1"), null]})
+	_check(sim.fighters[0].buff == UNBREAKABLE.self_buff, "Unbreakable buffs the user")
 
 
 func test_somersault_kick_is_invulnerable_as_it_starts() -> void:
@@ -4274,19 +4275,19 @@ func test_somersault_kick_is_invulnerable_as_it_starts() -> void:
 		"invulnerable from frame 0 to %d (got %d to %d)" % [SOMERSAULT_KICK.invulnerable_frames - 1, first, last])
 
 
-func test_giant_swing_grabs_then_swings() -> void:
+func test_titan_of_the_arena_chains_into_its_quake() -> void:
 	var sim := _class_sim(null, null, 30)
 	var player := sim.fighters[0]
-	player.stats.supers = [GIANT_SWING]
-	player.super_milli = BAR
+	player.stats.supers = [TITAN_OF_THE_ARENA]
+	player.super_milli = 2 * BAR
 	var seen := {}
 	_run(sim, 1, {0: [_input("s1"), null]})
 	for _i in 120:
 		_run(sim, 1)
 		if player.status == FighterState.Status.ACTION:
 			seen[player.action] = true
-	_check(GIANT_SWING.next_action in seen, "the grab chains into the swing")
-	_check(sim.fighters[1].status_effect == STAGGERED, "the swing leaves the target staggered")
+	_check(TITAN_OF_THE_ARENA.next_action in seen, "the rampage chains into the quake")
+	_check(sim.fighters[1].status_effect == BLEEDING, "the rampage leaves the target bleeding")
 
 
 func test_inner_awakening_buffs_only_on_contact() -> void:

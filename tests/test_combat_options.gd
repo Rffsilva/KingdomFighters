@@ -131,7 +131,7 @@ func _run() -> void:
 	_check(not _started(no_sup, 20, AutoFlags.COMBO).has(u.id), "Supers manual: it does not fire")
 
 	# A heal goes off when it would heal, with nobody near; not at full Health.
-	var prayer: ActionData = load("res://data/specials/iron_saint.tres")
+	var prayer: ActionData = load("res://data/specials/mending_light.tres")
 	var healer := _duel(900, false)
 	healer.fighters[0].stats.specials = [prayer]
 	healer.fighters[0].health_milli = healer.fighters[0].max_health() * 300

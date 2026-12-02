@@ -3,30 +3,30 @@
 [ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
 [ext_resource type="Resource" path="res://data/weapons/bloodsand_axe/imperator_axe.tres" id="r3"]
-[ext_resource type="Resource" path="res://data/armor/imperator/imperator_helm.tres" id="r5"]
-[ext_resource type="Resource" path="res://data/armor/imperator/imperator_gloves.tres" id="r6"]
-[ext_resource type="Resource" path="res://data/armor/imperator/imperator_chest.tres" id="r7"]
-[ext_resource type="Resource" path="res://data/armor/imperator/imperator_pants.tres" id="r8"]
-[ext_resource type="Resource" path="res://data/specials/reaping_hook.tres" id="r9"]
-[ext_resource type="Resource" path="res://data/specials/bloodsand_maelstrom.tres" id="r10"]
-[ext_resource type="Resource" path="res://data/supers/whirlwind.tres" id="r11"]
-[ext_resource type="Resource" path="res://data/supers/titan_of_the_arena.tres" id="r12"]
-[ext_resource type="Resource" path="res://data/specials/pinning_shot.tres" id="r13"]
-[ext_resource type="Resource" path="res://data/specials/lunge.tres" id="r14"]
-[ext_resource type="Resource" path="res://data/specials/javelin_pin.tres" id="r15"]
-[ext_resource type="Resource" path="res://data/specials/arena_champion.tres" id="r16"]
-[ext_resource type="Resource" path="res://data/specials/thumbs_down.tres" id="r17"]
-[ext_resource type="Resource" path="res://data/specials/gut_cleave.tres" id="r18"]
-[ext_resource type="Resource" path="res://data/specials/crimson_gash.tres" id="r19"]
-[ext_resource type="Resource" path="res://data/specials/caltrop_ring.tres" id="r20"]
-[ext_resource type="Resource" path="res://data/supers/rain_of_spears.tres" id="r21"]
-[ext_resource type="Resource" path="res://data/supers/arena_quake.tres" id="r22"]
-[ext_resource type="Resource" path="res://data/supers/spinning_titan.tres" id="r23"]
-[ext_resource type="Resource" path="res://data/supers/hundred_cuts.tres" id="r24"]
-[ext_resource type="Resource" path="res://data/supers/net_and_trident.tres" id="r25"]
-[ext_resource type="Resource" path="res://data/supers/execution.tres" id="r26"]
-[ext_resource type="Resource" path="res://data/supers/pollice_verso.tres" id="r27"]
-[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="r28"]
+[ext_resource type="Resource" path="res://data/armor/imperator/imperator_helm.tres" id="r4"]
+[ext_resource type="Resource" path="res://data/armor/imperator/imperator_gloves.tres" id="r5"]
+[ext_resource type="Resource" path="res://data/armor/imperator/imperator_chest.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/armor/imperator/imperator_pants.tres" id="r7"]
+[ext_resource type="Resource" path="res://data/specials/reaping_hook.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/specials/lunge.tres" id="r9"]
+[ext_resource type="Resource" path="res://data/specials/arena_champion.tres" id="r10"]
+[ext_resource type="Resource" path="res://data/supers/titan_of_the_arena.tres" id="r11"]
+[ext_resource type="Resource" path="res://data/specials/pinning_shot.tres" id="r12"]
+[ext_resource type="Resource" path="res://data/specials/javelin_pin.tres" id="r13"]
+[ext_resource type="Resource" path="res://data/specials/gut_cleave.tres" id="r14"]
+[ext_resource type="Resource" path="res://data/specials/emperors_decree.tres" id="r15"]
+[ext_resource type="Resource" path="res://data/specials/arena_rush.tres" id="r16"]
+[ext_resource type="Resource" path="res://data/specials/crimson_gash.tres" id="r17"]
+[ext_resource type="Resource" path="res://data/specials/caltrop_ring.tres" id="r18"]
+[ext_resource type="Resource" path="res://data/supers/whirlwind.tres" id="r19"]
+[ext_resource type="Resource" path="res://data/supers/rain_of_spears.tres" id="r20"]
+[ext_resource type="Resource" path="res://data/supers/arena_quake.tres" id="r21"]
+[ext_resource type="Resource" path="res://data/supers/spinning_titan.tres" id="r22"]
+[ext_resource type="Resource" path="res://data/supers/berserker_rush.tres" id="r23"]
+[ext_resource type="Resource" path="res://data/supers/axe_storm.tres" id="r24"]
+[ext_resource type="Resource" path="res://data/supers/execution.tres" id="r25"]
+[ext_resource type="Resource" path="res://data/supers/pollice_verso.tres" id="r26"]
+[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="r27"]
 
 [resource]
 script = ExtResource("1_script")
@@ -41,12 +41,12 @@ dexterity = 81
 weapon = ExtResource("r3")
 ender_pick = 1
 unique_pick = 1
-helm = ExtResource("r5")
-gloves = ExtResource("r6")
-chest = ExtResource("r7")
-pants = ExtResource("r8")
-specials = Array[ExtResource("2_action")]([ExtResource("r9"), ExtResource("r10")])
-supers = Array[ExtResource("2_action")]([ExtResource("r12")])
-learned_specials = Array[ExtResource("2_action")]([ExtResource("r9"), ExtResource("r10"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18"), ExtResource("r19"), ExtResource("r20")])
-learned_supers = Array[ExtResource("2_action")]([ExtResource("r11"), ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("r24"), ExtResource("r25"), ExtResource("r12"), ExtResource("r26"), ExtResource("r27")])
-dodge = ExtResource("r28")
+helm = ExtResource("r4")
+gloves = ExtResource("r5")
+chest = ExtResource("r6")
+pants = ExtResource("r7")
+specials = Array[ExtResource("2_action")]([ExtResource("r8"), ExtResource("r9"), ExtResource("r10")])
+supers = Array[ExtResource("2_action")]([ExtResource("r11")])
+learned_specials = Array[ExtResource("2_action")]([ExtResource("r8"), ExtResource("r12"), ExtResource("r9"), ExtResource("r13"), ExtResource("r10"), ExtResource("r14"), ExtResource("r15"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18")])
+learned_supers = Array[ExtResource("2_action")]([ExtResource("r19"), ExtResource("r20"), ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("r24"), ExtResource("r11"), ExtResource("r25"), ExtResource("r26")])
+dodge = ExtResource("r27")

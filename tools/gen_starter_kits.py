@@ -3,10 +3,9 @@
 (docs/design/skill-upgrades.md): the Skills a new character picks its first kit from (2 of 4
 Specials, 1 of 3 Supers; the Ultimates were retired 2026-11-03, docs/design/skill-rework.md).
 The Specials are the archetype's own Skills with the lowest stat requirements; the Supers are
-1-bar Neutral body Skills (no
-requirements, 2026-11-01: the archetypes' own need 24 to 108 points, far past level 1's 6),
-a different three for each archetype in turn. Starter Skills ignore their requirements
-(CharacterSheet.starter).
+the archetype's own 1-bar Supers with the lowest requirements (trinity step 6a, 2026-12-02:
+the early class Super is the level 1 Super; the generic Neutral shelf Supers left the pools).
+Starter Skills ignore their requirements (CharacterSheet.starter).
 
     python3 tools/gen_starter_kits.py
 """
@@ -18,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHELF = {"special": 4, "super": 3}
 FIELD = {"special": "starter_specials", "super": "starter_supers"}
 # The catalog arrays the Neutral body Supers are read from.
-NEUTRAL = {"super": "supers"}
+NEUTRAL = {}
 
 
 def req_total(path):
@@ -57,7 +56,10 @@ def main():
                 pool = neutral[cat]
                 ranked = [(None, pool[(n * count + k) % len(pool)]) for k in range(count)]
             else:
-                ranked = sorted(enumerate(cats[cat]), key=lambda p: (req_total(p[1]), p[0]))[:count]
+                paths = cats[cat] + (cats.get("ultimate", []) if cat == "super" else [])
+                if cat == "super":
+                    paths = [p for p in paths if bars(p) <= 1]
+                ranked = sorted(enumerate(paths), key=lambda p: (req_total(p[1]), p[0]))[:count]
             refs = []
             for i, (_, skill) in enumerate(ranked):
                 rid = "sk_%s_%d" % (cat, i)
