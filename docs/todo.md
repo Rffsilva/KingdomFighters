@@ -28,6 +28,7 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
 ### Alone, in a browser, on a pad or a phone
 - [ ] **Ricardo's hand checks for Half A**: a Crypt floor alone, a Versus duel, a cast and an Interrupt, a Champion's painted heavy. (added 2026-12-02, step 5)
   **Status:** ask · **Size:** S · **Waiting for:** Ricardo
+- [ ] **First load and packs in a real browser** (added 2026-12-02, thread "Optimize the game for browser play", [tech.md](tech.md#content-packs)): after the next release open the game in a fresh browser on the Mac and the phone: how long to the menu, the loading bar once on the first Crypt and Scrapmoor entry and never again, music starts in both, the game opens with no connection, "Install" works on the phone. Only headless Chromium played it; Safari and Firefox never did. After a second release: the old tab updates cleanly.
 - [ ] **The castle as one place: walk it** (added 2026-11-14, thread "Castle courtyard"; design: [design/castle.md](design/castle.md)): walk from the gate to the throne at level 10 and at level 30 (and see the shut doors below level 10); open each station in the great hall on pad, touch and mouse; start a two player duel from the Pit Marshal at the tiltyard; judge the look of the whole castle on your machine (dark? the Smithy and Tavern near the wall; the Warden and the Herald stand in front of their own gate and door; the Online sign is partly covered). Shots: `tools/courtyard_shots.gd level=30`. **Status:** ask · **Size:** S · **Waiting for:** Ricardo's hand-check
 - [ ] **Look at the rebuilt armor and weapons** (added 2026-11-14, gear look pass, sheet in project files `gear-look-pass/armor_before_after.png`): in the Armory or the Training Room put on the Assassin's, Wizard's, Ranger's, Cleric's, Gladiator's and Druid's tiers 1 to 4 and say which outlines still read generic. Known weak spots: the Wizard's tier 1 cap and the Cleric's tier 1 coif are still plain blocks from the front; the Barbarian's tier 3 claws and tier 4 runes show less in play than on the icon (the head is seen end-on).
 - [ ] **Use the menus with the mouse alone** (added 2026-11-14, mouse menus thread, [controls.md](design/controls.md#menu-navigation-built-2026-10-25)): hover and click through the Armory (the pointer over a slot rings it, a click shows its choices), the realm map (the cursor follows the pointer) and one long list (hovering must not scroll it). The audit hovered every control; a real mouse in the web build was not tried.
@@ -176,6 +177,18 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
   **Status:** on request · **Size:** S · **Waiting for:** Ricardo asking, after a measurement shows the lag is the machine (answered 2026-11-12: stay shared for now)
 
 - [ ] **Release: push the `local-tests/<sha>` tag from the Mac** (added 2026-10-31, release thread): cloud sessions get a 403 pushing tag refs (branches work), so the 2026-10-31 release had GitHub rerun the tests. Have the Remote Control run push the tag right after its green run, before `live` moves (`deploy-new-development` step 2). Status: ready · Size: S
+
+## Browser build (browser first since 2026-12-02, [tech.md](tech.md#content-packs), skill [web-build](../.claude/skills/web-build/SKILL.md))
+- [ ] **Lossy squeeze** (added 2026-12-02): pictures at quality 0.95 (about 10 MiB off the core, 36 off the packs), sound effects as Ogg (about 10 MiB off the core, timing untested), music at a lower bitrate (9 to 21 MiB off the packs).
+  **Status:** ask · **Size:** M · **Waiting for:** Ricardo's pick on the card of 2026-12-02 (sheet: project files `browser-first/lossy_sheet.png`).
+- [ ] **Move the packs to a host with free traffic** (added 2026-12-02): GitHub Pages allows about 100 GB a month and a 1 GB site; `?kf_packs=` and the base URL in `ContentPacks` make the move one setting.
+  **Status:** ask · **Size:** S · **Waiting for:** real traffic, and an account from Ricardo (for example Cloudflare R2).
+- [ ] **Compressed transfer of the core** (added 2026-12-02): the core pck shrinks 19% under gzip and Pages does not compress it; the service worker could fetch a compressed copy.
+  **Status:** on request · **Size:** M · **Waiting for:** nothing.
+- [ ] **Idle prefetch size** (added 2026-12-02): the menu pulls about 17 MB in its first quiet 15 seconds; on a phone plan that may be too eager.
+  **Status:** ask · **Size:** S · **Waiting for:** Ricardo's view after playing on a phone.
+- [ ] **Frame times and memory on real hardware** (added 2026-12-02): `tools/web_measure.mjs` ran only in headless Chromium (software drawing; the tab's memory at the menu barely moved, 1249 to 1168 MB).
+  **Status:** blocked · **Size:** S · **Waiting for:** a run on Ricardo's Mac or phone.
 
 ## Performance (pass of 2026-11-13, [tech.md](tech.md#performance), skill [performance-pass](../.claude/skills/performance-pass/SKILL.md))
 - [ ] **Measure the load on Ricardo's Mac and in the web build**: the pass was measured in the cloud container only (no GPU, a slower CPU). Run `tools/play/perf/*.txt` on the Mac (the desktop game, with and without `raw`) and note CPU and fps; in the browser read the F3 readout in a dungeon and the courtyard. (added 2026-11-13, performance thread)
