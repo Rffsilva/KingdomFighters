@@ -1,7 +1,6 @@
 # Decisions, Open Questions and Later
 
 ## Open Questions
-- **Which built ladders does the horizontal pitch change?** (2026-12-02, [overview.md](design/overview.md#the-pitch-decided-2026-12-02)) "Some depth but not infinite progression" sits against the Deep's rising Depths, the weekly Depth board and gear +1 to +12. Not asked yet; nothing changes until Ricardo says.
 - **What is the long-term hook after level 30?** (2026-11-11, gameplay review) [overview.md](design/overview.md)'s pillars (drafted builds, a mentoring family, loss on death) are no longer in the game.
 - **Soft class system**: each file in [design/soft-classes/](design/soft-classes/README.md) ends with its open questions, including a list of questions for every weapon in [weapons.md](design/soft-classes/weapons.md).
 - **Weapon types**: should arrows and magic bolts start a gatling on hit (today only melee contact does)? Should a weapon have a stat requirement to wield? (The other stat effects are in the sim since 2026-10-14.)

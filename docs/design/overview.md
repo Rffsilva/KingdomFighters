@@ -7,8 +7,8 @@ Ricardo, 2026-12-02: "Lets move away from the pitch. I think the new pitch for t
 
 - **The Kingdom is the game**; fighting is one of its subgames, beside building, the realm, Battles and the rest.
 - **Any number of friends**: everything can be done alone, and friends of any number can always do something together.
-- **Wide, not tall**: each subgame has some depth and an end; progression is horizontal (more ways to contribute and things to share), not an endless ladder.
-- The Concept and Pillars below still describe the game as built (Souls-like, frame-precise); they are rewritten as [online-combat.md](online-combat.md) is built. Which built ladders (the Deep's rising Depths, gear +12) this changes is an open question in [decisions.md](../decisions.md).
+- **Wide and simple**: each subgame has some depth but bounded **complexity**, so a new player is on board fast. Ricardo, 2026-12-02: "Not infinite progression was incorrect. Was referring to complexity. One of the things that I realized playing wow forever just how much simpler is to on-board new players than retail and how fun wise and gameplay wise it's almost the same". Progression itself is not capped by this; it is horizontal (more ways to contribute and things to share).
+- The Concept and Pillars below still describe the game as built (Souls-like, frame-precise); they are rewritten as [online-combat.md](online-combat.md) is built.
 
 ## Concept
 Kingdom Fighters is an **action RPG** with a **roguelike** layer. The player names a **family of fighters**, like the Belmonts in Castlevania: up to 5 characters on one account, sharing one Armory, one wallet and one Kingdom. Each starts as a blank **shell** at level 1 and grows to their **peak** at level 30.
