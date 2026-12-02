@@ -24,14 +24,14 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 
 ## Move set (shared by every Wand)
 
-- **Decided**: light melee, medium a hybrid of melee and ranged, heavy a strong ranged attack; LT a parry.
+- **Decided**: light melee, medium a hybrid of melee and ranged, heavy a strong ranged attack; Y its Unique (no parry, no LT move).
 
-**Built**: The Wand's moves (Wand Flick, Arcane Lash, Wand Blast with `wand_blast_projectile.tres`, Wand Parry) are the family's move set.
+**Built**: The Wand's moves (Wand Flick, Arcane Lash, Wand Blast with `wand_blast_projectile.tres`) are the family's move set.
 A new Wand reuses them: point its four moves at `res://data/weapons/wand/` (copy `data/weapons/wand/wand.tres` and change only id, name, damage, weight, hands if needed and the scalings). No new actions, motions or AI work.
 
 ## Family notes
 
-- Often dual wielded with a Catalyst: two Magic hands combine as a stat-weighted average, never a sum.
+- One weapon slot, no off hand and no dual wield (the Catalyst family is retired).
 
 ## Steps
 

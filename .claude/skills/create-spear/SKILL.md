@@ -27,9 +27,9 @@ A hybrid: every type scales with both stats equally, so it needs both. A user's 
 ## Move set (shared by every Spear)
 
 - **Decided**: medium a spear swipe, slower but good against groups.
-- **Proposed**: light a quick thrust, heavy a long thrust ending in a burst of thorns at its tip (Magic); LT a parry.
+- **Proposed**: light a quick thrust, heavy a long thrust ending in a burst of thorns at its tip (Magic); Y its Unique (no parry, no LT move).
 
-**Built**: The Spear's moves (Spear Light, Spear Medium, Spear Heavy, Spear Parry) are the family's move set. Its heavy has no thorn burst yet, and the built Spear is still Melee only (base 11, Melee Str 100). A new Spear follows the family rule (Melee and Magic, 60 / 60).
+**Built**: The Spear's moves (Spear Light, Spear Medium, Spear Heavy) are the family's move set. Its heavy has no thorn burst yet, and the built Spear is still Melee only (base 11, Melee Str 100). A new Spear follows the family rule (Melee and Magic, 60 / 60).
 A new Spear reuses them: point its four moves at `res://data/weapons/spear/` (copy `data/weapons/spear/spear.tres` and change only id, name, damage, weight, hands if needed and the scalings). No new actions, motions or AI work.
 
 ## Steps

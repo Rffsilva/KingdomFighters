@@ -24,9 +24,9 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 
 ## Move set (shared by every Bow)
 
-- **Proposed**: the built Hunting Bow's three shots (Quick, Aimed, Power), each with a short bash as its melee hitbox; LT a parry.
+- **Proposed**: the built Hunting Bow's three shots (Quick, Aimed, Power), each with a short bash as its melee hitbox; Y its Unique (no parry, no LT move).
 
-**Built**: The Hunting Bow's moves (Quick Shot, Aimed Shot, Power Shot with `quick_arrow.tres`, `aimed_arrow.tres`, `power_arrow.tres`, Bow Parry) are the family's move set.
+**Built**: The Hunting Bow's moves (Quick Shot, Aimed Shot, Power Shot with `quick_arrow.tres`, `aimed_arrow.tres`, `power_arrow.tres`) are the family's move set.
 A new Bow reuses them: point its four moves at `res://data/weapons/hunting_bow/` (copy `data/weapons/hunting_bow/hunting_bow.tres` and change only id, name, damage, weight, hands if needed and the scalings). No new actions, motions or AI work.
 
 ## Family notes

@@ -24,10 +24,10 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 
 ## Move set (shared by every Colossal Weapon)
 
-- **Decided**: big reach, big Stamina costs, slower startup and recovery than any other family, the highest hitstun and blockstun.
-- **Proposed**: light an overhead slam, medium a wide horizontal swing, heavy a charged slam; LT a parry with a short window.
+- **Decided**: big reach, slower startup and recovery than any other family, the highest hitstun and blockstun.
+- **Proposed**: light an overhead slam, medium a wide horizontal swing, heavy a charged slam; Y its Unique (no parry, no LT move).
 
-**Built**: The Greatmaul's moves (Maul Shove, Maul Sweep, Maul Smash, Maul Parry) are the family's move set.
+**Built**: The Greatmaul's moves (Maul Shove, Maul Sweep, Maul Smash) are the family's move set.
 A new Colossal Weapon reuses them: point its four moves at `res://data/weapons/greatmaul/` (copy `data/weapons/greatmaul/greatmaul.tres` and change only id, name, damage, weight, hands if needed and the scalings). No new actions, motions or AI work.
 
 ## Steps
