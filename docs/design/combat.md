@@ -52,6 +52,8 @@ This covers attacks, parries, blocks, dodges, Specials, Supers, Ultimates and we
 
 
 ## Hitstop (Hit Freeze)
+> **Changed 2026-12-02 (online combat, step 2):** the sim no longer freezes anyone on a hit, a parry or a block (`sim_hitstop` false). The hit event still carries the frames and the view holds the drawn pose for them. The rest of this section is the old rule. See [online-combat.md](online-combat.md).
+
 When an attack makes contact (hit or parry), the fighters freeze for a few frames, like in Street Fighter. It gives hits impact and makes cancels easy to input.
 - **The attacker always freezes**, so cancels are always easy to input.
 - **The defender freezes only if the attack's poise makes it flinch.** Players always do. A Champion, Elite or Boss ignores the freeze from attacks below its rank, so several players can't freeze-lock a tough enemy in co-op.
@@ -68,6 +70,8 @@ Like SF6, a button pressed while the character can't act yet is remembered and c
 - Both windows are variables.
 
 ## Hitstun, Poise and Hyperarmor
+> **Changed 2026-12-02 (online combat, step 2):** a hit never flinches or pushes anyone by itself. It deals damage and poise damage; only a full poise bar stops a fighter (Stunned, 90 frames for a player, 30 for a Grunt, 120 and 150 for Champions and Elites, then immune; never a boss), and only a hit that stuns pushes. Player bar 300, Grunt 70, Champion 200, Elite 400. Hyperarmor keeps only its damage cut. Numbers in `data/sim_config.tres`. See [online-combat.md](online-combat.md). The bullets below are the old rule.
+
 - Getting hit causes **hitstun**. Defending causes **blockstun**.
 - **Players have no poise.** Hitstun is tuned so poise isn't needed. **Against attacks, a player counts as a Normal-rank enemy**: they flinch and freeze from every hit. This keeps the rules the same in PvP.
 - **Poise levels**, from lowest to highest: **light, medium, heavy, super, ultimate**.
@@ -91,6 +95,8 @@ Like SF6, a button pressed while the character can't act yet is remembered and c
 Skills start on the tick their button is let go (`SimInput.*_held`, `CombatSim._cast_releases`); a press from the AI or auto combat still casts at once. Held past `cast_tap_ticks` the held direction aims the cast, and a single-target heal lands on the ally nearest that direction (`heal_target_of`, the attack lock's cosine rule), on the caster with no direction.
 
 ## Cancels
+> **Changed 2026-12-02 (online combat, step 2):** no cancel waits for a hit. A dodge cancels any recovery (it costs its charge); a Skill pressed during any action is queued for 24 frames and starts when the action ends; the Combo chain continues on a press whether or not the last hit landed (a big Super still cancels anything). See [online-combat.md](online-combat.md). The bullets below are the old rule.
+
 - **On hit**, all attacks, Specials, Supers and Ultimates can be canceled into a **dodge**.
 - **Some Specials** can be canceled into **Supers and Ultimates**.
 - **Anything can be canceled into the Ultimate**, at any time, **including on whiff**.

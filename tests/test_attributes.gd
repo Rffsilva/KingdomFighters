@@ -165,7 +165,7 @@ func _test_attack_gem_costs_and_speed() -> void:
 	_press(fast, true)
 	_idle(slow, 20)
 	_idle(fast, 20)
-	_check(fast.fighters[0].action_tick > slow.fighters[0].action_tick, "Swiftness plays an attack faster (%d vs %d)" % [
+	_check(fast.fighters[0].status != FighterState.Status.ACTION and slow.fighters[0].status == FighterState.Status.ACTION, "Swiftness plays an attack faster: it is over first (%d vs %d)" % [
 		fast.fighters[0].action_tick, slow.fighters[0].action_tick])
 
 
@@ -288,7 +288,7 @@ func _test_hit_gems() -> void:
 		if stun_plain < 0 and plain.fighters[1].status == FighterState.Status.HITSTUN:
 			stun_plain = plain.fighters[1].stun_ticks
 			stun_gemmed = gemmed.fighters[1].stun_ticks
-	_check(stun_plain > 0 and stun_gemmed == stun_plain + 4, "a large Concussion adds 4 frames of hitstun (%d vs %d)" % [
+	_check(stun_plain > 0 and stun_gemmed == stun_plain, "Concussion no longer lengthens anything: hits never cause hitstun, only a stun (%d vs %d)" % [
 		stun_gemmed, stun_plain])
 	gemmed.fighters[0].action = HAMMER.light_attack
 	gemmed.fighters[0].status = FighterState.Status.ACTION

@@ -22,15 +22,10 @@ extends Resource
 ## Every parry in the game is the same, so this is the only Perfect window.
 @export var perfect_parry_frames := 5
 ## The parried attacker's poise bar takes the blocked hit's poise damage times
-## this percent. A full bar flinches it for `parry_flinch_frames`; a Perfect
-## parry stuns it for `perfect_parried_stun_frames` whatever its bar (not
-## bosses), and then it can't be parry-stunned again for
-## `parried_stun_immunity_frames`.
+## this percent. A full bar stuns it; a Perfect parry stuns it whatever its bar
+## (not bosses). Both go through the one stun function, so its immunity applies.
 @export var parry_poise_percent := 100
 @export var perfect_parry_poise_percent := 250
-@export var parry_flinch_frames := 12
-@export var perfect_parried_stun_frames := 20
-@export var parried_stun_immunity_frames := 30
 ## The riposte: the first hit within this many frames after a parry deals this
 ## percent more damage (Riposte gems add to it).
 @export var parry_riposte_frames := 90
@@ -60,13 +55,24 @@ extends Resource
 ## Once a root wears off, the fighter can't be rooted again for this many
 ## frames (so roots can't chain forever in PvP).
 @export var root_immunity_frames := 90
-## Stunned (Proposed 2026-11-12): a poise break that empties the bar from a
-## standing flinch holds the fighter for the hit's own hitstun, at least
-## stun_frames and at most stun_max_frames; after it the fighter can't be
-## stunned again for stun_immunity_frames (the break flinches as before).
-@export var stun_frames := 45
-@export var stun_max_frames := 60
-@export var stun_immunity_frames := 120
+## No flinch (online combat, step 2, 2026-12-02): a hit deals damage and poise
+## damage and never interrupts by itself. The one stop from hits is the poise
+## bar filling: the fighter is Stunned for these frames, the bar empties, and
+## after the stun it can't be stunned again for the immunity frames (the bar
+## does not fill while immune). By rank (Normal, Champion, Elite, Boss; a
+## Normal's short stun is the Grunts' stagger, with no immunity; a boss is never
+## stunned) and for players. 0 frames switches stuns off.
+@export var rank_stun_frames: Array[int] = [30, 120, 150, 0]
+@export var rank_stun_immunity_frames: Array[int] = [0, 240, 360, 0]
+@export var player_stun_frames := 90
+@export var player_stun_immunity_frames := 360
+## Hitstop (the freeze of both fighters on a hit, a parry or a block) leaves the
+## sim: false means no hit freezes anyone. The hit event still carries the
+## frames and the view holds the drawn pose for them.
+@export var sim_hitstop := false
+## A Skill (Special or Super) pressed during any action waits this many frames
+## and starts when the action ends.
+@export var skill_queue_frames := 24
 ## Gems: how long the Momentum speed lasts after a hit and the Riposte damage
 ## after a parry, and the Health percent under which Executioner works.
 @export var momentum_ticks := 120
@@ -105,8 +111,8 @@ extends Resource
 ## The bar of a player (static: nothing raises it, so Combos and Uniques
 ## stagger each other in PvP) and of a soldier without its own (UnitData.poise_max),
 ## by rank: Normal, Champion, Elite, Boss.
-@export var player_poise_max := 100
-@export var rank_poise_max: Array[int] = [100, 160, 220, 300]
+@export var player_poise_max := 300
+@export var rank_poise_max: Array[int] = [70, 200, 400, 300]
 ## A poise buff tier adds this much to the bar.
 @export var poise_buff_step := 40
 ## Co-op scaling (FighterStats.party_scale): a monster made for a party has this

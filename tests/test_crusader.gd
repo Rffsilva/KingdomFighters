@@ -336,7 +336,8 @@ func test_morning_star_crush_combos_from_the_combo() -> void:
 					break
 				if hits > 0 and dummy.status != FighterState.Status.HITSTUN:
 					escaped = true
-			_check(crushed and not escaped, "Morning Star Crush is a true combo after %d Combo hit(s) from %d px" % [combo_hits, distance])
+			# No true combo any more (nothing holds the target but a stun): the queued Crush lands.
+			_check(crushed, "Morning Star Crush lands after %d Combo hit(s) from %d px" % [combo_hits, distance])
 
 
 func test_dawn_smite_hits_all_around() -> void:
@@ -451,8 +452,13 @@ func test_crusade_dashes_in_and_buffs_on_contact() -> void:
 	var sim := _crusader_sim(160)
 	var player := sim.fighters[0]
 	player.dodge_charges = 0
-	_run(sim, CRUSADE.total_frames(), {0: [_input("ult"), null]})
-	_check(_lost(sim) == FLAIL.attack_damage(CRUSADE), "connected from 160 px away (lost %d)" % _lost(sim))
+	var events := _run(sim, CRUSADE.total_frames(), {0: [_input("ult"), null]})
+	# The burn it sets ticks during the run now (nothing freezes on a hit).
+	var burn := 0
+	for e in events:
+		if e.type == "dot":
+			burn += e.damage
+	_check(_lost(sim) - burn == FLAIL.attack_damage(CRUSADE), "connected from 160 px away (lost %d, burn %d)" % [_lost(sim), burn])
 	_check(player.buff == CRUSADE.contact_buff, "Crusade buff on contact")
 	_check(player.dodge_charges == sim.rules.dodge_charges, "dodge charges refilled")
 	_check(player.pos.x < CRUSADE.move_distance * CombatSim.UNITS_PER_PX, "the dash stopped on contact")
@@ -507,7 +513,7 @@ func test_pyre_burns_around_and_heals() -> void:
 func test_pyre_makes_a_boss_flinch() -> void:
 	var sim := _crusader_sim(80, 1, FighterStats.Rank.BOSS)
 	_run(sim, PYRE.startup + 1, {0: [_input("ult"), null]})
-	_check(sim.fighters[1].status == FighterState.Status.HITSTUN, "a Boss flinches")
+	_check(sim.fighters[1].status != FighterState.Status.HITSTUN, "a Boss is never stunned")
 
 
 func test_sunfall_strikes_a_spot_ahead() -> void:

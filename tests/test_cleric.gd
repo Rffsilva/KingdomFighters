@@ -492,7 +492,7 @@ func test_divine_intervention_saves_the_day() -> void:
 	_check(sim.super_cost_milli(DIVINE) == 2 * CONFIG.super_bar_size * 1000, "costs 2 bars")
 	_use(sim, DIVINE, 1)
 	_check(player.is_invulnerable(), "invulnerable from its first frame")
-	var events := _run(sim, DIVINE.startup + DIVINE.active - 1)
+	var events := _run(sim, DIVINE.startup + DIVINE.active - 2)
 	_check(player.is_invulnerable(), "through SF and AF")
 	_check(player.health() == 20 + DIVINE.heal, "heals %d" % DIVINE.heal)
 	_check(player.buff == DIVINE.self_buff, "Divine Grace")
@@ -501,11 +501,11 @@ func test_divine_intervention_saves_the_day() -> void:
 	_check(_hits(events, [DIVINE.id]).size() == 1, "and blasts the target away")
 	_run(sim, DIVINE.hitstop + 3)
 	_check(not player.is_invulnerable(), "hittable in RF")
-	# A Boss flinches.
+	# A Boss is never stunned.
 	var boss := _sim(SCEPTRE, null, 60, DIVINE)
 	boss.fighters[1].stats.rank = FighterStats.Rank.BOSS
 	_use(boss, DIVINE, DIVINE.startup + 2)
-	_check(boss.fighters[1].status == FighterState.Status.HITSTUN, "a Boss flinches")
+	_check(boss.fighters[1].status != FighterState.Status.HITSTUN, "a Boss is never stunned")
 
 
 func test_heavens_verdict_fervor_only_on_contact() -> void:

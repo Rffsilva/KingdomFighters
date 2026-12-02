@@ -112,10 +112,9 @@ func test_a_perfect_parry_stuns_the_attacker_once_in_a_while() -> void:
 	var r := _parry_after(d.perfect[0])
 	var attacker: FighterState = r.sim.fighters[1]
 	_check(attacker.status == FighterState.Status.HITSTUN, "the attacker is stunned")
-	_check(attacker.parried_immune_ticks > 0, "and can't be parry-stunned again at once")
 	# A second Perfect parry inside that time does not stun.
 	var sim := _sim()
-	sim.fighters[1].parried_immune_ticks = 200
+	sim.fighters[1].stun_immunity_ticks = 500
 	var longest := 0
 	for i in 80:
 		var p := SimInput.new()
@@ -125,7 +124,7 @@ func test_a_perfect_parry_stuns_the_attacker_once_in_a_while() -> void:
 		sim.step([p, dm])
 		if sim.fighters[1].status == FighterState.Status.HITSTUN:
 			longest = maxi(longest, sim.fighters[1].stun_ticks)
-	_check(longest <= CONFIG.parry_flinch_frames, "no second stun while the immunity lasts (only the poise flinch, %d)" % longest)
+	_check(longest == 0, "no second stun while the immunity lasts (%d)" % longest)
 
 
 func test_a_normal_parry_adds_poise_damage_to_the_attacker() -> void:
@@ -135,8 +134,8 @@ func test_a_normal_parry_adds_poise_damage_to_the_attacker() -> void:
 		return
 	var r := _parry_after(d.normal[0])
 	var attacker: FighterState = r.sim.fighters[1]
-	_check(attacker.poise_milli > 0 or attacker.status == FighterState.Status.HITSTUN, "the attacker's bar took the blocked hit's poise damage")
-	_check(attacker.status != FighterState.Status.HITSTUN or attacker.stun_ticks <= CONFIG.parry_flinch_frames, "a normal parry only flinches, it does not stun")
+	_check(attacker.poise_milli > 0, "the attacker's bar took the blocked hit's poise damage")
+	_check(attacker.status != FighterState.Status.HITSTUN, "a normal parry fills the bar, it does not stun")
 
 
 func test_the_first_hit_after_a_parry_hits_harder() -> void:

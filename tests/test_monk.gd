@@ -505,7 +505,7 @@ func test_eye_of_the_storm_pulls_in_then_reaps() -> void:
 	_check(_taken(sim) == a.damage * pulls + a.next_action.damage and _taken(sim) == 50, "50 damage")
 	var boss := _sim(SCYTHE, null, 90, a, FighterStats.Rank.BOSS)
 	_run(boss, a.startup + 1, {0: [_input("ult"), null]})
-	_check(boss.fighters[1].status == FighterState.Status.HITSTUN, "a Boss flinches")
+	_check(boss.fighters[1].status != FighterState.Status.HITSTUN, "a Boss is never stunned")
 	var empty := _sim(SCYTHE, null, 90, a)
 	empty.fighters[0].super_milli = 2 * BAR - 1
 	_run(empty, 1, {0: [_input("ult"), null]})

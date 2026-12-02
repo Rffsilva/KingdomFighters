@@ -85,9 +85,11 @@ func test_a_full_bar_flinches_and_empties() -> void:
 
 func test_a_heavy_fills_a_normal_bar_at_once() -> void:
 	var sim := _sim()
+	# A Grunt (a Normal unit, bar 70) is staggered by a Unique; a player (bar 300) is not.
+	sim.fighters[1].stats.unit = UnitData.new()
 	var unique := sim.weapon_of(sim.fighters[0]).unique_action()
 	_press(sim, unique.startup + 2, true)
-	_check(sim.fighters[1].status == FighterState.Status.HITSTUN, "the Unique flinches a fresh Normal bar")
+	_check(sim.fighters[1].status == FighterState.Status.HITSTUN, "the Unique staggers a fresh Grunt bar")
 
 
 func test_the_bar_drains_after_a_wait() -> void:
@@ -122,11 +124,17 @@ func test_players_have_a_static_bar() -> void:
 func test_bosses_and_ranks_have_bigger_bars() -> void:
 	var sim := _sim()
 	var dummy := sim.fighters[1]
-	var normal := sim.poise_max_of(dummy)
-	dummy.stats.rank = FighterStats.Rank.BOSS
-	_check(sim.poise_max_of(dummy) > normal, "a Boss has a bigger bar")
-	_check(sim.flinch_threshold(dummy) == ActionData.Poise.ULTIMATE, "an Ultimate fills a Boss's bar at once")
 	var unit := UnitData.new()
+	dummy.stats.unit = unit
+	var normal := sim.poise_max_of(dummy)
+	_check(normal == CONFIG.rank_poise_max[0], "a Grunt has the Normal bar")
+	unit.rank = FighterStats.Rank.CHAMPION
+	var champion := sim.poise_max_of(dummy)
+	unit.rank = FighterStats.Rank.ELITE
+	_check(normal < champion and champion < sim.poise_max_of(dummy), "Champions and Elites have bigger bars")
+	unit.rank = FighterStats.Rank.BOSS
+	_check(sim.poise_max_of(dummy) == CONFIG.rank_poise_max[3], "a Boss has its own bar")
+	unit = UnitData.new()
 	unit.poise_max = 1234
 	dummy.stats.unit = unit
 	_check(sim.poise_max_of(dummy) == 1234, "a unit's own bar wins")
@@ -144,4 +152,4 @@ func test_a_poise_buff_grows_the_bar() -> void:
 
 func test_the_flinch_threshold_follows_the_bar() -> void:
 	var sim := _sim()
-	_check(sim.flinch_threshold(sim.fighters[0]) == ActionData.Poise.HEAVY, "a Heavy (not a light) fills a player's empty bar")
+	_check(sim.flinch_threshold(sim.fighters[0]) == ActionData.Poise.ULTIMATE, "only a big Super fills a player's empty bar at once")
