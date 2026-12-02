@@ -184,8 +184,6 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 - [ ] **Release: push the `local-tests/<sha>` tag from the Mac** (added 2026-10-31, release thread): cloud sessions get a 403 pushing tag refs (branches work), so the 2026-10-31 release had GitHub rerun the tests. Have the Remote Control run push the tag right after its green run, before `live` moves (`deploy-new-development` step 2). Status: ready · Size: S
 
 ## Browser build (browser first since 2026-12-02, [tech.md](tech.md#content-packs), skill [web-build](../.claude/skills/web-build/SKILL.md))
-- [ ] **Lossy squeeze** (added 2026-12-02): pictures at quality 0.95 (about 10 MiB off the core, 36 off the packs), sound effects as Ogg (about 10 MiB off the core, timing untested), music at a lower bitrate (9 to 21 MiB off the packs).
-  **Status:** ask · **Size:** M · **Waiting for:** Ricardo's pick on the card of 2026-12-02 (sheet: project files `browser-first/lossy_sheet.png`).
 - [ ] **Move the packs to a host with free traffic** (added 2026-12-02): GitHub Pages allows about 100 GB a month and a 1 GB site; `?kf_packs=` and the base URL in `ContentPacks` make the move one setting.
   **Status:** ask · **Size:** S · **Waiting for:** real traffic, and an account from Ricardo (for example Cloudflare R2).
 - [ ] **Compressed transfer of the core** (added 2026-12-02): the core pck shrinks 19% under gzip and Pages does not compress it; the service worker could fetch a compressed copy.
