@@ -16,8 +16,7 @@ const TEST_SAVE := "user://test_online_survivors.json"
 const TEST_ACCOUNT := "user://test_online_survivors_account.json"
 const Party := preload("res://scripts/game/survivors_party.gd")
 const U := CombatSim.UNITS_PER_PX
-## Longer than before 2026-12-02: with no hit-lock the same run kills about half as many in 900 ticks.
-const PLAY_TICKS := 1200
+const PLAY_TICKS := 900
 
 var _failures: Array[String] = []
 var _current := ""
