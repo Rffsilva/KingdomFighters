@@ -87,3 +87,4 @@ Hand-checks left: <list>   Next: <one thing, or the one question>
 - Art director pattern for reviews: report ranked findings, wait for the green light.
 - If a thread is past about 150 tool calls and still has work left, write a `thread-handoff` and continue in a fresh thread: a long context is paid again on every turn.
 - Skills hold procedure; decisions go to `docs/decisions/<month>.md`, status to `docs/status.md`.
+- **Children that run at the same time each get `isolation: worktree`** (one checkout each); never `git add -A` in a shared checkout (it commits a sibling's half-done files). The parent reruns the `tests_for_changes` list on the merged code before merging, and re-imports after merging main (`godot --headless --path . --import`, new `class_name` scripts).

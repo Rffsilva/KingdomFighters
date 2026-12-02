@@ -36,8 +36,8 @@ func _test_icons_and_colors() -> void:
 
 func _test_requirements_and_chips() -> void:
 	var skill := ActionData.new()
-	skill.requires_strength = 12
-	skill.requires_spirit = 6
+	skill.requires_strength = 48
+	skill.requires_spirit = 24
 	var reqs := StatMarks.requirements_of(skill)
 	_check(reqs == [[&"strength", 12], [&"spirit", 6]], "a Skill's requirements are its non-zero stats")
 	_check(StatMarks.requirements_of(ActionData.new()).is_empty(), "a Neutral Skill needs nothing")

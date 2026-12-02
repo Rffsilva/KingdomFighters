@@ -24,7 +24,7 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 
 ## Move set (shared by every Sceptre)
 
-- **Proposed**: light a sceptre knock (melee), medium a flash of light in a short cone, heavy a holy orb (projectile); LT a parry.
+- **Proposed**: light a sceptre knock (melee), medium a flash of light in a short cone, heavy a holy orb (projectile); Y its Unique (no parry, no LT move).
 
 **Not built yet.** The first Sceptre builds the family's move set in `data/weapons/<its id>/` (see "The move set" in weapon-classes.md); every later Sceptre reuses those files. Start from the Staff (`data/weapons/staff/`, two-handed caster with a bolt) and the Sacred Mace (holy look). Propose the frame data and wait for the OK before building.
 

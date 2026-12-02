@@ -25,7 +25,7 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 ## Move sets (one per kind)
 
 - **Decided** (2026-10-21): the family replaced the Rapiers; quick throws, every attack Ranged. Its kinds are **throwing knives, chakrams, shurikens and kunai** (no throwing axes or javelins: the Gladiator throws its axes and halberds).
-- **Proposed**: every throw is one projectile (one hit) with a melee hitbox at the button's range (90 / 135 / 180) and no step-in (the kunai's stab steps in instead); LT the **improved parry** 1 / 11 / 7 (**Decided** 2026-10-21: 1 SF, the saved SF added to its AF; drawn as a yellow flash, `defense_shapes` `flash`; a new weapon reusing a kind's parry gets it). Each kind has **its own move set** (unlike other families), already built:
+- **Proposed**: every throw is one projectile (one hit) with a melee hitbox at the button's range (90 / 135 / 180) and no step-in (the kunai's stab steps in instead); Y its Unique (no parry, no LT move). Each kind has **its own move set** (unlike other families), already built:
 
 | Kind | Built weapon (its files are the kind's move set) | Light / medium / heavy |
 |---|---|---|

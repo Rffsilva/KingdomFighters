@@ -68,11 +68,6 @@ static func gear_level_at(level: int) -> int:
 	return mini((level - RULES.gear_level_from) * RULES.gear_level_max / (top - RULES.gear_level_from), RULES.gear_level_max)
 
 
-## How many upgrade tiers its Skills have at `level` (0 to 3).
-static func upgrade_tiers_at(level: int) -> int:
-	return RaceFighterRules.reached(RULES.upgrade_levels, level)
-
-
 ## The stat points of a player at `level`, split by `f`'s weights.
 static func stat_points(f: RaceFighterData, level: int) -> Array[int]:
 	var total: int = clampi(level, 1, stat_rules().max_level) * stat_rules().stat_points_per_level
@@ -186,20 +181,11 @@ static func _learn(f: RaceFighterData, s: FighterStats) -> void:
 	kit.append_array(s.specials)
 	kit.append_array(s.supers)
 	s.free_skills = kit.duplicate()
-	var picks := path_of(f.upgrade_path, upgrade_tiers_at(s.level))
-	var upgrades := {}
+	# Same rules as a player: the default path of every Skill at the Skill level its character level has.
+	var levels := {}
 	for skill in kit:
-		if picks.is_empty():
-			break
-		if SkillUpgrades.valid(skill, picks):
-			upgrades[skill.data_path()] = picks.duplicate()
-	s.upgrades = upgrades
-	SkillUpgrades.bake_kit(s, upgrades)
+		levels[skill.data_path()] = SkillUpgrades.level_for_character(s.level)
+	s.upgrades = {}
+	s.skill_levels = levels
+	SkillUpgrades.bake_kit(s, {}, levels)
 
-
-## The first `tiers` nodes of the upgrade path "a1m": ["a", "a1", "a1m"].
-static func path_of(path: String, tiers: int) -> Array:
-	var out := []
-	for k in mini(tiers, path.length()):
-		out.append(path.substr(0, k + 1))
-	return out

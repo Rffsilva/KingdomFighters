@@ -26,7 +26,7 @@ A hybrid: every type scales with both stats equally, so it needs both. A user's 
 
 ## Move set (shared by every Ritual Dagger)
 
-- **Proposed**: the fastest weapon. Light a quick stab, medium a thrown magic dagger, heavy a stab that bursts with a spell at the target; LT a parry with a short window and fast recovery.
+- **Proposed**: the fastest weapon. Light a quick stab, medium a thrown magic dagger, heavy a stab that bursts with a spell at the target; Y its Unique (no parry, no LT move).
 
 **Not built yet.** The first Ritual Dagger builds the family's move set in `data/weapons/<its id>/` (see "The move set" in weapon-classes.md); every later Ritual Dagger reuses those files. Start from the Fists (`data/weapons/fists/`, the fastest built weapon); the thrown dagger is a projectile with a melee hitbox, the burst a projectile with `speed = 0` placed by `spawn_distance`. Propose the frame data and wait for the OK before building.
 

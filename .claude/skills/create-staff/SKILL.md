@@ -25,9 +25,9 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 ## Move set (shared by every Staff)
 
 - **Decided**: light a quick bolt, medium a magic long forward cut spell, heavy a long swipe (melee).
-- **Proposed**: LT a parry.
+- **Proposed**: Y is its Unique (no parry).
 
-**Built**: The built Staff's moves (Staff Jab, Staff Sweep, Arcane Bolt, Staff Parry) **predate the decided move set** (they're a melee jab, a sweep and a bolt heavy). Reuse them and tell the user the decided set isn't built; offer to build it for the whole family.
+**Built**: The built Staff's moves (Staff Jab, Staff Sweep, Arcane Bolt) **predate the decided move set** (they're a melee jab, a sweep and a bolt heavy). Reuse them and tell the user the decided set isn't built; offer to build it for the whole family.
 A new Staff reuses them: point its four moves at `res://data/weapons/staff/` (copy `data/weapons/staff/staff.tres` and change only id, name, damage, weight, hands if needed and the scalings). No new actions, motions or AI work.
 
 ## Family notes

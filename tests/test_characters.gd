@@ -274,7 +274,7 @@ func _test_gear() -> void:
 	weak.stats = [0, 40, 20, 0, 0, 0]
 	# A Skill learned before its requirements are met stays locked until they are.
 	var early := CharacterSheet.from_dict(c.to_dict())
-	early.stats[3] = fireball.requires_spirit - 1
+	early.stats[3] = fireball.base_requirement(fireball.requires_spirit) - 1
 	_check(not CharacterSheet.usable(fireball, [wand], early.fighter_stats()), "Fireball locked one point short")
 	_check(fireball not in early.to_preset(CATALOG.presets, PLAYER).specials, "a locked Skill isn't equipped")
 	early.skills_chosen = false

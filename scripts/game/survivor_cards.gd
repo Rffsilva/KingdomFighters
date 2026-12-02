@@ -20,6 +20,8 @@ const STAT_TEXT := ["More damage from Melee, more max poise and poise damage", "
 const COMBO := "combo"
 const UNIQUE := "unique"
 ## Axes that mean nothing for a weapon move.
+## How many tree nodes a Skill offers as upgrade cards at once.
+const UPGRADE_CHOICES := 2
 const NOT_FOR_WEAPONS := ["cost", "heal"]
 const WEIGHTS := {"empower": 7, "upgrade": 3, "stat": 3, "magnet": 1, "heal": 1, "boon": 3, "evolve": 2}
 ## Run boons: not a Skill's, the whole fighter's. Their numbers are in
@@ -151,10 +153,6 @@ func _built(skill: ActionData) -> ActionData:
 			SkillUpgrades.add_fx(fx, e.fx)
 	if evolved.has(skill.data_path()):
 		SkillUpgrades.add_fx(fx, EVOLVE_FX)
-	if not skill.is_special:
-		var mods := sheet.mod_picks(skill)
-		SkillUpgrades.add_fx(fx, SuperMods.fx_of(skill, mods))
-		picks = picks + mods.map(func(id): return "m:" + str(id))
 	if fx.is_empty():
 		return skill
 	return SkillUpgrades.from_fx(skill, fx, picks)
@@ -294,13 +292,13 @@ func _candidates(pull_bonus_px: int, health_share: int) -> Array[Dictionary]:
 		if not sheet.knows(a):
 			sheet.specials.append(a)
 		var picks := sheet.upgrade_picks(a)
-		if SkillUpgrades.finished(picks):
+		if SkillUpgrades.finished(a, picks):
 			if can_evolve(a):
 				out.append({"kind": "evolve", "key": "evolve:" + a.resource_path, "skill": a, "slot": a.data_path(),
 					"title": "Evolve %s" % a.display_name,
 					"text": "+%d%% damage, +%d%% range, +%d%% area, %d%% cooldown" % [EVOLVE_FX.damage, EVOLVE_FX.range, EVOLVE_FX.span, EVOLVE_FX.cost]})
 			continue
-		for id in SkillUpgrades.choices(picks):
+		for id in SkillUpgrades.choices(a, picks).slice(0, UPGRADE_CHOICES):
 			var n := SkillUpgrades.node(a, id)
 			if n.is_empty():
 				continue
@@ -353,7 +351,7 @@ func apply(card: Dictionary) -> bool:
 			var a: ActionData = card.skill
 			if not sheet.knows(a):
 				sheet.specials.append(a)
-			return sheet.pick_upgrade(a, card.node)
+			return sheet.pick_upgrade(a, card.node, true)
 		"stat":
 			sheet.stats[card.stat] += config.stat_points
 			trained[card.stat] = int(trained.get(card.stat, 0)) + 1

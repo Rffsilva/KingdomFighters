@@ -25,13 +25,13 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 ## Move set (shared by every Ceremonial Whip)
 
 - **Decided**: the attack-oriented Cleric weapon.
-- **Proposed**: long-reach lashes: light a quick crack, medium a wide sweeping lash, heavy an overhead lash with the longest reach; LT a parry.
+- **Proposed**: long-reach lashes: light a quick crack, medium a wide sweeping lash, heavy an overhead lash with the longest reach; Y its Unique (no parry, no LT move).
 
 **Not built yet.** The first Ceremonial Whip builds the family's move set in `data/weapons/<its id>/` (see "The move set" in weapon-classes.md); every later Ceremonial Whip reuses those files. Start from the Spear (`data/weapons/spear/`) for reach and the War Hammer for one-handed timing. Propose the frame data and wait for the OK before building.
 
 ## Family notes
 
-- Keep its Holy scaling below every Seal and Sceptre.
+- Keep its Holy scaling below every Sceptre.
 - Its lashes are melee hits typed Holy (`scaling_type` Holy, the weapon's only type).
 
 ## Steps

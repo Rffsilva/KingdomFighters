@@ -26,14 +26,14 @@ A hybrid: every type scales with both stats equally, so it needs both. A user's 
 
 ## Move set (shared by every Tome)
 
-- **Proposed**: light a page flick (short melee), medium a short arcane bolt (Magic), heavy a sacred glyph that bursts around the user (Holy); LT a parry.
+- **Proposed**: light a page flick (short melee), medium a short arcane bolt (Magic), heavy a sacred glyph that bursts around the user (Holy); Y its Unique (no parry, no LT move).
 
-**Not built yet.** The first Tome builds the family's move set in `data/weapons/<its id>/` (see "The move set" in weapon-classes.md); every later Tome reuses those files. Start from the Catalyst (`data/weapons/catalyst/`: a bolt and an all-around burst). Propose the frame data and wait for the OK before building.
+**Not built yet.** The first Tome builds the family's move set in `data/weapons/<its id>/` (see "The move set" in weapon-classes.md); every later Tome reuses those files. Start from a built caster family's moves (the Staff's, `data/weapons/`). Propose the frame data and wait for the OK before building.
 
 ## Family notes
 
 - The glyph sets `scaling_type` Holy; the bolt uses Magic (the first type).
-- Two-handed: set `two_handed = true`. No off-hand combos to check; the sim adds the two-handed +20% to its scalings.
+- Two-handed: set `two_handed = true`. There is no off hand and no dual wield; the sim adds the two-handed +20% to its scalings.
 
 ## Steps
 

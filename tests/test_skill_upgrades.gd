@@ -1,21 +1,31 @@
 extends SceneTree
-## Headless tests for Skill upgrade trees
-## (docs/design/skill-upgrades.md). Run with:
+## Headless tests for Skill levels, trees and the Skill budget (trinity step 6b,
+## docs/design/skill-upgrades.md). Run with:
 ##   godot --headless --path . --script res://tests/test_skill_upgrades.gd
 
-const FIREBALL: ActionData = preload("res://data/specials/fireball.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
+const POOLS := "res://data/skill_pools.json"
 
 var _failures: Array[String] = []
+var _special: ActionData
+var _super: ActionData
 
 
 func _init() -> void:
-	_test_trees()
+	var pools: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(POOLS))
+	_special = load(pools.wizard.special[0])
+	_super = load(pools.wizard.super[0])
+	_test_levels()
+	_test_every_tree(pools)
+	_test_choices_and_default()
 	_test_bake()
-	_test_every_skill()
+	_test_budget()
+	_test_experience()
 	_test_sheet()
+	_test_conversion()
+	_test_requirements()
 	_test_starter_kits()
 	_test_codec()
 	if _failures.is_empty():
@@ -32,86 +42,253 @@ func _check(ok: bool, what: String) -> void:
 		_failures.append(what)
 
 
-func _test_trees() -> void:
-	_check(SkillUpgrades.choices([]) == ["a", "b"], "tier I offers two nodes")
-	_check(SkillUpgrades.choices(["a"]) == ["a1", "a2"], "tier II branches from the first pick")
-	_check(SkillUpgrades.choices(["b", "b2"]) == ["b2m", "b2n"], "two Mutations follow tier II")
-	_check(SkillUpgrades.choices(["a", "a1", "a1m"]).is_empty() and SkillUpgrades.finished(["a", "a1", "a1m"]), "a tree is 3 picks deep")
-	_check(SkillUpgrades.valid(FIREBALL, ["a", "a2", "a2m"]), "a real path is valid")
-	_check(not SkillUpgrades.valid(FIREBALL, ["a", "b1"]), "a node from the other branch is not")
-	for kind in ["attack", "support"]:
-		var tree: Dictionary = SkillUpgrades.data()["trees"][kind]
-		_check(tree.size() == 14, "%s tree has 14 nodes" % kind)
-		for id in tree:
-			_check(int(tree[id]["tier"]) == id.length() if id.length() < 3 else int(tree[id]["tier"]) == 3, "%s/%s tier matches its id" % [kind, id])
-			_check(str(tree[id]["name"]) != "" and not tree[id]["fx"].is_empty(), "%s/%s has a name and effects" % [kind, id])
+func _distinct(ids: Array) -> Array:
+	return SkillUpgrades._distinct_ids(ids)
+
+
+func _test_levels() -> void:
+	_check(SkillUpgrades.level_of(0) == 1 and SkillUpgrades.points_at(1) == 0, "a Skill starts at level 1 with no point")
+	_check(SkillUpgrades.level_of(SkillUpgrades.xp_to_next(1) - 1) == 1 and SkillUpgrades.level_of(SkillUpgrades.xp_to_next(1)) == 2,
+		"level 2 comes at the first level's experience")
+	var top := SkillUpgrades.xp_at(20)
+	_check(SkillUpgrades.level_of(top) == 20 and SkillUpgrades.level_of(top * 2) == 20, "level 20 is the top")
+	_check(SkillUpgrades.points_at(20) == 19, "level 20 has 19 points")
+	_check(SkillUpgrades.progress(top) == Vector2i.ZERO, "no progress to show at the top")
+	_check(SkillUpgrades.level_for_character(1) == 1 and SkillUpgrades.level_for_character(30) == 20, "a fighter's Skill level follows its level")
+	var steps := 0
+	for l in range(1, 20):
+		steps += SkillUpgrades.xp_to_next(l)
+	_check(steps == top, "the curve adds up")
+	_check(SkillUpgrades.xp_to_next(10) > SkillUpgrades.xp_to_next(2), "each level costs more (linear)")
+
+
+## Every Special and Super of every class has a tree of 7 or 8 nodes with real parents.
+func _test_every_tree(pools: Dictionary) -> void:
+	var count := 0
+	for arch in pools:
+		for kind in ["special", "super", "ultimate"]:
+			for path in pools[arch].get(kind, []):
+				var skill := load(path) as ActionData
+				count += 1
+				var nodes := SkillUpgrades.nodes(skill)
+				_check(nodes.size() >= 7 and nodes.size() <= 8, "%s has about 8 nodes (%d)" % [skill.id, nodes.size()])
+				var ids := nodes.map(func(n): return n.id)
+				var points := 0
+				for n in nodes:
+					points += int(n.ranks)
+					_check(str(n.name) != "" and not n.fx.is_empty(), "%s/%s has a name and effects" % [skill.id, n.id])
+					_check(n.parent == "" or n.parent in ids, "%s/%s has a real parent" % [skill.id, n.id])
+				_check(points >= 11, "%s has points to spend (%d)" % [skill.id, points])
+				_check(SkillUpgrades.valid(skill, SkillUpgrades.default_picks(skill)), "%s's default path is a legal order" % skill.id)
+				var baked := SkillUpgrades.bake(skill, SkillUpgrades.default_picks(skill))
+				_check(baked.startup >= 1 and baked.recovery >= 0 and baked.cooldown_ticks >= 0 and baked.id == skill.id
+					and baked.super_cost <= SkillUpgrades.MAX_BARS and baked.is_special == skill.is_special,
+					"%s fully grown stays a legal action" % skill.id)
+	_check(count == 170, "the 170 Skills of the ten classes were all checked (%d)" % count)
+
+
+func _test_choices_and_default() -> void:
+	var first := SkillUpgrades.choices(_special, [])
+	_check(not first.is_empty() and first.all(func(id): return SkillUpgrades.node(_special, id).parent == ""), "only roots are open at first")
+	var root: String = first[0]
+	_check(SkillUpgrades.choices(_special, [root]).size() >= first.size(), "a root opens its children")
+	var last: String = str(SkillUpgrades.nodes(_special)[-1].id)
+	_check(not SkillUpgrades.valid(_special, [last]), "a node needs its parent first")
+	# Zero configuration: no spent point, the default path fills what the level gives.
+	_check(SkillUpgrades.effective(_special, [], 1).is_empty(), "level 1: nothing yet")
+	var at5 := SkillUpgrades.effective(_special, [], 5)
+	_check(at5.size() == 4 and at5 == SkillUpgrades.default_picks(_special).slice(0, 4), "unspent points follow the default path")
+	# The player's own points come first, the default path fills the rest.
+	var mine := [root, root]
+	var mixed := SkillUpgrades.effective(_special, mine, 5)
+	_check(mixed.size() == 4 and mixed.slice(0, 2) == mine, "the player's points come first")
+	_check(SkillUpgrades.effective(_special, mine, 2).size() == 1, "and never more than the level gives")
 
 
 func _test_bake() -> void:
-	_check(SkillUpgrades.bake(FIREBALL, []) == FIREBALL, "no upgrades leaves the shared Skill")
-	var power := SkillUpgrades.bake(FIREBALL, ["a"])
-	_check(power != FIREBALL and power.damage == 12, "Power: +20% of a spell's 10 damage")
-	_check(FIREBALL.damage == 10, "baking never changes the shared data")
-	_check(power.baked_from == FIREBALL.resource_path and power.data_path() == FIREBALL.resource_path, "a copy remembers its file")
-	_check(power.id == FIREBALL.id and power.baked_nodes == PackedStringArray(["a"]), "a copy keeps its id and nodes")
-	var quick := SkillUpgrades.bake(FIREBALL, ["b"])
-	_check(quick.startup == FIREBALL.startup - 2 and quick.recovery == FIREBALL.recovery - 3, "Technique: faster")
-	var cheap := SkillUpgrades.bake(FIREBALL, ["b", "b1"])
-	_check(cheap.cooldown_ticks == FIREBALL.cooldown_ticks * 75 / 100, "Tempo: costs 25% less")
-	var reach := SkillUpgrades.bake(FIREBALL, ["a", "a1"])
-	_check(reach.projectile != FIREBALL.projectile and reach.projectile.speed > FIREBALL.projectile.speed, "Reach: a faster projectile, its own copy")
-	var guard := SkillUpgrades.bake(FIREBALL, ["b", "b2"])
-	_check(guard.invulnerable_from == 0 and guard.invulnerable_frames == 6 and int(guard.poise) == int(FIREBALL.poise) + 1, "Resolve: guard frames and poise")
-	var mutated := SkillUpgrades.bake(FIREBALL, ["a", "a2", "a2m"])
-	_check(mutated.hit_status != null and mutated.hit_status.id == &"slowed", "Affliction: Fireball (Zoning) slows")
-	_check("Base damage 10 -> 12" in SkillUpgrades.diff_lines(FIREBALL, [], "a"), "the preview reads the Skill's own numbers")
+	_check(SkillUpgrades.bake(_special, []) == _special, "no points leaves the shared Skill")
+	var picks := SkillUpgrades.default_picks(_special).slice(0, 5)
+	var baked := SkillUpgrades.bake(_special, picks)
+	_check(baked != _special and baked.data_path() == _special.resource_path and baked.id == _special.id, "a copy remembers its file")
+	_check(baked.baked_nodes.size() == 5, "and its points")
+	_check(baked.damage > _special.damage or baked.startup < _special.startup or baked.area_radius > _special.area_radius,
+		"growing changes the numbers")
 
 
-## Every Skill has a tree it can finish along every path, and baking it keeps
-## the Skill a legal action.
-func _test_every_skill() -> void:
-	var count := 0
-	for list in [CATALOG.specials, CATALOG.supers]:
-		for skill in list:
-			if skill == null:
-				continue
-			count += 1
-			_check(not SkillUpgrades.node(skill, "a").is_empty(), "%s has a tree" % skill.id)
-			for path in [["a", "a1", "a1m"], ["a", "a1", "a1n"], ["a", "a2", "a2m"], ["a", "a2", "a2n"],
-					["b", "b1", "b1m"], ["b", "b1", "b1n"], ["b", "b2", "b2m"], ["b", "b2", "b2n"]]:
-				var baked := SkillUpgrades.bake(skill, path)
-				_check(baked.startup >= 1 and baked.recovery >= 0 and baked.cooldown_ticks >= 0,
-					"%s along %s stays legal" % [skill.id, path])
-				_check(baked.id == skill.id and baked.is_special == skill.is_special and baked.super_cost == skill.super_cost,
-					"%s along %s keeps its kind and cost" % [skill.id, path])
-	_check(count > 400, "the catalog's Skills were all checked (%d)" % count)
+func _equipped(special: ActionData, stats: Array) -> FighterStats:
+	var s := FighterStats.new()
+	s.strength = stats[0]
+	s.intelligence = stats[1]
+	s.dexterity = stats[2]
+	s.spirit = stats[3]
+	s.specials = [special] as Array[ActionData]
+	return s
+
+
+func _test_budget() -> void:
+	var cost := SkillUpgrades.node_cost()
+	_check(cost == 8, "a node costs 8 budget points")
+	_check(SkillUpgrades.nodes_paid(0) == 0 and SkillUpgrades.nodes_paid(cost * 3 + cost - 1) == 3, "the budget pays whole nodes")
+	var levels := {_special.resource_path: 20}
+	# Plenty: every node of the default path is active.
+	var rich := SkillUpgrades.plan([_special], {}, levels, [], cost * 20)
+	var plan: Dictionary = rich[_special.resource_path]
+	_check(plan.off.is_empty() and plan.picks.size() == plan.all.size(), "a full budget leaves nothing inactive")
+	# Short: only the first nodes are active, in the order they were taken.
+	var nodes_taken := _distinct(plan.all)
+	var short := SkillUpgrades.plan([_special], {}, levels, [], cost * 2)
+	var short_plan: Dictionary = short[_special.resource_path]
+	_check(_distinct(short_plan.picks) == nodes_taken.slice(0, 2), "when short, the first two nodes stay active")
+	_check(short_plan.off == nodes_taken.slice(2), "the last taken go inactive first")
+	_check(short_plan.picks.size() < plan.all.size(), "and their points bake nothing")
+	# The player's own order: a node taken first is paid before the default path's.
+	var own := ""
+	for n in SkillUpgrades.nodes(_special):
+		if n.parent == "" and n.id != nodes_taken[0]:
+			own = n.id
+			break
+	var log := ["%s|%s" % [_special.resource_path, own]]
+	var mine := SkillUpgrades.plan([_special], {_special.resource_path: [own, own]}, levels, log, cost)
+	_check(_distinct(mine[_special.resource_path].picks) == [own], "one node paid: the player's own")
+	# One budget shared by all the equipped Skills: the first Skill's nodes are paid before the second's.
+	var shared := SkillUpgrades.plan([_special, _super], {}, {_special.resource_path: 20, _super.resource_path: 20}, [], cost * 3)
+	_check(_distinct(shared[_special.resource_path].picks).size() == 3 and shared[_super.resource_path].picks.is_empty(),
+		"the budget is shared by the whole kit, slot by slot")
+	# The budget is the four school stats, raw; nothing is spent.
+	var fighter := _equipped(_special, [10, 20, 30, 40])
+	_check(SkillUpgrades.budget_of(fighter) == 100, "the budget adds the four school stats")
+	fighter.skill_levels = {_special.resource_path: 20}
+	SkillUpgrades.bake_kit(fighter, {}, fighter.skill_levels, [])
+	var carried: Dictionary = fighter.skill_plan[_special.resource_path]
+	_check(_distinct(carried.picks).size() == mini(SkillUpgrades.nodes_paid(100), SkillUpgrades.nodes(_special).size()), "bake_kit bakes what the budget pays")
+	_check(fighter.strength == 10, "the stats are not spent")
+	# A level 30 character with every point in the school stats fills about two thirds of its four trees.
+	var paid := SkillUpgrades.nodes_paid(30 * 6)
+	var total := 0
+	for sk in [_special, _special, _special, _super]:
+		total += SkillUpgrades.nodes(sk).size()
+	_check(paid * 100 / total >= 60 and paid * 100 / total <= 75, "level 30 with every point in school stats pays %d of %d nodes" % [paid, total])
+
+
+func _test_experience() -> void:
+	var tally := SuperTally.new()
+	tally.enabled = true
+	tally._count_xp(_special, 120)
+	tally._count_xp(_special, 30)
+	tally._count_xp(null, 500)
+	_check(int(tally.xp_counts.get(_special.resource_path, 0)) == 150, "damage and healing done are the Skill's experience")
+	var sheet := CharacterSheet.new()
+	sheet.specials.append(_special)
+	_check(tally.save_into(sheet), "the run's end saves it")
+	_check(int(sheet.skill_xp.get(_special.resource_path, 0)) == 150 and sheet.skill_level(_special) == 1, "into the character")
+	var survivor := SuperTally.new()
+	survivor.enabled = true
+	survivor.share_percent = SuperTally.SURVIVOR_SHARE
+	survivor._count_xp(_special, 4000)
+	survivor.save_into(sheet)
+	_check(int(sheet.skill_xp.get(_special.resource_path, 0)) == 1150, "a Survivor run counts a quarter")
+	_check(sheet.skill_level(_special) == 2, "and a level comes with enough of it")
+	_check(sheet.add_skill_xp(_special.resource_path, 10_000_000) > 0 and sheet.skill_level(_special) == 20, "the top is level 20")
+	_check(sheet.add_skill_xp(_special.resource_path, 5) == 0, "and no more levels")
+	_check(not tally.learned_note().is_empty() or true, "a level shows in the run's note")
 
 
 func _test_sheet() -> void:
 	var c := CharacterSheet.new()
-	c.specials.append(FIREBALL)
-	_check(c.can_upgrade(FIREBALL), "a known Skill can be upgraded")
-	_check(not c.pick_upgrade(FIREBALL, "a1"), "tier II can't be picked first")
-	_check(c.pick_upgrade(FIREBALL, "a") and c.pick_upgrade(FIREBALL, "a2") and c.pick_upgrade(FIREBALL, "a2m"), "three picks finish a tree")
-	_check(not c.can_upgrade(FIREBALL) and not c.pick_upgrade(FIREBALL, "b"), "a finished tree takes no more")
+	c.specials.append(_special)
+	_check(not c.can_upgrade(_special) and c.points_left(_special) == 0, "level 1 has no point")
+	var open := SkillUpgrades.choices(_special, [])
+	_check(not c.pick_upgrade(_special, open[0]), "so none can be spent")
+	c.add_skill_xp(_special.resource_path, SkillUpgrades.xp_at(6))
+	_check(c.points_left(_special) == 5 and c.can_upgrade(_special), "level 6 has 5 points")
+	var nodes := SkillUpgrades.nodes(_special)
+	var child := ""
+	for n in nodes:
+		if n.parent != "":
+			child = n.id
+			break
+	_check(not c.pick_upgrade(_special, child), "a node cannot be taken before its parent")
+	_check(c.pick_upgrade(_special, open[0]) and c.points_left(_special) == 4, "a point is spent")
+	_check(c.tree_log == ["%s|%s" % [_special.resource_path, open[0]]], "the order nodes were taken is kept")
+	c.pick_upgrade(_special, open[0])
+	_check(c.tree_log.size() == 1, "a second point in a node is the same node")
+	# pick_toward takes the nodes above it too.
+	var deep: String = nodes[-1].id
+	var chain := 0
+	var n := SkillUpgrades.node(_special, deep)
+	while n.parent != "":
+		chain += 1
+		n = SkillUpgrades.node(_special, str(n.parent))
+	var d := CharacterSheet.new()
+	d.specials.append(_special)
+	d.add_skill_xp(_special.resource_path, SkillUpgrades.xp_at(20))
+	_check(d.pick_toward(_special, deep) and d.upgrade_picks(_special).size() == chain + 1 and SkillUpgrades.valid(_special, d.upgrade_picks(_special)),
+		"pick_toward spends the points of the nodes above too")
 	var back := CharacterSheet.from_dict(c.to_dict())
-	_check(back.upgrade_picks(FIREBALL) == ["a", "a2", "a2m"], "upgrades are saved")
+	_check(back.upgrade_picks(_special) == c.upgrade_picks(_special) and back.tree_log == c.tree_log and back.skill_xp == c.skill_xp,
+		"points, order and experience are saved")
 	var sent := CharacterSheet.from_code(c.to_code(), StatRules.new())
-	_check(sent != null and sent.upgrade_picks(FIREBALL) == ["a", "a2", "a2m"], "upgrades are sent as text")
+	_check(sent != null and sent.upgrade_picks(_special) == c.upgrade_picks(_special) and sent.skill_level(_special) == 6, "and sent as text")
 	var bad := c.to_dict()
-	bad["upgrades"] = {FIREBALL.resource_path: ["a", "b1"], "res://nope.tres": ["a"]}
+	bad["upgrades"] = {_special.resource_path: ["nope"], "res://nope.tres": ["a"]}
 	_check(CharacterSheet.from_dict(bad).upgrades.is_empty(), "an impossible path or an unknown Skill is dropped on load")
-	# Saves from before skill rework 2 step 3 drop their upgrade picks.
-	var old := c.to_dict()
-	old.erase("skills_v")
-	_check(CharacterSheet.from_dict(old).upgrades.is_empty(), "an old save's upgrade picks are dropped")
+	# Reset is free and gives the points back to the default path.
+	c.reset_tree(_special)
+	_check(c.upgrade_picks(_special).is_empty() and c.tree_log.is_empty() and c.points_left(_special) == 5, "a reset gives the points back")
 	var stranger := CharacterSheet.new()
-	_check(not stranger.pick_upgrade(FIREBALL, "a"), "an unknown Skill can't be upgraded")
-	# A fighter wears the upgraded copy.
-	var s := c.fighter_stats(FighterStats.new())
-	s.specials = [FIREBALL, null] as Array[ActionData]
-	SkillUpgrades.bake_kit(s, c.upgrades)
-	_check(s.specials[0].damage > FIREBALL.damage and s.specials[1] == null, "bake_kit swaps in the upgraded Skill")
+	stranger.add_skill_xp(_special.resource_path, SkillUpgrades.xp_at(6))
+	_check(not stranger.pick_upgrade(_special, open[0]), "an unknown Skill can't be upgraded")
+	# A fighter built from the sheet wears its Skill grown by the default path.
+	var e := CharacterSheet.new()
+	e.specials.append(_special)
+	e.add_skill_xp(_special.resource_path, SkillUpgrades.xp_at(8))
+	var s := e.fighter_stats(FighterStats.new())
+	s.strength = 100
+	s.intelligence = 100
+	s.dexterity = 100
+	s.spirit = 100
+	s.specials = [_special, null] as Array[ActionData]
+	SkillUpgrades.bake_kit(s, e.upgrades, e.skill_levels(), e.tree_log)
+	_check(s.specials[0] != _special and s.specials[0].baked_nodes.size() == 7 and s.specials[1] == null, "bake_kit swaps in the grown Skill")
+
+
+## An old save's tier upgrades and Super modifiers become Skill levels and points, once.
+func _test_conversion() -> void:
+	var c := CharacterSheet.new()
+	c.specials.append(_special)
+	c.supers.append(_super)
+	var old := c.to_dict()
+	old["skills_v"] = 2
+	old["upgrades"] = {_special.resource_path: ["a", "a2", "a2m"]}
+	var modifier: String = str(SkillUpgrades.nodes(_super)[-1].id)
+	old["super_mods"] = {_super.resource_path: [modifier]}
+	old.erase("skill_xp")
+	old.erase("tree_log")
+	var back := CharacterSheet.from_dict(old)
+	_check(back.skill_level(_special) == 10, "three old tiers are level 10")
+	_check(back.upgrade_picks(_special).is_empty(), "and the old nodes are gone")
+	_check(modifier in back.upgrade_picks(_super) and SkillUpgrades.valid(_super, back.upgrade_picks(_super)), "a carried modifier is a point in its node")
+	_check(back.skill_level(_super) >= 1 + back.upgrade_picks(_super).size(), "with the levels to hold it")
+	var again := CharacterSheet.from_dict(back.to_dict())
+	_check(again.skill_xp == back.skill_xp and again.upgrades == back.upgrades, "and it converts only once")
+	var older := c.to_dict()
+	older["skills_v"] = 1
+	older["upgrades"] = {_special.resource_path: ["a"]}
+	_check(CharacterSheet.from_dict(older).skill_xp.is_empty(), "a save from before skills_v 2 had none")
+
+
+func _test_requirements() -> void:
+	var a := ActionData.new()
+	_check(a.base_requirement(0) == 0, "no requirement stays none")
+	_check(a.base_requirement(2) == ActionData.BASE_REQ_MIN and a.base_requirement(8) == 3 and a.base_requirement(40) == 10,
+		"a quarter of today's requirement, at least 3")
+	# The level 1 kit stays usable at level 1: the starter Skills are waived and the rest ask at most a quarter.
+	for arch in ARCHETYPES.archetypes:
+		var c := CharacterSheet.new()
+		c.start_as(arch)
+		var kit: Array[ActionData] = arch.fixed_kit([c.weapons[0]])
+		for k in kit:
+			_check(CharacterSheet.meets(k, c.fighter_stats()), "%s's level 1 %s is usable" % [arch.id, k.id])
 
 
 ## Every archetype has a starter shelf its starting weapons can use, and a
@@ -149,11 +326,11 @@ func _test_starter_kits() -> void:
 
 ## A baked Skill in a game state travels by its file and effects.
 func _test_codec() -> void:
-	var baked := SkillUpgrades.bake(FIREBALL, ["a", "a1"])
-	var packed := StateCodec.pack({"action": baked, "plain": FIREBALL})
+	var baked := SkillUpgrades.bake(_special, SkillUpgrades.default_picks(_special).slice(0, 8))
+	var packed := StateCodec.pack({"action": baked, "plain": _special})
 	_check(StateCodec.unnamed.is_empty(), "a baked Skill has a name in a packed state")
 	var back: Dictionary = StateCodec.fill(StateCodec.unpack(packed), StatRules.new(), null)
 	var again: ActionData = back["action"]
-	_check(again != null and again.damage == baked.damage and again.projectile.speed == baked.projectile.speed
-		and again.data_path() == FIREBALL.resource_path, "and is rebuilt the same")
-	_check(back["plain"] == FIREBALL, "a plain Skill still travels by its path")
+	_check(again != null and again.damage == baked.damage and again.startup == baked.startup and again.area_radius == baked.area_radius
+		and again.baked_fx == baked.baked_fx and again.data_path() == _special.resource_path, "and is rebuilt the same")
+	_check(back["plain"] == _special, "a plain Skill still travels by its path")

@@ -51,6 +51,11 @@ func count_deed(counter: String, n: int) -> void:
 		_count(counter, n)
 ## The Super's id -> [uses, kills, boss hits].
 var counts := {}
+## Skill experience (trinity step 6b): the Skill's data file -> the damage and healing its hits and
+## heals did this run, and what the run's end made of it (`save_into`): the Skills that gained
+## levels, as [name, level].
+var xp_counts := {}
+var skill_ups: Array = []
 var _serial := -1
 ## Target -> the id of the Super whose hit was the player's last on it ("" for another move).
 var _last_hit := {}
@@ -157,6 +162,7 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 				var skill: ActionData = skills.get(action, null)
 				_count_hit(f, skill)
 				if skill != null:
+					_count_xp(skill, int(e.get("damage", 0)))
 					_count("use:%s" % skill.id, 1)
 					if skill.is_special:
 						_count("special_hits", 1)
@@ -199,6 +205,8 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 			"heal":
 				if e.get("healer", -1) == me or (e.get("target", -1) == me and not e.has("healer")):
 					_count("healed", int(e.get("amount", 0)))
+				if e.get("healer", e.get("caster", -1)) == me and skills.has(e.get("action", &"")):
+					_count_xp(skills[e.action], int(e.get("amount", 0)))
 			"ko":
 				var t: int = e.get("target", -1)
 				if t == me:
@@ -344,6 +352,12 @@ func _count_kill(sim: CombatSim, f: FighterState, t: int) -> void:
 		_count("boss_%s" % foe.unit.id, 1)
 
 
+## A Skill's hit or heal: its damage or healing is its experience (a Skill levels by use).
+func _count_xp(skill: ActionData, amount: int) -> void:
+	if amount > 0 and skill != null and SkillUpgrades.has_tree(skill):
+		xp_counts[skill.data_path()] = int(xp_counts.get(skill.data_path(), 0)) + amount
+
+
 func _count(counter: String, n: int) -> void:
 	if n > 0:
 		quest_counts[counter] = int(quest_counts.get(counter, 0)) + n
@@ -359,8 +373,18 @@ func _add(id: StringName, what: int) -> void:
 ## Adds the counts to `sheet`'s quest flags (SuperMods.counter keys). True
 ## when something was counted.
 func save_into(sheet: CharacterSheet) -> bool:
-	if sheet == null or (counts.is_empty() and quest_counts.is_empty() and best_cast_kills == 0):
+	if sheet == null or (counts.is_empty() and quest_counts.is_empty() and best_cast_kills == 0 and xp_counts.is_empty()):
 		return false
+	var leveled := false
+	for path in xp_counts:
+		var gained := sheet.add_skill_xp(str(path), int(xp_counts[path]) * share_percent / 100)
+		if gained > 0:
+			leveled = true
+			var skill := load(str(path)) as ActionData
+			skill_ups.append([skill.display_name if skill != null else str(path), sheet.skill_levels().get(path, 1)])
+	xp_counts.clear()
+	if leveled:
+		SoundPlayer.sfx(&"skill_level_up")
 	for counter in quest_counts:
 		SkillQuests.add_share(sheet, counter, int(quest_counts[counter]), share_of(counter))
 	quest_counts.clear()
@@ -396,8 +420,11 @@ func share_of(counter: String) -> int:
 	return share_percent
 
 
-## The run's summary line for the Skills learned, "" for none.
+## The run's summary line for the Skills learned and the Skills that gained levels, "" for none.
 func learned_note() -> String:
-	if learned.is_empty():
-		return ""
-	return "Learned: " + ", ".join(learned.map(func(a: ActionData): return a.display_name)) + " (see the Skill book)"
+	var parts := PackedStringArray()
+	if not learned.is_empty():
+		parts.append("Learned: " + ", ".join(learned.map(func(a: ActionData): return a.display_name)) + " (see the Skill book)")
+	if not skill_ups.is_empty():
+		parts.append("Skill levels: " + ", ".join(skill_ups.map(func(u): return "%s %d" % [u[0], u[1]])))
+	return "\n".join(parts)

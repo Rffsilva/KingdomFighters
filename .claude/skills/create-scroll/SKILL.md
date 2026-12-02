@@ -26,9 +26,9 @@ A hybrid: every type scales with both stats equally, so it needs both. A user's 
 
 ## Move set (shared by every Scroll)
 
-- **Proposed**: light a scroll swat, medium a mid-range sacred burst, heavy a long, slow-starting beam (multi-hit projectile); LT a parry.
+- **Proposed**: light a scroll swat, medium a mid-range sacred burst, heavy a long, slow-starting beam (multi-hit projectile); Y its Unique (no parry, no LT move).
 
-**Not built yet.** The first Scroll builds the family's move set in `data/weapons/<its id>/` (see "The move set" in weapon-classes.md); every later Scroll reuses those files. Start from the Catalyst (`data/weapons/catalyst/`) and Super Fireball's beam (`data/supers/super_fireball_beam.tres`, `max_hits`, `hit_interval`) for the heavy. Propose the frame data and wait for the OK before building.
+**Not built yet.** The first Scroll builds the family's move set in `data/weapons/<its id>/` (see "The move set" in weapon-classes.md); every later Scroll reuses those files. Start from a built caster family's moves (the Staff's) and Super Fireball's beam (`data/supers/super_fireball_beam.tres`, `max_hits`, `hit_interval`) for the heavy. Propose the frame data and wait for the OK before building.
 
 ## Steps
 
