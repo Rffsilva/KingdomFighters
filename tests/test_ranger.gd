@@ -376,9 +376,13 @@ func test_vaulting_shot_ends_behind_the_target() -> void:
 	_check(sim.fighters[0].pos.x > sim.fighters[1].pos.x, "ends behind the target")
 
 
+## A quick cast: the shortest cast time (the generator's floor, 30 frames) and a short cooldown.
+const CONFIG_MIN_CAST := 30
+
+
 func test_snap_shot_is_a_fast_bolt() -> void:
-	_check(SNAP_SHOT.startup <= 6 and SNAP_SHOT.cooldown_ticks <= 4 * 60, "fast and quick to come back")
-	_check(_hits(_use(SNAP_SHOT, KNIVES, null, 300, 60)) == 1, "hits from 300 px")
+	_check(SNAP_SHOT.startup <= CONFIG_MIN_CAST and SNAP_SHOT.cooldown_ticks <= 4 * 60, "fast and quick to come back")
+	_check(_hits(_use(SNAP_SHOT, KNIVES, null, 300, 60 + SNAP_SHOT.startup)) == 1, "hits from 300 px")
 
 
 func test_disengage_backs_off_untouchable() -> void:
@@ -401,13 +405,13 @@ func test_eagle_eye_speeds_up_the_user() -> void:
 
 
 func test_heartseeker_hits_twice() -> void:
-	_check(_hits(_use(HEARTSEEKER, RECURVE, null, 200, 90)) == 2, "the arrow pierces for 2 hits")
+	_check(_hits(_use(HEARTSEEKER, RECURVE, null, 200, 90 + HEARTSEEKER.startup)) == 2, "the arrow pierces for 2 hits")
 
 
 func test_arrow_rain_strikes_a_spot_ahead() -> void:
 	# The rain falls 150 px ahead of the archer's center.
 	var gap := 150 - PLAYER.body_radius - DUMMY.body_radius
-	_check(_hits(_use(ARROW_RAIN, RECURVE, null, gap, 90)) == 3, "3 hits on the spot")
+	_check(_hits(_use(ARROW_RAIN, RECURVE, null, gap, 90 + ARROW_RAIN.startup)) == 3, "3 hits on the spot")
 
 
 # --- Supers ---

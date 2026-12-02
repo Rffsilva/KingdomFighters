@@ -94,6 +94,9 @@ Like SF6, a button pressed while the character can't act yet is remembered and c
 ## Casting on release
 Skills start on the tick their button is let go (`SimInput.*_held`, `CombatSim._cast_releases`); a press from the AI or auto combat still casts at once. Held past `cast_tap_ticks` the held direction aims the cast, and a single-target heal lands on the ally nearest that direction (`heal_target_of`, the attack lock's cosine rule), on the caster with no direction.
 
+## Cast times
+Strong spells, heals and shots have a cast time: the Skill's startup, shown as a bar over the head. The caster walks at half speed, a dodge cancels the cast for free, a hit does not stop it, only an Interrupt Skill (one per class) or a Stun does, and the Skill is then locked for 3 s. See [online-combat.md](online-combat.md#cast-times).
+
 ## Cancels
 > **Changed 2026-12-02 (online combat, step 2):** no cancel waits for a hit. A dodge cancels any recovery (it costs its charge); a Skill pressed during any action is queued for 24 frames and starts when the action ends; the Combo chain continues on a press whether or not the last hit landed (a big Super still cancels anything). See [online-combat.md](online-combat.md). The bullets below are the old rule.
 
