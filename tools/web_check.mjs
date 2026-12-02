@@ -53,6 +53,7 @@ if (MODE === "play") {
 		let bar = false;
 		for (let i = 0; i < 400 && !(await page.evaluate(() => window.__wsScene).catch(() => null)); i++) {
 			await sleep(100);
+			if (i % 20 === 19) await page.keyboard.press("Shift").catch(() => {}); // a player's first touch: a browser keeps sound locked until then
 			const l = await lines(page);
 			if (!bar && l.some((x) => /descend|go out/.test(x)) && Object.keys(server.stats.files).some((f) => f.includes("/packs/"))) {
 				await sleep(600);
@@ -68,6 +69,9 @@ if (MODE === "play") {
 		}
 		await sleep(2500);
 		await page.screenshot({ path: `${OUT}/${tag}_${ws}.png` });
+		await page.keyboard.press("Shift").catch(() => {});
+		// The scene's probe waits for the track's stream (its pack lands, sound unlocked) and then reports.
+		for (let i = 0; i < 80 && !(await lines(page)).some((x) => /music=/.test(x)); i++) await sleep(500);
 		const l = await lines(page);
 		console.log("   " + l.join("\n   "));
 		check(l.some((x) => /music=[a-z_]+ playing=\S+ stream=true/.test(x)), `${ws}: the area track is set and its stream loaded (playing may read false: headless Chromium has no audio output)`);

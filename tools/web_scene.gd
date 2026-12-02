@@ -108,6 +108,13 @@ func _stands(scene_name: String) -> void:
 	await _wait_ms(3000)
 	var sp = load("res://scripts/game/sound_player.gd").instance() if ResourceLoader.exists("res://scripts/game/sound_player.gd") else null
 	if sp != null:
+		# Music never blocks: it starts when its pack has landed and the page was touched (a browser keeps sound
+		# locked until then; web_check presses a key). Wait for the stream, up to 30 s, then report.
+		for i in 60:
+			var m = sp.get("_music")
+			if m != null and m.stream != null:
+				break
+			await _wait_ms(500)
 		var track = sp.get("current_music")
 		var player = sp.get("_music")
 		_say("music=%s playing=%s stream=%s" % [track, player.playing if player != null else false, player.stream != null if player != null else false])
