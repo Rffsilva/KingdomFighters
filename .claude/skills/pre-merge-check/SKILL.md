@@ -23,5 +23,12 @@ Merges to `main` run **no tests** (saves Actions minutes), so a red test stays u
 - The slow tests (`test_animation_hitbox`, `test_late_bosses`, descent, combo chain, online_world, combat_sim, courtyard, online_survivors) take minutes: run them only when the change touches what they cover.
 - Red: fix it, or if it is a stale test (a retired mechanic), update the test and say why in the PR. Never skip or delete a test to get green.
 
+## Combat rule changes (gotchas of 2026-12-02)
+- In the cloud, Godot 4.7.1 unpacks from the GitHub release zip to a folder outside the repo; `export GODOT=<binary>` in every shell call, since shell state does not last.
+- `tools/tests_for_changes.py` names `test_hit_look` for any Skill or stage edit; it fails on a stale audit row, so re-run the hit look audit for the changed Skills (`stage=<look>` and `--write`) instead of adding to `KNOWN_FLAGGED`.
+- Never copy an `ActionData` at run time: `StateCodec` rejects an action without a file (descent joins break). Stretch timing in the sim instead.
+- `test_stun` checks the snapshot text's last fields; add new `FighterState` fields before them, not at the end.
+- Take sim measurements after the last code change, and merge `origin/main` before opening the PR: other threads touch `data/specials/` often.
+
 ## 4. Say it
 End the PR (and your reply) with one line: `Tests: <n> run, all green (<list or "server group + test_x">); not run: <what and why>`. Then merge as the project instructions say.
