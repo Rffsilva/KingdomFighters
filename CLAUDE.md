@@ -6,7 +6,7 @@ An **online Kingdom you build with your friends** (the pitch since 2026-12-02): 
 The per-system history (what is built, when, which classes, tests and tools) is in [docs/status.md](docs/status.md), 80 KB. **Never read it whole**: `grep -n -i "<system>" docs/status.md | cut -c1-200`, then read that entry. New status goes there, not here.
 
 The game today, in short:
-- **Kit**: Combo (X), Unique (Y, the shield's Block when one is held), 3 Specials (LB / RB / LT, Mana), 1 Super (RT, 1 to 3 bars), Dodge (B, two charges, no Stamina), Interact (A); one weapon slot (the Hammer, Axe, Flail and Club come with a shield attached: Y blocks, threat x2), no off hand, no dual wield; a poise bar. No Ultimates, no gems or sockets (gear rolls attributes by rarity), no wave Arena, no Gemsmith.
+- **Kit**: Combo (X), Unique (Y, the shield's Block when one is held), 3 Specials (LB / RB / LT, on cooldowns, no Mana), 1 Super (RT, 1 to 3 bars), Dodge (B, two charges, no Stamina), Interact (A); one weapon slot (the Hammer, Axe, Flail and Club come with a shield attached: Y blocks, threat x2), no off hand, no dual wield. **Hits never interrupt**: only a full poise bar stuns, or a control Skill (Stun, Root, Slow, Knockback, Interrupt). Strong Skills have **cast times** (a cast bar, half walking speed, Dodge cancels, an Interrupt stops it); strong enemy attacks are **painted on the ground** before they land. No Ultimates, no gems or sockets (gear rolls attributes by rarity), no wave Arena, no Gemsmith.
 - **Characters**: 10 archetypes, level 1 to 30, 7 stats, levels give stats only, fixed starting kits, Skills earned by Skill quests (Skill book), weapon moves at the Weapon Master, gear in 4 tiers with upgrade levels +1 to +12 at the Celestial Blacksmith.
 - **Modes**: the Kingdom courtyard (NPC stops, quests, guidance), six dungeons of 3 floors to level 30, the Deep (10 Depths), six Open World lands with field bosses and a god each, Survivor mode, Battles (sieges with the Kingdom's army), Duel Pit (at the tiltyard), Versus, Training Room, Tutorial; Online Kingdoms on the hosted server with co-op on rollback netcode.
 - **Kingdom**: Renown, Kingdom level, treasury, bank, the castle (one place: the courtyard in three wards with the great hall in the keep, goods, buildings ordered through a queue, the estate, courtyard stops with levels, the passive tree, sworn fighters), the realm map (land taken in attack sieges pays gold, is upgraded and governed, and is defended against raids). All progression besides a character's is the Kingdom's.
@@ -90,17 +90,17 @@ The skills in `.claude/skills/` are listed with their descriptions in every sess
 - **The skills list page** (https://claude.ai/artifact/NYpJB31iYHtriiyNtQkWVU): a thread that edits a skill runs `python3 tools/gen_skills_page.py` and commits `docs/content/skills-list.html`; the artifact is republished at a release (`deploy-new-development`), not by each thread.
 
 ## Core Rules (always apply)
-- **Everything except movement is an Action** with startup, active and recovery frames. Any new mechanic must follow this.
+- **Everything except movement is an Action** with startup, active and recovery frames; a cast time is an Action's startup. Any new mechanic must follow this.
 - **Engine: Godot 4 with GDScript.** Simulation runs at a **fixed 60 ticks per second**. The **combat sim is deterministic** and separate from rendering (rollback-ready).
 - **Data-driven**: weapons, Skills, enemies, etc. are data, not code. **Every tunable number is a variable**, never hard-coded.
 - **Art stays separate from gameplay code** (art styles may be switchable later).
 - **Three first-class input methods: gamepad, keyboard and touch.** Every action works on all three. Docs use Xbox notation. **8 directions**, no lock-on (only a short-range proximity lock on attacks and Skills, at the light attack's range, toward the opponent nearest the held direction).
-- **PvP is planned.** Combat code must stay symmetric: any fighter can fight any fighter, and players count as Normal-rank enemies. No player-only shortcuts in the sim.
+- **PvP is planned.** Combat code must stay symmetric: any fighter can fight any fighter, and same rules for every fighter, only the data differs. No player-only shortcuts in the sim.
 
 ## Conventions
 - **Frame notation**: **SF** = startup, **AF** = active, **RF** = recovery frames. Written `SF / AF / RF`, e.g. `2 / 10 / 4`.
 - **Contact** = hit or block. **Whiff** = connected with nothing.
-- **Naming**: **Skills** = Specials and Supers (Ultimates were retired into 2-bar Supers, 2026-11-03). **Special** (3: LB / RB / LT on the gamepad; Mana only), **Super** (1 slot: RT; 1 to 3 bars of the **SG**, the Super gauge). Combo is X and Unique Y, A is Interact, B Dodge, LT empty.
+- **Naming**: **Skills** = Specials and Supers (Ultimates were retired into 2-bar Supers, 2026-11-03). **Special** (3: LB / RB / LT on the gamepad; a cooldown each), **Super** (1 slot: RT; 1 to 3 bars of the **SG**, the Super gauge). Combo is X and Unique Y, A is Interact, B Dodge.
 - Numbers in the docs are examples unless stated otherwise.
 - Items marked **Proposed** are Claude's suggestions, not confirmed by the user.
 

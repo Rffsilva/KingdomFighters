@@ -32,6 +32,8 @@ enum Goal {
 	## Take `count` hits (the opponent's attacks that land on you). With
 	## `barrier` only the hits your Barrier soaked up count.
 	HURT,
+	## Interrupt the opponent's cast `count` times (an `interrupted` event on it).
+	INTERRUPT,
 }
 
 ## What the technique is and what it's for: shown on the card that pauses the
@@ -50,7 +52,7 @@ enum Goal {
 ## heavy, special, special_1, special_2, super, dodge, parry,
 ## block, guard_counter. Empty: any.
 @export var roles: Array[StringName] = []
-## What the action was canceled out of: a role, or free, blockstun, hitstun.
+## What the action was canceled out of: a role, or free, blockstun.
 ## Empty: anything.
 @export var from_roles: Array[StringName] = []
 ## HIT: the opponent's combo count after the hit is at least this.

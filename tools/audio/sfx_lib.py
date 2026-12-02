@@ -821,6 +821,37 @@ def stagger():
     return dk.level(dk.punch(x), -18.0)
 
 
+def cast_start():
+    """A cast begins: a soft low hum swelling in under a held breath. Short, low in the mix, nothing rings."""
+    sec = 0.34
+    tt = dk.t(sec) / sec
+    hum = np.sin(dk.glide_phase(92, 104, sec)) * tt ** 1.6
+    hum = hum + 0.4 * np.sin(dk.glide_phase(184, 208, sec)) * tt ** 2.0
+    k = dk.n(0.01)
+    hum[-k:] *= np.linspace(1.0, 0.0, k)
+    return dk.level(dk.mix((hum * 0.7, 0, 1), (dk.inhale(sec, 200, 620, 0.5), 0, 0.5)), -23.0)
+
+
+def cast_release():
+    """A cast lets go: a short soft whump of air, a low body and no tail."""
+    x = dk.mix(dk.body(150, 78, 0.14, 1.4, tau=0.05), (dk.thud(0.08, 420), 0, 0.7),
+               (dk.bp(dk.noise(0.12), 250, 1400) * dk.env_dec(0.12, 0.04, 0.004), 0, 0.6))
+    return dk.level(dk.punch(x), -21.0)
+
+
+def interrupted():
+    """A cast cut off: a dry crack and a dull knock, over in a tenth of a second."""
+    x = dk.mix((dk.crack("blunt", 1.0), 0, 1), (dk.thud(0.07, 650), 0.004, 0.8), (dk.body(170, 90, 0.1, 1.6, tau=0.03), 0.003, 0.6))
+    return dk.level(dk.punch(x), -18.0)
+
+
+def stunned():
+    """A fighter's head rung by its broken guard: a heavy dull thump and a low rumble that dies at once."""
+    x = dk.mix(dk.body(135, 58, 0.3, 1.6, tau=0.09), (dk.thud(0.1, 480), 0, 0.9), (dk.rumble(0.3, 200), 0.02, 0.6),
+               (dk.crunch(0.04, 900, dk.TOP, 0.012), 0, 0.4))
+    return dk.level(dk.punch(x), -17.5)
+
+
 def barrier_hit():
     """A blow on a magic Barrier: a dull glassy knock, deep and cold."""
     x = dk.mix(dk.resonator(330, 0.2, ratios=(1.0, 1.73, 2.41, 3.6), taus=(0.3, 0.2, 0.12, 0.08), drop=0.97) * 0.4,
@@ -1175,6 +1206,10 @@ def recipes():
         r["gem_%s" % name] = fn
     r["dot_tick"] = dot_tick
     r["stagger"] = stagger
+    r["cast_start"] = cast_start
+    r["cast_release"] = cast_release
+    r["interrupted"] = interrupted
+    r["stunned"] = stunned
     r["ko"] = ko
     r["barrier_hit"] = barrier_hit
     r["barrier_break"] = barrier_break

@@ -7,8 +7,8 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "Strong enemies don't flinch from weak hits (their poise is high). This Champion, a tougher kind of enemy, ignores weak hits. Start with a stronger hit so it flinches: your Unique attack. When a hit breaks the poise bar, the enemy is stunned for a moment and can do nothing, then it cannot be stunned again for a while."
-instruction = "Hit the Champion with your Unique attack: {unique}."
+intro = "Hits do not interrupt anyone. Each hit fills the poise bar under an enemy's health, and a strong hit fills it more. When the bar is full the enemy is stunned for a moment and can do nothing, then it can't be stunned again for a while. A Champion, a tougher kind of enemy, has a big bar. Your Unique attack fills it fastest."
+instruction = "Hit the Champion with your Unique attack, {unique}, until its bar is full."
 goal = 1
 roles = Array[StringName]([&"heavy"])
 demo = Array[String](["10 unique"])

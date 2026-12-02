@@ -7,7 +7,7 @@ const LEVEL_NAMES := ["Beginner", "Intermediate", "Advanced"]
 ## What each level is for, and where to go when it's done.
 const LEVEL_BLURBS := [
 	"Moving, the Combo and Unique attacks and the combo chain, dodge charges, the dodge, the shield Block, the Perfect Block and the counter.",
-	"Links, dash attacks and cancels, walls, the shield block and guard counter, weapons in the off hand, and your first Specials. The Specials here belong to a ready-made fighter: in the real game you earn your own as your character levels up.",
+	"Dash attacks and cancels, walls, the shield block and guard counter, weapons in the off hand, your first Specials and casting. The Specials here belong to a ready-made fighter: in the real game you earn your own as your character levels up.",
 	"Supers, poise, status effects, Barrier and a final fight.",
 ]
 const LEVEL_NEXT := [

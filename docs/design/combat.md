@@ -41,25 +41,15 @@ This covers attacks, parries, blocks, dodges, Specials, Supers, Ultimates and we
 - Any action can have a window of **invulnerable frames** (a start frame and a count), e.g. a reversal invulnerable during its SF. The dodge's AF and the parry immunity work the same way.
 
 ## Push Back and Push In
-- **Each attack has its own push**: a distance in pixels along the attacker's facing, spread over a few frames after the hit freeze. **Positive pushes the target back, negative pulls it in.**
-- **Push is always relative to the attacker**: along the attacker's facing, whatever the target's position or facing.
-- **Push applies on hit and on block, never on parry.** In both cases only when the attack's poise is high enough for the target's rank (it would make the target flinch on hit): if a hit wouldn't push, a block doesn't either. A parry leaves the attacker right in front of the parrier, which makes parries more punishing.
-- **No push back on the attacker at walls.** A target pinned against a wall stays in range, so the wall is where big punishes happen.
-- **Proposed** Fists values: light pushes back 8 px, the hook (medium) 12 px, and the heavy **pulls in** 10 px. This keeps light → light → light (light, hook, heavy) connecting, and leaves the target at point blank after the heavy for the heavy → light link.
-
+- **Each attack has its own push**: a distance in pixels along the attacker's facing. **Positive pushes the target back, negative pulls it in.** Push is always relative to the attacker.
+- **A hit pushes only when it stuns** (the poise bar fills) and on a target that is already stunned, so finishers keep their knockback. Otherwise nobody is moved. Bosses are never moved.
+- **No push back on the attacker at walls.** A target pinned against a wall stays in range.
 ## Defense: Block (Y with a shield)
 **Changed 2026-11-26 (trinity step 4a, [roles-and-stats.md](roles-and-stats.md) wins over everything below it in the old text):** nobody parries, and there is no held block. Only a **Shield** defends: with one in hand the **Unique button (Y) is Block** instead of the Unique, and it is today's parry window, `2 / 14 / 6`. During its AF it catches a hit from any direction (a Block event, the old "parry" internally). A missed Block's recovery is its only cost: there is no Stamina. A Block that catches the hit in its first `perfect_parry_frames` (5) active frames is a **Perfect Block**: the attacker is stunned (not a Boss), the attacker's poise bar takes the hit's poise damage, the next hit deals more (riposte), the Super gauge fills, a projectile flies back, and a streak of Perfect Blocks grows an aura. After a Block the Combo, a Special, the Super or a dodge cancel the blockstun (immune through the cancelled move's SF and AF). Seals, Catalysts and Bucklers give no block, and LT does nothing until the third Skill (step 4b). The long text below is the history of the parry and the held block; the numbers of the rewards (`SimConfig.parry_*`) are the Perfect Block's.
 
 
 ## Hitstop (Hit Freeze)
-> **Changed 2026-12-02 (online combat, step 2):** the sim no longer freezes anyone on a hit, a parry or a block (`sim_hitstop` false). The hit event still carries the frames and the view holds the drawn pose for them. The rest of this section is the old rule. See [online-combat.md](online-combat.md).
-
-When an attack makes contact (hit or parry), the fighters freeze for a few frames, like in Street Fighter. It gives hits impact and makes cancels easy to input.
-- **The attacker always freezes**, so cancels are always easy to input.
-- **The defender freezes only if the attack's poise makes it flinch.** Players always do. A Champion, Elite or Boss ignores the freeze from attacks below its rank, so several players can't freeze-lock a tough enemy in co-op.
-- **The hit freeze ladder** (2026-11-11, impact pass, Proposed): the freeze climbs with the size of the blow, in frames: a Combo's first and second hit 6, the third hit (heavy, enders) and the weapon's Unique 10, a Special 12, a Super of 1 bar 16, a Super of 2 or 3 bars 20. A hit that is not the last of a multi-hit Skill keeps at most 4, and an action with no freeze (casts, buffs, heals) stays at 0. The numbers are `tools/hitstop_ladder.json`, read by the generators and `tools/apply_hitstop_ladder.py` (`ActionData.hitstop`, variables). Bosses' own kits, counters, parries and blocks are not on the ladder.
-- During the freeze, action timers, hitstun/blockstun and buffer countdowns pause. The fighter who got hit shakes.
-- **Button presses during the freeze are kept**, and a cancel (gatling or dodge) comes out on the first frame after it. Because the defender's hitstun is frozen too, a cancel pressed anywhere in the freeze gives the same combo.
+**View only since 2026-12-02 (online combat, step 2).** The sim never freezes anyone on a hit, a parry or a block (`sim_hitstop` false). The hit event still carries the frames of the old ladder (a Combo's first two hits 6, the third hit and a Unique 10, a Special 12, a Super 16 to 20, at most 4 on a non-final hit of a multi-hit Skill), and the view (the impact ladder) holds the drawn pose for them, so hits still feel heavy. It never touches the sim. See [online-combat.md](online-combat.md).
 
 ## Input Buffer
 Like SF6, a button pressed while the character can't act yet is remembered and comes out on the first frame it's allowed. This includes cancels: pressing light again a few frames before a light connects makes the gatling come out as soon as possible.
@@ -69,27 +59,23 @@ Like SF6, a button pressed while the character can't act yet is remembered and c
 - The direction of a buffered action is read when it starts, not when the button was pressed.
 - Both windows are variables.
 
-## Hitstun, Poise and Hyperarmor
-> **Changed 2026-12-02 (online combat, step 2):** a hit never flinches or pushes anyone by itself. It deals damage and poise damage; only a full poise bar stops a fighter (Stunned, 90 frames for a player, 30 for a Grunt, 120 and 150 for Champions and Elites, then immune; never a boss), and only a hit that stuns pushes. Player bar 300, Grunt 70, Champion 200, Elite 400. Hyperarmor keeps only its damage cut. Numbers in `data/sim_config.tres`. See [online-combat.md](online-combat.md). The bullets below are the old rule.
+## Stun, Poise and Hyperarmor
+**Changed 2026-12-02 (online combat, step 2).** A hit never flinches anyone by itself. It deals damage and **poise damage**. The only stop from hits is the **poise bar**: when it fills, the fighter is **Stunned** and the bar empties. Players and monsters follow the same rule, only the numbers differ (all in `data/sim_config.tres`):
 
-- Getting hit causes **hitstun**. Defending causes **blockstun**.
-- **Players have no poise.** Hitstun is tuned so poise isn't needed. **Against attacks, a player counts as a Normal-rank enemy**: they flinch and freeze from every hit. This keeps the rules the same in PvP.
-- **Poise levels**, from lowest to highest: **light, medium, heavy, super, ultimate**.
-  - Attacks: **light = RB**, **medium = LB** (off-hand attack), **heavy = RT**.
-  - **Specials**: light, medium or heavy, set per Special.
-  - **Supers**: their own level, **super**.
-  - **Ultimates**: their own level, **ultimate**.
-- **Monsters have 4 poise ranks**. They don't flinch from anything below their rank:
+| Fighter | Poise bar | Stun | Immune afterwards |
+|---|---|---|---|
+| Player | 300 | 90 frames | 360 frames |
+| Grunt (Normal) | 70 | 30 frames (the "stagger") | none |
+| Champion | 200 | 120 frames | 240 frames |
+| Elite | 400 | 150 frames | 360 frames |
+| Boss | 300 | never stunned or moved | |
 
-| Monster rank | Flinches from |
-|---|---|
-| **Normal** | Everything |
-| **Champion** | Medium and above |
-| **Elite** | Heavy and above |
-| **Boss** | Ultimates only |
-
-- **Hyperarmor** is a property of certain attacks, Supers and Ultimates.
-- **Invulnerability**: Supers and Ultimates are invulnerable during their **SF**. Ultimates are also invulnerable during their **AF**.
+- A Grunt breaks on one medium or two lights, so Grunts stay fodder. While immune the bar does not fill.
+- **Poise damage** comes from the attack's poise level (light, medium, heavy, super; the levels are now only the numbers of poise damage, nothing flinches below a rank). A Perfect Block stuns through the same function and immunity.
+- **Hyperarmor** keeps only its damage reduction (and still blocks the stun).
+- **Control Skills** (Stun, Root, Slow, Knockback, Interrupt) stop a fighter on purpose; see [Status Effects](#status-effects-crowd-control).
+- **Invulnerability**: Supers are invulnerable during their **SF**.
+- There is no hitstun or blockstun any more (the data fields `ActionData.hitstun` and `blockstun` are dead and listed in [todo.md](../todo.md) for removal).
 
 ## Casting on release
 Skills start on the tick their button is let go (`SimInput.*_held`, `CombatSim._cast_releases`); a press from the AI or auto combat still casts at once. Held past `cast_tap_ticks` the held direction aims the cast, and a single-target heal lands on the ally nearest that direction (`heal_target_of`, the attack lock's cosine rule), on the caster with no direction.
@@ -97,21 +83,18 @@ Skills start on the tick their button is let go (`SimInput.*_held`, `CombatSim._
 ## Cast times
 Strong spells, heals and shots have a cast time: the Skill's startup, shown as a bar over the head. The caster walks at half speed, a dodge cancels the cast for free, a hit does not stop it, only an Interrupt Skill (one per class) or a Stun does, and the Skill is then locked for 3 s. See [online-combat.md](online-combat.md#cast-times).
 
-## Cancels
-> **Changed 2026-12-02 (online combat, step 2):** no cancel waits for a hit. A dodge cancels any recovery (it costs its charge); a Skill pressed during any action is queued for 24 frames and starts when the action ends; the Combo chain continues on a press whether or not the last hit landed (a big Super still cancels anything). See [online-combat.md](online-combat.md). The bullets below are the old rule.
+## Painted enemy attacks
+A monster's heavy, Unique and Skills wind up for at least 36 frames (0.6 s) and paint their hit shape on the ground, filling as the wind-up runs out; light and medium swings stay quick and small. Bosses keep their own telegraphs. See [online-combat.md](online-combat.md#enemy-attacks).
 
-- **On hit**, all attacks, Specials, Supers and Ultimates can be canceled into a **dodge**.
-- **Some Specials** can be canceled into **Supers and Ultimates**.
-- **Anything can be canceled into the Ultimate**, at any time, **including on whiff**.
-- Apart from the Ultimate, **nothing can be canceled on whiff**.
-- **Any dodge can be canceled into a Super** (either one), at any point of the dodge. This also makes A + X reliable (see [controls.md](controls.md)).
-- **Heavy attacks cancel into Supers** on contact, like into Specials.
-- **Dash attacks**: the **medium attack** cancels the **last 10 frames of a dodge** (see [Dodge](#dodge-a)). Even on whiff: the dodge hits nothing.
-- **Projectile heavies** (Wand, Staff, Catalyst, bow): their AF is over before the projectile lands, so the projectile's contact (hit or block) opens the cancel into Specials and Supers for the rest of the heavy.
-- **A Super or the Ultimate replaces any action still in its SF**: this is the two-button input rule (see [controls.md](controls.md)). The replaced action's Stamina and Special cooldown are given back, since it never came out.
+## Cancels
+**Changed 2026-12-02 (online combat, step 2):** no cancel waits for a hit.
+- **Dodge cancels any recovery** and costs its charge. A dodge also cancels a CAST (the cooldown is kept) or ends a CHANNEL.
+- **A Skill (Special or Super) pressed during any action is queued** for `skill_queue_frames` (24, 0.4 s) and starts when the action ends. The queue never waits for a hit.
+- **A Super replaces any action still in its SF**: this is the two-button input rule (see [controls.md](controls.md)). The replaced action's Special cooldown is given back, since it never came out.
+- **Dash attacks**: the **medium attack** cancels the **last 10 frames of a dodge** (see [Dodge](#dodge-b)), even on whiff.
 
 ## Combos: Gatlings
-Attacks chain into stronger ones by canceling during **any of their AF**, **only on contact** (hit or block, never on whiff):
+Attacks chain into stronger ones by canceling during **any of their AF**, **whether or not the last hit landed** (since 2026-12-02):
 
 | From | Can cancel into |
 |---|---|
@@ -122,9 +105,9 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
 
 - **Gatlings are done by repeating the button that started the chain.** During the cancel window, **light, light, light** gives light → medium → heavy, and **medium, medium** gives medium → heavy. These universal chains are the **only animation cancels from one weapon attack into another**. The other cancels are unchanged: heavy → Specials and Supers on contact, anything → Ultimate (even on whiff), and attacks → dodge on hit.
 - **Every weapon must gatling on its own**: used alone, its light → medium → heavy chain has to combo. **Dual-wield pairings don't have to**: with a one-handed weapon in each hand, the medium comes from the off hand, and if it's too slow to follow the main hand's light (e.g. a slow off hand next to a fast main hand), that pairing simply doesn't gatling.
-- **Any other attack press doesn't cancel.** It's buffered and comes out when the current attack ends, so players can build **manual combos (links)** wherever the frame data allows. On whiff there's no cancel either, so a repeated light is just a new light.
+- **Any other attack press doesn't cancel.** It's buffered and comes out when the current attack ends.
 - **Heavy links into light.** A heavy that hits leaves the attacker with enough frame advantage (Fists: +7) for a light (4 SF) to combo, if it's close enough for the light to reach (point blank). From there a new light gatling can start. Lights and mediums don't link (Fists: +2 and +1).
-- **Combo counter**: hits that land while the target is still in hitstun count as one combo, shown on screen as "N HITS" on the attacker's side.
+- **Combo counter**: hits that land within a short time of each other count as one combo, shown on screen as "N HITS" on the attacker's side.
 - **A gatling keeps the poise of its first attack that hits.** Start with a light and every attack in the chain counts as light. This makes players choose between long combos and staggering tougher enemies.
 - **Supers and Ultimates keep their own poise** (super, ultimate) even inside a chain.
 - **Attacks cost nothing** (no Stamina since 2026-11-26): only their frames limit a chain.

@@ -16,7 +16,7 @@ func _init() -> void:
 	for term in ["Skills", "Specials", "Supers", "big Supers", "Super gauge", "Strength", "Intelligence",
 			"Dexterity", "Spirit", "Speed", "Carry Weight", "Health", "Power",
 			"How damage is calculated", "Armor", "Barrier", "Delayed damage", "Health regeneration",
-			"Frame data", "Startup (SF)", "Active (AF)", "Recovery (RF)", "Frame advantage", "Link",
+			"Frame data", "Startup (SF)", "Active (AF)", "Recovery (RF)", "Stun", "Stagger", "Poise bar", "Cast", "Channel", "Interrupt", "Painted attacks", "Skill queue",
 			"Combo chain", "Cancel", "Poise", "Add, Reduce, Increase and Decrease", "Lifesteal", "Fleetfoot",
 			"Upgrade levels and jewels", "Jewel of Power", "Jewel of Chance", "Jewel of Chaos", "Celestial Blacksmith", "Races and unit types", "Goblin", "Skeleton",
 			"Slippery", "Rattling Bones", "Grunt", "Champion", "Elite", "pile of bones", "Bosses", "Telegraph", "Phases", "Ward", "Bombs", "Gruk Crown-of-Nails", "Zhog the Hexmaster", "Boom the Bomb King", "The Bone King", "The Lich", "The Grave Knight", "Guard", "Rising bones", "Purposes", "Your Skills", "Super modifiers", "Resonance", "Combo finisher", "Displacement", "Reversal"]:
@@ -40,10 +40,16 @@ func _init() -> void:
 		"buff icons")
 	_check(text.contains("+%d damage" % tiers.hit_damage[0]),
 		"buff tier values from BuffTiers")
-	# The Fists light: 4 / 3 / 6 with 10 hitstun is +2 on hit.
-	var light: ActionData = Glossary.FISTS_LIGHT
-	var advantage := light.hitstun - (light.active - 1 + light.recovery)
-	_check(text.contains("first Combo hit is %s on hit" % Glossary._signed(advantage)), "first hit advantage")
+	# The retired rules are gone from the text.
+	for old in ["[b]Hitstun[/b]", "[b]blockstun[/b]", "Frame advantage", "[b]Link[/b]"]:
+		_check(not text.contains(old), "no %s" % old)
+	_check(text.contains("Hits do not interrupt"), "hits do not interrupt")
+
+	# Every status look has its icon, and the Glossary shows the control icons.
+	for id in SkillIcons.LOOKS.status_types:
+		_check(ResourceLoader.exists("res://art/icons/status/%s.png" % id), "status icon %s" % id)
+	for id in ["stunned", "rooted", "slowed", "knockback", "interrupted"]:
+		_check(text.contains("status/%s.png" % id), "the Glossary shows the %s icon" % id)
 
 	_test_picture_view()
 	_test_view_input.call_deferred()

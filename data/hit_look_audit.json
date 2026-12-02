@@ -4224,7 +4224,7 @@
 			"stage": "might_maelstrom"
 		},
 		"cathedral_beam": {
-			"fingerprint": "4839ff2d0f90",
+			"fingerprint": "796ea2f041a5",
 			"group": "faith",
 			"id": "cathedral_beam",
 			"kind": "special",
@@ -4602,7 +4602,7 @@
 			"stage": "faith_sp_burst"
 		},
 		"chains_of_penance": {
-			"fingerprint": "bccb6a863b87",
+			"fingerprint": "d43a586e3932",
 			"group": "faith",
 			"id": "chains_of_penance",
 			"kind": "special",
@@ -6796,7 +6796,7 @@
 			"stage": "wild_sp_strike"
 		},
 		"ember_censer": {
-			"fingerprint": "a38ccbe51cfb",
+			"fingerprint": "2d2c526a9ee1",
 			"group": "faith",
 			"id": "ember_censer",
 			"kind": "special",
@@ -8009,7 +8009,7 @@
 			"stage": "wild_sp_wave"
 		},
 		"fireball": {
-			"fingerprint": "ddb0aa799fdc",
+			"fingerprint": "d26a5e8b0612",
 			"group": "faith",
 			"id": "fireball",
 			"kind": "special",
@@ -10984,7 +10984,7 @@
 			"stage": "faith_heavens"
 		},
 		"heavens_tether": {
-			"fingerprint": "84a74a2dcc21",
+			"fingerprint": "0b6e74b5ff7e",
 			"group": "faith",
 			"id": "heavens_tether",
 			"kind": "special",
@@ -11622,7 +11622,7 @@
 			"stage": "faith_sp_pillar"
 		},
 		"holy_spark": {
-			"fingerprint": "7bbd0c064396",
+			"fingerprint": "b700a755b795",
 			"group": "faith",
 			"id": "holy_spark",
 			"kind": "special",
@@ -14828,7 +14828,7 @@
 			"stage": "wild_sp_buff"
 		},
 		"lumen_shard": {
-			"fingerprint": "351dae02f80c",
+			"fingerprint": "5f45aee26e84",
 			"group": "faith",
 			"id": "lumen_shard",
 			"kind": "special",
@@ -18344,34 +18344,30 @@
 			"stage": "faith_sp_zone"
 		},
 		"radiant_lance": {
-			"fingerprint": "6f858a8bdd2e",
+			"fingerprint": "844b0898c55c",
 			"group": "faith",
 			"id": "radiant_lance",
 			"kind": "special",
 			"scenes": {
 				"decoy": {
-					"flags": [
-						"BACK"
-					],
+					"flags": [],
 					"hit": [
 						4,
 						465
 					],
 					"seen": [
-						-164,
+						-36,
 						436
 					]
 				},
 				"e": {
-					"flags": [
-						"BACK"
-					],
+					"flags": [],
 					"hit": [
 						4,
 						465
 					],
 					"seen": [
-						-164,
+						-36,
 						436
 					]
 				},
@@ -19979,7 +19975,7 @@
 			"stage": "faith_sp_zone"
 		},
 		"saffron_ember": {
-			"fingerprint": "08ef4854f232",
+			"fingerprint": "eb213fc1918c",
 			"group": "faith",
 			"id": "saffron_ember",
 			"kind": "special",

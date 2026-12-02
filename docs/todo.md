@@ -26,6 +26,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 Everything that waits only for Ricardo to look, listen or play, gathered from the sections they were in (2026-11-11, polish thread). A thread that leaves a hand check adds it here, not under its system.
 
 ### Alone, in a browser, on a pad or a phone
+- [ ] **Ricardo's hand checks for Half A**: a Crypt floor alone, a Versus duel, a cast and an Interrupt, a Champion's painted heavy. (added 2026-12-02, step 5)
+  **Status:** ask · **Size:** S · **Waiting for:** Ricardo
 - [ ] **First load and packs in a real browser** (added 2026-12-02, thread "Optimize the game for browser play", [tech.md](tech.md#content-packs)): after the next release open the game in a fresh browser on the Mac and the phone: how long to the menu, the loading bar once on the first Crypt and Scrapmoor entry and never again, music starts in both, the game opens with no connection, "Install" works on the phone. Only headless Chromium played it; Safari and Firefox never did. After a second release: the old tab updates cleanly.
 - [ ] **The castle as one place: walk it** (added 2026-11-14, thread "Castle courtyard"; design: [design/castle.md](design/castle.md)): walk from the gate to the throne at level 10 and at level 30 (and see the shut doors below level 10); open each station in the great hall on pad, touch and mouse; start a two player duel from the Pit Marshal at the tiltyard; judge the look of the whole castle on your machine (dark? the Smithy and Tavern near the wall; the Warden and the Herald stand in front of their own gate and door; the Online sign is partly covered). Shots: `tools/courtyard_shots.gd level=30`. **Status:** ask · **Size:** S · **Waiting for:** Ricardo's hand-check
 - [ ] **Look at the rebuilt armor and weapons** (added 2026-11-14, gear look pass, sheet in project files `gear-look-pass/armor_before_after.png`): in the Armory or the Training Room put on the Assassin's, Wizard's, Ranger's, Cleric's, Gladiator's and Druid's tiers 1 to 4 and say which outlines still read generic. Known weak spots: the Wizard's tier 1 cap and the Cleric's tier 1 coif are still plain blocks from the front; the Barbarian's tier 3 claws and tier 4 runes show less in play than on the icon (the head is seen end-on).
@@ -90,13 +92,14 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
   **Status:** on request · **Size:** M · **Waiting for:** the user asking (and play time)
 
 ## Combat for online play (asked 2026-12-02, design: [design/online-combat.md](design/online-combat.md))
-- [ ] **Half A, the rules**: no flinch on players, view-only hitstop, poise bar by rank, the Skill queue, cast shapes and cast bars, Interrupt, painted enemy attacks, tutorial and Glossary. (added 2026-12-02, lag-tolerant combat thread)
-  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
-  **Ask:** go with the recommended answers in the design's open questions (both halves, Grunts still stagger, casting at half walking speed, small unavoidable Grunt damage)?
+- [x] **Half A, the rules** (built 2026-12-02: no flinch #1058, casts #1061, painted attacks #1062, tutorial, Glossary, sounds, icons and the before/after check in this step's PR, #1063).
 - [ ] **Half B, the owner decides in party play**: the probe on a fake bad link, then dungeons and the Deep, then the other modes and a higher party cap. (added 2026-12-02, lag-tolerant combat thread)
-  **Status:** blocked · **Size:** L · **Waiting for:** Half A, the rules
-- [ ] **Rewrite the overview's Concept and Pillars and CLAUDE.md's Core Rules to the new pitch** once Half A is approved. (added 2026-12-02; design: [design/overview.md](design/overview.md#the-pitch-decided-2026-12-02))
-  **Status:** blocked · **Size:** S · **Waiting for:** Half A, the rules
+  **Status:** ready · **Size:** L · **Waiting for:** nothing (Ricardo's hand checks of Half A first)
+- [x] **Rewrite the overview's Concept and Pillars and CLAUDE.md's Core Rules to the new pitch** (built 2026-12-02, step 5).
+- [ ] **Remove dead data**: `ActionData.hitstun` and `blockstun`, Concussion gems. (added 2026-12-02, step 5)
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [ ] **CHANNEL cast shape has no Skill yet**: the rule is built and tested, no Skill uses it. (added 2026-12-02, step 5)
+  **Status:** on request · **Size:** S · **Waiting for:** a Skill that should channel
 
 ## Roles, stats and Skills (decided 2026-11-26, design: [design/roles-and-stats.md](design/roles-and-stats.md))
 - [ ] **Stats step**: Precision (Dexterity + Speed), school scaling by stat, Spell power, Strength poise and threat, Intelligence cooldown cut, Precision amplifier, one reset of points. (added 2026-11-26, trinity thread)
