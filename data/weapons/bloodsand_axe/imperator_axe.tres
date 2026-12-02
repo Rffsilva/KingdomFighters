@@ -16,13 +16,13 @@ dexterity = 333
 [resource]
 script = ExtResource("1_script")
 id = &"imperator_axe"
-damage = 24
+damage = 17
 requirement = 45
 tier = 4
+family = &"bloodsand_axe"
 shield = true
 shield_look = &"jotun_bulwark"
 defense = ExtResource("shield_guard")
-family = &"bloodsand_axe"
 school = 0
 display_name = "Imperator's Axe"
 projectile_offset = 50

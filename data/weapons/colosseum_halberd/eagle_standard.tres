@@ -15,7 +15,7 @@ dexterity = 277
 [resource]
 script = ExtResource("1_script")
 id = &"eagle_standard"
-damage = 36
+damage = 25
 requirement = 45
 tier = 4
 family = &"colosseum_halberd"

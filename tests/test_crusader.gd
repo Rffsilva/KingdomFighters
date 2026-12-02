@@ -269,26 +269,26 @@ func test_crusader_is_in_the_catalog() -> void:
 
 func test_censer_flail_stats() -> void:
 	_check(FLAIL.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.HOLY], "Melee and Holy")
-	_check(FLAIL.damage == 21 and not FLAIL.two_handed, "14 damage, weight 5, one-handed")
+	_check(FLAIL.damage == 16 and not FLAIL.two_handed, "14 damage, weight 5, one-handed")
 	for sc in [FLAIL.scaling]:
 		_check(sc.strength == 364 and sc.spirit == 364, "scales Str 364 / Spirit 364")
 	_check(FLAIL.light_attack == MACE.light_attack and FLAIL.medium_attack == MACE.medium_attack
 		and FLAIL.heavy_attack == MACE.heavy_attack and (FLAIL.defense == MACE.defense or FLAIL.shield), "the Flails' move set")
-	_check(FLAIL.attack_damage(FLAIL.light_attack) == 13, "light: 9 at 0 stats")
+	_check(FLAIL.attack_damage(FLAIL.light_attack) == 10, "light: 9 at 0 stats")
 	_check(FLAIL.school == WeaponData.School.MELEE and MACE.school == WeaponData.School.MELEE,
 		"Melee school: Strength grows both")
 
 
 func test_dawnbreaker_stats() -> void:
 	_check(STAR.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.HOLY], "Melee and Holy")
-	_check(STAR.damage == 16 and STAR.two_handed, "10 damage, weight 10, two-handed")
+	_check(STAR.damage == 11 and STAR.two_handed, "10 damage, weight 10, two-handed")
 	for sc in [STAR.scaling]:
 		_check(sc.strength == 303 and sc.spirit == 303, "scales Str 303")
 	var moves := [STAR.light_attack, STAR.medium_attack, STAR.heavy_attack]
 	for k in 2:
 		_check(moves[k].damage_percent < moves[k + 1].damage_percent,
 			"%s hits softer than %s" % [moves[k].display_name, moves[k + 1].display_name])
-	_check(STAR.attack_damage(STAR.light_attack) == 14 and STAR.attack_damage(STAR.heavy_attack) == 27,
+	_check(STAR.attack_damage(STAR.light_attack) == 10 and STAR.attack_damage(STAR.heavy_attack) == 19,
 		"light 16, heavy 31 at 0 stats")
 	# Slower than the Flails, faster than the Greatmaul (Colossal).
 	_check(STAR.light_attack.startup > MACE.light_attack.startup and STAR.heavy_attack.startup < 30,

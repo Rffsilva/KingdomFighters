@@ -99,6 +99,33 @@ The web build is a small **core** plus **content packs** fetched when needed and
 
 First dungeon (Crypt): `goblin_base` + `goblin_dungeon` = 12 MB. The core download is estimated with gzip (what a web server sends for the wasm); the pck is mostly pictures and sound and gains little. `index.wasm` alone is 37.7 MiB (9.6 MB gzip), so the core's pictures and sound (`sfx.bank` 12 MB, icons 7.5, the starting kits' and NPCs' gear 13, theme stings 4) are what is left to squeeze (bundle C).
 
+**Measured** (2026-12-02, `tools/web_measure.mjs`, headless Chromium 1280x720, a profile on disk, the server like GitHub Pages: gzip for wasm and js, the pck raw, max-age 600; **before** = the commit before the packs, `abb5c53b`, plus the measurement scene; **after** = the split build with the service worker). **Headless Chromium draws with software GL (SwiftShader), so frame times compare builds with each other; they are not what a player sees** (4 to 7 frames a second here). Memory is the sum over all Chromium processes, so it carries SwiftShader's own buffers.
+
+| | before | after |
+|---|---:|---:|
+| First load to the main menu, bytes fetched | 238.4 MB | 68.0 MB |
+| Same, seconds, unthrottled | 7.1 s | 6.0 s |
+| Same, seconds, 20 Mbit/s | 106.0 s | 33.7 s |
+| Fetched in all after 15 s idle at the menu | 238.4 MB | 85.5 MB (the idle packs and the worker's install) |
+| Warm reload: bytes, seconds | 228.6 MB (Chromium's HTTP cache does not keep a 228 MB pck), 5.1 s | 0 MB (service worker), 4.3 s |
+| Menu memory: JS heap, wasm, all processes (RSS) | 9.5, 199, 1249 MB | 10.1, 199, 1168 MB |
+| Menu texture / video memory (`RENDER_TEXTURE_MEM_USED`) | 10.6 / 29 MB | 10.6 / 29 MB |
+| Courtyard frame, average / 95th percentile | 249 / 450 ms | 211 / 267 ms |
+| Crypt fight frame | 150 / 200 ms | 142 / 183 ms |
+| Open World walk frame | 254 / 333 ms | 242 / 333 ms |
+| Texture memory in the courtyard / Crypt / land | 296 / 141 / 212 MB | 213 / 145 / 211 MB |
+
+What it shows: the first load is 3.5 times smaller and 3 times faster on a 20 Mbit line, a reload fetches nothing, the tab at the menu is no bigger (the wasm heap is the same 199 MB in both: the pck sits in the engine's memory file system, outside it). Frame times are the same within the noise: the packs change what is loaded, not what is drawn. Not built, bigger: the menu's quiet prefetch pulls about 17 MB (the Crypt's packs) in the first 15 seconds, which competes with the player's own first click on a slow line (hold it until the first scene change or a quiet 10 seconds); a mounted pack stays in the memory file system for good (a pack that was fetched cannot be unmounted by the engine); the 1.2 GB the tab holds at the menu in this container is mostly the software renderer, a real GPU tab needs a measurement on Ricardo's Mac and phone.
+
+**Real play check** (`node tools/web_check.mjs --mode play`, 2026-12-02): through `tools/web_scene.tscn` (a level 10 Barbarian with a war hammer, the courtyard's own `_on_descend` and `_go_out`) the split build enters the Crypt (8 packs, the gear packs among them) and the Scrapmoor: the loading bar shows with its size, fighters, enemies, ground and the area track (set, its stream loaded; headless Chromium has no audio output, the unsplit build reads the same) match the unsplit build's screenshot. A pack the server refuses once is carried by the fetch's three tries; refused every time, the bar says "No connection" and Retry (Enter) fetches again. `tools/check_web_export.gd` passes on the split core.
+
+## Installable and offline
+The web build is a PWA (2026-12-02, spec "Browser-first: content packs", row B). Godot's own `progressive_web_app/*` option stays **off**: its worker is named by the export's time, not by our build id, caches the pck the first time it is asked for and serves an offline page of its own, and its files do not know the `kf-build` stale check; ours is a small worker in the repository.
+- `tools/web/sw.js` is the template; `python3 tools/web/make_pwa.py --dir build/web --build-id <id>` (the deploy workflow runs it after the split and the stamp) writes `sw.js` with the build id and the core file list (index.html, index.js, index.wasm, the core index.pck, the two worklets, the icons, the manifest), `manifest.webmanifest` (relative `start_url` and `scope`, so it works under `/KingdomFighters/`) and `icon-192.png` / `icon-512.png`.
+- One Cache Storage cache per build, `kf-core-<id>`. The worker installs by fetching every core file with `cache: "no-cache"` (the browser revalidates, a 304 costs nothing; a first visit pays no second download), then takes over at once and deletes the older `kf-core-*` caches, so **the files of one build are never mixed with another's** (a core pck names the packs of its own manifest). A request for a fresh copy (`cache: reload / no-store`) goes to the network. It never touches `kf-packs-v1`: the packs stay in ContentPacks' own cache, which the fetch shim reads before the network, so a pack fetched once opens offline.
+- The page registers it (`tools/web/head_include.html`, and the Web preset's copy: edit both, `tests/test_input_bindings.gd` checks they match) once the engine has started and 3 seconds more, so the first load is not slowed. When the stale check (`version.txt` against the `kf-build` meta) finds a new build and a worker controls the page, it asks the worker to update and reloads once it has taken over.
+- Offline: the page, the engine and the menu open from the worker's cache, a dungeon whose packs were fetched opens, a pack never fetched shows the loading bar's "No connection" with Retry. Checked by `node tools/web_check.mjs --mode offline` (Chromium: load once, stop the server, reload; the rotate card still turns a phone held upright). Not checked: Safari and Firefox, the install prompt on a phone, an update across two real deploys (hand-check).
+
 ## Desktop builds
 - **Steam release, step S1** (2026-11-12, Ricardo 2026-11-12: public launch on Steam, Windows, Linux and Mac; builds go to a beta Steam branch first; Proposed, spec in project files `specs/steam-release.md`): the game exports as a desktop program too. `export_presets.cfg` has **Windows Desktop** (x86_64, pck embedded, `build/windows/KingdomFighters.exe`), **Linux Desktop** (x86_64, `build/linux/KingdomFighters.x86_64`) and **macOS** (universal, zip, Godot's built-in ad-hoc signing, bundle id `com.kingdomfighters.game`, `build/mac/KingdomFighters.zip`), each with the feature tag `desktop_release`; `build/` is git-ignored. The Web and Linux Server presets are untouched.
 - **CI**: `.github/workflows/build-desktop.yml`, by hand only (`sha` input), installs Godot 4.7.1 and the Windows, Linux and macOS release templates, exports the three presets, starts the Linux build headless for 6 seconds as a smoke test and keeps the three builds as artifacts. No secret is used and nothing is published.
@@ -158,7 +185,7 @@ Performance pass 2026-11-13 (Ricardo: "the game is heating my Mac"). The view dr
 
     Open World ground alone: edges 1.5 to 0.65, paths 1.35 to 0.6, `draw_floor` 6.4 to 4.9. Draw calls are unchanged (the same draws are made). The `cpu` number of the `perf` step did not show these cuts (it moves in steps of about 3 ms in a headless run): use section timers.
   - **The pictures match**: 193 frames of seven clips (`tools/play/look/`: hammer closeup, Skill effects, ground effects, the impact ladder, the monsters and the skeletons' lineups, the Crypt fight; a shot after every step, `--fixed-fps 60`, a fixed `seed()` and a fresh `XDG_DATA_HOME`) are pixel for pixel the same before and after, and the Open World walks (three scripts) byte for byte. One thing was held still for the comparison: a hit's twist side and the sparks' spread are picked from the fighter's object id (`get_instance_id() % 2`), which changes with the order objects are made in, so it differs between two builds.
-- Not done yet (in [todo.md](todo.md), Performance): numbers from Ricardo's Mac and from the web build.
+- Not done yet (in [todo.md](todo.md), Performance): numbers from Ricardo's Mac; the web build's first numbers are in Content packs.
 
 ## Memory
 

@@ -15,7 +15,7 @@ dexterity = 392
 [resource]
 script = ExtResource("1_script")
 id = &"black_ice_spellblade"
-damage = 14
+damage = 11
 requirement = 45
 tier = 4
 family = &"gloamfrost_spellblade"

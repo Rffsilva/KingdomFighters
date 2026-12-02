@@ -69,7 +69,7 @@ const TERM_ICONS := {
 	"Super modifiers": ["res://art/icons/cards/mark_evolve.png", &""],
 	"Purposes": ["res://art/icons/skills/rune.png", &"grace"],
 	"Your Skills": ["res://art/icons/skills/verse.png", &"grace"],
-	"Diminishing returns": ["res://art/icons/cards/axis_cost.png", &""],
+	"Every point counts the same": ["res://art/icons/cards/axis_cost.png", &""],
 	"Strength": ["stat:strength", &""],
 	"Intelligence": ["stat:intelligence", &""],
 	"Precision": ["stat:dexterity", &""],

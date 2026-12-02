@@ -14,7 +14,7 @@ dexterity = 377
 [resource]
 script = ExtResource("1_script")
 id = &"stormfeather_longbow"
-damage = 15
+damage = 14
 requirement = 90
 tier = 4
 family = &"galewing_recurve"

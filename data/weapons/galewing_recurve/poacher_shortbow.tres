@@ -14,7 +14,7 @@ dexterity = 396
 [resource]
 script = ExtResource("1_script")
 id = &"poacher_shortbow"
-damage = 12
+damage = 11
 requirement = 6
 tier = 1
 family = &"galewing_recurve"

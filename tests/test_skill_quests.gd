@@ -231,6 +231,7 @@ func _test_new_counters() -> void:
 	sim.add_fighter(player, Vector2i(0, 0), 0)
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
+	dummy.max_health *= 10  # survives the whole chain whatever the damage tuning
 	sim.add_fighter(dummy, Vector2i(player.body_radius + dummy.body_radius + 20, 0), 4)
 	var tally := SuperTally.new()
 	tally.enabled = true

@@ -22,7 +22,7 @@ static func attack_damage_milli(w: WeaponData, a: ActionData, stats: FighterStat
 	if w == null or a == null:
 		return 0
 	var base := w.attack_damage(a) * 1000 * GearLevels.percent(w) / 100
-	var scaled := rules.grow(base, stats, w.school_stat())
+	var scaled := rules.grow_by(base, stats, w.school_stats())
 	scaled = scaled * rules.amplifier_permille(stats) / 1000
 	return scaled * stats.damage_percent() / 100 * rules.soldier_level_damage_percent(stats) / 100
 
@@ -38,7 +38,15 @@ static func base_text(w: WeaponData) -> String:
 ## "Melee: Strength grows its damage 4.0% a point" (the school of its Combo and Unique), and its Spell power
 ## for a caster weapon.
 static func scaling_text(w: WeaponData, rules: StatRules) -> String:
-	var text := "%s: %s grows its damage %s%% a point" % [SCHOOL_NAMES[w.school],
+	var keys := w.school_stats()
+	var text := ""
+	if keys.size() == 2:
+		text = "Hybrid: %s and %s grow its damage %s%% a point each, on a %d%% base" % [STAT_NAMES[keys[0]], STAT_NAMES[keys[1]],
+			String.num(rules.hybrid_damage_tenths_per_point / 10.0, 2), rules.hybrid_base_percent]
+		if w.spell_power > 0:
+			text += "\nSpell power %d: added to your Spells and Incantations" % w.spell_power
+		return text
+	text = "%s: %s grows its damage %s%% a point" % [SCHOOL_NAMES[w.school],
 		STAT_NAMES[w.school_stat()], String.num(rules.school_damage_tenths_per_point / 10.0, 1)]
 	if w.spell_power > 0:
 		text += "\nSpell power %d: added to your Spells and Incantations" % w.spell_power

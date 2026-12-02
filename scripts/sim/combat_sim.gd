@@ -496,6 +496,27 @@ func school_stat_of_action(f: FighterState, a: ActionData) -> StringName:
 	return best
 
 
+## The stats that grow action `a`'s damage for `f`: two for a hybrid action (a hybrid weapon's own move, or a Skill
+## with two nonzero requirements, one of them its own school's stat; decided 2026-12-02), else the one school stat
+## (none: empty).
+func school_stats_of_action(f: FighterState, a: ActionData) -> Array:
+	var own := weapon_with_move(f, a)
+	if own:
+		return own.school_stats()
+	var named: Array = []
+	for pair in [[&"strength", a.requires_strength], [&"intelligence", a.requires_intelligence],
+			[&"dexterity", a.requires_dexterity], [&"spirit", a.requires_spirit]]:
+		if pair[1] > 0:
+			named.append(pair[0])
+	# Two requirements make a hybrid Skill when one of them is its own school's stat (a Skill typed Magic that needs
+	# Strength and Spirit stays a pure Intelligence Skill).
+	if named.size() == 2 and (a.required_class == ActionData.WeaponClass.NONE
+			or WeaponData.stat_of_class(a.required_class) in named):
+		return named
+	var one := school_stat_of_action(f, a)
+	return [one] if one != &"" else []
+
+
 ## The Spell power (damage points) the weapons in hand of Skill type `c` add to a Spell or Incantation: the
 ## highest of them, at its upgrade level.
 func spell_power_of(f: FighterState, c: int) -> int:
@@ -506,8 +527,8 @@ func spell_power_of(f: FighterState, c: int) -> int:
 
 
 ## `amount` grown by the stat `key` of `f` (the school rate); no stat: as it is.
-func _school_grow(f: FighterState, amount: int, key: StringName) -> int:
-	return rules.grow(amount, f.stats, key) if key != &"" else amount
+func _school_grow(f: FighterState, amount: int, keys: Array) -> int:
+	return rules.grow_by(amount, f.stats, keys)
 
 
 ## Damage (×1000, before armor) of one hit of `a` by `f` (docs/design/roles-and-stats.md, "The stats"):
@@ -542,10 +563,10 @@ func _rage_percent(f: FighterState) -> int:
 func _hit_damage_base_milli(f: FighterState, a: ActionData, _melee: bool) -> int:
 	var own := weapon_with_move(f, a)
 	if own:
-		return rules.grow(_attack_base_milli(own, a) * GearLevels.percent(own) / 100,
-			f.stats, own.school_stat())
+		return rules.grow_by(_attack_base_milli(own, a) * GearLevels.percent(own) / 100,
+			f.stats, own.school_stats())
 	var c := a.required_class
-	var key := school_stat_of_action(f, a)
+	var key := school_stats_of_action(f, a)
 	if c == ActionData.WeaponClass.MELEE or c == ActionData.WeaponClass.RANGED:
 		var held := weapons_of_type(f, c)
 		if held.is_empty() or a.damage_percent <= 0:
@@ -2887,8 +2908,14 @@ func _apply_self_effects() -> void:
 ## A Skill's heal for `f` (Health x 1000): `base` grown by Spirit (the school rate) and the Precision amplifier,
 ## with the Skill's Upgrade levels and Increase Skill healing gems.
 func skill_heal_milli(f: FighterState, a: ActionData, base: int) -> int:
-	return (base * 1000 * rules.heal_permille(f.stats) / 1000 * rules.amplifier_permille(f.stats) / 1000 * gear_level_percent(f, a) / 100
+	return (base * 1000 * rules.heal_permille(f.stats, _heal_stats(f, a)) / 1000 * rules.amplifier_permille(f.stats) / 1000 * gear_level_percent(f, a) / 100
 		* (100 + skill_attribute(f, a, AttributeData.Effect.INCREASE_SKILL_HEALING)) / 100)
+
+
+## The stats that grow a heal: Spirit, or the two stats of a hybrid Skill (two nonzero requirements).
+func _heal_stats(f: FighterState, a: ActionData) -> Array:
+	var keys := school_stats_of_action(f, a)
+	return keys if keys.size() == 2 else [&"spirit"]
 
 
 ## A party heal: heals by `amount_milli` every ally of fighter `i` within

@@ -283,8 +283,8 @@ static func _purposes() -> String:
 static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
 	var bars_per_point := _milli(r.super_capacity_milli_per_point * 1000 / (c.super_bar_size * 1000))
 	return _section("Stats, damage and defenses", h, "Your stats and weapons decide how hard you hit, and your armor decides how much you survive.") + """Every stat starts at 0 and there's no limit on where points go. There are four [b]combat stats[/b] (Strength, Precision, Intelligence, Spirit), one for each school of damage, and two stats that help every build (Carry Weight, Health).
-[b]Diminishing returns[/b]: points are worth %d%% each up to %d, %d%% up to %d and %d%% after. So 60 points count as %s and 80 as %s. Every number below counts these effective points, which makes spreading points worthwhile.
-[b]Schools[/b]: every attack belongs to a school, and the stat of that school grows its damage by %s%% per point. Melee (Strength), Ranged (Precision), Spells (Intelligence) and Incantations (Spirit). A weapon's Combo and Unique use the school of the weapon; a Skill uses its own type.
+[b]Every point counts the same[/b]: there are no diminishing returns, so the 100th point in a stat is worth as much as the first. Pure builds (one school) scale harder; hybrid builds (two schools) start higher and scale lower.
+[b]Schools[/b]: every attack belongs to a school, and the stat of that school grows its damage by %s%% per point. A hybrid action (a hybrid weapon's own moves, or a Skill that needs two stats) is grown by both its stats at %s%% a point each, on a %d%% base: ahead of a pure build at low points, behind past about 100. Melee (Strength), Ranged (Precision), Spells (Intelligence) and Incantations (Spirit). A weapon's Combo and Unique use the school of the weapon; a Skill uses its own type.
 [b]Strength[/b]: Melee damage, and %d%% more max poise and poise damage dealt per point.
 [b]Precision[/b]: Ranged damage, and a flat amplifier on all your damage and healing, whatever the school: +%s%% per point.
 [b]Intelligence[/b]: Spell damage, and your Special cooldowns are %s%% shorter per point.
@@ -292,9 +292,8 @@ static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
 [b]Regeneration[/b]: no stat changes it. Health refills from empty in {health} seconds, for everyone.
 [b]Carry Weight[/b]: +%d carry capacity per point. Capacity is how much weight in armor you can wear (weapons weigh nothing): a piece that would take you over it cannot be put on, and Reset points takes armor off, helm first, until you fit. Heavier armor protects more, and it's your main way to stay alive. You start with %d, plus %d per level.
 [b]Health[/b]: +%d max Health per point. It is flat Health, added to your base Health and your levels; armor that gives Percent Health then multiplies the total.""".replace("{health}", str(r.health_regen_seconds)) % [
-		r.percents[0], r.thresholds[0], r.percents[1], r.thresholds[1], r.percents[2],
-		_milli(r.effective_milli(60)), _milli(r.effective_milli(80)),
 		_num(r.school_damage_tenths_per_point / 10.0, 1),
+		_num(r.hybrid_damage_tenths_per_point / 10.0, 2), r.hybrid_base_percent,
 		r.poise_percent_per_point,
 		_num(r.amplifier_hundredths_per_point / 100.0, 2),
 		_num(r.cooldown_cut_tenths_per_point / 10.0, 1),
@@ -306,7 +305,7 @@ static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
 static func _power(r: StatRules, h: Color) -> String:
 	return _part("Weapons and schools", h) + """[b]Weapon types[/b]: a weapon is Melee, Ranged, Magic or Holy, or several of them (a throwing axe can be Melee and Ranged). Its types decide which Skills it lets you use.
 [b]Base damage[/b]: every weapon has one. Its Combo hits and its Unique deal a percent of it (the chain's hits less than 100%% to a bit over, the Unique more), and so do Melee and Ranged Skills. Caster weapons have a low base damage: their strength is in their spells.
-[b]School[/b]: each weapon has one school for its Combo and Unique, Melee, Ranged, Spells or Incantations, and the stat of that school grows the damage (%s%% per effective point). Weapons carry no scaling weights any more. A hybrid weapon uses one stat only. It still needs points in the stats it names to be wielded.
+[b]School[/b]: each weapon has one school for its Combo and Unique, Melee, Ranged, Spells or Incantations, and the stat of that school grows the damage (%s%% per effective point). Weapons carry no scaling weights any more. A hybrid weapon (two types) grows its own moves by both of its stats, at a lower rate and a higher base.
 [b]Spell power[/b]: a caster weapon (staff, wand, sceptre, tome, scroll) carries Spell power, more with its tier and its upgrade level. It is added to the damage of your Spells and Incantations, which never use the weapon's base damage.
 [b]Shield weapons[/b]: the Hammer, Axe, Flail and Club families come with a shield attached. Y blocks instead of the Unique, the shield doubles your threat, and the weapon still deals its damage. Two-handers give up the shield for damage. There is no off hand, no dual wielding and no separate Shield, Seal, Catalyst or Buckler. You pick your starting weapon when you create a character. Your damage bonus is shown in the Training Room's Character tab.
 [b]Weapon readout[/b]: the Armory and the Celestial Blacksmith show each weapon's base damage, its school, your damage bonus with it and the damage its Combo chain and its Unique deal you now (upgrade level included, before the target's armor). The Blacksmith also shows what the next level would deal.

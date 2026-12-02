@@ -15,12 +15,12 @@ spirit = 417
 [resource]
 script = ExtResource("1_script")
 id = &"loremaster_scroll"
-damage = 16
+damage = 13
 requirement = 30
 tier = 3
 family = &"litany_scroll"
 school = 2
-spell_power = 5
+spell_power = 3
 display_name = "Loremaster's Scroll"
 projectile_offset = 30
 scaling = SubResource("StatScaling_1")

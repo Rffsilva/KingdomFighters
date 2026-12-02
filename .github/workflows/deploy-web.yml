@@ -90,6 +90,10 @@ jobs:
           cat build/pack-sizes.md >> "$GITHUB_STEP_SUMMARY"
           test -d build/web/packs
           ~/godot/godot --headless --path . --script res://tools/check_web_export.gd
+          # Installable and offline (docs/tech.md): sw.js (the core files, this build's id), the manifest, the icons.
+          python3 -m pip install --quiet pillow
+          python3 tools/web/make_pwa.py --dir build/web --build-id "$build_id"
+          test -f build/web/sw.js
 
       - uses: actions/upload-pages-artifact@v4
         with:

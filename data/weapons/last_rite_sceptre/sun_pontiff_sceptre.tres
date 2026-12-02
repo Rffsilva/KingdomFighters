@@ -14,12 +14,12 @@ spirit = 533
 [resource]
 script = ExtResource("1_script")
 id = &"sun_pontiff_sceptre"
-damage = 24
+damage = 23
 requirement = 90
 tier = 4
 family = &"last_rite_sceptre"
 school = 3
-spell_power = 4
+spell_power = 5
 display_name = "Sun Pontiff's Sceptre"
 projectile_offset = 55
 two_handed = true

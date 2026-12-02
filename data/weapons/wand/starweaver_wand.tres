@@ -15,12 +15,12 @@ dexterity = 128
 [resource]
 script = ExtResource("1_script")
 id = &"starweaver_wand"
-damage = 26
+damage = 25
 requirement = 90
 tier = 4
 family = &"wand"
 school = 2
-spell_power = 4
+spell_power = 5
 display_name = "Starweaver Wand"
 projectile_offset = 35
 scaling = SubResource("StatScaling_1")
