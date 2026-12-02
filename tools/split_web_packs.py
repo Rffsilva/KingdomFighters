@@ -21,6 +21,7 @@ import os
 import re
 import struct
 import sys
+import zlib
 
 ALIGN = 16
 HEADER_RESERVED = 16
@@ -170,7 +171,9 @@ def main():
     ap.add_argument("--web", default="build/web")
     ap.add_argument("--config", default="data/packs/packs.json")
     ap.add_argument("--max-pack-mb", type=float, default=15.0)
-    ap.add_argument("--max-core-mb", type=float, default=0.0, help="fail when the core pck is bigger (0: no check)")
+    ap.add_argument("--max-core-mb", type=float, default=0.0,
+            help="fail when the core download (index.pck + index.wasm, gzip-compressed as a web server sends them) "
+                 "is bigger, in MB of 1,000,000 bytes (0: no check)")
     ap.add_argument("--sizes-json", default="", help="write the export size of every source path here (gen_content_packs.py)")
     ap.add_argument("--table", default="", help="write the sizes table (markdown) here")
     args = ap.parse_args()
@@ -179,8 +182,13 @@ def main():
     packs, rules, idle = load_config(args.config)
     with open(pck_path, "rb") as f:
         version, entries = read_pck(f.read())
-    if any(e.path == MANIFEST_PATH for e in entries):
-        raise SystemExit("index.pck is already split: export again")
+    old = [e for e in entries if e.path == MANIFEST_PATH]
+    if old:
+        # Already split (a new packs.json to try without exporting again): put the packs back first.
+        entries = [e for e in entries if e.path != MANIFEST_PATH]
+        for p in json.loads(old[0].data)["packs"]:
+            with open(os.path.join(args.web, p["file"]), "rb") as f:
+                entries += read_pck(f.read())[1]
     groups, sizes = split(entries, rules)
     if args.sizes_json:
         with open(args.sizes_json, "w") as f:
@@ -229,9 +237,14 @@ def main():
 
     wasm = os.path.join(args.web, "index.wasm")
     wasm_bytes = os.path.getsize(wasm) if os.path.exists(wasm) else 0
-    lines = ["| pack | MB | files |", "|---|---:|---:|", "| core index.pck | %.1f | %d |" % (len(core) / 1048576, len(core_files)),
+    # What the browser downloads: the server gzips the wasm; the pck is mostly pictures and sound (little to gain).
+    wire = len(zlib.compress(core, 6))
+    if wasm_bytes:
+        with open(wasm, "rb") as f:
+            wire += len(zlib.compress(f.read(), 6))
+    lines = ["| pack | MiB | files |", "|---|---:|---:|", "| core index.pck | %.1f | %d |" % (len(core) / 1048576, len(core_files)),
             "| index.wasm | %.1f | |" % (wasm_bytes / 1048576)]
-    lines.append("| **core download** | **%.1f** | |" % ((len(core) + wasm_bytes) / 1048576))
+    lines.append("| **core download, gzip (%.1f MB of 1,000,000 bytes)** | **%.1f** | |" % (wire / 1e6, wire / 1048576))
     for pid, size, count in sorted(rows, key=lambda r: -r[1]):
         lines.append("| %s | %.1f | %d |" % (pid, size / 1048576, count))
     lines.append("| %d packs, %.1f MB in all | %.1f | |" % (len(rows), sum(r[1] for r in rows) / 1048576,
@@ -248,8 +261,8 @@ def main():
     if too_big:
         print("packs over %.0f MB: %s" % (args.max_pack_mb, ", ".join(too_big)), file=sys.stderr)
         return 2
-    if args.max_core_mb and len(core) > args.max_core_mb * 1048576:
-        print("the core pck is over %.0f MB" % args.max_core_mb, file=sys.stderr)
+    if args.max_core_mb and wire > args.max_core_mb * 1e6:
+        print("the core download is %.1f MB, over %.0f MB" % (wire / 1e6, args.max_core_mb), file=sys.stderr)
         return 2
     return 0
 

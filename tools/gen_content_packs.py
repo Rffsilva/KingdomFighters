@@ -258,6 +258,15 @@ def main():
     for gid, (unit, gtracks) in GODS.items():
         for t in gtracks:
             music("god_" + gid, t)
+    # Ambience beds by place (the courtyard's stays core): the dungeon's race base; the siege's with the modes.
+    for bed in sorted(f[:-4] for f in os.listdir(os.path.join(ROOT, "audio/ambience")) if f.endswith(".ogg")):
+        owner = dungeon_music.get(bed) or dungeon_music.get(bed.split("_rain")[0])
+        if bed == "siege":
+            put("music_modes", "audio/ambience/siege.ogg")
+        elif owner:
+            put(owner + "_base", "audio/ambience/%s.ogg" % bed)
+        elif bed.startswith("scrapmoor"):
+            put("goblin_base", "audio/ambience/%s.ogg" % bed)
     # A track a race's land names that its base already holds (the dungeon's own track) stays in the base.
     for t in tracks:
         if "audio/music/%s.ogg" % t not in pack_of:

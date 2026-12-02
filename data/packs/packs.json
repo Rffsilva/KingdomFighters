@@ -169,6 +169,7 @@
     "res://art/weapons/demon_glaive/",
     "res://art/weapons/demon_hellblade/",
     "res://art/weapons/demon_hellbow/",
+    "res://audio/ambience/ember_forge.ogg",
     "res://audio/music/ember_forge.ogg",
     "res://audio/music/ember_forge_fight.ogg",
     "res://audio/music/ember_zulvahar.ogg"
@@ -249,6 +250,7 @@
     "res://art/armor/dragonkin_grunt_helm/",
     "res://art/armor/dragonkin_grunt_pants/",
     "res://art/human/dragonkin/",
+    "res://audio/ambience/dragons_roost.ogg",
     "res://audio/music/dragons_roost.ogg",
     "res://audio/music/dragons_roost_fight.ogg"
    ],
@@ -653,6 +655,9 @@
     "res://art/armor/goblin_grunt_pants/",
     "res://art/human/goblin/",
     "res://art/weapons/goblin_cleaver/",
+    "res://audio/ambience/crypt.ogg",
+    "res://audio/ambience/scrapmoor.ogg",
+    "res://audio/ambience/scrapmoor_rain.ogg",
     "res://audio/music/crypt.ogg",
     "res://audio/music/crypt_fight.ogg",
     "res://audio/music/scrapmoor.ogg",
@@ -824,6 +829,7 @@
   },
   "music_modes": {
    "prefixes": [
+    "res://audio/ambience/siege.ogg",
     "res://audio/music/arena.ogg",
     "res://audio/music/battle.ogg",
     "res://audio/music/boss.ogg",
@@ -873,6 +879,7 @@
     "res://art/weapons/orc_waraxe/",
     "res://art/weapons/red_maw_maul/",
     "res://art/weapons/twin_brother_cleavers/",
+    "res://audio/ambience/warcamp.ogg",
     "res://audio/music/warcamp.ogg",
     "res://audio/music/warcamp_fight.ogg"
    ],
@@ -940,6 +947,7 @@
     "res://art/armor/skeleton_grunt_helm/",
     "res://art/armor/skeleton_grunt_pants/",
     "res://art/human/skeleton/",
+    "res://audio/ambience/graveyard.ogg",
     "res://audio/music/boss_morwen.ogg",
     "res://audio/music/graveyard.ogg",
     "res://audio/music/graveyard_fight.ogg"
@@ -1034,6 +1042,7 @@
     "res://art/weapons/troll_maul/",
     "res://art/weapons/troll_stakebow/",
     "res://art/weapons/troll_treetrunk/",
+    "res://audio/ambience/troll_caverns.ogg",
     "res://audio/music/troll_caverns.ogg",
     "res://audio/music/troll_caverns_fight.ogg"
    ],

@@ -33,7 +33,7 @@ const CACHE_NAME := "kf-packs-v1"
 ## Packs fetched at the same time (the rest wait their turn).
 const PARALLEL := 2
 ## A prefetch starts only after the game was quiet this long (msec) after the last foreground fetch.
-const PREFETCH_QUIET_MSEC := 1500
+const PREFETCH_QUIET_MSEC := 3000
 
 ## id -> {id, file, bytes, prefixes, after}.
 var packs := {}
@@ -293,8 +293,11 @@ func request(ids: Array) -> void:
 		_want(id, true)
 
 
-## Background fetch of packs likely to be wanted: they wait until nothing else is on the way.
+## Background fetch of packs likely to be wanted: they wait until nothing else is on the way (and the scene has
+## stood quiet a few seconds).
 func prefetch(ids: Array) -> void:
+	if _background.is_empty() and _busy.is_empty():
+		_last_foreground = Time.get_ticks_msec()
 	for id in missing(ids):
 		_want(id, false)
 

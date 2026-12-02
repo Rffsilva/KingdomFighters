@@ -1,8 +1,8 @@
 class_name PackLoadingBar
 extends CanvasLayer
 ## The one loading bar of the content packs (docs/tech.md "Content packs"): a dimmed screen with a gold bar and
-## the size of what is coming, nothing else (pictures over text). Every scene change that needs packs goes
-## through `PackLoadingBar.enter(tree, scene_path, pack_ids)`, which shows it only when a pack is missing.
+## the size of what is coming, nothing else (pictures over text). Every scene change that needs packs waits
+## with `await PackLoadingBar.wait_for(tree, pack_ids)` first; the bar shows only when a pack is missing.
 ## A failed fetch (no connection) shows one plain line and a Retry button. View side only.
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
@@ -35,13 +35,6 @@ static func wait_for(tree: SceneTree, ids: Array) -> bool:
 	tree.paused = was_paused
 	bar.queue_free()
 	return ok
-
-
-## Changes to `scene_path` once the packs `ids` are mounted (the bar shows when any is missing).
-static func enter(tree: SceneTree, scene_path: String, ids: Array) -> void:
-	await wait_for(tree, ids)
-	if tree.current_scene != null or tree.root != null:
-		tree.change_scene_to_file(scene_path)
 
 
 func run() -> bool:

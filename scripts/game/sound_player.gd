@@ -613,7 +613,15 @@ func _tail_stream(tail: StringName) -> AudioStream:
 var _pending_pack_track: StringName = &""
 
 
+var _pending_pack_bed: StringName = &""
+
+
 func _on_pack_loaded(_id: StringName) -> void:
+	var bed := _pending_pack_bed
+	if bed != &"" and bed == current_ambience and _bed != null and not _bed.playing \
+			and ResourceLoader.exists(AMBIENCE_DIR + String(bed) + ".ogg"):
+		_pending_pack_bed = &""
+		play_ambience(bed, 1.0)
 	var track := _pending_pack_track
 	if track == &"" or track != current_music or _music == null or _music.playing:
 		return
@@ -798,7 +806,10 @@ func play_ambience(bed: StringName, fade := 2.5) -> void:
 	var stream := load(path) as AudioStreamOggVorbis if ResourceLoader.exists(path) else null
 	if stream == null:
 		stop_ambience(fade)
+		# Its pack has not come yet: the bed starts when it lands (sound never blocks).
+		_pending_pack_bed = bed if ContentPacks.the().may_exist(path) else &""
 		return
+	_pending_pack_bed = &""
 	stream.loop = true
 	if _bed_tween:
 		_bed_tween.kill()

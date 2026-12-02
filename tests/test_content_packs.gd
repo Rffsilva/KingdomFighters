@@ -96,6 +96,10 @@ func _every_path_maps(table: Dictionary, manifest: Dictionary) -> void:
 	for f in DirAccess.get_files_at("res://audio/music"):
 		if f.ends_with(".ogg"):
 			folders.append("res://audio/music/" + f)
+	# Ambience beds are by place, the courtyard's is the core's.
+	for f in DirAccess.get_files_at("res://audio/ambience"):
+		if f.ends_with(".ogg") and f != "courtyard.ogg":
+			folders.append("res://audio/ambience/" + f)
 	for folder in folders:
 		var inside := packs.pack_of(folder + ("x.png" if folder.ends_with("/") else ""))
 		_check(inside != &"" or core.has(folder), "%s is in a pack or listed as core (run tools/gen_content_packs.py)" % folder)
