@@ -223,12 +223,12 @@ func test_monk_weapon_stats() -> void:
 		_check(sc.dexterity == sc.spirit and sc.dexterity > 0 and sc.strength == 0 and sc.intelligence == 0,
 			"%s: equal Precision and Spirit" % w.display_name)
 		_check(w.defense == null, "%s has no block" % w.display_name)
-	_check(WRAPS.damage == 23 and not WRAPS.two_handed, "Spirit Fists: 23, weight 2, one-handed")
-	_check(SCYTHE.damage == 21 and SCYTHE.two_handed, "Scythe: 21, weight 8, two-handed")
+	_check(WRAPS.damage == 16 and not WRAPS.two_handed, "Spirit Fists: 23, weight 2, one-handed")
+	_check(SCYTHE.damage == 15 and SCYTHE.two_handed, "Scythe: 21, weight 8, two-handed")
 	_check([WRAPS.attack_damage(WRAPS.light_attack), WRAPS.attack_damage(WRAPS.medium_attack),
-		WRAPS.attack_damage(WRAPS.heavy_attack)] == [11, 21, 29], "Dawnfist Wraps: 11 / 21 / 29")
+		WRAPS.attack_damage(WRAPS.heavy_attack)] == [8, 15, 20], "Dawnfist Wraps: 7 / 14 / 19")
 	_check([SCYTHE.attack_damage(SCYTHE.light_attack), SCYTHE.attack_damage(SCYTHE.medium_attack),
-		SCYTHE.attack_damage(SCYTHE.heavy_attack)] == [14, 23, 29], "Windreaper: 14 / 23 / 29")
+		SCYTHE.attack_damage(SCYTHE.heavy_attack)] == [10, 17, 20], "Windreaper: 8 / 14 / 18")
 	for w in [WRAPS, SCYTHE]:
 		var moves := [w.light_attack, w.medium_attack, w.heavy_attack]
 		_check(moves[0].damage_percent < moves[1].damage_percent and moves[1].damage_percent < moves[2].damage_percent,

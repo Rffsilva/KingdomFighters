@@ -76,7 +76,7 @@ const STAT_ABBREVIATIONS := {&"strength": "Str", &"intelligence": "Int", &"dexte
 ## Counts toward equip weight, limited by carry capacity.
 @export var weight := 0
 ## How its values grow with the wearer's stat (the gear tiers, 2026-10-25):
-## hundredths of a percent per effective point (after diminishing returns)
+## hundredths of a percent per effective point
 ## in the armor type's stat, a hybrid's two stats averaged. 25 = +0.25% a
 ## point, about +21% at 90. 0 = its values stay flat.
 @export var scaling := 0

@@ -16,7 +16,7 @@ spirit = 364
 [resource]
 script = ExtResource("1_script")
 id = &"censer_flail"
-damage = 21
+damage = 16
 requirement = 15
 tier = 2
 shield = true

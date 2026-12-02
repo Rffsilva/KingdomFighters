@@ -16,13 +16,13 @@ dexterity = 344
 [resource]
 script = ExtResource("1_script")
 id = &"chipped_hatchet"
-damage = 12
+damage = 9
 requirement = 3
 tier = 1
+family = &"bloodsand_axe"
 shield = true
 shield_look = &"hide_shield"
 defense = ExtResource("shield_guard")
-family = &"bloodsand_axe"
 school = 0
 display_name = "Chipped Hatchet"
 projectile_offset = 50

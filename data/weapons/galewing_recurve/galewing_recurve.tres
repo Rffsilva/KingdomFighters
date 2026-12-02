@@ -14,7 +14,7 @@ dexterity = 387
 [resource]
 script = ExtResource("1_script")
 id = &"galewing_recurve"
-damage = 13
+damage = 12
 requirement = 30
 tier = 2
 school = 1

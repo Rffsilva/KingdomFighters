@@ -16,13 +16,13 @@ spirit = 470
 [resource]
 script = ExtResource("1_script")
 id = &"seraph_censer"
-damage = 36
+damage = 26
 requirement = 45
 tier = 4
+family = &"censer_flail"
 shield = true
 shield_look = &"holy_shield"
 defense = ExtResource("shield_guard")
-family = &"censer_flail"
 school = 0
 display_name = "Seraph's Censer"
 projectile_offset = 35

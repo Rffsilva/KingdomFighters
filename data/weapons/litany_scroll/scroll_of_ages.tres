@@ -15,12 +15,12 @@ spirit = 470
 [resource]
 script = ExtResource("1_script")
 id = &"scroll_of_ages"
-damage = 18
+damage = 14
 requirement = 45
 tier = 4
 family = &"litany_scroll"
 school = 2
-spell_power = 8
+spell_power = 4
 display_name = "Scroll of Ages"
 projectile_offset = 30
 scaling = SubResource("StatScaling_1")

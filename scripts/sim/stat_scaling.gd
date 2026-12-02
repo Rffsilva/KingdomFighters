@@ -18,7 +18,7 @@ func top_weight() -> int:
 	return maxi(maxi(strength, intelligence), maxi(dexterity, spirit))
 
 
-## The wielder's points (before diminishing returns) in the stats this scaling names.
+## The wielder's points in the stats this scaling names.
 func points(s: FighterStats) -> int:
 	var total := 0
 	for pair in [[s.strength, strength], [s.intelligence, intelligence], [s.dexterity, dexterity], [s.spirit, spirit]]:

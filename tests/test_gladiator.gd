@@ -216,19 +216,19 @@ func test_gladiator_sets_use_their_skills() -> void:
 
 func test_bloodsand_axe_stats() -> void:
 	_check(AXE.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.RANGED], "Melee and Ranged")
-	_check(AXE.damage == 16 and not AXE.two_handed,
+	_check(AXE.damage == 12 and not AXE.two_handed,
 		"one-handed, base damage 18, weight 5")
 	for sc in [AXE.scaling]:
 		_check(sc.strength == 341 and sc.dexterity == 341, "scaling Str 341 / Dex 341")
-	_check(AXE.attack_damage(AXE.light_attack) == 11 and AXE.attack_damage(AXE.medium_attack) == 20
-		and AXE.attack_damage(AXE.heavy_attack) == 24, "71 / 124 / 148% of 16")
+	_check(AXE.attack_damage(AXE.light_attack) == 9 and AXE.attack_damage(AXE.medium_attack) == 15
+		and AXE.attack_damage(AXE.heavy_attack) == 18, "71 / 124 / 148% of 16")
 	_check(AXE.heavy_attack.projectile == null, "the heavy is a melee chop (the Combo is melee since 2026-10-28)")
 	_check(AXE.light_attack.auto_face_range > 0, "the light has the proximity lock")
 
 
 func test_colosseum_halberd_stats() -> void:
 	_check(HALBERD.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.RANGED], "Melee and Ranged")
-	_check(HALBERD.damage == 25 and HALBERD.two_handed, "two-handed, 20, weight 10")
+	_check(HALBERD.damage == 18 and HALBERD.two_handed, "two-handed, 20, weight 10")
 	for sc in [HALBERD.scaling]:
 		_check(sc.strength == 284 and sc.dexterity == 284, "scaling Str 284 / Dex 284")
 	_check(HALBERD.heavy_attack.projectile == null, "the heavy is a melee thrust (the Combo is melee since 2026-10-28)")

@@ -16,13 +16,13 @@ dexterity = 366
 [resource]
 script = ExtResource("1_script")
 id = &"myrmidon_axe"
-damage = 20
+damage = 15
 requirement = 30
 tier = 3
+family = &"bloodsand_axe"
 shield = true
 shield_look = &"bloodbear_shield"
 defense = ExtResource("shield_guard")
-family = &"bloodsand_axe"
 school = 0
 display_name = "Myrmidon Axe"
 projectile_offset = 50

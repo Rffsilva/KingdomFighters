@@ -2,15 +2,9 @@ class_name StatRules
 extends Resource
 ## What levels and stats do (see docs/design/soft-classes/stats.md). Every
 ## number is a variable; all of them are first passes (Proposed) unless the
-## design says otherwise. Effects are counted on effective points, after
-## diminishing returns, in thousandths ("milli-points").
-
-@export_group("Diminishing returns")
-## Points up to each threshold are worth the matching percent; points past
-## the last threshold are worth the last percent (decided 2026-10-14:
-## 100% to 60, 75% to 80, 50% after; the 120% start to 20 went 2026-10-27).
-@export var thresholds: Array[int] = [60, 80]
-@export var percents: Array[int] = [100, 75, 50]
+## design says otherwise. Effects are counted on effective points in
+## thousandths ("milli-points"); there are no diminishing returns (decided
+## 2026-12-02): a point is a point, so effective points are the raw points.
 
 @export_group("Levels")
 ## The highest level a fighter can reach (decided 2026-10-16). Levels past
@@ -62,7 +56,15 @@ extends Resource
 ## Magic Intelligence, Holy Spirit), a Neutral Skill by the stat it names. In tenths of a percent per effective
 ## point (5 = +0.5% a point). Weapons carry no scaling weights any more: their base damage is solved to this rate
 ## by tools/gen_gear_tiers.py (Proposed; calibrated in docs/content/trinity-stats-calibration.md).
-@export var school_damage_tenths_per_point := 47
+## This is the rate of a PURE action (one school); a hybrid action has its own two below.
+@export var school_damage_tenths_per_point := 34
+## A HYBRID action (a hybrid weapon's own moves, a Skill with two nonzero requirements; decided 2026-12-02): its
+## damage is base x hybrid_base_percent x (1 + (stat A + stat B) x hybrid_damage_tenths_per_point), lower scaling
+## but a higher base, so it is ahead of a pure build below about 100 points in all and behind above. Units as the
+## pure rate: tenths of a percent a point (25 = +2.5% a point, 34 = +3.4% a point), so 100 pure points are x4.4 and
+## 100 hybrid points x1.26 x 3.5 = x4.41.
+@export var hybrid_base_percent := 126
+@export var hybrid_damage_tenths_per_point := 25
 
 @export_group("Strength")
 ## Max poise and poise damage dealt, percent per effective point (the same rule for every fighter).
@@ -111,11 +113,15 @@ extends Resource
 
 
 ## Rules with the Skill damage boost off: tests that check a Skill's own numbers set it
-## on the config so they keep testing the Skill's data, not the balance pass.
+## on the config so they keep testing the Skill's data, not the balance pass. The hybrid base
+## is off too (a hybrid weapon or Skill grows like a pure one): the fixtures that carry two
+## types for their Skills' sake would otherwise deal 143% of the data's numbers.
 static func unboosted() -> StatRules:
 	var r := StatRules.new()
 	r.special_damage_percent = 100
 	r.super_damage_percent = 100
+	r.hybrid_base_percent = 100
+	r.hybrid_damage_tenths_per_point = r.school_damage_tenths_per_point
 	return r
 
 
@@ -128,19 +134,9 @@ func skill_damage_percent(a: ActionData) -> int:
 	return 100
 
 
-## `points` of a stat after diminishing returns, in thousandths. With the
-## default rules, 20 points give 24000 and 60 give 64000.
+## `points` of a stat in thousandths: no diminishing returns, a point is a point (decided 2026-12-02).
 func effective_milli(points: int) -> int:
-	var total := 0
-	var below := 0
-	for k in percents.size():
-		var top := thresholds[k] if k < thresholds.size() else points
-		var n := clampi(points, below, maxi(top, below)) - below
-		total += n * percents[k] * 10
-		below = maxi(top, below)
-		if points <= below:
-			break
-	return total
+	return points * 1000
 
 
 func eff(points: int) -> int:
@@ -201,7 +197,7 @@ func carry_capacity(s: FighterStats) -> int:
 
 ## What a weapon's school stat adds to its Combo and Unique damage, in hundredths of a percent (for the menus).
 func school_bonus_hundredths(s: FighterStats, w: WeaponData) -> int:
-	return (school_permille(s, w.school_stat()) - 1000) * 10
+	return (action_permille(s, w.school_stats()) - 1000) * 10
 
 
 ## The effective points (thousandths) in stat `key` (`strength`, `dexterity`, `intelligence` or `spirit`).
@@ -214,9 +210,25 @@ func school_permille(s: FighterStats, key: StringName) -> int:
 	return 1000 + stat_eff(s, key) * school_damage_tenths_per_point / 1000
 
 
+## The permille factor of an action whose school stats are `keys`: one key is a pure action (1 + the stat x the
+## school rate); two keys a hybrid one (base x hybrid_base_percent x (1 + the two stats x the hybrid rate)).
+func action_permille(s: FighterStats, keys: Array) -> int:
+	if keys.size() == 1:
+		return school_permille(s, keys[0])
+	if keys.size() >= 2:
+		var sum := stat_eff(s, keys[0]) + stat_eff(s, keys[1])
+		return (1000 + sum * hybrid_damage_tenths_per_point / 1000) * hybrid_base_percent / 100
+	return 1000
+
+
 ## `amount` grown by the stat `key`.
 func grow(amount: int, s: FighterStats, key: StringName) -> int:
 	return amount * school_permille(s, key) / 1000
+
+
+## `amount` grown by an action's school stats (`keys`: none, one or two, see action_permille).
+func grow_by(amount: int, s: FighterStats, keys: Array) -> int:
+	return amount * action_permille(s, keys) / 1000
 
 
 ## The Precision amplifier on every damage and heal, in tenths of a percent over 1000 (a permille factor).
@@ -225,8 +237,8 @@ func amplifier_permille(s: FighterStats) -> int:
 
 
 ## Heals grow by Spirit at the school rate, then by the Precision amplifier (permille factor of the base).
-func heal_permille(s: FighterStats) -> int:
-	return school_permille(s, &"spirit")
+func heal_permille(s: FighterStats, keys: Array = [&"spirit"]) -> int:
+	return action_permille(s, keys)
 
 
 ## Strength's percent more max poise and poise dealt, as a permille factor.

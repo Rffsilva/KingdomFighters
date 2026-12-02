@@ -15,7 +15,7 @@ spirit = 251
 [resource]
 script = ExtResource("1_script")
 id = &"scribe_ledger"
-damage = 13
+damage = 11
 requirement = 3
 tier = 1
 family = &"codex_of_ages"
