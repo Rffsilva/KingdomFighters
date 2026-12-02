@@ -19,6 +19,11 @@ func _ready() -> void:
 		return
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# `?dev=1&kf_scene=res://tools/pack_probe.tscn` opens a tool scene at once (the pack probe, docs/tech.md).
+	if OS.has_feature("web"):
+		var scene := str(JavaScriptBridge.eval("(new URLSearchParams(location.search).get('kf_scene') || '')", true))
+		if scene.begins_with("res://tools/") and ResourceLoader.exists(scene):
+			get_tree().change_scene_to_file.call_deferred(scene)
 	var toggle := _button("DEV", func(): _panel.visible = not _panel.visible)
 	toggle.position = Vector2(4, 4)
 	add_child(toggle)

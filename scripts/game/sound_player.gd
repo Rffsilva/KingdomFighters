@@ -261,6 +261,7 @@ var _tails := {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	ContentPacks.the().pack_loaded.connect(_on_pack_loaded)
 	bank = SoundBank.load_file()
 	_make_bus(MUSIC_BUS)
 	_make_bus(SFX_BUS)
@@ -608,6 +609,27 @@ func _tail_stream(tail: StringName) -> AudioStream:
 	return _tails[tail]
 
 
+## The track asked for while its content pack was still on the way (ContentPacks): it starts on `pack_loaded`.
+var _pending_pack_track: StringName = &""
+
+
+var _pending_pack_bed: StringName = &""
+
+
+func _on_pack_loaded(_id: StringName) -> void:
+	var bed := _pending_pack_bed
+	if bed != &"" and bed == current_ambience and _bed != null and not _bed.playing \
+			and ResourceLoader.exists(AMBIENCE_DIR + String(bed) + ".ogg"):
+		_pending_pack_bed = &""
+		play_ambience(bed, 1.0)
+	var track := _pending_pack_track
+	if track == &"" or track != current_music or _music == null or _music.playing:
+		return
+	if ResourceLoader.exists(MUSIC_DIR + String(track) + ".ogg"):
+		_pending_pack_track = &""
+		play_music(track, 1.0)
+
+
 func play_music(track: StringName, fade := 0.5) -> void:
 	if _music == null:
 		return
@@ -631,7 +653,10 @@ func play_music(track: StringName, fade := 0.5) -> void:
 	current_music = track
 	if stream == null:
 		stop_music(fade)
+		# Its pack has not come yet: the track starts when it lands (music never blocks).
+		_pending_pack_track = track if ContentPacks.the().may_exist(path) else &""
 		return
+	_pending_pack_track = &""
 	stream.loop = true
 	# The first track of a session comes in slowly.
 	if not _music.playing and not _fading.playing:
@@ -781,7 +806,10 @@ func play_ambience(bed: StringName, fade := 2.5) -> void:
 	var stream := load(path) as AudioStreamOggVorbis if ResourceLoader.exists(path) else null
 	if stream == null:
 		stop_ambience(fade)
+		# Its pack has not come yet: the bed starts when it lands (sound never blocks).
+		_pending_pack_bed = bed if ContentPacks.the().may_exist(path) else &""
 		return
+	_pending_pack_bed = &""
 	stream.loop = true
 	if _bed_tween:
 		_bed_tween.kill()

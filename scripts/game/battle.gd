@@ -94,6 +94,7 @@ static func start_attack(kit: Dictionary, on_done: Callable, tree: SceneTree = n
 	BattleSetup.on_done = on_done
 	BattleSetup.return_scene = return_to
 	var t: SceneTree = tree if tree != null else Engine.get_main_loop() as SceneTree
+	await PackLoadingBar.wait_for(t, ContentPacks.the().packs_for_battle(StringName(str(kit.get("race", "")))))
 	t.change_scene_to_file(SCENE)
 
 
@@ -113,6 +114,7 @@ static func start_defence_of(kit: Dictionary, on_done: Callable, tree: SceneTree
 	BattleSetup.on_done = on_done
 	BattleSetup.return_scene = return_to
 	var t: SceneTree = tree if tree != null else Engine.get_main_loop() as SceneTree
+	await PackLoadingBar.wait_for(t, ContentPacks.the().packs_for_battle(StringName(str(kit.get("race", "")))))
 	t.change_scene_to_file(SCENE)
 
 

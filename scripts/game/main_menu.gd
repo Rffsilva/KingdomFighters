@@ -94,6 +94,7 @@ var _last_controller := InputBindings.KEYBOARD_CONTROLLER
 
 
 func _ready() -> void:
+	ContentPacks.the().prefetch_idle()
 	SoundPlayer.music(&"title")
 	DesktopShell.apply_saved()
 	_fit_screen()
