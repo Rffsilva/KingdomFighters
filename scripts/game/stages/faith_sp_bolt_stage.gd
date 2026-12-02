@@ -18,6 +18,8 @@ const CHEST := 44.0
 const HIP := 32.0
 ## Heads: lance length, shard length, spark size, ember size, fireball size.
 const LANCE := 190.0
+## How far behind the hand the lance's tail may reach (px).
+const LANCE_BACK := 30.0
 const SHARD := 84.0
 const SPARK := 30.0
 const EMBER := 28.0
@@ -163,8 +165,10 @@ func _head(form: StringName, f: Dictionary, hand: Vector2, at: Vector2, d: Vecto
 		&"tether":
 			_tether(hand, f.end - Vector2(0, HIP) if u >= 1.0 else at, colors, al, u)
 		&"lance":
-			_lance(at, d, LANCE, colors, al)
-			halo(at - d * LANCE * 0.8, 24.0, colors, al * 0.9, 0.5, 4.0)
+			# The tail never trails behind the caster: at the start of the flight it is only as long as the flight so far.
+			var tail := minf(LANCE, at.distance_to(hand) + LANCE_BACK)
+			_lance(at, d, tail, colors, al)
+			halo(at - d * tail * 0.8, 24.0, colors, al * 0.9, 0.5, 4.0)
 		&"shard":
 			_shard(at, d, colors, al, k)
 		&"spark":
