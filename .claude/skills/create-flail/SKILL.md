@@ -27,14 +27,18 @@ A hybrid: every type scales with both stats equally, so it needs both. A user's 
 ## Move set (shared by every Flail)
 
 - **Decided**: its attacks don't go over blocks (no special block rule: they're blocked like any other).
-- **Proposed**: light a quick swing, medium an overhead swing, heavy a spin that hits all around and ends in a burst of holy fire (Holy); LT a parry.
+- **Proposed**: light a quick swing, medium an overhead swing, heavy a spin that hits all around and ends in a burst of holy fire (Holy).
 
-**Built**: The Sacred Mace is mapped to this family: its moves (Mace Strike, Mace Swing, Smite all around, Mace Parry) are the family's move set. Its heavy is an all-around smite, not yet the Proposed spin ending in holy fire; reuse it and say so. It still has its old scaling (Melee Str 50, Spirit 50; Holy Spirit 100), so a new Flail follows the family rule (60 / 60 on both types), not the Mace.
+**Built**: The Sacred Mace is mapped to this family: its moves (Mace Strike, Mace Swing, Smite all around) are the family's move set. Its heavy is an all-around smite, not yet the Proposed spin ending in holy fire; reuse it and say so. It still has its old scaling (Melee Str 50, Spirit 50; Holy Spirit 100), so a new Flail follows the family rule (60 / 60 on both types), not the Mace.
 A new Flail reuses them: point its four moves at `res://data/weapons/sacred_mace/` (copy `data/weapons/sacred_mace/sacred_mace.tres` and change only id, name, damage, weight, hands if needed and the scalings). No new actions, motions or AI work.
 
 ## Family notes
 
 - The Smite uses `scaling_type` Holy if the user wants the burst to be Holy.
+
+## Shield variant
+
+A shield weapon (`WeaponData.shield = true`) comes with its shield attached: one item, no off hand, no dual wield. Y is **Block** (the shared guard `data/weapons/shield_guard/guard.tres`, set as the weapon's `defense`; `WeaponData.blocks()`), not a Unique, and the weapon's threat counts double. The shield is drawn on the off arm from `shield_look` (an art id under `art/weapons/`, view only; `ShieldProp`). `tools/gen_gear_tiers.py` sets all three (`SHIELD_FAMILIES`, `SHIELD_LOOKS`: hide, round, bloodbear and jotun shields for the Strength classes, a holy shield for the Flail, a bark shield for the Club), so a new weapon of this family copies a sibling's `shield`, `shield_look` and `defense` and is added to the generator's tables. Block is a short timed window (`2 / 14 / 6`); there is no parry and no Stamina.
 
 ## Steps
 

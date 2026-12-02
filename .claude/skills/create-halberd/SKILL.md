@@ -27,7 +27,7 @@ A hybrid: every type scales with both stats equally, so it needs both. A user's 
 ## Move set (shared by every Halberd)
 
 - **Decided**: throwable; **heavy a throw**, the halberd flying straight ahead (Ranged, with its melee hitbox).
-- **Proposed**: light a long thrust, medium a wide sweeping slash; LT a parry.
+- **Proposed**: light a long thrust, medium a wide sweeping slash; Y its Unique (no parry, no LT move).
 
 **Not built yet.** The first Halberd builds the family's move set in `data/weapons/<its id>/` (see "The move set" in weapon-classes.md); every later Halberd reuses those files. Start from the Spear (`data/weapons/spear/`, two-handed reach) and the Staff's Arcane Bolt for the thrown heavy. Propose the frame data and wait for the OK before building.
 

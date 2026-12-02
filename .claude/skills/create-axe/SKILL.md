@@ -26,13 +26,17 @@ A hybrid: every type scales with both stats equally, so it needs both. A user's 
 
 ## Move set (shared by every Axe)
 
-- **Proposed**: light a quick slash, medium a wide slash, heavy a **throw** that flies straight and comes back (Ranged, with its melee hitbox); LT a parry.
+- **Proposed**: light a quick slash, medium a wide slash, heavy a **throw** that flies straight and comes back (Ranged, with its melee hitbox).
 
 **Not built yet.** The first Axe builds the family's move set in `data/weapons/<its id>/` (see "The move set" in weapon-classes.md); every later Axe reuses those files. Start from the War Hammer (`data/weapons/war_hammer/`) for the slashes and the Staff's Arcane Bolt for a weapon attack that fires a projectile. Propose the frame data and wait for the OK before building.
 
 ## Family notes
 
 - A projectile that **comes back** is a new mechanic: build the throw flying straight out (`scaling_type` Ranged) and say the return needs new code.
+
+## Shield variant
+
+A shield weapon (`WeaponData.shield = true`) comes with its shield attached: one item, no off hand, no dual wield. Y is **Block** (the shared guard `data/weapons/shield_guard/guard.tres`, set as the weapon's `defense`; `WeaponData.blocks()`), not a Unique, and the weapon's threat counts double. The shield is drawn on the off arm from `shield_look` (an art id under `art/weapons/`, view only; `ShieldProp`). `tools/gen_gear_tiers.py` sets all three (`SHIELD_FAMILIES`, `SHIELD_LOOKS`: hide, round, bloodbear and jotun shields for the Strength classes, a holy shield for the Flail, a bark shield for the Club), so a new weapon of this family copies a sibling's `shield`, `shield_look` and `defense` and is added to the generator's tables. Block is a short timed window (`2 / 14 / 6`); there is no parry and no Stamina.
 
 ## Steps
 

@@ -26,7 +26,7 @@ A hybrid: every type scales with both stats equally, so it needs both. A user's 
 
 ## Move set (shared by every Spellblade)
 
-- **Proposed**: light a quick slash, medium a thrust, heavy a slash that fires a blade wave of magic; LT a parry.
+- **Proposed**: light a quick slash, medium a thrust, heavy a slash that fires a blade wave of magic; Y its Unique (no parry, no LT move).
 
 **Not built yet.** The first Spellblade builds the family's move set in `data/weapons/<its id>/` (see "The move set" in weapon-classes.md); every later Spellblade reuses those files. Start from the Spear (`data/weapons/spear/`, two-handed) for the slash and thrust, and the Staff's Arcane Bolt for the blade wave. Propose the frame data and wait for the OK before building.
 

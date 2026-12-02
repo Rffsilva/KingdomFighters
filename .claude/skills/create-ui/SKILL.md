@@ -22,7 +22,7 @@ Ricardo wants the game's UI built the way the game already builds it: **reuse an
 3. **Header row**: title (`TitleLabel`, size 24), tabs as toggle buttons if any, then a `Close  (Esc / Start)` button (Start's name from `Gamepads.button_name`).
 4. **Body**: usually a list window and a detail window side by side (two `ScrollContainer`s, **zones**), each a grid of tiles or rows with the **same columns in every row**.
 5. **Focus line** under the body (the focused tile's name and numbers), an info / message line for results and errors, then the **hint footer** `MenuHints.attach(...)`.
-6. Words: project terms (Skills, Specials, Supers, Ultimates, Super gauge, **Add** = flat, **Increase** = percentage), short, no instructions in the body that the hints already give.
+6. Words: project terms (Skills, Specials, Supers, Super gauge, **Add** = flat, **Increase** = percentage), short, no instructions in the body that the hints already give.
 7. Sounds: `SoundPlayer.sfx(&"ui_select")`, `ui_back`, `ui_move`, `ui_tab`, `ui_start`, `ui_error`, and a sound for the thing the screen does (`chest_open`, `gem_enchant`...). Unavailable or destructive actions get `ui_error` and a message, never silence.
 
 ## Reuse before you build

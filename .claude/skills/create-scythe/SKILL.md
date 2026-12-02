@@ -27,7 +27,7 @@ A hybrid: every type scales with both stats equally, so it needs both. A user's 
 ## Move set (shared by every Scythe)
 
 - **Decided**: shoots waves of wind as projectiles.
-- **Proposed**: light a quick reaping cut, medium a spinning sweep that sends a wave of wind forward, heavy a leaping reap that moves forward (`move_distance`) and releases a big gust; LT a parry.
+- **Proposed**: light a quick reaping cut, medium a spinning sweep that sends a wave of wind forward, heavy a leaping reap that moves forward (`move_distance`) and releases a big gust; Y its Unique (no parry, no LT move).
 
 **Not built yet.** The first Scythe builds the family's move set in `data/weapons/<its id>/` (see "The move set" in weapon-classes.md); every later Scythe reuses those files. Start from the Spear (`data/weapons/spear/`, two-handed reach) and the Staff's Arcane Bolt for the waves. Propose the frame data and wait for the OK before building.
 

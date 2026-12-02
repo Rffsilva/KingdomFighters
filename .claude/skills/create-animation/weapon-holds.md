@@ -38,14 +38,14 @@ Idle, walking and the guard are most of what the player sees, so they matter mor
 | Tool | Rest hold (what players expect) |
 |---|---|
 | Staff, sceptre, crozier | **Upright, hand at chest to shoulder height, head of the staff at or above head height**: planted or at a slight forward lean, held a hand's width from the top (staff) or at the lower third (sceptre); the head is above the shoulder. One hand on the shaft, the other free or on the staff; attacks and casts tip it forward from there. Never level, never pointing at the camera. |
-| Wand, catalyst, seal | One hand at the hip or chest, the tip up and slightly forward; a catalyst resting in the open palm. |
+| Wand | One hand at the hip or chest, the tip up and slightly forward. |
 | Spear, halberd, polearm | Shaft upright against the shoulder or leaning forward at about 60° (point up and ahead), butt low behind the rear hand; couched level only when thrusting. |
 | Greatsword, spellblade, greataxe, maul, greatmaul | Resting on the shoulder (blade up behind the head) or point down in front; level only mid-swing. |
 | Sword, axe, mace, hammer, club (one-handed) | Held low at the side or across the body, edge or head pointing up and ahead; hammers and axes may rest on the shoulder. |
 | Daggers, kris, kunai | Low, close to the hip, point forward or reverse grip. |
 | Bow | Hanging low in the off hand, string side to the body; raised and drawn only for the shot. |
 | Crossbow | Carried across the chest, stock tucked, muzzle up; aimed level for the shot. |
-| Tome, scroll, seal | At the chest or hip, open face to the front (already built: `books` `guard`). |
+| Tome, scroll | At the chest or hip, open face to the front (already built: `books` `guard`). |
 | Whip, flail | Coiled or hanging from the hand; the chain hangs by gravity (already built). |
 | Shield | On the forearm, held across the body, face outward. |
 

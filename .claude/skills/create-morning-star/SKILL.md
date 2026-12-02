@@ -26,7 +26,7 @@ A hybrid: every type scales with both stats equally, so it needs both. A user's 
 
 ## Move set (shared by every Morning Star)
 
-- **Proposed**: light an overhead knock, medium a wide side swing, heavy a smite that bursts all around (like the Sacred Mace's Smite); LT a parry.
+- **Proposed**: light an overhead knock, medium a wide side swing, heavy a smite that bursts all around (like the Sacred Mace's Smite); Y its Unique (no parry, no LT move).
 
 **Not built yet.** The first Morning Star builds the family's move set in `data/weapons/<its id>/` (see "The move set" in weapon-classes.md); every later Morning Star reuses those files. Start from the Greatmaul (`data/weapons/greatmaul/`, two-handed timing) and the Sacred Mace's Smite (`area_radius`) for the heavy. Propose the frame data and wait for the OK before building.
 

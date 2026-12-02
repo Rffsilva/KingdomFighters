@@ -8,9 +8,9 @@ description: The Kingdom Fighters balance procedure, only when Ricardo asks for 
 Balance work is always `on request` (see `docs/todo.md`): do nothing here unless Ricardo asked for it in words. Numbers you change are `Proposed` until he confirms.
 
 ## Rules to keep (decided so far)
-- Player scaling about equals monster scaling, slightly less; about 4 stat points a level feed damage growth like a soldier's Health (`curve_ladder`, `tools/gen_gear_tiers.py`). Diminishing returns 100% to 60, 75% to 80, 50% after.
-- Specials and Supers deal x2.5 of their old numbers; a Super modifier bar adds +35% damage, 3 bars at most.
-- Combos cost no Stamina; Strength is +0.5% Combo and Unique damage a point; Speed +0.4% action and walk speed a point; Dexterity +3 max Stamina; Spirit sets the Super gauge size only.
+- Player scaling about equals monster scaling, slightly less; about 4 stat points a level feed damage growth like a soldier's Health (`curve_ladder`, `tools/gen_gear_tiers.py`). No diminishing returns: a point is a point (pure schools +3.4% a point, hybrids 126% base and +2.5% a point on both stats, `roles-and-stats.md`).
+- Specials and Supers deal x2.5 of their old numbers; Skill growth is the Skill tree's nodes, not Super modifiers.
+- No Mana or Stamina: Specials wait on cooldowns (Intelligence shortens them), dodge has two charges; threat is damage x poise damage (shield weapons x2); Spirit sets the Super gauge size.
 - Party scaling: +30% Health and +25% poise per extra player (max 8); Online Survivors +60% horde and +50% shard cost per extra player.
 - Poise is not changed by gear or gems. One damage type, one Health bar.
 - Survivors: chest only after 5 minutes or a win; Race Fighters at 40%; loot table in `docs/design/survivors.md`.

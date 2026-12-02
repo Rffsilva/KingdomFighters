@@ -25,14 +25,18 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 ## Move set (shared by every Hammer)
 
 - **Decided**: smaller and faster than Colossal Weapons, but still hefty; every attack is a swing (blunt).
-- **Proposed**: light a short knock, medium a side swing, heavy an overhead crush; LT a parry.
+- **Proposed**: light a short knock, medium a side swing, heavy an overhead crush.
 
-**Built**: The War Hammer's moves (Hammer Knock, Hammer Swing, Hammer Crush, Hammer Parry) are the family's move set.
+**Built**: The War Hammer's moves (Hammer Knock, Hammer Swing, Hammer Crush) are the family's move set.
 A new Hammer reuses them: point its four moves at `res://data/weapons/war_hammer/` (copy `data/weapons/war_hammer/war_hammer.tres` and change only id, name, damage, weight, hands if needed and the scalings). No new actions, motions or AI work.
 
 ## Family notes
 
-- The Barbarian's one-handed option: it pairs with a Shield in the off hand. The off-hand combo check with the Round Shield is enforced by the catalog test.
+- The Barbarian's one-handed option: the shield comes attached (see Shield variant below).
+
+## Shield variant
+
+A shield weapon (`WeaponData.shield = true`) comes with its shield attached: one item, no off hand, no dual wield. Y is **Block** (the shared guard `data/weapons/shield_guard/guard.tres`, set as the weapon's `defense`; `WeaponData.blocks()`), not a Unique, and the weapon's threat counts double. The shield is drawn on the off arm from `shield_look` (an art id under `art/weapons/`, view only; `ShieldProp`). `tools/gen_gear_tiers.py` sets all three (`SHIELD_FAMILIES`, `SHIELD_LOOKS`: hide, round, bloodbear and jotun shields for the Strength classes, a holy shield for the Flail, a bark shield for the Club), so a new weapon of this family copies a sibling's `shield`, `shield_look` and `defense` and is added to the generator's tables. Block is a short timed window (`2 / 14 / 6`); there is no parry and no Stamina.
 
 ## Steps
 

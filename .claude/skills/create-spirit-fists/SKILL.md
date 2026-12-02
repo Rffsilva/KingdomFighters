@@ -27,7 +27,7 @@ A hybrid: every type scales with both stats equally, so it needs both. A user's 
 ## Move set (shared by every Spirit Fists)
 
 - **Decided**: shoots waves of light as projectiles.
-- **Proposed**: light a jab, medium a hook, heavy a palm strike that releases a wave of light (each projectile with its melee hitbox); LT a parry.
+- **Proposed**: light a jab, medium a hook, heavy a palm strike that releases a wave of light (each projectile with its melee hitbox); Y its Unique (no parry, no LT move).
 
 **Not built yet.** The first Spirit Fists builds the family's move set in `data/weapons/<its id>/` (see "The move set" in weapon-classes.md); every later Spirit Fists reuses those files. Start from the Fists (`data/weapons/fists/`) and the Staff's Arcane Bolt for a weapon attack with a projectile. Propose the frame data and wait for the OK before building.
 
