@@ -3847,7 +3847,7 @@ func _draw_painted_attacks() -> void:
 		var shape := HitShape.of(sim, f)
 		if int(shape.kind) == HitShape.Kind.NONE:
 			continue
-		var fill := clampf(float(f.action_tick) / float(maxi(1, f.action.startup)), 0.0, 1.0)
+		var fill := float(sim.windup_permille(f)) / 1000.0
 		var feet := to_screen(f.pos)
 		var dir := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE
 		var side := Vector2(-dir.y, dir.x)

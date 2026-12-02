@@ -14,8 +14,6 @@ const UNITS_PER_PX := 100
 const RNG_MASK := 0x7fffffff
 
 var config: SimConfig
-## Painted forms of actions (telegraphed_form), derived data, not state.
-var _telegraph_forms := {}
 ## config.stat_rules, or the defaults.
 var rules: StatRules
 var fighters: Array[FighterState] = []
@@ -981,7 +979,10 @@ func _aim_score(f: FighterState, t: FighterState, dir: int) -> int:
 func _enter_action(f: FighterState, a: ActionData) -> void:
 	f.clear_action()
 	f.status = FighterState.Status.ACTION
-	f.action = telegraphed_form(f, a)
+	f.action = a
+	f.painted = is_telegraphed_by(f, a)
+	f.windup_total = windup_extra_of(f, a)
+	f.windup_ticks = f.windup_total
 	f.action_serial = next_action_serial
 	next_action_serial += 1
 	f.paid_dodge_charge = 0
@@ -1000,28 +1001,24 @@ func is_telegraphed_by(f: FighterState, a: ActionData) -> bool:
 		or a == weapon_of(f).unique
 
 
-## `a` as `f` plays it: when it is painted, a copy marked `painted` with its SF stretched to
-## SimConfig.telegraph_min_frames if shorter (the action's data stays as it is). One copy per action, kept for
-## the sim's life.
-func telegraphed_form(f: FighterState, a: ActionData) -> ActionData:
+## The frames `f` holds still before `a`'s own startup begins, so a painted attack winds up for at least
+## SimConfig.telegraph_min_frames in all (the action's data stays as it is).
+func windup_extra_of(f: FighterState, a: ActionData) -> int:
 	if not is_telegraphed_by(f, a):
-		return a
-	var key := a.get_instance_id()
-	if not _telegraph_forms.has(key):
-		var b: ActionData = a.duplicate()
-		var extra := maxi(0, config.telegraph_min_frames - a.startup)
-		b.startup = a.startup + extra
-		if b.move_start >= a.startup:
-			b.move_start += extra
-		b.painted = true
-		_telegraph_forms[key] = b
-	return _telegraph_forms[key]
+		return 0
+	return maxi(0, config.telegraph_min_frames - a.startup)
 
 
 ## Whether `f` is winding up a painted attack (the view draws its zone).
 func is_telegraphing(f: FighterState) -> bool:
-	return f.status == FighterState.Status.ACTION and f.action != null and f.action.painted \
+	return f.status == FighterState.Status.ACTION and f.action != null and f.painted \
 		and f.phase() == FighterState.Phase.STARTUP
+
+
+## How far through a painted wind-up `f` is, in permille.
+func windup_permille(f: FighterState) -> int:
+	var total := f.windup_total + f.action.startup
+	return clampi((f.windup_total - f.windup_ticks + f.action_tick) * 1000 / maxi(1, total), 0, 1000)
 
 
 ## Moves the fighter along its facing during the action's movement frames.
@@ -3788,16 +3785,19 @@ func _advance_timers(f: FighterState, index: int) -> void:
 			return
 		match f.status:
 			FighterState.Status.ACTION:
-				f.action_tick += 1
-				_speed_up(f)
-				if f.action.sweep_turns > 0:
-					_sweep(f, index)
-				if f.action_tick >= f.action.total_frames():
-					if f.action.next_action:
-						_enter_action(f, f.action.next_action)
-					else:
-						f.status = FighterState.Status.FREE
-						f.clear_action()
+				if f.windup_ticks > 0:
+					f.windup_ticks -= 1  # a painted wind-up holds the first frame (windup_extra_of)
+				else:
+					f.action_tick += 1
+					_speed_up(f)
+					if f.action.sweep_turns > 0:
+						_sweep(f, index)
+					if f.action_tick >= f.action.total_frames():
+						if f.action.next_action:
+							_enter_action(f, f.action.next_action)
+						else:
+							f.status = FighterState.Status.FREE
+							f.clear_action()
 			FighterState.Status.HITSTUN, FighterState.Status.BLOCKSTUN:
 				f.stun_ticks -= 1
 				if f.guard_cancel_ticks > 0:

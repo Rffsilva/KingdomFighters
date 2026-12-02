@@ -74,39 +74,52 @@ func test_the_numbers() -> void:
 	_check(AXE.heavy_attack.startup < 36, "the axe's heavy is quicker than the floor (%d)" % AXE.heavy_attack.startup)
 
 
+## Ticks from the first step of `a` by fighter 0 until its active frames start.
+func _windup(sim: CombatSim, a: ActionData) -> int:
+	var f := sim.fighters[0]
+	f.clear_action()
+	f.status = FighterState.Status.FREE
+	sim._start_action(f, a, 0)
+	var n := 0
+	while f.phase() == FighterState.Phase.STARTUP and n < 400:
+		_step(sim)
+		n += 1
+	return n
+
+
 func test_a_flagged_heavy_is_wound_up_and_its_light_is_not() -> void:
 	var sim := _duel(_stats(_unit(true)), _stats(null))
 	var f := sim.fighters[0]
 	var light := AXE.light_attack
 	sim._start_action(f, light, 0)
-	_check(f.action.startup == light.startup and not f.action.painted, "the light is as it was")
-	_check(not sim.is_telegraphing(f), "the light is not painted")
+	_check(not f.painted and not sim.is_telegraphing(f), "the light is not painted")
+	var quick := _windup(sim, light)
+	_check(quick <= light.startup + 1, "the light's wind-up is as it was (%d, SF %d)" % [quick, light.startup])
 	f.clear_action()
 	f.status = FighterState.Status.FREE
 	sim._start_action(f, AXE.heavy_attack, 0)
-	_check(f.action.startup >= 36, "the heavy's SF is at least 36 (%d)" % f.action.startup)
-	_check(f.action.id == AXE.heavy_attack.id and AXE.heavy_attack.startup < 36, "the data is not edited")
-	_check(sim.is_telegraphing(f), "painted while it winds up")
-	for i in 36:
-		_step(sim)
-	_check(not sim.is_telegraphing(f) and f.action.painted and f.phase() != FighterState.Phase.STARTUP, "painted no more once it lands")
+	_check(sim.is_telegraphing(f), "the heavy is painted while it winds up")
+	f.clear_action()
+	f.status = FighterState.Status.FREE
+	var slow := _windup(sim, AXE.heavy_attack)
+	_check(slow >= 36, "the heavy winds up at least 36 frames (%d)" % slow)
+	_check(AXE.heavy_attack.startup < 36, "the data is not edited")
+	_check(not sim.is_telegraphing(f), "painted no more once it lands")
 
 
 func test_an_unflagged_fighter_is_unchanged() -> void:
 	var sim := _duel(_stats(_unit(false)), _stats(null))
-	var f := sim.fighters[0]
-	sim._start_action(f, AXE.heavy_attack, 0)
-	_check(f.action == AXE.heavy_attack and not sim.is_telegraphing(f), "same action, not painted")
+	var n := _windup(sim, AXE.heavy_attack)
+	_check(n <= AXE.heavy_attack.startup + 1 and not sim.fighters[0].painted, "same wind-up, not painted (%d)" % n)
 
 
 func test_a_boss_is_untouched() -> void:
 	var sim := _duel(_stats(_unit(true, UnitData.Category.BOSS)), _stats(null))
-	var f := sim.fighters[0]
 	var move: ActionData = AXE.heavy_attack.duplicate()
 	move.telegraphed = true
 	move.startup = 20
-	sim._start_action(f, move, 0)
-	_check(f.action == move and f.action.startup == 20, "a boss's own telegraphed move is as it was")
+	var n := _windup(sim, move)
+	_check(n <= 21 and not sim.fighters[0].painted, "a boss's own move keeps its wind-up (%d)" % n)
 
 
 ## Fighter 0 (an AI with an Interrupt Skill) beside fighter 1 casting a spell.
