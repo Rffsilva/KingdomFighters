@@ -150,6 +150,29 @@ func forget_fighters() -> void:
 
 ## The view saw `f` hit by a blow of rung `rung_` (ImpactWeight, 1 to 5): its next knock is sized by it
 ## (rig.victim_*). Render only; several blows before one draw keep the biggest.
+## The impact hold (view only, since the sim no longer freezes on a hit): the
+## frames the drawn body keeps its hit pose (squash, shake, the attacker's bite)
+## for each fighter, by instance id. Counted down once a sim step.
+var _holds := {}
+
+
+func note_hold(f: FighterState, frames: int) -> void:
+	if frames > 0:
+		var key := f.get_instance_id()
+		_holds[key] = maxi(int(_holds.get(key, 0)), frames)
+
+
+func hold_of(f: FighterState) -> int:
+	return int(_holds.get(f.get_instance_id(), 0))
+
+
+func step_holds() -> void:
+	for key in _holds.keys():
+		_holds[key] = int(_holds[key]) - 1
+		if int(_holds[key]) <= 0:
+			_holds.erase(key)
+
+
 func note_hit(f: FighterState, rung_: int) -> void:
 	var key := f.get_instance_id()
 	_pending_hits[key] = maxi(int(_pending_hits.get(key, 0)), rung_)
@@ -799,7 +822,8 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		# A boss rears back far in SF and throws its whole weight into AF (on top of its race's numbers).
 		lean *= rig.boss_lean_mult
 	# The attacker bites into a hit that lands: its lean grows through the hit freeze.
-	var biting := active and f.hitstop_ticks > 0
+	var hold := hold_of(f)
+	var biting := active and hold > 0
 	if biting:
 		lean *= rig.impact_lean
 	# The way a hit pushed this fighter, on screen (away from the facing when the hit did not push).
@@ -915,7 +939,7 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 			bob *= float(stance.get("breath", 1.0))
 
 	var squash := Vector2.ONE
-	if f.status == FighterState.Status.HITSTUN and f.hitstop_ticks > 0:
+	if hold_of(f) > 0 and f.status != FighterState.Status.ACTION:
 		var crush := rig.hit_squash * _by_rung(rig.victim_squash, int(st.get("hit_rung", 0)))
 		squash = Vector2(1.0 + crush, 1.0 - crush)
 	elif f.status == FighterState.Status.KO:
@@ -965,8 +989,8 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 				st.bite_serial = f.action_serial
 				st.bite_total = 0
 				st.bite_done = 0.0
-			st.bite_total = maxi(int(st.bite_total), f.hitstop_ticks + 1)
-			var u := 1.0 - float(f.hitstop_ticks) / float(maxi(int(st.bite_total), 1))
+			st.bite_total = maxi(int(st.bite_total), hold + 1)
+			var u := 1.0 - float(hold) / float(maxi(int(st.bite_total), 1))
 			st.bite_done = maxf(float(st.bite_done), 1.0 - (1.0 - u) * (1.0 - u))
 		if int(st.get("bite_serial", -1)) == f.action_serial:
 			push = _by_rung(rig.rung_freeze_push, rung_, 0.0) * float(st.get("bite_done", 0.0)) * plant

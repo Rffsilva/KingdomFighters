@@ -567,6 +567,9 @@ static func scaled_milli(amount: int, bonus: int) -> int:
 func buffer_frames_early(a: ActionData) -> int:
 	if a.kind == ActionData.Kind.DODGE:
 		return config.dodge_buffer_frames_early
+	# A Skill pressed during an action is queued and starts when the action ends.
+	if a.is_special or a.super_cost > 0:
+		return config.skill_queue_frames
 	return config.input_buffer_frames_early
 
 
@@ -592,13 +595,12 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 					or a.super_cost > 0 or a.kind == ActionData.Kind.DODGE)
 			return false
 		FighterState.Status.ACTION:
-			# On hit, attacks can be canceled into a dodge.
+			# A dodge cancels any recovery (it costs its charge, as always).
 			var dodge_cancel := (a.kind == ActionData.Kind.DODGE
-				and f.action.kind == ActionData.Kind.ATTACK
-				and f.action.dodge_cancel_on_hit
-				and f.hit_landed)
-			return (dodge_cancel or (chain and is_gatling(f, a)) or is_special_cancel(f, a)
-				or is_gauge_cancel(f, a) or is_dash_attack(f, a) or is_unique_cancel(f, a)
+				and f.action.kind != ActionData.Kind.DODGE
+				and f.phase() == FighterState.Phase.RECOVERY)
+			return (dodge_cancel or (chain and is_gatling(f, a))
+				or is_gauge_cancel(f, a) or is_dash_attack(f, a)
 				or is_auto_cancel(f, a))
 	return false
 
@@ -643,7 +645,6 @@ func is_gatling(f: FighterState, a: ActionData) -> bool:
 		and a.kind == ActionData.Kind.ATTACK
 		and f.action.gatling_slot != ActionData.GatlingSlot.NONE
 		and a.gatling_slot == f.action.gatling_slot + 1
-		and f.contact
 		and in_chain_window(f))
 
 
@@ -670,40 +671,12 @@ func gatling_follow_up(f: FighterState, a: ActionData) -> ActionData:
 	return null
 
 
-## Whether starting special `a` now would cancel a heavy attack: the heavy made
-## contact and is in its AF. The special continues the chain.
-func is_special_cancel(f: FighterState, a: ActionData) -> bool:
-	return a.is_special and in_heavy_cancel(f)
-
-
-## The on-hit cancel window into Skills (combat rework): any Combo or Unique
-## that connected, in its AF and the chain window after it, or a projectile
-## one from its projectile's contact to the end, since its short AF is over
-## before the projectile lands. Skills themselves don't cancel into Skills.
-func in_heavy_cancel(f: FighterState) -> bool:
-	return (f.status == FighterState.Status.ACTION
-		and f.action.kind == ActionData.Kind.ATTACK
-		and f.action.gatling_slot != ActionData.GatlingSlot.NONE
-		and not f.action.is_special and not f.action.is_gauge_move
-		and ((f.contact and in_chain_window(f)) or f.projectile_contact))
-
-
-## Whether starting `a` now would cancel a Combo hit into the weapon's Unique:
-## the hit connected and is in its AF or chain window, and the Unique allows it
-## (ActionData.combo_cancel). A Unique does not cancel into itself.
-func is_unique_cancel(f: FighterState, a: ActionData) -> bool:
-	if not a.combo_cancel or not in_heavy_cancel(f):
-		return false
-	var w := weapon_of(f)
-	return a == w.unique_action() and f.action in [w.light_attack, w.medium_attack, w.heavy_attack]
-
-
 ## Whether Super `a` can cancel the current action now:
 ## - a big Super (`cancels_anything`, the old Ultimates) cancels anything, at
 ##   any time, even on whiff;
-## - a Super cancels any dodge at any point, a heavy attack on contact (see
-##   in_heavy_cancel), and any action still in its SF (the two-button input rule: the
-##   second button replaces the action the first one started).
+## - a Super cancels any dodge at any point and any action still in its SF (the
+##   two-button input rule: the second button replaces the action the first one
+##   started). No cancel waits for a hit: a Super pressed later is queued.
 func is_gauge_cancel(f: FighterState, a: ActionData) -> bool:
 	if a.super_cost <= 0 or f.status != FighterState.Status.ACTION:
 		return false
@@ -711,9 +684,7 @@ func is_gauge_cancel(f: FighterState, a: ActionData) -> bool:
 		return true
 	if f.action.is_gauge_move:
 		return false
-	if f.action.kind == ActionData.Kind.DODGE or f.phase() == FighterState.Phase.STARTUP:
-		return true
-	return in_heavy_cancel(f)
+	return f.action.kind == ActionData.Kind.DODGE or f.phase() == FighterState.Phase.STARTUP
 
 
 ## True for a hit of the Combo chain (the weapon's light, medium and heavy slots), not its Unique.
@@ -828,9 +799,8 @@ func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.
 		var ward := skill_attribute(f, a, AttributeData.Effect.ADD_BARRIER_ON_CAST)
 		if ward > 0 and f.max_barrier() > 0:
 			f.barrier_milli = mini(f.max_barrier() * 1000, f.barrier_milli + ward * 1000)
-	var from_attack := f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.ATTACK
 	var dash_attack := is_dash_attack(f, a)
-	if is_gatling(f, a) or is_special_cancel(f, a) or (is_gauge_cancel(f, a) and from_attack and (f.contact or f.projectile_contact)):
+	if is_gatling(f, a):
 		f.chain_length += 1
 	else:
 		f.chain_length = 1
@@ -1268,22 +1238,23 @@ func _resolve_hits() -> void:
 		var poise_damage := poise_damage_milli(f, r.poise) * (100 + attack_attribute(f, a, AttributeData.Effect.INCREASE_POISE_DAMAGE)) / 100
 		if not r.melee and a.projectile != null and a.projectile.familiar:
 			poise_damage = poise_damage * config.familiar_poise_percent / 100
-		# A boss is never staggered or interrupted by a hit, whatever its poise.
-		var flinches: bool = not BossRules.is_boss(t) and not _standing(t) and (t.status == FighterState.Status.HITSTUN or t.poise_milli + poise_damage >= poise_max_of(t) * 1000)
-		# A full bar that breaks on a fighter not already flinched stuns it.
-		var breaks: bool = flinches and t.status != FighterState.Status.HITSTUN
-		# Hyperarmor (the Barbarian's unique): the action goes on through the hit,
-		# its user never flinches and takes less damage.
+		# No flinch: a hit never interrupts by itself. The one stop is a full poise
+		# bar, which Stuns the fighter (a boss never, nor one still immune from its
+		# last stun, nor one already stunned).
+		var breaks: bool = (not BossRules.is_boss(t) and not _standing(t) and t.status != FighterState.Status.HITSTUN
+			and stun_frames_of(t) > 0 and t.stun_immunity_ticks <= 0
+			and t.poise_milli + poise_damage >= poise_max_of(t) * 1000)
+		# Hyperarmor (the Barbarian's unique): its user takes less damage and the
+		# bar does not stun it.
 		var hyper := hyperarmor_of(t)
 		if hyper > 0:
-			flinches = false
 			breaks = false
 		# Contact (hit or block) applies the action's buff to the attacker.
 		if a.contact_buff:
 			apply_buff(f, a.contact_buff)
 		if r.melee:
 			f.contact = true
-			if not _multi_hit_projectile(a):
+			if config.sim_hitstop and not _multi_hit_projectile(a):
 				f.hitstop_ticks = maxi(f.hitstop_ticks, a.hitstop)
 		elif (r.type != "parry" and f.status == FighterState.Status.ACTION
 				and f.action_serial == r.serial):
@@ -1305,8 +1276,6 @@ func _resolve_hits() -> void:
 			events.append(guarded)
 			_check_ko(t, r.target)
 			continue
-		if flinches and not _multi_hit_projectile(a):
-			t.hitstop_ticks = maxi(t.hitstop_ticks, a.hitstop)
 		if r.type == "parry":
 			var perfect := is_perfect_parry(t)
 			var parry_recovery := t.action.recovery if t.action else 0
@@ -1319,14 +1288,17 @@ func _resolve_hits() -> void:
 			t.riposte_bonus_ticks = config.parry_riposte_frames
 			_fill_from_parry(t, r.damage_milli, perfect)
 			var freeze := config.perfect_parry_hitstop_frames if perfect else config.parry_hitstop_frames
-			t.hitstop_ticks = maxi(t.hitstop_ticks, freeze)
-			if r.melee:
-				f.hitstop_ticks = maxi(f.hitstop_ticks, freeze)
+			if config.sim_hitstop:
+				t.hitstop_ticks = maxi(t.hitstop_ticks, freeze)
+				if r.melee:
+					f.hitstop_ticks = maxi(f.hitstop_ticks, freeze)
 			if not r.melee and r.has("projectile"):
 				_deflect(t, r.target, r.attacker, r.projectile, perfect)
 			if r.melee:
 				_punish_parried(f, r.poise, perfect)
 			var parried := _event(r)
+			parried["hitstop"] = freeze
+			parried["melee"] = r.melee
 			parried["defense"] = t.action.id if t.action else &""
 			parried["perfect"] = perfect
 			t.clear_action()
@@ -1338,13 +1310,11 @@ func _resolve_hits() -> void:
 			continue
 		if r.melee:
 			f.hit_landed = true
-		# The hit fills the bar; a full bar flinches and empties (a fighter
-		# already in hitstun stays flinched and keeps its bar empty).
-		if t.status == FighterState.Status.HITSTUN:
+		# The hit fills the bar; a full bar stuns and empties (a stunned fighter
+		# keeps its bar empty, and one still immune does not fill it).
+		if t.status == FighterState.Status.HITSTUN or breaks:
 			t.poise_milli = 0
-		elif flinches:
-			t.poise_milli = 0
-		elif hyper == 0:
+		elif hyper == 0 and t.stun_immunity_ticks <= 0:
 			t.poise_milli += poise_damage
 		t.poise_delay_ticks = config.poise_drain_delay_frames
 		# Weapons and stats set the damage (see hit_damage_milli), then armor
@@ -1425,21 +1395,16 @@ func _resolve_hits() -> void:
 		var e := _event(r)
 		e["damage"] = (damage_milli + 500) / 1000
 		e["lightning"] = bonus > 0
+		# The view holds the drawn pose for these frames (the sim does not freeze).
+		e["hitstop"] = 0 if _multi_hit_projectile(a) else a.hitstop
+		e["melee"] = r.melee
 		e["barrier"] = (absorbed + 500) / 1000
-		# A hit while still in hitstun continues the combo; otherwise one starts.
+		# A hit while stunned continues the combo; otherwise one starts.
 		t.combo_hits = t.combo_hits + 1 if t.status == FighterState.Status.HITSTUN else 1
-		if flinches:
-			t.clear_action()
-			t.buffered = null
-			if t.status != FighterState.Status.HITSTUN:
-				t.stunned = false
-			t.status = FighterState.Status.HITSTUN
+		# The only push back from a hit is the one that stuns.
+		if breaks:
+			_stun(t, r.target)
 			_push(t, r.facing, a)
-			# A stunned fighter's later hits never shorten the stun, but they can still carry it on (a combo).
-			var hitstun := a.hitstun + attack_attribute(f, a, AttributeData.Effect.ADD_HITSTUN)
-			t.stun_ticks = maxi(t.stun_ticks, hitstun) if t.stunned else hitstun
-			if breaks:
-				_stun(t, r.target)
 		events.append(e)
 		if hostile(f, t) and t.health_milli > 0:
 			BossRules.molt_hit(self, r.target, t)
@@ -2595,16 +2560,45 @@ func apply_status(t: FighterState, s: BuffData, longer_percent := 0) -> void:
 	events.append({"type": "status", "target": fighters.find(t), "status": s.id})
 
 
-## The poise bar broke on `t`: it is Stunned, a hard stop in hitstun for the
-## hit's own hitstun (at least stun_frames, at most stun_max_frames), unless
-## it is a boss or is still immune (stun_frames 0 switches stuns off) from its last stun (the flinch stays as
-## it was). Further hits keep the flinch but do not shorten the stun.
-func _stun(t: FighterState, index: int) -> void:
-	if config.stun_frames <= 0 or t.stun_immunity_ticks > 0 or BossRules.is_boss(t):
-		return
+## The rank index of `t` into the rank arrays: a player (no unit, Normal rank) has
+## its own numbers, so this is only for monsters and ranked fighters.
+func _is_player_like(t: FighterState) -> bool:
+	return t.stats.unit == null and t.stats.effective_rank() == FighterStats.Rank.NORMAL
+
+
+## How many frames `t` is Stunned when its poise bar breaks (0: never).
+func stun_frames_of(t: FighterState) -> int:
+	if BossRules.is_boss(t):
+		return 0
+	if _is_player_like(t):
+		return config.player_stun_frames
+	return config.rank_stun_frames[clampi(t.stats.effective_rank(), 0, config.rank_stun_frames.size() - 1)]
+
+
+## How many frames after a stun `t` can't be stunned again.
+func stun_immunity_of(t: FighterState) -> int:
+	if _is_player_like(t):
+		return config.player_stun_immunity_frames
+	return config.rank_stun_immunity_frames[clampi(t.stats.effective_rank(), 0, config.rank_stun_immunity_frames.size() - 1)]
+
+
+## The one stop a hit can cause: `t` is Stunned (a hard stop in hitstun for
+## stun_frames_of), its action and queued press are lost, its bar empties; after
+## it the fighter is immune for stun_immunity_of. Never a boss or a fighter still
+## immune or already stunned. Returns whether it stunned.
+func _stun(t: FighterState, index: int) -> bool:
+	var frames := stun_frames_of(t)
+	if frames <= 0 or t.stun_immunity_ticks > 0 or is_stunned(t) or _standing(t):
+		return false
+	t.clear_action()
+	t.buffered = null
+	t.buffer_ticks = 0
+	t.status = FighterState.Status.HITSTUN
 	t.stunned = true
-	t.stun_ticks = mini(config.stun_max_frames, maxi(config.stun_frames, t.stun_ticks))
+	t.stun_ticks = frames
+	t.poise_milli = 0
 	events.append({"type": "status", "target": index, "status": &"stunned"})
+	return true
 
 
 ## Whether `f` is held by a stun right now.
@@ -2765,20 +2759,13 @@ func _punish_parried(f: FighterState, poise_level: int, perfect: bool) -> void:
 	if BossRules.is_boss(f) or f.status == FighterState.Status.KO:
 		return
 	var percent := config.perfect_parry_poise_percent if perfect else config.parry_poise_percent
-	f.poise_milli += poise_damage_milli(f, poise_level) * percent / 100
+	if f.stun_immunity_ticks <= 0:
+		f.poise_milli += poise_damage_milli(f, poise_level) * percent / 100
 	f.poise_delay_ticks = config.poise_drain_delay_frames
-	var stun := 0
-	if perfect and f.parried_immune_ticks <= 0:
-		stun = config.perfect_parried_stun_frames
-	elif f.poise_milli >= poise_max_of(f) * 1000:
-		stun = config.parry_flinch_frames
-	if stun > 0:
-		f.poise_milli = 0
-		f.clear_action()
-		f.buffered = null
-		f.status = FighterState.Status.HITSTUN
-		f.stun_ticks = stun
-		f.parried_immune_ticks = config.parried_stun_immunity_frames
+	# A Perfect parry stuns whatever the bar; a full bar stuns too. Both go
+	# through the stun function (its immunity applies).
+	if perfect or f.poise_milli >= poise_max_of(f) * 1000:
+		_stun(f, fighters.find(f))
 
 
 ## How `t` takes an attack coming from `from_pos`: "parry" during a parry's
@@ -3352,7 +3339,7 @@ func poise_max_of(t: FighterState) -> int:
 	var size := config.player_poise_max
 	if unit != null and unit.poise_max > 0:
 		size = unit.poise_max
-	elif t.stats.effective_rank() != FighterStats.Rank.NORMAL:
+	elif not _is_player_like(t):
 		size = config.rank_poise_max[clampi(t.stats.effective_rank(), 0, config.rank_poise_max.size() - 1)]
 	size = size * rules.coop_percent(t.stats, config.coop_poise_percent_per_player) / 100
 	size = size * rules.poise_permille(t.stats) / 1000
@@ -3701,7 +3688,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 				if f.stun_ticks <= 0:
 					if f.stunned:
 						f.stunned = false
-						f.stun_immunity_ticks = config.stun_immunity_frames
+						f.stun_immunity_ticks = stun_immunity_of(f)
 					f.status = FighterState.Status.FREE
 					f.guard_cancel_ticks = 0
 					f.combo_hits = 0
