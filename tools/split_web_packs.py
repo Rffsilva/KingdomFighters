@@ -8,7 +8,7 @@ Run after `godot --headless --path . --export-release "Web" build/web/index.html
 
 Every file of the export belongs to one source path (art/x.png for art/x.png.import and the .ctex it names, a
 scene's .remap and its exported .scn, a plain file for itself). A source whose res:// path starts with one of a
-pack's prefixes (data/packs/packs.json; the longest prefix wins) goes to that pack, everything else stays in the
+pack's prefixes (data/packs/packs.json: res:// directories ending in /, or single files; the deepest wins) goes to that pack, everything else stays in the
 core. The core's index.pck gets one more file, data/packs/manifest.json (id, file, bytes, prefixes, after), which
 `ContentPacks` reads at start: the manifest and the packs always come from the same build. Packs are named
 `packs/<id>-<hash>.pck` (the hash of the content, so a pack kept on the device is never stale). Deterministic:
@@ -114,31 +114,37 @@ def load_config(path):
     with open(path) as f:
         cfg = json.load(f)
     packs = cfg.get("packs", {})
-    rules = []
+    rules = {}
     for pid, spec in packs.items():
         if not re.fullmatch(r"[a-z0-9_]+", pid):
             raise SystemExit("pack id %r: use a-z, 0-9 and _" % pid)
         for prefix in spec.get("prefixes", []):
             if not prefix.startswith("res://"):
                 raise SystemExit("pack %s: prefix %r must start with res://" % (pid, prefix))
-            rules.append((prefix, pid))
+            if prefix in rules:
+                raise SystemExit("%s is in packs %s and %s" % (prefix, rules[prefix], pid))
+            rules[prefix] = pid
         for after in spec.get("after", []):
             if after not in packs:
                 raise SystemExit("pack %s: after %r is not a pack" % (pid, after))
-    return packs, rules
+    return packs, rules, cfg.get("idle", [])
 
 
 def pack_for(source, rules):
-    best = ""
-    owner = ""
-    for prefix, pid in rules:
-        if ("res://" + source).startswith(prefix) and len(prefix) > len(best):
-            best, owner = prefix, pid
-    return owner
+    """The pack of a source path: `rules` maps a res:// directory (trailing /) or file to a pack id; the file itself,
+    then its directories from the deepest, decide (the same lookup as ContentPacks.pack_of)."""
+    path = "res://" + source
+    if path in rules:
+        return rules[path]
+    while "/" in path[6:]:
+        path = path[:path.rindex("/")]
+        if path + "/" in rules:
+            return rules[path + "/"]
+    return ""
 
 
 def split(entries, rules):
-    """-> {pack id or "": [Entry]}: each export file with the pack of its source ("" is the core)."""
+    """-> ({pack id or "": [Entry]}, {source path: bytes}): each export file with the pack of its source ("" is the core)."""
     by_path = {e.path: e for e in entries}
     owner_of = {}  # export file -> source path
     for e in entries:
@@ -148,13 +154,15 @@ def split(entries, rules):
                 if dest in by_path:
                     owner_of.setdefault(dest, source)
     groups = {}
+    sizes = {}
     for e in entries:
         source = owner_of.get(e.path)
         if source is None:
             source = e.path.rsplit(".", 1)[0] if e.path.endswith((".import", ".remap")) else e.path
+        sizes[source] = sizes.get(source, 0) + e.size
         pid = pack_for(source, rules)
         groups.setdefault(pid, []).append(e)
-    return groups
+    return groups, sizes
 
 
 def main():
@@ -163,23 +171,27 @@ def main():
     ap.add_argument("--config", default="data/packs/packs.json")
     ap.add_argument("--max-pack-mb", type=float, default=15.0)
     ap.add_argument("--max-core-mb", type=float, default=0.0, help="fail when the core pck is bigger (0: no check)")
+    ap.add_argument("--sizes-json", default="", help="write the export size of every source path here (gen_content_packs.py)")
     ap.add_argument("--table", default="", help="write the sizes table (markdown) here")
     args = ap.parse_args()
 
     pck_path = os.path.join(args.web, "index.pck")
-    packs, rules = load_config(args.config)
+    packs, rules, idle = load_config(args.config)
     with open(pck_path, "rb") as f:
         version, entries = read_pck(f.read())
     if any(e.path == MANIFEST_PATH for e in entries):
         raise SystemExit("index.pck is already split: export again")
-    groups = split(entries, rules)
+    groups, sizes = split(entries, rules)
+    if args.sizes_json:
+        with open(args.sizes_json, "w") as f:
+            json.dump(sizes, f)
 
     out_dir = os.path.join(args.web, "packs")
     os.makedirs(out_dir, exist_ok=True)
     for name in os.listdir(out_dir):
         if name.endswith(".pck"):
             os.remove(os.path.join(out_dir, name))
-    manifest = {"version": 1, "packs": []}
+    manifest = {"version": 1, "packs": [], "idle": []}
     rows = []
     too_big = []
     for pid in packs:  # the order of the config
@@ -192,11 +204,15 @@ def main():
         with open(os.path.join(out_dir, name), "wb") as f:
             f.write(blob)
         spec = packs[pid]
+        # The music a pack holds, by name: a place may name a track that has no file, and a track in a pack that has
+        # not come yet must still be told from one that does not exist.
+        oggs = sorted("res://" + e.path[:-len(".import")] for e in files if e.path.endswith(".ogg.import"))
         manifest["packs"].append({"id": pid, "file": "packs/" + name, "bytes": len(blob),
-                "prefixes": spec.get("prefixes", []), "after": spec.get("after", [])})
+                "prefixes": spec.get("prefixes", []), "after": spec.get("after", []), "oggs": oggs})
         rows.append((pid, len(blob), len(files)))
         if len(blob) > args.max_pack_mb * 1048576:
             too_big.append(pid)
+    manifest["idle"] = [pid for pid in idle if pid in {p["id"] for p in manifest["packs"]}]
     manifest_bytes = (json.dumps(manifest, indent=1, sort_keys=True) + "\n").encode()
     core_files = groups.get("", []) + [Entry(MANIFEST_PATH, len(manifest_bytes), b"", 0, manifest_bytes)]
     core = write_pck(version, core_files)

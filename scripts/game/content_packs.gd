@@ -1,6 +1,7 @@
+class_name ContentPacks
 extends Node
 ## Content packs (2026-12-02, docs/tech.md "Content packs"): the web build ships a small core and fetches the
-## rest, art and music by place, as packs the first time they are needed. Autoload `ContentPacks`, view side
+## rest, art and music by place, as packs the first time they are needed. Autoload `ContentPacksNode` (reached as `ContentPacks.the()`), view side
 ## only (scripts/sim never reads it). The export is split by `tools/split_web_packs.py`, which writes
 ## `data/packs/manifest.json` into the core pck: pack id, file (`packs/<id>-<hash>.pck`), bytes, the res://
 ## prefixes it holds and the packs likely to be wanted next (`after`). Without that manifest (the desktop, the
@@ -14,6 +15,16 @@ extends Node
 ## needs that are not (another player's gear, a Training Room pick) never block: the loader asks with
 ## `exists()` / `request()`, draws without the art and drops its remembered misses on `pack_loaded`.
 
+## The one instance (the autoload `ContentPacksNode`; a headless tool without it gets a plain one with no manifest).
+static var _the: ContentPacks
+
+
+static func the() -> ContentPacks:
+	if _the == null:
+		_the = ContentPacks.new()
+	return _the
+
+
 signal pack_loaded(id: StringName)
 signal pack_failed(id: StringName)
 
@@ -26,9 +37,13 @@ const PREFETCH_QUIET_MSEC := 1500
 
 ## id -> {id, file, bytes, prefixes, after}.
 var packs := {}
-## [prefix, id] longest prefix first.
-var _rules: Array = []
+## res:// directory (with its trailing /) or file -> pack id; the deepest one holding a path decides (`pack_of`).
+var _rules := {}
+## The packs fetched quietly while a menu or the courtyard stands idle, in order (`prefetch_idle`).
+var _idle: Array[StringName] = []
 var _loaded := {}
+## Music file (res:// path) -> pack, for the tracks that are in a pack (`oggs` of the manifest).
+var _oggs := {}
 var _failed := {}
 ## id -> {got, total} while a pack is on its way.
 var _busy := {}
@@ -110,6 +125,8 @@ var _shim_ready := false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(false)
+	if not name.begins_with("@") and _the != self and get_parent() == get_tree().root:
+		_the = self
 	if not OS.has_feature("web") or not FileAccess.file_exists(MANIFEST_PATH):
 		return
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST_PATH))
@@ -128,14 +145,19 @@ func _ready() -> void:
 func setup(manifest: Dictionary) -> void:
 	packs.clear()
 	_rules.clear()
+	_idle.clear()
+	_oggs.clear()
 	_loaded.clear()
 	_failed.clear()
 	for p in manifest.get("packs", []):
 		var id := StringName(p.id)
 		packs[id] = p
 		for prefix in p.get("prefixes", []):
-			_rules.append([String(prefix), id])
-	_rules.sort_custom(func(a, b): return a[0].length() > b[0].length())
+			_rules[String(prefix)] = id
+		for ogg in p.get("oggs", []):
+			_oggs[String(ogg)] = id
+	for id in manifest.get("idle", []):
+		_idle.append(StringName(id))
 
 
 ## Tests: packs are missing until `mount_simulated` (no browser, nothing fetched).
@@ -156,9 +178,20 @@ func enabled() -> bool:
 
 ## The pack holding `path` (a res:// path), &"" for the core and for paths no pack holds.
 func pack_of(path: String) -> StringName:
-	for r in _rules:
-		if path.begins_with(r[0]):
-			return r[1]
+	if _rules.is_empty():
+		return &""
+	var hit: Variant = _rules.get(path)
+	if hit != null:
+		return hit
+	var dir := path
+	while true:
+		var cut := dir.rfind("/")
+		if cut <= 6:
+			return &""
+		dir = dir.substr(0, cut)
+		hit = _rules.get(dir + "/")
+		if hit != null:
+			return hit
 	return &""
 
 
@@ -179,6 +212,17 @@ func exists(path: String) -> bool:
 		var id := pack_of(path)
 		if id != &"" and not has(id):
 			request([id])
+	return false
+
+
+## Whether `path` is there, or in a pack that has not come yet (a track a place names: it plays when its pack lands).
+## For music and other files the manifest lists (`oggs`); asks for the pack.
+func may_exist(path: String) -> bool:
+	if ResourceLoader.exists(path):
+		return true
+	if enabled() and _oggs.has(path) and not has(_oggs[path]):
+		request([_oggs[path]])
+		return true
 	return false
 
 
@@ -377,3 +421,50 @@ func _fail(id: StringName, why: String) -> void:
 	_busy.erase(id)
 	_failed[id] = why
 	pack_failed.emit(id)
+
+
+## The packs of a fighter's worn gear (armor, weapon) and body: what a scene needs to draw it.
+func packs_for_stats(stats: FighterStats) -> Array[StringName]:
+	var paths: Array = []
+	if stats == null:
+		return []
+	for a in [stats.helm, stats.gloves, stats.chest, stats.pants]:
+		if a != null:
+			paths.append("res://art/armor/%s/" % (a as ArmorData).art_folder())
+	if stats.weapon != null:
+		paths.append("res://art/weapons/%s/" % stats.weapon.id)
+	if stats.unit != null:
+		paths.append("res://art/human/%s/" % stats.unit.id)
+	return missing_for_paths(paths)
+
+
+## A dungeon's packs: its race's bodies and area music, and the bosses' (`<race>_base`, `<race>_dungeon`).
+func packs_for_dungeon(theme: DungeonTheme) -> Array[StringName]:
+	return missing(["%s_base" % theme.race, "%s_dungeon" % theme.race])
+
+
+## An Open World land's packs: its race's, the field bosses' and the god's.
+func packs_for_region(region: WorldRegion) -> Array[StringName]:
+	var race := region.unit_prefix.trim_suffix("_")
+	var ids: Array = ["%s_base" % race, "%s_land" % race]
+	if region.god != null:
+		ids.append("god_%s" % region.god.id)
+	return missing(ids)
+
+
+## A battle's packs: the Kingdom's army and the race it fights.
+func packs_for_battle(race: StringName) -> Array[StringName]:
+	var ids: Array = ["kingdom_army"]
+	if race != &"":
+		ids.append("%s_base" % race)
+	return missing(ids)
+
+
+## While a menu or the courtyard is idle: the likely next packs, quietly (the manifest's `idle` list, then what
+## the packs already here name in `after`). Cheap to call again and again.
+func prefetch_idle() -> void:
+	if not enabled():
+		return
+	prefetch(_idle)
+	for id in _loaded.keys():
+		prefetch(after_of(id))
