@@ -16,11 +16,14 @@ the same export and config give the same bytes. Exit 1 on a broken config, 2 whe
 """
 import argparse
 import hashlib
+import io
 import json
+import multiprocessing
 import os
 import re
 import struct
 import sys
+import time
 import zlib
 
 ALIGN = 16
@@ -111,6 +114,109 @@ def owned_files(entry):
     return found
 
 
+CTEX_HEADER = 56  # "GST2" header (52 bytes) + the payload length; the payload is one WebP when the format field is 2
+
+
+def ctex_webp(data):
+    """The lossless WebP payload of a .ctex (bytes) or None when the file is another kind (PNG, lossy, mipmaps, VRAM)."""
+    if len(data) < CTEX_HEADER + 16 or data[:4] != b"GST2":
+        return None
+    fmt, _w, _h, mipmaps = struct.unpack("<IHHI", data[36:48])
+    (size,) = struct.unpack("<I", data[52:56])
+    if fmt != 2 or mipmaps != 0 or CTEX_HEADER + size != len(data):
+        return None
+    payload = data[CTEX_HEADER:]
+    if payload[:4] != b"RIFF" or payload[8:16] != b"WEBPVP8L":
+        return None
+    return payload
+
+
+def _recompress(job):
+    """(data, method) -> new ctex bytes, or the same data when no smaller. Bit-exact: both payloads are decoded
+    (RGBA, hidden colour under alpha 0 included) and any difference raises."""
+    data, method = job
+    from PIL import Image
+    payload = ctex_webp(data)
+    out = io.BytesIO()
+    old = Image.open(io.BytesIO(payload))
+    old.load()
+    old.convert("RGBA").save(out, "WEBP", lossless=True, quality=100, method=method, exact=True)
+    new = out.getvalue()
+    if len(new) >= len(payload):
+        return data
+    a = Image.open(io.BytesIO(payload)).convert("RGBA")
+    b = Image.open(io.BytesIO(new)).convert("RGBA")
+    if a.size != b.size or a.tobytes() != b.tobytes():
+        raise ValueError("re-encoded WebP differs from the original")
+    return data[:52] + struct.pack("<I", len(new)) + new
+
+
+def recompress_textures(entries, method=5, workers=0):
+    """Re-encodes every lossless-WebP .ctex at a stronger effort (same pixels, checked), once per distinct content.
+    -> bytes saved."""
+    todo = {}
+    for e in entries:
+        if e.path.endswith(".ctex") and e.data not in todo and ctex_webp(e.data) is not None:
+            todo[e.data] = None
+    datas = list(todo)
+    workers = workers or os.cpu_count() or 1
+    if workers > 1 and len(datas) > 8:
+        with multiprocessing.Pool(workers) as pool:
+            results = pool.map(_recompress, [(d, method) for d in datas], chunksize=16)
+    else:
+        results = [_recompress((d, method)) for d in datas]
+    done = dict(zip(datas, results))
+    saved = 0
+    for e in entries:
+        if e.data in done and e.path.endswith(".ctex"):
+            new = done[e.data]
+            saved += len(e.data) - len(new)
+            e.data, e.size = new, len(new)
+            e.md5 = hashlib.md5(new).digest()
+    return saved
+
+
+def dedupe_textures(groups):
+    """Stores identical .ctex once per group (a pack or the core): the others are dropped and the .import / .remap
+    entries that named them name the kept file. -> bytes saved. Fails when an entry names a file of another group."""
+    saved = 0
+    for files in groups.values():
+        kept = {}
+        rename = {}
+        for e in sorted(files, key=lambda e: e.path):
+            if e.path.endswith(".ctex"):
+                if e.data in kept:
+                    rename[e.path] = kept[e.data]
+                else:
+                    kept[e.data] = e.path
+        if not rename:
+            continue
+        for e in files:
+            if e.path.endswith((".import", ".remap")):
+                text = e.data.decode("utf-8")
+                new = text
+                for dup, keep in rename.items():
+                    new = new.replace("res://" + dup + '"', "res://" + keep + '"')
+                if new != text:
+                    e.data = new.encode("utf-8")
+                    e.size = len(e.data)
+                    e.md5 = hashlib.md5(e.data).digest()
+        saved += sum(e.size for e in files if e.path in rename)
+        files[:] = [e for e in files if e.path not in rename]
+    return saved
+
+
+def check_owned(groups):
+    """Every file an .import or .remap names is in the same group (so the pack that has the entry has its file)."""
+    for pid, files in groups.items():
+        have = {e.path for e in files}
+        for e in files:
+            if e.path.endswith((".import", ".remap")):
+                for dest in owned_files(e):
+                    if dest.startswith(".godot/") and dest.endswith(".ctex") and dest not in have:
+                        raise SystemExit("%s names %s, which is not in the same pack (%r)" % (e.path, dest, pid))
+
+
 def load_config(path):
     with open(path) as f:
         cfg = json.load(f)
@@ -174,6 +280,9 @@ def main():
     ap.add_argument("--max-core-mb", type=float, default=0.0,
             help="fail when the core download (index.pck + index.wasm, gzip-compressed as a web server sends them) "
                  "is bigger, in MB of 1,000,000 bytes (0: no check)")
+    ap.add_argument("--no-squeeze", action="store_true", help="skip the lossless squeeze (WebP re-encode, identical textures stored once)")
+    ap.add_argument("--webp-method", type=int, default=5, help="libwebp lossless effort 0 to 6 (6 is about 4 times slower than 5 for 1 percent)")
+    ap.add_argument("--workers", type=int, default=0, help="processes for the WebP re-encode (0: all cores)")
     ap.add_argument("--sizes-json", default="", help="write the export size of every source path here (gen_content_packs.py)")
     ap.add_argument("--table", default="", help="write the sizes table (markdown) here")
     args = ap.parse_args()
@@ -189,7 +298,15 @@ def main():
         for p in json.loads(old[0].data)["packs"]:
             with open(os.path.join(args.web, p["file"]), "rb") as f:
                 entries += read_pck(f.read())[1]
+    if not args.no_squeeze:
+        t0 = time.time()
+        saved_a = recompress_textures(entries, args.webp_method, args.workers)
+        print("squeeze: WebP re-encode saved %.1f MiB in %.0f s" % (saved_a / 1048576, time.time() - t0))
     groups, sizes = split(entries, rules)
+    if not args.no_squeeze:
+        saved_b = dedupe_textures(groups)
+        print("squeeze: identical textures stored once saved %.1f MiB" % (saved_b / 1048576))
+    check_owned(groups)
     if args.sizes_json:
         with open(args.sizes_json, "w") as f:
             json.dump(sizes, f)

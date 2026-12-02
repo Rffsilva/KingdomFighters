@@ -11,6 +11,7 @@ The game today, in short:
 - **Modes**: the Kingdom courtyard (NPC stops, quests, guidance), six dungeons of 3 floors to level 30, the Deep (10 Depths), six Open World lands with field bosses and a god each, Survivor mode, Battles (sieges with the Kingdom's army), Duel Pit (at the tiltyard), Versus, Training Room, Tutorial; Online Kingdoms on the hosted server with co-op on rollback netcode.
 - **Kingdom**: Renown, Kingdom level, treasury, bank, the castle (one place: the courtyard in three wards with the great hall in the keep, goods, buildings ordered through a queue, the estate, courtyard stops with levels, the passive tree, sworn fighters), the realm map (land taken in attack sieges pays gold, is upgraded and governed, and is defended against raids). All progression besides a character's is the Kingdom's.
 - **Standing rules**: a player can go from level 1 to 30 with zero configuration, every new system is opt-in depth; a boss is never stunned or moved and has a signature mechanic and a model of its own; Legendaries and uniques drop only from bosses; pictures over text in menus; everything view-side (art, sound, light, impact) never touches the sim.
+- **Browser first** (2026-12-02): the web build is the main platform, a small core plus content packs loaded on demand; new art and music go in a pack (skill `web-build`).
 - Only write code for what the user has asked for.
 
 ## Commands
