@@ -272,7 +272,7 @@ func _init() -> void:
 		test_arcane_barrage_fires_three_bolts,
 		test_singularity_pulls_in_then_bursts,
 		test_titans_wrath_buffs_the_user_hit_or_miss,
-		test_diminishing_returns,
+		test_no_diminishing_returns,
 		test_levels_raise_resources,
 		test_levels_stop_at_max_level,
 		test_intelligence_and_dexterity_raise_resources,
@@ -3134,7 +3134,7 @@ func _amplified(milli: int, points: int) -> int:
 
 
 func test_strength_scales_melee_damage() -> void:
-	# Fists: Strength 100. 50 Strength counts as 50 (diminishing returns start at 60): +50%.
+	# Fists: Strength 100. 50 Strength counts as 50 (no diminishing returns): +50%.
 	# The Fists are a Melee weapon: Strength alone grows their Combo (the school rate a point).
 	var light := FISTS.light_attack
 	for entry in [[{}, _scaled(_dmg(light), 0)],
@@ -3173,14 +3173,14 @@ func test_neutral_skill_uses_its_own_scaling() -> void:
 
 
 func test_one_scaling_for_every_type() -> void:
-	# Sacred Mace: Melee and Holy. Its Combo is Melee school (Strength), its Holy Skills grow by Spirit (the Mace
-	# has no Spell power): Spirit 50 leaves the Combo as it is.
+	# Sacred Mace: Melee and Holy, a hybrid weapon: its Combo grows by both Strength and Spirit (2026-12-02; the
+	# unboosted rules give the hybrid the pure rate), its Holy Skills by Spirit (the Mace has no Spell power).
 	_check(MACE.has_type(ActionData.WeaponClass.MELEE) and MACE.has_type(ActionData.WeaponClass.HOLY),
 		"the Mace is Melee and Holy")
 	var light := MACE.light_attack
 	var sim := _class_sim(MACE, null, 20, [], {"spirit": 50})
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
-	_check(_damage_taken_milli(sim) == _scaled(_dmg(light), 0), "Mace light with Spirit 50: a Melee Combo, no growth")
+	_check(_damage_taken_milli(sim) == _grown(_scaled(_dmg(light), 0), 50), "Mace light with Spirit 50: a hybrid Combo, grown by Spirit too")
 	var pillar := _class_sim(MACE, null, 0, [HOLY_PILLAR], {"spirit": 50})
 	pillar.fighters[1].pos = Vector2i(100, 0) * CombatSim.UNITS_PER_PX
 	_run(pillar, HOLY_PILLAR.startup + HOLY_PILLAR.projectile.lifetime + 1, {0: [_input("x"), null]})
@@ -3676,9 +3676,9 @@ func _stat_sim(stats: Dictionary, gap := 20) -> CombatSim:
 	return _class_sim(null, null, gap, [], stats)
 
 
-func test_diminishing_returns() -> void:
+func test_no_diminishing_returns() -> void:
 	var r := _rules()
-	for pair in [[0, 0], [10, 10000], [20, 20000], [50, 50000], [60, 60000], [80, 75000], [100, 85000]]:
+	for pair in [[0, 0], [10, 10000], [20, 20000], [50, 50000], [60, 60000], [80, 80000], [100, 100000], [160, 160000]]:
 		_check(r.effective_milli(pair[0]) == pair[1], "%d points count as %d (got %d)" % [pair[0], pair[1] / 1000,
 			r.effective_milli(pair[0])])
 
@@ -3704,7 +3704,7 @@ func test_levels_stop_at_max_level() -> void:
 
 func test_intelligence_and_dexterity_raise_resources() -> void:
 	var f := _stat_sim({"intelligence": 50, "dexterity": 50}).fighters[0]
-	# 50 points count as 50 (diminishing returns start at 60).
+	# 50 points count as 50 (no diminishing returns).
 	var r := _rules()
 	_check(r.cooldown_cut_tenths(f.stats) == 50 * r.cooldown_cut_tenths_per_point, "a shorter cooldown per Intelligence")
 

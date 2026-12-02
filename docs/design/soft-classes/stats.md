@@ -1,5 +1,7 @@
 # Stats
 
+> **No diminishing returns since 2026-12-02** (Ricardo): every diminishing returns line below is history; effective points are raw points, pure actions grow by one stat at 4% a point, hybrid actions by both at 2.5% a point on a 143% base. See [roles-and-stats.md](../roles-and-stats.md).
+
 > **History, superseded 2026-11-26** (the trinity rework, step 2 built): see [roles-and-stats.md](../roles-and-stats.md). Precision (the `dexterity` key) replaced Dexterity and Speed, four schools each grow damage by one stat (no per-weapon scaling weights, no Power), Spirit grows heals, Precision amplifies all damage and healing, Strength gives poise. Mana and Stamina go in step 3. Everything below that says Speed, Power, scaling weights or two-handed scaling is history.
 
 > **Reworked 2026-11-01** (Ricardo): Strength Increases Combo and Unique damage (no flat bonus, no Stamina); **Precision was renamed Dexterity** (it gives max Stamina only: no cost cut, no extra dodge i-frames) and **Dexterity was renamed Speed**; Spirit gives gauge capacity only and the gauge fills in proportion to its size. Older lines below that say Precision, i-frames, cost reduction or a flat melee bonus are history. Every character was reset.

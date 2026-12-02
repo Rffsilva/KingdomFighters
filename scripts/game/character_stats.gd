@@ -18,7 +18,7 @@ const GROUPS := ["Stats", "Damage", "Vitals", "Defense", "Other"]
 static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	# The stat points themselves (2026-11-03): what the levels bought, and what
-	# each counts for after diminishing returns. Gear and gems give no stat points.
+	# each counts for. Gear and gems give no stat points.
 	var points := [p.strength, p.intelligence, p.dexterity, p.spirit, p.carry_weight, p.vitality]
 	var stat_names := ["Strength", "Intelligence", "Precision", "Spirit", "Carry Weight", "Health points"]
 	for k in points.size():

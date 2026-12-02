@@ -148,6 +148,27 @@ func school_stat() -> StringName:
 	return school_stat_of(school)
 
 
+## The stats that grow the weapon's own moves: its one school stat, or for a hybrid weapon (two types) the stat
+## of each of its two types (decided 2026-12-02).
+func school_stats() -> Array:
+	var ts := types()
+	if ts.size() == 2:
+		return [stat_of_class(ts[0]), stat_of_class(ts[1])]
+	return [school_stat()]
+
+
+## The stat a Skill type (ActionData.WeaponClass) is grown by.
+static func stat_of_class(c: int) -> StringName:
+	match c:
+		ActionData.WeaponClass.RANGED:
+			return &"dexterity"
+		ActionData.WeaponClass.MAGIC:
+			return &"intelligence"
+		ActionData.WeaponClass.HOLY:
+			return &"spirit"
+	return &"strength"
+
+
 static func school_stat_of(s: int) -> StringName:
 	match s:
 		School.RANGED:

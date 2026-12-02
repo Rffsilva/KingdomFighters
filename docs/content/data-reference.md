@@ -101,7 +101,7 @@ As a status effect (`hit_status`), `move_speed_percent` and `action_speed_percen
 `id` (also the art folder `art/weapons/<id>/`), `display_name`, `damage` (base damage: its attacks deal `damage_percent` of it), `two_handed` (`true` for two-handed weapons like the Spear: the off hand is ignored, and its scaling gets `StatRules.two_handed_scaling_percent`), `is_shield` (off hand only; its defense is a BLOCK), `weight` (counts toward equip weight), `scaling` (one `StatScaling` sub-resource: it converts into the wielder's Power, see StatRules.power), `melee`, `ranged`, `magic`, `holy` (its types: set at least one), `light_attack` (RB), `medium_attack` (LB), `heavy_attack` (RT), `defense` (LT). All four moves are required.
 
 ## StatScaling (`scripts/sim/stat_scaling.gd`)
-`strength`, `speed`, `intelligence`, `dexterity`, `spirit`: weights in hundredths of a percent per **effective** stat point (after diminishing returns, see StatRules; 100 = +1% damage per point). Damage = `base × (10000 + Σ effective stat × weight) / 10000`, before armor (two-handed: the bonus × 120%). Example weights: War Hammer Strength 100; Staff, Wand and Catalyst Intelligence 100 + Dexterity 20; Sacred Mace Str 50 + Spirit 50; Hunting Bow Dexterity 100 + Speed 30. In a weapon `.tres`:
+`strength`, `speed`, `intelligence`, `dexterity`, `spirit`: weights in hundredths of a percent per **effective** stat point (raw points since 2026-12-02, see StatRules; 100 = +1% damage per point). Damage = `base × (10000 + Σ effective stat × weight) / 10000`, before armor (two-handed: the bonus × 120%). Example weights: War Hammer Strength 100; Staff, Wand and Catalyst Intelligence 100 + Dexterity 20; Sacred Mace Str 50 + Spirit 50; Hunting Bow Dexterity 100 + Speed 30. In a weapon `.tres`:
 
 ```
 [ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
@@ -149,11 +149,11 @@ Global combat numbers. The ones the balancing pass (2026-10-14) set:
 | `status_rank_cut_percent` | 30 | Status effects last this much less per rank above Normal. |
 
 ## StatRules (`scripts/sim/stat_rules.gd`)
-What levels and stats do. Set on `SimConfig.stat_rules` (empty = the defaults). Every number is a **Proposed** first pass except the diminishing returns.
+What levels and stats do. Set on `SimConfig.stat_rules` (empty = the defaults). Every number is a **Proposed** first pass (no diminishing returns since 2026-12-02).
 
 | Field | Default | Meaning |
 |---|---|---|
-| `thresholds`, `percents` | [20, 60, 80], [120, 100, 75, 50] | Diminishing returns: points up to each threshold are worth that percent. Effects use effective points in thousandths (`effective_milli`: 20 points give 24000). |
+| `school_damage_tenths_per_point`, `hybrid_base_percent`, `hybrid_damage_tenths_per_point` | 40, 143, 25 | Pure actions grow by one stat; hybrid actions by two (base x 143% x (1 + both stats x 25 tenths)). No diminishing returns: effects use raw points. |
 | `stat_points_per_level` | 5 | Per level past 1. |
 | `health_per_level`, `mana_per_level`, `stamina_per_level`, `carry_capacity_per_level` | 22, 1, 4, 1 | Added per level past 1. |
 | `base_carry_capacity` | 20 | Carry capacity at level 1 with no Carry Weight. |

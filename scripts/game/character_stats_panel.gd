@@ -48,7 +48,7 @@ func _label(text: String, color: Color, align: HorizontalAlignment) -> Label:
 
 
 ## A row's name cell: plain text, or for a stat its icon and color with what its
-## points count as after diminishing returns (2026-11-03).
+## points count as (2026-11-03).
 static func name_cell(row: Dictionary, size := 14) -> Control:
 	var text: String = row.label
 	if row.get("note", "") != "":

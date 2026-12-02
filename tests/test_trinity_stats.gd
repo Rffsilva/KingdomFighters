@@ -6,6 +6,7 @@ extends SceneTree
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
+const FLAIL: WeaponData = preload("res://data/weapons/censer_flail/censer_flail.tres")
 const STAFF: WeaponData = preload("res://data/weapons/staff/staff.tres")
 const MISSILE: ActionData = preload("res://data/specials/magic_missile.tres")
 const BENEDICTION: ActionData = preload("res://data/specials/benediction.tres")
@@ -16,6 +17,8 @@ var _failures: Array[String] = []
 
 func _init() -> void:
 	_test_school_picks_the_stat()
+	_test_no_diminishing_returns()
+	_test_pure_and_hybrid_formulas()
 	_test_spells_ignore_the_weapon()
 	_test_amplifier()
 	_test_spirit_heals()
@@ -75,6 +78,63 @@ func _test_school_picks_the_stat() -> void:
 			var plain := _fighter(w, {other: 40})
 			_check(plain[0].hit_damage_milli(plain[1], a, true) == base, "%s does not grow a %s Combo" % [other, key])
 	_check(rules.school_damage_tenths_per_point > 0, "the school rate is a number in the rules")
+
+
+## No diminishing returns (2026-12-02): effective points are raw points, at any amount.
+func _test_no_diminishing_returns() -> void:
+	var rules := _rules()
+	for points in [0, 1, 60, 80, 100, 160, 300]:
+		_check(rules.effective_milli(points) == points * 1000, "%d points count as %d" % [points, points])
+	_check(not "thresholds" in _names(rules) and not "percents" in _names(rules), "the diminishing returns knobs are gone")
+	var s := FighterStats.new()
+	s.strength = 160
+	_check(rules.school_permille(s, &"strength") == 1000 + 160 * rules.school_damage_tenths_per_point,
+		"160 Strength grow damage a flat %d tenths a point" % rules.school_damage_tenths_per_point)
+
+
+## A pure action grows by its one stat at the school rate; a hybrid action (a hybrid weapon's own moves, a Skill
+## with two requirements) is base x hybrid base percent x (1 + both stats x the hybrid rate). Hybrid is ahead at low
+## points and behind past about 100.
+func _test_pure_and_hybrid_formulas() -> void:
+	var rules := _rules()
+	_check(rules.school_damage_tenths_per_point == 40 and rules.hybrid_damage_tenths_per_point == 25 and rules.hybrid_base_percent == 143,
+		"the numbers: 40 and 25 tenths of a percent a point, a 143% hybrid base")
+	var s := FighterStats.new()
+	s.strength = 60
+	s.spirit = 60
+	var hybrid := rules.action_permille(s, [&"strength", &"spirit"])
+	_check(hybrid == (1000 + 120 * 25) * 143 / 100, "hybrid 60 + 60 is x5.72 (%d)" % hybrid)
+	var pure := FighterStats.new()
+	pure.strength = 120
+	_check(rules.action_permille(pure, [&"strength"]) == 5800 and hybrid < 5800, "pure 120 is x5.8, a little past the hybrid at 60 + 60")
+	s.strength = 30
+	s.spirit = 30
+	pure.strength = 60
+	_check(rules.action_permille(s, [&"strength", &"spirit"]) == 3575 and rules.action_permille(pure, [&"strength"]) == 3400,
+		"at 60 points hybrid x3.575 is ahead of pure x3.4")
+	_check(FLAIL.school_stats() == [&"strength", &"spirit"] and not WeaponReadout.scaling_text(FLAIL, rules).is_empty(),
+		"a Melee and Holy weapon is hybrid in Strength and Spirit")
+	# In the sim: the Flail's Combo is grown by both stats, the Hammer's (pure) by Strength alone.
+	var a := FLAIL.light_attack
+	var f := _fighter(FLAIL, {"strength": 30, "spirit": 30})
+	var expected: int = FLAIL.attack_damage(a) * 1000 * 3575 / 1000
+	_check(f[0].hit_damage_milli(f[1], a, true) == expected, "hybrid weapon Combo (%d, wanted %d)" % [f[0].hit_damage_milli(f[1], a, true), expected])
+	var only := _fighter(FLAIL, {"strength": 60})
+	_check(only[0].hit_damage_milli(only[1], a, true) == FLAIL.attack_damage(a) * 1000 * ((1000 + 60 * 25) * 143 / 100) / 1000,
+		"a hybrid weapon grows from both stats alike")
+	var h := _fighter(HAMMER, {"strength": 60, "spirit": 60})
+	var hl := HAMMER.light_attack
+	_check(h[0].hit_damage_milli(h[1], hl, true) == HAMMER.attack_damage(hl) * 1000 * 3400 / 1000, "a pure weapon ignores the other stat")
+	# A Skill with two requirements is hybrid, one requirement stays pure.
+	var skill: ActionData = MISSILE.duplicate()
+	skill.requires_intelligence = 10
+	skill.requires_spirit = 10
+	var g := _fighter(STAFF, {"intelligence": 30, "spirit": 30})
+	_check(g[0].school_stats_of_action(g[1], skill) == [&"intelligence", &"spirit"], "two requirements make a hybrid Skill")
+	_check(g[0].school_stats_of_action(g[1], MISSILE).size() == 1, "one requirement stays pure")
+	var base_skill: int = (skill.damage * 1000 + STAFF.spell_power_milli_at_level()) * 3575 / 1000
+	_check(g[0].hit_damage_milli(g[1], skill, true) == base_skill * rules.skill_damage_percent(skill) / 100,
+		"hybrid Skill damage (%d, wanted %d)" % [g[0].hit_damage_milli(g[1], skill, true), base_skill * rules.skill_damage_percent(skill) / 100])
 
 
 func _test_spells_ignore_the_weapon() -> void:

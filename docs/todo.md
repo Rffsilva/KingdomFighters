@@ -103,6 +103,7 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
   **Status:** blocked · **Size:** L · **Waiting for:** Threat and roles
 - [ ] **Kingdom wars**: many fronts of one party, a shared war score, role fronts. (added 2026-11-26, trinity thread)
   **Status:** on request · **Size:** L · **Waiting for:** the user asking (parked by Ricardo 2026-11-26)
+- [ ] **Pure rate check** (added 2026-12-02, no-DR thread): the pure rate 40 a point with no diminishing returns leaves 5 level 30 Combos 10 to 28% above main (Ranger, Wizard Staff, Cleric Lash and Sceptre: whole-point base ladder floor); a rate near 34 would close them. Waiting for Ricardo. See [content/trinity-stats-calibration.md](content/trinity-stats-calibration.md). (status: ask)
 
 ## Weapon customization (built 2026-11-03, design: [design/weapon-customization.md](design/weapon-customization.md))
 - [ ] **Balance run for the enders and Uniques** (`tools/weapon_sim.gd` with each pick; the test only keeps damage per frame within 55-160% of the default). **Status:** ask · **Size:** S · **Waiting for:** the user asking (balance runs only on request)

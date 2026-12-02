@@ -239,8 +239,8 @@ func _test_armor_scaling() -> void:
 	var rules := StatRules.new()
 	var expected := 0
 	for piece in pieces:
-		# 90 Strength is 84 effective points: +21%.
-		expected += piece.defense * (10000 + 84 * 25) / 10000
+		# 90 Strength is 90 points (no diminishing returns): +22.5%.
+		expected += piece.defense * (10000 + 90 * 25) / 10000
 	_check(s.total_defense() == expected and expected > 30, "and %d at Str 90 (%d)" % [expected, s.total_defense()])
 	_check(s.total_defense(rules) == s.total_defense(), "counted by the stat rules")
 	# The sim takes the scaled defense off hits.

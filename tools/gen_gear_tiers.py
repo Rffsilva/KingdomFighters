@@ -13,7 +13,7 @@ its base damage, scaling and requirement change. A higher tier has a lower
 base damage and a higher scaling weight (40 / 100 / 150 / 200% of tier 2's to
 start from, the base solved and rounded, then the weight solved again), so
 that it is **10% stronger than the tier below at its requirement**, counting
-the stat rules (diminishing returns, the two-handed bonus and Strength's flat
+the stat rules (no diminishing returns since 2026-12-02, the two-handed bonus and Strength's flat
 melee bonus, read from scripts/sim/stat_rules.gd).
 
 Spell weapons (Magic or Holy) keep their base damage on every tier and only
@@ -252,13 +252,19 @@ def _rule(name, text):
 
 
 RULES_TEXT = open(STAT_RULES).read()
-THRESHOLDS = _rule("thresholds", RULES_TEXT)
-PERCENTS = _rule("percents", RULES_TEXT)
+# The old model's diminishing returns (100% to 60 points, 75% to 80, 50% after), removed from the game on 2026-12-02 and
+# frozen here: the ladder still works out each tier's old damage to keep the tiers' strength (and the calibration's
+# "today" column), and the new bases are solved on raw points.
+THRESHOLDS = [60, 80]
+PERCENTS = [100, 75, 50]
 # The old model's two-handed scaling bonus (StatRules.two_handed_scaling_percent until the trinity rework, 2026-11-26):
 # frozen here, since the ladder below still works out each tier's old damage to keep the tiers' strength.
 TWO_HANDED = 120
 # The trinity rework: the school stat's damage per effective point, in tenths of a percent.
 SCHOOL_RATE = _rule("school_damage_tenths_per_point", RULES_TEXT)
+# A hybrid weapon (two types, decided 2026-12-02): base x HYBRID_BASE x (1 + (stat A + stat B) x HYBRID_RATE).
+HYBRID_BASE = _rule("hybrid_base_percent", RULES_TEXT)
+HYBRID_RATE = _rule("hybrid_damage_tenths_per_point", RULES_TEXT)
 # Strength no longer adds a flat melee bonus (2026-11-01: it Increases Combo and Unique
 # damage by a percent). The tier math keeps the old 0.125 per point as a calibration
 # constant so the weapon data stays as it was; re-solving the ladder without it is a
@@ -269,7 +275,12 @@ TIER_1_MAX_WEIGHT = _rule("base_carry_capacity", RULES_TEXT)
 
 
 def effective_milli(points):
-    """StatRules.effective_milli."""
+    """StatRules.effective_milli: no diminishing returns, a point is a point."""
+    return points * 1000
+
+
+def old_effective_milli(points):
+    """The old StatRules.effective_milli (diminishing returns), frozen for the old model."""
     total, below = 0, 0
     for k, pct in enumerate(PERCENTS):
         top = THRESHOLDS[k] if k < len(THRESHOLDS) else points
@@ -288,7 +299,7 @@ def hit(damage, weight, points, two_handed, flat_bonus, percents, stats=1):
     the attack's base rounded to whole points as in WeaponData.attack_damage).
     `flat_bonus`: Strength's flat melee bonus counts (a Melee weapon of a
     Strength archetype)."""
-    eff = effective_milli(points)
+    eff = old_effective_milli(points)
     flat = eff * MELEE_FLAT // 1000 if flat_bonus else 0
     bonus = eff * weight // 1000 * stats
     if two_handed:
@@ -345,7 +356,7 @@ START_POINTS = 6
 
 
 def _eff(points):
-    return effective_milli(round(points)) / 1000
+    return old_effective_milli(round(points)) / 1000
 
 
 def _bonus(weight, points, stats, two_handed):
@@ -446,10 +457,18 @@ CASTER_FAMILIES = ("staff", "wand", "last_rite_sceptre", "codex_of_ages", "litan
 SPELL_REFERENCE = 10
 
 
-def school_hit(damage, points, percents):
-    """The light, medium and heavy attacks' damage (x1000) added up for a wielder with `points` in the school stat:
-    each attack's base grown by SCHOOL_RATE (CombatSim._hit_damage_base_milli)."""
-    mult = 1000 + effective_milli(points) * SCHOOL_RATE // 1000
+def school_mult(points, hybrid):
+    """The permille factor of `points` in total (all of a hybrid's two stats together): the pure rate, or the
+    hybrid's base and rate (StatRules.action_permille)."""
+    if hybrid:
+        return (1000 + effective_milli(points) * HYBRID_RATE // 1000) * HYBRID_BASE // 100
+    return 1000 + effective_milli(points) * SCHOOL_RATE // 1000
+
+
+def school_hit(damage, points, percents, hybrid=False):
+    """The light, medium and heavy attacks' damage (x1000) added up for a wielder with `points` in the school stat
+    (`points` in all, for a hybrid's two): each attack's base grown by the action's factor (CombatSim._hit_damage_base_milli)."""
+    mult = school_mult(points, hybrid)
     return sum((damage * pct + 50) // 100 * 1000 * mult // 1000 for pct in percents)
 
 
@@ -468,13 +487,12 @@ OLD_STRENGTH_TENTHS = 5
 # A trim on top of the archetype's for a family whose level 30 preset's Combo hit sat off the old number
 # (trinity step 2 calibration, docs/content/trinity-stats-calibration.md): the weapons of one archetype differ in
 # how much of their old damage came from the Strength Combo bonus and from the second stat of a hybrid.
-FAMILY_FIT = {"war_hammer": 90, "kestrel_knives": 78, "penitent_lash": 89, "dawnbreaker": 111, "greatmaul": 115,
-              "galewing_recurve": 83}
+FAMILY_FIT = {"war_hammer": 95, "wand": 50, "kestrel_knives": 55, "penitent_lash": 89, "colosseum_halberd": 95, "dawnbreaker": 100, "elderthorn_spear": 95, "gloamfrost_spellblade": 100, "codex_of_ages": 95, "windreaper": 90, "greatmaul": 105, "staff": 95, "galewing_recurve": 95, "last_rite_sceptre": 75, "bloodsand_axe": 105, "censer_flail": 110, "thornroot_cudgel": 95, "rimeblood_kris": 95, "litany_scroll": 105, "dawnfist_wraps": 95}
 ARCHETYPE_FIT = {"barbarian": 100, "wizard": 88, "cleric": 94, "ranger": 80, "crusader": 105, "gladiator": 87,
                  "monk": 83, "scholar": 90, "druid": 100, "assassin": 78}
 
 
-def school_bases(old_bases, old_weights, two_handed, flat_bonus, percents, stats_list, requirement, archetype, family=""):
+def school_bases(old_bases, old_weights, two_handed, flat_bonus, percents, stats_list, requirement, archetype, family="", hybrid=False):
     """The base damage per tier that deals, with the points a character of the tier typically has spread over the
     archetype's stats, what the old model dealt there (its weights on every stat and Strength's Combo bonus),
     when only the school stat grows it now. A pure archetype comes out near the old bases; a hybrid, whose
@@ -483,25 +501,26 @@ def school_bases(old_bases, old_weights, two_handed, flat_bonus, percents, stats
     out = []
     for t in range(4):
         q = max(TYPICAL_POINTS[t] // n, 1)
+        qs = q * n if hybrid else q  # a hybrid's two stats add up
         target = hit(old_bases[t], old_weights[t], q, two_handed, flat_bonus, percents, n)
         if "strength" in stats_list:
-            target = target * (1000 + effective_milli(q) * OLD_STRENGTH_TENTHS // 1000) // 1000
+            target = target * (1000 + old_effective_milli(q) * OLD_STRENGTH_TENTHS // 1000) // 1000
         fit = 100 + (ARCHETYPE_FIT[archetype] - 100) * t // 3
         target = target * fit // 100 * (100 + (FAMILY_FIT.get(family, 100) - 100) * (15, 100, 100, 100)[t] // 100) // 100
-        out.append(min(range(1, 600), key=lambda b: abs(school_hit(b, q, percents) - target)))
+        out.append(min(range(1, 600), key=lambda b: abs(school_hit(b, qs, percents, hybrid) - target)))
     for t in (1, 2, 3):
         out[t] = max(out[t], out[t - 1] + 1)
     return out
 
 
-def spell_powers(old_weights, two_handed, stats, requirement):
+def spell_powers(old_weights, two_handed, stats, requirement, hybrid=False):
     """A weapon's Spell power per tier: what lifts SPELL_REFERENCE damage of a Skill to what the old weights gave it
     at the tier's typical points, once the school stat's rate grows it."""
     out = []
     for t in range(4):
         q = max(TYPICAL_POINTS[t] // stats, 1)
         old_mult = 1 + _bonus(old_weights[t], q, stats, two_handed)
-        new_mult = 1 + effective_milli(q) * SCHOOL_RATE / 1e6
+        new_mult = school_mult(q * stats if hybrid else q, hybrid) / 1000
         out.append(max(1, round(SPELL_REFERENCE * (old_mult / new_mult - 1))))
     for t in (1, 2, 3):
         out[t] = max(out[t], out[t - 1] + 1)
@@ -577,9 +596,10 @@ def weapons(spec_name, spec, requirement_main):
                 # The old weights and bases still give each tier's strength; the new bases (one rate for every
                 # weapon) deal the same at the requirement. Spell power takes the spells' share.
                 old_weights = weights
-                bases = school_bases(bases, old_weights, two_handed, flat_bonus, percents, spec["stats"], requirement, spec_name, family)
+                hybrid = sum(_field(text, k) == "true" for k in ("melee", "ranged", "magic", "holy")) == 2
+                bases = school_bases(bases, old_weights, two_handed, flat_bonus, percents, spec["stats"], requirement, spec_name, family, hybrid)
                 if family in CASTER_FAMILIES:
-                    powers = spell_powers(old_weights, two_handed, len(main), requirement)
+                    powers = spell_powers(old_weights, two_handed, len(main), requirement, hybrid)
         else:  # no attack to solve a step on: the other tiers' files stay as they are
             bases, weights = [damage] * 4, [weight] * 4
         names = [others[0], (family, _field(text, "display_name").strip('"')), others[1], others[2]]

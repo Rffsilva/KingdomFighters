@@ -18,7 +18,7 @@ func _init() -> void:
 	_check(with_stat > base, "the Health stat raises max Health")
 	_check(s.stat_points_spent() == 20, "Health points count as spent stat points")
 	s.vitality = 80
-	_check(rules.max_health(s) - base == rules.eff(80) * rules.health_per_point / 1000, "diminishing returns apply")
+	_check(rules.max_health(s) - base == rules.eff(80) * rules.health_per_point / 1000, "no diminishing returns: 80 points are 80")
 
 	_check(CharacterSheet.STAT_KEYS.size() == CharacterSheet.STAT_NAMES.size() and CharacterSheet.STAT_NAMES[-1] == "Health",
 		"Health is the last stat of the sheet")

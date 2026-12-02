@@ -57,7 +57,7 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | [docs/design/weapon-attack-design.md](docs/design/weapon-attack-design.md) | **Weapon attack design**: what light, medium and heavy are for, the weapon attack star chart (8 axes), budgets per button, one hit per target |
 | [docs/design/equipment-and-loot.md](docs/design/equipment-and-loot.md) | Weapons, armor, items, rarities, gems and crafting |
 | [docs/design/progression.md](docs/design/progression.md) | Stats, leveling, family |
-| [docs/design/soft-classes/](docs/design/soft-classes/README.md) | **Soft class system (partly built)**: 4 combat stats + secondary stats, diminishing returns, defenses from armor types, weapon types (Melee, Ranged, Magic, Holy), one scaling per weapon feeding Power, weapon families, archetypes, Skill stat requirements |
+| [docs/design/soft-classes/](docs/design/soft-classes/README.md) | **Soft class system (partly built)**: 4 combat stats + secondary stats, defenses from armor types, weapon types (Melee, Ranged, Magic, Holy), one scaling per weapon feeding Power, weapon families, archetypes, Skill stat requirements |
 | [docs/design/dungeons.md](docs/design/dungeons.md) | **Dungeons**: the map generator (seeded, 4 levels per theme, rooms, chests; no doors), data format, previews |
 | [docs/design/experience.md](docs/design/experience.md) | **Experience** (baselines, tweakable): dungeon level vs monster level, XP per kill, the party split, the end chest's XP, the level curve |
 | [docs/design/arena.md](docs/design/arena.md) | **Arena removed** (2026-11-01: the wave Arena's code is gone, a short note on what it was) and the **Duel Pit** (now at the tiltyard) |
