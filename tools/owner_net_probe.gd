@@ -349,7 +349,7 @@ func _write_table(paths: PackedStringArray, out_path: String) -> void:
 	text += "combat for %d s plus %d s of quiet, then the machines are compared. Links one way: good 30 ms; bad 150 ms +-30 ms jitter, 10%% loss; " % [_seconds, QUIET_SECONDS]
 	text += "mixed: good, except machine 1 on the bad link both ways.\n\n"
 	var cols := ["cell", "ms/tick mean (fight)", "ms/tick worst", "stalled ticks (mean/worst machine)", "rollbacks, ticks replayed (per machine)", "bytes/s per player (host / guest)", "remote position error px (mean/worst)",
-		"monster attack start late, ticks (mean/worst)", "monster Health off, HP (mean/worst)", "kill: guest shows it dead after, ticks (mean/worst)", "monsters killed, room cleared at", "left alive/dead differently after 2 s"]
+		"monster attack start late, ticks (mean/worst)", "monster Health off on a guest, HP (mean / worst / shown at the host's kill)", "kill: guest shows it dead after, ticks (mean/worst)", "monsters killed, room cleared at", "left alive/dead differently after 2 s"]
 	text += "| " + " | ".join(cols) + " |\n|" + "---|".repeat(cols.size()) + "\n"
 	for n in [4, 8]:
 		for link in ["good", "bad", "mixed"]:
@@ -387,8 +387,8 @@ func _row(label: String, r: Dictionary) -> String:
 	var cut := " (cut short at tick %d)" % r.ticks if r.truncated else ""
 	var cleared := "%d of %d, " % [r.kills, r.monsters] + ("never" if r.fight_ticks < 0 else "tick %d" % r.fight_ticks)
 	var bytes := "%.0f / %.0f" % [r.bytes_s_host, r.bytes_s_guest_mean]
-	return "| %s%s | %.2f (%.2f) | %.1f | %.0f / %d | %s | %s | %.1f / %d | %.1f / %d | %.1f / %d | %.1f / %s | %s | %d |\n" % [
+	return "| %s%s | %.2f (%.2f) | %.1f | %.0f / %d | %s | %s | %.1f / %d | %.1f / %d | %.0f / %d / %.0f | %.1f / %s | %s | %d |\n" % [
 		label, cut, r.ms_mean, r.ms_fight_mean, r.ms_worst, r.stalled_mean, r.stalled_worst, rolls, bytes,
-		r.err_mean_px, r.err_worst_px, r.late_mean, r.late_worst, r.hp_diff_mean, r.hp_diff_worst,
+		r.err_mean_px, r.err_worst_px, r.late_mean, r.late_worst, r.hp_diff_mean, r.hp_diff_worst, r.hp_at_kill_mean,
 		r.kill_lag_mean, ("%d" % r.kill_lag_worst) if r.kill_lag_worst < 9999 else "never",
 		cleared, r.mismatches]
