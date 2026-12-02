@@ -131,6 +131,8 @@ func _test_starter_kits() -> void:
 				# Step 6a: the shelf Supers are the class's own 1-bar Supers, so they ask for the class's stats.
 				if kind > 0:
 					_check(skill.super_cost == 1, "%s's starter %s is a 1-bar Super" % [a.id, skill.id])
+		# Zero configuration: the level 1 Super works with the stats a new character starts with.
+		_check(a.starter_supers[0].requirements_met(c.fighter_stats()), "%s's level 1 Super %s needs no more than its level 1 stats" % [a.id, a.starter_supers[0].id])
 		var kit: Array[ActionData] = a.fixed_kit(hands)
 		_check(not kit.has(null) and kit[0] != kit[1], "%s's fixed kit is 3 Specials and a Super" % a.id)
 		c.start_fixed_kit(a)
