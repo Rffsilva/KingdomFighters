@@ -1,26 +1,36 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/specials/primal_avatar_buff.tres" id="2_ref"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_ref"]
+[ext_resource type="Resource" path="res://data/specials/primal_avatar_buff.tres" id="3_ref"]
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("2_ref")
+strength = 270
+intelligence = 270
 
 [resource]
 script = ExtResource("1_script")
 id = &"primal_avatar"
-display_name = "Primal Avatar"
-description = "Takes the shape of the great beast: long Hyperarmor, harder hits and faster steps for a while."
+display_name = "Bear Shape"
+description = "Takes the shape of the great bear for ten seconds: half as much Health again and a roar that makes the enemies near you attack you."
 kind = 0
 startup = 10
 active = 4
 recovery = 14
-damage = 0
-hitstun = 0
-blockstun = 0
-poise = 0
-hitstop = 0
+damage = 12
+hitstun = 20
+blockstun = 6
+poise = 1
+hitstop = 12
+area_radius = 90
+push_distance = 30
+push_frames = 6
 is_special = true
 cooldown_ticks = 1200
-no_hitbox = true
-self_buff = ExtResource("2_ref")
+own_scaling = SubResource("Sub_1")
+self_buff = ExtResource("3_ref")
 hyperarmor_percent = 60
+taunt_ticks = 300
 requires_strength = 60
 requires_intelligence = 54

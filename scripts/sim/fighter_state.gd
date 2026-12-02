@@ -160,6 +160,10 @@ var riposte_ticks := 0
 ## damage every hostile hit deals while it lasts.
 var mark_ticks := 0
 var mark_percent := 0
+## Mark of Life (ActionData.mark_heal_percent): the share of a hit's damage on the mark healed to its hitter.
+var mark_heal_percent := 0
+## Incense Trail (ActionData.pass_heal): the fighters (bit per index) the running dash has mended.
+var pass_healed_mask := 0
 ## A hex on this fighter (ActionData.hex_frames): ticks left, the fighter (index) that hexed it, and the
 ## share of the damage it deals that feeds that fighter's Barrier.
 var hex_ticks := 0
@@ -333,7 +337,10 @@ func _init(fighter_stats: FighterStats, stat_rules: StatRules = null) -> void:
 # --- Totals from base numbers, level, stats and armor (see StatRules) ---
 
 func max_health() -> int:
-	return rules.max_health(stats)
+	var m := rules.max_health(stats)
+	if buff != null and buff.max_health_percent != 100:
+		m = m * buff.max_health_percent / 100
+	return m
 
 
 func max_barrier() -> int:
@@ -446,6 +453,7 @@ func guards_from(dir_to_it: int) -> bool:
 	guard_cancel_ticks = 0
 	ai_queued = null
 func clear_action() -> void:
+	pass_healed_mask = 0
 	guard_cancel_ticks = 0
 	action = null
 	action_tick = 0
@@ -473,4 +481,4 @@ func snapshot() -> String:
 		super_milli, paid_dodge_charge * 1000 + dodge_recharge_ticks, paid_cd_slot, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
 	] + "|%d|%d|%d|%d|%d|%d" % [barrier_milli, barrier_delay_ticks, stagger_milli, stagger_ticks, poise_milli, poise_delay_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, 0, false, &"-", guard_cancel_ticks, defense_held] + "|%s|%d" % [projectile_contact, projectile_serial] + "|%s|%d|%d" % [
-		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks] + "|%d|%d|%d" % [bones_ticks, momentum_ticks, riposte_ticks] + "|%d|%d" % [boss_phase, boss_queue.size()] + "|%d|%d" % [bones_falls, bones_hits_left] + "|%d|%d|%d" % [riposte_bonus_percent, riposte_bonus_ticks, parried_immune_ticks] + "|%d|%d" % [perfect_streak, perfect_streak_ticks] + "|%d|%d" % [mark_ticks, mark_percent] + "|%d|%d|%d" % [hex_ticks, hex_owner, hex_percent] + "|%d|%d|%d" % [int(rise_used), int(bones_unique), grasp_ticks] + "|%d|%d" % [thrall_ticks, ram_serial] + "|%d|%d|%d|%d" % [still_ticks, chill_count, chill_ticks, frozen_ticks] + "|%d|%d|%d" % [heat, hook_serial, ash_serial] + "|%d|%d|%d" % [airborne_ticks, trail_ticks, whiteout_ticks] + "|%d|%d" % [banner_index, crack_milli] + "|%d|%d|%d" % [dive_ticks, dive_rest_ticks, arc_count] + "|%d" % debt_hits + "|%d|%d|%d|%d" % [veil_rest_ticks, last_kind, plume_target, plume_stacks] + "|%d" % breaker_rest_ticks + "|%d" % reforge_stacks + "|%d|%d|%d|%d" % [cairn_stones, cairn_ticks, regrow_milli, regrow_ticks] + "|%d|%d" % [chant_ticks, bond_target] + "|%d|%d|%d|%d" % [hunt_index, hunt_ticks, boss_heat, wall_ticks] + "|%d" % beam_serial + "|%d|%d|%d" % [molt_count, molt_cracks, beam_ticks] + "|%d|%d" % [sweep_done, sweep_way] + ("|g%s|%d|%d" % [ai_goal, ai_goal_leash, ai_rescue] if ai_goal_on else "") + ("|t%s|%d|%d|%d" % [threat, threat_target, taunt_by, taunt_ticks] if not threat.is_empty() or taunt_ticks > 0 else "") + "|%d|%d|%d|%d|%d|%d" % [cast_hold[0], cast_hold[1], cast_hold[2], cast_cancelled, cast_aim, heal_target] + "|%d|%d|%d|%d" % [ai_interrupt_serial, ai_avoid_serial, windup_total, windup_ticks] + "|%d|%d" % [int(stunned), stun_immunity_ticks]
+		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks] + "|%d|%d|%d" % [bones_ticks, momentum_ticks, riposte_ticks] + "|%d|%d" % [boss_phase, boss_queue.size()] + "|%d|%d" % [bones_falls, bones_hits_left] + "|%d|%d|%d" % [riposte_bonus_percent, riposte_bonus_ticks, parried_immune_ticks] + "|%d|%d" % [perfect_streak, perfect_streak_ticks] + "|%d|%d" % [mark_ticks, mark_percent] + "|%d|%d|%d" % [hex_ticks, hex_owner, hex_percent] + "|%d|%d|%d" % [int(rise_used), int(bones_unique), grasp_ticks] + "|%d|%d" % [thrall_ticks, ram_serial] + "|%d|%d|%d|%d" % [still_ticks, chill_count, chill_ticks, frozen_ticks] + "|%d|%d|%d" % [heat, hook_serial, ash_serial] + "|%d|%d|%d" % [airborne_ticks, trail_ticks, whiteout_ticks] + "|%d|%d" % [banner_index, crack_milli] + "|%d|%d|%d" % [dive_ticks, dive_rest_ticks, arc_count] + "|%d" % debt_hits + "|%d|%d|%d|%d" % [veil_rest_ticks, last_kind, plume_target, plume_stacks] + "|%d" % breaker_rest_ticks + "|%d" % reforge_stacks + "|%d|%d|%d|%d" % [cairn_stones, cairn_ticks, regrow_milli, regrow_ticks] + "|%d|%d" % [chant_ticks, bond_target] + "|%d|%d|%d|%d" % [hunt_index, hunt_ticks, boss_heat, wall_ticks] + "|%d" % beam_serial + "|%d|%d|%d" % [molt_count, molt_cracks, beam_ticks] + "|%d|%d" % [sweep_done, sweep_way] + ("|g%s|%d|%d" % [ai_goal, ai_goal_leash, ai_rescue] if ai_goal_on else "") + ("|t%s|%d|%d|%d" % [threat, threat_target, taunt_by, taunt_ticks] if not threat.is_empty() or taunt_ticks > 0 else "") + "|%d|%d|%d|%d|%d|%d" % [cast_hold[0], cast_hold[1], cast_hold[2], cast_cancelled, cast_aim, heal_target] + "|%d|%d|%d|%d" % [ai_interrupt_serial, ai_avoid_serial, windup_total, windup_ticks] + "|%d|%d" % [int(stunned), stun_immunity_ticks] + "|%d|%d" % [mark_heal_percent, pass_healed_mask]

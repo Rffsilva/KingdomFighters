@@ -16,3 +16,7 @@ orbit_turn = 3
 orbit_count = 1
 familiar = true
 familiar_look = &"tome"
+heal_pulse = 10
+heal_interval = 60
+follows_ally = true
+follow_range = 500

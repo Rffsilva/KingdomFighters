@@ -7,8 +7,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"burning_ground"
-display_name = "Burning Ground"
-description = "Sets the ground around you alight for four seconds: it burns every enemy who stands on it."
+display_name = "Consecration"
+description = "Consecrates the ground around you for four seconds: enemies on it burn and must attack you, allies on it are mended, and you stand on it with hyperarmor."
 required_class = 3
 kind = 0
 startup = 96
@@ -26,4 +26,5 @@ is_special = true
 cooldown_ticks = 960
 projectile = ExtResource("2_ref")
 hit_status = ExtResource("3_ref")
+taunt_ticks = 180
 requires_spirit = 24

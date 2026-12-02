@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"incense_trail"
 display_name = "Incense Trail"
-description = "Walks a quick circle of prayer: burning incense stays on the floor behind you, and your steps mend you."
+description = "Walks a quick circle of prayer: burning incense stays on the floor behind you, your steps mend you, and every ally you pass through is mended too."
 required_class = 3
 kind = 0
 startup = 6
@@ -24,6 +24,7 @@ is_special = true
 cooldown_ticks = 480
 no_hitbox = true
 self_buff = ExtResource("2_ref")
+pass_heal = true
 trail_action = ExtResource("3_ref")
 trail_interval = 6
 move_distance = 150

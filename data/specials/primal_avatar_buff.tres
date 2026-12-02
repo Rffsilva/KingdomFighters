@@ -5,8 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"primal_avatar"
-display_name = "Primal Avatar"
+display_name = "Bear Shape"
 duration = 600
-poise_bonus = 3
-move_speed_percent = 110
-hit_bonus_damage = 4
+poise_bonus = 2
+max_health_percent = 150

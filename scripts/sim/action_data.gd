@@ -205,6 +205,19 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 ## not only the marker's). A new Mark replaces a weaker or shorter one. 0 = none.
 @export var mark_percent := 0
 @export var mark_frames := 0
+## Mark of Life (the Monk's signature, trinity step 6a): hits on the mark this action puts on its target heal the
+## fighter who lands them by this percent of the damage dealt (any hitter, the whole party's). 0 = none.
+@export var mark_heal_percent := 0
+## Execute (the Gladiator's Emperor's Decree, trinity step 6a): this action's hit deals this percent more to a
+## target under SimConfig.finisher_health_percent of its Health. 0 = none.
+@export var execute_percent := 0
+## A dash that mends (the Monk's Incense Trail, trinity step 6a): every ally the user passes through during its
+## movement frames is healed by `heal`, once each.
+@export var pass_heal := false
+## A blink to the shade (the Assassin's Umbral Step, trinity step 6a): on the first movement frame, if one of the
+## user's Shades (ProjectileData.shade) is alive, the user rises at the farthest one within twice `move_distance`
+## instead of walking the dash; with none it dashes as usual.
+@export var blink_to_shade := false
 ## Hex (Zhog the Hexmaster, 2026-11-05): a hit hexes the target for `hex_frames`; while it lasts,
 ## `hex_ward_percent` of the damage the hexed fighter deals refills the Barrier of whoever hexed it.
 @export var hex_frames := 0
