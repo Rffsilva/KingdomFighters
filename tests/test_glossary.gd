@@ -19,7 +19,7 @@ func _init() -> void:
 			"Frame data", "Startup (SF)", "Active (AF)", "Recovery (RF)", "Stun", "Stagger", "Poise bar", "Cast", "Channel", "Interrupt", "Painted attacks", "Skill queue",
 			"Combo chain", "Cancel", "Poise", "Add, Reduce, Increase and Decrease", "Lifesteal", "Fleetfoot",
 			"Upgrade levels and jewels", "Jewel of Power", "Jewel of Chance", "Jewel of Chaos", "Celestial Blacksmith", "Races and unit types", "Goblin", "Skeleton",
-			"Slippery", "Rattling Bones", "Grunt", "Champion", "Elite", "pile of bones", "Bosses", "Telegraph", "Phases", "Ward", "Bombs", "Gruk Crown-of-Nails", "Zhog the Hexmaster", "Boom the Bomb King", "The Bone King", "The Lich", "The Grave Knight", "Guard", "Rising bones", "Purposes", "Your Skills", "Super modifiers", "Resonance", "Combo finisher", "Displacement", "Reversal"]:
+			"Slippery", "Rattling Bones", "Grunt", "Champion", "Elite", "pile of bones", "Bosses", "Telegraph", "Phases", "Ward", "Bombs", "Gruk Crown-of-Nails", "Zhog the Hexmaster", "Boom the Bomb King", "The Bone King", "The Lich", "The Grave Knight", "Guard", "Rising bones", "Purposes", "Your Skills", "Skill levels and trees", "Resonance", "Combo finisher", "Displacement", "Reversal"]:
 		_check(text.contains(term), "mentions %s" % term)
 	# The numbers come from the data, not the text.
 	var r: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
