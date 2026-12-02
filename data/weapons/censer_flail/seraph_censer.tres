@@ -16,7 +16,7 @@ spirit = 470
 [resource]
 script = ExtResource("1_script")
 id = &"seraph_censer"
-damage = 25
+damage = 26
 requirement = 45
 tier = 4
 family = &"censer_flail"

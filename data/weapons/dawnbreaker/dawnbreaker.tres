@@ -15,7 +15,7 @@ spirit = 303
 [resource]
 script = ExtResource("1_script")
 id = &"dawnbreaker"
-damage = 10
+damage = 11
 requirement = 15
 tier = 2
 school = 0

@@ -16,7 +16,7 @@ dexterity = 341
 [resource]
 script = ExtResource("1_script")
 id = &"bloodsand_axe"
-damage = 11
+damage = 12
 requirement = 15
 tier = 2
 shield = true

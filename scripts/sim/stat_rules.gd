@@ -57,13 +57,13 @@ extends Resource
 ## point (5 = +0.5% a point). Weapons carry no scaling weights any more: their base damage is solved to this rate
 ## by tools/gen_gear_tiers.py (Proposed; calibrated in docs/content/trinity-stats-calibration.md).
 ## This is the rate of a PURE action (one school); a hybrid action has its own two below.
-@export var school_damage_tenths_per_point := 40
+@export var school_damage_tenths_per_point := 34
 ## A HYBRID action (a hybrid weapon's own moves, a Skill with two nonzero requirements; decided 2026-12-02): its
 ## damage is base x hybrid_base_percent x (1 + (stat A + stat B) x hybrid_damage_tenths_per_point), lower scaling
 ## but a higher base, so it is ahead of a pure build below about 100 points in all and behind above. Units as the
-## pure rate: tenths of a percent a point (25 = +2.5% a point, 40 = +4% a point), so 100 pure points are x5 and
-## 100 hybrid points x1.43 x 3.5 = x5.
-@export var hybrid_base_percent := 143
+## pure rate: tenths of a percent a point (25 = +2.5% a point, 34 = +3.4% a point), so 100 pure points are x4.4 and
+## 100 hybrid points x1.26 x 3.5 = x4.41.
+@export var hybrid_base_percent := 126
 @export var hybrid_damage_tenths_per_point := 25
 
 @export_group("Strength")

@@ -7,14 +7,14 @@ Made by `tools/trinity_calibration.gd` (`godot --headless --path . --script res:
 | Knob | Value | Where |
 |---|---|---|
 | Effective points | raw points (no diminishing returns) | `StatRules.effective_milli` |
-| Pure action rate (one school) | **40** tenths of a percent a point (+4% a point) | `school_damage_tenths_per_point` |
+| Pure action rate (one school) | **34** tenths of a percent a point (+3.4% a point) | `school_damage_tenths_per_point` |
 | Hybrid action rate (two stats added) | **25** tenths of a percent a point (+2.5% a point) | `hybrid_damage_tenths_per_point` |
-| Hybrid base | **143**% | `hybrid_base_percent` |
+| Hybrid base | **126**% | `hybrid_base_percent` |
 | Precision amplifier, Strength poise, Intelligence cooldown cut | unchanged (15 / 1 / 3) | `StatRules` |
 
-A hybrid action is a hybrid weapon's own moves (a weapon with two types) or a Skill with two nonzero requirements. Pure: x(1 + 0.04 p). Hybrid: x1.43 (1 + 0.025 (A + B)). At 60 points in all hybrid is x3.575 and pure x3.4 (hybrid ahead), at 100 both are x5.0, at 120 pure x5.8 and hybrid x5.72 (pure ahead).
+A hybrid action is a hybrid weapon's own moves (a weapon with two types) or a Skill with two nonzero requirements. Pure: x(1 + 0.034 p). Hybrid: x1.26 (1 + 0.025 (A + B)). At 60 points in all hybrid is x3.15 and pure x3.04 (hybrid ahead), at 100 pure x4.4 and hybrid x4.41, at 120 pure x5.08 and hybrid x5.04 (pure ahead). They cross at about 104 points.
 
-**The spec's units.** The spec gave 40 and 25 as 0.40% and 0.25% a point and a hybrid base of 112 (pure 120 points x1.48). The rule's field has always been tenths of a percent *per point in the build's units* (47 was +4.7% a point, which is what makes damage grow about 6 times from level 1 to 30), so 40 and 25 are used as written, +4% and +2.5% a point. At that scale a 112 base would make a hybrid weaker than a pure build from 10 points on, so the base is 143, which gives the spec's intended shape (hybrid ahead below about 100 points, behind above). If the spec really meant 0.40% a point, damage would grow 1.5 times over the whole game and every enemy level would outgrow the player.
+**The spec's units.** (Ricardo cut the pure rate from 40 to 34 on 2026-12-02, which re-solved the hybrid base from 143 to 126; the text below is from the 40 / 143 round.) The spec gave 40 and 25 as 0.40% and 0.25% a point and a hybrid base of 112 (pure 120 points x1.48). The rule's field has always been tenths of a percent *per point in the build's units* (47 was +4.7% a point, which is what makes damage grow about 6 times from level 1 to 30), so 40 and 25 are used as written, +4% and +2.5% a point. At that scale a 112 base would make a hybrid weaker than a pure build from 10 points on, so the base is 143, which gives the spec's intended shape (hybrid ahead below about 100 points, behind above). If the spec really meant 0.40% a point, damage would grow 1.5 times over the whole game and every enemy level would outgrow the player.
 
 ## What was regenerated
 
@@ -27,44 +27,43 @@ A hybrid action is a hybrid weapon's own moves (a weapon with two types) or a Sk
 
 | Level | Preset | Combo before | Combo after | % | Strongest Skill | Skill before | Skill after | % | |
 |---|---|---|---|---|---|---|---|---|---|
-| L30 | Barbarian Hammer | 100.6 | 99.5 | -1% | boulder_toss | 424.5 | 461.9 | +9% |  |
-| L30 | Wizard Wand | 98.1 | 105.0 | +7% | magic_missile | 261.5 | 262.5 | +0% |  |
-| L30 | Ranger Knives | 73.4 | 93.7 | +28% | skirmish_throw | 244.8 | 260.4 | +6% | outside |
-| L30 | Cleric Lash | 75.6 | 90.2 | +19% | chains_of_penance | 412.5 | 410.0 | -1% | outside |
-| L30 | Gladiator Halberd | 133.4 | 131.5 | -1% | reaping_hook | 333.6 | 328.9 | -1% |  |
-| L30 | Crusader Morning Star | 92.4 | 89.2 | -3% | falling_star | 219.4 | 223.1 | +2% |  |
-| L30 | Druid Spear | 102.9 | 102.2 | -1% | boulder_toss | 330.8 | 314.6 | -5% |  |
-| L30 | Assassin Spellblade | 44.1 | 45.0 | +2% | wraith_thrust | 578.4 | 584.8 | +1% |  |
-| L30 | Scholar Codex | 54.7 | 55.1 | +1% | time_warp | 1304.9 | 1356.7 | +4% |  |
-| L30 | Monk Scythe | 84.4 | 81.4 | -4% | reaping_gale | 478.5 | 474.8 | -1% |  |
-| L30 | Barbarian Maul | 119.9 | 123.1 | +3% | war_stomp | 220.9 | 217.2 | -2% |  |
-| L30 | Wizard Staff | 68.8 | 82.0 | +19% | arcane_nova | 876.6 | 881.5 | +1% | outside |
-| L30 | Ranger Bow | 65.3 | 83.3 | +28% | skirmish_throw | 224.4 | 234.3 | +4% | outside |
-| L30 | Cleric Sceptre | 89.4 | 98.4 | +10% | divine_resurrection | 3489.1 | 3505.5 | +0% | outside |
-| L30 | Gladiator Axe | 94.1 | 97.0 | +3% | reaping_hook | 262.8 | 286.5 | +9% |  |
-| L30 | Crusader Flail | 104.7 | 108.3 | +3% | morning_star_crush | 940.1 | 943.0 | +0% |  |
-| L30 | Druid Cudgel | 133.3 | 133.7 | +0% | heartwood_slam | 702.1 | 701.5 | -0% |  |
-| L30 | Assassin Kris | 76.3 | 73.1 | -4% | absolute_zero | 228.3 | 228.5 | +0% |  |
-| L30 | Scholar Scroll | 67.4 | 70.8 | +5% | time_warp | 1386.5 | 1376.4 | -1% |  |
-| L30 | Monk Wraps | 74.6 | 71.4 | -4% | thunderclap_palm | 1052.9 | 1048.9 | -0% |  |
-| L1 | Assassin | 6.9 | 6.6 | -4% | knifepoint_rush | 31.5 | 30.9 | -2% |  |
-| L1 | Barbarian | 10.3 | 9.9 | -3% | stone_fling | 44.9 | 43.4 | -3% |  |
-| L1 | Cleric | 10.3 | 9.9 | -3% | iron_body | 38.5 | 40.3 | +5% |  |
-| L1 | Crusader | 10.3 | 9.9 | -4% | ember_censer | 34.2 | 33.6 | -2% |  |
-| L1 | Druid | 12.6 | 13.2 | +5% | oak_bash | 59.9 | 61.6 | +3% |  |
-| L1 | Gladiator | 17.2 | 16.5 | -4% | iron_body (was arena_rush) | 40.1 | 36.5 | -9% |  |
-| L1 | Monk | 13.7 | 13.2 | -4% | temple_bell | 45.8 | 45.0 | -2% |  |
-| L1 | Ranger | 9.1 | 8.8 | -3% | spirit_cannon | 22.6 | 21.9 | -3% |  |
-| L1 | Scholar | 9.1 | 8.2 | -10% | ink_bolt | 71.3 | 70.0 | -2% |  |
-| L1 | Wizard | 16.7 | 14.9 | -11% | arcane_bolt | 48.1 | 46.5 | -3% | outside |
+| L30 | Barbarian Hammer | 100.6 | 99.1 | -1% | boulder_toss | 424.5 | 449.1 | +6% |  |
+| L30 | Wizard Wand | 98.1 | 98.0 | +0% | magic_missile | 261.5 | 261.2 | +0% |  |
+| L30 | Ranger Knives | 73.4 | 81.4 | +11% | skirmish_throw | 244.8 | 248.7 | +2% | outside |
+| L30 | Cleric Lash | 75.6 | 78.3 | +4% | chains_of_penance | 412.5 | 409.4 | -1% |  |
+| L30 | Gladiator Halberd | 133.4 | 130.4 | -2% | reaping_hook | 333.6 | 326.0 | -2% |  |
+| L30 | Crusader Morning Star | 92.4 | 91.7 | -1% | falling_star | 219.4 | 229.3 | +5% |  |
+| L30 | Druid Spear | 102.9 | 104.0 | +1% | boulder_toss | 330.8 | 309.1 | -7% |  |
+| L30 | Assassin Spellblade | 44.1 | 47.6 | +8% | wraith_thrust | 578.4 | 594.6 | +3% |  |
+| L30 | Scholar Codex | 54.7 | 55.4 | +1% | time_warp | 1304.9 | 1334.0 | +2% |  |
+| L30 | Monk Scythe | 84.4 | 79.7 | -6% | reaping_gale | 478.5 | 478.2 | +0% |  |
+| L30 | Barbarian Maul | 119.9 | 119.8 | +0% | war_stomp | 220.9 | 220.6 | +0% |  |
+| L30 | Wizard Staff | 68.8 | 71.2 | +3% | arcane_nova | 876.6 | 872.2 | -1% |  |
+| L30 | Ranger Bow | 65.3 | 72.3 | +11% | skirmish_throw | 224.4 | 203.5 | -9% | outside |
+| L30 | Cleric Sceptre | 89.4 | 92.6 | +4% | divine_resurrection | 3489.1 | 3488.8 | +0% |  |
+| L30 | Gladiator Axe | 94.1 | 93.2 | -1% | reaping_hook | 262.8 | 271.9 | +3% |  |
+| L30 | Crusader Flail | 104.7 | 101.8 | -3% | morning_star_crush | 940.1 | 944.0 | +0% |  |
+| L30 | Druid Cudgel | 133.3 | 131.7 | -1% | heartwood_slam | 702.1 | 700.4 | +0% |  |
+| L30 | Assassin Kris | 76.3 | 72.5 | -5% | absolute_zero | 228.3 | 221.4 | -3% |  |
+| L30 | Scholar Scroll | 67.4 | 69.3 | +3% | time_warp | 1386.5 | 1351.3 | -3% |  |
+| L30 | Monk Wraps | 74.6 | 70.8 | -5% | thunderclap_palm | 1052.9 | 1061.8 | +1% |  |
+| L1 | Assassin | 6.9 | 7.3 | +5% | knifepoint_rush | 31.5 | 30.4 | -3% |  |
+| L1 | Barbarian | 10.3 | 10.8 | +5% | stone_fling | 44.9 | 42.1 | -6% |  |
+| L1 | Cleric | 10.3 | 9.6 | -6% | iron_body | 38.5 | 42.1 | +9% |  |
+| L1 | Crusader | 10.3 | 10.1 | -2% | ember_censer | 34.2 | 33.1 | -3% |  |
+| L1 | Druid | 12.6 | 11.6 | -8% | oak_bash | 59.9 | 60.6 | +1% |  |
+| L1 | Gladiator | 17.2 | 16.0 | -7% | iron_body | 40.1 | 38.7 | -3% |  |
+| L1 | Monk | 13.7 | 13.1 | -4% | temple_bell | 45.8 | 44.3 | -3% |  |
+| L1 | Ranger | 9.1 | 8.5 | -7% | spirit_cannon | 22.6 | 21.3 | -6% |  |
+| L1 | Scholar | 9.1 | 8.7 | -4% | ink_bolt | 71.3 | 68.9 | -3% |  |
+| L1 | Wizard | 16.7 | 15.7 | -6% | arcane_bolt | 48.1 | 45.1 | -6% |  |
 
-outside 6 of 30.
+outside 2 of 30.
 
 ## Rows still outside, and why
 
-- **Ranger Knives and Bow Combo (+28%)**, **Wizard Staff (+19%)**, **Cleric Lash (+19%)**, **Cleric Sceptre (+10%)**: the whole-point base ladder (each tier at least a point above the one below, tier 1 fixed by the level 1 starter) cannot go lower. At 180 raw points a pure stat grows damage x8.2 where the old, diminished points gave x6.9, so the ladder's floor sits about a fifth above the reference. A pure rate near 34 would close all of them; the spec's 40 was kept. The Lash is an off hand weapon built on its own ladder.
-- **Level 1 Wizard Combo (-11%)**: the Wand's tier 1 base cannot rise without lifting the level 30 Wand, which sits on the same ladder plateau.
-- The level 1 Skill rows are not in the spec's target; all are within 10% anyway.
+- **Ranger Knives and Bow Combo (+11% both)**: the whole-point base ladder (each tier at least a point above the one below, tier 1 fixed by the level 1 starter) cannot go lower. At the 34 rate the other four rows that ran hot at 40 (Wizard Staff +19%, Cleric Lash +19%, Cleric Sceptre +10%) are now within +4%. The Bow's Skill (`skirmish_throw`) is -9% for the same reason (its base sits on the floor).
+- The level 1 Skill rows are not in the spec's target; all are within 10%.
 
 ## Rerun
 

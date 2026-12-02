@@ -15,7 +15,7 @@ spirit = 301
 [resource]
 script = ExtResource("1_script")
 id = &"scribe_scroll"
-damage = 8
+damage = 9
 requirement = 3
 tier = 1
 family = &"litany_scroll"

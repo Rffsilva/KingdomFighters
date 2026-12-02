@@ -15,7 +15,7 @@ dexterity = 470
 [resource]
 script = ExtResource("1_script")
 id = &"wraith_kris"
-damage = 19
+damage = 22
 requirement = 45
 tier = 4
 family = &"rimeblood_kris"

@@ -16,7 +16,7 @@ dexterity = 333
 [resource]
 script = ExtResource("1_script")
 id = &"imperator_axe"
-damage = 16
+damage = 17
 requirement = 45
 tier = 4
 family = &"bloodsand_axe"

@@ -153,7 +153,7 @@ What levels and stats do. Set on `SimConfig.stat_rules` (empty = the defaults). 
 
 | Field | Default | Meaning |
 |---|---|---|
-| `school_damage_tenths_per_point`, `hybrid_base_percent`, `hybrid_damage_tenths_per_point` | 40, 143, 25 | Pure actions grow by one stat; hybrid actions by two (base x 143% x (1 + both stats x 25 tenths)). No diminishing returns: effects use raw points. |
+| `school_damage_tenths_per_point`, `hybrid_base_percent`, `hybrid_damage_tenths_per_point` | 34, 126, 25 | Pure actions grow by one stat; hybrid actions by two (base x 126% x (1 + both stats x 25 tenths)). No diminishing returns: effects use raw points. |
 | `stat_points_per_level` | 5 | Per level past 1. |
 | `health_per_level`, `mana_per_level`, `stamina_per_level`, `carry_capacity_per_level` | 22, 1, 4, 1 | Added per level past 1. |
 | `base_carry_capacity` | 20 | Carry capacity at level 1 with no Carry Weight. |

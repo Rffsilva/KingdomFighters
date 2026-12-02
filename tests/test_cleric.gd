@@ -217,7 +217,7 @@ func test_cleric_sets_use_their_skills() -> void:
 
 func test_cleric_weapons_stats() -> void:
 	var holy: Array[int] = [ActionData.WeaponClass.HOLY]
-	for entry in [[LASH, 11, 503, 2, false], [SCEPTRE, 20, 419, 5, true]]:
+	for entry in [[LASH, 11, 503, 2, false], [SCEPTRE, 21, 419, 5, true]]:
 		var w: WeaponData = entry[0]
 		_check(CATALOG.weapons.has(w), "%s is in the catalog" % w.display_name)
 		_check(w.types() == holy, "%s is Holy only" % w.display_name)

@@ -16,7 +16,7 @@ dexterity = 366
 [resource]
 script = ExtResource("1_script")
 id = &"myrmidon_axe"
-damage = 14
+damage = 15
 requirement = 30
 tier = 3
 family = &"bloodsand_axe"

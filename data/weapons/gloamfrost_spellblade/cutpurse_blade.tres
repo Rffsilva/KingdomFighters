@@ -15,7 +15,7 @@ dexterity = 251
 [resource]
 script = ExtResource("1_script")
 id = &"cutpurse_blade"
-damage = 7
+damage = 8
 requirement = 3
 tier = 1
 family = &"gloamfrost_spellblade"

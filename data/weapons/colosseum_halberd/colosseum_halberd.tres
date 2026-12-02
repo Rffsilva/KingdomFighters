@@ -15,7 +15,7 @@ dexterity = 284
 [resource]
 script = ExtResource("1_script")
 id = &"colosseum_halberd"
-damage = 16
+damage = 18
 requirement = 15
 tier = 2
 school = 0

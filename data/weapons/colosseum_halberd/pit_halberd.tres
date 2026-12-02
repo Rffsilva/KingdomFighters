@@ -15,7 +15,7 @@ dexterity = 290
 [resource]
 script = ExtResource("1_script")
 id = &"pit_halberd"
-damage = 12
+damage = 14
 requirement = 3
 tier = 1
 family = &"colosseum_halberd"

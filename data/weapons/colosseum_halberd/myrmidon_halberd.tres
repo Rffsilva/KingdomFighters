@@ -15,7 +15,7 @@ dexterity = 273
 [resource]
 script = ExtResource("1_script")
 id = &"myrmidon_halberd"
-damage = 20
+damage = 22
 requirement = 30
 tier = 3
 family = &"colosseum_halberd"

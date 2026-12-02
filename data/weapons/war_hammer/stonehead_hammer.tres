@@ -15,7 +15,7 @@ strength = 475
 [resource]
 script = ExtResource("1_script")
 id = &"stonehead_hammer"
-damage = 10
+damage = 11
 requirement = 6
 tier = 1
 family = &"war_hammer"

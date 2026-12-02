@@ -15,7 +15,7 @@ spirit = 364
 [resource]
 script = ExtResource("1_script")
 id = &"litany_scroll"
-damage = 10
+damage = 11
 requirement = 15
 tier = 2
 school = 2

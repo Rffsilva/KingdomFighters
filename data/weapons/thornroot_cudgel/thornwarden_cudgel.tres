@@ -16,7 +16,7 @@ intelligence = 417
 [resource]
 script = ExtResource("1_script")
 id = &"thornwarden_cudgel"
-damage = 19
+damage = 21
 requirement = 30
 tier = 3
 family = &"thornroot_cudgel"

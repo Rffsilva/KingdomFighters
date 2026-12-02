@@ -487,7 +487,7 @@ OLD_STRENGTH_TENTHS = 5
 # A trim on top of the archetype's for a family whose level 30 preset's Combo hit sat off the old number
 # (trinity step 2 calibration, docs/content/trinity-stats-calibration.md): the weapons of one archetype differ in
 # how much of their old damage came from the Strength Combo bonus and from the second stat of a hybrid.
-FAMILY_FIT = {"war_hammer": 95, "wand": 50, "kestrel_knives": 55, "penitent_lash": 89, "colosseum_halberd": 95, "dawnbreaker": 100, "elderthorn_spear": 95, "gloamfrost_spellblade": 100, "codex_of_ages": 95, "windreaper": 90, "greatmaul": 105, "staff": 95, "galewing_recurve": 95, "last_rite_sceptre": 75, "bloodsand_axe": 105, "censer_flail": 110, "thornroot_cudgel": 95, "rimeblood_kris": 95, "litany_scroll": 105, "dawnfist_wraps": 95}
+FAMILY_FIT = {"war_hammer": 90, "wand": 50, "kestrel_knives": 20, "penitent_lash": 89, "colosseum_halberd": 95, "dawnbreaker": 100, "elderthorn_spear": 95, "gloamfrost_spellblade": 80, "codex_of_ages": 95, "windreaper": 90, "greatmaul": 105, "staff": 80, "galewing_recurve": 20, "last_rite_sceptre": 75, "bloodsand_axe": 99, "censer_flail": 101, "thornroot_cudgel": 95, "rimeblood_kris": 95, "litany_scroll": 105, "dawnfist_wraps": 90}
 ARCHETYPE_FIT = {"barbarian": 100, "wizard": 88, "cleric": 94, "ranger": 80, "crusader": 105, "gladiator": 87,
                  "monk": 83, "scholar": 90, "druid": 100, "assassin": 78}
 

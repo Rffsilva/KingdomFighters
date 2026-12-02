@@ -15,7 +15,7 @@ dexterity = 85
 [resource]
 script = ExtResource("1_script")
 id = &"birch_wand"
-damage = 21
+damage = 22
 requirement = 6
 tier = 1
 family = &"wand"
