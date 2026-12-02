@@ -85,13 +85,14 @@ jobs:
           sed -i "s|<head>|<head><meta name=\"kf-build\" content=\"$build_id\">|" build/web/index.html
           grep -q "kf-build" build/web/index.html
           # Content packs (docs/tech.md): index.pck becomes the core plus build/web/packs/<id>-<hash>.pck. A pack
-          # over 15 MB or a core pck over 25 MB fails the build.
+          # over 15 MB or a core pck over 25 MB fails the build. The split also squeezes the textures without loss
+          # (WebP re-encode, identical ones stored once), which needs Pillow.
+          python3 -m pip install --quiet pillow
           python3 tools/split_web_packs.py --web build/web --max-pack-mb 15 --max-core-mb 60 --table build/pack-sizes.md
           cat build/pack-sizes.md >> "$GITHUB_STEP_SUMMARY"
           test -d build/web/packs
           ~/godot/godot --headless --path . --script res://tools/check_web_export.gd
           # Installable and offline (docs/tech.md): sw.js (the core files, this build's id), the manifest, the icons.
-          python3 -m pip install --quiet pillow
           python3 tools/web/make_pwa.py --dir build/web --build-id "$build_id"
           test -f build/web/sw.js
 
