@@ -23,6 +23,8 @@ func _init() -> void:
 		test_a_boss_is_untouched,
 		test_ai_interrupts_a_cast_at_100_and_never_at_0,
 		test_a_sworn_fighter_steps_out_of_a_zone,
+		test_a_sworn_fighter_steps_out_of_a_projectile_lane,
+		test_race_fighters_have_ai_numbers,
 		test_two_runs_agree,
 	]
 	for t in tests:
@@ -187,6 +189,29 @@ func test_a_sworn_fighter_steps_out_of_a_zone() -> void:
 	_check(sim.hitbox_contains(sim.fighters[1], sim.fighters[0]), "the sworn fighter stands in it")
 	var input := EnemyAi.think(sim, 0)
 	_check(input.move_dir != Facing.NONE and input.move_dir in [3, 4, 5], "it steps away (%d)" % input.move_dir)
+
+
+func test_a_sworn_fighter_steps_out_of_a_projectile_lane() -> void:
+	var prof := AiProfile.new()
+	prof.avoid_telegraph_percent = 100
+	var sworn := _stats(null)
+	sworn.ai = prof
+	var monster := _stats(_unit(true))
+	var sim := _duel(monster, sworn)
+	sim.fighters[1].pos = Vector2i(200, 12) * CombatSim.UNITS_PER_PX
+	sim._start_action(sim.fighters[0], SHARD, 0)
+	_check(sim.is_telegraphing(sim.fighters[0]), "the monster paints its shot")
+	_check(not sim.hitbox_contains(sim.fighters[0], sim.fighters[1]), "not in a melee box")
+	_check(EnemyAi._in_painted_lane(sim, sim.fighters[0], sim.fighters[1], 360), "the sworn fighter stands in the lane")
+	var input := EnemyAi.think(sim, 1)
+	_check(input.move_dir == Facing.from_offset(0, 1), "it steps sideways, to its own side (%d)" % input.move_dir)
+	sim.fighters[1].pos = Vector2i(200, 200) * CombatSim.UNITS_PER_PX
+	_check(not EnemyAi._in_painted_lane(sim, sim.fighters[0], sim.fighters[1], 360), "off to the side is out of the lane")
+
+
+func test_race_fighters_have_ai_numbers() -> void:
+	var ai: AiProfile = load("res://data/ai/brigand.tres")
+	_check(ai.interrupt_chance_percent == 60 and ai.avoid_telegraph_percent == 70, "Race Fighters answer casts and avoid zones")
 
 
 func _run() -> String:

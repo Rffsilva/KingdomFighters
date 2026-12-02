@@ -572,14 +572,40 @@ static func _painted_zone_on(sim: CombatSim, f: FighterState) -> int:
 		var o := sim.fighters[j]
 		if o == f or o.status == FighterState.Status.KO or not CombatSim.hostile(o, f) or not sim.is_telegraphing(o):
 			continue
-		if sim.hitbox_contains(o, f):
+		if sim.hitbox_contains(o, f) or _in_painted_lane(sim, o, f, f.stats.ai.avoid_lane_max_px):
 			return j
 	return -1
+
+
+## Whether `f` stands in the lane (or the burst ring) `o`'s painted projectile move will fly down (the lane is
+## cut at `max_px`, the way the view paints it).
+static func _in_painted_lane(sim: CombatSim, o: FighterState, f: FighterState, max_px: int) -> bool:
+	var data := o.action.projectile
+	if data == null:
+		return false
+	var rel := f.pos - o.pos
+	var target_r := f.stats.radius() * CombatSim.UNITS_PER_PX
+	var dir := Facing.VECTORS[o.facing]
+	var length := mini(CombatSim.spawn_distance_of(o.stats, data) + data.speed * data.lifetime / CombatSim.TICKS_PER_SECOND, max_px) * CombatSim.UNITS_PER_PX
+	if data.burst_radius > 0:
+		var at := dir * length / Facing.SCALE
+		var d := rel - at
+		var reach := data.burst_radius * CombatSim.UNITS_PER_PX + target_r
+		return d.x * d.x + d.y * d.y <= reach * reach
+	var forward := (rel.x * dir.x + rel.y * dir.y) / Facing.SCALE
+	var lateral := absi(rel.x * dir.y - rel.y * dir.x) / Facing.SCALE
+	return forward >= 0 and forward <= length + target_r and lateral <= data.radius * CombatSim.UNITS_PER_PX + target_r
 
 
 ## The direction out of `o`'s zone: straight away from it.
 static func _out_of_zone(f: FighterState, o: FighterState) -> int:
 	var d := f.pos - o.pos
+	# A projectile's lane is left sideways, to the side the fighter already stands on.
+	if o.action.projectile != null and o.action.area_radius == 0:
+		var dir := Facing.VECTORS[o.facing]
+		var side := d.x * -dir.y + d.y * dir.x
+		var across := Vector2i(-dir.y, dir.x) if side >= 0 else Vector2i(dir.y, -dir.x)
+		return Facing.from_offset(across.x, across.y)
 	return Facing.from_offset(d.x, d.y) if d != Vector2i.ZERO else Facing.from_offset(-Facing.VECTORS[o.facing].x, -Facing.VECTORS[o.facing].y)
 
 

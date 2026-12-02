@@ -80,6 +80,8 @@ extends Resource
 @export var interrupt_chance_percent := 0
 ## Chance to step out of a painted zone it stands in (monsters 0; sworn fighters and Race Fighters 70).
 @export var avoid_telegraph_percent := 0
+## How far down a painted projectile's lane the AI counts as inside it (the view paints at most 360 px).
+@export var avoid_lane_max_px := 360
 
 @export_group("Retreat")
 ## After this many ticks spent in attacks (one attack string), the AI backs off for `retreat_ticks`. 0 = never.
