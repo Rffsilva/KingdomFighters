@@ -22,7 +22,7 @@ func _init() -> void:
 		test_only_uniques_with_their_own_cone_have_one,
 		test_reviewed_uniques,
 		test_orbiting_censer_is_a_single_spin,
-		test_combo_cancels_into_marked_uniques,
+		test_combo_does_not_cancel_into_uniques,
 		test_a_unique_with_a_projectile_freezes_nobody,
 	]
 	for t in tests:
@@ -230,19 +230,13 @@ func _combo_then_unique(w: WeaponData, gap: int) -> CombatSim:
 	return sim
 
 
-## A Combo hit that connected cancels into a Unique marked `combo_cancel`
-## (not into the others, and not on a whiff).
-func test_combo_cancels_into_marked_uniques() -> void:
-	var marked := 0
+## No cancel on hit since 2026-12-02 (no flinch): a Unique pressed during a Combo
+## hit, landed or not, is not a cancel; it waits for the swing to end.
+func test_combo_does_not_cancel_into_uniques() -> void:
 	for w in _families():
-		var u := w.unique
 		var sim := _combo_then_unique(w, 10)
-		var canceled: bool = _canceled and sim.fighters[0].action == u
-		if u.combo_cancel:
-			marked += 1
-		_check(canceled == u.combo_cancel,
-			"%s: a Combo hit %s into it" % [u.display_name, "cancels" if u.combo_cancel else "does not cancel"])
-	_check(marked == 12, "12 Uniques take a Combo cancel (got %d)" % marked)
+		var canceled: bool = _canceled and sim.fighters[0].action == w.unique
+		_check(not canceled, "%s: a Combo hit does not cancel into it" % w.unique.display_name)
 	var hammer := _unique_weapon(&"war_hammer")
 	_check(hammer != null, "found the war hammer")
 	var whiff := _combo_then_unique(hammer, 400)

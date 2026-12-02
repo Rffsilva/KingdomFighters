@@ -74,12 +74,12 @@ func test_a_break_stuns_for_at_least_the_floor() -> void:
 	_check(d.status == FighterState.Status.HITSTUN, "held in hitstun")
 	# Stun ticks at the stun, before the frames that passed since.
 	var light := sim.weapon_of(sim.fighters[0]).light_attack
-	_check(d.stun_ticks <= CONFIG.stun_max_frames, "within the cap")
+	_check(d.stun_ticks <= CONFIG.player_stun_frames, "within the stun length")
 	var saw := false
 	for e in sim.events:
 		saw = saw or e.get("status", &"") == &"stunned"
 	_check(saw or d.stun_ticks > 0, "a status event or a running stun")
-	_check(d.stun_ticks >= CONFIG.stun_frames - light.startup - light.active - 2 or d.stun_ticks >= light.hitstun - 6, "at least the floor (%d)" % d.stun_ticks)
+	_check(d.stun_ticks >= CONFIG.player_stun_frames - light.startup - light.active - 4, "about the full stun (%d)" % d.stun_ticks)
 
 
 func test_the_stun_is_capped() -> void:
@@ -89,15 +89,15 @@ func test_the_stun_is_capped() -> void:
 	var light := sim.weapon_of(sim.fighters[0]).light_attack
 	var orig := light.hitstun
 	light.hitstun = 500
-	var original_cap := CONFIG.stun_max_frames
+	var original_cap := CONFIG.player_stun_frames
 	for i in light.startup + 1:
 		var input := SimInput.new()
 		input.normal = i == 0
 		sim.step([input, SimInput.new()])
 	light.hitstun = orig
 	_check(d.stunned, "stunned")
-	_check(d.stun_ticks <= original_cap, "a long hitstun is capped at %d (%d)" % [original_cap, d.stun_ticks])
-	_check(d.stun_ticks >= original_cap - 2, "and reaches the cap")
+	_check(d.stun_ticks <= original_cap, "the hit's own hitstun does not lengthen it: %d (%d)" % [original_cap, d.stun_ticks])
+	_check(d.stun_ticks >= original_cap - 2, "and it is the whole stun")
 
 
 func test_damage_does_not_end_it_and_it_cannot_act() -> void:
@@ -130,13 +130,13 @@ func test_immunity_after_a_stun() -> void:
 	for i in 4:
 		sim.step([SimInput.new(), SimInput.new()])
 	_check(not d.stunned and d.status == FighterState.Status.FREE, "free after the stun")
-	_check(d.stun_immunity_ticks > 0 and d.stun_immunity_ticks <= CONFIG.stun_immunity_frames, "immune for a while")
+	_check(d.stun_immunity_ticks > 0 and d.stun_immunity_ticks <= CONFIG.player_stun_immunity_frames, "immune for a while")
 	_almost_full(sim)
 	_hit(sim)
 	_check(not d.stunned, "no second stun while immune")
-	_check(d.poise_milli == 0 or d.status == FighterState.Status.HITSTUN, "the break flinched as before")
+	_check(d.poise_milli == 0 and d.status != FighterState.Status.HITSTUN, "and the bar does not fill while immune")
 	# After the immunity runs out it stuns again.
-	for i in CONFIG.stun_immunity_frames + 120:
+	for i in CONFIG.player_stun_immunity_frames + 120:
 		sim.step([SimInput.new(), SimInput.new()])
 	_check(d.stun_immunity_ticks == 0, "immunity ran out")
 	_almost_full(sim)

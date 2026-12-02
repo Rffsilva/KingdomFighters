@@ -1401,9 +1401,12 @@ func _resolve_hits() -> void:
 		e["barrier"] = (absorbed + 500) / 1000
 		# A hit while stunned continues the combo; otherwise one starts.
 		t.combo_hits = t.combo_hits + 1 if t.status == FighterState.Status.HITSTUN else 1
-		# The only push back from a hit is the one that stuns.
+		# The only push back from a hit is one that stuns, or lands on a fighter
+		# already stunned (it is stopped anyway: this keeps a combo's finisher).
 		if breaks:
 			_stun(t, r.target)
+			_push(t, r.facing, a)
+		elif is_stunned(t):
 			_push(t, r.facing, a)
 		events.append(e)
 		if hostile(f, t) and t.health_milli > 0:

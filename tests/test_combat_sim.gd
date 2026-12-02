@@ -149,7 +149,7 @@ func _init() -> void:
 		test_dragon_punch_knocks_back_hard_and_is_punishable,
 		test_heavy_cancels_into_special_on_contact,
 		test_no_special_cancel_on_whiff,
-		test_projectile_heavy_cancels_into_skills_on_contact,
+		test_projectile_heavy_queues_skills_after_it,
 		test_ground_cast_lands_on_the_target_inside_its_range,
 		test_no_projectile_heavy_cancel_on_whiff,
 		test_ground_slam_starts_a_cooldown_only,
@@ -1078,7 +1078,8 @@ func test_ai_match_is_deterministic() -> void:
 ## riposte) off, for tests of the older parry rules (see test_parry_rewards).
 func _without_parry_punishment(sim: CombatSim) -> void:
 	sim.config = CONFIG.duplicate()
-	sim.config.perfect_parried_stun_frames = 0
+	sim.config.player_stun_frames = 0
+	sim.config.rank_stun_frames = [0, 0, 0, 0]
 	sim.config.parry_poise_percent = 0
 	sim.config.perfect_parry_poise_percent = 0
 	sim.config.parry_riposte_percent = 0
@@ -1890,11 +1891,12 @@ func sim_ground(a: ActionData) -> bool:
 	return _make_sim().is_ground_cast(a)
 
 
-func test_projectile_heavy_cancels_into_skills_on_contact() -> void:
+## No cancel on contact since 2026-12-02: a Skill pressed in the heavy's recovery
+## is queued and starts when the heavy ends.
+func test_projectile_heavy_queues_skills_after_it() -> void:
 	var staff: WeaponData = load("res://data/weapons/staff/staff.tres")
 	for weapon in [WAND, staff]:
 		for button in ["x", "s1"]:
-			# Past the heavy's melee hitbox (2 body lengths), so the bolt lands.
 			var sim := _preset_sim(WIZARD, 250)
 			var player := sim.fighters[0]
 			player.stats.weapon = weapon
@@ -1903,12 +1905,14 @@ func test_projectile_heavy_cancels_into_skills_on_contact() -> void:
 			_run(sim, 1, {0: [_input("heavy"), null]})
 			while player.action == heavy and not player.projectile_contact:
 				_run(sim, 1)
-			_check(player.action == heavy and player.phase() == FighterState.Phase.RECOVERY,
-				"%s: the bolt lands during the heavy's RF" % heavy.display_name)
 			_run(sim, 1, {sim.tick: [_input(button), null]})
+			_check(player.action == heavy, "%s: the Skill does not cancel it" % heavy.display_name)
 			var skill: ActionData = player.specials()[0] if button == "x" else player.supers()[0]
-			_check(player.action == skill, "%s cancels into %s" % [heavy.display_name, skill.display_name])
-			_check(player.chain_length == 2, "%s: it continues the chain" % heavy.display_name)
+			var started := false
+			for _i in heavy.total_frames() + 4:
+				_run(sim, 1)
+				started = started or player.action == skill
+			_check(started, "%s: the queued %s starts when the heavy ends" % [heavy.display_name, skill.display_name])
 
 
 func test_no_projectile_heavy_cancel_on_whiff() -> void:
@@ -2538,7 +2542,7 @@ func test_thunder_god_invulnerable_through_startup_and_active() -> void:
 func test_thunder_god_makes_a_boss_flinch() -> void:
 	var sim := _thunder_sim(Vector2i(60, 0), 3, FighterStats.Rank.BOSS)
 	_run(sim, THUNDER_GOD.startup + 1, {0: [_input("ult"), null]})
-	_check(sim.fighters[1].status == FighterState.Status.HITSTUN, "a Boss flinches from the Ultimate")
+	_check(sim.fighters[1].status != FighterState.Status.HITSTUN, "a Boss is never stunned by the Ultimate")
 
 
 func test_thunder_god_buffs_the_user_hit_or_miss() -> void:

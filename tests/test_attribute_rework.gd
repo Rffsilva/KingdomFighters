@@ -149,7 +149,7 @@ func _test_status_gems() -> void:
 	for hit in 40:
 		_press(plain, true)
 		for e in _idle(plain, 50):
-			if e.type == "status":
+			if e.type == "status" and e.status != &"stunned":
 				none += 1
 	_check(none == 0, "without the gem no status is caused")
 
