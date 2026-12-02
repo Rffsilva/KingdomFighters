@@ -11,6 +11,7 @@ kind = 0
 startup = 70
 active = 6
 recovery = 46
+interruptible = false
 no_hitbox = true
 is_special = true
 summon_unit = &"spirit_totem"
