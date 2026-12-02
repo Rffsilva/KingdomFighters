@@ -12,6 +12,7 @@ kind = 0
 startup = 80
 active = 6
 recovery = 44
+interruptible = false
 no_hitbox = true
 is_special = true
 shatter_walls = true

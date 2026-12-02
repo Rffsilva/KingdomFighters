@@ -267,6 +267,11 @@ func effective_rank() -> int:
 	return unit.rank if unit else rank
 
 
+## Whether this fighter's strong attacks are painted and wound up (UnitData.telegraphs).
+func telegraphs() -> bool:
+	return unit != null and unit.telegraphs
+
+
 func can_block() -> bool:
 	return unit == null or unit.can_block
 

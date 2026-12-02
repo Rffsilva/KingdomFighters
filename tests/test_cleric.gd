@@ -314,7 +314,7 @@ func test_lumen_shard_flies_its_range() -> void:
 	var range_px := p.speed * p.lifetime / 60
 	for pair in [[range_px - 40, true], [range_px + 80, false]]:
 		var sim := _sim(LASH, null, pair[0], LUMEN_SHARD)
-		var events := _use(sim, LUMEN_SHARD, 90)
+		var events := _use(sim, LUMEN_SHARD, 90 + LUMEN_SHARD.startup)
 		_check((_hits(events, [LUMEN_SHARD.id]).size() == 1) == pair[1], "Lumen Shard at %d px: %s"
 			% [pair[0], pair[1]])
 
@@ -326,7 +326,7 @@ func test_chains_of_penance_pull_in_and_link() -> void:
 	var start_gap := sim.gap_px(player, dummy)
 	var events: Array[Dictionary] = []
 	var hit_tick := -1
-	for _i in 60:
+	for _i in 60 + CHAINS.startup:
 		events.append_array(_use(sim, CHAINS, 1) if sim.tick == 0 else _run(sim, 1))
 		if hit_tick < 0 and _hits(events, [CHAINS.id]).size() > 0:
 			hit_tick = sim.tick

@@ -11,7 +11,7 @@ intro = "Projectiles fly across the arena and hit from afar. A dodge lets one pa
 instruction = "Dodge through a Fireball with {dodge}."
 goal = 4
 roles = Array[StringName]([&"dodge"])
-demo = Array[String](["128 dodge E"])
+demo = Array[String](["152 dodge E"])
 
 [resource]
 script = ExtResource("1")

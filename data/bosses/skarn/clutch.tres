@@ -11,6 +11,7 @@ kind = 0
 startup = 80
 active = 6
 recovery = 50
+interruptible = false
 no_hitbox = true
 is_special = true
 summon_unit = &"dragon_egg"

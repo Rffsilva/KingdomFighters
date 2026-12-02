@@ -74,6 +74,13 @@ extends Resource
 ## with the target still in hitstun (e.g. a heavy after the grab).
 @export var followup_percent := 80
 
+@export_group("Casts and painted attacks")
+## Chance, once per cast, to answer an opponent's cast in reach with its own Interrupt Skill when one is ready
+## (Grunt 0, Champion 25, Elite 50, Race Fighter and sworn fighter 60).
+@export var interrupt_chance_percent := 0
+## Chance to step out of a painted zone it stands in (monsters 0; sworn fighters and Race Fighters 70).
+@export var avoid_telegraph_percent := 0
+
 @export_group("Retreat")
 ## After this many ticks spent in attacks (one attack string), the AI backs off for `retreat_ticks`. 0 = never.
 @export var retreat_after_string_ticks := 60

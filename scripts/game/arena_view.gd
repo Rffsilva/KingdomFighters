@@ -386,6 +386,10 @@ var _sound_director := SoundDirector.new()
 ## The fighters (sim indexes) the person at this screen plays: a hit on one thuds in the chest too.
 var local_fighters: Array[int] = [0]
 var _popups: Array[Dictionary] = []
+## The cast bar over a casting fighter's head: size and how far above the head it floats (pixels).
+const CAST_BAR_WIDTH := 54.0
+const CAST_BAR_HEIGHT := 6.0
+const CAST_BAR_RISE := 22.0
 ## Small lightning bolts on hits (a buff's bonus damage): {pos, age}.
 var _bolts: Array[Dictionary] = []
 ## Familiar sheets by look, loaded on first use (null: no art).
@@ -945,6 +949,8 @@ func on_step(events: Array[Dictionary]) -> void:
 				elif target.in_invulnerable_frames():
 					text = "INVULNERABLE"
 				_popups.append(_popup(text, target.pos, STYLE.bone))
+			"interrupted":
+				_popups.append(_popup("INTERRUPTED", target.pos, STYLE.grace))
 			"ko":
 				_popups.append(_popup("KO", target.pos, STYLE.grace))
 			"dot":
@@ -1291,6 +1297,7 @@ func _draw() -> void:
 	else:
 		_draw_embers(view_size())
 	_draw_ground_zones()
+	_draw_painted_attacks()
 	_draw_boss_rework_floor()
 	_fx.draw_scars()
 	_shapes.draw_marks()
@@ -1704,8 +1711,27 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	CharacterPainter.weapon_away = sim.weapon_away(f)
 	CharacterPainter.rush_ghost = _stage.rush_ghost(f)
 	_draw_fighter_body(i, f)
+	_draw_cast_bar(f)
 	CharacterPainter.weapon_away = false
 	CharacterPainter.rush_ghost = {}
+
+
+## The cast bar over the head of a fighter in the SF of a CAST or in a CHANNEL (online combat, step 3): it
+## fills with the action's time (a channel drains as it runs). View only, colors from ArtStyle.
+func _draw_cast_bar(f: FighterState) -> void:
+	var casting := sim.is_casting(f)
+	if not (casting or sim.is_channeling(f)):
+		return
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var a := f.action
+	var length := a.startup if casting else a.startup + a.active
+	var filled := float(f.action_tick) / maxf(1.0, float(length))
+	if not casting:
+		filled = 1.0 - filled
+	var size := Vector2(CAST_BAR_WIDTH, CAST_BAR_HEIGHT)
+	var at := to_screen(f.pos) - Vector2(size.x * 0.5, _head_top(f) + CAST_BAR_RISE)
+	draw_rect(Rect2(at, size).grow(1.5), Color(STYLE.ink, 0.85))
+	draw_rect(Rect2(at, Vector2(size.x * clampf(filled, 0.0, 1.0), size.y)), STYLE.mana.lightened(0.2))
 
 
 func _draw_fighter_body(i: int, f: FighterState) -> void:
@@ -3806,6 +3832,56 @@ func _draw_pickups() -> void:
 ## Lingering ground effects, drawn under the fighters: a glowing pool under
 ## every planted projectile that lasts (carpet tiles, zones), and the path an
 ## orbit turns along around its owner.
+## The longest lane a monster's painted projectile or box shows (a long shot is painted to a sane length).
+const PAINT_LANE_MAX_PX := 360.0
+
+
+## Enemy attacks you can read (online combat, step 4): while a monster winds up a strong attack (SimConfig.
+## telegraph_min_frames or more), the ground it will hit is painted in `STYLE.telegraph`, filling from 0 to full as
+## the wind-up runs out. A cone or box from its feet, a projectile's lane, a circle for an area or a spot. A fighter
+## far off screen paints nothing. View only.
+func _draw_painted_attacks() -> void:
+	for f in sim.fighters:
+		if not sim.is_telegraphing(f) or _far_off_screen(f):
+			continue
+		var shape := HitShape.of(sim, f)
+		if int(shape.kind) == HitShape.Kind.NONE:
+			continue
+		var fill := float(sim.windup_permille(f)) / 1000.0
+		var feet := to_screen(f.pos)
+		var dir := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE
+		var side := Vector2(-dir.y, dir.x)
+		var edge := Color(STYLE.ink, 0.55)
+		var warn := Color(STYLE.telegraph, 0.9)
+		if HitShape.is_circle(shape) or int(shape.kind) == HitShape.Kind.SEEK:
+			var centre := feet if int(shape.kind) != HitShape.Kind.ZONE else _ground(feet, dir * float(shape.ahead))
+			var r := float(shape.radius) if int(shape.kind) != HitShape.Kind.SEEK else float(shape.far)
+			r = maxf(r, float(shape.far)) if int(shape.kind) in [HitShape.Kind.AREA, HitShape.Kind.RAIN] else r
+			draw_set_transform(centre, 0.0, Vector2(1.0, Y_SCALE))
+			_floor_wash(r, Color(STYLE.telegraph, 0.1))
+			_floor_wash(r * fill, Color(STYLE.telegraph, 0.34))
+			_arc(Vector2.ZERO, r, 0.0, TAU, 0, edge, 5.0)
+			_arc(Vector2.ZERO, r, 0.0, TAU, 0, warn, 2.5)
+			draw_set_transform(Vector2.ZERO)
+			continue
+		# A cone, a box or a shot's lane: its corners on the floor, the fill sliding out to the far end.
+		var far := minf(float(shape.far), PAINT_LANE_MAX_PX)
+		var half := float(shape.half)
+		var near_half := half * (0.25 if f.action.cone_percent > 0 else 1.0)
+		var length := far * fill
+		var grow := lerpf(near_half, half, fill)
+		var outline := PackedVector2Array([_ground(feet, side * near_half), _ground(feet, dir * far + side * half),
+			_ground(feet, dir * far - side * half), _ground(feet, -side * near_half)])
+		draw_colored_polygon(outline, Color(STYLE.telegraph, 0.1))
+		if length > 1.0:
+			draw_colored_polygon(PackedVector2Array([_ground(feet, side * near_half), _ground(feet, dir * length + side * grow),
+				_ground(feet, dir * length - side * grow), _ground(feet, -side * near_half)]), Color(STYLE.telegraph, 0.34))
+		var ring := outline.duplicate()
+		ring.append(outline[0])
+		draw_polyline(ring, edge, 5.0)
+		draw_polyline(ring, warn, 2.5)
+
+
 func _draw_ground_zones() -> void:
 	var paths := {}
 	for p in sim.projectiles:

@@ -12,6 +12,7 @@ kind = 0
 startup = 40
 active = 70
 recovery = 1
+interruptible = false
 damage = 22
 hitstun = 14
 blockstun = 10

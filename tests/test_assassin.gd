@@ -402,7 +402,7 @@ func test_hoarfrost_sigil_freezes_at_range() -> void:
 	var longest := 0
 	var stun := 0
 	var events: Array[Dictionary] = []
-	for _i in 120:
+	for _i in 120 + HOARFROST_SIGIL.startup:
 		events.append_array(_run(sim, 1))
 		stun = stun + 1 if dummy.status == FighterState.Status.HITSTUN else 0
 		longest = maxi(longest, stun)
@@ -437,7 +437,7 @@ func test_shatter_hits_all_around() -> void:
 	var sim := _sim(50, 1)
 	# Face away from the dummy: the burst still catches it.
 	sim.fighters[0].facing = 4
-	var events := _run(sim, 60, {0: [_input(_promote(sim, "y")), null]})
+	var events := _run(sim, 60 + SHATTER.startup, {0: [_input(_promote(sim, "y")), null]})
 	_check(_hits(events) == 1, "the area hit behind the user")
 	_check(SHATTER.poise == ActionData.Poise.HEAVY, "heavy poise")
 

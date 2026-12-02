@@ -1683,7 +1683,7 @@ func test_fireball_can_be_parried() -> void:
 	var parry_pressed := false
 	var events: Array[Dictionary] = []
 	events.append_array(_run(sim, 1, {0: [_input("x"), null]}))
-	for _i in 80:
+	for _i in 80 + FIREBALL.startup:
 		# Early enough for the parry's SF to pass before the fireball arrives.
 		var close := not sim.projectiles.is_empty() and absi(sim.projectiles[0].pos.x - dummy.pos.x) < 5500
 		if close and not parry_pressed:
@@ -2179,7 +2179,7 @@ func test_super_gauge_fills_from_attacks_and_specials() -> void:
 		CONFIG.super_taken_milli_per_damage), "and the target's, for the damage taken")
 	_check(sim.fighters[1].super_milli < player.super_milli, "less than the attacker's")
 	var special := _make_sim(300)
-	_run(special, 80, {0: [_input("x"), null]})
+	_run(special, 80 + FIREBALL.startup, {0: [_input("x"), null]})
 	_check(special.fighters[0].super_milli == _gauge_for(_dmg(FIREBALL),
 		CONFIG.super_gain_milli_per_damage), "special damage fills it too")
 	var sup := _gauge_sim(200, 1)

@@ -245,12 +245,12 @@ func test_codex_of_ages_full_gatling_is_a_true_combo() -> void:
 
 func test_glyph_bolt_flies_its_range() -> void:
 	var sim := _sim(SCROLL, null, Vector2i(380, 0), [GLYPH_BOLT])
-	var events := _run(sim, 80, {0: _input("x")})
+	var events := _run(sim, 80 + GLYPH_BOLT.startup, {0: _input("x")})
 	_check(_hits(events) == 2 and _taken_milli(sim) - _dot_milli(events) == 2 * GLYPH_BOLT.damage * 1000,
 		"hits twice 380 px away for %d each" % GLYPH_BOLT.damage)
 	_check(sim.fighters[0].special_cd.size() > 0 and GLYPH_BOLT.cooldown_ticks > 0, "starts its cooldown")
 	var far := _sim(SCROLL, null, Vector2i(520, 0), [GLYPH_BOLT])
-	_check(_hits(_run(far, 120, {0: _input("x")})) == 0, "fades before 520 px")
+	_check(_hits(_run(far, 120 + GLYPH_BOLT.startup, {0: _input("x")})) == 0, "fades before 520 px")
 
 
 func test_sacred_rune_lingers_as_a_trap() -> void:
