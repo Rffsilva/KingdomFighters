@@ -70,6 +70,15 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 			return input
 		if f.action.is_gauge_move:
 			f.ai_followup_armed = true
+		# A Skill chosen on the heavy's contact is queued (no on-hit cancel): it is
+		# pressed when the heavy is about to end, inside the queue window.
+		if f.ai_queued != null:
+			if f.action.gatling_slot != ActionData.GatlingSlot.HEAVY:
+				f.ai_queued = null
+			elif f.action.total_frames() - f.action_tick <= sim.config.skill_queue_frames - 2:
+				f.ai_mode = Mode.SUPER if f.ai_queued.super_cost > 0 else Mode.COMBO
+				_press(sim, input, f.ai_queued, f, toward)
+				f.ai_queued = null
 		if (f.action.kind == ActionData.Kind.ATTACK and f.contact
 				and f.ai_combo_serial != f.action_serial):
 			f.ai_combo_serial = f.action_serial
@@ -77,11 +86,9 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 				var sup := _super(sim, f, false)
 				var special := _combo_special(sim, f, t, gap)
 				if sup and sim.roll_percent() < p.super_combo_percent:
-					f.ai_mode = Mode.SUPER
-					_press(sim, input, sup, f, toward)
+					f.ai_queued = sup
 				elif special and sim.roll_percent() < p.special_combo_percent:
-					f.ai_mode = Mode.COMBO
-					_press(sim, input, special, f, toward)
+					f.ai_queued = special
 				elif t.status == FighterState.Status.HITSTUN:
 					# No cancel: link an attack once the heavy ends.
 					f.ai_followup_armed = true
@@ -340,7 +347,7 @@ static func _combo_special(sim: CombatSim, f: FighterState, t: FighterState, gap
 	var picks: Array[ActionData] = []
 	for a in f.specials():
 		if (a and (a.damage > 0 or a.damage_percent > 0) and gap <= reach_of(a, f.stats.radius(), f.stats.size_percent(), _tip(f))
-				and sim.can_start(f, a)):
+				and not sim.special_cooling(f, a) and sim.has_class_for(f, a)):
 			picks.append(a)
 	if picks.is_empty():
 		return null

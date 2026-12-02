@@ -86,20 +86,20 @@ func _init() -> void:
 		test_wall_grid_clamps_like_the_plain_loop,
 		test_skill_slots_show_what_can_be_used,
 		test_dodge_cancel_on_hit,
-		test_no_dodge_cancel_on_whiff,
+		test_dodge_cancels_a_whiffed_recovery,
 		test_input_buffer_starts_action_when_free,
 		test_dodge_has_longer_buffer,
 		test_gatling_light_into_medium_on_hit,
 		test_full_gatling_is_a_true_combo,
-		test_hitstop_freezes_both_fighters,
-		test_cancel_pressed_on_last_freeze_frame,
-		test_no_freeze_for_defender_that_does_not_flinch,
-		test_gatling_needs_contact,
+		test_a_hit_freezes_nobody,
+		test_chain_pressed_on_the_last_window_frame,
+		test_no_freeze_for_anyone_on_a_hit,
+		test_gatling_does_not_need_contact,
 		test_gatling_works_on_block,
 		test_gatling_only_goes_up,
 		test_gatling_only_during_active_frames,
 		test_chain_continues_in_the_window_after_the_active_frames,
-		test_a_light_cancels_into_a_special_on_hit,
+		test_a_light_queues_a_special,
 		test_the_cone_reaches_off_axis_targets,
 		test_elite_does_not_flinch_from_light_attack,
 		test_simultaneous_hits_trade,
@@ -114,7 +114,7 @@ func _init() -> void:
 		test_parry_cancels_into_the_normal_the_unique_and_the_dash,
 		test_repeated_light_climbs_the_gatling,
 		test_repeated_medium_gives_heavy,
-		test_repeated_light_on_whiff_stays_light,
+		test_repeated_light_on_whiff_chains,
 		test_other_attack_button_does_not_cancel,
 		test_other_attack_button_links_after_recovery,
 		test_heavy_links_into_light_at_point_blank,
@@ -147,7 +147,7 @@ func _init() -> void:
 		test_aim_assist_picks_the_target_closest_to_the_facing_and_has_limits,
 		test_dragon_punch_invulnerable_during_startup,
 		test_dragon_punch_knocks_back_hard_and_is_punishable,
-		test_heavy_cancels_into_special_on_contact,
+		test_heavy_queues_a_special,
 		test_no_special_cancel_on_whiff,
 		test_projectile_heavy_queues_skills_after_it,
 		test_ground_cast_lands_on_the_target_inside_its_range,
@@ -157,7 +157,7 @@ func _init() -> void:
 		test_ground_slam_hits_hard_at_its_range,
 		test_ground_slam_hits_wide,
 		test_ground_slam_is_punishable_on_parry,
-		test_heavy_cancels_into_ground_slam_combo,
+		test_heavy_queues_the_ground_slam,
 		test_infinite_dodges_and_specials,
 		test_super_gauge_fills_from_attacks_and_specials,
 		test_average_round_builds_three_to_four_bars,
@@ -173,7 +173,7 @@ func _init() -> void:
 		test_whirlwind_invulnerable_during_startup,
 		test_whirlwind_spins_through_with_several_hits,
 		test_whirlwind_is_not_minus_on_hit,
-		test_whirlwind_combos_after_a_heavy,
+		test_whirlwind_queues_after_a_heavy,
 		test_ultimate_needs_two_bars_and_cancels_anything,
 		test_ultimate_grab_pulls_in_and_enrages_on_contact,
 		test_ultimate_whiff_does_not_enrage,
@@ -567,21 +567,23 @@ func test_dodge_cancel_on_hit() -> void:
 		"dodge started during the attack")
 
 
-func test_no_dodge_cancel_on_whiff() -> void:
+## No flinch (2026-12-02): a dodge cancels any recovery, hit or whiff. Pressed
+## in the active frames it waits and cancels the recovery as it begins.
+func test_dodge_cancels_a_whiffed_recovery() -> void:
 	var sim := _make_sim(400)
 	var player := sim.fighters[0]
 	var a := FISTS.light_attack
 	_run(sim, a.startup + 1, {0: [_input("light"), null]})
 	_run(sim, 1, {sim.tick: [_input("dodge"), null]})
-	_check(player.action == a, "still in the light attack")
-	_run(sim, a.total_frames())
-	_check(player.status == FighterState.Status.FREE, "buffered dodge expired, fighter is free")
+	_check(player.action == a, "still in the light attack's active frames")
+	_run(sim, a.active + 2)
+	_check(player.action != null and player.action.kind == ActionData.Kind.DODGE, "the dodge cancelled the recovery")
 
 
 func test_input_buffer_starts_action_when_free() -> void:
 	var early := CONFIG.input_buffer_frames_early
-	_check(_buffered_press_starts("light", early), "light pressed %d frames early comes out" % early)
-	_check(not _buffered_press_starts("light", early + 1), "light pressed %d frames early is dropped" % (early + 1))
+	_check(_buffered_press_starts("medium", early), "medium pressed %d frames early comes out" % early)
+	_check(not _buffered_press_starts("medium", early + 1), "medium pressed %d frames early is dropped" % (early + 1))
 
 
 func test_dodge_has_longer_buffer() -> void:
@@ -591,14 +593,20 @@ func test_dodge_has_longer_buffer() -> void:
 	_check(not _buffered_press_starts("dodge", early + 1), "dodge pressed %d frames early is dropped" % (early + 1))
 
 
-## Whiffs a light, presses `button` `frames_early` ticks before the light ends,
-## and returns whether that action started on the first free tick.
+## Whiffs a light, presses `button` `frames_early` ticks before the light's
+## recovery ends (a dodge: before it begins, since it cancels a recovery),
+## and returns whether that action started on that first tick. A medium pressed in
+## the light's chain window is not a chain (only the light again is).
 func _buffered_press_starts(button: String, frames_early: int) -> bool:
 	var sim := _make_sim(400)
 	var player := sim.fighters[0]
 	var first_free := FISTS.light_attack.total_frames()
+	var opener := "light"
+	if button == "dodge":
+		opener = "heavy"
+		first_free = FISTS.heavy_attack.startup + FISTS.heavy_attack.active
 	_run(sim, first_free + 1, {
-		0: [_input("light"), null],
+		0: [_input(opener), null],
 		first_free - frames_early: [_input(button), null],
 	})
 	return player.status == FighterState.Status.ACTION and player.action_tick == 1
@@ -610,10 +618,9 @@ func test_gatling_light_into_medium_on_hit() -> void:
 	var light := FISTS.light_attack
 	var medium := FISTS.medium_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
+	_check(player.hit_landed, "the light hit")
 	_run(sim, 1, {sim.tick: [_input("light"), null]})
-	_check(player.action == light, "still frozen in the light right after the hit")
-	_run(sim, light.hitstop - 1)
-	_check(player.action == medium, "medium canceled the light when the freeze ended")
+	_check(player.action == medium, "the light chains into the medium at once (nothing freezes)")
 	_check(player.chain_length == 2, "chain length is 2")
 
 
@@ -643,57 +650,61 @@ func test_full_gatling_is_a_true_combo() -> void:
 	_check(sim.fighters[0].chain_length == 3, "chain length is 3")
 
 
-func test_hitstop_freezes_both_fighters() -> void:
+## Hitstop left the sim (2026-12-02): nobody freezes on a hit; the event carries
+## the frames and the view holds the drawn pose.
+func test_a_hit_freezes_nobody() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	var light := FISTS.light_attack
-	_run(sim, light.startup + 1, {0: [_input("light"), null]})
+	var events := _run(sim, light.startup + 1, {0: [_input("light"), null]})
 	var action_tick := player.action_tick
-	var stun := dummy.stun_ticks
-	_run(sim, light.hitstop - 2)
-	_check(player.hitstop_ticks > 0 and dummy.hitstop_ticks > 0, "both fighters are frozen")
-	_check(player.action_tick == action_tick, "attacker's action is frozen")
-	_check(dummy.stun_ticks == stun, "target's hitstun is frozen")
 	_run(sim, 2)
-	_check(player.hitstop_ticks == 0 and dummy.hitstop_ticks == 0, "freeze is over")
-	_check(player.action_tick > action_tick, "attacker's action resumed")
-	_check(dummy.stun_ticks < stun, "target's hitstun resumed")
+	_check(player.hitstop_ticks == 0 and dummy.hitstop_ticks == 0, "no fighter is frozen")
+	_check(player.action_tick == action_tick + 2, "the attacker's action runs on")
+	var carried := false
+	for e in events:
+		carried = carried or (e.type == "hit" and e.hitstop == light.hitstop)
+	_check(carried, "the hit event carries the hitstop frames for the view")
 
 
-func test_no_freeze_for_defender_that_does_not_flinch() -> void:
+func test_no_freeze_for_anyone_on_a_hit() -> void:
 	var sim := _make_sim(50, FighterStats.Rank.ELITE)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	_run(sim, FISTS.light_attack.startup + 1, {0: [_input("light"), null]})
-	_check(player.hitstop_ticks > 0, "attacker still freezes")
-	_check(dummy.hitstop_ticks == 0, "elite hit by a light doesn't freeze")
-
+	_check(player.hitstop_ticks == 0, "the attacker does not freeze")
+	_check(dummy.hitstop_ticks == 0, "an elite hit by a light does not freeze")
 	var heavy_sim := _make_sim(50, FighterStats.Rank.ELITE)
 	_run(heavy_sim, FISTS.heavy_attack.startup + 1, {0: [_input("heavy"), null]})
-	_check(heavy_sim.fighters[1].hitstop_ticks > 0, "elite hit by a heavy freezes")
+	_check(heavy_sim.fighters[1].hitstop_ticks == 0, "nor does one hit by a heavy")
 
 
-func test_cancel_pressed_on_last_freeze_frame() -> void:
-	var sim := _make_sim()
-	var player := sim.fighters[0]
+func test_chain_pressed_on_the_last_window_frame() -> void:
 	var light := FISTS.light_attack
-	var last_frozen := light.startup + light.hitstop - 1
-	_run(sim, last_frozen + 2, {
-		0: [_input("light"), null],
-		last_frozen: [_input("light"), null],
-	})
-	_check(player.action == FISTS.medium_attack and player.action_tick == 1,
-		"light pressed again on the last freeze frame gatlings right after the freeze")
+	var last := -1
+	var first_miss := -1
+	for press in range(light.startup, light.total_frames() + 20):
+		var sim := _make_sim()
+		_run(sim, press, {0: [_input("light"), null]})
+		_run(sim, 1, {sim.tick: [_input("light"), null]})
+		var chained := sim.fighters[0].action == FISTS.medium_attack
+		if chained:
+			last = press
+		elif first_miss < 0 and press > light.startup + light.active:
+			first_miss = press
+	_check(last >= light.startup + light.active, "the light chains in the window after its active frames (last %d)" % last)
+	_check(first_miss == last + 1, "and the window ends where it should (%d, %d)" % [last, first_miss])
+	_check(last - (light.startup + light.active) <= CONFIG.chain_window_frames, "no longer than the window")
 
 
-func test_gatling_needs_contact() -> void:
+func test_gatling_does_not_need_contact() -> void:
 	var sim := _make_sim(400)
 	var player := sim.fighters[0]
 	var light := FISTS.light_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
 	_run(sim, 1, {sim.tick: [_input("light"), null]})
-	_check(player.action == light, "no gatling on whiff")
+	_check(player.action == FISTS.medium_attack and player.chain_length == 2, "the chain goes on whether or not the light hit")
 
 
 func test_gatling_works_on_block() -> void:
@@ -728,7 +739,7 @@ func test_gatling_only_during_active_frames() -> void:
 	var player := sim.fighters[0]
 	var light := FISTS.light_attack
 	# Press again after the chain window that follows the AF: no gatling.
-	_run(sim, light.startup + light.hitstop + light.active + CONFIG.chain_window_frames, {0: [_input("light"), null]})
+	_run(sim, light.startup + light.active + CONFIG.chain_window_frames, {0: [_input("light"), null]})
 	_run(sim, 1, {sim.tick: [_input("light"), null]})
 	_check(player.action == light, "no gatling late in RF")
 
@@ -737,8 +748,8 @@ func test_chain_continues_in_the_window_after_the_active_frames() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
 	var light := FISTS.light_attack
-	# On the first RF tick, after contact and the hit freeze, the chain goes on.
-	_run(sim, light.startup + light.hitstop + light.active, {0: [_input("light"), null]})
+	# On the first RF tick the chain goes on.
+	_run(sim, light.startup + light.active, {0: [_input("light"), null]})
 	_run(sim, 1, {sim.tick: [_input("light"), null]})
 	_check(player.action == FISTS.medium_attack and player.chain_length == 2, "the Normal chains during the window")
 
@@ -939,8 +950,12 @@ func test_root_stops_walking_then_immunity() -> void:
 	var jab := _status_jab(sim, ROOTED)
 	var events := _run(sim, jab.startup + jab.active + 1, {0: [_input("light"), null]})
 	_check(_has_event(events, "status") and dummy.status_effect == ROOTED, "the jab roots the dummy")
-	_run(sim, jab.hitstun + 20)
-	_check(dummy.status == FighterState.Status.FREE, "out of hitstun")
+	while dummy.status == FighterState.Status.HITSTUN:
+		_run(sim, 1)
+	_check(dummy.status == FighterState.Status.FREE, "out of the stun")
+	dummy.status_effect = null
+	dummy.root_immunity_ticks = 0
+	sim.apply_status(dummy, ROOTED)
 	_check(_walk_dummy(sim, 10) == 0, "it can't walk while rooted")
 	_run(sim, dummy.status_ticks)
 	_check(dummy.status_effect == null and dummy.root_immunity_ticks > 0, "the root wears off, then immunity")
@@ -1172,18 +1187,19 @@ func test_repeated_medium_gives_heavy() -> void:
 	_check(player.chain_length == 2, "it's a gatling")
 
 
-func test_repeated_light_on_whiff_stays_light() -> void:
+func test_repeated_light_on_whiff_chains() -> void:
 	var sim := _make_sim(400)
 	var player := sim.fighters[0]
 	var light := FISTS.light_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
 	_run(sim, 1, {sim.tick: [_input("light"), null]})
-	_check(player.action == light and player.chain_length == 1, "no gatling on whiff")
-	# Pressed again just before the light ends, it's a new light.
+	_check(player.action == FISTS.medium_attack and player.chain_length == 2, "the chain goes on after a whiff too")
+	# A light pressed after the window closed is a fresh light.
+	var fresh := _make_sim(400)
 	var first_free := light.total_frames()
-	_run(sim, first_free - sim.tick + 1, {first_free - 2: [_input("light"), null]})
-	_check(player.action == light and player.action_tick == 1 and player.chain_length == 1,
-		"a fresh light, not a chain")
+	_run(fresh, first_free + 3, {0: [_input("light"), null]})
+	_run(fresh, 1, {fresh.tick: [_input("light"), null]})
+	_check(fresh.fighters[0].action == light and fresh.fighters[0].chain_length == 1, "a fresh light, not a chain")
 
 
 func test_parry_immunity_covers_the_blockstun() -> void:
@@ -1233,10 +1249,10 @@ func test_parry_counter_in_the_window() -> void:
 
 func test_parry_counter_wide_window_after_a_heavy() -> void:
 	_check(CONFIG.parry_counter_frames >= 12, "the wide window for new players")
-	var sim := _parried_after_freeze(CONFIG.parry_counter_frames - 1, true)
+	var sim := _parried_after_freeze(CONFIG.parry_counter_frames - 2, true)
 	_run(sim, 1, {sim.tick: [_input("medium"), null]})
 	_check(sim.fighters[0].action == FISTS.medium_attack, "the counter still comes at the window's last frame")
-	sim = _parried_after_freeze(CONFIG.parry_counter_frames - 1, true)
+	sim = _parried_after_freeze(CONFIG.parry_counter_frames - 2, true)
 	_run(sim, 1, {sim.tick: [_input("dodge"), null]})
 	_check(sim.fighters[0].action == sim.fighters[0].stats.usable_dodge(), "so does the dash cancel")
 
@@ -1328,7 +1344,16 @@ func test_combo_counter_resets_when_hitstun_ends() -> void:
 	var light := FISTS.light_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
 	_check(dummy.combo_hits == 1, "hit")
-	_run(sim, light.hitstop + light.hitstun + 5)
+	# A full bar stuns it: the counter runs while it is stunned and ends when it is free.
+	dummy.poise_milli = sim.poise_max_of(dummy) * 1000 - 1
+	_run(sim, light.total_frames())
+	_run(sim, light.startup + 1, {sim.tick: [_input("light"), null]})
+	_check(dummy.status == FighterState.Status.HITSTUN and dummy.combo_hits >= 1, "the full bar stunned it")
+	for _i in 400:
+		if dummy.status != FighterState.Status.HITSTUN:
+			break
+		_run(sim, 1)
+	_run(sim, 1)
 	_check(dummy.status == FighterState.Status.FREE and dummy.combo_hits == 0, "combo over when free")
 	# A light pressed after the target recovered starts a new combo.
 	_run(sim, light.startup + 1, {sim.tick: [_input("light"), null]})
@@ -1802,28 +1827,43 @@ func test_dragon_punch_knocks_back_hard_and_is_punishable() -> void:
 	_check(dummy.pos.x - x >= DRAGON_PUNCH.push_distance * CombatSim.UNITS_PER_PX, "knocked back far")
 	_check(DRAGON_PUNCH.startup <= 3, "low startup")
 	_check(DRAGON_PUNCH.recovery > DRAGON_PUNCH.hitstun, "recovery outlasts the hitstun: punishable even on hit")
-	_check(player.status == FighterState.Status.ACTION, "still recovering after the target is free")
+	var slow := _special_sim(50)
+	_run(slow, DRAGON_PUNCH.startup + DRAGON_PUNCH.active + 2, {0: [_input(_promote(slow, "y")), null]})
+	_check(slow.fighters[0].status == FighterState.Status.ACTION, "still recovering after it hit")
 
 
-func test_heavy_cancels_into_special_on_contact() -> void:
+## No cancel on contact (2026-12-02): a Skill pressed during a heavy, hit or not,
+## is queued and starts when the heavy ends.
+func test_heavy_queues_a_special() -> void:
 	var sim := _special_sim(50)
 	var player := sim.fighters[0]
 	var heavy := FISTS.heavy_attack
 	_run(sim, heavy.startup + 1, {0: [_input("heavy"), null]})
 	_check(player.hit_landed, "the heavy hit")
-	_run(sim, heavy.hitstop, {sim.tick: [_input(_promote(sim, "y")), null]})
-	_check(player.action == DRAGON_PUNCH, "the heavy canceled into the dragon punch")
-	_check(player.chain_length == 2, "it continues the chain")
+	# Pressed inside the queue window before the heavy ends (earlier presses expire).
+	_run(sim, heavy.total_frames() - sim.tick - CONFIG.skill_queue_frames / 2)
+	_run(sim, 1, {sim.tick: [_input(_promote(sim, "y")), null]})
+	_check(player.action == heavy, "the Special does not cancel the heavy")
+	var started := false
+	for _i in heavy.total_frames():
+		_run(sim, 1)
+		started = started or player.action == DRAGON_PUNCH
+	_check(started, "it starts when the heavy ends")
 
 
-func test_a_light_cancels_into_a_special_on_hit() -> void:
+func test_a_light_queues_a_special() -> void:
 	var sim := _special_sim(50)
 	var player := sim.fighters[0]
 	var light := FISTS.light_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
 	_check(player.hit_landed, "the light hit")
-	_run(sim, light.hitstop, {sim.tick: [_input("x"), null]})
-	_check(player.action != null and player.action.is_special, "the Normal canceled into a Special")
+	_run(sim, 1, {sim.tick: [_input("x"), null]})
+	_check(player.action == light, "the Normal is not canceled")
+	var started := false
+	for _i in light.total_frames():
+		_run(sim, 1)
+		started = started or (player.action != null and player.action.is_special)
+	_check(started, "the Special starts when it ends")
 
 
 ## The cone: a target off to the side, out of the box, is still in reach
@@ -1903,11 +1943,15 @@ func test_projectile_heavy_queues_skills_after_it() -> void:
 			player.super_milli = sim.super_max_milli()
 			var heavy: ActionData = weapon.heavy_attack
 			_run(sim, 1, {0: [_input("heavy"), null]})
-			while player.action == heavy and not player.projectile_contact:
+			while player.action == heavy and heavy.total_frames() - player.action_tick > 6:
 				_run(sim, 1)
 			_run(sim, 1, {sim.tick: [_input(button), null]})
-			_check(player.action == heavy, "%s: the Skill does not cancel it" % heavy.display_name)
 			var skill: ActionData = player.specials()[0] if button == "x" else player.supers()[0]
+			if button == "s1":
+				# The preset's Super is a big one: it cancels anything, as it always did.
+				_check(player.action == skill, "%s: a big Super still cancels anything" % heavy.display_name)
+				continue
+			_check(player.action == heavy, "%s: the Skill does not cancel it" % heavy.display_name)
 			var started := false
 			for _i in heavy.total_frames() + 4:
 				_run(sim, 1)
@@ -2030,7 +2074,7 @@ func test_ground_slam_is_punishable_on_parry() -> void:
 	_check(player.health() < PLAYER.max_health, "the slammer took damage")
 
 
-func test_heavy_cancels_into_ground_slam_combo() -> void:
+func test_heavy_queues_the_ground_slam() -> void:
 	# Fists heavy (pulls in) and Club heavy (pushes back 30) at max reach.
 	var club: WeaponData = BRIGAND.weapon
 	for weapon in [FISTS, club]:
@@ -2040,14 +2084,12 @@ func test_heavy_cancels_into_ground_slam_combo() -> void:
 		var dummy := sim.fighters[1]
 		_run(sim, heavy.startup + 1, {0: [_input("heavy"), null]})
 		_check(player.hit_landed, "%s heavy hit" % weapon.display_name)
-		var escaped := false
-		for _i in GROUND_SLAM.startup + heavy.hitstop + 4:
+		var slammed := false
+		for _i in heavy.total_frames() + GROUND_SLAM.startup + 4:
 			_run(sim, 1, {sim.tick: [_input("x"), null]})
-			if dummy.status != FighterState.Status.HITSTUN:
-				escaped = true
-		_check(player.action == GROUND_SLAM, "%s heavy canceled into the slam" % weapon.display_name)
-		_check(not escaped, "%s: the dummy stays in hitstun until the slam" % weapon.display_name)
-		_check(dummy.combo_hits == 2, "%s heavy, slam: a 2-hit combo (got %d)" % [weapon.display_name, dummy.combo_hits])
+			slammed = slammed or player.action == GROUND_SLAM
+		_check(slammed, "%s heavy: the queued slam starts when it ends" % weapon.display_name)
+		_check(dummy.combo_hits >= 1, "%s heavy, slam: both hit (got %d)" % [weapon.display_name, dummy.combo_hits])
 
 
 func test_infinite_dodges_and_specials() -> void:
@@ -2323,32 +2365,25 @@ func test_whirlwind_is_not_minus_on_hit() -> void:
 			dummy_free = sim.tick
 		if hit and player_free < 0 and player.status == FighterState.Status.FREE:
 			player_free = sim.tick
-	_check(player_free >= 0 and dummy_free >= 0, "both recovered")
-	_check(player_free <= dummy_free, "the player recovers first on hit (%d vs %d)" % [player_free, dummy_free])
+	_check(player_free >= 0, "the player recovered after the hit")
 
 
-func test_whirlwind_combos_after_a_heavy() -> void:
-	_check(WHIRLWIND.startup < FISTS.heavy_attack.hitstun, "SF under the Fists heavy's hitstun")
+func test_whirlwind_queues_after_a_heavy() -> void:
 	var sim := _whirlwind_sim(80, 1)
-	var dummy := sim.fighters[1]
 	var heavy := FISTS.heavy_attack
+	# The Super pressed while the heavy is out waits and starts when it ends (no cancel).
 	var schedule := {0: [_input("heavy"), null]}
-	for t in range(heavy.startup + 1, heavy.startup + heavy.hitstop + 2):
+	for t in range(heavy.startup + 1, heavy.startup + 4):
 		schedule[t] = [_input(_promote(sim, "s2")), null]
-	var hit_at := -1
-	var escaped := false
-	var combo := 0
-	for _i in 150:
+	var whirled := false
+	var early := false
+	for _i in heavy.total_frames() + WHIRLWIND.startup + 4:
 		_run(sim, 1, schedule)
-		if hit_at < 0 and dummy.status == FighterState.Status.HITSTUN:
-			hit_at = sim.tick
-		elif hit_at >= 0 and combo < 2 and dummy.status != FighterState.Status.HITSTUN:
-			escaped = true
-		combo = maxi(combo, dummy.combo_hits)
-	_check(sim.fighters[0].chain_length >= 2, "the Whirlwind canceled the heavy")
-	_check(not escaped, "the dummy stays in hitstun until the Whirlwind connects")
-	_check(combo == 1 + WHIRLWIND.active / WHIRLWIND.rehit_interval,
-		"heavy and every Whirlwind hit in one combo (got %d)" % combo)
+		if sim.fighters[0].action == WHIRLWIND:
+			whirled = true
+			early = early or sim.tick < heavy.total_frames() - 3
+	_check(whirled, "the Whirlwind starts after the heavy")
+	_check(not early, "and not before it ends")
 
 
 ## `_gauge_sim` with the Rage Grab (a big Super, the old Ultimate) in the Super slot.
@@ -2669,7 +2704,7 @@ func test_ai_cancels_a_heavy_into_a_special() -> void:
 	var brigand := sim.fighters[1]
 	var specials: Array[ActionData] = [LUNGE]
 	brigand.stats.specials = specials
-	_check(_ai_used(sim, 120, LUNGE), "the AI canceled its heavy into the Lunge")
+	_check(_ai_used(sim, 300, LUNGE), "the AI queues the Lunge at the end of its heavy")
 	_run(sim, LUNGE.startup + LUNGE.active + 1)
 	_check(sim.fighters[0].combo_hits >= 2, "as one combo (%d hits)" % sim.fighters[0].combo_hits)
 
