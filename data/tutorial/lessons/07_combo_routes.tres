@@ -7,8 +7,8 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "Some hits leave the opponent stuck for a moment. If you attack during that moment, your next hit lands for sure. That is called a link. With the Fists, a Unique that hits links into a Combo."
-instruction = "Land a Unique with {unique}, then press {normal} the moment your arm finishes swinging, while the dummy is still stuck."
+intro = "Hits in a row make a combo: more damage, and more poise damage. With the Fists, a Unique can be followed by a Combo hit."
+instruction = "Land a Unique with {unique}, then press {normal} the moment your arm finishes swinging."
 goal = 1
 roles = Array[StringName]([&"light"])
 from_roles = Array[StringName]([&"free"])
@@ -17,7 +17,7 @@ demo = Array[String](["10 heavy", "56 light"])
 
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2")
-intro = "Chains and links join into longer combos, and the longer the combo, the more damage: chain the three Combo hits, link a Combo, then chain again."
+intro = "The longer the combo, the more damage: chain the three Combo hits, wait for the last one to end, then chain again."
 instruction = "Land 6 hits in one combo: press {normal} 3 times (the whole chain), then wait for the last hit to end and press {normal} 3 more times."
 goal = 1
 min_combo = 4
@@ -34,8 +34,8 @@ demo = Array[String](["10 dodge E", "22 normal"])
 
 [sub_resource type="Resource" id="step_4"]
 script = ExtResource("2")
-intro = "After every attack there is a short moment where you can't act. If your attack hits, you can skip that moment by dodging: that is a cancel (here, a dash cancel). Use it to get away safely after your hit, instead of standing there while you recover."
-instruction = "Land a Unique with {unique}, then press {dodge} right as it connects."
+intro = "After every attack there is a short moment where you can't act. You can skip that moment by dodging, whether or not your attack hit: that is a cancel. Use it to get away safely instead of standing there while you recover."
+instruction = "Land a Unique with {unique}, then press {dodge} before it ends."
 goal = 5
 roles = Array[StringName]([&"dodge"])
 from_roles = Array[StringName]([&"light", &"medium", &"heavy"])

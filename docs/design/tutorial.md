@@ -129,3 +129,6 @@ The last step of the Basics lesson "Combo and Unique attacks" teaches the Combat
 
 ## Tutorial-update check (2026-11-12)
 Tour stops match the courtyard's stops (17); the Trainer card now names the Combat options; the Basics lesson has the Combat options step; the final test's closing card carries RunCoach's lesson; no retired words in the tour. Not seen on a real pad or touch (hand-check on the to-do list).
+
+## Combat for online play pass (2026-12-02, wording Proposed)
+Lessons that taught hitstun, links and on-hit cancels were rewritten to the new rules (hits do not interrupt, the poise bar stuns, dodge cancels any recovery, a Skill pressed in an action waits). New lesson `19_casting.tres` after Specials: start a cast and walk while the bar fills, dodge out of it, and Interrupt a dummy's Fireball (new step goal `INTERRUPT`, from the `interrupted` event). The Glossary has an entry each for Stun, Stagger, Poise bar, Cast, Channel, Interrupt, Painted attacks and the Skill queue.

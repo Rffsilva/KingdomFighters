@@ -198,6 +198,9 @@ func _count(s: LessonStep) -> int:
 			"ko":
 				if e.target == 1 and s.goal == LessonStep.Goal.KO:
 					n += 1
+			"interrupted":
+				if e.target == 1 and s.goal == LessonStep.Goal.INTERRUPT:
+					n += 1
 	counted = n > 0
 	return n
 
@@ -213,7 +216,7 @@ func _hit_counts(s: LessonStep, e: Dictionary) -> bool:
 	var p := sim.fighters[0]
 	var t := sim.fighters[1]
 	# A combo is your hits in a row (a gap of STREAK_GAP frames ends it): a hit no
-	# longer holds the target in hitstun, so the target's own counter cannot tell.
+	# longer stops the target, so the target's own counter cannot tell.
 	if sim.tick - _streak_tick > STREAK_GAP:
 		_streak = 0
 	_streak += 1
@@ -262,7 +265,7 @@ var _actions := {}
 
 
 ## Notes the action the player started this tick (if any) and what it was
-## canceled out of: the previous action's roles, or free, blockstun, hitstun.
+## canceled out of: the previous action's roles, or free, blockstun.
 func _track_starts() -> void:
 	var p := sim.fighters[0]
 	_started = p.status == FighterState.Status.ACTION and p.action_serial != _last_serial

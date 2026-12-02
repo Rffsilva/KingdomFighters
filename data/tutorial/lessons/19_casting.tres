@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/student_occult.tres" id="3"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/dummy_caster.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="5"]
+[ext_resource type="Resource" path="res://data/specials/fireball.tres" id="6"]
+[ext_resource type="Resource" path="res://data/specials/sand_kick.tres" id="7"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2")
+intro = "Strong spells take time to cast. A bar fills over your head while you cast, and you walk at half speed meanwhile. Being hit does not stop a cast, so a cast is a risk you choose."
+instruction = "Press {special_1} to cast Fireball, and keep walking while the bar fills."
+goal = 5
+roles = Array[StringName]([&"special_1"])
+demo = Array[String](["10 sp1"])
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2")
+intro = "A dodge cancels a cast for free and gives the Skill back. Use it when something dangerous is coming and you are not done casting."
+instruction = "Start Fireball with {special_1}, then press {dodge} before the bar is full."
+goal = 5
+roles = Array[StringName]([&"dodge"])
+from_roles = Array[StringName]([&"special_1"])
+demo = Array[String](["10 sp1", "24 dodge W"])
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2")
+intro = "Monsters cast too, and you see their bar. An Interrupt Skill stops a cast and locks that Skill for a few seconds. Each class has one; here it is Sand Kick. Plain hits do not stop a cast."
+instruction = "Wait for the dummy's cast bar, then press {special_2} to Interrupt it."
+goal = 12
+demo = Array[String](["70 sp2"])
+
+[resource]
+script = ExtResource("1")
+title = "Casting"
+chapter = "Specials"
+level = 1
+player = ExtResource("3")
+specials = Array[ExtResource("5")]([ExtResource("6"), ExtResource("7")])
+player_pos = Vector2i(-50, 0)
+infinite_specials = true
+opponent = ExtResource("4")
+opponent_pos = Vector2i(0, 0)
+opponent_action = &"special_1"
+opponent_interval = 200
+opponent_first = 60
+steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3")])
