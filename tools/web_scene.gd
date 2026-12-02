@@ -9,28 +9,33 @@ extends Node
 const PRESET := "res://data/presets/barbarian_war_hammer.tres"
 
 var _lines: Array[String] = []
+var _next_mon := 0
 
 
 func _say(text: String) -> void:
 	_lines.append("%d ms %s" % [Time.get_ticks_msec(), text])
-	if OS.has_feature("web"):
+	if not OS.has_feature("web"):
+		print(_lines[-1])
+	else:
 		JavaScriptBridge.eval("window.__ws = %s" % JSON.stringify(_lines), true)
 
 
 func _arg(key: String, fallback: String) -> String:
 	if not OS.has_feature("web"):
-		return fallback
+		var env := OS.get_environment("KF_" + key.to_upper())
+		return env if env != "" else fallback
 	return str(JavaScriptBridge.eval("(new URLSearchParams(location.search).get('%s') || '%s')" % [key, fallback], true))
 
 
 func _ready() -> void:
 	# The scene is freed by the first scene change: a copy on the root plays the run.
-	if get_parent() != get_tree().root:
-		get_tree().root.add_child.call_deferred(duplicate())
+	if get_tree().current_scene == self:
+		var twin := duplicate()
+		twin.name = "WebSceneRun" 
+		get_tree().root.add_child.call_deferred(twin)
 		return
 	process_mode = Node.PROCESS_MODE_ALWAYS # the courtyard's first-visit card and the loading bar pause the tree
 	var mode := _arg("ws", "courtyard")
-	_watch_memory()
 	if mode == "menu":
 		get_tree().change_scene_to_file.call_deferred("res://scenes/main_menu.tscn")
 		_say("menu")
@@ -42,7 +47,7 @@ func _ready() -> void:
 	if mode == "courtyard":
 		await _stands("courtyard")
 		return
-	await get_tree().create_timer(1.5, true).timeout
+	await _wait_ms(1500)
 	var yard := get_tree().current_scene
 	if yard == null or not yard.has_method("_on_descend"):
 		_say("no courtyard: %s" % [yard])
@@ -61,16 +66,19 @@ func _ready() -> void:
 
 
 ## Every second: the renderer's texture and video memory, for tools/web_measure.mjs (`window.__wsMon`).
-func _watch_memory() -> void:
-	if not OS.has_feature("web"):
+func _process(_delta: float) -> void:
+	if not OS.has_feature("web") or Time.get_ticks_msec() < _next_mon:
 		return
-	var t := Timer.new()
-	t.wait_time = 1.0
-	t.timeout.connect(func():
-		JavaScriptBridge.eval("window.__wsMon = {tex: %d, vid: %d}" % [
-			int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)), int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))], true))
-	add_child(t)
-	t.start()
+	_next_mon = Time.get_ticks_msec() + 1000
+	JavaScriptBridge.eval("window.__wsMon = {tex: %d, vid: %d}" % [
+		int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)), int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))], true)
+
+
+## A wait that frames end, whatever the tree is doing (a card or the loading bar pauses it; timers can stall).
+func _wait_ms(ms: int) -> void:
+	var until := Time.get_ticks_msec() + ms
+	while Time.get_ticks_msec() < until:
+		await get_tree().process_frame
 
 
 ## Waits until the current scene is the one named (a scene change behind a loading bar takes a while).
@@ -81,7 +89,7 @@ func _stands(scene_name: String) -> void:
 		if cur != null and str(cur.scene_file_path).get_file().get_basename() == scene_name:
 			break
 	_say("standing in %s" % scene_name)
-	await get_tree().create_timer(3.0, true).timeout
+	await _wait_ms(3000)
 	var sp = load("res://scripts/game/sound_player.gd").instance() if ResourceLoader.exists("res://scripts/game/sound_player.gd") else null
 	if sp != null:
 		var track = sp.get("current_music")
