@@ -160,7 +160,7 @@ func _test_budget() -> void:
 	fighter.skill_levels = {_special.resource_path: 20}
 	SkillUpgrades.bake_kit(fighter, {}, fighter.skill_levels, [])
 	var carried: Dictionary = fighter.skill_plan[_special.resource_path]
-	_check(_distinct(carried.picks).size() == mini(SkillUpgrades.nodes_paid(100), SkillUpgrades.nodes(_special).size()), "bake_kit bakes what the budget pays")
+	_check(_distinct(carried.picks).size() == mini(SkillUpgrades.nodes_paid(100), _distinct(SkillUpgrades.default_picks(_special)).size()), "bake_kit bakes what the budget pays")
 	_check(fighter.strength == 10, "the stats are not spent")
 	# A level 30 character with every point in the school stats fills about two thirds of its four trees.
 	var paid := SkillUpgrades.nodes_paid(30 * 6)

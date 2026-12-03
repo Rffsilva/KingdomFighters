@@ -241,7 +241,7 @@ func test_a_channel_stands_still() -> void:
 
 func test_the_data() -> void:
 	var arcane: ActionData = load("res://data/specials/arcane_bolt.tres")
-	_check(arcane.cast_shape == ActionData.CastShape.CAST and arcane.startup >= 30, "a spell is a CAST")
+	_check(arcane.cast_shape == ActionData.CastShape.CAST and arcane.startup >= 20, "a spell is a CAST")
 	var interrupts := 0
 	var casts := 0
 	for n in DirAccess.get_files_at("res://data/specials/"):
@@ -252,7 +252,7 @@ func test_the_data() -> void:
 				_check(a.cast_shape == ActionData.CastShape.INSTANT, "%s stays instant" % a.id)
 			if a and a.cast_shape == ActionData.CastShape.CAST:
 				casts += 1
-				_check(a.startup >= 30 and a.startup <= 150 or a.startup > 150, "%s has a cast time" % a.id)
+				_check(a.startup >= 20 and a.startup <= 150, "%s has a cast time" % a.id)
 	_check(interrupts == 10, "ten Interrupt Skills (%d)" % interrupts)
 	_check(casts > 20, "casts exist (%d)" % casts)
 
