@@ -103,7 +103,7 @@ EFFECTS = {
     "power": E("Sharpened", "+10% damage a rank.", dict(damage=10), 3, lambda f: f["damage"] and not f["support"]),
     "haste": E("Quickened", "1 frame faster to start and 2 to recover a rank.", dict(startup=-1, recovery=-2), 2,
                lambda f: f["startup"] > 4),
-    "cool": E("Rested", "A rank cuts 8% off the cooldown (the bars of a Super).", dict(cost=-8), 3, lambda f: True),
+    "cool": E("Rested", "A rank cuts 8% off the Mana cost (the bars of a Super).", dict(cost=-8), 3, lambda f: True),
     "reach": E("Wider", "+10% area and reach a rank.", dict(area=10), 2, lambda f: f["area"] or f["projectile"]),
     "ruin": E("Lingering Wound", "Its status lasts 40% longer and it deals 5% more damage a rank.", dict(status=40, damage=5), 2,
               lambda f: f["status"]),

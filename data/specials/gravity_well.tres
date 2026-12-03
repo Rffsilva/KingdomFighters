@@ -20,6 +20,6 @@ hitstop = 12
 push_distance = -40
 push_frames = 8
 is_special = true
-cooldown_ticks = 960
+mana_cost = 35
 projectile = ExtResource("2_ref")
 requires_intelligence = 30

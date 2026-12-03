@@ -22,6 +22,6 @@ heal = 28
 push_distance = 40
 push_frames = 8
 is_special = true
-cooldown_ticks = 1200
+mana_cost = 40
 hit_status = ExtResource("2_ref")
 requires_spirit = 78

@@ -58,7 +58,7 @@ func open_quartermaster(cost: int, hurt: bool, note := "") -> void:
 	_title.text = "Quartermaster"
 	_clear()
 	var row := _row()
-	for k in [PickupState.Kind.HEALTH_POTION, PickupState.Kind.RECALL_POTION]:
+	for k in [PickupState.Kind.HEALTH_POTION, PickupState.Kind.MANA_POTION]:
 		row.add_child(_icon(ItemIcons.potion_texture(k), _mark_side()))
 	var words := Label.new()
 	words.text = "Health and Specials, full"

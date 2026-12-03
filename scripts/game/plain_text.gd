@@ -63,6 +63,8 @@ static func _skill_cost(a: ActionData) -> String:
 	if a.super_cost > 0:
 		return "Costs %d %s of the Super gauge" % [a.super_cost, "bar" if a.super_cost == 1 else "bars"]
 	var parts := PackedStringArray()
+	if a.mana_cost > 0:
+		parts.append("Costs %d Mana" % a.mana_cost)
 	if a.cooldown_ticks > 0:
 		parts.append("Comes back after %d seconds" % ((a.cooldown_ticks + 59) / 60))
 	return ". ".join(parts)

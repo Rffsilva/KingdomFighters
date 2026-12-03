@@ -517,7 +517,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -1188,7 +1188,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -1284,7 +1284,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -1378,7 +1378,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -1473,7 +1473,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -1569,7 +1569,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -2533,7 +2533,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -2820,7 +2820,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -2914,7 +2914,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -3010,7 +3010,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -3105,7 +3105,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -3200,7 +3200,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -3296,7 +3296,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -3605,7 +3605,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -3778,7 +3778,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -3874,7 +3874,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -3969,7 +3969,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -4075,7 +4075,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -4267,7 +4267,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -4364,7 +4364,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -4449,7 +4449,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -4544,7 +4544,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -4638,7 +4638,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -4733,7 +4733,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -4828,7 +4828,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -5117,7 +5117,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -5501,7 +5501,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -5884,7 +5884,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -5979,7 +5979,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -6065,7 +6065,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -6160,7 +6160,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -6255,7 +6255,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -6350,7 +6350,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -6445,7 +6445,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -7021,7 +7021,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -7598,7 +7598,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -7693,7 +7693,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -7788,7 +7788,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -7884,7 +7884,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -7979,7 +7979,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -8074,7 +8074,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -9132,7 +9132,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -9312,7 +9312,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -9407,7 +9407,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -9502,7 +9502,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -9598,7 +9598,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -9693,7 +9693,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -9893,7 +9893,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -10363,7 +10363,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -10662,7 +10662,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -10853,7 +10853,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -10938,7 +10938,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -11033,7 +11033,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -11128,7 +11128,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -11223,7 +11223,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -11318,7 +11318,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -11508,7 +11508,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -11700,7 +11700,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -11987,7 +11987,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -12274,7 +12274,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -12465,7 +12465,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -12560,7 +12560,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -12655,7 +12655,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -12750,7 +12750,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -12845,7 +12845,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -12940,7 +12940,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -13143,7 +13143,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -13326,7 +13326,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -13613,7 +13613,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -13709,7 +13709,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -13911,7 +13911,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -14186,7 +14186,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -14282,7 +14282,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -14378,7 +14378,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -14473,7 +14473,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -14568,7 +14568,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -15048,7 +15048,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -15813,7 +15813,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -15909,7 +15909,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -16004,7 +16004,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -16099,7 +16099,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -16194,7 +16194,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },

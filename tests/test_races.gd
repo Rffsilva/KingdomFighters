@@ -143,7 +143,7 @@ func _test_humans_are_the_frame_of_reference() -> void:
 	var plain := FighterState.new(PLAYER, _rules)
 	for pair in [[HUMAN, null], [null, FIGHTER], [HUMAN, FIGHTER]]:
 		var f := FighterState.new(PLAYER.with_race(pair[0], pair[1]), _rules)
-		_check(f.max_health() == plain.max_health() and f.stats.recharge_percent() == 100
+		_check(f.max_health() == plain.max_health() and f.stats.mana_percent() == 100
 			and f.stats.dodge_percent() == 100 and f.stats.radius() == plain.stats.radius()
 			and f.stats.size_percent() == 100 and f.stats.damage_percent() == 100
 			and f.stats.speed_percent() == 100, "%s / %s is the plain fighter" % pair)
@@ -172,7 +172,7 @@ func _test_budget_rejects_unbalanced_races() -> void:
 	strong.health_percent = 99
 	_check(BUDGET.problems(strong).size() == 1, "one tiny con still leaves the net too high")
 	strong.health_percent = 70
-	strong.recharge_percent = 70
+	strong.mana_percent = 70
 	strong.damage_percent = 130
 	_check(BUDGET.problems(strong).is_empty(), "benefits offset by cons are in budget: %s" % [BUDGET.problems(strong)])
 	strong.damage_percent = 10
@@ -192,13 +192,13 @@ func _test_goblin_chart() -> void:
 	# more Mana, the same Carry Weight.
 	_check(GOBLIN.speed_percent > 100 and GOBLIN.size_percent < 100, "goblins are faster and smaller")
 	_check(GOBLIN.damage_percent < 100 and GOBLIN.spirit_percent < 100, "goblins deal less and have less Spirit")
-	_check(GOBLIN.recharge_percent > 100 and GOBLIN.carry_weight_percent == 100, "goblins recharge faster, the same Carry Weight")
+	_check(GOBLIN.mana_percent > 100 and GOBLIN.carry_weight_percent == 100, "goblins recharge faster, the same Carry Weight")
 	_check(GOBLIN.dodge_distance_percent == 120, "goblins' dash is 20% faster")
 
 
 func _test_skeleton_chart() -> void:
 	# Brittle and short of Mana and Spirit, but tireless, hard hitting and strong.
-	_check(SKELETON.health_percent < 100 and SKELETON.recharge_percent < 100 and SKELETON.spirit_percent < 100,
+	_check(SKELETON.health_percent < 100 and SKELETON.mana_percent < 100 and SKELETON.spirit_percent < 100,
 		"skeletons have less Health, Recharge and Spirit")
 	_check(SKELETON.dodge_percent > 100 and SKELETON.damage_percent > 100 and SKELETON.carry_weight_percent > 100,
 		"skeletons have more Dodge, Damage and Carry Weight")
@@ -231,7 +231,7 @@ func _test_resources() -> void:
 	var sim_h := CombatSim.new(CONFIG)
 	sim_h.add_fighter(PLAYER, Vector2i.ZERO, 0)
 	var special: ActionData = load("res://data/specials/fireball.tres")
-	_check(sim_g.cooldown_ticks_of(sim_g.fighters[0], special) == sim_h.cooldown_ticks_of(sim_h.fighters[0], special) * 100 / GOBLIN.recharge_percent,
+	_check(sim_g.cooldown_ticks_of(sim_g.fighters[0], special) == sim_h.cooldown_ticks_of(sim_h.fighters[0], special) * 100 / GOBLIN.mana_percent,
 		"goblins' Specials come back sooner by their Recharge")
 	_check(_rules.carry_capacity(goblin.stats) == _rules.carry_capacity(human.stats), "goblins carry as much as humans")
 	var big := FighterState.new(PLAYER.with_race(HUMAN, ELITE), _rules)
@@ -888,7 +888,7 @@ func _test_late_races() -> void:
 		_test_race_body_and_armor(race, look)
 	_check(ORC.carry_weight_percent > 100 and ORC.speed_percent < 100, "orcs carry more and move slower")
 	_check(TROLL.size_percent > ORC.size_percent and TROLL.health_percent > ORC.health_percent, "trolls are the biggest")
-	_check(DEMON.recharge_percent > 100 and DEMON.health_percent < 100, "demons recharge fast and have little Health")
+	_check(DEMON.mana_percent > 100 and DEMON.health_percent < 100, "demons recharge fast and have little Health")
 
 
 ## The races' own bodies and soldier armor: 4 pieces per unit type, worn by its soldiers and not by a boss.

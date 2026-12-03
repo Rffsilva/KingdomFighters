@@ -180,7 +180,7 @@ func _test_skill_attributes() -> void:
 	var plain := _sim(HAMMER)
 	var sim := _sim(hammer)
 	var f := sim.fighters[0]
-	_check(f.stats.worn_attribute(E.DECREASE_SPECIAL_COOLDOWN) == 15, "Focus adds up (10 + 5)")
+	_check(f.stats.worn_attribute(E.DECREASE_MANA_COST) == 15, "Focus adds up (10 + 5)")
 	var base := plain.cooldown_ticks_of(plain.fighters[0], FIREBALL)
 	_check(sim.cooldown_ticks_of(f, FIREBALL) == base * 85 / 100, "Focus cuts a Special's cooldown by 15%")
 	var super_skill: ActionData = PLAYER.supers[0]

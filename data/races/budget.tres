@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 health_weight = 10
-recharge_weight = 5
+mana_weight = 5
 dodge_weight = 8
 spirit_weight = 5
 damage_weight = 15

@@ -90,7 +90,7 @@ face = 0
 scope = 1
 effect = 7
 values = Array[int]([5, 10, 20])
-description = "Decrease the cooldown of your Specials by {v}%"
+description = "Decrease the Mana cost of your Specials by {v}%"
 display_divisor = 1
 
 [sub_resource type="Resource" id="Resource_reserve"]
@@ -324,7 +324,7 @@ face = 0
 scope = 1
 effect = 28
 values = Array[int]([5, 10, 20])
-description = "{v}% chance for a Special to start no cooldown"
+description = "{v}% chance for a Special to cost no Mana"
 display_divisor = 1
 
 [sub_resource type="Resource" id="Resource_quickcast"]
@@ -444,12 +444,12 @@ retired_into = &"vitality"
 [sub_resource type="Resource" id="Resource_recall"]
 script = ExtResource("2_gem")
 id = &"recall"
-display_name = "Recall"
+display_name = "Mana Font"
 face = 1
 scope = 2
 effect = 39
-values = Array[int]([2, 4, 8])
-description = "Reduce the cooldown of your Specials by {v}%"
+values = Array[int]([10, 20, 40])
+description = "Add {v} max Mana"
 display_divisor = 1
 
 [sub_resource type="Resource" id="Resource_regrowth"]

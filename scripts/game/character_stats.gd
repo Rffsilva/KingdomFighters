@@ -39,7 +39,7 @@ static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[
 	_add(out, "Vitals", "Health regen a second", p.health_regen_milli(rules) + p.armor_attribute(AttributeData.Effect.ADD_HEALTH_REGEN), Fmt.MILLI)
 	_add(out, "Vitals", "Dodge charges", rules.dodge_charges, Fmt.INT)
 	_add(out, "Vitals", "Dodge charge back in (s)", rules.dodge_recharge_ticks * 100 / maxi(1, p.dodge_percent()) / 60, Fmt.INT)
-	_add(out, "Vitals", "Special cooldown cut", rules.cooldown_cut_tenths(p) / 10 + p.armor_attribute(AttributeData.Effect.DECREASE_COOLDOWN_BODY), Fmt.PERCENT)
+	_add(out, "Vitals", "Max Mana", rules.max_mana(p), Fmt.INT)
 	var armor := p.total_defense(rules)
 	_add(out, "Defense", "Armor", armor, Fmt.INT)
 	_add(out, "Defense", "Hit damage cut by Armor", DefenseReadout.armor_cut_percent(config, armor), Fmt.PERCENT)

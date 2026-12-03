@@ -385,7 +385,7 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 				# spends a share less of them (at least a quarter).
 				a.super_cost_percent = maxi(25, _pct(a.super_cost_percent, cost))
 			else:
-				a.cooldown_ticks = _pct(a.cooldown_ticks, cost)
+				a.mana_cost = _pct(a.mana_cost, cost)
 		var invuln := int(fx.get("invuln", 0))
 		if invuln > 0:
 			if a.invulnerable_frames <= 0:
@@ -590,6 +590,8 @@ static func numbers(a: ActionData) -> Dictionary:
 		out["Heal"] = a.heal
 	out["Startup"] = a.startup
 	out["Recovery"] = a.recovery
+	if a.mana_cost > 0:
+		out["Mana"] = a.mana_cost
 	if a.cooldown_ticks > 0:
 		out["Cooldown (s)"] = a.cooldown_ticks / CombatSim.TICKS_PER_SECOND
 	if a.area_radius > 0:

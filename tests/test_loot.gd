@@ -91,7 +91,7 @@ func _count(sim: CombatSim, kind: PickupState.Kind) -> int:
 
 
 func _potions(sim: CombatSim) -> int:
-	return _count(sim, PickupState.Kind.HEALTH_POTION) + _count(sim, PickupState.Kind.RECALL_POTION)
+	return _count(sim, PickupState.Kind.HEALTH_POTION) + _count(sim, PickupState.Kind.MANA_POTION)
 
 
 func _test_baseline_numbers() -> void:
@@ -156,7 +156,7 @@ func _test_potion_kinds_follow_the_split() -> void:
 		var sim := _sim(null, 0, 0, 1, s + 1)
 		_kill(sim)
 		health += _count(sim, PickupState.Kind.HEALTH_POTION)
-		mana += _count(sim, PickupState.Kind.RECALL_POTION)
+		mana += _count(sim, PickupState.Kind.MANA_POTION)
 	_check(health + mana == 300 and health > mana and mana > 0 and health > 150 and health < 220,
 		"about 60%% of potions are Health (%d Health, %d Recall)" % [health, mana])
 
@@ -246,7 +246,7 @@ func _test_recall_potion_resets_cooldowns() -> void:
 	var sim := _sim(null, 0, 0, 1)
 	_kill(sim)
 	var potion: PickupState = sim.pickups[0]
-	potion.kind = PickupState.Kind.RECALL_POTION
+	potion.kind = PickupState.Kind.MANA_POTION
 	var player := sim.fighters[0]
 	player.special_cd = [900, 600] as Array[int]
 	_idle(sim, CONFIG.loot.potion_ready_ticks)
@@ -254,7 +254,7 @@ func _test_recall_potion_resets_cooldowns() -> void:
 	_check(player.special_cd.max() == 0, "a Recall potion makes every Special ready (%s)" % [player.special_cd])
 	var sim2 := _sim(null, 0, 0, 1)
 	_kill(sim2)
-	sim2.pickups[0].kind = PickupState.Kind.RECALL_POTION
+	sim2.pickups[0].kind = PickupState.Kind.MANA_POTION
 	_idle(sim2, CONFIG.loot.potion_ready_ticks)
 	_walk_onto(sim2, sim2.pickups[0])
 	_check(sim2.pickups.size() == 1, "a Recall potion waits while every Special is ready")

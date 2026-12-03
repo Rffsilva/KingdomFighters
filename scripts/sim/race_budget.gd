@@ -9,7 +9,7 @@ extends Resource
 ## Points per percent away from 100, per stat. First pass (Proposed):
 ## Damage and Speed are worth the most, Size and Carry Weight the least.
 @export var health_weight := 10
-@export var recharge_weight := 5
+@export var mana_weight := 5
 @export var dodge_weight := 8
 @export var spirit_weight := 5
 @export var damage_weight := 15

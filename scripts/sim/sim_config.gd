@@ -107,8 +107,9 @@ extends Resource
 ## Damage taken is multiplied by scale / (scale + total defense): with a
 ## scale of 50, 10 defense takes about 17% off every hit and 30 about 38%.
 @export var defense_scale := 50
-## Ticks a Combo or Unique hit takes off every running Special cooldown (6 = 0.1 s). Special damage takes none.
-@export var cooldown_shave_ticks_per_hit := 6
+## Mana restored by Combo and Unique damage, in percent of the damage dealt (the same for every fighter; Intelligence
+## does not change it). Special and Super damage restores none.
+@export var mana_gain_percent := 100
 ## The Super gauge (SG): bars of this many points each. Supers cost 1 to 3
 ## bars. Damage from weapon attacks and Specials fills it, in
 ## thousandths of a gauge point per point of damage: the attacker gains

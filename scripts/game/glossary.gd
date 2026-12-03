@@ -493,7 +493,7 @@ static func _races(h: Color) -> String:
 	for race in _races_in_order():
 		text += "\n[b]%s[/b]: %s" % [race.display_name, race.description]
 		var differs := PackedStringArray()
-		for pair in [["Health", race.health_percent], ["Recharge", race.recharge_percent], ["Dodge", race.dodge_percent],
+		for pair in [["Health", race.health_percent], ["Mana", race.mana_percent], ["Dodge", race.dodge_percent],
 				["Spirit", race.spirit_percent], ["Damage", race.damage_percent], ["Speed", race.speed_percent],
 				["Size", race.size_percent], ["Carry Weight", race.carry_weight_percent]]:
 			if pair[1] != 100:

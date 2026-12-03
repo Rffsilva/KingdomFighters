@@ -34,14 +34,19 @@ static func _slot(sim: CombatSim, f: FighterState, action: String, skill: Action
 	var cooldown_total := sim.cooldown_ticks_of(f, skill)
 	var cooldown_left := sim.special_cooldown_left(f, skill) if skill.is_special else 0
 	var gauge_cost := sim.super_cost_milli(skill, f)
+	var mana_cost := sim.mana_cost_milli(f, skill)
 	var short: Array[String] = []
 	if cooldown_left > 0:
 		short.append("cooldown")
+	if f.mana_milli < mana_cost:
+		short.append("mana")
 	if f.super_milli < gauge_cost:
 		short.append("gauge")
 	var fill := 1.0
 	if cooldown_left > 0 and cooldown_total > 0:
 		fill = minf(fill, 1.0 - float(cooldown_left) / maxi(cooldown_total, cooldown_left))
+	if mana_cost > 0:
+		fill = minf(fill, float(f.mana_milli) / mana_cost)
 	if gauge_cost > 0:
 		fill = minf(fill, float(f.super_milli) / gauge_cost)
 	slot.fill = fill
@@ -52,6 +57,8 @@ static func _slot(sim: CombatSim, f: FighterState, action: String, skill: Action
 		slot.cost = "%d %s" % [skill.super_cost, "bar" if skill.super_cost == 1 else "bars"]
 	elif cooldown_left > 0:
 		slot.cost = seconds_text(cooldown_left)
+	elif mana_cost > 0:
+		slot.cost = "%d" % (mana_cost / 1000)
 	elif cooldown_total > 0:
 		slot.cost = seconds_text(cooldown_total)
 	else:
