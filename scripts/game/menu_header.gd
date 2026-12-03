@@ -32,7 +32,6 @@ var compact := false:
 ## The node the Stats panel is added to (the menu's root, so it covers the menu).
 var overlay_parent: Control
 var _strip: HBoxContainer
-var _badge: YardBadge
 var _name: Label
 var _level: Label
 var _xp: ProgressBar
@@ -89,9 +88,6 @@ func _init() -> void:
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.custom_minimum_size.x = 120 if UiTheme.small_screen() else 240
 	add_child(title)
-	_badge = YardBadge.new()
-	_badge.visible = false
-	add_child(_badge)
 	_strip = HBoxContainer.new()
 	_strip.add_theme_constant_override("separation", 12)
 	add_child(_strip)
@@ -200,15 +196,6 @@ static func _box(color: Color) -> StyleBoxFlat:
 	var b := StyleBoxFlat.new()
 	b.bg_color = color
 	return b
-
-
-## Shows the courtyard building `id`'s level and perk as a small badge (the stop's menu; castle management, section 4);
-## &"" hides it. `yard` is {building id: level}, KingdomDues.my_yard.
-func show_yard(id: StringName, yard: Dictionary) -> void:
-	if id == &"":
-		_badge.visible = false
-		return
-	_badge.show_building(id, int(yard.get(str(id), 1)))
 
 
 ## Shows `sheet`'s name, level, XP, vitals and, when `gold` is 0 or more, the

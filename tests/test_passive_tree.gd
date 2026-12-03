@@ -55,9 +55,9 @@ func _at_level(lvl: int) -> KingdomState:
 
 func _test_config() -> void:
 	_check(T.points_per_kingdom_level == 5, "five points a Kingdom level")
-	_check(T.branches.size() == 5 and T.passives.size() == 25, "five branches, 25 passives")
+	_check(T.branches.size() == 5 and T.passives.size() == 28, "five branches, 28 passives")
 	for b in T.branch_ids():
-		_check(T.passives_of(b).size() == 5, "%s has five passives" % b)
+		_check(T.passives_of(b).size() == (6 if str(b) in ["delver", "warlord", "artisan"] else 5), "%s has its passives" % b)
 	_check(T.above(&"delver_rare") == &"" and T.above(&"delver_jewel") == &"delver_rare", "a passive needs the one above")
 	_check(T.per_rank(&"delver_potion") == 4 and T.per_rank(&"survivor_chest") == 20, "per-rank numbers come from the data")
 	var style: ArtStyle = load("res://art/style/kingdom.tres")
@@ -70,7 +70,7 @@ func _test_points_and_buying() -> void:
 	_check(s.tree_points_total(T) == 0 and s.tree_buy(&"delver_rare", T) == "points", "a level 1 Kingdom has no point")
 	s = _at_level(2)
 	_check(s.tree_points_total(T) == 5 and s.tree_points(T) == 5, "Kingdom level 2 gives 5 points")
-	_check(_at_level(30).tree_points_total(T) == 145, "level 30 gives 145 points, more than the tree's 125")
+	_check(_at_level(30).tree_points_total(T) == 145, "level 30 gives 145 points, more than the tree's 140")
 	_check(s.tree_buy(&"delver_rare", T) == "" and s.tree_rank(&"delver_rare") == 1 and s.tree_points(T) == 4, "a point buys a rank")
 	_check(s.tree_buy(&"delver_jewel", T) == "locked", "the next passive waits for 3 ranks above")
 	_check(s.tree_buy(&"nonsense", T) == "unknown", "unknown passive")
@@ -90,7 +90,7 @@ func _test_points_and_buying() -> void:
 		heads += d.tree_rank(T.passives_of(b)[0])
 	_check(heads == 5, "...one in each branch's top passive")
 	var full := _at_level(30)
-	_check(full.tree_recommend(T) == 125 and full.tree_points(T) == 20, "the whole tree takes 125 points")
+	_check(full.tree_recommend(T) == 140 and full.tree_points(T) == 5, "the whole tree takes 140 points")
 
 
 func _test_save() -> void:
@@ -168,7 +168,7 @@ func _test_world_hooks() -> void:
 			j0 += n
 		for n in b.jewels:
 			j1 += n
-	_check(j1 >= j0, "Gem finder never lowers a field boss's jewels")
+	_check(j1 >= j0, "Hoard breaker never lowers a field boss's jewels")
 	_check(PassiveEffects.more({"wanderer_renown": 5}, &"wanderer_renown", 1500) == 1875, "Herald: Renown +25%")
 
 

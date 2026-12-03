@@ -39,14 +39,11 @@ var map := RealmState.new()
 var tree: Dictionary = {}
 
 ## Castle management (docs/design/castle-management.md, sections 1 to 3). `orders` is the crew's list in the order they were
-## placed: {kind: "castle" | "estate" | "yard", id, level (the level it reaches), plot (-1 for the castle), base (seconds before the
+## placed: {kind: "castle" | "estate", id, level (the level it reaches), plot (-1 for the castle), base (seconds before the
 ## Workshop), start, end (unix seconds; 0 while it waits for a crew), paid: {timber, stone, gold}}. `estate` is the six
 ## plots, each {} (empty) or {id, level}. Old saves have neither.
 var orders: Array = []
 var estate: Array = []
-## The courtyard's stops as buildings (section 4): {building id: level 2 to 5}; a stop not listed is at level 1. Orders of
-## kind "yard" (plot -1) raise them. Old saves have none: every stop at level 1.
-var yard: Dictionary = {}
 
 const TREE: PassiveTreeConfig = preload("res://data/kingdom/passive_tree.tres")
 const KINGDOM_CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
@@ -386,50 +383,6 @@ func estate_level(id: StringName) -> int:
 	return n
 
 
-## Level (1 to 5) of courtyard building `id`: 1 is the stop as it always was.
-func yard_level(id: StringName) -> int:
-	return clampi(int(yard.get(str(id), 1)), 1, CastleConfig.MAX_YARD_LEVEL)
-
-
-## Why the next level of courtyard building `id` cannot be ordered now, "" when it can.
-func yard_problem(id: StringName, castle: CastleConfig, _config: KingdomConfig) -> String:
-	if not castle.has_yard(id):
-		return "There is no such building."
-	var next := yard_level(id) + queued_levels("yard", id, -1) + 1
-	if next > CastleConfig.MAX_YARD_LEVEL:
-		return "It is at its highest level."
-	if keep_level() < castle.yard_needs(next):
-		return "The Keep must reach level %d first." % castle.yard_needs(next)
-	var why := _cost_problem(order_cost("yard", id, next, castle))
-	if why != "":
-		return why
-	if order_base("yard", next, castle) > 0 and order_room(castle) <= 0:
-		return "The queue is full."
-	return ""
-
-
-## `who` orders the next level of courtyard building `id`: paid now, built at once when its time is 0, else ordered.
-func yard_build(who: String, id: StringName, at: int, config: KingdomConfig, castle: CastleConfig) -> String:
-	settle(at, castle)
-	var problem := yard_problem(id, castle, config)
-	if problem != "":
-		return problem
-	var next := yard_level(id) + queued_levels("yard", id, -1) + 1
-	if order_base("yard", next, castle) == 0:
-		_pay(order_cost("yard", id, next, castle), who, "Built %s %d" % [castle.yard_name(id), next], at, config)
-		_put_yard(id, next)
-		return ""
-	_place("yard", id, next, -1, who, at, config, castle)
-	return ""
-
-
-func _put_yard(id: StringName, lvl: int) -> void:
-	if lvl <= 1:
-		yard.erase(str(id))
-	else:
-		yard[str(id)] = clampi(lvl, 2, CastleConfig.MAX_YARD_LEVEL)
-
-
 ## The plot (0 to 5) outbuilding `id` stands on, -1 for none.
 func estate_plot_of(id: StringName) -> int:
 	for k in estate.size():
@@ -474,8 +427,6 @@ func order_seconds(base: int, castle: CastleConfig) -> int:
 
 ## What reaching `level` of a castle building (`plot` -1) or of an outbuilding costs: {timber, stone, gold}.
 func order_cost(kind: String, id: StringName, level: int, castle: CastleConfig) -> Dictionary:
-	if kind == "yard":
-		return {"timber": castle.yard_level_cost(level, &"timber"), "stone": castle.yard_level_cost(level, &"stone"), "gold": castle.yard_level_cost(level, &"gold")}
 	if kind == "estate":
 		return {"timber": castle.out_cost(level, &"timber"), "stone": castle.out_cost(level, &"stone"), "gold": castle.out_cost(level, &"gold")}
 	return {"timber": castle.cost_of(id, level, &"timber"), "stone": castle.cost_of(id, level, &"stone"), "gold": castle.cost_of(id, level, &"gold")}
@@ -483,7 +434,7 @@ func order_cost(kind: String, id: StringName, level: int, castle: CastleConfig) 
 
 ## The seconds order for `level` takes before the Workshop.
 func order_base(kind: String, level: int, castle: CastleConfig) -> int:
-	return castle.out_build_seconds(level) if kind in ["estate", "yard"] else castle.castle_build_seconds(level)
+	return castle.out_build_seconds(level) if kind == "estate" else castle.castle_build_seconds(level)
 
 
 func _cost_problem(cost: Dictionary) -> String:
@@ -664,9 +615,7 @@ func settle_orders(at: int, castle: CastleConfig) -> void:
 
 func _finish(o: Dictionary, at: int, castle: CastleConfig) -> void:
 	var name := order_name(str(o.kind), StringName(str(o.id)), castle)
-	if str(o.kind) == "yard":
-		_put_yard(StringName(str(o.id)), int(o.level))
-	elif str(o.kind) == "estate":
+	if str(o.kind) == "estate":
 		_put_plot(int(o.plot), StringName(str(o.id)), int(o.level))
 	else:
 		_set_level(StringName(str(o.id)), int(o.level), at, KINGDOM_CONFIG)
@@ -675,8 +624,6 @@ func _finish(o: Dictionary, at: int, castle: CastleConfig) -> void:
 
 ## The name of the building an order of `kind` is for.
 func order_name(kind: String, id: StringName, castle: CastleConfig) -> String:
-	if kind == "yard":
-		return castle.yard_name(id)
 	return castle.out_name(id) if kind == "estate" else castle.name_of(id)
 
 
@@ -1021,8 +968,6 @@ func to_dict() -> Dictionary:
 		out["sworn"] = sworn.duplicate(true)
 	if not orders.is_empty():
 		out["orders"] = orders.duplicate(true)
-	if not yard.is_empty():
-		out["yard"] = yard.duplicate()
 	for p in estate:
 		if p is Dictionary and not p.is_empty():
 			out["estate"] = estate.duplicate(true)
@@ -1095,20 +1040,16 @@ static func from_dict(d: Variant) -> KingdomState:
 				s.estate.append({"id": str(id), "level": clampi(int(p.level), 1, CastleConfig.MAX_OUT_LEVEL)})
 			else:
 				s.estate.append({})
-	var raised: Variant = d.get("yard", {})
-	if raised is Dictionary:
-		for id in CastleConfig.YARD:
-			if int(raised.get(str(id), 1)) > 1:
-				s.yard[str(id)] = clampi(int(raised[str(id)]), 2, CastleConfig.MAX_YARD_LEVEL)
 	var queue: Variant = d.get("orders", [])
 	if queue is Array:
 		for o in queue:
-			if o is Dictionary and str(o.get("kind", "")) in ["castle", "estate", "yard"] and int(o.get("level", 0)) > 0 and s.orders.size() < 16:
+			if o is Dictionary and str(o.get("kind", "")) in ["castle", "estate"] and int(o.get("level", 0)) > 0 and s.orders.size() < 16:
 				var paid: Variant = o.get("paid", {})
 				var pay: Dictionary = paid if paid is Dictionary else {}
 				s.orders.append({"kind": str(o.kind), "id": str(o.get("id", "")), "level": int(o.level), "plot": int(o.get("plot", -1)),
 					"base": maxi(int(o.get("base", 0)), 0), "start": maxi(int(o.get("start", 0)), 0), "end": maxi(int(o.get("end", 0)), 0),
 					"paid": {"timber": maxi(int(pay.get("timber", 0)), 0), "stone": maxi(int(pay.get("stone", 0)), 0), "gold": maxi(int(pay.get("gold", 0)), 0)}})
+	s._refund_old_yard(d)
 	var oaths: Variant = d.get("sworn", {})
 	if oaths is Dictionary:
 		for member in oaths:
@@ -1119,3 +1060,29 @@ static func from_dict(d: Variant) -> KingdomState:
 				if not codes.is_empty():
 					s.sworn[str(member)] = codes
 	return s
+
+
+## Courtyard levels were retired 2026-12-03 (the Great Tree holds those perks): a save that still has them gets what it
+## paid for levels 2 to 5, and the full price of the "yard" orders still queued, back once, in the treasury and the goods
+## (they may pass the Storehouse this once), with one ledger line. The next save no longer holds them, so it cannot
+## repeat. `d` is the old save's dictionary.
+func _refund_old_yard(d: Dictionary) -> void:
+	var back := {"timber": 0, "stone": 0, "gold": 0}
+	var raised: Variant = d.get("yard", {})
+	if raised is Dictionary:
+		for id in CastleConfig.OLD_YARD:
+			var level := clampi(int(raised.get(str(id), 1)), 1, 5)
+			for good in back:
+				back[good] += CASTLE_CFG.yard_refund_total(level, StringName(good))
+	var queue: Variant = d.get("orders", [])
+	if queue is Array:
+		for o in queue:
+			if o is Dictionary and str(o.get("kind", "")) == "yard" and o.get("paid") is Dictionary:
+				for good in back:
+					back[good] += maxi(int(o.paid.get(good, 0)), 0)
+	if int(back.timber) + int(back.stone) + int(back.gold) <= 0:
+		return
+	goods["timber"] = goods_of(&"timber") + int(back.timber)
+	goods["stone"] = goods_of(&"stone") + int(back.stone)
+	treasury += int(back.gold)
+	_note("", INCOME, int(back.gold), "Courtyard levels refunded", produced_at, KINGDOM_CONFIG)

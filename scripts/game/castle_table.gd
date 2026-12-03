@@ -11,11 +11,8 @@ extends "res://scripts/game/castle_menu.gd"
 const PICTURE_COLUMNS := 4
 const PLOT_COLUMNS := 3
 const ESTATE_TAB := 1
-const YARD_TAB := 2
 ## Opens the realm map (the throne room sets it): the Steward's button when the map has the urgent thing.
 var open_map := Callable()
-var picked_yard: StringName = &"forge"
-var _yards := {}
 var picked: StringName = CastleConfig.KEEP
 var picked_order := -1
 var picked_plot := 0
@@ -28,7 +25,7 @@ var _tick := 0.0
 
 
 func tab_names() -> Array:
-	return ["Castle", "Estate", "Courtyard"]
+	return ["Castle", "Estate"]
 
 
 func help_topic_name() -> StringName:
@@ -40,8 +37,6 @@ func _title_text() -> String:
 
 
 func _hint() -> String:
-	if tab == YARD_TAB:
-		return "Six stops grow in five levels: a small perk for every member."
 	if tab == ESTATE_TAB:
 		return "%d plots, %d outbuildings: choose. A higher Keep opens higher levels." % [CASTLE.plot_keep.size(), CASTLE.outbuildings.size()]
 	return "The Keep caps every other building, and the Kingdom's level caps the Keep."
@@ -70,26 +65,14 @@ static func effect_text(id: StringName, level: int, castle: CastleConfig) -> Str
 func _fill_tab() -> Button:
 	_pieces.clear()
 	_plots.clear()
-	_yards.clear()
 	_order_tiles.clear()
 	var state := realm()
-	_yard_tip(state)
 	goods_row(_list)
 	_crew_row(state)
 	var first_order := _queue_row(state)
-	var first: Button = _fill_estate(state) if tab == ESTATE_TAB else (_fill_yard(state) if tab == YARD_TAB else _fill_castle(state))
+	var first: Button = _fill_estate(state) if tab == ESTATE_TAB else _fill_castle(state)
 	_fill_detail()
 	return first
-
-
-## The first time a courtyard building can be ordered, one tip says what they are (once).
-func _yard_tip(state: KingdomState) -> void:
-	if not _loaded or not is_admin() or message != "":
-		return
-	for id in CastleConfig.YARD:
-		if state.yard_problem(id, CASTLE, KINGDOM) == "":
-			message = Tips.take(&"first_yard")
-			return
 
 
 ## The crews and the queue's room.
@@ -111,7 +94,7 @@ func _queue_row(state: KingdomState) -> Button:
 	for k in state.orders.size():
 		var o: Dictionary = state.orders[k]
 		var tile := OrderTile.new()
-		tile.icon_texture = YardBadge.icon(StringName(str(o.id))) if str(o.kind) == "yard" else CastleArt.icon(StringName(str(o.id)))
+		tile.icon_texture = CastleArt.icon(StringName(str(o.id)))
 		tile.target_level = int(o.level)
 		tile.set_meta("key", "order:%d" % k)
 		tile.tooltip_text = "%s %d" % [state.order_name(str(o.kind), StringName(str(o.id)), CASTLE), int(o.level)]
@@ -210,40 +193,6 @@ func _fill_castle(state: KingdomState) -> Button:
 		_pieces[str(id)] = piece
 		if first == null or id == picked:
 			first = piece
-	return first
-
-
-## The Courtyard page: the six stops as buildings.
-func _fill_yard(state: KingdomState) -> Button:
-	var grid := GridContainer.new()
-	grid.columns = PLOT_COLUMNS
-	grid.add_theme_constant_override("h_separation", 6)
-	grid.add_theme_constant_override("v_separation", 6)
-	_list.add_child(grid)
-	var first: Button = null
-	for id in CastleConfig.YARD:
-		var tile := YardTile.new()
-		tile.building = id
-		tile.level = state.yard_level(id)
-		tile.scaffold = state.queued_levels("yard", id, -1) > 0
-		tile.affordable = state.yard_problem(id, CASTLE, KINGDOM) == ""
-		tile.set_meta("key", "yard:%s" % id)
-		tile.tooltip_text = "%s (%s)" % [CASTLE.yard_name(id), CASTLE.yard_stop(id)]
-		tile.focus_entered.connect(func():
-			picked_yard = id
-			picked_order = -1
-			_focus.text = "%s, level %d" % [CASTLE.yard_name(id), state.yard_level(id)]
-			_fill_detail())
-		tile.pressed.connect(func():
-			picked_yard = id
-			picked_order = -1
-			_fill_detail()
-			if _build_button != null and not _build_button.disabled:
-				_build_button.grab_focus())
-		grid.add_child(tile)
-		_yards[str(id)] = tile
-		if first == null or id == picked_yard:
-			first = tile
 	return first
 
 
@@ -367,8 +316,6 @@ func _fill_detail() -> void:
 		_order_detail()
 	elif tab == ESTATE_TAB:
 		_estate_detail()
-	elif tab == YARD_TAB:
-		_yard_detail()
 	else:
 		_castle_detail()
 
@@ -415,37 +362,6 @@ func _castle_detail() -> void:
 		_small(_detail, why)
 	var timed := state.order_base("castle", target, CASTLE) > 0
 	_build_button = _button(_detail, ("Build" if level == 0 else "Upgrade") if not timed else "Order", func(): build(id))
-	_build_button.custom_minimum_size = Vector2(200, 52)
-	_build_button.disabled = why != ""
-
-
-func _yard_detail() -> void:
-	var state := realm()
-	var id := picked_yard
-	var level := state.yard_level(id)
-	var queued := state.queued_levels("yard", id, -1)
-	var title := Label.new()
-	title.text = "%s   level %d of %d" % [CASTLE.yard_name(id), level, CastleConfig.MAX_YARD_LEVEL]
-	title.add_theme_font_size_override("font_size", 26)
-	title.add_theme_color_override("font_color", STYLE.grace)
-	_detail.add_child(title)
-	var perk := HBoxContainer.new()
-	perk.add_theme_constant_override("separation", 10)
-	_detail.add_child(perk)
-	var badge := YardBadge.new()
-	badge.show_building(id, level)
-	perk.add_child(badge)
-	_small(_detail, "%s: %s" % [CASTLE.yard_stop(id), YardBadge.perk_word(id)])
-	if level + queued >= CastleConfig.MAX_YARD_LEVEL:
-		_small(_detail, "It is at its highest level." if queued == 0 else "Its last level is ordered.")
-		return
-	var target := level + queued + 1
-	_small(_detail, "Next: %s" % YardBadge.perk_text(id, target))
-	_cost_row(state.order_cost("yard", id, target, CASTLE), state.order_seconds(state.order_base("yard", target, CASTLE), CASTLE))
-	var why := state.yard_problem(id, CASTLE, KINGDOM)
-	if why != "":
-		_small(_detail, why)
-	_build_button = _button(_detail, "Order", func(): yard_build(id))
 	_build_button.custom_minimum_size = Vector2(200, 52)
 	_build_button.disabled = why != ""
 
@@ -558,7 +474,7 @@ func _market_row(state: KingdomState, level: int) -> void:
 
 ## B from the detail goes back to the piece or plot.
 func _step_back() -> void:
-	var back: Button = _plots.get(picked_plot) if tab == ESTATE_TAB else (_yards.get(str(picked_yard)) if tab == YARD_TAB else _pieces.get(str(picked)))
+	var back: Button = _plots.get(picked_plot) if tab == ESTATE_TAB else _pieces.get(str(picked))
 	if back != null and is_inside_tree():
 		back.grab_focus()
 

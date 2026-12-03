@@ -20,7 +20,7 @@ var ids: Array[int] = []
 var valid := true
 var over := false
 var save_id := 0
-## The Kingdom's code (the Gateway sets it): its passive tree and courtyard buildings pay this party's run.
+## The Kingdom's code (the Gateway sets it): its passive tree pays this party's run.
 var kingdom := ""
 var _setup := {}
 var _names: Array[String] = ["", "", "", ""]

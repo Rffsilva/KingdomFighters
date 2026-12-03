@@ -617,17 +617,7 @@ static func _castle(h: Color) -> String:
 		c.out_percent_per_level(&"mill"), c.out_percent_per_level(&"granary"), c.out_percent_per_level(&"stables"), c.out_percent_per_level(&"workshop"),
 		c.out_percent_per_level(&"infirmary"), c.fallen_cap_percent, int(c.swap_rate(1).give), int(c.swap_rate(1).get),
 		int(c.swap_rate(5).give), int(c.swap_rate(5).get), CastleConfig.MAX_OUT_LEVEL, c.keep_per_out_level,
-		c.food_of(&"grunt"), c.food_of(&"archer"), c.food_of(&"champion"), c.food_of(&"elite"), c.sworn_limit, c.sworn_min_level] + "\n" + _courtyard_buildings() + "\n" + _great_tree()
-
-
-## The courtyard buildings' paragraph for the castle page, from CastleConfig.
-static func _courtyard_buildings() -> String:
-	var c := CASTLE_CONFIG
-	return ("[b]The courtyard's buildings[/b]: six stops in the courtyard have [b]%d levels[/b], bought at the castle table's [b]Courtyard[/b] page by admins and ordered through the same queue (level 2 to 5 cost %d, %d, %d and %d gold, plus timber and stone, and level L needs Keep %d x L). Level 1 is the stop as it always was. Every level above 1 gives [b]every member[/b] a small perk, and the stop grows in the courtyard at levels 3 and 5. The [b]Forge[/b] (Celestial Blacksmith) takes %s%% off an upgrade's gold, the [b]Vault[/b] (Kingdom Bank) adds %d Bank slots, the [b]Training yard[/b] (Trainer) gives %s%% more XP to a character under level %d, the [b]School of arms[/b] (Weapon Master) %s%% more weapon mastery, the [b]Library[/b] (Skill book) %s%% more Skill quest progress and the [b]Dice table[/b] (Gambler) takes %s%% off the price, each per level. Where the Great Tree also cuts the same price the two add, at most %d%% together. Nothing here makes a fighter stronger.\n") % [
-		CastleConfig.MAX_YARD_LEVEL, c.yard_level_cost(2, &"gold"), c.yard_level_cost(3, &"gold"), c.yard_level_cost(4, &"gold"), c.yard_level_cost(5, &"gold"),
-		c.keep_per_out_level, str(c.yard_perk_per_level(&"forge") / 10.0), c.yard_perk_per_level(&"vault"),
-		str(c.yard_perk_per_level(&"training_yard") / 10.0), StatRules.new().max_level, str(c.yard_perk_per_level(&"school_of_arms") / 10.0),
-		str(c.yard_perk_per_level(&"library") / 10.0), str(c.yard_perk_per_level(&"dice_table") / 10.0), c.perk_cap_percent]
+		c.food_of(&"grunt"), c.food_of(&"archer"), c.food_of(&"champion"), c.food_of(&"elite"), c.sworn_limit, c.sworn_min_level] + "\n" + _great_tree()
 
 
 ## The Great Tree's paragraph for the castle page, from PassiveTreeConfig.
@@ -636,8 +626,8 @@ static func _great_tree() -> String:
 	var names: Array[String] = []
 	for b in t.branches:
 		names.append("[b]%s[/b] (%s)" % [b.name, str(b.mode).to_lower()])
-	return "[b]The Great Tree[/b]: the tapestry behind the throne shows once the Kingdom has a point or one of your characters reached level %d. There is [b]one tree for the whole Kingdom[/b], and every member gains from what it holds. The Kingdom earns [b]%d points[/b] for each of its levels, which Renown raises. There are %d branches, one for each way of playing: %s. A branch has %d passives of %d ranks, one point a rank, and a passive opens when the one above it has %d ranks. No passive makes you stronger: they only make play pay better or cost less (more rare gear, jewels and gold, cheaper troops and repairs, better odds at the Blacksmith and the Gambler). Admins spend the points, like building; [b]Refund[/b] takes every point back, free, at any time, and [b]Recommended[/b] spends the waiting points evenly. A leaf on the throne room door shows while a point waits. Nothing needs a point.\n" % [
-		t.open_level, t.points_per_kingdom_level, t.branches.size(), ", ".join(names), t.passives_of(&"delver").size(), PassiveTreeConfig.MAX_RANK, t.gate_ranks]
+	return "[b]The Great Tree[/b]: the tapestry behind the throne shows once the Kingdom has a point or one of your characters reached level %d. There is [b]one tree for the whole Kingdom[/b], and every member gains from what it holds. The Kingdom earns [b]%d points[/b] for each of its levels, which Renown raises. There are %d branches, one for each way of playing: %s. A branch has five or six passives of %d ranks, one point a rank, and a passive opens when the one above it has %d ranks. No passive makes you stronger: they only make play pay better or cost less (more rare gear, jewels and gold, cheaper troops and repairs, better odds at the Blacksmith and the Gambler, more XP under level %d, more weapon mastery, more Bank slots). Any member spends the points; an admin's [b]Refund[/b] takes every point back, free, at any time, and [b]Recommended[/b] spends the waiting points evenly. A leaf on the throne room door shows while a point waits. Nothing needs a point.\n" % [
+		t.open_level, t.points_per_kingdom_level, t.branches.size(), ", ".join(names), PassiveTreeConfig.MAX_RANK, t.gate_ranks, StatRules.new().max_level]
 
 
 static func _battles(h: Color) -> String:

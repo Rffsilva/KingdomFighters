@@ -71,7 +71,7 @@ func _test_table() -> void:
 	await process_frame
 	await process_frame
 	root.size = Vector2i(1280, 720)
-	_check(m.tab_names() == ["Castle", "Estate", "Courtyard"], "three pages")
+	_check(m.tab_names() == ["Castle", "Estate"], "two pages")
 	_check(m.build(&"keep") and m.realm().orders.size() == 1, "Keep 6 is an order, not a build")
 	_check(m.realm().building_level(&"keep") == 5, "...the Keep is still 5")
 	_check(m._order_tiles.size() == 1 and m._pieces["keep"].scaffold, "a tile in the queue and a scaffold on the Keep")

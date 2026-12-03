@@ -26,7 +26,7 @@ Ricardo, 2026-11-12, "Go with your answers". Spec: project files `specs/castle-s
 
 ## Not built
 - Online lanes (Battles on three lanes with others): not built.
-- Castle management: the queue and the estate are built (2026-11-14); courtyard buildings are designed, not built: [castle-management.md](castle-management.md).
+- Castle management: the queue and the estate are built (2026-11-14); the courtyard stops have no levels, their perks are Great Tree passives (2026-12-03): [castle-management.md](castle-management.md).
 - More buildings (chapel, tavern), trading between Kingdoms, attacking other castles, a world map, roles beyond admin and member.
 
 ## Pace (measured 2026-11-12, Proposed)

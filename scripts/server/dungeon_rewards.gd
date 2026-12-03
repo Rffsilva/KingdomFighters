@@ -19,7 +19,7 @@ static func gold_share(pool: int, party_size: int, cleared: bool) -> int:
 
 ## Adds `xp` and `gold` to the character in `slot` and the chest. Returns the
 ## levels the XP gave, or -1 when there is no character in the slot.
-## `xp_tenths` is the Kingdom's Training yard (ServerState.xp_tenths), never a device's.
+## `xp_tenths` is the Kingdom's Eager pupil passive (ServerState.xp_tenths), never a device's.
 static func grant(vault: Dictionary, slot: int, xp: int, gold: int, xp_tenths := 0) -> int:
 	var sheet := _sheet(vault, slot)
 	if sheet == null:

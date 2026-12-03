@@ -3,7 +3,7 @@
 
   python3 tools/gen_passive_tree.py     -> data/kingdom/passive_tree.tres (PassiveTreeConfig, scripts/sim/passive_tree_config.gd)
 
-Five branches of five passives; per_rank is the percent (or seconds) one rank adds. Rank 5 is five times it.
+Five branches of five or six passives (the Kingdom's courtyard stops had levels until 2026-12-03: their perks live here now); per_rank is the percent (or seconds) one rank adds. Rank 5 is five times it.
 """
 OUT = "data/kingdom/passive_tree.tres"
 POINTS_PER_KINGDOM_LEVEL = 5   # points = this x (Kingdom level - 1), minus the ranks spent
@@ -25,11 +25,12 @@ PASSIVES = [
     ("delver_gold", "delver", "Deep pockets", 5, "percent", "Gold in chests"),
     ("delver_potion", "delver", "Pack mule", 4, "percent", "Goods in dungeon carts"),   # the id stays: a save may hold it
     ("delver_sand", "delver", "Sand scribe", 4, "percent", "Deep gold pay"),
+    ("delver_study", "delver", "Eager pupil", 2, "percent", "XP for fighters under level 30"),   # was the Training yard
     ("wanderer_camp", "wanderer", "Camp raider", 5, "percent", "Gold in camp chests"),
     ("wanderer_renown", "wanderer", "Herald", 5, "percent", "Renown from field bosses and gods"),
     ("wanderer_unique", "wanderer", "Trophy hunter", 2, "percent", "A boss's unique drop chance"),
     ("wanderer_cart", "wanderer", "Caravan", 6, "percent", "Goods in carts"),
-    ("wanderer_boss_jewel", "wanderer", "Gem finder", 5, "percent", "Jewel chance from field bosses"),
+    ("wanderer_boss_jewel", "wanderer", "Hoard breaker", 5, "percent", "Jewel chance from field bosses"),
     ("survivor_coins", "survivor", "Coin purse", 6, "percent", "Coins in a run"),
     ("survivor_lump", "survivor", "Loot sack", 5, "percent", "The run's gold lump"),
     ("survivor_rarity", "survivor", "Lucky find", 3, "percent", "The chest's rarity roll"),
@@ -40,11 +41,13 @@ PASSIVES = [
     ("warlord_repair", "warlord", "Mason's pride", 8, "percent", "Gate repairs cheaper"),
     ("warlord_spoils", "warlord", "Plunder", 5, "percent", "Siege spoils"),
     ("warlord_fallen", "warlord", "Field surgeons", 4, "percent", "Of the fallen return after a won siege"),
+    ("warlord_drill", "warlord", "Drill master", 4, "percent", "Weapon mastery earned"),   # was the School of arms
     ("artisan_success", "artisan", "Steady hand", 1, "percent", "Upgrade success on steps that can fail"),
     ("artisan_insure", "artisan", "Fair premium", 6, "percent", "Chaos insurance cheaper"),
     ("artisan_gamble", "artisan", "Gambler's luck", 3, "percent", "The Gambler's rarity roll"),
     ("artisan_price", "artisan", "Sweet talker", 4, "percent", "The Gambler cheaper"),
     ("artisan_salvage", "artisan", "Salvage", 10, "percent", "Of a failed upgrade's gold back"),
+    ("artisan_vault", "artisan", "Deep vault", 8, "slots", "Shared Bank slots"),   # was the Vault
 ]
 
 

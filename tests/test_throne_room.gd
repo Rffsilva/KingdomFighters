@@ -241,11 +241,12 @@ func _test_table() -> void:
 	m.open(roster, 0)
 	await process_frame
 	_check(not m.is_admin() and ops.size() == 1 and ops[0].op == "realm_get", "an Online member asks the server and is not an admin")
-	_check(not m.build(&"farm") and ops.size() == 1 and m.message.contains("admins"), "a member's build is refused before the server is asked")
+	_check(not m.cancel_order(0) and ops.size() == 1 and m.message.contains("admins"), "a member's call-off is refused before the server is asked")
+	_check(m.build(&"farm") and ops.size() == 2 and remote_state.building_level(&"farm") == 1, "a member's build goes through the server")
 	admin[0] = true
 	m.open(roster, 0)
 	await process_frame
-	_check(m.is_admin() and m.build(&"farm") and remote_state.building_level(&"farm") == 1, "an admin's build goes through the server")
+	_check(m.is_admin() and m.build(&"farm") and remote_state.building_level(&"farm") == 2, "an admin's build goes through the server")
 	m.queue_free()
 	await process_frame
 

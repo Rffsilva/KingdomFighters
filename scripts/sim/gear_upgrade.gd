@@ -17,8 +17,6 @@ var chest: AccountChest
 ## The player's passive tree ranks (PassiveEffects): Steady hand, Fair premium and Salvage change the odds of the steps
 ## that can fail, the insurance's price and the gold a failed try gives back. Empty changes nothing.
 var ranks: Dictionary = {}
-## The Forge's percent off the insurance's gold (CastleEffects.forge_percent); added to the tree's Fair premium, 50 at most.
-var forge_percent := 0
 
 
 func _init(jewel_table: JewelTable, account: AccountChest) -> void:
@@ -55,8 +53,7 @@ static func tier_of(piece) -> int:
 
 ## The gold that insures `piece`'s next step (JewelTable.insurance_gold; 0: nothing to insure).
 func insurance_cost(piece) -> int:
-	return CastleEffects.less_total(table.insurance_gold(piece.gear_level, tier_of(piece)), forge_percent,
-		PassiveEffects.percent(ranks, &"artisan_insure"), CASTLE)
+	return PassiveEffects.less(ranks, &"artisan_insure", table.insurance_gold(piece.gear_level, tier_of(piece)))
 
 
 ## Why `piece` can't be tried with `extras` now (`insured`: with the insurance paid), or Result.OK.

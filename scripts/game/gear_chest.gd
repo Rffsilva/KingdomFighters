@@ -303,8 +303,6 @@ func _refresh(focus_slots: bool) -> void:
 	if _shown_page.is_empty() or _shown_page[0] != tab:
 		keep.slots = 0
 	_shown_page = [tab, picked]
-	# The Library's badge on the Skill book's page (castle management, section 4).
-	_header.show_yard(&"library" if tab == Tab.BOOK else &"", KingdomDues.my_yard(account))
 	# The forge may have folded the Character panel away on a phone; every other page follows the toggle.
 	_stats_scroll.visible = _stats_toggle.button_pressed
 	for body in [_slots, _list]:
