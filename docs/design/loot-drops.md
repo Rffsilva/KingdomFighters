@@ -38,20 +38,20 @@ Before, `ChestRoller` took one level. Dungeons passed the floor's dungeon level 
 | 26 to 30 | 0% | 0% | 35% | 65% |
 
 - **The depth sets the rarity and the jewels** (the rows of the old table, unchanged) **and the gold's share**: a dungeon floor's level (2, 3, 4), a land's camp 2, field boss 3 and god 4 (`WorldRegion.chest_depth`, `boss_chest_depth`, `god_chest_depth`), a Survivor chest 1 plus each act boss that fell, 4 at most (`SurvivorConfig.chest_depth`).
-- **The gold lump** is **100 x the monsters' level x the depth's share** (25%, 50%, 75%, 100%: `ChestConfig.depth_gold_percent`), times the difficulty. It was 100 x the dungeon level (200 to 400 whatever the monsters), while a land's god paid 100 x the monsters' level; now a dungeon's boss floor, a god and a won Survivor run pay the same lump at the same level. A land's camp and field boss keep their share of the full lump (25% and 50%), so their gold is unchanged.
+- **The gold lump** is **100 x the monsters' level x the depth's share** (25%, 50%, 75%, 100%: `ChestConfig.depth_gold_percent`), (times 150% in Survivor mode and Battles, their own gold percent). It was 100 x the dungeon level (200 to 400 whatever the monsters), while a land's god paid 100 x the monsters' level; now a dungeon's boss floor, a god and a won Survivor run pay the same lump at the same level. A land's camp and field boss keep their share of the full lump (25% and 50%), so their gold is unchanged.
 
-| A chest's gold, Easy | Before | After |
+| A chest's gold | Before | After |
 |---|---|---|
 | Crypt floors 1, 2, 3 (monsters 1 to 5) | 200, 300, 400 | 50 to 250, 75 to 375, 100 to 500 |
 | Warcamp floors (11 to 15) | 200, 300, 400 | 550 to 750, 825 to 1,125, 1,100 to 1,500 |
 | Dragon's Roost floors (26 to 30) | 200, 300, 400 | 1,300 to 1,500, 1,950 to 2,250, 2,600 to 3,000 |
 | A land's camp, field boss, god at level 30 | 750, 1,500, 3,000 | the same |
-| Survivor chest at level 30 (rolls as Medium) | 4,500 | 2,250 after one boss, 4,500 from three |
+| Survivor chest at level 30 (with its own 150% gold) | 4,500 | 2,250 after one boss, 4,500 from three |
 
 What changed for the lands and Survivor runs besides: a camp's chest rolls rarity and jewels at depth 2 and a field boss's at depth 3 (both rolled the deepest row before), and a Survivor run that ends after one boss rolls at depth 2. Online, the server rolls the same way (`DungeonRewards.chest(.., level, gear_level, ..)`, `gear_level` in the keepers' setups). `tools/pacing_sim.gd` prints the table for every place.
 
 ## The end chest (the rolls, now the run's loot)
-Each player's chest rolls on the tables below, by its depth (a dungeon's level; Easy counts):
+Each player's chest rolls on the tables below, by its depth (a dungeon's level):
 
 | Roll | Count | What it can be |
 |---|---|---|
@@ -71,12 +71,12 @@ Each gear roll picks a tier (numbered 1 to 4 since 2026-10-25: tier 1 needs an a
 
 **Gear you can use is likelier** (2026-10-27, Ricardo: "closer to skills drops"; **Proposed numbers**, `ChestConfig` group Usable gear). Like the Skill raffle ([SkillOffers](skills.md)), a chest leans toward what the character can wear now or soon. A gear roll picks the piece itself with a weight of its tier's weight in the table above times a percent: **300%** when the character's stats meet everything the piece requires, **150%** when they are short by at most **15** stat points added up (one more tier step is 30, so a tier 2 piece is "soon" at about Str 15), **100%** when further off. The tier table still decides what the dungeon level can drop; a piece of a tier at 0% never drops, usable or not. Archetype still comes first (60% own, one always own); a piece of another archetype's that happens to need the character's stat gets the same bonus. The character's stats, not its level, are what is read, so the roll stays a function of the seed, the slot and the sheet (the server and the client roll the same chest). 100/100/100 turns it off. `ChestRoller.roll(..., stats)`, `tests/test_chest.gd`.
 
-What the odds mean on Easy: at depth 4 (3 gear rolls) a player finds at least one Rare in 54% of chests; among monsters of level 26 to 30 at least one tier 4 piece in 96%, and among monsters of level 1 to 5 the best case is a tier 2 piece, in 58%.
+What the odds mean: at depth 4 (3 gear rolls) a player finds at least one Rare in 54% of chests; among monsters of level 26 to 30 at least one tier 4 piece in 96%, and among monsters of level 1 to 5 the best case is a tier 2 piece, in 58%.
 
 **Jewel pace.** With 2 jewel rolls a chest gives 1.5 Power jewels a run at levels 1 and 2, so +1 to +5 on one item costs about 3 runs of Power alone; +6 to +9 needs 4 Chance jewels at 0.5 a run, plus the failures; at level 3 a Chaos jewel takes about 5 runs (0.2 a run), at level 4 about 2.5 (0.4 a run, 0.6 with the boss room), and a +12 try needs at least 3 of them. Medium and Hardcore's extra jewel rolls help. Tune after playtests.
 
-## Difficulty
-**Parked 2026-11-13** (one difficulty; the chest data below stays, always Easy): each player's own mode (see [overview.md](overview.md#death-and-difficulty)): **Easy** as above. **Medium**: +1 gear roll, +1 jewel roll, gold x1.5. **Hardcore**: +2 gear rolls, +2 jewel rolls, gold x2, and 10 points of rarity weight move from Normal to Rare.
+## Survivor mode's and Battles' own bonus
+There are no difficulties (Ricardo, 2026-12-03: "delete difficulties as a concept"). A dungeon, the Deep and the Open World pay the plain chest above. **Survivor mode and Battles pay a bonus of their own**, each in its own config (`SurvivorConfig`, `BattleConfig`: `chest_extra_gear_rolls` 1, `chest_extra_jewel_rolls` 1, `chest_gold_percent` 150, `kill_xp_bonus_percent` 150), passed to `ChestRoller.roll` as `bonus` and to `XpRules.kill_xp` / `chest_xp` as `xp_percent`: +1 gear roll, +1 jewel roll, gold x1.5 and XP x1.5. The numbers are what the old Medium column paid, so nothing changed for players (`tests/test_no_difficulty.gd`).
 
 ## Gold
 - **On the floor**: a mini-boss's coin burst (see [dungeons.md](dungeons.md)); the chest's lump also flies out as coins when it breaks, for feel. Soldiers drop no gold.
@@ -133,7 +133,7 @@ Potions and the coin burst (2026-10-25). The sim keeps `CombatSim.pickups` (`Pic
 The view draws them (`ArenaView._draw_pickups`: tossed from the dead fighter's spot, potions blink before they go), shows the party's gold under the weapon line of the HUD, and floats a `+N` for a potion. Sounds: `gold_drop` for the burst, `gold_pickup` (rising pitch in a run, as `SoundPlayer.coin`) and the new `potion_pickup`. The Training Room's menu has **Dummy drops**: Off (the default, so training is unchanged), By unit, or Mini-boss (10 coins worth 8 and 2 potions). Test: `tests/test_loot.gd`.
 
 ## Built: the chest's rolls
-`ChestRoller.roll(config, pool, level, difficulty, archetype, seed, slot, boss_room_cleared)` (`scripts/sim/chest_roller.gd`) gives a `ChestLoot` (gear as `LootItem`: the item, its rarity and whose archetype's gear it is; jewels by kind, gems by code (kind and size, see [equipment-and-loot.md](equipment-and-loot.md#gems-and-crafting)), the gold lump). It is integer math from `DungeonRng` seeded by the dungeon seed and the player's slot, so each chest rolls alone and every machine agrees. **Every number is in `data/loot/chest_config.tres`** (`ChestConfig`: rolls, odds per dungeon level as weights, Medium and Hardcore, the boss room, the Armory and overflow gold). The gear it draws from is `data/loot/gear_pool.tres` (`GearPool`: per archetype, every tier of its weapons and armor), written by `tools/gen_gear_tiers.py` along with the tiers themselves, so a new archetype's tiers join the pool when it is added there. Every archetype has its 4 tiers since 2026-10-25 (see [equipment-and-loot.md](equipment-and-loot.md#gear-tiers-rarity-and-upgrade-level-decided-2026-10-25-every-archetypes-tiers-built)); if an archetype ever lacks the rolled tier, the nearest one it has drops (the lower on a tie). `AccountChest` (`account_chest.gd`) takes a `ChestLoot`: pieces up to the capacity, the rest sold for `ChestConfig.sale_value`, jewels and gems stacked, gold added to the wallet; `is_nearly_full` is the reveal's warning. Test: `tests/test_chest.gd`.
+`ChestRoller.roll(config, pool, level, monster_level, archetype, seed, slot, boss_room_cleared)` (`scripts/sim/chest_roller.gd`) gives a `ChestLoot` (gear as `LootItem`: the item, its rarity and whose archetype's gear it is; jewels by kind, gems by code (kind and size, see [equipment-and-loot.md](equipment-and-loot.md#gems-and-crafting)), the gold lump). It is integer math from `DungeonRng` seeded by the dungeon seed and the player's slot, so each chest rolls alone and every machine agrees. **Every number is in `data/loot/chest_config.tres`** (`ChestConfig`: rolls, odds per dungeon level as weights, Medium and Hardcore, the boss room, the Armory and overflow gold). The gear it draws from is `data/loot/gear_pool.tres` (`GearPool`: per archetype, every tier of its weapons and armor), written by `tools/gen_gear_tiers.py` along with the tiers themselves, so a new archetype's tiers join the pool when it is added there. Every archetype has its 4 tiers since 2026-10-25 (see [equipment-and-loot.md](equipment-and-loot.md#gear-tiers-rarity-and-upgrade-level-decided-2026-10-25-every-archetypes-tiers-built)); if an archetype ever lacks the rolled tier, the nearest one it has drops (the lower on a tie). `AccountChest` (`account_chest.gd`) takes a `ChestLoot`: pieces up to the capacity, the rest sold for `ChestConfig.sale_value`, jewels and gems stacked, gold added to the wallet; `is_nearly_full` is the reveal's warning. Test: `tests/test_chest.gd`.
 
 ## Built: the Kingdom Bank
 

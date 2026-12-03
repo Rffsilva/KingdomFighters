@@ -37,7 +37,7 @@ func _test_queue() -> void:
 	RunLoot.push("Crypt", with_cart, {"stored": [], "sold": [], "gold": 0}, 0, 0)
 	var carried := RunLoot.take()
 	_check(int(KingdomDues.cart_of(carried).get("food", 0)) == 12 and int(KingdomDues.cart_of(carried).get("stone", 0)) == 7, "a chest's cart reaches the dues")
-	var rolled := ChestRoller.roll(preload("res://data/loot/chest_config.tres"), preload("res://data/loot/gear_pool.tres"), 2, 12, 1, &"barbarian", 5, 0)
+	var rolled := ChestRoller.roll(preload("res://data/loot/chest_config.tres"), preload("res://data/loot/gear_pool.tres"), 2, 12, &"barbarian", 5, 0)
 	_check(int(rolled.cart.get("timber", 0)) > 0, "a rolled chest carries goods by monster level")
 
 

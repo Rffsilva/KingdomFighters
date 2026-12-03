@@ -1,6 +1,6 @@
 class_name DungeonLevel
 extends Resource
-## One difficulty level of a dungeon theme: which soldiers fill its rooms and
+## One level of a dungeon theme: which soldiers fill its rooms and
 ## what waits at the end (data/dungeons/themes/<theme>_<level>.tres).
 ## Ranks are `grunt`, `champion`, `elite` (soldiers), `fighter` and `boss`.
 

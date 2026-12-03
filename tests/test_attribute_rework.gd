@@ -287,7 +287,7 @@ func _skill_gems_dropped(stats: FighterStats) -> int:
 	var pool: GearPool = preload("res://data/loot/gear_pool.tres")
 	var total := 0
 	for seed_value in 150:
-		var loot := ChestRoller.roll(config, pool, 4, 30, 0, &"barbarian", seed_value + 1, 0, false, stats)
+		var loot := ChestRoller.roll(config, pool, 4, 30, &"barbarian", seed_value + 1, 0, false, stats)
 		for piece in loot.gear:
 			for code in piece.attributes:
 				if TABLE.attribute_of(code).scope == AttributeData.Scope.SKILLS:

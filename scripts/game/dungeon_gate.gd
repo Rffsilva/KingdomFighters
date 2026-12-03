@@ -46,7 +46,6 @@ var sheet: CharacterSheet
 var better_gear := 0
 var wear_better: Callable
 var monster_level := 1
-var mode := ChestConfig.Difficulty.EASY
 var level_changed := false
 ## Play today's seed (the same dungeon for everyone that day) instead of a fresh one.
 var daily := false
@@ -178,7 +177,6 @@ func _ready() -> void:
 	var modes := HBoxContainer.new()
 	modes.add_theme_constant_override("separation", 6)
 	left.add_child(modes)
-	# One difficulty (Ricardo, 2026-11-13): no Difficulty row; `mode` stays Easy.
 	_daily_button = _choice(modes, "Today's seed", func(): pick_daily(not daily))
 	_monster_heading = _heading("Monster level")
 	left.add_child(_monster_heading)
@@ -589,7 +587,6 @@ func _on_start() -> void:
 		members.append(m)
 	remember(theme_index, level)
 	var run := DungeonRun.new(theme_picked(), level, DungeonRun.todays_seed() if daily else DungeonRun.random_seed(), members, monster_level)
-	run.mode = mode
 	visible = false
 	descend.emit(run)
 
@@ -603,7 +600,6 @@ func _start_deep() -> void:
 		members.append(m)
 	remember(theme_index, depth_picked)
 	var run := DungeonRun.deep(depth_picked, deep_seed, members)
-	run.mode = mode
 	visible = false
 	descend.emit(run)
 

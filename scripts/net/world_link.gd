@@ -488,7 +488,7 @@ func is_delving(id: int) -> bool:
 
 ## This player asks to go down with whoever stands in the hall: the dungeon
 ## `theme` (an index of DungeonRun.THEMES) at `level`, the monsters at
-## `monster_level`, difficulty `mode`, today's seed or a fresh one.
+## `monster_level`, the retired `mode` int (always 0 on the wire), today's seed or a fresh one.
 func request_descent(theme: int, level: int, monster_level: int, mode: int, daily: bool, weekly := false) -> void:
 	if _over:
 		return
@@ -1563,8 +1563,8 @@ func _refusal(requester: int, setup: Dictionary) -> String:
 	if setup.theme < 0 or setup.theme >= DungeonRun.THEMES.size() or setup.level < 1 or setup.level > 4:
 		return "The Gatekeeper doesn't know that dungeon."
 	var depth: int = DEEP.depth_of(setup.monster_level)
-	if setup.monster_level < 1 or setup.monster_level > DungeonRun.max_level(depth > 0) or not setup.mode in DungeonRun.OPEN_MODES:
-		return "The Gatekeeper doesn't know that difficulty."
+	if setup.monster_level < 1 or setup.monster_level > DungeonRun.max_level(depth > 0) or setup.mode != 0:
+		return "The Gatekeeper doesn't know those monsters."
 	if depth > 0 and not DEEP.is_built(depth):
 		return "The Deep goes no deeper yet."
 	return ""

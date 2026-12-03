@@ -43,7 +43,7 @@ func _rules() -> StatRules:
 
 
 func _setup() -> Dictionary:
-	return {"theme": 0, "level": 1, "seed": 21, "monster_level": 1, "mode": ChestConfig.Difficulty.EASY}
+	return {"theme": 0, "level": 1, "seed": 21, "monster_level": 1}
 
 
 ## A player's own game, built as OnlineDescent builds it from the characters
@@ -59,7 +59,6 @@ func _client_game(sheets: Array[CharacterSheet], boost := -1) -> DungeonGame:
 		members.append({"name": sheet.name, "level": sheet.level if i != boost else 1, "archetype": sheet.archetype})
 		presets.append(DungeonGame.player_stats(sheet.to_preset(CATALOG.presets, BASE)))
 	var run := DungeonRun.new(DungeonRun.THEMES[0], 1, 21, members, 1)
-	run.mode = ChestConfig.Difficulty.EASY
 	run.seats = DungeonRun.MAX_PARTY
 	return DungeonGame.new(run, presets, true)
 

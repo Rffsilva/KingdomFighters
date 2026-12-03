@@ -346,7 +346,7 @@ func finish(result: String) -> void:
 	var xp := online.game.seat_xp()
 	var gold := sim.gold / run.party_size()
 	var chest: bool = run.tick >= maxi(RUN_CONFIG.chest_after_ticks - PassiveEffects.percent(KingdomDues.my_ranks(account), &"survivor_chest") * CombatSim.TICKS_PER_SECOND, 0) or result == "won"
-	var chest_xp := XpRules.chest_xp(XP_CONFIG, run.top_level, run.top_level, character.level, 1) * RUN_CONFIG.xp_percent / 100 \
+	var chest_xp := XpRules.chest_xp(XP_CONFIG, run.top_level, run.top_level, character.level, RUN_CONFIG.kill_xp_bonus_percent) * RUN_CONFIG.xp_percent / 100 \
 			if chest else 0
 	xp_banked = xp
 	match result:
@@ -386,8 +386,8 @@ func _pay_locally(result: String, xp: int, gold: int, chest: bool, chest_xp_raw:
 	var loot: ChestLoot = null
 	var result_of := {}
 	if chest:
-		loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, RUN_CONFIG.chest_depth(run.boss_kills.size()), run.top_level, 1, character.archetype, online.seed_value, me,
-			result == "won", character.fighter_stats(), run.bosses_killed, &"", 0, run.boss_kills, account.unique_misses, true, 0, false, _perks())
+		loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, RUN_CONFIG.chest_depth(run.boss_kills.size()), run.top_level, character.archetype, online.seed_value, me,
+			result == "won", character.fighter_stats(), run.bosses_killed, &"", 0, run.boss_kills, account.unique_misses, true, 0, false, _perks(), RUN_CONFIG.chest_bonus())
 		result_of = account.receive(loot, CHEST_CONFIG)
 	account.gold += gold
 	AccountStore.save(account, account_path)
@@ -413,10 +413,10 @@ func _on_server_said(text: String) -> void:
 	var answer: Variant = JSON.parse_string(text.substr(6))
 	if not answer is Dictionary or answer.is_empty():
 		return
-	var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, RUN_CONFIG.chest_depth(run.boss_kills.size()), run.top_level, 1, character.archetype,
+	var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, RUN_CONFIG.chest_depth(run.boss_kills.size()), run.top_level, character.archetype,
 			online.seed_value + SurvivorGame.WON_ROUNDS * (1 if bool(answer.boss) else 0), me,
 			bool(answer.boss), character.fighter_stats(), run.bosses_killed, &"", 0, run.boss_kills,
-			answer.get("misses_by", {}), true, 0, false, _perks())
+			answer.get("misses_by", {}), true, 0, false, _perks(), RUN_CONFIG.chest_bonus())
 	var sold: Array[LootItem] = []
 	for k in answer.sold:
 		if int(k) < loot.gear.size():

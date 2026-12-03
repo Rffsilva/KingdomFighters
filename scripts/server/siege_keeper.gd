@@ -119,7 +119,7 @@ func reward(from: int, xp: int, won: bool, enemy_level: int) -> bool:
 		state.grant(account, func(v): DungeonRewards.grant(v, slot, clampi(xp, 0, 1000000), 0))
 	if won:
 		var setup := {"level": BATTLE.chest_depth_of(threat), "gear_level": clampi(enemy_level, 1, 30), "monster_level": clampi(enemy_level, 1, 30),
-			"mode": 0, "seed": begun_at + seat_no * 31}
+			"seed": begun_at + seat_no * 31}
 		var got := DungeonReferee.grant_chest(state, {"account": account, "slot": slot}, seat_no, setup, false, 0)
 		levels = maxi(int(got.levels), 0)
 		chest_xp = int(got.xp)

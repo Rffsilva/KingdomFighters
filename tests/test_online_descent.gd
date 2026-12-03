@@ -358,7 +358,7 @@ func test_refusals() -> void:
 	for bad in [[5, 1, 1, 0], [0, 5, 1, 0], [0, 1, 0, 0], [0, 1, 99, 0], [0, 1, 1, 2]]:
 		players[0].link.request_descent(bad[0], bad[1], bad[2], bad[3], false)
 	_tick(net, players, 6, standing)
-	_check(players[0].starts.is_empty() and players[0].refusals.size() == 6, "a theme, level or difficulty that doesn't exist is refused")
+	_check(players[0].starts.is_empty() and players[0].refusals.size() == 6, "a theme, level or monster level that doesn't exist is refused")
 	players[0].link.request_descent(0, 1, 1, 0, false)
 	_tick(net, players, 6, standing)
 	_check(players[0].starts.size() == 1, "with the fifth out of the hall the four go down")

@@ -360,7 +360,7 @@ func _on_board_said(text: String) -> void:
 func _on_descend(run: DungeonRun) -> void:
 	_on_gate_closed()
 	_say("The Gatekeeper opens the gate...")
-	link.request_descent(DungeonRun.THEMES.find(run.theme), run.level, run.monster_level, run.mode, gate.daily, gate.weekly and run.is_deep())
+	link.request_descent(DungeonRun.THEMES.find(run.theme), run.level, run.monster_level, 0, gate.daily, gate.weekly and run.is_deep())
 
 
 ## The host started a descent: the ones in the party go down (the dungeon

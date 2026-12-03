@@ -25,16 +25,14 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 
 - [ ] **Hand-check the Kingdom fixes**: as a plain member of an Online Kingdom, order a building, an outbuilding, a market swap and a tree passive, and see cancel and refund refused; a fighter under level 30 raises the Kingdom's Renown; an old Kingdom with courtyard levels gets its gold and goods back once ("Courtyard levels refunded" in the ledger); the castle table has two pages and the Great Tree's Artisan, Delver and Warlord rows show six seals. (added 2026-12-03, coherence thread; design: [castle-management.md](design/castle-management.md))
   **Status:** ready · **Size:** S · **Waiting for:** nothing (Ricardo, in the game; needs a server release)
-- [ ] **One name for the reward grades (A1)**: Medium and Hardcore are no longer difficulties, but Survivor mode and Battles pay with Medium's column (150% gold and XP, one more gear and jewel roll). Move those numbers to the modes' own configs, then delete the enum columns. (added 2026-12-03, coherence thread)
-  **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **Combat leftovers (B5 to B8 of the report)**: shrink the Perfect Block rewards to a stun and one bonus hit; remove hitstun and blockstun values from player actions (first audit what enemies still use); audit about 420 Skill actions against the 170 with a tree; drop the combo routes and reversal tutorial lessons. (added 2026-12-03, coherence thread; design: [roles-and-stats.md](design/roles-and-stats.md))
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** Which of B5 to B8 to build? Recommended: B8 and B7 now, B5 after the Block hand-check, B6 after the netcode rollout.
-- [ ] **Bigger cuts (group C of the report)**: one 1 vs 1 door (the Duel Pit) and no rollback netcode, Survivor mode's future, estate outbuildings folded into producers, the Weapon Master, five jewel kinds to three, the PeerJS rooms. (added 2026-12-03, coherence thread)
-  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
-  **Ask:** Which, if any? Steam and desktop were deleted 2026-12-03. Recommended: decide the PvP door once the party netcode is everywhere.
 - [ ] **Docs left unsure by the sweep**: skills.md (Skill pools, Buff tiers, Acquisition intro), skill-rework.md (partly superseded), equipment-and-loot.md (Round Shield and Wasp Crossbow sections), combat.md (light / medium / heavy and parry wording), the tutorial's off-hand and parry lesson entry further down this list, status "Drops" still naming Mana. (added 2026-12-03, coherence thread)
   **Status:** ready · **Size:** S · **Waiting for:** nothing
+
+- [ ] **Remove the serverless PeerJS rooms**: Ricardo 2026-12-03 on a card: "Remove after the netcode rollout". The `?kf_server=none` path (`peerjs_transport`, `peerjs_hub_transport` and what only they use) is deleted as the last step of the party netcode rollout; Online then always needs the hosted server. (added 2026-12-03, coherence thread; design: [online-combat.md](design/online-combat.md))
+  **Status:** blocked · **Size:** M · **Waiting for:** the party netcode rollout (thread "Reimagine combat to tolerate online lag")
 
 ## Ricardo's hand checks (one list)
 

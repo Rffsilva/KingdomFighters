@@ -37,7 +37,7 @@ func _init(server_state: ServerState, setup: Dictionary, party_ids: Array, playe
 	saves = kept_games
 	ids.assign(party_ids)
 	_setup = {"seed": int(setup.get("seed", 1)), "theme": int(setup.get("theme", SurvivorGame.SURVIVOR_KIND)), "level": int(setup.get("level", 0)),
-		"monster_level": int(setup.get("monster_level", 1)), "mode": int(setup.get("mode", 0)),
+		"monster_level": int(setup.get("monster_level", 1)),
 		"made_for": int(setup.get("made_for", ids.size()))}
 	if not kept.is_empty():
 		save_id = int(kept.id)
@@ -154,7 +154,7 @@ func reward(from: int, kill_xp: int, chest_xp: int, chest_level: int, rounds: in
 	perks["gold"] = PassiveEffects.percent(ranks, &"survivor_lump")
 	var boss: bool = rounds >= SurvivorGame.WON_ROUNDS
 	var got := DungeonReferee.grant_chest(state, {"account": account, "slot": slot}, seat, {"level": SURVIVORS.chest_depth(boss_kills.size()),
-			"gear_level": chest_level, "monster_level": 1, "mode": int(_setup.mode), "seed": int(_setup.seed) + rounds, "boss_kills": boss_kills, "survivors": true, "kingdom": kingdom, "perks": perks}, boss, maxi(chest_xp, 0))
+			"gear_level": chest_level, "monster_level": 1, "seed": int(_setup.seed) + rounds, "boss_kills": boss_kills, "survivors": true, "kingdom": kingdom, "perks": perks}, boss, maxi(chest_xp, 0))
 	var opened: Dictionary = got.opened
 	var sold := []
 	if not opened.is_empty():
