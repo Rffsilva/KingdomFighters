@@ -476,7 +476,7 @@ func report(from: int, kill_xp: int, gold: int, cleared: bool, boss := false, in
 
 
 ## Player `from` asks to break their end chest.
-func chest(from: int, claimed_boss := false, claimed_xp := 0, claimed_boss_id: StringName = &"", claimed_in_time := false) -> void:
+func chest(from: int, claimed_boss := false, claimed_xp := 0, claimed_boss_id: StringName = &"", claimed_in_time := false, claimed_clear_ticks := 0) -> void:
 	var span := _span_of(from)
 	if not valid or span.is_empty():
 		# The player waits for an answer: never leave them hanging.
@@ -488,6 +488,8 @@ func chest(from: int, claimed_boss := false, claimed_xp := 0, claimed_boss_id: S
 	span["boss_id"] = claimed_boss_id
 	span["in_time"] = claimed_in_time
 	if trusting:
+		# The Deep's weekly board takes the time the player's game reports (on the owner's netcode: the host's clock).
+		span["clear_ticks"] = maxi(claimed_clear_ticks, 0)
 		if span.cheating or span.chest_done or not span.get("cleared", false):
 			_send.call(from, "CHEST|{}")
 			return

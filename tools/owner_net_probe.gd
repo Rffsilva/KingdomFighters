@@ -11,7 +11,9 @@ extends SceneTree
 ## Step 7a adds whole-floor cells, OwnerSession only (the Crypt's boss floor, level 4, played room by room by bots):
 ##   godot --headless --path . --script res://tools/owner_net_probe.gd -- --cells=floor:4:bad,floor:8:hostbad --json=/tmp/floor.jsonl
 ##   cell = floor:players:link (link good | bad | hostbad: the host's links bad both ways, the others' good), or
-##   floor0:players:link (the same without announcing ahead, owner_lead_ticks 0).
+##   floor0:players:link (the same without announcing ahead, owner_lead_ticks 0), or
+##   room:players:link (step 7b: the same floor through the game's OwnerRoomTransport over a pretend room, 4 players at most;
+##   the bytes are the room's wire bytes: base64 text plus framing).
 ## and the floor section is written into the report (the room table above it is left as it is):
 ##   godot --headless --path . --script res://tools/owner_net_probe.gd -- --floor-merge=/tmp/floor.jsonl --into=docs/design/netcode-probe.md
 ## Other options: --seconds=60 (the run), --budget=1500 (wall seconds a cell may take before it is cut short).
@@ -61,7 +63,13 @@ func _init() -> void:
 	for c in cells:
 		var parts := c.split(":")
 		var began := Time.get_ticks_msec()
-		var result := _run_floor(parts[0] == "floor", int(parts[1]), parts[2]) if parts[0].begins_with("floor") else _run_cell(parts[0], int(parts[1]), parts[2])
+		var result: Dictionary
+		if parts[0].begins_with("floor"):
+			result = _run_floor(parts[0] == "floor", int(parts[1]), parts[2])
+		elif parts[0] == "room":
+			result = _run_floor(true, int(parts[1]), parts[2], true)
+		else:
+			result = _run_cell(parts[0], int(parts[1]), parts[2])
 		result["cell"] = c
 		result["wall_s"] = (Time.get_ticks_msec() - began) / 1000.0
 		var f := FileAccess.open(json_path, FileAccess.READ_WRITE if FileAccess.file_exists(json_path) else FileAccess.WRITE)
@@ -329,17 +337,39 @@ const FLOOR_LEVEL := 4
 const FLOOR_MONSTER_LEVEL := 12
 
 
-func _run_floor(announce: bool, n: int, link: String) -> Dictionary:
+func _run_floor(announce: bool, n: int, link: String, via_room := false) -> Dictionary:
 	var base: Dictionary = BAD if link == "bad" else GOOD
 	var lead := OwnerSession.DEFAULT_LEAD if announce else 0
 	var party := OwnerFloor.party(n, FLOOR_LEVEL, FLOOR_MONSTER_LEVEL, base.delay, base.jitter, base.loss, lead, -1, OwnerFloor.SEED, 11 + n)
 	if link == "hostbad":
 		party.net.set_machine(0, BAD.delay, BAD.jitter, BAD.loss)
+	# Step 7b: the same floor through the game's transport (OwnerRoomTransport over a pretend room: the base64 text and the
+	# room's framing are counted as the wire bytes). The party cap is 4 seats today.
+	var rooms: Array[OwnerFakeRoom] = []
+	if via_room:
+		var seat_ids: Array[int] = [-1, -1, -1, -1]
+		for k in n:
+			seat_ids[k] = k + 1
+		for k in n:
+			var r := OwnerFakeRoom.new(k + 1)
+			var l: Dictionary = BAD if (link == "bad" or (link == "hostbad" and k == 0)) else GOOD
+			r.delay = l.delay
+			r.jitter = l.jitter
+			r.loss = l.loss
+			r.rng.seed = 31 * k + 5
+			rooms.append(r)
+		for k in n:
+			for j in n:
+				rooms[k].peers[j + 1] = rooms[j]
+			party.sessions[k].link = OwnerRoomTransport.new(rooms[k], seat_ids)
 	var host: DungeonGame = party.sessions[0].game
 	var seats := host.runner.players.size()
 	# (a lambda copies plain numbers: the sums live in one dictionary)
 	var m := {"err_sum": 0, "err_count": 0, "err_max": 0, "hp_sum": 0, "hp_count": 0, "hp_max": 0, "cleared_at": -1}
 	party.on_tick = func(pt: OwnerFloor.Party) -> void:
+		for r in rooms:
+			r.now = pt.tick
+			r.deliver()
 		if m.cleared_at < 0 and host.runner.finished:
 			m.cleared_at = pt.tick
 		if pt.tick < SETTLE_TICKS or pt.tick % 3 != 0:
@@ -371,7 +401,7 @@ func _run_floor(announce: bool, n: int, link: String) -> Dictionary:
 	var played := party.tick
 	var bytes_run: Array[int] = []
 	for s in n:
-		bytes_run.append(party.net.bytes_sent[s])
+		bytes_run.append(rooms[s].bytes_sent if via_room else party.net.bytes_sent[s])
 	OwnerFloor.play(party, QUIET_SECONDS * TICKS_PER_SECOND, false)
 	# Did anything diverge for good?
 	var kills_off := 0
@@ -432,7 +462,7 @@ func _run_floor(announce: bool, n: int, link: String) -> Dictionary:
 		if host.sim.fighters[p].status == FighterState.Status.KO:
 			down += 1
 	var result := {
-		"code": "floor" if announce else "floor0", "players": n, "link": link, "ticks": played,
+		"code": "room" if via_room else ("floor" if announce else "floor0"), "players": n, "link": link, "ticks": played,
 		"truncated": not host.runner.finished and not host.runner.failed,
 		"finished": host.runner.finished, "cleared_at": m.cleared_at, "boss_down": boss_down, "players_down": down,
 		"kills": host.runner.kills, "fighters": host.sim.fighters.size(), "reinforcements": host.runner._reinforcements.size(),
@@ -450,7 +480,7 @@ func _run_floor(announce: bool, n: int, link: String) -> Dictionary:
 		"hits_applied": party.sessions[0].hits_applied, "hits_dead": party.sessions[0].hits_dropped_dead,
 		"events_resent": rtx, "events_sent": sent_events, "world_sent": worlds, "world_bytes": world_bytes,
 		"kills_off": kills_off, "xp_off": xp_off, "rooms_off": rooms_off, "fighters_off": fighters_off, "monsters_off": monsters_off,
-		"dropped": party.net.dropped, "took_over": party.sessions[1].took_over,
+		"dropped": party.net.dropped + rooms.reduce(func(a, r): return a + r.lost, 0), "took_over": party.sessions[1].took_over,
 	}
 	return result
 
@@ -480,9 +510,11 @@ func _write_floor_section(paths: PackedStringArray, into: String) -> void:
 			order.append("floor:%d:%s" % [n, link])
 	order.append("floor0:4:bad")
 	order.append("floor0:8:bad")
+	for link in ["good", "bad", "hostbad"]:
+		order.append("room:4:%s" % link)
 	for key in order:
 		var parts := key.split(":")
-		var label := "%d players, %s%s" % [int(parts[1]), {"good": "good link", "bad": "bad link", "hostbad": "bad host link"}[parts[2]], ", no announce ahead" if parts[0] == "floor0" else ""]
+		var label := "%d players, %s%s" % [int(parts[1]), {"good": "good link", "bad": "bad link", "hostbad": "bad host link"}[parts[2]], ", no announce ahead" if parts[0] == "floor0" else (", through the room transport (step 7b)" if parts[0] == "room" else "")]
 		if not rows.has(key):
 			text += "| %s | not measured |||||||||| \n" % label
 			continue

@@ -1250,7 +1250,10 @@ func _resolve_hits() -> void:
 			if j == i or f.connected_with.has(j):
 				continue
 			var t := fighters[j]
-			if (t.stats.replica or t.lies_dead() or not can_strike(f, t)
+			if t.stats.replica:
+				_poke_replica_tombstone(f, i, t, j)
+				continue
+			if (t.lies_dead() or not can_strike(f, t)
 					or not hitbox_contains(f, t)):
 				continue
 			# A pile of bones is broken by any hit: no defense, no damage.
@@ -1306,13 +1309,17 @@ func _resolve_hits() -> void:
 					p.cooldown = maxi(p.cooldown, p.action.projectile.hit_interval)
 				else:
 					p.ignored.append(j)
+			var poke := owner_net and t.stats.replica and t.is_tombstone()
 			if (j == p.owner or p.cooldown > 0 or t.lies_dead()
-					or t.stats.replica or not can_strike(shooter, t) or p.ignored.has(j) or not projectile_touches(p, t)):
+					or (t.stats.replica and not poke) or not can_strike(shooter, t) or p.ignored.has(j) or not projectile_touches(p, t)):
 				continue
 			if t.is_bones() or t.is_tombstone():
 				if not p.struck.has(j):
 					p.struck.append(j)
-				results.append({"type": "bones", "attacker": p.owner, "target": j})
+				if poke:
+					events.append({"type": "tombstone_poke", "attacker": p.owner, "target": j})
+				else:
+					results.append({"type": "bones", "attacker": p.owner, "target": j})
 				if pierce:
 					volley = true
 					continue
@@ -2530,6 +2537,15 @@ func _break_bones(t: FighterState, index: int, attacker: int) -> void:
 	if t.stats.refill_on_ko:
 		t.bones_falls = 0
 		_stand_up(t, t.max_health() * 1000)
+
+
+## Party netcode (`owner_net`): fighter `i`'s swing reached the tombstone of `t`, another player's fighter on this screen
+## (a replica). Its owner's machine decides whether it breaks, so only the poke is reported (`tombstone_poke`, read
+## by OwnerSession); nothing else happens to a replica.
+func _poke_replica_tombstone(f: FighterState, i: int, t: FighterState, j: int) -> void:
+	if owner_net and t.is_tombstone() and not f.connected_with.has(j) and can_strike(f, t) and hitbox_contains(f, t):
+		f.connected_with.append(j)
+		events.append({"type": "tombstone_poke", "attacker": i, "target": j})
 
 
 ## A teammate's hit on the tombstone of `t` (fighter `index`): the last one

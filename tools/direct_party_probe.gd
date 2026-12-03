@@ -7,6 +7,7 @@ extends Node
 ##   godot --headless --path . res://scenes/server_main.tscn -- port=8099 accounts=0
 ##   godot --headless --path . res://tools/direct_party_probe.tscn -- role=host srv=ws://127.0.0.1:8099
 ##   godot --headless --path . res://tools/direct_party_probe.tscn -- role=join code=ABCD srv=ws://127.0.0.1:8099
+## The netcode is PartyNet's (the owner's by default; `--net=rollback` after `--` picks PartySession).
 ## Options: party=2 (players the host waits for), seconds=60, direct=0 (no direct links),
 ## mute=10 (from that second of play this player's straight packets are lost on the way),
 ## heal=20 (the second they arrive again).
@@ -78,7 +79,7 @@ func _on_connected() -> void:
 	if str(_args.get("direct", "1")) != "0" and WebRtcPeerLink.supported():
 		var mesh := PeerMesh.new(func() -> PeerLink: return LossyLink.new())
 		mesh.packet.connect(func(_from: int, text: String):
-			if text.begins_with("Q|"):
+			if text.begins_with("Q|") or text.begins_with("O|"):
 				_direct += 1)
 		_link.use_mesh(mesh)
 	else:
@@ -94,6 +95,7 @@ func _on_started(setup: Dictionary, ids: Array) -> void:
 	_say("descent started, party %s, I am %d" % [ids, _link.my_id])
 	_descent = OnlineDescent.new(_link, setup, ids)
 	_link.descent_packet.connect(func(_packet: String): _all += 1)
+	_link.owner_packet.connect(func(_from: int, _text: String): _all += 1)
 
 
 func _physics_process(_delta: float) -> void:
@@ -126,7 +128,7 @@ func _physics_process(_delta: float) -> void:
 	if _play_ticks % 300 == 0:
 		_say(_report())
 	if _play_ticks >= int(_args.get("seconds", "60")) * 60:
-		var ok := not _descent.desynced() and _descent.session.frame > _play_ticks / 2
+		var ok := not _descent.desynced() and _descent.frame() > _play_ticks / 2 and _descent.ready
 		_finish(("ok: " if ok else "FAILED: ") + _report())
 
 
@@ -140,12 +142,20 @@ func _scripted() -> int:
 
 
 func _report() -> String:
-	var s := _descent.session
 	var healthy := 0
 	if _link.mesh:
 		for id in _link.mesh.peers():
 			if _link.mesh.healthy(id):
 				healthy += 1
+	if _descent.owner != null:
+		var o := _descent.owner
+		var monsters_down := 0
+		for i in range(o.seats, o.game.sim.fighters.size()):
+			monsters_down += 1 if o.game.sim.fighters[i].status == FighterState.Status.KO else 0
+		return "owner netcode tick %d host seat %d epoch %d datagrams in %d sent %d (%d bytes) events resent %d world applied %d kills %d monsters down %d packets %d straight %d links healthy %d" % [
+			_play_ticks, o.host, o.epoch, _descent.owner_transport.received, o.datagrams_sent, o.bytes_sent, o.events_resent,
+			o.world_applied, o.game.runner.kills, monsters_down, _all, _direct, healthy]
+	var s := _descent.session
 	return "tick %d frame %d desync %d rollbacks %d resimulated %d evened %d packets %d straight %d links healthy %d" % [
 		_play_ticks, s.frame, s.desync_frame, s.rollbacks, s.frames_resimulated, s.evened, _all, _direct, healthy]
 

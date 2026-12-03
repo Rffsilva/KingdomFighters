@@ -115,6 +115,9 @@ signal descent_started(setup: Dictionary, ids: Array)
 signal descent_refused(reason: String)
 ## Another player's packet of the descent this player is in.
 signal descent_packet(packet: String)
+## Another player's datagram of the party netcode where the owner decides (OwnerSession): `from` is the sender's player id,
+## `text` what `send_owner_packet` was given (OwnerRoomTransport reads it).
+signal owner_packet(from: int, text: String)
 ## Host (the game server): a packet of a descent passed through, from player
 ## `from`; the server's referee follows the party's game from these.
 signal descent_relayed(from: int, packet: String)
@@ -367,7 +370,9 @@ func _link_party() -> void:
 func _on_direct(from: int, text: String) -> void:
 	if _over:
 		return
-	if text.begins_with("Q|") and _party.has(from):
+	if text.begins_with("O|") and _party.has(from):
+		owner_packet.emit(from, text.substr(2))
+	elif text.begins_with("Q|") and _party.has(from):
 		descent_packet.emit(text.substr(2))
 	elif text.begins_with("K|") and duelists.size() == 2 and duelists.has(my_id) and duelists.has(from):
 		duel_packet.emit(text.substr(2))
@@ -713,6 +718,47 @@ func send_descent_packet(packet: String) -> void:
 		transport.send("", "inp", "q|%s%s|%s" % [",".join(deaf), "/" + ",".join(asked) if not asked.is_empty() else "", packet])
 
 
+## A datagram of OwnerSession for player `to` of this player's own descent. `reliable`: the ordered, resent channel
+## of the room (the game as text for a newcomer, a leaver's goodbye); otherwise it goes straight to `to` when their
+## direct link is healthy (`direct`), else through the room's unordered channel. The direct links have one kind only,
+## unordered and never resent: OwnerSession resends its own events.
+func send_owner_packet(to: int, text: String, reliable := false, direct := true) -> void:
+	if _over or to == my_id or not delving.has(my_id):
+		return
+	if is_host:
+		_pass_owner(my_id, to, text, reliable)
+		return
+	if direct and not reliable and mesh != null and mesh.healthy(to) and mesh.send(to, "O|" + text):
+		return
+	transport.send("", "ctl" if reliable else "inp", "o|%d|%s" % [to, text])
+
+
+## Host: an owner datagram of player `from` for player `to` (this one, or one of the room's).
+func _pass_owner(from: int, to: int, text: String, reliable: bool) -> void:
+	if to == my_id and not dedicated:
+		owner_packet.emit(from, text)
+		return
+	var peer := _peer_of(to)
+	if peer != "":
+		transport.send(peer, "ctl" if reliable else "inp", "o|%d|%s" % [from, text])
+
+
+## Host: a guest's owner datagram, passed on only inside one run. The newcomer's first packet means they are in.
+func _relay_owner(from: int, text: String, reliable: bool) -> void:
+	var o := text.split("|", true, 2)
+	if o.size() < 3 or not _run_of.has(from) or not delving.has(from):
+		return
+	var to := int(o[1])
+	var run: int = _run_of[from]
+	if not delving.has(to) or int(_run_of.get(to, -1)) != run:
+		return
+	var joining: Dictionary = _runs[run].joining
+	if not joining.is_empty() and joining.id == from:
+		_runs[run].joining = {}
+		_announce_run(run)
+	_pass_owner(from, to, o[2], reliable)
+
+
 ## This player leaves the dungeon (done, or giving up): the party plays on.
 func leave_descent() -> void:
 	if _over or not delving.has(my_id):
@@ -895,7 +941,9 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 		return
 	var r: Remote = remotes[id]
 	r.silent = 0
-	if channel == "ctl" and text.begins_with("U|"):
+	if text.begins_with("o|"):
+		_relay_owner(id, text, channel == "ctl")
+	elif channel == "ctl" and text.begins_with("U|"):
 		_change(id, text.substr(2))
 		_to_all("U|%d|%s" % [id, text.substr(2)], id)
 	elif channel == "ctl" and text.begins_with("Y|"):
@@ -973,6 +1021,11 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 
 func _guest_gets(channel: String, text: String) -> void:
 	_host_silent = 0
+	if text.begins_with("o|"):
+		var o := text.split("|", true, 2)
+		if o.size() == 3:
+			owner_packet.emit(int(o[1]), o[2])
+		return
 	if channel == "inp":
 		if text.begins_with("K|"):
 			duel_packet.emit(text.substr(2))

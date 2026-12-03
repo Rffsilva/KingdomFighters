@@ -3,8 +3,12 @@ extends RefCounted
 ## One co-op descent as this player's game sees it: the dungeon the host
 ## started (DungeonRun from the setup it sent), the party's fighters built
 ## from the characters everybody sent (so every game is the same), the
-## DungeonGame and the PartySession that keeps them in step over the room's
-## link. The dungeon scene plays it; `DungeonRun.online` hands it over, with
+## DungeonGame and the session that keeps them in step over the room's link:
+## OwnerSession (the default: every machine plays its own fighter and the host
+## the monsters, nothing rewinds) or PartySession (rollback, `?kf_net=rollback`,
+## see PartyNet). Both sit behind the same small surface (`step`, `ready`,
+## `desynced`, `late_events`, `checkpoint_text`, `leave`) so the scene has no
+## branch of its own. The dungeon scene plays it; `DungeonRun.online` hands it over, with
 ## what the Online courtyard needs to be put back when the party is done.
 ##
 ## The game has four seats (DungeonRun.MAX_PARTY). The party that went down
@@ -41,7 +45,11 @@ var side := 0
 ## The room's number for this run.
 var run_id := 0
 var game: DungeonGame
+## The rollback session (null when the owner decides, see `owner`).
 var session: PartySession
+## The session where the owner decides (null on rollback netcode).
+var owner: OwnerSession
+var owner_transport: OwnerRoomTransport
 ## What the Online courtyard is rebuilt from when the dungeon is left:
 ## {code, account, kingdom, slot}.
 var resume := {}
@@ -92,6 +100,15 @@ func _init(world_link: WorldLink, setup: Dictionary, party_ids: Array, resume_in
 	run.seats = DungeonRun.MAX_PARTY
 	run.made_for = int(setup.get("made_for", 0))
 	run.online = self
+	link.release_listeners()
+	if PartyNet.use_owner():
+		_start_owner(joining)
+	else:
+		_start_rollback(joining, presets)
+	link.descent_left.connect(_on_left)
+
+
+func _start_rollback(joining: bool, presets: Array[FighterStats]) -> void:
 	var present: Array = []
 	for k in seat_ids.size():
 		present.append(seat_ids[k] >= 0 and not joining)
@@ -104,12 +121,41 @@ func _init(world_link: WorldLink, setup: Dictionary, party_ids: Array, resume_in
 		game = DungeonGame.new(run, presets, true)
 	session = PartySession.new(game, side, seat_ids.size(), INPUT_DELAY, MAX_PREDICT, SAVE_EVERY, present)
 	session.heavy_step_ms = HEAVY_STEP_MS
-	link.release_listeners()
 	link.descent_packet.connect(func(packet: String): session.receive(packet))
-	link.descent_left.connect(_on_left)
 	link.descent_joined.connect(_on_joined)
 	link.descent_join_cancelled.connect(_on_join_cancelled)
 	link.descent_state.connect(_on_state)
+
+
+## OwnerSession: this machine's game has its own fighter and a replica of every other; the machine of the lowest seat
+## is the host. A newcomer builds a game with nobody in it and waits for the host's (HELLO, then the game as text).
+func _start_owner(joining: bool) -> void:
+	var presets: Array[FighterStats] = []
+	var members: Array = []
+	for k in seat_ids.size():
+		if seat_ids[k] >= 0:
+			members.append(k)
+			if not joining:
+				presets.append(_stats[k])
+	game = OwnerSession.make_game(run, presets, side, true, OwnerSession.DEFAULT_LEAD)
+	owner_transport = OwnerRoomTransport.new(link, seat_ids)
+	var host_seat: int = members[0] if not members.is_empty() else 0
+	if joining:
+		host_seat = members[0] if members[0] != side else (members[1] if members.size() > 1 else side)
+		owner_transport.via_room = true
+		ready = false
+	owner = OwnerSession.new(game, side, seat_ids.size(), owner_transport, members, joining, host_seat)
+	owner.roster = Callable(self, "_roster")
+	link.descent_joined.connect(_on_joined)
+	link.descent_join_cancelled.connect(_on_join_cancelled)
+	link.descent_state.connect(_on_state)
+
+
+## The character in seat `slot` (OwnerSession's `roster`): the player's own, or the plain fighter of an empty seat.
+func _roster(slot: int) -> FighterStats:
+	if _stats.has(slot):
+		return _stats[slot]
+	return DungeonGame.player_stats(BASE.duplicate())
 
 
 ## The character of player `id`. This player's own is built from the code the
@@ -125,6 +171,8 @@ func sheet_of(id: int) -> CharacterSheet:
 ## One tick: `local` is this player's packed input. Returns true when the
 ## game advanced.
 func step(local: int) -> bool:
+	if owner != null:
+		return _step_owner(local)
 	if not ready:
 		return false
 	var advanced := session.update(local)
@@ -137,20 +185,56 @@ func step(local: int) -> bool:
 	return advanced
 
 
+func _step_owner(local: int) -> bool:
+	if called_off:
+		return false
+	owner.update(NetInput.unpack(local))
+	if not ready and not owner.joining:
+		ready = true
+		owner_transport.via_room = false
+	return ready
+
+
+## What a rollback's replay made that the first play of its frame didn't (nothing on the owner's netcode: nothing replays).
+func late_events() -> Array[Dictionary]:
+	if session != null:
+		return session.late_events
+	return [] as Array[Dictionary]
+
+
+func clear_late_events() -> void:
+	if session != null:
+		session.late_events.clear()
+
+
+## The game's tick (frame) on this machine.
+func frame() -> int:
+	return session.frame if session != null else game.sim.tick
+
+
+## This player walks out of the dungeon: the others are told (the room's goodbye does the same for the rollback netcode).
+func leave() -> void:
+	if owner != null:
+		owner.leave()
+
+
 func _on_left(id: int, last: int) -> void:
 	var s := seat_ids.find(id)
 	if s < 0 or id == link.my_id:
 		return
 	left.append(id)
 	seat_ids[s] = -1
-	if ready:
+	if owner != null:
+		if not owner.joining:
+			owner.peer_left(s)
+	elif ready:
 		session.finish(s, last)
 	else:
 		_early_lefts.append(Vector2i(s, last))
 
 
 ## Another player (or this one) joins the run: every game seats them at the
-## same frame.
+## same frame (the owner's netcode: the host seats them when their HELLO comes).
 func _on_joined(run_number: int, seat: int, id: int, frame: int, provider: int) -> void:
 	if run_number != run_id or id == link.my_id or seat_ids[seat] >= 0:
 		return
@@ -159,6 +243,8 @@ func _on_joined(run_number: int, seat: int, id: int, frame: int, provider: int) 
 	var sheet := sheet_of(id)
 	seat_names[seat] = sheet.name
 	_stats[seat] = DungeonGame.player_stats(sheet.to_preset(CATALOG.presets, BASE))
+	if owner != null:
+		return
 	game.sit_at(frame, seat, _stats[seat])
 	session.join(seat, frame, provider == link.my_id)
 
@@ -171,6 +257,10 @@ func _on_join_cancelled(run_number: int, seat: int, id: int) -> void:
 		return
 	if seat_ids[seat] == id:
 		seat_ids[seat] = -1
+	if owner != null:
+		if not owner.joining:
+			owner.peer_left(seat)
+		return
 	session.cancel_join(seat)
 
 
@@ -188,6 +278,14 @@ func _on_state(index: int, count: int, text: String) -> void:
 	var parts: Array[String] = []
 	for k in count:
 		parts.append(_pieces[k])
+	if owner != null:
+		# The kept game of a dungeon being continued, handed over by the room's host: this machine is where it goes on.
+		if not owner.start_from("".join(parts)):
+			called_off = true
+		else:
+			ready = true
+			owner_transport.via_room = false
+		return
 	var seat_stats := {}
 	for k in seat_ids.size():
 		if k != side and seat_ids[k] >= 0:
@@ -212,6 +310,16 @@ func _on_state(index: int, count: int, text: String) -> void:
 func checkpoint_text() -> String:
 	if not ready or called_off:
 		return ""
+	if owner != null:
+		# The host's picture is the truth: it sends the game to keep.
+		if game.runner.failed:
+			return "-"
+		if not owner.is_host():
+			return ""
+		var kills: Array[String] = []
+		for k in seat_ids.size():
+			kills.append(str(int(game.runner.kill_xp[k])))
+		return "%d|%s|%s" % [game.sim.tick, ",".join(PackedStringArray(kills)), game.checkpoint(game.save())]
 	# Lost: nothing to enter. Won: the game is kept like any other (the live
 	# dungeon waits for the chests of the members who haven't opened theirs).
 	if game.runner.failed:
@@ -241,4 +349,4 @@ func present() -> Array[int]:
 
 ## The game can't go on: the players' states differ.
 func desynced() -> bool:
-	return session.desync_frame >= 0
+	return session != null and session.desync_frame >= 0

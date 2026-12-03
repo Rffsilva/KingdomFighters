@@ -38,6 +38,10 @@ const KIND_HIT := 1
 const KIND_START := 2
 const KIND_WORLD := 3
 const KIND_HELLO := 4
+## A hit on the tombstone of the player that owns the target fighter (to that player; `dmg` carries the attacker).
+const KIND_REVIVE := 5
+## What a Skill with its tree baked in travels as (see `_key_of`).
+const BAKED_MARK := "@baked|"
 const SNAP := 1
 const EVENTS := 2
 const JOIN := 4
@@ -227,6 +231,7 @@ func update(input: SimInput) -> void:
 		_note_hit_starts()
 	_pin_remote()
 	_note_starts()
+	_report_pokes()
 	if is_host():
 		_note_world()
 		_note_hit_starts()
@@ -278,6 +283,16 @@ func _note_starts() -> void:
 			if p != seat and present[p]:
 				_queue({"kind": KIND_START, "idx": i, "hash": h, "facing": f.facing, "ax": f.aim_dir.x,
 					"ay": f.aim_dir.y, "tick": sim.tick - 1}, p)
+
+
+## A hit on another player's tombstone goes to that player.
+func _report_pokes() -> void:
+	for e in game.sim.events:
+		if e.type != &"tombstone_poke":
+			continue
+		var p := game.runner.players.find(e.target)
+		if p >= 0 and p != seat and present[p]:
+			_queue({"kind": KIND_REVIVE, "idx": e.target, "dmg": e.attacker, "bar": 0, "poise": 0}, p)
 
 
 func _report_hits() -> void:
@@ -347,10 +362,27 @@ func _queue(e: Dictionary, to: int) -> void:
 
 
 func _hash_of(a: ActionData) -> int:
-	var h := a.resource_path.hash()
+	var key := _key_of(a)
+	var h := key.hash()
 	_actions[h] = a
-	_paths[h] = a.resource_path
+	_paths[h] = key
 	return h
+
+
+## How an action travels: its file, or for a Skill with its tree baked in (a copy made at run time, no file of its own)
+## the file it was made from and the effects baked in, as StateCodec does for a saved game.
+func _key_of(a: ActionData) -> String:
+	if a.resource_path == "" and a.baked_from != "":
+		return "%s%s|%s" % [BAKED_MARK, a.baked_from, var_to_str(a.baked_fx)]
+	return a.resource_path
+
+
+func _action_of(key: String) -> ActionData:
+	if key.begins_with(BAKED_MARK):
+		var f := key.substr(BAKED_MARK.length()).split("|", true, 1)
+		var base := load(f[0]) as ActionData
+		return SkillUpgrades.from_fx(base, str_to_var(f[1])) if base != null and f.size() == 2 else null
+	return load(key) as ActionData
 
 
 func _hello() -> void:
@@ -359,16 +391,20 @@ func _hello() -> void:
 	_hello_sent_at = _now
 	if _hello_at == 0:
 		_hello_at = _now
-	var b := StreamPeerBuffer.new()
-	_put_header(b, host, EVENTS)
-	b.put_u8(1)
-	b.put_u32(1)
-	b.put_u8(KIND_HELLO)
-	b.put_u16(0)
-	bytes_sent += b.data_array.size()
-	datagrams_sent += 1
-	events_sent += 1
-	link.send(host, b.data_array, false)
+	# Whoever is the host now answers; a newcomer cannot know who that is, so everybody in the party hears it.
+	for p in seats:
+		if p == seat or not present[p]:
+			continue
+		var b := StreamPeerBuffer.new()
+		_put_header(b, p, EVENTS)
+		b.put_u8(1)
+		b.put_u32(1)
+		b.put_u8(KIND_HELLO)
+		b.put_u16(0)
+		bytes_sent += b.data_array.size()
+		datagrams_sent += 1
+		events_sent += 1
+		link.send(p, b.data_array, false)
 
 
 ## One datagram a tick at most to each machine: the snapshot when it is due, plus the events that are new or waited
@@ -451,7 +487,7 @@ func _put_snapshot(b: StreamPeerBuffer) -> void:
 		_put_fighter(b, f)
 		b.put_32(f.poise_milli)
 		var boss := BossRules.is_boss(f)
-		b.put_u8((1 if f.dormant else 0) | (2 if boss else 0))
+		b.put_u8((1 if f.dormant else 0) | (2 if boss else 0) | (4 if f.raised else 0))
 		if boss:
 			b.put_32(f.barrier_milli)
 			b.put_u8(f.boss_phase)
@@ -468,7 +504,7 @@ func _put_event(b: StreamPeerBuffer, e: Dictionary, to: int) -> void:
 	b.put_u32(e.seq)
 	b.put_u8(e.kind)
 	b.put_u16(e.idx)
-	if e.kind == KIND_HIT:
+	if e.kind == KIND_HIT or e.kind == KIND_REVIVE:
 		b.put_32(e.dmg)
 		b.put_32(e.poise)
 		b.put_32(e.bar)
@@ -604,7 +640,7 @@ func _read_snapshot(b: StreamPeerBuffer, from: int, their_tick: int) -> void:
 		var m := _read_fighter(b, their_tick)
 		m[6] = b.get_32()
 		var flags := b.get_u8()
-		m[8] = flags & 1
+		m[8] = flags & 5
 		if flags & 2:
 			m[9] = {"barrier": b.get_32(), "phase": b.get_u8(), "on": b.get_u8(), "rx": b.get_32(), "ry": b.get_32(),
 				"rt": b.get_u16(), "fx": b.get_32(), "fy": b.get_32(), "ft": b.get_u16()}
@@ -641,7 +677,7 @@ func _read_event(b: StreamPeerBuffer, from: int) -> void:
 	var kind := b.get_u8()
 	var idx := b.get_u16()
 	var e := {"seq": seq, "kind": kind, "idx": idx}
-	if kind == KIND_HIT:
+	if kind == KIND_HIT or kind == KIND_REVIVE:
 		e["dmg"] = b.get_32()
 		e["poise"] = b.get_32()
 		e["bar"] = b.get_32()
@@ -662,7 +698,9 @@ func _read_event(b: StreamPeerBuffer, from: int) -> void:
 			var path := b.get_utf8_string()
 			_paths[e.hash] = path
 			if not _actions.has(e.hash):
-				_actions[e.hash] = load(path)
+				var loaded := _action_of(path)
+				if loaded != null:
+					_actions[e.hash] = loaded
 	if seq <= _contig[from] or _beyond[from].has(seq):
 		return
 	_beyond[from][seq] = true
@@ -687,6 +725,11 @@ func _apply_event(e: Dictionary, from: int) -> void:
 			unknown_fighters += 1
 		return
 	var f := sim.fighters[e.idx]
+	if e.kind == KIND_REVIVE:
+		# Somebody struck the tombstone of this machine's fighter: the fifth hit gets the fighter up.
+		if e.idx == own and f.is_tombstone():
+			sim._hit_tombstone(f, e.idx, e.dmg)
+		return
 	if e.kind == KIND_HIT:
 		if not is_host():
 			return
@@ -795,6 +838,22 @@ func _welcome(from: int) -> void:
 	_world_sig = -1
 
 
+## A game that did not come from the host but from the room (a kept dungeon the room hands its first player): this
+## machine plays it as the host.
+func start_from(text: String) -> bool:
+	if not joining:
+		return false
+	var cb := roster if roster.is_valid() else Callable(self, "_roster_default")
+	if not game.owner_join(text, seat, cb):
+		return false
+	joining = false
+	host = seat
+	game.sim.scripted_monsters = false
+	for i in game.sim.fighters.size():
+		_serial_seen[i] = game.sim.fighters[i].action_serial
+	return true
+
+
 func _read_join(b: StreamPeerBuffer, from: int, their_epoch: int, their_host: int) -> void:
 	var size := b.get_u32()
 	var text: String = b.get_data(size)[1].get_string_from_utf8()
@@ -831,6 +890,12 @@ func _forget_fighter(p: int) -> void:
 	_buf.erase(game.runner.players[p])
 	present[p] = false
 	_reset_pair(p)
+
+
+## The room says machine `p` left (WorldLink's goodbye reaches everybody): its seat is freed now, not after the silence.
+func peer_left(p: int) -> void:
+	if p != seat and p >= 0 and p < seats:
+		_drop_peer(p)
 
 
 func _check_silence() -> void:
@@ -987,7 +1052,11 @@ func _sample_at(list: Array, t: int) -> Array:
 
 func _adopt(f: FighterState, idx: int, s: Array) -> void:
 	if idx >= seats:
-		f.dormant = s[8] == 1
+		f.dormant = s[8] & 1 == 1
+		if s[8] & 4 != 0 and f.status == FighterState.Status.KO and s[4] != FighterState.Status.KO and s[5] > 0:
+			# A boss raised this one from the dead (Raise the Fallen): it gets up here too.
+			f.raised = true
+			game.sim._stand_up(f, s[5])
 		# A bar never climbs: the lower of what this screen saw and what the host says.
 		if s[5] < f.health_milli:
 			f.health_milli = s[5]
@@ -999,6 +1068,9 @@ func _adopt(f: FighterState, idx: int, s: Array) -> void:
 		game.sim._check_ko(f, idx)
 		return
 	if f.status == FighterState.Status.KO:
+		if idx < seats and s[4] != FighterState.Status.KO and f.health_milli > 0:
+			# The player got up (a teammate broke their tombstone): so does their picture here.
+			game.sim._stand_up(f, f.health_milli)
 		return
 	var st: int = s[4]
 	if st == FighterState.Status.HITSTUN or st == FighterState.Status.BLOCKSTUN:

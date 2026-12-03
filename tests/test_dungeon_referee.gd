@@ -191,6 +191,9 @@ func _initialize() -> void:
 	# A player who clears the dungeon and goes without opening their chest still gets it.
 	var bob_before := _ask({"op": "vault_get", "token": bob.token})
 	var bob_sheet := CharacterSheet.from_dict(bob_before.roster.slots[0])
+	# The Deep's weekly board takes the clear time the game reports (the host's clock on the owner's netcode).
+	trust.chest(IDS[1], false, 0, &"", true, 777)
+	_check(int(trust._span_of(IDS[1]).get("clear_ticks", 0)) == 777, "the chest request carries the clear time the game reports")
 	trust.report(IDS[1], 0, 0, true, true)
 	trust.left(IDS[1], 500)
 	var bob_after := _ask({"op": "vault_get", "token": bob.token})

@@ -162,7 +162,8 @@ static func bot(g: DungeonGame, s: int, players: int, nav: Navigator) -> SimInpu
 	var best_gap := 0
 	for i in range(seated, sim.fighters.size()):
 		var m := sim.fighters[i]
-		if m.status == FighterState.Status.KO or m.dormant:
+		# A pile of bones (the Graveyard's dead) is a target too: any hit breaks it for good.
+		if (m.status == FighterState.Status.KO and not m.is_bones()) or m.dormant:
 			continue
 		var gap := sim.gap_px(me, m)
 		if best == -1 or gap < best_gap:

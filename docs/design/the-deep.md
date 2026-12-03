@@ -34,7 +34,7 @@ XP past level 30 becomes Renown for the Kingdom ([kingdom.md](kingdom.md)).
 - **The generator** applies the Deep in `DungeonGenerator._deepen` with its own random streams, so a depth 0 map is unchanged.
 - **Scaling past 30.** `StatRules.levels_past_first` stopped at level 30, so `FighterStats.deep_levels` carries the levels past it for Deep monsters only: Health, Mana, Stamina, carry capacity and damage. A Race Fighter's gear and stat points still stop at 30.
 - **The clock** is sim state (`DungeonRunner.ticks`, `clear_ticks`, `clock_limit`), saved, loaded and checksummed, so rollback and checkpoints agree.
-- **Online.** The party plays the lowest open Depth among its members (`DeepRules.party_depth`; a character's text carries its open Depth). The server pays through `DungeonRewards.deep_clear`, capped by the vault's open Depth so a client cannot claim one it has not opened. A chest forgotten or closed at the Gatekeeper counts as late.
+- **Online.** The party plays the lowest open Depth among its members (`DeepRules.party_depth`; a character's text carries its open Depth). The server pays through `DungeonRewards.deep_clear`, capped by the vault's open Depth so a client cannot claim one it has not opened. A chest forgotten or closed at the Gatekeeper counts as late. On the owner's netcode (the default since 2026-12-03, `?kf_net=rollback` for the rollback one) the clock, the Depth and the curses are the host's: a guest's sand clock runs on its screen and is set right by every report of the host, and the clear time a player's chest request carries (`CHEST|...|clear ticks`) is the host's, which is what the weekly board posts.
 - **Tunables** all live in `data/dungeons/deep_config.tres` (`DeepConfig`).
 
 ## Steps 2 and 3 (built 2026-11-13, numbers Proposed)
@@ -52,7 +52,7 @@ The climb goes to Depth 20 (`last_depth`, Proposed) with the same rules: monster
 
 ## Step 5: this week's Depth
 
-An optional run (Advanced, "This week's Depth") at the fixed Depth `weekly_depth` (5, Proposed; it needs that Depth open to every member of the party): the seed is one a week from the UTC calendar week (`DeepConfig.week_of`, `weekly_seed`; a week runs Monday to Sunday), by the host's clock, so the server's in an Online Kingdom. A clear in time keeps its time on the character (`CharacterSheet.weekly_week`, `weekly_ticks`, the best of the week; a new week forgets it), and in an Online Kingdom on the **Kingdom board**: the server keeps the best `board_size` (10) times of the week per Kingdom (`KingdomBook.boards`, `post_time`, `times_of`, saved with the Kingdoms; one entry a player). The referee takes the time from its own copy of the run (a trusting referee takes none), and the Gatekeeper's card asks for the board when it opens (`BOARD`) and lists the best three under the Deep's text. The setup tells the host with a `2` in the daily field of `S|`; a run is the week's by its Depth and seed.
+An optional run (Advanced, "This week's Depth") at the fixed Depth `weekly_depth` (5, Proposed; it needs that Depth open to every member of the party): the seed is one a week from the UTC calendar week (`DeepConfig.week_of`, `weekly_seed`; a week runs Monday to Sunday), by the host's clock, so the server's in an Online Kingdom. A clear in time keeps its time on the character (`CharacterSheet.weekly_week`, `weekly_ticks`, the best of the week; a new week forgets it), and in an Online Kingdom on the **Kingdom board**: the server keeps the best `board_size` (10) times of the week per Kingdom (`KingdomBook.boards`, `post_time`, `times_of`, saved with the Kingdoms; one entry a player). A copying referee takes the time from its own copy of the run; a trusting one (the default) takes the clear time in the player's chest request (before 2026-12-03 it took none, so no time reached the board), and the Gatekeeper's card asks for the board when it opens (`BOARD`) and lists the best three under the Deep's text. The setup tells the host with a `2` in the daily field of `S|`; a run is the week's by its Depth and seed.
 
 ## Not built
 
@@ -60,4 +60,4 @@ An optional run (Advanced, "This week's Depth") at the fixed Depth `weekly_depth
 - **The 12 minute clock is not measured** (no bot plays a dungeon floor): the clock, Fast sand's 8 minutes and the Renown a Depth pays wait for a dungeon clear-time sim or a run.
 - A theme and curse preview Online (the seed is the host's); the Kingdom board is for the weekly Depth only (no board for the Depths).
 
-Tests: `tests/test_deep.gd`, `tests/test_online_descent.gd` (`test_the_deep_online`).
+Tests: `tests/test_deep.gd`, `tests/test_online_descent.gd` (`test_the_deep_online`, both netcodes), `tests/test_owner_online.gd` (the clock and Depth on guests, every boss floor).

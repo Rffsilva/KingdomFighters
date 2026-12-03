@@ -147,9 +147,9 @@ class Loop:
 		connected.emit()
 
 	func send(peer: String, channel: String, text: String) -> void:
-		if upstream != null and channel == "inp" and (text.begins_with("q|") or text.begins_with("Q|")):
+		if upstream != null and channel == "inp" and (text.begins_with("q|") or text.begins_with("Q|") or text.begins_with("o|")):
 			net.to_server += 1
-		if upstream == null and channel == "inp" and (text.begins_with("Q|") or text.begins_with("n|")):
+		if upstream == null and channel == "inp" and (text.begins_with("Q|") or text.begins_with("n|") or text.begins_with("o|")):
 			net.relayed += 1
 		var target: Loop = guests.get(peer) if upstream == null else upstream
 		if target and target.open:
@@ -203,12 +203,15 @@ class Player:
 
 func _init() -> void:
 	PartySession.own_places = false
+	# The party tests below are about PartySession's packets; the owner's has its own (test_owner_datagrams_...).
+	PartyNet.forced = PartyNet.ROLLBACK
 	var tests: Array[Callable] = [
 		test_two_meshes_open_a_link_through_the_room,
 		test_a_pair_that_cannot_connect_tries_again_later,
 		test_a_quiet_link_is_not_trusted_alone,
 		test_the_party_plays_straight_and_the_room_carries_the_rest,
 		test_a_room_that_passes_no_texts_plays_as_before,
+		test_owner_datagrams_go_straight_and_the_room_carries_the_rest,
 		test_a_link_that_loses_packets_one_way_is_carried_by_the_room,
 		test_a_leaver_ends_at_a_frame_everybody_holds,
 		test_a_duel_goes_straight_and_the_stands_still_watch,
@@ -399,7 +402,7 @@ func _play(r: Dictionary, party: Array, ticks: int) -> void:
 				continue
 			p.link.poll()
 			p.link.idle_tick()
-			p.descent.step(_input_of(p.descent.side, p.descent.session.frame))
+			p.descent.step(_input_of(p.descent.side, p.descent.frame()))
 
 
 func _first_monster_room(g: DungeonGame) -> int:
@@ -478,6 +481,38 @@ func test_a_room_that_passes_no_texts_plays_as_before() -> void:
 	_check(not party[0].link.mesh.ever_open, "no link opened")
 	_check(r.net.relayed > PLAY_TICKS, "every packet went through the server (%d)" % r.net.relayed)
 	_check_against_reference(party)
+
+
+func test_owner_datagrams_go_straight_and_the_room_carries_the_rest() -> void:
+	# The owner's netcode over the same links: G0 and G2 cannot reach each other, so their datagrams ride the server's
+	# room; the other pairs' go straight. Nobody waits, everybody sees the others.
+	PartyNet.forced = PartyNet.OWNER
+	var r := _server_room(3, true, {"G0+G2": true})
+	var net: Net = r.net
+	net.latency = 3
+	net.loss = 5
+	net.direct_latency = 1
+	net.direct_loss = 8
+	var party := _go_down(r)
+	_check(party.size() == 3 and party[0].descent.owner != null, "all three are down on the owner's netcode")
+	_stand_in_a_fight(party)
+	_play(r, party, 60)
+	_check(party[0].link.mesh.healthy(2) and party[1].link.mesh.healthy(1) and not party[0].link.mesh.healthy(3), "the pairs that can connect do")
+	net.relayed = 0
+	net.to_server = 0
+	var before: int = party[0].descent.frame()
+	_play(r, party, 120)
+	_check(party[0].descent.frame() == before + 120, "nobody waits")
+	# All six directions send a snapshot every third tick (40 in 120 ticks): the blocked pair's two go through the server,
+	# the rest straight.
+	_check(net.relayed > 40 and net.relayed < 160, "the server carries only the blocked pair's datagrams (%d in 120 ticks)" % net.relayed)
+	_play(r, party, PLAY_TICKS + 200)
+	for p in party:
+		for k in 3:
+			var seen: Vector2i = p.descent.game.sim.fighters[k].pos / U
+			var truth: Vector2i = party[k].descent.game.sim.fighters[k].pos / U
+			_check((seen - truth).length() < 60, "%s sees player %d close to where their machine has them (%d px)" % [p.name, k, (seen - truth).length()])
+	PartyNet.forced = PartyNet.ROLLBACK
 
 
 func test_a_link_that_loses_packets_one_way_is_carried_by_the_room() -> void:

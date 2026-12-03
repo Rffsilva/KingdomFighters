@@ -342,7 +342,8 @@ func _online_tick(state: Dictionary) -> bool:
 		return true
 	online.link.idle_tick()
 	if not online.ready:
-		# A newcomer waits for the party's game to reach them.
+		# A newcomer waits for the party's game to reach them (on the owner's netcode its session asks for it here).
+		online.step(0)
 		if online.called_off:
 			OnlineMode.notice = "That party's game could not be joined. Try again from the Gatekeeper."
 			_go_up_online()
@@ -364,10 +365,11 @@ func _online_tick(state: Dictionary) -> bool:
 		if server_pays and (sim.tick % CHECKPOINT_TICKS == 0 or _won_ticks == WON_CHECKPOINT_TICKS):
 			_keep_for_continuing(online)
 	# What a rollback's replay made that the first play of its frame didn't.
-	if not online.session.late_events.is_empty():
-		view.play_late(online.session.late_events)
-		_read_events(online.session.late_events)
-		online.session.late_events.clear()
+	var late := online.late_events()
+	if not late.is_empty():
+		view.play_late(late)
+		_read_events(late)
+		online.clear_late_events()
 	return true
 
 
@@ -512,8 +514,8 @@ func _pay_gate() -> bool:
 			# The server trusts this game: it is told the boss room and the chest's XP.
 			_chest_asked = true
 			_chest_wait = 0
-			run.online.link.ask_server("CHEST|%d|%d|%s|%d" % [1 if runner.boss_room_cleared() else 0, runner.chest_xp[me], runner.boss_unit_id(),
-				1 if runner.cleared_in_time() else 0])
+			run.online.link.ask_server("CHEST|%d|%d|%s|%d|%d" % [1 if runner.boss_room_cleared() else 0, runner.chest_xp[me], runner.boss_unit_id(),
+				1 if runner.cleared_in_time() else 0, runner.clear_ticks])
 		return false
 	if not runner.open_chest(me, true):
 		return true
@@ -684,6 +686,7 @@ func _go_up_online() -> void:
 	# still kept, that never comes through here). A won one waits for its chests.
 	if server_pays and runner != null and not runner.finished and online.ready and online.present().size() <= 1:
 		online.link.ask_server("CKPT|-")
+	online.leave()
 	online.link.leave_descent()
 	online.link.release_listeners()
 	var back: Dictionary = online.resume.duplicate()

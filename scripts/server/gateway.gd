@@ -380,7 +380,7 @@ func _room_asked(room: Room, id: int, text: String) -> void:
 			if room.referee_of.has(id):
 				# "CHEST|boss|xp|boss id": the player's game says whether the boss room is cleared, the chest's XP and which boss it was.
 				room.referee_of[id].chest(id, parts.size() > 1 and parts[1] == "1", int(parts[2]) if parts.size() > 2 else 0,
-					StringName(parts[3]) if parts.size() > 3 else &"", parts.size() > 4 and parts[4] == "1")
+					StringName(parts[3]) if parts.size() > 3 else &"", parts.size() > 4 and parts[4] == "1", int(parts[5]) if parts.size() > 5 else 0)
 			else:
 				room.link.tell(id, "CHEST|{}")
 		"BOARD":
