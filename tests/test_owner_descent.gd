@@ -20,12 +20,16 @@ func _init() -> void:
 		test_announce_ahead_puts_a_painted_hit_on_the_same_tick,
 		test_a_boss_floor_on_the_bad_link,
 		test_a_boss_hazard_hurts_only_on_the_victims_machine,
+		test_a_player_joins_a_floor_in_progress,
+		test_a_player_leaves_and_the_floor_goes_on,
+		test_a_silent_player_loses_the_seat,
 	]
 	var only := OS.get_environment("ONLY")
 	for t in tests:
 		_current = t.get_method()
 		if only != "" and only != _current:
 			continue
+		print("running ", _current)
 		t.call()
 	if _failures.is_empty():
 		print("All %d tests passed." % tests.size())
@@ -238,3 +242,78 @@ func test_a_boss_hazard_hurts_only_on_the_victims_machine() -> void:
 		_check(seen.hazard_other[s] == 0, "machine %d hurt someone else's fighter with a hazard" % s)
 		own_total += seen.hazard_own[s]
 	_check(own_total > 0, "the burning floor hurt somebody on their own machine")
+
+
+## `n` machines with the first `present` in the game, on the bad link, the Ember Forge's first floor.
+func _forge_party(n: int, present: int) -> OwnerFloor.Party:
+	return OwnerFloor.party(n, 1, 5, 9, 2, 10, 0, present, OwnerFloor.SEED, 1, FORGE)
+
+
+func test_a_player_joins_a_floor_in_progress() -> void:
+	var p := _forge_party(4, 2)
+	OwnerFloor.play(p, 480)
+	var host := p.sessions[0].game
+	_check(not host.runner.seated[2] and not host.runner.seated[3], "two empty seats at the start")
+	var cleared_before := 0
+	for r in host.runner.rooms:
+		if r.cleared:
+			cleared_before += 1
+	var kills_before: int = host.runner.kills
+	OwnerFloor.arrive(p, 2)
+	var waited := 0
+	while p.sessions[2].joining and waited < 600:
+		OwnerFloor.play(p, 1)
+		waited += 1
+	_check(not p.sessions[2].joining, "the newcomer got the game")
+	_check(waited < 200, "and within a few seconds of a 300 ms round trip (%d ticks)" % waited)
+	OwnerFloor.play(p, 120)
+	var news := p.sessions[2].game
+	_check(news.runner.seated[2] and host.runner.seated[2] and p.sessions[1].game.runner.seated[2], "everybody has seated the newcomer")
+	_check(news.runner.kills >= kills_before, "the newcomer arrived with the kills so far (%d, %d before)" % [news.runner.kills, kills_before])
+	_check(news.sim.fighters.size() == host.sim.fighters.size(), "the same fighters")
+	_check(not news.sim.fighters[2].stats.replica, "its own fighter is its own")
+	_check(host.sim.fighters[2].stats.replica and p.sessions[1].game.sim.fighters[2].stats.replica, "and a replica on the others")
+	_check(host.runner.seated.count(true) == 3, "three players sit now")
+	_finish(p, 9000, 240)
+	_check(host.runner.finished, "the party with the newcomer cleared the floor")
+	_agree(p, [1, 2])
+	_check(host.runner.kill_xp[2] > 0 and host.runner.kill_xp[2] < host.runner.kill_xp[0], "the newcomer earned XP from the kills after it came (%s)" % [host.runner.kill_xp])
+	for s in 2:
+		_check(p.sessions[s].ticks_played == p.tick, "machine %d never waits" % s)
+
+
+func test_a_player_leaves_and_the_floor_goes_on() -> void:
+	var p := _forge_party(4, 4)
+	OwnerFloor.play(p, 600)
+	p.sessions[3].leave()
+	OwnerFloor.play(p, 200)
+	for s in 3:
+		_check(not p.sessions[s].game.runner.seated[3], "machine %d has freed seat 3" % s)
+		_check(not p.sessions[s].present[3], "machine %d no longer expects machine 3" % s)
+	_check((p.sessions[0]._out[3] as Array).is_empty(), "nothing is kept to send to the leaver")
+	_finish(p, 9000, 240)
+	_check(p.sessions[0].game.runner.finished, "the three who are left cleared the floor")
+	_agree(p, [1, 2])
+
+
+func test_a_silent_player_loses_the_seat() -> void:
+	var p := _forge_party(4, 4)
+	OwnerFloor.play(p, 600)
+	# The cable is cut both ways: no goodbye.
+	for q in 4:
+		if q != 2:
+			p.net.direction(2, q).cut = true
+			p.net.direction(q, 2).cut = true
+	var cut_at := p.tick
+	var freed := -1
+	while p.tick < cut_at + 900:
+		OwnerFloor.play(p, 1)
+		if freed < 0 and not p.sessions[0].game.runner.seated[2]:
+			freed = p.tick - cut_at
+	_check(freed > 0 and freed <= p.sessions[0].silence_ticks + 20, "the host freed the seat after the silence (%d ticks)" % freed)
+	for s in [1, 3]:
+		_check(not p.sessions[s].game.runner.seated[2], "machine %d follows the host: seat 2 is empty" % s)
+	_check(p.sessions[0].game.runner.seated.count(true) == 3, "three players sit")
+	_finish(p, 9000, 240)
+	_check(p.sessions[0].game.runner.finished, "the rest cleared the floor")
+	_agree(p, [1, 3])
