@@ -1,9 +1,8 @@
 extends SceneTree
 ## Headless tests for the Weapon Master's window drawn with pictures (polish
 ## round 7, 2026-11-12): every move of every family has a job, a picture and a
-## plain sentence; the window shows six tiles, the equipped ones checked, the
-## locked ones focusable with their rank; picking a locked move changes nothing,
-## picking an open one equips it and keeps the focus on it; every family's
+## plain sentence; the window shows six tiles, the equipped ones checked, all open
+## (no mastery); picking one equips it and keeps the focus on it; every family's
 ## moves have a rendered pose and a diagram.
 ## Run with: godot --headless --path . --script res://tests/test_weapon_master_window.gd
 
@@ -22,7 +21,7 @@ func _run() -> void:
 	test_every_move_has_a_picture()
 	test_same_job_moves_differ_in_marks()
 	await test_window_shows_six_tiles()
-	await test_locked_tile_takes_focus_but_no_pick()
+	await test_level_one_picks_the_third_moves()
 	await test_pick_equips_and_keeps_focus()
 	test_poses_found_or_fallback()
 	await test_no_weapon_line()
@@ -41,17 +40,14 @@ func _check(ok: bool, message: String) -> void:
 
 
 func _sets() -> Array[WeaponMoveSet]:
-	return WeaponMastery.sets()
+	return WeaponChoice.sets()
 
 
-func _sheet(weapon: String, points := 0) -> CharacterSheet:
+func _sheet(weapon: String) -> CharacterSheet:
 	var c := CharacterSheet.new()
 	c.name = "Tester"
 	c.start_as(load("res://data/archetypes/barbarian.tres"))
 	c.weapons[0] = load("res://data/weapons/%s/%s.tres" % [weapon, weapon])
-	var ms := WeaponMastery.set_for(c.weapons[0])
-	if ms and points > 0:
-		c.weapon_mastery[String(ms.family)] = points
 	return c
 
 
@@ -115,55 +111,55 @@ func test_same_job_moves_differ_in_marks() -> void:
 
 func test_window_shows_six_tiles() -> void:
 	_count += 1
-	var sheet := _sheet("war_hammer", 400)
-	var ms := WeaponMastery.set_for(sheet.weapons[0])
-	WeaponMastery.pick(sheet, ms, &"ender", 1)
+	var sheet := _sheet("war_hammer")
+	var ms := WeaponChoice.set_for(sheet.weapons[0])
+	WeaponChoice.pick(sheet, ms, &"ender", 1)
 	var m: WeaponMaster = await _open(sheet)
 	_check(m.tiles.size() == 6, "six move tiles (got %d)" % m.tiles.size())
 	var equipped := m.tiles.filter(func(t): return t.equipped)
 	_check(equipped.size() == 2, "one ender and one Unique are checked")
-	var open := m.tiles.filter(func(t): return t.open)
-	_check(open.size() == 3, "at rank 1 the two defaults and the second ender are open")
 	for t in m.tiles:
 		_check(t.tile.focus_mode == Control.FOCUS_ALL and not t.tile.disabled, "every tile takes focus")
 		_check(t.tile.custom_minimum_size.y >= 44, "a tile is a fingertip tall")
-	_check(m.mastery_bar != null and is_equal_approx(m.mastery_bar.fill(), (1.0 + 100.0 / 700.0) / 4.0),
-		"the mastery bar fills by rank and the way to the next")
 	var focused := m.get_viewport().gui_get_focus_owner()
 	_check(focused == m.tiles[1].tile, "the focus opens on the equipped ender")
 	m.queue_free()
 	await process_frame
 
 
-func test_locked_tile_takes_focus_but_no_pick() -> void:
+func test_level_one_picks_the_third_moves() -> void:
 	_count += 1
-	var sheet := _sheet("war_hammer", 0)
-	var ms := WeaponMastery.set_for(sheet.weapons[0])
+	var sheet := _sheet("war_hammer")
+	sheet.level = 1
+	var ms := WeaponChoice.set_for(sheet.weapons[0])
 	var m: WeaponMaster = await _open(sheet)
-	var locked: Dictionary = m.tiles.filter(func(t): return not t.open)[0]
-	locked.tile.grab_focus()
+	var third: Dictionary = m.tiles.filter(func(t): return t.kind == &"ender" and t.index == 2)[0]
+	third.tile.grab_focus()
 	await process_frame
-	_check(m._detail_name.text == (ms.ender(locked.index) if locked.kind == &"ender" else ms.unique(locked.index)).display_name,
-		"a locked tile shows its move in the detail")
-	_check(m._detail_lock.visible and "rank" in m._detail_lock.text, "a locked move says the rank it needs")
-	locked.tile.pressed.emit()
-	await process_frame
-	_check(WeaponMastery.picks(sheet, ms)[0] == 0 and WeaponMastery.picks(sheet, ms)[1] == 0, "a locked move can't be equipped")
+	_check(m._detail_name.text == ms.ender(2).display_name, "the third ender shows in the detail")
+	third.tile.pressed.emit()
+	for k in 3:
+		await process_frame
+	var uniq: Dictionary = m.tiles.filter(func(t): return t.kind == &"unique" and t.index == 2)[0]
+	uniq.tile.pressed.emit()
+	for k in 3:
+		await process_frame
+	_check(str(WeaponChoice.picks(sheet, ms)) == str([2, 2]), "a level 1 character equips the third ender and Unique")
 	m.queue_free()
 	await process_frame
 
 
 func test_pick_equips_and_keeps_focus() -> void:
 	_count += 1
-	var sheet := _sheet("greatmaul", 4000)
-	var ms := WeaponMastery.set_for(sheet.weapons[0])
+	var sheet := _sheet("greatmaul")
+	var ms := WeaponChoice.set_for(sheet.weapons[0])
 	var m: WeaponMaster = await _open(sheet)
 	var target: Dictionary = m.tiles.filter(func(t): return t.kind == &"unique" and t.index == 2)[0]
 	target.tile.grab_focus()
 	target.tile.pressed.emit()
 	for k in 3:
 		await process_frame
-	_check(WeaponMastery.picks(sheet, ms)[1] == 2, "the third Unique is equipped")
+	_check(WeaponChoice.picks(sheet, ms)[1] == 2, "the third Unique is equipped")
 	var now: Dictionary = m.tiles.filter(func(t): return t.kind == &"unique" and t.index == 2)[0]
 	_check(now.equipped, "its tile is checked")
 	_check(m.get_viewport().gui_get_focus_owner() == now.tile, "the focus stays on the tile picked")

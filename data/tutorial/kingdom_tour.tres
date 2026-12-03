@@ -80,7 +80,7 @@ script = ExtResource("2_stop")
 id = &"weapon_master"
 spot = &"weapon_master"
 title = "The Weapon Master"
-intro = "Every weapon family has 3 Combo enders (the third hit of your chain) and 3 Uniques, equally strong with different purposes. You start with the weapon's own moves and need to change nothing. The more you fight with a family, the more of its moves the Weapon Master unlocks (weapon mastery), and he equips the ones you pick for the weapon in your main hand. Recommended picks the newest. Picks are free and change any time. Press {use} to look."
+intro = "Every weapon family has 3 Combo enders (the third hit of your chain) and 3 Uniques, equally strong with different purposes. You start with the weapon's own moves and need to change nothing. All of them are open from the start: the Weapon Master equips the ones you pick for the weapon in your main hand. Picks are free and change any time. Press {use} to look."
 instruction = "Walk to the Weapon Master's stand, before the barracks, south of the Marshal."
 hint = "Pick new Combo enders and Uniques."
 
