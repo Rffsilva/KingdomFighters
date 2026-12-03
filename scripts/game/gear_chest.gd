@@ -1,29 +1,21 @@
 extends Control
-## The courtyard's Armory (2026-10-25; the gear chest before it): a menu over
-## the courtyard with two tabs. The Armory is the account's one normal chest,
-## shared by all its characters: what the end chests drop lands in it, and
-## anything in it can be worn from here, the piece it replaces going back in.
-## Equipment: the main hand, the off hand and the 4 armor slots; picking
-## a slot lists what the character wears and the Armory's pieces that it can
-## take (a character made with an archetype starts with only its starting
-## gear: the Armory is empty; one made before archetypes gets everything),
-## those whose stat requirements aren't met shown but locked (decided
-## 2026-10-25 with the gear tiers; a character made before archetypes has
-## none). Armor is also limited by weight: what's worn can't weigh
-## more than the character's carry capacity (weapons don't count). Skills:
-## the 3 Skill slots (2 Specials and a Super);
-## picking a slot lists every learned Skill of its kind, those the
-## weapons can't use (or whose requirements aren't met yet) shown but
-## locked. Every change is saved at once.
-## Gamepad: D-pad or left stick, A to pick, LB / RB switch tabs, Start
-## closes (B steps back). Keyboard: arrows or WASD, Enter, Q / E, Esc. Touch: tap.
+## The courtyard's Armory (2026-10-25; the gear chest before it): gear only (2026-12-03, "One job per NPC").
+## The Armory is the account's one normal chest, shared by all its characters: what the end chests drop lands
+## in it, and anything in it can be worn from here, the piece it replaces going back in. One page, three
+## columns: what the character wears (the slots, with the armor's totals under them), the choices for the
+## picked slot as an icon grid, and one CompareCard for the focused choice (what changes against what is
+## worn, green up and red down, and whether the requirements are met). The Character toggle swaps the card
+## for the full stat panel. Pieces whose stat requirements aren't met are shown but locked; armor is also
+## limited by weight (what's worn can't weigh more than the carry capacity). Jewels are the Celestial
+## Blacksmith's, Skills the Skill book stand's. Every change is saved at once.
+## Gamepad: D-pad or left stick, A to pick, Start closes (B steps back). Keyboard: arrows or WASD, Enter, Esc.
+## Touch: tap.
 
 signal closed
 ## The character's gear changed and was saved (Online mode tells the room at once).
 signal gear_changed
-## The Kingdom Bank button was pressed: the courtyard swaps this menu for the
-## Kingdom Bank's (it moves pieces between the Armory and the Kingdom Bank)
-## and brings this one back when that closes.
+## No longer raised (the Kingdom Bank button left the Armory); kept so the courtyard's connect still parses.
+@warning_ignore("unused_signal")
 signal kingdom_requested
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
@@ -32,32 +24,22 @@ const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const Screen := preload("res://scripts/game/characters_screen.gd")
-const FighterLoadout := preload("res://scripts/game/fighter_loadout.gd")
 
+## The one page. SKILLS and BOOK are dead names kept only so courtyard.gd and the tests that still
+## say `Tab.BOOK` parse until the Skill book stand's wiring merges; they show the same gear page.
 enum Tab { EQUIPMENT, SKILLS, BOOK }
-const TAB_NAMES := ["Equipment", "Skills", "Skill book"]
-## The Equipment tab's slots: the weapon (CharacterSheet.weapons), then the armor slots (ArmorData.Slot).
+## The slots: the weapon (CharacterSheet.weapons), then the armor slots (ArmorData.Slot).
 const EQUIPMENT_SLOTS := ["Weapon", "Helm", "Gloves", "Chest", "Pants"]
 const HANDS := 1
-const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos", "Jewel of Upgrade", "Jewel of Shuffle"]
 const PANEL_SIZE := Vector2(1200, 670)
-## The height of the detail under the list.
-const DETAIL_HEIGHT := 170
+## The side of a slot tile and of a choice tile, and the choice tiles in a row.
+const SLOT_TILE := 64
+const CHOICE_TILE := 72
+const CHOICE_COLUMNS := 6
+const SLOTS_WIDTH := 300
+const CARD_WIDTH := 350
 ## The least height of the choice list: the grid is never squeezed out.
 const LIST_MIN_HEIGHT := 200
-## Equipment tab: the side of a tile, the tiles in a row of choices.
-const SLOT_TILE := 80
-const CHOICE_TILE := 72
-const CHOICE_COLUMNS := 8
-const SKILL_TILE := 68
-## The Character panel's width, and the choice tiles in a row with and without it.
-const STATS_WIDTH := 340
-const STATS_COLUMNS := 5
-## The Super forge: its modifier switches in a row, and their least width.
-const FORGE_COLUMNS := 3
-const FORGE_BUTTON := 150
-const SLOTS_WIDTH := 372
-const StarChart := preload("res://scripts/game/star_chart.gd")
 ## The small names under the slot tiles.
 const SLOT_CAPTIONS := ["Weapon", "Helm", "Gloves", "Chest", "Pants"]
 
@@ -69,40 +51,27 @@ var sheet: CharacterSheet
 ## with the character after every change; tests use their own file.
 var account := AccountChest.new()
 var account_path := ""
-## The Armory pieces the Equipment tab lists as wearable copies (a LootItem
-## by its item), rebuilt with each list.
+## The Armory pieces listed as wearable copies (a LootItem by its item), rebuilt with each list.
 var _armory_items := {}
 var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
-## The Equipment list shows only what the character can wear now (locked and
-## too heavy pieces hidden); a switch above the list shows everything.
+## The list shows only what the character can wear now (locked and too heavy pieces hidden); a switch
+## above the list shows everything.
 var wearable_only := true
 var tab := Tab.EQUIPMENT
-## The tab the next `open` shows (the courtyard's Skill book lectern opens on
-## the book); back to Equipment after.
-var next_tab := Tab.EQUIPMENT
-## The slot picked in the current tab: 0 to 5 in Equipment, 0 to 5 in
-## Skills (CharacterSheet.SET_SIZE).
+## Kept so the courtyard's older wiring still parses; the Armory has one page.
+var next_tab := 0
+## The slot picked: 0 to 4 (EQUIPMENT_SLOTS).
 var picked := 0
 var _title: Label
 var _header: MenuHeader
-var _tabs: Array[Button] = []
 var _slots: VBoxContainer
+var _totals: GridContainer
 var _list: VBoxContainer
 var _list_title: Label
 var _slot_buttons: Array[Button] = []
 var _info: Label
-## The name and numbers of the focused item (the Equipment tab).
-var _detail_name: Label
-var _detail: Label
-## The requirement chips under the detail (StatMarks): red for what is missing.
-var _req_row: HBoxContainer
-## The shown piece's attributes (and, under the info line, what the worn gear adds up to) as stat icons.
-var _attr_row: HFlowContainer
-var _worn_attr_row: HFlowContainer
-## The focused Skill's star chart (hidden for gear).
-var _chart: Control
-## The Character panel (CharacterStats): the character's numbers, with the
-## change a focused item would make beside each.
+## The right column: the compare card, or (the Character toggle on) the full stat panel.
+var card: CompareCard
 var _stats_scroll: ScrollContainer
 var _stats_body: VBoxContainer
 var _stats_toggle: Button
@@ -119,7 +88,7 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
-	MenuHints.attach(self, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK, MenuHints.tabs(), MenuHints.MENU])
+	MenuHints.attach(self, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK, MenuHints.MENU])
 	var box := PanelContainer.new()
 	ViewFit.attach(box)
 	box.custom_minimum_size = PANEL_SIZE
@@ -137,76 +106,53 @@ func _ready() -> void:
 	_header = MenuHeader.new()
 	_header.overlay_parent = self
 	_header.compact = true
+	_header.help_topic = &"attributes"
 	header.add_child(_header)
 	_title = _header.title
-	for t in TAB_NAMES.size():
-		var b := _button(header, TAB_NAMES[t], func(): show_tab(t))
-		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(104 if UiTheme.small_screen() else 150, 44)
-		_tabs.append(b)
 	_stats_toggle = _button(header, "Character", _toggle_stats)
 	_stats_toggle.toggle_mode = true
-	_stats_toggle.button_pressed = true
+	_stats_toggle.button_pressed = false
 	_stats_toggle.custom_minimum_size = Vector2(100 if UiTheme.small_screen() else 130, 44)
-	_button(header, "Kingdom Bank", func(): kingdom_requested.emit()).custom_minimum_size = Vector2(120 if UiTheme.small_screen() else 150, 44)
 	_button(header, UiTheme.close_text(), close).custom_minimum_size = \
 		Vector2(100 if UiTheme.small_screen() else 190, 44)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(row)
-	_slots = _scrolled(row, SLOTS_WIDTH)
-	var right := VBoxContainer.new()
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(right)
+	# Left: what is worn, with the totals under it.
+	var left := VBoxContainer.new()
+	left.custom_minimum_size = Vector2(SLOTS_WIDTH, 0)
+	left.add_theme_constant_override("separation", 8)
+	row.add_child(left)
+	_slots = VBoxContainer.new()
+	_slots.add_theme_constant_override("separation", 6)
+	left.add_child(_slots)
+	_totals = GridContainer.new()
+	_totals.columns = 2
+	_totals.add_theme_constant_override("h_separation", 12)
+	_totals.add_theme_constant_override("v_separation", 2)
+	left.add_child(_totals)
+	# Middle: the choices.
+	var middle := VBoxContainer.new()
+	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(middle)
 	_list_title = Label.new()
 	_list_title.add_theme_color_override("font_color", STYLE.grace)
-	right.add_child(_list_title)
-	_list = _scrolled(right, 0)
-	# The grid keeps room whatever the text under it says.
+	middle.add_child(_list_title)
+	_list = _scrolled(middle, 0)
+	# The grid keeps room whatever the card says.
 	_list.get_parent().custom_minimum_size = Vector2(0, LIST_MIN_HEIGHT)
-	_stats_body = _scrolled(row, STATS_WIDTH)
+	# Right: the card, or the full stats.
+	card = CompareCard.new()
+	card.custom_minimum_size = Vector2(CARD_WIDTH, 0)
+	row.add_child(card)
+	_stats_body = _scrolled(row, CARD_WIDTH)
 	_stats_scroll = _stats_body.get_parent()
-	# The detail has a height of its own and scrolls: a long description must
-	# not push the list of what is being picked out of view.
-	var detail_scroll := ScrollContainer.new()
-	detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	detail_scroll.custom_minimum_size = Vector2(0, DETAIL_HEIGHT)
-	# The star chart sits beside the scrolling words, never inside them: it is never cut
-	# at the panel's edge (round 7).
-	var detail_row := HBoxContainer.new()
-	detail_row.add_theme_constant_override("separation", 12)
-	detail_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	detail_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.add_child(detail_row)
-	detail_row.add_child(detail_scroll)
-	var words := VBoxContainer.new()
-	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	detail_scroll.add_child(words)
-	_detail_name = Label.new()
-	_detail_name.theme_type_variation = &"TitleLabel"
-	_detail_name.add_theme_font_size_override("font_size", 22)
-	_detail_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.add_child(_detail_name)
-	_detail = Label.new()
-	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.add_child(_detail)
-	_req_row = HBoxContainer.new()
-	_req_row.add_theme_constant_override("separation", 12)
-	words.add_child(_req_row)
-	_attr_row = AttributeChips.row()
-	words.add_child(_attr_row)
-	_chart = StarChart.new()
-	_chart.custom_minimum_size = Vector2(190, 150)
-	_chart.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_chart.visible = false
-	detail_row.add_child(_chart)
+	_stats_scroll.visible = false
 	_info = Label.new()
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info.custom_minimum_size = Vector2(0, 46)
+	_info.custom_minimum_size = Vector2(0, 26)
 	column.add_child(_info)
-	_worn_attr_row = AttributeChips.row()
-	column.add_child(_worn_attr_row)
 
 
 func _scrolled(parent: Control, width: float) -> VBoxContainer:
@@ -244,9 +190,8 @@ func open(character_roster: CharacterRoster, at: int) -> void:
 	# Counts reached since the last run teach their Skills now.
 	if not SkillQuests.learn_earned(sheet).is_empty():
 		roster.save()
-	var start := next_tab
-	next_tab = Tab.EQUIPMENT
-	show_tab(start)
+	next_tab = 0
+	show_tab(Tab.EQUIPMENT)
 
 
 ## Takes what `c` fights with now (the closest archetype's gear and the
@@ -280,62 +225,34 @@ func close() -> void:
 	closed.emit()
 
 
-func show_tab(t: Tab, focus_slot := 0) -> void:
-	tab = t
-	_header.help_topic = &"skills" if t != Tab.EQUIPMENT else &"attributes"
-	for k in _tabs.size():
-		_tabs[k].button_pressed = k == t
+## Shows the page with slot `focus_slot` picked (the Armory has one page; `t` is kept for older callers).
+func show_tab(_t: Tab = Tab.EQUIPMENT, focus_slot := 0) -> void:
 	picked = focus_slot
 	_refresh(true)
 
 
-## Rebuilds both columns; `focus_slots` puts the focus on the picked slot,
+## Rebuilds the columns; `focus_slots` puts the focus on the picked slot,
 ## else on the list. A rebuild of the page already shown (a press on one of
 ## its tiles) keeps both columns where they were scrolled and the focus on the
 ## control pressed, so a tap on a phone doesn't jump back to the top.
 func _refresh(focus_slots: bool) -> void:
-	var same_page := _shown_page == [tab, picked]
+	var same_page := _shown_page == [picked]
 	var keep := {
-		"slots": _slots.get_parent().scroll_vertical,
 		"list": _list.get_parent().scroll_vertical if same_page else 0,
 		"focus": _focus_index(_list) if same_page else -1,
 	}
-	if _shown_page.is_empty() or _shown_page[0] != tab:
-		keep.slots = 0
-	_shown_page = [tab, picked]
-	# The forge may have folded the Character panel away on a phone; every other page follows the toggle.
+	_shown_page = [picked]
 	_stats_scroll.visible = _stats_toggle.button_pressed
+	card.visible = not _stats_scroll.visible
 	for body in [_slots, _list]:
 		for child in body.get_children():
 			body.remove_child(child)
 			child.queue_free()
 	var p := sheet.to_preset(CATALOG.presets, BASE)
-	var slot_buttons: Array[Button] = []
-	var first_choice: Button = null
-	if tab == Tab.EQUIPMENT:
-		slot_buttons = _equipment_slots()
-		first_choice = _equipment_list(p)
-		_info.text = _equipment_info(p)
-		var worn: Array = []
-		worn.append_array(sheet.armor)
-		worn.append_array(sheet.weapons)
-		AttributeChips.fill_totals(_worn_attr_row, worn, 18)
-	elif tab == Tab.BOOK:
-		AttributeChips.fill(_worn_attr_row, [])
-		if int(sheet.quest_flags.get(SkillQuests.BOOK_NEW, 0)) > 0 or int(sheet.quest_flags.get(SkillQuests.BOOK_SEEN, 0)) == 0:
-			sheet.quest_flags.erase(SkillQuests.BOOK_NEW)
-			sheet.quest_flags[SkillQuests.BOOK_SEEN] = 1
-			roster.save()
-		slot_buttons = _book_themes()
-		first_choice = _book_page(p)
-		_info.text = "Each page is a ladder of Skill quests, counted in dungeons and Survivor runs."
-		_show_stats()
-	else:
-		AttributeChips.fill(_worn_attr_row, [])
-		slot_buttons = _skill_slots(p)
-		first_choice = _skill_list(p)
-		_info.text = "You equip 2 Specials and a Super."
-		_show_stats()
+	var slot_buttons := _equipment_slots()
+	_fill_totals(p)
+	var first_choice := _equipment_list(p)
+	_info.text = ""
 	_slot_buttons = slot_buttons
 	var again := _focusables(_list)
 	if not focus_slots and keep.focus >= 0 and keep.focus < again.size():
@@ -347,18 +264,16 @@ func _refresh(focus_slots: bool) -> void:
 	_restore_scroll(keep)
 
 
-## The page `_refresh` last built: [tab, picked].
+## The page `_refresh` last built: [picked].
 var _shown_page := []
 
 
-## Puts both columns back where they were scrolled once the rebuilt page is laid
-## out (setting it at once would be clamped to the empty page, and the focus
-## change would scroll to it).
+## Puts the list back where it was scrolled once the rebuilt page is laid out (setting it at once would
+## be clamped to the empty page, and the focus change would scroll to it).
 func _restore_scroll(keep: Dictionary) -> void:
 	await get_tree().process_frame
 	if not is_inside_tree():
 		return
-	_slots.get_parent().scroll_vertical = keep.slots
 	_list.get_parent().scroll_vertical = keep.list
 
 
@@ -378,8 +293,7 @@ func _focus_index(body: Node) -> int:
 	return _focusables(body).find(owner_focus) if owner_focus else -1
 
 
-## The Equipment tab's slots as tiles showing what is worn: the weapon, then
-## the 4 armor slots. Returns them in slot order.
+## The slots as tiles showing what is worn: the weapon, then the 4 armor slots. Returns them in slot order.
 func _equipment_slots() -> Array[Button]:
 	var tiles: Array[Button] = []
 	_caption(_slots, "Weapon")
@@ -395,7 +309,7 @@ func _equipment_slots() -> Array[Button]:
 
 func _tile_row() -> HBoxContainer:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	row.add_theme_constant_override("separation", 8)
 	_slots.add_child(row)
 	return row
 
@@ -404,15 +318,13 @@ func _caption(parent: Control, text: String) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.add_theme_color_override("font_color", STYLE.grace)
-	# A long caption (a Super's modifiers line) wraps instead of running under the scroll bar.
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(label)
 	return label
 
 
-## One slot: its tile (the worn item's icon, or the slot's silhouette) and
-## its name under it.
+## One slot: its tile (the worn item's icon, or the slot's silhouette) and its name under it.
 func _slot_tile(parent: Control, k: int) -> ItemTile:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 2)
@@ -432,8 +344,28 @@ func _slot_tile(parent: Control, k: int) -> ItemTile:
 	tile.focus_entered.connect(func():
 		if picked != k and not MenuNav.by_mouse:
 			picked = k
-			_refresh(true))
+			_refresh(true)
+		else:
+			_show_worn(k))
 	return tile
+
+
+## The totals under the slots: Defense, Barrier, Weight "x of y" (red when over), Health.
+func _fill_totals(p: FighterStats) -> void:
+	for child in _totals.get_children():
+		_totals.remove_child(child)
+		child.queue_free()
+	var weight := CharacterSheet.armor_weight(sheet.armor)
+	var capacity := rules.carry_capacity(sheet.fighter_stats())
+	var lines := [["Defense", str(p.total_defense(rules)), false], ["Barrier", str(p.max_barrier(rules)), false],
+		["Weight", "%d of %d" % [weight, capacity], weight > capacity], ["Health", str(rules.max_health(p)), false]]
+	for line in lines:
+		var name := _stat_label(line[0], STYLE.bone, HORIZONTAL_ALIGNMENT_LEFT)
+		name.name = "Total_" + line[0]
+		_totals.add_child(name)
+		var value := _stat_label(line[1], STYLE.health if line[2] else STYLE.grace_pale, HORIZONTAL_ALIGNMENT_LEFT)
+		value.name = "Value_" + line[0]
+		_totals.add_child(value)
 
 
 ## The empty slot silhouette ItemIcons.slot_texture draws for slot `k`: the
@@ -448,33 +380,11 @@ func _equipped_item(k: int):
 	return sheet.armor[k - HANDS]
 
 
-## The Skills tab's slots as tiles: the 2 Specials and the Super.
-## Returns them in slot order.
-func _skill_slots(p: FighterStats) -> Array[Button]:
-	var tiles: Array[Button] = []
-	_caption(_slots, FighterLoadout.loadout_name(p))
-	var row := _tile_row()
-	for k in CharacterSheet.SET_SIZE:
-		var a: ActionData = sheet.set_skills[k]
-		var column := VBoxContainer.new()
-		column.add_theme_constant_override("separation", 2)
-		row.add_child(column)
-		var tile := ItemTile.of_skill(a, a.display_name if a else "Empty", SKILL_TILE)
-		tile.icon_view.selected = k == picked
-		column.add_child(tile)
-		var caption := Label.new()
-		caption.text = Screen.SKILL_SLOT_NAMES[k]
-		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		caption.add_theme_font_size_override("font_size", 12)
-		column.add_child(caption)
-		tile.pressed.connect(func(): _pick_slot(k))
-		# Moving the focus onto a slot shows its choices.
-		tile.focus_entered.connect(func():
-			if picked != k and not MenuNav.by_mouse:
-				picked = k
-				_refresh(true))
-		tiles.append(tile)
-	return tiles
+## What the focused worn piece shows on the card: plain numbers, "Worn".
+func _show_worn(k: int) -> void:
+	var item = _equipped_item(k)
+	var now := sheet.to_preset(CATALOG.presets, BASE)
+	card.show_gear(item, item, now, now, "Worn" if item != null else "Nothing worn", false, rules)
 
 
 func _pick_slot(k: int) -> void:
@@ -559,10 +469,10 @@ static func _requirement_text(item) -> String:
 	return item.requirement_text()
 
 
-func _equipment_list(p: FighterStats) -> Button:
+func _equipment_list(_p: FighterStats) -> Button:
 	var k := picked
 	_list_title.text = EQUIPMENT_SLOTS[k]
-	var current = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
+	var current = _equipped_item(k)
 	if sheet.owns_gear():
 		_best_row()
 	var grid := _choice_grid()
@@ -572,24 +482,58 @@ func _equipment_list(p: FighterStats) -> Button:
 		var locked := not meets(item)
 		if wearable_only and sheet.owns_gear() and item != null and item != current and (heavy or locked):
 			continue
-		var detail := _choice_text(k, item, heavy, locked)
 		var tile := ItemTile.of(item, _silhouette(k),
 			item.display_name if item else "Empty: leave %s bare" % EQUIPMENT_SLOTS[k].to_lower(), CHOICE_TILE)
 		tile.icon_view.set_flags(locked, heavy, item != null and item == current)
-		tile.icon_view.set_better(not locked and not heavy and GearBest.is_better(item, current))
+		var kind := choice_badge(item, current, locked, heavy)
+		if kind != 0:
+			tile.add_child(Badge.new(kind))
 		tile.pressed.connect(func(): equip(k, item))
 		tile.focus_entered.connect(func():
-			_show_detail(detail, null, item)
+			_show_choice(k, item, heavy, locked)
 			_show_stats(k, item))
 		grid.add_child(tile)
 		if first == null or item == current:
 			first = tile
-	# The jewels sit under the pieces: on a phone the list is short, and the
-	# pieces are what this page is for (the jewels are used at the Blacksmith).
-	_jewel_row()
-	_show_detail(_choice_text(k, current, false, false), null, current)
+	_show_worn(k)
 	_show_stats()
 	return first
+
+
+## The corner badge of a choice against what is worn: 1 green up (better), -1 red down (worse), 0 none
+## (the piece worn, an empty slot, a tie, or a piece that is locked or too heavy, which show the lock).
+static func choice_badge(item, current, locked: bool, heavy: bool) -> int:
+	if item == null or item == current or locked or heavy:
+		return 0
+	var mine := GearBest.score(item)
+	var worn := GearBest.score(current)
+	return 1 if mine > worn else -1 if mine < worn else 0
+
+
+## Why `item` can't go in slot `k`, or "": the first stat short ("Needs 12 Strength"), or too heavy.
+func lock_reason(k: int, item) -> String:
+	if item == null:
+		return ""
+	if not meets(item):
+		var stats := sheet.fighter_stats()
+		for pair in StatMarks.requirements_of(GearInstance.base_of(item) if item is Resource and GearInstance.is_instance(item) else item):
+			if int(stats.get(pair[0])) < pair[1]:
+				return "Needs %d %s" % [pair[1], StatMarks.NAMES[pair[0]]]
+		return "Needs more stats"
+	if k >= HANDS and not fits(item, k - HANDS):
+		return "Too heavy: %d of %d" % [armor_weight_with(sheet, item, k - HANDS), rules.carry_capacity(sheet.fighter_stats())]
+	return ""
+
+
+## Fills the card for the focused choice `item` of slot `k`.
+func _show_choice(k: int, item, heavy: bool, locked: bool) -> void:
+	var current = _equipped_item(k)
+	var now := sheet.to_preset(CATALOG.presets, BASE)
+	var why := lock_reason(k, item) if heavy or locked else ""
+	var state := why
+	if why == "":
+		state = "Worn" if item != null and item == current else "A: leave it bare" if item == null else "A: wear"
+	card.show_gear(item, current, now, preview_stats(k, item), state, why != "", rules)
 
 
 ## Equip best and the Wearable only switch, above the list.
@@ -698,92 +642,6 @@ func equip_bare_from(character_roster: CharacterRoster, at: int, loot: ChestLoot
 	return out
 
 
-## The jewels the Armory holds, as tiles with their counts: normal items of
-## the Armory (2026-10-25), used at the Celestial Blacksmith, not here.
-func _jewel_row() -> void:
-	_small("Armory: %d pieces. Jewels (for the Celestial Blacksmith):" % account.pieces.size() if sheet.owns_gear() \
-		else "Jewels (for the Celestial Blacksmith):")
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	_list.add_child(row)
-	for kind in account.jewels.size():
-		var text: String = "%s  x%d" % [JEWEL_NAMES[kind], account.jewels[kind]]
-		var tile := ItemTile.of_jewel(kind, account.jewels[kind], "", CHOICE_TILE)
-		tile.tooltip_text = text
-		tile.focus_entered.connect(func(): _show_detail(text))
-		row.add_child(tile)
-
-
-## Shows `text` (the item's name, then its numbers) under the choices.
-func _show_detail(text: String, skill: ActionData = null, item = null) -> void:
-	var reqs: Array = StatMarks.requirements_of(skill if skill else item)
-	var stats: FighterStats = sheet.fighter_stats() if sheet != null and sheet.owns_gear() else null
-	StatMarks.fill(_req_row, reqs, stats, 16, skill != null and skill in sheet.fighter_stats().free_skills)
-	AttributeChips.fill_piece(_attr_row, item, 18) if item != null else AttributeChips.fill(_attr_row, [])
-	_chart.scores = StarChart.scores_for(skill)
-	_chart.visible = skill != null and not _chart.scores.is_empty()
-	var lines := text.split("\n", true, 1)
-	_detail_name.text = lines[0]
-	_detail.text = lines[1] if lines.size() > 1 else ""
-	if skill and SkillPurposes.id_for(skill) != "":
-		_detail.text = "Purpose: %s\n%s" % [SkillPurposes.name_for(skill), _detail.text]
-
-
-## An empty grid of choice tiles in the list column.
-func _choice_grid() -> GridContainer:
-	var grid := GridContainer.new()
-	grid.columns = STATS_COLUMNS if _stats_scroll.visible else CHOICE_COLUMNS
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	_list.add_child(grid)
-	return grid
-
-
-## What the detail line says of `item` for slot `k`: its name and numbers,
-## and why it can't be put on.
-func _choice_text(k: int, item, heavy: bool, locked: bool) -> String:
-	if item == null:
-		return "Empty: nothing in %s." % EQUIPMENT_SLOTS[k].to_lower()
-	var text: String = _weapon_text(item) + _damage_text(k, item) if k < HANDS else _armor_text(item)
-	if heavy:
-		text += "\nToo heavy: armor would weigh %d of %d" % [
-			armor_weight_with(sheet, item, k - HANDS), rules.carry_capacity(sheet.fighter_stats())]
-	if locked:
-		text += "\nLocked: your stats are too low"
-	return PlainText.under_name(text, PlainText.gear(item))
-
-
-## The weapon's base damage, scaling and the damage this character deals with
-## it (WeaponReadout).
-func _damage_text(_k: int, w: WeaponData) -> String:
-	if w == null:
-		return ""
-	return "\n" + WeaponReadout.text(w, sheet.fighter_stats(), rules)
-
-
-## The requirement is not in the text: the detail's chip row shows it.
-static func _weapon_text(w: WeaponData) -> String:
-	if w == null:
-		return "Empty"
-	return "%s%s\n%s%s%s" % [w.display_name, attribute_suffix(w), Screen._tier_text(w.tier, ""), w.types_text(),
-		", two-handed" if w.two_handed else ", with a shield: Y blocks" if w.blocks() else ""]
-
-
-static func _armor_text(piece: ArmorData) -> String:
-	if piece == null:
-		return "None"
-	return Screen._armor_text(piece, false) + attribute_suffix(piece)
-
-
-## " [Rare, +3]" for a piece with attributes: its rarity and level; the attributes
-## themselves are stat icons (AttributeChips), never names.
-static func attribute_suffix(item) -> String:
-	if GearAttributes.slots_of(item) == 0:
-		return ""
-	return "  [%s%s]" % [["Normal", "Uncommon", "Rare", "Unique"][clampi(item.rarity, 0, 3)],
-		"" if item.gear_level == 0 else ", +%d" % item.gear_level]
-
-
 ## Puts `item` in equipment slot `k` (a hand or an armor slot) and saves.
 ## Gear whose requirements aren't met, and armor that would be too heavy,
 ## isn't put on.
@@ -868,7 +726,7 @@ func _toggle_stats() -> void:
 ## gold when better and "-3" in red when worse. Hover and focus are the same
 ## thing on the tiles, so the pad sees it too.
 func _show_stats(k := -1, item = null) -> void:
-	if _stats_body == null:
+	if _stats_body == null or not _stats_scroll.visible:
 		return
 	for child in _stats_body.get_children():
 		_stats_body.remove_child(child)
@@ -914,349 +772,23 @@ func _say(text: String) -> void:
 	SoundPlayer.sfx(&"ui_error", 0.6)
 
 
-func _equipment_info(p: FighterStats) -> String:
-	return "Armor weight %d of %d (carry capacity)   Defense %d   Barrier %d   Delayed damage %d%%   Health %d" % [
-		CharacterSheet.armor_weight(sheet.armor), rules.carry_capacity(sheet.fighter_stats()), p.total_defense(rules), p.max_barrier(rules),
-		p.glancing_percent(rules), rules.max_health(p)]
+## An empty grid of choice tiles in the list column.
+func _choice_grid() -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = CHOICE_COLUMNS
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	_list.add_child(grid)
+	return grid
 
 
-## The learned Skills of the picked slot's kind; those the weapons can't use
-## are shown, locked, with why.
-func _skill_list(p: FighterStats) -> Button:
-	var i := picked
-	var kind: CharacterSheet.Kind = CharacterSheet.SET_KINDS[i]
-	_list_title.text = "%s: your %ss" % [Screen.SKILL_SLOT_NAMES[i], CharacterSheet.KIND_NAMES[kind]]
-	var current: ActionData = sheet.set_skills[picked]
-	var learned: Array[ActionData] = sheet.learned(kind)
-	if learned.is_empty():
-		_small("No %ss learned yet: Skill quests teach them (see the Skill book)." % CharacterSheet.KIND_NAMES[kind])
-	var target := picked
-	var forge_first: Button = null
-	if current != null and SkillUpgrades.has_tree(current):
-		forge_first = _tree_button(current, p)
-	var first := _skill_tile(_choice_grid(), null, "", current == null, func(): put_skill(target, null), p)
-	# One captioned group per weapon type, so a long list reads in parts.
-	var groups := {}
-	for a in learned:
-		if not groups.has(a.required_class):
-			groups[a.required_class] = []
-		groups[a.required_class].append(a)
-	var classes := groups.keys()
-	classes.sort()
-	for c in classes:
-		_caption(_list, "%s (%d)" % [ActionData.skill_class_name(c), groups[c].size()])
-		var grid := _choice_grid()
-		for a in groups[c]:
-			var why := locked_reason(a, p)
-			var note := in_slot_note(a)
-			var tile := _skill_tile(grid, a, why, a == current, func(): put_skill(target, a), p, note)
-			if a == current:
-				first = tile
-	_show_detail(_skill_text(current, "", p), current)
-	return forge_first if forge_first != null else first
-
-
-## A button that opens the tree of `skill`: its level and how many of its nodes are active.
-func _tree_button(skill: ActionData, p: FighterStats) -> Button:
-	var b := Button.new()
-	b.custom_minimum_size = Vector2(0, 44)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.text = "Skill tree: %s  Lv %d" % [skill.display_name, sheet.skill_level(skill)]
-	b.pressed.connect(func(): open_tree(skill, p))
-	b.focus_entered.connect(func(): _show_detail(_skill_text(skill, "", p), skill))
-	_list.add_child(b)
-	return b
-
-
-## Opens the tree screen of `skill`; the list is redrawn when it closes.
-func open_tree(skill: ActionData, p: FighterStats) -> SkillTreeScreen:
-	var screen := SkillTreeScreen.new()
-	add_child(screen)
-	screen.open(sheet, roster, skill, p)
-	screen.closed.connect(func():
-		if visible:
-			_refresh(false))
-	return screen
-
-
-## A tile in `grid` for Skill `a` (null: empty), locked when `why` isn't "".
-## `p` is the fighter its damage is read for.
-func _skill_tile(grid: GridContainer, a: ActionData, why: String, worn: bool, on_press: Callable,
-		p: FighterStats, note := "") -> ItemTile:
-	var tile := ItemTile.of_skill(a, a.display_name if a else "Empty", CHOICE_TILE)
-	tile.icon_view.set_flags(why != "", false, worn and a != null)
-	tile.pressed.connect(on_press)
-	var text := _skill_text(a, why if why != "" else note, p)
-	tile.focus_entered.connect(func(): _show_detail(text, a))
-	grid.add_child(tile)
-	return tile
-
-
-## What the detail says of Skill `a`: its name, its kind and weapon type, what it
-## needs and does, and why it can't be equipped.
-## With `p` the fighter, the damage one hit deals (SkillReadout).
-static func _skill_text(a: ActionData, why: String, p: FighterStats = null) -> String:
-	if a == null:
-		return "Empty\nNothing in this slot."
-	# One sentence says what it does (PlainText, built from its data); the hand
-	# written description shows only for a Skill that has none (menu text pass,
-	# 2026-11-14). Its kind and weapon type are the list's headings.
-	var plain := PlainText.skill(a)
-	var text: String = a.display_name + ("\n" + a.description if plain == "" else "")
-	var level: int = int(p.skill_levels.get(a.data_path(), 1)) if p else 1
-	if level > 1:
-		text += "\nSkill level %d" % level
-	var plan: Dictionary = p.skill_plan.get(a.data_path(), {}) if p else {}
-	if not plan.is_empty() and not plan.all.is_empty():
-		var names := SkillUpgrades._distinct_ids(plan.picks)
-		text += "\nTree: %d of %d nodes active" % [names.size(), SkillUpgrades._distinct_ids(plan.all).size()]
-	var damage := SkillReadout.text(a, p, CONFIG) if p else ""
-	if damage != "":
-		text += "\n" + damage
-	var body := PlainText.under_name(text, plain)
-	if why == "":
-		return body
-	# The reason leads, so a long detail can't push it out of the window.
-	var cut := body.find("\n")
-	return body + "\n" + why if cut < 0 else body.substr(0, cut) + "\n" + why + body.substr(cut)
-
-
-## Why Skill `a` can't be worn at all, or "": a stat short (named, with the
-## points) or no weapon of its type in hand. Only these show the padlock and
-## refuse a press; a learned Skill with neither is always equippable.
-func locked_reason(a: ActionData, p: FighterStats) -> String:
-	if not CharacterSheet.meets(a, p):
-		return "Locked: needs %s" % missing_stats_text(a, p)
-	if not CharacterSheet.usable(a, CharacterSheet.hands(p)):
-		return "Locked: needs a %s weapon in hand" % ActionData.skill_class_name(a.required_class)
-	return ""
-
-
-## "Strength 40 (you have 31), Spirit 20 (you have 12)": the stats `a` asks that `p` lacks.
-static func missing_stats_text(a: ActionData, p: FighterStats) -> String:
-	var parts := PackedStringArray()
-	for pair in StatMarks.requirements_of(a):
-		var have := int(p.get(pair[0]))
-		if have < pair[1]:
-			parts.append("%s %d (you have %d)" % [str(pair[0]).capitalize(), pair[1], have])
-	return ", ".join(parts)
-
-
-## Not a lock: the Skill already sits in another slot; pressing it moves it here.
-func in_slot_note(a: ActionData) -> String:
-	for k in CharacterSheet.SET_SIZE:
-		if k != picked and sheet.set_skills[k] == a:
-			return "Worn in %s: press to move it here." % Screen.SKILL_SLOT_NAMES[k]
-	return ""
-
-
-# --- The Skill book (skill rework 2 step 4) ---
-
-## The book's pages, one per theme of the character's archetype (SkillQuests),
-## as buttons: the theme's name and how many of its Skills are learned.
-func _book_themes() -> Array[Button]:
-	var out: Array[Button] = []
-	_caption(_slots, "Skill book")
-	var themes := SkillQuests.visible_themes(sheet)
-	if themes.is_empty():
-		_caption(_slots, "No Skill quests for this character.")
-	for i in themes.size():
-		var t: Dictionary = themes[i]
-		var known := 0
-		for step in t.steps:
-			var a := SkillQuests.skill_of(step)
-			if a != null and sheet.knows(a):
-				known += 1
-		var b := _button(_slots, "%s  %d/%d" % [t.name, known, t.steps.size()], func(): _pick_slot(i))
-		b.toggle_mode = true
-		b.button_pressed = i == picked
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var k := i
-		b.focus_entered.connect(func():
-			if picked != k and not MenuNav.by_mouse:
-				picked = k
-				_refresh(true))
-		out.append(b)
-	if not themes.is_empty():
-		# The last page: the equipped Skills' trees.
-		var k := themes.size()
-		var forge := _button(_slots, "Skill trees", func(): _pick_slot(k))
-		forge.toggle_mode = true
-		forge.button_pressed = picked == k
-		forge.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		forge.focus_entered.connect(func():
-			if picked != k and not MenuNav.by_mouse:
-				picked = k
-				_refresh(true))
-		out.append(forge)
-	if out.is_empty():
-		out.append(_button(_slots, "Back to Skills", func(): show_tab(Tab.SKILLS)))
-	return out
-
-
-## The picked theme's page: the learned Skills, the next one with its quest and
-## progress, and the ones after it as silhouettes with their quest. Returns the
-## first tile.
-var _book_seen := -1
-
-
-func _book_page(p: FighterStats) -> Button:
-	# Turning to another page of the book rustles.
-	if _book_seen != picked:
-		if _book_seen != -1:
-			SoundPlayer.sfx(&"book_page")
-		_book_seen = picked
-	var themes := SkillQuests.visible_themes(sheet)
-	if themes.is_empty():
-		_list_title.text = "Skill book"
-		return null
-	if picked == themes.size():
-		return _book_forge(p)
-	var t: Dictionary = themes[clampi(picked, 0, themes.size() - 1)]
-	var next := SkillQuests.next_step(sheet, t)
-	# How far: a count, a level or the stats (the Ascension: "Strength 84 / 122").
-	var g := SkillQuests.goal(sheet, t, next, p) if not next.is_empty() else Vector2i.ZERO
-	_list_title.text = "%s (%s theme)" % [t.name, str(t.family).to_lower()]
-	if next.is_empty():
-		_small("Every %s Skill is learned." % t.name)
-	else:
-		var bar := ProgressBar.new()
-		bar.max_value = maxi(1, g.y)
-		bar.value = g.x
-		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(0, 14)
-		for part in [["background", STYLE.stone_light], ["fill", STYLE.grace]]:
-			var box := StyleBoxFlat.new()
-			box.bg_color = part[1]
-			box.set_corner_radius_all(4)
-			bar.add_theme_stylebox_override(part[0], box)
-		var progress := SkillQuests.progress_text(sheet, t, next)
-		_small("Next: %s.%s" % [SkillQuests.quest_text_for(sheet, t, next), ("  " + progress) if progress != "" else ""])
-		if g.y > 0 and not SkillQuests.deed_hidden(sheet, t, next):
-			_list.add_child(bar)
-		else:
-			bar.free()
-	var first: Button = null
-	var grid := _choice_grid()
-	var shown_next := false
-	var shown_detail := false
-	for step in t.steps:
-		var a := SkillQuests.skill_of(step)
-		if a == null:
-			continue
-		var tile: ItemTile
-		var text := ""
-		var skill: ActionData = a
-		if sheet.knows(a):
-			tile = ItemTile.of_skill(a, a.display_name, CHOICE_TILE)
-			var why := locked_reason_any(a, p)
-			tile.icon_view.set_flags(why != "", false, a in sheet.set_skills)
-			text = _skill_text(a, why, p)
-			if a in sheet.set_skills:
-				text += "\nLearned and equipped."
-			elif why == "":
-				text += "\nLearned: press to equip it."
-			tile.pressed.connect(func(): _book_equip(a, p))
-		elif not shown_next:
-			shown_next = true
-			tile = ItemTile.of_skill(a, a.display_name, CHOICE_TILE)
-			tile.icon_view.set_flags(true, false, false)
-			var progress := SkillQuests.progress_text(sheet, t, step)
-			text = _skill_text(a, "To learn it: %s%s." % [SkillQuests.quest_text_for(sheet, t, step),
-				(" (" + progress + ")") if progress != "" else ""], p)
-		else:
-			tile = ItemTile.of_skill(null, "A %s Skill to come" % t.name, CHOICE_TILE)
-			text = "A %s Skill to come\n%s to learn it." % [t.name, SkillQuests.quest_text_for(sheet, t, step)]
-			skill = null
-		tile.focus_entered.connect(func(): _show_detail(text, skill))
-		# The page opens on the Skill being learned (or the last one learned).
-		if not shown_detail and (not sheet.knows(a) or step == t.steps[-1]):
-			shown_detail = true
-			_show_detail(text, skill)
-		grid.add_child(tile)
-		if first == null:
-			first = tile
-	return first
-
-
-## The book's trees page: the equipped Skills as tiles with their levels; a press opens the tree.
-func _book_forge(p: FighterStats) -> Button:
-	_list_title.text = "Skill trees"
-	var first: Button = null
-	var grid := _choice_grid()
-	var shown := false
-	for slot in sheet.set_skills:
-		var a: ActionData = slot
-		if a == null or not SkillUpgrades.has_tree(a):
-			continue
-		shown = true
-		var tile := ItemTile.of_skill(a, a.display_name, CHOICE_TILE)
-		tile.tooltip_text = "%s  Lv %d" % [a.display_name, sheet.skill_level(a)]
-		tile.pressed.connect(func(): open_tree(a, p))
-		var text := _skill_text(a, "", p)
-		tile.focus_entered.connect(func(): _show_detail(text, a))
-		grid.add_child(tile)
-		if first == null:
-			first = tile
-	if not shown:
-		_small("Equip a Skill to grow it here.")
-		_show_detail("Skill trees\nNo Skill equipped.", null)
-		return null
-	_show_detail(_skill_text(sheet.set_skills[0], "", p), sheet.set_skills[0])
-	return first
-
-
-## The book's press on a learned Skill: it goes in a slot of its kind (the
-## Special slot filled longest ago when both are full) and saves.
-var _book_last := -1
-
-
-func _book_equip(a: ActionData, p: FighterStats) -> void:
-	var k := SkillQuests.equip(sheet, a, p, _book_last)
-	if k < 0:
-		SoundPlayer.sfx(&"ui_error")
-		return
-	if a.is_special:
-		_book_last = k
-	roster.save()
-	SoundPlayer.sfx(&"ui_select")
-	_refresh(false)
-
-
-## Why learned Skill `a` can't be worn at all (stats or weapons), or "".
-func locked_reason_any(a: ActionData, p: FighterStats) -> String:
-	if not CharacterSheet.meets(a, p):
-		return "Learned. Your stats are too low to use it yet."
-	if not CharacterSheet.usable(a, CharacterSheet.hands(p)):
-		return "Learned. Needs a %s weapon in hand." % ActionData.skill_class_name(a.required_class)
-	return ""
-
-
-## Puts Skill `a` (or nothing) in Skill slot `k` and saves.
-## A locked Skill (stats short, wrong weapon) or one not learned is refused with
-## the reason; a Skill worn in another slot moves, leaving that slot empty.
-func put_skill(k: int, a: ActionData) -> bool:
-	if a != null:
-		var why := "Not learned yet: see the Skill book." if not sheet.knows(a) else locked_reason(a, sheet.fighter_stats())
-		if why != "":
-			_say(why)
-			return false
-		for j in CharacterSheet.SET_SIZE:
-			if j != k and sheet.set_skills[j] == a:
-				sheet.set_skills[j] = null
-	sheet.set_skills[k] = a
-	roster.save()
-	if visible:
-		_refresh(false)
-	return true
-
-
-func _small(text: String) -> void:
-	var label := Label.new()
-	label.text = text
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_list.add_child(label)
+## " [Rare, +3]" for a piece with attributes: its rarity and level; the attributes
+## themselves are stat icons (AttributeChips), never names.
+static func attribute_suffix(item) -> String:
+	if GearAttributes.slots_of(item) == 0:
+		return ""
+	return "  [%s%s]" % [["Normal", "Uncommon", "Rare", "Unique"][clampi(item.rarity, 0, 3)],
+		"" if item.gear_level == 0 else ", +%d" % item.gear_level]
 
 
 func _button(parent: Control, text: String, on_press: Callable) -> Button:
@@ -1283,18 +815,35 @@ func _input(event: InputEvent) -> void:
 		and event.physical_keycode == KEY_ESCAPE) or (event is InputEventJoypadButton and event.pressed
 		and event.button_index == JOY_BUTTON_START)
 	var step_back: bool = not back and event.is_action_pressed("ui_cancel")
-	var left: bool = (event is InputEventJoypadButton and event.pressed
-		and event.button_index == JOY_BUTTON_LEFT_SHOULDER) or (event is InputEventKey and event.pressed
-		and not event.echo and event.physical_keycode == KEY_Q)
-	var right: bool = (event is InputEventJoypadButton and event.pressed
-		and event.button_index == JOY_BUTTON_RIGHT_SHOULDER) or (event is InputEventKey and event.pressed
-		and not event.echo and event.physical_keycode == KEY_E)
 	if back:
 		get_viewport().set_input_as_handled()
 		close()
 	elif step_back:
 		get_viewport().set_input_as_handled()
 		_step_back()
-	elif left or right:
-		get_viewport().set_input_as_handled()
-		show_tab(((int(tab) + (1 if right else TAB_NAMES.size() - 1)) % TAB_NAMES.size()) as Tab)
+
+
+## A small disc in a tile's top right corner: a green up arrow (better than what is worn) or a red down
+## arrow (worse). Colours from the ArtStyle.
+class Badge extends Control:
+	var kind := 0
+
+	func _init(k: int) -> void:
+		kind = k
+		name = "Badge"
+		set_meta(&"kind", k)
+		set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		custom_minimum_size = Vector2(24, 24)
+		size = Vector2(24, 24)
+		position = Vector2(-26, 2)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var style: ArtStyle = preload("res://art/style/kingdom.tres")
+		var c := size * 0.5
+		var r := minf(size.x, size.y) * 0.5 - 1.0
+		draw_circle(c, r + 1.5, style.ink)
+		draw_circle(c, r, style.stamina if kind > 0 else style.health)
+		var up := -1.0 if kind > 0 else 1.0
+		draw_colored_polygon(PackedVector2Array([c + Vector2(0, r * 0.6 * up), c + Vector2(r * 0.6, -r * 0.45 * up),
+			c + Vector2(-r * 0.6, -r * 0.45 * up)]), style.bone)
