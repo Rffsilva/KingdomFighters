@@ -10,6 +10,9 @@ extends Resource
 @export var max_level := 30
 ## XP a character at its highest level earns becomes Renown, this percent of it.
 @export var xp_renown_percent := 100
+## XP a character BELOW the highest level earns also gives the Kingdom this percent of it as Renown, without losing any
+## of the XP (Proposed 2026-12-03: a new friend adds to the Kingdom from level 1).
+@export var renown_share_percent := 10
 ## Renown for a field boss beaten in the lands, and for a god.
 @export var field_boss_renown := 1500
 @export var god_renown := 6000
