@@ -59,6 +59,17 @@ func progress(done: Dictionary) -> Vector2i:
 	return Vector2i(n, stops.size())
 
 
+## (finished, total) of the first steps in `done`: what the quest "Walk the
+## Kingdom" counts, so a new player never needs the full tour.
+func first_steps_progress(done: Dictionary) -> Vector2i:
+	var n := 0
+	var steps := first_steps()
+	for s in steps:
+		if done.has(s.id):
+			n += 1
+	return Vector2i(n, steps.size())
+
+
 ## Whether the first-run offer is made at all: never on a headless run
 ## (tests, the server), unless a test turns it on.
 static var offer_in_headless := false
