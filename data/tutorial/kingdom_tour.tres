@@ -8,9 +8,9 @@ script = ExtResource("2_stop")
 id = &"armory"
 spot = &"armory"
 title = "The Armory"
-intro = "This is the Armory, your gear chest. Loot from every dungeon lands here, and all your characters share it. Its Equipment tab changes the weapon in your hands and the armor you wear. Its Skills tab picks your 3 Specials and your Super, the moves on your Skill buttons. A padlock on a piece means you do not meet its stat requirements yet; armor too heavy for your Carry Weight cannot be put on at all (a weight chip shows it). Press {use} to look inside."
+intro = "This is the Armory, your gear chest. Loot from every dungeon lands here, and all your characters share it. Its Equipment tab changes the weapon in your hands and the armor you wear. A padlock on a piece means you do not meet its stat requirements yet; armor too heavy for your Carry Weight cannot be put on at all (a weight chip shows it). Press {use} to look inside."
 instruction = "Walk down the stairs to the well square: the Armory is the timber pavilion with the weapon rack on its west side."
-hint = "Check your gear and Skills in the Armory."
+hint = "Check your gear in the Armory."
 first_step = 2
 
 [sub_resource type="Resource" id="stop_13"]
@@ -18,7 +18,7 @@ script = ExtResource("2_stop")
 id = &"book"
 spot = &"book"
 title = "The Skill book"
-intro = "New Skills are not handed out at level-ups: you learn them by doing. Each page of the big book is a theme, such as Melee hits, Magic hits or bare hands, and shows the next Skill, a quest line (land so many hits, use your Super so many times) and a bar for your progress. Just play: every dungeon floor and Survivor run counts, and a finished quest teaches the Skill by itself. Open the book to equip what you have learned. You never have to; your starting Skills carry you through."
+intro = "New Skills are not handed out at level-ups: you learn them by doing. Each page of the big book is a theme, such as Melee hits, Magic hits or bare hands, and shows the next Skill, a quest line (land so many hits, use your Super so many times) and a bar for your progress. Just play: every dungeon floor and Survivor run counts, and a finished quest teaches the Skill by itself. Open the book to equip what you have learned: its Equipped tab picks your 3 Specials and your Super, the moves on your Skill buttons, and each Skill has a tree. You never have to; your starting Skills carry you through."
 instruction = "Walk back up the stairs to the keep's forecourt: the Skill book is the big book on a lectern beside the Wardrobe."
 hint = "New Skills show up here as quests teach them."
 

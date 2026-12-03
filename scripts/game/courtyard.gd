@@ -28,6 +28,7 @@ const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const CourtyardPainter := preload("res://scripts/game/courtyard_painter.gd")
 const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
+const SkillStand := preload("res://scripts/game/skill_stand.gd")
 const Blacksmith := preload("res://scripts/game/celestial_blacksmith.gd")
 const KingdomBank := preload("res://scripts/game/kingdom_bank.gd")
 const DungeonGate := preload("res://scripts/game/dungeon_gate.gd")
@@ -119,6 +120,8 @@ var message_ticks := 0
 var place := "Castle courtyard"
 var roster: CharacterRoster
 var chest: GearChest
+## The Skill book stand's screen (skill_stand.gd): every Skill, its quests and its trees.
+var book_stand: SkillStand
 ## The loot summary a run leaves on arrival (RunLoot), and what is still to show.
 var loot_summary: Control
 var _loot_queue: Array[Dictionary] = []
@@ -259,6 +262,11 @@ func _ready() -> void:
 	chest.closed.connect(_on_chest_closed)
 	chest.kingdom_requested.connect(_on_chest_kingdom_requested)
 	layer.add_child(chest)
+	book_stand = SkillStand.new()
+	book_stand.process_mode = Node.PROCESS_MODE_ALWAYS
+	book_stand.account_path = account_path
+	book_stand.closed.connect(_on_book_closed)
+	layer.add_child(book_stand)
 	blacksmith = Blacksmith.new()
 	blacksmith.process_mode = Node.PROCESS_MODE_ALWAYS
 	blacksmith.account_path = account_path
@@ -577,7 +585,7 @@ func _physics_process(_delta: float) -> void:
 		_use_cooldown -= 1
 	elif not spot.is_empty() and use and not _menu_up():
 		use_spot(spot.id)
-		if chest.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or (desk != null and desk.visible):
+		if chest.visible or book_stand.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or (desk != null and desk.visible):
 			return
 	if tour_active and not _menu_up():
 		_tour_check()
@@ -614,7 +622,7 @@ func step_world(mine: SimInput) -> void:
 
 ## Whether a menu or shop is open over the courtyard.
 func _menu_up() -> bool:
-	return (loot_summary != null and loot_summary.visible) or tour_card.is_open() or ask_card.is_open() or chest.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open() or (weapon_master != null and weapon_master.is_open()) or (timeline != null and timeline.is_open()) or (gambler != null and gambler.is_open()) or (marshal != null and marshal.is_open()) or (world_gate != null and world_gate.is_open()) or _hall_menu_up()
+	return (loot_summary != null and loot_summary.visible) or tour_card.is_open() or ask_card.is_open() or chest.visible or book_stand.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open() or (weapon_master != null and weapon_master.is_open()) or (timeline != null and timeline.is_open()) or (gambler != null and gambler.is_open()) or (marshal != null and marshal.is_open()) or (world_gate != null and world_gate.is_open()) or _hall_menu_up()
 
 
 ## The adventurers standing in the staging area, this one first: {name,
@@ -775,16 +783,19 @@ func use_spot(id: StringName) -> void:
 			_say("The stands are for watching duels: go through the Herald's tower.")
 		&"open_world":
 			_use_open_world()
-		&"armory", &"book":
+		&"armory":
 			# The courtyard (and the touch controls) wait while the chest is open.
-			# The Skill book's lectern opens the Armory on its book.
 			get_tree().paused = true
 			touch.release_all()
 			touch.visible = false
-			if id == &"book":
-				SoundPlayer.sfx(&"book_open")
-				chest.next_tab = GearChest.Tab.BOOK
 			chest.open(roster, CharactersScreen.courtyard_slot)
+		&"book":
+			# The Skill book's lectern opens the Skill book stand.
+			get_tree().paused = true
+			touch.release_all()
+			touch.visible = false
+			SoundPlayer.sfx(&"book_open")
+			book_stand.open(roster, CharactersScreen.courtyard_slot)
 		&"blacksmith":
 			get_tree().paused = true
 			touch.release_all()
@@ -1632,6 +1643,17 @@ func _on_chest_closed() -> void:
 	touch.visible = touch.wants_visible()
 	character = chest.sheet
 	start(&"armory")
+	check_quests()
+	_use_cooldown = USE_COOLDOWN_TICKS
+
+
+## Back from the Skill book stand: the character carries the Skills picked there.
+func _on_book_closed() -> void:
+	get_tree().paused = false
+	bindings.poll()
+	touch.visible = touch.wants_visible()
+	character = book_stand.sheet
+	start(&"book")
 	check_quests()
 	_use_cooldown = USE_COOLDOWN_TICKS
 
