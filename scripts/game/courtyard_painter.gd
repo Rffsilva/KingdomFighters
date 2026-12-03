@@ -2558,17 +2558,15 @@ const GROWTH_BASE_COURSE := 14.0
 ## The Vault's annex beside the building (width, height), its strongbox stack's offset from the building's right edge.
 const GROWTH_ANNEX := Vector2(56.0, 48.0)
 const GROWTH_STACK_OFFSET := 84.0
-## The levels the painter draws, set by the courtyard: {courtyard building id: 1 to 5} and {castle building id: 0 to 10}.
-var yard_levels: Dictionary = {}
+## The levels the painter draws, set by the courtyard: {castle building id: 0 to 10}.
 var castle_levels: Dictionary = {}
 
 
-## The look (1 to 3) of growth stop `id`: a courtyard building's level 1-2, 3-4, 5; a castle building's CastleArt.stage_of.
+## The look (1 to 3) of growth stop `id`: a castle building's CastleArt.stage_of; the other stops have no levels (look 1).
 func growth_look(id: StringName) -> int:
 	if id == &"barracks" or id == &"walls":
 		return CastleArt.stage_of(int(castle_levels.get(str(id), 0)))
-	var level := int(yard_levels.get(str(id), 1))
-	return 1 if level <= 2 else (2 if level <= 4 else 3)
+	return 1
 
 
 ## What a grown stop adds beside itself, from what the painter already draws: look 2 a stone plinth either side with a

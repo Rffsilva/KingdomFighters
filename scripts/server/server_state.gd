@@ -130,9 +130,9 @@ func _save_realm(code: String) -> void:
 	store.write("realm_%s" % code, realm(code).to_dict())
 
 
-## The Kingdom's Training yard in tenths of a percent more XP (0 for no Kingdom): read from the server's own state.
+## The Kingdom's Great Tree Eager pupil in tenths of a percent more XP (0 for no Kingdom): read from the server's own state.
 func xp_tenths(code: String) -> int:
-	return CastleEffects.training_tenths(realm(code), CASTLE_CONFIG) if code != "" else 0
+	return PassiveEffects.xp_tenths(realm(code).tree_ranks()) if code != "" else 0
 
 
 func _realm_view(code: String, account_id: int) -> Dictionary:
@@ -143,14 +143,14 @@ func _realm_view(code: String, account_id: int) -> Dictionary:
 ## A member's request on the Kingdom's own things: "realm_get" reads them; "realm_give" moves `amount` gold from
 ## the member's purse (the vault's chest) to the treasury; "realm_renown" hands in the Renown a character earned;
 ## The passive tree (docs/design/castle-management.md, section 5): "realm_tree_buy" (`passive`; errors unknown, max, locked,
-## points), "realm_tree_refund" and "realm_tree_recommend": the Kingdom's one tree, admins only (not_admin); every member's rolls read its ranks.
+## points), the Kingdom's one tree: any member buys a passive; "realm_tree_refund" and "realm_tree_recommend" are admins only (not_admin); every member's rolls read its ranks.
 ## "realm_claim" takes jewel `kind` for the Kingdom level whose reward waits for this member. Answers the Kingdom's
 ## things, or an error: forbidden (not a member), invalid, no_gold, no_reward. The army (docs/design/battles.md):
 ## "realm_hire" hires `count` soldiers of `kind` with the treasury (errors unknown, full, archers, elite, gold),
-## The castle (docs/design/castle.md): "realm_build" raises `building` one level (admins only: not_admin; cannot_build
+## The castle (docs/design/castle.md): "realm_build" raises `building` one level (any member; cannot_build
 ## when the Keep, goods or gold fall short; levels from 4 up are orders for the crew: castle management, section 1),
-## "realm_order_cancel" (`index`; admins), "realm_estate_build" (`plot`, `building`; admins; cannot_build), "realm_yard_build" (`building`; admins; cannot_build; a courtyard building, section 4), "realm_estate_clear"
-## (`plot`; errors empty, busy), "realm_swap" (`from`, `to`, `times`; admins; errors market, unknown, short, full), "realm_swear" / "realm_unswear" put a character `code` on the member's roll
+## "realm_order_cancel" (`index`; admins), "realm_estate_build" (`plot`, `building`; any member; cannot_build), "realm_estate_clear"
+## (`plot`; admins; errors empty, busy), "realm_swap" (`from`, `to`, `times`; any member; errors market, unknown, short, full), "realm_swear" / "realm_unswear" put a character `code` on the member's roll
 ## (errors level, limit, already, invalid), "realm_cart" brings a chest's goods home ({food, timber, stone}, clamped;
 ## answers "stored"; an optional `depth`, the sum of the chests' depths, takes ten minutes each off the running order, clamped); "realm_get" settles the goods up to the server's clock first.
 ## The realm map (docs/design/realm.md), any member: "realm_map" answers the realm settled to now ("map"), "realm_collect"
@@ -186,8 +186,6 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 				return fail("invalid")
 			state.add_renown(amount, KINGDOM_CONFIG)
 		"realm_tree_buy":
-			if not kingdoms.is_admin(code, id):
-				return fail("not_admin")
 			var why := state.tree_buy(StringName(str(op.get("passive", ""))))
 			if why != "":
 				return fail(why)
@@ -215,8 +213,6 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 			if problem != "":
 				return fail(problem)
 		"realm_build":
-			if not kingdoms.is_admin(code, id):
-				return fail("not_admin")
 			var why := state.order_castle(str(account.name), StringName(str(op.get("building", ""))), int(kingdoms.clock.call()),
 					KINGDOM_CONFIG, CASTLE_CONFIG)
 			if why != "":
@@ -227,17 +223,8 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 			if state.order_cancel(int(op.get("index", -1)), int(kingdoms.clock.call()), CASTLE_CONFIG) != "":
 				return fail("invalid")
 		"realm_estate_build":
-			if not kingdoms.is_admin(code, id):
-				return fail("not_admin")
 			var why := state.estate_build(str(account.name), int(op.get("plot", -1)), StringName(str(op.get("building", ""))),
 					int(kingdoms.clock.call()), KINGDOM_CONFIG, CASTLE_CONFIG)
-			if why != "":
-				return fail("cannot_build")
-		"realm_yard_build":
-			if not kingdoms.is_admin(code, id):
-				return fail("not_admin")
-			var why := state.yard_build(str(account.name), StringName(str(op.get("building", ""))), int(kingdoms.clock.call()),
-					KINGDOM_CONFIG, CASTLE_CONFIG)
 			if why != "":
 				return fail("cannot_build")
 		"realm_estate_clear":
@@ -247,8 +234,6 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 			if why != "":
 				return fail(why)
 		"realm_swap":
-			if not kingdoms.is_admin(code, id):
-				return fail("not_admin")
 			var why := state.swap(StringName(str(op.get("from", ""))), StringName(str(op.get("to", ""))), int(op.get("times", 1)),
 					int(kingdoms.clock.call()), CASTLE_CONFIG)
 			if why != "":
@@ -488,7 +473,7 @@ func bank_move(code: String, account_id: int, putting: bool, piece: Variant) -> 
 	var at := _find_piece(from, wanted)
 	if at < 0:
 		return fail("not_found")
-	if (to.size() >= BANK_CONFIG.kingdom_capacity + CastleEffects.vault_slots(realm(code), CASTLE_CONFIG)) if putting else not BANK_CONFIG.armory_has_room(to.size()):
+	if (to.size() >= BANK_CONFIG.kingdom_capacity + PassiveEffects.bank_slots(realm(code).tree_ranks())) if putting else not BANK_CONFIG.armory_has_room(to.size()):
 		return fail("bank_full" if putting else "armory_full")
 	grant(account_id, func(vault: Dictionary):
 		vault.chest["pieces"] = armory
@@ -899,7 +884,7 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			return {"ok": true, "pieces": bank(code).pieces}
 		"bank_put", "bank_take":
 			return bank_move(code, id, name == "bank_put", op.get("piece"))
-		"realm_get", "realm_give", "realm_renown", "realm_tree_buy", "realm_tree_refund", "realm_tree_recommend", "realm_claim", "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_order_cancel", "realm_estate_build", "realm_yard_build", "realm_estate_clear", "realm_swap", "realm_swear", "realm_unswear", "realm_cart", "realm_map", "realm_collect", "realm_attack", "realm_settle_attack", "realm_upgrade", "realm_govern", "realm_ungovern", "realm_defend", "realm_settle_defence":
+		"realm_get", "realm_give", "realm_renown", "realm_tree_buy", "realm_tree_refund", "realm_tree_recommend", "realm_claim", "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_order_cancel", "realm_estate_build", "realm_estate_clear", "realm_swap", "realm_swear", "realm_unswear", "realm_cart", "realm_map", "realm_collect", "realm_attack", "realm_settle_attack", "realm_upgrade", "realm_govern", "realm_ungovern", "realm_defend", "realm_settle_defence":
 			return realm_op(name, code, account, op)
 		"send_confirmation":
 			if not mailer.enabled():

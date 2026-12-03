@@ -14,9 +14,9 @@ const MAX_LEVEL := 10
 ## The estate's outbuildings in display order (docs/design/castle-management.md, section 3).
 const OUTBUILDINGS: Array[StringName] = [&"mill", &"sawmill", &"stonemason", &"granary", &"market", &"stables", &"workshop", &"infirmary"]
 const MAX_OUT_LEVEL := 5
-## The courtyard's stops as buildings (section 4), in display order, five levels each.
-const YARD: Array[StringName] = [&"forge", &"vault", &"training_yard", &"school_of_arms", &"library", &"dice_table"]
-const MAX_YARD_LEVEL := 5
+## The six courtyard buildings that had levels 2 to 5 until 2026-12-03 (the stops have no levels now): kept only so an old
+## save's levels can be refunded once when it loads (`KingdomState.from_dict`).
+const OLD_YARD: Array[StringName] = [&"forge", &"vault", &"training_yard", &"school_of_arms", &"library", &"dice_table"]
 
 ## building id -> {name, timber: [10], stone: [10], gold: [10]}: the price of reaching level 1 to 10.
 @export var buildings: Dictionary = {}
@@ -54,10 +54,7 @@ const MAX_YARD_LEVEL := 5
 @export var chest_depth_cap := 40
 ## Calling an order off: the percent of its price that returns once it has started (before, all of it).
 @export var cancel_running_refund_percent := 50
-## Ages (section 2): each Age's name and the Keep level it begins at; the Keep level each estate plot opens at; an
-## outbuilding of level L needs Keep `keep_per_out_level` x L.
-@export var age_names: Array = []
-@export var age_keep: Array = []
+## The Keep level each estate plot opens at; an outbuilding of level L needs Keep `keep_per_out_level` x L.
 @export var plot_keep: Array = []
 @export var keep_per_out_level := 2
 ## The estate (section 3): outbuilding id -> {name, percent: the percent each level gives}; the price of reaching level
@@ -72,12 +69,9 @@ const MAX_YARD_LEVEL := 5
 @export var market_batch := 10
 ## The most the Infirmary and the passive tree's field surgeons bring back of the fallen of a won siege, in percent.
 @export var fallen_cap_percent := 50
-## The courtyard buildings (section 4): id -> {name, stop (the NPC it upgrades), perk: tenths of a percent each level above 1
-## gives, or Bank slots for the Vault}; the price of reaching level 2 to 5 ({timber, stone, gold}: index 0 is level 2); the
-## most a building and a passive tree rank may take off or add to one thing together, in percent.
-@export var yard_buildings: Dictionary = {}
-@export var yard_cost: Dictionary = {}
-@export var perk_cap_percent := 50
+## Refund only (2026-12-03): the price an old save paid for courtyard level 2 to 5 ({timber, stone, gold}: index 0 is level 2),
+## given back once when the save loads. Nothing buys these levels any more.
+@export var yard_refund: Dictionary = {}
 ## Sworn fighters per member and the level a character needs to be sworn.
 @export var sworn_limit := 2
 @export var sworn_min_level := 10
@@ -153,7 +147,7 @@ func clamp_cart(cart: Dictionary) -> Dictionary:
 	return out
 
 
-# --- Build time, Ages and the estate (docs/design/castle-management.md) ---
+# --- Build time and the estate (docs/design/castle-management.md) ---
 
 ## Seconds building castle level `level` takes before the Workshop (0: at once).
 func castle_build_seconds(level: int) -> int:
@@ -168,19 +162,6 @@ func out_build_seconds(level: int) -> int:
 ## The crews a Keep of `keep` level has.
 func crews_at(keep: int) -> int:
 	return 2 if keep >= second_crew_keep else 1
-
-
-## The Age (1 to 3) a Keep of `keep` level is in.
-func age_of(keep: int) -> int:
-	var age := 1
-	for k in age_keep.size():
-		if keep >= int(age_keep[k]):
-			age = k + 1
-	return age
-
-
-func age_name(age: int) -> String:
-	return str(age_names[clampi(age - 1, 0, age_names.size() - 1)]) if not age_names.is_empty() else ""
 
 
 func plots() -> int:
@@ -226,39 +207,13 @@ func swap_rate(level: int) -> Dictionary:
 	return {"give": int(market_give[k]), "get": int(market_get[k])}
 
 
-# --- The courtyard's buildings (docs/design/castle-management.md, section 4) ---
+# --- Courtyard levels, refund only ---
 
-func has_yard(id: StringName) -> bool:
-	return yard_buildings.has(str(id))
-
-
-func yard_name(id: StringName) -> String:
-	return str(Dictionary(yard_buildings.get(str(id), {})).get("name", str(id)))
-
-
-## The NPC the building upgrades.
-func yard_stop(id: StringName) -> String:
-	return str(Dictionary(yard_buildings.get(str(id), {})).get("stop", ""))
-
-
-## What each level above 1 gives: tenths of a percent (Bank slots for the Vault).
-func yard_perk_per_level(id: StringName) -> int:
-	return int(Dictionary(yard_buildings.get(str(id), {})).get("perk", 0))
-
-
-## What reaching yard level `level` (2 to 5) costs in `good` (&"timber", &"stone" or &"gold").
-func yard_level_cost(level: int, good: StringName) -> int:
-	if level < 2 or level > MAX_YARD_LEVEL:
-		return 0
-	var costs: Array = yard_cost.get(str(good), [])
-	return int(costs[level - 2]) if level - 2 < costs.size() else 0
-
-
-## Seconds yard level `level` takes before the Workshop: an outbuilding's times.
-func yard_build_seconds(level: int) -> int:
-	return out_build_seconds(level)
-
-
-## The Keep level yard level `level` needs.
-func yard_needs(level: int) -> int:
-	return keep_per_out_level * level
+## What an old save's courtyard building at `level` (2 to 5) paid in all, in `good` (&"timber", &"stone" or &"gold"): the
+## sum of the prices of levels 2 up to `level`.
+func yard_refund_total(level: int, good: StringName) -> int:
+	var costs: Array = yard_refund.get(str(good), [])
+	var total := 0
+	for k in range(0, clampi(level - 1, 0, costs.size())):
+		total += int(costs[k])
+	return total

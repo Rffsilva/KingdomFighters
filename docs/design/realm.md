@@ -57,3 +57,5 @@ Managing land, view side only (the rules are in `RealmState` and `RealmConfig`'s
 - Screens use `RealmDesk.current()` (`scripts/game/realm_desk.gd`): solo in the account save, Online through the server, same methods.
 - The map starts the siege through `RealmDesk.march` (map table, `attack_started`), and `RealmDesk.settler` settles it when the siege ends.
 - Tests: `test_realm_map`, `test_realm`, `test_realm_kingdom`, `test_realm_server`, `test_realm_desk`.
+
+**2026-12-03 (Kingdom rules, Proposed).** The realm map, its upgrades and the Steward are for every member, as before; the castle's three Ages are gone, so a territory track is capped by the Keep's level itself, and the courtyard stops have no levels (their perks are Great Tree passives). Barracks, Walls and the Watchtower strengthen the army in Battles only, never a fighter.

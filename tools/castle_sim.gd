@@ -63,21 +63,12 @@ func _init() -> void:
 	for p in k.estate:
 		estate.append("%s %d" % [p.get("id", "-"), int(p.get("level", 0))] if not p.is_empty() else "-")
 	print("  estate at the end: ", ", ".join(estate))
-	var yard: Array[String] = []
-	for id in CastleConfig.YARD:
-		yard.append("%s %d" % [id, k.yard_level(id)])
-	print("  courtyard at the end: ", ", ".join(yard))
-	# The gold the buildings cost in total (castle management part 4): the castle's eight against the six stops.
+	# The gold the castle's buildings cost in total.
 	var castle_gold := 0
 	for id in CastleConfig.BUILDINGS:
 		for lvl in range(1, CastleConfig.MAX_LEVEL + 1):
 			castle_gold += CASTLE.cost_of(id, lvl, &"gold")
-	var yard_gold := 0
-	for id in CastleConfig.YARD:
-		for lvl in range(2, CastleConfig.MAX_YARD_LEVEL + 1):
-			yard_gold += CASTLE.yard_level_cost(lvl, &"gold")
-	print("  gold in total: the castle's %d buildings to level %d %d, the %d courtyard buildings to level %d %d" % [
-		CastleConfig.BUILDINGS.size(), CastleConfig.MAX_LEVEL, castle_gold, CastleConfig.YARD.size(), CastleConfig.MAX_YARD_LEVEL, yard_gold])
+	print("  gold in total: the castle's %d buildings to level %d %d" % [CastleConfig.BUILDINGS.size(), CastleConfig.MAX_LEVEL, castle_gold])
 	quit()
 
 
@@ -87,10 +78,10 @@ func _order_all(k: KingdomState, at: int) -> void:
 		while guard < 30:
 			guard += 1
 			var best := RealmAdvice.best_order(k, CASTLE, KINGDOM)
-			if best.kind not in ["castle", "estate", "yard"]:
+			if best.kind not in ["castle", "estate"]:
 				return
 			var id := StringName(str(best.id))
-			var why := k.order_castle("sim", id, at, KINGDOM, CASTLE) if best.kind == "castle" else (k.yard_build("sim", id, at, KINGDOM, CASTLE) if best.kind == "yard" else k.estate_build("sim", int(best.plot), id, at, KINGDOM, CASTLE))
+			var why := k.order_castle("sim", id, at, KINGDOM, CASTLE) if best.kind == "castle" else k.estate_build("sim", int(best.plot), id, at, KINGDOM, CASTLE)
 			if why != "":
 				return
 		return

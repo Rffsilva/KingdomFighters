@@ -214,7 +214,6 @@ func _refresh(focus := true) -> void:
 			child.queue_free()
 	_title.text = _title_text()
 	_header.show_character(sheet, account.gold)
-	_header.show_yard(_yard_building(), KingdomDues.my_yard(account))
 	var first := _fill_tab()
 	_info.text = message if message != "" else _hint()
 	var again := _tile_with_key(kept) if kept != "" else null
@@ -287,11 +286,6 @@ func list_tiles() -> Array[ItemTile]:
 ## The Glossary part the header's "?" opens (the Blacksmith and the Bank say their own).
 func help_topic_name() -> StringName:
 	return &"attributes"
-
-
-## The courtyard building whose level and perk this stop shows as a badge (&"" for none).
-func _yard_building() -> StringName:
-	return &""
 
 
 func _title_text() -> String:

@@ -208,10 +208,9 @@ static func best(realm: RealmState, cfg: RealmConfig, keep_level: int, stores: D
 ##      Stables, Workshop);
 ##   3. the castle building furthest behind the Keep, producers first;
 ##   4. a level of an outbuilding already standing, the lowest first;
-##   5. a courtyard building's next level (lowest first), once every castle building is level with the Keep.
 ## Before all of that, the realm map's urgent thing (a raid about to land, chests over half full) when `now` is given:
 ## `kind` "map", its button opens the map.
-## `best_order` returns {kind, id, plot, line, button}: `kind` is "castle", "estate", "yard", "map", "save" (nothing can be bought now: `line`
+## `best_order` returns {kind, id, plot, line, button}: `kind` is "castle", "estate", "map", "save" (nothing can be bought now: `line`
 ## says what is short) or "none"; `plot` is -1 for a castle building.
 
 ## The Steward's default estate, in the order he fills it.
@@ -243,11 +242,6 @@ static func candidates(state: KingdomState, castle: CastleConfig) -> Array:
 		var plot := state.estate_plot_of(id)
 		if plot >= 0:
 			out.append({"kind": "estate", "id": id, "plot": plot})
-	if castle_level_with_keep(state):
-		var yard := CastleConfig.YARD.duplicate()
-		yard.sort_custom(func(a, b): return state.yard_level(a) + state.queued_levels("yard", a, -1) < state.yard_level(b) + state.queued_levels("yard", b, -1))
-		for id in yard:
-			out.append({"kind": "yard", "id": id, "plot": -1})
 	return out
 
 
@@ -263,8 +257,6 @@ static func castle_level_with_keep(state: KingdomState) -> bool:
 static func problem(state: KingdomState, castle: CastleConfig, config: KingdomConfig, c: Dictionary) -> String:
 	if c.kind == "castle":
 		return state.order_problem(StringName(str(c.id)), castle, config)
-	if c.kind == "yard":
-		return state.yard_problem(StringName(str(c.id)), castle, config)
 	return state.estate_problem(int(c.plot), StringName(str(c.id)), castle, config)
 
 
@@ -274,8 +266,6 @@ static func describe(state: KingdomState, castle: CastleConfig, c: Dictionary) -
 	var level := 1
 	if c.kind == "castle":
 		level = state.building_level(id) + state.queued_levels("castle", id, -1) + 1
-	elif c.kind == "yard":
-		level = state.yard_level(id) + state.queued_levels("yard", id, -1) + 1
 	else:
 		var here := state.estate_at(int(c.plot))
 		level = 1 if here.is_empty() else int(here.level) + state.queued_levels("estate", id, int(c.plot)) + 1
