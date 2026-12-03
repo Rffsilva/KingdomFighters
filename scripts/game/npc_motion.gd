@@ -5,7 +5,7 @@ extends RefCounted
 ## so the sim and rollback are untouched. Every NPC the painter draws has a row
 ## in DEFS (tests/test_npc_motion.gd checks it).
 ##
-## Each NPC breathes all the time and, once every `period` ticks (about 20
+## Each NPC breathes all the time and, once every `period` ticks (about 40
 ## seconds: Ricardo 2026-11-13, "more idle with more time between action"),
 ## does one thing of its own for `length` ticks (the act): the Trainer swings his
 ## practice sword, the Herald lifts his horn, the Helper turns a page ...
@@ -17,24 +17,24 @@ const GREET_BOB := 2.5
 
 ## id: [breath period, act period, act start, act length, phase]. All in ticks.
 const DEFS := {
-	&"blacksmith": [170, 1440, 250, 70, 0],
-	&"trainer": [150, 1320, 220, 70, 71],
-	&"helper": [180, 1080, 180, 60, 13],
-	&"weapon_master": [175, 1280, 230, 70, 47],
-	&"timeline": [190, 1200, 200, 80, 37],
-	&"gambler": [155, 1040, 170, 60, 61],
-	&"marshal": [165, 1240, 200, 70, 83],
-	&"gatekeeper": [200, 1360, 240, 80, 101],
-	&"arena": [160, 1200, 200, 70, 53],
-	&"duel_pit": [140, 1120, 190, 60, 89],
-	&"online": [185, 1440, 240, 90, 29],
+	&"blacksmith": [170, 2880, 250, 70, 0],
+	&"trainer": [150, 2640, 220, 70, 71],
+	&"helper": [180, 2160, 180, 60, 13],
+	&"weapon_master": [175, 2560, 230, 70, 47],
+	&"timeline": [190, 2400, 200, 80, 37],
+	&"gambler": [155, 2080, 170, 60, 61],
+	&"marshal": [165, 2480, 200, 70, 83],
+	&"gatekeeper": [200, 2720, 240, 80, 101],
+	&"arena": [160, 2400, 200, 70, 53],
+	&"duel_pit": [140, 2240, 190, 60, 89],
+	&"online": [185, 2880, 240, 90, 29],
 	&"kingdom_bank": [0, 90, 0, 90, 0],
-	&"armory": [165, 1240, 210, 80, 19],
-	&"banker": [175, 1320, 100, 60, 7],
+	&"armory": [165, 2480, 210, 80, 19],
+	&"banker": [175, 2640, 100, 60, 7],
 	# The Kingdom's folk at every land's outpost (WorldAlive.FOLK).
-	&"folk_farrier": [170, 1200, 180, 90, 23],
-	&"folk_healer": [190, 1680, 260, 80, 59],
-	&"folk_farmer": [160, 1440, 240, 80, 97],
+	&"folk_farrier": [170, 2400, 180, 90, 23],
+	&"folk_healer": [190, 3360, 260, 80, 59],
+	&"folk_farmer": [160, 2880, 240, 80, 97],
 }
 
 
@@ -121,49 +121,49 @@ static func facing(from: Vector2, to: Vector2) -> Vector2:
 ## Beyond this many courtyard pixels the character is not worth a glance.
 const GLANCE_RANGE := 230.0
 ## Inside it, the NPC glances for GLANCE_LENGTH ticks every GLANCE_EVERY (each NPC on its own phase).
-const GLANCE_EVERY := 900
-const GLANCE_LENGTH := 100
+const GLANCE_EVERY := 1800
+const GLANCE_LENGTH := 60
 ## The character this close to an NPC is looked at (a greeting) even when it is not using it.
 const CLOSE_RANGE := 70.0
 
 ## id: [ticks to hold each look, facing, facing, ...] (0 east, 1 south east, 2 south, turning clockwise on
 ## screen): what the NPC looks at while nobody is by, in its order.
 const LOOKS := {
-	&"helper": [375, 2, 3, 2, 1, 2, 4],
-	&"trainer": [325, 0, 1, 0, 2, 0, 7],
-	&"blacksmith": [425, 2, 3, 2, 2, 1],
-	&"weapon_master": [500, 2, 0, 2, 1, 2, 4],
-	&"timeline": [525, 2, 3, 2, 1, 2],
-	&"gambler": [350, 2, 1, 2, 3, 2, 2],
-	&"marshal": [425, 2, 1, 2, 0, 2, 3, 2, 4],
+	&"helper": [750, 2, 3, 2, 1, 2, 4],
+	&"trainer": [650, 0, 1, 0, 2, 0, 7],
+	&"blacksmith": [850, 2, 3, 2, 2, 1],
+	&"weapon_master": [1000, 2, 0, 2, 1, 2, 4],
+	&"timeline": [1050, 2, 3, 2, 1, 2],
+	&"gambler": [700, 2, 1, 2, 3, 2, 2],
+	&"marshal": [850, 2, 1, 2, 0, 2, 3, 2, 4],
 	## The Steward reads his ledger toward the castle table and looks up now and then.
-	&"steward": [575, 1, 2, 1, 0, 1],
-	&"gatekeeper": [275, 2, 1, 2, 3, 2, 0, 2, 4],
-	&"arena": [350, 2, 3, 2, 1, 7],
-	&"duel_pit": [400, 2, 1, 2, 3, 0, 4],
-	&"online": [300, 2, 1, 2, 3, 2, 4, 2, 0],
-	&"armory": [475, 2, 3, 2, 4, 2],
-	&"kingdom_bank": [550, 2, 1, 2],
-	&"banker": [550, 2, 1, 2],
-	&"quartermaster": [450, 2, 3, 2, 1],
-	&"folk_farrier": [400, 0, 0, 1, 2, 0],
-	&"folk_healer": [500, 4, 3, 4, 2],
-	&"folk_farmer": [375, 2, 1, 0, 2, 3],
+	&"steward": [1150, 1, 2, 1, 0, 1],
+	&"gatekeeper": [550, 2, 1, 2, 3, 2, 0, 2, 4],
+	&"arena": [700, 2, 3, 2, 1, 7],
+	&"duel_pit": [800, 2, 1, 2, 3, 0, 4],
+	&"online": [600, 2, 1, 2, 3, 2, 4, 2, 0],
+	&"armory": [950, 2, 3, 2, 4, 2],
+	&"kingdom_bank": [1100, 2, 1, 2],
+	&"banker": [1100, 2, 1, 2],
+	&"quartermaster": [900, 2, 3, 2, 1],
+	&"folk_farrier": [800, 0, 0, 1, 2, 0],
+	&"folk_healer": [1000, 4, 3, 4, 2],
+	&"folk_farmer": [750, 2, 1, 0, 2, 3],
 }
-const DEFAULT_LOOK := [400, 2, 1, 2, 3]
+const DEFAULT_LOOK := [800, 2, 1, 2, 3]
 
 ## id: [axis x, axis y, half beat in courtyard pixels, cycle ticks]: the NPC walks the beat to and fro, pausing
 ## at each end, while nobody uses it. Only NPCs standing in the open pace; the ones behind a counter stay.
 ## It stands most of the cycle (PACE_WALK_SHARE of it is one walk; 2026-11-13: the yard was too busy).
-const PACE_WALK_SHARE := 0.1
+const PACE_WALK_SHARE := 0.05
 const PACE := {
-	&"gatekeeper": [1.0, 0.0, 34.0, 2700],
-	&"trainer": [0.0, 1.0, 26.0, 2460],
-	&"helper": [1.0, 0.0, 30.0, 2880],
-	&"arena": [1.0, 0.0, 30.0, 2640],
-	&"duel_pit": [1.0, 0.0, 26.0, 2820],
-	&"online": [1.0, 0.0, 30.0, 2580],
-	&"weapon_master": [0.0, 1.0, 18.0, 3000],
+	&"gatekeeper": [1.0, 0.0, 17.0, 5400],
+	&"trainer": [0.0, 1.0, 13.0, 4920],
+	&"helper": [1.0, 0.0, 15.0, 5760],
+	&"arena": [1.0, 0.0, 15.0, 5280],
+	&"duel_pit": [1.0, 0.0, 13.0, 5640],
+	&"online": [1.0, 0.0, 15.0, 5160],
+	&"weapon_master": [0.0, 1.0, 9.0, 6000],
 }
 
 ## id: how many times its act repeats inside the act window (the smith's hammer falls three times).
