@@ -29,6 +29,14 @@ Range is how far a Skill travels; Area is how much space its effect covers. A sm
 
 A **Special** also spends budget on its **Poise**: light, medium or heavy. Supers and Ultimates have their own poise levels (super and ultimate poise), so Poise is not part of their budget; only Specials define it. Poise is worth **light 0, medium 3, heavy 6** points (the user, 2026-10-16), so a heavier Poise takes a big share of a Special's budget.
 
+## Cast time as a lever
+
+Decided with Ricardo 2026-12-03, numbers **Proposed**. The cast bar is a lever of a Skill's strength, and **Cast time stays one of the eight axes** (faster = more points).
+
+- **What is scored.** A CAST Special is scored on its real cast bar: its startup alone (a bar is a wait the player chose to stand through; the recovery after it no longer counts). Every other Skill is scored on startup plus the last follow-up's recovery, as before. The breakpoints are the same (`CAST_FRAMES` in `tools/skill_chart.py`: 54 frames or less is 1 point, 16 or less is 10). With the 2026-12-03 shorter casts (x0.75) a 1.2 s bar (72 frames) scores 0 and a 0.4 s bar (23 frames) scores 7.
+- **The two nodes.** Patient cast (bar +50%, damage and healing +10% on top of the cast power rule) lowers the score: it spends Cast time points to buy Damage. Snap cast (an instant start in 10 frames, damage and healing -25%) raises it: it sells Damage for Cast time. Read both off the table "Cast nodes" in [skill-charts.md](../content/skill-charts.md) (raw frames and score for the base Skill and for each node).
+- **Cost.** A Special's cost is its `mana_cost`; the retired `cooldown_ticks` line is no longer read as cost. A control Special's cooldown (a rooting or slowing status, or Interrupt) counts as part of its cost as well. Both are in the `--json` dump of `tools/skill_chart.py` as `cost`.
+
 ## Purposes
 
 Every Skill also has a **primary purpose** (combo starter, extender or finisher, reversal, mobility, control, ...) read from its chart and data: see [skill-purposes.md](skill-purposes.md). Design a Skill for a purpose first, then check the chart shows it.

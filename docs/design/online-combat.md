@@ -33,7 +33,7 @@
 | Shape | How it plays | Risk |
 |---|---|---|
 | Instant | Fires on release | Weak, or a long cooldown |
-| Cast (0.5 to 2.5 s) | Hold shows the aim, release starts a cast bar | Half walking speed; an Interrupt wastes it |
+| Cast (0.4 to 1.5 s, since 2026-12-03) | Hold shows the aim, release starts a cast bar | Half walking speed; an Interrupt wastes it |
 | Channel | Ticks while held | Standing still |
 
 - **A cast hits harder the longer it takes** (decided by Ricardo 2026-12-02, built): a CAST Skill's damage and healing grow by `SimConfig.cast_power_percent_per_second` (25) for each second of its cast time, so a 1.6 s cast is worth 140%. Measured after: Survivors kills in 60 s, Ranger 57 to 67 (78 before cast times), Wizard 111 unchanged (144 before; it already kills Grunts in one cast, so its pace is the cast time), Barbarian 99.
@@ -46,6 +46,9 @@
 - Anything that hurts paints its shape on the ground while it winds up: at least 0.6 s for a heavy, 1 to 2 s for a boss.
 - Quick Grunt swings are small damage that armor and the healer absorb.
 - Dodge (2 charges) and Block on Y stay, judged on the player's own screen.
+
+
+**Shorter casts and the cast lever (Ricardo, 2026-12-03, built, numbers Proposed):** "the cast times were a tad bit too long, but I like the half walk speed on cast." Every CAST's time is x0.75 (`CAST_TIME_PERCENT` in `tools/gen_cast_shapes.py`, the one lever): the 74 CAST Specials now run 23 to 90 frames (0.4 to 1.5 s), median 72 (1.2 s). `cast_walk_percent` (50), `cast_power_percent_per_second` (25), monster wind-ups (`telegraph_min_frames` 36) and Supers did not change. A shorter bar also means a smaller cast power bonus (a 1.2 s cast is worth 130%). Two Skill tree nodes make the cast time a lever: see [skill-upgrades.md](skill-upgrades.md#cast-time-as-a-lever-2026-12-03) and [skill-design-guide.md](skill-design-guide.md#cast-time-as-a-lever).
 
 **Built (step 4, 2026-12-02, numbers Proposed):** `UnitData.telegraphs` (true for the Grunt, Champion and Elite; never bosses, fighters or sworn fighters) makes a fighter's heavy, Unique and every Skill wind up for at least `SimConfig.telegraph_min_frames` (36 = 0.6 s): the sim plays a copy of the action (`CombatSim.telegraphed_form`, marked `painted`) with its startup stretched, the data is not edited; light and medium swings and boss moves stay. The view paints the hit shape in `ArtStyle.telegraph`, filling as the wind-up runs out (`ArenaView._draw_painted_attacks`, lanes capped at 360 px, nothing far off screen). AI profile numbers: `interrupt_chance_percent` (Grunt 0, Champion 25, Elite 50, sworn fighter 60, rolled once per cast) and `avoid_telegraph_percent` (sworn fighter 70, monsters 0; steps straight out of a painted hit box it stands in). Test `tests/test_telegraphs.gd`; shot `tools/telegraph_shot.gd`.
 
