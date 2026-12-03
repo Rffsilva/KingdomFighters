@@ -294,6 +294,8 @@ func step() -> void:
 ## runner wakes, locks, spawns and counts; what is left to this machine is the spikes under its own player.
 func step_victim() -> void:
 	_hurt_by_spikes()
+	# The Deep's sand clock keeps running on a guest's screen between the host's reports (each one sets it right).
+	_run_clock()
 
 
 ## The roaming Fighter (a spawn with the `roam` trigger) stands asleep on its route at the start; its route is the

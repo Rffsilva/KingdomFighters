@@ -38,6 +38,10 @@ const KIND_HIT := 1
 const KIND_START := 2
 const KIND_WORLD := 3
 const KIND_HELLO := 4
+## A hit on the tombstone of the player that owns the target fighter (to that player; `dmg` carries the attacker).
+const KIND_REVIVE := 5
+## What a Skill with its tree baked in travels as (see `_key_of`).
+const BAKED_MARK := "@baked|"
 const SNAP := 1
 const EVENTS := 2
 const JOIN := 4
@@ -227,6 +231,7 @@ func update(input: SimInput) -> void:
 		_note_hit_starts()
 	_pin_remote()
 	_note_starts()
+	_report_pokes()
 	if is_host():
 		_note_world()
 		_note_hit_starts()
@@ -278,6 +283,16 @@ func _note_starts() -> void:
 			if p != seat and present[p]:
 				_queue({"kind": KIND_START, "idx": i, "hash": h, "facing": f.facing, "ax": f.aim_dir.x,
 					"ay": f.aim_dir.y, "tick": sim.tick - 1}, p)
+
+
+## A hit on another player's tombstone goes to that player.
+func _report_pokes() -> void:
+	for e in game.sim.events:
+		if e.type != &"tombstone_poke":
+			continue
+		var p := game.runner.players.find(e.target)
+		if p >= 0 and p != seat and present[p]:
+			_queue({"kind": KIND_REVIVE, "idx": e.target, "dmg": e.attacker, "bar": 0, "poise": 0}, p)
 
 
 func _report_hits() -> void:
@@ -347,10 +362,27 @@ func _queue(e: Dictionary, to: int) -> void:
 
 
 func _hash_of(a: ActionData) -> int:
-	var h := a.resource_path.hash()
+	var key := _key_of(a)
+	var h := key.hash()
 	_actions[h] = a
-	_paths[h] = a.resource_path
+	_paths[h] = key
 	return h
+
+
+## How an action travels: its file, or for a Skill with its tree baked in (a copy made at run time, no file of its own)
+## the file it was made from and the effects baked in, as StateCodec does for a saved game.
+func _key_of(a: ActionData) -> String:
+	if a.resource_path == "" and a.baked_from != "":
+		return "%s%s|%s" % [BAKED_MARK, a.baked_from, var_to_str(a.baked_fx)]
+	return a.resource_path
+
+
+func _action_of(key: String) -> ActionData:
+	if key.begins_with(BAKED_MARK):
+		var f := key.substr(BAKED_MARK.length()).split("|", true, 1)
+		var base := load(f[0]) as ActionData
+		return SkillUpgrades.from_fx(base, str_to_var(f[1])) if base != null and f.size() == 2 else null
+	return load(key) as ActionData
 
 
 func _hello() -> void:
@@ -472,7 +504,7 @@ func _put_event(b: StreamPeerBuffer, e: Dictionary, to: int) -> void:
 	b.put_u32(e.seq)
 	b.put_u8(e.kind)
 	b.put_u16(e.idx)
-	if e.kind == KIND_HIT:
+	if e.kind == KIND_HIT or e.kind == KIND_REVIVE:
 		b.put_32(e.dmg)
 		b.put_32(e.poise)
 		b.put_32(e.bar)
@@ -645,7 +677,7 @@ func _read_event(b: StreamPeerBuffer, from: int) -> void:
 	var kind := b.get_u8()
 	var idx := b.get_u16()
 	var e := {"seq": seq, "kind": kind, "idx": idx}
-	if kind == KIND_HIT:
+	if kind == KIND_HIT or kind == KIND_REVIVE:
 		e["dmg"] = b.get_32()
 		e["poise"] = b.get_32()
 		e["bar"] = b.get_32()
@@ -666,7 +698,9 @@ func _read_event(b: StreamPeerBuffer, from: int) -> void:
 			var path := b.get_utf8_string()
 			_paths[e.hash] = path
 			if not _actions.has(e.hash):
-				_actions[e.hash] = load(path)
+				var loaded := _action_of(path)
+				if loaded != null:
+					_actions[e.hash] = loaded
 	if seq <= _contig[from] or _beyond[from].has(seq):
 		return
 	_beyond[from][seq] = true
@@ -691,6 +725,11 @@ func _apply_event(e: Dictionary, from: int) -> void:
 			unknown_fighters += 1
 		return
 	var f := sim.fighters[e.idx]
+	if e.kind == KIND_REVIVE:
+		# Somebody struck the tombstone of this machine's fighter: the fifth hit gets the fighter up.
+		if e.idx == own and f.is_tombstone():
+			sim._hit_tombstone(f, e.idx, e.dmg)
+		return
 	if e.kind == KIND_HIT:
 		if not is_host():
 			return
@@ -1025,6 +1064,9 @@ func _adopt(f: FighterState, idx: int, s: Array) -> void:
 		game.sim._check_ko(f, idx)
 		return
 	if f.status == FighterState.Status.KO:
+		if idx < seats and s[4] != FighterState.Status.KO and f.health_milli > 0:
+			# The player got up (a teammate broke their tombstone): so does their picture here.
+			game.sim._stand_up(f, f.health_milli)
 		return
 	var st: int = s[4]
 	if st == FighterState.Status.HITSTUN or st == FighterState.Status.BLOCKSTUN:
