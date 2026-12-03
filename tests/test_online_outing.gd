@@ -240,7 +240,7 @@ func _play(net: Net, party: Array, waiting: Array, standing: Dictionary, ticks: 
 				continue
 			p.link.poll()
 			p.link.idle_tick()
-			p.descent.step(_input_of(p.descent.side, p.descent.session.frame))
+			p.descent.step(_input_of(p.descent.side, p.descent.frame()))
 		for p in waiting:
 			if p.link._over:
 				continue
@@ -253,16 +253,27 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var tests: Array[Callable] = [
+	# Both netcodes (PartyNet): the rollback party first, then the owner's.
+	var shared: Array[Callable] = [
 		test_the_gate_party_goes_out,
 		test_refusals,
-		test_the_party_plays_one_game,
-		test_a_player_joins_an_outing_under_way,
 		test_the_world_scene_plays_online,
 	]
-	for t in tests:
-		_current = t.get_method()
-		t.call()
+	var rollback_only: Array[Callable] = [
+		test_the_party_plays_one_game,
+		test_a_player_joins_an_outing_under_way,
+	]
+	var owner_only: Array[Callable] = [
+		test_owner_the_party_plays_through_the_room,
+		test_owner_a_player_joins_and_leaves_and_the_host_leaves,
+	]
+	for mode in [PartyNet.ROLLBACK, PartyNet.OWNER]:
+		PartyNet.forced = mode
+		var label := "rollback" if mode == PartyNet.ROLLBACK else "owner"
+		for t in shared + (rollback_only if mode == PartyNet.ROLLBACK else owner_only):
+			_current = "%s/%s" % [label, t.get_method()]
+			t.call()
+	PartyNet.forced = -1
 	if _failures.is_empty():
 		print("test_online_outing: all passed")
 		quit(0)
@@ -309,7 +320,7 @@ func test_the_party_plays_one_game() -> void:
 	_play(room.net, party, [], room.standing, PLAY_TICKS + 300)
 	for p in party:
 		_check(not p.descent.desynced(), "%s's game agrees with the others" % p.name)
-		_check(p.descent.session.frame >= PLAY_TICKS, "%s played the whole script (%d)" % [p.name, p.descent.session.frame])
+		_check(p.descent.frame() >= PLAY_TICKS, "%s played the whole script (%d)" % [p.name, p.descent.frame()])
 	var rolled := 0
 	for p in party:
 		rolled += p.descent.session.rollbacks
@@ -357,6 +368,81 @@ func test_a_player_joins_an_outing_under_way() -> void:
 		_check(sess.desync_frame == -1, "%s's checksums agree (desync at %d, frame %d)" % [p.name, sess.desync_frame, sess.frame])
 		_check(sess.frame > PLAY_TICKS, "%s played on (frame %d)" % [p.name, sess.frame])
 	_check((late.descent.game as WorldGame).is_seated(2), "the newcomer sits in seat 2")
+
+
+func test_owner_the_party_plays_through_the_room() -> void:
+	var room := _room(3)
+	var party := _go_out(room)
+	_check(party.size() == 3, "all three go out")
+	room.net.loss = 8
+	for p in party:
+		_check(p.descent.owner != null and p.descent.session == null, "%s plays on the owner's netcode" % p.name)
+	# The last seat presses nothing at first: nobody moves its fighter.
+	var guest: OnlineOuting = party[2].descent
+	var start: Vector2i = guest.game.sim.fighters[guest.side].pos
+	for k in 40:
+		room.net.tick += 1
+		for p in party:
+			p.link.poll()
+			p.link.idle_tick()
+			p.descent.step(0 if p == party[2] else _input_of(p.descent.side, p.descent.frame()))
+	_check(guest.game.sim.fighters[guest.side].pos == start, "a player's own fighter is never moved by the network")
+	_play(room.net, party, [], room.standing, PLAY_TICKS + 300)
+	for p in party:
+		_check(not p.descent.desynced(), "%s's game agrees with the others" % p.name)
+		_check(p.descent.frame() >= PLAY_TICKS, "%s played the whole script (%d)" % [p.name, p.descent.frame()])
+		_check(p.descent.owner_transport.received > 20, "%s heard the others (%d datagrams)" % [p.name, p.descent.owner_transport.received])
+	_check(party[0].descent.owner.is_host() and not party[1].descent.owner.is_host(), "the lowest seat is the host")
+	_check(party[0].descent.game.runner.kills == party[1].descent.game.runner.kills, "every machine counts the host's kills")
+
+
+func test_owner_a_player_joins_and_leaves_and_the_host_leaves() -> void:
+	var room := _room(3)
+	var late: Player = room.players[2]
+	room.standing[late] = _hall(0)
+	_tick(room.net, room.players, 6, room.standing)
+	var party := _go_out(room)
+	_check(party.size() == 2 and not party.has(late), "two go out, one stays")
+	if party.size() != 2:
+		return
+	_play(room.net, party, [late], room.standing, 150)
+	room.standing[late] = _gate(2)
+	_play(room.net, party, [late], room.standing, 10)
+	var open: Array = late.link.joinable_world_runs()
+	_check(open.size() == 1, "the gate shows a free seat to the one standing there")
+	if open.is_empty():
+		return
+	late.link.request_join(open[0])
+	_play(room.net, party, [late], room.standing, 6)
+	var told := {}
+	for start in late.starts:
+		if start.get("join_frame", -1) >= 0:
+			told = start
+	_check(not told.is_empty() and told.seat == 2, "the newcomer is told the seat: %s" % [told])
+	if told.is_empty():
+		return
+	late.descent = OnlineOuting.new(late.link, told, told.ids)
+	party.append(late)
+	_check(not late.descent.ready and late.descent.owner.joining, "the newcomer waits for the game")
+	_play(room.net, party, [], {}, PLAY_TICKS + 300)
+	_check(late.descent.ready and not late.descent.called_off, "the game reached the newcomer")
+	for p in party:
+		_check(p.descent.game.is_seated(2) and p.descent.frame() > PLAY_TICKS, "%s has the newcomer seated and played on" % p.name)
+	# The newcomer walks out; then the host does: the next seat takes over.
+	late.descent.leave()
+	late.link.leave_descent()
+	_play(room.net, [party[0], party[1]], [late], room.standing, 60)
+	_check(not party[0].descent.game.is_seated(2) and party[1].descent.seat_ids[2] == -1, "the seat is free again")
+	party[0].descent.leave()
+	var before: int = party[1].descent.frame()
+	for k in 300:
+		room.net.tick += 1
+		party[0].link.poll()
+		party[1].link.poll()
+		party[1].link.idle_tick()
+		party[1].descent.step(_input_of(1, party[1].descent.frame()))
+	_check(party[1].descent.owner.is_host() and party[1].descent.owner.took_over == 1, "the guest became the host")
+	_check(party[1].descent.frame() > before + 250, "and plays on")
 
 
 ## The world scene on a party's game: it plays, the other player's game agrees, and walking out goes back to the Online

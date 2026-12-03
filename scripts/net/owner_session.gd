@@ -174,6 +174,9 @@ var _listed: Array = []
 var _shown := {}
 var _game_notes := false
 var _game_hooks := false
+var _game_pause := false
+## Updates in which the game stood still (a hand of cards held the party).
+var paused_ticks := 0
 
 
 ## A game for machine `my_seat`: each fighter of `presets` is a copy, and everyone else's is a replica. Machine 0
@@ -208,6 +211,7 @@ func _init(dungeon_game, my_seat: int, party_size: int, transport: OwnerTranspor
 	joining = newcomer
 	_game_notes = _g.has_method("owner_drain_notes")
 	_game_hooks = _g.has_method("owner_before_step")
+	_game_pause = _g.has_method("owner_paused")
 	for p in seats:
 		_out.append([])
 		_next_seq.append(1)
@@ -249,6 +253,12 @@ func update(input: SimInput) -> void:
 	_show_remote()
 	if _game_hooks:
 		_g.owner_before_step(is_host(), seat, input)
+		if _game_pause and _g.owner_paused():
+			# A hand of cards holds the party (Survivors): nothing is played, the news goes on.
+			paused_ticks += 1
+			_note_notes()
+			_flush()
+			return
 	var inputs: Array[SimInput] = []
 	for i in sim.fighters.size():
 		inputs.append(input if i == own else null)
@@ -500,7 +510,7 @@ func _hello() -> void:
 ## too long for an ack.
 func _flush() -> void:
 	var now := _now
-	var with_snap := _sim.tick % send_every == 0
+	var with_snap := (_now if _game_pause and _g.owner_paused() else _sim.tick) % send_every == 0
 	if with_snap:
 		_snap_count += 1
 	for p in seats:
@@ -1196,8 +1206,9 @@ func _sample_at(list: Array, t: int, extrapolate := false) -> Array:
 		k -= 1
 	if k >= 0:
 		before = list[k]
-	var out := before.duplicate()
+	var out := before
 	if not after.is_empty() and after[0] > before[0] and t > before[0]:
+		out = before.duplicate()
 		var span: int = after[0] - before[0]
 		var at: int = t - before[0]
 		out[1] = before[1] + (after[1] - before[1]) * at / span
@@ -1207,6 +1218,7 @@ func _sample_at(list: Array, t: int, extrapolate := false) -> Array:
 		var prev: Array = list[k - 1]
 		var dt: int = before[0] - prev[0]
 		if dt > 0:
+			out = before.duplicate()
 			var ahead := mini(t - before[0], EXTRAPOLATE_TICKS)
 			out[1] = before[1] + (before[1] - prev[1]) * ahead / dt
 			out[2] = before[2] + (before[2] - prev[2]) * ahead / dt

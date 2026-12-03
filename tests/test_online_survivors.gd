@@ -298,7 +298,7 @@ func _main() -> void:
 		test_owner_the_party_plays_through_the_room,
 		test_owner_a_player_joins_and_a_player_leaves,
 		test_owner_the_host_leaves,
-		test_owner_a_hand_never_holds_the_fight,
+		test_owner_a_hand_holds_the_party,
 	]
 	for mode in [PartyNet.ROLLBACK, PartyNet.OWNER]:
 		PartyNet.forced = mode
@@ -467,7 +467,8 @@ func test_owner_the_party_plays_through_the_room() -> void:
 	_check(first.game.run.party_size() == 2, "the run holds both players")
 	_check(first.game.run.run_level >= 1, "the party earned a run level (%d)" % first.game.run.run_level)
 	for p in party:
-		_check(p.descent.frame() > PLAY_TICKS + 5, "%s played (tick %d)" % [p.name, p.descent.frame()])
+		# (a hand of cards holds the clock of every machine, so the tick count trails the calls by the pauses)
+		_check(p.descent.frame() > 300, "%s played (tick %d)" % [p.name, p.descent.frame()])
 		_check(p.descent.owner_transport.received > 20, "%s heard the other (%d datagrams)" % [p.name, p.descent.owner_transport.received])
 		_check(not p.descent.desynced(), "nothing to desync")
 	_check(first.owner.is_host() and not guest.owner.is_host(), "the lowest seat is the host")
@@ -540,7 +541,7 @@ func test_owner_the_host_leaves() -> void:
 	_check(not party[1].descent.game.run.seated[0], "the old host's seat is free")
 
 
-func test_owner_a_hand_never_holds_the_fight() -> void:
+func test_owner_a_hand_holds_the_party() -> void:
 	seed(1)
 	var room := _room(2)
 	var party := _go_in(room)
@@ -548,17 +549,18 @@ func test_owner_a_hand_never_holds_the_fight() -> void:
 	var host: OnlineSurvivors = party[0].descent
 	var guest: OnlineSurvivors = party[1].descent
 	host.game.run.waiting[0] = 1
+	_play_owner(room.net, party, 30, [party[0]])
+	_check(not host.game.hands[0].is_empty(), "the host has a hand of cards")
 	var tick: int = host.game.sim.tick
 	var guest_tick: int = guest.game.sim.tick
 	_play_owner(room.net, party, 30, [party[0]])
-	_check(not host.game.hands[0].is_empty(), "the host has a hand of cards")
-	_check(host.game.sim.tick == tick + 30 and guest.game.sim.tick == guest_tick + 30, "and the fight went on on both machines")
-	_check(guest.game.hands[1].is_empty() and guest.game.hands[0].is_empty(), "the guest has none")
+	_check(host.game.sim.tick == tick and guest.game.sim.tick == guest_tick, "nobody's fight moves while it is up")
 	var input := SimInput.new()
 	input.pick = 2
 	host.step(NetInput.pack(input))
 	_check(host.game.hands[0].is_empty() and host.game.events.any(func(e): return e.type == "card"), "a pick takes the card")
 	_play_owner(room.net, party, 40)
+	_check(host.game.sim.tick > tick + 20 and guest.game.sim.tick > guest_tick + 20, "and the fight goes on")
 	_check(guest.game.cards[0] != null, "the guest still has the host's character")
 
 

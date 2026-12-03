@@ -51,11 +51,16 @@ var _seed := 1
 var cfg: SurvivorConfig
 ## `run` under the name OwnerSession knows a game's runner by.
 var runner: SurvivorRun
-## Party netcode (OwnerSession): this machine's seat (-1: the rollback netcode or a solo game), whether a hand holds
-## the fight (the party's does not: a slow friend only slows themselves), and the shape of the world state.
+## Party netcode (OwnerSession): this machine's seat (-1: the rollback netcode or a solo game), whether a hand holds the
+## fight as it does in the rollback party (Ricardo, 2026-11-04: nobody's fight moves while any seated player holds a
+## hand, 15 seconds at most; each machine pauses itself when it hears of a hand), and the shape of the world state.
 var owner_own := -1
-var owner_no_pause := false
+var owner_pause := true
 var owner_light_states := true
+var _hand_open: Array[bool] = [false, false, false, false]
+var _hand_ver := {}
+var _hand_serial := 0
+var _hand_told := false
 var _slot_ver := {}
 var _card_notes: Array = []
 var _card_serial := 0
@@ -162,8 +167,8 @@ func step(inputs: Array[SimInput]) -> void:
 
 ## Whether the fight waits for a hand to be picked.
 func waiting_for_cards() -> bool:
-	if owner_no_pause:
-		return false
+	if owner_own >= 0:
+		return owner_paused()
 	for k in SEATS:
 		if run.seated[k] and not hands[k].is_empty():
 			return true
@@ -404,6 +409,7 @@ func _vacate(seat: int) -> void:
 	run.waiting[seat] = 0
 	cards[seat] = null
 	hands[seat] = []
+	_hand_open[seat] = false
 	_dirty[seat] = true
 
 
@@ -519,9 +525,11 @@ func unpack(text: String) -> bool:
 # --- The party where the owner decides (OwnerSession; docs/design/online-combat.md, docs/design/survivors.md) ---
 # The host decides what is shared: the horde (spawns, AI, Health), the shards on the ground, the clock, the run levels,
 # the act's bosses, the end. Each player's machine decides its own fighter, the hits it takes, its own hand of cards and
-# the card it picks. A hand never holds the fight (`owner_no_pause`): the 15 seconds a hand waits before its first card
-# is picked for the player run while the horde goes on. The monsters' spawns and the shards that drop travel as notes
-# (reliable, small); the counters and the act as a light world state; the recipes of every monster as the whole one.
+# the card it picks. A hand holds the party as it does in the rollback one (Ricardo, 2026-11-04): a machine whose player
+# holds a hand tells the others (a note), and every machine stands still while any seated player holds one; a hand left
+# alone 15 seconds (`PICK_TICKS`) picks its first card, and a player who leaves frees the seat and with it the hold. The
+# monsters' spawns and the shards that drop travel as notes (reliable, small); the counters and the act as a light world
+# state; the recipes of every monster as the whole one.
 
 ## Where a slot waits that a guest made only to keep the numbers of the host's.
 const PLACEHOLDER_AT := Vector2i(90000, 90000)
@@ -531,6 +539,7 @@ const PLACEHOLDER_AT := Vector2i(90000, 90000)
 func owner_before_step(_is_host: bool, own_seat: int, input: SimInput) -> void:
 	events.clear()
 	if own_seat < 0 or not run.seated[own_seat] or cards[own_seat] == null:
+		_hand_note(own_seat, false)
 		return
 	var picks: Array[SimInput] = []
 	for k in SEATS:
@@ -543,6 +552,31 @@ func owner_before_step(_is_host: bool, own_seat: int, input: SimInput) -> void:
 			picks[own_seat] = timed
 	_pick_cards(picks)
 	_deal_hands(own_seat)
+	_hand_note(own_seat, not hands[own_seat].is_empty())
+
+
+## Tells the others when this player's hand opens or closes (they pause while it is open).
+func _hand_note(seat: int, open: bool) -> void:
+	if open == _hand_told:
+		return
+	_hand_told = open
+	_hand_serial += 1
+	_card_notes.append({"k": "hand", "seat": seat, "open": open, "v": _hand_serial})
+
+
+## Whether the fight stands still on this machine: a seated player holds a hand (this one's own, or one it was told of).
+func owner_paused() -> bool:
+	if not owner_pause:
+		return false
+	for k in SEATS:
+		if not run.seated[k]:
+			continue
+		if k == owner_own:
+			if not hands[k].is_empty():
+				return true
+		elif _hand_open[k]:
+			return true
+	return false
 
 
 func owner_after_step(_is_host: bool, _own_seat: int) -> void:
@@ -655,6 +689,10 @@ func owner_apply_note(from: int, n: Dictionary) -> Variant:
 			run.log_party = true
 		"card":
 			_apply_card(from, n)
+		"hand":
+			if n.seat == from and n.seat != owner_own and _hand_ver.get(from, 0) < int(n.v):
+				_hand_ver[from] = int(n.v)
+				_hand_open[from] = n.open
 	return null
 
 

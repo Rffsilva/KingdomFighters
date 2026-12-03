@@ -25,6 +25,8 @@ const SAVE_EVERY := 3
 const SNAPSHOT_BUDGET := 24
 const RELEVANCE_PX := 900
 const WORLD_EVERY := 30
+## A guest does not simulate a monster that has no action and is further than this from its own fighter (CombatSim.owner_far_px).
+const FAR_PX := 420
 const FULL_EVERY := 5
 
 ## The party the Survivors party scene plays (set by the Online courtyard when the host starts the run).
@@ -122,7 +124,7 @@ func _start_rollback(joining: bool, sheets: Array) -> void:
 
 
 ## OwnerSession: this machine's game has its own fighter and a replica of every other; the machine of the lowest seat
-## is the host (the horde, the shards, the clock). A hand of cards never holds the fight. A newcomer builds a game with
+## is the host (the horde, the shards, the clock). A hand of cards holds every machine's fight, as in the rollback party. A newcomer builds a game with
 ## nobody in it and waits for the host's (HELLO, then the game as text).
 func _start_owner(joining: bool, sheets: Array) -> void:
 	var members: Array = []
@@ -130,9 +132,9 @@ func _start_owner(joining: bool, sheets: Array) -> void:
 		if seat_ids[k] >= 0:
 			members.append(k)
 	game = SurvivorGame.new([] if joining else sheets, seed_value, side)
-	game.owner_no_pause = true
 	game.sim.owner_net = true
 	game.sim.owner_lead_ticks = OwnerSession.DEFAULT_LEAD
+	game.sim.owner_far_px = FAR_PX
 	game.run.log_party = true
 	var host_seat: int = members[0] if not members.is_empty() else 0
 	if joining:
