@@ -25,6 +25,7 @@ const SAVE_PATH := "user://tutorial.cfg"
 ## Where progress is kept (tests point it elsewhere).
 static var save_path := SAVE_PATH
 const COURTYARD := "res://scenes/courtyard.tscn"
+const ONLINE := "res://scenes/online.tscn"
 
 ## The one level to play (a LessonData.Level), or -1 for all three in order.
 ## The courtyard's Helper sets it to teach one level on its own; it is used
@@ -331,6 +332,12 @@ func leave() -> void:
 	get_tree().paused = false
 	if level_only >= 0 and not _is_first_fight:
 		load("res://scripts/game/courtyard.gd").arrive_at = &"helper"
+	# A First fight started on the way into a Kingdom goes back to that door.
+	if _is_first_fight and OnlineMode.first_fight_back:
+		OnlineMode.first_fight_back = false
+		OnlineMode.skip_single = true
+		get_tree().change_scene_to_file(ONLINE)
+		return
 	# A lesson taught from a server's room goes back into it.
 	var room := OnlineMode.visit_return() if level_only >= 0 else ""
 	get_tree().change_scene_to_file(room if room != "" else COURTYARD if level_only >= 0 else MAIN_MENU)

@@ -26,6 +26,9 @@ static var pending_join := ""
 static var pending_confirm := ""
 ## Set by the main menu's Play with a saved sign-in: an account with one Kingdom skips the list.
 static var skip_single := false
+## The First fight was started from here for a first character: the tutorial
+## comes back to this scene (Tutorial.leave) and on to the Kingdom.
+static var first_fight_back := false
 ## Why the last room ended, shown once on the next visit.
 static var notice := ""
 ## Set when a Kingdom's room was lost to the connection (a server restart, a
@@ -326,10 +329,20 @@ func _open_creator() -> void:
 	_creator.roster.load_saved()
 	_creator.rules = _rules()
 	_creator.create_only_slot = free
+	var first_ever := _roster.slots.count(null) == _roster.slots.size()
 	_creator.create_finished.connect(func():
 		_reload_roster()
-		slot = free if free < _roster.slots.size() and _roster.slots[free] != null else slot
-		_close_creator())
+		var made := free < _roster.slots.size() and _roster.slots[free] != null
+		slot = free if made else slot
+		_close_creator()
+		# A device's first character plays the First fight once, then comes back.
+		var tutorial := load("res://scripts/game/tutorial.gd")
+		if made and first_ever and DisplayServer.get_name() != "headless" and tutorial.first_fight_due(true):
+			first_fight_back = true
+			tutorial.first_fight = true
+			tutorial.only_level = 0
+			_drop_link()
+			get_tree().change_scene_to_file("res://scenes/tutorial.tscn"))
 	_root.add_child(_creator)
 
 
