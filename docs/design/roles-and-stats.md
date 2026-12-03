@@ -38,7 +38,7 @@ Ricardo wants WoW's holy trinity (tanks, healers, damage) with roles that come f
 | Stamina for attacks, dodge, parry, block | Gone. Attacks are limited by their frames. Dodge: **2 charges**, one back every 3 s (Proposed) |
 | Parry (everyone) | Gone. Block is a short **timed** defense, today's parry window `2 / 14 / 6`, for shield weapons only; a missed Block's recovery is its only cost (decided) |
 | Held shield block, Seal / Catalyst / Buckler blocks | Gone |
-| Perfect parry rewards | **Simpler Perfect Block (decided 2026-12-03)**: a Block negates the hit and adds poise damage to the attacker; a Block in the first 5 active frames is a Perfect Block: the attacker is Stunned (never a Boss) and the blocker's next hit within 90 frames deals +60%. Nothing else: no riposte after a normal Block, no deflect, no streak, no counter, no cancel immunity, one Super-gauge number, one hitstop number |
+| Perfect parry rewards | **Removed 2026-12-03** (Ricardo: it doesn't fit the new slow play style). Block is one plain timed defense: the hit is negated, the attacker takes poise damage, the Super gauge fills. No Perfect tier, no stun from a Block, no bonus hit |
 | AI backs off when tired | AI backs off on a timer after an attack string (a number in its profile) |
 
 ## Threat and roles

@@ -380,11 +380,10 @@ Written [b]SF / AF / RF[/b]: the Fists' first Combo hit is %s, their last %s.
 
 
 static func _defending(c: SimConfig, _r: StatRules, h: Color) -> String:
-	return _section("Block, dodge and poise", h, "How to stop or avoid a hit, how a full poise bar stuns a fighter, and the effects that last after a hit.") + """[b]Block[/b] (the Unique button, with a [b]shield weapon[/b]): a short, timed window that stops a hit: %s. Nobody else defends: only shield weapons block. A Block catches a hit from any direction while it is active, and a successful one makes you immune until its recovery ends. A missed Block costs only its recovery. A blocked hit deals no damage and adds %d%% of its poise damage to the attacker's poise bar (a full bar stuns them); a blocked projectile just disappears. A Block that catches the hit in its first %d active frames is a [b]Perfect Block[/b]: it stuns the attacker at once (not a Boss, and not while it is immune from a stun), and your next hit within %d frames deals %d%% more damage. That is all it gives. Any Block fills the Super gauge as if you had dealt %d%% of the hit's damage. A Block doesn't push the attacker away: they're left right in front of you.
+	return _section("Block, dodge and poise", h, "How to stop or avoid a hit, how a full poise bar stuns a fighter, and the effects that last after a hit.") + """[b]Block[/b] (the Unique button, with a [b]shield weapon[/b]): a short, timed window that stops a hit: %s. Nobody else defends: only shield weapons block. A Block catches a hit from any direction while it is active, and a successful one makes you immune until its recovery ends. A missed Block costs only its recovery. A blocked hit deals no damage and adds %d%% of its poise damage to the attacker's poise bar (a full bar stuns them); a blocked projectile just disappears. A Block fills the Super gauge as if you had dealt %d%% of the hit's damage. Nothing else happens: there is no Perfect Block. A Block doesn't push the attacker away: they're left right in front of you.
 [b]Dodge[/b]: a dash in any of the 8 directions, invulnerable from its very first frame (%s, fixed length). It spends one of your dodge charges. Projectiles pass through a dodging fighter.
 [b]Dash attack[/b]: press the Combo in the last %d frames of a dodge: it cancels the rest of the dodge and hits at once.""" % [
-		_sf_af_rf(SHIELD_BLOCK), c.block_poise_percent, c.perfect_block_frames,
-		c.block_bonus_frames, c.perfect_block_bonus_percent, c.block_gauge_percent,
+		_sf_af_rf(SHIELD_BLOCK), c.block_poise_percent, c.block_gauge_percent,
 		_sf_af_rf(DODGE), c.dash_attack_window_frames]
 
 

@@ -180,7 +180,7 @@ func _count(s: LessonStep) -> int:
 					n += 1
 			"parry":
 				if e.target == 0 and s.goal == LessonStep.Goal.PARRY:
-					if (not s.projectile or _is_projectile(e)) and (not s.perfect or e.get("perfect", false)):
+					if (not s.projectile or _is_projectile(e)):
 						n += 1
 			"evade":
 				if e.target == 0 and s.goal == LessonStep.Goal.EVADE:

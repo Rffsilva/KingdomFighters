@@ -57,7 +57,7 @@ const RATES := {
 	"poise_breaks": 6.9, "multi_hits": 0.4, "status": 8.9,
 	"specials_cast": 4.8, "special_hits": 5.8, "supers_used": 7.3,
 	"use_special": 2.8, "cast_special": 2.3, "use_super": 19.9, "cast_super": 7.3,
-	"guards": 1.4, "parries": 1.0, "perfect_parries": 0.2, "chains": 1.7, "chain_kills": 0.2, "far_hits": 1.2,
+	"guards": 1.4, "parries": 1.0, "chains": 1.7, "chain_kills": 0.2, "far_hits": 1.2,
 }
 ## Theme order, names and what their quest asks.
 const THEMES := [
@@ -84,7 +84,7 @@ const SHAPE := ["stats", "practice", "purpose", "level", "theme", "feat", "level
 ## the Skill the step before taught; "status" any status an earlier step
 ## inflicts.
 const PURPOSE_COUNTERS := {
-	"reversal": ["perfect_parries", "parries"],
+	"reversal": ["parries"],
 	"mobility": ["evades", "evades"],
 	"starter": ["chains", "chains"],
 	"extender": ["prev", "chains"],
@@ -125,8 +125,7 @@ const TEXTS := {
 	"kills_elite": "Defeat %d Champions or Elites",
 	"hits_taken": "Take %d hits from enemies",
 	"guards": "Block or parry %d attacks",
-	"parries": "Parry %d attacks",
-	"perfect_parries": "Land %d Perfect Blocks",
+	"parries": "Block %d hits",
 	"evades": "Dodge through %d attacks",
 	"comebacks": "Recover from under 25%% Health %d times",
 	"chains": "Finish %d Combo chains",

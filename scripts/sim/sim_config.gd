@@ -13,17 +13,10 @@ extends Resource
 ## Dash attacks: the medium attack can be pressed in this many last frames of
 ## the dodge. It cancels the rest of the dodge and skips its own SF.
 @export var dash_attack_window_frames := 10
-## Block (simpler Perfect Block, decided 2026-12-03). A hit caught by Block deals
-## no damage and the attacker's poise bar takes the hit's poise damage times
-## `block_poise_percent`. A hit caught in the first `perfect_block_frames` active
-## frames is a Perfect Block: the attacker is Stunned (the one stun function, so
-## bosses never are and its immunity applies), and the blocker's next hit within
-## `block_bonus_frames` deals `perfect_block_bonus_percent` more damage. That is
-## all a Perfect Block gives; a normal Block gives no bonus.
-@export var perfect_block_frames := 5
+## Block (decided 2026-12-03, no Perfect tier): a hit caught in the Block window
+## deals no damage, adds poise damage to the attacker (the ordinary poise rule
+## stuns a full bar) and fills the Super gauge. Nothing else.
 @export var block_poise_percent := 100
-@export var block_bonus_frames := 90
-@export var perfect_block_bonus_percent := 60
 ## A Block freezes both fighters for this many frames, so it lands with weight.
 @export var block_hitstop_frames := 8
 ## A Block (either kind) fills the Super gauge as if it had dealt this percent of

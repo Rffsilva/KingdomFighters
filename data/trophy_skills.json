@@ -408,10 +408,10 @@
 	"deeds": [
 		{
 			"id": "deed_parry",
-			"name": "Perfect guard",
-			"counter": "perfect_parries",
-			"text": "Land %d Perfect Blocks",
-			"hint": "A guard held at just the right moment says more than a wall.",
+			"name": "Guard",
+			"counter": "parries",
+			"text": "Block %d hits",
+			"hint": "A shield held in time says more than a wall.",
 			"steps": [
 				{
 					"skill": "res://data/specials/trophies/shield_wall_skill.tres",

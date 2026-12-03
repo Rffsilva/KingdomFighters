@@ -237,10 +237,7 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 		"block":
 			_add(out, map.defense_sound(e.defense, false), target.pos)
 		"parry":
-			if e.get("perfect", false):
-				_add(out, &"parry_perfect", target.pos)
-			else:
-				_add(out, map.defense_sound(e.defense, true), target.pos)
+			_add(out, map.defense_sound(e.defense, true), target.pos)
 		"evade":
 			_add(out, &"evade", target.pos, 0.8)
 		"ko":

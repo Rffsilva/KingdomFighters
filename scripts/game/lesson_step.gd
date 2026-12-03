@@ -57,8 +57,6 @@ enum Goal {
 @export var from_roles: Array[StringName] = []
 ## HIT: the opponent's combo count after the hit is at least this.
 @export var min_combo := 0
-## PARRY: only Perfect Blocks count (the first moments of the Block).
-@export var perfect := false
 ## HURT: only hits the Barrier absorbed (some or all of) count.
 @export var barrier := false
 ## PARRY (a Block): only projectiles count.

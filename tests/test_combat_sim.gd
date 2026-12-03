@@ -1093,7 +1093,6 @@ func _without_parry_punishment(sim: CombatSim) -> void:
 	sim.config.player_stun_frames = 0
 	sim.config.rank_stun_frames = [0, 0, 0, 0]
 	sim.config.block_poise_percent = 0
-	sim.config.perfect_block_bonus_percent = 0
 
 
 ## Dummy with Fists attacks the player with a light; the player parries it.

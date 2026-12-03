@@ -1421,14 +1421,10 @@ func _resolve_hits() -> void:
 			continue
 		if r.type == "parry":
 			# The Block rule (2026-12-03): the hit is negated and the attacker's poise
-			# takes it; a Perfect Block also stuns the attacker and gives the blocker's
-			# next hit a bonus. A blocked projectile just disappears.
-			var perfect := is_perfect_block(t)
+			# takes it (a full bar stuns by the ordinary rule). A blocked projectile
+			# just disappears. Nothing else.
 			var block_recovery := t.action.recovery if t.action else 0
 			t.riposte_ticks = config.riposte_ticks
-			if perfect:
-				t.block_bonus_percent = config.perfect_block_bonus_percent
-				t.block_bonus_ticks = config.block_bonus_frames
 			_fill_from_block(t, r.damage_milli)
 			var freeze := config.block_hitstop_frames
 			if config.sim_hitstop:
@@ -1436,12 +1432,11 @@ func _resolve_hits() -> void:
 				if r.melee:
 					f.hitstop_ticks = maxi(f.hitstop_ticks, freeze)
 			if r.melee:
-				_punish_blocked(f, r.poise, perfect)
+				_punish_blocked(f, r.poise)
 			var parried := _event(r)
 			parried["hitstop"] = freeze
 			parried["melee"] = r.melee
 			parried["defense"] = t.action.id if t.action else &""
-			parried["perfect"] = perfect
 			t.clear_action()
 			t.status = FighterState.Status.BLOCKSTUN
 			t.stun_ticks = a.blockstun
@@ -1470,11 +1465,6 @@ func _resolve_hits() -> void:
 		# Mark (the Ranger's unique): every hostile hit on a marked target hits harder.
 		if t.mark_ticks > 0 and hostile(t, f):
 			more += t.mark_percent
-		# The Perfect Block's bonus: the first hit after it hits harder (once).
-		if f.block_bonus_ticks > 0:
-			more += f.block_bonus_percent
-			f.block_bonus_ticks = 0
-			f.block_bonus_percent = 0
 		if more > 0:
 			damage_milli = damage_milli * (100 + more) / 100
 		# Barbs attributes: the hit also deals a share of the wearer's Thorns damage.
@@ -2891,31 +2881,21 @@ func _advance_stagger(f: FighterState, index: int) -> void:
 	_check_ko(f, index)
 
 
-## Whether `t`'s Block is in its first active frames: a Perfect Block.
-func is_perfect_block(t: FighterState) -> bool:
-	var a := t.action
-	if a == null or a.kind != ActionData.Kind.BLOCK or t.status != FighterState.Status.ACTION:
-		return false
-	var into := t.action_tick - a.startup
-	var frames := config.perfect_block_frames
-	return into >= 0 and into < frames
-
-
 ## A Block fills the Super gauge as if it had dealt part of the blocked hit's damage.
 func _fill_from_block(t: FighterState, damage_milli: int) -> void:
 	_gain_super(t, damage_milli * config.block_gauge_percent / 100, config.super_gain_milli_per_damage)
 
 
 ## The attacker of a blocked melee hit: its poise bar takes the hit's poise
-## damage, and a Perfect Block stuns it outright (a full bar stuns too). Both go
-## through the stun function: bosses are never stunned, and its immunity applies.
-func _punish_blocked(f: FighterState, poise_level: int, perfect: bool) -> void:
+## damage, and a full bar stuns it through the stun function (bosses are never
+## stunned, and its immunity applies).
+func _punish_blocked(f: FighterState, poise_level: int) -> void:
 	if BossRules.is_boss(f) or f.status == FighterState.Status.KO:
 		return
 	if f.stun_immunity_ticks <= 0:
 		f.poise_milli += poise_damage_milli(f, poise_level) * config.block_poise_percent / 100
 	f.poise_delay_ticks = config.poise_drain_delay_frames
-	if perfect or f.poise_milli >= poise_max_of(f) * 1000:
+	if f.poise_milli >= poise_max_of(f) * 1000:
 		_stun(f, fighters.find(f))
 
 
@@ -3797,7 +3777,7 @@ func _is_resting(f: FighterState) -> bool:
 	if (not f.dormant or f.status != FighterState.Status.FREE or f.hitstop_ticks != 0
 			or f.parry_immunity_ticks != 0 or f.buff_ticks != 0 or f.root_immunity_ticks != 0 or f.stun_immunity_ticks != 0
 			or f.status_ticks > 0 or f.stagger_milli > 0 or f.buffer_ticks != 0
-			or f.barrier_delay_ticks != 0 or f.momentum_ticks != 0 or f.riposte_ticks != 0 or f.mark_ticks != 0 or f.hex_ticks != 0 or f.block_bonus_ticks != 0 or f.poise_milli != 0 or f.poise_delay_ticks != 0 or f.stats.infinite_super):
+			or f.barrier_delay_ticks != 0 or f.momentum_ticks != 0 or f.riposte_ticks != 0 or f.mark_ticks != 0 or f.hex_ticks != 0 or f.poise_milli != 0 or f.poise_delay_ticks != 0 or f.stats.infinite_super):
 		return false
 	var d := _derived(f)
 	return (f.health_milli >= d[0] and f.dodge_charges >= rules.dodge_charges
@@ -3858,10 +3838,6 @@ func _advance_timers(f: FighterState, index: int) -> void:
 	if f.hex_ticks == 0:
 		f.hex_owner = -1
 		f.hex_percent = 0
-	if f.block_bonus_ticks > 0:
-		f.block_bonus_ticks -= 1
-		if f.block_bonus_ticks == 0:
-			f.block_bonus_percent = 0
 	# During hit freeze, action and stun timers and the buffer countdown pause.
 	var frozen := f.hitstop_ticks > 0
 	if frozen:

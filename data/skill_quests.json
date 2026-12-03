@@ -279,9 +279,9 @@
 				{
 					"skill": "res://data/specials/black_frost.tres",
 					"count": 4,
-					"counter": "perfect_parries",
+					"counter": "parries",
 					"kind": "purpose",
-					"text": "Land %d Perfect Blocks"
+					"text": "Block %d hits"
 				},
 				{
 					"skill": "res://data/specials/bramble_snare.tres",
@@ -1152,9 +1152,9 @@
 				{
 					"skill": "res://data/specials/moment_of_the_hunt.tres",
 					"count": 4,
-					"counter": "perfect_parries",
+					"counter": "parries",
 					"kind": "purpose",
-					"text": "Land %d Perfect Blocks"
+					"text": "Block %d hits"
 				},
 				{
 					"skill": "res://data/supers/perfect_kill.tres",
@@ -1585,9 +1585,9 @@
 				{
 					"skill": "res://data/specials/somersault_kick.tres",
 					"count": 4,
-					"counter": "perfect_parries",
+					"counter": "parries",
 					"kind": "purpose",
-					"text": "Land %d Perfect Blocks"
+					"text": "Block %d hits"
 				},
 				{
 					"skill": "res://data/specials/thunder_clap.tres",
@@ -2149,11 +2149,11 @@
 		},
 		{
 			"id": "deed_parry",
-			"name": "Perfect guard",
+			"name": "Guard",
 			"family": "Deed",
-			"counter": "perfect_parries",
-			"text": "Land %d Perfect Blocks",
-			"hint": "A guard held at just the right moment says more than a wall.",
+			"counter": "parries",
+			"text": "Block %d hits",
+			"hint": "A shield held in time says more than a wall.",
 			"steps": [
 				{
 					"skill": "res://data/specials/trophies/shield_wall_skill.tres",

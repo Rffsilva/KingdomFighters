@@ -192,8 +192,6 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 				if e.get("target", -1) == me and e.get("attacker", -1) != me:
 					_count("guards", 1)
 					_count("parries", 1)
-					if e.get("perfect", false):
-						_count("perfect_parries", 1)
 			"evade":
 				if e.get("target", -1) == me and e.get("attacker", -1) != me:
 					_count("evades", 1)
