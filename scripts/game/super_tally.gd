@@ -8,7 +8,7 @@ extends RefCounted
 ## hits taken in Hyperarmor, hits on Marked enemies, familiar hits and Health
 ## healed, enemies defeated by race and bosses beaten (a kill counts for the
 ## whole party); and since Skill quests v3 (docs/design/skill-quests.md) what
-## the player does: guards, parries and Perfect parries, evades, hits taken,
+## the player does: guards, parries and Perfect Blocks, evades, hits taken,
 ## comebacks from under 25% Health, Combo chains finished and chain kills,
 ## poise breaks, multi-hits, far hits, statuses inflicted by id, Specials cast
 ## and their hits, Supers used, kills (all, Champions or Elites, by race),
@@ -192,8 +192,6 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 				if e.get("target", -1) == me and e.get("attacker", -1) != me:
 					_count("guards", 1)
 					_count("parries", 1)
-					if e.get("perfect", false):
-						_count("perfect_parries", 1)
 			"evade":
 				if e.get("target", -1) == me and e.get("attacker", -1) != me:
 					_count("evades", 1)

@@ -29,7 +29,6 @@ func _tick() -> void:
 	if _frames == START_FRAME and sim != null:
 		sim.fighters[0].pos = Vector2i(-APART_PX * CombatSim.UNITS_PER_PX, TOP_PX * CombatSim.UNITS_PER_PX)
 		sim.fighters[1].pos = Vector2i(APART_PX * CombatSim.UNITS_PER_PX, TOP_PX * CombatSim.UNITS_PER_PX)
-		sim.fighters[0].perfect_streak = 3
 		_scene.view.on_step([
 			{"type": "parry", "attacker": 1, "target": 0, "perfect": true},
 			{"type": "parry", "attacker": 0, "target": 1, "perfect": true},

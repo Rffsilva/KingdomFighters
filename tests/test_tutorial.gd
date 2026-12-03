@@ -166,9 +166,15 @@ func test_demo_tracks_parse() -> void:
 ## dodge once it's over, doesn't count.
 ## No flinch (2026-12-02): a dodge cancels any recovery, a whiffed heavy's too.
 func test_a_dodge_cancels_a_whiffed_attack_too() -> void:
-	var l := _lesson("07_combo_routes.tres").duplicate()
+	var l := _lesson("02_attacks.tres").duplicate()
 	l.opponent_pos = Vector2i(400, 0)
-	var runner := TutorialRunner.new(l, 3)
+	var goal_step := LessonStep.new()
+	goal_step.goal = LessonStep.Goal.START
+	goal_step.roles.append(&"dodge")
+	goal_step.from_roles.append_array([&"light", &"medium", &"heavy"])
+	var steps: Array[LessonStep] = [goal_step]
+	l.steps = steps
+	var runner := TutorialRunner.new(l, 0)
 	var track := TutorialRunner.parse_track(PackedStringArray(["10 heavy", "26 dodge W", "40 dodge W", "70 dodge W"]))
 	var done := false
 	for t in 200:

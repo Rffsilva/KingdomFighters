@@ -204,7 +204,7 @@ def unit(id, title, desc, category, **kw):
 # doesn't chain, never retreats.
 BASE_AI = dict(aggro_range=900, spacing=70, spacing_tolerance=20, reach_margin=8,
                combo_percent=0, dash_in_percent=0, dash_attack_percent=0, reaction_frames=8,
-               parry_percent=0, dodge_percent=0, projectile_warning_ticks=0, punish_percent=25,
+               block_percent=0, dodge_percent=0, projectile_warning_ticks=0, punish_percent=25,
                super_combo_percent=0, special_combo_percent=0, super_reversal_percent=0,
                super_ranged_percent=0, big_super_percent=0, followup_percent=0,
                retreat_after_string_ticks=0)

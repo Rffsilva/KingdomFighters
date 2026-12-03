@@ -40,8 +40,6 @@ const BURST_POWER := 1.0
 const IMPACT_REACH := 150.0
 const IMPACT_BIG := 1.7
 const IMPACT_POWER := 0.75
-const PARRY_REACH := 260.0
-const PARRY_POWER := 1.0
 ## Steel throws little light.
 const PHYSICAL_SHARE := 0.3
 const PHYSICAL := [&"blunt", &"slash", &"pierce"]
@@ -213,9 +211,6 @@ func _draw_lights() -> void:
 		var share := PHYSICAL_SHARE * 2.0 if im.type in PHYSICAL else 1.0
 		_pool(v.to_screen(im.pos), IMPACT_REACH * sqrt(ArenaView.impact_size(im)), colors[1].lerp(Color.WHITE, 0.4),
 			IMPACT_POWER * share * (1.0 - t) * (1.0 - t))
-	for pp in v._perfect_parries:
-		var t := float(pp.age) / ArenaView.PERFECT_PARRY_LIFE
-		_pool(v.to_screen(pp.pos), PARRY_REACH, ArenaView.STYLE.parry_flash, PARRY_POWER * (1.0 - t))
 
 
 func _draw_masks() -> void:
