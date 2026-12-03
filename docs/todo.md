@@ -42,6 +42,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 Everything that waits only for Ricardo to look, listen or play, gathered from the sections they were in (2026-11-11, polish thread). A thread that leaves a hand check adds it here, not under its system.
 
 ### Alone, in a browser, on a pad or a phone
+- [ ] **Hand-check the NPC menus by job** (2026-12-03, [design/menu-ui.md](design/menu-ui.md)): at the Armory swap a piece and read the card (green up, red down, requirement chips); at the Skill book stand equip a Skill, open its Tree and read the Quests tab; upgrade a piece at the Celestial Blacksmith and read now → after; on a pad and on a phone.
+  **Status:** ask · **Size:** S · **Waiting for:** Ricardo
 - [ ] **Hand-check Trades step 1** (2026-12-03, [design/trades.md](design/trades.md)): at level 1 walk into the great hall; work each of the four yards on pad, keyboard and touch and judge the timing ring; hammer while an order runs; with a friend at the same yard see the pay rise; leave a hand overnight and collect; read "This week" at the throne.
   **Status:** ask · **Size:** S · **Waiting for:** Ricardo
 - [ ] **Ricardo's hand checks for Half A**: a Crypt floor alone, a Duel Pit duel, a cast and an Interrupt, a Champion's painted heavy. (added 2026-12-02, step 5)
