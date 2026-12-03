@@ -43,7 +43,7 @@ func tab_names() -> Array:
 
 ## The Bank tab shows the compare card of the focused piece against what the character wears.
 func uses_card() -> bool:
-	return true
+	return uses_bank()
 
 
 func _card_state(piece) -> String:

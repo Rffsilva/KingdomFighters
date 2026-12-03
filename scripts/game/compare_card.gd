@@ -155,7 +155,7 @@ func _head(piece) -> void:
 		return
 	_icon.set_item(piece)
 	_name.text = piece.display_name
-	_name.add_theme_color_override("font_color", STYLE.rarity_color(piece.rarity))
+	_name.add_theme_color_override("font_color", STYLE.rarity_color(piece.rarity) if piece.rarity > 0 else STYLE.bone)
 	var tier := "Tier %d" % piece.tier if piece.tier > 0 else ""
 	var plus := "+%d" % piece.gear_level if piece.gear_level > 0 else ""
 	_sub.text = ", ".join(([tier, plus] as Array).filter(func(s): return s != ""))

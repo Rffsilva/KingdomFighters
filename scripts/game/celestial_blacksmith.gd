@@ -69,10 +69,8 @@ func _fill_tab() -> Button:
 func _hint() -> String:
 	if tab == ATTRIBUTE_TAB:
 		return "Jewel of Upgrade: adds an attribute, raises the rarity. Jewel of Shuffle: rerolls one attribute."
-	return ("+%d%% a level. Power to +%d, Chance to +%d (a failure: back to +%d), "
-		+ "Chaos to +%d (a failure destroys it, unless insured).") % [
-		JEWELS.percent_per_level, JEWELS.intensity_until_level, JEWELS.extra_jewels_from_level - 1,
-		JEWELS.fail_to[JEWELS.intensity_until_level], JEWELS.max_level]
+	return "+%d%% a level. From +%d a failure can destroy the piece, unless insured." % [
+		JEWELS.percent_per_level, JEWELS.extra_jewels_from_level]
 
 
 ## Every piece: the character's worn ones, then the Armory's.
