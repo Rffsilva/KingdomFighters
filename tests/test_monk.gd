@@ -235,8 +235,6 @@ func test_monk_weapons_full_gatling_is_a_true_combo() -> void:
 		var light: ActionData = w.light_attack
 		var medium: ActionData = w.medium_attack
 		var heavy: ActionData = w.heavy_attack
-		_check(light.hitstun >= medium.startup + 2 and medium.hitstun >= heavy.startup + 2,
-			"%s: hitstun >= next SF + 2" % w.display_name)
 		var light_hit := light.startup
 		var medium_hit := light_hit + light.hitstop + medium.startup
 		var schedule := {

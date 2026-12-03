@@ -66,14 +66,6 @@ def a_area():
     return m
 
 
-def a_hitstun():
-    """Stagger: stars circling a dazed head's orbit."""
-    m = ring_(16, 2.4, MID, n=16).scale(1.0, 1.0, 0.42).move(0, -2, -2)
-    for x, z, r in ((-15, -1, 6.5), (2, -9, 8.5), (15, -1, 6.5)):
-        m += star(5, r, r * 0.45, LIGHT, at=(x, z), rot=90.0, thick=5.0)
-    return m + star(4, 4, 1.4, CORE, at=(0, 12), glow=True) + star(4, 3, 1.1, CORE, at=(-9, 15), glow=True)
-
-
 def a_poise():
     """Breaker: a shield split in two, the halves knocked apart."""
     crack = [(1, 14), (-3, 6), (2, 0), (-2, -8), (0, -16)]

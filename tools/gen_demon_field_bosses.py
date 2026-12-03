@@ -93,11 +93,11 @@ def cinderwick():
     brand_shot = projectile(d + "brand_projectile.tres", speed=240, lifetime=100, radius=16, spawn_distance=44)
     brand = action(
         d + "brand.tres", "brand", "Brand", "Throws a burning brand down the line: whoever it hits burns.",
-        startup=46, active=4, recovery=50, damage=40, hitstun=26, blockstun=12, poise="heavy", hitstop=12,
+        startup=46, active=4, recovery=50, damage=40, poise="heavy", hitstop=12,
         is_special=True, projectile=brand_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     interest = action(
         d + "interest.tres", "interest", "Interest", "A ring of ledger-fire bursts round him.",
-        startup=60, active=6, recovery=48, damage=36, hitstun=28, blockstun=14, poise="super", hitstop=14,
+        startup=60, active=6, recovery=48, damage=36, poise="super", hitstop=14,
         area_radius=130, push_distance=80, push_frames=10, is_special=True, hit_status=STATUS("burning"), **TELEGRAPH)
     for n in (1, 2, 3):
         buff(d + f"debt_{n}.tres", f"debt_{n}", f"Debt Collected {n}", duration=60,
@@ -128,11 +128,11 @@ def brimstone():
                           burst_radius=96, hit_back_percent=0, hit_back_speed=0, hit_back_fuse=0)
     lob = action(
         d + "magma_lob.tres", "magma_lob", "Magma Lob", "Lobs a blob of magma: it bursts where the ring shows.",
-        startup=50, active=4, recovery=54, damage=44, hitstun=30, blockstun=14, poise="heavy", hitstop=14,
+        startup=50, active=4, recovery=54, damage=44, poise="heavy", hitstop=14,
         is_special=True, projectile=lob_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     pyre = action(
         d + "pyre_ring.tres", "pyre_ring", "Pyre Ring", "A ring of flame bursts round her and shoves you away.",
-        startup=60, active=6, recovery=48, damage=36, hitstun=30, blockstun=14, poise="super", hitstop=14,
+        startup=60, active=6, recovery=48, damage=36, poise="super", hitstop=14,
         area_radius=130, push_distance=90, push_frames=10, is_special=True, hit_status=STATUS("burning"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=260, spacing_tolerance=40, light_weight=12, medium_weight=10, heavy_weight=6,
                  special_weight=42, attack_cooldown_min=70, attack_cooldown_max=120)
@@ -157,11 +157,11 @@ def magistrate():
     sentence_shot = projectile(d + "sentence_projectile.tres", speed=250, lifetime=90, radius=18, spawn_distance=44)
     sentence = action(
         d + "sentence.tres", "sentence", "Sentence", "A bolt of ash down the line: it burns.",
-        startup=48, active=4, recovery=52, damage=40, hitstun=28, blockstun=14, poise="heavy", hitstop=14,
+        startup=48, active=4, recovery=52, damage=40, poise="heavy", hitstop=14,
         is_special=True, projectile=sentence_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     contempt = action(
         d + "contempt.tres", "contempt", "Contempt of Court", "The gavel comes down: a ring of ash shoves you away.",
-        startup=64, active=6, recovery=50, damage=40, hitstun=32, blockstun=14, poise="super", hitstop=14,
+        startup=64, active=6, recovery=50, damage=40, poise="super", hitstop=14,
         area_radius=140, push_distance=90, push_frames=10, is_special=True, hit_status=STATUS("slowed"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=120, spacing_tolerance=30, light_weight=18, medium_weight=16,
                  heavy_weight=18, special_weight=20, attack_cooldown_min=90, attack_cooldown_max=150)
@@ -185,13 +185,13 @@ def axel():
         damage=30, weight=14, requirement=0, melee=True, two_handed=True, soldier_unit="demon_axel")
     sparks = action(
         d + "sparks.tres", "sparks", "Sparks", "A ring of sparks bursts off the anvil.",
-        startup=58, active=6, recovery=48, damage=34, hitstun=28, blockstun=14, poise="super", hitstop=14,
+        startup=58, active=6, recovery=48, damage=34, poise="super", hitstop=14,
         area_radius=120, push_distance=80, push_frames=10, is_special=True, hit_status=STATUS("burning"), **TELEGRAPH)
     slag_shot = projectile(d + "slag_projectile.tres", speed=210, lifetime=80, radius=16, spawn_distance=50,
                            burst_radius=90, hit_back_percent=0, hit_back_speed=0, hit_back_fuse=0)
     slag = action(
         d + "slag_lob.tres", "slag_lob", "Slag Lob", "Flings a gob of slag: it bursts where the ring shows.",
-        startup=52, active=4, recovery=54, damage=46, hitstun=30, blockstun=14, poise="heavy", hitstop=14,
+        startup=52, active=4, recovery=54, damage=46, poise="heavy", hitstop=14,
         is_special=True, projectile=slag_shot, **TELEGRAPH)
     buff(d + "cold_armor.tres", "cold_armor", "Cold Armor", duration=60, damage_taken_percent=50)
     buff(d + "cold_armor_2.tres", "cold_armor_2", "Cold Armor, Twice Forged", duration=60, damage_taken_percent=25)
@@ -230,7 +230,7 @@ def zulvahar():
                             burst_radius=100, hit_back_percent=0, hit_back_speed=0, hit_back_fuse=0)
     crown_fire = action(
         d + "crown_fire.tres", "crown_fire", "Crown Fire", "Hurls fire from his crown: it bursts where the ring shows.",
-        startup=56, active=4, recovery=56, damage=46, hitstun=28, blockstun=12, poise="heavy", hitstop=12,
+        startup=56, active=4, recovery=56, damage=46, poise="heavy", hitstop=12,
         is_special=True, projectile=brand_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=220, spacing_tolerance=40, light_weight=14, medium_weight=14,
                  heavy_weight=18, special_weight=26, attack_cooldown_min=100, attack_cooldown_max=170)

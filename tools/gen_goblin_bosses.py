@@ -216,7 +216,7 @@ def melee(path, id, title, startup, active, recovery, percent, reach, half_width
           push=30, **kw):
     """A boss weapon attack: slow, telegraphed, no Stamina."""
     return action(path, id, title, startup=startup, active=active, recovery=recovery,
-                  damage_percent=percent, hitstun=hitstun, blockstun=14, poise=poise,
+                  damage_percent=percent, poise=poise,
                   hitstop=14, reach=reach, half_width=half_width, push_distance=push, push_frames=8,
                   **TELEGRAPH, **kw)
 
@@ -237,12 +237,12 @@ def warlord():
     crusher = action(
         d + "skull_crusher.tres", "skull_crusher", "Skull Crusher",
         "Raises the cleaver and slams it into the floor: a ring around him, with a long wind-up.",
-        startup=60, active=6, recovery=56, damage=64, hitstun=40, blockstun=16, poise="super", hitstop=16,
+        startup=60, active=6, recovery=56, damage=64, poise="super", hitstop=16,
         area_radius=100, push_distance=70, push_frames=10, is_special=True, hit_status=STATUS("staggered"), **TELEGRAPH)
     charge = action(
         d + "warlords_charge.tres", "warlords_charge", "Warlord's Charge",
         "Lowers a shoulder and runs a long lane through whatever is in the way, then stands staggered.",
-        startup=50, active=14, recovery=72, damage=56, hitstun=40, blockstun=16, poise="heavy", hitstop=16,
+        startup=50, active=14, recovery=72, damage=56, poise="heavy", hitstop=16,
         reach=40, half_width=52, push_distance=80, push_frames=10, is_special=True, move_distance=360, move_start=50, move_frames=14, **TELEGRAPH)
     rally_buff = buff(d + "rallied_buff.tres", "rallied", "Rallied", duration=900, move_speed_percent=110,
                       action_speed_percent=110)
@@ -291,12 +291,12 @@ def hexmaster():
     bolt = action(
         d + "hex_bolt.tres", "hex_bolt", "Hex Bolt",
         "Gathers a slow, heavy bolt of curse and sends it down the line; it poisons.",
-        startup=50, active=4, recovery=52, damage=46, hitstun=30, blockstun=14, poise="heavy", hitstop=14,
+        startup=50, active=4, recovery=52, damage=46, poise="heavy", hitstop=14,
         is_special=True, projectile=bolt_shot, hit_status=STATUS("poisoned"), **TELEGRAPH)
     circle = action(
         d + "curse_circle.tres", "curse_circle", "Curse Circle",
         "A ring of curse bursts around him, slowing everyone in it. A hexed fighter's blows feed his Barrier for six seconds.",
-        startup=64, active=6, recovery=50, damage=38, hitstun=32, blockstun=14, poise="super", hitstop=14,
+        startup=64, active=6, recovery=50, damage=38, poise="super", hitstop=14,
         area_radius=120, push_distance=90, push_frames=10, is_special=True, hex_frames=360, hex_ward_percent=50,
         hit_status=STATUS("slowed"), **TELEGRAPH)
     call = action(
@@ -335,7 +335,7 @@ def hexmaster():
     curse = action(
         d + "curse_bolt.tres", "curse_bolt", "Curse Bolt",
         "A small, slow curse that slows whoever it hits.",
-        startup=40, active=3, recovery=60, damage=14, hitstun=16, blockstun=8, poise="light", hitstop=8,
+        startup=40, active=3, recovery=60, damage=14, poise="light", hitstop=8,
         is_special=True, projectile=curse_shot, hit_status=STATUS("slowed"))
     acolyte_ai = ai(d + "acolyte_ai.tres", aggro_range=700, spacing=220, spacing_tolerance=30,
                     light_weight=20, medium_weight=0, heavy_weight=0, special_weight=45,
@@ -370,7 +370,7 @@ def bomb_king():
     lob = action(
         d + "bomb_lob.tres", "bomb_lob", "Bomb Lob",
         "Lobs a lit bomb: it lands where the ring shows and bursts after its fuse.",
-        startup=44, active=4, recovery=52, damage=60, hitstun=34, blockstun=16, poise="heavy", hitstop=14,
+        startup=44, active=4, recovery=52, damage=60, poise="heavy", hitstop=14,
         is_special=True, projectile=lob_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     plant = []
     for k, (dist, startup, recovery) in enumerate(((110, 50, 1), (230, 8, 1), (350, 8, 62))):
@@ -380,22 +380,22 @@ def bomb_king():
         plant.append((shot, startup, recovery))
     line3 = action(
         d + "bomb_line_3.tres", "bomb_line_3", "Bomb Line", startup=plant[2][1], active=3,
-        recovery=plant[2][2], damage=52, hitstun=34, blockstun=16, poise="heavy", hitstop=14, is_special=True,
+        recovery=plant[2][2], damage=52, poise="heavy", hitstop=14, is_special=True,
         projectile=plant[2][0], hit_status=STATUS("burning"))
     line2 = action(
         d + "bomb_line_2.tres", "bomb_line_2", "Bomb Line", startup=plant[1][1], active=3,
-        recovery=plant[1][2], damage=52, hitstun=34, blockstun=16, poise="heavy", hitstop=14, is_special=True,
+        recovery=plant[1][2], damage=52, poise="heavy", hitstop=14, is_special=True,
         projectile=plant[1][0], hit_status=STATUS("burning"), next_action=line3)
     line = action(
         d + "bomb_line.tres", "bomb_line", "Bomb Line",
         "Plants three bombs in a row in front of him, and they go off one after another.",
-        startup=plant[0][1], active=3, recovery=plant[0][2], damage=52, hitstun=34, blockstun=16,
+        startup=plant[0][1], active=3, recovery=plant[0][2], damage=52,
         poise="heavy", hitstop=14, is_special=True, projectile=plant[0][0],
         hit_status=STATUS("burning"), next_action=line2, **TELEGRAPH)
     blast = action(
         d + "chain_blast.tres", "chain_blast", "Chain Blast",
         "Sets off the vat on his back: a huge burning ring, after the longest wind-up he has.",
-        startup=80, active=8, recovery=60, damage=90, hitstun=44, blockstun=18, poise="super", hitstop=18,
+        startup=80, active=8, recovery=60, damage=90, poise="super", hitstop=18,
         area_radius=190, push_distance=80, push_frames=10, is_special=True, hit_status=STATUS("burning"), **TELEGRAPH)
     lit_buff = buff(d + "lit_buff.tres", "lit_fuse", "Lit Fuse", duration=3600, move_speed_percent=130,
                     action_speed_percent=120)

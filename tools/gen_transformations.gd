@@ -98,8 +98,6 @@ func _init() -> void:
 		cast.active = 6
 		cast.recovery = 20
 		cast.damage = 12
-		cast.hitstun = 40
-		cast.blockstun = 16
 		cast.poise = 4
 		cast.hitstop = Ladder.rung_frames(Ladder.BIG_SUPER)
 		cast.area_radius = 130

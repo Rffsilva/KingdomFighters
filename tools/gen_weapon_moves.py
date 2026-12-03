@@ -41,10 +41,10 @@ def add(n):
 # projectile kind (see PROJECTILE_OF), `hit_status` a status file.
 
 # Enders keep the Combo's one box (reach, half width and cone): they differ by
-# timing, damage, hitstun, step-in, push, a status or a projectile.
+# timing, damage, step-in, push, a status or a projectile.
 ENDERS = {
     "breaker": ("single target: a slower, harder last hit",
-                dict(startup=add(4), recovery=add(2), damage_percent=x(125), hitstun=add(4), push_distance=x(150))),
+                dict(startup=add(4), recovery=add(2), damage_percent=x(125), push_distance=x(150))),
     "rush": ("mobility: the last hit carries you forward",
              dict(move_distance=add(70), damage_percent=x(90), push_distance=x(120))),
     "shot": ("reach: the last hit also looses a shot",
@@ -56,22 +56,22 @@ ENDERS = {
 # Uniques may change their shape (Uniques have their own boxes).
 UNIQUE_TEMPLATES = {
     "impale": ("single target: one long, hard hit",
-               dict(startup=add(4), damage_percent=x(120), hitstun=add(6), reach=add(30), half_width=16)),
+               dict(startup=add(4), damage_percent=x(120), reach=add(30), half_width=16)),
     "lunge": ("mobility: a dash across the floor into the hit",
               dict(move_distance=160, move_start=0, move_frames=12, stop_in_range="true", damage_percent=x(90),
                    startup=add(2))),
     "cleave": ("crowd: a wide swing in front",
                dict(cone_percent=100, half_width=add(20), reach=add(10), damage_percent=x(85))),
     "nova": ("crowd: a burst all around you",
-             dict(area_radius=96, damage_percent=x(85), startup=add(4), hitstun=add(6))),
+             dict(area_radius=96, damage_percent=x(85), startup=add(4))),
     "hook": ("control: pulls the target to you",
-             dict(push_distance=-40, damage_percent=x(85), hitstun=add(8), reach=add(40))),
+             dict(push_distance=-40, damage_percent=x(85), reach=add(40))),
     "volley": ("reach: a fast throw or shot",
                dict(projectile="own", reach=180, damage_percent=x(85), startup=add(-2))),
     "bolt": ("reach: a slow, heavy shot",
              dict(projectile="own", reach=180, damage_percent=x(120), startup=add(6))),
     "repel": ("space: knocks the target far away",
-              dict(push_distance=x(250), damage_percent=x(85), hitstun=add(4))),
+              dict(push_distance=x(250), damage_percent=x(85))),
 }
 
 # Projectiles by kind: the family's own (its Unique's, when it has one) or one
@@ -277,7 +277,6 @@ def family_moves(family):
     heavy = move_of(family, "heavy_attack")
     medium = move_of(family, "medium_attack")
     unique = move_of(family, "unique")
-    medium_hitstun = int(parse((ROOT / medium).read_text())[1]["hitstun"])
     heavy_id = field_id(parse((ROOT / heavy).read_text())[1])
     unique_id = field_id(parse((ROOT / unique).read_text())[1])
     hooks = []
@@ -287,10 +286,6 @@ def family_moves(family):
         over = dict(over)
         move_id = "%s_ender_%s" % (family, template)
         path, used, f = build(family, heavy, move_id, name, purpose, over)
-        # The chain stays a true combo: the medium's hitstun covers the ender's startup + 2.
-        if int(f["startup"]) > medium_hitstun - 2:
-            over["startup"] = medium_hitstun - 2
-            path, used, f = build(family, heavy, move_id, name, purpose, over)
         ender_paths.append(path)
         ender_purposes.append(purpose)
         hooks.append((move_id, heavy_id, used, False, False))

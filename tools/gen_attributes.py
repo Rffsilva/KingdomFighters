@@ -12,7 +12,7 @@ OUT = os.path.join(ROOT, "data", "attributes", "attribute_table.tres")
 
 W, A = 0, 1                      # AttributeData.Face
 ATK, SKL, BODY = 0, 1, 2         # AttributeData.Scope
-EFFECTS = ["LIFESTEAL", "ADD_POISE", "INCREASE_ATTACK_SPEED", "ADD_HITSTUN", "RETIRED_THRIFT",
+EFFECTS = ["LIFESTEAL", "ADD_POISE", "INCREASE_ATTACK_SPEED", "RETIRED_HITSTUN", "RETIRED_THRIFT",
            "ADD_SUPER_GAIN", "INCREASE_PROJECTILE_SPEED", "DECREASE_SPECIAL_COOLDOWN", "DECREASE_SUPER_COST",
            "INCREASE_STATUS_DURATION", "INCREASE_DEFENSES", "ADD_HEALTH", "ADD_MANA_REGEN",
            "RETIRED_SECOND_WIND", "ADD_SUPER_CAPACITY", "ADD_BUFF_SECONDS", "ADD_MOVE_SPEED",
@@ -27,7 +27,8 @@ EFFECTS = ["LIFESTEAL", "ADD_POISE", "INCREASE_ATTACK_SPEED", "ADD_HITSTUN", "RE
 
 # Retired kinds keep their place in the table (a gem is saved as its kind's index) and count as the
 # gem they point to: one Bulwark raises everything a piece gives, so there is no gem per defense.
-RETIRED = {"wellspring": "regrowth", "soul_tap": "surge", "ward": "bulwark", "quickmend": "bulwark", "siphon_soul": "lifesteal",
+# Concussion (hitstun) points at itself: retired and never rolled, but it counts as nothing.
+RETIRED = {"concussion": "concussion", "wellspring": "regrowth", "soul_tap": "surge", "ward": "bulwark", "quickmend": "bulwark", "siphon_soul": "lifesteal",
            "stoic": "bulwark",
            "thrift": "swiftness", "second_wind": "regrowth", "bastion": "poise", "nimble": "fleetfoot",
            "stamina_reservoir": "vitality"}
@@ -42,8 +43,8 @@ ATTRIBUTES = [
      "Add {v} poise level(s) to your attacks"),
     ("swiftness", "Swiftness", W, ATK, "INCREASE_ATTACK_SPEED", (3, 6, 12), 1,
      "Increase the attack speed of your attacks by {v}%"),
-    ("concussion", "Concussion", W, ATK, "ADD_HITSTUN", (1, 2, 4), 1,
-     "Add {v} frame(s) of hitstun to your attacks"),
+    ("concussion", "Concussion", W, ATK, "RETIRED_HITSTUN", (1, 2, 4), 1,
+     "Retired: does nothing"),
     ("thrift", "Thrift", W, ATK, "RETIRED_THRIFT", (5, 10, 20), 1,
      "Retired: counts as Swiftness"),
     ("surge", "Surge", W, ATK, "ADD_SUPER_GAIN", (2, 4, 8), 1,

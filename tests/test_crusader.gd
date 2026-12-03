@@ -270,8 +270,6 @@ func test_dual_censer_flails_full_gatling_is_a_true_combo() -> void:
 
 func test_dawnbreaker_full_gatling_is_a_true_combo() -> void:
 	_gatling_is_a_true_combo(STAR, null)
-	_check(STAR.light_attack.hitstun >= STAR.medium_attack.startup + 2
-		and STAR.medium_attack.hitstun >= STAR.heavy_attack.startup + 2, "hitstun >= next SF + 2")
 
 
 ## Morning Star Crush steps in, so it connects out of one, two or all three

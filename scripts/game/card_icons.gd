@@ -18,7 +18,7 @@ const DIR := "res://art/icons/cards/"
 ## (ArtStyle.aura_colors): every Empower axis has a color of its own.
 const TINTS := {
 	"axis_damage": &"rage", "axis_cast": &"lightning", "axis_range": &"pierce", "axis_area": &"nature",
-	"axis_hitstun": &"holy", "axis_poise": &"blunt", "axis_duration": &"ice", "axis_knock": &"slash",
+	"axis_poise": &"blunt", "axis_duration": &"ice", "axis_knock": &"slash",
 	"axis_cost": &"arcane", "axis_heal": &"sacred",
 	"boon_speed": &"ki", "boon_area": &"fire", "boon_recovery": &"arcane",
 	"magnet": &"lightning", "stat_health": &"rage", "mark_up": &"holy", "mark_evolve": &"holy", "skill_point": &"holy",
