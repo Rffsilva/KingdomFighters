@@ -55,7 +55,26 @@ static func name_cell(row: Dictionary, size := 14) -> Control:
 		text += "  (%s)" % row.note
 	var stat: int = row.get("stat", -1)
 	var cell: Control
-	if stat >= 0:
+	if row.get("icon", &"") == &"mana":
+		# Pictures over text: the Mana drop before the name.
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 6)
+		var drop := TextureRect.new()
+		drop.texture = preload("res://art/ui/buffs/mana.svg")
+		drop.custom_minimum_size = Vector2(size + 4, size + 4)
+		drop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		drop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		drop.modulate = STYLE.mana.lightened(0.35)
+		line.add_child(drop)
+		var l := Label.new()
+		l.text = text
+		l.clip_text = true
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.add_theme_font_size_override("font_size", size)
+		l.add_theme_color_override("font_color", STYLE.bone)
+		line.add_child(l)
+		cell = line
+	elif stat >= 0:
 		cell = StatMarks.named(stat, text, 0.0)
 		cell.tooltip_text = "%s: %d points" % [row.label, row.value]
 	else:

@@ -7,20 +7,20 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "Specials are strong extra moves of your weapon, on keys {special_1}, {special_2} and {special_3} (the left trigger on a pad); the bar at the bottom of the screen (the Skill bar) shows them. Each one has a cooldown shown on its button: a dark sweep that clears when it is ready. Your Combo and Unique hits take time off it, so fight with attacks to bring your Specials back sooner."
-instruction = "Hit the dummy with 5 attacks and watch the Special on {special_1} come back sooner."
-goal = 1
-count = 5
-roles = Array[StringName]([&"light"])
-start_cooldown_percent = 100
-demo = Array[String](["10 light", "40 light", "70 light", "100 light", "130 light"])
+intro = "Specials are strong extra moves of your weapon, on keys {special_1}, {special_2} and {special_3} (the left trigger on a pad); the bar at the bottom of the screen (the Skill bar) shows them. Each one costs Mana: the blue bar under your Health, and the blue drop and number on the Special's button. Your Combo and Unique hits refill it, so a fight goes hit, hit, Special."
+instruction = "Hit the dummy with attacks until you have 50 Mana."
+goal = 13
+amount = 50
+start_mana_percent = 0
+demo = Array[String](["10 light", "40 light", "70 light", "100 light", "130 light", "160 light"])
 
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2")
-intro = "Using a Special starts its cooldown. Ground Slam is the Special on {special_1}: a leap forward ending in a heavy slam on the ground."
+intro = "Using a Special spends its Mana cost. Ground Slam is the Special on {special_1}: a leap forward ending in a heavy slam on the ground. (Specials that Stun, Root, Knock back or Interrupt also wait on a short cooldown, shown as a dark sweep on their button.)"
 instruction = "Now spend it: press {special_1} for Ground Slam."
 goal = 1
 roles = Array[StringName]([&"special"])
+start_mana_percent = 100
 demo = Array[String](["10 sp1"])
 
 [sub_resource type="Resource" id="step_3"]
@@ -29,6 +29,7 @@ intro = "A Special pressed while an attack is still going waits and starts the m
 instruction = "Land a Unique with {unique}, then press {special_2} just before it ends."
 goal = 1
 roles = Array[StringName]([&"special"])
+start_mana_percent = 100
 demo = Array[String](["10 heavy", "62 sp2"])
 
 [sub_resource type="Resource" id="step_4"]
@@ -37,16 +38,17 @@ intro = "Skills go off when you let go of the button. A quick tap casts at once.
 instruction = "Hold {special_2} to aim, then let go to cast it."
 goal = 1
 roles = Array[StringName]([&"special"])
+start_mana_percent = 100
 demo = Array[String](["10 sp2"])
 
 [resource]
 script = ExtResource("1")
-title = "Specials and cooldowns"
+title = "Specials and Mana"
 chapter = "Specials"
 level = 1
 player = ExtResource("3")
 player_pos = Vector2i(-80, 0)
-start_cooldown_percent = 0
+start_mana_percent = 0
 infinite_specials = false
 opponent = ExtResource("4")
 opponent_pos = Vector2i(0, 0)

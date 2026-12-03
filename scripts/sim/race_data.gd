@@ -8,9 +8,9 @@ extends Resource
 
 ## The 8 stats of the race star chart, in chart order. Each has a
 ## `<key>_percent` variable below.
-const STATS: Array[StringName] = [&"health", &"recharge", &"dodge", &"spirit", &"damage", &"speed",
+const STATS: Array[StringName] = [&"health", &"mana", &"dodge", &"spirit", &"damage", &"speed",
 	&"size", &"carry_weight"]
-const STAT_NAMES: Array[String] = ["Health", "Recharge", "Dodge", "Spirit", "Damage", "Speed", "Size",
+const STAT_NAMES: Array[String] = ["Health", "Mana", "Dodge", "Spirit", "Damage", "Speed", "Size",
 	"Carry Weight"]
 
 @export var id: StringName
@@ -21,7 +21,7 @@ const STAT_NAMES: Array[String] = ["Health", "Recharge", "Dodge", "Spirit", "Dam
 ## The amount of Health.
 @export var health_percent := 100
 ## How fast Specials come back (their cooldown divides by this percent).
-@export var recharge_percent := 100
+@export var mana_percent := 100
 ## How fast the dodge's charges come back (percent: 120 = a charge in 1/1.2 of the time).
 @export var dodge_percent := 100
 ## The Super gauge's capacity and how fast it fills.

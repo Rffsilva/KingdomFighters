@@ -108,6 +108,12 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
 - [ ] **Play test the level 11 to 30 dungeons Online and balance them** (added 2026-10-27): the new races, passives and bosses are Proposed numbers and untested in co-op.
   **Status:** on request · **Size:** M · **Waiting for:** the user asking (and play time)
 
+## Mana and combat pace (built 2026-12-03, status entry "Mana returns"; spec: project files `specs/mana-returns.md`)
+- [ ] **Hand-checks for Ricardo** (status: ask): does a fight read hit, hit, Special; is the Mana bar readable on a phone; are the control cooldowns (6 to 8 s) fair; are casts right at 0.4 to 1.5 s; Patient cast and Snap cast on the tree screen.
+- [ ] **Numbers to tune after he plays** (status: blocked on the hand-check): a caster's bar (about 850 Mana at level 30 against 20 to 40 a Special) next to a Strength build's 100; Snap cast hits at about half of the full cast (it loses the cast power bonus and 25%).
+- [ ] **CAST Specials outside `data/skill_pools.json` have no tree**, so no cast nodes (status: on request).
+- [ ] **`docs/content/skill-charts.md` and `data/skill_charts.json`** carry older stale rows (status: ready; rerun `tools/skill_chart.py` in a balance pass).
+
 ## Combat for online play (asked 2026-12-02, design: [design/online-combat.md](design/online-combat.md))
 - [x] **Half A, the rules** (built 2026-12-02: no flinch #1058, casts #1061, painted attacks #1062, tutorial, Glossary, sounds, icons and the before/after check in this step's PR, #1063).
 - [x] **Half B, the owner decides in party play** (built 2026-12-03, steps 6 to 8b: the probe #1071, a floor #1074, dungeons and the Deep #1080, Survivors and the Open World #1083, sieges and realm attacks and the docs made true in bundle I; [design/online-combat.md](design/online-combat.md), [design/online.md](design/online.md), [design/netcode-probe.md](design/netcode-probe.md)).

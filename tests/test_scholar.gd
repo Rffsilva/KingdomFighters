@@ -237,7 +237,7 @@ func test_glyph_bolt_flies_its_range() -> void:
 	var events := _run(sim, 80 + GLYPH_BOLT.startup, {0: _input("x")})
 	_check(_hits(events) == 2 and _taken_milli(sim) - _dot_milli(events) == 2 * GLYPH_BOLT.damage * 1000,
 		"hits twice 380 px away for %d each" % GLYPH_BOLT.damage)
-	_check(sim.fighters[0].special_cd.size() > 0 and GLYPH_BOLT.cooldown_ticks > 0, "starts its cooldown")
+	_check(sim.fighters[0].mana_milli < sim.fighters[0].max_mana() * 1000 and GLYPH_BOLT.mana_cost > 0, "pays its Mana")
 	var far := _sim(SCROLL, null, Vector2i(520, 0), [GLYPH_BOLT])
 	_check(_hits(_run(far, 120 + GLYPH_BOLT.startup, {0: _input("x")})) == 0, "fades before 520 px")
 

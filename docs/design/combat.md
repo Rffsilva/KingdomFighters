@@ -88,9 +88,9 @@ A monster's heavy, Unique and Skills wind up for at least 36 frames (0.6 s) and 
 
 ## Cancels
 **Changed 2026-12-02 (online combat, step 2):** no cancel waits for a hit.
-- **Dodge cancels any recovery** and costs its charge. A dodge also cancels a CAST (the cooldown is kept) or ends a CHANNEL.
+- **Dodge cancels any recovery** and costs its charge. A dodge also cancels a CAST (its Mana and cooldown come back) or ends a CHANNEL.
 - **A Skill (Special or Super) pressed during any action is queued** for `skill_queue_frames` (24, 0.4 s) and starts when the action ends. The queue never waits for a hit.
-- **A Super replaces any action still in its SF**: this is the two-button input rule (see [controls.md](controls.md)). The replaced action's Special cooldown is given back, since it never came out.
+- **A Super replaces any action still in its SF**: this is the two-button input rule (see [controls.md](controls.md)). The replaced action's Mana and cooldown are given back, since it never came out.
 - **Dash attacks**: the **medium attack** cancels the **last 10 frames of a dodge** (see [Dodge](#dodge-b)), even on whiff.
 
 ## Combos: Gatlings
@@ -133,12 +133,12 @@ Built 2026-10-15 (the user: "the game is a bit slow").
 |---|---|---|
 | **Health** | Taking damage | Regeneration: refills from empty in 60 seconds (`StatRules.health_regen_seconds`, decided 2026-10-27; Stamina 10 s) for a fighter that regenerates |
 | **Dodge charges** | A dodge spends one | Two charges, one back every 3 s (`StatRules.dodge_charges`, `dodge_recharge_ticks`); no Stamina since 2026-11-26 |
-| **Special cooldowns** (no Mana since 2026-11-26) | Starting a Special sets its slot's cooldown (`ActionData.cooldown_ticks`) | Time; Combo and Unique hits take `cooldown_shave_ticks_per_hit` (6 = 0.1 s) off every running cooldown; Intelligence shortens it when it is set |
+| **Mana** (back 2026-12-03, numbers Proposed) | Every Special costs it (`ActionData.mana_cost`, 20 to 40; the old cooldown line run backwards: 4 s = 20, 20 s = 40, `tools/gen_mana_costs.py`) | Combo and Unique damage dealt (`SimConfig.mana_gain_percent` 100% of the damage; Special and Super damage restores none) and time: a share of the bar, empty to full in 30 s (`StatRules.mana_regen_seconds`). Max Mana: 100 + 1 a level + 4 per effective Intelligence point; Intelligence does nothing else for Mana (no faster refill, no more from hits). A control Special (Stun, Root, Knockback, Interrupt) also keeps a flat cooldown (`cooldown_ticks`: Stun 8 s, the rest 6 s) |
 | **Super gauge** | Supers (1 to 3 bars) | Attack damage and Special damage, dealt and (less) taken |
 
 > Retired rules (the Stamina rule) moved to [archive/combat-retired.md](archive/combat-retired.md). There is no Stamina.
 
-- **Special cooldowns** (trinity step 3, 2026-11-26): there is no Mana. Each Special slot has a counter; a Special starts only when its slot's counter is 0 and sets the full cooldown (Mana 20 became 4 s, 40 became 20 s, linear between, rounded to 0.5 s: `tools/gen_cooldowns.py`). A Combo or Unique hit shaves every running cooldown; Special damage does not. Intelligence: cooldown x (1000 - eff(Intelligence) x 3 / 1000) / 1000, when it is set. A Super that replaces a Special in its SF gives its cooldown back. The slot shows a dark sweep while cooling and a flash when ready.
+- **Mana** (back 2026-12-03, numbers Proposed; trinity step 3's cooldowns are reversed): a Special starts only when the bar holds its cost and, for a control Special, its slot's cooldown counter is 0. The cost is paid when it starts (cut by Focus attributes and the Hex Siphon unique, then by a cost buff). The bar refills from Combo and Unique damage, from time (a percent of the bar a second, so a bigger bar refills more points; nothing speeds it but a Survivor run's recovery boon and a buff with a cooldown cut), from Mana potions (40% of the bar) and from the Venom Hex unique. Intelligence only makes the bar bigger: the refill, the gain from hits (measured with Intelligence taken out of the damage) and the costs ignore it. Control Specials (a Special that puts Stun or Root on a hit, Interrupts, or pushes 80 px or more) cost Mana and also wait on a flat cooldown that nothing shortens. A Super that replaces a Special in its SF, or a dodge out of its CAST, gives back the Mana and the cooldown. Supers never cost Mana. Race: `mana_percent` scales the bar. Tests `tests/test_mana.gd`, `tests/test_cooldowns.gd`.
 
 ## Status Effects (crowd control)
 Built 2026-10-15. **Cut to six on 2026-10-27** (streamlining round 2): Bound became Rooted (75 frames now, not 150), Chilled became Slowed, and Winded and Dazed became Staggered; the **Proposed** mapping, numbers unchanged on the survivors. Every number is **Proposed**. An attack, Skill or projectile can carry a **status effect** that it puts on whoever it **hits** (not on a block or a parry). It's data: a `BuffData` on the action's `hit_status`. A fighter has one status effect at a time; a new one replaces the old one. Status timers pause during hitstop like every timer, and a KO clears the effect.
@@ -164,10 +164,10 @@ The data is in `data/statuses/`. The arena tints a fighter toward the status's c
 ## Damage
 The game has **one element**; Skills have an element only as flavor (look and sound, see [damage-types.md](soft-classes/damage-types.md)).
 
-- **Attack damage** comes from weapon attacks (RB, RT, LB). It shaves the Special cooldowns and builds the Super gauge.
-- **Special damage** comes from Specials. It scales with the held weapons of the Special's type (a Neutral Special: its own scaling; see Scaling). It shaves no cooldown but does build the Super gauge.
+- **Attack damage** comes from weapon attacks (RB, RT, LB). It refills Mana and builds the Super gauge.
+- **Special damage** comes from Specials. It scales with the held weapons of the Special's type (a Neutral Special: its own scaling; see Scaling). It refills no Mana but does build the Super gauge.
 - **Damage taken** from weapon attacks and Specials also builds the target's Super gauge, at half the rate of dealing it (see [skills.md](skills.md#super-gauge-supers-and-ultimates)).
-- This creates the loop: **weapon attacks → shorter cooldowns → Specials**.
+- This creates the loop: **weapon attacks → Mana → Specials** (hit, hit, Special, hit, Special).
 - **Armor defense** reduces all damage taken (see [equipment-and-loot.md](equipment-and-loot.md)).
 
 ## Scaling
@@ -176,7 +176,7 @@ The game has **one element**; Skills have an element only as flavor (look and so
   - A **weapon attack** deals its percent of its own weapon's damage (when dual wielding, the hand it comes from), with the scaling of the attack's type (by default the weapon's first type).
   - A **Melee or Ranged Skill** is an attack: its percent of the held weapon's damage. A **Magic or Holy Skill** is a spell: its own damage, with the held weapon's scaling of its type. When both hands hold a weapon of the Skill's type, they combine as a **stat-weighted average**. A **Neutral** one has its own damage and scaling (or none).
   - **Projectiles** keep the scaling they were fired with. **Heals** scale like damage.
-- The other stat effects are in the game too (2026-10-14, see [stats.md](soft-classes/stats.md)): Strength's flat melee bonus, Intelligence → Mana, Strength → Stamina, Spirit → Super gauge, Carry Weight → carry capacity.
+- The other stat effects are in the game too (2026-10-14, see [stats.md](soft-classes/stats.md)): Strength's flat melee bonus, Intelligence → max Mana, Spirit → Super gauge, Carry Weight → carry capacity.
 - **Speed** speeds up **attacks and Skills (Specials, Supers)**. It does **not** affect defense (block) or the dash, which stay fixed (Supers and Ultimates joined 2026-11-01). Built like the speed buffs: it skips SF and RF frames only, never AF frames.
 - **Dexterity** extends dodge i-frames, up to a cap (see Dodge), and cuts Stamina costs.
 

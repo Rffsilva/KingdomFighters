@@ -11,7 +11,7 @@ const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 ## The stats a card can train (Carry Weight only moves armor limits).
 const TRAINED := [0, 1, 2, 3, 5]
-const STAT_TEXT := ["More damage from Melee, more max poise and poise damage", "More damage from Spells, shorter Special cooldowns",
+const STAT_TEXT := ["More damage from Melee, more max poise and poise damage", "More damage from Spells, a bigger Mana bar",
 	"More damage from Ranged, a flat amplifier on all damage and healing",
 	"More damage and healing from Incantations, the Super gauge", "", "More max Health"]
 ## How often each kind of card is drawn, against the others: a kind is
@@ -30,7 +30,7 @@ const WEIGHTS := {"empower": 7, "upgrade": 3, "stat": 3, "magnet": 1, "heal": 1,
 const BOONS := [
 	{"id": "speed", "name": "Fleet Foot", "text": "+%d%% movement speed"},
 	{"id": "area", "name": "Broad Strokes", "text": "+%d%% radius on every area attack"},
-	{"id": "recovery", "name": "Quickening", "text": "+%d%% faster Special recharge and Super gauge gain"},
+	{"id": "recovery", "name": "Quickening", "text": "+%d%% faster Mana refill and Super gauge gain"},
 ]
 ## What an evolved Skill gains (SkillUpgrades.apply_fx).
 const EVOLVE_FX := {"damage": 50, "range": 20, "span": 20, "cost": -20}
@@ -45,7 +45,7 @@ const EMPOWER := [
 	{"axis": "poise", "name": "Breaker", "fx": {"poise": 1}, "max": 2, "text": "Breaks poise one step harder"},
 	{"axis": "duration", "name": "Lingering", "fx": {"duration": 25}, "max": 4, "text": "+25% shots, zones and statuses last"},
 	{"axis": "knock", "name": "Impact", "fx": {"knock": 30}, "max": 4, "text": "+30% knockback"},
-	{"axis": "cost", "name": "Efficient", "fx": {"cost": -15}, "max": 4, "text": "Costs 15% less Super gauge, Specials recharge 15% sooner"},
+	{"axis": "cost", "name": "Efficient", "fx": {"cost": -15}, "max": 4, "text": "Specials cost 15% less Mana, Supers 15% less gauge"},
 	{"axis": "heal", "name": "Vital", "fx": {"heal": 20}, "max": 4, "text": "Heals 20% more"},
 ]
 
@@ -229,7 +229,7 @@ static func _fits(a: ActionData, axis: String) -> bool:
 		"knock":
 			return a.push_distance > 0
 		"cost":
-			return a.cooldown_ticks > 0 or a.is_gauge_move
+			return a.mana_cost > 0 or a.is_gauge_move
 		"heal":
 			return a.heal > 0
 	return false
@@ -294,7 +294,7 @@ func _candidates(pull_bonus_px: int, health_share: int) -> Array[Dictionary]:
 			if can_evolve(a):
 				out.append({"kind": "evolve", "key": "evolve:" + a.resource_path, "skill": a, "slot": a.data_path(),
 					"title": "Evolve %s" % a.display_name,
-					"text": "+%d%% damage, +%d%% range, +%d%% area, %d%% cooldown" % [EVOLVE_FX.damage, EVOLVE_FX.range, EVOLVE_FX.span, EVOLVE_FX.cost]})
+					"text": "+%d%% damage, +%d%% range, +%d%% area, %d%% Mana or gauge cost" % [EVOLVE_FX.damage, EVOLVE_FX.range, EVOLVE_FX.span, EVOLVE_FX.cost]})
 			continue
 		for id in SkillUpgrades.choices(a, picks).slice(0, UPGRADE_CHOICES):
 			var n := SkillUpgrades.node(a, id)

@@ -42,7 +42,7 @@ func _test_every_attribute() -> void:
 			_check(not v.contains(a.display_name), "%s's value does not carry its name" % a.id)
 	var lifesteal := t.attribute_of(t.code(0, 1))
 	_check(AttributeChips.value_text(lifesteal, 5) == "+5%", "a percent reads +5%")
-	var cooldown := t.attributes[AttributeData.Effect.DECREASE_SPECIAL_COOLDOWN]
+	var cooldown := t.attributes[AttributeData.Effect.DECREASE_MANA_COST]
 	_check(AttributeChips.value_text(cooldown, 10) == "-10%", "a Decrease reads -10%")
 
 

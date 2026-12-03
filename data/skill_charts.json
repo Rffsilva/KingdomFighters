@@ -5,18 +5,18 @@
   "disp": 2,
   "dmg": 6,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 6,
   "util": 5
  },
  "res://data/specials/arcane_bolt.tres": {
   "area": 2,
-  "cast": 0,
+  "cast": 1,
   "disp": 3,
   "dmg": 3,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 9,
   "util": 0
@@ -27,7 +27,7 @@
   "disp": 7,
   "dmg": 8,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 3,
   "rng": 0,
   "util": 4
@@ -38,7 +38,7 @@
   "disp": 5,
   "dmg": 7,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 4,
   "util": 7
@@ -49,18 +49,18 @@
   "disp": 6,
   "dmg": 3,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 3,
   "rng": 4,
   "util": 8
  },
  "res://data/specials/arrow_rain.tres": {
   "area": 5,
-  "cast": 0,
+  "cast": 1,
   "disp": 1,
   "dmg": 1,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 3,
   "rng": 3,
   "util": 0
@@ -71,7 +71,7 @@
   "disp": 5,
   "dmg": 8,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 3,
   "rng": 5,
   "util": 8
@@ -82,7 +82,7 @@
   "disp": 6,
   "dmg": 7,
   "dur": 1,
-  "hs": 5,
+  "hs": 0,
   "poise": 6,
   "rng": 7,
   "util": 8
@@ -93,7 +93,7 @@
   "disp": 9,
   "dmg": 7,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 0,
   "util": 8
@@ -104,7 +104,7 @@
   "disp": 1,
   "dmg": 5,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 1,
   "util": 6
@@ -115,7 +115,7 @@
   "disp": 3,
   "dmg": 1,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 7,
   "util": 1
@@ -126,7 +126,7 @@
   "disp": 6,
   "dmg": 1,
   "dur": 0,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 0,
   "util": 6
@@ -137,14 +137,14 @@
   "disp": 7,
   "dmg": 3,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 5,
   "util": 8
  },
  "res://data/specials/benediction.tres": {
   "area": 0,
-  "cast": 0,
+  "cast": 5,
   "disp": 0,
   "dmg": 0,
   "dur": 0,
@@ -159,7 +159,7 @@
   "disp": 5,
   "dmg": 2,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 0,
   "util": 7
@@ -170,14 +170,14 @@
   "disp": 6,
   "dmg": 10,
   "dur": 5,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 6,
   "util": 4
  },
  "res://data/specials/blessed_armor.tres": {
   "area": 0,
-  "cast": 0,
+  "cast": 1,
   "disp": 0,
   "dmg": 0,
   "dur": 0,
@@ -203,7 +203,7 @@
   "disp": 7,
   "dmg": 6,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 0,
   "rng": 4,
   "util": 3
@@ -214,7 +214,7 @@
   "disp": 4,
   "dmg": 7,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 6,
   "util": 4
@@ -225,7 +225,7 @@
   "disp": 0,
   "dmg": 2,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 0,
   "rng": 5,
   "util": 4
@@ -236,7 +236,7 @@
   "disp": 7,
   "dmg": 3,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 3,
   "rng": 5,
   "util": 5
@@ -247,7 +247,7 @@
   "disp": 3,
   "dmg": 10,
   "dur": 8,
-  "hs": 2,
+  "hs": 0,
   "poise": 3,
   "rng": 10,
   "util": 3
@@ -258,7 +258,7 @@
   "disp": 2,
   "dmg": 8,
   "dur": 5,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 0,
   "util": 3
@@ -269,7 +269,7 @@
   "disp": 0,
   "dmg": 2,
   "dur": 6,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 0,
   "util": 7
@@ -280,7 +280,7 @@
   "disp": 6,
   "dmg": 10,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 7,
   "util": 5
@@ -291,7 +291,7 @@
   "disp": 2,
   "dmg": 8,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 0,
   "rng": 8,
   "util": 4
@@ -302,7 +302,7 @@
   "disp": 2,
   "dmg": 1,
   "dur": 0,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 4,
   "util": 5
@@ -313,7 +313,7 @@
   "disp": 6,
   "dmg": 2,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 0,
   "rng": 2,
   "util": 0
@@ -324,18 +324,18 @@
   "disp": 7,
   "dmg": 5,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 3,
   "rng": 7,
   "util": 4
  },
  "res://data/specials/circle_of_warding.tres": {
   "area": 6,
-  "cast": 0,
+  "cast": 1,
   "disp": 1,
   "dmg": 10,
   "dur": 2,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 0,
   "util": 2
@@ -346,7 +346,7 @@
   "disp": 10,
   "dmg": 9,
   "dur": 0,
-  "hs": 8,
+  "hs": 0,
   "poise": 6,
   "rng": 1,
   "util": 7
@@ -357,7 +357,7 @@
   "disp": 6,
   "dmg": 7,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 6,
   "rng": 1,
   "util": 8
@@ -368,7 +368,7 @@
   "disp": 2,
   "dmg": 8,
   "dur": 5,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 0,
   "util": 3
@@ -379,18 +379,18 @@
   "disp": 6,
   "dmg": 3,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 3,
   "rng": 2,
   "util": 3
  },
  "res://data/specials/creeping_sigil.tres": {
   "area": 3,
-  "cast": 0,
+  "cast": 1,
   "disp": 2,
   "dmg": 8,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 3,
   "rng": 7,
   "util": 0
@@ -401,7 +401,7 @@
   "disp": 5,
   "dmg": 2,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 4,
   "util": 5
@@ -412,7 +412,7 @@
   "disp": 1,
   "dmg": 6,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 3,
   "rng": 1,
   "util": 4
@@ -423,7 +423,7 @@
   "disp": 5,
   "dmg": 10,
   "dur": 4,
-  "hs": 4,
+  "hs": 0,
   "poise": 3,
   "rng": 6,
   "util": 7
@@ -434,7 +434,7 @@
   "disp": 5,
   "dmg": 10,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 10,
   "util": 5
@@ -445,7 +445,7 @@
   "disp": 5,
   "dmg": 3,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 3,
   "rng": 0,
   "util": 3
@@ -456,7 +456,7 @@
   "disp": 8,
   "dmg": 6,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 6,
   "rng": 1,
   "util": 0
@@ -467,7 +467,7 @@
   "disp": 4,
   "dmg": 5,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 3,
   "rng": 0,
   "util": 4
@@ -478,7 +478,7 @@
   "disp": 5,
   "dmg": 4,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 3,
   "rng": 6,
   "util": 6
@@ -489,7 +489,7 @@
   "disp": 3,
   "dmg": 7,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 6,
   "util": 3
@@ -500,7 +500,7 @@
   "disp": 3,
   "dmg": 7,
   "dur": 5,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 10,
   "util": 3
@@ -511,7 +511,7 @@
   "disp": 5,
   "dmg": 7,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 6,
   "util": 9
@@ -522,7 +522,7 @@
   "disp": 1,
   "dmg": 1,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 3,
   "rng": 5,
   "util": 5
@@ -533,7 +533,7 @@
   "disp": 4,
   "dmg": 6,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 6,
   "rng": 3,
   "util": 3
@@ -544,7 +544,7 @@
   "disp": 4,
   "dmg": 10,
   "dur": 7,
-  "hs": 3,
+  "hs": 0,
   "poise": 3,
   "rng": 10,
   "util": 0
@@ -555,7 +555,7 @@
   "disp": 2,
   "dmg": 5,
   "dur": 0,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 6,
   "util": 4
@@ -566,18 +566,18 @@
   "disp": 2,
   "dmg": 1,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 3,
   "util": 5
  },
  "res://data/specials/fireball.tres": {
   "area": 1,
-  "cast": 0,
+  "cast": 5,
   "disp": 2,
   "dmg": 2,
   "dur": 0,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 9,
   "util": 0
@@ -599,7 +599,7 @@
   "disp": 3,
   "dmg": 3,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 2,
   "util": 6
@@ -610,7 +610,7 @@
   "disp": 7,
   "dmg": 3,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 3,
   "rng": 3,
   "util": 6
@@ -621,7 +621,7 @@
   "disp": 10,
   "dmg": 3,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 0,
   "rng": 5,
   "util": 0
@@ -632,7 +632,7 @@
   "disp": 0,
   "dmg": 6,
   "dur": 4,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 5,
   "util": 6
@@ -643,18 +643,18 @@
   "disp": 1,
   "dmg": 5,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 3,
   "rng": 7,
   "util": 6
  },
  "res://data/specials/ghost_kunai.tres": {
   "area": 2,
-  "cast": 0,
+  "cast": 1,
   "disp": 3,
   "dmg": 2,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 7,
   "util": 3
@@ -665,18 +665,18 @@
   "disp": 3,
   "dmg": 8,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 7,
   "util": 4
  },
  "res://data/specials/glyph_bolt.tres": {
   "area": 1,
-  "cast": 0,
+  "cast": 1,
   "disp": 1,
   "dmg": 8,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 0,
   "rng": 8,
   "util": 3
@@ -687,7 +687,7 @@
   "disp": 5,
   "dmg": 6,
   "dur": 3,
-  "hs": 4,
+  "hs": 0,
   "poise": 0,
   "rng": 5,
   "util": 0
@@ -698,7 +698,7 @@
   "disp": 5,
   "dmg": 10,
   "dur": 8,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 10,
   "util": 6
@@ -709,7 +709,7 @@
   "disp": 7,
   "dmg": 7,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 6,
   "rng": 2,
   "util": 0
@@ -720,7 +720,7 @@
   "disp": 5,
   "dmg": 6,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 0,
   "rng": 1,
   "util": 4
@@ -731,18 +731,18 @@
   "disp": 6,
   "dmg": 5,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 0,
   "rng": 1,
   "util": 4
  },
  "res://data/specials/hallowed_embers.tres": {
   "area": 5,
-  "cast": 0,
+  "cast": 1,
   "disp": 0,
   "dmg": 6,
   "dur": 2,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 2,
   "util": 3
@@ -753,7 +753,7 @@
   "disp": 6,
   "dmg": 7,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 6,
   "rng": 5,
   "util": 8
@@ -764,7 +764,7 @@
   "disp": 2,
   "dmg": 1,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 8,
   "util": 7
@@ -775,18 +775,18 @@
   "disp": 4,
   "dmg": 3,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 3,
   "rng": 0,
   "util": 7
  },
  "res://data/specials/hatchet_toss.tres": {
   "area": 2,
-  "cast": 0,
+  "cast": 1,
   "disp": 3,
   "dmg": 2,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 7,
   "util": 3
@@ -797,7 +797,7 @@
   "disp": 3,
   "dmg": 4,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 6,
   "rng": 1,
   "util": 6
@@ -819,40 +819,40 @@
   "disp": 8,
   "dmg": 6,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 8,
   "util": 5
  },
  "res://data/specials/holy_pillar.tres": {
   "area": 4,
-  "cast": 0,
+  "cast": 1,
   "disp": 1,
   "dmg": 3,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 3,
   "rng": 2,
   "util": 4
  },
  "res://data/specials/holy_spark.tres": {
   "area": 2,
-  "cast": 0,
+  "cast": 1,
   "disp": 3,
   "dmg": 5,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 7,
   "util": 3
  },
  "res://data/specials/hunters_mark.tres": {
   "area": 1,
-  "cast": 0,
+  "cast": 1,
   "disp": 2,
   "dmg": 1,
   "dur": 0,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 8,
   "util": 4
@@ -874,7 +874,7 @@
   "disp": 3,
   "dmg": 9,
   "dur": 8,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 10,
   "util": 0
@@ -885,7 +885,7 @@
   "disp": 2,
   "dmg": 4,
   "dur": 0,
-  "hs": 2,
+  "hs": 0,
   "poise": 3,
   "rng": 2,
   "util": 6
@@ -907,7 +907,7 @@
   "disp": 3,
   "dmg": 5,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 6,
   "util": 6
@@ -918,18 +918,18 @@
   "disp": 5,
   "dmg": 3,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 3,
   "rng": 4,
   "util": 5
  },
  "res://data/specials/javelin_pin.tres": {
   "area": 2,
-  "cast": 0,
+  "cast": 1,
   "disp": 2,
   "dmg": 4,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 0,
   "rng": 8,
   "util": 6
@@ -940,7 +940,7 @@
   "disp": 0,
   "dmg": 6,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 5,
   "util": 4
@@ -962,7 +962,7 @@
   "disp": 3,
   "dmg": 2,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 6,
   "util": 6
@@ -973,7 +973,7 @@
   "disp": 4,
   "dmg": 5,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 0,
   "rng": 4,
   "util": 2
@@ -984,7 +984,7 @@
   "disp": 4,
   "dmg": 6,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 3,
   "util": 6
@@ -995,7 +995,7 @@
   "disp": 2,
   "dmg": 2,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 1,
   "util": 4
@@ -1006,7 +1006,7 @@
   "disp": 5,
   "dmg": 9,
   "dur": 6,
-  "hs": 3,
+  "hs": 0,
   "poise": 3,
   "rng": 10,
   "util": 0
@@ -1017,7 +1017,7 @@
   "disp": 1,
   "dmg": 4,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 3,
   "rng": 3,
   "util": 4
@@ -1039,7 +1039,7 @@
   "disp": 4,
   "dmg": 3,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 8,
   "util": 4
@@ -1050,7 +1050,7 @@
   "disp": 1,
   "dmg": 5,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 3,
   "rng": 3,
   "util": 6
@@ -1061,7 +1061,7 @@
   "disp": 1,
   "dmg": 2,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 9,
   "util": 4
@@ -1079,18 +1079,18 @@
  },
  "res://data/specials/mark_for_death.tres": {
   "area": 1,
-  "cast": 0,
+  "cast": 1,
   "disp": 2,
   "dmg": 2,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 0,
   "rng": 8,
   "util": 6
  },
  "res://data/specials/martyrs_stand.tres": {
   "area": 0,
-  "cast": 0,
+  "cast": 1,
   "disp": 0,
   "dmg": 0,
   "dur": 0,
@@ -1105,14 +1105,14 @@
   "disp": 8,
   "dmg": 7,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 3,
   "rng": 1,
   "util": 3
  },
  "res://data/specials/mending_light.tres": {
   "area": 0,
-  "cast": 0,
+  "cast": 5,
   "disp": 0,
   "dmg": 0,
   "dur": 0,
@@ -1127,7 +1127,7 @@
   "disp": 9,
   "dmg": 5,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 0,
   "util": 7
@@ -1138,18 +1138,18 @@
   "disp": 2,
   "dmg": 4,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 0,
   "rng": 5,
   "util": 9
  },
  "res://data/specials/moon_fang.tres": {
   "area": 4,
-  "cast": 0,
+  "cast": 1,
   "disp": 4,
   "dmg": 3,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 0,
   "rng": 6,
   "util": 3
@@ -1160,7 +1160,7 @@
   "disp": 5,
   "dmg": 8,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 3,
   "rng": 1,
   "util": 8
@@ -1171,18 +1171,18 @@
   "disp": 10,
   "dmg": 2,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 3,
   "rng": 1,
   "util": 0
  },
  "res://data/specials/net_throw.tres": {
   "area": 4,
-  "cast": 0,
+  "cast": 1,
   "disp": 0,
   "dmg": 1,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 6,
   "util": 4
@@ -1193,7 +1193,7 @@
   "disp": 3,
   "dmg": 10,
   "dur": 8,
-  "hs": 3,
+  "hs": 0,
   "poise": 3,
   "rng": 10,
   "util": 5
@@ -1204,7 +1204,7 @@
   "disp": 5,
   "dmg": 6,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 1,
   "util": 7
@@ -1215,14 +1215,14 @@
   "disp": 3,
   "dmg": 7,
   "dur": 5,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 10,
   "util": 3
  },
  "res://data/specials/penitent_prayer.tres": {
   "area": 0,
-  "cast": 0,
+  "cast": 5,
   "disp": 0,
   "dmg": 0,
   "dur": 0,
@@ -1237,7 +1237,7 @@
   "disp": 0,
   "dmg": 5,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 5,
   "util": 4
@@ -1248,7 +1248,7 @@
   "disp": 4,
   "dmg": 3,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 3,
   "rng": 0,
   "util": 7
@@ -1259,7 +1259,7 @@
   "disp": 8,
   "dmg": 4,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 6,
   "rng": 0,
   "util": 8
@@ -1270,14 +1270,14 @@
   "disp": 8,
   "dmg": 10,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 9,
   "util": 0
  },
  "res://data/specials/psalm_of_mending.tres": {
   "area": 0,
-  "cast": 0,
+  "cast": 5,
   "disp": 0,
   "dmg": 0,
   "dur": 0,
@@ -1292,18 +1292,18 @@
   "disp": 4,
   "dmg": 10,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 3,
   "rng": 8,
   "util": 3
  },
  "res://data/specials/reaping_gale.tres": {
   "area": 2,
-  "cast": 0,
+  "cast": 1,
   "disp": 4,
   "dmg": 5,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 3,
   "rng": 8,
   "util": 0
@@ -1314,7 +1314,7 @@
   "disp": 4,
   "dmg": 5,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 3,
   "rng": 2,
   "util": 4
@@ -1325,14 +1325,14 @@
   "disp": 3,
   "dmg": 6,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 3,
   "rng": 0,
   "util": 7
  },
  "res://data/specials/renewing_aura.tres": {
   "area": 0,
-  "cast": 0,
+  "cast": 1,
   "disp": 0,
   "dmg": 0,
   "dur": 0,
@@ -1347,7 +1347,7 @@
   "disp": 1,
   "dmg": 1,
   "dur": 0,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 7,
   "util": 6
@@ -1358,7 +1358,7 @@
   "disp": 2,
   "dmg": 3,
   "dur": 0,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 7,
   "util": 2
@@ -1369,29 +1369,29 @@
   "disp": 5,
   "dmg": 6,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 3,
   "rng": 0,
   "util": 6
  },
  "res://data/specials/sacred_seal.tres": {
   "area": 6,
-  "cast": 0,
+  "cast": 1,
   "disp": 0,
   "dmg": 5,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 0,
   "rng": 5,
   "util": 4
  },
  "res://data/specials/saffron_ember.tres": {
   "area": 2,
-  "cast": 0,
+  "cast": 1,
   "disp": 3,
   "dmg": 6,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 6,
   "util": 3
@@ -1402,7 +1402,7 @@
   "disp": 3,
   "dmg": 2,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 0,
   "util": 7
@@ -1413,7 +1413,7 @@
   "disp": 5,
   "dmg": 4,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 5,
   "util": 2
@@ -1424,7 +1424,7 @@
   "disp": 4,
   "dmg": 1,
   "dur": 0,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 0,
   "util": 7
@@ -1435,7 +1435,7 @@
   "disp": 0,
   "dmg": 6,
   "dur": 7,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 10,
   "util": 4
@@ -1446,7 +1446,7 @@
   "disp": 1,
   "dmg": 9,
   "dur": 7,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 10,
   "util": 4
@@ -1457,7 +1457,7 @@
   "disp": 4,
   "dmg": 10,
   "dur": 6,
-  "hs": 3,
+  "hs": 0,
   "poise": 3,
   "rng": 10,
   "util": 4
@@ -1468,7 +1468,7 @@
   "disp": 7,
   "dmg": 5,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 0,
   "util": 4
@@ -1479,7 +1479,7 @@
   "disp": 7,
   "dmg": 3,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 3,
   "util": 2
@@ -1490,7 +1490,7 @@
   "disp": 8,
   "dmg": 2,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 0,
   "util": 6
@@ -1501,7 +1501,7 @@
   "disp": 4,
   "dmg": 2,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 4,
   "util": 6
@@ -1512,7 +1512,7 @@
   "disp": 3,
   "dmg": 4,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 0,
   "rng": 0,
   "util": 6
@@ -1523,29 +1523,29 @@
   "disp": 3,
   "dmg": 9,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 4,
   "util": 4
  },
  "res://data/specials/snap_shot.tres": {
   "area": 0,
-  "cast": 3,
+  "cast": 8,
   "disp": 1,
   "dmg": 5,
   "dur": 0,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 8,
   "util": 5
  },
  "res://data/specials/snare_wire.tres": {
   "area": 2,
-  "cast": 0,
+  "cast": 1,
   "disp": 0,
   "dmg": 1,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 7,
   "util": 4
@@ -1556,18 +1556,18 @@
   "disp": 5,
   "dmg": 3,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 0,
   "util": 6
  },
  "res://data/specials/spark.tres": {
   "area": 0,
-  "cast": 0,
+  "cast": 1,
   "disp": 1,
   "dmg": 2,
   "dur": 0,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 7,
   "util": 6
@@ -1578,7 +1578,7 @@
   "disp": 6,
   "dmg": 3,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 0,
   "rng": 4,
   "util": 0
@@ -1589,7 +1589,7 @@
   "disp": 2,
   "dmg": 7,
   "dur": 8,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 10,
   "util": 0
@@ -1600,7 +1600,7 @@
   "disp": 5,
   "dmg": 3,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 0,
   "rng": 6,
   "util": 0
@@ -1611,7 +1611,7 @@
   "disp": 3,
   "dmg": 7,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 3,
   "rng": 5,
   "util": 6
@@ -1622,7 +1622,7 @@
   "disp": 2,
   "dmg": 7,
   "dur": 5,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 10,
   "util": 5
@@ -1633,7 +1633,7 @@
   "disp": 6,
   "dmg": 4,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 0,
   "util": 3
@@ -1651,11 +1651,11 @@
  },
  "res://data/specials/thousand_needles.tres": {
   "area": 2,
-  "cast": 0,
+  "cast": 1,
   "disp": 2,
   "dmg": 5,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 7,
   "util": 4
@@ -1666,7 +1666,7 @@
   "disp": 4,
   "dmg": 10,
   "dur": 1,
-  "hs": 5,
+  "hs": 0,
   "poise": 6,
   "rng": 4,
   "util": 7
@@ -1677,7 +1677,7 @@
   "disp": 5,
   "dmg": 2,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 3,
   "rng": 1,
   "util": 6
@@ -1688,7 +1688,7 @@
   "disp": 7,
   "dmg": 8,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 3,
   "rng": 0,
   "util": 4
@@ -1699,7 +1699,7 @@
   "disp": 5,
   "dmg": 3,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 3,
   "rng": 1,
   "util": 6
@@ -1710,7 +1710,7 @@
   "disp": 6,
   "dmg": 7,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 6,
   "rng": 5,
   "util": 8
@@ -1721,7 +1721,7 @@
   "disp": 0,
   "dmg": 5,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 8,
   "util": 3
@@ -1732,7 +1732,7 @@
   "disp": 0,
   "dmg": 2,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 6,
   "rng": 8,
   "util": 0
@@ -1743,7 +1743,7 @@
   "disp": 7,
   "dmg": 2,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 6,
   "rng": 0,
   "util": 0
@@ -1754,7 +1754,7 @@
   "disp": 0,
   "dmg": 5,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 6,
   "rng": 9,
   "util": 3
@@ -1765,7 +1765,7 @@
   "disp": 0,
   "dmg": 7,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 4,
   "util": 5
@@ -1776,7 +1776,7 @@
   "disp": 0,
   "dmg": 6,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 4,
   "util": 3
@@ -1787,7 +1787,7 @@
   "disp": 0,
   "dmg": 6,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 7,
   "util": 4
@@ -1798,7 +1798,7 @@
   "disp": 0,
   "dmg": 3,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 8,
   "util": 0
@@ -1809,7 +1809,7 @@
   "disp": 0,
   "dmg": 4,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 6,
   "rng": 4,
   "util": 0
@@ -1820,7 +1820,7 @@
   "disp": 0,
   "dmg": 5,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 6,
   "rng": 8,
   "util": 3
@@ -1831,7 +1831,7 @@
   "disp": 10,
   "dmg": 6,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 6,
   "rng": 5,
   "util": 3
@@ -1842,7 +1842,7 @@
   "disp": 0,
   "dmg": 5,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 6,
   "rng": 4,
   "util": 3
@@ -1853,7 +1853,7 @@
   "disp": 0,
   "dmg": 5,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 6,
   "rng": 9,
   "util": 3
@@ -1864,7 +1864,7 @@
   "disp": 5,
   "dmg": 6,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 6,
   "rng": 5,
   "util": 3
@@ -1875,7 +1875,7 @@
   "disp": 0,
   "dmg": 5,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 6,
   "rng": 8,
   "util": 3
@@ -1886,7 +1886,7 @@
   "disp": 0,
   "dmg": 6,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 8,
   "util": 3
@@ -1897,7 +1897,7 @@
   "disp": 8,
   "dmg": 5,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 6,
   "rng": 0,
   "util": 3
@@ -1908,7 +1908,7 @@
   "disp": 9,
   "dmg": 2,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 6,
   "rng": 0,
   "util": 0
@@ -1919,7 +1919,7 @@
   "disp": 5,
   "dmg": 1,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 6,
   "rng": 4,
   "util": 0
@@ -1930,7 +1930,7 @@
   "disp": 0,
   "dmg": 2,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 6,
   "rng": 9,
   "util": 6
@@ -1941,7 +1941,7 @@
   "disp": 7,
   "dmg": 5,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 0,
   "util": 3
@@ -1952,7 +1952,7 @@
   "disp": 0,
   "dmg": 2,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 6,
   "rng": 4,
   "util": 6
@@ -1963,7 +1963,7 @@
   "disp": 0,
   "dmg": 6,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 6,
   "rng": 8,
   "util": 5
@@ -1974,7 +1974,7 @@
   "disp": 0,
   "dmg": 2,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 6,
   "rng": 8,
   "util": 6
@@ -1985,7 +1985,7 @@
   "disp": 0,
   "dmg": 3,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 6,
   "rng": 4,
   "util": 6
@@ -1996,7 +1996,7 @@
   "disp": 0,
   "dmg": 2,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 8,
   "util": 6
@@ -2007,7 +2007,7 @@
   "disp": 0,
   "dmg": 2,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 6,
   "rng": 8,
   "util": 6
@@ -2018,7 +2018,7 @@
   "disp": 0,
   "dmg": 5,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 6,
   "rng": 4,
   "util": 3
@@ -2029,7 +2029,7 @@
   "disp": 6,
   "dmg": 2,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 6,
   "util": 0
@@ -2040,7 +2040,7 @@
   "disp": 6,
   "dmg": 4,
   "dur": 0,
-  "hs": 8,
+  "hs": 0,
   "poise": 6,
   "rng": 0,
   "util": 6
@@ -2051,7 +2051,7 @@
   "disp": 0,
   "dmg": 2,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 6,
   "rng": 9,
   "util": 6
@@ -2062,7 +2062,7 @@
   "disp": 0,
   "dmg": 2,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 6,
   "rng": 8,
   "util": 6
@@ -2073,7 +2073,7 @@
   "disp": 0,
   "dmg": 1,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 6,
   "rng": 8,
   "util": 4
@@ -2084,7 +2084,7 @@
   "disp": 8,
   "dmg": 4,
   "dur": 0,
-  "hs": 8,
+  "hs": 0,
   "poise": 6,
   "rng": 8,
   "util": 0
@@ -2095,7 +2095,7 @@
   "disp": 0,
   "dmg": 2,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 6,
   "rng": 8,
   "util": 6
@@ -2106,7 +2106,7 @@
   "disp": 0,
   "dmg": 3,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 4,
   "util": 0
@@ -2117,7 +2117,7 @@
   "disp": 0,
   "dmg": 2,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 4,
   "util": 0
@@ -2128,7 +2128,7 @@
   "disp": 7,
   "dmg": 3,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 6,
   "rng": 8,
   "util": 0
@@ -2139,7 +2139,7 @@
   "disp": 0,
   "dmg": 1,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 6,
   "rng": 8,
   "util": 6
@@ -2150,7 +2150,7 @@
   "disp": 0,
   "dmg": 5,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 6,
   "rng": 7,
   "util": 3
@@ -2161,7 +2161,7 @@
   "disp": 7,
   "dmg": 4,
   "dur": 0,
-  "hs": 8,
+  "hs": 0,
   "poise": 6,
   "rng": 1,
   "util": 6
@@ -2172,7 +2172,7 @@
   "disp": 5,
   "dmg": 1,
   "dur": 0,
-  "hs": 1,
+  "hs": 0,
   "poise": 0,
   "rng": 5,
   "util": 0
@@ -2183,7 +2183,7 @@
   "disp": 0,
   "dmg": 5,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 6,
   "rng": 8,
   "util": 3
@@ -2194,7 +2194,7 @@
   "disp": 7,
   "dmg": 4,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 6,
   "rng": 0,
   "util": 6
@@ -2205,7 +2205,7 @@
   "disp": 0,
   "dmg": 2,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 6,
   "rng": 4,
   "util": 0
@@ -2216,7 +2216,7 @@
   "disp": 0,
   "dmg": 3,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 4,
   "util": 6
@@ -2227,7 +2227,7 @@
   "disp": 0,
   "dmg": 6,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 6,
   "rng": 4,
   "util": 5
@@ -2238,7 +2238,7 @@
   "disp": 8,
   "dmg": 2,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 6,
   "rng": 0,
   "util": 0
@@ -2249,7 +2249,7 @@
   "disp": 7,
   "dmg": 2,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 6,
   "rng": 0,
   "util": 0
@@ -2260,7 +2260,7 @@
   "disp": 7,
   "dmg": 3,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 6,
   "rng": 7,
   "util": 0
@@ -2271,7 +2271,7 @@
   "disp": 8,
   "dmg": 3,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 6,
   "rng": 0,
   "util": 6
@@ -2282,7 +2282,7 @@
   "disp": 0,
   "dmg": 2,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 8,
   "util": 6
@@ -2315,7 +2315,7 @@
   "disp": 1,
   "dmg": 6,
   "dur": 0,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 6,
   "util": 6
@@ -2326,7 +2326,7 @@
   "disp": 2,
   "dmg": 10,
   "dur": 7,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 10,
   "util": 5
@@ -2337,7 +2337,7 @@
   "disp": 7,
   "dmg": 8,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "poise": 0,
   "rng": 1,
   "util": 7
@@ -2359,7 +2359,7 @@
   "disp": 5,
   "dmg": 3,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "poise": 3,
   "rng": 0,
   "util": 6
@@ -2370,7 +2370,7 @@
   "disp": 6,
   "dmg": 1,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "poise": 0,
   "rng": 0,
   "util": 3
@@ -2381,7 +2381,7 @@
   "disp": 4,
   "dmg": 6,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 3,
   "rng": 0,
   "util": 7
@@ -2392,7 +2392,7 @@
   "disp": 1,
   "dmg": 5,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 6,
   "rng": 0,
   "util": 6
@@ -2403,7 +2403,7 @@
   "disp": 7,
   "dmg": 3,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "poise": 3,
   "rng": 0,
   "util": 4
@@ -2414,7 +2414,7 @@
   "disp": 2,
   "dmg": 8,
   "dur": 8,
-  "hs": 2,
+  "hs": 0,
   "poise": 0,
   "rng": 10,
   "util": 4
@@ -2436,7 +2436,7 @@
   "disp": 7,
   "dmg": 8,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "poise": 3,
   "rng": 4,
   "util": 1
@@ -2447,7 +2447,7 @@
   "disp": 8,
   "dmg": 9,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 6,
   "util": 5
  },
@@ -2457,7 +2457,7 @@
   "disp": 6,
   "dmg": 10,
   "dur": 10,
-  "hs": 6,
+  "hs": 0,
   "rng": 10,
   "util": 4
  },
@@ -2467,7 +2467,7 @@
   "disp": 4,
   "dmg": 10,
   "dur": 5,
-  "hs": 5,
+  "hs": 0,
   "rng": 4,
   "util": 4
  },
@@ -2477,7 +2477,7 @@
   "disp": 9,
   "dmg": 6,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 6
  },
@@ -2487,7 +2487,7 @@
   "disp": 1,
   "dmg": 8,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "rng": 4,
   "util": 6
  },
@@ -2497,7 +2497,7 @@
   "disp": 3,
   "dmg": 8,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "rng": 6,
   "util": 4
  },
@@ -2507,7 +2507,7 @@
   "disp": 10,
   "dmg": 10,
   "dur": 0,
-  "hs": 10,
+  "hs": 0,
   "rng": 6,
   "util": 9
  },
@@ -2517,7 +2517,7 @@
   "disp": 9,
   "dmg": 8,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "rng": 1,
   "util": 1
  },
@@ -2527,7 +2527,7 @@
   "disp": 8,
   "dmg": 9,
   "dur": 6,
-  "hs": 9,
+  "hs": 0,
   "rng": 0,
   "util": 9
  },
@@ -2537,7 +2537,7 @@
   "disp": 2,
   "dmg": 10,
   "dur": 6,
-  "hs": 4,
+  "hs": 0,
   "rng": 6,
   "util": 7
  },
@@ -2547,7 +2547,7 @@
   "disp": 8,
   "dmg": 6,
   "dur": 0,
-  "hs": 8,
+  "hs": 0,
   "rng": 1,
   "util": 4
  },
@@ -2557,7 +2557,7 @@
   "disp": 3,
   "dmg": 10,
   "dur": 4,
-  "hs": 3,
+  "hs": 0,
   "rng": 4,
   "util": 1
  },
@@ -2567,7 +2567,7 @@
   "disp": 2,
   "dmg": 10,
   "dur": 9,
-  "hs": 3,
+  "hs": 0,
   "rng": 10,
   "util": 4
  },
@@ -2577,7 +2577,7 @@
   "disp": 2,
   "dmg": 8,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "rng": 0,
   "util": 7
  },
@@ -2587,7 +2587,7 @@
   "disp": 10,
   "dmg": 8,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 1,
   "util": 7
  },
@@ -2597,7 +2597,7 @@
   "disp": 10,
   "dmg": 10,
   "dur": 0,
-  "hs": 10,
+  "hs": 0,
   "rng": 0,
   "util": 10
  },
@@ -2607,7 +2607,7 @@
   "disp": 2,
   "dmg": 8,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "rng": 7,
   "util": 5
  },
@@ -2617,7 +2617,7 @@
   "disp": 4,
   "dmg": 10,
   "dur": 7,
-  "hs": 6,
+  "hs": 0,
   "rng": 5,
   "util": 8
  },
@@ -2627,7 +2627,7 @@
   "disp": 9,
   "dmg": 8,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 7
  },
@@ -2637,7 +2637,7 @@
   "disp": 10,
   "dmg": 10,
   "dur": 0,
-  "hs": 9,
+  "hs": 0,
   "rng": 6,
   "util": 7
  },
@@ -2647,7 +2647,7 @@
   "disp": 6,
   "dmg": 9,
   "dur": 0,
-  "hs": 8,
+  "hs": 0,
   "rng": 5,
   "util": 9
  },
@@ -2657,7 +2657,7 @@
   "disp": 4,
   "dmg": 10,
   "dur": 6,
-  "hs": 4,
+  "hs": 0,
   "rng": 7,
   "util": 4
  },
@@ -2667,7 +2667,7 @@
   "disp": 4,
   "dmg": 3,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 5
  },
@@ -2677,7 +2677,7 @@
   "disp": 4,
   "dmg": 3,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 5
  },
@@ -2687,7 +2687,7 @@
   "disp": 4,
   "dmg": 3,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 5
  },
@@ -2697,7 +2697,7 @@
   "disp": 4,
   "dmg": 3,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 5
  },
@@ -2707,7 +2707,7 @@
   "disp": 4,
   "dmg": 3,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 5
  },
@@ -2717,7 +2717,7 @@
   "disp": 4,
   "dmg": 3,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 5
  },
@@ -2727,7 +2727,7 @@
   "disp": 4,
   "dmg": 3,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 5
  },
@@ -2737,7 +2737,7 @@
   "disp": 4,
   "dmg": 3,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 5
  },
@@ -2747,7 +2747,7 @@
   "disp": 4,
   "dmg": 3,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 5
  },
@@ -2757,7 +2757,7 @@
   "disp": 4,
   "dmg": 3,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 5
  },
@@ -2767,7 +2767,7 @@
   "disp": 7,
   "dmg": 10,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 6,
   "util": 5
  },
@@ -2777,7 +2777,7 @@
   "disp": 7,
   "dmg": 10,
   "dur": 0,
-  "hs": 8,
+  "hs": 0,
   "rng": 1,
   "util": 5
  },
@@ -2787,7 +2787,7 @@
   "disp": 10,
   "dmg": 4,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 7
  },
@@ -2797,7 +2797,7 @@
   "disp": 3,
   "dmg": 10,
   "dur": 4,
-  "hs": 5,
+  "hs": 0,
   "rng": 5,
   "util": 6
  },
@@ -2807,7 +2807,7 @@
   "disp": 1,
   "dmg": 10,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "rng": 3,
   "util": 6
  },
@@ -2817,7 +2817,7 @@
   "disp": 5,
   "dmg": 7,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "rng": 6,
   "util": 6
  },
@@ -2827,7 +2827,7 @@
   "disp": 9,
   "dmg": 6,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 7,
   "util": 6
  },
@@ -2837,7 +2837,7 @@
   "disp": 9,
   "dmg": 9,
   "dur": 0,
-  "hs": 10,
+  "hs": 0,
   "rng": 5,
   "util": 5
  },
@@ -2847,7 +2847,7 @@
   "disp": 6,
   "dmg": 10,
   "dur": 5,
-  "hs": 4,
+  "hs": 0,
   "rng": 6,
   "util": 7
  },
@@ -2857,7 +2857,7 @@
   "disp": 8,
   "dmg": 7,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "rng": 0,
   "util": 6
  },
@@ -2867,7 +2867,7 @@
   "disp": 9,
   "dmg": 10,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 10,
   "util": 2
  },
@@ -2877,7 +2877,7 @@
   "disp": 8,
   "dmg": 3,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 10
  },
@@ -2887,7 +2887,7 @@
   "disp": 10,
   "dmg": 10,
   "dur": 0,
-  "hs": 9,
+  "hs": 0,
   "rng": 6,
   "util": 5
  },
@@ -2897,7 +2897,7 @@
   "disp": 10,
   "dmg": 10,
   "dur": 0,
-  "hs": 10,
+  "hs": 0,
   "rng": 0,
   "util": 9
  },
@@ -2907,7 +2907,7 @@
   "disp": 3,
   "dmg": 10,
   "dur": 3,
-  "hs": 7,
+  "hs": 0,
   "rng": 5,
   "util": 6
  },
@@ -2917,7 +2917,7 @@
   "disp": 5,
   "dmg": 6,
   "dur": 0,
-  "hs": 8,
+  "hs": 0,
   "rng": 4,
   "util": 4
  },
@@ -2927,7 +2927,7 @@
   "disp": 6,
   "dmg": 10,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "rng": 7,
   "util": 5
  },
@@ -2937,7 +2937,7 @@
   "disp": 5,
   "dmg": 7,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 3,
   "util": 8
  },
@@ -2947,7 +2947,7 @@
   "disp": 3,
   "dmg": 7,
   "dur": 0,
-  "hs": 9,
+  "hs": 0,
   "rng": 6,
   "util": 8
  },
@@ -2957,7 +2957,7 @@
   "disp": 10,
   "dmg": 7,
   "dur": 0,
-  "hs": 10,
+  "hs": 0,
   "rng": 0,
   "util": 6
  },
@@ -2967,7 +2967,7 @@
   "disp": 2,
   "dmg": 10,
   "dur": 9,
-  "hs": 3,
+  "hs": 0,
   "rng": 10,
   "util": 2
  },
@@ -2977,7 +2977,7 @@
   "disp": 3,
   "dmg": 10,
   "dur": 9,
-  "hs": 3,
+  "hs": 0,
   "rng": 10,
   "util": 7
  },
@@ -2987,7 +2987,7 @@
   "disp": 6,
   "dmg": 10,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 10,
   "util": 9
  },
@@ -2997,7 +2997,7 @@
   "disp": 7,
   "dmg": 7,
   "dur": 0,
-  "hs": 8,
+  "hs": 0,
   "rng": 6,
   "util": 6
  },
@@ -3007,7 +3007,7 @@
   "disp": 5,
   "dmg": 4,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "rng": 8,
   "util": 8
  },
@@ -3017,7 +3017,7 @@
   "disp": 5,
   "dmg": 6,
   "dur": 0,
-  "hs": 9,
+  "hs": 0,
   "rng": 5,
   "util": 8
  },
@@ -3027,7 +3027,7 @@
   "disp": 1,
   "dmg": 9,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "rng": 0,
   "util": 7
  },
@@ -3037,7 +3037,7 @@
   "disp": 3,
   "dmg": 5,
   "dur": 0,
-  "hs": 9,
+  "hs": 0,
   "rng": 5,
   "util": 7
  },
@@ -3047,7 +3047,7 @@
   "disp": 6,
   "dmg": 6,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "rng": 7,
   "util": 2
  },
@@ -3057,7 +3057,7 @@
   "disp": 6,
   "dmg": 8,
   "dur": 0,
-  "hs": 10,
+  "hs": 0,
   "rng": 5,
   "util": 7
  },
@@ -3067,7 +3067,7 @@
   "disp": 9,
   "dmg": 10,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 8,
   "util": 6
  },
@@ -3077,7 +3077,7 @@
   "disp": 2,
   "dmg": 8,
   "dur": 4,
-  "hs": 4,
+  "hs": 0,
   "rng": 6,
   "util": 6
  },
@@ -3087,7 +3087,7 @@
   "disp": 2,
   "dmg": 10,
   "dur": 8,
-  "hs": 3,
+  "hs": 0,
   "rng": 10,
   "util": 4
  },
@@ -3097,7 +3097,7 @@
   "disp": 2,
   "dmg": 10,
   "dur": 6,
-  "hs": 3,
+  "hs": 0,
   "rng": 0,
   "util": 6
  },
@@ -3107,7 +3107,7 @@
   "disp": 5,
   "dmg": 10,
   "dur": 8,
-  "hs": 5,
+  "hs": 0,
   "rng": 10,
   "util": 7
  },
@@ -3117,7 +3117,7 @@
   "disp": 3,
   "dmg": 10,
   "dur": 8,
-  "hs": 4,
+  "hs": 0,
   "rng": 0,
   "util": 6
  },
@@ -3127,7 +3127,7 @@
   "disp": 3,
   "dmg": 10,
   "dur": 3,
-  "hs": 5,
+  "hs": 0,
   "rng": 6,
   "util": 4
  },
@@ -3137,7 +3137,7 @@
   "disp": 3,
   "dmg": 9,
   "dur": 5,
-  "hs": 4,
+  "hs": 0,
   "rng": 7,
   "util": 8
  },
@@ -3147,7 +3147,7 @@
   "disp": 9,
   "dmg": 7,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 6
  },
@@ -3157,7 +3157,7 @@
   "disp": 4,
   "dmg": 8,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "rng": 5,
   "util": 4
  },
@@ -3167,7 +3167,7 @@
   "disp": 6,
   "dmg": 6,
   "dur": 0,
-  "hs": 5,
+  "hs": 0,
   "rng": 7,
   "util": 6
  },
@@ -3177,7 +3177,7 @@
   "disp": 1,
   "dmg": 10,
   "dur": 0,
-  "hs": 4,
+  "hs": 0,
   "rng": 0,
   "util": 5
  },
@@ -3187,7 +3187,7 @@
   "disp": 2,
   "dmg": 7,
   "dur": 4,
-  "hs": 3,
+  "hs": 0,
   "rng": 6,
   "util": 7
  },
@@ -3197,7 +3197,7 @@
   "disp": 5,
   "dmg": 7,
   "dur": 0,
-  "hs": 3,
+  "hs": 0,
   "rng": 8,
   "util": 2
  },
@@ -3207,7 +3207,7 @@
   "disp": 5,
   "dmg": 8,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 7,
   "util": 6
  },
@@ -3217,7 +3217,7 @@
   "disp": 10,
   "dmg": 10,
   "dur": 0,
-  "hs": 9,
+  "hs": 0,
   "rng": 1,
   "util": 6
  },
@@ -3227,7 +3227,7 @@
   "disp": 5,
   "dmg": 10,
   "dur": 6,
-  "hs": 3,
+  "hs": 0,
   "rng": 0,
   "util": 6
  },
@@ -3237,7 +3237,7 @@
   "disp": 10,
   "dmg": 10,
   "dur": 0,
-  "hs": 8,
+  "hs": 0,
   "rng": 0,
   "util": 9
  },
@@ -3247,7 +3247,7 @@
   "disp": 8,
   "dmg": 10,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "rng": 0,
   "util": 9
  },
@@ -3257,7 +3257,7 @@
   "disp": 10,
   "dmg": 10,
   "dur": 0,
-  "hs": 9,
+  "hs": 0,
   "rng": 6,
   "util": 7
  },
@@ -3267,7 +3267,7 @@
   "disp": 3,
   "dmg": 5,
   "dur": 0,
-  "hs": 9,
+  "hs": 0,
   "rng": 0,
   "util": 8
  },
@@ -3277,7 +3277,7 @@
   "disp": 0,
   "dmg": 7,
   "dur": 1,
-  "hs": 6,
+  "hs": 0,
   "rng": 2,
   "util": 4
  },
@@ -3287,7 +3287,7 @@
   "disp": 7,
   "dmg": 5,
   "dur": 0,
-  "hs": 8,
+  "hs": 0,
   "rng": 0,
   "util": 6
  },
@@ -3297,7 +3297,7 @@
   "disp": 7,
   "dmg": 7,
   "dur": 0,
-  "hs": 8,
+  "hs": 0,
   "rng": 0,
   "util": 4
  },
@@ -3307,7 +3307,7 @@
   "disp": 6,
   "dmg": 6,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 4
  },
@@ -3317,7 +3317,7 @@
   "disp": 8,
   "dmg": 3,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "rng": 0,
   "util": 7
  },
@@ -3327,7 +3327,7 @@
   "disp": 7,
   "dmg": 8,
   "dur": 0,
-  "hs": 8,
+  "hs": 0,
   "rng": 3,
   "util": 3
  },
@@ -3337,7 +3337,7 @@
   "disp": 5,
   "dmg": 7,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 5,
   "util": 4
  },
@@ -3347,7 +3347,7 @@
   "disp": 5,
   "dmg": 7,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 5,
   "util": 7
  },
@@ -3357,7 +3357,7 @@
   "disp": 6,
   "dmg": 5,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 7
  },
@@ -3367,7 +3367,7 @@
   "disp": 6,
   "dmg": 7,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 7
  },
@@ -3377,7 +3377,7 @@
   "disp": 7,
   "dmg": 5,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 8,
   "util": 2
  },
@@ -3387,7 +3387,7 @@
   "disp": 0,
   "dmg": 8,
   "dur": 7,
-  "hs": 5,
+  "hs": 0,
   "rng": 0,
   "util": 5
  },
@@ -3397,7 +3397,7 @@
   "disp": 7,
   "dmg": 5,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 6
  },
@@ -3407,7 +3407,7 @@
   "disp": 7,
   "dmg": 5,
   "dur": 0,
-  "hs": 8,
+  "hs": 0,
   "rng": 0,
   "util": 6
  },
@@ -3417,7 +3417,7 @@
   "disp": 7,
   "dmg": 8,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 4
  },
@@ -3427,7 +3427,7 @@
   "disp": 6,
   "dmg": 9,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 6
  },
@@ -3437,7 +3437,7 @@
   "disp": 7,
   "dmg": 6,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 4
  },
@@ -3447,7 +3447,7 @@
   "disp": 7,
   "dmg": 5,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 6
  },
@@ -3457,7 +3457,7 @@
   "disp": 7,
   "dmg": 5,
   "dur": 0,
-  "hs": 7,
+  "hs": 0,
   "rng": 0,
   "util": 6
  },
@@ -3477,7 +3477,7 @@
   "disp": 6,
   "dmg": 7,
   "dur": 0,
-  "hs": 6,
+  "hs": 0,
   "rng": 5,
   "util": 7
  },
@@ -3487,7 +3487,7 @@
   "disp": 2,
   "dmg": 2,
   "dur": 3,
-  "hs": 3,
+  "hs": 0,
   "rng": 10,
   "util": 5
  },
@@ -3497,7 +3497,7 @@
   "disp": 10,
   "dmg": 10,
   "dur": 7,
-  "hs": 9,
+  "hs": 0,
   "rng": 0,
   "util": 6
  }

@@ -108,13 +108,15 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 @export var requires_spirit := 0
 
 @export_group("Special")
-## Specials (LB, RB) have a cooldown, deal Special damage (which shortens no cooldown)
-## and can cancel a heavy attack on contact.
+## Specials (LB, RB, LT) cost Mana, deal Special damage (which restores no Mana) and can cancel a heavy attack on
+## contact. Only the ones that Stun, Root, Knock back or Interrupt also wait on a cooldown.
 @export var is_special := false
-## Ticks a Special's slot waits after it starts before it can start again (0: none).
-## Written by tools/gen_cooldowns.py from the Special's old Mana cost; Combo and Unique hits
-## shave it (SimConfig.cooldown_shave_ticks_per_hit), Intelligence shortens it.
+## Ticks a control Special's slot waits after it starts before it can start again (0: none, every other Special).
+## Flat: Stun 8 s, Root, Knockback and Interrupt 6 s. Written by tools/gen_mana_costs.py; no stat or gear changes it.
 @export var cooldown_ticks := 0
+## Mana a Special costs (0: none; Supers and weapon moves never cost Mana). Written by tools/gen_mana_costs.py:
+## the inverse of the old cooldown line (cooldown 4 s = 20 Mana, 20 s = 40, linear).
+@export var mana_cost := 0
 ## Fired on the first active frame, with its own hitbox (its radius). Every
 ## weapon attack also has a melee hitbox (a reach or area); Skills that fire a
 ## projectile don't. The melee hit can start or continue a gatling, the

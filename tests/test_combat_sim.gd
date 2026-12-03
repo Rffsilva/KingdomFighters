@@ -127,9 +127,9 @@ func _init() -> void:
 		test_iron_helm_reduces_damage,
 		test_training_catalog_follows_design_rules,
 		test_skill_review_crowd_control,
-		test_special_buttons_start_specials_and_set_cooldowns,
-		test_special_needs_its_cooldown_over,
-		test_weapon_hits_shave_cooldowns_special_hits_dont,
+		test_special_buttons_start_specials_and_pay_mana,
+		test_special_needs_its_mana,
+		test_weapon_hits_refill_mana_special_hits_dont,
 		test_fireball_flies_and_hits_with_light_poise,
 		test_fireball_can_be_parried,
 		test_ranged_hit_wakes_and_provokes,
@@ -1444,7 +1444,7 @@ func test_training_catalog_follows_design_rules() -> void:
 		_check(ResourceLoader.exists("res://art/armor/%s/%s" % [piece.art_folder(), file]),
 			"%s has art for its slot" % piece.display_name)
 	for a in CATALOG.specials:
-		_check(a.is_special and a.cooldown_ticks > 0, "%s has a cooldown" % a.display_name)
+		_check(a.is_special and a.mana_cost > 0, "%s costs Mana" % a.display_name)
 		_check(a.gatling_slot == ActionData.GatlingSlot.NONE, "%s has no gatling slot" % a.display_name)
 		_check(a.poise <= ActionData.Poise.HEAVY, "%s has light, medium or heavy poise" % a.display_name)
 	for a in _small_supers(CATALOG.supers):
@@ -1478,41 +1478,42 @@ func _special_sim(distance: int, dummy_rank := FighterStats.Rank.NORMAL) -> Comb
 	return _make_sim(distance, dummy_rank)
 
 
-func test_special_buttons_start_specials_and_set_cooldowns() -> void:
+func test_special_buttons_start_specials_and_pay_mana() -> void:
 	for pair in [["x", FIREBALL], ["b", DASH], ["y", DRAGON_PUNCH]]:
 		var sim := _special_sim(400)
 		var player := sim.fighters[0]
 		var special: ActionData = pair[1]
+		var before := player.mana_milli
 		_run(sim, 1, {0: [_input(_promote(sim, pair[0])), null]})
 		_check(player.action == special, "%s starts %s" % [pair[0], special.display_name])
-		var left: int = player.special_cd.max() if not player.special_cd.is_empty() else 0
-		_check(left >= special.cooldown_ticks - 2 and left <= special.cooldown_ticks, "%s sets its %d tick cooldown (%d)" % [
-			special.display_name, special.cooldown_ticks, left])
+		var paid := before - player.mana_milli
+		_check(paid >= special.mana_cost * 1000 - 5 * 1000 / 60 and paid <= special.mana_cost * 1000 + 100,
+			"%s pays its %d Mana (%d)" % [special.display_name, special.mana_cost, paid])
 
 
-func test_special_needs_its_cooldown_over() -> void:
+func test_special_needs_its_mana() -> void:
 	var sim := _special_sim(400)
 	var player := sim.fighters[0]
-	player.special_cd = [1, 0] as Array[int]
+	player.mana_milli = FIREBALL.mana_cost * 1000 - 3000
 	_run(sim, 1, {0: [_input("x"), null]})
-	_check(player.status == FighterState.Status.FREE, "no fireball while its cooldown runs")
+	_check(player.status == FighterState.Status.FREE, "no fireball while the Mana is short")
+	player.mana_milli = FIREBALL.mana_cost * 1000
 	_run(sim, 1, {1: [_input("x"), null]})
-	_check(player.action == FIREBALL, "the fireball starts once the cooldown is over")
+	_check(player.action == FIREBALL, "the fireball starts once the bar holds its cost")
 
 
-func test_weapon_hits_shave_cooldowns_special_hits_dont() -> void:
+func test_weapon_hits_refill_mana_special_hits_dont() -> void:
 	var sim := _special_sim(50)
 	var player := sim.fighters[0]
-	player.special_cd = [600, 600] as Array[int]
+	player.mana_milli = 0
 	_run(sim, FISTS.light_attack.startup + 1, {0: [_input("light"), null]})
-	var shaved := 600 - FISTS.light_attack.startup - 1 - player.special_cd[0]
-	_check(shaved >= CONFIG.cooldown_shave_ticks_per_hit, "a light hit shaves its cooldown (got %d)" % shaved)
+	_check(player.mana_milli >= 1000, "a light hit refills Mana (got %d)" % player.mana_milli)
 	var sim2 := _special_sim(50)
 	var p2 := sim2.fighters[0]
+	p2.mana_milli = DRAGON_PUNCH.mana_cost * 1000
 	_run(sim2, 60, {0: [_input(_promote(sim2, "y")), null]})
 	_check(sim2.fighters[1].health() < sim2.fighters[1].stats.max_health, "the dragon punch hit")
-	_check(p2.special_cd.is_empty() or p2.special_cd.max() >= DRAGON_PUNCH.cooldown_ticks - 61,
-		"a special hit shaves no cooldown")
+	_check(p2.mana_milli < 5000, "a special hit refills no Mana (got %d)" % p2.mana_milli)
 
 
 func test_fireball_flies_and_hits_with_light_poise() -> void:
@@ -1983,13 +1984,16 @@ func test_infinite_dodges_and_specials() -> void:
 	player.stats.infinite_dodges = true
 	player.stats.infinite_specials = true
 	player.dodge_charges = 0
+	player.mana_milli = 0
 	_run(sim, 1, {0: [_input("x"), null]})
 	_check(player.dodge_charges == sim.rules.dodge_charges, "dodge charges refilled the same tick")
-	_check(player.special_cd.max() == 0, "the cooldown cleared the same tick")
-	_check(player.action == FIREBALL, "the special still started")
+	_check(player.mana_milli == player.max_mana() * 1000, "the Mana bar refilled the same tick")
+	_run(sim, 1, {1: [_input("x"), null]})
+	_check(player.action == FIREBALL, "the special started")
 	var normal := _make_sim(400)
+	normal.fighters[0].mana_milli = 0
 	_run(normal, 1, {0: [_input("x"), null]})
-	_check(normal.fighters[0].special_cd.max() > 0, "without the option, the cooldown runs")
+	_check(normal.fighters[0].action != FIREBALL, "without the option, an empty bar starts nothing")
 
 
 const BAR := 100 * 1000
@@ -2152,7 +2156,7 @@ func test_super_replaces_an_action_in_its_startup() -> void:
 	_check(player.action == FIREBALL, "fireball started")
 	_run(sim, 1, {1: [_input("s1"), null]})
 	_check(player.action == SUPER_FIREBALL, "the super replaced the fireball during its SF")
-	_check(player.special_cd.max() == 0, "the fireball's cooldown came back")
+	_check(player.mana_milli >= player.max_mana() * 1000 - 1000, "the fireball's Mana came back")
 	# Not once the action is past its SF.
 	var late := _gauge_sim(400, 1)
 	_run(late, FIREBALL.startup + 1, {0: [_input("x"), null]})
@@ -3319,7 +3323,7 @@ func test_intelligence_and_dexterity_raise_resources() -> void:
 	var f := _stat_sim({"intelligence": 50, "dexterity": 50}).fighters[0]
 	# 50 points count as 50 (no diminishing returns).
 	var r := _rules()
-	_check(r.cooldown_cut_tenths(f.stats) == 50 * r.cooldown_cut_tenths_per_point, "a shorter cooldown per Intelligence")
+	_check(r.max_mana(f.stats) == f.stats.max_mana + r.mana_per_level * (f.stats.level - 1) + 50 * r.mana_per_point, "more Mana per Intelligence")
 
 
 func test_strength_grows_melee_only() -> void:

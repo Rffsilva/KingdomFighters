@@ -176,7 +176,7 @@
 			"stage": "arcane_seal"
 		},
 		"arcane_bolt": {
-			"fingerprint": "9403a4d9a978",
+			"fingerprint": "9a5c706a2e79",
 			"group": "arcane",
 			"id": "arcane_bolt",
 			"kind": "special",
@@ -189,7 +189,7 @@
 					],
 					"seen": [
 						-44,
-						556
+						564
 					]
 				},
 				"e": {
@@ -200,7 +200,7 @@
 					],
 					"seen": [
 						-44,
-						564
+						580
 					]
 				},
 				"s": {
@@ -512,7 +512,7 @@
 			"stage": "hunt_skyfall"
 		},
 		"arrow_rain": {
-			"fingerprint": "cf0051746942",
+			"fingerprint": "6fa31bea65d8",
 			"group": "hunt",
 			"id": "arrow_rain",
 			"kind": "special",
@@ -524,8 +524,8 @@
 						204
 					],
 					"seen": [
-						100,
-						212
+						108,
+						204
 					]
 				},
 				"e": {
@@ -535,8 +535,8 @@
 						204
 					],
 					"seen": [
-						100,
-						212
+						108,
+						204
 					]
 				},
 				"s": {
@@ -546,8 +546,8 @@
 						54
 					],
 					"seen": [
-						-52,
-						60
+						-44,
+						52
 					]
 				}
 			},
@@ -766,7 +766,7 @@
 			"stage": "might_lance"
 		},
 		"avatar_of_dawn": {
-			"fingerprint": "ff032df7a692",
+			"fingerprint": "ae5a4c7d85d5",
 			"group": "faith",
 			"id": "avatar_of_dawn",
 			"kind": "special",
@@ -1270,7 +1270,7 @@
 			"stage": "might_sp_charge"
 		},
 		"benediction": {
-			"fingerprint": "ae92d4809e5b",
+			"fingerprint": "345bb9a59ebf",
 			"group": "faith",
 			"id": "benediction",
 			"kind": "special",
@@ -1345,7 +1345,7 @@
 			"stage": "arcane_sp_burst"
 		},
 		"black_hole": {
-			"fingerprint": "57a5264598db",
+			"fingerprint": "2f3667441e71",
 			"group": "arcane",
 			"id": "black_hole",
 			"kind": "special",
@@ -1513,7 +1513,7 @@
 			"stage": "wild_sp_orbit"
 		},
 		"blessed_armor": {
-			"fingerprint": "44979895810a",
+			"fingerprint": "6735a9eb4ff9",
 			"group": "faith",
 			"id": "blessed_armor",
 			"kind": "special",
@@ -2423,7 +2423,7 @@
 			"stage": "arcane_seal"
 		},
 		"burning_familiar": {
-			"fingerprint": "3354fc200a60",
+			"fingerprint": "65d26c09a6fb",
 			"group": "arcane",
 			"id": "burning_familiar",
 			"kind": "special",
@@ -2436,7 +2436,7 @@
 					],
 					"seen": [
 						-60,
-						196
+						228
 					]
 				},
 				"e": {
@@ -2454,10 +2454,10 @@
 					"flags": [],
 					"hit": [
 						-92,
-						31
+						36
 					],
 					"seen": [
-						-108,
+						-116,
 						60
 					]
 				}
@@ -2465,7 +2465,7 @@
 			"stage": "arcane_sp_orbit"
 		},
 		"burning_ground": {
-			"fingerprint": "7b789151170d",
+			"fingerprint": "90d4664239f0",
 			"group": "faith",
 			"id": "burning_ground",
 			"kind": "special",
@@ -2551,7 +2551,7 @@
 			"stage": "arcane_summon"
 		},
 		"caltrop_ring": {
-			"fingerprint": "d76ce514bbd9",
+			"fingerprint": "207754c0f989",
 			"group": "hunt",
 			"id": "caltrop_ring",
 			"kind": "special",
@@ -2635,7 +2635,7 @@
 			"stage": "might_maelstrom"
 		},
 		"cathedral_beam": {
-			"fingerprint": "796ea2f041a5",
+			"fingerprint": "22010af6d0ee",
 			"group": "faith",
 			"id": "cathedral_beam",
 			"kind": "special",
@@ -2647,8 +2647,8 @@
 						427
 					],
 					"seen": [
-						-60,
-						412
+						-36,
+						436
 					]
 				},
 				"e": {
@@ -2658,8 +2658,8 @@
 						427
 					],
 					"seen": [
-						-60,
-						412
+						-36,
+						436
 					]
 				},
 				"s": {
@@ -2761,7 +2761,7 @@
 			"stage": "wild_sp_strike"
 		},
 		"chain_lightning": {
-			"fingerprint": "7d4c607c503e",
+			"fingerprint": "7b8d36bad83c",
 			"group": "arcane",
 			"id": "chain_lightning",
 			"kind": "special",
@@ -2887,7 +2887,7 @@
 			"stage": "might_sp_crater"
 		},
 		"chains_of_penance": {
-			"fingerprint": "d43a586e3932",
+			"fingerprint": "79178903b13c",
 			"group": "faith",
 			"id": "chains_of_penance",
 			"kind": "special",
@@ -3055,7 +3055,7 @@
 			"stage": "wild_ring"
 		},
 		"circle_of_warding": {
-			"fingerprint": "c94779c7783f",
+			"fingerprint": "b25fe6e0c8ff",
 			"group": "arcane",
 			"id": "circle_of_warding",
 			"kind": "special",
@@ -3223,7 +3223,7 @@
 			"stage": "might_sp_crater"
 		},
 		"consecrate": {
-			"fingerprint": "7b789151170d",
+			"fingerprint": "90d4664239f0",
 			"group": "faith",
 			"id": "consecrate",
 			"kind": "special",
@@ -3307,7 +3307,7 @@
 			"stage": "hunt_sp_bind"
 		},
 		"creeping_sigil": {
-			"fingerprint": "1eaa1516b118",
+			"fingerprint": "ff419b5048b8",
 			"group": "arcane",
 			"id": "creeping_sigil",
 			"kind": "special",
@@ -3316,22 +3316,22 @@
 					"flags": [],
 					"hit": [
 						3,
-						238
+						260
 					],
 					"seen": [
 						-44,
-						228
+						252
 					]
 				},
 				"e": {
 					"flags": [],
 					"hit": [
 						3,
-						238
+						260
 					],
 					"seen": [
 						-44,
-						228
+						252
 					]
 				},
 				"s": {
@@ -3685,7 +3685,7 @@
 			"stage": "wild_sp_bolt"
 		},
 		"dead_aim": {
-			"fingerprint": "09c5c187a008",
+			"fingerprint": "be16e0254412",
 			"group": "hunt",
 			"id": "dead_aim",
 			"kind": "special",
@@ -3697,7 +3697,7 @@
 						570
 					],
 					"seen": [
-						-36,
+						52,
 						636
 					]
 				},
@@ -3708,7 +3708,7 @@
 						585
 					],
 					"seen": [
-						-36,
+						52,
 						636
 					]
 				},
@@ -3727,7 +3727,7 @@
 			"stage": "hunt_sp_shot"
 		},
 		"death_lotus": {
-			"fingerprint": "f674979aa4ac",
+			"fingerprint": "836e8379a9f5",
 			"group": "hunt",
 			"id": "death_lotus",
 			"kind": "special",
@@ -4105,7 +4105,7 @@
 			"stage": "wild_sp_strike"
 		},
 		"ember_censer": {
-			"fingerprint": "2d2c526a9ee1",
+			"fingerprint": "90c98591092c",
 			"group": "faith",
 			"id": "ember_censer",
 			"kind": "special",
@@ -4118,7 +4118,7 @@
 					],
 					"seen": [
 						44,
-						300
+						308
 					]
 				},
 				"e": {
@@ -4129,7 +4129,7 @@
 					],
 					"seen": [
 						44,
-						300
+						308
 					]
 				},
 				"s": {
@@ -4147,7 +4147,7 @@
 			"stage": "faith_sp_bolt"
 		},
 		"ember_motes": {
-			"fingerprint": "3c7f854c52da",
+			"fingerprint": "6f66e08aa06c",
 			"group": "arcane",
 			"id": "ember_motes",
 			"kind": "special",
@@ -4273,7 +4273,7 @@
 			"stage": "might_sp_charge"
 		},
 		"entangling_roots": {
-			"fingerprint": "6d6ec86e7324",
+			"fingerprint": "fa1023abe38a",
 			"group": "wild",
 			"id": "entangling_roots",
 			"kind": "special",
@@ -4441,7 +4441,7 @@
 			"stage": "faith_sp_burst"
 		},
 		"familiar_tome": {
-			"fingerprint": "5a11485649c1",
+			"fingerprint": "a26977fe891a",
 			"group": "arcane",
 			"id": "familiar_tome",
 			"kind": "special",
@@ -4453,8 +4453,8 @@
 						118
 					],
 					"seen": [
-						-132,
-						108
+						-108,
+						116
 					]
 				},
 				"e": {
@@ -4464,8 +4464,8 @@
 						118
 					],
 					"seen": [
-						-132,
-						108
+						-108,
+						116
 					]
 				},
 				"s": {
@@ -4475,7 +4475,7 @@
 						118
 					],
 					"seen": [
-						-124,
+						-108,
 						116
 					]
 				}
@@ -4483,7 +4483,7 @@
 			"stage": "arcane_sp_orbit"
 		},
 		"fan_of_blades": {
-			"fingerprint": "c3a8c9da4470",
+			"fingerprint": "1435dd220a2c",
 			"group": "hunt",
 			"id": "fan_of_blades",
 			"kind": "special",
@@ -4907,7 +4907,7 @@
 			"stage": "wild_sp_wave"
 		},
 		"fireball": {
-			"fingerprint": "d26a5e8b0612",
+			"fingerprint": "ed18edd7dfdd",
 			"group": "faith",
 			"id": "fireball",
 			"kind": "special",
@@ -4919,7 +4919,7 @@
 						526
 					],
 					"seen": [
-						44,
+						-36,
 						564
 					]
 				},
@@ -4930,7 +4930,7 @@
 						586
 					],
 					"seen": [
-						44,
+						-36,
 						556
 					]
 				},
@@ -5117,7 +5117,7 @@
 			"stage": "wild_sp_wave"
 		},
 		"force_push": {
-			"fingerprint": "dff6cefc7d0f",
+			"fingerprint": "5b31bb07f165",
 			"group": "arcane",
 			"id": "force_push",
 			"kind": "special",
@@ -5129,7 +5129,7 @@
 						283
 					],
 					"seen": [
-						-108,
+						-116,
 						308
 					]
 				},
@@ -5140,7 +5140,7 @@
 						283
 					],
 					"seen": [
-						-108,
+						-116,
 						308
 					]
 				},
@@ -5243,7 +5243,7 @@
 			"stage": "arcane_sp_seal"
 		},
 		"frost_crescent": {
-			"fingerprint": "9f59ffab4268",
+			"fingerprint": "2c4d58e679cc",
 			"group": "hunt",
 			"id": "frost_crescent",
 			"kind": "special",
@@ -5411,7 +5411,7 @@
 			"stage": "wild_sp_burst"
 		},
 		"ghost_kunai": {
-			"fingerprint": "b7efd660f1c2",
+			"fingerprint": "16dc908c704a",
 			"group": "hunt",
 			"id": "ghost_kunai",
 			"kind": "special",
@@ -5423,8 +5423,8 @@
 						401
 					],
 					"seen": [
-						-76,
-						388
+						-36,
+						372
 					]
 				},
 				"e": {
@@ -5434,8 +5434,8 @@
 						401
 					],
 					"seen": [
-						-76,
-						388
+						-36,
+						372
 					]
 				},
 				"s": {
@@ -5537,7 +5537,7 @@
 			"stage": "wild_grab"
 		},
 		"glacier_spikes": {
-			"fingerprint": "975b99490699",
+			"fingerprint": "cd3ae299bc97",
 			"group": "arcane",
 			"id": "glacier_spikes",
 			"kind": "special",
@@ -5550,7 +5550,7 @@
 					],
 					"seen": [
 						-44,
-						388
+						396
 					]
 				},
 				"e": {
@@ -5561,7 +5561,7 @@
 					],
 					"seen": [
 						-44,
-						388
+						396
 					]
 				},
 				"s": {
@@ -5579,7 +5579,7 @@
 			"stage": "arcane_sp_growth"
 		},
 		"glyph_bolt": {
-			"fingerprint": "54c9c7257ea3",
+			"fingerprint": "99b45aa07079",
 			"group": "arcane",
 			"id": "glyph_bolt",
 			"kind": "special",
@@ -5591,8 +5591,8 @@
 						450
 					],
 					"seen": [
-						-84,
-						444
+						-68,
+						428
 					]
 				},
 				"e": {
@@ -5602,8 +5602,8 @@
 						450
 					],
 					"seen": [
-						-84,
-						444
+						-68,
+						428
 					]
 				},
 				"s": {
@@ -5831,7 +5831,7 @@
 			"stage": "wild_sp_wave"
 		},
 		"gravity_well": {
-			"fingerprint": "6baf05d7295a",
+			"fingerprint": "0b98af81a5ab",
 			"group": "arcane",
 			"id": "gravity_well",
 			"kind": "special",
@@ -5957,7 +5957,7 @@
 			"stage": "wild_sp_glob"
 		},
 		"grizzly_familiar": {
-			"fingerprint": "52810529579a",
+			"fingerprint": "eb23cb5c85df",
 			"group": "arcane",
 			"id": "grizzly_familiar",
 			"kind": "special",
@@ -5976,11 +5976,11 @@
 				"e": {
 					"flags": [],
 					"hit": [
-						-74,
+						-78,
 						104
 					],
 					"seen": [
-						-84,
+						-92,
 						92
 					]
 				},
@@ -6209,7 +6209,7 @@
 			"stage": "might_sp_grab"
 		},
 		"hallowed_embers": {
-			"fingerprint": "434dbf91bae4",
+			"fingerprint": "8ed7456a2bd6",
 			"group": "faith",
 			"id": "hallowed_embers",
 			"kind": "special",
@@ -6423,7 +6423,7 @@
 			"stage": "wild_sp_orbit"
 		},
 		"hatchet_toss": {
-			"fingerprint": "e5ee0165109f",
+			"fingerprint": "c628625024c8",
 			"group": "hunt",
 			"id": "hatchet_toss",
 			"kind": "special",
@@ -6436,7 +6436,7 @@
 					],
 					"seen": [
 						44,
-						364
+						348
 					]
 				},
 				"e": {
@@ -6447,7 +6447,7 @@
 					],
 					"seen": [
 						44,
-						364
+						348
 					]
 				},
 				"s": {
@@ -6457,8 +6457,8 @@
 						34
 					],
 					"seen": [
-						-52,
-						28
+						-44,
+						36
 					]
 				}
 			},
@@ -6549,7 +6549,7 @@
 			"stage": "might_execution"
 		},
 		"heal": {
-			"fingerprint": "d4da49c98c1d",
+			"fingerprint": "435b5fb4ea45",
 			"group": "faith",
 			"id": "heal",
 			"kind": "special",
@@ -6624,7 +6624,7 @@
 			"stage": "wild_roar"
 		},
 		"heavens_tether": {
-			"fingerprint": "0b6e74b5ff7e",
+			"fingerprint": "dda9e28e5612",
 			"group": "faith",
 			"id": "heavens_tether",
 			"kind": "special",
@@ -6636,8 +6636,8 @@
 						478
 					],
 					"seen": [
-						-60,
-						444
+						20,
+						468
 					]
 				},
 				"e": {
@@ -6647,8 +6647,8 @@
 						478
 					],
 					"seen": [
-						-60,
-						444
+						20,
+						468
 					]
 				},
 				"s": {
@@ -6658,8 +6658,8 @@
 						32
 					],
 					"seen": [
-						-60,
-						60
+						-44,
+						44
 					]
 				}
 			},
@@ -7008,7 +7008,7 @@
 			"stage": "might_march"
 		},
 		"holy_pillar": {
-			"fingerprint": "664603a6bb01",
+			"fingerprint": "bc5a96e101b3",
 			"group": "faith",
 			"id": "holy_pillar",
 			"kind": "special",
@@ -7050,7 +7050,7 @@
 			"stage": "faith_sp_pillar"
 		},
 		"holy_spark": {
-			"fingerprint": "b700a755b795",
+			"fingerprint": "639f656a435a",
 			"group": "faith",
 			"id": "holy_spark",
 			"kind": "special",
@@ -7063,7 +7063,7 @@
 					],
 					"seen": [
 						44,
-						356
+						348
 					]
 				},
 				"e": {
@@ -7074,7 +7074,7 @@
 					],
 					"seen": [
 						44,
-						356
+						348
 					]
 				},
 				"s": {
@@ -7085,7 +7085,7 @@
 					],
 					"seen": [
 						-52,
-						52
+						44
 					]
 				}
 			},
@@ -7302,7 +7302,7 @@
 			"stage": "might_grapple"
 		},
 		"hunters_mark": {
-			"fingerprint": "7807fcb680ec",
+			"fingerprint": "c7aefd23477d",
 			"group": "hunt",
 			"id": "hunters_mark",
 			"kind": "special",
@@ -7314,7 +7314,7 @@
 						461
 					],
 					"seen": [
-						-52,
+						44,
 						452
 					]
 				},
@@ -7325,7 +7325,7 @@
 						461
 					],
 					"seen": [
-						-52,
+						44,
 						452
 					]
 				},
@@ -7463,7 +7463,7 @@
 			"stage": "hunt_salvo"
 		},
 		"hunting_owl": {
-			"fingerprint": "2a846d92089c",
+			"fingerprint": "95869b5e52c0",
 			"group": "arcane",
 			"id": "hunting_owl",
 			"kind": "special",
@@ -7476,7 +7476,7 @@
 					],
 					"seen": [
 						-44,
-						204
+						228
 					]
 				},
 				"e": {
@@ -7494,10 +7494,10 @@
 					"flags": [],
 					"hit": [
 						-90,
-						29
+						34
 					],
 					"seen": [
-						-76,
+						-84,
 						44
 					]
 				}
@@ -8191,7 +8191,7 @@
 			"stage": "hunt_sp_dash"
 		},
 		"javelin_pin": {
-			"fingerprint": "6bc802d65b88",
+			"fingerprint": "ae14a957f436",
 			"group": "hunt",
 			"id": "javelin_pin",
 			"kind": "special",
@@ -8734,7 +8734,7 @@
 			"stage": "wild_sp_burst"
 		},
 		"lexicon_storm": {
-			"fingerprint": "f13470ad1683",
+			"fingerprint": "31402b45ceb3",
 			"group": "arcane",
 			"id": "lexicon_storm",
 			"kind": "special",
@@ -9030,7 +9030,7 @@
 			"stage": "arcane_orbit"
 		},
 		"lumen_shard": {
-			"fingerprint": "5f45aee26e84",
+			"fingerprint": "4784e0d7ed64",
 			"group": "faith",
 			"id": "lumen_shard",
 			"kind": "special",
@@ -9114,7 +9114,7 @@
 			"stage": "hunt_sp_dash"
 		},
 		"magic_missile": {
-			"fingerprint": "48a8bae5476c",
+			"fingerprint": "aa3a932c0333",
 			"group": "arcane",
 			"id": "magic_missile",
 			"kind": "special",
@@ -9127,7 +9127,7 @@
 					],
 					"seen": [
 						-44,
-						580
+						588
 					]
 				},
 				"e": {
@@ -9282,7 +9282,7 @@
 			"stage": "arcane_sp_step"
 		},
 		"mark_for_death": {
-			"fingerprint": "11bb73790baf",
+			"fingerprint": "c7eed379da08",
 			"group": "hunt",
 			"id": "mark_for_death",
 			"kind": "special",
@@ -9316,7 +9316,7 @@
 						30
 					],
 					"seen": [
-						-36,
+						-12,
 						12
 					]
 				}
@@ -9366,7 +9366,7 @@
 			"stage": "wild_sp_rush"
 		},
 		"martyrs_stand": {
-			"fingerprint": "b272b9e6217e",
+			"fingerprint": "50827fd665bc",
 			"group": "faith",
 			"id": "martyrs_stand",
 			"kind": "special",
@@ -9483,7 +9483,7 @@
 			"stage": "might_sp_crater"
 		},
 		"mending_light": {
-			"fingerprint": "c19dbac7a7ed",
+			"fingerprint": "9f15bc9397a8",
 			"group": "faith",
 			"id": "mending_light",
 			"kind": "special",
@@ -9768,7 +9768,7 @@
 			"stage": "hunt_sp_dash"
 		},
 		"moon_fang": {
-			"fingerprint": "ae73aa9b48d6",
+			"fingerprint": "65c53492be42",
 			"group": "hunt",
 			"id": "moon_fang",
 			"kind": "special",
@@ -9781,7 +9781,7 @@
 					],
 					"seen": [
 						44,
-						388
+						372
 					]
 				},
 				"e": {
@@ -9792,7 +9792,7 @@
 					],
 					"seen": [
 						44,
-						388
+						372
 					]
 				},
 				"s": {
@@ -10234,7 +10234,7 @@
 			"stage": "wild_sp_grow"
 		},
 		"net_throw": {
-			"fingerprint": "ca6e6b16a71f",
+			"fingerprint": "dfd5a0851be3",
 			"group": "hunt",
 			"id": "net_throw",
 			"kind": "special",
@@ -10258,7 +10258,7 @@
 					],
 					"seen": [
 						44,
-						372
+						356
 					]
 				},
 				"s": {
@@ -10318,7 +10318,7 @@
 			"stage": "new_moon"
 		},
 		"nightmare_cat": {
-			"fingerprint": "5b58e25221cb",
+			"fingerprint": "6df4b6b2e23f",
 			"group": "arcane",
 			"id": "nightmare_cat",
 			"kind": "special",
@@ -10331,7 +10331,7 @@
 					],
 					"seen": [
 						-44,
-						212
+						236
 					]
 				},
 				"e": {
@@ -10574,7 +10574,7 @@
 			"stage": "arcane_summon"
 		},
 		"page_wisp": {
-			"fingerprint": "f7f680272e0b",
+			"fingerprint": "5ae72176e25f",
 			"group": "arcane",
 			"id": "page_wisp",
 			"kind": "special",
@@ -10616,7 +10616,7 @@
 			"stage": "arcane_sp_orbit"
 		},
 		"penitent_prayer": {
-			"fingerprint": "4e2cd6d18258",
+			"fingerprint": "ba464fe90ecc",
 			"group": "faith",
 			"id": "penitent_prayer",
 			"kind": "special",
@@ -11113,7 +11113,7 @@
 			"stage": "might_sp_stomp"
 		},
 		"prism_lance": {
-			"fingerprint": "42a11cb936a9",
+			"fingerprint": "02526e64eb6f",
 			"group": "arcane",
 			"id": "prism_lance",
 			"kind": "special",
@@ -11126,7 +11126,7 @@
 					],
 					"seen": [
 						-44,
-						604
+						628
 					]
 				},
 				"e": {
@@ -11137,7 +11137,7 @@
 					],
 					"seen": [
 						-44,
-						604
+						628
 					]
 				},
 				"s": {
@@ -11147,15 +11147,15 @@
 						60
 					],
 					"seen": [
-						-84,
-						84
+						-92,
+						92
 					]
 				}
 			},
 			"stage": "arcane_sp_bolt"
 		},
 		"psalm_of_mending": {
-			"fingerprint": "c19dbac7a7ed",
+			"fingerprint": "9f15bc9397a8",
 			"group": "faith",
 			"id": "psalm_of_mending",
 			"kind": "special",
@@ -11230,7 +11230,7 @@
 			"stage": "faith_blaze"
 		},
 		"radiant_lance": {
-			"fingerprint": "844b0898c55c",
+			"fingerprint": "c553f1830ae8",
 			"group": "faith",
 			"id": "radiant_lance",
 			"kind": "special",
@@ -11242,8 +11242,8 @@
 						465
 					],
 					"seen": [
-						-36,
-						436
+						44,
+						452
 					]
 				},
 				"e": {
@@ -11253,8 +11253,8 @@
 						465
 					],
 					"seen": [
-						-36,
-						436
+						44,
+						452
 					]
 				},
 				"s": {
@@ -11264,8 +11264,8 @@
 						34
 					],
 					"seen": [
-						-44,
-						52
+						-60,
+						60
 					]
 				}
 			},
@@ -11694,7 +11694,7 @@
 			"stage": "hunt_sp_dash"
 		},
 		"reaping_gale": {
-			"fingerprint": "2b639adca1c3",
+			"fingerprint": "44f749e6eef6",
 			"group": "wild",
 			"id": "reaping_gale",
 			"kind": "special",
@@ -11707,7 +11707,7 @@
 					],
 					"seen": [
 						-36,
-						460
+						444
 					]
 				},
 				"e": {
@@ -11718,7 +11718,7 @@
 					],
 					"seen": [
 						-36,
-						460
+						444
 					]
 				},
 				"s": {
@@ -11820,7 +11820,7 @@
 			"stage": "might_sp_spin"
 		},
 		"renewing_aura": {
-			"fingerprint": "44979895810a",
+			"fingerprint": "6735a9eb4ff9",
 			"group": "faith",
 			"id": "renewing_aura",
 			"kind": "special",
@@ -11853,7 +11853,7 @@
 			"stage": "faith_sp_emblem"
 		},
 		"rime_knife": {
-			"fingerprint": "22190e9818ee",
+			"fingerprint": "5d8e7990bd58",
 			"group": "hunt",
 			"id": "rime_knife",
 			"kind": "special",
@@ -12105,7 +12105,7 @@
 			"stage": "faith_blaze"
 		},
 		"sacred_heart": {
-			"fingerprint": "956d39513974",
+			"fingerprint": "0ac9163ae161",
 			"group": "faith",
 			"id": "sacred_heart",
 			"kind": "special",
@@ -12147,7 +12147,7 @@
 			"stage": "faith_sp_burst"
 		},
 		"sacred_seal": {
-			"fingerprint": "a8507c29abf2",
+			"fingerprint": "a078208ab1ab",
 			"group": "faith",
 			"id": "sacred_seal",
 			"kind": "special",
@@ -12182,14 +12182,14 @@
 					],
 					"seen": [
 						-84,
-						84
+						76
 					]
 				}
 			},
 			"stage": "faith_sp_zone"
 		},
 		"saffron_ember": {
-			"fingerprint": "eb213fc1918c",
+			"fingerprint": "eb8a12409d78",
 			"group": "faith",
 			"id": "saffron_ember",
 			"kind": "special",
@@ -12202,7 +12202,7 @@
 					],
 					"seen": [
 						-36,
-						300
+						308
 					]
 				},
 				"e": {
@@ -12213,7 +12213,7 @@
 					],
 					"seen": [
 						-36,
-						300
+						308
 					]
 				},
 				"s": {
@@ -12609,7 +12609,7 @@
 			"stage": "faith_pillar"
 		},
 		"serpent_coil": {
-			"fingerprint": "1c708469bf79",
+			"fingerprint": "333eb89cb212",
 			"group": "arcane",
 			"id": "serpent_coil",
 			"kind": "special",
@@ -12632,7 +12632,7 @@
 						94
 					],
 					"seen": [
-						-108,
+						-100,
 						100
 					]
 				},
@@ -12640,10 +12640,10 @@
 					"flags": [],
 					"hit": [
 						-89,
-						30
+						34
 					],
 					"seen": [
-						-84,
+						-108,
 						60
 					]
 				}
@@ -12651,7 +12651,7 @@
 			"stage": "arcane_sp_beast"
 		},
 		"shadow_cat": {
-			"fingerprint": "a4a6800b316f",
+			"fingerprint": "b878e2941fee",
 			"group": "arcane",
 			"id": "shadow_cat",
 			"kind": "special",
@@ -12777,7 +12777,7 @@
 			"stage": "hunt_dash"
 		},
 		"shatter": {
-			"fingerprint": "63837232e06f",
+			"fingerprint": "2f0f653b1a21",
 			"group": "hunt",
 			"id": "shatter",
 			"kind": "special",
@@ -13365,7 +13365,7 @@
 			"stage": "wild_sp_glob"
 		},
 		"snap_shot": {
-			"fingerprint": "9992dfa87271",
+			"fingerprint": "2540cc213722",
 			"group": "hunt",
 			"id": "snap_shot",
 			"kind": "special",
@@ -13399,7 +13399,7 @@
 						26
 					],
 					"seen": [
-						-12,
+						-20,
 						20
 					]
 				}
@@ -13407,7 +13407,7 @@
 			"stage": "hunt_sp_shot"
 		},
 		"snare_wire": {
-			"fingerprint": "8aa520f7bfb8",
+			"fingerprint": "8c3b98338a17",
 			"group": "hunt",
 			"id": "snare_wire",
 			"kind": "special",
@@ -13420,7 +13420,7 @@
 					],
 					"seen": [
 						44,
-						404
+						396
 					]
 				},
 				"e": {
@@ -13431,7 +13431,7 @@
 					],
 					"seen": [
 						44,
-						404
+						396
 					]
 				},
 				"s": {
@@ -13533,7 +13533,7 @@
 			"stage": "wild_sp_bolt"
 		},
 		"spark": {
-			"fingerprint": "c2876a7eaae4",
+			"fingerprint": "6c8a2f09c09d",
 			"group": "arcane",
 			"id": "spark",
 			"kind": "special",
@@ -13546,7 +13546,7 @@
 					],
 					"seen": [
 						-44,
-						356
+						380
 					]
 				},
 				"e": {
@@ -13557,7 +13557,7 @@
 					],
 					"seen": [
 						-44,
-						356
+						380
 					]
 				},
 				"s": {
@@ -13659,7 +13659,7 @@
 			"stage": "might_spin"
 		},
 		"spirit_owl": {
-			"fingerprint": "950eba2eb67b",
+			"fingerprint": "afe97fc49235",
 			"group": "arcane",
 			"id": "spirit_owl",
 			"kind": "special",
@@ -13690,10 +13690,10 @@
 					"flags": [],
 					"hit": [
 						-89,
-						31
+						34
 					],
 					"seen": [
-						-84,
+						-76,
 						44
 					]
 				}
@@ -13911,7 +13911,7 @@
 			"stage": "might_sp_throw"
 		},
 		"storm_lotus": {
-			"fingerprint": "3d6fed354f54",
+			"fingerprint": "17ee8825d4cc",
 			"group": "faith",
 			"id": "storm_lotus",
 			"kind": "special",
@@ -13923,8 +13923,8 @@
 						256
 					],
 					"seen": [
-						140,
-						260
+						148,
+						252
 					]
 				},
 				"e": {
@@ -13934,8 +13934,8 @@
 						256
 					],
 					"seen": [
-						140,
-						260
+						148,
+						252
 					]
 				},
 				"s": {
@@ -13945,8 +13945,8 @@
 						56
 					],
 					"seen": [
-						-60,
-						60
+						-52,
+						52
 					]
 				}
 			},
@@ -14121,7 +14121,7 @@
 			"stage": "might_sp_grab"
 		},
 		"swarm_of_wasps": {
-			"fingerprint": "d4a2369f1756",
+			"fingerprint": "cf48df3722b9",
 			"group": "arcane",
 			"id": "swarm_of_wasps",
 			"kind": "special",
@@ -14133,7 +14133,7 @@
 						90
 					],
 					"seen": [
-						-92,
+						-84,
 						76
 					]
 				},
@@ -14144,7 +14144,7 @@
 						90
 					],
 					"seen": [
-						-92,
+						-84,
 						76
 					]
 				},
@@ -14155,7 +14155,7 @@
 						90
 					],
 					"seen": [
-						-92,
+						-84,
 						76
 					]
 				}
@@ -14583,7 +14583,7 @@
 			"stage": "hunt_sp_dash"
 		},
 		"thousand_needles": {
-			"fingerprint": "c420402e69e6",
+			"fingerprint": "32bf1aacd96d",
 			"group": "hunt",
 			"id": "thousand_needles",
 			"kind": "special",
@@ -14595,7 +14595,7 @@
 						400
 					],
 					"seen": [
-						-36,
+						44,
 						396
 					]
 				},
@@ -14606,7 +14606,7 @@
 						400
 					],
 					"seen": [
-						-36,
+						44,
 						396
 					]
 				},
@@ -14667,7 +14667,7 @@
 			"stage": "wild_aura"
 		},
 		"thousand_prayers": {
-			"fingerprint": "131c700bb42a",
+			"fingerprint": "7d0c010021e1",
 			"group": "faith",
 			"id": "thousand_prayers",
 			"kind": "special",
@@ -14679,7 +14679,7 @@
 						290
 					],
 					"seen": [
-						-60,
+						-36,
 						364
 					]
 				},
@@ -14690,7 +14690,7 @@
 						290
 					],
 					"seen": [
-						-60,
+						-36,
 						364
 					]
 				},
@@ -14919,7 +14919,7 @@
 			"stage": "wild_sp_wave"
 		},
 		"thunderclap_palm": {
-			"fingerprint": "34ee8acc13ce",
+			"fingerprint": "e4348dadfc7b",
 			"group": "wild",
 			"id": "thunderclap_palm",
 			"kind": "special",
@@ -15617,7 +15617,7 @@
 			"stage": "hunt_sp_throw"
 		},
 		"viper_nest": {
-			"fingerprint": "e1d25de75268",
+			"fingerprint": "77847358d031",
 			"group": "arcane",
 			"id": "viper_nest",
 			"kind": "special",
@@ -15629,7 +15629,7 @@
 						217
 					],
 					"seen": [
-						-84,
+						-68,
 						244
 					]
 				},
@@ -15988,7 +15988,7 @@
 			"stage": "might_sp_spin"
 		},
 		"whirling_reap": {
-			"fingerprint": "427e7d1facb4",
+			"fingerprint": "08d45bbfc5a5",
 			"group": "wild",
 			"id": "whirling_reap",
 			"kind": "special",
@@ -16198,7 +16198,7 @@
 			"stage": "faith_sp_burst"
 		},
 		"wolf_companion": {
-			"fingerprint": "1c708469bf79",
+			"fingerprint": "333eb89cb212",
 			"group": "arcane",
 			"id": "wolf_companion",
 			"kind": "special",
@@ -16211,7 +16211,7 @@
 					],
 					"seen": [
 						-36,
-						180
+						228
 					]
 				},
 				"e": {
@@ -16222,14 +16222,14 @@
 					],
 					"seen": [
 						-92,
-						92
+						84
 					]
 				},
 				"s": {
 					"flags": [],
 					"hit": [
 						-92,
-						29
+						34
 					],
 					"seen": [
 						-84,

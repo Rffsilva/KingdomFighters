@@ -375,7 +375,7 @@ static func _combo_special(sim: CombatSim, f: FighterState, t: FighterState, gap
 	var picks: Array[ActionData] = []
 	for a in f.specials():
 		if (a and (a.damage > 0 or a.damage_percent > 0) and gap <= reach_of(a, f.stats.radius(), f.stats.size_percent(), _tip(f))
-				and not sim.special_cooling(f, a) and sim.has_class_for(f, a)):
+				and not sim.special_unready(f, a) and sim.has_class_for(f, a)):
 			picks.append(a)
 	if picks.is_empty():
 		return null
@@ -614,7 +614,7 @@ static func _interruptible_cast(sim: CombatSim, f: FighterState) -> Vector2i:
 	var specials := f.specials()
 	for k in specials.size():
 		var a := specials[k]
-		if a == null or not a.interrupts or sim.special_cooling(f, a) or not sim.has_class_for(f, a):
+		if a == null or not a.interrupts or sim.special_unready(f, a) or not sim.has_class_for(f, a):
 			continue
 		for j in sim.fighters.size():
 			var o := sim.fighters[j]

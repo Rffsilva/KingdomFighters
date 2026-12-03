@@ -214,6 +214,8 @@ static func bot(g, s: int) -> SimInput:
 	var sim: CombatSim = g.sim
 	var own: int = g.runner.players[s]
 	var me := sim.fighters[own]
+	# (a test bot never runs dry: the net tests are about the machines agreeing, not about how Mana paces a fight)
+	me.mana_milli = me.max_mana() * 1000
 	var seats: int = g.runner.players.size()
 	var best := -1
 	var best_gap := 0

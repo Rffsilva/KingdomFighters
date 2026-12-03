@@ -101,7 +101,7 @@ The table is in the order the lessons were written (before the 2026-10-27 merge,
 | 16 | Guard counter | The guard counter after a block | War Hammer + Round Shield |
 | 17 | Guard dash | A dodge out of a block | War Hammer + Round Shield |
 | | **Skills** | | |
-| 18 | Specials and Mana | Fill Mana with weapon hits, then land Ground Slam | War Hammer |
+| 18 | Specials and Mana | Fill Mana with weapon hits, spend it on Ground Slam (a line on the short cooldown of control Specials) | War Hammer |
 | 19 | Heavy into Special | A heavy canceled into a Special | War Hammer |
 | 20 | Projectiles | Parry a Fireball, then dodge through one | War Hammer |
 | 21 | Supers | Land Super 1 | War Hammer |

@@ -6,7 +6,7 @@ Deterministic and idempotent. For every Special .tres under data/specials/ it se
 per archetype `interrupts = true`; every boss action under data/bosses/ gets `interruptible = false`.
   - Melee-school and Neutral Skills stay INSTANT, unchanged. Supers are never touched.
   - Magic and Holy Specials (spells, incantations, heals) and Ranged Specials with a projectile or an area
-    become CAST, SF = max(old SF, clamp(cooldown seconds * 6, 30, 150)). Skills that move the caster or make
+    become CAST, SF = max(old SF, clamp(cooldown seconds * 6, 30, 150)) * CAST_TIME_PERCENT / 100 (75, 2026-12-03). Skills that move the caster or make
     it invulnerable (teleports, dashes) stay INSTANT: they are mobility, not cast time.
   - A standing multi-hit Skill (3 or more hits in place, from `rehit_interval`) of those schools becomes CHANNEL
     with its SF as it is.
@@ -20,10 +20,14 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gen_cooldowns import cooldown_ticks_for_mana  # noqa: E402  (a Special's cast time still follows its old cooldown line)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TICKS = 60
 SF_PER_SECOND = 6
 SF_MIN, SF_MAX = 30, 150
+CAST_TIME_PERCENT = 75  # Ricardo 2026-12-03: the cast times were a tad too long; every CAST's time x0.75 (the one lever)
 CHANNEL_HITS = 3
 SCHOOLS = {0: "Neutral", 1: "Melee", 2: "Magic", 3: "Holy", 4: "Ranged"}
 SHAPES = ["INSTANT", "CAST", "CHANNEL"]
@@ -121,7 +125,7 @@ def interrupt_picks(base):
                 continue
             t = read(path)
             purpose = purposes.get(res, "")
-            cd = get(t, "cooldown_ticks")
+            cd = cooldown_ticks_for_mana(get(t, "mana_cost"))
             if purpose not in INTERRUPT_PURPOSES or cd <= 0 or has(t, "no_hitbox") and "no_hitbox = true" in t:
                 continue
             if get(t, "damage") + get(t, "damage_percent", 0) <= 0 and not has(t, "hit_status"):
@@ -158,7 +162,7 @@ def main():
         res = "res://" + os.path.relpath(p, ROOT)
         t = read(p)
         old = base[res]
-        cd = get(t, "cooldown_ticks")
+        cd = cooldown_ticks_for_mana(get(t, "mana_cost"))
         shape = 0
         sf = old
         hits = hits_in_place(t)
@@ -169,6 +173,7 @@ def main():
         elif spell_like(t):
             shape = 1
             sf = max(old, min(SF_MAX, max(SF_MIN, cd * SF_PER_SECOND // TICKS)))
+            sf = (sf * CAST_TIME_PERCENT + 50) // 100
         extra = []
         if shape:
             extra.append(("cast_shape", shape))

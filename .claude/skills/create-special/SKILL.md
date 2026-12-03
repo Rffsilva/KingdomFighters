@@ -1,11 +1,11 @@
 ---
 name: create-special
-description: Create a new Special (the LB / RB / LT moves, on a cooldown) for Kingdom Fighters, with frame data, cooldown, cast shape, poise, projectiles, movement or invulnerability, arm motion, Training Room Character tab entry, tests and docs. Builds it from an archetype (Barbarian, Wizard, Ranger, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk), picking its Skill type, stat requirements by tier and flavor. Use this whenever the user wants to add, design or prototype a Special (e.g. "a Druid Special where roots grab the enemy"), spell, special move, ability or technique (a fireball, a teleport strike, a charge, a reversal), even if they describe it in fighting-game or action-RPG terms rather than calling it a "Special". For a Super gauge move (1 to 3 bars, on RT) use create-super instead.
+description: Create a new Special (the LB / RB / LT moves, paid with Mana) for Kingdom Fighters, with frame data, Mana cost, cast shape, poise, projectiles, movement or invulnerability, arm motion, Training Room Character tab entry, tests and docs. Builds it from an archetype (Barbarian, Wizard, Ranger, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk), picking its Skill type, stat requirements by tier and flavor. Use this whenever the user wants to add, design or prototype a Special (e.g. "a Druid Special where roots grab the enemy"), spell, special move, ability or technique (a fireball, a teleport strike, a charge, a reversal), even if they describe it in fighting-game or action-RPG terms rather than calling it a "Special". For a Super gauge move (1 to 3 bars, on RT) use create-super instead.
 ---
 
 # New Special
 
-A Special is an `ActionData` with `is_special = true`. It has a **cooldown** (no Mana, no Stamina), deals Special damage (which builds the Super gauge), is cast on button release, and sits on LB, RB or LT (three Specials in a kit; each class pool holds 12 Specials, see `docs/content/skill-cut.md`). You'll turn an idea ("an ice spike that pops up in front of you") into frame data that sits next to Fireball, Lightning Dash and Dragon Punch, and build it so the user can try it in the Training Room.
+A Special is an `ActionData` with `is_special = true`. It costs **Mana** (since 2026-12-03; no Stamina; only a control Special, one that Stuns, Roots, Knocks back 80 px or more or Interrupts, also has a short cooldown), deals Special damage (which builds the Super gauge), is cast on button release, and sits on LB, RB or LT (three Specials in a kit; each class pool holds 12 Specials, see `docs/content/skill-cut.md`). You'll turn an idea ("an ice spike that pops up in front of you") into frame data that sits next to Fireball, Lightning Dash and Dragon Punch, and build it so the user can try it in the Training Room.
 
 Follow the shared workflow in `docs/content/workflow.md` and the archetype rules in `docs/content/skill-archetypes.md`. Read them first, along with `docs/content/balance.md`, `docs/content/data-reference.md` and the Specials section of `docs/design/skills.md`. Chart it first with the **create-skill** skill (the Skill star chart and budget from `docs/design/skill-design-guide.md`), and record its values in `docs/content/skill-charts.md`. This file covers what is specific to Specials.
 
@@ -13,7 +13,7 @@ Follow the shared workflow in `docs/content/workflow.md` and the archetype rules
 
 ## Special rules
 - **Archetype, type and requirements**: follow [docs/content/skill-archetypes.md](../../../docs/content/skill-archetypes.md). Pick the archetype (the one the user named, or inferred from the idea), the Skill's type (`required_class`: Melee 1, Magic 2, Holy 3, Ranged 4 from the archetype's weapon types, or Neutral 0 with its own `own_scaling` from the archetype's stats), and its **base requirement** (`requires_strength`, `requires_intelligence`, `requires_dexterity`, `requires_spirit`, a quarter of the old tier numbers, at least 3; the rest of its power comes from its Skill tree nodes, paid from the shared Skill budget, never from tiers). Follow-ups (`next_action`) keep the type. Attacks (Melee, Ranged) set `damage_percent` of the held weapon's damage; spells (Magic, Holy) and Neutral Skills set `damage`.
-- `is_special = true` and a `cooldown_ticks` (about 4 to 20 s; a stronger Special waits longer; `tools/gen_cooldowns.py` holds the strength-to-cooldown line; Combo and Unique hits shave it, Intelligence shortens it).
+- `is_special = true` and a `mana_cost` (20 to 40; a stronger Special costs more). Run `python3 tools/gen_mana_costs.py` after `tools/gen_skill_pools.py`: it writes the cost and, for control Specials only, `cooldown_ticks` (8 s Stun, 6 s the others). Intelligence only makes the Mana bar bigger; Combo and Unique hits and time refill it.
 - **Cast shape** (`cast_shape`: INSTANT, CAST or CHANNEL): spells, incantations and ranged projectile or area Skills are casts whose SF is the cast time, a standing multi-hit Skill is a channel, mobility and melee stay instant; set by `tools/gen_cast_shapes.py` (add the Special's rule there if it needs one). A Skill fires on release; a hit on a casting fighter can interrupt it only for the one Interrupt Special per archetype (`interrupts`).
 - `poise` is **light, medium or heavy** (0–2). Never super or ultimate.
 - `gatling_slot = 0`: Specials aren't in the chain. They are cast from the button, not chained.
@@ -36,7 +36,7 @@ Compare against the three existing Specials. Every strength is paid for somewher
 - **Invulnerability** comes with a big RF (Dragon Punch: invulnerable 3 SF frames, RF 40, punishable even on hit).
 - **Projectiles** are slow to start or weak (Fireball: SF 14, light poise, 10 damage).
 - **Dashes through enemies** hit lightly, but can set up a link (Lightning Dash: hitstun 34 to turn and link a light).
-- Higher damage or poise costs a longer cooldown (and a longer cast time for a CAST).
+- Higher damage or poise costs more Mana (and a longer cast time for a CAST; cast times run 0.4 to 1.5 s, `CAST_TIME_PERCENT` in `tools/gen_cast_shapes.py`; a pooled CAST Special's tree gets Patient cast and Snap cast from `tools/gen_skill_trees.py`).
 
 Say in the proposal how the Special follows a Combo hit; a Special is not a cancel of the Combo's heavy any more, it is cast on release. If it is meant to link, check its SF (plus a projectile's travel time) against the hitstun of the hit before it.
 
@@ -47,7 +47,7 @@ Say in the proposal how the Special follows a Combo hit; a Special is not a canc
 
 ## Tests to add
 Base them on the existing Special tests (`test_fireball_*`, `test_lightning_dash_*`, `test_dragon_punch_*`):
-- It starts its cooldown, can't start again until it is over, and a Combo or Unique hit shaves it.
+- It takes its Mana, refuses to start when Mana is short, and Combo and Unique hits refill Mana (tests/test_mana.gd shows the pattern); a control Special also starts its cooldown.
 - It does what makes it special: a projectile flies its range and hits with its poise, a dash ends where it should, the invulnerable frames dodge an attack, the push distance, the follow-up.
 - Any combo claim from the proposal (it links into a light, it combos after a heavy).
 

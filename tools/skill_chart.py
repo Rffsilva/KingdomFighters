@@ -48,6 +48,11 @@ CC_WEIGHT = 1.5
 DURATION_GRACE_FRAMES = 15
 # Cast time is the other way round: score n when SF + RF (the last follow-up's RF) is at most CAST_FRAMES[n - 1].
 CAST_FRAMES = [54, 48, 44, 40, 36, 32, 28, 24, 20, 16]
+# A CAST Special is scored on its real cast bar (its startup alone: the bar is the wait, the recovery follows a bar the player
+# chose to stand through); every other Skill on SF + RF. The two cast nodes (docs/design/skill-design-guide.md, "Cast time as a
+# lever"; numbers read from data/skill_trees.json): Patient cast makes the bar CAST_LONGER_PERCENT longer, Snap cast makes the
+# Skill an INSTANT that starts in cast_snap_startup frames (SF + RF again).
+CAST_SHAPE_CAST = 1
 # Specials also spend budget on Poise (the user, 2026-10-16): light, medium, heavy.
 POISE_POINTS = [0, 3, 6]
 
@@ -203,10 +208,55 @@ def raw_values(action):
             raw["hs"] = max(raw["hs"], s.get("hitstun", 0))
             raw["disp"] = max(raw["disp"], abs(s.get("push_distance", 0)))
         raw["util"] += utility_value(s)
-    raw["cast"] = action["startup"] + stages(action)[-1]["recovery"]
+    raw["cast"] = cast_frames(action)
     raw["other_util"] = raw["util"]
     raw["util"] = raw["other_util"] + CC_WEIGHT * raw["cc"]
     return raw
+
+
+def cast_frames(action):
+    """The raw Cast time axis: a CAST's bar (startup), else startup + the last follow-up's recovery."""
+    if action.get("cast_shape", 0) == CAST_SHAPE_CAST:
+        return action["startup"]
+    return action["startup"] + stages(action)[-1]["recovery"]
+
+
+def cast_score(frames):
+    return sum(1 for b in CAST_FRAMES if frames <= b)
+
+
+def cast_node_scores(action):
+    """For a CAST Special: {base, patient, snap} as (frames, score), or {} for any other Skill. Reads the nodes' numbers from the tree data."""
+    if action.get("cast_shape", 0) != CAST_SHAPE_CAST or not action.get("is_special"):
+        return {}
+    trees = _trees()
+    tree = trees["trees"].get(action["_path"])
+    if not tree:
+        return {}
+    nodes = {n["id"]: n for n in tree["nodes"]}
+    if "patient" not in nodes or "snap" not in nodes:
+        return {}
+    base = cast_frames(action)
+    longer = (action["startup"] * (100 + nodes["patient"]["fx"]["cast_time"]) + 50) // 100
+    snap = min(action["startup"], trees["cast_snap_startup"]) + stages(action)[-1]["recovery"]
+    return {"base": (base, cast_score(base)), "patient": (longer, cast_score(longer)), "snap": (snap, cast_score(snap))}
+
+
+_tree_data = {}
+
+
+def _patient_percent():
+    for t in _trees()["trees"].values():
+        for n in t["nodes"]:
+            if n["id"] == "patient":
+                return n["fx"]["cast_time"]
+    return 0
+
+
+def _trees():
+    if not _tree_data:
+        _tree_data.update(json.load(open(os.path.join(ROOT, "data/skill_trees.json"))))
+    return _tree_data
 
 
 def score(action, special):
@@ -214,7 +264,7 @@ def score(action, special):
     s = {}
     for ax in AXES:
         if ax == "cast":
-            s[ax] = sum(1 for b in CAST_FRAMES if raw[ax] <= b)
+            s[ax] = cast_score(raw[ax])
         else:
             s[ax] = sum(1 for b in BREAKPOINTS[ax] if raw[ax] >= b)
     # The CC part of Utility on the old scale, for the control purpose and the card; not an axis, not budget.
@@ -254,6 +304,18 @@ def collect():
     return skills
 
 
+def skill_cost(action, cat):
+    """What a Skill costs to use: its Mana (Mana costs stand in for the cooldown line, bundle A); a Super its bars; a control
+    Special (a status that roots or slows or an interrupt) also its cooldown in seconds, since that is its price."""
+    if cat != "learned_specials":
+        return {"bars": action.get("super_cost", 1)}
+    cost = {"mana": action.get("mana_cost", 0)}
+    status = action.get("hit_status")
+    if action.get("interrupts") or (isinstance(status, dict) and (status.get("rooted") or status.get("move_speed_percent", 100) < 100)):
+        cost["cooldown_s"] = action.get("cooldown_ticks", 0) / 60
+    return cost
+
+
 def table(skills, key):
     special = key == "learned_specials"
     head = "| Skill | Archetypes | Type | Dmg | Cast | Rng | Area | Hit | Dur | Disp | Util |" + (" Poise |" if special else "") + " Budget |"
@@ -289,6 +351,24 @@ def averages(skills):
     return "\n".join(out)
 
 
+def cast_nodes_section(skills):
+    """The cast nodes' effect on the Cast time axis, for every CAST Special of the pools."""
+    head = ("## Cast nodes\n\nThe two Skill tree nodes of every CAST Special (Patient cast: the bar +%d%%; Snap cast: no bar, SF + RF) and "
+            "what they do to the Cast time score (raw frames, then the score). Written by `tools/skill_chart.py`.\n\n"
+            "| Skill | Cast bar | Score | Patient cast | Score | Snap cast | Score |\n|---|---|---|---|---|---|---|\n") % _patient_percent()
+    rows = []
+    pools = json.load(open(os.path.join(ROOT, "data/skill_pools.json")))
+    for kinds in pools.values():
+        for p in kinds["special"]:
+            a = parse(p)
+            n = cast_node_scores(a)
+            if n:
+                rows.append((a["display_name"], n))
+    rows.sort(key=lambda r: r[0])
+    body = "".join("| %s | %d | %d | %d | %d | %d | %d |\n" % ((name,) + n["base"] + n["patient"] + n["snap"]) for name, n in rows)
+    return head + body
+
+
 def write_charts(skills):
     text = open(CHARTS).read()
     for key, title in CATEGORIES:
@@ -298,6 +378,11 @@ def write_charts(skills):
         text = re.sub(r"## Archetype averages\n.*?(?=\n## |\Z)", lambda m: head + averages(skills), text, flags=re.S)
     else:
         text = text.rstrip("\n") + "\n\n" + head + averages(skills)
+    section = cast_nodes_section(skills)
+    if "## Cast nodes" in text:
+        text = re.sub(r"## Cast nodes\n.*?(?=\n## |\Z)", lambda m: section, text, flags=re.S)
+    else:
+        text = text.rstrip("\n") + "\n\n" + section
     open(CHARTS, "w").write(text)
 
 
@@ -324,7 +409,7 @@ def main(argv):
     if "--json" in argv:
         out = {k: {"name": e["action"]["display_name"], "category": e["cat"], "archetypes": e["archetypes"],
                    "scores": e["scores"], "raw": e["raw"], "budget": e["budget"],
-                   "cooldown": e["action"].get("cooldown_ticks", 0)} for k, e in skills.items()}
+                   "cost": skill_cost(e["action"], e["cat"])} for k, e in skills.items()}
         json.dump(out, open(argv[argv.index("--json") + 1], "w"), indent=1)
     print("Scored %d Skills into %s" % (len(skills), os.path.relpath(CHARTS, ROOT)))
 

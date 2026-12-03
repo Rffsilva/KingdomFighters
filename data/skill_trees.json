@@ -4,6 +4,7 @@
  "node_cost": 8,
  "base_divisor": 4,
  "base_min": 3,
+ "cast_snap_startup": 10,
  "purpose_status": {
   "control": "rooted",
   "zoning": "slowed",
@@ -181,24 +182,30 @@
      "ranks": 1
     },
     {
-     "id": "unflinch",
-     "name": "Unflinching",
-     "text": "Hits cannot stop the cast.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "hyperarmor": 50
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "mark": 15
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -207,9 +214,7 @@
     "haste",
     "brace",
     "force",
-    "aftershock",
-    "unflinch",
-    "mark"
+    "aftershock"
    ]
   },
   "res://data/specials/knifepoint_rush.tres": {
@@ -470,24 +475,30 @@
      "ranks": 1
     },
     {
-     "id": "mend",
-     "name": "Warming",
-     "text": "Mends you as you cast it.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mend": 16
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "ruin",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "invuln": 4
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "mark",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -496,9 +507,7 @@
     "haste",
     "reach",
     "ruin",
-    "mark",
-    "mend",
-    "brace"
+    "mark"
    ]
   },
   "res://data/specials/umbral_step.tres": {
@@ -517,7 +526,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -661,24 +670,30 @@
      "ranks": 1
     },
     {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "add_status": true
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "mark": 15
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -687,9 +702,7 @@
     "haste",
     "last",
     "force",
-    "aftershock",
-    "afflict",
-    "mark"
+    "aftershock"
    ]
   },
   "res://data/specials/nightmare_cat.tres": {
@@ -758,24 +771,30 @@
      "ranks": 1
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "invuln": 4
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "reach",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "range": 10
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "pull",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -784,9 +803,7 @@
     "haste",
     "force",
     "reach",
-    "pull",
-    "brace",
-    "range"
+    "pull"
    ]
   },
   "res://data/specials/assassinate.tres": {
@@ -950,25 +967,30 @@
      "ranks": 1
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "brace",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "range": 10
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "pull",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -977,9 +999,7 @@
     "haste",
     "reach",
     "brace",
-    "pull",
-    "ruin",
-    "range"
+    "pull"
    ]
   },
   "res://data/specials/shadow_clones.tres": {
@@ -1142,24 +1162,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "wave",
-     "name": "Echo",
-     "text": "Cast again right after, for 60% of the damage.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "wave": true
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "afflict",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -1168,9 +1194,7 @@
     "haste",
     "reach",
     "seek",
-    "afflict",
-    "mark",
-    "wave"
+    "afflict"
    ]
   },
   "res://data/supers/raven_storm.tres": {
@@ -1188,7 +1212,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -1284,7 +1308,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -1378,7 +1402,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -1473,7 +1497,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -1569,7 +1593,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -2533,7 +2557,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -2820,7 +2844,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -2914,7 +2938,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -3010,7 +3034,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -3105,7 +3129,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -3200,7 +3224,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -3296,7 +3320,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -3344,25 +3368,30 @@
      "ranks": 1
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "ward",
-     "ranks": 2
+     "parent": "potency",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "invuln": 4
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "steady",
-     "ranks": 2
+     "parent": "potency",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -3371,9 +3400,7 @@
     "cool",
     "reserve",
     "ward",
-    "steady",
-    "haste",
-    "brace"
+    "steady"
    ]
   },
   "res://data/specials/holy_spark.tres": {
@@ -3441,24 +3468,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "ruin",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "wave",
-     "name": "Echo",
-     "text": "Cast again right after, for 60% of the damage.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "wave": true
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -3467,9 +3500,7 @@
     "haste",
     "reach",
     "ruin",
-    "seek",
-    "mark",
-    "wave"
+    "seek"
    ]
   },
   "res://data/specials/consecrate.tres": {
@@ -3538,24 +3569,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "reach",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "range": 10
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "aftershock",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -3564,9 +3601,7 @@
     "haste",
     "force",
     "reach",
-    "aftershock",
-    "mark",
-    "range"
+    "aftershock"
    ]
   },
   "res://data/specials/shove_of_faith.tres": {
@@ -3605,7 +3640,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -3778,7 +3813,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -3826,25 +3861,30 @@
      "ranks": 1
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "ward",
-     "ranks": 2
+     "parent": "potency",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "invuln": 4
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "steady",
-     "ranks": 2
+     "parent": "potency",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -3853,9 +3893,7 @@
     "cool",
     "reserve",
     "ward",
-    "steady",
-    "haste",
-    "brace"
+    "steady"
    ]
   },
   "res://data/specials/lightwing_dash.tres": {
@@ -3874,7 +3912,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -3969,7 +4007,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -4017,25 +4055,30 @@
      "ranks": 1
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "ward",
-     "ranks": 2
+     "parent": "potency",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "invuln": 4
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "steady",
-     "ranks": 2
+     "parent": "potency",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -4044,9 +4087,7 @@
     "cool",
     "reserve",
     "ward",
-    "steady",
-    "haste",
-    "brace"
+    "steady"
    ]
   },
   "res://data/specials/wings_of_mercy.tres": {
@@ -4075,7 +4116,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -4210,24 +4251,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "aftershock": 40
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "unflinch",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -4236,9 +4283,7 @@
     "haste",
     "brace",
     "force",
-    "unflinch",
-    "mark",
-    "aftershock"
+    "unflinch"
    ]
   },
   "res://data/specials/sacred_heart.tres": {
@@ -4267,7 +4312,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -4306,25 +4351,30 @@
      "ranks": 1
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "invuln": 4
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "force",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "mark",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -4333,9 +4383,7 @@
     "haste",
     "reach",
     "force",
-    "mark",
-    "brace",
-    "ruin"
+    "mark"
    ]
   },
   "res://data/specials/miracle.tres": {
@@ -4364,7 +4412,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -4449,7 +4497,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -4544,7 +4592,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -4638,7 +4686,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -4733,7 +4781,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -4828,7 +4876,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -5070,24 +5118,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "range",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "wave",
-     "name": "Echo",
-     "text": "Cast again right after, for 60% of the damage.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "wave": true
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -5096,9 +5150,7 @@
     "haste",
     "ruin",
     "range",
-    "seek",
-    "mark",
-    "wave"
+    "seek"
    ]
   },
   "res://data/specials/penitent_prayer.tres": {
@@ -5117,7 +5169,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -5165,25 +5217,30 @@
      "ranks": 1
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "ward",
-     "ranks": 2
+     "parent": "potency",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "invuln": 4
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "steady",
-     "ranks": 2
+     "parent": "potency",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -5192,9 +5249,7 @@
     "cool",
     "reserve",
     "ward",
-    "steady",
-    "haste",
-    "brace"
+    "steady"
    ]
   },
   "res://data/specials/chain_snap.tres": {
@@ -5358,24 +5413,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "reach",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "range": 10
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "aftershock",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -5384,9 +5445,7 @@
     "haste",
     "force",
     "reach",
-    "aftershock",
-    "mark",
-    "range"
+    "aftershock"
    ]
   },
   "res://data/specials/morning_star_crush.tres": {
@@ -5501,7 +5560,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -5549,25 +5608,30 @@
      "ranks": 1
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "ward",
-     "ranks": 2
+     "parent": "potency",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "invuln": 4
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "steady",
-     "ranks": 2
+     "parent": "potency",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -5576,9 +5640,7 @@
     "cool",
     "reserve",
     "ward",
-    "steady",
-    "haste",
-    "brace"
+    "steady"
    ]
   },
   "res://data/specials/judgment_smite.tres": {
@@ -5884,7 +5946,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -5979,7 +6041,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -6018,25 +6080,30 @@
      "ranks": 1
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "invuln": 4
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "force",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "mark",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -6045,9 +6112,7 @@
     "haste",
     "reach",
     "force",
-    "mark",
-    "brace",
-    "ruin"
+    "mark"
    ]
   },
   "res://data/supers/holy_crusade.tres": {
@@ -6065,7 +6130,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -6160,7 +6225,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -6255,7 +6320,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -6350,7 +6415,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -6445,7 +6510,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -6590,24 +6655,30 @@
      "ranks": 1
     },
     {
-     "id": "unflinch",
-     "name": "Unflinching",
-     "text": "Hits cannot stop the cast.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "hyperarmor": 50
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "mark": 15
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -6616,9 +6687,7 @@
     "haste",
     "brace",
     "force",
-    "aftershock",
-    "unflinch",
-    "mark"
+    "aftershock"
    ]
   },
   "res://data/specials/oak_bash.tres": {
@@ -7021,7 +7090,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -7261,25 +7330,30 @@
      "ranks": 1
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "brace",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "range": 10
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "pull",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -7288,9 +7362,7 @@
     "haste",
     "reach",
     "brace",
-    "pull",
-    "ruin",
-    "range"
+    "pull"
    ]
   },
   "res://data/specials/grizzly_familiar.tres": {
@@ -7358,24 +7430,30 @@
      "ranks": 1
     },
     {
-     "id": "unflinch",
-     "name": "Unflinching",
-     "text": "Hits cannot stop the cast.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "hyperarmor": 50
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "brace",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "aftershock": 40
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "mark",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -7384,9 +7462,7 @@
     "haste",
     "reach",
     "brace",
-    "mark",
-    "unflinch",
-    "aftershock"
+    "mark"
    ]
   },
   "res://data/specials/primal_roar.tres": {
@@ -7598,7 +7674,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -7693,7 +7769,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -7788,7 +7864,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -7884,7 +7960,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -7979,7 +8055,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -8074,7 +8150,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -8315,24 +8391,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "wave",
-     "name": "Echo",
-     "text": "Cast again right after, for 60% of the damage.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "wave": true
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "afflict",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -8341,9 +8423,7 @@
     "haste",
     "reach",
     "seek",
-    "afflict",
-    "mark",
-    "wave"
+    "afflict"
    ]
   },
   "res://data/specials/net_throw.tres": {
@@ -8411,24 +8491,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "reach",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "wave",
-     "name": "Echo",
-     "text": "Cast again right after, for 60% of the damage.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "wave": true
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -8437,9 +8523,7 @@
     "haste",
     "range",
     "reach",
-    "seek",
-    "mark",
-    "wave"
+    "seek"
    ]
   },
   "res://data/specials/gut_cleave.tres": {
@@ -8700,24 +8784,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "ruin",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "wave",
-     "name": "Echo",
-     "text": "Cast again right after, for 60% of the damage.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "wave": true
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -8726,9 +8816,7 @@
     "haste",
     "reach",
     "ruin",
-    "seek",
-    "mark",
-    "wave"
+    "seek"
    ]
   },
   "res://data/specials/sand_kick.tres": {
@@ -8989,24 +9077,30 @@
      "ranks": 1
     },
     {
-     "id": "mend",
-     "name": "Warming",
-     "text": "Mends you as you cast it.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mend": 16
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "reach",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "range": 10
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "mark",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -9015,9 +9109,7 @@
     "haste",
     "ruin",
     "reach",
-    "mark",
-    "mend",
-    "range"
+    "mark"
    ]
   },
   "res://data/specials/colossus_overhead.tres": {
@@ -9132,7 +9224,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -9312,7 +9404,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -9407,7 +9499,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -9502,7 +9594,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -9598,7 +9690,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -9693,7 +9785,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -9893,7 +9985,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -10125,24 +10217,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "reach",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "wave",
-     "name": "Echo",
-     "text": "Cast again right after, for 60% of the damage.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "wave": true
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -10151,9 +10249,7 @@
     "haste",
     "range",
     "reach",
-    "seek",
-    "mark",
-    "wave"
+    "seek"
    ]
   },
   "res://data/specials/moon_fang.tres": {
@@ -10220,24 +10316,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "wave",
-     "name": "Echo",
-     "text": "Cast again right after, for 60% of the damage.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "wave": true
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "afflict",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -10246,9 +10348,7 @@
     "haste",
     "range",
     "seek",
-    "afflict",
-    "mark",
-    "wave"
+    "afflict"
    ]
   },
   "res://data/specials/scythe_vault.tres": {
@@ -10363,7 +10463,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -10508,25 +10608,30 @@
      "ranks": 1
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "brace",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "range": 10
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "pull",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -10535,9 +10640,7 @@
     "haste",
     "reach",
     "brace",
-    "pull",
-    "ruin",
-    "range"
+    "pull"
    ]
   },
   "res://data/specials/harvest_moon.tres": {
@@ -10662,7 +10765,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -10700,24 +10803,30 @@
      "ranks": 1
     },
     {
-     "id": "seek",
-     "name": "Hunting",
-     "text": "Its shots home in on the nearest enemy.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "seek": true
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "range",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "wave",
-     "name": "Echo",
-     "text": "Cast again right after, for 60% of the damage.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "wave": true
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "mark",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -10726,9 +10835,7 @@
     "haste",
     "reach",
     "range",
-    "mark",
-    "seek",
-    "wave"
+    "mark"
    ]
   },
   "res://data/specials/crescent_moon_flash.tres": {
@@ -10853,7 +10960,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -10891,25 +10998,30 @@
      "ranks": 1
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "range",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "invuln": 4
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "mark",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -10918,9 +11030,7 @@
     "haste",
     "reach",
     "range",
-    "mark",
-    "force",
-    "brace"
+    "mark"
    ]
   },
   "res://data/supers/moon_reaver.tres": {
@@ -10938,7 +11048,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -11033,7 +11143,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -11128,7 +11238,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -11223,7 +11333,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -11318,7 +11428,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -11462,24 +11572,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "afflict",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "wave",
-     "name": "Echo",
-     "text": "Cast again right after, for 60% of the damage.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "wave": true
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -11488,9 +11604,7 @@
     "haste",
     "reach",
     "afflict",
-    "seek",
-    "mark",
-    "wave"
+    "seek"
    ]
   },
   "res://data/specials/backflip_shot.tres": {
@@ -11508,7 +11622,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -11653,24 +11767,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "range",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "wave",
-     "name": "Echo",
-     "text": "Cast again right after, for 60% of the damage.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "wave": true
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -11679,9 +11799,7 @@
     "haste",
     "ruin",
     "range",
-    "seek",
-    "mark",
-    "wave"
+    "seek"
    ]
   },
   "res://data/specials/hunters_shadow_step.tres": {
@@ -11700,7 +11818,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -11844,24 +11962,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "range",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "wave",
-     "name": "Echo",
-     "text": "Cast again right after, for 60% of the damage.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "wave": true
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -11870,9 +11994,7 @@
     "haste",
     "ruin",
     "range",
-    "seek",
-    "mark",
-    "wave"
+    "seek"
    ]
   },
   "res://data/specials/fan_of_blades.tres": {
@@ -11941,24 +12063,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "range": 10
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "aftershock",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -11967,9 +12095,7 @@
     "haste",
     "ruin",
     "force",
-    "aftershock",
-    "mark",
-    "range"
+    "aftershock"
    ]
   },
   "res://data/specials/rolling_volley.tres": {
@@ -11987,7 +12113,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -12228,24 +12354,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "wave",
-     "name": "Echo",
-     "text": "Cast again right after, for 60% of the damage.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "wave": true
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "afflict",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -12254,9 +12386,7 @@
     "haste",
     "range",
     "seek",
-    "afflict",
-    "mark",
-    "wave"
+    "afflict"
    ]
   },
   "res://data/specials/afterimage_strike.tres": {
@@ -12274,7 +12404,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -12419,24 +12549,30 @@
      "ranks": 1
     },
     {
-     "id": "unflinch",
-     "name": "Unflinching",
-     "text": "Hits cannot stop the cast.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "hyperarmor": 50
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "add_status": true
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "mark",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -12445,9 +12581,7 @@
     "haste",
     "reach",
     "aftershock",
-    "mark",
-    "unflinch",
-    "afflict"
+    "mark"
    ]
   },
   "res://data/specials/moment_of_the_hunt.tres": {
@@ -12465,7 +12599,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -12560,7 +12694,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -12655,7 +12789,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -12750,7 +12884,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -12845,7 +12979,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -12940,7 +13074,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -13085,25 +13219,30 @@
      "ranks": 1
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "range",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "invuln": 4
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "mark",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -13112,9 +13251,7 @@
     "haste",
     "ruin",
     "range",
-    "mark",
-    "force",
-    "brace"
+    "mark"
    ]
   },
   "res://data/specials/warding_word.tres": {
@@ -13143,7 +13280,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -13326,7 +13463,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -13374,25 +13511,30 @@
      "ranks": 1
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "ward",
-     "ranks": 2
+     "parent": "potency",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "invuln": 4
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "steady",
-     "ranks": 2
+     "parent": "potency",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -13401,9 +13543,7 @@
     "cool",
     "reserve",
     "ward",
-    "steady",
-    "haste",
-    "brace"
+    "steady"
    ]
   },
   "res://data/specials/hunting_owl.tres": {
@@ -13470,24 +13610,30 @@
      "ranks": 1
     },
     {
-     "id": "unflinch",
-     "name": "Unflinching",
-     "text": "Hits cannot stop the cast.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "hyperarmor": 50
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "afflict",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "mark": 15
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -13496,9 +13642,7 @@
     "haste",
     "brace",
     "afflict",
-    "aftershock",
-    "unflinch",
-    "mark"
+    "aftershock"
    ]
   },
   "res://data/specials/sacred_seal.tres": {
@@ -13566,24 +13710,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "range",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "invuln": 4
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "aftershock",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -13592,9 +13742,7 @@
     "haste",
     "ruin",
     "range",
-    "aftershock",
-    "mark",
-    "brace"
+    "aftershock"
    ]
   },
   "res://data/specials/margin_notes.tres": {
@@ -13613,7 +13761,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -13709,7 +13857,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -13757,25 +13905,30 @@
      "ranks": 1
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "ward",
-     "ranks": 2
+     "parent": "potency",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "invuln": 4
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "steady",
-     "ranks": 2
+     "parent": "potency",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -13784,9 +13937,7 @@
     "cool",
     "reserve",
     "ward",
-    "steady",
-    "haste",
-    "brace"
+    "steady"
    ]
   },
   "res://data/specials/lexicon_storm.tres": {
@@ -13854,24 +14005,30 @@
      "ranks": 1
     },
     {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "aftershock": 40
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "unflinch",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "mark": 15
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "afflict",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -13880,9 +14037,7 @@
     "haste",
     "reach",
     "unflinch",
-    "afflict",
-    "aftershock",
-    "mark"
+    "afflict"
    ]
   },
   "res://data/specials/cathedral_beam.tres": {
@@ -13911,7 +14066,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -13949,24 +14104,30 @@
      "ranks": 1
     },
     {
-     "id": "seek",
-     "name": "Hunting",
-     "text": "Its shots home in on the nearest enemy.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "seek": true
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "range",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "wave",
-     "name": "Echo",
-     "text": "Cast again right after, for 60% of the damage.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "wave": true
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "mark",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -13975,9 +14136,7 @@
     "haste",
     "reach",
     "range",
-    "mark",
-    "seek",
-    "wave"
+    "mark"
    ]
   },
   "res://data/specials/familiar_tome.tres": {
@@ -14044,24 +14203,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "bite",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "add_status": true
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "unflinch",
-     "ranks": 1
+     "parent": "bite",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -14070,9 +14235,7 @@
     "haste",
     "brace",
     "aftershock",
-    "unflinch",
-    "mark",
-    "afflict"
+    "unflinch"
    ]
   },
   "res://data/specials/burning_familiar.tres": {
@@ -14140,24 +14303,30 @@
      "ranks": 1
     },
     {
-     "id": "unflinch",
-     "name": "Unflinching",
-     "text": "Hits cannot stop the cast.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "hyperarmor": 50
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "embers",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "mark": 15
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "embers",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -14166,9 +14335,7 @@
     "haste",
     "brace",
     "force",
-    "aftershock",
-    "unflinch",
-    "mark"
+    "aftershock"
    ]
   },
   "res://data/supers/owl_parliament_court.tres": {
@@ -14186,7 +14353,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -14282,7 +14449,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -14378,7 +14545,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -14473,7 +14640,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -14568,7 +14735,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -14713,25 +14880,30 @@
      "ranks": 1
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "ruin",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "invuln": 4
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "mark",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -14740,9 +14912,7 @@
     "haste",
     "reach",
     "ruin",
-    "mark",
-    "force",
-    "brace"
+    "mark"
    ]
   },
   "res://data/specials/arcane_bolt.tres": {
@@ -14809,24 +14979,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "afflict",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "wave",
-     "name": "Echo",
-     "text": "Cast again right after, for 60% of the damage.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "wave": true
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -14835,9 +15011,7 @@
     "haste",
     "reach",
     "afflict",
-    "seek",
-    "mark",
-    "wave"
+    "seek"
    ]
   },
   "res://data/specials/spirit_owl.tres": {
@@ -14905,24 +15079,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "invuln": 4
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "afflict",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -14931,9 +15111,7 @@
     "haste",
     "reach",
     "force",
-    "afflict",
-    "mark",
-    "brace"
+    "afflict"
    ]
   },
   "res://data/specials/frost_circle.tres": {
@@ -15048,7 +15226,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -15193,24 +15371,30 @@
      "ranks": 1
     },
     {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "aftershock": 40
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "unflinch",
-     "name": "Unflinching",
-     "text": "Hits cannot stop the cast.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "hyperarmor": 50
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "mark",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -15219,9 +15403,7 @@
     "haste",
     "brace",
     "force",
-    "mark",
-    "aftershock",
-    "unflinch"
+    "mark"
    ]
   },
   "res://data/specials/gravity_well.tres": {
@@ -15288,24 +15470,30 @@
      "ranks": 1
     },
     {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "add_status": true
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "brace",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "mark": 15
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -15314,9 +15502,7 @@
     "haste",
     "range",
     "brace",
-    "aftershock",
-    "afflict",
-    "mark"
+    "aftershock"
    ]
   },
   "res://data/specials/force_push.tres": {
@@ -15384,24 +15570,30 @@
      "ranks": 1
     },
     {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "add_status": true
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "range",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "mark": 15
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "pull",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -15410,9 +15602,7 @@
     "haste",
     "force",
     "range",
-    "pull",
-    "afflict",
-    "mark"
+    "pull"
    ]
   },
   "res://data/specials/glacier_spikes.tres": {
@@ -15480,24 +15670,30 @@
      "ranks": 1
     },
     {
-     "id": "unflinch",
-     "name": "Unflinching",
-     "text": "Hits cannot stop the cast.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "hyperarmor": 50
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "mark": 15
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -15506,9 +15702,7 @@
     "haste",
     "brace",
     "force",
-    "aftershock",
-    "unflinch",
-    "mark"
+    "aftershock"
    ]
   },
   "res://data/specials/blink_nova.tres": {
@@ -15671,24 +15865,30 @@
      "ranks": 1
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mark": 15
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "afflict",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "unflinch",
-     "name": "Unflinching",
-     "text": "Hits cannot stop the cast.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "hyperarmor": 50
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -15697,9 +15897,7 @@
     "haste",
     "reach",
     "afflict",
-    "aftershock",
-    "mark",
-    "unflinch"
+    "aftershock"
    ]
   },
   "res://data/specials/black_hole.tres": {
@@ -15766,25 +15964,30 @@
      "ranks": 1
     },
     {
-     "id": "mend",
-     "name": "Warming",
-     "text": "Mends you as you cast it.",
+     "id": "patient",
+     "name": "Patient cast",
+     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
      "fx": {
-      "mend": 16
+      "cast_time": 50,
+      "damage": 10,
+      "heal": 10
      },
-     "parent": "brace",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "snap"
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "id": "snap",
+     "name": "Snap cast",
+     "text": "No cast bar, but 25% less damage and healing.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "instant": true,
+      "damage": -25,
+      "heal": -25
      },
-     "parent": "mark",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 1,
+     "excludes": "patient"
     }
    ],
    "default": [
@@ -15793,9 +15996,7 @@
     "haste",
     "range",
     "brace",
-    "mark",
-    "mend",
-    "ruin"
+    "mark"
    ]
   },
   "res://data/supers/fire_carpet.tres": {
@@ -15813,7 +16014,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -15909,7 +16110,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -16004,7 +16205,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -16099,7 +16300,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },
@@ -16194,7 +16395,7 @@
     {
      "id": "cool",
      "name": "Rested",
-     "text": "A rank cuts 8% off the cooldown (the bars of a Super).",
+     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
      "fx": {
       "cost": -8
      },

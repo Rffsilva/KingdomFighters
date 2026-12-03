@@ -25,6 +25,11 @@ MAX_LEVEL = 20
 NODE_COST = 8         # stat points of budget one active node costs
 BASE_DIVISOR = 4      # a Skill opens at today's stat requirement / BASE_DIVISOR ...
 BASE_MIN = 3          # ... and at least this many points
+# The two cast nodes of every CAST Special (2026-12-03, docs/design/skill-upgrades.md "Cast time as a lever"): Proposed.
+CAST_LONGER_PERCENT = 50      # Patient cast: the cast bar is this much longer (the cast power rule adds its own damage) ...
+CAST_LONGER_POWER = 10        # ... and the damage, healing and buff strength 10% more on top
+CAST_SNAP_POWER = -25         # Snap cast: no cast bar, 25% less damage and healing
+CAST_SNAP_STARTUP = 10        # the frames an instant Snap cast still takes to start
 
 
 # Skill purpose -> the status the Taint node adds (what the status does, not an element)
@@ -74,6 +79,7 @@ def features(path):
         damage=num(t, "damage") > 0 or num(t, "damage_percent") > 0,
         heal=num(t, "heal") > 0,
         startup=num(t, "startup"),
+        cast=num(t, "cast_shape") == 1 and t.get("is_special", "false") == "true",
         active=num(t, "active"),
         super=t.get("is_gauge_move") == "true" or not t.get("is_special", "false") == "true",
         area=num(t, "area_radius") > 0 or num(t, "reach") > 0,
@@ -103,7 +109,7 @@ EFFECTS = {
     "power": E("Sharpened", "+10% damage a rank.", dict(damage=10), 3, lambda f: f["damage"] and not f["support"]),
     "haste": E("Quickened", "1 frame faster to start and 2 to recover a rank.", dict(startup=-1, recovery=-2), 2,
                lambda f: f["startup"] > 4),
-    "cool": E("Rested", "A rank cuts 8% off the cooldown (the bars of a Super).", dict(cost=-8), 3, lambda f: True),
+    "cool": E("Rested", "A rank cuts 8% off the Mana cost (the bars of a Super).", dict(cost=-8), 3, lambda f: True),
     "reach": E("Wider", "+10% area and reach a rank.", dict(area=10), 2, lambda f: f["area"] or f["projectile"]),
     "ruin": E("Lingering Wound", "Its status lasts 40% longer and it deals 5% more damage a rank.", dict(status=40, damage=5), 2,
               lambda f: f["status"]),
@@ -225,6 +231,26 @@ def build_tree(path, purpose, signature):
     return nodes
 
 
+def cast_nodes(nodes, f):
+    """A CAST Special's two exclusive cast nodes replace its two weakest template nodes: the last two of the
+    tree (slots 7 and 8, the leaves the Skill's purpose likes least). Both hang under the first node and are
+    left out of the default path."""
+    if not f["cast"] or len(nodes) < 8:
+        return nodes
+    root = nodes[0]["id"]
+    pf = dict(cast_time=CAST_LONGER_PERCENT, damage=CAST_LONGER_POWER, heal=CAST_LONGER_POWER)
+    sf = dict(instant=True, damage=CAST_SNAP_POWER, heal=CAST_SNAP_POWER)
+    if f["support"] and not f["heal"]:
+        pf["buff_power"] = CAST_LONGER_POWER
+        sf["buff_power"] = CAST_SNAP_POWER
+    return nodes[:6] + [
+        dict(id="patient", name="Patient cast", text="The cast takes %d%% longer and hits %d%% harder on top of the longer cast." % (CAST_LONGER_PERCENT, CAST_LONGER_POWER),
+             fx=pf, parent=root, ranks=1, excludes="snap"),
+        dict(id="snap", name="Snap cast", text="No cast bar, but %d%% less damage and healing." % -CAST_SNAP_POWER,
+             fx=sf, parent=root, ranks=1, excludes="patient"),
+    ]
+
+
 def default_of(nodes):
     # the order the points follow: roots first, a node before its children, the power first
     order = []
@@ -232,7 +258,7 @@ def default_of(nodes):
     for slot in DEFAULT_ORDER:
         if slot - 1 < len(ids):
             order.append(ids[slot - 1])
-    return order
+    return [i for i in order if i not in ("patient", "snap")]
 
 
 def super_tree(path, mods, f):
@@ -273,7 +299,7 @@ def main():
                 f = features(path)
                 sid = os.path.basename(path)[:-5]
                 if kind == "special":
-                    nodes = build_tree(path, purposes.get(path, ""), SIGNATURES.get(sid))
+                    nodes = cast_nodes(build_tree(path, purposes.get(path, ""), SIGNATURES.get(sid)), f)
                 else:
                     m = mods.get(path, [])
                     nodes = super_tree(path, m, f)
@@ -282,6 +308,7 @@ def main():
     data = dict(
         xp_per_level=XP_PER_LEVEL, max_level=MAX_LEVEL, node_cost=NODE_COST,
         base_divisor=BASE_DIVISOR, base_min=BASE_MIN,
+        cast_snap_startup=CAST_SNAP_STARTUP,
         purpose_status=PURPOSE_STATUS,
         default_status="poisoned",
         trees=trees,

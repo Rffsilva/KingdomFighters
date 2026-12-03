@@ -24,8 +24,8 @@ from skill_chart import parse  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHARTS = os.path.join(ROOT, "docs/content/race-charts.md")
 
-STATS = ["health", "recharge", "stamina", "spirit", "damage", "speed", "size", "carry_weight"]
-NAMES = {"health": "Health", "recharge": "Recharge", "stamina": "Stamina", "spirit": "Spirit", "damage": "Damage",
+STATS = ["health", "mana", "stamina", "spirit", "damage", "speed", "size", "carry_weight"]
+NAMES = {"health": "Health", "mana": "Mana", "stamina": "Stamina", "spirit": "Spirit", "damage": "Damage",
          "speed": "Speed", "size": "Size", "carry_weight": "Carry Weight"}
 RANKS = ["Normal", "Champion", "Elite", "Boss"]
 BAR_CELLS = 10   # a bar of this many blocks is 100%
@@ -116,7 +116,7 @@ def write_charts(b, scored, us):
     out.append("The budget is **flexible** (decided 2026-10-24): the stats are not worth the same, so each has a weight (**Proposed**, in `data/races/budget.tres`), in points per percent away from the humans' 100%. A race's **net** is its stats' points added up (humans: 0). The passive is flavor and sits outside the budget.\n")
     out.append("| Stat | What it multiplies | Points per 1% |")
     out.append("|---|---|---|")
-    what = {"health": "the amount of Health", "recharge": "how fast Specials come back", "stamina": "Stamina and its regeneration",
+    what = {"health": "the amount of Health", "mana": "how fast Specials come back", "stamina": "Stamina and its regeneration",
             "spirit": "the Super gauge's capacity and how fast it fills", "damage": "all damage dealt",
             "speed": "movement and action speed, on top of Speed", "size": "the body, its hitbox and the reach of attacks and Skills",
             "carry_weight": "carry capacity, so how heavy an armor"}

@@ -64,6 +64,10 @@ func _init(l: LessonData, start_step := 0) -> void:
 	var cooldown_percent := l.start_cooldown_percent
 	if first and first.start_cooldown_percent >= 0:
 		cooldown_percent = first.start_cooldown_percent
+	var mana_percent := l.start_mana_percent
+	if first and first.start_mana_percent >= 0:
+		mana_percent = first.start_mana_percent
+	p.mana_milli = p.max_mana() * 1000 * mana_percent / 100
 	var specials := p.specials()
 	for k in specials.size():
 		p.special_cd.append(sim.cooldown_ticks_of(p, specials[k]) * cooldown_percent / 100 if specials[k] else 0)
@@ -163,6 +167,9 @@ func _count(s: LessonStep) -> int:
 				n = 1
 		LessonStep.Goal.DODGE_FULL:
 			if p.dodge_charges >= sim.rules.dodge_charges:
+				n = 1
+		LessonStep.Goal.MANA_AT_LEAST:
+			if p.mana() >= s.amount:
 				n = 1
 		LessonStep.Goal.SPECIAL_READY:
 			if p.special_cd.size() > 0 and p.special_cd[0] <= 0:

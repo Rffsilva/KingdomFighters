@@ -1,8 +1,9 @@
 extends SceneTree
-## Headless tests for Mana becoming Special cooldowns (trinity step 3, docs/design/roles-and-stats.md): a Special
-## starts only when its slot's cooldown is 0 and sets the full cooldown, Combo and Unique hits shave every running
-## cooldown, Intelligence shortens it, a Super that replaces a Special in its SF gives the cooldown back, the
-## counters are saved and checksummed, there is no Mana left, and the generator's line from Mana to seconds. Run with:
+## Headless tests for the control cooldown (mana-returns, 2026-12-03; the cooldown of trinity step 3 now stays only on
+## Specials that Stun, Root, Knock back or Interrupt): such a Special costs Mana and also sets its slot's flat cooldown,
+## Combo and Unique hits shave nothing and Intelligence cuts nothing, a Super that replaces a Special in its SF gives
+## the Mana and the cooldown back, the counters are saved and checksummed, and every other Special has no cooldown.
+## Run with:
 ##   godot --headless --path . --script res://tests/test_cooldowns.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -19,11 +20,10 @@ func _init() -> void:
 	_test_generated_cooldowns()
 	_test_start_sets_cooldown()
 	_test_cooldown_counts_down()
-	_test_hits_shave()
-	_test_intelligence_cuts()
+	_test_hits_shave_nothing()
+	_test_intelligence_cuts_nothing()
 	_test_replaced_in_startup_gives_back()
 	_test_state_and_checksum()
-	_test_no_mana_left()
 	if _failures.is_empty():
 		print("test_cooldowns: all passed")
 		quit(0)
@@ -46,7 +46,7 @@ func _fists_both() -> WeaponData:
 	return w
 
 
-## A player with the Fireball on LB and the Ground Slam on RB, a dummy `gap` px east that never acts.
+## A player with the Fireball on LB and the Ground Slam (a Knockback Special) on RB, a dummy `gap` px east that never acts.
 func _sim(gap := 400, intelligence := 0) -> CombatSim:
 	var p: FighterStats = PLAYER.duplicate()
 	p.specials = [FIREBALL, GROUND_SLAM] as Array[ActionData]
@@ -71,11 +71,12 @@ func _step(sim: CombatSim, ticks: int, button := "") -> void:
 
 
 func _test_generated_cooldowns() -> void:
-	# The line: Mana 20 -> 4 s, 40 -> 20 s, linear between, 0.5 s steps (data written by tools/gen_cooldowns.py).
-	_check(FIREBALL.cooldown_ticks > 0 and FIREBALL.cooldown_ticks % 30 == 0, "the Fireball has a cooldown in half seconds")
-	_check(FIREBALL.cooldown_ticks >= 4 * 60 and FIREBALL.cooldown_ticks <= 20 * 60, "the Fireball's cooldown is 4 to 20 s")
-	_check(GROUND_SLAM.cooldown_ticks > FIREBALL.cooldown_ticks, "a dearer Special cools longer")
-	var missing := 0
+	# Written by tools/gen_mana_costs.py: only control Specials keep a cooldown, flat 6 s (8 s for a Stun).
+	_check(FIREBALL.cooldown_ticks == 0 and FIREBALL.mana_cost > 0, "the Fireball costs Mana and has no cooldown")
+	_check(GROUND_SLAM.mana_cost > 0 and GROUND_SLAM.cooldown_ticks == 360, "the Ground Slam (Knockback) costs Mana and waits 6 s")
+	var with_cd := 0
+	var bad := 0
+	var no_cost := 0
 	for path in ["res://data/specials/", "res://data/specials/trophies/"]:
 		var dir := DirAccess.open(path)
 		if dir == null:
@@ -83,42 +84,53 @@ func _test_generated_cooldowns() -> void:
 		for name in dir.get_files():
 			if name.ends_with(".tres"):
 				var a = load(path + name)
-				if a is ActionData and a.is_special and a.cooldown_ticks <= 0 and not a.no_hitbox:
-					missing += 1
-	_check(missing < 400, "Specials carry their cooldowns (%d without)" % missing)
+				if a is ActionData and a.is_special:
+					if a.cooldown_ticks > 0:
+						with_cd += 1
+						if a.cooldown_ticks != 360 and a.cooldown_ticks != 480:
+							bad += 1
+					if a.mana_cost > 0 and (a.mana_cost < 20 or a.mana_cost > 40):
+						no_cost += 1
+	_check(with_cd > 0 and with_cd < 100, "only the control Specials keep a cooldown (%d)" % with_cd)
+	_check(bad == 0, "a cooldown is 6 s or 8 s flat (%d odd)" % bad)
+	_check(no_cost == 0, "Mana costs run from 20 to 40 (%d outside)" % no_cost)
 
 
 func _test_start_sets_cooldown() -> void:
 	var sim := _sim()
 	var f := sim.fighters[0]
-	_step(sim, 1, "x")
-	_check(f.action == FIREBALL, "LB starts the Fireball")
-	_check(f.special_cd.size() >= 1 and f.special_cd[0] > FIREBALL.cooldown_ticks - 5 and f.special_cd[0] <= FIREBALL.cooldown_ticks,
-		"starting it sets its slot's full cooldown (%s)" % [f.special_cd])
-	_check(sim.special_cooling(f, FIREBALL) and not sim.special_cooling(f, GROUND_SLAM), "only its own slot cools")
-	# Out of the action, pressed again: it cannot start.
-	_step(sim, FIREBALL.total_frames() + 5)
-	_check(f.status == FighterState.Status.FREE, "the Fireball is done")
-	_step(sim, 1, "x")
-	_check(f.action != FIREBALL, "a cooling Special does not start again")
 	_step(sim, 1, "b")
-	_check(f.action == GROUND_SLAM, "the other slot still starts")
+	_check(f.action == GROUND_SLAM, "RB starts the Ground Slam")
+	_check(f.special_cd.size() >= 2 and f.special_cd[1] > GROUND_SLAM.cooldown_ticks - 5 and f.special_cd[1] <= GROUND_SLAM.cooldown_ticks,
+		"starting it sets its slot's full cooldown (%s)" % [f.special_cd])
+	_check(f.mana_milli < f.max_mana() * 1000 - GROUND_SLAM.mana_cost * 1000 + 500, "and it paid its Mana too")
+	_check(sim.special_cooling(f, GROUND_SLAM) and not sim.special_cooling(f, FIREBALL), "only its own slot cools")
+	# Out of the action, pressed again, with plenty of Mana: it cannot start.
+	_step(sim, GROUND_SLAM.total_frames() + 5)
+	_check(f.status == FighterState.Status.FREE, "the Ground Slam is done")
+	f.mana_milli = f.max_mana() * 1000
+	_step(sim, 1, "b")
+	_check(f.action != GROUND_SLAM, "a cooling Special does not start again, whatever the Mana")
+	_step(sim, 1, "x")
+	_check(f.action == FIREBALL, "the other slot still starts")
+	_check(f.special_cd.size() < 1 or f.special_cd[0] == 0, "and sets no cooldown")
 
 
 func _test_cooldown_counts_down() -> void:
 	var sim := _sim()
 	var f := sim.fighters[0]
-	_step(sim, 1, "x")
-	var first := f.special_cd[0]
+	_step(sim, 1, "b")
+	var first := f.special_cd[1]
 	_step(sim, 60)
-	_check(first - f.special_cd[0] == 60, "a cooldown runs one tick a tick (%d -> %d)" % [first, f.special_cd[0]])
-	_step(sim, FIREBALL.cooldown_ticks)
-	_check(f.special_cd[0] == 0 and not sim.special_cooling(f, FIREBALL), "and ends at 0")
-	_step(sim, 1, "x")
-	_check(f.action == FIREBALL, "the Special starts again once ready")
+	_check(first - f.special_cd[1] == 60, "a cooldown runs one tick a tick (%d -> %d)" % [first, f.special_cd[1]])
+	_step(sim, GROUND_SLAM.cooldown_ticks)
+	_check(f.special_cd[1] == 0 and not sim.special_cooling(f, GROUND_SLAM), "and ends at 0")
+	f.mana_milli = f.max_mana() * 1000
+	_step(sim, 1, "b")
+	_check(f.action == GROUND_SLAM, "the Special starts again once ready")
 
 
-func _test_hits_shave() -> void:
+func _test_hits_shave_nothing() -> void:
 	var near := _sim(40)
 	var f := near.fighters[0]
 	f.special_cd = [600, 300] as Array[int]
@@ -126,33 +138,16 @@ func _test_hits_shave() -> void:
 	var hits := 0
 	for e in near.events:
 		hits += 1 if e.type == "hit" else 0
-	_check(f.special_cd[0] < 600 and f.special_cd[0] >= 0, "a Combo hit takes time off a running cooldown (%d)" % f.special_cd[0])
-	var shaved_a := 600 - 40 - f.special_cd[0]
-	var shaved_b := 300 - 40 - f.special_cd[1]
-	_check(shaved_a == shaved_b and shaved_a % CONFIG.cooldown_shave_ticks_per_hit == 0 and shaved_a > 0,
-		"every running cooldown loses the same, a multiple of the shave (%d, %d)" % [shaved_a, shaved_b])
-	# A Special's own hit takes none.
-	var far := _sim(120)
-	var g := far.fighters[0]
-	g.special_cd = [0, 0] as Array[int]
-	_step(far, 1, "b")
-	var before := g.special_cd[1]
-	_step(far, 30)
-	_check(before - g.special_cd[1] == 30, "Special damage shaves nothing (only the tick)")
+	_check(f.special_cd[0] == 560 and f.special_cd[1] == 260, "a Combo hit shaves no cooldown, only time passes (%s)" % [f.special_cd])
 
 
-func _test_intelligence_cuts() -> void:
+func _test_intelligence_cuts_nothing() -> void:
 	var plain := _sim()
 	var smart := _sim(400, 60)
-	var rules: StatRules = plain.rules
-	var cut := rules.cooldown_cut_tenths(smart.fighters[0].stats)
-	_check(cut > 0 and rules.cooldown_cut_tenths(plain.fighters[0].stats) == 0, "Intelligence gives a cooldown cut (%d tenths)" % cut)
-	var a := plain.cooldown_ticks_of(plain.fighters[0], FIREBALL)
-	var b := smart.cooldown_ticks_of(smart.fighters[0], FIREBALL)
-	_check(a == FIREBALL.cooldown_ticks, "no Intelligence, the data's cooldown")
-	_check(b == FIREBALL.cooldown_ticks * (1000 - cut) / 1000, "cooldown x (1000 - cut) / 1000 (%d)" % b)
-	_step(smart, 1, "x")
-	_check(smart.fighters[0].special_cd[0] >= b - 1 and smart.fighters[0].special_cd[0] <= b, "set shorter when it starts")
+	var a := plain.cooldown_ticks_of(plain.fighters[0], GROUND_SLAM)
+	var b := smart.cooldown_ticks_of(smart.fighters[0], GROUND_SLAM)
+	_check(a == GROUND_SLAM.cooldown_ticks and b == a, "Intelligence leaves the flat cooldown alone (%d, %d)" % [a, b])
+	_check(plain.cooldown_ticks_of(plain.fighters[0], FIREBALL) == 0, "a plain Special has no cooldown")
 
 
 func _test_replaced_in_startup_gives_back() -> void:
@@ -177,33 +172,26 @@ func _test_replaced_in_startup_gives_back() -> void:
 	f.super_milli = sim.super_max_milli(f)
 	_step(sim, 1, "x")
 	_check(f.action == GROUND_SLAM and f.special_cd[0] > 0, "the Ground Slam started and is cooling")
+	var after_cast := f.mana_milli
 	var input := SimInput.new()
 	input.super_move = true
 	sim.step([input, SimInput.new()] as Array[SimInput])
 	if f.action == super_move:
 		_check(f.special_cd[0] == 0, "a Super replacing it in its startup gives the cooldown back (%s)" % [f.special_cd])
+		_check(f.mana_milli >= after_cast + GROUND_SLAM.mana_cost * 1000 - 100, "and the Mana")
 	else:
 		_check(false, "the Super did not replace the Special in its startup")
 
 
 func _test_state_and_checksum() -> void:
 	var sim := _sim()
-	_step(sim, 1, "x")
+	_step(sim, 1, "b")
 	var f := sim.fighters[0]
 	var snap := f.snapshot()
 	var saved := StateUtil.read(f)
 	_check(saved.has("special_cd") and saved.special_cd == f.special_cd, "the counters are in the saved state")
+	_check(saved.has("mana_milli") and saved.mana_milli == f.mana_milli, "and so is the Mana")
 	_step(sim, 30)
 	_check(f.snapshot() != snap, "the counters change the checksum text")
 	StateUtil.write(f, saved)
 	_check(f.snapshot() == snap, "restoring brings the counters back")
-
-
-func _test_no_mana_left() -> void:
-	var f := _sim().fighters[0]
-	_check(not StateUtil.names_of(f).has("mana_milli"), "no Mana in the fighter's state")
-	_check(not f.has_method("max_mana"), "no max Mana")
-	_check(not ActionData.new().has_method("mana_cost_milli"), "no Mana cost on an action")
-	_check(not StatRules.new().has_method("max_mana"), "no Mana in the stat rules")
-
-

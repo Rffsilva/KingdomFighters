@@ -14,7 +14,8 @@ enum Fmt { INT, MILLI, HUNDREDTH_PERCENT, TENTH_PERCENT, PERCENT }
 const GROUPS := ["Stats", "Damage", "Vitals", "Defense", "Other"]
 
 
-## Every row for `p` as {group, label, value, fmt, better}, in display order.
+## Every row for `p` as {group, label, value, fmt, better}, in display order. A row may carry an `icon` key (&"mana":
+## the Mana drop) that the panels draw before its name.
 static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	# The stat points themselves (2026-11-03): what the levels bought, and what
@@ -39,7 +40,9 @@ static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[
 	_add(out, "Vitals", "Health regen a second", p.health_regen_milli(rules) + p.armor_attribute(AttributeData.Effect.ADD_HEALTH_REGEN), Fmt.MILLI)
 	_add(out, "Vitals", "Dodge charges", rules.dodge_charges, Fmt.INT)
 	_add(out, "Vitals", "Dodge charge back in (s)", rules.dodge_recharge_ticks * 100 / maxi(1, p.dodge_percent()) / 60, Fmt.INT)
-	_add(out, "Vitals", "Special cooldown cut", rules.cooldown_cut_tenths(p) / 10 + p.armor_attribute(AttributeData.Effect.DECREASE_COOLDOWN_BODY), Fmt.PERCENT)
+	if p.has_mana():
+		_add(out, "Vitals", "Max Mana", rules.max_mana(p), Fmt.INT).icon = &"mana"
+		_add(out, "Vitals", "Mana refill a second", rules.mana_regen_milli_per_second(p) + p.armor_attribute(AttributeData.Effect.ADD_MANA_REGEN), Fmt.MILLI).icon = &"mana"
 	var armor := p.total_defense(rules)
 	_add(out, "Defense", "Armor", armor, Fmt.INT)
 	_add(out, "Defense", "Hit damage cut by Armor", DefenseReadout.armor_cut_percent(config, armor), Fmt.PERCENT)

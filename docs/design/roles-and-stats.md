@@ -10,7 +10,7 @@ Ricardo wants WoW's holy trinity (tanks, healers, damage) with roles that come f
 ## Rules in short
 1. **Five stats**: Strength, Precision, Intelligence, Spirit, Carry Weight. **Dexterity and Speed merge into Precision** (decided). Carry Weight stays its own stat so armor is a real stat choice (decided).
 2. **Four schools, each scaled by one stat** (decided): Melee = Strength, Ranged = Precision, Spells = Intelligence, Incantations = Spirit. Scaling comes from the stat, **not per-weapon scaling weights** (decided). Melee and Ranged take weapon damage; Spells and Incantations never do (decided).
-3. **Two bars go** (decided): no Mana (Specials get cooldowns), no Stamina. Health, the Super gauge (SG) and poise stay.
+3. **Stamina goes, Mana comes back** (Mana returned 2026-12-03, numbers Proposed; see [combat.md](combat.md)): Specials cost Mana again, Combo and Unique hits and time refill it, Intelligence is the bar's size and nothing else; only control Specials (Stun, Root, Knockback, Interrupt) keep a short flat cooldown. Health, the Super gauge (SG) and poise stay.
 4. **Block and Unique share Y** (decided): a shield weapon blocks, any other weapon uses its Unique. **Parry is removed**; Block is today's parry window. Shields are for Strength only and come **attached to the weapon** (one item, decided). Most weapons are two-handed.
 5. **Three Skills plus the Super** (decided): LB, RB and LT are Skills, RT the Super.
 6. **Aimed casting** (decided): Skills fire on **button release**; holding shows a cast indicator. Heals are aimed or area: no direction held heals yourself, a held direction sends the heal that way.
@@ -23,7 +23,7 @@ Ricardo wants WoW's holy trinity (tanks, healers, damage) with roles that come f
 |---|---|---|---|
 | **Strength** | Melee (weapon damage) | **Poise and threat, linked** (decided): more max poise, more poise damage dealt | +0.5% Melee damage per point (as today's Combo bonus), +1% max poise and +1% poise damage per point |
 | **Precision** | Ranged (weapon damage) | **Flat amplifier** on all damage and healing, crit-like but deterministic (decided: "anyone can take, not everyone takes") | +0.5% Ranged damage, +0.15% all damage and healing per point; the amplifier per point stays below any main stat's gain in its own school |
-| **Intelligence** | Spells (no weapon damage) | **Shorter Special cooldowns** (decided) | +0.5% Spell damage, -0.3% Special cooldowns per point (60 points: -18%); never cast time, never the Super |
+| **Intelligence** | Spells (no weapon damage) | **Bigger Mana bar** (Ricardo, 2026-12-03: only the bar's size, not the refill speed nor the Mana from hits) | +0.5% Spell damage, +4 max Mana per point; never cast time, never the Super |
 | **Spirit** | Incantations (no weapon damage) | Bigger SG (as today) | +0.5% Incantation damage and healing per point, +4 gauge points per point |
 | **Carry Weight** | none | Armor capacity (as today) | +1 capacity per point |
 
@@ -34,7 +34,7 @@ Ricardo wants WoW's holy trinity (tanks, healers, damage) with roles that come f
 ## Bars and defense
 | Today | Becomes |
 |---|---|
-| Mana for Specials | A cooldown per Special by its strength (about 4 to 20 s), shown on its button; Combo and Unique hits shave a little off it (today's "attacks give Mana" loop) |
+| Mana for Specials | **Mana is back (2026-12-03)**: each Special costs 20 to 40, Combo and Unique hits and time (empty to full in 30 s, a share of the bar) refill it; a control Special also waits 6 to 8 s |
 | Stamina for attacks, dodge, parry, block | Gone. Attacks are limited by their frames. Dodge: **2 charges**, one back every 3 s (Proposed) |
 | Parry (everyone) | Gone. Block is a short **timed** defense, today's parry window `2 / 14 / 6`, for shield weapons only; a missed Block's recovery is its only cost (decided) |
 | Held shield block, Seal / Catalyst / Buckler blocks | Gone |

@@ -56,7 +56,7 @@ func _init() -> void:
 		test_pool_skills_need_their_archetypes_stats,
 		test_pool_skills_follow_their_category_rules,
 		test_pool_skills_connect_or_buff,
-		test_pool_specials_have_cooldowns_only,
+		test_pool_specials_pay_mana,
 		test_pool_follow_ups_all_land,
 	]
 	for t in tests:
@@ -232,7 +232,8 @@ func test_pool_skills_follow_their_category_rules() -> void:
 		for a in _skills(archetype, "special"):
 			_check(a.is_special and not a.is_gauge_move and a.poise <= ActionData.Poise.HEAVY, "%s is a Special" % a.id)
 			var top := 60 if _total(a) >= CAPSTONE_TOTAL else 40
-			_check(a.cooldown_ticks >= 4 * 60 and a.cooldown_ticks <= 20 * 60, "%s cools 4 to 20 s (%d)" % [a.id, a.cooldown_ticks])
+			_check(a.mana_cost >= 20 and a.mana_cost <= 40, "%s costs 20 to 40 Mana (%d)" % [a.id, a.mana_cost])
+			_check(a.cooldown_ticks == 0 or a.cooldown_ticks == 360 or a.cooldown_ticks == 480, "%s has no cooldown or a flat control one (%d)" % [a.id, a.cooldown_ticks])
 		for a in _skills(archetype, "super"):
 			_check(a.super_cost == 1 and a.is_gauge_move and a.poise == ActionData.Poise.SUPER, "%s is a Super" % a.id)
 			_check(a.invulnerable_from == 0 and a.invulnerable_frames >= a.startup, "%s is invulnerable in SF" % a.id)
@@ -258,13 +259,13 @@ func test_pool_skills_connect_or_buff() -> void:
 		_check(hit, "%s hits a dummy at some distance" % a.id)
 
 
-func test_pool_specials_have_cooldowns_only() -> void:
+func test_pool_specials_pay_mana() -> void:
 	for archetype in _pools:
 		for a in _skills(archetype, "special"):
 			var sim := _sim(a, 200)
 			var player := sim.fighters[0]
 			sim.step([_input("x"), SimInput.new()])
-			_check(player.special_cd.size() > 0 and player.special_cd[0] > 0, "%s starts its cooldown" % a.id)
+			_check(player.mana_milli < player.max_mana() * 1000, "%s pays its Mana" % a.id)
 
 
 func test_pool_follow_ups_all_land() -> void:

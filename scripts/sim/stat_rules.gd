@@ -25,6 +25,11 @@ extends Resource
 ## Seconds a fighter that regenerates takes to heal from empty to full Health,
 ## the same for everyone (decided 2026-10-27): no stat or gear changes it.
 @export var health_regen_seconds := 60
+## Mana: seconds to refill from empty (a percent of the bar a second, so a bigger bar refills more points; no stat
+## or gear speeds it up: Intelligence only makes the bar bigger). Proposed, 2026-12-03.
+@export var mana_regen_seconds := 30
+## Mana at each level past the first (the base is FighterStats.max_mana).
+@export var mana_per_level := 1
 ## The dodge works on charges (step 4a): how many a fighter holds, and the ticks for one to come back.
 @export var dodge_charges := 2
 @export var dodge_recharge_ticks := 180
@@ -76,9 +81,8 @@ extends Resource
 @export var amplifier_hundredths_per_point := 15
 
 @export_group("Intelligence")
-## Shorter Special cooldowns, tenths of a percent per effective point (3 = -0.3%), applied when a Special's
-## cooldown is set (CombatSim.cooldown_ticks_of). Never cast time, never the Super.
-@export var cooldown_cut_tenths_per_point := 3
+## Max Mana per effective point. This is all Intelligence does for Mana: no faster refill, no more Mana from hits.
+@export var mana_per_point := 4
 
 @export_group("Spirit")
 ## Super gauge capacity per effective point, in thousandths of a gauge point
@@ -221,6 +225,16 @@ func action_permille(s: FighterStats, keys: Array) -> int:
 	return 1000
 
 
+## The permille factor of an action whose school stats are `keys`, as if the fighter had no Intelligence: what Mana
+## gained from a hit is measured against, so Intelligence never makes a hit refill more.
+func action_permille_without_intelligence(s: FighterStats, keys: Array) -> int:
+	if not keys.has(&"intelligence"):
+		return action_permille(s, keys)
+	var plain: FighterStats = s.duplicate()
+	plain.intelligence = 0
+	return action_permille(plain, keys)
+
+
 ## `amount` grown by the stat `key`.
 func grow(amount: int, s: FighterStats, key: StringName) -> int:
 	return amount * school_permille(s, key) / 1000
@@ -246,9 +260,17 @@ func poise_permille(s: FighterStats) -> int:
 	return 1000 + eff(s.strength) * poise_percent_per_point / 100
 
 
-## The shorter Special cooldown from Intelligence, in tenths of a percent.
-func cooldown_cut_tenths(s: FighterStats) -> int:
-	return eff(s.intelligence) * cooldown_cut_tenths_per_point / 1000
+## Soldiers have no Mana. Intelligence adds to the bar's size and to nothing else.
+func max_mana(s: FighterStats) -> int:
+	if not s.has_mana():
+		return 0
+	return (s.max_mana + mana_per_level * levels_past_first(s) + eff(s.intelligence) * mana_per_point / 1000
+		+ s.armor_attribute(AttributeData.Effect.ADD_MAX_MANA)) * s.mana_percent() / 100
+
+
+## Mana refilled a second, in thousandths: max Mana over mana_regen_seconds (a percent of the bar, whatever the stats).
+func mana_regen_milli_per_second(s: FighterStats) -> int:
+	return max_mana(s) * 1000 / mana_regen_seconds
 
 
 ## Super gauge gain for the fighter's level, in percent: from

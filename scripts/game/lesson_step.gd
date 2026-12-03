@@ -34,6 +34,8 @@ enum Goal {
 	HURT,
 	## Interrupt the opponent's cast `count` times (an `interrupted` event on it).
 	INTERRUPT,
+	## Get your Mana to at least `amount`.
+	MANA_AT_LEAST,
 }
 
 ## What the technique is and what it's for: shown on the card that pauses the
@@ -67,7 +69,7 @@ enum Goal {
 @export var self_status: StringName
 ## REACH: the markers, in arena pixels.
 @export var markers: Array[Vector2i] = []
-## NO_DODGE_CHARGE: the charges left.
+## NO_DODGE_CHARGE: the charges left. MANA_AT_LEAST: Mana points.
 @export var amount := 0
 
 @export_group("Combat options")
@@ -76,9 +78,11 @@ enum Goal {
 @export var auto_flags := -1
 
 @export_group("Start")
-## Each step starts the lesson over. Dodge charges at the step's start (-1: as they are), and the share of each
-## Special's cooldown that is running (percent of the full cooldown); -1 for the lesson's.
+## Each step starts the lesson over. Dodge charges at the step's start (-1: as they are), Mana at the step's start
+## (percent of the max) and the share of each Special's cooldown that is running (percent of the full cooldown);
+## -1 for the lesson's.
 @export var start_dodge_charges := -1
+@export var start_mana_percent := -1
 @export var start_cooldown_percent := -1
 
 @export_group("Demo")

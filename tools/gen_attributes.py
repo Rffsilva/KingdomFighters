@@ -13,7 +13,7 @@ OUT = os.path.join(ROOT, "data", "attributes", "attribute_table.tres")
 W, A = 0, 1                      # AttributeData.Face
 ATK, SKL, BODY = 0, 1, 2         # AttributeData.Scope
 EFFECTS = ["LIFESTEAL", "ADD_POISE", "INCREASE_ATTACK_SPEED", "RETIRED_HITSTUN", "RETIRED_THRIFT",
-           "ADD_SUPER_GAIN", "INCREASE_PROJECTILE_SPEED", "DECREASE_SPECIAL_COOLDOWN", "DECREASE_SUPER_COST",
+           "ADD_SUPER_GAIN", "INCREASE_PROJECTILE_SPEED", "DECREASE_MANA_COST", "DECREASE_SUPER_COST",
            "INCREASE_STATUS_DURATION", "INCREASE_DEFENSES", "ADD_HEALTH", "ADD_MANA_REGEN",
            "RETIRED_SECOND_WIND", "ADD_SUPER_CAPACITY", "ADD_BUFF_SECONDS", "ADD_MOVE_SPEED",
            "BARBS", "CHANCE_BLEEDING", "CHANCE_POISONED", "CHANCE_BURNING", "CHANCE_SLOWED",
@@ -21,7 +21,7 @@ EFFECTS = ["LIFESTEAL", "ADD_POISE", "INCREASE_ATTACK_SPEED", "RETIRED_HITSTUN",
            "INCREASE_RIPOSTE_DAMAGE", "RETIRED_BASTION",
            "CHANCE_FREE_CAST", "DECREASE_SPECIAL_STARTUP", "SKILL_LIFESTEAL", "ADD_MANA_ON_SKILL_HIT",
            "ADD_SUPER_ON_SKILL_HIT", "INCREASE_SKILL_AREA", "INCREASE_SKILL_HEALING", "ADD_BARRIER_ON_CAST",
-           "ADD_THORNS", "RETIRED_NIMBLE", "RETIRED_RESERVOIR", "DECREASE_COOLDOWN_BODY", "ADD_HEALTH_REGEN",
+           "ADD_THORNS", "RETIRED_NIMBLE", "RETIRED_RESERVOIR", "ADD_MAX_MANA", "ADD_HEALTH_REGEN",
            "ADD_BARRIER", "ADD_BARRIER_REFILL", "ADD_SUPER_WHEN_HIT", "REDUCE_STATUS_TIME", "ADD_MAX_POISE",
            "ADD_POTION_HEALING"]
 
@@ -51,8 +51,8 @@ ATTRIBUTES = [
      "Add {v}% of a Super bar every time your attacks hit"),
     ("fleetshot", "Fleetshot", W, ATK, "INCREASE_PROJECTILE_SPEED", (10, 20, 40), 1,
      "Increase the speed of your attacks' projectiles by {v}%"),
-    ("focus", "Focus", W, SKL, "DECREASE_SPECIAL_COOLDOWN", (5, 10, 20), 1,
-     "Decrease the cooldown of your Specials by {v}%"),
+    ("focus", "Focus", W, SKL, "DECREASE_MANA_COST", (5, 10, 20), 1,
+     "Decrease the Mana cost of your Specials by {v}%"),
     ("reserve", "Reserve", W, SKL, "DECREASE_SUPER_COST", (3, 6, 12), 1,
      "Decrease the Super gauge cost of your Supers and Ultimates by {v}%"),
     ("lingering", "Lingering", W, SKL, "INCREASE_STATUS_DURATION", (10, 20, 40), 1,
@@ -96,7 +96,7 @@ ATTRIBUTES = [
      "Retired: counts as Poise"),
     # Skill gems.
     ("echo", "Echo", W, SKL, "CHANCE_FREE_CAST", (5, 10, 20), 1,
-     "{v}% chance for a Special to start no cooldown"),
+     "{v}% chance for a Special to cost no Mana"),
     ("quickcast", "Quickcast", W, SKL, "DECREASE_SPECIAL_STARTUP", (5, 10, 20), 1,
      "Decrease the startup and recovery of your Specials by {v}%"),
     ("siphon_soul", "Siphon Soul", W, SKL, "SKILL_LIFESTEAL", (3, 6, 12), 1,
@@ -118,8 +118,8 @@ ATTRIBUTES = [
      "Retired: counts as Fleetfoot"),
     ("stamina_reservoir", "Stamina Reservoir", A, BODY, "RETIRED_RESERVOIR", (10, 20, 40), 1,
      "Retired: counts as Vitality"),
-    ("recall", "Recall", A, BODY, "DECREASE_COOLDOWN_BODY", (2, 4, 8), 1,
-     "Reduce the cooldown of your Specials by {v}%"),
+    ("recall", "Mana Font", A, BODY, "ADD_MAX_MANA", (10, 20, 40), 1,
+     "Add {v} max Mana"),
     ("regrowth", "Regrowth", A, BODY, "ADD_HEALTH_REGEN", (500, 1000, 2000), 1000,
      "Add {v} Health regeneration a second"),
     ("ward", "Ward", A, BODY, "ADD_BARRIER", (8, 16, 32), 1,

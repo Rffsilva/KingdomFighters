@@ -15,7 +15,7 @@ const LEGEND_RUNS := 3
 const TEXTS := {
 	&"tree_point": "A point waits for the Great Tree. It hangs behind the throne, and a leaf on its tapestry shows while a point is unspent.",
 	&"no_dodge": "No dodge charge left. You hold two, and one comes back every three seconds.",
-	&"skill_ready": "A Skill is ready: its slot on the bar lights up. A Special has a cooldown, and your Combo and Unique hits shorten it.",
+	&"skill_ready": "A Skill is ready: its slot on the bar lights up. Specials cost Mana, and your Combo and Unique hits fill it.",
 	&"super_ready": "Your Super is ready. It costs gauge, and you are safe while it starts up.",
 	&"level_waiting": "You have levels waiting. Walk to the Trainer to spend them.",
 	&"world_camp": "A banner marks a goblin camp. Step close and it wakes; win, and its chest is yours.",

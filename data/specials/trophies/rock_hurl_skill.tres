@@ -32,6 +32,6 @@ poise = 2
 hitstop = 12
 own_scaling = SubResource("Resource_dijrf")
 is_special = true
-cooldown_ticks = 960
+mana_cost = 35
 projectile = SubResource("Resource_w3n6b")
 trophy = true

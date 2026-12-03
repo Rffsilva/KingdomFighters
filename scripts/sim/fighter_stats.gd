@@ -12,6 +12,8 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## Whether Health regenerates: 1% of max Health a second (StatRules), nothing
 ## else adds to it. Players and the tutorial's students do, soldiers and dummies don't.
 @export var health_regen := false
+## Base max Mana at level 1 (StatRules adds levels, Intelligence and armor).
+@export var max_mana := 100
 ## Pixels per second.
 @export var move_speed := 260
 ## Pixels.
@@ -209,8 +211,8 @@ func health_percent() -> int:
 	return _stacked(&"health_percent", &"health_percent") * curse_health_percent / 100
 
 
-func recharge_percent() -> int:
-	return _stacked(&"recharge_percent", &"")
+func mana_percent() -> int:
+	return _stacked(&"mana_percent", &"")
 
 
 func dodge_percent() -> int:
@@ -285,6 +287,11 @@ func can_block() -> bool:
 
 func uses_skills() -> bool:
 	return unit == null or unit.uses_skills
+
+
+## Soldiers and dummies (units with no Skills) have no Mana.
+func has_mana() -> bool:
+	return uses_skills()
 
 
 func has_super_gauge() -> bool:

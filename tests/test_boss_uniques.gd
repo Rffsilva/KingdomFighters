@@ -260,9 +260,9 @@ func _test_hex_siphon() -> void:
 	# The cooldown cut.
 	var plain := _sim(null, null)
 	var special: ActionData = load("res://data/specials/fireball.tres")
-	var base := plain.cooldown_ticks_of(plain.fighters[0], special)
-	var cut := sim.cooldown_ticks_of(sim.fighters[0], special)
-	_check(base == 0 or cut < base, "Specials cool down sooner with the Focus")
+	var base := plain.mana_cost_milli(plain.fighters[0], special)
+	var cut := sim.mana_cost_milli(sim.fighters[0], special)
+	_check(base == 0 or cut < base, "Specials cost less Mana with the Focus")
 
 
 func _test_bombardment() -> void:
@@ -688,17 +688,17 @@ func _test_dragonkin_field() -> void:
 			burned = true
 			break
 	_check(burned and u != null, "Cinder Quills: a quill eventually burns the target")
-	# Venom Hex: a Special poisons and shaves the cooldowns.
+	# Venom Hex: a Special poisons and refills Mana.
 	var sim3 := _sim(null, null, 1)
 	_wear(sim3, "chest", &"priests_venom_vestment")
 	var m3 := sim3.fighters[0]
 	m3.stats.weapon = load("res://data/weapons/bloodsand_axe/imperator_axe.tres")
 	var f3 := sim3.fighters[1]
-	m3.special_cd = [1000, 1000] as Array[int]
+	m3.mana_milli = 0
 	var sp := ActionData.new()
 	sp.is_special = true
 	sim3._dragonkin_uniques(m3, 0, f3, sp)
-	_check(f3.status_effect != null and f3.status_effect.id == &"poisoned" and m3.special_cd[0] < 1000, "Venom Hex: poisons and shaves the cooldowns")
+	_check(f3.status_effect != null and f3.status_effect.id == &"poisoned" and m3.mana_milli > 0, "Venom Hex: poisons and refills Mana")
 	# Rime: the first hit slows, the next bites harder.
 	var sim4 := _sim(null, null, 1)
 	_wear(sim4, "gloves", &"glacial_grasp")

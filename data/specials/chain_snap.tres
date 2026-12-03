@@ -20,5 +20,5 @@ half_width = 16
 push_distance = -60
 push_frames = 10
 is_special = true
-cooldown_ticks = 720
+mana_cost = 30
 requires_strength = 12

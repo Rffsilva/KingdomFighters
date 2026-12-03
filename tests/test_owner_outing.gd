@@ -91,10 +91,18 @@ func test_a_boss_yard_runs_and_its_hazard_hurts_the_victim() -> void:
 	# The host's hazard on the guest's fighter reaches the guest's machine, which takes it.
 	var guest: WorldGame = p.games[1]
 	var f: FighterState = guest.sim.fighters[1]
-	var before: int = f.health_milli
+	# (the one blow is looked for tick by tick, Health and Barrier together: a heal or a Barrier coming back in the
+	# same half second must not hide it)
+	var before: int = f.health_milli + f.barrier_milli
+	var worst := 0
 	p.games[0].sim.hazard_hit(1, 7)
-	OwnerModes.play(p, 30, false)
-	_check(f.health_milli <= before - 7000, "the guest's own machine took the hazard's damage (%d, was %d)" % [f.health_milli, before])
+	for _k in 30:
+		OwnerModes.play(p, 1, false)
+		var now: int = f.health_milli + f.barrier_milli
+		worst = maxi(worst, before - now)
+		before = now
+	# (7000 less what the fighter regenerates in that tick)
+	_check(worst >= 6500, "the guest's own machine took the hazard's damage (%d in one tick)" % worst)
 	_check(p.sessions[1].notes_applied > 0, "as a note")
 
 
@@ -176,7 +184,9 @@ func test_a_bounce_plate_pushes_the_victims_own_machine() -> void:
 	var f: FighterState = guest.sim.fighters[1]
 	# (the guest's fighter stands on the plate: both machines' pictures of it)
 	var at: Vector2i = plate.pos
-	f.pos = at * U
+	plate.rearm = 0
+	# (a few pixels off its middle: a push has a direction only away from it)
+	f.pos = (at + Vector2i(12, 5)) * U
 	var pushed := false
 	var first := Vector2i.ZERO
 	for k in 120:
@@ -218,6 +228,8 @@ func test_field_boss_and_god_fights_end_the_same_everywhere() -> void:
 			OwnerModes.play(p, 60)
 			left -= 60
 		OwnerModes.play(p, 360)
+		# (then nobody presses anything: a kill the host counted on the last tick has the time to reach the guests)
+		OwnerModes.play(p, 180, false)
 		var h: WorldRunner = p.games[0].runner
 		var label := "host on the bad link" if host_bad else "bad link"
 		_check(h.camps[camp].state == WorldRunner.Camp.CLEARED or h.failed, "%s: Snaggle's fight ended on the host (kills %d)" % [label, h.kills])

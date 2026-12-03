@@ -119,10 +119,14 @@ static func rank_of(picks: Array, id: String) -> int:
 	return n
 
 
-## The node ids that can take a point after `picks`: not full, and their parent taken.
+## The node ids that can take a point after `picks`: not full, their parent taken, and no node
+## they exclude taken (the cast nodes Patient cast and Snap cast exclude each other).
 static func choices(skill: ActionData, picks: Array) -> Array[String]:
 	var out: Array[String] = []
 	for n in nodes(skill):
+		var ex := str(n.get("excludes", ""))
+		if ex != "" and rank_of(picks, ex) > 0:
+			continue
 		if rank_of(picks, n.id) < int(n.ranks) and (n.parent == "" or rank_of(picks, n.parent) > 0):
 			out.append(n.id)
 	return out
@@ -377,6 +381,15 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 			a.damage = _pct(a.damage, damage)
 	if head:
 		a.startup = maxi(1, a.startup + int(fx.get("startup", 0)))
+		# The cast nodes (2026-12-03): a CAST's bar longer, or no bar at all (an INSTANT that starts in
+		# `cast_snap_startup` frames). Both only change the copy, so the caster's machine decides and
+		# a replica rebuilds the same Skill from the file and `baked_fx`.
+		if a.cast_shape == ActionData.CastShape.CAST:
+			if fx.get("instant", false):
+				a.cast_shape = ActionData.CastShape.INSTANT
+				a.startup = mini(a.startup, int(data().get("cast_snap_startup", 10)))
+			else:
+				a.startup = maxi(1, _pct(a.startup, int(fx.get("cast_time", 0))))
 		a.recovery = maxi(0, a.recovery + int(fx.get("recovery", 0)))
 		var cost := int(fx.get("cost", 0))
 		if cost != 0:
@@ -385,7 +398,7 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 				# spends a share less of them (at least a quarter).
 				a.super_cost_percent = maxi(25, _pct(a.super_cost_percent, cost))
 			else:
-				a.cooldown_ticks = _pct(a.cooldown_ticks, cost)
+				a.mana_cost = _pct(a.mana_cost, cost)
 		var invuln := int(fx.get("invuln", 0))
 		if invuln > 0:
 			if a.invulnerable_frames <= 0:
@@ -590,6 +603,8 @@ static func numbers(a: ActionData) -> Dictionary:
 		out["Heal"] = a.heal
 	out["Startup"] = a.startup
 	out["Recovery"] = a.recovery
+	if a.mana_cost > 0:
+		out["Mana"] = a.mana_cost
 	if a.cooldown_ticks > 0:
 		out["Cooldown (s)"] = a.cooldown_ticks / CombatSim.TICKS_PER_SECOND
 	if a.area_radius > 0:

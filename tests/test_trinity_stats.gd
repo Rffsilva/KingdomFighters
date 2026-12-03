@@ -197,7 +197,7 @@ func _test_spirit_heals() -> void:
 	_check(heal_spirit == expected, "Spirit grows heals at the school rate (%d, wanted %d)" % [heal_spirit, expected])
 	var strength := _fighter(HAMMER, {"strength": 40})
 	_check(strength[0].skill_heal_milli(strength[1], BENEDICTION, 100) == heal_plain, "Strength does not grow heals")
-	_check(rules.cooldown_cut_tenths_per_point == 3 and rules.cooldown_cut_tenths(spirit[1].stats) == 0, "Intelligence's cooldown cut is stored for step 3")
+	_check(rules.mana_per_point == 4 and spirit[1].max_mana() == spirit[1].stats.max_mana + rules.mana_per_level * (spirit[1].stats.level - 1), "Spirit adds no Mana (Intelligence does, 4 a point)")
 
 
 func _test_poise() -> void:

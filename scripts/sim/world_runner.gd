@@ -665,13 +665,15 @@ func restock_cost() -> int:
 ## Whether player `p` lacks Health or a ready Special.
 func needs_restock(p: int) -> bool:
 	var f := sim.fighters[p]
-	return (f.health_milli < f.max_health() * 1000 or f.special_cd.any(func(c): return c > 0))
+	return (f.health_milli < f.max_health() * 1000 or f.mana_milli < f.max_mana() * 1000
+			or f.special_cd.any(func(c): return c > 0))
 
 
 ## Fills player `p` up (the gold is the caller's to take).
 func restock(p: int) -> void:
 	var f := sim.fighters[p]
 	f.health_milli = f.max_health() * 1000
+	f.mana_milli = f.max_mana() * 1000
 	sim.reset_cooldowns(f)
 	f.dodge_charges = sim.rules.dodge_charges
 	events.append({"type": "restock", "fighter": p})

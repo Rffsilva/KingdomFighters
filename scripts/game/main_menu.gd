@@ -23,7 +23,7 @@ const ONLINE := "res://scenes/online.tscn"
 
 const ABOUT_PITCH := "An online Kingdom you build with your friends. Everybody helps in their own way."
 const ABOUT_TEXT := """[b]Fight together[/b]
-Tank, heal or deal damage. Skills have cooldowns and cast times, and strong enemy attacks are painted on the ground before they land.
+Tank, heal or deal damage. Specials cost Mana that your hits refill. Strong Skills have cast times, and strong enemy attacks are painted on the ground before they land.
 
 [b]Ten classes[/b]
 Level 1 to 30. A death only costs the run's loot.

@@ -180,16 +180,16 @@ func _test_skill_attributes() -> void:
 	var plain := _sim(HAMMER)
 	var sim := _sim(hammer)
 	var f := sim.fighters[0]
-	_check(f.stats.worn_attribute(E.DECREASE_SPECIAL_COOLDOWN) == 15, "Focus adds up (10 + 5)")
-	var base := plain.cooldown_ticks_of(plain.fighters[0], FIREBALL)
-	_check(sim.cooldown_ticks_of(f, FIREBALL) == base * 85 / 100, "Focus cuts a Special's cooldown by 15%")
+	_check(f.stats.worn_attribute(E.DECREASE_MANA_COST) == 15, "Focus adds up (10 + 5)")
+	var base := plain.mana_cost_milli(plain.fighters[0], FIREBALL)
+	_check(sim.mana_cost_milli(f, FIREBALL) == base * 85 / 100, "Focus cuts a Special's Mana cost by 15%")
 	var super_skill: ActionData = PLAYER.supers[0]
 	var super_base := plain.super_cost_milli(super_skill, plain.fighters[0])
 	_check(sim.super_cost_milli(super_skill, f) == super_base * 94 / 100, "Reserve (6%) cuts a Super's gauge cost")
 	_check(sim.super_cost_milli(super_skill) == super_base, "without a fighter the cost is the base cost")
 	# Attack attributes don't touch Skills.
 	var thrifty := _sim(_with_attributes(HAMMER, [[&"thrift", 2]]))
-	_check(thrifty.cooldown_ticks_of(thrifty.fighters[0], FIREBALL) == base, "Thrift leaves a Special's cooldown alone")
+	_check(thrifty.mana_cost_milli(thrifty.fighters[0], FIREBALL) == base, "Thrift leaves a Special's Mana cost alone")
 	# Lingering lengthens a status of a Skill.
 	var burning: BuffData = preload("res://data/statuses/burning.tres")
 	var target := sim.fighters[1]

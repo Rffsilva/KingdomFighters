@@ -238,13 +238,15 @@ func _test_cost_attributes() -> void:
 		_press(s, false, true)
 		_idle(s, 8)
 	_check(fast.fighters[0].action_tick > slow.fighters[0].action_tick, "Quickcast plays a Special faster")
-	# Echo: a Special sometimes starts no cooldown.
+	# Echo: a Special sometimes costs no Mana.
 	var echo := _sim(_with_attributes(WAND, [[&"echo", 2], [&"echo", 2], [&"echo", 2]]))
 	var free := 0
 	for k in 20:
 		echo.fighters[0].health_milli = 100000
+		var mana_before: int = echo.fighters[0].max_mana() * 1000
+		echo.fighters[0].mana_milli = mana_before
 		_press(echo, false, true)
-		if echo.fighters[0].special_cd.max() == 0:
+		if echo.fighters[0].mana_milli > mana_before - 1000:
 			free += 1
 		_idle(echo, 120)
 	_check(free > 0, "Echo makes some Specials free (%d of 20)" % free)
@@ -256,8 +258,7 @@ func _test_body_attributes() -> void:
 		_with_attributes(HELM, [[&"stoic", 2], [&"regrowth", 2], [&"vitality", 0]])])
 	var f := worn.fighters[0]
 	var b := base.fighters[0]
-	var plain_cd := base.cooldown_ticks_of(b, FIREBALL)
-	_check(worn.cooldown_ticks_of(f, FIREBALL) == plain_cd * 92 / 100, "Recall (8%) shortens a Special's cooldown")
+	_check(f.max_mana() == b.max_mana() + 40, "Mana Font (+40) makes the Mana bar bigger")
 	_check(GearAttributes.TABLE.canonical(GearAttributes.TABLE.code(_kind(&"ward"), 2)) == GearAttributes.TABLE.code(_kind(&"bulwark"), 2),
 		"an old Ward attribute is a Bulwark of the same size")
 	_check(GearAttributes.TABLE.attribute_of(GearAttributes.TABLE.code(_kind(&"quickmend"), 0)).id == &"bulwark", "an old Quickmend is a Bulwark")

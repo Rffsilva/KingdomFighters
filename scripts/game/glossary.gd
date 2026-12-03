@@ -232,23 +232,23 @@ static func _sf_af_rf(a: ActionData) -> String:
 
 
 static func _basics(r: StatRules, h: Color) -> String:
-	return _section("The basics and resources", h, "Who you play, your buttons, and the bars that every action spends or fills.") + """[b]Level[/b]: every member of your family starts at level 1 as a blank shell and grows to their peak at level %d. Each level gives %d stat points to spend (your archetype spends level 1's), and each level past the first +%d Health and +%d carry capacity.
+	return _section("The basics and resources", h, "Who you play, your buttons, and the bars that every action spends or fills.") + """[b]Level[/b]: every member of your family starts at level 1 as a blank shell and grows to their peak at level %d. Each level gives %d stat points to spend (your archetype spends level 1's), and each level past the first +%d Health, +%d Mana and +%d carry capacity.
 [b]Archetype[/b]: a new character picks one of 10: a Barbarian, a Wizard, a Ranger, a Cleric or one of the six hybrids between them. It spends your first stat points and gives your starting gear. After that nothing locks you in: your stats and weapons decide what you become.
 [b]Your kit[/b]: seven fighting buttons. The [b]Combo[/b] attack, the [b]Unique[/b] attack (with a shield weapon, a [b]Block[/b]), [b]Dodge[/b] (the dash), three [b]Specials[/b] (LB, RB and LT) and a [b]Super[/b]; an eighth, [b]Interact[/b], uses the world. You carry one weapon: there is no weapon swap and no off hand.
 [b]Combo and Unique attacks[/b]: the Combo is the weapon's quick attack and chains into itself when it connects. The Unique is the weapon family's own attack (a bow fires an arrow). With a shield weapon the Unique button blocks instead.
 [b]Contact[/b]: an attack that hits or is blocked. [b]Whiff[/b]: an attack that connects with nothing.
 [b]Add, Reduce, Increase and Decrease[/b]: the game's wording for bonuses. [b]Add[/b] and [b]Reduce[/b] are flat amounts ("Add 20 Health", "Reduce the cost by 2"). [b]Increase[/b] and [b]Decrease[/b] are percentages of what you already have ("Increase attack speed by 10%%", "Decrease the cost by 10%%").""" % [
-		r.max_level, r.stat_points_per_level, r.health_per_level,
+		r.max_level, r.stat_points_per_level, r.health_per_level, r.mana_per_level,
 		r.carry_capacity_per_level]
 
 
 static func _resources(c: SimConfig, r: StatRules, h: Color) -> String:
 	return _part("Resources", h) + """[b]Health[/b]: at zero, you're down.
-Attacks cost nothing: only their frames limit them (startup, active, recovery). There is no Stamina and no Mana.
+Attacks cost nothing: only their frames limit them (startup, active, recovery). There is no Stamina: Specials are paid in Mana.
 [b]Dodge charges[/b]: you hold %d dodge charges, shown as pips under your Health bar. A dodge spends one, and one comes back every %d seconds. With none left you cannot dodge.
-[b]Cooldowns[/b]: every Special has its own cooldown, shown on its button as a dark sweep that clears when it is ready (there is no Mana). A Special only starts when its cooldown is over. Each Combo or Unique hit takes %s seconds off every running Special cooldown, Special damage takes none, so weapon attacks bring your Specials back sooner.
+[b]Mana[/b] (the blue bar under your Health): every Special costs Mana, shown on its button as a blue drop and a number, and the button is dim while you hold too little. Each point of damage your Combo and Unique hits deal gives %s Mana back (Special and Super damage gives none), and the bar also refills by itself, empty to full in %d seconds. Intelligence only makes the bar bigger. Supers never cost Mana. A [b]Mana potion[/b] refills %d%% of the bar. A Special that Stuns, Roots, Knocks back or Interrupts also waits on a short [b]cooldown[/b] (a dark sweep on its button) so it cannot be repeated.
 [b]SG[/b] (the Super gauge): %d bars of %d points each, spent by Supers (1 or 2 bars). It fills from damage dealt with attacks and Specials, and a little from damage taken: %s points per point of damage you deal, %s per point you take. Low levels deal and take less damage, so they fill it faster: %s as fast at level 1, sliding down to normal at level %d. Supers fill no one's gauge. Spirit makes it fill faster and hold more than %d bars.""" % [
-		r.dodge_charges, r.dodge_recharge_ticks / 60, _num(c.cooldown_shave_ticks_per_hit / 60.0, 2), c.super_bars, c.super_bar_size,
+		r.dodge_charges, r.dodge_recharge_ticks / 60, _num(c.mana_gain_percent / 100.0, 2), r.mana_regen_seconds, c.loot.mana_restore_percent, c.super_bars, c.super_bar_size,
 		_milli(c.super_gain_milli_per_damage), _milli(c.super_taken_milli_per_damage),
 		"%s×" % _num(r.super_gain_percent_at_first_level / 100.0, 2), r.max_level,
 		c.super_bars]
@@ -262,7 +262,7 @@ static func _super_mods() -> String:
 
 static func _skills(c: SimConfig, h: Color) -> String:
 	return _section("Skills and buffs", h, "Specials and Supers are your special moves, and some of them give a short boost called a buff.") + """[b]Skills[/b] is the name for both kinds of special moves: Specials and Supers. You carry 2 Specials and 1 Super, and start with the three you pick when you make your character. At each Skill level-up you either learn a new Skill (1 of 3 random offers, weighted by your stats) or upgrade one you already have.
-[b]Specials[/b]: your two Special buttons (LB and RB on a gamepad). They have a cooldown of their own and no cost. Spells, dashes, projectiles: the moves you build your game around.
+[b]Specials[/b]: your three Special buttons (LB, RB and LT on a gamepad). They cost Mana, so a fight reads hit, hit, Special: your Combo and Unique hits refill the bar. Only the ones that control (Stun, Root, Knockback, Interrupt) also wait on a cooldown. Spells, dashes, projectiles: the moves you build your game around.
 [b]Casting[/b]: a Skill goes off when you let go of its button. A quick tap casts at once; hold it and a shape on the floor shows where it will go (a line for a shot, a circle for an area, a cone, an arrow for a dash) while you keep walking. Point the stick (on a phone, drag your thumb off the button) and let go to cast that way. Pressing the Combo, the Unique or a dodge while you hold cancels the aim. A single-target heal with no direction held lands on you; with a direction it lands on the ally that way (a ring marks them), and a heal over an area follows the aim.
 [b]Supers[/b]: cost bars of SG (RT on a gamepad). They stagger harder than any attack (super poise) and you're invulnerable during their startup, so they work as reversals. A 1-bar Super is a tool you fire often. A 2-bar Super (the [b]big Supers[/b], called Ultimates until 2026-11-03) is invulnerable through its startup and active frames, can cancel anything, at any time, even a whiff, and is the only move that makes a Boss flinch.
 [b]Skill types[/b]: a Skill is [b]Melee[/b], [b]Ranged[/b], [b]Magic[/b] or [b]Holy[/b], and needs a weapon of that type in either hand of the current set to be used (Fists count as Melee). [b]Neutral[/b] Skills need no weapon. The screen marks the Skills your weapons in hand can't use.
@@ -290,16 +290,16 @@ static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
 [b]Schools[/b]: every attack belongs to a school, and the stat of that school grows its damage by %s%% per point. A hybrid action (a hybrid weapon's own moves, or a Skill that needs two stats) is grown by both its stats at %s%% a point each, on a %d%% base: ahead of a pure build at low points, behind past about 100. Melee (Strength), Ranged (Precision), Spells (Intelligence) and Incantations (Spirit). A weapon's Combo and Unique use the school of the weapon; a Skill uses its own type.
 [b]Strength[/b]: Melee damage, and %d%% more max poise and poise damage dealt per point.
 [b]Precision[/b]: Ranged damage, and a flat amplifier on all your damage and healing, whatever the school: +%s%% per point.
-[b]Intelligence[/b]: Spell damage, and your Special cooldowns are %s%% shorter per point.
+[b]Intelligence[/b]: Spell damage, and your Mana bar holds %s more per point (the size of the bar only: it does not refill faster).
 [b]Spirit[/b]: Incantation damage, more healing (%s%% per point), and the Super gauge holds %s more gauge points per point (%s of a bar), so it can go past %d bars. A bigger gauge fills just as fast per bar: gauge gained is the damage times the gauge's size over the base size.
-[b]Regeneration[/b]: no stat changes it. Health refills from empty in {health} seconds, for everyone.
+[b]Regeneration[/b]: no stat changes it. Health refills from empty in {health} seconds and Mana in {mana}, for everyone.
 [b]Carry Weight[/b]: +%d carry capacity per point. Capacity is how much weight in armor you can wear (weapons weigh nothing): a piece that would take you over it cannot be put on, and Reset points takes armor off, helm first, until you fit. Heavier armor protects more, and it's your main way to stay alive. You start with %d, plus %d per level.
-[b]Health[/b]: +%d max Health per point. It is flat Health, added to your base Health and your levels; armor that gives Percent Health then multiplies the total.""".replace("{health}", str(r.health_regen_seconds)) % [
+[b]Health[/b]: +%d max Health per point. It is flat Health, added to your base Health and your levels; armor that gives Percent Health then multiplies the total.""".replace("{health}", str(r.health_regen_seconds)).replace("{mana}", str(r.mana_regen_seconds)) % [
 		_num(r.school_damage_tenths_per_point / 10.0, 1),
 		_num(r.hybrid_damage_tenths_per_point / 10.0, 2), r.hybrid_base_percent,
 		r.poise_percent_per_point,
 		_num(r.amplifier_hundredths_per_point / 100.0, 2),
-		_num(r.cooldown_cut_tenths_per_point / 10.0, 1),
+		str(r.mana_per_point),
 		_num(r.school_damage_tenths_per_point / 10.0, 1),
 		_milli(r.super_capacity_milli_per_point), bars_per_point, c.super_bars,
 		r.carry_capacity_per_point, r.base_carry_capacity, r.carry_capacity_per_level, r.health_per_point]
@@ -332,7 +332,7 @@ static func _damage(c: SimConfig, r: StatRules, h: Color) -> String:
 [b]Then defenses[/b]: Armor cuts what's left, then the Barrier soaks it, then Health takes the rest, and Delayed damage put a share of that off as Delayed damage.
 
 [b]Example[/b]: %d Strength counts as %s and gives a %s a Melee bonus of +%s%%. Its medium (%d%% of %d) deals %d × %d%% × %s = %s. Against %d Armor that becomes %s. A %d damage spell with the same points in Intelligence deals %s.
-[b]The Super gauge[/b] is counted on the damage actually dealt.""" % [
+[b]The Super gauge and Mana[/b] are counted on the damage actually dealt.""" % [
 		EXAMPLE_STRENGTH, _milli(r.effective_milli(EXAMPLE_STRENGTH)), WAR_HAMMER.display_name,
 		_num((r.school_permille(s, &"strength") - 1000) / 10.0, 1),
 		medium.damage_percent, WAR_HAMMER.damage, WAR_HAMMER.damage, medium.damage_percent,
@@ -436,7 +436,7 @@ static func _buffs(h: Color) -> String:
 		for v in t.steps(effect):
 			text += "[cell]%s   [/cell]" % (BUFF_FORMATS[effect] % v)
 	text += "[/table]\n\n"
-	text += """[b]Poise[/b] makes your poise bar bigger (a few points per tier) so it takes more hits to make you flinch. [b]Movement speed[/b] makes you walk faster. [b]Attack speed[/b] plays the startup and recovery of your attacks and Specials faster (not Supers or defense). [b]Bonus damage on hit[/b] adds a small lightning strike to every hit of a weapon attack or Special. The [b]dodge refill[/b] gives back part of your dodge charges once, when the buff starts. [b]Faster cooldowns[/b] makes your running Special cooldowns count down faster while the buff lasts."""
+	text += """[b]Poise[/b] makes your poise bar bigger (a few points per tier) so it takes more hits to make you flinch. [b]Movement speed[/b] makes you walk faster. [b]Attack speed[/b] plays the startup and recovery of your attacks and Specials faster (not Supers or defense). [b]Bonus damage on hit[/b] adds a small lightning strike to every hit of a weapon attack or Special. The [b]dodge refill[/b] gives back part of your dodge charges once, when the buff starts. [b]Faster Mana refill[/b] makes your Mana bar (and any running control cooldown) refill faster while the buff lasts."""
 	return text
 
 
@@ -445,7 +445,7 @@ static func _open_world(h: Color) -> String:
 	var region: WorldRegion = WorldRun.REGIONS[0]
 	return _section("The Open World", h, "A walk outside the castle: no timer, no set path, camps of soldiers to find and wake.") + """The south gate of the courtyard leads to the [b]Marches[/b], a region at a time. The first is [b]%s[/b], the goblin lands, for levels %d to %d: one button, [b]Go[/b], and the monsters are as strong as you (kept inside the region's levels). You arrive inside the castle gate at the land's south end; roads run from it through wild country that cannot be crossed, to the clearing of the god's portal and four branches that each end at a field boss. [b]Interact[/b] at the castle gate brings you home. A beaten boss's flame carries the party to its brazier in the clearing, and back.
 Soldiers sleep in [b]camps[/b] and are only there while you are near. Step close (or hit one) and the camp wakes; win, and its [b]chest[/b] is yours: a piece of gear, a jewel (Upgrade and Shuffle are twice as likely as in a dungeon) and some gold. A chest you open is paid into the Armory at once. If you fall, you wake at the outpost: the coins you picked up and the experience stay, but the chests of camps you cleared and did not open are lost. The [b]Beacon Mast[/b] shows every camp on the minimap and the [b]Soak Spring[/b] heals you.
-[b]Patrols[/b] walk a loop between camps and hunt you if they spot you from afar. At the outpost the [b]Quartermaster[/b] refills Health and your Specials for gold, and the [b]bounty board[/b] pays gold and a jewel for jobs. The [b]Crypt's mouth[/b] banks your outing and starts the Crypt. Online, the party at the gate goes out together (up to 4), and a player at the gate can join an outing under way.
+[b]Patrols[/b] walk a loop between camps and hunt you if they spot you from afar. At the outpost the [b]Quartermaster[/b] refills Health and Mana for gold, and the [b]bounty board[/b] pays gold and a jewel for jobs. The [b]Crypt's mouth[/b] banks your outing and starts the Crypt. Online, the party at the gate goes out together (up to 4), and a player at the gate can join an outing under way.
 Four [b]field bosses[/b] hold yards of their own, each with a trick no one else has: [b]Snaggle[/b] burrows and bursts up under whoever stood still longest (keep moving when the bell rings), [b]Old Fenwick[/b] lays trap plates that stay all fight, [b]Gutrot[/b]'s throne charges in a line (step aside toward a post and a wheel breaks) and [b]Mazka[/b] keeps six ritual fires that shield her (three hits put one out). Each boss you beat lights a [b]brazier[/b] at the outpost and its chest holds two pieces of gear and two jewels; beaten, they stay beaten until you rewind them. The [b]Timeline Manager[/b], at his counter west of the Open World gate, rewinds one boss's yard (the boss stands again with a full chest and its brazier goes cold) or a whole region (every boss, and the Hoard Gate shuts again); it is free. Four braziers open the [b]Hoard Gate[/b], and through it lies the [b]Great Midden[/b], the arena of [b]Skrabba, the Hoard Mother[/b], the goblins' god. Her fight has five phases with a rest between them (the whole party is healed): carts to break before she eats them, a pit of slime geysers (stay on the planks) with bomb larvae, six hands to dismantle, a gold-plated phase (break the plate that glints; a coin makes you [b]Shiny[/b]: your hits hurt more, but her slams hunt you) and a last one where the arena shrinks and she can only be hurt while the lullaby plays, inside the ring of light. If the whole party falls, the phase starts again, three times; her chest holds a Rare. %s Settings, Display, [b]Reduced effects[/b] turns down the animals, folk and weather on slow devices.""" % [region.name, region.levels.x, region.levels.y, _lands()]
 
 ## One sentence on every land after the first: where [b]Go[/b] leads at which levels, and its god (from the data).
@@ -464,7 +464,7 @@ static func _lands() -> String:
 static func _attributes(h: Color) -> String:
 	var t: AttributeTable = GearAttributes.TABLE
 	var text := _section("Attributes and upgrade levels", h, "Gear gives its own values (damage, defense, Barrier, Health...), and its attributes and the levels the Celestial Blacksmith adds make it stronger.") + """Armor gives defense, Barrier, Delayed damage or Health by its type, and weapons their damage; [b]attributes[/b] are what makes two pieces of one tier differ. Gear comes in three rarities: [b]Normal[/b] has %d attributes, [b]Uncommon[/b] %d and [b]Rare[/b] %d. A piece rolls its attributes when it drops and keeps them.
-[b]Weapon attributes[/b] Decrease the costs you pay a lot of (a percentage) or change what your hits do, and work on either your attacks (the weapon they are on) or your Skills; they are worth %d%% on a two-handed weapon. [b]Armor attributes[/b] mostly Add something you have little of (Health, Barrier, Thorns, shorter Special cooldowns) and work whichever piece they are on; [b]Bulwark[/b] Increases everything the piece gives (its Armor, Barrier, Delayed damage and Health). [b]Thorns[/b] hurt whoever hits you in melee, and [b]Barbs[/b] make your own hits deal a share of your Thorns. Each comes small, medium or large.
+[b]Weapon attributes[/b] Decrease the costs you pay a lot of (a percentage) or change what your hits do, and work on either your attacks (the weapon they are on) or your Skills; they are worth %d%% on a two-handed weapon. [b]Armor attributes[/b] mostly Add something you have little of (Health, Mana, Barrier, Thorns) and work whichever piece they are on; [b]Bulwark[/b] Increases everything the piece gives (its Armor, Barrier, Delayed damage and Health). [b]Thorns[/b] hurt whoever hits you in melee, and [b]Barbs[/b] make your own hits deal a share of your Thorns. Each comes small, medium or large.
 [table=4][cell][b]Attribute[/b]   [/cell][cell][b]Works on[/b]   [/cell][cell][b]Effect[/b]   [/cell][cell][b]Small, medium, large[/b][/cell]""" % [
 		t.slots(0), t.slots(1), t.slots(2), t.two_handed_percent]
 	for g in t.attributes:
@@ -489,11 +489,11 @@ static func _attributes(h: Color) -> String:
 ## Races, their passives and the soldier unit types, written from
 ## data/races/ and data/units/.
 static func _races(h: Color) -> String:
-	var text := _section("Races and unit types", h, "Monsters are other races with their own bodies and passives, and their rank decides how tough they are.") + "A [b]race[/b] is a body type, written as percents of a human (humans are 100% in everything): Health, Recharge, Dodge, Spirit, Damage, Speed, Size and Carry Weight. Size also scales how far attacks reach. Each race may have one [b]passive[/b]. Fighters you make are human; the monsters of the dungeons are other races.\n"
+	var text := _section("Races and unit types", h, "Monsters are other races with their own bodies and passives, and their rank decides how tough they are.") + "A [b]race[/b] is a body type, written as percents of a human (humans are 100% in everything): Health, Mana, Dodge, Spirit, Damage, Speed, Size and Carry Weight. Size also scales how far attacks reach. Each race may have one [b]passive[/b]. Fighters you make are human; the monsters of the dungeons are other races.\n"
 	for race in _races_in_order():
 		text += "\n[b]%s[/b]: %s" % [race.display_name, race.description]
 		var differs := PackedStringArray()
-		for pair in [["Health", race.health_percent], ["Recharge", race.recharge_percent], ["Dodge", race.dodge_percent],
+		for pair in [["Health", race.health_percent], ["Mana", race.mana_percent], ["Dodge", race.dodge_percent],
 				["Spirit", race.spirit_percent], ["Damage", race.damage_percent], ["Speed", race.speed_percent],
 				["Size", race.size_percent], ["Carry Weight", race.carry_weight_percent]]:
 			if pair[1] != 100:

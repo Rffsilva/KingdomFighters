@@ -21,7 +21,6 @@ import os
 import re
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_cooldowns import cooldown_ticks_for_mana  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -258,7 +257,7 @@ def stage(arche, cat, s, sid, folder, first, looks, motions):
     if "push" in s:
         f += [("push_distance", s["push"][0]), ("push_frames", s["push"][1])]
     if cat == "special" and first:
-        f += [("is_special", "true"), ("cooldown_ticks", cooldown_ticks_for_mana(s.get("mana", 30)))]
+        f += [("is_special", "true"), ("mana_cost", s.get("mana", 30))]
     if gauge:
         if first:
             f.append(("super_cost", 1 if cat == "super" else 2))
@@ -353,7 +352,7 @@ def finish_special_costs(spec, path):
     text = open(os.path.join(ROOT, path[6:])).read()
     if "mana" not in spec:
         mana = min(40, max(20, int(round((10 + 0.75 * budget) / 5.0)) * 5))
-        text = re.sub(r"^cooldown_ticks = \d+$", "cooldown_ticks = %d" % cooldown_ticks_for_mana(mana), text, flags=re.M)
+        text = re.sub(r"^mana_cost = \d+$", "mana_cost = %d" % mana, text, flags=re.M)
     write(path[6:], text)
     skill_chart._cache.clear()
 
@@ -439,7 +438,7 @@ def write_doc():
                     while n.get("next"):
                         n = n["next"]
                         dmg += " + %d" % n.get("dmg", 0) + (" x %d" % (n["f"][1] // n["rehit"]) if n.get("rehit") else "")
-                mana = "%d s | " % (a.get("cooldown_ticks", 0) // 60) if cat == "special" else ""
+                mana = "%d Mana | " % a.get("mana_cost", 0) if cat == "special" else ""
                 out.append("| %s | %s | %s | %d / %d / %d | %s | %s%s | %s | **%d** |" % (
                     s["name"], TYPE_NAMES[s.get("type", "neutral")], req, *s["f"], dmg, mana, s.get("desc", ""),
                     " ".join(str(v) for v in sc.values()), sum(sc.values())))
