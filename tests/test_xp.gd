@@ -15,7 +15,7 @@ func _init() -> void:
 	_test_kill_pool_by_rank()
 	_test_level_difference()
 	_test_pool_is_split_between_the_party()
-	_test_mode_multiplier()
+	_test_xp_percent()
 	_test_chest_is_not_split()
 	_test_curve()
 	_test_add_xp_levels_up_and_caps()
@@ -37,14 +37,13 @@ func _check(ok: bool, what: String) -> void:
 		_failures.append(what)
 
 
-func _kill(rank: StringName, enemy: int, player: int, party := 1, mode := 0, mini := false) -> int:
-	return XpRules.kill_xp(CONFIG, XpRules.kill_pool(CONFIG, rank, enemy, mini), enemy, player, party, mode)
+func _kill(rank: StringName, enemy: int, player: int, party := 1, xp_percent := 100, mini := false) -> int:
+	return XpRules.kill_xp(CONFIG, XpRules.kill_pool(CONFIG, rank, enemy, mini), enemy, player, party, xp_percent)
 
 
 func _test_baseline_numbers() -> void:
 	_check(CONFIG.rank_xp_per_level[&"grunt"] == 5 and CONFIG.rank_xp_per_level[&"boss"] == 250, "rank XP per level")
 	_check(CONFIG.mini_boss_percent == 300, "a mini-boss gives 3 times")
-	_check(Array(CONFIG.mode_percent) == [100, 150, 200], "modes give 100, 150, 200 percent")
 	_check(CONFIG.xp_to_next_per_level == 900, "900 XP per level to the next")
 	_check(Array(CONFIG.early_need_percent) == [50, 75], "the first two levels cost 50 and 75 percent")
 
@@ -82,19 +81,17 @@ func _test_pool_is_split_between_the_party() -> void:
 	_check(XpRules.kill_xp(CONFIG, pool, 10, 10, 0) == 100, "an empty party counts as one")
 
 
-func _test_mode_multiplier() -> void:
-	_check(_kill(&"elite", 10, 10, 1, 0) == 400, "Easy x1")
-	_check(_kill(&"elite", 10, 10, 1, 1) == 600, "Medium x1.5")
-	_check(_kill(&"elite", 10, 10, 1, 2) == 800, "Hardcore x2")
-	_check(_kill(&"elite", 10, 10, 1, 9) == 800, "a mode past the last is the last")
+func _test_xp_percent() -> void:
+	_check(_kill(&"elite", 10, 10, 1) == 400, "no bonus: x1")
+	_check(_kill(&"elite", 10, 10, 1, 150) == 600, "a mode's own 150 percent: x1.5")
 
 
 func _test_chest_is_not_split() -> void:
-	# 125 per monster level and dungeon level: level 10, dungeon 2 = 2500 on Easy.
+	# 125 per monster level and dungeon level: level 10, dungeon 2 = 2500.
 	_check(XpRules.chest_xp(CONFIG, 10, 2, 10) == 2500, "a chest gives 125 x monster level x dungeon level")
 	_check(XpRules.chest_xp(CONFIG, 10, 4, 10) == 2 * XpRules.chest_xp(CONFIG, 10, 2, 10), "a deeper dungeon gives more")
 	_check(XpRules.chest_xp(CONFIG, 10, 2, 15) == 1250, "the chest also uses the player's level difference")
-	_check(XpRules.chest_xp(CONFIG, 10, 2, 10, 2) == 5000, "Hardcore doubles the chest")
+	_check(XpRules.chest_xp(CONFIG, 10, 2, 10, 150) == 3750, "a mode's own 150 percent pays the chest x1.5")
 	_check(XpRules.chest_xp(CONFIG, 10, 1, 10) > 0, "every dungeon level has a chest worth something")
 
 

@@ -276,23 +276,23 @@ func _total(loot: ChestLoot) -> int:
 
 func _test_pay() -> void:
 	var boss := &"dragonkin_wyrm"
-	var base := ChestRoller.roll(CHEST, POOL, 4, 35, 0, &"barbarian", 77, 0, true, null, 0, boss, 0)
-	var plain := ChestRoller.roll(CHEST, POOL, 4, 35, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 0, false)
+	var base := ChestRoller.roll(CHEST, POOL, 4, 35, &"barbarian", 77, 0, true, null, 0, boss, 0)
+	var plain := ChestRoller.roll(CHEST, POOL, 4, 35, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 0, false)
 	_check(_total(base) == _total(plain) and base.gold == plain.gold, "depth 0 rolls as before")
 	_check(base.gold == CHEST.gold_per_level * 35, "a boss floor pays 100 gold x the monsters' level")
-	var d3 := ChestRoller.roll(CHEST, POOL, 4, 33, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 3, false)
-	var d3_base := ChestRoller.roll(CHEST, POOL, 4, 33, 0, &"barbarian", 77, 0, true, null, 0, boss, 0)
+	var d3 := ChestRoller.roll(CHEST, POOL, 4, 33, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 3, false)
+	var d3_base := ChestRoller.roll(CHEST, POOL, 4, 33, &"barbarian", 77, 0, true, null, 0, boss, 0)
 	_check(_total(d3) == _total(d3_base) and d3.gear.size() == d3_base.gear.size(), "Depth 3 rolls no extra jewel and no Fighter's rolls")
 	_check(D.fighters_beaten(5) == 1 and D.fighters_beaten(10) == 1 and D.fighters_beaten(4) == 0, "only the Depths with a Race Fighter count one beaten")
 	for depth: int in D.jewel_roll_depths:
 		var ml := 30 + depth
-		var with := ChestRoller.roll(CHEST, POOL, 4, ml, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, depth, false)
-		var without := ChestRoller.roll(CHEST, POOL, 4, ml, 0, &"barbarian", 77, 0, true, null, 0, boss, 0)
+		var with := ChestRoller.roll(CHEST, POOL, 4, ml, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, depth, false)
+		var without := ChestRoller.roll(CHEST, POOL, 4, ml, &"barbarian", 77, 0, true, null, 0, boss, 0)
 		var fighter_jewels := D.fighter_chest_rolls * CHEST.fighter_jewel_rolls + D.curse_jewel_rolls * D.curse_count(depth)
 		_check(_total(with) == _total(without) + D.extra_jewel_rolls + fighter_jewels, "Depth %d rolls %d extra jewel(s) and the Race Fighter's" % [depth, D.extra_jewel_rolls])
 		_check(with.gear.size() == without.gear.size() + D.fighter_chest_rolls * CHEST.fighter_gear_rolls, "Depth %d adds the Race Fighter's gear roll" % depth)
-	var first := ChestRoller.roll(CHEST, POOL, 4, 31, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 1, true)
-	var again := ChestRoller.roll(CHEST, POOL, 4, 31, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 1, false)
+	var first := ChestRoller.roll(CHEST, POOL, 4, 31, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 1, true)
+	var again := ChestRoller.roll(CHEST, POOL, 4, 31, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 1, false)
 	_check(first.jewels[D.first_clear_jewel] == again.jewels[D.first_clear_jewel] + D.first_clear_jewels and _total(first) == _total(again) + D.first_clear_jewels,
 		"a first clear adds its jewel on top of the rolls")
 	var c := _sheet(30, 3)
@@ -307,9 +307,9 @@ func _test_pay() -> void:
 	var five := 0
 	var four := 0
 	for seed_value in range(1, 121):
-		if ChestRoller.roll(CHEST, POOL, 4, 35, 0, &"barbarian", seed_value, 0, true, null, 0, boss, cap_misses, [], {}, false, 5, false).unique_dropped:
+		if ChestRoller.roll(CHEST, POOL, 4, 35, &"barbarian", seed_value, 0, true, null, 0, boss, cap_misses, [], {}, false, 5, false).unique_dropped:
 			five += 1
-		if ChestRoller.roll(CHEST, POOL, 4, 34, 0, &"barbarian", seed_value, 0, true, null, 0, boss, cap_misses, [], {}, false, 4, false).unique_dropped:
+		if ChestRoller.roll(CHEST, POOL, 4, 34, &"barbarian", seed_value, 0, true, null, 0, boss, cap_misses, [], {}, false, 4, false).unique_dropped:
 			four += 1
 	_check(five == 120, "at the cap the double chance is certain on Depth 5 (%d of 120)" % five)
 	_check(four < 100 and four > 30, "Depth 4 keeps the normal chance (%d of 120)" % four)
@@ -351,7 +351,7 @@ func _test_server_pay() -> void:
 	_check(got.depth == 3 and not got.first and CharacterSheet.from_dict(vault.roster.slots[0]).deep_open == 4, "a repeat is no first clear")
 	got = DungeonRewards.deep_clear(vault, 0, 9, true)
 	_check(got.depth == 0 and not got.first and CharacterSheet.from_dict(vault.roster.slots[0]).deep_open == 4, "a Depth the vault has not opened pays as a plain boss floor")
-	var open := DungeonRewards.chest(vault, 0, 0, 4, 35, 0, 77, true, 0, &"dragonkin_wyrm", [], false, 5, true)
+	var open := DungeonRewards.chest(vault, 0, 0, 4, 35, 77, true, 0, &"dragonkin_wyrm", [], false, 5, true)
 	_check(open.has("loot") and open.loot.jewels[D.first_clear_jewel] >= D.first_clear_jewels, "the server's chest carries the Depth's pay")
 
 
@@ -589,11 +589,11 @@ func _test_curses() -> void:
 	_check(sim.pickups.size() > before, "...and an uncursed one drops them")
 	# The pay.
 	var boss := &"dragonkin_wyrm"
-	var cursed_loot := ChestRoller.roll(CHEST, POOL, 4, 35, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 5, false)
-	var clear := ChestRoller.roll(CHEST, POOL, 4, 33, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 3, false)
+	var cursed_loot := ChestRoller.roll(CHEST, POOL, 4, 35, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 5, false)
+	var clear := ChestRoller.roll(CHEST, POOL, 4, 33, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 3, false)
 	_check(D.gold_percent(5) == 100 + D.curse_gold_percent and D.gold_percent(3) == 100, "a cursed Depth pays its gold knob more")
 	_check(cursed_loot.gold == CHEST.gold_per_level * 35 * D.gold_percent(5) / 100 and clear.gold == CHEST.gold_per_level * 33, "the chest gold follows it")
-	_check(_total(cursed_loot) == _total(ChestRoller.roll(CHEST, POOL, 4, 35, 0, &"barbarian", 77, 0, true, null, 0, boss, 0)) + D.extra_jewel_rolls + D.fighter_chest_rolls * CHEST.fighter_jewel_rolls + D.curse_jewel_rolls,
+	_check(_total(cursed_loot) == _total(ChestRoller.roll(CHEST, POOL, 4, 35, &"barbarian", 77, 0, true, null, 0, boss, 0)) + D.extra_jewel_rolls + D.fighter_chest_rolls * CHEST.fighter_jewel_rolls + D.curse_jewel_rolls,
 		"a curse rolls its extra jewel")
 	_check(DeepRules.curse_lines(5, 1).size() == 1 and DeepRules.curse_lines(3, 1).is_empty(), "the card has a line for each curse")
 
@@ -676,11 +676,11 @@ func _test_past_ten() -> void:
 	got = DeepRules.record(c, 20, true)
 	_check(c.deep_best == 20 and c.deep_open == 20 and DeepRules.open_depth(c) == 20, "the best Depth is kept, and the last Depth opens nothing more")
 	var boss := &"dragonkin_wyrm"
-	var first := ChestRoller.roll(CHEST, POOL, 4, 41, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 11, true)
-	var again := ChestRoller.roll(CHEST, POOL, 4, 41, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 11, false)
+	var first := ChestRoller.roll(CHEST, POOL, 4, 41, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 11, true)
+	var again := ChestRoller.roll(CHEST, POOL, 4, 41, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 11, false)
 	_check(_total(first) == _total(again), "the chest past Depth 10 adds no first-clear jewel")
-	var tenth := ChestRoller.roll(CHEST, POOL, 4, 40, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 10, true)
-	var tenth_again := ChestRoller.roll(CHEST, POOL, 4, 40, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 10, false)
+	var tenth := ChestRoller.roll(CHEST, POOL, 4, 40, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 10, true)
+	var tenth_again := ChestRoller.roll(CHEST, POOL, 4, 40, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 10, false)
 	_check(_total(tenth) == _total(tenth_again) + D.first_clear_jewels, "...but Depth 10's still does")
 	var party := [_sheet(30, 3), _sheet(30, 3)]
 	party[0].deep_open = 15

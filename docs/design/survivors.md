@@ -56,7 +56,7 @@ The dungeons, Versus, Training Room and Tutorial are unchanged.
 
 - **Character XP**: every kill's XP as in the dungeons (rank x level, the level difference adjusted), at 15% because there are so many kills (a level 25 character earned about 4 levels in 5 minutes at 35%); the Trainer spends the levels.
 - **Gold**: Champions drop 1 coin, Elites 3, Race Fighters 5, bosses 12, each worth 2 x their level. Potions drop as everywhere (by the unit type's chance).
-- **The chest**: a run that lasts 5 minutes or more rolls a chest into the Armory when it ends (`ChestRoller`: the tier by the monster level reached, the depth 1 plus each act boss that fell, 4 at most, since 2026-11-11, see [loot-drops.md](loot-drops.md#one-loot-level-2026-11-11); won runs roll it as a cleared dungeon). Falling earlier gives XP and gold only.
+- **The chest**: a run that lasts 5 minutes or more rolls a chest into the Armory when it ends (`ChestRoller`: the tier by the monster level reached, the depth 1 plus each act boss that fell, 4 at most, since 2026-11-11, see [loot-drops.md](loot-drops.md#one-loot-level-2026-11-11); won runs roll it as a cleared dungeon). Falling earlier gives XP and gold only. **Survivor's own bonus** (`SurvivorConfig`, since difficulties were deleted 2026-12-03; the numbers are what its chest always paid): +1 gear roll, +1 jewel roll, gold x1.5 (`chest_extra_gear_rolls`, `chest_extra_jewel_rolls`, `chest_gold_percent`) and its kills' and chest's XP x1.5 (`kill_xp_bonus_percent`), on top of the 15% `xp_percent`.
 - The character keeps a count of runs (`survivors_runs`) and its longest run (`survivors_best_seconds`) in its quest flags, for quests to come.
 
 ## Numbers

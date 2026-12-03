@@ -1,6 +1,6 @@
 # The Deep (step 1 built 2026-11-11, steps 2 and 3 built 2026-11-13, numbers Proposed)
 
-The endgame for a level 30 character. Ricardo approved the spec and chose "Go with your answers" on 2026-11-11: a 12 minute clock, a theme drawn at random, and Medium and Hardcore off the Gatekeeper.
+The endgame for a level 30 character. Ricardo approved the spec and chose "Go with your answers" on 2026-11-11: a 12 minute clock, a theme drawn at random, and one plain pay for every run (no difficulties).
 
 ## What it is
 

@@ -161,6 +161,12 @@ const ORDER_FALL_BACK := 3
 @export var spoils_percent: Array[int] = [8, 12, 16, 20, 25]
 ## Renown for the Kingdom for a win, by threat.
 @export var renown_per_win: Array[int] = [600, 1000, 1500, 2200, 3000]
+## What a win's kills and chest pay on top of a dungeon's: the XP at this percent, one more gear roll and jewel roll,
+## and the gold lump at its own percent (ChestRoller.roll's `bonus`).
+@export var kill_xp_bonus_percent := 150
+@export var chest_extra_gear_rolls := 1
+@export var chest_extra_jewel_rolls := 1
+@export var chest_gold_percent := 150
 ## The chest's depth by threat (a camp is 2, a field boss 3, a god 4; loot-drops.md).
 @export var chest_depth: Array[int] = [2, 2, 3, 3, 4]
 ## A lost siege's repair bill from the treasury (what it holds, at most), by threat.
@@ -295,3 +301,8 @@ func garrison_kinds(count: int) -> Array[StringName]:
 	while out.size() < count:
 		out.append(KINDS[KINDS.size() - 1])
 	return out
+
+
+## The chest's own pay on top (ChestRoller.roll's `bonus`).
+func chest_bonus() -> Dictionary:
+	return {"gear_rolls": chest_extra_gear_rolls, "jewel_rolls": chest_extra_jewel_rolls, "gold_percent": chest_gold_percent}

@@ -16,7 +16,6 @@ race_fighter_percent = 150
 difference_percent_per_level = 10
 difference_min_percent = 25
 difference_max_percent = 150
-mode_percent = Array[int]([100, 150, 200])
 chest_xp_per_level = 125
 xp_to_next_per_level = 900
 early_need_percent = Array[int]([50, 75])

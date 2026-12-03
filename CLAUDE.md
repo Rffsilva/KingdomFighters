@@ -36,7 +36,7 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 
 | File | Covers |
 |---|---|
-| [docs/design/overview.md](docs/design/overview.md) | Concept, pillars, setting, game loop, missions, death and difficulty, multiplayer |
+| [docs/design/overview.md](docs/design/overview.md) | Concept, pillars, setting, game loop, missions, death, multiplayer |
 | [docs/design/combat.md](docs/design/combat.md) | Action model, Block, hitstun, poise, cancels, dodge, resources, damage, scaling (the retired Stamina rule is in the archive) |
 | [docs/design/survivors.md](docs/design/survivors.md) | **Survivor mode** (built 2026-11-01, numbers Proposed): the Survive door's run, auto combat, hordes, soul shards, run-level cards, rewards; the wave Arena retired |
 | [docs/design/archive/](docs/design/archive/README.md) | **Archive**: retired designs kept for history (parry and dual wield, the combat rework, Ultimates, gems and sockets, the wave Arena); never build from them |
@@ -74,7 +74,7 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | [docs/design/dungeons.md](docs/design/dungeons.md) | **Dungeons**: the map generator (seeded, 4 levels per theme, rooms, chests; no doors), data format, previews |
 | [docs/design/experience.md](docs/design/experience.md) | **Experience** (baselines, tweakable): dungeon level vs monster level, XP per kill, the party split, the end chest's XP, the level curve |
 | [docs/design/arena.md](docs/design/arena.md) | **The Duel Pit** (now at the tiltyard); the wave Arena note is in the archive |
-| [docs/design/loot-drops.md](docs/design/loot-drops.md) | **Loot drops** (baselines, tweakable): end chest rolls, tier and rarity odds, gold, potions, difficulty bonuses |
+| [docs/design/loot-drops.md](docs/design/loot-drops.md) | **Loot drops** (baselines, tweakable): end chest rolls, tier and rarity odds, gold, potions, Survivor's and Battles' own bonus |
 | [docs/design/bosses.md](docs/design/bosses.md) | **Bosses**: slow, telegraphed, heavy hitting; the boss kit (phases, summons, Ward, bombs), the Crypt's three goblin bosses |
 | [docs/design/races.md](docs/design/races.md) | **Races and unit types**: the 8-stat race star chart, the flexible budget, passives, Grunts, Champions, Elites, Fighters, Bosses |
 | [docs/design/tutorial.md](docs/design/tutorial.md) | The Tutorial: lessons, goals, Show me demos |

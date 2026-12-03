@@ -114,7 +114,7 @@ func _test_effects() -> void:
 
 
 func _roll(perks: Dictionary, seed_value: int, depth := 3) -> ChestLoot:
-	return ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, depth, 20, 0, &"barbarian", seed_value, 0, true, null, 0, &"", 0, [], {}, false, 0, false, perks)
+	return ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, depth, 20, &"barbarian", seed_value, 0, true, null, 0, &"", 0, [], {}, false, 0, false, perks)
 
 
 func _test_chest_hooks() -> void:

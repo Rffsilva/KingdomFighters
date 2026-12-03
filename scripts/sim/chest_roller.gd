@@ -4,7 +4,7 @@ extends RefCounted
 ## alone, from the dungeon seed and the player's slot, with DungeonRng (integer
 ## math), so every machine agrees and teammates change nothing. The monsters'
 ## level sets the gear's tier and the chest's depth (`level`, 1 to 4) the rarity,
-## the jewels and the gold's share, the same in every mode; never the
+## the jewels and the gold's share, the same in every kind of run; never the
 ## character's level. The piece itself leans
 ## toward what the character can use now or soon (`stats`, like SkillOffers
 ## does for Skills): its tier weight times ChestConfig.usable_percent.
@@ -17,16 +17,17 @@ const CASTLE: CastleConfig = preload("res://data/kingdom/castle_config.tres")
 ## `archetype` is the player's archetype id; `slot` the player's slot (0 to 3). `perks` are the passive tree's pay
 ## (PassiveEffects.dungeon_perks and the like, in percent): "rare" (the Rare weight), "jewel" (a chance of one more
 ## jewel per jewel roll), "gold", "cart" and "unique". They change the odds table or the sums and use their own seeded
-## roll, so every other roll of the chest is the same with or without them.
-static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level: int, difficulty: int, archetype: StringName,
+## roll, so every other roll of the chest is the same with or without them. `bonus` is a mode's own pay on top
+## (SurvivorConfig.chest_bonus, BattleConfig.chest_bonus): "gear_rolls", "jewel_rolls" and "gold_percent" (100 when absent).
+static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level: int, archetype: StringName,
 		dungeon_seed: int, slot: int, boss_room_cleared := false, stats: FighterStats = null,
 		fighters_beaten := 0, boss_id: StringName = &"", unique_misses := 0, boss_kills: Array = [], misses_by: Dictionary = {},
-		survivors_uniques := false, deep_depth := 0, deep_first_clear := false, perks: Dictionary = {}) -> ChestLoot:
+		survivors_uniques := false, deep_depth := 0, deep_first_clear := false, perks: Dictionary = {}, bonus: Dictionary = {}) -> ChestLoot:
 	var rng := DungeonRng.new(dungeon_seed * 31 + slot * 7919 + 101)
 	var loot := ChestLoot.new()
 	var tiers := ChestConfig.as_weights(config.tier_row(monster_level))
-	var rarities := lean_rare(ChestConfig.as_weights(config.rarity_row(level, difficulty)), int(perks.get("rare", 0)))
-	var base_rolls: int = config.gear_rolls + config.extra_gear_rolls[difficulty]
+	var rarities := lean_rare(ChestConfig.as_weights(config.rarity_row(level)), int(perks.get("rare", 0)))
+	var base_rolls: int = config.gear_rolls + int(bonus.get("gear_rolls", 0))
 	var own := 0
 	for i in base_rolls:
 		var force_own := config.guaranteed_own_pieces - own >= base_rolls - i
@@ -45,7 +46,7 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level:
 		var piece := _roll_piece(rng, config, pool, tiers, rarities, archetype, false, stats)
 		if piece:
 			loot.gear.append(piece)
-	var jewel_rolls: int = config.jewel_rolls + config.extra_jewel_rolls[difficulty]
+	var jewel_rolls: int = config.jewel_rolls + int(bonus.get("jewel_rolls", 0))
 	if boss_room_cleared:
 		jewel_rolls += config.boss_jewel_rolls
 	jewel_rolls += config.fighter_jewel_rolls * fighters
@@ -64,7 +65,7 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level:
 	# A character's first clear of a Depth pays its jewel on top (not rolled).
 	if deep_first_clear and DEEP.first_clear_pays(deep_depth):
 		loot.jewels[DEEP.first_clear_jewel] += DEEP.first_clear_jewels
-	loot.gold = config.gold_for(monster_level, level, difficulty)
+	loot.gold = config.gold_for(monster_level, level, int(bonus.get("gold_percent", 100)))
 	if deep_depth > 0:
 		loot.gold = loot.gold * DEEP.gold_percent(deep_depth) / 100
 	loot.gold = loot.gold * (100 + int(perks.get("gold", 0))) / 100
@@ -215,7 +216,7 @@ static func gamble(config: ChestConfig, pool: GearPool, archetype: StringName, s
 		item = list[0]
 	if item == null:
 		return null
-	var rarity: int = rng.pick_weighted(lean_rare(ChestConfig.as_weights(config.rarity_row(config.gamble_depth, 0)), rare_percent))
+	var rarity: int = rng.pick_weighted(lean_rare(ChestConfig.as_weights(config.rarity_row(config.gamble_depth)), rare_percent))
 	var piece := LootItem.new(item, rarity, archetype)
 	piece.attributes = _roll_attributes(rng, config, item, rarity, stats)
 	return piece
