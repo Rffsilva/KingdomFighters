@@ -81,7 +81,6 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 ## direction it faces. Off for moves where the fixed line is the point.
 ## Combo hits, dodges and telegraphed moves never use it.
 @export var aim_assist := true
-@export var dodge_cancel_on_hit := true
 ## During AF, the hitbox can hit the same target again every this many frames
 ## (a barrage). 0 = once per action.
 @export var rehit_interval := 0

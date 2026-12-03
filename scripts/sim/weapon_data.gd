@@ -51,12 +51,12 @@ extends Resource
 ## between two shots, at least (`EnemyAi`), however short the AI profile's own wait is.
 @export var archer := false
 @export var shot_cooldown_ticks := 300
-## Gear instance (decided 2026-10-25, see GearInstance): rarity sets the gem
-## slots (0 Normal, 1 Uncommon, 2 Rare), `gems` holds gem codes (AttributeTable) and
+## Gear instance (decided 2026-10-25, see GearInstance): rarity sets the attribute
+## slots (0 Normal, 1 Uncommon, 2 Rare), `attributes` holds attribute codes (AttributeTable) and
 ## `gear_level` is the +level. A piece with any is its own copy of the shared
 ## data at `source_path`.
 @export var rarity := 0
-@export var gems: Array[int] = []
+@export var attributes: Array[int] = []
 @export var gear_level := 0
 @export var source_path := ""
 ## Boss unique (docs/design/boss-uniques.md): the UniqueData id this piece is, empty for a normal piece.

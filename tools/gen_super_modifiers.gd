@@ -1,5 +1,5 @@
 extends SceneTree
-## Writes data/super_modifiers.json: the 6 modifiers of every Super in the
+## Writes tools/data/super_modifiers.json: the 6 modifiers of every Super in the
 ## Training Room catalog (skill rework 2, step 2b, docs/design/skill-rework.md
 ## section 10; numbers Proposed). Each Super gets the 6 kinds that suit its
 ## shape, picked in a fixed order from a shared list: its class unique first
@@ -9,11 +9,11 @@ extends SceneTree
 ##   godot --headless --path . --script res://tools/gen_super_modifiers.gd
 
 const CATALOG := "res://data/training_catalog.tres"
-const OUT := "res://data/super_modifiers.json"
+const OUT := "res://tools/data/super_modifiers.json"
 ## Hand-written names and sentences (Super file -> modifier id -> {name, text}):
 ## they replace the generator's shared ones. Every Super has its own names; a
 ## name without a "text" keeps the shared sentence (which already names the Super).
-const NAMES := "res://data/super_modifier_names.json"
+const NAMES := "res://tools/data/super_modifier_names.json"
 const COUNT := 6
 ## Supers whose modifiers stay as the file has them: their sources changed after the list was
 ## written (the Skill look pass moved Shadow Dance's and Eye of the Storm's

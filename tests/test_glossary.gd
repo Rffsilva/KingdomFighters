@@ -150,7 +150,7 @@ func _test_picture_view() -> void:
 		if row.has_meta(&"attribute"):
 			shown += 1
 			_check(row.get_meta(&"pic").texture != null, "attribute %s has a picture" % row.get_meta(&"attribute"))
-	var live := GearAttributes.TABLE.gems.filter(func(g): return g.retired_into == &"").size()
+	var live := GearAttributes.TABLE.attributes.filter(func(g): return g.retired_into == &"").size()
 	_check(shown == live, "a row per attribute (%d of %d)" % [shown, live])
 	attrs.free()
 	# Each land's band ends on its god's portrait (to-do sweep, 2026-11-12).

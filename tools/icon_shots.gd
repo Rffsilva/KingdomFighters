@@ -3,7 +3,7 @@ extends SceneTree
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|chest_book|chest_diff|form|sheet|skills|loot|smith_upgrade|kingdom_bank|status|menu|archetype|slots|gate|world_gate|gambler|glossary|dropdown|training|hud|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<upgrade level>, smith_upgrade]
 ## training: the Training Room's menu on the Character tab (tab=Presets for the presets);
 ## chest: the courtyard's gear chest on the Equipment tab with a character
-## that owns a mix of gear (every tier of its archetype, a few with gems);
+## that owns a mix of gear (every tier of its archetype, a few with attributes);
 ## chest_armor: the same on its Chest slot; chest_skills: the Skills tab with
 ## every Skill of the archetype's preset learned; chest_book: the Skill book
 ## tab, every theme halfway to its first Skill (slot=<theme page>); sheet: every weapon and

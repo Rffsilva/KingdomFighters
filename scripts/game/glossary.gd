@@ -469,7 +469,7 @@ static func _attributes(h: Color) -> String:
 [b]Weapon attributes[/b] Decrease the costs you pay a lot of (a percentage) or change what your hits do, and work on either your attacks (the weapon they are on) or your Skills; they are worth %d%% on a two-handed weapon. [b]Armor attributes[/b] mostly Add something you have little of (Health, Barrier, Thorns, shorter Special cooldowns) and work whichever piece they are on; [b]Bulwark[/b] Increases everything the piece gives (its Armor, Barrier, Delayed damage and Health). [b]Thorns[/b] hurt whoever hits you in melee, and [b]Barbs[/b] make your own hits deal a share of your Thorns. Each comes small, medium or large.
 [table=4][cell][b]Attribute[/b]   [/cell][cell][b]Works on[/b]   [/cell][cell][b]Effect[/b]   [/cell][cell][b]Small, medium, large[/b][/cell]""" % [
 		t.slots(0), t.slots(1), t.slots(2), t.two_handed_percent]
-	for g in t.gems:
+	for g in t.attributes:
 		if g.retired_into != &"":
 			continue
 		var scope := "Attacks" if g.scope == AttributeData.Scope.ATTACKS else ("Skills" if g.scope == AttributeData.Scope.SKILLS else "Armor")

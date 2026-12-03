@@ -8,8 +8,8 @@ const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const SIZE := Vector2(78, 78)
 ## The glyph each passive wears.
 const GLYPHS := {
-	"delver_rare": "star", "delver_jewel": "gem", "delver_gold": "coin", "delver_potion": "cart", "delver_sand": "hourglass",
-	"wanderer_camp": "tent", "wanderer_renown": "crown", "wanderer_unique": "sword", "wanderer_cart": "cart", "wanderer_boss_jewel": "gem",
+	"delver_rare": "star", "delver_jewel": "attribute", "delver_gold": "coin", "delver_potion": "cart", "delver_sand": "hourglass",
+	"wanderer_camp": "tent", "wanderer_renown": "crown", "wanderer_unique": "sword", "wanderer_cart": "cart", "wanderer_boss_jewel": "attribute",
 	"survivor_coins": "coin", "survivor_lump": "coin", "survivor_rarity": "star", "survivor_quest": "scroll", "survivor_chest": "clock",
 	"warlord_gold": "sword", "warlord_food": "loaf", "warlord_repair": "wall", "warlord_spoils": "cart", "warlord_fallen": "cross",
 	"artisan_success": "anvil", "artisan_insure": "wall", "artisan_gamble": "dice", "artisan_price": "coin", "artisan_salvage": "anvil",
@@ -74,7 +74,7 @@ static func draw_glyph(ci: CanvasItem, kind: String, c: Vector2, r: float, tint:
 				var a := -PI / 2.0 + k * PI / 5.0
 				pts.append(c + Vector2(cos(a), sin(a)) * (r if k % 2 == 0 else r * 0.45))
 			ci.draw_colored_polygon(pts, tint)
-		"gem":
+		"attribute":
 			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r * 0.8, -r * 0.2), c + Vector2(0, r), c + Vector2(-r * 0.8, -r * 0.2)]), tint)
 			ci.draw_line(c + Vector2(-r * 0.8, -r * 0.2), c + Vector2(r * 0.8, -r * 0.2), tint.darkened(0.4), 1.5)
 		"coin":

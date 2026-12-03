@@ -1,5 +1,5 @@
 extends SceneTree
-## Checks the web export kept the sound bank, the gem table and the tutorial's demos: the export converts the
+## Checks the web export kept the sound bank, the attribute table and the tutorial's demos: the export converts the
 ## lessons to binary, and a conversion that drops a property (a
 ## PackedStringArray did) leaves Show me with nothing to play.
 ## Run after exporting:
@@ -28,18 +28,18 @@ func _initialize() -> void:
 		quit(1)
 		return
 	print("Web export keeps the sound bank (%d sounds)." % bank.names().size())
-	# The gem table: every kind with its three values and its effect.
-	var gems: AttributeTable = ResourceLoader.load("res://data/attributes/attribute_table.tres", "", ResourceLoader.CACHE_MODE_IGNORE_DEEP)
-	var ok: bool = gems != null and gems.gems.size() == 47
+	# The attribute table: every kind with its three values and its effect.
+	var attributes: AttributeTable = ResourceLoader.load("res://data/attributes/attribute_table.tres", "", ResourceLoader.CACHE_MODE_IGNORE_DEEP)
+	var ok: bool = attributes != null and attributes.attributes.size() == 47
 	if ok:
-		for g in gems.gems:
+		for g in attributes.attributes:
 			ok = ok and g.values.size() == 3 and g.values[2] > 0 and g.description != ""
-		ok = ok and gems.slots_by_rarity == [0, 1, 2, 1] and gems.two_handed_percent == 120
+		ok = ok and attributes.slots_by_rarity == [0, 1, 2, 1] and attributes.two_handed_percent == 120
 	if not ok:
-		push_error("The web export lost part of the gem table.")
+		push_error("The web export lost part of the attribute table.")
 		quit(1)
 		return
-	print("Web export keeps the gem table (%d gems)." % gems.gems.size())
+	print("Web export keeps the attribute table (%d attributes)." % attributes.attributes.size())
 	quit(0)
 
 

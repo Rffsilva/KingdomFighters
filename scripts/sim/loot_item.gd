@@ -3,14 +3,14 @@ extends RefCounted
 ## A piece of gear the chest dropped: the item (WeaponData or ArmorData), the
 ## rarity it rolled (0 Normal, 1 Uncommon, 2 Rare: the number of attributes) and
 ## whose archetype's gear it is. Items drop at +0 with the attributes their
-## rarity rolled (`gems`, kept under its old name); the upgrade level comes
+## rarity rolled (`attributes`, kept under its old name); the upgrade level comes
 ## later (the Celestial Blacksmith).
 
 var item: Resource
 var rarity := 0
 var archetype: StringName = &""
 ## The attribute codes (AttributeTable) it rolled, and the upgrade level (+0 to +12).
-var gems: Array[int] = []
+var attributes: Array[int] = []
 var gear_level := 0
 
 
@@ -30,12 +30,12 @@ func display_name() -> String:
 
 ## The piece as a character owns it (see GearInstance).
 func to_instance() -> Resource:
-	return GearInstance.make(GearInstance.base_of(item), rarity, gems, gear_level)
+	return GearInstance.make(GearInstance.base_of(item), rarity, attributes, gear_level)
 
 
 ## A chest piece for `owned`, a character's piece.
 static func from_instance(owned: Resource, archetype_: StringName = &"") -> LootItem:
 	var piece := LootItem.new(GearInstance.base_of(owned), int(owned.rarity), archetype_)
-	piece.gems = owned.gems.duplicate()
+	piece.attributes = owned.attributes.duplicate()
 	piece.gear_level = owned.gear_level
 	return piece

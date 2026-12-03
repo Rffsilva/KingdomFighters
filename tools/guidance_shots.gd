@@ -100,7 +100,7 @@ func _run() -> void:
 			versus.view.banner = "P1 wins  2 - 0"
 			versus._open_menu()
 		"conflicts":
-			var sword := {"path": "res://data/weapons/hammer/war_hammer.tres", "rarity": 0, "archetype": "barbarian", "gems": [], "level": 0}
+			var sword := {"path": "res://data/weapons/hammer/war_hammer.tres", "rarity": 0, "archetype": "barbarian", "attributes": [], "level": 0}
 			var chest_a := AccountChest.new()
 			chest_a.gold = 120
 			var chest_b := AccountChest.new()

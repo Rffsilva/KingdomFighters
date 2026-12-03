@@ -351,7 +351,7 @@ func _cost_row(cost: Dictionary, seconds: int) -> void:
 
 ## The Steward's advice now: the realm map's urgent thing first, then the castle's.
 func _advice() -> Dictionary:
-	return CastleAdvice.best(realm(), CASTLE, KINGDOM, int(clock.call()), RealmDesk.REALM)
+	return RealmAdvice.best_order(realm(), CASTLE, KINGDOM, int(clock.call()), RealmDesk.REALM)
 
 
 func _steward_pressed() -> void:

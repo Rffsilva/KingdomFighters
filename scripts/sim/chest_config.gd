@@ -55,7 +55,7 @@ const JEWELS := 5
 ## Power, Chance, Chaos, Upgrade and Shuffle weights, JEWELS per dungeon level
 ## (Upgrade and Shuffle, 2026-11-05: they work on attributes, not upgrade levels).
 @export var jewel_weights: Array[int] = [75, 25, 0, 0, 0, 75, 25, 0, 2, 4, 65, 25, 10, 4, 6, 55, 25, 20, 6, 8]
-## The attribute kinds a dropped piece rolls from (gems retired 2026-11-05).
+## The attribute kinds a dropped piece rolls from (attributes retired 2026-11-05).
 @export var attribute_table: AttributeTable
 ## Small, medium and large attribute weights.
 @export var attribute_weights: Array[int] = [70, 25, 5]

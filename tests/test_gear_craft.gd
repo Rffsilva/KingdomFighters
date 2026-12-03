@@ -23,18 +23,18 @@ func _init() -> void:
 	_check(craft.can_upgrade(piece) == GearCraft.Result.NO_JEWEL, "no Jewel of Upgrade, no upgrade")
 	chest.jewels[UP] = 3
 	chest.jewels[SHUF] = 2
-	_check(craft.upgrade(piece, 1) == GearCraft.Result.OK and piece.rarity == 1 and piece.gems.size() == 1, "Upgrade: Normal to Uncommon with 1 attribute")
-	_check(TABLE.attribute_of(piece.gems[0]).face == AttributeData.Face.WEAPON, "a weapon rolls a weapon attribute")
-	_check(craft.upgrade(piece, 2) == GearCraft.Result.OK and piece.rarity == 2 and piece.gems.size() == 2, "Upgrade: Uncommon to Rare with 2")
-	_check(TABLE.kind_of(piece.gems[0]) != TABLE.kind_of(piece.gems[1]), "never the same kind twice")
+	_check(craft.upgrade(piece, 1) == GearCraft.Result.OK and piece.rarity == 1 and piece.attributes.size() == 1, "Upgrade: Normal to Uncommon with 1 attribute")
+	_check(TABLE.attribute_of(piece.attributes[0]).face == AttributeData.Face.WEAPON, "a weapon rolls a weapon attribute")
+	_check(craft.upgrade(piece, 2) == GearCraft.Result.OK and piece.rarity == 2 and piece.attributes.size() == 2, "Upgrade: Uncommon to Rare with 2")
+	_check(TABLE.kind_of(piece.attributes[0]) != TABLE.kind_of(piece.attributes[1]), "never the same kind twice")
 	_check(craft.can_upgrade(piece) == GearCraft.Result.MAXED and craft.upgrade(piece, 3) == GearCraft.Result.MAXED, "a Rare piece can't take it")
 	_check(chest.jewels[UP] == 1, "a jewel is spent only when it works")
 	# Shuffle.
-	var before: Array[int] = piece.gems.duplicate()
+	var before: Array[int] = piece.attributes.duplicate()
 	_check(craft.can_shuffle(piece, 5) == GearCraft.Result.BAD_INDEX, "no such attribute")
 	_check(craft.shuffle(piece, 1, 7) == GearCraft.Result.OK, "Shuffle works")
-	_check(piece.gems[0] == before[0] and TABLE.kind_of(piece.gems[1]) != TABLE.kind_of(before[1]), "only the chosen attribute changes, into a new kind")
-	_check(TABLE.kind_of(piece.gems[1]) != TABLE.kind_of(piece.gems[0]), "and not into one the piece has")
+	_check(piece.attributes[0] == before[0] and TABLE.kind_of(piece.attributes[1]) != TABLE.kind_of(before[1]), "only the chosen attribute changes, into a new kind")
+	_check(TABLE.kind_of(piece.attributes[1]) != TABLE.kind_of(piece.attributes[0]), "and not into one the piece has")
 	_check(chest.jewels[SHUF] == 1, "Shuffle spends a jewel")
 	chest.jewels[SHUF] = 0
 	_check(craft.shuffle(piece, 0, 1) == GearCraft.Result.NO_JEWEL, "no Jewel of Shuffle, no shuffle")
@@ -45,11 +45,11 @@ func _init() -> void:
 	chest.jewels[UP] = 2
 	craft.upgrade(a, 99)
 	craft.upgrade(b, 99)
-	_check(a.gems == b.gems and TABLE.attribute_of(a.gems[0]).face == AttributeData.Face.ARMOR, "armor rolls armor attributes, the seed decides")
+	_check(a.attributes == b.attributes and TABLE.attribute_of(a.attributes[0]).face == AttributeData.Face.ARMOR, "armor rolls armor attributes, the seed decides")
 	# An owned copy works the same.
 	var mine: WeaponData = GearInstance.own(HAMMER)
 	chest.jewels[UP] = 1
-	_check(craft.upgrade(mine, 5) == GearCraft.Result.OK and mine.rarity == 1 and HAMMER.rarity == 0 and HAMMER.gems.is_empty(),
+	_check(craft.upgrade(mine, 5) == GearCraft.Result.OK and mine.rarity == 1 and HAMMER.rarity == 0 and HAMMER.attributes.is_empty(),
 		"an owned copy changes, the shared data does not")
 	# A boss unique: Shuffle rerolls its attribute, Upgrade never raises it.
 	var uniques: UniqueTable = Uniques.TABLE
@@ -57,7 +57,7 @@ func _init() -> void:
 	for u in uniques.uniques:
 		var unique_piece := LootItem.new(u.piece, 3, u.archetype)
 		var rolled: Array[int] = ChestRoller._roll_attributes(DungeonRng.new(11), preload("res://data/loot/chest_config.tres"), u.piece, 3, null)
-		unique_piece.gems = rolled.duplicate()
+		unique_piece.attributes = rolled.duplicate()
 		chest.jewels[UP] = 1
 		chest.jewels[SHUF] = 1
 		_check(craft.can_upgrade(unique_piece) == GearCraft.Result.MAXED, "%s: a unique can't be raised by the Jewel of Upgrade" % u.id)
@@ -65,7 +65,7 @@ func _init() -> void:
 			_failures.append("%s rolls no attribute to shuffle" % u.id)
 			continue
 		_check(craft.shuffle(unique_piece, 0, 3) == GearCraft.Result.OK, "%s: Shuffle rerolls a unique's attribute" % u.id)
-		_check(TABLE.kind_of(unique_piece.gems[0]) != TABLE.kind_of(rolled[0]) and unique_piece.gems.size() == rolled.size(),
+		_check(TABLE.kind_of(unique_piece.attributes[0]) != TABLE.kind_of(rolled[0]) and unique_piece.attributes.size() == rolled.size(),
 			"%s: into another kind, the count unchanged" % u.id)
 		_check(unique_piece.rarity == 3 and unique_piece.item == u.piece, "%s: it stays the unique it was" % u.id)
 	# The jewels drop and save.

@@ -4,7 +4,7 @@ extends RefCounted
 ## (JewelTable; docs/design/equipment-and-loot.md, Gear tiers, rarity and
 ## upgrade level). A piece is a LootItem (in the account chest) or an owned
 ## WeaponData / ArmorData copy (GearInstance): both carry `gear_level` and
-## `gems`. Every try takes its jewel and any extras, whatever comes of it.
+## `attributes`. Every try takes its jewel and any extras, whatever comes of it.
 ## Nothing here removes a destroyed piece from where it is kept: the result
 ## says it must go.
 
@@ -77,7 +77,7 @@ func can_upgrade(piece, extras: Array[int] = [], insured := false) -> Result:
 
 ## Tries the next level of `piece`: `roll` (0 to 99) under the chance
 ## succeeds. UPGRADED, FAILED (the piece is back to its failed level) or
-## DESTROYED (its gems are lost; the caller removes it); or why not. `insured`
+## DESTROYED (its attributes are lost; the caller removes it); or why not. `insured`
 ## pays the insurance with the jewels, and a failure that would destroy the
 ## piece is SAVED: it stays as it was.
 func upgrade(piece, extras: Array[int], roll: int, insured := false) -> Result:
@@ -99,7 +99,7 @@ func upgrade(piece, extras: Array[int], roll: int, insured := false) -> Result:
 	if to < 0 and premium > 0:
 		return Result.SAVED
 	if to < 0:
-		piece.gems.clear()
+		piece.attributes.clear()
 		return Result.DESTROYED
 	piece.gear_level = to
 	return Result.FAILED

@@ -602,7 +602,7 @@ func _best_row() -> void:
 	var best := _button(row, "Equip best", func():
 		var n := equip_best()
 		_say("Nothing better to wear." if n == 0 else "Equipped the best piece in %d slot%s." % [n, "" if n == 1 else "s"]))
-	best.tooltip_text = "Wears the best piece you can use in every slot: higher tier first, then upgrade level, then gems. A green arrow marks a piece better than the one worn."
+	best.tooltip_text = "Wears the best piece you can use in every slot: higher tier first, then upgrade level, then attributes. A green arrow marks a piece better than the one worn."
 	var only := CheckButton.new()
 	only.text = "Wearable only"
 	only.button_pressed = wearable_only
@@ -795,7 +795,7 @@ func equip(k: int, item) -> bool:
 	if k >= HANDS and not fits(item, k - HANDS):
 		return false
 	# The copy the tile was built with: asking again would make fresh copies of
-	# pieces with gems or a level, none of them the one picked, and the piece
+	# pieces with attributes or a level, none of them the one picked, and the piece
 	# would be worn while its Armory original stayed behind.
 	if item != null and not _armory_items.has(item):
 		_armory_copies()

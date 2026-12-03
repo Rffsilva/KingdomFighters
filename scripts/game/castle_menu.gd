@@ -180,7 +180,7 @@ func steward(done := Callable()) -> void:
 
 
 func _steward_step(placed: int, done: Callable) -> void:
-	var best := CastleAdvice.best(realm(), CASTLE, KINGDOM)
+	var best := RealmAdvice.best_order(realm(), CASTLE, KINGDOM)
 	if placed >= 12 or best.kind not in ["castle", "estate", "yard"]:
 		if done.is_valid():
 			done.call(placed)

@@ -1369,7 +1369,7 @@ func _draw_blacksmith_counter(canvas: CanvasItem) -> void:
 
 ## The Timeline Manager (2026-11-07, after the old Gemsmith): a hooded keeper
 ## in a violet robe with an orbit-ringed hood and an astrolabe staff, behind
-## his counter. Where the Gemsmith held up a gem, he holds up an hourglass:
+## his counter. Where the Gemsmith held up a attribute, he holds up an hourglass:
 ## it floats by his hand, its sand running down, and in his act he turns it
 ## over (the sand runs back) with a glint.
 func _draw_timeline(canvas: CanvasItem) -> void:

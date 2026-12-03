@@ -95,7 +95,7 @@ static func fill(box: Container, codes: Array, font_size := 16, piece = null) ->
 ## Puts the chips of a piece (a WeaponData, ArmorData or LootItem) in `box`.
 static func fill_piece(box: Container, piece, font_size := 16) -> void:
 	var item = piece.item if piece is LootItem else piece
-	fill(box, piece.gems if piece != null and "gems" in piece else [], font_size, item)
+	fill(box, piece.attributes if piece != null and "attributes" in piece else [], font_size, item)
 
 
 ## Puts the totals of several pieces (what a fighter wears) in `box`: one chip per effect.
@@ -104,10 +104,10 @@ static func fill_totals(box: Container, items: Array, font_size := 16) -> void:
 	var totals := {}
 	var kinds := {}
 	for item in items:
-		if item == null or item.gems.is_empty():
+		if item == null or item.attributes.is_empty():
 			continue
 		var seen := {}
-		for code in item.gems:
+		for code in item.attributes:
 			var effect := GearAttributes.TABLE.effect_of(code)
 			if not seen.has(effect):
 				seen[effect] = true

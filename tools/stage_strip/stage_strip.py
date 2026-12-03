@@ -14,7 +14,7 @@ usage:
   --off        add a row with SkillStaging.off (the generic look before any staging)
   --reduced    shoot with Settings > Display > Reduced effects on
   --preset     a preset in data/presets/ (default: the Skill's archetype's, from
-               data/skill_stages_inventory.json, else the wizard's staff; one holding the weapon type the Skill
+               tools/data/skill_stages_inventory.json, else the wizard's staff; one holding the weapon type the Skill
                needs, ActionData.required_class, when the archetype's does not)
   --walk       ticks the player walks right toward the dummy first (default: 12 for a Super, 20 a Special)
   --shots      ticks after the key the 8 shots are taken (default by kind)
@@ -78,7 +78,7 @@ def find_skill(skill):
 
 
 def archetype_of(skill):
-    path = os.path.join(ROOT, "data", "skill_stages_inventory.json")
+    path = os.path.join(ROOT, "tools", "data", "skill_stages_inventory.json")
     try:
         for row in json.load(open(path))["skills"]:
             if row["id"] == skill:

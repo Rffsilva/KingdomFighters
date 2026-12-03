@@ -145,7 +145,7 @@ func _test_the_roll_drops_the_piece_with_one_attribute() -> void:
 			dropped += 1
 			var piece: LootItem = loot.gear.back()
 			_check(piece.item == _piece(&"crown_of_nails") and piece.rarity == 3, "the dropped piece is the Crown, a Unique")
-			_check(piece.gems.size() == 1, "it rolled one attribute")
+			_check(piece.attributes.size() == 1, "it rolled one attribute")
 			var copy: Resource = piece.to_instance()
 			_check(copy.unique_id == &"crown_of_nails" and copy.rarity == 3, "as an owned copy it keeps its id and rarity")
 		if _roll(s, &"goblin_warlord", 20).unique_dropped:
@@ -162,7 +162,7 @@ func _test_the_rest_of_the_chest_is_unchanged() -> void:
 		var n := a.gear.size()
 		_check(b.gear.size() in [n, n + 1], "the unique only adds a piece")
 		for k in n:
-			_check(a.gear[k].item == b.gear[k].item and a.gear[k].gems == b.gear[k].gems, "the other pieces are the same")
+			_check(a.gear[k].item == b.gear[k].item and a.gear[k].attributes == b.gear[k].attributes, "the other pieces are the same")
 		_check(a.gold == b.gold and a.jewels == b.jewels, "gold and jewels are the same")
 
 

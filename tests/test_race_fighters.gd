@@ -90,18 +90,18 @@ func _test_gear_ladder() -> void:
 	var low := _build(f, 1)
 	var mid := _build(f, 12)
 	var top := _build(f, 30)
-	_check(low.weapon.rarity == 0 and low.weapon.gems.size() == 0, "level 1: a Normal weapon with no attributes")
-	_check(mid.weapon.rarity == 1 and mid.weapon.gems.size() == 1, "level 12: an Uncommon weapon with 1 attribute")
-	_check(top.weapon.rarity == 2 and top.weapon.gems.size() == 2, "level 30: a Rare weapon with 2 attributes")
+	_check(low.weapon.rarity == 0 and low.weapon.attributes.size() == 0, "level 1: a Normal weapon with no attributes")
+	_check(mid.weapon.rarity == 1 and mid.weapon.attributes.size() == 1, "level 12: an Uncommon weapon with 1 attribute")
+	_check(top.weapon.rarity == 2 and top.weapon.attributes.size() == 2, "level 30: a Rare weapon with 2 attributes")
 	_check(low.weapon.gear_level == 0 and mid.weapon.gear_level > 0 and top.weapon.gear_level == RaceFighters.RULES.gear_level_max,
 		"the upgrade level climbs from +0 to +%d" % RaceFighters.RULES.gear_level_max)
-	_check(AttributeTable.SIZES == 3 and mid.weapon.gems[0] % 3 == 1 and top.weapon.gems[0] % 3 == 2, "attributes grow to medium, then large")
+	_check(AttributeTable.SIZES == 3 and mid.weapon.attributes[0] % 3 == 1 and top.weapon.attributes[0] % 3 == 2, "attributes grow to medium, then large")
 	_check(top.chest != null and top.chest.tier == 4 and top.chest.rarity == 2 and top.chest.gear_level == top.weapon.gear_level,
 		"the armor is worn at the same tier, rarity and +level")
-	# Gems only in a slot of their own face.
+	# Attributes only in a slot of their own face.
 	for piece in [top.weapon, top.chest]:
-		for code in piece.gems:
-			_check(GearAttributes.TABLE.attribute_of(code).face == GearAttributes.face_of(piece), "gems fit their piece")
+		for code in piece.attributes:
+			_check(GearAttributes.TABLE.attribute_of(code).face == GearAttributes.face_of(piece), "attributes fit their piece")
 	# Stat points are a player's: 6 a level, split by the weights.
 	var total := 0
 	for key in RaceFighters.STAT_KEYS:

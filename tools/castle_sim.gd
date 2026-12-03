@@ -5,7 +5,7 @@ extends SceneTree
 ## the crew's queue (build time, one crew and a second at Keep 8, the Workshop, the estate). Gold and the Kingdom's level are
 ## taken as never short (the gold spent so far is printed).
 ##   mode=all      raises every castle building to the Keep's level before the next Keep level (the whole castle);
-##   mode=steward  follows the Steward's advice (CastleAdvice: the Keep first, the default estate, then the rest).
+##   mode=steward  follows the Steward's advice (RealmAdvice: the Keep first, the default estate, then the rest).
 ##   godot --headless --path . --script res://tools/castle_sim.gd -- hours=1 members=1 chests=4 ml=15 depth=2 days=400 mode=all
 ## Target (Proposed): solo at 1 hour a day reaches Keep 5 in about two weeks and Keep 10 in about three months (if Keep 10
 ## takes over about 150 days, every build time is shortened by the same share: TIME_SCALE in tools/gen_castle_config.py).
@@ -50,7 +50,7 @@ func _init() -> void:
 		var keep := k.building_level(CastleConfig.KEEP)
 		if not reached.has(keep):
 			reached[keep] = [day, gold0 - k.treasury]
-		for id in CastleAdvice.DEFAULT_ESTATE:
+		for id in RealmAdvice.DEFAULT_ESTATE:
 			if k.estate_level(id) >= 3 and not estate_day.has(str(id)):
 				estate_day[str(id)] = day
 	print("mode=%s hours=%d members=%d chests/h=%d ml=%d depth=%d (timber carted %d)" % [_mode, o.hours, o.members, o.chests, o.ml, o.depth, carted])
@@ -86,7 +86,7 @@ func _order_all(k: KingdomState, at: int) -> void:
 		var guard := 0
 		while guard < 30:
 			guard += 1
-			var best := CastleAdvice.best(k, CASTLE, KINGDOM)
+			var best := RealmAdvice.best_order(k, CASTLE, KINGDOM)
 			if best.kind not in ["castle", "estate", "yard"]:
 				return
 			var id := StringName(str(best.id))
