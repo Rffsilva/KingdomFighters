@@ -18,6 +18,8 @@ func _init() -> void:
 		test_a_floor_on_the_bad_link_ends_the_same_everywhere,
 		test_a_hit_on_a_dead_monster_is_dropped,
 		test_announce_ahead_puts_a_painted_hit_on_the_same_tick,
+		test_a_boss_floor_on_the_bad_link,
+		test_a_boss_hazard_hurts_only_on_the_victims_machine,
 	]
 	var only := OS.get_environment("ONLY")
 	for t in tests:
@@ -170,3 +172,69 @@ func test_announce_ahead_puts_a_painted_hit_on_the_same_tick() -> void:
 	var after := _painted_hit_lateness(OwnerSession.DEFAULT_LEAD)
 	_check(before >= 9, "without announcing the hit begins at least a one-way trip late (%d)" % before)
 	_check(absi(after) <= 3, "with announcing it begins within 3 ticks of the host's (%d)" % after)
+
+
+func test_a_boss_floor_on_the_bad_link() -> void:
+	# The Crypt's boss floor: the hexmaster wakes when the room is entered, calls acolytes and keeps a ward; four
+	# machines on the bad link end with the boss and its soldiers down everywhere.
+	var p := OwnerFloor.party(4, 4, 12, 9, 2, 10, OwnerSession.DEFAULT_LEAD)
+	_finish(p, 14000, 300)
+	var host := p.sessions[0].game
+	_check(host.runner.finished, "the host should have cleared the boss floor (failed %s)" % host.runner.failed)
+	_check(host.runner.boss_room_cleared(), "the boss room is cleared")
+	var boss := -1
+	for i in range(4, host.sim.fighters.size()):
+		if BossRules.is_boss(host.sim.fighters[i]):
+			boss = i
+	_check(boss >= 0, "there is a boss")
+	_check(host.runner._reinforcements.size() > 0, "the boss called soldiers")
+	_agree(p, [1, 2, 3])
+	for s in range(1, 4):
+		var g := p.sessions[s].game
+		_check(boss >= 0 and g.sim.fighters[boss].status == FighterState.Status.KO, "the boss is down on machine %d" % s)
+		_check(g.runner._reinforcements.size() == host.runner._reinforcements.size(), "machine %d knows the soldiers the boss called" % s)
+		_check(g.runner.boss_room_cleared(), "machine %d shows the boss room cleared" % s)
+		_check(g.runner.finished, "machine %d shows the floor cleared" % s)
+
+
+func test_a_boss_hazard_hurts_only_on_the_victims_machine() -> void:
+	# The Dragons Roost's boss lights the floor in its last phase: whoever stands off the islands burns every second.
+	# Each machine decides for its own fighter only; the others' are replicas there.
+	var p := OwnerFloor.party(3, 4, 12, 4, 0, 0, OwnerSession.DEFAULT_LEAD, -1, OwnerFloor.SEED, 1, ROOST)
+	var seen := _watch(p)
+	var host := p.sessions[0].game
+	var room: int = host.map.boss_room
+	var at := host.map.tile_to_px(host.map.rooms[room].rect.get_center())
+	for s in 3:
+		var g := p.sessions[s].game
+		for k in 3:
+			g.sim.fighters[k].pos = (at + Vector2i(k * 60 - 60, 120)) * CombatSim.UNITS_PER_PX
+	OwnerFloor.play(p, 200)
+	var boss := -1
+	for i in range(3, host.sim.fighters.size()):
+		if BossRules.is_boss(host.sim.fighters[i]):
+			boss = i
+	_check(boss >= 0 and not host.sim.fighters[boss].dormant, "the boss woke when the party came in")
+	if boss < 0:
+		return
+	# The floor's own boss has no burning floor: every machine's boss gets the Ember drake's unit (the same data
+	# everywhere) so the last phase lights one.
+	var ember: UnitData = load("res://data/units/dragonkin_ember.tres")
+	for s in 3:
+		p.sessions[s].game.sim.fighters[boss].stats.unit = ember
+	var f := host.sim.fighters[boss]
+	# The host's boss reaches its last phase; the guests hear of it in the boss's snapshot.
+	f.boss_phase = 3
+	for s in 3:
+		for k in 3:
+			p.sessions[s].game.sim.fighters[k].health_milli = 50000000
+	OwnerFloor.play(p, 900)
+	_check(f.floor_on, "the host's boss lit the floor (phase %d)" % f.boss_phase)
+	var own_total := 0
+	for s in 3:
+		var gf := p.sessions[s].game.sim.fighters[boss]
+		if s > 0:
+			_check(gf.floor_on, "the floor is lit on guest %d too" % s)
+		_check(seen.hazard_other[s] == 0, "machine %d hurt someone else's fighter with a hazard" % s)
+		own_total += seen.hazard_own[s]
+	_check(own_total > 0, "the burning floor hurt somebody on their own machine")
