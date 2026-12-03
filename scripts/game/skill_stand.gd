@@ -454,7 +454,8 @@ func _number_row(label: String, value: float, worn, lower_better: bool, fmt: Str
 	else:
 		var before: String = (fmt % float(worn)) if float(worn) > 0.0 else "-"
 		number.text = "%s > %s" % [before, shown]
-		var diff := value - float(worn)
+		# Compared as shown: 12 and 13 ticks are both 0.2 s, so no delta.
+		var diff := float(fmt % value) - float(fmt % float(worn))
 		var delta := Label.new()
 		delta.add_theme_font_size_override("font_size", 14)
 		var good := diff < 0.0 if lower_better else diff > 0.0

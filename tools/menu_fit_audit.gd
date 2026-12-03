@@ -277,6 +277,18 @@ func _case(which: String) -> void:
 			await _check("courtyard_info", m)
 			paused = false
 			m.queue_free()
+		"skill_book", "skill_book_quests":
+			# The Skill book stand: Equipped (a Special equipped, a locked one in the list) and Quests.
+			var roster := CharacterRoster.new("user://audit_roster.json")
+			var hero := _sheet()
+			roster.slots[0] = hero
+			var m: Node = load("res://scripts/game/skill_stand.gd").new()
+			m.set("account_path", "user://audit_account.json")
+			_add(m)
+			m.next_tab = 1 if which == "skill_book_quests" else 0
+			m.open(roster, 0)
+			await _check(which, m)
+			m.queue_free()
 		"armory_super":
 			# The Armory's Skills tab on the Super slot: the modifiers page.
 			var roster := CharacterRoster.new("user://audit_roster.json")
@@ -554,7 +566,7 @@ func run() -> void:
 			names.append(a)
 	if names.is_empty():
 		names = ["herald", "herald_online", "warden", "weapon_master", "marshal", "helper", "gate", "courtyard_menu", "courtyard_pen",
-			"settings", "help", "text_prompt", "color_prompt", "combat_ask", "tour_card", "tutorial_menu", "sound_test", "quest_log", "main", "characters", "online", "timeline", "world_gate", "gambler", "blacksmith", "bank", "armory", "kingdoms", "weapon_master_2", "help_all", "glossary_all", "courtyard_pages", "armory_super",
+			"settings", "help", "text_prompt", "color_prompt", "combat_ask", "tour_card", "tutorial_menu", "sound_test", "quest_log", "main", "characters", "online", "timeline", "world_gate", "gambler", "blacksmith", "bank", "armory", "skill_book", "skill_book_quests", "kingdoms", "weapon_master_2", "help_all", "glossary_all", "courtyard_pages", "armory_super",
 			"castle", "throne", "castle_table", "realm", "loot", "world_desk", "duel_card"]
 	for n in names:
 		await _case(n)
