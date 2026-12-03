@@ -21,6 +21,7 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const MAIN_MENU := "res://scenes/main_menu.tscn"
+const Tutorial := preload("res://scripts/game/tutorial.gd")
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
 const FighterLoadout := preload("res://scripts/game/fighter_loadout.gd")
 const StarChart := preload("res://scripts/game/star_chart.gd")
@@ -47,6 +48,9 @@ const COURTYARD := "res://scenes/courtyard.tscn"
 
 ## The courtyard's character (a slot).
 static var courtyard_slot := -1
+## The first character this roster ever held was just made: the next walk into the courtyard plays the
+## First fight, once per device (Tutorial.first_fight_due).
+static var first_character_made := false
 ## The slot whose Trainer page the screen opens on, set by the courtyard's
 ## Trainer (-1: the Kingdom's slots as usual). Leaving goes back to the courtyard.
 static var trainer_slot := -1
@@ -358,6 +362,13 @@ func _enter_courtyard(slot: int) -> void:
 			open_scene.call(room)
 			return
 		load("res://scripts/game/courtyard.gd").arrive_at = &"wardrobe"
+	elif first_character_made:
+		first_character_made = false
+		if Tutorial.first_fight_due(true):
+			Tutorial.first_fight = true
+			Tutorial.only_level = 0
+			open_scene.call("res://scenes/tutorial.tscn")
+			return
 	open_scene.call(COURTYARD)
 
 
@@ -459,6 +470,7 @@ func _create(a: ArchetypeData, look: Appearance, given: String) -> void:
 	c.appearance = look
 	# A new account's first character gives the family a default color (stable for the name).
 	var first_of_family := roster.slots.count(null) == CharacterRoster.SLOTS
+	first_character_made = first_of_family
 	roster.slots[_slot] = c
 	if first_of_family:
 		var chest := AccountStore.load_saved()

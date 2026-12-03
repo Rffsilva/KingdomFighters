@@ -38,6 +38,9 @@ func _run() -> void:
 		test_one_level_alone,
 		test_feedback_note,
 		test_cards_name_real_buttons,
+		test_first_fight_course,
+		test_first_fight_comes_once,
+		test_first_fight_skip,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -122,11 +125,11 @@ func test_light_attacks_dont_count_for_a_heavy_goal() -> void:
 ## The Combat options step is played with the game firing the Combo, and every
 ## other step by hand even when the input asks for automation.
 func test_the_combat_options_step_fires_by_itself() -> void:
-	var l := _lesson("02_attacks.tres")
+	var l := _lesson("03_combo_chain.tres")
 	if l == null:
 		return
 	var last := l.steps.size() - 1
-	_check(l.steps[last].auto_flags == AutoFlags.COMBO, "the last Basics step teaches the Combo option")
+	_check(l.steps[last].auto_flags == AutoFlags.COMBO, "the last combo chain step teaches the Combo option")
 	var by_hand := TutorialRunner.new(l, last - 1)
 	var input := SimInput.new()
 	input.auto_flags = AutoFlags.ALL
@@ -195,7 +198,7 @@ func test_progress_is_saved_by_lesson_name() -> void:
 	_check(keys.size() == COURSE.lessons.size(), "every lesson has its own key")
 
 
-## The course is Beginner, then Intermediate, then Advanced: the levels
+## The course is the First fight, then More moves, then Advanced: the levels
 ## don't interleave, each has lessons, and the final test closes the last.
 func test_levels_split_the_course() -> void:
 	var seen := 0
@@ -243,7 +246,7 @@ func test_feedback_note() -> void:
 	_check(t.first_unfinished() >= 0, "the whole course finds its first unfinished lesson")
 	t.menu._on_feedback("the dodge is too fast")
 	var text := FileAccess.get_file_as_string(FEEDBACK)
-	_check(text.contains("the dodge is too fast") and text.contains("Beginner, lesson 1"), "note kept with its lesson")
+	_check(text.contains("the dodge is too fast") and text.contains("First fight, lesson 1"), "note kept with its lesson")
 	t.menu._on_feedback("   ")
 	_check(FileAccess.get_file_as_string(FEEDBACK).count("\n") == 1, "empty notes are dropped")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(FEEDBACK))
@@ -261,7 +264,7 @@ func test_one_level_alone() -> void:
 	root.add_child(t)
 	_check(Tutorial.only_level == -1, "only_level is used once")
 	_check(t.level_only == 1, "the level is kept")
-	_check(t.lesson().level == 1, "starts inside Intermediate")
+	_check(t.lesson().level == 1, "starts inside More moves")
 	t.start_lesson(0)
 	_check(t.lesson().level == 1, "can't go before the level")
 	t.start_lesson(COURSE.lessons.size() - 1)
@@ -270,6 +273,93 @@ func test_one_level_alone() -> void:
 	t.free()
 	var p: Vector2i = Tutorial.saved_level_progress(0)
 	_check(p.y == COURSE.indices_of(0).size() and p.x <= p.y, "saved progress per level")
+
+
+## Level 0 is the First fight: about 6 short lessons (the last is the roles card), each card at most two sentences,
+## the long ones in level 1.
+func test_first_fight_course() -> void:
+	var first := COURSE.indices_of(0)
+	_check(TutorialCourse.LEVEL_NAMES[0] == "First fight" and TutorialCourse.LEVEL_NAMES[1] == "More moves", "level names")
+	_check(first.size() == 5, "five played lessons then the roles card: %d" % first.size())
+	var steps := 0
+	for k in first:
+		var l := COURSE.lessons[k]
+		for s in l.steps:
+			steps += 1
+			var sentences := 0
+			for text in [s.intro, s.instruction]:
+				sentences += text.count(". ") + (1 if text != "" else 0)
+			_check(sentences <= 2, "%s: a card of more than two sentences" % _name(l))
+			_check(not (s.intro + s.instruction).to_lower().contains("perfect"), "%s names a Perfect Block" % _name(l))
+	_check(steps == 6, "six steps in all: %d" % steps)
+	_check(_lesson("10_dodge.tres").opponent.telegraphs(), "the dodge lesson's opponent paints its attack")
+	_check(_lesson("15_shield.tres").player.has_shield(), "the Block lesson is played with a shield")
+	_check(_lesson("04_dodge_charges.tres").level == 1 and _lesson("03_combo_chain.tres").level == 1, "the long lessons are level 1")
+	_check(TutorialCourse.ROLE_LINES.size() == 3, "a line per role")
+
+
+## The First fight plays after the first character, once per device, and never for a finished level.
+func test_first_fight_comes_once() -> void:
+	var Tutorial := load("res://scripts/game/tutorial.gd")
+	var Screen := load("res://scripts/game/characters_screen.gd")
+	Tutorial.save_path = "user://test_tutorial.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Tutorial.save_path))
+	_check(not Tutorial.first_fight_due(false), "an older character never gets it")
+	_check(Tutorial.first_fight_due(true), "the first character gets it")
+	var opened: Array[String] = []
+	var screen = Screen.new()
+	screen.open_scene = func(path: String): opened.append(path)
+	Screen.first_character_made = true
+	screen._enter_courtyard(0)
+	_check(opened == ["res://scenes/tutorial.tscn"], "the first character goes to the First fight: %s" % [opened])
+	_check(Tutorial.first_fight and Tutorial.only_level == 0, "level 0 alone, as the first fight")
+	Tutorial.first_fight = false
+	Tutorial.only_level = -1
+	Tutorial.first_fight = false
+	Tutorial.only_level = -1
+	Tutorial.mark_first_fight_offered()
+	_check(not Tutorial.first_fight_due(true), "offered once per device")
+	opened.clear()
+	Screen.first_character_made = true
+	screen._enter_courtyard(0)
+	_check(opened == ["res://scenes/courtyard.tscn"], "the second time goes to the courtyard: %s" % [opened])
+	Screen.first_character_made = false
+	screen.free()
+	# A finished level 0 is never offered.
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Tutorial.save_path))
+	var cfg := ConfigFile.new()
+	var keys := []
+	for k in COURSE.indices_of(0):
+		keys.append(Tutorial._lesson_key(COURSE.lessons[k]))
+	cfg.set_value("tutorial", "completed", keys)
+	cfg.save(Tutorial.save_path)
+	_check(not Tutorial.first_fight_due(true), "a player who finished level 0 never gets it")
+	_check(Tutorial.saved_level_progress(0) == Vector2i(5, 5), "quests count level 0's lessons")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Tutorial.save_path))
+	Tutorial.save_path = Tutorial.SAVE_PATH
+
+
+## Skip on a first fight card leaves for the courtyard, not the Helper's spot.
+func test_first_fight_skip() -> void:
+	await process_frame
+	var Tutorial := load("res://scripts/game/tutorial.gd")
+	Tutorial.save_path = "user://test_tutorial.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Tutorial.save_path))
+	Tutorial.first_fight = true
+	Tutorial.only_level = 0
+	var t = load("res://scenes/tutorial.tscn").instantiate()
+	root.add_child(t)
+	_check(t._is_first_fight and t.level_only == 0, "the first fight is on")
+	_check(t._card_skip.visible, "Skip is visible on the first card")
+	var yard := load("res://scripts/game/courtyard.gd")
+	yard.arrive_at = &""
+	t.skip_first_fight()
+	_check(yard.arrive_at != &"helper", "skipping does not send the player to the Helper")
+	_check(not Tutorial.first_fight_due(true), "the offer is spent")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Tutorial.save_path))
+	Tutorial.save_path = Tutorial.SAVE_PATH
+	await process_frame
+	await process_frame
 
 
 ## Prints the fighters every tick while step `index` of the lesson in `file`

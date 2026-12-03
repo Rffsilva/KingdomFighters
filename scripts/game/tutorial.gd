@@ -22,12 +22,41 @@ const MAIN_MENU := "res://scenes/main_menu.tscn"
 const CARD_ICON := 56
 const CARD_ICON_GAP := 10
 const SAVE_PATH := "user://tutorial.cfg"
+## Where progress is kept (tests point it elsewhere).
+static var save_path := SAVE_PATH
 const COURTYARD := "res://scenes/courtyard.tscn"
 
 ## The one level to play (a LessonData.Level), or -1 for all three in order.
 ## The courtyard's Helper sets it to teach one level on its own; it is used
 ## once, when the scene opens. A single level ends back in the courtyard.
 static var only_level := -1
+
+## The First fight that plays by itself after a device's first character (see `first_fight_due`): set by the
+## Kingdom screen with `only_level` 0, used once. The cards show Skip, and leaving goes to the courtyard the
+## player was heading to, not to the Helper.
+static var first_fight := false
+## The key in SAVE_PATH that says the First fight was offered on this device.
+const OFFERED_KEY := "first_fight_offered"
+
+
+## Whether the First fight should play now: the first character a roster ever held was just made
+## (`just_made_first`), it was not offered on this device before, and level 0 is not finished.
+static func first_fight_due(just_made_first: bool) -> bool:
+	if not just_made_first:
+		return false
+	var cfg := ConfigFile.new()
+	if cfg.load(save_path) == OK and cfg.get_value("tutorial", OFFERED_KEY, false):
+		return false
+	var p := saved_level_progress(0)
+	return p.x < p.y
+
+
+## Notes that the First fight was offered, so it never comes twice on this device.
+static func mark_first_fight_offered() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(save_path)
+	cfg.set_value("tutorial", OFFERED_KEY, true)
+	cfg.save(save_path)
 
 ## Ticks on a step before its demo plays by itself (once per step).
 const AUTO_DEMO_TICKS := 1200
@@ -93,7 +122,10 @@ var _card_title: Label
 var _card_icons: HBoxContainer
 var _card_text: RichTextLabel
 var _card_start: Button
+## Playing the First fight that came by itself (Skip shows, leaving goes to the courtyard).
+var _is_first_fight := false
 var _card_show_me: Button
+var _card_skip: Button
 
 
 func _ready() -> void:
@@ -124,6 +156,10 @@ func _ready() -> void:
 	add_child(menu)
 	level_only = only_level
 	only_level = -1
+	_is_first_fight = first_fight and level_only == 0
+	first_fight = false
+	if _is_first_fight:
+		mark_first_fight_offered()
 	_load_progress()
 	start_lesson(first_unfinished())
 
@@ -293,11 +329,17 @@ func _after_cheer() -> void:
 ## taught by the Helper, else the main menu.
 func leave() -> void:
 	get_tree().paused = false
-	if level_only >= 0:
+	if level_only >= 0 and not _is_first_fight:
 		load("res://scripts/game/courtyard.gd").arrive_at = &"helper"
 	# A lesson taught from a server's room goes back into it.
 	var room := OnlineMode.visit_return() if level_only >= 0 else ""
 	get_tree().change_scene_to_file(room if room != "" else COURTYARD if level_only >= 0 else MAIN_MENU)
+
+
+## Skip on the First fight's cards: straight to the courtyard.
+func skip_first_fight() -> void:
+	if _is_first_fight and (phase == Phase.CARD or phase == Phase.LEVEL_END):
+		leave()
 
 
 ## Leaves the level's closing card: the next level's first lesson, or the
@@ -330,7 +372,8 @@ func _light_up(input: SimInput) -> void:
 
 func _input(event: InputEvent) -> void:
 	if (phase == Phase.CARD or phase == Phase.LEVEL_END) and _is_confirm(event) \
-			and not (_card_show_me.has_focus() and _card_show_me.visible):
+			and not (_card_show_me.has_focus() and _card_show_me.visible) \
+			and not (_card_skip.has_focus() and _card_skip.visible):
 		_confirm = true
 	var before := device
 	if event is InputEventKey and event.pressed:
@@ -525,6 +568,9 @@ func _build_card(root: Control, panel_style: StyleBoxFlat) -> void:
 	_card_start = _card_button(buttons, func():
 		if phase == Phase.CARD or phase == Phase.LEVEL_END:
 			_confirm = true)
+	_card_skip = _card_button(buttons, skip_first_fight)
+	_card_skip.text = "Skip"
+	_card_skip.custom_minimum_size = Vector2(120, 54)
 
 
 func _card_button(parent: Container, on_press: Callable) -> Button:
@@ -565,6 +611,7 @@ func _refresh_texts() -> void:
 	_card_show_me.visible = has_demo()
 	_card_show_me.text = "Show me  (%s)" % button_text("reset") if device != Device.TOUCH else "Show me"
 	_card_start.text = "Start  (%s)" % confirm_text() if device != Device.TOUCH else "Start"
+	_card_skip.visible = _is_first_fight and phase == Phase.CARD
 	if phase == Phase.LEVEL_END:
 		_fill_level_end(l)
 	var on_card := phase == Phase.CARD or phase == Phase.LEVEL_END
@@ -588,6 +635,8 @@ func _fill_level_end(l: LessonData) -> void:
 	_card_icons.visible = false
 	_card_text.text = "%s\n[color=#%s]%s[/color]" % [TutorialCourse.LEVEL_BLURBS[l.level],
 			STYLE.grace_pale.to_html(false), TutorialCourse.LEVEL_NEXT[l.level]]
+	if l.level == 0:
+		_fill_role_card()
 	var coach_line := view.coach.lesson() if ViewSettings.hints_enabled() else ""
 	if coach_line != "" and l.steps.back().goal == LessonStep.Goal.KO:
 		_card_text.text += "\n\nLesson: " + coach_line
@@ -597,16 +646,31 @@ func _fill_level_end(l: LessonData) -> void:
 	_card_start.text = "%s  (%s)" % [go, confirm_text()] if device != Device.TOUCH else go
 
 
+## The First fight's closing card: the three roles, an icon and one line each (no play goal).
+func _fill_role_card() -> void:
+	for child in _card_icons.get_children():
+		_card_icons.remove_child(child)
+		child.queue_free()
+	var lines := ""
+	for role in [PartyRole.Role.DAMAGE, PartyRole.Role.TANK, PartyRole.Role.HEALER]:
+		_add_card_icon().set_texture(PartyRole.icon(role))
+		lines += "\n" + TutorialCourse.ROLE_LINES[role]
+	_card_icons.visible = true
+	_card_text.text = "%s%s\n\n[color=#%s]%s[/color]" % [TutorialCourse.LEVEL_BLURBS[0], lines,
+			STYLE.grace_pale.to_html(false), TutorialCourse.LEVEL_NEXT[0]]
+
+
 ## On a card the Start button has the focus, so the D-pad and the stick walk
 ## between it and Show me (MenuNavigation) and A presses the focused one.
 func _focus_card(on_card: bool) -> void:
-	for b in [_card_show_me, _card_start]:
+	for b in [_card_show_me, _card_start, _card_skip]:
 		b.focus_mode = Control.FOCUS_ALL if on_card else Control.FOCUS_NONE
 	if on_card and not _card_start.has_focus() and not _card_show_me.has_focus():
 		_card_start.grab_focus()
 	elif not on_card:
 		_card_start.release_focus()
 		_card_show_me.release_focus()
+		_card_skip.release_focus()
 
 
 ## The icons of what the step is about, in a row under the title: the
@@ -744,7 +808,7 @@ func _load_progress() -> void:
 static func read_completed() -> Dictionary:
 	var out := {}
 	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) != OK:
+	if cfg.load(save_path) != OK:
 		return out
 	for key in cfg.get_value("tutorial", "completed", []):
 		out[_strip_number(key)] = true
@@ -764,6 +828,6 @@ static func saved_level_progress(level: int) -> Vector2i:
 
 func _save_progress() -> void:
 	var cfg := ConfigFile.new()
-	cfg.load(SAVE_PATH)  # the Kingdom tour keeps its progress in the same file
+	cfg.load(save_path)  # the Kingdom tour keeps its progress in the same file
 	cfg.set_value("tutorial", "completed", completed.keys())
-	cfg.save(SAVE_PATH)
+	cfg.save(save_path)

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FighterStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/greatmaul/greatmaul.tres" id="2_weapon"]
+[ext_resource type="Resource" path="res://data/units/tutorial_painter.tres" id="3_unit"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Greatmaul Dummy"
+max_health = 200
+move_speed = 0
+body_radius = 26
+weapon = ExtResource("2_weapon")
+unit = ExtResource("3_unit")
+refill_on_ko = true

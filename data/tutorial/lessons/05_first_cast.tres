@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/student_occult.tres" id="3"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/dummy_caster.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="5"]
+[ext_resource type="Resource" path="res://data/specials/fireball.tres" id="6"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2")
+intro = "Strong Skills take time to cast: a bar fills while you walk at half speed."
+instruction = "Press {special_1} to cast Fireball, keep walking, and hit the dummy with it."
+goal = 1
+roles = Array[StringName]([&"special_1"])
+demo = Array[String](["10 sp1", "20-60 E"])
+
+[resource]
+script = ExtResource("1")
+title = "Cast a Skill"
+chapter = "Cast"
+level = 0
+player = ExtResource("3")
+specials = Array[ExtResource("5")]([ExtResource("6")])
+player_pos = Vector2i(-150, 0)
+infinite_specials = true
+opponent = ExtResource("4")
+opponent_pos = Vector2i(0, 0)
+steps = Array[ExtResource("2")]([SubResource("step_1")])

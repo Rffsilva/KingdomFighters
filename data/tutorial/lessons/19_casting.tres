@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LessonData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="LessonData" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
@@ -7,14 +7,6 @@
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="5"]
 [ext_resource type="Resource" path="res://data/specials/fireball.tres" id="6"]
 [ext_resource type="Resource" path="res://data/specials/sand_kick.tres" id="7"]
-
-[sub_resource type="Resource" id="step_1"]
-script = ExtResource("2")
-intro = "Strong spells take time to cast. A bar fills over your head while you cast, and you walk at half speed meanwhile. Being hit does not stop a cast, so a cast is a risk you choose."
-instruction = "Press {special_1} to cast Fireball, and keep walking while the bar fills."
-goal = 5
-roles = Array[StringName]([&"special_1"])
-demo = Array[String](["10 sp1"])
 
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2")
@@ -46,4 +38,4 @@ opponent_pos = Vector2i(0, 0)
 opponent_action = &"special_1"
 opponent_interval = 200
 opponent_first = 60
-steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3")])
+steps = Array[ExtResource("2")]([SubResource("step_2"), SubResource("step_3")])
