@@ -13,7 +13,7 @@ extends Resource
 
 
 ## The largest weight, in hundredths of a percent: the tier's strength of an
-## off hand's effect (docs/design/combat-rework.md).
+## off hand's effect (docs/design/archive/combat-rework.md).
 func top_weight() -> int:
 	return maxi(maxi(strength, intelligence), maxi(dexterity, spirit))
 

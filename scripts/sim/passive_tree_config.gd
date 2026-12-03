@@ -1,6 +1,6 @@
 class_name PassiveTreeConfig
 extends Resource
-## The castle's passive tree (docs/design/castle-management.md, section 5; numbers Proposed): five branches of five
+## The castle's passive tree (docs/design/castle-management.md, section 5; numbers Proposed): five branches of five or six
 ## passives of five ranks, one point a rank. Written by tools/gen_passive_tree.py into data/kingdom/passive_tree.tres.
 ## A passive never adds combat power: it only makes play pay better or cost less. Integer math only.
 
@@ -15,7 +15,7 @@ const MAX_RANK := 5
 @export var gate_ranks := 3
 ## The branches in display order: {id, name, color (an ArtStyle property), mode}.
 @export var branches: Array = []
-## The passives in branch order, top to bottom: {id, branch, name, per_rank, unit ("percent" or "seconds"), text}.
+## The passives in branch order, top to bottom: {id, branch, name, per_rank, unit ("percent", "seconds" or "slots"), text}.
 @export var passives: Array = []
 
 

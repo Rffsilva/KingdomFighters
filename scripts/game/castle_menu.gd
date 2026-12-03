@@ -17,10 +17,6 @@ func uses_bank() -> bool:
 	return false
 
 
-func _yard_building() -> StringName:
-	return &""
-
-
 func _take_realm(a: Dictionary) -> void:
 	super(a)
 	shared_admin = bool(a.get("admin", false))
@@ -56,12 +52,12 @@ func _save_and_show(text: String, focus := false) -> void:
 		_refresh(focus)
 
 
-## Runs one castle op for an admin. On the device `local` (a Callable taking the KingdomState, returning "" or the problem)
+## Runs one castle op for a member (`admin_only` ones, clearing a plot and calling off an order, for an admin). On the device `local` (a Callable taking the KingdomState, returning "" or the problem)
 ## changes the account's Kingdom and it is saved; Online the same Callable first checks a copy and then the server is
 ## asked `op`. `said` takes the new state and gives the line to show. False when it was refused before it was asked.
-func _castle_op(op: Dictionary, local: Callable, sound: StringName, said: Callable) -> bool:
-	if not is_admin():
-		return _refused("Only the Kingdom's admins build.")
+func _castle_op(op: Dictionary, local: Callable, sound: StringName, said: Callable, admin_only := false) -> bool:
+	if admin_only and not is_admin():
+		return _refused("Only the Kingdom's admins do that.")
 	var state := realm()
 	if remote_kingdom == "":
 		state.settle(int(clock.call()), CASTLE)
@@ -82,7 +78,7 @@ func _castle_op(op: Dictionary, local: Callable, sound: StringName, said: Callab
 	_ask(op, func(a: Dictionary):
 		_busy = false
 		if not a.get("ok", false):
-			_refused("Only the Kingdom's admins build." if a.get("error", "") == "not_admin" else "That can't be done now.")
+			_refused("Only the Kingdom's admins do that." if a.get("error", "") == "not_admin" else "That can't be done now.")
 			return
 		_take_realm(a)
 		SoundPlayer.sfx(sound)
@@ -125,23 +121,12 @@ func estate_build(plot: int, id: StringName) -> bool:
 			return "%s is ordered." % CASTLE.out_name(id))
 
 
-## Orders the next level of courtyard building `id` (a stop of the courtyard grown into a building).
-func yard_build(id: StringName) -> bool:
-	return _castle_op({"op": "realm_yard_build", "building": str(id)},
-		func(st: KingdomState) -> String: return st.yard_build(sheet.name if sheet != null else member(), id, int(clock.call()), KINGDOM, CASTLE),
-		&"castle_build_stone",
-		func(st: KingdomState) -> String:
-			if st.queued_levels("yard", id, -1) == 0:
-				return "%s is now level %d." % [CASTLE.yard_name(id), st.yard_level(id)]
-			return "%s is ordered." % CASTLE.yard_name(id))
-
-
 ## Clears estate plot `plot` (half its timber and stone come back).
 func estate_clear(plot: int) -> bool:
 	return _castle_op({"op": "realm_estate_clear", "plot": plot},
 		func(st: KingdomState) -> String: return st.estate_clear(plot, int(clock.call()), CASTLE),
 		&"castle_goods",
-		func(_st: KingdomState) -> String: return "The plot is clear.")
+		func(_st: KingdomState) -> String: return "The plot is clear.", true)
 
 
 ## Calls off order `index` of the queue.
@@ -149,7 +134,7 @@ func cancel_order(index: int) -> bool:
 	return _castle_op({"op": "realm_order_cancel", "index": index},
 		func(st: KingdomState) -> String: return st.order_cancel(index, int(clock.call()), CASTLE),
 		&"castle_goods",
-		func(_st: KingdomState) -> String: return "The order is called off.")
+		func(_st: KingdomState) -> String: return "The order is called off.", true)
 
 
 ## The Market swaps one batch of `from` for `to`.
@@ -180,13 +165,13 @@ func steward(done := Callable()) -> void:
 
 
 func _steward_step(placed: int, done: Callable) -> void:
-	var best := CastleAdvice.best(realm(), CASTLE, KINGDOM)
-	if placed >= 12 or best.kind not in ["castle", "estate", "yard"]:
+	var best := RealmAdvice.best_order(realm(), CASTLE, KINGDOM)
+	if placed >= 12 or best.kind not in ["castle", "estate"]:
 		if done.is_valid():
 			done.call(placed)
 		return
 	var id := StringName(str(best.id))
-	var ok := build(id) if best.kind == "castle" else (yard_build(id) if best.kind == "yard" else estate_build(int(best.plot), id))
+	var ok := build(id) if best.kind == "castle" else estate_build(int(best.plot), id)
 	if not ok:
 		if done.is_valid():
 			done.call(placed)

@@ -119,7 +119,7 @@ func _test_chaos_steps() -> void:
 	_check(forge.chance(piece, [5, 1, 0]) == 65, "5 Power and 1 Chance raise 50% to 65%")
 	_check(forge.upgrade(piece, [5, 1, 0], 64) == R.UPGRADED and piece.gear_level == 10, "+10")
 	_check(chest.jewels == [5, 2, 2, 0, 0], "the jewels are spent")
-	_check(forge.upgrade(piece, [], 50) == R.DESTROYED and piece.gems.is_empty(), "a failed Chaos destroys it")
+	_check(forge.upgrade(piece, [], 50) == R.DESTROYED and piece.attributes.is_empty(), "a failed Chaos destroys it")
 	var top: WeaponData = _leveled(HAMMER, 12)
 	_check(forge.can_upgrade(top) == R.MAXED, "+12 is the top")
 	# Insurance (2026-11-11): gold keeps the piece when a Chaos try fails.
@@ -132,7 +132,7 @@ func _test_chaos_steps() -> void:
 	_check(safe.insurance_cost(kept) == 1250 * tier, "the piece's tier sets the price")
 	_check(safe.can_upgrade(kept, [], true) == R.NO_GOLD and safe.can_upgrade(kept) == R.OK, "no gold, no insurance; the bare try is still open")
 	rich.gold = 1250 * tier * 2 + 7
-	_check(safe.upgrade(kept, [], 99, true) == R.SAVED and kept.gear_level == 9 and kept.gems == [1, 2], "an insured failure keeps the piece, its level and its attributes")
+	_check(safe.upgrade(kept, [], 99, true) == R.SAVED and kept.gear_level == 9 and kept.attributes == [1, 2], "an insured failure keeps the piece, its level and its attributes")
 	_check(rich.gold == 1250 * tier + 7 and rich.jewels[2] == 2, "the gold and the jewel are spent")
 	_check(safe.upgrade(kept, [], 0, true) == R.UPGRADED and kept.gear_level == 10 and rich.gold == 7, "an insured success still pays the insurance")
 	# Extras before +10 are ignored, not spent.
@@ -199,7 +199,7 @@ func _test_saving() -> void:
 	var back := CharacterSheet.from_dict(JSON.parse_string(JSON.stringify(sheet.to_dict())))
 	_check(back.weapons[0] != null and back.weapons[0].gear_level == 7 and back.weapons[0] in back.owned,
 		"a worn +7 Normal piece is saved with its level")
-	var entry := {"path": HAMMER.resource_path, "rarity": 0, "gems": [], "level": 40}
+	var entry := {"path": HAMMER.resource_path, "rarity": 0, "attributes": [], "level": 40}
 	var loaded: WeaponData = GearInstance.from_entry(entry, func(p): return load(p))
 	_check(loaded.gear_level == JEWELS.max_level, "a saved level is clamped to the top")
 

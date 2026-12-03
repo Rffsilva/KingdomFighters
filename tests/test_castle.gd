@@ -292,7 +292,7 @@ func _test_server() -> void:
 	_ask({"op": "join", "token": bob.token, "invite": _ask({"op": "make_invite", "token": ann.token, "kingdom": code}).token})
 	var first := KingdomState.from_dict(_ask({"op": "realm_get", "token": ann.token, "kingdom": code}).realm)
 	_check(first.goods_of(&"food") == int(C.starting_goods["food"]) and first.produced_at == 100000, "realm_get settles the starting goods")
-	_check(_ask({"op": "realm_build", "token": bob.token, "kingdom": code, "building": "keep"}).get("error") == "not_admin", "a member may not build")
+	_check(_ask({"op": "realm_build", "token": bob.token, "kingdom": code, "building": "keep"}).get("error") != "not_admin", "a member may order a building (only the treasury stops it)")
 	_check(_ask({"op": "realm_build", "token": ann.token, "kingdom": code, "building": "keep"}).get("error") == "cannot_build", "the Keep needs gold the treasury lacks")
 	var held := _ask({"op": "vault_get", "token": ann.token})
 	var chest: Dictionary = held.chest

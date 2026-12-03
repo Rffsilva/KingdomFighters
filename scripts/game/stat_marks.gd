@@ -3,7 +3,7 @@ extends RefCounted
 ## The one look of the four combat stats in every menu (2026-11-02):
 ## an icon and a color each (Strength orange, Intelligence blue, Dexterity green,
 ## Spirit violet), and the requirement chips a Skill card, a gear
-## tile or a gem shows. A requirement the character meets reads in the normal
+## tile or a attribute shows. A requirement the character meets reads in the normal
 ## text color; one it misses is red, with what the character has ("Str 7/12").
 ## View only: no menu may print "Str 12" on its own any more, it calls `row`.
 

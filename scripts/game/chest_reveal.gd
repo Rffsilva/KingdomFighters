@@ -2,7 +2,7 @@ extends Control
 ## The loot summary: shown in the courtyard when a run is left (the dungeon's gate,
 ## Survivor mode, the Arena). First the warning at the gate when the Armory
 ## is nearly full (`ask`), then what the run brought (`show_loot`): gear,
-## jewels and gems as tiles with the name of the focused one, the gold, the
+## jewels and attributes as tiles with the name of the focused one, the gold, the
 ## pieces that were sold because the Armory was full, and the XP the
 ## run gave. Shown over the courtyard, which waits behind it.
 ## Opens with Continue focused (A / Enter / E leaves); the tiles are above it.

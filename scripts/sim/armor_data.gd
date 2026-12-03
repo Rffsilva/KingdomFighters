@@ -48,9 +48,9 @@ const STAT_ABBREVIATIONS := {&"strength": "Str", &"intelligence": "Int", &"dexte
 ## The unit type (Grunt, Champion, Elite) of a race's own soldier armor, see RaceData.soldier_armor; empty for the
 ## shared pieces.
 @export var soldier_unit: StringName = &""
-## Gear instance (see GearInstance and WeaponData): the gem codes in its
+## Gear instance (see GearInstance and WeaponData): the attribute codes in its
 ## slots (`rarity` sets how many), the +level and the data file it is a copy of.
-@export var gems: Array[int] = []
+@export var attributes: Array[int] = []
 @export var gear_level := 0
 @export var source_path := ""
 ## Boss unique (docs/design/boss-uniques.md): the UniqueData id this piece is, empty for a normal piece.
@@ -89,7 +89,7 @@ func scaled(value: int, s: FighterStats, rules: StatRules = null) -> int:
 
 
 ## `scaled`, in hundredths: the totals add pieces up in hundredths before
-## rounding to the nearest, so an Increase defenses gem isn't lost to rounding on the
+## rounding to the nearest, so an Increase defenses attribute isn't lost to rounding on the
 ## small values (Delayed damage is a few percent a piece).
 func scaled_hundredths(value: int, s: FighterStats, rules: StatRules = null) -> int:
 	var growth := 10000
@@ -102,14 +102,14 @@ func scaled_hundredths(value: int, s: FighterStats, rules: StatRules = null) -> 
 		milli /= stats.size()
 		growth += milli * scaling / 1000
 	var level := GearLevels.percent(self)
-	# Increase defenses gems (Bulwark): a multiplier on top of every value the
+	# Increase defenses attributes (Bulwark): a multiplier on top of every value the
 	# piece gives, scaling included; then the upgrade level, on top of everything.
-	# Without a gem the value is cut to whole numbers at each step as it always
+	# Without a attribute the value is cut to whole numbers at each step as it always
 	# was; with one it keeps its fractions.
-	var gem := GearAttributes.sum(self, AttributeData.Effect.INCREASE_DEFENSES)
-	if gem == 0:
+	var attribute := GearAttributes.sum(self, AttributeData.Effect.INCREASE_DEFENSES)
+	if attribute == 0:
 		return value * growth / 10000 * level / 100 * 100
-	return value * growth * (100 + gem) * level / 1000000
+	return value * growth * (100 + attribute) * level / 1000000
 
 
 ## The stats the armor type requires (none for untyped pieces).

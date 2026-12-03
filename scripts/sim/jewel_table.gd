@@ -16,7 +16,7 @@ extends Resource
 ## The chance of success (percent) of each step.
 @export var success_percent: Array[int] = [100, 100, 100, 100, 100, 75, 75, 75, 75, 50, 50, 50]
 ## Where a failed step leaves the piece: this level (never above where it
-## was), or -1: the piece is destroyed, its gems with it.
+## was), or -1: the piece is destroyed, its attributes with it.
 @export var fail_to: Array[int] = [0, 0, 0, 0, 0, 6, 6, 6, 6, -1, -1, -1]
 @export_group("Extra jewels")
 ## From this level reached, more jewels of any kind can be added to a step,

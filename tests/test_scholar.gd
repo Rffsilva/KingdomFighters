@@ -174,7 +174,7 @@ func test_scholar_preset() -> void:
 	_check(CATALOG.presets.has(p), "the Scholar is in the Presets tab")
 	_check(p.display_name == "Scholar Codex" and p.level == 30, "a level 30 Scholar")
 	_check(p.stat_points_spent() == 180, "180 stat points (got %d)" % p.stat_points_spent())
-	_check(p.intelligence >= 60 and p.spirit >= 60 and p.strength == 0, "Int and Spirit, no Strength (Stamina comes from gems)")
+	_check(p.intelligence >= 60 and p.spirit >= 60 and p.strength == 0, "Int and Spirit, no Strength (Stamina comes from attributes)")
 	_check(p.weapon.family_id() == CODEX.id and p.weapon.two_handed, "set 1: the two-handed Codex of Ages family")
 	var sim := _sim(null, null, Vector2i(400, 0))
 	var f := sim.fighters[0]

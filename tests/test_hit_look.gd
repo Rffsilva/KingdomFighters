@@ -17,7 +17,7 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const AUDIT := "res://data/hit_look_audit.json"
-const INVENTORY := "res://data/skill_stages_inventory.json"
+const INVENTORY := "res://tools/data/skill_stages_inventory.json"
 
 ## Skills the audit still flags (id -> why it is left). THIS LIST MUST ONLY SHRINK: fix the stage, run the audit
 ## for the id, delete it here. A flagged Skill not in the list is a regression.

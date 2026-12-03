@@ -41,7 +41,7 @@ func free_slots(config: ChestConfig) -> int:
 	return maxi(config.armory_capacity - pieces.size(), 0)
 
 
-## `extra` is the Vault's added slots (CastleEffects.vault_slots).
+## `extra` is the Vault's added slots (PassiveEffects.bank_slots).
 func kingdom_free_slots(config: ChestConfig, extra := 0) -> int:
 	return maxi(config.kingdom_capacity + extra - kingdom.size(), 0)
 

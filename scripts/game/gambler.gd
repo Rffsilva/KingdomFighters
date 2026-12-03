@@ -72,8 +72,7 @@ func close() -> void:
 
 
 func price() -> int:
-	return CastleEffects.less_total(CHEST_CONFIG.gamble_price(sheet.level), KingdomDues.perk(KingdomDues.my_yard(account), &"dice_table") / 10,
-		PassiveEffects.percent(KingdomDues.my_ranks(account), &"artisan_price"), KingdomDues.CASTLE)
+	return PassiveEffects.less(KingdomDues.my_ranks(account), &"artisan_price", CHEST_CONFIG.gamble_price(sheet.level))
 
 
 ## Pays for a piece in `slot` (a ChestRoller.Gamble) and puts it in the Armory. False when the gold is short or
@@ -194,7 +193,6 @@ func _fill(focus_slot: int) -> void:
 		child.queue_free()
 	_tiles.clear()
 	_header.show_character(sheet, account.gold)
-	_header.show_yard(&"dice_table", KingdomDues.my_yard(account))
 	var cost := price()
 	var short := account.gold < cost
 	_line("The dice pick a piece of your kind and level.")
@@ -253,7 +251,7 @@ func _won_row() -> void:
 	text.add_child(kind)
 	var chips := AttributeChips.row()
 	text.add_child(chips)
-	AttributeChips.fill(chips, won.gems, 18, won.item)
+	AttributeChips.fill(chips, won.attributes, 18, won.item)
 	var where := Label.new()
 	where.text = message
 	where.add_theme_color_override("font_color", STYLE.bone.darkened(0.2))

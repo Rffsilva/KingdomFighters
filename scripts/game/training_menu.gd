@@ -21,7 +21,7 @@ const STAT_VALUES := [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 
 const LEVEL_VALUES := [1, 5, 10, 15, 20, 25, 30]
 ## The side of the icons in the Character tab's choices, in px.
 const ICON_SIDE := 32
-## The width of the Character tab's gems label, in pixels.
+## The width of the Character tab's attributes label, in pixels.
 const ATTRIBUTES_WIDTH := 520
 ## The Presets tab's tile grid.
 const PRESET_COLUMNS := 4
@@ -39,7 +39,7 @@ var _info: CharacterPage
 var _resume: Button
 ## The Character tab's Power line, refreshed after every change.
 var _power: Label
-var _gems: Label
+var _attributes_label: Label
 ## The Character tab's weapon and Skill drop-downs, each with its options, whose
 ## names carry the damage the loadout deals and are rewritten when it changes.
 var _damage_choices: Array = []
@@ -428,9 +428,9 @@ static func preset_summary(p: FighterStats, with_learned := true) -> String:
 		_percent(_set_power(p, rules))])
 	lines.append("    Specials: %s" % _names(p.specials_of()))
 	lines.append("    Super: %s" % _names(p.supers_of()))
-	var gems := GearAttributes.worn_summary(p)
-	if not gems.is_empty():
-		lines.append("Attributes: %s" % "   ".join(gems))
+	var attributes := GearAttributes.worn_summary(p)
+	if not attributes.is_empty():
+		lines.append("Attributes: %s" % "   ".join(attributes))
 	var spare := PackedStringArray()
 	var equipped: Array = []
 	equipped.append_array(p.specials_of() + p.supers_of())
@@ -459,7 +459,7 @@ static func power_text(p: FighterStats) -> String:
 	return _percent(_set_power(p, rules))
 
 
-## The gems on the worn gear, by where they work ("None" without any).
+## The attributes on the worn gear, by where they work ("None" without any).
 static func attributes_text(p: FighterStats) -> String:
 	var lines := GearAttributes.worn_summary(p)
 	return "\n".join(lines) if not lines.is_empty() else "None"
@@ -470,7 +470,7 @@ func _refresh_power() -> void:
 		var p: FighterStats = TrainingRoom.PLAYER.duplicate()
 		room.apply_loadout(p)
 		_power.text = power_text(p)
-		_gems.text = attributes_text(p)
+		_attributes_label.text = attributes_text(p)
 		for entry in _damage_choices:
 			for k in entry.options.size():
 				if entry.options[k] != null:
@@ -527,10 +527,10 @@ func _build_character_tab() -> Control:
 	_power = _label("")
 	grid.add_child(_power)
 	grid.add_child(_label("Attributes"))
-	_gems = _label("")
-	_gems.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_gems.custom_minimum_size = Vector2(ATTRIBUTES_WIDTH, 0)
-	grid.add_child(_gems)
+	_attributes_label = _label("")
+	_attributes_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_attributes_label.custom_minimum_size = Vector2(ATTRIBUTES_WIDTH, 0)
+	grid.add_child(_attributes_label)
 	_refresh_power()
 
 	# Level and stats (see StatRules for what each one does).

@@ -27,7 +27,7 @@ static func camp_chest(region: WorldRegion, config: ChestConfig, pool: GearPool,
 	var jewel_count: int = region.boss_chest_jewels if boss_camp else region.chest_jewels
 	for i in jewel_count:
 		loot.jewels[rng.pick_weighted(weights)] += 1
-	# Gem finder (a field boss's chest): a chance of one more jewel per jewel, from its own seed.
+	# Hoard breaker (a field boss's chest): a chance of one more jewel per jewel, from its own seed.
 	if boss_camp and int(perks.get("jewel", 0)) > 0:
 		var extra := DungeonRng.new(seed_value * 59 + camp * 6007 + 17)
 		for i in jewel_count:

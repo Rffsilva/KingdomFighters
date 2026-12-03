@@ -25,9 +25,9 @@ func _init() -> void:
 	var entry := POOL.entry_of(&"barbarian")
 	var t := GearAttributes.TABLE
 	var piece := LootItem.new(entry.weapons[0], 2, &"barbarian")
-	piece.gems = [t.code(AttributeData.Effect.LIFESTEAL, 1), t.code(AttributeData.Effect.RETIRED_THRIFT, 2)]
+	piece.attributes = [t.code(AttributeData.Effect.LIFESTEAL, 1), t.code(AttributeData.Effect.RETIRED_THRIFT, 2)]
 	var armor := LootItem.new(entry.weapons[1 % entry.weapons.size()], 1, &"barbarian")
-	armor.gems = [t.code(AttributeData.Effect.ADD_HEALTH, 2)]
+	armor.attributes = [t.code(AttributeData.Effect.ADD_HEALTH, 2)]
 	_menu.account.kingdom.append(piece)
 	_menu.account.kingdom.append(armor)
 	_menu.show_tab(0)

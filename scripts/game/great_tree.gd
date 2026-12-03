@@ -31,7 +31,16 @@ static func value_text(passive: StringName, rank: int, config: PassiveTreeConfig
 	if rank <= 0:
 		return ""
 	var total := rank * config.per_rank(passive)
-	return "%d s" % total if str(config.passive(passive).unit) == "seconds" else "+%d%%" % total
+	return amount_text(str(config.passive(passive).unit), total, true)
+
+
+## `n` in a passive's unit: "20 s", "+15%" or "+40" (slots); `plus` puts the sign in front of a total.
+static func amount_text(unit: String, n: int, plus := false) -> String:
+	if unit == "seconds":
+		return "%d s" % n
+	if unit == "slots":
+		return "+%d" % n
+	return ("+%d%%" if plus else "%d%%") % n
 
 
 func _color_of(branch_id: StringName) -> Color:
@@ -40,8 +49,6 @@ func _color_of(branch_id: StringName) -> Color:
 
 ## Puts a point into `id`. False when it was refused before it was asked.
 func buy(id: StringName) -> bool:
-	if not is_admin():
-		return _refused("Only the Kingdom's admins spend the points.")
 	var why := realm().tree_problem(id, TREE)
 	if why != "":
 		return _refused(_problem_text(why, id))
@@ -70,7 +77,7 @@ func buy(id: StringName) -> bool:
 ## Takes every point back.
 func refund() -> bool:
 	if not is_admin():
-		return _refused("Only the Kingdom's admins spend the points.")
+		return _refused("Only the Kingdom's admins take points back or spend them the recommended way.")
 	if realm().tree_spent() == 0:
 		return _refused("There is nothing to take back.")
 	if remote_kingdom != "":
@@ -93,7 +100,7 @@ func refund() -> bool:
 ## Spends the waiting points the recommended way.
 func recommend() -> bool:
 	if not is_admin():
-		return _refused("Only the Kingdom's admins spend the points.")
+		return _refused("Only the Kingdom's admins take points back or spend them the recommended way.")
 	if realm().tree_points(TREE) <= 0:
 		return _refused("No point is waiting.")
 	if remote_kingdom != "":
@@ -188,7 +195,7 @@ func _fill_tab() -> Button:
 func _describe(id: StringName) -> String:
 	var p := TREE.passive(id)
 	var rank := realm().tree_rank(id)
-	var per := "%d s" % int(p.per_rank) if str(p.unit) == "seconds" else "%d%%" % int(p.per_rank)
+	var per := amount_text(str(p.unit), int(p.per_rank))
 	var line := "%s: %s, %s a rank. Rank %d of %d." % [p.name, str(p.text).to_lower(), per, rank, PassiveTreeConfig.MAX_RANK]
 	var why := realm().tree_problem(id, TREE)
 	return line if why in ["", "max"] else line + " " + _problem_text(why, id)

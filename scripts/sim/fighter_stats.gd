@@ -354,7 +354,7 @@ func held_weapons(default_weapon: WeaponData) -> Array[WeaponData]:
 
 
 ## The Specials (SPECIAL_SLOTS of them). The
-## kit has 2 Specials and 1 Super (docs/design/combat-rework.md); the third
+## kit has 2 Specials and 1 Super (docs/design/archive/combat-rework.md); the third
 ## Special and the second Super that older data lists stay unused until the
 ## Skill pools are redone (stage 6).
 func specials_of() -> Array[ActionData]:
@@ -437,7 +437,7 @@ func glancing_percent(rules: StatRules = null) -> int:
 	return (total + 50) / 100
 
 
-## Flat max Health the worn armor's gems add (Add Health). No armor piece gives
+## Flat max Health the worn armor's attributes add (Add Health). No armor piece gives
 ## flat Health since 2026-10-31; see `armor_health_percent`.
 func armor_health(_rules: StatRules = null) -> int:
 	return armor_attribute(AttributeData.Effect.ADD_HEALTH)
@@ -461,9 +461,9 @@ func health_regen_milli(rules: StatRules = null) -> int:
 	return r.health_regen_milli_per_second(self)
 
 
-# --- Gems (docs/design/equipment-and-loot.md, Gems and Crafting) ---
+# --- Attributes (docs/design/equipment-and-loot.md, Attributes and Crafting) ---
 
-## What the armor worn adds up to for armor gem `effect`.
+## What the armor worn adds up to for armor attribute `effect`.
 func armor_attribute(effect: int) -> int:
 	var total := 0
 	for piece in armor():
@@ -471,13 +471,13 @@ func armor_attribute(effect: int) -> int:
 	return total
 
 
-## What weapon gem `effect` adds up to in `w` (an attacking weapon's gems).
+## What weapon attribute `effect` adds up to in `w` (an attacking weapon's attributes).
 func weapon_attribute(w: WeaponData, effect: int) -> int:
 	return GearAttributes.sum(w, effect)
 
 
-## What weapon gem `effect` adds up to over the weapons in hand (the Skills
-## take the gems of both hands).
+## What weapon attribute `effect` adds up to over the weapons in hand (the Skills
+## take the attributes of both hands).
 func worn_attribute(effect: int) -> int:
 	var total := 0
 	for w in held_weapons(null):
@@ -485,9 +485,9 @@ func worn_attribute(effect: int) -> int:
 	return total
 
 
-## Whether any weapon carries a gem (a quick way out for the sim).
+## Whether any weapon carries a attribute (a quick way out for the sim).
 func has_weapon_attributes() -> bool:
-	return weapon != null and not weapon.gems.is_empty()
+	return weapon != null and not weapon.attributes.is_empty()
 
 
 ## The weight of everything equipped: the armor (weapons weigh nothing since

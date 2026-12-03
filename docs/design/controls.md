@@ -1,6 +1,6 @@
 # Controls
 
-> **Combat rework (built 2026-10-26):** this document was written for light / medium / heavy attacks, the Gatling and two weapon sets. Combo and Unique attacks, off hands, the poise bar and 2 + 1 + 1 Skills replaced them: where the two differ, [combat-rework.md](combat-rework.md) is right.
+> **Combat rework (built 2026-10-26):** this document was written for light / medium / heavy attacks, the Gatling and two weapon sets. Combo and Unique attacks, off hands, the poise bar and 2 + 1 + 1 Skills replaced them: where the two differ, [archive/combat-rework.md](archive/combat-rework.md) is right.
 
 **Three first-class input methods: gamepad, keyboard and touch.** Every action can be done with any of them. The design is written in Xbox gamepad notation; the keyboard and touch versions map onto it.
 
@@ -10,7 +10,7 @@
 Skills (the Specials and the Super) go off when you let go of their button. A tap (under `SimConfig.cast_tap_ticks`, 8) casts at once; held longer, a cast indicator shows the Skill's shape (a line, a circle, a cone, an arrow, a ring on the chosen ally for a heal) while you keep walking, the held direction aims it, and release casts that way. Combo, Unique or Dodge pressed while holding cancels the aim. Touch: hold the button and drag the thumb off it to aim (`InputBindings.touch_aim`). The AI and auto combat press and release in one tick.
 
 ## The kit
-Eight buttons cover the game (see [combat-rework.md](combat-rework.md)): **Combo** attack, **Unique** attack (a **Block** with a shield in hand, since 2026-11-26), **Dodge** (the dash), two **Specials**, the **Super** and **Interact**. There is no weapon swap button and no two-button input.
+Eight buttons cover the game (see [archive/combat-rework.md](archive/combat-rework.md)): **Combo** attack, **Unique** attack (a **Block** with a shield in hand, since 2026-11-26), **Dodge** (the dash), two **Specials**, the **Super** and **Interact**. There is no weapon swap button and no two-button input.
 
 ## Gamepad presets
 Chosen in Settings (or the training menu's Controls tab) and, in Versus, by each gamepad player on the character select (LB / RB):

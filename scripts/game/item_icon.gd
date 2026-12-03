@@ -76,7 +76,7 @@ func set_item(item) -> void:
 	rarity = item.rarity
 	tier = piece.tier
 	gear_level = item.gear_level
-	attributes = item.gems.size() if "gems" in item else 0
+	attributes = item.attributes.size() if "attributes" in item else 0
 	_changed()
 
 

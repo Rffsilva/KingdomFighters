@@ -64,14 +64,7 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
 - A two-handed weapon gets **+20% to its scaling** (a variable) and **+20% base damage** (decided 2026-10-15, not built yet). Built as `StatRules.two_handed_scaling_percent`. It gives up the flexibility of a second weapon or a shield for raw power.
 - Example: a two-handed weapon with scaling 5 × Strength scales as 6 × Strength.
 
-### Dual wielding (decided 2026-10-14)
-- A Skill uses **both hands when both hold a weapon of its type**.
-- How the two hands combine: a **stat-weighted average** (see "Damage and scaling" above).
-- If only one hand holds a weapon of the Skill's type, the Skill uses that hand alone.
-- **Replaced** (2026-10-14): both hands combine as a **stat-weighted average**, not a sum (see "Damage and scaling" above). Built.
-- **Later**: dual wielding may get its own advantage, e.g. **+20% damage** when a weapon is dual wielded (see [decisions.md](../../decisions.md#later)).
-
-Unchanged from today: each weapon is one- or two-handed by nature, has 3 attacks (RB, LB, RT) and 1 defense (LT: a parry, or a block for shields and Seals), and there are 2 weapon sets (see [equipment-and-loot.md](../equipment-and-loot.md)).
+> Retired (dual wielding and the old 2-weapon-set and parry line) moved to [../archive/soft-classes-weapons-retired.md](../archive/soft-classes-weapons-retired.md).
 
 ## Weapon families
 
@@ -173,7 +166,7 @@ Each entry gives the four things a weapon is. Items not marked otherwise were de
 - **Move set**: **every attack is magic, slow to attack.** Built: light Focus Pulse (a short bolt), medium Arcane Burst (all around), heavy Mana Lance. LT the **magic parry** (decided 2026-10-21, see [combat.md](../combat.md#defense-parry-and-block-lt)).
 
 ### Dexterity (Ranger)
-**Crossbows** _(removed 2026-10-26, combat rework stage 4: the Ranger's off hand is now a Buckler, see combat-rework.md; the text below is history)_
+**Crossbows** _(removed 2026-10-26, combat rework stage 4: the Ranger's off hand is now a Buckler, see archive/combat-rework.md; the text below is history)_
 - **Types**: Ranged. **One-handed**. **Base damage**: 15.
 - **Move set**: **fast and linear, no reload. Light a fast short-range melee swipe, medium a fast shot, heavy a heavy shot**, each firing a single bolt. **Proposed**: LT a parry; bolts don't pierce.
 - **Built**: Wasp Hand Crossbow (2026-10-15, the Ranger preset; builds the move set: Stock Swipe, Snap Bolt, Heavy Bolt, Crossbow Parry in `data/weapons/wasp_crossbow/`).

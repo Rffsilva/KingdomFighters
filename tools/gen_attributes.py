@@ -154,7 +154,7 @@ def main():
                   f'display_divisor = {div}'] + ([f'retired_into = &"{RETIRED[gid]}"'] if gid in RETIRED else []) + [""]
     refs = ", ".join(f'SubResource("Resource_{g[0]}")' for g in ATTRIBUTES)
     lines += ['[resource]', 'script = ExtResource("1_table")',
-              f'gems = Array[ExtResource("2_gem")]([{refs}])', ""]
+              f'attributes = Array[ExtResource("2_gem")]([{refs}])', ""]
     with open(OUT, "w") as f:
         f.write("\n".join(lines))
     print("wrote", OUT, len(ATTRIBUTES), "gems")

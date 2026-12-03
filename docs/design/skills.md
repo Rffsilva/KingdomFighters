@@ -1,6 +1,6 @@
 # Skills
 
-> **Combat rework (built 2026-10-26):** this document was written for light / medium / heavy attacks, the Gatling and two weapon sets. Normal and Unique attacks, off hands, the poise bar and 2 + 1 + 1 Skills replaced them: where the two differ, [combat-rework.md](combat-rework.md) is right.
+> **Combat rework (built 2026-10-26):** this document was written for light / medium / heavy attacks, the Gatling and two weapon sets. Normal and Unique attacks, off hands, the poise bar and 2 + 1 + 1 Skills replaced them: where the two differ, [archive/combat-rework.md](archive/combat-rework.md) is right.
 
 **Skills** is the group name for a fighter's **Specials** (X / B / Y, cost Mana and Stamina), **Supers** (1 bar of the Super gauge) and **Ultimates** (3 bars).
 
@@ -11,35 +11,7 @@ The numbers in the Skill lists below are from when each Skill was built. The sta
 ## Loadout
 - Each character equips **3 Specials** (X, B, Y), **2 Supers** (A + X, B + Y) and **1 Ultimate** (RB + LB) **per weapon set**: switching weapon sets (RT + LT) also switches the Skills, so a fighter carries up to 6 Specials, 4 Supers and 2 Ultimates. An empty set 2 slot keeps set 1's Skill in that slot (**Proposed**, built in the prototype).
 
-## Acquisition (roguelike offers)
-- At each unlock, the player is **offered 3 random choices and picks 1** (3 is a variable). Offers are drawn from a pool, and each option's chance to appear comes from a **formula based on the character's stats**.
-
-| Unlock | Every | Total by level 30 | Rerolls (whole character life) |
-|---|---|---|---|
-| **Special** | 3 levels | 10 | 5 |
-| **Super** | 5 levels | 6 | 2 |
-| **Ultimate** | 10 levels | 3 | 1 |
-
-The cadence stayed the same when the max level went from 60 to 30 (2026-10-16), so the totals halved; still enough to fill both weapon sets (6 Specials, 4 Supers, 2 Ultimates). **Proposed**: keeping the cadence and the rerolls.
-
-### The offer raffle (decided 2026-10-16, reworked 2026-10-18, built on the Characters screen)
-The user's formula for which Skills appear in an offer (`scripts/game/skill_offers.gd`). Think of it as a **raffle**:
-1. List every Skill of the kind (Special, Super or Ultimate), in the catalog's order, leaving out the ones already learned.
-2. Each Skill gets **raffle tickets**: the character's points in the stats it requires, added up, **minus 2 for every point the character is short** of its requirements (`StatRules.offer_missing_point_penalty`). The missing points of a two-stat Skill add up (Str 18 / Int 15 against Str 20 / Int 20 is 2 + 5 = 7 short).
-3. A Skill **more than 9 points short** (`StatRules.offer_lookahead_points`: the next 3 levels, spending 3 points a level on its stats) or left with **0 tickets or fewer** can't be drawn.
-4. Going down the list, each Skill takes the next tickets: a first Skill of 20 tickets holds 1 to 20, a second of 10 holds 21 to 30, and so on. Draw a number from 1 to the total; the Skill holding it is offered. Draw again without it until the offer has 3 (`StatRules.offer_choices`), so no Skill appears twice.
-
-Examples with Int 21: an Int 10 Skill gets 21 tickets; an Int 30 Skill is 9 short, 21 − 18 = **3 tickets**; an Int 31 Skill is 10 short and can't be drawn. With Int 15, an Int 24 Skill (15 − 18) can't be drawn either, so the look-ahead mostly helps characters already invested in a stat.
-
-**Skills on the cusp** (the user asked, 2026-10-18): a Skill whose requirements aren't met yet can be offered and **learned**; it stays **locked** (not equipped, not pickable on a weapon set: `CharacterSheet.usable` with the character's stats) until the character meets them. Its offer card shows how many points it still needs. Replaces the 2026-10-16 rule that only Skills whose requirements are met are offered.
-
-Skills with **no requirements** (the [Neutral body Skills](#neutral-body-skills-2026-10-16)) are always in the list with **1 ticket** (`StatRules.free_skill_weight`, the user asked, 2026-10-16), so every offer can be filled even with no points in a Skill stat; they stay rare next to Skills that share the character's stats. An offer can still hold fewer than 3 Skills when fewer can be drawn.
-
-**Every character starts with them** (the user asked, 2026-10-25): a character knows all the Skills with no requirements (the 12 Specials, 9 Supers and 6 Ultimates of the Neutral body Skills) from level 1, granted by `CharacterSheet.start_as`; saved characters (local files and the server's vaults) get the ones they lack when they are loaded (`CharacterSheet.grant_free_skills`, after the Skills they had, none twice). They are no longer offered, a pending offer drops them, and the automatic loadout equips Skills with requirements first.
-
-**Descriptions and star charts** (built 2026-10-16): every Skill has a `description` (`ActionData.description`, a sentence or two written from its data), and the Characters screen's offers show it with the Skill's **star chart** ([skill-design-guide.md](skill-design-guide.md)), drawn from `data/skill_charts.json`, which `tools/skill_chart.py` writes along with [skill-charts.md](../content/skill-charts.md).
-
-**Rerolls** (built 2026-10-16): the table's counts, per kind, for the character's whole life (`StatRules.special_rerolls`, `super_rerolls`, `ultimate_rerolls`). A reroll replaces the offer with 3 Skills rolled the same way, leaving out the ones just shown (unless nothing else is left). **Proposed** (built): an offer is saved as soon as it is rolled, and a reroll as soon as it is spent, so leaving the level and coming back shows the same offer and doesn't give rerolls back.
+> Retired chapters (the offer raffle, rerolls, all Ultimates) moved to [archive/skills-retired.md](archive/skills-retired.md).
 
 ### Skill pools (decided 2026-10-18)
 The user asked for each archetype's pool to hold about **4 times the Skills a full run picks**, so every run is different and a Skill rarely repeats: **40 Specials, 24 Supers and 12 Ultimates** per archetype, **counting the 27 Neutral body Skills** (12 / 9 / 6) that every character can draw. On top of its preset's 19 Skills, each archetype got about 18 Specials, 10 Supers and 3 Ultimates of its own (309 in all), picked to fill the weak axes of its star chart. They are all in the Training Room catalog, the pool the level-up offers draw from.
@@ -154,16 +126,8 @@ Chart columns: Dmg, Cast, Rng, Area, Hit (hitstun), CC, Disp (displacement), Uti
 | Pressure Points | Steps in with quick jabs to the target's pressure points, ending in a strike that binds them in place. Invulnerable at the start. | 6 / 12 / 0 + 4 / 3 / 30 | 6×3 + 16 | 1 bar | 7 | 5 | 1 | 3 | 7 | 7 | 2 | 1 | 33 |
 | Meteor Drop Kick | Leaps a long way feet first and crashes into the first enemy it reaches, sending them flying and staggered. Invulnerable at the start. | 12 / 10 / 28 | 36 | 1 bar | 7 | 4 | 6 | 3 | 6 | 7 | 9 | 2 | 44 |
 
-#### Body Ultimates (3 bars, ultimate poise, invulnerable during SF and AF, cancel anything)
+> Retired chapters (the offer raffle, rerolls, all Ultimates) moved to [archive/skills-retired.md](archive/skills-retired.md).
 
-| Skill | What it does | SF / AF / RF | Damage | Cost | Dmg | Cast | Rng | Area | Hit | CC | Disp | Util | Budget |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Raging Demon | Glides forward and seizes the first enemy it reaches, unleashing a storm of blows that ends in a staggering final strike. | 8 / 20 / 0 + 2 / 30 / 0 + 4 / 3 / 20 | 10 + 2×10 + 20 | 3 bars | 8 | 7 | 5 | 6 | 10 | 7 | 6 | 4 | 53 |
-| Inner Awakening | Releases your inner energy in a burst that blasts enemies around you away, staggered; if it touches one, you awaken: refilled Stamina and Mana, faster attacks and movement, more poise and cheaper costs for a long while. | 12 / 6 / 20 | 14 | 3 bars | 3 | 6 | 0 | 8 | 7 | 4 | 8 | 10 | 46 |
-| One-Inch Finale | A point-blank punch with the whole body behind it, launching the target across the arena, staggered, with a huge hitstun. | 10 / 3 / 24 | 40 | 3 bars | 7 | 5 | 0 | 3 | 10 | 4 | 10 | 2 | 41 |
-| Cyclone Ascension | Rises in a whirlwind of spinning kicks that hits everything around you six times, ending in a kick that sends the target flying. | 8 / 30 / 0 + 3 / 4 / 24 | 5×6 + 16 | 3 bars | 8 | 6 | 1 | 6 | 7 | 2 | 10 | 5 | 45 |
-| Heaven-Splitting Roar | A roar that shakes the whole arena, blasting away and staggering every enemy in a huge area around you. | 20 / 8 / 30 | 18 | 3 bars | 4 | 1 | 0 | 10 | 7 | 7 | 10 | 4 | 43 |
-| Phoenix Dive | Leaps high and far, crashing down in a burst of ki that hits everything around the landing and binds enemies in place. | 10 / 20 / 0 + 2 / 4 / 24 | 10 + 30 | 3 bars | 7 | 5 | 6 | 8 | 8 | 7 | 7 | 5 | 53 |
 
 ## Super Gauge, Supers and Ultimates
 - The gauge has **3 bars**, like Street Fighter's super meter. With the soft class system, **Spirit** raises the capacity gradually, so a fighter can hold more than 3 bars, partial bars included (e.g. 3.5; see [stats.md](soft-classes/stats.md#spirit-the-cleric)). Filled by attack and Special damage, **dealt and taken** (decided 2026-10-14: taking damage fills it too, less than dealing it). Counted per point of damage: **0.3 gauge points per point dealt and 0.15 per point taken** (100 points per bar; dealing fills twice as fast as taking). Decided 2026-10-18 (the user's target): the average duel round of the level 30 presets without Supers and Ultimates, about 775 damage dealt and 775 taken per fighter, builds 3 to 4 bars at 0 Spirit (775 × 0.3 + 775 × 0.15 ≈ 349 points, 3.5 bars). Replaces the 2026-10-14 rule of 80% of Health each way for 3 bars. **Level factor** (decided 2026-10-18): low levels deal and take less damage, so a fighter's gauge gain is multiplied by ×1.75 at level 1, sliding down evenly to ×1.0 at level 30 (`StatRules.super_gain_percent_at_first_level`). An average round builds about 1.4 bars at level 1 (0.8 without it), 3.1 at level 15 (2.3) and 3.5 at level 30, so leveling still feels like growing. All variables (`SimConfig`). Supers and Ultimates fill nobody's gauge. It starts empty.
@@ -276,14 +240,8 @@ New Skills from this rebuild are in bold. The Wizard no longer has Fireball and 
 | **Mirror Step** | Magic | 12 / 4 / 24 | 26 | **Blinks 180 px** during its SF, **through fighters**, into a burst **all around** (radius 70), push 50. |
 | **Time Slip** | Magic | 10 / 4 / 14 | | **Time Slip** buff for 8 s: attacks and Specials **40% faster** (SF and RF), **+25% movement**. Hits nothing. |
 
-### Preset Ultimates (3 bars, ultimate poise, invulnerable during SF and AF, cancel anything)
-| Ultimate | Type | SF / AF / RF | Damage | What it does |
-|---|---|---|---|---|
-| **Titan's Wrath** | Melee | 12 / 8 / 28 | 30 | A giant slam **all around** (radius 120) that **pulls targets in** (−20) with **hitstun 56** for a follow-up. Then the **Titan** buff, hit or miss: 15 s, **+2 poise** (lights and mediums don't flinch), costs −50%, +15% movement, Stamina refilled. |
-| **Cataclysm** | Melee | 16 / 30 / 30 | 5 × 10 | The ground breaks in a **huge area** around the user (radius 140), hitting every 6 frames and **pulling targets in** (−10). |
-| **Singularity** | Magic | 16 / 30 / 0, then the burst 2 / 4 / 30 | 5 × 3 + 30 | A void **pulls everything in** (radius 140, every 6 frames), then **explodes** (radius 120, push 120), **Rooting** whoever it hits. |
-| **Archmage** | Magic | 12 / 6 / 24 | 22 | An arcane burst **all around** (radius 110, push 70), then the **Archmage** buff, hit or miss: 20 s, costs −50%, attacks and Specials 20% faster, Mana refilled. |
-| **Starfall** | Magic | 16 / 36 / 30 | 6 × 9 | Stars rain on a **huge area** around the Wizard (radius 150), hitting every 6 frames. |
+> Retired chapters (the offer raffle, rerolls, all Ultimates) moved to [archive/skills-retired.md](archive/skills-retired.md).
+
 
 ### The Monk preset
 A martial artist charged with lightning, throwing waves of light with the fists and waves of wind with the scythe (added 2026-10-15; stats, armor and new Skills **Proposed**). Data: `data/presets/monk_windreaper.tres`. Every Skill is **Ranged, Holy or Neutral**, the types its weapons (Ranged and Holy) can use. Dragon Punch and Barrage stay the Fists' Melee moves; the Monk has its own Ranged versions (Ascending Dragon, Hundred Hands of Heaven).
@@ -396,12 +354,8 @@ A holy knight who burns the wicked and shrugs off wounds. Level 30, 180 points: 
 | **Cleansing Fire** | Holy | 16 / 2 / 30 | 4 × 16 | A wave of holy fire (420 px/s, 420 px, radius 28) that hits up to 4 times (every 5 frames) and carries the target. | Str 20 / Spirit 25 |
 | **Divine Verdict** | Melee | 12 / 4 / 0 → 4 / 4 / 30 | 160% + 117% (29 + 21 with Dawnbreaker) | Steps in 30 px into an overhead smash that pulls the target in, then a burst of holy light **all around** (radius 90), push 90. Combos after the Dawn Smite. | Str 35 / Spirit 35 |
 
-#### Crusader Ultimates (3 bars, ultimate poise, invulnerable during SF and AF, cancel anything)
-| Ultimate | Type | SF / AF / RF | Damage | What it does | Requires |
-|---|---|---|---|---|---|
-| **Crusade** | Melee | 6 / 16 / 14 | 160% (24 with a Flail) | Charges up to **180 px**, stops on contact, pulls in (−20), **hitstun 50** (a light links after it). On contact, the **Crusade** buff: 20 s, **+1 poise**, costs −50%, **+3 burn damage** on weapon attacks and Specials, Stamina refilled. | Str 35 / Spirit 35 |
-| **Pyre** | Holy | 14 / 36 / 18 | 6 × 12 | The Crusader becomes a **pyre**: holy fire burns a **huge area** around them (radius 130), hitting every 6 frames and setting targets **Burning**, and **heals** them 30 Health on its first AF frame (scaled by Holy scaling: about 53 at the preset's stats). The closest fit to "heals the Crusader inside it" (one heal, not a heal over time). | Str 50 / Spirit 50 |
-| **Sunfall** | Holy | 16 / 2 / 30 | 4 × 11 | A column of holy fire falls on a spot **150 px ahead** (radius 50) and burns 4 times (every 6 frames), hitstun 40, leaving targets **Burning**. Misses anything close. | Str 20 / Spirit 25 |
+> Retired chapters (the offer raffle, rerolls, all Ultimates) moved to [archive/skills-retired.md](archive/skills-retired.md).
+
 
 Buffs use the default aura (no HUD color of their own yet).
 
@@ -481,11 +435,8 @@ New Skills in bold. Set 1 hunts: it drags targets into whip range and punishes w
 | **Hymn of the Faithful** | 12 / 4 / 16 | | **Hymn** buff for 10 s: **+1 poise**, costs **−40%**, Stamina refilled. Hits nothing. | Spirit 25 |
 | **Seraph's Descent** | 16 / 6 / 30 | 34 | Leaps **150 px** through fighters into a burst all around (radius 80), push 60. | Spirit 45 |
 
-#### Cleric Ultimates (3 bars, ultimate poise, invulnerable during SF and AF, cancel anything)
-| Ultimate | SF / AF / RF | Damage | What it does | Requires |
-|---|---|---|---|---|
-| **Divine Intervention** | 10 / 8 / 28 | 20 | The heavens answer: a burst **all around** (radius 130, push 100), **heals 20** (scales), then the **Divine Grace** buff, hit or miss: 20 s, +1 poise, costs −50%, Stamina and Mana refilled. | Spirit 70 |
-| **Heaven's Verdict** | 14 / 6 / 30 | 6 × 10 | A column of judgment **130 px ahead** (radius 60) for 36 frames, 6 hits; **on contact**, the **Zealous Fervor** buff: 20 s, attacks and Specials 20% faster, +3 holy damage a hit. | Spirit 60 |
+> Retired chapters (the offer raffle, rerolls, all Ultimates) moved to [archive/skills-retired.md](archive/skills-retired.md).
+
 | **Requiem of Light** | 16 / 30 / 30 | 5 × 9 | Light floods a **huge area** around the Cleric (radius 130), hitting every 6 frames, pulling in (−8) and setting targets **Burning**. | Spirit 45 |
 
 Buff auras of Aegis of Faith, Hymn, Divine Grace and Zealous Fervor are holy (`buff_types` in `art/style/effects.tres`).

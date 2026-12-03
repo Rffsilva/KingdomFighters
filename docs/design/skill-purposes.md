@@ -1,6 +1,6 @@
 # Skill purposes
 
-Decided with Ricardo, 2026-10-26. Every Skill (Special, Super, Ultimate) has one **primary purpose**: the job it does in a fight. The star chart ([skill-design-guide.md](skill-design-guide.md)) says how much a Skill spends; the purpose says what it is for. A kit of 2 Specials, 1 Super and 1 Ultimate ([combat-rework.md](combat-rework.md)) is built by picking purposes that work together, and a Skill is designed by asking which purpose it serves and what the chart must show for it.
+Decided with Ricardo, 2026-10-26. Every Skill (Special, Super, Ultimate) has one **primary purpose**: the job it does in a fight. The star chart ([skill-design-guide.md](skill-design-guide.md)) says how much a Skill spends; the purpose says what it is for. A kit of 2 Specials, 1 Super and 1 Ultimate ([archive/combat-rework.md](archive/combat-rework.md)) is built by picking purposes that work together, and a Skill is designed by asking which purpose it serves and what the chart must show for it.
 
 The purpose is read from the chart and the Skill's data by `tools/skill_purposes.py`, which writes [content/skill-purposes.md](../content/skill-purposes.md) (every Skill by purpose) and `data/skill_purposes.json` (the game's copy; nothing in the sim reads it, it is for menus and offers later). It is a tag, not a mechanic: it changes no number.
 

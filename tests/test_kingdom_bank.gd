@@ -118,7 +118,7 @@ func _test_loot_to_armory() -> void:
 func _test_saving() -> void:
 	var chest := AccountChest.new()
 	var p := _piece(2)
-	p.gems.append(0)
+	p.attributes.append(0)
 	p.gear_level = 3
 	chest.kingdom.append(p)
 	chest.pieces.append(_piece(4))
@@ -131,7 +131,7 @@ func _test_saving() -> void:
 
 func _test_old_save() -> void:
 	var file := FileAccess.open(TEST_ACCOUNT, FileAccess.WRITE)
-	file.store_string(JSON.stringify({"pieces": [], "jewels": [1, 2, 3], "gems": [], "gold": 50}))
+	file.store_string(JSON.stringify({"pieces": [], "jewels": [1, 2, 3], "attributes": [], "gold": 50}))
 	file.close()
 	var chest := AccountStore.load_saved(TEST_ACCOUNT)
 	_check(chest.kingdom.is_empty() and chest.gold == 50 and chest.jewels == [1, 2, 3, 0, 0], "a save from before the Kingdom Bank loads, empty")

@@ -5,7 +5,7 @@ extends RefCounted
 ## piece and raises its rarity by one (Normal to Uncommon to Rare; a Rare piece
 ## can't take it), a **Jewel of Shuffle** rerolls one chosen attribute into a new
 ## random one. A piece is a LootItem (in the Armory) or an owned WeaponData /
-## ArmorData copy (GearInstance): both carry `rarity` and `gems`. The jewel is
+## ArmorData copy (GearInstance): both carry `rarity` and `attributes`. The jewel is
 ## spent when it works. The dice come from `seed_value`, so a test can fix them.
 
 ## The top rarity a Jewel of Upgrade can reach (Rare); Unique pieces are never crafted.
@@ -31,7 +31,7 @@ static func base_of(piece):
 ## The kinds of the piece's face it doesn't carry yet.
 static func free_kinds(piece) -> Array[int]:
 	var held := {}
-	for code in piece.gems:
+	for code in piece.attributes:
 		held[TABLE.kind_of(TABLE.canonical(code))] = true
 	var out: Array[int] = []
 	for k in TABLE.kinds_of_face(GearAttributes.face_of(base_of(piece))):
@@ -53,14 +53,14 @@ func upgrade(piece, seed_value: int) -> Result:
 	var r := can_upgrade(piece)
 	if r != Result.OK:
 		return r
-	piece.gems.append(_roll(DungeonRng.new(seed_value), piece))
+	piece.attributes.append(_roll(DungeonRng.new(seed_value), piece))
 	piece.rarity = int(piece.rarity) + 1
 	chest.jewels[ChestLoot.Jewel.UPGRADE] -= 1
 	return Result.OK
 
 
 func can_shuffle(piece, index: int) -> Result:
-	if index < 0 or index >= piece.gems.size():
+	if index < 0 or index >= piece.attributes.size():
 		return Result.BAD_INDEX
 	if chest.jewels[ChestLoot.Jewel.SHUFFLE] <= 0:
 		return Result.NO_JEWEL
@@ -73,7 +73,7 @@ func shuffle(piece, index: int, seed_value: int) -> Result:
 	var r := can_shuffle(piece, index)
 	if r != Result.OK:
 		return r
-	piece.gems[index] = _roll(DungeonRng.new(seed_value), piece)
+	piece.attributes[index] = _roll(DungeonRng.new(seed_value), piece)
 	chest.jewels[ChestLoot.Jewel.SHUFFLE] -= 1
 	return Result.OK
 

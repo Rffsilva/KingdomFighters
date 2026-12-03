@@ -16,7 +16,7 @@ func _title_text() -> String:
 
 
 func _hint() -> String:
-	return "Every member gives and hires; only admins build. You are %s." % ("an admin" if is_admin() else "a member")
+	return "Every member gives, hires and builds; admins also cancel orders and manage the roster. You are %s." % ("an admin" if is_admin() else "a member")
 
 
 func _fill_tab() -> Button:

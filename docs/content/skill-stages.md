@@ -3,7 +3,7 @@
 Every Super and Special a player can carry, with what draws it today and its stage (stage every Skill,
 2026-11-12, project files `specs/skill-stages-all.md`; the stages are in `scripts/game/stages/`, guide
 `scripts/game/stages/README.md`). Written by `godot --headless --path . --script res://tools/stage_inventory.gd`
-(also `data/skill_stages_inventory.json`); do not edit by hand, rerun it after adding a stage.
+(also `tools/data/skill_stages_inventory.json`); do not edit by hand, rerun it after adding a stage.
 
 - **Archetype**: `SkillShapes.archetype_of` (the Skill's stat requirements); none is *neutral* (Neutral body
   Skills) or *trophy* (race, boss and deed trophies). A Skill several archetypes carry is listed once.

@@ -393,8 +393,6 @@ static func add_share(sheet: CharacterSheet, counter: String, n: int, percent: i
 static func add(sheet: CharacterSheet, counter: String, n: int) -> void:
 	if n <= 0:
 		return
-	# The Library: a share more progress, the part short of a whole count kept for next time.
-	n = YardPerks.boosted(n, YardPerks.library_percent, sheet.quest_flags, PREFIX + counter + "+%")
 	sheet.quest_flags[PREFIX + counter] = int(sheet.quest_flags.get(PREFIX + counter, 0)) + n
 	# The shown ladders with a step on this counter count it too.
 	var p: FighterStats = null
