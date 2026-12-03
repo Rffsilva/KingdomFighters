@@ -34,8 +34,7 @@ var seat_levels: Array[int] = [1, 1, 1, 1]
 ## This player's seat.
 var side := 0
 var run_id := 0
-## The difficulty (unused for now) and the seed.
-var mode := 0
+## The seed.
 var seed_value := 1
 var game: SurvivorGame
 var session: PartySession
@@ -67,7 +66,6 @@ func _init(world_link: WorldLink, setup: Dictionary, party_ids: Array, resume_in
 	run_id = int(setup.get("run", 0))
 	join_frame = int(setup.get("join_frame", -1))
 	var joining := join_frame >= 0
-	mode = int(setup.mode)
 	seed_value = int(setup.seed)
 	for k in mini(party_ids.size(), seat_ids.size()):
 		seat_ids[k] = party_ids[k]

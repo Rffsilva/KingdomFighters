@@ -26,7 +26,7 @@ func _init(server_state: ServerState, setup: Dictionary, party_ids: Array, playe
 	state = server_state
 	ids.assign(party_ids)
 	_setup = {"seed": int(setup.get("seed", 1)), "level": int(setup.get("level", 0)),
-		"monster_level": int(setup.get("monster_level", 1)), "mode": int(setup.get("mode", 0))}
+		"monster_level": int(setup.get("monster_level", 1))}
 	for i in ids.size():
 		_seats[i] = {"id": ids[i], "account": int(players[i].get("account", 0)), "slot": int(players[i].get("slot", -1)),
 			"in": true, "paid": false}
@@ -103,7 +103,7 @@ func reward(from: int, xp: int, gold: int, chests: int, god: bool, units: Array 
 		var region: WorldRegion = WorldRun.ALL[region_of] if region_of >= 0 and region_of < WorldRun.ALL.size() else WorldRun.ALL[0]
 		var depth := region.chest_depth + (region.hard_chest_depth_bonus if hard else 0)
 		var setup := {"level": region.god_chest_depth if boss else (region.boss_chest_depth if field_boss else mini(depth, 4)),
-				"gear_level": clampi(_setup.monster_level, 1, 30), "monster_level": 1, "mode": int(_setup.mode), "seed": int(_setup.seed) + k * 31}
+				"gear_level": clampi(_setup.monster_level, 1, 30), "monster_level": 1, "seed": int(_setup.seed) + k * 31}
 		if boss:
 			# The god's own unique, when it has one (the setup's `level` is the region's number).
 			var region_no := int(_setup.level)

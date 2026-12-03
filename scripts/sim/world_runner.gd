@@ -345,7 +345,7 @@ func _count_kills() -> void:
 		if r.rank == &"fighter":
 			fighters_beaten += 1
 		var pool := XpRules.kill_pool(XP_CONFIG, r.rank, r.level, false, r.rank == &"fighter")
-		xp += XpRules.kill_xp(XP_CONFIG, pool, r.level, _base_level, map.party_size, 0)
+		xp += XpRules.kill_xp(XP_CONFIG, pool, r.level, _base_level, map.party_size)
 		events.append({"type": "kill", "fighter": slot, "rank": r.rank, "camp": r.camp})
 		if int(r.camp) >= 0:
 			_check_cleared(int(r.camp))

@@ -64,7 +64,6 @@ func _init(dungeon_run: DungeonRun, presets: Array[FighterStats], every_seat := 
 		else:
 			players.append(sim.add_fighter(_empty[i], _away(), 2))
 	runner = DungeonRunner.new(map, run.theme, sim, players)
-	runner.mode = run.mode
 	for i in range(presets.size(), seats):
 		runner.seated[i] = false
 

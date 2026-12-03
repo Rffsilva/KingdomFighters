@@ -260,7 +260,7 @@ func _count_kills() -> void:
 		var rank: StringName = r.rank
 		_drop_shard(f.pos, int(config.shards.get(rank, 1)))
 		var pool := XpRules.kill_pool(XP_CONFIG, rank, r.level, false, rank == &"fighter")
-		xp += XpRules.kill_xp(XP_CONFIG, pool, r.level, _base_level, 1, 1) * config.xp_percent / 100
+		xp += XpRules.kill_xp(XP_CONFIG, pool, r.level, _base_level, 1, config.kill_xp_bonus_percent) * config.xp_percent / 100
 		events.append({"type": "kill", "fighter": i, "rank": rank, "level": r.level})
 		if rank == &"boss":
 			bosses_killed += 1

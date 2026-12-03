@@ -22,10 +22,6 @@ extends Resource
 @export var difference_min_percent := 25
 @export var difference_max_percent := 150
 
-@export_group("Difficulty")
-## By Easy, Medium and Hardcore (the same order as the gold in ChestConfig).
-@export var mode_percent: Array[int] = [100, 150, 200]
-
 @export_group("End chest")
 ## Breaking a chest gives this much XP per monster level and per dungeon
 ## level, to the player whose chest it is (not shared).

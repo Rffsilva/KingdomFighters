@@ -5,7 +5,7 @@ extends RefCounted
 ## descent while it follows it, and when the whole party has gone (a dropped
 ## connection, a release of the server) the party can continue from the last
 ## one. One document per Kingdom in the server's save store; each save is
-## {id, setup ({seed, theme, level, monster_level, mode, made_for}), names (who
+## {id, setup ({seed, theme, level, monster_level, made_for}), names (who
 ## sat in each seat), credit (the XP paid per seat beyond what the game holds), frame, text (the game, see DungeonGame.checkpoint) and
 ## saved_at (unix seconds), cleared (the dungeon is won: its chests are
 ## waiting) and members (everyone who ever sat in it: {account, slot, name,
@@ -68,7 +68,7 @@ func _clean(save: Dictionary) -> Dictionary:
 		kind = KIND_SURVIVOR
 	return {"id": int(save.id), "kind": kind if kind in KINDS else KIND_DUNGEON, "setup": {"seed": int(setup.get("seed", 1)), "theme": int(setup.get("theme", 0)),
 		"level": int(setup.get("level", 1)), "monster_level": int(setup.get("monster_level", 1)),
-		"mode": int(setup.get("mode", 0)), "made_for": int(setup.get("made_for", 1))},
+		"mode": 0, "made_for": int(setup.get("made_for", 1))},
 		"names": Array(save.get("names", [])).map(func(n): return str(n)), "frame": int(save.get("frame", 0)),
 		"text": str(save.text), "saved_at": int(save.get("saved_at", 0)),
 		"credit": Array(save.get("credit", [0, 0, 0, 0])).map(func(n): return int(n)),
@@ -183,7 +183,7 @@ func listing(live: Array = [], idle_limit := 0) -> Array[Dictionary]:
 			continue
 		out.append({"id": save.id, "kind": save.kind, "idle": maxi(now() - int(save.saved_at), 0),
 			"closes_in": maxi(idle_limit - (now() - int(save.saved_at)), 0) if idle_limit > 0 and not holds_chests(save, known_account) else -1, "theme": save.setup.theme, "level": save.setup.level,
-			"monster_level": save.setup.monster_level, "mode": save.setup.mode, "names": save.names,
+			"monster_level": save.setup.monster_level, "mode": 0, "names": save.names,
 			"cleared": save.cleared})
 	return out
 
