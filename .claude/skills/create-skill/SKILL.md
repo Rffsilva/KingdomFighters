@@ -12,7 +12,7 @@ Read first: the design guide, [docs/content/skill-charts.md](../../../docs/conte
 **Before you call it done, run the `add-anything` skill** ([checklist](../add-anything/SKILL.md)): the glyph, sound, pool, offers, HUD and text a new Skill must be hooked into.
 
 ## 1. Category and archetype
-- The category is the one the user names. If they don't, infer it (a move on a cooldown: Special; a flashy gauge move: Super, 1 bar, or 2 or 3 for a game-changing one; Ultimates are retired) and say which.
+- The category is the one the user names. If they don't, infer it (a move paid with Mana: Special; a flashy gauge move: Super, 1 bar, or 2 or 3 for a game-changing one; Ultimates are retired) and say which.
 - Pick the archetype, type and tier as [skill-archetypes.md](../../../docs/content/skill-archetypes.md) says.
 
 ## 2. Chart the idea
@@ -38,7 +38,7 @@ The **budget** is the sum. If a score misreads the Skill (a judgment call the fo
 
 ## 3. Check the budget
 - **Within the category**: compare the budget with the other Skills of the same category in `skill-charts.md`. Supers of the same bar count should all sit around the same budget (the Super gauge is their cost). A Special's budget can vary, but it pays for it: more budget means a longer cooldown and a longer cast time. The class pool is fixed at 12 Specials and 5 Supers (`docs/content/skill-cut.md`), so a new Skill replaces one. Flag a Skill well above or below its peers and say what to trade (e.g. less Range for more Area).
-- **Cooldown** (Specials; Mana is gone, `tools/gen_cooldowns.py` turned the old Mana line into seconds, about 4 s for the cheapest to 20 s for the strongest): a bigger budget waits longer. A CAST Special's cast time is its SF (`tools/gen_cast_shapes.py`). Its **base requirement** is a quarter of the old tier requirement (at least 3); more power comes from its Skill tree nodes, paid from the shared Skill budget.
+- **Mana cost** (Specials, back since 2026-12-03: 20 for the cheapest to 40 for the strongest, `tools/gen_mana_costs.py`; control Specials also wait 6 to 8 s): a bigger budget costs more. **Cast time is a scored axis and a lever**: `tools/skill_chart.py` scores a CAST Special on its cast bar, and its tree's Patient cast and Snap cast move that score (docs/design/skill-design-guide.md, "Cast time as a lever"). A CAST Special's cast time is its SF (`tools/gen_cast_shapes.py`). Its **base requirement** is a quarter of the old tier requirement (at least 3); more power comes from its Skill tree nodes, paid from the shared Skill budget.
 - **Utility (CC part)**: pick the status from the archetype's own (the "Archetypes using it" column of the status table in [combat.md](../../../docs/design/combat.md#status-effects)); a new status is a new mechanic.
 - **Within the archetype**: list the archetype's Skills of the same category with the new one, and their scores per axis. Each archetype should cover the axes evenly within each category (its average star is under "Archetype averages" in `skill-charts.md`): point out an axis it already leans on heavily (three long-range projectiles) or never touches, and whether the new Skill helps or hurts that balance.
 
