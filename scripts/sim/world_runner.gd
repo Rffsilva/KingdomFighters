@@ -565,7 +565,7 @@ func _spawn_ambush() -> void:
 
 
 ## Where the ambusher comes from: `ambush_distance_px` from `around`, from the seeded angle, turned on by an eighth
-## of a circle until the spot is on the map and clear of obstacles.
+## of a circle until the spot is on open ground and clear of obstacles.
 func _ambush_spot(around: Vector2i) -> Vector2i:
 	var steps := CombatSim.ORBIT_STEPS
 	var dist := map.region.ambush_distance_px
@@ -574,9 +574,12 @@ func _ambush_spot(around: Vector2i) -> Vector2i:
 		var step := (start + i * steps / 8) % steps
 		var spot := around + Vector2i(CombatSim.ORBIT_COS[step] * dist / 1000,
 			CombatSim.ORBIT_COS[(step + steps * 3 / 4) % steps] * dist / 1000)
-		if map.bounds().grow(-250).has_point(spot) and _clear_of_walls(spot):
+		if map.bounds().grow(-250).has_point(spot) and map.is_open(spot) and _clear_of_walls(spot):
 			return spot
-	return around + Vector2i(dist, 0) if map.bounds().grow(-250).has_point(around + Vector2i(dist, 0)) else around + Vector2i(-dist, 0)
+	for d in [Vector2i(dist, 0), Vector2i(-dist, 0), Vector2i(0, dist), Vector2i(0, -dist)]:
+		if map.bounds().grow(-250).has_point(around + d) and map.is_open(around + d) and _clear_of_walls(around + d):
+			return around + d
+	return around
 
 
 func _clear_of_walls(spot: Vector2i) -> bool:

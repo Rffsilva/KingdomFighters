@@ -561,7 +561,7 @@ func _find_prompt() -> String:
 		return ""
 	if runner.chest_at(me) >= 0:
 		return "open the chest"
-	if runner.near(me, map.waypoint):
+	if runner.near(me, map.gate):
 		return "leave for the courtyard"
 	if not map.arena and runner.near(me, map.quartermaster, 100):
 		return "restock (%d gold)" % runner.restock_cost() if runner.needs_restock(me) else "talk to the Quartermaster"
@@ -586,7 +586,7 @@ func _use() -> void:
 	var chest := runner.chest_at(me)
 	if chest >= 0:
 		_open_chest(chest)
-	elif runner.near(me, map.waypoint):
+	elif runner.near(me, map.gate):
 		finish("left")
 	elif not map.arena and runner.near(me, map.quartermaster, 100):
 		_open_quartermaster()

@@ -386,9 +386,9 @@ var _terrace_roads: Array = []
 func _terrace_free(cell: Vector2i) -> bool:
 	if _terrace_roads.is_empty():
 		for p in [map.mast, map.crypt_gate, map.region_gate]:
-			_terrace_roads.append([Vector2(map.waypoint), Vector2(p)])
+			_terrace_roads.append([Vector2(map.gate), Vector2(p)])
 		for camp in map.camps:
-			_terrace_roads.append([Vector2(map.waypoint), Vector2(camp.center)])
+			_terrace_roads.append([Vector2(map.gate), Vector2(camp.center)])
 	var spot := (Vector2(cell) + Vector2(0.5, 0.5)) * CELL
 	var free := true
 	for side in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
@@ -403,7 +403,7 @@ func _terrace_free(cell: Vector2i) -> bool:
 				free = false
 				break
 	if free:
-		var marks: Array = [map.mast, map.spring, map.crypt_gate, map.region_gate, map.hoard_gate, map.waypoint]
+		var marks: Array = [map.mast, map.spring, map.crypt_gate, map.region_gate, map.hoard_gate, map.gate]
 		marks.append_array(map.braziers)
 		for m in marks:
 			if spot.distance_to(Vector2(m)) < TERRACE_CLEAR + 60.0:
@@ -540,7 +540,7 @@ func _bubble(canvas: CanvasItem, rect: Rect2, x: int, y: int) -> void:
 func _draw_paths(canvas: CanvasItem) -> void:
 	var col := c(&"moss").lerp(c(&"hide").lightened(0.1), 0.55)
 	# The outpost's square: a trodden round of the paths' color with a worn rim.
-	var sq := at(Vector2(map.waypoint))
+	var sq := at(Vector2(map.gate))
 	if _vis(sq, OUTPOST_SQUARE + 40.0):
 		canvas.draw_set_transform(sq, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
 		var rim := PackedVector2Array()
@@ -559,8 +559,8 @@ func _draw_paths(canvas: CanvasItem) -> void:
 
 ## Where the road toward `to` leaves the outpost's square.
 func _square_edge(to: Vector2i) -> Vector2i:
-	var dir := Vector2(to - map.waypoint).normalized()
-	return map.waypoint + Vector2i(dir * OUTPOST_SQUARE * 0.9)
+	var dir := Vector2(to - map.gate).normalized()
+	return map.gate + Vector2i(dir * OUTPOST_SQUARE * 0.9)
 
 
 func _path(canvas: CanvasItem, a: Vector2i, b: Vector2i, col: Color) -> void:
@@ -852,7 +852,7 @@ func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
 			_poly(canvas, [s + Vector2(2, -186), s + Vector2(40, -184 + sway), s + Vector2(38, -120 + sway), s + Vector2(21, -132), s + Vector2(2, -118)], Color(0.62, 0.08, 0.08))
 			_ellipse(canvas, s + Vector2(21, -164 + sway * 0.5), 7.0, 8.0, c(&"bone"))
 			_ellipse(canvas, s + Vector2(0, -192), 5.0, 5.0, c(&"bone"))
-		&"waypoint":
+		&"castle_gate":
 			_shadow(canvas, s, 24.0)
 			canvas.draw_line(s, s + Vector2(0, -70), c(&"wood_dark"), 6.0)
 			_flag(canvas, s + Vector2(0, -70), seed_v, c(&"gold"))
@@ -960,12 +960,12 @@ static func wayside_shrines(map: WorldMap) -> Array[Dictionary]:
 	while want > 0 and tries < 60 and not roads.is_empty():
 		tries += 1
 		var to: Vector2i = roads[rng.range_int(0, roads.size() - 1)]
-		var line := Vector2(to - map.waypoint)
+		var line := Vector2(to - map.gate)
 		if line.length() < 700.0:
 			continue
 		var t := float(rng.range_int(300, 700)) / 1000.0
 		var side := 1.0 if rng.chance(50) else -1.0
-		var p := Vector2(map.waypoint) + line * t + line.normalized().orthogonal() * side * WAYSIDE_OFFSET
+		var p := Vector2(map.gate) + line * t + line.normalized().orthogonal() * side * WAYSIDE_OFFSET
 		var q := Vector2i(p)
 		if _wayside_ok(map, q, out):
 			out.append({"kind": kind, "pos": q, "seed": 22 + out.size(), "camp": -1})
@@ -1005,7 +1005,7 @@ static func road_ends(map: WorldMap) -> Array[Vector2i]:
 
 
 static func road_distance(map: WorldMap, to: Vector2i, p: Vector2i) -> float:
-	var a := Vector2(map.waypoint)
+	var a := Vector2(map.gate)
 	var ab := Vector2(to) - a
 	var t := clampf((Vector2(p) - a).dot(ab) / maxf(ab.length_squared(), 1.0), 0.0, 1.0)
 	return Vector2(p).distance_to(a + ab * t)
@@ -1462,10 +1462,10 @@ func _wild_set() -> Array[Dictionary]:
 	var kinds: Array = WILD_SETS[region.id]
 	var roads: Array = []
 	for p in [map.mast, map.crypt_gate, map.region_gate]:
-		roads.append([Vector2(map.waypoint), Vector2(p)])
+		roads.append([Vector2(map.gate), Vector2(p)])
 	for camp in map.camps:
-		roads.append([Vector2(map.waypoint), Vector2(camp.center)])
-	var marks: Array = [map.mast, map.spring, map.crypt_gate, map.region_gate, map.hoard_gate, map.waypoint]
+		roads.append([Vector2(map.gate), Vector2(camp.center)])
+	var marks: Array = [map.mast, map.spring, map.crypt_gate, map.region_gate, map.hoard_gate, map.gate]
 	marks.append_array(map.braziers)
 	var n := int(float(map.half_px) * 0.97 / WILD_GRID)
 	for gy in range(-n, n + 1):

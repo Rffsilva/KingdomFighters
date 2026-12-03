@@ -16,6 +16,8 @@ extends Resource
 @export var half_px := 3000
 ## The map is a lattice of cells this wide and tall (cell = 2 * half / cells).
 @export var cells := 5
+## Non zero: the land's layout (WorldGenerator) comes from this seed, the same land every outing; 0: from the outing's seed.
+@export var layout_seed := 0
 ## The purposes of the camps, one camp each, in the order they are placed. A
 ## purpose decides a camp's look, its soldiers' idle and its pack (WorldGenerator.PACKS).
 @export var camp_purposes: Array[StringName] = [&"cook", &"gambling", &"smithy", &"bomb_shed", &"pig_pen"]
@@ -31,7 +33,7 @@ extends Resource
 @export var despawn_ticks := 1200
 ## A player this close to a camp's heart wakes it.
 @export var wake_px := 520
-## How close a player stands to use a chest, the waypoint or a landmark.
+## How close a player stands to use a chest, the castle gate or a landmark.
 @export var use_px := 110
 ## The Soak Spring heals this share of max Health a second (percent) to
 ## whoever stands in it; the Beacon Mast reveals every camp on the map.
@@ -51,7 +53,7 @@ extends Resource
 @export var jewel_boost_percent := 200
 @export_group("Patrols, the Quartermaster and the board")
 ## Patrols: groups that walk a loop between camps and hunt a player who comes within `patrol_sight_px` (or hits one).
-@export var patrol_count := 3
+@export var patrol_count := 4
 @export var patrol_sight_px := 420
 ## Pixels a tick a patrol walks.
 @export var patrol_speed := 2
@@ -64,7 +66,7 @@ extends Resource
 ## Hard camps (open-world.md section 4): this many ordinary camps of a map wear a red banner; their soldiers are
 ## `hard_level_bonus` levels higher and their chest is `hard_chest_depth_bonus` deeper with `hard_chest_gear_bonus`
 ## more pieces. A hard camp is only woken by walking up to it (it is on the minimap and the banner from afar).
-@export var hard_camps := 1
+@export var hard_camps := 2
 @export var hard_level_bonus := 2
 @export var hard_chest_depth_bonus := 1
 @export var hard_chest_gear_bonus := 1
