@@ -1,6 +1,6 @@
 # Dependency map
 
-**What this is.** When you change one part of Kingdom Fighters, this page tells you **which other parts must change too**. It was built on 2026-10-31 from a pass over `scripts/`, `data/`, `tools/`, `tests/`, `art/`, `audio/`, `docs/` and `.claude/skills/` (greps for who reads what, and the tests that enforce each link). Last reviewed against `main` at the 2026-11-06 release (`live` = `bdf03b54`, web from `2e831b59`: the Skill quest level spread `LEVEL_OFFSETS` in `tools/gen_skill_quests.gd` writes the level steps of `data/skill_quests.json` (rerun the generator after changing a ladder or a Skill's stats; `tests/test_skill_quests.gd` keeps no level step under 6), and `frost_crystals` draws as `thorns` in `art/style/effects.tres`; spot-checked three entries, no other map changes). Before that, the 2026-11-04 release (`live` = `6e480d56`: the organic courtyard and the Open World gate, the stats-only Ascension, the Skill book scroll fix, the Flail Impale motion, the timing overlay fix; the courtyard and gate lines were added by their PR, the Ascension's `needs_stats` step below, and a stale duplicate Combat options line that still named the removed Combat Master was dropped).
+**What this is.** When you change one part of Kingdom Fighters, this page tells you **which other parts must change too**. It was built on 2026-10-31 from a pass over `scripts/`, `data/`, `tools/`, `tests/`, `art/`, `audio/`, `docs/` and `.claude/skills/` (greps for who reads what, and the tests that enforce each link). Last reviewed against `main` at the 2026-12-03 release (`live` = `f8cbab59`, from `4cb45e0d`: the trinity rework (Precision, school scaling, cooldowns not Mana, Block on Y, threat), the Skill cut and Skill trees (`data/skill_trees.json`, `skill_swaps.json`, `SkillTreeScreen`, `SkillSwaps`; `skill_upgrades.json`, `SuperMods` and the Ultimate skill gone), the lag-tolerant combat rules (cast times, `CastIndicator`, painted enemy attacks, `tests/test_no_flinch.gd`, `test_casting.gd`, `test_telegraphs.gd`), the owner-decides party netcode for every party mode (`PartyNet`, `owner_*` in `scripts/net/`, `tests/test_owner_*.gd`, probes `tools/owner_net_probe.gd` and `owner_modes_probe.gd`; the PeerJS transports, `Versus`, `OnlineVersus`, Weapon mastery, difficulties, Steam and the desktop builds deleted), browser content packs (`data/packs/packs.json` from `tools/gen_content_packs.py` and `split_web_packs.py`, `ContentPacks`, `tools/web/sw.js` and `make_pwa.py`, `tests/test_content_packs.gd`, `test_web_pwa.gd`) and the tutorial pass; see the new section 25). Before that, the 2026-11-06 release (`live` = `bdf03b54`, web from `2e831b59`: the Skill quest level spread `LEVEL_OFFSETS` in `tools/gen_skill_quests.gd` writes the level steps of `data/skill_quests.json` (rerun the generator after changing a ladder or a Skill's stats; `tests/test_skill_quests.gd` keeps no level step under 6), and `frost_crystals` draws as `thorns` in `art/style/effects.tres`; spot-checked three entries, no other map changes). Before that, the 2026-11-04 release (`live` = `6e480d56`: the organic courtyard and the Open World gate, the stats-only Ascension, the Skill book scroll fix, the Flail Impale motion, the timing overlay fix; the courtyard and gate lines were added by their PR, the Ascension's `needs_stats` step below, and a stale duplicate Combat options line that still named the removed Combat Master was dropped).
 
 **How to use it.**
 1. Find the thing you are changing in the [quick lookup](#quick-lookup-i-am-changing-) or in a section below.
@@ -36,7 +36,7 @@ Rules of thumb that fall out of it:
 - **`scripts/sim/` is the root.** A change there ripples to everything above it: view, net, server, tutorial, AI, tests, docs.
 - **`data/` is a leaf of sim but a root of the tools.** Many `data/` files are **generated**; editing the generated file loses the edit at the next run. Change the generator (`tools/…`) and rerun it.
 - **Four things read nearly everything**: the **Glossary** (`scripts/game/glossary.gd`, numbers read from data), the **tests**, the **docs/CLAUDE.md** pair, and the **Online/server copy** of the sim. If you are unsure, check those four last.
-- **Anything the sim reads must survive a save/load** (`StateUtil`, `StateCodec`, `tests/test_rollback.gd`): a new sim variable that is not copyable breaks Online Versus and co-op descents.
+- **Anything the sim reads must survive a save/load** (`StateUtil`, `StateCodec`, `tests/test_rollback.gd`): a new sim variable that is not copyable breaks party play (`OwnerSession`) and the Duel Pit's rollback.
 
 ---
 
@@ -57,13 +57,14 @@ Rules of thumb that fall out of it:
 | A boss | [Bosses](#10-bosses) |
 | A dungeon theme, generator, room, trap, gate | [Dungeons](#11-dungeons) |
 | The Duel Pit, courtyard, an NPC | [Duel Pit, courtyard and NPCs](#12-duel-pit-courtyard-and-npcs) |
-| Online Versus, Online courtyard, co-op, server, accounts, saves | [Online, server and saves](#13-online-server-and-saves) |
+| Online courtyard, party play (owner decides), server, accounts, saves | [Online, server and saves](#13-online-server-and-saves) |
 | A menu or screen, controls, settings | [UI, menus and controls](#14-ui-menus-and-controls) |
 | The Tutorial, Helper, Kingdom tour, quests | [Teaching and guidance](#15-teaching-and-guidance-tutorial-helper-tour-quests-glossary-info) |
 | An icon, sprite, animation, effect look, terrain | [Art](#16-art-sprites-animation-icons-effect-looks) |
 | A sound or music track | [Audio](#17-audio) |
 | A tool or generator | [Tools](#18-tools-and-generators) |
 | A test, the CI, a release | [Tests, CI and release](#19-tests-ci-and-release) |
+| The browser build: content packs, the service worker, the web shell | [Browser build](#25-browser-build-and-content-packs-2026-12-03) |
 | A design decision | [Docs](#20-docs-and-the-to-do-list) |
 
 ---
@@ -97,7 +98,7 @@ Rules of thumb that fall out of it:
 - A change to walls, doors or speeds is also a change to `CourtyardLayout` / `data/kingdom/courtyard.tres` and to the server's copy of the courtyard.
 
 ### Determinism rules (apply to every change in `scripts/sim/`)
-Integer math only, no engine time or random, symmetric for every fighter (PvP, players count as Normal rank enemies). A float or random call here desyncs Online Versus and co-op `[T test_rollback]`.
+Integer math only, no engine time or random, symmetric for every fighter (PvP, players count as Normal rank enemies). A float or random call here desyncs party play and the Duel Pit `[T test_rollback, test_owner_session]`.
 
 ---
 
@@ -211,7 +212,7 @@ Specials, Supers, Ultimates (all "Skills"), and a weapon's Combo and Unique atta
 - **Transformations** (`BuffData.form_moves`, `data/supers/forms/` from `tools/gen_transformations.gd`): a new or changed form → rerun it, then `tools/gen_super_modifiers.gd`, `tools/gen_skill_quests.gd` and `python3 tools/skill_purposes.py`; its aura colors in `art/style/effects.tres` buff_types; a change to how moves are picked (`CombatSim.weapon_of`, `weapon_with_move`) → `tests/test_transformations.gd`; the body tint while a form runs is `arena_view.gd` `FORM_TINT`; a pool Skill's stat requirement may not pass the archetype's form (two stat Skills cap at 61 a stat, `_test_pool_reach`), so a new pool Skill or a changed form stat is checked there.
 - **Hit look** (2026-11-15; `HitShape`, `tools/hit_look.sh`, `data/hit_look_audit.json`, `tests/test_hit_look.gd`): a Skill's hit (reach, half width, area radius, its projectile's radius, speed, life, spawn distance, burst) or frames changed, or a stage file (`scripts/game/stages/*_stage.gd`) changed → its audit row is stale: rerun `tools/hit_look.sh <out> 1 ids=<ids>` (or `stage=<look>`), `python3 tools/hit_look_report.py <out> --write`, commit the JSON. A new Skill needs a row. A change to a group's `*_parts.gd`, `ImpactFx` gather rings or `EffectGlow` does not stale the rows: rerun the group.
 - **Race and boss Skills** (`tools/gen_trophy_skills.gd` → `data/specials/trophies/`, `data/supers/trophies/`, `data/trophy_skills.json`): a new boss or boss move → add it to the generator's `RACES`, rerun it, then `tools/gen_super_modifiers.gd`, `tools/gen_skill_quests.gd`, `python3 tools/skill_chart.py` and `skill_purposes.py`; copy the source's looks and arm motion in `effects.tres` and `rig.tres`; `tests/test_trophy_skills.gd` checks every boss has a trophy.
-- **Presets** are the Training Room's Presets tab, the Versus picker and Online Versus choices; they use saved `CharacterSheet.to_code`.
+- **Presets** are the Training Room's Presets tab, the Duel Pit picker (Versus and Online Versus were removed 2026-12-03); they use saved `CharacterSheet.to_code`.
 - **Soft class docs:** `docs/design/soft-classes/`, `class-identity.md`, `progression.md`.
 
 ---
@@ -278,7 +279,7 @@ Specials, Supers, Ultimates (all "Skills"), and a weapon's Combo and Unique atta
 
 ## 13. Online, server and saves
 
-**Files:** `scripts/net/` (`RollbackSession`, `OnlineMatch`, `StateCodec`, `WorldLink`, `OnlineWorld`, transports, `NetInput`), `scripts/server/` (`Gateway`, `ServerState`, `AccountBook`, `KingdomBook`, `AccountVault`, `SaveStore`, `ServerCourtyard`, referee, rewards), `data/server_rules.tres`, `Dockerfile.server`, `fly.toml`.
+**Files:** `scripts/net/` (`OwnerSession`, `PartyNet`, `OwnerModes`, `OwnerRoomTransport`, `RollbackSession`, `OnlineMatch`, `StateCodec`, `WorldLink`, `OnlineWorld`, `HubTransport`, `NetInput`; the PeerJS transports are gone, Online always uses the hosted server), `scripts/server/` (`Gateway`, `ServerState`, `AccountBook`, `KingdomBook`, `AccountVault`, `SaveStore`, `ServerCourtyard`, referee, rewards), `data/server_rules.tres`, `Dockerfile.server`, `fly.toml`.
 
 ### Anything the sim reads (new variable, new `ActionData` field, a new RNG use)
 - Must be in the **rollback state** and in `StateCodec` → `[T test_rollback]`; host-spawned things (summons, drops) are decided by the host and replicated.
@@ -464,6 +465,14 @@ What a frame costs. Rules and how to measure: the `performance-pass` skill, [tec
 - **A kept value** (`WorldPainter._cell_looks`, `_clutter_kept`, `_kinds_kept`; `_edges_kept`, `_paths_kept`; `CharacterPainter._stem_art`, `_art_by`, `_heads`, `_look_tints` (a look's colors are compared on every draw), `_race_tints_kept`; `Courtyard._quest_stop`): whatever changes what it was made from must clear it (a new map makes a new painter; art files do not change at run time; `check_quests()` clears the guide's stop).
 - **A menu or HUD node that redraws or sets a property every frame** keeps the game from resting (`FramePace`, low processor mode): check `(0 of N frames drawn)` on a `perf` line without `raw`.
 - **`Engine.max_fps`, vsync, `OS.low_processor_usage_mode`**: only `FramePace` sets them; tools that record or measure turn it off (`FramePace.set_enabled(false)`, movie mode, headless).
+
+## 25. Browser build and content packs (2026-12-03)
+
+The game is browser only (Steam and the desktop builds were deleted). **Files:** `scripts/game/content_packs.gd`, `pack_loading_bar.gd`, `data/packs/packs.json` `[gen: tools/gen_content_packs.py]`, `tools/split_web_packs.py`, `tools/web/make_pwa.py`, `tools/web/sw.js`, `tools/web/head_include.html`, `.github/workflows/deploy-web.yml`; skill `web-build`.
+- **New art, music or a big data folder** → it goes in a pack, not the core: add it to the pack rules, rerun `gen_content_packs.py` (writes `packs.json`), `split_web_packs.py` on the export; code that reads it must ask `ContentPacks` first and show `PackLoadingBar` `[T test_content_packs]`.
+- **The service worker or the install files** (`sw.js`, `make_pwa.py`: cache list, version stamp) → `tests/test_web_pwa.gd`; a release changes the stamp (`tools/stamp_build.sh`, `data/build_info.tres`) or players keep old files.
+- **Measure and check** in a real browser: `tools/web_check.mjs`, `web_measure.mjs`, `web_serve.mjs`, `web_scene.gd` / `.tscn`, `pack_probe.gd`; full quality is kept, no lossy squeeze (decision 2026-12-02).
+- **A browser-only call** (`JavaScriptBridge`, a URL parameter such as `?kf_server=`) stays behind `DesktopShell.is_web()`.
 
 ## Cross-cutting: change-type checklists
 
