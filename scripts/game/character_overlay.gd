@@ -2,7 +2,7 @@ class_name CharacterOverlay
 extends CanvasLayer
 ## The Character page over a game screen (2026-10-27): a modal with the weapon
 ## sets and defenses of a fighter (`CharacterPage`) and a Back button, for the
-## Start menus that have no page of their own (Tutorial, Online Versus). Esc, B
+## Start menus that have no page of their own (Tutorial). Esc, B
 ## or Start closes it; the screen below stops reading its own Esc while
 ## `is_open`.
 

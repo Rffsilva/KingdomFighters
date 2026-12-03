@@ -152,7 +152,7 @@ script = ExtResource("2_stop")
 id = &"duel_pit"
 spot = &"duel_pit"
 title = "The Duel Pit"
-intro = "The Duel Pit is for player against player: you and a friend on a second gamepad, no computer opponents, no rewards, just a duel to settle who is better. It is always open. The Pit Marshal starts the match, and Esc cancels it. (Fights against the computer are in Versus, on the main menu.) Press {use} by the Pit Marshal to step in."
+intro = "The Duel Pit is for player against player: you and a friend on a second gamepad, no computer opponents, no rewards, just a duel to settle who is better. It is always open. The Pit Marshal starts the match, and Esc cancels it. (To fight the computer, spar in the Training Room.) Press {use} by the Pit Marshal to step in."
 instruction = "Walk to the tiltyard's gate, west of the well square, to the Pit Marshal."
 hint = "Duel a friend, no rewards."
 

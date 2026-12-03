@@ -90,7 +90,7 @@ func _saved_slots() -> Array:
 	return data.get("slots", []) if data is Dictionary and data.get("slots", []) is Array else []
 
 
-## The saved characters as fighters for the Training Room and Versus (see
+## The saved characters as fighters for the Training Room and the Duel Pit (see
 ## CharacterSheet.to_preset), slot order, empty slots skipped.
 static func playable(presets: Array[FighterStats], base: FighterStats = null, save_path := "") -> Array[FighterStats]:
 	var roster := CharacterRoster.new(save_path)

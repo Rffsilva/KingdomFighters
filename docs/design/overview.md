@@ -35,7 +35,7 @@ Combat is **simple to learn, like classic WoW**. A hit deals damage and never in
    - **Dungeon**: six themed dungeons of three floors, five levels each, ending on an Elite, a Race Fighter and a boss ([dungeons.md](dungeons.md)).
    - **Open World**: the same six races' lands, each with camps, four field bosses and a god's five phase fight ([open-world.md](open-world.md)).
    - **Survive**: a 20 minute run against hordes through six acts, building a run-only kit from cards. This is the roguelike layer ([survivors.md](survivors.md)).
-   - **Duel Pit, Versus and Online Versus**: player against player.
+   - **Duel Pit** (the one 1 vs 1 door; Versus and Online Versus removed 2026-12-03): player against player.
 3. **Fight.** Potions and gold coins lie on the floor and are taken by walking over them; gear never drops mid fight. The run's loot is paid when you leave: through a dungeon's exit gate, as a land's chests open, or when a Survivor run ends.
 4. **Return.** The courtyard shows the loot summary and one lesson from the run. XP becomes levels at the Trainer, gear goes to the Armory, jewels to the Blacksmith, gold to the Gambler or insurance.
 
@@ -52,8 +52,8 @@ One dungeon and its land played once cover that dungeon's five levels ([experien
 ## Multiplayer
 - **A Kingdom** is a courtyard shared by up to 8 members on the game's server, with one shared Bank. Each account keeps its own characters and Armory.
 - **Online co-op of up to 4** in dungeons, the lands and Survivor runs, on rollback netcode, with joining a run under way.
-- **PvP**: the Duel Pit and Versus on one machine, Online Versus and the Kingdom's dueling ground. Combat is symmetric: a player counts as a Normal-rank enemy, and no rule in the sim is for players only.
-- **Local co-op is not built** (only local Versus and the Duel Pit share a screen).
+- **PvP**: the Duel Pit on one machine and the Kingdom's dueling ground. Combat is symmetric: a player counts as a Normal-rank enemy, and no rule in the sim is for players only.
+- **Local co-op is not built** (only the Duel Pit shares a screen).
 
 ## What changed since the first overview
 | The first overview said | The game now |

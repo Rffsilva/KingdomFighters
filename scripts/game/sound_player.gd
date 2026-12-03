@@ -20,10 +20,10 @@ const POOL_SIZE := 24
 const MUSIC_DIR := "res://audio/music/"
 ## The music tracks (files in audio/music/) and where each one plays.
 const TRACKS := {
-	&"title": "Title: the main menu, Kingdom and Versus select",
+	&"title": "Title: the main menu and Kingdom",
 	&"courtyard": "Courtyard: the castle, solo and online",
 	&"hall": "Hall: the throne room, slower and barer than the courtyard's tune",
-	&"battle": "Battle: Versus, Online Versus and the Duel Pit",
+	&"battle": "Battle: the Duel Pit",
 	&"training": "Training: the Training Room and the Tutorial",
 	&"arena": "Survive: the Survive field",
 	&"siege": "Siege: defend the castle's gate (the Marshal's battles)",

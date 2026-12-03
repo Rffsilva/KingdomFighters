@@ -9,7 +9,7 @@ extends RefCounted
 ##
 ## One InputBindings reads one controller: every device together (the
 ## Training Room), or just the keyboard and touch, or just one gamepad (each
-## side of a Versus match).
+## side of a duel).
 ##
 ## The gamepad has two presets (GAMEPAD_PRESETS): Default and Custom, which
 ## starts as Default and is the one the player rebinds (the Soulslike preset

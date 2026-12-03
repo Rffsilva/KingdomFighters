@@ -22,7 +22,7 @@ python3 tools/look_video.py record /mnt/project-files/art-revamp/videos/review-<
 ```
 Then fill the gaps the fixed scenes don't cover, with the shot scripts (new scenes go in `SCENES`, never by editing an old one):
 - every dungeon theme in a fight, not only the Crypt (`look_book.py --only`);
-- the Scrapmoor's camps, pond and landmarks (`tools/world_shots.gd`), the courtyard's quarters (`tools/courtyard_shots.gd`), the Versus arena;
+- the Scrapmoor's camps, pond and landmarks (`tools/world_shots.gd`), the courtyard's quarters (`tools/courtyard_shots.gd`), the Duel Pit arena (the old Versus arena);
 - each weapon class's Combo and Unique in all 5 facings (`tools/art_shots.gd moves` / `poses`, `facing=`), and the KO pose;
 - each element's area, projectile and impact (`art_shots.gd arena special=<id> super=<id>`), at least one Skill per shape in `art/style/effects.tres` (only top-level files in `data/specials|supers/` load; pick the preset by the Skill's `required_class`: 0 Neutral or 1 Melee Barbarian, 2 Magic Wizard, 3 Holy Cleric, 4 Ranged Ranger; `press=special_1` or `press=super_move`; shoot at its startup + 3 and + 18 ticks with `gap=160`);
 - races, bosses and familiars at their own size (monsters: [monster-art](../monster-art/SKILL.md), `look_book.py shoot --group monsters`); icons and menus at phone size ([ui-shots](../ui-shots/SKILL.md), `tools/icon_shots.gd`).

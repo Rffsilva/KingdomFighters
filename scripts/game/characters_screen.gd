@@ -22,7 +22,7 @@ const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const MAIN_MENU := "res://scenes/main_menu.tscn"
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
-const VersusSelectScript := preload("res://scripts/game/versus_select.gd")
+const FighterLoadout := preload("res://scripts/game/fighter_loadout.gd")
 const StarChart := preload("res://scripts/game/star_chart.gd")
 const Glossary := preload("res://scripts/game/glossary.gd")
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
@@ -941,7 +941,7 @@ func _show_skills(focus_slot := 0, focus_next := true) -> void:
 			_draft.set_skills[i] = null
 	_text("Choose the Skills you equip, from the ones you learned that your weapons can use and whose requirements you meet (others stay locked).")
 	var focus: Button = null
-	_text(VersusSelectScript.loadout_name(p)).add_theme_color_override("font_color", STYLE.grace)
+	_text(FighterLoadout.loadout_name(p)).add_theme_color_override("font_color", STYLE.grace)
 	var grid := _picker_grid()
 	for i in CharacterSheet.SET_SIZE:
 		var a: ActionData = _draft.set_skills[i]
@@ -1015,7 +1015,7 @@ static func _loadout_text(p: FighterStats) -> String:
 	for a in p.specials_of() + p.supers_of():
 		if a:
 			names.append(a.display_name)
-	return "%s equips: %s" % [VersusSelectScript.loadout_name(p),
+	return "%s equips: %s" % [FighterLoadout.loadout_name(p),
 		", ".join(names) if not names.is_empty() else "no Skills"]
 
 
