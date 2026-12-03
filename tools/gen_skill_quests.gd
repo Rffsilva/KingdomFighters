@@ -126,7 +126,7 @@ const TEXTS := {
 	"hits_taken": "Take %d hits from enemies",
 	"guards": "Block or parry %d attacks",
 	"parries": "Parry %d attacks",
-	"perfect_parries": "Land %d Perfect parries",
+	"perfect_parries": "Land %d Perfect Blocks",
 	"evades": "Dodge through %d attacks",
 	"comebacks": "Recover from under 25%% Health %d times",
 	"chains": "Finish %d Combo chains",

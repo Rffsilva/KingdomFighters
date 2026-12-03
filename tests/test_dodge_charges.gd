@@ -212,8 +212,7 @@ func _test_perfect_block_rewards() -> void:
 		if perfect:
 			found = true
 			_check(f.health_milli == hp, "a Perfect Block takes no damage")
-			_check(f.riposte_bonus_ticks > 0 or f.riposte_bonus_percent > 0, "the next hit hits harder")
-			_check(f.perfect_streak >= 1, "and a streak starts")
+			_check(f.block_bonus_ticks > 0 or f.block_bonus_percent > 0, "the next hit hits harder")
 			_check(f.super_milli > 0, "and the Super gauge fills")
 			break
 	_check(found, "some timing made a Perfect Block")
@@ -240,7 +239,7 @@ func _test_the_ai_without_a_shield_dodges() -> void:
 	sim.add_fighter(player, Vector2i.ZERO, 0)
 	var b: FighterStats = BRIGAND.duplicate()
 	b.ai = BRIGAND.ai.duplicate()
-	b.ai.parry_percent = 100
+	b.ai.block_percent = 100
 	b.ai.dodge_percent = 0
 	b.ai.reaction_frames = 1
 	sim.add_fighter(b, Vector2i(40, 0), 4)

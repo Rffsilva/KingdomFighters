@@ -51,10 +51,8 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 @export var damage_percent := 100
 @export var hitstun := 0
 @export var blockstun := 0
-## A parry: how many of its first active frames are a Perfect parry. -1 =
-## SimConfig.perfect_parry_frames.
 @export var poise: Poise = Poise.LIGHT
-## Frames both fighters freeze on contact (hit or parry). Cancels can be
+## Frames both fighters freeze on contact (hit or block). Cancels can be
 ## input during the freeze and come out right after it.
 @export var hitstop := 0
 ## Hitbox length in front of the body edge, in pixels.
@@ -152,7 +150,7 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 ## Applied to the attacker when this action makes contact (hit or block).
 @export var contact_buff: BuffData
 ## A status effect (slow, root, damage over time) put on the target when
-## this hits (not on block or parry). It replaces the target's current one.
+## this hits (not on block). It replaces the target's current one.
 @export var hit_status: BuffData
 ## Taunt (docs/design/roles-and-stats.md, Threat): a hit sets the target's threat for the user to the
 ## top plus `SimConfig.taunt_top_percent` and holds it on the user for this many frames. 0 = none.
@@ -240,7 +238,7 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 @export var invulnerable_frames := 0
 
 ## Pushes the target along the attacker's facing when the attack makes it
-## flinch (never on parry, or on targets whose rank ignores the poise).
+## flinch (never on block, or on targets whose rank ignores the poise).
 ## Pixels: positive pushes back, negative pulls in.
 @export var push_distance := 0
 ## Frames the push is spread over, after the hit freeze.

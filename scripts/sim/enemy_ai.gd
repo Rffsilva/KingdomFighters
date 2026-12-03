@@ -140,7 +140,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 					sim.fighters[cast.x].pos.x - f.pos.x, sim.fighters[cast.x].pos.y - f.pos.y))
 				return input
 
-	# The target's attack is coming: maybe parry or dodge it.
+	# The target's attack is coming: maybe Block or dodge it.
 	if (_is_attacking(t) and t.phase() == FighterState.Phase.STARTUP
 			and t.action_serial != f.ai_defend_serial and t.action_tick >= p.reaction_frames):
 		if sim.hitbox_contains(t, f):
@@ -155,7 +155,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 			if _defend(sim, f, input, w, toward):
 				return input
 
-	# A projectile is about to hit it: maybe parry or dodge that too.
+	# A projectile is about to hit it: maybe Block or dodge that too.
 	var shot := _incoming_projectile(sim, i)
 	if shot and shot.action_serial != f.ai_defend_serial:
 		f.ai_defend_serial = shot.action_serial
@@ -445,14 +445,14 @@ static func _can_use_gauge_move(sim: CombatSim, f: FighterState, a: ActionData) 
 	return f.super_milli >= sim.super_cost_milli(a, f) and sim.has_class_for(f, a)
 
 
-## Rolls the profile's parry and dodge chances against an attack coming at
+## Rolls the profile's Block and dodge chances against an attack coming at
 ## `f`, and presses the one that comes up. True when it pressed one.
 static func _defend(sim: CombatSim, f: FighterState, input: SimInput, w: WeaponData, toward: int) -> bool:
 	var p := f.stats.ai
 	var roll := sim.roll_percent()
-	# A shield blocks where the profile parries; everyone else dodges instead.
-	var block_percent := p.parry_percent if w.defense else 0
-	var dodge_percent := p.dodge_percent + (0 if w.defense else p.parry_percent)
+	# A shield blocks where the profile blocks; everyone else dodges instead.
+	var block_percent := p.block_percent if w.defense else 0
+	var dodge_percent := p.dodge_percent + (0 if w.defense else p.block_percent)
 	if roll < block_percent:
 		f.ai_mode = Mode.DEFEND
 		_press(sim, input, w.defense, f, Facing.NONE)

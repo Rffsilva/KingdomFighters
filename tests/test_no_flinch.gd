@@ -27,7 +27,7 @@ func _init() -> void:
 		test_the_skill_queue_fires_after_the_swing,
 		test_the_chain_continues_on_a_whiff,
 		test_a_dodge_cancels_a_recovery,
-		test_a_perfect_parry_stun_has_immunity,
+		test_a_perfect_block_stun_has_immunity,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -255,12 +255,12 @@ func test_a_dodge_cancels_a_recovery() -> void:
 	_check(f.dodge_charges == charges - 1, "and cost its charge")
 
 
-func test_a_perfect_parry_stun_has_immunity() -> void:
+func test_a_perfect_block_stun_has_immunity() -> void:
 	var sim := _duel(_unit(FighterStats.Rank.CHAMPION))
 	var d := sim.fighters[1]
 	d.stun_immunity_ticks = 100
-	sim._punish_parried(d, ActionData.Poise.HEAVY, true)
-	_check(not d.stunned, "an immune fighter is not parry-stunned")
+	sim._punish_blocked(d, ActionData.Poise.HEAVY, true)
+	_check(not d.stunned, "an immune fighter is not block-stunned")
 	d.stun_immunity_ticks = 0
-	sim._punish_parried(d, ActionData.Poise.HEAVY, true)
-	_check(d.stunned and d.stun_ticks == CONFIG.rank_stun_frames[1], "a Perfect parry stuns through the one function")
+	sim._punish_blocked(d, ActionData.Poise.HEAVY, true)
+	_check(d.stunned and d.stun_ticks == CONFIG.rank_stun_frames[1], "a Perfect Block stuns through the one function")

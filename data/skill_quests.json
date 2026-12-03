@@ -281,7 +281,7 @@
 					"count": 4,
 					"counter": "perfect_parries",
 					"kind": "purpose",
-					"text": "Land %d Perfect parries"
+					"text": "Land %d Perfect Blocks"
 				},
 				{
 					"skill": "res://data/specials/bramble_snare.tres",
@@ -1154,7 +1154,7 @@
 					"count": 4,
 					"counter": "perfect_parries",
 					"kind": "purpose",
-					"text": "Land %d Perfect parries"
+					"text": "Land %d Perfect Blocks"
 				},
 				{
 					"skill": "res://data/supers/perfect_kill.tres",
@@ -1587,7 +1587,7 @@
 					"count": 4,
 					"counter": "perfect_parries",
 					"kind": "purpose",
-					"text": "Land %d Perfect parries"
+					"text": "Land %d Perfect Blocks"
 				},
 				{
 					"skill": "res://data/specials/thunder_clap.tres",
@@ -2152,7 +2152,7 @@
 			"name": "Perfect guard",
 			"family": "Deed",
 			"counter": "perfect_parries",
-			"text": "Land %d Perfect parries",
+			"text": "Land %d Perfect Blocks",
 			"hint": "A guard held at just the right moment says more than a wall.",
 			"steps": [
 				{

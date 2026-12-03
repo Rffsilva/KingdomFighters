@@ -969,13 +969,12 @@ func test_fall_and_tunes() -> void:
 	_check(five.sound != one.sound or five.pitch > one.pitch, "the fifth ring of a streak is higher than the first")
 	var other := SoundPlayer.tuned(StringName(SoundPlayer.RING_PREFIX + "1"), 1.0, &"graveyard")
 	_check(not is_equal_approx(other.pitch, one.pitch) or other.sound != one.sound, "another track's key, another note")
-	# The director rings it with every Perfect parry, by the parrier's streak.
+	# The director clangs a Perfect Block (the ring cue is no longer sent).
 	var sim := CombatSim.new(CONFIG, 1)
 	sim.add_fighter(PLAYER, Vector2i(-100, 0), 0)
 	sim.add_fighter(DUMMY, Vector2i(100, 0), 4)
-	sim.fighters[1].perfect_streak = 3
 	sim.step([SimInput.new()] as Array[SimInput])
 	var cues := SoundDirector.new().cues(sim, [{"type": "parry", "perfect": true, "target": 1, "attacker": 0, "defense": 0}] as Array[Dictionary])
 	var names: Array = cues.map(func(c): return c.sound)
 	_check(&"parry_perfect" in names, "a Perfect parry clangs")
-	_check(StringName(SoundPlayer.RING_PREFIX + "3") in names, "and rings the third note of its streak (%s)" % [names])
+	_check(not names.any(func(n): return String(n).begins_with(SoundPlayer.RING_PREFIX)), "and no streak ring (%s)" % [names])

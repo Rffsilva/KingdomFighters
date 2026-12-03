@@ -410,7 +410,7 @@
 			"id": "deed_parry",
 			"name": "Perfect guard",
 			"counter": "perfect_parries",
-			"text": "Land %d Perfect parries",
+			"text": "Land %d Perfect Blocks",
 			"hint": "A guard held at just the right moment says more than a wall.",
 			"steps": [
 				{

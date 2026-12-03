@@ -9,9 +9,6 @@ extends RefCounted
 ## The player is fighters[0], the opponent fighters[1].
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
-## Pixels from a wall that count as "next to the wall" (near_wall), past the
-## opponent's body.
-const WALL_PX := 40
 ## How close to a marker counts as on it (REACH), in pixels.
 const MARKER_PX := 30
 ## The seed of every lesson's sim: the same inputs give the same lesson.
@@ -33,7 +30,6 @@ var counted := false
 
 var _roles := {}
 var _last_from := {}
-var _prev_parry_counter := false
 var _last_serial := -1
 var _prev_status := FighterState.Status.FREE
 var _prev_action: ActionData
@@ -101,7 +97,6 @@ func step(player_input: SimInput) -> bool:
 	var inputs: Array[SimInput] = [player_input, opponent_input()]
 	var p := sim.fighters[0]
 	_prev_status = p.status
-	_prev_parry_counter = sim.in_parry_counter(p)
 	_prev_action = p.action if p.status == FighterState.Status.ACTION else null
 	_last_serial = p.action_serial
 	sim.step(inputs)
@@ -214,7 +209,6 @@ func _hit_counts(s: LessonStep, e: Dictionary) -> bool:
 	if s.goal != LessonStep.Goal.HIT:
 		return false
 	var p := sim.fighters[0]
-	var t := sim.fighters[1]
 	# A combo is your hits in a row (a gap of STREAK_GAP frames ends it): a hit no
 	# longer stops the target, so the target's own counter cannot tell.
 	if sim.tick - _streak_tick > STREAK_GAP:
@@ -227,20 +221,7 @@ func _hit_counts(s: LessonStep, e: Dictionary) -> bool:
 		return false
 	if _streak < s.min_combo:
 		return false
-	# The counter must have started in the parry counter window (the parry's
-	# immunity only covers its startup, so it is over by the time it hits).
-	if s.after_parry and not _last_from.get(e.action, []).has(&"parry_counter"):
-		return false
-	if s.near_wall and not is_near_wall(t):
-		return false
 	return true
-
-
-func is_near_wall(f: FighterState) -> bool:
-	var pos := f.pos / CombatSim.UNITS_PER_PX
-	var r := f.stats.body_radius + WALL_PX
-	return (absi(pos.x) >= CONFIG.arena_half_width - r
-		or absi(pos.y) >= CONFIG.arena_half_height - r)
 
 
 func _is_projectile(e: Dictionary) -> bool:
@@ -276,7 +257,7 @@ func _track_starts() -> void:
 		FighterState.Status.ACTION:
 			from = roles_of(_prev_action)
 		FighterState.Status.BLOCKSTUN:
-			from = [&"blockstun", &"parry_counter"] if _prev_parry_counter else [&"blockstun"]
+			from = [&"blockstun"]
 		FighterState.Status.HITSTUN:
 			from = [&"hitstun"]
 		_:
