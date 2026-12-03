@@ -3,7 +3,7 @@
 Ricardo, thread "Review weapon combat" (2026-11-03). Proposal and review in the project files: `weapon-review/review.md` and `weapon-review/engaging-weapon-combat.md`.
 
 ## The rule: zero configuration, depth on request
-A player can go from level 1 to 30 without opening any of this. The defaults are the weapon's own moves; unlocks are silent (a line in the fight, nothing to pick); nothing is required to progress. A player who wants depth visits the **Weapon Master**. The same rule applies to every new system (Skill quests, Super modifiers).
+A player can go from level 1 to 30 without opening any of this. The defaults are the weapon's own moves; nothing is required to progress. A player who wants depth visits the **Weapon Master**. The same rule applies to every new system (Skill quests, Super modifiers).
 
 ## What a family has
 Every main hand family (20) has:
@@ -37,26 +37,23 @@ Templates (`tools/gen_weapon_moves.py`): enders are **breaker** (single target, 
 | War Hammer | Hammer Crush, Skull Crack, Hammer Drive | Earthshaker, Skull Splitter, Hammer Rush |
 | Windreaper | Leaping Reap, Reaper's Toll, Wind Blade | Reaping Gale, Gale Blade, Reaper's Hook |
 
-## Weapon mastery (how the extras unlock)
-- Each family has its own **mastery points**, saved on the character (`CharacterSheet.weapon_mastery`). Every hit landed with the main hand earns them: a Combo hit (light, medium or any ender) **1**, a Unique hit **3**. Blocked hits, other fighters' hits, the off hand and the Fists earn none.
-- Counted in **dungeons, Survivor runs (solo and Online) and the Duel Pit**, not the training pen or Versus.
-- **Ranks** at 300, 1000, 2200 and 4000 points (about 5, 15, 30 and 50 minutes with the weapon). Rank 1 unlocks the second ender, rank 2 the second Unique, rank 3 the third ender, rank 4 the third Unique. A new rank says so once in the fight ("War Hammer mastery 1: Skull Crack unlocked at the Weapon Master").
-- Mastery follows the **family**, not the item: every tier of a War Hammer shares it.
+## Weapon mastery (removed 2026-12-03)
+Ricardo, 2026-12-03: "Keep the choice, drop mastery: all 3 enders and 3 Uniques are open from the start; mastery points and ranks are removed. The stop stays as a picker." The game is meant to be simple to learn, and mastery was one more currency to grind beside Skill levels. So: no mastery points, ranks, unlock tables, mastery bar, rank-up lines or Recommended button; the Great Tree's Drill master passive is gone too. Every character holding a weapon of the family can equip any ender and Unique from level 1. An old save's `weapon_mastery` is ignored on load (the picks it holds stay valid), and the class is now `WeaponChoice` (`weapon_choice.gd`).
 
 ## The Weapon Master
-A new courtyard stop in the training yard, south of the pen's gate (west of the Helper until the organic layout of 2026-11-04; `CourtyardLayout.weapon_master`, `weapon_master.gd`), a figure by a weapon stand; not solid, works in Online courtyards too. Closed to a new character until the first loot (the exit gate) or level 3 (`StopReveal`). His page shows the main hand's family, its mastery rank and points, the 3 enders and 3 Uniques (name, purpose, frames, damage %, the Unique's Stamina; locked ones say which rank opens them), and **Recommended** (the newest unlocked of each). Picks are free and change any time (`CharacterSheet.weapon_picks`).
+A new courtyard stop in the training yard, south of the pen's gate (west of the Helper until the organic layout of 2026-11-04; `CourtyardLayout.weapon_master`, `weapon_master.gd`), a figure by a weapon stand; not solid, works in Online courtyards too. Closed to a new character until the first loot (the exit gate) or level 3 (`StopReveal`). His page shows the main hand's family, the 3 enders and 3 Uniques (name, purpose, frames, damage %), all open. Picks are free and change any time (`CharacterSheet.weapon_picks`).
 
 ## How it is built
 - `WeaponMoveSet` per family in `data/weapon_moves/<family>.tres` (and `index.tres`), written by `tools/gen_weapon_moves.py`, which also writes the 80 new moves next to the family's move files and hooks them into `art/human/rig.tres` (an ender plays its heavy's motion, a Unique its family Unique's) and `art/style/effects.tres` (element, melee and projectile shapes, the nova's area).
-- `WeaponMastery.bake` puts the picks into a **copy of the main hand** when the fighter is built (`CharacterSheet.to_preset`): its heavy and Unique are swapped. The sim is unchanged, as with Skill upgrades and Survivor's Empower cards. Picks and mastery travel in the character code, so Online builds the same fighter.
+- `WeaponChoice.bake` puts the picks into a **copy of the main hand** when the fighter is built (`CharacterSheet.to_preset`): its heavy and Unique are swapped. The sim is unchanged, as with Skill upgrades and Survivor's Empower cards. Picks travel in the character code, so Online builds the same fighter.
 - Tests: `tests/test_weapon_moves.gd`.
 
 ## Not built yet
 - A balance sim run (ask first).
 - **Built 2026-11-04 (Proposed):** the 80 new moves have arm motions of their own (`move_<id>` in `art/human/rig.tres`, `tools/gen_weapon_move_motions.py`, run after `gen_weapon_moves.py`: the borrowed motion changed by the template's kind, the final strike pose kept) and a pitch of their kind (`SoundMap.MOVE_KIND_PITCH`); an ender swings like its weapon (`SoundMap._weapon_of`). A move whose template does not fit its weapon has a hand-made motion instead (`OWN_MOTIONS` in the same generator: the Censer Flail's Impale drives the head straight at the target, 2026-11-04). The rest are not yet all seen or heard on a real GPU or speakers.
-- Off hand weapons (dual wield) keep their own moves; mastery counts the main hand only.
+- Off hand weapons (dual wield) keep their own moves; only the main hand has picks.
 - The Fists have no move set.
 
 ## Race Fighters and presets pick too (built 2026-11-12, Proposed)
 
-Each of the 24 Race Fighters and each level 30 preset plays a fixed ender and Unique of its family (`RaceFighterData.ender_pick` / `unique_pick`, `FighterStats.ender_pick` / `unique_pick`, tables `PICKS` in `tools/gen_race_fighters.py` and `tools/gen_presets.py`), baked into a copy of the weapon by `WeaponPicks.baked` (the same bake `WeaponMastery.bake` uses): a Fighter when it is built, a preset where it becomes a fighter (`Versus.dress`, `TrainingRoom.load_preset`). The picks follow the Fighter's role (a sniper's slow hard arrow, a brawler's pull). A character borrowing a preset's gear gets the family's own moves, never the preset's picks. `tests/test_race_fighters.gd`.
+Each of the 24 Race Fighters and each level 30 preset plays a fixed ender and Unique of its family (`RaceFighterData.ender_pick` / `unique_pick`, `FighterStats.ender_pick` / `unique_pick`, tables `PICKS` in `tools/gen_race_fighters.py` and `tools/gen_presets.py`), baked into a copy of the weapon by `WeaponPicks.baked` (the same bake `WeaponChoice.bake` uses): a Fighter when it is built, a preset where it becomes a fighter (`Versus.dress`, `TrainingRoom.load_preset`). The picks follow the Fighter's role (a sniper's slow hard arrow, a brawler's pull). A character borrowing a preset's gear gets the family's own moves, never the preset's picks. `tests/test_race_fighters.gd`.

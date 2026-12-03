@@ -266,8 +266,6 @@ func _physics_process(_delta: float) -> void:
 		sim.step([bindings.sim_input(state)] as Array[SimInput])
 		view.local_fighters = [me] as Array[int]
 		view.on_step(sim.events)
-		if WeaponMastery.note_events(character, me, sim.events) > 0:
-			_say(WeaponMastery.rank_line(character))
 		_read_events()
 	# The Barrowfields' warnings read from the mechanics' state (a grave stirring, the plume settling, the veil).
 	for c in _barrow_watch.step(runner, sim, me):
@@ -524,8 +522,6 @@ func _online_tick(state: Dictionary) -> bool:
 	if advanced:
 		view.local_fighters = [me] as Array[int]
 		view.on_step(sim.events)
-		if WeaponMastery.note_events(character, me, sim.events) > 0:
-			_say(WeaponMastery.rank_line(character))
 		_read_events(online.game.step_events())
 	if not online.session.late_events.is_empty():
 		view.play_late(online.session.late_events)

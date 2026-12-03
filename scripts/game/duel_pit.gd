@@ -362,7 +362,6 @@ func _physics_process(_delta: float) -> void:
 		return
 	sim.step([_p1.sim_input(_p1.poll()), _p2.sim_input(_p2.poll())] as Array[SimInput])
 	view.on_step(sim.events)
-	WeaponMastery.note_events(character, 0, sim.events)
 	_check_ko()
 	_overlay.queue_redraw()
 

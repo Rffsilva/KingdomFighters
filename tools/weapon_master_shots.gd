@@ -1,10 +1,10 @@
 extends SceneTree
 ## Screenshots of the Weapon Master's window (polish round 7, the pictures sample):
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 \
-##     --script res://tools/weapon_master_shots.gd -- out=<file.png> [weapon=war_hammer] [points=400]
+##     --script res://tools/weapon_master_shots.gd -- out=<file.png> [weapon=war_hammer]
 ##     [picks=1,0] [back=<png>] [focus=ender:1] [script=res://scripts/game/weapon_master.gd]
 ## For a phone, run the window at 844x390 (`--resolution 844x390`, screen 844x390x24).
-## `weapon` is the main hand (data/weapons/<id>/<id>.tres), `points` its mastery,
+## `weapon` is the main hand (data/weapons/<id>/<id>.tres),
 ## `picks` the equipped ender and Unique, `focus` the tile to focus (kind:index),
 ## `script` another copy of the window (an older one, for before / after sheets).
 
@@ -44,12 +44,11 @@ func _run() -> void:
 	sheet.level = int(args.get("level", "12"))
 	var weapon: String = args.get("weapon", "war_hammer")
 	sheet.weapons[0] = load("res://data/weapons/%s/%s.tres" % [weapon, weapon])
-	var ms := WeaponMastery.set_for(sheet.weapons[0])
+	var ms := WeaponChoice.set_for(sheet.weapons[0])
 	if ms:
-		sheet.weapon_mastery[String(ms.family)] = int(args.get("points", "0"))
 		var picks: PackedStringArray = args.get("picks", "0,0").split(",")
-		WeaponMastery.pick(sheet, ms, &"ender", int(picks[0]))
-		WeaponMastery.pick(sheet, ms, &"unique", int(picks[1]))
+		WeaponChoice.pick(sheet, ms, &"ender", int(picks[0]))
+		WeaponChoice.pick(sheet, ms, &"unique", int(picks[1]))
 	var m: Node = load(args.get("script", "res://scripts/game/weapon_master.gd")).new()
 	root.add_child(m)
 	m.open(sheet)

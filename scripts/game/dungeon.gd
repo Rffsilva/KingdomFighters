@@ -311,7 +311,6 @@ func _tick() -> void:
 		sim.step([bindings.sim_input(state)] as Array[SimInput])
 		view.local_fighters = [me] as Array[int]
 		view.on_step(sim.events)
-		_note_mastery(sim.events)
 		_knock_torches(sim.events)
 		_keep_solo_run()
 	minimap.explore(_player_tile())
@@ -357,7 +356,6 @@ func _online_tick(state: Dictionary) -> bool:
 	if advanced:
 		view.local_fighters = [me] as Array[int]
 		view.on_step(sim.events)
-		_note_mastery(sim.events)
 		_knock_torches(sim.events)
 		if sim.tick % REPORT_TICKS == 0:
 			_report_to_server()
@@ -693,13 +691,6 @@ func _go_up_online() -> void:
 	OnlineMode.resume = back
 	CourtyardScene.arrive_at = &"hall"
 	open_scene.call(ONLINE)
-
-
-## Weapon mastery (WeaponMastery): this player's weapon hits count toward
-## their main hand family's next move; a new rank says so once.
-func _note_mastery(events: Array[Dictionary]) -> void:
-	if WeaponMastery.note_events(character, me, events) > 0:
-		_say(WeaponMastery.rank_line(character))
 
 
 func _say(text: String) -> void:

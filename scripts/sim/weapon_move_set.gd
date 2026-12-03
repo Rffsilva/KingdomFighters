@@ -4,12 +4,12 @@ extends Resource
 ## 2026-11-03, docs/design/weapon-customization.md): 3 Combo enders (the
 ## chain's third hit; the first is the family's heavy move) and 3 Uniques (the
 ## first is the family's Unique). They are equally strong with different
-## purposes. A character equips one of each at the Weapon Master; the extras
-## unlock through weapon mastery (WeaponMastery). Written by
+## purposes. A character equips one of each at the Weapon Master; all are open
+## from the start (no mastery since 2026-12-03). Written by
 ## tools/gen_weapon_moves.py into data/weapon_moves/.
 ##
 ## The sim never reads this: the picked moves are baked into a copy of the
-## weapon when the fighter is built (WeaponMastery.bake), so a fighter's
+## weapon when the fighter is built (WeaponChoice.bake), so a fighter's
 ## weapon still has one heavy and one Unique.
 
 @export var family: StringName

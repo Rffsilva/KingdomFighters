@@ -464,8 +464,6 @@ func tick_once(state: Dictionary) -> void:
 	run.step(inputs)
 	sim.step(inputs)
 	view.on_step(sim.events)
-	if WeaponMastery.note_events(character, 0, sim.events) > 0:
-		_say(WeaponMastery.rank_line(character), STYLE.grace)
 	_ticks += 1
 	_read_events()
 	_gate_warning()
@@ -567,8 +565,6 @@ func _tick_online(state: Dictionary) -> void:
 		return
 	if advanced:
 		view.on_step(sim.events)
-		if WeaponMastery.note_events(character, _me, sim.events) > 0:
-			_say(WeaponMastery.rank_line(character), STYLE.grace)
 		_ticks += 1
 		_read_events()
 		_gate_warning()
