@@ -29,6 +29,17 @@ Recommendation: **B**. It looks open while the sim only ever holds one zone.
 
 ### 3.2 A region
 
+**The shape since 2026-12-03 (Ricardo: the land "feels super small and square only map is an horrible design"; built, numbers Proposed).** A land is a **fixed, branching map**, the same every time (`WorldRegion.layout_seed`; camps, hard camps, the ambush and dressing still come from the outing's seed):
+- 12000 x 12000 px (`half_px` 6000, `cells` 10, cells of 1200 px): about four times the old area. Only the carved cells are walkable (`WorldMap.open_cells`, `is_open`); the rest is the land's own wild country (water and reeds, a tree line or cliffs by theme), solid, as `wild` obstacles in row runs.
+- **The castle gate** at the south edge (`map.gate`) is the only way in and out: Interact there returns to the castle. There is no waypoint flag; in a god's arena the way out is the portal behind the party. The safe ring, the Quartermaster and the board stand just inside the gate.
+- A **trunk** leads north to the **central clearing** (`hub`, 2 x 2 cells) that holds the god's portal (`hoard_gate`) and the four braziers.
+- **Four branches** of 4 to 5 cells leave the clearing, each with 2 to 3 camps and **a field boss's yard at its tip** (`map.branches`, tip last, in `boss_camps` order). **Spurs** of 1 to 2 cells hold the dungeon mouth, the spring and the beacon.
+- **The boss's flame** (Ricardo's pick): a beaten boss leaves its flame in its yard (`map.flames`). Interact there carries every living player within 600 px to that boss's lit brazier in the clearing, and Interact at a lit brazier carries them back; never while that yard is awake. A sim input (`SimInput.flame`, `NetInput.FLAME_BIT`, `WorldRunner.ride_flame`), so parties agree.
+- **The full map** (M, pad Back, tap the minimap): the cells seen so far, fog on the rest (the beacon lifts it), the gate, clearing, lit braziers, camps and bosses seen.
+- Monsters have no pathfinding, so a path is a whole cell wide and loose obstacles on it are few; patrols walk along the branches.
+
+The older lattice notes below describe what a land holds; where they say waypoint or outpost corner, the lines above win.
+
 A region is `WorldRegion` data next to `DungeonTheme` (`data/world/regions/<theme>.tres`): race, level band, look (reuse `DungeonLook` floor colors, dressing and music) and POI counts. Its map is a 5 x 5 lattice of 1200 px cells, generated from the seed:
 
 - **Outpost** (arrival point): a safe ring, the region's waypoint, a Quartermaster selling the courtyard stalls' potions. No monsters inside.

@@ -441,7 +441,8 @@ static func _make_ground(map: WorldMap, rng: DungeonRng) -> void:
 	_set_ground(map, map.mast, &"moss", 0)
 	_set_ground(map, map.spring, &"moss", 0)
 	for camp in map.camps:
-		_set_ground(map, camp.center, &"mud", 0)
+		# A boss yard is dry ground right across (its ring is wider than one patch).
+		_set_ground(map, camp.center, &"mud", 1 if camp.has("boss") else 0)
 
 
 static func _set_ground(map: WorldMap, p: Vector2i, kind: StringName, grow: int) -> void:
