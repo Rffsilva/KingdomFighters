@@ -17,6 +17,8 @@ func _init() -> void:
 	var tests: Array[Callable] = [
 		test_tap_casts_with_the_same_frames_as_a_press,
 		test_hold_aims_and_release_casts_toward_the_aim,
+		test_cast_bar_flies_where_the_stick_points_at_the_end,
+		test_manual_casting_works_with_combat_options_on,
 		test_combo_while_holding_cancels_the_cast,
 		test_heal_with_no_direction_lands_on_yourself,
 		test_heal_with_a_direction_lands_on_the_ally_that_way,
@@ -200,3 +202,36 @@ func test_cast_indicator_shapes() -> void:
 	var tap := _sim(HEAL)
 	_hold(tap, 3, 0)
 	_check(not CastIndicator.showing(tap, tap.fighters[0], 0), "a tap shows nothing")
+
+
+## A cast with a cast bar flies where the stick points when the bar ends, not where it began.
+func test_cast_bar_flies_where_the_stick_points_at_the_end() -> void:
+	var sim := _sim(SHARD)
+	var press := SimInput.new()
+	press.special_1 = true
+	press.move_dir = 0
+	_step(sim, press)
+	var turn := SimInput.new()
+	turn.move_dir = 6
+	for t in 4:
+		_step(sim, turn)
+	_check(sim.fighters[0].facing == 6, "the stick turns the caster during the cast bar (facing %d)" % sim.fighters[0].facing)
+
+
+## Combat options on (any kind automated): a held Skill button still casts on release.
+func test_manual_casting_works_with_combat_options_on() -> void:
+	var sim := _sim(SHARD)
+	var held := _held()
+	held.auto_flags = AutoFlags.COMBO
+	for t in 30:
+		_step(sim, held)
+	var up := SimInput.new()
+	up.auto_flags = AutoFlags.COMBO
+	_step(sim, up)
+	_check(sim.fighters[0].action == SHARD, "release casts with Combo automated")
+	var blocker := _sim(SHARD)
+	var d := SimInput.new()
+	d.auto_flags = AutoFlags.COMBO
+	d.defense_held = true
+	_step(blocker, d)
+	_check(blocker.fighters[0].defense_held, "Block's hold survives auto combat")
