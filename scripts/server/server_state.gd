@@ -627,8 +627,12 @@ func _text(op: Dictionary, key: String) -> String:
 func _register(op: Dictionary) -> Dictionary:
 	var invite := _text(op, "invite")
 	var info := kingdoms.invite_info(invite)
-	if not info.get("valid", false) or info.type != "access":
+	if not info.get("valid", false):
 		return fail("not_invited")
+	# A Kingdom invite also makes an account (Proposed 2026-12-03): the account
+	# joins that Kingdom in the same step, so a full Kingdom makes nothing.
+	if info.type == "kingdom" and not kingdoms.has_room(info.kingdom):
+		return fail("full")
 	var email := AccountBook.clean_email(_text(op, "email"))
 	if not AccountBook.is_email(email, rules.email_max):
 		return fail("bad_email")
@@ -647,7 +651,11 @@ func _register(op: Dictionary) -> Dictionary:
 	var token := accounts.open_session(account.id, rules.session_days)
 	_send_confirmation(account)
 	_save()
-	return {"ok": true, "token": token, "account": _view(account), "recovery_key": key}
+	var answer := {"ok": true, "token": token, "account": _view(account), "recovery_key": key}
+	if info.type == "kingdom":
+		answer["kingdom"] = info.kingdom
+		answer["kingdom_name"] = info.kingdom_name
+	return answer
 
 
 ## Mails the link that confirms the account's email (8 letters and digits,

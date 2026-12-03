@@ -91,8 +91,8 @@ func _run() -> void:
 	_check(await _until(func(): return alice.page == KingdomsScreen.Page.LIST and _has_text(alice, "Home")), "a Kingdom is made and listed")
 	_press_starting(alice, "Home")
 	_check(await _until(func(): return alice.page == KingdomsScreen.Page.KINGDOM), "its page opens")
-	_check(_has_text(alice, "Make an invite code") and _has_text(alice, "Hold to delete the Kingdom"), "the owner sees invite and delete")
-	_press(alice, "Make an invite code")
+	_check(_has_text(alice, "Copy invite link") and _has_text(alice, "Hold to delete the Kingdom"), "the owner sees invite and delete")
+	_press(alice, "Copy invite link")
 	_check(await _until(func(): return alice._invite_code != ""), "an invite code is made")
 	var code: String = alice._invite_code
 	_check(code.length() == 8, "of 8 letters")
@@ -143,7 +143,7 @@ func _run() -> void:
 	_check(not _has_text(bob, "Access to the test"), "a player doesn't see the access page")
 	_press_starting(bob, "Home")
 	_check(await _until(func(): return bob.page == KingdomsScreen.Page.KINGDOM), "Bob opens it")
-	_check(not _has_text(bob, "Make an invite code") and _has_text(bob, "Leave the Kingdom"), "a player makes no codes and may leave")
+	_check(not _has_text(bob, "Copy invite link") and _has_text(bob, "Leave the Kingdom"), "a player makes no codes and may leave")
 	AccountSession.save_token(_url, "", SESSION)
 	var carol := await _screen(invite)
 	_check(await _until(func(): return carol.page == KingdomsScreen.Page.SIGN_IN), "a spent access link shows the sign-in page")
@@ -155,6 +155,23 @@ func _run() -> void:
 	_check(await _until(func(): return alice.page == KingdomsScreen.Page.KINGDOM and alice._members.size() == 2), "Alice sees two members")
 	_press(alice, "Kick")
 	_check(await _until(func(): return alice.page == KingdomsScreen.Page.KINGDOM and alice._members.size() == 1), "she kicks Bob")
+
+	# Dana: a Kingdom invite alone, no access link, no account.
+	var join_token := str(_state.kingdoms.make_invite(str(alice.kingdom.code), int(alice.account.id)).token)
+	AccountSession.save_token(_url, "", SESSION)
+	var dana := await _screen("", join_token)
+	_check(await _until(func(): return dana.page == KingdomsScreen.Page.REGISTER and _has_text(dana, "Create the account")), "a join link alone opens the register page")
+	_check(_has_text(dana, "I already have an account"), "with a way to sign in instead")
+	var entered := []
+	dana.enter_requested.connect(func(entry: Dictionary): entered.append(entry))
+	_type(dana, "name", "Dana")
+	_type(dana, "email", "dana@x.com")
+	_type(dana, "password", "danapassword")
+	_press(dana, "Create the account")
+	_check(await _until(func(): return dana.page == KingdomsScreen.Page.KEY), "Dana's account is made with the Kingdom invite")
+	_press(dana, "I saved it")
+	_check(entered.size() == 1 and str(entered[0].code) == str(alice.kingdom.code) and str(entered[0].name) == "Home", "she goes on into the Kingdom's room")
+	_check(_state.kingdoms.invite_info(join_token).get("valid", false) == false, "and the invite is spent")
 
 	# A wrong password, then the recovery key.
 	var again := await _screen("")

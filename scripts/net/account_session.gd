@@ -61,7 +61,7 @@ static func error_text(code: String) -> String:
 		"unreachable": return "Could not reach the game server."
 		"refused": return "The game server refused the request."
 		"bad_token": return "Your sign-in ended. Sign in again."
-		"not_invited": return "Kingdom Fighters is in a private test. You need an access link from the game's owner to make an account."
+		"not_invited": return "Kingdom Fighters is in a private test. You need an invite link from a friend's Kingdom to make an account."
 		"bad_login": return "That email and password don't match."
 		"locked": return "Too many tries. Wait ten minutes, or reset your password."
 		"bad_email": return "That doesn't look like an email address."
