@@ -21,9 +21,9 @@ const RULES := {
 	&"gambler": {"quest": "", "level": OPEN_ALL_LEVEL, "hint": "Reach level 5."},
 	# The Marshal (Battles step 1) opens at his own level, not with everything at level 5 (`late`).
 	&"marshal": {"quest": "", "level": Marshal.OPEN_LEVEL, "late": true, "gated": true, "hint": "Reach level 10."},
-	# The keep's great hall (the throne room, The castle step 1; folded into the courtyard 2026-11-14) opens with the Marshal:
+	# The keep's great hall (the throne room, The castle step 1; folded into the courtyard 2026-11-14) is open from level 1 (2026-12-03):
 	# its stations (table, roll, map, tree) read this rule too (`HALL_STATIONS`).
-	&"throne": {"quest": "", "level": CourtyardLayout.OPEN_LEVEL, "late": true, "gated": true, "hint": "Reach level 10."},
+	&"throne": {"quest": "", "level": CourtyardLayout.OPEN_LEVEL, "late": true, "gated": true, "hint": ""},
 	&"online": {"quest": "", "level": OPEN_ALL_LEVEL, "hint": "Reach level 5."},
 	&"duel_pit": {"quest": "", "level": OPEN_ALL_LEVEL, "hint": "Reach level 5."},
 }

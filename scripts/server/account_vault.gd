@@ -227,3 +227,19 @@ static func limit_chest(held: Dictionary, chest: Dictionary, allow: Dictionary) 
 	chest["gold"] = int(held.get("gold", 0)) + allow.gold
 	allow.gold = 0
 	return chest
+
+
+## The family's trade XP after a device's save: the server alone raises it (`checked`), else the higher of the two stands.
+static func keep_trades(held: Dictionary, chest: Dictionary, checked: bool) -> Dictionary:
+	var before: Dictionary = AccountStore.clean_trades(held.get("trades", {}))
+	var now: Dictionary = AccountStore.clean_trades(chest.get("trades", {}))
+	var out := {}
+	for trade in TradeConfig.TRADES:
+		var xp := int(before.get(str(trade), 0)) if checked else maxi(int(before.get(str(trade), 0)), int(now.get(str(trade), 0)))
+		if xp > 0:
+			out[str(trade)] = xp
+	if out.is_empty():
+		chest.erase("trades")
+	else:
+		chest["trades"] = out
+	return chest

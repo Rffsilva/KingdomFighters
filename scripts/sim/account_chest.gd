@@ -22,6 +22,9 @@ var family_color := ""
 ## The Kingdom's own things when it is kept on this device (a player alone has a Kingdom of one): its treasury
 ## and Renown. An Online Kingdom's are on the game server (ServerState.realm).
 var realm := KingdomState.new()
+## The family's trade XP (docs/design/trades.md): trade id -> XP; TradeConfig.level_of gives the level. A trade level is
+## the account's, not one fighter's. An Online Kingdom keeps it in the account's vault on the server.
+var trades: Dictionary = {}
 ## Boss kills without their unique, per boss (unit id): the chance grows with each
 ## (UniqueTable.miss_percent) until it drops.
 var unique_misses: Dictionary = {}

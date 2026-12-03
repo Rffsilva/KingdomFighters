@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="TradeConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/trade_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+yards = {
+"work_farm": {"name": "The threshing floor", "trade": "field_hand", "good": "food"},
+"work_lumber": {"name": "The woodyard", "trade": "field_hand", "good": "timber"},
+"work_quarry": {"name": "The stoneyard", "trade": "field_hand", "good": "stone"},
+"work_build": {"name": "The scaffold", "trade": "builder", "good": ""}
+}
+stroke_seconds = 2
+clean_window_ms = 500
+clean_percent = 150
+level_percent = 5
+party_percent = 20
+party_window_seconds = 60
+field_minutes = 10
+field_cart_depth = 2
+build_percent = 200
+renown_per_hour = 200000
+xp_per_stroke = 1
+level_xp_step = 150
+max_level = 20
+shift_percent = 10
+shift_max_seconds = 28800
+report_seconds = 20
+max_strokes_per_second = 1
+max_report_seconds = 120
+session_gap_seconds = 120
+week_seconds = 604800

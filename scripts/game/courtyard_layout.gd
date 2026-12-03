@@ -11,8 +11,8 @@ extends Resource
 ## fences, the well and the tables are solid (SimConfig.walls); the places the character can use are `spots`. The
 ## outline is an octagon cut out of the rectangle with stepped solid rects (`outline_cuts`).
 
-## The level the great hall opens at (StopReveal `throne`).
-const OPEN_LEVEL := 10
+## The level the great hall opens at (StopReveal `throne`): from level 1 since 2026-12-03 (Trades; the Marshal stays at 10).
+const OPEN_LEVEL := 1
 const ENABLED_FOR_ALL := true
 ## Tests turn the hall on without anything else.
 static var force_on := false
