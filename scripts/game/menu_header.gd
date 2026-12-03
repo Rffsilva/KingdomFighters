@@ -2,7 +2,7 @@ class_name MenuHeader
 extends HBoxContainer
 ## The title row every Kingdom menu shares (2026-11-01, docs/design/menu-ui.md):
 ## the screen's title on the left, then the character's strip (name and level, an
-## XP bar, Health, gold) and a Stats button that opens every
+## XP bar, Health and Mana, gold) and a Stats button that opens every
 ## number of the character over the menu (Tab, or the pad's View button).
 ## A menu puts `MenuHeader.new()` where its title label was, keeps writing
 ## `header.title.text`, calls `show_character` when it opens and when the gold
@@ -217,6 +217,8 @@ func show_character(sheet: CharacterSheet, gold := -1, rules: StatRules = null) 
 	_xp.value = need if need <= 0 else sheet.xp
 	_xp.tooltip_text = "Highest level" if need <= 0 else "%d / %d XP" % [sheet.xp, need]
 	var parts := PackedStringArray(["Health %d" % _rules.max_health(p)])
+	if p.has_mana():
+		parts.append("Mana %d" % _rules.max_mana(p))
 	_vitals.text = "   ".join(parts)
 	_fit_key = ""
 	_gold_wanted = gold >= 0

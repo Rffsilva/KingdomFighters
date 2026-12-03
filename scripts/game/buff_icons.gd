@@ -15,7 +15,7 @@ const ICONS: Array[Texture2D] = [
 ]
 ## The effects' names, in Effect order.
 const NAMES: Array[String] = ["Poise", "Movement speed", "Attack speed", "Bonus damage on hit",
-	"Dodge refill", "Faster cooldowns"]
+	"Dodge refill", "Faster Mana refill"]
 ## Icon size and the gap between icons, in px.
 const SIZE := 24.0
 const GAP := 8.0

@@ -523,7 +523,7 @@ const BARRIER_TEXT_SIZE := 13
 const BARRIER_TEXT_X := 170.0
 ## The fight HUD speaks in glyphs (Ricardo's rule: visual language over text): a player's bars are a heart,
 ## a bolt and a drop, the Super gauge a star, the Barrier a shield and Delayed damage an hourglass.
-const BAR_GLYPHS := {"Health": &"health"}
+const BAR_GLYPHS := {"Health": &"health", "Mana": &"mana"}
 const HUD_GLYPH := 14.0
 ## A dodge pip's radius.
 const PIP_RADIUS := 7.0
@@ -948,9 +948,7 @@ func on_step(events: Array[Dictionary]) -> void:
 				_popups.append(_popup("+%d" % e.amount, target.pos, STYLE.type_colors(&"holy")[1]))
 			"pickup":
 				# Coins only sound and count in the gold total, see _draw_hud.
-				if e.kind == &"recall":
-					_popups.append(_popup("READY", target.pos, STYLE.mana.lightened(0.35)))
-				elif e.kind != &"gold":
+				if e.kind != &"gold":
 					_popups.append(_popup("+%d" % e.amount, target.pos,
 						(STYLE.health if e.kind == &"health" else STYLE.mana).lightened(0.35)))
 
@@ -4864,7 +4862,14 @@ func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary, buttons :=
 	var cost_color := color
 	if state == SkillSlots.State.SHORT:
 		cost_color = STYLE.health.lightened(0.35)
-	_text_centered(Vector2(text_x, rect.position.y + 43), slot.cost, 10, cost_color, text_width)
+	if int(slot.get("mana_cost", 0)) > 0 and slot.cooldown_left <= 0 and state != SkillSlots.State.LOCKED:
+		# A Special's price is a drop and a number; short of Mana it turns red and the slot stays dim.
+		var drop_color := STYLE.mana.lightened(0.35) if state != SkillSlots.State.SHORT or not "mana" in slot.short \
+			else STYLE.health.lightened(0.35)
+		_draw_glyph(Vector2(text_x - 10, rect.position.y + 40), &"mana", 11.0, drop_color)
+		_text_centered(Vector2(text_x + 6, rect.position.y + 43), slot.cost, 10, cost_color, text_width)
+	else:
+		_text_centered(Vector2(text_x, rect.position.y + 43), slot.cost, 10, cost_color, text_width)
 	if state == SkillSlots.State.LOCKED:
 		draw_line(rect.position + Vector2(6, rect.size.y - 8), rect.position + Vector2(rect.size.x - 6, 8), Color(STYLE.health, 0.7), 2.0)
 
@@ -5142,6 +5147,7 @@ func _draw_hud() -> void:
 	_draw_poise(Vector2(20, 20), player)
 	_draw_health_cues(Vector2(20, 20), player)
 	_draw_dodge_pips(Vector2(20, 46), player)
+	_draw_mana_bar(Vector2(20, 72), player)
 	_draw_super_gauge(Vector2(270, 72), player)
 	if player.buff:
 		BuffIcons.draw_row(self, STYLE, player.buff, Vector2(270, 16))
@@ -5226,6 +5232,7 @@ func _draw_duel_hud() -> void:
 		_draw_bar(Vector2(x, 36), "Health", f.health(), f.max_health(), STYLE.health, f.stagger())
 		_draw_poise(Vector2(x, 36), f)
 		_draw_dodge_pips(Vector2(x, 62), f)
+		_draw_mana_bar(Vector2(x, 88), f)
 		_draw_super_gauge(Vector2(x, 114), f)
 		_hud_corner(Vector2(0, 720) if side == 0 else Vector2(1280, 720))
 		_draw_skill_bar(f, 20.0 if side == 0 else 1260.0 - SKILL_BAR_WIDTH, "side%d" % side)
@@ -5365,6 +5372,12 @@ func _draw_super_gauge(pos: Vector2, f: FighterState) -> void:
 	_text(pos + Vector2(size.x + 8, 15), "%d" % stock, 18,
 		STYLE.grace if stock > 0 else Color(STYLE.bone, 0.5))
 	_draw_glyph(pos + Vector2(size.x + 36, 9), &"super", HUD_GLYPH, STYLE.grace if stock > 0 else Color(STYLE.bone, 0.5))
+
+
+## The Mana bar under Health (a drop glyph and the numbers), while the fighter has a bar at all.
+func _draw_mana_bar(pos: Vector2, f: FighterState) -> void:
+	if f.max_mana() > 0:
+		_draw_bar(pos, "Mana", f.mana(), f.max_mana(), STYLE.mana)
 
 
 ## `staggered`: Delayed damage, drawn over the end of the

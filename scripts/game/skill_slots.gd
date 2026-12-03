@@ -8,11 +8,12 @@ extends RefCounted
 enum State { READY, SHORT, LOCKED, EMPTY }
 
 
-## One entry per slot, in input order: {action, skill, state, fill, cost, short, cooldown_left, cooldown_total}.
-## `level` is the Skill's level (trinity step 6b, 1 when it has none).
-## `fill` (0 to 1) is how much of the cost is held (a cooling Special: how much of its cooldown has passed), `cost`
-## the text to show (a Special: its cooldown, or the time left while it cools) and `short` which resources are
-## missing (any of "cooldown", "gauge"). `cooldown_left` and `cooldown_total` are in ticks (0: no cooldown).
+## One entry per slot, in input order: {action, skill, state, fill, cost, short, mana_cost, cooldown_left, cooldown_total, level}.
+## `level` is the Skill's level (1 when it has none). `fill` (0 to 1) is how much of the cost is held (Mana, the gauge,
+## or how much of a control Special's cooldown has passed), `cost` the text to show (a Special: its Mana as a number,
+## the time left while a control Special cools; a Super: its bars) and `short` which resources are missing (any of
+## "mana", "cooldown", "gauge"). `mana_cost` is whole Mana (0: none). `cooldown_left` and `cooldown_total` are in
+## ticks (0: no cooldown; only control Specials have one).
 static func slots(sim: CombatSim, f: FighterState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var specials := f.specials()
@@ -27,7 +28,7 @@ static func slots(sim: CombatSim, f: FighterState) -> Array[Dictionary]:
 
 static func _slot(sim: CombatSim, f: FighterState, action: String, skill: ActionData) -> Dictionary:
 	var slot := {"action": action, "skill": skill, "state": State.EMPTY, "fill": 0.0, "cost": "", "short": [],
-		"cooldown_left": 0, "cooldown_total": 0, "level": 1}
+		"mana_cost": 0, "cooldown_left": 0, "cooldown_total": 0, "level": 1}
 	if skill == null:
 		return slot
 	slot.level = int(f.stats.skill_levels.get(skill.data_path(), 1))
@@ -51,6 +52,7 @@ static func _slot(sim: CombatSim, f: FighterState, action: String, skill: Action
 		fill = minf(fill, float(f.super_milli) / gauge_cost)
 	slot.fill = fill
 	slot.short = short
+	slot.mana_cost = mana_cost / 1000
 	slot.cooldown_left = cooldown_left
 	slot.cooldown_total = maxi(cooldown_total, cooldown_left)
 	if gauge_cost > 0:
@@ -59,8 +61,6 @@ static func _slot(sim: CombatSim, f: FighterState, action: String, skill: Action
 		slot.cost = seconds_text(cooldown_left)
 	elif mana_cost > 0:
 		slot.cost = "%d" % (mana_cost / 1000)
-	elif cooldown_total > 0:
-		slot.cost = seconds_text(cooldown_total)
 	else:
 		slot.cost = ""
 	if not sim.has_class_for(f, skill):
