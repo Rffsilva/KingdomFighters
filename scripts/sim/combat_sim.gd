@@ -828,8 +828,8 @@ func cooldown_ticks_of(f: FighterState, a: ActionData) -> int:
 	return a.cooldown_ticks if a.is_special else 0
 
 
-## The Mana a Special costs (x1000): its own, cut by Focus attributes and the Hex Siphon unique, then by a
-## cost buff. Supers and every other action cost none (ActionData.mana_cost is 0).
+## The Mana a Special costs (x1000): its own, cut by Focus attributes and the Hex Siphon unique.
+## Supers and every other action cost none (ActionData.mana_cost is 0).
 func mana_cost_milli(f: FighterState, a: ActionData) -> int:
 	var cost := a.mana_cost * 1000
 	if a.is_special and cost > 0:
@@ -837,7 +837,7 @@ func mana_cost_milli(f: FighterState, a: ActionData) -> int:
 		if f.unique_mask & Uniques.bit(Uniques.HEX_SIPHON):
 			cut += Uniques.value(f.stats, Uniques.HEX_SIPHON, 2)
 		cost = cost * maxi(0, 100 - cut) / 100
-	return _apply_cost_buff(f, cost)
+	return cost
 
 
 ## The damage a hit counts for when it refills Mana: with the part Intelligence added taken out (Intelligence only
@@ -897,10 +897,6 @@ func super_max_milli(f: FighterState = null) -> int:
 		# Add max Super gauge attributes: a percent of a bar each.
 		capacity += f.stats.armor_attribute(AttributeData.Effect.ADD_SUPER_CAPACITY) * config.super_bar_size * 10
 	return capacity * f.stats.spirit_percent() / 100 if f else capacity
-
-
-func _apply_cost_buff(f: FighterState, cost: int) -> int:
-	return cost * f.buff.cost_percent / 100 if f.buff else cost
 
 
 func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.NONE) -> void:

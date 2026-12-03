@@ -246,9 +246,9 @@ static func _resources(c: SimConfig, r: StatRules, h: Color) -> String:
 	return _part("Resources", h) + """[b]Health[/b]: at zero, you're down.
 Attacks cost nothing: only their frames limit them (startup, active, recovery). There is no Stamina and no Mana.
 [b]Dodge charges[/b]: you hold %d dodge charges, shown as pips under your Health bar. A dodge spends one, and one comes back every %d seconds. With none left you cannot dodge.
-[b]Cooldowns[/b]: every Special has its own cooldown, shown on its button as a dark sweep that clears when it is ready (there is no Mana). A Special only starts when its cooldown is over. Each Combo or Unique hit takes %s seconds off every running Special cooldown, Special damage takes none, so weapon attacks bring your Specials back sooner.
+[b]Mana[/b]: every Special costs Mana, shown on its button. Each point of damage your Combo and Unique hits deal gives %s Mana back (Special damage gives none), and it refills with time. A Special that Stuns, Roots, Knocks back or Interrupts also waits on a cooldown, shown as a dark sweep.
 [b]SG[/b] (the Super gauge): %d bars of %d points each, spent by Supers (1 or 2 bars). It fills from damage dealt with attacks and Specials, and a little from damage taken: %s points per point of damage you deal, %s per point you take. Low levels deal and take less damage, so they fill it faster: %s as fast at level 1, sliding down to normal at level %d. Supers fill no one's gauge. Spirit makes it fill faster and hold more than %d bars.""" % [
-		r.dodge_charges, r.dodge_recharge_ticks / 60, _num(c.cooldown_shave_ticks_per_hit / 60.0, 2), c.super_bars, c.super_bar_size,
+		r.dodge_charges, r.dodge_recharge_ticks / 60, _num(c.mana_gain_percent / 100.0, 2), c.super_bars, c.super_bar_size,
 		_milli(c.super_gain_milli_per_damage), _milli(c.super_taken_milli_per_damage),
 		"%s×" % _num(r.super_gain_percent_at_first_level / 100.0, 2), r.max_level,
 		c.super_bars]
@@ -290,7 +290,7 @@ static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
 [b]Schools[/b]: every attack belongs to a school, and the stat of that school grows its damage by %s%% per point. A hybrid action (a hybrid weapon's own moves, or a Skill that needs two stats) is grown by both its stats at %s%% a point each, on a %d%% base: ahead of a pure build at low points, behind past about 100. Melee (Strength), Ranged (Precision), Spells (Intelligence) and Incantations (Spirit). A weapon's Combo and Unique use the school of the weapon; a Skill uses its own type.
 [b]Strength[/b]: Melee damage, and %d%% more max poise and poise damage dealt per point.
 [b]Precision[/b]: Ranged damage, and a flat amplifier on all your damage and healing, whatever the school: +%s%% per point.
-[b]Intelligence[/b]: Spell damage, and your Special cooldowns are %s%% shorter per point.
+[b]Intelligence[/b]: Spell damage, and your max Mana is %s higher per point (the bar's size only).
 [b]Spirit[/b]: Incantation damage, more healing (%s%% per point), and the Super gauge holds %s more gauge points per point (%s of a bar), so it can go past %d bars. A bigger gauge fills just as fast per bar: gauge gained is the damage times the gauge's size over the base size.
 [b]Regeneration[/b]: no stat changes it. Health refills from empty in {health} seconds, for everyone.
 [b]Carry Weight[/b]: +%d carry capacity per point. Capacity is how much weight in armor you can wear (weapons weigh nothing): a piece that would take you over it cannot be put on, and Reset points takes armor off, helm first, until you fit. Heavier armor protects more, and it's your main way to stay alive. You start with %d, plus %d per level.
@@ -299,7 +299,7 @@ static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
 		_num(r.hybrid_damage_tenths_per_point / 10.0, 2), r.hybrid_base_percent,
 		r.poise_percent_per_point,
 		_num(r.amplifier_hundredths_per_point / 100.0, 2),
-		_num(r.cooldown_cut_tenths_per_point / 10.0, 1),
+		str(r.mana_per_point),
 		_num(r.school_damage_tenths_per_point / 10.0, 1),
 		_milli(r.super_capacity_milli_per_point), bars_per_point, c.super_bars,
 		r.carry_capacity_per_point, r.base_carry_capacity, r.carry_capacity_per_level, r.health_per_point]
