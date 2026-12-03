@@ -1,6 +1,6 @@
 extends Control
-## The title screen the game opens on: Battle, Kingdom (characters_screen.gd:
-## the character slots, then Kingdom mode for a character), Settings and Info.
+## The title screen the game opens on: Play (the one door: a saved sign-in goes Online, else a page
+## with With friends and Solo; no server address goes solo), Battle, Settings and Info.
 ## Battle holds Tutorial and Training Room (Versus was removed 2026-12-03: the Duel Pit is the one 1 vs 1 door); coming back
 ## from one of them reopens Battle. Info has two tabs: What is Kingdom Fighters? (a
 ## short pitch, then the longer description, from ABOUT_PITCH and ABOUT_TEXT)
@@ -21,27 +21,21 @@ const SURVIVORS := "res://scenes/survivors.tscn"
 const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
 const ONLINE := "res://scenes/online.tscn"
 
-const ABOUT_PITCH := "Raise a family of fighters, send them out from your castle and watch each one grow from a blank shell into a legend. Punishing, deliberate combat with the frame data of a fighting game, roguelike Skill drafts, solo or with friends."
-const ABOUT_TEXT := """[b]A family, not a single hero[/b]
-You name a family of fighters, a dynasty of warriors passing their craft down the generations. Every member starts at level 1 as a blank shell and grows to their peak at level 30. Their stats, their weapons and the Skills they draft make each one different, and older members can mentor the young.
+const ABOUT_PITCH := "An online Kingdom you build with your friends. Everybody helps in their own way."
+const ABOUT_TEXT := """[b]Fight together[/b]
+Tank, heal or deal damage. Skills have cooldowns and cast times, and strong enemy attacks are painted on the ground before they land.
 
-[b]Combat[/b]
-Every attack, block, dodge and spell is an action with startup, active and recovery frames, like in a fighting game. Read your opponent, punish their mistakes and chain Combo hits into Specials. Fights are seen from above at a steep isometric angle, like a classic dungeon-crawling action RPG.
+[b]Ten classes[/b]
+Level 1 to 30. A death only costs the run's loot.
 
-[b]Skills[/b]
-Specials have a cooldown that your Combo and Unique hits shorten. Supers spend 1 or 2 bars of the Super gauge (SG); the biggest can cancel almost anything. On a run, Skills are offered at random, weighted by your stats, so no two builds are alike.
+[b]Start[/b]
+Press Play. Alone, the Kingdom tour starts by itself."""
 
-[b]A soft class system[/b]
-Six stats and dozens of weapon families shape ten archetypes, from the Barbarian and the Wizard to the Ranger, the Cleric and the Monk. Nothing locks you in: mix weapons, armor and Skills as your stats allow.
-
-[b]Castle and missions[/b]
-From your castle you equip and prepare, then head out into dungeons and battles across a medieval kingdom touched by magic. There is no loot on the floor: the rewards wait in a chest at the end, one per player. New here? Press Play, and the Kingdom tour starts by itself; the Helper, west of where you arrive, repeats it.
-
-[b]Death[/b]
-A death only costs the run's loot and time.
-
-[b]Play together[/b]
-Go on missions alone or with friends, on one screen or online. Today you can learn the combat step by step in the Tutorial, try it in the Training Room, and fight a duel at the tiltyard's Duel Pit."""
+## Where Play remembers the last door, only to set the default focus.
+const DOOR_PATH := "user://front_door.cfg"
+const DOOR_FRIENDS := "friends"
+const DOOR_SOLO := "solo"
+enum Door { ONLINE, CHOICE, SOLO }
 
 ## An invite link opens Online mode (?access= or ?join=)
 ## once, on the first menu.
@@ -55,6 +49,11 @@ var bindings := InputBindings.new()
 var _main: Control
 var _battle: Control
 var _first_battle_button: Button
+var _choice: Control
+## The two doors of the Play page.
+var _friends_button: Button
+var _solo_button: Button
+var _choice_back: Button
 var _settings: Control
 var _hints: MenuHints
 var _info: Control
@@ -105,6 +104,8 @@ func _ready() -> void:
 	add_child(_main)
 	_battle = _build_battle()
 	add_child(_battle)
+	_choice = _build_choice()
+	add_child(_choice)
 	_settings = _build_settings()
 	add_child(_settings)
 	_sound_test = SoundTest.new()
@@ -163,7 +164,7 @@ func _input(event: InputEvent) -> void:
 		elif _is_tab_switch(event, JOY_BUTTON_RIGHT_SHOULDER, _tab_keys(KEY_E, [KEY_RIGHT, KEY_D])):
 			_switch_info_tab(1)
 			get_viewport().set_input_as_handled()
-	if _battle.visible and event.is_action_pressed("ui_cancel"):
+	if (_battle.visible or _choice.visible) and event.is_action_pressed("ui_cancel"):
 		_show_main()
 		get_viewport().set_input_as_handled()
 	if _settings.visible and not _sound_test.visible and event.is_action_pressed("ui_cancel") \
@@ -182,16 +183,9 @@ func _build_main() -> Control:
 			CharactersScreen.courtyard_slot = SurvivorSave.slot_of_saved()
 			SurvivorSave.resume_next = true
 			get_tree().change_scene_to_file(SURVIVORS), &"continue")
-	var play := _menu_button(column, "Play", func():
-		_open_battle = false
-		SoundPlayer.sfx(&"ui_start")
-		get_tree().change_scene_to_file(KINGDOM), &"kingdom")
+	var play := _menu_button(column, "Play", _play, &"kingdom")
 	if _first_button == null:
 		_first_button = play
-	_menu_button(column, "Online", func():
-		_open_battle = false
-		SoundPlayer.sfx(&"ui_start")
-		get_tree().change_scene_to_file(ONLINE), &"online")
 	_menu_button(column, "Battle", _show_battle, &"battle")
 	_menu_button(column, "Settings", _show_settings, &"settings")
 	_menu_button(column, "Info", _show_info, &"info")
@@ -204,6 +198,102 @@ func _build_main() -> Control:
 	if DesktopShell.is_desktop():
 		release.text = "%s  |  %s" % [DesktopShell.version_line(), release.text]
 	return column.get_parent() as Control
+
+
+## Which door Play opens: Online with a saved sign-in, the two-choice page when signed out, solo with
+## no server address. `token` is the saved sign-in for `url`.
+static func door_for(url: String, token: String) -> Door:
+	if url == "":
+		return Door.SOLO
+	return Door.ONLINE if token != "" else Door.CHOICE
+
+
+static func last_door(path := DOOR_PATH) -> String:
+	var cfg := ConfigFile.new()
+	if cfg.load(path) != OK:
+		return ""
+	return str(cfg.get_value("door", "last", ""))
+
+
+static func remember_door(which: String, path := DOOR_PATH) -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(path)
+	cfg.set_value("door", "last", which)
+	cfg.save(path)
+
+
+func _play() -> void:
+	var url := ServerEndpoint.url()
+	match door_for(url, AccountSession.saved_token(url) if url != "" else ""):
+		Door.ONLINE:
+			_go_online(true)
+		Door.CHOICE:
+			_show_choice()
+		_:
+			_go_solo()
+
+
+func _go_online(skip_single: bool) -> void:
+	_open_battle = false
+	OnlineMode.skip_single = skip_single
+	SoundPlayer.sfx(&"ui_start")
+	get_tree().change_scene_to_file(ONLINE)
+
+
+func _go_solo() -> void:
+	_open_battle = false
+	SoundPlayer.sfx(&"ui_start")
+	get_tree().change_scene_to_file(KINGDOM)
+
+
+## The Play page for a signed-out player: two big tiles.
+func _build_choice() -> Control:
+	var column := _menu_column(48)
+	(column.get_child(0) as Label).text = "Play"
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14 if UiTheme.small_screen() else 24)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(row)
+	_friends_button = _tile(row, "With friends", "Build a Kingdom together", &"online", func():
+		remember_door(DOOR_FRIENDS)
+		_go_online(false))
+	_solo_button = _tile(row, "Solo", "Your own Kingdom", &"kingdom", func():
+		remember_door(DOOR_SOLO)
+		_go_solo())
+	_choice_back = _menu_button(column, UiTheme.back_text(), _show_main, &"back")
+	column.get_parent().visible = false
+	return column.get_parent()
+
+
+## A big tile: an emblem over a name and one short line.
+func _tile(row: HBoxContainer, title: String, line: String, icon: StringName, on_press: Callable) -> Button:
+	var small := UiTheme.small_screen()
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(250, 150) if small else Vector2(300, 230)
+	b.pressed.connect(on_press)
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 4 if small else 10)
+	b.add_child(box)
+	var size := 56 if small else 96
+	var chip := ItemIcon.new()
+	chip.custom_minimum_size = Vector2(size, size)
+	chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(chip)
+	chip.set_emblem(ItemIcons.menu_texture(icon))
+	for text in [title, line]:
+		var l := Label.new()
+		l.text = text
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_font_size_override("font_size", 24 if text == title else 15)
+		box.add_child(l)
+	row.add_child(b)
+	return b
 
 
 ## Battle: the fighting modes.
@@ -455,9 +545,17 @@ func _show_main() -> void:
 	_settings.visible = false
 	_info.visible = false
 	_battle.visible = false
+	_choice.visible = false
 	_main.visible = true
 	_hints.set_items([MenuHints.MOVE, MenuHints.SELECT])
 	_first_button.grab_focus()
+
+
+func _show_choice() -> void:
+	_main.visible = false
+	_choice.visible = true
+	_hints.set_items([MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
+	(_solo_button if last_door() == DOOR_SOLO else _friends_button).grab_focus()
 
 
 func _show_battle() -> void:

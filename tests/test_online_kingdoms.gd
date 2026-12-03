@@ -105,6 +105,7 @@ func _run() -> void:
 		mode.queue_free()
 		await process_frame
 		await process_frame
+	await _skip_single_tests(alice, home)
 	await _rejoin_tests(alice, home)
 	AccountSession.save_token(_url, "", SESSION)
 	if _failures.is_empty():
@@ -114,6 +115,38 @@ func _run() -> void:
 		for f in _failures:
 			printerr("FAIL: " + f)
 		quit(1)
+
+
+## Play's one front door: an account with one Kingdom goes on to its character step (the list stays
+## behind Back); with several, the list shows as before; without the flag the list always shows.
+func _skip_single_tests(alice: Dictionary, home: Dictionary) -> void:
+	AccountSession.save_token(_url, alice.token, SESSION)
+	for flagged in [false, true]:
+		OnlineMode.skip_single = flagged
+		var mode := OnlineMode.new()
+		mode.server_url = _url
+		root.add_child(mode)
+		if flagged:
+			_check(await _until(func(): return mode.screen == OnlineMode.Screen.START and str(mode._kingdom.get("code", "")) == str(home.code)),
+					"one Kingdom skips the list to the character step")
+			_check(mode._kingdoms.page == KingdomsScreen.Page.LIST, "the list is behind it")
+		else:
+			_check(await _until(func(): return mode._kingdoms.page == KingdomsScreen.Page.LIST), "without Play's flag the list shows")
+			await process_frame
+			_check(mode.screen == OnlineMode.Screen.KINGDOMS, "and stays")
+		_check(not OnlineMode.skip_single, "the flag is used up")
+		mode.queue_free()
+		await process_frame
+	_ask({"op": "create_kingdom", "token": alice.token, "name": "Second"})
+	OnlineMode.skip_single = true
+	var several := OnlineMode.new()
+	several.server_url = _url
+	root.add_child(several)
+	_check(await _until(func(): return several._kingdoms.page == KingdomsScreen.Page.LIST), "two Kingdoms show the list")
+	await process_frame
+	_check(several.screen == OnlineMode.Screen.KINGDOMS, "several Kingdoms are not skipped")
+	several.queue_free()
+	await process_frame
 
 
 ## A room lost to the connection is entered again by itself: straight back in
