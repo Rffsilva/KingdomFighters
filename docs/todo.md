@@ -21,6 +21,21 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 
 **Size**: S (a small change in one system), M (a feature, one PR), L (several PRs or a new system). When something this entry waited for is built, change its status in the same PR. Ideas with no decision behind them belong in [decisions.md](decisions.md) under "Later", not here.
 
+## Coherence review (2026-12-03, report: https://claude.ai/artifact/KpvoNU9H2rAmhoSjPTyWKQ; decisions log 2026-12-03)
+
+- [ ] **Hand-check the Kingdom fixes**: as a plain member of an Online Kingdom, order a building, an outbuilding, a market swap and a tree passive, and see cancel and refund refused; a fighter under level 30 raises the Kingdom's Renown; an old Kingdom with courtyard levels gets its gold and goods back once ("Courtyard levels refunded" in the ledger); the castle table has two pages and the Great Tree's Artisan, Delver and Warlord rows show six seals. (added 2026-12-03, coherence thread; design: [castle-management.md](design/castle-management.md))
+  **Status:** ready · **Size:** S · **Waiting for:** nothing (Ricardo, in the game; needs a server release)
+- [ ] **One name for the reward grades (A1)**: Medium and Hardcore are no longer difficulties, but Survivor mode and Battles pay with Medium's column (150% gold and XP, one more gear and jewel roll). Move those numbers to the modes' own configs, then delete the enum columns. (added 2026-12-03, coherence thread)
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **Combat leftovers (B5 to B8 of the report)**: shrink the Perfect Block rewards to a stun and one bonus hit; remove hitstun and blockstun values from player actions (first audit what enemies still use); audit about 420 Skill actions against the 170 with a tree; drop the combo routes and reversal tutorial lessons. (added 2026-12-03, coherence thread; design: [roles-and-stats.md](design/roles-and-stats.md))
+  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
+  **Ask:** Which of B5 to B8 to build? Recommended: B8 and B7 now, B5 after the Block hand-check, B6 after the netcode rollout.
+- [ ] **Bigger cuts (group C of the report)**: one 1 vs 1 door (the Duel Pit) and no rollback netcode, freeze the Steam and desktop layer, Survivor mode's future, estate outbuildings folded into producers, the Weapon Master, five jewel kinds to three, the PeerJS rooms. (added 2026-12-03, coherence thread)
+  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
+  **Ask:** Which, if any? Recommended: freeze Steam, and decide the PvP door once the party netcode is everywhere.
+- [ ] **Docs left unsure by the sweep**: skills.md (Skill pools, Buff tiers, Acquisition intro), skill-rework.md (partly superseded), equipment-and-loot.md (Round Shield and Wasp Crossbow sections), combat.md (light / medium / heavy and parry wording), the tutorial's off-hand and parry lesson entry further down this list, status "Drops" still naming Mana. (added 2026-12-03, coherence thread)
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
+
 ## Ricardo's hand checks (one list)
 
 Everything that waits only for Ricardo to look, listen or play, gathered from the sections they were in (2026-11-11, polish thread). A thread that leaves a hand check adds it here, not under its system.
