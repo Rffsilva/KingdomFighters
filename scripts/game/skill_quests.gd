@@ -8,7 +8,7 @@ extends RefCounted
 ## stat requirement. Each step has its own kind (data/skill_quests.json,
 ## written by tools/gen_skill_quests.gd): its stats, a level, a count of
 ## something the player does (its `counter`: hits with the Skill just learned,
-## Perfect parries, Combo chains, Health healed...) or a feat, the best of one
+## Perfect Blocks, Combo chains, Health healed...) or a feat, the best of one
 ## run (`best:<counter>`). A step only asks for what the character can already
 ## do: the universal kit or what an earlier step of the ladder taught
 ## (`needs`, checked by `needs_of` and tests/test_skill_quests.gd). The
@@ -52,7 +52,7 @@ static func themes(archetype: StringName) -> Array:
 ## sees no Skeleton page before a first Skeleton falls:
 ## - a Race theme after one kill of that race (`kills_<race>`),
 ## - Boss trophies after meeting a first boss (`seen_<boss>`),
-## - a Deed (Perfect parries, Survivor minutes, Duel Pit wins) after its
+## - a Deed (Perfect Blocks, Survivor minutes, Duel Pit wins) after its
 ##   counter has moved once; the Ascension (no counter: it needs stats only)
 ##   always shows.
 ## Reaching a count still teaches its Skill whether it is shown or not.

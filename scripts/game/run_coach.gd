@@ -23,7 +23,6 @@ var hits_taken := 0
 var hits_while_acting := 0
 var blocks := 0
 var parries := 0
-var perfect_parries := 0
 var dashes := 0
 var specials_used := 0
 var supers_used := 0
@@ -61,8 +60,6 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 				blocks += 1
 			"parry":
 				parries += 1
-				if e.get("perfect", false):
-					perfect_parries += 1
 	var acting := f.status == FighterState.Status.ACTION
 	if acting and f.action_serial != _serial:
 		_serial = f.action_serial

@@ -124,9 +124,6 @@ const FLAME_MOST := 30
 ## Every impact also sends a shockwave ring over the floor and chips flying out
 ## (art revamp 2026-11-06): how far the ring spreads and how many chips.
 const IMPACT_RING_REACH := 54.0
-## A Perfect parry's burst: ticks it lasts, and how far its rings and rays reach.
-const PERFECT_PARRY_LIFE := 28
-const PERFECT_PARRY_REACH := 90.0
 const BURST_LIFE := 22
 ## In-world feedback (view side only, the sim never reads it). Ticks a spark
 ## burst, a Barrier flash and a shattering Barrier stay on screen.
@@ -413,8 +410,6 @@ var _supers := SuperStages.new(self)
 var _arcs_drawn := 0
 ## The fighter drawn lit in a Super beat (-1: none): it skips the pale invulnerability tint so its rim light shows.
 var _beat_caster := -1
-## Perfect parry bursts: {pos, from, age}.
-var _perfect_parries: Array[Dictionary] = []
 ## Bombs that burst: {pos, radius, age, colors}.
 var _bursts: Array[Dictionary] = []
 ## Frost Beams in flight (BossRules._beam): sim-unit points and the age of the picture.
@@ -745,7 +740,6 @@ func clear_popups() -> void:
 	_fx.clear()
 	_stage.clear()
 	_supers.clear()
-	_perfect_parries.clear()
 	_sparks.clear()
 	_shards.clear()
 	_barrier_flash.clear()
@@ -803,9 +797,6 @@ func on_step(events: Array[Dictionary]) -> void:
 	_fx.step(sim)
 	_stage.step(sim, events)
 	_supers.step(sim, events)
-	for pp in _perfect_parries:
-		pp.age += 1
-	_perfect_parries = _perfect_parries.filter(func(pp): return pp.age < PERFECT_PARRY_LIFE)
 	for hw in _heal_waves:
 		hw.age += 1
 	_heal_waves = _heal_waves.filter(func(hw): return hw.age < HEAL_WAVE_LIFE)
@@ -930,16 +921,7 @@ func on_step(events: Array[Dictionary]) -> void:
 			"hazard":
 				_popups.append(_popup("-%d" % e.damage, target.pos, STYLE.health))
 			"parry":
-				var perfect: bool = e.get("perfect", false)
-				var label := "PERFECT" if perfect else "PARRY"
-				if perfect and target.perfect_streak > 1:
-					label = "PERFECT x%d" % target.perfect_streak
-				_popups.append(_popup(label, target.pos, STYLE.parry_aura if perfect else STYLE.parry))
-				if perfect:
-					_perfect_parries.append({"pos": target.pos, "from": sim.fighters[e.attacker].pos, "age": 0})
-					_shake(int(SHAKE_FULL_HEALTH_PERCENT))
-			"deflect":
-				_popups.append(_popup("DEFLECT", sim.fighters[e.attacker].pos, STYLE.parry))
+				_popups.append(_popup("BLOCK", target.pos, STYLE.parry))
 			"block":
 				_popups.append(_popup("BLOCK", target.pos, STYLE.tint_blockstun))
 			"evade":
@@ -1236,7 +1218,7 @@ func _play_sounds(events: Array[Dictionary]) -> void:
 ## parried, or a soldier or boss within FIGHT_NEAR pixels of a player you play is attacking.
 const DIP_WINDUPS: Array[StringName] = [&"windup_m", &"windup_l"]
 const FIGHT_NEAR := 640
-const FIGHT_EVENTS := ["hit", "block", "parry", "deflect", "evade"]
+const FIGHT_EVENTS := ["hit", "block", "parry", "evade"]
 
 
 func _fight_on(events: Array[Dictionary]) -> bool:
@@ -1367,7 +1349,6 @@ func _draw() -> void:
 	_draw_impacts()
 	_fx.draw_releases()
 	_supers.draw_air()
-	_draw_perfect_parries()
 	_draw_sparks()
 	_draw_shards()
 	_draw_bolts()
@@ -1891,15 +1872,13 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 		_draw_aura_front(f, feet)
 		if f.buff.is_form():
 			_draw_form(f, feet)
-	if f.perfect_streak > 0 and f.status != FighterState.Status.KO:
-		_draw_parry_aura(f, feet)
 	if sim.hyperarmor_of(f) > 0:
 		_draw_hyperarmor(f, feet)
 
 	var top := feet - Vector2(0, _head_top(f) + _hover_of(f))
 	if f.mark_ticks > 0 and f.status != FighterState.Status.KO:
 		_draw_mark(f, top)
-	if f.is_parrying():
+	if f.is_blocking():
 		_draw_parry(f, feet)
 
 	if f.taunt_ticks > 0 and f.status != FighterState.Status.KO:
@@ -3443,30 +3422,6 @@ func _draw_aura_back(f: FighterState, feet: Vector2) -> void:
 
 ## A buff's aura, in front of the fighter: motes rising from the sigil, and
 ## the type's own accent.
-## The red aura of a Perfect parry streak: a ring on the floor and a flame
-## tongue for every stack, taller and brighter with each one.
-func _draw_parry_aura(f: FighterState, feet: Vector2) -> void:
-	var stacks := f.perfect_streak
-	var r := float(f.stats.radius()) * 1.6
-	var height := _head_top(f)
-	var strength := float(stacks) / maxf(1.0, float(sim.config.parry_streak_max))
-	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
-	for k in mini(stacks, 4):
-		draw_arc(Vector2.ZERO, r * (1.0 + 0.18 * k), 0.0, TAU, 40, Color(STYLE.parry_aura, 0.55 - 0.1 * k), 2.0 + k * 0.5)
-	draw_circle(Vector2.ZERO, r, Color(STYLE.parry_aura, 0.08 + 0.18 * strength))
-	draw_set_transform(Vector2.ZERO)
-	var tongues := 3 + stacks * 2
-	for k in tongues:
-		var life := fmod(sim.tick / 40.0 + float(k) / tongues, 1.0)
-		var a := TAU * k / tongues + sim.tick * 0.03
-		var pos := feet + Vector2(cos(a) * r * 0.8, sin(a) * r * 0.8 * Y_SCALE) - Vector2(0, life * height * (0.7 + 0.8 * strength))
-		var alpha := sin(life * PI)
-		var w := 3.0 + 2.0 * (1.0 - life) + 2.0 * strength
-		var tip := pos - Vector2(sin(sim.tick * 0.4 + k) * 2.0, 9.0 + 6.0 * strength + 4.0 * (1.0 - life))
-		draw_colored_polygon(PackedVector2Array([pos + Vector2(-w, 0), tip, pos + Vector2(w, 0), pos + Vector2(0, w * 0.8)]), Color(STYLE.parry_aura, 0.75 * alpha))
-		_facet(pos, w * 0.45, Color(STYLE.parry_aura_core, alpha))
-
-
 ## Hyperarmor: an iron sheen over the body with a hot rim and sparks, so it
 ## reads that hits will not stop this move.
 func _draw_hyperarmor(f: FighterState, feet: Vector2) -> void:
@@ -3679,43 +3634,6 @@ static func impact_t(im: Dictionary) -> float:
 static func impact_size(im: Dictionary) -> float:
 	var staged := ImpactFx.STAGED_BURST_SCALE if im.get("staged", false) else 1.0
 	return ImpactWeight.burst_scale(impact_rung(im)) * float(im.get("scale", 1.0)) * staged
-
-
-## The Perfect parry's own animation: a white flash, two shockwave rings on the
-## floor, rays and falling sparks around the parrier, and a recoil ring where
-## the stunned attacker stands. Red and gold, from the parry aura's colors.
-func _draw_perfect_parries() -> void:
-	for pp in _perfect_parries:
-		var t := float(pp.age) / PERFECT_PARRY_LIFE
-		var alpha := 1.0 - t
-		var ground := to_screen(pp.pos)
-		var center := ground - Vector2(0, _painter.head_top() * 0.5)
-		var red: Color = STYLE.parry_aura
-		var core: Color = STYLE.parry_aura_core
-		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
-		for k in 2:
-			var lag := 0.25 * k
-			if t > lag:
-				var u := (t - lag) / (1.0 - lag)
-				_arc(Vector2.ZERO, 14.0 + PERFECT_PARRY_REACH * u, 0.0, TAU, 40, Color(red if k == 0 else core, 0.8 * (1.0 - u)), 5.0 - 3.0 * u)
-		var from_ground := to_screen(pp.from) - ground
-		draw_set_transform(ground + from_ground, 0.0, Vector2(1.0, Y_SCALE))
-		_arc(Vector2.ZERO, 10.0 + 30.0 * t, 0.0, TAU, 24, Color(core, 0.7 * alpha), 3.0)
-		draw_set_transform(Vector2.ZERO)
-		if pp.age < 5:
-			_facet(center, 30.0 * (1.0 - pp.age / 5.0) + 10.0, Color(STYLE.flash, 0.9 - pp.age * 0.15))
-		for k in 12:
-			var ang := TAU * k / 12.0 + 0.2
-			var dir := Vector2(cos(ang), sin(ang) * Y_SCALE)
-			var near := 10.0 + 28.0 * t
-			var far := near + (18.0 if k % 2 == 0 else 9.0) * (1.0 - t)
-			draw_line(center + dir * near, center + dir * far, Color(STYLE.ink, 0.6 * alpha), 4.0)
-			draw_line(center + dir * near, center + dir * far, Color(core if k % 2 == 0 else red, alpha), 2.0)
-		for k in 8:
-			var ang := TAU * k / 8.0 + _hash(k, 7)
-			var dist := (16.0 + 44.0 * _hash(k, 4)) * t
-			var pos := center + Vector2(cos(ang) * dist, sin(ang) * dist * Y_SCALE + 26.0 * t * t)
-			_facet(pos, 2.5 * (1.0 - t) + 1.0, Color(core, alpha))
 
 
 ## A cartoon impact star: `points` spikes in ink with a bright core.
@@ -5406,10 +5324,6 @@ func _state_text(f: FighterState) -> String:
 		FighterState.Status.HITSTUN:
 			return "HITSTUN  %d" % f.stun_ticks
 		FighterState.Status.BLOCKSTUN:
-			if f.guard_cancel_ticks > 0:
-				# A Block cancels into the Combo, Unique, Skills and the dash.
-				var cancels := "CANCEL"
-				return "BLOCKSTUN  %d   %s %d" % [f.stun_ticks, cancels, f.guard_cancel_ticks]
 			return "BLOCKSTUN  %d" % f.stun_ticks
 		FighterState.Status.ACTION:
 			var a := f.action

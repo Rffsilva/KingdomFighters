@@ -118,14 +118,6 @@ func _test_tracker() -> void:
 		tracker.observe(sim, 0, none)
 	_check(tracker.text == "", "...then goes, and the next tip waited its turn")
 	_check(Tips.is_shown(&"skill_ready"), "...a Skill that is ready was told after it")
-	var parry: Array[Dictionary] = [{"type": "parry", "perfect": true, "target": 0, "attacker": 0}]
-	tracker.observe(sim, 0, parry)
-	_check(tracker.text == Tips.TEXTS[&"perfect_block"], "a first Perfect parry is told")
-	var other: Array[Dictionary] = [{"type": "parry", "perfect": true, "target": 5, "attacker": 0}]
-	Tips.reset()
-	tracker.text = ""
-	tracker.observe(sim, 0, other)
-	_check(tracker.text == "", "someone else's parry is not mine")
 	tracker.show("x")
 	_check(tracker.text == "x" and tracker.ticks == TipTracker.SHOW_TICKS, "show puts a line up")
 

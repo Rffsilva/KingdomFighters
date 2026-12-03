@@ -286,7 +286,7 @@ func _children(archetypes: ArchetypeList, seconds: int, only_theme: String, only
 ## inflicted, and per Skill hits and casts (the mean over the carried Specials,
 ## and the Super).
 const COUNTERS := ["hits_melee", "hits_ranged", "hits_magic", "hits_holy", "hits_bare", "armored_hits", "mark_hits",
-	"familiar_hits", "healed", "kills", "kills_elite", "hits_taken", "guards", "parries", "perfect_parries", "evades",
+	"familiar_hits", "healed", "kills", "kills_elite", "hits_taken", "guards", "parries", "evades",
 	"comebacks", "chains", "chain_kills", "poise_breaks", "multi_hits", "far_hits", "status", "specials_cast",
 	"special_hits", "supers_used", "use_special", "cast_special", "use_super", "cast_super", "super_kills",
 	"max_super_cast_kills", "bot_attacks_near", "bot_parry_presses", "bot_dodge_presses"]

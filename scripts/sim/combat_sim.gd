@@ -381,9 +381,9 @@ func _pressed_action(f: FighterState, input: SimInput, released := 0) -> ActionD
 	if input.medium_attack or input.normal:
 		if input.medium_attack and w.medium_attack:
 			return w.medium_attack
-		# Right after a parry, and in the last frames of a dash, the Combo is
-		# the medium attack (the parry counter, the dash attack: can_start).
-		if (in_parry_counter(f) or in_dash_attack_window(f)) and w.medium_attack:
+		# In the last frames of a dash the Combo is the medium attack (the dash
+		# attack: can_start).
+		if in_dash_attack_window(f) and w.medium_attack:
 			return w.medium_attack
 		if input.normal and w.light_attack:
 			return w.light_attack
@@ -685,11 +685,7 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 		FighterState.Status.FREE:
 			return true
 		FighterState.Status.BLOCKSTUN:
-			# A Block's blockstun cancels into the counter (the medium attack), a Special, the Super or a dodge.
-			if in_parry_counter(f):
-				var w := weapon_of(f)
-				return (a == w.medium_attack or a == w.unique_action() or a.is_special
-					or a.super_cost > 0 or a.kind == ActionData.Kind.DODGE)
+			# Nothing cancels a Block's blockstun.
 			return false
 		FighterState.Status.ACTION:
 			# A dodge cancels any recovery (it costs its charge, as always).
@@ -712,11 +708,6 @@ func is_auto_cancel(f: FighterState, a: ActionData) -> bool:
 	if f.action.kind != ActionData.Kind.ATTACK:
 		return false
 	return a.kind != ActionData.Kind.ATTACK or a.super_cost > 0
-
-
-## In the counter window right after a Block caught a hit (SimConfig.parry_counter_frames).
-func in_parry_counter(f: FighterState) -> bool:
-	return f.status == FighterState.Status.BLOCKSTUN and f.guard_cancel_ticks > 0
 
 
 ## Whether starting `a` now would be a dash attack: the medium attack, pressed
@@ -905,10 +896,6 @@ func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.
 		f.chain_length = 1
 		f.chain_poise = -1
 		f.chain_start = a if a.kind == ActionData.Kind.ATTACK else null
-	# The parry counter cuts the blockstun short; whatever is cancelled out of
-	# the parry is immune through its SF and AF (the AF capped).
-	if in_parry_counter(f):
-		f.parry_immunity_ticks = a.startup + mini(a.active, config.parry_cancel_immune_active_cap)
 	# A Super replacing an action still in its SF gives back what
 	# that action cost: it never came out.
 	if (a.super_cost > 0 and f.status == FighterState.Status.ACTION
@@ -1470,35 +1457,27 @@ func _resolve_hits() -> void:
 			_check_ko(t, r.target)
 			continue
 		if r.type == "parry":
-			var perfect := is_perfect_parry(t)
-			var parry_recovery := t.action.recovery if t.action else 0
+			# The Block rule (2026-12-03): the hit is negated and the attacker's poise
+			# takes it (a full bar stuns by the ordinary rule). A blocked projectile
+			# just disappears. Nothing else.
+			var block_recovery := t.action.recovery if t.action else 0
 			t.riposte_ticks = config.riposte_ticks
-			if perfect:
-				t.perfect_streak = mini(t.perfect_streak + 1, config.parry_streak_max)
-				t.perfect_streak_ticks = config.parry_streak_frames
-			t.riposte_bonus_percent = ((config.perfect_parry_riposte_percent if perfect else config.parry_riposte_percent)
-				+ t.perfect_streak * config.parry_streak_riposte_percent)
-			t.riposte_bonus_ticks = config.parry_riposte_frames
-			_fill_from_parry(t, r.damage_milli, perfect)
-			var freeze := config.perfect_parry_hitstop_frames if perfect else config.parry_hitstop_frames
+			_fill_from_block(t, r.damage_milli)
+			var freeze := config.block_hitstop_frames
 			if config.sim_hitstop:
 				t.hitstop_ticks = maxi(t.hitstop_ticks, freeze)
 				if r.melee:
 					f.hitstop_ticks = maxi(f.hitstop_ticks, freeze)
-			if not r.melee and r.has("projectile"):
-				_deflect(t, r.target, r.attacker, r.projectile, perfect)
 			if r.melee:
-				_punish_parried(f, r.poise, perfect)
+				_punish_blocked(f, r.poise)
 			var parried := _event(r)
 			parried["hitstop"] = freeze
 			parried["melee"] = r.melee
 			parried["defense"] = t.action.id if t.action else &""
-			parried["perfect"] = perfect
 			t.clear_action()
 			t.status = FighterState.Status.BLOCKSTUN
 			t.stun_ticks = a.blockstun
-			t.parry_immunity_ticks = a.blockstun + parry_recovery
-			t.guard_cancel_ticks = config.parry_counter_frames
+			t.parry_immunity_ticks = a.blockstun + block_recovery
 			events.append(parried)
 			continue
 		if r.melee:
@@ -1523,11 +1502,6 @@ func _resolve_hits() -> void:
 		# Mark (the Ranger's unique): every hostile hit on a marked target hits harder.
 		if t.mark_ticks > 0 and hostile(t, f):
 			more += t.mark_percent
-		# The parry's own riposte: the first hit after a parry hits harder.
-		if f.riposte_bonus_ticks > 0:
-			more += f.riposte_bonus_percent
-			f.riposte_bonus_ticks = 0
-			f.riposte_bonus_percent = 0
 		if more > 0:
 			damage_milli = damage_milli * (100 + more) / 100
 		# Barbs attributes: the hit also deals a share of the wearer's Thorns damage.
@@ -1586,8 +1560,6 @@ func _resolve_hits() -> void:
 		if attack_attribute(f, a, AttributeData.Effect.INCREASE_MOMENTUM_SPEED) > 0:
 			f.momentum_ticks = config.momentum_ticks
 		t.parry_immunity_ticks = 0
-		t.perfect_streak = 0
-		t.perfect_streak_ticks = 0
 		var e := _event(r)
 		e["damage"] = (damage_milli + 500) / 1000
 		e["lightning"] = bonus > 0
@@ -2950,66 +2922,28 @@ func _advance_stagger(f: FighterState, index: int) -> void:
 	_check_ko(f, index)
 
 
-## Whether `t`'s parry is in its first active frames: a Perfect parry.
-func is_perfect_parry(t: FighterState) -> bool:
-	var a := t.action
-	if a == null or a.kind != ActionData.Kind.BLOCK or t.status != FighterState.Status.ACTION:
-		return false
-	var into := t.action_tick - a.startup
-	var frames := config.perfect_parry_frames
-	return into >= 0 and into < frames
+## A Block fills the Super gauge as if it had dealt part of the blocked hit's damage.
+func _fill_from_block(t: FighterState, damage_milli: int) -> void:
+	_gain_super(t, damage_milli * config.block_gauge_percent / 100, config.super_gain_milli_per_damage)
 
 
-## A parry fills the Super gauge as if it had dealt part of the parried hit's damage.
-func _fill_from_parry(t: FighterState, damage_milli: int, perfect: bool) -> void:
-	var dealt := damage_milli * (config.perfect_parry_gauge_percent if perfect else config.parry_gauge_percent) / 100
-	_gain_super(t, dealt, config.super_gain_milli_per_damage)
-
-
-## A parried projectile flies back at the fighter that fired it (`shooter`).
-## Beams and bombs are not deflected.
-func _deflect(t: FighterState, t_index: int, shooter: int, p: ProjectileState, perfect: bool) -> void:
-	var data := p.action.projectile
-	if data.burst_radius > 0 or data.max_hits > 1 or p.deflected:
-		return
-	var back := ProjectileState.new()
-	back.deflected = true
-	back.owner = t_index
-	back.action = p.action
-	back.action_serial = -1
-	back.poise = p.poise
-	back.speed_percent = p.speed_percent
-	back.damage_milli = p.damage_milli * (config.perfect_deflect_percent if perfect else config.deflect_percent) / 100
-	back.ticks_left = data.lifetime
-	back.hits_left = 1
-	back.dir = unit_toward(t.pos, fighters[shooter].pos)
-	back.facing = Facing.from_offset(back.dir.x, back.dir.y)
-	back.pos = t.pos + Facing.VECTORS[back.facing] * data.spawn_distance * UNITS_PER_PX / Facing.SCALE
-	projectiles.append(back)
-	events.append({"type": "deflect", "attacker": t_index, "target": shooter, "perfect": perfect})
-
-
-## The attacker of a parried melee hit: its poise bar takes the hit's poise
-## damage (more when Perfect), and it flinches when the bar is full; a Perfect
-## parry stuns it outright, then it is safe from a second stun for a while.
-## Bosses are never staggered.
-func _punish_parried(f: FighterState, poise_level: int, perfect: bool) -> void:
+## The attacker of a blocked melee hit: its poise bar takes the hit's poise
+## damage, and a full bar stuns it through the stun function (bosses are never
+## stunned, and its immunity applies).
+func _punish_blocked(f: FighterState, poise_level: int) -> void:
 	if BossRules.is_boss(f) or f.status == FighterState.Status.KO:
 		return
-	var percent := config.perfect_parry_poise_percent if perfect else config.parry_poise_percent
 	if f.stun_immunity_ticks <= 0:
-		f.poise_milli += poise_damage_milli(f, poise_level) * percent / 100
+		f.poise_milli += poise_damage_milli(f, poise_level) * config.block_poise_percent / 100
 	f.poise_delay_ticks = config.poise_drain_delay_frames
-	# A Perfect parry stuns whatever the bar; a full bar stuns too. Both go
-	# through the stun function (its immunity applies).
-	if perfect or f.poise_milli >= poise_max_of(f) * 1000:
+	if f.poise_milli >= poise_max_of(f) * 1000:
 		_stun(f, fighters.find(f))
 
 
 ## How `t` takes an attack coming from `from_pos`: "parry" during a parry's
 ## AF (from any direction), "guard" for a boss's shield wall, else "hit".
 func _defense_type(t: FighterState, from_pos: Vector2i) -> String:
-	if t.is_parrying():
+	if t.is_blocking():
 		return "parry"
 	var d := from_pos - t.pos
 	if t.guards_from(Facing.from_offset(d.x, d.y)):
@@ -3884,7 +3818,7 @@ func _is_resting(f: FighterState) -> bool:
 	if (not f.dormant or f.status != FighterState.Status.FREE or f.hitstop_ticks != 0
 			or f.parry_immunity_ticks != 0 or f.buff_ticks != 0 or f.root_immunity_ticks != 0 or f.stun_immunity_ticks != 0
 			or f.status_ticks > 0 or f.stagger_milli > 0 or f.buffer_ticks != 0
-			or f.barrier_delay_ticks != 0 or f.momentum_ticks != 0 or f.riposte_ticks != 0 or f.mark_ticks != 0 or f.hex_ticks != 0 or f.riposte_bonus_ticks != 0 or f.perfect_streak_ticks != 0 or f.parried_immune_ticks != 0 or f.poise_milli != 0 or f.poise_delay_ticks != 0 or f.stats.infinite_super):
+			or f.barrier_delay_ticks != 0 or f.momentum_ticks != 0 or f.riposte_ticks != 0 or f.mark_ticks != 0 or f.hex_ticks != 0 or f.poise_milli != 0 or f.poise_delay_ticks != 0 or f.stats.infinite_super):
 		return false
 	var d := _derived(f)
 	return (f.health_milli >= d[0] and f.dodge_charges >= rules.dodge_charges
@@ -3945,15 +3879,6 @@ func _advance_timers(f: FighterState, index: int) -> void:
 	if f.hex_ticks == 0:
 		f.hex_owner = -1
 		f.hex_percent = 0
-	f.parried_immune_ticks = maxi(0, f.parried_immune_ticks - 1)
-	if f.perfect_streak_ticks > 0:
-		f.perfect_streak_ticks -= 1
-		if f.perfect_streak_ticks == 0:
-			f.perfect_streak = 0
-	if f.riposte_bonus_ticks > 0:
-		f.riposte_bonus_ticks -= 1
-		if f.riposte_bonus_ticks == 0:
-			f.riposte_bonus_percent = 0
 	# During hit freeze, action and stun timers and the buffer countdown pause.
 	var frozen := f.hitstop_ticks > 0
 	if frozen:
@@ -3989,14 +3914,11 @@ func _advance_timers(f: FighterState, index: int) -> void:
 							f.clear_action()
 			FighterState.Status.HITSTUN, FighterState.Status.BLOCKSTUN:
 				f.stun_ticks -= 1
-				if f.guard_cancel_ticks > 0:
-					f.guard_cancel_ticks -= 1
 				if f.stun_ticks <= 0:
 					if f.stunned:
 						f.stunned = false
 						f.stun_immunity_ticks = stun_immunity_of(f)
 					f.status = FighterState.Status.FREE
-					f.guard_cancel_ticks = 0
 					f.combo_hits = 0
 
 	var d := _derived(f)

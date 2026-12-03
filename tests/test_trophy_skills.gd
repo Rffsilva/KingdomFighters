@@ -53,7 +53,7 @@ func _test_data() -> void:
 				_check(int(step.count) == 1 and str(step.text).begins_with("Defeat "), "a trophy is one win (%s)" % step.text)
 	_check(races == 6, "a theme per race (%d)" % races)
 	var deeds := themes.filter(func(t): return t.family == "Deed" and str(t.id).begins_with("deed_"))
-	_check(deeds.size() == 3, "three deeds: Perfect parries, Survivor minutes, Duel Pit wins (%d)" % deeds.size())
+	_check(deeds.size() == 3, "three deeds: Perfect Blocks, Survivor minutes, Duel Pit wins (%d)" % deeds.size())
 	for f in DirAccess.get_files_at("res://data/units"):
 		var u := load("res://data/units/" + f) as UnitData
 		if u != null and u.category == UnitData.Category.BOSS:

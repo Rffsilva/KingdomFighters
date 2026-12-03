@@ -57,12 +57,6 @@ enum Goal {
 @export var from_roles: Array[StringName] = []
 ## HIT: the opponent's combo count after the hit is at least this.
 @export var min_combo := 0
-## HIT: the opponent is next to a wall of the arena.
-@export var near_wall := false
-## HIT: while still immune from one of your parries (a counter).
-@export var after_parry := false
-## PARRY: only Perfect parries count (the first moments of the parry).
-@export var perfect := false
 ## HURT: only hits the Barrier absorbed (some or all of) count.
 @export var barrier := false
 ## PARRY (a Block): only projectiles count.
