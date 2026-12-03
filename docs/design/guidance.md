@@ -11,7 +11,7 @@ Settings > Display has **Hints (guide arrow, tips, button legend)** (on by defau
 - No arrow in the pen, during the tour, or once the player stands at the stop. `tests/test_guidance.gd` fails when a quest has no stop: **a new quest goal or flag key needs a line in `QuestGuide.GOAL_SPOTS` / `FLAG_SPOTS`**.
 
 ## One line tips (`Tips`, `TipTracker`)
-- Each tip is told once per device (`user://tips.cfg`, like the tour's finished stops) the first time its moment holds for half a second: **low Stamina** (under a fifth), **a Skill ready**, **the Super ready**, **the Ultimate ready**, **a first Perfect parry**, and in the courtyard **levels waiting** ("Walk to the Trainer").
+- Each tip is told once per device (`user://tips.cfg`, like the tour's finished stops) the first time its moment holds for half a second: **low Stamina** (under a fifth), **a Skill ready**, **the Super ready**, **the Ultimate ready**, and in the courtyard **levels waiting** ("Walk to the Trainer").
 - `TipTracker` lives in the `ArenaView` (`view.tips.enabled = true` in the dungeon, Survivor mode, party Survivors and the courtyard's pen), reads the HUD fighter and the sim's events, shows one line on a plate at the bottom for 6 seconds, and holds a second tip back until the first is gone (a tip is only spent when it is shown).
 - **Button legend**: the first 3 runs of a device (`Tips.LEGEND_RUNS`) show every button of the kit by name in two lines at the bottom (`ArenaView._draw_legend`, the player's own keys and pad buttons).
 - **A better piece came home** (`better_piece`, built 2026-11-11): told once when a loot summary closes and the Armory holds a piece Equip best would put on (`GearChest.better_waiting`); the summary already marks it with the green arrow.

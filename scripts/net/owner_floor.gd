@@ -182,7 +182,11 @@ static func bot(g: DungeonGame, s: int, players: int, nav: Navigator) -> SimInpu
 	var chase := best >= 0 and best_gap > 24 and (best_gap <= 100 or (mine >= 0
 		and g.map.room_at(g.runner._tile_of(sim.fighters[best])) == mine))
 	if best >= 0 and best_gap <= 24:
-		pass
+		# Auto combat never swings at a pile of bones (it only looks at the standing): the bot presses the blow itself.
+		if sim.fighters[best].is_bones():
+			var toward := sim.fighters[best].pos - me.pos
+			input.move_dir = Facing.from_offset(toward.x, toward.y)
+			input.normal = true
 	elif chase:
 		var d := sim.fighters[best].pos - me.pos
 		input.move_dir = Facing.from_offset(d.x, d.y)

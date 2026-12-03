@@ -237,14 +237,7 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 		"block":
 			_add(out, map.defense_sound(e.defense, false), target.pos)
 		"parry":
-			if e.get("perfect", false):
-				_add(out, &"parry_perfect", target.pos)
-				# Its ring, in the music's key, a step higher with each Perfect parry of the streak (SoundScore.tone).
-				_add(out, StringName(SoundPlayer.RING_PREFIX + str(maxi(target.perfect_streak, 1))), target.pos, RING_VOLUME)
-			else:
-				_add(out, map.defense_sound(e.defense, true), target.pos)
-		"deflect":
-			_add(out, &"deflect", sim.fighters[e.attacker].pos, 0.9)
+			_add(out, map.defense_sound(e.defense, true), target.pos)
 		"evade":
 			_add(out, &"evade", target.pos, 0.8)
 		"ko":

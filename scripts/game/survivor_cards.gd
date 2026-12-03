@@ -196,6 +196,7 @@ static func _weapon_move(a: ActionData, fx: Dictionary) -> ActionData:
 	var damage := int(rest.get("damage", 0))
 	rest.erase("damage")
 	var out := SkillUpgrades._copy(a, rest, true)
+	out.shown_as = a.data_path() if a.data_path() != "" else a.shown_as
 	_weapon_extras(out, a, damage, int(fx.get("span", 0)), 0)
 	return out
 

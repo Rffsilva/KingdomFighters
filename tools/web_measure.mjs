@@ -34,7 +34,7 @@ const MBIT = Number(args.mbit || 20);
 const SCENES = (args.scenes || "courtyard,crypt,world").split(",").filter(Boolean);
 const OUT = args.out || `build/measure/${LABEL}.json`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const SCENE_URL = (ws) => `index.html?dev=1&kf_server=none&kf_scene=res://tools/web_scene.tscn&ws=${ws}`;
+const SCENE_URL = (ws) => `index.html?dev=1&kf_scene=res://tools/web_scene.tscn&ws=${ws}`;
 
 // Runs in every page before the game: wasm memories, frame gaps, a small thumbnail of the canvas.
 const INIT = `

@@ -131,7 +131,8 @@ func _px(slot: int) -> Vector2i:
 
 
 func _ring(at: Vector2i, k: int, n: int, r: int) -> Vector2i:
-	var a := k * ORBIT / n
+	# (a place past the last of the ring is the next lap: Snaggle's piglets come in at `k + tick % 7` of 7)
+	var a := (k % n) * ORBIT / n
 	return at + Vector2i(CombatSim.ORBIT_COS[a] * r / 1000, CombatSim.ORBIT_COS[(a + ORBIT * 3 / 4) % ORBIT] * r / 1000)
 
 
@@ -342,7 +343,12 @@ func _spring_plate(p: Dictionary, s: int) -> void:
 				var away: Vector2i = _px(s) - p.pos
 				var from := _px(s)
 				var len := maxi(1, CombatSim.isqrt(away.x * away.x + away.y * away.y))
-				target.pos = (from + Vector2i(away.x * BOUNCE_PX / len, away.y * BOUNCE_PX / len)) * PX
+				if sim.owner_net and target.stats.replica:
+					# Another player's fighter: its own machine moves it (a note), here its owner's picture is the truth.
+					if sim.owner_push_sink.is_valid():
+						sim.owner_push_sink.call(s, away.x * BOUNCE_PX / len, away.y * BOUNCE_PX / len)
+				else:
+					target.pos = (from + Vector2i(away.x * BOUNCE_PX / len, away.y * BOUNCE_PX / len)) * PX
 	runner.events.append({"type": "plate", "camp": camp, "kind": p.kind, "pos": p.pos, "fighter": s})
 
 

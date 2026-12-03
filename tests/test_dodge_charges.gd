@@ -27,7 +27,6 @@ func _init() -> void:
 	_test_y_is_the_unique_without_one()
 	_test_nobody_parries()
 	_test_a_missed_block_costs_only_its_recovery()
-	_test_perfect_block_rewards()
 	_test_the_ai_retreats_on_a_timer()
 	_test_the_ai_without_a_shield_dodges()
 	if _failures.is_empty():
@@ -190,35 +189,6 @@ func _test_a_missed_block_costs_only_its_recovery() -> void:
 	_check(f.health_milli == hp and f.dodge_charges == 2 and f.super_milli == 0, "a miss cost nothing else")
 
 
-func _test_perfect_block_rewards() -> void:
-	var found := false
-	for delay in 40:
-		var sim := _sim(SHIELD)
-		var f := sim.fighters[0]
-		var attacker := sim.fighters[1]
-		attacker.stats.weapon = FISTS
-		var perfect := false
-		var hp := f.health_milli
-		for i in 60:
-			var a := SimInput.new()
-			var b := SimInput.new()
-			b.normal = i == 0
-			a.unique = i == delay
-			var inputs: Array[SimInput] = [a, b]
-			sim.step(inputs)
-			for e in sim.events:
-				if e.get("type", "") == "parry" and e.get("perfect", false):
-					perfect = true
-		if perfect:
-			found = true
-			_check(f.health_milli == hp, "a Perfect Block takes no damage")
-			_check(f.riposte_bonus_ticks > 0 or f.riposte_bonus_percent > 0, "the next hit hits harder")
-			_check(f.perfect_streak >= 1, "and a streak starts")
-			_check(f.super_milli > 0, "and the Super gauge fills")
-			break
-	_check(found, "some timing made a Perfect Block")
-
-
 func _test_the_ai_retreats_on_a_timer() -> void:
 	_check(BRIGAND.ai.retreat_after_string_ticks == 60, "the default is 60 ticks of attack string")
 	var sim := CombatSim.new(CONFIG, 3)
@@ -240,7 +210,7 @@ func _test_the_ai_without_a_shield_dodges() -> void:
 	sim.add_fighter(player, Vector2i.ZERO, 0)
 	var b: FighterStats = BRIGAND.duplicate()
 	b.ai = BRIGAND.ai.duplicate()
-	b.ai.parry_percent = 100
+	b.ai.block_percent = 100
 	b.ai.dodge_percent = 0
 	b.ai.reaction_frames = 1
 	sim.add_fighter(b, Vector2i(40, 0), 4)

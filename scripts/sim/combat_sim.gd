@@ -71,6 +71,23 @@ var owner_net := false
 ## move holds its first frame this many ticks more, so the start that was sent reaches the other screens in time.
 ## 0 (every other game): nothing is held.
 var owner_lead_ticks := 0
+## Party netcode (the host's machine): called (fighter index, damage, status resource path) when a hazard of the
+## world (a boss's field, a mud patch, a trap plate) would hurt a replica: the machine that owns that fighter is told
+## and decides. Empty (every other game): the hazard is dropped, as before.
+var owner_hazard_sink: Callable
+## Party netcode (the host's machine): called (fighter index, dx, dy in pixels) when a plate of the world (a bounce plate)
+## would push a replica: the machine that owns that fighter moves it. Empty (every other game): the push is dropped.
+var owner_push_sink: Callable
+## Party netcode, a guest's machine with a horde (Survivors): a monster that is free (no action) and further than this
+## many pixels from every fighter this machine owns is not thought about, moved by its own timers or pushed this tick:
+## the host's snapshots place it and set its Health. 0 (every other game): every monster is simulated.
+var owner_far_px := 0
+## Party netcode, a guest's machine in a siege (BattleGame): a hit of one AI fighter on another (a soldier on a soldier)
+## is not applied here, the host decides it and its snapshots carry the result. Off (every other game): applied.
+var owner_host_fights := false
+## ... and a hit of an AI fighter on this fighter (the siege's gate, which has no AI) is not applied either (-1: none).
+var owner_host_target := -1
+var _far: Array[bool] = []
 
 
 ## Wall lookup for the clamp (see _build_wall_grid): squares of this many px.
@@ -152,6 +169,27 @@ func slot_holders(team: int) -> Array[FighterState]:
 	return _slot_holders_by_team[team]
 
 
+## Fills `_far` (see `owner_far_px`); empty when the hook is off.
+func _mark_far() -> void:
+	_far.clear()
+	if owner_far_px <= 0 or not scripted_monsters:
+		return
+	var limit := owner_far_px * UNITS_PER_PX
+	var mine: Array[Vector2i] = []
+	for f in fighters:
+		if not f.stats.replica and f.stats.ai == null and f.status != FighterState.Status.KO:
+			mine.append(f.pos)
+	for f in fighters:
+		var far := false
+		if f.stats.ai != null and f.status == FighterState.Status.FREE and not f.dormant and not BossRules.is_boss(f):
+			far = true
+			for at in mine:
+				if absi(f.pos.x - at.x) <= limit and absi(f.pos.y - at.y) <= limit:
+					far = false
+					break
+		_far.append(far)
+
+
 ## `f` chose the AI's ATTACK mode: it counts for the slots from here on.
 func note_slot_holder(f: FighterState) -> void:
 	if _slot_holders_by_team.has(f.stats.team) and not _slot_holders_by_team[f.stats.team].has(f):
@@ -167,6 +205,7 @@ func step(inputs: Array[SimInput]) -> void:
 	# Every fighter decides from the same state before anyone acts, so the
 	# order of the fighters doesn't matter.
 	var resolved: Array[SimInput] = []
+	_mark_far()
 	for i in fighters.size():
 		if BossRules.is_boss(fighters[i]):
 			BossRules.step(self, i)
@@ -175,6 +214,9 @@ func step(inputs: Array[SimInput]) -> void:
 	_deciding = true
 	for i in fighters.size():
 		var input: SimInput
+		if not _far.is_empty() and _far[i]:
+			resolved.append(_idle)
+			continue
 		if fighters[i].stats.ai:
 			input = _idle if fighters[i].dormant or scripted_monsters else EnemyAi.think(self, i)
 		elif fighters[i].stats.ai_attack_interval > 0:
@@ -191,6 +233,8 @@ func step(inputs: Array[SimInput]) -> void:
 	_deciding = false
 	for i in fighters.size():
 		var f := fighters[i]
+		if not _far.is_empty() and _far[i]:
+			continue
 		if f.dormant and f.status == FighterState.Status.FREE and f.hitstop_ticks == 0 and f.buffered == null:
 			# A sleeping monster with nothing to do: an empty input changes only this.
 			f.defense_held = false
@@ -208,7 +252,8 @@ func step(inputs: Array[SimInput]) -> void:
 	_resolve_hits()
 	_expire_projectiles()
 	for i in fighters.size():
-		_advance_timers(fighters[i], i)
+		if _far.is_empty() or not _far[i]:
+			_advance_timers(fighters[i], i)
 	_separate_fighters()
 	for f in fighters:
 		var before := f.pos
@@ -344,9 +389,9 @@ func _pressed_action(f: FighterState, input: SimInput, released := 0) -> ActionD
 	if input.medium_attack or input.normal:
 		if input.medium_attack and w.medium_attack:
 			return w.medium_attack
-		# Right after a parry, and in the last frames of a dash, the Combo is
-		# the medium attack (the parry counter, the dash attack: can_start).
-		if (in_parry_counter(f) or in_dash_attack_window(f)) and w.medium_attack:
+		# In the last frames of a dash the Combo is the medium attack (the dash
+		# attack: can_start).
+		if in_dash_attack_window(f) and w.medium_attack:
 			return w.medium_attack
 		if input.normal and w.light_attack:
 			return w.light_attack
@@ -648,11 +693,7 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 		FighterState.Status.FREE:
 			return true
 		FighterState.Status.BLOCKSTUN:
-			# A Block's blockstun cancels into the counter (the medium attack), a Special, the Super or a dodge.
-			if in_parry_counter(f):
-				var w := weapon_of(f)
-				return (a == w.medium_attack or a == w.unique_action() or a.is_special
-					or a.super_cost > 0 or a.kind == ActionData.Kind.DODGE)
+			# Nothing cancels a Block's blockstun.
 			return false
 		FighterState.Status.ACTION:
 			# A dodge cancels any recovery (it costs its charge, as always).
@@ -675,11 +716,6 @@ func is_auto_cancel(f: FighterState, a: ActionData) -> bool:
 	if f.action.kind != ActionData.Kind.ATTACK:
 		return false
 	return a.kind != ActionData.Kind.ATTACK or a.super_cost > 0
-
-
-## In the counter window right after a Block caught a hit (SimConfig.parry_counter_frames).
-func in_parry_counter(f: FighterState) -> bool:
-	return f.status == FighterState.Status.BLOCKSTUN and f.guard_cancel_ticks > 0
 
 
 ## Whether starting `a` now would be a dash attack: the medium attack, pressed
@@ -868,10 +904,6 @@ func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.
 		f.chain_length = 1
 		f.chain_poise = -1
 		f.chain_start = a if a.kind == ActionData.Kind.ATTACK else null
-	# The parry counter cuts the blockstun short; whatever is cancelled out of
-	# the parry is immune through its SF and AF (the AF capped).
-	if in_parry_counter(f):
-		f.parry_immunity_ticks = a.startup + mini(a.active, config.parry_cancel_immune_active_cap)
 	# A Super replacing an action still in its SF gives back what
 	# that action cost: it never came out.
 	if (a.super_cost > 0 and f.status == FighterState.Status.ACTION
@@ -1371,6 +1403,9 @@ func _resolve_hits() -> void:
 	for r in results:
 		var f := fighters[r.attacker]
 		var t := fighters[r.target]
+		# Party netcode (a guest, owner_soldier_fights): what soldiers do to one another is the host's to decide.
+		if owner_net and scripted_monsters and owner_host_fights and f.stats.ai != null and (t.stats.ai != null or r.target == owner_host_target):
+			continue
 		if r.type == "bones":
 			_break_bones(t, r.target, r.attacker)
 			continue
@@ -1433,35 +1468,27 @@ func _resolve_hits() -> void:
 			_check_ko(t, r.target)
 			continue
 		if r.type == "parry":
-			var perfect := is_perfect_parry(t)
-			var parry_recovery := t.action.recovery if t.action else 0
+			# The Block rule (2026-12-03): the hit is negated and the attacker's poise
+			# takes it (a full bar stuns by the ordinary rule). A blocked projectile
+			# just disappears. Nothing else.
+			var block_recovery := t.action.recovery if t.action else 0
 			t.riposte_ticks = config.riposte_ticks
-			if perfect:
-				t.perfect_streak = mini(t.perfect_streak + 1, config.parry_streak_max)
-				t.perfect_streak_ticks = config.parry_streak_frames
-			t.riposte_bonus_percent = ((config.perfect_parry_riposte_percent if perfect else config.parry_riposte_percent)
-				+ t.perfect_streak * config.parry_streak_riposte_percent)
-			t.riposte_bonus_ticks = config.parry_riposte_frames
-			_fill_from_parry(t, r.damage_milli, perfect)
-			var freeze := config.perfect_parry_hitstop_frames if perfect else config.parry_hitstop_frames
+			_fill_from_block(t, r.damage_milli)
+			var freeze := config.block_hitstop_frames
 			if config.sim_hitstop:
 				t.hitstop_ticks = maxi(t.hitstop_ticks, freeze)
 				if r.melee:
 					f.hitstop_ticks = maxi(f.hitstop_ticks, freeze)
-			if not r.melee and r.has("projectile"):
-				_deflect(t, r.target, r.attacker, r.projectile, perfect)
 			if r.melee:
-				_punish_parried(f, r.poise, perfect)
+				_punish_blocked(f, r.poise)
 			var parried := _event(r)
 			parried["hitstop"] = freeze
 			parried["melee"] = r.melee
 			parried["defense"] = t.action.id if t.action else &""
-			parried["perfect"] = perfect
 			t.clear_action()
 			t.status = FighterState.Status.BLOCKSTUN
 			t.stun_ticks = a.blockstun
-			t.parry_immunity_ticks = a.blockstun + parry_recovery
-			t.guard_cancel_ticks = config.parry_counter_frames
+			t.parry_immunity_ticks = a.blockstun + block_recovery
 			events.append(parried)
 			continue
 		if r.melee:
@@ -1486,11 +1513,6 @@ func _resolve_hits() -> void:
 		# Mark (the Ranger's unique): every hostile hit on a marked target hits harder.
 		if t.mark_ticks > 0 and hostile(t, f):
 			more += t.mark_percent
-		# The parry's own riposte: the first hit after a parry hits harder.
-		if f.riposte_bonus_ticks > 0:
-			more += f.riposte_bonus_percent
-			f.riposte_bonus_ticks = 0
-			f.riposte_bonus_percent = 0
 		if more > 0:
 			damage_milli = damage_milli * (100 + more) / 100
 		# Barbs attributes: the hit also deals a share of the wearer's Thorns damage.
@@ -1549,8 +1571,6 @@ func _resolve_hits() -> void:
 		if attack_attribute(f, a, AttributeData.Effect.INCREASE_MOMENTUM_SPEED) > 0:
 			f.momentum_ticks = config.momentum_ticks
 		t.parry_immunity_ticks = 0
-		t.perfect_streak = 0
-		t.perfect_streak_ticks = 0
 		var e := _event(r)
 		e["damage"] = (damage_milli + 500) / 1000
 		e["lightning"] = bonus > 0
@@ -2443,6 +2463,8 @@ func _bat_bombs(f: FighterState, index: int) -> void:
 func hazard_hit(index: int, damage: int) -> void:
 	var t := fighters[index]
 	if owner_net and t.stats.replica:
+		if owner_hazard_sink.is_valid():
+			owner_hazard_sink.call(index, damage, "")
 		return
 	if t.status == FighterState.Status.KO or t.is_invulnerable() or t.airborne_ticks > 0:
 		return
@@ -2719,6 +2741,8 @@ func _collects(f: FighterState) -> bool:
 ## higher ranks; a root does nothing while `t` is immune to roots.
 func apply_status(t: FighterState, s: BuffData, longer_percent := 0) -> void:
 	if owner_net and t.stats.replica:
+		if owner_hazard_sink.is_valid() and s.resource_path != "":
+			owner_hazard_sink.call(fighters.find(t), 0, s.resource_path)
 		return
 	if s.rooted and t.root_immunity_ticks > 0:
 		return
@@ -2909,66 +2933,28 @@ func _advance_stagger(f: FighterState, index: int) -> void:
 	_check_ko(f, index)
 
 
-## Whether `t`'s parry is in its first active frames: a Perfect parry.
-func is_perfect_parry(t: FighterState) -> bool:
-	var a := t.action
-	if a == null or a.kind != ActionData.Kind.BLOCK or t.status != FighterState.Status.ACTION:
-		return false
-	var into := t.action_tick - a.startup
-	var frames := config.perfect_parry_frames
-	return into >= 0 and into < frames
+## A Block fills the Super gauge as if it had dealt part of the blocked hit's damage.
+func _fill_from_block(t: FighterState, damage_milli: int) -> void:
+	_gain_super(t, damage_milli * config.block_gauge_percent / 100, config.super_gain_milli_per_damage)
 
 
-## A parry fills the Super gauge as if it had dealt part of the parried hit's damage.
-func _fill_from_parry(t: FighterState, damage_milli: int, perfect: bool) -> void:
-	var dealt := damage_milli * (config.perfect_parry_gauge_percent if perfect else config.parry_gauge_percent) / 100
-	_gain_super(t, dealt, config.super_gain_milli_per_damage)
-
-
-## A parried projectile flies back at the fighter that fired it (`shooter`).
-## Beams and bombs are not deflected.
-func _deflect(t: FighterState, t_index: int, shooter: int, p: ProjectileState, perfect: bool) -> void:
-	var data := p.action.projectile
-	if data.burst_radius > 0 or data.max_hits > 1 or p.deflected:
-		return
-	var back := ProjectileState.new()
-	back.deflected = true
-	back.owner = t_index
-	back.action = p.action
-	back.action_serial = -1
-	back.poise = p.poise
-	back.speed_percent = p.speed_percent
-	back.damage_milli = p.damage_milli * (config.perfect_deflect_percent if perfect else config.deflect_percent) / 100
-	back.ticks_left = data.lifetime
-	back.hits_left = 1
-	back.dir = unit_toward(t.pos, fighters[shooter].pos)
-	back.facing = Facing.from_offset(back.dir.x, back.dir.y)
-	back.pos = t.pos + Facing.VECTORS[back.facing] * data.spawn_distance * UNITS_PER_PX / Facing.SCALE
-	projectiles.append(back)
-	events.append({"type": "deflect", "attacker": t_index, "target": shooter, "perfect": perfect})
-
-
-## The attacker of a parried melee hit: its poise bar takes the hit's poise
-## damage (more when Perfect), and it flinches when the bar is full; a Perfect
-## parry stuns it outright, then it is safe from a second stun for a while.
-## Bosses are never staggered.
-func _punish_parried(f: FighterState, poise_level: int, perfect: bool) -> void:
+## The attacker of a blocked melee hit: its poise bar takes the hit's poise
+## damage, and a full bar stuns it through the stun function (bosses are never
+## stunned, and its immunity applies).
+func _punish_blocked(f: FighterState, poise_level: int) -> void:
 	if BossRules.is_boss(f) or f.status == FighterState.Status.KO:
 		return
-	var percent := config.perfect_parry_poise_percent if perfect else config.parry_poise_percent
 	if f.stun_immunity_ticks <= 0:
-		f.poise_milli += poise_damage_milli(f, poise_level) * percent / 100
+		f.poise_milli += poise_damage_milli(f, poise_level) * config.block_poise_percent / 100
 	f.poise_delay_ticks = config.poise_drain_delay_frames
-	# A Perfect parry stuns whatever the bar; a full bar stuns too. Both go
-	# through the stun function (its immunity applies).
-	if perfect or f.poise_milli >= poise_max_of(f) * 1000:
+	if f.poise_milli >= poise_max_of(f) * 1000:
 		_stun(f, fighters.find(f))
 
 
 ## How `t` takes an attack coming from `from_pos`: "parry" during a parry's
 ## AF (from any direction), "guard" for a boss's shield wall, else "hit".
 func _defense_type(t: FighterState, from_pos: Vector2i) -> String:
-	if t.is_parrying():
+	if t.is_blocking():
 		return "parry"
 	var d := from_pos - t.pos
 	if t.guards_from(Facing.from_offset(d.x, d.y)):
@@ -3843,7 +3829,7 @@ func _is_resting(f: FighterState) -> bool:
 	if (not f.dormant or f.status != FighterState.Status.FREE or f.hitstop_ticks != 0
 			or f.parry_immunity_ticks != 0 or f.buff_ticks != 0 or f.root_immunity_ticks != 0 or f.stun_immunity_ticks != 0
 			or f.status_ticks > 0 or f.stagger_milli > 0 or f.buffer_ticks != 0
-			or f.barrier_delay_ticks != 0 or f.momentum_ticks != 0 or f.riposte_ticks != 0 or f.mark_ticks != 0 or f.hex_ticks != 0 or f.riposte_bonus_ticks != 0 or f.perfect_streak_ticks != 0 or f.parried_immune_ticks != 0 or f.poise_milli != 0 or f.poise_delay_ticks != 0 or f.stats.infinite_super):
+			or f.barrier_delay_ticks != 0 or f.momentum_ticks != 0 or f.riposte_ticks != 0 or f.mark_ticks != 0 or f.hex_ticks != 0 or f.poise_milli != 0 or f.poise_delay_ticks != 0 or f.stats.infinite_super):
 		return false
 	var d := _derived(f)
 	return (f.health_milli >= d[0] and f.dodge_charges >= rules.dodge_charges
@@ -3904,15 +3890,6 @@ func _advance_timers(f: FighterState, index: int) -> void:
 	if f.hex_ticks == 0:
 		f.hex_owner = -1
 		f.hex_percent = 0
-	f.parried_immune_ticks = maxi(0, f.parried_immune_ticks - 1)
-	if f.perfect_streak_ticks > 0:
-		f.perfect_streak_ticks -= 1
-		if f.perfect_streak_ticks == 0:
-			f.perfect_streak = 0
-	if f.riposte_bonus_ticks > 0:
-		f.riposte_bonus_ticks -= 1
-		if f.riposte_bonus_ticks == 0:
-			f.riposte_bonus_percent = 0
 	# During hit freeze, action and stun timers and the buffer countdown pause.
 	var frozen := f.hitstop_ticks > 0
 	if frozen:
@@ -3948,14 +3925,11 @@ func _advance_timers(f: FighterState, index: int) -> void:
 							f.clear_action()
 			FighterState.Status.HITSTUN, FighterState.Status.BLOCKSTUN:
 				f.stun_ticks -= 1
-				if f.guard_cancel_ticks > 0:
-					f.guard_cancel_ticks -= 1
 				if f.stun_ticks <= 0:
 					if f.stunned:
 						f.stunned = false
 						f.stun_immunity_ticks = stun_immunity_of(f)
 					f.status = FighterState.Status.FREE
-					f.guard_cancel_ticks = 0
 					f.combo_hits = 0
 
 	var d := _derived(f)
@@ -4063,6 +4037,8 @@ func _separate_fighters() -> void:
 		# players on one spot would otherwise slide away together, each side's own
 		# character being the truth.
 		out.append(f.status == FighterState.Status.KO or f.stats.replica or _passing_through(f))
+		if not _far.is_empty() and _far[out.size() - 1]:
+			out[out.size() - 1] = true
 	if count < SEPARATE_GRID_MIN:
 		for i in count:
 			if out[i]:

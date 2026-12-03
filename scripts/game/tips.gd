@@ -17,7 +17,6 @@ const TEXTS := {
 	&"no_dodge": "No dodge charge left. You hold two, and one comes back every three seconds.",
 	&"skill_ready": "A Skill is ready: its slot on the bar lights up. A Special has a cooldown, and your Combo and Unique hits shorten it.",
 	&"super_ready": "Your Super is ready. It costs gauge, and you are safe while it starts up.",
-	&"perfect_block": "Perfect Block! Press the Unique button just before a hit lands: it stuns the attacker and feeds your gauge.",
 	&"level_waiting": "You have levels waiting. Walk to the Trainer to spend them.",
 	&"world_camp": "A banner marks a goblin camp. Step close and it wakes; win, and its chest is yours.",
 	&"world_chest": "A chest opened with Interact stays yours even if you fall later. Unopened ones are lost when you fall.",

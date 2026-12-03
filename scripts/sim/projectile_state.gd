@@ -37,8 +37,6 @@ var struck: Array[int] = []
 ## ORBIT and SEEK projectiles: the step of ProjectileData.ORBIT_STEPS around
 ## the owner it sits at.
 var angle := 0
-## Sent back by a parry: it can't be deflected a second time.
-var deflected := false
 ## A bomb that was batted back: it flies toward its old owner (ProjectileData.hit_back_speed).
 var batted := false
 ## The fighter (index) a falling mark stays on until its last frames (ProjectileData.rain_follow_ticks); -1: none.

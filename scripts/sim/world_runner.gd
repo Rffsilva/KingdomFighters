@@ -124,6 +124,16 @@ func step() -> void:
 	tick += 1
 
 
+## A party member's machine (OwnerSession, a guest): the host decides camps, bosses and kills and tells this machine
+## when a hazard of theirs hurts its fighter (CombatSim.owner_hazard_sink); the Soak Spring heals whoever stands in it
+## on this screen.
+func step_victim() -> void:
+	if sim.tick % LOOK_EVERY == 0:
+		var keep := events.size()
+		_spring()
+		events.resize(keep)
+
+
 func _everyone_down() -> bool:
 	for p in players:
 		if sim.fighters[p].status != FighterState.Status.KO:
@@ -229,6 +239,8 @@ func _nearest_player(at: Vector2i) -> int:
 
 
 func _alive(slot: int) -> bool:
+	if slot >= sim.fighters.size():
+		return false
 	var f := sim.fighters[slot]
 	return f.status != FighterState.Status.KO or f.is_bones()
 
@@ -828,8 +840,10 @@ func load(state: Dictionary) -> void:
 					WorldSnap.write(saved.field.obj, saved.field.state)
 					run.field = saved.field.obj
 				else:
-					# From text (a newcomer's game): the boss's controller is made again, then set to the saved state.
-					var made := _make_field(k, int(saved.slots[0]))
+					# From text (a newcomer's game, or the host's world state on a guest's): the boss's controller is made
+					# again once, then set to the saved state (a controller that stands is only written to: a god's fight
+					# that began again would heal the party and put its helpers away each time).
+					var made: FieldBoss = run.field if run.field != null else _make_field(k, int(saved.slots[0]))
 					WorldSnap.write(made, saved.field.state)
 					run.field = made
 			else:

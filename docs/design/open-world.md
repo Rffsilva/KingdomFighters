@@ -71,6 +71,8 @@ Facts from earlier work: about **0.2 ms per fighter per tick** on a release serv
 
 ## 6. Online and co-op
 
+**Owner netcode (2026-12-03, step 8a).** An outing plays on `OwnerSession` by default (`WorldGame` has the `owner_*` contract): the host decides camps, bosses, gods, hazards that hurt others (relayed to the victim's machine), kills and pay; each machine its own fighter and chests; late join, a leaver and the host leaving work as in dungeons. `?kf_net=rollback` keeps `PartySession`. Realm attacks are sieges and stay on PartySession. See [online-combat.md](online-combat.md#party-netcode-the-owner-decides-proposed).
+
 - **Expedition parties, not a shared persistent world** (recommended). The party standing at the Open World gate (yard rules like the gate hall and the Survive yard) goes out together, up to **4**, in one game on the descent's rollback netcode (a `WorldGame` on the machinery of `DungeonGame` and `PartySession`). Late join, reconnect and continue copy the descent's rules (4 fixed seats, checkpoint every 15 s). Monsters scale with the party like dungeons (`party_scale`, 35% more soldiers per camp).
 - **Why not a persistent shared world:** it needs a server sim running all the time with per-region state saved, which the 5 EUR budget cannot carry, and the game's multiplayer is deterministic client-side with the server relaying inputs.
 - **The party moves as one.** A region gate takes everyone alive within 600 px and rings the others for 10 seconds (they are carried along when it ends). Nobody is ever alone in another zone, so there is one sim per party and no cross-zone sync.
