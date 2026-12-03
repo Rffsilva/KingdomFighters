@@ -1487,8 +1487,8 @@ func _resolve_hits() -> void:
 			parried["defense"] = t.action.id if t.action else &""
 			t.clear_action()
 			t.status = FighterState.Status.BLOCKSTUN
-			t.stun_ticks = a.blockstun
-			t.parry_immunity_ticks = a.blockstun + block_recovery
+			t.stun_ticks = config.block_stun_frames
+			t.parry_immunity_ticks = config.block_stun_frames + block_recovery
 			events.append(parried)
 			continue
 		if r.melee:

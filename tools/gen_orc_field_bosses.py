@@ -74,7 +74,7 @@ def brakka():
         startup=56, active=6, recovery=40, no_hitbox=True, is_special=True, summon_unit="orc_guard", summon_count=2, **TELEGRAPH)
     stomp = action(
         d + "standard_stomp.tres", "standard_stomp", "Standard Stomp", "Drives the pole into the ground: a ring of force.",
-        startup=62, active=6, recovery=50, damage=40, hitstun=30, blockstun=14, poise="super", hitstop=14,
+        startup=62, active=6, recovery=50, damage=40, poise="super", hitstop=14,
         area_radius=140, push_distance=90, push_frames=10, is_special=True, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=130, spacing_tolerance=30, light_weight=18, medium_weight=16,
                  heavy_weight=18, special_weight=20, attack_cooldown_min=90, attack_cooldown_max=150)
@@ -108,11 +108,11 @@ def urzha():
     skull = projectile(d + "skull_bolt_projectile.tres", speed=220, lifetime=110, radius=18, spawn_distance=44)
     bolt = action(
         d + "skull_bolt.tres", "skull_bolt", "Skull Bolt", "A howling skull down the line: it burns.",
-        startup=50, active=4, recovery=50, damage=40, hitstun=28, blockstun=14, poise="heavy", hitstop=14,
+        startup=50, active=4, recovery=50, damage=40, poise="heavy", hitstop=14,
         is_special=True, projectile=skull, hit_status=STATUS("burning"), **TELEGRAPH)
     beat = action(
         d + "drum_beat.tres", "drum_beat", "Drum Beat", "Pounds a drum: a ring of thunder shoves you away.",
-        startup=58, active=6, recovery=48, damage=34, hitstun=30, blockstun=14, poise="super", hitstop=14,
+        startup=58, active=6, recovery=48, damage=34, poise="super", hitstop=14,
         area_radius=120, push_distance=90, push_frames=10, is_special=True, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=240, spacing_tolerance=30, light_weight=10, medium_weight=8, heavy_weight=6,
                  special_weight=36, attack_cooldown_min=70, attack_cooldown_max=120)
@@ -142,7 +142,7 @@ def gorrek():
                      damage=22, weight=6, requirement=0, melee=True, two_handed=True, soldier_unit="orc_twin")
     whirl = action(
         d + "bladestorm.tres", "bladestorm", "Bladestorm", "Spins both cleavers: a ring of steel.",
-        startup=56, active=8, recovery=50, damage=36, hitstun=30, blockstun=14, poise="super", hitstop=14,
+        startup=56, active=8, recovery=50, damage=36, poise="super", hitstop=14,
         area_radius=110, push_distance=70, push_frames=10, is_special=True, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=100, spacing_tolerance=26, light_weight=20, medium_weight=16,
                  heavy_weight=14, special_weight=14, attack_cooldown_min=80, attack_cooldown_max=130)
@@ -171,7 +171,7 @@ def hakka():
     toss = projectile(d + "axe_toss_projectile.tres", speed=240, lifetime=100, radius=20, spawn_distance=44)
     throw = action(
         d + "axe_toss.tres", "axe_toss", "Axe Toss", "Hurls an axe down the line.", startup=50, active=4,
-        recovery=52, damage=44, hitstun=28, blockstun=14, poise="heavy", hitstop=14, is_special=True, projectile=toss, **TELEGRAPH)
+        recovery=52, damage=44, poise="heavy", hitstop=14, is_special=True, projectile=toss, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=120, spacing_tolerance=26, light_weight=18, medium_weight=16,
                  heavy_weight=18, special_weight=14, attack_cooldown_min=80, attack_cooldown_max=140)
     unit("orc_hakka", "Bloodrage Hakka",
@@ -215,11 +215,11 @@ def gorthak():
     spit_shot = projectile(d + "bloodfire_projectile.tres", speed=220, lifetime=120, radius=24, spawn_distance=100)
     spit = action(
         d + "bloodfire.tres", "bloodfire", "Bloodfire", "Spits a gout of burning blood down the line.",
-        startup=56, active=4, recovery=58, damage=42, hitstun=26, blockstun=12, poise="heavy", hitstop=12,
+        startup=56, active=4, recovery=58, damage=42, poise="heavy", hitstop=12,
         is_special=True, projectile=spit_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     roar = action(
         d + "maw_roar.tres", "maw_roar", "Maw Roar", "The god roars: a ring of force shoves you out of reach.",
-        startup=64, active=8, recovery=56, damage=38, hitstun=32, blockstun=14, poise="super", hitstop=14,
+        startup=64, active=8, recovery=56, damage=38, poise="super", hitstop=14,
         area_radius=240, push_distance=110, push_frames=12, is_special=True, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=220, spacing_tolerance=40, light_weight=14, medium_weight=14,
                  heavy_weight=18, special_weight=24, attack_cooldown_min=100, attack_cooldown_max=170)

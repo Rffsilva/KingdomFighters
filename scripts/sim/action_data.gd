@@ -49,8 +49,6 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 ## of the weapon's damage each hit deals (defaults for new attacks: light 60,
 ## medium 100, heavy 150). Spells and Neutral Skills use damage instead.
 @export var damage_percent := 100
-@export var hitstun := 0
-@export var blockstun := 0
 @export var poise: Poise = Poise.LIGHT
 ## Frames both fighters freeze on contact (hit or block). Cancels can be
 ## input during the freeze and come out right after it.
@@ -221,7 +219,7 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 @export var hex_ward_percent := 0
 ## A carpet: every `trail_interval` frames of the active frames, the user lays
 ## this action's projectile (planted: speed 0) where it stands, hitting with
-## this action's damage, hitstun and status, so a dash leaves a trail of fire
+## this action's damage and status, so a dash leaves a trail of fire
 ## behind it. Null = none.
 @export var trail_action: ActionData
 @export var trail_interval := 0

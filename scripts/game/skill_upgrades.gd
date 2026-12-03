@@ -14,7 +14,7 @@ extends RefCounted
 
 const PATH := "res://data/skill_trees.json"
 ## Effects a chained follow-up (next_action) shares with its head.
-const CHAIN_FX := ["damage", "area", "status", "hitstun", "add_status", "heal", "span", "knock",
+const CHAIN_FX := ["damage", "area", "status", "add_status", "heal", "span", "knock",
 	"set_status", "pull", "mark", "hyperarmor"]
 const STATUS_DIR := "res://data/statuses/"
 ## How long a mark lasts (5 seconds).
@@ -344,7 +344,6 @@ static func _append_aftershock(head: ActionData, percent: int) -> void:
 	s.reach = 0
 	s.half_width = 0
 	s.rehit_interval = 0
-	s.hitstun = maxi(tail.hitstun, AFTERSHOCK_HITSTUN)
 	s.push_distance = AFTERSHOCK_PUSH
 	s.push_frames = AFTERSHOCK_PUSH_FRAMES
 	if s.hit_status == null:
@@ -362,14 +361,13 @@ const AFTERSHOCK_STARTUP := 4
 const AFTERSHOCK_ACTIVE := 6
 const AFTERSHOCK_RECOVERY := 10
 const AFTERSHOCK_RADIUS := 120
-const AFTERSHOCK_HITSTUN := 30
 const AFTERSHOCK_PUSH := 90
 const AFTERSHOCK_PUSH_FRAMES := 10
 const AFTERSHOCK_BASE_DAMAGE := 150
 
 
 ## Applies `fx` to `a`, a copy of `source`. `head` is false for a chained follow-up, which
-## only shares the damage, area, status and hitstun effects.
+## only shares the damage, area and status effects.
 static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionData) -> void:
 	var damage := int(fx.get("damage", 0))
 	if damage != 0:
@@ -408,7 +406,6 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 			a.self_buff = _buff_stronger(a.self_buff, power, refill, poise_up)
 			a.contact_buff = _buff_stronger(a.contact_buff, power, refill, poise_up)
 	a.heal = _pct(a.heal, int(fx.get("heal", 0)))
-	a.hitstun += int(fx.get("hitstun", 0)) if a.hitstun > 0 else 0
 	var area := int(fx.get("area", 0))
 	if area != 0:
 		a.area_radius = _pct(a.area_radius, area)
@@ -601,8 +598,6 @@ static func numbers(a: ActionData) -> Dictionary:
 		out["Reach"] = a.reach
 	if a.projectile != null:
 		out["Shot speed"] = a.projectile.speed
-	if a.hitstun > 0:
-		out["Hitstun"] = a.hitstun
 	if a.invulnerable_frames > 0:
 		out["Invulnerable"] = a.invulnerable_frames
 	out["Poise"] = int(a.poise)

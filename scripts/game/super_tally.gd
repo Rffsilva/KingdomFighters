@@ -257,7 +257,7 @@ func _watch_health(f: FighterState) -> void:
 		_count("comebacks", 1)
 
 
-## Whether the player's hit just broke `foe`'s poise: it flinched out of no
+## Whether the player's hit just broke `foe`'s poise: it was stunned out of no
 ## hitstun. A Grunt flinches at any hit, a boss never: only a Champion, an
 ## Elite, a Fighter or a player counts.
 func _broke_poise(foe: FighterState, t: int) -> bool:

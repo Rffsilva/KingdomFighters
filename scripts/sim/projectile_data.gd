@@ -1,7 +1,7 @@
 class_name ProjectileData
 extends Resource
 ## A projectile an action fires on its first active frame (e.g. a fireball).
-## It hits with its action's damage, hitstun, poise, hitstop and push.
+## It hits with its action's damage, poise, hitstop and push.
 
 ## How it moves: straight along the facing (or aim), orbiting its owner, or
 ## seeking the nearest opponent (a familiar on the hunt).

@@ -254,8 +254,6 @@ func test_reaping_hook_hits_far_and_pulls_in() -> void:
 	_check(_hits(events) == 1, "the hook reaches 100 px")
 	_run(sim, 30)
 	_check(sim.gap_px(player, dummy) < 70, "the target is pulled in (gap %d)" % sim.gap_px(player, dummy))
-	var advantage := REAPING_HOOK.hitstun - (REAPING_HOOK.active - 1 + REAPING_HOOK.recovery)
-	_check(advantage >= HALBERD.light_attack.startup + 2, "+%d on hit: links a Halberd Thrust" % advantage)
 
 
 func test_crimson_gash_cuts_three_times() -> void:
