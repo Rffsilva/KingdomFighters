@@ -625,7 +625,7 @@ func _bank_xp() -> int:
 	if server_pays:
 		# The server pays what this game reports (kills here, the chest's on its request).
 		xp_banked = maxi(xp_banked, runner.xp_of(me))
-		xp_paid = character.xp_with_bonus(xp_banked, CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new(), KingdomDues.xp_tenths(account))
+		xp_paid = character.xp_with_bonus(xp_banked, CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new(), KingdomDues.xp_tenths_pay(account))
 		_report_to_server()
 		return 0
 	var fresh := runner.xp_of(me) - xp_banked
@@ -633,8 +633,8 @@ func _bank_xp() -> int:
 		return 0
 	xp_banked += fresh
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
-	xp_paid += character.xp_with_bonus(fresh, rules, KingdomDues.xp_tenths(account))
-	var levels := character.gain_xp(fresh, rules, XP_CONFIG, KingdomDues.xp_tenths(account))
+	xp_paid += character.xp_with_bonus(fresh, rules, KingdomDues.xp_tenths_pay(account))
+	var levels := character.gain_xp(fresh, rules, XP_CONFIG, KingdomDues.xp_tenths_pay(account))
 	levels_gained += levels
 	if levels > 0:
 		SoundPlayer.sfx(&"jingle_levelup")

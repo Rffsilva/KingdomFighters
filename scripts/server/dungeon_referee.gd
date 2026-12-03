@@ -441,7 +441,7 @@ func _pay_xp(span: Dictionary) -> void:
 		return
 	span.paid_xp += xp
 	var who: Dictionary = span.who
-	state.grant(who.account, func(v): DungeonRewards.grant(v, who.slot, xp, 0, state.xp_tenths(kingdom)))
+	state.grant(who.account, func(v): DungeonRewards.grant(v, who.slot, xp, 0, state.xp_tenths(kingdom, who.account), state.renown_percent(kingdom, who.account)))
 
 
 func _pay_gold(span: Dictionary, gold: int) -> void:
@@ -468,7 +468,7 @@ func report(from: int, kill_xp: int, gold: int, cleared: bool, boss := false, in
 	var xp := maxi(kill_xp, 0) - int(span.paid_xp)
 	if xp > 0:
 		span.paid_xp += xp
-		state.grant(who.account, func(v): DungeonRewards.grant(v, who.slot, xp, 0, state.xp_tenths(kingdom)))
+		state.grant(who.account, func(v): DungeonRewards.grant(v, who.slot, xp, 0, state.xp_tenths(kingdom, who.account), state.renown_percent(kingdom, who.account)))
 	span["cleared"] = cleared
 	if cleared and gold > 0 and not span.get("gold_paid", false):
 		span["gold_paid"] = true
@@ -576,7 +576,7 @@ static func grant_chest(server_state: ServerState, who: Dictionary, seat: int, s
 		if got[1] < 0:
 			got[1] = XpRules.chest_xp(DungeonRewards.XP_CONFIG, setup.monster_level, setup.level,
 					DungeonRewards.level_of(v, slot))
-		var levels := DungeonRewards.grant(v, slot, got[1], 0, server_state.xp_tenths(str(setup.get("kingdom", ""))))
+		var levels := DungeonRewards.grant(v, slot, got[1], 0, server_state.xp_tenths(str(setup.get("kingdom", "")), int(who.account)), server_state.renown_percent(str(setup.get("kingdom", "")), int(who.account)))
 		var depth: int = DungeonRun.DEEP.depth_of(int(setup.monster_level)) if setup.has("theme") else 0
 		var deep := {"depth": 0, "first": false, "weekly": 0}
 		if depth > 0:
@@ -589,7 +589,7 @@ static func grant_chest(server_state: ServerState, who: Dictionary, seat: int, s
 		var perks := {}
 		var code := str(setup.get("kingdom", ""))
 		if code != "" and setup.has("theme"):
-			perks = PassiveEffects.dungeon_perks(server_state.realm(code).tree_ranks(), deep.depth > 0)
+			perks = PassiveEffects.dungeon_perks(server_state.ranks_of(code, int(who.account)), deep.depth > 0)
 		elif setup.has("perks"):
 			# An Open World or Survivor chest: the keeper read the Kingdom's ranks on the server (Wanderer, Survivor).
 			perks = setup.perks
@@ -597,6 +597,9 @@ static func grant_chest(server_state: ServerState, who: Dictionary, seat: int, s
 				setup.seed, boss, DungeonRewards.fighters_guarding(setup.get("theme", &""), setup.level),
 				StringName(setup.get("boss_id", &"")), setup.get("boss_kills", []), bool(setup.get("survivors", false)),
 				deep.depth, deep.first, perks)})
+	if setup.has("theme"):
+		# The dungeon's end chest is the run's pay: the dish the member was fed with is used up (Trades step 2).
+		server_state.use_fed(str(setup.get("kingdom", "")), int(who.account))
 	return {"xp": got[1], "levels": got[0].get("levels", 0), "opened": got[0].get("opened", {}), "deep_first": got[0].get("deep_first", false),
 		"weekly": got[0].get("weekly", 0)}
 

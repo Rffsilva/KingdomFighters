@@ -603,7 +603,9 @@ static func _trades(h: Color) -> String:
 [b]Trades[/b]: the Field hand (the three yards) and the Builder grow by use, and the level belongs to your whole family, not one fighter.
 [b]Friends[/b]: each friend working the same yard adds to everyone's pay there.
 [b]Leave a hand[/b]: a shift at a yard that works while you are away, slower than working by hand; it is settled when you next look.
-[b]This week[/b]: the throne's second page shows each member's Renown from fights, goods gathered and time built.
+[b]This week[/b]: the throne's second page shows each member's Renown from fights, goods gathered, time built and feasts cooked.
+[b]The Cook[/b]: at the hearth in the great hall, press Interact and stir. Each stroke takes Food from the stores; when the pot is full it becomes a feast of four servings on the long table (at most three wait, and they never spoil). Pick the dish with the Special 1 button before the first stroke: a higher cook level opens more dishes, never stronger ones. The Cook levels by use, like the other trades.
+[b]Feasts[/b]: press Interact at the long table to eat one serving. You are fed with that dish, shown beside the Kingdom chip, and your next run pays a little more: Stew gold in chests, Pie goods in carts, Roast XP, Honey cake Renown. The dish is used up when that run pays, and eating again replaces it. It never changes a fight.
 """ + "\n"
 
 

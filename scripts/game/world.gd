@@ -475,8 +475,8 @@ func _boss_beaten(id: StringName) -> void:
 	SoundPlayer.fall(SoundScore.sting(land, map.arena, 0 if map.arena else runner.braziers_lit()))
 	SoundPlayer.music(map.region.music)
 	character.note_quest(WorldRun.boss_flag(id))
-	character.earn_renown(PassiveEffects.more(KingdomDues.my_ranks(account), &"wanderer_renown",
-		CharacterSheet.KINGDOM.god_renown if map.arena else CharacterSheet.KINGDOM.field_boss_renown))
+	character.earn_renown(FeastEffects.more_renown(KingdomDues.my_ranks(account), PassiveEffects.more(KingdomDues.my_ranks(account), &"wanderer_renown",
+		CharacterSheet.KINGDOM.god_renown if map.arena else CharacterSheet.KINGDOM.field_boss_renown)))
 	if map.arena:
 		# The god: its flag (and so its title, RaceGod.title) is kept; the message comes with `god_beaten`.
 		roster.save()
@@ -916,14 +916,14 @@ func finish(result: String, go_home := true) -> void:
 	touch.release_all()
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	xp_banked = runner.xp
-	xp_paid = character.xp_with_bonus(xp_banked, rules, KingdomDues.xp_tenths(account))
+	xp_paid = character.xp_with_bonus(xp_banked, rules, KingdomDues.xp_tenths_pay(account))
 	# A party shares the coins on the floor.
 	var gold := sim.gold / maxi(online.present().size(), 1) if online != null else sim.gold
 	if online != null and server_pays:
 		# The server pays the XP, the coins and a chest for each one opened, and the vault comes back with it.
 		online.link.ask_server("WORLD|%d|%d|%d|%d|%s" % [xp_banked, gold, _server_chests, 1 if _god_chest else 0, ",".join(_server_units)])
 	else:
-		levels_gained = character.gain_xp(xp_banked, rules, XP_CONFIG, KingdomDues.xp_tenths(account))
+		levels_gained = character.gain_xp(xp_banked, rules, XP_CONFIG, KingdomDues.xp_tenths_pay(account))
 		account.gold += gold
 		AccountStore.save(account, account_path)
 		character.bump_quest("world_outings")
