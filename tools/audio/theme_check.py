@@ -142,7 +142,7 @@ def falls(out):
 
 
 def parries(out):
-    """Eight Perfect parries in a row over two tracks in different keys: each ring a scale step higher."""
+    """Eight Perfect Blocks in a row over two tracks in different keys: each ring a scale step higher."""
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import sound_audit
     import sfx_lib
@@ -166,7 +166,7 @@ def parries(out):
             a = int((1.0 + step * PARRY_GAP) * SR)
             for snd in (sounds["parry_perfect"], ring):
                 bed[a:a + len(snd)] += np.stack([snd, snd], axis=1)[:len(bed) - a]
-        notes.append("%s  eight Perfect parries over %s (%s %s)" % (stamp(at), name, tonic, mode))
+        notes.append("%s  eight Perfect Blocks over %s (%s %s)" % (stamp(at), name, tonic, mode))
         parts += [bed, gap()]
         at += len(bed) / SR + 1.2
     write(out, parts)
@@ -205,7 +205,7 @@ def demo(folder):
         ("1-the-family-tune.mp3", "The family's tune whole (the call, then the answer) on the Kingdom's cello: the cradle song Ricardo picked on 2026-11-11.", candidates),
         ("2-the-call-in-every-land.mp3", "The call (never the answer) as each land's area track plays it, on the land's own instrument, in the land's own rhythm and mode.", calls),
         ("3-a-boss-falls.mp3", "The killing blow as the game plays it: six seconds of the fight, the music cut dead, a second of silence, one toll, the sting, and nothing after (in the game the area's music fades back in).", falls),
-        ("4-perfect-parry-streak.mp3", "Eight Perfect parries in a row over three tracks in three keys (the music turned down so the ring is clear): the clang as before, and the new ring a step of the track's own scale higher each time.", parries),
+        ("4-perfect-parry-streak.mp3", "Eight Perfect Blocks in a row over three tracks in three keys (the music turned down so the ring is clear): the clang as before, and the new ring a step of the track's own scale higher each time.", parries),
         ("5-camp-musicians.mp3", "Each land's camp musician, about one round, then cut dead (the moment they see you).", camps),
         ("6-lullaby.mp3", "The Helper's hum: the whole tune, a synth voice standing in for a real one.", lambda out: [stamp(0) + "  one round" for _ in [write(out, [theme("lullaby") * 2.0])]]),
         ("7-a-gods-theme-in-pieces.mp3", "The four Bloodfields bosses' themes, the first seconds of each: under each, in the low choir, one of the four pieces of Gor'Thak's theme.", pieces),

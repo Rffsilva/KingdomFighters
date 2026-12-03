@@ -171,8 +171,8 @@ const RACES := [
 ## Deeds (section 4): Skills learned by doing something, not by a weapon or a
 ## foe. id, name, counter, quest line, and steps [boss move, Super?, count].
 const DEEDS := [
-	{"id": "deed_parry", "name": "Perfect guard", "counter": "perfect_parries", "text": "Land %d Perfect parries",
-		"hint": "A guard held at just the right moment says more than a wall.",
+	{"id": "deed_parry", "name": "Guard", "counter": "parries", "text": "Block %d hits",
+		"hint": "A shield held in time says more than a wall.",
 		"steps": [["grave_knight/shield_wall", false, 25], ["grave_knight/grave_charge", true, 150]]},
 	{"id": "deed_survivor", "name": "Survivor", "counter": "survivor_minutes", "text": "Survive %d minutes in Survivor runs",
 		"hint": "Only those who outlast the hordes learn it.",

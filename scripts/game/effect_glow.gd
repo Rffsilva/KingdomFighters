@@ -34,7 +34,6 @@ const BURST_POOL := 0.6
 const SPARK_GLOW := 0.35
 const AREA_POOL := 0.4
 const ZONE_POOL := 0.15
-const PARRY_GLOW := 0.8
 const HIT_FLASH := 0.55
 const HIT_FLASH_TICKS := 5
 ## Elements that are steel, not magic: their glow is cut to PHYSICAL_SHARE.
@@ -152,12 +151,6 @@ func _draw() -> void:
 		var t := float(sp.age) / ArenaView.SPARK_LIFE
 		var center: Vector2 = v.to_screen(sp.pos) - Vector2(0, v._painter.head_top() * 0.5)
 		_blob(center, 30.0, sp.get("color", ArenaView.STYLE.iron.lightened(0.7)), SPARK_GLOW * (1.0 - t))
-	for pp in v._perfect_parries:
-		var t := float(pp.age) / ArenaView.PERFECT_PARRY_LIFE
-		var ground: Vector2 = v.to_screen(pp.pos)
-		_blob(ground - Vector2(0, shoulder), ArenaView.PERFECT_PARRY_REACH, ArenaView.STYLE.parry_flash,
-			PARRY_GLOW * (1.0 - t) * (1.0 - t))
-		_blob(ground, ArenaView.PERFECT_PARRY_REACH * 1.6, ArenaView.STYLE.parry_flash, PARRY_GLOW * 0.4 * (1.0 - t), true)
 	# A fighter that was just hit flashes white over its body.
 	for i in hit_flash:
 		if i >= sim.fighters.size():

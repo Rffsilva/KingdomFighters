@@ -104,14 +104,8 @@ func _init() -> void:
 		test_elite_does_not_flinch_from_light_attack,
 		test_simultaneous_hits_trade,
 		test_same_inputs_give_same_result,
-		test_parry_immunity_lets_you_counter,
 		test_parry_immunity_lasts_until_the_parrys_recovery_ends,
 		test_parry_immunity_covers_the_blockstun,
-		test_parry_counter_in_the_window,
-		test_block_cancels_into_everything,
-		test_parry_counter_wide_window_after_a_heavy,
-		test_parry_counter_window_closes,
-		test_parry_cancels_into_the_normal_the_unique_and_the_dash,
 		test_repeated_light_climbs_the_gatling,
 		test_repeated_medium_gives_heavy,
 		test_repeated_light_on_whiff_chains,
@@ -325,7 +319,7 @@ func _make_ai_sim(gap := 40, setup := func(_p: AiProfile): pass, passive := fals
 		ai.attack_cooldown_min = 10000
 		ai.attack_cooldown_max = 10000
 		ai.spacing_tolerance = 1000
-		ai.parry_percent = 0
+		ai.block_percent = 0
 		ai.dodge_percent = 0
 		ai.punish_percent = 0
 	setup.call(ai)
@@ -854,7 +848,7 @@ func test_ai_waits_between_attacks() -> void:
 
 
 func test_ai_parries_an_attack_it_can_react_to() -> void:
-	var sim := _make_ai_sim(30, func(p: AiProfile): p.parry_percent = 100, true)
+	var sim := _make_ai_sim(30, func(p: AiProfile): p.block_percent = 100, true)
 	_shield(sim, 1)
 	var heavy := FISTS.heavy_attack
 	_check(heavy.startup >= BRIGAND.ai.reaction_frames + BLOCK.startup,
@@ -868,7 +862,7 @@ func test_ai_parries_a_projectile_it_sees_coming() -> void:
 	var wand: WeaponData = load("res://data/weapons/wand/wand.tres")
 	for warning in [0, 10]:
 		var sim := _make_ai_sim(200, func(p: AiProfile):
-			p.parry_percent = 100
+			p.block_percent = 100
 			p.projectile_warning_ticks = warning, true)
 		_shield(sim, 1)
 		var shooter: FighterStats = PLAYER.duplicate()
@@ -878,7 +872,7 @@ func test_ai_parries_a_projectile_it_sees_coming() -> void:
 		if warning == 0:
 			_check(_has_event(events, "hit"), "with no warning ticks the AI ignores projectiles")
 		else:
-			# The parried bolt flies back (deflect), so a hit on the shooter is fine.
+			# A blocked bolt just disappears.
 			var hit_the_parrier := events.any(func(e): return e.get("type", "") == "hit" and e.get("target", -1) == 1)
 			_check(_has_event(events, "parry") and not hit_the_parrier,
 				"with %d warning ticks it parries the Wand's bolt" % warning)
@@ -1000,7 +994,7 @@ func test_status_effects_shorter_on_higher_ranks() -> void:
 
 
 func test_ai_cannot_react_to_a_fast_attack() -> void:
-	var sim := _make_ai_sim(20, func(p: AiProfile): p.parry_percent = 100, true)
+	var sim := _make_ai_sim(20, func(p: AiProfile): p.block_percent = 100, true)
 	var light := FISTS.light_attack
 	_check(light.startup < BRIGAND.ai.reaction_frames, "the light is faster than the AI's reaction")
 	var events := _run(sim, light.startup + 1, {0: [_input("light"), null]})
@@ -1070,17 +1064,13 @@ func test_ai_match_is_deterministic() -> void:
 	_check(results[0] == results[1], "the same seed gives the same match")
 
 
-## The parry rewards that act on the attacker or the next hit (stun, poise,
-## riposte) off, for tests of the older parry rules (see test_parry_rewards).
+## The Block rewards that act on the attacker or the next hit (stun, poise,
+## bonus) off, for tests of the older Block rules (see test_block).
 func _without_parry_punishment(sim: CombatSim) -> void:
 	sim.config = CONFIG.duplicate()
 	sim.config.player_stun_frames = 0
 	sim.config.rank_stun_frames = [0, 0, 0, 0]
-	sim.config.parry_poise_percent = 0
-	sim.config.perfect_parry_poise_percent = 0
-	sim.config.parry_riposte_percent = 0
-	sim.config.perfect_parry_riposte_percent = 0
-	sim.config.parry_streak_riposte_percent = 0
+	sim.config.block_poise_percent = 0
 
 
 ## Dummy with Fists attacks the player with a light; the player parries it.
@@ -1093,24 +1083,6 @@ func _parried_light_sim() -> CombatSim:
 		0: [_input("defense"), _input("light", 4)],
 	})
 	return sim
-
-
-func test_parry_immunity_lets_you_counter() -> void:
-	var sim := _parried_light_sim()
-	var player := sim.fighters[0]
-	var dummy := sim.fighters[1]
-	_check(player.status == FighterState.Status.BLOCKSTUN, "the light was parried")
-	# The dummy chains into a medium (allowed on block); the player counters
-	# with the parry counter (the medium) once the hit freeze is over: it is
-	# immune through its SF and AF.
-	var events: Array[Dictionary] = []
-	_run(sim, 1, {sim.tick: [null, _input("light", 4)]})
-	while player.hitstop_ticks > 0:
-		events.append_array(_run(sim, 1))
-	events.append_array(_run(sim, 40, {sim.tick: [_input("light"), null]}))
-	_check(_has_event(events, "evade"), "the chained medium hit nothing")
-	_check(player.health() == PLAYER.max_health, "the parrier took no damage")
-	_check(dummy.health() == dummy.stats.max_health - _dmg(FISTS.medium_attack), "the counter landed")
 
 
 func test_parry_immunity_lasts_until_the_parrys_recovery_ends() -> void:
@@ -1193,70 +1165,6 @@ func test_parry_immunity_covers_the_blockstun() -> void:
 		if player.status == FighterState.Status.BLOCKSTUN:
 			_check(player.is_invulnerable(), "immune during blockstun")
 	_check(player.is_invulnerable(), "immune right after blockstun")
-
-
-## A parried Fists light (or heavy), past the hit freeze, then `delay` more frames.
-func _parried_after_freeze(delay := 0, heavy := false) -> CombatSim:
-	var sim := _parried_light_sim()
-	if heavy:
-		sim = _make_sim()
-		_shield(sim)
-		sim.fighters[1].stats.weapon = FISTS
-		var strike := FISTS.heavy_attack
-		var parry_tick := strike.startup - BLOCK.startup - 1
-		_run(sim, strike.startup + 1, {0: [null, _input("heavy", 4)], parry_tick: [_input("defense"), null]})
-	while sim.fighters[0].hitstop_ticks > 0:
-		_run(sim, 1)
-	_run(sim, delay)
-	return sim
-
-
-func test_parry_counter_in_the_window() -> void:
-	for delay in [0, FISTS.light_attack.blockstun - 2]:
-		var sim := _parried_after_freeze(delay)
-		var player := sim.fighters[0]
-		_check(player.status == FighterState.Status.BLOCKSTUN, "still in the parry's blockstun")
-		_run(sim, 1, {sim.tick: [_input("medium"), null]})
-		_check(player.action == FISTS.medium_attack, "medium %d frames after the freeze: the parry counter" % delay)
-		# One frame of the counter already ran.
-		var invulnerable_frames := 1
-		while player.action == FISTS.medium_attack and player.phase() == FighterState.Phase.STARTUP:
-			_check(player.is_invulnerable(), "invulnerable in its SF")
-			_run(sim, 1)
-			invulnerable_frames += 1
-		_check(invulnerable_frames == FISTS.medium_attack.startup, "through its whole SF (%d frames, got %d)" % [FISTS.medium_attack.startup, invulnerable_frames])
-		_check(player.is_invulnerable(), "and through its AF as well (the AF is capped at %d frames)" % CONFIG.parry_cancel_immune_active_cap)
-
-
-func test_parry_counter_wide_window_after_a_heavy() -> void:
-	_check(CONFIG.parry_counter_frames >= 12, "the wide window for new players")
-	var sim := _parried_after_freeze(CONFIG.parry_counter_frames - 2, true)
-	_run(sim, 1, {sim.tick: [_input("medium"), null]})
-	_check(sim.fighters[0].action == FISTS.medium_attack, "the counter still comes at the window's last frame")
-	sim = _parried_after_freeze(CONFIG.parry_counter_frames - 2, true)
-	_run(sim, 1, {sim.tick: [_input("dodge"), null]})
-	_check(sim.fighters[0].action == sim.fighters[0].stats.usable_dodge(), "so does the dash cancel")
-
-
-func test_parry_counter_window_closes() -> void:
-	_check(FISTS.heavy_attack.blockstun > CONFIG.parry_counter_frames + 1, "test setup: long blockstun")
-	var sim := _parried_after_freeze(CONFIG.parry_counter_frames, true)
-	var player := sim.fighters[0]
-	_check(player.status == FighterState.Status.BLOCKSTUN, "the heavy was parried")
-	_run(sim, 1, {sim.tick: [_input("medium"), null]})
-	_check(player.status == FighterState.Status.BLOCKSTUN, "too late: still in blockstun, no counter")
-
-
-func test_parry_cancels_into_the_normal_the_unique_and_the_dash() -> void:
-	var sim := _parried_after_freeze()
-	# Y is the Block with a shield in hand, so the Unique no longer cancels a Block (step 4a).
-	# A successful Block can be dash-cancelled (combat rework).
-	_run(sim, 1, {sim.tick: [_input("dodge"), null]})
-	_check(sim.fighters[0].action == sim.fighters[0].stats.usable_dodge(), "the dash cancels the parry")
-	sim = _parried_after_freeze()
-	_run(sim, 1, {sim.tick: [_input("light"), null]})
-	_check(sim.fighters[0].action == sim.weapon_of(sim.fighters[0]).medium_attack,
-		"the Normal is the parry counter")
 
 
 func test_other_attack_button_does_not_cancel() -> void:
@@ -3996,18 +3904,6 @@ func _give_barrage(f: FighterState) -> void:
 	var supers: Array[ActionData] = [BARRAGE]
 	f.stats.supers = supers
 	f.super_milli = BAR
-
-
-## Ricardo 2026-11-03: a successful parry or block cancels into the Combo, the
-## Unique, a Special and the Super (and the dash), with the real buttons.
-func test_block_cancels_into_everything() -> void:
-	for button in ["light", "medium", "b", "s1", "dodge"]:
-		var sim := _parried_after_freeze()
-		var p := sim.fighters[0]
-		p.super_milli = sim.super_max_milli(p)
-		_check(sim.in_parry_counter(p), "blocked (%s)" % button)
-		_run(sim, 1, {sim.tick: [_input(button), null]})
-		_check(p.status == FighterState.Status.ACTION, "parry cancels into %s" % button)
 
 
 ## No buff is empty (step 4a): every BuffData under data/ gives at least one non-zero effect.

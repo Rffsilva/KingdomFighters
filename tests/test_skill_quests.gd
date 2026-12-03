@@ -284,8 +284,8 @@ func _test_new_counters() -> void:
 	]
 	t2.observe(sim2, 0, events)
 	q = t2.quest_counts
-	_check(int(q.get("guards", 0)) == 3 and int(q.get("parries", 0)) == 2 and int(q.get("perfect_parries", 0)) == 1,
-		"a block and two parries are three guards, two parries, one Perfect (%s)" % str(q))
+	_check(int(q.get("guards", 0)) == 3 and int(q.get("parries", 0)) == 2,
+		"a block and two parries are three guards and two parries (%s)" % str(q))
 	_check(int(q.get("evades", 0)) == 1 and int(q.get("hits_taken", 0)) == 1, "an evade and a hit taken count (%s)" % str(q))
 	_check(int(q.get("far_hits", 0)) == 1, "a hit from 400 px away is a far hit (%s)" % str(q))
 	_check(int(q.get("status_burning", 0)) == 1 and not q.has("status_rooted"), "a status the player's hit put on counts, one on the player not (%s)" % str(q))
@@ -306,7 +306,7 @@ func _test_new_counters() -> void:
 	var c := CharacterSheet.new()
 	c.archetype = &"barbarian"
 	t2.save_into(c)
-	_check(int(c.quest_flags.get("skillq:best:perfect_parries", 0)) == 1 and int(c.quest_flags.get("skillq:guards", 0)) == 3,
+	_check(int(c.quest_flags.get("skillq:best:parries", 0)) == 2 and int(c.quest_flags.get("skillq:guards", 0)) == 3,
 		"the run's counts and bests go into the character (%s)" % str(c.quest_flags))
 
 
@@ -398,13 +398,13 @@ func _test_leftovers() -> void:
 	# Deed hints: the count stays secret until a fifth of the way.
 	var guard := SkillQuests.theme(&"barbarian", "deed_parry")
 	var dstep: Dictionary = guard.steps[0]
-	_check(str(guard.get("hint", "")) != "", "the Perfect guard deed has a hint")
+	_check(str(guard.get("hint", "")) != "", "the Guard deed has a hint")
 	c.quest_flags.erase(SkillQuests.counter_key(guard))
-	SkillQuests.add(c, "perfect_parries", 1)
+	SkillQuests.add(c, "parries", 1)
 	_check(SkillQuests.quest_text_for(c, guard, dstep) == str(guard.hint) and SkillQuests.progress_text(c, guard, dstep) == "",
 		"a deed barely started shows its hint, not its count")
-	SkillQuests.add(c, "perfect_parries", int(dstep.count) / 5)
-	_check(SkillQuests.quest_text_for(c, guard, dstep).begins_with("Land "), "a fifth of the way, the deed names its count")
+	SkillQuests.add(c, "parries", int(dstep.count) / 5)
+	_check(SkillQuests.quest_text_for(c, guard, dstep).begins_with("Block "), "a fifth of the way, the deed names its count")
 	c.quest_flags.erase(SkillQuests.counter_key(guard))
 	# The Ascension counts nothing: it names the stats it needs, no count, no hint.
 	var ascension := SkillQuests.theme(&"barbarian", "form")
@@ -508,7 +508,7 @@ func _test_book() -> void:
 	# Reveal rules: the book shows a page only for what the character has met.
 	var page_names := SkillQuests.visible_themes(c).map(func(x): return x.name)
 	_check(page_names.any(func(n): return n.begins_with("Melee")) and page_names.any(func(n): return n.begins_with("Hyperarmor")) and page_names.any(func(n): return n.begins_with("Bare hands")), "weapon and class pages show at once (%s)" % str(page_names))
-	_check(not page_names.any(func(n): return n in ["Goblins", "Skeletons", "Boss trophies", "Perfect guard"]), "race, boss and deed pages wait (%s)" % str(page_names))
+	_check(not page_names.any(func(n): return n in ["Goblins", "Skeletons", "Boss trophies", "Guard"]), "race, boss and deed pages wait (%s)" % str(page_names))
 	_check("Ascension" in page_names, "the Ascension page is always there (%s)" % str(page_names))
 	_check(not page_names.any(func(n): return n.begins_with("Healing") or n.begins_with("Mark") or n.begins_with("Familiars")),
 		"a Barbarian sees no pages for stats it has not got (%s)" % str(page_names))
@@ -518,10 +518,10 @@ func _test_book() -> void:
 	c.stats[3] = 0
 	SkillQuests.add(c, "kills_skeleton", 1)
 	SkillQuests.add(c, "seen_goblin_bomb_king", 1)
-	SkillQuests.add(c, "perfect_parries", 1)
+	SkillQuests.add(c, "parries", 1)
 	page_names = SkillQuests.visible_themes(c).map(func(x): return x.name)
 	_check(page_names.any(func(n): return n.begins_with("Skeleton")) and not page_names.any(func(n): return n.begins_with("Goblin")), "one skeleton kill opens the Skeleton page only (%s)" % str(page_names))
-	_check("Boss trophies" in page_names and "Perfect guard" in page_names, "a boss met and a Perfect parry open their pages (%s)" % str(page_names))
+	_check("Boss trophies" in page_names and "Guard" in page_names, "a boss met and a Perfect parry open their pages (%s)" % str(page_names))
 	chest.close()
 	chest.open(roster, 0)
 	_check(chest.tab == GearChest.Tab.EQUIPMENT, "the Armory itself still opens on Equipment")
