@@ -5,7 +5,7 @@ extends SceneTree
 ## Run with: godot --headless --path . --script res://tests/test_menu_sounds.gd
 
 ## Window scripts that must call SoundPlayer.window_opened() in open() and window_closed() in close().
-const WINDOWS := ["gear_chest", "gear_menu", "helper", "weapon_master", "timeline_manager", "dungeon_gate",
+const WINDOWS := ["gear_chest", "skill_stand", "gear_menu", "helper", "weapon_master", "timeline_manager", "dungeon_gate",
 	"gambler", "herald_menu", "warden_desk", "marshal", "world_gate", "courtyard_menu", "settings_overlay",
 	"quest_log", "world_desk"]
 ## Scripts with a `closed` signal that stay quiet on purpose (popups, reveals, overlays over a fight,

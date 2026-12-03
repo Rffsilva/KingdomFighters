@@ -146,6 +146,7 @@ func open(character_roster: CharacterRoster, at: int) -> void:
 	account = AccountStore.load_saved(account_path)
 	visible = true
 	SoundPlayer.window_opened()
+	SoundPlayer.window_opened()
 	_title.text = "Skill book"
 	_header.show_character(sheet, account.gold)
 	# Counts reached since the last run teach their Skills now.
@@ -163,6 +164,7 @@ func close() -> void:
 	if not visible:
 		return
 	visible = false
+	SoundPlayer.window_closed()
 	SoundPlayer.window_closed()
 	closed.emit()
 
