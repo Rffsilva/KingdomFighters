@@ -144,6 +144,12 @@ var world_gate: WorldGate
 var tour_card: TourCard
 ## "Take me to the Trainer", shown while levels wait (mouse and touch).
 var trainer_button: Button
+## Trades step 1: the work yards' desk, the hands-on work and the "leave a hand" button (bundle B; WorkMode).
+var trade_desk
+var work: WorkMode
+var shift_button: Button
+var _work_swing := false
+var _work_anchor := Vector2i.ZERO
 ## A loot summary showed a piece better than the worn one: the tip is told
 ## once the summary closes.
 var _better_tip_due := false
@@ -324,6 +330,7 @@ func _ready() -> void:
 	trainer_button.visible = false
 	trainer_button.pressed.connect(go_to_trainer)
 	layer.add_child(trainer_button)
+	_make_work(layer)
 	ask_card = CombatAskCard.new()
 	ask_card.answered.connect(_on_combat_asked)
 	layer.add_child(ask_card)
@@ -560,6 +567,7 @@ func _physics_process(_delta: float) -> void:
 		_use_armed = true
 	elif not _use_armed:
 		use = false
+	use = _work_tick(state, use)
 	if _use_cooldown > 0:
 		_use_cooldown -= 1
 	elif not spot.is_empty() and use and not _menu_up():
@@ -573,7 +581,14 @@ func _physics_process(_delta: float) -> void:
 	# The pen can be stepped a frame at a time (the Training pen page); nothing else stops.
 	var held: bool = in_pen and pen_options != null and pen_options.frame_by_frame and not state.step_frame.pressed
 	if not held:
-		step_world(filter_input(bindings.sim_input(state), in_pen))
+		var mine := filter_input(bindings.sim_input(state), in_pen)
+		if _work_swing:
+			mine.normal = true
+			_work_swing = false
+		step_world(mine)
+		if work != null and work.active:
+			# The swing lunges forward a little; the worker stays on the spot it began at (the courtyard's own walk).
+			sim.fighters[0].pos = _work_anchor
 		if pen_options != null and pen_options.is_boss():
 			PenOptions.TrainingRoom.reinforce(sim)
 		view.on_step(sim.events)
@@ -632,6 +647,85 @@ func teleport(p: Vector2i, at := &"") -> void:
 ## starting again after a menu): Online mode tells the game server.
 func moved_to(_at: StringName) -> void:
 	pass
+
+
+## Trades step 1. The desk is made here (one place, so the real one drops in), the work and the shift button.
+func _make_work(layer: CanvasLayer) -> void:
+	trade_desk = TradeDesk.current()
+	work = WorkMode.new(trade_desk)
+	shift_button = Button.new()
+	shift_button.focus_mode = Control.FOCUS_NONE
+	shift_button.position = Vector2(24, 150)
+	shift_button.custom_minimum_size = Vector2(300, 40)
+	shift_button.visible = false
+	shift_button.pressed.connect(toggle_shift)
+	layer.add_child(shift_button)
+	throne_menu.trade_desk = trade_desk
+
+
+## Where the character stands, when it is a work yard, else &"".
+func work_yard_here() -> StringName:
+	var id: StringName = spot.get("id", &"")
+	return id if work != null and work.is_yard(id) else &""
+
+
+## One tick of work. Returns whether Interact is still free for the spot's own use (it is not while working or when it
+## just started the work). The shift button's pad and keyboard key is Unique (Y) at a yard.
+func _work_tick(state: Dictionary, use: bool) -> bool:
+	if work == null:
+		return use
+	var here := work_yard_here()
+	var walking := bindings.sim_input(state).move_dir != Facing.NONE
+	var events := work.step(use, walking, state.dodge.pressed, here != work.yard or _menu_up())
+	for e in events:
+		if e.kind == &"stroke":
+			_work_swing = true
+			SoundPlayer.sfx(WorkMode.SOUNDS.get(e.yard, &"castle_goods"), WorkMode.CLEAN_VOLUME if e.clean else WorkMode.PLAIN_VOLUME,
+				WorkMode.CLEAN_PITCH if e.clean else 1.0)
+	var shown := here != &"" and not _menu_up()
+	shift_button.visible = shown
+	if shown:
+		shift_button.text = WorkMode.shift_text(trade_desk.shift(), int(Time.get_unix_time_from_system()), here)
+		if state.unique.pressed:
+			toggle_shift()
+	if work.active:
+		return false
+	if use and here != &"" and not _menu_up() and _use_cooldown <= 0:
+		work_start(here)
+		return false
+	return use
+
+
+## Interact at a yard: starts working (the first time, with the one line tip).
+func work_start(yard: StringName) -> void:
+	if work.start(yard):
+		_work_anchor = sim.fighters[0].pos
+		character.note_quest("visit_%s" % yard)
+		var tip := Tips.take(&"first_work")
+		if tip != "":
+			_say(tip)
+			message_ticks = MESSAGE_TICKS * 2
+
+
+## "Leave a hand": a timer shift at the yard where the character stands, or calling the running one back.
+func toggle_shift() -> void:
+	var here := work_yard_here()
+	if here == &"" or trade_desk == null:
+		return
+	work.stop()
+	var running := StringName(str(trade_desk.shift().get("yard", "")))
+	if running != &"":
+		trade_desk.shift_stop()
+		_say("Your hand is called back.")
+	else:
+		trade_desk.shift_start(here)
+		_say("A hand stays at the yard for up to 8 hours.")
+	SoundPlayer.sfx(&"castle_goods")
+
+
+func _exit_tree() -> void:
+	if work != null:
+		work.stop()
 
 
 ## Uses a spot: the Survive door's Warden starts a Survivor mode run, the Dungeon door and the hall's
@@ -1183,6 +1277,8 @@ func _use_hall_station(id: StringName) -> void:
 	touch.release_all()
 	touch.visible = false
 	menu.remote_kingdom = _bank_kingdom()
+	if menu == throne_menu:
+		menu.trade_desk = trade_desk
 	menu.open(roster, CharactersScreen.courtyard_slot)
 
 
@@ -1695,7 +1791,12 @@ func _draw_overlay() -> void:
 		if minimap == null:
 			minimap = CourtyardMinimap.new(LAYOUT)
 		minimap.draw(_overlay, MINIMAP_AT, Vector2(feet()), own_color(), STYLE, other_dots(), _minimap_alpha())
-	if not spot.is_empty():
+	if work != null and work.active:
+		var feet_at := view.window_pos(sim.fighters[0].pos)
+		work.draw(_overlay, feet_at + Vector2(0, -120), feet_at + Vector2(0, 44), _font, STYLE)
+	elif work != null:
+		work.draw(_overlay, view.window_pos(sim.fighters[0].pos) + Vector2(0, -120), Vector2.ZERO, _font, STYLE)
+	if not spot.is_empty() and not (work != null and work.active):
 		var text := "%s   (%s)" % [_spot_text(spot.id), _use_names()]
 		# Under the character's feet, so it never leaves the screen at the doors.
 		var under := view.window_pos(sim.fighters[0].pos) + Vector2(0, 48)
@@ -1839,6 +1940,14 @@ func _spot_text(id: StringName) -> String:
 			return "Duel mark P%d" % (CourtyardLayout.duel_mark_of(id) + 1)
 		&"stands":
 			return "Spectator stands"
+		&"work_farm":
+			return "Threshing floor: work for Food"
+		&"work_lumber":
+			return "Woodyard: work for Timber"
+		&"work_quarry":
+			return "Stoneyard: work for Stone"
+		&"work_build":
+			return "Scaffold: hammer time off the order"
 	return ""
 
 

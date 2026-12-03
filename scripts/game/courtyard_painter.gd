@@ -69,6 +69,7 @@ const Places := preload("res://scripts/game/courtyard_places.gd")
 const Ground := preload("res://scripts/game/courtyard_ground.gd")
 const Keep := preload("res://scripts/game/courtyard_keep.gd")
 const Buildings := preload("res://scripts/game/courtyard_buildings.gd")
+const Yards := preload("res://scripts/game/courtyard_yards.gd")
 
 var layout: CourtyardLayout
 var style: ArtStyle
@@ -706,6 +707,7 @@ func props() -> Array[Dictionary]:
 		out.append({"y": lectern.end.y * CombatSim.UNITS_PER_PX,
 			"draw": func(canvas): _draw_lectern(canvas, lectern, id if id != &"dungeon" else &"gatekeeper")})
 	out.append_array(_organic_props())
+	out.append_array(Yards.props(self))
 	return out
 
 
