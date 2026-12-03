@@ -152,6 +152,10 @@ var trade_desk
 var work: WorkMode
 var shift_button: Button
 var _work_swing := false
+## Trades step 2: the button that picks the next pot's dish (Special 1 or a tap), and the clock of the hall's table refresh.
+var dish_button: Button
+var _cook_tick := 0
+var _cook_net := 0
 var _work_anchor := Vector2i.ZERO
 ## A loot summary showed a piece better than the worn one: the tip is told
 ## once the summary closes.
@@ -539,6 +543,14 @@ func _physics_process(_delta: float) -> void:
 		_kingdom_tick = 120
 		xp_bar.show_kingdom(kingdom_level())
 	xp_bar.show_deep(character.deep_best)
+	_cook_tick -= 1
+	if _cook_tick <= 0:
+		_cook_tick = 60
+		_refresh_cook()
+		_cook_net += 1
+		if _cook_net >= 5 and trade_desk != null and trade_desk.is_online() and LAYOUT.great_hall().has_point(feet()):
+			_cook_net = 0
+			trade_desk.refresh()
 	if _deep_tip_due and DeepRules.unlocked(character):
 		_deep_tip_due = false
 		var deep_tip := Tips.take(&"deep_open")
@@ -677,6 +689,13 @@ func _make_work(layer: CanvasLayer) -> void:
 	shift_button.visible = false
 	shift_button.pressed.connect(toggle_shift)
 	layer.add_child(shift_button)
+	dish_button = Button.new()
+	dish_button.focus_mode = Control.FOCUS_NONE
+	dish_button.position = Vector2(24, 196)
+	dish_button.custom_minimum_size = Vector2(300, 40)
+	dish_button.visible = false
+	dish_button.pressed.connect(cycle_dish)
+	layer.add_child(dish_button)
 	throne_menu.trade_desk = trade_desk
 
 
@@ -705,6 +724,13 @@ func _work_tick(state: Dictionary, use: bool) -> bool:
 		shift_button.text = WorkMode.shift_text(trade_desk.shift(), int(Time.get_unix_time_from_system()), here)
 		if state.unique.pressed:
 			toggle_shift()
+	var cooking := here == TradeConfig.HEARTH and not _menu_up()
+	dish_button.visible = cooking
+	if cooking:
+		var info: Dictionary = trade_desk.preview(TradeConfig.HEARTH)
+		dish_button.text = "Dish: %s  (%s to change)" % [info.dish_name, bindings.describe(InputBindings.Device.KEYBOARD, "special_1")]
+		if state.special_1.pressed:
+			cycle_dish()
 	if work.active:
 		return false
 	if use and here != &"" and not _menu_up() and _use_cooldown <= 0:
@@ -722,6 +748,61 @@ func work_start(yard: StringName) -> void:
 		if tip != "":
 			_say(tip)
 			message_ticks = MESSAGE_TICKS * 2
+
+
+## The next dish the cook may pick (one pick a pot: a pot already stirred keeps its own).
+func cycle_dish() -> void:
+	var open: Array[StringName] = []
+	for d in trade_desk.dishes():
+		if d.open:
+			open.append(d.id)
+	if open.is_empty():
+		return
+	if int(trade_desk.preview(TradeConfig.HEARTH).pot_percent) > 0:
+		_say("The pot on the fire keeps its dish.")
+		return
+	var at := open.find(trade_desk.picked())
+	trade_desk.pick_dish(open[(at + 1) % open.size()])
+	SoundPlayer.sfx(&"castle_goods", 0.6)
+
+
+## Interact at the long table: eats one serving (the member is fed, the next run pays a little more).
+func eat_at_table() -> void:
+	if trade_desk == null:
+		return
+	if trade_desk.feasts().is_empty():
+		_say("The long table is bare. A friend cooks at the hearth beside it.")
+		return
+	var tip := Tips.take(&"first_feast")
+	trade_desk.eat(func(ok: bool):
+		if not ok:
+			_say("Nothing to eat.")
+			return
+		_refresh_cook()
+		var d: StringName = trade_desk.fed()
+		_say(("You ate %s: your next run pays %d%% more %s." % [TradeDesk.TRADE.dish_name(d), TradeDesk.TRADE.dish_percent(d), _dish_pay(d)])
+			+ ("" if tip == "" else " " + tip))
+		SoundPlayer.sfx(&"castle_goods")
+		message_ticks = MESSAGE_TICKS * 2)
+
+
+func _dish_pay(dish: StringName) -> String:
+	match TradeDesk.TRADE.dish_kind(dish):
+		"gold": return "gold"
+		"cart": return "goods in carts"
+		"xp": return "XP"
+		"renown": return "Renown"
+	return ""
+
+
+## The hall's table and the fed mark from the desk (the courtyard's tick calls it now and then).
+func _refresh_cook() -> void:
+	if trade_desk == null or painter == null:
+		return
+	painter.feasts = trade_desk.feasts()
+	var info: Dictionary = trade_desk.preview(TradeConfig.HEARTH)
+	painter.pot = {"dish": info.dish, "percent": info.pot_percent}
+	xp_bar.show_fed(trade_desk.fed())
 
 
 ## "Leave a hand": a timer shift at the yard where the character stands, or calling the running one back.
@@ -840,6 +921,8 @@ func use_spot(id: StringName) -> void:
 			_open_marshal()
 		&"throne", &"table", &"roll", &"tree", &"map":
 			_use_hall_station(id)
+		&"feast":
+			eat_at_table()
 		&"helper":
 			tour_active = false
 			get_tree().paused = true
@@ -1504,6 +1587,10 @@ func _pay_kingdom_dues() -> void:
 					_remote_level = state.level(KingdomDues.CONFIG)
 					_kingdom_tick = 0)
 		return
+	if code == "":
+		var fed_account := AccountStore.load_saved(account_path)
+		if KingdomDues.settle_fed(fed_account):
+			AccountStore.save(fed_account, account_path)
 	if code == "" and character.renown_owed <= 0:
 		return
 	if code == "":
@@ -2033,6 +2120,10 @@ func _spot_text(id: StringName) -> String:
 			return "Duel mark P%d" % (CourtyardLayout.duel_mark_of(id) + 1)
 		&"stands":
 			return "Spectator stands"
+		&"hearth":
+			return "The hearth: stir a pot of Food into a feast"
+		&"feast":
+			return "The long table: eat a serving of the feast"
 		&"work_farm":
 			return "Threshing floor: work for Food"
 		&"work_lumber":

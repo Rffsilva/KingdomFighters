@@ -23,7 +23,7 @@ const RING_START := 50.0
 const RING_END := 16.0
 ## The sound of each yard's stroke and the pitch of a clean one (a step up).
 const SOUNDS := {&"work_farm": &"castle_goods", &"work_lumber": &"castle_build_wood", &"work_quarry": &"castle_build_stone",
-	&"work_build": &"castle_build_wood"}
+	&"work_build": &"castle_build_wood", &"hearth": &"castle_goods"}
 const CLEAN_PITCH := 1.19
 const CLEAN_VOLUME := 1.0
 const PLAIN_VOLUME := 0.75
@@ -51,7 +51,7 @@ func _init(trade_desk = null) -> void:
 
 ## Whether `id` is one of the desk's yards.
 func is_yard(id: StringName) -> bool:
-	return desk != null and id in desk.yards()
+	return desk != null and (id in desk.yards() or id == TradeConfig.HEARTH)
 
 
 ## Starts work at `yard_id`. False when it is no yard or work is already going.
@@ -129,6 +129,10 @@ func _on_paid(yard_id: StringName, result: Dictionary) -> void:
 		floats.append({"good": good, "text": "+%d" % int(result.goods), "age": 0, "row": floats.size() % 3})
 	if int(result.get("seconds", 0)) > 0:
 		floats.append({"good": &"time", "text": "-%s" % clock_text(int(result.seconds)), "age": 0, "row": floats.size() % 3})
+	if int(result.get("food", 0)) > 0:
+		floats.append({"good": &"food", "text": "-%d" % int(result.food), "age": 0, "row": floats.size() % 3})
+	if int(result.get("feasts", 0)) > 0:
+		floats.append({"good": &"", "text": "A feast is ready!", "age": 0, "row": floats.size() % 3})
 	if int(result.get("renown", 0)) > 0:
 		floats.append({"good": &"renown", "text": "+%d" % int(result.renown), "age": 0, "row": floats.size() % 3})
 	if bool(result.get("level_up", false)):
@@ -212,6 +216,9 @@ func _draw_ring(canvas: CanvasItem, at: Vector2, style: ArtStyle) -> void:
 func _draw_plate(canvas: CanvasItem, at: Vector2, font: Font, style: ArtStyle) -> void:
 	var info: Dictionary = desk.preview(yard)
 	var trade: StringName = desk.trade_of(yard)
+	if yard == TradeConfig.HEARTH:
+		_draw_hearth_plate(canvas, at, info, trade, font, style)
+		return
 	var rect := Rect2(at - Vector2(110, 0), Vector2(220, 74 if yard == &"work_build" else 52))
 	canvas.draw_rect(rect, Color(style.ink, 0.85))
 	canvas.draw_rect(rect, style.grace_dark, false, 2.0)
@@ -240,6 +247,39 @@ func _draw_plate(canvas: CanvasItem, at: Vector2, font: Font, style: ArtStyle) -
 	canvas.draw_string(font, Vector2(bar.end.x + 8, bar.position.y + 9), "Lv %d" % level, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, style.grace_pale)
 	if yard == &"work_build":
 		_draw_order(canvas, rect, info, font, style)
+
+
+## The hearth's plate (Trades step 2): the dish's picture, the pot's bar, the Food a pot takes, the trade's level bar, and the
+## "no food" or "table full" picture when the stroke cannot be taken.
+func _draw_hearth_plate(canvas: CanvasItem, at: Vector2, info: Dictionary, trade: StringName, font: Font, style: ArtStyle) -> void:
+	var rect := Rect2(at - Vector2(110, 0), Vector2(220, 66))
+	canvas.draw_rect(rect, Color(style.ink, 0.85))
+	canvas.draw_rect(rect, style.grace_dark, false, 2.0)
+	DishIcons.draw(canvas, rect.position + Vector2(24, 22), 30.0, StringName(str(info.get("dish", ""))), style)
+	var blocked := str(info.get("blocked", ""))
+	var pot := Rect2(rect.position + Vector2(48, 8), Vector2(rect.size.x - 60, 12))
+	canvas.draw_rect(pot, style.ink)
+	canvas.draw_rect(Rect2(pot.position, Vector2(pot.size.x * clampf(int(info.get("pot_percent", 0)) / 100.0, 0.0, 1.0), pot.size.y)), style.hay.darkened(0.1))
+	canvas.draw_rect(pot, style.grace_dark, false, 1.0)
+	var food := GoodIcons.texture(&"food")
+	if food != null:
+		canvas.draw_texture_rect(food, Rect2(rect.position + Vector2(48, 24), Vector2(18, 18)), false)
+	if blocked == "":
+		canvas.draw_string(font, rect.position + Vector2(70, 38), "-%d a pot  (%d in store)" % [int(info.get("food_per_pot", 0)), int(info.get("food", 0))],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 14, style.bone)
+	else:
+		# A crossed-out Food, or a full table: the stroke is not taken.
+		var red := Color(style.health, 0.95)
+		canvas.draw_line(rect.position + Vector2(46, 42), rect.position + Vector2(68, 24), red, 3.0)
+		canvas.draw_string(font, rect.position + Vector2(74, 38), "No Food in the stores" if blocked == "food" else "The long table is full",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 14, red.lightened(0.3))
+	var level: int = desk.level(trade)
+	var prog: Vector2i = desk.level_progress(trade)
+	var bar := Rect2(rect.position + Vector2(8, 52), Vector2(rect.size.x - 60, 6))
+	canvas.draw_rect(bar, style.ink)
+	canvas.draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(float(prog.x) / maxf(prog.y, 1.0), 0.0, 1.0), bar.size.y)), style.grace)
+	canvas.draw_rect(bar, style.grace_dark, false, 1.0)
+	canvas.draw_string(font, Vector2(bar.end.x + 8, bar.position.y + 7), "Lv %d" % level, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, style.grace_pale)
 
 
 ## The scaffold's running order: its name and the time left, or an empty scaffold picture when nothing is building.

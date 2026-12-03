@@ -44,7 +44,7 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
 ### Alone, in a browser, on a pad or a phone
 - [ ] **Hand-check the NPC menus by job** (2026-12-03, [design/menu-ui.md](design/menu-ui.md)): at the Armory swap a piece and read the card (green up, red down, requirement chips); at the Skill book stand equip a Skill, open its Tree and read the Quests tab; upgrade a piece at the Celestial Blacksmith and read now → after; on a pad and on a phone.
   **Status:** ask · **Size:** S · **Waiting for:** Ricardo
-- [ ] **Hand-check Trades step 1** (2026-12-03, [design/trades.md](design/trades.md)): at level 1 walk into the great hall; work each of the four yards on pad, keyboard and touch and judge the timing ring; hammer while an order runs; with a friend at the same yard see the pay rise; leave a hand overnight and collect; read "This week" at the throne.
+- [ ] **Hand-check Trades step 1** (2026-12-03, [design/trades.md](design/trades.md)): at level 1 walk into the great hall; work each of the four yards on pad, keyboard and touch and judge the timing ring; hammer while an order runs; with a friend at the same yard see the pay rise; leave a hand overnight and collect; read "This week" at the throne; cook a pot at the hall's hearth, eat at the long table, run a dungeon and see the bigger pay.
   **Status:** ask · **Size:** S · **Waiting for:** Ricardo
 - [ ] **Ricardo's hand checks for Half A**: a Crypt floor alone, a Duel Pit duel, a cast and an Interrupt, a Champion's painted heavy. (added 2026-12-02, step 5)
   **Status:** ask · **Size:** S · **Waiting for:** Ricardo
@@ -212,6 +212,9 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
   **Status:** ask · **Size:** S · **Waiting for:** Ricardo's view after playing on a phone.
 - [ ] **Frame times and memory on real hardware** (added 2026-12-02): `tools/web_measure.mjs` ran only in headless Chromium (software drawing; the tab's memory at the menu barely moved, 1249 to 1168 MB).
   **Status:** blocked · **Size:** S · **Waiting for:** a run on Ricardo's Mac or phone.
+
+- [ ] **Tab crash walking back from the Open World** (added 2026-12-03, thread "Fix returning from the open world"): on live 738b16a0 Ricardo's browser showed its own crash page ("Woops") as he left the land for the castle; his Mac also heats up. Not reproduced: headless solo and Online returns work, and in a split web build in headless Chromium `tools/web_scene.gd` `ws=world_back` / `ws=world_loop` (#1097) return cleanly with flat memory (about 1.6 GB browser RSS, 95 MB textures) and only two small packs fetched on arrival. Suspects: memory or heat on the MacBook Air, or a tab left open across the release. Next: a Remote Control run on the Mac measuring Chrome RSS, CPU, fps and `pmset -g therm` on the live site (`ws=world`, then `ws=courtyard`), or Chrome's Task Manager numbers from Ricardo.
+  **Status:** on request · **Size:** S · **Waiting for:** Ricardo picking it up again ("we can pick this later", 2026-12-03).
 
 ## Performance (pass of 2026-11-13, [tech.md](tech.md#performance), skill [performance-pass](../.claude/skills/performance-pass/SKILL.md))
 - [ ] **Measure the load on Ricardo's Mac and in the web build**: the pass was measured in the cloud container only (no GPU, a slower CPU). Run `tools/play/perf/*.txt` on the Mac (the desktop game, with and without `raw`) and note CPU and fps; in the browser read the F3 readout in a dungeon and the courtyard. (added 2026-11-13, performance thread)
@@ -433,10 +436,10 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
 ## Trades (decided 2026-12-03, design: [design/trades.md](design/trades.md))
 - [ ] **Trades step 1 leftovers** (2026-12-03, built the same day): show other players' work pose in an Online Kingdom (not on the wire); numbers in the Glossary part "Trades"; check the Renown rate (200000 an hour is a guess from the Deep) with a real level 30 hour; the yards are small props, a bigger look if Ricardo wants it.
   **Status:** ask · **Size:** S · **Waiting for:** Ricardo's hand-check of step 1
-- [ ] **Step 2: Cook and feasts** (2026-12-03): a hearth in the great hall, Food into a feast, one pay perk for the party for one run.
-  **Status:** ask · **Size:** M · **Waiting for:** Ricardo's look at step 1
+- [ ] **Cook leftovers** (2026-12-03, step 2 built the same day): siege gold paid by the server ignores a feast; the fed mark on the XP bar is small; check that a solo run really uses the dish up, and two members Online eating one feast.
+  **Status:** ask · **Size:** S · **Waiting for:** Ricardo's hand-check of the Cook
 - [ ] **Step 3: one second wave trade** (Angler, Smith, Armourer or Merchant; the Smith waits for Ricardo's crafting design).
-  **Status:** ask · **Size:** M · **Waiting for:** steps 1 and 2, Ricardo's pick
+  **Status:** ask · **Size:** M · **Waiting for:** Ricardo's pick (steps 1 and 2 are built)
 
 ## Castle (spec: project files `specs/castle-step-1.md`, design: [design/castle.md](design/castle.md))
 

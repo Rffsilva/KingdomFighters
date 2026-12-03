@@ -737,9 +737,9 @@ func finish(retreat: bool) -> void:
 			_seed + _me * 7919, 0, true, character.fighter_stats(), 1, &"", 0, [], account.unique_misses, false, 0, false, {}, BATTLE.chest_bonus())
 		_chest_result = account.receive(loot, CHEST_CONFIG)
 		xp_banked += XpRules.chest_xp(XP_CONFIG, run.enemy_level, battle.chest_depth_of(threat), character.level, BATTLE.kill_xp_bonus_percent)
-	xp_paid = character.xp_with_bonus(xp_banked, rules, KingdomDues.xp_tenths(account))
+	xp_paid = character.xp_with_bonus(xp_banked, rules, KingdomDues.xp_tenths_pay(account))
 	if not (online != null and server_pays):
-		levels_gained = character.gain_xp(xp_banked, rules, XP_CONFIG, KingdomDues.xp_tenths(account))
+		levels_gained = character.gain_xp(xp_banked, rules, XP_CONFIG, KingdomDues.xp_tenths_pay(account))
 	view.super_tally.save_into(character)
 	roster.save()
 	AccountStore.save(account, account_path)

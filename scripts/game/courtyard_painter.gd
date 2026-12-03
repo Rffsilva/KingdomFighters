@@ -70,6 +70,7 @@ const Ground := preload("res://scripts/game/courtyard_ground.gd")
 const Keep := preload("res://scripts/game/courtyard_keep.gd")
 const Buildings := preload("res://scripts/game/courtyard_buildings.gd")
 const Yards := preload("res://scripts/game/courtyard_yards.gd")
+const Hearth := preload("res://scripts/game/courtyard_hearth.gd")
 
 var layout: CourtyardLayout
 var style: ArtStyle
@@ -99,6 +100,9 @@ var marks_taken: Array[bool] = [false, false]
 var tree_shown := false
 var points_waiting := false
 var tree_ranks := {}
+## Trades step 2: the feasts on the long table ([{dish, servings, cook}]) and the pot on the hearth ({dish, percent}).
+var feasts: Array = []
+var pot := {}
 var hall_closed := false
 var _font: Font
 var _title_font: Font
@@ -708,6 +712,8 @@ func props() -> Array[Dictionary]:
 			"draw": func(canvas): _draw_lectern(canvas, lectern, id if id != &"dungeon" else &"gatekeeper")})
 	out.append_array(_organic_props())
 	out.append_array(Yards.props(self))
+	if CourtyardLayout.hall_available():
+		out.append_array(Hearth.props(self))
 	return out
 
 

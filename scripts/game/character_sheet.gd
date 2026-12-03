@@ -670,11 +670,18 @@ func gain_xp(amount: int, rules: StatRules, config: XpConfig, bonus_tenths := 0)
 	amount = xp_with_bonus(amount, rules, bonus_tenths)
 	picked_level = picked()
 	var spilled := XpRules.spill(config, level, xp, amount, rules.max_level)
-	renown_owed += spilled * KINGDOM.xp_renown_percent / 100 + (maxi(amount, 0) - spilled) * KINGDOM.renown_share_percent / 100
+	var renown := spilled * KINGDOM.xp_renown_percent / 100 + (maxi(amount, 0) - spilled) * KINGDOM.renown_share_percent / 100
+	renown_owed += renown * (100 + feast_renown) / 100
+	feast_renown = 0
 	var result := XpRules.add_xp(config, level, xp, amount, rules.max_level)
 	level = result[0]
 	xp = result[1]
 	return level - before
+
+
+## Honey cake (Trades step 2): the percent more Renown the next `gain_xp` hands in, set by the pay point just before it
+## (KingdomDues.note_pay, DungeonRewards.grant) and used up by it. Never saved.
+static var feast_renown := 0
 
 
 ## Renown earned for the Kingdom by a deed (a field boss, a god), kept until the courtyard hands it in.

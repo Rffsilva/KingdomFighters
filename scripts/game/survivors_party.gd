@@ -377,7 +377,7 @@ func finish(result: String) -> void:
 func _perks() -> Dictionary:
 	var ranks := KingdomDues.my_ranks(account)
 	var perks := PassiveEffects.survivor_perks(ranks)
-	perks["gold"] = PassiveEffects.percent(ranks, &"survivor_lump")
+	perks["gold"] = int(perks.get("gold", 0)) + PassiveEffects.percent(ranks, &"survivor_lump")
 	return perks
 
 
@@ -393,7 +393,7 @@ func _pay_locally(result: String, xp: int, gold: int, chest: bool, chest_xp_raw:
 		result_of = account.receive(loot, CHEST_CONFIG)
 	account.gold += gold
 	AccountStore.save(account, account_path)
-	var yard := KingdomDues.xp_tenths(account)
+	var yard := KingdomDues.xp_tenths_pay(account)
 	xp_banked = character.xp_with_bonus(xp + chest_xp, rules, yard)
 	chest_xp = character.xp_with_bonus(chest_xp, rules, yard)
 	levels_gained = character.gain_xp(xp + chest_xp_raw, rules, XP_CONFIG, yard)
