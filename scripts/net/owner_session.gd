@@ -304,17 +304,18 @@ func _note_world() -> void:
 		# its news of events is handed on, its state goes.
 		for old in _out[p]:
 			if old.kind == KIND_WORLD and not old.blob.is_empty():
-				carried.append_array(old.get("events", []))
+				carried.append_array(old.evs)
 				old.blob = PackedByteArray()
 				old.raw = 0
-				old.events = []
-		var entry := {"kind": KIND_WORLD, "idx": 0, "wserial": game.sim.tick, "raw": raw.size(), "blob": blob, "events": []}
+				old.evs = []
+		var entry := {"kind": KIND_WORLD, "idx": 0, "wserial": game.sim.tick, "raw": raw.size(), "blob": blob, "evs": w.events}
 		if not carried.is_empty():
 			# The carried events travel inside the dictionary: rebuild it for this peer.
 			var w2 := w.duplicate()
 			var all: Array = carried.duplicate()
 			all.append_array(w.events)
 			w2["events"] = all
+			entry.evs = all
 			var raw2 := var_to_bytes(w2)
 			entry.raw = raw2.size()
 			entry.blob = raw2.compress(FileAccess.COMPRESSION_ZSTD)
@@ -714,8 +715,8 @@ func _apply_world(e: Dictionary, from: int) -> void:
 	if w.is_empty():
 		world_rejected += 1
 		return
-	game.runner.events.append_array(w.events)
 	if e.wserial <= _world_applied_serial:
+		game.runner.events.append_array(w.events)
 		return
 	var before := game.runner.seated.duplicate()
 	var cb := roster if roster.is_valid() else Callable(self, "_roster_default")
@@ -724,6 +725,8 @@ func _apply_world(e: Dictionary, from: int) -> void:
 		return
 	_world_applied_serial = e.wserial
 	world_applied += 1
+	# (the runner's `load` clears its events: the host's go in after it)
+	game.runner.events.append_array(w.events)
 	for k in seats:
 		if k != seat and game.runner.seated[k] != before[k]:
 			if game.runner.seated[k]:

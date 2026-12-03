@@ -81,13 +81,15 @@ class Party:
 	var us_sum: Array[int] = []
 	var us_max: Array[int] = []
 	var us_n: Array[int] = []
+	## Called after every tick with the party (a test or the probe watches the machines' events here).
+	var on_tick: Callable
 
 
-static func run(players: int, level: int, monsters_level: int, seed := SEED) -> DungeonRun:
+static func run(players: int, level: int, monsters_level: int, seed := SEED, theme: DungeonTheme = THEME) -> DungeonRun:
 	var party: Array[Dictionary] = []
 	for k in players:
 		party.append({"name": "P%d" % k, "level": monsters_level})
-	var r := DungeonRun.new(THEME, level, seed, party, monsters_level)
+	var r := DungeonRun.new(theme, level, seed, party, monsters_level)
 	r.seats = DungeonRun.MAX_PARTY if players <= DungeonRun.MAX_PARTY else 0
 	return r
 
@@ -95,7 +97,7 @@ static func run(players: int, level: int, monsters_level: int, seed := SEED) -> 
 ## `players` machines (the first `present` of them in the game at the start: the rest come late, in a game with a seat
 ## for each), on a link of `delay` ticks one way, `jitter` and `loss` percent. `lead`: CombatSim.owner_lead_ticks.
 static func party(players: int, level: int, monsters_level: int, delay: int, jitter: int, loss: int, lead := 0,
-		present := -1, seed := SEED, net_seed := 1) -> Party:
+		present := -1, seed := SEED, net_seed := 1, theme: DungeonTheme = THEME) -> Party:
 	var p := Party.new()
 	p.n = players
 	p.net = OwnerFakeNet.new(players, net_seed, delay, jitter, loss)
@@ -107,7 +109,7 @@ static func party(players: int, level: int, monsters_level: int, delay: int, jit
 	for k in here:
 		initial.append(all[k])
 		members.append(k)
-	var r := run(players, level, monsters_level, seed)
+	var r := run(players, level, monsters_level, seed, theme)
 	for s in players:
 		var late := s >= here
 		var g := OwnerSession.make_game(r, initial, s, seat_mode, lead)
@@ -138,6 +140,8 @@ static func play(p: Party, ticks: int, bots := true) -> void:
 			p.us_n[s] += 1
 			p.us_max[s] = maxi(p.us_max[s], dt)
 		p.tick += 1
+		if p.on_tick.is_valid():
+			p.on_tick.call(p)
 
 
 ## A late machine starts playing (it asks the host for the game).
@@ -164,7 +168,21 @@ static func bot(g: DungeonGame, s: int, players: int, nav: Navigator) -> SimInpu
 		if best == -1 or gap < best_gap:
 			best = i
 			best_gap = gap
-	if best >= 0 and best_gap > 24 and best_gap <= CHASE_PX:
+	var mine := g.map.room_at(g.runner._tile_of(me))
+	if best < 0 and mine >= 0:
+		# Nothing awake: a sleeper of this room that is left (a wounded pack, a monster that did not come).
+		for i in range(seated, sim.fighters.size()):
+			var m := sim.fighters[i]
+			if m.status != FighterState.Status.KO and g.map.room_at(g.runner._tile_of(m)) == mine:
+				var gap := sim.gap_px(me, m)
+				if best == -1 or gap < best_gap:
+					best = i
+					best_gap = gap
+	var chase := best >= 0 and best_gap > 24 and (best_gap <= 100 or (mine >= 0
+		and g.map.room_at(g.runner._tile_of(sim.fighters[best])) == mine))
+	if best >= 0 and best_gap <= 24:
+		pass
+	elif chase:
 		var d := sim.fighters[best].pos - me.pos
 		input.move_dir = Facing.from_offset(d.x, d.y)
 	else:
@@ -177,9 +195,6 @@ static func bot(g: DungeonGame, s: int, players: int, nav: Navigator) -> SimInpu
 				# Sticks to the middle of the way: a corner of a doorway would hold a bot that slides along it.
 				input.move_dir = Facing.from_offset(signi(px.x) * 10 if absi(px.x) > 400 else 0,
 					signi(px.y) * 10 if absi(px.y) > 400 else 0)
-			elif best >= 0 and best_gap > 24:
-				var d2 := sim.fighters[best].pos - me.pos
-				input.move_dir = Facing.from_offset(d2.x, d2.y)
 	var h: int = ((sim.tick + s * 31) * 2654435761 + s * 40503 + 17) & 0x7fffffff
 	input.dodge = h % 97 == 5
 	return input
