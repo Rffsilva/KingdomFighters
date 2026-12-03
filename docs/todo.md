@@ -213,6 +213,9 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 - [ ] **Frame times and memory on real hardware** (added 2026-12-02): `tools/web_measure.mjs` ran only in headless Chromium (software drawing; the tab's memory at the menu barely moved, 1249 to 1168 MB).
   **Status:** blocked · **Size:** S · **Waiting for:** a run on Ricardo's Mac or phone.
 
+- [ ] **Tab crash walking back from the Open World** (added 2026-12-03, thread "Fix returning from the open world"): on live 738b16a0 Ricardo's browser showed its own crash page ("Woops") as he left the land for the castle; his Mac also heats up. Not reproduced: headless solo and Online returns work, and in a split web build in headless Chromium `tools/web_scene.gd` `ws=world_back` / `ws=world_loop` (#1097) return cleanly with flat memory (about 1.6 GB browser RSS, 95 MB textures) and only two small packs fetched on arrival. Suspects: memory or heat on the MacBook Air, or a tab left open across the release. Next: a Remote Control run on the Mac measuring Chrome RSS, CPU, fps and `pmset -g therm` on the live site (`ws=world`, then `ws=courtyard`), or Chrome's Task Manager numbers from Ricardo.
+  **Status:** on request · **Size:** S · **Waiting for:** Ricardo picking it up again ("we can pick this later", 2026-12-03).
+
 ## Performance (pass of 2026-11-13, [tech.md](tech.md#performance), skill [performance-pass](../.claude/skills/performance-pass/SKILL.md))
 - [ ] **Measure the load on Ricardo's Mac and in the web build**: the pass was measured in the cloud container only (no GPU, a slower CPU). Run `tools/play/perf/*.txt` on the Mac (the desktop game, with and without `raw`) and note CPU and fps; in the browser read the F3 readout in a dungeon and the courtyard. (added 2026-11-13, performance thread)
   **Status:** ready · **Size:** S · **Waiting for:** nothing (the Mac must be on and Ricardo must allow it in the thread)
