@@ -27,6 +27,7 @@ const TEXTS := {
 	&"siege_orders": "A siege has begun. Hold the Order button and push a direction to command your soldiers: up Push, sideways Hold, down Fall back to me. The keys 1, 2 and 3 do it at once.",
 	&"throne_door": "The keep's great hall is open. Walk in to see your Kingdom: the throne, the castle table where goods become buildings, and the roll where you swear your fighters in.",
 	&"first_order": "Your first timed order. The crew works while you are away, and every chest you open takes minutes off it, the deeper the chest the more.",
+	&"first_work": "A work yard. Press Interact to work: when the ring closes on the bright band, press again for a clean stroke that pays more. Walk away to stop.",
 	&"map_table": "The realm. Pick land that touches yours and attack it: break its gate and it pays the Kingdom gold every hour. Collect opens every chest.",
 	&"realm_raid": "A raid is coming: the races want their land back. Open the raided land's card and Defend it, or build its Fort and Garrison until it holds itself. The Steward at the foot of the map says what to do first.",
 	&"monster_healer": "A monster turned on your healer. Heals draw attention: a tank can hold it with a taunt, or step in front.",

@@ -22,6 +22,7 @@ const KINGDOM_CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config
 const BATTLE_CONFIG: BattleConfig = preload("res://data/battles/battle_config.tres")
 const REALM_CONFIG: RealmConfig = preload("res://data/kingdom/realm_config.tres")
 const CASTLE_CONFIG: CastleConfig = preload("res://data/kingdom/castle_config.tres")
+const TRADE_CONFIG: TradeConfig = preload("res://data/kingdom/trade_config.tres")
 
 ## The kinds of solo run an account keeps in progress (RunSync).
 const RUN_KINDS := ["dungeon", "survivor"]
@@ -124,6 +125,8 @@ func realm(code: String) -> KingdomState:
 ## server saw begin, at the threat it began at, and not sooner than BattleConfig.min_real_seconds after (kept in
 ## memory: a restart voids them, the member begins again).
 var _sieges := {}
+## The last work report of each member, by "kingdom|account": {yard, at} (kept in memory: the clamp and the work party).
+var _work_seen := {}
 
 
 func _save_realm(code: String) -> void:
@@ -137,7 +140,7 @@ func xp_tenths(code: String) -> int:
 
 func _realm_view(code: String, account_id: int) -> Dictionary:
 	return {"ok": true, "realm": realm(code).to_dict(), "member": str(account_id), "admin": kingdoms.is_admin(code, account_id),
-		"name": str(kingdoms.kingdoms.get(code, {}).get("name", ""))}
+		"name": str(kingdoms.kingdoms.get(code, {}).get("name", "")), "trades": AccountStore.clean_trades(_vault(account_id).chest.get("trades", {}))}
 
 
 ## A member's request on the Kingdom's own things: "realm_get" reads them; "realm_give" moves `amount` gold from
@@ -185,6 +188,11 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 			if amount <= 0:
 				return fail("invalid")
 			state.add_renown(amount, KINGDOM_CONFIG)
+			state.tally_renown(str(id), str(account.name), mini(amount, KINGDOM_CONFIG.report_cap), int(kingdoms.clock.call()), TRADE_CONFIG)
+		"realm_work":
+			return _work_op(code, account, state, op)
+		"realm_shift":
+			return _shift_op(code, account, state, op)
 		"realm_tree_buy":
 			var why := state.tree_buy(StringName(str(op.get("passive", ""))))
 			if why != "":
@@ -348,6 +356,93 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 		state.settle(int(kingdoms.clock.call()), CASTLE_CONFIG)
 	_save_realm(code)
 	return _realm_view(code, id)
+
+
+## The trade level of account `id` (from the trade XP in its vault, which only the server raises).
+func trade_level(id: int, trade: StringName) -> int:
+	return TRADE_CONFIG.level_of(int(AccountStore.clean_trades(_vault(id).chest.get("trades", {})).get(str(trade), 0)))
+
+
+## Adds trade XP to the account's vault. Returns whether the trade's level rose.
+func _add_trade_xp(id: int, trade: StringName, xp: int) -> bool:
+	if xp <= 0 or trade == &"":
+		return false
+	var before := trade_level(id, trade)
+	grant(id, func(vault: Dictionary):
+		var trades: Dictionary = AccountStore.clean_trades(vault.chest.get("trades", {}))
+		trades[str(trade)] = int(trades.get(str(trade), 0)) + xp
+		vault.chest["trades"] = trades)
+	return trade_level(id, trade) > before
+
+
+## Pays the member's timer shift up to `now` (ended when `stop` or its time is up); {} with none.
+func _pay_shift(account: Dictionary, state: KingdomState, now: int, stop: bool) -> Dictionary:
+	var id := int(account.id)
+	var shift := state.shift_of(str(id))
+	if shift.is_empty():
+		return {}
+	var trade := TRADE_CONFIG.trade_of(StringName(str(shift.yard)))
+	var paid := state.shift_settle(str(id), now, trade_level(id, trade), CASTLE_CONFIG, KINGDOM_CONFIG, TRADE_CONFIG, str(account.name), stop)
+	if not paid.is_empty():
+		paid["level_up"] = _add_trade_xp(id, trade, int(paid.xp))
+		paid["yard"] = str(shift.yard)
+	return paid
+
+
+## "realm_work" (`yard`, `strokes`, `clean`): hands-on work. The strokes are clamped by the seconds since this member's last
+## report (`max_strokes_per_second`, at most `max_report_seconds` of them), the work party is the other members who
+## reported the same yard in the last `party_window_seconds`. Answers the view and "paid" {goods, good, seconds, renown, xp,
+## strokes, level_up}, "others", "shift" (what a shift that ended paid).
+func _work_op(code: String, account: Dictionary, state: KingdomState, op: Dictionary) -> Dictionary:
+	var id := int(account.id)
+	var yard := StringName(str(op.get("yard", "")))
+	if not TRADE_CONFIG.has_yard(yard):
+		return fail("invalid")
+	var now := int(kingdoms.clock.call())
+	var key := "%s|%d" % [code, id]
+	var seen: Dictionary = _work_seen.get(key, {})
+	var since := clampi(now - int(seen.get("at", now - TRADE_CONFIG.report_seconds)), 0, TRADE_CONFIG.max_report_seconds)
+	var strokes := clampi(int(op.get("strokes", 0)), 0, since * TRADE_CONFIG.max_strokes_per_second)
+	var others := 0
+	for other in _work_seen:
+		if str(other).begins_with(code + "|") and other != key and str(_work_seen[other].yard) == str(yard) \
+				and now - int(_work_seen[other].at) <= TRADE_CONFIG.party_window_seconds:
+			others += 1
+	var shift_paid := _pay_shift(account, state, now, true)
+	var trade := TRADE_CONFIG.trade_of(yard)
+	var paid := {"goods": 0, "good": "", "seconds": 0, "renown": 0, "xp": 0, "strokes": 0, "level_up": false}
+	if strokes > 0:
+		_work_seen[key] = {"yard": str(yard), "at": now}
+		paid = state.work_stroke(str(id), yard, strokes, int(op.get("clean", 0)), trade_level(id, trade), others, now, CASTLE_CONFIG,
+				KINGDOM_CONFIG, TRADE_CONFIG, str(account.name))
+		paid["level_up"] = _add_trade_xp(id, trade, int(paid.xp))
+	_save_realm(code)
+	var view := _realm_view(code, id)
+	view["paid"] = paid
+	view["others"] = others
+	view["shift"] = shift_paid
+	return view
+
+
+## "realm_shift" (`yard` starts a timer shift there, `stop` ends and pays it, `collect` only pays what has run so far):
+## answers the view and "paid" (what was settled, {} for none) and "shift" {yard, start, ends} ({} for none).
+func _shift_op(code: String, account: Dictionary, state: KingdomState, op: Dictionary) -> Dictionary:
+	var id := int(account.id)
+	var now := int(kingdoms.clock.call())
+	var paid := {}
+	if op.has("yard") and str(op.yard) != "":
+		var yard := StringName(str(op.yard))
+		if not TRADE_CONFIG.has_yard(yard):
+			return fail("invalid")
+		paid = _pay_shift(account, state, now, true)
+		state.shift_start(str(id), yard, now, trade_level(id, TRADE_CONFIG.trade_of(yard)), CASTLE_CONFIG, KINGDOM_CONFIG, TRADE_CONFIG, str(account.name))
+	else:
+		paid = _pay_shift(account, state, now, bool(op.get("stop", false)))
+	_save_realm(code)
+	var view := _realm_view(code, id)
+	view["paid"] = paid
+	view["shift"] = state.shift_of(str(id))
+	return view
 
 
 ## What an online siege starts from (docs/design/battles.md, Online lanes): the Kingdom's soldiers and the castle's
@@ -850,6 +945,7 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			# The copy before this one stays too, for a client that wiped it.
 			store.write("vault_%d_before" % id, {"rev": current.rev, "roster": current.roster, "chest": current.chest,
 					"settings": current.get("settings", {})})
+			var held_chest: Dictionary = current.chest
 			if rules.vault_check:
 				var allow := AccountVault.refilled(current.get("allow", {}), rules, kingdoms.clock.call())
 				current.roster = AccountVault.limit_roster(current.roster, AccountVault.clean_roster(roster_in), allow)
@@ -859,6 +955,7 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 				# The device is trusted: what it saved is kept, only cleaned.
 				current.roster = AccountVault.clean_roster(roster_in)
 				current.chest = AccountVault.clean_chest(chest_in)
+			current.chest = AccountVault.keep_trades(held_chest, current.chest, rules.vault_check)
 			if op.has("settings"):
 				current["settings"] = AccountVault.clean_settings(op.settings, current.get("settings", {}))
 			AccountVault.tuck_spares(current)
@@ -892,7 +989,7 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			return {"ok": true, "pieces": bank(code).pieces}
 		"bank_put", "bank_take":
 			return bank_move(code, id, name == "bank_put", op.get("piece"))
-		"realm_get", "realm_give", "realm_renown", "realm_tree_buy", "realm_tree_refund", "realm_tree_recommend", "realm_claim", "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_order_cancel", "realm_estate_build", "realm_estate_clear", "realm_swap", "realm_swear", "realm_unswear", "realm_cart", "realm_map", "realm_collect", "realm_attack", "realm_settle_attack", "realm_upgrade", "realm_govern", "realm_ungovern", "realm_defend", "realm_settle_defence":
+		"realm_get", "realm_give", "realm_renown", "realm_tree_buy", "realm_tree_refund", "realm_tree_recommend", "realm_claim", "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_order_cancel", "realm_estate_build", "realm_estate_clear", "realm_swap", "realm_swear", "realm_unswear", "realm_cart", "realm_work", "realm_shift", "realm_map", "realm_collect", "realm_attack", "realm_settle_attack", "realm_upgrade", "realm_govern", "realm_ungovern", "realm_defend", "realm_settle_defence":
 			return realm_op(name, code, account, op)
 		"send_confirmation":
 			if not mailer.enabled():

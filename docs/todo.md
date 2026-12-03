@@ -42,6 +42,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 Everything that waits only for Ricardo to look, listen or play, gathered from the sections they were in (2026-11-11, polish thread). A thread that leaves a hand check adds it here, not under its system.
 
 ### Alone, in a browser, on a pad or a phone
+- [ ] **Hand-check Trades step 1** (2026-12-03, [design/trades.md](design/trades.md)): at level 1 walk into the great hall; work each of the four yards on pad, keyboard and touch and judge the timing ring; hammer while an order runs; with a friend at the same yard see the pay rise; leave a hand overnight and collect; read "This week" at the throne.
+  **Status:** ask · **Size:** S · **Waiting for:** Ricardo
 - [ ] **Ricardo's hand checks for Half A**: a Crypt floor alone, a Duel Pit duel, a cast and an Interrupt, a Champion's painted heavy. (added 2026-12-02, step 5)
   **Status:** ask · **Size:** S · **Waiting for:** Ricardo
 - [ ] **First load and packs in a real browser** (added 2026-12-02, thread "Optimize the game for browser play", [tech.md](tech.md#content-packs)): after the next release open the game in a fresh browser on the Mac and the phone: how long to the menu, the loading bar once on the first Crypt and Scrapmoor entry and never again, music starts in both, the game opens with no connection, "Install" works on the phone. Only headless Chromium played it; Safari and Firefox never did. After a second release: the old tab updates cleanly.
@@ -423,10 +425,10 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
 
 
 ## Trades (decided 2026-12-03, design: [design/trades.md](design/trades.md))
-- [ ] **Step 1: the frame, Field hand and Builder** (2026-12-03): work spots outside the walls, the timed press, the timer fallback, family trade levels, Renown and ledger lines for work, the "This week" page, server ops, the hall and work open from level 1, tip and Glossary.
-  **Status:** ask · **Size:** L · **Waiting for:** Ricardo's go to build (asked by card 2026-12-03)
+- [ ] **Trades step 1 leftovers** (2026-12-03, built the same day): show other players' work pose in an Online Kingdom (not on the wire); numbers in the Glossary part "Trades"; check the Renown rate (200000 an hour is a guess from the Deep) with a real level 30 hour; the yards are small props, a bigger look if Ricardo wants it.
+  **Status:** ask · **Size:** S · **Waiting for:** Ricardo's hand-check of step 1
 - [ ] **Step 2: Cook and feasts** (2026-12-03): a hearth in the great hall, Food into a feast, one pay perk for the party for one run.
-  **Status:** blocked · **Size:** M · **Waiting for:** step 1
+  **Status:** ask · **Size:** M · **Waiting for:** Ricardo's look at step 1
 - [ ] **Step 3: one second wave trade** (Angler, Smith, Armourer or Merchant; the Smith waits for Ricardo's crafting design).
   **Status:** ask · **Size:** M · **Waiting for:** steps 1 and 2, Ricardo's pick
 
