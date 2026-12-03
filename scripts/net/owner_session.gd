@@ -94,8 +94,12 @@ var hits_applied := 0
 var hits_dropped_dead := 0
 ## How many ticks after the host's tick an action start of a monster reached this machine.
 var start_lateness: Array[int] = []
-## How many ticks after the host's hit began on a monster's action it began here (negative: before).
-var hit_lateness: Array[int] = []
+## When the hit began (the first tick of the action's active frames, on this machine's tick) of each monster action
+## this machine saw start: key Vector2i(monster, the host's tick the action began), value [tick, announced (it had a
+## wind-up: painted, cast, or a slow boss move)]. `hit_lateness(host_session)` sets two machines' side by side.
+var hit_log := {}
+## Announced starts whose news came after their wind-up was over.
+var late_starts := 0
 var unknown_fighters := 0
 var ticks_played := 0
 var world_sent := 0
@@ -222,6 +226,7 @@ func update(input: SimInput) -> void:
 	_note_starts()
 	if is_host():
 		_note_world()
+		_note_hit_starts()
 	_flush()
 
 
@@ -264,6 +269,8 @@ func _note_starts() -> void:
 		if f.status != FighterState.Status.ACTION or f.action == null:
 			continue
 		var h := _hash_of(f.action)
+		if i >= seats:
+			_expect[i] = [f.action_serial, sim.tick - 1, f.windup_total > 0]
 		for p in seats:
 			if p != seat and present[p]:
 				_queue({"kind": KIND_START, "idx": i, "hash": h, "facing": f.facing, "ax": f.aim_dir.x,
@@ -696,10 +703,12 @@ func _apply_event(e: Dictionary, from: int) -> void:
 	_serial_seen[e.idx] = f.action_serial
 	if e.idx >= seats:
 		var a: ActionData = _actions[e.hash]
-		_expect[e.idx] = [f.action_serial, e.tick + f.windup_total + a.startup]
+		_expect[e.idx] = [f.action_serial, e.tick, f.windup_total > 0]
 		if announce_ahead:
 			# The host's wind-up began `elapsed` ticks ago on its clock: this one has that much less to go.
 			var elapsed := clampi(sim.tick + _clock_offset() - e.tick, 0, 600)
+			if f.windup_total > 0 and elapsed >= f.windup_total:
+				late_starts += 1
 			f.windup_ticks = maxi(0, f.windup_total - elapsed)
 			f.action_tick = mini(maxi(0, elapsed - f.windup_total), maxi(0, a.startup - 1))
 
@@ -919,6 +928,18 @@ func _pin_remote() -> void:
 
 
 ## The ticks a monster's hit began on this screen against the host's, for each started action.
+## How many ticks later than `host_session`'s this machine's hits began on the monsters' actions both saw start:
+## {"announced": [...], "swings": [...]} (negative: sooner).
+func hit_lateness(host_session: OwnerSession) -> Dictionary:
+	var out := {"announced": [] as Array[int], "swings": [] as Array[int]}
+	for key in hit_log:
+		if host_session.hit_log.has(key):
+			var mine: Array = hit_log[key]
+			var theirs: Array = host_session.hit_log[key]
+			out["announced" if theirs[1] else "swings"].append(mine[0] - theirs[0])
+	return out
+
+
 func _note_hit_starts() -> void:
 	for idx in _expect.keys():
 		var f := game.sim.fighters[idx]
@@ -926,7 +947,7 @@ func _note_hit_starts() -> void:
 		if f.action_serial != x[0] or f.status != FighterState.Status.ACTION:
 			_expect.erase(idx)
 		elif f.phase() == FighterState.Phase.ACTIVE:
-			hit_lateness.append(game.sim.tick - x[1])
+			hit_log[Vector2i(idx, x[1])] = [game.sim.tick, x[2]]
 			_expect.erase(idx)
 
 

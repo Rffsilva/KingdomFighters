@@ -17,6 +17,7 @@ func _init() -> void:
 		test_a_floor_with_ambushes_on_a_perfect_link,
 		test_a_floor_on_the_bad_link_ends_the_same_everywhere,
 		test_a_hit_on_a_dead_monster_is_dropped,
+		test_announce_ahead_puts_a_painted_hit_on_the_same_tick,
 	]
 	var only := OS.get_environment("ONLY")
 	for t in tests:
@@ -135,3 +136,37 @@ func test_a_hit_on_a_dead_monster_is_dropped() -> void:
 	host._apply_event({"kind": OwnerSession.KIND_HIT, "idx": i, "dmg": 50000, "poise": 10, "bar": 0, "seq": 1}, 1)
 	_check(host.hits_dropped_dead == 1, "a hit on a dead monster is counted as dropped")
 	_check(host.hits_applied == 0 and m.health_milli == 0, "and not applied")
+
+
+## A champion or elite of the floor starts its heavy attack on the host; how late its hit begins on the guest.
+func _painted_hit_lateness(lead: int) -> int:
+	var p := OwnerFloor.party(2, 4, 12, 9, 0, 0, lead)
+	OwnerFloor.play(p, 3, false)
+	var host := p.sessions[0]
+	var picked := -1
+	for i in range(host.game.base_fighters - 1, 1, -1):
+		var m := host.game.sim.fighters[i]
+		if m.stats.telegraphs() and host.game.sim.weapon_of(m).heavy_attack != null and not BossRules.is_boss(m):
+			picked = i
+			break
+	_check(picked >= 0, "the floor has a monster that paints its attacks")
+	if picked < 0:
+		return 999
+	for s in 2:
+		p.sessions[s].game.sim.fighters[picked].dormant = false
+	var m := host.game.sim.fighters[picked]
+	host.game.sim._enter_action(m, host.game.sim.weapon_of(m).heavy_attack)
+	_check(m.painted, "the heavy attack is painted")
+	OwnerFloor.play(p, 150, false)
+	var late: Array = p.sessions[1].hit_lateness(host)["announced"]
+	_check(late.size() == 1, "the guest saw one painted hit begin (%d)" % late.size())
+	return late[0] if late.size() == 1 else 999
+
+
+func test_announce_ahead_puts_a_painted_hit_on_the_same_tick() -> void:
+	# 150 ms one way. Without the lead the guest starts the whole wind-up when the news comes; with it the guest
+	# joins the host's wind-up where it is.
+	var before := _painted_hit_lateness(0)
+	var after := _painted_hit_lateness(OwnerSession.DEFAULT_LEAD)
+	_check(before >= 9, "without announcing the hit begins at least a one-way trip late (%d)" % before)
+	_check(absi(after) <= 3, "with announcing it begins within 3 ticks of the host's (%d)" % after)
