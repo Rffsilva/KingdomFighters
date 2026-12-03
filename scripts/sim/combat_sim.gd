@@ -64,6 +64,13 @@ var _idle := SimInput.new()
 ## Party netcode probe (OwnerSession, a guest's machine): monsters do not think here, whoever drives the sim starts
 ## their actions. Never part of the saved state; off in every other game.
 var scripted_monsters := false
+## Party netcode (OwnerSession, every machine): a replica (another player's fighter on this screen) takes no hazard
+## hit and no status here, its owner's machine decides both. Never part of the saved state; off in every other game.
+var owner_net := false
+## Party netcode, announce ahead (docs/design/online-combat.md): a monster's painted attack, cast Skill or slow boss
+## move holds its first frame this many ticks more, so the start that was sent reaches the other screens in time.
+## 0 (every other game): nothing is held.
+var owner_lead_ticks := 0
 
 
 ## Wall lookup for the clamp (see _build_wall_grid): squares of this many px.
@@ -1015,9 +1022,13 @@ func is_telegraphed_by(f: FighterState, a: ActionData) -> bool:
 ## The frames `f` holds still before `a`'s own startup begins, so a painted attack winds up for at least
 ## SimConfig.telegraph_min_frames in all (the action's data stays as it is).
 func windup_extra_of(f: FighterState, a: ActionData) -> int:
-	if not is_telegraphed_by(f, a):
-		return 0
-	return maxi(0, config.telegraph_min_frames - a.startup)
+	var painted := is_telegraphed_by(f, a)
+	var extra := maxi(0, config.telegraph_min_frames - a.startup) if painted else 0
+	if owner_lead_ticks > 0 and f.stats.ai != null and a != null and a.kind == ActionData.Kind.ATTACK \
+			and (painted or a.cast_shape == ActionData.CastShape.CAST
+			or (BossRules.is_boss(f) and a.startup >= owner_lead_ticks * 2)):
+		extra += owner_lead_ticks
+	return extra
 
 
 ## Whether `f` is winding up a painted attack (the view draws its zone).
@@ -2424,6 +2435,8 @@ func _bat_bombs(f: FighterState, index: int) -> void:
 ## whatever armor it wears. Nothing happens to one that can't be hit now.
 func hazard_hit(index: int, damage: int) -> void:
 	var t := fighters[index]
+	if owner_net and t.stats.replica:
+		return
 	if t.status == FighterState.Status.KO or t.is_invulnerable() or t.airborne_ticks > 0:
 		return
 	_take_damage(t, damage * 1000)
@@ -2689,6 +2702,8 @@ func _collects(f: FighterState) -> bool:
 ## Puts status effect `s` on `t`, replacing its current one. Shorter on
 ## higher ranks; a root does nothing while `t` is immune to roots.
 func apply_status(t: FighterState, s: BuffData, longer_percent := 0) -> void:
+	if owner_net and t.stats.replica:
+		return
 	if s.rooted and t.root_immunity_ticks > 0:
 		return
 	# Bosses can't be staggered or rooted (the stun-like statuses); slows and

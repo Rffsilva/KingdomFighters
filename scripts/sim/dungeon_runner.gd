@@ -290,6 +290,12 @@ func step() -> void:
 	_hurt_by_spikes()
 
 
+## A machine that does not decide the dungeon's shared state (party netcode, OwnerSession guests): the host's
+## runner wakes, locks, spawns and counts; what is left to this machine is the spikes under its own player.
+func step_victim() -> void:
+	_hurt_by_spikes()
+
+
 ## The roaming Fighter (a spawn with the `roam` trigger) stands asleep on its route at the start; its route is the
 ## floor's main path between the start and the boss room, joined tile by tile through the corridors (a 4-way walk over
 ## the floor), there and back. It is not one of a room's monsters: killing it clears nothing, but it pays its kill.

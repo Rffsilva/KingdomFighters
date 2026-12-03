@@ -36,6 +36,9 @@ var _gets_up := {}
 ## Where a newcomer appears when nobody stands: the party's last place in a
 ## saved dungeon (see `checkpoint`), else the seat's start tile.
 var rally := Vector2i(-1, -1)
+## How many fighters the game has the moment it is built: the players' seats and the monsters that stand there from the
+## start. The ones after them (ambushes, a boss, its soldiers, eggs) are what the host adds as the run goes.
+var base_fighters := 0
 
 
 ## `presets`: each player's fighter, in party order (they stand at the map's
@@ -67,6 +70,7 @@ func _init(dungeon_run: DungeonRun, presets: Array[FighterStats], every_seat := 
 	runner.mode = run.mode
 	for i in range(presets.size(), seats):
 		runner.seated[i] = false
+	base_fighters = sim.fighters.size()
 
 
 ## One tick: `inputs[i]` is player i's.
@@ -276,3 +280,122 @@ func unpack(text: String, seat_stats: Dictionary) -> bool:
 ## A number that is the same everywhere when the game's state is.
 func checksum() -> int:
 	return ("%s|%d" % [sim.snapshot(), runner.checksum()]).hash()
+
+
+# --- The world state of a party where the owner decides (OwnerSession; docs/design/online-combat.md) ---
+# The host decides everything shared: which rooms are entered and cleared, the monsters an ambush, a boss or its
+# soldiers add, kills and the XP they pay, whether the run is finished or lost, who sits in a seat. The guests run
+# this same game for drawing and for the hits on their own fighter, and never decide any of it: they apply this.
+# A monster's Health, poise, position and action are not here, they travel as snapshots and started actions.
+# (This dungeon has no gates or levers: its doorways never shut. A room being entered or cleared is all a gate
+# would be, and it is here.)
+
+const _WORLD_KEYS := ["rooms", "finished", "failed", "kill_xp", "kills", "called", "eggs", "ticks", "clear_ticks",
+	"roam_at", "roam_leg", "roam_hunting", "reinforcements", "seated"]
+
+
+## A number that changes when something the guests must hear about changed (no tick counters in it): the host sends
+## the world state at once when it moves.
+func owner_world_signature() -> int:
+	var sig := sim.fighters.size()
+	for r in runner.rooms:
+		sig = (sig * 7 + (1 if r.entered else 0) + (2 if r.cleared else 0)) & 0x3fffffff
+	for k in runner.seated.size():
+		sig = (sig * 3 + (1 if runner.seated[k] else 0)) & 0x3fffffff
+	sig = (sig * 31 + runner.kills * 5 + runner._called * 3 + (1 if runner.finished else 0) + (2 if runner.failed else 0)) & 0x3fffffff
+	return sig
+
+
+## What the host tells the guests about the run, as plain values (`var_to_bytes` can carry it): the runner's state,
+## and for each fighter added since the game was built the recipe it is made from and where it stood.
+func owner_world_state() -> Dictionary:
+	var saved := runner.save()
+	var w := {}
+	for key in _WORLD_KEYS:
+		w[key] = saved[key]
+	var counted: Array[int] = []
+	for k in saved.counted:
+		counted.append(k)
+	w["counted"] = counted
+	var added := {}
+	for i in range(base_fighters, sim.fighters.size()):
+		var f := sim.fighters[i]
+		var spawned: bool = runner._spawn_of.has(i)
+		added[i] = {"from": 0 if spawned else 1, "recipe": runner._spawn_of[i] if spawned else runner._made.get(i, {}),
+			"x": f.pos.x, "y": f.pos.y, "facing": f.facing, "dormant": f.dormant}
+	w["added"] = added
+	return w
+
+
+## Takes the host's world state in: the seats that changed, the fighters the host added, then the runner's state.
+## `seat_stats` is a Callable (seat) -> FighterStats giving the character that sits there; `own_seat` is this machine's,
+## every other seat is a replica. Returns false when the state does not fit this dungeon (nothing is changed then).
+func owner_apply_world_state(w: Dictionary, own_seat: int, seat_stats: Callable) -> bool:
+	var added: Dictionary = w.added
+	var next := sim.fighters.size()
+	var order: Array = added.keys()
+	order.sort()
+	for i in order:
+		if i < next:
+			continue
+		if i != next or added[i].recipe.is_empty():
+			return false
+		next += 1
+	for slot in runner.seated.size():
+		var sits: bool = w.seated[slot]
+		if sits == runner.seated[slot]:
+			continue
+		if sits:
+			var stats := player_stats(seat_stats.call(slot))
+			stats.replica = slot != own_seat
+			_sit(slot, stats)
+		else:
+			_vacate(slot)
+	var state := runner.save()
+	for key in _WORLD_KEYS:
+		state[key] = w[key]
+	var counted := {}
+	for k in w.counted:
+		counted[k] = true
+	state["counted"] = counted
+	for i in order:
+		var entry: Dictionary = added[i]
+		if i >= sim.fighters.size():
+			var stats := DungeonRunner.monster_stats(run.theme, entry.recipe, runner.curses)
+			var f := sim.fighters[sim.add_fighter(stats, Vector2i.ZERO, entry.facing)]
+			f.pos = Vector2i(entry.x, entry.y)
+			f.dormant = entry.dormant
+		if entry.from == 0:
+			state.spawn_of[i] = entry.recipe
+		else:
+			state.made[i] = entry.recipe
+	runner.load(state)
+	return true
+
+
+## Seat `seat` is taken by `preset` from now on (a player who joined): `own_seat` is this machine's seat.
+func owner_seat(seat: int, preset: FighterStats, own_seat: int) -> void:
+	var stats := player_stats(preset)
+	stats.replica = seat != own_seat
+	_sit(seat, stats)
+
+
+## Seat `seat` is empty from now on (its player left).
+func owner_unseat(seat: int) -> void:
+	_vacate(seat)
+
+
+## The game as text for a player who joins: the sim and the runner as they stand (`pack`).
+func owner_join_text() -> String:
+	return pack(save())
+
+
+## Puts the host's game (`owner_join_text`) into this one, built from the same run. The fighters of the seats that
+## are taken keep `seat_stats` (a Callable: seat -> FighterStats) with `own_seat` as the one this machine plays.
+func owner_join(text: String, own_seat: int, seat_stats: Callable) -> bool:
+	var stats := {}
+	for slot in runner.seated.size():
+		var s: FighterStats = player_stats(seat_stats.call(slot))
+		s.replica = slot != own_seat
+		stats[runner.players[slot]] = s
+	return unpack(text, stats)
