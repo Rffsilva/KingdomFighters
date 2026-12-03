@@ -124,16 +124,12 @@ func _test_third_special() -> void:
 	input.special_3_held = true
 	sim.step([input, SimInput.new()])
 	_check(f.action == LUNGE, "LT casts the third Special")
-	_check(f.special_cd.size() > 2 and f.special_cd[2] > 0, "and its cooldown runs")
-	var before: int = f.special_cd[2]
-	for i in 30:
-		sim.step([SimInput.new(), SimInput.new()])
-	_check(f.special_cd[2] < before, "the cooldown counts down")
+	_check(f.mana_milli < f.max_mana() * 1000, "and it pays Mana")
 	var again := _sim(null, 300)
 	again.fighters[0].stats.specials = [null, null, LUNGE]
-	again.fighters[0].special_cd = [0, 0, 100]
+	again.fighters[0].mana_milli = 0
 	again.step([input, SimInput.new()])
-	_check(again.fighters[0].action != LUNGE, "no cast while it cools down")
+	_check(again.fighters[0].action != LUNGE, "no cast with no Mana")
 
 
 func _test_net_input() -> void:

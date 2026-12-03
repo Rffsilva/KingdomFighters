@@ -231,8 +231,9 @@ func _test_resources() -> void:
 	var sim_h := CombatSim.new(CONFIG)
 	sim_h.add_fighter(PLAYER, Vector2i.ZERO, 0)
 	var special: ActionData = load("res://data/specials/fireball.tres")
-	_check(sim_g.cooldown_ticks_of(sim_g.fighters[0], special) == sim_h.cooldown_ticks_of(sim_h.fighters[0], special) * 100 / GOBLIN.mana_percent,
-		"goblins' Specials come back sooner by their Recharge")
+	_check(sim_g.fighters[0].max_mana() > sim_h.fighters[0].max_mana()
+		and sim_g.fighters[0].max_mana() == sim_h.fighters[0].max_mana() * GOBLIN.mana_percent / 100,
+		"goblins have a bigger Mana bar by their Mana percent")
 	_check(_rules.carry_capacity(goblin.stats) == _rules.carry_capacity(human.stats), "goblins carry as much as humans")
 	var big := FighterState.new(PLAYER.with_race(HUMAN, ELITE), _rules)
 	_check(big.max_health() == human.max_health() * 3, "an Elite has a big Health pool")

@@ -56,7 +56,7 @@ func _init() -> void:
 		test_pool_skills_need_their_archetypes_stats,
 		test_pool_skills_follow_their_category_rules,
 		test_pool_skills_connect_or_buff,
-		test_pool_specials_have_cooldowns_only,
+		test_pool_specials_pay_mana,
 		test_pool_follow_ups_all_land,
 	]
 	for t in tests:
@@ -259,13 +259,13 @@ func test_pool_skills_connect_or_buff() -> void:
 		_check(hit, "%s hits a dummy at some distance" % a.id)
 
 
-func test_pool_specials_have_cooldowns_only() -> void:
+func test_pool_specials_pay_mana() -> void:
 	for archetype in _pools:
 		for a in _skills(archetype, "special"):
 			var sim := _sim(a, 200)
 			var player := sim.fighters[0]
 			sim.step([_input("x"), SimInput.new()])
-			_check(player.special_cd.size() > 0 and player.special_cd[0] > 0, "%s starts its cooldown" % a.id)
+			_check(player.mana_milli < player.max_mana() * 1000, "%s pays its Mana" % a.id)
 
 
 func test_pool_follow_ups_all_land() -> void:

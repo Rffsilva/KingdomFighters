@@ -1984,13 +1984,16 @@ func test_infinite_dodges_and_specials() -> void:
 	player.stats.infinite_dodges = true
 	player.stats.infinite_specials = true
 	player.dodge_charges = 0
+	player.mana_milli = 0
 	_run(sim, 1, {0: [_input("x"), null]})
 	_check(player.dodge_charges == sim.rules.dodge_charges, "dodge charges refilled the same tick")
-	_check(player.special_cd.max() == 0, "the cooldown cleared the same tick")
-	_check(player.action == FIREBALL, "the special still started")
+	_check(player.mana_milli == player.max_mana() * 1000, "the Mana bar refilled the same tick")
+	_run(sim, 1, {1: [_input("x"), null]})
+	_check(player.action == FIREBALL, "the special started")
 	var normal := _make_sim(400)
+	normal.fighters[0].mana_milli = 0
 	_run(normal, 1, {0: [_input("x"), null]})
-	_check(normal.fighters[0].special_cd.max() > 0, "without the option, the cooldown runs")
+	_check(normal.fighters[0].action != FIREBALL, "without the option, an empty bar starts nothing")
 
 
 const BAR := 100 * 1000
@@ -2153,7 +2156,7 @@ func test_super_replaces_an_action_in_its_startup() -> void:
 	_check(player.action == FIREBALL, "fireball started")
 	_run(sim, 1, {1: [_input("s1"), null]})
 	_check(player.action == SUPER_FIREBALL, "the super replaced the fireball during its SF")
-	_check(player.special_cd.max() == 0, "the fireball's cooldown came back")
+	_check(player.mana_milli >= player.max_mana() * 1000 - 1000, "the fireball's Mana came back")
 	# Not once the action is past its SF.
 	var late := _gauge_sim(400, 1)
 	_run(late, FIREBALL.startup + 1, {0: [_input("x"), null]})

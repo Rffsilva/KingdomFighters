@@ -260,9 +260,9 @@ func _test_hex_siphon() -> void:
 	# The cooldown cut.
 	var plain := _sim(null, null)
 	var special: ActionData = load("res://data/specials/fireball.tres")
-	var base := plain.cooldown_ticks_of(plain.fighters[0], special)
-	var cut := sim.cooldown_ticks_of(sim.fighters[0], special)
-	_check(base == 0 or cut < base, "Specials cool down sooner with the Focus")
+	var base := plain.mana_cost_milli(plain.fighters[0], special)
+	var cut := sim.mana_cost_milli(sim.fighters[0], special)
+	_check(base == 0 or cut < base, "Specials cost less Mana with the Focus")
 
 
 func _test_bombardment() -> void:
