@@ -41,7 +41,7 @@ static func text(config: SimConfig, heading: Color) -> String:
 	parts.append(_frame_data(config, heading))
 	parts.append(_defending(config, r, heading) + "\n" + _poise(config, heading))
 	parts.append(_attributes(heading) + "\n" + _gear_levels(heading))
-	parts.append(_kingdom(heading) + "\n" + _dungeons(r, heading) + "\n" + _open_world(heading) + "\n" + _battles(heading) + "\n" + _castle(heading) + "\n" + _realm(heading))
+	parts.append(_kingdom(heading) + "\n" + _dungeons(r, heading) + "\n" + _open_world(heading) + "\n" + _battles(heading) + "\n" + _castle(heading) + "\n" + _realm(heading) + "\n" + _trades(heading))
 	parts.append(_races(heading))
 	return "\n\n".join(parts)
 
@@ -73,6 +73,7 @@ const TOPICS := {
 	&"battles": "Battles",
 	&"castle": "The castle",
 	&"realm": "The realm",
+	&"trades": "Trades",
 	&"races": "Races",
 }
 
@@ -101,6 +102,7 @@ static func topic(id: StringName, config: SimConfig, heading: Color) -> String:
 		&"battles": return _battles(heading)
 		&"castle": return _castle(heading)
 		&"realm": return _realm(heading)
+		&"trades": return _trades(heading)
 		&"races": return _races(heading)
 	return ""
 
@@ -592,6 +594,17 @@ static func _realm(h: Color) -> String:
 [b]The Steward's advice[/b]: the line at the foot of the map names the best thing to do now, and its button does it.
 """ % [c.territory_count(), plain, c.chest_hours, c.land_limit(0), c.max_track_level, c.yield_percent_per_level, c.governor_percent,
 	c.hold_max, c.hold_start, c.hold_per_day, c.hold_beaten, c.raid_notice_hours, c.defence_per_fort, c.defence_per_garrison, c.defence_governor, c.strength_of(1), c.hold_lost]
+
+
+## Trades (docs/design/trades.md, step 1). No numbers here: the pay rules and their numbers are the trade config's.
+static func _trades(h: Color) -> String:
+	return _section("Trades", h, "Work in the castle's yards and your Kingdom grows: goods for the stores, time off the order, Renown. It never makes anyone stronger in a fight.") + """[b]The yards[/b]: the threshing floor (Food), the woodyard (Timber), the stoneyard (Stone) and the scaffold (the order being built) stand in the lower bailey, open to everyone from the start.
+[b]Working[/b]: stand in a yard and press Interact. Every stroke takes about two seconds; a ring closes, and a second press while it is in the bright band makes a [b]clean[/b] stroke that pays more. Walking away or Dodge stops the work.
+[b]Trades[/b]: the Field hand (the three yards) and the Builder grow by use, and the level belongs to your whole family, not one fighter.
+[b]Friends[/b]: each friend working the same yard adds to everyone's pay there.
+[b]Leave a hand[/b]: a shift at a yard that works while you are away, slower than working by hand; it is settled when you next look.
+[b]This week[/b]: the throne's second page shows each member's Renown from fights, goods gathered and time built.
+""" + "\n"
 
 
 static func _castle(h: Color) -> String:

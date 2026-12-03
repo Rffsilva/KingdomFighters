@@ -37,6 +37,14 @@ static func hall_available() -> bool:
 ## How far in front of a station, chest or gate the character can use it.
 @export var reach := 70
 
+## The work yards (Trades step 1), on free ground of the lower bailey, not solid: the threshing floor and the woodyard
+## in the east, the scaffold and the stoneyard in the west. Each is its own spot, from level 1.
+@export var work_farm := Rect2i(650, 285, 100, 60)
+@export var work_lumber := Rect2i(690, 400, 110, 70)
+@export var work_build := Rect2i(-700, 285, 110, 70)
+@export var work_quarry := Rect2i(-690, 400, 110, 70)
+const WORK_YARDS: Array[StringName] = [&"work_farm", &"work_lumber", &"work_quarry", &"work_build"]
+
 ## The wards: two inner walls run across the castle, each broken by one wide stair gap in the middle. The upper
 ## wall (y) lies between the upper ward and the middle ward, the lower wall between the middle ward and the lower
 ## bailey.
@@ -379,6 +387,12 @@ func spots() -> Array[Dictionary]:
 		{"id": &"timeline", "name": "Timeline Manager", "area": timeline.grow(reach / 2)},
 		{"id": &"gambler", "name": "Gambler", "area": gambler.grow(reach / 2)},
 	]
+	out.append_array([
+		{"id": &"work_farm", "name": "Threshing floor", "area": work_farm},
+		{"id": &"work_lumber", "name": "Woodyard", "area": work_lumber},
+		{"id": &"work_quarry", "name": "Stoneyard", "area": work_quarry},
+		{"id": &"work_build", "name": "Scaffold", "area": work_build},
+	])
 	if Marshal.available():
 		out.append({"id": &"marshal", "name": "Marshal", "area": marshal.grow(reach / 2)})
 	if hall_available():
