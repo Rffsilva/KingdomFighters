@@ -189,6 +189,8 @@ static func bot(g: DungeonGame, s: int, players: int, nav: Navigator) -> SimInpu
 			var toward := sim.fighters[best].pos - me.pos
 			input.move_dir = Facing.from_offset(toward.x, toward.y)
 			input.normal = true
+			# (with the Combo automated a press of one's own is not read: the bot takes this one blow by hand)
+			input.auto_flags = AutoFlags.ALL & ~AutoFlags.COMBO
 	elif chase:
 		var d := sim.fighters[best].pos - me.pos
 		input.move_dir = Facing.from_offset(d.x, d.y)

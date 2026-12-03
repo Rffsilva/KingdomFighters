@@ -49,6 +49,8 @@ const SNAP := 1
 const EVENTS := 2
 const JOIN := 4
 const BYE := 8
+## A pile of bones on a guest follows a monster standing on the host only after this many ticks as a pile.
+const BONES_SETTLE_TICKS := 90
 ## Every this many snapshots the host also lists the monsters that still sleep.
 const SWEEP_EVERY := 10
 const HISTORY := 24
@@ -284,6 +286,7 @@ func update(input: SimInput) -> void:
 	_pin_remote()
 	_note_starts()
 	_report_pokes()
+	_report_bones()
 	if is_host():
 		_note_world()
 		_note_hit_starts()
@@ -366,6 +369,15 @@ func _report_hits() -> void:
 			hits_reported += 1
 			_queue({"kind": KIND_HIT, "idx": i, "dmg": maxi(0, dmg), "bar": maxi(0, bar),
 				"poise": maxi(0, m.poise_milli - b.y)}, host)
+
+
+## A blow of this machine on a monster's pile of bones goes to the host (a hit that took nothing).
+func _report_bones() -> void:
+	if is_host():
+		return
+	for e in _sim.events:
+		if (e.type == &"bones_broken" or e.type == &"bones_hit") and e.target >= seats and e.get("attacker", -1) == own:
+			_queue({"kind": KIND_HIT, "idx": e.target, "dmg": 0, "bar": 0, "poise": 0}, host)
 
 
 ## The host tells the guests the world when it changed (at once) and now and then (a heartbeat).
@@ -600,7 +612,7 @@ func _put_snapshot(b: StreamPeerBuffer, to: int) -> void:
 		_put_fighter(b, f)
 		b.put_32(f.poise_milli)
 		var boss := BossRules.is_boss(f)
-		b.put_u8((1 if f.dormant else 0) | (2 if boss else 0) | (4 if f.raised else 0))
+		b.put_u8((1 if f.dormant else 0) | (2 if boss else 0) | (4 if f.raised else 0) | (8 if f.is_bones() else 0))
 		if boss:
 			b.put_32(f.barrier_milli)
 			b.put_u8(f.boss_phase)
@@ -873,6 +885,10 @@ func _apply_event(e: Dictionary, from: int) -> void:
 		return
 	if e.kind == KIND_HIT:
 		if not is_host():
+			return
+		if f.is_bones() and e.dmg == 0 and e.bar == 0:
+			# A guest struck the pile of bones on its screen: the blow counts here.
+			sim._break_bones(f, e.idx, _g.runner.players[from])
 			return
 		if f.status == FighterState.Status.KO:
 			hits_dropped_dead += 1
@@ -1265,6 +1281,15 @@ func _sample_at(list: Array, t: int, extrapolate := false) -> Array:
 func _adopt(f: FighterState, idx: int, s: Array) -> void:
 	if idx >= seats:
 		f.dormant = s[8] & 1 == 1
+		if f.is_bones() and not f.bones_unique:
+			# A pile of bones is the host's: broken there it breaks here, risen there it gets up here (not in the first
+			# moments, when the host may not have heard of the blow that made the pile on this screen).
+			if s[4] == FighterState.Status.KO:
+				if s[8] & 8 == 0:
+					f.bones_ticks = 0
+					f.bones_hits_left = 0
+			elif s[5] > 0 and f.stats.revive_ticks() - f.bones_ticks > mini(BONES_SETTLE_TICKS, f.stats.revive_ticks() / 2):
+				_sim._rise(f, idx)
 		if s[8] & 4 != 0 and f.status == FighterState.Status.KO and s[4] != FighterState.Status.KO and s[5] > 0:
 			# A boss raised this one from the dead (Raise the Fallen): it gets up here too.
 			f.raised = true

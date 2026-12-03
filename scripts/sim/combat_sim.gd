@@ -3901,7 +3901,9 @@ func _advance_timers(f: FighterState, index: int) -> void:
 		return
 	if f.status == FighterState.Status.KO:
 		f.hitstop_ticks = maxi(0, f.hitstop_ticks - 1)
-		if f.bones_ticks > 0:
+		# (a monster's pile on a machine that follows a host waits there for the host's word: it stirs, the host says
+		# when it gets up)
+		if f.bones_ticks > 0 and not (scripted_monsters and f.bones_ticks == 1 and f.stats.ai != null and not f.bones_unique):
 			f.bones_ticks -= 1
 			if f.bones_ticks == 0:
 				_rise(f, index)
