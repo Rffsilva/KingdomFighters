@@ -43,7 +43,7 @@ A death only costs the run's loot and time.
 [b]Play together[/b]
 Go on missions alone or with friends, on one screen or online. Today you can learn the combat step by step in the Tutorial, try it in the Training Room, and fight a duel at the tiltyard's Duel Pit."""
 
-## An invite link opens Online mode (?world=CODE)
+## An invite link opens Online mode (?access= or ?join=)
 ## once, on the first menu.
 static var _invite_checked := false
 ## Whether the menu opens on Battle: set when one of its entries is picked,
@@ -134,11 +134,6 @@ func _ready() -> void:
 			_open_battle = false
 			get_tree().change_scene_to_file.call_deferred(ONLINE)
 			return
-		var world_code := PeerJsHubTransport.world_in_url()
-		if world_code != "":
-			OnlineMode.pending_code = world_code
-			_open_battle = false
-			get_tree().change_scene_to_file.call_deferred(ONLINE)
 
 
 ## A player who signed in to the game server earlier is back on their

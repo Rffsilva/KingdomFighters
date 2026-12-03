@@ -4,11 +4,9 @@ extends Node
 ## player picks one of their characters, then hosts a server (a room code and
 ## an invite link, ?world=CODE) or joins one by its code or link; once in, the
 ## courtyard (online_courtyard.gd) shows everybody in the room walking about.
-## With the game server's address (ServerEndpoint) the server hosts every room
-## and nobody's browser is the host; without it the host's browser is the
-## server and the room closes when the host leaves (WebRTC through PeerJS, web
-## build only, see docs/design/online.md and docs/design/server.md). When the
-## server is known the rooms are Kingdoms: the account pages (KingdomsScreen)
+## The game server (ServerEndpoint) hosts every room and nobody's browser is the
+## host (see docs/design/online.md and docs/design/server.md; the serverless
+## PeerJS rooms were deleted 2026-12-03). The rooms are Kingdoms: the account pages (KingdomsScreen)
 ## come first, then the character is picked and the Kingdom's room entered.
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")

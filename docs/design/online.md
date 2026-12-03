@@ -25,9 +25,9 @@ A 1 vs 1 match against a friend over the internet, on **rollback netcode**. Main
 Online play needs the **web build** (it uses the browser's WebRTC). Desktop builds show a note.
 
 ## Connection
-- **Peer to peer over WebRTC data channels**: the game data goes straight between the two browsers, so GitHub Pages (no server) is enough.
-- **Signaling** (finding each other) uses **PeerJS's free public cloud server**; the host's peer id is `kf-<code>`. The PeerJS script is loaded from jsDelivr when the player opens Online Versus.
-- **Tradeoff**: PeerJS's default setup has a public STUN server and a shared TURN relay with no promises. If a pair's NATs can't be punched through (some mobile networks, strict corporate networks) and the relay is busy, they can't connect. For reliable play a TURN server of our own would be needed. The PeerJS cloud server is also best effort: if it goes down, no rooms open. Self-hosting the `peer` server is a small change (the page URL can point at one: `?kf_peer_host=...&kf_peer_port=...&kf_peer_path=...&kf_peer_secure=1`).
+- **Peer to peer over WebRTC data channels** (duels and the direct party links): the game data goes straight between browsers. Signalling goes through the hosted game server (`ServerEndpoint.DEFAULT_URL`), never PeerJS: the serverless PeerJS rooms (`?kf_server=none`) were deleted 2026-12-03, Online always needs the hosted server.
+- **Signalling and relay**: the hosted server passes the offers and answers and relays the data when a direct link cannot open (`PeerMesh`).
+- **Tradeoff**: a direct link can fail on strict NATs; the server relay is the fallback.
 - Two channels: **ctl** (reliable, ordered: picks, start, rematch) and **inp** (unordered: one packet per tick).
 
 ## Rollback
@@ -96,7 +96,7 @@ Messages added: `I`, `A`, `c`, `t`, `Z` and a longer `G`. The game server has to
 
 ## How it is built
 Not rollback (the courtyard itself; duels and descents are): nobody simulates anyone else's character for real, and a player's own character is never rewound, so walking feels the same as alone.
-- **Transport**: `HubTransport` (host plus any number of guests, two channels like `NetTransport`) over PeerJS, `PeerJsHubTransport`. The host's peer id is `kfw-<code>` (so an Online Versus code never opens a world room). A star: every guest only connects to the host, who passes on what the others need. Same signaling and TURN tradeoffs as Online Versus, same `?kf_peer_*` URL options. The page says goodbye on `pagehide`, so a closed tab leaves at once.
+- **Transport**: `HubTransport` (host plus any number of guests, two channels like `NetTransport`): `WsHubTransport` to the hosted server, which hosts every room. A star: every guest talks to the server, which passes on what the others need.
 - **`WorldLink`** (`scripts/net/world_link.gd`) is the room's protocol, with no network or engine in it. A guest says hello with its character (`CharacterSheet.to_code`); the host answers with the guest's player id and who is there, tells the others, and relays. Lobby messages go on the reliable channel; every 3 ticks (20 a second) each player sends its last **9 inputs** (repeated, so a lost packet costs nothing) and **where it stood** after them, and the host sends each guest a bundle of everyone else's latest.
 - **`OnlineWorld`** (`scripts/net/online_world.gd`) puts the others into the courtyard's sim as **replicas** (`FighterStats.replica`), after the character (fighter 0) and the training dummy (fighter 1). A replica is given the inputs its player pressed (after a 4 tick buffer; a guess of "keep walking" if packets stop, stopping after 12 ticks) and is **eased onto the reported position**: half way when it is off by a little, a jump past 60 px. So walking, dodging and the whole fight kit show on everyone's screen and can't drift far.
 - **Replicas are harmless**: they hit nothing, can't be hit, and nobody's attack locks onto them (they still stand in each other's way). Each player's **pen and dummy are their own**: you see a friend swing in the pen, at a dummy of their own screen. Sparring against each other is Versus.
