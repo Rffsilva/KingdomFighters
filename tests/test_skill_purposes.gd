@@ -16,7 +16,7 @@ func _init() -> void:
 		# Reversal is for Specials only.
 		_check(id != "reversal" or skill.is_special, "%s: only a Special is a Reversal" % path)
 		checked += 1
-	_check(checked > 400, "every charted Skill was checked (%d)" % checked)
+	_check(checked > 300, "every charted Skill was checked (%d)" % checked)
 	_check(SkillPurposes.ids().size() >= 12, "the purposes are listed")
 	if _failures.is_empty():
 		print("test_skill_purposes: all passed")

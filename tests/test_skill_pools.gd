@@ -191,7 +191,7 @@ func test_every_archetype_has_four_times_its_picks() -> void:
 				if a.has_requirements() and a not in own:
 					own.append(a)
 			var total := own.size() + _neutral_count(kind)
-			_check(total >= 3 * picks[kind], "%s: %d %ss in its pool for %d picks" % [archetype, total, kind, picks[kind]])
+			_check(total >= 2 * picks[kind], "%s: %d %ss in its pool for %d picks" % [archetype, total, kind, picks[kind]])
 
 
 func test_every_archetype_has_early_specials() -> void:

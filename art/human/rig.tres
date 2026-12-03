@@ -577,19 +577,17 @@ attack_motions = {
 &"dragon_punch": "uppercut",
 &"ground_slam": "slam",
 &"lunge": "lunge",
-&"cyclone_slash": "spin",
-&"arcane_orb": "cast",
+
 &"arcane_nova": "burst",
 &"holy_pillar": "raise",
 &"heal": "pray",
-&"retreating_shot": "bow_shot",
-&"pinning_shot": "bow_down",
+
 &"super_fireball": "beam",
 &"barrage": "barrage",
 &"barrage_finisher": "haymaker",
-&"whirlwind": "spin",
+
 &"rage_grab": "grab",
-&"thunder_god": "sky",
+
 &"war_hammer_light": "hammer_knock",
 &"war_hammer_medium": "hammer_swing",
 &"war_hammer_heavy": "hammer_slam",
@@ -626,29 +624,23 @@ attack_motions = {
 &"titans_wrath": "slam",
 &"magic_missile": "wand_flick",
 &"blink": "dash",
-&"arcane_rune": "raise",
-&"arcane_barrage": "cast",
-&"arcane_barrage_second": "wand_flick",
-&"arcane_barrage_third": "cast",
+
+
 &"meteor": "sky",
-&"arcane_storm": "spin",
+
 &"singularity": "burst",
 &"singularity_burst": "burst",
-&"archmage": "sky",
-&"stomp": "slam",
+
 &"boulder_toss": "throw",
 &"leap_slam": "slam",
-&"iron_skin": "roar",
+
 &"avalanche": "throw",
-&"berserker_rush": "shoulder_charge",
+
 &"cataclysm": "slam",
 &"spark": "wand_flick",
-&"repulse": "burst",
-&"mana_surge": "raise",
-&"arcane_beam": "beam",
-&"arcane_lance": "cast",
-&"mirror_step": "dash",
-&"time_slip": "raise",
+
+
+
 &"starfall": "sky",
 &"dawnbreaker_light": "star_knock",
 &"dawnbreaker_medium": "star_sweep",
@@ -658,19 +650,15 @@ attack_motions = {
 &"dawnbreaker_unique": "unique_dawnbreaker",
 &"dawnbreaker_unique_lunge": "move_dawnbreaker_unique_lunge",
 &"dawnbreaker_unique_nova": "move_dawnbreaker_unique_nova",
-&"burning_charge": "shoulder_charge",
-&"censer_storm": "spin",
+
 &"hallowed_embers": "brand",
 &"falling_star": "slam",
-&"zealots_fury": "barrage",
-&"zealots_fury_finisher": "smite",
-&"aegis_of_flame": "burst",
-&"cleansing_fire": "beam",
-&"divine_verdict": "star_smite",
-&"divine_verdict_burst": "burst",
-&"crusade": "shoulder_charge",
+
+
+
+
 &"pyre": "pray",
-&"sunfall": "sky",
+
 &"bloodsand_axe_light": "axe_hack",
 &"bloodsand_axe_medium": "axe_cleave",
 &"bloodsand_axe_heavy": "axe_throw",
@@ -687,17 +675,13 @@ attack_motions = {
 &"colosseum_halberd_unique": "unique_colosseum_halberd",
 &"colosseum_halberd_unique_hook": "move_colosseum_halberd_unique_hook",
 &"colosseum_halberd_unique_nova": "move_colosseum_halberd_unique_nova",
-&"hurled_hatchet": "axe_throw",
-&"crowds_roar": "roar",
+
 &"reaping_hook": "halberd_hook",
 &"crimson_gash": "halberd_sweep",
-&"headsmans_cleave": "maul_smash",
-&"axe_storm": "axe_throw",
-&"arena_impaler": "halberd_thrust",
-&"arena_impaler_lift": "uppercut",
-&"arena_impaler_hurl": "halberd_hurl",
-&"execution": "dash",
-&"execution_blow": "maul_smash",
+
+
+
+
 &"pollice_verso": "halberd_hurl",
 &"dawnfist_wraps_light": "jab",
 &"dawnfist_wraps_medium": "hook",
@@ -715,21 +699,17 @@ attack_motions = {
 &"windreaper_unique": "unique_windreaper",
 &"windreaper_unique_hook": "move_windreaper_unique_hook",
 &"windreaper_unique_volley": "move_windreaper_unique_volley",
-&"ascending_dragon": "uppercut",
+
 &"thunderclap_palm": "palm_strike",
 &"reaping_gale": "reap_sweep",
 &"whirling_reap": "spin",
-&"zephyr_step": "dash",
-&"hundred_hands": "barrage",
-&"hundred_hands_finisher": "palm_strike",
-&"sunfall_palm": "beam",
-&"reapers_tempest": "spin",
-&"ninth_heaven_gale": "reap_sweep",
-&"skyward_dragon": "uppercut",
-&"thunder_mantra": "sky",
+
+
+
+
 &"eye_of_the_storm": "spin",
 &"eye_of_the_storm_reap": "reap_leap",
-&"nirvana_rush": "barrage",
+
 &"kestrel_knives_light": "knife_throw",
 &"kestrel_knives_medium": "knife_fan",
 &"kestrel_knives_heavy": "knife_hurl",
@@ -739,13 +719,11 @@ attack_motions = {
 &"kestrel_knives_unique_lunge": "move_kestrel_knives_unique_lunge",
 &"kestrel_knives_unique_cleave": "move_kestrel_knives_unique_cleave",
 &"snap_shot": "crossbow_shot",
-&"heartseeker": "bow_power",
+
 &"arrow_rain": "bow_sky",
-&"bolt_storm": "crossbow_shot",
-&"twin_fangs": "bow_shot",
-&"twin_fangs_second": "bow_shot",
-&"arrow_storm": "bow_sky",
-&"gale_arrow": "bow_power",
+
+
+
 &"arrow_eclipse": "bow_sky",
 &"penitent_lash_light": "whip_crack",
 &"penitent_lash_medium": "whip_sweep",
@@ -769,24 +747,16 @@ attack_motions = {
 &"last_rite_sceptre_unique_volley": "move_last_rite_sceptre_unique_volley",
 &"lumen_shard": "seal_spark",
 &"chains_of_penance": "throw",
-&"mending_benediction": "burst",
-&"aegis_of_faith": "raise",
-&"consecrated_ground": "pray",
-&"sacred_rebuke": "burst",
-&"pillar_of_judgment": "raise",
-&"miracle_of_mending": "pray",
-&"flagellants_fury": "barrage",
-&"flagellants_fury_finisher": "whip_overhead",
-&"ray_of_absolution": "beam",
-&"sanctuary_of_light": "pray",
-&"triune_pillars": "raise",
-&"triune_pillars_second": "seal_column",
-&"triune_pillars_third": "raise",
-&"hymn_of_the_faithful": "pray",
-&"seraphs_descent": "slam",
-&"divine_intervention": "sky",
+
+
+
+
+
+
+
+
 &"heavens_verdict": "sky",
-&"requiem_of_light": "burst",
+
 &"litany_scroll_light": "scroll_swat",
 &"litany_scroll_medium": "verse_unfurl",
 &"litany_scroll_heavy": "beam",
@@ -804,31 +774,23 @@ attack_motions = {
 &"codex_of_ages_unique_hook": "move_codex_of_ages_unique_hook",
 &"codex_of_ages_unique_volley": "move_codex_of_ages_unique_volley",
 &"glyph_bolt": "wand_flick",
-&"sacred_rune": "raise",
-&"inscribed_ward": "pray",
+
 &"creeping_sigil": "cast",
 &"circle_of_warding": "burst",
-&"thousand_verses": "beam",
-&"binding_litany": "barrage",
-&"binding_litany_amen": "verse_unfurl",
-&"scripture": "tome_raise",
-&"sigil_of_judgment": "raise",
-&"forbidden_chapter": "tome_raise",
+
+
+
 &"time_warp": "time_warp",
-&"thorn_lash": "wand_lash",
+
 &"entangling_roots": "cast",
-&"briar_ward": "burst",
+
 &"feral_pounce": "lunge",
-&"blightspore": "focus_pulse",
-&"barkskin": "roar",
-&"bear_form": "roar",
-&"strangling_briars": "raise",
-&"spirit_stampede": "roar",
-&"heartwood_impaler": "spear_lunge",
-&"heartwood_impaler_thornburst": "thrust",
-&"wrath_of_the_wild": "roar",
+
+
+
+
 &"primal_hunt": "grab",
-&"rebirth_of_the_grove": "pray",
+
 &"rimeblood_kris_light": "kris_stab",
 &"rimeblood_kris_medium": "knife_throw",
 &"rimeblood_kris_heavy": "kris_lunge",
@@ -846,19 +808,14 @@ attack_motions = {
 &"gloamfrost_spellblade_unique_lunge": "move_gloamfrost_spellblade_unique_lunge",
 &"gloamfrost_spellblade_unique_nova": "move_gloamfrost_spellblade_unique_nova",
 &"rime_knife": "knife_throw",
-&"shadow_step": "dash",
-&"hoarfrost_sigil": "raise",
+
 &"frost_crescent": "blade_wave",
 &"wraith_thrust": "lunge",
 &"shatter": "burst",
-&"frost_flurry": "barrage",
-&"frost_flurry_finisher": "kris_rite",
-&"hail_of_knives": "knife_throw",
-&"frozen_waltz": "blade_slash",
-&"frozen_waltz_second": "slash_flat",
-&"frozen_waltz_finale": "blade_wave",
-&"winter_moon": "blade_wave",
-&"absolute_zero": "burst",
+
+
+
+
 &"nightfall_execution": "lunge",
 &"tiger_knuckle": "straight",
 &"force_palm": "ki_push",
@@ -883,21 +840,16 @@ attack_motions = {
 &"phoenix_dive": "flying_kick",
 &"phoenix_dive_crash": "slam",
 &"skirmish_throw": "knife_throw",
-&"counter_shot": "duck_shot",
-&"vaulting_shot": "dash",
-&"disengage": "dash",
-&"eagle_eye": "take_aim",
-&"thousand_knives": "knife_flurry",
-&"thousand_knives_finisher": "axe_throw",
-&"strafing_run": "knife_flurry",
+
+
+
+
 &"hunts_end": "dash",
 &"hunts_end_volley": "knife_flurry",
 &"hunts_end_finisher": "axe_throw",
-&"thousand_shadows_flurry_strike": "blade_slash",
-&"thousand_shadows_flurry": "barrage",
+
 &"earthsplitter": "slam",
-&"prismatic_ray": "beam",
-&"deadeye": "bow_power",
+
 &"chained_codex": "throw",
 &"viper_knife": "knife_throw",
 &"shadow_cat": "cast",

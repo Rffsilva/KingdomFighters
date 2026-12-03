@@ -14,17 +14,8 @@ const AXE: WeaponData = preload("res://data/weapons/bloodsand_axe/bloodsand_axe.
 const HALBERD: WeaponData = preload("res://data/weapons/colosseum_halberd/colosseum_halberd.tres")
 const WAR_HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
 const SPEAR: WeaponData = preload("res://data/weapons/spear/spear.tres")
-const CYCLONE_SLASH: ActionData = preload("res://data/specials/cyclone_slash.tres")
-const HURLED_HATCHET: ActionData = preload("res://data/specials/hurled_hatchet.tres")
-const CROWDS_ROAR: ActionData = preload("res://data/specials/crowds_roar.tres")
 const REAPING_HOOK: ActionData = preload("res://data/specials/reaping_hook.tres")
 const CRIMSON_GASH: ActionData = preload("res://data/specials/crimson_gash.tres")
-const HEADSMANS_CLEAVE: ActionData = preload("res://data/specials/headsmans_cleave.tres")
-const WHIRLWIND: ActionData = preload("res://data/supers/whirlwind.tres")
-const AXE_STORM: ActionData = preload("res://data/supers/axe_storm.tres")
-const BERSERKER_RUSH: ActionData = preload("res://data/supers/berserker_rush.tres")
-const IMPALER: ActionData = preload("res://data/supers/arena_impaler.tres")
-const EXECUTION: ActionData = preload("res://data/supers/execution.tres")
 const POLLICE_VERSO: ActionData = preload("res://data/supers/pollice_verso.tres")
 const CROWDS_FAVOR: BuffData = preload("res://data/supers/crowds_favor.tres")
 const ARMOR := [
@@ -47,22 +38,13 @@ func _init() -> void:
 		test_gladiator_sets_use_their_skills,
 		test_bloodsand_axe_stats,
 		test_colosseum_halberd_stats,
-		test_gatlings_combo_on_paper,
 		test_axe_full_gatling_is_a_true_combo,
 		test_dual_axes_full_gatling_is_a_true_combo,
 		test_halberd_full_gatling_is_a_true_combo,
 		test_axe_throw_flies_and_scales_as_ranged,
 		test_halberd_hurl_flies_far,
-		test_hurled_hatchet_hits_at_range,
-		test_crowds_roar_speeds_up_the_user,
 		test_reaping_hook_hits_far_and_pulls_in,
 		test_crimson_gash_cuts_three_times,
-		test_headsmans_cleave_leaps_in,
-		test_axe_storm_saws_through,
-		test_impaler_three_parts_combo,
-		test_execution_dashes_in_and_the_blow_connects,
-		test_execution_whiff_gives_no_favor,
-		test_execution_is_invulnerable_through_sf_and_af,
 		test_pollice_verso_skewers_and_wins_the_crowd,
 		test_gladiator_armor_stats,
 		test_gladiator_armor_reduces_damage,
@@ -237,19 +219,6 @@ func test_colosseum_halberd_stats() -> void:
 	_check(HALBERD.light_attack.startup > AXE.light_attack.startup, "and pays for it in startup")
 
 
-func test_gatlings_combo_on_paper() -> void:
-	for w in [AXE, HALBERD]:
-		_check(w.light_attack.hitstun >= w.medium_attack.startup + 2
-			and w.medium_attack.hitstun >= w.heavy_attack.startup + 2, "%s gatling rule" % w.display_name)
-		_check(w.heavy_attack.hitstun >= CYCLONE_SLASH.startup + 2 and w.heavy_attack.hitstun >= WHIRLWIND.startup + 2,
-			"%s heavy covers Cyclone Slash and Whirlwind" % w.display_name)
-	# The axe in the off hand next to other one-handed mains.
-	for main in [AXE, WAR_HAMMER]:
-		_check(main.light_attack.hitstun >= AXE.medium_attack.startup + 2
-			and AXE.medium_attack.hitstun >= main.heavy_attack.startup + 2,
-			"%s + off-hand Axe combos" % main.display_name)
-
-
 func test_axe_full_gatling_is_a_true_combo() -> void:
 	_full_gatling(AXE, null)
 
@@ -277,26 +246,6 @@ func test_halberd_hurl_flies_far() -> void:
 	_check(_hits(_run(sim, 90, {0: [_input("heavy"), null]})) == 1, "the hurled halberd hits 380 px away")
 
 
-# --- Skills ---
-
-func test_hurled_hatchet_hits_at_range() -> void:
-	var sim := _sim(AXE, AXE, 350, HURLED_HATCHET)
-	var player := sim.fighters[0]
-	var events := _run(sim, 90 + HURLED_HATCHET.startup, {0: [_input("x"), null]})
-	_check(_hits(events) == 1, "the hatchet hits 350 px away")
-	_check(player.special_cd.size() > 0 and player.special_cd[0] > 0, "starts its cooldown")
-	_check(HURLED_HATCHET.required_class == ActionData.WeaponClass.RANGED, "a Ranged Special")
-
-
-func test_crowds_roar_speeds_up_the_user() -> void:
-	var sim := _sim(AXE, AXE, 200, CROWDS_ROAR)
-	var player := sim.fighters[0]
-	_run(sim, CROWDS_ROAR.startup + 1, {0: [_input("x"), null]})
-	_check(player.buff != null and player.buff.id == &"crowds_roar", "the crowd roars on the first AF")
-	_check(player.buff.action_speed_percent > 100 and player.buff.move_speed_percent > 100, "faster moves and steps")
-	_check(CROWDS_ROAR.required_class == ActionData.WeaponClass.NONE, "Neutral: no weapon needed")
-
-
 func test_reaping_hook_hits_far_and_pulls_in() -> void:
 	var sim := _sim(HALBERD, null, 100, REAPING_HOOK)
 	var player := sim.fighters[0]
@@ -312,82 +261,6 @@ func test_reaping_hook_hits_far_and_pulls_in() -> void:
 func test_crimson_gash_cuts_three_times() -> void:
 	var sim := _sim(HALBERD, null, 40, CRIMSON_GASH)
 	_check(_hits(_run(sim, 60, {0: [_input("x"), null]})) == 3, "three cuts")
-
-
-func test_headsmans_cleave_leaps_in() -> void:
-	var sim := _sim(HALBERD, null, 120, HEADSMANS_CLEAVE)
-	var events := _run(sim, HEADSMANS_CLEAVE.startup + HEADSMANS_CLEAVE.active, {0: [_input("x"), null]})
-	_check(_hits(events) == 1, "the leap carries the cleave 120 px")
-	_check(sim.fighters[0].pos.x >= 80 * CombatSim.UNITS_PER_PX, "the user leapt forward")
-	_check(HEADSMANS_CLEAVE.poise == ActionData.Poise.HEAVY, "heavy poise")
-
-
-func test_axe_storm_saws_through() -> void:
-	var sim := _sim(AXE, AXE, 100, AXE_STORM)
-	var events := _run(sim, 90, {0: [_input("s1"), null]})
-	_check(_hits(events) >= 4, "the spinning axes hit at least 4 times (%d)" % _hits(events))
-	_check(sim.fighters[0].super_milli < 3 * BAR, "costs a bar")
-
-
-func test_impaler_three_parts_combo() -> void:
-	var sim := _sim(HALBERD, null, 70, IMPALER)
-	var dummy := sim.fighters[1]
-	var hits := 0
-	var escaped := false
-	for _i in 90:
-		hits += _hits(_run(sim, 1, {0: [_input("s1"), null]}))
-		if hits >= 1 and hits < 3 and dummy.status != FighterState.Status.HITSTUN:
-			escaped = true
-	_check(hits == 3, "thrust, lift and hurl all hit (%d)" % hits)
-	_check(not escaped, "a true combo")
-	_check(sim.gap_px(sim.fighters[0], dummy) > 100, "the hurl throws the target away")
-
-
-func test_execution_dashes_in_and_the_blow_connects() -> void:
-	var sim := _sim(AXE, AXE, 130, EXECUTION)
-	var player := sim.fighters[0]
-	var dummy := sim.fighters[1]
-	player.dodge_charges = 0
-	var hits := 0
-	var escaped := false
-	for _i in 90:
-		hits += _hits(_run(sim, 1, {0: [_input("ult"), null]}))
-		if hits == 1 and dummy.status != FighterState.Status.HITSTUN:
-			escaped = true
-	_check(hits == 2, "the dash-in and the death blow hit (%d)" % hits)
-	_check(not escaped, "the blow lands inside the dash's hitstun")
-	_check(player.buff == CROWDS_FAVOR, "the crowd's favor on contact")
-	_check(player.dodge_charges == sim.rules.dodge_charges, "dodge charges refilled")
-	_check(EXECUTION.poise == ActionData.Poise.ULTIMATE and EXECUTION.cancels_anything, "an Ultimate")
-
-
-func test_execution_whiff_gives_no_favor() -> void:
-	var sim := _sim(AXE, AXE, 600, EXECUTION)
-	_run(sim, 80, {0: [_input("ult"), null]})
-	_check(sim.fighters[0].buff == null, "no favor without contact")
-	_check(sim.fighters[0].super_milli == sim.super_max_milli(sim.fighters[0]) - 2 * CONFIG.super_bar_size * 1000, "2 bars spent anyway")
-
-
-func test_execution_is_invulnerable_through_sf_and_af() -> void:
-	_check(EXECUTION.invulnerable_from == 0
-		and EXECUTION.invulnerable_frames == EXECUTION.startup + EXECUTION.active, "invulnerable SF + AF")
-	var sim := _sim(AXE, AXE, 600, EXECUTION)
-	var player := sim.fighters[0]
-	_run(sim, 1, {0: [_input("ult"), null]})
-	var safe := true
-	for _i in EXECUTION.startup + EXECUTION.active - 2:
-		safe = safe and player.is_invulnerable()
-		_run(sim, 1)
-	_check(safe, "untouchable while dashing in")
-	# The death blow is a Super too (2026-11-03, #675): untouchable through its
-	# own SF and AF, hittable once its RF starts on a whiff.
-	var blow := EXECUTION.next_action
-	for _i in 40:
-		if player.action == blow and player.action_tick >= blow.startup + blow.active:
-			break
-		_run(sim, 1)
-	_check(player.action == blow and not player.is_invulnerable(),
-		"the death blow can be hit in its RF on a whiff")
 
 
 func test_pollice_verso_skewers_and_wins_the_crowd() -> void:

@@ -89,9 +89,9 @@ func _shapes() -> void:
 	_check(int(s.kind) == HitShape.Kind.AREA, "Morning Star Crush hits an area round the caster")
 	_check(is_equal_approx(float(s.radius), float(PLAYER.scaled(crush.area_radius))) and float(s.ahead) == 0.0,
 		"an area's shape is its radius, centred on the caster")
-	var storm := _action("res://data/supers/axe_storm.tres")
+	var storm := _action("res://data/specials/fireball.tres")
 	s = HitShape.of_action(storm, PLAYER)
-	_check(int(s.kind) == HitShape.Kind.SHOT, "Axe Storm hits with a shot")
+	_check(int(s.kind) == HitShape.Kind.SHOT, "Fireball hits with a shot")
 	var data := storm.projectile
 	_check(is_equal_approx(float(s.travel), data.speed * data.lifetime / 60.0), "a shot's travel is its speed times its life")
 	_check(is_equal_approx(float(s.half), float(data.radius)), "a shot is as wide as its projectile")
@@ -139,7 +139,7 @@ func _clamp() -> void:
 	var far := HitShape.clamp(crush, Vector2(300, 0), Vector2.RIGHT)
 	_check(far.length() <= float(crush.radius), "a spot past an area is pulled inside it (%s)" % far)
 	_check(HitShape.clamp(crush, Vector2(10, 5), Vector2.RIGHT) == Vector2(10, 5), "a spot inside an area keeps its place")
-	var storm := HitShape.of_action(_action("res://data/supers/axe_storm.tres"), PLAYER)
+	var storm := HitShape.of_action(_action("res://data/specials/fireball.tres"), PLAYER)
 	var past := HitShape.clamp(storm, Vector2(2000, 0), Vector2.RIGHT)
 	_check(past.x <= float(storm.far), "a spot past a shot's flight is pulled back to its end")
 	_check(HitShape.clamp(storm, Vector2(200, 0), Vector2.RIGHT).is_equal_approx(Vector2(200, 0)), "a spot on a shot's path keeps its place")
@@ -170,7 +170,7 @@ func _runs() -> void:
 		_check(off.length() <= float(run.hit.radius), "a prey outside the area is not the landing spot (%d px out)" % int(off.length()))
 		_check(st.hit_center(run).is_equal_approx(view.to_screen(f.pos)), "an area's centre is the caster's feet")
 	# A shot: the run follows its projectile.
-	var storm := _action("res://data/supers/axe_storm.tres")
+	var storm := _action("res://data/specials/fireball.tres")
 	sim._enter_action(f, storm)
 	var seen := false
 	for t in storm.startup + 6:

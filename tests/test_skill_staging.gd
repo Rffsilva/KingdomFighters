@@ -38,7 +38,7 @@ func _init() -> void:
 	_check(SkillStaging.strike_shape(load("res://data/supers/starfall.tres"), LOOKS) == &"", "an area Super keeps its area look")
 	_check(SkillStaging.sky_worthy(load("res://data/supers/starfall.tres")), "Starfall gets the sky moment")
 	_check(SkillStaging.sky_worthy(load("res://data/supers/arrow_eclipse.tres")), "Arrow Eclipse gets the sky moment")
-	_check(not SkillStaging.sky_worthy(load("res://data/supers/aegis_of_flame.tres")), "a 1 bar Super does not")
+	_check(not SkillStaging.sky_worthy(load("res://data/supers/angelic_descent.tres")), "a 1 bar Super does not")
 
 	# Reach effects: every one is a known shape.
 	for id in LOOKS.reach_shapes:

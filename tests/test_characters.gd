@@ -144,9 +144,9 @@ func _test_to_preset() -> void:
 	c.name = "Dru"
 	c.level = 12
 	c.stats = [25, 20, 0, 0, 0, 0]
-	var thorn: ActionData = load("res://data/specials/thorn_lash.tres")
+	var thorn: ActionData = load("res://data/specials/arcane_bolt.tres")
 	var pillar: ActionData = load("res://data/specials/holy_pillar.tres")
-	var arcane_orb: ActionData = load("res://data/specials/arcane_orb.tres")
+	var arcane_orb: ActionData = load("res://data/specials/arcane_nova.tres")
 	c.specials = [thorn, pillar, arcane_orb]
 	var p := c.to_preset(CATALOG.presets, PLAYER)
 	var druid: FighterStats = by_name["Druid Spear"]
@@ -182,7 +182,7 @@ func _test_weapons_and_code() -> void:
 	c.level = 30
 	c.stats = [0, 60, 50, 0, 0, 0]
 	c.specials = [load("res://data/specials/magic_missile.tres"), load("res://data/specials/lunge.tres")]
-	c.supers = [load("res://data/supers/arcane_barrage.tres")]
+	c.supers = [load("res://data/supers/arrow_eclipse.tres")]
 	var weapons_by_name := {}
 	for w in CATALOG.weapons:
 		weapons_by_name[w.display_name] = w
@@ -250,7 +250,7 @@ func _test_gear() -> void:
 	_check(p.specials == [fireball, null, null], "Fireball, Holy Pillar left out (%s)" % [p.specials])
 	_check(p.supers == [null], "empty slots stay empty")
 	# A character saved with 3 Specials, 2 Supers and an Ultimate keeps its first 2 and the first Super.
-	var barrage: ActionData = load("res://data/supers/arcane_barrage.tres")
+	var barrage: ActionData = load("res://data/supers/arrow_eclipse.tres")
 	var grab: ActionData = load("res://data/supers/rage_grab.tres")
 	var old_save := c.to_dict()
 	old_save.erase("slots_v")

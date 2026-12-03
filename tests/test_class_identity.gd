@@ -425,7 +425,7 @@ func test_only_their_stat_carries_the_uniques() -> void:
 				_check(skill.requires_dexterity > 0, "%s Marks without needing Dexterity" % name)
 			if a.projectile != null and a.projectile.familiar:
 				_check(skill.requires_intelligence > 0, "%s calls a Familiar without needing Intelligence" % name)
-	_check(checked > 400, "every Skill stage checked (%d)" % checked)
+	_check(checked > 300, "every Skill stage checked (%d)" % checked)
 
 
 ## A hybrid's pool leans both ways: plenty of Skills need only one parent's stat, so

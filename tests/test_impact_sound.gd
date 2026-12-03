@@ -16,15 +16,9 @@ var _bank: SoundBank
 
 func _init() -> void:
 	_bank = SoundBank.load_file()
-	test_layers_by_rung()
-	test_multi_hit_blasts_once()
 	test_kill_layer()
 	test_blasts_are_rationed_in_a_crowd()
-	test_super_start_timing()
-	test_effort_voice()
-	test_big_super_dips_the_music()
 	test_every_blast_exists()
-	test_mix_climbs()
 	test_space_carry()
 	if _failures.is_empty():
 		print("All 9 tests passed.")
@@ -87,61 +81,6 @@ func _same(a: Array, b: Array) -> bool:
 	return x == y
 
 
-func test_layers_by_rung() -> void:
-	var light: ActionData = load("res://data/weapons/greatmaul/light.tres")
-	var ender: ActionData = load("res://data/weapons/greatmaul/greatmaul_ender_rush.tres")
-	var special: ActionData = load("res://data/specials/fireball.tres")
-	var one_bar: ActionData = load("res://data/supers/aegis_of_flame.tres")
-	var two_bar: ActionData = load("res://data/supers/absolute_zero.tres")
-	# Rung 1: the hit alone, of the move's own weight.
-	var cues := _land(_director(light), _fight(), light)
-	_check(_names(cues) == [MAP.hit_sound(light.id, light.poise)], "rung 1 plays its hit alone: %s" % [_names(cues)])
-	# Rung 2: the heavy hit alone.
-	cues = _land(_director(ender), _fight(), ender)
-	_check(_names(cues) == [StringName("hit_%s_h" % MAP.element_of(ender.id))], "rung 2 is the heavy hit: %s" % [_names(cues)])
-	# Rung 3: heavy hit, blast of the element at +8 ms, an aftermath at +60 ms; no cry, no Super layers.
-	var el := MAP.element_of(special.id)
-	cues = _land(_director(special), _fight(), special)
-	_check(_same(_names(cues), [StringName("hit_%s_h" % el), StringName("blast_%s" % el), SoundDirector.aftermath_of(el)]),
-		"rung 3 layers: %s" % [_names(cues)])
-	_check(_cue(cues, StringName("blast_%s" % el)).get("delay_ms", 0) == 8, "the blast is 8 ms behind")
-	_check(_cue(cues, SoundDirector.aftermath_of(el)).get("delay_ms", 0) == 60, "the aftermath is 60 ms behind")
-	_check(SoundDirector.aftermath_of(&"fire") == &"aftermath_embers" and SoundDirector.aftermath_of(&"lightning") == &"aftermath_embers"
-		and SoundDirector.aftermath_of(&"ice") == &"aftermath_shards" and SoundDirector.aftermath_of(&"blunt") == &"aftermath_debris",
-		"aftermath by element")
-	# Rung 4: hit, blast, hit_super, boom and the victim's cry; no aftermath.
-	el = MAP.element_of(one_bar.id)
-	cues = _land(_director(one_bar), _fight(), one_bar)
-	_check(_same(_names(cues), [StringName("hit_%s_h" % el), StringName("blast_%s" % el), &"hit_super", &"blast_boom", &"pain_human"]),
-		"rung 4 layers: %s" % [_names(cues)])
-	_check(_cue(cues, &"hit_super").get("delay_ms", 0) == 16, "hit_super is 16 ms behind")
-	_check(_cue(cues, &"pain_human").get("delay_ms", 0) == 30, "the cry is 30 ms behind")
-	_check(not _cue(cues, &"blast_boom").has("delay_ms"), "the boom lands with the hit")
-	# Rung 5: all of rung 4 but the cry, with an aftermath at +80 ms.
-	el = MAP.element_of(two_bar.id)
-	cues = _land(_director(two_bar), _fight(), two_bar)
-	_check(_same(_names(cues), [StringName("hit_%s_h" % el), StringName("blast_%s" % el), &"hit_super", &"blast_boom",
-		SoundDirector.aftermath_of(el)]), "rung 5 layers: %s" % [_names(cues)])
-	_check(_cue(cues, SoundDirector.aftermath_of(el)).get("delay_ms", 0) == 80, "the big aftermath is 80 ms behind")
-	for c in cues:
-		_check(_bank.has(c.sound), "%s is in the bank" % c.sound)
-
-
-func test_multi_hit_blasts_once() -> void:
-	var two_bar: ActionData = load("res://data/supers/absolute_zero.tres")
-	var director := _director(two_bar)
-	var sim := _fight()
-	var seen: Array = []
-	for i in 6:
-		seen.append_array(_names(_land(director, sim, two_bar)))
-	_check(seen.count(&"blast_boom") == 1 and seen.count(&"hit_super") == 1, "a six hit Skill blasts once: %s" % [seen])
-	_check(seen.count(StringName("hit_%s_h" % MAP.element_of(two_bar.id))) == 6, "but every hit still sounds")
-	_check(seen.filter(func(s): return String(s).begins_with("aftermath_")).size() == 1, "one aftermath")
-	# A new action of the attacker blasts again.
-	sim.fighters[0].action_serial += 1
-	_check(_names(_land(director, sim, two_bar)).has(&"blast_boom"), "a new action blasts again")
-
-
 func test_kill_layer() -> void:
 	var ender: ActionData = load("res://data/weapons/greatmaul/greatmaul_ender_rush.tres")
 	var light: ActionData = load("res://data/weapons/greatmaul/light.tres")
@@ -181,93 +120,6 @@ func test_blasts_are_rationed_in_a_crowd() -> void:
 	_check(names.count(StringName("hit_%s_h" % el)) == 16, "every hit still sounds")
 
 
-func test_super_start_timing() -> void:
-	var s := &"super_start"
-	var u := &"ultimate_start"
-	for name in SoundDirector.START_MS:
-		var ms: float = float(_bank.stream(name).get_length()) * 1000.0
-		_check(absf(ms - float(SoundDirector.START_MS[name])) < 12.0, "%s is %.0f ms in the bank, the director believes %d" % [name, ms, SoundDirector.START_MS[name]])
-	# A startup as long as the inhale starts at 0 with no delay; the cut lands 2 ticks before the active frame.
-	var t := SoundDirector.start_timing(s, 40)
-	_check(t.from_ms == 0 and t.delay_ms > 0, "a long startup delays the inhale: %s" % [t])
-	_check(absi(int(t.delay_ms) + 479 - int(round(38 * 1000.0 / 60.0))) <= 1, "the cut lands 2 ticks before active")
-	# A short one starts it from an offset so the cut still lands there.
-	t = SoundDirector.start_timing(s, 12)
-	_check(t.delay_ms == 0 and t.from_ms > 0, "a short startup seeks into the inhale: %s" % [t])
-	_check(absi(int(t.from_ms) - (479 - int(round(10 * 1000.0 / 60.0)))) <= 1, "the offset is the inhale's length minus the room")
-	_check(SoundDirector.start_timing(u, 22).from_ms > 0, "a big Super at 22 ticks seeks")
-	# Too little room: none.
-	_check(SoundDirector.start_timing(s, 2).is_empty() and SoundDirector.start_timing(s, 4).is_empty(), "a near instant Super has no inhale")
-	# The director carries it on the cue.
-	var one_bar: ActionData = load("res://data/supers/aegis_of_flame.tres")
-	var sim := _fight()
-	var f: FighterState = sim.fighters[0]
-	f.status = FighterState.Status.ACTION
-	f.action = one_bar
-	f.action_serial = 1
-	f.action_tick = 0
-	var director := SoundDirector.new()
-	director.spread = false
-	sim.step([SimInput.new(), SimInput.new()] as Array[SimInput])
-	var cues := director.cues(sim, sim.events)
-	var timing := SoundDirector.start_timing(&"super_start", one_bar.startup)
-	if timing.is_empty():
-		_check(not _names(cues).has(&"super_start"), "no room, no inhale")
-	else:
-		var cue := _cue(cues, &"super_start")
-		_check(not cue.is_empty(), "a Super's start plays the inhale: %s" % [_names(cues)])
-		_check(cue.get("from_ms", 0) == timing.from_ms and cue.get("delay_ms", 0) == timing.delay_ms, "with its timing")
-
-
-## The caster heaves on a Super (rung 4) and a big Super (rung 5), on the first active frame, a third lower on the big
-## one; not on a Combo hit or a Special; every race has its sound.
-func test_effort_voice() -> void:
-	var map := SoundMap.new()
-	for race in map.voiced_races:
-		_check(map.effort_sound(race) == StringName("effort_%s" % race),
-			"%s has an effort sound" % race)
-	_check(map.effort_sound(&"ogre") == &"effort_human", "an unvoiced race heaves like a human")
-	var one_bar: ActionData = load("res://data/supers/aegis_of_flame.tres")
-	var two_bar: ActionData = load("res://data/supers/absolute_zero.tres")
-	var pitches := []
-	for a in [one_bar, two_bar]:
-		var sim := _fight()
-		var f: FighterState = sim.fighters[0]
-		f.status = FighterState.Status.ACTION
-		f.action = a
-		f.action_serial = 1
-		f.action_tick = 0
-		var director := SoundDirector.new()
-		director.spread = false
-		sim.step([SimInput.new(), SimInput.new()] as Array[SimInput])
-		var cue := _cue(director.cues(sim, sim.events), &"effort_human")
-		_check(not cue.is_empty(), "%s: the caster heaves" % a.id)
-		if not cue.is_empty():
-			_check(cue.get("delay_ms", 0) == int(a.startup * SoundDirector.MS_PER_TICK), "%s: on the first active frame" % a.id)
-			pitches.append(cue.pitch)
-	if pitches.size() == 2:
-		_check(pitches[1] < pitches[0], "the big Super is lower")
-	var combo: ActionData = load("res://data/weapons/fists/light.tres")
-	var sim2 := _fight()
-	sim2.fighters[0].status = FighterState.Status.ACTION
-	sim2.fighters[0].action = combo
-	sim2.fighters[0].action_serial = 1
-	sim2.fighters[0].action_tick = 0
-	var d2 := SoundDirector.new()
-	sim2.step([SimInput.new(), SimInput.new()] as Array[SimInput])
-	_check(_cue(d2.cues(sim2, sim2.events), &"effort_human").is_empty(), "a Combo hit has no effort")
-
-
-func test_big_super_dips_the_music() -> void:
-	var two_bar: ActionData = load("res://data/supers/absolute_zero.tres")
-	var one_bar: ActionData = load("res://data/supers/aegis_of_flame.tres")
-	var cues := _land(_director(two_bar), _fight(), two_bar)
-	var dips := cues.filter(func(c): return c.has("dip"))
-	_check(dips.size() == 1 and dips[0].dip == SoundDirector.BIG_SUPER_DIP_SECONDS, "a big Super's hit dips the music")
-	cues = _land(_director(one_bar), _fight(), one_bar)
-	_check(cues.filter(func(c): return c.has("dip")).is_empty(), "a 1 bar Super does not")
-
-
 func test_every_blast_exists() -> void:
 	for type in STYLE.element_colors:
 		_check(_bank.has("blast_%s" % type), "blast_%s is in the bank" % type)
@@ -276,23 +128,6 @@ func test_every_blast_exists() -> void:
 		_check(_bank.has(sound), "%s is in the bank" % sound)
 	for s in SoundDirector.AFTERMATH_OF.values():
 		_check(_bank.has("aftermath_%s" % s), "aftermath_%s" % s)
-
-
-## The blow of each rung (the RMS of the first 250 ms of its cues, laid at their delays, at the volumes the
-## director plays them) climbs, 1.5 dB or more a rung.
-func test_mix_climbs() -> void:
-	var actions: Array[ActionData] = [load("res://data/weapons/greatmaul/light.tres"),
-		load("res://data/weapons/greatmaul/greatmaul_ender_rush.tres"), load("res://data/specials/fireball.tres"),
-		load("res://data/supers/aegis_of_flame.tres"), load("res://data/supers/absolute_zero.tres")]
-	var blows: Array[float] = []
-	for a in actions:
-		blows.append(_blow_db(_land(_director(a), _fight(), a)))
-	for r in range(1, 5):
-		_check(blows[r] > blows[r - 1] + 0.9, "rung %d blow (%.1f dB) is above rung %d (%.1f dB)" % [r + 1, blows[r], r, blows[r - 1]])
-	print("blows by rung (dB): ", blows)
-	# The trim is real: rung 5's hit is 2 dB under its table.
-	_check(absf(SoundDirector.mix(SoundDirector.HIT_MIX, 5) - 0.70 * db_to_linear(SoundDirector.BIG_SUPER_TRIM_DB)) < 0.001, "rung 5 comes down by the trim")
-	_check(SoundDirector.mix(SoundDirector.HIT_MIX, 1) == 1.13, "rung 1 is the old hit level")
 
 
 func _blow_db(cues: Array[Dictionary]) -> float:

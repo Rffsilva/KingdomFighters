@@ -10,19 +10,14 @@
 [ext_resource type="Resource" path="res://data/specials/boulder_toss.tres" id="r8"]
 [ext_resource type="Resource" path="res://data/specials/shoulder_charge.tres" id="r9"]
 [ext_resource type="Resource" path="res://data/supers/rage_grab.tres" id="r10"]
-[ext_resource type="Resource" path="res://data/specials/stomp.tres" id="r11"]
 [ext_resource type="Resource" path="res://data/specials/ground_slam.tres" id="r12"]
-[ext_resource type="Resource" path="res://data/specials/cyclone_slash.tres" id="r13"]
 [ext_resource type="Resource" path="res://data/specials/war_cry.tres" id="r14"]
 [ext_resource type="Resource" path="res://data/specials/leap_slam.tres" id="r15"]
 [ext_resource type="Resource" path="res://data/specials/skull_splitter.tres" id="r16"]
 [ext_resource type="Resource" path="res://data/specials/earthquake.tres" id="r17"]
-[ext_resource type="Resource" path="res://data/specials/iron_skin.tres" id="r18"]
 [ext_resource type="Resource" path="res://data/supers/earthsplitter.tres" id="r19"]
-[ext_resource type="Resource" path="res://data/supers/whirlwind.tres" id="r20"]
 [ext_resource type="Resource" path="res://data/supers/avalanche.tres" id="r21"]
 [ext_resource type="Resource" path="res://data/supers/bone_crusher.tres" id="r22"]
-[ext_resource type="Resource" path="res://data/supers/berserker_rush.tres" id="r23"]
 [ext_resource type="Resource" path="res://data/supers/mountain_breaker.tres" id="r24"]
 [ext_resource type="Resource" path="res://data/supers/titans_wrath.tres" id="r25"]
 [ext_resource type="Resource" path="res://data/supers/cataclysm.tres" id="r26"]
@@ -48,6 +43,6 @@ chest = ExtResource("r6")
 pants = ExtResource("r7")
 specials = Array[ExtResource("2_action")]([ExtResource("r8"), ExtResource("r9")])
 supers = Array[ExtResource("2_action")]([ExtResource("r10")])
-learned_specials = Array[ExtResource("2_action")]([ExtResource("r11"), ExtResource("r12"), ExtResource("r13"), ExtResource("r9"), ExtResource("r8"), ExtResource("r14"), ExtResource("r15"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18")])
-learned_supers = Array[ExtResource("2_action")]([ExtResource("r19"), ExtResource("r20"), ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("r24"), ExtResource("r25"), ExtResource("r10"), ExtResource("r26")])
+learned_specials = Array[ExtResource("2_action")]([ExtResource("r12"), ExtResource("r9"), ExtResource("r8"), ExtResource("r14"), ExtResource("r15"), ExtResource("r16"), ExtResource("r17")])
+learned_supers = Array[ExtResource("2_action")]([ExtResource("r19"), ExtResource("r21"), ExtResource("r22"), ExtResource("r24"), ExtResource("r25"), ExtResource("r10"), ExtResource("r26")])
 dodge = ExtResource("r27")
