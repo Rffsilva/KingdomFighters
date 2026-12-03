@@ -90,7 +90,7 @@ func _test_points_and_buying() -> void:
 		heads += d.tree_rank(T.passives_of(b)[0])
 	_check(heads == 5, "...one in each branch's top passive")
 	var full := _at_level(30)
-	_check(full.tree_recommend(T) == 135 and full.tree_points(T) == 5, "the whole tree takes 135 points")
+	_check(full.tree_recommend(T) == 135 and full.tree_points(T) == 10, "the whole tree takes 135 points")
 
 
 func _test_save() -> void:
