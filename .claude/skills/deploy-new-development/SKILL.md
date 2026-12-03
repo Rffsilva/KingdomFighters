@@ -45,9 +45,6 @@ How the tag is used: `release-web.yml` checks for `local-tests/<sha>` on the pus
 - Success: tell Ricardo the server is updated, with the number of commits and a few lines of what is in it, and that anyone online was disconnected once and signs back in by themselves when they reopen the Online page.
 - Failure: say which step failed and fix it if it is in the code; a failed deploy leaves the old server running.
 
-## 4b. Steam beta build (only once the App ID is set)
-- If `python3 tools/steam/make_vdf.py --print-app-id` prints a number above 0 (Ricardo wrote the App ID and depots into `data/steam/steam_config.tres`), dispatch `release-steam.yml` for the sha `live` now points at: `actions_run_trigger` with inputs `sha`, `branch=beta`, `dry_run=false`. Never any other branch: the public branch is Ricardo's click in Steamworks. Check the run like the others and tell Ricardo the beta build is up. With the App ID at 0, say "Steam not set up yet" in one line and go on. See the `steam-release` skill.
-
 ## 5. Review the dependency map
 After `live` has moved (and the deploy is running or done), keep [docs/dependency-map.md](../../../docs/dependency-map.md) true. It lists, for every system, what else must change when it changes. Do this in a small docs PR to `main` (merge it yourself; it is not part of the release and does not move `live` again):
 - Read the commit list from step 1 (`git log --oneline <old live>..<new live>`) and the merged PR titles. For each PR that **added or removed** a system, folder of data, generator, test, save field, setting, screen, NPC or Online message, or that **created a new link** between two systems (a thing that now reads another thing), add or fix the lines in the map: its section, the quick-lookup table, the generator table (section 18) and the change-type checklists.

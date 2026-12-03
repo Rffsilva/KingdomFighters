@@ -69,7 +69,7 @@
 <main>
   <header>
     <h1>Kingdom Fighters Skills</h1>
-    <p class="lede">The 71 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
+    <p class="lede">The 70 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
     <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#menus-and-controls">Menus and controls</a><a href="#art-ui-and-icons">Art, UI and icons</a><a href="#art-revamp">Art revamp</a><a href="#sound-and-music">Sound and music</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#kingdom-and-castle">Kingdom and castle</a><a href="#project-workflow">Project workflow</a><a href="#other">Other</a></nav>
   </header>
   <div class="filter">
@@ -371,7 +371,7 @@
   </ul>
 </section>
 <section id="project-workflow">
-  <h2>Project workflow <span class="count">18</span></h2>
+  <h2>Project workflow <span class="count">17</span></h2>
   <p class="blurb">Run by the coordinator or by every thread, not tied to one piece of content. add-anything is the checklist for whatever a thread adds.</p>
   <ul class="list">
 <li class="skill" data-hay="add-anything the checklist for adding anything new to kingdom fighters (a weapon, armor, skill, archetype, gem, status, buff, race, npc, menu, dungeon theme, drop, sound, setting, tutorial lesson...): its icon, sound, look, text, glossary entry, the other systems that share space with it, online and save compatibility, tests, docs and the to-do list. you build or change something the player can see, hold, fight or choose, alongside the matching create-* skill (or alone when none fits), and before you call the work done, even if the user only asked for &quot;a new x&quot;.">
@@ -453,11 +453,6 @@
   <div class="head"><code>mac-testing</code></div>
   <p class="what">How to test Kingdom Fighters on Ricardo&#x27;s Mac, where Godot 4.7.2 is installed (/opt/homebrew/bin/godot): headless tests, running the real game, screenshots, and what to state in a &quot;done&quot; claim.</p>
   <p class="when"><b>Use when</b> You finish a change and are about to say it works, fixed or tested, and whenever Ricardo asks you to play-test, check or try something.</p>
-</li>
-<li class="skill" data-hay="steam-release the steam release of kingdom fighters on windows, linux and mac - the desktop export presets, the steamservice layer and its config file, the release steam workflow, the one-time steamworks setup and the gotchas. a change touches the desktop builds, steamservice, data/steam/steam_config.tres, release-steam.yml or build-desktop.yml, or when ricardo gives the app id, depot ids or secrets.">
-  <div class="head"><code>steam-release</code></div>
-  <p class="what">The Steam release of Kingdom Fighters on Windows, Linux and Mac - the desktop export presets, the SteamService layer and its config file, the Release Steam workflow, the one-time Steamworks setup and the gotchas.</p>
-  <p class="when"><b>Use when</b> A change touches the desktop builds, SteamService, data/steam/steam_config.tres, release-steam.yml or build-desktop.yml, or when Ricardo gives the App ID, depot IDs or secrets.</p>
 </li>
 <li class="skill" data-hay="performance-pass finds and cuts what makes kingdom fighters slow or hot (cpu per frame, draw calls, frames drawn for nothing) with the `perf` step of tools/play_script.gd, a before and after table, and the rules draw code follows so the load stays down. ricardo says the game heats a machine, drains a battery, stutters or runs slowly, before and after any change to a painter&#x27;s per-frame drawing, and when a new scene or a new kind of prop is added.">
   <div class="head"><code>performance-pass</code></div>
