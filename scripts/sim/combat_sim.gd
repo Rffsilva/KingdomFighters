@@ -301,7 +301,9 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 			return
 		f.pos += Facing.VECTORS[f.facing] * _units_per_tick(move_speed_of(f)) / Facing.SCALE
 	elif input.move_dir != Facing.NONE and _walks_while_casting(f):
-		# A cast in its SF: walking at half speed (facing, and so the aim, stays).
+		# A cast in its SF: walking at half speed. The cast flies where the stick points when the cast bar
+		# ends, not where it began (Ricardo, 2026-12-03): the stick turns the caster, rooted or not.
+		f.facing = input.aim_dir if input.aim_dir != Facing.NONE else input.move_dir
 		if not (f.status_effect and f.status_effect.rooted):
 			f.pos += (Facing.VECTORS[input.move_dir] * _units_per_tick(move_speed_of(f) * config.cast_walk_percent / 100)
 				/ Facing.SCALE)

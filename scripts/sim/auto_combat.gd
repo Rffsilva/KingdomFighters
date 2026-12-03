@@ -31,6 +31,16 @@ static func fill(sim: CombatSim, index: int, raw: SimInput) -> SimInput:
 	input.move_dir = raw.move_dir
 	input.dodge = raw.dodge
 	input.auto_flags = raw.auto_flags
+	# Everything auto combat does not play stays the player's, whole: Block (a press and the hold), the aim a held
+	# Skill button points with, the Skills' held buttons (cast on release), a card pick, an order, a restock.
+	input.defense = raw.defense
+	input.defense_held = raw.defense_held
+	input.medium_attack = raw.medium_attack
+	input.aim_dir = raw.aim_dir
+	input.special_extra = raw.special_extra
+	input.pick = raw.pick
+	input.restock = raw.restock
+	input.order = raw.order
 	input.normal = raw.normal and flags & AutoFlags.COMBO == 0
 	# With a shield Y is Block, which stays in the player's hands.
 	input.unique = raw.unique and (flags & AutoFlags.UNIQUE == 0 or sim.weapon_of(f).defense != null)
@@ -38,7 +48,12 @@ static func fill(sim: CombatSim, index: int, raw: SimInput) -> SimInput:
 		input.special_1 = raw.special_1
 		input.special_2 = raw.special_2
 		input.special_3 = raw.special_3
+		input.special_1_held = raw.special_1_held
+		input.special_2_held = raw.special_2_held
+		input.special_3_held = raw.special_3_held
 	input.super_move = raw.super_move and flags & AutoFlags.SUPERS == 0
+	if flags & AutoFlags.SUPERS == 0:
+		input.super_held = raw.super_held
 	if f.auto_unique_ticks > 0:
 		f.auto_unique_ticks -= 1
 	if (f.status == FighterState.Status.KO or raw.dodge or raw.super_move):
@@ -51,7 +66,8 @@ static func fill(sim: CombatSim, index: int, raw: SimInput) -> SimInput:
 		return input
 	var gap := sim.gap_px(f, target)
 	var d := target.pos - f.pos
-	input.aim_dir = Facing.from_offset(d.x, d.y)
+	if raw.aim_dir == Facing.NONE:
+		input.aim_dir = Facing.from_offset(d.x, d.y)
 	if flags & AutoFlags.SUPERS != 0:
 		var supers := f.supers()
 		if not supers.is_empty() and supers[0] and _wants(sim, f, supers[0], gap):
