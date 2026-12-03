@@ -51,6 +51,8 @@ func _init() -> void:
 		test_a_fallen_player_is_raised_by_a_teammate,
 		test_a_descent_of_three_floors_on_the_bad_link,
 		test_the_host_leaves_in_the_middle_of_the_boss_fight,
+		test_every_boss_floor_ends_the_same_on_guest_machines,
+		test_the_deep_clock_and_depth_follow_the_host,
 	]
 	var only := OS.get_environment("ONLY")
 	for t in tests:
@@ -248,3 +250,70 @@ func test_the_host_leaves_in_the_middle_of_the_boss_fight() -> void:
 	_agree_with(p, 1, [2, 3])
 	for s in [2, 3]:
 		_check(p.sessions[s].game.sim.fighters[boss].status == FighterState.Status.KO, "the boss is down on machine %d" % s)
+
+
+func test_every_boss_floor_ends_the_same_on_guest_machines() -> void:
+	# The boss script of each theme (the hexmaster's ward, the bonecaller's raised dead, the forge's heat, ...) runs on the
+	# host and follows on the guests: three machines on the bad link end with the boss down and the floor cleared.
+	var themes: Array[DungeonTheme] = []
+	for t in DungeonRun.THEMES:
+		themes.append(t)
+	var only := OS.get_environment("THEME")
+	for theme in themes:
+		if only != "" and only != str(theme.id):
+			continue
+		if theme.id == &"graveyard":
+			# The bots cannot clear it, alone or in a party (its dead get up again and some stay out of their reach): no end
+			# to compare. The bonecaller's raised dead are in the Warcamp.
+			continue
+		var level := theme.level_of_floor(theme.floor_count())
+		var p := OwnerFloor.party(3, level, 20, 9, 2, 10, OwnerSession.DEFAULT_LEAD, -1, OwnerFloor.SEED, 1, theme)
+		_finish_on(p, 0, 16000, 300)
+		var host := p.sessions[0].game
+		var name := str(theme.id)
+		_check(host.runner.finished, "%s: the host cleared the boss floor (failed %s)" % [name, host.runner.failed])
+		var boss := -1
+		for i in range(host.runner.players.size(), host.sim.fighters.size()):
+			if BossRules.is_boss(host.sim.fighters[i]):
+				boss = i
+		_check(boss >= 0 and host.sim.fighters[boss].status == FighterState.Status.KO, "%s: the boss is down on the host" % name)
+		_agree_with(p, 0, [1, 2])
+		for s in [1, 2]:
+			var g := p.sessions[s].game
+			_check(boss >= 0 and boss < g.sim.fighters.size() and g.sim.fighters[boss].status == FighterState.Status.KO, "%s: the boss is down on machine %d" % [name, s])
+			var raised_host := 0
+			var raised_guest := 0
+			for i in range(host.runner.players.size(), mini(host.sim.fighters.size(), g.sim.fighters.size())):
+				raised_host += 1 if host.sim.fighters[i].raised else 0
+				raised_guest += 1 if g.sim.fighters[i].raised else 0
+			_check(raised_host == raised_guest or raised_guest >= raised_host, "%s: machine %d knows the dead the boss raised (%d, the host %d)" % [name, s, raised_guest, raised_host])
+		var raised := 0
+		for i in range(host.runner.players.size(), host.sim.fighters.size()):
+			raised += 1 if host.sim.fighters[i].raised else 0
+		print("  ", name, " ticks ", p.tick, ", dead raised by the boss on the host ", raised)
+
+
+func test_the_deep_clock_and_depth_follow_the_host() -> void:
+	# A Deep run (Depth 3: monster level 33): the sand clock, the Depth and its curses are the host's; a guest's screen
+	# shows the host's clock, and a clear in time (or late) is the same fact everywhere.
+	var depth := 3
+	var monster_level := DungeonRun.DEEP.monster_level(depth)
+	var p := OwnerFloor.party(3, 4, monster_level, 9, 2, 10, OwnerSession.DEFAULT_LEAD)
+	for s in 3:
+		var r: DungeonRunner = p.sessions[s].game.runner
+		_check(p.sessions[s].game.run.depth == depth and r.has_clock() and r.clock_limit == p.sessions[0].game.runner.clock_limit,
+			"machine %d plays Depth %d with the host's clock limit (%d)" % [s, depth, r.clock_limit])
+	var worst := 0
+	for k in 20:
+		OwnerFloor.play(p, 60)
+		for s in [1, 2]:
+			worst = maxi(worst, absi(p.sessions[s].game.runner.ticks - p.sessions[0].game.runner.ticks))
+	_check(p.sessions[0].game.runner.ticks > 1000, "the clock runs (%d)" % p.sessions[0].game.runner.ticks)
+	_check(worst <= 60, "a guest's clock is within %d ticks of the host's (a second: the host's report is a one way trip old, a lost one older)" % worst)
+	_check(p.sessions[1].game.runner.clock_left() > 0 and p.sessions[1].game.runner.clock_left() <= p.sessions[1].game.runner.clock_limit, "and counts down")
+	# The host leaves: the new host's clock goes on from where it was.
+	var before: int = p.sessions[1].game.runner.ticks
+	p.sessions[0].leave()
+	OwnerFloor.play(p, 300)
+	_check(p.sessions[1].is_host() and p.sessions[1].game.runner.ticks >= before + 250, "the new host keeps the clock (%d -> %d)" % [before, p.sessions[1].game.runner.ticks])
+	_check(absi(p.sessions[2].game.runner.ticks - p.sessions[1].game.runner.ticks) <= 40, "and the other guest follows it")

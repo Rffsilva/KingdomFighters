@@ -487,7 +487,7 @@ func _put_snapshot(b: StreamPeerBuffer) -> void:
 		_put_fighter(b, f)
 		b.put_32(f.poise_milli)
 		var boss := BossRules.is_boss(f)
-		b.put_u8((1 if f.dormant else 0) | (2 if boss else 0))
+		b.put_u8((1 if f.dormant else 0) | (2 if boss else 0) | (4 if f.raised else 0))
 		if boss:
 			b.put_32(f.barrier_milli)
 			b.put_u8(f.boss_phase)
@@ -640,7 +640,7 @@ func _read_snapshot(b: StreamPeerBuffer, from: int, their_tick: int) -> void:
 		var m := _read_fighter(b, their_tick)
 		m[6] = b.get_32()
 		var flags := b.get_u8()
-		m[8] = flags & 1
+		m[8] = flags & 5
 		if flags & 2:
 			m[9] = {"barrier": b.get_32(), "phase": b.get_u8(), "on": b.get_u8(), "rx": b.get_32(), "ry": b.get_32(),
 				"rt": b.get_u16(), "fx": b.get_32(), "fy": b.get_32(), "ft": b.get_u16()}
@@ -1052,7 +1052,11 @@ func _sample_at(list: Array, t: int) -> Array:
 
 func _adopt(f: FighterState, idx: int, s: Array) -> void:
 	if idx >= seats:
-		f.dormant = s[8] == 1
+		f.dormant = s[8] & 1 == 1
+		if s[8] & 4 != 0 and f.status == FighterState.Status.KO and s[4] != FighterState.Status.KO and s[5] > 0:
+			# A boss raised this one from the dead (Raise the Fallen): it gets up here too.
+			f.raised = true
+			game.sim._stand_up(f, s[5])
 		# A bar never climbs: the lower of what this screen saw and what the host says.
 		if s[5] < f.health_milli:
 			f.health_milli = s[5]
