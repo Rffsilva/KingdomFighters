@@ -257,7 +257,7 @@ func _play_with(net: Net, party: Array, waiting: Array, standing: Dictionary, ti
 				continue
 			p.link.poll()
 			p.link.idle_tick()
-			p.descent.step(_input_of(p.descent.side, p.descent.session.frame))
+			p.descent.step(_input_of(p.descent.side, p.descent.frame()))
 		for p in waiting:
 			if p.link._over:
 				continue
@@ -279,17 +279,37 @@ func _go_in(room: Dictionary, requester := 0) -> Array:
 
 
 func _init() -> void:
-	var tests: Array[Callable] = [
+	_main.call_deferred()
+
+
+## Both netcodes (PartyNet): the rollback party first, then the owner's. The room, the Warden and the scene are the
+## same; what a session proves about itself is the rollback's own, and the owner's own are the `test_owner_*` ones.
+func _main() -> void:
+	var shared: Array[Callable] = [
 		test_the_yard_party_goes_in,
 		test_refusals,
 		test_a_kept_run_does_not_lock_the_dungeons,
+	]
+	var rollback_only: Array[Callable] = [
 		test_the_party_plays_one_game,
 		test_a_player_joins_a_fight_in_progress,
 	]
-	for t in tests:
-		_current = t.get_method()
-		t.call()
-	_scenes.call_deferred()
+	var owner_only: Array[Callable] = [
+		test_owner_the_party_plays_through_the_room,
+		test_owner_a_player_joins_and_a_player_leaves,
+		test_owner_the_host_leaves,
+		test_owner_a_hand_never_holds_the_fight,
+	]
+	for mode in [PartyNet.ROLLBACK, PartyNet.OWNER]:
+		PartyNet.forced = mode
+		var label := "rollback" if mode == PartyNet.ROLLBACK else "owner"
+		for t in shared + (rollback_only if mode == PartyNet.ROLLBACK else owner_only):
+			_current = "%s/%s" % [label, t.get_method()]
+			t.call()
+		await _scenes()
+		print("test_online_survivors: %s netcode done" % label)
+	PartyNet.forced = -1
+	_finish()
 
 
 func test_the_yard_party_goes_in() -> void:
@@ -362,7 +382,7 @@ func test_the_party_plays_one_game() -> void:
 		for p in party:
 			p.link.poll()
 			p.link.idle_tick()
-			p.descent.step(_input_of(p.descent.side, p.descent.session.frame))
+			p.descent.step(_input_of(p.descent.side, p.descent.frame()))
 	var first: OnlineSurvivors = party[0].descent
 	_check(first.game.run.party_size() == 2, "the run holds both players")
 	_check(first.game.run.run_level >= 1, "the party earned a run level (%d)" % first.game.run.run_level)
@@ -411,10 +431,141 @@ func test_a_player_joins_a_fight_in_progress() -> void:
 
 
 
+## The party, played on a pretend link: every machine steps its own game with its own scripted input.
+func _play_owner(net: Net, party: Array, ticks: int, mute := [], relay := []) -> void:
+	for k in ticks:
+		net.tick += 1
+		for r in relay:
+			r.link.poll()
+			r.link.idle_tick()
+		for p in party:
+			if p.link._over:
+				continue
+			p.link.poll()
+			p.link.idle_tick()
+			var d: OnlineSurvivors = p.descent
+			p.descent.step(0 if p in mute else _input_of(d.side, d.frame()))
+
+
+func test_owner_the_party_plays_through_the_room() -> void:
+	seed(1)
+	var room := _room(2)
+	room.net.latency = 2
+	room.net.loss = 8
+	var party := _go_in(room)
+	_check(party.size() == 2, "both are in")
+	for p in party:
+		_check(p.descent.owner != null and p.descent.session == null, "%s plays on the owner's netcode" % p.name)
+		p.link.poll()
+	# The guest does not press anything for a while: nothing the host does moves its fighter.
+	var guest: OnlineSurvivors = party[1].descent
+	var start: Vector2i = guest.game.sim.fighters[guest.side].pos
+	_play_owner(room.net, party, 50, [party[1]])
+	_check(guest.game.sim.fighters[guest.side].pos == start, "the guest's own fighter is never moved by the network")
+	_play_owner(room.net, party, PLAY_TICKS + 300)
+	var first: OnlineSurvivors = party[0].descent
+	_check(first.game.run.party_size() == 2, "the run holds both players")
+	_check(first.game.run.run_level >= 1, "the party earned a run level (%d)" % first.game.run.run_level)
+	for p in party:
+		_check(p.descent.frame() > PLAY_TICKS + 5, "%s played (tick %d)" % [p.name, p.descent.frame()])
+		_check(p.descent.owner_transport.received > 20, "%s heard the other (%d datagrams)" % [p.name, p.descent.owner_transport.received])
+		_check(not p.descent.desynced(), "nothing to desync")
+	_check(first.owner.is_host() and not guest.owner.is_host(), "the lowest seat is the host")
+	var g := guest.game.run
+	var h := first.game.run
+	_check(g.run_level >= h.run_level - 1 and g.run_level <= h.run_level, "the guest knows the run level (%d, %d)" % [g.run_level, h.run_level])
+	_check(absi(g.kills - h.kills) <= 40 and g.kills > 0, "and the kills (%d, %d)" % [g.kills, h.kills])
+	_check(guest.game.sim.fighters.size() > 8, "the horde reached the guest (%d fighters)" % guest.game.sim.fighters.size())
+	_check(guest.game.sim.scripted_monsters, "the guest does not think for the horde")
+
+
+func test_owner_a_player_joins_and_a_player_leaves() -> void:
+	seed(1)
+	var room := _room(3)
+	var late: Player = room.players[2]
+	room.standing[late] = Vector2i(0, 0)
+	_tick(room.net, room.players, 6, room.standing)
+	var party := _go_in(room)
+	_check(party.size() == 2, "two are in")
+	room.net.latency = 2
+	_play_with(room.net, party, [late], room.standing, 90)
+	room.standing[late] = _yard_spot(2)
+	_play_with(room.net, party, [late], room.standing, 10)
+	var open: Array = late.link.joinable_arena_runs()
+	_check(open.size() == 1, "the field shows a free seat to the one in the yard")
+	if open.is_empty():
+		return
+	late.link.request_join(open[0])
+	_play_with(room.net, party, [late], room.standing, 6)
+	var told := {}
+	for start in late.starts:
+		if start.get("join_frame", -1) >= 0:
+			told = start
+	_check(not told.is_empty() and told.seat == 2, "the newcomer is told the seat: %s" % [told])
+	if told.is_empty():
+		return
+	late.descent = OnlineSurvivors.new(late.link, told, told.ids)
+	party.append(late)
+	_check(not late.descent.ready and late.descent.owner.joining, "the newcomer waits for the game")
+	_play_owner(room.net, party, 600)
+	_check(late.descent.ready, "the game reached the newcomer")
+	for p in party:
+		_check(p.descent.game.run.seated[2] and p.descent.seat_ids[2] == late.link.my_id, "%s has the newcomer seated" % p.name)
+		_check(p.descent.frame() > 300, "%s played on" % p.name)
+	_check(late.descent.game.sim.fighters.size() > 8, "the newcomer has the horde")
+	# The newcomer walks out again: the others free the seat.
+	late.descent.leave()
+	late.link.leave_descent()
+	_play_owner(room.net, [party[0], party[1]], 60, [], [late])
+	_check(not party[0].descent.game.run.seated[2] and party[1].descent.seat_ids[2] == -1, "the seat is free again")
+
+
+func test_owner_the_host_leaves() -> void:
+	seed(1)
+	var room := _room(3)
+	var party := _go_in(room)
+	_check(party.size() == 3, "three are in")
+	room.net.latency = 2
+	_play_owner(room.net, party, 200)
+	party[0].descent.leave()
+	party[0].link.leave_descent()
+	var rest: Array = [party[1], party[2]]
+	var before: int = party[1].descent.frame()
+	_play_owner(room.net, rest, 400, [], [party[0]])
+	_check(party[1].descent.owner.is_host() and party[1].descent.owner.took_over == 1, "the next seat became the host")
+	_check(not party[1].descent.game.sim.scripted_monsters and party[2].descent.game.sim.scripted_monsters, "it thinks for the horde now, the other follows (%s %s, hosts %d %d)" % [
+		party[1].descent.game.sim.scripted_monsters, party[2].descent.game.sim.scripted_monsters, party[1].descent.owner.host, party[2].descent.owner.host]
+		+ " present %s %s epochs %d %d took %d %d" % [party[1].descent.owner.present, party[2].descent.owner.present, party[1].descent.owner.epoch, party[2].descent.owner.epoch, party[1].descent.owner.took_over, party[2].descent.owner.took_over])
+	_check(party[1].descent.frame() > before + 350 and not party[1].descent.game.over(), "the run goes on")
+	_check(not party[1].descent.game.run.seated[0], "the old host's seat is free")
+
+
+func test_owner_a_hand_never_holds_the_fight() -> void:
+	seed(1)
+	var room := _room(2)
+	var party := _go_in(room)
+	_play_owner(room.net, party, 120)
+	var host: OnlineSurvivors = party[0].descent
+	var guest: OnlineSurvivors = party[1].descent
+	host.game.run.waiting[0] = 1
+	var tick: int = host.game.sim.tick
+	var guest_tick: int = guest.game.sim.tick
+	_play_owner(room.net, party, 30, [party[0]])
+	_check(not host.game.hands[0].is_empty(), "the host has a hand of cards")
+	_check(host.game.sim.tick == tick + 30 and guest.game.sim.tick == guest_tick + 30, "and the fight went on on both machines")
+	_check(guest.game.hands[1].is_empty() and guest.game.hands[0].is_empty(), "the guest has none")
+	var input := SimInput.new()
+	input.pick = 2
+	host.step(NetInput.pack(input))
+	_check(host.game.hands[0].is_empty() and host.game.events.any(func(e): return e.type == "card"), "a pick takes the card")
+	_play_owner(room.net, party, 40)
+	_check(guest.game.cards[0] != null, "the guest still has the host's character")
+
+
 # --- The scenes ---
 
 func _scenes() -> void:
-	_current = "scenes"
+	_current = "scenes (%s)" % ("owner" if PartyNet.use_owner() else "rollback")
 	var roster := CharacterRoster.new(TEST_SAVE)
 	roster.slots[0] = _sheet("Una")
 	roster.save()
@@ -471,19 +622,19 @@ func _scenes() -> void:
 		guest.link.idle_tick()
 		guest_run.step(0)
 		scene._physics_process(1.0 / 60.0)
-	_check(current.session.frame > 100, "the party's game advances (frame %d)" % current.session.frame)
+	_check(current.frame() > 100, "the party's game advances (frame %d)" % current.frame())
 	scene._overlay.queue_redraw()
 	await process_frame
 	# A hand on screen: the cards show at the bottom and a pick goes in the input.
 	# Both games get the level on the same game frame (they pause from there).
 	var target := 0
 	var given := [false, false]
-	target = maxi(current.session.frame, guest_run.session.frame) + 3
+	target = maxi(current.frame(), guest_run.frame()) + 3
 	for k in 16:
-		if not given[0] and current.session.frame == target:
+		if not given[0] and current.frame() == target:
 			current.game.run.waiting[0] = 1
 			given[0] = true
-		if not given[1] and guest_run.session.frame == target:
+		if not given[1] and guest_run.frame() == target:
 			guest_run.game.run.waiting[0] = 1
 			given[1] = true
 		net.tick += 1
@@ -504,13 +655,13 @@ func _scenes() -> void:
 	_check(current.game.hands[0].is_empty() and not scene._hand_box.visible, "a click on a card picks it")
 	# The next run level shows a hand again.
 	# Both games get the level on the same game frame (they pause from there).
-	target = maxi(current.session.frame, guest_run.session.frame) + 3
+	target = maxi(current.frame(), guest_run.frame()) + 3
 	given = [false, false]
 	for k in 16:
-		if not given[0] and current.session.frame == target:
+		if not given[0] and current.frame() == target:
 			current.game.run.waiting[0] = 1
 			given[0] = true
-		if not given[1] and guest_run.session.frame == target:
+		if not given[1] and guest_run.frame() == target:
 			guest_run.game.run.waiting[0] = 1
 			given[1] = true
 		net.tick += 1
@@ -541,4 +692,3 @@ func _scenes() -> void:
 	Courtyard.roster_path = CharacterRoster.SAVE_PATH
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_ACCOUNT))
-	_finish()

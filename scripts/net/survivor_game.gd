@@ -47,6 +47,19 @@ var rally := Vector2i(-1, -1)
 ## Events of this game's own (a card picked) for the scene.
 var events: Array[Dictionary] = []
 var _seed := 1
+## The run's numbers (RUN_CONFIG; a test may give a shorter run).
+var cfg: SurvivorConfig
+## `run` under the name OwnerSession knows a game's runner by.
+var runner: SurvivorRun
+## Party netcode (OwnerSession): this machine's seat (-1: the rollback netcode or a solo game), whether a hand holds
+## the fight (the party's does not: a slow friend only slows themselves), and the shape of the world state.
+var owner_own := -1
+var owner_no_pause := false
+var owner_light_states := true
+var _slot_ver := {}
+var _card_notes: Array = []
+var _card_serial := 0
+var _card_ver := {}
 var _empty: Array[FighterStats] = []
 ## Per seat: the cards' state changed since it was last saved or loaded, the
 ## data and unique number of the state saved last, and the number of the state
@@ -66,11 +79,13 @@ var _gets_up := {}
 
 ## `sheets`: each player's character in party order (they take the first
 ## seats); fewer than 4 leaves seats empty.
-func _init(sheets: Array, seed_value: int) -> void:
+func _init(sheets: Array, seed_value: int, own_seat := -1, run_config: SurvivorConfig = null) -> void:
 	_seed = seed_value
+	owner_own = own_seat
+	cfg = run_config if run_config != null else RUN_CONFIG
 	var config: SimConfig = CONFIG.duplicate()
-	config.arena_half_width = RUN_CONFIG.field_half_px
-	config.arena_half_height = RUN_CONFIG.field_half_px
+	config.arena_half_width = cfg.field_half_px
+	config.arena_half_height = cfg.field_half_px
 	sim = CombatSim.new(config, seed_value)
 	sim.cache_stats = true
 	var slots: Array[int] = []
@@ -91,17 +106,18 @@ func _init(sheets: Array, seed_value: int) -> void:
 		else:
 			slots.append(sim.add_fighter(_empty[i], _away(), START_FACING))
 			taken.append(false)
-	run = SurvivorRun.new(RUN_CONFIG, sim, seed_value, slots, taken)
+	run = SurvivorRun.new(cfg, sim, seed_value, slots, taken)
+	runner = run
 
 
 func _new_cards(sheet: CharacterSheet, seat: int) -> SurvivorCards:
-	return SurvivorCards.new(sheet, RUN_CONFIG, _seed + 7919 * (seat + 1))
+	return SurvivorCards.new(sheet, cfg, _seed + 7919 * (seat + 1))
 
 
 ## The fighter a seat plays: what its cards gave, on the players' team.
 func _stats_of(seat: int) -> FighterStats:
 	var stats: FighterStats = cards[seat].stats()
-	stats.replica = false
+	stats.replica = owner_own >= 0 and seat != owner_own
 	stats.refill_on_ko = false
 	stats.team = SurvivorRun.PLAYER_TEAM
 	return stats
@@ -146,6 +162,8 @@ func step(inputs: Array[SimInput]) -> void:
 
 ## Whether the fight waits for a hand to be picked.
 func waiting_for_cards() -> bool:
+	if owner_no_pause:
+		return false
 	for k in SEATS:
 		if run.seated[k] and not hands[k].is_empty():
 			return true
@@ -229,23 +247,26 @@ func _pick_cards(inputs: Array[SimInput]) -> void:
 		hands[k] = []
 		match card.kind:
 			"magnet":
-				run.pull_bonus[k] += RUN_CONFIG.magnet_step_px
+				run.pull_bonus[k] += cfg.magnet_step_px
 			"heal":
 				var f := sim.fighters[run.players[k]]
 				if f.status != FighterState.Status.KO:
-					sim.heal(f, f.max_health() * 10 * RUN_CONFIG.heal_percent)
+					sim.heal(f, f.max_health() * 10 * cfg.heal_percent)
 			_:
 				if cards[k].apply(card):
 					run.set_player_stats(_stats_of(k), k)
 		_dirty[k] = true
 		run.card_picked(k)
 		events.append({"type": "card", "seat": k, "card": card.title})
+		if owner_own == k:
+			_card_serial += 1
+			_card_notes.append({"k": "card", "seat": k, "v": _card_serial, "data": cards[k].save(), "pull": run.pull_bonus[k]})
 
 
 ## Every seat with a run level to spend and no hand gets one.
-func _deal_hands() -> void:
+func _deal_hands(only := -1) -> void:
 	for k in SEATS:
-		if not run.seated[k] or run.waiting[k] <= 0 or not hands[k].is_empty() or cards[k] == null:
+		if (only >= 0 and k != only) or not run.seated[k] or run.waiting[k] <= 0 or not hands[k].is_empty() or cards[k] == null:
 			continue
 		var f := sim.fighters[run.players[k]]
 		var hand: Array = cards[k].draw(run.pull_bonus[k], f.health_milli * 100 / maxi(f.max_health() * 1000, 1))
@@ -493,3 +514,204 @@ func unpack(text: String) -> bool:
 				_vacate(seat)
 		rally = blob.get("rally", Vector2i(-1, -1))
 	return true
+
+
+# --- The party where the owner decides (OwnerSession; docs/design/online-combat.md, docs/design/survivors.md) ---
+# The host decides what is shared: the horde (spawns, AI, Health), the shards on the ground, the clock, the run levels,
+# the act's bosses, the end. Each player's machine decides its own fighter, the hits it takes, its own hand of cards and
+# the card it picks. A hand never holds the fight (`owner_no_pause`): the 15 seconds a hand waits before its first card
+# is picked for the player run while the horde goes on. The monsters' spawns and the shards that drop travel as notes
+# (reliable, small); the counters and the act as a light world state; the recipes of every monster as the whole one.
+
+## Where a slot waits that a guest made only to keep the numbers of the host's.
+const PLACEHOLDER_AT := Vector2i(90000, 90000)
+
+
+## One tick, before the runner and the sim: this machine's own hand (a pick, the wait, a new hand).
+func owner_before_step(_is_host: bool, own_seat: int, input: SimInput) -> void:
+	events.clear()
+	if own_seat < 0 or not run.seated[own_seat] or cards[own_seat] == null:
+		return
+	var picks: Array[SimInput] = []
+	for k in SEATS:
+		picks.append(input if k == own_seat else null)
+	if not hands[own_seat].is_empty():
+		pick_left[own_seat] -= 1
+		if pick_left[own_seat] <= 0 and input.pick < 1:
+			var timed := SimInput.new()
+			timed.pick = 1
+			picks[own_seat] = timed
+	_pick_cards(picks)
+	_deal_hands(own_seat)
+
+
+func owner_after_step(_is_host: bool, _own_seat: int) -> void:
+	pass
+
+
+## A number that changes when something the guests must hear about changed: not the counters (they ride the beat).
+func owner_world_signature() -> int:
+	var sig := 1
+	for k in SEATS:
+		sig = (sig * 3 + (1 if run.seated[k] else 0)) & 0x3fffffff
+	return (sig * 31 + run.run_level * 7 + run.act * 3 + run.bosses_killed * 5 + (1 if run.won else 0) + (2 if run.fell else 0)) & 0x3fffffff
+
+
+## What the host tells the guests: the run's counters and who sits (light), and with `full` every monster's recipe and
+## the shards on the ground.
+func owner_world_state(full := true) -> Dictionary:
+	var w := {"run": {"tick": run.tick, "act": run.act, "kills": run.kills, "shards": run.shards, "run_level": run.run_level,
+		"xp": run.xp, "bosses_killed": run.bosses_killed, "boss_kills": run.boss_kills.duplicate(), "top_level": run.top_level,
+		"won": run.won, "fell": run.fell, "last_boss": run.last_boss, "rng": run._rng, "base_level": run._base_level},
+		"seated": run.seated.duplicate(), "full": full}
+	if full:
+		w["recipes"] = run.recipes.duplicate(true)
+		w["ko_at"] = run._ko_at.duplicate()
+		w["counted"] = run._counted.duplicate()
+		w["shard_pos"] = run.shard_pos.duplicate()
+		w["shard_value"] = run.shard_value.duplicate()
+	return w
+
+
+## Takes the host's world state in. `seat_stats` is a Callable (seat) -> CharacterSheet. False when it does not fit.
+func owner_apply_world_state(w: Dictionary, own_seat: int, seat_stats: Callable) -> bool:
+	owner_own = own_seat
+	var sheets := {}
+	for k in SEATS:
+		if w.seated[k] and not run.seated[k]:
+			var sheet: CharacterSheet = seat_stats.call(k)
+			if sheet == null:
+				return false
+			sheets[k] = sheet
+	for k in SEATS:
+		var sits: bool = w.seated[k]
+		if sits == run.seated[k]:
+			continue
+		if sits:
+			_sit(k, sheets[k])
+		else:
+			_vacate(k)
+	var r: Dictionary = w.run
+	var gained: int = int(r.run_level) - run.run_level
+	if gained > 0 and own_seat >= 0 and run.seated[own_seat]:
+		run.waiting[own_seat] += gained
+	run.tick = r.tick
+	run.act = r.act
+	run.kills = r.kills
+	run.shards = r.shards
+	run.run_level = r.run_level
+	run.xp = r.xp
+	run.bosses_killed = r.bosses_killed
+	run.boss_kills.assign(r.boss_kills)
+	run.top_level = r.top_level
+	run.won = r.won
+	run.fell = r.fell
+	run.last_boss = r.last_boss
+	run._rng = r.rng
+	run._base_level = r.base_level
+	if w.get("full", false):
+		run.recipes = w.recipes.duplicate(true)
+		run._ko_at = w.ko_at.duplicate()
+		run._counted = w.counted.duplicate()
+		run.shard_pos.assign(w.shard_pos)
+		run.shard_value.assign(w.shard_value)
+	for e in w.get("events", []):
+		if e.type == "revive" and e.seat == own_seat:
+			_stand_up_own(own_seat)
+	return true
+
+
+## The act's end: this player's fallen fighter gets up beside a teammate who stands (the host's `_revive_fallen`).
+func _stand_up_own(seat: int) -> void:
+	var f := sim.fighters[run.players[seat]]
+	if f.status != FighterState.Status.KO:
+		return
+	var mate := run.nearest_player(f.pos)
+	var at := sim.fighters[mate].pos / CombatSim.UNITS_PER_PX + Vector2i(60 * (seat + 1), 0) if mate != run.players[seat] else Vector2i.ZERO
+	sim.replace_fighter(run.players[seat], f.stats, at, f.facing)
+
+
+## What this machine tells the others now: the host's spawns and shards, anybody's card pick.
+func owner_drain_notes(is_host: bool) -> Array:
+	var out: Array = []
+	if is_host:
+		out.append_array(run.spawn_log)
+		out.append_array(run.shard_log)
+	run.spawn_log.clear()
+	run.shard_log.clear()
+	out.append_array(_card_notes)
+	_card_notes = []
+	return out
+
+
+## A note from another machine. Returns the fighter slots it made again (their old news is void), or null.
+func owner_apply_note(from: int, n: Dictionary) -> Variant:
+	match n.k:
+		"spawn":
+			return _apply_spawn(n)
+		"shard":
+			run.log_party = false
+			run._drop_shard(Vector2i(n.x, n.y), n.v)
+			run.log_party = true
+		"card":
+			_apply_card(from, n)
+	return null
+
+
+func _apply_spawn(n: Dictionary) -> Array[int]:
+	var slot: int = n.slot
+	if _slot_ver.get(slot, -1) >= int(n.v):
+		return [] as Array[int]
+	_slot_ver[slot] = int(n.v)
+	var stats := run.stats_for(n.recipe)
+	while sim.fighters.size() < slot:
+		var hole := sim.fighters[sim.add_fighter(stats, PLACEHOLDER_AT, 0)]
+		hole.health_milli = 0
+		hole.status = FighterState.Status.KO
+		hole.dormant = true
+	if sim.fighters.size() == slot:
+		sim.add_fighter(stats, Vector2i(n.x, n.y), n.facing)
+	else:
+		sim.replace_fighter(slot, stats, Vector2i(n.x, n.y), n.facing)
+	sim.fighters[slot].dormant = false
+	run.recipes[slot] = n.recipe
+	run._counted.erase(slot)
+	run._ko_at.erase(slot)
+	run.top_level = maxi(run.top_level, int(n.recipe.level))
+	return [slot] as Array[int]
+
+
+## Another player's card pick: their picture here has the same cards (Health, Skills, Magnet for the host's shards).
+func _apply_card(from: int, n: Dictionary) -> void:
+	var seat: int = n.seat
+	if seat != from or seat == owner_own or not run.seated[seat] or cards[seat] == null:
+		return
+	if _card_ver.get(seat, 0) >= int(n.v):
+		return
+	_card_ver[seat] = int(n.v)
+	cards[seat].load(n.data)
+	run.pull_bonus[seat] = n.pull
+	var f := sim.fighters[run.players[seat]]
+	f.stats = _stats_of(seat)
+	_dirty[seat] = true
+
+
+## Seat `seat` is taken by `sheet` from now on (a player who joined).
+func owner_seat(seat: int, sheet: CharacterSheet, own_seat: int) -> void:
+	owner_own = own_seat
+	_sit(seat, sheet)
+
+
+func owner_unseat(seat: int) -> void:
+	_vacate(seat)
+
+
+## The game as text for a player who joins.
+func owner_join_text() -> String:
+	return pack(save())
+
+
+## Puts the host's game into this one (built from the same setup); `own_seat` is this machine's.
+func owner_join(text: String, own_seat: int, _seat_stats: Callable) -> bool:
+	owner_own = own_seat
+	return unpack(text)

@@ -269,6 +269,9 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 ## (docs/design/skill-upgrades.md): the data file it is a copy of and the
 ## upgrade nodes applied. Empty for the shared data resource itself.
 var baked_from := ""
+## A copy made at run time with no file of its own (a card's Empower on a weapon move): the move's file, so another
+## machine of a party shows the plain move (OwnerSession).
+var shown_as := ""
 var baked_nodes: PackedStringArray = PackedStringArray()
 ## The effects baked in (the upgrades added up), so the copy can be rebuilt.
 var baked_fx := {}

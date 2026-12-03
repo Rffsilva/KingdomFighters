@@ -118,6 +118,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	if online != null and not _left:
+		online.leave()
 		online.link.leave_descent()
 
 
@@ -166,9 +167,10 @@ func _physics_process(_delta: float) -> void:
 			_report_to_server()
 		if server_pays and not waiting and sim.tick % CHECKPOINT_TICKS == 0:
 			_keep_for_continuing()
-	if not online.session.late_events.is_empty():
-		view.play_late(online.session.late_events)
-		online.session.late_events.clear()
+	var late := online.late_events()
+	if not late.is_empty():
+		view.play_late(late)
+		online.clear_late_events()
 	if online.game.over() and outcome == "":
 		finish("won" if run.won else "fell")
 	view.center_on(sim.fighters[_followed()].pos, CAMERA_FOLLOW)
@@ -363,9 +365,11 @@ func finish(result: String) -> void:
 		_chest_asked = chest
 		online.link.ask_server("SURVIVE|%d|%d|%d|%d|%d|%s" % [xp, chest_xp, run.top_level if chest else 0,
 			SurvivorGame.WON_ROUNDS if result == "won" else 0, gold, ",".join(run.boss_kills)])
+		online.leave()
 		online.link.leave_descent()
 		return
 	_pay_locally(result, xp, gold, chest, chest_xp)
+	online.leave()
 	online.link.leave_descent()
 
 
@@ -463,6 +467,7 @@ func _on_link_ended(reason: String) -> void:
 func _go_back_online() -> void:
 	if server_pays and VaultSync.service() != null:
 		VaultSync.service().refresh()
+	online.leave()
 	online.link.leave_descent()
 	online.link.release_listeners()
 	var back: Dictionary = online.resume.duplicate()

@@ -71,6 +71,10 @@ var owner_net := false
 ## move holds its first frame this many ticks more, so the start that was sent reaches the other screens in time.
 ## 0 (every other game): nothing is held.
 var owner_lead_ticks := 0
+## Party netcode (the host's machine): called (fighter index, damage, status resource path) when a hazard of the
+## world (a boss's field, a mud patch, a trap plate) would hurt a replica: the machine that owns that fighter is told
+## and decides. Empty (every other game): the hazard is dropped, as before.
+var owner_hazard_sink: Callable
 
 
 ## Wall lookup for the clamp (see _build_wall_grid): squares of this many px.
@@ -2443,6 +2447,8 @@ func _bat_bombs(f: FighterState, index: int) -> void:
 func hazard_hit(index: int, damage: int) -> void:
 	var t := fighters[index]
 	if owner_net and t.stats.replica:
+		if owner_hazard_sink.is_valid():
+			owner_hazard_sink.call(index, damage, "")
 		return
 	if t.status == FighterState.Status.KO or t.is_invulnerable() or t.airborne_ticks > 0:
 		return
@@ -2719,6 +2725,8 @@ func _collects(f: FighterState) -> bool:
 ## higher ranks; a root does nothing while `t` is immune to roots.
 func apply_status(t: FighterState, s: BuffData, longer_percent := 0) -> void:
 	if owner_net and t.stats.replica:
+		if owner_hazard_sink.is_valid() and s.resource_path != "":
+			owner_hazard_sink.call(fighters.find(t), 0, s.resource_path)
 		return
 	if s.rooted and t.root_immunity_ticks > 0:
 		return
