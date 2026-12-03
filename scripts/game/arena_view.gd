@@ -364,7 +364,7 @@ var show_opponent := true
 var live_floor: Callable
 ## The stack of thin bars over a played fighter's head: the Super gauge once it holds a bar.
 var halo_bars := true
-## False draws no bar over a head (the Steam store art, tools/steam/store_art.py; view only).
+## False draws no bar over a head (clean screenshots; view only).
 var unit_bars := true
 ## The fighter the HUD shows (a dungeon party's player).
 var hud_fighter := 0

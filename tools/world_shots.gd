@@ -1,7 +1,7 @@
 extends SceneTree
 ## Screenshots of the Open World. Needs a display (not --headless):
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/world_shots.gd -- <place> out.png [region=N] [seed=N] [ticks=N] [size=WxH] [hour=0..1] [spot=x,y] [nohud=1] [zoom=x] [level=N] [arch=name]
-## nohud=1 hides the HUD (Steam store art, tools/steam/store_art.py); level and arch set the sample character (3, barbarian).
+## nohud=1 hides the HUD (clean screenshots); level and arch set the sample character (3, barbarian).
 ## `place` is outpost, board, quartermaster (their windows open), near5 .. near8 (close to that yard's boss), camp0 .. camp8 (camps 5 to 8 are the field bosses' yards; the camp, woken or asleep as it is), mast, spring, crypt, gate, god1 .. god5 (Skrabba's phase), shrine0 / shrine1 (a god's shrine in a camp), wayside0 (the outpost's shrine) / wayside1 / wayside2 (by the roads), or x,y (map pixels).
 
 const WorldPainter := preload("res://scripts/game/world_painter.gd")

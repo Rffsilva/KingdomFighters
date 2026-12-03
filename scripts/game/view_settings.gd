@@ -24,7 +24,7 @@ const TOUCH_OPACITY_MIN := 0.25
 static var touch_opacity := 1.0
 static var touch_haptics := true
 static var touch_left_handed := false
-## Desktop window (2026-11-12, Steam release): full screen or windowed, and the windowed size.
+## Desktop window (2026-11-12): full screen or windowed, and the windowed size.
 ## Unset (size 0) means "leave the window as the engine opened it". Desktop only: the web
 ## page's full screen needs a user gesture, so it is never remembered there.
 static var window_fullscreen := false
