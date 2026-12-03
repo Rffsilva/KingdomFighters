@@ -1,6 +1,6 @@
-# Castle management and the passive tree (designed 2026-11-14, nothing built, every number Proposed)
+# Castle management and the passive tree (designed 2026-11-14, built 2026-11-14, every number Proposed)
 
-Ricardo, 2026-11-11: castle management comes after Battles: "upgrading the castle, farms and buildings", the Travian, Age of Empires and Civilization loop, on the Kingdom's treasury and Renown, with the courtyard's stops as buildings with levels. He chose "Design it now" on 2026-11-14. **This is a design waiting for his look. Nothing is built and nothing is built before his green light.**
+Ricardo, 2026-11-11: castle management comes after Battles: "upgrading the castle, farms and buildings", the Travian, Age of Empires and Civilization loop, on the Kingdom's treasury and Renown, with the courtyard's stops as buildings with levels. He chose "Design it now" on 2026-11-14. **Built the same day; each part below says so.**
 
 It stands on [the castle, step 1](castle.md) (the great hall, Food / Timber / Stone, eight buildings of ten levels, instant building, sworn fighters), [the Kingdom](kingdom.md) (treasury, Renown, Kingdom level) and [Battles](battles.md). The realm map's step 2 ([realm.md](realm.md), project files `specs/realm-map-step-2.md`: territory Yield, Fort, Garrison, governors, Hold, raids, the Steward's advice) was built the same day; this design does not repeat it, see [How it fits the realm map](#how-it-fits-the-realm-map-step-2).
 
@@ -97,7 +97,7 @@ Ricardo: "New level 30 functionalities. Players can spend experience accumulated
 
 - **Where**: a fifth station in the keep's great hall (a courtyard spot `tree`), the **Great Tree** tapestry behind the throne. It shows once the Kingdom has a point or the account has a level 30 character.
 - **Points come from Renown** (Ricardo, 2026-11-14: "Just keep renown and tie it to the tree unlocks. No need for additional XP then."): there is no second meter. Renown raises the Kingdom's level ([kingdom.md](kingdom.md)) and every Kingdom level gained gives **5 points** (Proposed; the tree is full near Kingdom level 26). The Renown is not spent.
-- **Whose** (Ricardo, 2026-11-14: "Everyone in the kingdom gets the benefits from the tree yes."): **one tree per Kingdom**. Every member gains what it holds. Admins spend and refund the points, like building; every member can read the tree. A solo Kingdom's member is its admin.
+- **Whose** (Ricardo, 2026-11-14: "Everyone in the kingdom gets the benefits from the tree yes."): **one tree per Kingdom**. Every member gains what it holds. Any member buys a point (2026-12-03, Proposed); admins refund and use Recommended; every member can read the tree. A solo Kingdom's member is its admin.
 - **One tree, five branches, one per way of playing.** Five passives a branch, five ranks a passive, one point a rank: 25 points fill a branch, 125 the tree. A branch's passives open top to bottom, each needing three ranks in the one above.
 - **The rule**: no passive raises damage, Health, defence, speed or any number in the sim. A passive only makes play pay better or cost less.
 
@@ -122,7 +122,7 @@ Ricardo: "New level 30 functionalities. Players can spend experience accumulated
 - Nothing here is needed to reach level 30 and no quest waits on it. Every stop works at level 1 as it does today; a Kingdom that never opens the castle table loses nothing it has now.
 - **The Steward's advice** (the one line and one button the realm map's step 2 brings) also stands at the castle table: it names the single best order and places it. A player who only presses it gets a full queue and a sensible estate. Steward's default estate: Mill, Sawmill, Stonemason, Granary, Stables, Workshop.
 - Pictures over text: every perk is an icon and a number, every cost is icons, a running order is a scaffold on the building with a ring that fills.
-- Who may do what stays as it is: admins place and call off orders, every member gives, hires and speeds orders by playing.
+- Who may do what (2026-12-03, Proposed): every member orders buildings and outbuildings, swaps at the Market and buys passives; admins call off orders, clear plots, refund the tree. No passive and no building gives a fighter power: Barracks, Walls and the Watchtower strengthen the army in Battles only, never a fighter.
 - No upkeep, nothing decays, nobody raids the castle's buildings.
 
 ## How it fits the realm map, step 2

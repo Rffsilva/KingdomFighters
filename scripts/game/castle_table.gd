@@ -374,7 +374,6 @@ func _steward_row() -> void:
 		var b := _button(_detail, str(best.button), func(): _steward_pressed())
 		b.name = "Steward"
 		b.custom_minimum_size = Vector2(200, 48)
-		b.disabled = not is_admin() and best.kind != "map"
 	_detail.add_child(HSeparator.new())
 
 
@@ -438,9 +437,7 @@ func _castle_detail() -> void:
 	var timed := state.order_base("castle", target, CASTLE) > 0
 	_build_button = _button(_detail, ("Build" if level == 0 else "Upgrade") if not timed else "Order", func(): build(id))
 	_build_button.custom_minimum_size = Vector2(200, 52)
-	_build_button.disabled = why != "" or not is_admin()
-	if why == "" and not is_admin():
-		_small(_detail, "Only the Kingdom's admins build.")
+	_build_button.disabled = why != ""
 
 
 func _yard_detail() -> void:
@@ -471,9 +468,7 @@ func _yard_detail() -> void:
 		_small(_detail, why)
 	_build_button = _button(_detail, "Order", func(): yard_build(id))
 	_build_button.custom_minimum_size = Vector2(200, 52)
-	_build_button.disabled = why != "" or not is_admin()
-	if why == "" and not is_admin():
-		_small(_detail, "Only the Kingdom's admins build.")
+	_build_button.disabled = why != ""
 
 
 func _estate_detail() -> void:
@@ -507,7 +502,7 @@ func _estate_detail() -> void:
 			_small(_detail, why)
 		_build_button = _button(_detail, "Build" if here.is_empty() else ("Order" if state.order_base("estate", target, CASTLE) > 0 else "Upgrade"), func(): estate_build(plot, id))
 		_build_button.custom_minimum_size = Vector2(200, 52)
-		_build_button.disabled = why != "" or not is_admin()
+		_build_button.disabled = why != ""
 	if not here.is_empty():
 		var clear := _button(_detail, "Clear", func(): estate_clear(plot))
 		clear.custom_minimum_size = Vector2(200, 48)
@@ -558,7 +553,7 @@ func _market_row(state: KingdomState, level: int) -> void:
 			var b := Button.new()
 			b.custom_minimum_size = Vector2(110, 44)
 			b.tooltip_text = "%s for %s" % [GoodIcons.NAMES[str(from)], GoodIcons.NAMES[str(to)]]
-			b.disabled = not is_admin() or state.swap_problem(from, to, 1, CASTLE) != ""
+			b.disabled = state.swap_problem(from, to, 1, CASTLE) != ""
 			var inner := HBoxContainer.new()
 			inner.alignment = BoxContainer.ALIGNMENT_CENTER
 			inner.mouse_filter = Control.MOUSE_FILTER_IGNORE

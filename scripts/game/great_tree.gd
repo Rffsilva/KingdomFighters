@@ -40,8 +40,6 @@ func _color_of(branch_id: StringName) -> Color:
 
 ## Puts a point into `id`. False when it was refused before it was asked.
 func buy(id: StringName) -> bool:
-	if not is_admin():
-		return _refused("Only the Kingdom's admins spend the points.")
 	var why := realm().tree_problem(id, TREE)
 	if why != "":
 		return _refused(_problem_text(why, id))
@@ -70,7 +68,7 @@ func buy(id: StringName) -> bool:
 ## Takes every point back.
 func refund() -> bool:
 	if not is_admin():
-		return _refused("Only the Kingdom's admins spend the points.")
+		return _refused("Only the Kingdom's admins take points back or spend them the recommended way.")
 	if realm().tree_spent() == 0:
 		return _refused("There is nothing to take back.")
 	if remote_kingdom != "":
@@ -93,7 +91,7 @@ func refund() -> bool:
 ## Spends the waiting points the recommended way.
 func recommend() -> bool:
 	if not is_admin():
-		return _refused("Only the Kingdom's admins spend the points.")
+		return _refused("Only the Kingdom's admins take points back or spend them the recommended way.")
 	if realm().tree_points(TREE) <= 0:
 		return _refused("No point is waiting.")
 	if remote_kingdom != "":

@@ -56,12 +56,12 @@ func _save_and_show(text: String, focus := false) -> void:
 		_refresh(focus)
 
 
-## Runs one castle op for an admin. On the device `local` (a Callable taking the KingdomState, returning "" or the problem)
+## Runs one castle op for a member (`admin_only` ones, clearing a plot and calling off an order, for an admin). On the device `local` (a Callable taking the KingdomState, returning "" or the problem)
 ## changes the account's Kingdom and it is saved; Online the same Callable first checks a copy and then the server is
 ## asked `op`. `said` takes the new state and gives the line to show. False when it was refused before it was asked.
-func _castle_op(op: Dictionary, local: Callable, sound: StringName, said: Callable) -> bool:
-	if not is_admin():
-		return _refused("Only the Kingdom's admins build.")
+func _castle_op(op: Dictionary, local: Callable, sound: StringName, said: Callable, admin_only := false) -> bool:
+	if admin_only and not is_admin():
+		return _refused("Only the Kingdom's admins do that.")
 	var state := realm()
 	if remote_kingdom == "":
 		state.settle(int(clock.call()), CASTLE)
@@ -82,7 +82,7 @@ func _castle_op(op: Dictionary, local: Callable, sound: StringName, said: Callab
 	_ask(op, func(a: Dictionary):
 		_busy = false
 		if not a.get("ok", false):
-			_refused("Only the Kingdom's admins build." if a.get("error", "") == "not_admin" else "That can't be done now.")
+			_refused("Only the Kingdom's admins do that." if a.get("error", "") == "not_admin" else "That can't be done now.")
 			return
 		_take_realm(a)
 		SoundPlayer.sfx(sound)
@@ -141,7 +141,7 @@ func estate_clear(plot: int) -> bool:
 	return _castle_op({"op": "realm_estate_clear", "plot": plot},
 		func(st: KingdomState) -> String: return st.estate_clear(plot, int(clock.call()), CASTLE),
 		&"castle_goods",
-		func(_st: KingdomState) -> String: return "The plot is clear.")
+		func(_st: KingdomState) -> String: return "The plot is clear.", true)
 
 
 ## Calls off order `index` of the queue.
@@ -149,7 +149,7 @@ func cancel_order(index: int) -> bool:
 	return _castle_op({"op": "realm_order_cancel", "index": index},
 		func(st: KingdomState) -> String: return st.order_cancel(index, int(clock.call()), CASTLE),
 		&"castle_goods",
-		func(_st: KingdomState) -> String: return "The order is called off.")
+		func(_st: KingdomState) -> String: return "The order is called off.", true)
 
 
 ## The Market swaps one batch of `from` for `to`.
