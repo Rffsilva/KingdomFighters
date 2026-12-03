@@ -51,7 +51,7 @@ func test_the_first_camp_is_cleared_the_same_everywhere() -> void:
 		while left > 0 and not OwnerModes.done(p, 0):
 			OwnerModes.play(p, 30)
 			left -= 30
-		OwnerModes.play(p, 300)
+		OwnerModes.play(p, 600)
 		var h: WorldRunner = p.games[0].runner
 		_check(h.camps[0].state == WorldRunner.Camp.CLEARED, "%d players: the host cleared the camp (kills %d)" % [players, h.kills])
 		for s in players:

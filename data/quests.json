@@ -240,7 +240,7 @@
 			"id": "world_1",
 			"chapter": "road_out",
 			"title": "The road out",
-			"text": "Take the big gate in the south wall: an outing into the goblins' lands, the Scrapmoor, with no timer. Interact at the outpost's waypoint brings you home.",
+			"text": "Take the big gate in the south wall: an outing into the goblins' lands, the Scrapmoor, with no timer. Interact at the castle gate brings you home.",
 			"hint": "The big gate in the south wall.",
 			"goal": "flag",
 			"key": "world_outings",

@@ -26,6 +26,7 @@ The goblins' Scrapmoor and the orcs' Bloodfields are the models: read [orc-lands
 A region ships a shrine of its god in its `decor` table against two camp purposes (`shrine_<race>`, art from `tools/lowpoly/god_shrines.py`, drawn by `WorldPainter._draw_shrine`) and civilians whose cast entry carries the god's `echo` token (see create-boss); `_test_god_echoes` in `tests/test_race_fighters.gd` checks both.
 
 ## Gotchas
+- **Lands are fixed branching maps (2026-12-03)**: a new zone needs its own non zero `layout_seed`, `half_px` 6000 and `cells` 10; print the carve before you dress it (open cells, branch tips). Boss yards are the branch tips, after the ordinary camps, so never index `map.camps` by number: find a boss by `camp.boss`. The way out is `map.gate` (no waypoint); each boss has a flame in `map.flames` in `boss_camps` order. Anything you scatter must check `map.is_open(p)`.
 - Python generators write `data/` only: run `godot --headless --path . --import` after adding a `class_name` script.
 - A fighter has ONE buff slot (`FighterState.buff`): a later buff replaces the earlier.
 - `FieldBoss.step` is not called while a yard sleeps; a boss that is KO still runs your `step` if you override it (Gorrek's twin does), so handle KO yourself.

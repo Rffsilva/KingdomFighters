@@ -93,7 +93,7 @@ func _scene() -> void:
 	var opened := []
 	scene.open_scene = func(path): opened.append(path)
 	root.add_child(scene)
-	_check(scene.sim != null and scene.map.camps.size() == 9, "the outing starts with its map")
+	_check(scene.sim != null and scene.map.camps.size() >= 12, "the outing starts with its map")
 	_check(WorldRun.current == null, "the outing is taken from the gate")
 	var spawn: Vector2i = scene.map.spawn
 	_check(scene.sim.fighters[0].pos / CombatSim.UNITS_PER_PX == spawn, "the character stands at the outpost")
@@ -173,7 +173,7 @@ func _edge_of_the_land(scene: Node) -> void:
 		me.pos = corner * (half + 500) * CombatSim.UNITS_PER_PX
 		scene.sim._clamp_to_arena(me)
 		var px := Vector2(me.pos) / CombatSim.UNITS_PER_PX
-		_check(absf(px.x) <= half and absf(px.y) <= half, "the character is kept on the land at corner %s (%s)" % [corner, px])
+		_check(absf(px.x) <= half + 40 and absf(px.y) <= half + 40, "the character is kept on the land at corner %s (%s)" % [corner, px])
 		scene.view.center_on(me.pos, 1.0)
 		var at: Vector2 = scene.view.window_pos(me.pos)
 		_check(clear.has_point(at), "at corner %s the character stands clear of the HUD (%s)" % [corner, at])

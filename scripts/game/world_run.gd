@@ -132,7 +132,7 @@ static func fighter_name(id: StringName) -> String:
 	return data.display_name if data != null and data.display_name != "" else String(id).capitalize()
 
 
-## Waypoints (open-world.md section 3.3): walking out into a land writes its outpost's waypoint on the sheet
+## Lands visited (open-world.md section 3.3): walking out into a land writes its mark on the sheet
 ## (`world_seen_<land>`) and the land as the last one used (`world_last`, the zone's place in REGIONS plus one), so
 ## the gate's picker opens on it again in the next session. Two plain quest flags: no new sheet field.
 static func note_visit(sheet: CharacterSheet, zone: WorldRegion) -> void:
@@ -142,7 +142,7 @@ static func note_visit(sheet: CharacterSheet, zone: WorldRegion) -> void:
 	sheet.quest_flags["world_last"] = REGIONS.find(zone) + 1
 
 
-## Whether the character has been to `zone` (its waypoint is on the sheet).
+## Whether the character has been to `zone` (its mark is on the sheet).
 static func seen(sheet: CharacterSheet, zone: WorldRegion) -> bool:
 	return sheet != null and zone != null and int(sheet.quest_flags.get("world_seen_%s" % zone.id, 0)) > 0
 
