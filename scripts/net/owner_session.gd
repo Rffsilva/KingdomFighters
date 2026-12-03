@@ -314,7 +314,9 @@ func _note_world() -> void:
 		# its news of events is handed on, its state goes.
 		for old in _out[p]:
 			if old.kind == KIND_WORLD and not old.blob.is_empty():
-				carried.append_array(old.evs)
+				# (only what was never sent: a sent one may have arrived, and its events would show twice)
+				if old.sent < 0:
+					carried.append_array(old.evs)
 				old.blob = PackedByteArray()
 				old.raw = 0
 				old.evs = []
