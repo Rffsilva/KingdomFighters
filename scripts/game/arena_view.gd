@@ -13,7 +13,7 @@ const POPUP_LIFE := 45
 ## bar and this margin.
 const POPUP_TEXT_SIZE := 20
 const POPUP_BAR_MARGIN := 10.0
-## The bar's name line above it (Versus) or the buff row's height.
+## The bar's name line above it (Duel) or the buff row's height.
 const POPUP_BAR_HEAD := 18.0
 ## The Health bar over a fighter's head, with its name line and frame, as the
 ## box a popup keeps out of: half its width, and how far above and below the
@@ -270,7 +270,7 @@ const SKY_STRIKE_LIFE := 16
 const EMBERS := 36
 ## Flagstones per grid cell along each side.
 const STONES_PER_CELL := 2
-## Versus floor: the relief slab's width on screen, how far a patch lightens or darkens it, and the wall foot's shade.
+## Duel floor: the relief slab's width on screen, how far a patch lightens or darkens it, and the wall foot's shade.
 ## The plain arena's pillars (depth pass 2026-11-07): how far outside the
 ## edge they stand, their size, and the reach of their braziers' light.
 const PILLAR_GAP := 40.0
@@ -282,12 +282,12 @@ const PILLAR_LIFT := 0.18
 const PILLAR_LIGHT := 210.0
 const FLOOR_CELL := 80.0
 const FLOOR_PATCH := 0.18
-## Versus is a duel: the floor sits back a little so the two fighters read first.
+## Duel is a duel: the floor sits back a little so the two fighters read first.
 const FLOOR_DARKEN := 0.12
 const WALL_SHADE_WIDTH := 26.0
 ## The Skills bar: 3 slots (2 Specials and the Super) along the
 ## bottom of the 1280×720 view. Centered in the Training Room, between the
-## stick on the left and the touch buttons on the right; in Versus each side
+## stick on the left and the touch buttons on the right; in Duel each side
 ## has its own at its edge.
 const SLOT_SIZE := Vector2(80, 56)
 const SLOT_GAP := 6.0
@@ -316,12 +316,12 @@ var frame_by_frame := false
 var plain_hud := false
 ## For button names in the HUD.
 var bindings: InputBindings
-## Versus: each side's bindings (null for the AI), for the Skill bars' buttons.
+## Duel: each side's bindings (null for the AI), for the Skill bars' buttons.
 var side_bindings: Array = []
-## Versus: each side's name, shown over its bars (P1 left, P2 right) in place
+## Duel: each side's name, shown over its bars (P1 left, P2 right) in place
 ## of the Training Room's HUD. Empty in the Training Room.
-var versus_names: Array[String] = []
-## Versus: each side's round wins, the wins that take the match, and the
+var duel_names: Array[String] = []
+## Duel: each side's round wins, the wins that take the match, and the
 ## round being played.
 var round_wins: Array[int] = []
 var rounds_to_win := 0
@@ -586,7 +586,7 @@ func _process(_delta: float) -> void:
 ## Lights the scene (SceneLight): dark at `ambient`, lit by `sources` (the scene's torches), by the
 ## players and by every effect; `occluders` are the screen rects no light reaches. The HUD moves to
 ## the HUD twin so it stays bright.
-## The plain arena's light (Versus, the Training Room, the Duel Pit, the Tutorial, Survivor
+## The plain arena's light (Duel, the Training Room, the Duel Pit, the Tutorial, Survivor
 ## runs): a dim hall lit by its braziers.
 const ARENA_AMBIENT := Color(0.66, 0.66, 0.8)
 
@@ -1283,10 +1283,10 @@ func _draw() -> void:
 	if hud_only:
 		if lit_hud:
 			_draw_boss_bars()
-		if versus_names.is_empty():
+		if duel_names.is_empty():
 			_draw_hud()
 		else:
-			_draw_versus_hud()
+			_draw_duel_hud()
 		if lit_hud:
 			_draw_over_hud()
 		return
@@ -1334,7 +1334,7 @@ func _draw() -> void:
 			if scroll_vertical and _far_off_screen(sim.fighters[entry[1]]):
 				continue
 			_draw_fighter(entry[1], sim.fighters[entry[1]])
-			if halo_bars and show_hud and (entry[1] == hud_fighter or entry[1] < versus_names.size()):
+			if halo_bars and show_hud and (entry[1] == hud_fighter or entry[1] < duel_names.size()):
 				_draw_halo(sim.fighters[entry[1]])
 		else:
 			standing[-1 - entry[1]].draw.call(self)
@@ -1380,11 +1380,11 @@ func _draw() -> void:
 		_draw_boss_bars()
 	if not show_hud:
 		pass
-	elif versus_names.is_empty():
+	elif duel_names.is_empty():
 		if not ((plain_hud or lit) and _hud_twin):
 			_draw_hud()
 	elif not lit:
-		_draw_versus_hud()
+		_draw_duel_hud()
 	if not lit:
 		_draw_over_hud()
 
@@ -1405,7 +1405,7 @@ func _draw_over_hud() -> void:
 ## Worn flagstones lit by grace from the center, a ritual circle at the
 ## middle and mist closing in at the edges. Drawn on `_floor` (see
 ## _update_floor), not every frame.
-## The Versus floor's lane: how many rows each side of the middle, and its floor style; the
+## The Duel floor's lane: how many rows each side of the middle, and its floor style; the
 ## contact shade under a pillar (radius in widths, opacity).
 const FLOOR_LANE_HALF_ROWS := 2
 const FLOOR_LANE_STYLE := &"slab"
@@ -4980,7 +4980,7 @@ func _slot_button(action: String) -> String:
 	return _button_names(action)
 
 
-## The button of an action for one Versus side ("side0" / "side1" as `side`):
+## The button of an action for one Duel side ("side0" / "side1" as `side`):
 ## the key of a keyboard player, the pad button of a gamepad player, nothing
 ## for the AI.
 func _side_button(side: String, action: String) -> String:
@@ -5049,8 +5049,8 @@ func health_bar_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	if not show_hud:
 		return rects
-	if not versus_names.is_empty():
-		for side in mini(versus_names.size(), sim.fighters.size()):
+	if not duel_names.is_empty():
+		for side in mini(duel_names.size(), sim.fighters.size()):
 			var x := 20.0 if side == 0 else 1020.0
 			rects.append(Rect2(Vector2(x, 36.0 - POPUP_BAR_HEAD), BAR_SIZE + Vector2(0, POPUP_BAR_HEAD)))
 		return rects
@@ -5146,7 +5146,7 @@ func _hud_covered() -> bool:
 ## Keeps the HUD twin in step and fades it while something is behind the bars.
 func _update_hud_fade() -> void:
 	var lit := _hud_apart()
-	if not (((plain_hud and versus_names.is_empty()) or lit) and show_hud and sim):
+	if not (((plain_hud and duel_names.is_empty()) or lit) and show_hud and sim):
 		if _hud_twin:
 			_hud_twin.queue_free()
 			_hud_twin = null
@@ -5169,7 +5169,7 @@ func _update_hud_fade() -> void:
 		_hud_twin.god_unit = god_unit
 		_hud_twin.side_bindings = side_bindings
 		_hud_twin.party_names = party_names
-		_hud_twin.versus_names = versus_names
+		_hud_twin.duel_names = duel_names
 		_hud_twin.round_wins = round_wins
 		_hud_twin.rounds_to_win = rounds_to_win
 		_hud_twin.round_number = round_number
@@ -5297,14 +5297,14 @@ func _draw_hud() -> void:
 	_text(Vector2(20, 626), _controls_text(), 14, Color(STYLE.bone, 0.6))
 
 
-## Versus: both sides' name, Health, dodge pips, Super gauge and buff,
+## Duel: both sides' name, Health, dodge pips, Super gauge and buff,
 ## P1 on the left and P2 on the right.
-func _draw_versus_hud() -> void:
-	for side in mini(versus_names.size(), sim.fighters.size()):
+func _draw_duel_hud() -> void:
+	for side in mini(duel_names.size(), sim.fighters.size()):
 		var f := sim.fighters[side]
 		var x := 20.0 if side == 0 else 1020.0
 		_hud_corner(Vector2.ZERO if side == 0 else Vector2(1280, 0))
-		_title(Vector2(x, 24), versus_names[side], 20, STYLE.grace)
+		_title(Vector2(x, 24), duel_names[side], 20, STYLE.grace)
 		_draw_bar(Vector2(x, 36), "Health", f.health(), f.max_health(), STYLE.health, f.stagger())
 		_draw_poise(Vector2(x, 36), f)
 		_draw_dodge_pips(Vector2(x, 62), f)

@@ -34,17 +34,17 @@ func _run() -> void:
 		menu.queue_free()
 		await process_frame
 	MainMenu._open_battle = false
-	# Online Versus is a button of the Online lobby (2026-11-02).
-	# The PeerJS rooms are the browser's: a desktop build hides the button (DesktopShell).
-	DesktopShell.forced_web = 1
-	var lobby: Node = load("res://scenes/online.tscn").instantiate()
-	lobby.server_url = "none"
-	root.add_child(lobby)
+	# Battle holds Tutorial and Training Room only (Versus removed 2026-12-03).
+	MainMenu._open_battle = true
+	var battle_menu: Control = load("res://scenes/main_menu.tscn").instantiate()
+	root.add_child(battle_menu)
 	await process_frame
-	var lobby_buttons: Array = lobby.find_children("*", "Button", true, false).map(func(b: Button): return b.text)
-	_check("Online Versus" in lobby_buttons or lobby_buttons.any(func(t): return t.begins_with("Online Versus")), "the lobby has an Online Versus button: %s" % str(lobby_buttons))
-	lobby.queue_free()
-	DesktopShell.forced_web = -1
+	var battle_names: Array = battle_menu._battle.find_children("*", "Button", true, false).map(func(b: Button): return b.text)
+	_check(not battle_names.any(func(t): return t.contains("Versus")), "no Versus entry: %s" % str(battle_names))
+	_check("Tutorial" in battle_names and "Training Room" in battle_names, "Tutorial and Training Room stay: %s" % str(battle_names))
+	battle_menu.queue_free()
+	await process_frame
+	MainMenu._open_battle = false
 	if _failures.is_empty():
 		print("test_main_menu_return: all passed")
 	else:

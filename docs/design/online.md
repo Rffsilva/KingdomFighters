@@ -1,4 +1,6 @@
-# Online Versus
+# Online Versus (removed 2026-12-03) and the rollback netcode
+
+> **Removed 2026-12-03 (Ricardo: "Duel Pit only, cut Versus now").** Online Versus (the 1 vs 1 room with a code, no account) and the local Versus mode are gone; the Duel Pit at the tiltyard is the game's one 1 vs 1 door. The rollback description below is kept: it is still the Duel Pit's netcode (`scripts/net/duel.gd`). The Flow section describes the removed room screens.
 
 A 1 vs 1 match against a friend over the internet, on **rollback netcode**. Main menu: **Online**, then the lobby's **Online Versus** button (it was a Battle entry until 2026-11-02). It reuses Versus: the presets, rounds (first to 2 round wins), the Super gauge carried between rounds.
 

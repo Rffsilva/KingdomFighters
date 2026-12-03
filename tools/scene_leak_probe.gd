@@ -10,7 +10,7 @@ func _init() -> void:
 func _run() -> void:
 	var rounds := 6
 	var frames := 120
-	var names := ["main_menu", "characters", "training_room", "courtyard", "survivors", "dungeon", "versus", "duel_pit", "tutorial"]
+	var names := ["main_menu", "characters", "training_room", "courtyard", "survivors", "dungeon", "duel_pit", "tutorial"]
 	for a in OS.get_cmdline_user_args():
 		var kv := a.split("=")
 		if kv.size() != 2:

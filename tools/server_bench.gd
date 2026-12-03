@@ -20,7 +20,7 @@ const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const THEME: DungeonTheme = preload("res://data/dungeons/themes/crypt.tres")
 const AI_PROFILE: AiProfile = preload("res://data/ai/versus.tres")
 const BRIGAND_AI: AiProfile = preload("res://data/ai/brigand.tres")
-const Versus := preload("res://scripts/game/versus.gd")
+const FighterLoadout := preload("res://scripts/game/fighter_loadout.gd")
 const GOBLIN: RaceData = preload("res://data/races/goblin.tres")
 const BUDGET_USEC := 16667
 ## `walls=0` leaves the dungeon's walls out, `enemies=N` keeps only the first N.
@@ -110,7 +110,7 @@ func _build(level: int, party: int, swarm: bool, seed_value: int) -> CombatSim:
 	var presets := CATALOG.presets
 	for i in party:
 		var f: FighterStats = PLAYER.duplicate()
-		Versus.dress(f, presets[i % presets.size()])
+		FighterLoadout.dress(f, presets[i % presets.size()])
 		f.refill_on_ko = true
 		f.ai = AI_PROFILE
 		sim.add_fighter(f, m.tile_to_px(m.start_tiles[i % m.start_tiles.size()]), 0)

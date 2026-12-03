@@ -118,7 +118,7 @@ const SUPER_SLOTS := 1
 @export_group("Team")
 ## Fighters of the same team (1 or more) never hit each other and the AI never
 ## targets them: the players of a dungeon party are one team, its monsters
-## another. Team 0 (the default) is on nobody's side: Versus, the arena and
+## another. Team 0 (the default) is on nobody's side: duels, the arena and
 ## the Training Room are everyone against everyone. See CombatSim.hostile.
 @export var team := 0
 

@@ -11,9 +11,6 @@ extends Control
 signal enter_requested(kingdom: Dictionary)
 signal closed
 ## The Online lobby's second button: a 1 vs 1 room with a friend (no account).
-signal versus_requested
-## Whether the Online Versus buttons show: they use the browser's PeerJS rooms (web only).
-var versus_available := true
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 
@@ -356,8 +353,6 @@ func _sign_in_page() -> void:
 	_button("Forgot my password", func():
 		_email = _value("email")
 		_show_forgot())
-	if versus_available:
-		_button("Online Versus (1 vs 1, no account)", func(): versus_requested.emit())
 	_button(UiTheme.back_text(), func(): closed.emit())
 	_focus_first()
 
@@ -576,8 +571,6 @@ func _list_page(kingdoms: Array) -> void:
 		labels.insert(0, "Confirm my email")
 		handlers.insert(0, _send_confirmation)
 	_button_row(labels, handlers)
-	if versus_available:
-		_button("Online Versus (1 vs 1)", func(): versus_requested.emit())
 	_button(UiTheme.back_text(), func(): closed.emit())
 	_focus_first()
 

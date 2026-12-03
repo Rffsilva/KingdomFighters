@@ -50,25 +50,11 @@ func _run() -> void:
 		menu.queue_free()
 		await process_frame
 	DesktopShell.forced_web = 0
-	_check(DesktopShell.has_quit() and DesktopShell.has_window_options() and not DesktopShell.has_peerjs_rooms(),
-			"desktop: quit and window options, no PeerJS rooms")
+	_check(DesktopShell.has_quit() and DesktopShell.has_window_options(),
+			"desktop: quit and window options")
 	DesktopShell.forced_web = 1
-	_check(not DesktopShell.has_quit() and not DesktopShell.has_window_options() and DesktopShell.has_peerjs_rooms(),
-			"web: no quit, no window options, PeerJS rooms")
-
-	# The Online lobby's PeerJS-only buttons are hidden on desktop and shown on the web.
-	for web in [0, 1]:
-		DesktopShell.forced_web = web
-		ServerEndpoint.forced_off = true
-		var lobby: Node = load("res://scenes/online.tscn").instantiate()
-		lobby.server_url = "none"
-		root.add_child(lobby)
-		await process_frame
-		var versus := lobby.find_children("*", "Button", true, false).filter(func(b: Button): return b.text.begins_with("Online Versus"))
-		_check((versus.size() == 0) == (web == 0), "Online Versus button with web=%d: %d" % [web, versus.size()])
-		lobby.queue_free()
-		await process_frame
-		ServerEndpoint.forced_off = false
+	_check(not DesktopShell.has_quit() and not DesktopShell.has_window_options(),
+			"web: no quit, no window options")
 
 	# The Display tab: the window size picker exists on desktop only.
 	for web in [0, 1]:

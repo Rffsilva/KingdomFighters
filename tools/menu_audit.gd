@@ -270,22 +270,6 @@ func run() -> void:
 				await process_frame
 				await process_frame
 				await dump("accounts " + page, get_root().gui_get_focus_owner() if get_root().gui_get_focus_owner() else screen)
-		"versus":
-			# The Versus scene's own fit-to-screen loops headless, so the picker
-			# is built on its own.
-			var catalog: TrainingCatalog = load("res://data/training_catalog.tres")
-			var select: CanvasLayer = load("res://scripts/game/versus_select.gd").new()
-			select.setup = VersusSetup.new(InputBindings.KEYBOARD_CONTROLLER, catalog.presets.size())
-			select.presets.assign(catalog.presets)
-			root.add_child(select)
-			await process_frame
-			await process_frame
-			await dump("versus select", select._content)
-			select.show_characters()
-			await process_frame
-			await process_frame
-			await dump("versus characters", select._content)
-			print_buttons(select)
 		"online":
 			load("res://scripts/game/courtyard.gd")
 			var on: Node = load("res://scenes/online.tscn").instantiate()

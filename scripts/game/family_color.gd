@@ -3,7 +3,7 @@ extends RefCounted
 ## The account is a family and has one family color (docs/design/art-style.md, Family color; numbers Proposed,
 ## 2026-11-13): saved in the account's chest (AccountChest.family_color, so an Online account keeps it), drawn as the
 ## family sash on every character and as a thin band on slot banners and name plates, and sent with a character's
-## code so Versus, the Duel Pit and Online show each player's own family. View only: the sim never reads it.
+## code so the Duel Pit and Online show each player's own family. View only: the sim never reads it.
 ## "" is never picked (nothing drawn, an old save is unchanged); NONE is a picked "no sash".
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")

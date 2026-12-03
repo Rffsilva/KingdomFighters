@@ -12,7 +12,6 @@ extends SceneTree
 ## menu open; trainer: the character at the Trainer's rack; trainer_menu: his
 ## page (levelup: the level page after Level up; reset: Reset points).
 ## doors: the keep's doors (x=<px> y=<px> to stand elsewhere, e.g. y=-700 in a yard);
-## versus: a Versus match (preset 1 against the AI);
 ## touch=1 shows the touch controls; gust=1 (dungeon) knocks every wall torch as a Super would.
 
 const Courtyard := preload("res://scripts/game/courtyard.gd")
@@ -66,8 +65,6 @@ func _initialize() -> void:
 	elif _mode == "blacksmith" or _mode == "blacksmith_menu":
 		Courtyard.arrive_at = &"blacksmith"
 		_scene = load("res://scenes/courtyard.tscn").instantiate()
-	elif _mode == "versus":
-		_scene = load("res://scenes/versus.tscn").instantiate()
 	elif _mode == "doors":
 		# x=<px> puts the character in front of the keep wall at that x.
 		_scene = load("res://scenes/courtyard.tscn").instantiate()
@@ -141,8 +138,6 @@ func _process(_delta: float) -> bool:
 		_scene._use_after_end()
 		if _mode == "chest_loot" and _scene.reveal.visible and _scene.chest_loot == null:
 			_scene._break_chest()
-	if _mode == "versus" and _frames == 3:
-		_scene._start_fight()
 	# gust=1: a Super lands just west of every wall torch a few frames before the shot (the knocked flames).
 	if _mode == "dungeon" and _args.get("gust", "") == "1" and _frames == int(_args.get("frames", "45")) - 4:
 		for item in _scene.painter.dressing.wall_items:

@@ -32,7 +32,7 @@ const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const Screen := preload("res://scripts/game/characters_screen.gd")
-const VersusSelectScript := preload("res://scripts/game/versus_select.gd")
+const FighterLoadout := preload("res://scripts/game/fighter_loadout.gd")
 
 enum Tab { EQUIPMENT, SKILLS, BOOK }
 const TAB_NAMES := ["Equipment", "Skills", "Skill book"]
@@ -452,7 +452,7 @@ func _equipped_item(k: int):
 ## Returns them in slot order.
 func _skill_slots(p: FighterStats) -> Array[Button]:
 	var tiles: Array[Button] = []
-	_caption(_slots, VersusSelectScript.loadout_name(p))
+	_caption(_slots, FighterLoadout.loadout_name(p))
 	var row := _tile_row()
 	for k in CharacterSheet.SET_SIZE:
 		var a: ActionData = sheet.set_skills[k]

@@ -345,10 +345,10 @@ func _test_picked_moves() -> void:
 		presets += 1
 		_check(p.ender_pick + p.unique_pick > 0, "%s has a pick" % file)
 		var dressed := FighterStats.new()
-		(load("res://scripts/game/versus.gd") as GDScript).dress(dressed, p)
+		(load("res://scripts/game/fighter_loadout.gd") as GDScript).dress(dressed, p)
 		var pms := WeaponPicks.set_for(p.weapon)
 		_check(pms != null and dressed.weapon.heavy_attack == pms.ender(p.ender_pick) and dressed.weapon.unique == pms.unique(p.unique_pick),
-				"%s: Versus dresses the picked moves" % file)
+				"%s: dressing keeps the picked moves" % file)
 		_check(p.weapon.unique == pms.unique(0), "%s: the preset's own weapon stays the family's" % file)
 	_check(presets >= 20, "the presets were checked (%d)" % presets)
 
