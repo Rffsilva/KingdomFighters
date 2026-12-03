@@ -66,6 +66,11 @@ func _init() -> void:
 	add_child(_state)
 
 
+## A smaller icon, for the Blacksmith's tight column.
+func set_compact() -> void:
+	_icon.custom_minimum_size = Vector2(48, 48)
+
+
 ## The number rows as shown: {key, label, old, new, old_value, new_value, delta, better (1, -1, 0), plain}.
 func rows() -> Array[Dictionary]:
 	return _rows
@@ -90,17 +95,19 @@ func state_is_bad() -> bool:
 ## `preview_stats` the character with `item` worn instead of `worn` (the totals). Showing the worn piece
 ## itself gives plain numbers, no marks.
 func show_gear(item, worn, now_stats: FighterStats, preview_stats: FighterStats, state := "", state_bad := false,
-		rules: StatRules = null) -> void:
+		rules: StatRules = null, full := true) -> void:
 	var piece = _instance(item)
 	var old = _instance(worn)
 	_head(piece)
 	var r := rules if rules != null else (CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new())
 	var same: bool = piece != null and old != null and (piece == old or item == worn)
-	_fill_rows(piece, _versus(same, old), now_stats, preview_stats, r)
-	_fill_chips(piece, now_stats)
+	_fill_rows(piece, _versus(same, old), now_stats, preview_stats, r, full)
+	_fill_chips(piece, now_stats if full else null, full)
 	_foot(piece, state, state_bad)
 
 
+## `full` false is the Blacksmith's version: only the piece's own numbers (no weight, health or
+## requirement rows), `item` the piece one upgrade level up and `worn` the piece as it is.
 ## The piece shown on its own: plain numbers (the Gambler's prize, a bank tile with nothing to set it against).
 func show_plain(item, stats: FighterStats = null, state := "", state_bad := false, rules: StatRules = null) -> void:
 	var piece = _instance(item)
@@ -167,13 +174,14 @@ static func type_line(piece) -> String:
 func _foot(piece, state: String, state_bad: bool) -> void:
 	AttributeChips.fill_piece(_attrs, piece, 16) if piece != null else AttributeChips.fill(_attrs, [])
 	_state.text = state
+	_state.visible = state != ""
 	_state.add_theme_color_override("font_color", STYLE.health if state_bad else STYLE.grace_pale)
 
 
 # --- Number rows ---
 
 ## `old` null: plain numbers; &"bare": the slot is empty (everything counts from 0).
-func _fill_rows(piece, old, now_stats: FighterStats, preview: FighterStats, rules: StatRules) -> void:
+func _fill_rows(piece, old, now_stats: FighterStats, preview: FighterStats, rules: StatRules, full := true) -> void:
 	_rows.clear()
 	_clear(_rows_box)
 	if piece == null:
@@ -195,13 +203,14 @@ func _fill_rows(piece, old, now_stats: FighterStats, preview: FighterStats, rule
 		var barrier_was := _worth(was_armor, was_armor.barrier if was_armor else 0, s, rules)
 		if barrier_now > 0 or barrier_was > 0:
 			_row("barrier", "Barrier", barrier_was, barrier_now, plain)
-		_row("weight", "Weight", was_armor.weight if was_armor else 0, piece.weight, plain, true)
-		if not plain:
+		if full:
+			_row("weight", "Weight", was_armor.weight if was_armor else 0, piece.weight, plain, true)
+		if not plain and full:
 			var capacity := rules.carry_capacity(s)
 			var total := CharacterSheet.armor_weight(s.armor())
 			var with_it: int = total - (was_armor.weight if was_armor else 0) + piece.weight
 			_row("total_weight", WEIGHT_LABEL, total, with_it, false, true, "%d of %d" % [with_it, capacity], with_it > capacity)
-	if not plain and preview != null and now_stats != null:
+	if full and not plain and preview != null and now_stats != null:
 		var hp_now := rules.max_health(now_stats)
 		var hp_after := rules.max_health(after)
 		if hp_now != hp_after:
@@ -271,10 +280,10 @@ func _label(text: String, colour: Color) -> Label:
 
 # --- Requirement chips ---
 
-func _fill_chips(piece, stats: FighterStats) -> void:
+func _fill_chips(piece, stats: FighterStats, full := true) -> void:
 	_chips.clear()
 	_clear(_chips_box)
-	if piece == null:
+	if piece == null or not full:
 		return
 	for pair in StatMarks.requirements_of(piece):
 		var have: int = int(stats.get(pair[0])) if stats != null else pair[1]

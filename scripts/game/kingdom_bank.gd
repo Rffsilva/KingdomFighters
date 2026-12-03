@@ -41,6 +41,15 @@ func tab_names() -> Array:
 	return ["Bank", "Treasury"]
 
 
+## The Bank tab shows the compare card of the focused piece against what the character wears.
+func uses_card() -> bool:
+	return true
+
+
+func _card_state(piece) -> String:
+	return "A: take to the Armory" if piece in bank_pieces() else "A: put in the Kingdom Bank"
+
+
 ## The throne room's menus are built on this one and have no bank of their own.
 func uses_bank() -> bool:
 	return true
@@ -272,6 +281,11 @@ func _hint() -> String:
 
 
 func _fill_tab() -> Button:
+	# The Treasury has no pieces: its list takes the room of the card.
+	_list.get_parent().custom_minimum_size.x = 600 if tab == TREASURY_TAB else 380
+	_card.visible = tab != TREASURY_TAB
+	if tab != TREASURY_TAB:
+		_card.clear()
 	if tab == TREASURY_TAB:
 		return _fill_treasury()
 	_small(_list, ("Kingdom Bank, shared with your Kingdom: %d of %d pieces." if remote_kingdom != "" else
