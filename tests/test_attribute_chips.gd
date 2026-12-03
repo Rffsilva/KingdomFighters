@@ -67,7 +67,7 @@ func _test_menus() -> void:
 	_check(tiles.size() == 1, "the piece is a tile")
 	if tiles.size() == 1:
 		tiles[0].focus_entered.emit()
-		_check(menu._focus_attrs.get_child_count() == 2, "focusing a piece shows one chip per attribute")
+		_check(menu._card.find_children("AttributeChip*", "PanelContainer", true, false).size() == 2, "focusing a piece shows one chip per attribute")
 		_check(not menu._focus.text.contains("Lifesteal") and not menu._focus.text.contains("Vitality"), "the focus text names no attribute")
 		tiles[0].pressed.emit()
 	var row := AttributeChips.row()

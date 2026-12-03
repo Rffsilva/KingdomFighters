@@ -123,6 +123,7 @@ func _ready() -> void:
 	var left := VBoxContainer.new()
 	left.custom_minimum_size = Vector2(SLOTS_WIDTH, 0)
 	left.add_theme_constant_override("separation", 8)
+	MenuNav.mark_zone(left)
 	row.add_child(left)
 	_slots = VBoxContainer.new()
 	_slots.add_theme_constant_override("separation", 6)
