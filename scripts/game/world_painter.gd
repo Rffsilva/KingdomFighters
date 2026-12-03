@@ -636,7 +636,7 @@ const BARRIER_OF := {&"crypt": &"water", &"warcamp": &"trees", &"graveyard": &"t
 ## The palette color each kind of barrier is made from.
 const BARRIER_COLOR := {&"water": &"water", &"trees": &"moss", &"rock": &"rocks"}
 ## How dark the mass is next to the ground's own color, and how far its shadow reaches onto the road (px).
-const BARRIER_DARK := 0.62
+const BARRIER_DARK := 0.5
 const BARRIER_SHADE_PX := 110.0
 const BARRIER_BLOBS := 30
 ## The edge pieces: how far apart they stand along a boundary, and how far in from it their feet (px).
@@ -753,7 +753,8 @@ func _blobs_of(cell: Vector2i) -> PackedFloat32Array:
 
 ## One piece of the mass: a canopy, a swell of dark water or a boulder, by the barrier's kind.
 func _barrier_blob(canvas: CanvasItem, kind: StringName, s: Vector2, r: float, shade: float, i: int) -> void:
-	var col := _barrier_color().darkened(0.45 + 0.2 * shade).lerp(c(&"void"), 0.25)
+	var col := _barrier_color().darkened(BARRIER_DARK).lerp(c(&"void"), 0.35)
+	col = col.lightened(shade * 0.03) if shade > 0.0 else col.darkened(-shade * 0.22)
 	match kind:
 		&"water":
 			# A slow ripple: a pale arc over a dark swell.
@@ -764,11 +765,11 @@ func _barrier_blob(canvas: CanvasItem, kind: StringName, s: Vector2, r: float, s
 		&"rock":
 			_poly(canvas, [s + Vector2(-r * 0.8, 0), s + Vector2(-r * 0.3, -r * 0.55), s + Vector2(r * 0.4, -r * 0.5), s + Vector2(r * 0.85, 0.0),
 				s + Vector2(r * 0.2, r * 0.3)], col, false)
-			_poly(canvas, [s + Vector2(-r * 0.3, -r * 0.55), s + Vector2(r * 0.4, -r * 0.5), s + Vector2(r * 0.1, -r * 0.2)], col.lightened(0.14), false)
+			_poly(canvas, [s + Vector2(-r * 0.3, -r * 0.55), s + Vector2(r * 0.4, -r * 0.5), s + Vector2(r * 0.1, -r * 0.2)], col.lightened(0.07), false)
 		_:
 			canvas.draw_set_transform(s, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-			canvas.draw_circle(Vector2.ZERO, r * 0.8, Color(col, 0.9))
-			canvas.draw_circle(Vector2(-r * 0.2, -r * 0.2), r * 0.45, Color(col.lightened(0.12), 0.7))
+			canvas.draw_circle(Vector2.ZERO, r * 0.8, col)
+			canvas.draw_circle(Vector2(-r * 0.25, -r * 0.3), r * 0.45, col.lightened(0.035))
 			canvas.draw_set_transform(Vector2.ZERO)
 
 
@@ -856,15 +857,15 @@ func _draw_barrier_piece(canvas: CanvasItem, kind: StringName, s: Vector2, size:
 			# A tree: a dark trunk and a ragged canopy in three lobes, its lit side toward the light.
 			var h := (118.0 + 70.0 * _unit(k, 61)) * size
 			var bark := c(&"wood_dark").darkened(0.35)
-			var leaf := base.darkened(0.5)
+			var leaf := base.darkened(0.62)
 			var sway := sin(tick_now * 0.02 + k * 0.9) * 2.0
 			_shadow(canvas, s, 26.0 * size, 40.0 * size)
 			canvas.draw_line(s, s + Vector2(sway * 0.3, -h * 0.55), bark, 7.0 * size)
 			for j in 3:
 				var cx := (j - 1) * 24.0 * size + sway
 				var cy := -h * (0.62 + 0.14 * (j % 2))
-				_ellipse(canvas, s + Vector2(cx, cy), 34.0 * size, 38.0 * size, leaf.lightened(0.05 * j), false)
-			_ellipse(canvas, s + Vector2(-10.0 * size + sway, -h * 0.82), 20.0 * size, 22.0 * size, leaf.lightened(0.22), false)
+				_ellipse(canvas, s + Vector2(cx, cy), 34.0 * size, 38.0 * size, leaf.lightened(0.04 * j), true)
+			_ellipse(canvas, s + Vector2(-10.0 * size + sway, -h * 0.82), 20.0 * size, 22.0 * size, leaf.lightened(0.14), false)
 
 
 # --- Props, in depth order ---
@@ -1208,7 +1209,7 @@ func _draw_castle_gate(canvas: CanvasItem) -> void:
 	TerrainArt.draw_portcullis(canvas, Rect2(foot.x - GATE_PASSAGE + 20.0, foot.y - GATE_WALL_HEIGHT * 1.05, GATE_PASSAGE * 2.0 - 40.0, 34.0), style.iron)
 	canvas.draw_rect(arch, c(&"ink"), false, OUTLINE)
 	var pulse := 0.5 + 0.5 * sin(tick_now * 0.08)
-	_glow(canvas, foot + Vector2(0, -GATE_WALL_HEIGHT * 0.4), 150.0, 0.16 + 0.05 * pulse, Color(style.grace, 1.0))
+	_glow(canvas, foot + Vector2(0, -GATE_WALL_HEIGHT * 0.4), 90.0, 0.1 + 0.04 * pulse, Color(style.grace, 1.0))
 	for side in [-1.0, 1.0]:
 		_fire(canvas, foot + Vector2(side * (GATE_PASSAGE + 26.0), -GATE_WALL_HEIGHT - 22.0), int(side * 7) + 9, 0.8)
 		canvas.draw_line(foot + Vector2(side * (GATE_PASSAGE + 26.0), -GATE_WALL_HEIGHT - 20.0), foot + Vector2(side * (GATE_PASSAGE + 26.0), -GATE_WALL_HEIGHT + 24.0), style.wood, 5.0)

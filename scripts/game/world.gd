@@ -45,7 +45,7 @@ const USE_COOLDOWN := 20
 const MAP_AT := Vector2(1078, 70)
 const MAP_SIZE := 170.0
 ## The full map's size on screen (px).
-const FULL_MAP_SIZE := 560.0
+const FULL_MAP_SIZE := 440.0
 ## How far the Use prompt rises per unit of the phone's HUD scale (the Skill bar's height and gap).
 const PROMPT_LIFT := 100.0
 const SEEN_PX := 1700
@@ -1108,7 +1108,7 @@ func _draw_land(box: Rect2, big: bool) -> void:
 		_dot_in(box, map.hub, STYLE.bone, 3.0 * dot, k)
 	for i in map.braziers.size():
 		var lit := runner.beaten.has(map.region.boss_camps[i])
-		_dot_in(box, map.braziers[i], painter._flame_color(map.region.boss_camps[i]) if lit else STYLE.stone_light, 3.0 * dot, k)
+		_dot_in(box, map.braziers[i], painter._flame_color(map.region.boss_camps[i]) if lit else STYLE.bone.darkened(0.5), 3.0 * dot, k)
 	if seen.has("mast"):
 		_dot_in(box, map.mast, map.region.color(&"gold"), 3.0 * dot, k)
 	if seen.has("spring"):
@@ -1145,7 +1145,7 @@ func _dot_in(box: Rect2, p: Vector2i, color: Color, radius: float, k: float, squ
 func _draw_full_map() -> void:
 	_map_alpha = 1.0
 	_overlay.draw_rect(Rect2(Vector2.ZERO, Vector2(1280, 720)), Color(STYLE.ink, 0.78))
-	var box := Rect2(Vector2(640.0 - FULL_MAP_SIZE / 2.0, 372.0 - FULL_MAP_SIZE / 2.0), Vector2(FULL_MAP_SIZE, FULL_MAP_SIZE))
+	var box := Rect2(Vector2(640.0 - FULL_MAP_SIZE / 2.0, 345.0 - FULL_MAP_SIZE / 2.0), Vector2(FULL_MAP_SIZE, FULL_MAP_SIZE))
 	_overlay.draw_rect(box.grow(8), Color(STYLE.stone, 0.95))
 	_overlay.draw_rect(box.grow(8), STYLE.grace_dark, false, 3.0)
 	_overlay.draw_rect(box, Color(STYLE.ink, 0.9))
