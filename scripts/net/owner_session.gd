@@ -46,6 +46,8 @@ const BYE := 8
 const SWEEP_EVERY := 10
 const HISTORY := 24
 const OFFSET_WINDOW := 20
+## A monster that fell stays in the host's snapshots this many more snapshots.
+const KO_LISTED_SNAPSHOTS := 6
 ## The head start a host gives a telegraphed monster action (Proposed 12 ticks, 200 ms), for `make_game`.
 const DEFAULT_LEAD := 12
 
@@ -137,6 +139,7 @@ var _expect := {}
 var _hello_at := 0
 var _hello_sent_at := -100000
 var _extras_tick := {}
+var _ko_seen := {}
 
 
 ## A game for machine `my_seat`: each fighter of `presets` is a copy, and everyone else's is a replica. Machine 0
@@ -428,8 +431,16 @@ func _put_snapshot(b: StreamPeerBuffer) -> void:
 	var list: Array[int] = []
 	for i in range(seats, game.sim.fighters.size()):
 		var f := game.sim.fighters[i]
-		# Sleepers and the fallen are only listed now and then: they change rarely, and the sweep tells whoever missed it.
-		if sweep or not (f.dormant or f.status == FighterState.Status.KO):
+		# Sleepers and the fallen are only listed now and then (the fallen for a few snapshots after they fall, so
+		# the kill shows at once): they change rarely, and the sweep tells whoever missed it.
+		var fresh_ko := false
+		if f.status == FighterState.Status.KO:
+			if not _ko_seen.has(i):
+				_ko_seen[i] = _snap_count
+			fresh_ko = _snap_count - _ko_seen[i] < KO_LISTED_SNAPSHOTS
+		elif _ko_seen.has(i):
+			_ko_seen.erase(i)
+		if sweep or fresh_ko or not (f.dormant or f.status == FighterState.Status.KO):
 			list.append(i)
 	b.put_u16(list.size())
 	for i in list:
