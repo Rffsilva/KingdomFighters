@@ -814,6 +814,8 @@ func _test_kingdom(screen) -> void:
 		return
 	var opened := []
 	screen.open_scene = func(path): opened.append(path)
+	# The First fight a device's first character plays is test_tutorial's.
+	Screen.first_character_made = false
 	banner.pressed.emit()
 	_check(opened == [Screen.COURTYARD] and Screen.courtyard_slot == 0,
 		"the banner enters the courtyard with that character")

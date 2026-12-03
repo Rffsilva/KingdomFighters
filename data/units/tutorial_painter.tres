@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tutorial_painter"
+display_name = "Painter dummy"
+description = "The First fight's dummy: a strong attack that is painted on the ground before it lands, as monsters do. It plays no AI, the lesson presses its button."
+telegraphs = true

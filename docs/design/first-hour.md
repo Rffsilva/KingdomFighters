@@ -31,3 +31,6 @@ One line each on Weapon, Armor, Skills and Level, shown in the Gatekeeper's menu
 While stat points or Skill picks wait (`CharacterSheet.has_pending`) and the character is out in the courtyard, a pulsing **LEVEL UP!** shows under the place's name with an arrow toward the Trainer, and a **Take me to the Trainer** button (mouse and touch) puts the character at his rack. The loot summary already ends on "visit the Trainer".
 
 Tests: `tests/test_first_hour.gd`. Code: `stop_reveal.gd`, `loadout_check.gd`, `combat_ask_card.gd`, `courtyard.gd`, `dungeon_gate.gd`, `character_creator.gd`.
+
+## 14. First fight (built 2026-12-03, wording Proposed)
+After the quick-start creator, the first character's walk into the courtyard plays the **First fight** (five short lessons and a roles card, [tutorial.md](tutorial.md#first-fight-built-2026-12-03-wording-proposed)): skippable on every card, once per device, solo path only. The Helper keeps all three levels.

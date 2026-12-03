@@ -139,7 +139,7 @@ func _test_ordered_chain() -> void:
 	QuestBook.accept(s, _quest("tutorial_beginner"))
 	QuestBook.accept(s, _quest("tutorial_intermediate"))
 	done = QuestBook.refresh(s, ctx)
-	_check(done.size() == 1 and done[0].id == "tutorial_beginner", "the Beginner level finishes only its own quest")
+	_check(done.size() == 1 and done[0].id == "tutorial_beginner", "the First fight level finishes only its own quest")
 	# A far quest that is already met still waits for the ones before it.
 	s.level = 30
 	done = QuestBook.refresh(s, ctx)

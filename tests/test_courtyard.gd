@@ -508,7 +508,7 @@ func _test_scene() -> void:
 		names += 1
 	_check(names == TutorialCourse.LEVEL_NAMES.size() + 1, "the Helper offers each tutorial level and the Kingdom tour")
 	_check(menu._levels.get_child(names - 1).text.begins_with("Kingdom"), "the tour is the last button")
-	_check(menu._levels.get_child(0).text.begins_with("Beginner"), "the first is Beginner")
+	_check(menu._levels.get_child(0).text.begins_with("First fight"), "the first is the First fight")
 	menu.sheet = yard.character
 	menu.open()
 	var rb := InputEventJoypadButton.new()

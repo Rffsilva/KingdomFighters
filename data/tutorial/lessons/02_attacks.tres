@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LessonData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="LessonData" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
@@ -7,8 +7,7 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "The Combo attack is your fastest attack. Use it to hit first, to stop the opponent's attack and to start combos. When an enemy is close, attacks turn you toward it on their own, so you don't need to aim. Several hits in a row make a combo."
-instruction = "Hit the training dummy (the figure in front of you) 3 times with the Combo attack: {normal}."
+instruction = "Hit the dummy 3 times with your Combo attack: {normal}."
 goal = 1
 count = 3
 roles = Array[StringName]([&"light"])
@@ -16,38 +15,18 @@ demo = Array[String](["10 light", "40 light", "70 light"])
 
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2")
-intro = "Your Unique attack is slower and stronger than the Combo. Enemies can see it coming, so use it when they can't react, like right after another hit."
-instruction = "Hit the dummy with your Unique attack: {unique}."
+instruction = "Now hit it once with your Unique attack, slower and stronger: {unique}."
 goal = 1
 roles = Array[StringName]([&"heavy"])
 demo = Array[String](["10 unique"])
 
-[sub_resource type="Resource" id="step_3"]
-script = ExtResource("2")
-intro = "A combo is several attacks in a row. The simplest is the Combo chain: press the Combo again just as the first hit connects, and it continues into the second hit, then the third.\nA chain only continues when your hit connects (it hits or is blocked), not when it misses."
-instruction = "Press {normal} 3 times in a row as each hit connects, to chain the three hits."
-goal = 1
-roles = Array[StringName]([&"heavy"])
-min_combo = 2
-demo = Array[String](["10 light", "16 light", "26 light"])
-
-[sub_resource type="Resource" id="step_4"]
-script = ExtResource("2")
-intro = "You do not have to press every attack. Combat options let the game fire the kinds you choose, in every mode. Here it fires your Combo for you. Set it any time with the Trainer, or in Settings."
-instruction = "Stand near the dummy and do not press anything. The game hits it 3 times."
-goal = 1
-count = 3
-roles = Array[StringName]([&"light"])
-auto_flags = 1
-demo = Array[String](["120"])
-
 [resource]
 script = ExtResource("1")
-title = "Combo and Unique attacks"
-chapter = "Basics"
+title = "Attack"
+chapter = "Attack"
 level = 0
 player = ExtResource("3")
 player_pos = Vector2i(-60, 0)
 opponent = ExtResource("4")
 opponent_pos = Vector2i(0, 0)
-steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4")])
+steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2")])
