@@ -18,6 +18,9 @@ static func step(sim: CombatSim, index: int) -> void:
 	var unit := f.stats.unit
 	if f.status == FighterState.Status.KO or f.dormant:
 		return
+	if sim.scripted_monsters:
+		step_follower(sim, index, f, unit)
+		return
 	_start_phases(sim, index, f, unit)
 	_order_queue(f)
 	_feed_ward(sim, f, unit)
@@ -33,6 +36,23 @@ static func step(sim: CombatSim, index: int) -> void:
 	_ring(sim, index, f, unit)
 	_floor(sim, index, f, unit)
 	_endless_beam(sim, index, f, unit)
+
+
+## A boss on a machine that does not decide for monsters (party netcode, CombatSim.scripted_monsters): what the host
+## decides (the order of its moves, the ward, the banner, the hunt, the heat, the blink, the endless beam) arrives as
+## snapshots and started actions. What can hurt a player stays, so the victim's own machine decides the hit: the phase
+## count (from the Health it shows), the ice walls, the beam, the plague, the frenzy pools, the ring and the floor.
+static func step_follower(sim: CombatSim, index: int, f: FighterState, unit: UnitData) -> void:
+	var percent := f.health_milli * 100 / maxi(1, f.max_health() * 1000)
+	while f.boss_phase < unit.phases.size() and percent <= unit.phases[f.boss_phase].health_percent:
+		f.boss_phase += 1
+	_ice_walls(sim, index, f, unit)
+	_beam(sim, index, f)
+	_ramp(sim, index, f, unit)
+	_plague(sim, index, f, unit)
+	_frenzy(sim, index, f, unit)
+	_ring(sim, index, f, unit)
+	_floor(sim, index, f, unit)
 
 
 ## Phases start once the Health falls to their percent; every one crossed
