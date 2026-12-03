@@ -7,7 +7,13 @@ extends Resource
 
 const FIELD_HAND := &"field_hand"
 const BUILDER := &"builder"
-const TRADES: Array[StringName] = [FIELD_HAND, BUILDER]
+const COOK := &"cook"
+const TRADES: Array[StringName] = [FIELD_HAND, BUILDER, COOK]
+## Trades step 2: the hearth in the great hall (a yard of the cook, not in `yards`: the four field and build yards stay
+## four), the long table's spot, and the dishes in the order the cook picks them.
+const HEARTH := &"hearth"
+const FEAST := &"feast"
+const DISHES: Array[StringName] = [&"stew", &"pie", &"roast", &"honey_cake"]
 ## The work yards in display order: the spots of the courtyard.
 const YARDS: Array[StringName] = [&"work_farm", &"work_lumber", &"work_quarry", &"work_build"]
 const BUILD_YARD := &"work_build"
@@ -48,13 +54,23 @@ const BUILD_YARD := &"work_build"
 @export var session_gap_seconds := 120
 ## The week of the "This week" page, in seconds.
 @export var week_seconds := 604800
+## The Cook (Trades step 2): a pot is `pot_strokes` plain strokes and takes the Food `pot_food_minutes` of field work at the
+## Farm gather; a feast is `servings` servings, at most `table_max` wait on the table; a dish's effect is `dish_percent`.
+@export var pot_strokes := 60
+@export var pot_food_minutes := 4
+@export var servings := 4
+@export var table_max := 3
+## Dish id -> {name, level (the cook's level that opens it), kind ("gold", "cart", "xp", "renown"), percent}.
+@export var dishes: Dictionary = {}
 
 
 func has_yard(yard: StringName) -> bool:
-	return yards.has(str(yard))
+	return yards.has(str(yard)) or yard == HEARTH
 
 
 func trade_of(yard: StringName) -> StringName:
+	if yard == HEARTH:
+		return COOK
 	return StringName(str(Dictionary(yards.get(str(yard), {})).get("trade", "")))
 
 
@@ -64,6 +80,8 @@ func good_of(yard: StringName) -> StringName:
 
 
 func name_of(yard: StringName) -> String:
+	if yard == HEARTH:
+		return "The hearth"
 	return str(Dictionary(yards.get(str(yard), {})).get("name", str(yard)))
 
 
@@ -122,3 +140,46 @@ func progress(xp: int) -> Vector2i:
 	if level >= max_level:
 		return Vector2i(level_xp_step * (max_level - 1), level_xp_step * (max_level - 1))
 	return Vector2i(xp - xp_for(level), xp_for(level + 1) - xp_for(level))
+
+
+# --- The Cook (Trades step 2) ---
+
+## Millionths of Food one pot takes at a Farm of `farm_level`: what `pot_food_minutes` of field work gathers.
+func pot_food_micro(farm_level: int, castle: CastleConfig) -> int:
+	return field_cart(&"food", farm_level, castle) * pot_food_minutes * 1000000 / maxi(field_minutes, 1)
+
+
+## The fill a full pot holds, in the units work_stroke's scale counts (a plain stroke at level 1 is 1,000,000).
+func pot_full() -> int:
+	return pot_strokes * 1000000
+
+
+func dish_known(dish: StringName) -> bool:
+	return dishes.has(str(dish))
+
+
+## The cook's level that opens `dish` (99 for an unknown one).
+func dish_level(dish: StringName) -> int:
+	return int(Dictionary(dishes.get(str(dish), {})).get("level", 99))
+
+
+func dish_name(dish: StringName) -> String:
+	return str(Dictionary(dishes.get(str(dish), {})).get("name", str(dish)))
+
+
+## What the dish adds: "gold", "cart", "xp" or "renown" ("" for an unknown one).
+func dish_kind(dish: StringName) -> String:
+	return str(Dictionary(dishes.get(str(dish), {})).get("kind", ""))
+
+
+func dish_percent(dish: StringName) -> int:
+	return int(Dictionary(dishes.get(str(dish), {})).get("percent", 0))
+
+
+## The dishes a cook of `level` may pick, in order.
+func dishes_open(level: int) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for d in DISHES:
+		if dish_level(d) <= level:
+			out.append(d)
+	return out

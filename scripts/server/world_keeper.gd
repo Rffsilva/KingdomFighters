@@ -88,7 +88,7 @@ func reward(from: int, xp: int, gold: int, chests: int, god: bool, units: Array 
 	var slot: int = s.slot
 	var account: int = s.account
 	if xp > 0 or gold > 0:
-		state.grant(account, func(v): DungeonRewards.grant(v, slot, maxi(xp, 0), maxi(gold, 0), state.xp_tenths(kingdom)))
+		state.grant(account, func(v): DungeonRewards.grant(v, slot, maxi(xp, 0), maxi(gold, 0), state.xp_tenths(kingdom, account), state.renown_percent(kingdom, account)))
 	var levels := 0
 	var chest_xp := 0
 	var count := clampi(chests, 0, 64)
@@ -115,11 +115,12 @@ func reward(from: int, xp: int, gold: int, chests: int, god: bool, units: Array 
 			setup["survivors"] = false
 		setup["kingdom"] = kingdom
 		if kingdom != "":
-			var wild := PassiveEffects.world_perks(state.realm(kingdom).tree_ranks())
-			setup["perks"] = {"unique": int(wild.unique)} if boss else ({"unique": int(wild.unique), "jewel": int(wild.jewel)} if field_boss else {"gold": int(wild.gold)})
+			var wild := PassiveEffects.world_perks(state.ranks_of(kingdom, account))
+			setup["perks"] = {"unique": int(wild.unique), "cart": int(wild.get("cart", 0))} if boss else ({"unique": int(wild.unique), "jewel": int(wild.jewel), "cart": int(wild.get("cart", 0))} if field_boss else {"gold": int(wild.gold), "cart": int(wild.get("cart", 0))})
 		var got := DungeonReferee.grant_chest(state, {"account": account, "slot": slot}, seat, setup, boss, 0)
 		levels += maxi(int(got.levels), 0)
 		chest_xp += int(got.xp)
+	state.use_fed(kingdom, account)
 	_send.call(from, "WORLD|" + JSON.stringify({"levels": levels, "xp": chest_xp, "chests": count}))
 
 

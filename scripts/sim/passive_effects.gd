@@ -35,18 +35,18 @@ static func dungeon_perks(ranks: Dictionary, deep := false) -> Dictionary:
 		"gold": percent(ranks, &"delver_gold"), "cart": percent(ranks, &"delver_potion")}
 	if deep:
 		out["gold"] = int(out.gold) + percent(ranks, &"delver_sand")
-	return out
+	return FeastEffects.add_perks(out, ranks)
 
 
 ## The perks of a Survivor run's chest: the rarity roll.
 static func survivor_perks(ranks: Dictionary) -> Dictionary:
-	return {"rare": percent(ranks, &"survivor_rarity")}
+	return FeastEffects.add_perks({"rare": percent(ranks, &"survivor_rarity")}, ranks)
 
 
 ## The perks of the Open World's chests: {unique (a boss's), jewel (field bosses), gold (camps)} in percent.
 static func world_perks(ranks: Dictionary) -> Dictionary:
-	return {"gold": percent(ranks, &"wanderer_camp"), "unique": percent(ranks, &"wanderer_unique"),
-		"jewel": percent(ranks, &"wanderer_boss_jewel")}
+	return FeastEffects.add_perks({"gold": percent(ranks, &"wanderer_camp"), "unique": percent(ranks, &"wanderer_unique"),
+		"jewel": percent(ranks, &"wanderer_boss_jewel")}, ranks)
 
 
 ## A cart of goods raised by Caravan, whichever mode it came from.
@@ -61,5 +61,5 @@ static func bank_slots(ranks: Dictionary) -> int:
 
 ## Tenths of a percent more XP for a character under the highest level (Eager pupil).
 static func xp_tenths(ranks: Dictionary) -> int:
-	return percent(ranks, &"delver_study") * 10
+	return percent(ranks, &"delver_study") * 10 + FeastEffects.xp_tenths(ranks)
 

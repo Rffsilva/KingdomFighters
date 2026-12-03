@@ -134,8 +134,36 @@ func _save_realm(code: String) -> void:
 
 
 ## The Kingdom's Great Tree Eager pupil in tenths of a percent more XP (0 for no Kingdom): read from the server's own state.
-func xp_tenths(code: String) -> int:
-	return PassiveEffects.xp_tenths(realm(code).tree_ranks()) if code != "" else 0
+## With `account_id` it adds the Roast the member is fed with (Trades step 2).
+func xp_tenths(code: String, account_id := 0) -> int:
+	return PassiveEffects.xp_tenths(ranks_of(code, account_id)) if code != "" else 0
+
+
+## The percent more Renown the member's Honey cake gives the run now paid (0 for none).
+func renown_percent(code: String, account_id: int) -> int:
+	return FeastEffects.percent(ranks_of(code, account_id), "renown") if code != "" else 0
+
+
+## The Kingdom's tree ranks plus the dish `account_id` is fed with (key "_fed", read by FeastEffects), for the pay of a run.
+func ranks_of(code: String, account_id: int) -> Dictionary:
+	if code == "":
+		return {}
+	var state := realm(code)
+	var ranks := state.tree_ranks()
+	var dish := state.fed_of(str(account_id))
+	if dish != &"":
+		ranks[FeastEffects.KEY] = str(dish)
+	return ranks
+
+
+## A member's next run was paid: the dish they were fed with is used up. Returns it (&"" when none).
+func use_fed(code: String, account_id: int) -> StringName:
+	if code == "":
+		return &""
+	var dish := realm(code).use_fed(str(account_id))
+	if dish != &"":
+		_save_realm(code)
+	return dish
 
 
 func _realm_view(code: String, account_id: int) -> Dictionary:
@@ -193,6 +221,10 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 			return _work_op(code, account, state, op)
 		"realm_shift":
 			return _shift_op(code, account, state, op)
+		"realm_eat":
+			# Trades step 2: one serving of the oldest feast on the long table; the member is fed with its dish.
+			if state.eat(str(id)) != "":
+				return fail("no_feast")
 		"realm_tree_buy":
 			var why := state.tree_buy(StringName(str(op.get("passive", ""))))
 			if why != "":
@@ -411,6 +443,8 @@ func _work_op(code: String, account: Dictionary, state: KingdomState, op: Dictio
 	var shift_paid := _pay_shift(account, state, now, true)
 	var trade := TRADE_CONFIG.trade_of(yard)
 	var paid := {"goods": 0, "good": "", "seconds": 0, "renown": 0, "xp": 0, "strokes": 0, "level_up": false}
+	if yard == TradeConfig.HEARTH and str(op.get("dish", "")) != "":
+		state.pick_dish(StringName(str(op.dish)), trade_level(id, trade), str(account.name), TRADE_CONFIG)
 	if strokes > 0:
 		_work_seen[key] = {"yard": str(yard), "at": now}
 		paid = state.work_stroke(str(id), yard, strokes, int(op.get("clean", 0)), trade_level(id, trade), others, now, CASTLE_CONFIG,
@@ -989,7 +1023,7 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			return {"ok": true, "pieces": bank(code).pieces}
 		"bank_put", "bank_take":
 			return bank_move(code, id, name == "bank_put", op.get("piece"))
-		"realm_get", "realm_give", "realm_renown", "realm_tree_buy", "realm_tree_refund", "realm_tree_recommend", "realm_claim", "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_order_cancel", "realm_estate_build", "realm_estate_clear", "realm_swap", "realm_swear", "realm_unswear", "realm_cart", "realm_work", "realm_shift", "realm_map", "realm_collect", "realm_attack", "realm_settle_attack", "realm_upgrade", "realm_govern", "realm_ungovern", "realm_defend", "realm_settle_defence":
+		"realm_get", "realm_give", "realm_renown", "realm_tree_buy", "realm_tree_refund", "realm_tree_recommend", "realm_claim", "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_order_cancel", "realm_estate_build", "realm_estate_clear", "realm_swap", "realm_swear", "realm_unswear", "realm_cart", "realm_work", "realm_shift", "realm_eat", "realm_map", "realm_collect", "realm_attack", "realm_settle_attack", "realm_upgrade", "realm_govern", "realm_ungovern", "realm_defend", "realm_settle_defence":
 			return realm_op(name, code, account, op)
 		"send_confirmation":
 			if not mailer.enabled():

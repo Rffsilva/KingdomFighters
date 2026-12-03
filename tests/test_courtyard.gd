@@ -98,8 +98,8 @@ func _test_layout() -> void:
 		ids.append(s.id)
 		var area: Rect2i = s.area
 		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
-	_check(ids == [&"online", &"arena", &"duel_pit", &"gatekeeper", &"armory", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"wardrobe", &"weapon_master", &"book", &"open_world", &"timeline", &"gambler", &"work_farm", &"work_lumber", &"work_quarry", &"work_build", &"marshal", &"throne", &"table", &"roll", &"map", &"tree", &"stands", &"duel0", &"duel1"],
-		"the handlers, the shops, the Marshal, the four work yards, the great hall's five stations, the stands and the duel marks can be used")
+	_check(ids == [&"online", &"arena", &"duel_pit", &"gatekeeper", &"armory", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"wardrobe", &"weapon_master", &"book", &"open_world", &"timeline", &"gambler", &"work_farm", &"work_lumber", &"work_quarry", &"work_build", &"marshal", &"throne", &"table", &"roll", &"map", &"tree", &"hearth", &"feast", &"stands", &"duel0", &"duel1"],
+		"the handlers, the shops, the Marshal, the four work yards, the great hall's seven stations, the stands and the duel marks can be used")
 	# No two stops' areas overlap (each walk-up prompt is one stop's).
 	var spots := LAYOUT.spots()
 	for a in spots.size():

@@ -530,7 +530,7 @@ func _chest_ticks() -> int:
 func _perks() -> Dictionary:
 	var ranks := KingdomDues.my_ranks(account)
 	var perks := PassiveEffects.survivor_perks(ranks)
-	perks["gold"] = PassiveEffects.percent(ranks, &"survivor_lump")
+	perks["gold"] = int(perks.get("gold", 0)) + PassiveEffects.percent(ranks, &"survivor_lump")
 	return perks
 
 ## The run is over: its XP goes to the character, and a run that lasted long
@@ -554,10 +554,10 @@ func finish(result: String) -> void:
 			result == "won", character.fighter_stats(), run.bosses_killed, &"", 0, run.boss_kills, account.unique_misses, true, 0, false, _perks(), RUN_CONFIG.chest_bonus())
 		result_of = account.receive(loot, CHEST_CONFIG)
 		chest_xp = XpRules.chest_xp(XP_CONFIG, run.top_level, run.top_level, character.level, RUN_CONFIG.kill_xp_bonus_percent) * RUN_CONFIG.xp_percent / 100
-	account.gold += PassiveEffects.more(KingdomDues.my_ranks(account), &"survivor_coins", sim.gold)
+	account.gold += FeastEffects.more_gold(KingdomDues.my_ranks(account), PassiveEffects.more(KingdomDues.my_ranks(account), &"survivor_coins", sim.gold))
 	AccountStore.save(account, account_path)
-	xp_paid = character.xp_with_bonus(xp_banked + chest_xp, rules, KingdomDues.xp_tenths(account))
-	levels_gained = character.gain_xp(xp_banked + chest_xp, rules, XP_CONFIG, KingdomDues.xp_tenths(account))
+	xp_paid = character.xp_with_bonus(xp_banked + chest_xp, rules, KingdomDues.xp_tenths_pay(account))
+	levels_gained = character.gain_xp(xp_banked + chest_xp, rules, XP_CONFIG, KingdomDues.xp_tenths_pay(account))
 	xp_banked += chest_xp
 	character.bump_quest("survivors_runs")
 	# Quick study: a run may count for more on the Skill quests, decided by the run's seed.
