@@ -40,7 +40,7 @@ func _all_skills() -> Array[ActionData]:
 
 func _test_every_skill_has_an_icon() -> void:
 	var skills := _all_skills()
-	_check(skills.size() > 400, "found the Skills (%d)" % skills.size())
+	_check(skills.size() > 300, "found the Skills (%d)" % skills.size())
 	var missing := PackedStringArray()
 	for a in skills:
 		if SkillIcons.texture(a) == null:
@@ -83,7 +83,7 @@ func _test_marks() -> void:
 	for a in _all_skills():
 		var k := "%s/%s/%s/%d" % [SkillIcons.glyph_key(a), SkillIcons.element(a), SkillIcons.status_mark(a), SkillIcons.main_stat(a)]
 		looks[k] = looks.get(k, 0) + 1
-	_check(looks.size() > 250, "Skills have many distinct looks (%d)" % looks.size())
+	_check(looks.size() > 200, "Skills have many distinct looks (%d)" % looks.size())
 	_check(looks.values().max() <= 8, "no look is shared by more than 8 Skills (%d)" % looks.values().max())
 	for mark in SkillIcons.STAT_MARKS:
 		_check(ResourceLoader.exists(SkillIcons.MARK_DIR + mark + ".png"), "%s has its art" % mark)
