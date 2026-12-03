@@ -23,6 +23,7 @@ extends SceneTree
 ## sex=1, hair=3, markings=3, jewelry=7, custom=hair_color:40a0c0, modal=1 (the color picker), facing=1, edit=1 for a character already made).
 
 const GearChest := preload("res://scripts/game/gear_chest.gd")
+const SkillStand := preload("res://scripts/game/skill_stand.gd")
 const GearMenu := preload("res://scripts/game/gear_menu.gd")
 const ACCOUNT := "user://shots_account.json"
 const SAVE := "user://shots_roster.json"
@@ -219,7 +220,8 @@ func _initialize() -> void:
 		_smith.account_path = ACCOUNT
 		get_root().add_child(_smith)
 		return
-	_chest = GearChest.new()
+	# The Skills pages live on the Skill book stand (2026-12-03), the rest on the Armory.
+	_chest = SkillStand.new() if _mode in ["chest_skills", "chest_book"] else GearChest.new()
 	get_root().add_child(_chest)
 
 
@@ -418,13 +420,13 @@ func _process(_delta: float) -> bool:
 	if _frames == 3 and _chest:
 		_chest.open(_roster, 0)
 		if _mode == "chest_skills":
-			_chest.show_tab(GearChest.Tab.SKILLS, int(_args.get("slot", "1")))
+			_chest.show_tab(SkillStand.Tab.EQUIPPED, int(_args.get("slot", "1")))
 		if _mode == "chest_book":
 			# slot=-1 is the last page (the Ascension), -2 the one before.
 			var page := int(_args.get("slot", "0"))
 			if page < 0:
 				page = SkillQuests.visible_themes(_chest.sheet).size() + page
-			_chest.show_tab(GearChest.Tab.BOOK, page)
+			_chest.show_tab(SkillStand.Tab.QUESTS, page)
 		if _mode == "chest_armor":
 			_chest.show_tab(GearChest.Tab.EQUIPMENT, GearChest.HANDS + ArmorData.Slot.CHEST)
 		if _mode == "chest_diff":

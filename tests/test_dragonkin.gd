@@ -104,13 +104,13 @@ func _test_map() -> void:
 		if c.has("boss"):
 			ids.append(c.boss)
 	_check(ids == ZONE.boss_camps, "a yard for each field boss, in order")
-	_check(map.braziers.size() == 4 and map.camps.size() == 9, "four braziers and nine camps")
+	_check(map.braziers.size() == 4 and map.camps.size() >= 12, "four braziers and the camps")
 	_check(map.camps[0].purpose == &"hatchery" and map.camps[0].spawns.size() == 6, "the hatchery has its own pack")
 	var decor_kinds := {}
 	for d in map.decor:
 		decor_kinds[d.kind] = true
 	_check(decor_kinds.has(&"egg_clutch") and decor_kinds.has(&"rune_stone"), "the camps carry dragonkin decor")
-	_check(map.camps[5].spawns[0].unit == &"dragonkin_skaldrake", "the first boss yard holds Skaldrake")
+	_check(map.camps[map.camps.size() - 4].spawns[0].unit == &"dragonkin_skaldrake", "the first boss yard holds Skaldrake")
 	_check(WorldRun.ALL.has(ZONE) and WorldRun.ALL.has(ARENA) and ZONE.arena == ARENA, "the zone and its arena are in WorldRun.ALL")
 	_check(WorldRun.zone_for(28) == ZONE and WorldRun.zone_for(3) != ZONE, "a level 28 goes to the Cinder Spine")
 	var arena := WorldGenerator.generate_arena(ARENA, 3, 1, 28)

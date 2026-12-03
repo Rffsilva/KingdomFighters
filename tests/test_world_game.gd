@@ -222,10 +222,14 @@ func test_peers_agree_at_a_camp() -> void:
 
 func test_peers_agree_in_a_boss_yard() -> void:
 	_camp = 5
+	var g := _game()
+	for k in g.map.camps.size():
+		if g.map.camps[k].get("boss", &"") == &"snaggle":
+			_camp = k
 	var p := _party(2, 8, 3, 4, 3, 8)
 	_play(p, PLAY_TICKS + 500)
 	_check(_converged(p), "all three should have played the whole script")
-	_check((p.sessions[0].game as WorldGame).runner.camps[5].field != null, "the boss yard's mechanic is running")
+	_check((p.sessions[0].game as WorldGame).runner.camps[_camp].field != null, "the boss yard's mechanic is running")
 	_agree(p)
 
 

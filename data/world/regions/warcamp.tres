@@ -10,8 +10,9 @@ id = &"warcamp"
 name = "The Bloodfields"
 theme = &"warcamp"
 levels = Vector2i(11, 15)
-half_px = 3000
-cells = 5
+half_px = 6000
+cells = 10
+layout_seed = 2202
 decor = {
 &"warband": [[&"banner", Vector2i(0, 0)], [&"tent", Vector2i(-160, -100)], [&"tent", Vector2i(160, -100)], [&"fire", Vector2i(0, 80)], [&"shrine_orc", Vector2i(-150, 50)]],
 &"war_forge": [[&"anvil", Vector2i(0, 0)], [&"fire", Vector2i(-100, 40)], [&"tent", Vector2i(150, -110)], [&"rack", Vector2i(-150, -90)], [&"shrine_orc", Vector2i(150, 50)]]

@@ -25,8 +25,10 @@ func _init() -> void:
 	_test_full_armory_refuses()
 	_test_shared_between_characters()
 	_test_vault_migration()
-	await _test_jewels()
 	await _test_back_button()
+	await _test_gear_only()
+	await _test_compare_card()
+	_test_badges()
 	await _test_list_keeps_room()
 	DirAccess.remove_absolute(TEST_ACCOUNT)
 	DirAccess.remove_absolute(TEST_ROSTER)
@@ -210,15 +212,14 @@ func _test_vault_migration() -> void:
 	_check(again.pieces.size() == 3, "migrating twice changes nothing")
 
 
-## Jewels are the Armory's items (shown there, used at the Celestial Blacksmith).
 ## B steps back from the list to the slots and never closes the Armory; Start does.
 func _test_back_button() -> void:
 	var roster := CharacterRoster.new(TEST_ROSTER)
 	roster.slots[0] = _fighter("Bea")
 	var menu = await _menu(roster)
-	menu.show_tab(GearChest.Tab.SKILLS)
+	menu.show_tab(GearChest.Tab.EQUIPMENT)
 	await process_frame
-	var tile: Control = menu._list.find_children("*", "Button", true, false)[0]
+	var tile: Control = menu._list.find_children("*", "ItemTile", true, false)[0]
 	tile.grab_focus()
 	var b := InputEventAction.new()
 	b.action = "ui_cancel"
@@ -233,34 +234,105 @@ func _test_back_button() -> void:
 	start.pressed = true
 	menu._input(start)
 	_check(not menu.visible, "Start closes the Armory")
-
-
-func _test_jewels() -> void:
-	var roster := CharacterRoster.new(TEST_ROSTER)
-	roster.slots[0] = _fighter("Ivo")
-	var menu = await _menu(roster)
-	menu.account.jewels.assign([3, 2, 1])
-	menu._refresh(false)
-	var found := 0
-	for t in menu._list.find_children("*", "ItemTile", true, false):
-		if str(t.tooltip_text).begins_with("Jewel of"):
-			found += 1
-	_check(found == 3, "the Armory shows the 3 jewels")
 	menu.queue_free()
 
 
+## The Armory is gear only: one page, no tabs, no jewels, no Skills, no Kingdom Bank button.
+func _test_gear_only() -> void:
+	var roster := CharacterRoster.new(TEST_ROSTER)
+	roster.slots[0] = _fighter("Ivo")
+	var menu = await _menu(roster)
+	await process_frame
+	var texts := []
+	for b in menu.find_children("*", "Button", true, false):
+		if not b is ItemTile:
+			texts.append(str(b.text))
+	_check(not texts.has("Skills") and not texts.has("Skill book") and not texts.has("Equipment"), "no tab buttons (%s)" % [texts])
+	_check(not texts.has("Kingdom Bank"), "no Kingdom Bank button")
+	_check(not "TAB_NAMES" in menu.get_script().get_script_constant_map(), "no tab names")
+	var jewels := 0
+	for t in menu.find_children("*", "ItemTile", true, false):
+		if str(t.tooltip_text).begins_with("Jewel of"):
+			jewels += 1
+	_check(jewels == 0, "no jewel tiles")
+	_check(menu.card != null and menu.card.visible and not menu._stats_scroll.visible, "the compare card shows, the full stats are off by default")
+	for want in ["Defense", "Barrier", "Weight", "Health"]:
+		_check(menu._totals.find_child("Total_" + want, true, false) != null, "the totals show " + want)
+	menu._stats_toggle.button_pressed = true
+	menu._toggle_stats()
+	_check(menu._stats_scroll.visible and not menu.card.visible, "the Character toggle swaps the card for the stats")
+	menu.queue_free()
 
-## A long detail text must not squeeze the choice list (once the text drew over
-## the grid): the list scroll keeps its least height and the detail is bounded.
+
+## The card: a better piece shows green up rows, a worse one red down rows, the worn one plain numbers.
+func _test_compare_card() -> void:
+	var roster := CharacterRoster.new(TEST_ROSTER)
+	var c := _fighter("Ivo")
+	c.stats[0] = 100
+	c.stats[4] = 100
+	roster.slots[0] = c
+	var menu = await _menu(roster)
+	var worn: ArmorData = _armor(ArmorData.Slot.CHEST, 1)
+	var better: ArmorData = _armor(ArmorData.Slot.CHEST, 3)
+	var now: FighterStats = c.to_preset(menu.CATALOG.presets, menu.BASE)
+	var card: CompareCard = menu.card
+	card.show_gear(better, worn, now, now, "A: wear", false, menu.rules)
+	var up := _row_of(card, "defense")
+	_check(not up.is_empty() and up.better == 1 and up.delta > 0, "a better piece: Defense is green up (%s)" % [up])
+	card.show_gear(worn, better, now, now, "A: wear", false, menu.rules)
+	var down := _row_of(card, "defense")
+	_check(not down.is_empty() and down.better == -1 and down.delta < 0, "a worse piece: Defense is red down")
+	var heavier := _row_of(card, "weight")
+	_check(heavier.is_empty() or heavier.better != 1 or heavier.delta < 0, "lower Weight counts as better")
+	card.show_gear(worn, worn, now, now, "Worn", false, menu.rules)
+	_check(_row_of(card, "defense").get("plain", false), "the worn piece shows plain numbers")
+	_check(card.state_text() == "Worn" and not card.state_is_bad(), "the state line says Worn")
+	# A piece the character cannot wear: a red chip with have / need and the lock reason.
+	var weak := _fighter("Weak")
+	roster.slots[0] = weak
+	menu.open(roster, 0)
+	var steep: ArmorData = null
+	for a in POOL.entry_of(&"barbarian").armor:
+		if a.slot == ArmorData.Slot.CHEST and a.requirement > 0 and not menu.meets(a) and (steep == null or a.requirement > steep.requirement):
+			steep = a
+	_check(steep != null, "a chest piece the new character cannot wear exists")
+	if steep != null:
+		var why: String = menu.lock_reason(GearChest.HANDS + int(ArmorData.Slot.CHEST), steep)
+		_check(why.begins_with("Needs "), "the lock reason names the stat (%s)" % why)
+		var weak_stats: FighterStats = weak.to_preset(menu.CATALOG.presets, menu.BASE)
+		card.show_gear(steep, weak.armor[ArmorData.Slot.CHEST], weak_stats, weak_stats, why, true, menu.rules)
+		var chips := card.chips()
+		_check(not chips.is_empty() and not chips[0].met and chips[0].have < chips[0].need, "a failed requirement is an unmet chip")
+		var chip_view = card.find_child("Chip_*", true, false)
+		_check(chip_view != null and chip_view.get_meta("met") == false, "the unmet chip is shown")
+		_check(card.state_is_bad() and card.state_text() == why, "the lock reason shows in red")
+	menu.queue_free()
+
+
+func _row_of(card: CompareCard, key: String) -> Dictionary:
+	for r in card.rows():
+		if r.key == key:
+			return r
+	return {}
+
+
+## Choice tiles carry a corner badge: green up for better, red down for worse, none when worn or locked.
+func _test_badges() -> void:
+	var worn: ArmorData = _armor(ArmorData.Slot.CHEST, 1)
+	var better: ArmorData = _armor(ArmorData.Slot.CHEST, 3)
+	_check(GearChest.choice_badge(better, worn, false, false) == 1, "a better piece gets the up badge")
+	_check(GearChest.choice_badge(worn, better, false, false) == -1, "a worse piece gets the down badge")
+	_check(GearChest.choice_badge(better, worn, true, false) == 0, "a locked piece gets the lock, no badge")
+	_check(GearChest.choice_badge(worn, worn, false, false) == 0, "the worn piece gets none")
+
+
+## The choice list keeps its room.
 func _test_list_keeps_room() -> void:
 	var roster := CharacterRoster.new(TEST_ROSTER)
 	roster.slots[0] = _fighter("Ivo")
 	var menu = await _menu(roster)
-	menu._show_detail("Name\n" + "A very long description. ".repeat(80))
 	await process_frame
 	await process_frame
 	var scroll: ScrollContainer = menu._list.get_parent()
-	_check(scroll.size.y >= GearChest.LIST_MIN_HEIGHT - 1, "the list keeps its room under a long detail (%s)" % scroll.size.y)
-	var detail_scroll: Control = menu._detail.get_parent().get_parent().get_parent()
-	_check(detail_scroll.size.y <= GearChest.DETAIL_HEIGHT + 1, "the detail stays in its own region (%s)" % detail_scroll.size.y)
+	_check(scroll.size.y >= GearChest.LIST_MIN_HEIGHT - 1, "the list keeps its room (%s)" % scroll.size.y)
 	menu.queue_free()

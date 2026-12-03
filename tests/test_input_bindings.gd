@@ -151,7 +151,8 @@ func test_no_input_does_two_things() -> void:
 			var seen := {}
 			for entry in InputBindings.ACTIONS:
 				var codes := b.binding(device, entry[0])
-				if codes.is_empty():
+				# The Open World's full map shares View with Reset: they are read in different scenes.
+				if codes.is_empty() or entry[0] == "map":
 					continue
 				_check(not seen.has(codes), "%s %s: %s shares %s with %s" % [preset, device, entry[0], codes, seen.get(codes, "")])
 				seen[codes] = entry[0]
@@ -234,6 +235,9 @@ func test_touch_has_every_action() -> void:
 	var actions := TouchControls.BUTTONS.map(func(b): return b.action)
 	for entry in InputBindings.ACTIONS:
 		if entry[0].begins_with("move_") or entry[0] == "step_frame":
+			continue
+		# The Open World's full map: its touch side is a tap on the minimap, no button.
+		if entry[0] == "map":
 			continue
 		# The battle orders' touch side is three buttons (order_push, order_hold, order_fall_back), no wheel.
 		var covered: bool = actions.has(entry[0]) or actions.any(func(a): return str(a).begins_with(entry[0] + "_"))

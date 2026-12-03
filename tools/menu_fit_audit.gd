@@ -218,6 +218,31 @@ func _find_button(node: Node, starts: String) -> BaseButton:
 	return null
 
 
+## Saves an account with a few pieces in the Armory and the Kingdom Bank (a better one, a worse one, one
+## whose requirements are not met) and some jewels, so the gear screens are measured with something in them.
+func _stock_account(c: CharacterSheet) -> void:
+	var chest := AccountChest.new()
+	var pool: GearPool = load("res://data/loot/gear_pool.tres")
+	var gear: GearPoolEntry = pool.entry_of(&"barbarian")
+	var pieces: Array[LootItem] = []
+	for want in [[ArmorData.Slot.CHEST, 3], [ArmorData.Slot.CHEST, 1], [ArmorData.Slot.PANTS, 4], [ArmorData.Slot.HELM, 2]]:
+		for a in gear.armor:
+			if a.slot == want[0] and a.tier == want[1]:
+				pieces.append(LootItem.new(a, 1, &"barbarian"))
+				break
+	for w in gear.weapons:
+		pieces.append(LootItem.new(w, 2, &"barbarian"))
+		break
+	for k in pieces.size():
+		if k % 2 == 0:
+			chest.pieces.append(pieces[k])
+		else:
+			chest.kingdom.append(pieces[k])
+	chest.jewels.assign([3, 2, 1, 1, 1])
+	chest.gold = 500
+	AccountStore.save(chest, "user://audit_account.json")
+
+
 func _add(n: Node) -> Node:
 	root.add_child(n)
 	return n
@@ -277,23 +302,16 @@ func _case(which: String) -> void:
 			await _check("courtyard_info", m)
 			paused = false
 			m.queue_free()
-		"armory_super":
-			# The Armory's Skills tab on the Super slot: the modifiers page.
+		"skill_book", "skill_book_quests":
+			# The Skill book stand: Equipped (a Special equipped, a locked one in the list) and Quests.
 			var roster := CharacterRoster.new("user://audit_roster.json")
 			var hero := _sheet()
-			# A Super that has modifiers, learned and equipped.
-			for sup in hero.CATALOG.supers:
-				if sup != null and sup.is_body_skill() and SkillUpgrades.has_tree(sup):
-					hero.supers.append(sup)
-					hero.set_skills[2] = sup
-					break
 			roster.slots[0] = hero
-			var m: Node = load("res://scripts/game/gear_chest.gd").new()
+			var m: Node = load("res://scripts/game/skill_stand.gd").new()
 			m.set("account_path", "user://audit_account.json")
 			_add(m)
+			m.next_tab = 1 if which == "skill_book_quests" else 0
 			m.open(roster, 0)
-			var tabs: Array = m.get_script().get_script_constant_map().get("Tab", {}).values()
-			m.show_tab(tabs[1], 2)
 			await _check(which, m)
 			m.queue_free()
 		"marshal":
@@ -483,13 +501,25 @@ func _case(which: String) -> void:
 			else:
 				m = load("res://scripts/game/celestial_blacksmith.gd").new()
 			m.set("account_path", "user://audit_account.json")
+			roster.slots[0].stats[0] = 40
+			_stock_account(roster.slots[0])
 			_add(m)
 			m.open(roster, 0)
+			if which == "armory":
+				m.wearable_only = false
+				# The Chest slot, on its second choice: a piece to set against the worn one.
+				m.show_tab(0, 3)
+				await process_frame
+				var tiles: Array = m._list.find_children("*", "ItemTile", true, false)
+				if tiles.size() > 1:
+					tiles[1].grab_focus()
 			await _check(which, m)
 			# Every other tab of the screen (its tabs are buttons, not a TabContainer).
 			var tabs: Array = m.get_script().get_script_constant_map().get("Tab", {}).values()
 			if tabs.is_empty():
 				tabs = m.get_script().get_base_script().get_script_constant_map().get("Tab", {}).values()
+			if which == "armory":
+				tabs = []  # one page: Tab.SKILLS and Tab.BOOK are dead names
 			for t in tabs:
 				if t == tabs[0]:
 					continue
@@ -554,7 +584,7 @@ func run() -> void:
 			names.append(a)
 	if names.is_empty():
 		names = ["herald", "herald_online", "warden", "weapon_master", "marshal", "helper", "gate", "courtyard_menu", "courtyard_pen",
-			"settings", "help", "text_prompt", "color_prompt", "combat_ask", "tour_card", "tutorial_menu", "sound_test", "quest_log", "main", "characters", "online", "timeline", "world_gate", "gambler", "blacksmith", "bank", "armory", "kingdoms", "weapon_master_2", "help_all", "glossary_all", "courtyard_pages", "armory_super",
+			"settings", "help", "text_prompt", "color_prompt", "combat_ask", "tour_card", "tutorial_menu", "sound_test", "quest_log", "main", "characters", "online", "timeline", "world_gate", "gambler", "blacksmith", "bank", "armory", "skill_book", "skill_book_quests", "kingdoms", "weapon_master_2", "help_all", "glossary_all", "courtyard_pages",
 			"castle", "throne", "castle_table", "realm", "loot", "world_desk", "duel_card"]
 	for n in names:
 		await _case(n)

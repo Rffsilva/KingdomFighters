@@ -21,6 +21,8 @@ var _level := -1
 var _kingdom := 0
 ## The best Depth of the Deep this character cleared, drawn as an hourglass and a number beside the Kingdom chip (0 hides it).
 var _deep := 0
+## The dish the member is fed with (Trades step 2), drawn as its picture left of the Deep chip ("" hides it).
+var _fed := &""
 var _xp := 0
 var _need := 0
 var _waiting := 0
@@ -54,6 +56,14 @@ func show_kingdom(level: int) -> void:
 	if level == _kingdom:
 		return
 	_kingdom = level
+	queue_redraw()
+
+
+## The dish the member ate and has not used yet (&"" for none).
+func show_fed(dish: StringName) -> void:
+	if dish == _fed:
+		return
+	_fed = dish
 	queue_redraw()
 
 
@@ -116,6 +126,10 @@ func _draw() -> void:
 		var right := size.x - MARGIN - DEEP_OFFSET - (_kingdom_width(font) if _kingdom > 0 else 0.0)
 		draw_string(font, Vector2(right - tw, y - 4.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.hud_text(FONT_SIZE), STYLE.grace)
 		_draw_hourglass(Vector2(right - tw - 12.0, y - 11.0), 16.0)
+	if _fed != &"":
+		var shift := _kingdom_width(font) if _kingdom > 0 else 0.0
+		shift += (font.get_string_size(str(_deep), HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.hud_text(FONT_SIZE)).x + DEEP_OFFSET + 16.0) if _deep > 0 else 0.0
+		DishIcons.draw(self, Vector2(size.x - MARGIN - shift - 24.0, y - 10.0), 22.0, _fed, STYLE)
 	if _gain_ticks > 0:
 		var fade := clampf(float(_gain_ticks) / FADE_TICKS, 0.0, 1.0)
 		var tint := STYLE.grace_pale

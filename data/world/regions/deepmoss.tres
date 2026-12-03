@@ -10,8 +10,9 @@ id = &"deepmoss"
 name = "The Deepmoss"
 theme = &"troll_caverns"
 levels = Vector2i(16, 20)
-half_px = 3000
-cells = 5
+half_px = 6000
+cells = 10
+layout_seed = 3303
 decor = {
 &"stew_pit": [[&"cauldron", Vector2i(0, 0)], [&"cauldron", Vector2i(-130, 50)], [&"rack", Vector2i(140, -70)], [&"fire", Vector2i(0, 80)], [&"shrine_troll", Vector2i(150, 50)]],
 &"quarry": [[&"anvil", Vector2i(0, 0)], [&"bomb_crate", Vector2i(130, 50)], [&"rack", Vector2i(-150, -60)], [&"fire", Vector2i(-80, 80)], [&"shrine_troll", Vector2i(-170, 30)]]

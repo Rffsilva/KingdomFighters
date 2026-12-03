@@ -40,6 +40,7 @@ static func fill(sim: CombatSim, index: int, raw: SimInput) -> SimInput:
 	input.special_extra = raw.special_extra
 	input.pick = raw.pick
 	input.restock = raw.restock
+	input.flame = raw.flame
 	input.order = raw.order
 	input.normal = raw.normal and flags & AutoFlags.COMBO == 0
 	# With a shield Y is Block, which stays in the player's hands.

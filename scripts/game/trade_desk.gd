@@ -30,6 +30,8 @@ var _others := 0
 var _others_yard := &""
 var _others_at := 0
 var _member := ""
+## The dish the cook picked for the next pot (&"" for the pot's own).
+var _dish := &""
 ## The strokes not yet reported: {yard, strokes, clean, since}.
 var _batch := {"yard": &"", "strokes": 0, "clean": 0, "since": 0}
 
@@ -52,6 +54,9 @@ func yards() -> Array[StringName]:
 	return TradeConfig.YARDS.duplicate()
 
 
+## A feast was eaten (the member is fed) or a pot became a feast: the view redraws the table and the fed mark.
+signal feast_changed
+
 ## The trade that works `yard` (&"" for an unknown one).
 func trade_of(yard: StringName) -> StringName:
 	return TRADE.trade_of(yard)
@@ -72,6 +77,8 @@ func level_progress(trade: StringName) -> Vector2i:
 ## order) and often 0 at low levels, so `micro` (millionths per stroke) and `per_minute` (units a minute of plain
 ## strokes) say it exactly. `others` is the friends at the yard (Online), `order_name` and `order_left` (seconds) the running order.
 func preview(yard: StringName) -> Dictionary:
+	if yard == TradeConfig.HEARTH:
+		return _hearth_preview()
 	var trade := TRADE.trade_of(yard)
 	var good := TRADE.good_of(yard)
 	var state := _kingdom()
@@ -120,12 +127,89 @@ func flush() -> void:
 	if not is_online():
 		_work_local(yard, strokes, clean)
 		return
-	_ask({"op": "realm_work", "yard": str(yard), "strokes": strokes, "clean": clean}, func(a: Dictionary):
+	var op := {"op": "realm_work", "yard": str(yard), "strokes": strokes, "clean": clean}
+	if yard == TradeConfig.HEARTH and _dish != &"":
+		op["dish"] = str(_dish)
+	_ask(op, func(a: Dictionary):
 		_others_yard = yard
 		_others_at = _now()
 		_emit_online_shift(a.get("shift", {}) if a.get("ok", false) else {})
 		if a.get("ok", false) and a.get("paid") is Dictionary:
-			paid.emit(yard, _result(a.paid)))
+			paid.emit(yard, _result(a.paid))
+			if int(a.paid.get("feasts", 0)) > 0:
+				feast_changed.emit())
+
+
+## The hearth's plate (Trades step 2): {good "food", dish, dish_name, pot_percent (0 to 99), food (in the stores), food_per_pot
+## (units, rounded up), blocked ("", "food" or "table"), others, per_minute (percent of a pot a minute of plain strokes fills)}.
+func _hearth_preview() -> Dictionary:
+	var state := _kingdom()
+	var cook := level(TradeConfig.COOK)
+	var mult := TRADE.multiplier(cook, _others if _others_yard == TradeConfig.HEARTH and _now() - _others_at <= TRADE.party_window_seconds else 0)
+	var dish := _dish if _dish != &"" and TRADE.dish_level(_dish) <= cook else state.pot_dish(TRADE)
+	if int(state.pot.get("filled", 0)) > 0:
+		dish = state.pot_dish(TRADE)
+	var per_pot := TRADE.pot_food_micro(state.building_level(CastleConfig.producer_of(&"food")), CASTLE)
+	return {"good": "food", "dish": str(dish), "dish_name": TRADE.dish_name(dish), "per_stroke": 0, "micro": 0, "others": 0,
+		"pot_percent": int(state.pot.get("filled", 0)) * 100 / TRADE.pot_full(), "food": state.goods_of(&"food"),
+		"food_per_pot": (per_pot + 999999) / 1000000, "blocked": state.cook_blocked(_member_id(), CASTLE, TRADE),
+		"per_minute": mult * 60 / maxi(TRADE.stroke_seconds, 1) * 100 / maxi(TRADE.pot_strokes, 1) / 100, "order_name": "", "order_left": 0}
+
+
+## The dishes in order: [{id, name, kind, percent, level, open}], `open` for the cook's level now.
+func dishes() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var cook := level(TradeConfig.COOK)
+	for d in TradeConfig.DISHES:
+		out.append({"id": d, "name": TRADE.dish_name(d), "kind": TRADE.dish_kind(d), "percent": TRADE.dish_percent(d),
+			"level": TRADE.dish_level(d), "open": TRADE.dish_level(d) <= cook})
+	return out
+
+
+## The cook picks `dish` for the next pot (one pick a pot: the running pot keeps its own). False when the dish is not open yet.
+func pick_dish(dish: StringName) -> bool:
+	if not TRADE.dish_known(dish) or TRADE.dish_level(dish) > level(TradeConfig.COOK):
+		return false
+	_dish = dish
+	return true
+
+
+## The dish the next stroke cooks.
+func picked() -> StringName:
+	return StringName(str(_hearth_preview().dish))
+
+
+## The feasts on the long table: [{dish, servings, cook}], the oldest first.
+func feasts() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for f in _kingdom().feasts:
+		out.append({"dish": str(f.dish), "servings": int(f.servings), "cook": str(f.cook)})
+	return out
+
+
+## The dish the member is fed with (&"" when none).
+func fed() -> StringName:
+	if not is_online():
+		return AccountStore.load_saved(account_path).realm.fed_of(KingdomDues.LOCAL_MEMBER)
+	return _kingdom().fed_of(_member_id())
+
+
+## Eats one serving at the long table: the member is fed with the oldest feast's dish. Calls `done` with whether it worked.
+func eat(done := Callable()) -> void:
+	if not is_online():
+		var account := _load()
+		var why := account.realm.eat(KingdomDues.LOCAL_MEMBER)
+		if why == "":
+			_keep_local(account)
+			feast_changed.emit()
+		if done.is_valid():
+			done.call(why == "")
+		return
+	_ask({"op": "realm_eat"}, func(a: Dictionary):
+		if a.get("ok", false):
+			feast_changed.emit()
+		if done.is_valid():
+			done.call(bool(a.get("ok", false))))
 
 
 ## The member's timer shift: {yard (&"" for none), started, ends, waiting (seconds run and not yet paid)}.
@@ -181,11 +265,11 @@ func refresh(done := Callable()) -> void:
 			done.call())
 
 
-## This week's rows at the throne: [{name, renown, goods, built}], one per member who did something this week.
+## This week's rows at the throne: [{name, renown, goods, built, feasts}], one per member who did something this week.
 func week() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for row in _kingdom().tally(_now() / TRADE.week_seconds):
-		out.append({"name": str(row.name), "renown": int(row.renown), "goods": int(row.goods), "built": int(row.built)})
+		out.append({"name": str(row.name), "renown": int(row.renown), "goods": int(row.goods), "built": int(row.built), "feasts": int(row.get("feasts", 0))})
 	return out
 
 
@@ -197,12 +281,16 @@ func _work_local(yard: StringName, strokes: int, clean: int) -> void:
 	var at := _now()
 	var shifted := _shift_local(account, true)
 	var xp0 := int(account.trades.get(str(trade), 0))
+	if yard == TradeConfig.HEARTH and _dish != &"":
+		account.realm.pick_dish(_dish, TRADE.level_of(xp0), LOCAL_NAME, TRADE)
 	var res := account.realm.work_stroke(KingdomDues.LOCAL_MEMBER, yard, strokes, clean, TRADE.level_of(xp0), 0, at, CASTLE, KINGDOM, TRADE, LOCAL_NAME)
 	account.trades[str(trade)] = xp0 + int(res.xp)
 	res["level_up"] = TRADE.level_of(xp0 + int(res.xp)) > TRADE.level_of(xp0)
 	_keep_local(account)
 	_emit_shift(shifted)
 	paid.emit(yard, _result(res))
+	if int(res.get("feasts", 0)) > 0:
+		feast_changed.emit()
 
 
 ## Pays the member's shift on the device (ended when `stop`); {} with none, else {yard, result}. Adds the XP to `account`.
@@ -252,7 +340,8 @@ func _load() -> AccountChest:
 
 func _result(r: Dictionary) -> Dictionary:
 	return {"goods": int(r.get("goods", 0)), "seconds": int(r.get("seconds", 0)), "renown": int(r.get("renown", 0)),
-		"xp": int(r.get("xp", 0)), "level_up": bool(r.get("level_up", false)), "good": str(r.get("good", "")), "strokes": int(r.get("strokes", 0))}
+		"xp": int(r.get("xp", 0)), "level_up": bool(r.get("level_up", false)), "good": str(r.get("good", "")), "strokes": int(r.get("strokes", 0)),
+		"food": int(r.get("food", 0)), "feasts": int(r.get("feasts", 0))}
 
 
 func _xp(trade: StringName) -> int:
@@ -291,6 +380,7 @@ func _ask(op: Dictionary, done: Callable) -> void:
 			_trades = AccountStore.clean_trades(a.get("trades", {}))
 			online_trades = _trades.duplicate()
 			_others = int(a.get("others", _others))
+			KingdomDues.online_member = _member
 			KingdomDues.note_online(_state)
 		done.call(a)
 	if request.is_valid():

@@ -1,11 +1,11 @@
 extends SceneTree
 ## Headless test of the Skill tree screen (trinity step 6b): a tile for every node, a press spends a
 ## point, the budget shows inactive nodes, Reset gives the points back, Back and Start close it, and
-## the Armory's trees page opens it. Run with:
+## the Skill book stand opens it. Run with:
 ##   godot --headless --path . --script res://tests/test_skill_tree_screen.gd
 
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
-const GearChest := preload("res://scripts/game/gear_chest.gd")
+const SkillStand := preload("res://scripts/game/skill_stand.gd")
 
 var _failures: Array[String] = []
 
@@ -78,14 +78,14 @@ func _run() -> void:
 	screen._input(back)
 	_check(closed[0], "Back closes the screen")
 	await process_frame
-	# The Armory's trees page opens it.
-	var chest := GearChest.new()
+	# The Skill book stand opens it.
+	var chest := SkillStand.new()
 	chest.set("account_path", "user://test_tree_account.json")
 	root.add_child(chest)
 	chest.open(roster, 0)
 	var opened: SkillTreeScreen = chest.open_tree(skill, fighter)
 	await process_frame
-	_check(opened != null and opened.skill == skill and chest.is_ancestor_of(opened), "the Armory opens the tree of a Skill")
+	_check(opened != null and opened.skill == skill and chest.is_ancestor_of(opened), "the Skill book stand opens the tree of a Skill")
 	opened._close()
 	await process_frame
 	if _failures.is_empty():

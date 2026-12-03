@@ -2,7 +2,7 @@ extends Node2D
 ## The Open World (docs/design/open-world.md, goblin-lands.md): an outing into a region, the Scrapmoor first. A map the
 ## seed made (WorldMap), played in the combat sim by a WorldRunner (camps that come in asleep, wake, give a chest),
 ## drawn by WorldPainter with the view-only life of WorldAlive on top. The whole fight kit works, solo. Walk, wake a
-## camp, win, Interact at its chest; Interact at the waypoint (or Esc, Leave) goes home to the courtyard. A fall wakes you at the
+## camp, win, Interact at its chest; Interact at the castle gate (or Esc, Leave) goes home to the courtyard. A fall wakes you at the
 ## outpost with the unopened chests of cleared camps lost. XP and the coins you picked up are kept whatever happens;
 ## chests are paid into the Armory the moment they open (closing the game loses nothing).
 
@@ -44,6 +44,8 @@ const USE_COOLDOWN := 20
 ## The minimap: top right, its size on screen, and how close counts as seen (pixels).
 const MAP_AT := Vector2(1078, 70)
 const MAP_SIZE := 170.0
+## The full map's size on screen (px).
+const FULL_MAP_SIZE := 440.0
 ## How far the Use prompt rises per unit of the phone's HUD scale (the Skill bar's height and gap).
 const PROMPT_LIFT := 100.0
 const SEEN_PX := 1700
@@ -114,6 +116,15 @@ var _fall_ticks := 0
 var _cooldown := USE_COOLDOWN
 ## An online party: the Quartermaster was asked, the next tick's input carries it.
 var _restock_ask := false
+## An online party: the flame was asked for, the next tick's input carries it.
+var _flame_ask := false
+## The full map is up (M, the pad's View, a tap on the minimap), the lattice cells seen so far (fog for the rest), and the
+## fade of a ride on a flame (1 to 0, in the boss's color). View-side only.
+var _map_open := false
+var _cells_seen := {}
+var _fade := 0.0
+var _fade_color := Color.WHITE
+var _last_px := Vector2i.ZERO
 var _overlay := Node2D.new()
 var _font: Font
 var _prompt := ""
@@ -250,6 +261,8 @@ func _physics_process(_delta: float) -> void:
 	if sim == null or outcome != "":
 		return
 	var state := bindings.poll()
+	if state.map.pressed and not map.open_cells.is_empty() and not menu.is_open():
+		_map_open = not _map_open
 	# Walking away from the Quartermaster or the board closes its window (an Online party plays on and can be pushed off).
 	if desk.is_open():
 		var spot := map.quartermaster if desk.kind == WorldDesk.Kind.QUARTERMASTER else map.board
@@ -282,6 +295,7 @@ func _physics_process(_delta: float) -> void:
 	# A camp's musician practising the land's tune: heard from afar, gone the moment they see you.
 	SoundPlayer.tune(SoundScore.camp_tune(SoundScore.land_of(map.region.music)), alive.music_heard())
 	_discover()
+	_watch_jump()
 	if _fall_ticks > 0:
 		_fall_ticks -= 1
 		if _fall_ticks == 0 and online == null:
@@ -396,6 +410,8 @@ func _read_events(list: Array = runner.events) -> void:
 				if e.fighter == me:
 					SoundPlayer.sfx(&"quartermaster")
 					_say("Quartermaster: \"Patched up. %d gold from the party's coins.\"" % runner.restock_cost())
+			"flame_ride":
+				_on_flame_ride(e)
 			"fire_out":
 				pass
 				_say("A ritual fire goes out. %d burn." % e.left if e.left > 0 else "Every fire is out!")
@@ -475,8 +491,8 @@ func _boss_beaten(id: StringName) -> void:
 	SoundPlayer.fall(SoundScore.sting(land, map.arena, 0 if map.arena else runner.braziers_lit()))
 	SoundPlayer.music(map.region.music)
 	character.note_quest(WorldRun.boss_flag(id))
-	character.earn_renown(PassiveEffects.more(KingdomDues.my_ranks(account), &"wanderer_renown",
-		CharacterSheet.KINGDOM.god_renown if map.arena else CharacterSheet.KINGDOM.field_boss_renown))
+	character.earn_renown(FeastEffects.more_renown(KingdomDues.my_ranks(account), PassiveEffects.more(KingdomDues.my_ranks(account), &"wanderer_renown",
+		CharacterSheet.KINGDOM.god_renown if map.arena else CharacterSheet.KINGDOM.field_boss_renown)))
 	if map.arena:
 		# The god: its flag (and so its title, RaceGod.title) is kept; the message comes with `god_beaten`.
 		roster.save()
@@ -490,7 +506,7 @@ func _boss_beaten(id: StringName) -> void:
 		if rewind_tip != "":
 			_say(rewind_tip)
 	else:
-		_say("%s falls. Its brazier burns at the outpost. %d of %d lit." % [_boss_name(id), runner.braziers_lit(), map.region.boss_camps.size()])
+		_say("%s falls. Its flame stands in its yard and its brazier burns in the clearing. %d of %d lit." % [_boss_name(id), runner.braziers_lit(), map.region.boss_camps.size()])
 
 
 # --- Online ---
@@ -514,6 +530,9 @@ func _online_tick(state: Dictionary) -> bool:
 	if _restock_ask:
 		typed |= 1 << NetInput.RESTOCK_BIT
 		_restock_ask = false
+	if _flame_ask:
+		typed |= 1 << NetInput.FLAME_BIT
+		_flame_ask = false
 	var advanced := online.step(typed)
 	if online.desynced():
 		OnlineMode.notice = "The party's game went out of step. You are back at the gate."
@@ -561,12 +580,14 @@ func _find_prompt() -> String:
 		return ""
 	if runner.chest_at(me) >= 0:
 		return "open the chest"
-	if runner.near(me, map.waypoint):
-		return "leave for the courtyard"
+	if runner.near(me, map.gate):
+		return "Return to the castle"
 	if not map.arena and runner.near(me, map.quartermaster, 100):
 		return "restock (%d gold)" % runner.restock_cost() if runner.needs_restock(me) else "talk to the Quartermaster"
 	if not map.arena and runner.near(me, map.board, 100):
 		return "claim your bounties" if _ready_bounty() >= 0 else "read the board"
+	if _flame_here() >= 0:
+		return "Ride the flame"
 	if runner.near(me, map.hoard_gate, 170):
 		return ("enter the %s" if runner.hoard_gate_open() else "look at the %s") % map.region.gate_name
 	for i in map.braziers.size():
@@ -586,17 +607,22 @@ func _use() -> void:
 	var chest := runner.chest_at(me)
 	if chest >= 0:
 		_open_chest(chest)
-	elif runner.near(me, map.waypoint):
+	elif runner.near(me, map.gate):
 		finish("left")
 	elif not map.arena and runner.near(me, map.quartermaster, 100):
 		_open_quartermaster()
 	elif not map.arena and runner.near(me, map.board, 100):
 		_board()
+	elif not map.arena and runner.flame_spot(me) >= 0 and (runner.flame_spot(me) < 100 or runner.flame_ready(runner.flame_spot(me) - 100)):
+		if _flame_here() >= 0:
+			_ride_flame()
+		else:
+			_say("The flame will not carry you while something in that yard is awake.")
 	elif runner.near(me, map.hoard_gate, 170):
 		if runner.hoard_gate_open():
 			_enter_god()
 		else:
-			_say("The %s is barred. Light all four braziers at the outpost to open it." % map.region.gate_name)
+			_say("The %s is barred. Light all four braziers in the clearing to open it." % map.region.gate_name)
 	elif _brazier_at() >= 0:
 		var boss: StringName = map.region.boss_camps[_brazier_at()]
 		_say("%s's brazier burns." % _boss_name(boss) if runner.beaten.has(boss) else "A cold brazier. It will burn when %s falls." % _boss_name(boss))
@@ -611,6 +637,45 @@ func _use() -> void:
 		_enter_crypt()
 	elif runner.near(me, map.region_gate, 160):
 		_say("The road north is shut for now. The castle's south gate lets you pick your land.")
+
+
+## The spot (see WorldRunner.flame_spot) when the flame or lit brazier here can carry the party now, else -1.
+func _flame_here() -> int:
+	if map.arena:
+		return -1
+	var spot := runner.flame_spot(me)
+	return spot if spot >= 0 and runner.flame_ready(spot % 100) else -1
+
+
+## Interact at a flame or a lit brazier: alone the sim carries the party at once, in an online party the input does.
+func _ride_flame() -> void:
+	if online != null:
+		_flame_ask = true
+	else:
+		if runner.ride_flame(me):
+			_on_flame_ride(runner.events[runner.events.size() - 1])
+
+
+## A ride on a flame began (this machine's party): the fade takes the boss's color, a line says where it goes.
+func _on_flame_ride(e: Dictionary) -> void:
+	_fade = 1.0
+	_fade_color = painter._flame_color(e.boss)
+	SoundPlayer.sfx(&"gate_open", 0.7)
+	_last_px = Vector2i(sim.fighters[me].pos / CombatSim.UNITS_PER_PX)
+	view.center_on(sim.fighters[me].pos)
+	var to_hub: bool = (e.to - map.hub).length() < 1500
+	_say("The flame carries you to its brazier in the clearing." if to_hub else "The flame carries you back to %s's yard." % _boss_name(e.boss))
+
+
+## A jump of the fighter's place (a flame rode it, or a note of the party moved it): fade and look at once.
+func _watch_jump() -> void:
+	var px := Vector2i(sim.fighters[me].pos / CombatSim.UNITS_PER_PX)
+	if _fall_ticks == 0 and (px - _last_px).length_squared() > 500 * 500 and _last_px != Vector2i.ZERO:
+		if _fade < 0.5:
+			_fade = 1.0
+		view.center_on(sim.fighters[me].pos)
+	_last_px = px
+	_fade = maxf(_fade - 0.035, 0.0)
 
 
 ## The first Crypt floor the character may enter (0 when it has none open).
@@ -846,6 +911,12 @@ func _stand_up() -> void:
 
 func _discover() -> void:
 	var p := Vector2i(sim.fighters[me].pos / CombatSim.UNITS_PER_PX)
+	# The lattice cell the player stands in and the open cells beside it show on the full map.
+	if not map.open_cells.is_empty():
+		var here := map.cell_of(p)
+		for d in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if not _cells_seen.has(here + d) and map.open_cells.has(here + d):
+				_cells_seen[here + d] = true
 	for k in map.camps.size():
 		_see("camp%d" % k, map.camps[k].center, p)
 	_see("mast", map.mast, p)
@@ -880,6 +951,11 @@ func _on_menu_closed() -> void:
 func _input(event: InputEvent) -> void:
 	if character == null or outcome != "":
 		return
+	# A tap on the minimap opens the full map; a tap on the full map closes it.
+	if (event is InputEventScreenTouch and event.pressed) and map != null and not map.open_cells.is_empty():
+		var at: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * event.position
+		if _map_open or Rect2(MAP_AT, Vector2(MAP_SIZE, MAP_SIZE)).grow(8.0).has_point(at):
+			_map_open = not _map_open
 	if ((event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE)
 			or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START)):
 		get_viewport().set_input_as_handled()
@@ -916,14 +992,14 @@ func finish(result: String, go_home := true) -> void:
 	touch.release_all()
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	xp_banked = runner.xp
-	xp_paid = character.xp_with_bonus(xp_banked, rules, KingdomDues.xp_tenths(account))
+	xp_paid = character.xp_with_bonus(xp_banked, rules, KingdomDues.xp_tenths_pay(account))
 	# A party shares the coins on the floor.
 	var gold := sim.gold / maxi(online.present().size(), 1) if online != null else sim.gold
 	if online != null and server_pays:
 		# The server pays the XP, the coins and a chest for each one opened, and the vault comes back with it.
 		online.link.ask_server("WORLD|%d|%d|%d|%d|%s" % [xp_banked, gold, _server_chests, 1 if _god_chest else 0, ",".join(_server_units)])
 	else:
-		levels_gained = character.gain_xp(xp_banked, rules, XP_CONFIG, KingdomDues.xp_tenths(account))
+		levels_gained = character.gain_xp(xp_banked, rules, XP_CONFIG, KingdomDues.xp_tenths_pay(account))
 		account.gold += gold
 		AccountStore.save(account, account_path)
 		character.bump_quest("world_outings")
@@ -968,6 +1044,13 @@ func _draw_overlay() -> void:
 	_overlay.draw_string(_font, Vector2(line_x, 56 + line_size - 13), line, HORIZONTAL_ALIGNMENT_LEFT, -1, line_size, Color(STYLE.bone, 0.8))
 	# Under the HUD's bars and its gold coin (it sat on the Health bar): the HUD already counts the gold.
 	_overlay.draw_string(_font, Vector2(MAP_AT.x, MAP_AT.y + MAP_SIZE + 20.0), "Kills %d" % runner.kills, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.hud_text(13), Color(STYLE.bone, 0.8))
+	if not map.open_cells.is_empty():
+		_overlay.draw_string(_font, Vector2(MAP_AT.x, MAP_AT.y + MAP_SIZE + 38.0), "%s: full map" % bindings.map_names(), HORIZONTAL_ALIGNMENT_LEFT, -1,
+			UiTheme.hud_text(12), Color(STYLE.bone, 0.7))
+	if _map_open and not map.open_cells.is_empty():
+		_draw_full_map()
+	if _fade > 0.0:
+		_overlay.draw_rect(Rect2(Vector2.ZERO, Vector2(1280, 720)), Color(_fade_color.lerp(Color.WHITE, 0.35), 0.85 * _fade))
 	touch.interact_name = ""
 	if _prompt != "" and not desk.is_open():
 		# Over the Skill bar, which grows on a phone (UiTheme.hud_scale).
@@ -989,28 +1072,49 @@ func _bubble(center: Vector2, text: String, color: Color, alpha := 1.0) -> void:
 	_overlay.draw_string(_font, rect.position + Vector2(14, 23), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 
 
-## The minimap: the map's ground in coarse squares, what has been seen, the outpost and the player.
+## The minimap: the open cells seen so far (the land's shape), what has been seen, the castle gate and the player.
 func _draw_minimap() -> void:
-	var k := MAP_SIZE / float(map.half_px * 2)
 	var box := Rect2(MAP_AT, Vector2(MAP_SIZE, MAP_SIZE))
 	# Faded while a fighter stands under it, so it never hides a monster.
 	_map_alpha = view.hud_alpha(box.grow(3))
 	_overlay.draw_rect(box.grow(3), Color(STYLE.ink, 0.85 * _map_alpha))
-	var n := map.ground.size()
-	var cell := MAP_SIZE / n
-	for r in n:
-		for c in n:
-			_overlay.draw_rect(Rect2(MAP_AT + Vector2(c, r) * cell, Vector2(cell + 0.5, cell + 0.5)), _faded(map.region.color(map.ground[r][c]).darkened(0.1)))
+	_draw_land(box, false)
 	_overlay.draw_rect(box.grow(3), _faded(STYLE.grace_dark), false, 2.0)
-	_dot(map.outpost, STYLE.bone, 4.0, k)
+
+
+## The land on `box`: the cells seen (all of them once the Beacon is lit), then the places and the player. `big` is the full map.
+func _draw_land(box: Rect2, big: bool) -> void:
+	var k := box.size.x / float(map.half_px * 2)
+	var open_all := _beacon or map.open_cells.is_empty()
+	if map.open_cells.is_empty():
+		var n := map.ground.size()
+		var cell := box.size.x / n
+		for r in n:
+			for c in n:
+				_overlay.draw_rect(Rect2(box.position + Vector2(c, r) * cell, Vector2(cell + 0.5, cell + 0.5)), _faded(map.region.color(map.ground[r][c]).darkened(0.1)))
+	else:
+		var side := float(map.cell_px) * k
+		for cell in map.open_cells:
+			if not (open_all or _cells_seen.has(cell)):
+				continue
+			var at := box.position + Vector2(cell) * side
+			var mid := Vector2i(-map.half_px + cell.x * map.cell_px + map.cell_px / 2, -map.half_px + cell.y * map.cell_px + map.cell_px / 2)
+			_overlay.draw_rect(Rect2(at, Vector2(side + 0.5, side + 0.5)), _faded(map.region.color(map.ground_at(mid)).darkened(0.05 if big else 0.1).lerp(STYLE.stone_light, 0.25)))
+			if big:
+				_overlay.draw_rect(Rect2(at, Vector2(side, side)), _faded(STYLE.ink, 0.35), false, 1.0)
+	var dot := 1.8 if big else 1.0
+	_dot_in(box, map.gate, STYLE.grace, 4.5 * dot, k, true)
+	if not map.open_cells.is_empty():
+		_dot_in(box, map.hub, STYLE.bone, 3.0 * dot, k)
+	for i in map.braziers.size():
+		var lit := runner.beaten.has(map.region.boss_camps[i])
+		_dot_in(box, map.braziers[i], painter._flame_color(map.region.boss_camps[i]) if lit else STYLE.bone.darkened(0.5), 3.0 * dot, k)
 	if seen.has("mast"):
-		_dot(map.mast, map.region.color(&"gold"), 3.0, k)
+		_dot_in(box, map.mast, map.region.color(&"gold"), 3.0 * dot, k)
 	if seen.has("spring"):
-		_dot(map.spring, STYLE.mana, 3.0, k)
+		_dot_in(box, map.spring, STYLE.mana, 3.0 * dot, k)
 	if seen.has("crypt"):
-		_dot(map.crypt_gate, STYLE.bone.darkened(0.3), 3.0, k)
-	if seen.has("gate"):
-		_dot(map.region_gate, STYLE.bone.darkened(0.3), 3.0, k)
+		_dot_in(box, map.crypt_gate, STYLE.bone.darkened(0.3), 3.0 * dot, k)
 	for i in map.camps.size():
 		if not seen.has("camp%d" % i):
 			continue
@@ -1018,18 +1122,43 @@ func _draw_minimap() -> void:
 		var col := STYLE.health.lightened(0.2) if state != WorldRunner.Camp.CLEARED else STYLE.grace.darkened(0.2)
 		if runner.camps[i].chest == WorldRunner.Chest.READY:
 			col = STYLE.grace
-		_dot(map.camps[i].center, col, 6.0 if runner.is_hard(i) and state != WorldRunner.Camp.CLEARED else 4.0, k, true)
+		var boss: bool = map.camps[i].has("boss")
+		_dot_in(box, map.camps[i].center, col, (6.0 if boss or (runner.is_hard(i) and state != WorldRunner.Camp.CLEARED) else 4.0) * (1.4 if big else 1.0), k, true)
+		if boss and not map.arena and state == WorldRunner.Camp.CLEARED:
+			var b := map.region.boss_camps.find(map.camps[i].boss)
+			if b >= 0 and b < map.flames.size():
+				_dot_in(box, map.flames[b], painter._flame_color(map.camps[i].boss), 3.0 * dot, k)
 	var me_px := Vector2(sim.fighters[me].pos / CombatSim.UNITS_PER_PX)
-	_overlay.draw_circle(MAP_AT + (me_px + Vector2(map.half_px, map.half_px)) * k, 3.5, _faded(STYLE.grace_pale, 0.8))
+	_overlay.draw_circle(box.position + (me_px + Vector2(map.half_px, map.half_px)) * k, 3.5 * dot, _faded(STYLE.grace_pale, 0.8))
 
 
-func _dot(p: Vector2i, color: Color, radius: float, k: float, square := false) -> void:
-	var at := MAP_AT + (Vector2(p) + Vector2(map.half_px, map.half_px)) * k
+func _dot_in(box: Rect2, p: Vector2i, color: Color, radius: float, k: float, square := false) -> void:
+	var at := box.position + (Vector2(p) + Vector2(map.half_px, map.half_px)) * k
 	if square:
 		_overlay.draw_rect(Rect2(at - Vector2(radius, radius), Vector2(radius, radius) * 2.0), _faded(color, 0.7))
 		_overlay.draw_rect(Rect2(at - Vector2(radius, radius), Vector2(radius, radius) * 2.0), _faded(STYLE.ink), false, 1.0)
 	else:
 		_overlay.draw_circle(at, radius, _faded(color, 0.7))
+
+
+## The full map over the screen: the land as far as it has been seen, with a title and how to close it.
+func _draw_full_map() -> void:
+	_map_alpha = 1.0
+	_overlay.draw_rect(Rect2(Vector2.ZERO, Vector2(1280, 720)), Color(STYLE.ink, 0.78))
+	var box := Rect2(Vector2(640.0 - FULL_MAP_SIZE / 2.0, 345.0 - FULL_MAP_SIZE / 2.0), Vector2(FULL_MAP_SIZE, FULL_MAP_SIZE))
+	_overlay.draw_rect(box.grow(8), Color(STYLE.stone, 0.95))
+	_overlay.draw_rect(box.grow(8), STYLE.grace_dark, false, 3.0)
+	_overlay.draw_rect(box, Color(STYLE.ink, 0.9))
+	_draw_land(box, true)
+	var title := map.region.name
+	_overlay.draw_string(_font, Vector2(640.0 - _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x / 2.0, box.position.y - 22.0), title,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 24, STYLE.grace)
+	var legend := "Gold square: the castle gate   Dots: the clearing's braziers   Squares: camps   Flames: boss yards"
+	_overlay.draw_string(_font, Vector2(640.0 - _font.get_string_size(legend, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x / 2.0, box.end.y + 32.0), legend,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(STYLE.bone, 0.8))
+	var hint := "%s closes the map" % bindings.map_names()
+	_overlay.draw_string(_font, Vector2(640.0 - _font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x / 2.0, box.end.y + 56.0), hint,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(STYLE.grace_pale, 0.9))
 
 
 ## `color` at the minimap's strength now; `least` keeps a dot readable on a faded map.

@@ -28,6 +28,9 @@ var _zoom := 0.0
 var _level := 3
 var _arch := &"barbarian"
 var _frames := 0
+## win=1: every field boss counts as beaten (flames burn, braziers lit); fullmap=1: the full map open on a partly walked land.
+var _win := false
+var _fullmap := false
 
 
 func _initialize() -> void:
@@ -46,6 +49,8 @@ func _initialize() -> void:
 				var xy := kv[1].split(",")
 				_god_spot = Vector2i(int(xy[0]), int(xy[1]))
 			"nohud": _nohud = kv[1] == "1"
+			"win": _win = kv[1] == "1"
+			"fullmap": _fullmap = kv[1] == "1"
 			"zoom": _zoom = float(kv[1])
 			"level": _level = int(kv[1])
 			"arch": _arch = StringName(kv[1])
@@ -79,6 +84,9 @@ func _spot() -> Vector2i:
 		"crypt": return m.crypt_gate + Vector2i(0, 160)
 		"gate": return m.region_gate + Vector2i(0, 160)
 		"hoard": return m.hoard_gate + Vector2i(0, 160)
+		"castle": return m.gate + Vector2i(0, -140)
+		"hub": return m.hub + Vector2i(0, 420)
+		"fullmap": return m.hub + Vector2i(0, 420)
 		"brazier": return m.braziers[1] + Vector2i(0, 200)
 		"board": return m.board + Vector2i(0, 40)
 		"quartermaster": return m.quartermaster + Vector2i(0, 40)
@@ -96,6 +104,12 @@ func _spot() -> Vector2i:
 		# The n-th wayside shrine (0 is the outpost's), from a little south of it.
 		var w := WorldPainter.wayside_shrines(m)
 		return w[mini(int(_place.trim_prefix("wayside")), w.size() - 1)].pos + Vector2i(70, 150)
+	if _place.begins_with("branch"):
+		# Branch n, its second cell's middle (a camp stands there), seen from a little south of it.
+		var cell: Vector2i = m.branches[int(_place.trim_prefix("branch"))][1]
+		return Vector2i(-m.half_px + cell.x * m.cell_px + m.cell_px / 2, -m.half_px + cell.y * m.cell_px + m.cell_px / 2) + Vector2i(0, 300)
+	if _place.begins_with("yard"):
+		return m.flames[int(_place.trim_prefix("yard"))] + Vector2i(-140, 120)
 	if _place.begins_with("near"):
 		return m.camps[int(_place.trim_prefix("near"))].center + Vector2i(0, 170)
 	if _place.begins_with("camp"):
@@ -110,6 +124,18 @@ func _process(_delta: float) -> bool:
 		# god1 .. god5: that phase of Skrabba's fight, its rest skipped.
 		var fight: GodFight = _scene.runner.god_fight()
 		fight._begin(int(_place.trim_prefix("god")), 1)
+	if _frames == 2 and _win:
+		for b in _scene.map.region.boss_camps.size():
+			_scene.runner.beaten.append(_scene.map.region.boss_camps[b])
+			_scene.runner.camps[_scene.runner.boss_camp(b)].state = WorldRunner.Camp.CLEARED
+	if _frames == 3 and _fullmap:
+		var m: WorldMap = _scene.map
+		for c in m.trunk + m.hub_cells + m.branches[0] + m.branches[2] + m.spurs[0]:
+			_scene._cells_seen[c] = true
+		for k in m.camps.size():
+			if m.camps[k].center.y > m.hub.y - 3000 and (k < 2 or k >= 6):
+				_scene.seen["camp%d" % k] = true
+		_scene._map_open = true
 	if _frames == 3 or (_frames > 3 and (_place.begins_with("shrine") or _place.begins_with("wayside"))):
 		# A shrine shot waits for the opening toast to pass and holds the player at its spot meanwhile (the outing
 		# puts a player back at the outpost).

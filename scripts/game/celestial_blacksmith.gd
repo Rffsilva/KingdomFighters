@@ -69,10 +69,8 @@ func _fill_tab() -> Button:
 func _hint() -> String:
 	if tab == ATTRIBUTE_TAB:
 		return "Jewel of Upgrade: adds an attribute, raises the rarity. Jewel of Shuffle: rerolls one attribute."
-	return ("+%d%% a level. Power to +%d, Chance to +%d (a failure: back to +%d), "
-		+ "Chaos to +%d (a failure destroys it, unless insured).") % [
-		JEWELS.percent_per_level, JEWELS.intensity_until_level, JEWELS.extra_jewels_from_level - 1,
-		JEWELS.fail_to[JEWELS.intensity_until_level], JEWELS.max_level]
+	return "+%d%% a level. From +%d a failure can destroy the piece, unless insured." % [
+		JEWELS.percent_per_level, JEWELS.extra_jewels_from_level]
 
 
 ## Every piece: the character's worn ones, then the Armory's.
@@ -104,45 +102,74 @@ func next_step_text(piece) -> String:
 
 func _upgrade_list() -> Button:
 	var list := all_pieces()
+	# The jewel pouch: what the upgrades are paid with (it left the Armory).
+	_jewel_tiles(_list)
 	if list.is_empty():
 		_small(_list, "No gear yet. Keep the dungeon's chests.")
 	return _piece_grid(_list, list, func(piece): return "%s\n%s\n%s" % [piece_title(piece), next_step_text(piece), _where(piece)],
 		func(piece): _select(piece))
 
 
+## The picked piece one upgrade level up (a copy), or null at the top.
+func piece_after(piece) -> Resource:
+	if forge.next_jewel(piece) < 0:
+		return null
+	var base = piece.to_instance() if piece is LootItem else piece
+	var up: Resource = base.duplicate()
+	up.gear_level += 1
+	return up
+
+
+## "Fails: back to +6", "Fails: the piece is destroyed", "Fails: stays +9", for the line under the chance.
+func failure_line(piece) -> String:
+	return "Fails: %s" % failure_text(piece)
+
+
 func _upgrade_detail() -> void:
-	_small(_detail, "Jewels in the Armory:")
-	_jewel_tiles(_detail)
 	if selected == null or selected not in all_pieces():
 		selected = null
 		_small(_detail, "Pick a piece on the left.")
 		return
 	var piece = selected
-	var worth := "At +%d it is worth %d%% of what it gives at +0." % [piece.gear_level,
-		JEWELS.level_percent(piece.gear_level)]
-	_piece_header(piece, _damage_change(piece) if piece is WeaponData else worth, 64, false)
-	var kind := forge.next_jewel(piece)
-	if kind < 0:
-		_small(_detail, "It is at the top upgrade level.")
+	var up := piece_after(piece)
+	var stats := sheet.fighter_stats()
+	var card := CompareCard.new()
+	card.name = "UpgradeCard"
+	card.set_compact()
+	_detail.add_child(card)
+	if up == null:
+		card.show_plain(piece, stats, "It is at the top upgrade level.", false, rules)
 		return
+	# Now -> after: the same number rows as the Armory's card, the piece at +N against +N+1.
+	var base = piece.to_instance() if piece is LootItem else piece
+	card.show_gear(up, base, stats, stats, "", false, rules, false)
+	var kind := forge.next_jewel(piece)
 	var odds := forge.chance(piece, extras)
-	var next_jewel := ItemIcon.new()
-	next_jewel.custom_minimum_size = Vector2(36, 36)
-	next_jewel.set_jewel(kind)
+	var chance := HBoxContainer.new()
+	chance.name = "Chance"
+	chance.add_theme_constant_override("separation", 14)
+	_detail.add_child(chance)
+	var big := Label.new()
+	big.name = "ChancePercent"
+	big.text = "%d%%" % odds
+	big.add_theme_font_size_override("font_size", 40)
+	big.add_theme_color_override("font_color", STYLE.stamina if odds >= 100 else STYLE.grace_pale if odds >= 50 else STYLE.health)
+	chance.add_child(big)
+	var words := VBoxContainer.new()
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	chance.add_child(words)
 	var cost := HBoxContainer.new()
-	cost.add_theme_constant_override("separation", 8)
-	_detail.add_child(cost)
+	cost.add_theme_constant_override("separation", 6)
+	words.add_child(cost)
+	var next_jewel := ItemTile.of_jewel(kind, account.jewels[kind], "%s: %d in the Armory" % [JEWEL_NAMES[kind], account.jewels[kind]], 44)
+	next_jewel.focus_mode = Control.FOCUS_NONE
+	next_jewel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cost.add_child(next_jewel)
 	var cost_label := Label.new()
-	cost_label.text = "+%d takes 1 %s (%d in the Armory)" % [piece.gear_level + 1, JEWEL_NAMES[kind], account.jewels[kind]]
+	cost_label.text = "+%d: 1 %s" % [piece.gear_level + 1, JEWEL_NAMES[kind]]
 	cost_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	cost.add_child(cost_label)
-	var gauge := OddsGauge.new()
-	var to := JEWELS.failed_level(piece.gear_level)
-	gauge.set_odds(odds, OddsGauge.Fail.DESTROYED if to < 0 else OddsGauge.Fail.STAYS if to == piece.gear_level else OddsGauge.Fail.DROPS, to)
-	_detail.add_child(gauge)
-	if odds < 100 and forge.insurance_cost(piece) == 0:
-		_small(_detail, "On a failure %s." % failure_text(piece))
+	_small(words, failure_line(piece) if odds < 100 else "It cannot fail.")
 	if JEWELS.takes_extras(piece.gear_level):
 		_small(_detail, "Add jewels, up to %d%%: %s" % [JEWELS.max_success_percent, ", ".join(range(JEWELS.extra_jewel_percent.size()).map(
 			func(k): return "%s +%d%%" % [JEWEL_NAMES[k].trim_prefix("Jewel of "), JEWELS.extra_jewel_percent[k]]))])

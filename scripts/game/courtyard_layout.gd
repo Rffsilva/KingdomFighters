@@ -69,6 +69,10 @@ const WORK_YARDS: Array[StringName] = [&"work_farm", &"work_lumber", &"work_quar
 @export var map_table := Rect2i(-290, -690, 100, 60)
 @export var roll := Rect2i(190, -690, 70, 40)
 @export var dais_rise := 14
+## Trades step 2 (the Cook): the hearth in the hall's north-east corner, where the pot is stirred, and the long table to its
+## south where the feasts wait (both in the hall's open floor, not solid, with gaps over 50 px around them).
+@export var hearth := Rect2i(240, -880, 70, 62)
+@export var feast_table := Rect2i(175, -560, 135, 44)
 ## How far round the map table a member may stand to march with the party on a territory (Online, Friends in an
 ## attack): the table grown by this, so up to three stand side by side. The same rule as the Marshal's yard.
 @export var map_party_reach := 70
@@ -364,7 +368,7 @@ func ward_at(p: Vector2i) -> StringName:
 
 
 ## The ids of the great hall's stations (the throne room's, folded into the courtyard).
-const HALL_STATIONS: Array[StringName] = [&"throne", &"table", &"roll", &"map", &"tree"]
+const HALL_STATIONS: Array[StringName] = [&"throne", &"table", &"roll", &"map", &"tree", &"hearth", &"feast"]
 
 
 ## The places the character can use: {id, name, area (Rect2i the character's feet must be in)}. The wards' stairs
@@ -402,6 +406,8 @@ func spots() -> Array[Dictionary]:
 			{"id": &"roll", "name": "Roll of fighters", "area": roll.grow(reach / 2)},
 			{"id": &"map", "name": "Map table", "area": map_table.grow(reach / 2)},
 			{"id": &"tree", "name": "Great Tree", "area": tree.grow(reach / 2)},
+			{"id": &"hearth", "name": "Hearth", "area": hearth.grow(reach / 2)},
+			{"id": &"feast", "name": "Long table", "area": feast_table.grow(reach / 2)},
 		])
 	out.append({"id": &"stands", "name": "Spectator stands", "area": stands_spot()})
 	for k in duel_marks.size():

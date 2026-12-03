@@ -53,6 +53,7 @@ const ACTIONS := [
 	["super", "Super"],
 	["interact", "Interact"],
 	["order", "Battle orders"],
+	["map", "Full map (Open World)"],
 	["reset", "Reset positions"], ["step_frame", "Step one frame"],
 ]
 
@@ -68,7 +69,7 @@ const DEFAULTS := {
 		"special_1": ["k:%d" % KEY_Q], "special_2": ["k:%d" % KEY_E], "special_3": ["k:%d" % KEY_F],
 		"super": ["k:%d" % KEY_I],
 		"interact": ["k:%d" % KEY_P],
-		"order": ["k:%d" % KEY_R],
+		"order": ["k:%d" % KEY_R], "map": ["k:%d" % KEY_M],
 		"reset": ["k:%d" % KEY_BACKSPACE], "step_frame": ["k:%d" % KEY_PERIOD],
 	},
 	Device.GAMEPAD: ARCADE,
@@ -83,7 +84,7 @@ const SECOND_KEYBOARD := {
 	"special_1": ["k:%d" % KEY_SEMICOLON], "special_2": ["k:%d" % KEY_APOSTROPHE],
 	"super": ["k:%d" % KEY_BRACKETLEFT],
 	"interact": ["k:%d" % KEY_BACKSLASH],
-	"order": [], "reset": [], "step_frame": [],
+	"order": [], "map": [], "reset": [], "step_frame": [],
 }
 
 ## The keyboard keys these actions had by default before (until 2026-10-28:
@@ -116,7 +117,7 @@ const ARCADE := {
 	"special_3": ["a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
 	"special_1": ["b:%d" % JOY_BUTTON_LEFT_SHOULDER], "special_2": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER],
 	"super": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT],
-	"order": ["b:%d" % JOY_BUTTON_RIGHT_STICK],
+	"order": ["b:%d" % JOY_BUTTON_RIGHT_STICK], "map": ["b:%d" % JOY_BUTTON_BACK],
 	"reset": ["b:%d" % JOY_BUTTON_BACK], "step_frame": [],
 }
 
@@ -484,6 +485,11 @@ static func code_name(code: String) -> String:
 					return ps
 			return AXIS_NAMES.get("%s:%s" % [parts[1], parts[2]], "Axis %s%s" % [parts[1], parts[2]])
 	return code
+
+
+## The inputs of the Open World's full map (its key, its pad button, a tap), e.g. "M / View / tap".
+func map_names() -> String:
+	return "%s / %s / tap" % [describe(Device.KEYBOARD, "map"), describe(Device.GAMEPAD, "map")]
 
 
 ## The inputs of Interact (its key, Enter, its pad button), e.g. "P / Enter / A".

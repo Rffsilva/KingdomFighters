@@ -264,7 +264,7 @@ func _test_god_echoes() -> void:
 					for to in WorldPainter.road_ends(map):
 						_check(WorldPainter.road_distance(map, to, p) >= WorldPainter.WAYSIDE_ROAD_CLEAR, "%s seed %d: shrine %d is off the road" % [region.id, seed_v, k])
 				else:
-					for q in [map.waypoint, map.board, map.quartermaster] + map.braziers:
+					for q in [map.gate, map.board, map.quartermaster] + map.braziers:
 						_check(Vector2(q - p).length() > 90.0, "%s seed %d: the outpost shrine keeps off %s" % [region.id, seed_v, q])
 
 

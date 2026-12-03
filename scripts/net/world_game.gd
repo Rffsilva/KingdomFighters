@@ -113,6 +113,8 @@ func step(inputs: Array[SimInput]) -> void:
 	for seat in SEATS:
 		if seat < inputs.size() and inputs[seat] != null and inputs[seat].restock and runner.seated[seat]:
 			runner.restock_from_pool(runner.players[seat])
+		if seat < inputs.size() and inputs[seat] != null and inputs[seat].flame and runner.seated[seat]:
+			runner.ride_flame(runner.players[seat])
 	runner.step()
 	_fall()
 	sim.step(inputs)
@@ -314,6 +316,8 @@ func owner_before_step(_is_host: bool, own_seat: int, input: SimInput) -> void:
 	events.clear()
 	if own_seat >= 0 and input.restock and runner.seated[own_seat]:
 		runner.restock_from_pool(runner.players[own_seat])
+	if own_seat >= 0 and input.flame and runner.seated[own_seat]:
+		runner.ride_flame(runner.players[own_seat])
 
 
 ## The host: a whole party down on the moor lies a while, then wakes at the outpost.

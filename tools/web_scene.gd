@@ -1,6 +1,6 @@
 extends Node
 ## A web run without the menus, for tools/web_measure.mjs and the pack checks (docs/tech.md, "Content packs").
-## Open the built game with `?dev=1&kf_scene=res://tools/web_scene.tscn&ws=courtyard|crypt|world[&lvl=10]`.
+## Open the built game with `?dev=1&kf_scene=res://tools/web_scene.tscn&ws=courtyard|crypt|world|world_back|world_loop[&lvl=10]`.
 ## It seeds a real character (a Barbarian with a war hammer) in slot 0, opens the Kingdom's courtyard and, for
 ## `crypt` and `world`, takes the real descent / outing path of the courtyard (`_on_descend`, `_go_out`: the
 ## loading bar waits for the packs there). It writes what happened to `window.__ws` (lines) and sets
@@ -60,10 +60,29 @@ func _ready() -> void:
 		yard.call("_on_descend", run)
 		await _stands("dungeon")
 		_to_first_room("combat")
-	elif mode == "world":
-		_say("go out")
-		yard.call("_go_out", load("res://data/world/regions/scrapmoor.tres"))
-		await _stands("world")
+	elif mode == "world" or mode == "world_back" or mode == "world_loop":
+		# world_loop: three outings in a row, as a tab that plays a while does (memory must not climb each time).
+		for round in (3 if mode == "world_loop" else 1):
+			_say("go out %d" % round)
+			yard.call("_go_out", load("res://data/world/regions/scrapmoor.tres"))
+			await _stands("world")
+			if mode == "world":
+				return
+			# Walks out of the land the way the waypoint does: the courtyard must stand again (the tab must not crash).
+			_say("leave the land")
+			var land := get_tree().current_scene
+			# A real outing pays something: XP, coins and a chest, so the courtyard opens the loot summary on arrival.
+			var camp: Dictionary = land.map.camps[0]
+			land.runner.camps[0].chest = WorldRunner.Chest.READY
+			land.sim.fighters[0].pos = camp.chest * CombatSim.UNITS_PER_PX
+			land.call("_open_chest", 0)
+			land.sim.gold = 50
+			land.runner.xp = 400
+			land.call("finish", "left")
+			await _stands("courtyard")
+			yard = get_tree().current_scene
+			_say("memory %d MB static, tex %d MB, video %d MB" % [OS.get_static_memory_usage() / 1048576,
+				int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)) / 1048576, int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)) / 1048576])
 
 
 ## Every second: the renderer's texture and video memory, for tools/web_measure.mjs (`window.__wsMon`).

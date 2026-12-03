@@ -73,7 +73,7 @@ const BANK_FACE_DARK := 0.45
 const ARENA_RINGS := [0.3, 0.5, 0.72]
 const ARENA_STEPS := [13.0, 13.0, 15.0]
 const ARENA_RING_PIECE := 46.0
-const PATH_WIDTH := 15.0
+const PATH_WIDTH := 22.0
 ## The outpost's square: the roads stop at its edge instead of meeting at one point
 ## like a wheel's spokes (director pass 2026-11-06), its radius in world pixels.
 const OUTPOST_SQUARE := 150.0
@@ -158,6 +158,8 @@ func draw_floor(canvas: CanvasItem) -> void:
 				kinds[Vector2i(x, y)] = _kind_at(x, y)
 	for y in range(t0.y, t1.y):
 		for x in range(t0.x, t1.x):
+			if _tile_solid(x, y):
+				continue
 			var kind: StringName = kinds[Vector2i(x, y)]
 			var rect := Rect2(at(Vector2(x, y) * CELL), Vector2(CELL, CELL * ArenaView.Y_SCALE))
 			var look: Array = _cell_looks.get(Vector2i(x, y), [])
@@ -179,14 +181,17 @@ func draw_floor(canvas: CanvasItem) -> void:
 	for y in range(t0.y - 1, t1.y):
 		for x in range(t0.x - 1, t1.x):
 			var here: StringName = kinds[Vector2i(x, y)]
+			if _tile_solid(x, y):
+				continue
 			for step in [Vector2i(1, 0), Vector2i(0, 1)]:
 				var there: StringName = kinds[Vector2i(x, y) + step]
-				if there != here:
+				if there != here and not _tile_solid(x + step.x, y + step.y):
 					_edge(canvas, Vector2i(x, y), step, here, there, to_screen)
 	if map.arena:
 		_draw_arena_rings(canvas)
 	else:
 		_draw_terraces(canvas, t0, t1)
+		_draw_barrier_mass(canvas, tl, br)
 	if not map.arena:
 		_draw_clutter(canvas, t0, t1, kinds)
 		_draw_paths(canvas)
@@ -251,7 +256,7 @@ func _draw_clutter(canvas: CanvasItem, t0: Vector2i, t1: Vector2i, kinds: Dictio
 ## none where the kind grows nothing or the clump noise is low.
 func _clutter_of(x: int, y: int, kind: StringName) -> Array:
 	var out := []
-	if not CLUTTER.has(kind):
+	if not CLUTTER.has(kind) or _tile_solid(x, y):
 		return out
 	# Clumps: a cell holds clutter only where a coarse noise is high.
 	var clump := _unit(x / CLUTTER_CLUMP, y / CLUTTER_CLUMP) * 0.6 + _unit(x, y) * 0.4
@@ -385,10 +390,7 @@ var _terrace_roads: Array = []
 
 func _terrace_free(cell: Vector2i) -> bool:
 	if _terrace_roads.is_empty():
-		for p in [map.mast, map.crypt_gate, map.region_gate]:
-			_terrace_roads.append([Vector2(map.waypoint), Vector2(p)])
-		for camp in map.camps:
-			_terrace_roads.append([Vector2(map.waypoint), Vector2(camp.center)])
+		_terrace_roads = road_segments(map)
 	var spot := (Vector2(cell) + Vector2(0.5, 0.5)) * CELL
 	var free := true
 	for side in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
@@ -403,7 +405,7 @@ func _terrace_free(cell: Vector2i) -> bool:
 				free = false
 				break
 	if free:
-		var marks: Array = [map.mast, map.spring, map.crypt_gate, map.region_gate, map.hoard_gate, map.waypoint]
+		var marks: Array = [map.mast, map.spring, map.crypt_gate, map.region_gate, map.hoard_gate, map.gate]
 		marks.append_array(map.braziers)
 		for m in marks:
 			if spot.distance_to(Vector2(m)) < TERRACE_CLEAR + 60.0:
@@ -540,7 +542,7 @@ func _bubble(canvas: CanvasItem, rect: Rect2, x: int, y: int) -> void:
 func _draw_paths(canvas: CanvasItem) -> void:
 	var col := c(&"moss").lerp(c(&"hide").lightened(0.1), 0.55)
 	# The outpost's square: a trodden round of the paths' color with a worn rim.
-	var sq := at(Vector2(map.waypoint))
+	var sq := at(Vector2(map.gate))
 	if _vis(sq, OUTPOST_SQUARE + 40.0):
 		canvas.draw_set_transform(sq, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
 		var rim := PackedVector2Array()
@@ -551,16 +553,9 @@ func _draw_paths(canvas: CanvasItem) -> void:
 		rim.append(rim[0])
 		canvas.draw_polyline(rim, Color(col.darkened(0.3), 0.6), 3.0)
 		canvas.draw_set_transform(Vector2.ZERO)
-	for p in [map.mast, map.crypt_gate, map.region_gate]:
-		_path(canvas, _square_edge(p), p, col)
-	for camp in map.camps:
-		_path(canvas, _square_edge(camp.center), camp.center, col)
-
-
-## Where the road toward `to` leaves the outpost's square.
-func _square_edge(to: Vector2i) -> Vector2i:
-	var dir := Vector2(to - map.waypoint).normalized()
-	return map.waypoint + Vector2i(dir * OUTPOST_SQUARE * 0.9)
+	# The roads run along the open cells, from cell middle to cell middle (a branching land has no straight way across).
+	for seg in road_segments(map):
+		_path(canvas, Vector2i(seg[0]), Vector2i(seg[1]), col)
 
 
 func _path(canvas: CanvasItem, a: Vector2i, b: Vector2i, col: Color) -> void:
@@ -614,7 +609,7 @@ func _path_kept(a: Vector2i, b: Vector2i, col: Color) -> Dictionary:
 	for i in range(steps + 1):
 		var p := Vector2(a).lerp(Vector2(b), float(i) / maxf(steps, 1.0))
 		# A gentle, fixed wobble so a path is not ruler straight.
-		p += Vector2(sin(i * 0.5 + a.x * 0.01) * 40.0, cos(i * 0.4 + a.y * 0.01) * 24.0)
+		p += Vector2(sin(i * 0.5 + a.x * 0.01) * 40.0, cos(i * 0.4 + a.y * 0.01) * 24.0) * sin(PI * float(i) / maxf(steps, 1.0))
 		mid.append(p)
 	var seed := absi(b.x * 31 + b.y * 17)
 	var segs := []
@@ -629,6 +624,250 @@ func _path_kept(a: Vector2i, b: Vector2i, col: Color) -> Dictionary:
 	return {"box": box, "segs": segs, "rut": Color(col.darkened(0.25), col.a * 0.5)}
 
 
+# --- The wild: the land's impassable country (branching lands, 2026-12-03) ---
+# Every lattice cell that is not carved is solid (`wild` obstacles). It is drawn as the land's own barrier from its palette:
+# a dark mass over the cell with a soft shadow cast onto the road, and along each edge toward an open cell a tree line, a
+# bank of reeds in water, or a cliff, chosen by the dungeon theme. Painter code only (no sheets); the mass is drawn in
+# the floor for the visible cells and the edge pieces are one prop per run of cells, both culled to the screen. What
+# is worked out for a cell or a run is kept, so a frame allocates nothing for what is off screen.
+
+const BARRIER_OF := {&"crypt": &"water", &"warcamp": &"trees", &"graveyard": &"trees", &"troll_caverns": &"rock",
+	&"ember_forge": &"rock", &"dragons_roost": &"rock"}
+## The palette color each kind of barrier is made from.
+const BARRIER_COLOR := {&"water": &"water", &"trees": &"moss", &"rock": &"rocks"}
+## How dark the mass is next to the ground's own color, and how far its shadow reaches onto the road (px).
+const BARRIER_DARK := 0.5
+const BARRIER_SHADE_PX := 110.0
+const BARRIER_BLOBS := 30
+## The edge pieces: how far apart they stand along a boundary, and how far in from it their feet (px).
+const BARRIER_STEP := 86.0
+const BARRIER_INSET := Vector2(10.0, 46.0)
+## How far past a run's rectangle its tall pieces reach, on screen (px).
+const BARRIER_REACH := 260.0
+const _SIDES: Array[Vector2i] = [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]
+
+var _barrier := &""
+var _solid_tiles := {}
+var _barrier_blobs := {}
+var _barrier_pieces := {}
+
+
+func barrier_kind() -> StringName:
+	if _barrier == &"":
+		_barrier = BARRIER_OF.get(region.theme, &"trees")
+	return _barrier
+
+
+func _barrier_color() -> Color:
+	return c(BARRIER_COLOR[barrier_kind()])
+
+
+## Whether the lattice cell holds open ground (everything is open in a god's arena).
+func _cell_open(cell: Vector2i) -> bool:
+	if map.arena or map.open_cells.is_empty():
+		return true
+	return map.is_open(Vector2i(-map.half_px + cell.x * map.cell_px + map.cell_px / 2, -map.half_px + cell.y * map.cell_px + map.cell_px / 2))
+
+
+## Whether ground tile (x, y) lies wholly in solid cells (so nothing of the ground is drawn there).
+func _tile_solid(x: int, y: int) -> bool:
+	var key := Vector2i(x, y)
+	if _solid_tiles.has(key):
+		return _solid_tiles[key]
+	var solid := false
+	if not map.arena and not map.open_cells.is_empty():
+		solid = true
+		var tile := int(CELL)
+		for corner in [Vector2i(0, 0), Vector2i(tile - 1, 0), Vector2i(0, tile - 1), Vector2i(tile - 1, tile - 1)]:
+			if map.is_open(Vector2i(x * tile, y * tile) + corner):
+				solid = false
+				break
+	_solid_tiles[key] = solid
+	return solid
+
+
+## The mass of every solid cell on screen, and the shadow the barrier casts on the road beside it.
+func _draw_barrier_mass(canvas: CanvasItem, tl: Vector2, br: Vector2) -> void:
+	if map.open_cells.is_empty():
+		return
+	var cpx := float(map.cell_px)
+	var half := Vector2(map.half_px, map.half_px)
+	var last := Vector2i(region.cells - 1, region.cells - 1)
+	var l0 := Vector2i(((tl + half) / cpx).floor()).clamp(Vector2i.ZERO, last)
+	var l1 := Vector2i(((br + half) / cpx).floor()).clamp(Vector2i.ZERO, last)
+	var kind := barrier_kind()
+	var base := _barrier_color().darkened(BARRIER_DARK).lerp(c(&"void"), 0.35)
+	var shade := Color(c(&"ink"), 0.55)
+	var clear := Color(shade, 0.0)
+	for y in range(l0.y, l1.y + 1):
+		for x in range(l0.x, l1.x + 1):
+			var cell := Vector2i(x, y)
+			if _cell_open(cell):
+				continue
+			var a := at(Vector2(-map.half_px + x * map.cell_px, -map.half_px + y * map.cell_px))
+			var rect := Rect2(a, Vector2(cpx, cpx * ArenaView.Y_SCALE))
+			canvas.draw_rect(rect, base)
+			var blobs: PackedFloat32Array = _barrier_blobs.get(cell, PackedFloat32Array())
+			if blobs.is_empty():
+				blobs = _blobs_of(cell)
+				_barrier_blobs[cell] = blobs
+			for i in range(0, blobs.size(), 4):
+				var at_s := a + Vector2(blobs[i] * cpx, blobs[i + 1] * cpx * ArenaView.Y_SCALE)
+				var r := blobs[i + 2]
+				if at_s.x < -r or at_s.x > seen.x + r or at_s.y < -r - 120.0 or at_s.y > seen.y + r + 60.0:
+					continue
+				_barrier_blob(canvas, kind, at_s, r, blobs[i + 3], i / 4)
+			# The shadow on the road side of each edge toward an open cell.
+			for d in _SIDES:
+				if not _cell_open(cell + d):
+					continue
+				var reach := Vector2(d) * BARRIER_SHADE_PX
+				reach.y *= ArenaView.Y_SCALE
+				var p0 := a
+				var p1 := a
+				match d:
+					Vector2i(0, -1):
+						p1 = a + Vector2(rect.size.x, 0)
+					Vector2i(0, 1):
+						p0 = a + Vector2(0, rect.size.y)
+						p1 = rect.end
+					Vector2i(-1, 0):
+						p1 = a + Vector2(0, rect.size.y)
+					_:
+						p0 = a + Vector2(rect.size.x, 0)
+						p1 = rect.end
+				canvas.draw_polygon(PackedVector2Array([p0, p1, p1 + reach, p0 + reach]), PackedColorArray([shade, shade, clear, clear]))
+
+
+## A cell's blobs: [x, y (0 to 1 over the cell), radius px, shade -1 to 1] each, from the cell's own number.
+func _blobs_of(cell: Vector2i) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	for i in BARRIER_BLOBS:
+		var k := cell.x * 131 + cell.y * 197 + i * 17
+		out.append(_unit(k, 41))
+		out.append(_unit(k, 42))
+		out.append(70.0 + 90.0 * _unit(k, 43))
+		out.append(_unit(k, 44) * 2.0 - 1.0)
+	return out
+
+
+## One piece of the mass: a canopy, a swell of dark water or a boulder, by the barrier's kind.
+func _barrier_blob(canvas: CanvasItem, kind: StringName, s: Vector2, r: float, shade: float, i: int) -> void:
+	var col := _barrier_color().darkened(BARRIER_DARK).lerp(c(&"void"), 0.35)
+	col = col.lightened(shade * 0.03) if shade > 0.0 else col.darkened(-shade * 0.22)
+	match kind:
+		&"water":
+			# A slow ripple: a pale arc over a dark swell.
+			canvas.draw_set_transform(s, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+			canvas.draw_circle(Vector2.ZERO, r * 0.55, Color(col, 0.55))
+			canvas.draw_arc(Vector2.ZERO, r * 0.7, 0.4, 2.6, 10, Color(c(&"water").lightened(0.15), 0.1 + 0.05 * shade + 0.04 * sin(tick_now * 0.03 + i)), 3.0)
+			canvas.draw_set_transform(Vector2.ZERO)
+		&"rock":
+			_poly(canvas, [s + Vector2(-r * 0.8, 0), s + Vector2(-r * 0.3, -r * 0.55), s + Vector2(r * 0.4, -r * 0.5), s + Vector2(r * 0.85, 0.0),
+				s + Vector2(r * 0.2, r * 0.3)], col, false)
+			_poly(canvas, [s + Vector2(-r * 0.3, -r * 0.55), s + Vector2(r * 0.4, -r * 0.5), s + Vector2(r * 0.1, -r * 0.2)], col.lightened(0.07), false)
+		_:
+			canvas.draw_set_transform(s, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+			canvas.draw_circle(Vector2.ZERO, r * 0.8, col)
+			canvas.draw_circle(Vector2(-r * 0.25, -r * 0.3), r * 0.45, col.lightened(0.035))
+			canvas.draw_set_transform(Vector2.ZERO)
+
+
+## One run of solid cells (a `wild` obstacle): its edge pieces along every side that touches open ground.
+func _draw_wild(canvas: CanvasItem, o: Dictionary) -> void:
+	var r: Rect2i = o.rect
+	var a := at(Vector2(r.position))
+	if a.x > seen.x + MARGIN + BARRIER_REACH or a.x + r.size.x < -MARGIN - BARRIER_REACH \
+			or a.y > seen.y + MARGIN + BARRIER_REACH or a.y + r.size.y * ArenaView.Y_SCALE < -MARGIN - BARRIER_REACH:
+		return
+	var key := r.position
+	if not _barrier_pieces.has(key):
+		_barrier_pieces[key] = _pieces_of(r)
+	var kind := barrier_kind()
+	for piece in _barrier_pieces[key]:
+		var s := at(piece[0])
+		if _vis(s, 160.0):
+			_draw_barrier_piece(canvas, kind, s, piece[1], piece[2])
+
+
+## The edge pieces of a run: [world px, size 0.7 to 1.3, number] along each cell side that borders open ground, by y.
+func _pieces_of(r: Rect2i) -> Array:
+	var out := []
+	var cpx := map.cell_px
+	var cx0 := (r.position.x + map.half_px) / cpx
+	var cy := (r.position.y + map.half_px) / cpx
+	for i in r.size.x / cpx:
+		var cell := Vector2i(cx0 + i, cy)
+		var org := Vector2(r.position.x + i * cpx, r.position.y)
+		for d in _SIDES:
+			if not _cell_open(cell + d):
+				continue
+			var along := 0.0
+			var n := 0
+			while along < cpx:
+				var k := cell.x * 311 + cell.y * 577 + d.x * 31 + d.y * 17 + n * 13
+				var inset := BARRIER_INSET.x + (BARRIER_INSET.y - BARRIER_INSET.x) * _unit(k, 51)
+				var pos := org
+				match d:
+					Vector2i(0, -1):
+						pos += Vector2(along, inset)
+					Vector2i(0, 1):
+						pos += Vector2(along, cpx - inset)
+					Vector2i(-1, 0):
+						pos += Vector2(inset, along)
+					_:
+						pos += Vector2(cpx - inset, along)
+				out.append([pos, 0.7 + 0.6 * _unit(k, 52), k])
+				along += BARRIER_STEP * (0.7 + 0.6 * _unit(k, 53))
+				n += 1
+	out.sort_custom(func(p, q): return p[0].y < q[0].y)
+	return out
+
+
+func _draw_barrier_piece(canvas: CanvasItem, kind: StringName, s: Vector2, size: float, k: int) -> void:
+	var base := _barrier_color()
+	match kind:
+		&"water":
+			# Reeds standing out of dark water, a pale shore line at their feet.
+			canvas.draw_set_transform(s, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+			canvas.draw_circle(Vector2.ZERO, 46.0 * size, Color(c(&"water").darkened(0.5), 0.75))
+			canvas.draw_arc(Vector2.ZERO, 46.0 * size, 0.2, 2.9, 8, Color(c(&"water").lightened(0.3), 0.35), 3.0)
+			canvas.draw_set_transform(Vector2.ZERO)
+			for j in 5:
+				var bx := (j - 2) * 11.0 * size + (_unit(k, 60 + j) - 0.5) * 8.0
+				var tall := (62.0 + 44.0 * _unit(k, 70 + j)) * size
+				var sway := sin(tick_now * 0.035 + k * 0.7 + j) * 5.0
+				var root := s + Vector2(bx, -float((j * 3) % 7))
+				_poly(canvas, [root + Vector2(-3, 0), root + Vector2(3, 0), root + Vector2(sway, -tall)], c(&"reeds").darkened(0.35 + 0.08 * (j % 3)), false)
+				if j % 2 == 0:
+					_ellipse(canvas, root + Vector2(sway, -tall + 6.0), 3.0, 9.0, c(&"hide_dark"), false)
+		&"rock":
+			# A cliff face: a tall dark front, a lit top and a cracked edge.
+			var w := (46.0 + 30.0 * _unit(k, 61)) * size
+			var h := (80.0 + 90.0 * _unit(k, 62)) * size
+			var front := base.darkened(0.55)
+			var lean := (_unit(k, 63) - 0.5) * 24.0
+			_poly(canvas, [s + Vector2(-w, 0), s + Vector2(w, 0), s + Vector2(w * 0.7 + lean, -h), s + Vector2(-w * 0.2 + lean, -h - 12.0),
+				s + Vector2(-w * 0.8, -h * 0.7)], front, false)
+			_poly(canvas, [s + Vector2(-w * 0.2 + lean, -h - 12.0), s + Vector2(w * 0.7 + lean, -h), s + Vector2(w * 0.4 + lean, -h + 18.0),
+				s + Vector2(-w * 0.4 + lean, -h + 10.0)], base.lightened(0.05), false)
+			canvas.draw_line(s + Vector2(-w * 0.3, -h * 0.2), s + Vector2(w * 0.1 + lean * 0.4, -h * 0.75), c(&"ink"), 2.0)
+			canvas.draw_line(s + Vector2(-w, 0), s + Vector2(-w * 0.8, -h * 0.7), c(&"ink"), 2.0)
+		_:
+			# A tree: a dark trunk and a ragged canopy in three lobes, its lit side toward the light.
+			var h := (118.0 + 70.0 * _unit(k, 61)) * size
+			var bark := c(&"wood_dark").darkened(0.35)
+			var leaf := base.darkened(0.62)
+			var sway := sin(tick_now * 0.02 + k * 0.9) * 2.0
+			_shadow(canvas, s, 26.0 * size, 40.0 * size)
+			canvas.draw_line(s, s + Vector2(sway * 0.3, -h * 0.55), bark, 7.0 * size)
+			for j in 3:
+				var cx := (j - 1) * 24.0 * size + sway
+				var cy := -h * (0.62 + 0.14 * (j % 2))
+				_ellipse(canvas, s + Vector2(cx, cy), 34.0 * size, 38.0 * size, leaf.lightened(0.04 * j), true)
+			_ellipse(canvas, s + Vector2(-10.0 * size + sway, -h * 0.82), 20.0 * size, 22.0 * size, leaf.lightened(0.14), false)
+
+
 # --- Props, in depth order ---
 
 func props() -> Array[Dictionary]:
@@ -638,7 +877,9 @@ func props() -> Array[Dictionary]:
 		out.append({"y": r.end.y * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_obstacle(canvas, o)})
 	for d in map.decor:
 		var pos: Vector2i = d.pos
-		out.append({"y": (pos.y + 20) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_decor(canvas, d)})
+		# The castle gate's wall stands at the land's south edge, behind a player at the arch.
+		var foot_y: int = map.half_px - 20 if d.kind == &"castle_gate" else pos.y + 20
+		out.append({"y": foot_y * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_decor(canvas, d)})
 	for d in wayside():
 		var pos: Vector2i = d.pos
 		out.append({"y": (pos.y + 20) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_decor(canvas, d)})
@@ -652,6 +893,11 @@ func props() -> Array[Dictionary]:
 	for k in map.camps.size():
 		if map.camps[k].has("boss"):
 			out.append({"y": 1 << 29, "draw": func(canvas): _draw_yard_air(canvas, k)})
+	for b in map.flames.size():
+		var spot: Vector2i = map.flames[b]
+		out.append({"y": (spot.y + 20) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_boss_flame(canvas, b)})
+	if map.arena:
+		out.append({"y": (map.gate.y + 10) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_arena_portal(canvas)})
 	if not map.patrols.is_empty():
 		out.append({"y": 1 << 29, "draw": func(canvas): _draw_patrols(canvas)})
 	if map.region.god is UlgrimGod:
@@ -707,6 +953,9 @@ func _shadow(canvas: CanvasItem, s: Vector2, rx: float, height := -1.0) -> void:
 
 
 func _draw_obstacle(canvas: CanvasItem, o: Dictionary) -> void:
+	if o.kind == &"wild":
+		_draw_wild(canvas, o)
+		return
 	var r: Rect2i = o.rect
 	var a := at(Vector2(r.position))
 	var z := at(Vector2(r.end))
@@ -852,15 +1101,8 @@ func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
 			_poly(canvas, [s + Vector2(2, -186), s + Vector2(40, -184 + sway), s + Vector2(38, -120 + sway), s + Vector2(21, -132), s + Vector2(2, -118)], Color(0.62, 0.08, 0.08))
 			_ellipse(canvas, s + Vector2(21, -164 + sway * 0.5), 7.0, 8.0, c(&"bone"))
 			_ellipse(canvas, s + Vector2(0, -192), 5.0, 5.0, c(&"bone"))
-		&"waypoint":
-			_shadow(canvas, s, 24.0)
-			canvas.draw_line(s, s + Vector2(0, -70), c(&"wood_dark"), 6.0)
-			_flag(canvas, s + Vector2(0, -70), seed_v, c(&"gold"))
-			var pulse := 0.5 + 0.5 * sin(tick_now * 0.08)
-			canvas.draw_set_transform(s, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-			canvas.draw_arc(Vector2.ZERO, 40.0 + 3.0 * pulse, 0.0, TAU, 28, Color(c(&"gold"), 0.45), 3.0)
-			canvas.draw_set_transform(Vector2.ZERO)
-			_ellipse(canvas, s + Vector2(0, -52), 6.0, 7.0, c(&"fire"))
+		&"castle_gate":
+			_draw_castle_gate(canvas)
 		&"board":
 			_shadow(canvas, s, 32.0)
 			canvas.draw_line(s + Vector2(-22, 0), s + Vector2(-22, -58), c(&"wood_dark"), 4.0)
@@ -900,6 +1142,137 @@ func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
 				_poly(canvas, [s + Vector2(-30, -26), s + Vector2(0, -50), s + Vector2(30, -26)], c(&"hide"))
 		_:
 			BarrowPainter.decor(self, canvas, kind, s, seed_v)
+
+
+## The castle gate in the land's south barrier: a gatehouse across the trunk's first cell (curtain wall, two towers, an arch
+## with its portcullis raised, torches and the Kingdom's banners), the way home. Interact at the arch (world.gd).
+const GATE_WALL_HEIGHT := 92.0
+const GATE_TOWER_HEIGHT := 190.0
+const GATE_PASSAGE := 120.0
+const GATE_TOWER_WIDTH := 70.0
+
+
+func _draw_castle_gate(canvas: CanvasItem) -> void:
+	var half_w := float(map.cell_px) / 2.0
+	var foot := at(Vector2(map.gate.x, map.half_px - 24))
+	if not _vis(foot, half_w + 240.0):
+		return
+	var stone := style.keep_stone
+	var light := style.keep_light
+	var dark := style.keep_dark
+	for side in [-1.0, 1.0]:
+		# The curtain wall from the passage to the tower, a lit top and merlons.
+		var x0: float = foot.x + side * GATE_PASSAGE
+		var x1: float = foot.x + side * (half_w - GATE_TOWER_WIDTH * 0.5)
+		var rect := Rect2(minf(x0, x1), foot.y - GATE_WALL_HEIGHT, absf(x1 - x0), GATE_WALL_HEIGHT)
+		canvas.draw_rect(rect, stone)
+		canvas.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 10.0)), light)
+		canvas.draw_rect(rect, c(&"ink"), false, OUTLINE)
+		var mx := rect.position.x + 6.0
+		while mx < rect.end.x - 14.0:
+			canvas.draw_rect(Rect2(mx, rect.position.y - 14.0, 16.0, 14.0), stone)
+			canvas.draw_rect(Rect2(mx, rect.position.y - 14.0, 16.0, 14.0), c(&"ink"), false, 1.5)
+			mx += 30.0
+		# Block lines on the wall's face.
+		var row := 0
+		var ly := rect.position.y + 22.0
+		while ly < rect.end.y - 4.0:
+			canvas.draw_line(Vector2(rect.position.x, ly), Vector2(rect.end.x, ly), Color(dark, 0.7), 1.5)
+			var bx := rect.position.x + 14.0 + (row % 2) * 20.0
+			while bx < rect.end.x:
+				canvas.draw_line(Vector2(bx, ly), Vector2(bx, ly + 20.0), Color(dark, 0.6), 1.5)
+				bx += 40.0
+			ly += 20.0
+			row += 1
+		# The tower at the cell's end.
+		var tower := Rect2(foot.x + side * half_w - GATE_TOWER_WIDTH * 0.5, foot.y - GATE_TOWER_HEIGHT, GATE_TOWER_WIDTH, GATE_TOWER_HEIGHT)
+		canvas.draw_rect(tower, light.darkened(0.08))
+		canvas.draw_rect(Rect2(tower.position, Vector2(tower.size.x * 0.4, tower.size.y)), light.lightened(0.06))
+		canvas.draw_rect(tower, c(&"ink"), false, OUTLINE)
+		canvas.draw_rect(Rect2(tower.position.x - 6.0, tower.position.y - 12.0, tower.size.x + 12.0, 18.0), stone)
+		canvas.draw_rect(Rect2(tower.position.x - 6.0, tower.position.y - 12.0, tower.size.x + 12.0, 18.0), c(&"ink"), false, OUTLINE)
+		canvas.draw_rect(Rect2(tower.get_center().x - 5.0, tower.position.y + 40.0, 10.0, 26.0), c(&"ink"))
+		# The Kingdom's banner hung from the tower.
+		var top := Vector2(foot.x + side * (half_w - GATE_TOWER_WIDTH * 0.5 - 38.0), foot.y - GATE_WALL_HEIGHT - 60.0)
+		_gate_banner(canvas, top)
+	# The passage: a dark arch, the portcullis raised into it, the keystone.
+	var arch := Rect2(foot.x - GATE_PASSAGE, foot.y - GATE_WALL_HEIGHT - 16.0, GATE_PASSAGE * 2.0, GATE_WALL_HEIGHT + 16.0)
+	canvas.draw_rect(arch, stone)
+	canvas.draw_rect(Rect2(arch.position, Vector2(arch.size.x, 10.0)), light)
+	var pts := PackedVector2Array([Vector2(foot.x - GATE_PASSAGE + 14.0, foot.y)])
+	for k in 9:
+		var ang := PI + PI * k / 8.0
+		pts.append(Vector2(foot.x + cos(ang) * (GATE_PASSAGE - 14.0), foot.y - GATE_WALL_HEIGHT * 0.55 + sin(ang) * GATE_WALL_HEIGHT * 0.5))
+	pts.append(Vector2(foot.x + GATE_PASSAGE - 14.0, foot.y))
+	canvas.draw_colored_polygon(pts, Color(c(&"ink"), 0.92))
+	canvas.draw_polyline(pts, light.lightened(0.12), 4.0)
+	TerrainArt.draw_portcullis(canvas, Rect2(foot.x - GATE_PASSAGE + 20.0, foot.y - GATE_WALL_HEIGHT * 1.05, GATE_PASSAGE * 2.0 - 40.0, 34.0), style.iron)
+	canvas.draw_rect(arch, c(&"ink"), false, OUTLINE)
+	var pulse := 0.5 + 0.5 * sin(tick_now * 0.08)
+	_glow(canvas, foot + Vector2(0, -GATE_WALL_HEIGHT * 0.4), 90.0, 0.1 + 0.04 * pulse, Color(style.grace, 1.0))
+	for side in [-1.0, 1.0]:
+		_fire(canvas, foot + Vector2(side * (GATE_PASSAGE + 26.0), -GATE_WALL_HEIGHT - 22.0), int(side * 7) + 9, 0.8)
+		canvas.draw_line(foot + Vector2(side * (GATE_PASSAGE + 26.0), -GATE_WALL_HEIGHT - 20.0), foot + Vector2(side * (GATE_PASSAGE + 26.0), -GATE_WALL_HEIGHT + 24.0), style.wood, 5.0)
+
+
+## A banner in the Kingdom's cloth with the gold diamond, hanging from a crossbar at `top`.
+func _gate_banner(canvas: CanvasItem, top: Vector2) -> void:
+	var w := 34.0
+	var h := 78.0
+	var sway := sin(tick_now * 0.05 + top.x * 0.01) * 2.0
+	canvas.draw_line(top + Vector2(-w / 2 - 5, 0), top + Vector2(w / 2 + 5, 0), style.iron, 4.0)
+	_poly(canvas, [top + Vector2(-w / 2, 0), top + Vector2(w / 2, 0), top + Vector2(w / 2 + sway, h), top + Vector2(sway, h - 12), top + Vector2(-w / 2 + sway, h)], style.banner)
+	var mid := top + Vector2(sway * 0.5, h * 0.4)
+	_poly(canvas, [mid + Vector2(0, -11), mid + Vector2(8, 0), mid + Vector2(0, 11), mid + Vector2(-8, 0)], style.grace, false)
+
+
+## In a god's arena the way out is the portal the party came through: a standing ring of the god's light.
+func _draw_arena_portal(canvas: CanvasItem) -> void:
+	var s := at(Vector2(map.gate))
+	if not _vis(s, 160.0):
+		return
+	var col: Color = c(&"gold")
+	var pulse := 0.5 + 0.5 * sin(tick_now * 0.07)
+	_shadow(canvas, s, 44.0, 20.0)
+	canvas.draw_set_transform(s, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+	canvas.draw_circle(Vector2.ZERO, 54.0, Color(col, 0.16))
+	canvas.draw_arc(Vector2.ZERO, 50.0 + 3.0 * pulse, 0.0, TAU, 28, Color(col, 0.7), 4.0)
+	canvas.draw_set_transform(Vector2.ZERO)
+	# The ring stands up: an oval of light with a dark middle, two stone posts at its feet.
+	var ring := PackedVector2Array()
+	for k in 24:
+		var a := TAU * k / 24.0
+		ring.append(s + Vector2(cos(a) * 34.0, -62.0 + sin(a) * 62.0))
+	canvas.draw_colored_polygon(ring, Color(c(&"ink"), 0.8))
+	canvas.draw_colored_polygon(ring, Color(col, 0.18 + 0.12 * pulse))
+	ring.append(ring[0])
+	canvas.draw_polyline(ring, Color(col.lightened(0.2), 0.9), 4.0)
+	for side in [-1.0, 1.0]:
+		_box(canvas, s + Vector2(side * 40.0, 4.0), 16.0, 34.0, 8.0, style.keep_stone, style.keep_light)
+	_glow(canvas, s + Vector2(0, -60), 130.0, 0.2 + 0.05 * pulse, col)
+
+
+## A beaten boss's flame in its yard: it burns in the boss's color, a ring of light on the ground the party can step into.
+func _draw_boss_flame(canvas: CanvasItem, b: int) -> void:
+	var boss: StringName = region.boss_camps[b]
+	if not runner.beaten.has(boss):
+		return
+	var s := at(Vector2(map.flames[b]))
+	if not _vis(s, 160.0):
+		return
+	var col := _flame_color(boss)
+	var pulse := 0.5 + 0.5 * sin(tick_now * 0.09 + b)
+	canvas.draw_set_transform(s, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+	canvas.draw_circle(Vector2.ZERO, 46.0, Color(col, 0.14))
+	canvas.draw_arc(Vector2.ZERO, 40.0 + 3.0 * pulse, 0.0, TAU, 28, Color(col, 0.65), 3.0)
+	canvas.draw_set_transform(Vector2.ZERO)
+	_shadow(canvas, s, 22.0)
+	_poly(canvas, [s + Vector2(-20, -18), s + Vector2(20, -18), s + Vector2(13, -2), s + Vector2(-13, -2)], c(&"iron"))
+	for k in 4:
+		var h := 34.0 + 12.0 * sin(tick_now * 0.21 + k * 1.7 + b)
+		_poly(canvas, [s + Vector2((k - 1.5) * 8.0 - 7, -18), s + Vector2((k - 1.5) * 8.0 + 7, -18),
+			s + Vector2((k - 1.5) * 8.0 + sin(tick_now * 0.15 + k) * 5.0, -18 - h)], col.lightened(0.2 * (k % 2)), false)
+	_glow(canvas, s + Vector2(0, -34), 110.0, 0.2 + 0.06 * pulse, col)
 
 
 ## A god's shrine (specs/god-echoes.md step 2): the land's race's low-poly shrine (tools/lowpoly/god_shrines.py) with its
@@ -952,20 +1325,18 @@ static func wayside_shrines(map: WorldMap) -> Array[Dictionary]:
 		return out
 	out.append({"kind": kind, "pos": map.outpost + WAYSIDE_OUTPOST, "seed": 21, "camp": -1})
 	var rng := DungeonRng.new(map.seed_value * 6151 + 97)
-	var roads: Array[Vector2i] = []
-	for camp in map.camps:
-		roads.append(camp.center)
+	var roads := road_segments(map)
 	var want := WAYSIDE_ROADS
 	var tries := 0
 	while want > 0 and tries < 60 and not roads.is_empty():
 		tries += 1
-		var to: Vector2i = roads[rng.range_int(0, roads.size() - 1)]
-		var line := Vector2(to - map.waypoint)
+		var seg: Array = roads[rng.range_int(0, roads.size() - 1)]
+		var line: Vector2 = seg[1] - seg[0]
 		if line.length() < 700.0:
 			continue
 		var t := float(rng.range_int(300, 700)) / 1000.0
 		var side := 1.0 if rng.chance(50) else -1.0
-		var p := Vector2(map.waypoint) + line * t + line.normalized().orthogonal() * side * WAYSIDE_OFFSET
+		var p: Vector2 = seg[0] + line * t + line.normalized().orthogonal() * side * WAYSIDE_OFFSET
 		var q := Vector2i(p)
 		if _wayside_ok(map, q, out):
 			out.append({"kind": kind, "pos": q, "seed": 22 + out.size(), "camp": -1})
@@ -1004,11 +1375,47 @@ static func road_ends(map: WorldMap) -> Array[Vector2i]:
 	return out
 
 
-static func road_distance(map: WorldMap, to: Vector2i, p: Vector2i) -> float:
-	var a := Vector2(map.waypoint)
-	var ab := Vector2(to) - a
-	var t := clampf((Vector2(p) - a).dot(ab) / maxf(ab.length_squared(), 1.0), 0.0, 1.0)
-	return Vector2(p).distance_to(a + ab * t)
+## How far `p` is from the nearest road (`to` is kept for the old call: every road counts now).
+static func road_distance(map: WorldMap, _to: Vector2i, p: Vector2i) -> float:
+	var best := INF
+	for seg in road_segments(map):
+		best = minf(best, Geometry2D.get_closest_point_to_segment(Vector2(p), seg[0], seg[1]).distance_to(Vector2(p)))
+	return best
+
+
+## The roads of a branching land as segments [from, to] (pixels): the trunk from the castle gate to the hub, each branch
+## from the hub out to its tip, each spur from the cell it grows from. Cell middle to cell middle. None in a god's arena.
+static func road_segments(map: WorldMap) -> Array:
+	var out := []
+	if map.arena or map.open_cells.is_empty():
+		return out
+	var middle := func(cell: Vector2i) -> Vector2:
+		return Vector2(-map.half_px + cell.x * map.cell_px + map.cell_px / 2.0, -map.half_px + cell.y * map.cell_px + map.cell_px / 2.0)
+	var prev := Vector2(map.gate)
+	for cell in map.trunk:
+		out.append([prev, middle.call(cell)])
+		prev = middle.call(cell)
+	out.append([prev, Vector2(map.hub)])
+	var grown := {}
+	for cell in map.trunk:
+		grown[cell] = true
+	for branch in map.branches:
+		prev = Vector2(map.hub)
+		for cell in branch:
+			out.append([prev, middle.call(cell)])
+			prev = middle.call(cell)
+			grown[cell] = true
+	for spur in map.spurs:
+		var parent := Vector2.ZERO
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if grown.has(spur[0] + d):
+				parent = middle.call(spur[0] + d)
+				break
+		prev = parent
+		for cell in spur:
+			out.append([prev, middle.call(cell)])
+			prev = middle.call(cell)
+	return out
 
 
 var _wayside_cache: Array[Dictionary] = []
@@ -1460,13 +1867,10 @@ func _wild_set() -> Array[Dictionary]:
 	if not WILD_SETS.has(region.id):
 		return out
 	var kinds: Array = WILD_SETS[region.id]
-	var roads: Array = []
-	for p in [map.mast, map.crypt_gate, map.region_gate]:
-		roads.append([Vector2(map.waypoint), Vector2(p)])
-	for camp in map.camps:
-		roads.append([Vector2(map.waypoint), Vector2(camp.center)])
-	var marks: Array = [map.mast, map.spring, map.crypt_gate, map.region_gate, map.hoard_gate, map.waypoint]
+	var roads: Array = road_segments(map)
+	var marks: Array = [map.mast, map.spring, map.crypt_gate, map.region_gate, map.hoard_gate, map.gate]
 	marks.append_array(map.braziers)
+	marks.append_array(map.flames)
 	var n := int(float(map.half_px) * 0.97 / WILD_GRID)
 	for gy in range(-n, n + 1):
 		for gx in range(-n, n + 1):

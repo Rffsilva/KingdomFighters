@@ -127,14 +127,14 @@ func _test_map() -> void:
 		if c.has("boss"):
 			ids.append(c.boss)
 	_check(ids == REGION.boss_camps and ids.size() == 4, "a yard for each of the four field bosses")
-	_check(map.camps[5].spawns[0].unit == &"troll_mossback", "the yard's boss is a troll unit")
+	_check(map.camps[map.camps.size() - 4].spawns[0].unit == &"troll_mossback", "the yard's boss is a troll unit")
 	_check(map.braziers.size() == 4, "four braziers")
 	_check(WorldRun.ALL.has(REGION) and WorldRun.ALL.has(ARENA), "both regions are in the Open World")
 	_check(WorldRun.zone_for(18) == REGION and WorldRun.zone_for(4).id == &"scrapmoor", "Go picks the Deepmoss from level 16")
 	_check(REGION.arena == ARENA and WorldRun.god_run(null, REGION).region == ARENA, "the Mountain Gate leads to Ulgrim's arena")
 	_check(REGION.unit_prefix == "troll_", "the units are trolls")
 	var a := WorldGenerator.generate(REGION, 7, 1, 18)
-	_check(a.camps[6].center == map.camps[6].center, "one seed, one map")
+	_check(a.camps[a.camps.size() - 3].center == map.camps[map.camps.size() - 3].center, "one seed, one map")
 	var run := WorldRun.new(REGION, 3, 30)
 	_check(run.monster_level == 20, "the monsters' level stays in the Deepmoss band")
 

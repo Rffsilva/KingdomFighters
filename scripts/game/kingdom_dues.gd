@@ -8,6 +8,10 @@ const CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
 const CASTLE: CastleConfig = preload("res://data/kingdom/castle_config.tres")
 ## The member key of the player on their own device.
 const LOCAL_MEMBER := "me"
+## Trades step 2: the member id the game server last answered this player with (its fed dish is theirs), and whether a feast
+## was read for a solo run's pay and waits to be used up when the courtyard is reached again.
+static var online_member := ""
+static var fed_pending := false
 
 
 ## Pays what `sheet` owes into the device's Kingdom. Returns {renown, levels, level}: what was paid, the Kingdom
@@ -28,18 +32,51 @@ static func my_ranks(account: AccountChest) -> Dictionary:
 	var room = load("res://scripts/game/courtyard.gd")
 	if str(room.castle_kingdom) != "":
 		return RealmDesk.online_ranks.duplicate()
-	return account.realm.tree_ranks() if account != null else {}
+	if account == null:
+		return {}
+	var ranks := account.realm.tree_ranks()
+	var dish := account.realm.fed_of(LOCAL_MEMBER)
+	if dish != &"":
+		ranks[FeastEffects.KEY] = str(dish)
+	return ranks
 
 
 ## Keeps what the game server last said about the Kingdom's tree and castle, for the stops to read.
 static func note_online(state: KingdomState) -> void:
 	RealmDesk.online_ranks = state.tree_ranks()
+	var dish := state.fed_of(online_member)
+	if dish != &"":
+		RealmDesk.online_ranks[FeastEffects.KEY] = str(dish)
 	RealmDesk.online_buildings = state.buildings.duplicate()
 
 
 ## The Great Tree's Eager pupil in tenths of a percent more XP for this member (0 with none).
 static func xp_tenths(account: AccountChest) -> int:
 	return PassiveEffects.xp_tenths(my_ranks(account))
+
+
+## The same, read at the moment a run pays (the XP bar only looks): it also arms Honey cake and marks the feast to be used up.
+static func xp_tenths_pay(account: AccountChest) -> int:
+	var ranks := my_ranks(account)
+	note_pay(ranks)
+	return PassiveEffects.xp_tenths(ranks)
+
+
+## A run is being paid with `ranks`: Honey cake's Renown percent is set for the next `CharacterSheet.gain_xp`, and a solo
+## feast waits to be used up (`settle_fed`, at the courtyard). Online the server uses the dish up.
+static func note_pay(ranks: Dictionary) -> void:
+	CharacterSheet.feast_renown = FeastEffects.percent(ranks, "renown")
+	var room = load("res://scripts/game/courtyard.gd")
+	if FeastEffects.dish(ranks) != &"" and str(room.castle_kingdom) == "":
+		fed_pending = true
+
+
+## The courtyard is reached after a paid run: the feast read for it is used up. Returns whether one was.
+static func settle_fed(account: AccountChest) -> bool:
+	if not fed_pending:
+		return false
+	fed_pending = false
+	return account.realm.use_fed(LOCAL_MEMBER) != &""
 
 
 ## Pays what `sheet` owes into Kingdom `code` on the game server through `request` (op, done). `done` gets the

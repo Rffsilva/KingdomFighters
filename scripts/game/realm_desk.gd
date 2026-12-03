@@ -336,6 +336,7 @@ func _ask(op: Dictionary, done: Callable) -> void:
 			_state = KingdomState.from_dict(a.realm)
 			_known = true
 			_member = str(a.get("member", _member))
+			KingdomDues.online_member = _member
 			KingdomDues.note_online(_state)
 			if a.get("trades") is Dictionary:
 				TradeDesk.online_trades = AccountStore.clean_trades(a.trades)
