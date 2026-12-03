@@ -34,7 +34,6 @@ static func my_ranks(account: AccountChest) -> Dictionary:
 static func note_online(state: KingdomState) -> void:
 	RealmDesk.online_ranks = state.tree_ranks()
 	RealmDesk.online_buildings = state.buildings.duplicate()
-	TreePerks.set_from(RealmDesk.online_ranks)
 
 
 ## The Great Tree's Eager pupil in tenths of a percent more XP for this member (0 with none).

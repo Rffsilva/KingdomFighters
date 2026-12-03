@@ -56,12 +56,11 @@ var quests_done: Array[String] = []
 var quests_accepted: Array[String] = []
 var quest_active := ""
 var quest_flags := {}
-## Weapon customization (2026-11-03, WeaponMastery): the picked Combo ender
+## Weapon customization (2026-11-03, WeaponChoice): the picked Combo ender
 ## and Unique of each weapon family, {family: [ender, unique]} (0 = the
-## family's own; none saved = both defaults), and the mastery points earned
-## with each family, {family: points}.
+## family's own; none saved = both defaults). All moves are open (mastery was
+## removed 2026-12-03); an old save's "weapon_mastery" is ignored on load.
 var weapon_picks := {}
-var weapon_mastery := {}
 ## When this character was last changed on a device or an account (seconds since
 ## 1970), written by CharacterRoster.save; 0 for a save from before. It lets the
 ## sign-in to the game server tell which copy of a character is the newer one.
@@ -425,12 +424,12 @@ func to_preset(presets: Array[FighterStats], base: FighterStats = null) -> Fight
 		s.specials = set_slots(Kind.SPECIAL, in_hand, s)
 		s.supers = set_slots(Kind.SUPER, in_hand, s)
 		SkillUpgrades.bake_kit(s, upgrades, skill_levels(), tree_log)
-		WeaponMastery.bake(s, self)
+		WeaponChoice.bake(s, self)
 		return s
 	s.specials = _equip(specials, FighterStats.SPECIAL_SLOTS, in_hand, [], s)
 	s.supers = _equip(supers, FighterStats.SUPER_SLOTS, in_hand, [], s)
 	SkillUpgrades.bake_kit(s, upgrades, skill_levels(), tree_log)
-	WeaponMastery.bake(s, self)
+	WeaponChoice.bake(s, self)
 	return s
 
 
@@ -709,7 +708,6 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"auto_spend": auto_spend,
 		"upgrades": upgrades.duplicate(true),
 		"weapon_picks": weapon_picks.duplicate(true),
-		"weapon_mastery": weapon_mastery.duplicate(),
 		"skill_xp": skill_xp.duplicate(),
 		"tree_log": tree_log.duplicate(),
 		"starter": _paths(starter),
@@ -821,10 +819,6 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 			var pair = saved_weapon_picks[key]
 			if pair is Array and pair.size() >= 2:
 				c.weapon_picks[str(key)] = [clampi(int(pair[0]), 0, 9), clampi(int(pair[1]), 0, 9)]
-	var saved_mastery = d.get("weapon_mastery", {})
-	if saved_mastery is Dictionary:
-		for key in saved_mastery:
-			c.weapon_mastery[str(key)] = maxi(int(saved_mastery[key]), 0)
 	# Retired pieces (RetiredGear) are not kept: they are turned into gold, which the account takes in
 	# (`retired_gold`). The worn "@index" entries follow the list's new positions (`_owned_map`).
 	var saved_owned: Array = d.get("owned", [])

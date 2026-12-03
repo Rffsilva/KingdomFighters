@@ -41,7 +41,6 @@ PASSIVES = [
     ("warlord_repair", "warlord", "Mason's pride", 8, "percent", "Gate repairs cheaper"),
     ("warlord_spoils", "warlord", "Plunder", 5, "percent", "Siege spoils"),
     ("warlord_fallen", "warlord", "Field surgeons", 4, "percent", "Of the fallen return after a won siege"),
-    ("warlord_drill", "warlord", "Drill master", 4, "percent", "Weapon mastery earned"),   # was the School of arms
     ("artisan_success", "artisan", "Steady hand", 1, "percent", "Upgrade success on steps that can fail"),
     ("artisan_insure", "artisan", "Fair premium", 6, "percent", "Chaos insurance cheaper"),
     ("artisan_gamble", "artisan", "Gambler's luck", 3, "percent", "The Gambler's rarity roll"),

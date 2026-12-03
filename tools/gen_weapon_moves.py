@@ -5,7 +5,7 @@ customization, docs/design/weapon-customization.md, decided 2026-11-03).
 Every main hand family has 3 enders (the Combo's third hit: its heavy move and
 2 more) and 3 Uniques (its Unique and 2 more). They are equally strong with
 different purposes; a character equips one of each at the Weapon Master, and
-the extras unlock through weapon mastery. With nothing picked the weapon plays
+all are open from the start (no mastery). With nothing picked the weapon plays
 as before (zero configuration).
 
 Each new move is written from the family's heavy move (the same feel, the same

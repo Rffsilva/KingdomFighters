@@ -36,7 +36,6 @@ passives = [
 {"id": "warlord_repair", "branch": "warlord", "name": "Mason's pride", "per_rank": 8, "unit": "percent", "text": "Gate repairs cheaper"},
 {"id": "warlord_spoils", "branch": "warlord", "name": "Plunder", "per_rank": 5, "unit": "percent", "text": "Siege spoils"},
 {"id": "warlord_fallen", "branch": "warlord", "name": "Field surgeons", "per_rank": 4, "unit": "percent", "text": "Of the fallen return after a won siege"},
-{"id": "warlord_drill", "branch": "warlord", "name": "Drill master", "per_rank": 4, "unit": "percent", "text": "Weapon mastery earned"},
 {"id": "artisan_success", "branch": "artisan", "name": "Steady hand", "per_rank": 1, "unit": "percent", "text": "Upgrade success on steps that can fail"},
 {"id": "artisan_insure", "branch": "artisan", "name": "Fair premium", "per_rank": 6, "unit": "percent", "text": "Chaos insurance cheaper"},
 {"id": "artisan_gamble", "branch": "artisan", "name": "Gambler's luck", "per_rank": 3, "unit": "percent", "text": "The Gambler's rarity roll"},

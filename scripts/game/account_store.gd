@@ -22,7 +22,6 @@ static func load_saved(save_path := "") -> AccountChest:
 			chest.retired_count = 0
 			chest.retired_gold = 0
 			save(chest, save_path)
-	TreePerks.set_from_account(chest)
 	return chest
 
 
