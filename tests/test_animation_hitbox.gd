@@ -45,7 +45,7 @@ func _init() -> void:
 	for row in skills:
 		_check(row.flags.is_empty(), "skill %s (%s) facing %s reaches %d px for a %d px hitbox: %s" % [
 			row.action, row.motion, Facing.NAMES[row.facing], row.best_fwd, row.length, " ".join(row.flags)])
-	_check(skills.size() > 90 * 8, "the audit covers the melee Skills (%d)" % skills.size())
+	_check(skills.size() > 60 * 8, "the audit covers the melee Skills (%d)" % skills.size())
 	# The extra moves of every weapon move set, drawn with their family's weapon (all but the known failing).
 	var set_rows := Audit.move_set_rows(painter, range(8))
 	var failing_now := {}

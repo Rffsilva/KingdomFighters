@@ -327,14 +327,14 @@ func _convert_old_upgrades(old_upgrades, old_mods) -> void:
 	if old_upgrades is Dictionary:
 		for key in old_upgrades:
 			var skill := _load(str(key)) as ActionData
-			if skill == null or SkillSwaps.is_cut(str(key)) or not old_upgrades[key] is Array:
+			if skill == null or SkillSwaps.is_retired(str(key)) or not old_upgrades[key] is Array:
 				continue
 			var level := mini(1 + 3 * old_upgrades[key].size(), SkillUpgrades.max_level())
 			skill_xp[str(key)] = maxi(int(skill_xp.get(str(key), 0)), SkillUpgrades.xp_at(level))
 	if old_mods is Dictionary:
 		for key in old_mods:
 			var sup := _load(str(key)) as ActionData
-			if sup == null or SkillSwaps.is_cut(str(key)) or not old_mods[key] is Array:
+			if sup == null or SkillSwaps.is_retired(str(key)) or not old_mods[key] is Array:
 				continue
 			var picks: Array = []
 			for id in old_mods[key]:
@@ -794,13 +794,13 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	var saved_xp = d.get("skill_xp", {})
 	if saved_xp is Dictionary:
 		for key in saved_xp:
-			if not SkillSwaps.is_cut(str(key)) and int(saved_xp[key]) > 0:
+			if not SkillSwaps.is_retired(str(key)) and int(saved_xp[key]) > 0:
 				c.skill_xp[str(key)] = clampi(int(saved_xp[key]), 0, SkillUpgrades.xp_at(SkillUpgrades.max_level()))
 	if saved_skill_v >= SKILLS_VERSION:
 		var saved_upgrades = d.get("upgrades", {})
 		if saved_upgrades is Dictionary:
 			for key in saved_upgrades:
-				if SkillSwaps.is_cut(str(key)):
+				if SkillSwaps.is_retired(str(key)):
 					continue
 				var skill := _load(str(key)) as ActionData
 				var picks: Array = []

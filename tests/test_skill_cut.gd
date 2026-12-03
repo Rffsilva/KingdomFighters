@@ -21,6 +21,7 @@ func _init() -> void:
 		test_a_save_with_cut_skills_is_swapped_once_at_load,
 		test_two_cut_skills_swapped_to_one_take_one_slot,
 		test_a_kept_skill_is_never_swapped,
+		test_a_save_with_audit_deleted_skills_loads_and_drops_them,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -161,3 +162,27 @@ func test_a_kept_skill_is_never_swapped() -> void:
 		_check(SkillSwaps.of(path) == path, "%s stays" % path)
 	_check(SkillSwaps.of("res://data/bosses/malphas/hellfire_slam.tres") == "res://data/bosses/malphas/hellfire_slam.tres",
 		"a boss move that shares a cut Skill's id is not swapped")
+
+
+## The Skill audit of 2026-12-03 deleted the Skill files nothing used and left no swap for them (no player
+## could own one): a save that names three of them still loads, drops them from the learned list, the slots,
+## the XP and the tree points, and keeps its kept Skill.
+func test_a_save_with_audit_deleted_skills_loads_and_drops_them() -> void:
+	var gone := ["%s/aegis_of_faith.tres" % "res://data/specials", "%s/absolute_zero.tres" % "res://data/supers",
+		"%s/mana_surge.tres" % "res://data/specials"]
+	for g in gone:
+		_check(not ResourceLoader.exists(g) and SkillSwaps.is_gone(g) and SkillSwaps.is_retired(g), "%s is gone" % g)
+	var kept: String = _kept().keys()[0]
+	var d := _sheet_with([gone[0], gone[2], kept], [gone[1]])
+	d["set_skills"] = [gone[0], kept, gone[1], ""]
+	d["skill_xp"] = {gone[0]: 500, kept: 500}
+	d["upgrades"] = {gone[1]: ["power"]}
+	var c := CharacterSheet.from_dict(d)
+	_check(c != null, "the save loads")
+	_check(c.specials.size() == 1 and c.specials[0].resource_path == kept, "only the kept Special is learned")
+	_check(c.supers.is_empty(), "the gone Super is dropped")
+	_check(c.set_skills[0] == null and c.set_skills[2] == null, "the slots of gone Skills are empty")
+	_check(not c.skill_xp.has(gone[0]) and c.skill_xp.has(kept), "XP of a gone Skill is dropped, a kept Skill's stays")
+	_check(c.upgrades.is_empty(), "tree points of a gone Skill are dropped")
+	var again := c.to_dict()
+	_check(not str(again).contains("aegis_of_faith"), "the next save no longer names it")

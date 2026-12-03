@@ -10,23 +10,18 @@
   ],
   "ultimate": "res://data/supers/rage_grab.tres",
   "learned_specials": [
-   "res://data/specials/stomp.tres",
    "res://data/specials/ground_slam.tres",
-   "res://data/specials/cyclone_slash.tres",
    "res://data/specials/shoulder_charge.tres",
    "res://data/specials/boulder_toss.tres",
    "res://data/specials/war_cry.tres",
    "res://data/specials/leap_slam.tres",
    "res://data/specials/skull_splitter.tres",
-   "res://data/specials/earthquake.tres",
-   "res://data/specials/iron_skin.tres"
+   "res://data/specials/earthquake.tres"
   ],
   "learned_supers": [
    "res://data/supers/earthsplitter.tres",
-   "res://data/supers/whirlwind.tres",
    "res://data/supers/avalanche.tres",
    "res://data/supers/bone_crusher.tres",
-   "res://data/supers/berserker_rush.tres",
    "res://data/supers/mountain_breaker.tres"
   ],
   "learned_ultimates": [
@@ -41,33 +36,19 @@
    "res://data/specials/magic_missile.tres",
    "res://data/specials/blink.tres"
   ],
-  "supers": [
-   "res://data/supers/prismatic_ray.tres"
-  ],
+  "supers": [],
   "ultimate": "res://data/supers/singularity.tres",
   "learned_specials": [
    "res://data/specials/spark.tres",
    "res://data/specials/magic_missile.tres",
-   "res://data/specials/arcane_orb.tres",
    "res://data/specials/blink.tres",
-   "res://data/specials/repulse.tres",
-   "res://data/specials/arcane_rune.tres",
-   "res://data/specials/arcane_nova.tres",
-   "res://data/specials/mana_surge.tres",
-   "res://data/specials/arcane_beam.tres",
-   "res://data/specials/arcane_lance.tres"
+   "res://data/specials/arcane_nova.tres"
   ],
   "learned_supers": [
-   "res://data/supers/arcane_barrage.tres",
-   "res://data/supers/mirror_step.tres",
-   "res://data/supers/meteor.tres",
-   "res://data/supers/arcane_storm.tres",
-   "res://data/supers/time_slip.tres",
-   "res://data/supers/prismatic_ray.tres"
+   "res://data/supers/meteor.tres"
   ],
   "learned_ultimates": [
    "res://data/supers/singularity.tres",
-   "res://data/supers/archmage.tres",
    "res://data/supers/starfall.tres"
   ]
  },
@@ -77,33 +58,16 @@
    "res://data/specials/snap_shot.tres",
    "res://data/specials/skirmish_throw.tres"
   ],
-  "supers": [
-   "res://data/supers/thousand_knives.tres"
-  ],
+  "supers": [],
   "ultimate": "res://data/supers/hunts_end.tres",
   "learned_specials": [
    "res://data/specials/snap_shot.tres",
    "res://data/specials/skirmish_throw.tres",
-   "res://data/specials/retreating_shot.tres",
-   "res://data/specials/pinning_shot.tres",
-   "res://data/specials/counter_shot.tres",
-   "res://data/specials/disengage.tres",
-   "res://data/specials/vaulting_shot.tres",
-   "res://data/specials/arrow_rain.tres",
-   "res://data/specials/heartseeker.tres",
-   "res://data/specials/eagle_eye.tres"
+   "res://data/specials/arrow_rain.tres"
   ],
-  "learned_supers": [
-   "res://data/supers/twin_fangs.tres",
-   "res://data/supers/strafing_run.tres",
-   "res://data/supers/bolt_storm.tres",
-   "res://data/supers/thousand_knives.tres",
-   "res://data/supers/arrow_storm.tres",
-   "res://data/supers/gale_arrow.tres"
-  ],
+  "learned_supers": [],
   "learned_ultimates": [
    "res://data/supers/arrow_eclipse.tres",
-   "res://data/supers/deadeye.tres",
    "res://data/supers/hunts_end.tres"
   ]
  },
@@ -113,34 +77,17 @@
    "res://data/specials/chains_of_penance.tres",
    "res://data/specials/holy_pillar.tres"
   ],
-  "supers": [
-   "res://data/supers/flagellants_fury.tres"
-  ],
+  "supers": [],
   "ultimate": "res://data/supers/heavens_verdict.tres",
   "learned_specials": [
    "res://data/specials/lumen_shard.tres",
    "res://data/specials/heal.tres",
    "res://data/specials/holy_pillar.tres",
-   "res://data/specials/chains_of_penance.tres",
-   "res://data/specials/mending_benediction.tres",
-   "res://data/specials/aegis_of_faith.tres",
-   "res://data/specials/consecrated_ground.tres",
-   "res://data/specials/sacred_rebuke.tres",
-   "res://data/specials/pillar_of_judgment.tres",
-   "res://data/specials/miracle_of_mending.tres"
+   "res://data/specials/chains_of_penance.tres"
   ],
-  "learned_supers": [
-   "res://data/supers/ray_of_absolution.tres",
-   "res://data/supers/hymn_of_the_faithful.tres",
-   "res://data/supers/flagellants_fury.tres",
-   "res://data/supers/triune_pillars.tres",
-   "res://data/supers/seraphs_descent.tres",
-   "res://data/supers/sanctuary_of_light.tres"
-  ],
+  "learned_supers": [],
   "learned_ultimates": [
-   "res://data/supers/requiem_of_light.tres",
-   "res://data/supers/heavens_verdict.tres",
-   "res://data/supers/divine_intervention.tres"
+   "res://data/supers/heavens_verdict.tres"
   ]
  },
  "gladiator": {
@@ -149,32 +96,19 @@
    "res://data/specials/reaping_hook.tres",
    "res://data/specials/crimson_gash.tres"
   ],
-  "supers": [
-   "res://data/supers/arena_impaler.tres"
-  ],
+  "supers": [],
   "ultimate": "res://data/supers/pollice_verso.tres",
   "learned_specials": [
-   "res://data/specials/stomp.tres",
-   "res://data/specials/hurled_hatchet.tres",
    "res://data/specials/lunge.tres",
-   "res://data/specials/cyclone_slash.tres",
-   "res://data/specials/pinning_shot.tres",
-   "res://data/specials/crowds_roar.tres",
    "res://data/specials/reaping_hook.tres",
    "res://data/specials/crimson_gash.tres",
-   "res://data/specials/shoulder_charge.tres",
-   "res://data/specials/headsmans_cleave.tres"
+   "res://data/specials/shoulder_charge.tres"
   ],
   "learned_supers": [
-   "res://data/supers/whirlwind.tres",
-   "res://data/supers/axe_storm.tres",
    "res://data/supers/earthsplitter.tres",
-   "res://data/supers/arena_impaler.tres",
-   "res://data/supers/berserker_rush.tres",
    "res://data/supers/bone_crusher.tres"
   ],
   "learned_ultimates": [
-   "res://data/supers/execution.tres",
    "res://data/supers/pollice_verso.tres",
    "res://data/supers/titans_wrath.tres"
   ]
@@ -185,33 +119,22 @@
    "res://data/specials/falling_star.tres",
    "res://data/specials/hallowed_embers.tres"
   ],
-  "supers": [
-   "res://data/supers/cleansing_fire.tres"
-  ],
+  "supers": [],
   "ultimate": "res://data/supers/pyre.tres",
   "learned_specials": [
    "res://data/specials/heal.tres",
-   "res://data/specials/stomp.tres",
    "res://data/specials/ground_slam.tres",
-   "res://data/specials/burning_charge.tres",
    "res://data/specials/holy_pillar.tres",
    "res://data/specials/shoulder_charge.tres",
    "res://data/specials/war_cry.tres",
    "res://data/specials/hallowed_embers.tres",
-   "res://data/specials/censer_storm.tres",
    "res://data/specials/falling_star.tres"
   ],
   "learned_supers": [
-   "res://data/supers/zealots_fury.tres",
    "res://data/supers/earthsplitter.tres",
-   "res://data/supers/aegis_of_flame.tres",
-   "res://data/supers/cleansing_fire.tres",
-   "res://data/supers/divine_verdict.tres",
    "res://data/supers/bone_crusher.tres"
   ],
   "learned_ultimates": [
-   "res://data/supers/sunfall.tres",
-   "res://data/supers/crusade.tres",
    "res://data/supers/pyre.tres"
   ]
  },
@@ -221,34 +144,21 @@
    "res://data/specials/feral_pounce.tres",
    "res://data/specials/boulder_toss.tres"
   ],
-  "supers": [
-   "res://data/supers/bear_form.tres"
-  ],
+  "supers": [],
   "ultimate": "res://data/supers/primal_hunt.tres",
   "learned_specials": [
-   "res://data/specials/thorn_lash.tres",
-   "res://data/specials/stomp.tres",
    "res://data/specials/entangling_roots.tres",
    "res://data/specials/feral_pounce.tres",
    "res://data/specials/ground_slam.tres",
-   "res://data/specials/blightspore.tres",
    "res://data/specials/boulder_toss.tres",
-   "res://data/specials/briar_ward.tres",
-   "res://data/specials/barkskin.tres",
    "res://data/specials/earthquake.tres"
   ],
   "learned_supers": [
-   "res://data/supers/heartwood_impaler.tres",
    "res://data/supers/earthsplitter.tres",
-   "res://data/supers/bear_form.tres",
-   "res://data/supers/spirit_stampede.tres",
-   "res://data/supers/strangling_briars.tres",
    "res://data/supers/avalanche.tres"
   ],
   "learned_ultimates": [
-   "res://data/supers/rebirth_of_the_grove.tres",
-   "res://data/supers/primal_hunt.tres",
-   "res://data/supers/wrath_of_the_wild.tres"
+   "res://data/supers/primal_hunt.tres"
   ]
  },
  "assassin": {
@@ -257,32 +167,19 @@
    "res://data/specials/frost_crescent.tres",
    "res://data/specials/wraith_thrust.tres"
   ],
-  "supers": [
-   "res://data/supers/winter_moon.tres"
-  ],
+  "supers": [],
   "ultimate": "res://data/supers/nightfall_execution.tres",
   "learned_specials": [
    "res://data/specials/spark.tres",
    "res://data/specials/rime_knife.tres",
    "res://data/specials/magic_missile.tres",
-   "res://data/specials/retreating_shot.tres",
-   "res://data/specials/shadow_step.tres",
    "res://data/specials/frost_crescent.tres",
-   "res://data/specials/hoarfrost_sigil.tres",
    "res://data/specials/blink.tres",
    "res://data/specials/wraith_thrust.tres",
    "res://data/specials/shatter.tres"
   ],
-  "learned_supers": [
-   "res://data/supers/frost_flurry.tres",
-   "res://data/supers/mirror_step.tres",
-   "res://data/supers/hail_of_knives.tres",
-   "res://data/supers/frozen_waltz.tres",
-   "res://data/supers/time_slip.tres",
-   "res://data/supers/winter_moon.tres"
-  ],
+  "learned_supers": [],
   "learned_ultimates": [
-   "res://data/supers/absolute_zero.tres",
    "res://data/supers/singularity.tres",
    "res://data/supers/nightfall_execution.tres"
   ]
@@ -293,32 +190,21 @@
    "res://data/specials/creeping_sigil.tres",
    "res://data/specials/circle_of_warding.tres"
   ],
-  "supers": [
-   "res://data/supers/sigil_of_judgment.tres"
-  ],
+  "supers": [],
   "ultimate": "res://data/supers/time_warp.tres",
   "learned_specials": [
    "res://data/specials/glyph_bolt.tres",
-   "res://data/specials/sacred_rune.tres",
    "res://data/specials/heal.tres",
    "res://data/specials/magic_missile.tres",
-   "res://data/specials/inscribed_ward.tres",
    "res://data/specials/creeping_sigil.tres",
    "res://data/specials/holy_pillar.tres",
-   "res://data/specials/arcane_rune.tres",
    "res://data/specials/circle_of_warding.tres",
    "res://data/specials/spark.tres"
   ],
   "learned_supers": [
-   "res://data/supers/binding_litany.tres",
-   "res://data/supers/thousand_verses.tres",
-   "res://data/supers/arcane_barrage.tres",
-   "res://data/supers/sigil_of_judgment.tres",
-   "res://data/supers/scripture.tres",
    "res://data/supers/meteor.tres"
   ],
   "learned_ultimates": [
-   "res://data/supers/forbidden_chapter.tres",
    "res://data/supers/singularity.tres",
    "res://data/supers/time_warp.tres"
   ]
@@ -329,33 +215,18 @@
    "res://data/specials/reaping_gale.tres",
    "res://data/specials/whirling_reap.tres"
   ],
-  "supers": [
-   "res://data/supers/thunder_mantra.tres"
-  ],
+  "supers": [],
   "ultimate": "res://data/supers/eye_of_the_storm.tres",
   "learned_specials": [
    "res://data/specials/lightning_dash.tres",
    "res://data/specials/reaping_gale.tres",
    "res://data/specials/heal.tres",
-   "res://data/specials/ascending_dragon.tres",
    "res://data/specials/holy_pillar.tres",
-   "res://data/specials/zephyr_step.tres",
-   "res://data/specials/retreating_shot.tres",
    "res://data/specials/thunderclap_palm.tres",
-   "res://data/specials/whirling_reap.tres",
-   "res://data/specials/pinning_shot.tres"
+   "res://data/specials/whirling_reap.tres"
   ],
-  "learned_supers": [
-   "res://data/supers/hundred_hands.tres",
-   "res://data/supers/skyward_dragon.tres",
-   "res://data/supers/reapers_tempest.tres",
-   "res://data/supers/sunfall_palm.tres",
-   "res://data/supers/thunder_mantra.tres",
-   "res://data/supers/ninth_heaven_gale.tres"
-  ],
+  "learned_supers": [],
   "learned_ultimates": [
-   "res://data/supers/thunder_god.tres",
-   "res://data/supers/nirvana_rush.tres",
    "res://data/supers/eye_of_the_storm.tres"
   ]
  }
