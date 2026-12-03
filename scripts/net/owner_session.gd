@@ -1082,6 +1082,7 @@ func _drop_peer(p: int) -> void:
 	if not present[p]:
 		return
 	var was_host := p == host
+	var unheard := _unheard_hits(p) if was_host and not is_host() else []
 	_forget_fighter(p)
 	if is_host():
 		if _g.runner.seated[p]:
@@ -1093,10 +1094,28 @@ func _drop_peer(p: int) -> void:
 			if present[k] and k != p and next < 0:
 				next = k
 		host = next
+		for e in unheard:
+			_queue(e, next)
 		if next == seat:
 			_become_host(p)
 		elif _g.runner.seated[p] and false:
 			pass
+
+
+## The hits on monsters the host `p` never acknowledged, taken out of its queue: the next host must hear of them, or a
+## monster this machine saw fall would live on there (the lower Health wins here, so it would never come back).
+func _unheard_hits(p: int) -> Array:
+	var hits: Array = []
+	if p < 0 or p >= seats:
+		return hits
+	var rest: Array = []
+	for e in _out[p]:
+		if e["kind"] == KIND_HIT:
+			hits.append({"kind": KIND_HIT, "idx": e["idx"], "dmg": e["dmg"], "bar": e["bar"], "poise": e["poise"]})
+		else:
+			rest.append(e)
+	_out[p].assign(rest)
+	return hits
 
 
 func _become_host(old: int) -> void:
@@ -1125,7 +1144,10 @@ func _follow(their_epoch: int, their_host: int) -> void:
 	if their_host == seat:
 		return
 	var was_host := is_host()
+	var unheard := _unheard_hits(host) if not was_host and host != their_host else []
 	host = their_host
+	for e in unheard:
+		_queue(e, their_host)
 	_sim.scripted_monsters = true
 	_sim.owner_hazard_sink = Callable()
 	_sim.owner_push_sink = Callable()
