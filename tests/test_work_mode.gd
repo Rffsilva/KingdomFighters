@@ -35,7 +35,7 @@ func _run(w: WorkMode, ticks: int, press_at := -1) -> Array[Dictionary]:
 
 
 func _test_start() -> void:
-	var w := WorkMode.new(TradeDesk.new())
+	var w := WorkMode.new(_desk())
 	_check(not w.active, "idle at first")
 	_check(not w.start(&"nowhere"), "an unknown yard does not start")
 	_check(w.start(&"work_farm") and w.active and w.yard == &"work_farm", "a yard starts the work")
@@ -43,7 +43,7 @@ func _test_start() -> void:
 
 
 func _test_stroke() -> void:
-	var w := WorkMode.new(TradeDesk.new())
+	var w := WorkMode.new(_desk())
 	w.start(&"work_lumber")
 	var ev := _run(w, WorkMode.STROKE_TICKS - 1)
 	_check(ev.is_empty(), "no stroke before its time")
@@ -54,7 +54,7 @@ func _test_stroke() -> void:
 
 
 func _test_clean() -> void:
-	var w := WorkMode.new(TradeDesk.new())
+	var w := WorkMode.new(_desk())
 	w.start(&"work_farm")
 	var early := _run(w, WorkMode.STROKE_TICKS, WorkMode.WINDOW_OPEN - 3)
 	_check(early[-1].kind == &"stroke" and not early[-1].clean and w.clean_strokes == 0, "a press before the window is not clean")
@@ -64,7 +64,7 @@ func _test_clean() -> void:
 	_check(not late[-1].clean and w.clean_strokes == 1, "a press after the window is not clean")
 	_check(w.miss > 0 or true, "a missed press flashes")
 	# The window edges.
-	var e := WorkMode.new(TradeDesk.new())
+	var e := WorkMode.new(_desk())
 	e.start(&"work_farm")
 	e.tick = WorkMode.WINDOW_OPEN
 	_check(e.in_window(), "the window opens on its first tick")
@@ -74,7 +74,7 @@ func _test_clean() -> void:
 
 
 func _test_stop() -> void:
-	var desk := TradeDesk.new()
+	var desk := _desk()
 	var paid: Array = []
 	desk.paid.connect(func(y, r): paid.append(r))
 	var w := WorkMode.new(desk)
@@ -94,11 +94,13 @@ func _test_stop() -> void:
 
 
 func _test_floats_and_text() -> void:
-	var desk := TradeDesk.new()
+	var desk := _desk()
 	var w := WorkMode.new(desk)
 	w.start(&"work_farm")
-	_run(w, WorkMode.STROKE_TICKS * 5)
-	_check(not w.floats.is_empty() and w.floats[0].good == &"food" and w.floats[0].text.begins_with("+"), "paid goods float up with the good's icon and +N")
+	_run(w, WorkMode.STROKE_TICKS * 60)
+	desk.flush()
+	var food := w.floats.filter(func(f): return StringName(str(f.good)) == &"food")
+	_check(not food.is_empty() and str(food[0].text).begins_with("+"), "paid goods float up with the good's icon and +N")
 	for k in WorkMode.FLOAT_TICKS + 1:
 		w.step(false, false, false)
 	_check(w.floats.is_empty(), "floats fade")
@@ -117,7 +119,7 @@ func _test_spots() -> void:
 				_check(StopReveal.is_open(id, CharacterSheet.new()), "%s is open from level 1" % id)
 				_check(Courtyard.spot_at((s.area as Rect2i).get_center()).get("id", &"") == id, "standing in %s is that spot" % id)
 		_check(found, "%s is a courtyard spot" % id)
-	_check(WorkMode.new(TradeDesk.new()).is_yard(&"work_build"), "the desk lists the scaffold")
+	_check(WorkMode.new(_desk()).is_yard(&"work_build"), "the desk lists the scaffold")
 
 
 ## Pad, keyboard and touch all become one Interact press and one Dodge press in the bindings' poll.
@@ -169,3 +171,10 @@ func _test_courtyard() -> void:
 		for f in _failures:
 			printerr("FAIL: ", f)
 		quit(1)
+
+
+## A desk on the test's own account file, never the player's.
+func _desk() -> TradeDesk:
+	var d := TradeDesk.new()
+	d.account_path = "user://test_work_mode_account.json"
+	return d
