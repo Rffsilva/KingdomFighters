@@ -103,7 +103,7 @@ func show_gear(item, worn, now_stats: FighterStats, preview_stats: FighterStats,
 	var same: bool = piece != null and old != null and (piece == old or item == worn)
 	_fill_rows(piece, _versus(same, old), now_stats, preview_stats, r, full)
 	_fill_chips(piece, now_stats if full else null, full)
-	_foot(piece, state, state_bad)
+	_foot(item, state, state_bad)
 
 
 ## `full` false is the Blacksmith's version: only the piece's own numbers (no weight, health or
@@ -115,7 +115,7 @@ func show_plain(item, stats: FighterStats = null, state := "", state_bad := fals
 	var r := rules if rules != null else (CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new())
 	_fill_rows(piece, null, stats, stats, r)
 	_fill_chips(piece, stats)
-	_foot(piece, state, state_bad)
+	_foot(item, state, state_bad)
 
 
 ## Empties the card (nothing focused).
@@ -171,8 +171,8 @@ static func type_line(piece) -> String:
 	return ""
 
 
-func _foot(piece, state: String, state_bad: bool) -> void:
-	AttributeChips.fill_piece(_attrs, piece, 16) if piece != null else AttributeChips.fill(_attrs, [])
+func _foot(source, state: String, state_bad: bool) -> void:
+	AttributeChips.fill_piece(_attrs, source, 16) if source != null else AttributeChips.fill(_attrs, [])
 	_state.text = state
 	_state.visible = state != ""
 	_state.add_theme_color_override("font_color", STYLE.health if state_bad else STYLE.grace_pale)
