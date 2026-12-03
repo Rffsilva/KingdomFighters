@@ -1,7 +1,8 @@
 class_name OwnerModes
 extends RefCounted
-## Survivors and Open World parties played by bots over OwnerSession and a fake link (step 8a of the party netcode;
-## tests/test_owner_survivors.gd, tests/test_owner_outing.gd and tools/owner_net_probe.gd use it, the game does not).
+## Survivors, Open World and siege parties played by bots over OwnerSession and a fake link (steps 8a and 8b of the party
+## netcode; tests/test_owner_survivors.gd, tests/test_owner_outing.gd, tests/test_owner_siege.gd and tools/owner_modes_probe.gd
+## use it, the game does not).
 ## The same shape as OwnerFloor: `party()` builds the machines, `play()` steps them, the bots press what a player would.
 
 const RUN_CONFIG: SurvivorConfig = preload("res://data/survivors/survivor_config.tres")
@@ -119,6 +120,57 @@ static func outing(players: int, region: WorldRegion, camp: int, delay: int, jit
 	return p
 
 
+## A siege config short enough for a test: one wave of `grunts`, the warlord a few seconds later with a band of one,
+## the clock `clock` ticks.
+static func short_siege(grunts := 4, clock := 6000) -> BattleConfig:
+	var c: BattleConfig = preload("res://data/battles/battle_config.tres").duplicate()
+	c.wave_first_tick = 40
+	c.waves_per_threat = [1, 1, 1, 1, 1] as Array[int]
+	c.wave_grunts = [grunts, grunts, grunts, grunts, grunts] as Array[int]
+	c.wave_archers = [0, 0, 0, 0, 0] as Array[int]
+	c.wave_champions = [0, 0, 0, 0, 0] as Array[int]
+	c.wave_elites = [0, 0, 0, 0, 0] as Array[int]
+	c.warlord_delay_ticks = 240
+	c.warband_champions = [1, 1, 1, 1, 1] as Array[int]
+	c.warband_elites = [0, 0, 0, 0, 0] as Array[int]
+	c.clock_ticks = clock
+	return c
+
+
+const SIEGE_KIT := {"army": {"grunt": 20, "champion": 6, "archer": 6, "elite": 2}, "gate": 100, "bonus": 0, "archers": 0, "sworn": []}
+
+
+## A siege party of `players` machines (the first `present` begin it, the rest come late into a seat nobody held) on a
+## link of `delay` ticks one way, `jitter` and `loss` percent. Players are at most BattleGame.SEATS.
+static func siege(players: int, config: BattleConfig, delay: int, jitter: int, loss: int, present := -1, seed := SEED,
+		net_seed := 1, kit := SIEGE_KIT) -> Party:
+	var p := Party.new()
+	p.kind = &"siege"
+	p.n = players
+	p.net = OwnerFakeNet.new(players, net_seed, delay, jitter, loss)
+	var here := players if present < 0 else present
+	var all: Array = []
+	var members: Array = []
+	for k in players:
+		all.append(sheet(k))
+	for k in here:
+		members.append(k)
+	var stats: Array = all.map(func(sh): return WorldGame.stats_of(sh))
+	p.sheets = all
+	for s in players:
+		var late := s >= here
+		var g := BattleGame.new(seed, 1, &"", all.slice(0, here), kit, config, s)
+		g.sim.scripted_monsters = s != 0
+		g.sim.owner_far_px = OnlineSiege.FAR_PX
+		var sess := OwnerSession.new(g, s, BattleGame.SEATS, p.net.endpoint(s), members, late, 0)
+		sess.roster = func(slot: int) -> FighterStats: return stats[slot] if slot < stats.size() else null
+		sess.world_every = OnlineSiege.WORLD_EVERY
+		sess.snapshot_budget = OnlineSiege.SNAPSHOT_BUDGET
+		sess.relevance_px = OnlineSiege.RELEVANCE_PX
+		_add(p, sess, g, late)
+	return p
+
+
 static func _add(p: Party, sess: OwnerSession, g, late: bool) -> void:
 	p.sessions.append(sess)
 	p.games.append(g)
@@ -165,9 +217,12 @@ static func bot(g, s: int) -> SimInput:
 	var seats: int = g.runner.players.size()
 	var best := -1
 	var best_gap := 0
+	var siege_game := g is BattleGame
 	for i in range(seats, sim.fighters.size()):
 		var m := sim.fighters[i]
 		if m.status == FighterState.Status.KO or (m.dormant and best >= 0):
+			continue
+		if siege_game and (m.stats.team == me.stats.team or i == g.runner.gate):
 			continue
 		var gap := sim.gap_px(me, m)
 		if m.pos.x > 60000 * 100:
@@ -187,11 +242,15 @@ static func bot(g, s: int) -> SimInput:
 		input.pick = 1
 	var h: int = ((sim.tick + s * 31) * 2654435761 + s * 40503 + 17) & 0x7fffffff
 	input.dodge = h % 97 == 5
+	if siege_game and s == 1 and sim.tick == 20:
+		input.order = BattleConfig.ORDER_PUSH
 	return input
 
 
 ## Whether the run is over on machine `s`.
 static func done(p: Party, s: int) -> bool:
+	if p.kind == &"siege":
+		return p.games[s].runner.is_over()
 	if p.kind == &"survivors":
 		return p.games[s].run.won or p.games[s].run.fell
 	return p.games[s].runner.camps[0].state == WorldRunner.Camp.CLEARED or p.games[s].runner.failed

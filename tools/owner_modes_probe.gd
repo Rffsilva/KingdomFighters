@@ -4,8 +4,9 @@ extends SceneTree
 ## cell = mode:players:link. Mode `surv` (the shortest full Survivors run, 900 ticks of one act), `horde` (a hundred and
 ## twenty monsters at once, 20 s measured after a warm-up), `outing` (the Scrapmoor's first camp). Link `good` (30 ms
 ## one way), `bad` (150 ms one way, +-30 ms, 10% loss), `hostbad` (the host's own links bad, the others good). Players up
-## to 8 (the real cap is 4 until the next bundle; the probe lifts it by playing the same game on 8 machines is NOT
-## possible: the games have 4 seats, so 8 prints "cannot"). `--json=path` appends the rows; the table goes to stdout.
+## to 8 (the real cap is 4, a siege's 3: the games have that many seats, so more prints "cannot"). Mode `siege` is the
+## shortest full siege (one wave of four grunts and the warlord's band, a full army). `--json=path` appends the rows; the
+## table goes to stdout.
 
 const GOOD := {"delay": 2, "jitter": 0, "loss": 0}
 const BAD := {"delay": 9, "jitter": 2, "loss": 10}
@@ -33,13 +34,15 @@ func _init() -> void:
 
 
 func _party(mode: String, n: int, link: String) -> OwnerModes.Party:
-	var l: Dictionary = GOOD if link == "good" else BAD
+	var l: Dictionary = GOOD if link == "good" or link == "hostbad" else BAD
 	var p: OwnerModes.Party
 	match mode:
 		"surv":
 			p = OwnerModes.survivors(n, OwnerModes.short_config(900), l.delay, l.jitter, l.loss)
 		"horde":
 			p = OwnerModes.survivors(n, OwnerModes.short_config(6000, 120), l.delay, l.jitter, l.loss)
+		"siege":
+			p = OwnerModes.siege(n, OwnerModes.short_siege(), l.delay, l.jitter, l.loss)
 		_:
 			p = OwnerModes.outing(n, SCRAPMOOR, 0, l.delay, l.jitter, l.loss)
 	if link == "hostbad":
@@ -48,12 +51,14 @@ func _party(mode: String, n: int, link: String) -> OwnerModes.Party:
 
 
 func _cell(mode: String, n: int, link: String) -> String:
-	var label := "%s, %d players, %s link" % [{"surv": "Survivors, shortest run", "horde": "Survivors, 120-monster horde", "outing": "Open World, first camp"}[mode], n, link]
-	if n > 4:
-		return "| %s | cannot: the games have four seats until the party caps are raised (step 8b) |||||||" % label
+	var label := "%s, %d players, %s link" % [{"surv": "Survivors, shortest run", "horde": "Survivors, 120-monster horde", "outing": "Open World, first camp", "siege": "Siege, shortest full run"}[mode], n, link]
+	if n > (3 if mode == "siege" else 4):
+		return "| %s | cannot: the games have %d seats (the party caps stay as they are) |||||||" % [label, 3 if mode == "siege" else 4]
 	var p := _party(mode, n, link)
 	var warm := 900 if mode == "horde" else 0
 	var ticks := MEASURE_TICKS if mode == "horde" else (4000 if mode != "outing" else 5000)
+	if mode == "siege":
+		ticks = 9000
 	if warm > 0:
 		OwnerModes.play(p, warm)
 		for s in n:
@@ -95,7 +100,11 @@ func _cell(mode: String, n: int, link: String) -> String:
 	var guest_ms := float(guest_us) / maxi(guest_n, 1) / 1000.0
 	var same := "-"
 	var detail := ""
-	if mode == "outing":
+	if mode == "siege":
+		var h: BattleRunner = p.games[0].runner
+		same = "yes" if range(n).all(func(s): return p.games[s].runner.result().get("won") == h.result().get("won") and p.games[s].runner.result().get("lost") == h.result().get("lost") and p.games[s].runner.result().get("kills") == h.result().get("kills")) else "NO"
+		detail = "%s at tick %d, %d kills, lost %s" % ["won" if h.won else ("lost" if h.lost else "going"), h.tick, h.kills, h.result().get("lost")]
+	elif mode == "outing":
 		var h: WorldRunner = p.games[0].runner
 		same = "yes" if range(n).all(func(s): return p.games[s].runner.kills == h.kills and p.games[s].runner.xp == h.xp and (p.games[s].runner.camps[0].state == h.camps[0].state)) else "NO"
 		detail = "camp %s, %d kills" % ["cleared" if h.camps[0].state == WorldRunner.Camp.CLEARED else "open", h.kills]

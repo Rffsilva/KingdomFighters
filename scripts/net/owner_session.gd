@@ -230,6 +230,7 @@ func _init(dungeon_game, my_seat: int, party_size: int, transport: OwnerTranspor
 		present[seat] = true
 	if is_host():
 		_sim.owner_hazard_sink = Callable(self, "_hazard")
+		_sim.owner_push_sink = Callable(self, "_push")
 
 
 func is_host() -> bool:
@@ -446,6 +447,13 @@ func _hazard(idx: int, damage: int, status_path: String) -> void:
 	var p: int = _g.runner.players.find(idx)
 	if p >= 0 and p != seat and present[p]:
 		_hazards.append({"k": "hazard", "to": p, "dmg": damage, "st": status_path})
+
+
+## A plate of the world pushes the fighter `idx`, another player's here: its machine is told and moves it.
+func _push(idx: int, dx: int, dy: int) -> void:
+	var p: int = _g.runner.players.find(idx)
+	if p >= 0 and p != seat and present[p]:
+		_hazards.append({"k": "push", "to": p, "dx": dx, "dy": dy})
 
 
 func _queue(e: Dictionary, to: int) -> void:
@@ -944,7 +952,11 @@ func _apply_note(e: Dictionary, from: int) -> void:
 		if not n is Dictionary:
 			continue
 		notes_applied += 1
-		if n.get("k", "") == "hazard":
+		if n.get("k", "") == "push":
+			var pushed: FighterState = _sim.fighters[own]
+			if pushed.status != FighterState.Status.KO:
+				pushed.pos += Vector2i(int(n.dx), int(n.dy)) * CombatSim.UNITS_PER_PX
+		elif n.get("k", "") == "hazard":
 			var f: FighterState = _sim.fighters[own]
 			if f.status != FighterState.Status.KO:
 				if n.st != "":
@@ -1008,6 +1020,7 @@ func start_from(text: String) -> bool:
 	joining = false
 	host = seat
 	_sim.owner_hazard_sink = Callable(self, "_hazard")
+	_sim.owner_push_sink = Callable(self, "_push")
 	_sim.scripted_monsters = false
 	for i in _sim.fighters.size():
 		_serial_seen[i] = _sim.fighters[i].action_serial
@@ -1103,6 +1116,7 @@ func _become_host(old: int) -> void:
 	_force_full = true
 	_world_events.clear()
 	_sim.owner_hazard_sink = Callable(self, "_hazard")
+	_sim.owner_push_sink = Callable(self, "_push")
 
 
 ## A datagram of a later epoch: its host is the host now. A host that hears it steps down.
@@ -1114,6 +1128,7 @@ func _follow(their_epoch: int, their_host: int) -> void:
 	host = their_host
 	_sim.scripted_monsters = true
 	_sim.owner_hazard_sink = Callable()
+	_sim.owner_push_sink = Callable()
 	if was_host:
 		for i in range(seats, _sim.fighters.size()):
 			_serial_seen[i] = _sim.fighters[i].action_serial

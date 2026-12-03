@@ -57,6 +57,15 @@ var warlord := -1
 ## What happened this tick, for the scene: {type: order | wave | warlord | ally_down | kill | gate_hit | final_push |
 ## rescue | won | lost, ...}.
 var events: Array[Dictionary] = []
+## Party netcode (OwnerSession): which of the `players` have a machine behind them (a seat nobody sits in holds a parked
+## fighter that is down, so the seats and the fighters line up). Empty: every player is in, as in every other game.
+var seated: Array[bool] = []
+## What the host's runner shows for the end of the siege on every machine (BattleGame.owner_apply_world_state): the
+## result the host made, so the outcome, the spoils and the losses are the same everywhere. Empty: `result()` works it out.
+var result_override := {}
+## Orders given between two ticks (player index, order): taken at the start of the next step.
+var pending_orders: Array[Vector2i] = []
+var _start_party := 1
 var _queue: Array[Dictionary] = []
 var _next := 0
 var _rng := 1
@@ -87,7 +96,8 @@ var outpost := {}
 ## buildings by the scene through CastleEffects, so this class knows no building.
 func _init(battle_config: BattleConfig, game_sim: CombatSim, seed_value: int, siege_threat: int, army: Dictionary,
 		player_slots: Array[int], race_choice: StringName = &"", castle: Dictionary = {},
-		siege_mode: StringName = MODE_DEFEND, defender_kit: Dictionary = {}, outpost_kit: Dictionary = {}) -> void:
+		siege_mode: StringName = MODE_DEFEND, defender_kit: Dictionary = {}, outpost_kit: Dictionary = {},
+		present: Array = []) -> void:
 	config = battle_config
 	mode = siege_mode
 	defender = defender_kit
@@ -105,15 +115,21 @@ func _init(battle_config: BattleConfig, game_sim: CombatSim, seed_value: int, si
 	race = load(RACES_DIR % race_id)
 	players = player_slots.duplicate()
 	var total := 0
+	var here := 0
 	for k in players.size():
 		var f := sim.fighters[players[k]]
+		var in_seat: bool = k >= present.size() or bool(present[k])
+		seated.append(in_seat)
 		f.stats.team = PLAYER_TEAM
 		f.stats.tombstone = true
-		total += f.stats.level
+		if in_seat:
+			total += f.stats.level
+			here += 1
 		player_lane.append(_lane_order()[k % config.lanes])
 		orders.append(config.default_order)
-		down_ticks.append(0)
-	level = total / maxi(players.size(), 1)
+		down_ticks.append(0 if in_seat else config.tombstone_ticks)
+	_start_party = maxi(here, 1)
+	level = total / _start_party
 	enemy_level = config.enemy_level(level, threat)
 	if is_attack():
 		enemy_level = clampi(int(defender.get("level", enemy_level)), 1, config.enemy_level_cap)
@@ -245,6 +261,8 @@ func _start_attack(army: Dictionary, castle: Dictionary) -> void:
 			allies[slot] = {"kind": kinds[n], "lane": lane, "n": n}
 			_set_goal(sim.fighters[slot], spot, config.hold_leash_px)
 	for k in players.size():
+		if not seated[k]:
+			continue
 		var spot := attack_spot_px(player_lane[k], 0) - Vector2i(0, config.rank_spacing_px * 2)
 		var f := sim.fighters[players[k]]
 		f.pos = spot * CombatSim.UNITS_PER_PX
@@ -378,6 +396,8 @@ func _place_army(army: Dictionary) -> void:
 			allies[slot] = {"kind": kind, "lane": lane, "n": n}
 			_set_goal(sim.fighters[slot], spot, config.hold_leash_px)
 	for k in players.size():
+		if not seated[k]:
+			continue
 		var spot := hold_spot_px(player_lane[k], 0) - Vector2i(0, config.rank_spacing_px * 2)
 		var f := sim.fighters[players[k]]
 		f.pos = spot * CombatSim.UNITS_PER_PX
@@ -399,7 +419,11 @@ func _place_wall_archers(count: int) -> void:
 func _place_sworn(list: Array) -> void:
 	var lanes: Array[int] = []
 	for l in _lane_order():
-		if l not in player_lane:
+		var led := false
+		for k in players.size():
+			if player_lane[k] == l and seated[k]:
+				led = true
+		if not led:
 			lanes.append(l)
 	for k in mini(list.size(), lanes.size()):
 		var stats: FighterStats = list[k]
@@ -456,7 +480,7 @@ func enemy_stats(rank: StringName, variant: int) -> FighterStats:
 		stats.drop_coins = 0
 		stats.coin_value = 0
 		stats.drop_potions = 0
-		stats.party_scale = players.size()
+		stats.party_scale = _start_party
 		_stats_cache[key] = stats
 	return _stats_cache[key]
 
@@ -519,7 +543,7 @@ func _list_at(list: Array[int]) -> int:
 
 # --- Each tick ---
 
-func step(inputs: Array[SimInput]) -> void:
+func step(inputs: Array[SimInput] = []) -> void:
 	events.clear()
 	if won or lost:
 		return
@@ -536,10 +560,32 @@ func _take_orders(inputs: Array[SimInput]) -> void:
 	for k in players.size():
 		var slot := players[k]
 		if slot < inputs.size() and inputs[slot] != null and inputs[slot].order != BattleConfig.ORDER_NONE:
-			var o := clampi(inputs[slot].order, BattleConfig.ORDER_PUSH, BattleConfig.ORDER_FALL_BACK)
-			if o != orders[k]:
-				orders[k] = o
-				events.append({"type": "order", "player": k, "order": o})
+			_set_order(k, inputs[slot].order)
+	for given in pending_orders:
+		_set_order(given.x, given.y)
+	pending_orders.clear()
+
+
+func _set_order(k: int, order: int) -> void:
+	var o := clampi(order, BattleConfig.ORDER_PUSH, BattleConfig.ORDER_FALL_BACK)
+	if k >= 0 and k < orders.size() and o != orders[k]:
+		orders[k] = o
+		events.append({"type": "order", "player": k, "order": o})
+
+
+## Party netcode: player `k` gave `order` (the host's runner takes it at its next step).
+func give_order(k: int, order: int) -> void:
+	pending_orders.append(Vector2i(k, order))
+
+
+## Party netcode, a guest's machine: the host decides the battle, nothing happens here.
+func step_victim() -> void:
+	pass
+
+
+## The stats of an attacker made again from its recipe (a soldier the host brought in, told to a guest).
+func stats_for(recipe: Dictionary) -> FighterStats:
+	return enemy_stats(recipe.rank, int(recipe.get("v", 0)))
 
 
 ## What the gate lost since last tick comes off its strength; it is then made whole and stands where it stood.
@@ -552,7 +598,15 @@ func _keep_gate() -> void:
 		events.append({"type": "gate_hit", "damage": taken / 1000})
 	if final_push and not is_attack():
 		gate_milli -= gate_max * config.final_push_permille_per_second / CombatSim.TICKS_PER_SECOND
-	g.health_milli = full
+	reset_gate()
+	gate_milli = maxi(gate_milli, 0)
+
+
+## The gate's fighter made whole again where it stands (every tick on the host; a guest's machine, which does not decide
+## the gate's strength, does it after each of its own).
+func reset_gate() -> void:
+	var g := sim.fighters[gate]
+	g.health_milli = g.max_health() * 1000
 	g.barrier_milli = g.max_barrier() * 1000
 	g.status = FighterState.Status.FREE
 	g.clear_action()
@@ -562,7 +616,6 @@ func _keep_gate() -> void:
 	g.status_effect = null
 	g.status_ticks = 0
 	g.pos = gate_pos_px() * CombatSim.UNITS_PER_PX
-	gate_milli = maxi(gate_milli, 0)
 
 
 func _count_falls() -> void:
@@ -585,6 +638,8 @@ func _count_falls() -> void:
 
 
 func _alive(slot: int) -> bool:
+	if slot >= sim.fighters.size():
+		return false
 	var f := sim.fighters[slot]
 	return f.status != FighterState.Status.KO or f.is_bones()
 
@@ -630,7 +685,7 @@ func _spawn_enemy(e: Dictionary) -> int:
 		sim.replace_fighter(slot, stats, at, facing)
 	else:
 		slot = sim.add_fighter(stats, at, facing)
-	recipes[slot] = {"rank": rank, "level": enemy_level, "lane": e.lane}
+	recipes[slot] = {"rank": rank, "level": enemy_level, "lane": e.lane, "v": _spawned}
 	_set_goal(sim.fighters[slot], gate_front_px(e.lane), -1)
 	return slot
 
@@ -776,6 +831,8 @@ func _check_attack_end() -> void:
 ## What a siege came to, for KingdomState.apply_battle and the screen: {won, reason, threat, race, level, ticks, kills,
 ## lost: {kind: n}, survivors: {kind: n}, gate_left, gate_damage, gate_max}. The soldiers still down count as lost.
 func result() -> Dictionary:
+	if not result_override.is_empty():
+		return result_override
 	var gone := {}
 	var kept := {}
 	for slot in allies:

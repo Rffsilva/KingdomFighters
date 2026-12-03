@@ -263,7 +263,7 @@ func _play(net: Net, party: Array, waiting: Array, standing: Dictionary, ticks: 
 				continue
 			p.link.poll()
 			p.link.idle_tick()
-			p.descent.step(_input_of(p.descent.side, p.descent.session.frame))
+			p.descent.step(_input_of(p.descent.side, p.descent.frame()))
 		for p in waiting:
 			if p.link._over:
 				continue
@@ -277,6 +277,7 @@ func _init() -> void:
 
 
 func _run() -> void:
+	# Both netcodes (PartyNet): the rollback party first, then the owner's.
 	var tests: Array[Callable] = [
 		test_the_map_table_party_marches,
 		test_refusals,
@@ -284,9 +285,13 @@ func _run() -> void:
 		test_the_attack_settles_once,
 		test_the_battle_scene_returns_to_the_map_table,
 	]
-	for t in tests:
-		_current = t.get_method()
-		t.call()
+	for mode in [PartyNet.ROLLBACK, PartyNet.OWNER]:
+		PartyNet.forced = mode
+		var label := "rollback" if mode == PartyNet.ROLLBACK else "owner"
+		for t in tests:
+			_current = "%s/%s" % [label, t.get_method()]
+			t.call()
+	PartyNet.forced = -1
 	if _failures.is_empty():
 		print("test_realm_party: all passed")
 		quit(0)
@@ -348,10 +353,13 @@ func test_two_seats_play_one_attack() -> void:
 	_play(room.net, party, [], room.standing, PLAY_TICKS + 300)
 	for p in party:
 		_check(not p.descent.desynced(), "%s's game agrees with the friend's" % p.name)
-		_check(p.descent.session.frame >= PLAY_TICKS, "%s played the whole script (%d)" % [p.name, p.descent.session.frame])
+		_check(p.descent.frame() >= PLAY_TICKS, "%s played the whole script (%d)" % [p.name, p.descent.frame()])
+	if PartyNet.use_owner():
+		_check(party[0].descent.game.runner.orders == party[1].descent.game.runner.orders, "and the games hold the same orders")
+		return
 	var sums := {}
 	for p in party:
-		if p.descent.session.frame == party[0].descent.session.frame:
+		if p.descent.frame() == party[0].descent.frame():
 			sums[p.descent.game.checksum()] = true
 	_check(sums.size() == 1, "and the games end in one state")
 

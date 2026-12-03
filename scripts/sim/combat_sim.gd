@@ -75,10 +75,18 @@ var owner_lead_ticks := 0
 ## world (a boss's field, a mud patch, a trap plate) would hurt a replica: the machine that owns that fighter is told
 ## and decides. Empty (every other game): the hazard is dropped, as before.
 var owner_hazard_sink: Callable
+## Party netcode (the host's machine): called (fighter index, dx, dy in pixels) when a plate of the world (a bounce plate)
+## would push a replica: the machine that owns that fighter moves it. Empty (every other game): the push is dropped.
+var owner_push_sink: Callable
 ## Party netcode, a guest's machine with a horde (Survivors): a monster that is free (no action) and further than this
 ## many pixels from every fighter this machine owns is not thought about, moved by its own timers or pushed this tick:
 ## the host's snapshots place it and set its Health. 0 (every other game): every monster is simulated.
 var owner_far_px := 0
+## Party netcode, a guest's machine in a siege (BattleGame): a hit of one AI fighter on another (a soldier on a soldier)
+## is not applied here, the host decides it and its snapshots carry the result. Off (every other game): applied.
+var owner_host_fights := false
+## ... and a hit of an AI fighter on this fighter (the siege's gate, which has no AI) is not applied either (-1: none).
+var owner_host_target := -1
 var _far: Array[bool] = []
 
 
@@ -1395,6 +1403,9 @@ func _resolve_hits() -> void:
 	for r in results:
 		var f := fighters[r.attacker]
 		var t := fighters[r.target]
+		# Party netcode (a guest, owner_soldier_fights): what soldiers do to one another is the host's to decide.
+		if owner_net and scripted_monsters and owner_host_fights and f.stats.ai != null and (t.stats.ai != null or r.target == owner_host_target):
+			continue
 		if r.type == "bones":
 			_break_bones(t, r.target, r.attacker)
 			continue

@@ -10,7 +10,7 @@ Target: **Mac and Windows first**. Long term, also **PlayStation, Xbox, Switch, 
 
 ## Technical Foundations
 - The simulation runs at a **fixed 60 ticks per second**. All frame data is counted in ticks, independent of the screen's refresh rate.
-- The **combat simulation is deterministic** and separate from rendering. This keeps frame data exact and leaves room for **rollback netcode** in online co-op, which is how fighting games make online timing feel fair.
+- The **combat simulation is deterministic** and separate from rendering. This keeps frame data exact and leaves room for **rollback netcode** (duels, and the party fallback) while party play lets each machine decide its own fighter, which is how fighting games make online timing feel fair.
 - **Data-driven content**: weapons, shields, armor, Specials, Supers, Ultimates and enemies are defined as data (frame data, costs, cancels, poise, scaling formulas), not code.
 
 ## How the Simulation Works
