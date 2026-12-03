@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## The Training Room menu. Esc or the gamepad's Menu button opens and closes
 ## it; the game is paused while it's open. Five tabs:
-## - Training: dummy type, race, unit and rank, dodge charges, Special cooldowns and Super gauge,
+## - Training: dummy type, race, unit and rank, dodge charges, Mana and Super gauge,
 ##   hitboxes, frame-by-frame, reset.
 ## - Presets: ready-made characters (the training catalog's presets). Loading
 ##   one puts its whole loadout on the player and resets.
@@ -259,7 +259,7 @@ func _build_training_tab() -> Control:
 		func(i):
 			room.infinite_dodges = i == 1
 			room.apply_options())
-	_add_choice(grid, "Specials ready", ON_OFF, int(room.infinite_specials),
+	_add_choice(grid, "Mana", ON_OFF, int(room.infinite_specials),
 		func(i):
 			room.infinite_specials = i == 1
 			room.apply_options())

@@ -105,7 +105,7 @@ func lesson() -> String:
 	if no_dodge_ticks * 100 >= ticks * NO_DODGE_PERCENT:
 		return "You had no dodge charge for %d seconds. You hold two, and one comes back every three seconds: spend them on the attacks that matter." % (no_dodge_ticks / 60)
 	if has_special and specials_used == 0:
-		return "You never used a Special. Each has a cooldown that your Combo and Unique hits shorten: they are the moves a build is made around."
+		return "You never used a Special. They cost Mana, which your Combo and Unique hits fill: they are the moves a build is made around."
 	if hits_taken <= 2:
 		return "A clean run: you took only %d hit%s. Keep fighting like this." % [hits_taken, "" if hits_taken == 1 else "s"]
 	return ""

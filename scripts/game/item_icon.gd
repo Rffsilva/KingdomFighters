@@ -42,6 +42,8 @@ var rim_override := Color(0, 0, 0, 0)
 var back_override := Color(0, 0, 0, 0)
 var shelf_override := Color(0, 0, 0, 0)
 var weapon_type := 0
+## A Special's Mana price: a drop and the number at the bottom right (0 shows nothing).
+var mana_cost := 0
 var _art: TextureRect
 var _overlay: Control
 
@@ -154,6 +156,7 @@ func set_skill(a: ActionData) -> void:
 	rim_override = [Color(STYLE.stone_light, 1.0).lightened(0.35), STYLE.grace, STYLE.rarity_color(3)][kind]
 	tier = SkillIcons.bars(a)
 	weapon_type = a.required_class
+	mana_cost = a.mana_cost if a.is_special else 0
 	_changed()
 
 
@@ -192,6 +195,7 @@ func _reset() -> void:
 	attributes = 0
 	count = -1
 	weapon_type = 0
+	mana_cost = 0
 	rim_override = Color(0, 0, 0, 0)
 	back_override = Color(0, 0, 0, 0)
 	shelf_override = Color(0, 0, 0, 0)
@@ -248,6 +252,8 @@ func _draw_overlay() -> void:
 		_draw_text("x%d" % count, box.end - Vector2(s * 0.06, s * 0.08), s * 0.24, STYLE.grace_pale, true)
 	if weapon_type > 0:
 		IconFrame.draw_weapon_type(_overlay, box, weapon_type)
+	if mana_cost > 0:
+		_draw_mana_cost(box, s)
 	if unmet and locked and not ghost:
 		_overlay.draw_rect(box, Color(STYLE.health, 0.35))
 	if locked and not ghost:
@@ -258,6 +264,26 @@ func _draw_overlay() -> void:
 		_draw_check(box, s)
 	if better and not equipped and not ghost:
 		_draw_better(box, s)
+
+
+## A Special's Mana price at the bottom right: the number, with the Mana drop before it.
+func _draw_mana_cost(box: Rect2, s: float) -> void:
+	var text := str(mana_cost)
+	var px := maxi(9, int(s * 0.24))
+	var width := ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var at := box.end - Vector2(s * 0.06, s * 0.08)
+	_draw_text(text, at, px, STYLE.mana.lightened(0.5), true)
+	var c := Vector2(at.x - width - s * 0.09, at.y - px * 0.34)
+	var size := px * 0.9
+	# The same drop as the fight HUD's Mana glyph (ArenaView.glyph_shapes).
+	var pts := PackedVector2Array([c + Vector2(0.0, -1.0) * size * 0.5])
+	for i in 9:
+		var a := deg_to_rad(-35.0 + 250.0 * i / 8.0)
+		pts.append(c + (Vector2(cos(a), sin(a)) * 0.68 + Vector2(0.0, 0.3)) * size * 0.5)
+	var rim := pts.duplicate()
+	rim.append(pts[0])
+	_overlay.draw_polyline(rim, STYLE.ink, 2.5)
+	_overlay.draw_colored_polygon(pts, STYLE.mana.lightened(0.35))
 
 
 ## One small diamond per tier along the bottom left.

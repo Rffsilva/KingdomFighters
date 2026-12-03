@@ -2,7 +2,7 @@ class_name PenOptions
 extends RefCounted
 ## The Kingdom courtyard's training pen settings (the courtyard menu's Training
 ## pen page): what the dummy is (how it fights, its race, unit type and level),
-## the character's infinite dodges and ready Specials, the Super gauge, and whether the
+## the character's infinite dodges and Mana, the Super gauge, and whether the
 ## attacks' hitboxes are drawn. The same limit tests as the Training Room, with
 ## the character's own build. Applied when the courtyard builds its sim.
 
