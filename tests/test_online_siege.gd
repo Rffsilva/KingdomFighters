@@ -257,7 +257,7 @@ func _play(net: Net, party: Array, waiting: Array, standing: Dictionary, ticks: 
 				continue
 			p.link.poll()
 			p.link.idle_tick()
-			p.descent.step(_input_of(p.descent.side, p.descent.session.frame))
+			p.descent.step(_input_of(p.descent.side, p.descent.frame()))
 		for p in waiting:
 			if p.link._over:
 				continue
@@ -271,17 +271,22 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var tests: Array[Callable] = [
+	# Both netcodes (PartyNet): the rollback party first, then the owner's.
+	var shared: Array[Callable] = [
 		test_the_table_party_rides_out,
 		test_refusals,
-		test_the_party_plays_one_game,
 		test_a_leavers_lane_holds_and_the_siege_goes_on,
 		test_one_game_settles_once,
 		test_the_battle_scene_plays_online,
 	]
-	for t in tests:
-		_current = t.get_method()
-		t.call()
+	for mode in [PartyNet.ROLLBACK, PartyNet.OWNER]:
+		PartyNet.forced = mode
+		var label := "rollback" if mode == PartyNet.ROLLBACK else "owner"
+		var own: Array[Callable] = [test_the_party_plays_one_game if mode == PartyNet.ROLLBACK else test_owner_the_party_plays_one_game]
+		for t in own + shared:
+			_current = "%s/%s" % [label, t.get_method()]
+			t.call()
+	PartyNet.forced = -1
 	if _failures.is_empty():
 		print("test_online_siege: all passed")
 		quit(0)
@@ -365,6 +370,31 @@ func test_the_party_plays_one_game() -> void:
 	_check(sums.size() == 1, "and the games end in one state")
 
 
+## The owner's netcode: nobody waits and nobody rewinds. The games are not in one state at every tick (each decides its own
+## fighter), but the siege's shared things are: the orders, and the end.
+func test_owner_the_party_plays_one_game() -> void:
+	var room := _room(3)
+	var party := _ride_out(room, 1)
+	_check(party.size() == 3, "all three ride out")
+	if party.size() != 3:
+		return
+	var starter: Player = room.players[1]
+	_check(starter.descent.side == 0 and starter.descent.owner != null and starter.descent.session == null, "the starter sits in seat 0 on the owner's netcode")
+	_check(starter.descent.game.lane_of(0) == starter.descent.game.battle.leader_lane, "the starter leads the middle lane")
+	room.net.loss = 8
+	_play(room.net, party, [], room.standing, PLAY_TICKS + 300)
+	for p in party:
+		_check(not p.descent.desynced(), "%s's game goes on" % p.name)
+		_check(p.descent.frame() >= PLAY_TICKS, "%s played the whole script (%d)" % [p.name, p.descent.frame()])
+		_check(p.descent.owner.ticks_played >= PLAY_TICKS, "%s was never made to wait" % p.name)
+	var g: BattleGame = party[0].descent.game
+	_check(g.runner.orders[g.player_index(1)] == BattleConfig.ORDER_PUSH, "seat 1's Push reached every game")
+	_check(g.runner.orders[g.player_index(0)] == g.battle.default_order and g.runner.orders[g.player_index(2)] == g.battle.default_order,
+		"the other lanes were not ordered")
+	for p in party:
+		_check(p.descent.game.runner.orders == g.runner.orders, "%s has the same orders" % p.name)
+
+
 func test_a_leavers_lane_holds_and_the_siege_goes_on() -> void:
 	var room := _room(3)
 	var party := _ride_out(room, 0)
@@ -379,8 +409,11 @@ func test_a_leavers_lane_holds_and_the_siege_goes_on() -> void:
 		"the leaver lies down and is no tombstone")
 	_check(party[0].descent.present().size() == 2 and not party[0].descent.settler() or party[0].descent.present().size() == 2,
 		"two are left in the siege")
-	_check(party[1].descent.game.checksum() == g.checksum() or party[1].descent.session.frame != party[0].descent.session.frame,
-		"and end in one state")
+	if not PartyNet.use_owner():
+		_check(party[1].descent.game.checksum() == g.checksum() or party[1].descent.frame() != party[0].descent.frame(),
+			"and end in one state")
+	else:
+		_check(party[1].descent.game.runner.orders == g.runner.orders, "and hold the same orders")
 	_check(not g.runner.is_over(), "the siege is not over for one leaver")
 
 

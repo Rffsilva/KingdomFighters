@@ -568,9 +568,10 @@ func _tick_online(state: Dictionary) -> void:
 		_ticks += 1
 		_read_events()
 		_gate_warning()
-	if not online.session.late_events.is_empty():
-		view.play_late(online.session.late_events)
-		online.session.late_events.clear()
+	var late := online.late_events()
+	if not late.is_empty():
+		view.play_late(late)
+		online.clear_late_events()
 	_after_tick()
 	# An end counts once it has held for a while: a rollback can take it back.
 	_over_ticks = _over_ticks + 1 if run.is_over() else 0

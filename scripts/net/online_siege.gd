@@ -7,6 +7,11 @@ extends RefCounted
 ## pressed Defend sits in seat 0 (the middle lane), the others in the order the host listed them; a player who walks out
 ## lies down at the frame their inputs end at and their lane holds.
 ##
+## Two netcodes (PartyNet): where the owner decides (the default) every machine plays its own game with its own
+## fighter and a replica of every other, and the machine of the lowest seat decides the soldiers of both sides, the
+## gate, the orders taken, the clock and the end (`OwnerSession`, BattleGame's owner_* calls); on the rollback netcode
+## (`?kf_net=rollback`) the party's games are kept in step by inputs (`PartySession`).
+##
 ## The Kingdom is settled once on the server: `settler()` says whether it is this player's game that reports (the
 ## starter, or the lowest seat still in the siege if the starter left); `report` sends it, once.
 
@@ -16,6 +21,13 @@ const INPUT_DELAY := 3
 const MAX_PREDICT := 10
 const HEAVY_STEP_MS := 6.0
 const SAVE_EVERY := 3
+## OwnerSession's numbers for a siege: how often the host tells the world (ticks), the most soldiers one snapshot lists
+## (the army and the attackers do not fit; the nearest and the longest unheard first), how near a soldier must be for its
+## attack start to be sent, and how far from this player's fighter a free soldier is not played here.
+const WORLD_EVERY := 60
+const SNAPSHOT_BUDGET := 32
+const RELEVANCE_PX := 900
+const FAR_PX := 600
 
 ## The siege the battle scene plays (set by the Online courtyard when the host starts it).
 static var current: OnlineSiege
@@ -37,7 +49,11 @@ var mode: StringName = BattleRunner.MODE_DEFEND
 ## A territory's defence: the kit's `outpost` (see BattleGame.outpost_of), empty for the castle's.
 var outpost := {}
 var game: BattleGame
+## The rollback session (null when the owner decides, see `owner`).
 var session: PartySession
+## The session where the owner decides (PartyNet): null on the rollback netcode.
+var owner: OwnerSession
+var owner_transport: OwnerRoomTransport
 ## What the Online courtyard is rebuilt from when the siege is left: {code, account, kingdom, slot}.
 var resume := {}
 ## The siege marched from the throne room's map table: leaving it brings the player back there.
@@ -74,18 +90,72 @@ func _init(world_link: WorldLink, setup: Dictionary, party_ids: Array, resume_in
 		seat_names[k] = sheet.name
 		seat_levels[k] = sheet.level
 		sheets.append(sheet)
-	game = BattleGame.new(seed_value, threat, &"", sheets, kit, config)
+	link.release_listeners()
+	if PartyNet.use_owner():
+		_start_owner(sheets, config)
+	else:
+		_start_rollback(sheets, config)
 	mode = game.mode
 	outpost = game.outpost
 	threat = game.threat
+	link.descent_left.connect(_on_left)
+
+
+func _start_rollback(sheets: Array, config: BattleConfig) -> void:
+	game = BattleGame.new(seed_value, threat, &"", sheets, kit, config)
 	var present: Array = []
 	for k in seat_ids.size():
 		present.append(seat_ids[k] >= 0)
 	session = PartySession.new(game, side, seat_ids.size(), INPUT_DELAY, MAX_PREDICT, SAVE_EVERY, present)
 	session.heavy_step_ms = HEAVY_STEP_MS
-	link.release_listeners()
 	link.descent_packet.connect(func(packet: String): session.receive(packet))
-	link.descent_left.connect(_on_left)
+
+
+## OwnerSession: this machine's game has its own fighter and a replica of every other; the machine of the lowest seat is
+## the host (soldiers, gate, orders, end).
+func _start_owner(sheets: Array, config: BattleConfig) -> void:
+	var members: Array = []
+	for k in seat_ids.size():
+		if seat_ids[k] >= 0:
+			members.append(k)
+	game = BattleGame.new(seed_value, threat, &"", sheets, kit, config, side)
+	var host_seat: int = members[0] if not members.is_empty() else 0
+	game.sim.scripted_monsters = side != host_seat
+	game.sim.owner_far_px = FAR_PX
+	owner_transport = OwnerRoomTransport.new(link, seat_ids)
+	owner = OwnerSession.new(game, side, seat_ids.size(), owner_transport, members, false, host_seat)
+	owner.roster = Callable(self, "_roster")
+	owner.world_every = WORLD_EVERY
+	owner.snapshot_budget = SNAPSHOT_BUDGET
+	owner.relevance_px = RELEVANCE_PX
+
+
+## The character in seat `slot` (OwnerSession's `roster`), or null for a seat nobody sits in.
+func _roster(slot: int) -> FighterStats:
+	return WorldGame.stats_of(sheet_of(seat_ids[slot])) if seat_ids[slot] >= 0 else null
+
+
+## What a rollback's replay made that the first play of its frame didn't (nothing on the owner's netcode).
+func late_events() -> Array[Dictionary]:
+	if session != null:
+		return session.late_events
+	return [] as Array[Dictionary]
+
+
+func clear_late_events() -> void:
+	if session != null:
+		session.late_events.clear()
+
+
+## The game's tick on this machine.
+func frame() -> int:
+	return session.frame if session != null else game.sim.tick
+
+
+## This player walks out of the siege: the others are told.
+func leave() -> void:
+	if owner != null:
+		owner.leave()
 
 
 ## The character of player `id`. This player's own is built from the code the others got, so every game is the same.
@@ -99,6 +169,9 @@ func sheet_of(id: int) -> CharacterSheet:
 
 ## One tick: `local` is this player's packed input. Returns true when the game advanced.
 func step(local: int) -> bool:
+	if owner != null:
+		owner.update(NetInput.unpack(local))
+		return not owner.left
 	var advanced := session.update(local)
 	for packet in session.outgoing:
 		link.send_descent_packet(packet)
@@ -112,7 +185,10 @@ func _on_left(id: int, last: int) -> void:
 		return
 	left.append(id)
 	seat_ids[s] = -1
-	session.finish(s, last)
+	if owner != null:
+		owner.peer_left(s)
+	else:
+		session.finish(s, last)
 
 
 ## The party's players still in the siege, this one included.
@@ -147,4 +223,4 @@ func report(won: bool, lost: Dictionary) -> bool:
 
 ## The game can't go on: the players' states differ.
 func desynced() -> bool:
-	return session.desync_frame >= 0
+	return session != null and session.desync_frame >= 0

@@ -79,6 +79,11 @@ var owner_hazard_sink: Callable
 ## many pixels from every fighter this machine owns is not thought about, moved by its own timers or pushed this tick:
 ## the host's snapshots place it and set its Health. 0 (every other game): every monster is simulated.
 var owner_far_px := 0
+## Party netcode, a guest's machine in a siege (BattleGame): a hit of one AI fighter on another (a soldier on a soldier)
+## is not applied here, the host decides it and its snapshots carry the result. Off (every other game): applied.
+var owner_host_fights := false
+## ... and a hit of an AI fighter on this fighter (the siege's gate, which has no AI) is not applied either (-1: none).
+var owner_host_target := -1
 var _far: Array[bool] = []
 
 
@@ -1395,6 +1400,9 @@ func _resolve_hits() -> void:
 	for r in results:
 		var f := fighters[r.attacker]
 		var t := fighters[r.target]
+		# Party netcode (a guest, owner_soldier_fights): what soldiers do to one another is the host's to decide.
+		if owner_net and scripted_monsters and owner_host_fights and f.stats.ai != null and (t.stats.ai != null or r.target == owner_host_target):
+			continue
 		if r.type == "bones":
 			_break_bones(t, r.target, r.attacker)
 			continue
