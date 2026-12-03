@@ -1,0 +1,124 @@
+class_name TradeConfig
+extends Resource
+## The trades' numbers (docs/design/trades.md, Trades step 1; all Proposed): the yards, the stroke cycle, what a stroke
+## pays and how the pay grows with the trade's level, a work party and a clean stroke, the timer shift, trade XP and the
+## server's clamp. Written by tools/gen_trade_config.py into data/kingdom/trade_config.tres. Integer math only: pay is
+## counted in thousandths (millionths) so a small stroke still adds up (KingdomState keeps the remainder).
+
+const FIELD_HAND := &"field_hand"
+const BUILDER := &"builder"
+const TRADES: Array[StringName] = [FIELD_HAND, BUILDER]
+## The work yards in display order: the spots of the courtyard.
+const YARDS: Array[StringName] = [&"work_farm", &"work_lumber", &"work_quarry", &"work_build"]
+const BUILD_YARD := &"work_build"
+
+## yard id -> {name, trade, good ("" for the builder's)}.
+@export var yards: Dictionary = {}
+## Seconds one stroke cycle takes, and the window (milliseconds) a second press counts as clean in.
+@export var stroke_seconds := 2
+@export var clean_window_ms := 500
+## A clean stroke pays this percent; each trade level above 1 adds `level_percent`, each other member at the yard in the
+## last `party_window_seconds` adds `party_percent` (all linear, added together).
+@export var clean_percent := 150
+@export var level_percent := 5
+@export var party_percent := 20
+@export var party_window_seconds := 60
+## Field work: ten minutes of clean-free strokes pay one chest's cart of the good, of depth `field_cart_depth`, at the yard's
+## building level (a building at level 0 pays as level 1).
+@export var field_minutes := 10
+@export var field_cart_depth := 2
+## Hammering takes this percent of the time worked off the running order (200: 10 minutes of hammering, 20 off).
+@export var build_percent := 200
+## Renown an hour of work pays (about an hour of level 30 dungeon play: tools/pacing_sim.gd, the Deep's Depth 1 pays
+## 47,628 a clear and a 12 minute clock allows five, taken a little under).
+@export var renown_per_hour := 200000
+## Trade XP a stroke gives, the XP step (level L needs step x L x (L - 1) / 2 in all), the highest level.
+@export var xp_per_stroke := 1
+@export var level_xp_step := 150
+@export var max_level := 20
+## The timer shift ("leave a hand"): the percent of the hands-on rate it pays and the most seconds it runs.
+@export var shift_percent := 10
+@export var shift_max_seconds := 28800
+## Reports and the server's clamp: the game sends a batch every `report_seconds`; the server lets a member claim at most
+## `max_strokes_per_second` for the seconds since the last report (never more than `max_report_seconds` of them).
+@export var report_seconds := 20
+@export var max_strokes_per_second := 1
+@export var max_report_seconds := 120
+## Reports closer together than this many seconds are one work session (one ledger line).
+@export var session_gap_seconds := 120
+## The week of the "This week" page, in seconds.
+@export var week_seconds := 604800
+
+
+func has_yard(yard: StringName) -> bool:
+	return yards.has(str(yard))
+
+
+func trade_of(yard: StringName) -> StringName:
+	return StringName(str(Dictionary(yards.get(str(yard), {})).get("trade", "")))
+
+
+## The good a field yard brings (&"" for the builder's).
+func good_of(yard: StringName) -> StringName:
+	return StringName(str(Dictionary(yards.get(str(yard), {})).get("good", "")))
+
+
+func name_of(yard: StringName) -> String:
+	return str(Dictionary(yards.get(str(yard), {})).get("name", str(yard)))
+
+
+## Strokes in an hour of hands-on work.
+func strokes_per_hour() -> int:
+	return 3600 / maxi(stroke_seconds, 1)
+
+
+## Units of `good` one chest's cart holds for a yard whose building is at `building_level` (0 pays as level 1).
+func field_cart(good: StringName, building_level: int, castle: CastleConfig) -> int:
+	var depth_pct := int(castle.cart_depth_percent[clampi(field_cart_depth, 0, castle.cart_depth_percent.size() - 1)]) if not castle.cart_depth_percent.is_empty() else 100
+	return int(castle.cart_per_level.get(str(good), 0)) * maxi(building_level, 1) * depth_pct / 100
+
+
+## Plain strokes that pay one cart.
+func strokes_per_cart() -> int:
+	return maxi(field_minutes * 60 / maxi(stroke_seconds, 1), 1)
+
+
+## Millionths of `good` one plain stroke pays (for a preview; the pay itself divides last, see KingdomState.work_stroke).
+func good_micro(good: StringName, building_level: int, castle: CastleConfig) -> int:
+	return field_cart(good, building_level, castle) * 1000000 / strokes_per_cart()
+
+
+## Millionths of a second one plain stroke of hammering takes off the order.
+func seconds_micro() -> int:
+	return stroke_seconds * build_percent * 10000
+
+
+## Millionths of Renown a plain stroke pays.
+func renown_micro() -> int:
+	return renown_per_hour * 1000000 / maxi(strokes_per_hour(), 1)
+
+
+## The percent every pay is multiplied by: trade level `level` (1 to max) and `others` friends at the yard.
+func multiplier(level: int, others: int) -> int:
+	return 100 + level_percent * (clampi(level, 1, max_level) - 1) + party_percent * maxi(others, 0)
+
+
+## XP a trade needs in all to be at `level`.
+func xp_for(level: int) -> int:
+	var l := clampi(level, 1, max_level)
+	return level_xp_step * l * (l - 1) / 2
+
+
+func level_of(xp: int) -> int:
+	var level := 1
+	while level < max_level and xp >= xp_for(level + 1):
+		level += 1
+	return level
+
+
+## (XP into the level, XP the level needs); at the highest level both are the last step.
+func progress(xp: int) -> Vector2i:
+	var level := level_of(xp)
+	if level >= max_level:
+		return Vector2i(level_xp_step * (max_level - 1), level_xp_step * (max_level - 1))
+	return Vector2i(xp - xp_for(level), xp_for(level + 1) - xp_for(level))
