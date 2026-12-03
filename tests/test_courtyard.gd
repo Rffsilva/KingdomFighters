@@ -15,6 +15,7 @@ const TEST_SAVE := "user://test_courtyard.json"
 const TEST_ACCOUNT := "user://test_courtyard_account.json"
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
+const SkillStand := preload("res://scripts/game/skill_stand.gd")
 
 var _failures: Array[String] = []
 
@@ -462,17 +463,19 @@ func _test_chest() -> void:
 	_check(worn == 0 or p.total_defense() + p.max_barrier() + p.armor_health() + p.glancing_percent() >= 0,
 		"armor worn short of its stats gives nothing, never less")
 	# Skills: the set with the Wand can use Magic Missile; the Greatmaul's can't.
-	chest.show_tab(GearChest.Tab.SKILLS)
-	chest.picked = 0
-	_check(chest.locked_reason(missile, p) != "", "Magic Missile is locked in the Greatmaul's set")
-	_check(chest.locked_reason(missile, p) == "" or not missile.requirements_met(p), "but not in the Wand's")
+	var stand := SkillStand.new()
+	root.add_child(stand)
+	stand.open(roster, 0)
+	stand.show_tab(SkillStand.Tab.EQUIPPED)
+	_check(stand.locked_reason(missile, p) != "", "Magic Missile is locked in the Greatmaul's set")
+	_check(stand.locked_reason(missile, p) == "" or not missile.requirements_met(p), "but not in the Wand's")
 	var before_slots: Array = c.set_skills.duplicate()
-	_check(chest.locked_reason(missile, p).begins_with("Locked: needs"), "a locked Skill says what it needs")
-	if chest.locked_reason(missile, p) != "":
-		_check(not chest.put_skill(2, missile) and c.set_skills == before_slots, "a locked Skill cannot be equipped")
+	_check(stand.locked_reason(missile, p).begins_with("Locked: needs"), "a locked Skill says what it needs")
+	if stand.locked_reason(missile, p) != "":
+		_check(not stand.put_skill(2, missile) and c.set_skills == before_slots, "a locked Skill cannot be equipped")
 	for i in c.stats.size():
 		c.stats[i] = 100  # Lunge asks for Dexterity: with it, the Skill can be worn
-	_check(chest.put_skill(2, lunge), "a Skill whose stats are met can be equipped")
+	_check(stand.put_skill(2, lunge), "a Skill whose stats are met can be equipped")
 	var saved := CharacterRoster.new(TEST_SAVE)
 	saved.load_saved()
 	var back: CharacterSheet = saved.slots[0]
@@ -482,6 +485,7 @@ func _test_chest() -> void:
 	chest.close()
 	_check(not chest.visible and closed.size() == 1, "closing the chest")
 	chest.queue_free()
+	stand.queue_free()
 
 
 ## The scene: the HUD shows only in the pen, the doors are coming soon.
