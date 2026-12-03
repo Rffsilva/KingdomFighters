@@ -24,7 +24,7 @@ python3 tools/audio/music_stats.py
 
 ## 3. Find what plays and what is silent
 - Every `SoundPlayer.sfx(...)` and `SoundPlayer.music(...)` call (`grep -rn "SoundPlayer\." scripts/`), every bank sound never played, every name played that the bank lacks.
-- Every scene and station in the game (courtyard stops, dungeon, Open World, Survivor, Versus, Training, menus): does it have music, ambience, and a sound for each thing the player does there? `ls scripts/game/*.gd` against the files that call `SoundPlayer`.
+- Every scene and station in the game (courtyard stops, dungeon, Open World, Survivor, the Duel Pit, Training, menus): does it have music, ambience, and a sound for each thing the player does there? `ls scripts/game/*.gd` against the files that call `SoundPlayer`.
 - Combat timing in `SoundDirector`: what the player hears before a hit (wind ups), on contact, after (KO, status). A boss mechanic or a new event without a sound is a finding.
 
 ## 4. Listen
