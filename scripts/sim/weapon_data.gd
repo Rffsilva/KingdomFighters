@@ -92,7 +92,7 @@ enum School { MELEE, RANGED, SPELLS, INCANTATIONS }
 @export var medium_attack: ActionData
 ## RT
 @export var heavy_attack: ActionData
-## The family's Unique attack on the Unique button (docs/design/combat-rework.md).
+## The family's Unique attack on the Unique button (docs/design/archive/combat-rework.md).
 ## Empty until each family gets its own: the heavy attack stands in for it.
 @export var unique: ActionData
 ## Y on a shield weapon: its Block (null on every other weapon, which uses its Unique).

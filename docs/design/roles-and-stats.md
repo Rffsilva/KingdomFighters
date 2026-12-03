@@ -1,6 +1,6 @@
 # Roles, stats and Skills (the trinity rework)
 
-> **Decided 2026-11-26** (Ricardo, thread "Design roles, stats and Kingdom wars"). Numbers are **Proposed** unless marked decided. Nothing here is built yet: see [Build steps](#build-steps). Where this file and [soft-classes/stats.md](soft-classes/stats.md), [combat.md](combat.md), [combat-rework.md](combat-rework.md), [parry-and-dual-wield.md](parry-and-dual-wield.md), [skill-rework.md](skill-rework.md) or [class-identity.md](class-identity.md) disagree, this file wins. The discussion: https://claude.ai/artifact/JvMeJZQF9PY19azBoYfAQS
+> **Decided 2026-11-26** (Ricardo, thread "Design roles, stats and Kingdom wars"). Numbers are **Proposed** unless marked decided. Nothing here is built yet: see [Build steps](#build-steps). Where this file and [soft-classes/stats.md](soft-classes/stats.md), [combat.md](combat.md), [archive/combat-rework.md](archive/combat-rework.md), [archive/parry-and-dual-wield.md](archive/parry-and-dual-wield.md), [skill-rework.md](skill-rework.md) or [class-identity.md](class-identity.md) disagree, this file wins. The discussion: https://claude.ai/artifact/JvMeJZQF9PY19azBoYfAQS
 
 ## Why
 Ricardo wants WoW's holy trinity (tanks, healers, damage) with roles that come from stats, fewer bars on screen, and character choices that matter: "simplicity but still complexity". Playing with friends is the hook after level 30.

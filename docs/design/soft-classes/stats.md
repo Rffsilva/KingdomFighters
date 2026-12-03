@@ -33,18 +33,7 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 - **Dual damage stats**: a hybrid (two combat stats) for more damage and hybrid weapons and Skills, giving up utility.
 - **Defense is an active choice**: tankier armor is heavier, so it costs points in Carry Weight (see [defenses.md](defenses.md)).
 
-## Diminishing returns (decided)
-- Every stat has the same thresholds. Values per point (decided 2026-10-14, **gentle on purpose** so small dips into other stats pay off and hybrids aren't punished):
-
-| Points | Value per point |
-|---|---|
-| 1 to 60 | **100%** (the 120% start to 20 went 2026-10-27) |
-| 61 to 80 | **75%** |
-| 81 and up | **50%** |
-
-- So 60 points give the effect of 60, and 80 give 75.
-- It applies to everything a stat does (scaling, flat bonuses, resources, i-frames, gauge, carry capacity). Built that way.
-- **The thresholds and percentages are flexible**: they are variables to tune in balancing.
+> Retired (diminishing returns, removed 2026-12-02) moved to [../archive/soft-classes-stats-retired.md](../archive/soft-classes-stats-retired.md).
 
 ## Strength: the Barbarian
 **Identity**: the best melee damage dealer. Big weapons, brutish. (The user's note: with Endurance taking Stamina, Strength may feel less unique; to revisit later.)

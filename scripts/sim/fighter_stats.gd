@@ -354,7 +354,7 @@ func held_weapons(default_weapon: WeaponData) -> Array[WeaponData]:
 
 
 ## The Specials (SPECIAL_SLOTS of them). The
-## kit has 2 Specials and 1 Super (docs/design/combat-rework.md); the third
+## kit has 2 Specials and 1 Super (docs/design/archive/combat-rework.md); the third
 ## Special and the second Super that older data lists stay unused until the
 ## Skill pools are redone (stage 6).
 func specials_of() -> Array[ActionData]:

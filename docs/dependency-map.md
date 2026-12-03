@@ -81,7 +81,7 @@ Rules of thumb that fall out of it:
 - **Readouts**: `SkillReadout` / `WeaponReadout` (`skill_readout.gd`, `weapon_readout.gd`) `[T test_skill_readout, test_weapon_readout]`, the Glossary text if it is a mechanic ([§15](#15-teaching-and-guidance-tutorial-helper-tour-quests-glossary-info)).
 - **Skill charts**: if it changes a Skill's power or shape, `tools/skill_chart.py` / `tools/weapon_chart.py` (they score the new field or ignore it) → `docs/content/skill-charts.md`, `weapon-charts.md`, `data/skill_charts.json` `[gen]`.
 - **AI**: `scripts/sim/enemy_ai.gd` decides which moves enemies use and from where; a field that changes range, startup, movement or "safe on block" can break its logic (see the Familiar / orbit AI to-do).
-- **Docs**: `docs/design/combat.md`, `combat-rework.md`, the system's own doc.
+- **Docs**: `docs/design/combat.md`, `archive/combat-rework.md`, the system's own doc.
 - **Casts and painted attacks** (2026-12-02): a Skill's `cast_shape` comes from `tools/gen_cast_shapes.py`; `UnitData.telegraphs` stretches an enemy's heavy, Unique and Skills; a change to either touches the cast bar and painted zones in `ArenaView`, the AI's `interrupt_chance_percent` / `avoid_telegraph_percent`, the Glossary and tutorial lessons that teach them, and `tests/test_casts.gd`, `test_telegraphs.gd`, `test_no_flinch.gd`.
 
 ### Frame data, damage, reach or hitbox of a move
@@ -135,7 +135,7 @@ Specials, Supers, Ultimates (all "Skills"), and a weapon's Combo and Unique atta
 
 - **A status or buff effect** → `ActionData.hit_status` users (Skills, Uniques, boss moves: data written by `tools/gen_*bosses.py`, `gen_new_races.py`, `gen_uniques.py`, `gen_skill_pools.py` also write `data/statuses/`); status icon (`tools/gen_item_icons.py status`, `BuffIcons` for buffs); the fight HUD chip; Glossary section (`{s:<id>}` tokens); sounds; immunity and shorter durations on higher ranks; soldiers and unit types that ignore it. `[T test_glossary, test_item_icons, test_combat_sim]`.
 - **Poise** (bar, poise buffs, flinch rules): familiar projectile hits add only `familiar_poise_percent` (10%) of the poise damage (`test_class_identity`); `test_poise`; player poise must **not** change from gear or gems (decided 2026-10-30); boss flinch rules ([§10](#10-bosses)); co-op mob scaling (+25% poise per extra player, `test_coop_scaling`); Tutorial Advanced (poise lesson); Glossary.
-- **Parry and block** (`2 / 14 / 6` parry, Perfect parry, off-hand parry, Shield, Seal, Catalyst, Buckler): `test_parry_rewards`, `test_shield_weapons`; Tutorial lessons 10, 15, 16; sounds `parry_perfect`, `deflect`; the Perfect parry aura in `ArenaView`; `docs/design/parry-and-dual-wield.md`, `combat.md`.
+- **Parry and block** (`2 / 14 / 6` parry, Perfect parry, off-hand parry, Shield, Seal, Catalyst, Buckler): `test_parry_rewards`, `test_shield_weapons`; Tutorial lessons 10, 15, 16; sounds `parry_perfect`, `deflect`; the Perfect parry aura in `ArenaView`; `docs/design/archive/parry-and-dual-wield.md`, `combat.md`.
 - **Defense readout** (`defense_readout.gd`, `test_defense_readout`) shows armor, Barrier, Delayed damage, Thorns: read by the fight HUD, Armory and Training Room. Changing how defenses work changes the readout, the Glossary and the armor types ([§6](#6-armor-and-gear-tiers)).
 - **Docs:** `docs/design/combat.md`, `soft-classes/` (defenses from armor types).
 
