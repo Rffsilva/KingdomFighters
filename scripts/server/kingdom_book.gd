@@ -162,6 +162,11 @@ func invite_info(token: String) -> Dictionary:
 			"kingdom_name": k.get("name", ""), "by": inv.by}
 
 
+## Whether the Kingdom can take one more member.
+func has_room(code: String) -> bool:
+	return kingdoms.has(code) and kingdoms[code].members.size() < rules.max_members
+
+
 func open_invites(code: String, by: int) -> Array:
 	if not is_admin(code, by):
 		return []

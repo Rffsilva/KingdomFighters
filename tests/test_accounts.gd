@@ -24,6 +24,7 @@ func _initialize() -> void:
 	_test_invites()
 	_test_roles()
 	_test_state()
+	_test_kingdom_register()
 	_test_saving()
 	if _failures.is_empty():
 		print("test_accounts: all passed")
@@ -204,6 +205,34 @@ class FakeMailer:
 		done.call(true)
 
 
+## A Kingdom invite alone makes an account (2026-12-03): the account joins in
+## the same step, the code is spent, bad codes and full Kingdoms make nothing.
+func _test_kingdom_register() -> void:
+	_now = 1000000
+	var s := _state(DIR + "/kingdom_register")
+	var ann := _register(s, "ann@x.com", "Ann", s.ensure_bootstrap())
+	var home := _ask(s, {"op": "create_kingdom", "token": ann.token, "name": "Home"})
+	var inv := _link(s, ann.token, home.code)
+	var bob := _register(s, "bob@x.com", "Bob", inv)
+	_check(bob.ok and bob.kingdom == home.code and bob.kingdom_name == "Home", "a Kingdom invite makes the account")
+	var mine: Array = _ask(s, {"op": "kingdoms", "token": bob.token}).get("kingdoms", [])
+	_check(mine.size() == 1 and mine[0].code == home.code and mine[0].role == "player", "and joins the Kingdom as a player")
+	_check(_register(s, "cat@x.com", "Cat", inv).error == "not_invited", "the code is spent by the registration")
+	_check(_ask(s, {"op": "login", "email": "cat@x.com", "password": "longpassword"}).error == "bad_login", "a refused code makes no account")
+	var late := _link(s, ann.token, home.code)
+	_now += RULES.invite_days * 86400 + 1
+	_check(_register(s, "dan@x.com", "Dan", late).error == "not_invited", "an expired Kingdom invite is refused")
+	_now = 1000000
+	var last := _link(s, ann.token, home.code)
+	var old_max := RULES.max_members
+	RULES.max_members = 2
+	var eve := _register(s, "eve@x.com", "Eve", last)
+	RULES.max_members = old_max
+	_check(eve.error == "full", "a full Kingdom is refused")
+	_check(_ask(s, {"op": "login", "email": "eve@x.com", "password": "longpassword"}).error == "bad_login", "and makes no account")
+	_check(_ask(s, {"op": "invite_info", "invite": last}).valid, "and keeps the invite")
+
+
 func _register(s: ServerState, email: String, name: String, invite: String, password := "longpassword") -> Dictionary:
 	return _ask(s, {"op": "register", "email": email, "name": name, "password": password, "invite": invite})
 
@@ -240,7 +269,6 @@ func _test_state() -> void:
 	var info := _ask(s, {"op": "invite_info", "invite": inv})
 	_check(info.kingdom_name == "Home" and info.type == "kingdom" and inv.length() == 8, "a Kingdom invite is a short code that says where it leads")
 	_check(_ask(s, {"op": "invite_info", "invite": ServerState.clean_secret(inv).insert(4, "-").to_lower()}).valid, "typed in any case with a dash it still works")
-	_check(_register(s, "bob@x.com", "Bob", inv).error == "not_invited", "a Kingdom code does not make an account")
 	var access := _access(s, t)
 	_check(_ask(s, {"op": "invite_info", "invite": access}).type == "access", "an access invite says what it is")
 	_check(_register(s, "ANN@x.com", "Twin", access).error == "email_taken", "an email has one account, whatever its case")

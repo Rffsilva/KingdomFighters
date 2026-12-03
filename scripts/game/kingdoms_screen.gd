@@ -41,6 +41,10 @@ var _scroll: ScrollContainer
 var _access := ""
 ## A Kingdom code to join as soon as the player is signed in.
 var _join := ""
+## The Kingdom a join link leads to, once the server said it is good ("" if not).
+var _join_name := ""
+## The Kingdom the new account joined with its invite: entered after the key page.
+var _enter_after_key := {}
 ## The recovery key to show once, and the page it goes on to.
 var _key_to_show := ""
 ## Text fields of the page being shown, by name.
@@ -112,6 +116,8 @@ func start(access := "", join := "", confirm := "") -> void:
 		return
 	_access = access
 	_join = join
+	_join_name = ""
+	_enter_after_key = {}
 	token = AccountSession.saved_token(server_url, session_path)
 	if token != "":
 		_busy("Signing in...")
@@ -258,6 +264,18 @@ func _signed_in(answer: Dictionary) -> void:
 
 ## Looks the access link up, so the pages can say whether it is good.
 func _load_access(then: Callable) -> void:
+	if _access == "" and _join != "":
+		# A Kingdom invite alone makes the account (Proposed 2026-12-03).
+		_busy("Reaching the server...")
+		_request({"op": "invite_info", "invite": _join}, func(info: Dictionary):
+			if info.get("ok", false) and info.get("valid", false) and info.get("type", "") == "kingdom":
+				_join_name = str(info.get("kingdom_name", ""))
+				_show_register()
+				return
+			_join = ""
+			notice = AccountSession.error_text("bad_invite" if info.get("ok", false) else str(info.get("error", "")))
+			then.call())
+		return
 	if _access == "":
 		then.call()
 		return
@@ -344,8 +362,10 @@ func _sign_in_page() -> void:
 	_clear("Online")
 	if _access != "":
 		_label("You have been given access to the test. Create your account to play.")
+	elif _join_name != "":
+		_label("Sign in to join %s." % _join_name)
 	else:
-		_label("Private test: a new account needs an access link from the game's owner.")
+		_label("Private test: a new account needs an invite link from a friend's Kingdom.")
 	_field("email", "Email", false, _email).text_submitted.connect(func(_t): _fields.password.grab_focus())
 	_field("password", "Password", true).text_submitted.connect(func(_t): _sign_in())
 	_button("Sign in", _sign_in)
@@ -380,9 +400,9 @@ func _sign_in() -> void:
 func _show_register() -> void:
 	page = Page.REGISTER
 	_fields.clear()
-	_clear("Create an account")
-	if _access == "":
-		_label("Open the access link the game's owner gave you.")
+	_clear("Join %s" % _join_name if _join_name != "" and _access == "" else "Create an account")
+	if _access == "" and _join_name == "":
+		_label("Open the invite link a friend gave you.")
 		_button(UiTheme.back_text(), _show_sign_in)
 		_focus_first()
 		return
@@ -390,7 +410,7 @@ func _show_register() -> void:
 	_field("email", "Email", false, _email)
 	_field("password", "Password (8 or more characters)", true)
 	_button("Create the account", _register)
-	_button(UiTheme.back_text(), _show_sign_in)
+	_button("I already have an account" if _join_name != "" and _access == "" else UiTheme.back_text(), _show_sign_in)
 	_focus_first()
 
 
@@ -400,12 +420,18 @@ func _register() -> void:
 	_name = name_text
 	var password: String = _fields.password.text
 	_busy("Creating your account...")
-	_request({"op": "register", "invite": _access, "email": _email, "name": name_text, "password": password}, func(a: Dictionary):
+	var by_join := _access == "" and _join != ""
+	_request({"op": "register", "invite": _join if by_join else _access, "email": _email, "name": name_text, "password": password}, func(a: Dictionary):
 		if not a.get("ok", false):
 			notice = AccountSession.error_text(str(a.get("error", "")))
 			_show_register()
 			return
 		_access = ""
+		if by_join:
+			# The account joined the Kingdom in the same step: go on into it.
+			_enter_after_key = {"code": str(a.get("kingdom", _join)), "name": str(a.get("kingdom_name", _join_name)),
+					"role": "player", "owner": false}
+			_join = ""
 		_signed_in(a)
 		notice = "Welcome, %s." % account.name
 		_show_key(str(a.recovery_key)))
@@ -426,7 +452,12 @@ func _show_key(key: String) -> void:
 
 func _after_key() -> void:
 	_key_to_show = ""
-	if _join != "":
+	if not _enter_after_key.is_empty():
+		var entry := _enter_after_key
+		_enter_after_key = {}
+		_join_name = ""
+		enter_requested.emit(entry)
+	elif _join != "":
 		var code := _join
 		_join = ""
 		_join_with(code)
@@ -889,10 +920,10 @@ func _kingdom_page() -> void:
 	_button("Enter the Kingdom", func(): enter_requested.emit(kingdom))
 	if _is_admin():
 		_heading("Invite someone")
-		_button("Make an invite code", _make_invite)
+		_button("Copy invite link", _make_invite)
 		if _invite_code != "":
-			_label("%s\nOne person can use it, within a week. The code is copied; they type it under Join a Kingdom, or open the link." % KingdomBook.show_code(_invite_code))
-			_button("Copy the link instead", func(): DisplayServer.clipboard_set(AccountSession.link("join", _invite_code)))
+			_label("Link copied. One friend, within a week.\nCode: %s" % KingdomBook.show_code(_invite_code))
+			_button("Copy the code", func(): DisplayServer.clipboard_set(KingdomBook.show_code(_invite_code)))
 	_heading("Leave or close")
 	if kingdom.owner:
 		var gone := HoldButton.new()
@@ -910,7 +941,7 @@ func _make_invite() -> void:
 	_request({"op": "make_invite", "kingdom": kingdom.code}, func(a: Dictionary):
 		if a.get("ok", false):
 			_invite_code = str(a.token)
-			DisplayServer.clipboard_set(KingdomBook.show_code(_invite_code))
+			DisplayServer.clipboard_set(AccountSession.link("join", _invite_code))
 			_kingdom_page()
 		else:
 			notice = AccountSession.error_text(str(a.get("error", "")))
