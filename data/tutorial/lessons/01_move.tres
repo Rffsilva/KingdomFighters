@@ -7,16 +7,15 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "Your bars are at the top left: red is Health and the two pips under it are your dodge charges. We'll explain them as we go. You walk in 8 directions (up, down, left, right and the 4 diagonals) to stay out of the opponent's way. Esc, or Start on a gamepad, opens the menu."
-instruction = "Walk onto the glowing marker with {move}. A new one appears each time: reach all 3."
+instruction = "Walk onto the glowing markers with {move}: reach both."
 goal = 0
-markers = Array[Vector2i]([Vector2i(30, -150), Vector2i(30, 150), Vector2i(-200, 150)])
-demo = Array[String](["0-56 NE", "57-137 S", "138-200 W"])
+markers = Array[Vector2i]([Vector2i(30, -150), Vector2i(30, 150)])
+demo = Array[String](["0-56 NE", "57-137 S"])
 
 [resource]
 script = ExtResource("1")
 title = "Move"
-chapter = "Basics"
+chapter = "Move"
 level = 0
 player = ExtResource("3")
 player_pos = Vector2i(-120, 0)

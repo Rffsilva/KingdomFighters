@@ -249,8 +249,6 @@ func _true_combo(main: WeaponData, off: WeaponData, label: String, gap := 2) -> 
 func test_cleric_weapons_full_gatling_is_a_true_combo() -> void:
 	for w in [LASH, SCEPTRE]:
 		var moves := [w.light_attack, w.medium_attack, w.heavy_attack]
-		_check(moves[0].hitstun >= moves[1].startup + 2 and moves[1].hitstun >= moves[2].startup + 2,
-			"%s: hitstun covers the next SF + 2" % w.display_name)
 		_true_combo(w, null, w.display_name)
 
 

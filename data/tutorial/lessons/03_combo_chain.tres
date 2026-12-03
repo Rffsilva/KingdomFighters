@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/student_fists.tres" id="3"]
+[ext_resource type="Resource" path="res://data/fighters/dummy.tres" id="4"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2")
+intro = "A combo is several attacks in a row. The simplest is the Combo chain: press the Combo again just as the first hit connects, and it continues into the second hit, then the third.\nA chain only continues when your hit connects (it hits or is blocked), not when it misses."
+instruction = "Press {normal} 3 times in a row as each hit connects, to chain the three hits."
+goal = 1
+roles = Array[StringName]([&"heavy"])
+min_combo = 2
+demo = Array[String](["10 light", "16 light", "26 light"])
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2")
+intro = "You do not have to press every attack. Combat options let the game fire the kinds you choose, in every mode. Here it fires your Combo for you. Set it any time with the Trainer, or in Settings."
+instruction = "Stand near the dummy and do not press anything. The game hits it 3 times."
+goal = 1
+count = 3
+roles = Array[StringName]([&"light"])
+auto_flags = 1
+demo = Array[String](["120"])
+
+[resource]
+script = ExtResource("1")
+title = "Combo chain"
+chapter = "Basics"
+level = 1
+player = ExtResource("3")
+player_pos = Vector2i(-60, 0)
+opponent = ExtResource("4")
+opponent_pos = Vector2i(0, 0)
+steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2")])

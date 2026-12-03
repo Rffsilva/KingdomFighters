@@ -23,15 +23,15 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 
 ## Coherence review (2026-12-03, report: https://claude.ai/artifact/KpvoNU9H2rAmhoSjPTyWKQ; decisions log 2026-12-03)
 
+- [ ] **Hitstun leftovers in the charts** (added 2026-12-03, per-action hitstun removed): the Skill star chart's Hitstun axis (`star_chart.gd`, `tools/skill_chart.py`, `data/skill_charts.json`) and the weapon chart's Hitstun axis and gatling check (`tools/weapon_chart.py`, `docs/content/weapon-charts.md`) still hold old stored values and would read 0 on a rerun; decide a replacement axis (Poise damage?) or retire them, then update `skill-design-guide.md`, `weapon-attack-design.md`, `skill_purposes.py` (its combo purposes use the hs score) and `docs/design/equipment-and-loot.md` move tables. Also `tools/gen_super_modifiers.gd` now offers a +10% damage node on every hit Super where it used to offer the stun node only on some.
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
+
 - [ ] **Rollback netcode leftovers after Versus** (added 2026-12-03; the shim, `peerjs_transport.gd` and the PeerJS rooms were deleted 2026-12-03, bundle J): `RollbackSession` (and `tests/test_rollback.gd`'s Versus-only parts) go only if duels ever move to the owner netcode. `data/ai/versus.tres` is the sworn fighters' and duels' AI profile (name kept, used by `battle_game.gd`). Status: blocked · Waiting for: duels moving.
   **Status:** blocked · **Size:** S · **Waiting for:** the party netcode rollout
 
 - [ ] **Hand-check the Kingdom fixes**: as a plain member of an Online Kingdom, order a building, an outbuilding, a market swap and a tree passive, and see cancel and refund refused; a fighter under level 30 raises the Kingdom's Renown; an old Kingdom with courtyard levels gets its gold and goods back once ("Courtyard levels refunded" in the ledger); the castle table has two pages and the Great Tree's Artisan and Delver rows show six seals. (added 2026-12-03, coherence thread; design: [castle-management.md](design/castle-management.md))
   **Status:** ready · **Size:** S · **Waiting for:** nothing (Ricardo, in the game; needs a server release)
   Also: Block with a Hammer: the hit is negated, nothing else happens. (added 2026-12-03, simpler Perfect Block thread)
-- [ ] **Combat leftovers (B6 of the report; B5, B7 and B8 built 2026-12-03)**: remove hitstun and blockstun values from player actions (first audit what enemies still use; coordinate with the netcode work). Status: ask. (added 2026-12-03, coherence thread; design: [roles-and-stats.md](design/roles-and-stats.md))
-  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
-  **Ask:** Which of B6 and B7 to build? Recommended: B7 now, B6 after the netcode rollout.
 - [ ] **Docs left unsure by the sweep**: skills.md (Skill pools, Buff tiers, Acquisition intro), skill-rework.md (partly superseded), equipment-and-loot.md (Round Shield and Wasp Crossbow sections), combat.md (light / medium / heavy and parry wording), the tutorial's off-hand and parry lesson entry further down this list, status "Drops" still naming Mana. (added 2026-12-03, coherence thread)
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 
@@ -42,6 +42,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 Everything that waits only for Ricardo to look, listen or play, gathered from the sections they were in (2026-11-11, polish thread). A thread that leaves a hand check adds it here, not under its system.
 
 ### Alone, in a browser, on a pad or a phone
+- [ ] **Hand-check Trades step 1** (2026-12-03, [design/trades.md](design/trades.md)): at level 1 walk into the great hall; work each of the four yards on pad, keyboard and touch and judge the timing ring; hammer while an order runs; with a friend at the same yard see the pay rise; leave a hand overnight and collect; read "This week" at the throne.
+  **Status:** ask · **Size:** S · **Waiting for:** Ricardo
 - [ ] **Ricardo's hand checks for Half A**: a Crypt floor alone, a Duel Pit duel, a cast and an Interrupt, a Champion's painted heavy. (added 2026-12-02, step 5)
   **Status:** ask · **Size:** S · **Waiting for:** Ricardo
 - [ ] **First load and packs in a real browser** (added 2026-12-02, thread "Optimize the game for browser play", [tech.md](tech.md#content-packs)): after the next release open the game in a fresh browser on the Mac and the phone: how long to the menu, the loading bar once on the first Crypt and Scrapmoor entry and never again, music starts in both, the game opens with no connection, "Install" works on the phone. Only headless Chromium played it; Safari and Firefox never did. After a second release: the old tab updates cleanly.
@@ -118,8 +120,6 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
 - [x] **Rewrite the overview's Concept and Pillars and CLAUDE.md's Core Rules to the new pitch** (built 2026-12-02, step 5).
 - [ ] **The Wizard's horde pace after cast times** (measured 2026-12-02): casts now hit 25% harder per second of cast (built), which brought the Ranger back to 67 kills a minute in Survivors (78 before cast times) but left the Wizard at 111 (144 before): it already kills a Grunt per cast, so only shorter casts would change it. It still out-kills the Barbarian (99). `viper_nest` is still in `KNOWN_FLAGGED`; Scholar Scroll duels not re-measured (balance_sim does not finish in the cloud). (added 2026-12-02, lag-tolerant combat thread)
   **Status:** on request · **Size:** S · **Waiting for:** the user asking (and play time)
-- [ ] **Remove dead data**: `ActionData.hitstun` and `blockstun`, the Concussion attribute. (added 2026-12-02, step 5)
-  **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [ ] **CHANNEL cast shape has no Skill yet**: the rule is built and tested, no Skill uses it. (added 2026-12-02, step 5)
   **Status:** on request · **Size:** S · **Waiting for:** a Skill that should channel
 
@@ -425,10 +425,10 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
 
 
 ## Trades (decided 2026-12-03, design: [design/trades.md](design/trades.md))
-- [ ] **Step 1: the frame, Field hand and Builder** (2026-12-03): work spots outside the walls, the timed press, the timer fallback, family trade levels, Renown and ledger lines for work, the "This week" page, server ops, the hall and work open from level 1, tip and Glossary.
-  **Status:** ask · **Size:** L · **Waiting for:** Ricardo's go to build (asked by card 2026-12-03)
+- [ ] **Trades step 1 leftovers** (2026-12-03, built the same day): show other players' work pose in an Online Kingdom (not on the wire); numbers in the Glossary part "Trades"; check the Renown rate (200000 an hour is a guess from the Deep) with a real level 30 hour; the yards are small props, a bigger look if Ricardo wants it.
+  **Status:** ask · **Size:** S · **Waiting for:** Ricardo's hand-check of step 1
 - [ ] **Step 2: Cook and feasts** (2026-12-03): a hearth in the great hall, Food into a feast, one pay perk for the party for one run.
-  **Status:** blocked · **Size:** M · **Waiting for:** step 1
+  **Status:** ask · **Size:** M · **Waiting for:** Ricardo's look at step 1
 - [ ] **Step 3: one second wave trade** (Angler, Smith, Armourer or Merchant; the Smith waits for Ricardo's crafting design).
   **Status:** ask · **Size:** M · **Waiting for:** steps 1 and 2, Ricardo's pick
 

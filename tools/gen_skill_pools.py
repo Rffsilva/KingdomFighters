@@ -242,8 +242,6 @@ def stage(arche, cat, s, sid, folder, first, looks, motions):
         f.append(("damage_percent", s.get("dmg", 0)))
     else:
         f.append(("damage", s.get("dmg", 0)))
-    hs = s.get("hs", 0)
-    f += [("hitstun", hs), ("blockstun", s.get("bs", hs // 3))]
     poise = {"special": s.get("poise", 0), "super": 3, "ultimate": 4}[cat]
     # The hit freeze ladder (tools/hitstop_ladder.json): the Skill's rung by its cost, a short
     # freeze on a stage with a follow-up, `stop` is the freeze before the ladder.

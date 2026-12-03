@@ -3,8 +3,12 @@ extends "res://scripts/game/castle_menu.gd"
 ## and gifts, the reward to claim, and who may do what. The Kingdom Bank's Treasury tab keeps showing the same page.
 
 
+## The Trades desk (set by the courtyard): the "This week" page asks it.
+var trade_desk
+
+
 func tab_names() -> Array:
-	return ["Throne"]
+	return ["Throne", "This week"]
 
 
 func help_topic_name() -> StringName:
@@ -20,6 +24,8 @@ func _hint() -> String:
 
 
 func _fill_tab() -> Button:
+	if tab == 1:
+		return _fill_week()
 	var first := _fill_treasury()
 	var name_label := Label.new()
 	name_label.text = kingdom_name()
@@ -30,3 +36,30 @@ func _fill_tab() -> Button:
 	goods_row(_list)
 	_small(_list, "Goods grow while you are away, up to what the Storehouse holds, and runs bring more home.")
 	return first
+
+
+## "This week" (Trades step 1): one row per member with pictures and numbers: Renown from fights, goods gathered, time built.
+func _fill_week() -> Button:
+	_small(_list, "This week at work. Renown from fights, goods gathered and time built, one row a member.")
+	var rows: Array = trade_desk.week() if trade_desk != null else []
+	if rows.is_empty():
+		_small(_list, "Nobody has worked yet this week.")
+		return null
+	for r in rows:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 22)
+		_list.add_child(row)
+		var name_label := Label.new()
+		name_label.text = str(r.get("name", ""))
+		name_label.custom_minimum_size = Vector2(150, 0)
+		name_label.add_theme_font_size_override("font_size", 22)
+		name_label.add_theme_color_override("font_color", STYLE.grace_pale)
+		row.add_child(name_label)
+		var renown := Label.new()
+		renown.text = "Renown %d" % int(r.get("renown", 0))
+		renown.add_theme_color_override("font_color", STYLE.grace)
+		renown.custom_minimum_size = Vector2(110, 0)
+		row.add_child(renown)
+		chip(row, GoodIcons.texture(&"stone"), "%d" % int(r.get("goods", 0)))
+		chip(row, GoodIcons.texture(&"timber"), WorkMode.clock_text(int(r.get("built", 0))))
+	return null

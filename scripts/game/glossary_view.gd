@@ -20,7 +20,7 @@ const BuffIcons := preload("res://scripts/game/buff_icons.gd")
 const GROUPS := [
 	["Fighting", [&"basics", &"resources", &"skills", &"buffs", &"frame_data", &"defending", &"poise"]],
 	["Your build", [&"stats", &"power", &"damage", &"defenses", &"attributes", &"gear_levels"]],
-	["The world", [&"kingdom", &"dungeons", &"open_world", &"battles", &"castle", &"realm", &"races"]],
+	["The world", [&"kingdom", &"dungeons", &"open_world", &"battles", &"castle", &"realm", &"trades", &"races"]],
 ]
 
 ## Each part's icon: an icon the game already draws (no new art), and the tint it takes on the ink.
@@ -44,6 +44,7 @@ const PART_ICONS := {
 	&"battles": ["res://art/icons/menu/siege_gate.png", &""],
 	&"castle": ["res://art/icons/castle/keep.png", &""],
 	&"realm": ["res://art/castle/map_table.png", &""],
+	&"trades": ["res://art/icons/castle/timber.png", &""],
 	&"races": ["res://art/icons/menu/rank_champion.png", &""],
 }
 
@@ -97,7 +98,6 @@ const TERM_ICONS := {
 	"Startup (SF)": ["res://art/icons/cards/axis_cast.png", &""],
 	"Active (AF)": ["res://art/icons/skills/spark.png", &"grace"],
 	"Recovery (RF)": ["res://art/icons/skills/clock.png", &"staggered"],
-	"Frame advantage": ["res://art/icons/cards/axis_hitstun.png", &""],
 	"Punish": ["res://art/icons/skills/crash.png", &"health"],
 	"Safe": ["res://art/icons/weapons/round_shield.png", &""],
 	"Hitstop": ["res://art/icons/skills/shockwave.png", &"grace"],
@@ -619,7 +619,7 @@ static func _buff_rows(size: int) -> Control:
 ## draws for the same idea (a buff, a status, a Skill shape, a card axis), and a tint ("" keeps its colours).
 const ATTRIBUTE_ICONS := {
 	"LIFESTEAL": ["res://art/icons/skills/heal.png", &"health"], "ADD_POISE": ["res://art/ui/buffs/poise.svg", &""],
-	"INCREASE_ATTACK_SPEED": ["res://art/ui/buffs/action_speed.svg", &""], "ADD_HITSTUN": ["res://art/icons/cards/axis_hitstun.png", &""],
+	"INCREASE_ATTACK_SPEED": ["res://art/ui/buffs/action_speed.svg", &""],
 	"ADD_SUPER_GAIN": ["res://art/icons/cards/mark_up.png", &""],
 	"INCREASE_PROJECTILE_SPEED": ["res://art/icons/skills/missile.png", &"grace"], "DECREASE_SPECIAL_COOLDOWN": ["res://art/icons/skills/clock.png", &"grace"],
 	"DECREASE_SUPER_COST": ["res://art/ui/buffs/cost.svg", &""], "INCREASE_STATUS_DURATION": ["res://art/icons/cards/axis_duration.png", &""],

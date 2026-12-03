@@ -35,6 +35,7 @@ func _init() -> void:
 	_test_bulwark()
 	_test_lifesteal()
 	_test_hit_attributes()
+	_test_retired_concussion()
 	_test_projectile_speed()
 	_test_super_gain_attributes()
 	_test_chest_attributes()
@@ -113,8 +114,8 @@ func _idle(sim: CombatSim, ticks: int) -> Array[Dictionary]:
 
 func _test_table() -> void:
 	_check(TABLE.attributes.size() == 47, "47 attribute kinds")
-	_check(TABLE.kinds_of_face(AttributeData.Face.WEAPON).size() == 25 and TABLE.kinds_of_face(AttributeData.Face.ARMOR).size() == 11,
-		"25 weapon and 11 armor attributes (Thrift, Bastion, Second Wind, Nimble and Stamina Reservoir retired with Stamina; Ward, Quickmend and Stoic retired into Bulwark, Siphon Soul into Lifesteal, Soul Tap into Surge, Wellspring into Regrowth)")
+	_check(TABLE.kinds_of_face(AttributeData.Face.WEAPON).size() == 24 and TABLE.kinds_of_face(AttributeData.Face.ARMOR).size() == 11,
+		"24 weapon and 11 armor attributes (Concussion with hitstun, Thrift, Bastion, Second Wind, Nimble and Stamina Reservoir retired with Stamina; Ward, Quickmend and Stoic retired into Bulwark, Siphon Soul into Lifesteal, Soul Tap into Surge, Wellspring into Regrowth)")
 	var seen := {}
 	for g in TABLE.attributes:
 		_check(not seen.has(g.effect), "%s has its own effect" % g.id)
@@ -277,6 +278,23 @@ func _test_lifesteal() -> void:
 	var healed: int = sim.fighters[0].health_milli - plain.fighters[0].health_milli
 	_check(healed > 0 and absi(healed - dealt * 8 * 10) <= 1000, "a large Lifesteal heals 8%% of the damage (%d healed, %d dealt)" % [
 		healed / 1000, dealt])
+
+
+## Concussion (a hitstun attribute) was retired 2026-12-03: never rolled, but a saved piece that holds it
+## still loads, keeps the code, and the attribute does nothing.
+func _test_retired_concussion() -> void:
+	var concussion := _code(&"concussion", 2)
+	var kind := TABLE.kind_of(concussion)
+	_check(TABLE.attributes[kind].effect == AttributeData.Effect.RETIRED_HITSTUN, "Concussion is the retired hitstun effect")
+	for face in [AttributeData.Face.WEAPON, AttributeData.Face.ARMOR]:
+		_check(not TABLE.kinds_of_face(face).has(kind), "Concussion is never rolled")
+	var piece := _with_attributes(HAMMER, [[&"concussion", 2], [&"poise", 1]])
+	var loaded := GearInstance.from_entry(GearInstance.to_entry(piece), func(_path): return HAMMER)
+	_check(loaded != null and loaded.attributes.has(concussion), "an old piece holding Concussion still loads it")
+	_check(TABLE.canonical(concussion) == concussion, "its code keeps its meaning")
+	var plain := _sim(HAMMER)
+	var old := _sim(_with_attributes(HAMMER, [[&"concussion", 2]]))
+	_check(old.weapon_of(old.fighters[0]).light_attack.damage_percent == plain.weapon_of(plain.fighters[0]).light_attack.damage_percent, "the move is unchanged")
 
 
 func _test_hit_attributes() -> void:

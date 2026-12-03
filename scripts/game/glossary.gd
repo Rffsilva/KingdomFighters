@@ -41,7 +41,7 @@ static func text(config: SimConfig, heading: Color) -> String:
 	parts.append(_frame_data(config, heading))
 	parts.append(_defending(config, r, heading) + "\n" + _poise(config, heading))
 	parts.append(_attributes(heading) + "\n" + _gear_levels(heading))
-	parts.append(_kingdom(heading) + "\n" + _dungeons(r, heading) + "\n" + _open_world(heading) + "\n" + _battles(heading) + "\n" + _castle(heading) + "\n" + _realm(heading))
+	parts.append(_kingdom(heading) + "\n" + _dungeons(r, heading) + "\n" + _open_world(heading) + "\n" + _battles(heading) + "\n" + _castle(heading) + "\n" + _realm(heading) + "\n" + _trades(heading))
 	parts.append(_races(heading))
 	return "\n\n".join(parts)
 
@@ -73,6 +73,7 @@ const TOPICS := {
 	&"battles": "Battles",
 	&"castle": "The castle",
 	&"realm": "The realm",
+	&"trades": "Trades",
 	&"races": "Races",
 }
 
@@ -101,6 +102,7 @@ static func topic(id: StringName, config: SimConfig, heading: Color) -> String:
 		&"battles": return _battles(heading)
 		&"castle": return _castle(heading)
 		&"realm": return _realm(heading)
+		&"trades": return _trades(heading)
 		&"races": return _races(heading)
 	return ""
 
@@ -594,10 +596,21 @@ static func _realm(h: Color) -> String:
 	c.hold_max, c.hold_start, c.hold_per_day, c.hold_beaten, c.raid_notice_hours, c.defence_per_fort, c.defence_per_garrison, c.defence_governor, c.strength_of(1), c.hold_lost]
 
 
+## Trades (docs/design/trades.md, step 1). No numbers here: the pay rules and their numbers are the trade config's.
+static func _trades(h: Color) -> String:
+	return _section("Trades", h, "Work in the castle's yards and your Kingdom grows: goods for the stores, time off the order, Renown. It never makes anyone stronger in a fight.") + """[b]The yards[/b]: the threshing floor (Food), the woodyard (Timber), the stoneyard (Stone) and the scaffold (the order being built) stand in the lower bailey, open to everyone from the start.
+[b]Working[/b]: stand in a yard and press Interact. Every stroke takes about two seconds; a ring closes, and a second press while it is in the bright band makes a [b]clean[/b] stroke that pays more. Walking away or Dodge stops the work.
+[b]Trades[/b]: the Field hand (the three yards) and the Builder grow by use, and the level belongs to your whole family, not one fighter.
+[b]Friends[/b]: each friend working the same yard adds to everyone's pay there.
+[b]Leave a hand[/b]: a shift at a yard that works while you are away, slower than working by hand; it is settled when you next look.
+[b]This week[/b]: the throne's second page shows each member's Renown from fights, goods gathered and time built.
+""" + "\n"
+
+
 static func _castle(h: Color) -> String:
 	var c := CASTLE_CONFIG
 	var top := CastleConfig.MAX_LEVEL
-	return _section("The castle", h, "In the keep's great hall, open at its front, the Kingdom grows its goods and its buildings.") + """[b]The great hall[/b]: the keep, up the stairs at the castle's north end, opens at level %d, with the Marshal. Inside, the Steward watches three stations. The [b]throne[/b] shows the Kingdom's name, level, Renown, treasury and ledger, the reward to claim and who may do what. The [b]castle table[/b] is a model of the castle, a piece for each building that grows as it is built; pick one to see what it does and to build or upgrade it. The [b]roll of fighters[/b] is where you swear your fighters in. Nothing here is needed to reach level 30.
+	return _section("The castle", h, "In the keep's great hall, open at its front, the Kingdom grows its goods and its buildings.") + """[b]The great hall[/b]: the keep, up the stairs at the castle's north end, is open from level %d (the Marshal comes at level %d). Inside, the Steward watches three stations. The [b]throne[/b] shows the Kingdom's name, level, Renown, treasury and ledger, the reward to claim and who may do what. The [b]castle table[/b] is a model of the castle, a piece for each building that grows as it is built; pick one to see what it does and to build or upgrade it. The [b]roll of fighters[/b] is where you swear your fighters in. Nothing here is needed to reach level 30.
 [b]Goods[/b]: [b]Food[/b], [b]Timber[/b] and [b]Stone[/b], beside gold. They belong to the Kingdom, never to a character. The Farm, the Lumber camp and the Quarry make them by the hour (%d to %d an hour for a Farm's food, from level 1 to %d), also while you are away, up to what the Storehouse holds (%d of each at level 1, %d at level %d). Being away is never punished: the stores only stop growing when they are full. Every chest from a dungeon, a land, a Survivor run, the Deep or a siege also carries a cart of goods home by the monsters' level, so playing always beats waiting; what does not fit the Storehouse is lost.
 [b]Buildings[/b]: eight, each up to level %d, paid for with timber, stone and gold from the Kingdom's stores. Levels 1 to 3 are built at once; the next take time (see [b]Orders[/b]). The [b]Keep[/b] caps every other building, and the Kingdom's level caps the Keep. The [b]Farm[/b], [b]Lumber camp[/b] and [b]Quarry[/b] make the goods. The [b]Storehouse[/b] sets how much of each the Kingdom can hold. The [b]Barracks[/b] make soldiers fight %d level higher for every %d building levels and cost %d%% less gold for each. The [b]Walls and gate[/b] make the gate hold %d%% more for each level in a siege. The [b]Watchtower[/b] puts archers on the wall: %d at level %d. Buildings make no gold.
 [b]Orders[/b]: from level 4 up a level takes time (%s for level 4, %s for level %d). It is paid when you place the order. One crew works one order at a time, %d more wait in the queue, and a second crew comes at Keep %d. The crew works while you are away, and every chest you open takes %d minutes times its depth off the running order. Called off before it starts, an order pays everything back; under way, %d%%.
@@ -605,7 +618,7 @@ static func _castle(h: Color) -> String:
 [b]Hiring[/b]: a soldier costs food as well as gold (Grunt %d, Archer %d, Champion %d, Elite %d food), spent once when he is hired. There is no upkeep and nobody deserts.
 [b]Who may do what[/b]: every member gives gold, hires soldiers, builds, swaps goods at the Market and spends Great Tree points; only admins call off orders, clear plots, take tree points back and manage the roster. In a Kingdom of one you are the admin.
 [b]Sworn fighters[/b]: on the roll, each member swears in up to %d of their characters of level %d or more. In a siege the Kingdom's sworn fighters lead the two side lanes, played by the AI with their gear and Skills as they were when sworn in; swear one again to renew it. A sworn fighter is not locked: you can still play it.""" % [
-		CourtyardLayout.OPEN_LEVEL, c.production_at(&"food", 1), c.production_at(&"food", top), top, c.storage_at(1), c.storage_at(top), top,
+		CourtyardLayout.OPEN_LEVEL, Marshal.OPEN_LEVEL, c.production_at(&"food", 1), c.production_at(&"food", top), top, c.storage_at(1), c.storage_at(top), top,
 		top, 1, c.barracks_levels_per_soldier_level, c.barracks_gold_percent_per_level, c.gate_percent_per_level, c.archers_at(top), top,
 		RealmAdvice.time_text(c.castle_build_seconds(4)), RealmAdvice.time_text(c.castle_build_seconds(top)), top, c.queue_size, c.second_crew_keep,
 		c.chest_seconds_per_depth / 60, c.cancel_running_refund_percent,

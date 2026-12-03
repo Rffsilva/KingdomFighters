@@ -97,8 +97,8 @@ func _test_layout() -> void:
 		ids.append(s.id)
 		var area: Rect2i = s.area
 		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
-	_check(ids == [&"online", &"arena", &"duel_pit", &"gatekeeper", &"armory", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"wardrobe", &"weapon_master", &"book", &"open_world", &"timeline", &"gambler", &"marshal", &"throne", &"table", &"roll", &"map", &"tree", &"stands", &"duel0", &"duel1"],
-		"the handlers, the shops, the Marshal, the great hall's five stations, the stands and the duel marks can be used")
+	_check(ids == [&"online", &"arena", &"duel_pit", &"gatekeeper", &"armory", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"wardrobe", &"weapon_master", &"book", &"open_world", &"timeline", &"gambler", &"work_farm", &"work_lumber", &"work_quarry", &"work_build", &"marshal", &"throne", &"table", &"roll", &"map", &"tree", &"stands", &"duel0", &"duel1"],
+		"the handlers, the shops, the Marshal, the four work yards, the great hall's five stations, the stands and the duel marks can be used")
 	# No two stops' areas overlap (each walk-up prompt is one stop's).
 	var spots := LAYOUT.spots()
 	for a in spots.size():
@@ -172,7 +172,7 @@ func _test_wards() -> void:
 			if found:
 				break
 		_check(found, "%s's use area has open ground in it" % spot.name)
-	# The great hall: its stations stand inside it, the steps are the way in, shut below level 10.
+	# The great hall: its stations stand inside it, the steps are the way in, open from level 1.
 	var hall := LAYOUT.great_hall()
 	for id in CourtyardLayout.HALL_STATIONS:
 		var station: Dictionary = {}
@@ -187,10 +187,10 @@ func _test_wards() -> void:
 	sim.fighters[0].pos = Vector2i(0, LAYOUT.keep.end.y + 40) * CombatSim.UNITS_PER_PX
 	_walk(sim, 6, 200)
 	_check(hall.has_point(sim.fighters[0].pos / CombatSim.UNITS_PER_PX), "a level %d character walks into the hall with no scene change" % CourtyardLayout.OPEN_LEVEL)
-	var shut := Courtyard.make_sim(CharacterSheet.new())
-	shut.fighters[0].pos = Vector2i(0, LAYOUT.keep.end.y + 40) * CombatSim.UNITS_PER_PX
-	_walk(shut, 6, 200)
-	_check(shut.fighters[0].pos.y / CombatSim.UNITS_PER_PX >= LAYOUT.keep.end.y, "a level 1 character finds the hall's doors shut")
+	var fresh := Courtyard.make_sim(CharacterSheet.new())
+	fresh.fighters[0].pos = Vector2i(0, LAYOUT.keep.end.y + 40) * CombatSim.UNITS_PER_PX
+	_walk(fresh, 6, 200)
+	_check(hall.has_point(fresh.fighters[0].pos / CombatSim.UNITS_PER_PX), "a level 1 character walks into the hall too (open from level 1 since 2026-12-03)")
 	_check(LAYOUT.hall_solid().size() == 3 and LAYOUT.table in walls and LAYOUT.map_table in walls and LAYOUT.roll in walls, "the hall's tables are solid")
 	_check(LAYOUT.map_yard().intersects(LAYOUT.map_table) and hall.encloses(LAYOUT.map_table), "the map table's staging rect is in the hall")
 	# The outline is an octagon: the corners are solid, the middle of the castle is not.
@@ -508,7 +508,7 @@ func _test_scene() -> void:
 		names += 1
 	_check(names == TutorialCourse.LEVEL_NAMES.size() + 1, "the Helper offers each tutorial level and the Kingdom tour")
 	_check(menu._levels.get_child(names - 1).text.begins_with("Kingdom"), "the tour is the last button")
-	_check(menu._levels.get_child(0).text.begins_with("Beginner"), "the first is Beginner")
+	_check(menu._levels.get_child(0).text.begins_with("First fight"), "the first is the First fight")
 	menu.sheet = yard.character
 	menu.open()
 	var rb := InputEventJoypadButton.new()

@@ -44,8 +44,9 @@ face = 0
 scope = 0
 effect = 3
 values = Array[int]([1, 2, 4])
-description = "Add {v} frame(s) of hitstun to your attacks"
+description = "Retired: does nothing"
 display_divisor = 1
+retired_into = &"concussion"
 
 [sub_resource type="Resource" id="Resource_thrift"]
 script = ExtResource("2_gem")

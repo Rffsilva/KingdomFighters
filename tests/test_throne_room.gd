@@ -113,15 +113,14 @@ func _test_art() -> void:
 func _test_stop_and_layout() -> void:
 	var low := _hero(5)
 	var high := _hero(10)
-	_check(not StopReveal.is_open(&"throne", low) and StopReveal.hint(&"throne", low) != "", "the throne room is closed before level 10")
-	_check(StopReveal.is_open(&"throne", high), "...and open at level 10")
-	_check(&"throne" in StopReveal.closed_ids(low), "its CLOSED board is on the map for a young character")
+	_check(StopReveal.is_open(&"throne", low) and StopReveal.hint(&"throne", low) == "", "the throne room is open from level 1 (2026-12-03)")
+	_check(StopReveal.is_open(&"throne", high) and not &"throne" in StopReveal.closed_ids(low), "...with no CLOSED board for a young character")
 	var ids := []
 	for s in COURT.spots():
 		ids.append(s.id)
 	for id in [&"throne", &"table", &"roll", &"map", &"tree"]:
 		_check(id in ids, "the hall has a %s station as a courtyard spot" % id)
-		_check(not StopReveal.is_open(id, low) and StopReveal.hint(id, low) != "" and StopReveal.is_open(id, high), "%s is shut below level 10 and open from it" % id)
+		_check(StopReveal.is_open(id, low) and StopReveal.hint(id, low) == "" and StopReveal.is_open(id, high), "%s is open from level 1" % id)
 		_check(COURT.great_hall().intersects(COURT.spots()[ids.find(id)].area), "%s stands inside the keep's hall" % id)
 	_check(Courtyard.start_point(&"throne") == COURT.spawn, "the retired throne room's id falls back to the keep's steps")
 	_check(Courtyard.start_point(&"map") == COURT.spawn_map and COURT.great_hall().has_point(COURT.spawn_map), "coming back from a march lands by the map table")
@@ -173,7 +172,7 @@ func _test_scene() -> void:
 	_check(Courtyard.arrive_at == &"", "no arrival is left set by a station")
 	yard.queue_free()
 	await process_frame
-	# Below level 10 the hall's doors are shut: the steps are a wall and the stations say so.
+	# The hall's doors are open from level 1 (2026-12-03): a level 5 character walks in.
 	_roster([5])
 	var young: Node = load("res://scenes/courtyard.tscn").instantiate()
 	root.add_child(young)
@@ -182,9 +181,7 @@ func _test_scene() -> void:
 	young.sim.fighters[0].pos = Vector2i(0, COURT.keep.end.y + 40) * CombatSim.UNITS_PER_PX
 	_walk(young.sim, 200)
 	young._physics_process(1.0 / 60.0)
-	_check(not COURT.great_hall().has_point(young.feet()) and young.painter.hall_closed, "a level 5 character finds the hall's doors shut")
-	young.use_spot(&"throne")
-	_check(not young._menu_up() and young.message.contains("level 10"), "its throne says to reach level 10")
+	_check(COURT.great_hall().has_point(young.feet()) and not young.painter.hall_closed, "a level 5 character finds the hall's doors open")
 	young.queue_free()
 	await process_frame
 
