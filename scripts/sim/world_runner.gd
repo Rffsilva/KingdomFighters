@@ -727,6 +727,83 @@ func hoard_gate_open() -> bool:
 	return braziers_lit() >= map.region.boss_camps.size()
 
 
+# --- The boss flames ---
+
+## How near a flame or a brazier a player stands to use it (pixels), and how near a player must stand to be carried.
+const FLAME_USE_PX := 120
+const FLAME_PARTY_PX := 600
+
+## The camp index of the field boss number `b` (in `region.boss_camps` order), -1 for none.
+func boss_camp(b: int) -> int:
+	if b < 0 or b >= map.region.boss_camps.size():
+		return -1
+	for k in map.camps.size():
+		if map.camps[k].get("boss", &"") == map.region.boss_camps[b] and not map.camps[k].has("god"):
+			return k
+	return -1
+
+
+## Whether boss `b`'s flame can be used: it is beaten and no monster of its yard is awake.
+func flame_ready(b: int) -> bool:
+	if map.arena or b >= map.flames.size() or not beaten.has(map.region.boss_camps[b]):
+		return false
+	var k := boss_camp(b)
+	return k >= 0 and _awake_member(camps[k]) < 0
+
+
+## What player `p` stands at: the flame of boss `b` (returns b) or its brazier (returns b + 100), -1 for neither.
+func flame_spot(p: int) -> int:
+	for b in map.flames.size():
+		if near(p, map.flames[b], FLAME_USE_PX):
+			return b
+		if b < map.braziers.size() and near(p, map.braziers[b], FLAME_USE_PX):
+			return b + 100
+	return -1
+
+
+## Where a ride from `spot` (see `flame_spot`) lands: beside the brazier at the hub, or beside the boss's flame.
+func flame_landing(spot: int) -> Vector2i:
+	if spot >= 100:
+		var f: Vector2i = map.flames[spot - 100]
+		return f + Vector2i(0, -FLAME_USE_PX if f.y > 0 else FLAME_USE_PX)
+	return map.braziers[spot] + Vector2i(0, FLAME_USE_PX)
+
+
+## Player `p` pressed Interact at a flame or a lit brazier: every standing player within FLAME_PARTY_PX of `p` is carried
+## to the other end. A boss's flame needs its boss beaten (its brazier burns), and no monster of its yard awake.
+## Returns whether the ride happened. A party's other machines are told by the owner session's push notes
+## (`owner_push_sink`), a lockstep game moves them all itself.
+func ride_flame(p: int) -> bool:
+	if map.arena or not _standing(p):
+		return false
+	var spot := flame_spot(p)
+	if spot < 0:
+		return false
+	var b := spot % 100
+	if not flame_ready(b):
+		return false
+	var origin: Vector2i = sim.fighters[p].pos / CombatSim.UNITS_PER_PX
+	var landing := flame_landing(spot)
+	var carried: Array[int] = []
+	for q in players:
+		if _standing(q) and (q == p or (sim.fighters[q].pos / CombatSim.UNITS_PER_PX - origin).length_squared() <= FLAME_PARTY_PX * FLAME_PARTY_PX):
+			carried.append(q)
+	for i in carried.size():
+		var f := sim.fighters[carried[i]]
+		var to := landing + Vector2i(70 * ((i % 3) - 1), 50 * (i / 3))
+		var from: Vector2i = f.pos / CombatSim.UNITS_PER_PX
+		f.pos = to * CombatSim.UNITS_PER_PX
+		if sim.owner_push_sink.is_valid():
+			sim.owner_push_sink.call(carried[i], to.x - from.x, to.y - from.y)
+	events.append({"type": "flame_ride", "fighter": p, "boss": map.region.boss_camps[b], "to": landing, "carried": carried.size(),
+		"from": origin})
+	return true
+
+
+func _standing(p: int) -> bool:
+	return p in players and sim.fighters[p].status != FighterState.Status.KO and seated[players.find(p)]
+
+
 # --- Chests, the waypoint and the landmarks ---
 
 ## Whether player `p` (a fighter slot) stands within use reach of pixel `at`.

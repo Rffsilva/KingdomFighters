@@ -42,6 +42,9 @@ var crypt_gate := Vector2i.ZERO
 ## `region.boss_camps` order.
 var hoard_gate := Vector2i.ZERO
 var braziers: Array[Vector2i] = []
+## The four boss flames, one per boss in `region.boss_camps` order: each stands in its boss's yard, by the chest. Beaten, a
+## flame carries the party to that boss's brazier at the hub, and a lit brazier carries it back (WorldRunner.ride_flame).
+var flames: Array[Vector2i] = []
 ## A god's arena rather than a zone: one yard, no landmarks (their places are far off the map).
 var arena := false
 ## The outpost's Quartermaster and bounty board (pixels).

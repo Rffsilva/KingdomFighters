@@ -28,6 +28,8 @@ const AIM_BITS := 4
 ## Two more bits at the very end (trinity step 4b): the third Special on LT, its press and its hold. A packed input
 ## without them (an older game or replay) reads as no third Special.
 const SPECIAL_3_SHIFT := AIM_SHIFT + AIM_BITS
+## One more after the third Special's two bits: the Open World's flame ride (SimInput.flame), a press. Older games read none.
+const FLAME_BIT := SPECIAL_3_SHIFT + 2
 ## Bit of defense_held: the only button a prediction keeps.
 const HELD_BIT := DIR_BITS + 4
 
@@ -52,6 +54,8 @@ static func pack(input: SimInput) -> int:
 		v |= 1 << SPECIAL_3_SHIFT
 	if input.special_3_held:
 		v |= 1 << (SPECIAL_3_SHIFT + 1)
+	if input.flame:
+		v |= 1 << FLAME_BIT
 	return v
 
 
@@ -69,6 +73,7 @@ static func unpack(v: int) -> SimInput:
 	input.aim_dir = ((v >> AIM_SHIFT) & ((1 << AIM_BITS) - 1)) - 1
 	input.special_3 = (v >> SPECIAL_3_SHIFT) & 1 == 1
 	input.special_3_held = (v >> (SPECIAL_3_SHIFT + 1)) & 1 == 1
+	input.flame = (v >> FLAME_BIT) & 1 == 1
 	return input
 
 

@@ -38,6 +38,9 @@ const CAMP_RADIUS := 280
 ## A cell's places keep this far from an obstacle, and from each other.
 const CLEAR_PX := 430
 const MAX_PARTY := 4
+## How far a boss's flame stands to the side of its yard's chest (pixels).
+const FLAME_SIDE_PX := 260
+
 ## Where the four braziers stand round the outpost: angles (degrees, 270 is north) and radius.
 const BRAZIER_ANGLES: Array[int] = [205, 240, 300, 335]
 const BRAZIER_RADIUS := 240
@@ -97,7 +100,10 @@ static func generate(region: WorldRegion, seed_value: int, party_size := 1, mons
 	for b in region.boss_camps.size():
 		var branch: Array = map.branches[b % map.branches.size()]
 		var heart := _cell_point(map, branch[branch.size() - 1], cell, Vector2i.ZERO)
-		map.camps.append(_make_boss_camp(map, map.camps.size(), region.boss_camps[b], heart))
+		var boss_camp := _make_boss_camp(map, map.camps.size(), region.boss_camps[b], heart)
+		map.camps.append(boss_camp)
+		# The boss's flame stands on the chest side of its yard, a step to the side of the chest.
+		map.flames.append(boss_camp.chest + Vector2i(FLAME_SIDE_PX, 0))
 	_make_patrols(map, rng)
 	_make_hard_and_ambush(map, fighters)
 	_make_obstacles(map, layout, cell)

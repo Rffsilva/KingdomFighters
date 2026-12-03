@@ -853,7 +853,7 @@ func use_spot(id: StringName) -> void:
 
 
 ## The Open World gate: one press goes out ("Go": the region that suits the
-## character, a new map) and Interact at the outpost's waypoint comes back here.
+## character, a new map) and Interact at the land's castle gate comes back here.
 ## Once a second land is open to the character the gate asks which (WorldGate),
 ## with the suited land focused, so a second press still goes there.
 func _use_open_world() -> void:
