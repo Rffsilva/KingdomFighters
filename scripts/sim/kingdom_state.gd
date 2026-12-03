@@ -48,6 +48,11 @@ var estate: Array = []
 const TREE: PassiveTreeConfig = preload("res://data/kingdom/passive_tree.tres")
 const KINGDOM_CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
 const CASTLE_CFG: CastleConfig = preload("res://data/kingdom/castle_config.tres")
+const TRADE: TradeConfig = preload("res://data/kingdom/trade_config.tres")
+## Work (docs/design/trades.md): member -> {carry: {kind: millionths not yet paid}, shift: {yard, start, ends} or {},
+## session: {yard, start, last} of the last work session (one ledger line), week: {w, name, renown, goods, built}}.
+var work: Dictionary = {}
+const WORK := "work"
 
 
 # --- The passive tree (docs/design/castle-management.md, section 5): one tree for the Kingdom, every member gains ---
@@ -686,6 +691,174 @@ func speed_up(seconds: int, at: int, castle: CastleConfig) -> void:
 	settle_orders(at, castle)
 
 
+# --- Work (docs/design/trades.md, Trades step 1): integer rules, time passed in as `at` ---
+
+func _work_rec(member: String) -> Dictionary:
+	if not work.has(member):
+		work[member] = {"carry": {}, "shift": {}, "session": {}, "week": {}}
+	return work[member]
+
+
+## The yard's building level (0 for the scaffold, which has no building).
+func yard_level(yard: StringName, trade: TradeConfig = TRADE) -> int:
+	var good := trade.good_of(yard)
+	return building_level(CastleConfig.producer_of(good)) if good != &"" else 0
+
+
+## Pays `micro` millionths of `kind` with this member's remainder; returns the whole units due and keeps the rest.
+func _work_units(rec: Dictionary, kind: String, micro: int) -> int:
+	var total := int(rec.carry.get(kind, 0)) + maxi(micro, 0)
+	rec.carry[kind] = total % 1000000
+	return total / 1000000
+
+
+## `strokes` strokes of work at `yard` by `member` (`clean` of them clean), at trade level `level` with `others` friends
+## at the yard, by the clock `at`. `percent` is the share of the hands-on rate (100; a shift passes its own). Pays goods
+## into the stores (the Storehouse is the limit), takes time off the running order, adds Renown and the tally, counts the
+## work in a ledger line and returns {goods, good, seconds, renown, xp, strokes}. Hands-on work (percent 100) first
+## settles and ends the member's shift.
+func work_stroke(member: String, yard: StringName, strokes: int, clean: int, level: int, others: int, at: int,
+		castle: CastleConfig, config: KingdomConfig, trade: TradeConfig = TRADE, name := "", percent := 100) -> Dictionary:
+	var out := {"goods": 0, "good": "", "seconds": 0, "renown": 0, "xp": 0, "strokes": 0}
+	if not trade.has_yard(yard) or strokes <= 0:
+		return out
+	if percent >= 100:
+		var shift := shift_settle(member, at, level, castle, config, trade, name, true)
+		if not shift.is_empty():
+			out = shift
+	settle(at, castle)
+	var rec := _work_rec(member)
+	clean = clampi(clean, 0, strokes)
+	var weighted := (strokes - clean) * 100 + clean * trade.clean_percent
+	var scale := weighted * trade.multiplier(level, others) * percent
+	var good := trade.good_of(yard)
+	var own_goods := 0
+	var own_built := 0
+	if good != &"":
+		var units := _work_units(rec, str(good), trade.field_cart(good, yard_level(yard, trade), castle) * scale / trade.strokes_per_cart())
+		var stored := add_goods(member, {str(good): units}, at, castle)
+		own_goods = int(stored.get(str(good), 0))
+		out.goods = int(out.goods) + own_goods
+		out.good = str(good)
+	else:
+		var secs := _work_units(rec, "seconds", trade.stroke_seconds * trade.build_percent * scale / 100)
+		own_built = _hammer(secs, at, castle)
+		out.seconds = int(out.seconds) + own_built
+	var gain := _work_units(rec, "renown", trade.renown_per_hour * scale / trade.strokes_per_hour())
+	if gain > 0:
+		add_renown(gain, config)
+	out.renown = int(out.renown) + gain
+	out.xp = int(out.xp) + _work_units(rec, "xp", strokes * trade.xp_per_stroke * 1000000 * percent / 100)
+	out.strokes = int(out.strokes) + strokes
+	_tally_work(member, name, own_goods, own_built, at, trade)
+	_work_line(member, name, yard, gain, at, config, trade)
+	return out
+
+
+## Takes up to `seconds` off the running order that ends first; returns what was really taken (0 with no order running).
+func _hammer(seconds: int, at: int, castle: CastleConfig) -> int:
+	if seconds <= 0:
+		return 0
+	var best := -1
+	for i in orders.size():
+		var e := int(orders[i].end)
+		if e > 0 and (best < 0 or e < int(orders[best].end)):
+			best = i
+	if best < 0:
+		return 0
+	var left := maxi(int(orders[best].end) - maxi(at, int(orders[best].start)), 0)
+	var taken := mini(seconds, left)
+	speed_up(taken, at, castle)
+	return taken
+
+
+## One ledger line per work session: consecutive reports of a member at a yard less than `session_gap_seconds` apart add
+## their Renown to the line the session started.
+func _work_line(member: String, name: String, yard: StringName, renown_gain: int, at: int, config: KingdomConfig, trade: TradeConfig) -> void:
+	var rec := _work_rec(member)
+	var session: Dictionary = rec.session
+	if not session.is_empty() and str(session.yard) == str(yard) and at - int(session.last) <= trade.session_gap_seconds:
+		for i in range(ledger.size() - 1, -1, -1):
+			var line: Dictionary = ledger[i]
+			if str(line.kind) == WORK and str(line.who) == name and int(line.at) == int(session.start):
+				line["amount"] = int(line.amount) + renown_gain
+				session["last"] = at
+				return
+	rec.session = {"yard": str(yard), "start": at, "last": at}
+	_note(name, WORK, renown_gain, trade.name_of(yard), at, config)
+
+
+## Starts a timer shift ("leave a hand") at `yard`: ends the one running first (paying it). "" or why not (unknown).
+func shift_start(member: String, yard: StringName, at: int, level: int, castle: CastleConfig, config: KingdomConfig,
+		trade: TradeConfig = TRADE, name := "") -> String:
+	if not trade.has_yard(yard):
+		return "unknown"
+	shift_settle(member, at, level, castle, config, trade, name, true)
+	_work_rec(member).shift = {"yard": str(yard), "start": at, "ends": at + trade.shift_max_seconds}
+	return ""
+
+
+## Pays the member's shift for the time since it started or was last paid (up to its end) at `shift_percent` of the
+## hands-on rate, whole strokes only. The shift ends when its time is up or `stop` is true. Returns the work_stroke result
+## ({} with no shift).
+func shift_settle(member: String, at: int, level: int, castle: CastleConfig, config: KingdomConfig,
+		trade: TradeConfig = TRADE, name := "", stop := false) -> Dictionary:
+	if not work.has(member) or work[member].shift.is_empty():
+		return {}
+	var rec: Dictionary = work[member]
+	var shift: Dictionary = rec.shift
+	var until := mini(at, int(shift.ends))
+	var strokes := maxi(until - int(shift.start), 0) / maxi(trade.stroke_seconds, 1)
+	var yard := StringName(str(shift.yard))
+	if stop or at >= int(shift.ends):
+		rec.shift = {}
+	else:
+		shift["start"] = int(shift.start) + strokes * trade.stroke_seconds
+	if strokes <= 0:
+		return {}
+	return work_stroke(member, yard, strokes, 0, level, 0, at, castle, config, trade, name, trade.shift_percent)
+
+
+## The member's shift ({} when none).
+func shift_of(member: String) -> Dictionary:
+	return work[member].shift.duplicate() if work.has(member) else {}
+
+
+func _week_rec(member: String, name: String, at: int, trade: TradeConfig) -> Dictionary:
+	var rec := _work_rec(member)
+	var w := at / trade.week_seconds
+	if int(rec.week.get("w", -1)) != w:
+		rec.week = {"w": w, "name": name, "renown": 0, "goods": 0, "built": 0}
+	if name != "":
+		rec.week["name"] = name
+	return rec.week
+
+
+func _tally_work(member: String, name: String, goods_in: int, built: int, at: int, trade: TradeConfig) -> void:
+	var week := _week_rec(member, name, at, trade)
+	week["goods"] = int(week.goods) + goods_in
+	week["built"] = int(week.built) + built
+
+
+## Renown a member's fighting brought in, for the week's tally.
+func tally_renown(member: String, name: String, amount: int, at: int, trade: TradeConfig = TRADE) -> void:
+	if amount > 0:
+		var week := _week_rec(member, name, at, trade)
+		week["renown"] = int(week.renown) + amount
+
+
+## The "This week" rows of week `week` (`at / week_seconds`): [{member, name, renown, goods, built}], by member.
+func tally(week: int) -> Array:
+	var out: Array = []
+	var ids: Array = work.keys()
+	ids.sort()
+	for member in ids:
+		var w: Dictionary = work[member].week
+		if not w.is_empty() and int(w.w) == week:
+			out.append({"member": str(member), "name": str(w.name), "renown": int(w.renown), "goods": int(w.goods), "built": int(w.built)})
+	return out
+
+
 ## Why `times` swaps of `from` for `to` cannot happen, "" when they can: market (no Market), unknown, short (not enough
 ## of `from`), full (no room for the result).
 func swap_problem(from: StringName, to: StringName, times: int, castle: CastleConfig) -> String:
@@ -974,6 +1147,8 @@ func to_dict() -> Dictionary:
 			break
 	if not tree_ranks().is_empty():
 		out["tree"] = {"ranks": tree_ranks()}
+	if not work.is_empty():
+		out["work"] = work.duplicate(true)
 	if not map.held.is_empty() or map.attacking >= 0 or not map.news.is_empty() or not map.owed.is_empty():
 		out["map"] = map.to_dict()
 	return out
@@ -1050,6 +1225,12 @@ static func from_dict(d: Variant) -> KingdomState:
 					"base": maxi(int(o.get("base", 0)), 0), "start": maxi(int(o.get("start", 0)), 0), "end": maxi(int(o.get("end", 0)), 0),
 					"paid": {"timber": maxi(int(pay.get("timber", 0)), 0), "stone": maxi(int(pay.get("stone", 0)), 0), "gold": maxi(int(pay.get("gold", 0)), 0)}})
 	s._refund_old_yard(d)
+	# Saves from before trades have no work: nothing carried, no shift, an empty week.
+	var worked: Variant = d.get("work", {})
+	if worked is Dictionary:
+		for member in worked:
+			if worked[member] is Dictionary:
+				s.work[str(member)] = _work_from(worked[member])
 	var oaths: Variant = d.get("sworn", {})
 	if oaths is Dictionary:
 		for member in oaths:
@@ -1060,6 +1241,25 @@ static func from_dict(d: Variant) -> KingdomState:
 				if not codes.is_empty():
 					s.sworn[str(member)] = codes
 	return s
+
+
+static func _work_from(r: Dictionary) -> Dictionary:
+	var out := {"carry": {}, "shift": {}, "session": {}, "week": {}}
+	var carry: Variant = r.get("carry", {})
+	if carry is Dictionary:
+		for kind in carry:
+			out.carry[str(kind)] = clampi(int(carry[kind]), 0, 999999)
+	var shift: Variant = r.get("shift", {})
+	if shift is Dictionary and TRADE.has_yard(StringName(str(shift.get("yard", "")))) and int(shift.get("ends", 0)) > 0:
+		out.shift = {"yard": str(shift.yard), "start": maxi(int(shift.get("start", 0)), 0), "ends": int(shift.ends)}
+	var session: Variant = r.get("session", {})
+	if session is Dictionary and not session.is_empty():
+		out.session = {"yard": str(session.get("yard", "")), "start": int(session.get("start", 0)), "last": int(session.get("last", 0))}
+	var week: Variant = r.get("week", {})
+	if week is Dictionary and not week.is_empty():
+		out.week = {"w": int(week.get("w", 0)), "name": str(week.get("name", "")), "renown": maxi(int(week.get("renown", 0)), 0),
+			"goods": maxi(int(week.get("goods", 0)), 0), "built": maxi(int(week.get("built", 0)), 0)}
+	return out
 
 
 ## Courtyard levels were retired 2026-12-03 (the Great Tree holds those perks): a save that still has them gets what it

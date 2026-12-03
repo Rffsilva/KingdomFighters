@@ -17,6 +17,7 @@ static func pay_local(sheet: CharacterSheet, account: AccountChest) -> Dictionar
 	var levels := 0
 	if owed > 0:
 		levels = account.realm.add_renown(owed, CONFIG)
+		account.realm.tally_renown(LOCAL_MEMBER, "You", mini(owed, CONFIG.report_cap), int(Time.get_unix_time_from_system()))
 		sheet.renown_owed = 0
 	return {"renown": owed, "levels": levels, "level": account.realm.level(CONFIG), "points": account.realm.tree_points()}
 
