@@ -20,6 +20,9 @@ const FINISH_TITLE := "Where to start"
 const FINISH := "1. Open the Armory and check the weapon and Skills you carry.\n2. Try them on the dummy in the training pen.\n3. Ask the Gatekeeper for the Crypt, floor 1, and break your chest at the end.\n4. Come back: wear the new gear, then visit the Trainer for your level.\n5. From level 3, take the south gate out to the Open World and clear a camp.\n6. Open the Quests in the menu (Esc): a chain of quests guides you all the way to level 30.\n7. Later, visit the Weapon Master to pick other Combo enders and Uniques for your weapon.\n\nThe Helper repeats this tour, and teaches the fighting, whenever you want."
 const FINISH_GO := "Done"
 ## The line shown when the first-run offer is turned down.
+## The panel's heading and the last line of the first steps.
+const FIRST_STEPS := "First steps"
+const FIRST_STEPS_LAST := "Go when you are ready."
 const SKIPPED := "No problem. Talk to the Helper, west of where you arrive, to take the tour whenever you like."
 
 @export var stops: Array[TourStop] = []
@@ -35,6 +38,16 @@ func first_unfinished(done: Dictionary) -> int:
 		if not done.has(stops[k].id):
 			return k
 	return 0
+
+
+## The stops of the first steps, in their order (`TourStop.first_step`).
+func first_steps() -> Array[TourStop]:
+	var out: Array[TourStop] = []
+	for s in stops:
+		if s.first_step > 0:
+			out.append(s)
+	out.sort_custom(func(a: TourStop, b: TourStop): return a.first_step < b.first_step)
+	return out
 
 
 ## (finished, total) stops in `done`.

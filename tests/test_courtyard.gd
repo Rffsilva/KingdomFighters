@@ -696,4 +696,46 @@ func _test_tour(yard) -> void:
 	_check(not yard.tour_active, "talking to the Helper ends the tour")
 	yard.helper.close()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(KingdomTour.save_path))
+	_test_first_steps(yard, tour)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(KingdomTour.save_path))
 	KingdomTour.save_path = KingdomTour.SAVE_PATH
+
+
+## The first steps: first arrival starts a four stop walk with the arrow and a
+## panel, no card and no pause; reaching a stop advances; Skip ends it; the
+## Helper's full tour keeps every stop; a returning player gets nothing.
+func _test_first_steps(yard, tour: KingdomTour) -> void:
+	KingdomTour.save_path = "user://test_first_steps.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(KingdomTour.save_path))
+	KingdomTour.offer_in_headless = true
+	var level_was: int = yard.character.level
+	yard.character.level = 30
+	yard._offer_tour()
+	KingdomTour.offer_in_headless = false
+	_check(yard.first_steps_on and yard.tour_hint.is_open() and not paused and not yard.tour_card.is_open(),
+		"first arrival starts the first steps: no card, no pause")
+	var order: Array = []
+	for s in yard.first_steps_list:
+		order.append(s.spot)
+	_check(order == [&"helper", &"armory", &"trainer", &"gatekeeper"], "the first steps go Helper, Armory, Trainer, Gatekeeper")
+	_check(yard.tour_target() == yard.spot_area(&"helper") and yard.tour_hint._kicker.text.ends_with("1 / 4"), "the arrow points at the Helper, 1 / 4")
+	for s in yard.first_steps_list:
+		_check(s.hint != "" and s.hint.split(" ").size() <= 10, "first step %s has one short line" % s.id)
+	for k in 4:
+		var stop: TourStop = yard.first_steps_list[k]
+		yard.sim.fighters[0].pos = Vector2i(yard.spot_area(stop.spot).get_center()) * CombatSim.UNITS_PER_PX
+		yard._physics_process(1.0 / 60.0)
+		_check(KingdomTour.read_done().has(stop.id), "reaching %s finishes it" % stop.spot)
+	_check(not yard.first_steps_on and not paused and not yard.tour_card.is_open(), "the first steps end silently after the fourth stop")
+	_check(not KingdomTour.should_offer(), "a returning player is offered nothing")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(KingdomTour.save_path))
+	yard.start_first_steps()
+	yard.tour_hint.skipped.emit()
+	_check(not yard.first_steps_on and not yard.tour_hint.is_open(), "Skip ends the first steps")
+	yard.start_tour()
+	yard.tour_card.close()
+	yard._on_tour_card()
+	_check(yard.tour_active and yard.tour_index == 0 and tour.stops.size() > 4, "the Helper's tour still walks every stop")
+	yard.tour_active = false
+	yard.character.level = level_was
+	_check(tour.first_steps().size() == 4, "four stops are first steps")

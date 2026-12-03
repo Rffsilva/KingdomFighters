@@ -10,7 +10,8 @@ spot = &"armory"
 title = "The Armory"
 intro = "This is the Armory, your gear chest. Loot from every dungeon lands here, and all your characters share it. Its Equipment tab changes the weapon in your hands and the armor you wear. Its Skills tab picks your 3 Specials and your Super, the moves on your Skill buttons. A padlock on a piece means you do not meet its stat requirements yet; armor too heavy for your Carry Weight cannot be put on at all (a weight chip shows it). Press {use} to look inside."
 instruction = "Walk down the stairs to the well square: the Armory is the timber pavilion with the weapon rack on its west side."
-hint = "Your gear, Skills and loadout."
+hint = "Check your gear and Skills in the Armory."
+first_step = 2
 
 [sub_resource type="Resource" id="stop_13"]
 script = ExtResource("2_stop")
@@ -28,7 +29,8 @@ spot = &"trainer"
 title = "The Trainer"
 intro = "Fights give XP. When you have enough, you gain a level here, one at a time up to level 30. Each level gives 6 stat points to spend: levels give stats, and new Skills come from Skill quests. He also takes your points back for free, and sets which attacks the game fires for you (Combat options). Press {use} to speak to him."
 instruction = "Walk to the Trainer's rack, before the barracks beside the pen's gate (east of the well)."
-hint = "Spend level points on your 7 stats."
+hint = "Spend your level points at the Trainer."
+first_step = 3
 
 [sub_resource type="Resource" id="stop_3"]
 script = ExtResource("2_stop")
@@ -73,7 +75,8 @@ spot = &"helper"
 title = "The Helper and your Quests"
 intro = "The Helper teaches the fighting in three levels, Beginner, Intermediate and Advanced, and gives out Quests: a chain that walks you through the whole Kingdom to level 30 and the best gear, plus side quests that never block it. The chain's next quest is always yours with nothing to take; side quests are taken on his Quests tab (switch tabs with LB and RB, or Q and E), where you also pick which one the top bar tracks. Finish them for gold and jewels. Press {use} by the Helper to talk to him."
 instruction = "Walk back to the Helper, in the green hooded robe on the keep's forecourt, west of where you arrive."
-hint = "The Helper keeps your Quests and lessons."
+hint = "Talk to the Helper: quests and lessons."
+first_step = 1
 
 [sub_resource type="Resource" id="stop_12"]
 script = ExtResource("2_stop")
@@ -163,7 +166,8 @@ spot = &"gatekeeper"
 title = "The Dungeon"
 intro = "A dungeon is a maze of rooms full of sleeping monsters of one race, ending at a chest. The Gatekeeper picks the dungeon, its floor (3 floors, ending with an Elite, a Fighter and the boss) and the monsters' level; a recommended level is shown, and a higher monster level pays more. Kills give XP, and at the end you break your own chest with {use}: its gear and jewels land in your Armory. Only bosses drop Legendary and unique pieces. Beat a floor to open the next, and a dungeon's boss to open the next dungeon."
 instruction = "Walk to the Descent, east of the keep, and the Gatekeeper's lectern in front of its great gate."
-hint = "Three floors, then a chest. Go with friends."
+hint = "Ask the Gatekeeper for a dungeon."
+first_step = 4
 
 [resource]
 script = ExtResource("1_tour")
