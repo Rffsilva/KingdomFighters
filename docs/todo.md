@@ -424,6 +424,14 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
 
 
+## Trades (decided 2026-12-03, design: [design/trades.md](design/trades.md))
+- [ ] **Step 1: the frame, Field hand and Builder** (2026-12-03): work spots outside the walls, the timed press, the timer fallback, family trade levels, Renown and ledger lines for work, the "This week" page, server ops, the hall and work open from level 1, tip and Glossary.
+  **Status:** ask · **Size:** L · **Waiting for:** Ricardo's go to build (asked by card 2026-12-03)
+- [ ] **Step 2: Cook and feasts** (2026-12-03): a hearth in the great hall, Food into a feast, one pay perk for the party for one run.
+  **Status:** blocked · **Size:** M · **Waiting for:** step 1
+- [ ] **Step 3: one second wave trade** (Angler, Smith, Armourer or Merchant; the Smith waits for Ricardo's crafting design).
+  **Status:** ask · **Size:** M · **Waiting for:** steps 1 and 2, Ricardo's pick
+
 ## Castle (spec: project files `specs/castle-step-1.md`, design: [design/castle.md](design/castle.md))
 
 - [x] **The castle, step 1** (built 2026-11-12, numbers Proposed): the throne room, goods, eight buildings, sworn fighters, art, sound, teaching and docs. See [design/castle.md](design/castle.md).
