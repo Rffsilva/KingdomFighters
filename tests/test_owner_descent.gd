@@ -23,6 +23,9 @@ func _init() -> void:
 		test_a_player_joins_a_floor_in_progress,
 		test_a_player_leaves_and_the_floor_goes_on,
 		test_a_silent_player_loses_the_seat,
+		test_the_host_leaves_and_the_lowest_seat_takes_over,
+		test_the_host_goes_silent,
+		test_a_bad_link_to_the_host_does_not_unseat_it,
 	]
 	var only := OS.get_environment("ONLY")
 	for t in tests:
@@ -317,3 +320,89 @@ func test_a_silent_player_loses_the_seat() -> void:
 	_finish(p, 9000, 240)
 	_check(p.sessions[0].game.runner.finished, "the rest cleared the floor")
 	_agree(p, [1, 3])
+
+
+## The party after the host (machine 0) is gone: the lowest seat left is the host on every machine still here, with
+## one more epoch, and its own picture of the monsters is the truth.
+func _check_new_host(p: OwnerFloor.Party, who: Array) -> void:
+	_check(p.sessions[1].is_host() and p.sessions[1].took_over == 1, "machine 1 (the lowest seat left) is the host now")
+	for s in who:
+		_check(p.sessions[s].host == 1, "machine %d follows machine 1 (it thinks %d)" % [s, p.sessions[s].host])
+		_check(p.sessions[s].epoch == 1, "machine %d is in epoch %d" % [s, p.sessions[s].epoch])
+		_check(not p.sessions[s].game.runner.seated[0], "machine %d has freed the old host's seat" % s)
+	_check(not p.sessions[1].game.sim.scripted_monsters, "the new host thinks for the monsters")
+	_check(p.sessions[2].game.sim.scripted_monsters and p.sessions[3].game.sim.scripted_monsters, "the others still do not")
+
+
+func test_the_host_leaves_and_the_lowest_seat_takes_over() -> void:
+	var p := _forge_party(4, 4)
+	OwnerFloor.play(p, 700)
+	var kills_then: int = p.sessions[1].game.runner.kills
+	p.sessions[0].leave()
+	OwnerFloor.play(p, 240)
+	_check_new_host(p, [2, 3])
+	_finish_on(p, 1, 9000, 300)
+	var g := p.sessions[1].game
+	_check(g.runner.finished, "the party cleared the floor without its first host (failed %s)" % g.runner.failed)
+	_check(g.runner.kills > kills_then, "kills went on counting")
+	_agree_with(p, 1, [2, 3])
+
+
+func test_the_host_goes_silent() -> void:
+	# No goodbye: the cable is cut. The guests wait the silence out, then agree on the lowest seat.
+	var p := _forge_party(4, 4)
+	OwnerFloor.play(p, 700)
+	for q in 4:
+		if q != 0:
+			p.net.direction(0, q).cut = true
+			p.net.direction(q, 0).cut = true
+	p.gone[0] = true
+	OwnerFloor.play(p, 400)
+	_check_new_host(p, [2, 3])
+	_finish_on(p, 1, 9000, 300)
+	_check(p.sessions[1].game.runner.finished, "the party cleared the floor without its first host")
+	_agree_with(p, 1, [2, 3])
+
+
+func test_a_bad_link_to_the_host_does_not_unseat_it() -> void:
+	# The host's own link is the bad one (150 ms, jitter, 10% loss) and the others' links among themselves are good.
+	var p := _forge_party(4, 4)
+	p.net.set_machine(0, 9, 2, 10)
+	for a in range(1, 4):
+		for b in range(1, 4):
+			if a != b:
+				var d := p.net.direction(a, b)
+				d.delay = 2
+				d.jitter = 0
+				d.loss_percent = 0
+	_finish(p, 9000, 240)
+	_check(p.sessions[0].game.runner.finished, "the floor was cleared")
+	for s in 4:
+		_check(p.sessions[s].took_over == 0 and p.sessions[s].host == 0 and p.sessions[s].epoch == 0, "machine %d never changed host" % s)
+		_check(p.sessions[s].game.runner.seated.count(true) == 4, "machine %d still sees four players" % s)
+	_agree(p, [1, 2, 3])
+
+
+## Like `_finish`, the run being the one machine `host` shows.
+func _finish_on(p: OwnerFloor.Party, host: int, limit: int, quiet := 180) -> void:
+	var k := 0
+	while k < limit and not OwnerFloor.done(p, host):
+		OwnerFloor.play(p, 60)
+		k += 60
+	OwnerFloor.play(p, quiet, false)
+
+
+## `_agree` against machine `host`'s game.
+func _agree_with(p: OwnerFloor.Party, host: int, who: Array) -> void:
+	var a := p.sessions[host].game.runner
+	for s in who:
+		var g: DungeonGame = p.sessions[s].game
+		var r := g.runner
+		_check(r.finished == a.finished and r.failed == a.failed, "machine %d: finished %s/%s, the host's %s/%s" % [s, r.finished, r.failed, a.finished, a.failed])
+		_check(r.kills == a.kills, "machine %d counts %d kills, the host %d" % [s, r.kills, a.kills])
+		_check(r.kill_xp == a.kill_xp, "machine %d: XP %s, the host's %s" % [s, r.kill_xp, a.kill_xp])
+		_check(g.sim.fighters.size() == p.sessions[host].game.sim.fighters.size(), "machine %d has %d fighters, the host %d" % [s, g.sim.fighters.size(), p.sessions[host].game.sim.fighters.size()])
+		for i in range(r.players.size(), g.sim.fighters.size()):
+			var down: bool = g.sim.fighters[i].status == FighterState.Status.KO
+			var host_down: bool = p.sessions[host].game.sim.fighters[i].status == FighterState.Status.KO
+			_check(down == host_down, "monster %d is down on the host %s and on machine %d %s" % [i, host_down, s, down])
