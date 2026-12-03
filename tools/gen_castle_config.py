@@ -46,8 +46,6 @@ SECOND_CREW_KEEP = 8
 CHEST_SECONDS_PER_DEPTH = 600
 CHEST_DEPTH_CAP = 40
 CANCEL_RUNNING_REFUND_PERCENT = 50
-AGE_NAMES = ["Fort", "Castle", "Citadel"]
-AGE_KEEP = [1, 4, 8]
 PLOT_KEEP = [2, 3, 4, 6, 8, 10]
 KEEP_PER_OUT_LEVEL = 2
 OUT_GOLD = [500, 1500, 4000, 10000, 25000]
@@ -132,8 +130,6 @@ def main():
     L.append("chest_seconds_per_depth = %d" % CHEST_SECONDS_PER_DEPTH)
     L.append("chest_depth_cap = %d" % CHEST_DEPTH_CAP)
     L.append("cancel_running_refund_percent = %d" % CANCEL_RUNNING_REFUND_PERCENT)
-    L.append("age_names = [" + ", ".join('"%s"' % n for n in AGE_NAMES) + "]")
-    L.append("age_keep = " + arr(AGE_KEEP))
     L.append("plot_keep = " + arr(PLOT_KEEP))
     L.append("keep_per_out_level = %d" % KEEP_PER_OUT_LEVEL)
     L.append("outbuildings = {" + ", ".join('"%s": {"name": "%s", "percent": %d}' % (o, OUT_NAMES[o], OUT_PERCENT[o]) for o in OUTBUILDINGS) + "}")

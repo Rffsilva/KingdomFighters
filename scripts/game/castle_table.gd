@@ -1,11 +1,11 @@
 extends "res://scripts/game/castle_menu.gd"
 ## The castle table (The castle, step 1): a picture of the castle with a piece for each building. The cursor moves
 ## over the pieces; the right side shows what the focused building does now and next, its cost as icons with numbers
-## (red when short) and the Build button (admins only; a solo player is an admin). Press a piece to go to Build; B
+## (red when short) and the Build button (any member). Press a piece to go to Build; B
 ## comes back to the table.
 
 ## Castle management adds the crew's queue (a row of order tiles with a ring that fills and the time left, Cancel), the
-## Age with its emblem, the Steward's one line and button, and a second page, the Estate: six plots outside the walls and the
+## crews and queue room, the Steward's one line and button, and a second page, the Estate: six plots outside the walls and the
 ## eight outbuildings a Kingdom chooses between.
 
 const PICTURE_COLUMNS := 4
@@ -25,7 +25,6 @@ var _plots := {}
 var _order_tiles: Array[OrderTile] = []
 var _build_button: Button
 var _tick := 0.0
-var _age_seen := 0
 
 
 func tab_names() -> Array:
@@ -74,10 +73,9 @@ func _fill_tab() -> Button:
 	_yards.clear()
 	_order_tiles.clear()
 	var state := realm()
-	_age_moment(state)
 	_yard_tip(state)
 	goods_row(_list)
-	_age_row(state)
+	_crew_row(state)
 	var first_order := _queue_row(state)
 	var first: Button = _fill_estate(state) if tab == ESTATE_TAB else (_fill_yard(state) if tab == YARD_TAB else _fill_castle(state))
 	_fill_detail()
@@ -94,32 +92,13 @@ func _yard_tip(state: KingdomState) -> void:
 			return
 
 
-## The Age moment: a fanfare and a line when the Keep crossed into a new Age since the table last looked.
-func _age_moment(state: KingdomState) -> void:
-	if not _loaded:
-		return
-	var age := state.age()
-	if _age_seen > 0 and age > _age_seen:
-		SoundPlayer.sfx(&"jingle_levelup")
-		message = "The Kingdom reached the %s Age." % CASTLE.age_name(age)
-	_age_seen = age
-
-
-## The Age's emblem (the Keep in that Age's look) and name, the crews and the queue's room.
-func _age_row(state: KingdomState) -> void:
+## The crews and the queue's room.
+func _crew_row(state: KingdomState) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	_list.add_child(row)
-	var badge := AgeBadge.new()
-	badge.keep_level = state.keep_level()
-	row.add_child(badge)
-	var label := Label.new()
-	label.text = "%s Age" % CASTLE.age_name(state.age())
-	label.add_theme_font_size_override("font_size", 22)
-	label.add_theme_color_override("font_color", STYLE.grace)
-	row.add_child(label)
 	var crews := Label.new()
-	crews.text = "   Crews %d   Queue %d / %d" % [CASTLE.crews_at(state.keep_level()), maxi(state.orders.size() - CASTLE.crews_at(state.keep_level()), 0), CASTLE.queue_size]
+	crews.text = "Crews %d   Queue %d / %d" % [CASTLE.crews_at(state.keep_level()), maxi(state.orders.size() - CASTLE.crews_at(state.keep_level()), 0), CASTLE.queue_size]
 	row.add_child(crews)
 
 
@@ -590,14 +569,3 @@ func _focus_detail() -> void:
 		if button.name != &"Steward" and not button.disabled and button.focus_mode != Control.FOCUS_NONE and button.is_visible_in_tree():
 			button.grab_focus()
 			return
-
-
-class AgeBadge extends Control:
-	## The Age's emblem: the Keep in the look of the Keep's level (the three looks are the three Ages).
-	var keep_level := 1
-
-	func _init() -> void:
-		custom_minimum_size = Vector2(56, 48)
-
-	func _draw() -> void:
-		CastleArt.draw_piece(self, Rect2(0, 0, 56, 48), CastleConfig.KEEP, keep_level)

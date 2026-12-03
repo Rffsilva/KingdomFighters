@@ -54,10 +54,7 @@ const MAX_YARD_LEVEL := 5
 @export var chest_depth_cap := 40
 ## Calling an order off: the percent of its price that returns once it has started (before, all of it).
 @export var cancel_running_refund_percent := 50
-## Ages (section 2): each Age's name and the Keep level it begins at; the Keep level each estate plot opens at; an
-## outbuilding of level L needs Keep `keep_per_out_level` x L.
-@export var age_names: Array = []
-@export var age_keep: Array = []
+## The Keep level each estate plot opens at; an outbuilding of level L needs Keep `keep_per_out_level` x L.
 @export var plot_keep: Array = []
 @export var keep_per_out_level := 2
 ## The estate (section 3): outbuilding id -> {name, percent: the percent each level gives}; the price of reaching level
@@ -153,7 +150,7 @@ func clamp_cart(cart: Dictionary) -> Dictionary:
 	return out
 
 
-# --- Build time, Ages and the estate (docs/design/castle-management.md) ---
+# --- Build time and the estate (docs/design/castle-management.md) ---
 
 ## Seconds building castle level `level` takes before the Workshop (0: at once).
 func castle_build_seconds(level: int) -> int:
@@ -168,19 +165,6 @@ func out_build_seconds(level: int) -> int:
 ## The crews a Keep of `keep` level has.
 func crews_at(keep: int) -> int:
 	return 2 if keep >= second_crew_keep else 1
-
-
-## The Age (1 to 3) a Keep of `keep` level is in.
-func age_of(keep: int) -> int:
-	var age := 1
-	for k in age_keep.size():
-		if keep >= int(age_keep[k]):
-			age = k + 1
-	return age
-
-
-func age_name(age: int) -> String:
-	return str(age_names[clampi(age - 1, 0, age_names.size() - 1)]) if not age_names.is_empty() else ""
 
 
 func plots() -> int:

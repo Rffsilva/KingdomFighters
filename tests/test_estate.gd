@@ -211,7 +211,7 @@ func _test_server() -> void:
 	_check(_ask({"op": "realm_swap", "token": ann.token, "kingdom": code, "from": "food", "to": "stone", "times": 1}).get("error") == "market", "no Market, no swap")
 	_check(_ask({"op": "realm_estate_clear", "token": ann.token, "kingdom": code, "plot": 0}).get("ok", false), "an admin clears a plot")
 	_check(_ask({"op": "realm_estate_clear", "token": ann.token, "kingdom": code, "plot": 0}).get("error") == "empty", "...once")
-	# Age 2 now: the server's clock settles orders while everyone is away.
+	# Keep 4 now: the server's clock settles orders while everyone is away.
 	var t := _state.realm(code)
 	t.buildings["keep"] = 4
-	_check(KingdomState.from_dict(_ask({"op": "realm_get", "token": ann.token, "kingdom": code}).realm).age() == 2, "the server knows the Age")
+	_check(KingdomState.from_dict(_ask({"op": "realm_get", "token": ann.token, "kingdom": code}).realm).keep_level() == 4, "the server knows the Keep")

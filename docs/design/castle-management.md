@@ -5,13 +5,13 @@ Ricardo, 2026-11-11: castle management comes after Battles: "upgrading the castl
 It stands on [the castle, step 1](castle.md) (the great hall, Food / Timber / Stone, eight buildings of ten levels, instant building, sworn fighters), [the Kingdom](kingdom.md) (treasury, Renown, Kingdom level) and [Battles](battles.md). The realm map's step 2 ([realm.md](realm.md), project files `specs/realm-map-step-2.md`: territory Yield, Fort, Garrison, governors, Hold, raids, the Steward's advice) was built the same day; this design does not repeat it, see [How it fits the realm map](#how-it-fits-the-realm-map-step-2).
 
 ## The idea in one paragraph
-Today the castle is a list: eight buildings, press Build, done. Castle management makes it a place that grows while you play and while you are away. Orders take time and wait in a queue (Travian). The Keep's levels become three **Ages** that change how the whole castle looks and what it may build (Age of Empires). Outside the walls lies **the estate**, six plots for eight possible outbuildings, so a Kingdom chooses what kind of Kingdom it is (Civilization). And the people in the courtyard get **houses that grow**: the Celestial Blacksmith's forge, the Bank, the Trainer's yard and others gain levels that give every member a small perk and a bigger building to look at. And at level 30 each player spends the XP they keep earning on **the castle's passive tree**: never more power, only play that pays better.
+Today the castle is a list: eight buildings, press Build, done. Castle management makes it a place that grows while you play and while you are away. Orders take time and wait in a queue (Travian). The Keep's level gates what else may be built (Age of Empires, without the named Ages: removed 2026-12-03, they were a third kind of level beside the Kingdom level and the Keep level). Outside the walls lies **the estate**, six plots for eight possible outbuildings, so a Kingdom chooses what kind of Kingdom it is (Civilization). And the people in the courtyard get **houses that grow**: the Celestial Blacksmith's forge, the Bank, the Trainer's yard and others gain levels that give every member a small perk and a bigger building to look at. And at level 30 each player spends the XP they keep earning on **the castle's passive tree**: never more power, only play that pays better.
 
 ## The loop
 1. **Play** (dungeons, lands, the Deep, Survivor runs, sieges): chests bring carts of goods home, gold goes to the treasury by gift and from held land, XP past level 30 becomes Renown.
 2. **Order** at the castle table: put up to three orders in the queue. The goods and gold are paid when the order is placed.
 3. **Wait or play**: the crew works by the clock, also while everyone is away. Every chest a member opens takes time off the running order, so playing is the fast way.
-4. **Return**: the order is done, production is up, the next Age is nearer, the courtyard looks richer.
+4. **Return**: the order is done, production is up, the next Keep level is nearer, the courtyard looks richer.
 5. Renown raises the Kingdom's level, which opens the next Keep level, which opens everything else. Gold is the treasury's sink; goods are the daily rhythm.
 
 ## The five parts
@@ -28,7 +28,7 @@ Today the castle is a list: eight buildings, press Build, done. Castle managemen
 |---|---|---|---|---|---|
 | Time | at once | 30 min | 2 h | 6 h | 12 h |
 
-- **One crew** works one order at a time; **three more orders wait** behind it. A **second crew** comes with the Citadel Age (Keep 8).
+- **One crew** works one order at a time; **three more orders wait** behind it. A **second crew** comes at Keep 8.
 - An order is paid when placed. Called off before the crew starts it, it pays everything back; called off under way, half.
 - **Playing speeds it up**: each chest opened by a member takes `10 min x the chest's depth` off the running order (depth 1 a Survivor run to 4 a god, the cart rule's own scale). A night of play finishes a day's order.
 - Settled lazily from the clock, in integer math, on the device and on the server, like production today: no held connection, no server sim ([server.md](server.md), the server as a shared cloud save).
@@ -36,18 +36,18 @@ Today the castle is a list: eight buildings, press Build, done. Castle managemen
 
 **Built 2026-11-14 (parts 1 to 3, numbers Proposed).** `KingdomState.orders` (kind, id, level, plot, base seconds, start, end, paid) settled by `settle_orders` from the clock every `KingdomState` call takes (`settle` calls it); `order_castle`, `order_cancel`, `add_cart` (the chest speed-up, depth sum clamped by `chest_depth_cap`; the cut goes to the running order that ends first and never past now), `speed_up`; `CastleConfig` (`castle_seconds`, `outbuilding_seconds`, `queue_size`, `second_crew_keep`, `chest_seconds_per_depth`, `cancel_running_refund_percent`) written by `tools/gen_castle_config.py` (`TIME_SCALE` shortens every time). Calling off an order also calls off the later levels of the same building. Server ops `realm_build` (now an order), `realm_order_cancel`, `realm_cart` with `depth`; the table's queue is `castle_table.gd` and `order_tile.gd`; a scaffold is drawn on `BuildingPiece`. `ChestLoot.depth` carries the chest's depth home (`KingdomDues.depth_of`). Tests: `tests/test_castle_orders.gd`, `tests/test_castle_table_orders.gd`.
 
-### 2. Ages
-The Keep's three looks become named Ages. Reaching one is a moment (a fanfare, the castle table's model and the courtyard's keep and walls change, a line in the ledger).
+### 2. The Keep gates (the three Ages were removed 2026-12-03)
+There is no Age: no name, banner or fanfare. The Keep's level gates directly, at exactly the Keep levels the three Ages began at (Keep 1, 4 and 8), so nothing opens earlier or later than before:
 
-| Age | Keep | Opens |
-|---|---|---|
-| **Fort** (timber) | 1 to 3 | the eight castle buildings, estate plots 1 and 2 (Keep 2 and 3), courtyard buildings to level 1 |
-| **Castle** (stone) | 4 to 7 | estate plots 3 and 4 (Keep 4 and 6), outbuildings and courtyard buildings to levels 2 and 3 |
-| **Citadel** | 8 to 10 | estate plots 5 and 6 (Keep 8 and 10), levels 4 and 5, the second crew |
+| Keep | Opens |
+|---|---|
+| 1 to 3 | the eight castle buildings, estate plots 1 and 2 (Keep 2 and 3) |
+| 4 to 7 | estate plots 3 and 4 (Keep 4 and 6), outbuildings to level 3 |
+| 8 to 10 | estate plots 5 and 6 (Keep 8 and 10), outbuilding levels 4 and 5, the second crew |
 
-The rule underneath is one line: an outbuilding or courtyard building of level L needs **Keep 2L**. The Kingdom's level still caps the Keep (Keep 10 needs Kingdom level 22), so Renown is what turns the Ages.
+The rule underneath is one line: an outbuilding of level L needs **Keep 2L**. The Kingdom's level still caps the Keep (Keep 10 needs Kingdom level 22), so Renown is what raises it.
 
-**Built 2026-11-14.** `CastleConfig.age_of` / `age_name` / `plot_needs` / `out_needs` (the rule "outbuilding level L needs Keep 2L"); `KingdomState.age()`; a Keep that crosses into a new Age writes a ledger line (kind `order`) and the table plays `jingle_levelup` with the Age's name; the emblem is the Keep in that Age's look (`castle_table.gd` `AgeBadge`), no new big art.
+**Built 2026-11-14, Ages removed 2026-12-03.** `CastleConfig.plot_needs` / `out_needs` (the rule "outbuilding level L needs Keep 2L"), `second_crew_keep`; the castle table's Keep model still changes look with the Keep's level (`CastleArt.stage_of`); no ledger line or jingle for a Keep level.
 
 ### 3. The estate (farm buildings)
 The land outside the walls, on the castle table as a second page and drawn round the castle model. **Six plots, eight outbuildings, five levels each.** A Kingdom cannot have them all, which is the choice.
@@ -128,7 +128,7 @@ Ricardo: "New level 30 functionalities. Players can spend experience accumulated
 ## How it fits the realm map, step 2
 | Realm map step 2 owns | Castle management owns |
 |---|---|
-| Territory tracks (Yield, Fort, Garrison), governors, Hold, raids | The queue, Ages, the estate, the courtyard buildings |
+| Territory tracks (Yield, Fort, Garrison), governors, Hold, raids | The queue, the Keep gates, the estate, the courtyard buildings |
 | Goods and Renown paid by a territory's kind into the Kingdom's stores | Where those goods go: the Storehouse (and Granary) cap, the Market to swap a surplus |
 | The Steward's advice at the map | The same advice at the castle table, one advisor for both, the map's urgent things first |
 | Territory upgrades bought at once at the territory's card | Castle orders through the queue (territory upgrades do not use the crew) |
@@ -136,10 +136,10 @@ Ricardo: "New level 30 functionalities. Players can spend experience accumulated
 Shared rules, unchanged: the Keep's level caps a territory track and the land limit; goods and treasury are the Kingdom's; costs are paid once. With Yield paying Timber and Stone from land, the castle's own producers stop being the only source, so the estate's Sawmill and Stonemason are a choice, not a must.
 
 ## Where the numbers would live
-`data/kingdom/castle_config.tres` (`CastleConfig`, written by `tools/gen_castle_config.py`): build times, the queue's size, the chest speed-up, Ages, plots by Keep level, outbuildings and courtyard buildings with their costs and perks. State in `KingdomState` (`orders`, `estate`, `yard`), settled by the clock. Perks reach the rest of the game through `CastleEffects` only. `tools/castle_sim.gd` grows to play the queue and the estate and must be run before the numbers are trusted: the gold totals above are guesses against a realm that pays about 600 gold a day per territory.
+`data/kingdom/castle_config.tres` (`CastleConfig`, written by `tools/gen_castle_config.py`): build times, the queue's size, the chest speed-up, plots by Keep level, outbuildings and courtyard buildings with their costs and perks. State in `KingdomState` (`orders`, `estate`, `yard`), settled by the clock. Perks reach the rest of the game through `CastleEffects` only. `tools/castle_sim.gd` grows to play the queue and the estate and must be run before the numbers are trusted: the gold totals above are guesses against a realm that pays about 600 gold a day per territory.
 
 ## Build steps (each its own PR, after the green light)
-1. **Queue and Ages**: build time, the queue, the chest speed-up, the Age moments, the Steward's advice at the table. No new art beyond a scaffold and the Age fanfare.
+1. **Queue**: build time, the queue, the chest speed-up, the Steward's advice at the table. No new art beyond a scaffold.
 2. **The estate**: plots, eight outbuildings, the table's second page, icons and table pieces.
 3. **The passive tree**: the meter, points, the station and its screen, the five branches wired into chests, hires, repairs, the Blacksmith and the Gambler, on the device and the server. It can be built first: it needs none of the other parts.
 4. **Courtyard buildings**: six stops with levels, perks through `CastleEffects`, the courtyard's looks. The art budget is nearly full (158 of 160 MB on 2026-11-12), so the looks are drawn from parts already in the courtyard or the budget is raised first.
@@ -148,7 +148,7 @@ Shared rules, unchanged: the Keep's level caps a territory track and the land li
 1. **Build time or instant?** The design moves from instant to timed orders with a queue. It is the heart of the Travian loop and the reason to come back, but it is the one thing here that makes the castle slower than today. The other parts work without it.
 2. **The estate as a choice** (six plots for eight outbuildings) or simply eight more buildings everyone ends up owning?
 3. **The courtyard perks**: are small Kingdom-wide discounts and faster meters right (XP under 30, upgrade cost, mastery, Skill quests), or should a courtyard building only change how the stop looks?
-4. **Order**: queue and Ages first, as above, or the courtyard buildings first because they are what a player sees?
+4. **Order**: the queue first, as above, or the courtyard buildings first because they are what a player sees?
 5. **The passive tree: each member's own or the Kingdom's?** Answered: the Kingdom's, everyone benefits.
 6. **Does the XP count twice?** Answered: there is only Renown; the Kingdom's level gives the points.
 

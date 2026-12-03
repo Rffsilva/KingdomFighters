@@ -9,7 +9,7 @@ const GIFT := "gift"
 const SPEND := "spend"
 const INCOME := "income"
 const REALM := "realm"
-## A line the castle's crew wrote: an order done or called off, an Age reached (no gold in it).
+## A line the castle's crew wrote: an order done or called off (no gold in it).
 const ORDER := "order"
 
 ## The treasury: gold for soldiers, repairs and buildings. It never goes back to a purse.
@@ -370,20 +370,12 @@ func add_goods(_who: String, amounts: Dictionary, at: int, castle: CastleConfig)
 	return stored
 
 
-## Sets building `id` to `level`; a Keep that crosses into a new Age writes the Age's line in the ledger.
-func _set_level(id: StringName, level: int, at: int, config: KingdomConfig) -> void:
-	var age := CASTLE_CFG.age_of(keep_level())
+## Sets building `id` to `level`.
+func _set_level(id: StringName, level: int, _at: int, _config: KingdomConfig) -> void:
 	buildings[str(id)] = level
-	if id == CastleConfig.KEEP and CASTLE_CFG.age_of(level) != age:
-		_note("", ORDER, 0, "The Kingdom reached the %s Age" % CASTLE_CFG.age_name(CASTLE_CFG.age_of(level)), at, config)
 
 
-# --- Orders, Ages and the estate (docs/design/castle-management.md, sections 1 to 3) ---
-
-## The Age (1 to 3) the Keep is in.
-func age() -> int:
-	return CASTLE_CFG.age_of(keep_level())
-
+# --- Orders and the estate (docs/design/castle-management.md, sections 1 to 3) ---
 
 ## Level of outbuilding `id` on the estate (0 when none stands).
 func estate_level(id: StringName) -> int:

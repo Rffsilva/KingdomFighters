@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless test for castle management part 1 and 2 (docs/design/castle-management.md): build time and the queue, the
-## chest speed-up, calling orders off, the crews, the Workshop, the Ages and the Age moment, old saves. Run with:
+## chest speed-up, calling orders off, the crews, the Workshop, the Keep gates, old saves. Run with:
 ##   godot --headless --path . --script res://tests/test_castle_orders.gd
 
 const K: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
@@ -25,7 +25,7 @@ func _initialize() -> void:
 	_test_chests()
 	_test_crews()
 	_test_workshop()
-	_test_ages()
+	_test_keep_gates()
 	_test_save()
 	if _failures.is_empty():
 		print("test_castle_orders: all passed")
@@ -54,8 +54,6 @@ func _test_config() -> void:
 	_check(C.castle_build_seconds(3) == 0 and C.castle_build_seconds(4) == 900 and C.castle_build_seconds(10) == 43200, "castle times")
 	_check(C.out_build_seconds(1) == 0 and C.out_build_seconds(2) == 1800 and C.out_build_seconds(5) == 43200, "outbuilding times")
 	_check(C.queue_size == 3 and C.crews_at(7) == 1 and C.crews_at(8) == 2, "queue of three, a second crew at Keep 8")
-	_check(C.age_of(1) == 1 and C.age_of(3) == 1 and C.age_of(4) == 2 and C.age_of(7) == 2 and C.age_of(8) == 3 and C.age_of(10) == 3, "ages by Keep")
-	_check(C.age_name(1) == "Fort" and C.age_name(2) == "Castle" and C.age_name(3) == "Citadel", "age names")
 
 
 func _test_instant() -> void:
@@ -168,18 +166,11 @@ func _test_workshop() -> void:
 	_check(int(t.orders[0].end) - T0 == 7200, "Keep 7 takes two hours")
 
 
-func _test_ages() -> void:
+func _test_keep_gates() -> void:
 	var s := _rich(3, 3)
-	s.ledger.clear()
-	_check(s.age() == 1, "Fort")
 	s.order_castle("a", &"keep", T0, K, C)
 	s.settle(T0 + 900, C)
-	_check(s.age() == 2, "Castle at Keep 4")
-	var moment := false
-	for e in s.ledger:
-		if str(e.what).contains("Castle Age"):
-			moment = true
-	_check(moment, "the Age moment is in the ledger")
+	_check(s.keep_level() == 4, "Keep 4 is built")
 	_check(C.plot_needs(0) == 2 and C.plot_needs(5) == 10 and C.out_needs(3) == 6, "plots and the 2L rule")
 
 
