@@ -11,11 +11,14 @@ The **Tutorial** is the first entry of the main menu's **Battle** page. It teach
 - **The menu** (Esc / Menu): Resume, Show me, Restart this step, Previous and Next lesson, every lesson by chapter (finished ones ticked) and Main menu. Finished lessons are saved; the tutorial opens on the first unfinished one.
 - **The HUD is plain**: bars, the Super gauge, the Skill bar, the opponent's Health and rank. No frame data, AI state or hitboxes (the Training Room has those).
 
+## Trim of 2026-12-03
+The game is now simple to learn with lag-tolerant, WoW-like combat ([online-combat.md](online-combat.md)), so the lessons `07_combo_routes` (cancel routes, the long combo, dash cancel), `09_wall` (wall combos: a hitstun idea) and `22_reversal` (a Super reversal) were removed with their goals (`near_wall`, `after_parry`, the parry counter) and `15_shield` teaches the new Block (one stun, one bonus hit). Lesson file numbers keep their gaps. Saved progress is by lesson name, so the removed names are ignored. The older tables below are history; the lessons in `data/tutorial/lessons/` are the truth.
+
 ## Three levels (built 2026-10-25)
 Shortened 2026-10-27 (Ricardo's streamlining round 2): the 28 lessons became **16**, by putting lessons that share a setup into one lesson with several steps (the lessons are saved by name, so old progress on a merged lesson restarts it). The 16 lessons are **Beginner** (4), **Intermediate** (5) and **Advanced** (7), in that order (`LessonData.level`, order in `course.tres`):
-- **Beginner**: Move; Combo and Unique attacks (the Combo, the Unique, the combo chain); Stamina; Dodge, parry and counter.
-- **Intermediate**: Combo routes (Unique into Combo, the long combo, dash attack, dash cancel); Walls; Shield block and guard (block, guard counter, guard dash); Specials and Mana (and a Unique into a Special); Projectiles.
-- **Advanced**: Super and Ultimate (Super, dodge into Super, Ultimate); Super reversal; Poise; Slow; Root; Damage over time; Final test.
+- **Beginner**: Move; Combo and Unique attacks (the Combo, the Unique, the combo chain); Dodge.
+- **Intermediate**: Shield block (Block, Perfect Block); Specials and Mana (and a Unique into a Special); Projectiles.
+- **Advanced**: Super and Ultimate (Super, dodge into Super, Ultimate); Poise; Slow; Root; Damage over time; Final test.
 - The corner panel and the cards say the level and the lesson's place in it ("Beginner · Lesson 3 of 4 · Basics"). The tutorial still opens on the first unfinished lesson.
 - **After a level's last lesson a closing card** (the game paused, like a step's card) says what the level taught and where to go next (the Training Room, the Presets tab, Kingdom, the Duel Pit), with **Continue** (the next level, or the main menu after Advanced) and **Replay level**.
 - **The menu** has the three levels as buttons with their progress ("Beginner 2/4"); the picked level's lessons are listed below by chapter. **Continue** jumps to the first unfinished lesson, **Previous / Next lesson** skip around, **Reset progress** forgets every finished lesson (asks twice).
@@ -84,14 +87,14 @@ The table is in the order the lessons were written (before the 2026-10-27 merge,
 | 6 | Medium gatling | Medium ×2: medium, heavy | Fists |
 | 7 | Heavy into light | Links explained (an attack that stuns long enough to follow with another); a heavy, then a light that links (combo 2) | Fists |
 | 8 | The long combo | A 6-hit combo (gatling, link, gatling) | Fists |
-| 9 | Walls | A 3-hit combo with the dummy against a wall | War Hammer |
+| 9 | Walls | Removed 2026-12-03 (wall combos are a hitstun idea) | |
 | | **Defense** | | |
 | 10 | Dodge | Dodge through 2 strikes | Fists |
 | 11 | Dash attack | Dodge, then the medium at the end of the dodge | Fists |
 | 12 | Dash cancel | A heavy that hits, canceled into a dodge | Fists |
 | 13 | Parry | Parry 3 strikes | Fists |
 | 14 | Counter a parry | Hit back while still immune from a parry | Fists |
-| 15 | Shield block | Block 3 strikes | War Hammer + Round Shield |
+| 15 | Shield block | Block 3 strikes, then 2 Perfect Blocks (a stun and one bonus hit; no counter, no streak, no deflect) | War Hammer + Round Shield |
 | 16 | Guard counter | The guard counter after a block | War Hammer + Round Shield |
 | 17 | Guard dash | A dodge out of a block | War Hammer + Round Shield |
 | | **Skills** | | |
@@ -99,7 +102,7 @@ The table is in the order the lessons were written (before the 2026-10-27 merge,
 | 19 | Heavy into Special | A heavy canceled into a Special | War Hammer |
 | 20 | Projectiles | Parry a Fireball, then dodge through one | War Hammer |
 | 21 | Supers | Land Super 1 | War Hammer |
-| 22 | Super reversal | A strike passes through a starting Super | War Hammer |
+| 22 | Super reversal | Removed 2026-12-03 (a reversal is a fighting-game idea) | |
 | 23 | Dodge into Super | A dodge canceled into a Super that lands | War Hammer |
 | 24 | Ultimate | Land the Ultimate | War Hammer |
 | 25 | Weapon swap | Swap sets, then land a set 2 Special | War Hammer / Greatmaul |

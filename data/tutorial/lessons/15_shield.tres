@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LessonData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="LessonData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "With a shield weapon (the Hammer, Axe, Flail and Club come with one), the Unique button is a Block: a short window that stops a hit if you time it just before the hit lands. You take no damage, and the attacker is thrown off balance. A missed Block only costs its recovery."
+intro = "With a shield weapon (the Hammer, Axe, Flail and Club come with one), the Unique button is a Block: a short window that stops a hit if you time it just before the hit lands. You take no damage, and the attacker is thrown off balance. A hit you block leaves the attacker with a little poise damage. A missed Block only costs its recovery."
 instruction = "Press {unique} just before the dummy's attack lands. Block 3 attacks."
 goal = 2
 count = 3
@@ -15,20 +15,12 @@ demo = Array[String](["114 block", "264 block", "414 block"])
 
 [sub_resource type="Resource" id="step_perfect"]
 script = ExtResource("2")
-intro = "A Perfect Block is a Block pressed at the last moment: the attack must land in the first moments of the window. It fills your Super gauge, stuns the attacker and your next hit lands harder. Perfect Blocks in a row build a streak."
+intro = "A Perfect Block is a Block pressed at the last moment: the attack must land in the first moments of the window. It stuns the attacker, and your next hit lands harder. That is all it gives."
 instruction = "Press {unique} as late as you can, so the attack lands right as your Block starts (a bright flash and a different sound). Land 2 Perfect Blocks."
 goal = 2
 count = 2
 perfect = true
 demo = Array[String](["116 block", "266 block"])
-
-[sub_resource type="Resource" id="step_2"]
-script = ExtResource("2")
-intro = "After a successful Block you have a short window to hit back with the counter, your Combo button, or cancel into a Special, a Super or a dodge. You can't be hit while the move starts."
-instruction = "Block an attack with {unique}, then hit back at once with {normal}. The window is short: press it right after the Block lands."
-goal = 1
-after_parry = true
-demo = Array[String](["114 block", "124 light"])
 
 [resource]
 script = ExtResource("1")
@@ -42,4 +34,4 @@ opponent_pos = Vector2i(0, 0)
 opponent_action = &"unique"
 opponent_interval = 150
 opponent_first = 90
-steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_perfect"), SubResource("step_2")])
+steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_perfect")])
