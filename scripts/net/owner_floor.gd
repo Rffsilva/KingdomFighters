@@ -157,6 +157,8 @@ static func bot(g: DungeonGame, s: int, players: int, nav: Navigator) -> SimInpu
 	var sim := g.sim
 	var own: int = g.runner.players[s]
 	var me := sim.fighters[own]
+	# (a test bot never runs dry: the net tests are about the machines agreeing, not about how Mana paces a fight)
+	me.mana_milli = me.max_mana() * 1000
 	var seated := g.runner.seated.size()
 	var best := -1
 	var best_gap := 0

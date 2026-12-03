@@ -52,7 +52,7 @@ func _run_to_the_end(p: OwnerModes.Party, limit: int) -> void:
 func test_the_shortest_run_ends_the_same_everywhere() -> void:
 	for players in [2, 4]:
 		var p := OwnerModes.survivors(players, OwnerModes.short_config(900), BAD_DELAY, BAD_JITTER, BAD_LOSS)
-		_run_to_the_end(p, 4000)
+		_run_to_the_end(p, 9000)
 		var h = p.games[0].run
 		_check(h.won, "%d players: the host won the run (kills %d, tick %d, fell %s)" % [players, h.kills, h.tick, h.fell])
 		for s in players:

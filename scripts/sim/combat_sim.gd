@@ -832,6 +832,10 @@ func cooldown_ticks_of(f: FighterState, a: ActionData) -> int:
 ## Supers and every other action cost none (ActionData.mana_cost is 0).
 func mana_cost_milli(f: FighterState, a: ActionData) -> int:
 	var cost := a.mana_cost * 1000
+	# A copy of a fighter who plays on someone else's screen pays no Mana: its owner's machine decides that (the copy
+	# deals no damage here, so nothing would ever refill it).
+	if f.stats.replica:
+		return 0
 	if a.is_special and cost > 0:
 		var cut := skill_attribute(f, a, AttributeData.Effect.DECREASE_MANA_COST)
 		if f.unique_mask & Uniques.bit(Uniques.HEX_SIPHON):

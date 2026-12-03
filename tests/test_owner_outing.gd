@@ -176,7 +176,9 @@ func test_a_bounce_plate_pushes_the_victims_own_machine() -> void:
 	var f: FighterState = guest.sim.fighters[1]
 	# (the guest's fighter stands on the plate: both machines' pictures of it)
 	var at: Vector2i = plate.pos
-	f.pos = at * U
+	plate.rearm = 0
+	# (a few pixels off its middle: a push has a direction only away from it)
+	f.pos = (at + Vector2i(12, 5)) * U
 	var pushed := false
 	var first := Vector2i.ZERO
 	for k in 120:
