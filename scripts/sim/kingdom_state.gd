@@ -53,6 +53,11 @@ const TRADE: TradeConfig = preload("res://data/kingdom/trade_config.tres")
 ## session: {yard, start, last} of the last work session (one ledger line), week: {w, name, renown, goods, built}}.
 var work: Dictionary = {}
 const WORK := "work"
+## The Cook (Trades step 2, docs/design/trades.md): `feasts` wait on the long table [{dish, servings, cook}], `pot` is the one
+## on the hearth ({dish, filled, cook}, {} when none), `fed` is {member: dish} the dish a member ate and not yet used.
+var feasts: Array = []
+var pot: Dictionary = {}
+var fed: Dictionary = {}
 
 
 # --- The passive tree (docs/design/castle-management.md, section 5): one tree for the Kingdom, every member gains ---
@@ -734,7 +739,18 @@ func work_stroke(member: String, yard: StringName, strokes: int, clean: int, lev
 	var good := trade.good_of(yard)
 	var own_goods := 0
 	var own_built := 0
-	if good != &"":
+	var own_feasts := 0
+	if yard == TradeConfig.HEARTH:
+		var cooked := _cook(rec, name, scale, at, castle, trade)
+		out["food"] = int(cooked.food)
+		out["feasts"] = int(cooked.feasts)
+		out["nofood"] = bool(cooked.nofood)
+		own_feasts = int(cooked.feasts)
+		if int(cooked.scale) <= 0:
+			return out
+		strokes = maxi(1, (strokes * int(cooked.scale) + scale - 1) / scale)
+		scale = int(cooked.scale)
+	elif good != &"":
 		var units := _work_units(rec, str(good), trade.field_cart(good, yard_level(yard, trade), castle) * scale / trade.strokes_per_cart())
 		var stored := add_goods(member, {str(good): units}, at, castle)
 		own_goods = int(stored.get(str(good), 0))
@@ -750,7 +766,7 @@ func work_stroke(member: String, yard: StringName, strokes: int, clean: int, lev
 	out.renown = int(out.renown) + gain
 	out.xp = int(out.xp) + _work_units(rec, "xp", strokes * trade.xp_per_stroke * 1000000 * percent / 100)
 	out.strokes = int(out.strokes) + strokes
-	_tally_work(member, name, own_goods, own_built, at, trade)
+	_tally_work(member, name, own_goods, own_built, at, trade, own_feasts)
 	_work_line(member, name, yard, gain, at, config, trade)
 	return out
 
@@ -786,6 +802,94 @@ func _work_line(member: String, name: String, yard: StringName, renown_gain: int
 				return
 	rec.session = {"yard": str(yard), "start": at, "last": at}
 	_note(name, WORK, renown_gain, trade.name_of(yard), at, config)
+
+
+# --- The Cook (Trades step 2) ---
+
+## The dish the pot on the hearth holds (the first dish when no pot stands).
+func pot_dish(trade: TradeConfig = TRADE) -> StringName:
+	return StringName(str(pot.get("dish", TradeConfig.DISHES[0])))
+
+
+## The cook picks `dish` for the next pot (one pick a pot: none once the pot has been stirred). "" or "unknown", "locked"
+## (the cook's `level` is below the dish's), "started".
+func pick_dish(dish: StringName, level: int, name := "", trade: TradeConfig = TRADE) -> String:
+	if not trade.dish_known(dish):
+		return "unknown"
+	if level < trade.dish_level(dish):
+		return "locked"
+	if int(pot.get("filled", 0)) > 0:
+		return "started"
+	pot = {"dish": str(dish), "filled": 0, "cook": name}
+	return ""
+
+
+## `scale` of cooking (work_stroke's scale: a plain stroke at level 1 is 1,000,000): fills the pot with the Food the stores
+## give. Returns {scale (what was used), food (units taken), feasts (0 or 1), nofood}. A full table or an empty larder stops it.
+func _cook(rec: Dictionary, name: String, scale: int, at: int, castle: CastleConfig, trade: TradeConfig) -> Dictionary:
+	var out := {"scale": 0, "food": 0, "feasts": 0, "nofood": false}
+	var full := trade.pot_full()
+	var per_pot := trade.pot_food_micro(building_level(CastleConfig.producer_of(&"food")), castle)
+	var left := scale
+	# One pot at a time (a long shift cooks several), until the table is full, the Food is out or the strokes are used.
+	while left > 0 and feasts.size() < trade.table_max:
+		var take := mini(left, full - int(pot.get("filled", 0)))
+		# Food is taken in whole units (rounded up); the credit left over from the last unit pays the next stroke's start.
+		var credit := int(rec.carry.get("food", 0))
+		if per_pot > 0:
+			take = mini(take, (goods_of(&"food") * 1000000 + credit) * full / per_pot)
+		if take <= 0:
+			out.nofood = out.scale == 0
+			break
+		if pot.is_empty():
+			pot = {"dish": str(TradeConfig.DISHES[0]), "filled": 0, "cook": name}
+		var owed := take * per_pot / full - credit
+		var units := maxi((owed + 999999) / 1000000, 0)
+		rec.carry["food"] = clampi(units * 1000000 - owed, 0, 999999)
+		goods["food"] = maxi(goods_of(&"food") - units, 0)
+		out.food += units
+		out.scale += take
+		left -= take
+		pot["filled"] = int(pot.filled) + take
+		if int(pot.filled) >= full:
+			feasts.append({"dish": str(pot.dish), "servings": trade.servings, "cook": str(pot.get("cook", name))})
+			pot = {}
+			out.feasts += 1
+	return out
+
+
+## Why the hearth cannot take a stroke now: "table" (three feasts wait), "food" (the stores cannot give the next unit of
+## Food), "" when it can.
+func cook_blocked(member: String, castle: CastleConfig = CASTLE_CFG, trade: TradeConfig = TRADE) -> String:
+	if feasts.size() >= trade.table_max:
+		return "table"
+	var per_pot := trade.pot_food_micro(building_level(CastleConfig.producer_of(&"food")), castle)
+	var room := goods_of(&"food") * 1000000 + int(_work_rec(member).carry.get("food", 0))
+	return "food" if per_pot > 0 and room * trade.pot_full() / per_pot <= 0 else ""
+
+
+## The member eats one serving of the oldest feast: they are fed with its dish, replacing any dish they held. "" or "none".
+func eat(member: String) -> String:
+	if feasts.is_empty() or member == "":
+		return "none"
+	var feast: Dictionary = feasts[0]
+	fed[member] = str(feast.dish)
+	feast["servings"] = int(feast.servings) - 1
+	if int(feast.servings) <= 0:
+		feasts.pop_front()
+	return ""
+
+
+## The dish the member is fed with (&"" when none).
+func fed_of(member: String) -> StringName:
+	return StringName(str(fed.get(member, "")))
+
+
+## The member's next run paid: takes the dish away and returns it (&"" when none).
+func use_fed(member: String) -> StringName:
+	var dish := fed_of(member)
+	fed.erase(member)
+	return dish
 
 
 ## Starts a timer shift ("leave a hand") at `yard`: ends the one running first (paying it). "" or why not (unknown).
@@ -828,16 +932,17 @@ func _week_rec(member: String, name: String, at: int, trade: TradeConfig) -> Dic
 	var rec := _work_rec(member)
 	var w := at / trade.week_seconds
 	if int(rec.week.get("w", -1)) != w:
-		rec.week = {"w": w, "name": name, "renown": 0, "goods": 0, "built": 0}
+		rec.week = {"w": w, "name": name, "renown": 0, "goods": 0, "built": 0, "feasts": 0}
 	if name != "":
 		rec.week["name"] = name
 	return rec.week
 
 
-func _tally_work(member: String, name: String, goods_in: int, built: int, at: int, trade: TradeConfig) -> void:
+func _tally_work(member: String, name: String, goods_in: int, built: int, at: int, trade: TradeConfig, pots := 0) -> void:
 	var week := _week_rec(member, name, at, trade)
 	week["goods"] = int(week.goods) + goods_in
 	week["built"] = int(week.built) + built
+	week["feasts"] = int(week.get("feasts", 0)) + pots
 
 
 ## Renown a member's fighting brought in, for the week's tally.
@@ -855,7 +960,7 @@ func tally(week: int) -> Array:
 	for member in ids:
 		var w: Dictionary = work[member].week
 		if not w.is_empty() and int(w.w) == week:
-			out.append({"member": str(member), "name": str(w.name), "renown": int(w.renown), "goods": int(w.goods), "built": int(w.built)})
+			out.append({"member": str(member), "name": str(w.name), "renown": int(w.renown), "goods": int(w.goods), "built": int(w.built), "feasts": int(w.get("feasts", 0))})
 	return out
 
 
@@ -1149,6 +1254,12 @@ func to_dict() -> Dictionary:
 		out["tree"] = {"ranks": tree_ranks()}
 	if not work.is_empty():
 		out["work"] = work.duplicate(true)
+	if not feasts.is_empty():
+		out["feasts"] = feasts.duplicate(true)
+	if not pot.is_empty():
+		out["pot"] = pot.duplicate()
+	if not fed.is_empty():
+		out["fed"] = fed.duplicate()
 	if not map.held.is_empty() or map.attacking >= 0 or not map.news.is_empty() or not map.owed.is_empty():
 		out["map"] = map.to_dict()
 	return out
@@ -1231,6 +1342,20 @@ static func from_dict(d: Variant) -> KingdomState:
 		for member in worked:
 			if worked[member] is Dictionary:
 				s.work[str(member)] = _work_from(worked[member])
+	# Saves from before the Cook have no feasts, pot or fed.
+	var table: Variant = d.get("feasts", [])
+	if table is Array:
+		for f in table:
+			if f is Dictionary and TRADE.dish_known(StringName(str(f.get("dish", "")))) and int(f.get("servings", 0)) > 0 and s.feasts.size() < TRADE.table_max:
+				s.feasts.append({"dish": str(f.dish), "servings": mini(int(f.servings), TRADE.servings), "cook": str(f.get("cook", ""))})
+	var stove: Variant = d.get("pot", {})
+	if stove is Dictionary and TRADE.dish_known(StringName(str(stove.get("dish", "")))):
+		s.pot = {"dish": str(stove.dish), "filled": clampi(int(stove.get("filled", 0)), 0, TRADE.pot_full() - 1), "cook": str(stove.get("cook", ""))}
+	var eaten: Variant = d.get("fed", {})
+	if eaten is Dictionary:
+		for member in eaten:
+			if TRADE.dish_known(StringName(str(eaten[member]))):
+				s.fed[str(member)] = str(eaten[member])
 	var oaths: Variant = d.get("sworn", {})
 	if oaths is Dictionary:
 		for member in oaths:
@@ -1258,7 +1383,7 @@ static func _work_from(r: Dictionary) -> Dictionary:
 	var week: Variant = r.get("week", {})
 	if week is Dictionary and not week.is_empty():
 		out.week = {"w": int(week.get("w", 0)), "name": str(week.get("name", "")), "renown": maxi(int(week.get("renown", 0)), 0),
-			"goods": maxi(int(week.get("goods", 0)), 0), "built": maxi(int(week.get("built", 0)), 0)}
+			"goods": maxi(int(week.get("goods", 0)), 0), "built": maxi(int(week.get("built", 0)), 0), "feasts": maxi(int(week.get("feasts", 0)), 0)}
 	return out
 
 

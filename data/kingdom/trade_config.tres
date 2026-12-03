@@ -30,3 +30,13 @@ max_strokes_per_second = 1
 max_report_seconds = 120
 session_gap_seconds = 120
 week_seconds = 604800
+pot_strokes = 60
+pot_food_minutes = 4
+servings = 4
+table_max = 3
+dishes = {
+"stew": {"name": "Stew", "level": 1, "kind": "gold", "percent": 10},
+"pie": {"name": "Pie", "level": 5, "kind": "cart", "percent": 10},
+"roast": {"name": "Roast", "level": 10, "kind": "xp", "percent": 10},
+"honey_cake": {"name": "Honey cake", "level": 15, "kind": "renown", "percent": 10}
+}

@@ -27,6 +27,14 @@ KNOBS = {
     "report_seconds": 20, "max_strokes_per_second": 1, "max_report_seconds": 120,
     "session_gap_seconds": 120, "week_seconds": 604800,
 }
+# Trades step 2, the Cook: a pot of 60 strokes (2 minutes) takes the Food 4 minutes of Farm work gather; 4 servings a feast.
+DISHES = {
+    "stew": ("Stew", 1, "gold", 10),
+    "pie": ("Pie", 5, "cart", 10),
+    "roast": ("Roast", 10, "xp", 10),
+    "honey_cake": ("Honey cake", 15, "renown", 10),
+}
+KNOBS.update({"pot_strokes": 60, "pot_food_minutes": 4, "servings": 4, "table_max": 3})
 
 
 def main():
@@ -37,6 +45,8 @@ def main():
                                        for k, v in YARDS.items()) + "\n}")
     for k, v in KNOBS.items():
         L.append("%s = %d" % (k, v))
+    L.append("dishes = {\n" + ",\n".join('"%s": {"name": "%s", "level": %d, "kind": "%s", "percent": %d}' % (k, v[0], v[1], v[2], v[3])
+                                       for k, v in DISHES.items()) + "\n}")
     with open(OUT, "w") as f:
         f.write("\n".join(L) + "\n")
     print("wrote", OUT)
