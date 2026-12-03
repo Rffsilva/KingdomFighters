@@ -26,7 +26,7 @@ const ABOUT_TEXT := """[b]A family, not a single hero[/b]
 You name a family of fighters, a dynasty of warriors passing their craft down the generations. Every member starts at level 1 as a blank shell and grows to their peak at level 30. Their stats, their weapons and the Skills they draft make each one different, and older members can mentor the young.
 
 [b]Combat[/b]
-Every attack, parry, dodge and spell is an action with startup, active and recovery frames, like in a fighting game. Read your opponent, punish their mistakes and chain light, medium and heavy attacks into Specials. Fights are seen from above at a steep isometric angle, like a classic dungeon-crawling action RPG.
+Every attack, block, dodge and spell is an action with startup, active and recovery frames, like in a fighting game. Read your opponent, punish their mistakes and chain Combo hits into Specials. Fights are seen from above at a steep isometric angle, like a classic dungeon-crawling action RPG.
 
 [b]Skills[/b]
 Specials have a cooldown that your Combo and Unique hits shorten. Supers spend 1 or 2 bars of the Super gauge (SG); the biggest can cancel almost anything. On a run, Skills are offered at random, weighted by your stats, so no two builds are alike.
