@@ -1,4 +1,4 @@
-# Trades: helping the Kingdom beyond fighting (decided 2026-12-03, not built, numbers Proposed)
+# Trades: helping the Kingdom beyond fighting (decided 2026-12-03, step 1 built 2026-12-03, numbers Proposed)
 
 Ricardo's pitch (2026-12-02): an online Kingdom you build with your friends, where people contribute in different ways. Until now every real contribution passed through combat: goods grow by the clock or come home in carts from chests, and a friend who does not fight can only press menu buttons. **Trades** are short, hands-on jobs inside the castle, in the spirit of classic WoW professions, that pay into what the Kingdom already has. Proposal page: https://claude.ai/artifact/UCTL4Lw5Nean5JvXCrEE5R
 
@@ -23,13 +23,13 @@ It stands on [the castle](castle.md) (goods, buildings, the Storehouse), [castle
 ## The trades
 | Trade | Where | What you do | What it pays | Built on |
 |---|---|---|---|---|
-| **Field hand** | The Farm, Lumber camp and Quarry, new courtyard spots on the land outside the walls | Reap, chop or break a node; a second press at the right moment is a clean cut and pays more | Food, Timber or Stone into the stores, more with the building's level; the Storehouse is the only limit | `KingdomState.goods`, building levels, the cart rule |
+| **Field hand** | The threshing floor, woodyard and stoneyard inside the walls, where the estate's carts unload | Reap, chop or break a node; a second press at the right moment is a clean cut and pays more | Food, Timber or Stone into the stores, more with the building's level; the Storehouse is the only limit | `KingdomState.goods`, building levels, the cart rule |
 | **Builder** | The site of the running order | Hammer in a simple rhythm | Time off the running order, as a chest does | `KingdomState.orders`, the chest speed-up (`add_cart`, `speed_up`) |
 | **Cook** (step 2) | A kitchen hearth in the great hall | Turn Food into a feast on the hall table; friends eat before going out | One pay perk for the whole party for one run: gold, XP, goods in carts or Renown (Proposed +10%, pick one). A higher level opens more dishes, not stronger ones | Food, `PassiveEffects`-style pay perks |
 
 Second wave, to pick from: **Angler** (fish from the castle pier, Food without a Farm), **Smith** (crafting gear on top of attributes: waits for Ricardo's own crafting design), **Armourer** (Timber and Stone into arrows and siege gear for one siege, Battles only), **Merchant** (carts between held market towns on the realm map).
 
-**Proposed pace** (to check with `tools/castle_sim.gd` and the pacing sim): ten minutes of field work is about one dungeon chest's cart, ten minutes of hammering about one chest's time off an order, an hour of any trade about an hour of level 30 fighting in Renown. The timer fallback pays a share of that (Proposed half).
+**Proposed pace** (to check with `tools/castle_sim.gd` and the pacing sim): ten minutes of field work is about one dungeon chest's cart, ten minutes of hammering about one chest's time off an order, an hour of any trade about an hour of level 30 fighting in Renown. The timer fallback pays a tenth of that for up to 8 hours.
 
 ## Together, and credit
 - **Work parties**: the per-friend bonus above; in an Online Kingdom members already see each other in the one courtyard.
@@ -38,6 +38,18 @@ Second wave, to pick from: **Angler** (fish from the castle pier, Food without a
 
 ## Architecture notes (for the build)
 Work rules are integer rules beside `KingdomState`, never in the combat sim; the courtyard's own sim walks the worker to the spot. The server settles work by the clock like production (a rate cap per member, no held connection). Trade levels are saved with the account. The Farm, Lumber camp and Quarry are only castle table pieces today, so their work spots are new courtyard places outside the walls.
+
+## Step 1 built (2026-12-03, numbers Proposed, nothing seen by Ricardo yet)
+- **Yards** (courtyard spots from level 1, inside the walls because the land outside is not walkable): `work_farm` the threshing floor and `work_lumber` the woodyard in the east lower bailey, `work_quarry` the stoneyard and `work_build` the scaffold in the west lower bailey; painted by `courtyard_yards.gd`.
+- **Working** (`work_mode.gd`): Interact starts, a stroke every 2 s with a closing ring, a second press inside the last 500 ms is a clean stroke (150%); moving or Dodge stops. The plate shows the pay per minute, the trade's level bar, friends as heads, and the running order at the scaffold.
+- **Trades**: `field_hand` (the three yards) and `builder`, level 1 to 20, 1 XP a stroke, level L at 150 x L x (L-1) / 2 XP (level 20 after about 16 hours), +5% a level, kept in `AccountChest.trades` and the server's vault.
+- **Pay** (`TradeConfig`, `data/kingdom/trade_config.tres`, `tools/gen_trade_config.py`): 300 strokes (10 minutes) of field work pay one depth 2 dungeon cart of the yard's good at the building's level (level 0 pays as 1); a hammer stroke takes 4 s off the running order; work pays Renown at 200000 an hour (a guess from the Deep's Depth 1, 47628 a clear, about five clears an hour); +20% per other member who reported work at the yard in the last 60 s (Online).
+- **Timer shift** ("leave a hand", the courtyard's button, Unique at a yard): one per member, up to 8 hours, 10% of the hands-on rate, paid when the member next arrives.
+- **Credit**: ledger kind `work` per session; the throne's second tab **This week** (Renown from fights, goods gathered, time built, per member).
+- **Open from level 1**: the great hall's doors (`CourtyardLayout.OPEN_LEVEL` 1); the Marshal stays level 10.
+- **Server**: `realm_work` (at most 1 stroke a second, 120 s a report), `realm_shift`. `TradeDesk` is the one interface the game side uses.
+- **Not built**: other players' work pose over the wire; the Glossary part "Trades" has no numbers yet; Cook and the second wave.
+- Tests: `test_trades`, `test_trades_server`, `test_trade_desk`, `test_work_mode`. Skill `create-trade`.
 
 ## Left out on purpose
 New materials or currencies; energy meters and daily limits; anything that raises damage, Health or defence; timed missions for sworn fighters; trading between Kingdoms (needs the global realm); Kingdom wars (parked).
