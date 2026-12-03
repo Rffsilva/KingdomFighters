@@ -22,7 +22,7 @@ Design: [docs/design/castle-management.md](../../../docs/design/castle-managemen
 | A stop reading the Kingdom | `KingdomDues.my_ranks` and its neighbours (device Kingdom solo, the server's Online) |
 | Server | `ServerState.realm_op` (admin check, the server's own state, never a device's numbers) |
 | Screens | `castle_table.gd` (Castle, Estate, Courtyard pages), `great_tree.gd`, on `castle_menu.gd` |
-| Advice | `castle_advice.gd` (and `realm_advice.gd` for the map): a new thing to buy needs a line here so the Steward's button can pick it |
+| Advice | `realm_advice.gd` (the one Steward: `best_order` for the castle table, `best` for the map): a new thing to buy needs a line here so the Steward's button can pick it |
 | Pace | `tools/castle_sim.gd`: run it and put the days in the design doc's Built note |
 
 ## Steps

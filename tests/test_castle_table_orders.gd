@@ -108,7 +108,7 @@ func _test_table() -> void:
 	m.show_tab(0)
 	await process_frame
 	var before := JSON.stringify(m.realm().to_dict())
-	var advice := CastleAdvice.best(m.realm(), C, K)
+	var advice := RealmAdvice.best_order(m.realm(), C, K)
 	_check(advice.kind in ["castle", "estate"] and advice.button == "Order", "the Steward names an order")
 	var placed := [-1]
 	m.steward(func(n): placed[0] = n)
