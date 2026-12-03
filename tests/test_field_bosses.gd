@@ -108,7 +108,7 @@ func _test_map() -> void:
 				if p != c.center and p != c.chest:
 					_check(absi(p.x - c.center.x) > 300 or absi(p.y - c.center.y) > 300, "no place sits in a boss yard")
 	var a := WorldGenerator.generate(REGION, 7, 1, 3)
-	_check(a.hoard_gate == map.hoard_gate and a.camps[5].center == map.camps[5].center, "one seed, one map")
+	_check(a.hoard_gate == map.hoard_gate and a.camps[a.camps.size() - 4].center == map.camps[map.camps.size() - 4].center, "one seed, one map")
 
 
 func _test_units() -> void:
@@ -245,9 +245,10 @@ func _test_gutrot() -> void:
 	_check(f.posts.size() == 4 and f.wheels == 3, "four posts, three wheels")
 	# Aim him at a post from close by: the first charge jams.
 	var post: Rect2i = f.posts[0]
-	var from: Vector2i = post.get_center() + Vector2i(-300, 0) if post.get_center().x > 0 else post.get_center() + Vector2i(300, 0)
+	var yard: Vector2i = w.map.camps[w.camp].center
+	var from: Vector2i = post.get_center() + Vector2i(-300, 0) if post.get_center().x > yard.x else post.get_center() + Vector2i(300, 0)
 	_put(w, boss, from)
-	_put(w, w.p, post.get_center() + (post.get_center() - from) * 2)
+	_put(w, w.p, post.get_center() + (post.get_center() - from) / 2)
 	f.timer = 1
 	var jammed := false
 	var aimed := false
