@@ -43,11 +43,9 @@ var finished := false
 ## Every player is down.
 var failed := false
 ## The XP each player (same order as `players`) has earned so far: their share
-## of the kills, and the chest's once opened. The mode picks the XpConfig's
-## percent (0 Easy, 1 Medium, 2 Hardcore).
+## of the kills, and the chest's once opened.
 var kill_xp: Array[int] = []
 var chest_xp: Array[int] = []
-var mode := 0
 ## Per player: whether their chest was opened.
 var chest_opened: Array[bool] = []
 ## The kills so far, for tests and the end screen.
@@ -445,7 +443,7 @@ func _count_kills() -> void:
 		for i in players.size():
 			if seated[i]:
 				kill_xp[i] += XpRules.kill_xp(XP_CONFIG, pool, s.level, sim.fighters[players[i]].stats.level,
-					here, mode)
+					here)
 		events.append({"type": "kill", "fighter": fighter, "rank": s.rank, "level": s.level})
 
 
@@ -480,7 +478,7 @@ func open_chest(slot: int, anywhere := false) -> bool:
 		return false
 	chest_opened[slot] = true
 	chest_xp[slot] = XpRules.chest_xp(XP_CONFIG, map.monster_level, map.level,
-		sim.fighters[players[slot]].stats.level, mode)
+		sim.fighters[players[slot]].stats.level)
 	events.append({"type": "chest_opened", "slot": slot})
 	return true
 

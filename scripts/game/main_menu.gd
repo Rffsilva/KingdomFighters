@@ -1,26 +1,21 @@
 extends Control
 ## The title screen the game opens on: Battle, Kingdom (characters_screen.gd:
 ## the character slots, then Kingdom mode for a character), Settings and Info.
-## Battle holds Tutorial, Training Room and Versus (Online Versus moved into the Online lobby 2026-11-02); coming back
+## Battle holds Tutorial and Training Room (Versus was removed 2026-12-03: the Duel Pit is the one 1 vs 1 door); coming back
 ## from one of them reopens Battle. Info has two tabs: What is Kingdom Fighters? (a
 ## short pitch, then the longer description, from ABOUT_PITCH and ABOUT_TEXT)
 ## and the Glossary of the game's mechanics (Glossary).
-## Settings rebinds the controls (ControlsPage). The controller that starts
-## Versus becomes its main controller.
+## Settings rebinds the controls (ControlsPage).
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const ControlsPage := preload("res://scripts/game/controls_page.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
-const Versus := preload("res://scripts/game/versus.gd")
-const OnlineVersus := preload("res://scripts/game/online_versus.gd")
 const Glossary := preload("res://scripts/game/glossary.gd")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 ## The side of a menu entry's emblem, in px.
 const ICON_SIZE := 40
 const TUTORIAL := "res://scenes/tutorial.tscn"
 const TRAINING_ROOM := "res://scenes/training_room.tscn"
-const VERSUS := "res://scenes/versus.tscn"
-const ONLINE_VERSUS := "res://scenes/online_versus.tscn"
 const KINGDOM := "res://scenes/characters.tscn"
 const SURVIVORS := "res://scenes/survivors.tscn"
 const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
@@ -42,13 +37,13 @@ Six stats and dozens of weapon families shape ten archetypes, from the Barbarian
 [b]Castle and missions[/b]
 From your castle you equip and prepare, then head out into dungeons and battles across a medieval kingdom touched by magic. There is no loot on the floor: the rewards wait in a chest at the end, one per player. New here? Press Play, and the Kingdom tour starts by itself; the Helper, west of where you arrive, repeats it.
 
-[b]Death and difficulty[/b]
-There is one difficulty: a death only costs the run's loot and time.
+[b]Death[/b]
+A death only costs the run's loot and time.
 
 [b]Play together[/b]
-Go on missions alone or with friends, on one screen or online. Today you can learn the combat step by step in the Tutorial, try it in the Training Room, fight the AI or a friend in Versus, and challenge someone over the internet in Online Versus."""
+Go on missions alone or with friends, on one screen or online. Today you can learn the combat step by step in the Tutorial, try it in the Training Room, and fight a duel at the tiltyard's Duel Pit."""
 
-## An invite link opens Online Versus (?room=CODE) or Online mode (?world=CODE)
+## An invite link opens Online mode (?world=CODE)
 ## once, on the first menu.
 static var _invite_checked := false
 ## Whether the menu opens on Battle: set when one of its entries is picked,
@@ -88,8 +83,7 @@ var _first_button: Button
 ## The title's Quit entry (desktop builds only, null on the web).
 var _quit_button: Button
 var _back: Button
-## The controller of the last press: whoever picks Versus becomes its main
-## controller.
+## The controller of the last press.
 var _last_controller := InputBindings.KEYBOARD_CONTROLLER
 
 
@@ -129,11 +123,6 @@ func _ready() -> void:
 	_resume_vault()
 	if not _invite_checked:
 		_invite_checked = true
-		var code := PeerJsTransport.room_in_url()
-		if code != "":
-			OnlineVersus.pending_code = code
-			Versus.main_controller = _last_controller
-			_open_online.call_deferred()
 		var access := AccountSession.page_param("access")
 		var join := AccountSession.page_param("join")
 		var confirm := AccountSession.page_param("confirm")
@@ -160,14 +149,6 @@ func _resume_vault() -> void:
 	if url == "" or vault == null or vault.signed_in or DisplayServer.get_name() == "headless":
 		return
 	vault.resume(url, AccountSession.saved_token(url))
-
-
-## An invite link to an Online Versus room (?room=CODE). Online Versus is a
-## button inside the Online lobby since 2026-11-02, so Battle is not reopened.
-func _open_online() -> void:
-	_open_battle = false
-	Versus.main_controller = _last_controller
-	get_tree().change_scene_to_file(ONLINE_VERSUS)
 
 
 func _fit_screen() -> void:
@@ -215,7 +196,6 @@ func _build_main() -> Control:
 	_menu_button(column, "Online", func():
 		_open_battle = false
 		SoundPlayer.sfx(&"ui_start")
-		Versus.main_controller = _last_controller
 		get_tree().change_scene_to_file(ONLINE), &"online")
 	_menu_button(column, "Battle", _show_battle, &"battle")
 	_menu_button(column, "Settings", _show_settings, &"settings")
@@ -237,9 +217,6 @@ func _build_battle() -> Control:
 	(column.get_child(0) as Label).text = "Battle"
 	_first_battle_button = _menu_button(column, "Tutorial", func(): _open_mode(TUTORIAL), &"tutorial")
 	_menu_button(column, "Training Room", func(): _open_mode(TRAINING_ROOM), &"training")
-	_menu_button(column, "Versus", func():
-		Versus.main_controller = _last_controller
-		_open_mode(VERSUS), &"versus")
 	_menu_button(column, UiTheme.back_text(), _show_main, &"back")
 	return column.get_parent()
 

@@ -222,7 +222,7 @@ q(M, "legend", "worn_plus_12", "Everything at +12",
   "Raise your weapon and all 4 armor pieces to +12: your gear is maxed out.", "The Blacksmith. It can destroy a piece.",
   "worn_level", "", 12, 3000, (0, 0, 3))
 
-# --- Fight tutorials (optional side quests, one per difficulty) ---
+# --- Fight tutorials (optional side quests, one per tutorial) ---
 q(S, "tutorials", "tutorial_beginner", "Learn to fight",
   "Finish the Beginner tutorial: moving, the Combo, the Unique, the dodge and the Block.",
   "Talk to the Helper, west of where you arrive (or Battle, then Tutorial, in the main menu).", "tutorial", "0", 1, 50)

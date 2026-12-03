@@ -360,7 +360,7 @@ func _on_board_said(text: String) -> void:
 func _on_descend(run: DungeonRun) -> void:
 	_on_gate_closed()
 	_say("The Gatekeeper opens the gate...")
-	link.request_descent(DungeonRun.THEMES.find(run.theme), run.level, run.monster_level, run.mode, gate.daily, gate.weekly and run.is_deep())
+	link.request_descent(DungeonRun.THEMES.find(run.theme), run.level, run.monster_level, 0, gate.daily, gate.weekly and run.is_deep())
 
 
 ## The host started a descent: the ones in the party go down (the dungeon
@@ -668,7 +668,7 @@ func _on_duel_started(match_seed: int, ids: Array) -> void:
 	var names: Array[String] = []
 	for k in 2:
 		names.append("P%d  %s%s" % [k + 1, presets[k].display_name, "  (you)" if k == side else ""])
-	view.versus_names = names
+	view.duel_names = names
 	view.rounds_to_win = Duel.ROUNDS
 	view.show_hud = true
 	view.clear_popups()
@@ -699,7 +699,7 @@ func _show_world() -> void:
 	touch.sim = sim
 	view.sim = sim
 	var none: Array[String] = []
-	view.versus_names = none
+	view.duel_names = none
 	view.round_wins = []
 	view.rounds_to_win = 0
 	view.round_number = 0
@@ -720,7 +720,7 @@ func _watch_tick() -> void:
 	for k in 2:
 		var who := _name_of(link.duelists[k]) if link.dueling() else "P%d" % (k + 1)
 		names.append("P%d  %s" % [k + 1, who])
-	view.versus_names = names
+	view.duel_names = names
 	view.rounds_to_win = Duel.ROUNDS
 	view.show_hud = true
 	view.sim = m.sim

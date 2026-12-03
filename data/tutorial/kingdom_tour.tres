@@ -80,7 +80,7 @@ script = ExtResource("2_stop")
 id = &"weapon_master"
 spot = &"weapon_master"
 title = "The Weapon Master"
-intro = "Every weapon family has 3 Combo enders (the third hit of your chain) and 3 Uniques, equally strong with different purposes. You start with the weapon's own moves and need to change nothing. The more you fight with a family, the more of its moves the Weapon Master unlocks (weapon mastery), and he equips the ones you pick for the weapon in your main hand. Recommended picks the newest. Picks are free and change any time. Press {use} to look."
+intro = "Every weapon family has 3 Combo enders (the third hit of your chain) and 3 Uniques, equally strong with different purposes. You start with the weapon's own moves and need to change nothing. All of them are open from the start: the Weapon Master equips the ones you pick for the weapon in your main hand. Picks are free and change any time. Press {use} to look."
 instruction = "Walk to the Weapon Master's stand, before the barracks, south of the Marshal."
 hint = "Pick new Combo enders and Uniques."
 
@@ -152,7 +152,7 @@ script = ExtResource("2_stop")
 id = &"duel_pit"
 spot = &"duel_pit"
 title = "The Duel Pit"
-intro = "The Duel Pit is for player against player: you and a friend on a second gamepad, no computer opponents, no rewards, just a duel to settle who is better. It is always open. The Pit Marshal starts the match, and Esc cancels it. (Fights against the computer are in Versus, on the main menu.) Press {use} by the Pit Marshal to step in."
+intro = "The Duel Pit is for player against player: you and a friend on a second gamepad, no computer opponents, no rewards, just a duel to settle who is better. It is always open. The Pit Marshal starts the match, and Esc cancels it. (To fight the computer, spar in the Training Room.) Press {use} by the Pit Marshal to step in."
 instruction = "Walk to the tiltyard's gate, west of the well square, to the Pit Marshal."
 hint = "Duel a friend, no rewards."
 

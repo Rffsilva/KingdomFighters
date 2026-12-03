@@ -13,7 +13,7 @@ const LEVEL_BLURBS := [
 const LEVEL_NEXT := [
 	"Next: Intermediate. Want to practise? Open the Training Room from the main menu to fight a computer opponent.",
 	"Next: Advanced. In the Training Room's Presets tab you can try ready-made fighters.",
-	"You've learned the basics. Next: pick Kingdom in the main menu to create your character and explore its castle, or fight a friend in Versus.",
+	"You've learned the basics. Next: pick Kingdom in the main menu to create your character and explore its castle, or duel a friend at the Duel Pit.",
 ]
 
 @export var lessons: Array[LessonData] = []

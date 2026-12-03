@@ -209,7 +209,6 @@ func build() -> void:
 		var index := sim.add_fighter(player, map.tile_to_px(map.start_tiles[0]), 2)
 		var players: Array[int] = [index]
 		runner = DungeonRunner.new(map, run.theme, sim, players)
-		runner.mode = run.mode
 		if not run.kept.is_empty():
 			# Continue: the run kept on this device (a crash, a closed tab) goes on from where it was saved.
 			if not DungeonSave.restore(run.kept, run, sim, runner):
@@ -312,7 +311,6 @@ func _tick() -> void:
 		sim.step([bindings.sim_input(state)] as Array[SimInput])
 		view.local_fighters = [me] as Array[int]
 		view.on_step(sim.events)
-		_note_mastery(sim.events)
 		_knock_torches(sim.events)
 		_keep_solo_run()
 	minimap.explore(_player_tile())
@@ -359,7 +357,6 @@ func _online_tick(state: Dictionary) -> bool:
 	if advanced:
 		view.local_fighters = [me] as Array[int]
 		view.on_step(sim.events)
-		_note_mastery(sim.events)
 		_knock_torches(sim.events)
 		if sim.tick % REPORT_TICKS == 0:
 			_report_to_server()
@@ -501,7 +498,7 @@ func _pay_chest_early() -> void:
 
 ## This player's chest, rolled from the run (the Deep adds its Depth's extras and the first clear's jewel).
 func _roll_chest(boss_cleared: bool, misses: int, first_clear := false) -> ChestLoot:
-	return ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, run.monster_level, runner.mode, character.archetype,
+	return ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, run.monster_level, character.archetype,
 		run.seed_value, me, boss_cleared, character.fighter_stats(), run.theme.fighters_guarding(run.level),
 		runner.boss_unit_id(), misses, [], {}, false, run.depth, first_clear or bool(deep_result.get("first", false)),
 		PassiveEffects.dungeon_perks(KingdomDues.my_ranks(account), run.depth > 0))
@@ -697,13 +694,6 @@ func _go_up_online() -> void:
 	OnlineMode.resume = back
 	CourtyardScene.arrive_at = &"hall"
 	open_scene.call(ONLINE)
-
-
-## Weapon mastery (WeaponMastery): this player's weapon hits count toward
-## their main hand family's next move; a new rank says so once.
-func _note_mastery(events: Array[Dictionary]) -> void:
-	if WeaponMastery.note_events(character, me, events) > 0:
-		_say(WeaponMastery.rank_line(character))
 
 
 func _say(text: String) -> void:

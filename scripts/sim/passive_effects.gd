@@ -63,7 +63,3 @@ static func bank_slots(ranks: Dictionary) -> int:
 static func xp_tenths(ranks: Dictionary) -> int:
 	return percent(ranks, &"delver_study") * 10
 
-
-## Percent more weapon mastery earned (Drill master).
-static func mastery_percent(ranks: Dictionary) -> int:
-	return percent(ranks, &"warlord_drill")

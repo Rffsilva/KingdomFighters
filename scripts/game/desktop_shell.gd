@@ -46,12 +46,6 @@ static func has_window_options() -> bool:
 	return is_desktop()
 
 
-## The PeerJS rooms (Online Versus without an account) need the browser: the Online lobby
-## hides their buttons on desktop. Online with the hosted server works everywhere.
-static func has_peerjs_rooms() -> bool:
-	return is_web()
-
-
 static func version() -> String:
 	return str(ProjectSettings.get_setting(VERSION_SETTING, "0.0.0"))
 

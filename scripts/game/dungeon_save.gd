@@ -25,7 +25,7 @@ static func file_path() -> String:
 static func pack(slot: int, character_name: String, run: DungeonRun, sim: CombatSim, runner: DungeonRunner) -> String:
 	return StateCodec.pack({"version": VERSION, "slot": slot, "name": character_name,
 		"setup": {"seed": run.seed_value, "theme": DungeonRun.THEMES.find(run.theme), "level": run.level,
-			"monster_level": run.monster_level, "mode": run.mode},
+			"monster_level": run.monster_level},
 		"sim": sim.save_state(), "runner": runner.save()})
 
 
@@ -69,7 +69,6 @@ static func line(blob: Dictionary) -> String:
 static func make_run(blob: Dictionary, members: Array[Dictionary]) -> DungeonRun:
 	var setup: Dictionary = blob.setup
 	var run := DungeonRun.new(DungeonRun.THEMES[int(setup.theme)], int(setup.level), int(setup.seed), members, int(setup.monster_level))
-	run.mode = int(setup.mode)
 	run.kept = blob
 	return run
 

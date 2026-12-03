@@ -2,7 +2,7 @@ class_name WeaponPicks
 extends RefCounted
 ## A weapon with a picked Combo ender and Unique baked in (weapon customization,
 ## docs/design/weapon-customization.md). The sim reads the copy like any weapon.
-## WeaponMastery.bake does it for a player's picks; Race Fighters and the level 30
+## WeaponChoice.bake does it for a player's picks; Race Fighters and the level 30
 ## presets name theirs in data (`ender_pick`, `unique_pick`), so the same fighter
 ## always plays the same moves, nothing is rolled at run time.
 

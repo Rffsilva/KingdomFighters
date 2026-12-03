@@ -210,8 +210,6 @@ func _physics_process(_delta: float) -> void:
 	if run.tick % SurvivorSave.AUTOSAVE_TICKS == 0:
 		save_run()
 	view.on_step(sim.events)
-	if WeaponMastery.note_events(character, 0, sim.events) > 0:
-		_banner(WeaponMastery.rank_line(character), STYLE.grace)
 	_read_events()
 	view.center_on(sim.fighters[0].pos, 0.2)
 	if _banner_ticks > 0:
@@ -552,10 +550,10 @@ func finish(result: String) -> void:
 	var loot: ChestLoot = null
 	var result_of := {}
 	if run.tick >= _chest_ticks() or result == "won":
-		loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, RUN_CONFIG.chest_depth(run.boss_kills.size()), run.top_level, 1, character.archetype, _seed, 0,
-			result == "won", character.fighter_stats(), run.bosses_killed, &"", 0, run.boss_kills, account.unique_misses, true, 0, false, _perks())
+		loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, RUN_CONFIG.chest_depth(run.boss_kills.size()), run.top_level, character.archetype, _seed, 0,
+			result == "won", character.fighter_stats(), run.bosses_killed, &"", 0, run.boss_kills, account.unique_misses, true, 0, false, _perks(), RUN_CONFIG.chest_bonus())
 		result_of = account.receive(loot, CHEST_CONFIG)
-		chest_xp = XpRules.chest_xp(XP_CONFIG, run.top_level, run.top_level, character.level, 1) * RUN_CONFIG.xp_percent / 100
+		chest_xp = XpRules.chest_xp(XP_CONFIG, run.top_level, run.top_level, character.level, RUN_CONFIG.kill_xp_bonus_percent) * RUN_CONFIG.xp_percent / 100
 	account.gold += PassiveEffects.more(KingdomDues.my_ranks(account), &"survivor_coins", sim.gold)
 	AccountStore.save(account, account_path)
 	xp_paid = character.xp_with_bonus(xp_banked + chest_xp, rules, KingdomDues.xp_tenths(account))

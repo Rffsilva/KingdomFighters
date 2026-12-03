@@ -333,7 +333,7 @@ func _test_chest_attributes() -> void:
 	var faces := {}
 	var rarities := {}
 	for seed_value in 400:
-		var loot := ChestRoller.roll(CHEST_CONFIG, POOL, 1, 1, ChestConfig.Difficulty.EASY, &"barbarian", seed_value, 0)
+		var loot := ChestRoller.roll(CHEST_CONFIG, POOL, 1, 1, &"barbarian", seed_value, 0)
 		for piece in loot.gear:
 			rarities[piece.rarity] = true
 			_check(piece.attributes.size() == TABLE.slots(piece.rarity), "a dropped piece rolls one attribute per rarity step")
@@ -347,14 +347,14 @@ func _test_chest_attributes() -> void:
 	_check(rarities.size() == 3, "Normal, Uncommon and Rare all drop")
 	_check(kinds.size() >= 30, "most kinds drop (%d of 47)" % kinds.size())
 	_check(faces.size() == 2, "weapon and armor attributes both drop")
-	var again := ChestRoller.roll(CHEST_CONFIG, POOL, 1, 1, ChestConfig.Difficulty.EASY, &"barbarian", 3, 0)
-	var twice := ChestRoller.roll(CHEST_CONFIG, POOL, 1, 1, ChestConfig.Difficulty.EASY, &"barbarian", 3, 0)
+	var again := ChestRoller.roll(CHEST_CONFIG, POOL, 1, 1, &"barbarian", 3, 0)
+	var twice := ChestRoller.roll(CHEST_CONFIG, POOL, 1, 1, &"barbarian", 3, 0)
 	var same := again.gear.size() == twice.gear.size()
 	for k in again.gear.size():
 		same = same and again.gear[k].attributes == twice.gear[k].attributes and again.gear[k].rarity == twice.gear[k].rarity
 	_check(same, "the same seed rolls the same attributes")
 	# The boss room's gear is at least Uncommon, so it has an attribute.
-	var boss := ChestRoller.roll(CHEST_CONFIG, POOL, 4, 30, ChestConfig.Difficulty.EASY, &"barbarian", 5, 0, true)
+	var boss := ChestRoller.roll(CHEST_CONFIG, POOL, 4, 30, &"barbarian", 5, 0, true)
 	_check(boss.gear.slice(boss.gear.size() - CHEST_CONFIG.boss_gear_rolls).all(func(p): return p.rarity >= 1 and p.attributes.size() >= 1),
 		"the boss room's pieces come with attributes")
 

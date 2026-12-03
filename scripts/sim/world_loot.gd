@@ -13,7 +13,7 @@ static func camp_chest(region: WorldRegion, config: ChestConfig, pool: GearPool,
 	var depth := region.boss_chest_depth if boss_camp else region.chest_depth
 	if hard and not boss_camp:
 		depth = mini(depth + region.hard_chest_depth_bonus, 4)
-	var rolled := ChestRoller.roll(config, pool, depth, level, 0, archetype, seed_value, camp, false, stats)
+	var rolled := ChestRoller.roll(config, pool, depth, level, archetype, seed_value, camp, false, stats)
 	var loot := ChestLoot.new()
 	var pieces := region.boss_chest_gear if boss_camp else (region.fighter_chest_gear if fighter_camp else region.chest_gear)
 	if hard and not boss_camp:
@@ -33,7 +33,7 @@ static func camp_chest(region: WorldRegion, config: ChestConfig, pool: GearPool,
 		for i in jewel_count:
 			if extra.chance(int(perks.jewel)):
 				loot.jewels[extra.pick_weighted(weights)] += 1
-	loot.gold = config.gold_for(level, config.max_depth(), 0) * (region.boss_gold_percent if boss_camp else region.chest_gold_percent) / 100
+	loot.gold = config.gold_for(level, config.max_depth()) * (region.boss_gold_percent if boss_camp else region.chest_gold_percent) / 100
 	# Camp raider: a camp's chest (not a boss's) pays more gold.
 	if not boss_camp:
 		loot.gold = loot.gold * (100 + int(perks.get("gold", 0))) / 100
@@ -49,7 +49,7 @@ static func camp_chest(region: WorldRegion, config: ChestConfig, pool: GearPool,
 static func god_chest(region: WorldRegion, config: ChestConfig, pool: GearPool, level: int, archetype: StringName,
 		seed_value: int, stats: FighterStats = null, unique_misses := 0, perks: Dictionary = {}) -> ChestLoot:
 	var boss_id: StringName = region.god.unit if region.god != null else &""
-	var loot := ChestRoller.roll(config, pool, region.god_chest_depth, level, 0, archetype, seed_value, 0, true, stats, 0, boss_id, unique_misses, [], {}, false, 0, false, {"unique": int(perks.get("unique", 0))})
+	var loot := ChestRoller.roll(config, pool, region.god_chest_depth, level, archetype, seed_value, 0, true, stats, 0, boss_id, unique_misses, [], {}, false, 0, false, {"unique": int(perks.get("unique", 0))})
 	var weights := ChestConfig.as_weights(config.jewel_row(region.god_chest_depth))
 	for kind in [ChestLoot.Jewel.UPGRADE, ChestLoot.Jewel.SHUFFLE]:
 		weights[kind] = int(weights.get(kind, 0)) * region.jewel_boost_percent / 100

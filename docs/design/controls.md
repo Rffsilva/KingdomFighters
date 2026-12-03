@@ -13,7 +13,7 @@ Skills (the Specials and the Super) go off when you let go of their button. A ta
 Eight buttons cover the game (see [archive/combat-rework.md](archive/combat-rework.md)): **Combo** attack, **Unique** attack (a **Block** with a shield in hand, since 2026-11-26), **Dodge** (the dash), two **Specials**, the **Super** and **Interact**. There is no weapon swap button and no two-button input.
 
 ## Gamepad presets
-Chosen in Settings (or the training menu's Controls tab) and, in Versus, by each gamepad player on the character select (LB / RB):
+Chosen in Settings (or the training menu's Controls tab) (the old Versus picker's per-player choice was removed 2026-12-03):
 - **Default** (called Arcade until 2026-11-03; its saved id is still `arcade`).
 - **Custom**: starts as Default; the only preset that can be rebound.
 

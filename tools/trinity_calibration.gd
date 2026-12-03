@@ -7,13 +7,13 @@ extends SceneTree
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
-const Versus := preload("res://scripts/game/versus.gd")
+const FighterLoadout := preload("res://scripts/game/fighter_loadout.gd")
 
 
 func _init() -> void:
 	for p in CATALOG.presets:
 		var f: FighterStats = PLAYER.duplicate()
-		Versus.dress(f, p)
+		FighterLoadout.dress(f, p)
 		_line("L30", p.display_name, f)
 	var dir := DirAccess.open("res://data/archetypes")
 	for file in dir.get_files():

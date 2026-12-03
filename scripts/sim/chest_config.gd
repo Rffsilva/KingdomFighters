@@ -1,24 +1,22 @@
 class_name ChestConfig
 extends Resource
 ## What the end chest holds (docs/design/loot-drops.md, decided 2026-10-25):
-## how many gear and jewel rolls, the tier, rarity, and jewel odds, what
-## Medium and Hardcore add, the boss room bonus and the Armory. Baselines,
+## how many gear and jewel rolls, the tier, rarity, and jewel odds,
+## the boss room bonus and the Armory. Baselines,
 ## expected to be tuned: every number is here.
-## One loot level for every mode (2026-11-11): the gear's tier follows the
+## One loot level for every kind of run (2026-11-11): the gear's tier follows the
 ## MONSTERS' level, in bands (rows of `tier_weights`), and the chest's DEPTH
 ## (1 to 4: a dungeon's level, a land's camp, boss or god, how far a Survivor
 ## run went) moves the rarity, the jewels and the gold's share. The odds are
 ## weights per row, so each row can add up to anything; the last row serves
 ## anything past it.
 
-enum Difficulty { EASY, MEDIUM, HARDCORE }
-
 const TIERS := 4
 const RARITIES := 3
 const JEWELS := 5
 
 @export_group("Rolls")
-## Gear and jewel rolls of every chest on Easy.
+## Gear and jewel rolls of every chest.
 @export var gear_rolls := 3
 @export var jewel_rolls := 2
 
@@ -62,17 +60,9 @@ const JEWELS := 5
 
 @export_group("Gold")
 ## The gold lump: this much times the monsters' level, times the depth's share
-## (percent, depth 1 to 4), times the difficulty's percent.
+## (percent, depth 1 to 4), times the run's gold percent (100 unless a mode says more).
 @export var gold_per_level := 100
 @export var depth_gold_percent: Array[int] = [25, 50, 75, 100]
-
-@export_group("Difficulty")
-## By Difficulty (Easy, Medium, Hardcore).
-@export var extra_gear_rolls: Array[int] = [0, 1, 2]
-@export var extra_jewel_rolls: Array[int] = [0, 1, 2]
-@export var gold_percent: Array[int] = [100, 150, 200]
-## Rarity weight moved from Normal to Rare.
-@export var rarity_shift_to_rare: Array[int] = [0, 0, 10]
 
 @export_group("Boss room")
 ## Cleared in a level 4 dungeon: extra rolls in every chest, the extra gear at
@@ -163,13 +153,9 @@ func max_depth() -> int:
 	return rarity_weights.size() / RARITIES
 
 
-## `level`'s rarity weights with `difficulty`'s shift to Rare applied.
-func rarity_row(level: int, difficulty: int) -> Array[int]:
-	var w := row(rarity_weights, RARITIES, level)
-	var shift := mini(rarity_shift_to_rare[difficulty], w[0])
-	w[0] -= shift
-	w[2] += shift
-	return w
+## `level`'s rarity weights.
+func rarity_row(level: int) -> Array[int]:
+	return row(rarity_weights, RARITIES, level)
 
 
 ## The percent a piece's weight is multiplied by when the character is
@@ -187,9 +173,9 @@ func jewel_row(level: int) -> Array[int]:
 
 
 ## The gold lump of a chest at `depth` among monsters of `monster_level`.
-func gold_for(monster_level: int, depth: int, difficulty: int) -> int:
+func gold_for(monster_level: int, depth: int, gold_percent := 100) -> int:
 	var share: int = depth_gold_percent[clampi(depth - 1, 0, depth_gold_percent.size() - 1)]
-	return gold_per_level * maxi(monster_level, 1) * share * gold_percent[difficulty] / 10000
+	return gold_per_level * maxi(monster_level, 1) * share * gold_percent / 10000
 
 
 ## What a piece that doesn't fit the Armory sells for.

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless test for the courtyard stops (docs/design/castle-management.md, sections 4 and 5): they have NO levels since
-## 2026-12-03; their perks live in the Great Tree (Deep vault, Eager pupil, Drill master, and the Fair premium and Sweet
+## 2026-12-03; their perks live in the Great Tree (Deep vault, Eager pupil, and the Fair premium and Sweet
 ## talker that were already there). An old save with levels, or queued "yard" orders, loads without error and is refunded
 ## once ("Courtyard levels refunded"). Run with:
 ##   godot --headless --path . --script res://tests/test_courtyard_buildings.gd
@@ -28,7 +28,7 @@ func _initialize() -> void:
 	_test_tree()
 	_test_refund()
 	_test_perks()
-	_test_xp_and_mastery()
+	_test_xp()
 	_test_server()
 	if _failures.is_empty():
 		print("test_courtyard_buildings: all passed")
@@ -41,12 +41,11 @@ func _initialize() -> void:
 
 func _test_tree() -> void:
 	# The three perks no passive covered became passives, each with the total yard level 5 gave.
-	_check(T.passives.size() == 28 and T.passives_of(&"delver").size() == 6 and T.passives_of(&"warlord").size() == 6 and T.passives_of(&"artisan").size() == 6, "three new passives")
+	_check(T.passives.size() == 27 and T.passives_of(&"delver").size() == 6 and T.passives_of(&"warlord").size() == 5 and T.passives_of(&"artisan").size() == 6, "three new passives")
 	_check(PassiveEffects.bank_slots({"artisan_vault": 5}) == 40, "Deep vault +40 slots at rank 5 (the Vault at level 5)")
 	_check(PassiveEffects.xp_tenths({"delver_study": 5}) == 100, "Eager pupil +10% XP at rank 5 (the Training yard at level 5)")
-	_check(PassiveEffects.mastery_percent({"warlord_drill": 5}) == 20, "Drill master +20% mastery at rank 5 (the School of arms at level 5)")
 	_check(PassiveEffects.percent({"artisan_insure": 5}, &"artisan_insure") == 30 and PassiveEffects.percent({"artisan_price": 5}, &"artisan_price") == 20, "Fair premium and Sweet talker already cover the Forge and the Dice table")
-	_check(PassiveEffects.bank_slots({}) == 0 and PassiveEffects.xp_tenths({}) == 0 and PassiveEffects.mastery_percent({}) == 0, "no ranks, no perk")
+	_check(PassiveEffects.bank_slots({}) == 0 and PassiveEffects.xp_tenths({}) == 0, "no ranks, no perk")
 	_check(T.passive(&"wanderer_boss_jewel").name == "Hoard breaker", "the passive with no gems in its name")
 	_check(load("res://scripts/game/great_tree.gd").value_text(&"artisan_vault", 5) == "+40", "slots read as a number")
 
@@ -101,7 +100,7 @@ func _test_perks() -> void:
 	_check(bank.kingdom_free_slots(CHEST, PassiveEffects.bank_slots({"artisan_vault": 5})) == CHEST.kingdom_capacity + 40, "the Deep vault adds Bank slots")
 
 
-func _test_xp_and_mastery() -> void:
+func _test_xp() -> void:
 	var rules := StatRules.new()
 	var xp: XpConfig = load("res://data/xp_config.tres")
 	var plain := CharacterSheet.new()
@@ -112,16 +111,6 @@ func _test_xp_and_mastery() -> void:
 	var top := CharacterSheet.new()
 	top.level = rules.max_level
 	_check(top.xp_with_bonus(1000, rules, 100) == 1000, "no bonus at level 30")
-	var flags := {}
-	var total := 0
-	for k in 20:
-		total += TreePerks.boosted(1, 5, flags, "k")
-	_check(total == 21, "20 points at +5% make 21")
-	_check(TreePerks.boosted(10, 0, flags, "z") == 10, "no perk, no change")
-	TreePerks.set_from({"warlord_drill": 5})
-	_check(TreePerks.mastery_percent == 20, "TreePerks reads the Drill master")
-	TreePerks.set_from({})
-	_check(TreePerks.mastery_percent == 0, "...and nothing without ranks")
 
 
 func _ask(op: Dictionary) -> Dictionary:

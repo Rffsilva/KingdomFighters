@@ -13,10 +13,6 @@ const THEMES: Array[DungeonTheme] = [preload("res://data/dungeons/themes/crypt.t
 ## A dungeon takes at most this many players.
 const MAX_PARTY := DungeonGenerator.MAX_PLAYERS
 
-## The difficulties a run can be played on: only Easy for now (Medium and
-## Hardcore are parked: one difficulty, Ricardo 2026-11-13).
-const OPEN_MODES: Array[int] = [ChestConfig.Difficulty.EASY]
-const MODE_NAMES := ["Easy", "Medium", "Hardcore"]
 
 ## The Deep's numbers (docs/design/the-deep.md).
 const DEEP: DeepConfig = preload("res://data/dungeons/deep_config.tres")
@@ -37,8 +33,6 @@ var seed_value := 1
 ## `DEEP.base_level` + depth; no normal run has a monster level past the top level, so the Depth is read from it
 ## (an Online setup carries the monsters' level and nothing more).
 var depth := 0
-## A ChestConfig.Difficulty, one of OPEN_MODES: it multiplies the XP and sets the chest's rolls.
-var mode := ChestConfig.Difficulty.EASY
 ## Who goes: {name, level}, the first being this player.
 var party: Array[Dictionary] = []
 ## A co-op descent of the Online room: its game and session (null alone).

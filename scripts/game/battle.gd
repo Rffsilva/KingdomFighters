@@ -464,8 +464,6 @@ func tick_once(state: Dictionary) -> void:
 	run.step(inputs)
 	sim.step(inputs)
 	view.on_step(sim.events)
-	if WeaponMastery.note_events(character, 0, sim.events) > 0:
-		_say(WeaponMastery.rank_line(character), STYLE.grace)
 	_ticks += 1
 	_read_events()
 	_gate_warning()
@@ -567,8 +565,6 @@ func _tick_online(state: Dictionary) -> void:
 		return
 	if advanced:
 		view.on_step(sim.events)
-		if WeaponMastery.note_events(character, _me, sim.events) > 0:
-			_say(WeaponMastery.rank_line(character), STYLE.grace)
 		_ticks += 1
 		_read_events()
 		_gate_warning()
@@ -623,7 +619,8 @@ func _say(text: String, color := Color(0, 0, 0, 0)) -> void:
 func kill_xp_of(rank: StringName, level: int) -> int:
 	var pool_rank: StringName = &"grunt" if rank == &"archer" else (&"fighter" if rank == &"warlord" else rank)
 	var pool := XpRules.kill_pool(XP_CONFIG, pool_rank, level, false, rank == &"warlord")
-	return XpRules.kill_xp(XP_CONFIG, pool, level, character.level, maxi(online.ids.size(), 1) if online != null else 1, 1)
+	return XpRules.kill_xp(XP_CONFIG, pool, level, character.level, maxi(online.ids.size(), 1) if online != null else 1,
+			BATTLE.kill_xp_bonus_percent)
 
 
 func _read_events() -> void:
@@ -735,10 +732,10 @@ func finish(retreat: bool) -> void:
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	xp_banked = _kill_xp
 	if result.won and not (online != null and server_pays):
-		loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, battle.chest_depth_of(threat), run.enemy_level, 1, character.archetype,
-			_seed + _me * 7919, 0, true, character.fighter_stats(), 1, &"", 0, [], account.unique_misses)
+		loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, battle.chest_depth_of(threat), run.enemy_level, character.archetype,
+			_seed + _me * 7919, 0, true, character.fighter_stats(), 1, &"", 0, [], account.unique_misses, false, 0, false, {}, BATTLE.chest_bonus())
 		_chest_result = account.receive(loot, CHEST_CONFIG)
-		xp_banked += XpRules.chest_xp(XP_CONFIG, run.enemy_level, battle.chest_depth_of(threat), character.level, 1)
+		xp_banked += XpRules.chest_xp(XP_CONFIG, run.enemy_level, battle.chest_depth_of(threat), character.level, BATTLE.kill_xp_bonus_percent)
 	xp_paid = character.xp_with_bonus(xp_banked, rules, KingdomDues.xp_tenths(account))
 	if not (online != null and server_pays):
 		levels_gained = character.gain_xp(xp_banked, rules, XP_CONFIG, KingdomDues.xp_tenths(account))

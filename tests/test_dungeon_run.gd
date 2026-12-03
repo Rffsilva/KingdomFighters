@@ -274,7 +274,7 @@ func _test_xp() -> void:
 	var spawn: Dictionary = runner._spawn_of[guard]
 	var config := preload("res://data/xp_config.tres")
 	var level: int = sim.fighters[0].stats.level
-	var want := XpRules.kill_xp(config, XpRules.kill_pool(config, spawn.rank, spawn.level, DungeonRunner.is_mini_boss(spawn)), spawn.level, level, 1, 0)
+	var want := XpRules.kill_xp(config, XpRules.kill_pool(config, spawn.rank, spawn.level, DungeonRunner.is_mini_boss(spawn)), spawn.level, level, 1)
 	sim.hazard_hit(guard, 1000000)
 	runner.step()
 	_check(runner.kills == 1 and runner.kill_xp[0] == want and want > 0,
@@ -296,13 +296,13 @@ func _test_xp() -> void:
 				sim.hazard_hit(m, 1000000)
 				runner.step()
 				var pool := XpRules.kill_pool(config, s.rank, s.level, true)
-				_check(runner.kill_xp[0] - before == XpRules.kill_xp(config, pool, s.level, level, 1, 0),
+				_check(runner.kill_xp[0] - before == XpRules.kill_xp(config, pool, s.level, level, 1),
 					"a mini-boss is worth three times its rank")
 	# The floor's boss drops gold like a mini-boss but is paid as a Boss, once (experience.md).
 	_check(not DungeonRunner.is_mini_boss({"rank": &"boss", "drop": {}}) and DungeonRunner.is_mini_boss({"rank": &"elite", "drop": {}})
 		and not DungeonRunner.is_mini_boss({"rank": &"elite"}), "a boss with a gold drop is not a mini-boss for XP")
 	# A skeleton's bones are not a kill until broken.
-	var party_xp := XpRules.kill_xp(config, 100, 10, 10, 4, 0)
+	var party_xp := XpRules.kill_xp(config, 100, 10, 10, 4)
 	_check(party_xp == 25, "a party of 4 shares a pool of 100: 25 each")
 
 
@@ -328,7 +328,7 @@ func _test_chests() -> void:
 	_put(sim, map, chest.tile)
 	_check(runner.open_chest(0) and runner.chest_opened[0], "standing by it, the chest opens")
 	var want := XpRules.chest_xp(preload("res://data/xp_config.tres"), map.monster_level, map.level,
-		sim.fighters[0].stats.level, 0)
+		sim.fighters[0].stats.level)
 	_check(runner.chest_xp[0] == want and want > 0, "...for the chest's XP (%d)" % runner.chest_xp[0])
 	_check(not runner.open_chest(0), "a chest opens once")
 	_check(runner.events.any(func(e): return e.type == &"chest_opened"), "...and says so")
@@ -498,11 +498,10 @@ func _test_gate_menu() -> void:
 	_check(DungeonRun.daily_seed(20000) == DungeonRun.daily_seed(20000) and DungeonRun.daily_seed(20000) != DungeonRun.daily_seed(20001)
 		and DungeonRun.daily_seed(20000) >= 1 and DungeonRun.daily_seed(20000) <= 999999, "a day's seed is stable, differs by day and stays in range")
 	gate.pick_daily(false)
-	_check(gate.mode == ChestConfig.Difficulty.EASY, "one difficulty: the run is Easy (2026-11-13)")
 	var got: Array = []
 	gate.descend.connect(func(r): got.append(r))
 	gate._on_start()
-	_check(got.size() == 1 and got[0].mode == ChestConfig.Difficulty.EASY and got[0].level == 3 and got[0].monster_level == DungeonRun.max_level()
+	_check(got.size() == 1 and got[0].level == 3 and got[0].monster_level == DungeonRun.max_level()
 		and got[0].party.size() == 2, "Descend hands the run over")
 	_check(not gate.visible, "...and closes the menu")
 	gate.open(party, false, "Not now.")

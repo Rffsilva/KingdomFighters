@@ -72,7 +72,7 @@ func _test_moves_between_chests() -> void:
 		chest.pieces.append(_piece(k))
 	_check(not chest.move_to_account(back, CONFIG) and back in chest.kingdom, "a full account chest refuses and the piece stays")
 	# The dungeon's loot still goes to the account chest, whatever the Kingdom Bank holds.
-	var loot := ChestRoller.roll(CONFIG, POOL, 1, 1, ChestConfig.Difficulty.EASY, &"barbarian", 3, 0)
+	var loot := ChestRoller.roll(CONFIG, POOL, 1, 1, &"barbarian", 3, 0)
 	chest.pieces.clear()
 	chest.receive(loot, CONFIG)
 	_check(chest.pieces.size() == loot.gear.size() and chest.kingdom.size() == CONFIG.kingdom_capacity,
@@ -85,7 +85,7 @@ func _test_loot_to_armory() -> void:
 	var c := CharacterSheet.new()
 	c.start_as(preload("res://data/archetypes/barbarian.tres"))
 	var chest := AccountChest.new()
-	var loot := ChestRoller.roll(CONFIG, POOL, 1, 1, ChestConfig.Difficulty.EASY, &"barbarian", 3, 0)
+	var loot := ChestRoller.roll(CONFIG, POOL, 1, 1, &"barbarian", 3, 0)
 	var owned := c.owned.size()
 	var result := chest.receive(loot, CONFIG)
 	_check(c.owned.size() == owned and chest.pieces.size() == loot.gear.size(), "the gear goes to the Armory, not to the character")

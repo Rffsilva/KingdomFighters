@@ -2,7 +2,7 @@ class_name SettingsOverlay
 extends CanvasLayer
 ## Settings over a game screen (decided 2026-10-25): a modal with the Settings
 ## page (volume and every control) and a Back button, for the Start menus that
-## have no room for a page of their own (Tutorial, Online Versus). Esc or B
+## have no room for a page of their own (Tutorial). Esc or B
 ## closes it; the screen below stops reading its own Esc while `is_open`.
 
 signal closed

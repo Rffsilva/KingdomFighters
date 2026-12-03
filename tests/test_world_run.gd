@@ -197,7 +197,7 @@ func _positions(sim: CombatSim) -> int:
 func _test_loot() -> void:
 	var map := WorldGenerator.generate(REGION, 3, 1, 3)
 	var chest := WorldLoot.camp_chest(REGION, CHEST_CONFIG, GEAR_POOL, 3, &"barbarian", 3, 0, false)
-	var big := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, 3, 13, 0, &"barbarian", 3, 0)
+	var big := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, 3, 13, &"barbarian", 3, 0)
 	_check(chest.gear.size() <= REGION.chest_gear, "a camp chest holds %d piece" % REGION.chest_gear)
 	_check(chest.gold < big.gold, "and less gold than a dungeon chest")
 	# One loot level (2026-11-11): the monsters' level sets the tier and the gold, the region's depths the rarity.

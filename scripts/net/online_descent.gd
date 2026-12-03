@@ -97,7 +97,6 @@ func _init(world_link: WorldLink, setup: Dictionary, party_ids: Array, resume_in
 		if not joining or seat_ids[k] != link.my_id:
 			presets.append(stats)
 	run = DungeonRun.new(DungeonRun.THEMES[setup.theme], setup.level, setup.seed, members, setup.monster_level)
-	run.mode = setup.mode
 	run.seats = DungeonRun.MAX_PARTY
 	run.made_for = int(setup.get("made_for", 0))
 	run.online = self

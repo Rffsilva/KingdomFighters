@@ -308,13 +308,13 @@ func _test_rewards() -> void:
 			"the server finds it from the theme id")
 	var chest: ChestConfig = load("res://data/loot/chest_config.tres")
 	var pool: GearPool = load("res://data/loot/gear_pool.tres")
-	var base := ChestRoller.roll(chest, pool, 3, 13, 0, &"barbarian", 77, 0)
-	var more := ChestRoller.roll(chest, pool, 3, 13, 0, &"barbarian", 77, 0, false, null, 1)
-	var capped := ChestRoller.roll(chest, pool, 3, 13, 0, &"barbarian", 77, 0, false, null, 99)
+	var base := ChestRoller.roll(chest, pool, 3, 13, &"barbarian", 77, 0)
+	var more := ChestRoller.roll(chest, pool, 3, 13, &"barbarian", 77, 0, false, null, 1)
+	var capped := ChestRoller.roll(chest, pool, 3, 13, &"barbarian", 77, 0, false, null, 99)
 	_check(more.gear.size() == base.gear.size() + chest.fighter_gear_rolls, "a Fighter adds gear rolls")
 	_check(_total(more.jewels) == _total(base.jewels) + chest.fighter_jewel_rolls, "a Fighter adds jewel rolls")
 	_check(capped.gear.size() == base.gear.size() + chest.fighter_gear_rolls * chest.fighter_rolls_max, "the extra rolls are capped")
-	var again := ChestRoller.roll(chest, pool, 3, 13, 0, &"barbarian", 77, 0, false, null, 1)
+	var again := ChestRoller.roll(chest, pool, 3, 13, &"barbarian", 77, 0, false, null, 1)
 	_check(str(again.jewels) == str(more.jewels) and again.gear.size() == more.gear.size(), "the rolls are the same on every machine")
 
 
@@ -345,10 +345,10 @@ func _test_picked_moves() -> void:
 		presets += 1
 		_check(p.ender_pick + p.unique_pick > 0, "%s has a pick" % file)
 		var dressed := FighterStats.new()
-		(load("res://scripts/game/versus.gd") as GDScript).dress(dressed, p)
+		(load("res://scripts/game/fighter_loadout.gd") as GDScript).dress(dressed, p)
 		var pms := WeaponPicks.set_for(p.weapon)
 		_check(pms != null and dressed.weapon.heavy_attack == pms.ender(p.ender_pick) and dressed.weapon.unique == pms.unique(p.unique_pick),
-				"%s: Versus dresses the picked moves" % file)
+				"%s: dressing keeps the picked moves" % file)
 		_check(p.weapon.unique == pms.unique(0), "%s: the preset's own weapon stays the family's" % file)
 	_check(presets >= 20, "the presets were checked (%d)" % presets)
 

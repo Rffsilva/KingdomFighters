@@ -1,5 +1,5 @@
 extends SceneTree
-## Balance check: plays Versus rounds AI vs AI with the presets, headless, and
+## Balance check: plays duel rounds AI vs AI with the presets, headless, and
 ## prints how long rounds last and how much Super gauge each side builds.
 ## Run with:
 ##   godot --headless --path . --script res://tools/balance_sim.gd
@@ -20,9 +20,9 @@ extends SceneTree
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
-## The Versus AI (see versus.gd).
+## The duel AI (data/ai/versus.tres, name kept).
 const AI_PROFILE: AiProfile = preload("res://data/ai/versus.tres")
-const Versus := preload("res://scripts/game/versus.gd")
+const FighterLoadout := preload("res://scripts/game/fighter_loadout.gd")
 const START_POS := [Vector2i(-120, 0), Vector2i(120, 0)]
 const START_FACING := [0, 4]
 ## Rounds that go past this are cut (a 99 second round timer).
@@ -100,7 +100,7 @@ func _init() -> void:
 
 func _fighter(p: FighterStats) -> FighterStats:
 	var f: FighterStats = PLAYER.duplicate()
-	Versus.dress(f, p)
+	FighterLoadout.dress(f, p)
 	if _level > 0 and _level < f.level:
 		# Scale every stat down to the points the level has.
 		for stat in ["strength", "intelligence", "dexterity", "spirit", "carry_weight", "vitality"]:

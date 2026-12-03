@@ -26,25 +26,21 @@ static func difference_percent(config: XpConfig, enemy_level: int, player_level:
 	return clampi(percent, config.difference_min_percent, config.difference_max_percent)
 
 
-static func mode_percent(config: XpConfig, mode: int) -> int:
-	return int(config.mode_percent[clampi(mode, 0, config.mode_percent.size() - 1)])
-
-
 ## What one player gets from a kill: the pool split evenly between the party
 ## (every player counts, near or far), times that player's own level
-## difference and mode.
+## difference and `xp_percent` (a mode's own bonus, 100 when it has none).
 static func kill_xp(config: XpConfig, pool: int, enemy_level: int, player_level: int, party_size: int,
-		mode := 0) -> int:
-	return pool * difference_percent(config, enemy_level, player_level) * mode_percent(config, mode) \
+		xp_percent := 100) -> int:
+	return pool * difference_percent(config, enemy_level, player_level) * xp_percent \
 			/ (maxi(party_size, 1) * 10000)
 
 
 ## What a player's end chest gives: not shared, so no split. The monster
 ## level stands in for the enemy's level in the difference.
 static func chest_xp(config: XpConfig, monster_level: int, dungeon_level: int, player_level: int,
-		mode := 0) -> int:
+		xp_percent := 100) -> int:
 	return config.chest_xp_per_level * maxi(monster_level, 1) * maxi(dungeon_level, 1) \
-			* difference_percent(config, monster_level, player_level) * mode_percent(config, mode) / 10000
+			* difference_percent(config, monster_level, player_level) * xp_percent / 10000
 
 
 ## XP to go from this level to the next (0 at the highest level): the level times the XP per level, the first

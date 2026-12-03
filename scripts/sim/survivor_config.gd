@@ -99,11 +99,22 @@ extends Resource
 @export_group("Rewards")
 ## Character XP: the dungeon kill XP of each kill, at this percent.
 @export var xp_percent := 15
+## What a Survivor run's kills and chest pay on top of a dungeon's (the dungeon's XP times this percent), and its
+## chest's own bonus: more gear and jewel rolls, and the gold lump at this percent.
+@export var kill_xp_bonus_percent := 150
+@export var chest_extra_gear_rolls := 1
+@export var chest_extra_jewel_rolls := 1
+@export var chest_gold_percent := 150
 ## A run that lasted this long (frames) rolls a chest when it ends.
 @export var chest_after_ticks := 18000
 ## The chest's loot depth (ChestConfig, 1 to 4: rarity, jewels and the gold's share) is this plus one for each act
 ## boss that fell, 4 at most; its gear's tier follows the run's top monster level.
 @export var chest_depth_base := 1
+
+
+## The chest's own pay on top (ChestRoller.roll's `bonus`).
+func chest_bonus() -> Dictionary:
+	return {"gear_rolls": chest_extra_gear_rolls, "jewel_rolls": chest_extra_jewel_rolls, "gold_percent": chest_gold_percent}
 
 
 func chest_depth(bosses_killed: int) -> int:

@@ -25,7 +25,7 @@ The two are independent: a level 1 dungeon with level 25 monsters is a valid pic
 
 2. **Shared by the whole party, evenly**: the pool is divided by the number of players, near or far (a mob worth 100 gives 25 to each of 4 players).
 3. **Then each player's own level difference**: +10% for each level the enemy is above that player, -10% for each below, never under 25% or over 150%. A level 15 player gets 50% from level 10 enemies, a level 5 player 150%. In the example, the level 10 player gets 25, the level 15 gets 12 and the level 5 gets 37.
-4. **Then the player's mode (parked 2026-11-13: one difficulty, always Easy)**: Easy x100%, Medium x150%, Hardcore x200% (the gold multipliers).
+4. **Then the mode's own bonus**: dungeons, the Deep and the Open World have none (x100%); Survivor mode and Battles pay x150% (`kill_xp_bonus_percent` in `SurvivorConfig` and `BattleConfig`, passed as `xp_percent`). There are no difficulties (2026-12-03).
 
 Because each extra player adds 35% more enemies to a room but the pool is shared, a party's members each earn less per run than a solo player; the **end chest** below is what is not shared.
 
@@ -33,12 +33,12 @@ Because each extra player adds 35% more enemies to a room but the pool is shared
 Each player's chest gives **125 x monster level x dungeon level** XP (then that player's level difference, using the monster level, and mode). It is **not shared and only comes if you reach the chest**: dying before it, you keep the XP of the kills but not the chest's. The chest is the biggest single chunk of a run.
 
 ## Death
-The XP of kills is **kept** on any death (Medium and Hardcore are parked, 2026-11-13; Hardcore's permadeath ends the character anyway). Medium's penalty stays the items.
+The XP of kills is **kept** on any death.
 
 ## The curve
 XP from level L to L + 1 is **900 x L** (`XpConfig.xp_to_next_per_level`; 300 until 2026-11-11), and the first two levels cost a share of it, **50% and 75%** (`early_need_percent`: 450 and 1,350), so a first run still ends on a level. 29 to 30 takes 26,100, **390,600** in all. XP past level 30 is dropped.
 
-**The target (2026-11-11, Ricardo's pick from the gameplay review, numbers Proposed): each dungeon and its land, played once, cover the dungeon's five levels.** Measured with `tools/pacing_sim.gd` (solo, Easy, monsters at the character's level, nothing repeated):
+**The target (2026-11-11, Ricardo's pick from the gameplay review, numbers Proposed): each dungeon and its land, played once, cover the dungeon's five levels.** Measured with `tools/pacing_sim.gd` (solo, monsters at the character's level, nothing repeated):
 
 | Dungeon, then its land | Before (300 x L) | After (900 x L) | Band ends |
 |---|---|---|---|

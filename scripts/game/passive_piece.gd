@@ -11,7 +11,7 @@ const GLYPHS := {
 	"delver_rare": "star", "delver_jewel": "jewel", "delver_gold": "coin", "delver_potion": "cart", "delver_sand": "hourglass", "delver_study": "scroll",
 	"wanderer_camp": "tent", "wanderer_renown": "crown", "wanderer_unique": "sword", "wanderer_cart": "cart", "wanderer_boss_jewel": "jewel",
 	"survivor_coins": "coin", "survivor_lump": "coin", "survivor_rarity": "star", "survivor_quest": "scroll", "survivor_chest": "clock",
-	"warlord_gold": "sword", "warlord_food": "loaf", "warlord_repair": "wall", "warlord_spoils": "cart", "warlord_fallen": "cross", "warlord_drill": "sword",
+	"warlord_gold": "sword", "warlord_food": "loaf", "warlord_repair": "wall", "warlord_spoils": "cart", "warlord_fallen": "cross",
 	"artisan_success": "anvil", "artisan_insure": "wall", "artisan_gamble": "dice", "artisan_price": "coin", "artisan_salvage": "anvil", "artisan_vault": "wall",
 }
 var passive: StringName = &""

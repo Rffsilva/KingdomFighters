@@ -1,7 +1,7 @@
 class_name ArchetypeBadge
 extends Control
 ## An archetype's badge that reads at a glance even small (to-do sweep 2026-11-12: the weapon icon alone was thin
-## at 26 px on a Versus character tile): an ink disc ringed in the archetype's stat colour (both colours, half and
+## at 26 px on a character tile): an ink disc ringed in the archetype's stat colour (both colours, half and
 ## half, for a hybrid: StatMarks.COLORS), its icon weapon inside. View only.
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")

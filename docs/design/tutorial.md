@@ -17,7 +17,7 @@ Shortened 2026-10-27 (Ricardo's streamlining round 2): the 28 lessons became **1
 - **Intermediate**: Combo routes (Unique into Combo, the long combo, dash attack, dash cancel); Walls; Shield block and guard (block, guard counter, guard dash); Specials and Mana (and a Unique into a Special); Projectiles.
 - **Advanced**: Super and Ultimate (Super, dodge into Super, Ultimate); Super reversal; Poise; Slow; Root; Damage over time; Final test.
 - The corner panel and the cards say the level and the lesson's place in it ("Beginner · Lesson 3 of 4 · Basics"). The tutorial still opens on the first unfinished lesson.
-- **After a level's last lesson a closing card** (the game paused, like a step's card) says what the level taught and where to go next (the Training Room, the Presets tab, Kingdom, Versus), with **Continue** (the next level, or the main menu after Advanced) and **Replay level**.
+- **After a level's last lesson a closing card** (the game paused, like a step's card) says what the level taught and where to go next (the Training Room, the Presets tab, Kingdom, the Duel Pit), with **Continue** (the next level, or the main menu after Advanced) and **Replay level**.
 - **The menu** has the three levels as buttons with their progress ("Beginner 2/4"); the picked level's lessons are listed below by chapter. **Continue** jumps to the first unfinished lesson, **Previous / Next lesson** skip around, **Reset progress** forgets every finished lesson (asks twice).
 - **Controller**: the cards' buttons take the focus (Start, or Continue on a level's card, is focused), so the D-pad or stick walks between them and Show me / Replay level, and A presses the focused one; Enter and A on Start still go through the card's own confirm.
 

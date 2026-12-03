@@ -121,7 +121,6 @@ func _saves_list() -> void:
 
 func _client_run(referee: DungeonReferee, members: Array[Dictionary]) -> DungeonRun:
 	var run := DungeonRun.new(DungeonRun.THEMES[0], 1, referee.run.seed_value, members, referee.run.monster_level)
-	run.mode = referee.run.mode
 	run.seats = DungeonRun.MAX_PARTY
 	return run
 
@@ -401,7 +400,6 @@ func _copying() -> void:
 	var stats := DungeonGame.player_stats(sheet.to_preset(CATALOG.presets, BASE))
 	var run := DungeonRun.new(DungeonRun.THEMES[0], resumed.run.level, resumed.run.seed_value,
 		[{"name": sheet.name, "level": sheet.level, "archetype": sheet.archetype}] as Array[Dictionary], resumed.run.monster_level)
-	run.mode = resumed.run.mode
 	run.seats = DungeonRun.MAX_PARTY
 	run.made_for = resumed.run.made_for
 	var game := DungeonGame.new(run, [] as Array[FighterStats], true)

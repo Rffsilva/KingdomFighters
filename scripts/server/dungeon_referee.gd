@@ -127,7 +127,6 @@ func _init(server_state: ServerState, setup: Dictionary, party_ids: Array, playe
 		party.append({"name": sheet.name, "level": sheet.level, "archetype": sheet.archetype})
 		presets.append(DungeonGame.player_stats(sheet.to_preset(CATALOG.presets, BASE)))
 	run = DungeonRun.new(DungeonRun.THEMES[setup.theme], setup.level, setup.seed, party, setup.monster_level)
-	run.mode = setup.mode
 	run.seats = DungeonRun.MAX_PARTY
 	run.made_for = int(setup.get("made_for", ids.size()))
 	_setup = _setup_of(setup, run)
@@ -148,7 +147,6 @@ func _init(server_state: ServerState, setup: Dictionary, party_ids: Array, playe
 ## The dungeon of a kept game (`kept`, a DungeonSaves entry) with nobody in it.
 func _resume(setup: Dictionary, kept: Dictionary) -> void:
 	run = DungeonRun.new(DungeonRun.THEMES[setup.theme], setup.level, setup.seed, [] as Array[Dictionary], setup.monster_level)
-	run.mode = setup.mode
 	run.seats = DungeonRun.MAX_PARTY
 	run.made_for = int(setup.get("made_for", 1))
 	_setup = _setup_of(setup, run)
@@ -177,7 +175,7 @@ func _resume(setup: Dictionary, kept: Dictionary) -> void:
 
 func _setup_of(setup: Dictionary, dungeon: DungeonRun) -> Dictionary:
 	return {"seed": dungeon.seed_value, "theme": setup.theme, "level": dungeon.level,
-		"monster_level": dungeon.monster_level, "mode": dungeon.mode, "made_for": dungeon.made_for}
+		"monster_level": dungeon.monster_level, "mode": 0, "made_for": dungeon.made_for}
 
 
 ## A referee for the kept game `kept` of `kept_games`: the party's seats are empty
@@ -535,9 +533,8 @@ func _boss_of_seed() -> StringName:
 ## to the character in the account), the gear in the Armory. The answer goes to
 ## player `to` (-1: nobody, they are gone).
 func _pay_chest(span: Dictionary, xp: int, boss: bool, to: int) -> void:
-	var runner_mode: int = run.mode if trusting else game.runner.mode
 	var got := grant_chest(state, span.who.merged({"name": _names[span.seat]}), span.seat, {"level": run.level, "monster_level": run.monster_level,
-		"mode": runner_mode, "seed": run.seed_value, "theme": run.theme.id,
+		"seed": run.seed_value, "theme": run.theme.id,
 		"kingdom": kingdom, "boss_id": span.get("boss_id", &""), "in_time": span.get("in_time", false), "clear_ticks": int(span.get("clear_ticks", 0))}, boss, xp)
 	if got.opened.is_empty():
 		# Nothing was paid (no character to pay): the chest stays unopened, it is
@@ -568,7 +565,7 @@ func _pay_chest(span: Dictionary, xp: int, boss: bool, to: int) -> void:
 
 ## Pays the end chest in seat `seat` into the vault of `who` ({account, slot}):
 ## the chest's XP (`xp`, -1: what it is worth to the character in the account)
-## and its loot. `setup`: {level, monster_level, mode, seed}, and `gear_level` when the
+## and its loot. `setup`: {level, monster_level, seed}, and `gear_level` when the
 ## monsters whose level sets the gear's tier are not `monster_level`'s (a land, a Survivor run). Returns {xp,
 ## levels, opened}. The account need not be online.
 static func grant_chest(server_state: ServerState, who: Dictionary, seat: int, setup: Dictionary, boss: bool,
@@ -578,7 +575,7 @@ static func grant_chest(server_state: ServerState, who: Dictionary, seat: int, s
 		var slot := slot_of(v, who)
 		if got[1] < 0:
 			got[1] = XpRules.chest_xp(DungeonRewards.XP_CONFIG, setup.monster_level, setup.level,
-					DungeonRewards.level_of(v, slot), setup.mode)
+					DungeonRewards.level_of(v, slot))
 		var levels := DungeonRewards.grant(v, slot, got[1], 0, server_state.xp_tenths(str(setup.get("kingdom", ""))))
 		var depth: int = DungeonRun.DEEP.depth_of(int(setup.monster_level)) if setup.has("theme") else 0
 		var deep := {"depth": 0, "first": false, "weekly": 0}
@@ -596,7 +593,7 @@ static func grant_chest(server_state: ServerState, who: Dictionary, seat: int, s
 		elif setup.has("perks"):
 			# An Open World or Survivor chest: the keeper read the Kingdom's ranks on the server (Wanderer, Survivor).
 			perks = setup.perks
-		got[0] = {"levels": levels, "deep_first": deep.first, "weekly": deep.weekly, "opened": DungeonRewards.chest(v, slot, seat, setup.level, int(setup.get("gear_level", setup.monster_level)), setup.mode,
+		got[0] = {"levels": levels, "deep_first": deep.first, "weekly": deep.weekly, "opened": DungeonRewards.chest(v, slot, seat, setup.level, int(setup.get("gear_level", setup.monster_level)),
 				setup.seed, boss, DungeonRewards.fighters_guarding(setup.get("theme", &""), setup.level),
 				StringName(setup.get("boss_id", &"")), setup.get("boss_kills", []), bool(setup.get("survivors", false)),
 				deep.depth, deep.first, perks)})
@@ -732,7 +729,7 @@ static func close_live(server_state: ServerState, kept_games: DungeonSaves, entr
 	var paid := 0
 	if entry.get("cleared", false):
 		var setup: Dictionary = entry.setup
-		var rolled := {"level": int(setup.level), "monster_level": int(setup.monster_level), "mode": int(setup.mode),
+		var rolled := {"level": int(setup.level), "monster_level": int(setup.monster_level),
 			"seed": int(setup.seed), "theme": DungeonRun.THEMES[int(setup.theme)].id}
 		for m in entry.get("members", []):
 			# A deleted account has nobody to pay.

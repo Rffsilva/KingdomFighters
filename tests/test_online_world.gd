@@ -378,12 +378,12 @@ func _yard_duel(net: Net, yard, guest: Player) -> void:
 	guest.link.ready_at(1)
 	tick.call(5)
 	_check(yard.duel != null and guest.duel != null, "both marks start the duel")
-	_check(yard.view.sim == yard.duel.match_state.sim and yard.view.versus_names.size() == 2, "the view shows the duel")
+	_check(yard.view.sim == yard.duel.match_state.sim and yard.view.duel_names.size() == 2, "the view shows the duel")
 	tick.call(60, true)
 	_check(yard.duel.match_state.sim.tick > 30, "the duel advances")
 	yard._back()
 	tick.call(10, true)
-	_check(yard.duel == null and yard.view.sim == yard.sim and yard.view.versus_names.is_empty(), "giving up puts the courtyard back")
+	_check(yard.duel == null and yard.view.sim == yard.sim and yard.view.duel_names.is_empty(), "giving up puts the courtyard back")
 	_check(guest.results == [1], "and the other player wins")
 	# The Pit Marshal's challenge: pick a player in the yard, they accept, and the ordinary duel starts.
 	var gid: int = guest.link.my_id
@@ -465,7 +465,7 @@ func _yard_watch(net: Net, yard, guest: Player) -> void:
 	_check(yard.duel == null and yard.watcher != null, "two others dueling: the courtyard watches, it doesn't fight")
 	tick.call(150)
 	_check(yard.watcher.frame > 30 and yard.view.sim == yard.watcher.match_state.sim, "from the seat the duel is in the view")
-	_check(yard.view.versus_names.size() == 2, "with both fighters' bars")
+	_check(yard.view.duel_names.size() == 2, "with both fighters' bars")
 	yard._back()
 	tick.call(2)
 	_check(not yard.watching and yard.view.sim == yard.sim, "standing up shows the courtyard again")
