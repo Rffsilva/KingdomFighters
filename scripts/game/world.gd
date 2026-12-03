@@ -523,10 +523,11 @@ func _online_tick(state: Dictionary) -> bool:
 		view.local_fighters = [me] as Array[int]
 		view.on_step(sim.events)
 		_read_events(online.game.step_events())
-	if not online.session.late_events.is_empty():
-		view.play_late(online.session.late_events)
-		_read_events(online.session.late_events)
-		online.session.late_events.clear()
+	var late := online.late_events()
+	if not late.is_empty():
+		view.play_late(late)
+		_read_events(late)
+		online.clear_late_events()
 	return true
 
 
@@ -542,6 +543,7 @@ func _go_up_online() -> void:
 	if server_pays and VaultSync.service() != null:
 		VaultSync.service().refresh()
 	_left = true
+	online.leave()
 	online.link.leave_descent()
 	online.link.release_listeners()
 	var back: Dictionary = online.resume.duplicate()
@@ -891,6 +893,7 @@ func _exit_tree() -> void:
 	SceneRelease.drop(alive)
 	SceneRelease.drop(painter)
 	if online != null and not _left:
+		online.leave()
 		online.link.leave_descent()
 
 

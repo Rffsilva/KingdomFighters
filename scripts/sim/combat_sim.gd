@@ -71,6 +71,15 @@ var owner_net := false
 ## move holds its first frame this many ticks more, so the start that was sent reaches the other screens in time.
 ## 0 (every other game): nothing is held.
 var owner_lead_ticks := 0
+## Party netcode (the host's machine): called (fighter index, damage, status resource path) when a hazard of the
+## world (a boss's field, a mud patch, a trap plate) would hurt a replica: the machine that owns that fighter is told
+## and decides. Empty (every other game): the hazard is dropped, as before.
+var owner_hazard_sink: Callable
+## Party netcode, a guest's machine with a horde (Survivors): a monster that is free (no action) and further than this
+## many pixels from every fighter this machine owns is not thought about, moved by its own timers or pushed this tick:
+## the host's snapshots place it and set its Health. 0 (every other game): every monster is simulated.
+var owner_far_px := 0
+var _far: Array[bool] = []
 
 
 ## Wall lookup for the clamp (see _build_wall_grid): squares of this many px.
@@ -152,6 +161,27 @@ func slot_holders(team: int) -> Array[FighterState]:
 	return _slot_holders_by_team[team]
 
 
+## Fills `_far` (see `owner_far_px`); empty when the hook is off.
+func _mark_far() -> void:
+	_far.clear()
+	if owner_far_px <= 0 or not scripted_monsters:
+		return
+	var limit := owner_far_px * UNITS_PER_PX
+	var mine: Array[Vector2i] = []
+	for f in fighters:
+		if not f.stats.replica and f.stats.ai == null and f.status != FighterState.Status.KO:
+			mine.append(f.pos)
+	for f in fighters:
+		var far := false
+		if f.stats.ai != null and f.status == FighterState.Status.FREE and not f.dormant and not BossRules.is_boss(f):
+			far = true
+			for at in mine:
+				if absi(f.pos.x - at.x) <= limit and absi(f.pos.y - at.y) <= limit:
+					far = false
+					break
+		_far.append(far)
+
+
 ## `f` chose the AI's ATTACK mode: it counts for the slots from here on.
 func note_slot_holder(f: FighterState) -> void:
 	if _slot_holders_by_team.has(f.stats.team) and not _slot_holders_by_team[f.stats.team].has(f):
@@ -167,6 +197,7 @@ func step(inputs: Array[SimInput]) -> void:
 	# Every fighter decides from the same state before anyone acts, so the
 	# order of the fighters doesn't matter.
 	var resolved: Array[SimInput] = []
+	_mark_far()
 	for i in fighters.size():
 		if BossRules.is_boss(fighters[i]):
 			BossRules.step(self, i)
@@ -175,6 +206,9 @@ func step(inputs: Array[SimInput]) -> void:
 	_deciding = true
 	for i in fighters.size():
 		var input: SimInput
+		if not _far.is_empty() and _far[i]:
+			resolved.append(_idle)
+			continue
 		if fighters[i].stats.ai:
 			input = _idle if fighters[i].dormant or scripted_monsters else EnemyAi.think(self, i)
 		elif fighters[i].stats.ai_attack_interval > 0:
@@ -191,6 +225,8 @@ func step(inputs: Array[SimInput]) -> void:
 	_deciding = false
 	for i in fighters.size():
 		var f := fighters[i]
+		if not _far.is_empty() and _far[i]:
+			continue
 		if f.dormant and f.status == FighterState.Status.FREE and f.hitstop_ticks == 0 and f.buffered == null:
 			# A sleeping monster with nothing to do: an empty input changes only this.
 			f.defense_held = false
@@ -208,7 +244,8 @@ func step(inputs: Array[SimInput]) -> void:
 	_resolve_hits()
 	_expire_projectiles()
 	for i in fighters.size():
-		_advance_timers(fighters[i], i)
+		if _far.is_empty() or not _far[i]:
+			_advance_timers(fighters[i], i)
 	_separate_fighters()
 	for f in fighters:
 		var before := f.pos
@@ -2415,6 +2452,8 @@ func _bat_bombs(f: FighterState, index: int) -> void:
 func hazard_hit(index: int, damage: int) -> void:
 	var t := fighters[index]
 	if owner_net and t.stats.replica:
+		if owner_hazard_sink.is_valid():
+			owner_hazard_sink.call(index, damage, "")
 		return
 	if t.status == FighterState.Status.KO or t.is_invulnerable() or t.airborne_ticks > 0:
 		return
@@ -2691,6 +2730,8 @@ func _collects(f: FighterState) -> bool:
 ## higher ranks; a root does nothing while `t` is immune to roots.
 func apply_status(t: FighterState, s: BuffData, longer_percent := 0) -> void:
 	if owner_net and t.stats.replica:
+		if owner_hazard_sink.is_valid() and s.resource_path != "":
+			owner_hazard_sink.call(fighters.find(t), 0, s.resource_path)
 		return
 	if s.rooted and t.root_immunity_ticks > 0:
 		return
@@ -3985,6 +4026,8 @@ func _separate_fighters() -> void:
 		# players on one spot would otherwise slide away together, each side's own
 		# character being the truth.
 		out.append(f.status == FighterState.Status.KO or f.stats.replica or _passing_through(f))
+		if not _far.is_empty() and _far[out.size() - 1]:
+			out[out.size() - 1] = true
 	if count < SEPARATE_GRID_MIN:
 		for i in count:
 			if out[i]:

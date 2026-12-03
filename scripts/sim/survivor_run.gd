@@ -65,6 +65,11 @@ var events: Array[Dictionary] = []
 var recipes := {}
 ## The last boss's fighter slot once it is out, else -1.
 var last_boss := -1
+## Party netcode (the host's SurvivorGame turns it on): what the guests must hear, as it happens: each monster put in a
+## slot, each shard dropped. The game drains them (`SurvivorGame.owner_drain_notes`).
+var log_party := false
+var spawn_log: Array[Dictionary] = []
+var shard_log: Array[Dictionary] = []
 var _rng := 1
 var _ko_at := {}
 var _counted := {}
@@ -188,6 +193,13 @@ func step() -> void:
 	_recycle_far()
 	_move_shards()
 	tick += 1
+
+
+## A party member's machine (OwnerSession, a guest): the host decides the horde, the shards and the clock; nothing here
+## hurts a player that the fighters' own actions do not. The shards on the ground fly toward the nearest player on this
+## screen too (they are the host's: nothing is counted here, the host's picture of them comes now and then).
+func step_victim() -> void:
+	_move_shards(false)
 
 
 ## Each act's end: its boss comes, and the next act's race takes over. At the
@@ -326,7 +338,7 @@ func _recycle_far() -> void:
 
 ## Shards in reach of a player fly to the nearest one; those it touches are
 ## taken. A run level comes each time enough are held.
-func _move_shards() -> void:
+func _move_shards(credit := true) -> void:
 	var speed := config.shard_speed_px * CombatSim.UNITS_PER_PX / CombatSim.TICKS_PER_SECOND
 	var k := 0
 	while k < shard_pos.size():
@@ -338,7 +350,8 @@ func _move_shards() -> void:
 		var d := p.pos - shard_pos[k]
 		var far := maxi(absi(d.x), absi(d.y))
 		if far <= take and d.x * d.x + d.y * d.y <= take * take:
-			_gain_shards(shard_value[k])
+			if credit:
+				_gain_shards(shard_value[k])
 			shard_pos.remove_at(k)
 			shard_value.remove_at(k)
 			continue
@@ -360,6 +373,8 @@ func _gain_shards(n: int) -> void:
 
 
 func _drop_shard(at: Vector2i, value: int) -> void:
+	if log_party:
+		shard_log.append({"k": "shard", "x": at.x, "y": at.y, "v": value})
 	if shard_pos.size() >= config.max_shards:
 		shard_value[shard_value.size() - 1] += value
 		return
@@ -459,6 +474,9 @@ func _place(stats: FighterStats, recipe: Dictionary, at: Vector2i) -> int:
 	else:
 		slot = sim.add_fighter(stats, spot, facing)
 	sim.fighters[slot].provoked_by = near
+	if log_party:
+		spawn_log.append({"k": "spawn", "slot": slot, "v": tick, "recipe": recipe.duplicate(), "x": spot.x, "y": spot.y,
+			"facing": facing})
 	recipes[slot] = recipe
 	top_level = maxi(top_level, int(recipe.level))
 	return slot

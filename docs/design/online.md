@@ -79,6 +79,7 @@ Messages added: `I`, `A`, `c`, `t`, `Z` and a longer `G`. The game server has to
 
 
 **Co-op descents on the owner's netcode (built 2026-12-03, step 7b, [online-combat.md](online-combat.md#party-netcode-the-owner-decides-proposed)).** Items 3 to 5 above (rollback, what a rollback restores, leaving) are `PartySession`, now behind `?kf_net=rollback` (`PartyNet`); the default is `OwnerSession`: every machine plays its own fighter and nothing rewinds, the host (the lowest seat) runs the monsters, rooms, gates, kills and the Deep's clock, a leaver frees the seat, a joiner is sent the game as text by the host (the room still picks the seat and tells everybody), and **the host leaving no longer ends the run**: the lowest remaining seat becomes host. A descent is still one floor; the next floor is a new descent. `WorldLink` carries it with `o|to|text` (guest to host to guest) and `O|text` (direct), see `OwnerRoomTransport`.
+**Survivors and the Open World on the owner's netcode (built 2026-12-03, step 8a).** Both play on `OwnerSession` by default (`?kf_net=rollback` plays them on `PartySession` as before); see [online-combat.md](online-combat.md#party-netcode-the-owner-decides-proposed) for the notes, the hazard relay and the snapshot budget. Sieges stay on PartySession.
 
 ## How it is built
 Not rollback (the courtyard itself; duels and descents are): nobody simulates anyone else's character for real, and a player's own character is never rewound, so walking feels the same as alone.

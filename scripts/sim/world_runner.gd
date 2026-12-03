@@ -124,6 +124,16 @@ func step() -> void:
 	tick += 1
 
 
+## A party member's machine (OwnerSession, a guest): the host decides camps, bosses and kills and tells this machine
+## when a hazard of theirs hurts its fighter (CombatSim.owner_hazard_sink); the Soak Spring heals whoever stands in it
+## on this screen.
+func step_victim() -> void:
+	if sim.tick % LOOK_EVERY == 0:
+		var keep := events.size()
+		_spring()
+		events.resize(keep)
+
+
 func _everyone_down() -> bool:
 	for p in players:
 		if sim.fighters[p].status != FighterState.Status.KO:

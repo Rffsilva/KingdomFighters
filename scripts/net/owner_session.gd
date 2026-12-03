@@ -40,6 +40,9 @@ const KIND_WORLD := 3
 const KIND_HELLO := 4
 ## A hit on the tombstone of the player that owns the target fighter (to that player; `dmg` carries the attacker).
 const KIND_REVIVE := 5
+## News of the game's own that must arrive (a spawn the host made, a card a player picked, a hazard that hurt a player):
+## a list of small dictionaries (`owner_drain_notes`), applied by `owner_apply_note`, in any order.
+const KIND_NOTE := 6
 ## What a Skill with its tree baked in travels as (see `_key_of`).
 const BAKED_MARK := "@baked|"
 const SNAP := 1
@@ -54,6 +57,8 @@ const OFFSET_WINDOW := 20
 const KO_LISTED_SNAPSHOTS := 6
 ## The head start a host gives a telegraphed monster action (Proposed 12 ticks, 200 ms), for `make_game`.
 const DEFAULT_LEAD := 12
+## A guest shows a monster the host has not described for a while where it was going (ticks, at most).
+const EXTRAPOLATE_TICKS := 24
 
 ## Snapshots go out every this many ticks (3 = twenty a second).
 var send_every := 3
@@ -70,10 +75,23 @@ var silence_ticks := 240
 ## Whether a started monster action is aligned to the host's clock (see the header). Off: it starts when the news
 ## arrives, as in step 6.
 var announce_ahead := false
+## Most monsters one snapshot lists (0: every awake one). With a limit, the monsters nearest the machine it goes to
+## and the ones it heard of longest ago come first (a horde of a hundred does not fit a snapshot).
+var snapshot_budget := 0
+## A monster's attack start goes only to the machines whose fighter is within this many pixels of it (0: to all).
+var relevance_px := 0
+## Every this many world states the host sends the whole of it, the ones between are `owner_world_state(false)`
+## (0: all whole). Only for a game with `owner_light_states`.
+var full_every := 0
 ## The characters of the seats (a Callable: seat -> FighterStats), for a player who sits down in a game in progress.
 var roster: Callable
 
+## The game this machine plays: a DungeonGame (tests read it by this name), a SurvivorGame or a WorldGame (`_g`, the same
+## contract, see the header).
 var game: DungeonGame
+var _g
+## `game.sim`, typed.
+var _sim: CombatSim
 var seat: int
 var seats: int
 var link: OwnerTransport
@@ -114,6 +132,8 @@ var world_rejected := 0
 var world_bytes := 0
 var join_bytes := 0
 var took_over := 0
+var notes_sent := 0
+var notes_applied := 0
 
 var _out: Array = []
 var _next_seq: Array[int] = []
@@ -144,6 +164,19 @@ var _hello_at := 0
 var _hello_sent_at := -100000
 var _extras_tick := {}
 var _ko_seen := {}
+var _note_out: Array = []
+var _hazards: Array = []
+var _force_full := true
+var _beats := 0
+## peer -> {fighter index: the snapshot number it was last listed in}
+var _listed: Array = []
+## The sample each remote fighter was shown at this tick (the pin after the step reuses it).
+var _shown := {}
+var _game_notes := false
+var _game_hooks := false
+var _game_pause := false
+## Updates in which the game stood still (a hand of cards held the party).
+var paused_ticks := 0
 
 
 ## A game for machine `my_seat`: each fighter of `presets` is a copy, and everyone else's is a replica. Machine 0
@@ -164,16 +197,21 @@ static func make_game(run: DungeonRun, presets: Array[FighterStats], my_seat: in
 
 ## `members`: the seats that have a machine now (empty: all of them). `newcomer`: this machine comes late, its game
 ## was built with the others' seats and waits for the host's game (`host_seat` is told by whoever invited it).
-func _init(dungeon_game: DungeonGame, my_seat: int, party_size: int, transport: OwnerTransport, members: Array = [],
+func _init(dungeon_game, my_seat: int, party_size: int, transport: OwnerTransport, members: Array = [],
 		newcomer := false, host_seat := 0) -> void:
-	game = dungeon_game
+	_g = dungeon_game
+	game = dungeon_game as DungeonGame
+	_sim = _g.sim
 	seat = my_seat
 	seats = party_size
 	link = transport
-	own = game.runner.players[seat]
+	own = _g.runner.players[seat]
 	host = host_seat
-	announce_ahead = game.sim.owner_lead_ticks > 0
+	announce_ahead = _sim.owner_lead_ticks > 0
 	joining = newcomer
+	_game_notes = _g.has_method("owner_drain_notes")
+	_game_hooks = _g.has_method("owner_before_step")
+	_game_pause = _g.has_method("owner_paused")
 	for p in seats:
 		_out.append([])
 		_next_seq.append(1)
@@ -184,11 +222,14 @@ func _init(dungeon_game: DungeonGame, my_seat: int, party_size: int, transport: 
 		_rto.append(float(resend_ticks))
 		_srtt.append(-1.0)
 		_heard.append(0)
+		_listed.append({})
 		present.append(members.is_empty() or p in members or p == seat)
-	for i in game.sim.fighters.size():
-		_serial_seen[i] = game.sim.fighters[i].action_serial
+	for i in _sim.fighters.size():
+		_serial_seen[i] = _sim.fighters[i].action_serial
 	if joining:
 		present[seat] = true
+	if is_host():
+		_sim.owner_hazard_sink = Callable(self, "_hazard")
 
 
 func is_host() -> bool:
@@ -199,9 +240,9 @@ func is_host() -> bool:
 func update(input: SimInput) -> void:
 	if left:
 		return
-	var sim := game.sim
+	var sim := _sim
 	if not is_host():
-		game.runner.events.clear()
+		_g.runner.events.clear()
 	_now += 1
 	_receive()
 	if joining:
@@ -210,6 +251,14 @@ func update(input: SimInput) -> void:
 		return
 	_check_silence()
 	_show_remote()
+	if _game_hooks:
+		_g.owner_before_step(is_host(), seat, input)
+		if _game_pause and _g.owner_paused():
+			# A hand of cards holds the party (Survivors): nothing is played, the news goes on.
+			paused_ticks += 1
+			_note_notes()
+			_flush()
+			return
 	var inputs: Array[SimInput] = []
 	for i in sim.fighters.size():
 		inputs.append(input if i == own else null)
@@ -220,21 +269,24 @@ func update(input: SimInput) -> void:
 			if m.status != FighterState.Status.KO:
 				_before[i] = Vector3i(m.health_milli, m.poise_milli, m.barrier_milli)
 	if is_host():
-		game.runner.step()
-		_world_events.append_array(game.runner.events)
+		_g.runner.step()
+		_world_events.append_array(_g.runner.events)
 	else:
-		game.runner.step_victim()
+		_g.runner.step_victim()
 	sim.step(inputs)
 	ticks_played += 1
 	if not is_host():
 		_report_hits()
 		_note_hit_starts()
+	if _game_hooks:
+		_g.owner_after_step(is_host(), seat)
 	_pin_remote()
 	_note_starts()
 	_report_pokes()
 	if is_host():
 		_note_world()
 		_note_hit_starts()
+	_note_notes()
 	_flush()
 
 
@@ -256,7 +308,7 @@ func leave() -> void:
 
 func _put_header(b: StreamPeerBuffer, to: int, flags: int) -> void:
 	b.put_u8(seat)
-	b.put_u32(game.sim.tick)
+	b.put_u32(_sim.tick)
 	b.put_u32(_contig[to] if to < seats else 0)
 	b.put_u8(flags)
 	b.put_u8(epoch)
@@ -264,7 +316,7 @@ func _put_header(b: StreamPeerBuffer, to: int, flags: int) -> void:
 
 
 func _note_starts() -> void:
-	var sim := game.sim
+	var sim := _sim
 	var watch: Array[int] = [own]
 	if is_host():
 		for i in range(seats, sim.fighters.size()):
@@ -280,23 +332,30 @@ func _note_starts() -> void:
 		if i >= seats:
 			_expect[i] = [f.action_serial, sim.tick - 1, f.windup_total > 0]
 		for p in seats:
-			if p != seat and present[p]:
+			if p != seat and present[p] and (relevance_px <= 0 or i < seats or _near_seat(i, p)):
 				_queue({"kind": KIND_START, "idx": i, "hash": h, "facing": f.facing, "ax": f.aim_dir.x,
 					"ay": f.aim_dir.y, "tick": sim.tick - 1}, p)
 
 
+## Whether monster `i` is within `relevance_px` of seat `p`'s fighter on this machine.
+func _near_seat(i: int, p: int) -> bool:
+	var d: Vector2i = _sim.fighters[i].pos - _sim.fighters[_g.runner.players[p]].pos
+	var far := relevance_px * CombatSim.UNITS_PER_PX
+	return absi(d.x) <= far and absi(d.y) <= far
+
+
 ## A hit on another player's tombstone goes to that player.
 func _report_pokes() -> void:
-	for e in game.sim.events:
+	for e in _sim.events:
 		if e.type != &"tombstone_poke":
 			continue
-		var p := game.runner.players.find(e.target)
+		var p: int = _g.runner.players.find(e.target)
 		if p >= 0 and p != seat and present[p]:
 			_queue({"kind": KIND_REVIVE, "idx": e.target, "dmg": e.attacker, "bar": 0, "poise": 0}, p)
 
 
 func _report_hits() -> void:
-	var sim := game.sim
+	var sim := _sim
 	for i in _before:
 		var m := sim.fighters[i]
 		var b: Vector3i = _before[i]
@@ -310,12 +369,19 @@ func _report_hits() -> void:
 
 ## The host tells the guests the world when it changed (at once) and now and then (a heartbeat).
 func _note_world() -> void:
-	var sig := game.owner_world_signature()
+	var sig: int = _g.owner_world_signature()
 	if sig == _world_sig and _now - _world_at < world_every:
 		return
 	_world_sig = sig
 	_world_at = _now
-	var w := game.owner_world_state()
+	_beats += 1
+	var w: Dictionary
+	if _g.get("owner_light_states") == true:
+		var full := _force_full or full_every <= 0 or _beats % full_every == 0
+		_force_full = false
+		w = _g.owner_world_state(full)
+	else:
+		w = _g.owner_world_state()
 	w["events"] = _world_events
 	_world_events = []
 	var raw := var_to_bytes(w)
@@ -335,7 +401,7 @@ func _note_world() -> void:
 				old.blob = PackedByteArray()
 				old.raw = 0
 				old.evs = []
-		var entry := {"kind": KIND_WORLD, "idx": 0, "wserial": game.sim.tick, "raw": raw.size(), "blob": blob, "evs": w.events}
+		var entry := {"kind": KIND_WORLD, "idx": 0, "wserial": _sim.tick, "raw": raw.size(), "blob": blob, "evs": w.events}
 		if not carried.is_empty():
 			# The carried events travel inside the dictionary: rebuild it for this peer.
 			var w2 := w.duplicate()
@@ -347,6 +413,39 @@ func _note_world() -> void:
 			entry.raw = raw2.size()
 			entry.blob = raw2.compress(FileAccess.COMPRESSION_ZSTD)
 		_queue(entry, p)
+
+
+## The game's own news (`owner_drain_notes`) and the hazards that hurt other players go out, each to its machines.
+func _note_notes() -> void:
+	var list: Array = []
+	if _game_notes:
+		list.append_array(_g.owner_drain_notes(is_host()))
+	if not _hazards.is_empty():
+		list.append_array(_hazards)
+		_hazards = []
+	if list.is_empty():
+		return
+	for p in seats:
+		if p == seat or not present[p]:
+			continue
+		var mine: Array = []
+		for n in list:
+			var to: int = n.get("to", -1)
+			if to < 0 or to == p:
+				mine.append(n)
+		if mine.is_empty():
+			continue
+		var raw := var_to_bytes(mine)
+		_queue({"kind": KIND_NOTE, "idx": 0, "wserial": 0, "raw": raw.size(), "blob": raw.compress(FileAccess.COMPRESSION_ZSTD),
+			"evs": []}, p)
+		notes_sent += 1
+
+
+## The sim's hazard of the world would hurt the fighter `idx`, another player's here: its machine is told.
+func _hazard(idx: int, damage: int, status_path: String) -> void:
+	var p: int = _g.runner.players.find(idx)
+	if p >= 0 and p != seat and present[p]:
+		_hazards.append({"k": "hazard", "to": p, "dmg": damage, "st": status_path})
 
 
 func _queue(e: Dictionary, to: int) -> void:
@@ -370,11 +469,11 @@ func _hash_of(a: ActionData) -> int:
 
 
 ## How an action travels: its file, or for a Skill with its tree baked in (a copy made at run time, no file of its own)
-## the file it was made from and the effects baked in, as StateCodec does for a saved game.
+## the file it was made from and the effects baked in, as StateCodec does for a saved _g.
 func _key_of(a: ActionData) -> String:
 	if a.resource_path == "" and a.baked_from != "":
 		return "%s%s|%s" % [BAKED_MARK, a.baked_from, var_to_str(a.baked_fx)]
-	return a.resource_path
+	return a.resource_path if a.resource_path != "" else a.shown_as
 
 
 func _action_of(key: String) -> ActionData:
@@ -411,7 +510,7 @@ func _hello() -> void:
 ## too long for an ack.
 func _flush() -> void:
 	var now := _now
-	var with_snap := game.sim.tick % send_every == 0
+	var with_snap := (_now if _game_pause and _g.owner_paused() else _sim.tick) % send_every == 0
 	if with_snap:
 		_snap_count += 1
 	for p in seats:
@@ -433,7 +532,7 @@ func _send(to: int, with_snap: bool, due: Array) -> void:
 	var b := StreamPeerBuffer.new()
 	_put_header(b, to, (SNAP if with_snap else 0) | (EVENTS if not due.is_empty() else 0))
 	if with_snap:
-		_put_snapshot(b)
+		_put_snapshot(b, to)
 	if not due.is_empty():
 		b.put_u8(due.size())
 		for e in due:
@@ -461,14 +560,14 @@ func _put_fighter(b: StreamPeerBuffer, f: FighterState) -> void:
 	b.put_u16(clampi(f.stun_ticks, 0, 65535))
 
 
-func _put_snapshot(b: StreamPeerBuffer) -> void:
-	_put_fighter(b, game.sim.fighters[own])
+func _put_snapshot(b: StreamPeerBuffer, to: int) -> void:
+	_put_fighter(b, _sim.fighters[own])
 	if not is_host():
 		return
 	var sweep := _snap_count % SWEEP_EVERY == 0
 	var list: Array[int] = []
-	for i in range(seats, game.sim.fighters.size()):
-		var f := game.sim.fighters[i]
+	for i in range(seats, _sim.fighters.size()):
+		var f := _sim.fighters[i]
 		# Sleepers and the fallen are only listed now and then (the fallen for a few snapshots after they fall, so
 		# the kill shows at once): they change rarely, and the sweep tells whoever missed it.
 		var fresh_ko := false
@@ -478,11 +577,17 @@ func _put_snapshot(b: StreamPeerBuffer) -> void:
 			fresh_ko = _snap_count - _ko_seen[i] < KO_LISTED_SNAPSHOTS
 		elif _ko_seen.has(i):
 			_ko_seen.erase(i)
-		if sweep or fresh_ko or not (f.dormant or f.status == FighterState.Status.KO):
+		var listed := sweep or fresh_ko or not (f.dormant or f.status == FighterState.Status.KO)
+		if snapshot_budget > 0 and f.status == FighterState.Status.KO and not fresh_ko:
+			# (a horde's fallen are told by `fresh_ko`: a sweep would list every corpse)
+			listed = false
+		if listed:
 			list.append(i)
+	if snapshot_budget > 0 and list.size() > snapshot_budget:
+		list = _within_budget(list, to)
 	b.put_u16(list.size())
 	for i in list:
-		var f := game.sim.fighters[i]
+		var f := _sim.fighters[i]
 		b.put_u16(i)
 		_put_fighter(b, f)
 		b.put_32(f.poise_milli)
@@ -500,6 +605,31 @@ func _put_snapshot(b: StreamPeerBuffer) -> void:
 			b.put_u16(clampi(f.floor_ticks, 0, 65535))
 
 
+## The `snapshot_budget` monsters of `list` this snapshot to machine `to` carries: the fallen first (the kill shows at
+## once), then by how long since each was last listed to it, the ones near that machine's fighter counting more.
+func _within_budget(list: Array[int], to: int) -> Array[int]:
+	var sim: CombatSim = _sim
+	var at: Vector2i = sim.fighters[_g.runner.players[to]].pos if to < seats else Vector2i.ZERO
+	var heard: Dictionary = _listed[to] if to < seats else {}
+	var scored: Array = []
+	for i in list:
+		var f := sim.fighters[i]
+		var age: int = _snap_count - heard.get(i, -1000)
+		var d := f.pos - at
+		var px := maxi(absi(d.x), absi(d.y)) / CombatSim.UNITS_PER_PX
+		var weight := 4 if px < 300 else (2 if px < 700 else 1)
+		var score := age * weight
+		if f.status == FighterState.Status.KO:
+			score += 100000 - (_snap_count - _ko_seen.get(i, _snap_count)) * 1000
+		scored.append([score, i])
+	scored.sort_custom(func(a, c): return a[0] > c[0])
+	var out: Array[int] = []
+	for k in snapshot_budget:
+		out.append(scored[k][1])
+		heard[scored[k][1]] = _snap_count
+	return out
+
+
 func _put_event(b: StreamPeerBuffer, e: Dictionary, to: int) -> void:
 	b.put_u32(e.seq)
 	b.put_u8(e.kind)
@@ -509,7 +639,7 @@ func _put_event(b: StreamPeerBuffer, e: Dictionary, to: int) -> void:
 		b.put_32(e.poise)
 		b.put_32(e.bar)
 		return
-	if e.kind == KIND_WORLD:
+	if e.kind == KIND_WORLD or e.kind == KIND_NOTE:
 		b.put_u32(e.wserial)
 		b.put_u32(e.raw)
 		b.put_u32(e.blob.size())
@@ -628,10 +758,10 @@ func _keep(idx: int, sample: Array) -> void:
 
 func _read_snapshot(b: StreamPeerBuffer, from: int, their_tick: int) -> void:
 	var offs: Array = _offsets[from]
-	offs.append(their_tick - game.sim.tick)
+	offs.append(their_tick - _sim.tick)
 	if offs.size() > OFFSET_WINDOW:
 		offs.pop_front()
-	_keep(game.runner.players[from], _read_fighter(b, their_tick))
+	_keep(_g.runner.players[from], _read_fighter(b, their_tick))
 	if from != host:
 		return
 	var n := b.get_u16()
@@ -644,7 +774,7 @@ func _read_snapshot(b: StreamPeerBuffer, from: int, their_tick: int) -> void:
 		if flags & 2:
 			m[9] = {"barrier": b.get_32(), "phase": b.get_u8(), "on": b.get_u8(), "rx": b.get_32(), "ry": b.get_32(),
 				"rt": b.get_u16(), "fx": b.get_32(), "fy": b.get_32(), "ft": b.get_u16()}
-		if i >= game.sim.fighters.size():
+		if i >= _sim.fighters.size():
 			unknown_fighters += 1
 			continue
 		_keep(i, m)
@@ -658,10 +788,10 @@ func _boss_extras(i: int, x: Dictionary, their_tick: int) -> void:
 	if _extras_tick.get(i, -1) >= their_tick:
 		return
 	_extras_tick[i] = their_tick
-	var f := game.sim.fighters[i]
+	var f := _sim.fighters[i]
 	f.barrier_milli = x.barrier
 	f.boss_phase = maxi(f.boss_phase, x.phase)
-	var age := clampi(game.sim.tick + _clock_offset() - their_tick, 0, 600)
+	var age := clampi(_sim.tick + _clock_offset() - their_tick, 0, 600)
 	if x.on & 1 and (not f.ring_on or absi(f.ring_ticks - (x.rt + age)) > 6):
 		f.ring_on = true
 		f.ring_center = Vector2i(x.rx, x.ry)
@@ -681,7 +811,7 @@ func _read_event(b: StreamPeerBuffer, from: int) -> void:
 		e["dmg"] = b.get_32()
 		e["poise"] = b.get_32()
 		e["bar"] = b.get_32()
-	elif kind == KIND_WORLD:
+	elif kind == KIND_WORLD or kind == KIND_NOTE:
 		e["wserial"] = b.get_u32()
 		e["raw"] = b.get_u32()
 		var size := b.get_u32()
@@ -711,9 +841,12 @@ func _read_event(b: StreamPeerBuffer, from: int) -> void:
 
 
 func _apply_event(e: Dictionary, from: int) -> void:
-	var sim := game.sim
+	var sim := _sim
 	if e.kind == KIND_WORLD:
 		_apply_world(e, from)
+		return
+	if e.kind == KIND_NOTE:
+		_apply_note(e, from)
 		return
 	if e.kind == KIND_HELLO:
 		return
@@ -743,7 +876,7 @@ func _apply_event(e: Dictionary, from: int) -> void:
 			f.poise_milli += e.poise
 			if f.poise_milli >= sim.poise_max_of(f) * 1000:
 				sim._stun(f, e.idx)
-		sim.add_threat(f, game.runner.players[from], sim.threat_of_hit(e.dmg + e.bar, e.poise))
+		sim.add_threat(f, _g.runner.players[from], sim.threat_of_hit(e.dmg + e.bar, e.poise))
 		sim._check_ko(f, e.idx)
 		return
 	if e.idx == own or f.status == FighterState.Status.KO or not _actions.has(e.hash):
@@ -781,20 +914,20 @@ func _apply_world(e: Dictionary, from: int) -> void:
 		world_rejected += 1
 		return
 	if e.wserial <= _world_applied_serial:
-		game.runner.events.append_array(w.events)
+		_g.runner.events.append_array(w.events)
 		return
-	var before := game.runner.seated.duplicate()
+	var before: Array = _g.runner.seated.duplicate()
 	var cb := roster if roster.is_valid() else Callable(self, "_roster_default")
-	if not game.owner_apply_world_state(w, seat, cb):
+	if not _g.owner_apply_world_state(w, seat, cb):
 		world_rejected += 1
 		return
 	_world_applied_serial = e.wserial
 	world_applied += 1
 	# (the runner's `load` clears its events: the host's go in after it)
-	game.runner.events.append_array(w.events)
+	_g.runner.events.append_array(w.events)
 	for k in seats:
-		if k != seat and game.runner.seated[k] != before[k]:
-			if game.runner.seated[k]:
+		if k != seat and _g.runner.seated[k] != before[k]:
+			if _g.runner.seated[k]:
 				present[k] = true
 				_heard[k] = _now
 			else:
@@ -802,14 +935,39 @@ func _apply_world(e: Dictionary, from: int) -> void:
 	_retry_deferred()
 
 
+func _apply_note(e: Dictionary, from: int) -> void:
+	var bytes: PackedByteArray = e.blob.decompress(e.raw, FileAccess.COMPRESSION_ZSTD)
+	var back: Variant = bytes_to_var(bytes)
+	if not back is Array:
+		return
+	for n in back:
+		if not n is Dictionary:
+			continue
+		notes_applied += 1
+		if n.get("k", "") == "hazard":
+			var f: FighterState = _sim.fighters[own]
+			if f.status != FighterState.Status.KO:
+				if n.st != "":
+					var buff := load(n.st) as BuffData
+					if buff != null:
+						_sim.apply_status(f, buff)
+				else:
+					_sim.hazard_hit(own, n.dmg)
+		elif _game_notes:
+			var made: Variant = _g.owner_apply_note(from, n)
+			if made is Array:
+				for i in made:
+					_buf.erase(i)
+
+
 func _roster_default(slot: int) -> FighterStats:
-	return game.sim.fighters[game.runner.players[slot]].stats
+	return _sim.fighters[_g.runner.players[slot]].stats
 
 
 func _retry_deferred() -> void:
 	var rest: Array = []
 	for d in _deferred:
-		if d.e.idx < game.sim.fighters.size():
+		if d.e.idx < _sim.fighters.size():
 			_apply_event(d.e, d.from)
 		elif d.until > _now:
 			rest.append(d)
@@ -823,7 +981,7 @@ func _welcome(from: int) -> void:
 	_reset_pair(from)
 	present[from] = true
 	_heard[from] = _now
-	var text := game.owner_join_text()
+	var text: String = _g.owner_join_text()
 	var b := StreamPeerBuffer.new()
 	_put_header(b, from, JOIN)
 	var data := text.to_utf8_buffer()
@@ -834,8 +992,9 @@ func _welcome(from: int) -> void:
 	datagrams_sent += 1
 	link.send(from, b.data_array, true)
 	var cb := roster if roster.is_valid() else Callable(self, "_roster_default")
-	game.owner_seat(from, cb.call(from), seat)
+	_g.owner_seat(from, cb.call(from), seat)
 	_world_sig = -1
+	_force_full = true
 
 
 ## A game that did not come from the host but from the room (a kept dungeon the room hands its first player): this
@@ -844,13 +1003,14 @@ func start_from(text: String) -> bool:
 	if not joining:
 		return false
 	var cb := roster if roster.is_valid() else Callable(self, "_roster_default")
-	if not game.owner_join(text, seat, cb):
+	if not _g.owner_join(text, seat, cb):
 		return false
 	joining = false
 	host = seat
-	game.sim.scripted_monsters = false
-	for i in game.sim.fighters.size():
-		_serial_seen[i] = game.sim.fighters[i].action_serial
+	_sim.owner_hazard_sink = Callable(self, "_hazard")
+	_sim.scripted_monsters = false
+	for i in _sim.fighters.size():
+		_serial_seen[i] = _sim.fighters[i].action_serial
 	return true
 
 
@@ -858,16 +1018,16 @@ func _read_join(b: StreamPeerBuffer, from: int, their_epoch: int, their_host: in
 	var size := b.get_u32()
 	var text: String = b.get_data(size)[1].get_string_from_utf8()
 	var cb := roster if roster.is_valid() else Callable(self, "_roster_default")
-	if not game.owner_join(text, seat, cb):
+	if not _g.owner_join(text, seat, cb):
 		return
-	game.sim.tick += (_now - _hello_at) / 2
+	_sim.tick += (_now - _hello_at) / 2
 	joining = false
 	host = their_host
 	epoch = their_epoch
 	present[from] = true
 	_heard[from] = _now
-	for i in game.sim.fighters.size():
-		_serial_seen[i] = game.sim.fighters[i].action_serial
+	for i in _sim.fighters.size():
+		_serial_seen[i] = _sim.fighters[i].action_serial
 	for p in seats:
 		_out[p].clear()
 		if present[p]:
@@ -887,7 +1047,7 @@ func _reset_pair(p: int) -> void:
 
 ## The fighter of a seat that is empty now stops being shown.
 func _forget_fighter(p: int) -> void:
-	_buf.erase(game.runner.players[p])
+	_buf.erase(_g.runner.players[p])
 	present[p] = false
 	_reset_pair(p)
 
@@ -911,8 +1071,8 @@ func _drop_peer(p: int) -> void:
 	var was_host := p == host
 	_forget_fighter(p)
 	if is_host():
-		if game.runner.seated[p]:
-			game.owner_unseat(p)
+		if _g.runner.seated[p]:
+			_g.owner_unseat(p)
 		return
 	if was_host:
 		var next := -1
@@ -922,7 +1082,7 @@ func _drop_peer(p: int) -> void:
 		host = next
 		if next == seat:
 			_become_host(p)
-		elif game.runner.seated[p] and false:
+		elif _g.runner.seated[p] and false:
 			pass
 
 
@@ -930,17 +1090,19 @@ func _become_host(old: int) -> void:
 	took_over += 1
 	host = seat
 	epoch += 1
-	var sim := game.sim
+	var sim := _sim
 	sim.scripted_monsters = false
 	for i in range(seats, sim.fighters.size()):
 		_buf.erase(i)
 		_serial_seen[i] = sim.fighters[i].action_serial
 	_expect.clear()
 	_deferred.clear()
-	if game.runner.seated[old]:
-		game.owner_unseat(old)
+	if _g.runner.seated[old]:
+		_g.owner_unseat(old)
 	_world_sig = -1
+	_force_full = true
 	_world_events.clear()
+	_sim.owner_hazard_sink = Callable(self, "_hazard")
 
 
 ## A datagram of a later epoch: its host is the host now. A host that hears it steps down.
@@ -950,10 +1112,11 @@ func _follow(their_epoch: int, their_host: int) -> void:
 		return
 	var was_host := is_host()
 	host = their_host
-	game.sim.scripted_monsters = true
+	_sim.scripted_monsters = true
+	_sim.owner_hazard_sink = Callable()
 	if was_host:
-		for i in range(seats, game.sim.fighters.size()):
-			_serial_seen[i] = game.sim.fighters[i].action_serial
+		for i in range(seats, _sim.fighters.size()):
+			_serial_seen[i] = _sim.fighters[i].action_serial
 
 
 # --- Showing the others ---
@@ -966,7 +1129,7 @@ func _target_of(sender: int) -> int:
 	var best: int = offs[0]
 	for v in offs:
 		best = maxi(best, v)
-	return game.sim.tick + best - render_delay
+	return _sim.tick + best - render_delay
 
 
 ## The host's tick now, as far as this machine can tell: the quickest news plus half a round trip (the news needs that
@@ -983,26 +1146,28 @@ func _clock_offset() -> int:
 
 
 func _show_remote() -> void:
+	_shown.clear()
+	var targets := {}
+	var host_here := is_host()
 	for idx in _buf:
-		var sender: int = host if idx >= seats else idx
-		if is_host() and idx >= seats:
+		if host_here and idx >= seats:
 			continue
-		var s := _sample_at(_buf[idx], _target_of(sender))
+		var sender: int = host if idx >= seats else idx
+		if not targets.has(sender):
+			targets[sender] = _target_of(sender)
+		var s := _sample_at(_buf[idx], targets[sender], idx >= seats and snapshot_budget > 0)
 		if s.is_empty():
 			continue
-		var f := game.sim.fighters[idx]
+		var f := _sim.fighters[idx]
 		_adopt(f, idx, s)
 		f.pos = Vector2i(s[1], s[2])
 		f.facing = s[3]
+		_shown[idx] = f.pos
 
 
 func _pin_remote() -> void:
-	for idx in _buf:
-		if is_host() and idx >= seats:
-			continue
-		var s := _sample_at(_buf[idx], _target_of(host if idx >= seats else idx))
-		if not s.is_empty():
-			game.sim.fighters[idx].pos = Vector2i(s[1], s[2])
+	for idx in _shown:
+		_sim.fighters[idx].pos = _shown[idx]
 
 
 ## The ticks a monster's hit began on this screen against the host's, for each started action.
@@ -1020,33 +1185,43 @@ func hit_lateness(host_session: OwnerSession) -> Dictionary:
 
 func _note_hit_starts() -> void:
 	for idx in _expect.keys():
-		var f := game.sim.fighters[idx]
+		var f := _sim.fighters[idx]
 		var x: Array = _expect[idx]
 		if f.action_serial != x[0] or f.status != FighterState.Status.ACTION:
 			_expect.erase(idx)
 		elif f.phase() == FighterState.Phase.ACTIVE:
-			hit_log[Vector2i(idx, x[1])] = [game.sim.tick, x[2]]
+			hit_log[Vector2i(idx, x[1])] = [_sim.tick, x[2]]
 			_expect.erase(idx)
 
 
 ## The state of a fighter at their tick `t`: positions interpolated, the rest from the sample before.
-func _sample_at(list: Array, t: int) -> Array:
+func _sample_at(list: Array, t: int, extrapolate := false) -> Array:
 	if list.is_empty() or t < 0:
 		return []
 	var before: Array = list[0]
 	var after: Array = []
-	for s in list:
-		if s[0] <= t:
-			before = s
-		else:
-			after = s
-			break
-	var out := before.duplicate()
+	var k := list.size() - 1
+	while k >= 0 and list[k][0] > t:
+		after = list[k]
+		k -= 1
+	if k >= 0:
+		before = list[k]
+	var out := before
 	if not after.is_empty() and after[0] > before[0] and t > before[0]:
+		out = before.duplicate()
 		var span: int = after[0] - before[0]
 		var at: int = t - before[0]
 		out[1] = before[1] + (after[1] - before[1]) * at / span
 		out[2] = before[2] + (after[2] - before[2]) * at / span
+	elif extrapolate and after.is_empty() and k >= 1 and t > before[0]:
+		# A monster the host has not described lately goes on the way it was going.
+		var prev: Array = list[k - 1]
+		var dt: int = before[0] - prev[0]
+		if dt > 0:
+			out = before.duplicate()
+			var ahead := mini(t - before[0], EXTRAPOLATE_TICKS)
+			out[1] = before[1] + (before[1] - prev[1]) * ahead / dt
+			out[2] = before[2] + (before[2] - prev[2]) * ahead / dt
 	return out
 
 
@@ -1056,7 +1231,7 @@ func _adopt(f: FighterState, idx: int, s: Array) -> void:
 		if s[8] & 4 != 0 and f.status == FighterState.Status.KO and s[4] != FighterState.Status.KO and s[5] > 0:
 			# A boss raised this one from the dead (Raise the Fallen): it gets up here too.
 			f.raised = true
-			game.sim._stand_up(f, s[5])
+			_sim._stand_up(f, s[5])
 		# A bar never climbs: the lower of what this screen saw and what the host says.
 		if s[5] < f.health_milli:
 			f.health_milli = s[5]
@@ -1065,12 +1240,12 @@ func _adopt(f: FighterState, idx: int, s: Array) -> void:
 		f.health_milli = s[5]
 	if f.health_milli <= 0 and f.status != FighterState.Status.KO:
 		f.health_milli = 0
-		game.sim._check_ko(f, idx)
+		_sim._check_ko(f, idx)
 		return
 	if f.status == FighterState.Status.KO:
 		if idx < seats and s[4] != FighterState.Status.KO and f.health_milli > 0:
 			# The player got up (a teammate broke their tombstone): so does their picture here.
-			game.sim._stand_up(f, f.health_milli)
+			_sim._stand_up(f, f.health_milli)
 		return
 	var st: int = s[4]
 	if st == FighterState.Status.HITSTUN or st == FighterState.Status.BLOCKSTUN:

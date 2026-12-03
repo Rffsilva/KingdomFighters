@@ -19,6 +19,15 @@ const MAX_PREDICT := 10
 ## A frame costing more than this (ms) makes the party's delay grow (PartySession).
 const HEAVY_STEP_MS := 6.0
 const SAVE_EVERY := 3
+## OwnerSession's numbers for a horde (a hundred monsters do not fit a snapshot): the most monsters one snapshot
+## lists (the nearest and the longest unheard first), how near a monster must be for its attack start to be sent, how
+## often the host's world state is told (ticks) and how many of those carry every monster's recipe.
+const SNAPSHOT_BUDGET := 24
+const RELEVANCE_PX := 900
+const WORLD_EVERY := 30
+## A guest does not simulate a monster that has no action and is further than this from its own fighter (CombatSim.owner_far_px).
+const FAR_PX := 420
+const FULL_EVERY := 5
 
 ## The party the Survivors party scene plays (set by the Online courtyard when the host starts the run).
 static var current: OnlineSurvivors
@@ -37,7 +46,11 @@ var run_id := 0
 ## The seed.
 var seed_value := 1
 var game: SurvivorGame
+## The rollback session (null when the owner decides, see `owner`).
 var session: PartySession
+## The session where the owner decides (PartyNet): null on the rollback netcode.
+var owner: OwnerSession
+var owner_transport: OwnerRoomTransport
 ## What the Online courtyard is rebuilt from when the run is left:
 ## {code, account, kingdom, slot}.
 var resume := {}
@@ -83,6 +96,18 @@ func _init(world_link: WorldLink, setup: Dictionary, party_ids: Array, resume_in
 		seat_levels[k] = sheet.level
 		_stats[k] = sheet
 		sheets.append(null if joining else sheet)
+	link.release_listeners()
+	if PartyNet.use_owner():
+		_start_owner(joining, sheets)
+	else:
+		_start_rollback(joining, sheets)
+	link.descent_left.connect(_on_left)
+	link.descent_joined.connect(_on_joined)
+	link.descent_join_cancelled.connect(_on_join_cancelled)
+	link.descent_state.connect(_on_state)
+
+
+func _start_rollback(joining: bool, sheets: Array) -> void:
 	var present: Array = []
 	for k in seat_ids.size():
 		present.append(seat_ids[k] >= 0 and not joining)
@@ -95,12 +120,45 @@ func _init(world_link: WorldLink, setup: Dictionary, party_ids: Array, resume_in
 		game = SurvivorGame.new(sheets, seed_value)
 	session = PartySession.new(game, side, seat_ids.size(), INPUT_DELAY, MAX_PREDICT, SAVE_EVERY, present)
 	session.heavy_step_ms = HEAVY_STEP_MS
-	link.release_listeners()
 	link.descent_packet.connect(func(packet: String): session.receive(packet))
-	link.descent_left.connect(_on_left)
-	link.descent_joined.connect(_on_joined)
-	link.descent_join_cancelled.connect(_on_join_cancelled)
-	link.descent_state.connect(_on_state)
+
+
+## OwnerSession: this machine's game has its own fighter and a replica of every other; the machine of the lowest seat
+## is the host (the horde, the shards, the clock). A hand of cards holds every machine's fight, as in the rollback party. A newcomer builds a game with
+## nobody in it and waits for the host's (HELLO, then the game as text).
+func _start_owner(joining: bool, sheets: Array) -> void:
+	var members: Array = []
+	for k in seat_ids.size():
+		if seat_ids[k] >= 0:
+			members.append(k)
+	game = SurvivorGame.new([] if joining else sheets, seed_value, side)
+	game.sim.owner_net = true
+	game.sim.owner_lead_ticks = OwnerSession.DEFAULT_LEAD
+	game.sim.owner_far_px = FAR_PX
+	game.run.log_party = true
+	var host_seat: int = members[0] if not members.is_empty() else 0
+	if joining:
+		host_seat = members[0] if members[0] != side else (members[1] if members.size() > 1 else side)
+	game.sim.scripted_monsters = side != host_seat
+	owner_transport = OwnerRoomTransport.new(link, seat_ids)
+	if joining:
+		owner_transport.via_room = true
+		ready = false
+	owner = OwnerSession.new(game, side, seat_ids.size(), owner_transport, members, joining, host_seat)
+	owner.roster = Callable(self, "_roster")
+	owner.snapshot_budget = SNAPSHOT_BUDGET
+	owner.relevance_px = RELEVANCE_PX
+	owner.world_every = WORLD_EVERY
+	owner.full_every = FULL_EVERY
+
+
+## The character in seat `slot` (OwnerSession's `roster`), or null for a seat nobody sits in.
+func _roster(slot: int) -> CharacterSheet:
+	if _stats.has(slot):
+		return _stats[slot]
+	if seat_ids[slot] >= 0:
+		return sheet_of(seat_ids[slot])
+	return null
 
 
 ## The character of player `id`. This player's own is built from the code the
@@ -115,6 +173,8 @@ func sheet_of(id: int) -> CharacterSheet:
 
 ## One tick: `local` is this player's packed input. Returns true when the game advanced.
 func step(local: int) -> bool:
+	if owner != null:
+		return _step_owner(local)
 	if not ready:
 		return false
 	var advanced := session.update(local)
@@ -127,13 +187,49 @@ func step(local: int) -> bool:
 	return advanced
 
 
+func _step_owner(local: int) -> bool:
+	if called_off:
+		return false
+	owner.update(NetInput.unpack(local))
+	if not ready and not owner.joining:
+		ready = true
+		owner_transport.via_room = false
+	return ready
+
+
+## What a rollback's replay made that the first play of its frame didn't (nothing on the owner's netcode).
+func late_events() -> Array[Dictionary]:
+	if session != null:
+		return session.late_events
+	return [] as Array[Dictionary]
+
+
+func clear_late_events() -> void:
+	if session != null:
+		session.late_events.clear()
+
+
+## The game's tick on this machine.
+func frame() -> int:
+	return session.frame if session != null else game.sim.tick
+
+
+## This player walks out of the run: the others are told.
+func leave() -> void:
+	if owner != null:
+		owner.leave()
+
+
 func _on_left(id: int, last: int) -> void:
 	var s := seat_ids.find(id)
 	if s < 0 or id == link.my_id:
 		return
 	left.append(id)
 	seat_ids[s] = -1
-	if ready:
+	if owner != null:
+		if not owner.joining:
+			owner.peer_left(s)
+	elif ready:
 		session.finish(s, last)
 	else:
 		_early_lefts.append(Vector2i(s, last))
@@ -149,6 +245,8 @@ func _on_joined(run_number: int, seat: int, id: int, frame: int, provider: int) 
 	seat_names[seat] = sheet.name
 	seat_levels[seat] = sheet.level
 	_stats[seat] = sheet
+	if owner != null:
+		return
 	game.sit_at(frame, seat, sheet)
 	session.join(seat, frame, provider == link.my_id)
 
@@ -161,6 +259,10 @@ func _on_join_cancelled(run_number: int, seat: int, id: int) -> void:
 		return
 	if seat_ids[seat] == id:
 		seat_ids[seat] = -1
+	if owner != null:
+		if not owner.joining:
+			owner.peer_left(seat)
+		return
 	session.cancel_join(seat)
 
 
@@ -178,6 +280,14 @@ func _on_state(index: int, count: int, text: String) -> void:
 	var parts: Array[String] = []
 	for k in count:
 		parts.append(_pieces[k])
+	if owner != null:
+		# The kept run of a party being continued, handed over by the room's host: this machine plays it as the host.
+		if not owner.start_from("".join(parts)):
+			called_off = true
+		else:
+			ready = true
+			owner_transport.via_room = false
+		return
 	if not game.unpack("".join(parts)):
 		called_off = true
 		return
@@ -200,6 +310,18 @@ func checkpoint_text() -> String:
 		return ""
 	if game.over():
 		return "-"
+	if owner != null:
+		# The host's picture is the truth: it sends the game to keep.
+		if not owner.is_host():
+			return ""
+		var count := 0
+		for flag in game.run.seated:
+			count += 1 if flag else 0
+		var each := game.run.xp / maxi(count, 1)
+		var shares: Array[String] = []
+		for k in seat_ids.size():
+			shares.append(str(each if game.run.seated[k] else 0))
+		return "%d|%s|%s" % [game.sim.tick, ",".join(PackedStringArray(shares)), game.checkpoint(game.save())]
 	for k in seat_ids.size():
 		if seat_ids[k] >= 0:
 			if k != side:
@@ -229,4 +351,4 @@ func present() -> Array[int]:
 
 ## The game can't go on: the players' states differ.
 func desynced() -> bool:
-	return session.desync_frame >= 0
+	return session != null and session.desync_frame >= 0
