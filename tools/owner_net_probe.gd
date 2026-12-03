@@ -8,6 +8,12 @@ extends SceneTree
 ##   cell = netcode:players:link, netcode owner|party, players 2 to 8, link good|bad|mixed. No --cells = all twelve.
 ## Write the table from the JSON lines:
 ##   godot --headless --path . --script res://tools/owner_net_probe.gd -- --merge=/tmp/probe.jsonl --out=report.md
+## Step 7a adds whole-floor cells, OwnerSession only (the Crypt's boss floor, level 4, played room by room by bots):
+##   godot --headless --path . --script res://tools/owner_net_probe.gd -- --cells=floor:4:bad,floor:8:hostbad --json=/tmp/floor.jsonl
+##   cell = floor:players:link (link good | bad | hostbad: the host's links bad both ways, the others' good), or
+##   floor0:players:link (the same without announcing ahead, owner_lead_ticks 0).
+## and the floor section is written into the report (the room table above it is left as it is):
+##   godot --headless --path . --script res://tools/owner_net_probe.gd -- --floor-merge=/tmp/floor.jsonl --into=docs/design/netcode-probe.md
 ## Other options: --seconds=60 (the run), --budget=1500 (wall seconds a cell may take before it is cut short).
 ##
 ## Links (one way): good 30 ms; bad 150 ms +-30 ms jitter and 10% loss; mixed is good except machine 1, whose links both
@@ -34,6 +40,10 @@ func _init() -> void:
 		args[parts[0]] = parts[1] if parts.size() > 1 else "1"
 	_seconds = int(args.get("seconds", 60))
 	_budget = int(args.get("budget", 1500))
+	if args.has("floor-merge"):
+		_write_floor_section(str(args["floor-merge"]).split(","), str(args.get("into", "netcode-probe.md")))
+		quit(0)
+		return
 	if args.has("merge"):
 		_write_table(str(args.merge).split(","), str(args.get("out", "netcode-probe.md")))
 		quit(0)
@@ -51,7 +61,7 @@ func _init() -> void:
 	for c in cells:
 		var parts := c.split(":")
 		var began := Time.get_ticks_msec()
-		var result := _run_cell(parts[0], int(parts[1]), parts[2])
+		var result := _run_floor(parts[0] == "floor", int(parts[1]), parts[2]) if parts[0].begins_with("floor") else _run_cell(parts[0], int(parts[1]), parts[2])
 		result["cell"] = c
 		result["wall_s"] = (Time.get_ticks_msec() - began) / 1000.0
 		var f := FileAccess.open(json_path, FileAccess.READ_WRITE if FileAccess.file_exists(json_path) else FileAccess.WRITE)
@@ -309,6 +319,193 @@ func _run_cell(code: String, n: int, link: String) -> Dictionary:
 		result["hits_applied"] = applied
 		result["unknown_fighters"] = unknown
 	return result
+
+
+# --- A whole floor (step 7a) ---
+
+## Ticks a floor may take at most, and the ticks of nobody pressing anything at the end before the machines are compared.
+const FLOOR_LIMIT_TICKS := 24000
+const FLOOR_LEVEL := 4
+const FLOOR_MONSTER_LEVEL := 12
+
+
+func _run_floor(announce: bool, n: int, link: String) -> Dictionary:
+	var base: Dictionary = BAD if link == "bad" else GOOD
+	var lead := OwnerSession.DEFAULT_LEAD if announce else 0
+	var party := OwnerFloor.party(n, FLOOR_LEVEL, FLOOR_MONSTER_LEVEL, base.delay, base.jitter, base.loss, lead, -1, OwnerFloor.SEED, 11 + n)
+	if link == "hostbad":
+		party.net.set_machine(0, BAD.delay, BAD.jitter, BAD.loss)
+	var host: DungeonGame = party.sessions[0].game
+	var seats := host.runner.players.size()
+	# (a lambda copies plain numbers: the sums live in one dictionary)
+	var m := {"err_sum": 0, "err_count": 0, "err_max": 0, "hp_sum": 0, "hp_count": 0, "hp_max": 0, "cleared_at": -1}
+	party.on_tick = func(pt: OwnerFloor.Party) -> void:
+		if m.cleared_at < 0 and host.runner.finished:
+			m.cleared_at = pt.tick
+		if pt.tick < SETTLE_TICKS or pt.tick % 3 != 0:
+			return
+		for obs in n:
+			for p in n:
+				if obs != p:
+					var d := pt.sessions[obs].game.sim.fighters[p].pos - pt.sessions[p].game.sim.fighters[p].pos
+					var px := CombatSim.isqrt(d.x * d.x + d.y * d.y) / CombatSim.UNITS_PER_PX
+					m.err_sum += px
+					m.err_count += 1
+					m.err_max = maxi(m.err_max, px)
+		for i in range(seats, host.sim.fighters.size()):
+			var hf: FighterState = host.sim.fighters[i]
+			if hf.dormant or hf.status == FighterState.Status.KO:
+				continue
+			for s in range(1, n):
+				var g: DungeonGame = pt.sessions[s].game
+				if i < g.sim.fighters.size():
+					var diff := absi(hf.health_milli - g.sim.fighters[i].health_milli) / 1000
+					m.hp_sum += diff
+					m.hp_count += 1
+					m.hp_max = maxi(m.hp_max, diff)
+	var began := Time.get_ticks_msec()
+	var k := 0
+	while k < FLOOR_LIMIT_TICKS and not OwnerFloor.done(party, 0) and (Time.get_ticks_msec() - began) / 1000 < _budget:
+		OwnerFloor.play(party, 60)
+		k += 60
+	var played := party.tick
+	var bytes_run: Array[int] = []
+	for s in n:
+		bytes_run.append(party.net.bytes_sent[s])
+	OwnerFloor.play(party, QUIET_SECONDS * TICKS_PER_SECOND, false)
+	# Did anything diverge for good?
+	var kills_off := 0
+	var xp_off := 0
+	var rooms_off := 0
+	var fighters_off := 0
+	var monsters_off := 0
+	var a := host.runner
+	for s in range(1, n):
+		var g: DungeonGame = party.sessions[s].game
+		kills_off += 1 if g.runner.kills != a.kills else 0
+		xp_off += 1 if g.runner.kill_xp != a.kill_xp else 0
+		fighters_off += 1 if g.sim.fighters.size() != host.sim.fighters.size() else 0
+		for r in a.rooms.size():
+			rooms_off += 1 if g.runner.rooms[r].cleared != a.rooms[r].cleared else 0
+		for i in range(seats, mini(g.sim.fighters.size(), host.sim.fighters.size())):
+			if (g.sim.fighters[i].status == FighterState.Status.KO) != (host.sim.fighters[i].status == FighterState.Status.KO):
+				monsters_off += 1
+	var announced: Array[int] = []
+	var swings: Array[int] = []
+	var late_starts := 0
+	var news: Array[int] = []
+	var rtx := 0
+	var sent_events := 0
+	var worlds := 0
+	var world_bytes := 0
+	for s in range(1, n):
+		var r := party.sessions[s].hit_lateness(party.sessions[0])
+		announced.append_array(r.announced)
+		swings.append_array(r.swings)
+		late_starts += party.sessions[s].late_starts
+		news.append_array(party.sessions[s].start_lateness)
+	for s in n:
+		rtx += party.sessions[s].events_resent
+		sent_events += party.sessions[s].events_sent
+	worlds = party.sessions[0].world_sent
+	world_bytes = party.sessions[0].world_bytes
+	announced.sort()
+	var seconds := float(played) / TICKS_PER_SECOND
+	var guest_bytes := 0
+	for s in range(1, n):
+		guest_bytes += bytes_run[s]
+	var ms_sum := 0
+	var ms_worst_machine := 0.0
+	var ms_worst := 0.0
+	for s in n:
+		var mean := party.us_sum[s] / float(maxi(party.us_n[s], 1)) / 1000.0
+		ms_worst_machine = maxf(ms_worst_machine, mean)
+		ms_worst = maxf(ms_worst, party.us_max[s] / 1000.0)
+		ms_sum += party.us_sum[s]
+	var boss := -1
+	for i in range(seats, host.sim.fighters.size()):
+		if BossRules.is_boss(host.sim.fighters[i]):
+			boss = i
+	var boss_down := boss >= 0 and host.sim.fighters[boss].status == FighterState.Status.KO
+	var down := 0
+	for p in seats:
+		if host.sim.fighters[p].status == FighterState.Status.KO:
+			down += 1
+	var result := {
+		"code": "floor" if announce else "floor0", "players": n, "link": link, "ticks": played,
+		"truncated": not host.runner.finished and not host.runner.failed,
+		"finished": host.runner.finished, "cleared_at": m.cleared_at, "boss_down": boss_down, "players_down": down,
+		"kills": host.runner.kills, "fighters": host.sim.fighters.size(), "reinforcements": host.runner._reinforcements.size(),
+		"ms_mean": ms_sum / float(maxi(party.us_n[0] * n, 1)) / 1000.0, "ms_worst_machine_mean": ms_worst_machine, "ms_worst": ms_worst,
+		"ms_host": party.us_sum[0] / float(maxi(party.us_n[0], 1)) / 1000.0,
+		"stalled": 0,
+		"bytes_s_host": bytes_run[0] / seconds, "bytes_s_guest": guest_bytes / float(maxi(n - 1, 1)) / seconds,
+		"err_mean_px": m.err_sum / float(maxi(m.err_count, 1)), "err_worst_px": m.err_max,
+		"hp_diff_mean": m.hp_sum / float(maxi(m.hp_count, 1)), "hp_diff_worst": m.hp_max,
+		"news_late_mean": _avg_of(news, 1),
+		"announced_n": announced.size(), "announced_mean": _avg_of(announced, 1),
+		"announced_median": announced[announced.size() / 2] if announced.size() > 0 else 0,
+		"announced_min": announced[0] if announced.size() > 0 else 0, "announced_max": announced[-1] if announced.size() > 0 else 0,
+		"swings_mean": _avg_of(swings, 1), "late_starts": late_starts,
+		"hits_applied": party.sessions[0].hits_applied, "hits_dead": party.sessions[0].hits_dropped_dead,
+		"events_resent": rtx, "events_sent": sent_events, "world_sent": worlds, "world_bytes": world_bytes,
+		"kills_off": kills_off, "xp_off": xp_off, "rooms_off": rooms_off, "fighters_off": fighters_off, "monsters_off": monsters_off,
+		"dropped": party.net.dropped, "took_over": party.sessions[1].took_over,
+	}
+	return result
+
+
+func _write_floor_section(paths: PackedStringArray, into: String) -> void:
+	var rows := {}
+	for path in paths:
+		var f := FileAccess.open(path, FileAccess.READ)
+		if f == null:
+			continue
+		while not f.eof_reached():
+			var line := f.get_line().strip_edges()
+			if line != "":
+				var r: Dictionary = JSON.parse_string(line)
+				rows[r.cell] = r
+	var text := "\n## Step 7a: a whole Crypt floor with its boss (OwnerSession)\n\n"
+	text += "Generated by `tools/owner_net_probe.gd --cells=floor:...`. The Crypt's boss floor (dungeon level %d, the Hexmaster, monsters level %d, " % [FLOOR_LEVEL, FLOOR_MONSTER_LEVEL]
+	text += "8 rooms, spikes, the boss's soldiers and ward), played room by room by bots with auto combat until the host's floor is cleared, then %d s of quiet and the machines are compared. " % QUIET_SECONDS
+	text += "Links one way: good 30 ms; bad 150 ms +-30 ms jitter, 10%% loss; host bad: the host's links both ways bad, every other link good. Announce ahead (owner_lead_ticks %d) is on unless the cell says otherwise. " % OwnerSession.DEFAULT_LEAD
+	text += "PartySession is not measured on a whole floor (its bots and rooms are the room table's).\n\n"
+	var cols := ["cell", "floor cleared at (s), boss down, players down", "ms/tick mean (worst machine's mean / worst tick)", "stalled ticks", "bytes/s: host / guest", "remote position error px (mean/worst)",
+		"monster Health off on a guest, HP (mean/worst)", "announced monster hit begins late on a guest, ticks (mean / median / min..max)", "monster attack start news late, ticks (mean)", "kills, fighters", "diverged after 2 s (kills, XP, rooms, fighters, monsters)"]
+	text += "| " + " | ".join(cols) + " |\n|" + "---|".repeat(cols.size()) + "\n"
+	var order: Array[String] = []
+	for n in [4, 8]:
+		for link in ["good", "bad", "hostbad"]:
+			order.append("floor:%d:%s" % [n, link])
+	order.append("floor0:4:bad")
+	order.append("floor0:8:bad")
+	for key in order:
+		var parts := key.split(":")
+		var label := "%d players, %s%s" % [int(parts[1]), {"good": "good link", "bad": "bad link", "hostbad": "bad host link"}[parts[2]], ", no announce ahead" if parts[0] == "floor0" else ""]
+		if not rows.has(key):
+			text += "| %s | not measured |||||||||| \n" % label
+			continue
+		var r: Dictionary = rows[key]
+		var cut := " (cut short at tick %d)" % r.ticks if r.truncated else ""
+		text += "| %s%s | %s, %s, %d | %.2f (%.2f / %.1f) | %d | %.0f / %.0f | %.1f / %d | %.0f / %d | %.1f / %d / %d..%d (n %d) | %.1f | %d, %d | %d, %d, %d, %d, %d |\n" % [
+			label, cut, ("%.0f" % (r.cleared_at / 60.0)) if r.cleared_at >= 0 else "never", "yes" if r.boss_down else "no", r.players_down,
+			r.ms_mean, r.ms_worst_machine_mean, r.ms_worst, r.stalled, r.bytes_s_host, r.bytes_s_guest, r.err_mean_px, r.err_worst_px,
+			r.hp_diff_mean, r.hp_diff_worst, r.announced_mean, r.announced_median, r.announced_min, r.announced_max, r.announced_n, r.news_late_mean,
+			r.kills, r.fighters, r.kills_off, r.xp_off, r.rooms_off, r.fighters_off, r.monsters_off]
+	text += "\n"
+	var old := ""
+	var rf := FileAccess.open(into, FileAccess.READ)
+	if rf != null:
+		old = rf.get_as_text()
+		rf.close()
+	var at := old.find("\n## Step 7a: a whole Crypt floor")
+	if at >= 0:
+		old = old.substr(0, at)
+	var out := FileAccess.open(into, FileAccess.WRITE)
+	out.store_string(old.rstrip("\n") + "\n" + text)
+	out.close()
+	print("wrote ", into)
 
 
 func _sum_of(values: Array) -> int:
