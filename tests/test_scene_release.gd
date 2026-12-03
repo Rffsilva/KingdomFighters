@@ -7,7 +7,7 @@ extends SceneTree
 ## it, and SceneRelease.drop breaks a ring. Run with:
 ##   godot --headless --path . --script res://tests/test_scene_release.gd
 
-const SCENES := ["courtyard", "world", "dungeon", "survivors", "training_room", "versus", "duel_pit",
+const SCENES := ["courtyard", "world", "dungeon", "survivors", "training_room", "duel_pit",
 	"tutorial", "characters"]
 const TEST_SAVE := "user://test_scene_release.json"
 const TEST_ACCOUNT := "user://test_scene_release_account.json"

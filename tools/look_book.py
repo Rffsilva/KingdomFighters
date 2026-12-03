@@ -53,7 +53,6 @@ SCENES = {
     "scrapmoor_camp": ("areas", "world_shots", ["camp0", "{out}"], "Scrapmoor, a goblin camp"),
     "scrapmoor_mast": ("areas", "world_shots", ["mast", "{out}"], "Scrapmoor, the Beacon Mast"),
     "scrapmoor_open": ("areas", "world_shots", ["2400,3000", "{out}"], "Scrapmoor, open ground"),
-    "versus": ("areas", "dungeon_shots", ["versus", "{out}"], "Versus arena"),
     # Animation: how fighters move. Strips of frames from the press to the end of a move.
     "anim_hammer": ("animation", "art_shots", ["moves", "preset=barbarian", "moves=hit1,hit2,hit3,heavy,dodge", "facing=1", "frames=8", "out={out}"], "Hammer: Combo, Unique, dodge (SE)"),
     "anim_hammer_side": ("animation", "art_shots", ["moves", "preset=barbarian", "moves=hit1,hit2,hit3,heavy", "facing=2", "frames=8", "out={out}"], "Hammer from the side (E)"),

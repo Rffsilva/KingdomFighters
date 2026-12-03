@@ -166,7 +166,7 @@ func _test_to_preset() -> void:
 	var f := CharacterSheet.new()
 	f.stats = [0, 0, 30, 0, 0, 0]
 	_check(f.closest_preset(CATALOG.presets) in [by_name["Ranger Bow"], by_name["Ranger Knives"]], "Dexterity is closest to a Ranger")
-	# Saved characters show up for the Training Room and Versus.
+	# Saved characters show up for the Training Room and the Duel Pit.
 	var roster := CharacterRoster.new(TEST_SAVE)
 	roster.slots[2] = c
 	roster.save()
@@ -217,7 +217,6 @@ func _test_weapons_and_code() -> void:
 		"specials": ["res://scripts/game/main_menu.gd", "user://evil.tres"]}), r)
 	_check(cheat.level == 30 and cheat.spent_points() <= 180, "level and stats clamped")
 	_check(cheat.specials.is_empty(), "only game data is loaded (nothing else is granted)")
-	_test_online(c)
 
 
 ## Picked armor and each set's Skills: worn, equipped where the set's
@@ -384,24 +383,6 @@ func _test_armor_tiers() -> void:
 			_check(defenses > last[0] and weight > last[1] and need > last[2],
 				"armor type %s: tier %d gives more, weighs more and needs more" % [key, tier])
 			last = [defenses, weight, need]
-
-
-## Online Versus: the other player's character arrives as a code, then its
-## pick (-1), and that side plays it.
-func _test_online(c: CharacterSheet) -> void:
-	var online = load("res://scenes/online_versus.tscn").instantiate()
-	root.add_child(online)
-	online.is_host = true
-	online._on_message("ctl", "C|" + c.to_code())
-	online._on_message("ctl", "P|-1|1|1")
-	var theirs: FighterStats = online.fighter_for(1)
-	_check(theirs.display_name == "Wren", "the opponent plays the character sent")
-	_check(online.ready_flags[1], "its pick and ready")
-	_check(online._wire_pick(1) == -1, "a character is sent as -1")
-	# Back to a preset.
-	online._on_message("ctl", "P|2|0|0")
-	_check(online.fighter_for(1) == CATALOG.presets[2], "a preset again")
-	online.queue_free()
 
 
 ## The character creator (reworked 2026-10-25): the steps, what each shows,

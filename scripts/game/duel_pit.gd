@@ -3,9 +3,9 @@ extends Node2D
 ## open from the courtyard. Your character fights a friend on a second
 ## controller (the second player picks one of the archetype presets and its
 ## level, or one of the saved characters as it is, the character's own level by default; the second player
-## plays on a second gamepad or on the same keyboard's arrows), best of 3 in the arena (the Versus
-## rules). A duel gives no experience and no loot. AI opponents are not here:
-## the Versus mode plays any empty side by the AI. Esc, Start or the touch Menu
+## plays on a second gamepad or on the same keyboard's arrows), best of 3 in the arena (the old Versus
+## rules, removed 2026-12-03: this is the one 1 vs 1 door). A duel gives no experience and no loot. AI opponents are not here:
+## spar against the AI dummy in the Training Room. Esc, Start or the touch Menu
 ## button cancels a duel in progress (back to the menu, no result); Esc on the
 ## menu leaves for the courtyard. Solo only for now (Online mode has its
 ## dueling ground).
@@ -19,7 +19,7 @@ const CHARACTERS := "res://scenes/characters.tscn"
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
-const Versus := preload("res://scripts/game/versus.gd")
+const FighterLoadout := preload("res://scripts/game/fighter_loadout.gd")
 ## Rounds a side needs to win the duel (best of 3).
 const ROUNDS_TO_WIN := 2
 const START_POS := [Vector2i(-120, 0), Vector2i(120, 0)]
@@ -293,7 +293,7 @@ func rival_stats() -> FighterStats:
 		return own
 	var preset: FighterStats = CATALOG.presets[rival_index]
 	var f: FighterStats = BASE.duplicate()
-	Versus.dress(f, preset)
+	FighterLoadout.dress(f, preset)
 	f.level = rival_level
 	for key in CharacterSheet.STAT_KEYS:
 		f.set(key, int(preset.get(key)) * rival_level / _max_level())
@@ -306,7 +306,7 @@ func start_duel() -> void:
 	var controllers := _controllers()
 	if controllers.size() < 2:
 		_refresh()
-		_notice.text = "No second controller found. Connect a gamepad (press a button on it) for the second player, or play them on the keyboard's arrows, then press Fight. To fight the AI, play Versus from the main menu."
+		_notice.text = "No second controller found. Connect a gamepad (press a button on it) for the second player, or play them on the keyboard's arrows, then press Fight. To fight the AI, spar in the Training Room."
 		return
 	_p1 = InputBindings.new()
 	_p1.controller = controllers[0]
@@ -336,7 +336,7 @@ func _start_round() -> void:
 	sim.add_fighter(player, START_POS[0], START_FACING[0])
 	sim.add_fighter(rival_stats(), START_POS[1], START_FACING[1])
 	view.sim = sim
-	view.versus_names = ["%s  (P1)" % player.display_name,
+	view.duel_names = ["%s  (P1)" % player.display_name,
 		"%s  (P2)" % rival_name().get_slice("  (", 0)]
 	view.round_wins = wins
 	view.rounds_to_win = ROUNDS_TO_WIN

@@ -349,31 +349,6 @@ func _case(which: String) -> void:
 			m.open("Hair color", Color.RED)
 			await _check(which, m)
 			m.queue_free()
-		"versus":
-			# The Versus pickers (polish round 7: tile grids), sides then characters,
-			# with two saved characters and a gamepad on P2.
-			var catalog: TrainingCatalog = load("res://data/training_catalog.tres")
-			var presets: Array[FighterStats] = []
-			presets.assign(catalog.presets)
-			var kinds: Array[StringName] = []
-			for arch in ["ranger", "cleric"]:
-				var c := _sheet_of(arch)
-				presets.append(c.to_preset(catalog.presets))
-				kinds.append(c.archetype)
-			var setup := VersusSetup.new(InputBindings.KEYBOARD_CONTROLLER, presets.size())
-			var m: Node = load("res://scripts/game/versus_select.gd").new()
-			m.setup = setup
-			m.presets = presets
-			m.character_archetypes = kinds
-			_add(m)
-			var pads: Array[int] = [InputBindings.KEYBOARD_CONTROLLER, 0]
-			setup.set_controllers(pads)
-			setup.place(0, 1)
-			m.show_sides()
-			await _check("versus_sides", m)
-			m.show_characters()
-			await _check("versus_characters", m)
-			m.queue_free()
 		"combat_ask":
 			var m: Node = _add(load("res://scripts/game/combat_ask_card.gd").new())
 			m.open()
@@ -576,7 +551,7 @@ func run() -> void:
 			names.append(a)
 	if names.is_empty():
 		names = ["herald", "herald_online", "warden", "weapon_master", "marshal", "helper", "gate", "courtyard_menu", "courtyard_pen",
-			"settings", "help", "text_prompt", "color_prompt", "combat_ask", "versus", "tour_card", "tutorial_menu", "sound_test", "quest_log", "main", "characters", "online", "timeline", "world_gate", "gambler", "blacksmith", "bank", "armory", "kingdoms", "weapon_master_2", "help_all", "glossary_all", "courtyard_pages", "armory_super",
+			"settings", "help", "text_prompt", "color_prompt", "combat_ask", "tour_card", "tutorial_menu", "sound_test", "quest_log", "main", "characters", "online", "timeline", "world_gate", "gambler", "blacksmith", "bank", "armory", "kingdoms", "weapon_master_2", "help_all", "glossary_all", "courtyard_pages", "armory_super",
 			"castle", "throne", "castle_table", "realm", "loot", "world_desk", "duel_card"]
 	for n in names:
 		await _case(n)

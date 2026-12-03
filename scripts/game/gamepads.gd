@@ -319,7 +319,7 @@ func _input(event: InputEvent) -> void:
 	if event.axis != JOY_AXIS_LEFT_X and event.axis != JOY_AXIS_LEFT_Y:
 		return
 	# Only while a menu has focus: in a fight the stick moves the fighter,
-	# and screens that steer themselves (Versus select) take no focus.
+	# and screens that steer themselves (pickers) take no focus.
 	if get_viewport().gui_get_focus_owner() == null:
 		_stick_dir.erase(event.device)
 		return

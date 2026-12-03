@@ -391,7 +391,7 @@ func fighter_stats(base: FighterStats = null) -> FighterStats:
 	return s
 
 
-## A ready-to-fight fighter for the Training Room and Versus: this
+## A ready-to-fight fighter for the Training Room and the Duel Pit: this
 ## character's level, stats and learned Skills on top of `base`, with its
 ## picked weapons and armor (those of the archetype preset closest to its
 ## combat stats, `presets`, until they're picked; no stat
@@ -896,7 +896,7 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 
 
 ## The character as one line of text, to send to the other player in
-## Online Versus: name, look, level, stats, learned Skills, weapons, armor and
+## Online duels: name, look, level, stats, learned Skills, weapons, armor and
 ## the equipped Skills.
 func to_code() -> String:
 	var d := to_dict(true)

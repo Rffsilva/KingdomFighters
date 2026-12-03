@@ -5,7 +5,7 @@ extends VBoxContainer
 ## Vitals, Defense, Other) and Skills (the Specials and the Super with their
 ## type, purpose, upgrades and description). LB / RB (or Q / E) switch tabs; the
 ## right stick, a finger drag or the wheel scroll the page. With more than one
-## fighter (Versus) a row of buttons picks whose page it is.
+## fighter (the Duel Pit) a row of buttons picks whose page it is.
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const CARD_WIDTH := 300

@@ -1,13 +1,12 @@
 extends SceneTree
 ## Screenshots of the guidance elements (docs/design/guidance.md): the guide arrow
 ## and "Next:" line, a tip plate, the button legend, the "?" popup, the run's
-## lesson line, and the lessons of the Duel Pit and Versus.
+## lesson line, and the lessons of the Duel Pit.
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 \
 ##     --script res://tools/guidance_shots.gd -- <mode> out=<file.png> [tip=<id>]
 ## Modes: courtyard (arrow, Next line, quest note; `at=x,y` stands the character
 ## there), arena (tip plate and legend; `tip` is a Tips id), help (the "?" popup,
-## `topic=<id>`), loot (the loot summary with a lesson), versus_end (Versus'
-## end-of-match menu with the lesson), conflicts (the vault conflict page).
+## `topic=<id>`), loot (the loot summary with a lesson), conflicts (the vault conflict page).
 ## For a phone run the window at 844x390 (`--resolution 844x390`, screen 844x390x24).
 
 const Courtyard := preload("res://scripts/game/courtyard.gd")
@@ -86,19 +85,6 @@ func _run() -> void:
 			loot.gold = 120
 			summary.show_loot(loot, {"stored": [], "sold": [], "gold": 120}, 100, 0, "",
 					"You took 12 hits and never blocked. Hold Defend as a hit lands: a block costs less than the damage, and a Perfect parry stuns the attacker.")
-		"versus_end":
-			var versus = load("res://scenes/versus.tscn").instantiate()
-			root.add_child(versus)
-			await process_frame
-			versus._start_fight()
-			versus.view.coach.ticks = RunCoach.MIN_TICKS
-			versus.view.coach.hits_taken = 12
-			versus.view.coach.hits_while_acting = 3
-			versus.wins = [2, 0] as Array[int]
-			versus.setup.controllers = [0] as Array[int]
-			versus.setup.side_of = {0: 0}
-			versus.view.banner = "P1 wins  2 - 0"
-			versus._open_menu()
 		"conflicts":
 			var sword := {"path": "res://data/weapons/hammer/war_hammer.tres", "rarity": 0, "archetype": "barbarian", "attributes": [], "level": 0}
 			var chest_a := AccountChest.new()

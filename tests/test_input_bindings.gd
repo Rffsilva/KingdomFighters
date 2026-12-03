@@ -33,11 +33,6 @@ func _init() -> void:
 		test_stick_follows_the_thumb,
 		test_web_shell_turns_phones_sideways,
 		test_controller_reads_only_its_device,
-		test_versus_sides,
-		test_versus_main_picks_for_ai,
-		test_versus_two_players_pick_their_own,
-		test_versus_back,
-		test_versus_rounds,
 		test_playstation_layouts_are_known,
 		test_hat_axis_dpad,
 		test_menu_stick_direction,
@@ -50,7 +45,6 @@ func _init() -> void:
 		test_custom_preset_starts_as_arcade_and_is_the_only_editable_one,
 		test_presets_save_and_load,
 		test_old_saves_keep_changed_gamepad_bindings,
-		test_versus_players_pick_their_gamepad_preset,
 		test_gamepad_hides_touch_buttons,
 	]
 	for t in tests:
@@ -383,65 +377,6 @@ func test_controller_reads_only_its_device() -> void:
 const KB := InputBindings.KEYBOARD_CONTROLLER
 
 
-func test_versus_sides() -> void:
-	var v := VersusSetup.new(KB, 2)
-	v.set_controllers([KB, 0])
-	_check(v.side_of[KB] == 0 and v.side_of[0] == VersusSetup.NO_SIDE, "the main controller starts on P1")
-	_check(v.is_ai(1), "an empty side is played by the AI")
-	v.move(0, -1)
-	_check(v.side_of[0] == VersusSetup.NO_SIDE, "a taken side stays closed")
-	v.move(0, 1)
-	_check(v.controller_on(1) == 0 and not v.is_ai(1), "the gamepad moves right to P2")
-	v.move(KB, 1)
-	_check(v.side_of[KB] == VersusSetup.NO_SIDE and v.is_ai(0), "back to the middle: P1 is the AI's")
-	v.set_controllers([KB])
-	_check(v.is_ai(1) and not v.side_of.has(0), "an unplugged gamepad leaves its side")
-
-
-func test_versus_main_picks_for_ai() -> void:
-	var v := VersusSetup.new(KB, 2)
-	_check(v.active_side(KB) == 0, "the main controller picks its own side first")
-	v.move_cursor(KB, 1)
-	v.confirm(KB)
-	_check(v.pick[0] == 1 and v.locked[0], "P1 picked the second preset")
-	_check(v.active_side(KB) == 1 and not v.all_locked(), "then the AI side")
-	v.move_cursor(KB, 1)
-	v.confirm(KB)
-	_check(v.pick[1] == 0 and v.all_locked(), "the cursor wraps; both picked")
-
-
-func test_versus_two_players_pick_their_own() -> void:
-	var v := VersusSetup.new(KB, 2)
-	v.set_controllers([KB, 0])
-	v.place(0, 1)
-	v.confirm(KB)
-	_check(v.active_side(KB) == VersusSetup.NO_SIDE, "with no AI side, the main controller picks only its own")
-	v.move_cursor(KB, 1)
-	_check(v.pick[1] == 1, "P2's cursor is untouched by P1")
-	v.move_cursor(0, 1)
-	v.confirm(0)
-	_check(v.pick[1] == 0 and v.all_locked(), "the gamepad picks for P2")
-
-
-func test_versus_back() -> void:
-	var v := VersusSetup.new(KB, 2)
-	v.set_controllers([KB, 0])
-	v.place(0, 1)
-	v.confirm(KB)
-	v.confirm(0)
-	_check(not v.back(0) and not v.locked[1] and v.locked[0], "back takes back the gamepad's own pick")
-	_check(not v.back(0), "a player who isn't the main controller can't leave")
-	_check(not v.back(KB) and not v.locked[0], "the main controller takes back its pick")
-	_check(v.back(KB), "then goes back to side select")
-	v.place(KB, VersusSetup.NO_SIDE)
-	v.place(0, VersusSetup.NO_SIDE)
-	v.confirm(0)
-	_check(not v.locked.has(true), "a controller with no side picks nothing")
-	v.confirm(KB)
-	v.confirm(KB)
-	_check(v.all_locked(), "the main controller picks for two AI sides")
-
-
 func test_playstation_layouts_are_known() -> void:
 	# Every layout maps the face buttons, shoulders, triggers, sticks and
 	# menu buttons, each from its own input.
@@ -655,32 +590,4 @@ func test_old_saves_keep_changed_gamepad_bindings() -> void:
 	_check(b.binding(G, "dodge") == [_b(JOY_BUTTON_Y)] and b.binding(G, "normal") ==
 		InputBindings.LEGACY_SOULSLIKE.normal, "with every old binding")
 
-
-func test_versus_players_pick_their_gamepad_preset() -> void:
-	var v := VersusSetup.new(0, 2, "custom")
-	v.set_controllers([KB, 0, 1])
-	v.place(1, 1)
-	_check(v.controls == ["custom", "custom"], "both sides start on the saved preset")
-	v.cycle_controls(0, 1)
-	_check(v.controls[0] == "arcade" and v.controls[1] == "custom", "a pad changes only its own side")
-	v.cycle_controls(1, -1)
-	_check(v.controls[1] == "arcade", "LB goes back")
-	v.cycle_controls(KB, 1)
-	_check(v.controls == ["arcade", "arcade"], "the keyboard has no presets")
-	v.confirm(1)
-	v.cycle_controls(1, 1)
-	_check(v.controls[1] == "arcade", "a picked side keeps its preset")
-
-
-func test_versus_rounds() -> void:
-	var v := VersusSetup.new(KB, 2)
-	v.set_controllers([KB, 0])
-	_check(v.rounds_to_win == 2, "a match is first to 2 round wins by default")
-	v.cycle_rounds(0, 1)
-	_check(v.rounds_to_win == 2, "only the main controller sets the rounds")
-	v.cycle_rounds(KB, 1)
-	_check(v.rounds_to_win == 3, "up: first to 3")
-	v.cycle_rounds(KB, 1)
-	v.cycle_rounds(KB, 1)
-	_check(v.rounds_to_win == 1, "the choices wrap: 5, then 1")
 
