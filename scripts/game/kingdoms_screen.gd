@@ -64,6 +64,11 @@ var _deleting := false
 var _removing := -1
 
 
+## Set by Online mode when the player came through Play: the first time the list loads with
+## exactly one Kingdom, `enter_requested` is emitted for it at once.
+var skip_single := false
+
+
 func _init(url := "") -> void:
 	server_url = url
 	client = AccountClient.new(url)
@@ -567,7 +572,12 @@ func _show_list() -> void:
 				notice = AccountSession.error_text(str(a.get("error", "")))
 				_list_page([])
 			return
-		_list_page(a.kingdoms))
+		_list_page(a.kingdoms)
+		# One front door (2026-12-03): an account with exactly one Kingdom goes on to it; the list
+		# stays behind it (Back).
+		if skip_single and a.kingdoms.size() == 1:
+			skip_single = false
+			enter_requested.emit(a.kingdoms[0]))
 
 
 func _list_page(kingdoms: Array) -> void:
