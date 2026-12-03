@@ -25,8 +25,6 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 
 - [ ] **Hand-check the Kingdom fixes**: as a plain member of an Online Kingdom, order a building, an outbuilding, a market swap and a tree passive, and see cancel and refund refused; a fighter under level 30 raises the Kingdom's Renown; an old Kingdom with courtyard levels gets its gold and goods back once ("Courtyard levels refunded" in the ledger); the castle table has two pages and the Great Tree's Artisan, Delver and Warlord rows show six seals. (added 2026-12-03, coherence thread; design: [castle-management.md](design/castle-management.md))
   **Status:** ready · **Size:** S · **Waiting for:** nothing (Ricardo, in the game; needs a server release)
-- [ ] **One name for the reward grades (A1)**: Medium and Hardcore are no longer difficulties, but Survivor mode and Battles pay with Medium's column (150% gold and XP, one more gear and jewel roll). Move those numbers to the modes' own configs, then delete the enum columns. (added 2026-12-03, coherence thread)
-  **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **Combat leftovers (B5 to B8 of the report)**: shrink the Perfect Block rewards to a stun and one bonus hit; remove hitstun and blockstun values from player actions (first audit what enemies still use); audit about 420 Skill actions against the 170 with a tree; drop the combo routes and reversal tutorial lessons. (added 2026-12-03, coherence thread; design: [roles-and-stats.md](design/roles-and-stats.md))
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** Which of B5 to B8 to build? Recommended: B8 and B7 now, B5 after the Block hand-check, B6 after the netcode rollout.
