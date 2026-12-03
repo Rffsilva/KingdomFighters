@@ -53,7 +53,7 @@ class Context:
 	var chest := AccountChest.new()
 	## Tutorial level -> (lessons done, lessons).
 	var tutorial := {}
-	## The Kingdom tour's (stops done, stops).
+	## The first steps of the Kingdom tour: (stops done, stops).
 	var tour := Vector2i.ZERO
 
 	## The context as it stands on this device.
@@ -65,7 +65,7 @@ class Context:
 			c.tutorial[level] = tutorial_script.saved_level_progress(level)
 		var tour: KingdomTour = load("res://data/tutorial/kingdom_tour.tres")
 		if tour != null:
-			c.tour = tour.progress(KingdomTour.read_done())
+			c.tour = tour.first_steps_progress(KingdomTour.read_done())
 		return c
 
 

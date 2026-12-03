@@ -177,6 +177,11 @@ var tour_hint_mode := false
 var tour_hint_on := false
 var tour_hint: TourHint
 var _tour_done := false
+## The first steps: the short walk of four stops (`TourStop.first_step`) a new
+## player gets on first arrival, with the guide arrow and the panel.
+var first_steps_on := false
+var first_steps_list: Array[TourStop] = []
+var first_steps_index := 0
 ## What the tour card open now is: a &"stop", the &"welcome" or the &"finish" card.
 var _card_kind := &"stop"
 var _loadout_checked := false
@@ -320,7 +325,7 @@ func _ready() -> void:
 	tour_card.skipped.connect(_on_tour_skipped)
 	layer.add_child(tour_card)
 	tour_hint = TourHint.new()
-	tour_hint.skipped.connect(skip_hint_tour)
+	tour_hint.skipped.connect(_on_hint_skipped)
 	add_child(tour_hint)
 	trainer_button = Button.new()
 	trainer_button.text = "Level up!  Take me to the Trainer"
@@ -578,6 +583,8 @@ func _physics_process(_delta: float) -> void:
 		_tour_check()
 	if tour_hint_mode:
 		_tour_hint_tick()
+	if first_steps_on:
+		_first_steps_tick()
 	# The pen can be stepped a frame at a time (the Training pen page); nothing else stops.
 	var held: bool = in_pen and pen_options != null and pen_options.frame_by_frame and not state.step_frame.pressed
 	if not held:
@@ -953,10 +960,63 @@ func _offer_tour() -> void:
 	if tour_card.is_open() or _menu_up():
 		return
 	KingdomTour.mark_offered()
-	if tour_hint_mode:
-		start_hint_tour()
+	start_first_steps()
+
+
+## The first steps: the arrow walks the player to the Helper, Armory, Trainer
+## and Gatekeeper, one short line each, no card and no pause. Stops reached
+## are saved as finished for the full tour (the Helper's).
+func start_first_steps() -> void:
+	first_steps_list = []
+	for s in TOUR.first_steps():
+		if closed_reason(s.spot) == "":
+			first_steps_list.append(s)
+	first_steps_index = 0
+	if first_steps_list.is_empty():
 		return
-	_show_welcome()
+	first_steps_on = true
+	_show_first_step()
+
+
+func skip_first_steps() -> void:
+	if not first_steps_on:
+		return
+	first_steps_on = false
+	tour_hint.hide_panel()
+	_say("Skipped. The Helper's Kingdom tour shows you round whenever you like.")
+	message_ticks = MESSAGE_TICKS * 2
+
+
+func _show_first_step() -> void:
+	var stop: TourStop = first_steps_list[first_steps_index]
+	var emblem := QuestIcons.spot_texture(stop.spot)
+	if emblem == null:
+		emblem = ItemIcons.menu_texture(&"kingdom")
+	tour_hint.show_stop(first_steps_index + 1, first_steps_list.size(), emblem, stop.title, _use_line(stop.hint), KingdomTour.FIRST_STEPS)
+
+
+func _use_line(line: String) -> String:
+	return line.replace("{use}", _use_names())
+
+
+func _first_steps_tick() -> void:
+	tour_hint.tick()
+	if not first_steps_on:
+		return
+	if in_pen or _menu_up():
+		return
+	var stop: TourStop = first_steps_list[first_steps_index]
+	if tour_reached(stop):
+		KingdomTour.mark_done(stop.id)
+		first_steps_index += 1
+		if first_steps_index >= first_steps_list.size():
+			first_steps_on = false
+			tour_hint.hide_panel()
+			if stop.spot == &"gatekeeper":
+				_say(KingdomTour.FIRST_STEPS_LAST)
+			return
+		_show_first_step()
+	tour_hint.point(Vector2(feet()), Vector2(tour_target().get_center()))
 
 
 ## The tour passes the stops still closed to this character.
@@ -981,6 +1041,13 @@ func start_hint_tour() -> void:
 
 
 ## Skip: the panel goes. What was reached stays finished.
+func _on_hint_skipped() -> void:
+	if first_steps_on:
+		skip_first_steps()
+	else:
+		skip_hint_tour()
+
+
 func skip_hint_tour() -> void:
 	if not tour_hint_on:
 		return
@@ -1121,6 +1188,8 @@ func tour_closed_note() -> String:
 
 ## The spot (or the pen) the tour sends the player to now.
 func tour_target() -> Rect2i:
+	if first_steps_on:
+		return spot_area(first_steps_list[first_steps_index].spot)
 	return spot_area(TOUR.stops[tour_index].spot)
 
 
@@ -1150,7 +1219,7 @@ func _quest_stop() -> StringName:
 
 
 func guide_spot() -> StringName:
-	if tour_active or tour_hint_on or in_pen or character == null or not ViewSettings.hints_enabled():
+	if tour_active or tour_hint_on or first_steps_on or in_pen or character == null or not ViewSettings.hints_enabled():
 		return &""
 	var target := &"trainer" if character.has_pending() else _quest_stop()
 	if target == &"" or spot.get("id", &"") == target:
@@ -1773,7 +1842,7 @@ func _draw_overlay() -> void:
 		if _quest_lines != "":
 			_overlay.draw_string(_font, Vector2(340, 58), _quest_lines, HORIZONTAL_ALIGNMENT_LEFT, 640, 14,
 				Color(STYLE.bone, 0.8))
-	if tour_hint_on and not in_pen:
+	if (tour_hint_on or first_steps_on) and not in_pen:
 		_draw_pointer(tour_target())
 	if tour_active and not in_pen:
 		_draw_tour()

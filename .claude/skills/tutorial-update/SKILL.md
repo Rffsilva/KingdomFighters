@@ -30,4 +30,5 @@ For each thing you add, ask what picture could say it: a marker on the map, an i
 - If this skill itself needed a fix, regenerate the skills page (`python3 tools/gen_skills_page.py`) and republish the same Artifact (see `todo-on-close`, step 6).
 
 ## Past passes
+- 2026-12-03 (onboarding review, PRs #1089 to #1093 and the first steps PR): level 0 is the **First fight** (five short lessons and a roles card, played once after a device's first character, `Tutorial.first_fight_due`); a mechanic every new player needs goes there, everything else in level 1 or 2. First arrival runs the **first steps** (four `TourStop.first_step` stops with a `hint` line each), not the full tour: a new courtyard stop joins the full tour only. A changed painted attack shifts demo timing: rerun `tests/test_tutorial.gd -- trace`.
 - 2026-11-07 (PR #787): Open World gate stop, Attributes tab, boss-only uniques, binary carry weight, 5 slots, patrol tip. The combat lessons needed nothing.

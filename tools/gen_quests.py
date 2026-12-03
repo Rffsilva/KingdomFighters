@@ -44,8 +44,8 @@ q(M, "welcome", "meet_helper", "Meet the Helper",
   "The Helper, west of where you arrive and just below the keep wall, teaches the fighting, walks you through the Kingdom and hands out side quests. Go and say hello.",
   "The Helper, west of where you arrive, below the keep wall.", "flag", "met_helper", 1, 25)
 q(M, "welcome", "tour", "Walk the Kingdom",
-  "Take the Kingdom tour: the Helper walks you past every place in the castle.",
-  "Talk to the Helper and pick Kingdom.", "tour", "", 1, 50)
+  "Follow the arrow to the Helper, the Armory, the Trainer and the Gatekeeper.",
+  "Follow the arrow. The Helper has the full tour.", "tour", "", 1, 50)
 q(M, "welcome", "visit_armory", "Open the Armory",
   "The Armory holds your gear and picks your weapons and Skills. Have a look at what you carry.",
   "The chest by the keep's west wall.", "flag", "visit_armory", 1, 50)

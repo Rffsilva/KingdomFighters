@@ -50,9 +50,9 @@ func is_done() -> bool:
 
 
 ## Shows the stop: `n` of `total`, its emblem (may be null), name and short line.
-func show_stop(n: int, total: int, emblem: Texture2D, title: String, line: String) -> void:
+func show_stop(n: int, total: int, emblem: Texture2D, title: String, line: String, kicker := "Kingdom tour") -> void:
 	_done_ticks = 0
-	_kicker.text = "Kingdom tour  %d / %d" % [n, total]
+	_kicker.text = "%s  %d / %d" % [kicker, n, total]
 	_title.text = title
 	_line.text = line
 	_emblem.texture = emblem
@@ -64,8 +64,8 @@ func show_stop(n: int, total: int, emblem: Texture2D, title: String, line: Strin
 
 
 ## The closing line, shown for a few seconds, then it goes by itself (`tick`).
-func show_done(title: String, line: String) -> void:
-	_kicker.text = "Kingdom tour"
+func show_done(title: String, line: String, kicker := "Kingdom tour") -> void:
+	_kicker.text = kicker
 	_title.text = title
 	_line.text = line
 	_emblem.texture = ItemIcons.menu_texture(&"kingdom")
@@ -164,7 +164,7 @@ func _build() -> void:
 	_way.add_theme_color_override("font_color", STYLE.grace_pale)
 	_way_row.add_child(_way)
 	_skip = Button.new()
-	_skip.text = "Skip tour"
+	_skip.text = "Skip"
 	_skip.focus_mode = Control.FOCUS_NONE
 	_skip.custom_minimum_size = Vector2(0, 40)
 	_skip.add_theme_font_size_override("font_size", 16)

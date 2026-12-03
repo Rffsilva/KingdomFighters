@@ -174,8 +174,11 @@ func _test_tour_hint(yard, _net, _guest) -> void:
 	KingdomTour.offer_in_headless = true
 	_check(KingdomTour.should_offer(), "a new device is offered the tour in the room")
 	yard._offer_tour()
-	_check(yard.tour_hint_on and yard.tour_hint.is_open() and not KingdomTour.should_offer(), "the offer shows the panel, once")
+	_check(yard.first_steps_on and yard.tour_hint.is_open() and not KingdomTour.should_offer(), "the offer shows the first steps panel, once")
 	KingdomTour.offer_in_headless = false
+	yard.tour_hint.skipped.emit()
+	_check(not yard.first_steps_on and not yard.tour_hint.is_open(), "Skip ends the first steps")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(KingdomTour.save_path))
 	yard.skip_hint_tour()
 	yard.start_tour()
 	_check(yard.tour_hint_on and yard.tour_hint.is_open() and not paused and not yard.tour_card.is_open() and not yard.tour_active,

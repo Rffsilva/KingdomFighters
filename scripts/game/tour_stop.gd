@@ -17,3 +17,7 @@ extends Resource
 ## One short line for the Online courtyard's side panel (`TourHint`), which
 ## shows no card.
 @export var hint := ""
+## Where this stop comes in the first steps (the short walk a new player is
+## given on first arrival: Helper, Armory, Trainer, Gatekeeper), 1 to 4; 0 when
+## it is not one of them. The short line shown is `hint`.
+@export var first_step := 0
