@@ -29,6 +29,20 @@ static func is_cut(path: String) -> bool:
 	return of(path) != path
 
 
+## Whether `path` is a Skill file that is gone for good (the Skill audit of 2026-12-03 deleted the Skill files
+## nothing used, docs/content/skill-cut.md): a save that names one drops it. A cut Skill is swapped instead.
+static func is_gone(path: String) -> bool:
+	for folder in FOLDERS:
+		if path.begins_with(folder) and path.ends_with(".tres"):
+			return not ResourceLoader.exists(path)
+	return false
+
+
+## Whether a saved key is swapped or dropped on load (cut or gone): its XP, tree points and quest state are not kept.
+static func is_retired(path: String) -> bool:
+	return is_cut(path) or is_gone(path)
+
+
 ## The path a saved Skill path is read as: the kept Skill's for a cut one, `path` itself otherwise.
 static func of(path: String) -> String:
 	for folder in FOLDERS:

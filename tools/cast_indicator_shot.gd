@@ -5,7 +5,7 @@ extends SceneTree
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const CLERIC: FighterStats = preload("res://data/presets/cleric_penitent_lash.tres")
-const SKILLS := ["res://data/specials/lumen_shard.tres", "res://data/specials/consecrated_ground.tres", "res://data/specials/heal.tres"]
+const SKILLS := ["res://data/specials/lumen_shard.tres", "res://data/specials/heal.tres"]
 var _out := "/tmp/cast_indicator.png"
 var _frames := 0
 var _view

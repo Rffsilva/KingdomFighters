@@ -88,7 +88,7 @@ func _card_icons() -> void:
 
 ## The Efficient card makes a Super spend less of the gauge.
 func _super_cost_card() -> void:
-	var base: ActionData = load("res://data/supers/absolute_zero.tres")
+	var base: ActionData = load("res://data/supers/apocalypse_dragon.tres")
 	var cheap := base.duplicate()
 	cheap.is_gauge_move = true
 	cheap.super_cost = maxi(1, base.super_cost)

@@ -13,15 +13,8 @@ const SCHOLAR: FighterStats = preload("res://data/presets/scholar_codex_of_ages.
 const SCROLL: WeaponData = preload("res://data/weapons/litany_scroll/litany_scroll.tres")
 const CODEX: WeaponData = preload("res://data/weapons/codex_of_ages/codex_of_ages.tres")
 const GLYPH_BOLT: ActionData = preload("res://data/specials/glyph_bolt.tres")
-const SACRED_RUNE: ActionData = preload("res://data/specials/sacred_rune.tres")
-const INSCRIBED_WARD: ActionData = preload("res://data/specials/inscribed_ward.tres")
 const CREEPING_SIGIL: ActionData = preload("res://data/specials/creeping_sigil.tres")
 const CIRCLE_OF_WARDING: ActionData = preload("res://data/specials/circle_of_warding.tres")
-const THOUSAND_VERSES: ActionData = preload("res://data/supers/thousand_verses.tres")
-const BINDING_LITANY: ActionData = preload("res://data/supers/binding_litany.tres")
-const SCRIPTURE: ActionData = preload("res://data/supers/scripture.tres")
-const SIGIL_OF_JUDGMENT: ActionData = preload("res://data/supers/sigil_of_judgment.tres")
-const FORBIDDEN_CHAPTER: ActionData = preload("res://data/supers/forbidden_chapter.tres")
 const TIME_WARP: ActionData = preload("res://data/supers/time_warp.tres")
 const ARMOR := {
 	"helm": preload("res://data/armor/runescribe/helm.tres"),
@@ -50,15 +43,8 @@ func _init() -> void:
 		test_codex_of_ages_stats,
 		test_codex_of_ages_full_gatling_is_a_true_combo,
 		test_glyph_bolt_flies_its_range,
-		test_sacred_rune_lingers_as_a_trap,
-		test_inscribed_ward_bursts_and_adds_poise,
 		test_creeping_sigil_arrives_late_and_hits_twice,
 		test_circle_of_warding_hits_all_around,
-		test_thousand_verses_is_a_six_hit_beam,
-		test_binding_litany_ends_in_amen,
-		test_scripture_hits_around_and_halves_costs,
-		test_sigil_of_judgment_strikes_far_ahead,
-		test_forbidden_chapter_enlightens_on_contact_only,
 		test_time_warp_rewinds,
 		test_runescribe_set_stats,
 	]
@@ -256,31 +242,6 @@ func test_glyph_bolt_flies_its_range() -> void:
 	_check(_hits(_run(far, 120 + GLYPH_BOLT.startup, {0: _input("x")})) == 0, "fades before 520 px")
 
 
-func test_sacred_rune_lingers_as_a_trap() -> void:
-	var sim := _sim(SCROLL, null, Vector2i(400, 0), [SACRED_RUNE])
-	_run(sim, SACRED_RUNE.startup + 100, {0: _input("x")})
-	_check(sim.projectiles.size() == 1 and _taken_milli(sim) == 0, "the rune waits on the ground")
-	# The dummy walks onto it 100 frames later.
-	sim.fighters[1].pos = Vector2i(110, 0) * CombatSim.UNITS_PER_PX
-	var events := _run(sim, 2)
-	_check(_hits(events) == 1 and _taken_milli(sim) == SACRED_RUNE.damage * 1000, "and it bursts for %d" % SACRED_RUNE.damage)
-	_check(sim.fighters[1].status == FighterState.Status.HITSTUN, "with medium poise")
-
-
-func test_inscribed_ward_bursts_and_adds_poise() -> void:
-	# The dummy stands behind the user: the ward flares all around.
-	var sim := _sim(SCROLL, null, Vector2i(-60, 0), [INSCRIBED_WARD])
-	var player := sim.fighters[0]
-	var events := _run(sim, INSCRIBED_WARD.startup + 2, {0: _input("x")})
-	_check(_hits(events) == 1 and _taken_milli(sim) == INSCRIBED_WARD.damage * 1000,
-		"a burst of %d around the user" % INSCRIBED_WARD.damage)
-	_check(player.buff == INSCRIBED_WARD.self_buff and sim.flinch_threshold(player) == ActionData.Poise.MEDIUM,
-		"the Ward: light attacks no longer make it flinch")
-	var far := _sim(SCROLL, null, Vector2i(200, 0), [INSCRIBED_WARD])
-	_run(far, INSCRIBED_WARD.startup + 2, {0: _input("x")})
-	_check(_taken_milli(far) == 0 and far.fighters[0].buff == INSCRIBED_WARD.self_buff, "the Ward comes hit or miss")
-
-
 func test_creeping_sigil_arrives_late_and_hits_twice() -> void:
 	var sim := _sim(CODEX, null, Vector2i(200 + CODEX.projectile_offset, 0), [CREEPING_SIGIL])  # (it starts at the tip)
 	_run(sim, CREEPING_SIGIL.startup + 60, {0: _input("x")})
@@ -297,85 +258,6 @@ func test_circle_of_warding_hits_all_around() -> void:
 	var events := _run(sim, 120, {0: _input("x")})
 	_check(_hits(events) >= 2 and _taken_milli(sim) >= 14000, "the circle hits behind and keeps warding (%d hits)"
 		% _hits(events))
-
-
-# --- Supers ---
-
-func test_thousand_verses_is_a_six_hit_beam() -> void:
-	var sim := _sim(SCROLL, null, Vector2i(150, 0), [THOUSAND_VERSES])
-	var player := sim.fighters[0]
-	player.super_milli = BAR
-	_run(sim, 1, {0: _input("s1")})
-	_check(player.action == THOUSAND_VERSES and player.super_milli == 0 and player.is_invulnerable(),
-		"1 bar, invulnerable in its SF")
-	var events := _run(sim, 80)
-	_check(_hits(events) == 6 and _taken_milli(sim) == 6 * THOUSAND_VERSES.damage * 1000,
-		"6 hits of %d (got %d)" % [THOUSAND_VERSES.damage, _hits(events)])
-
-
-func test_binding_litany_ends_in_amen() -> void:
-	var sim := _sim(SCROLL, null, Vector2i(56, 0), [BINDING_LITANY])
-	var player := sim.fighters[0]
-	player.super_milli = BAR
-	var saw_amen := false
-	var events: Array[Dictionary] = []
-	for _i in 90:
-		events.append_array(_run(sim, 1, {0: _input("s1")}))
-		saw_amen = saw_amen or player.action == BINDING_LITANY.next_action
-	_check(saw_amen, "the flurry ends in Amen")
-	_check(_hits(events) == 7 and _taken_milli(sim) == (6 * BINDING_LITANY.damage + BINDING_LITANY.next_action.damage) * 1000,
-		"6 lashes and Amen (%d hits, %d)" % [_hits(events), _taken_milli(sim)])
-	_check(sim.fighters[1].pos.x > 150 * CombatSim.UNITS_PER_PX, "Amen sends it flying")
-
-
-func test_scripture_hits_around_and_halves_costs() -> void:
-	var specials: Array = [SCRIPTURE, GLYPH_BOLT]
-	var sim := _sim(CODEX, null, Vector2i(-70, 0), specials)
-	var player := sim.fighters[0]
-	player.super_milli = BAR
-	var events := _run(sim, SCRIPTURE.total_frames() + 2, {0: _input("s1")})
-	_check(_hits(events) == 4 and _taken_milli(sim) == 4 * SCRIPTURE.damage * 1000,
-		"4 hits of %d around the user (got %d)" % [SCRIPTURE.damage, _hits(events)])
-	_check(player.buff == SCRIPTURE.self_buff, "the Scripture buff")
-	_run(sim, 60)
-	_run(sim, 1, {sim.tick: _input("x")})
-	_check(player.action == GLYPH_BOLT, "a Special starts under the Scripture")
-	var missed := _sim(CODEX, null, Vector2i(400, 0), [SCRIPTURE])
-	missed.fighters[0].super_milli = BAR
-	_run(missed, SCRIPTURE.startup + 1, {0: _input("s1")})
-	_check(missed.fighters[0].buff == SCRIPTURE.self_buff, "the buff comes hit or miss")
-
-
-func test_sigil_of_judgment_strikes_far_ahead() -> void:
-	var sim := _sim(CODEX, null, Vector2i(190, 0), [SIGIL_OF_JUDGMENT])
-	sim.fighters[0].super_milli = BAR
-	var events := _run(sim, 80, {0: _input("s1")})
-	_check(_hits(events) == 3 and _taken_milli(sim) - _dot_milli(events) == 3 * SIGIL_OF_JUDGMENT.damage * 1000,
-		"3 strikes of %d at 190 px (got %d)" % [SIGIL_OF_JUDGMENT.damage, _hits(events)])
-
-
-# --- Ultimates ---
-
-func test_forbidden_chapter_enlightens_on_contact_only() -> void:
-	var sim := _sim(SCROLL, null, Vector2i(150, 0), [FORBIDDEN_CHAPTER], FighterStats.Rank.BOSS)
-	var player := sim.fighters[0]
-	player.super_milli = 3 * BAR
-	_run(sim, 1, {0: _input("ult")})
-	_check(player.action == FORBIDDEN_CHAPTER and player.super_milli == BAR, "2 bars spent")
-	var flinched := false
-	var events: Array[Dictionary] = []
-	for _i in 80:
-		events.append_array(_run(sim, 1))
-		flinched = flinched or sim.fighters[1].status == FighterState.Status.HITSTUN
-	_check(_hits(events) == 5 and _taken_milli(sim) - _dot_milli(events) == 5 * FORBIDDEN_CHAPTER.damage * 1000,
-		"5 hits of %d (got %d)" % [FORBIDDEN_CHAPTER.damage, _hits(events)])
-	_check(not flinched, "a Boss is never stunned")
-	_check(player.buff == FORBIDDEN_CHAPTER.contact_buff,
-		"Enlightened on contact")
-	var whiff := _sim(SCROLL, null, Vector2i(500, 0), [FORBIDDEN_CHAPTER])
-	whiff.fighters[0].super_milli = 3 * BAR
-	_run(whiff, 80, {0: _input("ult")})
-	_check(whiff.fighters[0].buff == null, "no buff on a whiff")
 
 
 func test_time_warp_rewinds() -> void:

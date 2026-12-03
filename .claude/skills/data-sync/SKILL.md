@@ -18,6 +18,7 @@ Look the file up in [docs/dependency-map.md](../../../docs/dependency-map.md) se
 ## 3. Change together
 - A **new quest goal or flag key** needs a stop in `QuestGuide`, a Glossary or plain sentence if players see it, and `tests/test_quests*.gd` / `test_guidance.gd`.
 - A **new Skill, trophy or transformation**: run `add-anything`, plus `python3 tools/skill_purposes.py --check`, `skill_chart.py`, and the Skill book / quest data it joins (`SkillQuests`, then `python3 tools/gen_skill_trees.py`; a Special also `gen_cooldowns.py` and `gen_cast_shapes.py`). The tier upgrades and Super modifiers are replaced by the Skill trees.
+- A **Skill removed or a Skill file added**: `python3 tools/skill_audit.py --check` (no Skill, projectile or buff file in `data/specials` or `data/supers` that nothing uses; `--dangling` for paths to missing files; `tests/test_skill_audit.gd` runs both).
 - A **renamed save or stat key**: bump `CharacterSheet.STATS_VERSION` only if old saves must be dropped; add the migration and a test in `test_characters`, `test_vault*`.
 - A **weapon move or Unique**: `tools/weapon_chart.py`, `tests/test_weapon_moves.gd`, `test_animation_hitbox` if frames change.
 - New enum or id: every `match` that lists the old ones (grep the id), the sound map, icons.
