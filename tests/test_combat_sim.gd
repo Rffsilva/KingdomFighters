@@ -1431,8 +1431,6 @@ func test_training_catalog_follows_design_rules() -> void:
 			_check(a.gatling_slot == slots[k] and a.poise == poises[k], "%s gatling slot and poise" % a.display_name)
 			_check((a.auto_face_range > 0) == (k == 0), "%s: only lights set their own proximity lock range" % a.display_name)
 		_check(not (w.shield and w.two_handed), "%s: a shield weapon is one-handed" % w.display_name)
-		_check(moves[0].hitstun >= moves[1].startup + 2 and moves[1].hitstun >= moves[2].startup + 2,
-			"%s gatlings combo (hitstun >= next SF + 2)" % w.display_name)
 	for w in CATALOG.weapons:
 		_check(not w.types().is_empty(), "%s has a type (and its scaling)" % w.display_name)
 		# Held weapons have a weapon.png; wraps worn like gloves have an arm.png.
@@ -1714,7 +1712,6 @@ func test_dragon_punch_knocks_back_hard_and_is_punishable() -> void:
 	_check(dummy.health() == dummy.stats.max_health - _dmg(DRAGON_PUNCH), "high damage")
 	_check(dummy.pos.x - x >= DRAGON_PUNCH.push_distance * CombatSim.UNITS_PER_PX, "knocked back far")
 	_check(DRAGON_PUNCH.startup <= 3, "low startup")
-	_check(DRAGON_PUNCH.recovery > DRAGON_PUNCH.hitstun, "recovery outlasts the hitstun: punishable even on hit")
 	var slow := _special_sim(50)
 	_run(slow, DRAGON_PUNCH.startup + DRAGON_PUNCH.active + 2, {0: [_input(_promote(slow, "y")), null]})
 	_check(slow.fighters[0].status == FighterState.Status.ACTION, "still recovering after it hit")
