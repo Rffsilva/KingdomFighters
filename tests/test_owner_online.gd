@@ -8,41 +8,6 @@ var _failures: Array[String] = []
 var _current := ""
 
 
-## A WorldLink that sends nothing anywhere: `send_owner_packet` goes to another FakeRoom after a delay, or is lost.
-class FakeRoom extends WorldLink:
-	var peers := {}
-	var delay := 2
-	var loss := 0
-	var rng := RandomNumberGenerator.new()
-	var inflight: Array = []
-	var now := 0
-	var sent := 0
-	var lost := 0
-
-	func _init(id: int) -> void:
-		super(HubTransport.new(), true, null, StatRules.new())
-		my_id = id
-		delving[id] = true
-
-	func send_owner_packet(to: int, text: String, reliable := false, _direct := true) -> void:
-		sent += 1
-		if not reliable and loss > 0 and rng.randi_range(0, 99) < loss:
-			lost += 1
-			return
-		var other: FakeRoom = peers.get(to)
-		if other != null:
-			other.inflight.append([now + delay, my_id, text])
-
-	func deliver() -> void:
-		var rest: Array = []
-		for m in inflight:
-			if m[0] <= now:
-				owner_packet.emit(m[1], m[2])
-			else:
-				rest.append(m)
-		inflight = rest
-
-
 func _init() -> void:
 	var tests: Array[Callable] = [
 		test_the_switch,
@@ -100,13 +65,13 @@ func _agree_with(p: OwnerFloor.Party, host: int, who: Array) -> void:
 
 ## Rooms for `n` machines whose seats are players 1..n, wired to each other, and a transport on each.
 func _rooms(n: int, loss: int) -> Dictionary:
-	var rooms: Array[FakeRoom] = []
+	var rooms: Array[OwnerFakeRoom] = []
 	var transports: Array[OwnerRoomTransport] = []
 	var seats: Array[int] = [-1, -1, -1, -1]
 	for k in n:
 		seats[k] = k + 1
 	for k in n:
-		var r := FakeRoom.new(k + 1)
+		var r := OwnerFakeRoom.new(k + 1)
 		r.loss = loss
 		r.rng.seed = 11 + k
 		rooms.append(r)
