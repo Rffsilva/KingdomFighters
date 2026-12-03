@@ -361,6 +361,13 @@ func owner_apply_world_state(w: Dictionary, own_seat: int, seat_stats: Callable)
 				return false
 			stats_of_seat[k] = s
 	var was_failed := runner.failed
+	var packed: Dictionary = StateCodec.fill(blob.runner, sim.rules, null)
+	# A boss's controller is made from the state at once, and wants its fighters: the soldiers' own news may come later.
+	var top := -1
+	for c in packed.camps:
+		for slot in c.slots:
+			top = maxi(top, int(slot))
+	_fill_holes(top)
 	for k in SEATS:
 		if bool(w.seated[k]) == runner.seated[k]:
 			continue
@@ -368,7 +375,6 @@ func owner_apply_world_state(w: Dictionary, own_seat: int, seat_stats: Callable)
 			_sit_owner(k, stats_of_seat[k])
 		else:
 			_vacate(k)
-	var packed: Dictionary = StateCodec.fill(blob.runner, sim.rules, null)
 	var chests: Array = []
 	for c in runner.camps:
 		chests.append(c.chest)
@@ -386,6 +392,16 @@ func owner_apply_world_state(w: Dictionary, own_seat: int, seat_stats: Callable)
 		sim.replace_fighter(runner.players[own_seat], f.stats, map.spawn + Vector2i(60 * own_seat, 0), 6)
 		runner.events.append({"type": "stood_up"})
 	return true
+
+
+## Parked, down fighters up to slot `upto`, where the host has a soldier this machine has not heard of yet.
+func _fill_holes(upto: int) -> void:
+	while sim.fighters.size() <= upto:
+		var hole := sim.fighters[sim.add_fighter(_empty_seat(), _SLOT_PARKED, 0)]
+		hole.health_milli = 0
+		hole.status = FighterState.Status.KO
+		hole.dormant = true
+		_ids[sim.fighters.size() - 1] = hole.get_instance_id()
 
 
 func _sit_owner(seat: int, stats: FighterStats) -> void:
@@ -422,12 +438,7 @@ func owner_apply_note(_from: int, n: Dictionary) -> Variant:
 		return [] as Array[int]
 	_slot_ver[slot] = int(n.v)
 	var stats: FighterStats = runner.stats_for(n.recipe) if not n.recipe.is_empty() else _empty_seat()
-	while sim.fighters.size() < slot:
-		var hole := sim.fighters[sim.add_fighter(_empty_seat(), _SLOT_PARKED, 0)]
-		hole.health_milli = 0
-		hole.status = FighterState.Status.KO
-		hole.dormant = true
-		_ids[sim.fighters.size() - 1] = hole.get_instance_id()
+	_fill_holes(slot - 1)
 	if sim.fighters.size() == slot:
 		sim.add_fighter(stats, Vector2i(n.x, n.y), n.facing)
 	else:

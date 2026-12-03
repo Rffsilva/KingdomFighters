@@ -23,7 +23,7 @@ Combat is **simple to learn, like classic WoW**. A hit deals damage and never in
 - **Skills are earned by playing, not drawn.** Every Skill past the starting kit is learned by a themed quest that asks for the way of fighting the Skill belongs to; bosses and races give trophy Skills. See [skill-rework.md](skill-rework.md), [skill-quests.md](skill-quests.md).
 - **Zero configuration, optional depth.** A new player can go from level 1 to 30 pressing Go and never opening a menu to configure anything. Every system past that (Weapon Master, Super modifiers, Combat options, the Blacksmith, the Gambler) is depth for whoever wants it. See [first-hour.md](first-hour.md), [guidance.md](guidance.md).
 - **Bosses are the peaks.** Every boss has a mechanic no other boss has, a model and a theme of its own, and a unique piece only it drops. A boss is never stunned and never moved. See [bosses.md](bosses.md), [boss-uniques.md](boss-uniques.md).
-- **Solo or with friends, always.** Nothing needs other players and everything accepts them: a Kingdom shared by its members, parties on rollback netcode today (the lag-tolerant party netcode is Half B of [online-combat.md](online-combat.md)). See [online.md](online.md), [server.md](server.md).
+- **Solo or with friends, always.** Nothing needs other players and everything accepts them: a Kingdom shared by its members, parties where the owner decides (each machine its own fighter, the host the monsters, nothing rewinds: [online-combat.md](online-combat.md)); only duels use rollback. See [online.md](online.md), [server.md](server.md).
 
 ## Setting
 - A **single kingdom**, medieval with fantasy. Beyond its walls lie six lands, one per race, in the order a character meets them: goblins, skeletons, orcs, trolls, demons and dragonkin, each ruled by a **god**.
@@ -51,7 +51,7 @@ One dungeon and its land played once cover that dungeon's five levels ([experien
 
 ## Multiplayer
 - **A Kingdom** is a courtyard shared by up to 8 members on the game's server, with one shared Bank. Each account keeps its own characters and Armory.
-- **Online co-op of up to 4** in dungeons, the lands and Survivor runs, on rollback netcode, with joining a run under way.
+- **Online co-op of up to 4** in dungeons, the lands and Survivor runs (sieges 3), where the owner decides (no rollback), with joining a run under way and the host free to leave.
 - **PvP**: the Duel Pit on one machine and the Kingdom's dueling ground. Combat is symmetric: a player counts as a Normal-rank enemy, and no rule in the sim is for players only.
 - **Local co-op is not built** (only the Duel Pit shares a screen).
 

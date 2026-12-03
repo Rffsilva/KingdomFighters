@@ -227,13 +227,10 @@ func test_every_boss_floor_ends_the_same_on_guest_machines() -> void:
 	for theme in themes:
 		if only != "" and only != str(theme.id):
 			continue
-		if theme.id == &"graveyard":
-			# The bots cannot clear it, alone or in a party (its dead get up again and some stay out of their reach): no end
-			# to compare. The bonecaller's raised dead are in the Warcamp.
-			continue
 		var level := theme.level_of_floor(theme.floor_count())
 		var p := OwnerFloor.party(3, level, 20, 9, 2, 10, OwnerSession.DEFAULT_LEAD, -1, OwnerFloor.SEED, 1, theme)
-		_finish_on(p, 0, 16000, 300)
+		# (the Graveyard's dead get up again until a blow breaks their bones: the bots need about twice the time)
+		_finish_on(p, 0, 40000 if theme.id == &"graveyard" else 16000, 300)
 		var host := p.sessions[0].game
 		var name := str(theme.id)
 		_check(host.runner.finished, "%s: the host cleared the boss floor (failed %s)" % [name, host.runner.failed])

@@ -21,6 +21,8 @@ func _init() -> void:
 		test_the_first_camp_is_cleared_the_same_everywhere,
 		test_a_fighter_is_never_moved_by_the_network,
 		test_a_boss_yard_runs_and_its_hazard_hurts_the_victim,
+		test_a_bounce_plate_pushes_the_victims_own_machine,
+		test_field_boss_and_god_fights_end_the_same_everywhere,
 		test_a_fallen_party_wakes_at_the_outpost,
 		test_a_player_joins_and_a_player_leaves,
 		test_the_host_leaves,
@@ -144,3 +146,104 @@ func test_the_host_leaves() -> void:
 	_check(not p.games[1].runner.seated[0] and not p.games[2].runner.seated[0], "the old host's seat is free")
 	_check(p.games[1].runner.kills == p.games[2].runner.kills or absi(p.games[1].runner.kills - p.games[2].runner.kills) <= 2,
 		"the two agree on the kills (%d, %d)" % [p.games[1].runner.kills, p.games[2].runner.kills])
+
+
+func _boss_camp(boss: StringName) -> int:
+	var probe := WorldGame.new(WorldRun.new(SCRAPMOOR, 11, 5), [OwnerModes.sheet(0)])
+	for k in probe.map.camps.size():
+		if probe.map.camps[k].get("boss", &"") == boss:
+			return k
+	return -1
+
+
+## Fenwick's minefield: a bounce plate under another player's fighter pushes it on ITS machine (the host only sees a
+## replica, whose place is its owner's); it is told as a note and moved once.
+func test_a_bounce_plate_pushes_the_victims_own_machine() -> void:
+	var camp := _boss_camp(&"fenwick")
+	_check(camp >= 0, "the Scrapmoor has Fenwick's yard")
+	var p := OwnerModes.outing(2, SCRAPMOOR, camp, 4, 1, 3)
+	OwnerModes.play(p, 300)
+	var field = p.games[0].runner.camps[camp].field
+	_check(field != null and not field.plates.is_empty(), "the host runs the minefield")
+	if field == null or field.plates.is_empty():
+		return
+	var plate: Dictionary = {}
+	for pl in field.plates:
+		if pl.kind == &"bounce":
+			plate = pl
+	_check(not plate.is_empty(), "there is a bounce plate")
+	var guest: WorldGame = p.games[1]
+	var f: FighterState = guest.sim.fighters[1]
+	# (the guest's fighter stands on the plate: both machines' pictures of it)
+	var at: Vector2i = plate.pos
+	f.pos = at * U
+	var pushed := false
+	var first := Vector2i.ZERO
+	for k in 120:
+		OwnerModes.play(p, 1, false)
+		if k == 0:
+			first = f.pos / U
+		if ((f.pos / U) - at).length() > 120:
+			pushed = true
+			break
+	_check(pushed, "the guest's own fighter was pushed off the plate on its own machine (%s from %s)" % [f.pos / U, at])
+	_check(p.sessions[1].notes_applied > 0, "as a note from the host")
+	_check(p.games[0].sim.fighters[1].stats.replica, "the host only holds a replica of it")
+
+
+## A field boss's fight (Snaggle's yard, bad link, then with the HOST on the bad link) and the god's fight in its arena end
+## the same on every machine: the camp cleared (or the party fallen) and the kills; a hazard hurts only its victim's
+## machine (no machine ever takes a hazard on a fighter that is not its own).
+func test_field_boss_and_god_fights_end_the_same_everywhere() -> void:
+	var camp := _boss_camp(&"snaggle")
+	for host_bad in [false, true]:
+		var p: OwnerModes.Party
+		if host_bad:
+			p = OwnerModes.outing(3, SCRAPMOOR, camp, 2, 0, 0)
+			p.net.set_machine(0, BAD_DELAY, BAD_JITTER, BAD_LOSS)
+		else:
+			p = OwnerModes.outing(3, SCRAPMOOR, camp, BAD_DELAY, BAD_JITTER, BAD_LOSS)
+		var own := [0, 0, 0]
+		var stray := [0]
+		p.on_tick = func(party: OwnerModes.Party) -> void:
+			for s in 3:
+				for e in party.games[s].sim.events:
+					if e.type == &"hazard":
+						if e.target == s:
+							own[s] += 1
+						else:
+							stray[0] += 1
+		var left := 14000
+		while left > 0 and p.games[0].runner.camps[camp].state != WorldRunner.Camp.CLEARED and not p.games[0].runner.failed:
+			OwnerModes.play(p, 60)
+			left -= 60
+		OwnerModes.play(p, 360)
+		var h: WorldRunner = p.games[0].runner
+		var label := "host on the bad link" if host_bad else "bad link"
+		_check(h.camps[camp].state == WorldRunner.Camp.CLEARED or h.failed, "%s: Snaggle's fight ended on the host (kills %d)" % [label, h.kills])
+		for s in 3:
+			var r: WorldRunner = p.games[s].runner
+			_check(r.camps[camp].state == h.camps[camp].state and r.failed == h.failed, "%s: machine %d ends it as the host does" % [label, s])
+			_check(r.kills == h.kills and r.xp == h.xp, "%s: machine %d has the host's kills and XP (%d %d, host %d %d)" % [label, s, r.kills, r.xp, h.kills, h.xp])
+		_check(stray[0] == 0, "%s: no machine took a hazard on a fighter that is not its own" % label)
+	# The god's arena: the Scrapmoor's god (Skrabba) fights the party; it ends the same everywhere (felled or a wipe).
+	var arena: WorldRegion = WorldRun.ALL[WorldGame.REGION_ARENA]
+	var q := OwnerModes.outing(3, arena, 0, BAD_DELAY, BAD_JITTER, BAD_LOSS)
+	var seen := [0]
+	q.on_tick = func(party: OwnerModes.Party) -> void:
+		for s in 3:
+			for e in party.games[s].sim.events:
+				if e.type == &"hazard" and e.target != s:
+					seen[0] += 1
+	var budget := 9000
+	while budget > 0 and not OwnerModes.done(q, 0):
+		OwnerModes.play(q, 60)
+		budget -= 60
+	OwnerModes.play(q, 360)
+	var g: WorldRunner = q.games[0].runner
+	_check(g.god_fight() != null, "the arena has the god's fight")
+	for s in 3:
+		var r: WorldRunner = q.games[s].runner
+		_check(r.failed == g.failed and r.kills == g.kills, "god: machine %d ends it as the host does (failed %s/%s, kills %d/%d)" % [s, r.failed, g.failed, r.kills, g.kills])
+		_check(r.camps[0].state == g.camps[0].state, "god: machine %d has the camp's state" % s)
+	_check(seen[0] == 0, "god: no machine took a hazard on a fighter that is not its own")
