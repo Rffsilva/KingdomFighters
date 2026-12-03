@@ -8,7 +8,7 @@ script = ExtResource("2_stop")
 id = &"armory"
 spot = &"armory"
 title = "The Armory"
-intro = "This is the Armory, your gear chest. Loot from every dungeon lands here, and all your characters share it. Its Equipment tab changes the weapon and off hand in your hands and the armor you wear. Its Skills tab picks your 2 Specials and your Super, the moves on your Skill buttons. A padlock on a piece means you do not meet its stat requirements yet; armor too heavy for your Carry Weight cannot be put on at all (a weight chip shows it). Press {use} to look inside."
+intro = "This is the Armory, your gear chest. Loot from every dungeon lands here, and all your characters share it. Its Equipment tab changes the weapon in your hands and the armor you wear. Its Skills tab picks your 3 Specials and your Super, the moves on your Skill buttons. A padlock on a piece means you do not meet its stat requirements yet; armor too heavy for your Carry Weight cannot be put on at all (a weight chip shows it). Press {use} to look inside."
 instruction = "Walk down the stairs to the well square: the Armory is the timber pavilion with the weapon rack on its west side."
 hint = "Your gear, Skills and loadout."
 
@@ -107,7 +107,7 @@ script = ExtResource("2_stop")
 id = &"gambler"
 spot = &"gambler"
 title = "The Gambler"
-intro = "Gold buys luck here. Pick a slot, main hand, off hand, helm, gloves, chest or pants, pay, and the Gambler hands you one piece of your own kind for your level; it goes to your Armory. What piece, and how rare, is up to her dice. She opens at level 5, and you never have to. Press {use} to look."
+intro = "Gold buys luck here. Pick a slot, weapon, helm, gloves, chest or pants, pay, and the Gambler hands you one piece of your own kind for your level; it goes to your Armory. What piece, and how rare, is up to her dice. She opens at level 5, and you never have to. Press {use} to look."
 instruction = "Walk to the dice table before the Tavern, on the market street's west side."
 hint = "Dice for gold, from level 5."
 

@@ -135,3 +135,6 @@ Tour stops match the courtyard's stops (17); the Trainer card now names the Comb
 
 ## Combat for online play pass (2026-12-02, wording Proposed)
 Lessons that taught hitstun, links and on-hit cancels were rewritten to the new rules (hits do not interrupt, the poise bar stuns, dodge cancels any recovery, a Skill pressed in an action waits). New lesson `19_casting.tres` after Specials: start a cast and walk while the bar fills, dodge out of it, and Interrupt a dummy's Fireball (new step goal `INTERRUPT`, from the `interrupted` event). The Glossary has an entry each for Stun, Stagger, Poise bar, Cast, Channel, Interrupt, Painted attacks and the Skill queue.
+
+## Release tutorial-update pass (2026-12-03, wording Proposed)
+Checked the lessons, tour, Glossary, Tips, QuestGuide and menu text against the release (Mana and Stamina gone, one weapon, Block on Y, third Special, Precision, casts, no parry, hosted Online). The lessons (15 in `course.tres`), Tips and QuestGuide needed nothing. Fixed: the Armory and Gambler tour cards named the off hand and "2 Specials"; the Glossary's Skill icon line named Dexterity and Speed marks (now Precision only) and said six buttons (seven); the main menu Info text said parry and light, medium and heavy. The lesson table above is the old course and is kept as history.
