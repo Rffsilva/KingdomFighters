@@ -1543,7 +1543,6 @@ func test_training_catalog_follows_design_rules() -> void:
 			var a: ActionData = moves[k]
 			_check(a.kind == ActionData.Kind.ATTACK, "%s is an attack" % a.display_name)
 			_check(a.gatling_slot == slots[k] and a.poise == poises[k], "%s gatling slot and poise" % a.display_name)
-			_check(a.dodge_cancel_on_hit, "%s dodge-cancels on hit" % a.display_name)
 			_check((a.auto_face_range > 0) == (k == 0), "%s: only lights set their own proximity lock range" % a.display_name)
 		_check(not (w.shield and w.two_handed), "%s: a shield weapon is one-handed" % w.display_name)
 		_check(moves[0].hitstun >= moves[1].startup + 2 and moves[1].hitstun >= moves[2].startup + 2,

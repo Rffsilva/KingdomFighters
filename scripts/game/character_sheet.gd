@@ -649,7 +649,7 @@ func note_quest(key: String, value := 1) -> bool:
 	return true
 
 
-## Counts one more of quest event `key` (a gem set, an upgrade, ...).
+## Counts one more of quest event `key` (a attribute set, an upgrade, ...).
 func bump_quest(key: String) -> void:
 	note_quest(key, int(quest_flags.get(key, 0)) + 1)
 
@@ -670,7 +670,8 @@ func gain_xp(amount: int, rules: StatRules, config: XpConfig, bonus_tenths := 0)
 	var before := level
 	amount = xp_with_bonus(amount, rules, bonus_tenths)
 	picked_level = picked()
-	renown_owed += XpRules.spill(config, level, xp, amount, rules.max_level) * KINGDOM.xp_renown_percent / 100
+	var spilled := XpRules.spill(config, level, xp, amount, rules.max_level)
+	renown_owed += spilled * KINGDOM.xp_renown_percent / 100 + (maxi(amount, 0) - spilled) * KINGDOM.renown_share_percent / 100
 	var result := XpRules.add_xp(config, level, xp, amount, rules.max_level)
 	level = result[0]
 	xp = result[1]
@@ -682,7 +683,7 @@ func earn_renown(amount: int) -> void:
 	renown_owed += maxi(amount, 0)
 
 
-## `inline_worn`: gear with gems is written whole instead of pointing into
+## `inline_worn`: gear with attributes is written whole instead of pointing into
 ## `owned` (a character sent as text has no owned list).
 func to_dict(inline_worn := false) -> Dictionary:
 	var out := {
@@ -939,7 +940,7 @@ static func from_code(code: String, rules: StatRules) -> CharacterSheet:
 
 
 ## How a worn piece is saved: "" for none, its data path, or for a piece with
-## gems "@" and its place in `owned` (written whole when `inline` or not owned).
+## attributes "@" and its place in `owned` (written whole when `inline` or not owned).
 func _worn_entry(item: Resource, inline: bool):
 	if item == null:
 		return ""

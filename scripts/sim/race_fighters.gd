@@ -2,7 +2,7 @@ class_name RaceFighters
 extends RefCounted
 ## Builds the named Fighters of the races (docs/design/races.md, Race
 ## Fighters) at a monster level: the stats a player of that level would have in
-## the Fighter's archetype, its gear tier, gems and upgrade level, and its
+## the Fighter's archetype, its gear tier, attributes and upgrade level, and its
 ## Skills with their upgrades, all from RaceFighterRules. Deterministic: the
 ## same Fighter at the same level is the same everywhere.
 
@@ -118,11 +118,11 @@ static func _wear(f: RaceFighterData, s: FighterStats) -> void:
 	var size := attribute_size_at(s.level)
 	var main := _weapon(entry, f.main_family, tier)
 	if main:
-		s.weapon = WeaponPicks.baked(GearInstance.make(main, rarity, _gems(f.weapon_attributes, rarity, size), gear_level), f.ender_pick, f.unique_pick)
+		s.weapon = WeaponPicks.baked(GearInstance.make(main, rarity, _roll_gear_attributes(f.weapon_attributes, rarity, size), gear_level), f.ender_pick, f.unique_pick)
 	var pieces: Array = []
 	for slot in 4:
 		var piece := _armor(entry, tier, slot)
-		pieces.append(GearInstance.make(piece, rarity, _gems(f.armor_attributes, rarity, size), gear_level) if piece else null)
+		pieces.append(GearInstance.make(piece, rarity, _roll_gear_attributes(f.armor_attributes, rarity, size), gear_level) if piece else null)
 	var fitted := CharacterSheet.fit_armor(pieces, stat_rules().carry_capacity(s))
 	for slot in 4:
 		s.set(ARMOR_KEYS[slot], fitted[slot])
@@ -152,16 +152,16 @@ static func _armor(entry: GearPoolEntry, tier: int, slot: int) -> ArmorData:
 	return best
 
 
-## The gem codes for a piece with `rarity`: one gem per slot, `ids` in turn, at `size`.
-static func _gems(ids: Array[StringName], rarity: int, size: int) -> Array[int]:
+## The attribute codes for a piece with `rarity`: one attribute per slot, `ids` in turn, at `size`.
+static func _roll_gear_attributes(ids: Array[StringName], rarity: int, size: int) -> Array[int]:
 	var out: Array[int] = []
 	if ids.is_empty():
 		return out
 	var table := GearAttributes.TABLE
 	for slot in table.slots(rarity):
 		var id := ids[slot % ids.size()]
-		for kind in table.gems.size():
-			if table.gems[kind].id == id:
+		for kind in table.attributes.size():
+			if table.attributes[kind].id == id:
 				out.append(table.canonical(table.code(kind, size)))
 	return out
 

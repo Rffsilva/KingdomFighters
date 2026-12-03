@@ -4,7 +4,7 @@ extends RefCounted
 ## (JewelTable; docs/design/equipment-and-loot.md, Gear tiers, rarity and
 ## upgrade level). A piece is a LootItem (in the account chest) or an owned
 ## WeaponData / ArmorData copy (GearInstance): both carry `gear_level` and
-## `gems`. Every try takes its jewel and any extras, whatever comes of it.
+## `attributes`. Every try takes its jewel and any extras, whatever comes of it.
 ## Nothing here removes a destroyed piece from where it is kept: the result
 ## says it must go.
 
@@ -17,8 +17,6 @@ var chest: AccountChest
 ## The player's passive tree ranks (PassiveEffects): Steady hand, Fair premium and Salvage change the odds of the steps
 ## that can fail, the insurance's price and the gold a failed try gives back. Empty changes nothing.
 var ranks: Dictionary = {}
-## The Forge's percent off the insurance's gold (CastleEffects.forge_percent); added to the tree's Fair premium, 50 at most.
-var forge_percent := 0
 
 
 func _init(jewel_table: JewelTable, account: AccountChest) -> void:
@@ -55,8 +53,7 @@ static func tier_of(piece) -> int:
 
 ## The gold that insures `piece`'s next step (JewelTable.insurance_gold; 0: nothing to insure).
 func insurance_cost(piece) -> int:
-	return CastleEffects.less_total(table.insurance_gold(piece.gear_level, tier_of(piece)), forge_percent,
-		PassiveEffects.percent(ranks, &"artisan_insure"), CASTLE)
+	return PassiveEffects.less(ranks, &"artisan_insure", table.insurance_gold(piece.gear_level, tier_of(piece)))
 
 
 ## Why `piece` can't be tried with `extras` now (`insured`: with the insurance paid), or Result.OK.
@@ -77,7 +74,7 @@ func can_upgrade(piece, extras: Array[int] = [], insured := false) -> Result:
 
 ## Tries the next level of `piece`: `roll` (0 to 99) under the chance
 ## succeeds. UPGRADED, FAILED (the piece is back to its failed level) or
-## DESTROYED (its gems are lost; the caller removes it); or why not. `insured`
+## DESTROYED (its attributes are lost; the caller removes it); or why not. `insured`
 ## pays the insurance with the jewels, and a failure that would destroy the
 ## piece is SAVED: it stays as it was.
 func upgrade(piece, extras: Array[int], roll: int, insured := false) -> Result:
@@ -99,7 +96,7 @@ func upgrade(piece, extras: Array[int], roll: int, insured := false) -> Result:
 	if to < 0 and premium > 0:
 		return Result.SAVED
 	if to < 0:
-		piece.gems.clear()
+		piece.attributes.clear()
 		return Result.DESTROYED
 	piece.gear_level = to
 	return Result.FAILED

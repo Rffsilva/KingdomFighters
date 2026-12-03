@@ -1,6 +1,6 @@
 # Combat rework (decided 2026-10-26, stages 1 to 3 built)
 
-Ricardo's cut-the-complexity pass on combat (thread "Cut complexity and make the game clearer"). It replaces light / medium / heavy, the Gatling and the second weapon with a smaller kit. **This is a major rewrite and it will be built slowly, in stages** (see Build order). Until a stage is built, [combat.md](combat.md) and the other docs still describe the game. The pre-rework game is kept by the `play-test-1` tag. Items marked **Proposed** are Claude's, not confirmed.
+Ricardo's cut-the-complexity pass on combat (thread "Cut complexity and make the game clearer"). It replaces light / medium / heavy, the Gatling and the second weapon with a smaller kit. **This is a major rewrite and it will be built slowly, in stages** (see Build order). Until a stage is built, [combat.md](../combat.md) and the other docs still describe the game. The pre-rework game is kept by the `play-test-1` tag. Items marked **Proposed** are Claude's, not confirmed.
 
 ## The kit at a glance
 | Before | After |
@@ -25,10 +25,10 @@ Ricardo's cut-the-complexity pass on combat (thread "Cut complexity and make the
 | LT | Super (**Proposed**) |
 | RT | Ultimate (**Proposed**) |
 
-Skills sit on the top buttons (bumpers and triggers). Keyboard and touch layouts follow the same split and are redone with it (**Proposed** when built, see [controls.md](controls.md)). The two-button rule for Supers and Ultimates and the Soulslike gamepad preset need a pass once the layout is built.
+Skills sit on the top buttons (bumpers and triggers). Keyboard and touch layouts follow the same split and are redone with it (**Proposed** when built, see [controls.md](../controls.md)). The two-button rule for Supers and Ultimates and the Soulslike gamepad preset need a pass once the layout is built.
 
 ## Combo attack
-- A **melee cone** attack (22 degrees half angle, and every hit is melee: about 72 px for the first hit, see [weapon-attack-design.md](weapon-attack-design.md); decided 2026-10-28). Pressing it again during the window after a hit continues the chain: **about 3 hits** for a normal character, each with its own animation. Fewer or more for some families if their feel needs it.
+- A **melee cone** attack (22 degrees half angle, and every hit is melee: about 72 px for the first hit, see [weapon-attack-design.md](../weapon-attack-design.md); decided 2026-10-28). Pressing it again during the window after a hit continues the chain: **about 3 hits** for a normal character, each with its own animation. Fewer or more for some families if their feel needs it.
 - The cone hits every target inside it once per swing (one attack, one hit per target), which is what makes it good against hordes.
 - **The Gatling is gone.** The chain is the only link between Combos.
 - Each hit costs Stamina. The chain's later hits cost **Proposed** 20% more, as today's chains do (combat.md).

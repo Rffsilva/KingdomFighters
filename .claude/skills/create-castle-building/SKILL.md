@@ -1,14 +1,14 @@
 ---
 name: create-castle-building
-description: Add or change something the Kingdom builds or buys - a castle building, an estate outbuilding, a courtyard building level, a passive of the Great Tree, a station in the keep's great hall - with its numbers, state, effects, server op, screen, Steward advice, tests and docs. Use whenever castle management, the passive tree or a Kingdom-wide perk gains or changes an entry.
+description: Add or change something the Kingdom builds or buys - a castle building, an estate outbuilding, a passive of the Great Tree, a station in the keep's great hall - with its numbers, state, effects, server op, screen, Steward advice, tests and docs. Use whenever castle management, the passive tree or a Kingdom-wide perk gains or changes an entry.
 ---
 
-# Create a castle building, outbuilding, courtyard level or passive
+# Create a castle building, outbuilding or passive
 
 Design: [docs/design/castle-management.md](../../../docs/design/castle-management.md), [castle.md](../../../docs/design/castle.md), [kingdom.md](../../../docs/design/kingdom.md). Use with `add-anything` and `controller-menus`.
 
 ## The rules that never bend
-- Nothing here is needed to reach level 30. Level 1 of a stop is the stop as it always was.
+- Nothing here is needed to reach level 30. Courtyard stops have no levels (removed 2026-12-03, old levels refunded on load): a perk at a stop is a Great Tree passive. There are no Ages: gates are Keep levels. The Steward is one script, `RealmAdvice` (`best_order` for the castle). Any member may order buildings and outbuildings, swap at the market and buy passives; cancel, clear a plot and tree refund stay admin-only.
 - **No power**: no passive, perk or building changes damage, Health, defence, speed or any number of the combat sim. Only prices, pay, drops, odds at a stop, and time.
 - Everything is the **Kingdom's** and every member gains it. Admins order and spend; every member can read.
 - Being away is never punished; no upkeep.
@@ -17,12 +17,12 @@ Design: [docs/design/castle-management.md](../../../docs/design/castle-managemen
 | What | Where |
 |---|---|
 | Numbers (never typed in code or text) | `tools/gen_castle_config.py` -> `data/kingdom/castle_config.tres`; `tools/gen_passive_tree.py` -> `data/kingdom/passive_tree.tres` |
-| State, integer math, time passed in as an argument | `scripts/sim/kingdom_state.gd`: `buildings`, `orders`, `estate`, `yard`, `tree`; saved in `to_dict`, old saves load at the default |
-| Effects, read-only | `CastleEffects` (buildings, estate, courtyard levels), `PassiveEffects` (the tree). Callers never read the state themselves |
+| State, integer math, time passed in as an argument | `scripts/sim/kingdom_state.gd`: `buildings`, `orders`, `estate`, `tree`; saved in `to_dict`, old saves load at the default |
+| Effects, read-only | `CastleEffects` (buildings, estate), `PassiveEffects` (the tree). Callers never read the state themselves |
 | A stop reading the Kingdom | `KingdomDues.my_ranks` and its neighbours (device Kingdom solo, the server's Online) |
 | Server | `ServerState.realm_op` (admin check, the server's own state, never a device's numbers) |
-| Screens | `castle_table.gd` (Castle, Estate, Courtyard pages), `great_tree.gd`, on `castle_menu.gd` |
-| Advice | `castle_advice.gd` (and `realm_advice.gd` for the map): a new thing to buy needs a line here so the Steward's button can pick it |
+| Screens | `castle_table.gd` (Castle, Estate pages), `great_tree.gd`, on `castle_menu.gd` |
+| Advice | `realm_advice.gd` (the one Steward: `best_order` for the castle table, `best` for the map): a new thing to buy needs a line here so the Steward's button can pick it |
 | Pace | `tools/castle_sim.gd`: run it and put the days in the design doc's Built note |
 
 ## Steps

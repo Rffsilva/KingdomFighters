@@ -27,7 +27,7 @@ extends Resource
 @export var parry_poise_percent := 100
 @export var perfect_parry_poise_percent := 250
 ## The riposte: the first hit within this many frames after a parry deals this
-## percent more damage (Riposte gems add to it).
+## percent more damage (Riposte attributes add to it).
 @export var parry_riposte_frames := 90
 @export var parry_riposte_percent := 40
 @export var perfect_parry_riposte_percent := 60
@@ -82,7 +82,7 @@ extends Resource
 ## Enemy attacks you can read (step 4): a fighter whose unit `telegraphs` winds up its heavy, its Unique and its
 ## Skills for at least this many frames (0.6 s), the view painting where they land. Light and medium swings stay.
 @export var telegraph_min_frames := 36
-## Gems: how long the Momentum speed lasts after a hit and the Riposte damage
+## Attributes: how long the Momentum speed lasts after a hit and the Riposte damage
 ## after a parry, and the Health percent under which Executioner works.
 @export var momentum_ticks := 120
 @export var riposte_ticks := 180

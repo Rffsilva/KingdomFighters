@@ -1,21 +1,18 @@
 extends "res://scripts/game/castle_menu.gd"
 ## The castle table (The castle, step 1): a picture of the castle with a piece for each building. The cursor moves
 ## over the pieces; the right side shows what the focused building does now and next, its cost as icons with numbers
-## (red when short) and the Build button (admins only; a solo player is an admin). Press a piece to go to Build; B
+## (red when short) and the Build button (any member). Press a piece to go to Build; B
 ## comes back to the table.
 
 ## Castle management adds the crew's queue (a row of order tiles with a ring that fills and the time left, Cancel), the
-## Age with its emblem, the Steward's one line and button, and a second page, the Estate: six plots outside the walls and the
+## crews and queue room, the Steward's one line and button, and a second page, the Estate: six plots outside the walls and the
 ## eight outbuildings a Kingdom chooses between.
 
 const PICTURE_COLUMNS := 4
 const PLOT_COLUMNS := 3
 const ESTATE_TAB := 1
-const YARD_TAB := 2
 ## Opens the realm map (the throne room sets it): the Steward's button when the map has the urgent thing.
 var open_map := Callable()
-var picked_yard: StringName = &"forge"
-var _yards := {}
 var picked: StringName = CastleConfig.KEEP
 var picked_order := -1
 var picked_plot := 0
@@ -25,11 +22,10 @@ var _plots := {}
 var _order_tiles: Array[OrderTile] = []
 var _build_button: Button
 var _tick := 0.0
-var _age_seen := 0
 
 
 func tab_names() -> Array:
-	return ["Castle", "Estate", "Courtyard"]
+	return ["Castle", "Estate"]
 
 
 func help_topic_name() -> StringName:
@@ -41,8 +37,6 @@ func _title_text() -> String:
 
 
 func _hint() -> String:
-	if tab == YARD_TAB:
-		return "Six stops grow in five levels: a small perk for every member."
 	if tab == ESTATE_TAB:
 		return "%d plots, %d outbuildings: choose. A higher Keep opens higher levels." % [CASTLE.plot_keep.size(), CASTLE.outbuildings.size()]
 	return "The Keep caps every other building, and the Kingdom's level caps the Keep."
@@ -71,55 +65,23 @@ static func effect_text(id: StringName, level: int, castle: CastleConfig) -> Str
 func _fill_tab() -> Button:
 	_pieces.clear()
 	_plots.clear()
-	_yards.clear()
 	_order_tiles.clear()
 	var state := realm()
-	_age_moment(state)
-	_yard_tip(state)
 	goods_row(_list)
-	_age_row(state)
+	_crew_row(state)
 	var first_order := _queue_row(state)
-	var first: Button = _fill_estate(state) if tab == ESTATE_TAB else (_fill_yard(state) if tab == YARD_TAB else _fill_castle(state))
+	var first: Button = _fill_estate(state) if tab == ESTATE_TAB else _fill_castle(state)
 	_fill_detail()
 	return first
 
 
-## The first time a courtyard building can be ordered, one tip says what they are (once).
-func _yard_tip(state: KingdomState) -> void:
-	if not _loaded or not is_admin() or message != "":
-		return
-	for id in CastleConfig.YARD:
-		if state.yard_problem(id, CASTLE, KINGDOM) == "":
-			message = Tips.take(&"first_yard")
-			return
-
-
-## The Age moment: a fanfare and a line when the Keep crossed into a new Age since the table last looked.
-func _age_moment(state: KingdomState) -> void:
-	if not _loaded:
-		return
-	var age := state.age()
-	if _age_seen > 0 and age > _age_seen:
-		SoundPlayer.sfx(&"jingle_levelup")
-		message = "The Kingdom reached the %s Age." % CASTLE.age_name(age)
-	_age_seen = age
-
-
-## The Age's emblem (the Keep in that Age's look) and name, the crews and the queue's room.
-func _age_row(state: KingdomState) -> void:
+## The crews and the queue's room.
+func _crew_row(state: KingdomState) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	_list.add_child(row)
-	var badge := AgeBadge.new()
-	badge.keep_level = state.keep_level()
-	row.add_child(badge)
-	var label := Label.new()
-	label.text = "%s Age" % CASTLE.age_name(state.age())
-	label.add_theme_font_size_override("font_size", 22)
-	label.add_theme_color_override("font_color", STYLE.grace)
-	row.add_child(label)
 	var crews := Label.new()
-	crews.text = "   Crews %d   Queue %d / %d" % [CASTLE.crews_at(state.keep_level()), maxi(state.orders.size() - CASTLE.crews_at(state.keep_level()), 0), CASTLE.queue_size]
+	crews.text = "Crews %d   Queue %d / %d" % [CASTLE.crews_at(state.keep_level()), maxi(state.orders.size() - CASTLE.crews_at(state.keep_level()), 0), CASTLE.queue_size]
 	row.add_child(crews)
 
 
@@ -132,7 +94,7 @@ func _queue_row(state: KingdomState) -> Button:
 	for k in state.orders.size():
 		var o: Dictionary = state.orders[k]
 		var tile := OrderTile.new()
-		tile.icon_texture = YardBadge.icon(StringName(str(o.id))) if str(o.kind) == "yard" else CastleArt.icon(StringName(str(o.id)))
+		tile.icon_texture = CastleArt.icon(StringName(str(o.id)))
 		tile.target_level = int(o.level)
 		tile.set_meta("key", "order:%d" % k)
 		tile.tooltip_text = "%s %d" % [state.order_name(str(o.kind), StringName(str(o.id)), CASTLE), int(o.level)]
@@ -234,40 +196,6 @@ func _fill_castle(state: KingdomState) -> Button:
 	return first
 
 
-## The Courtyard page: the six stops as buildings.
-func _fill_yard(state: KingdomState) -> Button:
-	var grid := GridContainer.new()
-	grid.columns = PLOT_COLUMNS
-	grid.add_theme_constant_override("h_separation", 6)
-	grid.add_theme_constant_override("v_separation", 6)
-	_list.add_child(grid)
-	var first: Button = null
-	for id in CastleConfig.YARD:
-		var tile := YardTile.new()
-		tile.building = id
-		tile.level = state.yard_level(id)
-		tile.scaffold = state.queued_levels("yard", id, -1) > 0
-		tile.affordable = state.yard_problem(id, CASTLE, KINGDOM) == ""
-		tile.set_meta("key", "yard:%s" % id)
-		tile.tooltip_text = "%s (%s)" % [CASTLE.yard_name(id), CASTLE.yard_stop(id)]
-		tile.focus_entered.connect(func():
-			picked_yard = id
-			picked_order = -1
-			_focus.text = "%s, level %d" % [CASTLE.yard_name(id), state.yard_level(id)]
-			_fill_detail())
-		tile.pressed.connect(func():
-			picked_yard = id
-			picked_order = -1
-			_fill_detail()
-			if _build_button != null and not _build_button.disabled:
-				_build_button.grab_focus())
-		grid.add_child(tile)
-		_yards[str(id)] = tile
-		if first == null or id == picked_yard:
-			first = tile
-	return first
-
-
 ## The estate page: six plots.
 func _fill_estate(state: KingdomState) -> Button:
 	var scaffolds := {}
@@ -351,7 +279,7 @@ func _cost_row(cost: Dictionary, seconds: int) -> void:
 
 ## The Steward's advice now: the realm map's urgent thing first, then the castle's.
 func _advice() -> Dictionary:
-	return CastleAdvice.best(realm(), CASTLE, KINGDOM, int(clock.call()), RealmDesk.REALM)
+	return RealmAdvice.best_order(realm(), CASTLE, KINGDOM, int(clock.call()), RealmDesk.REALM)
 
 
 func _steward_pressed() -> void:
@@ -374,7 +302,6 @@ func _steward_row() -> void:
 		var b := _button(_detail, str(best.button), func(): _steward_pressed())
 		b.name = "Steward"
 		b.custom_minimum_size = Vector2(200, 48)
-		b.disabled = not is_admin() and best.kind != "map"
 	_detail.add_child(HSeparator.new())
 
 
@@ -389,8 +316,6 @@ func _fill_detail() -> void:
 		_order_detail()
 	elif tab == ESTATE_TAB:
 		_estate_detail()
-	elif tab == YARD_TAB:
-		_yard_detail()
 	else:
 		_castle_detail()
 
@@ -438,42 +363,7 @@ func _castle_detail() -> void:
 	var timed := state.order_base("castle", target, CASTLE) > 0
 	_build_button = _button(_detail, ("Build" if level == 0 else "Upgrade") if not timed else "Order", func(): build(id))
 	_build_button.custom_minimum_size = Vector2(200, 52)
-	_build_button.disabled = why != "" or not is_admin()
-	if why == "" and not is_admin():
-		_small(_detail, "Only the Kingdom's admins build.")
-
-
-func _yard_detail() -> void:
-	var state := realm()
-	var id := picked_yard
-	var level := state.yard_level(id)
-	var queued := state.queued_levels("yard", id, -1)
-	var title := Label.new()
-	title.text = "%s   level %d of %d" % [CASTLE.yard_name(id), level, CastleConfig.MAX_YARD_LEVEL]
-	title.add_theme_font_size_override("font_size", 26)
-	title.add_theme_color_override("font_color", STYLE.grace)
-	_detail.add_child(title)
-	var perk := HBoxContainer.new()
-	perk.add_theme_constant_override("separation", 10)
-	_detail.add_child(perk)
-	var badge := YardBadge.new()
-	badge.show_building(id, level)
-	perk.add_child(badge)
-	_small(_detail, "%s: %s" % [CASTLE.yard_stop(id), YardBadge.perk_word(id)])
-	if level + queued >= CastleConfig.MAX_YARD_LEVEL:
-		_small(_detail, "It is at its highest level." if queued == 0 else "Its last level is ordered.")
-		return
-	var target := level + queued + 1
-	_small(_detail, "Next: %s" % YardBadge.perk_text(id, target))
-	_cost_row(state.order_cost("yard", id, target, CASTLE), state.order_seconds(state.order_base("yard", target, CASTLE), CASTLE))
-	var why := state.yard_problem(id, CASTLE, KINGDOM)
-	if why != "":
-		_small(_detail, why)
-	_build_button = _button(_detail, "Order", func(): yard_build(id))
-	_build_button.custom_minimum_size = Vector2(200, 52)
-	_build_button.disabled = why != "" or not is_admin()
-	if why == "" and not is_admin():
-		_small(_detail, "Only the Kingdom's admins build.")
+	_build_button.disabled = why != ""
 
 
 func _estate_detail() -> void:
@@ -507,7 +397,7 @@ func _estate_detail() -> void:
 			_small(_detail, why)
 		_build_button = _button(_detail, "Build" if here.is_empty() else ("Order" if state.order_base("estate", target, CASTLE) > 0 else "Upgrade"), func(): estate_build(plot, id))
 		_build_button.custom_minimum_size = Vector2(200, 52)
-		_build_button.disabled = why != "" or not is_admin()
+		_build_button.disabled = why != ""
 	if not here.is_empty():
 		var clear := _button(_detail, "Clear", func(): estate_clear(plot))
 		clear.custom_minimum_size = Vector2(200, 48)
@@ -558,7 +448,7 @@ func _market_row(state: KingdomState, level: int) -> void:
 			var b := Button.new()
 			b.custom_minimum_size = Vector2(110, 44)
 			b.tooltip_text = "%s for %s" % [GoodIcons.NAMES[str(from)], GoodIcons.NAMES[str(to)]]
-			b.disabled = not is_admin() or state.swap_problem(from, to, 1, CASTLE) != ""
+			b.disabled = state.swap_problem(from, to, 1, CASTLE) != ""
 			var inner := HBoxContainer.new()
 			inner.alignment = BoxContainer.ALIGNMENT_CENTER
 			inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -584,7 +474,7 @@ func _market_row(state: KingdomState, level: int) -> void:
 
 ## B from the detail goes back to the piece or plot.
 func _step_back() -> void:
-	var back: Button = _plots.get(picked_plot) if tab == ESTATE_TAB else (_yards.get(str(picked_yard)) if tab == YARD_TAB else _pieces.get(str(picked)))
+	var back: Button = _plots.get(picked_plot) if tab == ESTATE_TAB else _pieces.get(str(picked))
 	if back != null and is_inside_tree():
 		back.grab_focus()
 
@@ -595,14 +485,3 @@ func _focus_detail() -> void:
 		if button.name != &"Steward" and not button.disabled and button.focus_mode != Control.FOCUS_NONE and button.is_visible_in_tree():
 			button.grab_focus()
 			return
-
-
-class AgeBadge extends Control:
-	## The Age's emblem: the Keep in the look of the Keep's level (the three looks are the three Ages).
-	var keep_level := 1
-
-	func _init() -> void:
-		custom_minimum_size = Vector2(56, 48)
-
-	func _draw() -> void:
-		CastleArt.draw_piece(self, Rect2(0, 0, 56, 48), CastleConfig.KEEP, keep_level)

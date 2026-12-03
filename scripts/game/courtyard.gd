@@ -1298,13 +1298,12 @@ func _open_bank() -> void:
 	kingdom_bank.open(roster, CharactersScreen.courtyard_slot)
 
 
-## The courtyard buildings' and the castle's levels the painter grows the stops by: the device's Kingdom, or what the game
+## The castle's levels the painter grows the Barracks and Walls by: the device's Kingdom, or what the game
 ## server last said Online.
 func _read_growth() -> void:
 	if painter == null:
 		return
 	var account := AccountStore.load_saved(account_path)
-	painter.yard_levels = KingdomDues.my_yard(account)
 	painter.castle_levels = RealmDesk.online_buildings.duplicate() if _bank_kingdom() != "" else account.realm.buildings.duplicate()
 	_read_hall()
 

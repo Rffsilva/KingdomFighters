@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless test for the desktop shell (2026-11-12, the Steam release): the Quit entry shows
+## Headless test for the desktop shell (2026-11-12): the Quit entry shows
 ## on desktop and never on the web, the window mode and size are saved and loaded, the
 ## version comes from the project setting, and the browser-only Online buttons are hidden
 ## on desktop. Run with:

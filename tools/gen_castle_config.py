@@ -46,8 +46,6 @@ SECOND_CREW_KEEP = 8
 CHEST_SECONDS_PER_DEPTH = 600
 CHEST_DEPTH_CAP = 40
 CANCEL_RUNNING_REFUND_PERCENT = 50
-AGE_NAMES = ["Fort", "Castle", "Citadel"]
-AGE_KEEP = [1, 4, 8]
 PLOT_KEEP = [2, 3, 4, 6, 8, 10]
 KEEP_PER_OUT_LEVEL = 2
 OUT_GOLD = [500, 1500, 4000, 10000, 25000]
@@ -57,16 +55,8 @@ OUT_NAMES = {"mill": "Mill", "sawmill": "Sawmill", "stonemason": "Stonemason", "
 OUT_PERCENT = {"mill": 10, "sawmill": 10, "stonemason": 10, "granary": 15, "market": 0, "stables": 10, "workshop": 8,
                "infirmary": 10}
 CLEAR_REFUND_PERCENT = 50
-# --- Castle management part 4: the courtyard's stops as buildings (section 4; Proposed) ---
-YARD = ["forge", "vault", "training_yard", "school_of_arms", "library", "dice_table"]
-YARD_NAMES = {"forge": "Forge", "vault": "Vault", "training_yard": "Training yard", "school_of_arms": "School of arms",
-              "library": "Library", "dice_table": "Dice table"}
-YARD_STOPS = {"forge": "Celestial Blacksmith", "vault": "Kingdom Bank", "training_yard": "Trainer",
-              "school_of_arms": "Weapon Master", "library": "Skill book", "dice_table": "Gambler"}
-# The perk each level above 1 gives, in tenths of a percent (the Vault: slots).
-YARD_PERK = {"forge": 50, "vault": 10, "training_yard": 25, "school_of_arms": 50, "library": 50, "dice_table": 50}
-YARD_GOLD = [2000, 6000, 18000, 50000]      # reaching level 2 to 5
-PERK_CAP_PERCENT = 50                       # a building and a passive added on one thing, at most this
+# Courtyard levels 2 to 5 were retired 2026-12-03; their price is kept only to refund an old save once.
+YARD_GOLD = [2000, 6000, 18000, 50000]      # what reaching level 2 to 5 cost, refund only
 MARKET_GIVE = [0, 2, 7, 3, 4, 5]
 MARKET_GET = [0, 1, 4, 2, 3, 4]
 MARKET_BATCH = 10
@@ -132,8 +122,6 @@ def main():
     L.append("chest_seconds_per_depth = %d" % CHEST_SECONDS_PER_DEPTH)
     L.append("chest_depth_cap = %d" % CHEST_DEPTH_CAP)
     L.append("cancel_running_refund_percent = %d" % CANCEL_RUNNING_REFUND_PERCENT)
-    L.append("age_names = [" + ", ".join('"%s"' % n for n in AGE_NAMES) + "]")
-    L.append("age_keep = " + arr(AGE_KEEP))
     L.append("plot_keep = " + arr(PLOT_KEEP))
     L.append("keep_per_out_level = %d" % KEEP_PER_OUT_LEVEL)
     L.append("outbuildings = {" + ", ".join('"%s": {"name": "%s", "percent": %d}' % (o, OUT_NAMES[o], OUT_PERCENT[o]) for o in OUTBUILDINGS) + "}")
@@ -143,12 +131,9 @@ def main():
     L.append("outbuilding_cost = {\"timber\": %s, \"stone\": %s, \"gold\": %s}" % (
         arr([prod_t[2 * l - 1] for l in range(1, 6)]), arr([prod_s[2 * l - 1] for l in range(1, 6)]), arr(OUT_GOLD)))
     L.append("clear_refund_percent = %d" % CLEAR_REFUND_PERCENT)
-    L.append("yard_buildings = {" + ", ".join('"%s": {"name": "%s", "stop": "%s", "perk": %d}' % (
-        y, YARD_NAMES[y], YARD_STOPS[y], YARD_PERK[y]) for y in YARD) + "}")
-    # Level L (2 to 5) costs Timber and Stone as an outbuilding of level L.
-    L.append("yard_cost = {\"timber\": %s, \"stone\": %s, \"gold\": %s}" % (
+    # Level L (2 to 5) cost Timber and Stone as an outbuilding of level L (refund only).
+    L.append("yard_refund = {\"timber\": %s, \"stone\": %s, \"gold\": %s}" % (
         arr([prod_t[2 * l - 1] for l in range(2, 6)]), arr([prod_s[2 * l - 1] for l in range(2, 6)]), arr(YARD_GOLD)))
-    L.append("perk_cap_percent = %d" % PERK_CAP_PERCENT)
     L.append("market_give = " + arr(MARKET_GIVE))
     L.append("market_get = " + arr(MARKET_GET))
     L.append("market_batch = %d" % MARKET_BATCH)

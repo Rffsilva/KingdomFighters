@@ -1,7 +1,7 @@
 class_name SimInput
 extends RefCounted
 ## One fighter's input for one tick. Buttons are true only on the tick they
-## were pressed. The kit (docs/design/combat-rework.md): Combo and Unique
+## were pressed. The kit (docs/design/archive/combat-rework.md): Combo and Unique
 ## attacks, Defend (block / parry), Dodge, 3 Specials (LB, RB, LT) and a Super (Ultimates
 ## were retired into Supers, docs/design/skill-rework.md).
 

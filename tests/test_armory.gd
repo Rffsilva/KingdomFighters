@@ -186,7 +186,7 @@ func _test_vault_migration() -> void:
 	var vault := AccountVault.empty()
 	var a := _fighter("Old")
 	var spare_one := LootItem.new(_armor(ArmorData.Slot.HELM, 3), 1, &"barbarian")
-	spare_one.gems = []
+	spare_one.attributes = []
 	a.owned.append(spare_one.to_instance())
 	var spare_two := _armor(ArmorData.Slot.PANTS, 4)
 	a.owned.append(spare_two)

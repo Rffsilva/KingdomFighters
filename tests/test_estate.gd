@@ -192,8 +192,8 @@ func _test_server() -> void:
 	k.buildings = {"keep": 3, "farm": 3, "lumber_camp": 3, "quarry": 3, "storehouse": 3}
 	for good in CastleConfig.GOODS:
 		k.goods[str(good)] = 100000
-	_check(_ask({"op": "realm_estate_build", "token": bob.token, "kingdom": code, "plot": 0, "building": "mill"}).get("error") == "not_admin", "a member may not build on the estate")
-	_check(_ask({"op": "realm_estate_build", "token": ann.token, "kingdom": code, "plot": 0, "building": "mill"}).get("ok", false), "an admin builds a Mill")
+	_check(_ask({"op": "realm_estate_build", "token": bob.token, "kingdom": code, "plot": 0, "building": "mill"}).get("ok", false), "a member builds a Mill")
+	_check(_ask({"op": "realm_estate_clear", "token": bob.token, "kingdom": code, "plot": 0}).get("error") == "not_admin", "a member may not clear a plot")
 	_check(_ask({"op": "realm_estate_build", "token": ann.token, "kingdom": code, "plot": 3, "building": "mill"}).get("error") == "cannot_build", "a closed plot is refused")
 	var keep := _ask({"op": "realm_build", "token": ann.token, "kingdom": code, "building": "keep"})
 	_check(keep.get("ok", false) and KingdomState.from_dict(keep.realm).orders.size() == 1, "Keep 4 is an order on the server")
@@ -211,7 +211,7 @@ func _test_server() -> void:
 	_check(_ask({"op": "realm_swap", "token": ann.token, "kingdom": code, "from": "food", "to": "stone", "times": 1}).get("error") == "market", "no Market, no swap")
 	_check(_ask({"op": "realm_estate_clear", "token": ann.token, "kingdom": code, "plot": 0}).get("ok", false), "an admin clears a plot")
 	_check(_ask({"op": "realm_estate_clear", "token": ann.token, "kingdom": code, "plot": 0}).get("error") == "empty", "...once")
-	# Age 2 now: the server's clock settles orders while everyone is away.
+	# Keep 4 now: the server's clock settles orders while everyone is away.
 	var t := _state.realm(code)
 	t.buildings["keep"] = 4
-	_check(KingdomState.from_dict(_ask({"op": "realm_get", "token": ann.token, "kingdom": code}).realm).age() == 2, "the server knows the Age")
+	_check(KingdomState.from_dict(_ask({"op": "realm_get", "token": ann.token, "kingdom": code}).realm).keep_level() == 4, "the server knows the Keep")

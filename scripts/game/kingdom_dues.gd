@@ -30,31 +30,16 @@ static func my_ranks(account: AccountChest) -> Dictionary:
 	return account.realm.tree_ranks() if account != null else {}
 
 
-## The courtyard buildings' levels every member's stops read ({building id: level}; a missing one is level 1): the device's
-## own Kingdom solo, the ones the game server last told Online. Empty when nothing is known: every stop is as it always was.
-static func my_yard(account: AccountChest) -> Dictionary:
-	var room = load("res://scripts/game/courtyard.gd")
-	if str(room.castle_kingdom) != "":
-		return RealmDesk.online_yard.duplicate()
-	return account.realm.yard.duplicate() if account != null else {}
-
-
-## Keeps what the game server last said about the Kingdom's tree, courtyard buildings and castle, for the stops to read.
+## Keeps what the game server last said about the Kingdom's tree and castle, for the stops to read.
 static func note_online(state: KingdomState) -> void:
 	RealmDesk.online_ranks = state.tree_ranks()
-	RealmDesk.online_yard = state.yard.duplicate()
 	RealmDesk.online_buildings = state.buildings.duplicate()
-	YardPerks.set_from(RealmDesk.online_yard)
+	TreePerks.set_from(RealmDesk.online_ranks)
 
 
-## The perk of courtyard building `id` in the units CastleEffects.yard_perk gives, for the levels `yard`.
-static func perk(yard: Dictionary, id: StringName) -> int:
-	return CastleEffects.yard_perk_at(yard, id, CASTLE)
-
-
-## The Training yard's tenths of a percent more XP for this member (0 with none).
+## The Great Tree's Eager pupil in tenths of a percent more XP for this member (0 with none).
 static func xp_tenths(account: AccountChest) -> int:
-	return perk(my_yard(account), &"training_yard")
+	return PassiveEffects.xp_tenths(my_ranks(account))
 
 
 ## Pays what `sheet` owes into Kingdom `code` on the game server through `request` (op, done). `done` gets the

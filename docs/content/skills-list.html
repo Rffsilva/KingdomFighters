@@ -69,7 +69,7 @@
 <main>
   <header>
     <h1>Kingdom Fighters Skills</h1>
-    <p class="lede">The 72 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
+    <p class="lede">The 70 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
     <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#menus-and-controls">Menus and controls</a><a href="#art-ui-and-icons">Art, UI and icons</a><a href="#art-revamp">Art revamp</a><a href="#sound-and-music">Sound and music</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#kingdom-and-castle">Kingdom and castle</a><a href="#project-workflow">Project workflow</a><a href="#other">Other</a></nav>
   </header>
   <div class="filter">
@@ -184,7 +184,7 @@
   </ul>
 </section>
 <section id="skills-specials-supers-ultimates">
-  <h2>Skills (Specials, Supers, Ultimates) <span class="count">4</span></h2>
+  <h2>Skills (Specials, Supers, Ultimates) <span class="count">3</span></h2>
   <p class="blurb">How a new Skill is designed, charted and built.</p>
   <ul class="list">
 <li class="skill" data-hay="create-skill design a new skill for kingdom fighters (a special or a super of 1 to 3 bars) with the skill design guide&#x27;s star chart, scoring its damage, cast time, range, area, hitstun, duration, displacement, utility (cc, buffs and heals; and poise for specials), checking its budget against its category and its archetype&#x27;s other skills, recording the values, then building it with create-special or create-super. the user wants to add, design or balance any skill, chart or score an existing skill, or asks how diverse or balanced an archetype&#x27;s skills are, even if they just describe a move (&quot;a druid move where roots grab the enemy&quot;).">
@@ -201,11 +201,6 @@
   <div class="head"><code>create-super</code></div>
   <p class="what">Create a new Super (a 1 to 3 bar Super gauge move on RT) for Kingdom Fighters, with frame data, super poise, invulnerability, projectiles, multi-hits, finishers, arm motions, Training Room Character tab entry, tests and docs. Builds it from an archetype (Barbarian, Wizard, Ranger, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk), picking its Skill type, stat requirements by tier and flavor.</p>
   <p class="when"><b>Use when</b> The user wants to add, design or prototype a Super (e.g. &quot;a Druid Super where roots grab the enemy&quot;), a super move, a 1-bar move, or a flashy fighting-game super (a beam, a rush, a flurry, a big uppercut), even if they don&#x27;t say &quot;Super&quot; explicitly. Ultimates are retired: a 2 or 3 bar move is a Super with `super_cost` 2 or 3.</p>
-</li>
-<li class="skill" data-hay="create-ultimate retired (ultimates became 2 and 3 bar supers on rt, 2026-11-03): only for reading how the old 3-bar moves were built; to make a big super use create-super with `super_cost` 2 or 3. was: create a new ultimate (the 3-bar super gauge move) for kingdom fighters, with frame data, ultimate poise, invulnerability through sf and af, cancel-anything, buffs, grabs, follow-ups, arm motions, training room character tab entry, tests and docs. builds it from an archetype (barbarian, wizard, ranger, cleric, gladiator, crusader, druid, assassin, scholar, monk), picking its skill type, stat requirements by tier and flavor. the user wants to add, design or prototype an ultimate (e.g. &quot;a druid ultimate where roots grab the enemy&quot;), a 3-bar move, a level 3 super, a finishing move or a game-changing power (a rage mode, a devastating grab, a giant strike), even if they don&#x27;t say &quot;ultimate&quot; explicitly.">
-  <div class="head"><code>create-ultimate</code></div>
-  <p class="what">RETIRED (Ultimates became 2 and 3 bar Supers on RT, 2026-11-03): only for reading how the old 3-bar moves were built; to make a big Super use create-super with `super_cost` 2 or 3. Was: create a new Ultimate (the 3-bar Super gauge move) for Kingdom Fighters, with frame data, ultimate poise, invulnerability through SF and AF, cancel-anything, buffs, grabs, follow-ups, arm motions, Training Room Character tab entry, tests and docs. Builds it from an archetype (Barbarian, Wizard, Ranger, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk), picking its Skill type, stat requirements by tier and flavor.</p>
-  <p class="when"><b>Use when</b> The user wants to add, design or prototype an Ultimate (e.g. &quot;a Druid Ultimate where roots grab the enemy&quot;), a 3-bar move, a level 3 super, a finishing move or a game-changing power (a rage mode, a devastating grab, a giant strike), even if they don&#x27;t say &quot;Ultimate&quot; explicitly.</p>
 </li>
   </ul>
 </section>
@@ -366,17 +361,17 @@
 </section>
 <section id="kingdom-and-castle">
   <h2>Kingdom and castle <span class="count">1</span></h2>
-  <p class="blurb">How something the Kingdom builds or buys is added: buildings, the estate, courtyard levels, the Great Tree.</p>
+  <p class="blurb">How something the Kingdom builds or buys is added: buildings, the estate, the Great Tree.</p>
   <ul class="list">
-<li class="skill" data-hay="create-castle-building add or change something the kingdom builds or buys - a castle building, an estate outbuilding, a courtyard building level, a passive of the great tree, a station in the keep&#x27;s great hall - with its numbers, state, effects, server op, screen, steward advice, tests and docs. castle management, the passive tree or a kingdom-wide perk gains or changes an entry.">
+<li class="skill" data-hay="create-castle-building add or change something the kingdom builds or buys - a castle building, an estate outbuilding, a passive of the great tree, a station in the keep&#x27;s great hall - with its numbers, state, effects, server op, screen, steward advice, tests and docs. castle management, the passive tree or a kingdom-wide perk gains or changes an entry.">
   <div class="head"><code>create-castle-building</code></div>
-  <p class="what">Add or change something the Kingdom builds or buys - a castle building, an estate outbuilding, a courtyard building level, a passive of the Great Tree, a station in the keep&#x27;s great hall - with its numbers, state, effects, server op, screen, Steward advice, tests and docs.</p>
+  <p class="what">Add or change something the Kingdom builds or buys - a castle building, an estate outbuilding, a passive of the Great Tree, a station in the keep&#x27;s great hall - with its numbers, state, effects, server op, screen, Steward advice, tests and docs.</p>
   <p class="when"><b>Use when</b> Castle management, the passive tree or a Kingdom-wide perk gains or changes an entry.</p>
 </li>
   </ul>
 </section>
 <section id="project-workflow">
-  <h2>Project workflow <span class="count">18</span></h2>
+  <h2>Project workflow <span class="count">17</span></h2>
   <p class="blurb">Run by the coordinator or by every thread, not tied to one piece of content. add-anything is the checklist for whatever a thread adds.</p>
   <ul class="list">
 <li class="skill" data-hay="add-anything the checklist for adding anything new to kingdom fighters (a weapon, armor, skill, archetype, gem, status, buff, race, npc, menu, dungeon theme, drop, sound, setting, tutorial lesson...): its icon, sound, look, text, glossary entry, the other systems that share space with it, online and save compatibility, tests, docs and the to-do list. you build or change something the player can see, hold, fight or choose, alongside the matching create-* skill (or alone when none fits), and before you call the work done, even if the user only asked for &quot;a new x&quot;.">
@@ -458,11 +453,6 @@
   <div class="head"><code>mac-testing</code></div>
   <p class="what">How to test Kingdom Fighters on Ricardo&#x27;s Mac, where Godot 4.7.2 is installed (/opt/homebrew/bin/godot): headless tests, running the real game, screenshots, and what to state in a &quot;done&quot; claim.</p>
   <p class="when"><b>Use when</b> You finish a change and are about to say it works, fixed or tested, and whenever Ricardo asks you to play-test, check or try something.</p>
-</li>
-<li class="skill" data-hay="steam-release the steam release of kingdom fighters on windows, linux and mac - the desktop export presets, the steamservice layer and its config file, the release steam workflow, the one-time steamworks setup and the gotchas. a change touches the desktop builds, steamservice, data/steam/steam_config.tres, release-steam.yml or build-desktop.yml, or when ricardo gives the app id, depot ids or secrets.">
-  <div class="head"><code>steam-release</code></div>
-  <p class="what">The Steam release of Kingdom Fighters on Windows, Linux and Mac - the desktop export presets, the SteamService layer and its config file, the Release Steam workflow, the one-time Steamworks setup and the gotchas.</p>
-  <p class="when"><b>Use when</b> A change touches the desktop builds, SteamService, data/steam/steam_config.tres, release-steam.yml or build-desktop.yml, or when Ricardo gives the App ID, depot IDs or secrets.</p>
 </li>
 <li class="skill" data-hay="performance-pass finds and cuts what makes kingdom fighters slow or hot (cpu per frame, draw calls, frames drawn for nothing) with the `perf` step of tools/play_script.gd, a before and after table, and the rules draw code follows so the load stays down. ricardo says the game heats a machine, drains a battery, stutters or runs slowly, before and after any change to a painter&#x27;s per-frame drawing, and when a new scene or a new kind of prop is added.">
   <div class="head"><code>performance-pass</code></div>

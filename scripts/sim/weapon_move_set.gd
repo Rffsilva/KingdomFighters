@@ -33,6 +33,6 @@ func unique(i: int) -> ActionData:
 
 
 ## Whether weapon `w` belongs to this family: it carries the family's own
-## Unique (every tier, the prototype and a gem copy share it).
+## Unique (every tier, the prototype and a attribute copy share it).
 func fits(w: WeaponData) -> bool:
 	return w != null and not uniques.is_empty() and w.unique == uniques[0]

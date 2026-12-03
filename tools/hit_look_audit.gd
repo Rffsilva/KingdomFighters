@@ -25,7 +25,7 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const Rows := preload("res://tools/hit_look_rows.gd")
-const INVENTORY := "res://data/skill_stages_inventory.json"
+const INVENTORY := "res://tools/data/skill_stages_inventory.json"
 
 ## The viewport is half the game's 1280x720 and the view is drawn at zoom 0.5; the mask is a quarter of that
 ## (8 game px a cell: coarse on purpose, the loop over it is the tool's cost).

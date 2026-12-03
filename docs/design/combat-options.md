@@ -4,23 +4,23 @@ Ricardo: "a new functionality that lets you automate part of your gameplay ... a
 
 ## What it is
 
-One **account setting** (every character, every mode) names which kinds of attack the game fires for you. There are five kinds, one checkbox each (`AutoFlags`): **Combo, Unique, Specials, Supers, Ultimates**. **Defend (parry and block) and the dash have no checkbox: they can never be automated**, nor can the stick.
+One **account setting** (every character, every mode) names which kinds of attack the game fires for you. There are five kinds, one checkbox each (`AutoFlags`): **Combo, Unique, Specials, Supers** (the Ultimates box is retired; the fifth bit is unused). **Defend (block) and the dash have no checkbox: they can never be automated**, nor can the stick.
 
 Presets:
 
 | Preset | Automated | Notes |
 |---|---|---|
 | **Manual** | nothing | the old normal mode, and the default |
-| **Survivor** | Combo, Unique, Specials | what Survivor mode did on its own: only Super and Ultimate stay manual |
+| **Survivor** | Combo, Unique, Specials | what Survivor mode did on its own: only the Super stays manual |
 | **Fully** | all five | you move, defend and dash |
 | **Custom** | any other mix | not a button: it lights up when the boxes match no preset |
 
 ## Rules
 
 - An automated kind goes off **only while an enemy is in range** (`SimConfig.auto_combat_range`, the move's own reach): the nearest hostile is aimed at, like Survivor mode did. A **heal Skill** is the one exception: it goes off with nobody near when it would heal (the user, or for a party heal or a healing zone an ally in its radius, is under `SimConfig.auto_heal_below_percent` of max Health).
-- Priority each tick: Ultimate, Super, Specials (in slot order, a Special beyond the two buttons too), Unique, Combo. Each needs its Mana, Super gauge and class like a pressed button.
+- Priority each tick: Super, Specials (in slot order, a Special beyond the two buttons too), Unique, Combo. Each needs its cooldown, Super gauge and class like a pressed button.
 - **A press of an automated kind does nothing**; a kind not automated answers its button as always.
-- The stick walks during an automatic attack at `auto_walk_percent`, and the manual dash, parry, block and the kinds left manual cancel an automatic attack, as in Survivor mode.
+- The stick walks during an automatic attack at `auto_walk_percent`, and the manual dash, block and the kinds left manual cancel an automatic attack, as in Survivor mode.
 - The Skill bar shows AUTO on an automated kind's slot, and every carried Special while Specials are automated.
 - The Tutorial's lessons are always played by hand.
 

@@ -1,6 +1,6 @@
 # Combat
 
-> **Combat rework (built 2026-10-26):** this document was written for light / medium / heavy attacks, the Gatling and two weapon sets. Normal and Unique attacks, off hands, the poise bar and 2 + 1 + 1 Skills replaced them: where the two differ, [combat-rework.md](combat-rework.md) is right.
+> **Combat rework (built 2026-10-26):** this document was written for light / medium / heavy attacks, the Gatling and two weapon sets. Normal and Unique attacks, off hands, the poise bar and 2 + 1 + 1 Skills replaced them: where the two differ, [archive/combat-rework.md](archive/combat-rework.md) is right.
 
 - **Souls-like**: real-time, built around stamina, commitment and dodging.
 - **Frame-based like fighting games.** Timing and reading frames are core skills.
@@ -24,7 +24,7 @@ This covers attacks, parries, blocks, dodges, Specials, Supers, Ultimates and we
 
 ## Projectiles
 - An action can fire a **projectile** on its first AF. It flies along the shooter's facing at its own speed until it hits a fighter, its lifetime ends, or it leaves the arena.
-- It hits like an attack, with its action's damage, hitstun, poise and push (along its flight direction). It can be **parried**, and it **passes through** invulnerable fighters (dodge, invulnerable frames, parry immunity).
+- It hits like an attack, with its action's damage, hitstun, poise and push (along its flight direction). It can be **blocked**, and it **passes through** invulnerable fighters (dodge, invulnerable frames, parry immunity).
 - **Only the defender freezes** on a projectile hit; the shooter is somewhere else.
 - **Every attack has a melee hitbox** (decided 2026-10-16), the kind the gatling uses, during its AF: light, medium, heavy and guard counters, with every weapon. An attack that fires a projectile keeps it (a bow bash, a staff or wand strike) and the projectile gets **its own hitbox** (its radius). The melee hit **starts or continues a gatling**; the projectile itself never does. This is for **attacks only**: a Skill (Special, Super, Ultimate) that fires a projectile **may** also have a melee hitbox, but doesn't have to (the built ones don't). The goal is consistent attacks for an ARPG full of mobs and hordes.
 - **An enemy can't be hit twice by the same attack** (decided 2026-10-16): the melee hitbox and the projectile hit a target once between them, whichever connects first; the other passes through. Up close the melee hit lands (and the projectile still flies to the target and ends there, or rests for a few frames if it began on top of it, since 2026-10-24, instead of flying on through the target and replaying the hit); from range only the projectile can. Attacks built to hit several times stay that way: a barrage (`rehit_interval`) re-hits, and a multi-hit projectile (the Scrolls' Illuminated Ray) counts the melee hit as its first and deals the rest, so its hit count and damage don't change up close.
@@ -134,11 +134,10 @@ Built 2026-10-15 (the user: "the game is a bit slow").
 | **Health** | Taking damage | Regeneration: refills from empty in 60 seconds (`StatRules.health_regen_seconds`, decided 2026-10-27; Stamina 10 s) for a fighter that regenerates |
 | **Dodge charges** | A dodge spends one | Two charges, one back every 3 s (`StatRules.dodge_charges`, `dodge_recharge_ticks`); no Stamina since 2026-11-26 |
 | **Special cooldowns** (no Mana since 2026-11-26) | Starting a Special sets its slot's cooldown (`ActionData.cooldown_ticks`) | Time; Combo and Unique hits take `cooldown_shave_ticks_per_hit` (6 = 0.1 s) off every running cooldown; Intelligence shortens it when it is set |
-| **Super gauge** | Supers (1 bar), Ultimates (3 bars) | Attack damage and Special damage, dealt and (less) taken |
+| **Super gauge** | Supers (1 to 3 bars) | Attack damage and Special damage, dealt and (less) taken |
 
-- **Stamina rule**: an action can only start if the character has **enough Stamina for its full cost**, and the **whole cost is paid when the action starts**. The only ongoing cost is the block's per-frame drain.
-- **Stamina doesn't regenerate during any frame (SF, AF, RF) of an action that costs Stamina.** Movement, Supers and Ultimates don't stop regeneration.
-- **Movement, Supers and Ultimates cost no Stamina**, so a combo can always end with a Super or Ultimate.
+> Retired rules (the Stamina rule) moved to [archive/combat-retired.md](archive/combat-retired.md). There is no Stamina.
+
 - **Special cooldowns** (trinity step 3, 2026-11-26): there is no Mana. Each Special slot has a counter; a Special starts only when its slot's counter is 0 and sets the full cooldown (Mana 20 became 4 s, 40 became 20 s, linear between, rounded to 0.5 s: `tools/gen_cooldowns.py`). A Combo or Unique hit shaves every running cooldown; Special damage does not. Intelligence: cooldown x (1000 - eff(Intelligence) x 3 / 1000) / 1000, when it is set. A Super that replaces a Special in its SF gives its cooldown back. The slot shows a dark sweep while cooling and a flash when ready.
 
 ## Status Effects (crowd control)
@@ -178,7 +177,7 @@ The game has **one element**; Skills have an element only as flavor (look and so
   - A **Melee or Ranged Skill** is an attack: its percent of the held weapon's damage. A **Magic or Holy Skill** is a spell: its own damage, with the held weapon's scaling of its type. When both hands hold a weapon of the Skill's type, they combine as a **stat-weighted average**. A **Neutral** one has its own damage and scaling (or none).
   - **Projectiles** keep the scaling they were fired with. **Heals** scale like damage.
 - The other stat effects are in the game too (2026-10-14, see [stats.md](soft-classes/stats.md)): Strength's flat melee bonus, Intelligence → Mana, Strength → Stamina, Spirit → Super gauge, Carry Weight → carry capacity.
-- **Speed** speeds up **attacks and Skills (Specials, Supers, Ultimates)**. It does **not** affect defense (parry, block) or the dash, which stay fixed (Supers and Ultimates joined 2026-11-01). Built like the speed buffs: it skips SF and RF frames only, never AF frames.
+- **Speed** speeds up **attacks and Skills (Specials, Supers)**. It does **not** affect defense (block) or the dash, which stay fixed (Supers and Ultimates joined 2026-11-01). Built like the speed buffs: it skips SF and RF frames only, never AF frames.
 - **Dexterity** extends dodge i-frames, up to a cap (see Dodge), and cuts Stamina costs.
 
 ## Enemy AI

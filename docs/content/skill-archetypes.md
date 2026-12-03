@@ -1,6 +1,6 @@
 # Making a Skill from an Archetype
 
-The rules the Skill skills share (`create-special`, `create-super`, `create-ultimate` in `.claude/skills/`) for turning "a Druid Super where roots grab the enemy" into a Skill with the right type, stat requirements, power and look. Each skill keeps its own tier rules (costs, poise, invulnerability); this file covers the archetype side. The design is in [archetypes.md](../design/soft-classes/archetypes.md) and [weapons.md](../design/soft-classes/weapons.md) (source of truth: if they and this file disagree, the docs win and this file should be fixed).
+The rules the Skill skills share (`create-special`, `create-super` in `.claude/skills/`) for turning "a Druid Super where roots grab the enemy" into a Skill with the right type, stat requirements, power and look. Each skill keeps its own tier rules (costs, poise, invulnerability); this file covers the archetype side. The design is in [archetypes.md](../design/soft-classes/archetypes.md) and [weapons.md](../design/soft-classes/weapons.md) (source of truth: if they and this file disagree, the docs win and this file should be fixed).
 
 An archetype is a **fantasy direction**, not a class the player picks: a fighter plays like an archetype because of their stats, and a Skill's stat requirements tie it to its archetype.
 

@@ -19,7 +19,7 @@ OUT = ROOT / "docs" / "content" / "skills-list.html"
 # Skills that are not weapon families, by group, in display order.
 GROUPS = [
     ("Skills (Specials, Supers, Ultimates)", "How a new Skill is designed, charted and built.",
-     ["create-skill", "create-special", "create-super", "create-ultimate"]),
+     ["create-skill", "create-special", "create-super"]),
     ("Menus and controls", "How a menu is built so a gamepad can use it.",
      ["controller-menus"]),
     ("Art, UI and icons", "How sprites, animation, menus and icons are made in the game's own pipeline.",
@@ -30,11 +30,11 @@ GROUPS = [
      ["sound-bible", "sound-audit", "create-sound", "sound-frames", "resound-pass", "sound-review"]),
     ("Armor and dungeons", "Wearable gear and procedurally generated maps.",
      ["create-armor", "create-dungeon"]),
-    ("Kingdom and castle", "How something the Kingdom builds or buys is added: buildings, the estate, courtyard levels, the Great Tree.",
+    ("Kingdom and castle", "How something the Kingdom builds or buys is added: buildings, the estate, the Great Tree.",
      ["create-castle-building"]),
     ("Project workflow", "Run by the coordinator or by every thread, not tied to one piece of content. add-anything is the checklist for whatever a thread adds.",
      ["add-anything", "todo-on-close", "todo-ready", "next-steps", "deploy-new-development", "tutorial-update",
-      "pre-merge-check", "ui-shots", "data-sync", "docs-sync", "balance-pass", "gameplay-review", "thread-handoff", "skill-scout", "fable-orchestrator", "mac-testing", "steam-release", "performance-pass"]),
+      "pre-merge-check", "ui-shots", "data-sync", "docs-sync", "balance-pass", "gameplay-review", "thread-handoff", "skill-scout", "fable-orchestrator", "mac-testing", "performance-pass"]),
 ]
 WEAPON_RE = re.compile(r"^Create a new (?P<weapon>[^()]+?) for Kingdom Fighters \((?P<arch>[^,;]+), (?P<stats>[^;]+); (?P<types>[^;]+); (?P<hands>[^)]+)\)")
 WHEN_RE = re.compile(r"(?:(?<=[.)])\s+|^)(Use (?:this|it|whenever|when)\b.*)$", re.S)

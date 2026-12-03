@@ -259,7 +259,7 @@ static func value(sheet: CharacterSheet, quest: Quest, ctx: Context) -> int:
 		"geared":
 			var n := 0
 			for p in _pieces(sheet, ctx.chest):
-				if p.gems > 0:
+				if p.attributes > 0:
 					n += 1
 			return n
 		"gear_level":
@@ -278,12 +278,12 @@ static func value(sheet: CharacterSheet, quest: Quest, ctx: Context) -> int:
 		"worn_gems":
 			var n := 0
 			for p in _worn(sheet):
-				n += p.gems
+				n += p.attributes
 			return n
 		"worn_full":
 			var n := 0
 			for p in _worn(sheet):
-				if p.slots > 0 and p.gems >= p.slots:
+				if p.slots > 0 and p.attributes >= p.slots:
 					n += 1
 			return n
 	return 0
@@ -371,7 +371,7 @@ static func summary(done: Array[Quest]) -> String:
 
 # --- What the character holds ---
 
-## Every piece the character can use, as {tier, level, gems (count), slots}:
+## Every piece the character can use, as {tier, level, attributes (count), slots}:
 ## the worn ones, the owned ones, the Armory and the Bank.
 static func _pieces(sheet: CharacterSheet, chest: AccountChest) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -385,7 +385,7 @@ static func _pieces(sheet: CharacterSheet, chest: AccountChest) -> Array[Diction
 		if not _is_worn(sheet, item):
 			out.append(_describe(item))
 	for p in chest.pieces + chest.kingdom:
-		out.append({"tier": p.tier(), "level": p.gear_level, "gems": p.gems.size(), "slots": GearAttributes.TABLE.slots(p.rarity)})
+		out.append({"tier": p.tier(), "level": p.gear_level, "attributes": p.attributes.size(), "slots": GearAttributes.TABLE.slots(p.rarity)})
 	return out
 
 
@@ -411,5 +411,5 @@ static func _worn_min(sheet: CharacterSheet, field: String) -> int:
 
 static func _describe(item) -> Dictionary:
 	if item == null:
-		return {"tier": 0, "level": 0, "gems": 0, "slots": 0}
-	return {"tier": item.tier, "level": item.gear_level, "gems": item.gems.size(), "slots": GearAttributes.TABLE.slots(int(item.rarity))}
+		return {"tier": 0, "level": 0, "attributes": 0, "slots": 0}
+	return {"tier": item.tier, "level": item.gear_level, "attributes": item.attributes.size(), "slots": GearAttributes.TABLE.slots(int(item.rarity))}

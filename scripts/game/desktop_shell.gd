@@ -1,6 +1,6 @@
 class_name DesktopShell
 extends RefCounted
-## What makes the game a desktop program (Windows, Linux, macOS; the Steam release,
+## What makes the game a desktop program (Windows, Linux, macOS, run from the editor;
 ## docs/tech.md#desktop-builds): a Quit entry on the main menu, the window's mode and size
 ## remembered in `ViewSettings` (user://view.cfg), the version on the title, and the
 ## browser-only Online paths (the PeerJS rooms) left out. View side only; the web build is

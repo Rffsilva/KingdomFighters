@@ -6,7 +6,7 @@ extends Node2D
 ## dungeon is cleared (the chest room's monsters dead). Kills give XP (shared by the party, and
 ## kept whatever happens); once the dungeon is cleared, Use at the giant exit gate (or
 ## anywhere, or Leave the dungeon) walks out through it: the run's loot (gear, jewels,
-## gems and gold) goes to the Armory, the run gives XP of its own, and the courtyard shows
+## attributes and gold) goes to the Armory, the run gives XP of its own, and the courtyard shows
 ## the loot summary on arrival (RunLoot, ChestReveal). Esc opens the menu (Resume, Character, Settings,
 ## Leave the dungeon); after a clear or a defeat, Use goes back up to the gate
 ## hall, or to the Level up pages when the XP earned levels. The camera follows

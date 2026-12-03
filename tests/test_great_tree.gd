@@ -70,7 +70,7 @@ func _test_layout() -> void:
 	_check(Room.new()._spot_text(&"tree") != "", "the station has a line")
 	_check(GreatTree.value_text(&"survivor_chest", 3) == "60 s" and GreatTree.value_text(&"delver_rare", 5) == "+15%", "a rank's number is written plainly")
 	_check(GreatTree.value_text(&"delver_rare", 0) == "", "no rank, no number")
-	_check(PassivePiece.GLYPHS.size() == 25, "every passive has a glyph")
+	_check(PassivePiece.GLYPHS.size() == 28, "every passive has a glyph")
 	for p in T.passives:
 		_check(PassivePiece.GLYPHS.has(str(p.id)), "%s has a glyph" % p.id)
 
@@ -86,7 +86,7 @@ func _test_screen() -> void:
 	_check(not m.buy(&"delver_jewel"), "a locked passive is refused")
 	_check(m.message.contains("Delver") or m.message.contains("Keen"), "...and says which passive opens it")
 	var pieces := m.find_children("*", "PassivePiece", true, false)
-	_check(pieces.size() == 25, "the screen shows 25 seals")
+	_check(pieces.size() == 28, "the screen shows 28 seals")
 	var open := 0
 	for piece in pieces:
 		if piece.can_buy:
@@ -101,7 +101,7 @@ func _test_screen() -> void:
 	for piece in m.find_children("*", "PassivePiece", true, false):
 		if piece.focus_mode == Control.FOCUS_ALL:
 			focusable += 1
-	_check(focusable == 25, "a pad can focus every seal")
+	_check(focusable == 28, "a pad can focus every seal")
 	m.queue_free()
 	await process_frame
 
@@ -133,7 +133,8 @@ func _test_remote() -> void:
 	_check(m.refund() and calls.has("realm_tree_refund") and m.realm().tree_points() == 5, "Refund goes to the server")
 	# A member who is not an admin reads the tree but cannot spend.
 	m.shared_admin = false
-	_check(not m.buy(&"delver_rare") and not m.refund() and not m.recommend(), "only admins spend the points")
+	_check(not m.refund() and not m.recommend(), "only admins take the points back or use Recommended")
+	_check(m.buy(&"delver_rare"), "a member may buy a point")
 	m.queue_free()
 	await process_frame
 

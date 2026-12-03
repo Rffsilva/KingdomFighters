@@ -652,7 +652,7 @@ func _to_field(p: Vector2) -> Vector2:
 	return Vector2(q.x, q.y / ArenaView.Y_SCALE)
 
 
-## Soul shards: small bright gems on the floor, bigger the more they're worth.
+## Soul shards: small bright attributes on the floor, bigger the more they're worth.
 func _draw_shards(canvas: CanvasItem) -> void:
 	if run == null:
 		return

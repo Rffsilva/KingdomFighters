@@ -164,7 +164,7 @@ func soldier_level_damage_percent(s: FighterStats) -> int:
 ## Base Health, levels and armor (Vestments and its hybrids), times the
 ## race and unit's Health.
 func max_health(s: FighterStats) -> int:
-	# The flat parts (base, levels, Add Health gems) grow by the armor's Percent
+	# The flat parts (base, levels, Add Health attributes) grow by the armor's Percent
 	# Health, then by the race and co-op percentages.
 	var flat := s.max_health + health_per_level * levels_past_first(s) + s.armor_health(self) + eff(s.vitality) * health_per_point / 1000
 	return flat * (100 + s.armor_health_percent(self)) / 100 * s.health_percent() * coop_percent(s, coop_health_percent_per_player) / 10000
