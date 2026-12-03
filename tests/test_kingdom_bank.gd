@@ -164,22 +164,17 @@ func _test_menu() -> void:
 	if tile_focus != null and not reqs.is_empty():
 		tile_focus.focus_entered.emit()
 		_check(menu._focus_reqs.get_child_count() > 0, "a piece's focus shows its requirements as chips")
-	# The Armory's Kingdom Bank button asks for this menu.
+	# The Armory is gear only: it has no Kingdom Bank button any more (the Bank is its own stop).
 	var gear := GearChest.new()
 	gear.account_path = TEST_ACCOUNT
 	root.add_child(gear)
 	await process_frame
 	gear.open(roster, 0)
-	var asked := [false]
-	gear.kingdom_requested.connect(func(): asked[0] = true)
 	var button: Button
 	for b in MenuNav.focusables(gear):
 		if b is Button and b.text == "Kingdom Bank":
 			button = b
-	_check(button != null, "the Armory has a Kingdom Bank button, reachable by the menu grid")
-	if button:
-		button.pressed.emit()
-	_check(asked[0], "pressing it asks to open the Kingdom Bank")
+	_check(button == null, "the Armory has no Kingdom Bank button")
 	gear.queue_free()
 	# Full chest.
 	for k in CONFIG.kingdom_capacity:

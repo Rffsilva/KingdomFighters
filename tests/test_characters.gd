@@ -50,8 +50,8 @@ func _test_typed_skills_in_hand() -> void:
 		_check(CharacterSheet.usable(holy, CharacterSheet.hands(s)), "%s: a Holy Skill has its weapon" % names)
 		_check(CharacterSheet.usable(melee, CharacterSheet.hands(s)), "%s: a Melee Skill has its weapon" % names)
 		_check(not CharacterSheet.usable(magic, CharacterSheet.hands(s)), "%s: a Magic Skill has none" % names)
-		var chest = load("res://scripts/game/gear_chest.gd").new()
-		_check(chest.locked_reason(holy, s) == "", "%s: the Armory lets a Holy Skill in a slot" % names)
+		var chest = load("res://scripts/game/skill_stand.gd").new()
+		_check(chest.locked_reason(holy, s) == "", "%s: the Skill book lets a Holy Skill in a slot" % names)
 		chest.free()
 	# Every weapon with two types answers for both.
 	var pool: GearPool = load("res://data/loot/gear_pool.tres")

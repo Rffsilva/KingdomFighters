@@ -26,6 +26,8 @@ Ricardo wants the game's UI built the way the game already builds it: **reuse an
 7. Sounds: `SoundPlayer.sfx(&"ui_select")`, `ui_back`, `ui_move`, `ui_tab`, `ui_start`, `ui_error`, and a sound for the thing the screen does (`chest_open`, `gem_enchant`...). Unavailable or destructive actions get `ui_error` and a message, never silence.
 
 ## Reuse before you build
+- **A thing the player picks, wears or buys** (gear, a Skill): show it with the compare card (`CompareCard`, `compare_card.gd`: `show_gear` / `show_plain`; the Skill card in `skill_stand.gd`): worn → new number rows with a green up or red down mark, requirement chips have / need, one state line. Never a paragraph of numbers. Rule and layout: [menu-ui.md](../../../docs/design/menu-ui.md#one-job-per-npc-and-the-compare-card-built-2026-12-03-ricardos-pick-layout-proposed).
+- **One job per NPC** (Ricardo, 2026-12-03): a new job gets its own stop or joins the NPC whose job it is, never a tab on another NPC's menu (Armory gear, Skill book Skills, Trainer stats, Weapon Master attacks, Blacksmith upgrades).
 - **A new NPC window** (shop, crafter, storage): build on `gear_menu.gd` (the Kingdom Bank and the Celestial Blacksmith already extend it) so tabs, lists, Sort / Show buttons, tiles and the focus line come for free.
 - **A text field**: `TextPrompt.attach(edit, title)` (opens a typing dialog; never a bare `LineEdit` on a menu page).
 - **A chance or progress readout**: `OddsGauge`. **Defense / weapon numbers**: `defense_readout.gd`, `weapon_readout.gd`. **A star chart**: `star_chart.gd`. **XP**: `xp_bar.gd`. **Dungeon map**: `dungeon_minimap.gd`.

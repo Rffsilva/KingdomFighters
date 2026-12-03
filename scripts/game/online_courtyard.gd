@@ -58,7 +58,7 @@ func _ready() -> void:
 	if sim == null:
 		return
 	check_quests()
-	for shop in [chest, blacksmith]:
+	for shop in [chest, book_stand, blacksmith]:
 		shop.gear_changed.connect(_on_gear_changed)
 	link.ended.connect(_on_ended)
 	link.marks_changed.connect(_on_marks_changed)
@@ -438,6 +438,11 @@ func _on_chest_closed() -> void:
 	link.update_sheet(character)
 
 
+func _on_book_closed() -> void:
+	super._on_book_closed()
+	link.update_sheet(character)
+
+
 func _on_timeline_closed() -> void:
 	super._on_timeline_closed()
 	link.update_sheet(character)
@@ -491,8 +496,7 @@ func _shop_of(id: StringName) -> Control:
 		&"armory":
 			return chest
 		&"book":
-			chest.next_tab = GearChest.Tab.BOOK
-			return chest
+			return book_stand
 		&"blacksmith":
 			return blacksmith
 		&"kingdom_bank":
@@ -656,7 +660,7 @@ func _on_duel_started(match_seed: int, ids: Array) -> void:
 		link.report_duel(ids[1 - side])
 		return
 	watching = false
-	for shop in [chest, blacksmith, kingdom_bank]:
+	for shop in [chest, book_stand, blacksmith, kingdom_bank]:
 		if shop.visible:
 			shop.visible = false
 			_shop_closed_by_duel = shop

@@ -26,6 +26,7 @@ const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos", "Je
 const PIECE_TILE := 84
 const JEWEL_TILE := 72
 const PIECE_COLUMNS := 6
+const CARD_WIDTH := 340
 const SORT_NAMES := ["Default", "Tier", "Rarity", "Upgrade level", "Name"]
 const FILTER_NAMES := ["All", "Weapons", "Armor", "Worn"]
 ## A list longer than this gets the sort and filter buttons.
@@ -65,6 +66,8 @@ var _focus: Label
 var _focus_reqs: HBoxContainer
 ## The focused piece's attributes as stat icons with values (AttributeChips).
 var _focus_attrs: HFlowContainer
+## The compare card of the focused piece, for the menus that opt in (`uses_card`); it is the third column.
+var _card: CompareCard
 
 
 func _ready() -> void:
@@ -115,8 +118,12 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 14)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(row)
-	_list = _scrolled(row, 600)
+	_list = _scrolled(row, 380 if uses_card() else 600)
 	_detail = _scrolled(row, 0)
+	if uses_card():
+		_card = CompareCard.new()
+		_card.custom_minimum_size = Vector2(CARD_WIDTH, 0)
+		row.add_child(_card)
 	_focus = Label.new()
 	_focus.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_focus.custom_minimum_size = Vector2(0, 62)
@@ -127,6 +134,11 @@ func _ready() -> void:
 	column.add_child(_focus_reqs)
 	_focus_attrs = AttributeChips.row()
 	column.add_child(_focus_attrs)
+	if uses_card():
+		# The card says all of it (name, numbers, requirements, attributes, what a press does).
+		_focus.visible = false
+		_focus_reqs.visible = false
+		_focus_attrs.visible = false
 	_info = Label.new()
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.custom_minimum_size = Vector2(0, 46)
@@ -165,6 +177,30 @@ func open(character_roster: CharacterRoster, at: int) -> void:
 	visible = true
 	SoundPlayer.window_opened()
 	show_tab(0)
+
+
+## Whether the menu shows a CompareCard for the focused piece (the Kingdom Bank does).
+func uses_card() -> bool:
+	return false
+
+
+## What the card's state line says of `piece` ("A: take it to the Armory"); menus that use the card set it.
+func _card_state(_piece) -> String:
+	return ""
+
+
+## The piece the character wears where `piece` would go (null: the slot is bare).
+func worn_for(piece):
+	var k := GearBest.slot_of(piece)
+	return sheet.weapons[0] if k < 1 else sheet.armor[k - 1]
+
+
+## Shows `piece` on the card against what is worn in its slot.
+func _show_card(piece) -> void:
+	if _card == null:
+		return
+	var now := sheet.fighter_stats()
+	_card.show_gear(piece, worn_for(piece), now, now, _card_state(piece), false, rules)
 
 
 ## The menu's tabs, in order (Tab).
@@ -280,7 +316,7 @@ func _tiles_in(node: Node) -> Array[ItemTile]:
 
 ## Every tile in the left list (the pieces, attributes or jewels of the tab).
 func list_tiles() -> Array[ItemTile]:
-	return _tiles_in(_list)
+	return _tiles_in(_list).filter(func(t): return not str(t.get_meta("key", "")).begins_with("jewel:"))
 
 
 ## The Glossary part the header's "?" opens (the Blacksmith and the Bank say their own).
@@ -300,6 +336,11 @@ func _fill_tab() -> Button:
 			_gear_detail()
 			return first
 	return null
+
+
+## The tiles in a row of a piece grid.
+func piece_columns() -> int:
+	return 4 if uses_card() else PIECE_COLUMNS
 
 
 func _hint() -> String:
@@ -367,12 +408,15 @@ func _piece_grid(parent: Control, list: Array, text: Callable, press: Callable) 
 		_sort_bar(parent)
 		list = ordered(list)
 	var first: Button = null
-	var grid := _grid(parent, PIECE_COLUMNS)
+	var grid := _grid(parent, piece_columns())
 	list = _worn_first(list)
 	for piece in list:
 		var t := _tile(grid, ItemTile.of(piece, 0, "", PIECE_TILE), text.call(piece), func(): press.call(piece))
 		t.set_meta("key", "piece:%d" % piece.get_instance_id())
-		t.focus_entered.connect(func(): AttributeChips.fill_piece(_focus_attrs, piece, 18))
+		if _card != null:
+			t.focus_entered.connect(func(): _show_card(piece))
+		else:
+			t.focus_entered.connect(func(): AttributeChips.fill_piece(_focus_attrs, piece, 18))
 		var reqs: Array = StatMarks.requirements_of(piece.item if piece is LootItem else piece)
 		if not reqs.is_empty():
 			var stats: FighterStats = sheet.fighter_stats() if sheet.owns_gear() else null

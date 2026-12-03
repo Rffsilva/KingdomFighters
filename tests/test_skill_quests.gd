@@ -10,7 +10,7 @@ const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
 const POOLS := "res://data/skill_pools.json"
-const GearChest := preload("res://scripts/game/gear_chest.gd")
+const SkillStand := preload("res://scripts/game/skill_stand.gd")
 const TEST_SAVE := "user://test_skill_quests.json"
 
 var _failures: Array[String] = []
@@ -447,7 +447,7 @@ func _test_leftovers() -> void:
 ## A press on the page already shown (a tap on a phone) rebuilds it without
 ## scrolling either column back to the top or moving the focus off the tile.
 func _test_book_keeps_place(chest) -> void:
-	chest.show_tab(GearChest.Tab.BOOK)
+	chest.show_tab(SkillStand.Tab.QUESTS)
 	var tiles: Array = chest._focusables(chest._list)
 	_check(tiles.size() >= 3, "the book page has tiles to press (%d)" % tiles.size())
 	if tiles.size() < 3:
@@ -489,22 +489,15 @@ func _test_book() -> void:
 	SkillQuests.add(c, str(t.steps[1].counter), int(t.steps[1].count))
 	roster.slots[0] = c
 	roster.save()
-	var chest: GearChest = GearChest.new()
+	var chest: SkillStand = SkillStand.new()
 	chest.account_path = "user://test_skill_quests_account.json"
 	root.add_child(chest)
-	chest.next_tab = GearChest.Tab.BOOK
+	chest.next_tab = SkillStand.Tab.QUESTS
 	chest.open(roster, 0)
-	_check(chest.tab == GearChest.Tab.BOOK, "the lectern opens the Armory on its Skill book")
+	_check(chest.tab == SkillStand.Tab.QUESTS, "the lectern opens the Skill book stand on its quests")
 	_check(c.knows(SkillQuests.skill_of(t.steps[1])), "opening the book teaches what the counts reached")
 	var labels: Array = chest.find_children("*", "Button", true, false).map(func(b: Button): return b.text)
 	_check(labels.any(func(s): return s.begins_with("Melee (Strength) I  2/")), "the Melee page lists 1 learned (%s)" % str(labels.slice(0, 8)))
-	_check("Skill trees" in labels, "the book has a Skill trees page")
-	chest.picked = SkillQuests.visible_themes(c).size()
-	chest._refresh(false)
-	labels = chest.find_children("*", "Button", true, false).map(func(b: Button): return b.text)
-	var switches: Array = chest.find_children("*", "Button", true, false).filter(func(b: Button): return b.toggle_mode)
-	_check(not switches.is_empty() or labels.any(func(s): return s.begins_with("Locked: ")),
-		"the forge page shows the equipped Super's modifiers (%s)" % str(labels.slice(0, 12)))
 	# Reveal rules: the book shows a page only for what the character has met.
 	var page_names := SkillQuests.visible_themes(c).map(func(x): return x.name)
 	_check(page_names.any(func(n): return n.begins_with("Melee")) and page_names.any(func(n): return n.begins_with("Hyperarmor")) and page_names.any(func(n): return n.begins_with("Bare hands")), "weapon and class pages show at once (%s)" % str(page_names))
@@ -524,7 +517,7 @@ func _test_book() -> void:
 	_check("Boss trophies" in page_names and "Guard" in page_names, "a boss met and a Perfect parry open their pages (%s)" % str(page_names))
 	chest.close()
 	chest.open(roster, 0)
-	_check(chest.tab == GearChest.Tab.EQUIPMENT, "the Armory itself still opens on Equipment")
+	_check(chest.tab == SkillStand.Tab.EQUIPPED, "the stand opens on Equipped when nothing new was taught")
 	await _test_book_keeps_place(chest)
 	chest.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))

@@ -228,31 +228,14 @@ func _fill(focus_slot: int) -> void:
 		target.grab_focus.call_deferred()
 
 
-## The piece just won: its tile, its name, tier and rarity, its attributes, and where it went.
+## The piece just won as a CompareCard against what the character wears in that slot, and where it went.
 func _won_row() -> void:
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 14)
-	_body.add_child(row)
-	var icon := ItemIcon.new()
-	icon.custom_minimum_size = Vector2(WON_TILE, WON_TILE)
-	icon.set_item(won)
-	row.add_child(icon)
-	var text := VBoxContainer.new()
-	text.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_child(text)
-	var name := Label.new()
-	name.text = won.display_name()
-	name.add_theme_font_size_override("font_size", 20)
-	name.add_theme_color_override("font_color", STYLE.grace if won.rarity >= 1 else STYLE.bone)
-	text.add_child(name)
-	var kind := Label.new()
-	kind.text = "Tier %d, %s" % [won.tier(), RARITY_NAMES[clampi(won.rarity, 0, 3)]]
-	text.add_child(kind)
-	var chips := AttributeChips.row()
-	text.add_child(chips)
-	AttributeChips.fill(chips, won.attributes, 18, won.item)
-	var where := Label.new()
-	where.text = message
-	where.add_theme_color_override("font_color", STYLE.bone.darkened(0.2))
-	text.add_child(where)
+	var worn = sheet.weapons[0] if won_slot < 1 else sheet.armor[won_slot - 1]
+	var now := sheet.fighter_stats()
+	var card := CompareCard.new()
+	card.name = "PrizeCard"
+	card.set_compact()
+	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	card.custom_minimum_size.x = 380
+	_body.add_child(card)
+	card.show_gear(won, worn, now, now, message, false)
