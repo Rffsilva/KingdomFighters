@@ -359,16 +359,20 @@ func _hello() -> void:
 	_hello_sent_at = _now
 	if _hello_at == 0:
 		_hello_at = _now
-	var b := StreamPeerBuffer.new()
-	_put_header(b, host, EVENTS)
-	b.put_u8(1)
-	b.put_u32(1)
-	b.put_u8(KIND_HELLO)
-	b.put_u16(0)
-	bytes_sent += b.data_array.size()
-	datagrams_sent += 1
-	events_sent += 1
-	link.send(host, b.data_array, false)
+	# Whoever is the host now answers; a newcomer cannot know who that is, so everybody in the party hears it.
+	for p in seats:
+		if p == seat or not present[p]:
+			continue
+		var b := StreamPeerBuffer.new()
+		_put_header(b, p, EVENTS)
+		b.put_u8(1)
+		b.put_u32(1)
+		b.put_u8(KIND_HELLO)
+		b.put_u16(0)
+		bytes_sent += b.data_array.size()
+		datagrams_sent += 1
+		events_sent += 1
+		link.send(p, b.data_array, false)
 
 
 ## One datagram a tick at most to each machine: the snapshot when it is due, plus the events that are new or waited
@@ -795,6 +799,22 @@ func _welcome(from: int) -> void:
 	_world_sig = -1
 
 
+## A game that did not come from the host but from the room (a kept dungeon the room hands its first player): this
+## machine plays it as the host.
+func start_from(text: String) -> bool:
+	if not joining:
+		return false
+	var cb := roster if roster.is_valid() else Callable(self, "_roster_default")
+	if not game.owner_join(text, seat, cb):
+		return false
+	joining = false
+	host = seat
+	game.sim.scripted_monsters = false
+	for i in game.sim.fighters.size():
+		_serial_seen[i] = game.sim.fighters[i].action_serial
+	return true
+
+
 func _read_join(b: StreamPeerBuffer, from: int, their_epoch: int, their_host: int) -> void:
 	var size := b.get_u32()
 	var text: String = b.get_data(size)[1].get_string_from_utf8()
@@ -831,6 +851,12 @@ func _forget_fighter(p: int) -> void:
 	_buf.erase(game.runner.players[p])
 	present[p] = false
 	_reset_pair(p)
+
+
+## The room says machine `p` left (WorldLink's goodbye reaches everybody): its seat is freed now, not after the silence.
+func peer_left(p: int) -> void:
+	if p != seat and p >= 0 and p < seats:
+		_drop_peer(p)
 
 
 func _check_silence() -> void:
