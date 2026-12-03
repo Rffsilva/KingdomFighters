@@ -37,7 +37,7 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | File | Covers |
 |---|---|
 | [docs/design/overview.md](docs/design/overview.md) | Concept, pillars, setting, game loop, missions, death, multiplayer |
-| [docs/design/combat.md](docs/design/combat.md) | Action model, Block, hitstun, poise, cancels, dodge, resources, damage, scaling (the retired Stamina rule is in the archive) |
+| [docs/design/combat.md](docs/design/combat.md) | Action model, Block, stuns (poise or control only, no per-action hitstun), poise, cancels, dodge, resources, damage, scaling (the retired Stamina rule is in the archive) |
 | [docs/design/survivors.md](docs/design/survivors.md) | **Survivor mode** (built 2026-11-01, numbers Proposed): the Survive door's run, auto combat, hordes, soul shards, run-level cards, rewards; the wave Arena retired |
 | [docs/design/archive/](docs/design/archive/README.md) | **Archive**: retired designs kept for history (parry and dual wield, the combat rework, Ultimates, gems and sockets, the wave Arena); never build from them |
 | [docs/design/the-deep.md](docs/design/the-deep.md) | **The Deep** (built 2026-11-11, numbers Proposed): ten Depths of boss floors at level 30 + Depth, the sand clock, pay, Online |

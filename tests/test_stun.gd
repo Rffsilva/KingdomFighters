@@ -40,7 +40,7 @@ func _check(condition: bool, message: String) -> void:
 		_failures.append("%s: %s" % [_current, message])
 
 
-func _sim(hitstun := -1) -> CombatSim:
+func _sim() -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
@@ -87,16 +87,13 @@ func test_the_stun_is_capped() -> void:
 	_almost_full(sim)
 	var d := sim.fighters[1]
 	var light := sim.weapon_of(sim.fighters[0]).light_attack
-	var orig := light.hitstun
-	light.hitstun = 500
 	var original_cap := CONFIG.player_stun_frames
 	for i in light.startup + 1:
 		var input := SimInput.new()
 		input.normal = i == 0
 		sim.step([input, SimInput.new()])
-	light.hitstun = orig
 	_check(d.stunned, "stunned")
-	_check(d.stun_ticks <= original_cap, "the hit's own hitstun does not lengthen it: %d (%d)" % [original_cap, d.stun_ticks])
+	_check(d.stun_ticks <= original_cap, "the stun stays within its cap: %d (%d)" % [original_cap, d.stun_ticks])
 	_check(d.stun_ticks >= original_cap - 2, "and it is the whole stun")
 
 

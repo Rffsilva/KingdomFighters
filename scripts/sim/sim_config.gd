@@ -19,6 +19,9 @@ extends Resource
 @export var block_poise_percent := 100
 ## A Block freezes both fighters for this many frames, so it lands with weight.
 @export var block_hitstop_frames := 8
+## The blocker's short stop after a successful Block (Proposed; one number for every attack,
+## the per-action blockstun was removed 2026-12-03).
+@export var block_stun_frames := 14
 ## A Block (either kind) fills the Super gauge as if it had dealt this percent of
 ## the blocked hit's damage (at the rate damage dealt fills it).
 @export var block_gauge_percent := 50

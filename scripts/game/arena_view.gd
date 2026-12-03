@@ -4277,7 +4277,7 @@ func _draw_melee_strike(f: FighterState, feet: Vector2) -> void:
 			# (higher on a big kick).
 			var center := feet - Vector2(0, RIG.hip_height + 6)
 			var turn := 1.0 if along.x >= 0.0 else -1.0
-			var high := a.hitstun >= 30
+			var high := int(a.poise) >= int(ActionData.Poise.HEAVY)
 			var from := along.angle() + (1.3 if high else 0.9) * turn
 			var to := along.angle() - (0.9 if high else 0.5) * turn
 			var sweep := lerpf(from, to, t)

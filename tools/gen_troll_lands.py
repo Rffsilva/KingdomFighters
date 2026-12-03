@@ -81,11 +81,11 @@ def mossback():
     w = moves(d, "mossback", "mossback_club", "Mossback's Club", ("Branch Rap", "Mossy Sweep", "Trunk Smash"), "troll_mossback")
     slam_buff = None
     root = action(d + "root_slam.tres", "root_slam", "Root Slam", "Slams the club into the ground: roots burst up in a ring and hold whoever they catch.",
-                  startup=66, active=6, recovery=56, damage=54, hitstun=36, blockstun=16, poise="super", hitstop=16,
+                  startup=66, active=6, recovery=56, damage=54, poise="super", hitstop=16,
                   area_radius=130, push_distance=40, push_frames=8, is_special=True, hit_status=STATUS("rooted"), **TELEGRAPH)
     shot = projectile(d + "spore_projectile.tres", speed=200, lifetime=100, radius=26, spawn_distance=60, burst_radius=90)
     spore = action(d + "spore_puff.tres", "spore_puff", "Spore Puff", "Coughs a cloud of spores: it bursts where the ring shows and poisons.",
-                   startup=52, active=4, recovery=54, damage=40, hitstun=30, blockstun=14, poise="heavy", hitstop=14,
+                   startup=52, active=4, recovery=54, damage=40, poise="heavy", hitstop=14,
                    is_special=True, projectile=shot, hit_status=STATUS("poisoned"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=90, spacing_tolerance=30, light_weight=20, medium_weight=22, heavy_weight=18,
                  special_weight=24, attack_cooldown_min=90, attack_cooldown_max=150)
@@ -106,10 +106,10 @@ def boulderchin():
     w = moves(d, "boulderchin", "boulderchin_sling", "Boulderchin's Sling", ("Rock Jab", "Scree Sweep", "Boulder Drop"), "troll_boulderchin")
     shot = projectile(d + "rock_hurl_projectile.tres", speed=230, lifetime=100, radius=30, spawn_distance=60, burst_radius=90)
     hurl = action(d + "rock_hurl.tres", "rock_hurl", "Rock Hurl", "Hurls a rock down the line: it bursts where the ring shows.",
-                  startup=56, active=4, recovery=56, damage=50, hitstun=34, blockstun=16, poise="heavy", hitstop=14,
+                  startup=56, active=4, recovery=56, damage=50, poise="heavy", hitstop=14,
                   is_special=True, projectile=shot, **TELEGRAPH)
     charge = action(d + "shoulder_charge.tres", "shoulder_charge", "Shoulder Charge", "Lowers his head and charges a short lane.",
-                    startup=54, active=14, recovery=70, damage=52, hitstun=38, blockstun=16, poise="heavy", hitstop=16,
+                    startup=54, active=14, recovery=70, damage=52, poise="heavy", hitstop=16,
                     reach=40, half_width=54, push_distance=70, push_frames=10, is_special=True, move_distance=300, move_start=54, move_frames=14, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=200, spacing_tolerance=40, light_weight=14, medium_weight=14, heavy_weight=14,
                  special_weight=36, attack_cooldown_min=80, attack_cooldown_max=130)
@@ -132,7 +132,7 @@ def greasetooth():
                   startup=70, active=6, recovery=48, no_hitbox=True, is_special=True, summon_unit="grease_blob", summon_count=2, **TELEGRAPH)
     shot = projectile(d + "slop_projectile.tres", speed=210, lifetime=100, radius=28, spawn_distance=60, burst_radius=100)
     slop = action(d + "grease_slop.tres", "grease_slop", "Grease Slop", "Lobs a ladle of grease: it bursts where the ring shows and slows.",
-                  startup=54, active=4, recovery=54, damage=42, hitstun=30, blockstun=14, poise="heavy", hitstop=14,
+                  startup=54, active=4, recovery=54, damage=42, poise="heavy", hitstop=14,
                   is_special=True, projectile=shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=140, spacing_tolerance=30, light_weight=14, medium_weight=16, heavy_weight=14,
                  special_weight=36, attack_cooldown_min=80, attack_cooldown_max=130)
@@ -154,7 +154,7 @@ def stalagmaw():
     w = moves(d, "stalagmaw", "stalagmaw_pick", "Stalagmaw's Pick", ("Spike Jab", "Drip Sweep", "Pick Drop"), "troll_stalagmaw", long=True)
     shot = projectile(d + "rubble_projectile.tres", speed=220, lifetime=100, radius=26, spawn_distance=60, burst_radius=90)
     spit = action(d + "rubble_spit.tres", "rubble_spit", "Rubble Spit", "Spits a mouthful of rubble: it bursts where the ring shows.",
-                  startup=52, active=4, recovery=54, damage=44, hitstun=32, blockstun=14, poise="heavy", hitstop=14,
+                  startup=52, active=4, recovery=54, damage=44, poise="heavy", hitstop=14,
                   is_special=True, projectile=shot, **TELEGRAPH)
     fury = buff(d + "cavern_fury_buff.tres", "cavern_fury", "Cavern Fury", duration=3600, move_speed_percent=115, action_speed_percent=115)
     roar = action(d + "cavern_roar.tres", "cavern_roar", "Cavern Roar", "Roars at the ceiling: faster for the rest of the fight.",
@@ -177,10 +177,10 @@ def ulgrim():
     w = moves(d, "ulgrim", "ulgrim_cairn", "Ulgrim's Cairn", ("Cairn Shove", "Ridge Sweep", "Mountain Fall"), "troll_ulgrim", long=True)
     shot = projectile(d + "rubble_breath_projectile.tres", speed=230, lifetime=110, radius=34, spawn_distance=100, burst_radius=110)
     breath = action(d + "rubble_breath.tres", "rubble_breath", "Rubble Breath", "Breathes a gout of rubble: it bursts where the ring shows.",
-                    startup=60, active=4, recovery=60, damage=56, hitstun=34, blockstun=16, poise="heavy", hitstop=14,
+                    startup=60, active=4, recovery=60, damage=56, poise="heavy", hitstop=14,
                     is_special=True, projectile=shot, **TELEGRAPH)
     slam = action(d + "mountain_slam.tres", "mountain_slam", "Mountain Slam", "Brings a fist the size of a hill down on the floor: a wide ring.",
-                  startup=72, active=6, recovery=62, damage=68, hitstun=42, blockstun=16, poise="super", hitstop=18,
+                  startup=72, active=6, recovery=62, damage=68, poise="super", hitstop=18,
                   area_radius=160, push_distance=60, push_frames=10, is_special=True, hit_status=STATUS("staggered"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=220, spacing_tolerance=40, light_weight=14, medium_weight=14, heavy_weight=16,
                  special_weight=28, attack_cooldown_min=100, attack_cooldown_max=170)

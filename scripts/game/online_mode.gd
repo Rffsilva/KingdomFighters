@@ -24,6 +24,8 @@ static var pending_access := ""
 static var pending_join := ""
 ## The link of an email confirmation (?confirm=).
 static var pending_confirm := ""
+## Set by the main menu's Play with a saved sign-in: an account with one Kingdom skips the list.
+static var skip_single := false
 ## Why the last room ended, shown once on the next visit.
 static var notice := ""
 ## Set when a Kingdom's room was lost to the connection (a server restart, a
@@ -125,6 +127,8 @@ func _ready() -> void:
 		if not rejoin.is_empty() and _start_rejoin():
 			return
 		rejoin = {}
+		_kingdoms.skip_single = skip_single
+		skip_single = false
 		_kingdoms.start(pending_access, pending_join, pending_confirm)
 		pending_access = ""
 		pending_join = ""

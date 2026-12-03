@@ -60,8 +60,6 @@ func _skill(id: StringName, startup := 10, active := 4, recovery := 10) -> Actio
 	a.active = active
 	a.recovery = recovery
 	a.damage = 10
-	a.hitstun = 18
-	a.blockstun = 10
 	a.cooldown_ticks = 0
 	return a
 

@@ -42,7 +42,6 @@ const EMPOWER := [
 	{"axis": "cast", "name": "Haste", "fx": {"startup": -1, "recovery": -2}, "max": 4, "text": "Starts 1 frame sooner, recovers 2 sooner"},
 	{"axis": "range", "name": "Reach", "fx": {"range": 15}, "max": 4, "text": "+15% range: reach, shot speed, seek range"},
 	{"axis": "area", "name": "Spread", "fx": {"span": 15}, "max": 4, "text": "+15% area and blast size"},
-	{"axis": "hitstun", "name": "Stagger", "fx": {"hitstun": 4}, "max": 4, "text": "Enemies stay stunned 4 frames longer"},
 	{"axis": "poise", "name": "Breaker", "fx": {"poise": 1}, "max": 2, "text": "Breaks poise one step harder"},
 	{"axis": "duration", "name": "Lingering", "fx": {"duration": 25}, "max": 4, "text": "+25% shots, zones and statuses last"},
 	{"axis": "knock", "name": "Impact", "fx": {"knock": 30}, "max": 4, "text": "+30% knockback"},
@@ -223,8 +222,6 @@ static func _fits(a: ActionData, axis: String) -> bool:
 			return a.reach > 0 or a.move_distance > 0 or (p != null and p.motion != ProjectileData.Motion.ORBIT)
 		"area":
 			return a.area_radius > 0 or a.half_width > 0 or (p != null and p.radius > 0)
-		"hitstun":
-			return a.hitstun > 0
 		"poise":
 			return attack and int(a.poise) < int(ActionData.Poise.SUPER)
 		"duration":

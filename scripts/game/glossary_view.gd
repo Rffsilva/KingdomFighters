@@ -97,7 +97,6 @@ const TERM_ICONS := {
 	"Startup (SF)": ["res://art/icons/cards/axis_cast.png", &""],
 	"Active (AF)": ["res://art/icons/skills/spark.png", &"grace"],
 	"Recovery (RF)": ["res://art/icons/skills/clock.png", &"staggered"],
-	"Frame advantage": ["res://art/icons/cards/axis_hitstun.png", &""],
 	"Punish": ["res://art/icons/skills/crash.png", &"health"],
 	"Safe": ["res://art/icons/weapons/round_shield.png", &""],
 	"Hitstop": ["res://art/icons/skills/shockwave.png", &"grace"],
@@ -619,7 +618,7 @@ static func _buff_rows(size: int) -> Control:
 ## draws for the same idea (a buff, a status, a Skill shape, a card axis), and a tint ("" keeps its colours).
 const ATTRIBUTE_ICONS := {
 	"LIFESTEAL": ["res://art/icons/skills/heal.png", &"health"], "ADD_POISE": ["res://art/ui/buffs/poise.svg", &""],
-	"INCREASE_ATTACK_SPEED": ["res://art/ui/buffs/action_speed.svg", &""], "ADD_HITSTUN": ["res://art/icons/cards/axis_hitstun.png", &""],
+	"INCREASE_ATTACK_SPEED": ["res://art/ui/buffs/action_speed.svg", &""],
 	"ADD_SUPER_GAIN": ["res://art/icons/cards/mark_up.png", &""],
 	"INCREASE_PROJECTILE_SPEED": ["res://art/icons/skills/missile.png", &"grace"], "DECREASE_SPECIAL_COOLDOWN": ["res://art/icons/skills/clock.png", &"grace"],
 	"DECREASE_SUPER_COST": ["res://art/ui/buffs/cost.svg", &""], "INCREASE_STATUS_DURATION": ["res://art/icons/cards/axis_duration.png", &""],

@@ -133,8 +133,6 @@ func test_enders_keep_the_combo_box_and_chain() -> void:
 			_check(e.reach == h.reach and e.half_width == h.half_width, "%s keeps the weapon's one box" % e.id)
 			_check(sim.cone_percent_of(e) == sim.cone_percent_of(h), "%s keeps the Combo's cone" % e.id)
 			_check(e.gatling_slot == h.gatling_slot, "%s is the chain's third hit" % e.id)
-			_check(w.medium_attack.hitstun >= e.startup + 2,
-				"%s: the medium's hitstun covers its startup (%d vs %d)" % [e.id, w.medium_attack.hitstun, e.startup])
 
 
 func test_every_new_move_hits_a_dummy() -> void:
