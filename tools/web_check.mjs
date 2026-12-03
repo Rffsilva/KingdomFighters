@@ -23,7 +23,7 @@ const DIR = args.dir || "build/web";
 const OUT = args.out || "build/measure";
 const MODE = args.mode || "play";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const scene = (ws) => `index.html?dev=1&kf_server=none&kf_scene=res://tools/web_scene.tscn&ws=${ws}`;
+const scene = (ws) => `index.html?dev=1&kf_scene=res://tools/web_scene.tscn&ws=${ws}`;
 fs.mkdirSync(OUT, { recursive: true });
 
 let failed = 0;

@@ -12,7 +12,7 @@ extends RefCounted
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 ## The base fighter every side starts from; the preset dresses it.
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
-const Versus := preload("res://scripts/game/versus.gd")
+const FighterLoadout := preload("res://scripts/game/fighter_loadout.gd")
 const START_POS := [Vector2i(-120, 0), Vector2i(120, 0)]
 const START_FACING := [0, 4]
 ## Ticks between the KO and the next round, or the end of the match.
@@ -52,7 +52,7 @@ func _start_round(gauges: Array) -> void:
 	sim = CombatSim.new(_arena, _seed + round_number * 7919)
 	for side in 2:
 		var stats: FighterStats = PLAYER.duplicate()
-		Versus.dress(stats, _presets[side])
+		FighterLoadout.dress(stats, _presets[side])
 		stats.refill_on_ko = false
 		sim.add_fighter(stats, _starts[side], START_FACING[side])
 		sim.fighters[side].super_milli = mini(gauges[side], sim.super_max_milli())
