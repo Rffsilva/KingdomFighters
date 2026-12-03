@@ -8,7 +8,7 @@ A tree is 8 nodes. A node has `ranks` (one point each, the Skill gets one point 
 20), a `parent` ("" for a root: it needs the parent taken first) and `fx`, the effects of ONE rank
 (the vocabulary is SkillUpgrades.apply_fx; the effects of the ranks are added up). `default` is the
 order unspent points follow by themselves. A Super's tree holds its six modifiers
-(data/super_modifiers.json) as nodes with the modifier's id. The effects are picked by what the Skill
+(tools/data/super_modifiers.json) as nodes with the modifier's id. The effects are picked by what the Skill
 is (its purpose, its parts) from EFFECTS; SIGNATURES hand-tunes a few trees.
 """
 import json
@@ -265,7 +265,7 @@ SIGNATURES = {
 def main():
     pools = json.load(open(os.path.join(ROOT, "data/skill_pools.json")))
     purposes = json.load(open(os.path.join(ROOT, "data/skill_purposes.json")))["skills"]
-    mods = json.load(open(os.path.join(ROOT, "data/super_modifiers.json")))
+    mods = json.load(open(os.path.join(ROOT, "tools/data/super_modifiers.json")))
     trees = {}
     for arch, kinds in pools.items():
         for kind, paths in kinds.items():

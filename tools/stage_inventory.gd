@@ -3,14 +3,14 @@ extends SceneTree
 ## Super and Special a player can carry (the archetypes' pools and starter shelves, the Skill quests, the
 ## trophy Skills, the transformations), with its archetype, element, rung, bars, what draws it today and its
 ## stage, grouped by the five stage groups (SuperStages.GROUP_NAMES). Follow-up actions are listed under
-## their parent. Writes docs/content/skill-stages.md and data/skill_stages_inventory.json and prints the
+## their parent. Writes docs/content/skill-stages.md and tools/data/skill_stages_inventory.json and prints the
 ## counts. Run with:
 ##   godot --headless --path . --script res://tools/stage_inventory.gd
 ## tests/test_super_stages.gd calls `collect()` to count the Supers still without a stage.
 
 const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 const MD := "res://docs/content/skill-stages.md"
-const JSON_PATH := "res://data/skill_stages_inventory.json"
+const JSON_PATH := "res://tools/data/skill_stages_inventory.json"
 
 ## The archetype's group (SuperStages' group files: stages/group_<group>.gd).
 const GROUP_OF := {
@@ -224,7 +224,7 @@ func _write_md(rows: Array) -> void:
 		"Every Super and Special a player can carry, with what draws it today and its stage (stage every Skill,",
 		"2026-11-12, project files `specs/skill-stages-all.md`; the stages are in `scripts/game/stages/`, guide",
 		"`scripts/game/stages/README.md`). Written by `godot --headless --path . --script res://tools/stage_inventory.gd`",
-		"(also `data/skill_stages_inventory.json`); do not edit by hand, rerun it after adding a stage.",
+		"(also `tools/data/skill_stages_inventory.json`); do not edit by hand, rerun it after adding a stage.",
 		"",
 		"- **Archetype**: `SkillShapes.archetype_of` (the Skill's stat requirements); none is *neutral* (Neutral body",
 		"  Skills) or *trophy* (race, boss and deed trophies). A Skill several archetypes carry is listed once.",
