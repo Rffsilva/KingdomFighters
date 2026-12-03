@@ -118,9 +118,9 @@
 		{
 			"id": "stun",
 			"name": "Ringing Jaw",
-			"text": "Who Barrage hits is stunned 10 frames longer.",
+			"text": "Barrage deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -236,9 +236,9 @@
 		{
 			"id": "stun",
 			"name": "Cracked Ribs",
-			"text": "Who Bone Crusher hits is stunned 10 frames longer.",
+			"text": "Bone Crusher deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -316,9 +316,9 @@
 		{
 			"id": "stun",
 			"name": "Shaken Footing",
-			"text": "Who Mountain Breaker hits is stunned 10 frames longer.",
+			"text": "Mountain Breaker deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -382,9 +382,9 @@
 		{
 			"id": "stun",
 			"name": "Crater Daze",
-			"text": "Who Meteor hits is stunned 10 frames longer.",
+			"text": "Meteor deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -567,9 +567,9 @@
 		{
 			"id": "stun",
 			"name": "Black Wings Shock",
-			"text": "Who Raven Storm hits is stunned 10 frames longer.",
+			"text": "Raven Storm deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -646,9 +646,9 @@
 		{
 			"id": "stun",
 			"name": "Dizzy Steps",
-			"text": "Who Shadow Dance hits is stunned 10 frames longer.",
+			"text": "Shadow Dance deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -712,9 +712,9 @@
 		{
 			"id": "stun",
 			"name": "Sealed Fate",
-			"text": "Who Final Contract hits is stunned 10 frames longer.",
+			"text": "Final Contract deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -777,9 +777,9 @@
 		{
 			"id": "stun",
 			"name": "Gored Breathless",
-			"text": "Who Raging Bull hits is stunned 10 frames longer.",
+			"text": "Raging Bull deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -909,9 +909,9 @@
 		{
 			"id": "stun",
 			"name": "Stunned Condemned",
-			"text": "Who Headsman hits is stunned 10 frames longer.",
+			"text": "Headsman deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -1106,9 +1106,9 @@
 		{
 			"id": "stun",
 			"name": "Dazed Below",
-			"text": "Who Angelic Descent hits is stunned 10 frames longer.",
+			"text": "Angelic Descent deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -1172,9 +1172,9 @@
 		{
 			"id": "stun",
 			"name": "Final Toll",
-			"text": "Who Judgment Day hits is stunned 10 frames longer.",
+			"text": "Judgment Day deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -1238,9 +1238,9 @@
 		{
 			"id": "stun",
 			"name": "Crushed Morale",
-			"text": "Who Holy Crusade hits is stunned 10 frames longer.",
+			"text": "Holy Crusade deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -1356,9 +1356,9 @@
 		{
 			"id": "stun",
 			"name": "Battered Senses",
-			"text": "Who Templar Storm hits is stunned 10 frames longer.",
+			"text": "Templar Storm deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -1436,9 +1436,9 @@
 		{
 			"id": "stun",
 			"name": "Trampled Senseless",
-			"text": "Who Stampede hits is stunned 10 frames longer.",
+			"text": "Stampede deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -1489,9 +1489,9 @@
 		{
 			"id": "stun",
 			"name": "Mauled Senseless",
-			"text": "Who Call of the Pack hits is stunned 10 frames longer.",
+			"text": "Call of the Pack deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -1569,9 +1569,9 @@
 		{
 			"id": "stun",
 			"name": "Wind-battered Foes",
-			"text": "Who Hurricane hits is stunned 10 frames longer.",
+			"text": "Hurricane deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -1635,9 +1635,9 @@
 		{
 			"id": "stun",
 			"name": "Spinning Daze",
-			"text": "Who Spinning Titan hits is stunned 10 frames longer.",
+			"text": "Spinning Titan deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -1754,9 +1754,9 @@
 		{
 			"id": "stun",
 			"name": "Rattled Gladiators",
-			"text": "Who Arena Quake hits is stunned 10 frames longer.",
+			"text": "Arena Quake deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -2216,9 +2216,9 @@
 		{
 			"id": "stun",
 			"name": "Ambush Daze",
-			"text": "Who Vanishing Assault hits is stunned 10 frames longer.",
+			"text": "Vanishing Assault deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -2349,9 +2349,9 @@
 		{
 			"id": "stun",
 			"name": "Hooting Daze",
-			"text": "Who Court of Owls hits is stunned 10 frames longer.",
+			"text": "Court of Owls deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -2416,9 +2416,9 @@
 		{
 			"id": "stun",
 			"name": "Blinding Dawn",
-			"text": "Who Hymn of Dawn hits is stunned 10 frames longer.",
+			"text": "Hymn of Dawn deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -2681,9 +2681,9 @@
 		{
 			"id": "stun",
 			"name": "Scorched Nerves",
-			"text": "Who it hits is stunned 10 frames longer.",
+			"text": "it deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -2761,9 +2761,9 @@
 		{
 			"id": "stun",
 			"name": "Feathered Daze",
-			"text": "Who Parliament of Owls hits is stunned 10 frames longer.",
+			"text": "Parliament of Owls deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -3012,9 +3012,9 @@
 		{
 			"id": "stun",
 			"name": "Shaken Captive",
-			"text": "Who Rage Grab hits is stunned 10 frames longer.",
+			"text": "Rage Grab deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -3066,9 +3066,9 @@
 		{
 			"id": "stun",
 			"name": "Quaking Senses",
-			"text": "Who Titan's Wrath hits is stunned 10 frames longer.",
+			"text": "Titan's Wrath deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -3124,9 +3124,9 @@
 		{
 			"id": "stun",
 			"name": "Crushing Gravity",
-			"text": "Who it hits is stunned 10 frames longer.",
+			"text": "it deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			}
 		},
 		{
@@ -3199,9 +3199,9 @@
 		{
 			"id": "stun",
 			"name": "Ringing Ears",
-			"text": "Who it hits is stunned 10 frames longer.",
+			"text": "it deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -3258,9 +3258,9 @@
 		{
 			"id": "stun",
 			"name": "Starstruck Foes",
-			"text": "Who Starfall hits is stunned 10 frames longer.",
+			"text": "Starfall deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			}
 		},
 		{
@@ -3346,9 +3346,9 @@
 		{
 			"id": "stun",
 			"name": "Stunning Heat",
-			"text": "Who Pyre hits is stunned 10 frames longer.",
+			"text": "Pyre deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -3478,9 +3478,9 @@
 		{
 			"id": "stun",
 			"name": "Stunned in Eye",
-			"text": "Who Eye of the Storm hits is stunned 10 frames longer.",
+			"text": "Eye of the Storm deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -3544,9 +3544,9 @@
 		{
 			"id": "stun",
 			"name": "Stunned Quarry",
-			"text": "Who Hunt's End hits is stunned 10 frames longer.",
+			"text": "Hunt's End deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -3743,9 +3743,9 @@
 		{
 			"id": "stun",
 			"name": "Lost Seconds",
-			"text": "Who Time Warp hits is stunned 10 frames longer.",
+			"text": "Time Warp deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -3810,9 +3810,9 @@
 		{
 			"id": "stun",
 			"name": "Pinned by Paws",
-			"text": "Who Primal Hunt hits is stunned 10 frames longer.",
+			"text": "Primal Hunt deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -3877,9 +3877,9 @@
 		{
 			"id": "stun",
 			"name": "Stunned Witness",
-			"text": "Who Nightfall Execution hits is stunned 10 frames longer.",
+			"text": "Nightfall Execution deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -3930,9 +3930,9 @@
 		{
 			"id": "stun",
 			"name": "Soul Shaken",
-			"text": "Who Raging Demon hits is stunned 10 frames longer.",
+			"text": "Raging Demon deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -3997,9 +3997,9 @@
 		{
 			"id": "stun",
 			"name": "Shaken Spirit",
-			"text": "Who Inner Awakening hits is stunned 10 frames longer.",
+			"text": "Inner Awakening deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -4077,9 +4077,9 @@
 		{
 			"id": "stun",
 			"name": "Breathless Target",
-			"text": "Who One-Inch Finale hits is stunned 10 frames longer.",
+			"text": "One-Inch Finale deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -4130,9 +4130,9 @@
 		{
 			"id": "stun",
 			"name": "Dizzy Spiral",
-			"text": "Who Cyclone Ascension hits is stunned 10 frames longer.",
+			"text": "Cyclone Ascension deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -4197,9 +4197,9 @@
 		{
 			"id": "stun",
 			"name": "Split Eardrums",
-			"text": "Who Heaven-Splitting Roar hits is stunned 10 frames longer.",
+			"text": "Heaven-Splitting Roar deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -4276,9 +4276,9 @@
 		{
 			"id": "stun",
 			"name": "Smoking Senses",
-			"text": "Who Phoenix Dive hits is stunned 10 frames longer.",
+			"text": "Phoenix Dive deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -4330,9 +4330,9 @@
 		{
 			"id": "stun",
 			"name": "Bewildered Victims",
-			"text": "Who Thousand Shadows hits is stunned 10 frames longer.",
+			"text": "Thousand Shadows deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -4542,9 +4542,9 @@
 		{
 			"id": "stun",
 			"name": "Struck Dumb",
-			"text": "Who Divine Resurrection hits is stunned 10 frames longer.",
+			"text": "Divine Resurrection deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -4622,9 +4622,9 @@
 		{
 			"id": "stun",
 			"name": "Stunned Unworthy",
-			"text": "Who The Last Crusade hits is stunned 10 frames longer.",
+			"text": "The Last Crusade deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -4688,9 +4688,9 @@
 		{
 			"id": "stun",
 			"name": "Cowering Prey",
-			"text": "Who Feral Rampage hits is stunned 10 frames longer.",
+			"text": "Feral Rampage deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -4741,9 +4741,9 @@
 		{
 			"id": "stun",
 			"name": "Crushed Senses",
-			"text": "Who The World Tree hits is stunned 10 frames longer.",
+			"text": "The World Tree deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -4821,9 +4821,9 @@
 		{
 			"id": "stun",
 			"name": "Crowd Hushed",
-			"text": "Who Titan of the Arena hits is stunned 10 frames longer.",
+			"text": "Titan of the Arena deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -4938,9 +4938,9 @@
 		{
 			"id": "stun",
 			"name": "Night Daze",
-			"text": "Who Black Moon hits is stunned 10 frames longer.",
+			"text": "Black Moon deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -5071,9 +5071,9 @@
 		{
 			"id": "stun",
 			"name": "Terrified Prey",
-			"text": "Who Apocalypse Dragon hits is stunned 10 frames longer.",
+			"text": "Apocalypse Dragon deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -5137,9 +5137,9 @@
 		{
 			"id": "stun",
 			"name": "Ice-numbed Foes",
-			"text": "Who Jotun Wrath hits is stunned 10 frames longer.",
+			"text": "Jotun Wrath deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -5190,9 +5190,9 @@
 		{
 			"id": "stun",
 			"name": "Awed Foes",
-			"text": "Who Archon hits is stunned 10 frames longer.",
+			"text": "Archon deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -5269,9 +5269,9 @@
 		{
 			"id": "stun",
 			"name": "Horn Daze",
-			"text": "Who Wild Hunt hits is stunned 10 frames longer.",
+			"text": "Wild Hunt deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -5335,9 +5335,9 @@
 		{
 			"id": "stun",
 			"name": "Blinded Faithless",
-			"text": "Who Avatar of Light hits is stunned 10 frames longer.",
+			"text": "Avatar of Light deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -5401,9 +5401,9 @@
 		{
 			"id": "stun",
 			"name": "Lotus Daze",
-			"text": "Who Umbral Ascension hits is stunned 10 frames longer.",
+			"text": "Umbral Ascension deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -5480,9 +5480,9 @@
 		{
 			"id": "stun",
 			"name": "Sunstruck Foes",
-			"text": "Who Sun Champion hits is stunned 10 frames longer.",
+			"text": "Sun Champion deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -5532,9 +5532,9 @@
 		{
 			"id": "stun",
 			"name": "Feral Daze",
-			"text": "Who Primal Ascension hits is stunned 10 frames longer.",
+			"text": "Primal Ascension deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -5611,9 +5611,9 @@
 		{
 			"id": "stun",
 			"name": "Dust-blind Foes",
-			"text": "Who Champion of the Sands hits is stunned 10 frames longer.",
+			"text": "Champion of the Sands deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -5676,9 +5676,9 @@
 		{
 			"id": "stun",
 			"name": "Dazzled Unbelievers",
-			"text": "Who Thousand Palms hits is stunned 10 frames longer.",
+			"text": "Thousand Palms deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -5728,9 +5728,9 @@
 		{
 			"id": "stun",
 			"name": "Stunned Readers",
-			"text": "Who Living Grimoire hits is stunned 10 frames longer.",
+			"text": "Living Grimoire deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -5782,9 +5782,9 @@
 		{
 			"id": "stun",
 			"name": "Deafened Foes",
-			"text": "Who Powder Keg hits is stunned 10 frames longer.",
+			"text": "Powder Keg deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -5849,9 +5849,9 @@
 		{
 			"id": "stun",
 			"name": "Withering Daze",
-			"text": "Who Hexing Ring hits is stunned 10 frames longer.",
+			"text": "Hexing Ring deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -5908,9 +5908,9 @@
 		{
 			"id": "stun",
 			"name": "Cold Fingers",
-			"text": "Who Grasping Dead hits is stunned 10 frames longer.",
+			"text": "Grasping Dead deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			}
 		},
 		{
@@ -5983,9 +5983,9 @@
 		{
 			"id": "stun",
 			"name": "Rattling Skulls",
-			"text": "Who Tomb Crash hits is stunned 10 frames longer.",
+			"text": "Tomb Crash deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -6050,9 +6050,9 @@
 		{
 			"id": "stun",
 			"name": "Rammed Senseless",
-			"text": "Who Gate Crusher hits is stunned 10 frames longer.",
+			"text": "Gate Crusher deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -6117,9 +6117,9 @@
 		{
 			"id": "stun",
 			"name": "Staggered Ring",
-			"text": "Who Axe Storm hits is stunned 10 frames longer.",
+			"text": "Axe Storm deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -6184,9 +6184,9 @@
 		{
 			"id": "stun",
 			"name": "Numbing Frost",
-			"text": "Who Glacier Slam hits is stunned 10 frames longer.",
+			"text": "Glacier Slam deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -6251,9 +6251,9 @@
 		{
 			"id": "stun",
 			"name": "Stone Daze",
-			"text": "Who Mountain Quake hits is stunned 10 frames longer.",
+			"text": "Mountain Quake deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -6318,9 +6318,9 @@
 		{
 			"id": "stun",
 			"name": "Choking Smoke",
-			"text": "Who Ashen Whirl hits is stunned 10 frames longer.",
+			"text": "Ashen Whirl deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -6385,9 +6385,9 @@
 		{
 			"id": "stun",
 			"name": "Scalded Daze",
-			"text": "Who Magma Crash hits is stunned 10 frames longer.",
+			"text": "Magma Crash deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -6452,9 +6452,9 @@
 		{
 			"id": "stun",
 			"name": "Flattened Foes",
-			"text": "Who Wyrm's Sweep hits is stunned 10 frames longer.",
+			"text": "Wyrm's Sweep deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -6532,9 +6532,9 @@
 		{
 			"id": "stun",
 			"name": "Smoke Daze",
-			"text": "Who Dragon's Breath hits is stunned 10 frames longer.",
+			"text": "Dragon's Breath deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -6599,9 +6599,9 @@
 		{
 			"id": "stun",
 			"name": "Deafening Bang",
-			"text": "Who Fuse Line hits is stunned 10 frames longer.",
+			"text": "Fuse Line deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -6665,9 +6665,9 @@
 		{
 			"id": "stun",
 			"name": "Dread Daze",
-			"text": "Who Dread Lance hits is stunned 10 frames longer.",
+			"text": "Dread Lance deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -6719,9 +6719,9 @@
 		{
 			"id": "stun",
 			"name": "Spirit Shock",
-			"text": "Who Banshee Wail hits is stunned 10 frames longer.",
+			"text": "Banshee Wail deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -6786,9 +6786,9 @@
 		{
 			"id": "stun",
 			"name": "Bog Daze",
-			"text": "Who Bog Quake hits is stunned 10 frames longer.",
+			"text": "Bog Quake deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -6853,9 +6853,9 @@
 		{
 			"id": "stun",
 			"name": "Brimstone Daze",
-			"text": "Who Pit Fire hits is stunned 10 frames longer.",
+			"text": "Pit Fire deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_use",
@@ -6933,9 +6933,9 @@
 		{
 			"id": "stun",
 			"name": "Frozen Lungs",
-			"text": "Who Winter's Breath hits is stunned 10 frames longer.",
+			"text": "Winter's Breath deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -6999,9 +6999,9 @@
 		{
 			"id": "stun",
 			"name": "Knocked Dizzy",
-			"text": "Who Knight's Run hits is stunned 10 frames longer.",
+			"text": "Knight's Run deals 10% more damage.",
 			"fx": {
-				"hitstun": 10
+				"damage": 10
 			},
 			"unlock": {
 				"key": "super_kill",

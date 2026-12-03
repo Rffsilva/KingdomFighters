@@ -45,12 +45,12 @@ def warchief():
     whirl = action(
         d + "whirling_axes.tres", "whirling_axes", "Whirling Axes",
         "Spins with the greataxe held out: a ring around him after a long wind-up, and he staggers whoever it hits.",
-        startup=62, active=8, recovery=56, damage=62, hitstun=40, blockstun=16, poise="super", hitstop=16,
+        startup=62, active=8, recovery=56, damage=62, poise="super", hitstop=16,
         area_radius=112, push_distance=70, push_frames=10, is_special=True, hit_status=STATUS("staggered"), **TELEGRAPH)
     leap = action(
         d + "savage_leap.tres", "savage_leap", "Savage Leap",
         "Crouches, then leaps a long way at whoever stands far from him and lands with the axe.",
-        startup=54, active=14, recovery=70, damage=60, hitstun=40, blockstun=16, poise="heavy", hitstop=16,
+        startup=54, active=14, recovery=70, damage=60, poise="heavy", hitstop=16,
         reach=44, half_width=54, push_distance=80, push_frames=10, is_special=True, move_distance=380, move_start=54, move_frames=14, **TELEGRAPH)
     rally = buff(d + "war_cry_buff.tres", "war_cry_rally", "Warband Rallied", duration=900, move_speed_percent=110,
                  action_speed_percent=110)
@@ -69,16 +69,16 @@ def warchief():
     moon3 = action(
         d + "blood_moon_3.tres", "blood_moon_3", "Blood Moon: Exhausted",
         "The last swing of the blood moon. Then he can barely stand: hit him now.",
-        startup=40, active=8, recovery=180, damage=70, hitstun=44, blockstun=18, poise="super", hitstop=18,
+        startup=40, active=8, recovery=180, damage=70, poise="super", hitstop=18,
         reach=52, half_width=70, push_distance=70, push_frames=10, is_special=True, **TELEGRAPH)
     moon2 = action(
         d + "blood_moon_2.tres", "blood_moon_2", "Blood Moon: Second Swing", "",
-        startup=34, active=8, recovery=10, damage=64, hitstun=44, blockstun=18, poise="heavy", hitstop=16,
+        startup=34, active=8, recovery=10, damage=64, poise="heavy", hitstop=16,
         reach=52, half_width=70, push_distance=60, push_frames=10, is_special=True, next_action=moon3, **TELEGRAPH)
     moon = action(
         d + "blood_moon.tres", "blood_moon", "Blood Moon",
         "The arena turns red. Three heavy swings in a row, then Throk is exhausted for a moment.",
-        startup=70, active=8, recovery=26, damage=64, hitstun=44, blockstun=18, poise="heavy", hitstop=16,
+        startup=70, active=8, recovery=26, damage=64, poise="heavy", hitstop=16,
         reach=52, half_width=70, push_distance=60, push_frames=10, is_special=True, next_action=moon2, **TELEGRAPH)
     # The thrown axe (boss-uniques.md, 33%): after the Blood Roar he hurls the greataxe; it turns at the end of its
     # flight and comes back to his hand, hitting again on the way.
@@ -87,7 +87,7 @@ def warchief():
     hurl = action(
         d + "hurl_the_axe.tres", "hurl_the_axe", "Hurl the Axe",
         "Throws the greataxe the length of the room. It turns in the air and comes back to his hand: mind your back.",
-        startup=56, active=4, recovery=64, damage=58, hitstun=38, blockstun=16, poise="heavy", hitstop=14,
+        startup=56, active=4, recovery=64, damage=58, poise="heavy", hitstop=14,
         is_special=True, projectile=axe_flight, min_boss_phase=3, **TELEGRAPH)
     # Bare hands (boss-uniques.md): while the axe is in the air he fights on with his fists: shorter, quicker, lighter.
     fists = weapon(
@@ -146,7 +146,7 @@ def mountain_troll():
     boulder = action(
         d + "boulder_throw.tres", "boulder_throw", "Boulder Throw",
         "Heaves a boulder: it rolls to a stop, and bursts into stone where the ring shows.",
-        startup=54, active=4, recovery=54, damage=64, hitstun=36, blockstun=16, poise="heavy", hitstop=14,
+        startup=54, active=4, recovery=54, damage=64, poise="heavy", hitstop=14,
         is_special=True, projectile=rock_shot, **TELEGRAPH)
     shell = buff(d + "stone_shell_buff.tres", "stone_shell", "Stone Shell", duration=1800, poise_bonus=2,
                  damage_taken_percent=60, crack_percent=4)
@@ -154,7 +154,7 @@ def mountain_troll():
         d + "ground_pound.tres", "ground_pound", "Ground Pound",
         "Brings both fists down: the floor heaves in a wide ring and staggers everything in it. Then his skin hardens "
         "into a shell that takes 40% less damage until enough hits crack it.",
-        startup=66, active=6, recovery=56, damage=66, hitstun=42, blockstun=16, poise="super", hitstop=16,
+        startup=66, active=6, recovery=56, damage=66, poise="super", hitstop=16,
         area_radius=132, push_distance=70, push_frames=10, is_special=True, hit_status=STATUS("staggered"), self_buff=shell, **TELEGRAPH)
     stone_skin = buff(d + "stoneskin_buff.tres", "stoneskin", "Stoneskin", duration=900, poise_bonus=2,
                       move_speed_percent=105)
@@ -174,7 +174,7 @@ def mountain_troll():
         d + "avalanche.tres", "mogrash_avalanche", "Avalanche",
         "Tears the cave wall down: a wall of boulders rolls across the room. Run for one of its two openings; the "
         "boulders stay where they stop, as rubble. He fights faster from now on.",
-        startup=84, active=4, recovery=60, damage=70, hitstun=40, blockstun=18, poise="heavy", hitstop=14,
+        startup=84, active=4, recovery=60, damage=70, poise="heavy", hitstop=14,
         is_special=True, projectile=wall_shot, self_buff=rage, min_boss_phase=2, **TELEGRAPH)
     # Rockfall (docs/design/boss-uniques.md): boulders drop from the ceiling, one on each fighter and more at random.
     fall_shot = projectile(d + "rockfall_projectile.tres", speed=0, lifetime=66, radius=20, spawn_distance=0,
@@ -184,7 +184,7 @@ def mountain_troll():
         d + "rockfall.tres", "rockfall", "Rockfall",
         "Roars at the ceiling: boulders fall, one on each of you and more across the room. The rings show where, "
         "and the rubble stays: use it as cover.",
-        startup=70, active=4, recovery=60, damage=60, hitstun=36, blockstun=16, poise="heavy", hitstop=14,
+        startup=70, active=4, recovery=60, damage=60, poise="heavy", hitstop=14,
         is_special=True, projectile=fall_shot, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=70, light_weight=25, medium_weight=30, heavy_weight=25,
                  special_weight=25, attack_cooldown_min=80, attack_cooldown_max=140)
@@ -227,13 +227,13 @@ def forgelord():
     slam = action(
         d + "molten_slam.tres", "molten_slam", "Molten Slam",
         "Drives the hammer into the floor: a ring of fire around him after a long wind-up, and whoever it touches burns.",
-        startup=64, active=6, recovery=54, damage=62, hitstun=40, blockstun=16, poise="super", hitstop=16,
+        startup=64, active=6, recovery=54, damage=62, poise="super", hitstop=16,
         area_radius=125, push_distance=70, push_frames=10, is_special=True, hit_status=STATUS("burning"), **TELEGRAPH)
     wave_shot = projectile(d + "fire_wave_projectile.tres", speed=300, lifetime=80, radius=34, spawn_distance=60)
     wave = action(
         d + "fire_wave.tres", "fire_wave", "Fire Wave",
         "Sweeps the hammer along the floor: a wall of fire runs down the line, slow to start and heavy to catch.",
-        startup=50, active=4, recovery=52, damage=56, hitstun=34, blockstun=16, poise="heavy", hitstop=14,
+        startup=50, active=4, recovery=52, damage=56, poise="heavy", hitstop=14,
         is_special=True, projectile=wave_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     imps = action(
         d + "summon_imps.tres", "summon_imps", "Summon Imps",
@@ -258,7 +258,7 @@ def forgelord():
     # nearest fighter every few seconds until they are broken.
     spit_shot = projectile(d + "anvil_fireball_projectile.tres", speed=210, lifetime=110, radius=16, spawn_distance=30)
     spit = action(d + "anvil_fireball.tres", "anvil_fireball", "Anvil Fireball", "A fireball spat by a forge anvil.",
-                  startup=46, active=3, recovery=70, damage=22, hitstun=18, blockstun=8, poise="light", hitstop=8,
+                  startup=46, active=3, recovery=70, damage=22, poise="light", hitstop=8,
                   is_special=True, projectile=spit_shot, hit_status=STATUS("burning"))
     look("anvil_fireball", "roar", "fire", projectile_shape="fireball")
     anvil_ai = ai(d + "anvil_ai.tres", aggro_range=900, spacing=450, spacing_tolerance=450, light_weight=0,
@@ -274,7 +274,7 @@ def forgelord():
     anvils = action(d + "forge_anvils.tres", "forge_anvils", "Forge Anvils",
                     "Hurls anvils from the forge: the ground burns where they land, and two of them stay and spit "
                     "fireballs until you break them.",
-                    startup=70, active=4, recovery=60, damage=14, hitstun=10, blockstun=6, poise="light", hitstop=6,
+                    startup=70, active=4, recovery=60, damage=14, poise="light", hitstop=6,
                     is_special=True, projectile=anvil_shot, hit_status=STATUS("burning"),
                     summon_unit="forge_anvil", summon_count=2, **TELEGRAPH)
     # Heat gauge (docs/design/boss-uniques.md): every hit he lands adds heat; at full he vents a big Molten Vent ring and
@@ -283,21 +283,21 @@ def forgelord():
                            max_hits=20, hit_interval=30, rain_count=4, rain_radius=360)
     lava = action(d + "lava_tiles.tres", "lava_tiles", "Lava Tiles",
                   "The vent's heat cracks the floor: lava opens under each of you and across the room, and stays.",
-                  startup=30, active=4, recovery=60, damage=14, hitstun=10, blockstun=6, poise="light", hitstop=6,
+                  startup=30, active=4, recovery=60, damage=14, poise="light", hitstop=6,
                   is_special=True, projectile=lava_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     vent = action(d + "molten_vent.tres", "molten_vent", "Molten Vent",
                   "His armor is at full heat: he vents it in a huge ring of fire, and lava breaks through the floor after.",
-                  startup=72, active=8, recovery=14, damage=76, hitstun=44, blockstun=18, poise="super", hitstop=18,
+                  startup=72, active=8, recovery=14, damage=76, poise="super", hitstop=18,
                   area_radius=190, push_distance=80, push_frames=10, is_special=True, hit_status=STATUS("burning"), next_action=lava, **TELEGRAPH)
     flood_shot = projectile(d + "lava_flood_projectile.tres", speed=0, lifetime=1500, radius=80, spawn_distance=0,
                             max_hits=50, hit_interval=30, rain_count=5, rain_radius=420)
     flood = action(d + "lava_flood.tres", "lava_flood", "Lava Flood",
                    "The floor gives way: lava floods up under each of you and across the room, and stays a long time.",
-                   startup=30, active=4, recovery=60, damage=16, hitstun=10, blockstun=6, poise="light", hitstop=6,
+                   startup=30, active=4, recovery=60, damage=16, poise="light", hitstop=6,
                    is_special=True, projectile=flood_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     big_vent = action(d + "unbound_vent.tres", "unbound_vent", "Unbound Vent",
                       "Nothing holds the heat in any more: a ring of fire far wider than before, and the floor floods with lava.",
-                      startup=78, active=8, recovery=14, damage=88, hitstun=44, blockstun=18, poise="super", hitstop=18,
+                      startup=78, active=8, recovery=14, damage=88, poise="super", hitstop=18,
                       area_radius=260, push_distance=80, push_frames=10, is_special=True, hit_status=STATUS("burning"), next_action=flood, **TELEGRAPH)
     look("unbound_vent", "slam", "fire", area_shape="flames")
     look("lava_flood", "roar", "fire", projectile_shape="flames")
@@ -347,18 +347,18 @@ def wyrm():
         d + "fire_breath.tres", "fire_breath", "Dragonfire Sweep",
         "Draws a deep breath, then burns a long cone in front of him and sweeps it slowly across the room, toward "
         "the side you stand on. Run against the sweep, or get behind him. Whoever it hits burns.",
-        startup=66, active=54, recovery=60, damage=70, hitstun=40, blockstun=18, poise="super", hitstop=14,
+        startup=66, active=54, recovery=60, damage=70, poise="super", hitstop=14,
         reach=260, half_width=70, push_distance=40, push_frames=8, is_special=True, sweep_turns=2, hit_status=STATUS("burning"), **TELEGRAPH)
     tail = action(
         d + "tail_sweep.tres", "tail_sweep", "Tail Sweep",
         "Spins and sweeps his tail round in a wide ring: jump back or be knocked flat.",
-        startup=56, active=8, recovery=50, damage=58, hitstun=38, blockstun=16, poise="heavy", hitstop=14,
+        startup=56, active=8, recovery=50, damage=58, poise="heavy", hitstop=14,
         area_radius=140, push_distance=80, push_frames=10, is_special=True, hit_status=STATUS("staggered"), **TELEGRAPH)
     gust_shot = projectile(d + "wing_gust_projectile.tres", speed=340, lifetime=70, radius=36, spawn_distance=50)
     gust = action(
         d + "wing_gust.tres", "wing_gust", "Wing Gust",
         "Beats his wings: a cold gust rolls down the line and slows whoever it hits.",
-        startup=50, active=4, recovery=48, damage=40, hitstun=30, blockstun=14, poise="medium", hitstop=12,
+        startup=50, active=4, recovery=48, damage=40, poise="medium", hitstop=12,
         is_special=True, projectile=gust_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     # Flight (docs/design/boss-uniques.md): at each phase he takes off, untargetable, and rains fire in a lane down the
     # room and then one across it, then comes down on whoever he picked. At 33% the flight is the Dragonstorm: he comes
@@ -370,20 +370,20 @@ def wyrm():
     fall = action(
         d + "wyrmfall.tres", "wyrmfall", "Wyrmfall",
         "Folds his wings and drops on one of you: a wide ring where he lands. Watch his shadow.",
-        startup=60, active=8, recovery=56, damage=84, hitstun=44, blockstun=18, poise="super", hitstop=18,
+        startup=60, active=8, recovery=56, damage=84, poise="super", hitstop=18,
         area_radius=170, push_distance=80, push_frames=10, is_special=True, invulnerable_from=0, invulnerable_frames=60, move_distance=420, move_start=14, move_frames=44,
         fly_from_px=150, fly_to_px=0, hit_status=STATUS("staggered"), **TELEGRAPH)
     cross = action(
         d + "fire_cross.tres", "fire_cross", "Crossing Fire",
         "Wheels overhead and burns a second lane across the first.",
-        startup=40, active=4, recovery=30, damage=60, hitstun=36, blockstun=16, poise="heavy", hitstop=14,
+        startup=40, active=4, recovery=30, damage=60, poise="heavy", hitstop=14,
         invulnerable_from=0, invulnerable_frames=74, is_special=True, projectile=cross_shot,
         fly_from_px=150, fly_to_px=150, hit_status=STATUS("burning"), next_action=fall, **TELEGRAPH)
     flight = action(
         d + "take_flight.tres", "take_flight", "Take Flight",
         "Beats his wings and is gone into the dark above (nothing can reach him): fire falls in a lane down the room, "
         "then one across it, and then he comes down.",
-        startup=50, active=4, recovery=30, damage=60, hitstun=36, blockstun=16, poise="heavy", hitstop=14,
+        startup=50, active=4, recovery=30, damage=60, poise="heavy", hitstop=14,
         invulnerable_from=0, invulnerable_frames=84, is_special=True, projectile=lane_shot,
         fly_from_px=0, fly_to_px=150, hit_status=STATUS("burning"), next_action=cross, **TELEGRAPH)
     wrath_buff = buff(d + "elder_wrath_buff.tres", "elder_wrath", "Elder Wrath", duration=36000,
@@ -392,7 +392,7 @@ def wyrm():
         d + "dragonstorm_rising.tres", "dragonstorm_rising", "Dragonstorm",
         "Takes off again and the edge of the roost catches fire: the ring closes while he circles, fire falls in "
         "lanes, and he comes down faster than before.",
-        startup=50, active=4, recovery=30, damage=60, hitstun=36, blockstun=16, poise="heavy", hitstop=14,
+        startup=50, active=4, recovery=30, damage=60, poise="heavy", hitstop=14,
         invulnerable_from=0, invulnerable_frames=84, is_special=True, projectile=lane_shot,
         fly_from_px=0, fly_to_px=150, hit_status=STATUS("burning"), self_buff=wrath_buff, next_action=cross, **TELEGRAPH)
     for flown in ("take_flight", "dragonstorm_rising", "fire_cross"):
@@ -403,7 +403,7 @@ def wyrm():
                             burst_radius=100, rain_count=7, rain_radius=480)
     storm = action(d + "dragonstorm.tres", "dragonstorm", "Dragonstorm",
                    "Takes off (untargetable) and the sky burns: fire falls on each of you and across the whole room.",
-                   startup=72, active=4, recovery=62, damage=66, hitstun=38, blockstun=16, poise="heavy", hitstop=14,
+                   startup=72, active=4, recovery=62, damage=66, poise="heavy", hitstop=14,
                    invulnerable_from=0, invulnerable_frames=76, is_special=True, projectile=storm_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=80, light_weight=25, medium_weight=25, heavy_weight=20,
                  special_weight=35, attack_cooldown_min=70, attack_cooldown_max=130)
@@ -488,12 +488,12 @@ def bonecaller():
     bolt = projectile(d + "bone_volley_projectile.tres", speed=300, lifetime=80, radius=30, spawn_distance=60)
     volley = action(d + "bone_volley.tres", "bone_volley", "Bone Volley",
                     "Hurls a bone spear down the line, slow to throw and heavy to catch.",
-                    startup=52, active=4, recovery=52, damage=58, hitstun=34, blockstun=16, poise="heavy", hitstop=14,
+                    startup=52, active=4, recovery=52, damage=58, poise="heavy", hitstop=14,
                     is_special=True, projectile=bolt, **TELEGRAPH)
     wail = action(d + "ghost_wail.tres", "ghost_wail", "Ghost Wail",
                   "Shrieks with the dead in his throat: a ring around him that staggers whoever it hits. The dead he "
                   "raised fall into it, and each one makes it hit harder.",
-                  startup=60, active=8, recovery=54, damage=60, hitstun=40, blockstun=16, poise="super", hitstop=16,
+                  startup=60, active=8, recovery=54, damage=60, poise="super", hitstop=16,
                   area_radius=122, push_distance=60, push_frames=10, is_special=True, hit_status=STATUS("staggered"), sacrifice_raised_percent=25, sacrifice_max=4, **TELEGRAPH)
     call, last = summon_pair(d, "call_the_fallen", "Call the Fallen",
                              "Chants over a pile of bones: orc grunts rise from the dirt and fight harder.",
@@ -503,7 +503,7 @@ def bonecaller():
     # his Ward Barrier) and fire slow bolts. Break them to reach him.
     totem_bolt_shot = projectile(d + "totem_bolt_projectile.tres", speed=150, lifetime=100, radius=14, spawn_distance=30)
     totem_bolt = action(d + "totem_bolt.tres", "totem_bolt", "Totem Bolt", "A slow bolt of purple ghost-light.",
-                        startup=44, active=3, recovery=70, damage=16, hitstun=16, blockstun=8, poise="light", hitstop=8,
+                        startup=44, active=3, recovery=70, damage=16, poise="light", hitstop=8,
                         is_special=True, projectile=totem_bolt_shot, hit_status=STATUS("slowed"))
     totem_ai = ai(d + "totem_ai.tres", aggro_range=800, spacing=400, spacing_tolerance=400, light_weight=0,
                   medium_weight=0, heavy_weight=0, special_weight=50, attack_cooldown_min=90, attack_cooldown_max=150)
@@ -561,7 +561,7 @@ def siegebreaker():
              ("Wall Crusher", 60, 8, 56, 54, 44, 0, "heavy")])
     charge = action(d + "ram_charge.tres", "ram_charge", "Ram Charge",
                     "Lowers his shoulder and charges the length of the room, knocking down whatever is in the way.",
-                    startup=58, active=16, recovery=72, damage=66, hitstun=42, blockstun=16, poise="heavy", hitstop=16,
+                    startup=58, active=16, recovery=72, damage=66, poise="heavy", hitstop=16,
                     reach=50, half_width=58, push_distance=90, push_frames=10, is_special=True, move_distance=420, move_start=58, move_frames=16, wall_crash_frames=180, max_boss_phase=1, **TELEGRAPH)
     # Siege Gate (boss-uniques.md, 50%): he tears a slab of a gate loose and carries it as a shield. The charge
     # behind it is faster and guards his front, and a wall stops him for longer (4 s).
@@ -574,13 +574,13 @@ def siegebreaker():
     gate_charge = action(d + "gate_charge.tres", "gate_charge", "Gate Charge",
                          "Charges behind the slab of the gate, faster than before. Get out of the lane: if he meets a "
                          "wall he is down for longer.",
-                         startup=44, active=18, recovery=72, damage=72, hitstun=42, blockstun=16, poise="heavy",
+                         startup=44, active=18, recovery=72, damage=72, poise="heavy",
                          hitstop=16, reach=54, half_width=66, push_distance=100, push_frames=10, is_special=True,
                          move_distance=470, move_start=44, move_frames=18, wall_crash_frames=240,
                          guard_cut_percent=70, block_arc=1, min_boss_phase=2, **TELEGRAPH)
     breach = action(d + "breaching_slam.tres", "breaching_slam", "Breaching Slam",
                     "Brings the hammer down like a battering ram: the floor cracks in a wide ring.",
-                    startup=68, active=6, recovery=58, damage=68, hitstun=42, blockstun=16, poise="super", hitstop=16,
+                    startup=68, active=6, recovery=58, damage=68, poise="super", hitstop=16,
                     area_radius=130, push_distance=70, push_frames=10, is_special=True, hit_status=STATUS("staggered"), **TELEGRAPH)
     call, last = summon_pair(d, "battle_horn", "Battle Horn",
                              "Blows the horn of the siege: orc grunts pour in from the gate.",
@@ -613,11 +613,11 @@ def bog_troll():
                            burst_radius=80)
     spit = action(d + "bog_spit.tres", "bog_spit", "Bog Spit",
                   "Spits a ball of bog muck: it bursts where the ring shows, and whoever it touches is poisoned.",
-                  startup=52, active=4, recovery=54, damage=58, hitstun=34, blockstun=16, poise="heavy", hitstop=14,
+                  startup=52, active=4, recovery=54, damage=58, poise="heavy", hitstop=14,
                   is_special=True, projectile=spit_shot, hit_status=STATUS("poisoned"), **TELEGRAPH)
     mire = action(d + "mire_pound.tres", "mire_pound", "Mire Pound",
                   "Slams both fists into the muck: a wide ring of poisonous mud.",
-                  startup=66, active=6, recovery=56, damage=62, hitstun=40, blockstun=16, poise="super", hitstop=16,
+                  startup=66, active=6, recovery=56, damage=62, poise="super", hitstop=16,
                   area_radius=130, push_distance=60, push_frames=10, is_special=True, hit_status=STATUS("poisoned"), **TELEGRAPH)
     call, last = summon_pair(d, "swamp_call", "Swamp Call",
                              "Bellows over the water: troll grunts wade out of the swamp.",
@@ -628,14 +628,14 @@ def bog_troll():
                            max_hits=30, hit_interval=30, rain_count=5, rain_radius=400)
     flood = action(d + "bog_flood.tres", "bog_flood", "Bog Flood",
                    "Stamps in the muck: pools of poisonous bog open under you and across the room, and they stay.",
-                   startup=70, active=4, recovery=60, damage=12, hitstun=10, blockstun=6, poise="light", hitstop=6,
+                   startup=70, active=4, recovery=60, damage=12, poise="light", hitstop=6,
                    is_special=True, projectile=pool_shot, hit_status=STATUS("poisoned"), **TELEGRAPH)
     # Submerge: he sinks (ripple, then untargetable), travels under the muck toward the nearest fighter and erupts
     # there after a long telegraph.
     submerge = action(d + "submerge.tres", "submerge", "Submerge",
                       "Sinks into the muck and disappears: he cannot be hit while he swims. Watch the ripple, "
                       "because he bursts out where it stops.",
-                      startup=100, active=8, recovery=70, damage=72, hitstun=42, blockstun=16, poise="super", hitstop=16,
+                      startup=100, active=8, recovery=70, damage=72, poise="super", hitstop=16,
                       area_radius=135, push_distance=80, push_frames=10, is_special=True, hit_status=STATUS("poisoned"), invulnerable_from=28, invulnerable_frames=80,
                       move_distance=380, move_start=36, move_frames=60, pass_through=True, **TELEGRAPH)
     # Rot Frenzy (boss-uniques.md, 33%): no more trolls from the swamp. He is a walking poison cloud: faster, and every
@@ -650,7 +650,7 @@ def bog_troll():
     step_shot = projectile(d + "rot_step_projectile.tres", speed=0, lifetime=600, radius=60, spawn_distance=0,
                            max_hits=40, hit_interval=30)
     step_pool = action(d + "rot_step.tres", "rot_step", "Rot Pool", "A pool of poison where Murkgut walked.",
-                       startup=1, active=1, recovery=1, damage=10, hitstun=8, blockstun=6, poise="light", hitstop=4,
+                       startup=1, active=1, recovery=1, damage=10, poise="light", hitstop=4,
                        is_special=True, projectile=step_shot, hit_status=STATUS("poisoned"))
     look("rot_frenzy_walk", "roar", "nature")
     look("rot_step", "roar", "nature", projectile_shape="boulder")
@@ -686,11 +686,11 @@ def frost_troll():
                             burst_radius=90)
     shard = action(d + "ice_boulder.tres", "ice_boulder", "Ice Boulder",
                    "Heaves a block of ice: it shatters where the ring shows, and whoever it touches is slowed.",
-                   startup=54, active=4, recovery=54, damage=60, hitstun=36, blockstun=16, poise="heavy", hitstop=14,
+                   startup=54, active=4, recovery=54, damage=60, poise="heavy", hitstop=14,
                    is_special=True, projectile=shard_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     frost = action(d + "frost_pound.tres", "frost_pound", "Frost Pound",
                    "Pounds the floor: frost races out in a wide ring and chills everything in it.",
-                   startup=66, active=6, recovery=56, damage=62, hitstun=40, blockstun=16, poise="super", hitstop=16,
+                   startup=66, active=6, recovery=56, damage=62, poise="super", hitstop=16,
                    area_radius=132, push_distance=60, push_frames=10, is_special=True, hit_status=STATUS("slowed"), **TELEGRAPH)
     call, last = summon_pair(d, "glacier_call", "Glacier Call",
                              "Bellows into the cold: troll grunts climb out of the ice.",
@@ -710,7 +710,7 @@ def frost_troll():
                             burst_radius=70, rain_count=6, rain_radius=420)
     spikes = action(d + "ice_spikes.tres", "ice_spikes", "Ice Spikes",
                     "Drives his maul into the ice: spikes erupt under each of you and across the room, and chill.",
-                    startup=66, active=4, recovery=60, damage=44, hitstun=30, blockstun=14, poise="heavy", hitstop=12,
+                    startup=66, active=4, recovery=60, damage=44, poise="heavy", hitstop=12,
                     is_special=True, projectile=spike_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=72, light_weight=25, medium_weight=30, heavy_weight=20,
                  special_weight=30, attack_cooldown_min=80, attack_cooldown_max=140)
@@ -737,11 +737,11 @@ def ash_witch():
     bolt = projectile(d + "ash_bolt_projectile.tres", speed=320, lifetime=80, radius=30, spawn_distance=60)
     ash = action(d + "ash_bolt.tres", "ash_bolt", "Ash Bolt",
                  "Flicks a bolt of violet fire down the line: slow to start, and whoever it hits burns.",
-                 startup=50, active=4, recovery=50, damage=54, hitstun=34, blockstun=16, poise="heavy", hitstop=14,
+                 startup=50, active=4, recovery=50, damage=54, poise="heavy", hitstop=14,
                  is_special=True, projectile=bolt, hit_status=STATUS("burning"), **TELEGRAPH)
     ring = action(d + "cinder_ring.tres", "cinder_ring", "Cinder Ring",
                   "Spins the scythe: a ring of cinders around her after a long wind-up, and whoever it touches burns.",
-                  startup=62, active=8, recovery=54, damage=60, hitstun=40, blockstun=16, poise="super", hitstop=16,
+                  startup=62, active=8, recovery=54, damage=60, poise="super", hitstop=16,
                   area_radius=120, push_distance=60, push_frames=10, is_special=True, hit_status=STATUS("burning"), **TELEGRAPH)
     call, last = summon_pair(d, "call_the_cinders", "Call the Cinders",
                              "Whispers over the ashes: imps crawl out of the embers.",
@@ -752,7 +752,7 @@ def ash_witch():
                               max_hits=20, hit_interval=30, rain_count=4, rain_radius=380)
     ashfall = action(d + "ashfall.tres", "ashfall", "Ashfall",
                      "Lets go of her ash: clouds settle on each of you and across the room, and burn whoever stays.",
-                     startup=66, active=4, recovery=60, damage=12, hitstun=10, blockstun=6, poise="light", hitstop=6,
+                     startup=66, active=4, recovery=60, damage=12, poise="light", hitstop=6,
                      is_special=True, projectile=ashfall_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     # Ash doubles (docs/design/boss-uniques.md): frail copies that burst when they fall, so hitting the wrong
     # one near others costs.
@@ -777,7 +777,7 @@ def ash_witch():
                             max_hits=8, hit_interval=30)
     cloud = action(d + "ash_cloud.tres", "ash_cloud", "Ash Cloud",
                    "Where she vanished the ash still hangs, and burns whoever stands in it.",
-                   startup=1, active=1, recovery=1, damage=12, hitstun=10, blockstun=6, poise="light", hitstop=6,
+                   startup=1, active=1, recovery=1, damage=12, poise="light", hitstop=6,
                    is_special=True, projectile=cloud_shot, hit_status=STATUS("burning"))
     look("ash_cloud", "roar", "fire", projectile_shape="flames")
     profile = ai(d + "ai.tres", spacing=120, light_weight=25, medium_weight=25, heavy_weight=20,
@@ -806,11 +806,11 @@ def pit_warden():
              ("Pit Verdict", 58, 8, 54, 52, 44, 0, "heavy")])
     lash = action(d + "chain_lash.tres", "chain_lash", "Chain Lash",
                   "Cracks a burning chain down a long line, hooks whoever it catches and drags them to him (they move, he does not).",
-                  startup=56, active=14, recovery=58, damage=64, hitstun=38, blockstun=16, poise="heavy", hitstop=14,
+                  startup=56, active=14, recovery=58, damage=64, poise="heavy", hitstop=14,
                   reach=250, half_width=52, push_distance=-170, push_frames=8, is_special=True, hit_status=STATUS("burning"), **TELEGRAPH)
     slam = action(d + "hellfire_slam.tres", "hellfire_slam", "Hellfire Slam",
                   "Drives the axe into the floor: a ring of hellfire around him that burns everything it touches.",
-                  startup=66, active=6, recovery=56, damage=64, hitstun=40, blockstun=16, poise="super", hitstop=16,
+                  startup=66, active=6, recovery=56, damage=64, poise="super", hitstop=16,
                   area_radius=126, push_distance=70, push_frames=10, is_special=True, hit_status=STATUS("burning"), **TELEGRAPH)
     call, last = summon_pair(d, "wardens_whistle", "Warden's Whistle",
                              "Whistles for the pit's guard: imps drop from the chains.",
@@ -821,22 +821,22 @@ def pit_warden():
                               burst_radius=150, rain_count=1, rain_radius=1, rain_follow_ticks=60)
     verdict = action(d + "executioners_verdict.tres", "executioners_verdict", "Executioner's Verdict",
                      "Names one of you: the mark follows you for two seconds, then stops, and a second later an axe falls on it in a wide ring. Run late.",
-                     startup=60, active=4, recovery=60, damage=84, hitstun=44, blockstun=18, poise="super", hitstop=18,
+                     startup=60, active=4, recovery=60, damage=84, poise="super", hitstop=18,
                      is_special=True, projectile=verdict_shot, max_boss_phase=1, **TELEGRAPH)
     # The last phase (docs/design/boss-uniques.md): two chains, one after the other, and a verdict on everyone.
     lash_again = action(d + "twin_chains_second.tres", "twin_chains_second", "Second Chain",
                         "The second chain follows the first down the same long line.",
-                        startup=30, active=14, recovery=58, damage=64, hitstun=38, blockstun=16, poise="heavy", hitstop=14,
+                        startup=30, active=14, recovery=58, damage=64, poise="heavy", hitstop=14,
                         reach=250, half_width=52, push_distance=-170, push_frames=8, is_special=True, hit_status=STATUS("burning"), min_boss_phase=2, **TELEGRAPH)
     twin = action(d + "twin_chains.tres", "twin_chains", "Twin Chains",
                   "Cracks one burning chain down a long line, then the other: dodge the first and the second is already coming.",
-                  startup=56, active=14, recovery=26, damage=64, hitstun=38, blockstun=16, poise="heavy", hitstop=14,
+                  startup=56, active=14, recovery=26, damage=64, poise="heavy", hitstop=14,
                   reach=250, half_width=52, push_distance=-170, push_frames=8, is_special=True, hit_status=STATUS("burning"), next_action=lash_again, min_boss_phase=2, **TELEGRAPH)
     all_shot = projectile(d + "verdict_all_projectile.tres", speed=0, lifetime=180, radius=30, spawn_distance=0,
                           burst_radius=150, rain_count=4, rain_radius=300, rain_follow_ticks=60)
     verdict_all = action(d + "verdict_for_all.tres", "verdict_for_all", "Verdict for All",
                          "Names every one of you: each mark follows its player for two seconds, then stops, and a second later an axe falls on it. Do not end up side by side.",
-                         startup=60, active=4, recovery=60, damage=84, hitstun=44, blockstun=18, poise="super", hitstop=18,
+                         startup=60, active=4, recovery=60, damage=84, poise="super", hitstop=18,
                          is_special=True, projectile=all_shot, min_boss_phase=2, **TELEGRAPH)
     look("twin_chains", "spear_lunge", "fire")
     look("twin_chains_second", "spear_lunge", "fire")
@@ -867,11 +867,11 @@ def ember_drake():
              ("Ember Rend", 58, 8, 54, 54, 44, 0, "heavy")])
     breath = action(d + "ember_breath.tres", "ember_breath", "Ember Breath",
                     "Draws a deep breath, then burns a long cone in front of him: slow to start, and it burns.",
-                    startup=64, active=20, recovery=60, damage=68, hitstun=40, blockstun=18, poise="super", hitstop=14,
+                    startup=64, active=20, recovery=60, damage=68, poise="super", hitstop=14,
                     reach=240, half_width=66, push_distance=40, push_frames=8, is_special=True, hit_status=STATUS("burning"), **TELEGRAPH)
     buffet = action(d + "wing_buffet.tres", "wing_buffet", "Wing Buffet",
                     "Spreads his wings and beats them down: a wide ring knocks everyone back.",
-                    startup=58, active=8, recovery=52, damage=58, hitstun=38, blockstun=16, poise="heavy", hitstop=14,
+                    startup=58, active=8, recovery=52, damage=58, poise="heavy", hitstop=14,
                     area_radius=138, push_distance=90, push_frames=10, is_special=True, hit_status=STATUS("staggered"), **TELEGRAPH)
     call, last = summon_pair(d, "drake_roar", "Drake's Roar",
                              "Roars so the roost shakes: dragonkin grunts swoop down.",
@@ -882,7 +882,7 @@ def ember_drake():
                             max_hits=30, hit_interval=30, rain_count=5, rain_radius=420)
     embers = action(d + "ember_floor.tres", "ember_floor", "Ember Floor",
                     "Scatters embers as he beats past: the floor catches fire under each of you and across the room.",
-                    startup=66, active=4, recovery=60, damage=12, hitstun=10, blockstun=6, poise="light", hitstop=6,
+                    startup=66, active=4, recovery=60, damage=12, poise="light", hitstop=6,
                     is_special=True, projectile=floor_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     # Clutch (docs/design/boss-uniques.md): at half Health he lays eggs along the walls; each hatches into a wyrmling
     # in 10 seconds unless it is smashed first (DungeonRunner).
@@ -897,7 +897,7 @@ def ember_drake():
                             max_hits=14, hit_interval=30)
     trail = action(d + "ember_trail.tres", "ember_trail", "Ember Trail",
                    "Embers fall from his scales where he walks, and the floor keeps burning there.",
-                   startup=1, active=1, recovery=1, damage=10, hitstun=8, blockstun=4, poise="light", hitstop=4,
+                   startup=1, active=1, recovery=1, damage=10, poise="light", hitstop=4,
                    is_special=True, projectile=trail_shot, hit_status=STATUS("burning"))
     look("ember_trail", "roar", "fire", projectile_shape="flames")
     inferno = action(d + "inferno.tres", "inferno", "Inferno",
@@ -933,12 +933,12 @@ def frost_wyrm():
              ("Winter's Rend", 58, 8, 54, 52, 44, 0, "heavy")], long=True)
     breath = action(d + "frost_breath.tres", "frost_breath", "Frost Breath",
                     "Draws a deep breath, then freezes a long cone in front of her: slow to start, and it chills.",
-                    startup=64, active=20, recovery=60, damage=64, hitstun=38, blockstun=18, poise="super", hitstop=14,
+                    startup=64, active=20, recovery=60, damage=64, poise="super", hitstop=14,
                     reach=240, half_width=66, push_distance=40, push_frames=8, is_special=True, hit_status=STATUS("slowed"), **TELEGRAPH)
     shard_shot = projectile(d + "ice_shards_projectile.tres", speed=340, lifetime=70, radius=34, spawn_distance=50)
     shards = action(d + "ice_shards.tres", "ice_shards", "Ice Shards",
                     "Beats her wings and throws a spray of ice down the line: it chills whoever it hits.",
-                    startup=50, active=4, recovery=48, damage=44, hitstun=30, blockstun=14, poise="medium", hitstop=12,
+                    startup=50, active=4, recovery=48, damage=44, poise="medium", hitstop=12,
                     is_special=True, projectile=shard_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     call, last = summon_pair(d, "winter_roar", "Winter's Roar",
                              "Roars and the air turns to snow: dragonkin grunts drop from the ceiling.",
@@ -949,7 +949,7 @@ def frost_wyrm():
                               burst_radius=80, rain_count=6, rain_radius=440)
     crystals = action(d + "frost_crystals.tres", "frost_crystals", "Frost Crystals",
                       "Breathes on the floor: crystals burst from it under each of you and across the room.",
-                      startup=66, active=4, recovery=60, damage=48, hitstun=32, blockstun=14, poise="heavy", hitstop=12,
+                      startup=66, active=4, recovery=60, damage=48, poise="heavy", hitstop=12,
                       is_special=True, projectile=crystal_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     # Mirrors (docs/design/boss-uniques.md): Frost Crystals stand in the room and her Frost Beam bounces from crystal to
     # crystal, so the beam crosses the room in angles to read; break a crystal to cut the chain.
@@ -962,7 +962,7 @@ def frost_wyrm():
     beam = action(d + "frost_beam.tres", "frost_beam", "Frost Beam",
                   "Gathers the cold in her glaive, then fires a beam down the line. It bounces off every crystal it meets "
                   "and bends on to the next, and chills whoever any of its lines crosses.",
-                  startup=78, active=14, recovery=64, damage=58, hitstun=36, blockstun=16, poise="super", hitstop=14,
+                  startup=78, active=14, recovery=64, damage=58, poise="super", hitstop=14,
                   reach=520, half_width=34, is_special=True, hit_status=STATUS("slowed"),
                   beam_bounces=4, beam_unit="frost_crystal", beam_width_px=44, beam_damage=52, **TELEGRAPH)
     look("raise_crystals", "roar", "ice")

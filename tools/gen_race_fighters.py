@@ -104,7 +104,7 @@ FIGHTERS = [
      ["call_of_the_pack", "stampede", "world_tree"], ["feral_rampage", "hurricane"]),
     ("taz_ironfist", "orc", "monk", "Taz Ironfist", "Fist of the Horde",
      "Taz took the Horde's rage and bent it inward until it was a discipline. Calm, small movements, and a punch that counts the days since the last one landed.",
-     "dawnfist_wraps", "", ["swiftness", "concussion"], ["nimble", "enduring"], "b1n",
+     "dawnfist_wraps", "", ["swiftness"], ["nimble", "enduring"], "b1n",
      ["chain_sash", "saffron_ember", "storm_lotus", "harvest_moon", "scythe_vault", "crescent_moon_flash"],
      ["temple_of_dawn", "moon_reaver", "heavens_thunder"], ["black_moon", "samsara"]),
     # --- Trolls, the Troll Caverns (levels 16-20) ---

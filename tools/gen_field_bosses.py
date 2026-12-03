@@ -74,7 +74,7 @@ def snaggle():
     spit_shot = projectile(d + "mud_spit_projectile.tres", speed=230, lifetime=100, radius=18, spawn_distance=44)
     spit = action(
         d + "mud_spit.tres", "mud_spit", "Mud Spit", "Spits a glob of mud down the line: it slows.",
-        startup=46, active=4, recovery=50, damage=34, hitstun=26, blockstun=12, poise="heavy", hitstop=12,
+        startup=46, active=4, recovery=50, damage=34, poise="heavy", hitstop=12,
         is_special=True, projectile=spit_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     squeal = action(
         d + "squeal.tres", "squeal", "Squeal", "Calls two piglets. When one is hit it bursts into mud.",
@@ -116,12 +116,12 @@ def fenwick():
                           burst_radius=80, hit_back_percent=0, hit_back_speed=0, hit_back_fuse=0)
     lob = action(
         d + "gear_lob.tres", "gear_lob", "Gear Lob", "Lobs a spiked gear: it lands where the ring shows.",
-        startup=48, active=4, recovery=54, damage=44, hitstun=30, blockstun=14, poise="heavy", hitstop=14,
+        startup=48, active=4, recovery=54, damage=44, poise="heavy", hitstop=14,
         is_special=True, projectile=lob_shot, **TELEGRAPH)
     net_shot = projectile(d + "net_shot_projectile.tres", speed=260, lifetime=90, radius=16, spawn_distance=40)
     net = action(
         d + "net_shot.tres", "net_shot", "Net Shot", "Fires a weighted net: it roots whoever it hits.",
-        startup=52, active=4, recovery=56, damage=20, hitstun=20, blockstun=10, poise="heavy", hitstop=10,
+        startup=52, active=4, recovery=56, damage=20, poise="heavy", hitstop=10,
         is_special=True, projectile=net_shot, hit_status=STATUS("rooted"), **TELEGRAPH)
     wind_buff = buff(d + "wound_up.tres", "wound_up", "Wound Up", duration=3600, action_speed_percent=125)
     wind = action(
@@ -150,7 +150,7 @@ def gutrot():
         damage=28, weight=12, requirement=0, melee=True, two_handed=True, soldier_unit="goblin_gutrot")
     gravy = action(
         d + "gravy_splash.tres", "gravy_splash", "Gravy Splash", "Upends the tureen: a ring of scalding gravy.",
-        startup=64, active=6, recovery=50, damage=40, hitstun=32, blockstun=14, poise="super", hitstop=14,
+        startup=64, active=6, recovery=50, damage=40, poise="super", hitstop=14,
         area_radius=130, push_distance=80, push_frames=10, is_special=True, hit_status=STATUS("burning"), **TELEGRAPH)
     roar_buff = buff(d + "bellow.tres", "bellow", "Bellow", duration=3600, move_speed_percent=115,
                      action_speed_percent=115)
@@ -181,11 +181,11 @@ def mazka():
     bolt_shot = projectile(d + "ember_bolt_projectile.tres", speed=220, lifetime=110, radius=18, spawn_distance=40)
     bolt = action(
         d + "ember_bolt.tres", "ember_bolt", "Ember Bolt", "A slow bolt of cinders down the line: it burns.",
-        startup=48, active=4, recovery=50, damage=40, hitstun=28, blockstun=14, poise="heavy", hitstop=14,
+        startup=48, active=4, recovery=50, damage=40, poise="heavy", hitstop=14,
         is_special=True, projectile=bolt_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     ring = action(
         d + "flame_ring.tres", "flame_ring", "Flame Ring", "A ring of flame bursts round her and shoves you away.",
-        startup=60, active=6, recovery=48, damage=34, hitstun=30, blockstun=14, poise="super", hitstop=14,
+        startup=60, active=6, recovery=48, damage=34, poise="super", hitstop=14,
         area_radius=120, push_distance=90, push_frames=10, is_special=True, hit_status=STATUS("burning"), **TELEGRAPH)
     buff(d + "fire_fury.tres", "fire_fury", "Fire Fury", duration=60, move_speed_percent=130,
          action_speed_percent=130)
@@ -230,7 +230,7 @@ def skrabba():
     glob = projectile(d + "mud_glob_projectile.tres", speed=210, lifetime=120, radius=24, spawn_distance=90)
     spit = action(
         d + "mud_glob.tres", "mud_glob", "Mud Glob", "Spits a glob of midden: it slows.",
-        startup=54, active=4, recovery=56, damage=36, hitstun=26, blockstun=12, poise="heavy", hitstop=12,
+        startup=54, active=4, recovery=56, damage=36, poise="heavy", hitstop=12,
         is_special=True, projectile=glob, hit_status=STATUS("slowed"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=200, spacing_tolerance=40, light_weight=14, medium_weight=14,
                  heavy_weight=18, special_weight=26, attack_cooldown_min=100, attack_cooldown_max=170)

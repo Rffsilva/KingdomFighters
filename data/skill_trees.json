@@ -55,10 +55,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -66,10 +66,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -162,10 +162,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -258,10 +258,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -354,10 +354,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -385,10 +385,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "mark",
      "ranks": 2
@@ -451,10 +451,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -642,10 +642,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -718,10 +718,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -729,10 +729,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -815,10 +815,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -911,10 +911,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -952,10 +952,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "brace",
      "ranks": 2
@@ -1028,10 +1028,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -1239,9 +1239,9 @@
     {
      "id": "stun",
      "name": "Black Wings Shock",
-     "text": "Who Raven Storm hits is stunned 10 frames longer.",
+     "text": "Raven Storm deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "linger",
      "ranks": 1
@@ -1344,9 +1344,9 @@
     {
      "id": "stun",
      "name": "Dizzy Steps",
-     "text": "Who Shadow Dance hits is stunned 10 frames longer.",
+     "text": "Shadow Dance deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "status",
      "ranks": 1
@@ -1439,9 +1439,9 @@
     {
      "id": "stun",
      "name": "Sealed Fate",
-     "text": "Who Final Contract hits is stunned 10 frames longer.",
+     "text": "Final Contract deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "linger",
      "ranks": 1
@@ -1514,9 +1514,9 @@
     {
      "id": "stun",
      "name": "Bewildered Victims",
-     "text": "Who Thousand Shadows hits is stunned 10 frames longer.",
+     "text": "Thousand Shadows deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "mark",
      "ranks": 1
@@ -1675,10 +1675,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -1726,10 +1726,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "pull",
      "ranks": 2
@@ -1822,10 +1822,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "afflict",
      "ranks": 2
@@ -1888,10 +1888,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -1984,10 +1984,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -2080,10 +2080,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -2101,10 +2101,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "ruin",
      "ranks": 2
@@ -2177,10 +2177,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -2208,10 +2208,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "aftershock",
      "ranks": 2
@@ -2264,10 +2264,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -2360,10 +2360,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -2371,10 +2371,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -2447,10 +2447,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -2639,10 +2639,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -2735,10 +2735,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -2880,9 +2880,9 @@
     {
      "id": "stun",
      "name": "Gored Breathless",
-     "text": "Who Raging Bull hits is stunned 10 frames longer.",
+     "text": "Raging Bull deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "status",
      "ranks": 1
@@ -3166,9 +3166,9 @@
     {
      "id": "stun",
      "name": "Stunned Condemned",
-     "text": "Who Headsman hits is stunned 10 frames longer.",
+     "text": "Headsman deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "linger",
      "ranks": 1
@@ -3422,10 +3422,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -3498,10 +3498,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -3509,10 +3509,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -3615,10 +3615,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -3646,10 +3646,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "mark",
      "ranks": 2
@@ -3742,10 +3742,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "mark",
      "ranks": 2
@@ -4095,10 +4095,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -4191,10 +4191,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -4287,10 +4287,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -4318,10 +4318,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "mark",
      "ranks": 2
@@ -4384,10 +4384,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -4604,9 +4604,9 @@
     {
      "id": "stun",
      "name": "Dazed Below",
-     "text": "Who Angelic Descent hits is stunned 10 frames longer.",
+     "text": "Angelic Descent deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "status",
      "ranks": 1
@@ -4699,9 +4699,9 @@
     {
      "id": "stun",
      "name": "Final Toll",
-     "text": "Who Judgment Day hits is stunned 10 frames longer.",
+     "text": "Judgment Day deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "wide",
      "ranks": 1
@@ -4879,9 +4879,9 @@
     {
      "id": "stun",
      "name": "Struck Dumb",
-     "text": "Who Divine Resurrection hits is stunned 10 frames longer.",
+     "text": "Divine Resurrection deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "wide",
      "ranks": 1
@@ -4985,10 +4985,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "afflict",
      "ranks": 2
@@ -5041,10 +5041,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -5318,10 +5318,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -5329,10 +5329,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -5415,10 +5415,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -5657,10 +5657,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "mark",
      "ranks": 2
@@ -5753,10 +5753,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "afflict",
      "ranks": 2
@@ -5799,10 +5799,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -5904,10 +5904,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -5999,10 +5999,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -6030,10 +6030,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "mark",
      "ranks": 2
@@ -6126,9 +6126,9 @@
     {
      "id": "stun",
      "name": "Crushed Morale",
-     "text": "Who Holy Crusade hits is stunned 10 frames longer.",
+     "text": "Holy Crusade deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "linger",
      "ranks": 1
@@ -6400,9 +6400,9 @@
     {
      "id": "stun",
      "name": "Battered Senses",
-     "text": "Who Templar Storm hits is stunned 10 frames longer.",
+     "text": "Templar Storm deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "wide",
      "ranks": 1
@@ -6506,9 +6506,9 @@
     {
      "id": "stun",
      "name": "Stunned Unworthy",
-     "text": "Who The Last Crusade hits is stunned 10 frames longer.",
+     "text": "The Last Crusade deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "wide",
      "ranks": 1
@@ -6571,10 +6571,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -6647,10 +6647,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -6698,10 +6698,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "pull",
      "ranks": 2
@@ -6764,10 +6764,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -6945,10 +6945,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -7222,10 +7222,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -7263,10 +7263,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "brace",
      "ranks": 2
@@ -7319,10 +7319,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -7435,10 +7435,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -7466,10 +7466,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "pull",
      "ranks": 2
@@ -7512,10 +7512,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -7754,9 +7754,9 @@
     {
      "id": "stun",
      "name": "Trampled Senseless",
-     "text": "Who Stampede hits is stunned 10 frames longer.",
+     "text": "Stampede deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "linger",
      "ranks": 1
@@ -7839,9 +7839,9 @@
     {
      "id": "stun",
      "name": "Mauled Senseless",
-     "text": "Who Call of the Pack hits is stunned 10 frames longer.",
+     "text": "Call of the Pack deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "linger",
      "ranks": 1
@@ -7945,9 +7945,9 @@
     {
      "id": "stun",
      "name": "Wind-battered Foes",
-     "text": "Who Hurricane hits is stunned 10 frames longer.",
+     "text": "Hurricane deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "wide",
      "ranks": 1
@@ -8040,9 +8040,9 @@
     {
      "id": "stun",
      "name": "Cowering Prey",
-     "text": "Who Feral Rampage hits is stunned 10 frames longer.",
+     "text": "Feral Rampage deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "linger",
      "ranks": 1
@@ -8125,9 +8125,9 @@
     {
      "id": "stun",
      "name": "Crushed Senses",
-     "text": "Who The World Tree hits is stunned 10 frames longer.",
+     "text": "The World Tree deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "wide",
      "ranks": 1
@@ -8231,10 +8231,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "mark",
      "ranks": 2
@@ -8372,10 +8372,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -8478,10 +8478,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -8564,10 +8564,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -8575,10 +8575,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -8681,10 +8681,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -8757,10 +8757,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -8778,10 +8778,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -8854,10 +8854,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -8960,10 +8960,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -9046,10 +9046,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -9227,10 +9227,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -9373,9 +9373,9 @@
     {
      "id": "stun",
      "name": "Spinning Daze",
-     "text": "Who Spinning Titan hits is stunned 10 frames longer.",
+     "text": "Spinning Titan deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "linger",
      "ranks": 1
@@ -9553,9 +9553,9 @@
     {
      "id": "stun",
      "name": "Rattled Gladiators",
-     "text": "Who Arena Quake hits is stunned 10 frames longer.",
+     "text": "Arena Quake deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "wide",
      "ranks": 1
@@ -9659,9 +9659,9 @@
     {
      "id": "stun",
      "name": "Crowd Hushed",
-     "text": "Who Titan of the Arena hits is stunned 10 frames longer.",
+     "text": "Titan of the Arena deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "linger",
      "ranks": 1
@@ -9913,10 +9913,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -10009,10 +10009,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -10030,10 +10030,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "ruin",
      "ranks": 2
@@ -10086,10 +10086,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -10317,10 +10317,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "range",
      "ranks": 2
@@ -10469,10 +10469,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -10510,10 +10510,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "brace",
      "ranks": 2
@@ -10586,10 +10586,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -10757,10 +10757,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -10893,10 +10893,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "range",
      "ranks": 2
@@ -11273,9 +11273,9 @@
     {
      "id": "stun",
      "name": "Night Daze",
-     "text": "Who Black Moon hits is stunned 10 frames longer.",
+     "text": "Black Moon deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "wide",
      "ranks": 1
@@ -11538,10 +11538,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "cool",
      "ranks": 2
@@ -11624,10 +11624,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -11815,10 +11815,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -11911,10 +11911,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -11922,10 +11922,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -12007,10 +12007,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -12093,10 +12093,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -12134,10 +12134,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "brace",
      "ranks": 2
@@ -12284,10 +12284,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -12380,10 +12380,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -12495,10 +12495,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "cool",
      "ranks": 2
@@ -12895,9 +12895,9 @@
     {
      "id": "stun",
      "name": "Ambush Daze",
-     "text": "Who Vanishing Assault hits is stunned 10 frames longer.",
+     "text": "Vanishing Assault deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "wide",
      "ranks": 1
@@ -13056,10 +13056,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -13087,10 +13087,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "range",
      "ranks": 2
@@ -13163,10 +13163,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -13239,10 +13239,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -13250,10 +13250,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -13537,10 +13537,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -13815,10 +13815,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -14121,10 +14121,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -14237,9 +14237,9 @@
     {
      "id": "stun",
      "name": "Hooting Daze",
-     "text": "Who Court of Owls hits is stunned 10 frames longer.",
+     "text": "Court of Owls deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "linger",
      "ranks": 1
@@ -14333,9 +14333,9 @@
     {
      "id": "stun",
      "name": "Blinding Dawn",
-     "text": "Who Hymn of Dawn hits is stunned 10 frames longer.",
+     "text": "Hymn of Dawn deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "wide",
      "ranks": 1
@@ -14694,10 +14694,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -14715,10 +14715,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "ruin",
      "ranks": 2
@@ -14886,10 +14886,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -14962,10 +14962,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -15174,10 +15174,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -15355,10 +15355,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -15461,10 +15461,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -15632,10 +15632,10 @@
     {
      "id": "force",
      "name": "Heavy Hand",
-     "text": "+20% knockback and 2 frames more hitstun a rank.",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
       "knock": 20,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "power",
      "ranks": 2
@@ -15778,10 +15778,10 @@
     {
      "id": "ruin",
      "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and the hit staggers 2 frames more a rank.",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
      "fx": {
       "status": 40,
-      "hitstun": 2
+      "damage": 5
      },
      "parent": "mark",
      "ranks": 2
@@ -15864,9 +15864,9 @@
     {
      "id": "stun",
      "name": "Scorched Nerves",
-     "text": "Who it hits is stunned 10 frames longer.",
+     "text": "it deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "linger",
      "ranks": 1
@@ -15970,9 +15970,9 @@
     {
      "id": "stun",
      "name": "Feathered Daze",
-     "text": "Who Parliament of Owls hits is stunned 10 frames longer.",
+     "text": "Parliament of Owls deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "linger",
      "ranks": 1
@@ -16245,9 +16245,9 @@
     {
      "id": "stun",
      "name": "Terrified Prey",
-     "text": "Who Apocalypse Dragon hits is stunned 10 frames longer.",
+     "text": "Apocalypse Dragon deals 10% more damage.",
      "fx": {
-      "hitstun": 10
+      "damage": 10
      },
      "parent": "linger",
      "ranks": 1

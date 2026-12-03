@@ -36,14 +36,14 @@ def bone_king():
     slam = action(
         d + "grave_slam.tres", "grave_slam", "Grave Slam",
         "Drives the halberd into the ground: a ring of bone around him, after a long wind-up.",
-        startup=64, active=6, recovery=54, damage=66, hitstun=40, blockstun=16, poise="super", hitstop=16,
+        startup=64, active=6, recovery=54, damage=66, poise="super", hitstop=16,
         area_radius=120, push_distance=70, push_frames=10, is_special=True, hit_status=STATUS("staggered"), **TELEGRAPH)
     toss_shot = projectile(d + "bone_toss_projectile.tres", speed=260, lifetime=80, radius=24,
                            spawn_distance=50)
     toss = action(
         d + "bone_toss.tres", "bone_toss", "Bone Toss",
         "Hurls a spinning thigh bone down the line: slow to throw, heavy to catch.",
-        startup=48, active=4, recovery=50, damage=58, hitstun=34, blockstun=16, poise="heavy", hitstop=14,
+        startup=48, active=4, recovery=50, damage=58, poise="heavy", hitstop=14,
         is_special=True, projectile=toss_shot, hit_status=STATUS("bleeding"), **TELEGRAPH)
     roar = action(
         d + "bone_roar.tres", "bone_roar", "Bone Roar",
@@ -55,7 +55,7 @@ def bone_king():
     spires = action(
         d + "bone_spires.tres", "bone_spires", "Bone Spires",
         "Stamps the halberd: spires of bone burst up under each of you and across the floor. The rings show where.",
-        startup=70, active=4, recovery=60, damage=58, hitstun=34, blockstun=16, poise="heavy", hitstop=14,
+        startup=70, active=4, recovery=60, damage=58, poise="heavy", hitstop=14,
         is_special=True, projectile=spire_shot, hit_status=STATUS("bleeding"), **TELEGRAPH)
     fury_buff = buff(d + "kingly_fury_buff.tres", "kingly_fury", "Kingly Fury", duration=3600,
                      move_speed_percent=115, action_speed_percent=115)
@@ -96,7 +96,7 @@ def lich():
     orb = action(
         d + "soul_orb.tres", "soul_orb", "Soul Orb",
         "Lets a pale orb drift toward you: it bursts where the ring shows when its time is up.",
-        startup=52, active=4, recovery=54, damage=56, hitstun=34, blockstun=16, poise="heavy", hitstop=14,
+        startup=52, active=4, recovery=54, damage=56, poise="heavy", hitstop=14,
         is_special=True, projectile=orb_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     circle_zone = projectile(d + "grave_circle_zone.tres", speed=0, lifetime=330, radius=130, spawn_distance=0,
                              max_hits=5, hit_interval=60)
@@ -104,7 +104,7 @@ def lich():
         d + "grave_circle.tres", "grave_circle", "Grave Circle",
         "Bony hands claw out of the floor in a ring and stay there for a few seconds: they hold whoever stands "
         "in it, and keep clawing while you do.",
-        startup=66, active=6, recovery=50, damage=32, hitstun=30, blockstun=14, poise="super", hitstop=14,
+        startup=66, active=6, recovery=50, damage=32, poise="super", hitstop=14,
         is_special=True, projectile=circle_zone, hit_status=STATUS("rooted"), **TELEGRAPH)
     raise_thralls = action(
         d + "raise_thralls.tres", "raise_thralls", "Raise Thralls",
@@ -141,7 +141,7 @@ def lich():
                            spawn_distance=30)
     bolt = action(
         d + "soul_bolt.tres", "soul_bolt", "Soul Bolt", "A small, slow bolt of cold that slows whoever it hits.",
-        startup=40, active=3, recovery=60, damage=14, hitstun=16, blockstun=8, poise="light", hitstop=8,
+        startup=40, active=3, recovery=60, damage=14, poise="light", hitstop=8,
         is_special=True, projectile=bolt_shot, hit_status=STATUS("slowed"))
     thrall_ai = ai(d + "thrall_ai.tres", aggro_range=700, spacing=220, spacing_tolerance=30, light_weight=20,
                    medium_weight=0, heavy_weight=0, special_weight=45, attack_cooldown_min=90,
@@ -174,23 +174,23 @@ def grave_knight():
     bash = action(
         d + "shield_bash.tres", "shield_bash", "Shield Bash",
         "Slams the shield into whoever is in front of him: slow, and it staggers.",
-        startup=34, active=6, recovery=58, damage=74, hitstun=42, blockstun=16, poise="super", hitstop=16,
+        startup=34, active=6, recovery=58, damage=74, poise="super", hitstop=16,
         reach=62, half_width=56, push_distance=70, push_frames=10, is_special=True, hit_status=STATUS("staggered"), **TELEGRAPH)
     wall = action(
         d + "shield_wall.tres", "shield_wall", "Shield Wall",
         "Raises the tower shield and walks forward: hits from the front bounce off. Go around, or wait for the bash.",
-        startup=40, active=70, recovery=1, damage=22, hitstun=14, blockstun=10, poise="light", hitstop=8,
+        startup=40, active=70, recovery=1, damage=22, poise="light", hitstop=8,
         reach=56, half_width=48, push_distance=40, push_frames=8, is_special=True, move_distance=160, move_start=40, move_frames=70, guard_cut_percent=100, max_boss_phase=0,
         next_action=bash, **TELEGRAPH)
     charge = action(
         d + "grave_charge.tres", "grave_charge", "Grave Charge",
         "Lowers the sword and charges in a straight line: whatever stands in the lane is run over.",
-        startup=56, active=14, recovery=72, damage=62, hitstun=40, blockstun=16, poise="heavy", hitstop=16,
+        startup=56, active=14, recovery=72, damage=62, poise="heavy", hitstop=16,
         reach=40, half_width=50, push_distance=80, push_frames=10, is_special=True, move_distance=380, move_start=56, move_frames=14, **TELEGRAPH)
     rend = action(
         d + "dread_rend.tres", "dread_rend", "Dread Rend",
         "With both hands on the greatsword, a long thrust that tears through everything in front of him.",
-        startup=62, active=8, recovery=56, damage=84, hitstun=44, blockstun=18, poise="super", hitstop=18,
+        startup=62, active=8, recovery=56, damage=84, poise="super", hitstop=18,
         reach=130, half_width=44, push_distance=80, push_frames=10, is_special=True, min_boss_phase=1, **TELEGRAPH)
     toss_shot = projectile(d + "shield_toss_projectile.tres", speed=320, lifetime=70, radius=30,
                            spawn_distance=50)
@@ -199,7 +199,7 @@ def grave_knight():
     toss = action(
         d + "shield_toss.tres", "shield_toss", "Shield Toss",
         "Flings the shield away: it flies down the line, and he fights faster without it.",
-        startup=50, active=4, recovery=44, damage=64, hitstun=36, blockstun=16, poise="heavy", hitstop=14,
+        startup=50, active=4, recovery=44, damage=64, poise="heavy", hitstop=14,
         is_special=True, projectile=toss_shot, self_buff=unburdened, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=70, light_weight=25, medium_weight=25, heavy_weight=20,
                  special_weight=30, attack_cooldown_min=70, attack_cooldown_max=130)

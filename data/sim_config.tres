@@ -28,6 +28,7 @@ super_bars = 3
 super_bar_size = 100
 super_gain_milli_per_damage = 242
 super_taken_milli_per_damage = 121
+block_stun_frames = 14
 arena_half_width = 560
 arena_half_height = 400
 loot = ExtResource("4_loot")

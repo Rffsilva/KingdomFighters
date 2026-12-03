@@ -138,9 +138,9 @@ static func modifiers(a: ActionData) -> Array:
 	if hits and a.push_distance > 4:
 		list.append({"id": "pull", "name": "Drawing", "text": "%s pulls enemies in instead of knocking them away." % name,
 			"fx": {"pull": true}})
-	if hits and a.hitstun > 0:
-		list.append({"id": "stun", "name": "Stunning", "text": "Who %s hits is stunned 10 frames longer." % name,
-			"fx": {"hitstun": 10}})
+	if hits:
+		list.append({"id": "stun", "name": "Heavy-handed", "text": "%s deals 10%% more damage." % name,
+			"fx": {"damage": 10}})
 	list.append({"id": "swift", "name": "Swift", "text": "%s starts and recovers faster." % name,
 		"fx": {"startup": -maxi(2, a.startup / 4), "recovery": -maxi(3, a.recovery / 5)}})
 	if not a.cancels_anything:
