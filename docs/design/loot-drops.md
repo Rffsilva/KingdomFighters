@@ -2,14 +2,14 @@
 
 What drops in a dungeon, where and how often. **Baselines decided 2026-10-25**: the structure is decided, every number below is a starting point that will be tweaked, so each one lives in data (the dungeon theme or a loot table resource), never in code. **Built (2026-10-25): potions and the gold coin burst** (see [Built](#built)). **The chest's rolls and the account chest are built too** (2026-10-25, no reveal or screen yet).
 
-The gear itself (tiers, rarity, +levels, jewels of power, chance and chaos) comes from the itemization design: items have **no stats, only gem slots**, and always drop at **+0**. See [equipment-and-loot.md](equipment-and-loot.md).
+The gear itself (tiers, rarity, +levels, jewels of power, chance and chaos) comes from the itemization design: items roll **attributes by rarity** (no gems or sockets since 2026-11-05), and always drop at **+0**. See [equipment-and-loot.md](equipment-and-loot.md).
 
 ## Race Fighters pay extra (decided 2026-10-28, numbers Proposed)
-A named race Fighter drops 3 coins (3 gold a level each) and 2 potions on the floor, pays 150% of the Fighter rank's XP, and a floor that ends with one adds +1 gear, +1 jewel and +1 gem roll to every chest (never the Fighter's own gear, which would make drops archetype based). See [races.md](races.md#race-fighters-decided-and-built-2026-10-28-numbers-proposed).
+A named race Fighter drops 3 coins (3 gold a level each) and 2 potions on the floor, pays 150% of the Fighter rank's XP, and a floor that ends with one adds +1 gear and +1 jewel roll to every chest (never the Fighter's own gear, which would make drops archetype based). See [races.md](races.md#race-fighters-decided-and-built-2026-10-28-numbers-proposed).
 
 ## Rules
 - **Soldiers drop no gear** (grunts, champions, elites, fighters). Mini-bosses drop only gold and potions.
-- **Gear, jewels and gems come only from the end chest**, one per player (see [overview.md](overview.md#game-loop)).
+- **Gear and jewels come only from the end chest**, one per player (see [overview.md](overview.md#game-loop)).
 - **Floor drops are gold and potions only**, picked up by walking over them.
 - Every drop is decided from the dungeon seed, the player slot or the enemy's id, with `DungeonRng` (integer math), so every machine agrees.
 - **Each player's chest rolls alone** (decided 2026-10-25), from the dungeon seed and the player's slot: party size and teammates change nothing, and two players can find the same piece (the Kingdom Bank is where they share).
@@ -57,11 +57,10 @@ Each player's chest rolls on the tables below, by its depth (a dungeon's level; 
 |---|---|---|
 | Gear | 3, at every level | Weapon 40%, armor piece 60% (helm, gloves, chest and pants 15% each). 60% from the player's own archetype (its weapon families and armor sets, each family evenly), 40% from any archetype. **At least 1 of the 3 pieces is always the player's own archetype** (without that rule about 5% of chests would hold nothing usable) |
 | Jewel | 2 | Levels 1 and 2: Power 75%, Chance 25%. Level 3: Power 65%, Chance 25%, Chaos 10%. Level 4: Power 55%, Chance 25%, Chaos 20% |
-| Gem | 2 (+1 from the boss room, since 2026-10-27) | Small 70%, medium 25%, large 5%, then a kind: a weapon gem 50% (one of 29, leaning toward how the player fights), else an armor gem (one of 18) |
 | Gold | 1 lump | 100 gold x the monsters' level x the depth's share ([one loot level](#one-loot-level-2026-11-11)) |
 | Boss room bonus | level 4 | If the level's boss was killed (always, on level 4: the boss guards the chests): +2 gear rolls (at least Uncommon) and +1 jewel roll in every chest |
 
-Each gear roll picks a tier (numbered 1 to 4 since 2026-10-25: tier 1 needs an archetype's 6 starting points), then a rarity, **independent of the tier** (a tier 1 Rare is a good find: 3 gem slots on gear you can wear now). Rarity only sets gem slots (Normal 1, Uncommon 2, Rare 3 since 2026-10-27); legendary is left for later. Items drop with **empty** gem slots (decided 2026-10-25 with the gems: they are set at the Gemsmith). The tier's odds are in [one loot level](#one-loot-level-2026-11-11) since 2026-11-11 (they were columns of this table, by dungeon level); the rarity is set per depth:
+Each gear roll picks a tier (numbered 1 to 4 since 2026-10-25: tier 1 needs an archetype's 6 starting points), then a rarity, **independent of the tier** (a tier 1 Rare is a good find: 3 attributes on gear you can wear now). Rarity only sets gem slots (Normal 1, Uncommon 2, Rare 3 since 2026-10-27); legendary is left for later. Items drop with **empty** gem slots (decided 2026-10-25 with the gems: they are set at the Gemsmith). The tier's odds are in [one loot level](#one-loot-level-2026-11-11) since 2026-11-11 (they were columns of this table, by dungeon level); the rarity is set per depth:
 
 | Depth | Normal | Uncommon | Rare |
 |---|---|---|---|
@@ -113,17 +112,17 @@ At the Celestial Blacksmith, on the steps to +10, +11 and +12 (the Jewel of Chao
 
 ## Storage
 New items go to the **account-wide chest** (shared by the 5 characters), which holds **60 pieces** (decided 2026-10-25). The **Kingdom Bank** is a relatively big chest in the courtyard where players throw most of what they don't want, shared by the account's characters (decided 2026-10-25; **200 pieces**, built, see [below](#built-the-kingdom-chest)). Friends can't take from it in the Online courtyard yet (it lives in the player's own account).
-- **Jewels and gems stack in a pouch**: no slots, never overflow.
+- **Jewels stack in a pouch**: no slots, never overflow.
 - **Overflow becomes gold, automatically.** A piece that doesn't fit is sold: **25 gold × tier × rarity** (Normal 1, Uncommon 2, Rare 4), so a tier 4 Rare is 400. The chest reveal warns before the chest is broken when fewer than 3 slots are free.
-- **Duplicates** are allowed and never merged; an unwanted piece is Salvaged for its gems or sold. There is no other bad luck protection beyond the own-archetype piece.
+- **Duplicates** are allowed and never merged; an unwanted piece is Salvaged or sold. There is no other bad luck protection beyond the own-archetype piece.
 
 ## Potions (first to build)
 | Question | Baseline |
 |---|---|
-| Kinds | Health (red) and Mana (blue). Stamina refills fast on its own: no potion |
-| Effect | On pickup, no stored potions, no button. Health restores 25% of max Health, Mana 40% of max Mana |
+| Kinds | Health (red) only: there is no Mana or Stamina (since 2026-11-26) |
+| Effect | On pickup, no stored potions, no button. Health restores 25% of max Health |
 | Full resource | Not picked up while that resource is full, so it waits for a teammate |
-| Drop chance | Grunt 8%, Champion 20%, Elite 50%, Fighter 100%, mini-boss 2 guaranteed. A drop is Health 60% or Mana 40% (tuned 2026-11-06, Proposed; was 5 / 15 / 40 and 65 / 35) |
+| Drop chance | Grunt 8%, Champion 20%, Elite 50%, Fighter 100%, mini-boss 2 guaranteed. A drop is a Health potion (the Mana share went with Mana, 2026-11-26) |
 | Despawn | After 30 seconds, blinking for the last 6. At most 8 on the floor; the oldest vanishes first |
 | Co-op | The first player to walk over it who needs it takes it; only that player is healed |
 | Sound | A new soft bottle pickup sound, in the style of `gold_pickup` |

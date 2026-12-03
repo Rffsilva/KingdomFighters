@@ -2,7 +2,7 @@
 
 Design (Ricardo approved 2026-11-11): https://claude.ai/artifact/4SLRLJeiXgtgx4kpE8Hbjv
 
-The Kingdom owns an army hired with its treasury. A siege at threat 1 to 5 is fought on three lanes in front of the castle gate by the player's fighter and the Kingdom's soldiers, against waves of one race that end on a warlord. Dead soldiers are gone, survivors stay, a win pays, a loss costs the dead and a repair bill.
+The Kingdom owns an army hired with its treasury. A siege at threat 1 to 5 is fought on three lanes in front of the castle gate by the player's fighter (or up to three players Online, see Online lanes below) and the Kingdom's soldiers, against waves of one race that end on a warlord. Dead soldiers are gone, survivors stay, a win pays, a loss costs the dead and a repair bill.
 
 ## Built (tasks B1 to B8; open to players since 2026-11-12)
 

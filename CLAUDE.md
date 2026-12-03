@@ -37,12 +37,11 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | File | Covers |
 |---|---|
 | [docs/design/overview.md](docs/design/overview.md) | Concept, pillars, setting, game loop, missions, death and difficulty, multiplayer |
-| [docs/design/combat.md](docs/design/combat.md) | Action model, parry/block, hitstun, poise, cancels, dodge, resources, damage, scaling |
+| [docs/design/combat.md](docs/design/combat.md) | Action model, Block, hitstun, poise, cancels, dodge, resources, damage, scaling (the retired Stamina rule is in the archive) |
 | [docs/design/survivors.md](docs/design/survivors.md) | **Survivor mode** (built 2026-11-01, numbers Proposed): the Survive door's run, auto combat, hordes, soul shards, run-level cards, rewards; the wave Arena retired |
-| [docs/design/archive/combat-rework.md](docs/design/archive/combat-rework.md) | **Combat rework** (built 2026-10-26): Combo / Unique, 2 Specials + Super + Ultimate on the top buttons, off hands, poise bar, the Uniques table, build stages |
-| [docs/design/archive/parry-and-dual-wield.md](docs/design/archive/parry-and-dual-wield.md) | **Parry rewards and dual wield** (built 2026-10-30): Perfect parry, Stamina, stun, riposte, Mana and SG, deflect, streak and aura, cancel immunity; one-handed weapons in the off hand |
+| [docs/design/archive/](docs/design/archive/README.md) | **Archive**: retired designs kept for history (parry and dual wield, the combat rework, Ultimates, gems and sockets, the wave Arena); never build from them |
 | [docs/design/the-deep.md](docs/design/the-deep.md) | **The Deep** (built 2026-11-11, numbers Proposed): ten Depths of boss floors at level 30 + Depth, the sand clock, pay, Online |
-| [docs/design/battles.md](docs/design/battles.md) | **Battles, step 1** (built 2026-11-12, numbers Proposed): the Marshal, the Kingdom's army, sieges on three lanes, orders, spoils and losses; solo |
+| [docs/design/battles.md](docs/design/battles.md) | **Battles, step 1** (built 2026-11-12, numbers Proposed): the Marshal, the Kingdom's army, sieges on three lanes, orders, spoils and losses; solo or Online lanes (up to 3 players) |
 | [docs/design/castle.md](docs/design/castle.md) | **The castle, step 1** (built 2026-11-12, numbers Proposed): the great hall (the throne room, since 2026-11-14 part of the courtyard) and its stations, Food / Timber / Stone, eight buildings, sworn fighters; what is not built |
 | [docs/design/castle-management.md](docs/design/castle-management.md) | **Castle management and the passive tree** (built 2026-11-14, numbers Proposed): timed orders and a queue, the three Ages, the estate (six plots, eight outbuildings), six courtyard stops as buildings with levels, the Kingdom's passive tree (the Great Tree, 5 points a Kingdom level, never more power); skill `create-castle-building` |
 | [docs/design/realm.md](docs/design/realm.md) | **The realm map, steps 1 and 2** (built 2026-11-14, numbers Proposed): one map per Kingdom, 36 territories taken from the races in attack sieges, gold per hour from held land, the map table; upgrades, governors, Hold and raids by the races; what is not built |
@@ -50,19 +49,31 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | [docs/design/guidance.md](docs/design/guidance.md) | **Guidance** (built 2026-11-02, numbers Proposed): guide arrow, one line tips, button legend, plain sentence on cards, "?" help, the run's lesson, the Hints switch |
 | [docs/design/online-combat.md](docs/design/online-combat.md) | **Combat for online play** (rules built 2026-12-02, numbers Proposed; the netcode half not built): no flinch on players, stops only from control Skills and the poise bar, cast times and painted enemy attacks, the owner decides in party play (no rollback), build steps |
 | [docs/design/roles-and-stats.md](docs/design/roles-and-stats.md) | **Roles, stats and Skills** (decided 2026-11-26, not built; wins over the stat, combat and Skill docs): Precision, four schools, no Mana or Stamina, Block on the Unique button, three Skills, roles like WoW, hybrid signatures, 12 Skills per class that grow with use; wars parked |
+| [docs/design/class-identity.md](docs/design/class-identity.md) | **Class identity and the Skill chart** (built 2026-10-31, numbers Proposed) |
+| [docs/design/skill-rework.md](docs/design/skill-rework.md) | **Skill rework 2** (2026-11-03): Skill quests, the Skill book, controls; the Ultimate and Super-modifier parts are superseded |
+| [docs/design/skill-quests.md](docs/design/skill-quests.md) | **Skill quests v3**: quests that make sense for each Skill |
+| [docs/design/combat-options.md](docs/design/combat-options.md) | **Combat options** (built 2026-11-01): the account setting that automates attack kinds |
+| [docs/design/boss-uniques.md](docs/design/boss-uniques.md) | **Boss Uniques** (proposal, 2026-11-05) |
+| [docs/design/weapon-customization.md](docs/design/weapon-customization.md) | **Weapon customization** (built 2026-11-03, numbers Proposed) |
+| [docs/design/first-hour.md](docs/design/first-hour.md) | **The first hour** (built 2026-11-02): what a new player sees and does |
+| [docs/design/menu-ui.md](docs/design/menu-ui.md) | **Menu UI** (2026-11-01, Proposed) |
+| [docs/design/online-slim.md](docs/design/online-slim.md) | **Slim Online** (2026-11-01, Proposed): where the cost of monsters really is |
+| [docs/design/netcode-probe.md](docs/design/netcode-probe.md) | **Netcode probe**: PartySession (rollback) and OwnerSession (the owner decides) |
+| [docs/design/open-world.md](docs/design/open-world.md) | **Open World** (proposal, 2026-11-05): lands, field bosses, gods |
+| [goblin-lands](docs/design/goblin-lands.md), [orc-lands](docs/design/orc-lands.md), [troll-lands](docs/design/troll-lands.md), [barrowfields](docs/design/barrowfields.md), [ember-marches](docs/design/ember-marches.md), [dragonkin-lands](docs/design/dragonkin-lands.md) | **The six Open World lands**, one doc each: zone, camps, field bosses, god |
 | [docs/design/controls.md](docs/design/controls.md) | Button layout, two-button input rule |
-| [docs/design/skills.md](docs/design/skills.md) | Skills: Specials, Supers, Ultimates, roguelike offers, mentoring |
+| [docs/design/skills.md](docs/design/skills.md) | Skills: Specials, Supers, mentoring, the preset classes' Skill lists (Ultimates and the offer raffle are in the archive) |
 | [docs/design/quests.md](docs/design/quests.md) | **Quests** (built 2026-10-28, rewards Proposed): the ordered chain from the tutorial to level 30 and maxed out gear, side quests, progress, rewards, tracker and log |
-| [docs/design/skill-upgrades.md](docs/design/skill-upgrades.md) | **Skill upgrades** (built 2026-10-27): the starting kit, learn-or-upgrade at each Skill pick, the 3 tier upgrade trees, the tree screen (tags and Resonance removed 2026-10-28) |
+| [docs/design/skill-upgrades.md](docs/design/skill-upgrades.md) | **Skill trees** (built 2026-12-02): Skills level by use, one tree of about 8 nodes each; the old 3-tier upgrades are in the archive |
 | [docs/design/skill-purposes.md](docs/design/skill-purposes.md) | **Skill purposes** (decided 2026-10-26, tagged by `tools/skill_purposes.py`): each Skill's one primary job (combo starter / extender / finisher, reversal for Specials, mobility, control, crowd clear, ...) |
 | [docs/design/skill-design-guide.md](docs/design/skill-design-guide.md) | **Skill design guide**: the Skill star chart (8 axes, plus Poise for Specials), budgets, recording each Skill's chart values |
 | [docs/design/weapon-attack-design.md](docs/design/weapon-attack-design.md) | **Weapon attack design**: what light, medium and heavy are for, the weapon attack star chart (8 axes), budgets per button, one hit per target |
-| [docs/design/equipment-and-loot.md](docs/design/equipment-and-loot.md) | Weapons, armor, items, rarities, gems and crafting |
+| [docs/design/equipment-and-loot.md](docs/design/equipment-and-loot.md) | Weapons, armor, items, rarities, attributes (gems are in the archive) |
 | [docs/design/progression.md](docs/design/progression.md) | Stats, leveling, family |
-| [docs/design/soft-classes/](docs/design/soft-classes/README.md) | **Soft class system (partly built)**: 4 combat stats + secondary stats, defenses from armor types, weapon types (Melee, Ranged, Magic, Holy), one scaling per weapon feeding Power, weapon families, archetypes, Skill stat requirements |
+| [docs/design/soft-classes/](docs/design/soft-classes/README.md) | **Soft class system (partly built; roles-and-stats.md wins)**: stats, defenses from armor types, weapon types (Melee, Ranged, Magic, Holy), weapon families, archetypes, Skill stat requirements |
 | [docs/design/dungeons.md](docs/design/dungeons.md) | **Dungeons**: the map generator (seeded, 4 levels per theme, rooms, chests; no doors), data format, previews |
 | [docs/design/experience.md](docs/design/experience.md) | **Experience** (baselines, tweakable): dungeon level vs monster level, XP per kill, the party split, the end chest's XP, the level curve |
-| [docs/design/arena.md](docs/design/arena.md) | **Arena removed** (2026-11-01: the wave Arena's code is gone, a short note on what it was) and the **Duel Pit** (now at the tiltyard) |
+| [docs/design/arena.md](docs/design/arena.md) | **The Duel Pit** (now at the tiltyard); the wave Arena note is in the archive |
 | [docs/design/loot-drops.md](docs/design/loot-drops.md) | **Loot drops** (baselines, tweakable): end chest rolls, tier and rarity odds, gold, potions, difficulty bonuses |
 | [docs/design/bosses.md](docs/design/bosses.md) | **Bosses**: slow, telegraphed, heavy hitting; the boss kit (phases, summons, Ward, bombs), the Crypt's three goblin bosses |
 | [docs/design/races.md](docs/design/races.md) | **Races and unit types**: the 8-stat race star chart, the flexible budget, passives, Grunts, Champions, Elites, Fighters, Bosses |
