@@ -2,15 +2,15 @@ class_name AttributeTable
 extends Resource
 ## Every attribute kind a piece of gear can roll (data/attributes/attribute_table.tres,
 ## written by tools/gen_attributes.py). The file and class keep their old name, from
-## the gems they began as (2026-11-05: gems are gone, the same effects are now
+## the attributes they began as (2026-11-05: attributes are gone, the same effects are now
 ## attributes rolled on the piece). An attribute is an int code,
 ## `kind index * 3 + size` (a small, medium or large roll).
 
 const SIZES := 3
 const SIZE_NAMES := ["Small", "Medium", "Large"]
 
-@export var gems: Array[AttributeData] = []
-## A gem in a two-handed weapon is worth this percent (one-handed: 100).
+@export var attributes: Array[AttributeData] = []
+## A attribute in a two-handed weapon is worth this percent (one-handed: 100).
 @export var two_handed_percent := 120
 ## Attributes by rarity: Normal 0, Uncommon 1, Rare 2. A drop rolls them (see
 ## ChestRoller); nothing sets or removes one afterwards.
@@ -31,27 +31,27 @@ func size_of(code_: int) -> int:
 
 
 func attribute_of(code_: int) -> AttributeData:
-	return gems[canonical(code_) / SIZES] if code_ >= 0 and kind_of(code_) < gems.size() else null
+	return attributes[canonical(code_) / SIZES] if code_ >= 0 and kind_of(code_) < attributes.size() else null
 
 
 ## A retired kind's code as the code of the kind it became (same size); any other code as it is.
 func canonical(code_: int) -> int:
 	var k := kind_of(code_)
-	if code_ < 0 or k >= gems.size() or gems[k].retired_into == &"":
+	if code_ < 0 or k >= attributes.size() or attributes[k].retired_into == &"":
 		return code_
-	for target in gems.size():
-		if gems[target].id == gems[k].retired_into:
+	for target in attributes.size():
+		if attributes[target].id == attributes[k].retired_into:
 			return code(target, size_of(code_))
 	return code_
 
 
-## True for a kind that no longer exists as its own gem (never rolled, never listed).
+## True for a kind that no longer exists as its own attribute (never rolled, never listed).
 func is_retired(code_: int) -> bool:
 	return canonical(code_) != code_
 
 
 func code_count() -> int:
-	return gems.size() * SIZES
+	return attributes.size() * SIZES
 
 
 func effect_of(code_: int) -> int:
@@ -79,7 +79,7 @@ func slots(rarity: int) -> int:
 ## The kind indexes of one face, in table order.
 func kinds_of_face(face: int) -> Array[int]:
 	var out: Array[int] = []
-	for k in gems.size():
-		if gems[k].face == face and gems[k].retired_into == &"":
+	for k in attributes.size():
+		if attributes[k].face == face and attributes[k].retired_into == &"":
 			out.append(k)
 	return out

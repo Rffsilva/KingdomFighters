@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless tests for the gem rework (docs/design/equipment-and-loot.md, Gems
+## Headless tests for the attribute rework (docs/design/equipment-and-loot.md, Attributes
 ## and Crafting), whose effects are attributes now (2026-11-05): their effects
 ## and the chest's lean. Run with:
 ##   godot --headless --path . --script res://tests/test_attribute_rework.gd
@@ -24,10 +24,10 @@ func _init() -> void:
 	PoiseLegacy.apply(CONFIG)
 	_test_table()
 	_test_thorns_and_barbs()
-	_test_status_gems()
-	_test_hit_gems()
-	_test_cost_gems()
-	_test_body_gems()
+	_test_status_attributes()
+	_test_hit_attributes()
+	_test_cost_attributes()
+	_test_body_attributes()
 	_test_block_and_status_time()
 	_test_chest_lean()
 	_test_drawn_sizes()
@@ -46,17 +46,17 @@ func _check(ok: bool, what: String) -> void:
 
 
 func _code(id: StringName, size: int) -> int:
-	for k in TABLE.gems.size():
-		if TABLE.gems[k].id == id:
+	for k in TABLE.attributes.size():
+		if TABLE.attributes[k].id == id:
 			return TABLE.code(k, size)
 	return -1
 
 
-func _gemmed(item: Resource, ids_sizes: Array) -> Resource:
-	var gems: Array[int] = []
+func _with_attributes(item: Resource, ids_sizes: Array) -> Resource:
+	var attributes: Array[int] = []
 	for pair in ids_sizes:
-		gems.append(_code(pair[0], pair[1]))
-	return GearInstance.make(item, 2, gems)
+		attributes.append(_code(pair[0], pair[1]))
+	return GearInstance.make(item, 2, attributes)
 
 
 ## The player (weapons `main` and `off`, armor `worn`) at 0 and a standing dummy
@@ -94,14 +94,14 @@ func _idle(sim: CombatSim, ticks: int) -> Array[Dictionary]:
 
 func _test_table() -> void:
 	_check(TABLE.slots_by_rarity == [0, 1, 2, 1], "Normal 0, Uncommon 1, Rare 2, Unique 1 attributes")
-	for g in TABLE.gems:
+	for g in TABLE.attributes:
 		if g.face == AttributeData.Face.ARMOR and g.retired_into == &"":
 			_check(g.description.begins_with("Add") or g.description.begins_with("Reduce")
-				or g.description.begins_with("Increase"), "%s: armor gems Add, Reduce or Increase" % g.id)
+				or g.description.begins_with("Increase"), "%s: armor attributes Add, Reduce or Increase" % g.id)
 
 
 func _thorns_armor(size: int) -> ArmorData:
-	return _gemmed(CHESTPLATE, [[&"thorns", size]])
+	return _with_attributes(CHESTPLATE, [[&"thorns", size]])
 
 
 func _test_thorns_and_barbs() -> void:
@@ -116,7 +116,7 @@ func _test_thorns_and_barbs() -> void:
 		"a large Thorns hurts the attacker by 12 (%d)" % thorns)
 	# Barbs: the hit also deals a share of the wearer's own Thorns.
 	var plain := _sim(HAMMER, null, [_thorns_armor(2)], [])
-	var barbs := _sim(_gemmed(HAMMER, [[&"barbs", 2]]), null, [_thorns_armor(2)], [])
+	var barbs := _sim(_with_attributes(HAMMER, [[&"barbs", 2]]), null, [_thorns_armor(2)], [])
 	for s in [plain, barbs]:
 		_press(s, true)
 		_idle(s, 60)
@@ -124,7 +124,7 @@ func _test_thorns_and_barbs() -> void:
 	var lost_barbs: int = barbs.fighters[1].max_health() * 1000 - barbs.fighters[1].health_milli
 	_check(lost_plain > 0 and lost_barbs - lost_plain == 12 * 1000, "a large Barbs adds all of a large Thorns to the hit (%d)" % (
 		(lost_barbs - lost_plain) / 1000))
-	var no_thorns := _sim(_gemmed(HAMMER, [[&"barbs", 2]]))
+	var no_thorns := _sim(_with_attributes(HAMMER, [[&"barbs", 2]]))
 	var none := _sim(HAMMER)
 	for s in [no_thorns, none]:
 		_press(s, true)
@@ -132,8 +132,8 @@ func _test_thorns_and_barbs() -> void:
 	_check(no_thorns.fighters[1].health_milli == none.fighters[1].health_milli, "Barbs does nothing without Thorns")
 
 
-func _test_status_gems() -> void:
-	var sim := _sim(_gemmed(HAMMER, [[&"rending", 2]]))
+func _test_status_attributes() -> void:
+	var sim := _sim(_with_attributes(HAMMER, [[&"rending", 2]]))
 	var seen := 0
 	for hit in 40:
 		sim.fighters[1].health_milli = sim.fighters[1].max_health() * 1000
@@ -151,12 +151,12 @@ func _test_status_gems() -> void:
 		for e in _idle(plain, 50):
 			if e.type == "status" and e.status != &"stunned":
 				none += 1
-	_check(none == 0, "without the gem no status is caused")
+	_check(none == 0, "without the attribute no status is caused")
 
 
-func _test_hit_gems() -> void:
+func _test_hit_attributes() -> void:
 	# Executioner: more damage to a target under 30% Health.
-	var hurt := _sim(_gemmed(HAMMER, [[&"executioner", 2]]))
+	var hurt := _sim(_with_attributes(HAMMER, [[&"executioner", 2]]))
 	var hurt_plain := _sim(HAMMER)
 	for s in [hurt, hurt_plain]:
 		s.fighters[1].health_milli = s.fighters[1].max_health() * 100
@@ -165,14 +165,14 @@ func _test_hit_gems() -> void:
 	var d_gem: int = hurt.fighters[1].max_health() * 100 - hurt.fighters[1].health_milli
 	var d_plain: int = hurt_plain.fighters[1].max_health() * 100 - hurt_plain.fighters[1].health_milli
 	_check(d_gem > d_plain, "Executioner hits a weakened target harder (%d vs %d)" % [d_gem, d_plain])
-	var healthy := _sim(_gemmed(HAMMER, [[&"executioner", 2]]))
+	var healthy := _sim(_with_attributes(HAMMER, [[&"executioner", 2]]))
 	var healthy_plain := _sim(HAMMER)
 	for s in [healthy, healthy_plain]:
 		_press(s, true)
 		_idle(s, 60)
 	_check(healthy.fighters[1].health_milli == healthy_plain.fighters[1].health_milli, "and leaves a healthy target alone")
 	# Riposte: more damage for a moment after a parry.
-	var rip := _sim(_gemmed(HAMMER, [[&"riposte", 2]]))
+	var rip := _sim(_with_attributes(HAMMER, [[&"riposte", 2]]))
 	var rip_plain := _sim(HAMMER)
 	rip.fighters[0].riposte_ticks = 100
 	for s in [rip, rip_plain]:
@@ -180,7 +180,7 @@ func _test_hit_gems() -> void:
 		_idle(s, 60)
 	_check(rip.fighters[1].health_milli < rip_plain.fighters[1].health_milli, "Riposte adds damage while the parry is fresh")
 	# Breaker: more poise damage.
-	var brk := _sim(_gemmed(HAMMER, [[&"breaker", 2]]))
+	var brk := _sim(_with_attributes(HAMMER, [[&"breaker", 2]]))
 	var brk_plain := _sim(HAMMER)
 	for s in [brk, brk_plain]:
 		_press(s, true)
@@ -188,7 +188,7 @@ func _test_hit_gems() -> void:
 	_check(brk.fighters[1].poise_milli > brk_plain.fighters[1].poise_milli or brk.fighters[1].status == FighterState.Status.HITSTUN,
 		"Breaker adds poise damage")
 	# Momentum: a hit speeds the attacker up for a moment.
-	var mo := _sim(_gemmed(HAMMER, [[&"momentum", 2]]))
+	var mo := _sim(_with_attributes(HAMMER, [[&"momentum", 2]]))
 	var mo_plain := _sim(HAMMER)
 	var base_speed := mo.move_speed_of(mo.fighters[0])
 	_press(mo, true)
@@ -196,9 +196,9 @@ func _test_hit_gems() -> void:
 	_check(mo.fighters[0].momentum_ticks > 0 and mo.move_speed_of(mo.fighters[0]) > base_speed, "Momentum speeds up after a hit")
 	_press(mo_plain, true)
 	_idle(mo_plain, 40)
-	_check(mo_plain.fighters[0].momentum_ticks == 0, "and only with the gem")
+	_check(mo_plain.fighters[0].momentum_ticks == 0, "and only with the attribute")
 	# Reach: a longer hitbox.
-	var long_reach := _sim(_gemmed(HAMMER, [[&"reach", 2]]))
+	var long_reach := _sim(_with_attributes(HAMMER, [[&"reach", 2]]))
 	var short_reach := _sim(HAMMER)
 	for s in [long_reach, short_reach]:
 		s.fighters[0].action = HAMMER.light_attack
@@ -206,8 +206,8 @@ func _test_hit_gems() -> void:
 	var tip_short: int = short_reach.hitbox_corners(short_reach.fighters[0])[1].x
 	_check(tip_long - tip_short == 16 * CombatSim.UNITS_PER_PX, "a large Reach adds 16 px (%d)" % ((tip_long - tip_short) / CombatSim.UNITS_PER_PX))
 	# Lifesteal heals from Skill damage too; an old Siphon Soul counts as a Lifesteal.
-	var siphon := _sim(_gemmed(WAND, [[&"lifesteal", 2]]))
-	var old_siphon := _sim(_gemmed(WAND, [[&"siphon_soul", 2]]))
+	var siphon := _sim(_with_attributes(WAND, [[&"lifesteal", 2]]))
+	var old_siphon := _sim(_with_attributes(WAND, [[&"siphon_soul", 2]]))
 	var siphon_plain := _sim(WAND)
 	for s in [siphon, old_siphon, siphon_plain]:
 		s.fighters[0].health_milli = 50000
@@ -216,13 +216,13 @@ func _test_hit_gems() -> void:
 	_check(siphon.fighters[0].health_milli > siphon_plain.fighters[0].health_milli, "Lifesteal heals from a Special that hits")
 	_check(old_siphon.fighters[0].health_milli == siphon.fighters[0].health_milli, "an old Siphon Soul heals like a Lifesteal")
 	_check(not GearAttributes.TABLE.kinds_of_face(AttributeData.Face.WEAPON).has(_kind(&"siphon_soul")), "Siphon Soul is no longer rolled or listed")
-	# Soul Tap and Wellspring (the Mana gems) are retired: old ones count as Surge and Regrowth.
+	# Soul Tap and Wellspring (the Mana attributes) are retired: old ones count as Surge and Regrowth.
 	_check(GearAttributes.TABLE.canonical(GearAttributes.TABLE.code(_kind(&"soul_tap"), 1)) == GearAttributes.TABLE.code(_kind(&"surge"), 1),
 		"an old Soul Tap is a Surge of the same size")
 	_check(GearAttributes.TABLE.canonical(GearAttributes.TABLE.code(_kind(&"wellspring"), 1)) == GearAttributes.TABLE.code(_kind(&"regrowth"), 1),
 		"an old Wellspring is a Regrowth of the same size")
 	# Reprisal: being hit fills the wearer's gauge.
-	var rep := _sim(HAMMER, null, [], [_gemmed(CHESTPLATE, [[&"reprisal", 2]])])
+	var rep := _sim(HAMMER, null, [], [_with_attributes(CHESTPLATE, [[&"reprisal", 2]])])
 	var rep_plain := _sim(HAMMER)
 	for s in [rep, rep_plain]:
 		_press(s, true)
@@ -230,16 +230,16 @@ func _test_hit_gems() -> void:
 	_check(rep.fighters[1].super_milli > rep_plain.fighters[1].super_milli, "Reprisal fills the Super gauge of whoever is hit")
 
 
-func _test_cost_gems() -> void:
+func _test_cost_attributes() -> void:
 	# Quickcast: a Special plays faster.
 	var slow := _sim(WAND)
-	var fast := _sim(_gemmed(WAND, [[&"quickcast", 2], [&"quickcast", 2], [&"quickcast", 2]]))
+	var fast := _sim(_with_attributes(WAND, [[&"quickcast", 2], [&"quickcast", 2], [&"quickcast", 2]]))
 	for s in [slow, fast]:
 		_press(s, false, true)
 		_idle(s, 8)
 	_check(fast.fighters[0].action_tick > slow.fighters[0].action_tick, "Quickcast plays a Special faster")
 	# Echo: a Special sometimes starts no cooldown.
-	var echo := _sim(_gemmed(WAND, [[&"echo", 2], [&"echo", 2], [&"echo", 2]]))
+	var echo := _sim(_with_attributes(WAND, [[&"echo", 2], [&"echo", 2], [&"echo", 2]]))
 	var free := 0
 	for k in 20:
 		echo.fighters[0].health_milli = 100000
@@ -250,20 +250,20 @@ func _test_cost_gems() -> void:
 	_check(free > 0, "Echo makes some Specials free (%d of 20)" % free)
 
 
-func _test_body_gems() -> void:
+func _test_body_attributes() -> void:
 	var base := _sim(HAMMER)
-	var worn := _sim(HAMMER, null, [_gemmed(CHESTPLATE, [[&"recall", 2]]),
-		_gemmed(HELM, [[&"stoic", 2], [&"regrowth", 2], [&"vitality", 0]])])
+	var worn := _sim(HAMMER, null, [_with_attributes(CHESTPLATE, [[&"recall", 2]]),
+		_with_attributes(HELM, [[&"stoic", 2], [&"regrowth", 2], [&"vitality", 0]])])
 	var f := worn.fighters[0]
 	var b := base.fighters[0]
 	var plain_cd := base.cooldown_ticks_of(b, FIREBALL)
 	_check(worn.cooldown_ticks_of(f, FIREBALL) == plain_cd * 92 / 100, "Recall (8%) shortens a Special's cooldown")
 	_check(GearAttributes.TABLE.canonical(GearAttributes.TABLE.code(_kind(&"ward"), 2)) == GearAttributes.TABLE.code(_kind(&"bulwark"), 2),
-		"an old Ward gem is a Bulwark of the same size")
+		"an old Ward attribute is a Bulwark of the same size")
 	_check(GearAttributes.TABLE.attribute_of(GearAttributes.TABLE.code(_kind(&"quickmend"), 0)).id == &"bulwark", "an old Quickmend is a Bulwark")
 	_check(not GearAttributes.TABLE.kinds_of_face(AttributeData.Face.ARMOR).has(_kind(&"ward")), "Ward is no longer rolled or listed")
-	_check(worn.poise_max_of(f) == base.poise_max_of(b), "an old Stoic gem leaves the poise bar alone")
-	_check(f.stats.armor_attribute(AttributeData.Effect.ADD_MAX_POISE) == 0, "no worn gem adds to the poise bar")
+	_check(worn.poise_max_of(f) == base.poise_max_of(b), "an old Stoic attribute leaves the poise bar alone")
+	_check(f.stats.armor_attribute(AttributeData.Effect.ADD_MAX_POISE) == 0, "no worn attribute adds to the poise bar")
 	_check(not GearAttributes.TABLE.kinds_of_face(AttributeData.Face.ARMOR).has(_kind(&"stoic")), "Stoic is no longer rolled or listed")
 	f.health_milli = 10000
 	b.health_milli = 10000
@@ -275,7 +275,7 @@ func _test_body_gems() -> void:
 func _test_block_and_status_time() -> void:
 	# Steadfast shortens a status on the wearer.
 	var burning: BuffData = preload("res://data/statuses/burning.tres")
-	var steadfast := _sim(HAMMER, null, [_gemmed(CHESTPLATE, [[&"steadfast", 2]])])
+	var steadfast := _sim(HAMMER, null, [_with_attributes(CHESTPLATE, [[&"steadfast", 2]])])
 	var normal := _sim(HAMMER)
 	steadfast.apply_status(steadfast.fighters[0], burning)
 	normal.apply_status(normal.fighters[0], burning)
@@ -289,7 +289,7 @@ func _skill_gems_dropped(stats: FighterStats) -> int:
 	for seed_value in 150:
 		var loot := ChestRoller.roll(config, pool, 4, 30, 0, &"barbarian", seed_value + 1, 0, false, stats)
 		for piece in loot.gear:
-			for code in piece.gems:
+			for code in piece.attributes:
 				if TABLE.attribute_of(code).scope == AttributeData.Scope.SKILLS:
 					total += 1
 	return total
@@ -306,14 +306,14 @@ func _test_chest_lean() -> void:
 ## The view draws Wide Cast's bigger area and Reach's longer swing from the same
 ## numbers the hitbox uses.
 func _test_drawn_sizes() -> void:
-	var wide := _sim(_gemmed(WAND, [[&"wide_cast", 2]]))
+	var wide := _sim(_with_attributes(WAND, [[&"wide_cast", 2]]))
 	var plain := _sim(WAND)
 	var nova: ActionData = load("res://data/specials/arcane_nova.tres")
 	for s in [wide, plain]:
 		s.fighters[0].action = nova
 	_check(nova.area_radius > 0 and wide.area_radius_of(wide.fighters[0]) > plain.area_radius_of(plain.fighters[0]),
 		"Wide Cast widens the drawn area")
-	var reach := _sim(_gemmed(HAMMER, [[&"reach", 2]]))
+	var reach := _sim(_with_attributes(HAMMER, [[&"reach", 2]]))
 	var reach_plain := _sim(HAMMER)
 	_press(reach, true)
 	_press(reach_plain, true)
@@ -322,7 +322,7 @@ func _test_drawn_sizes() -> void:
 
 
 func _kind(id: StringName) -> int:
-	for k in GearAttributes.TABLE.gems.size():
-		if GearAttributes.TABLE.gems[k].id == id:
+	for k in GearAttributes.TABLE.attributes.size():
+		if GearAttributes.TABLE.attributes[k].id == id:
 			return k
 	return -1

@@ -202,7 +202,7 @@ func _test_gambler() -> void:
 				_check(low.item is ArmorData and low.item.slot == slot - G.HELM, "the armor slot asked for")
 	var a := ChestRoller.gamble(CONFIG, POOL, &"wizard", G.HELM, 12, 5)
 	var b := ChestRoller.gamble(CONFIG, POOL, &"wizard", G.HELM, 12, 5)
-	_check(a.item == b.item and a.rarity == b.rarity and a.gems == b.gems, "the same seed pays the same piece")
+	_check(a.item == b.item and a.rarity == b.rarity and a.attributes == b.attributes, "the same seed pays the same piece")
 	_check(ChestRoller.gamble(CONFIG, POOL, &"nobody", G.HELM, 12, 5) == null, "an unknown archetype gets nothing")
 	for entry in POOL.entries:
 		for slot in 5:

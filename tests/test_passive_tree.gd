@@ -168,7 +168,7 @@ func _test_world_hooks() -> void:
 			j0 += n
 		for n in b.jewels:
 			j1 += n
-	_check(j1 >= j0, "Gem finder never lowers a field boss's jewels")
+	_check(j1 >= j0, "Attribute finder never lowers a field boss's jewels")
 	_check(PassiveEffects.more({"wanderer_renown": 5}, &"wanderer_renown", 1500) == 1875, "Herald: Renown +25%")
 
 

@@ -26,7 +26,7 @@ const AREA_SPOT_SHARE := 0.45
 const TICKS_PER_SECOND := 60.0
 
 
-## The shape of the action `f` is in (its area with the caster's gems and scale).
+## The shape of the action `f` is in (its area with the caster's attributes and scale).
 static func of(sim: CombatSim, f: FighterState) -> Dictionary:
 	if f == null or f.action == null:
 		return none()

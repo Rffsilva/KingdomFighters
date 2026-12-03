@@ -923,7 +923,7 @@ func on_step(events: Array[Dictionary]) -> void:
 					_bolts.append({"pos": target.pos, "age": 0})
 				_hit_feedback(e, target, attacker)
 			"thorns":
-				# Thorns gems: briars burst round whoever hit the wearer, and take the damage.
+				# Thorns attributes: briars burst round whoever hit the wearer, and take the damage.
 				var struck: FighterState = sim.fighters[e.attacker]
 				_popups.append(_popup("-%d" % e.damage, struck.pos, STYLE.type_colors(&"nature")[1]))
 				_impacts.append({"pos": struck.pos, "type": &"thorns", "facing": struck.facing, "age": 0, "big": false})

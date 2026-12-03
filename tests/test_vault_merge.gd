@@ -58,8 +58,8 @@ func _initialize() -> void:
 	_check(plan.slots[0].newer == "account", "with no times the account's copy is the default")
 
 	# Combine: every distinct piece of both, once, and the larger gold and jewels.
-	var sword := {"path": "res://data/weapons/hammer/war_hammer.tres", "rarity": 0, "archetype": "barbarian", "gems": [], "level": 0}
-	var axe := {"path": "res://data/weapons/club/club.tres", "rarity": 1, "archetype": "druid", "gems": [3], "level": 2}
+	var sword := {"path": "res://data/weapons/hammer/war_hammer.tres", "rarity": 0, "archetype": "barbarian", "attributes": [], "level": 0}
+	var axe := {"path": "res://data/weapons/club/club.tres", "rarity": 1, "archetype": "druid", "attributes": [3], "level": 2}
 	var dev_chest := _chest(10, 100)
 	dev_chest.pieces = [sword, axe, sword.duplicate()]
 	dev_chest.jewels = [4, 0, 1, 0, 0]
@@ -74,7 +74,7 @@ func _initialize() -> void:
 	var full := _chest(0)
 	full.kingdom = []
 	for i in VaultMerge.CHEST_CONFIG.kingdom_capacity:
-		full.kingdom.append({"path": "res://data/weapons/hammer/war_hammer.tres", "rarity": 0, "archetype": "barbarian", "gems": [], "level": i})
+		full.kingdom.append({"path": "res://data/weapons/hammer/war_hammer.tres", "rarity": 0, "archetype": "barbarian", "attributes": [], "level": i})
 	var extra := _chest(0)
 	extra.kingdom = [axe]
 	var crowded := VaultMerge.combine_chests(extra, full)

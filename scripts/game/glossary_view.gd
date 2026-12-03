@@ -676,7 +676,7 @@ static func _attribute_rows(size: int) -> Control:
 		var head := _picture_row(_texture(group[1]), STYLE.grace if String(group[1]).contains("/skills/") else Color.WHITE, group[2], "", size + 1)
 		head.get_meta(&"name").add_theme_color_override("font_color", STYLE.grace)
 		col.add_child(head)
-		for g in t.gems:
+		for g in t.attributes:
 			if g.retired_into != &"" or g.scope != group[0]:
 				continue
 			var look := attribute_icon(g)

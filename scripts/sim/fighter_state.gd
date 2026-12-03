@@ -152,8 +152,8 @@ var root_immunity_ticks := 0
 ## further hits do not shorten; and the frames before a stun can take hold again.
 var stunned := false
 var stun_immunity_ticks := 0
-## Frames left of the Momentum gems' speed (after a hit) and of the Riposte
-## gems' extra damage (after a parry).
+## Frames left of the Momentum attributes' speed (after a hit) and of the Riposte
+## attributes' extra damage (after a parry).
 var momentum_ticks := 0
 var riposte_ticks := 0
 ## Mark (docs/design/class-identity.md): frames left, and the percent more

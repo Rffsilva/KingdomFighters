@@ -182,7 +182,7 @@ func test_cleric_preset_is_a_level_30_spirit_build() -> void:
 	_check(p.display_name == "Cleric Lash" and p.level == 30, "a level 30 Cleric Lash")
 	_check(p.stat_points_spent() == 180, "180 stat points (got %d)" % p.stat_points_spent())
 	_check(p.spirit > 0 and p.strength == 0 and p.intelligence == 0 and p.dexterity == 0,
-		"Spirit only, no Strength (its Stamina comes from gems)")
+		"Spirit only, no Strength (its Stamina comes from attributes)")
 	_check(p.weapon.family_id() == LASH.id, "a Penitent's Lash family weapon")
 	_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 9,
 		"learned 10 Specials and 9 Supers")

@@ -253,7 +253,7 @@ func _won_row() -> void:
 	text.add_child(kind)
 	var chips := AttributeChips.row()
 	text.add_child(chips)
-	AttributeChips.fill(chips, won.gems, 18, won.item)
+	AttributeChips.fill(chips, won.attributes, 18, won.item)
 	var where := Label.new()
 	where.text = message
 	where.add_theme_color_override("font_color", STYLE.bone.darkened(0.2))

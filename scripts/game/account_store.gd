@@ -1,6 +1,6 @@
 class_name AccountStore
 extends RefCounted
-## The account's chest, gem pouch and gold wallet, saved next to the
+## The account's chest, attribute pouch and gold wallet, saved next to the
 ## characters (every character shares it, see docs/design/loot-drops.md). On
 ## the web build user:// lives in the browser's storage.
 
@@ -61,7 +61,7 @@ static func _pieces_to_array(list: Array[LootItem]) -> Array:
 	var out := []
 	for p in list:
 		out.append({"path": GearInstance.source_of(p.item), "rarity": p.rarity, "archetype": String(p.archetype),
-			"gems": p.gems.duplicate(), "level": p.gear_level})
+			"attributes": p.attributes.duplicate(), "level": p.gear_level})
 	return out
 
 
@@ -74,7 +74,7 @@ static func from_dict(d: Dictionary, chest: AccountChest) -> void:
 	var jewels: Array = d.get("jewels", [])
 	for i in mini(jewels.size(), chest.jewels.size()):
 		chest.jewels[i] = maxi(int(jewels[i]), 0)
-	# (Saves from before 2026-11-05 hold a pouch of gems: it is dropped, gems are gone.)
+	# (Saves from before 2026-11-05 hold a pouch of attributes: it is dropped, attributes are gone.)
 	chest.gold = maxi(int(d.get("gold", 0)), 0) + chest.retired_gold
 	chest.unique_misses.clear()
 	var misses: Variant = d.get("unique_misses", {})
@@ -102,6 +102,6 @@ static func _pieces_from_array(list: Array, into: Array[LootItem], chest: Accoun
 			continue
 		var rarity := clampi(int(e.get("rarity", 0)), 0, 3)
 		var loot := LootItem.new(GearInstance.base_of(item), rarity, StringName(str(e.get("archetype", ""))))
-		loot.gems = GearInstance.valid_attributes(item, rarity, e.get("gems", []))
+		loot.attributes = GearInstance.valid_attributes(item, rarity, e.get("attributes", e.get("gems", [])))
 		loot.gear_level = clampi(int(e.get("level", 0)), 0, GearLevels.TABLE.max_level)
 		into.append(loot)

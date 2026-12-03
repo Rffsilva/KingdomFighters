@@ -32,7 +32,7 @@ func _check(ok: bool, what: String) -> void:
 
 func _test_every_attribute() -> void:
 	var t: AttributeTable = GearAttributes.TABLE
-	for a in t.gems:
+	for a in t.attributes:
 		if a.retired_into != &"":
 			continue
 		_check(not GlossaryView.attribute_icon(a).is_empty(), "%s has an icon" % a.id)
@@ -42,7 +42,7 @@ func _test_every_attribute() -> void:
 			_check(not v.contains(a.display_name), "%s's value does not carry its name" % a.id)
 	var lifesteal := t.attribute_of(t.code(0, 1))
 	_check(AttributeChips.value_text(lifesteal, 5) == "+5%", "a percent reads +5%")
-	var cooldown := t.gems[AttributeData.Effect.DECREASE_SPECIAL_COOLDOWN]
+	var cooldown := t.attributes[AttributeData.Effect.DECREASE_SPECIAL_COOLDOWN]
 	_check(AttributeChips.value_text(cooldown, 10) == "-10%", "a Decrease reads -10%")
 
 
@@ -55,7 +55,7 @@ func _test_menus() -> void:
 	roster.slots[0] = c
 	var entry := POOL.entry_of(&"barbarian")
 	var piece := LootItem.new(entry.weapons[0], 2, &"barbarian")
-	piece.gems = [GearAttributes.TABLE.code(0, 1), GearAttributes.TABLE.code(AttributeData.Effect.ADD_HEALTH, 2)]
+	piece.attributes = [GearAttributes.TABLE.code(0, 1), GearAttributes.TABLE.code(AttributeData.Effect.ADD_HEALTH, 2)]
 	var menu: KingdomBank = KingdomBank.new()
 	menu.account_path = TEST_ACCOUNT
 	root.add_child(menu)

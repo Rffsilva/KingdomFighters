@@ -1,6 +1,6 @@
 extends Control
 ## The menu the Celestial Blacksmith and the Kingdom Bank are built on (it was
-## the Gemsmith's until 2026-11-07, when that NPC went: gems are gone, gear rolls
+## the Gemsmith's until 2026-11-07, when that NPC went: attributes are gone, gear rolls
 ## attributes when it drops). Lists the pieces (the character's worn ones and
 ## the Armory's) as icon tiles.
 ## Pieces and jewels are icon tiles (ItemTile, docs/design/item-icons.md): the
@@ -279,7 +279,7 @@ func _tiles_in(node: Node) -> Array[ItemTile]:
 	return out
 
 
-## Every tile in the left list (the pieces, gems or jewels of the tab).
+## Every tile in the left list (the pieces, attributes or jewels of the tab).
 func list_tiles() -> Array[ItemTile]:
 	return _tiles_in(_list)
 
@@ -321,10 +321,10 @@ func _hint() -> String:
 func pieces() -> Array:
 	var out: Array = []
 	for item in sheet.owned:
-		if item.gems.size() > 0:
+		if item.attributes.size() > 0:
 			out.append(item)
 	for piece in account.pieces:
-		if piece.gems.size() > 0:
+		if piece.attributes.size() > 0:
 			out.append(piece)
 	return out
 
@@ -350,7 +350,7 @@ func piece_title(piece) -> String:
 ## Attributes are never written by name (stat icons: AttributeChips); the tile's text
 ## only says when there are none.
 func slot_text(piece) -> String:
-	return "" if not piece.gems.is_empty() else "No attributes"
+	return "" if not piece.attributes.is_empty() else "No attributes"
 
 
 func _gear_list() -> Button:

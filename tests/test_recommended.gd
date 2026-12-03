@@ -136,11 +136,11 @@ func _test_rule() -> void:
 	var t2plus := LootItem.new(_armor(ArmorData.Slot.CHEST, 2), 0, &"barbarian")
 	t2plus.gear_level = 3
 	var t2gem := LootItem.new(_armor(ArmorData.Slot.CHEST, 2), 1, &"barbarian")
-	t2gem.gems = [1]
+	t2gem.attributes = [1]
 	_check(GearBest.is_better(t2, t1), "a higher tier is better")
 	_check(GearBest.is_better(t2plus, t2), "the same tier at a higher upgrade level is better")
-	_check(GearBest.is_better(t2gem, t2), "the same tier and level with more gems is better")
-	_check(GearBest.is_better(t2plus, t2gem) and not GearBest.is_better(t2gem, t2plus), "the upgrade level counts before gems")
+	_check(GearBest.is_better(t2gem, t2), "the same tier and level with more attributes is better")
+	_check(GearBest.is_better(t2plus, t2gem) and not GearBest.is_better(t2gem, t2plus), "the upgrade level counts before attributes")
 	_check(not GearBest.is_better(t2, t2), "a tie is not better")
 	_check(GearBest.is_better(t1, null) and not GearBest.is_better(null, t1), "anything beats a bare slot")
 	_check(GearBest.slot_of(t1) == 1 + int(ArmorData.Slot.CHEST), "a chest piece goes in the chest slot")

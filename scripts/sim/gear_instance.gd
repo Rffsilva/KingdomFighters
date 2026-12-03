@@ -1,9 +1,9 @@
 class_name GearInstance
 extends RefCounted
-## A piece of gear with a rarity, gems or a upgrade level is its own copy of the
+## A piece of gear with a rarity, attributes or a upgrade level is its own copy of the
 ## shared data piece (`source_path` names the data file it came from); a plain
 ## piece stays the shared resource. Saved as the data path alone, or a
-## dictionary {path, rarity, gems, level}.
+## dictionary {path, rarity, attributes, level}.
 
 
 static func is_instance(item) -> bool:
@@ -21,20 +21,20 @@ static func base_of(item: Resource) -> Resource:
 	return load(item.source_path)
 
 
-## A copy of `item` with `rarity`, `gems` and gear `level`; the shared
+## A copy of `item` with `rarity`, `attributes` and gear `level`; the shared
 ## resource itself when it has none of them.
-static func make(item: Resource, rarity: int, gems: Array[int] = [], level := 0) -> Resource:
-	if rarity == 0 and gems.is_empty() and level == 0:
+static func make(item: Resource, rarity: int, attributes: Array[int] = [], level := 0) -> Resource:
+	if rarity == 0 and attributes.is_empty() and level == 0:
 		return item
 	var piece: Resource = item.duplicate()
 	piece.source_path = source_of(item)
 	piece.rarity = rarity
-	piece.gems = gems.duplicate()
+	piece.attributes = attributes.duplicate()
 	piece.gear_level = level
 	return piece
 
 
-## `item` as its own copy (the same piece, so gems can go in).
+## `item` as its own copy (the same piece, so attributes can go in).
 static func ensure(item: Resource) -> Resource:
 	if is_instance(item):
 		return item
@@ -47,14 +47,14 @@ static func own(item: Resource) -> Resource:
 		return item
 	var piece: Resource = item.duplicate()
 	piece.source_path = source_of(item)
-	piece.gems = item.gems.duplicate()
+	piece.attributes = item.attributes.duplicate()
 	return piece
 
 
 static func to_entry(item: Resource):
 	if not is_instance(item):
 		return item.resource_path
-	return {"path": item.source_path, "rarity": int(item.rarity), "gems": item.gems.duplicate(),
+	return {"path": item.source_path, "rarity": int(item.rarity), "attributes": item.attributes.duplicate(),
 		"level": item.gear_level}
 
 
@@ -66,7 +66,7 @@ static func from_entry(entry, loader: Callable) -> Resource:
 		if base == null:
 			return null
 		var rarity := clampi(int(entry.get("rarity", 0)), 0, 3)
-		return make(base, rarity, valid_attributes(base, rarity, entry.get("gems", [])), clampi(int(entry.get("level", 0)), 0, GearLevels.TABLE.max_level))
+		return make(base, rarity, valid_attributes(base, rarity, entry.get("attributes", entry.get("gems", []))), clampi(int(entry.get("level", 0)), 0, GearLevels.TABLE.max_level))
 	return loader.call(str(entry))
 
 

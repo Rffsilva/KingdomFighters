@@ -2,7 +2,7 @@ class_name GearBest
 extends RefCounted
 ## "Better" for gear (2026-11-02, Proposed), the one rule behind the Armory's
 ## Equip best, the green arrow on a better piece and the loot summary's arrow:
-## a higher tier wins, then a higher upgrade level, then more gems. A piece
+## a higher tier wins, then a higher upgrade level, then more attributes. A piece
 ## that ties is not better. Only pieces the character can wear count (its
 ## requirements are met and armor is not too heavy).
 
@@ -13,7 +13,7 @@ static func score(item) -> int:
 	if item == null:
 		return -1
 	var tier: int = item.tier() if item is LootItem else item.tier
-	return tier * 1000000 + int(item.gear_level) * 1000 + item.gems.size()
+	return tier * 1000000 + int(item.gear_level) * 1000 + item.attributes.size()
 
 
 ## Whether `item` beats `current` (null: the slot is bare).

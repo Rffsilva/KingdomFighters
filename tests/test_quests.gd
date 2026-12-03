@@ -333,10 +333,10 @@ func _test_gear_goals() -> void:
 	weapon.gear_level = 9
 	_check(QuestBook.value(s, _quest("worn_plus_9"), ctx) == 9, "all worn pieces at +9")
 	# Attributes: a worn piece and a piece in the Bank are both counted once.
-	var gem := LootItem.new(ArmorData.new(), 1)
-	gem.gems = [1] as Array[int]
-	ctx.chest.kingdom.append(gem)
-	s.armor[1].gems = [1] as Array[int]
+	var attribute := LootItem.new(ArmorData.new(), 1)
+	attribute.attributes = [1] as Array[int]
+	ctx.chest.kingdom.append(attribute)
+	s.armor[1].attributes = [1] as Array[int]
 	s.owned.append(s.armor[1])
 	_check(QuestBook.value(s, _quest("three_geared"), ctx) == 2, "a worn piece is not counted twice")
 	_check(QuestBook.value(s, _quest("worn_gems"), ctx) == 1, "worn attributes")
