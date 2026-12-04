@@ -14,7 +14,7 @@ Statuses: Staggered, Rooted, Burning. Every number is **Proposed**.
 
 SKILLS = [
     # --- Specials, tier I: early picks ---
-    dict(id="crane_hook", name="Crane's Hook", cat="special", type="ranged", req=dict(prec=6),
+    dict(id="crane_hook", name="Lotus Hook", cat="special", type="ranged", req=dict(prec=6),
          desc="Hooks the scythe's blade behind the enemy and yanks them right up to you, Marked.",
          f=(12, 4, 20), dmg=80, hs=24, poise=1, reach=110, hw=16, push=(-60, 10), mark=(15, 300),
          motion="reap_cut", look="slash"),
@@ -31,12 +31,12 @@ SKILLS = [
          f=(12, 2, 18), dmg=16, hs=20, poise=0, push=(20, 6), status="burning",
          proj=dict(speed=380, lifetime=40, radius=12, spawn=28), motion="cast", look="fire", shape="fireball"),
     # --- Specials, tier II ---
-    dict(id="moon_fang", name="Moon Fang", cat="special", type="ranged", req=dict(prec=24),
+    dict(id="moon_fang", name="Moonlit Fang", cat="special", type="ranged", req=dict(prec=24),
          desc="Swings the scythe so fast the arc flies off as a crescent of ki, cutting through everything in a line.",
          f=(12, 2, 20), dmg=90, hs=24, poise=0, push=(30, 6), mark=(15, 300),
          proj=dict(speed=560, lifetime=30, radius=22, spawn=36, pierce=True), motion="reap_sweep",
          look="ki", shape="crescent"),
-    dict(id="scythe_vault", name="Scythe Vault", cat="special", type="ranged", req=dict(prec=30),
+    dict(id="scythe_vault", name="Bell Vault", cat="special", type="ranged", req=dict(prec=30),
          desc="Pole-vaults forward on the scythe, untouchable in the air, slicing through everyone in the way.",
          f=(10, 10, 20), dmg=120, hs=28, poise=1, reach=50, hw=30, move=(180, 2, 10), through=True,
          push=(40, 10), inv=(2, 12), motion="reap_leap", look="slash"),
@@ -60,7 +60,7 @@ SKILLS = [
          f=(16, 2, 24), dmg=26, hs=30, poise=1, push=(-90, 14), status="rooted", heal=10,
          proj=dict(speed=640, lifetime=40, radius=12, spawn=30), motion="throw", look="holy", shape="spear"),
     # --- Specials, tier IV ---
-    dict(id="crescent_moon_flash", name="Crescent Moon Flash", cat="special", type="ranged", req=dict(prec=61),
+    dict(id="crescent_moon_flash", name="Tethered Flash", cat="special", type="ranged", req=dict(prec=61),
          desc="Flash steps behind the enemy, untouchable, and three crescents of ki cross where they stood.",
          f=(8, 4, 26), dmg=60, hs=30, poise=1, area=90, rehit=4, move=(160, 0, 6), through=True, inv=(0, 14),
          push=(40, 8), mark=(20, 360), motion="reap_leap", look="ki", shape="crescent"),

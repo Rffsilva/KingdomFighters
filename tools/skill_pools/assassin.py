@@ -15,7 +15,7 @@ Rooted. Every number is **Proposed**.
 
 SKILLS = [
     # --- Specials, tier I: early picks ---
-    dict(id="viper_knife", name="Viper Knife", cat="special", type="ranged", req=dict(prec=6),
+    dict(id="viper_knife", name="Serpent Knife", cat="special", type="ranged", req=dict(prec=6),
          desc="A flick of a venom-coated knife that Poisons and Marks whoever it hits.",
          f=(8, 2, 16), dmg=40, hs=18, poise=0, push=(8, 4), status="poisoned", mark=(15, 300),
          proj=dict(speed=480, lifetime=30, radius=8, spawn=28), motion="knife_throw", look="nature", shape="knife"),
@@ -24,7 +24,7 @@ SKILLS = [
          f=(12, 2, 20), dmg=5, hs=16, poise=0, push=(8, 4), status="bleeding",
          proj=dict(motion="seek", familiar="cat", speed=400, lifetime=360, radius=12, spawn=20, seek=380,
                    hits=9, interval=26), motion="cast", look="arcane"),
-    dict(id="knifepoint_rush", name="Knifepoint Rush", cat="special", type="ranged", req=dict(prec=12),
+    dict(id="knifepoint_rush", name="Shade Rush", cat="special", type="ranged", req=dict(prec=12),
          desc="Blinks forward blade first, untouchable, slipping through the enemy and cutting as you pass.",
          f=(6, 10, 18), dmg=100, hs=24, poise=0, reach=30, hw=20, move=(140, 4, 10), through=True, inv=(0, 12),
          push=(30, 6), motion="lunge", look="pierce"),
@@ -45,7 +45,7 @@ SKILLS = [
                                        proj=dict(speed=0, lifetime=180, radius=26, spawn=0, hits=3, interval=60),
                                        shape="cloud"))),
     # --- Specials, tier III ---
-    dict(id="death_lotus", name="Death Lotus", cat="special", type="ranged", req=dict(prec=50),
+    dict(id="death_lotus", name="Lotus of Night", cat="special", type="ranged", req=dict(prec=50),
          desc="Spins on one heel and lets knives fly in every direction: whoever they hit is Marked.",
          f=(10, 12, 22), dmg=50, hs=22, poise=1, area=110, rehit=6, push=(40, 8), mark=(15, 300),
          motion="spin", look="slash", shape="spin"),
