@@ -11,6 +11,7 @@ rarity = 0
 armor_type = 10
 requirement = 30
 tier = 3
+cut = &"reaper"
 glancing_percent = 3
 health_percent = 5
 weight = 2

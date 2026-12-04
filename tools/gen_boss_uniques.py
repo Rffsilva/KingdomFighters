@@ -173,6 +173,11 @@ def requirement_of(boss, archetype, base_file):
     return points if archetype in PURE else points // 2
 
 
+# Gear cuts (docs/content/gear-cuts-spec.md): the Cleric's armor uniques carry one; a weapon carries none.
+UNIQUE_CUTS = {"warchanters_greaves": "shepherd", "brimstone_veil": "shepherd", "glacial_grasp": "battle_priest",
+               "stoneskin_slab": "warden"}
+
+
 def piece(uid, name, base_file, kind, requirement):
     text = open(os.path.join(ROOT, base_file)).read()
     base_id = re.search(r'^id = &"([^"]+)"', text, re.M).group(1)
@@ -180,7 +185,10 @@ def piece(uid, name, base_file, kind, requirement):
     text = re.sub(r'^display_name = "[^"]*"', f'display_name = "{name}"', text, count=1, flags=re.M)
     text = re.sub(r'^rarity = \d+\n', '', text, flags=re.M)
     text = re.sub(r'^requirement = \d+', f'requirement = {requirement}', text, count=1, flags=re.M)
+    text = re.sub(r'^cut = &"[^"]*"\n', '', text, flags=re.M)
     extra = f'unique_id = &"{uid}"\nrarity = 3\n'
+    if uid in UNIQUE_CUTS and kind == "armor":
+        extra += f'cut = &"{UNIQUE_CUTS[uid]}"\n'
     text = text.replace(f'id = &"{uid}"\n', f'id = &"{uid}"\n{extra}', 1)
     del base_id
     write(f"data/uniques/{uid}.tres", text)

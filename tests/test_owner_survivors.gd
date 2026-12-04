@@ -185,9 +185,16 @@ func test_a_hand_holds_the_party_until_picked() -> void:
 	_check(p.games[0].cards[1] != null, "the host keeps the guest's character")
 	# A hand nobody answers picks its first card after fifteen seconds.
 	g.run.waiting[1] = 1
+	# The fight goes on after the pick, so a second level-up may deal a new hand before the loop ends: watch for the pick itself.
+	var dealt := false
+	var picked := false
 	for k in SurvivorGame.PICK_TICKS + 120:
 		p.net.now = p.tick
 		p.sessions[0].update(OwnerModes.bot(p.games[0], 0))
 		p.sessions[1].update(SimInput.new())
 		p.tick += 1
-	_check(g.hands[1].is_empty() and g.sim.tick > tick1 + 100, "a hand left alone picks by itself and the party goes on")
+		if not g.hands[1].is_empty():
+			dealt = true
+		elif dealt:
+			picked = true
+	_check(picked and g.sim.tick > tick1 + 100, "a hand left alone picks by itself and the party goes on")

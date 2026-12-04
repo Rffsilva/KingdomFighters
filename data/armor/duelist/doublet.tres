@@ -13,4 +13,5 @@ glancing_percent = 10
 weight = 4
 requirement = 30
 tier = 2
+cut = &"hunter"
 scaling = 25

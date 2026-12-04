@@ -78,6 +78,16 @@ enum Motion { STRAIGHT, ORBIT, SEEK }
 @export var burst_radius := 0
 
 
+## A lasting ground zone: planted (speed 0), living ZONE_MIN_LIFE frames or more, that pulses on everyone in it (a
+## damage, status or heal ground), not a familiar or a rain. Gear cuts' Control line and the Warden's bonus read it.
+const ZONE_MIN_LIFE := 90
+
+
+func is_zone() -> bool:
+	return speed == 0 and lifetime >= ZONE_MIN_LIFE and motion == Motion.STRAIGHT and not familiar and rain_count == 0 \
+		and (heal_pulse > 0 or max_hits > 1 or hyperarmor_percent > 0)
+
+
 ## True when a hit reaches everyone it touches, not just the first: a piercing
 ## wave, or a planted zone (speed 0, more than one hit: a burning ground, a
 ## black hole, a poison cloud) that pulses on everyone standing in it.

@@ -2,23 +2,47 @@ class_name GearBest
 extends RefCounted
 ## "Better" for gear (2026-11-02, Proposed), the one rule behind the Armory's
 ## Equip best, the green arrow on a better piece and the loot summary's arrow:
-## a higher tier wins, then a higher upgrade level, then more attributes. A piece
-## that ties is not better. Only pieces the character can wear count (its
+## a higher tier wins, then a higher upgrade level, then the cut the character
+## wears most (`preferred_cut`; never worth a tier or a level), then more
+## attributes. A piece that ties is not better. Only pieces the character can wear count (its
 ## requirements are met and armor is not too heavy).
 
 
 ## The sort key of a piece (a WeaponData, ArmorData or LootItem); an empty slot
 ## scores -1.
-static func score(item) -> int:
+static func score(item, preferred: StringName = &"") -> int:
 	if item == null:
 		return -1
 	var tier: int = item.tier() if item is LootItem else item.tier
-	return tier * 1000000 + int(item.gear_level) * 1000 + item.attributes.size()
+	var cut := CUT_BONUS if preferred != &"" and GearRecut.cut_of(item) == preferred else 0
+	return tier * 1000000 + int(item.gear_level) * 1000 + cut + item.attributes.size()
 
 
-## Whether `item` beats `current` (null: the slot is bare).
-static func is_better(item, current) -> bool:
-	return item != null and score(item) > score(current)
+## The tie-break of a preferred cut: more than any attribute count, less than one upgrade level.
+const CUT_BONUS := 500
+
+
+## The cut `c` wears on most of its armor pieces (the first worn one on a tie); the class's default cut when it
+## wears none, &"" for a character with no class.
+static func preferred_cut(c: CharacterSheet) -> StringName:
+	var counts := {}
+	var best: StringName = &""
+	for piece in c.armor:
+		var id := GearRecut.cut_of(piece)
+		if id == &"":
+			continue
+		counts[id] = int(counts.get(id, 0)) + 1
+		if best == &"" or counts[id] > counts[best]:
+			best = id
+	if best != &"":
+		return best
+	var d := GearRecut.TABLE.default_of(StringName(str(c.archetype)))
+	return d.id if d != null else &""
+
+
+## Whether `item` beats `current` (null: the slot is bare); `preferred` is the cut that wins a tie of tier and level.
+static func is_better(item, current, preferred: StringName = &"") -> bool:
+	return item != null and score(item, preferred) > score(current, preferred)
 
 
 ## The equipment slot (0 weapon, 1 to 4 armor: helm, gloves, chest, pants) a piece goes in.
@@ -67,4 +91,4 @@ static func upgrades(c: CharacterSheet, rules: StatRules, item) -> bool:
 	var k := slot_of(item)
 	var worn = c.weapons[k] if k < 1 else c.armor[k - 1]
 	var piece = item.to_instance() if item is LootItem else item
-	return is_better(item, worn) and wearable(c, rules, k, piece)
+	return is_better(item, worn, preferred_cut(c)) and wearable(c, rules, k, piece)

@@ -13,4 +13,5 @@ health_percent = 3
 weight = 2
 requirement = 30
 tier = 2
+cut = &"battle_priest"
 scaling = 25

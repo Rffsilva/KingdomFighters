@@ -138,7 +138,9 @@ func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int, note :
 		# Better than what the character wears, and it can wear it.
 		var up: bool = not sold and wearer != null and wearer.owns_gear() and GearBest.upgrades(wearer, RULES, piece)
 		t.icon_view.set_better(up)
-		_note(t, "%s  (tier %d, %s%s)%s%s" % [piece.display_name(), piece.tier(), RARITY_NAMES[clampi(piece.rarity, 0, 3)], plus,
+		var cut_chip := CutView.cut_of(piece)
+		var cut_text := "" if cut_chip == null else "\n%s: %s" % [CutView.chip_name(cut_chip), CutView.lines_text(piece)]
+		_note(t, "%s  (tier %d, %s%s)%s%s%s" % [piece.display_name(), piece.tier(), RARITY_NAMES[clampi(piece.rarity, 0, 3)], plus, cut_text,
 			"\nSold for %d gold: the Armory was full." % CHEST_CONFIG.sale_value(piece.tier(), piece.rarity) if sold
 			else "\nIn the Armory.",
 			"\nBetter than what you wear: press Equip best in the Armory." if up else ""])

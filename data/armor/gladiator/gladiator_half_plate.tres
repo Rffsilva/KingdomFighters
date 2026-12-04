@@ -14,4 +14,5 @@ glancing_percent = 6
 weight = 10
 requirement = 15
 tier = 2
+cut = &"skirmisher"
 scaling = 25

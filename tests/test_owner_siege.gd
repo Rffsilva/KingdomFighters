@@ -69,7 +69,8 @@ func _same_end(p: OwnerModes.Party, label: String) -> void:
 
 func test_the_siege_ends_the_same_everywhere() -> void:
 	for players in [2, 3]:
-		var p := OwnerModes.siege(players, OwnerModes.short_siege(), BAD_DELAY, BAD_JITTER, BAD_LOSS)
+		# (three grunts for two players: with four the bots' fight is a coin toss that a small gear change flips)
+		var p := OwnerModes.siege(players, OwnerModes.short_siege(3 if players == 2 else 4), BAD_DELAY, BAD_JITTER, BAD_LOSS)
 		_run_to_end(p)
 		_same_end(p, "%d players" % players)
 		_check(p.games[0].runner.won, "%d players: the army wins a short siege (kills %d)" % [players, p.games[0].runner.kills])

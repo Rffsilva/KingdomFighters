@@ -11,6 +11,7 @@ rarity = 0
 armor_type = 6
 requirement = 3
 tier = 1
+cut = &"zeal"
 defense = 4
 health_percent = 3
 weight = 8

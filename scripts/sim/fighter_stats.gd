@@ -478,6 +478,26 @@ func armor_attribute(effect: int) -> int:
 	return total
 
 
+## Cuts (docs/content/gear-cuts-spec.md, GearCuts): what the worn armor's cuts add to `line` (hundredths of a percent;
+## a piece worn short of its requirement gives nothing), and the value of set-bonus `rule` that is on.
+func cut_line(line: StringName) -> int:
+	return GearCuts.line_total(active_armor(), line) if has_cut_armor() else 0
+
+
+func cut_rule(rule: StringName, index := 0) -> int:
+	return GearCuts.rule_value(active_armor(), rule, index) if has_cut_armor() else 0
+
+
+func cut_rule_on(rule: StringName) -> bool:
+	return has_cut_armor() and GearCuts.rule_on(active_armor(), rule)
+
+
+## Whether any worn piece carries a cut (a quick way out for the sim).
+func has_cut_armor() -> bool:
+	return (helm != null and helm.cut != &"") or (gloves != null and gloves.cut != &"") \
+		or (chest != null and chest.cut != &"") or (pants != null and pants.cut != &"")
+
+
 ## What weapon attribute `effect` adds up to in `w` (an attacking weapon's attributes).
 func weapon_attribute(w: WeaponData, effect: int) -> int:
 	return GearAttributes.sum(w, effect)

@@ -1,0 +1,280 @@
+[gd_resource type="Resource" script_class="CutTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/cut_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/sim/cut_data.gd" id="2_cut"]
+
+[sub_resource type="Resource" id="Resource_wall"]
+script = ExtResource("2_cut")
+id = &"wall"
+archetype = &"barbarian"
+display_name = "Wall"
+main_line = &"guard"
+small_line = &"threat"
+
+[sub_resource type="Resource" id="Resource_reaver"]
+script = ExtResource("2_cut")
+id = &"reaver"
+archetype = &"barbarian"
+display_name = "Reaver"
+main_line = &"damage"
+small_line = &"haste"
+is_default = true
+
+[sub_resource type="Resource" id="Resource_quake"]
+script = ExtResource("2_cut")
+id = &"quake"
+archetype = &"barbarian"
+display_name = "Quake"
+main_line = &"control"
+small_line = &"damage"
+
+[sub_resource type="Resource" id="Resource_hunter"]
+script = ExtResource("2_cut")
+id = &"hunter"
+archetype = &"ranger"
+display_name = "Hunter"
+main_line = &"damage"
+small_line = &"haste"
+is_default = true
+
+[sub_resource type="Resource" id="Resource_volley"]
+script = ExtResource("2_cut")
+id = &"volley"
+archetype = &"ranger"
+display_name = "Volley"
+main_line = &"damage"
+small_line = &"mana"
+
+[sub_resource type="Resource" id="Resource_trapper"]
+script = ExtResource("2_cut")
+id = &"trapper"
+archetype = &"ranger"
+display_name = "Trapper"
+main_line = &"control"
+small_line = &"mana"
+
+[sub_resource type="Resource" id="Resource_fire"]
+script = ExtResource("2_cut")
+id = &"fire"
+archetype = &"wizard"
+display_name = "Fire"
+main_line = &"damage"
+small_line = &"mana"
+is_default = true
+
+[sub_resource type="Resource" id="Resource_frost_force"]
+script = ExtResource("2_cut")
+id = &"frost_force"
+archetype = &"wizard"
+display_name = "Frost force"
+main_line = &"control"
+small_line = &"guard"
+
+[sub_resource type="Resource" id="Resource_summoner"]
+script = ExtResource("2_cut")
+id = &"summoner"
+archetype = &"wizard"
+display_name = "Summoner"
+main_line = &"summons"
+small_line = &"mana"
+
+[sub_resource type="Resource" id="Resource_shepherd"]
+script = ExtResource("2_cut")
+id = &"shepherd"
+archetype = &"cleric"
+display_name = "Shepherd"
+main_line = &"healing"
+small_line = &"mana"
+bonus_two_rule = &"heal_mana_discount"
+bonus_two_values = Array[int]([10])
+bonus_two_text = "Specials that heal cost {0}% less Mana."
+bonus_four_rule = &"heal_overflow_barrier"
+bonus_four_values = Array[int]([10])
+bonus_four_text = "Healing past full Health stays as Barrier, up to {0}% of the ally's max Health."
+
+[sub_resource type="Resource" id="Resource_battle_priest"]
+script = ExtResource("2_cut")
+id = &"battle_priest"
+archetype = &"cleric"
+display_name = "Battle priest"
+main_line = &"damage"
+small_line = &"healing"
+is_default = true
+bonus_two_rule = &"incantation_damage"
+bonus_two_values = Array[int]([8])
+bonus_two_text = "+{0}% Incantation damage."
+bonus_four_rule = &"hit_heals_ally"
+bonus_four_values = Array[int]([300, 15])
+bonus_four_text = "Your damaging hits heal the lowest-Health ally within {0} px (yourself when alone) for {1}% of the damage."
+
+[sub_resource type="Resource" id="Resource_warden"]
+script = ExtResource("2_cut")
+id = &"warden"
+archetype = &"cleric"
+display_name = "Warden"
+main_line = &"control"
+small_line = &"guard"
+bonus_two_line = &"control"
+bonus_two_percent = 15
+bonus_two_text = "Your zones and control statuses last {0}% longer."
+bonus_four_rule = &"zone_guard"
+bonus_four_values = Array[int]([15, 8])
+bonus_four_text = "You take {0}% less damage inside your own ground zones, and allies in them {1}% less."
+
+[sub_resource type="Resource" id="Resource_beast"]
+script = ExtResource("2_cut")
+id = &"beast"
+archetype = &"druid"
+display_name = "Beast"
+main_line = &"guard"
+small_line = &"threat"
+
+[sub_resource type="Resource" id="Resource_grove"]
+script = ExtResource("2_cut")
+id = &"grove"
+archetype = &"druid"
+display_name = "Grove"
+main_line = &"control"
+small_line = &"mana"
+
+[sub_resource type="Resource" id="Resource_wild"]
+script = ExtResource("2_cut")
+id = &"wild"
+archetype = &"druid"
+display_name = "Wild"
+main_line = &"damage"
+small_line = &"health"
+is_default = true
+
+[sub_resource type="Resource" id="Resource_templar"]
+script = ExtResource("2_cut")
+id = &"templar"
+archetype = &"crusader"
+display_name = "Templar"
+main_line = &"guard"
+small_line = &"threat"
+
+[sub_resource type="Resource" id="Resource_chaplain"]
+script = ExtResource("2_cut")
+id = &"chaplain"
+archetype = &"crusader"
+display_name = "Chaplain"
+main_line = &"healing"
+small_line = &"mana"
+
+[sub_resource type="Resource" id="Resource_zeal"]
+script = ExtResource("2_cut")
+id = &"zeal"
+archetype = &"crusader"
+display_name = "Zeal"
+main_line = &"damage"
+small_line = &"healing"
+is_default = true
+
+[sub_resource type="Resource" id="Resource_champion"]
+script = ExtResource("2_cut")
+id = &"champion"
+archetype = &"gladiator"
+display_name = "Champion"
+main_line = &"guard"
+small_line = &"threat"
+
+[sub_resource type="Resource" id="Resource_skirmisher"]
+script = ExtResource("2_cut")
+id = &"skirmisher"
+archetype = &"gladiator"
+display_name = "Skirmisher"
+main_line = &"damage"
+small_line = &"haste"
+is_default = true
+
+[sub_resource type="Resource" id="Resource_showman"]
+script = ExtResource("2_cut")
+id = &"showman"
+archetype = &"gladiator"
+display_name = "Showman"
+main_line = &"damage"
+small_line = &"control"
+
+[sub_resource type="Resource" id="Resource_blade"]
+script = ExtResource("2_cut")
+id = &"blade"
+archetype = &"assassin"
+display_name = "Blade"
+main_line = &"damage"
+small_line = &"haste"
+is_default = true
+
+[sub_resource type="Resource" id="Resource_shadow"]
+script = ExtResource("2_cut")
+id = &"shadow"
+archetype = &"assassin"
+display_name = "Shadow"
+main_line = &"control"
+small_line = &"mana"
+
+[sub_resource type="Resource" id="Resource_phantom"]
+script = ExtResource("2_cut")
+id = &"phantom"
+archetype = &"assassin"
+display_name = "Phantom"
+main_line = &"summons"
+small_line = &"damage"
+
+[sub_resource type="Resource" id="Resource_sage"]
+script = ExtResource("2_cut")
+id = &"sage"
+archetype = &"scholar"
+display_name = "Sage"
+main_line = &"damage"
+small_line = &"mana"
+is_default = true
+
+[sub_resource type="Resource" id="Resource_cantor"]
+script = ExtResource("2_cut")
+id = &"cantor"
+archetype = &"scholar"
+display_name = "Cantor"
+main_line = &"healing"
+small_line = &"mana"
+
+[sub_resource type="Resource" id="Resource_illuminator"]
+script = ExtResource("2_cut")
+id = &"illuminator"
+archetype = &"scholar"
+display_name = "Illuminator"
+main_line = &"summons"
+small_line = &"healing"
+
+[sub_resource type="Resource" id="Resource_reaper"]
+script = ExtResource("2_cut")
+id = &"reaper"
+archetype = &"monk"
+display_name = "Reaper"
+main_line = &"damage"
+small_line = &"haste"
+is_default = true
+
+[sub_resource type="Resource" id="Resource_abbot"]
+script = ExtResource("2_cut")
+id = &"abbot"
+archetype = &"monk"
+display_name = "Abbot"
+main_line = &"healing"
+small_line = &"mana"
+
+[sub_resource type="Resource" id="Resource_wheel"]
+script = ExtResource("2_cut")
+id = &"wheel"
+archetype = &"monk"
+display_name = "Wheel"
+main_line = &"healing"
+small_line = &"damage"
+
+[resource]
+script = ExtResource("1_table")
+cuts = Array[ExtResource("2_cut")]([SubResource("Resource_wall"), SubResource("Resource_reaver"), SubResource("Resource_quake"), SubResource("Resource_hunter"), SubResource("Resource_volley"), SubResource("Resource_trapper"), SubResource("Resource_fire"), SubResource("Resource_frost_force"), SubResource("Resource_summoner"), SubResource("Resource_shepherd"), SubResource("Resource_battle_priest"), SubResource("Resource_warden"), SubResource("Resource_beast"), SubResource("Resource_grove"), SubResource("Resource_wild"), SubResource("Resource_templar"), SubResource("Resource_chaplain"), SubResource("Resource_zeal"), SubResource("Resource_champion"), SubResource("Resource_skirmisher"), SubResource("Resource_showman"), SubResource("Resource_blade"), SubResource("Resource_shadow"), SubResource("Resource_phantom"), SubResource("Resource_sage"), SubResource("Resource_cantor"), SubResource("Resource_illuminator"), SubResource("Resource_reaper"), SubResource("Resource_abbot"), SubResource("Resource_wheel")])
+full_set_percent_by_tier = Array[int]([8, 10, 12, 15])
+small_line_percent = 50
+slot_share = Array[int]([20, 10, 40, 30])
+recut_gold_per_tier = 200

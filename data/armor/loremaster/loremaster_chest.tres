@@ -11,6 +11,7 @@ rarity = 0
 armor_type = 9
 requirement = 30
 tier = 3
+cut = &"sage"
 barrier = 35
 health_percent = 9
 weight = 5

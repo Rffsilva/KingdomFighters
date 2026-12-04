@@ -26,6 +26,8 @@ enum Effect {
 	# Armor attributes.
 	ADD_THORNS, RETIRED_NIMBLE, RETIRED_RESERVOIR, ADD_MAX_MANA, ADD_HEALTH_REGEN, ADD_BARRIER,
 	ADD_BARRIER_REFILL, ADD_SUPER_WHEN_HIT, REDUCE_STATUS_TIME, ADD_MAX_POISE, ADD_POTION_HEALING,
+	# The twelve (2026-12-04): Power and Wellspring's new Mana refill.
+	INCREASE_DAMAGE, INCREASE_MANA_REFILL,
 }
 
 @export var id: StringName
@@ -44,6 +46,9 @@ enum Effect {
 ## A retired kind keeps its place in the table (attributes are saved as a kind's index) and counts as
 ## the kind with this id, so old attributes turn into it: Ward and Quickmend became Bulwark.
 @export var retired_into: StringName = &""
+## The gear cut lines (GearCuts) a roll leans toward this kind for: a piece whose cut has one of them rolls this
+## kind more often (ChestRoller, `attribute_lean_percent`).
+@export var lean_lines: Array[StringName] = []
 
 
 ## `description` for a attribute of `size` (0 small, 1 medium, 2 large).

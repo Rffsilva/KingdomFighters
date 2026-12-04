@@ -7,6 +7,7 @@ script = ExtResource("1_script")
 id = &"warchanters_greaves"
 unique_id = &"warchanters_greaves"
 rarity = 3
+cut = &"shepherd"
 display_name = "Warchanter's Greaves"
 slot = 3
 armor_type = 4

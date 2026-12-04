@@ -74,6 +74,11 @@ const JEWELS := 5
 ## their weight is this percent of the others' 100. 100 = no lean.
 @export var attribute_lean_percent := 200
 @export var boss_min_rarity := 1
+@export_group("Cuts")
+## A dropped armor piece rolls one of its class's three cuts (docs/content/gear-cuts-spec.md): the cut the character
+## wears most (the class's default cut when it wears none) weighs this percent against 100 for each of the others.
+## 100 = no lean.
+@export var cut_lean_percent := 300
 
 @export_group("Race Fighters")
 ## A floor guarded by a named race Fighter (or an Arena run that beat some)

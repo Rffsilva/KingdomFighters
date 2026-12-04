@@ -416,7 +416,9 @@ func _piece_grid(parent: Control, list: Array, text: Callable, press: Callable) 
 		if _card != null:
 			t.focus_entered.connect(func(): _show_card(piece))
 		else:
-			t.focus_entered.connect(func(): AttributeChips.fill_piece(_focus_attrs, piece, 18))
+			t.focus_entered.connect(func():
+				AttributeChips.fill_piece(_focus_attrs, piece, 18)
+				CutView.fill(_focus_attrs, piece, 16))
 		var reqs: Array = StatMarks.requirements_of(piece.item if piece is LootItem else piece)
 		if not reqs.is_empty():
 			var stats: FighterStats = sheet.fighter_stats() if sheet.owns_gear() else null
@@ -578,6 +580,7 @@ func _piece_header(piece, extra: String, icon_size := 96, with_damage := true) -
 	var chips := AttributeChips.row()
 	text.add_child(chips)
 	AttributeChips.fill_piece(chips, piece, 18)
+	CutView.fill(chips, piece, 16)
 	if extra != "":
 		_small(text, extra)
 	if with_damage and piece is WeaponData:
