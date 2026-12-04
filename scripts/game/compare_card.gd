@@ -259,7 +259,7 @@ func _cut_rows(piece: ArmorData, was: ArmorData, plain: bool) -> void:
 			continue
 		var a := GearCuts.piece_line(was, line) if was != null else 0
 		var b := GearCuts.piece_line(piece, line)
-		_row("cut_%s" % line, CutView.LINE_NAMES[line], a, b, plain, false, "+%s" % _pct(b), false, "+%s" % _pct(a) if a > 0 else "0%", true)
+		_row("cut_%s" % line, CutView.LINE_NAMES[line], a, b, plain, false, "+%s" % _pct(b) if b > 0 else "0%", false, "+%s" % _pct(a) if a > 0 else "0%", true)
 
 
 static func _pct(hundredths: int) -> String:

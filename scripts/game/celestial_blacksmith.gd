@@ -498,7 +498,11 @@ func _recut_detail() -> void:
 	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	row.add_child(coin)
-	_small(row, "%d  (you have %d)" % [cost, account.gold])
+	var price := Label.new()
+	price.name = "RecutCost"
+	price.text = "%d  (you have %d)" % [cost, account.gold]
+	price.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(price)
 	if GearRecut.is_unique(piece):
 		_small(_detail, "A unique keeps its cut.")
 		return
