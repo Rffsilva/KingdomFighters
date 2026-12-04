@@ -154,7 +154,7 @@ func _fill() -> void:
 	var w := WeaponChoice.main_hand(sheet)
 	var ms := WeaponChoice.set_for(w)
 	if ms == null:
-		_line("Bring me a weapon. Fists, shields and the other off hands have no moves to change: put a weapon in your main hand at the Armory, and I will teach you its ways.")
+		_line("Bring me a weapon. Fists have no moves to change: put a weapon in your main hand at the Armory, and I will teach you its ways.")
 		return
 	_body.add_child(_weapon_row(w, ms))
 	var picked := WeaponChoice.picks(sheet, ms)

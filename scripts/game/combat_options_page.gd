@@ -10,7 +10,7 @@ extends VBoxContainer
 
 signal changed
 
-const HELP := "An automated attack fires by itself at the nearest enemy. Moving, the dash, the parry and the block stay yours."
+const HELP := "An automated attack fires by itself at the nearest enemy. Moving, the dash and the block stay yours."
 
 ## The presets' emblems (art/icons/menu, the same as the first run's card).
 const EMBLEMS := {"Manual": &"auto_manual", "Survivor": &"auto_survivor", "Fully": &"auto_fully"}
