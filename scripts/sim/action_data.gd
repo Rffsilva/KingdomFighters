@@ -136,6 +136,38 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 ## The action hits nothing: no melee hitbox (e.g. a heal or a buff).
 @export var no_hitbox := false
 
+@export_group("Heal capstones")
+## Skill tree capstones (docs/content/skill-tree-capstones-spec.md, bundle B1), all set by SkillUpgrades.apply_fx.
+## An aimed heal reaches this percent farther (on SimConfig.heal_aim_range_px or `heal_range`).
+@export var heal_range_percent := 0
+## Chain: the heal jumps to this many more allies (the nearest to the one just healed, within
+## SimConfig.heal_chain_range_px), each `heal_chain_falloff` percent weaker than the one before.
+@export var heal_chain := 0
+@export var heal_chain_falloff := 0
+## Burn: enemies within SimConfig.heal_burn_radius_px of whoever is healed take this percent of that heal as damage
+## (through armor, threat and events) and `heal_burn_status`.
+@export var heal_burn_percent := 0
+@export var heal_burn_status: BuffData
+## The heal lands on the most wounded ally within heal range (the user when none).
+@export var heal_lowest := false
+## Percent more healing on an ally under SimConfig.low_heal_health_percent of max Health.
+@export var low_heal_bonus_percent := 0
+## Percent of max Health the user pays when it starts (never kills: leaves 1 Health). `heal_others_only`: the user
+## is not healed by this Skill's own heal.
+@export var health_cost_percent := 0
+@export var heal_others_only := false
+## `self_buff` also goes on allies within this many pixels.
+@export var buff_radius := 0
+## A buff put on allies standing in the hit area.
+@export var area_ally_buff: BuffData
+## Aimed at an ally within heal range: the heal and the hit area centre on them.
+@export var at_ally := false
+## A channel after the cast (cast_shape CHANNEL): while the Skill's button is held every
+## SimConfig.channel_pulse_ticks it heals this percent of `heal` again and drains `channel_mana` Mana; it ends on
+## release, on empty Mana or after SimConfig.channel_max_pulses pulses.
+@export var channel_heal_percent := 0
+@export var channel_mana := 0
+
 @export_group("Super gauge")
 ## Supers: bars of the Super gauge spent to start Their damage builds no gauge and shortens no cooldown, and they
 ## keep their own poise inside a chain.

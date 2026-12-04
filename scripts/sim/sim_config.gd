@@ -174,6 +174,17 @@ extends Resource
 ## (an ActionData's own `heal_range` first), and only one inside the cone of this cosine (x 1000, 500 is 60 degrees).
 @export var heal_aim_range_px := 260
 @export var heal_aim_min_permille := 500
+## Heal capstones (docs/content/skill-tree-capstones-spec.md, bundle B1; Proposed): a chained heal jumps to an ally
+## within this many pixels of the one just healed; a burning heal hurts enemies within this many pixels of whoever
+## is healed; "low Health" for the low-Health heal bonus (percent of max Health); a channel pulses every
+## `channel_pulse_ticks`, at most `channel_max_pulses` times, and the button need be held only after
+## `channel_grace_ticks` from the end of the cast (a Skill cast on release has its button up by then).
+@export var heal_chain_range_px := 200
+@export var heal_burn_radius_px := 90
+@export var low_heal_health_percent := 25
+@export var channel_pulse_ticks := 60
+@export var channel_max_pulses := 6
+@export var channel_grace_ticks := 30
 ## Walking speed, in percent, while an automatic attack plays (one that
 ## doesn't move the fighter itself).
 @export var auto_walk_percent := 70

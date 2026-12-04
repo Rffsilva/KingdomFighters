@@ -319,6 +319,37 @@ func is_casting(f: FighterState) -> bool:
 		and f.phase() == FighterState.Phase.STARTUP)
 
 
+## A channel heal (ActionData.channel_heal_percent) holds its action one frame after the cast while it goes on:
+## after SimConfig.channel_grace_ticks the Skill's button must be held; every channel_pulse_ticks the heal comes
+## again at channel_heal_percent and `channel_mana` is paid (a copy on another screen pays nothing); it ends on
+## release, on empty Mana or after channel_max_pulses pulses. Returns whether the action stays this tick.
+func _channel_holds(f: FighterState, index: int) -> bool:
+	var a := f.action
+	if f.action_tick != a.startup + 1 or f.channel_pulses >= config.channel_max_pulses:
+		return false
+	f.channel_ticks += 1
+	if f.channel_ticks > config.channel_grace_ticks and not channel_button_held(f):
+		return false
+	if f.channel_ticks % config.channel_pulse_ticks == 0:
+		var pay := 0 if f.stats.replica else a.channel_mana * 1000
+		if f.mana_milli < pay:
+			return false
+		f.mana_milli -= pay
+		f.channel_pulses += 1
+		_cast_heal(index, f, a.channel_heal_percent)
+	return true
+
+
+## Whether the Skill button of `f`'s channel is held (LB, RB or LT by the Skill's slot).
+func channel_button_held(f: FighterState) -> bool:
+	var k: int = CHANNEL_BUTTONS[clampi(special_slot(f, f.action), 0, CHANNEL_BUTTONS.size() - 1)]
+	return f.cast_hold[k] > 0
+
+
+## The cast_hold index of Special slot 0, 1 and 2: LB, RB and LT.
+const CHANNEL_BUTTONS := [0, 1, 3]
+
+
 ## Whether `f` is in a CHANNEL (its SF and AF).
 func is_channeling(f: FighterState) -> bool:
 	return (f.status == FighterState.Status.ACTION and f.action.cast_shape == ActionData.CastShape.CHANNEL
@@ -357,7 +388,9 @@ func _cast_releases(f: FighterState, input: SimInput) -> int:
 			if dir != Facing.NONE and f.cast_hold[k] > config.cast_tap_ticks:
 				f.cast_aim = dir
 		elif f.cast_hold[k] > 0:
-			if f.cast_cancelled & (1 << k) == 0 and f.status != FighterState.Status.KO:
+			var channeling: bool = (f.status == FighterState.Status.ACTION and f.action.channel_heal_percent > 0
+				and CHANNEL_BUTTONS[clampi(special_slot(f, f.action), 0, 2)] == k)
+			if f.cast_cancelled & (1 << k) == 0 and f.status != FighterState.Status.KO and not channeling:
 				released |= 1 << k
 			f.cast_hold[k] = 0
 			f.cast_cancelled &= ~(1 << k)
@@ -951,6 +984,9 @@ func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.
 	f.super_milli -= super_cost_milli(a, f)
 	f.mana_milli -= mana
 	f.paid_mana_milli = mana
+	if a.health_cost_percent > 0 and not f.stats.replica:
+		# A Skill paid in Health (a capstone): never kills, it leaves 1 Health at least.
+		f.health_milli = maxi(mini(f.health_milli, 1000), f.health_milli - f.max_health() * 10 * a.health_cost_percent)
 	if a.kind == ActionData.Kind.DODGE:
 		f.dodge_charges -= 1
 		f.paid_dodge_charge = 1
@@ -970,9 +1006,13 @@ func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.
 ## cosine rule of the attack lock) within its range, the caster (-1) with no direction or no ally there.
 ## Party heals (heal_radius) and anything else keep their shape.
 func heal_target_of(f: FighterState, a: ActionData, dir: int) -> int:
-	if a.heal <= 0 or a.heal_radius > 0 or dir == Facing.NONE:
+	if a.heal <= 0 or a.heal_radius > 0:
 		return -1
-	var reach := f.stats.scaled(a.heal_range if a.heal_range > 0 else config.heal_aim_range_px)
+	var reach := f.stats.scaled(a.heal_range if a.heal_range > 0 else config.heal_aim_range_px) * (100 + a.heal_range_percent) / 100
+	if a.heal_lowest:
+		return _most_wounded_ally(f, reach)
+	if dir == Facing.NONE:
+		return -1
 	var best := -1
 	var best_aim := 0
 	var best_gap := 0
@@ -992,6 +1032,27 @@ func heal_target_of(f: FighterState, a: ActionData, dir: int) -> int:
 			best_aim = aim
 			best_gap = gap
 	return best
+
+
+## The ally of `f` within `reach` px (edge to edge) with the smallest share of its Health left (the lowest index on
+## a tie); -1 when none stands there (the heal then lands on `f`).
+func _most_wounded_ally(f: FighterState, reach: int) -> int:
+	var best := -1
+	var best_share := 0
+	for j in fighters.size():
+		var t := fighters[j]
+		if t == f or _unhealable(f, t) or gap_px(f, t) > reach:
+			continue
+		var share := t.health_milli * 1000 / maxi(1, t.max_health() * 1000)
+		if best == -1 or share < best_share:
+			best = j
+			best_share = share
+	return best
+
+
+## Whether `t` is no one `f` can heal: an enemy, a copy on another screen, or a fallen fighter.
+func _unhealable(f: FighterState, t: FighterState) -> bool:
+	return t.stats.replica or t.lies_dead() or t.status == FighterState.Status.KO or t.health_milli <= 0 or hostile(f, t)
 
 
 ## Proximity lock: every attack and Skill turns toward an opponent in its
@@ -1551,6 +1612,9 @@ func _resolve_hits() -> void:
 			damage_milli = damage_milli * (100 - Uniques.value(t.stats, Uniques.ROCKHIDE, 0)) / 100
 		damage_milli = _hold_line(t, f, damage_milli)
 		var absorbed := _take_damage(t, damage_milli, true)
+		# A buff with thorns (a capstone) puts its status on whoever hits the wearer.
+		if t.buff != null and t.buff.thorns_status != null and hostile(t, f) and f.health_milli > 0:
+			apply_status(f, t.buff.thorns_status)
 		if hostile(t, f):
 			add_threat(t, r.attacker, threat_of_hit(damage_milli, poise_damage))
 			if a.taunt_ticks > 0 and t.health_milli > 0:
@@ -3015,6 +3079,8 @@ func _apply_self_effects() -> void:
 			continue
 		if f.action.self_buff:
 			apply_buff(f, f.action.self_buff)
+			if f.action.buff_radius > 0:
+				_buff_allies(i, f.pos, f.action.buff_radius, f.action.self_buff)
 		if f.action.raise_fallen > 0:
 			BossRules.raise_fallen(self, i, f)
 		if f.action.sacrifice_raised_percent > 0:
@@ -3027,16 +3093,131 @@ func _apply_self_effects() -> void:
 				"unit": f.action.summon_tempered_unit if tempered else f.action.summon_unit,
 				"count": f.action.summon_count, "action": f.action.id, "tempered": tempered})
 		if f.action.heal > 0:
-			var amount := skill_heal_milli(f, f.action, f.action.heal)
-			var who := f.heal_target if f.heal_target >= 0 and f.heal_target < fighters.size() else i
-			if who != i and (fighters[who].health_milli <= 0 or fighters[who].lies_dead()):
-				who = i
-			var healed := heal(fighters[who], amount)
-			events.append({"type": "heal", "target": who, "amount": (healed + 500) / 1000, "action": f.action.id, "caster": i})
-			if f.action.heal_radius > 0:
-				events.append({"type": "heal_wave", "fighter": i, "pos": f.pos, "radius": f.action.heal_radius,
-					"action": f.action.id})
-				_heal_allies(i, f.pos, f.action.heal_radius, amount, false)
+			_cast_heal(i, f, 100)
+		if f.action.area_ally_buff != null:
+			_buff_allies_in_area(i, f)
+
+
+## The heal of `f`'s (fighter `i`) current Skill, `scale_percent` of its size (a channel's pulses): on the aimed
+## ally or on `f`, then the chain, or the party within heal_radius, then the burn. The capstones' rules are on
+## ActionData (heal_chain, heal_burn, low_heal_bonus_percent, heal_others_only).
+func _cast_heal(i: int, f: FighterState, scale_percent: int) -> void:
+	var a := f.action
+	var amount := skill_heal_milli(f, a, a.heal) * scale_percent / 100
+	var who := f.heal_target if f.heal_target >= 0 and f.heal_target < fighters.size() else i
+	if who != i and (fighters[who].health_milli <= 0 or fighters[who].lies_dead()):
+		who = i
+	var healed_at: Array = []
+	if not (a.heal_others_only and who == i):
+		var t := fighters[who]
+		var boosted := _low_heal_amount(t, amount, a)
+		var healed := heal(t, boosted)
+		events.append({"type": "heal", "target": who, "amount": (healed + 500) / 1000, "action": a.id, "caster": i})
+		healed_at.append([t.pos, boosted])
+	if a.heal_radius > 0:
+		events.append({"type": "heal_wave", "fighter": i, "pos": f.pos, "radius": a.heal_radius, "action": a.id})
+		_heal_allies(i, f.pos, a.heal_radius, amount, false, healed_at, a)
+	elif a.heal_chain > 0:
+		_heal_chain(i, who, amount, healed_at)
+	if a.heal_burn_percent > 0:
+		_heal_burn(i, healed_at)
+
+
+## `amount_milli` for healing `t` with `a`: more when `t` is under the low Health line.
+func _low_heal_amount(t: FighterState, amount_milli: int, a: ActionData) -> int:
+	if a.low_heal_bonus_percent > 0 and t.health_milli * 100 < t.max_health() * 1000 * config.low_heal_health_percent:
+		return amount_milli * (100 + a.low_heal_bonus_percent) / 100
+	return amount_milli
+
+
+## The heal jumps from fighter `from` to the nearest ally not healed yet within SimConfig.heal_chain_range_px of
+## the last one healed, `heal_chain` times, each link `heal_chain_falloff` percent weaker.
+func _heal_chain(i: int, from: int, amount_milli: int, healed_at: Array) -> void:
+	var f := fighters[i]
+	var a := f.action
+	var linked: Array[int] = [from]
+	var at := fighters[from].pos
+	var reach := config.heal_chain_range_px * UNITS_PER_PX
+	for k in a.heal_chain:
+		amount_milli = amount_milli * (100 - a.heal_chain_falloff) / 100
+		var best := -1
+		var best_d2 := 0
+		for j in fighters.size():
+			var c := fighters[j]
+			if linked.has(j) or _unhealable(f, c):
+				continue
+			var d := c.pos - at
+			var d2 := d.x * d.x + d.y * d.y
+			if d2 > reach * reach or (best != -1 and d2 >= best_d2):
+				continue
+			best = j
+			best_d2 = d2
+		if best == -1:
+			return
+		var t := fighters[best]
+		var boosted := _low_heal_amount(t, amount_milli, a)
+		var healed := heal(t, boosted)
+		add_heal_threat(i, healed)
+		events.append({"type": "heal", "target": best, "amount": (healed + 500) / 1000, "healer": i, "action": a.id})
+		healed_at.append([t.pos, boosted])
+		linked.append(best)
+		at = t.pos
+
+
+## Heal burn: every enemy within SimConfig.heal_burn_radius_px of someone this heal reached takes
+## `heal_burn_percent` of the biggest such heal (after its armor) and the Skill's burn status, once.
+func _heal_burn(i: int, healed_at: Array) -> void:
+	var f := fighters[i]
+	var a := f.action
+	var reach := config.heal_burn_radius_px * UNITS_PER_PX
+	for j in fighters.size():
+		var t := fighters[j]
+		if j == i or t.stats.replica or t.lies_dead() or t.status == FighterState.Status.KO or t.health_milli <= 0 \
+				or not can_strike(f, t) or t.is_invulnerable():
+			continue
+		var worst := 0
+		for h in healed_at:
+			var d: Vector2i = t.pos - h[0]
+			if d.x * d.x + d.y * d.y <= reach * reach:
+				worst = maxi(worst, h[1])
+		if worst <= 0:
+			continue
+		var damage_milli := after_defense_milli(worst * a.heal_burn_percent / 100, t)
+		var absorbed := _take_damage(t, damage_milli, true)
+		add_threat(t, i, damage_milli)
+		events.append({"type": "hit", "attacker": i, "target": j, "action": a.id, "poise": 0, "gauge": false,
+			"damage": (damage_milli + 500) / 1000, "lightning": false, "hitstop": 0, "melee": false,
+			"barrier": (absorbed + 500) / 1000})
+		if t.health_milli > 0 and a.heal_burn_status != null:
+			apply_status(t, a.heal_burn_status)
+		_check_ko(t, j)
+
+
+## `self_buff` also on every ally of fighter `i` within `radius_px` of `at` (the buff capstone).
+func _buff_allies(i: int, at: Vector2i, radius_px: int, buff: BuffData) -> void:
+	var f := fighters[i]
+	var reach := radius_px * UNITS_PER_PX
+	for j in fighters.size():
+		var t := fighters[j]
+		if j == i or _unhealable(f, t):
+			continue
+		var d := t.pos - at
+		if d.x * d.x + d.y * d.y <= reach * reach:
+			apply_buff(t, buff)
+
+
+## `area_ally_buff` (a status) on every ally of `f`, the user too, in its hit area.
+func _buff_allies_in_area(i: int, f: FighterState) -> void:
+	var centre := area_centre(f)
+	var radius := area_radius_of(f)
+	for j in fighters.size():
+		var t := fighters[j]
+		if t.stats.replica or t.lies_dead() or t.status == FighterState.Status.KO or t.health_milli <= 0 or (j != i and hostile(f, t)):
+			continue
+		var d := t.pos - centre
+		var reach := (radius + t.stats.radius()) * UNITS_PER_PX
+		if d.x * d.x + d.y * d.y <= reach * reach:
+			apply_status(t, f.action.area_ally_buff)
 
 
 ## A Skill's heal for `f` (Health x 1000): `base` grown by Spirit (the school rate) and the Precision amplifier,
@@ -3054,7 +3235,7 @@ func _heal_stats(f: FighterState, a: ActionData) -> Array:
 
 ## A party heal: heals by `amount_milli` every ally of fighter `i` within
 ## `radius_px` of `at` (and `i` too when `with_self`) who stands.
-func _heal_allies(i: int, at: Vector2i, radius_px: int, amount_milli: int, with_self: bool) -> void:
+func _heal_allies(i: int, at: Vector2i, radius_px: int, amount_milli: int, with_self: bool, healed_at: Array = [], bonus_from: ActionData = null) -> void:
 	var f := fighters[i]
 	var reach := radius_px * UNITS_PER_PX
 	for j in fighters.size():
@@ -3068,7 +3249,9 @@ func _heal_allies(i: int, at: Vector2i, radius_px: int, amount_milli: int, with_
 		var d := t.pos - at
 		if d.x * d.x + d.y * d.y > reach * reach:
 			continue
-		var healed := heal(t, amount_milli)
+		var amount := _low_heal_amount(t, amount_milli, bonus_from) if bonus_from != null else amount_milli
+		var healed := heal(t, amount)
+		healed_at.append([t.pos, amount])
 		if j != i:
 			add_heal_threat(i, healed)
 		events.append({"type": "heal", "target": j, "amount": (healed + 500) / 1000, "healer": i,
@@ -3688,7 +3871,7 @@ func hitbox_contains(f: FighterState, t: FighterState, slide := Vector2i.ZERO) -
 
 ## Whether `f`'s melee hitbox reaches a body of `radius_px` at `at` (sim units).
 func hitbox_contains_point(f: FighterState, at: Vector2i, radius_px: int) -> bool:
-	var rel := at - f.pos
+	var rel := at - area_centre(f)
 	if f.action.area_radius > 0:
 		var reach := (area_radius_of(f) + radius_px) * UNITS_PER_PX
 		return rel.x * rel.x + rel.y * rel.y <= reach * reach
@@ -3705,6 +3888,15 @@ func hitbox_contains_point(f: FighterState, at: Vector2i, radius_px: int) -> boo
 	var cone := cone_percent_of(f.action)
 	return (cone > 0 and forward > 0 and forward <= length + target_r
 		and lateral <= forward * cone / 100 + target_r)
+
+
+## Where `f`'s area hit is centred: on `f`, or on the ally an `at_ally` Skill was aimed at.
+func area_centre(f: FighterState) -> Vector2i:
+	var a := f.action
+	if a != null and a.at_ally and f.heal_target >= 0 and f.heal_target < fighters.size() \
+			and not fighters[f.heal_target].lies_dead() and fighters[f.heal_target].health_milli > 0:
+		return fighters[f.heal_target].pos
+	return f.pos
 
 
 ## The radius in pixels of the area action `f` is performing, with its Wide Cast attributes.
@@ -3940,6 +4132,8 @@ func _advance_timers(f: FighterState, index: int) -> void:
 			FighterState.Status.ACTION:
 				if f.windup_ticks > 0:
 					f.windup_ticks -= 1  # a painted wind-up holds the first frame (windup_extra_of)
+				elif f.action.channel_heal_percent > 0 and _channel_holds(f, index):
+					pass  # a channel heal keeps the action on its first active frames
 				else:
 					f.action_tick += 1
 					_speed_up(f)
