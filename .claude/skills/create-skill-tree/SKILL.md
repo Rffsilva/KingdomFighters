@@ -25,3 +25,5 @@ Ricardo's rule (2026-12-04): every tree is designed by hand. Plain nodes are sma
 - **Two-part hybrid Skills**: `ActionData.part2` is the second part (its own `required_class` for the damage kind, its stat, its base); a ground part uses `trail_action` / `after_zone`, a healing part `sch_mends`.
 - `gen_skill_trees.py` only merges and validates. Do not run `gen_skill_pools.py`, `gen_cooldowns.py`, `skill_chart.py`, `skill_purposes.py` or `gen_skill_quests.gd` blindly: they overwrite data changed by hand for the trees.
 - A test that preloads a weapon uses one that exists today (`galewing_recurve/poacher_shortbow.tres`, `elderthorn_spear/elderthorn_spear.tres`); the gear clean-up removed `hunting_bow.tres` and `spear.tres`.
+- **Icons**: a node's picture is picked by rule from its fx keys (`tools/tree_icons.py`, written into `data/skill_trees.json` as `icon`). A new fx key gets a line in `CAPSTONE_RULES` there; a wrong pick is fixed with `"icon": "nodes/<glyph>"` on the node; a new glyph goes in `tools/lowpoly/node_glyphs.py` (`python3 tools/gen_item_icons.py nodes`). `tests/test_tree_icons.gd` fails when two capstones of a tree share one.
+

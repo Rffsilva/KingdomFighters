@@ -928,10 +928,10 @@
     {
      "id": "held_breath",
      "name": "Held Breath",
-     "text": "The cast is twice as long and the shot hits twice as hard.",
+     "text": "The cast is twice as long and the shot hits 60% harder.",
      "fx": {
       "cast_time": 100,
-      "damage": 100
+      "damage": 60
      },
      "parent": "",
      "ranks": 1,

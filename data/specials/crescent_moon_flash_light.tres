@@ -9,5 +9,5 @@ display_name = "Tethered Flash Light"
 description = "The second part of Tethered Flash: each crescent also burns with light (Holy, Spirit)."
 required_class = 3
 kind = 0
-damage = 6
+damage = 4
 requires_spirit = 30

@@ -44,3 +44,5 @@ Decided with Ricardo, 2026-10-27 (thread "Review Skill system for unique builds"
 
 > Retired (the 3-tier upgrade trees, learn-or-upgrade, starting kit with an Ultimate) moved to [archive/skill-upgrades-retired.md](archive/skill-upgrades-retired.md).
 
+### Node icons (built 2026-12-04)
+Every node shows a picture of what it does (`TreeIcons`, the node's `icon` in `data/skill_trees.json`). Nothing is drawn per node: `tools/tree_icons.py` picks a glyph from the node's effect keys when the trees are written (a capstone mechanic from `art/icons/nodes/`, 24 glyphs modeled in `tools/lowpoly/node_glyphs.py`: cast at once, a second cast, a trap, a guard, a summon, a row of stones...; the status it puts on; a star chart axis for a plain node), and a node can name its own with `"icon"` in the hand data. The three capstones of a tree never share a picture (`tests/test_tree_icons.gd`). A capstone's glyph takes its play style's color, a plain node's the Skill's element.

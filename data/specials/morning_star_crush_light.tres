@@ -9,5 +9,5 @@ display_name = "Hallowed Crush Light"
 description = "The second part of Hallowed Crush: the ring of light (Holy, Spirit)."
 required_class = 3
 kind = 0
-damage = 16
+damage = 10
 requires_spirit = 30

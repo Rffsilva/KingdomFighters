@@ -187,7 +187,8 @@
      "fx": {
       "clr_seals": 7,
       "clr_seals_seconds": 6,
-      "mana_add": 20
+      "mana_add": 20,
+      "clr_seals_percent": 20
      },
      "parent": "",
      "ranks": 1,

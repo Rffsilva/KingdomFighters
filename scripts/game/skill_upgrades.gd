@@ -789,7 +789,7 @@ static func _apply_wizard_fx(a: ActionData, fx: Dictionary, source: ActionData) 
 		z.familiar_look = &"wisp"
 		z.speed = 260
 		z.seek_range = 360
-		z.max_hits = 10
+		z.max_hits = int(fx.get("hunt_hits", 10))
 		z.hit_interval = 30
 		a.projectile = z
 	if fx.get("shield_burn", false):
@@ -2076,7 +2076,7 @@ static func _apply_scholar_fx(a: ActionData, fx: Dictionary, source: ActionData)
 		z.steer_speed = int(fx.sch_wander)
 		a.projectile = z
 	if int(fx.get("sch_fire_trail", 0)) > 0 and p != null and p.familiar:
-		var tile := _zone_tile(a, "_fire", int(fx.sch_fire_trail), 36, 3, "burning")
+		var tile := _zone_tile(a, "_fire", int(fx.sch_fire_trail), 36, int(fx.get("sch_fire_seconds", 3)), "burning")
 		_name_tile(tile, "trail", fx, source)
 		a.trail_action = tile
 		a.trail_interval = 0
@@ -2540,7 +2540,7 @@ static func _apply_cleric_fx(a: ActionData, fx: Dictionary, source: ActionData) 
 		z.steer_speed = int(fx.get("clr_seals_steer", 70))
 		a.projectile = z
 		a.zone_seconds = seconds
-		a.hail_percent = 100
+		a.hail_percent = int(fx.get("clr_seals_percent", 100))
 		a.hail_interval = maxi(1, seconds * CombatSim.TICKS_PER_SECOND / int(fx.clr_seals))
 		a.hail_radius = int(fx.get("clr_seals_pillar", 80))
 	# Verdict: one pillar, the whole weight of the three, stronger the more Health the party has lost.
