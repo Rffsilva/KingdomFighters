@@ -567,9 +567,10 @@
     {
      "id": "second_wing",
      "name": "Second Wing",
-     "text": "Can be used twice in a row.",
+     "text": "Glides twice as far. Costs 10 more Mana.",
      "fx": {
-      "charges": 2
+      "range": 100,
+      "mana_add": 10
      },
      "parent": "",
      "ranks": 1,
