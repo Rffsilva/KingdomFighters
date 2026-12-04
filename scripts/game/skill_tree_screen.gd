@@ -9,7 +9,9 @@ extends CanvasLayer
 signal closed
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
-const NODE_SIZE := Vector2(176, 62)
+const NODE_SIZE := Vector2(196, 62)
+## The side of a node's picture on its tile.
+const ICON_SIDE := 40
 const ROW_GAP := 22
 const PIP_FULL := "●"
 const PIP_EMPTY := "○"
@@ -388,6 +390,12 @@ func _node_button(n: Dictionary, plan: Dictionary) -> Button:
 	for r in full:
 		pips += PIP_FULL if r < ranks else PIP_EMPTY
 	b.text = "%s\n%s" % [n.name, pips]
+	# What the node does, as a picture: a capstone in its play style's color, a plain node in the
+	# Skill's element.
+	var tint := _style_color(str(n.get("style", ""))) if SkillUpgrades.is_capstone(n) else Color(SkillIcons.colors(STYLE, skill)[0])
+	b.icon = TreeIcons.texture(n, tint)
+	b.expand_icon = true
+	b.add_theme_constant_override("icon_max_width", ICON_SIDE)
 	var off: bool = id in plan.off
 	var reachable: bool = n.parent == "" or SkillUpgrades.rank_of(plan.all, str(n.parent)) > 0
 	if SkillUpgrades.is_capstone(n):

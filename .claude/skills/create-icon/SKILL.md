@@ -22,6 +22,7 @@ Rules for every icon: **made from data or the model so new content gets one auto
 | **Status effect** | grey glyph recolored by the status's element (`EffectLooks.status_types`) | `art/icons/status/<status id>.png` | `SkillIcons.status_colored` |
 | **Buff** | one white silhouette per effect, tinted by `ArtStyle.buff_icon_colors`, 1 to 3 arrows for the tier | `art/ui/buffs/` | `BuffIcons` |
 | **Survivor run-level card** | grey glyph per Empower axis, boon, Magnet, Health stat, plus the `mark_up` / `mark_evolve` corner marks (`card_glyphs.py`), recolored by `CardIcons.TINTS`; upgrade and Evolve lay the mark on the Skill's colored icon, Empower lays the Skill's icon as a badge | `art/icons/cards/<key>.png` (group `cards`) | `CardIcons` (`survivors.gd`, `survivors_party.gd`) |
+| **Skill tree node** | none per node: a grey glyph of what it does, picked by `tools/tree_icons.py` from its fx keys (the tree's own glyphs in `node_glyphs.py`, a status, a star chart axis), recolored by play style or element | `art/icons/nodes/<key>.png` (group `nodes`), the node's `icon` in `data/skill_trees.json` | `TreeIcons` (`skill_tree_screen.gd`) |
 | **Main menu entry, monster rank, dungeon emblem** | `menu_glyphs.py` | `art/icons/menu/<entry>.png`, `rank_*.png`, `dungeon_<theme id>.png` | `main_menu.gd`, the Gatekeeper |
 | **Archetype** | none: its **starting main-hand weapon's icon** (`ItemIcons.archetype_texture`) | | creator, Kingdom slots, Gatekeeper party |
 
