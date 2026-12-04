@@ -13749,7 +13749,7 @@
 			"stage": "wild_sp_glob"
 		},
 		"stampede": {
-			"fingerprint": "ef5f9c5388a5",
+			"fingerprint": "d2c387fd2d02",
 			"group": "might",
 			"id": "stampede",
 			"kind": "super",
@@ -13757,19 +13757,19 @@
 				"decoy": {
 					"flags": [],
 					"hit": [
-						5,
-						454
+						-119,
+						575
 					],
 					"seen": [
 						-92,
-						492
+						612
 					]
 				},
 				"e": {
 					"flags": [],
 					"hit": [
-						5,
-						454
+						-119,
+						575
 					],
 					"seen": [
 						-92,
@@ -13779,12 +13779,12 @@
 				"s": {
 					"flags": [],
 					"hit": [
-						-64,
-						64
+						-170,
+						170
 					],
 					"seen": [
-						-76,
-						108
+						-132,
+						132
 					]
 				}
 			},

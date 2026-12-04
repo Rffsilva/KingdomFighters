@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"call_of_the_pack"
 display_name = "Call of the Pack"
-description = "Two spirit wolves come bounding out of the woods and hunt for a long while."
+description = "Two spirit wolves come bounding out of the woods and hunt for a long while, and for ten seconds they copy your weapon blows: when you strike, they strike."
 required_class = 2
 kind = 0
 startup = 14
@@ -23,6 +23,8 @@ super_cost = 1
 is_gauge_move = true
 projectile = ExtResource("2_ref")
 hit_status = ExtResource("3_ref")
+echo_seconds = 10
+echo_percent = 200
 invulnerable_from = 0
 invulnerable_frames = 14
 requires_intelligence = 30

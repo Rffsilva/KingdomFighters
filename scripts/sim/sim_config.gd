@@ -203,6 +203,11 @@ extends Resource
 @export var ring_heaps := 12
 ## Cat's Grace (ActionData.snap_next_seconds): the frames of its cast bar the next Skill with a cast bar still plays.
 @export var snap_cast_frames := 10
+## Venom (ActionData.venom_seconds): the ticks between its beats of damage.
+@export var venom_beat_ticks := 30
+## The Chimera (BuffData.chimera): the bear's taunt in frames, the cat's bite as a percent of the hit.
+@export var chimera_taunt_ticks := 300
+@export var chimera_bite_percent := 50
 ## Walking speed, in percent, while an automatic attack plays (one that
 ## doesn't move the fighter itself).
 @export var auto_walk_percent := 70

@@ -125,3 +125,6 @@ func hits_everyone() -> bool:
 ## The hit radius at `age` ticks after it was fired.
 func radius_at(age: int) -> int:
 	return radius + grow_px_per_second * maxi(0, age) / 60
+## A zone whose `hyperarmor_percent` shelters its owner's allies standing in it too, not only the owner (the World
+## Tree's canopy).
+@export var shelters_allies := false

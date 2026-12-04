@@ -4108,7 +4108,7 @@ func hyperarmor_of(t: FighterState) -> int:
 			continue
 		if index < 0:
 			index = fighters.find(t)
-		if p.owner != index:
+		if p.owner != index and not (p.action.projectile.shelters_allies and not hostile(fighters[p.owner], t)):
 			continue
 		var reach := (p.action.projectile.radius + t.stats.radius()) * UNITS_PER_PX
 		var d := t.pos - p.pos
@@ -4740,7 +4740,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 	f.momentum_ticks = maxi(0, f.momentum_ticks - 1)
 	f.carry_ticks = maxi(0, f.carry_ticks - 1)
 	f.decoy_ticks = maxi(0, f.decoy_ticks - 1)
-	DruidRules.tick(f)
+	DruidRules.tick(self, f, index)
 	f.riposte_ticks = maxi(0, f.riposte_ticks - 1)
 	f.mark_ticks = maxi(0, f.mark_ticks - 1)
 	if f.mark_ticks == 0:

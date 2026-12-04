@@ -534,3 +534,13 @@ static func weapon_class_name(c: WeaponClass) -> String:
 @export var rehit_ramp := 0
 ## The buff goes to allies within buff_radius as this copy instead of the user's own.
 @export var buff_ally: BuffData
+## Venom: a hit that lands leaves a poison on top of its status (it never replaces it): `venom_percent` of the hit's
+## damage, spread over `venom_seconds` in beats of SimConfig.venom_beat_ticks. 0: none.
+@export var venom_seconds := 0
+@export var venom_percent := 0
+## The Druid's Supers: a Skill's hit grows this percent harder for every hit of its own the user has landed so far
+## in this action (Lead Bull); an echo that also hits every other enemy within `echo_splash` px of the target for half
+## its damage (Yggdrasil); a status the user puts on itself when the Skill starts (Ironwood's root).
+@export var trample_damage_percent := 0
+@export var echo_splash := 0
+@export var self_status: BuffData

@@ -1077,8 +1077,15 @@ static func _show(key: String, value: int) -> String:
 ## The Druid's capstones (docs/content/skill-tree-capstones-spec.md, "Druid"). Like the others they only set fields on
 ## the copy `a` (ActionData "Druid capstones", BuffData, ProjectileData copies, trail tiles); DruidRules and the sim
 ## read them, so a replica that rebuilds the Skill from `baked_fx` has them too.
+## Proposed: the Forest's trees (the roots of the World Tree cast on up to 5 enemies within this range, 40% of the
+## damage each, this much smaller), and the frames before each run of Migration's herd.
+const ROOTS_TREE_RANGE := 320
+const ROOTS_TREE_SHRINK := 45
+const ROOTS_TREE_PERCENT := 40
+const RERUN_STARTUP := 24
 const FAMILIARS := {"wolf": "res://data/specials/wolf_companion_projectile.tres",
-	"grizzly": "res://data/specials/grizzly_familiar_projectile.tres"}
+	"grizzly": "res://data/specials/grizzly_familiar_projectile.tres",
+	"pack": "res://data/supers/call_of_the_pack_projectile.tres"}
 
 
 static func _apply_druid_fx(a: ActionData, fx: Dictionary, source: ActionData) -> void:
@@ -1098,8 +1105,53 @@ static func _apply_druid_fx(a: ActionData, fx: Dictionary, source: ActionData) -
 		a.echo_hit_percent = int(fx.get("echo_hit_percent", 0))
 		a.echo_need = StringName(str(fx.get("echo_need", "")))
 		a.echo_hits = int(fx.get("echo_hits", 0))
+	if int(fx.get("echo_more", 0)) > 0:
+		a.echo_percent = _pct(a.echo_percent, int(fx.echo_more))
+	if int(fx.get("echo_splash", 0)) > 0:
+		a.echo_splash = int(fx.echo_splash)
+	if fx.get("no_herd", false):
+		a.projectile = null
+	if int(fx.get("trample_damage", 0)) > 0:
+		a.trample_damage_percent = int(fx.trample_damage)
+	if int(fx.get("pack_size", 0)) > 0 and a.projectile != null and a.projectile.familiar:
+		var pack: ProjectileData = a.projectile.duplicate()
+		pack.orbit_count = int(fx.pack_size)
+		a.projectile = pack
+	if int(fx.get("zone_guard", 0)) > 0 and a.projectile != null:
+		var canopy: ProjectileData = a.projectile.duplicate()
+		canopy.hyperarmor_percent = int(fx.zone_guard)
+		a.projectile = canopy
+	# The user puts a root on itself while the Skill starts (Ironwood).
+	if int(fx.get("self_root", 0)) > 0:
+		var root: BuffData = (load(STATUS_DIR + "rooted.tres") as BuffData).duplicate()
+		root.duration = int(fx.self_root) * CombatSim.TICKS_PER_SECOND
+		a.self_status = root
+	# A burst of speed for the user, and for allies within haste_radius (Moon Howl, Alpha): a buff.
+	if int(fx.get("haste", 0)) > 0:
+		var run: BuffData = BuffData.new()
+		run.id = StringName(str(a.id) + "_haste")
+		run.display_name = "Haste"
+		run.duration = int(fx.get("haste_seconds", 6)) * CombatSim.TICKS_PER_SECOND
+		run.move_speed_percent = 100 + int(fx.haste)
+		run.action_speed_percent = 100 + int(fx.haste)
+		if a.self_buff != null:
+			run.duration = maxi(run.duration, a.self_buff.duration)
+		a.self_buff = run
+		a.buff_radius = int(fx.get("haste_radius", 0))
+	if fx.get("chimera", false) and a.self_buff != null:
+		var beast: BuffData = a.self_buff.duplicate()
+		beast.hit_status = null
+		beast.chimera = true
+		a.self_buff = beast
+	if int(fx.get("buff_taunt", 0)) > 0 and a.self_buff != null:
+		var bear: BuffData = a.self_buff.duplicate()
+		bear.hit_taunt_ticks = int(fx.buff_taunt) * CombatSim.TICKS_PER_SECOND
+		a.self_buff = bear
 	if fx.get("pass_through", false):
 		a.pass_through = true
+	if int(fx.get("venom", 0)) > 0:
+		a.venom_percent = int(fx.venom)
+		a.venom_seconds = int(fx.get("venom_seconds", 5))
 	if int(fx.get("snap_next", 0)) > 0:
 		a.snap_next_seconds = int(fx.snap_next)
 	if int(fx.get("rehit_ramp", 0)) > 0 and a.rehit_interval > 0:
@@ -1110,14 +1162,17 @@ static func _apply_druid_fx(a: ActionData, fx: Dictionary, source: ActionData) -
 	# A short damage cut for the user while the Skill lasts (Hive Guard, Challenge Roar): a buff.
 	if int(fx.get("guard", 0)) > 0:
 		var guard: BuffData = a.self_buff.duplicate() if a.self_buff != null else BuffData.new()
+		var ticks := int(fx.get("guard_seconds", 5)) * CombatSim.TICKS_PER_SECOND
 		if a.self_buff == null:
 			guard.id = StringName(str(a.id) + "_guard")
 			guard.display_name = "Guard"
-		guard.duration = maxi(guard.duration, int(fx.get("guard_seconds", 5)) * CombatSim.TICKS_PER_SECOND)
+			guard.duration = ticks
+		else:
+			guard.duration = maxi(guard.duration, ticks)
 		guard.damage_taken_percent = mini(guard.damage_taken_percent, 100 - int(fx.guard))
 		a.self_buff = guard
 	# A familiar the Skill brings along (the wolves of Pack Frenzy, the bear of Primal Avatar).
-	if FAMILIARS.has(str(fx.get("with_familiar", ""))) and a.projectile == null:
+	if FAMILIARS.has(str(fx.get("with_familiar", ""))):
 		var fam: ProjectileData = (load(FAMILIARS[str(fx.with_familiar)]) as ProjectileData).duplicate()
 		fam.lifetime = int(fx.get("familiar_seconds", 7)) * CombatSim.TICKS_PER_SECOND
 		a.projectile = fam
@@ -1177,13 +1232,47 @@ static func _apply_druid_fx(a: ActionData, fx: Dictionary, source: ActionData) -
 ## Alpha (`finish_bites`): the last blow of a barrage (the end of its next_action chain, already a copy) bites this
 ## many times at once. Called by _copy once the chain is built.
 static func _druid_chain(a: ActionData, fx: Dictionary) -> void:
-	if int(fx.get("finish_bites", 0)) <= 1:
-		return
 	var tail := a
 	var depth := 0
 	while tail.next_action != null and depth < 4:
 		tail = tail.next_action
 		depth += 1
+	# The tree of the World Tree (its chained roots) lasts longer (a plain node), or grows as five small ones across
+	# the field (Forest): a ground cast on each of the nearest enemies, each smaller and weaker.
+	if tail != a and tail.projectile != null and (int(fx.get("tree_lasting", 0)) != 0 or int(fx.get("roots_trees", 0)) > 1):
+		var grove: ProjectileData = tail.projectile.duplicate()
+		grove.lifetime = _pct(grove.lifetime, int(fx.get("tree_lasting", 0)))
+		if int(fx.get("roots_trees", 0)) > 1:
+			grove.spawn_distance = maxi(grove.spawn_distance, ROOTS_TREE_RANGE)
+			grove.radius = _pct(grove.radius, -ROOTS_TREE_SHRINK)
+			tail.shots = int(fx.roots_trees)
+			tail.shot_percent = ROOTS_TREE_PERCENT
+		tail.projectile = grove
+	# Migration: the herd runs again `reruns` times without the user, each time for `rerun_percent` of the damage.
+	if int(fx.get("reruns", 0)) > 0 and a.projectile != null:
+		var from := a
+		for k in int(fx.reruns):
+			var run: ActionData = a.duplicate()
+			run.id = StringName(str(a.id) + "_run" + str(k + 1))
+			run.startup = RERUN_STARTUP
+			run.active = 2
+			run.recovery = 0
+			run.move_distance = 0
+			run.move_start = 0
+			run.move_frames = 0
+			run.reach = 0
+			run.half_width = 0
+			run.rehit_interval = 0
+			run.no_hitbox = true
+			run.super_cost = 0
+			run.invulnerable_frames = 0
+			run.self_buff = null
+			run.next_action = null
+			run.damage_percent = maxi(1, a.damage_percent * int(fx.get("rerun_percent", 50)) / 100)
+			from.next_action = run
+			from = run
+	if int(fx.get("finish_bites", 0)) <= 1:
+		return
 	if tail != a and tail.part2 != null:
 		var bite: ActionData = tail.part2.duplicate()
 		bite.damage *= int(fx.finish_bites)

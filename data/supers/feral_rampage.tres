@@ -3,12 +3,13 @@
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="2_ref"]
 [ext_resource type="Resource" path="res://data/supers/feral_rampage_leap.tres" id="3_ref"]
+[ext_resource type="Resource" path="res://data/supers/feral_rampage_buff.tres" id="4_ref"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"feral_rampage"
 display_name = "Feral Rampage"
-description = "Becomes the beast: a long rampage of claws and blows, then a crushing leap."
+description = "Becomes the beast: a long rampage of claws and blows, then a crushing leap, and for twelve seconds you stay the beast: faster, and your blows make enemies Bleed."
 required_class = 1
 kind = 0
 startup = 6
@@ -33,3 +34,4 @@ invulnerable_from = 0
 invulnerable_frames = 42
 requires_strength = 50
 next_action = ExtResource("3_ref")
+self_buff = ExtResource("4_ref")
