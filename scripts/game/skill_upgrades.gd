@@ -515,6 +515,7 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 		_apply_zone_fx(a, fx, source)
 		_apply_wizard_fx(a, fx, source)
 		_apply_druid_fx(a, fx, source)
+		_apply_gladiator_fx(a, fx, source)
 	if a.hit_status != null:
 		a.hit_status = _buff_longer(a.hit_status, int(fx.get("status", 0)))
 	elif fx.get("add_status", false) and (a.damage > 0 or a.damage_percent > 0 or a.projectile != null):
@@ -1227,6 +1228,111 @@ static func _apply_druid_fx(a: ActionData, fx: Dictionary, source: ActionData) -
 			swarm.orbit_radius = 20
 			swarm.pierce = false
 		a.projectile = swarm
+
+
+## The Gladiator's capstones and Super ideas (docs/content/skill-tree-capstones-spec.md, "Gladiator"). Like the others they
+## only set fields on the copy `a` (ActionData "Gladiator capstones", ProjectileData copies, a recast tile made with
+## `_name_tile`); the sim reads them (scripts/sim/gladiator_rules.gd), so a replica that rebuilds the Skill from
+## `baked_fx` has them too.
+static func _apply_gladiator_fx(a: ActionData, fx: Dictionary, source: ActionData) -> void:
+	var p := a.projectile
+	if int(fx.get("hop", 0)) > 0:
+		a.hop_px = int(fx.hop)
+	if int(fx.get("opening", 0)) > 0:
+		a.opening_seconds = int(fx.opening)
+		a.opening_percent = int(fx.get("opening_percent", 70))
+	if fx.get("no_part2", false):
+		a.part2 = null
+	if int(fx.get("lift", 0)) != 0:
+		a.lift_frames = _pct(a.lift_frames, int(fx.lift))
+	if int(fx.get("juggle", 0)) > 0:
+		a.juggle_frames = int(fx.juggle)
+	if int(fx.get("volley", 0)) > 0:
+		a.volley_count = int(fx.volley)
+		a.volley_percent = int(fx.get("volley_percent", 25))
+	if int(fx.get("drag", 0)) > 0:
+		a.drag_px = int(fx.drag)
+	if int(fx.get("soften", 0)) > 0:
+		a.soften_percent = int(fx.soften)
+		a.soften_seconds = int(fx.get("soften_seconds", 6))
+	if int(fx.get("mark_spread", 0)) > 0:
+		a.mark_spread_px = int(fx.mark_spread)
+	if int(fx.get("thumbs", 0)) > 0:
+		a.thumbs_seconds = int(fx.thumbs)
+	if int(fx.get("floor", 0)) > 0 and p != null and p.speed == 0:
+		a.floor_percent = int(fx.floor)
+	if int(fx.get("encore", 0)) > 0 and a.rehit_interval > 0:
+		a.encore_frames = int(fx.encore) if int(fx.encore) > 1 else a.rehit_interval
+		a.encore_max = int(fx.get("encore_max", 4))
+	if int(fx.get("along", 0)) > 0:
+		a.along_count = int(fx.along)
+		a.along_percent = int(fx.get("along_percent", 30))
+		a.along_radius = int(fx.get("along_radius", 60))
+	if int(fx.get("mercy", 0)) > 0:
+		a.mercy_px = int(fx.mercy)
+	if int(fx.get("place", 0)) > 0 and p != null and p.speed == 0:
+		var z: ProjectileData = p.duplicate()
+		z.spawn_distance = int(fx.place)
+		a.projectile = z
+	if int(fx.get("skewer", 0)) > 0 and p != null and p.speed > 0:
+		var z: ProjectileData = p.duplicate()
+		z.pierce = true
+		z.once_each = true
+		z.max_hits = int(fx.skewer)
+		z.hit_interval = 0
+		a.projectile = z
+	# Blade Ring: the second part grows on its own.
+	if int(fx.get("part2_more", 0)) > 0 and a.part2 != null:
+		var part: ActionData = a.part2.duplicate()
+		_grow_damage(part, int(fx.part2_more))
+		a.part2 = part
+	# A thrown weapon that flies back and hits again (Returning Hatchet): out for half its life, back for the rest.
+	if fx.get("returns", false) and p != null and p.speed > 0:
+		var z: ProjectileData = p.duplicate()
+		z.returns = true
+		z.lifetime = p.lifetime * 3 / 2
+		z.max_hits = maxi(2, p.max_hits)
+		z.hit_interval = maxi(p.hit_interval, 20)
+		a.projectile = z
+	# Press again to leap to the enemy this Skill hit and strike it (Follow the Axe, Leap to the Pin).
+	if int(fx.get("leap_to", 0)) > 0:
+		var leap := ActionData.new()
+		leap.id = StringName(str(a.id) + "_recast")
+		leap.display_name = a.display_name + " Leap"
+		leap.required_class = ActionData.WeaponClass.MELEE
+		leap.startup = 6
+		leap.active = 6
+		leap.recovery = 14
+		leap.damage_percent = int(fx.get("leap_percent", 90))
+		leap.poise = 1
+		leap.hitstop = 8
+		leap.area_radius = 70
+		leap.push_distance = 30
+		leap.push_frames = 8
+		leap.is_special = true
+		leap.leap_to = true
+		_name_tile(leap, "recast", fx, source)
+		a.recast = leap
+		a.recast_seconds = int(fx.leap_to)
+	# The buff of a Skill like Unyielding: no bonus damage, speed in place of poise, a half share for allies near.
+	if a.self_buff != null and (fx.get("no_bonus", false) or int(fx.get("wind", 0)) > 0 or int(fx.get("roar", 0)) > 0):
+		var b: BuffData = a.self_buff.duplicate()
+		if fx.get("no_bonus", false):
+			b.hit_bonus_damage = 0
+		if int(fx.get("wind", 0)) > 0:
+			b.poise_bonus = 0
+			b.move_speed_percent += int(fx.wind)
+			b.action_speed_percent += int(fx.wind)
+			b.refill_dodge_percent = 100
+		a.self_buff = b
+		if int(fx.get("roar", 0)) > 0:
+			var half: BuffData = b.duplicate()
+			half.poise_bonus = b.poise_bonus / 2
+			half.hit_bonus_damage = b.hit_bonus_damage / 2
+			half.move_speed_percent = 100 + (b.move_speed_percent - 100) / 2
+			half.action_speed_percent = 100 + (b.action_speed_percent - 100) / 2
+			a.buff_radius = int(fx.roar)
+			a.buff_ally = half
 
 
 ## Alpha (`finish_bites`): the last blow of a barrage (the end of its next_action chain, already a copy) bites this

@@ -1,0 +1,1043 @@
+{
+ "styles": {
+  "gladiator": [
+   {
+    "id": "champion",
+    "name": "Champion",
+    "text": "Strength: tank and heavy blows."
+   },
+   {
+    "id": "skirmisher",
+    "name": "Skirmisher",
+    "text": "Precision: thrown weapons, reach and Marks."
+   },
+   {
+    "id": "showman",
+    "name": "Showman",
+    "text": "Fused: throw, then strike what you threw at."
+   }
+  ]
+ },
+ "trees": {
+  "res://data/specials/arena_rush.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Edge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "charge",
+     "name": "Longer Charge",
+     "text": "+10% farther a rank.",
+     "fx": {
+      "move": 10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "stagger",
+     "name": "Heavier Stagger",
+     "text": "Stagger lasts 30% longer a rank.",
+     "fx": {
+      "status": 30
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "shield_rush",
+     "name": "Shield Rush",
+     "text": "What it hits turns on you for 4 seconds, and for 3 seconds you take 30% less.",
+     "fx": {
+      "taunt": 4,
+      "guard": 30,
+      "guard_seconds": 3
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "hit_and_run",
+     "name": "Hit and Run",
+     "text": "After the hit you hop 130 px back.",
+     "fx": {
+      "hop": 130
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "opening_act",
+     "name": "Opening Act",
+     "text": "For 8 seconds your next throw flies at three enemies, each for 70% damage. Costs 10 more Mana.",
+     "fx": {
+      "opening": 8,
+      "opening_percent": 70,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
+    }
+   ],
+   "default_capstone": "shield_rush"
+  },
+  "res://data/specials/hatchet_toss.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Edge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "far",
+     "name": "Longer Reach",
+     "text": "+10% farther a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "quick",
+     "name": "Quicker Throw",
+     "text": "10% shorter cast a rank.",
+     "fx": {
+      "cast_time": -10
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "returning_hatchet",
+     "name": "Returning Hatchet",
+     "text": "The hatchet flies out and back, and hits again on the way back.",
+     "fx": {
+      "returns": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "two_hatchets",
+     "name": "Two Hatchets",
+     "text": "A second hatchet flies at the next nearest enemy, each for 80% damage. Costs 10 more Mana.",
+     "fx": {
+      "shots": 2,
+      "shot_percent": 80,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "follow_the_axe",
+     "name": "Follow the Axe",
+     "text": "For 5 seconds after it hits, press again to leap to the enemy and strike it for 90% damage. Costs 10 more Mana.",
+     "fx": {
+      "leap_to": 5,
+      "leap_percent": 90,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
+    }
+   ],
+   "default_capstone": "returning_hatchet"
+  },
+  "res://data/specials/net_throw.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Edge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "far",
+     "name": "Longer Reach",
+     "text": "+10% farther a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "heavy",
+     "name": "Heavier Net",
+     "text": "Root lasts 20% longer a rank.",
+     "fx": {
+      "status": 20
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "wide_net",
+     "name": "Wide Net",
+     "text": "The net Roots everyone within 120 px of the target, for half as long. Costs 10 more Mana.",
+     "fx": {
+      "spread": 120,
+      "spread_percent": 50,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "drag_net",
+     "name": "Drag Net",
+     "text": "Pulls the netted enemy up to 140 px toward you.",
+     "fx": {
+      "drag": 140
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "caught_prey",
+     "name": "Caught Prey",
+     "text": "For 8 seconds your Combo and Unique hit 30% harder on a netted enemy.",
+     "fx": {
+      "echo_seconds": 8,
+      "echo_hit_percent": 30,
+      "echo_need": "rooted"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
+    }
+   ],
+   "default_capstone": "caught_prey"
+  },
+  "res://data/specials/gut_cleave.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Edge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Cleave",
+     "text": "+10% wider a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "high",
+     "name": "Higher Lift",
+     "text": "The lift lasts 25% longer a rank.",
+     "fx": {
+      "lift": 25
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "sky_cleave",
+     "name": "Sky Cleave",
+     "text": "No hatchet: the cleave is 40% wider and lifts for twice as long.",
+     "fx": {
+      "no_part2": true,
+      "span": 40,
+      "lift": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "hatchet_rain",
+     "name": "Hatchet Rain",
+     "text": "Three more hatchets fall on the lifted enemy, each 25% of the whole hit. Costs 10 more Mana.",
+     "fx": {
+      "volley": 3,
+      "volley_percent": 25,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "juggle",
+     "name": "Juggle",
+     "text": "Every hit on the lifted enemy keeps it in the air 0.25 seconds longer, up to 1.5 seconds more.",
+     "fx": {
+      "juggle": 15
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
+    }
+   ],
+   "default_capstone": "juggle"
+  },
+  "res://data/specials/whirling_halberd.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Edge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Spin",
+     "text": "+10% wider a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "deep",
+     "name": "Deeper Wounds",
+     "text": "Bleeding lasts 30% longer a rank.",
+     "fx": {
+      "status": 30
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "iron_storm",
+     "name": "Iron Storm",
+     "text": "No blades: for 3 seconds you take 30% less and every turn pulls enemies up to 40 px in.",
+     "fx": {
+      "no_part2": true,
+      "guard": 30,
+      "guard_seconds": 3,
+      "drag": 40
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "blade_ring",
+     "name": "Blade Ring",
+     "text": "Twice the blades, flung 50% farther. Costs 10 more Mana.",
+     "fx": {
+      "part2_more": 100,
+      "span": 50,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "encore",
+     "name": "Encore",
+     "text": "Each turn that hits adds one more turn, up to 4 more.",
+     "fx": {
+      "encore": 1,
+      "encore_max": 4
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
+    }
+   ],
+   "default_capstone": "encore"
+  },
+  "res://data/specials/javelin_pin.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Edge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "far",
+     "name": "Longer Reach",
+     "text": "+10% farther a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "long",
+     "name": "Longer Pin",
+     "text": "Root lasts 20% longer a rank.",
+     "fx": {
+      "status": 20
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "long_pin",
+     "name": "Long Pin",
+     "text": "Root lasts 60% longer; the cooldown is 2 seconds longer.",
+     "fx": {
+      "status": 60,
+      "cooldown": 480
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "skewer",
+     "name": "Skewer",
+     "text": "The javelin pierces: it pins up to three enemies in a line. Costs 10 more Mana.",
+     "fx": {
+      "skewer": 3,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "leap_to_pin",
+     "name": "Leap to the Pin",
+     "text": "For 5 seconds after it hits, press again to jump to the pinned enemy with a blow for 90% damage. Costs 10 more Mana.",
+     "fx": {
+      "leap_to": 5,
+      "leap_percent": 90,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
+    }
+   ],
+   "default_capstone": "skewer"
+  },
+  "res://data/specials/sand_kick.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Edge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "blind",
+     "name": "Longer Blinding",
+     "text": "Slow lasts 20% longer a rank.",
+     "fx": {
+      "status": 20
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "wide",
+     "name": "Wider Kick",
+     "text": "+15% wider a rank.",
+     "fx": {
+      "area": 15
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "sandstorm",
+     "name": "Sandstorm",
+     "text": "A kick twice as wide. Costs 10 more Mana.",
+     "fx": {
+      "area": 100,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "dirty_fighting",
+     "name": "Dirty Fighting",
+     "text": "No hop back, and the enemy is Staggered instead of Slowed.",
+     "fx": {
+      "move": -100,
+      "swap_status": "staggered"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "blind_side",
+     "name": "Blind Side",
+     "text": "For 6 seconds your next Combo or Unique hit on the blinded enemy lands 50% harder.",
+     "fx": {
+      "echo_seconds": 6,
+      "echo_hit_percent": 50,
+      "echo_need": "slowed",
+      "echo_hits": 1
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
+    }
+   ],
+   "default_capstone": "blind_side"
+  },
+  "res://data/specials/arena_champion.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Edge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "lunge",
+     "name": "Longer Lunge",
+     "text": "+15% farther a rank.",
+     "fx": {
+      "move": 15
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "wide",
+     "name": "Wider Spin",
+     "text": "+15% wider a rank.",
+     "fx": {
+      "span": 15
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "duel",
+     "name": "Duel",
+     "text": "The challenged enemy deals 30% less to everyone but you for 6 seconds.",
+     "fx": {
+      "soften": 30,
+      "soften_seconds": 6
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "crowd_favorite",
+     "name": "Crowd Favorite",
+     "text": "The Mark spreads to every enemy within 160 px of the target. Costs 10 more Mana.",
+     "fx": {
+      "mark_spread": 160,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "thumbs_down",
+     "name": "Thumbs Down",
+     "text": "If the challenged enemy dies within 6 seconds, the Skill is ready again and its Mana is back.",
+     "fx": {
+      "thumbs": 6
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
+    }
+   ],
+   "default_capstone": "thumbs_down"
+  },
+  "res://data/specials/caltrop_ring.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Edge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "long",
+     "name": "Longer Hold",
+     "text": "The ring lasts 25% longer a rank.",
+     "fx": {
+      "zone_long": 25
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "wide",
+     "name": "Wider Ring",
+     "text": "+15% wider a rank.",
+     "fx": {
+      "span": 15
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "thrown_caltrops",
+     "name": "Thrown Caltrops",
+     "text": "The ring lands 200 px away, on the nearest enemy, instead of around you. Costs 5 more Mana.",
+     "fx": {
+      "place": 200,
+      "mana_add": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "spiked_pit",
+     "name": "Spiked Pit",
+     "text": "A ring 35% smaller, and what stands in it is Rooted instead of Slowed. Cooldown 8 seconds.",
+     "fx": {
+      "span": -35,
+      "swap_status": "rooted",
+      "cooldown": 480
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "arena_floor",
+     "name": "Arena Floor",
+     "text": "You hit 20% harder while you stand inside the ring.",
+     "fx": {
+      "floor": 20
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
+    }
+   ],
+   "default_capstone": "arena_floor"
+  },
+  "res://data/specials/colossus_overhead.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Edge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Chop",
+     "text": "+10% wider a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "pin",
+     "name": "Longer Pin",
+     "text": "Root lasts 25% longer a rank.",
+     "fx": {
+      "status": 25
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "colossus",
+     "name": "Colossus",
+     "text": "No javelin: a chop 30% wider and 70% heavier that Staggers instead of pinning.",
+     "fx": {
+      "no_part2": true,
+      "span": 30,
+      "damage": 70,
+      "swap_status": "staggered"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "javelin_volley",
+     "name": "Javelin Volley",
+     "text": "Three more javelins hit the target, each 25% of the whole hit, and the chop is 25% lighter. Costs 10 more Mana.",
+     "fx": {
+      "volley": 3,
+      "volley_percent": 25,
+      "damage": -25,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "execution",
+     "name": "Execution",
+     "text": "The chop hits twice as hard on an enemy already pinned or netted.",
+     "fx": {
+      "held_bonus": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
+    }
+   ],
+   "default_capstone": "execution"
+  },
+  "res://data/specials/unyielding_gladiator.tres": {
+   "nodes": [
+    {
+     "id": "long",
+     "name": "Longer Resolve",
+     "text": "+15% longer a rank.",
+     "fx": {
+      "buff": 15
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "hard",
+     "name": "Harder Hits",
+     "text": "+30% extra damage a rank.",
+     "fx": {
+      "buff_power": 30
+     },
+     "parent": "long",
+     "ranks": 2
+    },
+    {
+     "id": "stout",
+     "name": "Stouter",
+     "text": "+1 poise level a rank.",
+     "fx": {
+      "buff_poise": 1
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "immovable",
+     "name": "Immovable",
+     "text": "You take 40% less while it lasts, and lose its extra damage.",
+     "fx": {
+      "guard": 40,
+      "guard_seconds": 8,
+      "no_bonus": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "second_wind",
+     "name": "Second Wind",
+     "text": "Refills your dodges and gives 30% more speed in place of the poise.",
+     "fx": {
+      "wind": 30
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "roar_of_the_crowd",
+     "name": "Roar of the Crowd",
+     "text": "Allies within 300 px get half of it. Costs 10 more Mana.",
+     "fx": {
+      "roar": 300,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
+    }
+   ],
+   "default_capstone": "immovable"
+  },
+  "res://data/specials/emperors_decree.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Edge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "dash",
+     "name": "Longer Dash",
+     "text": "+10% farther a rank.",
+     "fx": {
+      "move": 10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "wide",
+     "name": "Wider Cut",
+     "text": "+15% wider a rank.",
+     "fx": {
+      "span": 15
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "imperial_guard",
+     "name": "Imperial Guard",
+     "text": "Everyone it cuts must attack you for 5 seconds.",
+     "fx": {
+      "taunt": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "decimate",
+     "name": "Decimate",
+     "text": "Throws a blade at every tenth of the path, each for 15% damage within 50 px. Costs 10 more Mana.",
+     "fx": {
+      "along": 10,
+      "along_percent": 15,
+      "along_radius": 50,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "mercy_or_death",
+     "name": "Mercy or Death",
+     "text": "Each enemy it fells makes the dash go on 60 px farther, up to 4 times.",
+     "fx": {
+      "mercy": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
+    }
+   ],
+   "default_capstone": "mercy_or_death"
+  }
+ }
+}

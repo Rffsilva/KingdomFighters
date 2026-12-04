@@ -99,6 +99,8 @@ static func fill(v: Variant, rules: StatRules, own_stats: FighterStats) -> Varia
 						return skill.line_zone
 					"companion":
 						return skill.companion
+					"recast":
+						return skill.recast
 				return skill.after_zone
 			return skill
 		var out := {}

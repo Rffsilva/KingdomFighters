@@ -548,3 +548,43 @@ static func weapon_class_name(c: WeaponClass) -> String:
 @export_group("Gladiator capstones")
 ## A hit that lands puts a non-boss target in the air for this many frames: it is held like a stun (never a boss).
 @export var lift_frames := 0
+## Hit and Run: when its movement ends the user hops back this many px.
+@export var hop_px := 0
+## Opening Act: for this many seconds the user's next Skill that throws something flies at three enemies, each at
+## `opening_percent` of the damage.
+@export var opening_seconds := 0
+@export var opening_percent := 70
+## Press again (Follow the Axe, Leap to the Pin, the Rain of Spears' pulled spear): for `recast_seconds` after the Skill
+## hits (or after it starts, with `recast_on_start`) its button plays `recast` instead, once. A `leap_to` recast carries
+## the user to the enemy the Skill hit before its own hit lands.
+@export var recast: ActionData
+@export var recast_seconds := 0
+@export var recast_on_start := false
+@export var leap_to := false
+## Juggle: each hit on an enemy this Skill lifted keeps it up this many frames longer (SimConfig.glad_juggle_cap_frames
+## in all).
+@export var juggle_frames := 0
+## Volley: after the hit this many more bites land on the target, each `volley_percent` of the Skill's whole hit.
+@export var volley_count := 0
+@export var volley_percent := 0
+## Drag: every hit pulls the target this many px toward the user (never a boss).
+@export var drag_px := 0
+## Duel: the enemy this Skill's hit challenged deals this percent less to everyone but the user, for this many seconds.
+@export var soften_percent := 0
+@export var soften_seconds := 0
+## Crowd Favorite: the Mark this Skill puts on a target is put on every enemy within this many px of it too.
+@export var mark_spread_px := 0
+## Thumbs Down: if the enemy this Skill hit dies within this many seconds the Skill is ready again and its Mana is back.
+@export var thumbs_seconds := 0
+## Arena Floor: a zone of this Skill makes its owner hit this percent harder while standing inside it.
+@export var floor_percent := 0
+## Encore: each hit adds one more turn (this many frames) to the Skill, at most `encore_max` times.
+@export var encore_frames := 0
+@export var encore_max := 0
+## Blades along the way: during its movement the Skill throws `along_count` blades, evenly along the path, each
+## hitting everyone within `along_radius` px of the user for `along_percent` of its damage.
+@export var along_count := 0
+@export var along_percent := 0
+@export var along_radius := 0
+## Mercy: each enemy this Skill fells makes it go on this many px (the dash and its hitbox last that much longer).
+@export var mercy_px := 0

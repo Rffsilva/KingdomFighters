@@ -358,6 +358,36 @@ var ai_goal_radius := 50
 var ai_rescue := -1
 
 ## Gladiator capstones (scripts/sim/gladiator_rules.gd): kept in one block so merges stay clean.
+## Hit and Run: the action tick a hop last moved on. Opening Act: ticks left, the percent, the action serial that flies
+## at three. Press again: ticks left, the slot (0 to 2 a Special, 3 the Super), the enemy the Skill hit and where it
+## stood, and a leap's start and end. Juggle (on the lifted target): frames per hit and what is left to give. Duel (on
+## the challenged enemy): ticks left, the percent less, who challenged. Thumbs Down: ticks left, the enemy, the slot
+## and the Mana to give back. Mercy: px left to run, the times the Skill went on (Mercy, Encore), the tick a blade
+## last flew on, the action serial whose one-time effects were done.
+var glad_hop_tick := -1
+var glad_open_ticks := 0
+var glad_open_percent := 0
+var glad_open_serial := -1
+var glad_recast_ticks := 0
+var glad_recast_slot := -1
+var glad_recast_target := -1
+var glad_recast_pos := Vector2i.ZERO
+var glad_leap_from := Vector2i.ZERO
+var glad_leap_to := Vector2i.ZERO
+var glad_juggle := 0
+var glad_juggle_left := 0
+var glad_soft_ticks := 0
+var glad_soft_percent := 0
+var glad_soft_by := -1
+var glad_thumb_ticks := 0
+var glad_thumb_target := -1
+var glad_thumb_slot := -1
+var glad_thumb_mana := 0
+var glad_dash_px := 0
+var glad_ext_count := 0
+var glad_along_tick := -1
+var glad_done_serial := -1
+var glad_encore_tick := -1
 
 
 func _init(fighter_stats: FighterStats, stat_rules: StatRules = null) -> void:
@@ -533,4 +563,5 @@ func snapshot() -> String:
 
 ## Whether any Gladiator state is running (the checksum only mentions it then).
 func glad_active() -> bool:
-	return false
+	return (glad_open_ticks > 0 or glad_recast_ticks > 0 or glad_juggle > 0 or glad_soft_ticks > 0 or glad_thumb_ticks > 0
+		or glad_dash_px > 0 or glad_ext_count > 0 or glad_done_serial >= 0)

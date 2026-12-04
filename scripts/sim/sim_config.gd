@@ -213,3 +213,23 @@ extends Resource
 @export var auto_walk_percent := 70
 ## Ticks before the Unique goes off again on auto combat.
 @export var auto_unique_cooldown_ticks := 90
+
+## Gladiator capstones (scripts/sim/gladiator_rules.gd): the longest a Juggle keeps a lifted enemy up, the frames a
+## Hit and Run hop and a Drag Net pull take, how close a drag brings an enemy and a leap lands, the frames between a
+## Spear Dance's leaps and how far it looks for its next enemy, the radius a Spear Dance blow hits, and how many
+## times a Mercy or Encore may add to one Skill.
+@export var glad_juggle_cap_frames := 90
+@export var glad_hop_frames := 10
+@export var glad_drag_frames := 8
+@export var glad_drag_stop_px := 40
+@export var glad_leap_stop_px := 30
+@export var glad_dance_gap := 8
+@export var glad_dance_range_px := 420
+@export var glad_dance_radius_px := 60
+@export var glad_extend_max := 4
+@export var glad_giant_range_px := 420
+@export var glad_giant_radius_px := 40
+@export var glad_sand_beat_ticks := 30
+@export var glad_sand_mark_frames := 60
+@export var glad_pit_push_px := 60
+@export var glad_follow_up_px := 260

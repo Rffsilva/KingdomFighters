@@ -23,6 +23,19 @@ func _init() -> void:
 		test_cleave_and_cast,
 		test_bladestorm,
 		test_pinning_chop,
+		test_arena_rush,
+		test_hatchet_toss,
+		test_net_throw,
+		test_cleave_capstones,
+		test_bladestorm_capstones,
+		test_javelin_pin,
+		test_sand_kick,
+		test_arena_champion,
+		test_caltrop_ring,
+		test_pinning_chop_capstones,
+		test_unyielding,
+		test_emperors_decree,
+		test_every_capstone_changes_its_skill,
 		test_runs_are_deterministic,
 	]
 	if Facing.from_offset(0, 1) != SOUTH:
@@ -198,6 +211,370 @@ func test_pinning_chop() -> void:
 	var hits := _hits_on(_play(sim, 80), 1)
 	_check(hits.size() == 1 and hits[0] > 0, "one hit (%s)" % [hits])
 	_check(sim.fighters[1].status_effect != null and sim.fighters[1].status_effect.rooted, "the javelin pins the enemy")
+
+
+
+# --- The trees: the capstones' fx are read from the data file, so a test fails when a tree and its rule drift apart ---
+
+var _trees := {}
+
+
+## The fx of node `node` of Skill `id`'s tree (tools/data/skill_trees/gladiator.json).
+func _fx(id: String, node: String, folder := "specials") -> Dictionary:
+	if _trees.is_empty():
+		_trees = JSON.parse_string(FileAccess.get_file_as_string("res://tools/data/skill_trees/gladiator.json")).trees
+	for n in _trees["res://data/%s/%s.tres" % [folder, id]].nodes:
+		if n.id == node:
+			return n.fx
+	_failures.append("%s: no node %s in the tree of %s" % [_current, node, id])
+	return {}
+
+
+func _cap(id: String, node: String) -> ActionData:
+	return _skill(id, _fx(id, node))
+
+
+func _px(v: int) -> int:
+	return v / CombatSim.UNITS_PER_PX
+
+
+func _rooted(f: FighterState) -> bool:
+	return f.status_effect != null and f.status_ticks > 0 and f.status_effect.rooted
+
+
+func _status_is(f: FighterState, id: StringName) -> bool:
+	return f.status_effect != null and f.status_ticks > 0 and f.status_effect.id == id
+
+
+func _total(events: Array, target: int) -> int:
+	var sum := 0
+	for d in _hits_on(events, target):
+		sum += d
+	return sum
+
+
+func _lost(sim: CombatSim, k: int) -> int:
+	return 20000 * 1000 - sim.fighters[k].health_milli
+
+
+func _echoes(events: Array) -> int:
+	return _of_type(events, "echo").size()
+
+
+func test_arena_rush() -> void:
+	var rush := _cap("arena_rush", "shield_rush")
+	var sim := _world(rush, [[0, 60]], 80, 80)
+	_play(sim, 60)
+	_check(sim.fighters[1].taunt_ticks > 0 and sim.fighters[1].taunt_by == 0, "Shield Rush taunts what it hits")
+	_check(sim.fighters[0].buff != null and sim.fighters[0].buff.damage_taken_percent == 70, "and you take 30% less")
+	# Hit and Run: the user ends farther back than a plain rush.
+	var plain := _world(_skill("arena_rush"), [[0, 60]], 80, 80)
+	var hop := _world(_cap("arena_rush", "hit_and_run"), [[0, 60]], 80, 80)
+	_play(plain, 70)
+	_play(hop, 70)
+	_check(_px(plain.fighters[0].pos.y) - _px(hop.fighters[0].pos.y) >= 100, "Hit and Run hops back (%d vs %d px)" % [_px(hop.fighters[0].pos.y), _px(plain.fighters[0].pos.y)])
+	# Opening Act: the next throw flies at three enemies.
+	var three := [[0, 300], [70, 300], [-70, 300]]
+	var act := _world(_cap("arena_rush", "opening_act"), three, 80, 80, _skill("hatchet_toss"))
+	var ev := _play(act, 220, [], [70])
+	var hit_targets := 0
+	for k in [1, 2, 3]:
+		if not _hits_on(ev, k).is_empty():
+			hit_targets += 1
+	_check(hit_targets == 3, "Opening Act: the next throw hits three enemies (%d)" % hit_targets)
+	var cold := _world(_skill("arena_rush"), three, 80, 80, _skill("hatchet_toss"))
+	var ev2 := _play(cold, 220, [], [70])
+	var cold_targets := 0
+	for k in [1, 2, 3]:
+		if not _hits_on(ev2, k).is_empty():
+			cold_targets += 1
+	_check(cold_targets == 1, "without it the throw hits one (%d)" % cold_targets)
+	_check(act.fighters[0].glad_open_ticks == 0, "and the window is spent")
+
+
+func test_hatchet_toss() -> void:
+	var plain := _play(_world(_skill("hatchet_toss"), [[0, 150]], 80, 80), 220)
+	var back := _play(_world(_cap("hatchet_toss", "returning_hatchet"), [[0, 150]], 80, 80), 260)
+	_check(_hits_on(plain, 1).size() == 1, "the plain hatchet hits once (%s)" % [_hits_on(plain, 1)])
+	_check(_hits_on(back, 1).size() >= 2, "the returning hatchet hits again on the way back (%s)" % [_hits_on(back, 1)])
+	var two := _play(_world(_cap("hatchet_toss", "two_hatchets"), [[0, 150], [60, 150]], 80, 80), 220)
+	_check(not _hits_on(two, 1).is_empty() and not _hits_on(two, 2).is_empty(), "Two Hatchets hit two enemies")
+	var leap := _cap("hatchet_toss", "follow_the_axe")
+	var sim := _world(leap, [[0, 250]], 80, 80)
+	_play(sim, 90)
+	_check(sim.fighters[0].glad_recast_ticks > 0, "the hit arms the second press")
+	var before := _px(sim.fighters[0].pos.y)
+	var ev := []
+	for i in range(90, 170):
+		_tick(sim, i, [90] if i == 90 else [])
+		ev.append_array(sim.events.duplicate())
+	_check(_px(sim.fighters[0].pos.y) > before + 100, "pressing again leaps to the enemy (%d to %d px)" % [before, _px(sim.fighters[0].pos.y)])
+	var struck := ev.filter(func(e): return e.get("type", "") == "hit" and e.get("target", -1) == 1 and str(e.get("action", "")) == "hatchet_toss_recast")
+	_check(struck.size() == 1, "and strikes it once")
+	_check(sim.fighters[0].glad_recast_ticks == 0, "the leap is spent")
+
+
+func test_net_throw() -> void:
+	var wide := _world(_cap("net_throw", "wide_net"), [[0, 150], [70, 150], [400, 150]], 80, 80)
+	_play(wide, 90)
+	_check(_rooted(wide.fighters[1]), "the target is netted")
+	_check(_rooted(wide.fighters[2]), "Wide Net roots the one beside the target")
+	_check(not _rooted(wide.fighters[3]), "and not the one far away")
+	var plain := _world(_skill("net_throw"), [[0, 150], [70, 150]], 80, 80)
+	_play(plain, 90)
+	_check(not _rooted(plain.fighters[2]), "a plain net roots one")
+	var d_plain := _world(_skill("net_throw"), [[0, 250]], 80, 80)
+	var d_drag := _world(_cap("net_throw", "drag_net"), [[0, 250]], 80, 80)
+	_play(d_plain, 110)
+	_play(d_drag, 110)
+	_check(_px(d_plain.fighters[1].pos.y) - _px(d_drag.fighters[1].pos.y) >= 60, "Drag Net pulls the enemy in (%d vs %d px)" % [_px(d_drag.fighters[1].pos.y), _px(d_plain.fighters[1].pos.y)])
+	# Caught Prey: a Combo hit on the netted enemy lands harder.
+	var prey := _world(_cap("net_throw", "caught_prey"), [[0, 70]], 80, 80)
+	var base := _world(_skill("net_throw"), [[0, 70]], 80, 80)
+	var normals := range(75, 140, 12)
+	_play(prey, 140, normals)
+	_play(base, 140, normals)
+	var a := _lost(prey, 1)
+	var b := _lost(base, 1)
+	_check(a > b, "Caught Prey: more damage on a netted enemy (%d vs %d)" % [a, b])
+
+
+func test_cleave_capstones() -> void:
+	var base := _world(_skill("gut_cleave"), [[0, 50]], 80, 80)
+	_play(base, 24)
+	_check(base.is_stunned(base.fighters[1]), "the cleave lifts the enemy")
+	var plain_ticks: int = base.fighters[1].stun_ticks
+	var sky_skill := _cap("gut_cleave", "sky_cleave")
+	var sky := _world(sky_skill, [[0, 50]], 80, 80)
+	_play(sky, 24)
+	_check(sky_skill.part2 == null, "Sky Cleave has no hatchet")
+	_check(sky.fighters[1].stun_ticks > plain_ticks + 20, "and lifts for longer (%d vs %d)" % [sky.fighters[1].stun_ticks, plain_ticks])
+	_check(sky_skill.half_width > _skill("gut_cleave").half_width, "and is wider")
+	var bites := _echoes(_play(_world(_cap("gut_cleave", "hatchet_rain"), [[0, 50]], 80, 80), 70))
+	_check(bites == 3, "Hatchet Rain: three more hatchets (%d)" % bites)
+	# Juggle: hits on the lifted enemy keep it up.
+	var juggle := _world(_cap("gut_cleave", "juggle"), [[0, 50]], 80, 80)
+	var still := _world(_skill("gut_cleave"), [[0, 50]], 80, 80)
+	_play(juggle, 20)
+	_play(still, 20)
+	var combo: ActionData = AXE.light_attack
+	for sim in [juggle, still]:
+		for _k in 3:
+			var res: Array[Dictionary] = []
+			GladiatorRules.after_hit(sim, sim.fighters[0], 0, sim.fighters[1], 1, combo, 1000, {"melee": true}, res)
+	_check(juggle.fighters[1].stun_ticks > still.fighters[1].stun_ticks + 30, "each hit keeps it up longer (%d vs %d)" % [juggle.fighters[1].stun_ticks, still.fighters[1].stun_ticks])
+	_check(juggle.fighters[1].stun_ticks - still.fighters[1].stun_ticks == 45, "0.25 seconds a hit")
+
+
+func test_bladestorm_capstones() -> void:
+	var iron_skill := _cap("whirling_halberd", "iron_storm")
+	_check(iron_skill.part2 == null, "Iron Storm has no blades")
+	var iron := _world(iron_skill, [[0, 75]], 80, 80)
+	var plain := _world(_skill("whirling_halberd"), [[0, 75]], 80, 80)
+	_play(iron, 40)
+	_play(plain, 40)
+	_check(iron.fighters[0].buff != null and iron.fighters[0].buff.damage_taken_percent == 70, "you take 30% less")
+	_check(_px(iron.fighters[1].pos.y) < _px(plain.fighters[1].pos.y) - 10, "and enemies are pulled in (%d vs %d px)" % [_px(iron.fighters[1].pos.y), _px(plain.fighters[1].pos.y)])
+	var ring := _cap("whirling_halberd", "blade_ring")
+	_check(ring.part2.damage_percent == 40 and ring.area_radius > _skill("whirling_halberd").area_radius, "Blade Ring: twice the blades, farther")
+	var enc := _held_blows(_world(_cap("whirling_halberd", "encore"), [[0, 45]], 80, 80))
+	var norm := _held_blows(_world(_skill("whirling_halberd"), [[0, 45]], 80, 80))
+	_check(enc.size() >= norm.size() + 3, "Encore adds turns (%d vs %d blows)" % [enc.size(), norm.size()])
+	_check(enc.size() <= norm.size() + 4, "but never more than four (%d vs %d)" % [enc.size(), norm.size()])
+
+
+## The blows of a spin on an enemy that is put back where it stood every tick (a spin pushes it away).
+func _held_blows(sim: CombatSim) -> Array:
+	var out := []
+	for i in 140:
+		sim.fighters[1].pos = Vector2i(0, 45) * CombatSim.UNITS_PER_PX
+		_tick(sim, i, [0])
+		for e in sim.events:
+			if e.get("type", "") == "hit" and e.get("attacker", -1) == 0 and e.get("target", -1) == 1:
+				out.append(int(e.damage))
+	return out
+
+
+func test_javelin_pin() -> void:
+	var plain := _world(_skill("javelin_pin"), [[0, 150]], 80, 80)
+	var longer := _world(_cap("javelin_pin", "long_pin"), [[0, 150]], 80, 80)
+	_play(plain, 90)
+	_play(longer, 90)
+	_check(longer.fighters[1].status_ticks > plain.fighters[1].status_ticks + 20, "Long Pin roots longer (%d vs %d)" % [longer.fighters[1].status_ticks, plain.fighters[1].status_ticks])
+	_check(_cap("javelin_pin", "long_pin").cooldown_ticks == 480, "and the cooldown is 2 seconds longer")
+	var skewer := _world(_cap("javelin_pin", "skewer"), [[0, 100], [0, 200], [0, 300], [0, 400]], 80, 80)
+	_play(skewer, 100)
+	var pinned := 0
+	for k in [1, 2, 3, 4]:
+		if _rooted(skewer.fighters[k]):
+			pinned += 1
+	_check(pinned == 3, "Skewer pins three in a line (%d)" % pinned)
+	var one := _world(_skill("javelin_pin"), [[0, 100], [0, 200]], 80, 80)
+	_play(one, 100)
+	_check(_rooted(one.fighters[1]) and not _rooted(one.fighters[2]), "a plain javelin pins one")
+	var leap := _world(_cap("javelin_pin", "leap_to_pin"), [[0, 300]], 80, 80)
+	_play(leap, 90)
+	var before := _px(leap.fighters[0].pos.y)
+	for i in range(90, 160):
+		_tick(leap, i, [90] if i == 90 else [])
+	_check(_px(leap.fighters[0].pos.y) > before + 100, "Leap to the Pin jumps to the pinned enemy (%d to %d)" % [before, _px(leap.fighters[0].pos.y)])
+
+
+func test_sand_kick() -> void:
+	var wide := _world(_cap("sand_kick", "sandstorm"), [[0, 60], [90, 20]], 80, 80)
+	var plain := _world(_skill("sand_kick"), [[0, 60], [90, 20]], 80, 80)
+	_play(wide, 30)
+	_play(plain, 30)
+	_check(_status_is(wide.fighters[2], &"slowed") and not _status_is(plain.fighters[2], &"slowed"), "Sandstorm reaches the one at the side")
+	var dirty := _world(_cap("sand_kick", "dirty_fighting"), [[0, 40]], 80, 80)
+	var normal := _world(_skill("sand_kick"), [[0, 40]], 80, 80)
+	_play(dirty, 50)
+	_play(normal, 50)
+	_check(_status_is(dirty.fighters[1], &"staggered"), "Dirty Fighting staggers")
+	_check(_px(dirty.fighters[0].pos.y) > _px(normal.fighters[0].pos.y) + 40, "and does not hop back")
+	var blind := _world(_cap("sand_kick", "blind_side"), [[0, 40]], 80, 80)
+	var base := _world(_skill("sand_kick"), [[0, 40]], 80, 80)
+	for sim in [blind, base]:
+		_play(sim, 45)
+		sim.fighters[1].pos = sim.fighters[0].pos + Vector2i(0, 40) * CombatSim.UNITS_PER_PX
+		for i in range(45, 110):
+			_tick(sim, i, [], [60])
+	var a := _lost(blind, 1)
+	var b := _lost(base, 1)
+	_check(a > b, "Blind Side: the next blow on the blinded enemy lands harder (%d vs %d)" % [a, b])
+
+
+func test_arena_champion() -> void:
+	var duel := _world(_cap("arena_champion", "duel"), [[0, 60]], 80, 80)
+	_play(duel, 40)
+	var foe: FighterState = duel.fighters[1]
+	_check(foe.glad_soft_ticks > 0 and foe.glad_soft_by == 0, "the challenged enemy is softened")
+	_check(GladiatorRules.damage(duel, foe, 1, duel.fighters[0], 0, _skill("arena_champion"), 1000) == 1000, "but not against you")
+	_check(GladiatorRules.damage(duel, foe, 1, duel.fighters[0], 5, _skill("arena_champion"), 1000) == 700, "and 30% less against anyone else")
+	var crowd := _world(_cap("arena_champion", "crowd_favorite"), [[0, 60], [100, 60], [500, 60]], 80, 80)
+	_play(crowd, 40)
+	_check(crowd.fighters[2].mark_ticks > 0 and crowd.fighters[3].mark_ticks == 0, "Crowd Favorite spreads the Mark to the ones near")
+	var plain := _world(_skill("arena_champion"), [[0, 60], [100, 60]], 80, 80)
+	_play(plain, 40)
+	_check(plain.fighters[2].mark_ticks == 0, "a plain Gambit marks one")
+	var thumbs := _world(_cap("arena_champion", "thumbs_down"), [[0, 60]], 80, 80)
+	_play(thumbs, 30)
+	_check(thumbs.fighters[0].glad_thumb_ticks > 0, "Thumbs Down: the show is on")
+	thumbs.fighters[0].mana_milli = 0
+	thumbs.fighters[1].health_milli = 0
+	_play(thumbs, 3, [], [], [])
+	_check(thumbs.fighters[0].mana_milli > 0, "its Mana is back when the challenged enemy dies (%d)" % thumbs.fighters[0].mana_milli)
+	_check(thumbs.fighters[0].glad_thumb_ticks == 0, "and the show is over")
+
+
+func test_caltrop_ring() -> void:
+	var thrown := _world(_cap("caltrop_ring", "thrown_caltrops"), [[0, 180]], 80, 80)
+	var far_zone := 0
+	for i in 120:
+		_tick(thrown, i, [0])
+		for p in thrown.projectiles:
+			far_zone = maxi(far_zone, _px(p.pos.y))
+	_check(far_zone >= 120, "Thrown Caltrops land at range (%d px)" % far_zone)
+	var plain := _world(_skill("caltrop_ring"), [[0, 180]], 80, 80)
+	var near := 0
+	for i in 120:
+		_tick(plain, i, [0])
+		for p in plain.projectiles:
+			near = maxi(near, _px(p.pos.y))
+	_check(near <= 60, "the plain ring is round you (%d px)" % near)
+	var pit := _world(_cap("caltrop_ring", "spiked_pit"), [[0, 40]], 80, 80)
+	_play(pit, 140)
+	_check(_rooted(pit.fighters[1]) or pit.fighters[1].root_immunity_ticks > 0, "Spiked Pit roots what stands in it")
+	var floor_skill := _cap("caltrop_ring", "arena_floor")
+	var sim := _world(floor_skill, [[0, 300]], 80, 80)
+	_play(sim, 100)
+	var a := GladiatorRules.damage(sim, sim.fighters[0], 0, sim.fighters[1], 1, floor_skill, 1000)
+	_check(a == 1200, "Arena Floor: 20%% harder inside the ring (%d)" % a)
+	sim.fighters[0].pos = Vector2i(1500, 0) * CombatSim.UNITS_PER_PX
+	_check(GladiatorRules.damage(sim, sim.fighters[0], 0, sim.fighters[1], 1, floor_skill, 1000) == 1000, "and not outside it")
+
+
+func test_pinning_chop_capstones() -> void:
+	var col := _cap("colossus_overhead", "colossus")
+	var base := _skill("colossus_overhead")
+	_check(col.part2 == null and col.hit_status.id == &"staggered", "Colossus: no javelin, it staggers")
+	_check(col.half_width > base.half_width and col.damage_percent > base.damage_percent, "wider and heavier")
+	var sim := _world(col, [[0, 60]], 80, 80)
+	_play(sim, 80)
+	_check(_status_is(sim.fighters[1], &"staggered"), "it staggers in the sim")
+	var vol_bites := _echoes(_play(_world(_cap("colossus_overhead", "javelin_volley"), [[0, 60]], 80, 80), 90))
+	_check(vol_bites == 3, "Javelin Volley: three more javelins (%d)" % vol_bites)
+	var ex := _world(_cap("colossus_overhead", "execution"), [[0, 60]], 80, 80)
+	var pl := _world(_skill("colossus_overhead"), [[0, 60]], 80, 80)
+	ex.fighters[1].status_effect = load("res://data/statuses/rooted.tres")
+	ex.fighters[1].status_ticks = 300
+	pl.fighters[1].status_effect = load("res://data/statuses/rooted.tres")
+	pl.fighters[1].status_ticks = 300
+	var a := _total(_play(ex, 80), 1)
+	var b := _total(_play(pl, 80), 1)
+	_check(a > b * 3 / 2, "Execution: twice as hard on a pinned enemy (%d vs %d)" % [a, b])
+
+
+func test_unyielding() -> void:
+	var imm := _cap("unyielding_gladiator", "immovable")
+	_check(imm.self_buff.damage_taken_percent == 60 and imm.self_buff.hit_bonus_damage == 0, "Immovable: 40% less, no bonus")
+	var wind := _cap("unyielding_gladiator", "second_wind")
+	_check(wind.self_buff.poise_bonus == 0 and wind.self_buff.refill_dodge_percent == 100 and wind.self_buff.move_speed_percent == 130, "Second Wind: dodges and speed, no poise")
+	var roar := _cap("unyielding_gladiator", "roar_of_the_crowd")
+	_check(roar.buff_radius == 300 and roar.buff_ally != null and roar.buff_ally.hit_bonus_damage == roar.self_buff.hit_bonus_damage / 2, "Roar: allies get half")
+	var sim := _world(roar, [[100, 0, 1], [900, 0, 1]], 80, 80)
+	_play(sim, 30)
+	_check(sim.fighters[0].buff != null and sim.fighters[0].buff.poise_bonus == 3, "you get all of it")
+	_check(sim.fighters[1].buff != null and sim.fighters[1].buff.poise_bonus == 1, "the ally near gets half")
+	_check(sim.fighters[2].buff == null, "the one far away gets none")
+	var base := _skill("unyielding_gladiator")
+	_check(base.buff_ally == null and base.self_buff.poise_bonus == 3, "the plain Skill is unchanged")
+
+
+func test_emperors_decree() -> void:
+	var guard := _world(_cap("emperors_decree", "imperial_guard"), [[0, 80], [30, 140]], 80, 80)
+	_play(guard, 60)
+	_check(guard.fighters[1].taunt_ticks > 0 and guard.fighters[2].taunt_ticks > 0, "Imperial Guard taunts everyone it cuts")
+	var dec := _hits_on(_play(_world(_cap("emperors_decree", "decimate"), [[0, 100]], 80, 80), 80), 1)
+	var plain := _hits_on(_play(_world(_skill("emperors_decree"), [[0, 100]], 80, 80), 80), 1)
+	_check(dec.size() > plain.size(), "Decimate: blades along the path (%d vs %d hits)" % [dec.size(), plain.size()])
+	var mercy := _world(_cap("emperors_decree", "mercy_or_death"), [[0, 80]], 80, 80)
+	mercy.fighters[1].health_milli = 1
+	_play(mercy, 60)
+	var base := _world(_skill("emperors_decree"), [[0, 80]], 80, 80)
+	base.fighters[1].health_milli = 1
+	_play(base, 60)
+	_check(_px(mercy.fighters[0].pos.y) > _px(base.fighters[0].pos.y) + 40, "Mercy or Death: a kill takes the dash farther (%d vs %d px)" % [_px(mercy.fighters[0].pos.y), _px(base.fighters[0].pos.y)])
+
+
+## Every capstone of the class changes its Skill (a field of the baked copy or its tiles differs).
+func test_every_capstone_changes_its_skill() -> void:
+	if _trees.is_empty():
+		_fx("arena_rush", "power")
+	for path in _trees:
+		var base: ActionData = load(path)
+		for n in _trees[path].nodes:
+			if not n.get("capstone", false):
+				continue
+			var baked := SkillUpgrades.from_fx(base, n.fx)
+			_check(_differs(base, baked, 0), "%s / %s changes nothing" % [path.get_file(), n.id])
+
+
+func _differs(a: Object, b: Object, depth: int) -> bool:
+	for prop in a.get_property_list():
+		if not (prop.usage & PROPERTY_USAGE_SCRIPT_VARIABLE) or prop.name.begins_with("baked"):
+			continue
+		var x: Variant = a.get(prop.name)
+		var y: Variant = b.get(prop.name)
+		if x is Resource or y is Resource:
+			if x == null or y == null:
+				if x != y:
+					return true
+			elif x != y and depth < 3 and _differs(x, y, depth + 1):
+				return true
+		elif x != y:
+			return true
+	return false
 
 
 func test_runs_are_deterministic() -> void:

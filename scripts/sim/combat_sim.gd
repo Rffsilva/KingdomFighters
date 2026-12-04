@@ -419,7 +419,7 @@ func _cast_releases(f: FighterState, input: SimInput) -> int:
 func _pressed_action(f: FighterState, input: SimInput, released := 0) -> ActionData:
 	var supers := f.supers()
 	if (input.super_move or released & 4 != 0) and not supers.is_empty() and supers[0]:
-		return supers[0]
+		return GladiatorRules.press(f, GladiatorRules.SUPER_SLOT, supers[0])
 	var dodge := f.stats.usable_dodge()
 	if input.dodge and dodge:
 		return dodge
@@ -429,7 +429,7 @@ func _pressed_action(f: FighterState, input: SimInput, released := 0) -> ActionD
 			input.special_3 or released & 8 != 0]
 	for k in mini(special_buttons.size(), specials.size()):
 		if special_buttons[k] and specials[k]:
-			return specials[k]
+			return GladiatorRules.press(f, k, specials[k])
 	if input.special_extra >= 0 and input.special_extra < specials.size() and specials[input.special_extra]:
 		return specials[input.special_extra]
 	if input.unique:
@@ -1035,6 +1035,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.
 	if a == weapon_of(f).unique and AutoCombat.applies(f):
 		f.auto_unique_ticks = config.auto_unique_cooldown_ticks
 	DruidRules.on_start(self, f, a)
+	GladiatorRules.on_start(self, f, a)
 
 
 ## A Skill with `charges`: the cooldown to set now for its use in `slot` (`cooldown` is its own). The first use opens
@@ -1456,6 +1457,7 @@ func _resolve_hits() -> void:
 	_burst_bombs(results)
 	_land_bursts(results)
 	_wizard_effects(results)
+	GladiatorRules.effects(self, results)
 	_pulse_beats(results)
 	for p in projectiles:
 		# A bomb hurts nobody on the way: it bursts when its fuse runs out.
@@ -1666,6 +1668,7 @@ func _resolve_hits() -> void:
 		more += DruidRules.more_percent(f, t, a, r)
 		if more > 0:
 			damage_milli = damage_milli * (100 + more) / 100
+		damage_milli = GladiatorRules.damage(self, f, r.attacker, t, r.target, a, damage_milli)
 		# Barbs attributes: the hit also deals a share of the wearer's Thorns damage.
 		var barbs := attack_attribute(f, a, AttributeData.Effect.BARBS)
 		if barbs > 0:
@@ -3890,8 +3893,8 @@ func _spawn_projectiles() -> void:
 			_launch_orbiters(p, f)
 		else:
 			var extra := _extra_shots(f, i, p, first_target)
-			if f.action.shots > 1 and (f.action.shot_fan or not extra.is_empty()):
-				p.damage_milli = p.damage_milli * f.action.shot_percent / 100
+			if GladiatorRules.shots(f, f.action) > 1 and (f.action.shot_fan or not extra.is_empty()):
+				p.damage_milli = p.damage_milli * GladiatorRules.shot_percent(f, f.action) / 100
 			projectiles.append(p)
 			projectiles.append_array(extra)
 			if f.action.twin_px > 0:
@@ -3914,18 +3917,20 @@ func _extra_shots(f: FighterState, i: int, p: ProjectileState, first_target: Fig
 	var out: Array[ProjectileState] = []
 	var a := f.action
 	var data := a.projectile
-	if a.shots < 2:
+	var shots := GladiatorRules.shots(f, a)
+	var shot_percent := GladiatorRules.shot_percent(f, a)
+	if shots < 2:
 		return out
 	if a.shot_fan:
 		var base := p.dir if p.dir != Vector2i.ZERO else Facing.VECTORS[p.facing]
-		for k in range(1, a.shots):
+		for k in range(1, shots):
 			var d := base
 			for _turn in (k + 1) / 2:
 				d = _turned(d, 1 if k % 2 == 1 else -1)
 			var q := _copy_shot(p)
 			q.dir = d
 			q.facing = Facing.from_offset(d.x, d.y)
-			q.damage_milli = p.damage_milli * a.shot_percent / 100
+			q.damage_milli = p.damage_milli * shot_percent / 100
 			out.append(q)
 		return out
 	var ground := is_ground_cast(a)
@@ -3933,7 +3938,7 @@ func _extra_shots(f: FighterState, i: int, p: ProjectileState, first_target: Fig
 	var chosen: Array[FighterState] = []
 	if first_target != null:
 		chosen.append(first_target)
-	for _k in a.shots - 1:
+	for _k in shots - 1:
 		var best: FighterState = null
 		var best_d2 := 0
 		for t in fighters:
@@ -3958,7 +3963,7 @@ func _extra_shots(f: FighterState, i: int, p: ProjectileState, first_target: Fig
 			q.facing = Facing.from_offset(toward.x, toward.y)
 		out.append(q)
 	for q in out:
-		q.damage_milli = p.damage_milli * a.shot_percent / 100
+		q.damage_milli = p.damage_milli * shot_percent / 100
 	return out
 
 
@@ -4742,6 +4747,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 	f.carry_ticks = maxi(0, f.carry_ticks - 1)
 	f.decoy_ticks = maxi(0, f.decoy_ticks - 1)
 	DruidRules.tick(self, f, index)
+	GladiatorRules.tick(self, f, index)
 	f.riposte_ticks = maxi(0, f.riposte_ticks - 1)
 	f.mark_ticks = maxi(0, f.mark_ticks - 1)
 	if f.mark_ticks == 0:
