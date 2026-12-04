@@ -935,6 +935,12 @@ func attack_attribute(f: FighterState, a: ActionData, effect: int) -> int:
 	return f.stats.weapon_attribute(w, effect) if w else 0
 
 
+## What the worn weapon's attribute `effect` adds up to, for any of its attacks and Skills alike (the twelve live
+## weapon attributes work everywhere; the old Attacks / Skills split is only kept for the retired kinds).
+func weapon_attribute(f: FighterState, effect: int) -> int:
+	return f.stats.worn_attribute(effect) if f.stats.has_weapon_attributes() else 0
+
+
 ## What weapon attribute `effect` adds up to for Skill `a` (a Special or Super): the attributes of both hands of the current weapon set.
 func skill_attribute(f: FighterState, a: ActionData, effect: int) -> int:
 	if not (a.is_special or a.is_gauge_move) or not f.stats.has_weapon_attributes():
@@ -1559,9 +1565,12 @@ func _resolve_hits() -> void:
 		# A melee attacker always freezes; the defender only if the attack's
 		# poise is enough to make it flinch. A multi-hit projectile move freezes nobody:
 		# each hit would hold its user in place for the whole barrage.
-		var poise_damage := poise_damage_milli(f, r.poise) * (100 + attack_attribute(f, a, AttributeData.Effect.INCREASE_POISE_DAMAGE)) / 100
+		var poise_damage := poise_damage_milli(f, r.poise)
 		if not r.melee and a.projectile != null and a.projectile.familiar:
 			poise_damage = poise_damage * config.familiar_poise_percent / 100
+		# Menace's poise share is not counted twice in threat: add_threat applies it once, to the threat itself.
+		var threat_poise := poise_damage
+		poise_damage = poise_damage * (100 + weapon_attribute(f, AttributeData.Effect.INCREASE_POISE_DAMAGE)) / 100
 		# No flinch: a hit never interrupts by itself. The one stop is a full poise
 		# bar, which Stuns the fighter (a boss never, nor one still immune from its
 		# last stun, nor one already stunned).
@@ -1646,6 +1655,8 @@ func _resolve_hits() -> void:
 		# Mark (the Ranger's unique): every hostile hit on a marked target hits harder.
 		if t.mark_ticks > 0 and hostile(t, f):
 			more += t.mark_percent
+		# Power: a plain Increase to all the damage the wielder's attacks and Skills deal.
+		more += weapon_attribute(f, AttributeData.Effect.INCREASE_DAMAGE)
 		if more > 0:
 			damage_milli = damage_milli * (100 + more) / 100
 		# Barbs attributes: the hit also deals a share of the wearer's Thorns damage.
@@ -1667,7 +1678,7 @@ func _resolve_hits() -> void:
 		if f.stats.has_cut_armor() and hostile(t, f):
 			_priest_heal(r.attacker, f, damage_milli)
 		if hostile(t, f):
-			add_threat(t, r.attacker, threat_of_hit(damage_milli, poise_damage))
+			add_threat(t, r.attacker, threat_of_hit(damage_milli, threat_poise))
 			if a.taunt_ticks > 0 and t.health_milli > 0:
 				_taunt(t, r.attacker, a.taunt_ticks)
 		# Mark of Life: a hit on the mark mends whoever lands it.
@@ -1681,8 +1692,8 @@ func _resolve_hits() -> void:
 			if hexer.status != FighterState.Status.KO:
 				var cap := maxi(hexer.max_barrier(), hexer.stats.unit.ward_max if hexer.stats.unit else 0) * 1000
 				hexer.barrier_milli = mini(cap, hexer.barrier_milli + damage_milli * f.hex_percent / 100)
-		# Lifesteal attributes: a share of all the damage you deal (Combo, Unique, Skills) comes back as Health.
-		var steal := f.stats.worn_attribute(AttributeData.Effect.LIFESTEAL) if f.stats.has_weapon_attributes() else 0
+		# Leech attributes: a share of all the damage you deal (Combo, Unique, Skills) comes back as Health.
+		var steal := weapon_attribute(f, AttributeData.Effect.LIFESTEAL)
 		if steal > 0 and f.status != FighterState.Status.KO:
 			heal(f, damage_milli * steal / 100)
 		# Combo and Unique damage restores Mana (a share of the damage, the same for everyone: Intelligence adds
@@ -1694,13 +1705,9 @@ func _resolve_hits() -> void:
 			_gain_super(f, damage_milli, config.super_gain_milli_per_damage)
 			_gain_super(t, damage_milli, config.super_taken_milli_per_damage)
 			# Add Super gauge attributes: a percent of a bar for every hit of an attack.
-			var surge := attack_attribute(f, a, AttributeData.Effect.ADD_SUPER_GAIN)
+			var surge := weapon_attribute(f, AttributeData.Effect.ADD_SUPER_GAIN)
 			if surge > 0 and f.status != FighterState.Status.KO:
 				f.super_milli = mini(super_max_milli(f), f.super_milli + surge * config.super_bar_size * 10)
-			# Resonance attributes: the same for a Special that hits.
-			var resonance := skill_attribute(f, a, AttributeData.Effect.ADD_SUPER_ON_SKILL_HIT)
-			if resonance > 0 and f.status != FighterState.Status.KO:
-				f.super_milli = mini(super_max_milli(f), f.super_milli + resonance * config.super_bar_size * 10)
 			# Reprisal attributes: being hit fills the target's gauge.
 			var reprisal := t.stats.armor_attribute(AttributeData.Effect.ADD_SUPER_WHEN_HIT)
 			if reprisal > 0 and t.status != FighterState.Status.KO:
@@ -3504,7 +3511,7 @@ func _buff_allies_in_area(i: int, f: FighterState) -> void:
 ## with the Skill's Upgrade levels and Increase Skill healing attributes.
 func skill_heal_milli(f: FighterState, a: ActionData, base: int) -> int:
 	return (base * 1000 * cast_power_percent(a) / 100 * rules.heal_permille(f.stats, _heal_stats(f, a)) / 1000 * rules.amplifier_permille(f.stats) / 1000 * gear_level_percent(f, a) / 100
-		* (100 + skill_attribute(f, a, AttributeData.Effect.INCREASE_SKILL_HEALING)) / 100
+		* (100 + weapon_attribute(f, AttributeData.Effect.INCREASE_SKILL_HEALING)) / 100
 		* (GearCuts.FULL + f.stats.cut_line(GearCuts.HEALING)) / GearCuts.FULL)
 
 
@@ -4347,6 +4354,9 @@ func threat_of_hit(damage_milli: int, poise_damage_milli: int) -> int:
 func add_threat(t: FighterState, by: int, amount_milli: int) -> void:
 	if by >= 0 and by < fighters.size() and fighters[by].stats.has_cut_armor():
 		amount_milli = GearCuts.more(amount_milli, fighters[by].stats.cut_line(GearCuts.THREAT))
+	# Menace: a plain Increase to the threat the wielder makes (its poise damage share is in the hit).
+	if by >= 0 and by < fighters.size():
+		amount_milli = amount_milli * (100 + weapon_attribute(fighters[by], AttributeData.Effect.INCREASE_POISE_DAMAGE)) / 100
 	if amount_milli <= 0 or by < 0 or by >= fighters.size():
 		return
 	while t.threat.size() < fighters.size():
@@ -4616,9 +4626,8 @@ func _speed_up(f: FighterState) -> void:
 		faster += (f.stats.unit.attack_speed_percent - 100) * 10
 		faster += BossRules.molt_percent(f) * 10
 	# Increase attack speed attributes (tenths of a percent), on a weapon's attacks.
-	faster += attack_attribute(f, a, AttributeData.Effect.INCREASE_ATTACK_SPEED) * 10
-	# Quickcast attributes play a Special's startup and recovery faster.
-	faster += skill_attribute(f, a, AttributeData.Effect.DECREASE_SPECIAL_STARTUP) * 10
+	# Haste: the same for a weapon's attacks, a Special's startup and recovery and a cast bar.
+	faster += weapon_attribute(f, AttributeData.Effect.INCREASE_ATTACK_SPEED) * 10
 	# The Haste line of a gear cut (hundredths of a percent): the same path, for attacks and cast bars alike.
 	faster += f.stats.cut_line(GearCuts.HASTE) / 10
 	if f.buff and f.buff.action_speed_percent > 100:
