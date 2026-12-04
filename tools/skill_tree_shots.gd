@@ -1,7 +1,7 @@
 extends SceneTree
 ## Screenshots of the Skill tree screen (trinity step 6b). Needs a display:
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/skill_tree_shots.gd -- out.png [level=12] [budget=40] [super=1] [spent=1]
-## A Wizard with its first Special at `level`, `budget` points in the school stats (a short budget
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/skill_tree_shots.gd -- out.png [level=12] [budget=40] [super=1] [spent=1] [class=cleric] [skill=0] [capstone=chain_light]
+## A Wizard (or `class`, its Special number `skill`, a `capstone` id taken) with its first Special at `level`, `budget` points in the school stats (a short budget
 ## shows nodes gone inactive), `spent=1` to put two points of its own in the first root, `super=1`
 ## for the first Super's tree.
 
@@ -22,13 +22,16 @@ func _initialize() -> void:
 		_args[kv[0]] = kv[1]
 	get_root().size = Vector2i(844, 390) if _args.get("phone", "") == "1" else Vector2i(1280, 720)
 	var pools: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(POOLS))
-	var path: String = pools.wizard.super[0] if _args.get("super", "") == "1" else pools.wizard.special[0]
+	var cls: String = _args.get("class", "wizard")
+	var path: String = pools[cls].super[0] if _args.get("super", "") == "1" else pools[cls].special[int(_args.get("skill", "0"))]
 	var skill: ActionData = load(path)
 	var hero := CharacterSheet.new()
 	hero.name = "Brann"
 	hero.start_as(ARCHETYPES.archetypes[0])
 	hero.specials.append(skill)
 	hero.add_skill_xp(path, SkillUpgrades.xp_at(int(_args.get("level", "12"))) + 1400)
+	if _args.get("capstone", "") != "":
+		hero.pick_toward(skill, _args.capstone)
 	if _args.get("spent", "") == "1":
 		var open := SkillUpgrades.choices(skill, [])
 		hero.pick_upgrade(skill, open[open.size() - 1])

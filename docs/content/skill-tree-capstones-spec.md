@@ -1,4 +1,4 @@
-# Skill trees with capstones, step 1: the shape and the Cleric   Status: Approved by Ricardo 2026-12-04 (green light "Build, the Cleric first")   Size: L, 3 children
+# Skill trees with capstones, step 1: the shape and the Cleric   Status: Approved by Ricardo 2026-12-04 (green light "Build, the Cleric first"). Full design for all classes, the hybrid path and the Supers: https://claude.ai/artifact/Ksp3FnwYcBXoaCN2aupFCX   Size: L, 3 children
 ## Vision
 Every Skill tree is hand-designed: 4 plain nodes, then 3 capstones of which the player picks ONE and which change how the Skill works. Each capstone belongs to a play style of the class. Step 1 builds the shape and the Cleric's 12 Specials so Ricardo can play one class.
 ## Must be true when done
