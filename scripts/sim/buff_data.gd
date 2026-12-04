@@ -105,3 +105,9 @@ func is_form() -> bool:
 
 ## Monk capstones: the wearer's hits on a Marked enemy do this percent more (Vault of Heaven).
 @export var mnk_marked_more_percent := 0
+
+## The Cleric's Super trees (Proposed): `clr_no_control` the bearer cannot be Slowed, Rooted or Stunned (Fortress);
+## `clr_absolve_percent` (a status on an enemy) when the bearer dies, every ally of whoever hit it is mended for this
+## percent of their Health (Absolution).
+@export var clr_no_control := false
+@export var clr_absolve_percent := 0

@@ -869,3 +869,28 @@ static func weapon_class_name(c: WeaponClass) -> String:
 @export var mnk_rebirth := false
 @export var mnk_karma := 0
 @export var mnk_nirvana := false
+
+## The Cleric's Super trees (Proposed, docs/content/skill-tree-capstones-spec.md, "Cleric Supers").
+## Hover: a held Skill (hold_ticks) flies the user with the held direction at SimConfig.clr_hover_px a tick, mending
+## allies within SimConfig.clr_hover_mend_px every SimConfig.clr_hover_every ticks for `clr_hover_heal`, and laying
+## `trail_action` (feathers) at the same pace.
+@export var clr_hover_heal := 0
+@export var clr_hover := false
+## Fallen allies (tombstones) within this many px of the user rise at this percent of their Health when the Skill's
+## active frames begin (0: none).
+@export var clr_rise_percent := 0
+@export var clr_rise_px := 0
+## Carry: when the active frames begin the most wounded ally in range is set down beside the user, mended for this
+## percent of the Skill's heal and given `clr_carry_buff`.
+@export var clr_carry_percent := 0
+@export var clr_carry_buff: BuffData
+## Guardian Angel: `clr_angel_buff` goes on the most wounded ally in range (the user when alone).
+@export var clr_angel_buff: BuffData
+## Verdict: the hit does up to this percent more, in proportion to the Health the user's side has lost.
+@export var clr_verdict_percent := 0
+## Cathedral: the zone destroys the shots of enemies that enter it.
+@export var clr_shot_wall := false
+## Second Life: for this many seconds the first ally who would fall stays at SimConfig.clr_life_health_percent.
+@export var clr_life_seconds := 0
+## Martyr's Gift: the user drops to 1 Health, every ally is healed to the brim and gains SimConfig.clr_gift_super_milli.
+@export var clr_gift := false

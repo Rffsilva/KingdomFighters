@@ -345,6 +345,7 @@ static func _copy(skill: ActionData, fx: Dictionary, head: bool, depth := 0) -> 
 		a.next_action = _copy(skill.next_action, chain, false, depth + 1)
 	if depth == 0:
 		_druid_chain(a, fx)
+		_clr_chain(a, fx)
 	if depth == 0:
 		_crusader_chain(a, fx)
 		_glad_chain(a, fx)
@@ -535,6 +536,7 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 		_apply_crusader_fx(a, fx, source)
 		_apply_gladiator_fx(a, fx, source)
 		_apply_scholar_fx(a, fx, source)
+		_apply_cleric_fx(a, fx, source)
 		_apply_assassin_fx(a, fx, source)
 		_apply_monk_fx(a, fx, source)
 		_apply_monk_super_fx(a, fx, source)
@@ -2478,3 +2480,95 @@ static func _monk_chain(a: ActionData, fx: Dictionary) -> void:
 		tail.mnk_tide_px = int(fx.mnk_lock)
 		tail.mnk_tide_mark = true
 		tail.mark_heal_percent = 30
+
+
+## The Cleric's Super capstones (docs/content/skill-tree-capstones-spec.md, "Cleric Supers"). Like the others they only set
+## fields on the copy `a` (ActionData "Cleric Supers", BuffData and ProjectileData copies, tile actions named with
+## `_name_tile`); the sim reads them (`scripts/sim/cleric_rules.gd`), so a replica rebuilds the Skill from `baked_fx`.
+static func _apply_cleric_fx(a: ActionData, fx: Dictionary, source: ActionData) -> void:
+	# Hammer of Dawn: the hammer is pulled out, nothing is planted.
+	if fx.get("clr_unplant", false):
+		a.trap_at_end = false
+		a.after_zone = null
+	# The planted hammer's ground becomes sunrise ground: it lasts longer, mends more and burns enemies.
+	if int(fx.get("clr_daybreak", 0)) > 0 and a.after_zone != null and a.after_zone.projectile != null:
+		var tile: ActionData = a.after_zone.duplicate()
+		var zp: ProjectileData = tile.projectile.duplicate()
+		var seconds := int(fx.clr_daybreak)
+		zp.lifetime = seconds * CombatSim.TICKS_PER_SECOND
+		zp.max_hits = seconds + 1
+		zp.hit_interval = CombatSim.TICKS_PER_SECOND
+		zp.heal_pulse = _pct(zp.heal_pulse, int(fx.get("clr_daybreak_heal", 0)))
+		tile.projectile = zp
+		tile.no_hitbox = false
+		tile.damage = maxi(1, _pct(a.damage, -100 + int(fx.get("clr_daybreak_percent", 30))))
+		tile.hit_status = load(STATUS_DIR + "burning.tres")
+		tile.poise = ActionData.Poise.LIGHT
+		_name_tile(tile, "after", fx, source)
+		a.after_zone = tile
+	# Angelic Descent: burning feathers fall along the flight (the hover lays its `trail_action`).
+	if int(fx.get("clr_feathers", 0)) > 0 and a.clr_hover:
+		var tile := _plain_tile(a, "_feather")
+		tile.damage = maxi(1, _pct(a.damage, -100 + int(fx.clr_feathers)))
+		tile.poise = ActionData.Poise.LIGHT
+		tile.hit_status = load(STATUS_DIR + "burning.tres")
+		var zp := ProjectileData.new()
+		zp.speed = 0
+		zp.spawn_distance = 0
+		zp.max_hits = 1
+		zp.radius = int(fx.get("clr_feather_radius", 70))
+		zp.lifetime = 40
+		tile.projectile = zp
+		_name_tile(tile, "trail", fx, source)
+		a.trail_action = tile
+	if int(fx.get("clr_carry", 0)) > 0:
+		a.clr_carry_percent = int(fx.clr_carry)
+		a.clr_carry_buff = load(STATUS_DIR + "carried_ward.tres")
+	if fx.get("clr_angel", false):
+		a.clr_angel_buff = load(STATUS_DIR + "guardian_angel.tres")
+	# Judgment Day: seven pillars wander the field (a standing zone the held direction steers, a stone falls on a random
+	# enemy in it at a steady pace) instead of three pillars on one enemy.
+	if int(fx.get("clr_seals", 0)) > 0 and a.projectile != null:
+		var seconds := int(fx.get("clr_seals_seconds", 6))
+		var z: ProjectileData = a.projectile.duplicate()
+		z.speed = 0
+		z.radius = int(fx.get("clr_seals_radius", 240))
+		z.lifetime = seconds * CombatSim.TICKS_PER_SECOND
+		z.max_hits = seconds + 1
+		z.hit_interval = CombatSim.TICKS_PER_SECOND
+		z.pierce = false
+		z.steer_speed = int(fx.get("clr_seals_steer", 70))
+		a.projectile = z
+		a.zone_seconds = seconds
+		a.hail_percent = 100
+		a.hail_interval = maxi(1, seconds * CombatSim.TICKS_PER_SECOND / int(fx.clr_seals))
+		a.hail_radius = int(fx.get("clr_seals_pillar", 80))
+	# Verdict: one pillar, the whole weight of the three, stronger the more Health the party has lost.
+	if int(fx.get("clr_verdict", 0)) > 0:
+		a.clr_verdict_percent = int(fx.clr_verdict)
+	if int(fx.get("clr_absolve", 0)) > 0 and a.hit_status != null:
+		var b: BuffData = a.hit_status.duplicate()
+		b.clr_absolve_percent = int(fx.clr_absolve)
+		a.hit_status = b
+	# Sanctuary: enemy shots cannot enter; allies inside cannot be controlled and take less.
+	if fx.get("clr_wall", false):
+		a.clr_shot_wall = true
+	if fx.get("clr_ward", false) and a.projectile != null and a.projectile.speed == 0:
+		var z: ProjectileData = a.projectile.duplicate()
+		z.pulse_buff = load(STATUS_DIR + "sanctuary_ward.tres")
+		z.pulse_who = 1
+		a.projectile = z
+	# Divine Resurrection.
+	if int(fx.get("clr_life", 0)) > 0:
+		a.clr_life_seconds = int(fx.clr_life)
+	if fx.get("clr_no_rise", false):
+		a.clr_rise_percent = 0
+	if fx.get("clr_gift", false):
+		a.clr_gift = true
+
+
+## Seven Seals and Verdict replace the three pillars of Judgment Day with one zone or one pillar: no chain follows. Called by
+## _copy once the chain is built.
+static func _clr_chain(a: ActionData, fx: Dictionary) -> void:
+	if int(fx.get("clr_seals", 0)) > 0 or int(fx.get("clr_verdict", 0)) > 0:
+		a.next_action = null

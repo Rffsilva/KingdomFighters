@@ -1735,6 +1735,7 @@ func _resolve_hits() -> void:
 			more += RangerRules.take_stalk(f)
 		more += CrusaderRules.more_percent(f, t, a)
 		more += MonkRules.more_percent(f, t)
+		more += ClericRules.more_percent(self, f, t, a)
 		if more > 0:
 			damage_milli = damage_milli * (100 + more) / 100
 		damage_milli = GladiatorRules.damage(self, f, r.attacker, t, r.target, a, damage_milli)
@@ -3373,7 +3374,7 @@ func hazard_hit(index: int, damage: int) -> void:
 func _check_ko(t: FighterState, index: int) -> void:
 	if t.health_milli > 0 or t.status == FighterState.Status.KO:
 		return
-	if CrusaderRules.on_ko(self, t, index):
+	if CrusaderRules.on_ko(self, t, index) or ClericRules.on_ko(self, t, index):
 		return
 	if MonkRules.on_ko(self, t, index):
 		return
@@ -3649,6 +3650,8 @@ func apply_status(t: FighterState, s: BuffData, longer_percent := 0) -> void:
 		return
 	if s.rooted and t.root_immunity_ticks > 0:
 		return
+	if ClericRules.steady(t, s):
+		return
 	# Bosses can't be staggered or rooted (the stun-like statuses); slows and
 	# damage over time still work.
 	if (s.id == &"staggered" or s.rooted) and BossRules.is_boss(t):
@@ -3692,7 +3695,7 @@ func stun_immunity_of(t: FighterState) -> int:
 ## immune or already stunned. Returns whether it stunned.
 func _stun(t: FighterState, index: int) -> bool:
 	var frames := stun_frames_of(t)
-	if frames <= 0 or t.stun_immunity_ticks > 0 or is_stunned(t) or _standing(t):
+	if frames <= 0 or t.stun_immunity_ticks > 0 or is_stunned(t) or _standing(t) or ClericRules.no_control(t):
 		return false
 	_interrupt(t, index)
 	t.clear_action()
@@ -3930,6 +3933,7 @@ func _apply_self_effects() -> void:
 			f.pulse_ticks = maxi(1, f.action.pulse_interval)
 			f.pulse_action = f.action
 		RangerRules.on_active(self, i, f)
+		ClericRules.on_active(self, i, f)
 		if f.action.after_zone != null and f.action.after_zone.projectile != null and not f.action.trap_at_end and not f.action.after_zone_at_end:
 			_leave_zone(i, f)
 		if f.action.carry_ticks > 0:
@@ -4715,6 +4719,7 @@ func follow_target(p: ProjectileState) -> int:
 ## seen once instead of flying on through the target and replaying the hit.
 func _expire_projectiles() -> void:
 	var asn_ended: Array[ProjectileState] = AssassinRules.ending(self)
+	ClericRules.shot_wall(self)
 	RangerRules.wall_bounces(self)
 	var hw := config.arena_half_width * UNITS_PER_PX
 	var hh := config.arena_half_height * UNITS_PER_PX
@@ -5102,6 +5107,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 	f.decoy_ticks = maxi(0, f.decoy_ticks - 1)
 	DruidRules.tick(self, f, index)
 	CrusaderRules.tick(self, f)
+	ClericRules.tick(f)
 	GladiatorRules.tick(self, f, index)
 	ScholarRules.tick(self, index, f)
 	AssassinRules.tick(f)
@@ -5140,7 +5146,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 				elif f.action.channel_heal_percent > 0 and _channel_holds(f, index):
 					pass  # a channel heal keeps the action on its first active frames
 				elif f.action.hold_ticks > 0 and RangerRules.holds(self, f):
-					pass  # a held charge keeps the action on the last frame of its startup
+					ClericRules.hover(self, f, index)  # a held charge keeps the action on the last frame of its startup
 				else:
 					f.action_tick += 1
 					_speed_up(f)

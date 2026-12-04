@@ -488,6 +488,11 @@ var asn_contract_mana_milli := 0
 var asn_contract_slot := -1
 var asn_contract_super_milli := 0
 
+## The Cleric's Super trees: ticks of a Second Life still standing over this fighter's side (the caster's), and the hover's
+## ticks since the last mend.
+var clr_life_ticks := 0
+var clr_hover_ticks := 0
+
 
 func _init(fighter_stats: FighterStats, stat_rules: StatRules = null) -> void:
 	stats = fighter_stats
@@ -665,6 +670,8 @@ func snapshot() -> String:
 	if asn_serial >= 0 or asn_copy_ticks > 0 or asn_contract_ticks > 0:
 		text += "|a%d|%d|%d|%d|%d|%d" % [asn_serial, asn_copy_ticks, asn_copy_percent, asn_contract_ticks, asn_contract_by, asn_contract_left]
 	text += MonkRules.snapshot(self)
+	# The Cleric's Super state, in a statement of its own.
+	text += ClericRules.snapshot(self)
 	return text
 
 

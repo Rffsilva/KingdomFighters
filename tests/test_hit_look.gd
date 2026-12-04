@@ -34,7 +34,6 @@ const KNOWN_FLAGGED := {
 	&"templar_storm": "FAR DECOY",
 	# Added by step 3 (cast times, 2026-12-02): flagged after their cast time grew; re-check with the audit.
 	&"viper_nest": "WIDE",
-	&"angelic_descent": "BACK",
 	&"apocalypse_dragon": "WIDE",
 	&"avalanche": "WIDE",
 	&"blink_nova": "SHORT",
@@ -52,6 +51,8 @@ const KNOWN_FLAGGED := {
 	&"hunts_end_finisher": "FAR WIDE",
 	&"hunts_end_volley": "FAR WIDE",
 	&"judgment_day": "FAR",
+	# Cleric Supers (2026-12-04): the planted hammer mends over 170 px, wider than the crater drawn.
+	&"hammer_of_dawn": "WIDE",
 	&"last_rites": "BACK",
 	&"mountain_breaker": "BACK",
 	&"one_inch_finale": "FAR",
