@@ -55,8 +55,8 @@ UNIQUES = [
      "armor", "freeze", [6, 2, 25, 100], [F, F, T, F],
      "Freeze: your third chill on an enemy within %d seconds freezes it solid for %d seconds; the next hit shatters the ice for %d%% more damage and a %d px ring of chill. A boss is not frozen: the third chill shatters on the spot."),
     ("forgelords_hammer", "Forgelord's Hammer", "demon_forgelord", "druid", "data/weapons/thornroot_cudgel/worldroot_club.tres",
-     "weapon", "heat", [5, 150, 130], [F, T, F],
-     "Heat: each Combo hit you land without being hit adds Heat (%d at most). Past that, the next hit vents a Molten Slam for %d%% of your hit in a %d px ring, burning, and starts again. Getting hit resets it."),
+     "weapon", "heat", [5, 150, 130, 50], [F, T, F, F],
+     "Heat: each Combo hit you land without being hit adds Heat (%d at most). Past that, the next hit vents a Molten Slam for %d%% of your hit in a %d px ring, burning, and starts again. Getting hit loses %d%% of the Heat."),
     ("ashen_step_boots", "Ashen Step Boots", "demon_ashwitch", "wizard", "data/armor/starweaver/starweaver_pants.tres",
      "armor", "ash_step", [220, 3], [F, F],
      "Ash Step: your Dodge blinks %d px (same cost, and you are safe while you blink) and leaves an ash cloud for %d seconds that burns whoever stands in it."),
@@ -64,8 +64,8 @@ UNIQUES = [
      "weapon", "hook", [120, 15, 10], [F, T, F],
      "Hook: your Unique pulls the first enemy it hits %d px toward you. A boss cannot be pulled: the hook bites for %d%% more damage instead. The hooked enemy turns on you: its threat on you rises %d%% above its top."),
     ("wyrmwing_mantle", "Wyrmwing Mantle", "dragonkin_wyrm", "ranger", "data/armor/stormfeather/stormfeather_chest.tres",
-     "armor", "wings", [50, 5], [F, F],
-     "Wings: your Dodge goes %d%% farther and you are airborne through it and for %d tenths of a second after: floor rings, spikes, bombs and ground zones cannot hurt you."),
+     "armor", "wings", [50, 4], [F, F],
+     "Wings: your Dodge goes %d%% farther, and you drop a snare where you took off: for %d seconds it slows the enemies that walk into it."),
     ("drakeheel_greaves", "Drakeheel Greaves", "dragonkin_ember", "monk", "data/armor/ascended/ascended_pants.tres",
      "armor", "ember_trail", [3, 6], [F, F],
      "Ember Trail: moving fast (a dash, a charge) leaves burning ground for %d seconds that burns enemies, not you or your allies. Walking is slower than %d px a tick, so it leaves none."),
@@ -79,11 +79,11 @@ UNIQUES = [
      "armor", "storm_arc", [4, 200, 60, 2], [F, F, T, F],
      "Storm Arc: every %d Combo hits arc lightning from the target to the nearest enemies within %d px for %d%% of that hit, up to %d of them."),
     ("cinder_quill_gloves", "Cinder Quill Gloves", "dragonkin_emberquill", "ranger", "data/armor/stormfeather/stormfeather_gloves.tres",
-     "armor", "quill_burn", [25], [F],
-     "Cinder Quills: a Combo or Unique hit has a %d%% chance to lodge a burning quill that sets the target alight."),
+     "armor", "quill_burn", [], [],
+     "Cinder Quills: your hits on your Marked target lodge a burning quill that sets it alight."),
     ("priests_venom_vestment", "Wyrm-Priest's Venom Vestment", "dragonkin_ossuun", "scholar", "data/armor/runescribe/chest.tres",
-     "armor", "venom_hex", [6], [T],
-     "Venom Hex: a Special that hits poisons the target and refills %d%% of your Mana."),
+     "armor", "venom_hex", [6, 4], [T, F],
+     "Venom Hex: a heal you give also lifts one status from the ally and gives back %d%% of your Mana. It rests %d seconds."),
     ("glacial_grasp", "Glacial Grasp", "dragonkin_vael", "cleric", "data/armor/hierophant/hierophant_gloves.tres",
      "armor", "rime", [25], [T],
      "Rime: your Combo hits slow the target; a hit on a slowed enemy deals %d%% more damage."),
@@ -91,14 +91,14 @@ UNIQUES = [
      "armor", "collect", [6, 60, 3, 300], [F, T, F, F],
      "Contract of Ash: every %d-th Combo or Unique hit you land falls due: it lands again on the target for %d%% as ash and you mend %d%% of your Health, and the ally within %d px with the lowest Health mends the same. A boss takes the damage and is never moved."),
     ("veil_of_the_hollow_queen", "Veil of the Hollow Queen", "skeleton_morwen", "assassin", "data/armor/frostfang/frostfang_chest.tres",
-     "armor", "black_veil", [70, 20], [T, F],
-     "Black Veil: the first hit you take once the veil is up has %d%% of its damage swallowed, then the veil rests %d seconds. Only damage: nobody is moved or stunned by it."),
+     "armor", "black_veil", [100], [F],
+     "Black Veil: a Shade you have out takes the hit for you (%d%% of its damage) and fades. Only damage: nobody is moved or stunned by it."),
     ("choirmasters_mantle", "Choirmaster's Mantle", "skeleton_choir", "wizard", "data/armor/archmage/archmage_helm.tres",
-     "armor", "dirge", [30], [T],
-     "Dirge: a hit of another kind than your last (Combo, Unique, Special) hits %d%% harder. Sing the song in turn."),
+     "armor", "dirge", [8, 4], [T, F],
+     "Dirge: your Specials hit %d%% harder for each familiar you have out (up to %d)."),
     ("knells_tolling_gauntlets", "Knell's Tolling Gauntlets", "skeleton_knell", "crusader", "data/armor/templar/templar_gauntlets.tres",
-     "armor", "death_knell", [260], [T],
-     "Death Knell: a kill by you tolls the bell: every enemy within %d px of the fallen is slowed."),
+     "armor", "death_knell", [260, 30, 4], [T, F, F],
+     "Passing Bell: when you heal an ally, the enemies within %d px of them are slowed if they are under %d%% Health. It rests %d seconds."),
     ("marrows_plume", "Marrow's Plume", "skeleton_marrow", "gladiator", "data/armor/gladiator/crested_galea.tres",
      "armor", "plume", [4, 5], [T, F],
      "Plume: each Combo or Unique hit on a different enemy than your last adds a plume worth %d%% more damage (%d at most); hitting the same enemy twice drops them."),
@@ -118,23 +118,23 @@ UNIQUES = [
      "armor", "verdict", [30, 60], [F, T],
      "Verdict: your Combo and Unique hits on an enemy under %d%% Health pass sentence and deal %d%% more."),
     ("axels_reforged_greaves", "Axel's Reforged Greaves", "demon_axel", "gladiator", "data/armor/imperator/imperator_pants.tres",
-     "armor", "reforge", [5, 6], [F, T],
-     "Reforge: every Combo or Unique hit you land hardens your arm (%d stacks at most), each stack adding %d%% of the hit as extra damage. A hit you take breaks the stacks."),
+     "armor", "reforge", [5, 6, 50], [F, T, F],
+     "Reforge: every Combo or Unique hit you land hardens your arm (%d stacks at most), each stack adding %d%% of the hit as extra damage. A hit you take cuts the stacks by %d%%; a thrown weapon that hits adds a stack and keeps them alive."),
     ("mossback_bark_greaves", "Mossback Bark Greaves", "troll_mossback", "druid", "data/armor/worldroot/worldroot_pants.tres",
      "armor", "regrowth", [40, 6], [T, F],
      "Regrowth: when you are hit, %d%% of the damage comes back as Health over the next %d seconds (every new hit adds to what is mending)."),
     ("boulderchin_rockhide_greaves", "Boulderchin's Rockhide Greaves", "troll_boulderchin", "barbarian", "data/armor/warlord/iron_greaves.tres",
-     "armor", "rockhide", [50], [T],
-     "Rockhide: damage from projectiles and spells takes %d%% less on you. Melee hits are whole."),
+     "armor", "rockhide", [20, 4], [T, F],
+     "Rockhide: a control Skill (a Stun, Root, Slow, Knockback or Interrupt) that hits gives you Rockhide: %d%% less damage taken for %d seconds."),
     ("greasetooth_slick_apron", "Greasetooth's Slick Apron", "troll_greasetooth", "assassin", "data/armor/frostfang/frostfang_pants.tres",
-     "armor", "slick", [40], [F],
-     "Slick: an enemy that hits you in melee has a %d%% chance to slip on the grease and be slowed."),
+     "armor", "slick", [20, 6], [F, F],
+     "Slick: the first enemy to hit you in melee slips on the grease and is slowed, and your next hit on it deals %d%% more. It rests %d seconds."),
     ("stalagmaw_cave_in_greaves", "Stalagmaw's Cave-In Greaves", "troll_stalagmaw", "scholar", "data/armor/runescribe/pants.tres",
      "armor", "cave_in", [200, 25], [F, T],
      "Cave-In: a kill by you brings down stalactites: every enemy within %d px of the fallen takes %d%% of the fallen's Health. A boss takes the damage but is never moved."),
     ("cairn_gauntlets", "Ulgrim's Cairn Gauntlets", "troll_ulgrim", "monk", "data/armor/ascended/ascended_gloves.tres",
-     "armor", "cairn", [5, 4, 4, 150, 150], [F, T, F, F, T],
-     "Cairn: every Combo or Unique hit you land stacks a stone (up to %d, they crumble after %d seconds without a hit): each stone takes %d%% off the damage you take. A hit that lands on a full cairn topples it: a ring of %d px round the target for %d%% of that hit. A boss in the ring takes the damage but is never moved."),
+     "armor", "cairn", [5, 6, 4], [F, F, T],
+     "Cairn: each heal you give stacks a stone on that ally (up to %d, they crumble after %d seconds without a heal): each stone takes %d%% off the damage the ally takes."),
     ("skullbanner_helm", "Skullbanner Helm", "orc_brakka", "barbarian", "data/armor/warlord/horned_helm.tres",
      "armor", "hold_line", [220, 4, 6], [F, F, T],
      "Hold the Line: every enemy close round you (within %d px, %d at most) each cuts %d%% of the damage you take. Stand in the crowd."),
@@ -269,6 +269,41 @@ script = ExtResource("1_script")
 id = &"ash_cloud"
 display_name = "Ash Cloud"
 description = "The ash Ashen Step Boots leave behind."
+kind = 0
+startup = 1
+active = 1
+recovery = 1
+damage = 0
+poise = 0
+hitstop = 4
+is_special = true
+projectile = ExtResource("2_r")
+hit_status = ExtResource("3_s")
+""")
+    write("data/uniques/snare_projectile.tres", """[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/projectile_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+speed = 0
+lifetime = 180
+radius = 60
+spawn_distance = 0
+max_hits = 6
+hit_interval = 30
+""")
+    write("data/uniques/snare.tres", """[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/uniques/snare_projectile.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="3_s"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"snare"
+display_name = "Snare"
+description = "The snare Wyrmwing Mantle leaves where the Dodge began."
 kind = 0
 startup = 1
 active = 1
