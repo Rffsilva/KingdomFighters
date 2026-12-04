@@ -37,6 +37,11 @@ func _init() -> void:
 		test_finish_bites,
 		test_venom,
 		test_every_capstone_changes_its_skill,
+		test_stampede,
+		test_call_of_the_pack,
+		test_hurricane,
+		test_feral_rampage,
+		test_world_tree,
 		test_runs_are_deterministic,
 	]
 	if Facing.from_offset(0, 1) != SOUTH:
@@ -85,6 +90,7 @@ func _world(skill: ActionData, others: Array, str_points := 0, int_points := 0, 
 		var stats: FighterStats = DUMMY.duplicate()
 		stats.team = row[2] if row.size() > 2 else 2
 		stats.health_regen = false
+		stats.max_health = 20000
 		stats.ai_attack_interval = 0
 		sim.add_fighter(stats, Vector2i(row[0], row[1]), 4)
 	sim.fighters[0].mana_milli = sim.fighters[0].max_mana() * 1000
@@ -119,6 +125,14 @@ func _hits_on(events: Array, target: int) -> Array:
 	var out := []
 	for e in events:
 		if e.get("type", "") == "hit" and e.get("attacker", -1) == 0 and e.get("target", -1) == target:
+			out.append(int(e.damage))
+	return out
+
+
+func _all_hits(events: Array) -> Array:
+	var out := []
+	for e in events:
+		if e.get("type", "") == "hit" and e.get("attacker", -1) == 0:
 			out.append(int(e.damage))
 	return out
 
@@ -518,7 +532,8 @@ func test_every_capstone_changes_its_skill() -> void:
 			else:
 				plains += 1
 				ranks += int(n.ranks)
-		_check(caps == 3 and plains == 4, "%s has 4 plain nodes and 3 capstones (%d, %d)" % [path.get_file(), plains, caps])
+		var want := 3 if path.contains("/supers/") else 4
+		_check(caps == 3 and plains == want, "%s has %d plain nodes and 3 capstones (%d, %d)" % [path.get_file(), want, plains, caps])
 		_check(ranks >= (6 if path.contains("/supers/") else 10), "%s has enough ranks (%d)" % [path.get_file(), ranks])
 
 
@@ -546,3 +561,217 @@ func _differs(a: Object, b: Object, depth: int) -> bool:
 		elif x != y:
 			return true
 	return false
+
+
+const SUPERS_DIR := "res://data/supers/"
+
+
+## The real Super `id` with `fx` baked in (a Magic one gets the Neutral type, as _skill does).
+func _super(id: String, fx: Dictionary = {}) -> ActionData:
+	var a := SkillUpgrades.from_fx(load(SUPERS_DIR + id + ".tres"), fx)
+	if a.required_class == ActionData.WeaponClass.MAGIC:
+		a.required_class = ActionData.WeaponClass.NONE
+	return a
+
+
+## Fighter 0 uses `super` on RT (full gauge). Rows of `others` as in _world.
+func _super_world(skill: ActionData, others: Array, str_points := 40, int_points := 40) -> CombatSim:
+	var sim := _world(null, others, str_points, int_points)
+	var stats := sim.fighters[0].stats
+	stats.specials = []
+	stats.supers = [skill]
+	stats.infinite_super = true
+	sim.fighters[0].super_milli = sim.super_max_milli(sim.fighters[0])
+	return sim
+
+
+## One tick with RT pressed at `presses`, the Combo at `normals`.
+func _supertick(sim: CombatSim, i: int, presses: Array, normals := []) -> void:
+	var p := SimInput.new()
+	p.super_move = presses.has(i)
+	p.normal = normals.has(i)
+	p.move_dir = SOUTH if presses.has(i) or normals.has(i) else Facing.NONE
+	var inputs: Array[SimInput] = [p]
+	for k in sim.fighters.size() - 1:
+		inputs.append(SimInput.new())
+	sim.step(inputs)
+
+
+func _superplay(sim: CombatSim, ticks: int, normals := []) -> Array:
+	var out := []
+	for i in ticks:
+		_supertick(sim, i, [0], normals)
+		for e in sim.events:
+			var c: Dictionary = e.duplicate()
+			c["at"] = i
+			out.append(c)
+	return out
+
+
+func test_stampede() -> void:
+	# The herd is as wide as the screen: it hits an enemy well to the side that the charge itself misses.
+	var side := [[130, 150]]
+	var herd := _super_world(_super("stampede"), side)
+	_check(_hits_on(_superplay(herd, 70), 1).size() >= 1, "the herd hits a flank 130 px away")
+	var lead := _super_world(_super("stampede", {"no_herd": true}), side)
+	_check(_hits_on(_superplay(lead, 70), 1).is_empty(), "without the herd the charge misses it")
+	# Migration: the herd runs again without you, so the same enemy is hit more.
+	var more := _super_world(_super("stampede", {"reruns": 2, "rerun_percent": 50}), [[130, 150]])
+	var a := _super("stampede", {"reruns": 2, "rerun_percent": 50})
+	_check(a.next_action != null and a.next_action.next_action != null and a.next_action.next_action.next_action == null, "two more runs")
+	_check(a.next_action.move_distance == 0 and a.next_action.projectile != null and not a.next_action.has_melee_hitbox(), "each is the herd alone, without you")
+	var one := _hits_on(_superplay(herd_world_again(), 70), 1).size()
+	var three := _hits_on(_superplay(more, 200), 1).size()
+	_check(three > one, "more hits with the reruns (%d vs %d)" % [three, one])
+	# Lead Bull: every hit you land makes the next ones harder.
+	var bull := _super("stampede", {"no_herd": true, "span": 100, "trample_damage": 5})
+	var plain_bull := _super("stampede", {"no_herd": true, "span": 100})
+	var line := [[0, 60], [0, 120], [0, 180], [0, 240]]
+	var hits_a := _all_hits(_superplay(_super_world(bull, line), 70))
+	var hits_b := _all_hits(_superplay(_super_world(plain_bull, line), 70))
+	_check(hits_a.size() >= 3 and hits_a.size() == hits_b.size(), "a barrage of hits (%d, %d)" % [hits_a.size(), hits_b.size()])
+	if hits_a.size() >= 3 and hits_a.size() == hits_b.size():
+		_check(hits_a[-1] > hits_b[-1] and hits_a[0] == hits_b[0], "each harder than the last (%s vs %s)" % [hits_a, hits_b])
+	# Wild Hunt: wolves in place of the herd.
+	var wolves := _super("stampede", {"with_familiar": "pack", "familiar_seconds": 6})
+	_check(wolves.projectile.familiar and wolves.projectile.lifetime == 360, "spirit wolves for 6 seconds")
+
+
+func herd_world_again() -> CombatSim:
+	return _super_world(_super("stampede"), [[130, 150]])
+
+
+func test_call_of_the_pack() -> void:
+	var enemies := [[0, 40]]
+	var base := _super("call_of_the_pack")
+	_check(base.echo_seconds == 10 and base.echo_percent == 200, "the wolves copy your blows in the base Skill")
+	var echoes := func(skill: ActionData) -> int:
+		var sim := _super_world(skill, enemies)
+		var n := 0
+		var total := 0
+		for e in _superplay(sim, 120, [60, 80]):
+			if e.get("type", "") == "echo":
+				n += 1
+				total += int(e.damage)
+		return total
+	var two: int = echoes.call(base)
+	var five: int = echoes.call(_super("call_of_the_pack", {"pack_size": 5, "echo_more": 150, "bars": 1}))
+	var alpha: int = echoes.call(_super("call_of_the_pack", {"echo_more": 50}))
+	_check(two > 0, "a blow of yours is copied (%d)" % two)
+	_check(five > two and alpha > two, "five wolves and Alpha bite harder (%d, %d vs %d)" % [five, alpha, two])
+	var big := _super("call_of_the_pack", {"pack_size": 5, "bars": 1})
+	_check(big.projectile.orbit_count == 5 and big.super_cost == base.super_cost + 1, "five wolves for one more bar")
+	_check((load(SUPERS_DIR + "call_of_the_pack_projectile.tres") as ProjectileData).orbit_count == 2, "the shared wolves are untouched")
+	# Moon Howl: you and the allies near hit and move faster.
+	var howl := _super_world(_super("call_of_the_pack", {"haste": 25, "haste_seconds": 6, "haste_radius": 400}), [[100, 0, 1]])
+	_superplay(howl, 40)
+	_check(howl.fighters[0].buff != null and howl.fighters[0].buff.action_speed_percent == 125 and howl.fighters[0].buff.duration == 360, "you are faster")
+	_check(howl.fighters[1].buff != null and howl.fighters[1].buff.action_speed_percent == 125, "and so is the ally near")
+	var alone := _super_world(_super("call_of_the_pack", {"haste": 30, "haste_seconds": 10}), [[100, 0, 1]])
+	_superplay(alone, 40)
+	_check(alone.fighters[0].buff != null and alone.fighters[1].buff == null, "Alpha is for you alone")
+
+
+func test_hurricane() -> void:
+	var enemies := [[0, 150]]
+	var still := _super("hurricane")
+	still.push_distance = 0
+	var plain := _super_world(still, enemies)
+	var events := _superplay(plain, 340)
+	var hits := _hits_on(events, 1)
+	_check(hits.size() >= 2, "the storm batters (%d hits)" % hits.size())
+	# The end of the storm drops them: one big hit when it ends, the Staggered status on it.
+	var last: int = hits[-1] if not hits.is_empty() else 0
+	_check(hits.size() >= 3 and absi(last - hits[0] * 2) <= 1, "the storm ends with a blow twice as hard (%s)" % [hits])
+	_check(still.expire_burst_percent == 200 and still.expire_status != null and still.expire_status.id == &"staggered", "that Staggers")
+	# Eye of the Storm: it sits on you, and shelters you inside.
+	var eye := _super("hurricane", {"follow": true, "zone_guard": 80})
+	_check(eye.projectile.motion == ProjectileData.Motion.ORBIT and eye.projectile.hyperarmor_percent == 80, "it follows you and shelters you")
+	var sim := _super_world(eye, [[0, 300]])
+	_superplay(sim, 60)
+	_check(sim.hyperarmor_of(sim.fighters[0]) == 80, "you take 80% less standing in it")
+	var normal := _super_world(_super("hurricane"), [[0, 300]])
+	_superplay(normal, 60)
+	_check(normal.hyperarmor_of(normal.fighters[0]) == 0, "and not without it")
+	# Twisters: three on three enemies.
+	var twisters := _super_world(_super("hurricane", {"shots": 3, "shot_percent": 50, "span": -40}), [[0, 150], [60, 160], [-60, 170]])
+	var most := 0
+	for i in 60:
+		_supertick(twisters, i, [0])
+		most = maxi(most, twisters.projectiles.size())
+	_check(most == 3, "three twisters (%d)" % most)
+	# Storm of Thorns: whoever it hits is Poisoned on top.
+	var thorns := _super_world(_super("hurricane", {"venom": 200, "venom_seconds": 6}), enemies)
+	_superplay(thorns, 80)
+	_check(thorns.fighters[1].venom_ticks > 0, "the storm poisons")
+
+
+func test_feral_rampage() -> void:
+	var base := _super("feral_rampage")
+	_check(base.self_buff != null and base.self_buff.duration == 720 and base.self_buff.hit_status != null, "twelve seconds as the beast: Bleeding blows")
+	var sim := _super_world(base, [[0, 60]])
+	_superplay(sim, 30)
+	_check(sim.fighters[0].buff != null and sim.fighters[0].buff.move_speed_percent == 125, "faster as the beast")
+	# Chimera: the Combo hits are the bear's (taunt), the wolf's (Bleeding) and the cat's (a bite) in turn.
+	var chim := _super_world(_super("feral_rampage", {"chimera": true}), [[0, 60]])
+	var events := _superplay(chim, 400, [260, 290, 320, 350])
+	_check(chim.fighters[0].chimera_count >= 3, "each Combo hit is a different beast's (%d)" % chim.fighters[0].chimera_count)
+	_check(not _of_type(events, "taunt").is_empty(), "the bear taunts")
+	_check(not _of_type(events, "echo").is_empty(), "the cat bites")
+	# Dire Bear: half the damage, hits that taunt.
+	var bear := _super("feral_rampage", {"guard": 50, "guard_seconds": 12, "buff_taunt": 5})
+	_check(bear.self_buff.damage_taken_percent == 50 and bear.self_buff.hit_taunt_ticks == 300, "Dire Bear")
+	var guarded := _super_world(bear, [[0, 60]])
+	_superplay(guarded, 30)
+	var open := _super_world(base, [[0, 60]])
+	_superplay(open, 30)
+	_check(guarded.after_defense_milli(100000, guarded.fighters[0]) < open.after_defense_milli(100000, open.fighters[0]) * 60 / 100, "and it halves what you take")
+	# Pack Mind: the familiars hit harder (the boost starts with the Super).
+	var mind := _super_world(_super("feral_rampage", {"familiar_boost": 50, "familiar_boost_seconds": 12}), [[0, 60]])
+	_superplay(mind, 20)
+	_check(mind.fighters[0].boost_ticks > 0 and mind.fighters[0].boost_percent == 50, "familiars boosted 50%")
+
+
+func test_world_tree() -> void:
+	var base := _super("world_tree")
+	var roots := base.next_action
+	_check(roots.projectile.lifetime == 600 and roots.projectile.shelters_allies and roots.projectile.hyperarmor_percent > 0, "ten seconds, a canopy for allies")
+	# The canopy: an ally standing in the zone takes less, one outside it does not.
+	var sim := _super_world(base, [[0, 300], [60, 0, 1], [700, 0, 1]])
+	_superplay(sim, 60)
+	_check(sim.hyperarmor_of(sim.fighters[0]) > 0 and sim.hyperarmor_of(sim.fighters[2]) > 0, "you and the ally under the tree are sheltered")
+	_check(sim.hyperarmor_of(sim.fighters[3]) == 0 and sim.hyperarmor_of(sim.fighters[1]) == 0, "the ally far away and the enemy are not")
+	var longer := _super("world_tree", {"tree_lasting": 30})
+	_check(longer.next_action.projectile.lifetime == 780 and roots.projectile.lifetime == 600, "a longer tree, the shared one untouched")
+	# Yggdrasil: a hit on a held enemy makes the tree bear fruit; its neighbours feel it too.
+	var fruit := func(skill: ActionData) -> Array:
+		var sim2 := _super_world(skill, [[0, 60], [60, 90]])
+		var found := []
+		for i in 140:
+			_supertick(sim2, i, [0], [100, 120])
+			if i == 50:
+				# the slam drove them back: stand them next to the Druid for the Combo hits
+				sim2.fighters[1].pos = Vector2i(0, 30) * CombatSim.UNITS_PER_PX
+				sim2.fighters[2].pos = Vector2i(40, 50) * CombatSim.UNITS_PER_PX
+			for e in sim2.events:
+				if e.get("type", "") == "echo":
+					found.append(e)
+		return [found, sim2.fighters[2].health_milli]
+	var tree: Array = fruit.call(_super("world_tree", {"echo_seconds": 10, "echo_percent": 25, "echo_need": "rooted", "echo_splash": 90}))
+	var none: Array = fruit.call(_super("world_tree"))
+	_check(not tree[0].is_empty() and none[0].is_empty(), "the tree bears fruit on a held enemy (%d)" % tree[0].size())
+	_check(tree[1] < none[1], "and it bursts on the neighbour (%d vs %d)" % [tree[1], none[1]])
+	# Ironwood: you take root and take less.
+	var iron := _super_world(_super("world_tree", {"self_root": 10, "guard": 60, "guard_seconds": 10}), [[0, 300]])
+	_superplay(iron, 30)
+	_check(_rooted(iron.fighters[0]) and iron.fighters[0].status_ticks > 400, "rooted for 10 seconds")
+	_check(iron.fighters[0].buff != null and iron.fighters[0].buff.damage_taken_percent == 40, "taking 60% less")
+	# Forest: five small trees on the five nearest enemies.
+	var forest := _super("world_tree", {"roots_trees": 5})
+	_check(forest.next_action.shots == 5 and forest.next_action.projectile.radius < roots.projectile.radius, "five smaller trees")
+	var fsim := _super_world(forest, [[0, 100], [100, 100], [-100, 100], [150, 200], [-150, 200]])
+	var most := 0
+	for i in 60:
+		_supertick(fsim, i, [0])
+		most = maxi(most, fsim.projectiles.size())
+	_check(most == 5, "five trees across the field (%d)" % most)

@@ -1039,6 +1039,383 @@
     }
    ],
    "default_capstone": "dire_wolf"
+  },
+  "res://data/supers/stampede.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Heavier Herd",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "range",
+     "name": "Longer Run",
+     "text": "+10% farther a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Call",
+     "text": "10% of a bar cheaper a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "migration",
+     "name": "Migration",
+     "text": "The herd runs two more times without you, each for 50% of the damage.",
+     "fx": {
+      "reruns": 2,
+      "rerun_percent": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "grove"
+    },
+    {
+     "id": "lead_bull",
+     "name": "Lead Bull",
+     "text": "No herd: you alone, twice as wide, and every hit you land makes the next ones 5% harder.",
+     "fx": {
+      "no_herd": true,
+      "span": 100,
+      "trample_damage": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "beast"
+    },
+    {
+     "id": "wild_hunt",
+     "name": "Wild Hunt",
+     "text": "The herd is spirit wolves that stay and hunt for 6 seconds.",
+     "fx": {
+      "with_familiar": "pack",
+      "familiar_seconds": 6
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wild"
+    }
+   ],
+   "default_capstone": "migration"
+  },
+  "res://data/supers/call_of_the_pack.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Fangs",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "last",
+     "name": "Longer Hunt",
+     "text": "The wolves hunt 15% longer a rank.",
+     "fx": {
+      "duration": 15
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Call",
+     "text": "10% of a bar cheaper a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "alpha",
+     "name": "Alpha",
+     "text": "You lead as a wolf: 30% faster for 10 seconds, and the pack's bites when you strike hit 50% harder.",
+     "fx": {
+      "haste": 30,
+      "haste_seconds": 10,
+      "echo_more": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "beast"
+    },
+    {
+     "id": "great_pack",
+     "name": "Great Pack",
+     "text": "Five wolves in place of two, each biting when you strike. Costs 1 more bar.",
+     "fx": {
+      "pack_size": 5,
+      "echo_more": 150,
+      "bars": 1
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "grove"
+    },
+    {
+     "id": "moon_howl",
+     "name": "Moon Howl",
+     "text": "The pack howls: you and every ally within 400 px hit and move 25% faster for 6 seconds.",
+     "fx": {
+      "haste": 25,
+      "haste_seconds": 6,
+      "haste_radius": 400
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wild"
+    }
+   ],
+   "default_capstone": "moon_howl"
+  },
+  "res://data/supers/hurricane.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Fiercer Winds",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "reach",
+     "name": "Wider Storm",
+     "text": "+10% wider a rank.",
+     "fx": {
+      "area": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "last",
+     "name": "Longer Storm",
+     "text": "The storm lasts 15% longer a rank.",
+     "fx": {
+      "duration": 15
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "eye_of_the_storm",
+     "name": "Eye of the Storm",
+     "text": "It sits on you, and you take 80% less damage while you stand in it.",
+     "fx": {
+      "follow": true,
+      "zone_guard": 80
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "beast"
+    },
+    {
+     "id": "twisters",
+     "name": "Twisters",
+     "text": "Three small ones on the three nearest enemies, each for 50% of the damage.",
+     "fx": {
+      "shots": 3,
+      "shot_percent": 50,
+      "span": -40
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "grove"
+    },
+    {
+     "id": "storm_of_thorns",
+     "name": "Storm of Thorns",
+     "text": "The storm carries thorns and wasps: whoever it hits is Poisoned for 200% of the hit over 6 seconds.",
+     "fx": {
+      "venom": 200,
+      "venom_seconds": 6
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wild"
+    }
+   ],
+   "default_capstone": "storm_of_thorns"
+  },
+  "res://data/supers/feral_rampage.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Wilder Claws",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "last",
+     "name": "Longer Beast",
+     "text": "You stay the beast 15% longer a rank.",
+     "fx": {
+      "buff": 15
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Call",
+     "text": "10% of a bar cheaper a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "chimera",
+     "name": "Chimera",
+     "text": "Bear, wolf and cat at once: your hits in turn taunt, make Bleed, and bite for half again.",
+     "fx": {
+      "chimera": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wild"
+    },
+    {
+     "id": "dire_bear",
+     "name": "Dire Bear",
+     "text": "You take half the damage for 12 seconds and your hits taunt for 5 seconds.",
+     "fx": {
+      "guard": 50,
+      "guard_seconds": 12,
+      "buff_taunt": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "beast"
+    },
+    {
+     "id": "pack_mind",
+     "name": "Pack Mind",
+     "text": "Your familiars turn feral with you: 50% harder for 12 seconds.",
+     "fx": {
+      "familiar_boost": 50,
+      "familiar_boost_seconds": 12
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "grove"
+    }
+   ],
+   "default_capstone": "chimera"
+  },
+  "res://data/supers/world_tree.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Mightier Slam",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "reach",
+     "name": "Wider Roots",
+     "text": "+10% wider a rank.",
+     "fx": {
+      "area": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "last",
+     "name": "Longer Tree",
+     "text": "The tree stands 15% longer a rank.",
+     "fx": {
+      "tree_lasting": 15
+     },
+     "parent": "power",
+     "ranks": 3
+    },
+    {
+     "id": "yggdrasil",
+     "name": "Yggdrasil",
+     "text": "For 10 seconds each hit you land on a held enemy makes the tree bear fruit that bursts for 25% of the slam on it and, at half that, on enemies within 90 px.",
+     "fx": {
+      "echo_seconds": 10,
+      "echo_percent": 25,
+      "echo_need": "rooted",
+      "echo_splash": 90
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wild"
+    },
+    {
+     "id": "ironwood",
+     "name": "Ironwood",
+     "text": "You take root for 10 seconds: you cannot move, but you take 60% less damage.",
+     "fx": {
+      "self_root": 10,
+      "guard": 60,
+      "guard_seconds": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "beast"
+    },
+    {
+     "id": "forest",
+     "name": "Forest",
+     "text": "Five smaller trees on the five nearest enemies, each for 40% of the roots' damage.",
+     "fx": {
+      "roots_trees": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "grove"
+    }
+   ],
+   "default_capstone": "yggdrasil"
   }
  }
 }

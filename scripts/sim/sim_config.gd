@@ -202,6 +202,9 @@ extends Resource
 @export var snap_cast_frames := 10
 ## Venom (ActionData.venom_seconds): the ticks between its beats of damage.
 @export var venom_beat_ticks := 30
+## The Chimera (BuffData.chimera): the bear's taunt in frames, the cat's bite as a percent of the hit.
+@export var chimera_taunt_ticks := 300
+@export var chimera_bite_percent := 50
 ## Walking speed, in percent, while an automatic attack plays (one that
 ## doesn't move the fighter itself).
 @export var auto_walk_percent := 70

@@ -3805,7 +3805,7 @@ func hyperarmor_of(t: FighterState) -> int:
 			continue
 		if index < 0:
 			index = fighters.find(t)
-		if p.owner != index:
+		if p.owner != index and not (p.action.projectile.shelters_allies and not hostile(fighters[p.owner], t)):
 			continue
 		var reach := (p.action.projectile.radius + t.stats.radius()) * UNITS_PER_PX
 		var d := t.pos - p.pos

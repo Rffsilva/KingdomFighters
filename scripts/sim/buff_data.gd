@@ -63,3 +63,7 @@ func is_form() -> bool:
 ## percent the wearer's Specials cost in Mana while it lasts (100: no change).
 @export var hit_status: BuffData
 @export var spell_cost_percent := 100
+## Druid Supers: a taunt (this many frames) put on whoever the wearer hits with a Combo or Unique, and the Chimera:
+## each such hit is a different beast's in turn (the bear taunts, the wolf makes Bleed, the cat bites for half again).
+@export var hit_taunt_ticks := 0
+@export var chimera := false

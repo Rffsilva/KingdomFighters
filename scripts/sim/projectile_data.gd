@@ -104,3 +104,7 @@ func hits_everyone() -> bool:
 ## A mark that follows: a drop that falls on a fighter stays on it until this many frames before it lands, then
 ## holds still (0: it lies where it fell from the start). Malphas's Executioner's Verdict.
 @export var rain_follow_ticks := 0
+
+## A zone whose `hyperarmor_percent` shelters its owner's allies standing in it too, not only the owner (the World
+## Tree's canopy).
+@export var shelters_allies := false

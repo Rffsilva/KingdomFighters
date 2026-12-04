@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"world_tree"
 display_name = "The World Tree"
-description = "A colossal tree bursts up around you: you smash the earth, its roots crush and hold everything for six seconds."
+description = "A colossal tree bursts up around you: you smash the earth, and for ten seconds its roots crush and hold enemies while its canopy shelters you and your allies, who take less damage under it."
 required_class = 1
 kind = 0
 startup = 10
