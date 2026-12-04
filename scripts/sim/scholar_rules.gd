@@ -324,3 +324,20 @@ static func refire(sim: CombatSim, i: int, f: FighterState) -> void:
 	p.hits_left = data.max_hits
 	p.pos = f.pos + Facing.VECTORS[f.facing] * sim._spawn_px(f, data) * CombatSim.UNITS_PER_PX / Facing.SCALE
 	sim.projectiles.append(p)
+
+
+## The enemy the jury owl `p` hunts: the k-th nearest to its owner (k the owl's slot, wrapping), within the owl's seek range
+## of the owner; null with none.
+static func jury_prey(sim: CombatSim, p: ProjectileState) -> FighterState:
+	var owner := sim.fighters[p.owner]
+	var skip: Array[int] = []
+	var order: Array[int] = []
+	while true:
+		var k := RangerRules.nearest_foe(sim, owner, owner.pos, p.action.projectile.seek_range, skip)
+		if k < 0:
+			break
+		skip.append(k)
+		order.append(k)
+	if order.is_empty():
+		return null
+	return sim.fighters[order[p.hunt_slot % order.size()]]

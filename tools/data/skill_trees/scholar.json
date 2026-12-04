@@ -1016,6 +1016,369 @@
     }
    ],
    "default_capstone": "inferno"
+  },
+  "res://data/supers/owl_parliament_court.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "long",
+     "name": "Longer Session",
+     "text": "The owls stay 15% longer a rank.",
+     "fx": {
+      "duration": 15
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "The Super costs 10% less of the gauge a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "judge_jury",
+     "name": "Judge, Jury",
+     "text": "Three owls, each sentencing a different enemy, each at 70% damage.",
+     "fx": {
+      "count": 3,
+      "count_percent": 70,
+      "sch_jury": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "clemency",
+     "name": "Clemency",
+     "text": "Every strike of the owls also mends the ally nearest to the target for half the damage.",
+     "fx": {
+      "sch_mend_hit": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "order_in_court",
+     "name": "Order in Court",
+     "text": "The sentence lasts 4 seconds and the sentenced enemy cannot use Skills for all of it.",
+     "fx": {
+      "swap_status": "sentenced_gagged"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    }
+   ],
+   "default_capstone": "judge_jury"
+  },
+  "res://data/supers/hymn_of_dawn.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Hall",
+     "text": "The hymn is 10% wider a rank.",
+     "fx": {
+      "area": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "The Super costs 10% less of the gauge a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "choir",
+     "name": "Choir",
+     "text": "Two more verses, each 40 px wider still, and the first verse mends allies twice as far.",
+     "fx": {
+      "sch_verses_add": 2,
+      "sch_verse_grow_add": 40,
+      "heal_radius": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "battle_hymn",
+     "name": "Battle Hymn",
+     "text": "No heal: every verse is a wave of burning light 40% harder.",
+     "fx": {
+      "heal": -100,
+      "sch_verse_percent": 40
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "canon",
+     "name": "Canon",
+     "text": "Your familiars sing every verse too, from where they are, at 60% strength.",
+     "fx": {
+      "sch_canon": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    }
+   ],
+   "default_capstone": "choir"
+  },
+  "res://data/supers/bullet_hell.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Pattern",
+     "text": "The stream is 10% wider a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "The Super costs 10% less of the gauge a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "danmaku",
+     "name": "Danmaku",
+     "text": "The bullets fill the screen: the stream is three times as wide and lasts 50% longer.",
+     "fx": {
+      "span": 200,
+      "zone_long": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "graze",
+     "name": "Graze",
+     "text": "Bullets pass through allies and mend them for 1.5 times their damage.",
+     "fx": {
+      "ally_heal_percent": 150
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    },
+    {
+     "id": "spell_card",
+     "name": "Spell Card",
+     "text": "You and your allies inside the stream take 40% less damage.",
+     "fx": {
+      "sch_shelter": 40
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    }
+   ],
+   "default_capstone": "spell_card"
+  },
+  "res://data/supers/last_rites.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Column",
+     "text": "The column is 10% wider a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "The Super costs 10% less of the gauge a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "mass",
+     "name": "Mass",
+     "text": "The column is twice as wide and the heal reaches twice as far: everyone near the target is covered.",
+     "fx": {
+      "span": 100,
+      "heal_radius": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "exorcism",
+     "name": "Exorcism",
+     "text": "80% more damage to a target under half Health.",
+     "fx": {
+      "sch_exorcism": 80
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "vigil",
+     "name": "Vigil",
+     "text": "The column stays 6 seconds and mends allies standing in it, 10 every second.",
+     "fx": {
+      "zone_seconds": 6,
+      "zone_heal": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    }
+   ],
+   "default_capstone": "exorcism"
+  },
+  "res://data/supers/apocrypha.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Pages",
+     "text": "The book's circle is 10% wider a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "The Super costs 10% less of the gauge a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "unwritten",
+     "name": "Unwritten",
+     "text": "Opening the book erases the last 5 seconds of damage your party took: allies near you are healed for it.",
+     "fx": {
+      "sch_unwritten": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    },
+    {
+     "id": "book_of_the_dead",
+     "name": "Book of the Dead",
+     "text": "Every enemy that dies inside the book's circle rises as a spirit that fights for you for 8 seconds.",
+     "fx": {
+      "sch_rise": 8
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "book_of_life",
+     "name": "Book of Life",
+     "text": "While the book is open every heal of your Skills also burns enemies near who is healed, for 60% of the heal.",
+     "fx": {
+      "sch_book_burn": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    }
+   ],
+   "default_capstone": "unwritten"
   }
  }
 }

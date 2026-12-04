@@ -4603,7 +4603,7 @@ func _move_orbiter(p: ProjectileState) -> void:
 		return
 	var prey: FighterState = null
 	if data.motion == ProjectileData.Motion.SEEK:
-		prey = RangerRules.spread_prey(self, p) if data.hunt_spread else _seek_prey(p)
+		prey = RangerRules.spread_prey(self, p) if data.hunt_spread else (ScholarRules.jury_prey(self, p) if data.sch_jury else _seek_prey(p))
 	if prey == null:
 		p.angle = posmod(p.angle + data.orbit_turn, ORBIT_STEPS)
 		var centre := fighters[follow_target(p)].pos if data.follows_ally else owner.pos

@@ -132,3 +132,5 @@ func radius_at(age: int) -> int:
 ## (0: it stays); a SEEK shot hunts the k-th nearest enemy (k its slot) instead of the nearest, so each goes its own way.
 @export var steer_speed := 0
 @export var hunt_spread := false
+## The Scholar's jury: a SEEK familiar hunts the k-th enemy nearest its OWNER (k its slot), so each owl keeps its own enemy.
+@export var sch_jury := false

@@ -1696,6 +1696,11 @@ static func _apply_scholar_fx(a: ActionData, fx: Dictionary, source: ActionData)
 		a.part2 = null
 	if fx.get("sch_no_status", false):
 		a.hit_status = null
+	if fx.get("sch_jury", false) and p != null and p.motion == ProjectileData.Motion.SEEK:
+		var z: ProjectileData = p.duplicate()
+		z.sch_jury = true
+		a.projectile = z
+		p = z
 	if fx.has("sch_mend_who") and a.part2 != null:
 		var part: ActionData = a.part2.duplicate()
 		part.sch_mend_who = int(fx.sch_mend_who)

@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"hymn_of_dawn"
 display_name = "Hymn of Dawn"
-description = "Sings the dawn hymn: a burst of morning light around you that burns foes and mends you greatly."
+description = "Sings the dawn hymn in verses: a burst of morning light around you that burns foes and mends you and your allies, then three more verses, each 40 px wider than the last."
 required_class = 3
 kind = 0
 startup = 14
@@ -26,3 +26,8 @@ hit_status = ExtResource("2_ref")
 invulnerable_from = 0
 invulnerable_frames = 14
 requires_spirit = 3
+heal_radius = 130
+sch_verses = 3
+sch_verse_ticks = 45
+sch_verse_grow = 40
+sch_verse_percent = 80

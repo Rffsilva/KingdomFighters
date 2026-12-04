@@ -32,6 +32,11 @@ func _init() -> void:
 		test_statuses,
 		test_vigil,
 		test_ally_heals_and_shots,
+		test_owl_court,
+		test_hymn_of_dawn,
+		test_bullet_hell,
+		test_last_rites,
+		test_apocrypha,
 		test_runs_are_deterministic,
 	]
 	if Facing.from_offset(0, 1) != SOUTH:
@@ -485,6 +490,202 @@ func test_ally_heals_and_shots() -> void:
 	_check(_heals_on(_play(kind, 120), 2).size() > 0, "the kind wisp mends an ally it passes")
 	var seal := _wounded_world(_skill("sacred_seal", {"ally_heal_percent": 200}), [[0, 200], [30, 190, 1]], 40, 40)
 	_check(_heals_on(_play(seal, 120), 2).size() > 0, "allies on the seal are mended")
+
+
+## The real Super `id` with `fx` baked in (a Magic or Holy one gets the Neutral type, as _skill does).
+func _super(id: String, fx: Dictionary = {}) -> ActionData:
+	var a := SkillUpgrades.from_fx(load(SUPERS_DIR + id + ".tres"), fx)
+	if a.required_class == ActionData.WeaponClass.MAGIC or a.required_class == ActionData.WeaponClass.HOLY:
+		a.required_class = ActionData.WeaponClass.NONE
+	return a
+
+
+## Fighter 0 has `skill` on RT (full gauge) and `special` on Special 1. Rows of `others` as in _world.
+func _super_world(skill: ActionData, others: Array, int_points := 40, spirit_points := 40, special: ActionData = null) -> CombatSim:
+	var sim := _world(special, others, int_points, spirit_points)
+	var stats := sim.fighters[0].stats
+	stats.supers = [skill]
+	stats.infinite_super = true
+	sim.fighters[0].super_milli = sim.super_max_milli(sim.fighters[0])
+	return sim
+
+
+## `ticks` ticks: RT pressed at the ticks in `supers`, Special 1 at `specials`, both aiming SOUTH.
+func _super_play(sim: CombatSim, ticks: int, supers := [0], specials := []) -> Array:
+	var out := []
+	for i in ticks:
+		var p := SimInput.new()
+		p.super_move = supers.has(i)
+		p.special_1 = specials.has(i)
+		p.move_dir = SOUTH if supers.has(i) or specials.has(i) else Facing.NONE
+		var inputs: Array[SimInput] = [p]
+		for k in sim.fighters.size() - 1:
+			inputs.append(SimInput.new())
+		sim.step(inputs)
+		for e in sim.events:
+			var c: Dictionary = e.duplicate()
+			c["at"] = i
+			out.append(c)
+	return out
+
+
+func _projectiles_of(sim: CombatSim, id_ends: String) -> int:
+	var n := 0
+	for p in sim.projectiles:
+		if str(p.action.id).ends_with(id_ends):
+			n += 1
+	return n
+
+
+func test_owl_court() -> void:
+	var rows := [[0, 120], [150, 120], [-150, 120], [60, 10, 1]]
+	var base := _super_world(_super("owl_parliament_court"), rows)
+	_super_play(base, 200)
+	_check(base.fighters[1].status_effect != null and base.fighters[1].status_effect.id == &"sentenced", "the owls pass sentence")
+	var jury := _super_world(_super("owl_parliament_court", {"count": 3, "count_percent": 70, "sch_jury": true}), rows)
+	var jev := _super_play(jury, 200)
+	var jury_targets := {}
+	for e in _of_type(jev, "hit"):
+		if e.attacker == 0 and jury.fighters[e.target].stats.team == 2:
+			jury_targets[e.target] = true
+	_check(jury_targets.size() >= 2, "three owls sentence different enemies (%s)" % [jury_targets.keys()])
+	var mercy := _super_world(_super("owl_parliament_court", {"sch_mend_hit": 50}), rows)
+	mercy.fighters[4].health_milli = 4000 * 1000
+	_check(_heals_on(_super_play(mercy, 200), 4).size() > 0, "Clemency: every strike mends the ally nearest")
+	var gag := _super_world(_super("owl_parliament_court", {"swap_status": "sentenced_gagged"}), rows)
+	_super_play(gag, 120)
+	_check(gag.fighters[1].status_effect != null and gag.fighters[1].status_effect.sch_no_skills, "Order in Court gags the sentenced")
+
+
+func test_hymn_of_dawn() -> void:
+	var rows := [[0, 200], [60, 0, 1]]
+	var hymn := _super("hymn_of_dawn")
+	_check(hymn.sch_verses == 3, "three more verses")
+	var base := _super_world(hymn, rows, 40, 60)
+	var bev := _super_play(base, 260)
+	var verses := _of_type(bev, "burst").filter(func(e): return e.get("owner", -1) == 0 and e.get("action", &"") == &"hymn_of_dawn")
+	_check(verses.size() >= 3, "three verses after the first (%d)" % verses.size())
+	var radii := verses.map(func(e): return int(e.radius))
+	_check(radii.has(170) and radii.has(210) and radii.has(250), "each verse is 40 px wider (%s)" % [radii])
+	var hits := _hits_on(bev, 1).size()
+	_check(hits >= 2 and hits <= 3, "the enemy 200 px away is reached by the later verses only (%d)" % hits)
+	var choir := _super_world(_super("hymn_of_dawn", {"sch_verses_add": 2, "sch_verse_grow_add": 40, "heal_radius": 100}), rows, 40, 60)
+	var cev := _super_play(choir, 400)
+	_check(_hits_on(cev, 1).size() > hits, "Choir sings more verses (%d vs %d hits)" % [_hits_on(cev, 1).size(), hits])
+	var war := _super_world(_super("hymn_of_dawn", {"heal": -100, "sch_verse_percent": 40}), rows, 40, 60)
+	var wev := _super_play(war, 260)
+	_check(_sum(_hits_on(wev, 1)) > _sum(_hits_on(bev, 1)), "Battle Hymn hits harder")
+	_check(_of_type(wev, "heal_wave").is_empty(), "and mends nobody")
+	# Canon: a familiar far from the user sings the verses too.
+	var rows2 := [[0, 330]]
+	var plain := _super_world(hymn, rows2, 40, 60, _skill("burning_familiar"))
+	var canon := _super_world(_super("hymn_of_dawn", {"sch_canon": 60}), rows2, 40, 60, _skill("burning_familiar"))
+	var pa := _sum(_hits_on(_super_play(plain, 330, [90], [0]), 1))
+	var ca := _sum(_hits_on(_super_play(canon, 330, [90], [0]), 1))
+	_check(ca > pa, "the familiar sings too (%d vs %d)" % [ca, pa])
+
+
+func test_bullet_hell() -> void:
+	var rows := [[0, 400], [0, 160, 1]]
+	var base := _super_world(_super("bullet_hell"), rows, 60, 40)
+	_check(base.fighters[0].stats.supers[0].projectile.steer_speed > 0, "the stream can be steered")
+	var shelter := _super_world(_super("bullet_hell", {"sch_shelter": 40}), rows, 60, 40)
+	_super_play(base, 40)
+	_super_play(shelter, 40)
+	_check(shelter.hyperarmor_of(shelter.fighters[2]) == 40 and base.hyperarmor_of(base.fighters[2]) == 0, "Spell Card shelters an ally in the stream (%d vs %d)" % [shelter.hyperarmor_of(shelter.fighters[2]), base.hyperarmor_of(base.fighters[2])])
+	var wide := _super("bullet_hell", {"span": 200, "zone_long": 50})
+	_check(wide.projectile.radius == 360 and wide.projectile.lifetime == 270, "Danmaku: three times as wide, 50%% longer (%d, %d)" % [wide.projectile.radius, wide.projectile.lifetime])
+	var graze := _super_world(_super("bullet_hell", {"ally_heal_percent": 150}), rows, 60, 40)
+	graze.fighters[2].health_milli = 4000 * 1000
+	_check(_heals_on(_super_play(graze, 60), 2).size() > 0, "Graze mends the ally in the stream")
+
+
+func test_last_rites() -> void:
+	var rows := [[0, 240], [60, 220, 1]]
+	var rites := _super("last_rites")
+	var weak := _super_world(rites, rows, 40, 60)
+	weak.fighters[1].health_milli = 3000
+	var ev := _super_play(weak, 120)
+	_check(_of_type(ev, "ko").size() >= 1, "the enemy falls in the rites")
+	_check(_of_type(ev, "spirit_rises").size() == 1, "and its spirit rises")
+	var spirits := _super_world(rites, rows, 40, 60)
+	spirits.fighters[1].health_milli = 3000
+	var seen := 0
+	for i in 150:
+		var p := SimInput.new()
+		p.super_move = i == 0
+		p.move_dir = SOUTH if i == 0 else Facing.NONE
+		var inputs: Array[SimInput] = [p, SimInput.new(), SimInput.new()]
+		spirits.step(inputs)
+		seen = maxi(seen, _projectiles_of(spirits, "last_rites_spirit"))
+	_check(seen >= 1, "the spirit is a familiar of the user's (%d)" % seen)
+	var calm_ev := _super_play(_super_world(rites, rows, 40, 60), 120)
+	_check(_of_type(calm_ev, "spirit_rises").is_empty(), "nothing rises while the enemy lives")
+	# Exorcism: more damage under half Health.
+	var exo := _super("last_rites", {"sch_exorcism": 80})
+	var hurt := _super_world(exo, rows, 40, 60)
+	hurt.fighters[1].health_milli = 9000 * 1000
+	var plain_hurt := _super_world(rites, rows, 40, 60)
+	plain_hurt.fighters[1].health_milli = 9000 * 1000
+	_check(_sum(_hits_on(_super_play(hurt, 120), 1)) > _sum(_hits_on(_super_play(plain_hurt, 120), 1)), "Exorcism hits a wounded target harder")
+	var full := _sum(_hits_on(_super_play(_super_world(exo, rows, 40, 60), 120), 1))
+	var full_plain := _sum(_hits_on(_super_play(_super_world(rites, rows, 40, 60), 120), 1))
+	_check(full == full_plain, "and a healthy one the same")
+	var vigil := _super_world(_super("last_rites", {"zone_seconds": 6, "zone_heal": 10}), rows, 40, 60)
+	vigil.fighters[2].health_milli = 4000 * 1000
+	var vev := _super_play(vigil, 300)
+	_check(_heals_on(vev, 2).size() >= 3, "Vigil keeps mending the ally in the column (%d)" % _heals_on(vev, 2).size())
+
+
+## The Skill `id` as the Scholar really casts it (its own damage kind: the sim wants a scroll in hand).
+func _real(id: String, fx: Dictionary = {}) -> ActionData:
+	return SkillUpgrades.from_fx(load(SPECIALS + id + ".tres"), fx)
+
+
+func _scroll(sim: CombatSim) -> CombatSim:
+	sim.fighters[0].stats.weapon = load("res://data/weapons/litany_scroll/litany_scroll.tres")
+	return sim
+
+
+func test_apocrypha() -> void:
+	var book := _super("apocrypha")
+	_check(book.super_cost == 2 and book.sch_book == 3, "two bars, three Specials written twice")
+	var bolt := _real("ink_bolt", {"sch_no_mend": true, "sch_no_status": true})
+	var rows := [[0, 150]]
+	var is_bolt := func(e): return e.get("type", "") == "hit" and e.get("attacker", -1) == 0 and e.get("action", &"") == &"ink_bolt"
+	var with := _super_play(_scroll(_super_world(book, rows, 100, 20, bolt)), 330, [0], [100]).filter(is_bolt).map(func(e): return int(e.damage))
+	var once_hits := _super_play(_scroll(_super_world(book, rows, 100, 20, bolt)), 330, [], [100]).filter(is_bolt).size()
+	_check(once_hits == 1, "a Special is cast once with no book (%d)" % once_hits)
+	_check(with.size() == 2, "under the book the Special is cast twice (%s)" % [with])
+	if with.size() == 2:
+		_check(with[1] < with[0], "the second cast is the hymn, from Spirit (%s)" % [with])
+	var late := _scroll(_super_world(book, rows, 100, 20, bolt))
+	var late_hits := _super_play(late, 2400, [0], [100, 1900]).filter(is_bolt).size()
+	_check(late_hits == 3, "the book ends after its time (%d hits)" % late_hits)
+	# Unwritten: the party's last 5 seconds of damage come back.
+	var rows2 := [[0, 300], [40, 20, 1]]
+	var unwritten := _super_world(_super("apocrypha", {"sch_unwritten": true}), rows2, 60, 60)
+	unwritten._take_damage(unwritten.fighters[2], 3000 * 1000)
+	var before: int = unwritten.fighters[2].health_milli
+	_super_play(unwritten, 10)
+	_check(unwritten.fighters[2].health_milli - before >= 2900 * 1000, "the damage of the last seconds is healed back (%d)" % [(unwritten.fighters[2].health_milli - before) / 1000])
+	var plain_book := _super_world(_super("apocrypha"), rows2, 60, 60)
+	plain_book._take_damage(plain_book.fighters[2], 3000 * 1000)
+	var pb: int = plain_book.fighters[2].health_milli
+	_super_play(plain_book, 10)
+	_check(plain_book.fighters[2].health_milli == pb, "no healing without the capstone")
+	# Book of the Dead: an enemy that dies in the circle rises.
+	var dead := _super_world(_super("apocrypha", {"sch_rise": 8}), [[0, 180]], 60, 60)
+	dead.fighters[1].health_milli = 3000
+	_check(_of_type(_super_play(dead, 120), "spirit_rises").size() == 1, "a fallen enemy rises under the Book of the Dead")
+	# Book of Life: a heal under the book burns.
+	var psalm := _real("psalm_of_mending")
+	var life := _scroll(_super_world(_super("apocrypha", {"sch_book_burn": 60}), [[-60, -20]], 60, 60, psalm))
+	var burns := _super_play(life, 240, [0], [100]).filter(func(e): return e.get("type", "") == "hit" and e.get("action", &"") == &"psalm_of_mending")
+	_check(burns.size() >= 1, "a heal under the book burns the enemy next to the user")
+	var calm := _scroll(_super_world(_super("apocrypha"), [[-60, -20]], 60, 60, psalm))
+	var calm_burns := _super_play(calm, 240, [0], [100]).filter(func(e): return e.get("type", "") == "hit" and e.get("action", &"") == &"psalm_of_mending")
+	_check(calm_burns.is_empty(), "and never without the capstone")
 
 
 func test_runs_are_deterministic() -> void:

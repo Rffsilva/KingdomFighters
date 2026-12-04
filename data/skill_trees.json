@@ -13826,91 +13826,73 @@
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "wide",
-     "name": "Full Bench",
-     "text": "Court of Owls covers 30% more ground.",
+     "id": "long",
+     "name": "Longer Session",
+     "text": "The owls stay 15% longer a rank.",
      "fx": {
-      "span": 30
+      "duration": 15
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "The Super costs 10% less of the gauge a rank.",
+     "fx": {
+      "cost": -10
      },
      "parent": "power",
-     "ranks": 1
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Late Session",
-     "text": "Court of Owls's shots and what it inflicts last 50% longer.",
+     "id": "judge_jury",
+     "name": "Judge, Jury",
+     "text": "Three owls, each sentencing a different enemy, each at 70% damage.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "count": 3,
+      "count_percent": 70,
+      "sch_jury": true
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
     },
     {
-     "id": "far",
-     "name": "Long Wingspan",
-     "text": "Court of Owls reaches 30% farther.",
+     "id": "clemency",
+     "name": "Clemency",
+     "text": "Every strike of the owls also mends the ally nearest to the target for half the damage.",
      "fx": {
-      "range": 30
+      "sch_mend_hit": 50
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
     },
     {
-     "id": "pull",
-     "name": "Talons Drag In",
-     "text": "Court of Owls pulls enemies in instead of knocking them away.",
+     "id": "order_in_court",
+     "name": "Order in Court",
+     "text": "The sentence lasts 4 seconds and the sentenced enemy cannot use Skills for all of it.",
      "fx": {
-      "pull": true
+      "swap_status": "sentenced_gagged"
      },
-     "parent": "wide",
-     "ranks": 1
-    },
-    {
-     "id": "stun",
-     "name": "Hooting Daze",
-     "text": "Court of Owls deals 10% more damage.",
-     "fx": {
-      "damage": 10
-     },
-     "parent": "linger",
-     "ranks": 1
-    },
-    {
-     "id": "swift",
-     "name": "Swift Gavel",
-     "text": "Court of Owls starts and recovers faster.",
-     "fx": {
-      "startup": -3,
-      "recovery": -5
-     },
-     "parent": "far",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
     }
    ],
    "default": [
     "power",
-    "cool",
-    "wide",
-    "linger",
-    "far",
-    "pull",
-    "stun",
-    "swift"
-   ]
+    "long",
+    "cool"
+   ],
+   "default_capstone": "judge_jury"
   },
   "res://data/supers/hymn_of_dawn.tres": {
    "nodes": [
@@ -13922,91 +13904,74 @@
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "mend",
-     "name": "Daybreak Mending",
-     "text": "Hymn of Dawn heals you as you cast it.",
-     "fx": {
-      "mend": 16
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
      "id": "wide",
-     "name": "Sunrise Spreads",
-     "text": "Hymn of Dawn covers 30% more ground.",
+     "name": "Wider Hall",
+     "text": "The hymn is 10% wider a rank.",
      "fx": {
-      "span": 30
+      "area": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "The Super costs 10% less of the gauge a rank.",
+     "fx": {
+      "cost": -10
      },
      "parent": "power",
-     "ranks": 1
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Lingering Matins",
-     "text": "Hymn of Dawn's shots and what it inflicts last 50% longer.",
+     "id": "choir",
+     "name": "Choir",
+     "text": "Two more verses, each 40 px wider still, and the first verse mends allies twice as far.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "sch_verses_add": 2,
+      "sch_verse_grow_add": 40,
+      "heal_radius": 100
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
     },
     {
-     "id": "pull",
-     "name": "Morning Calls",
-     "text": "Hymn of Dawn pulls enemies in instead of knocking them away.",
+     "id": "battle_hymn",
+     "name": "Battle Hymn",
+     "text": "No heal: every verse is a wave of burning light 40% harder.",
      "fx": {
-      "pull": true
+      "heal": -100,
+      "sch_verse_percent": 40
      },
-     "parent": "mend",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
     },
     {
-     "id": "stun",
-     "name": "Blinding Dawn",
-     "text": "Hymn of Dawn deals 10% more damage.",
+     "id": "canon",
+     "name": "Canon",
+     "text": "Your familiars sing every verse too, from where they are, at 60% strength.",
      "fx": {
-      "damage": 10
+      "sch_canon": 60
      },
-     "parent": "wide",
-     "ranks": 1
-    },
-    {
-     "id": "swift",
-     "name": "Quick Cantor",
-     "text": "Hymn of Dawn starts and recovers faster.",
-     "fx": {
-      "startup": -3,
-      "recovery": -5
-     },
-     "parent": "linger",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
     }
    ],
    "default": [
     "power",
-    "cool",
-    "mend",
     "wide",
-    "linger",
-    "pull",
-    "stun",
-    "swift"
-   ]
+    "cool"
+   ],
+   "default_capstone": "choir"
   },
   "res://data/supers/bullet_hell.tres": {
    "nodes": [
@@ -14018,90 +13983,72 @@
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "seek",
-     "name": "Homing Glyphs",
-     "text": "Bullet Hell's shots home in on the nearest enemy.",
-     "fx": {
-      "seek": true
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "follow",
-     "name": "Barrage Follows",
-     "text": "Bullet Hell's zone follows you instead of staying where it landed.",
-     "fx": {
-      "follow": true
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
      "id": "wide",
-     "name": "Fuller Card",
-     "text": "Bullet Hell covers 30% more ground.",
+     "name": "Wider Pattern",
+     "text": "The stream is 10% wider a rank.",
      "fx": {
-      "span": 30
+      "span": 10
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "status",
-     "name": "Weighing Runes",
-     "text": "Bullet Hell Slows who it hits.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
-      "set_status": "slowed"
+      "cost": -10
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Lasting Declaration",
-     "text": "Bullet Hell's shots and what it inflicts last 50% longer.",
+     "id": "danmaku",
+     "name": "Danmaku",
+     "text": "The bullets fill the screen: the stream is three times as wide and lasts 50% longer.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "span": 200,
+      "zone_long": 50
      },
-     "parent": "follow",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
     },
     {
-     "id": "far",
-     "name": "Far Pattern",
-     "text": "Bullet Hell reaches 30% farther.",
+     "id": "graze",
+     "name": "Graze",
+     "text": "Bullets pass through allies and mend them for 1.5 times their damage.",
      "fx": {
-      "range": 30
+      "ally_heal_percent": 150
      },
-     "parent": "wide",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    },
+    {
+     "id": "spell_card",
+     "name": "Spell Card",
+     "text": "You and your allies inside the stream take 40% less damage.",
+     "fx": {
+      "sch_shelter": 40
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
     }
    ],
    "default": [
     "power",
-    "cool",
-    "seek",
-    "follow",
     "wide",
-    "status",
-    "linger",
-    "far"
-   ]
+    "cool"
+   ],
+   "default_capstone": "spell_card"
   },
   "res://data/supers/last_rites.tres": {
    "nodes": [
@@ -14113,90 +14060,73 @@
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "mend",
-     "name": "Final Mercy",
-     "text": "Last Rites heals you as you cast it.",
-     "fx": {
-      "mend": 16
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "seek",
-     "name": "Column Seeks",
-     "text": "Last Rites's shots home in on the nearest enemy.",
-     "fx": {
-      "seek": true
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "follow",
-     "name": "Shroud Follows",
-     "text": "Last Rites's zone follows you instead of staying where it landed.",
-     "fx": {
-      "follow": true
-     },
-     "parent": "cool",
-     "ranks": 1
-    },
-    {
      "id": "wide",
-     "name": "Wider Grave",
-     "text": "Last Rites covers 30% more ground.",
+     "name": "Wider Column",
+     "text": "The column is 10% wider a rank.",
      "fx": {
-      "span": 30
+      "span": 10
      },
-     "parent": "mend",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Long Burial",
-     "text": "Last Rites's shots and what it inflicts last 50% longer.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "cost": -10
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 2
     },
     {
-     "id": "far",
-     "name": "Distant Requiem",
-     "text": "Last Rites reaches 30% farther.",
+     "id": "mass",
+     "name": "Mass",
+     "text": "The column is twice as wide and the heal reaches twice as far: everyone near the target is covered.",
      "fx": {
-      "range": 30
+      "span": 100,
+      "heal_radius": 100
      },
-     "parent": "follow",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "exorcism",
+     "name": "Exorcism",
+     "text": "80% more damage to a target under half Health.",
+     "fx": {
+      "sch_exorcism": 80
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "vigil",
+     "name": "Vigil",
+     "text": "The column stays 6 seconds and mends allies standing in it, 10 every second.",
+     "fx": {
+      "zone_seconds": 6,
+      "zone_heal": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
     }
    ],
    "default": [
     "power",
-    "cool",
-    "mend",
-    "seek",
-    "follow",
     "wide",
-    "linger",
-    "far"
-   ]
+    "cool"
+   ],
+   "default_capstone": "exorcism"
   },
   "res://data/supers/apocrypha.tres": {
    "nodes": [
@@ -14208,90 +14138,71 @@
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "mend",
-     "name": "Forbidden Mercy",
-     "text": "Apocrypha heals you as you cast it.",
-     "fx": {
-      "mend": 16
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "seek",
-     "name": "Seeking Glyphs",
-     "text": "Apocrypha's shots home in on the nearest enemy.",
-     "fx": {
-      "seek": true
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "follow",
-     "name": "Gospel Follows",
-     "text": "Apocrypha's zone follows you instead of staying where it landed.",
-     "fx": {
-      "follow": true
-     },
-     "parent": "cool",
-     "ranks": 1
-    },
-    {
      "id": "wide",
-     "name": "Broader Wings",
-     "text": "Apocrypha covers 30% more ground.",
+     "name": "Wider Pages",
+     "text": "The book's circle is 10% wider a rank.",
      "fx": {
-      "span": 30
+      "span": 10
      },
-     "parent": "mend",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Lasting Heresy",
-     "text": "Apocrypha's shots and what it inflicts last 50% longer.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "cost": -10
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 2
     },
     {
-     "id": "far",
-     "name": "Far Revelation",
-     "text": "Apocrypha reaches 30% farther.",
+     "id": "unwritten",
+     "name": "Unwritten",
+     "text": "Opening the book erases the last 5 seconds of damage your party took: allies near you are healed for it.",
      "fx": {
-      "range": 30
+      "sch_unwritten": true
      },
-     "parent": "follow",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    },
+    {
+     "id": "book_of_the_dead",
+     "name": "Book of the Dead",
+     "text": "Every enemy that dies inside the book's circle rises as a spirit that fights for you for 8 seconds.",
+     "fx": {
+      "sch_rise": 8
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "book_of_life",
+     "name": "Book of Life",
+     "text": "While the book is open every heal of your Skills also burns enemies near who is healed, for 60% of the heal.",
+     "fx": {
+      "sch_book_burn": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
     }
    ],
    "default": [
     "power",
-    "cool",
-    "mend",
-    "seek",
-    "follow",
     "wide",
-    "linger",
-    "far"
-   ]
+    "cool"
+   ],
+   "default_capstone": "unwritten"
   },
   "res://data/specials/ember_motes.tres": {
    "nodes": [
