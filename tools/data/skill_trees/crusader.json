@@ -1008,10 +1008,10 @@
     {
      "id": "second_dawn",
      "name": "Second Dawn",
-     "text": "3 seconds later the burst repeats at 60% of its damage and heal.",
+     "text": "3 seconds later the burst repeats at 35% of its damage and heal.",
      "fx": {
       "pulses": 2,
-      "pulse_percent": 60,
+      "pulse_percent": 35,
       "pulse_interval": 180
      },
      "parent": "",
@@ -1304,9 +1304,9 @@
     {
      "id": "hundred_blows",
      "name": "Hundred Blows",
-     "text": "The storm begins again each half second you can pay 10 Mana for, up to 10 times, then ends with its last blow.",
+     "text": "The storm begins again each half second you can pay 30 Mana for, up to 10 times, then ends with its last blow.",
      "fx": {
-      "loop_mana": 10
+      "loop_mana": 30
      },
      "parent": "",
      "ranks": 1,

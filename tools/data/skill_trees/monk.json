@@ -1030,9 +1030,9 @@
     {
      "id": "open_palm",
      "name": "Open Palm",
-     "text": "Every enemy struck mends the allies within 300 pixels 8 Health.",
+     "text": "Every enemy struck mends the allies within 300 pixels 4 Health.",
      "fx": {
-      "crush_heal": 50,
+      "crush_heal": 25,
       "heal_radius_set": 300
      },
      "parent": "",

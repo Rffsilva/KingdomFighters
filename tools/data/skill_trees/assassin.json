@@ -945,9 +945,9 @@
     {
      "id": "long_night",
      "name": "Long Night",
-     "text": "The Shades stay twice as long and can hit twice as many times.",
+     "text": "The Shades stay half again as long and can hit half again as many times.",
      "fx": {
-      "asn_lasting": 100
+      "asn_lasting": 50
      },
      "parent": "",
      "ranks": 1,
@@ -1394,12 +1394,12 @@
     {
      "id": "totality",
      "name": "Totality",
-     "text": "Five Shades stand 6 seconds under the eclipse and hunt everyone in it, 10 damage each.",
+     "text": "Five Shades stand 6 seconds under the eclipse and hunt everyone in it, 5 damage each.",
      "fx": {
       "asn_shade": 6,
       "asn_at": "start",
       "asn_shade_count": 5,
-      "asn_shade_damage": 10,
+      "asn_shade_damage": 5,
       "asn_shade_range": 500
      },
      "parent": "",

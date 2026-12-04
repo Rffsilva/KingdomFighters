@@ -31,6 +31,7 @@ from PIL import Image  # noqa: E402
 
 import armor  # noqa: E402
 import card_glyphs  # noqa: E402
+import node_glyphs  # noqa: E402
 import castle_table  # noqa: E402
 import loot_glyphs  # noqa: E402
 import menu_glyphs  # noqa: E402
@@ -216,6 +217,10 @@ def _card_job(key):
     save(fit(tight(card_glyphs.CARD_GLYPHS[key](), flat=True)), "cards", key + ".png")
 
 
+def _node_job(key):
+    save(fit(tight(node_glyphs.NODE_GLYPHS[key](), flat=True)), "nodes", key + ".png")
+
+
 def castle_keys():
     return list(castle_table.GOODS) + list(castle_table.IDS) + list(castle_table.OUT_IDS) + ["oath"]
 
@@ -272,7 +277,7 @@ def jobs(groups):
         groups += [u for s in unique_armor.groups(g) for u, _ in armor.SETS[s].values()]
         if g in ("uniques", "uniques_weapons"):
             groups += list(unique_weapons.WEAPONS)
-    ids = [g for g in groups if g not in ("archetypes", "weapons", "armor", "slots", "skills", "loot", "status", "menu", "cards", "castle")]
+    ids = [g for g in groups if g not in ("archetypes", "weapons", "armor", "slots", "skills", "loot", "status", "menu", "cards", "nodes", "castle")]
     out = []
     for name in list(W.WEAPONS) + list(W.GLOVES):
         if every or "weapons" in groups or name in ids:
@@ -301,6 +306,9 @@ def jobs(groups):
     for key in card_glyphs.CARD_GLYPHS:
         if every or "cards" in groups or key in ids:
             out.append((_card_job, (key,)))
+    for key in node_glyphs.NODE_GLYPHS:
+        if every or "nodes" in groups:
+            out.append((_node_job, (key,)))
     for key in castle_keys():
         if every or "castle" in groups or key in ids:
             out.append((_castle_job, (key,)))

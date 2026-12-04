@@ -15,6 +15,8 @@ tools/data/super_modifiers.json) was removed on 2026-12-04; git history has it. 
 Skill of data/skill_pools.json has no hand tree, a tree is not of that shape, or a default capstone or style is not valid.
 """
 import json
+
+import tree_icons
 import sys
 import os
 
@@ -100,6 +102,11 @@ def main():
                     fail("%s (%s, %s) has no hand tree" % (path, arch, kind))
                 validate(path, "special" if kind == "special" else "super", arch, tree, style_ids)
                 nodes = tree["nodes"]
+                icons = tree_icons.assign(nodes)
+                for n in nodes:
+                    n["icon"] = icons[n["id"]]
+                    if not tree_icons.exists(n["icon"]):
+                        fail("%s: node %s names icon %r, which art/icons/ does not hold" % (path, n["id"], n["icon"]))
                 order = [n["id"] for n in nodes if not n.get("capstone")]
                 # roots first, a node before its children
                 default = [i for i in order if next(n for n in nodes if n["id"] == i)["parent"] == ""]
