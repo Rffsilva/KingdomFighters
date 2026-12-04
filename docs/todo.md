@@ -133,6 +133,8 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
   **Status:** on request · **Size:** S · **Waiting for:** a Skill that should channel
 
 ## Roles, stats and Skills (decided 2026-11-26, design: [design/roles-and-stats.md](design/roles-and-stats.md))
+- [ ] **Resync `tools/gen_skill_pools.py` with the hand edits of 2026-12-04**: the Skill tree helpers changed about 170 files under `data/specials/` and `data/supers/` (two-part Skills, new Super bases, names, Apocrypha at 2 bars) by hand; running the generator would overwrite them (and prune `art/human/rig.tres` and `art/style/effects.tres` entries). Only the names and Apocrypha's category were ported to `tools/skill_pools/*.py`. (added 2026-12-04, trees cleanup)
+  **Status:** ready · **Size:** L · **Waiting for:** nothing
 - [x] **Stats step**: Precision (Dexterity + Speed), school scaling by stat, Spell power, Strength poise and threat, Intelligence cooldown cut, Precision amplifier, one reset of points. (added 2026-11-26, trinity thread) Built 2026-11-26 to 2026-11-27 (#1048 to #1053).
 - [x] **Mana to cooldowns**: a cooldown per Special, Combo hits shave it, the Mana bar leaves. (added 2026-11-26, trinity thread) Built 2026-11-26 to 2026-11-27 (#1048 to #1053).
 - [x] **Stamina out**: dodge charges, Block and Unique on Y, parry and off-hand blocks removed, shield weapons, third Skill on LT, AI retreat timer, tutorial and Glossary. (added 2026-11-26, trinity thread) Built 2026-11-26 to 2026-11-27 (#1048 to #1053).

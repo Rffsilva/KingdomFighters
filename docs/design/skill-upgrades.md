@@ -29,6 +29,8 @@ Ricardo, 2026-12-04, after the node audit (the generated trees were one template
 
 ## Cast time as a lever (2026-12-03, built, numbers Proposed)
 
+**Superseded in part (2026-12-04)**: the generated Patient and Snap nodes went with the generated trees; the hand trees carry their cast choices as capstones. The `cast_time` and `instant` fx rules below still stand (`tests/test_cast_nodes.gd` tests them on the fx).
+
 Ricardo, 2026-12-03: use the cast time as a lever of the spell, some nodes longer and stronger, others instant and weaker. Every **CAST Special** (the 54 in the class pools) has two more nodes in its tree, one rank each, 8 points like any node, **excluding each other** (`excludes` on the node; `SkillUpgrades.choices` skips a node whose excluded node holds a point, so the tree screen, Survivor cards and `valid` all follow):
 
 | Node | Effect (`fx`) | Words |

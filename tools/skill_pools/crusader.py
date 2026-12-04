@@ -12,7 +12,7 @@ of faith. Statuses: Burning, Staggered, Rooted. Every number is **Proposed**.
 
 SKILLS = [
     # --- Specials, tier I: early picks ---
-    dict(id="iron_march", name="Iron March", cat="special", type="melee", req=dict(str=6),
+    dict(id="iron_march", name="Pilgrim's March", cat="special", type="melee", req=dict(str=6),
          desc="Marches forward behind the flail, Hyperarmored, and smashes whoever stands in the way.",
          f=(12, 10, 22), dmg=90, hs=26, poise=1, reach=40, hw=30, move=(120, 6, 12), push=(50, 10),
          hyper=50, motion="mace_strike", look="blunt", shape="crash"),
@@ -24,7 +24,7 @@ SKILLS = [
     dict(id="penitent_prayer", name="Penitent Prayer", cat="special", type="holy", req=dict(spirit=12), mana=25, stam=10,
          desc="A short prayer between blows that heals you.",
          f=(12, 4, 14), no_hitbox=True, heal=14, motion="pray", look="holy"),
-    dict(id="chain_snap", name="Chain Snap", cat="special", type="melee", req=dict(str=12),
+    dict(id="chain_snap", name="Smiting Chain", cat="special", type="melee", req=dict(str=12),
          desc="Snaps the flail's chain out at mid range and yanks the enemy into reach.",
          f=(10, 4, 20), dmg=70, hs=28, poise=0, reach=90, hw=16, push=(-60, 10), motion="whip_crack",
          look="blunt"),
@@ -35,7 +35,7 @@ SKILLS = [
          proj=dict(speed=0, lifetime=240, radius=80, spawn=0, hits=8, interval=30, heal=8, heal_every=60, hyper=40),
          motion="pray_kneel",
          look="fire", shape="flames"),
-    dict(id="morning_star_crush", name="Morning Star Crush", cat="special", type="melee", req=dict(str=30),
+    dict(id="morning_star_crush", name="Hallowed Crush", cat="special", type="melee", req=dict(str=30),
          desc="Steps in with a two-handed overhead crush, Hyperarmored, that staggers everything under it.",
          f=(16, 4, 26), dmg=220, hs=34, poise=1, area=80, move=(48, 2, 10), push=(40, 10), status="staggered", hyper=50,
          motion="star_smite", look="blunt", shape="quake"),

@@ -268,16 +268,24 @@ func test_pool_specials_pay_mana() -> void:
 			_check(player.mana_milli < player.max_mana() * 1000, "%s pays its Mana" % a.id)
 
 
+## Every stage of a follow-up chain lands at some gap. A chain of pass-through dashes (Shadow Dance, 2026-12-04) goes
+## straight past the one dummy, so each stage connects at a different gap: for those the stages count over all gaps;
+## any other chain must land every stage in one run. The action that is no stage (a left-over tile) is not counted.
 func test_pool_follow_ups_all_land() -> void:
 	for a in _all():
 		if a.next_action == null:
 			continue
 		var stages := 0
+		var ids := {}
+		var dashes := true
 		var s := a
 		while s != null:
 			stages += 1
+			ids[s.id] = true
+			dashes = dashes and s.pass_through
 			s = s.next_action
 		var best := 0
+		var seen := {}
 		for gap in [10, 40, 90, 160, 240, 320]:
 			var sim := _sim(a, gap)
 			var hit_by := {}
@@ -285,9 +293,15 @@ func test_pool_follow_ups_all_land() -> void:
 				sim.step([_input(_button(a)) if i == 0 else SimInput.new(), SimInput.new()])
 				for e in sim.events:
 					if e.type == "hit" and e.target == 1:
-						hit_by[sim.fighters[0].action.id if sim.fighters[0].action else &""] = true
+						var id: StringName = sim.fighters[0].action.id if sim.fighters[0].action else &""
+						hit_by[id] = true
+						if ids.has(id):
+							seen[id] = true
 			best = maxi(best, hit_by.size())
-		_check(best >= stages, "every stage of %s lands (%d of %d)" % [a.id, best, stages])
+		if dashes:
+			_check(seen.size() >= stages, "every stage of %s lands at some gap (%d of %d)" % [a.id, seen.size(), stages])
+		else:
+			_check(best >= stages, "every stage of %s lands (%d of %d)" % [a.id, best, stages])
 
 
 ## The first preset of an archetype (data/presets/<archetype>_<weapon>.tres).
