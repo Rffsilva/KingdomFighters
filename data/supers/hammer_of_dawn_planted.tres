@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/hammer_of_dawn_planted_projectile.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"hammer_of_dawn_planted"
+display_name = "Hammer of Dawn"
+description = "The hammer stays planted where it fell and mends the allies near it."
+required_class = 3
+kind = 0
+startup = 0
+active = 1
+recovery = 0
+no_hitbox = true
+projectile = ExtResource("2_ref")
+requires_spirit = 6

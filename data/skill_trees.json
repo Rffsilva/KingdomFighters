@@ -4406,477 +4406,397 @@
   "res://data/supers/hammer_of_dawn.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
-     "text": "+10% damage a rank.",
+     "id": "hard",
+     "name": "Heavier Hammer",
+     "text": "+12% damage a rank.",
      "fx": {
-      "damage": 10
-     },
-     "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
+      "damage": 12
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "mend",
-     "name": "Dawn Mends",
-     "text": "Hammer of Dawn heals you as you cast it.",
-     "fx": {
-      "mend": 16
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "seek",
-     "name": "Hammer Seeks",
-     "text": "Hammer of Dawn's shots home in on the nearest enemy.",
-     "fx": {
-      "seek": true
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
      "id": "wide",
-     "name": "Broad Crater",
-     "text": "Hammer of Dawn covers 30% more ground.",
+     "name": "Wider Crater",
+     "text": "The crater is 12% wider a rank.",
      "fx": {
-      "span": 30
+      "span": 12
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "hard",
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Long Morning",
-     "text": "Hammer of Dawn's shots and what it inflicts last 50% longer.",
+     "id": "thrift",
+     "name": "Lighter Hammer",
+     "text": "The Super costs 10%% less of the gauge a rank.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "cost": -10
      },
-     "parent": "mend",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "far",
-     "name": "Far Sky",
-     "text": "Hammer of Dawn reaches 30% farther.",
+     "id": "wield_the_dawn",
+     "name": "Wield the Dawn",
+     "text": "You pull the hammer out of the ground: for 10 seconds your Combo hits add 14 damage and Slow the enemy.",
      "fx": {
-      "range": 30
+      "clr_unplant": true,
+      "self_status": "wield_dawn",
+      "buff_hit_status": "slowed"
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "battle_priest"
     },
     {
-     "id": "pull",
-     "name": "Gravity of Light",
-     "text": "Hammer of Dawn pulls enemies in instead of knocking them away.",
+     "id": "hammerfall",
+     "name": "Hammerfall",
+     "text": "Three hammers fall on the three nearest enemies, each at 70% damage. Costs 20 Mana.",
      "fx": {
-      "pull": true
+      "shots": 3,
+      "shot_percent": 70,
+      "mana_add": 20
      },
-     "parent": "wide",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "warden"
+    },
+    {
+     "id": "daybreak",
+     "name": "Daybreak",
+     "text": "The planted ground lasts 8 seconds, mends allies 20 Health a second and burns enemies for a third of the hammer's damage a second.",
+     "fx": {
+      "clr_daybreak": 8,
+      "clr_daybreak_heal": 100,
+      "clr_daybreak_percent": 33
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "mend",
-    "seek",
-    "wide",
-    "linger",
-    "far",
-    "pull"
-   ]
+    "hard",
+    "thrift",
+    "wide"
+   ],
+   "default_capstone": "daybreak"
   },
   "res://data/supers/angelic_descent.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
-     "text": "+10% damage a rank.",
+     "id": "hard",
+     "name": "Heavier Descent",
+     "text": "+12% damage a rank.",
      "fx": {
-      "damage": 10
-     },
-     "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
+      "damage": 12
      },
      "parent": "",
      "ranks": 3
-    },
-    {
-     "id": "mend",
-     "name": "Angel's Kiss",
-     "text": "Angelic Descent heals you as you cast it.",
-     "fx": {
-      "mend": 16
-     },
-     "parent": "power",
-     "ranks": 1
     },
     {
      "id": "wide",
      "name": "Wider Pillar",
-     "text": "Angelic Descent covers 30% more ground.",
+     "text": "The pillar where you land is 12% wider a rank.",
      "fx": {
-      "span": 30
+      "span": 12
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "hard",
+     "ranks": 2
     },
     {
-     "id": "status",
-     "name": "Rooting Light",
-     "text": "Angelic Descent Roots who it hits.",
+     "id": "thrift",
+     "name": "Lighter Wings",
+     "text": "The Super costs 10%% less of the gauge a rank.",
      "fx": {
-      "set_status": "rooted"
+      "cost": -10
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "far",
-     "name": "Longer Flight",
-     "text": "Angelic Descent reaches 30% farther.",
+     "id": "carry",
+     "name": "Carry",
+     "text": "You lift your most wounded ally and set them down beside you: mended and taking 30% less for 5 seconds.",
      "fx": {
-      "range": 30
+      "clr_carry": 300
      },
-     "parent": "mend",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
     },
     {
-     "id": "pull",
-     "name": "Heavenly Draw",
-     "text": "Angelic Descent pulls enemies in instead of knocking them away.",
+     "id": "rain_of_feathers",
+     "name": "Rain of Feathers",
+     "text": "Burning feathers fall where you hover, every third of a second, each for 30% of the Super's damage.",
      "fx": {
-      "pull": true
+      "clr_feathers": 30
      },
-     "parent": "wide",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "battle_priest"
     },
     {
-     "id": "stun",
-     "name": "Dazed Below",
-     "text": "Angelic Descent deals 10% more damage.",
+     "id": "guardian_angel",
+     "name": "Guardian Angel",
+     "text": "An angel stays over your most wounded ally for 8 seconds: they take half the damage.",
      "fx": {
-      "damage": 10
+      "clr_angel": true
      },
-     "parent": "status",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "warden"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "mend",
-    "wide",
-    "status",
-    "far",
-    "pull",
-    "stun"
-   ]
+    "hard",
+    "thrift",
+    "wide"
+   ],
+   "default_capstone": "rain_of_feathers"
   },
   "res://data/supers/judgment_day.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
-     "text": "+10% damage a rank.",
+     "id": "hard",
+     "name": "Heavier Pillars",
+     "text": "+12% damage a rank.",
      "fx": {
-      "damage": 10
-     },
-     "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
+      "damage": 12
      },
      "parent": "",
      "ranks": 3
-    },
-    {
-     "id": "mend",
-     "name": "Day Mends",
-     "text": "Judgment Day heals you as you cast it.",
-     "fx": {
-      "mend": 16
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "seek",
-     "name": "Seeking Hammers",
-     "text": "Judgment Day's shots home in on the nearest enemy.",
-     "fx": {
-      "seek": true
-     },
-     "parent": "power",
-     "ranks": 1
     },
     {
      "id": "wide",
      "name": "Wider Pillars",
-     "text": "Judgment Day covers 30% more ground.",
+     "text": "The pillars are 12% wider a rank.",
      "fx": {
-      "span": 30
+      "span": 12
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "hard",
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Long Reckoning",
-     "text": "Judgment Day's shots and what it inflicts last 50% longer.",
+     "id": "thrift",
+     "name": "Lighter Judgment",
+     "text": "The Super costs 10%% less of the gauge a rank.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "cost": -10
      },
-     "parent": "mend",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "far",
-     "name": "Far Judging",
-     "text": "Judgment Day reaches 30% farther.",
+     "id": "seven_seals",
+     "name": "Seven Seals",
+     "text": "Seven pillars wander the field for 6 seconds: the zone follows your held direction and a pillar falls on an enemy in it every 0.85 seconds. Costs 20 Mana.",
      "fx": {
-      "range": 30
+      "clr_seals": 7,
+      "clr_seals_seconds": 6,
+      "mana_add": 20
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "warden"
     },
     {
-     "id": "stun",
-     "name": "Final Toll",
-     "text": "Judgment Day deals 10% more damage.",
+     "id": "verdict",
+     "name": "Verdict",
+     "text": "One pillar with three times the damage, and up to 150% more the more Health your party has lost.",
      "fx": {
-      "damage": 10
+      "clr_verdict": 150,
+      "damage": 200
      },
-     "parent": "wide",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "battle_priest"
+    },
+    {
+     "id": "absolution",
+     "name": "Absolution",
+     "text": "When the Judged enemy dies, every ally is mended for 40% of their Health.",
+     "fx": {
+      "clr_absolve": 40
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "mend",
-    "seek",
-    "wide",
-    "linger",
-    "far",
-    "stun"
-   ]
+    "hard",
+    "thrift",
+    "wide"
+   ],
+   "default_capstone": "verdict"
   },
   "res://data/supers/sanctuary.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
-     "text": "+10% damage a rank.",
+     "id": "hard",
+     "name": "Hotter Dome",
+     "text": "+12% damage a rank.",
      "fx": {
-      "damage": 10
-     },
-     "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
+      "damage": 12
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "mend",
-     "name": "Sheltering Grace",
-     "text": "Sanctuary heals you as you cast it.",
+     "id": "wide",
+     "name": "Wider Dome",
+     "text": "The dome is 12% wider a rank.",
      "fx": {
-      "mend": 16
+      "span": 12
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "hard",
+     "ranks": 2
     },
     {
-     "id": "seek",
-     "name": "Seeking Glare",
-     "text": "Sanctuary's shots home in on the nearest enemy.",
+     "id": "thrift",
+     "name": "Lighter Sanctuary",
+     "text": "The Super costs 10%% less of the gauge a rank.",
      "fx": {
-      "seek": true
+      "cost": -10
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "follow",
-     "name": "Refuge Follows",
-     "text": "Sanctuary's zone follows you instead of staying where it landed.",
+     "id": "cathedral",
+     "name": "Cathedral",
+     "text": "The dome is twice as wide and enemy shots that enter it are destroyed. Costs 20 Mana.",
+     "fx": {
+      "span": 100,
+      "clr_wall": true,
+      "mana_add": 20
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "warden"
+    },
+    {
+     "id": "fortress",
+     "name": "Fortress",
+     "text": "Allies inside take 30% less damage and cannot be Slowed, Rooted or Stunned.",
+     "fx": {
+      "clr_ward": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
+    },
+    {
+     "id": "procession",
+     "name": "Procession",
+     "text": "The dome follows you.",
      "fx": {
       "follow": true
      },
-     "parent": "cool",
-     "ranks": 1
-    },
-    {
-     "id": "wide",
-     "name": "Vaster Dome",
-     "text": "Sanctuary covers 30% more ground.",
-     "fx": {
-      "span": 30
-     },
-     "parent": "mend",
-     "ranks": 1
-    },
-    {
-     "id": "linger",
-     "name": "Enduring Shelter",
-     "text": "Sanctuary's shots and what it inflicts last 50% longer.",
-     "fx": {
-      "duration": 50,
-      "status": 50
-     },
-     "parent": "seek",
-     "ranks": 1
-    },
-    {
-     "id": "far",
-     "name": "Far Sanctum",
-     "text": "Sanctuary reaches 30% farther.",
-     "fx": {
-      "range": 30
-     },
-     "parent": "follow",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "battle_priest"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "mend",
-    "seek",
-    "follow",
-    "wide",
-    "linger",
-    "far"
-   ]
+    "hard",
+    "thrift",
+    "wide"
+   ],
+   "default_capstone": "procession"
   },
   "res://data/supers/divine_resurrection.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
-     "text": "+10% damage a rank.",
+     "id": "hard",
+     "name": "Heavier Column",
+     "text": "+12% damage a rank.",
      "fx": {
-      "damage": 10
-     },
-     "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
+      "damage": 12
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "mend",
-     "name": "Brimming Health",
-     "text": "Divine Resurrection heals you as you cast it.",
-     "fx": {
-      "mend": 16
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
      "id": "wide",
-     "name": "Wider Answer",
-     "text": "Divine Resurrection covers 30% more ground.",
+     "name": "Wider Column",
+     "text": "The column is 12% wider a rank.",
      "fx": {
-      "span": 30
+      "span": 12
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "hard",
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Lingering Halo",
-     "text": "Divine Resurrection's shots and what it inflicts last 50% longer.",
+     "id": "thrift",
+     "name": "Lighter Miracle",
+     "text": "The Super costs 10%% less of the gauge a rank.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "cost": -10
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "pull",
-     "name": "Called Upward",
-     "text": "Divine Resurrection pulls enemies in instead of knocking them away.",
+     "id": "second_life",
+     "name": "Second Life",
+     "text": "For 10 seconds, the first ally who would fall is healed to half Health instead, once.",
      "fx": {
-      "pull": true
+      "clr_life": 10
      },
-     "parent": "mend",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
     },
     {
-     "id": "stun",
-     "name": "Struck Dumb",
-     "text": "Divine Resurrection deals 10% more damage.",
+     "id": "wrath_of_heaven",
+     "name": "Wrath of Heaven",
+     "text": "No heal and no rising, but the column is twice as wide and twice as strong.",
      "fx": {
-      "damage": 10
+      "damage": 100,
+      "area": 100,
+      "heal": -100,
+      "heal_radius": -100,
+      "clr_no_rise": true
      },
-     "parent": "wide",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "battle_priest"
     },
     {
-     "id": "swift",
-     "name": "Prompt Miracle",
-     "text": "Divine Resurrection starts and recovers faster.",
+     "id": "martyrs_gift",
+     "name": "Martyr's Gift",
+     "text": "You drop to 1 Health: every ally is healed fully and gains one bar of Super.",
      "fx": {
-      "startup": -4,
-      "recovery": -6
+      "clr_gift": true
      },
-     "parent": "linger",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "warden"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "mend",
-    "wide",
-    "linger",
-    "pull",
-    "stun",
-    "swift"
-   ]
+    "hard",
+    "thrift",
+    "wide"
+   ],
+   "default_capstone": "second_life"
   },
   "res://data/specials/iron_march.tres": {
    "nodes": [
