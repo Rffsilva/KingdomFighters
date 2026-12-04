@@ -19,7 +19,7 @@ OUT = ROOT / "docs" / "content" / "skills-list.html"
 # Skills that are not weapon families, by group, in display order.
 GROUPS = [
     ("Skills (Specials, Supers, Ultimates)", "How a new Skill is designed, charted and built.",
-     ["create-skill", "create-special", "create-super"]),
+     ["create-skill", "create-special", "create-super", "create-skill-tree"]),
     ("Menus and controls", "How a menu is built so a gamepad can use it.",
      ["controller-menus"]),
     ("Art, UI and icons", "How sprites, animation, menus and icons are made in the game's own pipeline.",
