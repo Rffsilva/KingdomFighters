@@ -11,6 +11,7 @@ rarity = 0
 armor_type = 7
 requirement = 30
 tier = 3
+cut = &"wild"
 defense = 6
 barrier = 30
 weight = 9

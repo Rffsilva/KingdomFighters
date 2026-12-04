@@ -11,6 +11,7 @@ rarity = 0
 armor_type = 2
 requirement = 60
 tier = 3
+cut = &"fire"
 barrier = 167
 weight = 6
 scaling = 25

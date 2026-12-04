@@ -632,8 +632,20 @@ func _school_grow(f: FighterState, amount: int, keys: Array) -> int:
 ## then every damage grows by the Precision amplifier (StatRules.amplifier_permille).
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	var skill := 100 if f.stats.unit != null and f.stats.unit.category == UnitData.Category.BOSS else rules.skill_damage_percent(a)
-	return (_hit_damage_base_milli(f, a, melee) * cast_power_percent(a) / 100 * rules.amplifier_permille(f.stats) / 1000 * skill / 100 * f.stats.damage_percent() / 100
+	var damage := (_hit_damage_base_milli(f, a, melee) * cast_power_percent(a) / 100 * rules.amplifier_permille(f.stats) / 1000 * skill / 100 * f.stats.damage_percent() / 100
 		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100 * _bloodrage_damage_percent(f) / 100 * BossRules.ramp_percent(f, true) / 100 * BossRules.sacrifice_percent(f, a) / 100 * rules.boss_party_damage_percent(f.stats) / 100)
+	return _cut_damage(f, a, damage)
+
+
+## Gear cuts (GearCuts): the Damage line on every hit, and the Battle priest's 2-piece bonus on Incantations (Spirit school).
+func _cut_damage(f: FighterState, a: ActionData, damage: int) -> int:
+	if not f.stats.has_cut_armor():
+		return damage
+	var line := f.stats.cut_line(GearCuts.DAMAGE)
+	var incantation := f.stats.cut_rule(&"incantation_damage")
+	if incantation > 0 and school_stat_of_action(f, a) == &"spirit":
+		line += incantation * 100
+	return GearCuts.more(damage, line)
 
 
 ## A cast hits harder the longer it takes (Ricardo, 2026-12-02): a CAST Skill's damage and healing grow by
@@ -874,6 +886,9 @@ func mana_cost_milli(f: FighterState, a: ActionData) -> int:
 		var cut := skill_attribute(f, a, AttributeData.Effect.DECREASE_MANA_COST)
 		if f.unique_mask & Uniques.bit(Uniques.HEX_SIPHON):
 			cut += Uniques.value(f.stats, Uniques.HEX_SIPHON, 2)
+		# The Shepherd's 2-piece bonus: Specials that heal cost less.
+		if _heals(a):
+			cut += f.stats.cut_rule(&"heal_mana_discount")
 		cost = cost * maxi(0, 100 - cut) / 100
 	return cost
 
@@ -1239,7 +1254,7 @@ func _mend_passed(f: FighterState, a: ActionData) -> void:
 		if d.x * d.x + d.y * d.y > reach * reach:
 			continue
 		f.pass_healed_mask |= 1 << j
-		var healed := heal(t, skill_heal_milli(f, a, a.heal))
+		var healed := _mend(f, t, skill_heal_milli(f, a, a.heal))
 		add_heal_threat(me, healed)
 		events.append({"type": "heal", "target": j, "amount": (healed + 500) / 1000, "healer": me, "action": a.id})
 
@@ -1649,6 +1664,8 @@ func _resolve_hits() -> void:
 		# A buff with thorns (a capstone) puts its status on whoever hits the wearer.
 		if t.buff != null and t.buff.thorns_status != null and hostile(t, f) and f.health_milli > 0:
 			apply_status(f, t.buff.thorns_status)
+		if f.stats.has_cut_armor() and hostile(t, f):
+			_priest_heal(r.attacker, f, damage_milli)
 		if hostile(t, f):
 			add_threat(t, r.attacker, threat_of_hit(damage_milli, poise_damage))
 			if a.taunt_ticks > 0 and t.health_milli > 0:
@@ -1734,7 +1751,7 @@ func _resolve_hits() -> void:
 		if r.has("push_px") and t.health_milli > 0:
 			_push_by(t, r.facing, r.push_px, config.land_burst_push_frames)
 		if hit_status and t.health_milli > 0:
-			apply_status(t, hit_status, skill_attribute(f, a, AttributeData.Effect.INCREASE_STATUS_DURATION))
+			apply_status(t, hit_status, skill_attribute(f, a, AttributeData.Effect.INCREASE_STATUS_DURATION), f.stats.cut_line(GearCuts.CONTROL))
 		elif f.stats.touch_status() and t.health_milli > 0 and t.status_ticks <= 0:
 			apply_status(t, f.stats.touch_status())
 		# Rending, Venom, Cinder and Frost attributes: a chance to put a status on the target.
@@ -1996,7 +2013,7 @@ func _mend_near(p: ProjectileState, radius_px: int) -> void:
 		if d.x * d.x + d.y * d.y > reach * reach:
 			continue
 		p.healed.append(j)
-		var healed := heal(t, amount)
+		var healed := _mend(shooter, t, amount)
 		add_heal_threat(p.owner, healed)
 		events.append({"type": "heal", "target": j, "amount": (healed + 500) / 1000, "healer": p.owner, "action": p.action.id})
 
@@ -3039,7 +3056,7 @@ func _collects(f: FighterState) -> bool:
 
 ## Puts status effect `s` on `t`, replacing its current one. Shorter on
 ## higher ranks; a root does nothing while `t` is immune to roots.
-func apply_status(t: FighterState, s: BuffData, longer_percent := 0) -> void:
+func apply_status(t: FighterState, s: BuffData, longer_percent := 0, longer_hundredths := 0) -> void:
 	if owner_net and t.stats.replica:
 		if owner_hazard_sink.is_valid() and s.resource_path != "":
 			owner_hazard_sink.call(fighters.find(t), 0, s.resource_path)
@@ -3051,7 +3068,7 @@ func apply_status(t: FighterState, s: BuffData, longer_percent := 0) -> void:
 	if (s.id == &"staggered" or s.rooted) and BossRules.is_boss(t):
 		return
 	var ticks := s.duration * maxi(0, 100 - t.stats.effective_rank() * config.status_rank_cut_percent) / 100
-	ticks = ticks * (100 + longer_percent) / 100
+	ticks = GearCuts.more(ticks * (100 + longer_percent) / 100, longer_hundredths)
 	# Steadfast attributes Reduce how long a status lasts on the wearer.
 	ticks -= t.stats.armor_attribute(AttributeData.Effect.REDUCE_STATUS_TIME)
 	if ticks <= 0:
@@ -3214,6 +3231,47 @@ func heal(f: FighterState, amount_milli: int) -> int:
 	return healed
 
 
+## `healer`'s heal of `amount_milli` on `t`: `heal`, and the Shepherd's 4-piece bonus keeps what went past full Health
+## as Barrier, up to a share of `t`'s max Health. Returns what was healed (Health).
+func _mend(healer: FighterState, t: FighterState, amount_milli: int) -> int:
+	var healed := heal(t, amount_milli)
+	var share := healer.stats.cut_rule(&"heal_overflow_barrier")
+	if share > 0 and amount_milli > healed:
+		var cap := t.max_health() * 10 * share
+		t.barrier_milli = mini(maxi(cap, t.barrier_milli), t.barrier_milli + amount_milli - healed)
+	return healed
+
+
+## Whether Skill `a` heals (a Special that heals costs less Mana for a Shepherd).
+func _heals(a: ActionData) -> bool:
+	return a.heal > 0 or a.ally_heal_percent > 0 or (a.projectile != null and a.projectile.heal_pulse > 0)
+
+
+## The Battle priest's 4-piece bonus: a damaging hit of `f` heals the lowest-Health living ally within the bonus's
+## range (`f` itself when alone) for a share of `damage_milli`.
+func _priest_heal(index: int, f: FighterState, damage_milli: int) -> void:
+	var range_px := f.stats.cut_rule(&"hit_heals_ally", 0)
+	var percent := f.stats.cut_rule(&"hit_heals_ally", 1)
+	if range_px <= 0 or percent <= 0 or damage_milli <= 0:
+		return
+	var best := index
+	var reach := range_px * UNITS_PER_PX
+	for j in fighters.size():
+		var t := fighters[j]
+		if j == index or hostile(f, t) or t.stats.replica or t.lies_dead() or t.status == FighterState.Status.KO or t.health_milli <= 0:
+			continue
+		var d := t.pos - f.pos
+		if d.x * d.x + d.y * d.y > reach * reach:
+			continue
+		if t.health_milli < fighters[best].health_milli:
+			best = j
+	var healed := _mend(f, fighters[best], damage_milli * percent / 100)
+	if healed > 0:
+		if best != index:
+			add_heal_threat(index, healed)
+		events.append({"type": "heal", "target": best, "amount": (healed + 500) / 1000, "healer": index, "action": &"battle_priest"})
+
+
 ## Delayed damage: every stagger_interval_ticks, `f` takes
 ## stagger_tick_percent of it (at least stagger_min_tick_damage, at most all
 ## that's left), past armor: the Barrier takes it first, then Health. It
@@ -3333,7 +3391,7 @@ func _cast_heal(i: int, f: FighterState, scale_percent: int, skill: ActionData =
 	if not (a.heal_others_only and who == i):
 		var t := fighters[who]
 		var boosted := _low_heal_amount(t, amount, a)
-		var healed := heal(t, boosted)
+		var healed := _mend(f, t, boosted)
 		events.append({"type": "heal", "target": who, "amount": (healed + 500) / 1000, "action": a.id, "caster": i})
 		healed_at.append([t.pos, boosted])
 	if a.heal_radius > 0:
@@ -3378,7 +3436,7 @@ func _heal_chain(i: int, from: int, amount_milli: int, healed_at: Array) -> void
 			return
 		var t := fighters[best]
 		var boosted := _low_heal_amount(t, amount_milli, a)
-		var healed := heal(t, boosted)
+		var healed := _mend(fighters[i], t, boosted)
 		add_heal_threat(i, healed)
 		events.append({"type": "heal", "target": best, "amount": (healed + 500) / 1000, "healer": i, "action": a.id})
 		healed_at.append([t.pos, boosted])
@@ -3411,7 +3469,7 @@ func _heal_burn(i: int, healed_at: Array) -> void:
 			"damage": (damage_milli + 500) / 1000, "lightning": false, "hitstop": 0, "melee": false,
 			"barrier": (absorbed + 500) / 1000})
 		if t.health_milli > 0 and a.heal_burn_status != null:
-			apply_status(t, a.heal_burn_status)
+			apply_status(t, a.heal_burn_status, 0, f.stats.cut_line(GearCuts.CONTROL))
 		_check_ko(t, j)
 
 
@@ -3446,7 +3504,8 @@ func _buff_allies_in_area(i: int, f: FighterState) -> void:
 ## with the Skill's Upgrade levels and Increase Skill healing attributes.
 func skill_heal_milli(f: FighterState, a: ActionData, base: int) -> int:
 	return (base * 1000 * cast_power_percent(a) / 100 * rules.heal_permille(f.stats, _heal_stats(f, a)) / 1000 * rules.amplifier_permille(f.stats) / 1000 * gear_level_percent(f, a) / 100
-		* (100 + skill_attribute(f, a, AttributeData.Effect.INCREASE_SKILL_HEALING)) / 100)
+		* (100 + skill_attribute(f, a, AttributeData.Effect.INCREASE_SKILL_HEALING)) / 100
+		* (GearCuts.FULL + f.stats.cut_line(GearCuts.HEALING)) / GearCuts.FULL)
 
 
 ## The stats that grow a heal: Spirit, or the two stats of a hybrid Skill (two nonzero requirements).
@@ -3472,7 +3531,7 @@ func _heal_allies(i: int, at: Vector2i, radius_px: int, amount_milli: int, with_
 		if d.x * d.x + d.y * d.y > reach * reach:
 			continue
 		var amount := _low_heal_amount(t, amount_milli, bonus_from) if bonus_from != null else amount_milli
-		var healed := heal(t, amount)
+		var healed := _mend(f, t, amount)
 		healed_at.append([t.pos, amount])
 		if j != i:
 			add_heal_threat(i, healed)
@@ -3487,14 +3546,14 @@ func _pulse_heal_zones() -> void:
 		var data := p.action.projectile
 		if data.heal_pulse <= 0 or data.heal_interval <= 0:
 			continue
-		if (data.lifetime - p.ticks_left) % data.heal_interval != 0:
+		if (data.lifetime + p.life_extra - p.ticks_left) % data.heal_interval != 0:
 			continue
 		var owner := fighters[p.owner]
 		if owner.lies_dead():
 			continue
 		if data.follows_ally:
 			var j := follow_target(p)
-			var healed := heal(fighters[j], skill_heal_milli(owner, p.action, data.heal_pulse))
+			var healed := _mend(owner, fighters[j], skill_heal_milli(owner, p.action, data.heal_pulse))
 			if j != p.owner:
 				add_heal_threat(p.owner, healed)
 			events.append({"type": "heal", "target": j, "amount": (healed + 500) / 1000, "healer": p.owner, "action": p.action.id})
@@ -3552,7 +3611,13 @@ func _spawn_projectiles() -> void:
 		p.poise = attack_poise(f)
 		p.speed_percent = 100 + attack_attribute(f, f.action, AttributeData.Effect.INCREASE_PROJECTILE_SPEED)
 		p.damage_milli = hit_damage_milli(f, f.action, false)
+		# A familiar is a summon: the Summons line of a gear cut raises its damage. A ground zone lasts longer by the Control line.
+		if data.familiar:
+			p.damage_milli = GearCuts.more(p.damage_milli, f.stats.cut_line(GearCuts.SUMMONS))
 		p.ticks_left = data.lifetime
+		if data.is_zone():
+			p.life_extra = GearCuts.more(data.lifetime, f.stats.cut_line(GearCuts.CONTROL)) - data.lifetime
+			p.ticks_left += p.life_extra
 		p.hits_left = data.max_hits
 		p.pos = f.pos + Facing.VECTORS[f.facing] * _spawn_px(f, data) * UNITS_PER_PX / Facing.SCALE
 		var first_target: FighterState = null
@@ -4057,7 +4122,7 @@ func _expire_projectiles() -> void:
 
 ## Ticks since the projectile was fired (1 as it spawns, 2 once the tick ends).
 func _projectile_age(p: ProjectileState) -> int:
-	return p.action.projectile.lifetime - p.ticks_left + 1
+	return p.action.projectile.lifetime + p.life_extra - p.ticks_left + 1
 
 
 ## True while a projectile has a fighter to hit, or one its attack's melee
@@ -4145,7 +4210,29 @@ func after_defense_milli(damage_milli: int, t: FighterState) -> int:
 		after = after * maxi(100 - t.cairn_stones * Uniques.value(t.stats, Uniques.CAIRN, 1), 10) / 100
 	if t.buff != null and t.buff.damage_taken_percent != 100:
 		after = after * t.buff.damage_taken_percent / 100
-	return after
+	if t.stats.has_cut_armor():
+		after = GearCuts.less(after, t.stats.cut_line(GearCuts.GUARD))
+	return _zone_guard(t, after)
+
+
+## The Warden's 4-piece bonus: inside a ground zone of a Warden the Warden takes the first percent less damage,
+## their allies the second (the best zone counts once).
+func _zone_guard(t: FighterState, damage_milli: int) -> int:
+	var best := 0
+	for p in projectiles:
+		var data := p.action.projectile
+		if not data.is_zone():
+			continue
+		var owner := fighters[p.owner]
+		var own := owner.stats.cut_rule(&"zone_guard", 0)
+		if own <= 0 or owner.lies_dead() or (owner != t and hostile(owner, t)):
+			continue
+		var d := t.pos - p.pos
+		var reach := (data.radius + t.stats.radius()) * UNITS_PER_PX
+		if d.x * d.x + d.y * d.y > reach * reach:
+			continue
+		best = maxi(best, own if owner == t else owner.stats.cut_rule(&"zone_guard", 1))
+	return damage_milli * (100 - best) / 100 if best > 0 else damage_milli
 
 
 ## The poise the fighter's current attack hits with: a gatling chain keeps the
@@ -4258,6 +4345,8 @@ func threat_of_hit(damage_milli: int, poise_damage_milli: int) -> int:
 
 ## Threat of `by` on `t` grows by `amount_milli`, times the shield percent when `by` holds a shield.
 func add_threat(t: FighterState, by: int, amount_milli: int) -> void:
+	if by >= 0 and by < fighters.size() and fighters[by].stats.has_cut_armor():
+		amount_milli = GearCuts.more(amount_milli, fighters[by].stats.cut_line(GearCuts.THREAT))
 	if amount_milli <= 0 or by < 0 or by >= fighters.size():
 		return
 	while t.threat.size() < fighters.size():
@@ -4530,6 +4619,8 @@ func _speed_up(f: FighterState) -> void:
 	faster += attack_attribute(f, a, AttributeData.Effect.INCREASE_ATTACK_SPEED) * 10
 	# Quickcast attributes play a Special's startup and recovery faster.
 	faster += skill_attribute(f, a, AttributeData.Effect.DECREASE_SPECIAL_STARTUP) * 10
+	# The Haste line of a gear cut (hundredths of a percent): the same path, for attacks and cast bars alike.
+	faster += f.stats.cut_line(GearCuts.HASTE) / 10
 	if f.buff and f.buff.action_speed_percent > 100:
 		faster += (f.buff.action_speed_percent - 100) * 10
 	if f.unique_mask & Uniques.bit(Uniques.BLOODRAGE):

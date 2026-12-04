@@ -55,6 +55,10 @@ const STAT_ABBREVIATIONS := {&"strength": "Str", &"intelligence": "Int", &"dexte
 @export var source_path := ""
 ## Boss unique (docs/design/boss-uniques.md): the UniqueData id this piece is, empty for a normal piece.
 @export var unique_id: StringName = &""
+## The piece's cut (docs/content/gear-cuts-spec.md): a class play style (a CutData id) that adds two lines and, with
+## more pieces of it, a set bonus. In a data file it is the class's default cut; an owned copy may carry another of
+## the class's three. Empty = none (generic and soldier pieces, uniques not set yet).
+@export var cut: StringName = &""
 
 @export_group("Stats")
 ## Adds to the wearer's total defense, which reduces the damage they take
