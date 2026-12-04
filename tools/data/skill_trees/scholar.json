@@ -980,9 +980,10 @@
     {
      "id": "inferno",
      "name": "Inferno",
-     "text": "Leaves fire where it walks: a patch every third of a second, 40% damage for 3 seconds.",
+     "text": "Leaves fire where it walks: a patch every third of a second, 6% damage for 1 second.",
      "fx": {
-      "sch_fire_trail": 40
+      "sch_fire_trail": 6,
+      "sch_fire_seconds": 1
      },
      "parent": "",
      "ranks": 1,

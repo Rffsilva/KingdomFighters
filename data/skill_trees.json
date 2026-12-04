@@ -1254,9 +1254,9 @@
     {
      "id": "long_night",
      "name": "Long Night",
-     "text": "The Shades stay twice as long and can hit twice as many times.",
+     "text": "The Shades stay half again as long and can hit half again as many times.",
      "fx": {
-      "asn_lasting": 100
+      "asn_lasting": 50
      },
      "parent": "",
      "ranks": 1,
@@ -1771,12 +1771,12 @@
     {
      "id": "totality",
      "name": "Totality",
-     "text": "Five Shades stand 6 seconds under the eclipse and hunt everyone in it, 10 damage each.",
+     "text": "Five Shades stand 6 seconds under the eclipse and hunt everyone in it, 5 damage each.",
      "fx": {
       "asn_shade": 6,
       "asn_at": "start",
       "asn_shade_count": 5,
-      "asn_shade_damage": 10,
+      "asn_shade_damage": 5,
       "asn_shade_range": 500
      },
      "parent": "",
@@ -4822,7 +4822,8 @@
      "fx": {
       "clr_seals": 7,
       "clr_seals_seconds": 6,
-      "mana_add": 20
+      "mana_add": 20,
+      "clr_seals_percent": 20
      },
      "parent": "",
      "ranks": 1,
@@ -6173,10 +6174,10 @@
     {
      "id": "second_dawn",
      "name": "Second Dawn",
-     "text": "3 seconds later the burst repeats at 60% of its damage and heal.",
+     "text": "3 seconds later the burst repeats at 35% of its damage and heal.",
      "fx": {
       "pulses": 2,
-      "pulse_percent": 60,
+      "pulse_percent": 35,
       "pulse_interval": 180
      },
      "parent": "",
@@ -6514,9 +6515,9 @@
     {
      "id": "hundred_blows",
      "name": "Hundred Blows",
-     "text": "The storm begins again each half second you can pay 10 Mana for, up to 10 times, then ends with its last blow.",
+     "text": "The storm begins again each half second you can pay 30 Mana for, up to 10 times, then ends with its last blow.",
      "fx": {
-      "loop_mana": 10
+      "loop_mana": 30
      },
      "parent": "",
      "ranks": 1,
@@ -10999,9 +11000,9 @@
     {
      "id": "open_palm",
      "name": "Open Palm",
-     "text": "Every enemy struck mends the allies within 300 pixels 8 Health.",
+     "text": "Every enemy struck mends the allies within 300 pixels 4 Health.",
      "fx": {
-      "crush_heal": 50,
+      "crush_heal": 25,
       "heal_radius_set": 300
      },
      "parent": "",
@@ -12474,10 +12475,10 @@
     {
      "id": "held_breath",
      "name": "Held Breath",
-     "text": "The cast is twice as long and the shot hits twice as hard.",
+     "text": "The cast is twice as long and the shot hits 60% harder.",
      "fx": {
       "cast_time": 100,
-      "damage": 100
+      "damage": 60
      },
      "parent": "",
      "ranks": 1,
@@ -14150,9 +14151,10 @@
     {
      "id": "inferno",
      "name": "Inferno",
-     "text": "Leaves fire where it walks: a patch every third of a second, 40% damage for 3 seconds.",
+     "text": "Leaves fire where it walks: a patch every third of a second, 6% damage for 1 second.",
      "fx": {
-      "sch_fire_trail": 40
+      "sch_fire_trail": 6,
+      "sch_fire_seconds": 1
      },
      "parent": "",
      "ranks": 1,
@@ -14694,7 +14696,8 @@
      "text": "The motes leave you and hunt enemies on their own for 4 seconds. Costs 10 more Mana.",
      "fx": {
       "hunt": true,
-      "mana_add": 10
+      "mana_add": 10,
+      "hunt_hits": 5
      },
      "parent": "",
      "ranks": 1,
@@ -14972,9 +14975,9 @@
     {
      "id": "shattering_ice",
      "name": "Shattering Ice",
-     "text": "When the ring ends it bursts for 3 times its damage over its whole area.",
+     "text": "When the ring ends it bursts for twice its damage over its whole area.",
      "fx": {
-      "expire_burst": 300
+      "expire_burst": 200
      },
      "parent": "",
      "ranks": 1,
@@ -14985,10 +14988,10 @@
     {
      "id": "frozen_ground",
      "name": "Frozen Ground",
-     "text": "Twice as wide and lasts twice as long, but Slows less.",
+     "text": "Twice as wide and lasts 30% longer, but Slows less.",
      "fx": {
       "span": 100,
-      "zone_long": 100,
+      "zone_long": 30,
       "swap_status": "chilled"
      },
      "parent": "",
@@ -15070,10 +15073,10 @@
     {
      "id": "wildfire",
      "name": "Wildfire",
-     "text": "The carpet starts 20% wider and spreads 30 pixels wider each second it burns.",
+     "text": "The carpet starts 10% wider and spreads 10 pixels wider each second it burns.",
      "fx": {
-      "trail_span": 20,
-      "trail_grow_px": 30
+      "trail_span": 10,
+      "trail_grow_px": 10
      },
      "parent": "",
      "ranks": 1,
@@ -15262,9 +15265,9 @@
     {
      "id": "crushing_well",
      "name": "Crushing Well",
-     "text": "When it ends it bursts for 4 times its damage over its whole area.",
+     "text": "When it ends it bursts for its damage once more over its whole area.",
      "fx": {
-      "expire_burst": 400
+      "expire_burst": 100
      },
      "parent": "",
      "ranks": 1,
@@ -16125,11 +16128,11 @@
     {
      "id": "overload",
      "name": "Overload",
-     "text": "Charge about a second longer for 2.5 times the damage.",
+     "text": "Charge about a second longer for 40% more damage.",
      "fx": {
       "startup": 70,
-      "damage": 150,
-      "trail_damage": 150
+      "damage": 40,
+      "trail_damage": 40
      },
      "parent": "",
      "ranks": 1,
