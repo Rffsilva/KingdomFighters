@@ -24,8 +24,8 @@ const SUPER_PICKS := 6
 const WEAPONS := {
 	1: preload("res://data/weapons/war_hammer/war_hammer.tres"),
 	2: preload("res://data/weapons/staff/staff.tres"),
-	3: preload("res://data/weapons/sacred_mace/sacred_mace.tres"),
-	4: preload("res://data/weapons/hunting_bow/hunting_bow.tres"),
+	3: preload("res://data/weapons/censer_flail/squire_flail.tres"),
+	4: preload("res://data/weapons/galewing_recurve/poacher_shortbow.tres"),
 }
 ## Each archetype's stats.
 const ARCHETYPE_STATS := {

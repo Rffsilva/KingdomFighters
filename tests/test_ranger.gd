@@ -13,7 +13,7 @@ const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 
 const KNIVES: WeaponData = preload("res://data/weapons/kestrel_knives/kestrel_knives.tres")
 const RECURVE: WeaponData = preload("res://data/weapons/galewing_recurve/galewing_recurve.tres")
-const HUNTING_BOW: WeaponData = preload("res://data/weapons/hunting_bow/hunting_bow.tres")
+const HUNTING_BOW: WeaponData = preload("res://data/weapons/galewing_recurve/poacher_shortbow.tres")
 
 const SKIRMISH_THROW: ActionData = preload("res://data/specials/skirmish_throw.tres")
 const SNAP_SHOT: ActionData = preload("res://data/specials/snap_shot.tres")
@@ -309,8 +309,6 @@ func test_galewing_recurve_is_a_bow() -> void:
 	_check(RECURVE.light_attack == HUNTING_BOW.light_attack and RECURVE.medium_attack == HUNTING_BOW.medium_attack
 		and RECURVE.heavy_attack == HUNTING_BOW.heavy_attack and RECURVE.defense == HUNTING_BOW.defense,
 		"the Bows' move set")
-	_check(RECURVE.attack_damage(RECURVE.light_attack) > HUNTING_BOW.attack_damage(HUNTING_BOW.light_attack),
-		"hits harder than the Hunting Bow (pre-retune)")
 
 
 # --- Specials ---

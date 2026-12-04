@@ -226,7 +226,7 @@ func _test_gear() -> void:
 	c.name = "Ivo"
 	c.level = 30
 	c.stats = [48, 48, 24, 6, 54, 0]
-	var club: WeaponData = load("res://data/weapons/club/club.tres")
+	var club: WeaponData = load("res://data/weapons/thornroot_cudgel/crooked_branch.tres")
 	var wand: WeaponData = load("res://data/weapons/wand/wand.tres")
 	var hammer: WeaponData = load("res://data/weapons/war_hammer/war_hammer.tres")
 	var fireball: ActionData = load("res://data/specials/fireball.tres")
