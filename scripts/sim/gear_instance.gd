@@ -3,7 +3,7 @@ extends RefCounted
 ## A piece of gear with a rarity, attributes or a upgrade level is its own copy of the
 ## shared data piece (`source_path` names the data file it came from); a plain
 ## piece stays the shared resource. Saved as the data path alone, or a
-## dictionary {path, rarity, attributes, level}.
+## dictionary {path, rarity, attributes, level, cut}: a saved armor piece without a cut keeps the data piece's.
 
 
 static func is_instance(item) -> bool:
@@ -23,14 +23,18 @@ static func base_of(item: Resource) -> Resource:
 
 ## A copy of `item` with `rarity`, `attributes` and gear `level`; the shared
 ## resource itself when it has none of them.
-static func make(item: Resource, rarity: int, attributes: Array[int] = [], level := 0) -> Resource:
-	if rarity == 0 and attributes.is_empty() and level == 0:
+static func make(item: Resource, rarity: int, attributes: Array[int] = [], level := 0, cut: StringName = &"") -> Resource:
+	# A cut other than the data piece's makes an owned copy too (armor only; weapons have none).
+	var recut: bool = cut != &"" and item is ArmorData and cut != item.cut
+	if rarity == 0 and attributes.is_empty() and level == 0 and not recut:
 		return item
 	var piece: Resource = item.duplicate()
 	piece.source_path = source_of(item)
 	piece.rarity = rarity
 	piece.attributes = attributes.duplicate()
 	piece.gear_level = level
+	if recut:
+		piece.cut = cut
 	return piece
 
 
@@ -54,8 +58,11 @@ static func own(item: Resource) -> Resource:
 static func to_entry(item: Resource):
 	if not is_instance(item):
 		return item.resource_path
-	return {"path": item.source_path, "rarity": int(item.rarity), "attributes": item.attributes.duplicate(),
+	var entry := {"path": item.source_path, "rarity": int(item.rarity), "attributes": item.attributes.duplicate(),
 		"level": item.gear_level}
+	if item is ArmorData and item.cut != &"":
+		entry["cut"] = String(item.cut)
+	return entry
 
 
 ## The piece saved as `entry`, its data loaded by `loader` (a Callable from a
@@ -66,7 +73,8 @@ static func from_entry(entry, loader: Callable) -> Resource:
 		if base == null:
 			return null
 		var rarity := clampi(int(entry.get("rarity", 0)), 0, 3)
-		return make(base, rarity, valid_attributes(base, rarity, entry.get("attributes", entry.get("gems", []))), clampi(int(entry.get("level", 0)), 0, GearLevels.TABLE.max_level))
+		var cut: StringName = GearCuts.valid_cut(base, StringName(str(entry.get("cut", "")))) if base is ArmorData else &""
+		return make(base, rarity, valid_attributes(base, rarity, entry.get("attributes", entry.get("gems", []))), clampi(int(entry.get("level", 0)), 0, GearLevels.TABLE.max_level), cut)
 	return loader.call(str(entry))
 
 

@@ -11,6 +11,7 @@ rarity = 0
 armor_type = 3
 requirement = 90
 tier = 4
+cut = &"hunter"
 glancing_percent = 14
 weight = 5
 scaling = 25

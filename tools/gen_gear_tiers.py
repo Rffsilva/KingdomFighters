@@ -650,7 +650,7 @@ def _tier_2_pieces(folder):
     return pieces
 
 
-def armor(spec, requirement):
+def armor(spec, requirement, cut=""):
     """Every tier's set. Tier 2's pieces are kept (ids, names, values and
     art); tier 1's totals are 100 / 125 of them, the other tiers' grow from
     tier 1's. Tier 1's weight is at most the carry capacity a level 1
@@ -678,7 +678,7 @@ def armor(spec, requirement):
         for slot in range(4):
             if pieces is None:
                 path, text = old[slot]
-                kept = "requirement|tier|scaling" + ("" if weight == weight_2 else "|weight")
+                kept = "requirement|tier|scaling|cut" + ("" if weight == weight_2 else "|weight")
                 lines = [l for l in text.rstrip("\n").split("\n") if not re.match(r"^(%s) = " % kept, l)]
                 pid = _field(text, "id").split('"')[1]
             else:
@@ -690,6 +690,8 @@ def armor(spec, requirement):
                          'display_name = "%s"' % name, "slot = %d" % slot, "rarity = 0",
                          "armor_type = %d" % spec["armor_type"]]
             lines += ["requirement = %d" % requirement[t], "tier = %d" % (t + 1)]
+            if cut:
+                lines.append('cut = &"%s"' % cut)
             for k in ARMOR_STATS:
                 if values and k in values:
                     lines.append("%s = %d" % (k, values[k][slot]))
@@ -698,6 +700,15 @@ def armor(spec, requirement):
             lines.append("scaling = %d" % ARMOR_SCALING)
             out.append((path, "\n".join(lines) + "\n", t + 1, pid))
     return out
+
+
+def default_cut(archetype):
+    """The class's default cut (tools/data/cuts.json, written into data/loot/cut_table.tres by gen_cuts.py): what its
+    armor pieces carry in their data files (docs/content/gear-cuts-spec.md)."""
+    for c in json.load(open(os.path.join(ROOT, "tools/data/cuts.json")))["cuts"]:
+        if c["archetype"] == archetype and c.get("default"):
+            return c["id"]
+    return ""
 
 
 # --- The catalog ---
@@ -753,7 +764,7 @@ def main():
     for name, spec in ARCHETYPES.items():
         requirement = [r // len(spec["stats"]) for r in REQUIREMENT]
         mine = [i + ("weapons",) for i in weapons(name, spec, requirement)]
-        mine += [i + ("armor",) for i in armor(spec, requirement)]
+        mine += [i + ("armor",) for i in armor(spec, requirement, default_cut(name))]
         by_archetype[name] = mine
         items += mine
     for path, text, _, _, _ in items:

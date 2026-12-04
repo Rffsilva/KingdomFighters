@@ -11,6 +11,7 @@ rarity = 0
 armor_type = 4
 requirement = 6
 tier = 1
+cut = &"battle_priest"
 health_percent = 2
 weight = 2
 scaling = 25

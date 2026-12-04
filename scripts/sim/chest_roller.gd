@@ -65,6 +65,10 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level:
 	# A character's first clear of a Depth pays its jewel on top (not rolled).
 	if deep_first_clear and DEEP.first_clear_pays(deep_depth):
 		loot.jewels[DEEP.first_clear_jewel] += DEEP.first_clear_jewels
+	# Gear cuts: every class armor piece rolls its cut from a seed of its own, so the rest of the chest is the same.
+	var cut_rng := DungeonRng.new(dungeon_seed * 53 + slot * 3571 + 5)
+	for piece in loot.gear:
+		piece.cut = roll_cut(cut_rng, config, piece.item, stats)
 	loot.gold = config.gold_for(monster_level, level, int(bonus.get("gold_percent", 100)))
 	if deep_depth > 0:
 		loot.gold = loot.gold * DEEP.gold_percent(deep_depth) / 100
@@ -189,6 +193,31 @@ static func _roll_piece(rng: DungeonRng, config: ChestConfig, pool: GearPool, ti
 	return piece
 
 
+## The cut a dropped `item` rolls (docs/content/gear-cuts-spec.md): one of its class's cuts, the one `stats` wears most
+## (the class's default when it wears none of them) at `ChestConfig.cut_lean_percent` against 100 for the others.
+## `&""` for a weapon, a piece with no cut or a boss unique (its cut is data).
+static func roll_cut(rng: DungeonRng, config: ChestConfig, item: Resource, stats: FighterStats) -> StringName:
+	if not item is ArmorData or item.unique_id != &"":
+		return &""
+	var own := GearCuts.cut_of(item)
+	if own == null:
+		return &""
+	var options := GearCuts.TABLE.of_archetype(own.archetype)
+	var favored := GearCuts.TABLE.default_of(own.archetype)
+	var most := 0
+	if stats != null:
+		var worn := stats.armor()
+		for c in options:
+			var n := GearCuts.count(worn, c.id)
+			if n > most:
+				most = n
+				favored = c
+	var weights := {}
+	for k in options.size():
+		weights[k] = config.cut_lean_percent if options[k] == favored else 100
+	return options[rng.pick_weighted(weights)].id
+
+
 ## The slots the Gambler sells (docs/design/loot-drops.md, the Gambler).
 enum Gamble { MAIN_HAND, HELM, GLOVES, CHEST, PANTS }
 
@@ -219,6 +248,7 @@ static func gamble(config: ChestConfig, pool: GearPool, archetype: StringName, s
 	var rarity: int = rng.pick_weighted(lean_rare(ChestConfig.as_weights(config.rarity_row(config.gamble_depth)), rare_percent))
 	var piece := LootItem.new(item, rarity, archetype)
 	piece.attributes = _roll_attributes(rng, config, item, rarity, stats)
+	piece.cut = roll_cut(DungeonRng.new(seed_value * 53 + slot * 3571 + 5), config, item, stats)
 	return piece
 
 

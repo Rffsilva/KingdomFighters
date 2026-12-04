@@ -11,6 +11,7 @@ rarity = 0
 armor_type = 1
 requirement = 60
 tier = 3
+cut = &"reaver"
 defense = 15
 weight = 13
 scaling = 25
