@@ -47,7 +47,7 @@ UNIQUES = [
      "Ram: a Dodge into an enemy rams it: it is knocked back %d px and takes %d%% of your Combo damage, and stuns for %d seconds if it crashes into the wall. It turns on you: its threat on you rises %d%% above its top. A boss takes the damage but is not moved."),
     ("stoneskin_slab", "Stoneskin Slab", "troll_mountain", "cleric", "data/armor/hierophant/hierophant_chest.tres",
      "armor", "stand_ground", [1, 30], [F, T],
-     "Stand Your Ground: after standing still for %d seconds (no move, no attack) you cannot be pushed or stunned by hits and take %d%% less damage until you move."),
+     "Stand Your Ground: after standing still for %d seconds (no move, no attack) you cannot be knocked back or stunned by hits and take %d%% less damage until you move."),
     ("bogrot_gauntlets", "Bogrot Gauntlets", "troll_bog", "assassin", "data/armor/frostfang/frostfang_gloves.tres",
      "armor", "plague", [150], [T],
      "Plague: when a poisoned enemy you defeat dies, it bursts into a cloud (%d px) that poisons everyone near it for the time it had left."),

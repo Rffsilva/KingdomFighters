@@ -164,7 +164,7 @@ piece = ExtResource("p9")
 effect = &"stand_ground"
 values = Array[int]([1, 30])
 grows = Array[bool]([false, true])
-text = "Stand Your Ground: after standing still for %d seconds (no move, no attack) you cannot be pushed or stunned by hits and take %d%% less damage until you move."
+text = "Stand Your Ground: after standing still for %d seconds (no move, no attack) you cannot be knocked back or stunned by hits and take %d%% less damage until you move."
 
 [sub_resource type="Resource" id="Unique_10"]
 script = ExtResource("2_data")
