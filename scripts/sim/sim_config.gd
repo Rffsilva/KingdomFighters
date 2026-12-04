@@ -185,6 +185,19 @@ extends Resource
 @export var channel_pulse_ticks := 60
 @export var channel_max_pulses := 6
 @export var channel_grace_ticks := 30
+## Zone capstones (bundle B2; Proposed): a fan's shots turn this sine and cosine (x 1000, 15 degrees) apart; a
+## status burst reaches this far; a standing zone hits every `zone_tick_ticks` for `zone_tick_percent`; a charged
+## Skill's window; a landing burst's size and knockback; the radius of a left-behind healing zone with no area.
+@export var shot_fan_sin_permille := 259
+@export var shot_fan_cos_permille := 966
+@export var status_burst_radius_px := 90
+@export var zone_tick_percent := 30
+@export var zone_tick_ticks := 60
+@export var charge_window_ticks := 180
+@export var land_burst_radius_px := 80
+@export var land_burst_push_px := 80
+@export var land_burst_push_frames := 12
+@export var after_zone_radius_px := 120
 ## Walking speed, in percent, while an automatic attack plays (one that
 ## doesn't move the fighter itself).
 @export var auto_walk_percent := 70

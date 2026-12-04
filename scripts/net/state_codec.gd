@@ -51,7 +51,10 @@ static func _encode(v: Variant, key: String) -> Variant:
 		if v.resource_path != "":
 			return {RES: v.resource_path}
 		if v is ActionData and v.baked_from != "":
-			return {BAKED: [v.baked_from, v.baked_fx.duplicate()]}
+			var baked: Array = [v.baked_from, v.baked_fx.duplicate()]
+			if v.baked_tile != "":
+				baked.append(v.baked_tile)
+			return {BAKED: baked}
 		unnamed.append("%s (%s)" % [v.get_class(), key])
 		return {BAD: v.get_class()}
 	if v is Array:
@@ -84,7 +87,13 @@ static func fill(v: Variant, rules: StatRules, own_stats: FighterStats) -> Varia
 			return load(v[RES])
 		if v.size() == 1 and v.has(BAKED):
 			var base := load(str(v[BAKED][0])) as ActionData
-			return SkillUpgrades.from_fx(base, v[BAKED][1]) if base != null else null
+			if base == null:
+				return null
+			var skill := SkillUpgrades.from_fx(base, v[BAKED][1])
+			# A zone a capstone made on the Skill: its part (ActionData.baked_tile).
+			if v[BAKED].size() > 2:
+				return skill.trail_action if v[BAKED][2] == "trail" else skill.after_zone
+			return skill
 		var out := {}
 		for k in v:
 			out[k] = fill(v[k], rules, own_stats)

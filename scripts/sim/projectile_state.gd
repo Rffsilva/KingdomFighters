@@ -41,11 +41,14 @@ var angle := 0
 var batted := false
 ## The fighter (index) a falling mark stays on until its last frames (ProjectileData.rain_follow_ticks); -1: none.
 var follows := -1
+## Allies this projectile already healed (ActionData.ally_heal_percent), and whether its expiry burst went off.
+var healed: Array[int] = []
+var burst_done := false
 
 
 func snapshot() -> String:
 	return "P%d|%d|%s|%s|%d|%s|%d|%d|%d|%d|%d|%s|%s|%d" % [owner, action_serial, action.id, pos, facing, dir, poise, damage_milli, ticks_left,
-		hits_left, cooldown, ignored, struck, angle]
+		hits_left, cooldown, ignored, struck, angle] + "|%s|%d" % [healed, int(burst_done)]
 
 ## How many bombs deep this one is in a Helm of Bombardment's chain (0 = a bomb of
 ## any other source or the first).
