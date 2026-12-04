@@ -27,6 +27,8 @@ const TOWER_H := 156.0
 const ROAD_HALF := 46.0
 const ROAD_LENGTH := 520.0
 const BRIDGE_HALF := 62.0
+## Where the road, straight south from the bridge, begins to bend east (courtyard y).
+const ROAD_BEND_Y := 1220.0
 const TREE_SPACING := 150.0
 
 static var _ring_cache := {}
@@ -158,7 +160,7 @@ static func _on_road(layout: CourtyardLayout, q: Vector2) -> bool:
 
 ## The road's middle (x) at courtyard y: it leaves the bridge straight south, then bends east.
 static func _road_x(y: float) -> float:
-	var t := clampf((y - 960.0) / 260.0, 0.0, 1.0)
+	var t := clampf((y - ROAD_BEND_Y) / 260.0, 0.0, 1.0)
 	return 360.0 * t * t * (3.0 - 2.0 * t) * 0.6
 
 
@@ -256,7 +258,7 @@ static func props(p) -> Array[Dictionary]:
 		for k in steps:
 			seed += 1
 			var q: Vector2 = a.lerp(c, (k + 0.5) / steps) + (c - a).orthogonal().normalized() * (p._noise(seed) - 0.5) * 120.0
-			if _on_road(layout, q) or (absf(q.x) < 130.0 and q.y > 700.0) or q.y > layout.bounds.end.y + 230.0 or absf(q.x) > layout.bounds.end.x + 260.0:
+			if _on_road(layout, q) or (absf(q.x) < 130.0 and q.y > 960.0) or q.y > layout.bounds.end.y + 230.0 or absf(q.x) > layout.bounds.end.x + 260.0:
 				continue
 			if q.y < layout.bounds.position.y - 230.0:
 				continue
@@ -269,7 +271,7 @@ static func props(p) -> Array[Dictionary]:
 					else:
 						p._draw_tree(cv, p.at(q), sd)})
 	# Thick corners: the four patches of ground between the ring and the ground's edge.
-	var corners := [Vector2(1090, -900), Vector2(-1090, -900), Vector2(1110, 700), Vector2(-1110, 700), Vector2(0, -1020)]
+	var corners := [Vector2(1250, -900), Vector2(-1250, -900), Vector2(1300, 900), Vector2(-1300, 900), Vector2(0, -1020)]
 	for corner in corners:
 		for k in 5:
 			seed += 1

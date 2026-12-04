@@ -30,6 +30,8 @@ static func props(p) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var tavern := Rect2(layout.tavern)
 	out.append({"y": tavern.end.y * u, "draw": func(c): _tavern(p, c, tavern)})
+	var cookhouse := Rect2(layout.cookhouse)
+	out.append({"y": cookhouse.end.y * u, "draw": func(c): _cookhouse(p, c, cookhouse)})
 	var clock := Rect2(layout.clock_tower)
 	out.append({"y": clock.end.y * u, "draw": func(c): _clock_tower(p, c, clock)})
 	var barracks := Rect2(layout.barracks)
@@ -119,6 +121,25 @@ static func _tavern(p, canvas: CanvasItem, r: Rect2) -> void:
 			canvas.draw_circle(d.position + Vector2(3.5, 3.5), 1.3, style.ink)
 			canvas.draw_circle(d.end - Vector2(3.5, 3.5), 1.3, style.ink)
 	if p.highlight == &"gambler":
+		canvas.draw_rect(Rect2(f[0].x, f[0].y - TAVERN_WALL, w, TAVERN_WALL), Color(style.grace, 0.5), false, 2.0)
+
+
+## The Cookhouse (the Cook's building in the Work yards, 2026-12-04): the Tavern's timber and thatch with a wide door
+## toward the hearth in front of it, two lit windows and two chimneys, one smoking.
+static func _cookhouse(p, canvas: CanvasItem, r: Rect2) -> void:
+	var style: ArtStyle = p.style
+	var f := _foot(p, r)
+	if not p._in_view(canvas, Rect2(f[0].x - 40.0, f[0].y - 200.0, f[1].x - f[0].x + 80.0, 220.0), 40.0):
+		return
+	_timber(p, canvas, r, TAVERN_BASE, TAVERN_WALL)
+	var w: float = f[1].x - f[0].x
+	Buildings.door(p, canvas, Vector2(f[0].x + w * 0.5, f[0].y), 36.0, 46.0)
+	for share in [0.17, 0.83]:
+		Buildings.window(p, canvas, Vector2(f[0].x + w * share, f[0].y - 28.0), 20.0, 26.0, true, false)
+	_chimney(p, canvas, Vector2(f[0].x + 30.0, f[0].y - TAVERN_WALL - 20.0), 52.0)
+	_chimney(p, canvas, Vector2(f[1].x - 30.0, f[0].y - TAVERN_WALL - 20.0), 44.0, false)
+	Buildings.roof(p, canvas, r, TAVERN_WALL, TAVERN_ROOF, Buildings.THATCH, 12.0)
+	if p.highlight == &"hearth" or p.highlight == &"feast":
 		canvas.draw_rect(Rect2(f[0].x, f[0].y - TAVERN_WALL, w, TAVERN_WALL), Color(style.grace, 0.5), false, 2.0)
 
 

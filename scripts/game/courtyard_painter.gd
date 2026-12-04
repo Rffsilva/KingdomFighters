@@ -64,7 +64,6 @@ const MERLON_GAP := 1.0
 const OUTLINE := 2.0
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 const Outside := preload("res://scripts/game/courtyard_outside.gd")
-const Wards := preload("res://scripts/game/courtyard_wards.gd")
 const Places := preload("res://scripts/game/courtyard_places.gd")
 const Ground := preload("res://scripts/game/courtyard_ground.gd")
 const Keep := preload("res://scripts/game/courtyard_keep.gd")
@@ -303,19 +302,8 @@ func draw_ground(canvas: CanvasItem) -> void:
 	for id in CourtyardLayout.YARD_IDS:
 		if id != &"duel_pit":
 			_draw_yard_floor(canvas, id, Rect2(layout.yard_rect(id)))
-	Wards.draw_ground(self, canvas)
 	Keep.draw_ground(self, canvas)
 	_draw_hall_shafts(canvas)
-
-
-## A flight of wide steps through an inner wall (`rect`): flat art, pale treads.
-func _draw_stairs(canvas: CanvasItem, rect: Rect2) -> void:
-	var rows := 6
-	for k in rows:
-		var band := Rect2(rect.position.x, rect.position.y + rect.size.y * k / rows, rect.size.x, rect.size.y / rows)
-		canvas.draw_colored_polygon(_ground_rect(band), style.stone_light.darkened(0.05 * (k % 2)))
-	canvas.draw_polyline(PackedVector2Array([at(rect.position), at(Vector2(rect.end.x, rect.position.y))]),
-		Color(style.ink, 0.5), 2.0)
 
 
 ## The bailey's ground below the keep's wall (2026-11-04, the organic
@@ -331,6 +319,8 @@ func _draw_bailey(canvas: CanvasItem, area: Rect2) -> void:
 		var tone := style.grass.lightened(0.06) if k % 2 == 0 else style.grass.darkened(0.12)
 		canvas.draw_colored_polygon(_blob(p, radius, k), Color(tone, 0.55))
 	Ground.draw_earth(self, canvas)
+	for q in layout.quarters:
+		_draw_quarter_ground(canvas, q)
 	for yard in layout.earth_yards:
 		_draw_patch(canvas, Vector2(yard.x, yard.y), yard.z, style.dirt, style.dirt_dark, 11 + yard.x)
 	for path in layout.paths:
@@ -342,16 +332,51 @@ func _draw_bailey(canvas: CanvasItem, area: Rect2) -> void:
 	_draw_stones(canvas, Rect2(layout.open_world_lane()), [style.stone, style.stone_light, style.stone_light.lightened(0.08)])
 	_paved.append(Rect2(layout.open_world_lane()))
 	Ground.draw_streets(self, canvas)
-	Ground.draw_beds(self, canvas)
 	_draw_kerbs(canvas)
 	# Tufts on the turf (not on the stone).
-	for k in 240:
+	for k in 120:
 		var p := area.position + Vector2(_noise(k * 5 + 7) * area.size.x, _noise(k * 5 + 8) * area.size.y)
 		if _on_stone(p) or Ground.in_earth(layout, p):
 			continue
 		var key: String = ["prop_weeds", "prop_moss", "prop_weeds", "prop_flowers"][k % 4]
 		var tone := style.leaf if key != "prop_flowers" else style.bone
 		TerrainArt.draw_prop(canvas, key, at(p), tone.darkened(0.1 * (k % 3)), Vector2.ONE * (0.8 + _noise(k) * 0.5))
+
+
+## A quarter's ground patch (2026-12-04): its rect with the corners cut, in the quarter's own ground, a darker rim
+## and a few scuffs, so each quarter reads as its own place with bare ground between them. The keep's is the hall's
+## own paving (`_draw_keep_apron`).
+func _draw_quarter_ground(canvas: CanvasItem, q: Dictionary) -> void:
+	if q.ground == &"stone":
+		return
+	var r := Rect2(q.rect)
+	var color: Color
+	match q.ground:
+		&"earth":
+			color = style.dirt.lerp(style.hay, 0.3).darkened(0.05)
+		&"sand":
+			color = style.grace_dark.lerp(style.dirt, 0.6).lightened(0.1)
+		&"packed":
+			color = style.dirt.darkened(0.18)
+		&"cobble":
+			color = style.stone_light.lerp(style.dirt, 0.4).lightened(0.05)
+		_:
+			color = style.stone_light.lerp(style.dirt, 0.55).lightened(0.02)
+	var c := 40.0
+	var pts := PackedVector2Array()
+	for v in [Vector2(r.position.x + c, r.position.y), Vector2(r.end.x - c, r.position.y), Vector2(r.end.x, r.position.y + c),
+			Vector2(r.end.x, r.end.y - c), Vector2(r.end.x - c, r.end.y), Vector2(r.position.x + c, r.end.y),
+			Vector2(r.position.x, r.end.y - c), Vector2(r.position.x, r.position.y + c)]:
+		pts.append(at(v))
+	TerrainArt.fill(canvas, pts, "earth_0", color)
+	var closed := pts.duplicate()
+	closed.append(pts[0])
+	canvas.draw_polyline(closed, Color(color.darkened(0.35), 0.6), 5.0)
+	canvas.draw_polyline(closed, Color(color.lightened(0.1), 0.5), 2.0)
+	var n := int(r.size.x * r.size.y / 14000.0)
+	for k in n:
+		var spot := r.position + Vector2(_noise(k * 5 + int(r.position.x)) * r.size.x, _noise(k * 5 + 3 + int(r.position.y)) * r.size.y)
+		TerrainArt.draw_prop(canvas, "prop_scuff_%d" % (k % 2), at(spot), Color(color.darkened(0.3), 0.7), Vector2.ONE * (0.5 + _noise(k) * 0.4))
 
 
 ## A number from 0 to 1 picked by `k`, the same every time (the ground is
@@ -537,7 +562,7 @@ static func _smooth(points: PackedVector2Array, steps := 10) -> PackedVector2Arr
 ## where they meet the turf.
 func _draw_keep_apron(canvas: CanvasItem, area: Rect2) -> void:
 	# The hall's floor, the steps in its front and the paved forecourt before them.
-	var forecourt := Rect2(-260, layout.keep.end.y, 520, layout.wall_upper_y - layout.keep.end.y - 20)
+	var forecourt := Rect2(-200, layout.keep.end.y, 400, 90)
 	var hall_floor := Rect2(layout.great_hall()).grow_individual(0.0, layout.keep_wall_thickness, 0.0, 0.0)
 	for r in [hall_floor, Rect2(layout.keep_steps()), forecourt]:
 		_pave(canvas, r)
@@ -689,13 +714,13 @@ func props() -> Array[Dictionary]:
 		out.append({"y": int(piece[1].y) * CombatSim.UNITS_PER_PX,
 			"draw": func(canvas): _draw_fence_piece(canvas, piece[0], piece[1])})
 	for gate_y in [layout.pen_gate_top, layout.pen_gate_bottom]:
-		var post := Vector2(layout.pen.position.x - layout.fence_thickness / 2.0, gate_y)
+		var post := Vector2(layout.pen.end.x + layout.fence_thickness / 2.0, gate_y)
 		out.append({"y": int(post.y) * CombatSim.UNITS_PER_PX,
 			"draw": func(canvas): _draw_gate_post(canvas, post)})
-	var sign_at := Vector2(layout.pen.position.x - layout.fence_thickness - 30, layout.pen_gate_top - 6)
+	var sign_at := Vector2(layout.pen.end.x + layout.fence_thickness + 34, layout.pen_gate_top - 6)
 	out.append({"y": int(sign_at.y) * CombatSim.UNITS_PER_PX,
 		"draw": func(canvas): _draw_sign(canvas, sign_at, "TRAINING")})
-	var duel_sign := Vector2(layout.duel_ground.end.x + layout.fence_thickness + 34, layout.duel_gate_top - 6)
+	var duel_sign := Vector2(layout.duel_ground.position.x - layout.fence_thickness - 34, layout.duel_gate_top - 6)
 	out.append({"y": int(duel_sign.y) * CombatSim.UNITS_PER_PX,
 		"draw": func(canvas): _draw_sign(canvas, duel_sign, "DUELS")})
 	for k in layout.duel_marks.size():
@@ -712,8 +737,7 @@ func props() -> Array[Dictionary]:
 			"draw": func(canvas): _draw_lectern(canvas, lectern, id if id != &"dungeon" else &"gatekeeper")})
 	out.append_array(_organic_props())
 	out.append_array(Yards.props(self))
-	if CourtyardLayout.hall_available():
-		out.append_array(Hearth.props(self))
+	out.append_array(Hearth.props(self))
 	return out
 
 
@@ -729,21 +753,21 @@ func fence_pieces() -> Array:
 	var right := r.end.x
 	for row in [top, bottom]:
 		_fence_line(out, Vector2(left, row), Vector2(right, row))
-	_fence_line(out, Vector2(right, top), Vector2(right, bottom))
-	_fence_line(out, Vector2(left, top), Vector2(left, layout.pen_gate_top))
-	_fence_line(out, Vector2(left, layout.pen_gate_bottom), Vector2(left, bottom))
+	_fence_line(out, Vector2(left, top), Vector2(left, bottom))
+	_fence_line(out, Vector2(right, top), Vector2(right, layout.pen_gate_top))
+	_fence_line(out, Vector2(right, layout.pen_gate_bottom), Vector2(right, bottom))
 	return out
 
 
-## The dueling ground's fence, its gate on the right.
+## The dueling ground's fence, its gate on the left.
 func duel_fence_pieces() -> Array:
 	var out := []
 	var r := Rect2(layout.duel_ground).grow(layout.fence_thickness / 2.0)
 	for row in [r.position.y, r.end.y]:
 		_fence_line(out, Vector2(r.position.x, row), Vector2(r.end.x, row))
-	_fence_line(out, Vector2(r.position.x, r.position.y), Vector2(r.position.x, r.end.y))
-	_fence_line(out, Vector2(r.end.x, r.position.y), Vector2(r.end.x, layout.duel_gate_top))
-	_fence_line(out, Vector2(r.end.x, layout.duel_gate_bottom), Vector2(r.end.x, r.end.y))
+	_fence_line(out, Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y))
+	_fence_line(out, Vector2(r.position.x, r.position.y), Vector2(r.position.x, layout.duel_gate_top))
+	_fence_line(out, Vector2(r.position.x, layout.duel_gate_bottom), Vector2(r.position.x, r.end.y))
 	return out
 
 
@@ -2416,8 +2440,6 @@ func _castle_props() -> Array[Dictionary]:
 	var u := CombatSim.UNITS_PER_PX
 	# The keep: back wall with its windows, the side walls, the roofed wings, the towers and the great arch.
 	out.append_array(Keep.props(self))
-	# The inner walls between the wards.
-	out.append_array(Wards.props(self))
 	# The curtain wall on the outline's stepped cuts, its towers and the land past it.
 	out.append_array(Outside.props(self))
 	# The buildings: the Herald's tower, the sally port, the Descent, the barracks, the Tavern and the Clock tower.
