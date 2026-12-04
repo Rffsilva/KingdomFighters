@@ -1,0 +1,1047 @@
+{
+ "styles": {
+  "monk": [
+   {
+    "id": "reaper",
+    "name": "Reaper",
+    "text": "Precision: scythe arcs and Marks."
+   },
+   {
+    "id": "abbot",
+    "name": "Abbot",
+    "text": "Spirit: bells, prayers and heals."
+   },
+   {
+    "id": "wheel",
+    "name": "Wheel",
+    "text": "Fused: the Mark of Life, your cuts mend the party."
+   }
+  ]
+ },
+ "trees": {
+  "res://data/specials/crane_hook.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Sharper Hook",
+     "text": "The hook and its lightning hit 10% harder a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Light Pack",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "long_mark",
+     "name": "Longer Mark",
+     "text": "The Mark lasts 20% longer a rank.",
+     "fx": {
+      "mark_time": 20
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "deep_mark",
+     "name": "Deeper Mark",
+     "text": "The Mark makes hits 20% stronger a rank.",
+     "fx": {
+      "mark_strength": 20
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "reaping_hook",
+     "name": "Reaping Hook",
+     "text": "No lightning: the hook takes up to 3 enemies at once and hits 20% harder. Costs 5 more Mana.",
+     "fx": {
+      "mnk_no_part2": true,
+      "max_targets": 3,
+      "damage": 20,
+      "mana_add": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaper"
+    },
+    {
+     "id": "thunder_hook",
+     "name": "Thunder Hook",
+     "text": "The lightning Staggers every enemy near the hooked one (up to 6). The Skill gains a 6 second cooldown.",
+     "fx": {
+      "splash": 6,
+      "splash_percent": 100,
+      "set_status": "staggered",
+      "cooldown": 360
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
+    },
+    {
+     "id": "hook_of_life",
+     "name": "Hook of Life",
+     "text": "The hooked enemy gets the Mark of Life: every hit on it mends whoever lands it for 30% of the damage.",
+     "fx": {
+      "mnk_life": 30
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
+    }
+   ],
+   "default_capstone": "hook_of_life"
+  },
+  "res://data/specials/temple_bell.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Louder Bell",
+     "text": "The ring of light hits 12% harder a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Light Pack",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "mend",
+     "name": "Warm Ring",
+     "text": "The ring mends 15% more a rank.",
+     "fx": {
+      "heal": 15
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "wide",
+     "name": "Wider Ring",
+     "text": "The ring is 10% wider a rank.",
+     "fx": {
+      "area": 10
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "great_bell",
+     "name": "Great Bell",
+     "text": "The ring is twice as wide. Costs 5 more Mana.",
+     "fx": {
+      "span": 100,
+      "mana_add": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
+    },
+    {
+     "id": "bell_party",
+     "name": "Bell for the Party",
+     "text": "The ring also mends every ally inside it. Costs 5 more Mana.",
+     "fx": {
+      "heal_radius_from_area": true,
+      "mana_add": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
+    },
+    {
+     "id": "tolling_bell",
+     "name": "Tolling Bell",
+     "text": "For 5 seconds after you ring it, each enemy you Mark rings it again: a ring of light that hits and mends.",
+     "fx": {
+      "mnk_window": 3,
+      "mnk_window_seconds": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
+    }
+   ],
+   "default_capstone": "tolling_bell"
+  },
+  "res://data/specials/chain_sash.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Tighter Sash",
+     "text": "The sash hits 10% harder a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Light Pack",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "hold",
+     "name": "Tighter Wrap",
+     "text": "The Root lasts 20% longer a rank.",
+     "fx": {
+      "status": 20
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "long_mark",
+     "name": "Longer Mark",
+     "text": "The Mark lasts 20% longer a rank.",
+     "fx": {
+      "mark_time": 20
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "long_sash",
+     "name": "Long Sash",
+     "text": "The Root lasts 60% longer, but the cooldown is 8 seconds instead of 6.",
+     "fx": {
+      "status": 60,
+      "cooldown": 480
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaper"
+    },
+    {
+     "id": "sash_sweep",
+     "name": "Sash Sweep",
+     "text": "The sash is wider and wraps everyone in front, but the Root lasts half as long. Costs 5 more Mana.",
+     "fx": {
+      "span": 150,
+      "pierce_all": true,
+      "extra_hits": 5,
+      "status": -50,
+      "mana_add": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaper"
+    },
+    {
+     "id": "prayer_sash",
+     "name": "Prayer Sash",
+     "text": "The wrapped enemy gets the Mark of Life: allies who hit it are mended for 30% of the damage.",
+     "fx": {
+      "mnk_life": 30
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
+    }
+   ],
+   "default_capstone": "prayer_sash"
+  },
+  "res://data/specials/saffron_ember.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Hotter Ember",
+     "text": "The flame hits 12% harder a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Light Pack",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "burn",
+     "name": "Longer Burn",
+     "text": "The Burning lasts 25% longer a rank.",
+     "fx": {
+      "status": 25
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "far",
+     "name": "Longer Flight",
+     "text": "The flame flies 12% farther a rank.",
+     "fx": {
+      "range": 12
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "ember_line",
+     "name": "Ember Line",
+     "text": "The flame leaves a strip of burning ground ahead of you for 6 seconds. Costs 5 more Mana.",
+     "fx": {
+      "mnk_flame": 6,
+      "mana_add": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
+    },
+    {
+     "id": "candle",
+     "name": "Candle",
+     "text": "The flame sits by the most wounded ally for 6 seconds and mends them 6 Health a second. Costs 5 more Mana.",
+     "fx": {
+      "after_zone_heal": 6,
+      "after_zone_seconds": 6,
+      "after_zone_follow": true,
+      "mana_add": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
+    },
+    {
+     "id": "offering",
+     "name": "Offering",
+     "text": "For 8 seconds every hit you land on a Burning enemy mends you 3 Health.",
+     "fx": {
+      "mnk_window": 1,
+      "mnk_window_seconds": 8,
+      "mnk_window_amount": 3
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
+    }
+   ],
+   "default_capstone": "offering"
+  },
+  "res://data/specials/moon_fang.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Sharper Fang",
+     "text": "The crescent and its light hit 10% harder a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Light Pack",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "far",
+     "name": "Longer Crescent",
+     "text": "The crescent flies 15% farther a rank.",
+     "fx": {
+      "range": 15
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "deep_mark",
+     "name": "Deeper Mark",
+     "text": "The Mark makes hits 20% stronger a rank.",
+     "fx": {
+      "mark_strength": 20
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "black_fang",
+     "name": "Black Fang",
+     "text": "No light: the crescent flies twice as far and hits 25% harder. Costs 5 more Mana.",
+     "fx": {
+      "mnk_no_part2": true,
+      "mnk_no_zone": true,
+      "range": 100,
+      "damage": 25,
+      "mana_add": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaper"
+    },
+    {
+     "id": "path_of_light",
+     "name": "Path of Light",
+     "text": "The light stays on the floor twice as long.",
+     "fx": {
+      "mnk_zone_longer": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
+    },
+    {
+     "id": "rising_moon",
+     "name": "Rising Moon",
+     "text": "The crescent puts the Mark of Life on what it cuts, and for 3 seconds every hit you land mends the allies near you 4 Health.",
+     "fx": {
+      "mnk_life": 20,
+      "mnk_window": 2,
+      "mnk_window_seconds": 3,
+      "mnk_window_amount": 4
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
+    }
+   ],
+   "default_capstone": "rising_moon"
+  },
+  "res://data/specials/scythe_vault.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Sharper Vault",
+     "text": "The slice and its bell hit 10% harder a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Light Pack",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "far",
+     "name": "Longer Vault",
+     "text": "The vault carries you 10% farther a rank.",
+     "fx": {
+      "move": 10
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "loud",
+     "name": "Louder Bell",
+     "text": "The bell's light mends 15% more a rank.",
+     "fx": {
+      "heal": 15
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "reapers_vault",
+     "name": "Reaper's Vault",
+     "text": "No bell: a second slice lands where you come down (80% of the damage, in a ring), and the vault hits 15% harder.",
+     "fx": {
+      "mnk_no_part2": true,
+      "mnk_no_zone": true,
+      "land_burst": 80,
+      "damage": 15
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaper"
+    },
+    {
+     "id": "sanctuary_bell",
+     "name": "Sanctuary Bell",
+     "text": "The bell mends every ally where you land 8 Health a second for 3 seconds. Costs 5 more Mana.",
+     "fx": {
+      "after_zone_heal": 8,
+      "after_zone_seconds": 3,
+      "zone_at_end": true,
+      "mana_add": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
+    },
+    {
+     "id": "vault_of_heaven",
+     "name": "Vault of Heaven",
+     "text": "Allies inside the bell's ring hit Marked enemies 25% harder, for 4 seconds.",
+     "fx": {
+      "mnk_vault_more": 25
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
+    }
+   ],
+   "default_capstone": "vault_of_heaven"
+  },
+  "res://data/specials/incense_trail.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Warmer Smoke",
+     "text": "The steps mend 15% more a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Light Pack",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "far",
+     "name": "Longer Walk",
+     "text": "The circle is 10% longer a rank.",
+     "fx": {
+      "move": 10
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "embers",
+     "name": "Hotter Embers",
+     "text": "The embers on the floor hit 15% harder a rank.",
+     "fx": {
+      "damage": 15
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "wide_circle",
+     "name": "Wide Circle",
+     "text": "The circle is twice as wide. Costs 5 more Mana.",
+     "fx": {
+      "move": 100,
+      "mana_add": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
+    },
+    {
+     "id": "carried_incense",
+     "name": "Carried Incense",
+     "text": "The incense follows you: for 8 seconds a cloud on you mends everyone in it. Costs 5 more Mana.",
+     "fx": {
+      "mnk_carried": 8,
+      "mana_add": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
+    },
+    {
+     "id": "smoke_and_steel",
+     "name": "Smoke and Steel",
+     "text": "For 8 seconds every hit you land mends the allies near you 3 Health.",
+     "fx": {
+      "mnk_window": 2,
+      "mnk_window_seconds": 8,
+      "mnk_window_amount": 3
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
+    }
+   ],
+   "default_capstone": "smoke_and_steel"
+  },
+  "res://data/specials/storm_lotus.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Harder Bolt",
+     "text": "The bolt hits 10% harder a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Light Pack",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Bolt",
+     "text": "The bolt is 12% wider a rank.",
+     "fx": {
+      "span": 12
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "dizzy",
+     "name": "Longer Stagger",
+     "text": "The Stagger lasts 20% longer a rank.",
+     "fx": {
+      "status": 20
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "lotus_chain",
+     "name": "Lotus Chain",
+     "text": "The lightning jumps to 2 more enemies. Costs 5 more Mana.",
+     "fx": {
+      "chain_jump": 2,
+      "mana_add": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
+    },
+    {
+     "id": "clear_sky",
+     "name": "Clear Sky",
+     "text": "No Stagger and no cooldown, but the bolt hits 30% harder.",
+     "fx": {
+      "mnk_no_status": true,
+      "no_cooldown": true,
+      "damage": 30
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
+    },
+    {
+     "id": "judging_bolt",
+     "name": "Judging Bolt",
+     "text": "The bolt strikes twice on a Marked enemy.",
+     "fx": {
+      "mnk_twice_marked": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
+    }
+   ],
+   "default_capstone": "judging_bolt"
+  },
+  "res://data/specials/harvest_moon.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Sharper Harvest",
+     "text": "The circle hits 10% harder a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Light Pack",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "long_mark",
+     "name": "Longer Mark",
+     "text": "The Mark of Life lasts 20% longer a rank.",
+     "fx": {
+      "mark_time": 20
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "wide",
+     "name": "Wider Circle",
+     "text": "The circle is 10% wider a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "wide_harvest",
+     "name": "Wide Harvest",
+     "text": "The circle is twice as wide. Costs 5 more Mana.",
+     "fx": {
+      "span": 100,
+      "mana_add": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaper"
+    },
+    {
+     "id": "gentle_harvest",
+     "name": "Gentle Harvest",
+     "text": "No drag: the circle mends every ally in it 8 Health. Costs 5 more Mana.",
+     "fx": {
+      "mnk_no_drag": true,
+      "mend": 8,
+      "heal_radius_from_area": true,
+      "mana_add": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
+    },
+    {
+     "id": "full_moon",
+     "name": "Full Moon",
+     "text": "The Mark of Life lasts twice as long and mends twice as much (60% of the damage).",
+     "fx": {
+      "mnk_full": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
+    }
+   ],
+   "default_capstone": "full_moon"
+  },
+  "res://data/specials/heavens_tether.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Brighter Lance",
+     "text": "The lance hits 10% harder a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Light Pack",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "far",
+     "name": "Longer Lance",
+     "text": "The lance flies 12% farther a rank.",
+     "fx": {
+      "range": 12
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "mend",
+     "name": "Warm Light",
+     "text": "The mend is 15% bigger a rank.",
+     "fx": {
+      "heal": 15
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "tether_ally",
+     "name": "Tether an Ally",
+     "text": "Also pulls the nearest ally within 500 pixels to you and mends them. Costs 5 more Mana.",
+     "fx": {
+      "mnk_ally_pull": true,
+      "mana_add": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
+    },
+    {
+     "id": "short_leash",
+     "name": "Short Leash",
+     "text": "The bound enemy cannot go more than 130 pixels from you for 3 seconds. The cooldown is 9 seconds.",
+     "fx": {
+      "tether": 3,
+      "cooldown": 540
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaper"
+    },
+    {
+     "id": "shared_tether",
+     "name": "Shared Tether",
+     "text": "The bound enemy gets the Mark of Life: whoever hits it is mended for 25% of the damage.",
+     "fx": {
+      "mnk_life": 25
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
+    }
+   ],
+   "default_capstone": "shared_tether"
+  },
+  "res://data/specials/crescent_moon_flash.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Sharper Crescents",
+     "text": "The crescents hit 10% harder a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Light Pack",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "far",
+     "name": "Longer Flash",
+     "text": "The flash carries you 10% farther a rank.",
+     "fx": {
+      "move": 10
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "long_mark",
+     "name": "Longer Mark",
+     "text": "The Mark lasts 20% longer a rank.",
+     "fx": {
+      "mark_time": 20
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "reapers_flash",
+     "name": "Reaper's Flash",
+     "text": "No Mark of Life: four crescents instead of three.",
+     "fx": {
+      "mnk_no_life": true,
+      "lasting": 34
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaper"
+    },
+    {
+     "id": "flash_of_mercy",
+     "name": "Flash of Mercy",
+     "text": "You flash to the nearest ally and mend them 10 Health.",
+     "fx": {
+      "cru_leap_ally": true,
+      "mend": 10,
+      "heal_radius_set": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
+    },
+    {
+     "id": "turning_wheel",
+     "name": "Turning Wheel",
+     "text": "After the flash you flash on to up to 3 more enemies that bear the Mark of Life, hitting each for 60% of the damage.",
+     "fx": {
+      "mnk_wheel": 3
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
+    }
+   ],
+   "default_capstone": "turning_wheel"
+  },
+  "res://data/specials/thousand_prayers.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Harder Hands",
+     "text": "The hands hit 10% harder a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Light Pack",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Hands",
+     "text": "The area is 10% wider a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "mend",
+     "name": "Fuller Prayer",
+     "text": "The prayer mends 15% more a rank.",
+     "fx": {
+      "heal": 15
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "thousand_blessings",
+     "name": "Thousand Blessings",
+     "text": "No damage: the hands mend every ally ahead 12 Health a second.",
+     "fx": {
+      "no_damage": true,
+      "zone_heal": 12
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
+    },
+    {
+     "id": "thousand_cuts",
+     "name": "Thousand Cuts",
+     "text": "No heal: each hand Marks the enemy it strikes.",
+     "fx": {
+      "heal": -100,
+      "mark": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaper"
+    },
+    {
+     "id": "open_palm",
+     "name": "Open Palm",
+     "text": "Every enemy struck mends the allies within 300 pixels 8 Health.",
+     "fx": {
+      "crush_heal": 50,
+      "heal_radius_set": 300
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
+    }
+   ],
+   "default_capstone": "open_palm"
+  }
+ }
+}
