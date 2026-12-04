@@ -96,3 +96,9 @@ func is_form() -> bool:
 @export var sch_no_skills := false
 ## A status: whoever hits its bearer is healed for this percent of the damage dealt.
 @export var sch_mend_on_hit_percent := 0
+## Assassin capstones: the wearer's hits do this percent more to an enemy under the status `asn_edge_need` (its id; empty:
+## any status); and the wearer's knives (Ranged Skills, Combo and Unique hits) and shadow beasts (familiars, Shades)
+## strike a second time for this percent of the hit.
+@export var asn_edge_percent := 0
+@export var asn_edge_need: StringName = &""
+@export var asn_twice_percent := 0

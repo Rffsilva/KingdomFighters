@@ -18,6 +18,23 @@
     "text": "Holds ground with zones and control."
    }
   ],
+  "assassin": [
+   {
+    "id": "blade",
+    "name": "Blade",
+    "text": "Precision: knives, cuts and one target."
+   },
+   {
+    "id": "shadow",
+    "name": "Shadow",
+    "text": "Intelligence: shadow beasts and frost."
+   },
+   {
+    "id": "phantom",
+    "name": "Phantom",
+    "text": "Fused: your Shades repeat your cuts."
+   }
+  ],
   "barbarian": [
    {
     "id": "wall",
@@ -163,7 +180,7 @@
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Keener Blade",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -172,95 +189,95 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cheap",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "venom",
+     "name": "Deeper Venom",
+     "text": "The Poison lasts 30% longer a rank.",
      "fx": {
-      "area": 10
+      "status": 30
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "id": "cool",
+     "name": "Quick Hands",
+     "text": "10% shorter cooldown a rank.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "cooldown_cut": 10
      },
-     "parent": "power",
+     "parent": "cheap",
      "ranks": 2
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "twin_fangs",
+     "name": "Twin Fangs",
+     "text": "No serpent: a second knife flies beside the first for the same damage, and the Poison lasts twice as long. Costs 10 more Mana.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "asn_no_part2": true,
+      "twin": 30,
+      "twin_percent": 100,
+      "status": 100,
+      "mana_add": 10
      },
-     "parent": "haste",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "blade"
     },
     {
-     "id": "pull",
-     "name": "Gathering",
-     "text": "Pulls enemies in instead of pushing them.",
+     "id": "nest_knife",
+     "name": "Nest Knife",
+     "text": "The serpent stays for 6 seconds and hunts on, biting for 6 damage and Poisoning. Costs 10 more Mana.",
      "fx": {
-      "pull": true
+      "asn_shade": 6,
+      "asn_look": "serpent",
+      "asn_shade_status": "poisoned",
+      "asn_shade_damage": 6,
+      "mana_add": 10
      },
-     "parent": "reach",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shadow"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "venom_bond",
+     "name": "Venom Bond",
+     "text": "For 6 seconds each Combo or Unique hit you land on a Poisoned enemy makes the serpent bite it for 150% of its bite.",
      "fx": {
-      "mark": 15
+      "echo_seconds": 6,
+      "echo_percent": 150,
+      "echo_need": "poisoned"
      },
-     "parent": "force",
-     "ranks": 1
-    },
-    {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
-     "fx": {
-      "range": 10
-     },
-     "parent": "pull",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "phantom"
     }
    ],
    "default": [
     "power",
-    "reach",
-    "haste",
-    "ruin",
-    "force",
-    "pull",
-    "mark",
-    "range"
-   ]
+    "cheap",
+    "venom",
+    "cool"
+   ],
+   "default_capstone": "venom_bond"
   },
   "res://data/specials/shadow_cat.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Claws",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -269,98 +286,90 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cheap",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "last",
+     "name": "Longer Hunt",
+     "text": "The cat stays 15% longer a rank.",
      "fx": {
-      "area": 10
+      "duration": 15
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "scent",
+     "name": "Keener Scent",
+     "text": "The cat sees 10% farther a rank.",
      "fx": {
-      "invuln": 4
+      "range": 10
      },
-     "parent": "power",
+     "parent": "cheap",
      "ranks": 2
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "two_cats",
+     "name": "Two Cats",
+     "text": "Two cats, each at 60% damage. Costs 10 more Mana.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "count": 2,
+      "count_percent": 60,
+      "mana_add": 10
      },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
-     "fx": {
-      "aftershock": 40
-     },
-     "parent": "reach",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "shadow"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "stalking_cat",
+     "name": "Stalking Cat",
+     "text": "The cat runs first to enemies already under a status (Poison, Slow, Root ...) and claws them 50% harder.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "asn_hunt": true,
+      "asn_prey": 50
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "blade"
+    },
+    {
+     "id": "cats_shadow",
+     "name": "Cat's Shadow",
+     "text": "When the cat's time ends it becomes a Shade for 5 seconds.",
+     "fx": {
+      "asn_shade": 5,
+      "asn_at": "end",
+      "asn_shade_damage": 8
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "phantom"
     }
    ],
    "default": [
     "power",
-    "reach",
-    "haste",
-    "brace",
-    "force",
-    "aftershock"
-   ]
+    "cheap",
+    "last",
+    "scent"
+   ],
+   "default_capstone": "cats_shadow"
   },
   "res://data/specials/knifepoint_rush.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Keener Cut",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -369,94 +378,91 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cheap",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "long",
+     "name": "Longer Rush",
+     "text": "The rush goes 10% farther a rank.",
+     "fx": {
+      "move": 10
+     },
+     "parent": "power",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "wide",
+     "name": "Wider Cut",
+     "text": "The cut reaches 10% wider a rank.",
      "fx": {
       "area": 10
      },
-     "parent": "power",
+     "parent": "cheap",
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "clean_cut",
+     "name": "Clean Cut",
+     "text": "No Shade: the cut makes the enemy Bleed and hits 40% harder.",
      "fx": {
-      "invuln": 4
+      "asn_no_part2": true,
+      "asn_status": "bleeding",
+      "damage": 40
      },
-     "parent": "power",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "blade"
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "standing_shade",
+     "name": "Standing Shade",
+     "text": "A Shade stays 5 seconds where the rush ends and cuts whoever comes near. Costs 10 more Mana.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "asn_shade": 5,
+      "asn_at": "move_end",
+      "asn_shade_damage": 10,
+      "mana_add": 10
      },
-     "parent": "haste",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shadow"
     },
     {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
+     "id": "echo_rush",
+     "name": "Echo Rush",
+     "text": "Every Shade you have rushes with you: it cuts everyone within 70 px of itself for 70% of the cut.",
      "fx": {
-      "add_status": true
+      "asn_cut": 70,
+      "asn_cut_radius": 70
      },
-     "parent": "reach",
-     "ranks": 1
-    },
-    {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "force",
-     "ranks": 1
-    },
-    {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
-     "fx": {
-      "range": 10
-     },
-     "parent": "afflict",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "phantom"
     }
    ],
    "default": [
     "power",
-    "reach",
-    "haste",
-    "brace",
-    "force",
-    "afflict",
-    "mark",
-    "range"
-   ]
+    "cheap",
+    "long",
+    "wide"
+   ],
+   "default_capstone": "echo_rush"
   },
   "res://data/specials/black_frost.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Colder Frost",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -465,95 +471,91 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "wide",
+     "name": "Wider Frost",
+     "text": "The ring is 10% wider a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "area": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "slow",
+     "name": "Deeper Frost",
+     "text": "The Slow lasts 30% longer a rank.",
+     "fx": {
+      "status": 30
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "cheap",
+     "name": "Thinner Cost",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
      },
      "parent": "",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "killing_frost",
+     "name": "Killing Frost",
+     "text": "For 8 seconds your hits do 20% more to Slowed enemies.",
      "fx": {
-      "area": 10
+      "asn_buff": "asn_killing_frost"
      },
-     "parent": "power",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "blade"
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "frost_ring",
+     "name": "Frost Ring",
+     "text": "The ring stays for 4 seconds, hurting and Slowing whoever stands in it. Costs 10 more Mana.",
      "fx": {
-      "invuln": 4
+      "asn_zone": 4,
+      "asn_at": "start",
+      "asn_zone_radius": 60,
+      "asn_zone_damage": 4,
+      "asn_zone_status": "slowed",
+      "mana_add": 10
      },
-     "parent": "power",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shadow"
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "frozen_shades",
+     "name": "Frozen Shades",
+     "text": "The ring also bursts from each Shade you have: 60% of the damage within 60 px of it, Slowing.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "asn_cut": 60,
+      "asn_cut_radius": 60
      },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "reach",
-     "ranks": 1
-    },
-    {
-     "id": "mend",
-     "name": "Warming",
-     "text": "Mends you as you cast it.",
-     "fx": {
-      "mend": 16
-     },
-     "parent": "force",
-     "ranks": 1
-    },
-    {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
-     "fx": {
-      "status": 40,
-      "damage": 5
-     },
-     "parent": "mark",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "phantom"
     }
    ],
    "default": [
     "power",
-    "reach",
-    "haste",
-    "brace",
-    "force",
-    "mark",
-    "mend",
-    "ruin"
-   ]
+    "wide",
+    "cheap",
+    "slow"
+   ],
+   "default_capstone": "killing_frost"
   },
   "res://data/specials/serpent_coil.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Tighter Coil",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -562,193 +564,183 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cheap",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "hold",
+     "name": "Longer Hold",
+     "text": "The enemy stays held 30% longer a rank.",
      "fx": {
-      "range": 10
+      "status": 30
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "cool",
+     "name": "Quick Hands",
+     "text": "10% shorter cooldown a rank.",
      "fx": {
-      "area": 10
+      "cooldown_cut": 10
      },
-     "parent": "power",
+     "parent": "cheap",
      "ranks": 2
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "id": "constrictor",
+     "name": "Constrictor",
+     "text": "The held enemy takes 150% of the hit again over 3 seconds.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "venom": 150,
+      "venom_seconds": 3
      },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "range",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "shadow"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "easy_prey",
+     "name": "Easy Prey",
+     "text": "For 8 seconds your hits do 30% more to held (Rooted) enemies.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "asn_buff": "asn_easy_prey"
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "blade"
+    },
+    {
+     "id": "two_coils",
+     "name": "Two Coils",
+     "text": "A second serpent springs from the Shade nearest you: 100% of the hit within 70 px of it, holding too.",
+     "fx": {
+      "asn_cut": 100,
+      "asn_cut_radius": 70,
+      "asn_cut_count": 1
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "phantom"
     }
    ],
    "default": [
     "power",
-    "range",
-    "haste",
-    "reach",
-    "ruin",
-    "mark"
-   ]
+    "cheap",
+    "hold",
+    "cool"
+   ],
+   "default_capstone": "constrictor"
   },
   "res://data/specials/umbral_step.tres": {
    "nodes": [
     {
-     "id": "potency",
-     "name": "Potency",
-     "text": "+10% healing and buff strength a rank.",
+     "id": "cheap",
+     "name": "Lighter Step",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "heal": 10,
-      "buff_power": 10
+      "cost": -10
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
+     "id": "far",
+     "name": "Farther Step",
+     "text": "The step goes 10% farther a rank.",
      "fx": {
-      "cost": -8
+      "move": 10
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "swift",
+     "name": "Longer Shadow",
+     "text": "The speed from the step lasts 30% longer a rank.",
      "fx": {
-      "range": 10
+      "buff": 30
      },
-     "parent": "potency",
+     "parent": "cheap",
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "pool",
+     "name": "Deeper Pool",
+     "text": "The pool left behind lasts 30% longer a rank.",
      "fx": {
-      "invuln": 4
+      "trail_seconds": 30
      },
-     "parent": "potency",
+     "parent": "far",
      "ranks": 2
     },
     {
-     "id": "reserve",
-     "name": "Reserve",
-     "text": "The buff lasts 15% longer a rank.",
+     "id": "ambush",
+     "name": "Ambush",
+     "text": "Your next hit within 4 seconds does 50% more.",
      "fx": {
-      "buff": 15
+      "stalk": 50
      },
-     "parent": "cool",
-     "ranks": 3
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "blade"
     },
     {
-     "id": "mend",
-     "name": "Warming",
-     "text": "Mends you as you cast it.",
+     "id": "dark_pool",
+     "name": "Dark Pool",
+     "text": "A second pool stays 5 seconds where you sank, hurting and Slowing. Costs 5 more Mana.",
      "fx": {
-      "mend": 16
+      "asn_zone": 5,
+      "asn_at": "start",
+      "asn_zone_radius": 70,
+      "asn_zone_damage": 4,
+      "asn_zone_status": "slowed",
+      "mana_add": 5
      },
-     "parent": "range",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shadow"
     },
     {
-     "id": "steady",
-     "name": "Steady",
-     "text": "+1 poise level for the buff.",
+     "id": "swap",
+     "name": "Swap",
+     "text": "Trades places with your farthest Shade, which then stands where you began, and leaves a new Shade for 5 seconds where you rise.",
      "fx": {
-      "buff_poise": 1
+      "asn_swap": true,
+      "asn_shade": 5,
+      "asn_at": "move_end",
+      "asn_shade_damage": 8
      },
-     "parent": "reserve",
-     "ranks": 1
-    },
-    {
-     "id": "ward",
-     "name": "Warded",
-     "text": "6 guarded frames a rank.",
-     "fx": {
-      "invuln": 6
-     },
-     "parent": "mend",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "phantom"
     }
    ],
    "default": [
-    "potency",
-    "range",
-    "cool",
-    "brace",
-    "reserve",
-    "mend",
-    "steady",
-    "ward"
-   ]
+    "cheap",
+    "far",
+    "swift",
+    "pool"
+   ],
+   "default_capstone": "ambush"
   },
   "res://data/specials/death_lotus.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Keener Knives",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -757,20 +749,19 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cheap",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "wide",
+     "name": "Wider Lotus",
+     "text": "The lotus reaches 10% wider a rank.",
      "fx": {
       "area": 10
      },
@@ -778,77 +769,74 @@
      "ranks": 2
     },
     {
-     "id": "last",
-     "name": "Lasting",
-     "text": "Stays out 25% longer a rank.",
+     "id": "slow",
+     "name": "Deeper Frost",
+     "text": "The Slow lasts 30% longer a rank.",
      "fx": {
-      "lasting": 25
+      "status": 30
      },
-     "parent": "power",
+     "parent": "cheap",
      "ranks": 2
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "steel_lotus",
+     "name": "Steel Lotus",
+     "text": "No frost: the knives fly twice as often and nothing is Slowed. Costs 10 more Mana.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "asn_no_part2": true,
+      "asn_no_status": true,
+      "asn_rehit": 100,
+      "mana_add": 10
      },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
-     "fx": {
-      "aftershock": 40
-     },
-     "parent": "reach",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "blade"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "winter_lotus",
+     "name": "Winter Lotus",
+     "text": "The frost stays as a ring of 110 px for 4 seconds, hurting and Slowing. Costs 10 more Mana.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "asn_zone": 4,
+      "asn_at": "start",
+      "asn_zone_radius": 110,
+      "asn_zone_damage": 4,
+      "asn_zone_status": "slowed",
+      "mana_add": 10
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "shadow"
+    },
+    {
+     "id": "lotus_of_shades",
+     "name": "Lotus of Shades",
+     "text": "Each Shade you have throws its own lotus: 40% of the damage within 110 px of it.",
+     "fx": {
+      "asn_cut": 40,
+      "asn_cut_radius": 110
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "phantom"
     }
    ],
    "default": [
     "power",
-    "reach",
-    "haste",
-    "last",
-    "force",
-    "aftershock"
-   ]
+    "cheap",
+    "wide",
+    "slow"
+   ],
+   "default_capstone": "lotus_of_shades"
   },
   "res://data/specials/nightmare_cat.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Fangs",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -857,99 +845,90 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cheap",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "id": "last",
+     "name": "Longer Hunt",
+     "text": "The cat stays 15% longer a rank.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "duration": 15
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "venom",
+     "name": "Deeper Poison",
+     "text": "The Poison lasts 30% longer a rank.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "status": 30
      },
-     "parent": "power",
+     "parent": "cheap",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "man_eater",
+     "name": "Man-eater",
+     "text": "One long pounce at 60% more damage that holds the enemy down (Rooted) for a moment. Gains a 6 second cooldown.",
      "fx": {
-      "area": 10
+      "single": true,
+      "swap_status": "rooted",
+      "damage": 60,
+      "cooldown": 360
      },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "pull",
-     "name": "Gathering",
-     "text": "Pulls enemies in instead of pushing them.",
-     "fx": {
-      "pull": true
-     },
-     "parent": "ruin",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "shadow"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "scent_of_blood",
+     "name": "Scent of Blood",
+     "text": "The cat runs first to enemies already under a status, and its bites make them Bleed instead of Poisoning.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "asn_hunt": true,
+      "swap_status": "bleeding"
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "blade"
+    },
+    {
+     "id": "nightmare_pack",
+     "name": "Nightmare Pack",
+     "text": "Each Shade you have joins the pounce: 50% of the damage within 70 px of it, Poisoning.",
+     "fx": {
+      "asn_cut": 50,
+      "asn_cut_radius": 70
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "phantom"
     }
    ],
    "default": [
     "power",
-    "ruin",
-    "haste",
-    "force",
-    "reach",
-    "pull"
-   ]
+    "cheap",
+    "last",
+    "venom"
+   ],
+   "default_capstone": "nightmare_pack"
   },
   "res://data/specials/assassinate.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Deeper Cut",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -958,94 +937,85 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cheap",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
-     "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
-     "fx": {
-      "area": 10
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
-     "fx": {
-      "invuln": 4
-     },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "unflinch",
-     "name": "Unflinching",
-     "text": "Hits cannot stop the cast.",
-     "fx": {
-      "hyperarmor": 50
-     },
-     "parent": "force",
-     "ranks": 1
-    },
-    {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "brace",
-     "ranks": 1
-    },
-    {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "far",
+     "name": "Longer Step",
+     "text": "The step goes 10% farther a rank.",
      "fx": {
       "range": 10
      },
-     "parent": "unflinch",
+     "parent": "power",
      "ranks": 2
+    },
+    {
+     "id": "hold",
+     "name": "Longer Wound",
+     "text": "The wound lasts 30% longer a rank.",
+     "fx": {
+      "status": 30
+     },
+     "parent": "cheap",
+     "ranks": 2
+    },
+    {
+     "id": "contract",
+     "name": "Contract",
+     "text": "If the target dies within 6 seconds, your Mana is paid back and Assassinate is ready again at once.",
+     "fx": {
+      "asn_contract": 6
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "blade"
+    },
+    {
+     "id": "from_the_dark",
+     "name": "From the Dark",
+     "text": "Twice the damage if a shadow beast of yours (a cat, a serpent, a Shade) stands within 90 px of the target.",
+     "fx": {
+      "asn_beast": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shadow"
+    },
+    {
+     "id": "two_blades",
+     "name": "Two Blades",
+     "text": "A Shade strikes the target again from the other side for 60% of the hit.",
+     "fx": {
+      "asn_blade": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "phantom"
     }
    ],
    "default": [
     "power",
-    "force",
-    "haste",
-    "reach",
-    "brace",
-    "unflinch",
-    "mark",
-    "range"
-   ]
+    "cheap",
+    "far",
+    "hold"
+   ],
+   "default_capstone": "contract"
   },
   "res://data/specials/viper_nest.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Fangs",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -1054,98 +1024,90 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cheap",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "last",
+     "name": "Longer Nest",
+     "text": "The serpents stay 15% longer a rank.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "duration": 15
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "venom",
+     "name": "Deeper Venom",
+     "text": "The Poison lasts 30% longer a rank.",
      "fx": {
-      "area": 10
+      "status": 30
      },
-     "parent": "power",
+     "parent": "cheap",
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "brood",
+     "name": "Brood",
+     "text": "Four small serpents, each at 50% damage. Costs 10 more Mana.",
      "fx": {
-      "invuln": 4
+      "count": 4,
+      "count_percent": 50,
+      "mana_add": 10
      },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "pull",
-     "name": "Gathering",
-     "text": "Pulls enemies in instead of pushing them.",
-     "fx": {
-      "pull": true
-     },
-     "parent": "force",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "shadow"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "open_veins",
+     "name": "Open Veins",
+     "text": "The serpents hunt enemies already under a status first and bite them 50% harder.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "asn_hunt": true,
+      "asn_prey": 50
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "blade"
+    },
+    {
+     "id": "shadow_nest",
+     "name": "Shadow Nest",
+     "text": "The serpents last 50% longer, and each Shade you have also bites everyone within 70 px of itself for 50%.",
+     "fx": {
+      "asn_cut": 50,
+      "asn_cut_radius": 70,
+      "duration": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "phantom"
     }
    ],
    "default": [
     "power",
-    "force",
-    "haste",
-    "reach",
-    "brace",
-    "pull"
-   ]
+    "cheap",
+    "last",
+    "venom"
+   ],
+   "default_capstone": "shadow_nest"
   },
   "res://data/specials/shadow_clones.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Shades",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -1154,94 +1116,89 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cheap",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "last",
+     "name": "Longer Night",
+     "text": "The Shades stay 15% longer a rank.",
      "fx": {
-      "area": 10
+      "duration": 15
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
-     "fx": {
-      "invuln": 4
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
-     "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
-     "fx": {
-      "add_status": true
-     },
-     "parent": "reach",
-     "ranks": 1
-    },
-    {
-     "id": "unflinch",
-     "name": "Unflinching",
-     "text": "Hits cannot stop the cast.",
-     "fx": {
-      "hyperarmor": 50
-     },
-     "parent": "force",
-     "ranks": 1
-    },
-    {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "sight",
+     "name": "Keener Hunt",
+     "text": "The Shades see 10% farther a rank.",
      "fx": {
       "range": 10
      },
-     "parent": "afflict",
+     "parent": "cheap",
      "ranks": 2
+    },
+    {
+     "id": "bodyguards",
+     "name": "Bodyguards",
+     "text": "The Shades never leave you: for 5 seconds each Combo or Unique hit you land makes them cut that enemy for 150% of their hit.",
+     "fx": {
+      "asn_stay": true,
+      "echo_seconds": 5,
+      "echo_percent": 150
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "blade"
+    },
+    {
+     "id": "long_night",
+     "name": "Long Night",
+     "text": "The Shades stay twice as long and can hit twice as many times.",
+     "fx": {
+      "asn_lasting": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shadow"
+    },
+    {
+     "id": "legion",
+     "name": "Legion",
+     "text": "Five Shades, each at 70% damage. Costs 10 more Mana.",
+     "fx": {
+      "count": 5,
+      "count_percent": 70,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "phantom"
     }
    ],
    "default": [
     "power",
-    "reach",
-    "haste",
-    "brace",
-    "force",
-    "afflict",
-    "unflinch",
-    "range"
-   ]
+    "cheap",
+    "last",
+    "sight"
+   ],
+   "default_capstone": "long_night"
   },
   "res://data/specials/ghost_kunai.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Kunai",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -1250,20 +1207,19 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cheap",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "far",
+     "name": "Farther Throw",
+     "text": "The kunai flies 10% farther a rank.",
      "fx": {
       "range": 10
      },
@@ -1271,546 +1227,468 @@
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "wide",
+     "name": "Wider Kunai",
+     "text": "The kunai is 10% wider a rank.",
      "fx": {
-      "area": 10
+      "span": 10
      },
-     "parent": "power",
+     "parent": "cheap",
      "ranks": 2
     },
     {
-     "id": "seek",
-     "name": "Hunting",
-     "text": "Its shots home in on the nearest enemy.",
+     "id": "kunai_fan",
+     "name": "Kunai Fan",
+     "text": "Three kunai in a fan, each at 70% damage. Costs 10 more Mana.",
      "fx": {
-      "seek": true
+      "shots": 3,
+      "shot_percent": 70,
+      "shot_fan": true,
+      "mana_add": 10
      },
-     "parent": "haste",
-     "ranks": 1
-    },
-    {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
-     "fx": {
-      "add_status": true
-     },
-     "parent": "range",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "blade"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "ghost_chain",
+     "name": "Ghost Chain",
+     "text": "Every enemy it pierces is Slowed.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "swap_status": "slowed"
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "shadow"
+    },
+    {
+     "id": "shade_marker",
+     "name": "Shade Marker",
+     "text": "Leaves a Shade for 5 seconds where it lands.",
+     "fx": {
+      "asn_shade": 5,
+      "asn_at": "end",
+      "asn_shade_damage": 8
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "phantom"
     }
    ],
    "default": [
     "power",
-    "range",
-    "haste",
-    "reach",
-    "seek",
-    "afflict"
-   ]
+    "cheap",
+    "far",
+    "wide"
+   ],
+   "default_capstone": "ghost_chain"
   },
   "res://data/supers/raven_storm.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Hungrier Ravens",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "wide",
-     "name": "Wider Flock",
-     "text": "Raven Storm covers 30% more ground.",
+     "id": "last",
+     "name": "Longer Storm",
+     "text": "The ravens stay 15% longer a rank.",
      "fx": {
-      "span": 30
+      "duration": 15
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Long Flight",
-     "text": "Raven Storm's shots and what it inflicts last 50% longer.",
+     "id": "cost",
+     "name": "Thinner Gauge",
+     "text": "Uses 10% less of the Super gauge a rank.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "cost": -10
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "far",
-     "name": "Ravens Range Far",
-     "text": "Raven Storm reaches 30% farther.",
+     "id": "murder_of_crows",
+     "name": "Murder of Crows",
+     "text": "Twelve small birds cover the field, each at 25% damage.",
      "fx": {
-      "range": 30
+      "count": 12,
+      "count_percent": 25
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shadow"
     },
     {
-     "id": "pull",
-     "name": "Murder Gathers",
-     "text": "Raven Storm pulls enemies in instead of knocking them away.",
+     "id": "raven_king",
+     "name": "Raven King",
+     "text": "No flock: you ride one great raven for 260 px, diving where you aim, and land on everyone it dives onto for 600% of the Super's hit.",
      "fx": {
-      "pull": true
+      "asn_ride": 260,
+      "asn_ride_burst": 600
      },
-     "parent": "wide",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "blade"
     },
     {
-     "id": "stun",
-     "name": "Black Wings Shock",
-     "text": "Raven Storm deals 10% more damage.",
+     "id": "messenger",
+     "name": "Messenger",
+     "text": "Each raven becomes a Shade for 6 seconds where its time ends.",
      "fx": {
-      "damage": 10
+      "asn_shade": 6,
+      "asn_at": "end",
+      "asn_shade_damage": 10
      },
-     "parent": "linger",
-     "ranks": 1
-    },
-    {
-     "id": "swift",
-     "name": "Quick Cawing",
-     "text": "Raven Storm starts and recovers faster.",
-     "fx": {
-      "startup": -3,
-      "recovery": -5
-     },
-     "parent": "far",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "phantom"
     }
    ],
    "default": [
     "power",
-    "cool",
-    "wide",
-    "linger",
-    "far",
-    "pull",
-    "stun",
-    "swift"
-   ]
+    "last",
+    "cost"
+   ],
+   "default_capstone": "messenger"
   },
   "res://data/supers/shadow_dance.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Dance",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "mark",
-     "name": "Dancer's Mark",
-     "text": "Shadow Dance Marks who it hits: the whole party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
      "id": "wide",
-     "name": "Wider Floor",
-     "text": "Shadow Dance covers 30% more ground.",
+     "name": "Wider Cut",
+     "text": "The cuts reach 10% wider a rank.",
      "fx": {
-      "span": 30
+      "area": 10
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "status",
-     "name": "Shadow Cuts",
-     "text": "Shadow Dance makes who it hits Bleed.",
+     "id": "cost",
+     "name": "Thinner Gauge",
+     "text": "Uses 10% less of the Super gauge a rank.",
      "fx": {
-      "set_status": "bleeding"
+      "cost": -10
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "far",
-     "name": "Long Waltz",
-     "text": "Shadow Dance reaches 30% farther.",
+     "id": "dance_partners",
+     "name": "Dance Partners",
+     "text": "A Shade stays 8 seconds at every stop, and at the last dash each Shade cuts everyone within 90 px of itself for 80%.",
      "fx": {
-      "range": 30
+      "asn_links_shade": 8,
+      "asn_links_at": "move_end",
+      "asn_links_shade_damage": 8,
+      "asn_tail_cut": 80,
+      "asn_tail_cut_radius": 90
      },
-     "parent": "mark",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "phantom"
     },
     {
-     "id": "pull",
-     "name": "Dark Pull",
-     "text": "Shadow Dance pulls enemies in instead of knocking them away.",
+     "id": "pitch_black",
+     "name": "Pitch Black",
+     "text": "The dark pools join into one at the last stop: 130 px, 6 seconds, Poisoning and Slowing whoever stands in it.",
      "fx": {
-      "pull": true
+      "asn_tail_zone": 6,
+      "asn_tail_at": "move_end",
+      "asn_tail_zone_radius": 130,
+      "asn_tail_zone_damage": 6,
+      "asn_tail_zone_status": "poisoned",
+      "asn_tail_zone_core": "slowed"
      },
-     "parent": "wide",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shadow"
     },
     {
-     "id": "stun",
-     "name": "Dizzy Steps",
-     "text": "Shadow Dance deals 10% more damage.",
+     "id": "blade_waltz",
+     "name": "Blade Waltz",
+     "text": "Every dash makes the enemy Bleed, and the last dash hits 50% harder for each enemy on the field under a status.",
      "fx": {
-      "damage": 10
+      "asn_links_status": "bleeding",
+      "asn_tail_finale": 50
      },
-     "parent": "status",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "blade"
     }
    ],
    "default": [
     "power",
-    "cool",
-    "mark",
     "wide",
-    "status",
-    "far",
-    "pull",
-    "stun"
-   ]
+    "cost"
+   ],
+   "default_capstone": "pitch_black"
   },
   "res://data/supers/final_contract.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Contract",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "mark",
-     "name": "Contract Mark",
-     "text": "Final Contract Marks who it hits: the whole party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "wide",
-     "name": "Wide Signature",
-     "text": "Final Contract covers 30% more ground.",
-     "fx": {
-      "span": 30
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "linger",
-     "name": "Long Terms",
-     "text": "Final Contract's shots and what it inflicts last 50% longer.",
-     "fx": {
-      "duration": 50,
-      "status": 50
-     },
-     "parent": "cool",
-     "ranks": 1
-    },
-    {
      "id": "far",
-     "name": "Far Blink",
-     "text": "Final Contract reaches 30% farther.",
+     "name": "Longer Step",
+     "text": "The blink goes 10% farther a rank.",
      "fx": {
-      "range": 30
+      "range": 10
      },
-     "parent": "mark",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "pull",
-     "name": "Binding Clause",
-     "text": "Final Contract pulls enemies in instead of knocking them away.",
+     "id": "cost",
+     "name": "Thinner Gauge",
+     "text": "Uses 10% less of the Super gauge a rank.",
      "fx": {
-      "pull": true
+      "cost": -10
      },
-     "parent": "wide",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "stun",
-     "name": "Sealed Fate",
-     "text": "Final Contract deals 10% more damage.",
+     "id": "blood_price",
+     "name": "Blood Price",
+     "text": "The cut does 1% more for each 1% of your Health missing, up to 100% more.",
      "fx": {
-      "damage": 10
+      "asn_blood": 100
      },
-     "parent": "linger",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "blade"
+    },
+    {
+     "id": "fine_print",
+     "name": "Fine Print",
+     "text": "When the target dies the contract passes to the nearest enemy within 400 px for 8 seconds, up to twice, paying back half as much each time.",
+     "fx": {
+      "asn_pass": 2
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shadow"
+    },
+    {
+     "id": "co_signed",
+     "name": "Co-signed",
+     "text": "Every Shade you have signs with a cut of its own: 100% of the cut within 70 px of it.",
+     "fx": {
+      "asn_cut": 100,
+      "asn_cut_radius": 70
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "phantom"
     }
    ],
    "default": [
     "power",
-    "cool",
-    "mark",
-    "wide",
-    "linger",
     "far",
-    "pull",
-    "stun"
-   ]
+    "cost"
+   ],
+   "default_capstone": "fine_print"
   },
   "res://data/supers/thousand_shadows.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Shadows",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "mark",
-     "name": "Shadow-marked Foes",
-     "text": "Thousand Shadows Marks who it hits: the whole party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
      "id": "wide",
-     "name": "Wider Throng",
-     "text": "Thousand Shadows covers 30% more ground.",
+     "name": "Wider Flurry",
+     "text": "The flurry reaches 10% wider a rank.",
      "fx": {
-      "span": 30
+      "area": 10
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Lingering Doubles",
-     "text": "Thousand Shadows's shots and what it inflicts last 50% longer.",
+     "id": "cost",
+     "name": "Thinner Gauge",
+     "text": "Uses 10% less of the Super gauge a rank.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "cost": -10
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "stun",
-     "name": "Bewildered Victims",
-     "text": "Thousand Shadows deals 10% more damage.",
+     "id": "army_of_me",
+     "name": "Army of Me",
+     "text": "For 8 seconds every Special you use is also cut by each Shade you have: 50% of it within 90 px of the Shade.",
      "fx": {
-      "damage": 10
+      "asn_copy": 8,
+      "asn_copy_percent": 50
      },
-     "parent": "mark",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "phantom"
     },
     {
-     "id": "swift",
-     "name": "Quick Return",
-     "text": "Thousand Shadows starts and recovers faster.",
+     "id": "night_without_end",
+     "name": "Night Without End",
+     "text": "Everything the flurry hits is Slowed, and for 6 seconds monsters pick someone else to aim at.",
      "fx": {
-      "startup": -2,
-      "recovery": -3
+      "asn_links_status": "slowed",
+      "unseen": 6
      },
-     "parent": "wide",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shadow"
     },
     {
-     "id": "brutal",
-     "name": "Thousand Edges",
-     "text": "Thousand Shadows deals 20% more damage.",
+     "id": "thousand_cuts",
+     "name": "Thousand Cuts",
+     "text": "All of them on one enemy: the flurry shrinks to 60 px around you and hits 150% harder.",
      "fx": {
-      "damage": 20
+      "asn_focus": 150,
+      "asn_focus_radius": 60
      },
-     "parent": "linger",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "blade"
     }
    ],
    "default": [
     "power",
-    "cool",
-    "mark",
     "wide",
-    "linger",
-    "stun",
-    "swift",
-    "brutal"
-   ]
+    "cost"
+   ],
+   "default_capstone": "army_of_me"
   },
   "res://data/supers/eclipse.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Darker Eclipse",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "mark",
-     "name": "Sunless Mark",
-     "text": "Eclipse Marks who it hits: the whole party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "seek",
-     "name": "Shadow Hunts",
-     "text": "Eclipse's shots home in on the nearest enemy.",
-     "fx": {
-      "seek": true
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "follow",
-     "name": "Umbra Follows",
-     "text": "Eclipse's zone follows you instead of staying where it landed.",
-     "fx": {
-      "follow": true
-     },
-     "parent": "cool",
-     "ranks": 1
-    },
-    {
      "id": "wide",
-     "name": "Total Eclipse",
-     "text": "Eclipse covers 30% more ground.",
+     "name": "Wider Eclipse",
+     "text": "The eclipse is 10% wider a rank.",
      "fx": {
-      "span": 30
+      "span": 10
      },
-     "parent": "mark",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Long Totality",
-     "text": "Eclipse's shots and what it inflicts last 50% longer.",
+     "id": "cost",
+     "name": "Thinner Gauge",
+     "text": "Uses 10% less of the Super gauge a rank.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "cost": -10
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "far",
-     "name": "Far Corona",
-     "text": "Eclipse reaches 30% farther.",
+     "id": "totality",
+     "name": "Totality",
+     "text": "Five Shades stand 6 seconds under the eclipse and hunt everyone in it, 10 damage each.",
      "fx": {
-      "range": 30
+      "asn_shade": 6,
+      "asn_at": "start",
+      "asn_shade_count": 5,
+      "asn_shade_damage": 10,
+      "asn_shade_range": 500
      },
-     "parent": "follow",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "phantom"
+    },
+    {
+     "id": "corona",
+     "name": "Corona",
+     "text": "The rim burns: everyone it hits Burns and is pulled twice as hard to the middle.",
+     "fx": {
+      "swap_status": "burning",
+      "knock": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "blade"
+    },
+    {
+     "id": "new_moon",
+     "name": "New Moon",
+     "text": "When the eclipse ends, everyone in it is frozen solid (Rooted) for a moment and takes 80% of its hit.",
+     "fx": {
+      "expire_burst": 80,
+      "expire_status": "rooted"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shadow"
     }
    ],
    "default": [
     "power",
-    "cool",
-    "mark",
-    "seek",
-    "follow",
     "wide",
-    "linger",
-    "far"
-   ]
+    "cost"
+   ],
+   "default_capstone": "totality"
   },
   "res://data/specials/skull_cracker.tres": {
    "nodes": [

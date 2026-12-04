@@ -467,6 +467,17 @@ var sch_again: ActionData
 var sch_hymn := false
 var sch_log: Array[int] = [0, 0, 0, 0, 0]
 var sch_log_tick := 0
+## Assassin capstones (AssassinRules): the action serial whose first active frame was handled; the copy window (every
+## Special is also cut by each Shade); a contract this fighter bears (who made it, passes left, what it pays back).
+var asn_serial := -1
+var asn_copy_ticks := 0
+var asn_copy_percent := 0
+var asn_contract_ticks := 0
+var asn_contract_by := -1
+var asn_contract_left := 0
+var asn_contract_mana_milli := 0
+var asn_contract_slot := -1
+var asn_contract_super_milli := 0
 
 
 func _init(fighter_stats: FighterStats, stat_rules: StatRules = null) -> void:
@@ -642,6 +653,8 @@ func snapshot() -> String:
 	# The Scholar's state, in a statement of its own.
 	if sch_verse_left > 0 or sch_book_ticks > 0 or sch_again != null or sch_hymn or sch_log_tick > 0 or sch_log.any(func(x): return x > 0):
 		text += "|s%d|%d|%d|%d|%d|%d|%s|%s|%s|%d" % [sch_verse_left, sch_verse_ticks, sch_verse_n, sch_book_left, sch_book_ticks, sch_book_burn, sch_again.id if sch_again else &"-", sch_hymn, sch_log, sch_log_tick]
+	if asn_serial >= 0 or asn_copy_ticks > 0 or asn_contract_ticks > 0:
+		text += "|a%d|%d|%d|%d|%d|%d" % [asn_serial, asn_copy_ticks, asn_copy_percent, asn_contract_ticks, asn_contract_by, asn_contract_left]
 	return text
 
 

@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"final_contract"
 display_name = "Final Contract"
-description = "Seals the contract: a blink, one perfect cut through the enemy and a Mark the whole party feeds on."
+description = "Seals the contract: a blink and one perfect cut through the enemy, and a contract on its head: if it dies within eight seconds, the Super is paid back."
 required_class = 4
 kind = 0
 startup = 10
@@ -21,6 +21,7 @@ half_width = 26
 push_distance = 60
 push_frames = 10
 super_cost = 1
+asn_contract_seconds = 8
 is_gauge_move = true
 hit_status = ExtResource("2_ref")
 mark_percent = 40

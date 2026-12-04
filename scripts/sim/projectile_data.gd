@@ -141,3 +141,5 @@ func radius_at(age: int) -> int:
 @export var pulse_who := 0
 ## The Scholar's jury: a SEEK familiar hunts the k-th enemy nearest its OWNER (k its slot), so each owl keeps its own enemy.
 @export var sch_jury := false
+## Assassin capstones: a familiar (or Shade) that hunts an enemy already under a status first, like a Shade a Marked one.
+@export var asn_prey := false

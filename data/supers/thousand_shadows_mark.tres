@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/thousand_shadows_shades.tres" id="2_ref"]
 
 [resource]
 script = ExtResource("1_script")
@@ -19,5 +20,7 @@ push_distance = 140
 push_frames = 16
 is_gauge_move = true
 cancels_anything = true
+companion = ExtResource("2_ref")
+asn_where = 1
 mark_percent = 40
 mark_frames = 480

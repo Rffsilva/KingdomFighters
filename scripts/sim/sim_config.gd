@@ -269,3 +269,8 @@ extends Resource
 @export var sch_mend_radius_px := 140
 ## A hit with `sch_weak_percent` does more to a target under this percent of its Health.
 @export var sch_weak_health_percent := 50
+@export_group("Assassin capstones")
+## Px: how near a familiar or Shade must stand to a target to be "on" it (From the Dark); how far a contract goes on
+## to the nearest enemy (Fine Print).
+@export var asn_beast_radius_px := 90
+@export var asn_pass_range_px := 400
