@@ -7,7 +7,7 @@ extends SceneTree
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
-const BOW: WeaponData = preload("res://data/weapons/hunting_bow/hunting_bow.tres")
+const BOW: WeaponData = preload("res://data/weapons/galewing_recurve/poacher_shortbow.tres")
 const SOUTH := 2  # Facing.from_offset(0, 1), checked in _init
 
 var _failures: Array[String] = []

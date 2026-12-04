@@ -21,7 +21,7 @@ const SIDE_SLACK := 30
 ## A move whose hitbox reaches no more than this past the body.
 const BODY_ONLY_REACH := 4
 ## A Skill's hitbox does not depend on the weapon in hand: it passes when one of these reaches it.
-const SKILL_WEAPONS := ["fists", "rusted_sword", "spear", "bone_halberd", "greatmaul"]
+const SKILL_WEAPONS := ["fists", "rusted_sword", "elderthorn_spear", "bone_halberd", "greatmaul"]
 ## Px the drawing may move relative to the sim in one tick (the step into a strike, a hop).
 const MAX_JUMP := 16.0
 ## Recovery frames a move needs for its step-in to ease out (shorter ones are chain links).
