@@ -198,6 +198,8 @@ extends Resource
 @export var land_burst_push_px := 80
 @export var land_burst_push_frames := 12
 @export var after_zone_radius_px := 120
+## Cat's Grace (ActionData.snap_next_seconds): the frames of its cast bar the next Skill with a cast bar still plays.
+@export var snap_cast_frames := 10
 ## Walking speed, in percent, while an automatic attack plays (one that
 ## doesn't move the fighter itself).
 @export var auto_walk_percent := 70

@@ -98,6 +98,14 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 ## Neutral Skills: their built-in stat scaling (none = no scaling).
 @export var own_scaling: StatScaling
 
+## Two-part Skills (the hybrid classes, docs/content/skill-tree-capstones-spec.md "Two-part hybrid Skills"): a second
+## part that plays in the same press and adds its damage to every hit of this action. The part is an ActionData of
+## its own that only gives a damage kind (its `required_class`) and a stat (the class's, or its `requires_*`) with a
+## base (`damage` for Magic and Holy, `damage_percent` for Melee and Ranged); this action's own fields are the
+## first part, so the first part scales with one parent's stat and the second with the other's. Its requirements
+## count toward the Skill's. Its frames, status and shape are not used (this action's are).
+@export var part2: ActionData
+
 @export_group("Requirements")
 ## Specials and Supers: the stat points needed to learn and use
 ## the Skill (see docs/design/soft-classes/archetypes.md). Shown in the
@@ -370,10 +378,16 @@ func base_requirement(points: int) -> int:
 ## ones above 0).
 func requirements() -> Array:
 	var out := []
-	for pair in [["Str", requires_strength], ["Int", requires_intelligence], ["Prec", requires_dexterity],
-			["Spirit", requires_spirit]]:
-		if pair[1] > 0:
-			out.append([pair[0], base_requirement(pair[1])])
+	for pair in [["Str", requires_strength, "strength"], ["Int", requires_intelligence, "intelligence"],
+			["Prec", requires_dexterity, "dexterity"], ["Spirit", requires_spirit, "spirit"]]:
+		var points: int = pair[1]
+		# A two-part Skill asks for the stats of its second part too (the larger when both name one), and so
+		# does a trail of another kind (Thornpath Charge's thorns).
+		for other in [part2, trail_action]:
+			if other != null:
+				points = maxi(points, int(other.get("requires_" + pair[2])))
+		if points > 0:
+			out.append([pair[0], base_requirement(points)])
 	return out
 
 
@@ -389,8 +403,11 @@ func is_body_skill() -> bool:
 
 ## Whether `s` has the stats this Skill requires.
 func requirements_met(s: FighterStats) -> bool:
-	return (s.strength >= base_requirement(requires_strength) and s.intelligence >= base_requirement(requires_intelligence)
-		and s.dexterity >= base_requirement(requires_dexterity) and s.spirit >= base_requirement(requires_spirit))
+	var have := {"Str": s.strength, "Int": s.intelligence, "Prec": s.dexterity, "Spirit": s.spirit}
+	for pair in requirements():
+		if int(have[pair[0]]) < int(pair[1]):
+			return false
+	return true
 
 
 func requirements_text() -> String:
@@ -446,3 +463,32 @@ static func weapon_class_name(c: WeaponClass) -> String:
 @export var beam_unit: StringName
 @export var beam_width_px := 40
 @export var beam_damage := 0
+
+@export_group("Druid capstones")
+## Echo (docs/content/skill-tree-capstones-spec.md, "Druid"): for `echo_seconds` after the Skill starts, every Combo or
+## Unique hit of the user on an enemy also deals an echo: `echo_percent` of the Skill's own hit damage (of its second
+## part, or its trail's thorns when it has none of its own), and `echo_hit_percent` of the hit's own damage. Only on a
+## target under the status `echo_need` when set, and at most `echo_hits` times (0: no limit). Wolves that bite along,
+## hornets that sting, roots that burst.
+@export var echo_seconds := 0
+@export var echo_percent := 0
+@export var echo_hit_percent := 0
+@export var echo_need: StringName = &""
+@export var echo_hits := 0
+## Spread: a hit that puts this Skill's status on a target not already under it puts it on every other enemy within
+## `spread_radius` px of the target too, for `spread_percent` of its time.
+@export var spread_radius := 0
+@export var spread_percent := 100
+## The hit does this percent more to a target held by Rooted.
+@export var held_bonus_percent := 0
+## For this many seconds after the Skill starts, the user's next Skill with a cast bar skips it (SimConfig.cast_snap_startup frames remain).
+@export var snap_next_seconds := 0
+## The user's familiars (a Skill's projectile that hunts on its own) hit this percent harder for this many seconds after the Skill starts.
+@export var familiar_boost_percent := 0
+@export var familiar_boost_seconds := 0
+## A trail's tiles hit this percent harder for every enemy the Skill's own hit has trampled so far.
+@export var trail_grow_percent := 0
+## Each blow of a barrage (rehit_interval) comes this many frames sooner than the one before (never under 2 frames apart).
+@export var rehit_ramp := 0
+## The buff goes to allies within buff_radius as this copy instead of the user's own.
+@export var buff_ally: BuffData

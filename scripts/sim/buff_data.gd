@@ -57,3 +57,9 @@ extends Resource
 
 func is_form() -> bool:
 	return form_moves != null
+
+
+## Druid capstones: a status put on whoever the wearer hits with a Combo or Unique (the Wolf's bites), and the
+## percent the wearer's Specials cost in Mana while it lasts (100: no change).
+@export var hit_status: BuffData
+@export var spell_cost_percent := 100
