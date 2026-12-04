@@ -101,7 +101,8 @@
      "capstone": true,
      "style": ""
     }
-   ]
+   ],
+   "default_capstone": "searing_light"
   },
   "res://data/specials/holy_spark.tres": {
    "nodes": [
@@ -182,7 +183,8 @@
      "capstone": true,
      "style": "shepherd"
     }
-   ]
+   ],
+   "default_capstone": "spark_of_life"
   },
   "res://data/specials/consecrate.tres": {
    "nodes": [
@@ -264,7 +266,8 @@
      "capstone": true,
      "style": "warden"
     }
-   ]
+   ],
+   "default_capstone": "hallowed_ground"
   },
   "res://data/specials/shove_of_faith.tres": {
    "nodes": [
@@ -344,7 +347,8 @@
      "capstone": true,
      "style": "shepherd"
     }
-   ]
+   ],
+   "default_capstone": "shared_faith"
   },
   "res://data/specials/pillar_of_dawn.tres": {
    "nodes": [
@@ -425,7 +429,8 @@
      "capstone": true,
      "style": "shepherd"
     }
-   ]
+   ],
+   "default_capstone": "beacon"
   },
   "res://data/specials/renewing_aura.tres": {
    "nodes": [
@@ -508,7 +513,8 @@
      "capstone": true,
      "style": ""
     }
-   ]
+   ],
+   "default_capstone": "thorned_aura"
   },
   "res://data/specials/lightwing_dash.tres": {
    "nodes": [
@@ -590,7 +596,8 @@
      "capstone": true,
      "style": "warden"
     }
-   ]
+   ],
+   "default_capstone": "mercy_trail"
   },
   "res://data/specials/martyrs_stand.tres": {
    "nodes": [
@@ -674,7 +681,8 @@
      "capstone": true,
      "style": ""
     }
-   ]
+   ],
+   "default_capstone": "vigil"
   },
   "res://data/specials/wings_of_mercy.tres": {
    "nodes": [
@@ -754,7 +762,8 @@
      "capstone": true,
      "style": "warden"
     }
-   ]
+   ],
+   "default_capstone": "sheltering_wings"
   },
   "res://data/specials/radiant_lance.tres": {
    "nodes": [
@@ -837,7 +846,8 @@
      "capstone": true,
      "style": "battle_priest"
     }
-   ]
+   ],
+   "default_capstone": "lance_of_mercy"
   },
   "res://data/specials/sacred_heart.tres": {
    "nodes": [
@@ -920,7 +930,8 @@
      "capstone": true,
      "style": "battle_priest"
     }
-   ]
+   ],
+   "default_capstone": "heartbeat"
   },
   "res://data/specials/miracle.tres": {
    "nodes": [
@@ -1002,7 +1013,8 @@
      "capstone": true,
      "style": "warden"
     }
-   ]
+   ],
+   "default_capstone": "last_hope"
   }
  }
 }

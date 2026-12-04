@@ -197,7 +197,7 @@ func _refresh() -> void:
 	_xp_bar.value = prog.x if prog.y > 0 else 1
 	_xp_text.text = "%d / %d XP" % [prog.x, prog.y] if prog.y > 0 else "Top level"
 	_points.text = "%d" % sheet.points_left(skill)
-	_points.tooltip_text = "Points left: they follow the default path until you spend them."
+	_points.tooltip_text = "Points left: they follow the default build until you spend them."
 	_budget_text.text = "%d / %d" % [_active_count(), SkillUpgrades.nodes_paid(budget)]
 	_budget_text.tooltip_text = "Budget %d: your Strength, Precision, Intelligence and Spirit added up. %d each active node." % [
 		budget, SkillUpgrades.node_cost()]
@@ -363,10 +363,16 @@ func _style_color(style_id: String) -> Color:
 	return colors[i % colors.size()] if not colors.is_empty() else STYLE.grace
 
 
+## Whether the player chose a capstone of this tree themselves (the default build's does not
+## count: any of the three can still be taken in its place).
+func _own_capstone() -> bool:
+	return SkillUpgrades.capstone_taken(skill, sheet.upgrades.get(skill.data_path(), []))
+
+
 ## Whether capstone `n` can be taken now: the tree holds its points and no capstone is taken.
 func _capstone_open(n: Dictionary, plan: Dictionary) -> bool:
 	return SkillUpgrades.rank_of(plan.all, str(n.id)) > 0 or (
-		plan.all.size() >= SkillUpgrades.capstone_points() and not SkillUpgrades.capstone_taken(skill, plan.all))
+		plan.all.size() >= SkillUpgrades.capstone_points() and not _own_capstone())
 
 
 func _node_button(n: Dictionary, plan: Dictionary) -> Button:
@@ -386,11 +392,13 @@ func _node_button(n: Dictionary, plan: Dictionary) -> Button:
 	var reachable: bool = n.parent == "" or SkillUpgrades.rank_of(plan.all, str(n.parent)) > 0
 	if SkillUpgrades.is_capstone(n):
 		reachable = _capstone_open(n, plan)
-		if ranks == 0 and SkillUpgrades.capstone_taken(skill, plan.all):
+		if ranks == 0 and _own_capstone():
 			b.modulate = Color(1, 1, 1, 0.35)
 			b.disabled = false
 		elif ranks == 0 and not reachable:
 			b.text += "\n%d points needed" % SkillUpgrades.capstone_points()
+		elif ranks > 0 and own == 0:
+			b.text += "\nDefault"
 	if ranks == 0:
 		if b.modulate.a == 1.0:
 			b.modulate = Color(1, 1, 1, 0.8 if reachable else 0.5)
@@ -422,7 +430,7 @@ func _show_node(id: String) -> void:
 	if id in plan.off:
 		lines += "\nInactive: the budget pays for %d nodes." % SkillUpgrades.nodes_paid(
 			SkillUpgrades.budget_of(fighter) if fighter != null else SkillUpgrades.budget_of(sheet.fighter_stats()))
-	elif SkillUpgrades.is_capstone(n) and ranks == 0 and SkillUpgrades.capstone_taken(skill, plan.all):
+	elif SkillUpgrades.is_capstone(n) and ranks == 0 and _own_capstone():
 		lines += "\nYou took another capstone. Reset the tree to choose again."
 	elif SkillUpgrades.is_capstone(n) and ranks == 0 and plan.all.size() < SkillUpgrades.capstone_points():
 		lines += "\n%d points needed in this tree first." % SkillUpgrades.capstone_points()
@@ -450,7 +458,7 @@ func _on_node(id: String) -> void:
 		var plan: Dictionary = _plan.get(skill.data_path(), {"all": []})
 		if SkillUpgrades.rank_of(sheet.upgrades.get(skill.data_path(), []), id) >= SkillUpgrades.max_rank(skill, id):
 			_say.text = "That node is full."
-		elif SkillUpgrades.is_capstone(SkillUpgrades.node(skill, id)) and SkillUpgrades.capstone_taken(skill, plan.all):
+		elif SkillUpgrades.is_capstone(SkillUpgrades.node(skill, id)) and _own_capstone():
 			_say.text = "You took another capstone. Reset the tree to choose again."
 		elif SkillUpgrades.is_capstone(SkillUpgrades.node(skill, id)) and plan.all.size() < SkillUpgrades.capstone_points():
 			_say.text = "%d points needed in this tree first." % SkillUpgrades.capstone_points()

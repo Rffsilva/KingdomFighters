@@ -15,7 +15,7 @@ Ricardo's rule (2026-12-04): every tree is designed by hand. Plain nodes are sma
 5. **Look**: `xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/skill_tree_shots.gd -- out.png class=<class> skill=<n> capstone=<id>`.
 
 ## Gotchas
-- A capstone is never on the default path and opens at `capstone_points` (6) points.
+- A capstone opens at `capstone_points` (6) points. **Default build** (Ricardo, 2026-12-04): every tree names a `default_capstone`; the default build (`SkillUpgrades.default_picks`) takes it by itself at the seventh point, so a Skill the player never opens still gets a capstone. The player's own capstone wins over it; the tree screen marks it "Default" and lets any of the three be taken in its place. Pick the one that is pure upside solo: no new button habit, no added cost. Set it as `default_capstone` on the tree in `tools/data/skill_trees_hand.json` (the generator refuses a tree without one).
 - A hand tree replaces the Skill's generated cast nodes: give a CAST Skill its cast choice as a capstone (instant with a cooldown, or a longer cast that hits harder).
 - `charges` only does something on a Skill with a cooldown.
 - In sim tests turn `health_regen` off (it swamps heal deltas); `infinite_specials` resets cooldowns every tick; test `damage > 0`, not `damage_percent` (it defaults above 0).
