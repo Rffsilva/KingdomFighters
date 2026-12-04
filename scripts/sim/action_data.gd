@@ -656,3 +656,11 @@ static func weapon_class_name(c: WeaponClass) -> String:
 @export var trample_damage_percent := 0
 @export var echo_splash := 0
 @export var self_status: BuffData
+
+@export_group("Scholar capstones")
+## A two-part Skill's second part (ActionData.part2) that heals (the Scholar's Illuminated Bolt and Owl of Mercy): its
+## damage number is not dealt but healed, by whoever `sch_mend_who` names: 0 the ally nearest to the enemy the hit
+## landed on (the user too), 1 the user, 2 the most wounded ally within SimConfig.sch_mend_range_px of the user, 3 every
+## ally within that range of the user, 4 every ally within SimConfig.sch_mend_radius_px of the enemy hit.
+@export var sch_mends := false
+@export var sch_mend_who := 0

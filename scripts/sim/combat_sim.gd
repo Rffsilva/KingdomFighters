@@ -659,7 +659,7 @@ func _school_grow(f: FighterState, amount: int, keys: Array) -> int:
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	var total := _part_damage_milli(f, a, a, melee)
 	# Two-part Skills (hybrid classes, ActionData.part2): the second part has its own damage kind and stat.
-	if a.part2 != null:
+	if a.part2 != null and not a.part2.sch_mends:
 		total += _part_damage_milli(f, a, a.part2, melee)
 	return total
 
@@ -1847,6 +1847,7 @@ func _resolve_hits() -> void:
 		DruidRules.spread(self, f, t, a, hit_status, chill_before != null and hit_status != null
 			and chill_before.id == hit_status.id and chill_ticks_before > 0)
 		DruidRules.after_hit(self, f, r.attacker, t, r.target, a, damage_milli, r)
+		ScholarRules.after_hit(self, r.attacker, f, t, a)
 		# Rending, Venom, Cinder and Frost attributes: a chance to put a status on the target.
 		if t.health_milli > 0:
 			for k in STATUS_ATTRIBUTES.size():

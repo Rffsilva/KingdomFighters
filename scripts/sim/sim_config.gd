@@ -231,3 +231,8 @@ extends Resource
 @export var auto_walk_percent := 70
 ## Ticks before the Unique goes off again on auto combat.
 @export var auto_unique_cooldown_ticks := 90
+
+## The Scholar's Skill trees (Proposed): how far from the user a mend of a two-part Skill looks for its ally, and how wide
+## around the enemy hit it reaches when it mends everyone near it.
+@export var sch_mend_range_px := 320
+@export var sch_mend_radius_px := 140
