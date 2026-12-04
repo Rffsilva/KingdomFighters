@@ -30,7 +30,7 @@ A hybrid: every type scales with both stats equally, so it needs both. A user's 
 - **Proposed**: light a quick swing, medium an overhead swing, heavy a spin that hits all around and ends in a burst of holy fire (Holy).
 
 **Built**: The Sacred Mace is mapped to this family: its moves (Mace Strike, Mace Swing, Smite all around) are the family's move set. Its heavy is an all-around smite, not yet the Proposed spin ending in holy fire; reuse it and say so. It still has its old scaling (Melee Str 50, Spirit 50; Holy Spirit 100), so a new Flail follows the family rule (60 / 60 on both types), not the Mace.
-A new Flail reuses them: point its four moves at `res://data/weapons/sacred_mace/` (copy `data/weapons/sacred_mace/sacred_mace.tres` and change only id, name, damage, weight, hands if needed and the scalings). No new actions, motions or AI work.
+A new Flail reuses them: point its four moves at `res://data/weapons/sacred_mace/` (copy `data/weapons/censer_flail/censer_flail.tres`, the tier 2 Flail; the old Sacred Mace item is gone, only its moves stay and change only id, name, damage, weight, hands if needed and the scalings). No new actions, motions or AI work.
 
 ## Family notes
 
