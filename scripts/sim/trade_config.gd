@@ -11,13 +11,16 @@ const COOK := &"cook"
 const ANGLER := &"angler"
 const MERCHANT := &"merchant"
 const ARMOURER := &"armourer"
-const TRADES: Array[StringName] = [FIELD_HAND, BUILDER, COOK, ANGLER, MERCHANT, ARMOURER]
+const SMITH := &"smith"
+const TRADES: Array[StringName] = [FIELD_HAND, BUILDER, COOK, ANGLER, MERCHANT, ARMOURER, SMITH]
 ## Trades step 3: the pond (Food at the Farm's level 1 rate), the market stall (gold into the treasury) and the armourer's bench
 ## (siege kits); they are in `extra_yards`, not `yards` (the four field and build yards stay four).
 const POND := &"work_pond"
 const STALL := &"work_stall"
+## Trades step 4: the forge (tempered steel for the Celestial Blacksmith's free Recut).
 const BENCH := &"work_bench"
-const EXTRA_YARDS: Array[StringName] = [&"work_pond", &"work_stall", &"work_bench"]
+const FORGE := &"work_forge"
+const EXTRA_YARDS: Array[StringName] = [&"work_pond", &"work_stall", &"work_bench", &"work_forge"]
 ## Trades step 2: the hearth in the great hall (a yard of the cook, not in `yards`: the four field and build yards stay
 ## four), the long table's spot, and the dishes in the order the cook picks them.
 const HEARTH := &"hearth"
@@ -84,6 +87,11 @@ const BUILD_YARD := &"work_build"
 @export var siege_kit_cap := 3
 @export var kit_gate_percent := 10
 @export var kit_archer_percent := 10
+## The Smith (step 4): a tempered steel is `temper_minutes` of plain strokes and costs what `temper_cost_minutes` of Lumber and
+## Quarry work gather; at most `tempered_cap` wait; the Celestial Blacksmith spends one on a free Recut.
+@export var temper_minutes := 10
+@export var temper_cost_minutes := 5
+@export var tempered_cap := 5
 
 
 func has_yard(yard: StringName) -> bool:
@@ -238,3 +246,15 @@ func kits_gate(kits: int) -> int:
 
 func kits_archers(kits: int) -> int:
 	return kit_archer_percent * clampi(kits, 0, siege_kit_cap)
+
+
+# --- Trades step 4: the Smith ---
+
+## Millionths of `good` one tempered steel costs at a camp of `level` (0 pays as 1).
+func temper_cost_micro(good: StringName, level: int, castle: CastleConfig) -> int:
+	return field_cart(good, level, castle) * temper_cost_minutes * 1000000 / maxi(field_minutes, 1)
+
+
+## The fill a steel holds in work_stroke's scale (a plain stroke at level 1 is 1,000,000).
+func temper_full() -> int:
+	return temper_minutes * 60 / maxi(stroke_seconds, 1) * 1000000

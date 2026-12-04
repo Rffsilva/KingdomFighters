@@ -42,9 +42,11 @@ EXTRA_YARDS = {
     "work_pond": ("The fish pond", "angler", "food"),
     "work_stall": ("The merchant's stall", "merchant", ""),
     "work_bench": ("The armourer's bench", "armourer", ""),
+    "work_forge": ("The forge", "smith", ""),
 }
 KNOBS.update({"merchant_base_per_hour": 600, "merchant_per_town_per_hour": 600, "kit_minutes": 10, "kit_cost_minutes": 5,
-              "siege_kit_cap": 3, "kit_gate_percent": 10, "kit_archer_percent": 10})
+              "siege_kit_cap": 3, "kit_gate_percent": 10, "kit_archer_percent": 10,
+              "temper_minutes": 10, "temper_cost_minutes": 5, "tempered_cap": 5})
 
 
 def main():

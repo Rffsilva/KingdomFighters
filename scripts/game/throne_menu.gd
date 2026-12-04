@@ -40,7 +40,7 @@ func _fill_tab() -> Button:
 
 ## "This week" (Trades step 1): one row per member with pictures and numbers: Renown from fights, goods gathered, time built.
 func _fill_week() -> Button:
-	_small(_list, "This week at work. Renown from fights, goods gathered, time built, feasts cooked, gold earned and siege kits made, one row a member.")
+	_small(_list, "This week at work. Renown from fights, goods gathered, time built, feasts cooked, gold earned, siege kits made and tempered steel, one row a member.")
 	var rows: Array = trade_desk.week() if trade_desk != null else []
 	if rows.is_empty():
 		_small(_list, "Nobody has worked yet this week.")
@@ -76,6 +76,16 @@ func _fill_week() -> Button:
 			var kit_count := Label.new()
 			kit_count.text = "%d" % int(r.get("kits", 0))
 			kit_chip.add_child(kit_count)
+		if int(r.get("steel", 0)) > 0:
+			var steel_chip := HBoxContainer.new()
+			row.add_child(steel_chip)
+			var steel_art := Control.new()
+			steel_art.custom_minimum_size = Vector2(26, 26)
+			steel_art.draw.connect(func(): WorkMode.draw_steel(steel_art, Vector2(13, 14), true, STYLE))
+			steel_chip.add_child(steel_art)
+			var steel_count := Label.new()
+			steel_count.text = "%d" % int(r.get("steel", 0))
+			steel_chip.add_child(steel_count)
 		var pots := int(r.get("feasts", 0))
 		if pots > 0:
 			var feasts_chip := HBoxContainer.new()

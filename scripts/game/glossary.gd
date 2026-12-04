@@ -603,14 +603,15 @@ static func _realm(h: Color) -> String:
 static func _trades(h: Color) -> String:
 	return _section("Trades", h, "Work in the castle's yards and your Kingdom grows: goods for the stores, time off the order, Renown. It never makes anyone stronger in a fight.") + """[b]The yards[/b]: the threshing floor (Food), the woodyard (Timber), the stoneyard (Stone) and the scaffold (the order being built) stand in the Work yards, the north-west quarter, open to everyone from the start.
 [b]Working[/b]: stand in a yard and press Interact. Every stroke takes about two seconds; a ring closes, and a second press while it is in the bright band makes a [b]clean[/b] stroke that pays more. Walking away or Dodge stops the work.
-[b]Trades[/b]: the Field hand (the three yards), the Builder, the Cook, the Angler, the Merchant and the Armourer grow by use, and the level belongs to your whole family, not one fighter.
+[b]Trades[/b]: the Field hand (the three yards), the Builder, the Cook, the Angler, the Merchant, the Armourer and the Smith grow by use, and the level belongs to your whole family, not one fighter.
 [b]Friends[/b]: each friend working the same yard adds to everyone's pay there.
 [b]Leave a hand[/b]: a shift at a yard that works while you are away, slower than working by hand; it is settled when you next look.
-[b]This week[/b]: the throne's second page shows each member's Renown from fights, goods gathered, time built and feasts cooked.
+[b]This week[/b]: the throne's second page shows each member's Renown from fights, goods gathered, time built, feasts cooked, gold, siege kits and tempered steel.
 [b]The Cook[/b]: at the hearth before the Cookhouse in the Work yards, press Interact and stir. Each stroke takes Food from the stores; when the pot is full it becomes a feast of four servings on the long table (at most three wait, and they never spoil). Pick the dish with the Special 1 button before the first stroke: a higher cook level opens more dishes, never stronger ones. The Cook levels by use, like the other trades.
 [b]The Angler[/b]: the fish pond in the Work yards pays Food into the stores at the Farm's first level rate, with or without a Farm.
 [b]The Merchant[/b]: the stall in the Market pays gold into the treasury, more for each market town the Kingdom holds on the map (a capital counts twice).
 [b]The Armourer[/b]: the bench in the Work yards turns Timber and Stone into siege kits, at most three waiting. The next siege uses them all: a stronger gate in a defence and harder-hitting Kingdom archers in any siege. Never a stronger fighter.
+[b]The Smith[/b]: the forge in the Work yards turns Timber and Stone into tempered steel, at most five waiting. The Celestial Blacksmith spends one steel on a free Recut of a piece (the gold stays home): another play style, never more power. A unique keeps its cut.
 [b]Feasts[/b]: press Interact at the long table to eat one serving. You are fed with that dish, shown beside the Kingdom chip, and your next run pays a little more: Stew gold in chests, Pie goods in carts, Roast XP, Honey cake Renown. The dish is used up when that run pays, and eating again replaces it. It never changes a fight.
 """ + "\n"
 

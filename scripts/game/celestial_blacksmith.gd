@@ -19,6 +19,8 @@ const RECUT_TAB := 2
 var forge: GearUpgrade
 var craft: GearCraft
 var recutter: GearRecut
+## The Kingdom's tempered steel (Trades step 4): the device's own Kingdom, or the server's Online (TradeDesk).
+var desk: TradeDesk
 ## The extra jewels (by kind) added to the picked piece's next try, and the
 ## dice of the tries (tests seed it).
 var extras: Array[int] = [0, 0, 0]
@@ -37,6 +39,10 @@ func _make_shops() -> void:
 	forge.ranks = KingdomDues.my_ranks(account)
 	craft = GearCraft.new(account)
 	recutter = GearRecut.new(account)
+	desk = TradeDesk.current()
+	desk.account_path = account_path
+	if desk.is_online():
+		desk.refresh(func(): if visible: _refresh(false))
 	rng.randomize()
 
 
@@ -75,7 +81,7 @@ func _fill_tab() -> Button:
 
 func _hint() -> String:
 	if tab == RECUT_TAB:
-		return "Recut: another cut of the same class for %d gold a tier. Attributes, rarity and level stay." % GearRecut.TABLE.recut_gold_per_tier
+		return "Recut: another cut of the same class for %d gold a tier, or free with a tempered steel from the forge. Attributes, rarity and level stay." % GearRecut.TABLE.recut_gold_per_tier
 	if tab == ATTRIBUTE_TAB:
 		return "Jewel of Upgrade: adds an attribute, raises the rarity. Jewel of Shuffle: rerolls one attribute."
 	return "+%d%% a level. From +%d a failure can destroy the piece, unless insured." % [
@@ -489,25 +495,38 @@ func _recut_detail() -> void:
 	var piece = selected
 	_piece_header(piece, "", 64, false)
 	var cost := GearRecut.cost(piece)
+	var steel := steel_count()
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	_detail.add_child(row)
-	var coin := TextureRect.new()
-	coin.texture = ItemIcons.gold_texture()
-	coin.custom_minimum_size = Vector2(30, 30)
-	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	row.add_child(coin)
+	if steel > 0:
+		row.add_child(_steel_icon(steel > 0))
+	else:
+		var coin := TextureRect.new()
+		coin.texture = ItemIcons.gold_texture()
+		coin.custom_minimum_size = Vector2(30, 30)
+		coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(coin)
 	var price := Label.new()
 	price.name = "RecutCost"
-	price.text = "%d  (you have %d)" % [cost, account.gold]
+	price.text = "Free: 1 tempered steel" if steel > 0 else "%d  (you have %d)" % [cost, account.gold]
 	price.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(price)
+	var stock := HBoxContainer.new()
+	stock.add_theme_constant_override("separation", 8)
+	_detail.add_child(stock)
+	stock.add_child(_steel_icon(steel > 0))
+	var count := Label.new()
+	count.name = "RecutSteel"
+	count.text = "Tempered steel: %d" % steel
+	count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	stock.add_child(count)
 	if GearRecut.is_unique(piece):
 		_small(_detail, "A unique keeps its cut.")
 		return
 	for c in GearRecut.options(piece):
-		var r := recutter.can_recut(piece, c.id)
+		var r := recutter.can_recut(piece, c.id, steel > 0)
 		var text := "%s: %s" % [CutView.chip_name(c), CutView.lines_text(piece_with_cut(piece, c.id))]
 		var sentence := c.two_text()
 		if sentence != "":
@@ -522,6 +541,20 @@ func _recut_detail() -> void:
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.add_theme_color_override("font_color", CutView.chip_color(c))
 		b.disabled = r != GearRecut.Result.OK
+
+
+## The Kingdom's tempered steel waiting (the device's own Kingdom, or the server's last answer Online).
+func steel_count() -> int:
+	if desk != null and desk.is_online():
+		return desk.steel()
+	return account.realm.tempered
+
+
+func _steel_icon(lit: bool) -> Control:
+	var art := Control.new()
+	art.custom_minimum_size = Vector2(30, 30)
+	art.draw.connect(func(): WorkMode.draw_steel(art, Vector2(15, 16), lit, STYLE))
+	return art
 
 
 func recut_why(r: GearRecut.Result) -> String:
@@ -539,18 +572,36 @@ func recut_why(r: GearRecut.Result) -> String:
 	return ""
 
 
-## Gives `piece` the cut `id` for gold; the character's own shared piece becomes its own copy first. Saved at once.
+## Gives `piece` the cut `id`; the character's own shared piece becomes its own copy first. With tempered steel in the
+## Kingdom it is free: one steel is spent and no gold (the device takes it from its Kingdom; Online the server's
+## `realm_temper_use` takes it first and, if it answers none, nothing is recut and the gold button shows again). Saved at once.
 func recut(piece, id: StringName) -> GearRecut.Result:
-	var why := recutter.can_recut(piece, id)
+	var with_steel := steel_count() > 0
+	var why := recutter.can_recut(piece, id, with_steel)
 	if why != GearRecut.Result.OK:
 		message = recut_why(why)
 		if visible:
 			_refresh(false)
 		return why
+	if with_steel and desk.is_online():
+		desk.use_steel(func(ok: bool):
+			if ok:
+				_finish_recut(piece, id, true)
+			else:
+				message = "No tempered steel left. The price is gold now."
+				if visible:
+					_refresh(false))
+		return GearRecut.Result.OK
+	if with_steel:
+		account.realm.use_tempered()
+	return _finish_recut(piece, id, with_steel)
+
+
+func _finish_recut(piece, id: StringName, free: bool) -> GearRecut.Result:
 	piece = _own_level_copy(piece)
-	var r := recutter.recut(piece, id)
+	var r := recutter.recut(piece, id, free)
 	selected = piece
-	message = "%s is now a %s cut." % [piece_name(piece), CutView.chip_name(CutView.TABLE.of(id))]
+	message = "%s is now a %s cut%s." % [piece_name(piece), CutView.chip_name(CutView.TABLE.of(id)), " (free, with tempered steel)" if free else ""]
 	SoundPlayer.sfx(&"gem_upgrade")
 	_save()
 	if visible:

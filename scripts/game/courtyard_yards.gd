@@ -54,6 +54,8 @@ static func _stand(p, canvas: CanvasItem, id: StringName, r: Rect2) -> void:
 			_stall(p, canvas, r)
 		&"work_bench":
 			_bench(p, canvas, r)
+		&"work_forge":
+			_forge(p, canvas, r)
 
 
 ## A sheaf: a tied bundle of straw standing on `foot` (screen).
@@ -229,3 +231,30 @@ static func _bench(p, canvas: CanvasItem, r: Rect2) -> void:
 	var spear: Vector2 = p.at(Vector2(r.position.x + 82.0, r.position.y + 16.0))
 	p._beam(canvas, spear, spear + Vector2(0, -46), style.wood_dark, 3.0, "prop_wood_face")
 	canvas.draw_colored_polygon(PackedVector2Array([spear + Vector2(-4, -44), spear + Vector2(0, -56), spear + Vector2(4, -44)]), style.iron.lightened(0.3))
+
+
+## The forge (Trades step 4): a stone hearth with a glowing mouth and a chimney, an anvil on a stump and a quench trough.
+static func _forge(p, canvas: CanvasItem, r: Rect2) -> void:
+	var style: ArtStyle = p.style
+	var hearth := Rect2(r.position.x + 6.0, r.position.y + 6.0, r.size.x * 0.42, 22.0)
+	p._block(canvas, hearth, 26.0, style.stone_light, style.stone, 2.0)
+	var mouth: Vector2 = p.at(Vector2(hearth.get_center().x, hearth.end.y)) + Vector2(0, -16)
+	var flick := 0.75 + 0.25 * sin(float(Time.get_ticks_msec()) / 130.0)
+	canvas.draw_rect(Rect2(mouth + Vector2(-9, -8), Vector2(18, 12)), style.ink)
+	canvas.draw_circle(mouth + Vector2(0, 0), 6.0 * flick, style.grace)
+	canvas.draw_circle(mouth + Vector2(0, 1), 3.0 * flick, style.grace_pale)
+	var chimney: Vector2 = p.at(Vector2(hearth.position.x + 10.0, hearth.position.y + 6.0)) + Vector2(0, -30)
+	canvas.draw_rect(Rect2(chimney + Vector2(-5, -18), Vector2(10, 20)), style.stone)
+	# The anvil on a stump, a hammer leaning on it.
+	var stump: Vector2 = p.at(Vector2(r.end.x - 52.0, r.position.y + 40.0))
+	Depth.cast(canvas, style, stump, 12.0, 14.0)
+	canvas.draw_rect(Rect2(stump + Vector2(-8, -14), Vector2(16, 14)), style.wood)
+	canvas.draw_colored_polygon(PackedVector2Array([stump + Vector2(-14, -22), stump + Vector2(14, -22), stump + Vector2(8, -14), stump + Vector2(-8, -14)]), style.iron.lightened(0.2))
+	canvas.draw_line(stump + Vector2(-14, -22), stump + Vector2(-20, -24), style.iron.lightened(0.3), 2.5)
+	canvas.draw_line(stump + Vector2(6, -22), stump + Vector2(18, -34), style.wood_light, 2.5)
+	canvas.draw_rect(Rect2(stump + Vector2(14, -38), Vector2(9, 6)), style.iron)
+	# The quench trough: a wooden box of dark water.
+	var trough := Rect2(r.end.x - 34.0, r.position.y + 12.0, 30.0, 16.0)
+	p._block(canvas, trough, 9.0, style.wood_light, style.wood, 0.0, true)
+	var water: Vector2 = p.at(trough.get_center()) + Vector2(0, -9)
+	canvas.draw_rect(Rect2(water + Vector2(-10, -3), Vector2(20, 5)), style.water_light)

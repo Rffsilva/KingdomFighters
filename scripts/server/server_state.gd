@@ -184,6 +184,7 @@ func _realm_view(code: String, account_id: int) -> Dictionary:
 ## (`plot`; admins; errors empty, busy), "realm_swap" (`from`, `to`, `times`; any member; errors market, unknown, short, full), "realm_swear" / "realm_unswear" put a character `code` on the member's roll
 ## (errors level, limit, already, invalid), "realm_cart" brings a chest's goods home ({food, timber, stone}, clamped;
 ## answers "stored"; an optional `depth`, the sum of the chests' depths, takes ten minutes each off the running order, clamped); "realm_get" settles the goods up to the server's clock first.
+## Trades step 4, any member: "realm_temper_use" takes one tempered steel for a free Recut (error none when no steel waits).
 ## The realm map (docs/design/realm.md), any member: "realm_map" answers the realm settled to now ("map"), "realm_collect"
 ## opens every chest into the treasury ("gold"), "realm_attack" `territory` begins the Kingdom's one attack (errors from
 ## RealmState.can_attack: own, attacking, not_adjacent, limit) and answers the defender "kit" {race, threat, level,
@@ -221,6 +222,10 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 			return _work_op(code, account, state, op)
 		"realm_shift":
 			return _shift_op(code, account, state, op)
+		"realm_temper_use":
+			# Trades step 4: the Celestial Blacksmith spends one tempered steel on a free Recut (any member).
+			if not state.use_tempered():
+				return fail("none")
 		"realm_eat":
 			# Trades step 2: one serving of the oldest feast on the long table; the member is fed with its dish.
 			if state.eat(str(id)) != "":
@@ -249,7 +254,7 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 				vault.chest["jewels"] = jewels)
 		"realm_hire":
 			var problem := state.hire(str(account.name), StringName(str(op.get("kind", ""))), int(op.get("count", 0)),
-					int(kingdoms.clock.call()), KINGDOM_CONFIG, BATTLE_CONFIG, CASTLE_CONFIG, state.tree_ranks())
+					int(kingdoms.clock.call()), KINGDOM_CONFIG, BATTLE_CONFIG, CASTLE_CONFIG, ranks_of(code, id))
 			if problem != "":
 				return fail(problem)
 		"realm_build":
@@ -385,7 +390,7 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 				return fail("too_fast")
 			_sieges.erase(key)
 			var paid := state.apply_battle({"won": won, "threat": begun.threat, "lost": op.get("lost", {})},
-					str(account.name), int(kingdoms.clock.call()), KINGDOM_CONFIG, BATTLE_CONFIG, state.tree_ranks())
+					str(account.name), int(kingdoms.clock.call()), KINGDOM_CONFIG, BATTLE_CONFIG, ranks_of(code, id))
 			_save_realm(code)
 			var view := _realm_view(code, id)
 			view["paid"] = paid
@@ -540,7 +545,7 @@ func settle_attack(code: String, account_id: int, won: bool, lost: Variant) -> D
 	var now := int(kingdoms.clock.call())
 	var fought := won and now - state.map.attack_at >= BATTLE_CONFIG.min_real_seconds
 	var who := str(accounts.accounts.get(account_id, {}).get("name", ""))
-	var settled := state.realm_settle_attack(fought, lost if lost is Dictionary else {}, who, now, REALM_CONFIG, KINGDOM_CONFIG, BATTLE_CONFIG, state.tree_ranks())
+	var settled := state.realm_settle_attack(fought, lost if lost is Dictionary else {}, who, now, REALM_CONFIG, KINGDOM_CONFIG, BATTLE_CONFIG, ranks_of(code, account_id))
 	_save_realm(code)
 	return {"ok": true, "paid": settled, "won": fought}
 
@@ -574,7 +579,7 @@ func settle_defence(code: String, account_id: int, won: bool, lost: Variant) -> 
 		return fail("no_defence")
 	var fought := won and now - int(state.map.raid.begun_at) >= BATTLE_CONFIG.min_real_seconds
 	var who := str(accounts.accounts.get(account_id, {}).get("name", ""))
-	var paid := state.realm_settle_defence(fought, lost if lost is Dictionary else {}, who, now, REALM_CONFIG, KINGDOM_CONFIG, BATTLE_CONFIG, CASTLE_CONFIG, state.tree_ranks())
+	var paid := state.realm_settle_defence(fought, lost if lost is Dictionary else {}, who, now, REALM_CONFIG, KINGDOM_CONFIG, BATTLE_CONFIG, CASTLE_CONFIG, ranks_of(code, account_id))
 	_save_realm(code)
 	if paid.is_empty():
 		return fail("no_defence")
@@ -590,7 +595,7 @@ func settle_siege(code: String, account_id: int, threat: int, begun_at: int, won
 	var now := int(kingdoms.clock.call())
 	var counted := won and now - begun_at >= BATTLE_CONFIG.min_real_seconds
 	var who := str(accounts.accounts.get(account_id, {}).get("name", ""))
-	var paid := state.apply_battle({"won": counted, "threat": threat, "lost": lost}, who, now, KINGDOM_CONFIG, BATTLE_CONFIG, state.tree_ranks())
+	var paid := state.apply_battle({"won": counted, "threat": threat, "lost": lost}, who, now, KINGDOM_CONFIG, BATTLE_CONFIG, ranks_of(code, account_id))
 	_save_realm(code)
 	return {"ok": true, "paid": paid, "won": counted}
 
@@ -1035,7 +1040,7 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			return {"ok": true, "pieces": bank(code).pieces}
 		"bank_put", "bank_take":
 			return bank_move(code, id, name == "bank_put", op.get("piece"))
-		"realm_get", "realm_give", "realm_renown", "realm_tree_buy", "realm_tree_refund", "realm_tree_recommend", "realm_claim", "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_order_cancel", "realm_estate_build", "realm_estate_clear", "realm_swap", "realm_swear", "realm_unswear", "realm_cart", "realm_work", "realm_shift", "realm_eat", "realm_map", "realm_collect", "realm_attack", "realm_settle_attack", "realm_upgrade", "realm_govern", "realm_ungovern", "realm_defend", "realm_settle_defence":
+		"realm_get", "realm_give", "realm_renown", "realm_tree_buy", "realm_tree_refund", "realm_tree_recommend", "realm_claim", "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_order_cancel", "realm_estate_build", "realm_estate_clear", "realm_swap", "realm_swear", "realm_unswear", "realm_cart", "realm_work", "realm_shift", "realm_eat", "realm_temper_use", "realm_map", "realm_collect", "realm_attack", "realm_settle_attack", "realm_upgrade", "realm_govern", "realm_ungovern", "realm_defend", "realm_settle_defence":
 			return realm_op(name, code, account, op)
 		"send_confirmation":
 			if not mailer.enabled():

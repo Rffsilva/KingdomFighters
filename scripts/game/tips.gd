@@ -30,6 +30,7 @@ const TEXTS := {
 	&"first_work": "A work yard. Press Interact to work: when the ring closes on the bright band, press again for a clean stroke that pays more. Walk away to stop.",
 	&"first_pond": "The fish pond: your strokes cast and reel. The Food goes into the Kingdom's stores, with or without a Farm.",
 	&"first_stall": "The merchant's stall: every deal pays gold into the treasury, more for each market town the Kingdom holds on the map.",
+	&"first_forge": "The forge: each steel takes Timber and Stone. The Celestial Blacksmith spends one steel on a free Recut of a piece: a new play style, never more power.",
 	&"first_bench": "The armourer's bench: each kit takes Timber and Stone. The next siege uses every kit waiting: a stronger gate and harder-hitting archers, never a stronger fighter.",
 	&"first_feast": "A feast waits on the long table. Press Interact there to eat a serving: your next run pays a little more, once. Cooks stir the hearth beside it.",
 	&"map_table": "The realm. Pick land that touches yours and attack it: break its gate and it pays the Kingdom gold every hour. Collect opens every chest.",

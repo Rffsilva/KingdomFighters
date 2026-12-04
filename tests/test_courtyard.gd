@@ -98,7 +98,7 @@ func _test_layout() -> void:
 		ids.append(s.id)
 		var area: Rect2i = s.area
 		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
-	_check(ids == [&"online", &"arena", &"duel_pit", &"gatekeeper", &"armory", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"wardrobe", &"weapon_master", &"book", &"open_world", &"timeline", &"gambler", &"work_farm", &"work_lumber", &"work_quarry", &"work_build", &"work_pond", &"work_bench", &"work_stall", &"hearth", &"feast", &"marshal", &"throne", &"table", &"roll", &"map", &"tree", &"stands", &"duel0", &"duel1"],
+	_check(ids == [&"online", &"arena", &"duel_pit", &"gatekeeper", &"armory", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"wardrobe", &"weapon_master", &"book", &"open_world", &"timeline", &"gambler", &"work_farm", &"work_lumber", &"work_quarry", &"work_build", &"work_pond", &"work_bench", &"work_stall", &"work_forge", &"hearth", &"feast", &"marshal", &"throne", &"table", &"roll", &"map", &"tree", &"stands", &"duel0", &"duel1"],
 		"the handlers, the shops, the Marshal, the seven work yards, the Cook's hearth and long table, the great hall's five stations, the stands and the duel marks can be used")
 	# No two stops' areas overlap (each walk-up prompt is one stop's).
 	var spots := LAYOUT.spots()
@@ -153,7 +153,7 @@ func _test_quarters() -> void:
 	# Every spot lies inside the outline and inside one quarter (or the square), by its middle.
 	var outline := LAYOUT.outline
 	var homes := {&"hearth": &"work", &"feast": &"work", &"work_farm": &"work", &"work_lumber": &"work", &"work_quarry": &"work",
-		&"work_build": &"work", &"work_pond": &"work", &"work_bench": &"work", &"work_stall": &"market", &"online": &"friends", &"duel_pit": &"friends", &"stands": &"friends", &"duel0": &"friends",
+		&"work_build": &"work", &"work_pond": &"work", &"work_bench": &"work", &"work_stall": &"market", &"work_forge": &"work", &"online": &"friends", &"duel_pit": &"friends", &"stands": &"friends", &"duel0": &"friends",
 		&"duel1": &"friends", &"armory": &"fighters", &"trainer": &"fighters", &"book": &"fighters", &"weapon_master": &"fighters",
 		&"blacksmith": &"market", &"gambler": &"market", &"kingdom_bank": &"market", &"gatekeeper": &"gates", &"arena": &"gates",
 		&"timeline": &"gates", &"open_world": &"gates", &"helper": &"square", &"wardrobe": &"square", &"throne": &"keep",

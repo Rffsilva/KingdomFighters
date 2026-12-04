@@ -63,6 +63,10 @@ var fed: Dictionary = {}
 ## towards the next one.
 var siege_kits := 0
 var bench_fill := 0
+## The Smith (Trades step 4): the tempered steel waiting for a free Recut, and the millionths of strokes the forge holds
+## towards the next one.
+var tempered := 0
+var forge_fill := 0
 
 
 # --- The passive tree (docs/design/castle-management.md, section 5): one tree for the Kingdom, every member gains ---
@@ -749,6 +753,7 @@ func work_stroke(member: String, yard: StringName, strokes: int, clean: int, lev
 	var own_feasts := 0
 	var own_gold := 0
 	var own_kits := 0
+	var own_steel := 0
 	if yard == TradeConfig.STALL:
 		own_gold = _work_units(rec, "gold", (trade.merchant_base_per_hour + trade.merchant_per_town_per_hour * market_towns()) * scale / trade.strokes_per_hour())
 		if own_gold > 0:
@@ -765,6 +770,17 @@ func work_stroke(member: String, yard: StringName, strokes: int, clean: int, lev
 			return out
 		strokes = maxi(1, (strokes * int(made.scale) + scale - 1) / scale)
 		scale = int(made.scale)
+	elif yard == TradeConfig.FORGE:
+		var forged := _temper(rec, scale, castle, trade)
+		out["timber"] = int(forged.timber)
+		out["stone"] = int(forged.stone)
+		out["steel"] = int(forged.steel)
+		out["blocked"] = str(forged.blocked)
+		own_steel = int(forged.steel)
+		if int(forged.scale) <= 0:
+			return out
+		strokes = maxi(1, (strokes * int(forged.scale) + scale - 1) / scale)
+		scale = int(forged.scale)
 	elif yard == TradeConfig.HEARTH:
 		var cooked := _cook(rec, name, scale, at, castle, trade)
 		out["food"] = int(cooked.food)
@@ -791,7 +807,7 @@ func work_stroke(member: String, yard: StringName, strokes: int, clean: int, lev
 	out.renown = int(out.renown) + gain
 	out.xp = int(out.xp) + _work_units(rec, "xp", strokes * trade.xp_per_stroke * 1000000 * percent / 100)
 	out.strokes = int(out.strokes) + strokes
-	_tally_work(member, name, own_goods, own_built, at, trade, own_feasts, own_gold, own_kits)
+	_tally_work(member, name, own_goods, own_built, at, trade, own_feasts, own_gold, own_kits, own_steel)
 	_work_line(member, name, yard, gain, at, config, trade)
 	if own_gold > 0:
 		_gold_line(name, yard, own_gold, at, config, trade)
@@ -889,6 +905,62 @@ func _armour(rec: Dictionary, scale: int, castle: CastleConfig, trade: TradeConf
 	if out.scale == 0 and siege_kits >= trade.siege_kit_cap:
 		out.blocked = "rack"
 	return out
+
+
+## The forge's strokes (Trades step 4), the Armourer's rule with its own stock: each stroke takes Timber and Stone, a full
+## steel joins the waiting ones (`tempered_cap`). Returns {scale (used), timber, stone, steel, blocked ("", "goods" or "rack")}.
+func _temper(rec: Dictionary, scale: int, castle: CastleConfig, trade: TradeConfig) -> Dictionary:
+	var out := {"scale": 0, "timber": 0, "stone": 0, "steel": 0, "blocked": ""}
+	var full := trade.temper_full()
+	var cost := {"timber": trade.temper_cost_micro(&"timber", building_level(CastleConfig.producer_of(&"timber")), castle),
+		"stone": trade.temper_cost_micro(&"stone", building_level(CastleConfig.producer_of(&"stone")), castle)}
+	var left := scale
+	while left > 0 and tempered < trade.tempered_cap:
+		var take := mini(left, full - forge_fill)
+		for g in cost:
+			if int(cost[g]) > 0:
+				take = mini(take, (goods_of(StringName(g)) * 1000000 + int(rec.carry.get(g + "_credit", 0))) * full / int(cost[g]))
+		if take <= 0:
+			out.blocked = "goods" if out.scale == 0 else ""
+			break
+		for g in cost:
+			var credit := int(rec.carry.get(g + "_credit", 0))
+			var owed := take * int(cost[g]) / full - credit
+			var units := maxi((owed + 999999) / 1000000, 0)
+			rec.carry[g + "_credit"] = clampi(units * 1000000 - owed, 0, 999999)
+			goods[g] = maxi(goods_of(StringName(g)) - units, 0)
+			out[g] = int(out[g]) + units
+		out.scale += take
+		left -= take
+		forge_fill += take
+		if forge_fill >= full:
+			forge_fill = 0
+			tempered += 1
+			out.steel += 1
+	if out.scale == 0 and tempered >= trade.tempered_cap:
+		out.blocked = "rack"
+	return out
+
+
+## Why the forge cannot take a stroke now: "rack" (the most steel waits), "goods" (Timber or Stone is out), "" when it can.
+func forge_blocked(member: String, castle: CastleConfig = CASTLE_CFG, trade: TradeConfig = TRADE) -> String:
+	if tempered >= trade.tempered_cap:
+		return "rack"
+	var full := trade.temper_full()
+	var rec := _work_rec(member)
+	for g in ["timber", "stone"]:
+		var c := trade.temper_cost_micro(StringName(g), building_level(CastleConfig.producer_of(StringName(g))), castle)
+		if c > 0 and (goods_of(StringName(g)) * 1000000 + int(rec.carry.get(g + "_credit", 0))) * full / c <= 0:
+			return "goods"
+	return ""
+
+
+## The Blacksmith spends one tempered steel on a free Recut: true when one was waiting.
+func use_tempered() -> bool:
+	if tempered <= 0:
+		return false
+	tempered -= 1
+	return true
 
 
 ## Why the bench cannot take a stroke now: "rack" (the most kits wait), "goods" (Timber or Stone is out), "" when it can.
@@ -1039,19 +1111,20 @@ func _week_rec(member: String, name: String, at: int, trade: TradeConfig) -> Dic
 	var rec := _work_rec(member)
 	var w := at / trade.week_seconds
 	if int(rec.week.get("w", -1)) != w:
-		rec.week = {"w": w, "name": name, "renown": 0, "goods": 0, "built": 0, "feasts": 0, "gold": 0, "kits": 0}
+		rec.week = {"w": w, "name": name, "renown": 0, "goods": 0, "built": 0, "feasts": 0, "gold": 0, "kits": 0, "steel": 0}
 	if name != "":
 		rec.week["name"] = name
 	return rec.week
 
 
-func _tally_work(member: String, name: String, goods_in: int, built: int, at: int, trade: TradeConfig, pots := 0, gold := 0, kits := 0) -> void:
+func _tally_work(member: String, name: String, goods_in: int, built: int, at: int, trade: TradeConfig, pots := 0, gold := 0, kits := 0, steel := 0) -> void:
 	var week := _week_rec(member, name, at, trade)
 	week["goods"] = int(week.goods) + goods_in
 	week["built"] = int(week.built) + built
 	week["feasts"] = int(week.get("feasts", 0)) + pots
 	week["gold"] = int(week.get("gold", 0)) + gold
 	week["kits"] = int(week.get("kits", 0)) + kits
+	week["steel"] = int(week.get("steel", 0)) + steel
 
 
 ## Renown a member's fighting brought in, for the week's tally.
@@ -1069,7 +1142,7 @@ func tally(week: int) -> Array:
 	for member in ids:
 		var w: Dictionary = work[member].week
 		if not w.is_empty() and int(w.w) == week:
-			out.append({"member": str(member), "name": str(w.name), "renown": int(w.renown), "goods": int(w.goods), "built": int(w.built), "feasts": int(w.get("feasts", 0)), "gold": int(w.get("gold", 0)), "kits": int(w.get("kits", 0))})
+			out.append({"member": str(member), "name": str(w.name), "renown": int(w.renown), "goods": int(w.goods), "built": int(w.built), "feasts": int(w.get("feasts", 0)), "gold": int(w.get("gold", 0)), "kits": int(w.get("kits", 0)), "steel": int(w.get("steel", 0))})
 	return out
 
 
@@ -1178,7 +1251,7 @@ func apply_battle(result: Dictionary, who: String, at: int, config: KingdomConfi
 			if back > 0:
 				army[str(kind)] = army_count(StringName(str(kind))) + back
 				out.returned[str(kind)] = back
-		out.spoils = PassiveEffects.more(ranks, &"warlord_spoils", battles.spoils_of(threat))
+		out.spoils = FeastEffects.more_gold(ranks, PassiveEffects.more(ranks, &"warlord_spoils", battles.spoils_of(threat)))
 		earn("Siege spoils", out.spoils, at, config)
 		out.renown = battles.renown_of(threat)
 		out.levels = add_renown(out.renown, config)
@@ -1376,6 +1449,10 @@ func to_dict() -> Dictionary:
 		out["siege_kits"] = siege_kits
 	if bench_fill > 0:
 		out["bench_fill"] = bench_fill
+	if tempered > 0:
+		out["tempered"] = tempered
+	if forge_fill > 0:
+		out["forge_fill"] = forge_fill
 	if not map.held.is_empty() or map.attacking >= 0 or not map.news.is_empty() or not map.owed.is_empty():
 		out["map"] = map.to_dict()
 	return out
@@ -1470,6 +1547,9 @@ static func from_dict(d: Variant) -> KingdomState:
 	# Saves from before the Armourer have no kits.
 	s.siege_kits = clampi(int(d.get("siege_kits", 0)), 0, TRADE.siege_kit_cap)
 	s.bench_fill = clampi(int(d.get("bench_fill", 0)), 0, TRADE.kit_full() - 1)
+	# Saves from before the Smith have no steel.
+	s.tempered = clampi(int(d.get("tempered", 0)), 0, TRADE.tempered_cap)
+	s.forge_fill = clampi(int(d.get("forge_fill", 0)), 0, TRADE.temper_full() - 1)
 	var eaten: Variant = d.get("fed", {})
 	if eaten is Dictionary:
 		for member in eaten:
@@ -1502,7 +1582,7 @@ static func _work_from(r: Dictionary) -> Dictionary:
 	var week: Variant = r.get("week", {})
 	if week is Dictionary and not week.is_empty():
 		out.week = {"w": int(week.get("w", 0)), "name": str(week.get("name", "")), "renown": maxi(int(week.get("renown", 0)), 0),
-			"goods": maxi(int(week.get("goods", 0)), 0), "built": maxi(int(week.get("built", 0)), 0), "feasts": maxi(int(week.get("feasts", 0)), 0), "gold": maxi(int(week.get("gold", 0)), 0), "kits": maxi(int(week.get("kits", 0)), 0)}
+			"goods": maxi(int(week.get("goods", 0)), 0), "built": maxi(int(week.get("built", 0)), 0), "feasts": maxi(int(week.get("feasts", 0)), 0), "gold": maxi(int(week.get("gold", 0)), 0), "kits": maxi(int(week.get("kits", 0)), 0), "steel": maxi(int(week.get("steel", 0)), 0)}
 	return out
 
 

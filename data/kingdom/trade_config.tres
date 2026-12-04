@@ -13,7 +13,8 @@ yards = {
 extra_yards = {
 "work_pond": {"name": "The fish pond", "trade": "angler", "good": "food"},
 "work_stall": {"name": "The merchant's stall", "trade": "merchant", "good": ""},
-"work_bench": {"name": "The armourer's bench", "trade": "armourer", "good": ""}
+"work_bench": {"name": "The armourer's bench", "trade": "armourer", "good": ""},
+"work_forge": {"name": "The forge", "trade": "smith", "good": ""}
 }
 stroke_seconds = 2
 clean_window_ms = 500
@@ -46,6 +47,9 @@ kit_cost_minutes = 5
 siege_kit_cap = 3
 kit_gate_percent = 10
 kit_archer_percent = 10
+temper_minutes = 10
+temper_cost_minutes = 5
+tempered_cap = 5
 dishes = {
 "stew": {"name": "Stew", "level": 1, "kind": "gold", "percent": 10},
 "pie": {"name": "Pie", "level": 5, "kind": "cart", "percent": 10},

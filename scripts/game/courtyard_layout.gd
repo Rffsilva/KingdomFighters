@@ -53,14 +53,16 @@ static func hall_available() -> bool:
 @export var pond_water := Rect2i(-560, -610, 140, 65)
 @export var work_bench := Rect2i(-600, -205, 110, 60)
 @export var work_stall := Rect2i(1060, 195, 110, 60)
-const WORK_YARDS: Array[StringName] = [&"work_farm", &"work_lumber", &"work_quarry", &"work_build", &"work_pond", &"work_bench", &"work_stall"]
+## Trades step 4: the Smith's forge, south of the Stoneyard (the Work yards quarter grew to hold it).
+@export var work_forge := Rect2i(-1040, -150, 110, 60)
+const WORK_YARDS: Array[StringName] = [&"work_farm", &"work_lumber", &"work_quarry", &"work_build", &"work_pond", &"work_bench", &"work_stall", &"work_forge"]
 
 ## The quarters: {id, name, rect (the ground patch and what belongs to it), ground (the look of the patch), road (where
 ## its road ends, courtyard pixels)}. Their rects never overlap; `quarter_at` tells which one a point is in. The square
 ## (`square`) is no quarter: it is the round ground in the middle where the roads meet.
 @export var quarters: Array[Dictionary] = [
 	{"id": &"keep", "name": "The Keep", "rect": Rect2i(-360, -960, 720, 520), "ground": &"stone", "road": Vector2i(0, -440)},
-	{"id": &"work", "name": "Work yards", "rect": Rect2i(-1100, -610, 700, 480), "ground": &"earth", "road": Vector2i(-560, -250)},
+	{"id": &"work", "name": "Work yards", "rect": Rect2i(-1100, -610, 700, 520), "ground": &"earth", "road": Vector2i(-560, -250)},
 	{"id": &"friends", "name": "Friends' yard", "rect": Rect2i(400, -720, 830, 650), "ground": &"sand", "road": Vector2i(520, -330)},
 	{"id": &"fighters", "name": "Fighters' row", "rect": Rect2i(-1290, 20, 950, 410), "ground": &"packed", "road": Vector2i(-840, 260)},
 	{"id": &"market", "name": "Market", "rect": Rect2i(470, 20, 730, 280), "ground": &"cobble", "road": Vector2i(1000, 250)},
@@ -395,6 +397,7 @@ func spots() -> Array[Dictionary]:
 		{"id": &"work_pond", "name": "Fish pond", "area": work_pond},
 		{"id": &"work_bench", "name": "Armourer's bench", "area": work_bench},
 		{"id": &"work_stall", "name": "Merchant's stall", "area": work_stall},
+		{"id": &"work_forge", "name": "The forge", "area": work_forge},
 		{"id": &"hearth", "name": "Hearth", "area": hearth.grow(reach / 2)},
 		{"id": &"feast", "name": "Long table", "area": feast_table.grow(reach / 2)},
 	])
