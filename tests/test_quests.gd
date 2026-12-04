@@ -313,7 +313,7 @@ func _test_gear_goals() -> void:
 	var s := _sheet()
 	var ctx := QuestBook.Context.new()
 	_check(QuestBook.value(s, _quest("tier_2"), ctx) == 0, "no worn gear is tier 0")
-	var weapon: WeaponData = load("res://data/weapons/club/club.tres") if ResourceLoader.exists("res://data/weapons/club/club.tres") else null
+	var weapon: WeaponData = load("res://data/weapons/thornroot_cudgel/crooked_branch.tres") 
 	if weapon == null:
 		weapon = WeaponData.new()
 	weapon = weapon.duplicate()

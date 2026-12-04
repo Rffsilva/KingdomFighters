@@ -13,7 +13,6 @@ var _failures: Array[String] = []
 func _init() -> void:
 	_test_every_item_has_an_icon()
 	_test_slot_silhouettes()
-	_test_icon_follows_the_art_folder()
 	_test_gems_loot_and_statuses()
 	_test_archetypes_menu_and_small_skills()
 	_test_gatekeeper_ranks_and_the_odds_gauge()
@@ -62,14 +61,6 @@ func _test_every_item_has_an_icon() -> void:
 func _test_slot_silhouettes() -> void:
 	for k in 8:
 		_check(ItemIcons.slot_texture(k) != null, "slot %d has a silhouette" % k)
-
-
-## Armor pieces sharing a look (the generic tiers) share the icon.
-func _test_icon_follows_the_art_folder() -> void:
-	var light: ArmorData = load("res://data/armor/tiers/plate/light_chest.tres")
-	var mantle: ArmorData = load("res://data/armor/warlord/fur_mantle.tres")
-	_check(light.art_folder() == mantle.art_folder(), "the Light Plate chest wears the Fur Mantle's look")
-	_check(ItemIcons.texture(light) == ItemIcons.texture(mantle), "so it has its icon")
 
 
 ## Every jewel, potion and status effect, and the gold

@@ -59,7 +59,7 @@ func _initialize() -> void:
 
 	# Combine: every distinct piece of both, once, and the larger gold and jewels.
 	var sword := {"path": "res://data/weapons/hammer/war_hammer.tres", "rarity": 0, "archetype": "barbarian", "attributes": [], "level": 0}
-	var axe := {"path": "res://data/weapons/club/club.tres", "rarity": 1, "archetype": "druid", "attributes": [3], "level": 2}
+	var axe := {"path": "res://data/weapons/thornroot_cudgel/crooked_branch.tres", "rarity": 1, "archetype": "druid", "attributes": [3], "level": 2}
 	var dev_chest := _chest(10, 100)
 	dev_chest.pieces = [sword, axe, sword.duplicate()]
 	dev_chest.jewels = [4, 0, 1, 0, 0]

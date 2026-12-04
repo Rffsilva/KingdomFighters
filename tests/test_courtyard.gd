@@ -475,7 +475,7 @@ func _test_chest() -> void:
 	chest.equip(0, maul)
 	_check(c.to_preset(CATALOG.presets, PLAYER).weapon == maul, "a level 1 character wields the Greatmaul")
 	# One weapon slot: a picked weapon replaces the held one.
-	var club: WeaponData = load("res://data/weapons/club/club.tres")
+	var club: WeaponData = load("res://data/weapons/thornroot_cudgel/crooked_branch.tres")
 	chest.equip(0, club)
 	_check(c.weapons.size() == 1 and c.weapons[0] == club, "the weapon slot takes the picked weapon")
 	chest.equip(0, maul)

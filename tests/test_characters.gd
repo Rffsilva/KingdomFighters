@@ -19,7 +19,6 @@ func _init() -> void:
 	_test_weapons_and_code()
 	_test_gear()
 	_test_skill_info()
-	_test_armor_tiers()
 	_test_archetypes()
 	_test_appearance()
 	_test_facings()
@@ -227,7 +226,7 @@ func _test_gear() -> void:
 	c.name = "Ivo"
 	c.level = 30
 	c.stats = [48, 48, 24, 6, 54, 0]
-	var club: WeaponData = load("res://data/weapons/club/club.tres")
+	var club: WeaponData = load("res://data/weapons/thornroot_cudgel/crooked_branch.tres")
 	var wand: WeaponData = load("res://data/weapons/wand/wand.tres")
 	var hammer: WeaponData = load("res://data/weapons/war_hammer/war_hammer.tres")
 	var fireball: ActionData = load("res://data/specials/fireball.tres")
@@ -236,8 +235,8 @@ func _test_gear() -> void:
 	c.specials = [fireball, slam, pillar]
 	c.weapons = [wand]
 	c.weapons_chosen = true
-	var helm: ArmorData = load("res://data/armor/tiers/barkhide/heavy_helm.tres")
-	var chest: ArmorData = load("res://data/armor/tiers/plate/fortified_chest.tres")
+	var helm: ArmorData = load("res://data/armor/barkhide/antler_crown.tres")
+	var chest: ArmorData = load("res://data/armor/warlord/fur_mantle.tres")
 	c.armor = [helm, null, chest, null]
 	c.armor_chosen = true
 	# Fireball in both sets (repeats between sets are fine), Holy Pillar
@@ -350,39 +349,6 @@ func _test_archetypes() -> void:
 	var old := CharacterSheet.from_dict({"name": "Old", "level": 1})
 	_check(not old.owns_gear() and Screen.CATALOG.weapons.size() + 1 == load("res://scripts/game/gear_chest.gd").choices(0, old).size(),
 		"a character made before archetypes keeps the whole chest")
-
-
-func _test_armor_tiers() -> void:
-	var s := FighterStats.new()
-	for key in [&"strength", &"intelligence", &"dexterity", &"spirit"]:
-		s.set(key, 99)
-	var by_type := {}
-	var count := 0
-	for piece in CATALOG.armor:
-		if not String(piece.id).begins_with("tier_"):
-			continue
-		count += 1
-		var key := "%d" % piece.armor_type
-		if not by_type.has(key):
-			by_type[key] = [[], [], [], []]
-		var tier := ["light", "medium", "heavy", "fortified"].find(String(piece.id).split("_")[-2])
-		_check(tier >= 0, "%s has a tier" % piece.display_name)
-		by_type[key][tier].append(piece)
-	_check(count == 160, "4 pieces x 4 tiers x 10 types (%d)" % count)
-	for key in by_type:
-		var last := [-1, -1, -1]
-		for tier in 4:
-			var f := FighterStats.new()
-			for key2 in [&"strength", &"intelligence", &"dexterity", &"spirit"]:
-				f.set(key2, 99)
-			for piece: ArmorData in by_type[key][tier]:
-				f.set([&"helm", &"gloves", &"chest", &"pants"][piece.slot], piece)
-			var defenses: int = f.total_defense() * 100 + f.max_barrier() + f.glancing_percent() * 10 + f.armor_health_percent()
-			var weight := f.equip_weight()
-			var need: int = by_type[key][tier][0].requirement
-			_check(defenses > last[0] and weight > last[1] and need > last[2],
-				"armor type %s: tier %d gives more, weighs more and needs more" % [key, tier])
-			last = [defenses, weight, need]
 
 
 ## The character creator (reworked 2026-10-25): the steps, what each shows,

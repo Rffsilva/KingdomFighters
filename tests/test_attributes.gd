@@ -13,7 +13,7 @@ const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
 const MAUL: WeaponData = preload("res://data/weapons/greatmaul/greatmaul.tres")
-const BOW: WeaponData = preload("res://data/weapons/hunting_bow/hunting_bow.tres")
+const BOW: WeaponData = preload("res://data/weapons/galewing_recurve/poacher_shortbow.tres")
 const FIREBALL: ActionData = preload("res://data/specials/fireball.tres")
 const HELM: ArmorData = preload("res://data/armor/leather/helm.tres")
 const CHESTPLATE: ArmorData = preload("res://data/armor/leather/chest.tres")
@@ -419,7 +419,7 @@ func _test_attributes_summary() -> void:
 	for k in TABLE.code_count():
 		if TABLE.effect_of(k) == AttributeData.Effect.LIFESTEAL and TABLE.size_of(k) == 0:
 			lifesteal = k
-	var weapon: WeaponData = load("res://data/weapons/club/club.tres")
+	var weapon: WeaponData = load("res://data/weapons/thornroot_cudgel/crooked_branch.tres")
 	var two: Array[int] = [lifesteal, lifesteal]
 	var single: Array[int] = [lifesteal]
 	var a := GearInstance.make(weapon, 2, two, 0)

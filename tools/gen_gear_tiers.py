@@ -21,8 +21,7 @@ the scaling grows, since their spells don't use the weapon's base.
 
 Armor: a full set's values are 100 / 125 / 155 / 190% of tier 1's (tier 1's
 being 100 / 125 of tier 2's), its weight 100 / 130 / 165 / 200% (tier 1 at
-most what a level 1 character carries), split over the slots like the generic armor tiers
-(gen_armor_tiers.py), and every tier grows +0.25% per effective point in its
+most what a level 1 character carries), split over the slots (20 / 10 / 40 / 30%), and every tier grows +0.25% per effective point in its
 type's stat (ArmorData.scaling).
 
 Every number is in the tables below (**Proposed** unless the design doc says
@@ -32,7 +31,16 @@ import json
 import os
 import re
 
-from gen_armor_tiers import SLOT_FILES, split
+SLOT_FILES = ["helm", "gloves", "chest", "pants"]
+SLOT_SHARE = [20, 10, 40, 30]  # each slot's share of a set, in percent
+
+
+def split(total):
+    """A set total split over the 4 slots by SLOT_SHARE; the chest takes the rounding."""
+    parts = [round(total * share / 100) for share in SLOT_SHARE]
+    parts[2] += total - sum(parts)
+    return parts
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CATALOG = os.path.join(ROOT, "data/training_catalog.tres")

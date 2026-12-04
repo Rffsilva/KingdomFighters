@@ -10,7 +10,7 @@ const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 ## A marker for "this fighter's weapon is a shield weapon" (see _sim); a shield is a flag on the weapon now.
 const SHIELD := "shield"
 const BLOCK: ActionData = preload("res://data/weapons/shield_guard/guard.tres")
-const SPEAR: WeaponData = preload("res://data/weapons/spear/spear.tres")
+const SPEAR: WeaponData = preload("res://data/weapons/elderthorn_spear/sharpened_branch.tres")
 const FISTS: WeaponData = preload("res://data/weapons/fists/fists.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
 

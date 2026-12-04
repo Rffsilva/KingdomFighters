@@ -8,7 +8,7 @@ const PoiseLegacy := preload("res://tests/poise_legacy.gd")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const FISTS: WeaponData = preload("res://data/weapons/fists/fists.tres")
-const SPEAR: WeaponData = preload("res://data/weapons/spear/spear.tres")
+const SPEAR: WeaponData = preload("res://data/weapons/elderthorn_spear/sharpened_branch.tres")
 ## A marker for "this fighter holds a shield weapon" (see _hands_sim); a shield is a flag on the main weapon now.
 const SHIELD := "shield"
 const BLOCK: ActionData = preload("res://data/weapons/shield_guard/guard.tres")
@@ -234,7 +234,6 @@ func _init() -> void:
 		test_every_weapon_attack_has_a_melee_hitbox,
 		test_point_blank_fireball_hits_with_the_fireball,
 		test_bow_shoots_arrows_that_do_not_gatling,
-		test_sacred_mace_smite_hits_all_around,
 		test_lunge_closes_in_and_links_into_a_light,
 		test_arcane_nova_is_a_reversal,
 		test_holy_pillar_strikes_a_spot_ahead,
@@ -2726,8 +2725,8 @@ func _two_sets_sim() -> CombatSim:
 # --- Weapon classes and stat scaling ---
 
 const STAFF: WeaponData = preload("res://data/weapons/staff/staff.tres")
-const MACE: WeaponData = preload("res://data/weapons/sacred_mace/sacred_mace.tres")
-const BOW: WeaponData = preload("res://data/weapons/hunting_bow/hunting_bow.tres")
+const MACE: WeaponData = preload("res://data/weapons/censer_flail/squire_flail.tres")
+const BOW: WeaponData = preload("res://data/weapons/galewing_recurve/poacher_shortbow.tres")
 const LUNGE: ActionData = preload("res://data/specials/lunge.tres")
 const ARCANE_NOVA: ActionData = preload("res://data/specials/arcane_nova.tres")
 const HOLY_PILLAR: ActionData = preload("res://data/specials/holy_pillar.tres")
@@ -2764,8 +2763,8 @@ func _damage_taken_milli(sim: CombatSim) -> int:
 
 
 func test_class_skill_needs_a_weapon_of_its_class() -> void:
-	var sim := _class_sim(SPEAR, null, 300, [FIREBALL])
-	_check(not _starts(sim, "x", FIREBALL), "no Fireball (Magic) with a Spear (Melee)")
+	var sim := _class_sim(WAR_HAMMER, null, 300, [FIREBALL])
+	_check(not _starts(sim, "x", FIREBALL), "no Fireball (Magic) with a War Hammer (Melee)")
 	_check(sim.fighters[0].special_cd.is_empty() or sim.fighters[0].special_cd.max() == 0, "and no cooldown started")
 	_check(_starts(_class_sim(STAFF, null, 300, [FIREBALL]), "x", FIREBALL), "Fireball with a Staff (Magic)")
 
@@ -3043,18 +3042,6 @@ func test_bow_shoots_arrows_that_do_not_gatling() -> void:
 	_check(hit_at >= 0, "the arrow hits 220 px away")
 	_check(dummy.health() == dummy.stats.max_health - _dmg(heavy), "once")
 	_check(longest_chain == 1, "no gatling off an arrow")
-
-
-func test_sacred_mace_smite_hits_all_around() -> void:
-	_check(not MACE.two_handed and MACE.has_type(ActionData.WeaponClass.HOLY), "one-handed Holy weapon")
-	var smite := MACE.heavy_attack
-	var sim := _class_sim(MACE, null, 20)
-	var dummy := sim.fighters[1]
-	dummy.pos = Vector2i(-50, 0) * CombatSim.UNITS_PER_PX
-	_run(sim, smite.startup + 1, {0: [_input("heavy"), null]})
-	_check(dummy.health() == dummy.stats.max_health - _dmg(smite), "the Smite hits behind the user")
-	_run(sim, smite.hitstop + smite.push_frames + 2)
-	_check(dummy.pos.x <= (-50 - smite.push_distance) * CombatSim.UNITS_PER_PX + 100, "and pushes it away")
 
 
 func test_lunge_closes_in_and_links_into_a_light() -> void:

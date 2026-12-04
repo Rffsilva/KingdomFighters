@@ -31,7 +31,6 @@ func _init() -> void:
 	_test_armor_tiers()
 	_test_barbarian_sets()
 	_test_armor_scaling()
-	_test_untiered_armor_stays_flat()
 	_test_archetypes_start_in_tier_1()
 	_test_tomes_turn_with_the_fighter()
 	_test_shields_and_blades_turn_with_the_fighter()
@@ -249,16 +248,6 @@ func _test_armor_scaling() -> void:
 	var t := sim.fighters[0]
 	_check(sim.after_defense_milli(100000, t) == 100000 * CONFIG.defense_scale / (CONFIG.defense_scale + expected),
 		"hits are reduced by the scaled defense")
-
-
-## Pieces without a scaling (the generic tiers, soldier gear) keep their values.
-func _test_untiered_armor_stays_flat() -> void:
-	var s: FighterStats = PLAYER.duplicate()
-	var piece: ArmorData = load("res://data/armor/tiers/plate/fortified_chest.tres")
-	s.chest = piece
-	s.strength = 90
-	_check(piece.tier == 0 and piece.scaling == 0 and s.total_defense() == piece.defense,
-		"a generic piece's defense stays flat")
 
 
 ## Every tome (a book that turns with the fighter, the rig's books with
