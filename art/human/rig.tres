@@ -882,6 +882,8 @@ attack_motions = {
 &"titan_drop": "slam",
 &"juggernaut": "roar",
 &"avalanche_charge_tile": "forward",
+&"tectonic_slam_chasm": "forward",
+&"unbreakable_shock": "forward",
 &"avalanche_charge": "shoulder_charge",
 &"colossus_fist": "hammer_swing",
 &"raging_bull": "shoulder_charge",

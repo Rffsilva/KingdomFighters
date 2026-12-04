@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/sim/buff_data.gd" id="1_script"]
 
+[ext_resource type="Resource" path="res://data/supers/unbreakable_shock.tres" id="2_shock"]
+
 [resource]
 script = ExtResource("1_script")
 id = &"unbreakable"
@@ -10,3 +12,5 @@ duration = 600
 poise_bonus = 3
 action_speed_percent = 110
 hit_bonus_damage = 4
+absorb_percent = 60
+shock_action = ExtResource("2_shock")

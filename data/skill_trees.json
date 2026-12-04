@@ -18,6 +18,23 @@
     "text": "Holds ground with zones and control."
    }
   ],
+  "barbarian": [
+   {
+    "id": "wall",
+    "name": "Wall",
+    "text": "Holds the enemy and takes less."
+   },
+   {
+    "id": "reaver",
+    "name": "Reaver",
+    "text": "Bleeding and raw damage."
+   },
+   {
+    "id": "quake",
+    "name": "Quake",
+    "text": "Ground and control."
+   }
+  ],
   "druid": [
    {
     "id": "beast",
@@ -1731,7 +1748,7 @@
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Harder Blow",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -1740,95 +1757,89 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "daze_len",
+     "name": "Longer Daze",
+     "text": "Stagger lasts 15% longer a rank.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "status": 15
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "grip",
+     "name": "Quicker Grip",
+     "text": "10% shorter cooldown a rank.",
      "fx": {
-      "area": 10
+      "cooldown_cut": 10
      },
-     "parent": "power",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "challenge",
+     "name": "Challenge",
+     "text": "Taunts the target for 5 seconds, and it hits others 15% softer for 5 seconds. No Stagger.",
      "fx": {
-      "invuln": 4
+      "swap_status": "challenged",
+      "taunt": 5
      },
-     "parent": "haste",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
     },
     {
-     "id": "pull",
-     "name": "Gathering",
-     "text": "Pulls enemies in instead of pushing them.",
+     "id": "second_skull",
+     "name": "Second Skull",
+     "text": "The blow carries on to one more enemy next to the target, for the same damage. Costs 10 more Mana.",
      "fx": {
-      "pull": true
+      "splash": 1,
+      "splash_percent": 100,
+      "mana_add": 10
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "daze",
+     "name": "Daze",
+     "text": "Stagger lasts twice as long. The cooldown is 8 seconds.",
      "fx": {
-      "mark": 15
+      "status": 100,
+      "cooldown": 480
      },
-     "parent": "brace",
-     "ranks": 1
-    },
-    {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
-     "fx": {
-      "status": 40,
-      "damage": 5
-     },
-     "parent": "pull",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
     }
    ],
    "default": [
     "power",
-    "force",
-    "haste",
-    "reach",
-    "brace",
-    "pull",
-    "mark",
-    "ruin"
-   ]
+    "cool",
+    "daze_len",
+    "grip"
+   ],
+   "default_capstone": "second_skull"
   },
   "res://data/specials/bull_rush.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Harder Blow",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -1837,94 +1848,89 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
-    },
-    {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
-     "fx": {
-      "invuln": 4
-     },
-     "parent": "power",
-     "ranks": 2
+     "ranks": 3
     },
     {
      "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "name": "Longer Charge",
+     "text": "Charges 10% farther a rank.",
      "fx": {
-      "area": 10
+      "range": 10
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "horns",
+     "name": "Wider Horns",
+     "text": "10% wider a rank.",
      "fx": {
-      "range": 10
+      "span": 10
      },
-     "parent": "haste",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
+     "id": "shield_rush",
+     "name": "Shield Rush",
+     "text": "Taunts everyone it hits for 5 seconds, and you take 30% less damage for 3 seconds.",
      "fx": {
-      "add_status": true
+      "taunt": 5,
+      "take_less": 30,
+      "take_less_seconds": 3
      },
-     "parent": "brace",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "trample",
+     "name": "Trample",
+     "text": "Runs through everyone in the way and leaves them Bleeding.",
      "fx": {
-      "mark": 15
+      "pass_through": true,
+      "set_status": "bleeding"
      },
-     "parent": "range",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "carry",
+     "name": "Carry",
+     "text": "Carries the first enemy it hits to the end of the charge and drops it there. 5 second cooldown.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "carry": 1,
+      "cooldown": 300
      },
-     "parent": "afflict",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
     }
    ],
    "default": [
     "power",
-    "brace",
-    "haste",
+    "cool",
     "reach",
-    "range",
-    "afflict",
-    "mark",
-    "force"
-   ]
+    "horns"
+   ],
+   "default_capstone": "shield_rush"
   },
   "res://data/specials/stone_fling.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Harder Blow",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -1933,94 +1939,91 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "far",
+     "name": "Longer Throw",
+     "text": "The rock flies 15% farther a rank.",
      "fx": {
-      "area": 10
+      "range": 15
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "big",
+     "name": "Bigger Rock",
+     "text": "The rock is 15% wider a rank.",
      "fx": {
-      "range": 10
+      "span": 15
      },
-     "parent": "power",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "taunting_throw",
+     "name": "Taunting Throw",
+     "text": "Taunts what it hits for 5 seconds, from range.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "taunt": 5
      },
-     "parent": "haste",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
     },
     {
-     "id": "pull",
-     "name": "Gathering",
-     "text": "Pulls enemies in instead of pushing them.",
+     "id": "gravel_spray",
+     "name": "Gravel Spray",
+     "text": "Five small stones in a cone, each 35% of the damage. Costs 10 more Mana.",
      "fx": {
-      "pull": true
+      "shots": 5,
+      "shot_fan": true,
+      "shot_percent": 35,
+      "mana_add": 10
      },
-     "parent": "reach",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
     },
     {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
+     "id": "boulder",
+     "name": "Boulder",
+     "text": "A 0.6 second cast, then one huge rock, 40% more damage and much wider. Costs 10 more Mana.",
      "fx": {
-      "add_status": true
+      "cast": 36,
+      "damage": 40,
+      "span": 150,
+      "mana_add": 10
      },
-     "parent": "force",
-     "ranks": 1
-    },
-    {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "pull",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
     }
    ],
    "default": [
     "power",
-    "reach",
-    "haste",
-    "range",
-    "force",
-    "pull",
-    "afflict",
-    "mark"
-   ]
+    "cool",
+    "far",
+    "big"
+   ],
+   "default_capstone": "taunting_throw"
   },
   "res://data/specials/gut_hook.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Harder Blow",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -2029,94 +2032,88 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
      "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "name": "Longer Hook",
+     "text": "The hook reaches 15% farther a rank.",
      "fx": {
-      "area": 10
+      "range": 15
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "wound",
+     "name": "Deeper Wound",
+     "text": "Bleeding lasts 20% longer a rank.",
      "fx": {
-      "invuln": 4
+      "status": 20
      },
-     "parent": "power",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "id": "hold_fast",
+     "name": "Hold Fast",
+     "text": "The hooked enemy is dragged in and Rooted next to you. The cooldown is 6 seconds.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "swap_status": "rooted",
+      "cooldown": 360
      },
-     "parent": "haste",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "rip",
+     "name": "Rip",
+     "text": "No pull. The wound bleeds twice as hard.",
      "fx": {
-      "mark": 15
+      "swap_status": "ripping",
+      "knock": -100
      },
-     "parent": "reach",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
     },
     {
-     "id": "mend",
-     "name": "Warming",
-     "text": "Mends you as you cast it.",
+     "id": "hook_them_all",
+     "name": "Hook Them All",
+     "text": "The hook reaches 70% farther and drags in everyone along its line. Costs 10 more Mana.",
      "fx": {
-      "mend": 16
+      "range": 70,
+      "mana_add": 10
      },
-     "parent": "ruin",
-     "ranks": 1
-    },
-    {
-     "id": "unflinch",
-     "name": "Unflinching",
-     "text": "Hits cannot stop the cast.",
-     "fx": {
-      "hyperarmor": 50
-     },
-     "parent": "mark",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
     }
    ],
    "default": [
     "power",
+    "cool",
     "reach",
-    "haste",
-    "brace",
-    "ruin",
-    "mark",
-    "mend",
-    "unflinch"
-   ]
+    "wound"
+   ],
+   "default_capstone": "rip"
   },
   "res://data/specials/earthrender.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Harder Blow",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -2125,95 +2122,95 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "long",
+     "name": "Longer Crack",
+     "text": "The crack runs 15% farther a rank.",
      "fx": {
-      "area": 10
+      "range": 15
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "wide",
+     "name": "Wider Crack",
+     "text": "The crack is 15% wider a rank.",
      "fx": {
-      "invuln": 4
+      "span": 15
      },
-     "parent": "power",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "id": "dividing_line",
+     "name": "Dividing Line",
+     "text": "The crack stays open for 4 seconds: enemies that cross it are Slowed. Costs 10 more Mana.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "line_count": 5,
+      "line_spacing": 50,
+      "line_dirs": 1,
+      "line_status": "slowed",
+      "line_seconds": 4,
+      "line_radius": 40,
+      "mana_add": 10
      },
-     "parent": "haste",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
     },
     {
-     "id": "pull",
-     "name": "Gathering",
-     "text": "Pulls enemies in instead of pushing them.",
+     "id": "three_cracks",
+     "name": "Three Cracks",
+     "text": "Three cracks in a fan, 60% of the damage each. Costs 10 more Mana.",
      "fx": {
-      "pull": true
+      "shots": 3,
+      "shot_fan": true,
+      "shot_percent": 60,
+      "mana_add": 10
      },
-     "parent": "reach",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "aftershock",
+     "name": "Aftershock",
+     "text": "A second crack follows a moment later for 60% of the damage. Costs 10 more Mana.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "wave": true,
+      "mana_add": 10
      },
-     "parent": "ruin",
-     "ranks": 2
-    },
-    {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
-     "fx": {
-      "range": 10
-     },
-     "parent": "pull",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
     }
    ],
    "default": [
     "power",
-    "reach",
-    "haste",
-    "brace",
-    "ruin",
-    "pull",
-    "force",
-    "range"
-   ]
+    "cool",
+    "long",
+    "wide"
+   ],
+   "default_capstone": "aftershock"
   },
   "res://data/specials/reaver_spin.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Harder Blow",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -2222,20 +2219,19 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "wide",
+     "name": "Wider Spin",
+     "text": "10% wider a rank.",
      "fx": {
       "area": 10
      },
@@ -2243,74 +2239,70 @@
      "ranks": 2
     },
     {
-     "id": "last",
-     "name": "Lasting",
-     "text": "Stays out 25% longer a rank.",
+     "id": "cuts",
+     "name": "Deeper Cuts",
+     "text": "Bleeding lasts 15% longer a rank.",
      "fx": {
-      "lasting": 25
+      "status": 15
      },
-     "parent": "power",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "id": "drawing_spin",
+     "name": "Drawing Spin",
+     "text": "Pulls enemies toward you and taunts them for 5 seconds.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "knock": 100,
+      "pull": true,
+      "shove": true,
+      "taunt": 5
      },
-     "parent": "haste",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
     },
     {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "blood_harvest",
+     "name": "Blood Harvest",
+     "text": "Each Bleeding enemy a cut hits gives you 4 Mana back.",
      "fx": {
-      "aftershock": 40
+      "bleed_mana": 4
      },
-     "parent": "reach",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "walking_storm",
+     "name": "Walking Storm",
+     "text": "You can walk while spinning, and the spin lasts one more turn. Costs 10 more Mana.",
      "fx": {
-      "mark": 15
+      "walk": 60,
+      "lasting": 33,
+      "mana_add": 10
      },
-     "parent": "ruin",
-     "ranks": 1
-    },
-    {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
-     "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "aftershock",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
     }
    ],
    "default": [
     "power",
-    "reach",
-    "haste",
-    "last",
-    "ruin",
-    "aftershock",
-    "mark",
-    "force"
-   ]
+    "cool",
+    "wide",
+    "cuts"
+   ],
+   "default_capstone": "blood_harvest"
   },
   "res://data/specials/mountain_shove.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Harder Blow",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -2319,94 +2311,90 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "hard",
+     "name": "Harder Shove",
+     "text": "The shove goes 15% farther a rank.",
      "fx": {
-      "area": 10
+      "knock": 15
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "grip",
+     "name": "Quicker Grip",
+     "text": "10% shorter cooldown a rank.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "cooldown_cut": 10
      },
-     "parent": "power",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "stand_aside",
+     "name": "Stand Aside",
+     "text": "No damage, but twice the push and half the cooldown.",
      "fx": {
-      "invuln": 4
+      "damage": -100,
+      "knock": 100,
+      "cooldown_cut": 50
      },
-     "parent": "haste",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
     },
     {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
+     "id": "bowling",
+     "name": "Bowling",
+     "text": "Up to 3 enemies next to the shoved one take the same hit. Costs 10 more Mana.",
      "fx": {
-      "add_status": true
+      "splash": 3,
+      "splash_percent": 100,
+      "mana_add": 10
      },
-     "parent": "reach",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
     },
     {
-     "id": "pull",
-     "name": "Gathering",
-     "text": "Pulls enemies in instead of pushing them.",
+     "id": "wide_shove",
+     "name": "Wide Shove",
+     "text": "Twice as wide: shoves everyone in front of you. Costs 10 more Mana.",
      "fx": {
-      "pull": true
+      "span": 100,
+      "mana_add": 10
      },
-     "parent": "brace",
-     "ranks": 1
-    },
-    {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "afflict",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
     }
    ],
    "default": [
     "power",
-    "reach",
-    "haste",
-    "force",
-    "brace",
-    "afflict",
-    "pull",
-    "mark"
-   ]
+    "cool",
+    "hard",
+    "grip"
+   ],
+   "default_capstone": "wide_shove"
   },
   "res://data/specials/war_stomp.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Harder Blow",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -2415,95 +2403,96 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
-     "fx": {
-      "invuln": 4
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
-     "fx": {
-      "status": 40,
-      "damage": 5
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
-     "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "pull",
-     "name": "Gathering",
-     "text": "Pulls enemies in instead of pushing them.",
-     "fx": {
-      "pull": true
-     },
-     "parent": "brace",
-     "ranks": 1
-    },
-    {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "force",
-     "ranks": 1
-    },
-    {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "wide",
+     "name": "Wider Stomp",
+     "text": "10% wider a rank.",
      "fx": {
       "area": 10
      },
-     "parent": "pull",
+     "parent": "power",
      "ranks": 2
+    },
+    {
+     "id": "daze_len",
+     "name": "Longer Daze",
+     "text": "Stagger lasts 15% longer a rank.",
+     "fx": {
+      "status": 15
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "rallying_stomp",
+     "name": "Rallying Stomp",
+     "text": "You and allies within 160 px take 20% less damage for 4 seconds.",
+     "fx": {
+      "take_less": 20,
+      "take_less_seconds": 4,
+      "ally_radius": 160
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
+    },
+    {
+     "id": "second_stomp",
+     "name": "Second Stomp",
+     "text": "Stomps again 0.7 seconds later at 60% of the damage. Costs 10 more Mana.",
+     "fx": {
+      "pulses": 1,
+      "pulse_percent": 60,
+      "pulse_interval": 40,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
+    },
+    {
+     "id": "fissures",
+     "name": "Fissures",
+     "text": "Four cracks run outward from the stomp, each 50% of the damage. Costs 10 more Mana.",
+     "fx": {
+      "line_count": 3,
+      "line_spacing": 55,
+      "line_dirs": 4,
+      "line_percent": 50,
+      "line_radius": 40,
+      "line_seconds": 2,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
     }
    ],
    "default": [
     "power",
-    "brace",
-    "haste",
-    "ruin",
-    "force",
-    "pull",
-    "mark",
-    "reach"
-   ]
+    "cool",
+    "wide",
+    "daze_len"
+   ],
+   "default_capstone": "rallying_stomp"
   },
   "res://data/specials/titan_drop.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Harder Blow",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -2512,190 +2501,180 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
-     "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
-     "fx": {
-      "area": 10
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
-     "fx": {
-      "invuln": 4
-     },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
-     "fx": {
-      "aftershock": 40
-     },
-     "parent": "force",
-     "ranks": 1
-    },
-    {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "brace",
-     "ranks": 1
-    },
-    {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "far",
+     "name": "Longer Leap",
+     "text": "The leap goes 10% farther a rank.",
      "fx": {
       "range": 10
      },
-     "parent": "aftershock",
+     "parent": "power",
      "ranks": 2
+    },
+    {
+     "id": "crater",
+     "name": "Bigger Crater",
+     "text": "The crater is 10% wider a rank.",
+     "fx": {
+      "area": 10
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "guardian_leap",
+     "name": "Guardian Leap",
+     "text": "Leaps to the nearest ally within 420 px (else straight ahead) and taunts everything it lands on for 5 seconds.",
+     "fx": {
+      "leap_ally": 420,
+      "taunt": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
+    },
+    {
+     "id": "leap_again",
+     "name": "Leap Again",
+     "text": "A second leap right after the first, at 60% of the damage. Costs 15 more Mana.",
+     "fx": {
+      "again": 60,
+      "mana_add": 15
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
+    },
+    {
+     "id": "meteor",
+     "name": "Meteor",
+     "text": "A wind-up 0.5 seconds longer, twice the crater and the damage. Costs 10 more Mana.",
+     "fx": {
+      "startup": 30,
+      "damage": 100,
+      "area": 100,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
     }
    ],
    "default": [
     "power",
-    "force",
-    "haste",
-    "reach",
-    "brace",
-    "aftershock",
-    "mark",
-    "range"
-   ]
+    "cool",
+    "far",
+    "crater"
+   ],
+   "default_capstone": "guardian_leap"
   },
   "res://data/specials/juggernaut.tres": {
    "nodes": [
     {
-     "id": "potency",
-     "name": "Potency",
-     "text": "+10% healing and buff strength a rank.",
+     "id": "fury",
+     "name": "Longer Fury",
+     "text": "The effect lasts 15% longer a rank.",
      "fx": {
-      "heal": 10,
-      "buff_power": 10
+      "buff": 15
      },
      "parent": "",
      "ranks": 3
     },
     {
      "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "cost": -8
+      "cost": -10
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "reserve",
-     "name": "Reserve",
-     "text": "The buff lasts 15% longer a rank.",
+     "id": "rage",
+     "name": "Deeper Rage",
+     "text": "The damage bonus is 10% bigger a rank.",
      "fx": {
-      "buff": 15
+      "buff_power": 10
      },
-     "parent": "potency",
-     "ranks": 3
-    },
-    {
-     "id": "ward",
-     "name": "Warded",
-     "text": "6 guarded frames a rank.",
-     "fx": {
-      "invuln": 6
-     },
-     "parent": "potency",
+     "parent": "fury",
      "ranks": 2
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "refill",
+     "name": "Second Wind",
+     "text": "Refills 10% of your Dodges when it starts, a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "refill": 10
      },
      "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "steady",
-     "name": "Steady",
-     "text": "+1 poise level for the buff.",
+     "id": "stone_skin",
+     "name": "Stone Skin",
+     "text": "You take 40% less damage, but your hits no longer hit harder.",
      "fx": {
-      "buff_poise": 1
+      "take_less": 40,
+      "no_bonus": true
      },
-     "parent": "reserve",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
     },
     {
-     "id": "mend",
-     "name": "Warming",
-     "text": "Mends you as you cast it.",
+     "id": "bloodrage",
+     "name": "Bloodrage",
+     "text": "Twice the damage bonus.",
      "fx": {
-      "mend": 16
+      "buff_power": 100
      },
-     "parent": "haste",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "shared_fury",
+     "name": "Shared Fury",
+     "text": "Allies within 200 px get half of it. Costs 15 more Mana.",
      "fx": {
-      "invuln": 4
+      "ally_radius": 200,
+      "ally_share": 50,
+      "mana_add": 15
      },
-     "parent": "steady",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
     }
    ],
    "default": [
-    "potency",
-    "reserve",
+    "fury",
     "cool",
-    "ward",
-    "haste",
-    "steady",
-    "mend",
-    "brace"
-   ]
+    "rage",
+    "refill"
+   ],
+   "default_capstone": "stone_skin"
   },
   "res://data/specials/avalanche_charge.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Harder Blow",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -2704,94 +2683,89 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
-    },
-    {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
-     "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "power",
-     "ranks": 2
+     "ranks": 3
     },
     {
      "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "name": "Longer Charge",
+     "text": "Charges 10% farther a rank.",
      "fx": {
-      "area": 10
+      "range": 10
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "path",
+     "name": "Wider Path",
+     "text": "10% wider a rank.",
      "fx": {
-      "invuln": 4
+      "span": 10
      },
-     "parent": "haste",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "rubble_wall",
+     "name": "Rubble Wall",
+     "text": "The stone trail Slows whoever crosses it and taunts them for 3 seconds.",
      "fx": {
-      "aftershock": 40
+      "trail_status": "slowed",
+      "trail_taunt": 3
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "there_and_back",
+     "name": "There and Back",
+     "text": "Charges back to where you started at 60% of the damage. Costs 15 more Mana.",
      "fx": {
-      "mark": 15
+      "again": 60,
+      "again_back": true,
+      "mana_add": 15
      },
-     "parent": "brace",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "rockslide",
+     "name": "Rockslide",
+     "text": "The trail bursts a moment after you pass. Costs 10 more Mana.",
      "fx": {
-      "range": 10
+      "trail_burst": 100,
+      "mana_add": 10
      },
-     "parent": "aftershock",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
     }
    ],
    "default": [
     "power",
-    "force",
-    "haste",
+    "cool",
     "reach",
-    "brace",
-    "aftershock",
-    "mark",
-    "range"
-   ]
+    "path"
+   ],
+   "default_capstone": "rubble_wall"
   },
   "res://data/specials/colossus_fist.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Harder Blow",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -2800,563 +2774,498 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
-    },
-    {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
-     "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "power",
-     "ranks": 2
+     "ranks": 3
     },
     {
      "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "name": "Longer Reach",
+     "text": "Reaches 10% farther a rank.",
      "fx": {
-      "area": 10
+      "range": 10
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "grip",
+     "name": "Quicker Grip",
+     "text": "10% shorter cooldown a rank.",
      "fx": {
-      "invuln": 4
+      "cooldown_cut": 10
      },
-     "parent": "haste",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "hold_the_line",
+     "name": "Hold the Line",
+     "text": "No knockback, and the enemy must attack you for 6 seconds.",
      "fx": {
-      "aftershock": 40
+      "knock": -100,
+      "taunt": 6
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "executioner",
+     "name": "Executioner",
+     "text": "Twice the damage on a Staggered enemy.",
      "fx": {
-      "mark": 15
+      "stagger_bonus": 100
      },
-     "parent": "brace",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
     },
     {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
+     "id": "earthshaker",
+     "name": "Earthshaker",
+     "text": "Strikes the ground instead: a wide burst around you. Costs 10 more Mana.",
      "fx": {
-      "add_status": true
+      "area_set": 130,
+      "mana_add": 10
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
     }
    ],
    "default": [
     "power",
-    "force",
-    "haste",
+    "cool",
     "reach",
-    "brace",
-    "aftershock",
-    "mark",
-    "afflict"
-   ]
+    "grip"
+   ],
+   "default_capstone": "hold_the_line"
   },
   "res://data/supers/raging_bull.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
+     "id": "horns_dmg",
+     "name": "Sharper Horns",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "aftershock",
-     "name": "Hoofbeat Tremor",
-     "text": "When Raging Bull ends, a shockwave bursts around you for 40% of its damage and staggers.",
-     "fx": {
-      "aftershock": 40
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "wide",
-     "name": "Broad Brow",
-     "text": "Raging Bull covers 30% more ground.",
-     "fx": {
-      "span": 30
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "status",
-     "name": "Trampled Senses",
-     "text": "Raging Bull Staggers who it hits.",
-     "fx": {
-      "set_status": "staggered"
-     },
-     "parent": "cool",
-     "ranks": 1
-    },
-    {
-     "id": "far",
+     "id": "run",
      "name": "Longer Stampede",
-     "text": "Raging Bull reaches 30% farther.",
+     "text": "Charges 10% farther a rank.",
      "fx": {
-      "range": 30
+      "range": 10
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "pull",
-     "name": "Hooked on Horns",
-     "text": "Raging Bull pulls enemies in instead of knocking them away.",
+     "id": "horns_wide",
+     "name": "Wider Horns",
+     "text": "15% wider a rank.",
      "fx": {
-      "pull": true
+      "span": 15
      },
-     "parent": "wide",
-     "ranks": 1
+     "parent": "run",
+     "ranks": 2
     },
     {
-     "id": "stun",
-     "name": "Gored Breathless",
-     "text": "Raging Bull deals 10% more damage.",
+     "id": "running_of_the_bulls",
+     "name": "Running of the Bulls",
+     "text": "Two spirit bulls charge beside you, each for 60% of the damage. Costs 1 more bar.",
      "fx": {
-      "damage": 10
+      "flank": 70,
+      "flank_percent": 60,
+      "bars": 1
      },
-     "parent": "status",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
+    },
+    {
+     "id": "red_cape",
+     "name": "Red Cape",
+     "text": "Every enemy on the field must chase you for 6 seconds.",
+     "fx": {
+      "taunt_all": 6
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
+    },
+    {
+     "id": "gore",
+     "name": "Gore",
+     "text": "The carried enemies are thrown ahead when the charge ends, and left Bleeding.",
+     "fx": {
+      "carry_throw": 150,
+      "carry_status": "bleeding"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "aftershock",
-    "wide",
-    "status",
-    "far",
-    "pull",
-    "stun"
-   ]
+    "horns_dmg",
+    "run",
+    "horns_wide"
+   ],
+   "default_capstone": "gore"
   },
   "res://data/supers/tectonic_slam.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
+     "id": "slam_dmg",
+     "name": "Deeper Cracks",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "aftershock",
-     "name": "Plate Shift",
-     "text": "When Tectonic Slam ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "slam_long",
+     "name": "Longer Cracks",
+     "text": "The cracks run 10% farther a rank.",
      "fx": {
-      "aftershock": 40
+      "range": 10
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "seek",
-     "name": "Cracks Find Prey",
-     "text": "Tectonic Slam's shots home in on the nearest enemy.",
+     "id": "slam_wide",
+     "name": "Wider Cracks",
+     "text": "The cracks are 15% wider a rank.",
      "fx": {
-      "seek": true
+      "span": 15
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "slam_long",
+     "ranks": 2
     },
     {
-     "id": "wave",
-     "name": "Second Tremor",
-     "text": "Tectonic Slam is cast again right after, for 60% of the damage.",
+     "id": "fault_line",
+     "name": "Fault Line",
+     "text": "One crack across the whole field instead: whoever crosses it is Rooted.",
      "fx": {
-      "wave": true
+      "line_count": 12,
+      "line_spacing": 60,
+      "line_dirs": 2,
+      "line_status": "rooted",
+      "line_seconds": 6,
+      "line_radius": 36
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
     },
     {
-     "id": "wide",
-     "name": "Fanning Rifts",
-     "text": "Tectonic Slam covers 30% more ground.",
+     "id": "raise_the_earth",
+     "name": "Raise the Earth",
+     "text": "A wall of stone rises in front of you and stops enemy shots for 6 seconds.",
      "fx": {
-      "span": 30
+      "line_count": 4,
+      "line_spacing": 40,
+      "line_dirs": 6,
+      "line_offset": 90,
+      "line_seconds": 6,
+      "line_radius": 40,
+      "line_blocks": true
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
     },
     {
-     "id": "linger",
-     "name": "Settling Dust",
-     "text": "Tectonic Slam's shots and what it inflicts last 50% longer.",
+     "id": "magma",
+     "name": "Magma",
+     "text": "The cracks fill with fire: they burn whoever crosses them, 40% of the damage a second.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "line_count": 4,
+      "line_spacing": 60,
+      "line_dirs": 5,
+      "line_status": "burning",
+      "line_percent": 40,
+      "line_seconds": 6,
+      "line_radius": 36
      },
-     "parent": "seek",
-     "ranks": 1
-    },
-    {
-     "id": "far",
-     "name": "Running Faults",
-     "text": "Tectonic Slam reaches 30% farther.",
-     "fx": {
-      "range": 30
-     },
-     "parent": "wave",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "aftershock",
-    "seek",
-    "wave",
-    "wide",
-    "linger",
-    "far"
-   ]
+    "slam_dmg",
+    "slam_long",
+    "slam_wide"
+   ],
+   "default_capstone": "magma"
   },
   "res://data/supers/unbreakable.tres": {
    "nodes": [
     {
-     "id": "potency",
-     "name": "Potency",
-     "text": "+10% healing and buff strength a rank.",
+     "id": "iron_long",
+     "name": "Longer Iron",
+     "text": "The iron lasts 15% longer a rank.",
      "fx": {
-      "heal": 10,
-      "buff_power": 10
-     },
-     "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
+      "buff": 15
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "aftershock",
-     "name": "Anvil Quake",
-     "text": "When Unbreakable ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "iron_shock",
+     "name": "Harder Shock",
+     "text": "10% more of the damage you take goes into the shockwave a rank.",
      "fx": {
-      "aftershock": 40
+      "absorb": 10
      },
-     "parent": "potency",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "swift",
-     "name": "Quick Roar",
-     "text": "Unbreakable starts and recovers faster.",
+     "id": "iron_hide",
+     "name": "Thicker Iron",
+     "text": "You take 8% less damage a rank.",
      "fx": {
-      "startup": -2,
-      "recovery": -3
+      "take_less": 8
      },
-     "parent": "potency",
-     "ranks": 1
+     "parent": "iron_shock",
+     "ranks": 2
     },
     {
-     "id": "guard",
-     "name": "Steel Guard",
-     "text": "You are invulnerable 12 frames longer in Unbreakable.",
+     "id": "iron_giant",
+     "name": "Iron Giant",
+     "text": "You grow half again as big (50% more Health), taunt everything on the field for 6 seconds and take 50% less damage.",
      "fx": {
-      "invuln": 12
+      "take_less": 50,
+      "buff_health": 50,
+      "taunt_all": 6
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
     },
     {
-     "id": "enduring",
-     "name": "Longer Forging",
-     "text": "Unbreakable's buff lasts twice as long.",
+     "id": "living_weapon",
+     "name": "Living Weapon",
+     "text": "No defense (you take 25% more damage), but every blow of yours bursts on the enemies next to its target for 60%.",
      "fx": {
-      "buff": 100
+      "take_more": 25,
+      "buff_burst": 60
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
     },
     {
-     "id": "empowered",
-     "name": "Harder Temper",
-     "text": "Unbreakable's buff is 50% stronger.",
+     "id": "iron_brothers",
+     "name": "Iron Brothers",
+     "text": "Allies within 240 px turn to iron too, at half strength.",
      "fx": {
-      "buff_power": 50
+      "ally_radius": 240,
+      "ally_share": 50
      },
-     "parent": "swift",
-     "ranks": 1
-    },
-    {
-     "id": "restoring",
-     "name": "Fresh Lungs",
-     "text": "Unbreakable refills your dodge charges as it starts.",
-     "fx": {
-      "refill": 50
-     },
-     "parent": "guard",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
     }
    ],
    "default": [
-    "potency",
-    "cool",
-    "aftershock",
-    "swift",
-    "guard",
-    "enduring",
-    "empowered",
-    "restoring"
-   ]
+    "iron_long",
+    "iron_shock",
+    "iron_hide"
+   ],
+   "default_capstone": "iron_giant"
   },
   "res://data/supers/headsman.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
+     "id": "edge",
+     "name": "Keener Edge",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "aftershock",
-     "name": "Block Splits",
-     "text": "When Headsman ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "reach",
+     "name": "Longer Reach",
+     "text": "The stroke reaches 10% farther a rank.",
      "fx": {
-      "aftershock": 40
+      "range": 10
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
      "id": "wide",
-     "name": "Broad Blade",
-     "text": "Headsman covers 30% more ground.",
+     "name": "Wider Stroke",
+     "text": "The stroke is 10% wider a rank.",
      "fx": {
-      "span": 30
+      "span": 10
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "reach",
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Deep Wound",
-     "text": "Headsman's shots and what it inflicts last 50% longer.",
+     "id": "guillotine",
+     "name": "Guillotine",
+     "text": "A huge blade of force falls far ahead: 2.5 times the reach, twice as wide, 25% more damage.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "range": 150,
+      "span": 100,
+      "damage": 25
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
     },
     {
-     "id": "far",
-     "name": "Long Handle",
-     "text": "Headsman reaches 30% farther.",
+     "id": "head_count",
+     "name": "Head Count",
+     "text": "Each Grunt it fells mends you for 10% of your Health.",
      "fx": {
-      "range": 30
+      "kill_heal": 10
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
     },
     {
-     "id": "pull",
-     "name": "Neck Hook",
-     "text": "Headsman pulls enemies in instead of knocking them away.",
+     "id": "reaping_line",
+     "name": "Reaping Line",
+     "text": "The stroke is a wide arc around you, and whoever survives it is Staggered instead of Bleeding.",
      "fx": {
-      "pull": true
+      "area_set": 110,
+      "swap_status": "staggered"
      },
-     "parent": "wide",
-     "ranks": 1
-    },
-    {
-     "id": "stun",
-     "name": "Stunned Condemned",
-     "text": "Headsman deals 10% more damage.",
-     "fx": {
-      "damage": 10
-     },
-     "parent": "linger",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "aftershock",
-    "wide",
-    "linger",
-    "far",
-    "pull",
-    "stun"
-   ]
+    "edge",
+    "reach",
+    "wide"
+   ],
+   "default_capstone": "head_count"
   },
   "res://data/supers/ragnarok_cleave.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
+     "id": "wave_dmg",
+     "name": "Harder Wave",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "aftershock",
-     "name": "End of Days",
-     "text": "When Ragnarok Cleave ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "wave_far",
+     "name": "Farther Wave",
+     "text": "The wave runs 10% farther a rank.",
      "fx": {
-      "aftershock": 40
+      "range": 10
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "seek",
-     "name": "Doom Seeks",
-     "text": "Ragnarok Cleave's shots home in on the nearest enemy.",
+     "id": "rift_long",
+     "name": "Longer Rift",
+     "text": "The rift stays 20% longer a rank.",
      "fx": {
-      "seek": true
+      "rift_time": 20
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "wave_far",
+     "ranks": 2
     },
     {
-     "id": "wave",
-     "name": "Second Ragnarok",
-     "text": "Ragnarok Cleave is cast again right after, for 60% of the damage.",
+     "id": "twilight",
+     "name": "Twilight",
+     "text": "The rift is lined with slowing, burning tiles that burst when they close, for 120% of the damage.",
      "fx": {
-      "wave": true
+      "line_count": 7,
+      "line_spacing": 50,
+      "line_dirs": 1,
+      "line_offset": 40,
+      "line_status": "slowed",
+      "line_percent": 30,
+      "line_seconds": 6,
+      "line_radius": 50,
+      "line_burst": 120
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
     },
     {
-     "id": "wide",
-     "name": "Sundered Arena",
-     "text": "Ragnarok Cleave covers 30% more ground.",
+     "id": "world_splitter",
+     "name": "World Splitter",
+     "text": "Three waves, one after another, each 60% of the one before. Costs 1 more bar.",
      "fx": {
-      "span": 30
+      "waves": 2,
+      "bars": 1
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
     },
     {
-     "id": "linger",
-     "name": "Lingering Ruin",
-     "text": "Ragnarok Cleave's shots and what it inflicts last 50% longer.",
+     "id": "last_stand",
+     "name": "Last Stand",
+     "text": "The rift circles you and your allies instead: a ring 110 px wide that nothing enters.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "rift_ring": true,
+      "rift_ring_px": 110
      },
-     "parent": "seek",
-     "ranks": 1
-    },
-    {
-     "id": "far",
-     "name": "Edge of World",
-     "text": "Ragnarok Cleave reaches 30% farther.",
-     "fx": {
-      "range": 30
-     },
-     "parent": "wave",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "aftershock",
-    "seek",
-    "wave",
-    "wide",
-    "linger",
-    "far"
-   ]
+    "wave_dmg",
+    "wave_far",
+    "rift_long"
+   ],
+   "default_capstone": "twilight"
   },
   "res://data/specials/mending_light.tres": {
    "nodes": [
@@ -14870,7 +14779,7 @@
      "name": "Watchful Owl",
      "text": "The owl circles you and dives only at enemies that come within 140 pixels of you.",
      "fx": {
-      "guard": 140
+      "owl_guard": 140
      },
      "parent": "",
      "ranks": 1,
@@ -15039,7 +14948,7 @@
      "text": "The carpet starts 20% wider and spreads 30 pixels wider each second it burns.",
      "fx": {
       "trail_span": 20,
-      "trail_grow": 30
+      "trail_grow_px": 30
      },
      "parent": "",
      "ranks": 1,

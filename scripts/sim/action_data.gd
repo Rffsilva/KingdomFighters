@@ -249,6 +249,63 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 @export var hail_radius := 60
 ## A hit by this Skill's projectile splits two thinner beams off the target, each this percent of the damage.
 @export var split_percent := 0
+@export_group("Barbarian capstones")
+## Skill tree capstones of the Barbarian (docs/content/skill-tree-capstones-spec.md, "The Barbarian"), all set by
+## SkillUpgrades._apply_barbarian_fx on the baked copy.
+## A hit also hits this many other enemies next to its target (the nearest first, SimConfig.status_burst_radius_px) for
+## `splash_percent` of the damage.
+@export var splash_count := 0
+@export var splash_percent := 100
+## The first `carry_count` enemies the action's movement hits are carried along with the user until the movement
+## ends (a boss never); then thrown `carry_throw_px` ahead and left in `carry_status`.
+@export var carry_count := 0
+@export var carry_throw_px := 0
+@export var carry_status: BuffData
+## Lines of ground tiles laid when the action's active frames begin: `line_count` tiles `line_spacing` px apart from the
+## user, in `line_dirs` directions (1: the facing; 2: both ways along it; 3: the facing and the two sides of it; 4: the
+## four straight ways, 8: all eight).
+@export var line_tile: ActionData
+@export var line_count := 0
+@export var line_spacing := 0
+@export var line_dirs := 1
+## Each enemy this action hits that is Bleeding gives this much Mana back.
+@export var bleed_mana := 0
+## The user walks at this percent of its speed while the action lasts (0: no).
+@export var walk_percent := 0
+## The movement takes the user to the nearest ally within `leap_ally_px` instead of ahead (0: no).
+@export var leap_ally_px := 0
+## The movement goes the opposite way from the facing.
+@export var face_back := false
+## `self_buff` goes on allies in `buff_radius` as this buff instead (a weaker copy, Shared Fury), when set.
+@export var ally_buff: BuffData
+## Percent more damage on a target that is Staggered or Stunned.
+@export var stagger_bonus_percent := 0
+## Raging Bull: the stick steers the movement while it lasts (the facing follows the held direction).
+@export var steers := false
+## Spirit bulls: instead of one shot the projectile is two, `flank_px` to each side of the user, each for `flank_percent`.
+@export var flank_px := 0
+@export var flank_percent := 100
+## The shot of a spirit bull (set on the Skill's file, used when `flank_px` is set).
+@export var flank_projectile: ProjectileData
+## On its first active frame every enemy on the field is taunted for this many ticks.
+@export var taunt_all_ticks := 0
+## Headsman: a hit fells any Grunt (a Normal-rank unit, never a player or a boss) outright; every kill makes the
+## user's next Headsman cost `SimConfig.fell_discount_percent` less. `kill_heal_percent`: each kill mends the user that
+## percent of its max Health.
+@export var fells_grunts := false
+@export var kill_heal_percent := 0
+## A rift: on its first active frame a slab of stone `rift_px` long (`SimConfig.rift_width_px` thick) stands ahead of the
+## user for `rift_ticks`; nobody can cross it (CombatSim.ice_walls). `rift_ring`: four slabs round the user instead, at
+## `rift_px` from it.
+@export var rift_px := 0
+@export var rift_ticks := 0
+@export var rift_ring := false
+## The line tiles start this far ahead of the user.
+@export var line_offset_px := 0
+## A tile that stops hostile shots flying into it (the Barbarian's wall of stone).
+@export var blocks_shots := false
+## A hit of this action always shoves its target (`push_distance`), not only a stunning one.
+@export var shoves := false
 
 @export_group("Super gauge")
 ## Supers: bars of the Super gauge spent to start Their damage builds no gauge and shortens no cooldown, and they

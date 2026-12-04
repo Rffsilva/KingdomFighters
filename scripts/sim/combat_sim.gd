@@ -243,6 +243,7 @@ func step(inputs: Array[SimInput]) -> void:
 	for f in fighters:
 		_apply_action_motion(f)
 		_apply_push(f)
+	_carry_step()
 	_apply_self_effects()
 	_apply_uniques()
 	_spawn_projectiles()
@@ -309,6 +310,14 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 		if not (f.status_effect and f.status_effect.rooted):
 			f.pos += (Facing.VECTORS[input.move_dir] * _units_per_tick(move_speed_of(f) * config.cast_walk_percent / 100)
 				/ Facing.SCALE)
+	elif input.move_dir != Facing.NONE and f.status == FighterState.Status.ACTION and f.action.steers and _moving(f):
+		# Raging Bull: the stampede turns where the stick points.
+		f.facing = input.move_dir
+	elif input.move_dir != Facing.NONE and f.status == FighterState.Status.ACTION and f.action.walk_percent > 0 \
+			and not (f.status_effect and f.status_effect.rooted):
+		# Walking Storm (a capstone): the Skill goes on while its user walks.
+		f.pos += (Facing.VECTORS[input.move_dir] * _units_per_tick(move_speed_of(f) * f.action.walk_percent / 100)
+			/ Facing.SCALE)
 	elif input.move_dir != Facing.NONE and _walks_while_attacking(f):
 		# Auto combat: the attack keeps its aim while the stick walks.
 		f.pos += (Facing.VECTORS[input.move_dir] * _units_per_tick(move_speed_of(f) * config.auto_walk_percent / 100)
@@ -659,7 +668,17 @@ func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 func _part_damage_milli(f: FighterState, a: ActionData, part: ActionData, melee: bool) -> int:
 	var skill := 100 if f.stats.unit != null and f.stats.unit.category == UnitData.Category.BOSS else rules.skill_damage_percent(a)
 	return (_hit_damage_base_milli(f, part, melee) * cast_power_percent(a) / 100 * rules.amplifier_permille(f.stats) / 1000 * skill / 100 * f.stats.damage_percent() / 100
-		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100 * _bloodrage_damage_percent(f) / 100 * BossRules.ramp_percent(f, true) / 100 * BossRules.sacrifice_percent(f, a) / 100 * rules.boss_party_damage_percent(f.stats) / 100)
+		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100 * _bloodrage_damage_percent(f) / 100 * BossRules.ramp_percent(f, true) / 100 * BossRules.sacrifice_percent(f, a) / 100 * rules.boss_party_damage_percent(f.stats) / 100 * _softened_percent(f) / 100)
+
+
+## The percent of its damage a fighter still deals: a softening status (Challenged) and a hardening buff (Juggernaut).
+func _softened_percent(f: FighterState) -> int:
+	var percent := 100
+	if f.status_effect != null and f.status_ticks > 0:
+		percent = percent * f.status_effect.damage_dealt_percent / 100
+	if f.buff != null and f.buff_ticks > 0:
+		percent = percent * f.buff.damage_dealt_percent / 100
+	return percent
 
 
 ## A cast hits harder the longer it takes (Ricardo, 2026-12-02): a CAST Skill's damage and healing grow by
@@ -934,6 +953,9 @@ func super_cost_milli(a: ActionData, f: FighterState = null) -> int:
 	var cost := a.super_cost * config.super_bar_size * 1000 * a.super_cost_percent / 100
 	if f and a.is_gauge_move:
 		cost = cost * maxi(0, 100 - skill_attribute(f, a, AttributeData.Effect.DECREASE_SUPER_COST)) / 100
+	# Headsman: every Grunt the last strokes felled makes this one cheaper (never under a quarter).
+	if f and a.fells_grunts and f.reaper_kills > 0:
+		cost = cost * maxi(25, 100 - f.reaper_kills * config.fell_discount_percent) / 100
 	return cost
 
 
@@ -1014,6 +1036,8 @@ func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.
 		f.moved_on_tick = a.startup - 1
 		events.append({"type": "dash_attack", "attacker": fighters.find(f)})
 	f.super_milli -= super_cost_milli(a, f)
+	if a.fells_grunts:
+		f.reaper_kills = 0
 	f.mana_milli -= mana
 	f.paid_mana_milli = mana
 	if a.health_cost_percent > 0 and not f.stats.replica:
@@ -1241,10 +1265,16 @@ func _apply_action_motion(f: FighterState) -> void:
 		if f.unique_mask & Uniques.bit(Uniques.WINGS):
 			distance = distance * (100 + Uniques.value(f.stats, Uniques.WINGS, 0)) / 100
 	var heading: Vector2i = Facing.VECTORS[f.facing]
-	if distance > 0 and not a.steer and aim_assisted(f, a):
+	if distance > 0 and not a.steer and not a.steers and aim_assisted(f, a):
 		if f.aim_serial != f.action_serial:
 			_pick_motion_aim(f)
 		if f.aim_dir != Vector2i.ZERO:
+			heading = f.aim_dir
+	if a.face_back:
+		heading = -heading
+	if a.leap_ally_px > 0 and distance > 0:
+		distance = _leap_distance(f, a, first == 0, distance)
+		if f.aim_serial == f.action_serial and f.aim_dir != Vector2i.ZERO:
 			heading = f.aim_dir
 	var total := heading * distance * UNITS_PER_PX / Facing.SCALE
 	for k in range(first, last + 1):
@@ -1457,10 +1487,14 @@ func _resolve_hits() -> void:
 	_land_bursts(results)
 	_wizard_effects(results)
 	_pulse_beats(results)
+	_iron_shocks(results)
 	for p in projectiles:
 		# A bomb hurts nobody on the way: it bursts when its fuse runs out.
 		# A healing zone with no damage of its own touches nobody.
 		if p.action.projectile.burst_radius > 0 or (p.action.projectile.heal_pulse > 0 and p.damage_milli <= 0):
+			continue
+		# A wall of stone only stops shots.
+		if p.action.blocks_shots and p.damage_milli <= 0 and p.action.hit_status == null:
 			continue
 		# One attack hits a target once: its melee hitbox and its projectile
 		# share the attacker's connected_with while the attack lasts. A target
@@ -1660,6 +1694,9 @@ func _resolve_hits() -> void:
 			more += attack_attribute(f, a, AttributeData.Effect.INCREASE_FINISHER_DAMAGE) + a.execute_percent
 		if f.riposte_ticks > 0:
 			more += attack_attribute(f, a, AttributeData.Effect.INCREASE_RIPOSTE_DAMAGE)
+		# Executioner (the Barbarian's capstone): a Staggered or Stunned target takes more.
+		if a.stagger_bonus_percent > 0 and (is_stunned(t) or (t.status_effect != null and t.status_ticks > 0 and t.status_effect.id == &"staggered")):
+			more += a.stagger_bonus_percent
 		# Mark (the Ranger's unique): every hostile hit on a marked target hits harder.
 		if t.mark_ticks > 0 and hostile(t, f):
 			more += t.mark_percent
@@ -1678,7 +1715,19 @@ func _resolve_hits() -> void:
 		if t.unique_mask & Uniques.bit(Uniques.ROCKHIDE) and not r.melee and hostile(f, t):
 			damage_milli = damage_milli * (100 - Uniques.value(t.stats, Uniques.ROCKHIDE, 0)) / 100
 		damage_milli = _hold_line(t, f, damage_milli)
+		# Headsman: any Grunt falls to the stroke (a player, a boss and a stronger unit do not).
+		if a.fells_grunts and hostile(f, t) and t.stats.unit != null and not BossRules.is_boss(t) \
+				and t.stats.effective_rank() == FighterStats.Rank.NORMAL:
+			damage_milli = maxi(damage_milli, t.health_milli + t.barrier_milli + 1000)
 		var absorbed := _take_damage(t, damage_milli, true)
+		if a.fells_grunts and t.health_milli <= 0 and hostile(f, t) and f.health_milli > 0:
+			f.reaper_kills += 1
+			if a.kill_heal_percent > 0:
+				heal(f, f.max_health() * 1000 * a.kill_heal_percent / 100)
+		# Iron (Unbreakable): the wearer stores part of what it takes, to release when the buff ends.
+		if t.buff != null and t.buff.absorb_percent > 0 and t.buff.shock_action != null and hostile(t, f):
+			t.iron_milli += damage_milli * t.buff.absorb_percent / 100
+			t.iron_action = t.buff.shock_action
 		# A buff with thorns (a capstone) puts its status on whoever hits the wearer.
 		if t.buff != null and t.buff.thorns_status != null and hostile(t, f) and f.health_milli > 0:
 			apply_status(f, t.buff.thorns_status)
@@ -1741,7 +1790,7 @@ func _resolve_hits() -> void:
 		if breaks:
 			_stun(t, r.target)
 			_push(t, r.facing, a)
-		elif is_stunned(t):
+		elif is_stunned(t) or (a.shoves and r.melee and t.health_milli > 0):
 			_push(t, r.facing, a)
 		events.append(e)
 		if hostile(f, t) and t.health_milli > 0:
@@ -1768,6 +1817,15 @@ func _resolve_hits() -> void:
 			_chain_jump(results, r, t)
 		if r.has("projectile") and t.health_milli > 0:
 			_projectile_riders(results, r, t)
+		if a.splash_count > 0 and not r.has("no_chain") and hostile(f, t):
+			_burst_around(results, r, t.pos, config.status_burst_radius_px, a.splash_percent, a.splash_count)
+		if f.buff != null and f.buff.burst_percent > 0 and not r.has("no_chain") and hostile(f, t):
+			_burst_around(results, r, t.pos, config.status_burst_radius_px, f.buff.burst_percent)
+		if a.bleed_mana > 0 and chill_before != null and chill_before.id == &"bleeding" and chill_ticks_before > 0 and hostile(f, t):
+			gain_mana(f, a.bleed_mana * 1000)
+		if a.carry_count > 0 and r.melee and hostile(f, t) and t.health_milli > 0 and not BossRules.is_boss(t) \
+				and f.carried.size() < a.carry_count and not f.carried.has(r.target) and _moving(f):
+			f.carried.append(r.target)
 		if r.has("push_px") and t.health_milli > 0:
 			_push_by(t, r.facing, r.push_px, config.land_burst_push_frames)
 		if hit_status and t.health_milli > 0:
@@ -1890,8 +1948,9 @@ const EMBER_PATCH: ActionData = preload("res://data/uniques/ember_patch.tres")
 
 ## Hits `r`'s attacker's `percent` of `r`'s damage on every enemy within `radius_px` of `at`, bar `r`'s own target
 ## (Kindle). The hits carry no_chain: they burst nothing further.
-func _burst_around(results: Array[Dictionary], r: Dictionary, at: Vector2i, radius_px: int, percent: int) -> void:
+func _burst_around(results: Array[Dictionary], r: Dictionary, at: Vector2i, radius_px: int, percent: int, limit := 0) -> void:
 	var shooter := fighters[r.attacker]
+	var order: Array[int] = []
 	for j in fighters.size():
 		var t := fighters[j]
 		if j == r.attacker or j == r.target or t.lies_dead() or t.stats.replica or not can_strike(shooter, t):
@@ -1900,6 +1959,19 @@ func _burst_around(results: Array[Dictionary], r: Dictionary, at: Vector2i, radi
 		var reach := (radius_px + t.stats.radius()) * UNITS_PER_PX
 		if d.x * d.x + d.y * d.y > reach * reach or t.is_bones() or t.is_tombstone():
 			continue
+		order.append(j)
+	if limit > 0:
+		# The nearest `limit` of them (a tie goes to the lower index).
+		order.sort_custom(func(x: int, y: int) -> bool:
+			var dx := fighters[x].pos - at
+			var dy := fighters[y].pos - at
+			var ax := dx.x * dx.x + dx.y * dx.y
+			var ay := dy.x * dy.x + dy.y * dy.y
+			return ax < ay or (ax == ay and x < y))
+		order = order.slice(0, limit)
+	for j in order:
+		var t := fighters[j]
+		var d := t.pos - at
 		if t.is_invulnerable() or t.airborne_ticks > 0:
 			events.append({"type": "evade", "attacker": r.attacker, "target": j})
 			continue
@@ -1941,6 +2013,40 @@ func _land_bursts(results: Array[Dictionary]) -> void:
 			results.append({"type": _defense_type(t, f.pos), "attacker": i, "target": j, "action": a, "poise": int(a.poise),
 				"facing": away if away != Facing.NONE else f.facing, "melee": false, "damage_milli": damage_milli,
 				"serial": f.action_serial, "no_chain": true, "push_px": config.land_burst_push_px})
+
+
+## Iron's shock (BuffData.absorb_percent): when the buff that stored damage ends (or is replaced) its wearer releases it as
+## an area hit of `iron_action` around itself for the stored damage.
+func _iron_shocks(results: Array[Dictionary]) -> void:
+	for i in fighters.size():
+		var f := fighters[i]
+		if f.iron_milli <= 0 or f.stats.replica:
+			continue
+		var holding := f.buff != null and f.buff.shock_action != null and f.buff_ticks > 1
+		if holding and f.status != FighterState.Status.KO:
+			continue
+		var a := f.iron_action
+		var stored := f.iron_milli
+		f.iron_milli = 0
+		f.iron_action = null
+		if a == null or f.status == FighterState.Status.KO:
+			continue
+		events.append({"type": "burst", "owner": i, "pos": f.pos, "radius": a.area_radius, "action": a.id})
+		for j in fighters.size():
+			var t := fighters[j]
+			if j == i or t.lies_dead() or t.stats.replica or not can_strike(f, t):
+				continue
+			var d := t.pos - f.pos
+			var reach := (a.area_radius + t.stats.radius()) * UNITS_PER_PX
+			if d.x * d.x + d.y * d.y > reach * reach or t.is_bones() or t.is_tombstone():
+				continue
+			if t.is_invulnerable() or t.airborne_ticks > 0:
+				events.append({"type": "evade", "attacker": i, "target": j})
+				continue
+			var away := Facing.from_offset(d.x, d.y)
+			results.append({"type": _defense_type(t, f.pos), "attacker": i, "target": j, "action": a, "poise": int(a.poise),
+				"facing": away if away != Facing.NONE else f.facing, "melee": false, "damage_milli": stored,
+				"serial": -1, "no_chain": true})
 
 
 ## Heartbeat (ActionData.pulses): the beats a Skill still owes its user, each healing and hitting around the user
@@ -2307,6 +2413,119 @@ func _mend_near(p: ProjectileState, radius_px: int) -> void:
 		var healed := heal(t, amount)
 		add_heal_threat(p.owner, healed)
 		events.append({"type": "heal", "target": j, "amount": (healed + 500) / 1000, "healer": p.owner, "action": p.action.id})
+
+
+## Barbarian capstones: ground tiles in lines (ActionData.line_tile): `line_count` planted zones `line_spacing` px apart
+## along each of the `line_dirs` ways from `f` (fighter `i`), laid once when the action's active frames begin.
+func _lay_lines(i: int, f: FighterState) -> void:
+	var a := f.action
+	var tile := a.line_tile
+	var ways: Array[int] = []
+	match a.line_dirs:
+		1: ways = [0]
+		2: ways = [0, 4]
+		3: ways = [0, 2, 6]
+		4: ways = [0, 2, 4, 6]
+		5: ways = [7, 0, 1]
+		6: ways = [2, 6]
+		_: ways = [0, 1, 2, 3, 4, 5, 6, 7]
+	for way in ways:
+		var dir: Vector2i = Facing.VECTORS[posmod(f.facing + way, Facing.VECTORS.size())]
+		for k in a.line_count:
+			var p := ProjectileState.new()
+			p.owner = i
+			p.action = tile
+			p.action_serial = -1
+			p.facing = posmod(f.facing + way, Facing.VECTORS.size())
+			p.poise = tile.poise
+			p.damage_milli = hit_damage_milli(f, tile, false)
+			p.ticks_left = tile.projectile.lifetime
+			p.hits_left = tile.projectile.max_hits
+			p.pos = (f.pos + dir * ((k + 1) * a.line_spacing * UNITS_PER_PX) / Facing.SCALE
+				+ Facing.VECTORS[f.facing] * (a.line_offset_px * UNITS_PER_PX) / Facing.SCALE)
+			projectiles.append(p)
+
+
+## A rift (ActionData.rift_px): a slab of stone ahead of `f` along the axis its facing points most along, or (rift_ring) four
+## slabs round it. Nobody crosses them for `rift_ticks` (CombatSim.ice_walls).
+func _raise_rift(f: FighterState) -> void:
+	var a := f.action
+	var w := config.rift_width_px
+	var at := f.pos / UNITS_PER_PX
+	if a.rift_ring:
+		var r := a.rift_px
+		add_ice_wall(Rect2i(at.x - r - w / 2, at.y - r - w / 2, 2 * r + w, w), a.rift_ticks)
+		add_ice_wall(Rect2i(at.x - r - w / 2, at.y + r - w / 2, 2 * r + w, w), a.rift_ticks)
+		add_ice_wall(Rect2i(at.x - r - w / 2, at.y - r - w / 2, w, 2 * r + w), a.rift_ticks)
+		add_ice_wall(Rect2i(at.x + r - w / 2, at.y - r - w / 2, w, 2 * r + w), a.rift_ticks)
+		return
+	var v: Vector2i = Facing.VECTORS[f.facing]
+	if absi(v.x) >= absi(v.y):
+		var x0 := at.x + 40 if v.x >= 0 else at.x - 40 - a.rift_px
+		add_ice_wall(Rect2i(x0, at.y - w / 2, a.rift_px, w), a.rift_ticks)
+	else:
+		var y0 := at.y + 40 if v.y >= 0 else at.y - 40 - a.rift_px
+		add_ice_wall(Rect2i(at.x - w / 2, y0, w, a.rift_px), a.rift_ticks)
+
+
+## Whether `f` is inside the movement frames of its action.
+func _moving(f: FighterState) -> bool:
+	if f.status != FighterState.Status.ACTION or f.action.move_frames <= 0:
+		return false
+	var k := f.action_tick - f.action.move_start
+	return k >= 0 and k < f.action.move_frames
+
+
+## Carry (ActionData.carry_count): the fighters `f` carries ride in front of it while its movement lasts; when the
+## movement ends (or the action is cut short) they are thrown `carry_throw_px` ahead and put in `carry_status`.
+## A boss is never carried or thrown (it is never registered).
+func _carry_step() -> void:
+	for f in fighters:
+		if f.carried.is_empty():
+			continue
+		var ongoing := f.status == FighterState.Status.ACTION and f.action.carry_count > 0 and _moving(f)
+		for j in f.carried:
+			var t := fighters[j]
+			if t.lies_dead() or t.status == FighterState.Status.KO:
+				continue
+			if ongoing:
+				var ahead: Vector2i = Facing.VECTORS[f.facing]
+				var side := Vector2i(-ahead.y, ahead.x)
+				# Several riders sit side by side across the horns.
+				var rider := f.carried.find(j)
+				var slot := ((rider + 1) / 2) * (1 if rider % 2 == 0 else -1)
+				t.pos = (f.pos + ahead * ((f.stats.radius() + t.stats.radius()) * UNITS_PER_PX) / Facing.SCALE
+					+ side * (slot * t.stats.radius() * 2 * UNITS_PER_PX) / Facing.SCALE)
+				t.push_frames = 0
+			elif f.status == FighterState.Status.ACTION and f.action.carry_throw_px > 0:
+				_push_by(t, f.facing, f.action.carry_throw_px, config.land_burst_push_frames)
+				if f.action.carry_status != null:
+					apply_status(t, f.action.carry_status)
+		if not ongoing:
+			f.carried.clear()
+
+
+## Leap to an ally (ActionData.leap_ally_px): on the movement's first frame the nearest living ally within reach
+## becomes the destination; the movement is as long as the way to them (never longer than `distance`). `distance` when
+## there is no ally.
+func _leap_distance(f: FighterState, a: ActionData, first_frame: bool, distance: int) -> int:
+	if first_frame:
+		f.leap_px = 0
+		var best: FighterState = null
+		var best_gap := 0
+		for t in fighters:
+			if t == f or _unhealable(f, t):
+				continue
+			var gap := gap_px(f, t) + f.stats.radius() + t.stats.radius()
+			if gap > a.leap_ally_px or (best != null and gap >= best_gap):
+				continue
+			best = t
+			best_gap = gap
+		if best != null:
+			f.leap_px = mini(distance, best_gap)
+			f.aim_serial = f.action_serial
+			f.aim_dir = unit_toward(f.pos, best.pos)
+	return f.leap_px if f.leap_px > 0 else distance
 
 
 ## Lasting Miracle (ActionData.after_zone): plants the Skill's healing zone where `f` (fighter `i`) stands.
@@ -3604,7 +3823,7 @@ func _apply_self_effects() -> void:
 		if f.action.self_buff:
 			apply_buff(f, f.action.self_buff)
 			if f.action.buff_radius > 0:
-				_buff_allies(i, f.pos, f.action.buff_radius, f.action.buff_ally if f.action.buff_ally != null else f.action.self_buff)
+				_buff_allies(i, f.pos, f.action.buff_radius, f.action.buff_ally if f.action.buff_ally != null else (f.action.ally_buff if f.action.ally_buff != null else f.action.self_buff))
 		if f.action.raise_fallen > 0:
 			BossRules.raise_fallen(self, i, f)
 		if f.action.sacrifice_raised_percent > 0:
@@ -3620,6 +3839,15 @@ func _apply_self_effects() -> void:
 			_cast_heal(i, f, 100)
 		if f.action.area_ally_buff != null:
 			_buff_allies_in_area(i, f)
+		if f.action.taunt_all_ticks > 0:
+			for j in fighters.size():
+				var t := fighters[j]
+				if j != i and hostile(f, t) and not t.lies_dead() and t.status != FighterState.Status.KO and not t.stats.replica:
+					_taunt(t, i, f.action.taunt_all_ticks)
+		if f.action.rift_px > 0:
+			_raise_rift(f)
+		if f.action.line_count > 0 and f.action.line_tile != null and f.action.line_tile.projectile != null:
+			_lay_lines(i, f)
 		if f.action.pulses > 0:
 			f.pulse_left = f.action.pulses
 			f.pulse_ticks = maxi(1, f.action.pulse_interval)
@@ -3888,6 +4116,20 @@ func _spawn_projectiles() -> void:
 		elif data.motion != ProjectileData.Motion.STRAIGHT:
 			_launch_orbiters(p, f)
 		else:
+			if f.action.flank_px > 0:
+				# Spirit bulls: two shots, one to each side of the user (none in the middle).
+				p.dir = Vector2i.ZERO
+				p.facing = f.facing
+				var ahead: Vector2i = Facing.VECTORS[p.facing]
+				var side := Vector2i(-ahead.y, ahead.x) * (f.action.flank_px * UNITS_PER_PX) / Facing.SCALE
+				var twin := _copy_shot(p)
+				p.pos += side
+				twin.pos -= side
+				p.damage_milli = p.damage_milli * f.action.flank_percent / 100
+				twin.damage_milli = p.damage_milli
+				projectiles.append(p)
+				projectiles.append(twin)
+				continue
 			var extra := _extra_shots(f, i, p, first_target)
 			if f.action.shots > 1 and (f.action.shot_fan or not extra.is_empty()):
 				p.damage_milli = p.damage_milli * f.action.shot_percent / 100
@@ -4238,6 +4480,19 @@ func _move_projectiles() -> void:
 		p.pos += step
 		if p.cooldown > 0:
 			p.cooldown -= 1
+		_stone_stops(p)
+
+
+## A wall of stone (ActionData.blocks_shots): a moving shot of the wall's enemy that flies into one of its tiles is gone.
+func _stone_stops(p: ProjectileState) -> void:
+	for q in projectiles:
+		if not q.action.blocks_shots or q == p or q.ticks_left <= 0 or not hostile(fighters[q.owner], fighters[p.owner]):
+			continue
+		var d := p.pos - q.pos
+		var reach := (q.action.projectile.radius + p.action.projectile.radius) * UNITS_PER_PX
+		if d.x * d.x + d.y * d.y <= reach * reach:
+			p.ticks_left = 0
+			return
 
 
 ## A mark that follows (ProjectileData.rain_follow_ticks): it stays on its fighter until its last frames, then holds

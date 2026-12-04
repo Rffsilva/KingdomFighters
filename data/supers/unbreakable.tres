@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"unbreakable"
 display_name = "Unbreakable"
-description = "Roars and turns to iron: a long stretch of big poise and hard hits."
+description = "Roars and turns to iron: a long stretch of big poise and hard hits. Hits on you build a charge that bursts out as a shockwave when the iron cracks."
 kind = 0
 startup = 8
 active = 6

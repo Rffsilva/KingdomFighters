@@ -220,7 +220,7 @@ func test_guard() -> void:
 	var near := [[2, 0, 100, 100]]
 	var plain := _play(_world(_skill("spirit_owl", {}), far), 300)
 	_check(not _hits_on(plain, 1).is_empty(), "the plain owl hunts a far enemy")
-	var guard := _skill("spirit_owl", {"guard": 140})
+	var guard := _skill("spirit_owl", {"owl_guard": 140})
 	_check(_hits_on(_play(_world(guard, far), 300), 1).is_empty(), "the watchful owl leaves a far enemy alone")
 	_check(not _hits_on(_play(_world(guard, near), 300), 1).is_empty(), "and dives at one that comes close")
 
@@ -273,7 +273,7 @@ func test_no_trail_and_move() -> void:
 
 
 func test_trail_nodes_and_grow() -> void:
-	var skill := _skill("flame_stride", {"trail_damage": 50, "trail_span": 50, "trail_seconds": 100, "trail_grow": 30})
+	var skill := _skill("flame_stride", {"trail_damage": 50, "trail_span": 50, "trail_seconds": 100, "trail_grow_px": 30})
 	var base: ActionData = load("res://data/specials/flame_stride.tres").trail_action
 	var tile := skill.trail_action
 	_check(tile.damage == base.damage * 3 / 2 and tile.projectile.radius == base.projectile.radius * 3 / 2, "the trail tile is stronger and wider")

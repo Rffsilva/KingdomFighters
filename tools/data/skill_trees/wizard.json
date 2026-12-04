@@ -264,7 +264,7 @@
      "name": "Watchful Owl",
      "text": "The owl circles you and dives only at enemies that come within 140 pixels of you.",
      "fx": {
-      "guard": 140
+      "owl_guard": 140
      },
      "parent": "",
      "ranks": 1,
@@ -421,7 +421,7 @@
      "text": "The carpet starts 20% wider and spreads 30 pixels wider each second it burns.",
      "fx": {
       "trail_span": 20,
-      "trail_grow": 30
+      "trail_grow_px": 30
      },
      "parent": "",
      "ranks": 1,

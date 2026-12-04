@@ -415,6 +415,8 @@ elements = {
 &"raging_bull": &"blunt",
 &"tectonic_slam": &"blunt",
 &"unbreakable": &"blunt",
+&"unbreakable_shock": &"blunt",
+&"tectonic_slam_chasm": &"blunt",
 &"headsman": &"slash",
 &"ragnarok_cleave": &"slash",
 &"mending_light": &"holy",
@@ -723,6 +725,7 @@ projectile_shapes = {
 &"earthrender": &"fissure",
 &"avalanche_charge_tile": &"thorns",
 &"tectonic_slam": &"fissure",
+&"tectonic_slam_chasm": &"thorns",
 &"ragnarok_cleave": &"crescent",
 &"holy_spark": &"spark",
 &"consecrate": &"rune",
@@ -898,6 +901,7 @@ area_shapes = {
 &"thousand_shadows": &"spin",
 &"reaver_spin": &"spin",
 &"war_stomp": &"quake",
+&"unbreakable_shock": &"quake",
 &"titan_drop": &"shockwave",
 &"wings_of_mercy": &"nova",
 &"sacred_heart": &"holy_light",
@@ -1013,7 +1017,7 @@ buff_types = {
 }
 status_types = {
 &"slowed": &"ice", &"rooted": &"nature", &"burning": &"fire", &"poisoned": &"nature",
-&"bleeding": &"rage", &"staggered": &"blunt", &"stunned": &"blunt", &"knockback": &"blunt", &"interrupted": &"arcane"
+&"bleeding": &"rage", &"staggered": &"blunt", &"stunned": &"blunt", &"knockback": &"blunt", &"interrupted": &"arcane", &"challenged": &"blunt", &"ripping": &"rage"
 }
 defense_shapes = {
 }

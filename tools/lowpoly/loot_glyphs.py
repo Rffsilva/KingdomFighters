@@ -470,4 +470,15 @@ def t_interrupted():
     return m + poly([(-2, -14), (3, -4), (0, -1), (4, 4), (-1, 14), (-2, 4), (-4, 0), (-1, -4)], CORE, 6.0, 0.0)
 
 
+def t_challenged():
+    # An exclamation mark: a taunt, the enemy's eyes on you.
+    m = poly([(-4, -16), (4, -16), (3, 4), (-3, 4)], LIGHT, 4.0, 0.3)
+    return m + poly([(-3, 8), (3, 8), (3, 14), (-3, 14)], CORE, 5.0, 0.0)
+
+
+def t_ripping():
+    # A wound torn wide open: the bleeding glyph, split in two.
+    return t_bleeding() + poly([(-16, -2), (16, -2), (16, 2), (-16, 2)], CORE, 3.0, 0.0)
+
+
 STATUS_GLYPHS = {name[2:]: fn for name, fn in globals().items() if name.startswith("t_")}
