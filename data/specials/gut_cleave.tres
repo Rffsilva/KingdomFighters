@@ -26,5 +26,5 @@ mana_cost = 30
 hit_status = ExtResource("2_ref")
 requires_strength = 12
 part2 = ExtResource("3_ref")
-cooldown_ticks = 240
+cooldown_ticks = 360
 lift_frames = 30
