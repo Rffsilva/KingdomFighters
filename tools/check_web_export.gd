@@ -30,7 +30,7 @@ func _initialize() -> void:
 	print("Web export keeps the sound bank (%d sounds)." % bank.names().size())
 	# The attribute table: every kind with its three values and its effect.
 	var attributes: AttributeTable = ResourceLoader.load("res://data/attributes/attribute_table.tres", "", ResourceLoader.CACHE_MODE_IGNORE_DEEP)
-	var ok: bool = attributes != null and attributes.attributes.size() == 47
+	var ok: bool = attributes != null and attributes.attributes.size() == 48
 	if ok:
 		for g in attributes.attributes:
 			ok = ok and g.values.size() == 3 and g.values[2] > 0 and g.description != ""
