@@ -98,7 +98,7 @@ Hundred Blows is still about 4.6: the sim only counts the Mana of its first two 
 - **Classes are not equal**: see the table above.
 
 
-## Classes pulled toward each other (second step, 2026-12-04, Proposed)
+## Classes pulled toward each other (second step, Ricardo 2026-12-04: "Only the far ends", numbers Proposed)
 A class whose own median sat outside 0.7 to 1.5 times the median of all classes had the damage of all its Specials, or all its Supers, scaled to the edge (`skill_tree_balance.py --level 0.7 1.5 --apply`, twice): Wizard Specials x0.75 and Supers x0.49, Scholar Supers x0.70, Ranger Specials x1.38, Gladiator Supers x1.43, Druid Supers x1.14. Small damage numbers move in whole steps, so a class lands near the edge, not on it.
 
 | Class | Specials before | after | Supers before | after |
