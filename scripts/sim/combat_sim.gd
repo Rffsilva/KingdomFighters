@@ -1770,6 +1770,7 @@ func _resolve_hits() -> void:
 		more += CrusaderRules.more_percent(f, t, a)
 		more += MonkRules.more_percent(f, t)
 		more += ClericRules.more_percent(self, f, t, a)
+		more += CutRulesBarbarian.more_percent(self, f, a) + RangerRules.cut_more_percent(self, f, t, a) + CutRulesWizard.more_percent(self, f, a)
 		if more > 0:
 			damage_milli = damage_milli * (100 + more) / 100
 		damage_milli = GladiatorRules.damage(self, f, r.attacker, t, r.target, a, damage_milli)
@@ -1877,6 +1878,8 @@ func _resolve_hits() -> void:
 			t.hex_percent = a.hex_ward_percent
 			events.append({"type": "hex", "attacker": r.attacker, "target": r.target})
 		RangerRules.after_hit(self, r, f, t, a)
+		CutRulesBarbarian.after_hit(self, f, t, a, damage_milli)
+		CutRulesWizard.after_hit(self, f, t, a)
 		ScholarRules.after_hit(self, r.attacker, f, t, a, damage_milli)
 		var chill_before := t.status_effect
 		var chill_ticks_before := t.status_ticks
@@ -3411,6 +3414,8 @@ func _check_ko(t: FighterState, index: int) -> void:
 	if MonkRules.on_ko(self, t, index):
 		return
 	events.append({"type": "ko", "target": index})
+	RangerRules.cut_on_ko(self, t)
+	CutRulesWizard.on_ko(self, t)
 	AssassinRules.on_ko(self, t, index)
 	if t.stats.unit != null and t.stats.unit.death_burst_radius > 0:
 		_death_burst(t, index)
@@ -4307,6 +4312,7 @@ func _spawn_projectiles() -> void:
 				p.damage_milli = p.damage_milli * GladiatorRules.shot_percent(f, f.action) / 100
 			projectiles.append(p)
 			projectiles.append_array(extra)
+			RangerRules.cut_volley(self, f, p)
 			if f.action.twin_px > 0:
 				projectiles.append(_twin_of(p, f.action))
 			if f.carry_ticks > 0 and f.action.is_special and not f.action.is_gauge_move and f.action.carry_ticks == 0:
@@ -4509,7 +4515,7 @@ func _dismiss_old_familiars(owner: int, allowed := 0) -> void:
 	for p in projectiles:
 		if p.owner == owner and p.action.projectile.familiar and p.ticks_left > 1:
 			mine.append(p)
-	for k in maxi(0, mine.size() - maxi(config.familiars_per_player, allowed)):
+	for k in maxi(0, mine.size() - maxi(config.familiars_per_player + CutRulesWizard.extra_familiars(fighters[owner]), allowed)):
 		mine[k].ticks_left = 1
 
 
@@ -4928,7 +4934,7 @@ func after_defense_milli(damage_milli: int, t: FighterState) -> int:
 		after = after * t.buff.damage_taken_percent / 100
 	if t.stats.has_cut_armor():
 		after = GearCuts.less(after, t.stats.cut_line(GearCuts.GUARD))
-	return _zone_guard(t, after)
+	return _zone_guard(t, CutRulesBarbarian.wall_guard(self, t, after))
 
 
 ## The Warden's 4-piece bonus: inside a ground zone of a Warden the Warden takes the first percent less damage,
