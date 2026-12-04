@@ -2,18 +2,19 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/specials/whirling_halberd_blades.tres" id="3_ref"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"whirling_halberd"
-display_name = "Whirling Halberd"
-description = "Spins the halberd around you three times, Hyperarmored, cutting everyone in reach (Bleeding)."
+display_name = "Bladestorm"
+description = "Spins the halberd around you three times, Hyperarmored: every turn cuts everyone in reach (Strength) and flings blades outward (Precision). Bleeding."
 required_class = 1
 kind = 0
 startup = 12
 active = 24
 recovery = 26
-damage_percent = 45
+damage_percent = 30
 poise = 1
 hitstop = 10
 area_radius = 90
@@ -25,3 +26,4 @@ mana_cost = 35
 hit_status = ExtResource("2_ref")
 hyperarmor_percent = 40
 requires_strength = 30
+part2 = ExtResource("3_ref")

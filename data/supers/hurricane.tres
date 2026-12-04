@@ -3,12 +3,13 @@
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/hurricane_projectile.tres" id="2_ref"]
 [ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="3_ref"]
+[ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="4_ref"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"hurricane"
 display_name = "Hurricane"
-description = "A hurricane sits on the nearest enemy for four seconds, dragging everyone in and battering them."
+description = "A hurricane sits on the nearest enemy for four seconds, dragging everyone in and battering them; when it ends it drops them all with a crushing blow that Staggers."
 required_class = 2
 kind = 0
 startup = 16
@@ -23,6 +24,8 @@ super_cost = 1
 is_gauge_move = true
 projectile = ExtResource("2_ref")
 hit_status = ExtResource("3_ref")
+expire_burst_percent = 200
+expire_status = ExtResource("4_ref")
 invulnerable_from = 0
 invulnerable_frames = 16
 requires_intelligence = 54

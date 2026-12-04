@@ -17,3 +17,4 @@ orbit_count = 1
 seek_range = 600
 familiar = true
 familiar_look = &"dragon"
+steered = true

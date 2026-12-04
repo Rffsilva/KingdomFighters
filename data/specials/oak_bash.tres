@@ -1,27 +1,30 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/rooted.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/specials/oak_bash_roots.tres" id="3_ref"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"oak_bash"
-display_name = "Oak Bash"
-description = "A heavy, Hyperarmored swing of the club that knocks the enemy off balance (Staggered)."
+display_name = "Rootbreaker"
+description = "A heavy, Hyperarmored club blow (Strength), then roots burst under the target and hold it (Intelligence)."
 required_class = 1
 kind = 0
 startup = 14
 active = 4
 recovery = 22
-damage_percent = 180
+damage_percent = 120
 poise = 1
 hitstop = 12
 reach = 50
 half_width = 30
-push_distance = 50
+push_distance = 20
 push_frames = 10
 is_special = true
 mana_cost = 35
+cooldown_ticks = 360
 hit_status = ExtResource("2_ref")
+part2 = ExtResource("3_ref")
 hyperarmor_percent = 40
 requires_strength = 6

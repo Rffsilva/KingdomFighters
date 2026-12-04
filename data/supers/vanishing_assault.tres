@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"vanishing_assault"
 display_name = "Vanishing Assault"
-description = "Vanishes, reappears behind the enemy and stabs, three times from three sides, then Marks it."
+description = "Vanishes and strikes from three sides, leaving an afterimage at each that strikes again, then Marks it."
 required_class = 4
 kind = 0
 startup = 4
@@ -30,3 +30,4 @@ invulnerable_from = 0
 invulnerable_frames = 4
 requires_dexterity = 66
 next_action = ExtResource("2_ref")
+strike_echo_percent = 50

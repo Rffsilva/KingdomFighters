@@ -123,12 +123,66 @@ var channel_pulses := 0
 ## Zone capstones (bundle B2): the action serial whose landing burst went off; the beats a Skill with `pulses` still
 ## owes (how many, ticks to the next, the Skill); per special slot the charges left in a window and its ticks left.
 var land_serial := -1
+## Wizard capstones: ticks a Special is still owed to the owls of an Owl Parliament; the image a Mirror left
+## (ticks, where it stands); the action serial whose start burst and companion went off.
+var carry_ticks := 0
+var decoy_ticks := 0
+var decoy_pos := Vector2i.ZERO
+var start_serial := -1
+var end_serial := -1
+var held_dir := -1
 var pulse_left := 0
 var pulse_ticks := 0
 var pulse_action: ActionData
 var charge_left: Array[int] = []
 var charge_window: Array[int] = []
 var charge_cd: Array[int] = []
+## Druid capstones (ActionData "Druid capstones"): the echo running on this fighter (ticks left, the flat bite, the
+## percent of the hit, the status the target must be under, the triggers left), the ticks the next cast bar is skipped
+## for, the familiar boost (ticks, percent), the enemies the current action has trampled, the barrage's next blow.
+var echo_ticks := 0
+var echo_milli := 0
+var echo_hit_percent := 0
+var echo_need: StringName = &""
+var echo_left := 0
+var snap_ticks := 0
+var boost_ticks := 0
+var boost_percent := 0
+var trample_count := 0
+var rehit_next := 0
+var rehit_count := 0
+## Venom (ActionData.venom_seconds): ticks left and the damage of each beat (after defense).
+var venom_ticks := 0
+var chimera_count := 0
+var echo_splash := 0
+var venom_milli := 0
+## Barbarian capstones: the fighters this one carries on its horns (ActionData.carry_count) until its movement ends.
+var carried: Array[int] = []
+## The leap to an ally (ActionData.leap_ally_px): how far, in px, the movement of the current action goes (0: not set).
+var leap_px := 0
+## Unbreakable: the damage stored while the iron buff lasts (x1000) and the shock it will be released as.
+var iron_milli := 0
+var iron_action: ActionData
+## Headsman: the Grunts the last strokes felled, each making the next stroke cost less (reset when one is paid).
+var reaper_kills := 0
+## Ranger capstones: the direction held this tick (a storm steers by it); where a movement Skill started and the ticks its
+## step-back window has left; ticks the Skill's button was held for a charge; ticks left unseen; the strikes of a chain
+## already struck (a bit per fighter); the Mark's jump flag and who marked it; the echoes owed (target, ticks, percent, in threes).
+var step_origin := Vector2i.ZERO
+var path_origin := Vector2i.ZERO
+var step_ticks := 0
+var hold_count := 0
+var unseen_ticks := 0
+var strike_mask := 0
+var next_hit_percent := 0
+var next_hit_ticks := 0
+var mark_jump := false
+var mark_action: ActionData
+var blur_action: ActionData
+var blur_serial := -1
+var mark_owner := -1
+var echo_queue: Array[int] = []
+var echo_action: ActionData
 ## Fighters the current action already hit or was blocked by.
 var connected_with: Array[int] = []
 ## Fighters that evaded the current action (so the event is sent once).
@@ -329,6 +383,115 @@ var ai_goal_leash := -1
 ## Px from the goal at which the fighter has arrived.
 var ai_goal_radius := 50
 var ai_rescue := -1
+## Crusader capstones (ActionData "Crusader capstones", scripts/sim/crusader_rules.gd): the next-blow bonus (ticks,
+## percent), the kindling (ticks, px), the damage taken in a Reckoning stance (running, taken, the bonus the answer
+## carries and its percent), the chain this fighter is held by (ticks, the owner), the Martyr's rise (ticks), the
+## turns of a Hundred Blows played, the action serials whose start and end effects went off, the leap's heading and
+## length (and the serial it was picked for), the health a stance started with.
+var blow_more_ticks := 0
+var blow_more_percent := 0
+var kindle_ticks := 0
+var kindle_px := 0
+var reckon_on := false
+var reckon_last := 0
+var reckon_milli := 0
+var reckon_bonus := 0
+var reckon_percent := 0
+var tether_ticks := 0
+var tether_to := -1
+var martyr_ticks := 0
+var loop_count := 0
+var crus_start_serial := -1
+var crus_end_serial := -1
+var leap_serial := -1
+var leap_dir := Vector2i.ZERO
+var cru_leap_px := 0
+# Monk capstones (MonkRules): the window a Skill opened (mode, ticks, Health, the Skill) and the action that last used a rule.
+var mnk_mode := 0
+var mnk_ticks := 0
+var mnk_amount := 0
+var mnk_ring: ActionData = null
+var mnk_wheel_serial := -1
+var mnk_feed := 0
+var mnk_bell_ticks := 0
+var mnk_rebirth_used := false
+
+## Gladiator capstones (scripts/sim/gladiator_rules.gd): kept in one block so merges stay clean.
+## Hit and Run: the action tick a hop last moved on. Opening Act: ticks left, the percent, the action serial that flies
+## at three. Press again: ticks left, the slot (0 to 2 a Special, 3 the Super), the enemy the Skill hit and where it
+## stood, and a leap's start and end. Juggle (on the lifted target): frames per hit and what is left to give. Duel (on
+## the challenged enemy): ticks left, the percent less, who challenged. Thumbs Down: ticks left, the enemy, the slot
+## and the Mana to give back. Mercy: px left to run, the times the Skill went on (Mercy, Encore), the tick a blade
+## last flew on, the action serial whose one-time effects were done.
+var glad_hop_tick := -1
+var glad_open_ticks := 0
+var glad_open_percent := 0
+var glad_open_serial := -1
+var glad_recast_ticks := 0
+var glad_recast_slot := -1
+var glad_recast_target := -1
+var glad_recast_pos := Vector2i.ZERO
+var glad_leap_from := Vector2i.ZERO
+var glad_leap_to := Vector2i.ZERO
+var glad_juggle := 0
+var glad_juggle_left := 0
+var glad_soft_ticks := 0
+var glad_soft_percent := 0
+var glad_soft_by := -1
+var glad_thumb_ticks := 0
+var glad_thumb_target := -1
+var glad_thumb_slot := -1
+var glad_thumb_mana := 0
+var glad_dash_px := 0
+var glad_ext_count := 0
+var glad_along_tick := -1
+var glad_done_serial := -1
+var glad_encore_tick := -1
+## Arena Quake's wall: ticks left, its centre and radius, the Sand (Mark percent) and Games (Super percent) of the Skill
+## that raised it, and the Pit (percent, the enemy kept inside, ticks left). Spear Dance: the enemies already visited.
+## Crowd's Champion: the kills that lengthened the buff.
+var glad_arena_ticks := 0
+var glad_arena_pos := Vector2i.ZERO
+var glad_arena_radius := 0
+var glad_arena_sand := 0
+var glad_arena_games := 0
+var glad_pit_ticks := 0
+var glad_pit_target := -1
+var glad_pit_percent := 0
+var glad_dance_mask := 0
+var glad_kill_count := 0
+
+## The Scholar's Skill trees (ScholarRules): the verses a hymn still owes (count left, ticks to the next, the number
+## sung, the Skill), Apocrypha's book (Specials still to be cast twice, ticks it lasts, the Skill waiting for its second
+## cast, whether the cast now playing is the hymn, the percent every heal under it burns) and the damage taken in the
+## last five seconds (a bucket a second, ticks into the current one).
+var sch_verse_left := 0
+var sch_verse_ticks := 0
+var sch_verse_n := 0
+var sch_verse_action: ActionData
+var sch_book_left := 0
+var sch_book_ticks := 0
+var sch_book_burn := 0
+var sch_again: ActionData
+var sch_hymn := false
+var sch_log: Array[int] = [0, 0, 0, 0, 0]
+var sch_log_tick := 0
+## Assassin capstones (AssassinRules): the action serial whose first active frame was handled; the copy window (every
+## Special is also cut by each Shade); a contract this fighter bears (who made it, passes left, what it pays back).
+var asn_serial := -1
+var asn_copy_ticks := 0
+var asn_copy_percent := 0
+var asn_contract_ticks := 0
+var asn_contract_by := -1
+var asn_contract_left := 0
+var asn_contract_mana_milli := 0
+var asn_contract_slot := -1
+var asn_contract_super_milli := 0
+
+## The Cleric's Super trees: ticks of a Second Life still standing over this fighter's side (the caster's), and the hover's
+## ticks since the last mend.
+var clr_life_ticks := 0
+var clr_hover_ticks := 0
 
 
 func _init(fighter_stats: FighterStats, stat_rules: StatRules = null) -> void:
@@ -486,7 +649,7 @@ func clear_action() -> void:
 
 ## A stable text dump of the state, used to check determinism.
 func snapshot() -> String:
-	return "%s|%d|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%s|%d|%d|%s|%d|%d|%d|%d|%d|%d|%s|%s|%d|%d|%d" % [
+	var text := "%s|%d|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%s|%d|%d|%s|%d|%d|%d|%d|%d|%d|%s|%s|%d|%d|%d" % [
 		pos, facing, health_milli, dodge_charges, special_cd.hash(), status,
 		action.id if action else &"-", action_tick * 1000 + moved_on_tick + 1, stun_ticks, buffer_ticks,
 		chain_length, chain_poise, chain_start.id if chain_start else &"-", hitstop_ticks, combo_hits, push_total, push_frames, push_done, action_serial, parry_immunity_ticks,
@@ -496,4 +659,24 @@ func snapshot() -> String:
 		super_milli, paid_dodge_charge * 1000 + dodge_recharge_ticks, paid_cd_slot, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
 	] + "|%d|%d|%d|%d|%d|%d" % [barrier_milli, barrier_delay_ticks, stagger_milli, stagger_ticks, poise_milli, poise_delay_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, 0, false, &"-", 0, defense_held] + "|%s|%d" % [projectile_contact, projectile_serial] + "|%s|%d|%d" % [
-		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks] + "|%d|%d|%d" % [bones_ticks, momentum_ticks, riposte_ticks] + "|%d|%d" % [boss_phase, boss_queue.size()] + "|%d|%d" % [bones_falls, bones_hits_left] + "|%d|%d|%d" % [0, 0, 0] + "|%d|%d" % [mark_ticks, mark_percent] + "|%d|%d|%d" % [hex_ticks, hex_owner, hex_percent] + "|%d|%d|%d" % [int(rise_used), int(bones_unique), grasp_ticks] + "|%d|%d" % [thrall_ticks, ram_serial] + "|%d|%d|%d|%d" % [still_ticks, chill_count, chill_ticks, frozen_ticks] + "|%d|%d|%d" % [heat, hook_serial, ash_serial] + "|%d|%d|%d" % [airborne_ticks, trail_ticks, whiteout_ticks] + "|%d|%d" % [banner_index, crack_milli] + "|%d|%d|%d" % [dive_ticks, dive_rest_ticks, arc_count] + "|%d" % debt_hits + "|%d|%d|%d|%d" % [veil_rest_ticks, last_kind, plume_target, plume_stacks] + "|%d" % breaker_rest_ticks + "|%d" % reforge_stacks + "|%d|%d|%d|%d" % [cairn_stones, cairn_ticks, regrow_milli, regrow_ticks] + "|%d|%d" % [chant_ticks, bond_target] + "|%d|%d|%d|%d" % [hunt_index, hunt_ticks, boss_heat, wall_ticks] + "|%d" % beam_serial + "|%d|%d|%d" % [molt_count, molt_cracks, beam_ticks] + "|%d|%d" % [sweep_done, sweep_way] + ("|g%s|%d|%d" % [ai_goal, ai_goal_leash, ai_rescue] if ai_goal_on else "") + ("|t%s|%d|%d|%d" % [threat, threat_target, taunt_by, taunt_ticks] if not threat.is_empty() or taunt_ticks > 0 else "") + "|%d|%d|%d|%d|%d|%d" % [cast_hold[0], cast_hold[1], cast_hold[2], cast_cancelled, cast_aim, heal_target] + "|%d|%d|%d|%d" % [ai_interrupt_serial, ai_avoid_serial, windup_total, windup_ticks] + "|%d|%d" % [int(stunned), stun_immunity_ticks] + "|%d|%d" % [mark_heal_percent, pass_healed_mask] + "|%d|%d" % [mana_milli, paid_mana_milli] + "|%d|%d" % [channel_ticks, channel_pulses] + "|%d|%d|%d|%s|%s" % [land_serial, pulse_left, pulse_ticks, charge_left, charge_window]
+		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks] + "|%d|%d|%d" % [bones_ticks, momentum_ticks, riposte_ticks] + "|%d|%d" % [boss_phase, boss_queue.size()] + "|%d|%d" % [bones_falls, bones_hits_left] + "|%d|%d|%d" % [0, 0, 0] + "|%d|%d" % [mark_ticks, mark_percent] + "|%d|%d|%d" % [hex_ticks, hex_owner, hex_percent] + "|%d|%d|%d" % [int(rise_used), int(bones_unique), grasp_ticks] + "|%d|%d" % [thrall_ticks, ram_serial] + "|%d|%d|%d|%d" % [still_ticks, chill_count, chill_ticks, frozen_ticks] + "|%d|%d|%d" % [heat, hook_serial, ash_serial] + "|%d|%d|%d" % [airborne_ticks, trail_ticks, whiteout_ticks] + "|%d|%d" % [banner_index, crack_milli] + "|%d|%d|%d" % [dive_ticks, dive_rest_ticks, arc_count] + "|%d" % debt_hits + "|%d|%d|%d|%d" % [veil_rest_ticks, last_kind, plume_target, plume_stacks] + "|%d" % breaker_rest_ticks + "|%d" % reforge_stacks + "|%d|%d|%d|%d" % [cairn_stones, cairn_ticks, regrow_milli, regrow_ticks] + "|%d|%d" % [chant_ticks, bond_target] + "|%d|%d|%d|%d" % [hunt_index, hunt_ticks, boss_heat, wall_ticks] + "|%d" % beam_serial + "|%d|%d|%d" % [molt_count, molt_cracks, beam_ticks] + "|%d|%d" % [sweep_done, sweep_way] + ("|g%s|%d|%d" % [ai_goal, ai_goal_leash, ai_rescue] if ai_goal_on else "") + ("|t%s|%d|%d|%d" % [threat, threat_target, taunt_by, taunt_ticks] if not threat.is_empty() or taunt_ticks > 0 else "") + "|%d|%d|%d|%d|%d|%d" % [cast_hold[0], cast_hold[1], cast_hold[2], cast_cancelled, cast_aim, heal_target] + "|%d|%d|%d|%d" % [ai_interrupt_serial, ai_avoid_serial, windup_total, windup_ticks] + "|%d|%d" % [int(stunned), stun_immunity_ticks] + "|%d|%d" % [mark_heal_percent, pass_healed_mask] + "|%d|%d" % [mana_milli, paid_mana_milli] + "|%d|%d" % [channel_ticks, channel_pulses] + "|%d|%d|%d|%s|%s" % [land_serial, pulse_left, pulse_ticks, charge_left, charge_window] + "|%d|%d|%s|%d|%d|%d" % [carry_ticks, decoy_ticks, decoy_pos, start_serial, end_serial, held_dir] + ("|e%d|%d|%d|%d|%d|%d|%d" % [echo_ticks, echo_milli, echo_hit_percent, echo_left, snap_ticks, boost_ticks, trample_count] if echo_ticks > 0 or snap_ticks > 0 or boost_ticks > 0 or trample_count > 0 else "") + ("|v%d|%d" % [venom_ticks, venom_milli] if venom_ticks > 0 else "") + ("|c%d" % chimera_count if chimera_count > 0 else "") + ("|c%s" % [carried] if not carried.is_empty() else "") + ("|i%d|%d" % [iron_milli, reaper_kills] if iron_milli > 0 or reaper_kills > 0 else "")
+	# Crusader capstones (a statement of their own: nothing above it grows).
+	text += CrusaderRules.snapshot(self)
+	if glad_active():
+		text += GladiatorRules.snapshot(self)
+	# The Scholar's state, in a statement of its own.
+	if sch_verse_left > 0 or sch_book_ticks > 0 or sch_again != null or sch_hymn or sch_log_tick > 0 or sch_log.any(func(x): return x > 0):
+		text += "|s%d|%d|%d|%d|%d|%d|%s|%s|%s|%d" % [sch_verse_left, sch_verse_ticks, sch_verse_n, sch_book_left, sch_book_ticks, sch_book_burn, sch_again.id if sch_again else &"-", sch_hymn, sch_log, sch_log_tick]
+	if asn_serial >= 0 or asn_copy_ticks > 0 or asn_contract_ticks > 0:
+		text += "|a%d|%d|%d|%d|%d|%d" % [asn_serial, asn_copy_ticks, asn_copy_percent, asn_contract_ticks, asn_contract_by, asn_contract_left]
+	text += MonkRules.snapshot(self)
+	# The Cleric's Super state, in a statement of its own.
+	text += ClericRules.snapshot(self)
+	return text
+
+
+## Whether any Gladiator state is running (the checksum only mentions it then).
+func glad_active() -> bool:
+	return (glad_open_ticks > 0 or glad_recast_ticks > 0 or glad_juggle > 0 or glad_soft_ticks > 0 or glad_thumb_ticks > 0
+		or glad_dash_px > 0 or glad_ext_count > 0 or glad_done_serial >= 0 or glad_arena_ticks > 0 or glad_pit_ticks > 0
+		or glad_dance_mask != 0 or glad_kill_count > 0)

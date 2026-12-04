@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"fire_carpet"
 display_name = "Fire Carpet"
-description = "Rides a rolling wave of fire across the arena, leaving a long carpet of flames burning behind you."
+description = "Rides a rolling wave of fire across the arena: you steer it with the stick, and any fire Skill lights the carpet again."
 required_class = 2
 kind = 0
 startup = 8
@@ -23,6 +23,7 @@ push_distance = 30
 push_frames = 6
 super_cost = 1
 is_gauge_move = true
+steer = true
 hit_status = ExtResource("2_ref")
 trail_action = ExtResource("3_ref")
 trail_interval = 5

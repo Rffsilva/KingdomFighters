@@ -7,13 +7,13 @@
 script = ExtResource("1_script")
 id = &"wolf_pack_volley"
 display_name = "Wolf Pack Volley"
-description = "Eight arrows that curve after the nearest enemy one after another, each one Marking it."
+description = "Eight spirit wolves that curve after the nearest enemy, bite, and come back for a second pass, each bite Marking it."
 required_class = 4
 kind = 0
 startup = 10
 active = 2
 recovery = 24
-damage_percent = 30
+damage_percent = 20
 poise = 3
 hitstop = 16
 push_distance = 10

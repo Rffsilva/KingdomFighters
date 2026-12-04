@@ -29,7 +29,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	var target_index := sim.nearest_opponent(i)
 	# Hit from outside its aggro range (a bow, a spell): go after the attacker.
 	var by := f.provoked_by
-	if by >= 0 and by < sim.fighters.size() and sim.fighters[by].status != FighterState.Status.KO \
+	if by >= 0 and by < sim.fighters.size() and sim.fighters[by].status != FighterState.Status.KO and sim.fighters[by].unseen_ticks <= 0 \
 			and (target_index == -1 or sim.gap_px(f, sim.fighters[target_index]) > p.aggro_range):
 		target_index = by
 	# In a fight a monster goes for whoever has the most threat (CombatSim.threat_target, set each tick).
@@ -41,6 +41,12 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		_walk_to_goal(f, input)
 		return input
 	var t := sim.fighters[target_index]
+	if t.decoy_ticks > 0:
+		# A Mirror's image (ActionData.mirror_ticks): the monster aims at where the image stands.
+		var image := FighterState.new(t.stats)
+		image.pos = t.decoy_pos
+		image.facing = t.facing
+		t = image
 	var d := t.pos - f.pos
 	var toward := Facing.from_offset(d.x, d.y)
 	var away := Facing.from_offset(-d.x, -d.y)

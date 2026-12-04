@@ -9,3 +9,4 @@ display_name = "Juggernaut"
 duration = 480
 poise_bonus = 3
 hit_bonus_damage = 4
+damage_dealt_percent = 110

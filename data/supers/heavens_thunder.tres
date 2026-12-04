@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"heavens_thunder"
 display_name = "Heaven's Thunder"
-description = "Opens heaven's gate over the nearest enemy: lightning rains on the area for three seconds."
+description = "Opens heaven's gate over the nearest enemy: lightning rains on the area for three seconds, and follows where you point."
 required_class = 3
 kind = 0
 startup = 16

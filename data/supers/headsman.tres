@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"headsman"
 display_name = "Headsman"
-description = "Lifts the weapon high and brings it down in one execution stroke that cleaves a deep, bleeding wound."
+description = "Lifts the weapon high and brings it down in one execution stroke that cleaves a deep, bleeding wound and fells any Grunt outright. Each one it fells makes the next Headsman cost less."
 required_class = 1
 kind = 0
 startup = 20
@@ -26,3 +26,4 @@ hit_status = ExtResource("2_ref")
 invulnerable_from = 0
 invulnerable_frames = 20
 requires_strength = 84
+fells_grunts = true

@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"moon_reaver"
 display_name = "Moon Reaver"
-description = "A giant crescent of black ki tears forward across the arena, cutting and Marking everything in its path."
+description = "A giant crescent of black ki tears forward across the arena, cutting and Marking everything in its path, then comes back to your hand like a boomerang and cuts again."
 required_class = 4
 kind = 0
 startup = 14

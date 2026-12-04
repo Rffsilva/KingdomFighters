@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"thousand_shadows"
 display_name = "Thousand Shadows"
-description = "A thousand shadows of you strike at once from every side, untouchable, then you reappear and Mark everyone."
+description = "A thousand shadows of you strike at once from every side, untouchable, then you reappear, Mark everyone, and the shadows stay for eight seconds as Shades all over the field."
 required_class = 4
 kind = 0
 startup = 6

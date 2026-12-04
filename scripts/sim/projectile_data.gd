@@ -104,3 +104,42 @@ func hits_everyone() -> bool:
 ## A mark that follows: a drop that falls on a fighter stays on it until this many frames before it lands, then
 ## holds still (0: it lies where it fell from the start). Malphas's Executioner's Verdict.
 @export var rain_follow_ticks := 0
+
+## Wizard capstones (docs/content/skill-tree-capstones-spec.md, "Wizard").
+## A piercing projectile hits each fighter it passes once, however many hits it has.
+@export var once_each := false
+## A planted zone that drifts toward the nearest enemy within seek_range at this many px a second.
+@export var drift := 0
+## The hit radius grows this many px a second from when it lands.
+@export var grow_px_per_second := 0
+## Whoever stands within `core_radius` px of the centre when it hits gets `core_status` as well.
+@export var core_radius := 0
+@export var core_status: BuffData
+## A zone that, `freeze_after` ticks after it lands, puts `freeze_status` on every enemy inside it.
+@export var freeze_after := 0
+@export var freeze_status: BuffData
+## A SEEK projectile that follows the stick of its owner while it is held, not the nearest enemy.
+@export var steered := false
+## A zone any fire Skill of its owner lights again (its time and hits are refilled).
+@export var relightable := false
+## The hit radius at `age` ticks after it was fired.
+func radius_at(age: int) -> int:
+	return radius + grow_px_per_second * maxi(0, age) / 60
+## A zone whose `hyperarmor_percent` shelters its owner's allies standing in it too, not only the owner (the World
+## Tree's canopy).
+@export var shelters_allies := false
+## Ranger capstones: a planted projectile (a storm) moves with the user's held direction at this many px a second
+## (0: it stays); a SEEK shot hunts the k-th nearest enemy (k its slot) instead of the nearest, so each goes its own way.
+@export var steer_speed := 0
+@export var hunt_spread := false
+
+
+## Crusader capstones: every heal_interval ticks a zone puts `pulse_buff` (a buff) and `pulse_status` (a status) on its
+## owner (`pulse_who` 0) or on the owner and every ally standing in it (1).
+@export var pulse_buff: BuffData
+@export var pulse_status: BuffData
+@export var pulse_who := 0
+## The Scholar's jury: a SEEK familiar hunts the k-th enemy nearest its OWNER (k its slot), so each owl keeps its own enemy.
+@export var sch_jury := false
+## Assassin capstones: a familiar (or Shade) that hunts an enemy already under a status first, like a Shade a Marked one.
+@export var asn_prey := false

@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"bullet_hell"
 display_name = "Bullet Hell"
-description = "A spell card declaration: a storm of glyph bullets fills the space ahead for three seconds."
+description = "A spell card declaration: a storm of glyph bullets fills the space ahead for three seconds, and the stick sweeps the stream while it fires."
 required_class = 2
 kind = 0
 startup = 12

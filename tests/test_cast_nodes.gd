@@ -1,8 +1,9 @@
 extends SceneTree
-## Headless tests for the two cast nodes of every CAST Special's tree (2026-12-03, docs/design/skill-upgrades.md
-## "Cast time as a lever"): Patient cast (+50% cast time, +10% power on top of the cast power rule) and Snap cast
-## (no cast bar, -25% damage and healing); they exclude each other, the default path takes neither, an instant
-## has no cast bar and an Interrupt finds nothing to stop.
+## Headless tests for the cast time lever's two effects (2026-12-03, docs/design/skill-upgrades.md "Cast time as a
+## lever"): `cast_time` +50 with `damage` +10 (the old Patient cast) and `instant` with `damage` -25 (the old Snap
+## cast). Since the hand trees (2026-12-04) no tree has those two generated nodes (capstones such as Swift Light carry
+## `instant` and `cast_time` in their own words), so the rules are tested on the fx. An instant has no cast bar and an
+## Interrupt finds nothing to stop.
 ##   godot --headless --path . --script res://tests/test_cast_nodes.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -14,7 +15,7 @@ var _current := ""
 
 
 func _init() -> void:
-	var tests: Array[Callable] = [test_every_cast_special_has_both, test_they_exclude_each_other, test_the_default_path_takes_neither,
+	var tests: Array[Callable] = [test_a_cast_special_exists,
 		test_patient_cast, test_snap_cast, test_snap_cast_has_no_bar_and_cannot_be_interrupted, test_a_patient_cast_still_can_be_interrupted]
 	for t in tests:
 		_current = str(t.get_method())
@@ -34,15 +35,14 @@ func _check(ok: bool, message: String) -> void:
 		_failures.append("%s: %s" % [_current, message])
 
 
-## The Specials of the ten classes' pools that are CASTs with a generated tree. A hand-designed tree (one with
-## capstones, 2026-12-04) carries its cast choice as capstones of its own (Swift Light, Sunlance).
+## The Specials of the ten classes' pools that are CASTs.
 func _casts() -> Array[ActionData]:
 	var out: Array[ActionData] = []
 	var pools: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(POOLS))
 	for arch in pools:
 		for path in pools[arch].special:
 			var a: ActionData = load(path)
-			if a.cast_shape == ActionData.CastShape.CAST and SkillUpgrades.capstones(a).is_empty():
+			if a.cast_shape == ActionData.CastShape.CAST:
 				out.append(a)
 	return out
 
@@ -55,38 +55,20 @@ func _spell() -> ActionData:
 	return null
 
 
+const FX := {
+	"patient": {"cast_time": 50, "damage": 10},
+	"snap": {"instant": true, "damage": -25},
+}
+
+
 func _only(skill: ActionData, id: String) -> ActionData:
-	return SkillUpgrades.from_fx(skill, SkillUpgrades.node(skill, id).fx, [id])
+	return SkillUpgrades.from_fx(skill, FX[id], [id])
 
 
-func test_every_cast_special_has_both() -> void:
+func test_a_cast_special_exists() -> void:
 	var casts := _casts()
 	_check(casts.size() >= 40, "cast Specials exist (%d)" % casts.size())
-	for a in casts:
-		_check(SkillUpgrades.nodes(a).size() <= 8, "%s keeps its tree at 8 nodes" % a.id)
-		for id in ["patient", "snap"]:
-			_check(not SkillUpgrades.node(a, id).is_empty(), "%s has %s" % [a.id, id])
-			_check(SkillUpgrades.max_rank(a, id) == 1, "%s: %s is one rank" % [a.id, id])
-
-
-func test_they_exclude_each_other() -> void:
-	var a := _spell()
-	var root: String = SkillUpgrades.nodes(a)[0].id
-	var first := [root]
-	_check("patient" in SkillUpgrades.choices(a, first) and "snap" in SkillUpgrades.choices(a, first), "both offered after the root")
-	var p := [root, "patient"]
-	_check("snap" not in SkillUpgrades.choices(a, p) and SkillUpgrades.valid(a, p), "Snap cast is off after Patient cast")
-	_check(not SkillUpgrades.valid(a, [root, "patient", "snap"]), "both is not a valid order")
-	var s := [root, "snap"]
-	_check("patient" not in SkillUpgrades.choices(a, s), "Patient cast is off after Snap cast")
-	_check(SkillUpgrades.effective(a, [root, "patient", "snap"], 20).count("snap") == 0, "effective drops the second of the pair")
-
-
-func test_the_default_path_takes_neither() -> void:
-	for a in _casts():
-		var d := SkillUpgrades.default_picks(a)
-		_check("patient" not in d and "snap" not in d, "%s: auto takes neither" % a.id)
-		_check("patient" not in SkillUpgrades.effective(a, [], 20) and "snap" not in SkillUpgrades.effective(a, [], 20), "%s: nor at level 20" % a.id)
+	_check(_spell() != null, "a Holy cast with a hit and a long cast exists")
 
 
 func test_patient_cast() -> void:

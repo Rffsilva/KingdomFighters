@@ -198,8 +198,110 @@ extends Resource
 @export var land_burst_push_px := 80
 @export var land_burst_push_frames := 12
 @export var after_zone_radius_px := 120
+## Wizard capstones: how far a Forked Lightning jump reaches, and how many heaps of rubble close a Ring of Fire.
+@export var chain_jump_px := 160
+@export var ring_heaps := 12
+## Cat's Grace (ActionData.snap_next_seconds): the frames of its cast bar the next Skill with a cast bar still plays.
+@export var snap_cast_frames := 10
+## Venom (ActionData.venom_seconds): the ticks between its beats of damage.
+@export var venom_beat_ticks := 30
+## The Chimera (BuffData.chimera): the bear's taunt in frames, the cat's bite as a percent of the hit.
+@export var chimera_taunt_ticks := 300
+@export var chimera_bite_percent := 50
+## The Barbarian's capstones (Proposed): each Grunt a Headsman fells makes the next one this percent cheaper (it never
+## costs less than a quarter); a rift's slab is this thick.
+@export var fell_discount_percent := 25
+@export var rift_width_px := 24
+## Ranger capstones (Proposed): how far a Mark's spread, a bounce, a split or a jumping Mark looks for the next enemy; how
+## far from the path of a movement a hit reaches; the longest a chain dash goes on; a trap's radius when it has none; the most
+## a deepening Mark reaches; a split's angle (the fan's); the delay of an echo.
+@export var ranger_spread_radius_px := 160
+@export var ranger_bounce_range_px := 260
+@export var ranger_path_radius_px := 70
+@export var ranger_chain_range_px := 320
+@export var ranger_trap_radius_px := 70
+@export var ranger_mark_cap := 100
+@export var ranger_echo_delay_ticks := 24
+@export var ranger_split_percent := 50
+@export var ranger_strike_range_px := 600
+@export var ranger_chain_percent := 70
+@export var ranger_stalk_ticks := 240
 ## Walking speed, in percent, while an automatic attack plays (one that
 ## doesn't move the fighter itself).
 @export var auto_walk_percent := 70
 ## Ticks before the Unique goes off again on auto combat.
 @export var auto_unique_cooldown_ticks := 90
+
+## Crusader capstones (docs/content/skill-tree-capstones-spec.md, "Crusader"), Proposed. The ally a leap can land on
+## (px), the leash of a chained enemy (px) and how far a tick pulls it back (px), the Health a Martyr rises with (percent
+## of the maximum), the burst radius of a Pyre (px), the most turns of a Hundred Blows.
+@export var leap_ally_px := 320
+@export var tether_leash_px := 130
+@export var tether_pull_px := 3
+@export var martyr_health_percent := 50
+@export var pyre_radius_px := 90
+@export var loop_cap := 10
+@export var field_heal_px := 2400
+## Gladiator capstones (scripts/sim/gladiator_rules.gd): the longest a Juggle keeps a lifted enemy up, the frames a
+## Hit and Run hop and a Drag Net pull take, how close a drag brings an enemy and a leap lands, the frames between a
+## Spear Dance's leaps and how far it looks for its next enemy, the radius a Spear Dance blow hits, and how many
+## times a Mercy or Encore may add to one Skill.
+@export var glad_juggle_cap_frames := 90
+@export var glad_hop_frames := 10
+@export var glad_drag_frames := 8
+@export var glad_drag_stop_px := 40
+@export var glad_leap_stop_px := 30
+@export var glad_dance_gap := 8
+@export var glad_dance_range_px := 420
+@export var glad_dance_radius_px := 60
+@export var glad_extend_max := 4
+@export var glad_giant_range_px := 420
+@export var glad_giant_radius_px := 40
+@export var glad_sand_beat_ticks := 30
+@export var glad_sand_mark_frames := 60
+@export var glad_pit_push_px := 60
+@export var glad_follow_up_px := 260
+## How many kills a Crowd's Champion titan may be lengthened by, and how many seconds of the buff a kill is worth.
+@export var glad_kill_extend_max := 6
+## The Scholar's Skill trees (Proposed): how far from the user a mend of a two-part Skill looks for its ally, and how wide
+## around the enemy hit it reaches when it mends everyone near it.
+@export var sch_mend_range_px := 320
+@export var sch_mend_radius_px := 140
+## A hit with `sch_weak_percent` does more to a target under this percent of its Health.
+@export var sch_weak_health_percent := 50
+@export_group("Assassin capstones")
+## Px: how near a familiar or Shade must stand to a target to be "on" it (From the Dark); how far a contract goes on
+## to the nearest enemy (Fine Print).
+@export var asn_beast_radius_px := 90
+@export var asn_pass_range_px := 400
+
+
+## Monk capstones (MonkRules): how far an ally can be tethered, the smoke's reach, the Wheel's flash range and how
+## many it flashes at most, the ring a Toll rings.
+@export var mnk_tether_px := 500
+@export var mnk_smoke_px := 160
+@export var mnk_wheel_range_px := 400
+@export var mnk_wheel_percent := 60
+@export var mnk_toll_ring_px := 90
+## Monk Supers: Temple of Dawn's bell rings at most every mnk_bell_cooldown_ticks; the Black Moon's Dodge crescent (a
+## ring of mnk_crescent_px, at mnk_crescent_percent of the Super's damage); Samsara: what counts as inside the wheel (and
+## how far each death widens it), the ticks each death adds; the Gate of Life's reach; a risen ally's Health.
+@export var mnk_bell_cooldown_ticks := 90
+@export var mnk_crescent_px := 90
+@export var mnk_crescent_percent := 40
+@export var mnk_inside_px := 150
+@export var mnk_feed_px := 12
+@export var mnk_feed_ticks := 60
+@export var mnk_gate_px := 140
+@export var mnk_rebirth_percent := 50
+@export var mnk_tide_stop_px := 24
+
+## The Cleric's Super trees (Proposed). Hover (Angelic Descent): the held flight's speed (px a tick), the ring and
+## the pace at which it mends allies it passes; Carry and the Guardian Angel look for their ally this far from the
+## user; Second Life, tombstones and the Martyr's Gift: the Health the saved or risen get, the Super gauge the gift gives (milli).
+@export var clr_hover_px := 5
+@export var clr_hover_mend_px := 110
+@export var clr_hover_every := 20
+@export var clr_ally_range_px := 700
+@export var clr_life_health_percent := 50
+@export var clr_gift_super_milli := 1000

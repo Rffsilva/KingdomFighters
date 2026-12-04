@@ -3,21 +3,24 @@
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="2_ref"]
 
+[ext_resource type="Resource" path="res://data/supers/holy_crusade_knights.tres" id="3_ref"]
+
 [resource]
 script = ExtResource("1_script")
 id = &"holy_crusade"
 display_name = "Holy Crusade"
-description = "A march across the arena, each step a blow that crushes the line."
+description = "A march across the arena, each step a blow that crushes the line (Strength), with Spirit knights marching in line beside you, as wide as the screen (Spirit)."
 required_class = 1
 kind = 0
 startup = 10
 active = 36
 recovery = 26
-damage_percent = 60
+damage_percent = 50
 poise = 3
 hitstop = 10
 reach = 50
-half_width = 40
+half_width = 300
+part2 = ExtResource("3_ref")
 rehit_interval = 8
 push_distance = 40
 push_frames = 8

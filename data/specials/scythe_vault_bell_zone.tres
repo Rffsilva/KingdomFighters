@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/scythe_vault_bell_projectile.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"scythe_vault_bell_zone"
+display_name = "Bell Vault Bell"
+description = "A bell of light rings where you land and mends allies close by."
+required_class = 3
+kind = 0
+startup = 0
+active = 1
+recovery = 0
+no_hitbox = true
+projectile = ExtResource("2_ref")

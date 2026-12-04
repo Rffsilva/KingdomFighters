@@ -1,0 +1,1423 @@
+{
+ "styles": {
+  "ranger": [
+   {
+    "id": "hunter",
+    "name": "Hunter",
+    "text": "One prey, deep Marks."
+   },
+   {
+    "id": "volley",
+    "name": "Volley",
+    "text": "Many shots, many targets."
+   },
+   {
+    "id": "trapper",
+    "name": "Trapper",
+    "text": "Control and ground."
+   }
+  ]
+ },
+ "trees": {
+  "res://data/specials/hunters_mark.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "deep",
+     "name": "Deeper Mark",
+     "text": "The Mark is 10% stronger a rank.",
+     "fx": {
+      "mark_strength": 10
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "long",
+     "name": "Longer Mark",
+     "text": "The Mark lasts 20% longer a rank.",
+     "fx": {
+      "mark_time": 20
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "deep_mark",
+     "name": "Deep Mark",
+     "text": "The Mark is 50% stronger, and only one enemy of yours is Marked at a time.",
+     "fx": {
+      "mark_strength": 50,
+      "mark_single": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "hunter"
+    },
+    {
+     "id": "marked_pack",
+     "name": "Marked Pack",
+     "text": "Also Marks the 2 enemies nearest the target. Costs 10 more Mana.",
+     "fx": {
+      "mark_spread": 2,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "volley"
+    },
+    {
+     "id": "tracking_mark",
+     "name": "Tracking Mark",
+     "text": "The Marked enemy is Slowed for 2.5 seconds. 4 second cooldown.",
+     "fx": {
+      "set_status": "slowed",
+      "cooldown": 240
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "trapper"
+    }
+   ],
+   "default_capstone": "deep_mark"
+  },
+  "res://data/specials/backflip_shot.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "far",
+     "name": "Farther",
+     "text": "+10% flip distance and shot range a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "heavy",
+     "name": "Heavier Arrow",
+     "text": "+30% knockback a rank.",
+     "fx": {
+      "knock": 30
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "parting_gift",
+     "name": "Parting Gift",
+     "text": "Leaves a snare where you stood that Roots the first enemy to touch it, for 6 seconds. 6 second cooldown.",
+     "fx": {
+      "trap_status": "rooted",
+      "trap_seconds": 6,
+      "trap_radius": 50,
+      "trap_hits": 1,
+      "trap_percent": 25,
+      "cooldown": 360
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "trapper"
+    },
+    {
+     "id": "three_arrows",
+     "name": "Three Arrows",
+     "text": "Fires three arrows in a fan, each for 60% of the damage. Costs 10 more Mana.",
+     "fx": {
+      "shots": 3,
+      "shot_fan": true,
+      "shot_percent": 60,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "volley"
+    },
+    {
+     "id": "long_flip",
+     "name": "Long Flip",
+     "text": "Flips twice as far, and the shot Marks for 15% for 6 seconds.",
+     "fx": {
+      "move": 100,
+      "mark": 15
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "hunter"
+    }
+   ],
+   "default_capstone": "long_flip"
+  },
+  "res://data/specials/snare_wire.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "tight",
+     "name": "Tighter Wire",
+     "text": "The Root lasts 20% longer a rank.",
+     "fx": {
+      "status": 20
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "quick",
+     "name": "Quick Hands",
+     "text": "10% shorter cooldown a rank.",
+     "fx": {
+      "cooldown_cut": 10
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "tripwire",
+     "name": "Tripwire",
+     "text": "Lies on the ground 120 px ahead for 8 seconds and Roots the first enemy to cross it.",
+     "fx": {
+      "trap_status": "rooted",
+      "trap_seconds": 8,
+      "trap_radius": 50,
+      "trap_hits": 1,
+      "trap_percent": 100,
+      "trap_ahead": 120,
+      "trap_only": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "trapper"
+    },
+    {
+     "id": "net",
+     "name": "Net",
+     "text": "Roots everyone within 90 px of the target, for half as long. Costs 10 more Mana.",
+     "fx": {
+      "status_splash": 90,
+      "status_splash_percent": 50,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "volley"
+    },
+    {
+     "id": "hobble",
+     "name": "Hobble",
+     "text": "No Root: a deep Slow (40% speed) for 7.5 seconds, and no cooldown.",
+     "fx": {
+      "hobble": 450,
+      "no_cooldown": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "hunter"
+    }
+   ],
+   "default_capstone": "hobble"
+  },
+  "res://data/specials/hunters_shadow_step.tres": {
+   "nodes": [
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "longstep",
+     "name": "Longer Step",
+     "text": "+10% step distance a rank.",
+     "fx": {
+      "move": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "haste",
+     "name": "Lingering Haste",
+     "text": "The speed lasts 25% longer a rank.",
+     "fx": {
+      "buff": 25
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "fleet",
+     "name": "Fleet Shadow",
+     "text": "The speed is 20% stronger a rank.",
+     "fx": {
+      "buff_power": 20
+     },
+     "parent": "longstep",
+     "ranks": 2
+    },
+    {
+     "id": "step_back",
+     "name": "Step Back",
+     "text": "Press again within 3 seconds to return to where you started. Costs Mana again.",
+     "fx": {
+      "step_back": 3
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "shadow_shot",
+     "name": "Shadow Shot",
+     "text": "Fires a shot at each enemy you pass, 12 damage each. Costs 10 more Mana.",
+     "fx": {
+      "path_hit": 100,
+      "path_damage": 40,
+      "mana_add": 10,
+      "path_flat": 12
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "volley"
+    },
+    {
+     "id": "stalker",
+     "name": "Stalker",
+     "text": "Your next hit within 4 seconds after it hits 50% harder.",
+     "fx": {
+      "stalk": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "hunter"
+    }
+   ],
+   "default_capstone": "stalker"
+  },
+  "res://data/specials/mark_for_death.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "long",
+     "name": "Longer Mark",
+     "text": "The Mark lasts 20% longer a rank.",
+     "fx": {
+      "mark_time": 20
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "deep",
+     "name": "Deeper Mark",
+     "text": "The Mark is 10% stronger a rank.",
+     "fx": {
+      "mark_strength": 10
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "death_sentence",
+     "name": "Death Sentence",
+     "text": "The cast is 50% longer, and the Mark lasts twice as long.",
+     "fx": {
+      "cast_time": 50,
+      "mark_time": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "hunter"
+    },
+    {
+     "id": "quick_sentence",
+     "name": "Quick Sentence",
+     "text": "No cast bar, but the cooldown doubles to 12 seconds.",
+     "fx": {
+      "instant": true,
+      "cooldown": 720
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "open_season",
+     "name": "Open Season",
+     "text": "When the Marked enemy dies, the Mark jumps to the nearest enemy. Costs 10 more Mana.",
+     "fx": {
+      "mark_jump": true,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "volley"
+    }
+   ],
+   "default_capstone": "death_sentence"
+  },
+  "res://data/specials/fan_of_blades.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Fan",
+     "text": "+10% width a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "cuts",
+     "name": "Deeper Cuts",
+     "text": "Bleeding lasts 40% longer a rank.",
+     "fx": {
+      "status": 40
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "full_circle",
+     "name": "Full Circle",
+     "text": "Eight knives fly all around you, each for 60% of the damage. Costs 15 more Mana.",
+     "fx": {
+      "shots": 8,
+      "shot_ring": true,
+      "shot_percent": 60,
+      "mana_add": 15
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "volley"
+    },
+    {
+     "id": "returning_blades",
+     "name": "Returning Blades",
+     "text": "The knives turn at half range and fly back, cutting everything again.",
+     "fx": {
+      "returning": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "trapper"
+    },
+    {
+     "id": "tight_fan",
+     "name": "Tight Fan",
+     "text": "All five knives hit one enemy, one after another.",
+     "fx": {
+      "focus_hits": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "hunter"
+    }
+   ],
+   "default_capstone": "returning_blades"
+  },
+  "res://data/specials/rolling_volley.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "far",
+     "name": "Farther",
+     "text": "+10% roll distance and shot range a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "heavy",
+     "name": "Heavier Arrows",
+     "text": "+30% knockback a rank.",
+     "fx": {
+      "knock": 30
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "rain",
+     "name": "Rain",
+     "text": "Six shots in a fan, each for 60% of the damage. Costs 10 more Mana.",
+     "fx": {
+      "shots": 6,
+      "shot_fan": true,
+      "shot_percent": 60,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "volley"
+    },
+    {
+     "id": "caltrops",
+     "name": "Caltrops",
+     "text": "The roll leaves caltrops that Slow everyone on them, for 6 seconds. 4 second cooldown.",
+     "fx": {
+      "trap_status": "slowed",
+      "trap_seconds": 6,
+      "trap_radius": 80,
+      "trap_hits": 6,
+      "trap_percent": 15,
+      "cooldown": 240
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "trapper"
+    },
+    {
+     "id": "one_clean_shot",
+     "name": "One Clean Shot",
+     "text": "One shot for the damage of all three, and it Marks for 15% for 6 seconds.",
+     "fx": {
+      "focus_hits": 1,
+      "damage": 200,
+      "mark": 15
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "hunter"
+    }
+   ],
+   "default_capstone": "one_clean_shot"
+  },
+  "res://data/specials/hamstring_bolt.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "slow",
+     "name": "Longer Slow",
+     "text": "The Slow lasts 20% longer a rank.",
+     "fx": {
+      "status": 20
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "quick",
+     "name": "Quick Hands",
+     "text": "10% shorter cooldown a rank.",
+     "fx": {
+      "cooldown_cut": 10
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "cripple",
+     "name": "Cripple",
+     "text": "Roots instead of Slows, for 1.25 seconds. The cooldown is 8 seconds.",
+     "fx": {
+      "swap_status": "rooted",
+      "cooldown": 480
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "trapper"
+    },
+    {
+     "id": "ricochet",
+     "name": "Ricochet",
+     "text": "The bolt bounces to 2 more enemies. Costs 10 more Mana.",
+     "fx": {
+      "bounce": 2,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "volley"
+    },
+    {
+     "id": "bleed_out",
+     "name": "Bleed Out",
+     "text": "The Slowed enemy also Bleeds: 2 damage every half second.",
+     "fx": {
+      "status_dot": "bleeding"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "hunter"
+    }
+   ],
+   "default_capstone": "bleed_out"
+  },
+  "res://data/specials/thousand_needles.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "deep",
+     "name": "Deeper Mark",
+     "text": "The Mark is 10% stronger a rank.",
+     "fx": {
+      "mark_strength": 10
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "long",
+     "name": "Longer Mark",
+     "text": "The Mark lasts 20% longer a rank.",
+     "fx": {
+      "mark_time": 20
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "pincushion",
+     "name": "Pincushion",
+     "text": "Each needle on a Marked enemy hits 10% harder than the one before.",
+     "fx": {
+      "ramp": 10,
+      "ramp_marked": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "hunter"
+    },
+    {
+     "id": "needle_storm",
+     "name": "Needle Storm",
+     "text": "The needles hit everyone in front, each for 30% less. Costs 10 more Mana.",
+     "fx": {
+      "pierce_all": true,
+      "damage": -30,
+      "span": 100,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "volley"
+    },
+    {
+     "id": "nerve_needles",
+     "name": "Nerve Needles",
+     "text": "The last needle Staggers the target. 6 second cooldown.",
+     "fx": {
+      "last_status": "staggered",
+      "cooldown": 360
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "trapper"
+    }
+   ],
+   "default_capstone": "pincushion"
+  },
+  "res://data/specials/afterimage_strike.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cuts",
+     "name": "Deeper Cuts",
+     "text": "Bleeding lasts 40% longer a rank.",
+     "fx": {
+      "status": 40
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "dash",
+     "name": "Longer Dash",
+     "text": "+10% dash distance a rank.",
+     "fx": {
+      "move": 10
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "lingering_image",
+     "name": "Lingering Image",
+     "text": "The afterimage stays for 3 seconds and pulls enemies 30 px toward it every third of a second. 6 second cooldown.",
+     "fx": {
+      "trap_seconds": 3,
+      "trap_radius": 100,
+      "trap_hits": 9,
+      "trap_interval": 20,
+      "trap_percent": 10,
+      "trap_pull": 30,
+      "cooldown": 360
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "trapper"
+    },
+    {
+     "id": "chain_dash",
+     "name": "Chain Dash",
+     "text": "Dashes on to a second enemy within 320 px and cuts it for 70% of the damage. Costs 10 more Mana.",
+     "fx": {
+      "chain_dash": true,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "volley"
+    },
+    {
+     "id": "throat_cut",
+     "name": "Throat Cut",
+     "text": "Bleeding on a Marked enemy hurts twice as much.",
+     "fx": {
+      "marked_dot": 2
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "hunter"
+    }
+   ],
+   "default_capstone": "throat_cut"
+  },
+  "res://data/specials/dead_aim.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "far",
+     "name": "Farther",
+     "text": "+10% shot range a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "deep",
+     "name": "Deeper Mark",
+     "text": "The Mark is 10% stronger a rank.",
+     "fx": {
+      "mark_strength": 10
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "held_breath",
+     "name": "Held Breath",
+     "text": "The cast is twice as long and the shot hits twice as hard.",
+     "fx": {
+      "cast_time": 100,
+      "damage": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "hunter"
+    },
+    {
+     "id": "splitting_shot",
+     "name": "Splitting Shot",
+     "text": "Splits into 3 shots behind the first enemy it hits, each for 50%. Costs 10 more Mana.",
+     "fx": {
+      "shot_split": 3,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "volley"
+    },
+    {
+     "id": "pinning_shot",
+     "name": "Pinning Shot",
+     "text": "Roots the first enemy it hits for 1.25 seconds. 6 second cooldown.",
+     "fx": {
+      "first_status": "rooted",
+      "cooldown": 360
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "trapper"
+    }
+   ],
+   "default_capstone": "held_breath"
+  },
+  "res://data/specials/moment_of_the_hunt.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "long",
+     "name": "Longer Hunt",
+     "text": "The speed lasts 20% longer a rank.",
+     "fx": {
+      "buff": 20
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "deep",
+     "name": "Deeper Mark",
+     "text": "The Mark is 10% stronger a rank.",
+     "fx": {
+      "mark_strength": 10
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "shared_hunt",
+     "name": "Shared Hunt",
+     "text": "Allies within 300 px get the speed too. Costs 15 more Mana.",
+     "fx": {
+      "share_buff": 300,
+      "mana_add": 15
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "endless_hunt",
+     "name": "Endless Hunt",
+     "text": "When the Marked prey dies, the speed starts again.",
+     "fx": {
+      "mark_renew": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "hunter"
+    },
+    {
+     "id": "blur",
+     "name": "Blur",
+     "text": "While the speed lasts, each Combo shot fires 1 more at 60% damage.",
+     "fx": {
+      "blur": 1
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "volley"
+    }
+   ],
+   "default_capstone": "endless_hunt"
+  },
+  "res://data/supers/storm_of_arrows.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Storm",
+     "text": "+15% wider a rank.",
+     "fx": {
+      "span": 15
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "cold",
+     "name": "Biting Cold",
+     "text": "The Slow lasts 30% longer a rank.",
+     "fx": {
+      "status": 30
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "black_sky",
+     "name": "Black Sky",
+     "text": "The storm covers the whole screen, for 40% less damage.",
+     "fx": {
+      "span": 500,
+      "damage": -40
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "volley"
+    },
+    {
+     "id": "eye_of_the_storm",
+     "name": "Eye of the Storm",
+     "text": "Narrows onto one enemy (60% narrower) and hits 8% harder with every arrow.",
+     "fx": {
+      "span": -60,
+      "ramp": 8
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "hunter"
+    },
+    {
+     "id": "pinning_rain",
+     "name": "Pinning Rain",
+     "text": "Where the storm ends the arrows stay in the ground for 6 seconds and Slow everyone near.",
+     "fx": {
+      "trap_status": "slowed",
+      "trap_seconds": 6,
+      "trap_radius": 100,
+      "trap_hits": 6,
+      "trap_percent": 15,
+      "trap_at_end": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "trapper"
+    }
+   ],
+   "default_capstone": "pinning_rain"
+  },
+  "res://data/supers/hunters_verdict.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "deep",
+     "name": "Deeper Mark",
+     "text": "The Mark is 10% stronger a rank.",
+     "fx": {
+      "mark_strength": 10
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "eff",
+     "name": "Efficient",
+     "text": "8% less of the gauge a rank.",
+     "fx": {
+      "cost": -8
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "executioners_shot",
+     "name": "Executioner's Shot",
+     "text": "A sixth shot, and any shot fells a Marked enemy under a third of its Health (never a boss).",
+     "fx": {
+      "extra_hits": 1,
+      "fell_marked": 33
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "hunter"
+    },
+    {
+     "id": "verdict_for_all",
+     "name": "Verdict for All",
+     "text": "Five streams of shots: each goes for a different enemy.",
+     "fx": {
+      "shots": 5,
+      "shot_percent": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "volley"
+    },
+    {
+     "id": "snared_verdict",
+     "name": "Snared Verdict",
+     "text": "The kick sends the target into a net: it and every enemy within 100 px are Rooted for 1.25 seconds.",
+     "fx": {
+      "net_kick": true,
+      "net_radius": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "trapper"
+    }
+   ],
+   "default_capstone": "executioners_shot"
+  },
+  "res://data/supers/wolf_pack_volley.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "fast",
+     "name": "Swift Wolves",
+     "text": "+10% speed and seek range a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "long",
+     "name": "Longer Mark",
+     "text": "The Mark lasts 20% longer a rank.",
+     "fx": {
+      "mark_time": 20
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "alpha_arrow",
+     "name": "Alpha Arrow",
+     "text": "One huge wolf arrow for the damage of all eight.",
+     "fx": {
+      "wolves": 1,
+      "damage": 700,
+      "span": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "hunter"
+    },
+    {
+     "id": "pack_split",
+     "name": "Pack Split",
+     "text": "Each wolf hunts its own enemy.",
+     "fx": {
+      "hunt_spread": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "volley"
+    },
+    {
+     "id": "circling_pack",
+     "name": "Circling Pack",
+     "text": "The wolves circle you for 8 seconds and bite what comes near.",
+     "fx": {
+      "circle": 8,
+      "circle_radius": 90,
+      "circle_hits": 40
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "trapper"
+    }
+   ],
+   "default_capstone": "pack_split"
+  },
+  "res://data/supers/vanishing_assault.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "reach",
+     "name": "Longer Blade",
+     "text": "+10% reach a rank.",
+     "fx": {
+      "area": 10
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "eff",
+     "name": "Efficient",
+     "text": "8% less of the gauge a rank.",
+     "fx": {
+      "cost": -8
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "six_sides",
+     "name": "Six Sides",
+     "text": "Six strikes on one enemy: the three sides twice.",
+     "fx": {
+      "six_sides": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "hunter"
+    },
+    {
+     "id": "everywhere",
+     "name": "Everywhere at Once",
+     "text": "Each strike is on a different enemy.",
+     "fx": {
+      "spread_strikes": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "volley"
+    },
+    {
+     "id": "smoke",
+     "name": "Smoke",
+     "text": "You stay unseen for 5 seconds after: enemies pick other targets.",
+     "fx": {
+      "unseen": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "trapper"
+    }
+   ],
+   "default_capstone": "six_sides"
+  },
+  "res://data/supers/perfect_kill.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "deep",
+     "name": "Deeper Mark",
+     "text": "The Mark is 10% stronger a rank.",
+     "fx": {
+      "mark_strength": 10
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "breath",
+     "name": "Steady Breath",
+     "text": "The hold adds 25% more damage a rank.",
+     "fx": {
+      "hold_boost": 25
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "one_in_the_heart",
+     "name": "One in the Heart",
+     "text": "Stops at the first enemy and deals 6 times the damage to it.",
+     "fx": {
+      "focus_hits": 1,
+      "damage": 500
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "hunter"
+    },
+    {
+     "id": "ricochet",
+     "name": "Ricochet",
+     "text": "Bounces off the walls 3 times.",
+     "fx": {
+      "wall_bounce": 3
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "volley"
+    },
+    {
+     "id": "nailed",
+     "name": "Nailed",
+     "text": "Everything it pierces is Rooted for 1.25 seconds.",
+     "fx": {
+      "set_status": "rooted"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "trapper"
+    }
+   ],
+   "default_capstone": "ricochet"
+  }
+ }
+}

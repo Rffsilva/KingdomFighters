@@ -22,3 +22,4 @@ push_frames = 20
 is_gauge_move = true
 cancels_anything = true
 hit_status = ExtResource("2_ref")
+verdict_percent = 50

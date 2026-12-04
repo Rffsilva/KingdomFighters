@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"scythe_vault_bell"
+display_name = "Bell Vault Bell"
+description = "The second part of Bell Vault: the slice rings with light (Holy, Spirit)."
+required_class = 3
+kind = 0
+damage = 10
+requires_spirit = 15

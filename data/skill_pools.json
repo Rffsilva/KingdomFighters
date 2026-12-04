@@ -216,10 +216,11 @@
    "res://data/supers/owl_parliament_court.tres",
    "res://data/supers/hymn_of_dawn.tres",
    "res://data/supers/bullet_hell.tres",
-   "res://data/supers/last_rites.tres",
-   "res://data/supers/apocrypha.tres"
+   "res://data/supers/last_rites.tres"
   ],
-  "ultimate": []
+  "ultimate": [
+   "res://data/supers/apocrypha.tres"
+  ]
  },
  "wizard": {
   "special": [

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/tectonic_slam_chasm_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tectonic_slam_chasm"
+display_name = "Tectonic Slam"
+required_class = 1
+kind = 0
+startup = 0
+active = 1
+recovery = 0
+damage_percent = 0
+poise = 0
+hitstop = 0
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")

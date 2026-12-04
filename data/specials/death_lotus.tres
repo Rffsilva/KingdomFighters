@@ -1,12 +1,14 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/specials/death_lotus_frost.tres" id="3_ref"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"death_lotus"
-display_name = "Death Lotus"
-description = "Spins on one heel and lets knives fly in every direction: whoever they hit is Marked."
+display_name = "Lotus of Night"
+description = "Spins on one heel and lets knives fly in every direction (Dexterity); black frost follows each one and Slows (Intelligence)."
 required_class = 4
 kind = 0
 startup = 72
@@ -22,6 +24,6 @@ push_distance = 40
 push_frames = 8
 is_special = true
 mana_cost = 35
-mark_percent = 15
-mark_frames = 300
+hit_status = ExtResource("2_ref")
+part2 = ExtResource("3_ref")
 requires_dexterity = 50

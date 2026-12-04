@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"black_moon"
 display_name = "Black Moon"
-description = "Releases everything: a black crescent moon falls on the arena, then lingers, cutting and Marking for five seconds."
+description = "Releases everything: a black crescent moon falls on the arena, then lingers, cutting and Marking for five seconds. Under it, each Dodge you make leaves a crescent that cuts."
 required_class = 4
 kind = 0
 startup = 12
@@ -20,6 +20,8 @@ area_radius = 170
 push_distance = 100
 push_frames = 14
 super_cost = 2
+mnk_window_mode = 4
+mnk_window_seconds = 5
 is_gauge_move = true
 cancels_anything = true
 mark_percent = 40
