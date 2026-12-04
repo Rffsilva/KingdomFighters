@@ -51,7 +51,9 @@ func is_online() -> bool:
 
 ## The work yards in display order (the courtyard's spots).
 func yards() -> Array[StringName]:
-	return TradeConfig.YARDS.duplicate()
+	var out: Array[StringName] = TradeConfig.YARDS.duplicate()
+	out.append_array(TradeConfig.EXTRA_YARDS)
+	return out
 
 
 ## A feast was eaten (the member is fed) or a pot became a feast: the view redraws the table and the fed mark.
@@ -79,6 +81,10 @@ func level_progress(trade: StringName) -> Vector2i:
 func preview(yard: StringName) -> Dictionary:
 	if yard == TradeConfig.HEARTH:
 		return _hearth_preview()
+	if yard == TradeConfig.STALL:
+		return _stall_preview()
+	if yard == TradeConfig.BENCH:
+		return _bench_preview()
 	var trade := TRADE.trade_of(yard)
 	var good := TRADE.good_of(yard)
 	var state := _kingdom()
@@ -154,6 +160,36 @@ func _hearth_preview() -> Dictionary:
 		"pot_percent": int(state.pot.get("filled", 0)) * 100 / TRADE.pot_full(), "food": state.goods_of(&"food"),
 		"food_per_pot": (per_pot + 999999) / 1000000, "blocked": state.cook_blocked(_member_id(), CASTLE, TRADE),
 		"per_minute": mult * 60 / maxi(TRADE.stroke_seconds, 1) * 100 / maxi(TRADE.pot_strokes, 1) / 100, "order_name": "", "order_left": 0}
+
+
+## The stall's plate (Trades step 3): {good "", gold, per_minute (gold a minute of plain strokes), towns (market towns held, a
+## capital as two), others}. Gold goes to the treasury, so it is not a good.
+func _stall_preview() -> Dictionary:
+	var state := _kingdom()
+	var others := _others if _others_yard == TradeConfig.STALL and _now() - _others_at <= TRADE.party_window_seconds else 0
+	var mult := TRADE.multiplier(level(TradeConfig.MERCHANT), others)
+	var towns := state.market_towns()
+	var per_hour := (TRADE.merchant_base_per_hour + TRADE.merchant_per_town_per_hour * towns) * mult / 100
+	return {"good": "", "gold": true, "per_stroke": 0, "micro": per_hour * 1000000 / TRADE.strokes_per_hour(), "per_minute": per_hour / 60,
+		"towns": towns, "others": others, "order_name": "", "order_left": 0}
+
+
+## The bench's plate (Trades step 3): {good "", kit_percent (0 to 99), kits (waiting), cap, timber, stone (a kit's cost in units, rounded
+## up), blocked ("", "goods" or "rack"), others}.
+func _bench_preview() -> Dictionary:
+	var state := _kingdom()
+	var others := _others if _others_yard == TradeConfig.BENCH and _now() - _others_at <= TRADE.party_window_seconds else 0
+	var cost_t := TRADE.kit_cost_micro(&"timber", state.building_level(CastleConfig.producer_of(&"timber")), CASTLE)
+	var cost_s := TRADE.kit_cost_micro(&"stone", state.building_level(CastleConfig.producer_of(&"stone")), CASTLE)
+	return {"good": "", "bench": true, "per_stroke": 0, "micro": 0, "per_minute": 0, "others": others,
+		"kit_percent": state.bench_fill * 100 / TRADE.kit_full(), "kits": state.siege_kits, "cap": TRADE.siege_kit_cap,
+		"timber": (cost_t + 999999) / 1000000, "stone": (cost_s + 999999) / 1000000,
+		"blocked": state.bench_blocked(_member_id(), CASTLE, TRADE), "order_name": "", "order_left": 0}
+
+
+## The siege kits waiting for the next siege (the Marshal's page and the siege's first line show them).
+func kits() -> int:
+	return _kingdom().siege_kits
 
 
 ## The dishes in order: [{id, name, kind, percent, level, open}], `open` for the cook's level now.
@@ -265,11 +301,12 @@ func refresh(done := Callable()) -> void:
 			done.call())
 
 
-## This week's rows at the throne: [{name, renown, goods, built, feasts}], one per member who did something this week.
+## This week's rows at the throne: [{name, renown, goods, built, feasts, gold, kits}], one per member who did something this week.
 func week() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for row in _kingdom().tally(_now() / TRADE.week_seconds):
-		out.append({"name": str(row.name), "renown": int(row.renown), "goods": int(row.goods), "built": int(row.built), "feasts": int(row.get("feasts", 0))})
+		out.append({"name": str(row.name), "renown": int(row.renown), "goods": int(row.goods), "built": int(row.built), "feasts": int(row.get("feasts", 0)),
+			"gold": int(row.get("gold", 0)), "kits": int(row.get("kits", 0))})
 	return out
 
 
@@ -341,7 +378,8 @@ func _load() -> AccountChest:
 func _result(r: Dictionary) -> Dictionary:
 	return {"goods": int(r.get("goods", 0)), "seconds": int(r.get("seconds", 0)), "renown": int(r.get("renown", 0)),
 		"xp": int(r.get("xp", 0)), "level_up": bool(r.get("level_up", false)), "good": str(r.get("good", "")), "strokes": int(r.get("strokes", 0)),
-		"food": int(r.get("food", 0)), "feasts": int(r.get("feasts", 0))}
+		"food": int(r.get("food", 0)), "feasts": int(r.get("feasts", 0)), "gold": int(r.get("gold", 0)), "kits": int(r.get("kits", 0)),
+		"timber": int(r.get("timber", 0)), "stone": int(r.get("stone", 0))}
 
 
 func _xp(trade: StringName) -> int:

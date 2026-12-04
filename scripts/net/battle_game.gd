@@ -190,7 +190,7 @@ static func castle_of(kit: Dictionary, player_names: Array[String]) -> Dictionar
 			stats.ai = SWORN_AI
 			list.append(stats)
 	return {"gate_percent": int(kit.get("gate", 100)), "level_bonus": int(kit.get("bonus", 0)),
-		"wall_archers": int(kit.get("archers", 0)), "sworn": list}
+		"wall_archers": int(kit.get("archers", 0)), "sworn": list, "kits": int(kit.get("kits", 0))}
 
 
 ## How many players the siege began with.

@@ -16,6 +16,7 @@ const MONSTER_TEAM := 2
 const UNITS_DIR := "res://data/units/%s.tres"
 const RACES_DIR := "res://data/races/%s.tres"
 const CASTLE: CastleConfig = preload("res://data/kingdom/castle_config.tres")
+const TRADES: TradeConfig = preload("res://data/kingdom/trade_config.tres")
 const MODE_DEFEND := &"defend"
 const MODE_ATTACK := &"attack"
 const HUMAN: RaceData = preload("res://data/races/human.tres")
@@ -77,6 +78,11 @@ var _spawned := 0
 ## The castle's part (docs/design/castle.md): the level soldiers fight at, the sworn fighters that lead the side lanes
 ## (slot -> lane) and the wall archers (slot -> spot). Neither counts in the army, so neither is ever "lost".
 var soldier_level := 1
+## The Armourer's siege kits this siege uses (Trades step 3): the percent they add to a defence's gate and to the damage of the
+## Kingdom's archers. They change those two numbers only; no random call is made for them.
+var kits := 0
+var kit_gate_percent := 0
+var kit_archer_percent := 0
 var sworn := {}
 var wall := {}
 ## The mode: defend (the default) or attack (docs/design/battles.md, Attack sieges). In an attack the Kingdom's army and
@@ -136,13 +142,16 @@ func _init(battle_config: BattleConfig, game_sim: CombatSim, seed_value: int, si
 	if is_outpost() and int(outpost.get("level", 0)) > 0:
 		enemy_level = clampi(int(outpost.level), 1, config.enemy_level_cap)
 	soldier_level = level + int(castle.get("level_bonus", 0))
+	kits = clampi(int(castle.get("kits", 0)), 0, TRADES.siege_kit_cap)
+	kit_gate_percent = TRADES.kits_gate(kits)
+	kit_archer_percent = TRADES.kits_archers(kits)
 	if is_attack():
 		_start_attack(army, castle)
 		return
 	if is_outpost():
 		_start_outpost(army, castle)
 		return
-	_make_gate(int(castle.get("gate_percent", 100)))
+	_make_gate(int(castle.get("gate_percent", 100)) + kit_gate_percent)
 	_place_army(army)
 	_place_wall_archers(mini(int(castle.get("wall_archers", 0)), config.max_wall_archers))
 	_place_sworn(castle.get("sworn", []))
@@ -326,7 +335,7 @@ func _place_defender_leaders(list: Array) -> void:
 ## level and count.
 func _start_outpost(army: Dictionary, castle: Dictionary) -> void:
 	var fort := clampi(int(outpost.get("fort", 0)), 0, config.max_fort)
-	_make_gate(config.fort_gate_percent_of(fort))
+	_make_gate(config.fort_gate_percent_of(fort) + kit_gate_percent)
 	_place_army(army)
 	_place_garrison_soldiers(int(outpost.get("garrison", 0)))
 	_place_wall_archers(mini(CastleEffects.wall_archers_at(config.fort_watch_level_of(fort), CASTLE), config.max_wall_archers))
@@ -447,6 +456,8 @@ func ally_stats(kind: StringName, variant := 0) -> FighterStats:
 		var unit: UnitData = load(UNITS_DIR % BattleConfig.unit_of(kind)).duplicate()
 		unit.health_percent = unit.health_percent * config.ally_health_percent / 100
 		unit.damage_percent = unit.damage_percent * config.ally_damage_percent / 100
+		if kind == &"archer":
+			unit.damage_percent = unit.damage_percent * (100 + kit_archer_percent) / 100
 		unit.potion_drop_percent = 0
 		var stats := DungeonRunner.BASE.with_race(HUMAN, unit).equipped_as_soldier(variant)
 		# The Kingdom's own armor in place of the unit type's shared pieces (the same defense and weight).

@@ -322,6 +322,23 @@ func _fill(focus: StringName) -> void:
 	_body.add_child(top)
 	_mark(top, ItemIcons.gold_texture(), str(state.treasury), 22, STYLE.grace)
 	_mark(top, ItemIcons.menu_texture(&"kingdom"), "%d / %d" % [state.army_total(), BATTLE.army_cap()], 22)
+	# The Armourer's siege kits waiting for the next siege (Trades step 3): a shield with a bolt and the count.
+	if state.siege_kits > 0:
+		var kits := HBoxContainer.new()
+		kits.name = "KitsMark"
+		kits.add_theme_constant_override("separation", 4)
+		top.add_child(kits)
+		var shield := Control.new()
+		shield.custom_minimum_size = Vector2(28, 28)
+		shield.draw.connect(func():
+			shield.draw_colored_polygon(PackedVector2Array([Vector2(4, 3), Vector2(24, 3), Vector2(24, 15), Vector2(14, 26), Vector2(4, 15)]), STYLE.iron.lightened(0.3))
+			shield.draw_line(Vector2(8, 11), Vector2(20, 11), STYLE.grace, 3.0))
+		kits.add_child(shield)
+		var count := Label.new()
+		count.text = "x%d" % state.siege_kits
+		count.add_theme_font_size_override("font_size", 22)
+		count.add_theme_color_override("font_color", STYLE.grace)
+		kits.add_child(count)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 22)

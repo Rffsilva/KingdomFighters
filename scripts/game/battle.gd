@@ -372,6 +372,9 @@ func start_siege() -> void:
 	var order_tip := Tips.take(&"siege_orders")
 	if order_tip != "":
 		view.tips.show(order_tip)
+	# The Armourer's kits the siege took (Trades step 3).
+	if run.kits > 0:
+		_say("%d siege kit%s ready: %s" % [run.kits, "" if run.kits == 1 else "s", "the gate holds %d%% more, the archers hit %d%% harder." % [run.kit_gate_percent, run.kit_archer_percent] if not attack else "the archers hit %d%% harder." % run.kit_archer_percent], STYLE.grace)
 	if online != null:
 		_say("You lead the %s." % LANE_NAMES[run.player_lane[_pk]].to_lower(), STYLE.grace)
 	elif attack or outpost:
@@ -400,7 +403,23 @@ func _castle_effects(skip_name := "") -> Dictionary:
 			stats.refill_on_ko = false
 			list.append(stats)
 	return {"gate_percent": CastleEffects.gate_percent(state, CASTLE), "level_bonus": CastleEffects.soldier_level_bonus(state, CASTLE),
-		"wall_archers": CastleEffects.wall_archers(state, CASTLE), "sworn": list}
+		"wall_archers": CastleEffects.wall_archers(state, CASTLE), "sworn": list, "kits": _siege_kits(state)}
+
+
+## The Armourer's kits this siege uses (Trades step 3): an attack's and a raid defence's came with the kit the desk took them
+## into (the realm's begin call spent them); a castle defence takes the device's own now (an Online Kingdom's are spent by the
+## server's "realm_siege", the mirror still shows them).
+func _siege_kits(state: KingdomState) -> int:
+	if BattleSetup.mode == BattleRunner.MODE_ATTACK:
+		return int(BattleSetup.defender.get("kits", 0))
+	if not BattleSetup.outpost.is_empty():
+		return int(BattleSetup.outpost.get("kits", 0))
+	if BattleSetup.castle_state != null:
+		return state.siege_kits
+	var n := account.realm.use_kits()
+	if n > 0:
+		AccountStore.save(account, account_path)
+	return n
 
 
 ## The Kingdom's soldiers: the device's own (`BattleSetup.army` for tests and Online); an Online Kingdom's are fetched by the Marshal
