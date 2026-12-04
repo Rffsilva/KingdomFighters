@@ -27,7 +27,7 @@ It stands on [the castle](castle.md) (goods, buildings, the Storehouse), [castle
 | **Builder** | The site of the running order | Hammer in a simple rhythm | Time off the running order, as a chest does | `KingdomState.orders`, the chest speed-up (`add_cart`, `speed_up`) |
 | **Cook** (step 2) | A kitchen hearth before the Cookhouse in the Work yards (in the great hall until 2026-12-04) | Turn Food into a feast on the hall table; friends eat before going out | One pay perk for the whole party for one run: gold, XP, goods in carts or Renown (Proposed +10%, pick one). A higher level opens more dishes, not stronger ones | Food, `PassiveEffects`-style pay perks |
 
-Second wave (Angler, Armourer and Merchant built 2026-12-04; the Smith still waits): **Angler** (fish from the castle pier, Food without a Farm), **Smith** (crafting gear on top of attributes: waits for Ricardo's own crafting design), **Armourer** (Timber and Stone into arrows and siege gear for one siege, Battles only), **Merchant** (carts between held market towns on the realm map).
+Second wave (all four built 2026-12-04): **Angler** (fish from the castle pier, Food without a Farm), **Smith** (built as tempered steel for a free Recut, never new gear or power), **Armourer** (Timber and Stone into arrows and siege gear for one siege, Battles only), **Merchant** (carts between held market towns on the realm map).
 
 **Proposed pace** (to check with `tools/castle_sim.gd` and the pacing sim): ten minutes of field work is about one dungeon chest's cart, ten minutes of hammering about one chest's time off an order, an hour of any trade about an hour of level 30 fighting in Renown. The timer fallback pays a tenth of that for up to 8 hours.
 
@@ -63,6 +63,12 @@ Work rules are integer rules beside `KingdomState`, never in the combat sim; the
 - **Merchant** (`merchant`, yard `work_stall`, a stall in the Market quarter): treasury gold, 600 an hour plus 600 for each held market town (a capital counts as 2), and Renown at the work rate.
 - **Armourer** (`armourer`, yard `work_bench`, Work yards): 300 strokes and 4 Timber and 3 Stone make a siege kit (`KingdomState.siege_kits`, at most 3). The next siege uses every waiting kit: +10% gate strength each in a defence or raid defence, +10% archer damage each in any siege. Army only; read by every siege path (solo, Online, the server's party sieges, attacks and raid defences). A kit mark on the Marshal's page and a line in the siege's feed.
 - All three: family levels, timer shift, party bonus, "This week" gains gold and kits columns, tips, Glossary. Test `test_trades_step3`.
+
+## Step 4 built: the Smith (2026-12-04, Ricardo "finish all that is ongoing", numbers Proposed, spec project files `specs/trades-step-4-smith.md`)
+- **Smith** (`smith`, yard `work_forge`, a forge in the Work yards south of the Stoneyard): 300 strokes and 4 Timber and 3 Stone make one **tempered steel** (`KingdomState` steel, at most 5, filled like the Armourer's bench).
+- Steel is spent at the Celestial Blacksmith: one steel pays a **Recut** (change a piece's cut) instead of gold. Never new gear, never more power; uniques are refused and keep the steel. Online the server answers `realm_temper_use` first; a refused answer shows "No tempered steel left" and the gold button comes back (no silent gold).
+- Family level, timer shift (spends goods too), party bonus, "This week" Steel column, tip `first_forge`, Glossary line. Test `test_smith`.
+- Also fixed: the Cook's gold dish now pays on the server's siege spoils too.
 
 ## Left out on purpose
 New materials or currencies; energy meters and daily limits; anything that raises damage, Health or defence; timed missions for sworn fighters; trading between Kingdoms (needs the global realm); Kingdom wars (parked).
