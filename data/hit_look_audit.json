@@ -4699,28 +4699,24 @@
 			"kind": "super",
 			"scenes": {
 				"decoy": {
-					"flags": [
-						"BACK"
-					],
+					"flags": [],
 					"hit": [
 						180,
 						288
 					],
 					"seen": [
-						-92,
+						-36,
 						308
 					]
 				},
 				"e": {
-					"flags": [
-						"BACK"
-					],
+					"flags": [],
 					"hit": [
 						180,
 						288
 					],
 					"seen": [
-						-92,
+						-36,
 						308
 					]
 				},
@@ -11623,7 +11619,7 @@
 					"flags": [],
 					"hit": [
 						-88,
-						248
+						218
 					],
 					"seen": [
 						-68,
@@ -12741,7 +12737,7 @@
 			"stage": "hunt_sp_orbit"
 		},
 		"shadow_dance": {
-			"fingerprint": "900c2e794ced",
+			"fingerprint": "587ba6b0f6b1",
 			"group": "hunt",
 			"id": "shadow_dance",
 			"kind": "super",
@@ -12749,34 +12745,204 @@
 				"decoy": {
 					"flags": [],
 					"hit": [
-						-9,
-						430
+						-8,
+						606
 					],
 					"seen": [
 						-44,
-						460
+						636
 					]
 				},
 				"e": {
 					"flags": [],
 					"hit": [
-						-9,
-						430
+						-8,
+						606
 					],
 					"seen": [
 						-44,
-						460
+						636
 					]
 				},
 				"s": {
 					"flags": [],
 					"hit": [
-						-60,
-						60
+						-48,
+						48
 					],
 					"seen": [
-						-44,
-						68
+						-76,
+						76
+					]
+				}
+			},
+			"stage": "hunt_dash"
+		},
+		"shadow_dance_2": {
+			"fingerprint": "4c9924834a46",
+			"group": "hunt",
+			"id": "shadow_dance_2",
+			"kind": "super",
+			"scenes": {
+				"decoy": {
+					"flags": [],
+					"hit": [
+						-35,
+						606
+					],
+					"seen": [
+						-76,
+						636
+					]
+				},
+				"e": {
+					"flags": [],
+					"hit": [
+						-35,
+						606
+					],
+					"seen": [
+						-76,
+						636
+					]
+				},
+				"s": {
+					"flags": [],
+					"hit": [
+						-48,
+						48
+					],
+					"seen": [
+						-76,
+						76
+					]
+				}
+			},
+			"stage": "hunt_dash"
+		},
+		"shadow_dance_3": {
+			"fingerprint": "4c9924834a46",
+			"group": "hunt",
+			"id": "shadow_dance_3",
+			"kind": "super",
+			"scenes": {
+				"decoy": {
+					"flags": [],
+					"hit": [
+						-35,
+						537
+					],
+					"seen": [
+						-76,
+						636
+					]
+				},
+				"e": {
+					"flags": [],
+					"hit": [
+						-35,
+						537
+					],
+					"seen": [
+						-76,
+						636
+					]
+				},
+				"s": {
+					"flags": [],
+					"hit": [
+						-48,
+						48
+					],
+					"seen": [
+						-76,
+						76
+					]
+				}
+			},
+			"stage": "hunt_dash"
+		},
+		"shadow_dance_4": {
+			"fingerprint": "4c9924834a46",
+			"group": "hunt",
+			"id": "shadow_dance_4",
+			"kind": "super",
+			"scenes": {
+				"decoy": {
+					"flags": [],
+					"hit": [
+						-35,
+						377
+					],
+					"seen": [
+						-76,
+						428
+					]
+				},
+				"e": {
+					"flags": [],
+					"hit": [
+						-35,
+						377
+					],
+					"seen": [
+						-76,
+						484
+					]
+				},
+				"s": {
+					"flags": [],
+					"hit": [
+						-48,
+						48
+					],
+					"seen": [
+						-76,
+						76
+					]
+				}
+			},
+			"stage": "hunt_dash"
+		},
+		"shadow_dance_5": {
+			"fingerprint": "d002d0b63a30",
+			"group": "hunt",
+			"id": "shadow_dance_5",
+			"kind": "super",
+			"scenes": {
+				"decoy": {
+					"flags": [],
+					"hit": [
+						-35,
+						217
+					],
+					"seen": [
+						-76,
+						268
+					]
+				},
+				"e": {
+					"flags": [
+						"FAR"
+					],
+					"hit": [
+						-35,
+						217
+					],
+					"seen": [
+						-76,
+						324
+					]
+				},
+				"s": {
+					"flags": [],
+					"hit": [
+						-48,
+						48
+					],
+					"seen": [
+						-76,
+						76
 					]
 				}
 			},
@@ -14723,23 +14889,23 @@
 				"decoy": {
 					"flags": [],
 					"hit": [
-						-170,
-						170
+						-570,
+						312
 					],
 					"seen": [
-						-164,
-						172
+						-636,
+						460
 					]
 				},
 				"e": {
 					"flags": [],
 					"hit": [
-						-170,
-						170
+						-570,
+						186
 					],
 					"seen": [
-						-164,
-						172
+						-636,
+						212
 					]
 				},
 				"s": {
@@ -14749,8 +14915,8 @@
 						170
 					],
 					"seen": [
-						-164,
-						172
+						-188,
+						188
 					]
 				}
 			},
@@ -14765,23 +14931,23 @@
 				"decoy": {
 					"flags": [],
 					"hit": [
-						-170,
-						170
+						-570,
+						312
 					],
 					"seen": [
-						-164,
-						172
+						-636,
+						468
 					]
 				},
 				"e": {
 					"flags": [],
 					"hit": [
-						-170,
-						170
+						-570,
+						186
 					],
 					"seen": [
-						-164,
-						172
+						-636,
+						204
 					]
 				},
 				"s": {
@@ -14791,8 +14957,8 @@
 						170
 					],
 					"seen": [
-						-164,
-						172
+						-188,
+						188
 					]
 				}
 			},
