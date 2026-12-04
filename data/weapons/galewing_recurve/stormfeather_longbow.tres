@@ -14,11 +14,12 @@ dexterity = 377
 [resource]
 script = ExtResource("1_script")
 id = &"stormfeather_longbow"
-damage = 14
+damage = 15
 requirement = 90
 tier = 4
 family = &"galewing_recurve"
 school = 1
+weight = 6
 display_name = "Stormfeather Longbow"
 projectile_offset = 60
 scaling = SubResource("StatScaling_1")

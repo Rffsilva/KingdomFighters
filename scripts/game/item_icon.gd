@@ -6,8 +6,8 @@ extends Control
 ## the gear tier (or a Skill's gauge bars) as pips along the bottom, the +level
 ## at the bottom right
 ## and a Skill's weapon type at the top left. Gear that is locked (its
-## requirements aren't met) is dimmed under a padlock; armor that is too heavy
-## to wear has a weight on it; what is worn has a gold check. Display only: it
+## requirements aren't met) is dimmed under a padlock; armor or a weapon that is too heavy
+## to carry has a weight on it; what is worn has a gold check. Display only: it
 ## never takes the mouse (ItemTile does).
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
@@ -310,7 +310,7 @@ func _draw_lock(box: Rect2, s: float) -> void:
 	_overlay.draw_circle(body.get_center(), s * 0.025, STYLE.ink)
 
 
-## A small iron weight on the top left: the armor is too heavy to wear.
+## A small iron weight on the top left: the armor or weapon is too heavy to carry.
 func _draw_weight(box: Rect2, s: float) -> void:
 	var top := box.position + Vector2(s * 0.1, s * 0.1)
 	var shape := PackedVector2Array([top + Vector2(s * 0.06, 0), top + Vector2(s * 0.16, 0),

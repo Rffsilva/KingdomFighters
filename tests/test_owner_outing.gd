@@ -44,6 +44,15 @@ func _check(condition: bool, message: String) -> void:
 		_failures.append("%s: %s" % [_current, message])
 
 
+func _same_count(p, players: int) -> bool:
+	var h: WorldRunner = p.games[0].runner
+	for s in players:
+		var r: WorldRunner = p.games[s].runner
+		if r.kills != h.kills or r.xp != h.xp:
+			return false
+	return true
+
+
 func test_the_first_camp_is_cleared_the_same_everywhere() -> void:
 	for players in [2, 4]:
 		var p := OwnerModes.outing(players, SCRAPMOOR, 0, BAD_DELAY, BAD_JITTER, BAD_LOSS)
@@ -53,6 +62,11 @@ func test_the_first_camp_is_cleared_the_same_everywhere() -> void:
 			left -= 30
 		OwnerModes.play(p, 600)
 		var h: WorldRunner = p.games[0].runner
+		# The land goes on after the camp: a kill may still be on the wire at this tick, so give the news up to ten seconds to land.
+		var settle := 20
+		while settle > 0 and not _same_count(p, players):
+			OwnerModes.play(p, 30)
+			settle -= 1
 		_check(h.camps[0].state == WorldRunner.Camp.CLEARED, "%d players: the host cleared the camp (kills %d)" % [players, h.kills])
 		for s in players:
 			var r: WorldRunner = p.games[s].runner

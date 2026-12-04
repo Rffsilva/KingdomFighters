@@ -24,6 +24,7 @@ shield = true
 shield_look = &"hide_shield"
 defense = ExtResource("shield_guard")
 school = 0
+weight = 6
 display_name = "Chipped Hatchet"
 projectile_offset = 50
 scaling = SubResource("StatScaling_1")

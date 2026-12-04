@@ -259,8 +259,8 @@ func test_assassin_skills_fit_their_weapon_sets() -> void:
 
 func test_ritual_dagger_stats() -> void:
 	_check(KRIS.types() == [ActionData.WeaponClass.RANGED, ActionData.WeaponClass.MAGIC], "Ranged and Magic")
-	_check(KRIS.damage == 19 and not KRIS.two_handed,
-		"base damage 17 (solved for the hybrid base, 2026-12-02), one-handed")
+	_check(KRIS.damage == 9 and not KRIS.two_handed,
+		"base damage 9 (the Spellblade's ladder, weapon step 2026-12-04), one-handed")
 	for sc in [KRIS.scaling]:
 		_check(sc.intelligence == 364 and sc.dexterity == 364 and sc.strength == 0, "Int 364, Dex 364")
 	_check(KRIS.attack_damage(KRIS.light_attack) == 8 and KRIS.attack_damage(KRIS.medium_attack) == 15
@@ -356,7 +356,7 @@ func test_frost_crescent_hits_twice() -> void:
 	var r := _cast(150, "x", 1)
 	_check(_hits(r[1]) == 2, "two hits at 150 px (got %d)" % _hits(r[1]))
 	var sim: CombatSim = r[0]
-	_check(sim.fighters[1].health() == sim.fighters[1].max_health() - 2 * FROST_CRESCENT.damage, "7 + 7")
+	_check(absi(sim.fighters[1].max_health() - sim.fighters[1].health() - 2 * FROST_CRESCENT.damage * sim.spell_factor_permille(sim.fighters[0], FROST_CRESCENT) / 1000) <= 2, "7 + 7, with the weapon's Spell power factor (%d of %d)" % [sim.fighters[1].health(), sim.fighters[1].max_health()])
 
 
 func test_wraith_thrust_stops_on_contact() -> void:

@@ -19,6 +19,7 @@ requirement = 90
 tier = 4
 family = &"kestrel_knives"
 school = 1
+weight = 6
 display_name = "Stormfeather Knives"
 projectile_offset = 40
 scaling = SubResource("StatScaling_1")

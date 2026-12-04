@@ -427,7 +427,7 @@ func to_preset(presets: Array[FighterStats], base: FighterStats = null) -> Fight
 		# capacity.
 		var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 		var worn: Array = ARMOR_KEYS.map(func(key): return s.get(key))
-		var fitted := fit_armor(worn, rules.carry_capacity(s))
+		var fitted := fit_armor(worn, rules.carry_capacity(s) - weapon_weight(s))
 		for k in ARMOR_KEYS.size():
 			s.set(ARMOR_KEYS[k], fitted[k])
 	var in_hand := hands(s)
@@ -476,6 +476,11 @@ static func armor_weight(pieces: Array) -> int:
 	return total
 
 
+## What the weapon in hand weighs (it is never the piece that comes off: the armor fits the room it leaves).
+static func weapon_weight(s: FighterStats) -> int:
+	return s.weapon.weight if s.weapon != null else 0
+
+
 ## `pieces` (by slot, nulls allowed) with pieces taken off, from the top
 ## (helm, gloves, chest, pants) down, until they weigh no more than
 ## `capacity`. Carry capacity is a hard limit: a piece fits or it does not.
@@ -494,7 +499,8 @@ static func fit_armor(pieces: Array, capacity: int) -> Array:
 func shed_overweight(rules: StatRules) -> int:
 	if not armor_chosen:
 		return 0
-	var fitted := fit_armor(armor, rules.carry_capacity(fighter_stats()))
+	var stats := fighter_stats()
+	var fitted := fit_armor(armor, rules.carry_capacity(stats) - weapon_weight(stats))
 	var removed := 0
 	for k in armor.size():
 		if armor[k] != null and fitted[k] == null:

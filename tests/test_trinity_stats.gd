@@ -135,7 +135,7 @@ func _test_pure_and_hybrid_formulas() -> void:
 	var g := _fighter(STAFF, {"intelligence": 30, "spirit": 30})
 	_check(g[0].school_stats_of_action(g[1], skill) == [&"intelligence", &"spirit"], "two requirements make a hybrid Skill")
 	_check(g[0].school_stats_of_action(g[1], MISSILE).size() == 1, "one requirement stays pure")
-	var base_skill: int = (skill.damage * 1000 + STAFF.spell_power_milli_at_level()) * 3150 / 1000
+	var base_skill: int = (skill.damage * 1000 * (1000 + STAFF.spell_power * rules.spell_power_tenths_per_point) / 1000) * 3150 / 1000
 	_check(g[0].hit_damage_milli(g[1], skill, true) == base_skill * rules.skill_damage_percent(skill) / 100,
 		"hybrid Skill damage (%d, wanted %d)" % [g[0].hit_damage_milli(g[1], skill, true), base_skill * rules.skill_damage_percent(skill) / 100])
 
@@ -157,11 +157,11 @@ func _test_spells_ignore_the_weapon() -> void:
 	var powered: WeaponData = STAFF.duplicate()
 	powered.spell_power = 10
 	var c := _fighter(powered, {"intelligence": 40})
-	var with_power := rules.grow((MISSILE.damage + 10) * 1000, c[1].stats, &"intelligence")
-	_check(c[0].hit_damage_milli(c[1], MISSILE, true) == with_power * skill / 100, "Spell power adds to the Spell before the stat grows it")
+	var with_power := rules.grow(MISSILE.damage * 1000 * (1000 + 10 * rules.spell_power_tenths_per_point) / 1000, c[1].stats, &"intelligence")
+	_check(c[0].hit_damage_milli(c[1], MISSILE, true) == with_power * skill / 100, "Spell power is a factor on the Spell before the stat grows it (weapon step)")
 	var before: int = c[0].hit_damage_milli(c[1], MISSILE, true)
 	powered.gear_level = 6
-	_check(c[0].hit_damage_milli(c[1], MISSILE, true) > before, "the upgrade level raises Spell power")
+	_check(c[0].hit_damage_milli(c[1], MISSILE, true) > before, "the upgrade level multiplies the Spell")
 	# Strength does not grow a Spell.
 	var e := _fighter(weak, {"strength": 40})
 	_check(e[0].hit_damage_milli(e[1], MISSILE, true) == MISSILE.damage * 1000 * skill / 100, "Strength does not grow a Spell")
@@ -257,8 +257,8 @@ func _test_generated_data() -> void:
 		if w.tier <= 0:
 			continue
 		seen[w.family_id()] = true
-		var is_caster: bool = w.family_id() in [&"staff", &"wand", &"last_rite_sceptre", &"codex_of_ages", &"litany_scroll"]
-		_check((w.spell_power > 0) == is_caster, "%s: Spell power only on the caster families" % w.id)
+		var is_caster: bool = w.family_id() in [&"staff", &"wand", &"last_rite_sceptre", &"codex_of_ages", &"litany_scroll", &"penitent_lash", &"censer_flail", &"dawnbreaker", &"thornroot_cudgel", &"elderthorn_spear", &"rimeblood_kris", &"gloamfrost_spellblade", &"dawnfist_wraps", &"windreaper"]
+		_check((w.spell_power > 0) == is_caster, "%s: Spell power only on the caster and hybrid families" % w.id)
 	_check(seen.size() >= 20, "the families are all checked (%d)" % seen.size())
 	var schools := {&"war_hammer": 0, &"kestrel_knives": 1, &"staff": 2, &"last_rite_sceptre": 3, &"elderthorn_spear": 0,
 		&"windreaper": 1, &"codex_of_ages": 2, &"rimeblood_kris": 1, &"bloodsand_axe": 0, &"censer_flail": 0}

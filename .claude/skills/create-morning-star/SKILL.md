@@ -20,7 +20,8 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 | Hands | Two-handed |
 | Base damage | 18 |
 | Scaling (default) | Melee: Str 60, Spirit 60. Holy: Str 60, Spirit 60 |
-| Weight (default) | 10 (**Proposed**) |
+| Weight (default) | 6 / 8 / 10 / 12 by tier (a shield class: the shield or the size): it counts toward carry capacity (weapon step, 2026-12-04); the Armory locks a weapon that is too heavy |
+| Spell power (default) | 6 / 12 / 18 / 24 by tier (a hybrid weapon: weapon damage and a smaller Spell power): a Spell, Incantation or heal is x (1 + Spell power x 1.5%); `tools/gen_gear_tiers.py` owns the numbers |
 
 A hybrid: every type scales with both stats equally, so it needs both. A user's "more X scaling" raises X in every type.
 

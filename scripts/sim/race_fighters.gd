@@ -123,7 +123,7 @@ static func _wear(f: RaceFighterData, s: FighterStats) -> void:
 	for slot in 4:
 		var piece := _armor(entry, tier, slot)
 		pieces.append(GearInstance.make(piece, rarity, _roll_gear_attributes(f.armor_attributes, rarity, size), gear_level) if piece else null)
-	var fitted := CharacterSheet.fit_armor(pieces, stat_rules().carry_capacity(s))
+	var fitted := CharacterSheet.fit_armor(pieces, stat_rules().carry_capacity(s) - CharacterSheet.weapon_weight(s))
 	for slot in 4:
 		s.set(ARMOR_KEYS[slot], fitted[slot])
 

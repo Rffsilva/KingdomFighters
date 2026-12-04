@@ -322,7 +322,8 @@ func test_hallowed_embers_burn_a_spot_ahead() -> void:
 	var events := _run(sim, HALLOWED_EMBERS.startup + HALLOWED_EMBERS.projectile.lifetime + 2, {0: [_input(_promote(sim, "y")), null]})
 	_check(_hits(events) == HALLOWED_EMBERS.projectile.max_hits, "the embers burn %d times (got %d)"
 		% [HALLOWED_EMBERS.projectile.max_hits, _hits(events)])
-	_check(_lost(sim) - _dot(events) == HALLOWED_EMBERS.damage * HALLOWED_EMBERS.projectile.max_hits, "spell damage per hit")
+	var embers_factor := sim.spell_factor_permille(sim.fighters[0], HALLOWED_EMBERS)
+	_check(absi(_lost(sim) - _dot(events) - HALLOWED_EMBERS.damage * HALLOWED_EMBERS.projectile.max_hits * embers_factor / 1000) <= HALLOWED_EMBERS.projectile.max_hits, "spell damage per hit (with Spell power)")
 	_check(_dot(events) > 0, "and the target burns")
 	var far := _crusader_sim(300)
 	_run(far, HALLOWED_EMBERS.startup + HALLOWED_EMBERS.projectile.lifetime + 2, {0: [_input(_promote(far, "y")), null]})
@@ -343,11 +344,12 @@ func test_pyre_burns_around_and_heals() -> void:
 	sim.fighters[1].pos = Vector2i(-110, 0) * CombatSim.UNITS_PER_PX
 	player.health_milli = 100 * 1000
 	var events := _run(sim, PYRE.startup + 1, {0: [_input("ult"), null]})
-	_check(player.health() == 100 + PYRE.heal, "healed %d at 0 stats (got %d)" % [PYRE.heal, player.health()])
+	var pyre_heal: int = PYRE.heal * sim.spell_factor_permille(player, PYRE) / sim.rules.heal_spell_power_base_permille
+	_check(absi(player.health() - 100 - pyre_heal) <= 1, "healed %d at 0 stats with the Spell power factor (got %d)" % [pyre_heal, player.health() - 100])
 	events.append_array(_run(sim, PYRE.active + 60))
 	var hits := (PYRE.active + PYRE.rehit_interval - 1) / PYRE.rehit_interval
 	_check(_hits(events) == hits, "%d hits behind the user (got %d)" % [hits, _hits(events)])
-	_check(_lost(sim) - _dot(events) == hits * PYRE.damage, "spell damage per hit")
+	_check(absi(_lost(sim) - _dot(events) - hits * PYRE.damage * sim.spell_factor_permille(player, PYRE) / 1000) <= hits, "spell damage per hit (with Spell power)")
 	_check(_dot(events) > 0, "the Pyre sets its targets Burning")
 	# Scaled: Holy scaling heals more with the Crusader's stats.
 	var strong := _crusader_sim(600, 1)

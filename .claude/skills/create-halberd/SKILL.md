@@ -20,7 +20,8 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 | Hands | Two-handed |
 | Base damage | 21 |
 | Scaling (default) | Melee: Str 60, Prec 60. Ranged: Str 60, Prec 60 |
-| Weight (default) | 10 (**Proposed**) |
+| Weight (default) | 6 / 8 / 10 / 12 by tier (a shield class: the shield or the size): it counts toward carry capacity (weapon step, 2026-12-04); the Armory locks a weapon that is too heavy |
+| Spell power | none (a weapon of this class carries none) |
 
 A hybrid: every type scales with both stats equally, so it needs both. A user's "more X scaling" raises X in every type.
 

@@ -191,7 +191,7 @@ func test_cleric_sets_use_their_skills() -> void:
 
 func test_cleric_weapons_stats() -> void:
 	var holy: Array[int] = [ActionData.WeaponClass.HOLY]
-	for entry in [[LASH, 11, 503, 2, false], [SCEPTRE, 21, 419, 5, true]]:
+	for entry in [[LASH, 11, 503, 2, false], [SCEPTRE, 11, 419, 5, true]]:
 		var w: WeaponData = entry[0]
 		_check(CATALOG.weapons.has(w), "%s is in the catalog" % w.display_name)
 		_check(w.types() == holy, "%s is Holy only" % w.display_name)
@@ -321,7 +321,8 @@ func test_heavens_verdict_fervor_only_on_contact() -> void:
 	var events := _use(sim, VERDICT, 70)
 	var hits := _hits(events, [VERDICT.id])
 	_check(hits.size() == 6, "the column strikes 6 times (got %d)" % hits.size())
-	_check(_total(hits) == 6 * (VERDICT.damage + LASH.spell_power), "%d damage at 0 stats, with the Lash's Spell power (got %d)" % [6 * (VERDICT.damage + LASH.spell_power), _total(hits)])
+	var per_hit: int = VERDICT.damage * (1000 + LASH.spell_power * 15) / 1000
+	_check(absi(_total(hits) - 6 * per_hit) <= 6, "%d damage at 0 stats, with the Lash's Spell power factor (got %d)" % [6 * per_hit, _total(hits)])
 	_check(player.buff == VERDICT.contact_buff, "Zealous Fervor on contact")
 	_check(player.buff.action_speed_percent == 120 and player.buff.hit_bonus_damage == 3,
 		"attacks 20% faster, +3 damage a hit")

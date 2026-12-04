@@ -15,7 +15,7 @@ func _init() -> void:
 	var p := GLADIATOR.duplicate()
 	var rows := CharacterStats.rows(p, rules, CONFIG)
 	var labels: Array = rows.map(func(r): return r.label)
-	for want in ["Combo hit 1", "Unique", "Health", "Armor", "Armor weight"]:
+	for want in ["Combo hit 1", "Unique", "Health", "Armor", "Weight carried"]:
 		_check(labels.has(want), "the list has %s: %s" % [want, labels])
 	for want in ["Strength", "Precision", "Spirit", "Intelligence", "Carry Weight"]:
 		_check(labels.has(want), "the Stats group has %s" % want)
@@ -36,7 +36,7 @@ func _init() -> void:
 	var diff := CharacterStats.compare(CharacterStats.rows(naked, rules, CONFIG), CharacterStats.rows(p, rules, CONFIG))
 	var armor_row: Dictionary = diff[diff.map(func(r): return r.label).find("Armor")]
 	_check(armor_row.delta > 0 and armor_row.mood == 1 and armor_row.delta_text.begins_with("+"), "armor on is better: %s" % armor_row)
-	var weight_row: Dictionary = diff[diff.map(func(r): return r.label).find("Armor weight")]
+	var weight_row: Dictionary = diff[diff.map(func(r): return r.label).find("Weight carried")]
 	_check(weight_row.delta > 0 and weight_row.mood == 0, "a heavier load is shown but neutral")
 	var same := CharacterStats.compare(rows, rows)
 	_check(same.all(func(r): return r.delta_text == "" and r.mood == 0), "no change, no text")

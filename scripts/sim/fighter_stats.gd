@@ -517,10 +517,9 @@ func has_weapon_attributes() -> bool:
 	return weapon != null and not weapon.attributes.is_empty()
 
 
-## The weight of everything equipped: the armor (weapons weigh nothing since
-## 2026-10-27, carry capacity is the armor's limit).
+## The weight of everything equipped: the armor and the weapon in hand (weapon step, 2026-12-04).
 func equip_weight() -> int:
-	var total := 0
+	var total := weapon.weight if weapon != null else 0
 	for piece in armor():
 		total += piece.weight
 	return total

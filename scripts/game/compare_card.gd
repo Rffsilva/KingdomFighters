@@ -12,7 +12,7 @@ const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const ICON_SIDE := 64
 const ROW_FONT := 16
-const WEIGHT_LABEL := "Armor weight"
+const WEIGHT_LABEL := "Weight carried"
 
 var _icon: ItemIcon
 var _name: Label
@@ -21,6 +21,7 @@ var _type: Label
 var _cut_row: HBoxContainer
 var _rows_box: VBoxContainer
 var _bonus_box: VBoxContainer
+var _sentence: Label
 var _bonuses: Array[Dictionary] = []
 var _chips_box: HFlowContainer
 var _attrs: HFlowContainer
@@ -61,6 +62,13 @@ func _init() -> void:
 	_rows_box = VBoxContainer.new()
 	_rows_box.add_theme_constant_override("separation", 2)
 	add_child(_rows_box)
+	_sentence = Label.new()
+	_sentence.name = "SpellPowerSentence"
+	_sentence.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_sentence.add_theme_font_size_override("font_size", 14)
+	_sentence.add_theme_color_override("font_color", STYLE.grace_pale)
+	_sentence.visible = false
+	add_child(_sentence)
 	_bonus_box = VBoxContainer.new()
 	_bonus_box.name = "SetBonuses"
 	add_child(_bonus_box)
@@ -99,6 +107,11 @@ func bonus_changes() -> Array[Dictionary]:
 func cut_chip_text() -> String:
 	var chip := _cut_row.get_node_or_null("CutChip")
 	return chip.text if chip != null else ""
+
+
+## The plain Spell power sentence under a weapon's numbers ("" when it has none).
+func sentence_text() -> String:
+	return _sentence.text if _sentence.visible else ""
 
 
 ## The state line's text.
@@ -148,6 +161,8 @@ func clear() -> void:
 	_clear(_chips_box)
 	_clear(_bonus_box)
 	_bonuses.clear()
+	_sentence.visible = false
+	_sentence.text = ""
 	_clear(_cut_row)
 	_clear(_attrs)
 	_icon.set_empty(0)
@@ -214,6 +229,8 @@ func _foot(source, state: String, state_bad: bool) -> void:
 func _fill_rows(piece, old, now_stats: FighterStats, preview: FighterStats, rules: StatRules, full := true) -> void:
 	_rows.clear()
 	_clear(_rows_box)
+	_sentence.visible = false
+	_sentence.text = ""
 	if piece == null:
 		return
 	var plain: bool = old == null
@@ -226,6 +243,18 @@ func _fill_rows(piece, old, now_stats: FighterStats, preview: FighterStats, rule
 		var was_hits := _hits(was, s, rules) if was is WeaponData else [0, 0, 0, 0]
 		_row("combo", "Combo", was_hits[0] + was_hits[1] + was_hits[2], now_hits[0] + now_hits[1] + now_hits[2], plain)
 		_row("unique", "Unique", was_hits[3], now_hits[3], plain)
+		var was_weapon: WeaponData = was if was is WeaponData else null
+		var power_was := was_weapon.spell_power if was_weapon else 0
+		if piece.spell_power > 0 or power_was > 0:
+			_row("spell_power", "Spell power", power_was, piece.spell_power, plain)
+		if piece.spell_power > 0:
+			_sentence.text = WeaponReadout.spell_power_text(piece, rules)
+			_sentence.visible = true
+		var weight_was := was_weapon.weight if was_weapon else 0
+		if full and (piece.weight > 0 or weight_was > 0):
+			_row("weight", "Weight", weight_was, piece.weight, plain, true)
+			if not plain:
+				_total_weight_row(s, rules, weight_was, piece.weight)
 	elif piece is ArmorData:
 		var was_armor: ArmorData = was if was is ArmorData else null
 		_row("defense", "Defense", _worth(was_armor, was_armor.defense if was_armor else 0, s, rules), _worth(piece, piece.defense, s, rules), plain)
@@ -237,15 +266,20 @@ func _fill_rows(piece, old, now_stats: FighterStats, preview: FighterStats, rule
 		if full:
 			_row("weight", "Weight", was_armor.weight if was_armor else 0, piece.weight, plain, true)
 		if not plain and full:
-			var capacity := rules.carry_capacity(s)
-			var total := CharacterSheet.armor_weight(s.armor())
-			var with_it: int = total - (was_armor.weight if was_armor else 0) + piece.weight
-			_row("total_weight", WEIGHT_LABEL, total, with_it, false, true, "%d of %d" % [with_it, capacity], with_it > capacity)
+			_total_weight_row(s, rules, was_armor.weight if was_armor else 0, piece.weight)
 	if full and not plain and preview != null and now_stats != null:
 		var hp_now := rules.max_health(now_stats)
 		var hp_after := rules.max_health(after)
 		if hp_now != hp_after:
 			_row("health", "Health", hp_now, hp_after, false)
+
+
+## The "Weight carried x of y" row: what the fighter carries now (armor and weapon) against with the piece.
+func _total_weight_row(s: FighterStats, rules: StatRules, was_weight: int, new_weight: int) -> void:
+	var capacity := rules.carry_capacity(s)
+	var total := s.equip_weight()
+	var with_it := total - was_weight + new_weight
+	_row("total_weight", WEIGHT_LABEL, total, with_it, false, true, "%d of %d" % [with_it, capacity], with_it > capacity)
 
 
 ## One row per cut line either piece gives: `piece`'s against `was`'s (hundredths of a percent, shown as percent).

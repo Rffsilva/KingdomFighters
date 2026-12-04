@@ -329,6 +329,7 @@ func _test_gear_chest_checks_requirements() -> void:
 	_check(not chest.equip(GearChest.HANDS + ArmorData.Slot.CHEST, mantle), "nor the Fur Mantle worn")
 	_check(chest.equip(0, _weapon("war_hammer", 1)), "the Stonehead Hammer can")
 	c.stats[0] = 30
+	c.stats[4] = 30  # Carry Weight: the tier 2 weapon weighs, and this checks the requirement
 	_check(chest.meets(warlord) and chest.equip(0, warlord), "at Str 30 the War Hammer can")
 	var old := CharacterSheet.from_dict({"name": "Old", "level": 1})
 	chest.sheet = old

@@ -52,7 +52,7 @@ static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[
 	_add(out, "Defense", "Percent Health (Increase to max Health)", p.armor_health_percent(rules), Fmt.PERCENT)
 	_add(out, "Other", "Damage and healing amplifier (Precision)", rules.amplifier_permille(p) - 1000, Fmt.TENTH_PERCENT)
 	_add(out, "Other", "Max poise and poise damage (Strength)", rules.poise_permille(p) - 1000, Fmt.TENTH_PERCENT)
-	_add(out, "Other", "Armor weight", CharacterSheet.armor_weight(p.armor()), Fmt.INT, 0)
+	_add(out, "Other", "Weight carried", p.equip_weight(), Fmt.INT, 0)
 	_add(out, "Other", "Carry capacity", rules.carry_capacity(p), Fmt.INT)
 	# The cuts of the worn armor (docs/content/gear-cuts-spec.md): what each line adds up to, and the set bonuses on.
 	var worn := p.active_armor()
