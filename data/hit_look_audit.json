@@ -6966,7 +6966,7 @@
 			"stage": "wild_sp_wave"
 		},
 		"holy_crusade": {
-			"fingerprint": "d4a626045f1f",
+			"fingerprint": "8ed47c7d3015",
 			"group": "might",
 			"id": "holy_crusade",
 			"kind": "super",
@@ -6979,7 +6979,7 @@
 					],
 					"seen": [
 						-60,
-						332
+						356
 					]
 				},
 				"e": {
@@ -6990,18 +6990,20 @@
 					],
 					"seen": [
 						-60,
-						332
+						356
 					]
 				},
 				"s": {
-					"flags": [],
+					"flags": [
+						"NARROW"
+					],
 					"hit": [
-						-60,
-						60
+						-320,
+						320
 					],
 					"seen": [
 						-60,
-						92
+						180
 					]
 				}
 			},
@@ -12069,42 +12071,44 @@
 			"stage": "wild_sp_hurl"
 		},
 		"sacred_flames": {
-			"fingerprint": "b4870ec907c7",
+			"fingerprint": "2d6093c04bc7",
 			"group": "faith",
 			"id": "sacred_flames",
 			"kind": "super",
 			"scenes": {
 				"decoy": {
-					"flags": [],
+					"flags": [
+						"FAR"
+					],
 					"hit": [
-						-150,
-						150
+						-120,
+						120
 					],
 					"seen": [
-						-156,
-						156
+						-124,
+						284
 					]
 				},
 				"e": {
 					"flags": [],
 					"hit": [
-						-150,
-						150
+						-120,
+						120
 					],
 					"seen": [
-						-156,
-						156
+						-124,
+						124
 					]
 				},
 				"s": {
 					"flags": [],
 					"hit": [
-						-150,
-						150
+						-120,
+						120
 					],
 					"seen": [
-						-156,
-						156
+						-124,
+						124
 					]
 				}
 			},
@@ -12573,7 +12577,7 @@
 			"stage": "wild_sp_bolt"
 		},
 		"seraphs_wrath": {
-			"fingerprint": "b5d556e1a19b",
+			"fingerprint": "e66eeb46264d",
 			"group": "faith",
 			"id": "seraphs_wrath",
 			"kind": "super",
@@ -12581,34 +12585,34 @@
 				"decoy": {
 					"flags": [],
 					"hit": [
-						140,
-						380
+						110,
+						410
 					],
 					"seen": [
 						-52,
-						428
+						476
 					]
 				},
 				"e": {
 					"flags": [],
 					"hit": [
-						140,
-						380
+						110,
+						410
 					],
 					"seen": [
 						-52,
-						428
+						476
 					]
 				},
 				"s": {
 					"flags": [],
 					"hit": [
-						-120,
-						120
+						-150,
+						150
 					],
 					"seen": [
-						-164,
-						164
+						-220,
+						220
 					]
 				}
 			},
@@ -14337,49 +14341,54 @@
 			"stage": "hunt_sp_dash"
 		},
 		"templar_storm": {
-			"fingerprint": "402238956c96",
+			"fingerprint": "4678c5dcfbf9",
 			"group": "might",
 			"id": "templar_storm",
 			"kind": "super",
 			"scenes": {
 				"decoy": {
-					"flags": [],
+					"flags": [
+						"FAR",
+						"DECOY"
+					],
 					"hit": [
-						-20,
-						104
+						-120,
+						120
 					],
 					"seen": [
-						-44,
-						124
+						-164,
+						236
 					]
 				},
 				"e": {
-					"flags": [],
+					"flags": [
+						"FAR"
+					],
 					"hit": [
-						-20,
-						104
+						-120,
+						120
 					],
 					"seen": [
-						-44,
-						124
+						-164,
+						236
 					]
 				},
 				"s": {
 					"flags": [],
 					"hit": [
-						-60,
-						60
+						-120,
+						120
 					],
 					"seen": [
-						-68,
-						68
+						-188,
+						188
 					]
 				}
 			},
 			"stage": "might_flurry"
 		},
 		"templar_storm_blast": {
-			"fingerprint": "68682bbac708",
+			"fingerprint": "0a109badc698",
 			"group": "might",
 			"id": "templar_storm_blast",
 			"kind": "super",
@@ -14387,34 +14396,34 @@
 				"decoy": {
 					"flags": [],
 					"hit": [
-						-20,
-						104
+						-120,
+						120
 					],
 					"seen": [
-						-36,
-						108
+						-44,
+						132
 					]
 				},
 				"e": {
 					"flags": [],
 					"hit": [
-						-20,
-						104
+						-120,
+						120
 					],
 					"seen": [
-						-36,
-						100
+						-44,
+						132
 					]
 				},
 				"s": {
 					"flags": [],
 					"hit": [
-						-60,
-						60
+						-120,
+						120
 					],
 					"seen": [
-						-52,
-						52
+						-92,
+						92
 					]
 				}
 			},
