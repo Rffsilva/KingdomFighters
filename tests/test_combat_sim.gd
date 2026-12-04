@@ -1448,7 +1448,7 @@ func test_training_catalog_follows_design_rules() -> void:
 		_check(a.gatling_slot == ActionData.GatlingSlot.NONE, "%s has no gatling slot" % a.display_name)
 		_check(a.poise <= ActionData.Poise.HEAVY, "%s has light, medium or heavy poise" % a.display_name)
 	for a in _small_supers(CATALOG.supers):
-		_check(a.super_cost == 1, "%s costs 1 bar" % a.display_name)
+		_check(a.super_cost == (2 if a.id == &"apocrypha" else 1), "%s costs 1 bar (Apocrypha 2, 2026-12-04)" % a.display_name)
 		_check(a.poise == ActionData.Poise.SUPER and a.is_gauge_move, "%s has SUPER poise" % a.display_name)
 		_check(a.invulnerable_from == 0 and a.invulnerable_frames == a.startup,
 			"%s is invulnerable during SF" % a.display_name)
@@ -3924,7 +3924,8 @@ func test_every_buff_has_an_effect() -> void:
 			count += 1
 			var gives: bool = (b.poise_bonus != 0 or b.move_speed_percent != 100 or b.action_speed_percent != 100 or b.hit_bonus_damage != 0
 				or b.rooted or b.dot_damage != 0 or b.refill_dodge_percent != 0 or b.cooldown_cut_percent != 0 or b.form_moves != null
-				or b.damage_taken_percent != 100 or b.crack_percent != 0 or b.damage_dealt_percent != 100)
+				or b.damage_taken_percent != 100 or b.crack_percent != 0 or b.damage_dealt_percent != 100
+				or b.sch_taken_more_percent != 0 or b.sch_familiar_more_percent != 0 or b.sch_no_skills or b.sch_mend_on_hit_percent != 0)
 			# Stunned acts through the sim's stun rules, not a field.
 			_check(gives or b.id == &"stunned", "%s (%s) has an effect" % [b.id, dir + file])
 	_check(count > 40, "found the buffs (%d)" % count)

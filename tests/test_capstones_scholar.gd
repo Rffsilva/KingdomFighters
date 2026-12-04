@@ -680,10 +680,16 @@ func test_apocrypha() -> void:
 	_check(_of_type(_super_play(dead, 120), "spirit_rises").size() == 1, "a fallen enemy rises under the Book of the Dead")
 	# Book of Life: a heal under the book burns.
 	var psalm := _real("psalm_of_mending")
-	var life := _scroll(_super_world(_super("apocrypha", {"sch_book_burn": 60}), [[-60, -20]], 60, 60, psalm))
+	var opening := _super("apocrypha", {"sch_book_burn": 60})
+	opening.projectile = null  # only the book: its circle would shove the enemy away
+	opening.damage = 0
+	var life := _scroll(_super_world(opening, [[-60, -20]], 60, 60, psalm))
 	var burns := _super_play(life, 240, [0], [100]).filter(func(e): return e.get("type", "") == "hit" and e.get("action", &"") == &"psalm_of_mending")
 	_check(burns.size() >= 1, "a heal under the book burns the enemy next to the user")
-	var calm := _scroll(_super_world(_super("apocrypha"), [[-60, -20]], 60, 60, psalm))
+	var bare := _super("apocrypha")
+	bare.projectile = null
+	bare.damage = 0
+	var calm := _scroll(_super_world(bare, [[-60, -20]], 60, 60, psalm))
 	var calm_burns := _super_play(calm, 240, [0], [100]).filter(func(e): return e.get("type", "") == "hit" and e.get("action", &"") == &"psalm_of_mending")
 	_check(calm_burns.is_empty(), "and never without the capstone")
 
