@@ -62,7 +62,7 @@ static func _cut(sim: CombatSim, results: Array[Dictionary], i: int, f: FighterS
 			return ax < ay)
 		shades = shades.slice(0, count)
 	for p in shades:
-		sim._area_hit(results, i, f, p.pos, maxi(radius, 40), a, percent)
+		sim._area_hit(results, i, f, p.pos, maxi(radius, 40), a, percent * (100 + f.stats.cut_rule(&"assassin_shade_damage")) / 100)
 
 
 ## The projectiles of a Skill with a tile for its end that run out of time on this tick (before CombatSim ticks them
@@ -85,6 +85,8 @@ static func spawn_ended(sim: CombatSim, ended: Array[ProjectileState]) -> void:
 
 ## One tick of the timers (CombatSim._advance_timers).
 static func tick(f: FighterState) -> void:
+	if f.status_ticks <= 0:
+		f.assassin_slow_cut = 0
 	f.asn_copy_ticks = maxi(0, f.asn_copy_ticks - 1)
 	if f.asn_copy_ticks == 0:
 		f.asn_copy_percent = 0
@@ -128,7 +130,7 @@ static func more_percent(sim: CombatSim, f: FighterState, fi: int, t: FighterSta
 	if f.buff != null and f.buff_ticks > 0 and f.buff.asn_edge_percent > 0 and afflicted(t) \
 			and (f.buff.asn_edge_need == &"" or t.status_effect.id == f.buff.asn_edge_need):
 		more += f.buff.asn_edge_percent
-	return more
+	return more + cut_more(sim, f, t)
 
 
 ## After a hit landed (before the target's death is checked; `damage_milli` is the hit's own damage after defense):
@@ -137,6 +139,7 @@ static func after_hit(sim: CombatSim, f: FighterState, fi: int, t: FighterState,
 		damage_milli: int, r: Dictionary) -> void:
 	if not CombatSim.hostile(f, t):
 		return
+	cut_note_target(sim, f, t)
 	if a.asn_contract_seconds > 0:
 		t.asn_contract_ticks = a.asn_contract_seconds * CombatSim.TICKS_PER_SECOND
 		t.asn_contract_by = fi
@@ -208,3 +211,59 @@ static func on_ko(sim: CombatSim, t: FighterState, ti: int) -> void:
 			next.asn_contract_super_milli = t.asn_contract_super_milli / 2
 	t.asn_contract_ticks = 0
 	t.asn_contract_by = -1
+
+
+# --- Set bonuses of the Assassin's cuts (docs/content/gear-sets-uniques-spec.md) ---
+
+## The extra percent the wearer's hit does (AssassinRules.more_percent): Blade, +damage to a Marked target and the
+## first hit on a new target.
+static func cut_more(sim: CombatSim, f: FighterState, t: FighterState) -> int:
+	if not f.stats.has_cut_armor() or not CombatSim.hostile(f, t):
+		return 0
+	var more := 0
+	if t.mark_ticks > 0:
+		more += f.stats.cut_rule(&"assassin_marked_more")
+	var first := f.stats.cut_rule(&"assassin_first_hit")
+	if first > 0 and sim.fighters.find(t) != f.assassin_last_target:
+		more += first
+	return more
+
+
+## `f` just hit `t` (after_hit): Blade remembers the target, so the next hit on another one is a first hit.
+static func cut_note_target(sim: CombatSim, f: FighterState, t: FighterState) -> void:
+	if f.stats.cut_rule(&"assassin_first_hit") > 0:
+		f.assassin_last_target = sim.fighters.find(t)
+
+
+## After `f` put `status` on `t` (a hit): Shadow lengthens a Slow and marks it with the damage it takes away.
+static func cut_after_status(f: FighterState, t: FighterState, status: BuffData) -> void:
+	if status == null or t.status_effect != status or t.status_ticks <= 0 or status.move_speed_percent >= 100 \
+			or status.id == &"staggered":
+		return
+	var longer := f.stats.cut_rule(&"assassin_slow_longer")
+	if longer > 0:
+		t.status_ticks = t.status_ticks * (100 + longer) / 100
+	t.assassin_slow_cut = f.stats.cut_rule(&"assassin_slow_weaken")
+
+
+## The percent of its damage `f` still deals while a Shadow wearer's Slow holds it (100 otherwise).
+static func cut_slow_percent(f: FighterState) -> int:
+	if f.assassin_slow_cut <= 0 or f.status_ticks <= 0 or f.status_effect == null or f.status_effect.move_speed_percent >= 100:
+		return 100
+	return 100 - f.assassin_slow_cut
+
+
+## Phantom: a Shade `p` (of `data`) made by `f` deals more and stays longer.
+static func cut_shade(f: FighterState, data: ProjectileData, p: ProjectileState) -> void:
+	if not data.shade or not f.stats.has_cut_armor():
+		return
+	p.damage_milli = p.damage_milli * (100 + f.stats.cut_rule(&"assassin_shade_damage")) / 100
+	var extra := f.stats.cut_rule(&"assassin_shade_life") * CombatSim.TICKS_PER_SECOND
+	p.ticks_left += extra
+	p.life_extra += extra
+
+
+static func cut_snapshot(f: FighterState) -> String:
+	if f.assassin_last_target >= 0 or f.assassin_slow_cut > 0:
+		return "|ac%d|%d" % [f.assassin_last_target, f.assassin_slow_cut]
+	return ""

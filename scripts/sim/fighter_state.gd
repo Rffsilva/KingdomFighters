@@ -487,6 +487,18 @@ var asn_contract_left := 0
 var asn_contract_mana_milli := 0
 var asn_contract_slot := -1
 var asn_contract_super_milli := 0
+## Set bonuses of the Assassin, Scholar and Monk cuts (docs/content/gear-sets-uniques-spec.md): the last target hit
+## (Blade), the percent less damage this fighter deals while a wearer's Slow holds it (Shadow), the mend a heal left
+## (Cantor: Health x 1000 still to give, ticks left), the enemies the current arc hit and its action serial (Reaper), the
+## damage cut an Abbot's heal gave this fighter (percent, ticks).
+var assassin_last_target := -1
+var assassin_slow_cut := 0
+var scholar_mend_milli := 0
+var scholar_mend_ticks := 0
+var monk_arc_serial := -1
+var monk_arc_targets: Array[int] = []
+var monk_ward_percent := 0
+var monk_ward_ticks := 0
 
 ## The Cleric's Super trees: ticks of a Second Life still standing over this fighter's side (the caster's), and the hover's
 ## ticks since the last mend.
@@ -670,6 +682,7 @@ func snapshot() -> String:
 	if asn_serial >= 0 or asn_copy_ticks > 0 or asn_contract_ticks > 0:
 		text += "|a%d|%d|%d|%d|%d|%d" % [asn_serial, asn_copy_ticks, asn_copy_percent, asn_contract_ticks, asn_contract_by, asn_contract_left]
 	text += MonkRules.snapshot(self)
+	text += AssassinRules.cut_snapshot(self) + ScholarRules.cut_snapshot(self) + MonkRules.cut_snapshot(self)
 	# The Cleric's Super state, in a statement of its own.
 	text += ClericRules.snapshot(self)
 	return text

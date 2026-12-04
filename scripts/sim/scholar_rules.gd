@@ -98,6 +98,7 @@ static func _mend(sim: CombatSim, i: int, f: FighterState, k: int, amount_milli:
 	if amount_milli <= 0 or k < 0 or k >= sim.fighters.size():
 		return
 	var healed := sim.heal(sim.fighters[k], amount_milli)
+	cut_healed(sim, f, sim.fighters[k], amount_milli)
 	if k != i:
 		sim.add_heal_threat(i, healed)
 	sim.events.append({"type": "heal", "target": k, "amount": (healed + 500) / 1000, "healer": i, "action": a.id})
@@ -116,7 +117,7 @@ static func more_percent(sim: CombatSim, f: FighterState, t: FighterState, a: Ac
 			more += s.sch_familiar_more_percent
 	if a.sch_weak_percent > 0 and t.health_milli * 100 < t.max_health() * 1000 * sim.config.sch_weak_health_percent:
 		more += a.sch_weak_percent
-	return more
+	return more + cut_more(sim, f, t, a)
 
 
 ## Whether `f` cannot start `a`: a Special or a Super under a status that gags (Order in Court).
@@ -189,6 +190,7 @@ static func _unwrite(sim: CombatSim, i: int, f: FighterState, a: ActionData) -> 
 
 ## One tick of the timers (CombatSim._advance_timers): the damage log, the book, the second cast of a Special under it.
 static func tick(sim: CombatSim, i: int, f: FighterState) -> void:
+	cut_tick(sim, f)
 	f.sch_log_tick += 1
 	if f.sch_log_tick >= CombatSim.TICKS_PER_SECOND:
 		f.sch_log_tick = 0
@@ -341,3 +343,92 @@ static func jury_prey(sim: CombatSim, p: ProjectileState) -> FighterState:
 	if order.is_empty():
 		return null
 	return sim.fighters[order[p.hunt_slot % order.size()]]
+
+
+# --- Set bonuses of the Scholar's cuts (docs/content/gear-sets-uniques-spec.md) ---
+
+## A Spell: a Skill or attack of the Magic or Holy weapon class.
+static func _spell(a: ActionData) -> bool:
+	return a.required_class == ActionData.WeaponClass.MAGIC or a.required_class == ActionData.WeaponClass.HOLY
+
+
+## The extra percent a Spell hit of `f` on `t` does (ScholarRules.more_percent): Sage's +Spell damage, and +Spell damage
+## to an enemy standing in a ground zone (a glyph) of an ally of `f` who wears the 4 pieces.
+static func cut_more(sim: CombatSim, f: FighterState, t: FighterState, a: ActionData) -> int:
+	if not _spell(a):
+		return 0
+	var more := f.stats.cut_rule(&"scholar_spell_damage")
+	var best := 0
+	for p in sim.projectiles:
+		var data := p.action.projectile
+		if p.owner >= sim.fighters.size() or not data.is_zone():
+			continue
+		var owner := sim.fighters[p.owner]
+		var value := owner.stats.cut_rule(&"scholar_glyph_more")
+		if value <= best or owner.lies_dead() or CombatSim.hostile(owner, f) or not CombatSim.hostile(owner, t):
+			continue
+		var d := t.pos - p.pos
+		var reach := (data.radius + t.stats.radius()) * CombatSim.UNITS_PER_PX
+		if d.x * d.x + d.y * d.y <= reach * reach:
+			best = value
+	return more + best
+
+
+## `healer` healed `t` for `amount_milli` (CombatSim._mend): Cantor leaves a mend of a share of it over a few seconds.
+static func cut_healed(_sim: CombatSim, healer: FighterState, t: FighterState, amount_milli: int) -> void:
+	var percent := healer.stats.cut_rule(&"scholar_mend_trail", 0)
+	if percent <= 0 or amount_milli <= 0 or t.stats.replica or t.lies_dead() or t.health_milli <= 0:
+		return
+	var total := amount_milli * percent / 100
+	if total >= t.scholar_mend_milli:
+		t.scholar_mend_milli = total
+		t.scholar_mend_ticks = healer.stats.cut_rule(&"scholar_mend_trail", 1) * CombatSim.TICKS_PER_SECOND
+
+
+## One tick of the mend a heal left (ScholarRules.tick): an even share of what is left each tick.
+static func cut_tick(sim: CombatSim, f: FighterState) -> void:
+	if f.scholar_mend_ticks <= 0:
+		return
+	if f.lies_dead() or f.health_milli <= 0 or f.stats.replica:
+		f.scholar_mend_milli = 0
+		f.scholar_mend_ticks = 0
+		return
+	var chunk := f.scholar_mend_milli / f.scholar_mend_ticks
+	f.scholar_mend_milli -= chunk
+	f.scholar_mend_ticks -= 1
+	sim.heal(f, chunk)
+
+
+## A familiar's heal pulse (CombatSim._pulse_heal_zones): Illuminator's familiar also burns the nearest enemy for a
+## share of the heal (after its armor).
+static func cut_familiar_burn(sim: CombatSim, p: ProjectileState, owner: FighterState, data: ProjectileData) -> void:
+	var percent := owner.stats.cut_rule(&"scholar_familiar_burn")
+	if percent <= 0 or not data.familiar or data.heal_pulse <= 0:
+		return
+	var reach := sim.config.sch_mend_range_px * CombatSim.UNITS_PER_PX
+	var best := -1
+	var best_d := reach * reach
+	for j in sim.fighters.size():
+		var t := sim.fighters[j]
+		if t.stats.replica or t.lies_dead() or t.health_milli <= 0 or not CombatSim.can_strike(owner, t) or t.is_invulnerable():
+			continue
+		var d := t.pos - p.pos
+		var dist := d.x * d.x + d.y * d.y
+		if dist <= best_d:
+			best = j
+			best_d = dist
+	if best < 0:
+		return
+	var t := sim.fighters[best]
+	var damage_milli := sim.after_defense_milli(sim.skill_heal_milli(owner, p.action, data.heal_pulse) * percent / 100, t)
+	var absorbed := sim._take_damage(t, damage_milli, true)
+	sim.add_threat(t, p.owner, damage_milli)
+	sim.events.append({"type": "hit", "attacker": p.owner, "target": best, "action": p.action.id, "poise": 0, "gauge": false,
+		"damage": (damage_milli + 500) / 1000, "lightning": false, "hitstop": 0, "melee": false, "barrier": (absorbed + 500) / 1000})
+	sim._check_ko(t, best)
+
+
+static func cut_snapshot(f: FighterState) -> String:
+	if f.scholar_mend_ticks > 0:
+		return "|sc%d|%d" % [f.scholar_mend_milli, f.scholar_mend_ticks]
+	return ""

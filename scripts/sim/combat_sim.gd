@@ -702,6 +702,7 @@ func _softened_percent(f: FighterState) -> int:
 		percent = percent * f.status_effect.damage_dealt_percent / 100
 	if f.buff != null and f.buff_ticks > 0:
 		percent = percent * f.buff.damage_dealt_percent / 100
+	percent = percent * AssassinRules.cut_slow_percent(f) / 100
 	return percent
 
 
@@ -1902,6 +1903,7 @@ func _resolve_hits() -> void:
 			_push_by(t, r.facing, r.push_px, config.land_burst_push_frames)
 		if hit_status and t.health_milli > 0:
 			apply_status(t, hit_status, skill_attribute(f, a, AttributeData.Effect.INCREASE_STATUS_DURATION), f.stats.cut_line(GearCuts.CONTROL))
+			AssassinRules.cut_after_status(f, t, hit_status)
 		elif f.stats.touch_status() and t.health_milli > 0 and t.status_ticks <= 0:
 			apply_status(t, f.stats.touch_status())
 		DruidRules.spread(self, f, t, a, hit_status, chill_before != null and hit_status != null
@@ -2235,6 +2237,7 @@ func _spawn_tile(i: int, f: FighterState, tile: ActionData, at: Vector2i) -> voi
 	p.poise = int(tile.poise)
 	p.damage_milli = hit_damage_milli(f, tile, false)
 	p.ticks_left = data.lifetime
+	AssassinRules.cut_shade(f, data, p)
 	p.hits_left = data.max_hits
 	p.pos = at
 	if data.motion != ProjectileData.Motion.STRAIGHT:
@@ -3856,7 +3859,10 @@ func heal(f: FighterState, amount_milli: int) -> int:
 ## `healer`'s heal of `amount_milli` on `t`: `heal`, and the Shepherd's 4-piece bonus keeps what went past full Health
 ## as Barrier, up to a share of `t`'s max Health. Returns what was healed (Health).
 func _mend(healer: FighterState, t: FighterState, amount_milli: int) -> int:
+	amount_milli = MonkRules.cut_heal(healer, amount_milli)
 	var healed := heal(t, amount_milli)
+	ScholarRules.cut_healed(self, healer, t, amount_milli)
+	MonkRules.cut_healed(healer, t, amount_milli)
 	var share := healer.stats.cut_rule(&"heal_overflow_barrier")
 	if share > 0 and amount_milli > healed:
 		var cap := t.max_health() * 10 * share
@@ -4198,6 +4204,7 @@ func _pulse_heal_zones() -> void:
 		var owner := fighters[p.owner]
 		if owner.lies_dead():
 			continue
+		ScholarRules.cut_familiar_burn(self, p, owner, data)
 		if data.follows_ally:
 			var j := follow_target(p)
 			var healed := _mend(owner, fighters[j], skill_heal_milli(owner, p.action, data.heal_pulse))
@@ -4265,6 +4272,7 @@ func _spawn_projectiles() -> void:
 		if data.is_zone():
 			p.life_extra = GearCuts.more(data.lifetime, f.stats.cut_line(GearCuts.CONTROL)) - data.lifetime
 			p.ticks_left += p.life_extra
+		AssassinRules.cut_shade(f, data, p)
 		p.hits_left = data.max_hits
 		p.pos = f.pos + Facing.VECTORS[f.facing] * _spawn_px(f, data) * UNITS_PER_PX / Facing.SCALE
 		var first_target: FighterState = null
@@ -4928,6 +4936,7 @@ func after_defense_milli(damage_milli: int, t: FighterState) -> int:
 		after = after * t.buff.damage_taken_percent / 100
 	if t.stats.has_cut_armor():
 		after = GearCuts.less(after, t.stats.cut_line(GearCuts.GUARD))
+	after = MonkRules.cut_ward(t, after)
 	return _zone_guard(t, after)
 
 

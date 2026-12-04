@@ -204,6 +204,12 @@ display_name = "Blade"
 main_line = &"damage"
 small_line = &"haste"
 is_default = true
+bonus_two_rule = &"assassin_marked_more"
+bonus_two_values = Array[int]([8])
+bonus_two_text = "+{0}% damage to your Marked target."
+bonus_four_rule = &"assassin_first_hit"
+bonus_four_values = Array[int]([20])
+bonus_four_text = "Your first hit on a new target deals {0}% more."
 
 [sub_resource type="Resource" id="Resource_shadow"]
 script = ExtResource("2_cut")
@@ -212,6 +218,12 @@ archetype = &"assassin"
 display_name = "Shadow"
 main_line = &"control"
 small_line = &"mana"
+bonus_two_rule = &"assassin_slow_longer"
+bonus_two_values = Array[int]([15])
+bonus_two_text = "Slows you cause last {0}% longer."
+bonus_four_rule = &"assassin_slow_weaken"
+bonus_four_values = Array[int]([8])
+bonus_four_text = "Enemies you Slow deal {0}% less damage."
 
 [sub_resource type="Resource" id="Resource_phantom"]
 script = ExtResource("2_cut")
@@ -220,6 +232,12 @@ archetype = &"assassin"
 display_name = "Phantom"
 main_line = &"summons"
 small_line = &"damage"
+bonus_two_rule = &"assassin_shade_damage"
+bonus_two_values = Array[int]([15])
+bonus_two_text = "Shades deal {0}% more damage."
+bonus_four_rule = &"assassin_shade_life"
+bonus_four_values = Array[int]([2])
+bonus_four_text = "Shades stay {0} s longer."
 
 [sub_resource type="Resource" id="Resource_sage"]
 script = ExtResource("2_cut")
@@ -229,6 +247,12 @@ display_name = "Sage"
 main_line = &"damage"
 small_line = &"mana"
 is_default = true
+bonus_two_rule = &"scholar_spell_damage"
+bonus_two_values = Array[int]([8])
+bonus_two_text = "+{0}% Spell damage."
+bonus_four_rule = &"scholar_glyph_more"
+bonus_four_values = Array[int]([10])
+bonus_four_text = "Enemies standing in your ground zones (glyphs) take {0}% more Spell damage."
 
 [sub_resource type="Resource" id="Resource_cantor"]
 script = ExtResource("2_cut")
@@ -237,6 +261,12 @@ archetype = &"scholar"
 display_name = "Cantor"
 main_line = &"healing"
 small_line = &"mana"
+bonus_two_rule = &"heal_mana_discount"
+bonus_two_values = Array[int]([10])
+bonus_two_text = "Specials that heal cost {0}% less Mana."
+bonus_four_rule = &"scholar_mend_trail"
+bonus_four_values = Array[int]([20, 3])
+bonus_four_text = "A heal leaves a {1} s mend worth {0}% of it."
 
 [sub_resource type="Resource" id="Resource_illuminator"]
 script = ExtResource("2_cut")
@@ -245,6 +275,12 @@ archetype = &"scholar"
 display_name = "Illuminator"
 main_line = &"summons"
 small_line = &"healing"
+bonus_two_line = &"summons"
+bonus_two_percent = 15
+bonus_two_text = "Familiars hit {0}% harder (they have no Health to raise, so this is the Summons line)."
+bonus_four_rule = &"scholar_familiar_burn"
+bonus_four_values = Array[int]([50])
+bonus_four_text = "A familiar's heal also burns the nearest enemy for {0}% of it."
 
 [sub_resource type="Resource" id="Resource_reaper"]
 script = ExtResource("2_cut")
@@ -254,6 +290,12 @@ display_name = "Reaper"
 main_line = &"damage"
 small_line = &"haste"
 is_default = true
+bonus_two_rule = &"monk_marked_more"
+bonus_two_values = Array[int]([8])
+bonus_two_text = "+{0}% damage to your Marked target."
+bonus_four_rule = &"monk_arc_mana"
+bonus_four_values = Array[int]([3, 10])
+bonus_four_text = "A melee arc that hits {0} or more enemies gives back {1} Mana."
 
 [sub_resource type="Resource" id="Resource_abbot"]
 script = ExtResource("2_cut")
@@ -262,6 +304,12 @@ archetype = &"monk"
 display_name = "Abbot"
 main_line = &"healing"
 small_line = &"mana"
+bonus_two_rule = &"heal_mana_discount"
+bonus_two_values = Array[int]([10])
+bonus_two_text = "Specials that heal cost {0}% less Mana."
+bonus_four_rule = &"monk_heal_ward"
+bonus_four_values = Array[int]([5, 4])
+bonus_four_text = "Allies you heal take {0}% less damage for {1} s."
 
 [sub_resource type="Resource" id="Resource_wheel"]
 script = ExtResource("2_cut")
@@ -270,6 +318,12 @@ archetype = &"monk"
 display_name = "Wheel"
 main_line = &"healing"
 small_line = &"damage"
+bonus_two_rule = &"monk_wheel_lines"
+bonus_two_values = Array[int]([6])
+bonus_two_text = "+{0}% damage and healing."
+bonus_four_rule = &"monk_life_more"
+bonus_four_values = Array[int]([20])
+bonus_four_text = "The Mark of Life heals {0}% more."
 
 [resource]
 script = ExtResource("1_table")
