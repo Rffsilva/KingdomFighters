@@ -315,7 +315,7 @@ func _test_new_counters() -> void:
 ## (one Super's kills, floors cleared without falling) are asked where they fit.
 func _test_settled() -> void:
 	var player: FighterStats = BASE.duplicate()
-	player.weapon = load("res://data/weapons/sacred_mace/sacred_mace.tres")
+	player.weapon = load("res://data/weapons/censer_flail/squire_flail.tres")
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	var sim := CombatSim.new(CONFIG)

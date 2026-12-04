@@ -9,7 +9,7 @@ const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
 const FISTS: WeaponData = preload("res://data/weapons/fists/fists.tres")
-const SPEAR: WeaponData = preload("res://data/weapons/spear/spear.tres")
+const SPEAR: WeaponData = preload("res://data/weapons/elderthorn_spear/sharpened_branch.tres")
 const SHIELD: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
 const BARBARIAN: FighterStats = preload("res://data/presets/barbarian_war_hammer.tres")
 const HUMAN: RaceData = preload("res://data/races/human.tres")
@@ -621,7 +621,7 @@ func _test_grunt_archers() -> void:
 	var arrow := bow.light_attack.projectile
 	var hunting_arrow: ProjectileData = load("res://data/weapons/hunting_bow/quick_arrow.tres")
 	_check(arrow.speed < hunting_arrow.speed, "scrap arrows fly slower than a hunting bow's")
-	_check(bow.light_attack.damage_percent < (load("res://data/weapons/hunting_bow/hunting_bow.tres") as WeaponData).light_attack.damage_percent,
+	_check(bow.light_attack.damage_percent < (load("res://data/weapons/galewing_recurve/poacher_shortbow.tres") as WeaponData).light_attack.damage_percent,
 		"and hit weaker")
 	_check(hurt or arrows > 0, "arrows are in the air")
 

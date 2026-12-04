@@ -610,7 +610,7 @@ The medium tier, half of each parent: 10 defense and 16% Delayed damage for 28 w
 `tools/balance_sim.gd -- 10` on 2026-10-15 (AI vs AI, mean round length): Gladiator mirror 34 s (5 / 5), Barbarian vs Gladiator 29 s (the Barbarian wins 10 / 10, keeping 34% Health), Wizard vs Gladiator 48 s (the Wizard wins 7 / 10). Against a passive target the Gladiator takes 30 to 33 s (the Barbarian 21 to 25 s, the Wizard 38 to 43 s). No timeouts. Most of its damage comes from weapon attacks (about 70%).
 
 ## Druid preset (2026-10-15, **Proposed**)
-The Druid's weapons, Skills and armor, for comparing later content against. Full descriptions in [skills.md](../design/skills.md#druid-preset-strength--intelligence) and [equipment-and-loot.md](../design/equipment-and-loot.md#druid-weapons-thornroot-cudgel-and-elderthorn-spear).
+The Druid's weapons, Skills and armor, for comparing later content against. Full descriptions in [skills.md](../design/skills.md#druid-preset-strength--intelligence) and [equipment-and-loot.md](../design/archive/equipment-and-loot-retired.md#druid-weapons-thornroot-cudgel-and-elderthorn-spear).
 
 | Weapon | Scaling (one per weapon) | Weight |
 |---|---|---|
