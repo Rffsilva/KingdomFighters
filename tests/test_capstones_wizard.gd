@@ -540,7 +540,7 @@ func test_companion_at_spawn() -> void:
 
 func test_sweep() -> void:
 	var beam := _skill("hyperbeam", {}, true)
-	_check(beam.sweep_ticks > 0 and beam.trail_action != null and beam.active > 2, "the beam is swept by its file")
+	_check(beam.sweep_ticks > 0 and beam.trail_action != null and beam.recovery >= 60, "the beam is swept by its file")
 	var steer := func(i: int) -> int: return EAST if i > 22 else Facing.NONE
 	var sim := _world(beam, [], true)
 	var seen := {}

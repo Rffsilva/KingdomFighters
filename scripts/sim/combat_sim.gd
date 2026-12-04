@@ -323,7 +323,7 @@ func _steer(f: FighterState, dir: int) -> void:
 	var a := f.action
 	if a.steer and a.move_frames > 0 and f.action_tick >= a.move_start and f.action_tick < a.move_start + a.move_frames:
 		f.facing = dir
-	elif a.sweep_ticks > 0 and f.action_tick > a.startup and f.action_tick <= a.startup + a.active \
+	elif a.sweep_ticks > 0 and f.action_tick > a.startup and f.action_tick <= a.startup + a.active + a.recovery \
 			and f.action_tick % a.sweep_ticks == 0 and f.facing != dir:
 		# One step of the eight round toward the held direction, the short way.
 		var diff := posmod(dir - f.facing, 8)
@@ -4112,7 +4112,9 @@ func _lay_trails() -> void:
 		if a.trail_action == null or a.trail_action.projectile == null or a.trail_interval <= 0:
 			continue
 		var into := f.action_tick - a.startup
-		if into < 0 or into >= a.active or into % a.trail_interval != 0 or (a.sweep_ticks > 0 and into == 0):
+		# A swept beam (ActionData.sweep_ticks) goes on firing slices through its recovery.
+		var fires := a.active + (a.recovery if a.sweep_ticks > 0 else 0)
+		if into < 0 or into >= fires or into % a.trail_interval != 0 or (a.sweep_ticks > 0 and into == 0):
 			continue
 		var tile := a.trail_action
 		var p := ProjectileState.new()

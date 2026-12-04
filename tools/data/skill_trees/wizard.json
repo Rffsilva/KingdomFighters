@@ -64,7 +64,7 @@
     {
      "id": "fire_shield",
      "name": "Fire Shield",
-     "text": "Whoever hits you is set Burning while the motes last (4 seconds). Costs 10 more Mana.",
+     "text": "Whoever hits you is set Burning, and you take 10% less damage, while the motes last (4 seconds). Costs 10 more Mana.",
      "fx": {
       "shield_burn": true,
       "mana_add": 10

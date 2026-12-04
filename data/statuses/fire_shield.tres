@@ -7,3 +7,4 @@ script = ExtResource("1_script")
 id = &"fire_shield"
 display_name = "Fire Shield"
 duration = 240
+damage_taken_percent = 90

@@ -2506,22 +2506,21 @@
      "ranks": 2
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
-     "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
      "id": "reach",
      "name": "Wider",
      "text": "+10% area and reach a rank.",
      "fx": {
       "area": 10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "range",
+     "name": "Far Reach",
+     "text": "+10% range and shot speed a rank.",
+     "fx": {
+      "range": 10
      },
      "parent": "power",
      "ranks": 2
@@ -2537,45 +2536,46 @@
      "ranks": 2
     },
     {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
-     "fx": {
-      "aftershock": 40
-     },
-     "parent": "force",
-     "ranks": 1
-    },
-    {
      "id": "mark",
      "name": "Counted",
      "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
      "fx": {
       "mark": 15
      },
+     "parent": "reach",
+     "ranks": 1
+    },
+    {
+     "id": "mend",
+     "name": "Warming",
+     "text": "Mends you as you cast it.",
+     "fx": {
+      "mend": 16
+     },
      "parent": "brace",
      "ranks": 1
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "force",
+     "name": "Heavy Hand",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
-      "range": 10
+      "knock": 20,
+      "damage": 5
      },
-     "parent": "aftershock",
+     "parent": "mark",
      "ranks": 2
     }
    ],
    "default": [
     "power",
-    "force",
-    "haste",
     "reach",
+    "haste",
+    "range",
     "brace",
-    "aftershock",
     "mark",
-    "range"
+    "mend",
+    "force"
    ]
   },
   "res://data/specials/juggernaut.tres": {
@@ -2698,22 +2698,11 @@
      "ranks": 2
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "range",
+     "name": "Far Reach",
+     "text": "+10% range and shot speed a rank.",
      "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
-     "fx": {
-      "area": 10
+      "range": 10
      },
      "parent": "power",
      "ranks": 2
@@ -2725,18 +2714,18 @@
      "fx": {
       "invuln": 4
      },
-     "parent": "haste",
+     "parent": "power",
      "ranks": 2
     },
     {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "reach",
+     "name": "Wider",
+     "text": "+10% area and reach a rank.",
      "fx": {
-      "aftershock": 40
+      "area": 10
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "haste",
+     "ranks": 2
     },
     {
      "id": "mark",
@@ -2745,29 +2734,40 @@
      "fx": {
       "mark": 15
      },
-     "parent": "brace",
+     "parent": "range",
      "ranks": 1
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "mend",
+     "name": "Warming",
+     "text": "Mends you as you cast it.",
      "fx": {
-      "range": 10
+      "mend": 16
      },
-     "parent": "aftershock",
+     "parent": "reach",
+     "ranks": 1
+    },
+    {
+     "id": "force",
+     "name": "Heavy Hand",
+     "text": "+20% knockback and 5% more damage a rank.",
+     "fx": {
+      "knock": 20,
+      "damage": 5
+     },
+     "parent": "mark",
      "ranks": 2
     }
    ],
    "default": [
     "power",
-    "force",
+    "range",
     "haste",
-    "reach",
     "brace",
-    "aftershock",
+    "reach",
     "mark",
-    "range"
+    "mend",
+    "force"
    ]
   },
   "res://data/specials/colossus_fist.tres": {
@@ -5594,16 +5594,6 @@
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
-     "fx": {
-      "invuln": 4
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
      "id": "reach",
      "name": "Wider",
      "text": "+10% area and reach a rank.",
@@ -5614,11 +5604,22 @@
      "ranks": 2
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "brace",
+     "name": "Braced",
+     "text": "4 more guarded frames and a bit more poise a rank.",
      "fx": {
-      "range": 10
+      "invuln": 4
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "ruin",
+     "name": "Lingering Wound",
+     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "fx": {
+      "status": 40,
+      "damage": 5
      },
      "parent": "haste",
      "ranks": 2
@@ -5630,7 +5631,7 @@
      "fx": {
       "mark": 15
      },
-     "parent": "brace",
+     "parent": "reach",
      "ranks": 1
     },
     {
@@ -5640,16 +5641,15 @@
      "fx": {
       "mend": 16
      },
-     "parent": "range",
+     "parent": "ruin",
      "ranks": 1
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "id": "range",
+     "name": "Far Reach",
+     "text": "+10% range and shot speed a rank.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "range": 10
      },
      "parent": "mark",
      "ranks": 2
@@ -5657,13 +5657,13 @@
    ],
    "default": [
     "power",
-    "brace",
-    "haste",
     "reach",
-    "range",
+    "haste",
+    "brace",
+    "ruin",
     "mark",
     "mend",
-    "ruin"
+    "range"
    ]
   },
   "res://data/specials/crusaders_charge.tres": {
@@ -5786,22 +5786,21 @@
      "ranks": 2
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
-     "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
      "id": "reach",
      "name": "Wider",
      "text": "+10% area and reach a rank.",
      "fx": {
       "area": 10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "range",
+     "name": "Far Reach",
+     "text": "+10% range and shot speed a rank.",
+     "fx": {
+      "range": 10
      },
      "parent": "power",
      "ranks": 2
@@ -5817,45 +5816,46 @@
      "ranks": 2
     },
     {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
-     "fx": {
-      "aftershock": 40
-     },
-     "parent": "force",
-     "ranks": 1
-    },
-    {
      "id": "mark",
      "name": "Counted",
      "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
      "fx": {
       "mark": 15
      },
+     "parent": "reach",
+     "ranks": 1
+    },
+    {
+     "id": "mend",
+     "name": "Warming",
+     "text": "Mends you as you cast it.",
+     "fx": {
+      "mend": 16
+     },
      "parent": "brace",
      "ranks": 1
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "force",
+     "name": "Heavy Hand",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
-      "range": 10
+      "knock": 20,
+      "damage": 5
      },
-     "parent": "aftershock",
+     "parent": "mark",
      "ranks": 2
     }
    ],
    "default": [
     "power",
-    "force",
-    "haste",
     "reach",
+    "haste",
+    "range",
     "brace",
-    "aftershock",
     "mark",
-    "range"
+    "mend",
+    "force"
    ]
   },
   "res://data/specials/vow_of_the_martyr.tres": {
@@ -6929,32 +6929,31 @@
      "ranks": 2
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
-     "fx": {
-      "range": 10
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
-     "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
      "id": "brace",
      "name": "Braced",
      "text": "4 more guarded frames and a bit more poise a rank.",
      "fx": {
       "invuln": 4
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "reach",
+     "name": "Wider",
+     "text": "+10% area and reach a rank.",
+     "fx": {
+      "area": 10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "range",
+     "name": "Far Reach",
+     "text": "+10% range and shot speed a rank.",
+     "fx": {
+      "range": 10
      },
      "parent": "haste",
      "ranks": 2
@@ -6966,25 +6965,26 @@
      "fx": {
       "mark": 15
      },
+     "parent": "brace",
+     "ranks": 1
+    },
+    {
+     "id": "mend",
+     "name": "Warming",
+     "text": "Mends you as you cast it.",
+     "fx": {
+      "mend": 16
+     },
      "parent": "range",
      "ranks": 1
     },
     {
-     "id": "last",
-     "name": "Lasting",
-     "text": "Stays out 25% longer a rank.",
+     "id": "force",
+     "name": "Heavy Hand",
+     "text": "+20% knockback and 5% more damage a rank.",
      "fx": {
-      "lasting": 25
-     },
-     "parent": "brace",
-     "ranks": 2
-    },
-    {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
-     "fx": {
-      "area": 10
+      "knock": 20,
+      "damage": 5
      },
      "parent": "mark",
      "ranks": 2
@@ -6992,13 +6992,13 @@
    ],
    "default": [
     "power",
-    "range",
-    "haste",
-    "force",
     "brace",
+    "haste",
+    "reach",
+    "range",
     "mark",
-    "last",
-    "reach"
+    "mend",
+    "force"
    ]
   },
   "res://data/specials/thorn_carpet.tres": {
@@ -8867,12 +8867,11 @@
      "ranks": 2
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "brace",
+     "name": "Braced",
+     "text": "4 more guarded frames and a bit more poise a rank.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "invuln": 4
      },
      "parent": "power",
      "ranks": 2
@@ -8888,24 +8887,14 @@
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "range",
+     "name": "Far Reach",
+     "text": "+10% range and shot speed a rank.",
      "fx": {
-      "invuln": 4
+      "range": 10
      },
      "parent": "haste",
      "ranks": 2
-    },
-    {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "force",
-     "ranks": 1
     },
     {
      "id": "afflict",
@@ -8918,25 +8907,36 @@
      "ranks": 1
     },
     {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "mark",
+     "name": "Counted",
+     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
      "fx": {
-      "aftershock": 40
+      "mark": 15
      },
-     "parent": "mark",
+     "parent": "range",
      "ranks": 1
+    },
+    {
+     "id": "force",
+     "name": "Heavy Hand",
+     "text": "+20% knockback and 5% more damage a rank.",
+     "fx": {
+      "knock": 20,
+      "damage": 5
+     },
+     "parent": "afflict",
+     "ranks": 2
     }
    ],
    "default": [
     "power",
-    "force",
+    "brace",
     "haste",
     "reach",
-    "brace",
-    "mark",
+    "range",
     "afflict",
-    "aftershock"
+    "mark",
+    "force"
    ]
   },
   "res://data/specials/caltrop_ring.tres": {
@@ -9244,22 +9244,11 @@
      "ranks": 2
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "range",
+     "name": "Far Reach",
+     "text": "+10% range and shot speed a rank.",
      "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
-     "fx": {
-      "area": 10
+      "range": 10
      },
      "parent": "power",
      "ranks": 2
@@ -9271,18 +9260,18 @@
      "fx": {
       "invuln": 4
      },
-     "parent": "haste",
+     "parent": "power",
      "ranks": 2
     },
     {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "reach",
+     "name": "Wider",
+     "text": "+10% area and reach a rank.",
      "fx": {
-      "aftershock": 40
+      "area": 10
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "haste",
+     "ranks": 2
     },
     {
      "id": "decree",
@@ -9291,29 +9280,40 @@
      "fx": {
       "damage": 40
      },
-     "parent": "brace",
+     "parent": "range",
      "ranks": 1
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "mend",
+     "name": "Warming",
+     "text": "Mends you as you cast it.",
      "fx": {
-      "range": 10
+      "mend": 16
      },
-     "parent": "aftershock",
+     "parent": "reach",
+     "ranks": 1
+    },
+    {
+     "id": "force",
+     "name": "Heavy Hand",
+     "text": "+20% knockback and 5% more damage a rank.",
+     "fx": {
+      "knock": 20,
+      "damage": 5
+     },
+     "parent": "decree",
      "ranks": 2
     }
    ],
    "default": [
     "power",
-    "force",
+    "range",
     "haste",
-    "reach",
     "brace",
-    "aftershock",
+    "reach",
     "decree",
-    "range"
+    "mend",
+    "force"
    ]
   },
   "res://data/supers/spinning_titan.tres": {
@@ -10302,16 +10302,6 @@
      "ranks": 2
     },
     {
-     "id": "last",
-     "name": "Lasting",
-     "text": "Stays out 25% longer a rank.",
-     "fx": {
-      "lasting": 25
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
      "id": "reach",
      "name": "Wider",
      "text": "+10% area and reach a rank.",
@@ -10328,28 +10318,7 @@
      "fx": {
       "range": 10
      },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
-     "fx": {
-      "add_status": true
-     },
-     "parent": "last",
-     "ranks": 1
-    },
-    {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
-     "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "range",
+     "parent": "power",
      "ranks": 2
     },
     {
@@ -10359,19 +10328,49 @@
      "fx": {
       "invuln": 4
      },
-     "parent": "afflict",
+     "parent": "haste",
      "ranks": 2
+    },
+    {
+     "id": "unflinch",
+     "name": "Unflinching",
+     "text": "Hits cannot stop the cast.",
+     "fx": {
+      "hyperarmor": 50
+     },
+     "parent": "reach",
+     "ranks": 1
+    },
+    {
+     "id": "afflict",
+     "name": "Taint",
+     "text": "Puts the status of its job on whoever it hits.",
+     "fx": {
+      "add_status": true
+     },
+     "parent": "brace",
+     "ranks": 1
+    },
+    {
+     "id": "mark",
+     "name": "Counted",
+     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "fx": {
+      "mark": 15
+     },
+     "parent": "unflinch",
+     "ranks": 1
     }
    ],
    "default": [
     "power",
-    "last",
-    "haste",
     "reach",
+    "haste",
     "range",
+    "brace",
+    "unflinch",
     "afflict",
-    "force",
-    "brace"
+    "mark"
    ]
   },
   "res://data/specials/incense_trail.tres": {
@@ -14787,7 +14786,7 @@
     {
      "id": "fire_shield",
      "name": "Fire Shield",
-     "text": "Whoever hits you is set Burning while the motes last (4 seconds). Costs 10 more Mana.",
+     "text": "Whoever hits you is set Burning, and you take 10% less damage, while the motes last (4 seconds). Costs 10 more Mana.",
      "fx": {
       "shield_burn": true,
       "mana_add": 10

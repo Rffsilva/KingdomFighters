@@ -25,6 +25,8 @@ const INVENTORY := "res://tools/data/skill_stages_inventory.json"
 ## summoned creatures, a caster's own dash, pillars and dives that land ahead); table in project files
 ## `hit-look/left.md`, to-do entry in docs/todo.md (Art).
 const KNOWN_FLAGGED := {
+	# Wizard trees (2026-12-04): Hyper Beam is swept while it fires, so its picture follows the sweep, wider than one hit.
+	&"hyperbeam": "BACK WIDE",
 	# Added by step 3 (cast times, 2026-12-02): flagged after their cast time grew; re-check with the audit.
 	&"viper_nest": "WIDE",
 	&"angelic_descent": "BACK",
