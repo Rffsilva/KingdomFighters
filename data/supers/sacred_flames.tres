@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"sacred_flames"
 display_name = "Sacred Flames"
-description = "A wide circle of sacred fire around you for five seconds that heals you and burns every enemy in it."
+description = "A circle of sacred fire around you for five seconds that heals you, burns every enemy in it and grows wider every second it burns."
 required_class = 3
 kind = 0
 startup = 12

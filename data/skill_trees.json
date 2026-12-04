@@ -5979,477 +5979,393 @@
   "res://data/supers/holy_crusade.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
-     "text": "+10% damage a rank.",
+     "id": "hard",
+     "name": "Stronger Crusade",
+     "text": "The march and the knights hit 12% harder a rank.",
      "fx": {
-      "damage": 10
-     },
-     "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
+      "damage": 12
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "aftershock",
-     "name": "Footfall Blast",
-     "text": "When Holy Crusade ends, a shockwave bursts around you for 40% of its damage and staggers.",
-     "fx": {
-      "aftershock": 40
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "wide",
-     "name": "Wider Line",
-     "text": "Holy Crusade covers 30% more ground.",
-     "fx": {
-      "span": 30
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "linger",
-     "name": "Long March",
-     "text": "Holy Crusade's shots and what it inflicts last 50% longer.",
-     "fx": {
-      "duration": 50,
-      "status": 50
-     },
-     "parent": "cool",
-     "ranks": 1
-    },
-    {
      "id": "far",
-     "name": "Farther Advance",
-     "text": "Holy Crusade reaches 30% farther.",
+     "name": "Longer March",
+     "text": "The march runs 15% farther a rank.",
      "fx": {
-      "range": 30
+      "range": 15
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "hard",
+     "ranks": 2
     },
     {
-     "id": "pull",
-     "name": "Ranks Drawn In",
-     "text": "Holy Crusade pulls enemies in instead of knocking them away.",
+     "id": "thrift",
+     "name": "Lighter Crusade",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
-      "pull": true
+      "cost": -10
      },
-     "parent": "wide",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "stun",
-     "name": "Crushed Morale",
-     "text": "Holy Crusade deals 10% more damage.",
+     "id": "cavalry",
+     "name": "Cavalry",
+     "text": "The knights are mounted: the march runs 40% farther and the line tramples twice as often.",
      "fx": {
-      "damage": 10
+      "move": 40,
+      "rehit_cut": 50
      },
-     "parent": "linger",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "templar"
+    },
+    {
+     "id": "pilgrims",
+     "name": "Pilgrims",
+     "text": "The line mends every ally it passes 12 Health, once each.",
+     "fx": {
+      "pass_heal": 12
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "chaplain"
+    },
+    {
+     "id": "banner",
+     "name": "Banner",
+     "text": "You plant a banner where the march ends: for 8 seconds allies within 150 pixels hit harder and are mended 5 Health a second.",
+     "fx": {
+      "banner": 5,
+      "banner_seconds": 8,
+      "banner_radius": 150
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "zeal"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "aftershock",
-    "wide",
-    "linger",
-    "far",
-    "pull",
-    "stun"
-   ]
+    "hard",
+    "thrift",
+    "far"
+   ],
+   "default_capstone": "cavalry"
   },
   "res://data/supers/sacred_flames.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
-     "text": "+10% damage a rank.",
+     "id": "hard",
+     "name": "Hotter Flames",
+     "text": "+12% damage a rank.",
      "fx": {
-      "damage": 10
-     },
-     "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
+      "damage": 12
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "mend",
-     "name": "Sacred Mending",
-     "text": "Sacred Flames heals you as you cast it.",
-     "fx": {
-      "mend": 16
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "seek",
-     "name": "Flames Seek",
-     "text": "Sacred Flames's shots home in on the nearest enemy.",
-     "fx": {
-      "seek": true
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "follow",
-     "name": "Blaze Follows",
-     "text": "Sacred Flames's zone follows you instead of staying where it landed.",
-     "fx": {
-      "follow": true
-     },
-     "parent": "cool",
-     "ranks": 1
-    },
-    {
      "id": "wide",
-     "name": "Wider Pyre Ring",
-     "text": "Sacred Flames covers 30% more ground.",
+     "name": "Wider Circle",
+     "text": "The circle starts 12% wider a rank.",
      "fx": {
-      "span": 30
+      "span": 12
      },
-     "parent": "mend",
-     "ranks": 1
+     "parent": "hard",
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Long Kindling",
-     "text": "Sacred Flames's shots and what it inflicts last 50% longer.",
+     "id": "long",
+     "name": "Longer Fire",
+     "text": "The circle burns 15% longer a rank.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "duration": 15
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "far",
-     "name": "Distant Embers",
-     "text": "Sacred Flames reaches 30% farther.",
+     "id": "pyre",
+     "name": "Pyre",
+     "text": "An enemy that dies inside the circle bursts for the circle's damage over 90 pixels and mends every ally 10 Health.",
      "fx": {
-      "range": 30
+      "pyre": 100,
+      "pyre_heal": 10
      },
-     "parent": "follow",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "zeal"
+    },
+    {
+     "id": "hearth",
+     "name": "Hearth",
+     "text": "No burn: the circle mends everyone inside it 18 Health a second.",
+     "fx": {
+      "no_damage": true,
+      "zone_heal": 18
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "chaplain"
+    },
+    {
+     "id": "trial_by_fire",
+     "name": "Trial by Fire",
+     "text": "Enemies in the circle are Rooted (a boss is not) and must attack you for 4 seconds.",
+     "fx": {
+      "swap_status": "rooted",
+      "taunt": 4
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "templar"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "mend",
-    "seek",
-    "follow",
-    "wide",
-    "linger",
-    "far"
-   ]
+    "hard",
+    "long",
+    "wide"
+   ],
+   "default_capstone": "pyre"
   },
   "res://data/supers/seraphs_wrath.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
-     "text": "+10% damage a rank.",
+     "id": "hard",
+     "name": "Hotter Pillars",
+     "text": "+12% damage a rank.",
      "fx": {
-      "damage": 10
-     },
-     "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
+      "damage": 12
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "mend",
-     "name": "Wrathful Mercy",
-     "text": "Seraph's Wrath heals you as you cast it.",
-     "fx": {
-      "mend": 16
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "seek",
-     "name": "Pillars Find Prey",
-     "text": "Seraph's Wrath's shots home in on the nearest enemy.",
-     "fx": {
-      "seek": true
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "follow",
-     "name": "Following Fire",
-     "text": "Seraph's Wrath's zone follows you instead of staying where it landed.",
-     "fx": {
-      "follow": true
-     },
-     "parent": "cool",
-     "ranks": 1
-    },
-    {
      "id": "wide",
-     "name": "Six Wide Columns",
-     "text": "Seraph's Wrath covers 30% more ground.",
+     "name": "Wider Light",
+     "text": "The light where you point is 12% wider a rank.",
      "fx": {
-      "span": 30
+      "span": 12
      },
-     "parent": "mend",
-     "ranks": 1
+     "parent": "hard",
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Long Smiting",
-     "text": "Seraph's Wrath's shots and what it inflicts last 50% longer.",
+     "id": "thrift",
+     "name": "Lighter Wrath",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "cost": -10
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "far",
-     "name": "Far Judgment",
-     "text": "Seraph's Wrath reaches 30% farther.",
+     "id": "six_wings",
+     "name": "Six Wings",
+     "text": "The seraph stays 8 seconds and mends the most wounded ally 8 Health every second.",
      "fx": {
-      "range": 30
+      "after_zone_heal": 8,
+      "after_zone_seconds": 8,
+      "after_zone_follow": true
      },
-     "parent": "follow",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "chaplain"
+    },
+    {
+     "id": "flaming_sword",
+     "name": "Flaming Sword",
+     "text": "The seraph hands you its sword: for 10 seconds your Combo hits add 6 damage and set the enemy Burning.",
+     "fx": {
+      "self_status": "flaming_sword",
+      "buff_hit_status": "burning"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "zeal"
+    },
+    {
+     "id": "pillars_of_the_temple",
+     "name": "Pillars of the Temple",
+     "text": "The pillars stay as a ring of stone 260 pixels wide round where they fall, for 6 seconds: nothing can cross it.",
+     "fx": {
+      "ring_zone": 260,
+      "ring_zone_seconds": 6
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "templar"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "mend",
-    "seek",
-    "follow",
-    "wide",
-    "linger",
-    "far"
-   ]
+    "hard",
+    "thrift",
+    "wide"
+   ],
+   "default_capstone": "flaming_sword"
   },
   "res://data/supers/templar_storm.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
+     "id": "hard",
+     "name": "Heavier Storm",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "aftershock",
-     "name": "Templar's Echo",
-     "text": "When Templar Storm ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "long",
+     "name": "Longer Storm",
+     "text": "The storm lasts 15% longer a rank.",
      "fx": {
-      "aftershock": 40
+      "lasting": 15
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "hard",
+     "ranks": 2
     },
     {
-     "id": "wide",
-     "name": "Wider Blows",
-     "text": "Templar Storm covers 30% more ground.",
+     "id": "thrift",
+     "name": "Lighter Storm",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
-      "span": 30
+      "cost": -10
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "status",
-     "name": "Jarring Mace",
-     "text": "Templar Storm Staggers who it hits.",
+     "id": "ball_and_chain",
+     "name": "Ball and Chain",
+     "text": "The last blow chains whoever it hits to you for 6 seconds: they cannot go more than 130 pixels from you (a boss is not pulled).",
      "fx": {
-      "set_status": "staggered"
+      "tether": 6
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "templar"
     },
     {
-     "id": "far",
-     "name": "Far Send-off",
-     "text": "Templar Storm reaches 30% farther.",
+     "id": "storm_of_mercy",
+     "name": "Storm of Mercy",
+     "text": "Each blow of the storm mends the ally nearest to you 3 Health.",
      "fx": {
-      "range": 30
+      "blow_heal": 3
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "chaplain"
     },
     {
-     "id": "stun",
-     "name": "Battered Senses",
-     "text": "Templar Storm deals 10% more damage.",
+     "id": "hundred_blows",
+     "name": "Hundred Blows",
+     "text": "The storm begins again each half second you can pay 10 Mana for, up to 10 times, then ends with its last blow.",
      "fx": {
-      "damage": 10
+      "loop_mana": 10
      },
-     "parent": "wide",
-     "ranks": 1
-    },
-    {
-     "id": "swift",
-     "name": "Quick Flail",
-     "text": "Templar Storm starts and recovers faster.",
-     "fx": {
-      "startup": -2,
-      "recovery": -3
-     },
-     "parent": "status",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "zeal"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "aftershock",
-    "wide",
-    "status",
-    "far",
-    "stun",
-    "swift"
-   ]
+    "hard",
+    "thrift",
+    "long"
+   ],
+   "default_capstone": "ball_and_chain"
   },
   "res://data/supers/last_crusade.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
+     "id": "hard",
+     "name": "Heavier Cross",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "aftershock",
-     "name": "Cross Shockwave",
-     "text": "When The Last Crusade ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "wide",
+     "name": "Wider Crush",
+     "text": "The crush is 12% wider a rank.",
      "fx": {
-      "aftershock": 40
+      "span": 12
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "hard",
+     "ranks": 2
     },
     {
      "id": "mend",
-     "name": "Final Healing",
-     "text": "The Last Crusade heals you as you cast it.",
+     "name": "Deeper Heal",
+     "text": "+15% healing a rank.",
      "fx": {
-      "mend": 16
+      "heal": 15
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "wide",
-     "name": "Broader Erasure",
-     "text": "The Last Crusade covers 30% more ground.",
+     "id": "martyrdom",
+     "name": "Martyrdom",
+     "text": "For 8 seconds, a blow that would fall you leaves you at half Health instead, once.",
      "fx": {
-      "span": 30
+      "martyr": 8
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "zeal"
     },
     {
-     "id": "linger",
-     "name": "Lingering Ashes",
-     "text": "The Last Crusade's shots and what it inflicts last 50% longer.",
+     "id": "cathedral_of_steel",
+     "name": "Cathedral of Steel",
+     "text": "A ring of steel 360 pixels wide closes round you for 8 seconds: nothing can cross it.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "ring_zone": 360,
+      "ring_zone_seconds": 8
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "templar"
     },
     {
-     "id": "pull",
-     "name": "Steel Draws Near",
-     "text": "The Last Crusade pulls enemies in instead of knocking them away.",
+     "id": "ascension",
+     "name": "Ascension",
+     "text": "You rise as an angel for 8 seconds: every heal you cast reaches every ally on the field.",
      "fx": {
-      "pull": true
+      "self_status": "ascended"
      },
-     "parent": "mend",
-     "ranks": 1
-    },
-    {
-     "id": "stun",
-     "name": "Stunned Unworthy",
-     "text": "The Last Crusade deals 10% more damage.",
-     "fx": {
-      "damage": 10
-     },
-     "parent": "wide",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "chaplain"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "aftershock",
+    "hard",
     "mend",
-    "wide",
-    "linger",
-    "pull",
-    "stun"
-   ]
+    "wide"
+   ],
+   "default_capstone": "martyrdom"
   },
   "res://data/specials/wolf_companion.tres": {
    "nodes": [

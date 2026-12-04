@@ -42,6 +42,12 @@ func _init() -> void:
 		test_the_hammer_capstones,
 		test_the_vow_capstones,
 		test_the_avatar_capstones,
+		test_every_super_has_three_capstones_and_a_default,
+		test_holy_crusade_line_and_capstones,
+		test_sacred_flames_capstones,
+		test_seraphs_wrath_capstones,
+		test_templar_storm_capstones,
+		test_last_crusade_capstones,
 	]
 	if Facing.from_offset(0, 1) != SOUTH:
 		_failures.append("SOUTH is not Facing.from_offset(0, 1)")
@@ -657,3 +663,211 @@ func test_the_avatar_capstones() -> void:
 	sim.fighters[1].health_milli = 5000000
 	var hits := _hits_on(_go(sim, 340), 1)
 	_check(hits.size() == 2, "the burst repeats (%s)" % [hits])
+
+
+# --- Skill trees: the Supers ---
+
+func _fat(sim: CombatSim, indices: Array) -> void:
+	for k in indices:
+		sim.fighters[k].stats.max_health = 5000
+		sim.fighters[k].health_milli = 5000000
+		sim.fighters[k].stats.move_speed = 0
+
+
+func test_every_super_has_three_capstones_and_a_default() -> void:
+	for id in ["holy_crusade", "sacred_flames", "seraphs_wrath", "templar_storm", "last_crusade"]:
+		var a: ActionData = load(SUPERS + id + ".tres")
+		var caps := SkillUpgrades.capstones(a)
+		_check(caps.size() == 3, "%s has 3 capstones (%d)" % [id, caps.size()])
+		var plain_ranks := 0
+		var plain_nodes := 0
+		for n in SkillUpgrades.nodes(a):
+			if not SkillUpgrades.is_capstone(n):
+				plain_ranks += int(n.ranks)
+				plain_nodes += 1
+		_check(plain_nodes == 3 and plain_ranks >= 6, "%s has 3 plain nodes of 6 ranks or more (%d, %d)" % [id, plain_nodes, plain_ranks])
+		var default := SkillUpgrades.default_capstone(a)
+		_check(SkillUpgrades.is_capstone(SkillUpgrades.node(a, default)), "%s names a default capstone (%s)" % [id, default])
+		for c in caps:
+			_check(SkillUpgrades.from_fx(a, c.fx).baked_from == a.data_path(), "%s: %s bakes" % [id, c.id])
+
+
+func test_holy_crusade_line_and_capstones() -> void:
+	var base: ActionData = load(SUPERS + "holy_crusade.tres")
+	_check(base.part2 != null and base.part2.required_class == ActionData.WeaponClass.HOLY, "the knights are a Holy part")
+	_check(_damage(base, 40, 100) > _damage(base, 40, 40), "Spirit grows the knights")
+	var a := SkillUpgrades.from_fx(base, {})
+	var sim := _world(a, [[2, 0, 70, 100], [2, 250, 70, 100], [2, -250, 70, 100]])
+	_fat(sim, [1, 2, 3])
+	var seen := {}
+	for e in _go(sim, 70):
+		if e.get("type", "") == "hit" and e.get("attacker", -1) == 0:
+			seen[e.target] = true
+	_check(seen.size() == 3, "the line is as wide as the screen (%s)" % [seen.keys()])
+	var hits := func(skill: ActionData) -> int:
+		var s := _world(skill, [[2, 0, 70, 100]])
+		_fat(s, [1])
+		return _hits_on(_go(s, 70), 1).size()
+	_check(hits.call(_cap_super("holy_crusade", "cavalry")) > hits.call(a), "Cavalry tramples more often")
+	var pil := _cap_super("holy_crusade", "pilgrims")
+	var s2 := _world(pil, [[1, 15, 120, 30]])
+	var before := s2.fighters[1].health_milli
+	_go(s2, 70)
+	_check(_healed(s2, 1, before) > 0, "Pilgrims mend the ally the march passes")
+	var banner := _cap_super("holy_crusade", "banner")
+	_check(banner.after_zone != null and banner.after_zone_at_end, "the banner is planted at the end")
+	var s3 := _world(banner, [[1, 0, 300, 30]])
+	var b3 := s3.fighters[1].health_milli
+	_go(s3, 160)
+	_check(_healed(s3, 1, b3) > 0, "an ally at the end of the march is mended")
+	_check(s3.fighters[1].buff != null and s3.fighters[1].buff.id == &"banner_blessing", "and hits harder")
+	var s4 := _world(a, [[1, 0, 300, 30]])
+	_go(s4, 160)
+	_check(s4.fighters[1].buff == null, "the plain march gives no banner")
+
+
+func test_sacred_flames_capstones() -> void:
+	var base := SkillUpgrades.from_fx(load(SUPERS + "sacred_flames.tres"), {})
+	var p: ProjectileData = base.projectile
+	_check(p.radius_at(240) > p.radius_at(0) + 100, "the circle grows wider each second (%d to %d)" % [p.radius_at(0), p.radius_at(240)])
+	var far := _world(base, [[2, 190, 0, 100]])
+	_fat(far, [1])
+	_go(far, 40)
+	_check(far.fighters[1].health_milli == 5000000, "an enemy outside the first circle is not hit")
+	_go(far, 200)
+	_check(far.fighters[1].health_milli < 5000000, "the circle reaches him once it has grown")
+	var pyre := _cap_super("sacred_flames", "pyre")
+	var rows := [[2, 50, 0, 100], [2, 90, 0, 100], [1, -60, 0, 30]]
+	var sim := _world(pyre, rows)
+	_fat(sim, [1, 2])
+	sim.fighters[1].health_milli = 3000  # about to die inside
+	var plain := _world(base, rows)
+	_fat(plain, [1, 2])
+	plain.fighters[1].health_milli = 3000
+	var fell := _go(sim, 60).any(func(e): return e.get("type", "") == "ko" and e.get("target", -1) == 1)
+	_go(plain, 60)
+	_check(fell, "the weak enemy dies")
+	_check(sim.fighters[2].health_milli < plain.fighters[2].health_milli, "and bursts on its neighbour (%d vs %d)" % [sim.fighters[2].health_milli, plain.fighters[2].health_milli])
+	_check(sim.fighters[3].health_milli > plain.fighters[3].health_milli, "and mends the party")
+	var hearth := _cap_super("sacred_flames", "hearth")
+	var h := _world(hearth, [[2, 50, 0, 100], [1, -60, 0, 30]])
+	_fat(h, [1])
+	var h_before := h.fighters[2].health_milli
+	_go(h, 130)
+	_check(h.fighters[1].health_milli == 5000000, "Hearth burns no one")
+	_check(_healed(h, 2, h_before) > 0, "and mends the ally in the circle")
+	var trial := _cap_super("sacred_flames", "trial_by_fire")
+	var t := _world(trial, [[2, 50, 0, 100]])
+	_fat(t, [1])
+	_go(t, 60)
+	_check(t.fighters[1].status_effect != null and t.fighters[1].status_effect.rooted and t.fighters[1].taunt_ticks > 0, "Rooted and taunted")
+
+
+func test_seraphs_wrath_capstones() -> void:
+	var base := SkillUpgrades.from_fx(load(SUPERS + "seraphs_wrath.tres"), {})
+	_check(base.hail_percent > 0, "the seraph casts pillars of its own")
+	var bursts := func(skill: ActionData) -> int:
+		var s := _world(skill, [[2, 0, 200, 100], [2, 40, 230, 100]])
+		_fat(s, [1, 2])
+		return _go(s, 160).filter(func(e): return e.get("type", "") == "burst").size()
+	_check(bursts.call(base) >= 4, "pillars fall on the enemies where you point (%d)" % bursts.call(base))
+	var wings := _cap_super("seraphs_wrath", "six_wings")
+	var sim := _world(wings, [[1, 60, 0, 30]])
+	var before := sim.fighters[1].health_milli
+	_go(sim, 200)
+	_check(_healed(sim, 1, before) > 0, "the seraph mends the most wounded ally")
+	var sword := _cap_super("seraphs_wrath", "flaming_sword")
+	var s2 := _world(sword, [[2, 0, 45, 100]])
+	_fat(s2, [1])
+	_go(s2, 60, [40])
+	_check(s2.fighters[0].buff != null and s2.fighters[0].buff.id == &"flaming_sword", "the sword is in hand")
+	_check(s2.fighters[1].status_effect != null and s2.fighters[1].status_effect.id == &"burning", "and a Combo hit sets the enemy Burning")
+	var temple := _cap_super("seraphs_wrath", "pillars_of_the_temple")
+	var s3 := _world(temple, [[2, 0, 200, 100]])
+	_fat(s3, [1])
+	_go(s3, 60)
+	_check(s3.rubble_count() >= 4, "the pillars stand as a ring (%d)" % s3.rubble_count())
+	var s4 := _world(base, [[2, 0, 200, 100]])
+	_go(s4, 60)
+	_check(s4.rubble_count() == 0, "the plain wrath leaves none")
+
+
+func test_templar_storm_capstones() -> void:
+	var base := SkillUpgrades.from_fx(load(SUPERS + "templar_storm.tres"), {})
+	var s := _world(base, [[2, 0, 50, 100], [2, 70, 20, 100]])
+	_fat(s, [1, 2])
+	var seen := {}
+	for e in _go(s, 70):
+		if e.get("type", "") == "hit" and e.get("attacker", -1) == 0:
+			seen[e.target] = true
+	_check(seen.size() == 2, "each blow hits everyone around the target too (%s)" % [seen.keys()])
+	var chain := _cap_super("templar_storm", "ball_and_chain")
+	var c := _world(chain, [[2, 0, 50, 100]])
+	_fat(c, [1])
+	_go(c, 80)
+	_check(c.fighters[1].tether_ticks > 0, "the target is chained")
+	c.fighters[1].pos = c.fighters[0].pos + Vector2i(30000, 0)
+	for k in 200:
+		c.step([SimInput.new(), SimInput.new()] as Array[SimInput])
+	var gap := (c.fighters[1].pos - c.fighters[0].pos).length()
+	_check(gap < 20000, "and cannot get away (%d)" % gap)
+	var mercy := _cap_super("templar_storm", "storm_of_mercy")
+	var m := _world(mercy, [[2, 0, 50, 100], [1, -60, 0, 30]])
+	_fat(m, [1])
+	var before := m.fighters[2].health_milli
+	_go(m, 70)
+	_check(_healed(m, 2, before) > 0, "each blow mends the nearest ally")
+	var blows := _cap_super("templar_storm", "hundred_blows")
+	var count := func(skill: ActionData) -> int:
+		var sim := _world(skill, [[2, 0, 50, 100]])
+		_fat(sim, [1])
+		sim.fighters[0].stats.infinite_specials = false
+		sim.fighters[0].mana_milli = 50000  # five turns' worth
+		return _hits_on(_go(sim, 400), 1).size()
+	var with: int = count.call(blows)
+	var without: int = count.call(base)
+	_check(with > without * 3 / 2, "the storm goes on while Mana lasts (%d vs %d)" % [with, without])
+	var drained := _world(blows, [[2, 0, 50, 100]])
+	_fat(drained, [1])
+	drained.fighters[0].stats.infinite_specials = false
+	drained.fighters[0].mana_milli = 0
+	_check(_hits_on(_go(drained, 400), 1).size() < with, "with no Mana to start with it goes on less")
+
+
+func test_last_crusade_capstones() -> void:
+	var base := SkillUpgrades.from_fx(load(SUPERS + "last_crusade.tres"), {})
+	_check(base.after_zone != null, "the cross stays on the ground")
+	var sim := _world(base, [[2, 60, 0, 100], [1, -80, 0, 30]])
+	_fat(sim, [1])
+	var ally := sim.fighters[2].health_milli
+	_go(sim, 60)
+	var health_at_60 := sim.fighters[1].health_milli
+	for i in 200:
+		sim.step([SimInput.new(), SimInput.new(), SimInput.new()] as Array[SimInput])
+	_check(sim.fighters[1].health_milli < health_at_60, "enemies on the cross keep burning")
+	_check(_healed(sim, 2, ally) > 0, "and allies on it are mended")
+	_check(not sim.projectiles.is_empty(), "the cross is still there after 4 seconds")
+	var martyr := _cap_super("last_crusade", "martyrdom")
+	var m := _world(martyr, [])
+	_go(m, 20)
+	m.fighters[0].health_milli = 100
+	m._take_damage(m.fighters[0], 50000)
+	m._check_ko(m.fighters[0], 0)
+	_check(m.fighters[0].health_milli == m.fighters[0].max_health() * 500 and m.fighters[0].status != FighterState.Status.KO, "Martyrdom: up at half Health")
+	m.fighters[0].health_milli = 100
+	m._take_damage(m.fighters[0], 50000)
+	m.events.clear()
+	m._check_ko(m.fighters[0], 0)
+	_check(m.events.any(func(e): return e.get("type", "") == "ko"), "but only once")
+	var ring := _cap_super("last_crusade", "cathedral_of_steel")
+	var r := _world(ring, [])
+	_go(r, 30)
+	_check(r.rubble_count() >= 4, "the cathedral's walls stand (%d)" % r.rubble_count())
+	var asc := _cap_super("last_crusade", "ascension")
+	var far := _world(asc, [[1, 700, 0, 30]])
+	var far_before := far.fighters[1].health_milli
+	_go(far, 40)
+	_check(_healed(far, 1, far_before) > 0, "the heal reaches an ally 700 px away")
+	var near := _world(base, [[1, 700, 0, 30]])
+	_go(near, 40)
+	_check(_healed(near, 1, far_before) == 0, "the plain Super's heal does not")
