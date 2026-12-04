@@ -48,6 +48,7 @@ func _init() -> void:
 		test_seraphs_wrath_capstones,
 		test_templar_storm_capstones,
 		test_last_crusade_capstones,
+		test_capstones_are_rebuilt_and_saved,
 	]
 	if Facing.from_offset(0, 1) != SOUTH:
 		_failures.append("SOUTH is not Facing.from_offset(0, 1)")
@@ -871,3 +872,38 @@ func test_last_crusade_capstones() -> void:
 	var near := _world(base, [[1, 700, 0, 30]])
 	_go(near, 40)
 	_check(_healed(near, 1, far_before) == 0, "the plain Super's heal does not")
+
+
+func test_capstones_are_rebuilt_and_saved() -> void:
+	var keys := ["max_targets", "yank_px", "hit_heal", "blow_heal", "blow_more_percent", "kindle_px", "heal_per_hit", "charge_back",
+		"leap_ally", "reckon_percent", "pyre_percent", "tether_seconds", "loop_mana", "after_zone_at_end", "ring_zone_px",
+		"martyr_seconds", "startup", "active", "move_frames", "heal", "mana_cost", "rehit_interval", "taunt_ticks"]
+	var seen := 0
+	for dir in [SPECIALS, SUPERS]:
+		for file in DirAccess.get_files_at(dir):
+			if not file.ends_with(".tres"):
+				continue
+			var base = load(dir + file)
+			if not base is ActionData or SkillUpgrades.capstones(base).is_empty():
+				continue
+			if not str(base.required_class) in ["1", "3"] and base.requires_spirit == 0:
+				continue
+			for c in SkillUpgrades.capstones(base):
+				if not (base.requires_strength > 0 or base.requires_spirit > 0):
+					continue
+				var a := SkillUpgrades.from_fx(base, c.fx)
+				var b := SkillUpgrades.from_fx(load(a.baked_from), a.baked_fx.duplicate())
+				seen += 1
+				for k in keys:
+					_check(a.get(k) == b.get(k), "%s %s: %s rebuilds" % [file, c.id, k])
+	_check(seen >= 51, "the capstones of every Skill were rebuilt (%d)" % seen)
+	# A saved state with a banner, a cross and a Hundred Blows running restores exactly.
+	for pair in [["holy_crusade", "banner", 120], ["last_crusade", "martyrdom", 90], ["templar_storm", "hundred_blows", 100]]:
+		var sim := _world(_cap_super(pair[0], pair[1]), [[2, 0, 50, 100], [1, 0, 200, 50]])
+		_fat(sim, [1])
+		_go(sim, pair[2])
+		var saved := sim.save_state()
+		var at := sim.snapshot()
+		_go(sim, 30)
+		sim.load_state(saved)
+		_check(sim.snapshot() == at, "%s: a saved state restores exactly" % pair[1])
