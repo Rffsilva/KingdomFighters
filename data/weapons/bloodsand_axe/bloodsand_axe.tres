@@ -23,6 +23,7 @@ shield = true
 shield_look = &"round_shield"
 defense = ExtResource("shield_guard")
 school = 0
+weight = 8
 display_name = "Bloodsand Axe"
 projectile_offset = 50
 scaling = SubResource("StatScaling_1")

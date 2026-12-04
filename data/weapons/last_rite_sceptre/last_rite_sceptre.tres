@@ -14,11 +14,12 @@ spirit = 419
 [resource]
 script = ExtResource("1_script")
 id = &"last_rite_sceptre"
-damage = 21
+damage = 11
 requirement = 30
 tier = 2
 school = 3
-spell_power = 3
+weight = 4
+spell_power = 20
 display_name = "Sceptre of the Last Rite"
 projectile_offset = 55
 two_handed = true

@@ -1,4 +1,54 @@
 {
+ "_moves": {
+  "data/weapons/dawnfist_wraps/dawnfist_wraps_ender_breaker.tres": 155,
+  "data/weapons/dawnfist_wraps/dawnfist_wraps_ender_shot.tres": 105,
+  "data/weapons/dawnfist_wraps/dawnfist_wraps_unique.tres": 42,
+  "data/weapons/dawnfist_wraps/dawnfist_wraps_unique_impale.tres": 148,
+  "data/weapons/dawnfist_wraps/dawnfist_wraps_unique_lunge.tres": 111,
+  "data/weapons/dawnfist_wraps/heavy.tres": 124,
+  "data/weapons/dawnfist_wraps/light.tres": 49,
+  "data/weapons/dawnfist_wraps/medium.tres": 92,
+  "data/weapons/hunting_bow/galewing_recurve_ender_breaker.tres": 171,
+  "data/weapons/hunting_bow/galewing_recurve_ender_shot.tres": 116,
+  "data/weapons/hunting_bow/galewing_recurve_unique.tres": 219,
+  "data/weapons/hunting_bow/galewing_recurve_unique_repel.tres": 116,
+  "data/weapons/hunting_bow/galewing_recurve_unique_volley.tres": 102,
+  "data/weapons/hunting_bow/heavy.tres": 137,
+  "data/weapons/hunting_bow/light.tres": 60,
+  "data/weapons/hunting_bow/medium.tres": 97,
+  "data/weapons/last_rite_sceptre/heavy.tres": 120,
+  "data/weapons/last_rite_sceptre/last_rite_sceptre_ender_breaker.tres": 150,
+  "data/weapons/last_rite_sceptre/last_rite_sceptre_ender_smite.tres": 102,
+  "data/weapons/last_rite_sceptre/last_rite_sceptre_unique.tres": 144,
+  "data/weapons/last_rite_sceptre/last_rite_sceptre_unique_impale.tres": 144,
+  "data/weapons/last_rite_sceptre/last_rite_sceptre_unique_volley.tres": 102,
+  "data/weapons/last_rite_sceptre/light.tres": 58,
+  "data/weapons/last_rite_sceptre/medium.tres": 97,
+  "data/weapons/litany_scroll/heavy.tres": 170,
+  "data/weapons/litany_scroll/light.tres": 74,
+  "data/weapons/litany_scroll/litany_scroll_ender_breaker.tres": 212,
+  "data/weapons/litany_scroll/litany_scroll_ender_shot.tres": 144,
+  "data/weapons/litany_scroll/litany_scroll_unique.tres": 76,
+  "data/weapons/litany_scroll/litany_scroll_unique_impale.tres": 204,
+  "data/weapons/litany_scroll/litany_scroll_unique_volley.tres": 144,
+  "data/weapons/litany_scroll/medium.tres": 133,
+  "data/weapons/rimeblood_kris/heavy.tres": 147,
+  "data/weapons/rimeblood_kris/light.tres": 43,
+  "data/weapons/rimeblood_kris/medium.tres": 80,
+  "data/weapons/rimeblood_kris/rimeblood_kris_ender_breaker.tres": 183,
+  "data/weapons/rimeblood_kris/rimeblood_kris_ender_shot.tres": 124,
+  "data/weapons/rimeblood_kris/rimeblood_kris_unique.tres": 139,
+  "data/weapons/rimeblood_kris/rimeblood_kris_unique_lunge.tres": 169,
+  "data/weapons/rimeblood_kris/rimeblood_kris_unique_volley.tres": 124,
+  "data/weapons/staff/heavy.tres": 121,
+  "data/weapons/staff/light.tres": 53,
+  "data/weapons/staff/medium.tres": 93,
+  "data/weapons/staff/staff_ender_breaker.tres": 151,
+  "data/weapons/staff/staff_ender_shot.tres": 102,
+  "data/weapons/staff/staff_unique.tres": 139,
+  "data/weapons/staff/staff_unique_bolt.tres": 145,
+  "data/weapons/staff/staff_unique_hook.tres": 102
+ },
  "bloodsand_axe": {
   "damage": 13,
   "scaling": {
@@ -9,8 +59,8 @@
  "catalyst": {
   "damage": 23,
   "scaling": {
-   "intelligence": 100,
-   "dexterity": 20
+   "dexterity": 20,
+   "intelligence": 100
   }
  },
  "censer_flail": {
@@ -58,15 +108,15 @@
  "galewing_recurve": {
   "damage": 14,
   "scaling": {
-   "speed": 30,
-   "dexterity": 100
+   "dexterity": 100,
+   "speed": 30
   }
  },
  "gloamfrost_spellblade": {
   "damage": 10,
   "scaling": {
-   "intelligence": 60,
-   "dexterity": 60
+   "dexterity": 60,
+   "intelligence": 60
   }
  },
  "greatmaul": {
@@ -78,8 +128,8 @@
  "kestrel_knives": {
   "damage": 15,
   "scaling": {
-   "speed": 30,
-   "dexterity": 100
+   "dexterity": 100,
+   "speed": 30
   }
  },
  "last_rite_sceptre": {
@@ -104,8 +154,8 @@
  "rimeblood_kris": {
   "damage": 22,
   "scaling": {
-   "intelligence": 60,
-   "dexterity": 60
+   "dexterity": 60,
+   "intelligence": 60
   }
  },
  "round_shield": {
@@ -117,8 +167,8 @@
  "staff": {
   "damage": 17,
   "scaling": {
-   "intelligence": 100,
-   "dexterity": 20
+   "dexterity": 20,
+   "intelligence": 100
   }
  },
  "sunward_seal": {
@@ -137,8 +187,8 @@
  "wand": {
   "damage": 23,
   "scaling": {
-   "intelligence": 100,
-   "dexterity": 20
+   "dexterity": 20,
+   "intelligence": 100
   }
  },
  "war_hammer": {

@@ -40,7 +40,7 @@ extends Resource
 ## linearly (health_per_level).
 @export var soldier_damage_per_level_percent := 5
 ## Carry capacity at level 1 with no Carry Weight.
-@export var base_carry_capacity := 20
+@export var base_carry_capacity := 26
 ## Super gauge gain at level 1, in percent: it slides down evenly to 100% at
 ## max_level, so low levels, which deal and take less damage, still build
 ## some gauge (decided 2026-10-18).
@@ -63,6 +63,12 @@ extends Resource
 ## by tools/gen_gear_tiers.py (Proposed; calibrated in docs/content/trinity-stats-calibration.md).
 ## This is the rate of a PURE action (one school); a hybrid action has its own two below.
 @export var school_damage_tenths_per_point := 34
+## Spell power (weapon step, 2026-12-04): a Spell, an Incantation or a heal is its own base times
+## (1 + Spell power x this / 1000), in tenths of a percent a point (15 = +1.5% a point). The weapon is how casting scales.
+@export var spell_power_tenths_per_point := 15
+## A heal is divided by this permille of Spell power's factor (1150 = tier 1 pure caster weapon's factor with
+## Spell power 10), so a tier 1 caster heals as before; no Spell power weapon of the Skill's type heals 87%.
+@export var heal_spell_power_base_permille := 1150
 ## A HYBRID action (a hybrid weapon's own moves, a Skill with two nonzero requirements; decided 2026-12-02): its
 ## damage is base x hybrid_base_percent x (1 + (stat A + stat B) x hybrid_damage_tenths_per_point), lower scaling
 ## but a higher base, so it is ahead of a pure build below about 100 points in all and behind above. Units as the
@@ -192,6 +198,11 @@ func coop_percent(s: FighterStats, per_extra_player: int) -> int:
 ## health_regen_seconds, whatever the stats and the gear.
 func health_regen_milli_per_second(s: FighterStats) -> int:
 	return max_health(s) * 1000 / health_regen_seconds
+
+
+## The permille factor Spell power `points` gives a Spell, an Incantation or a heal (1000 with none).
+func spell_power_permille(points: int, skill_percent: int = 100) -> int:
+	return 1000 + points * skill_percent * spell_power_tenths_per_point / 100
 
 
 func carry_capacity(s: FighterStats) -> int:

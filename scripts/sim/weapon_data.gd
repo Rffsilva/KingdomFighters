@@ -76,6 +76,10 @@ enum School { MELEE, RANGED, SPELLS, INCANTATIONS }
 ## to the base of the Spells and Incantations (Magic and Holy Skills) of the wielder before the stat grows them.
 ## 0 on weapons that cast nothing.
 @export var spell_power := 0
+## What the weapon weighs (equip weight against the carry capacity, like armor): by tier from
+## tools/gen_gear_tiers.py (6 / 8 / 10 / 12 for the shield classes, 3 / 4 / 5 / 6 for the rest); untiered and monster
+## weapons 0.
+@export var weight := 0
 
 @export_group("Types")
 ## Its types: Melee, Ranged, Magic and/or Holy. A Skill of a type needs a
@@ -190,11 +194,6 @@ static func class_of_school(s: int) -> int:
 		School.INCANTATIONS:
 			return ActionData.WeaponClass.HOLY
 	return ActionData.WeaponClass.MELEE
-
-
-## The wielder's spell power from this weapon at its upgrade level (x1000, so a small ladder still grows).
-func spell_power_milli_at_level() -> int:
-	return spell_power * 1000 * GearLevels.percent(self) / 100
 
 
 ## The base damage (whole points) of attack `a` with this weapon, before

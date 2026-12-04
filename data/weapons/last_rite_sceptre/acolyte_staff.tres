@@ -14,12 +14,13 @@ spirit = 356
 [resource]
 script = ExtResource("1_script")
 id = &"acolyte_staff"
-damage = 20
+damage = 10
 requirement = 6
 tier = 1
 family = &"last_rite_sceptre"
 school = 3
-spell_power = 1
+weight = 3
+spell_power = 10
 display_name = "Acolyte's Staff"
 projectile_offset = 55
 two_handed = true

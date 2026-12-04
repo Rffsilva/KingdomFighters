@@ -15,11 +15,12 @@ dexterity = 84
 [resource]
 script = ExtResource("1_script")
 id = &"staff"
-damage = 18
+damage = 23
 requirement = 30
 tier = 2
 school = 2
-spell_power = 3
+weight = 4
+spell_power = 20
 display_name = "Staff"
 projectile_offset = 55
 scaling = SubResource("StatScaling_1")

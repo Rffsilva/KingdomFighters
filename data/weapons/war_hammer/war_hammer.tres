@@ -22,6 +22,7 @@ shield = true
 shield_look = &"round_shield"
 defense = ExtResource("shield_guard")
 school = 0
+weight = 8
 display_name = "War Hammer"
 projectile_offset = 60
 scaling = SubResource("StatScaling_1")
