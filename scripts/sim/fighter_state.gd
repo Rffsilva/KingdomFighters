@@ -406,6 +406,12 @@ var crus_end_serial := -1
 var leap_serial := -1
 var leap_dir := Vector2i.ZERO
 var cru_leap_px := 0
+# Monk capstones (MonkRules): the window a Skill opened (mode, ticks, Health, the Skill) and the action that last used a rule.
+var mnk_mode := 0
+var mnk_ticks := 0
+var mnk_amount := 0
+var mnk_ring: ActionData = null
+var mnk_wheel_serial := -1
 
 
 func _init(fighter_stats: FighterStats, stat_rules: StatRules = null) -> void:
@@ -576,4 +582,5 @@ func snapshot() -> String:
 		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks] + "|%d|%d|%d" % [bones_ticks, momentum_ticks, riposte_ticks] + "|%d|%d" % [boss_phase, boss_queue.size()] + "|%d|%d" % [bones_falls, bones_hits_left] + "|%d|%d|%d" % [0, 0, 0] + "|%d|%d" % [mark_ticks, mark_percent] + "|%d|%d|%d" % [hex_ticks, hex_owner, hex_percent] + "|%d|%d|%d" % [int(rise_used), int(bones_unique), grasp_ticks] + "|%d|%d" % [thrall_ticks, ram_serial] + "|%d|%d|%d|%d" % [still_ticks, chill_count, chill_ticks, frozen_ticks] + "|%d|%d|%d" % [heat, hook_serial, ash_serial] + "|%d|%d|%d" % [airborne_ticks, trail_ticks, whiteout_ticks] + "|%d|%d" % [banner_index, crack_milli] + "|%d|%d|%d" % [dive_ticks, dive_rest_ticks, arc_count] + "|%d" % debt_hits + "|%d|%d|%d|%d" % [veil_rest_ticks, last_kind, plume_target, plume_stacks] + "|%d" % breaker_rest_ticks + "|%d" % reforge_stacks + "|%d|%d|%d|%d" % [cairn_stones, cairn_ticks, regrow_milli, regrow_ticks] + "|%d|%d" % [chant_ticks, bond_target] + "|%d|%d|%d|%d" % [hunt_index, hunt_ticks, boss_heat, wall_ticks] + "|%d" % beam_serial + "|%d|%d|%d" % [molt_count, molt_cracks, beam_ticks] + "|%d|%d" % [sweep_done, sweep_way] + ("|g%s|%d|%d" % [ai_goal, ai_goal_leash, ai_rescue] if ai_goal_on else "") + ("|t%s|%d|%d|%d" % [threat, threat_target, taunt_by, taunt_ticks] if not threat.is_empty() or taunt_ticks > 0 else "") + "|%d|%d|%d|%d|%d|%d" % [cast_hold[0], cast_hold[1], cast_hold[2], cast_cancelled, cast_aim, heal_target] + "|%d|%d|%d|%d" % [ai_interrupt_serial, ai_avoid_serial, windup_total, windup_ticks] + "|%d|%d" % [int(stunned), stun_immunity_ticks] + "|%d|%d" % [mark_heal_percent, pass_healed_mask] + "|%d|%d" % [mana_milli, paid_mana_milli] + "|%d|%d" % [channel_ticks, channel_pulses] + "|%d|%d|%d|%s|%s" % [land_serial, pulse_left, pulse_ticks, charge_left, charge_window] + "|%d|%d|%s|%d|%d|%d" % [carry_ticks, decoy_ticks, decoy_pos, start_serial, end_serial, held_dir] + ("|e%d|%d|%d|%d|%d|%d|%d" % [echo_ticks, echo_milli, echo_hit_percent, echo_left, snap_ticks, boost_ticks, trample_count] if echo_ticks > 0 or snap_ticks > 0 or boost_ticks > 0 or trample_count > 0 else "") + ("|v%d|%d" % [venom_ticks, venom_milli] if venom_ticks > 0 else "") + ("|c%d" % chimera_count if chimera_count > 0 else "") + ("|c%s" % [carried] if not carried.is_empty() else "") + ("|i%d|%d" % [iron_milli, reaper_kills] if iron_milli > 0 or reaper_kills > 0 else "")
 	# Crusader capstones (a statement of their own: nothing above it grows).
 	text += CrusaderRules.snapshot(self)
+	text += MonkRules.snapshot(self)
 	return text

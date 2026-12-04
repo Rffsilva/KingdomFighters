@@ -1063,6 +1063,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.
 		f.auto_unique_ticks = config.auto_unique_cooldown_ticks
 	DruidRules.on_start(self, f, a)
 	CrusaderRules.on_start(self, f, a)
+	MonkRules.on_start(self, f, a)
 
 
 ## A Skill with `charges`: the cooldown to set now for its use in `slot` (`cooldown` is its own). The first use opens
@@ -1499,6 +1500,7 @@ func _resolve_hits() -> void:
 	RangerRules.landings(self, results)
 	RangerRules.echo_beats(self, results)
 	CrusaderRules.effects(self)
+	MonkRules.effects(self)
 	_pulse_beats(results)
 	_iron_shocks(results)
 	for p in projectiles:
@@ -1718,6 +1720,7 @@ func _resolve_hits() -> void:
 		if f.next_hit_percent > 0 and hostile(t, f):
 			more += RangerRules.take_stalk(f)
 		more += CrusaderRules.more_percent(f, t, a)
+		more += MonkRules.more_percent(f, t)
 		if more > 0:
 			damage_milli = damage_milli * (100 + more) / 100
 		# Barbs attributes: the hit also deals a share of the wearer's Thorns damage.
@@ -1816,6 +1819,7 @@ func _resolve_hits() -> void:
 		if a.mark_percent > 0 and t.health_milli > 0:
 			mark(t, a.mark_percent, a.mark_frames, a.mark_heal_percent)
 			events.append({"type": "mark", "attacker": r.attacker, "target": r.target})
+			MonkRules.on_mark(self, f, r.attacker, t)
 		if a.is_special and f.unique_mask & Uniques.bit(Uniques.GRASPING_HANDS) and f.grasp_ticks <= 0 \
 				and t.health_milli > 0 and hostile(f, t):
 			_grave_circle(f, r.attacker, t)
@@ -1855,6 +1859,7 @@ func _resolve_hits() -> void:
 			and chill_before.id == hit_status.id and chill_ticks_before > 0)
 		DruidRules.after_hit(self, f, r.attacker, t, r.target, a, damage_milli, r)
 		CrusaderRules.after_hit(self, f, r.attacker, t, r.target, a, damage_milli, r)
+		MonkRules.after_hit(self, f, r.attacker, t, r.target, a, damage_milli, r)
 		# Rending, Venom, Cinder and Frost attributes: a chance to put a status on the target.
 		if t.health_milli > 0:
 			for k in STATUS_ATTRIBUTES.size():
@@ -2585,6 +2590,8 @@ func _leave_zone(i: int, f: FighterState, at := Vector2i.ZERO, use_at := false) 
 			p.pos = f.path_origin  # where the movement began
 		if not use_at and tile.projectile.spawn_distance > 0:
 			p.pos += Facing.VECTORS[f.facing] * tile.projectile.spawn_distance * UNITS_PER_PX / Facing.SCALE
+	if not use_at and f.action.mnk_ahead_px > 0:
+		p.pos += Facing.VECTORS[f.facing] * f.action.mnk_ahead_px * UNITS_PER_PX / Facing.SCALE
 	projectiles.append(p)
 
 
@@ -5068,6 +5075,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 	f.decoy_ticks = maxi(0, f.decoy_ticks - 1)
 	DruidRules.tick(self, f, index)
 	CrusaderRules.tick(self, f)
+	MonkRules.tick(f)
 	f.riposte_ticks = maxi(0, f.riposte_ticks - 1)
 	f.mark_ticks = maxi(0, f.mark_ticks - 1)
 	if f.mark_ticks == 0:

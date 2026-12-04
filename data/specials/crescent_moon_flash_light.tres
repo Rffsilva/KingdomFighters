@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"crescent_moon_flash_light"
+display_name = "Tethered Flash Light"
+description = "The second part of Tethered Flash: each crescent also burns with light (Holy, Spirit)."
+required_class = 3
+kind = 0
+damage = 6
+requires_spirit = 30

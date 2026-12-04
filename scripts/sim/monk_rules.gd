@@ -1,0 +1,149 @@
+class_name MonkRules
+extends RefCounted
+## The rules the Monk's Skill trees add (docs/content/skill-tree-capstones-spec.md, "Monk"), kept out of CombatSim so
+## parallel class work merges cleanly. Integer math only; every number is a field of the action or of SimConfig, every
+## state a FighterState variable (StateUtil copies them). Symmetric: any fighter's Skill can carry these fields, and a
+## boss is never moved by them.
+
+const BURNING: BuffData = preload("res://data/statuses/burning.tres")
+
+
+## When `f` starts action `a`: the window it opens (Offering, Smoke, Toll).
+static func on_start(_sim: CombatSim, f: FighterState, a: ActionData) -> void:
+	if a.mnk_window_mode > 0 and a.mnk_window_seconds > 0:
+		f.mnk_mode = a.mnk_window_mode
+		f.mnk_ticks = a.mnk_window_seconds * CombatSim.TICKS_PER_SECOND
+		f.mnk_amount = a.mnk_window_amount
+		f.mnk_ring = a
+
+
+static func tick(f: FighterState) -> void:
+	if f.mnk_ticks > 0:
+		f.mnk_ticks -= 1
+		if f.mnk_ticks == 0:
+			f.mnk_mode = 0
+			f.mnk_amount = 0
+			f.mnk_ring = null
+
+
+## The extra percent a hit by `f` does on `t`: more on a Marked enemy while the wearer's buff says so (Vault of Heaven).
+static func more_percent(f: FighterState, t: FighterState) -> int:
+	if f.buff != null and f.buff.mnk_marked_more_percent > 0 and t.mark_ticks > 0 and CombatSim.hostile(f, t):
+		return f.buff.mnk_marked_more_percent
+	return 0
+
+
+## After a hit of `a` by `f` landed: the second blow on a Marked enemy, the window's mends.
+static func after_hit(sim: CombatSim, f: FighterState, fi: int, t: FighterState, ti: int, a: ActionData,
+		damage_milli: int, _r: Dictionary) -> void:
+	if not CombatSim.hostile(f, t) or f.health_milli <= 0:
+		return
+	if a.mnk_twice_marked and t.mark_ticks > 0 and t.health_milli > 0:
+		sim._take_damage(t, damage_milli)
+		sim.add_threat(t, fi, sim.threat_of_hit(damage_milli, 0))
+		sim.events.append({"type": "echo", "attacker": fi, "target": ti, "damage": (damage_milli + 500) / 1000})
+	if f.mnk_ticks <= 0:
+		return
+	if f.mnk_mode == 1 and t.status_effect != null and t.status_ticks > 0 and t.status_effect.id == BURNING.id:
+		sim.heal(f, f.mnk_amount * 1000)
+	elif f.mnk_mode == 2:
+		sim._heal_allies(fi, f.pos, sim.config.mnk_smoke_px, f.mnk_amount * 1000, true)
+
+
+## `f` just Marked `t`: a Toll rings its ring again (an area hit round the user and the Skill's heal).
+static func on_mark(sim: CombatSim, f: FighterState, fi: int, _t: FighterState) -> void:
+	if f.mnk_mode != 3 or f.mnk_ticks <= 0 or f.mnk_ring == null or f.health_milli <= 0:
+		return
+	var a := f.mnk_ring
+	var reach := sim.config.mnk_toll_ring_px * CombatSim.UNITS_PER_PX
+	var base := sim.hit_damage_milli(f, a, false)
+	sim.events.append({"type": "burst", "owner": fi, "pos": f.pos, "radius": sim.config.mnk_toll_ring_px, "action": a.id})
+	for j in sim.fighters.size():
+		var o := sim.fighters[j]
+		if o.stats.replica or o.lies_dead() or o.health_milli <= 0 or not CombatSim.can_strike(f, o) or o.is_invulnerable():
+			continue
+		var d := o.pos - f.pos
+		if d.x * d.x + d.y * d.y > reach * reach:
+			continue
+		var hit := sim.after_defense_milli(base, o)
+		sim._take_damage(o, hit, true)
+		sim.add_threat(o, fi, sim.threat_of_hit(hit, 0))
+		sim.events.append({"type": "hit", "attacker": fi, "target": j, "action": a.id, "poise": 0, "gauge": false,
+			"damage": (hit + 500) / 1000, "lightning": false, "hitstop": 0, "melee": false, "barrier": 0})
+		sim._check_ko(o, j)
+	if a.heal > 0:
+		sim._heal_allies(fi, f.pos, maxi(a.heal_radius, a.area_radius), sim.skill_heal_milli(f, a, a.heal), true)
+
+
+## Once per action (CombatSim._resolve_hits): the ally Tether pulls in, and the Wheel's flashes on to the Marks of Life.
+static func effects(sim: CombatSim) -> void:
+	for i in sim.fighters.size():
+		var f := sim.fighters[i]
+		var a := f.action
+		if f.stats.replica or f.status != FighterState.Status.ACTION or a == null or f.hitstop_ticks > 0:
+			continue
+		if a.mnk_ally_pull and f.mnk_wheel_serial != f.action_serial and f.action_tick >= a.startup:
+			f.mnk_wheel_serial = f.action_serial
+			_pull_ally(sim, f, a)
+		if a.mnk_wheel > 0 and f.mnk_wheel_serial != f.action_serial and f.action_tick >= a.move_start + a.move_frames:
+			f.mnk_wheel_serial = f.action_serial
+			_wheel(sim, f, i, a)
+
+
+static func _pull_ally(sim: CombatSim, f: FighterState, a: ActionData) -> void:
+	var best := -1
+	var best_d := 0
+	var reach := sim.config.mnk_tether_px * CombatSim.UNITS_PER_PX
+	for j in sim.fighters.size():
+		var t := sim.fighters[j]
+		if t == f or sim._unhealable(f, t):
+			continue
+		var d := (t.pos - f.pos).length_squared()
+		if d <= reach * reach and (best == -1 or d < best_d):
+			best = j
+			best_d = d
+	if best < 0:
+		return
+	var ally := sim.fighters[best]
+	ally.pos = f.pos + Facing.VECTORS[f.facing] * 60 * CombatSim.UNITS_PER_PX / Facing.SCALE
+	sim.heal(ally, sim.skill_heal_milli(f, a, maxi(a.heal, 10)))
+
+
+## The user flashes on to up to `a.mnk_wheel` more enemies that bear the Mark of Life, the nearest first, each hit for
+## SimConfig.mnk_wheel_percent of the Skill's damage; every hit on the mark mends the user as it does for any blow.
+static func _wheel(sim: CombatSim, f: FighterState, fi: int, a: ActionData) -> void:
+	var reach := sim.config.mnk_wheel_range_px * CombatSim.UNITS_PER_PX
+	var done := 0
+	var seen: Array[int] = []
+	while done < a.mnk_wheel:
+		var best := -1
+		var best_d := 0
+		for j in sim.fighters.size():
+			var t := sim.fighters[j]
+			if seen.has(j) or t.stats.replica or t.lies_dead() or t.health_milli <= 0 or not CombatSim.can_strike(f, t) \
+					or t.mark_ticks <= 0 or t.mark_heal_percent <= 0:
+				continue
+			var d := (t.pos - f.pos).length_squared()
+			if d <= reach * reach and (best == -1 or d < best_d):
+				best = j
+				best_d = d
+		if best < 0:
+			return
+		seen.append(best)
+		var t := sim.fighters[best]
+		f.pos = t.pos - Facing.VECTORS[f.facing] * 30 * CombatSim.UNITS_PER_PX / Facing.SCALE
+		var hit := sim.after_defense_milli(sim.hit_damage_milli(f, a, false) * sim.config.mnk_wheel_percent / 100, t)
+		sim._take_damage(t, hit, true)
+		sim.add_threat(t, fi, sim.threat_of_hit(hit, 0))
+		sim.heal(f, hit * t.mark_heal_percent / 100)
+		sim.events.append({"type": "hit", "attacker": fi, "target": best, "action": a.id, "poise": 0, "gauge": false,
+			"damage": (hit + 500) / 1000, "lightning": false, "hitstop": 0, "melee": false, "barrier": 0})
+		sim._check_ko(t, best)
+		done += 1
+
+
+## The text this class's state adds to a fighter's snapshot (empty when none of it runs).
+static func snapshot(f: FighterState) -> String:
+	if f.mnk_ticks > 0 or f.mnk_wheel_serial >= 0:
+		return "|m%d|%d|%d|%d" % [f.mnk_mode, f.mnk_ticks, f.mnk_amount, f.mnk_wheel_serial]
+	return ""

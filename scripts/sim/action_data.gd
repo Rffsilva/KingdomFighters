@@ -699,3 +699,22 @@ static func weapon_class_name(c: WeaponClass) -> String:
 @export var martyr_seconds := 0
 ## The chain's yank: whoever the Skill hits is pulled this many px toward the user, hit or stun (a boss is never moved).
 @export var yank_px := 0
+
+@export_group("Monk capstones")
+## Monk Skill trees (docs/content/skill-tree-capstones-spec.md, "Monk"), all set by SkillUpgrades._apply_monk_fx on the
+## baked copy (or in a Skill's file). The after_zone light lies this many px ahead of the user (0: where he stands).
+@export var mnk_ahead_px := 0
+## A window the Skill opens on its user: `mnk_window_mode` 1 Offering (his cuts on a Burning enemy mend him), 2 Smoke
+## (every cut he lands mends the allies near him), 3 Toll (each enemy he Marks rings the Skill's ring again);
+## `mnk_window_amount` is the Health (modes 1 and 2), for `mnk_window_seconds`.
+@export var mnk_window_mode := 0
+@export var mnk_window_seconds := 0
+@export var mnk_window_amount := 0
+## A hit on a Marked enemy lands a second time at once (Judging Bolt).
+@export var mnk_twice_marked := false
+## The nearest ally within SimConfig.mnk_tether_px is pulled to the user and mended (Tether an Ally).
+@export var mnk_ally_pull := false
+## After the movement, the user flashes on to this many more enemies that bear the Mark of Life, hitting each (Turning Wheel).
+@export var mnk_wheel := 0
+## Each enemy the Skill hits drags every enemy within SimConfig.mnk_tide_px of it a little toward the user (the Tide).
+@export var mnk_wave_ticks := 0

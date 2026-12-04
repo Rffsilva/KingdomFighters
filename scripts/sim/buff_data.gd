@@ -85,3 +85,6 @@ func is_form() -> bool:
 ## reach every ally on the field (Ascension).
 @export var holy_taken_percent := 0
 @export var heal_field := false
+
+## Monk capstones: the wearer's hits on a Marked enemy do this percent more (Vault of Heaven).
+@export var mnk_marked_more_percent := 0

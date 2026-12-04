@@ -529,6 +529,7 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 		_apply_druid_fx(a, fx, source)
 		_apply_barbarian_fx(a, fx, source)
 		_apply_crusader_fx(a, fx, source)
+		_apply_monk_fx(a, fx, source)
 	if a.hit_status != null:
 		a.hit_status = _buff_longer(a.hit_status, int(fx.get("status", 0)))
 	elif fx.get("add_status", false) and (a.damage > 0 or a.damage_percent > 0 or a.projectile != null):
@@ -1815,3 +1816,85 @@ static func _crusader_chain(a: ActionData, fx: Dictionary) -> void:
 		tail = tail.next_action
 		depth += 1
 	tail.tether_seconds = int(fx.tether)
+
+
+## The Monk's capstones (docs/content/skill-tree-capstones-spec.md, "Monk"; rules in scripts/sim/monk_rules.gd). Like the
+## others they only set fields on the copy `a` (ActionData "Monk capstones", tile actions named for StateCodec); the sim
+## reads them, so a replica rebuilds the Skill from `baked_fx` and has them too. Every new key starts with `mnk_`.
+static func _apply_monk_fx(a: ActionData, fx: Dictionary, source: ActionData) -> void:
+	var hits := not a.no_hitbox and (a.damage > 0 or a.damage_percent > 0 or a.projectile != null)
+	# The Mark of Life (Hook of Life, Prayer Sash, Shared Tether, Rising Moon): every hit on the mark mends its hitter.
+	if int(fx.get("mnk_life", 0)) > 0 and hits:
+		a.mark_heal_percent = int(fx.mnk_life)
+		if a.mark_percent <= 0:
+			a.mark_percent = 5
+		a.mark_frames = maxi(a.mark_frames, 300)
+	if fx.get("mnk_full", false) and a.mark_heal_percent > 0:
+		a.mark_heal_percent *= 2
+		a.mark_frames *= 2
+	if fx.get("mnk_no_life", false):
+		a.mark_heal_percent = 0
+	if fx.get("mnk_no_part2", false):
+		a.part2 = null
+	if fx.get("mnk_no_zone", false):
+		a.after_zone = null
+		a.mnk_ahead_px = 0
+	if fx.get("mnk_no_drag", false):
+		a.push_distance = 0
+	if fx.get("mnk_no_status", false):
+		a.hit_status = null
+	if int(fx.get("mnk_zone_longer", 0)) > 0 and a.after_zone != null and a.after_zone.projectile != null:
+		var tile: ActionData = a.after_zone.duplicate()
+		var zp: ProjectileData = tile.projectile.duplicate()
+		zp.lifetime = _pct(zp.lifetime, int(fx.mnk_zone_longer))
+		tile.projectile = zp
+		_name_tile(tile, "after", fx, source)
+		a.after_zone = tile
+	if int(fx.get("mnk_window", 0)) > 0:
+		a.mnk_window_mode = int(fx.mnk_window)
+		a.mnk_window_seconds = int(fx.get("mnk_window_seconds", 5))
+		a.mnk_window_amount = int(fx.get("mnk_window_amount", 0))
+	if fx.get("mnk_twice_marked", false):
+		a.mnk_twice_marked = true
+	if fx.get("mnk_ally_pull", false):
+		a.mnk_ally_pull = true
+	if int(fx.get("mnk_wheel", 0)) > 0:
+		a.mnk_wheel = int(fx.mnk_wheel)
+	# Ember Line: a strip of burning ground lies ahead of the user.
+	if int(fx.get("mnk_flame", 0)) > 0:
+		var tile := _zone_tile(a, "_flame", 40, 70, int(fx.mnk_flame), "burning")
+		tile.damage = maxi(1, a.damage / 3)
+		tile.projectile.spawn_distance = 140
+		_name_tile(tile, "after", fx, source)
+		a.after_zone = tile
+	# Carried Incense: a mending cloud that stays on the user.
+	if int(fx.get("mnk_carried", 0)) > 0:
+		var tile := _plain_tile(a, "_carried")
+		tile.no_hitbox = true
+		var zp := ProjectileData.new()
+		zp.speed = 0
+		zp.spawn_distance = 0
+		zp.max_hits = 1
+		zp.motion = ProjectileData.Motion.ORBIT
+		zp.orbit_radius = 0
+		zp.orbit_turn = 0
+		zp.orbit_count = 1
+		zp.lifetime = int(fx.mnk_carried) * CombatSim.TICKS_PER_SECOND
+		zp.radius = 90
+		zp.heal_pulse = maxi(2, a.heal / 2)
+		tile.projectile = zp
+		_name_tile(tile, "after", fx, source)
+		a.after_zone = tile
+		a.after_zone_at_end = false
+	# Vault of Heaven: allies inside the bell's ring hit Marked enemies harder.
+	if int(fx.get("mnk_vault_more", 0)) > 0 and a.after_zone != null and a.after_zone.projectile != null:
+		var tile: ActionData = a.after_zone.duplicate()
+		var zp: ProjectileData = tile.projectile.duplicate()
+		var blessing: BuffData = load(STATUS_DIR + "monk_vault_blessing.tres").duplicate()
+		blessing.mnk_marked_more_percent = int(fx.mnk_vault_more)
+		zp.pulse_buff = blessing
+		zp.pulse_who = 1
+		zp.lifetime = maxi(zp.lifetime, 4 * CombatSim.TICKS_PER_SECOND)
+		tile.projectile = zp
+		_name_tile(tile, "after", fx, source)
+		a.after_zone = tile

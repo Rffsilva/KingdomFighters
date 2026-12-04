@@ -242,3 +242,12 @@ extends Resource
 @export var pyre_radius_px := 90
 @export var loop_cap := 10
 @export var field_heal_px := 2400
+
+
+## Monk capstones (MonkRules): how far an ally can be tethered, the smoke's reach, the Wheel's flash range and how
+## many it flashes at most, the ring a Toll rings.
+@export var mnk_tether_px := 500
+@export var mnk_smoke_px := 160
+@export var mnk_wheel_range_px := 400
+@export var mnk_wheel_percent := 60
+@export var mnk_toll_ring_px := 90
