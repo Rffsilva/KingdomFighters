@@ -575,7 +575,7 @@ func equip_best(only_slots: Array = []) -> int:
 	var before := _worn_keys()
 	# The weapon first (it decides damage): the best one the character can carry on its own. Armor comes off
 	# from the helm down until it fits, then the armor is picked again in the room the weapon leaves.
-	var weapon = _best_weapon(only_slots)
+	var weapon: WeaponData = _best_weapon(only_slots)
 	if weapon != null:
 		var room := rules.carry_capacity(sheet.fighter_stats()) - weapon.weight
 		var fitted := CharacterSheet.fit_armor(sheet.armor, room)
@@ -607,7 +607,7 @@ func _worn_keys() -> Array:
 
 ## The weapon Equip best would take: the best one that meets its requirements and weighs no more than the
 ## capacity alone (armor makes room for it), when it beats the weapon in hand. `only_slots` can leave it out.
-func _best_weapon(only_slots: Array = []) -> Variant:
+func _best_weapon(only_slots: Array = []) -> WeaponData:
 	var current = sheet.weapons[0]
 	if not only_slots.is_empty() and (0 not in only_slots or current != null):
 		return null
