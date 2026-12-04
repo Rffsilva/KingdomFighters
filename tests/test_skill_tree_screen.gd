@@ -69,6 +69,39 @@ func _run() -> void:
 	screen._on_node(root_id)
 	_check(poor.upgrade_picks(skill).is_empty() and screen._say.text != "", "no point, no spend, and it says so")
 	screen.sheet = hero
+	# A Cleric tree: the capstones are a last row with their style chips.
+	var cleric: ActionData = load("res://data/specials/mending_light.tres")
+	var cap_sheet := CharacterSheet.new()
+	cap_sheet.archetype = &"cleric"
+	cap_sheet.specials.append(cleric)
+	cap_sheet.add_skill_xp(cleric.resource_path, SkillUpgrades.xp_at(4))
+	var cap_screen := SkillTreeScreen.new()
+	root.add_child(cap_screen)
+	cap_screen.open(cap_sheet, roster, cleric, fighter)
+	await process_frame
+	await process_frame
+	var caps := SkillUpgrades.capstones(cleric)
+	_check(cap_screen._buttons.size() == 7, "a tile for the 4 plain nodes and the 3 capstones")
+	var cap_btn: Button = cap_screen._buttons[str(caps[0].id)]
+	_check(cap_btn.text.contains("6 points needed") and cap_btn.modulate.a < 1.0, "a locked capstone says how many points it needs")
+	_check(cap_btn.get_parent() is VBoxContainer and cap_btn.get_parent().get_child_count() == 2, "each capstone has a style chip")
+	_check(cap_btn.focus_mode != Control.FOCUS_NONE and cap_btn.custom_minimum_size.y >= 44, "a capstone is a focusable, finger-sized button")
+	cap_screen._on_node(str(caps[0].id))
+	_check(cap_sheet.upgrade_picks(cleric).is_empty() and cap_screen._say.text.contains("6 points"), "a locked capstone refuses and says why")
+	cap_sheet.add_skill_xp(cleric.resource_path, SkillUpgrades.xp_at(10))
+	cap_screen._refresh()
+	await process_frame
+	cap_screen._on_node(str(caps[1].id))
+	_check(SkillUpgrades.rank_of(cap_sheet.upgrade_picks(cleric), str(caps[1].id)) == 1, "a press on a capstone takes it")
+	await process_frame
+	_check((cap_screen._buttons[str(caps[0].id)] as Button).modulate.a < 0.5, "the two not chosen are dimmed")
+	cap_screen._on_node(str(caps[0].id))
+	_check(SkillUpgrades.rank_of(cap_sheet.upgrade_picks(cleric), str(caps[0].id)) == 0, "a second capstone is refused")
+	cap_screen._on_reset()
+	await process_frame
+	_check(cap_sheet.upgrade_picks(cleric).is_empty() and (cap_screen._buttons[str(caps[0].id)] as Button).modulate.a >= 0.8, "Reset frees the choice")
+	cap_screen._close()
+	await process_frame
 	# Back closes it and says so.
 	var closed := [false]
 	screen.closed.connect(func(): closed[0] = true)

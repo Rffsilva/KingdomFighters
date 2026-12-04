@@ -20,6 +20,7 @@ func _init() -> void:
 	_test_levels()
 	_test_every_tree(pools)
 	_test_choices_and_default()
+	_test_capstones()
 	_test_bake()
 	_test_budget()
 	_test_experience()
@@ -85,6 +86,57 @@ func _test_every_tree(pools: Dictionary) -> void:
 					and baked.super_cost <= SkillUpgrades.MAX_BARS and baked.is_special == skill.is_special,
 					"%s fully grown stays a legal action" % skill.id)
 	_check(count == 170, "the 170 Skills of the ten classes were all checked (%d)" % count)
+
+
+func _test_capstones() -> void:
+	var skill := load("res://data/specials/mending_light.tres") as ActionData
+	var caps := SkillUpgrades.capstones(skill)
+	_check(caps.size() == 3 and SkillUpgrades.capstone_points() == 6, "a hand tree has 3 capstones and they need 6 points")
+	_check(SkillUpgrades.styles("cleric").size() == 3 and SkillUpgrades.styles("wizard").is_empty(), "the Cleric has 3 styles, the Wizard none")
+	var cap_ids: Array = caps.map(func(n): return str(n.id))
+	_check(caps.all(func(n): return SkillUpgrades.is_capstone(n) and (str(n.get("style", "")) == "" or SkillUpgrades.styles("cleric").any(func(st): return st.id == n.style))), "a capstone has no style or one of the class's")
+	var plain := SkillUpgrades.nodes(skill).filter(func(n): return not SkillUpgrades.is_capstone(n))
+	_check(plain.size() == 4, "4 plain nodes")
+	var picks := []
+	for i in 5:
+		var open := SkillUpgrades.choices(skill, picks)
+		_check(open.all(func(id): return id not in cap_ids), "no capstone under 6 points (%d)" % i)
+		picks.append(open[0])
+	_check(SkillUpgrades.choices(skill, picks).all(func(id): return id not in cap_ids), "5 points: still locked")
+	picks.append(SkillUpgrades.choices(skill, picks)[0])
+	var open6 := SkillUpgrades.choices(skill, picks)
+	_check(cap_ids.all(func(id): return id in open6), "6 points open all 3 capstones")
+	var with_cap: Array = picks + [cap_ids[0]]
+	_check(SkillUpgrades.valid(skill, with_cap), "a capstone after 6 points is a legal order")
+	_check(not SkillUpgrades.valid(skill, picks.slice(0, 5) + [cap_ids[0]]), "a capstone at the sixth point is not")
+	_check(not SkillUpgrades.valid(skill, with_cap + [cap_ids[1]]), "only one capstone")
+	_check(SkillUpgrades.choices(skill, with_cap).all(func(id): return id not in cap_ids), "the other two close once one is taken")
+	var no_cap := SkillUpgrades.default_picks(skill)
+	_check(no_cap.all(func(id): return id not in cap_ids) and no_cap.size() == 10, "the default path never takes a capstone")
+	_check(SkillUpgrades.effective(skill, [], 20).all(func(id): return id not in cap_ids), "an untouched Skill has no capstone")
+	# an old or broken save is trimmed, never crashes
+	var early := SkillUpgrades.effective(skill, [cap_ids[0], cap_ids[1]], 20)
+	_check(early.all(func(id): return id not in cap_ids) and SkillUpgrades.valid(skill, early), "a capstone saved too early is dropped")
+	var two := SkillUpgrades.effective(skill, with_cap + [cap_ids[1]], 20)
+	_check(SkillUpgrades.rank_of(two, cap_ids[0]) == 1 and SkillUpgrades.rank_of(two, cap_ids[1]) == 0, "a second saved capstone is dropped")
+	_check(SkillUpgrades.effective(skill, with_cap, 8).size() == 7 and cap_ids[0] in SkillUpgrades.effective(skill, with_cap, 8), "a legal capstone is kept")
+	_check(SkillUpgrades.finished(skill, SkillUpgrades.default_picks(skill) + [cap_ids[2]]), "full tree plus one capstone is finished")
+	_check(not SkillUpgrades.finished(skill, SkillUpgrades.default_picks(skill)), "without a capstone it is not")
+	# the sheet takes the points up to the capstone by itself
+	var sheet := CharacterSheet.new()
+	sheet.specials.append(skill)
+	sheet.add_skill_xp(skill.data_path(), SkillUpgrades.xp_at(12))
+	_check(sheet.pick_toward(skill, cap_ids[1]) and SkillUpgrades.rank_of(sheet.upgrade_picks(skill), cap_ids[1]) == 1
+		and sheet.upgrade_picks(skill).size() == 7 and SkillUpgrades.valid(skill, sheet.upgrade_picks(skill)), "pick_toward fills 6 points then the capstone")
+	_check(not sheet.pick_toward(skill, cap_ids[0]), "no second capstone")
+	sheet.reset_tree(skill)
+	_check(sheet.pick_toward(skill, cap_ids[0]), "Reset frees the choice")
+	var poor := CharacterSheet.new()
+	poor.specials.append(skill)
+	poor.add_skill_xp(skill.data_path(), SkillUpgrades.xp_at(4))
+	_check(not poor.pick_toward(skill, cap_ids[0]) and poor.upgrade_picks(skill).is_empty(), "3 points cannot reach a capstone")
+	# other classes are unchanged in shape: no capstone anywhere else
+	_check(SkillUpgrades.capstones(_special).is_empty() and SkillUpgrades.nodes(_special).size() >= 7, "a generated tree has no capstone")
 
 
 func _test_choices_and_default() -> void:

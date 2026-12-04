@@ -1,4 +1,24 @@
 {
+ "capstone_points": 6,
+ "styles": {
+  "cleric": [
+   {
+    "id": "shepherd",
+    "name": "Shepherd",
+    "text": "Heals the party."
+   },
+   {
+    "id": "battle_priest",
+    "name": "Battle priest",
+    "text": "Heals by fighting."
+   },
+   {
+    "id": "warden",
+    "name": "Warden",
+    "text": "Holds ground with zones and control."
+   }
+  ]
+ },
  "xp_per_level": 1000,
  "max_level": 20,
  "node_cost": 8,
@@ -3308,106 +3328,96 @@
    "nodes": [
     {
      "id": "potency",
-     "name": "Potency",
-     "text": "+10% healing and buff strength a rank.",
+     "name": "Deeper Light",
+     "text": "+10% healing a rank.",
      "fx": {
-      "heal": 10,
-      "buff_power": 10
+      "heal": 10
      },
      "parent": "",
      "ranks": 3
     },
     {
      "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "cost": -8
+      "cost": -10
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "mending",
-     "name": "Mending",
-     "text": "+12% healing a rank.",
+     "id": "arm",
+     "name": "Longer Arm",
+     "text": "Reaches allies 25% farther a rank.",
      "fx": {
-      "heal": 12
+      "heal_range": 25
      },
      "parent": "potency",
      "ranks": 2
     },
     {
-     "id": "reserve",
-     "name": "Reserve",
-     "text": "The buff lasts 15% longer a rank.",
+     "id": "calm",
+     "name": "Calm Hands",
+     "text": "You take 15% less damage while casting, a rank.",
      "fx": {
-      "buff": 15
-     },
-     "parent": "potency",
-     "ranks": 3
-    },
-    {
-     "id": "ward",
-     "name": "Warded",
-     "text": "6 guarded frames a rank.",
-     "fx": {
-      "invuln": 6
+      "hyperarmor": 15
      },
      "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "steady",
-     "name": "Steady",
-     "text": "+1 poise level for the buff.",
+     "id": "chain_light",
+     "name": "Chain Light",
+     "text": "The heal jumps to 2 more allies, 30% weaker each jump. Costs 10 more Mana.",
      "fx": {
-      "buff_poise": 1
+      "heal_chain": 2,
+      "heal_chain_falloff": 30,
+      "mana_add": 10
      },
-     "parent": "mending",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "potency",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "shepherd"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "searing_light",
+     "name": "Searing Light",
+     "text": "Enemies next to who you heal are burned for 60% of the heal and set Burning.",
+     "fx": {
+      "heal_burn": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "battle_priest"
+    },
+    {
+     "id": "swift_light",
+     "name": "Swift Light",
+     "text": "No cast bar, but an 8 second cooldown.",
      "fx": {
       "instant": true,
-      "damage": -25,
-      "heal": -25
+      "cooldown": 480
      },
-     "parent": "potency",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": ""
     }
    ],
    "default": [
     "potency",
-    "mending",
     "cool",
-    "reserve",
-    "ward",
-    "steady"
+    "arm",
+    "calm"
    ]
   },
   "res://data/specials/holy_spark.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Brighter Fire",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -3416,98 +3426,85 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "reach",
+     "name": "Wider",
+     "text": "+10% area a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "area": 10
      },
      "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "ruin",
+     "name": "Lasting Burn",
+     "text": "Burning lasts 40% longer a rank.",
+     "fx": {
+      "status": 40
+     },
+     "parent": "power",
      "ranks": 2
     },
     {
      "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "name": "Far Spark",
+     "text": "+10% range a rank.",
      "fx": {
       "range": 10
      },
-     "parent": "power",
+     "parent": "reach",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "twin_spark",
+     "name": "Twin Spark",
+     "text": "Two sparks at two enemies, 60% damage each.",
      "fx": {
-      "area": 10
+      "shots": 2,
+      "shot_percent": 60
      },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
-     "fx": {
-      "status": 40,
-      "damage": 5
-     },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "seek",
-     "name": "Hunting",
-     "text": "Its shots home in on the nearest enemy.",
-     "fx": {
-      "seek": true
-     },
-     "parent": "range",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": ""
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "kindle",
+     "name": "Kindle",
+     "text": "Hitting an enemy that is already Burning makes it burst on everyone around it.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "status_burst": 100
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "battle_priest"
+    },
+    {
+     "id": "spark_of_life",
+     "name": "Spark of Life",
+     "text": "The burst also mends allies standing in it, for half its damage.",
+     "fx": {
+      "ally_heal_percent": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
     }
    ],
    "default": [
     "power",
-    "range",
-    "haste",
     "reach",
     "ruin",
-    "seek"
+    "range"
    ]
   },
   "res://data/specials/consecrate.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Brighter Fire",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -3516,99 +3513,86 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
-     "fx": {
-      "startup": -1,
-      "recovery": -2
-     },
-     "parent": "",
-     "ranks": 2
-    },
-    {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
-     "fx": {
-      "status": 40,
-      "damage": 5
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
-     "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
      "id": "reach",
      "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "text": "+10% area a rank.",
      "fx": {
       "area": 10
      },
-     "parent": "haste",
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "last",
+     "name": "Long Blessing",
+     "text": "Lasts 25% longer a rank.",
+     "fx": {
+      "duration": 25
+     },
+     "parent": "power",
      "ranks": 2
     },
     {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "aftershock": 40
+      "cost": -10
      },
-     "parent": "ruin",
-     "ranks": 1
+     "parent": "reach",
+     "ranks": 2
     },
     {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
+     "id": "hallowed_ground",
+     "name": "Hallowed Ground",
+     "text": "The ground also mends allies who stand on it.",
      "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
+      "zone_heal": 4
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "shepherd"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "walking_blessing",
+     "name": "Walking Blessing",
+     "text": "The blessed ground follows you.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "follow": true
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "battle_priest"
+    },
+    {
+     "id": "final_verdict",
+     "name": "Final Verdict",
+     "text": "The ground ends in a burst that Roots. Gains a 6 second cooldown.",
+     "fx": {
+      "expire_burst": 150,
+      "expire_status": "rooted",
+      "cooldown": 360
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "warden"
     }
    ],
    "default": [
     "power",
-    "ruin",
-    "haste",
-    "force",
     "reach",
-    "aftershock"
+    "last",
+    "cool"
    ]
   },
   "res://data/specials/shove_of_faith.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Brighter Fire",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -3617,95 +3601,84 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "quick",
+     "name": "Ready Sooner",
+     "text": "10% shorter cooldown a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cooldown_cut": 10
      },
      "parent": "",
-     "ranks": 2
-    },
-    {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
-     "fx": {
-      "area": 10
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "power",
      "ranks": 3
     },
     {
      "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "name": "Firm Hand",
+     "text": "+20% push a rank.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "knock": 20
      },
-     "parent": "haste",
+     "parent": "power",
      "ranks": 2
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "potency",
+     "name": "Deeper Light",
+     "text": "+15% healing a rank.",
      "fx": {
-      "mark": 15
+      "heal": 15
      },
-     "parent": "reach",
-     "ranks": 1
-    },
-    {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
-     "fx": {
-      "invuln": 4
-     },
-     "parent": "force",
+     "parent": "quick",
      "ranks": 2
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "id": "come_to_the_light",
+     "name": "Come to the Light",
+     "text": "Pulls the enemy in instead of throwing it back.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "pull": true
      },
-     "parent": "mark",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "wall_of_faith",
+     "name": "Wall of Faith",
+     "text": "Hits everyone in front of you.",
+     "fx": {
+      "span": 150
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "warden"
+    },
+    {
+     "id": "shared_faith",
+     "name": "Shared Faith",
+     "text": "The heal goes to the most wounded ally near you.",
+     "fx": {
+      "heal_lowest": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
     }
    ],
    "default": [
     "power",
-    "reach",
-    "haste",
-    "cool",
+    "quick",
     "force",
-    "mark",
-    "brace",
-    "ruin"
+    "potency"
    ]
   },
   "res://data/specials/pillar_of_dawn.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Brighter Fire",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -3714,22 +3687,21 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "quick",
+     "name": "Ready Sooner",
+     "text": "10% shorter cooldown a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cooldown_cut": 10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "ruin",
+     "name": "Held Fast",
+     "text": "Root lasts 25% longer a rank.",
      "fx": {
-      "invuln": 4
+      "status": 25
      },
      "parent": "power",
      "ranks": 2
@@ -3737,232 +3709,84 @@
     {
      "id": "reach",
      "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "text": "+10% area a rank.",
      "fx": {
       "area": 10
      },
-     "parent": "power",
+     "parent": "quick",
      "ranks": 2
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "three_pillars",
+     "name": "Three Pillars",
+     "text": "Pillars fall on the three nearest enemies, 60% damage each.",
      "fx": {
-      "range": 10
+      "shots": 3,
+      "shot_percent": 60
      },
-     "parent": "haste",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "standing_pillar",
+     "name": "Standing Pillar",
+     "text": "The pillar stays 4 seconds and burns whoever touches it.",
      "fx": {
-      "mark": 15
+      "zone_seconds": 4
      },
-     "parent": "brace",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "warden"
     },
     {
-     "id": "mend",
-     "name": "Warming",
-     "text": "Mends you as you cast it.",
+     "id": "beacon",
+     "name": "Beacon",
+     "text": "Allies near the pillar are mended for 60% of its damage.",
      "fx": {
-      "mend": 16
+      "ally_heal_percent": 60
      },
-     "parent": "range",
-     "ranks": 1
-    },
-    {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
-     "fx": {
-      "status": 40,
-      "damage": 5
-     },
-     "parent": "mark",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
     }
    ],
    "default": [
     "power",
-    "brace",
-    "haste",
-    "reach",
-    "range",
-    "mark",
-    "mend",
-    "ruin"
+    "quick",
+    "ruin",
+    "reach"
    ]
   },
   "res://data/specials/renewing_aura.tres": {
    "nodes": [
     {
      "id": "potency",
-     "name": "Potency",
-     "text": "+10% healing and buff strength a rank.",
+     "name": "Deeper Light",
+     "text": "+10% healing a rank.",
      "fx": {
-      "heal": 10,
-      "buff_power": 10
-     },
-     "parent": "",
-     "ranks": 3
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
-     "ranks": 3
-    },
-    {
-     "id": "mending",
-     "name": "Mending",
-     "text": "+12% healing a rank.",
-     "fx": {
-      "heal": 12
-     },
-     "parent": "potency",
-     "ranks": 2
-    },
-    {
-     "id": "reserve",
-     "name": "Reserve",
-     "text": "The buff lasts 15% longer a rank.",
-     "fx": {
-      "buff": 15
-     },
-     "parent": "potency",
-     "ranks": 3
-    },
-    {
-     "id": "ward",
-     "name": "Warded",
-     "text": "6 guarded frames a rank.",
-     "fx": {
-      "invuln": 6
-     },
-     "parent": "cool",
-     "ranks": 2
-    },
-    {
-     "id": "steady",
-     "name": "Steady",
-     "text": "+1 poise level for the buff.",
-     "fx": {
-      "buff_poise": 1
-     },
-     "parent": "mending",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
       "heal": 10
      },
-     "parent": "potency",
-     "ranks": 1,
-     "excludes": "snap"
-    },
-    {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
-     "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
-     },
-     "parent": "potency",
-     "ranks": 1,
-     "excludes": "patient"
-    }
-   ],
-   "default": [
-    "potency",
-    "mending",
-    "cool",
-    "reserve",
-    "ward",
-    "steady"
-   ]
-  },
-  "res://data/specials/lightwing_dash.tres": {
-   "nodes": [
-    {
-     "id": "potency",
-     "name": "Potency",
-     "text": "+10% healing and buff strength a rank.",
-     "fx": {
-      "heal": 10,
-      "buff_power": 10
-     },
      "parent": "",
      "ranks": 3
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
-     "ranks": 3
-    },
-    {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
-     "fx": {
-      "range": 10
-     },
-     "parent": "potency",
-     "ranks": 2
-    },
-    {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
-     "fx": {
-      "invuln": 4
-     },
-     "parent": "potency",
-     "ranks": 2
     },
     {
      "id": "reserve",
-     "name": "Reserve",
-     "text": "The buff lasts 15% longer a rank.",
+     "name": "Long Calm",
+     "text": "The aura lasts 15% longer a rank.",
      "fx": {
       "buff": 15
      },
-     "parent": "cool",
+     "parent": "",
      "ranks": 3
-    },
-    {
-     "id": "mend",
-     "name": "Warming",
-     "text": "Mends you as you cast it.",
-     "fx": {
-      "mend": 16
-     },
-     "parent": "range",
-     "ranks": 1
     },
     {
      "id": "steady",
      "name": "Steady",
-     "text": "+1 poise level for the buff.",
+     "text": "The aura gives +1 poise level.",
      "fx": {
       "buff_poise": 1
      },
@@ -3970,131 +3794,244 @@
      "ranks": 1
     },
     {
-     "id": "ward",
-     "name": "Warded",
-     "text": "6 guarded frames a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "invuln": 6
+      "cost": -10
      },
-     "parent": "mend",
+     "parent": "potency",
      "ranks": 2
+    },
+    {
+     "id": "shared_aura",
+     "name": "Shared Aura",
+     "text": "Allies near you get the heal and the aura too. Costs 10 more Mana.",
+     "fx": {
+      "buff_radius": 160,
+      "heal_radius_set": 160,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
+    },
+    {
+     "id": "thorned_aura",
+     "name": "Thorned Aura",
+     "text": "While the aura lasts, enemies who hit you start Burning.",
+     "fx": {
+      "buff_thorns": "burning"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "battle_priest"
+    },
+    {
+     "id": "swift_aura",
+     "name": "Swift Aura",
+     "text": "No cast bar, but a 10 second cooldown.",
+     "fx": {
+      "instant": true,
+      "cooldown": 600
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
     }
    ],
    "default": [
     "potency",
-    "range",
-    "cool",
-    "brace",
     "reserve",
-    "mend",
     "steady",
-    "ward"
+    "cool"
+   ]
+  },
+  "res://data/specials/lightwing_dash.tres": {
+   "nodes": [
+    {
+     "id": "range",
+     "name": "Longer Glide",
+     "text": "+10% distance a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "power",
+     "name": "Brighter Fire",
+     "text": "+10% trail damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "last",
+     "name": "Long Trail",
+     "text": "The trail lasts 25% longer a rank.",
+     "fx": {
+      "duration": 25
+     },
+     "parent": "range",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "mercy_trail",
+     "name": "Mercy Trail",
+     "text": "The trail mends allies instead of burning enemies.",
+     "fx": {
+      "trail_heal": 3
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
+    },
+    {
+     "id": "second_wing",
+     "name": "Second Wing",
+     "text": "Can be used twice in a row.",
+     "fx": {
+      "charges": 2
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "crash_landing",
+     "name": "Crash Landing",
+     "text": "Knocks enemies back where you land. Gains a 6 second cooldown.",
+     "fx": {
+      "land_burst": 100,
+      "cooldown": 360
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "warden"
+    }
+   ],
+   "default": [
+    "range",
+    "power",
+    "last",
+    "cool"
    ]
   },
   "res://data/specials/martyrs_stand.tres": {
    "nodes": [
     {
      "id": "potency",
-     "name": "Potency",
-     "text": "+10% healing and buff strength a rank.",
+     "name": "Deeper Light",
+     "text": "+10% healing a rank.",
      "fx": {
-      "heal": 10,
-      "buff_power": 10
+      "heal": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "reach",
+     "name": "Wider",
+     "text": "Reaches allies 10% farther a rank.",
+     "fx": {
+      "heal_radius": 10
      },
      "parent": "",
      "ranks": 3
     },
     {
      "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "cost": -8
+      "cost": -10
+     },
+     "parent": "potency",
+     "ranks": 2
+    },
+    {
+     "id": "calm",
+     "name": "Calm Hands",
+     "text": "You take 15% less damage while casting, a rank.",
+     "fx": {
+      "hyperarmor": 15
+     },
+     "parent": "reach",
+     "ranks": 2
+    },
+    {
+     "id": "vigil",
+     "name": "Vigil",
+     "text": "Hold the button to keep healing every second, 40% of the heal each, draining Mana.",
+     "fx": {
+      "channel_heal": 40,
+      "channel_mana": 8
      },
      "parent": "",
-     "ranks": 3
-    },
-    {
-     "id": "mending",
-     "name": "Mending",
-     "text": "+12% healing a rank.",
-     "fx": {
-      "heal": 12
-     },
-     "parent": "potency",
-     "ranks": 2
-    },
-    {
-     "id": "reserve",
-     "name": "Reserve",
-     "text": "The buff lasts 15% longer a rank.",
-     "fx": {
-      "buff": 15
-     },
-     "parent": "potency",
-     "ranks": 3
-    },
-    {
-     "id": "ward",
-     "name": "Warded",
-     "text": "6 guarded frames a rank.",
-     "fx": {
-      "invuln": 6
-     },
-     "parent": "cool",
-     "ranks": 2
-    },
-    {
-     "id": "steady",
-     "name": "Steady",
-     "text": "+1 poise level for the buff.",
-     "fx": {
-      "buff_poise": 1
-     },
-     "parent": "mending",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "potency",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "shepherd"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "martyr",
+     "name": "Martyr",
+     "text": "Paid with 15% of your Health instead of Mana. Heals allies 50% more, and not you.",
+     "fx": {
+      "health_cost": 15,
+      "heal": 50,
+      "heal_others_only": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "battle_priest"
+    },
+    {
+     "id": "swift_stand",
+     "name": "Swift Stand",
+     "text": "No cast bar, but a 12 second cooldown.",
      "fx": {
       "instant": true,
-      "damage": -25,
-      "heal": -25
+      "cooldown": 720
      },
-     "parent": "potency",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": ""
     }
    ],
    "default": [
     "potency",
-    "mending",
+    "reach",
     "cool",
-    "reserve",
-    "ward",
-    "steady"
+    "calm"
    ]
   },
   "res://data/specials/wings_of_mercy.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Brighter Fire",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -4103,30 +4040,19 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "potency",
+     "name": "Deeper Light",
+     "text": "+10% healing a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "heal": 10
      },
      "parent": "",
-     "ranks": 2
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "power",
      "ranks": 3
     },
     {
      "id": "reach",
      "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "text": "+10% area a rank.",
      "fx": {
       "area": 10
      },
@@ -4135,62 +4061,63 @@
     },
     {
      "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "name": "Firm Hand",
+     "text": "+20% push a rank.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "knock": 20
      },
-     "parent": "haste",
+     "parent": "potency",
      "ranks": 2
     },
     {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
+     "id": "sheltering_wings",
+     "name": "Sheltering Wings",
+     "text": "Also heals every ally in the burst.",
      "fx": {
-      "add_status": true
+      "heal_radius_from_area": true
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "uplift",
+     "name": "Uplift",
+     "text": "Allies in the burst move 30% faster for 3 seconds.",
      "fx": {
-      "mark": 15
+      "area_ally_buff": "uplifted"
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "folding_wings",
+     "name": "Folding Wings",
+     "text": "Pulls enemies in instead of pushing them away.",
      "fx": {
-      "invuln": 4
+      "pull": true
      },
-     "parent": "afflict",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "warden"
     }
    ],
    "default": [
     "power",
-    "cool",
-    "haste",
+    "potency",
     "reach",
-    "force",
-    "afflict",
-    "mark",
-    "brace"
+    "force"
    ]
   },
   "res://data/specials/radiant_lance.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Brighter Fire",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -4199,20 +4126,19 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "range",
+     "name": "Long Lance",
+     "text": "+10% range a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "range": 10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
      "id": "reach",
      "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "text": "+10% area a rank.",
      "fx": {
       "area": 10
      },
@@ -4220,77 +4146,77 @@
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "ruin",
+     "name": "Lasting Burn",
+     "text": "Burning lasts 40% longer a rank.",
      "fx": {
-      "invuln": 4
+      "status": 40
      },
-     "parent": "power",
+     "parent": "range",
      "ranks": 2
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "lance_of_mercy",
+     "name": "Lance of Mercy",
+     "text": "Allies in the line are mended for half the damage.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "ally_heal_percent": 50
      },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "unflinch",
-     "name": "Unflinching",
-     "text": "Hits cannot stop the cast.",
-     "fx": {
-      "hyperarmor": 50
-     },
-     "parent": "reach",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "shepherd"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "splintered_lance",
+     "name": "Splintered Lance",
+     "text": "Three lances in a fan, 50% damage each.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "shots": 3,
+      "shot_percent": 50,
+      "shot_fan": true
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "sunlance",
+     "name": "Sunlance",
+     "text": "The cast is twice as long and hits twice as hard.",
+     "fx": {
+      "cast_time": 100,
+      "damage": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "battle_priest"
     }
    ],
    "default": [
     "power",
+    "range",
     "reach",
-    "haste",
-    "brace",
-    "force",
-    "unflinch"
+    "ruin"
    ]
   },
   "res://data/specials/sacred_heart.tres": {
    "nodes": [
     {
+     "id": "potency",
+     "name": "Deeper Light",
+     "text": "+10% healing a rank.",
+     "fx": {
+      "heal": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Brighter Fire",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -4299,30 +4225,9 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
-     "fx": {
-      "startup": -1,
-      "recovery": -2
-     },
-     "parent": "",
-     "ranks": 2
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "power",
-     "ranks": 3
-    },
-    {
      "id": "reach",
      "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "text": "+10% area a rank.",
      "fx": {
       "area": 10
      },
@@ -4330,156 +4235,148 @@
      "ranks": 2
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "cost": -10
      },
-     "parent": "haste",
+     "parent": "potency",
      "ranks": 2
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "heartbeat",
+     "name": "Heartbeat",
+     "text": "Beats three times over 6 seconds, 40% of the heal and the burst each.",
      "fx": {
-      "mark": 15
+      "pulses": 3,
+      "pulse_percent": 40,
+      "pulse_interval": 120
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "warden"
     },
     {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
+     "id": "given_heart",
+     "name": "Given Heart",
+     "text": "Cast on an ally: the heal and the burst happen at them.",
      "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
+      "at_ally": true
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "shepherd"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "burning_heart",
+     "name": "Burning Heart",
+     "text": "No heal. The burst hits twice as hard.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "heal": -100,
+      "damage": 100
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "battle_priest"
     }
    ],
    "default": [
+    "potency",
     "power",
-    "cool",
-    "haste",
     "reach",
-    "force",
-    "mark"
+    "cool"
    ]
   },
   "res://data/specials/miracle.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
-     "text": "+10% damage a rank.",
+     "id": "potency",
+     "name": "Deeper Light",
+     "text": "+10% healing a rank.",
      "fx": {
-      "damage": 10
+      "heal": 10
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "quick",
+     "name": "Ready Sooner",
+     "text": "10% shorter cooldown a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cooldown_cut": 10
      },
      "parent": "",
-     "ranks": 2
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "power",
      "ranks": 3
     },
     {
      "id": "reach",
      "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "text": "Reaches allies 10% farther a rank.",
      "fx": {
-      "area": 10
+      "heal_radius": 10
      },
-     "parent": "power",
+     "parent": "potency",
      "ranks": 2
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "cost": -10
      },
-     "parent": "haste",
+     "parent": "quick",
      "ranks": 2
     },
     {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
+     "id": "last_hope",
+     "name": "Last Hope",
+     "text": "Allies under a quarter of their Health are healed double.",
      "fx": {
-      "add_status": true
+      "low_heal_bonus": 100
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "wrath",
+     "name": "Wrath",
+     "text": "Half the heal. The wave hits three times as hard.",
      "fx": {
-      "mark": 15
+      "heal": -50,
+      "damage": 200
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "battle_priest"
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "lasting_miracle",
+     "name": "Lasting Miracle",
+     "text": "Leaves healing ground for 6 seconds.",
      "fx": {
-      "invuln": 4
+      "after_zone_heal": 5,
+      "after_zone_seconds": 6
      },
-     "parent": "afflict",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "warden"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "haste",
+    "potency",
+    "quick",
     "reach",
-    "force",
-    "afflict",
-    "mark",
-    "brace"
+    "cool"
    ]
   },
   "res://data/supers/hammer_of_dawn.tres": {

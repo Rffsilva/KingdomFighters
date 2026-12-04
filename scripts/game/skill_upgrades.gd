@@ -123,13 +123,44 @@ static func rank_of(picks: Array, id: String) -> int:
 ## they exclude taken (the cast nodes Patient cast and Snap cast exclude each other).
 static func choices(skill: ActionData, picks: Array) -> Array[String]:
 	var out: Array[String] = []
+	var capstone_open := picks.size() >= capstone_points() and not capstone_taken(skill, picks)
 	for n in nodes(skill):
+		if is_capstone(n) and not capstone_open:
+			continue
 		var ex := str(n.get("excludes", ""))
 		if ex != "" and rank_of(picks, ex) > 0:
 			continue
 		if rank_of(picks, n.id) < int(n.ranks) and (n.parent == "" or rank_of(picks, n.parent) > 0):
 			out.append(n.id)
 	return out
+
+
+## The points a tree must hold before one of its capstones can be taken.
+static func capstone_points() -> int:
+	return int(data().get("capstone_points", 6))
+
+
+## Whether `n` (a node) is a capstone: the last row, one of them can be taken.
+static func is_capstone(n: Dictionary) -> bool:
+	return bool(n.get("capstone", false))
+
+
+## The capstone nodes of `skill`'s tree, in order.
+static func capstones(skill: ActionData) -> Array:
+	return nodes(skill).filter(func(n): return is_capstone(n))
+
+
+## Whether `picks` already hold a capstone of `skill`'s tree.
+static func capstone_taken(skill: ActionData, picks: Array) -> bool:
+	for n in nodes(skill):
+		if is_capstone(n) and rank_of(picks, str(n.id)) > 0:
+			return true
+	return false
+
+
+## The play styles of an archetype: [{id, name, text}], [] when it has none.
+static func styles(archetype_id: String) -> Array:
+	return data().get("styles", {}).get(archetype_id, [])
 
 
 ## Whether every rank of the tree is taken.
@@ -152,6 +183,8 @@ static func default_picks(skill: ActionData) -> Array:
 	var out := []
 	var order: Array = data().get("trees", {}).get(skill.data_path(), {}).get("default", [])
 	for id in order:
+		if is_capstone(node(skill, str(id))):
+			continue
 		for r in max_rank(skill, str(id)):
 			out.append(str(id))
 	return out
