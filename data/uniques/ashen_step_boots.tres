@@ -7,6 +7,7 @@ script = ExtResource("1_script")
 id = &"ashen_step_boots"
 unique_id = &"ashen_step_boots"
 rarity = 3
+cut = &"fire"
 display_name = "Ashen Step Boots"
 slot = 3
 armor_type = 2

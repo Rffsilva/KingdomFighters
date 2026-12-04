@@ -7,6 +7,7 @@ script = ExtResource("1_script")
 id = &"cleaver_twins_gauntlets"
 unique_id = &"cleaver_twins_gauntlets"
 rarity = 3
+cut = &"champion"
 display_name = "Cleaver-Twin's Gauntlets"
 slot = 1
 armor_type = 5

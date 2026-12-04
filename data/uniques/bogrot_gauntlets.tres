@@ -7,6 +7,7 @@ script = ExtResource("1_script")
 id = &"bogrot_gauntlets"
 unique_id = &"bogrot_gauntlets"
 rarity = 3
+cut = &"blade"
 display_name = "Bogrot Gauntlets"
 slot = 1
 armor_type = 8

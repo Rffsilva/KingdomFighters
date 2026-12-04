@@ -164,7 +164,7 @@ piece = ExtResource("p9")
 effect = &"stand_ground"
 values = Array[int]([1, 30])
 grows = Array[bool]([false, true])
-text = "Stand Your Ground: after standing still for %d seconds (no move, no attack) you cannot be pushed or staggered and take %d%% less damage until you move."
+text = "Stand Your Ground: after standing still for %d seconds (no move, no attack) you cannot be pushed or stunned by hits and take %d%% less damage until you move."
 
 [sub_resource type="Resource" id="Unique_10"]
 script = ExtResource("2_data")
@@ -212,7 +212,7 @@ piece = ExtResource("p13")
 effect = &"ash_step"
 values = Array[int]([220, 3])
 grows = Array[bool]([false, false])
-text = "Ash Step: your Dodge blinks %d px (same cost, same invulnerable frames) and leaves an ash cloud for %d seconds that burns whoever stands in it."
+text = "Ash Step: your Dodge blinks %d px (same cost, and you are safe while you blink) and leaves an ash cloud for %d seconds that burns whoever stands in it."
 
 [sub_resource type="Resource" id="Unique_14"]
 script = ExtResource("2_data")
@@ -404,7 +404,7 @@ piece = ExtResource("p29")
 effect = &"line_break"
 values = Array[int]([60, 8, 5])
 grows = Array[bool]([true, false, false])
-text = "Line Breaker: your melee hit on a guard breaks it: a block lets %d%% of the hit through, cannot be raised again for %d tenths of a second and gives no counter; a shield wall takes the hit whole. It rests %d seconds."
+text = "Line Breaker: your melee hit on a guard breaks it: a block lets %d%% of the hit through, cannot be raised again for %d tenths of a second; a shield wall takes the hit whole. It rests %d seconds."
 
 [sub_resource type="Resource" id="Unique_30"]
 script = ExtResource("2_data")

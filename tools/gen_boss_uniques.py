@@ -47,7 +47,7 @@ UNIQUES = [
      "Ram: a Dodge into an enemy rams it: it is knocked back %d px and takes %d%% of your Combo damage, and stuns for %d seconds if it crashes into the wall. A boss takes the damage but is not moved."),
     ("stoneskin_slab", "Stoneskin Slab", "troll_mountain", "cleric", "data/armor/hierophant/hierophant_chest.tres",
      "armor", "stand_ground", [1, 30], [F, T],
-     "Stand Your Ground: after standing still for %d seconds (no move, no attack) you cannot be pushed or staggered and take %d%% less damage until you move."),
+     "Stand Your Ground: after standing still for %d seconds (no move, no attack) you cannot be pushed or stunned by hits and take %d%% less damage until you move."),
     ("bogrot_gauntlets", "Bogrot Gauntlets", "troll_bog", "assassin", "data/armor/frostfang/frostfang_gloves.tres",
      "armor", "plague", [150], [T],
      "Plague: when a poisoned enemy you defeat dies, it bursts into a cloud (%d px) that poisons everyone near it for the time it had left."),
@@ -59,7 +59,7 @@ UNIQUES = [
      "Heat: each Combo hit you land without being hit adds Heat (%d at most). Past that, the next hit vents a Molten Slam for %d%% of your hit in a %d px ring, burning, and starts again. Getting hit resets it."),
     ("ashen_step_boots", "Ashen Step Boots", "demon_ashwitch", "wizard", "data/armor/starweaver/starweaver_pants.tres",
      "armor", "ash_step", [220, 3], [F, F],
-     "Ash Step: your Dodge blinks %d px (same cost, same invulnerable frames) and leaves an ash cloud for %d seconds that burns whoever stands in it."),
+     "Ash Step: your Dodge blinks %d px (same cost, and you are safe while you blink) and leaves an ash cloud for %d seconds that burns whoever stands in it."),
     ("wardens_chainhook", "Warden's Chainhook", "demon_pitwarden", "gladiator", "data/weapons/bloodsand_axe/imperator_axe.tres",
      "weapon", "hook", [120, 15], [F, T],
      "Hook: your Unique pulls the first enemy it hits %d px toward you. A boss cannot be pulled: the hook bites for %d%% more damage instead."),
@@ -107,7 +107,7 @@ UNIQUES = [
      "Ink Burn: your Unique sets every enemy within %d px of the target burning, as the Cartographer's ink does."),
     ("red_maw_gauntlets", "Red Maw Gauntlets", "orc_gorthak", "monk", "data/armor/ascended/ascended_gloves.tres",
      "armor", "line_break", [60, 8, 5], [T, F, F],
-     "Line Breaker: your melee hit on a guard breaks it: a block lets %d%% of the hit through, cannot be raised again for %d tenths of a second and gives no counter; a shield wall takes the hit whole. It rests %d seconds."),
+     "Line Breaker: your melee hit on a guard breaks it: a block lets %d%% of the hit through, cannot be raised again for %d tenths of a second; a shield wall takes the hit whole. It rests %d seconds."),
     ("cinderwicks_ledger", "Cinderwick's Ledger", "demon_cinderwick", "wizard", "data/armor/starweaver/starweaver_gloves.tres",
      "armor", "brand", [60], [T],
      "Brand: your Combo hits sear the target with a contract's brand (burning); a Special that hits a burning enemy deals %d%% more."),
@@ -175,7 +175,22 @@ def requirement_of(boss, archetype, base_file):
 
 # Gear cuts (docs/content/gear-cuts-spec.md): the Cleric's armor uniques carry one; a weapon carries none.
 UNIQUE_CUTS = {"warchanters_greaves": "shepherd", "brimstone_veil": "shepherd", "glacial_grasp": "battle_priest",
-               "stoneskin_slab": "warden"}
+               "stoneskin_slab": "warden",
+               "ribcage_of_the_bone_king": "wall", "skullbanner_helm": "wall", "boulderchin_rockhide_greaves": "quake",
+               "cinder_quill_gloves": "hunter", "helm_of_bombardment": "volley", "hakkas_feast_plate": "volley",
+               "wyrmwing_mantle": "trapper",
+               "cinderwicks_ledger": "fire", "ashen_step_boots": "fire", "choirmasters_mantle": "summoner",
+               "mossback_bark_greaves": "beast", "cartographers_inked_vestments": "grove", "skyfathers_crown": "wild",
+               "aegis_of_the_grave_knight": "templar", "siegebreaker_greaves": "templar",
+               "knells_tolling_gauntlets": "chaplain", "magistrates_gavel_helm": "zeal",
+               "cleaver_twins_gauntlets": "champion", "marrows_plume": "skirmisher", "crown_of_nails": "showman",
+               "axels_reforged_greaves": "showman",
+               "bogrot_gauntlets": "blade", "greasetooth_slick_apron": "blade", "bracers_of_the_ice_troll": "shadow",
+               "veil_of_the_hollow_queen": "phantom",
+               "gloves_of_the_grasping_dead": "sage", "stalagmaw_cave_in_greaves": "sage",
+               "priests_venom_vestment": "cantor", "bonecallers_skullmask": "illuminator",
+               "drakeheel_greaves": "reaper", "stormcallers_wraps": "reaper", "red_maw_gauntlets": "reaper",
+               "cairn_gauntlets": "abbot", "ash_contract_gloves": "wheel"}
 
 
 def piece(uid, name, base_file, kind, requirement):
