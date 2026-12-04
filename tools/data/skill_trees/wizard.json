@@ -1,0 +1,1442 @@
+{
+ "styles": {
+  "wizard": [
+   {
+    "id": "fire",
+    "name": "Fire",
+    "text": "Burning and bursts."
+   },
+   {
+    "id": "frost_force",
+    "name": "Frost and force",
+    "text": "Slows, Roots and shoves."
+   },
+   {
+    "id": "summoner",
+    "name": "Summoner",
+    "text": "Familiars and things that stay."
+   }
+  ]
+ },
+ "trees": {
+  "res://data/specials/ember_motes.tres": {
+   "nodes": [
+    {
+     "id": "hot",
+     "name": "Hotter Embers",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Kindling",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "orbit",
+     "name": "Wider Orbit",
+     "text": "The motes circle 12% wider a rank.",
+     "fx": {
+      "span": 12
+     },
+     "parent": "hot",
+     "ranks": 2
+    },
+    {
+     "id": "linger",
+     "name": "Lingering Embers",
+     "text": "The motes last 15% longer a rank.",
+     "fx": {
+      "duration": 15
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "fire_shield",
+     "name": "Fire Shield",
+     "text": "Whoever hits you is set Burning while the motes last (4 seconds). Costs 10 more Mana.",
+     "fx": {
+      "shield_burn": true,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "fire"
+    },
+    {
+     "id": "launched_motes",
+     "name": "Launched Motes",
+     "text": "The three motes fly at the nearest enemies at once and burst on them for 4 times the damage each.",
+     "fx": {
+      "launch": true,
+      "damage": 300
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "ember_sprites",
+     "name": "Ember Sprites",
+     "text": "The motes leave you and hunt enemies on their own for 4 seconds. Costs 10 more Mana.",
+     "fx": {
+      "hunt": true,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "summoner"
+    }
+   ],
+   "default_capstone": "launched_motes"
+  },
+  "res://data/specials/arcane_bolt.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharper Bolt",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Thrifty Bolt",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "far",
+     "name": "Farther Flight",
+     "text": "The bolt flies 15% faster a rank.",
+     "fx": {
+      "range": 15
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "wide",
+     "name": "Wider Bolt",
+     "text": "The bolt is 15% wider a rank.",
+     "fx": {
+      "span": 15
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "arcane_barrage",
+     "name": "Arcane Barrage",
+     "text": "No cast bar: three bolts in a fan, each half as strong. Costs 15 more Mana and has a 3 second cooldown.",
+     "fx": {
+      "instant": true,
+      "cooldown": 180,
+      "shots": 3,
+      "shot_fan": true,
+      "shot_percent": 50,
+      "mana_add": 15
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "piercing_bolt",
+     "name": "Piercing Bolt",
+     "text": "The bolt goes through everyone in its line.",
+     "fx": {
+      "pierce": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "frost_force"
+    },
+    {
+     "id": "unstable_bolt",
+     "name": "Unstable Bolt",
+     "text": "The bolt bursts where it lands, hitting everyone within 80 pixels for the full damage.",
+     "fx": {
+      "end_burst": 100,
+      "end_radius": 80
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "fire"
+    }
+   ],
+   "default_capstone": "piercing_bolt"
+  },
+  "res://data/specials/spirit_owl.tres": {
+   "nodes": [
+    {
+     "id": "keen",
+     "name": "Keener Owl",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Thrifty Summons",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "hunt",
+     "name": "Longer Hunt",
+     "text": "The owl stays 15% longer a rank.",
+     "fx": {
+      "duration": 15
+     },
+     "parent": "keen",
+     "ranks": 2
+    },
+    {
+     "id": "sight",
+     "name": "Far Sight",
+     "text": "The owl sees and flies 20% farther a rank.",
+     "fx": {
+      "range": 20
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "parliament",
+     "name": "Parliament",
+     "text": "Two owls at 60% of the damage each. Costs 10 more Mana.",
+     "fx": {
+      "count": 2,
+      "count_percent": 60,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "summoner"
+    },
+    {
+     "id": "frost_owl",
+     "name": "Frost Owl",
+     "text": "The owl's dives Slow what they hit. Adds a 3 second cooldown.",
+     "fx": {
+      "set_status": "slowed",
+      "cooldown": 180
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "frost_force"
+    },
+    {
+     "id": "watchful_owl",
+     "name": "Watchful Owl",
+     "text": "The owl circles you and dives only at enemies that come within 140 pixels of you.",
+     "fx": {
+      "guard": 140
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    }
+   ],
+   "default_capstone": "frost_owl"
+  },
+  "res://data/specials/frost_circle.tres": {
+   "nodes": [
+    {
+     "id": "bite",
+     "name": "Biting Frost",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Thaw Quickly",
+     "text": "8% shorter cooldown a rank.",
+     "fx": {
+      "cooldown_cut": 8
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Ring",
+     "text": "The ring is 12% wider a rank.",
+     "fx": {
+      "span": 12
+     },
+     "parent": "bite",
+     "ranks": 2
+    },
+    {
+     "id": "deep",
+     "name": "Deeper Cold",
+     "text": "The Slow lasts 25% longer a rank.",
+     "fx": {
+      "status": 25
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "deep_freeze",
+     "name": "Deep Freeze",
+     "text": "When the ring ends it Roots everyone inside and hits them for 30% of its damage. Cooldown 2 seconds longer.",
+     "fx": {
+      "expire_burst": 30,
+      "expire_status": "rooted",
+      "cooldown": 480
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "frost_force"
+    },
+    {
+     "id": "shattering_ice",
+     "name": "Shattering Ice",
+     "text": "When the ring ends it bursts for 3 times its damage over its whole area.",
+     "fx": {
+      "expire_burst": 300
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "fire"
+    },
+    {
+     "id": "frozen_ground",
+     "name": "Frozen Ground",
+     "text": "Twice as wide and lasts twice as long, but Slows less.",
+     "fx": {
+      "span": 100,
+      "zone_long": 100,
+      "swap_status": "chilled"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "summoner"
+    }
+   ],
+   "default_capstone": "shattering_ice"
+  },
+  "res://data/specials/flame_stride.tres": {
+   "nodes": [
+    {
+     "id": "hot",
+     "name": "Hotter Carpet",
+     "text": "The carpet hits 10% harder a rank.",
+     "fx": {
+      "trail_damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Frugal Stride",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Carpet",
+     "text": "The carpet is 15% wider a rank.",
+     "fx": {
+      "trail_span": 15
+     },
+     "parent": "hot",
+     "ranks": 2
+    },
+    {
+     "id": "long",
+     "name": "Longer Burn",
+     "text": "The carpet burns 20% longer a rank.",
+     "fx": {
+      "trail_seconds": 20
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "blink",
+     "name": "Blink",
+     "text": "No fire: the stride goes twice as far. Costs 10 more Mana.",
+     "fx": {
+      "no_trail": true,
+      "move": 100,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "wildfire",
+     "name": "Wildfire",
+     "text": "The carpet starts 20% wider and spreads 30 pixels wider each second it burns.",
+     "fx": {
+      "trail_span": 20,
+      "trail_grow": 30
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "fire"
+    },
+    {
+     "id": "fire_elemental",
+     "name": "Fire Elemental",
+     "text": "A flame elemental rises where the stride ends and hunts for 6 seconds. Costs 10 more Mana.",
+     "fx": {
+      "companion": true,
+      "companion_at_end": true,
+      "companion_look": "phoenix",
+      "companion_damage": 12,
+      "companion_seconds": 6,
+      "companion_radius": 22,
+      "companion_status": "burning",
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "summoner"
+    }
+   ],
+   "default_capstone": "wildfire"
+  },
+  "res://data/specials/chain_lightning.tres": {
+   "nodes": [
+    {
+     "id": "spark",
+     "name": "Sharper Spark",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Quick Charge",
+     "text": "8% shorter cooldown a rank.",
+     "fx": {
+      "cooldown_cut": 8
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "pin",
+     "name": "Longer Pin",
+     "text": "The Root lasts 25% longer a rank.",
+     "fx": {
+      "status": 25
+     },
+     "parent": "spark",
+     "ranks": 2
+    },
+    {
+     "id": "reach",
+     "name": "Farther Reach",
+     "text": "The bolt flies 15% farther a rank.",
+     "fx": {
+      "range": 15
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "forked_lightning",
+     "name": "Forked Lightning",
+     "text": "In place of a line: it hits one enemy, then jumps to 3 more near each other, each 25% weaker. Costs 10 more Mana.",
+     "fx": {
+      "chain_jump": 3,
+      "chain_falloff": 25,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "overcharge",
+     "name": "Overcharge",
+     "text": "A 50% longer cast, twice the damage.",
+     "fx": {
+      "cast_time": 50,
+      "damage": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "fire"
+    },
+    {
+     "id": "static_field",
+     "name": "Static Field",
+     "text": "Leaves the line charged for 3 seconds: three fields that Slow and hit for 30% of the damage. Costs 10 more Mana.",
+     "fx": {
+      "line_zone": 3,
+      "line_spacing": 130,
+      "line_seconds": 3,
+      "line_radius": 60,
+      "line_status": "slowed",
+      "line_damage": 30,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "frost_force"
+    }
+   ],
+   "default_capstone": "overcharge"
+  },
+  "res://data/specials/gravity_well.tres": {
+   "nodes": [
+    {
+     "id": "heavy",
+     "name": "Heavier Well",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Thrifty Well",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Well",
+     "text": "The well is 12% wider a rank.",
+     "fx": {
+      "span": 12
+     },
+     "parent": "heavy",
+     "ranks": 2
+    },
+    {
+     "id": "hold",
+     "name": "Longer Hold",
+     "text": "The well lasts 12% longer a rank.",
+     "fx": {
+      "zone_long": 12
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "crushing_well",
+     "name": "Crushing Well",
+     "text": "When it ends it bursts for 4 times its damage over its whole area.",
+     "fx": {
+      "expire_burst": 400
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "fire"
+    },
+    {
+     "id": "wandering_well",
+     "name": "Wandering Well",
+     "text": "The well drifts toward the nearest enemies at 70 pixels a second. Costs 10 more Mana.",
+     "fx": {
+      "drift": 70,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "summoner"
+    },
+    {
+     "id": "heavy_well",
+     "name": "Heavy Well",
+     "text": "Everyone inside is also Slowed. Adds a 3 second cooldown.",
+     "fx": {
+      "set_status": "slowed",
+      "cooldown": 180
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "frost_force"
+    }
+   ],
+   "default_capstone": "crushing_well"
+  },
+  "res://data/specials/force_push.tres": {
+   "nodes": [
+    {
+     "id": "shove",
+     "name": "Harder Shove",
+     "text": "Pushes 15% farther a rank.",
+     "fx": {
+      "knock": 15
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Quick Gesture",
+     "text": "8% shorter cooldown a rank.",
+     "fx": {
+      "cooldown_cut": 8
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "sharp",
+     "name": "Sharper Force",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "shove",
+     "ranks": 2
+    },
+    {
+     "id": "wide",
+     "name": "Wider Wave",
+     "text": "The wave is 15% wider a rank.",
+     "fx": {
+      "span": 15
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "force_wave",
+     "name": "Force Wave",
+     "text": "The wave goes through everyone in front of you, not just the first, and is 50% wider.",
+     "fx": {
+      "pierce": true,
+      "span": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "frost_force"
+    },
+    {
+     "id": "force_pull",
+     "name": "Force Pull",
+     "text": "Pulls enemies to you instead of pushing them.",
+     "fx": {
+      "pull": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "repel",
+     "name": "Repel",
+     "text": "No cast bar: pushes everyone within 130 pixels of you. The cooldown is doubled.",
+     "fx": {
+      "instant": true,
+      "around": 130,
+      "cooldown_cut": -100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    }
+   ],
+   "default_capstone": "force_wave"
+  },
+  "res://data/specials/glacier_spikes.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharper Spikes",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Quick Frost",
+     "text": "8% shorter cooldown a rank.",
+     "fx": {
+      "cooldown_cut": 8
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "far",
+     "name": "Farther Spikes",
+     "text": "The spikes fly 12% farther a rank.",
+     "fx": {
+      "range": 12
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "chill",
+     "name": "Deeper Chill",
+     "text": "The Root lasts 25% longer a rank.",
+     "fx": {
+      "status": 25
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "ice_wall",
+     "name": "Ice Wall",
+     "text": "Where the spikes end they stay 4 seconds as a wall that blocks the way.",
+     "fx": {
+      "wall": 80,
+      "wall_seconds": 4
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "frost_force"
+    },
+    {
+     "id": "ring_of_spikes",
+     "name": "Ring of Spikes",
+     "text": "The spikes erupt in a ring around you (120 pixels) instead of flying forward. Costs 10 more Mana.",
+     "fx": {
+      "around": 120,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "shatter",
+     "name": "Shatter",
+     "text": "The spikes burst where they end, hitting everyone within 90 pixels for the full damage.",
+     "fx": {
+      "end_burst": 100,
+      "end_radius": 90
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "fire"
+    }
+   ],
+   "default_capstone": "shatter"
+  },
+  "res://data/specials/blink_nova.tres": {
+   "nodes": [
+    {
+     "id": "nova",
+     "name": "Bigger Nova",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Quick Return",
+     "text": "8% shorter cooldown a rank.",
+     "fx": {
+      "cooldown_cut": 8
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Burst",
+     "text": "The burst is 12% wider a rank.",
+     "fx": {
+      "span": 12
+     },
+     "parent": "nova",
+     "ranks": 2
+    },
+    {
+     "id": "far",
+     "name": "Farther Blink",
+     "text": "The blink goes 12% farther a rank.",
+     "fx": {
+      "move": 12
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "double_blink",
+     "name": "Double Blink",
+     "text": "Two charges: blink again within 3 seconds with no cooldown wait.",
+     "fx": {
+      "charges": 2
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "nova_both_ends",
+     "name": "Nova at Both Ends",
+     "text": "Also bursts where you leave from. Costs 10 more Mana.",
+     "fx": {
+      "start_burst": 100,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "fire"
+    },
+    {
+     "id": "mirror",
+     "name": "Mirror",
+     "text": "Leaves an image where you stood: for 3 seconds enemies aim at it.",
+     "fx": {
+      "mirror": 3
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "summoner"
+    }
+   ],
+   "default_capstone": "double_blink"
+  },
+  "res://data/specials/prism_lance.tres": {
+   "nodes": [
+    {
+     "id": "bright",
+     "name": "Brighter Lance",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Quick Focus",
+     "text": "8% shorter cooldown a rank.",
+     "fx": {
+      "cooldown_cut": 8
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thick",
+     "name": "Thicker Ray",
+     "text": "The ray is 12% wider a rank.",
+     "fx": {
+      "span": 12
+     },
+     "parent": "bright",
+     "ranks": 2
+    },
+    {
+     "id": "far",
+     "name": "Farther Ray",
+     "text": "The ray flies 12% farther a rank.",
+     "fx": {
+      "range": 12
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "prism_split",
+     "name": "Prism Split",
+     "text": "Three thinner rays in a fan, each 60% of the damage. Costs 15 more Mana.",
+     "fx": {
+      "shots": 3,
+      "shot_fan": true,
+      "shot_percent": 60,
+      "span": -30,
+      "mana_add": 15
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "focused_ray",
+     "name": "Focused Ray",
+     "text": "The ray stops at the first enemy it hits and hits it for twice the damage.",
+     "fx": {
+      "single": true,
+      "damage": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "fire"
+    },
+    {
+     "id": "rainbow_bridge",
+     "name": "Rainbow Bridge",
+     "text": "The ground the ray crosses Slows for 3 seconds: four fields that hit for 20% of the damage. Costs 10 more Mana.",
+     "fx": {
+      "line_zone": 4,
+      "line_spacing": 140,
+      "line_seconds": 3,
+      "line_radius": 55,
+      "line_status": "slowed",
+      "line_damage": 20,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "frost_force"
+    }
+   ],
+   "default_capstone": "focused_ray"
+  },
+  "res://data/specials/black_hole.tres": {
+   "nodes": [
+    {
+     "id": "deep",
+     "name": "Deeper Hole",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Quick Collapse",
+     "text": "8% shorter cooldown a rank.",
+     "fx": {
+      "cooldown_cut": 8
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Hole",
+     "text": "The hole is 10% wider a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "deep",
+     "ranks": 2
+    },
+    {
+     "id": "hold",
+     "name": "Longer Hold",
+     "text": "The hole lasts 12% longer a rank.",
+     "fx": {
+      "zone_long": 12
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "supernova",
+     "name": "Supernova",
+     "text": "Ends in a huge burst for 5 times its damage over its whole area. Costs 20 more Mana.",
+     "fx": {
+      "expire_burst": 500,
+      "mana_add": 20
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "fire"
+    },
+    {
+     "id": "event_horizon",
+     "name": "Event Horizon",
+     "text": "Whoever is within 45 pixels of the centre is Rooted too. Cooldown 2 seconds longer.",
+     "fx": {
+      "core_radius": 45,
+      "core_status": "rooted",
+      "cooldown": 480
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "frost_force"
+    },
+    {
+     "id": "twin_holes",
+     "name": "Twin Holes",
+     "text": "Two smaller holes (60% of the damage, 35% smaller) on the two nearest enemies. Costs 15 more Mana.",
+     "fx": {
+      "shots": 2,
+      "shot_percent": 60,
+      "span": -35,
+      "mana_add": 15
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "summoner"
+    }
+   ],
+   "default_capstone": "event_horizon"
+  },
+  "res://data/supers/fire_carpet.tres": {
+   "nodes": [
+    {
+     "id": "hot",
+     "name": "Hotter Carpet",
+     "text": "The carpet hits 10% harder a rank.",
+     "fx": {
+      "trail_damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Carpet",
+     "text": "The carpet is 12% wider a rank.",
+     "fx": {
+      "trail_span": 12
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "long",
+     "name": "Longer Burn",
+     "text": "The carpet burns 20% longer a rank.",
+     "fx": {
+      "trail_seconds": 20
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "phoenix_ride",
+     "name": "Phoenix Ride",
+     "text": "You ride a phoenix: the wave runs 30% farther and bursts where you jump off for 4 times the damage.",
+     "fx": {
+      "land_burst": 400,
+      "move": 30
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "fire"
+    },
+    {
+     "id": "ring_of_fire",
+     "name": "Ring of Fire",
+     "text": "At the end of the path a ring of fire (240 pixels wide) closes for 5 seconds that nothing can cross.",
+     "fx": {
+      "ring": 240,
+      "ring_seconds": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "frost_force"
+    },
+    {
+     "id": "living_flame",
+     "name": "Living Flame",
+     "text": "Three fire sprites rise at the end of the carpet and hunt for 8 seconds.",
+     "fx": {
+      "companion": true,
+      "companion_at_end": true,
+      "companion_count": 3,
+      "companion_look": "phoenix",
+      "companion_damage": 8,
+      "companion_seconds": 8,
+      "companion_status": "burning"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "summoner"
+    }
+   ],
+   "default_capstone": "phoenix_ride"
+  },
+  "res://data/supers/owl_parliament.tres": {
+   "nodes": [
+    {
+     "id": "keen",
+     "name": "Keener Owls",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "hunt",
+     "name": "Longer Hunt",
+     "text": "The owls stay 15% longer a rank.",
+     "fx": {
+      "duration": 15
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "wide",
+     "name": "Wider Wings",
+     "text": "The owls are 12% bigger a rank.",
+     "fx": {
+      "span": 12
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "great_horned_owl",
+     "name": "Great Horned Owl",
+     "text": "One giant owl hunts for 6 seconds, 2.5 times as strong, and you move 30% faster for 3 seconds.",
+     "fx": {
+      "count": 1,
+      "count_percent": 250,
+      "span": 80,
+      "duration": -40,
+      "self_status": "uplifted"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "summoner"
+    },
+    {
+     "id": "night_court",
+     "name": "Night Court",
+     "text": "Four small owls at half the damage each.",
+     "fx": {
+      "count": 4,
+      "count_percent": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "summoner"
+    },
+    {
+     "id": "snow_owls",
+     "name": "Snow Owls",
+     "text": "The owls' dives leave frost that Slows.",
+     "fx": {
+      "set_status": "slowed"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "frost_force"
+    }
+   ],
+   "default_capstone": "snow_owls"
+  },
+  "res://data/supers/blizzard.tres": {
+   "nodes": [
+    {
+     "id": "cold",
+     "name": "Colder Storm",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Storm",
+     "text": "The storm is 10% wider a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "long",
+     "name": "Longer Storm",
+     "text": "The storm lasts 12% longer a rank.",
+     "fx": {
+      "zone_long": 12
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "ice_age",
+     "name": "Ice Age",
+     "text": "The whole field (2.5 times as wide), 45% weaker, for 8 seconds.",
+     "fx": {
+      "span": 150,
+      "damage": -45,
+      "zone_long": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "frost_force"
+    },
+    {
+     "id": "hailstones",
+     "name": "Hailstones",
+     "text": "Great stones fall inside every half second, bursting over 70 pixels for 60% of the damage.",
+     "fx": {
+      "hail": 60,
+      "hail_interval": 30,
+      "hail_radius": 70
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "fire"
+    },
+    {
+     "id": "snowman",
+     "name": "Snowman",
+     "text": "An ice golem forms in the eye of the storm and fights for 5 seconds.",
+     "fx": {
+      "companion": true,
+      "companion_look": "wisp",
+      "companion_damage": 14,
+      "companion_seconds": 5,
+      "companion_radius": 30,
+      "companion_speed": 140,
+      "companion_status": "slowed"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "summoner"
+    }
+   ],
+   "default_capstone": "ice_age"
+  },
+  "res://data/supers/hyperbeam.tres": {
+   "nodes": [
+    {
+     "id": "bright",
+     "name": "Brighter Beam",
+     "text": "The beam hits 10% harder a rank.",
+     "fx": {
+      "damage": 10,
+      "trail_damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Beam",
+     "text": "The beam is 12% wider a rank.",
+     "fx": {
+      "span": 12,
+      "trail_span": 12
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "thrift",
+     "name": "Frugal Beam",
+     "text": "10% less of the Super gauge a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "prism",
+     "name": "Prism",
+     "text": "Every enemy the beam hits splits two thinner beams off, each 40% of the damage.",
+     "fx": {
+      "split": 40
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "frost_force"
+    },
+    {
+     "id": "overload",
+     "name": "Overload",
+     "text": "Charge about a second longer for 2.5 times the damage.",
+     "fx": {
+      "startup": 70,
+      "damage": 150,
+      "trail_damage": 150
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "fire"
+    },
+    {
+     "id": "twin_cast",
+     "name": "Twin Cast",
+     "text": "A mirror image 220 pixels to your side fires a second opening beam at 60% of the damage.",
+     "fx": {
+      "twin": 220,
+      "twin_percent": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "summoner"
+    }
+   ],
+   "default_capstone": "prism"
+  },
+  "res://data/supers/apocalypse_dragon.tres": {
+   "nodes": [
+    {
+     "id": "hot",
+     "name": "Hotter Flames",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "hunt",
+     "name": "Longer Hunt",
+     "text": "The dragon stays 12% longer a rank.",
+     "fx": {
+      "duration": 12
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "big",
+     "name": "Greater Dragon",
+     "text": "The dragon is 12% bigger a rank.",
+     "fx": {
+      "span": 12
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "hydra",
+     "name": "Hydra",
+     "text": "Three smaller dragons at 60% of the damage each.",
+     "fx": {
+      "count": 3,
+      "count_percent": 60,
+      "span": -25
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "summoner"
+    },
+    {
+     "id": "dragonfall",
+     "name": "Dragonfall",
+     "text": "No hunt: the dragon dives from the sky once, seven fiery strikes over the field for 4 times the damage each.",
+     "fx": {
+      "dive": true,
+      "damage": 300
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "fire"
+    },
+    {
+     "id": "frost_wyrm",
+     "name": "Frost Wyrm",
+     "text": "Its breath freezes solid: every bite Roots.",
+     "fx": {
+      "swap_status": "rooted"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "frost_force"
+    }
+   ],
+   "default_capstone": "hydra"
+  }
+ }
+}

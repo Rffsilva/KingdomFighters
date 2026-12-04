@@ -41,6 +41,12 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		_walk_to_goal(f, input)
 		return input
 	var t := sim.fighters[target_index]
+	if t.decoy_ticks > 0:
+		# A Mirror's image (ActionData.mirror_ticks): the monster aims at where the image stands.
+		var image := FighterState.new(t.stats)
+		image.pos = t.decoy_pos
+		image.facing = t.facing
+		t = image
 	var d := t.pos - f.pos
 	var toward := Facing.from_offset(d.x, d.y)
 	var away := Facing.from_offset(-d.x, -d.y)
