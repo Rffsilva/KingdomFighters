@@ -17,6 +17,23 @@
     "name": "Warden",
     "text": "Holds ground with zones and control."
    }
+  ],
+  "druid": [
+   {
+    "id": "beast",
+    "name": "Beast",
+    "text": "Strength: tank and maul."
+   },
+   {
+    "id": "grove",
+    "name": "Grove",
+    "text": "Intelligence: roots, thorns, familiars."
+   },
+   {
+    "id": "wild",
+    "name": "Wild",
+    "text": "Fused: your blows and your nature feed each other."
+   }
   ]
  },
  "xp_per_level": 1000,
@@ -6504,7 +6521,7 @@
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Fangs",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -6513,99 +6530,90 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "last",
+     "name": "Longer Hunt",
+     "text": "The wolf stays 15% longer a rank.",
      "fx": {
-      "area": 10
+      "duration": 15
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "ruin",
+     "name": "Deeper Bite",
+     "text": "Bleeding lasts 30% longer a rank.",
      "fx": {
-      "invuln": 4
+      "status": 30
      },
-     "parent": "power",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "guard_wolf",
+     "name": "Guard Wolf",
+     "text": "The wolf's bites taunt: what it bites turns on you for 5 seconds.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "taunt": 5
      },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
-     "fx": {
-      "aftershock": 40
-     },
-     "parent": "reach",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "beast"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "pack_of_two",
+     "name": "Pack of Two",
+     "text": "Two wolves, each at 60% damage. Costs 10 more Mana.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "shots": 2,
+      "shot_percent": 60,
+      "shot_fan": true,
+      "mana_add": 10
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "grove"
+    },
+    {
+     "id": "hunting_bond",
+     "name": "Hunting Bond",
+     "text": "For 7 seconds each weapon hit you land makes the wolf bite that enemy too, for 120% of its bite.",
+     "fx": {
+      "echo_seconds": 7,
+      "echo_percent": 120
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wild"
     }
    ],
    "default": [
     "power",
-    "reach",
-    "haste",
-    "brace",
-    "force",
-    "aftershock"
-   ]
+    "cool",
+    "last",
+    "ruin"
+   ],
+   "default_capstone": "hunting_bond"
   },
   "res://data/specials/oak_bash.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
-     "text": "+10% damage a rank.",
+     "name": "Heavier Blow",
+     "text": "+10% damage to both parts a rank.",
      "fx": {
       "damage": 10
      },
@@ -6613,95 +6621,90 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
-    },
-    {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
-     "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
-     "fx": {
-      "area": 10
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
-     "fx": {
-      "invuln": 4
-     },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "pull",
-     "name": "Gathering",
-     "text": "Pulls enemies in instead of pushing them.",
-     "fx": {
-      "pull": true
-     },
-     "parent": "force",
-     "ranks": 1
-    },
-    {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "brace",
-     "ranks": 1
+     "ranks": 3
     },
     {
      "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "name": "Deeper Roots",
+     "text": "The roots hold lasts 25% longer a rank.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "status": 25
      },
-     "parent": "pull",
+     "parent": "power",
      "ranks": 2
+    },
+    {
+     "id": "rest",
+     "name": "Quick Recovery",
+     "text": "Cooldown 15% shorter a rank.",
+     "fx": {
+      "cooldown_cut": 15
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "breaker",
+     "name": "Breaker",
+     "text": "No roots and no cooldown: the blow hits twice as hard on an enemy that is already held (Rooted).",
+     "fx": {
+      "no_roots": true,
+      "held_bonus": 100,
+      "cooldown_cut": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "beast"
+    },
+    {
+     "id": "deep_roots",
+     "name": "Deep Roots",
+     "text": "The roots spread to every enemy within 90 px of the target. Costs 10 more Mana.",
+     "fx": {
+      "spread": 90,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "grove"
+    },
+    {
+     "id": "overgrowth",
+     "name": "Overgrowth",
+     "text": "For 6 seconds each weapon hit you land on the held enemy makes the roots burst for 150% of their damage.",
+     "fx": {
+      "echo_seconds": 6,
+      "echo_percent": 150,
+      "echo_need": "rooted"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wild"
     }
    ],
    "default": [
     "power",
-    "force",
-    "haste",
-    "reach",
-    "brace",
-    "pull",
-    "mark",
-    "ruin"
-   ]
+    "cool",
+    "ruin",
+    "rest"
+   ],
+   "default_capstone": "overgrowth"
   },
   "res://data/specials/bramble_snare.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Thornier",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -6710,382 +6713,365 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
-    },
-    {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
-     "fx": {
-      "area": 10
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
-     "fx": {
-      "invuln": 4
-     },
-     "parent": "power",
-     "ranks": 2
+     "ranks": 3
     },
     {
      "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "name": "Tighter Hold",
+     "text": "The hold lasts 25% longer a rank.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "status": 25
      },
-     "parent": "haste",
-     "ranks": 2
+     "parent": "power",
+     "ranks": 3
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "rest",
+     "name": "Quick Brambles",
+     "text": "Cooldown 10% shorter a rank.",
      "fx": {
-      "mark": 15
+      "cooldown_cut": 10
      },
-     "parent": "reach",
+     "parent": "cool",
      "ranks": 1
     },
     {
-     "id": "mend",
-     "name": "Warming",
-     "text": "Mends you as you cast it.",
+     "id": "thorned_snare",
+     "name": "Thorned Snare",
+     "text": "The brambles also Poison: 150% of the hit over 5 seconds.",
      "fx": {
-      "mend": 16
+      "venom": 150,
+      "venom_seconds": 5
      },
-     "parent": "ruin",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "grove"
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "bramble_field",
+     "name": "Bramble Field",
+     "text": "Holds every enemy within 110 px of the target, for half as long. Costs 10 more Mana.",
      "fx": {
-      "range": 10
+      "spread": 110,
+      "spread_percent": 50,
+      "mana_add": 10
      },
-     "parent": "mark",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "grove"
+    },
+    {
+     "id": "hunters_snare",
+     "name": "Hunter's Snare",
+     "text": "For 6 seconds your weapon hits do 30% more to the held enemy.",
+     "fx": {
+      "echo_seconds": 6,
+      "echo_hit_percent": 30,
+      "echo_need": "rooted"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wild"
     }
    ],
    "default": [
     "power",
-    "reach",
-    "haste",
-    "brace",
+    "cool",
     "ruin",
-    "mark",
-    "mend",
-    "range"
-   ]
+    "rest"
+   ],
+   "default_capstone": "thorned_snare"
   },
   "res://data/specials/spear_lunge_beast.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Point",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
-     },
-     "parent": "",
-     "ranks": 3
-    },
-    {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
-     "fx": {
-      "startup": -1,
-      "recovery": -2
-     },
-     "parent": "",
-     "ranks": 2
-    },
-    {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
-     "fx": {
-      "range": 10
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
-     "fx": {
-      "invuln": 4
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
-     "fx": {
-      "area": 10
-     },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "unflinch",
-     "name": "Unflinching",
-     "text": "Hits cannot stop the cast.",
-     "fx": {
-      "hyperarmor": 50
-     },
-     "parent": "range",
-     "ranks": 1
-    },
-    {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
-     "fx": {
-      "add_status": true
-     },
-     "parent": "reach",
-     "ranks": 1
-    },
-    {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "unflinch",
-     "ranks": 1
-    }
-   ],
-   "default": [
-    "power",
-    "range",
-    "haste",
-    "brace",
-    "reach",
-    "unflinch",
-    "afflict",
-    "mark"
-   ]
-  },
-  "res://data/specials/bear_form_charge.tres": {
-   "nodes": [
-    {
-     "id": "power",
-     "name": "Sharpened",
-     "text": "+10% damage a rank.",
-     "fx": {
-      "damage": 10
-     },
-     "parent": "",
-     "ranks": 3
-    },
-    {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
-     "fx": {
-      "startup": -1,
-      "recovery": -2
-     },
-     "parent": "",
-     "ranks": 2
-    },
-    {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
-     "fx": {
-      "range": 10
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
-     "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
-     "fx": {
-      "invuln": 4
-     },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "range",
-     "ranks": 1
-    },
-    {
-     "id": "last",
-     "name": "Lasting",
-     "text": "Stays out 25% longer a rank.",
-     "fx": {
-      "lasting": 25
-     },
-     "parent": "brace",
-     "ranks": 2
-    },
-    {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
-     "fx": {
-      "area": 10
-     },
-     "parent": "mark",
-     "ranks": 2
-    }
-   ],
-   "default": [
-    "power",
-    "range",
-    "haste",
-    "force",
-    "brace",
-    "mark",
-    "last",
-    "reach"
-   ]
-  },
-  "res://data/specials/thorn_carpet.tres": {
-   "nodes": [
-    {
-     "id": "potency",
-     "name": "Potency",
-     "text": "+10% healing and buff strength a rank.",
-     "fx": {
-      "heal": 10,
-      "buff_power": 10
      },
      "parent": "",
      "ranks": 3
     },
     {
      "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "cost": -8
+      "cost": -10
      },
      "parent": "",
      "ranks": 3
     },
     {
      "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "name": "Longer Lunge",
+     "text": "+10% range a rank.",
      "fx": {
       "range": 10
      },
-     "parent": "potency",
+     "parent": "power",
      "ranks": 2
     },
     {
-     "id": "reserve",
-     "name": "Reserve",
-     "text": "The buff lasts 15% longer a rank.",
+     "id": "force",
+     "name": "Heavier Drive",
+     "text": "+20% knockback a rank.",
      "fx": {
-      "buff": 15
-     },
-     "parent": "potency",
-     "ranks": 3
-    },
-    {
-     "id": "ward",
-     "name": "Warded",
-     "text": "6 guarded frames a rank.",
-     "fx": {
-      "invuln": 6
+      "knock": 20
      },
      "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "mend",
-     "name": "Warming",
-     "text": "Mends you as you cast it.",
+     "id": "impale",
+     "name": "Impale",
+     "text": "Pins the enemy (Rooted) in place of driving it back. 6 second cooldown.",
      "fx": {
-      "mend": 16
+      "set_status": "rooted",
+      "knock": -100,
+      "cooldown": 360
      },
-     "parent": "range",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "beast"
     },
     {
-     "id": "steady",
-     "name": "Steady",
-     "text": "+1 poise level for the buff.",
+     "id": "pounce",
+     "name": "Pounce",
+     "text": "Leaps over the crowd, 50% farther, through enemies. Costs 10 more Mana.",
      "fx": {
-      "buff_poise": 1
+      "range": 50,
+      "pass_through": true,
+      "mana_add": 10
      },
-     "parent": "ward",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "beast"
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cats_grace",
+     "name": "Cat's Grace",
+     "text": "For 6 seconds after it, your next spell with a cast bar has none.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "snap_next": 6
      },
-     "parent": "mend",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wild"
     }
    ],
    "default": [
-    "potency",
-    "range",
+    "power",
     "cool",
-    "reserve",
-    "ward",
-    "mend",
-    "steady",
-    "haste"
-   ]
+    "range",
+    "force"
+   ],
+   "default_capstone": "cats_grace"
+  },
+  "res://data/specials/bear_form_charge.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Heavier Charge",
+     "text": "+10% damage to the charge and the thorns a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "span",
+     "name": "Broader",
+     "text": "+10% wider a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "range",
+     "name": "Longer Run",
+     "text": "+10% range a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "bears_path",
+     "name": "Bear's Path",
+     "text": "Taunts everyone it tramples for 5 seconds.",
+     "fx": {
+      "taunt": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "beast"
+    },
+    {
+     "id": "thorn_wall",
+     "name": "Thorn Wall",
+     "text": "The thorns stay twice as long and Root whoever crosses them. Costs 10 more Mana.",
+     "fx": {
+      "trail_lasting": 100,
+      "trail_status": "rooted",
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "grove"
+    },
+    {
+     "id": "blooming_path",
+     "name": "Blooming Path",
+     "text": "Each enemy trampled makes the thorns laid after it hit 25% harder.",
+     "fx": {
+      "trail_grow": 25
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wild"
+    }
+   ],
+   "default": [
+    "power",
+    "cool",
+    "span",
+    "range"
+   ],
+   "default_capstone": "blooming_path"
+  },
+  "res://data/specials/thorn_carpet.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Thorns",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "trail_w",
+     "name": "Wider Carpet",
+     "text": "The carpet is 15% wider a rank.",
+     "fx": {
+      "trail_wider": 15
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "trail_l",
+     "name": "Longer Carpet",
+     "text": "The carpet lasts 20% longer a rank.",
+     "fx": {
+      "trail_lasting": 20
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "thorn_hide",
+     "name": "Thorn Hide",
+     "text": "No carpet: for 8 seconds the thorns grow on you and Poison whoever hits you.",
+     "fx": {
+      "no_trail": true,
+      "buff": 100,
+      "buff_thorns": "poisoned"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "beast"
+    },
+    {
+     "id": "creeping_thorns",
+     "name": "Creeping Thorns",
+     "text": "The carpet is 60% wider and lasts 50% longer. Costs 10 more Mana.",
+     "fx": {
+      "trail_wider": 60,
+      "trail_lasting": 50,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "grove"
+    },
+    {
+     "id": "thorn_burst",
+     "name": "Thorn Burst",
+     "text": "For 4 seconds your next weapon hit on a poisoned enemy bursts the thorns for 4 times their damage.",
+     "fx": {
+      "echo_seconds": 4,
+      "echo_percent": 400,
+      "echo_need": "poisoned",
+      "echo_hits": 1
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wild"
+    }
+   ],
+   "default": [
+    "power",
+    "cool",
+    "trail_w",
+    "trail_l"
+   ],
+   "default_capstone": "thorn_burst"
   },
   "res://data/specials/mauling_frenzy.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
-     "text": "+10% damage a rank.",
+     "name": "Savager",
+     "text": "+10% damage to the blows and the bites a rank.",
      "fx": {
       "damage": 10
      },
@@ -7093,20 +7079,19 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
      "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "name": "Wider Swing",
+     "text": "+10% area a rank.",
      "fx": {
       "area": 10
      },
@@ -7114,72 +7099,67 @@
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "rest",
+     "name": "Quick Return",
+     "text": "Cooldown 10% shorter a rank.",
      "fx": {
-      "invuln": 4
+      "cooldown_cut": 10
      },
-     "parent": "power",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
+     "id": "bloodlust",
+     "name": "Bloodlust",
+     "text": "Each blow comes 1 frame sooner than the one before.",
      "fx": {
-      "add_status": true
+      "rehit_ramp": 1
      },
-     "parent": "haste",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "beast"
     },
     {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "lingering_pack",
+     "name": "Lingering Pack",
+     "text": "Spirit wolves stay after the flurry and hunt for 4 more seconds. Costs 10 more Mana.",
      "fx": {
-      "aftershock": 40
+      "with_familiar": "wolf",
+      "familiar_seconds": 4,
+      "mana_add": 10
      },
-     "parent": "reach",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "grove"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "alpha",
+     "name": "Alpha",
+     "text": "The last blow calls the whole pack: three bites at once.",
      "fx": {
-      "mark": 15
+      "finish_bites": 3
      },
-     "parent": "afflict",
-     "ranks": 1
-    },
-    {
-     "id": "mend",
-     "name": "Warming",
-     "text": "Mends you as you cast it.",
-     "fx": {
-      "mend": 16
-     },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wild"
     }
    ],
    "default": [
     "power",
+    "cool",
     "reach",
-    "haste",
-    "brace",
-    "afflict",
-    "aftershock",
-    "mark",
-    "mend"
-   ]
+    "rest"
+   ],
+   "default_capstone": "alpha"
   },
   "res://data/specials/swarm_of_wasps.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Stings",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -7188,295 +7168,89 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
-     },
-     "parent": "",
-     "ranks": 2
-    },
-    {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
-     "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
-     "fx": {
-      "area": 10
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
-     "fx": {
-      "invuln": 4
-     },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "pull",
-     "name": "Gathering",
-     "text": "Pulls enemies in instead of pushing them.",
-     "fx": {
-      "pull": true
-     },
-     "parent": "force",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "power",
-     "ranks": 1,
-     "excludes": "snap"
-    },
-    {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
-     "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
-     },
-     "parent": "power",
-     "ranks": 1,
-     "excludes": "patient"
-    }
-   ],
-   "default": [
-    "power",
-    "force",
-    "haste",
-    "reach",
-    "brace",
-    "pull"
-   ]
-  },
-  "res://data/specials/grizzly_familiar.tres": {
-   "nodes": [
-    {
-     "id": "power",
-     "name": "Sharpened",
-     "text": "+10% damage a rank.",
-     "fx": {
-      "damage": 10
+      "cost": -10
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "last",
+     "name": "Longer Swarm",
+     "text": "The swarm stays 15% longer a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
-     },
-     "parent": "",
-     "ranks": 2
-    },
-    {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
-     "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
-     "fx": {
-      "area": 10
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
-     "fx": {
-      "invuln": 4
-     },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "force",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "power",
-     "ranks": 1,
-     "excludes": "snap"
-    },
-    {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
-     "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
-     },
-     "parent": "power",
-     "ranks": 1,
-     "excludes": "patient"
-    }
-   ],
-   "default": [
-    "power",
-    "force",
-    "haste",
-    "reach",
-    "brace",
-    "mark"
-   ]
-  },
-  "res://data/specials/primal_roar.tres": {
-   "nodes": [
-    {
-     "id": "power",
-     "name": "Sharpened",
-     "text": "+10% damage a rank.",
-     "fx": {
-      "damage": 10
-     },
-     "parent": "",
-     "ranks": 3
-    },
-    {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
-     "fx": {
-      "startup": -1,
-      "recovery": -2
-     },
-     "parent": "",
-     "ranks": 2
-    },
-    {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
-     "fx": {
-      "area": 10
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
-     "fx": {
-      "invuln": 4
+      "duration": 15
      },
      "parent": "power",
      "ranks": 2
     },
     {
      "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "name": "Deeper Venom",
+     "text": "Poison lasts 30% longer a rank.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "status": 30
      },
-     "parent": "haste",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "pull",
-     "name": "Gathering",
-     "text": "Pulls enemies in instead of pushing them.",
+     "id": "hive_guard",
+     "name": "Hive Guard",
+     "text": "You take 20% less damage for 4 seconds while it circles.",
      "fx": {
-      "pull": true
+      "guard": 20,
+      "guard_seconds": 4
      },
-     "parent": "reach",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "beast"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "sent_swarm",
+     "name": "Sent Swarm",
+     "text": "Flies to an enemy and stays on it. Costs 10 more Mana.",
      "fx": {
-      "mark": 15
+      "swarm_sent": true,
+      "mana_add": 10
      },
-     "parent": "ruin",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "grove"
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "hornets",
+     "name": "Hornets",
+     "text": "Two wasps in place of five; for 4 seconds each weapon hit you land makes them sting at once for 3 stings.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "swarm_count": 2,
+      "echo_seconds": 4,
+      "echo_percent": 300
      },
-     "parent": "pull",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wild"
     }
    ],
    "default": [
     "power",
-    "reach",
-    "haste",
-    "brace",
-    "ruin",
-    "pull",
-    "mark",
-    "force"
-   ]
+    "cool",
+    "last",
+    "ruin"
+   ],
+   "default_capstone": "hive_guard"
   },
-  "res://data/specials/primal_avatar.tres": {
+  "res://data/specials/grizzly_familiar.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Heavier Paws",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -7485,184 +7259,356 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "last",
+     "name": "Longer Mauling",
+     "text": "The bear stays 15% longer a rank.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "duration": 15
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "ruin",
+     "name": "Dizzying Blows",
+     "text": "Staggered lasts 30% longer a rank.",
      "fx": {
-      "area": 10
+      "status": 30
      },
-     "parent": "power",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "den_mother",
+     "name": "Den Mother",
+     "text": "The bear's blows taunt: what it mauls turns on you for 5 seconds.",
      "fx": {
-      "invuln": 4
+      "taunt": 5
      },
-     "parent": "haste",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "beast"
     },
     {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "twin_cubs",
+     "name": "Twin Cubs",
+     "text": "Two small, fast bears at 60% damage each. Costs 10 more Mana.",
      "fx": {
-      "aftershock": 40
+      "shots": 2,
+      "shot_percent": 60,
+      "shot_fan": true,
+      "span": -35,
+      "range": 30,
+      "mana_add": 10
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "grove"
     },
     {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
+     "id": "bears_roar",
+     "name": "Bear's Roar",
+     "text": "When the bear reaches its prey it Staggers every enemy within 130 px of it. 6 second cooldown.",
      "fx": {
-      "add_status": true
+      "spread": 130,
+      "cooldown": 360
      },
-     "parent": "brace",
-     "ranks": 1
-    },
-    {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wild"
     }
    ],
    "default": [
     "power",
-    "force",
-    "haste",
-    "reach",
-    "brace",
-    "aftershock",
-    "afflict",
-    "mark"
-   ]
+    "cool",
+    "last",
+    "ruin"
+   ],
+   "default_capstone": "den_mother"
   },
-  "res://data/specials/wolf_form.tres": {
+  "res://data/specials/primal_roar.tres": {
    "nodes": [
     {
-     "id": "potency",
-     "name": "Potency",
-     "text": "+10% healing and buff strength a rank.",
+     "id": "power",
+     "name": "Louder",
+     "text": "+10% damage a rank.",
      "fx": {
-      "heal": 10,
-      "buff_power": 10
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "reach",
+     "name": "Wider Roar",
+     "text": "+10% area a rank.",
+     "fx": {
+      "area": 10
      },
      "parent": "",
      "ranks": 3
     },
     {
      "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
+     "name": "Deep Breath",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "cost": -8
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "rest",
+     "name": "Quick Breath",
+     "text": "Cooldown 10% shorter a rank.",
+     "fx": {
+      "cooldown_cut": 10
+     },
+     "parent": "reach",
+     "ranks": 2
+    },
+    {
+     "id": "challenge_roar",
+     "name": "Challenge Roar",
+     "text": "No knockback, a 10 second taunt, and you take 20% less damage for 5 seconds.",
+     "fx": {
+      "knock": -100,
+      "taunt": 10,
+      "guard": 20,
+      "guard_seconds": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "beast"
+    },
+    {
+     "id": "terror",
+     "name": "Terror",
+     "text": "Throws 60% farther and Staggers 50% longer. Cooldown 8 seconds.",
+     "fx": {
+      "knock": 60,
+      "status": 50,
+      "cooldown": 480
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "grove"
+    },
+    {
+     "id": "howl_of_the_pack",
+     "name": "Howl of the Pack",
+     "text": "Your familiars hit 30% harder for 5 seconds.",
+     "fx": {
+      "familiar_boost": 30,
+      "familiar_boost_seconds": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wild"
+    }
+   ],
+   "default": [
+    "power",
+    "reach",
+    "cool",
+    "rest"
+   ],
+   "default_capstone": "howl_of_the_pack"
+  },
+  "res://data/specials/primal_avatar.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Heavier Shape",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "reserve",
-     "name": "Reserve",
-     "text": "The buff lasts 15% longer a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "buff": 15
+      "cost": -10
      },
-     "parent": "potency",
+     "parent": "",
      "ranks": 3
     },
     {
-     "id": "ward",
-     "name": "Warded",
-     "text": "6 guarded frames a rank.",
+     "id": "pow",
+     "name": "Thicker Hide",
+     "text": "+10% buff strength a rank.",
      "fx": {
-      "invuln": 6
+      "buff_power": 10
      },
-     "parent": "potency",
+     "parent": "power",
      "ranks": 2
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "reach",
+     "name": "Wider Roar",
+     "text": "+10% area a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "area": 10
      },
      "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "steady",
-     "name": "Steady",
-     "text": "+1 poise level for the buff.",
+     "id": "elder_bear",
+     "name": "Elder Bear",
+     "text": "The shape lasts half again as long.",
      "fx": {
-      "buff_poise": 1
+      "buff": 50
      },
-     "parent": "reserve",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "beast"
     },
     {
-     "id": "mend",
-     "name": "Warming",
-     "text": "Mends you as you cast it.",
+     "id": "thorn_bear",
+     "name": "Thorn Bear",
+     "text": "The roar grows thorns around you: whoever hits you is Poisoned.",
      "fx": {
-      "mend": 16
+      "buff_thorns": "poisoned"
      },
-     "parent": "haste",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "grove"
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "bear_and_cub",
+     "name": "Bear and Cub",
+     "text": "A grizzly familiar fights beside you for 10 seconds. Costs 10 more Mana.",
      "fx": {
-      "invuln": 4
+      "with_familiar": "grizzly",
+      "familiar_seconds": 10,
+      "mana_add": 10
      },
-     "parent": "steady",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wild"
     }
    ],
    "default": [
-    "potency",
-    "reserve",
+    "power",
     "cool",
-    "ward",
-    "haste",
-    "steady",
-    "mend",
-    "brace"
-   ]
+    "pow",
+    "reach"
+   ],
+   "default_capstone": "elder_bear"
+  },
+  "res://data/specials/wolf_form.tres": {
+   "nodes": [
+    {
+     "id": "cool",
+     "name": "Lighter Form",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "last",
+     "name": "Longer Form",
+     "text": "The form lasts 15% longer a rank.",
+     "fx": {
+      "buff": 15
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "pow",
+     "name": "Fiercer Form",
+     "text": "+10% form strength a rank.",
+     "fx": {
+      "buff_power": 10
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "rest",
+     "name": "Quick Change",
+     "text": "Cooldown 10% shorter a rank.",
+     "fx": {
+      "cooldown_cut": 10
+     },
+     "parent": "last",
+     "ranks": 2
+    },
+    {
+     "id": "dire_wolf",
+     "name": "Dire Wolf",
+     "text": "Your weapon hits cause Bleeding while it lasts.",
+     "fx": {
+      "buff_hit_status": "bleeding"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "beast"
+    },
+    {
+     "id": "spirit_wolf",
+     "name": "Spirit Wolf",
+     "text": "Your Specials cost half the Mana while it lasts.",
+     "fx": {
+      "buff_spell_cost": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "grove"
+    },
+    {
+     "id": "pack_form",
+     "name": "Pack Form",
+     "text": "Allies within 300 px get half of its speed. Costs 10 more Mana.",
+     "fx": {
+      "buff_radius": 300,
+      "buff_ally_half": true,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wild"
+    }
+   ],
+   "default": [
+    "cool",
+    "last",
+    "pow",
+    "rest"
+   ],
+   "default_capstone": "dire_wolf"
   },
   "res://data/supers/stampede.tres": {
    "nodes": [

@@ -34,13 +34,22 @@ static func on_start(sim: CombatSim, f: FighterState, a: ActionData) -> void:
 static func _echo_base(sim: CombatSim, f: FighterState, a: ActionData) -> int:
 	if a.part2 != null:
 		return sim._part_damage_milli(f, a, a.part2, false)
-	if a.damage <= 0 and a.damage_percent <= 0 and a.trail_action != null:
+	var own := sim.hit_damage_milli(f, a, false)
+	if own <= 0 and a.trail_action != null:
 		return sim.hit_damage_milli(f, a.trail_action, false)
-	return sim.hit_damage_milli(f, a, false)
+	return own
 
 
 ## One tick of the timers (CombatSim._advance_timers).
-static func tick(f: FighterState) -> void:
+static func tick(sim: CombatSim, f: FighterState, index: int) -> void:
+	if f.venom_ticks > 0:
+		f.venom_ticks -= 1
+		if f.venom_ticks % sim.config.venom_beat_ticks == 0:
+			sim._take_damage(f, f.venom_milli)
+			sim.events.append({"type": "dot", "target": index, "damage": (f.venom_milli + 500) / 1000, "status": &"venom"})
+			sim._check_ko(f, index)
+		if f.venom_ticks == 0:
+			f.venom_milli = 0
 	if f.echo_ticks > 0:
 		f.echo_ticks -= 1
 		if f.echo_ticks == 0:
@@ -79,6 +88,10 @@ static func after_hit(sim: CombatSim, f: FighterState, fi: int, t: FighterState,
 		return
 	if a.trail_grow_percent > 0 and r.melee:
 		f.trample_count += 1
+	if a.venom_seconds > 0 and a.venom_percent > 0 and damage_milli > 0:
+		var beats := maxi(1, a.venom_seconds * CombatSim.TICKS_PER_SECOND / sim.config.venom_beat_ticks)
+		t.venom_ticks = a.venom_seconds * CombatSim.TICKS_PER_SECOND
+		t.venom_milli = damage_milli * a.venom_percent / 100 / beats
 	if a.is_special or a.is_gauge_move:
 		return
 	if f.buff != null and f.buff.hit_status != null:

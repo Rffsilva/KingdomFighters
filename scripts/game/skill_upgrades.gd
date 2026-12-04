@@ -884,6 +884,9 @@ static func _apply_druid_fx(a: ActionData, fx: Dictionary, source: ActionData) -
 		a.echo_hits = int(fx.get("echo_hits", 0))
 	if fx.get("pass_through", false):
 		a.pass_through = true
+	if int(fx.get("venom", 0)) > 0:
+		a.venom_percent = int(fx.venom)
+		a.venom_seconds = int(fx.get("venom_seconds", 5))
 	if int(fx.get("snap_next", 0)) > 0:
 		a.snap_next_seconds = int(fx.snap_next)
 	if int(fx.get("rehit_ramp", 0)) > 0 and a.rehit_interval > 0:
@@ -894,10 +897,13 @@ static func _apply_druid_fx(a: ActionData, fx: Dictionary, source: ActionData) -
 	# A short damage cut for the user while the Skill lasts (Hive Guard, Challenge Roar): a buff.
 	if int(fx.get("guard", 0)) > 0:
 		var guard: BuffData = a.self_buff.duplicate() if a.self_buff != null else BuffData.new()
+		var ticks := int(fx.get("guard_seconds", 5)) * CombatSim.TICKS_PER_SECOND
 		if a.self_buff == null:
 			guard.id = StringName(str(a.id) + "_guard")
 			guard.display_name = "Guard"
-		guard.duration = maxi(guard.duration, int(fx.get("guard_seconds", 5)) * CombatSim.TICKS_PER_SECOND)
+			guard.duration = ticks
+		else:
+			guard.duration = maxi(guard.duration, ticks)
 		guard.damage_taken_percent = mini(guard.damage_taken_percent, 100 - int(fx.guard))
 		a.self_buff = guard
 	# A familiar the Skill brings along (the wolves of Pack Frenzy, the bear of Primal Avatar).

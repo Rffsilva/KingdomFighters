@@ -4426,7 +4426,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 				_rise(f, index)
 		return
 	f.momentum_ticks = maxi(0, f.momentum_ticks - 1)
-	DruidRules.tick(f)
+	DruidRules.tick(self, f, index)
 	f.riposte_ticks = maxi(0, f.riposte_ticks - 1)
 	f.mark_ticks = maxi(0, f.mark_ticks - 1)
 	if f.mark_ticks == 0:

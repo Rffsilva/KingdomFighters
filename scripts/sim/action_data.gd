@@ -492,3 +492,7 @@ static func weapon_class_name(c: WeaponClass) -> String:
 @export var rehit_ramp := 0
 ## The buff goes to allies within buff_radius as this copy instead of the user's own.
 @export var buff_ally: BuffData
+## Venom: a hit that lands leaves a poison on top of its status (it never replaces it): `venom_percent` of the hit's
+## damage, spread over `venom_seconds` in beats of SimConfig.venom_beat_ticks. 0: none.
+@export var venom_seconds := 0
+@export var venom_percent := 0
