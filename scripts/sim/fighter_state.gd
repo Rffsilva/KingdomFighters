@@ -412,6 +412,9 @@ var mnk_ticks := 0
 var mnk_amount := 0
 var mnk_ring: ActionData = null
 var mnk_wheel_serial := -1
+var mnk_feed := 0
+var mnk_bell_ticks := 0
+var mnk_rebirth_used := false
 
 
 func _init(fighter_stats: FighterStats, stat_rules: StatRules = null) -> void:

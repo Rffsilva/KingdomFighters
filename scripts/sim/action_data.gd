@@ -716,5 +716,20 @@ static func weapon_class_name(c: WeaponClass) -> String:
 @export var mnk_ally_pull := false
 ## After the movement, the user flashes on to this many more enemies that bear the Mark of Life, hitting each (Turning Wheel).
 @export var mnk_wheel := 0
-## Each enemy the Skill hits drags every enemy within SimConfig.mnk_tide_px of it a little toward the user (the Tide).
-@export var mnk_wave_ticks := 0
+## A Super's projectile (zone or crescent) pulls every enemy it touches this many px a tick toward its middle (Tide), or
+## toward the nearest enemy that bears the Mark of Life when `mnk_tide_mark` (Tidal Lock). A boss is never moved.
+@export var mnk_tide_px := 0
+@export var mnk_tide_mark := false
+## Temple of Dawn's bell: any attack of the user while the zone stands rings a wave that knocks enemies in it this many px.
+@export var mnk_bell_px := 0
+## The user appears where the Skill's zone lands (Thunder Step).
+@export var mnk_step := false
+## Every hit of the Skill on a Marked enemy mends the whole party this much (Rain of Mercy).
+@export var mnk_rain := 0
+## An enemy that dies inside the Skill's zone puts the Mark of Life (this percent) on the enemies near it (Gate of Life).
+@export var mnk_gate := 0
+## Samsara's capstones (the wheel's window, mode 5): an ally who falls inside rises once (Rebirth), the damage an enemy
+## deals inside comes back on it for this percent (Karma), the wheel bursts at the end and mends the party (Nirvana).
+@export var mnk_rebirth := false
+@export var mnk_karma := 0
+@export var mnk_nirvana := false

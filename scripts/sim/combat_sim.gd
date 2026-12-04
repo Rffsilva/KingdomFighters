@@ -1501,6 +1501,7 @@ func _resolve_hits() -> void:
 	RangerRules.echo_beats(self, results)
 	CrusaderRules.effects(self)
 	MonkRules.effects(self)
+	MonkRules.tide(self)
 	_pulse_beats(results)
 	_iron_shocks(results)
 	for p in projectiles:
@@ -3357,6 +3358,8 @@ func _check_ko(t: FighterState, index: int) -> void:
 		return
 	if CrusaderRules.on_ko(self, t, index):
 		return
+	if MonkRules.on_ko(self, t, index):
+		return
 	events.append({"type": "ko", "target": index})
 	if t.stats.unit != null and t.stats.unit.death_burst_radius > 0:
 		_death_burst(t, index)
@@ -4618,7 +4621,7 @@ func _move_orbiter(p: ProjectileState) -> void:
 	if prey == null:
 		p.angle = posmod(p.angle + data.orbit_turn, ORBIT_STEPS)
 		var centre := fighters[follow_target(p)].pos if data.follows_ally else owner.pos
-		var spot := centre + orbit_offset(p.angle, data.orbit_radius)
+		var spot := centre + orbit_offset(p.angle, data.orbit_radius + owner.mnk_feed * config.mnk_feed_px)
 		if data.motion == ProjectileData.Motion.ORBIT:
 			p.pos = spot
 			return
@@ -5075,7 +5078,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 	f.decoy_ticks = maxi(0, f.decoy_ticks - 1)
 	DruidRules.tick(self, f, index)
 	CrusaderRules.tick(self, f)
-	MonkRules.tick(f)
+	MonkRules.tick(self, f)
 	f.riposte_ticks = maxi(0, f.riposte_ticks - 1)
 	f.mark_ticks = maxi(0, f.mark_ticks - 1)
 	if f.mark_ticks == 0:

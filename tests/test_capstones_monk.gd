@@ -39,6 +39,12 @@ func _init() -> void:
 		test_heavens_tether_capstones,
 		test_tethered_flash_capstones,
 		test_thousand_prayers_capstones,
+		test_every_super_has_three_capstones_and_a_default,
+		test_moon_reaver,
+		test_temple_of_dawn,
+		test_heavens_thunder,
+		test_black_moon,
+		test_samsara,
 	]
 	if Facing.from_offset(0, 1) != SOUTH:
 		_failures.append("SOUTH is not Facing.from_offset(0, 1)")
@@ -531,3 +537,166 @@ func test_thousand_prayers_capstones() -> void:
 	var palm := _world(_cap("thousand_prayers", "open_palm"), rows)
 	_play(palm, 200)
 	_check(_health(palm, 2) > _health(plain, 2), "Open Palm mends the ally for every enemy struck")
+
+
+func _super_play(id: String, cap: String, rows: Array, ticks: int, aim := SOUTH) -> CombatSim:
+	var a := _cap(id, cap, true) if cap != "" else _super(id)
+	var sim := _world(a, rows)
+	_play(sim, ticks, aim)
+	return sim
+
+
+func test_every_super_has_three_capstones_and_a_default() -> void:
+	for id in ["moon_reaver", "temple_of_dawn", "heavens_thunder", "black_moon", "samsara"]:
+		var s: ActionData = load(SUPERS + id + ".tres")
+		_check(SkillUpgrades.has_tree(s), "%s has a tree" % id)
+		_check(SkillUpgrades.capstones(s).size() == 3, "%s has 3 capstones" % id)
+		_check(SkillUpgrades.default_capstone(s) != "", "%s has a default capstone" % id)
+		var ranks := 0
+		var plain := 0
+		for n in SkillUpgrades.nodes(s):
+			if not SkillUpgrades.is_capstone(n):
+				ranks += int(n.ranks)
+				plain += 1
+		_check(plain == 3 and ranks >= 6, "%s: 3 plain nodes, at least 6 ranks (%d)" % [id, ranks])
+
+
+func test_moon_reaver() -> void:
+	var a := _super("moon_reaver")
+	_check(a.projectile.returns, "the crescent comes back like a boomerang")
+	var sim := _world(a, [[2, 0, 90, 100]])
+	var events := _play(sim, 150)
+	var turned := events.any(func(e): return e.type == "boomerang_turn")
+	_check(turned, "it turns back")
+	var base := _super_play("moon_reaver", "", [[2, 0, 90, 100], [2, 0, 300, 100]], 34)
+	var tide := _super_play("moon_reaver", "tide", [[2, 0, 90, 100], [2, 0, 300, 100]], 34)
+	_check(tide.fighters[1].pos.y > base.fighters[1].pos.y, "Tide drags the enemy it cuts forward (%d vs %d)" % [tide.fighters[1].pos.y, base.fighters[1].pos.y])
+	var boss := _world(_cap("moon_reaver", "tide", true), [[2, 0, 90, 100]])
+	boss.fighters[1].stats = boss.fighters[1].stats.duplicate()
+	var rows := [[2, 0, 120, 100], [1, 0, 60, 40]]
+	var plain := _super_play("moon_reaver", "", rows, 60)
+	var moons := _super_play("moon_reaver", "two_moons", rows, 60)
+	_check(_health(moons, 2) > _health(plain, 2), "Two Moons mends the ally the crescent passes over")
+	var orbit := _world(_cap("moon_reaver", "orbit", true), [[2, 130, 0, 100]])
+	var orbit_base := _world(_super("moon_reaver"), [[2, 130, 0, 100]])
+	_play(orbit, 200)
+	_play(orbit_base, 200)
+	_check(orbit.projectiles.size() > 0 or _lost(orbit, 1) > 0, "Orbit keeps the crescent about you")
+	_check(_lost(orbit, 1) > _lost(orbit_base, 1), "and it cuts an enemy beside you")
+
+
+func test_temple_of_dawn() -> void:
+	var a := _super("temple_of_dawn")
+	_check(a.mnk_bell_px > 0, "the temple has a bell")
+	var sim := _world(a, [[2, 80, 0, 100]])
+	_play(sim, 40)
+	var x0 := sim.fighters[1].pos.x
+	MonkRules.after_hit(sim, sim.fighters[0], 0, sim.fighters[1], 1, load(SPECIALS + "chain_sash.tres"), 1000, {})
+	for i in 20:
+		sim.step([SimInput.new(), SimInput.new()])
+	_check(sim.fighters[1].pos.x > x0, "an attack rings the bell: the enemy is knocked away (%d to %d)" % [x0, sim.fighters[1].pos.x])
+	_check(sim.fighters[0].mnk_bell_ticks > 0, "and the bell rests a moment")
+	var pagoda := _cap("temple_of_dawn", "pagoda", true)
+	var base_p := _super("temple_of_dawn").projectile
+	_check(pagoda.projectile.radius == base_p.radius * 2 and pagoda.projectile.lifetime == base_p.lifetime * 3 / 2, "Pagoda: twice as wide, 50% longer")
+	var dojo := _super_play("temple_of_dawn", "dojo", [[1, 50, 0, 100]], 80)
+	_check(dojo.fighters[1].buff != null and dojo.fighters[1].buff.action_speed_percent == 125, "Dojo: allies inside act faster")
+	var gate := _super_play("temple_of_dawn", "gate_of_life", [[2, 60, 0, 100], [2, 100, 40, 100]], 20)
+	gate.fighters[1].health_milli = 0
+	gate._check_ko(gate.fighters[1], 1)
+	_check(gate.fighters[2].mark_heal_percent == 30, "Gate of Life: the Mark of Life on those near the fallen")
+	var plain_gate := _super_play("temple_of_dawn", "", [[2, 60, 0, 100], [2, 100, 40, 100]], 20)
+	plain_gate.fighters[1].health_milli = 0
+	plain_gate._check_ko(plain_gate.fighters[1], 1)
+	_check(plain_gate.fighters[2].mark_heal_percent == 0, "and not without it")
+
+
+func test_heavens_thunder() -> void:
+	var a := _super("heavens_thunder")
+	_check(a.projectile.steer_speed > 0, "the lightning follows where you point")
+	var east := _super_play("heavens_thunder", "", [[2, 0, 220, 100]], 60, 0)
+	var south := _super_play("heavens_thunder", "", [[2, 0, 220, 100]], 60, SOUTH)
+	_check(east.projectiles.size() > 0 and south.projectiles.size() > 0 and east.projectiles[0].pos != south.projectiles[0].pos, "the storm moves with the held direction")
+	var far := [[2, 330, 0, 100]]
+	var dragon := _super_play("heavens_thunder", "storm_dragon", far, 240)
+	var plain := _super_play("heavens_thunder", "", far, 240)
+	_check(_lost(dragon, 1) > _lost(plain, 1), "the Storm Dragon reaches an enemy off the storm's spot")
+	var step := _super_play("heavens_thunder", "thunder_step", [[2, 0, 220, 100]], 60)
+	_check(step.fighters[0].pos.y > 150 * CombatSim.UNITS_PER_PX, "Thunder Step: you appear where the storm lands")
+	var rows := [[2, 0, 220, 100], [1, 300, 0, 30]]
+	var rain := _world(_cap("heavens_thunder", "rain_of_mercy", true), rows)
+	var base := _world(_super("heavens_thunder"), rows)
+	rain.mark(rain.fighters[1], 10, 600)
+	base.mark(base.fighters[1], 10, 600)
+	_play(rain, 120)
+	_play(base, 120)
+	_check(_health(rain, 2) > _health(base, 2), "Rain of Mercy mends the party for bolts on a Marked enemy")
+
+
+func test_black_moon() -> void:
+	var a := _super("black_moon")
+	_check(a.mnk_window_mode == 4, "under the black moon your Dodge cuts")
+	var sim := _world(a, [[2, 60, 0, 100]])
+	_play(sim, 20)
+	var dodge := ActionData.new()
+	dodge.kind = ActionData.Kind.DODGE
+	sim.fighters[1].pos = sim.fighters[0].pos + Vector2i(60, 0) * CombatSim.UNITS_PER_PX
+	var before := _lost(sim, 1)
+	MonkRules.on_start(sim, sim.fighters[0], dodge)
+	_check(_lost(sim, 1) > before and sim.fighters[1].mark_ticks > 0, "the Dodge leaves a crescent that cuts and Marks")
+	var rows := [[2, 200, 0, 100]]
+	var eclipse := _super_play("black_moon", "eclipse_of_ki", rows, 380)
+	var plain := _super_play("black_moon", "", rows, 380)
+	_check(_lost(eclipse, 1) > _lost(plain, 1), "Eclipse of Ki: the moon grows and falls again")
+	var rows2 := [[1, 40, 0, 40], [2, 100, 0, 100]]
+	var moonlight := _super_play("black_moon", "moonlight", rows2, 120)
+	var plain2 := _super_play("black_moon", "", rows2, 120)
+	_check(_health(moonlight, 1) > _health(plain2, 1), "Moonlight mends the ally under the moon")
+	var rows3 := [[2, 120, 0, 100], [2, -120, 0, 100]]
+	var lock := _super_play("black_moon", "tidal_lock", rows3, 200)
+	var plain3 := _super_play("black_moon", "", rows3, 200)
+	var d_lock := absi(lock.fighters[1].pos.x - lock.fighters[2].pos.x)
+	var d_plain := absi(plain3.fighters[1].pos.x - plain3.fighters[2].pos.x)
+	_check(d_lock < d_plain, "Tidal Lock draws the enemies together (%d vs %d)" % [d_lock, d_plain])
+
+
+func test_samsara() -> void:
+	var a := _super("samsara")
+	_check(a.mnk_window_mode == 5, "the wheel turns")
+	var sim := _world(a, [[2, 60, 0, 100]])
+	_play(sim, 30)
+	var ticks := sim.fighters[0].mnk_ticks
+	sim.fighters[1].health_milli = 0
+	sim._check_ko(sim.fighters[1], 1)
+	_check(sim.fighters[0].mnk_feed == 1 and sim.fighters[0].mnk_ticks > ticks, "an enemy that dies inside feeds the wheel: it lasts longer")
+	var far := _world(a, [[2, 600, 0, 100]])
+	_play(far, 30)
+	far.fighters[1].health_milli = 0
+	far._check_ko(far.fighters[1], 1)
+	_check(far.fighters[0].mnk_feed == 0, "one that dies outside does not")
+	var reb := _world(_cap("samsara", "rebirth", true), [[1, 50, 0, 100]])
+	_play(reb, 30)
+	reb.fighters[1].health_milli = 0
+	reb._check_ko(reb.fighters[1], 1)
+	_check(reb.fighters[1].health_milli > 0 and reb.fighters[1].status != FighterState.Status.KO, "Rebirth: the fallen ally rises")
+	reb.fighters[1].health_milli = 0
+	reb._check_ko(reb.fighters[1], 1)
+	_check(reb.events.any(func(e): return e.type == "ko" and e.target == 1), "and only once")
+	var karma := _world(_cap("samsara", "karma", true), [[1, 50, 0, 100], [2, 80, 0, 100]])
+	_play(karma, 30)
+	karma.fighters[2].pos = karma.fighters[0].pos + Vector2i(80, 0) * CombatSim.UNITS_PER_PX
+	var lost := _lost(karma, 2)
+	MonkRules.after_hit(karma, karma.fighters[2], 2, karma.fighters[1], 1, load(SPECIALS + "chain_sash.tres"), 10000, {})
+	_check(_lost(karma, 2) > lost, "Karma: the damage comes back on the enemy inside")
+	var plain := _world(a, [[1, 50, 0, 100], [2, 80, 0, 100]])
+	_play(plain, 30)
+	plain.fighters[2].pos = plain.fighters[0].pos + Vector2i(80, 0) * CombatSim.UNITS_PER_PX
+	lost = _lost(plain, 2)
+	MonkRules.after_hit(plain, plain.fighters[2], 2, plain.fighters[1], 1, load(SPECIALS + "chain_sash.tres"), 10000, {})
+	_check(_lost(plain, 2) == lost, "and not without it")
+	var nirvana := _world(_cap("samsara", "nirvana", true), [[1, 700, 0, 30]])
+	var low := _world(a, [[1, 700, 0, 30]])
+	_play(nirvana, 560)
+	_play(low, 560)
+	_check(_health(nirvana, 1) == nirvana.fighters[1].max_health() * 1000, "Nirvana mends the party to the brim")
+	_check(_health(low, 1) < low.fighters[1].max_health() * 1000, "and not without it")

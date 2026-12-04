@@ -1042,6 +1042,363 @@
     }
    ],
    "default_capstone": "open_palm"
+  },
+  "res://data/supers/moon_reaver.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Harder Blows",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Lighter Gauge",
+     "text": "The Super costs 10% less of the gauge a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "far",
+     "name": "Longer Crescent",
+     "text": "The crescent flies 12% farther a rank.",
+     "fx": {
+      "range": 12
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "tide",
+     "name": "Tide",
+     "text": "The crescent drags every enemy it cuts along with it (it pulls 6 pixels a tick toward its middle). A boss is never moved.",
+     "fx": {
+      "mnk_tide": 6
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaper"
+    },
+    {
+     "id": "two_moons",
+     "name": "Two Moons",
+     "text": "A white moon follows the black one: every enemy it cuts mends the allies it passes over for 40% of the hit.",
+     "fx": {
+      "ally_heal_percent": 40
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
+    },
+    {
+     "id": "orbit",
+     "name": "Orbit",
+     "text": "The crescent circles you for 8 seconds instead of flying away, cutting everything near you.",
+     "fx": {
+      "mnk_orbit": 8
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
+    }
+   ],
+   "default_capstone": "two_moons"
+  },
+  "res://data/supers/temple_of_dawn.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Harder Blows",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Lighter Gauge",
+     "text": "The Super costs 10% less of the gauge a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "long",
+     "name": "Longer Temple",
+     "text": "The temple stands 15% longer a rank.",
+     "fx": {
+      "duration": 15
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "pagoda",
+     "name": "Pagoda",
+     "text": "Three floors: the temple is twice as wide and stands 50% longer.",
+     "fx": {
+      "span": 100,
+      "duration": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
+    },
+    {
+     "id": "dojo",
+     "name": "Dojo",
+     "text": "Allies inside the temple act 25% faster.",
+     "fx": {
+      "mnk_dojo": 125
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaper"
+    },
+    {
+     "id": "gate_of_life",
+     "name": "Gate of Life",
+     "text": "Enemies that die inside leave the Mark of Life (30%) on the enemies near them.",
+     "fx": {
+      "mnk_gate": 30
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
+    }
+   ],
+   "default_capstone": "gate_of_life"
+  },
+  "res://data/supers/heavens_thunder.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Harder Blows",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Lighter Gauge",
+     "text": "The Super costs 10% less of the gauge a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "wide",
+     "name": "Wider Storm",
+     "text": "The storm is 12% wider a rank.",
+     "fx": {
+      "span": 12
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "storm_dragon",
+     "name": "Storm Dragon",
+     "text": "A dragon of lightning weaves through the field after the nearest enemies for 5 seconds, instead of the fixed rain.",
+     "fx": {
+      "mnk_dragon": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
+    },
+    {
+     "id": "thunder_step",
+     "name": "Thunder Step",
+     "text": "You ride the lightning: you appear where the storm lands.",
+     "fx": {
+      "mnk_step": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaper"
+    },
+    {
+     "id": "rain_of_mercy",
+     "name": "Rain of Mercy",
+     "text": "Every bolt that hits a Marked enemy mends the whole party 4 Health.",
+     "fx": {
+      "mnk_rain": 4
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
+    }
+   ],
+   "default_capstone": "rain_of_mercy"
+  },
+  "res://data/supers/black_moon.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Harder Blows",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Lighter Gauge",
+     "text": "The Super costs 10% less of the gauge a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "wide",
+     "name": "Wider Moon",
+     "text": "The moon is 10% wider a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "eclipse_of_ki",
+     "name": "Eclipse of Ki",
+     "text": "The lingering moon grows 40 pixels a second and falls again at the end for 12 times its cut.",
+     "fx": {
+      "mnk_grow": 40,
+      "mnk_fall": 1200
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaper"
+    },
+    {
+     "id": "moonlight",
+     "name": "Moonlight",
+     "text": "Allies under the moon are mended for 40% of every cut.",
+     "fx": {
+      "mnk_chain_heal": 40
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
+    },
+    {
+     "id": "tidal_lock",
+     "name": "Tidal Lock",
+     "text": "The moon puts the Mark of Life on what it cuts and draws the enemies under it to the nearest enemy that bears it.",
+     "fx": {
+      "mnk_lock": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
+    }
+   ],
+   "default_capstone": "moonlight"
+  },
+  "res://data/supers/samsara.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Harder Blows",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Lighter Gauge",
+     "text": "The Super costs 10% less of the gauge a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "mend",
+     "name": "Warmer Wheel",
+     "text": "The wheel mends you 15% more a rank.",
+     "fx": {
+      "heal": 15
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "rebirth",
+     "name": "Rebirth",
+     "text": "An ally who falls inside the wheel rises at once with half their Health, one time.",
+     "fx": {
+      "mnk_rebirth": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
+    },
+    {
+     "id": "karma",
+     "name": "Karma",
+     "text": "60% of the damage enemies deal inside the wheel comes back on them.",
+     "fx": {
+      "mnk_karma": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaper"
+    },
+    {
+     "id": "nirvana",
+     "name": "Nirvana",
+     "text": "When the wheel ends it bursts and mends the party to the brim.",
+     "fx": {
+      "mnk_nirvana": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
+    }
+   ],
+   "default_capstone": "rebirth"
   }
  }
 }

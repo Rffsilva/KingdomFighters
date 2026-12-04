@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"samsara"
 display_name = "Samsara"
-description = "The wheel of life and death: holy flames and crescents of ki circle you for eight seconds, Marking and burning, mending you as they cut."
+description = "The wheel of life and death: holy flames and crescents of ki circle you for eight seconds, Marking and burning, mending you as they cut. Every enemy that dies inside feeds it: it grows and lasts longer."
 required_class = 3
 kind = 0
 startup = 10
@@ -21,6 +21,8 @@ heal = 6
 push_distance = 40
 push_frames = 8
 super_cost = 2
+mnk_window_mode = 5
+mnk_window_seconds = 8
 is_gauge_move = true
 cancels_anything = true
 projectile = ExtResource("2_ref")

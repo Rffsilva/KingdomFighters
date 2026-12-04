@@ -251,3 +251,15 @@ extends Resource
 @export var mnk_wheel_range_px := 400
 @export var mnk_wheel_percent := 60
 @export var mnk_toll_ring_px := 90
+## Monk Supers: Temple of Dawn's bell rings at most every mnk_bell_cooldown_ticks; the Black Moon's Dodge crescent (a
+## ring of mnk_crescent_px, at mnk_crescent_percent of the Super's damage); Samsara: what counts as inside the wheel (and
+## how far each death widens it), the ticks each death adds; the Gate of Life's reach; a risen ally's Health.
+@export var mnk_bell_cooldown_ticks := 90
+@export var mnk_crescent_px := 90
+@export var mnk_crescent_percent := 40
+@export var mnk_inside_px := 150
+@export var mnk_feed_px := 12
+@export var mnk_feed_ticks := 60
+@export var mnk_gate_px := 140
+@export var mnk_rebirth_percent := 50
+@export var mnk_tide_stop_px := 24

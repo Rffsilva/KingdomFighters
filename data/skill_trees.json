@@ -10554,477 +10554,384 @@
   "res://data/supers/moon_reaver.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
+     "id": "hard",
+     "name": "Harder Blows",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "mark",
-     "name": "Reaver's Mark",
-     "text": "Moon Reaver Marks who it hits: the whole party hits them 15% harder for 5 seconds.",
+     "id": "thrift",
+     "name": "Lighter Gauge",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
-      "mark": 15
+      "cost": -10
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "seek",
-     "name": "Seeking Crescent",
-     "text": "Moon Reaver's shots home in on the nearest enemy.",
+     "id": "far",
+     "name": "Longer Crescent",
+     "text": "The crescent flies 12% farther a rank.",
      "fx": {
-      "seek": true
+      "range": 12
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "hard",
+     "ranks": 2
     },
     {
-     "id": "wave",
-     "name": "Second Moon",
-     "text": "Moon Reaver is cast again right after, for 60% of the damage.",
+     "id": "tide",
+     "name": "Tide",
+     "text": "The crescent drags every enemy it cuts along with it (it pulls 6 pixels a tick toward its middle). A boss is never moved.",
      "fx": {
-      "wave": true
+      "mnk_tide": 6
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaper"
     },
     {
-     "id": "wide",
-     "name": "Broader Blade",
-     "text": "Moon Reaver covers 30% more ground.",
+     "id": "two_moons",
+     "name": "Two Moons",
+     "text": "A white moon follows the black one: every enemy it cuts mends the allies it passes over for 40% of the hit.",
      "fx": {
-      "span": 30
+      "ally_heal_percent": 40
      },
-     "parent": "mark",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
     },
     {
-     "id": "status",
-     "name": "Jarring Ki",
-     "text": "Moon Reaver Staggers who it hits.",
+     "id": "orbit",
+     "name": "Orbit",
+     "text": "The crescent circles you for 8 seconds instead of flying away, cutting everything near you.",
      "fx": {
-      "set_status": "staggered"
+      "mnk_orbit": 8
      },
-     "parent": "seek",
-     "ranks": 1
-    },
-    {
-     "id": "linger",
-     "name": "Long Eclipse",
-     "text": "Moon Reaver's shots and what it inflicts last 50% longer.",
-     "fx": {
-      "duration": 50,
-      "status": 50
-     },
-     "parent": "wave",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "mark",
-    "seek",
-    "wave",
-    "wide",
-    "status",
-    "linger"
-   ]
+    "hard",
+    "thrift",
+    "far"
+   ],
+   "default_capstone": "two_moons"
   },
   "res://data/supers/temple_of_dawn.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
+     "id": "hard",
+     "name": "Harder Blows",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "mend",
-     "name": "Morning Mends",
-     "text": "Temple of Dawn heals you as you cast it.",
+     "id": "thrift",
+     "name": "Lighter Gauge",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
-      "mend": 16
+      "cost": -10
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "seek",
-     "name": "Sunbeams Seek",
-     "text": "Temple of Dawn's shots home in on the nearest enemy.",
+     "id": "long",
+     "name": "Longer Temple",
+     "text": "The temple stands 15% longer a rank.",
      "fx": {
-      "seek": true
+      "duration": 15
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "hard",
+     "ranks": 2
     },
     {
-     "id": "follow",
-     "name": "Sanctum Follows",
-     "text": "Temple of Dawn's zone follows you instead of staying where it landed.",
+     "id": "pagoda",
+     "name": "Pagoda",
+     "text": "Three floors: the temple is twice as wide and stands 50% longer.",
      "fx": {
-      "follow": true
+      "span": 100,
+      "duration": 50
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
     },
     {
-     "id": "wide",
-     "name": "Wider Nave",
-     "text": "Temple of Dawn covers 30% more ground.",
+     "id": "dojo",
+     "name": "Dojo",
+     "text": "Allies inside the temple act 25% faster.",
      "fx": {
-      "span": 30
+      "mnk_dojo": 125
      },
-     "parent": "mend",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaper"
     },
     {
-     "id": "linger",
-     "name": "Long Matins",
-     "text": "Temple of Dawn's shots and what it inflicts last 50% longer.",
+     "id": "gate_of_life",
+     "name": "Gate of Life",
+     "text": "Enemies that die inside leave the Mark of Life (30%) on the enemies near them.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "mnk_gate": 30
      },
-     "parent": "seek",
-     "ranks": 1
-    },
-    {
-     "id": "far",
-     "name": "Far Altar",
-     "text": "Temple of Dawn reaches 30% farther.",
-     "fx": {
-      "range": 30
-     },
-     "parent": "follow",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "mend",
-    "seek",
-    "follow",
-    "wide",
-    "linger",
-    "far"
-   ]
+    "hard",
+    "thrift",
+    "long"
+   ],
+   "default_capstone": "gate_of_life"
   },
   "res://data/supers/heavens_thunder.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
+     "id": "hard",
+     "name": "Harder Blows",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "mend",
-     "name": "Merciful Thunder",
-     "text": "The storm heals you as you call it.",
+     "id": "thrift",
+     "name": "Lighter Gauge",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
-      "mend": 16
+      "cost": -10
      },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "seek",
-     "name": "Chosen Targets",
-     "text": "Bolts strike the nearest enemy.",
-     "fx": {
-      "seek": true
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "follow",
-     "name": "Storm at Your Side",
-     "text": "The thunderhead follows you.",
-     "fx": {
-      "follow": true
-     },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
      "id": "wide",
-     "name": "Sky Wide",
-     "text": "The storm covers 30% more ground.",
+     "name": "Wider Storm",
+     "text": "The storm is 12% wider a rank.",
      "fx": {
-      "span": 30
+      "span": 12
      },
-     "parent": "mend",
-     "ranks": 1
+     "parent": "hard",
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Rolling Thunder",
-     "text": "The storm lasts 50% longer.",
+     "id": "storm_dragon",
+     "name": "Storm Dragon",
+     "text": "A dragon of lightning weaves through the field after the nearest enemies for 5 seconds, instead of the fixed rain.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "mnk_dragon": true
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
     },
     {
-     "id": "far",
-     "name": "Distant Storm",
-     "text": "The storm gathers 30% farther away.",
+     "id": "thunder_step",
+     "name": "Thunder Step",
+     "text": "You ride the lightning: you appear where the storm lands.",
      "fx": {
-      "range": 30
+      "mnk_step": true
      },
-     "parent": "follow",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaper"
+    },
+    {
+     "id": "rain_of_mercy",
+     "name": "Rain of Mercy",
+     "text": "Every bolt that hits a Marked enemy mends the whole party 4 Health.",
+     "fx": {
+      "mnk_rain": 4
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "mend",
-    "seek",
-    "follow",
-    "wide",
-    "linger",
-    "far"
-   ]
+    "hard",
+    "thrift",
+    "wide"
+   ],
+   "default_capstone": "rain_of_mercy"
   },
   "res://data/supers/black_moon.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
+     "id": "hard",
+     "name": "Harder Blows",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "mark",
-     "name": "Moonlit Brand",
-     "text": "Black Moon Marks who it hits: the whole party hits them 15% harder for 5 seconds.",
+     "id": "thrift",
+     "name": "Lighter Gauge",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
-      "mark": 15
+      "cost": -10
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
      "id": "wide",
-     "name": "Wider Blackness",
-     "text": "Black Moon covers 30% more ground.",
+     "name": "Wider Moon",
+     "text": "The moon is 10% wider a rank.",
      "fx": {
-      "span": 30
+      "span": 10
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "hard",
+     "ranks": 2
     },
     {
-     "id": "status",
-     "name": "Jarring Moonfall",
-     "text": "Black Moon Staggers who it hits.",
+     "id": "eclipse_of_ki",
+     "name": "Eclipse of Ki",
+     "text": "The lingering moon grows 40 pixels a second and falls again at the end for 12 times its cut.",
      "fx": {
-      "set_status": "staggered"
+      "mnk_grow": 40,
+      "mnk_fall": 1200
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaper"
     },
     {
-     "id": "pull",
-     "name": "Lunar Pull",
-     "text": "Black Moon pulls enemies in instead of knocking them away.",
+     "id": "moonlight",
+     "name": "Moonlight",
+     "text": "Allies under the moon are mended for 40% of every cut.",
      "fx": {
-      "pull": true
+      "mnk_chain_heal": 40
      },
-     "parent": "mark",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
     },
     {
-     "id": "stun",
-     "name": "Night Daze",
-     "text": "Black Moon deals 10% more damage.",
+     "id": "tidal_lock",
+     "name": "Tidal Lock",
+     "text": "The moon puts the Mark of Life on what it cuts and draws the enemies under it to the nearest enemy that bears it.",
      "fx": {
-      "damage": 10
+      "mnk_lock": 5
      },
-     "parent": "wide",
-     "ranks": 1
-    },
-    {
-     "id": "swift",
-     "name": "Quick Moonrise",
-     "text": "Black Moon starts and recovers faster.",
-     "fx": {
-      "startup": -3,
-      "recovery": -3
-     },
-     "parent": "status",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "mark",
-    "wide",
-    "status",
-    "pull",
-    "stun",
-    "swift"
-   ]
+    "hard",
+    "thrift",
+    "wide"
+   ],
+   "default_capstone": "moonlight"
   },
   "res://data/supers/samsara.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
+     "id": "hard",
+     "name": "Harder Blows",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "mark",
-     "name": "Karma Mark",
-     "text": "Samsara Marks who it hits: the whole party hits them 15% harder for 5 seconds.",
+     "id": "thrift",
+     "name": "Lighter Gauge",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
-      "mark": 15
+      "cost": -10
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
      "id": "mend",
-     "name": "Reborn Health",
-     "text": "Samsara heals you as you cast it.",
+     "name": "Warmer Wheel",
+     "text": "The wheel mends you 15% more a rank.",
      "fx": {
-      "mend": 16
+      "heal": 15
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "hard",
+     "ranks": 2
     },
     {
-     "id": "wide",
-     "name": "Wider Cycle",
-     "text": "Samsara covers 30% more ground.",
+     "id": "rebirth",
+     "name": "Rebirth",
+     "text": "An ally who falls inside the wheel rises at once with half their Health, one time.",
      "fx": {
-      "span": 30
+      "mnk_rebirth": true
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wheel"
     },
     {
-     "id": "linger",
-     "name": "Endless Return",
-     "text": "Samsara's shots and what it inflicts last 50% longer.",
+     "id": "karma",
+     "name": "Karma",
+     "text": "60% of the damage enemies deal inside the wheel comes back on them.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "mnk_karma": 60
      },
-     "parent": "mark",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaper"
     },
     {
-     "id": "far",
-     "name": "Far Crescents",
-     "text": "Samsara reaches 30% farther.",
+     "id": "nirvana",
+     "name": "Nirvana",
+     "text": "When the wheel ends it bursts and mends the party to the brim.",
      "fx": {
-      "range": 30
+      "mnk_nirvana": true
      },
-     "parent": "mend",
-     "ranks": 1
-    },
-    {
-     "id": "pull",
-     "name": "Flames Gather",
-     "text": "Samsara pulls enemies in instead of knocking them away.",
-     "fx": {
-      "pull": true
-     },
-     "parent": "wide",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "abbot"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "mark",
-    "mend",
-    "wide",
-    "linger",
-    "far",
-    "pull"
-   ]
+    "hard",
+    "thrift",
+    "mend"
+   ],
+   "default_capstone": "rebirth"
   },
   "res://data/specials/hunters_mark.tres": {
    "nodes": [

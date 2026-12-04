@@ -347,6 +347,8 @@ static func _copy(skill: ActionData, fx: Dictionary, head: bool, depth := 0) -> 
 		_druid_chain(a, fx)
 	if depth == 0:
 		_crusader_chain(a, fx)
+	if depth == 0:
+		_monk_chain(a, fx)
 	if depth == 0 and int(fx.get("aftershock", 0)) > 0:
 		_append_aftershock(a, int(fx.aftershock))
 	if depth == 0 and int(fx.get("again", 0)) > 0:
@@ -530,6 +532,7 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 		_apply_barbarian_fx(a, fx, source)
 		_apply_crusader_fx(a, fx, source)
 		_apply_monk_fx(a, fx, source)
+		_apply_monk_super_fx(a, fx, source)
 	if a.hit_status != null:
 		a.hit_status = _buff_longer(a.hit_status, int(fx.get("status", 0)))
 	elif fx.get("add_status", false) and (a.damage > 0 or a.damage_percent > 0 or a.projectile != null):
@@ -1898,3 +1901,87 @@ static func _apply_monk_fx(a: ActionData, fx: Dictionary, source: ActionData) ->
 		tile.projectile = zp
 		_name_tile(tile, "after", fx, source)
 		a.after_zone = tile
+
+
+## The Monk's Super capstones (docs/content/skill-tree-capstones-spec.md, "Monk"): the keys that need a projectile.
+static func _apply_monk_super_fx(a: ActionData, fx: Dictionary, source: ActionData) -> void:
+	if int(fx.get("mnk_tide", 0)) > 0:
+		a.mnk_tide_px = int(fx.mnk_tide)
+	if int(fx.get("mnk_orbit", 0)) > 0 and a.projectile != null:
+		# The crescent circles the user for that many seconds instead of flying away.
+		var p: ProjectileData = a.projectile.duplicate()
+		p.returns = false
+		p.motion = ProjectileData.Motion.ORBIT
+		p.orbit_radius = 130
+		p.orbit_turn = 4
+		p.orbit_count = 1
+		p.speed = 300
+		p.spawn_distance = 0
+		p.lifetime = int(fx.mnk_orbit) * CombatSim.TICKS_PER_SECOND
+		p.max_hits = int(fx.mnk_orbit) * 3
+		p.hit_interval = 20
+		a.projectile = p
+	if int(fx.get("mnk_dojo", 0)) > 0 and a.projectile != null:
+		# Allies inside the temple act faster (a buff the zone renews).
+		var buff: BuffData = load(STATUS_DIR + "monk_dojo.tres").duplicate()
+		buff.action_speed_percent = int(fx.mnk_dojo)
+		var z: ProjectileData = a.projectile.duplicate()
+		z.pulse_buff = buff
+		z.pulse_who = 1
+		z.heal_interval = 60
+		a.projectile = z
+	if int(fx.get("mnk_gate", 0)) > 0:
+		a.mnk_gate = int(fx.mnk_gate)
+	if fx.get("mnk_dragon", false) and a.projectile != null:
+		# A dragon of lightning that weaves through the field after the nearest enemies instead of a fixed rain.
+		var d: ProjectileData = a.projectile.duplicate()
+		d.motion = ProjectileData.Motion.SEEK
+		d.speed = 260
+		d.steer_speed = 0
+		d.seek_range = 600
+		d.orbit_radius = 90
+		d.orbit_turn = 3
+		d.orbit_count = 1
+		d.radius = 70
+		d.spawn_distance = 100
+		d.lifetime = 300
+		d.max_hits = 16
+		d.hit_interval = 15
+		d.pierce = false
+		a.projectile = d
+	if fx.get("mnk_step", false):
+		a.mnk_step = true
+	if int(fx.get("mnk_rain", 0)) > 0:
+		a.mnk_rain = int(fx.mnk_rain)
+	if fx.get("mnk_rebirth", false):
+		a.mnk_rebirth = true
+	if int(fx.get("mnk_karma", 0)) > 0:
+		a.mnk_karma = int(fx.mnk_karma)
+	if fx.get("mnk_nirvana", false):
+		a.mnk_nirvana = true
+
+
+## The Black Moon's lingering eclipse (the end of its next_action chain, already a copy): it grows and falls again
+## (Eclipse of Ki), mends allies for every cut (Moonlight), or draws enemies to the Mark of Life (Tidal Lock). Called by
+## _copy once the chain is built.
+static func _monk_chain(a: ActionData, fx: Dictionary) -> void:
+	if int(fx.get("mnk_grow", 0)) <= 0 and int(fx.get("mnk_chain_heal", 0)) <= 0 and int(fx.get("mnk_lock", 0)) <= 0:
+		return
+	var tail := a
+	var depth := 0
+	while tail.next_action != null and depth < 4:
+		tail = tail.next_action
+		depth += 1
+	if tail == a or tail.projectile == null:
+		return
+	if int(fx.get("mnk_grow", 0)) > 0:
+		var p: ProjectileData = tail.projectile.duplicate()
+		p.grow_px_per_second = int(fx.mnk_grow)
+		tail.projectile = p
+		tail.expire_burst_percent = int(fx.get("mnk_fall", 1200))
+	if int(fx.get("mnk_chain_heal", 0)) > 0:
+		tail.ally_heal_percent = int(fx.mnk_chain_heal)
+	if int(fx.get("mnk_lock", 0)) > 0:
+		tail.mnk_tide_px = int(fx.mnk_lock)
+		tail.mnk_tide_mark = true
+		tail.mark_heal_percent = 30
