@@ -1374,6 +1374,9 @@ func _on_weapon_master_closed() -> void:
 	get_tree().paused = false
 	bindings.poll()
 	touch.visible = touch.wants_visible()
+	# The picked Combo ender and Unique are baked into the fighter when it is built: build it again, as the
+	# chest and the Skill book do, so the pen's dummy takes the new moves at once.
+	start(&"weapon_master")
 	_use_cooldown = USE_COOLDOWN_TICKS
 
 
