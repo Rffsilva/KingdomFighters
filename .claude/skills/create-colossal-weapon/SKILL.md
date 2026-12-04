@@ -20,7 +20,8 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 | Hands | Two-handed |
 | Base damage | 24 |
 | Scaling (default) | Melee: Str **120** (**Proposed**: decided to scale higher than other Melee weapons; the built Greatmaul still has Str 100) |
-| Weight (default) | 14 (like the Greatmaul) |
+| Weight (default) | 6 / 8 / 10 / 12 by tier (a shield class: the shield or the size): it counts toward carry capacity (weapon step, 2026-12-04); the Armory locks a weapon that is too heavy |
+| Spell power | none (a weapon of this class carries none) |
 
 ## Move set (shared by every Colossal Weapon)
 

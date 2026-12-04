@@ -20,7 +20,8 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 | Hands | One-handed |
 | Base damage | 10 |
 | Scaling (default) | Holy: Spirit **80** (**Proposed**: decided to have the lowest Holy scaling of the Cleric's weapons) |
-| Weight (default) | 2 (**Proposed**) |
+| Weight (default) | 3 / 4 / 5 / 6 by tier: it counts toward carry capacity (weapon step, 2026-12-04); the Armory locks a weapon that is too heavy |
+| Spell power (default) | 10 / 20 / 30 / 40 by tier (a pure caster weapon): a Spell, Incantation or heal is x (1 + Spell power x 1.5%); `tools/gen_gear_tiers.py` owns the numbers |
 
 ## Move set (shared by every Ceremonial Whip)
 

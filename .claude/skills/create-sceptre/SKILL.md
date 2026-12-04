@@ -20,7 +20,8 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 | Hands | Two-handed |
 | Base damage | 12 |
 | Scaling (default) | Holy: Spirit 100 (**Proposed**) |
-| Weight (default) | 5 (**Proposed**) |
+| Weight (default) | 3 / 4 / 5 / 6 by tier: it counts toward carry capacity (weapon step, 2026-12-04); the Armory locks a weapon that is too heavy |
+| Spell power (default) | 10 / 20 / 30 / 40 by tier (a pure caster weapon): a Spell, Incantation or heal is x (1 + Spell power x 1.5%); `tools/gen_gear_tiers.py` owns the numbers |
 
 ## Move set (shared by every Sceptre)
 

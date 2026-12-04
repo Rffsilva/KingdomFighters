@@ -20,7 +20,8 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 | Hands | One-handed |
 | Base damage | 20 |
 | Scaling (default) | Melee: Str 100 (as the War Hammer) |
-| Weight (default) | 6 (like the War Hammer) |
+| Weight (default) | 6 / 8 / 10 / 12 by tier (a shield class: the shield or the size): it counts toward carry capacity (weapon step, 2026-12-04); the Armory locks a weapon that is too heavy |
+| Spell power | none (a weapon of this class carries none) |
 
 ## Move set (shared by every Hammer)
 

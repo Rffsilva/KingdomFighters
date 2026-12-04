@@ -20,7 +20,8 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 | Hands | One-handed |
 | Base damage | 10 |
 | Scaling (default) | Ranged: Int 60, Prec 60. Magic: Int 60, Prec 60 |
-| Weight (default) | 1 (**Proposed**) |
+| Weight (default) | 3 / 4 / 5 / 6 by tier: it counts toward carry capacity (weapon step, 2026-12-04); the Armory locks a weapon that is too heavy |
+| Spell power (default) | 6 / 12 / 18 / 24 by tier (a hybrid weapon: weapon damage and a smaller Spell power): a Spell, Incantation or heal is x (1 + Spell power x 1.5%); `tools/gen_gear_tiers.py` owns the numbers |
 
 A hybrid: every type scales with both stats equally, so it needs both. A user's "more X scaling" raises X in every type.
 

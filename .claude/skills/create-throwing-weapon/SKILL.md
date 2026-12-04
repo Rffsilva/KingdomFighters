@@ -20,7 +20,8 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 | Hands | One-handed |
 | Base damage | 15 |
 | Scaling (default) | Ranged: Prec 100, Dex 30 (as the Kestrel Throwing Knives) |
-| Weight (default) | 3 (like the Kestrel Throwing Knives) |
+| Weight (default) | 3 / 4 / 5 / 6 by tier: it counts toward carry capacity (weapon step, 2026-12-04); the Armory locks a weapon that is too heavy |
+| Spell power | none (a weapon of this class carries none) |
 
 ## Move sets (one per kind)
 
