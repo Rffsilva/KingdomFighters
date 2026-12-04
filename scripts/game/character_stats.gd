@@ -8,10 +8,11 @@ extends RefCounted
 
 ## How a row's `value` is written: whole numbers, thousandths (one decimal),
 ## percent in hundredths (the damage bonus) or percent in tenths.
-enum Fmt { INT, MILLI, HUNDREDTH_PERCENT, TENTH_PERCENT, PERCENT }
+## `ON` is a set bonus that is on (its sentence is the row's `sentence`).
+enum Fmt { INT, MILLI, HUNDREDTH_PERCENT, TENTH_PERCENT, PERCENT, ON }
 
 ## `better`: 1 when a higher number is better, 0 when it just is (weight).
-const GROUPS := ["Stats", "Damage", "Vitals", "Defense", "Other"]
+const GROUPS := ["Stats", "Damage", "Vitals", "Defense", "Other", "Gear cuts", "Set bonuses"]
 
 
 ## Every row for `p` as {group, label, value, fmt, better}, in display order. A row may carry an `icon` key (&"mana":
@@ -53,6 +54,14 @@ static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[
 	_add(out, "Other", "Max poise and poise damage (Strength)", rules.poise_permille(p) - 1000, Fmt.TENTH_PERCENT)
 	_add(out, "Other", "Armor weight", CharacterSheet.armor_weight(p.armor()), Fmt.INT, 0)
 	_add(out, "Other", "Carry capacity", rules.carry_capacity(p), Fmt.INT)
+	# The cuts of the worn armor (docs/content/gear-cuts-spec.md): what each line adds up to, and the set bonuses on.
+	var worn := p.active_armor()
+	for t in CutView.totals(worn):
+		_add(out, "Gear cuts", CutView.LINE_NAMES[t.line], t.hundredths, Fmt.HUNDREDTH_PERCENT).optional = true
+	for b in CutView.active_bonuses(worn):
+		var row := _add(out, "Set bonuses", "%s %d" % [CutView.chip_name(b.cut), b.need], 1, Fmt.ON)
+		row.optional = true
+		row.sentence = b.text
 	return out
 
 
@@ -73,6 +82,8 @@ static func format(value: int, fmt: int) -> String:
 			return "%s%%" % String.num(value / 10.0, 1)
 		Fmt.PERCENT:
 			return "%d%%" % value
+		Fmt.ON:
+			return "On" if value > 0 else "Off"
 	return str(value)
 
 
@@ -95,9 +106,25 @@ static func compare(before: Array[Dictionary], after: Array[Dictionary]) -> Arra
 	for r in before:
 		var row := r.duplicate()
 		var other: Dictionary = later.get(r.label, r)
+		if r.get("optional", false) and not later.has(r.label):
+			other = r.duplicate()
+			other.value = 0
 		row.delta = other.value - r.value
 		row.delta_text = delta_text(r.value, other.value, r.fmt)
 		row.mood = 0 if row.delta == 0 or r.better == 0 else (1 if row.delta > 0 else -1)
 		row.after = other.value
 		out.append(row)
+	# A cut line or set bonus only the `after` has (a swap that gains it) counts up from nothing.
+	var seen := {}
+	for r in before:
+		seen[r.label] = true
+	for r in after:
+		if r.get("optional", false) and not seen.has(r.label):
+			var row := r.duplicate()
+			row.value = 0
+			row.delta = r.value
+			row.delta_text = delta_text(0, r.value, r.fmt)
+			row.mood = 1
+			row.after = r.value
+			out.append(row)
 	return out

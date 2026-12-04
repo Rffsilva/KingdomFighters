@@ -486,7 +486,7 @@ func _equipment_list(_p: FighterStats) -> Button:
 		var tile := ItemTile.of(item, _silhouette(k),
 			item.display_name if item else "Empty: leave %s bare" % EQUIPMENT_SLOTS[k].to_lower(), CHOICE_TILE)
 		tile.icon_view.set_flags(locked, heavy, item != null and item == current)
-		var kind := choice_badge(item, current, locked, heavy)
+		var kind := choice_badge(item, current, locked, heavy, GearBest.preferred_cut(sheet) if sheet.owns_gear() else &"")
 		if kind != 0:
 			tile.add_child(Badge.new(kind))
 		tile.pressed.connect(func(): equip(k, item))
@@ -503,11 +503,11 @@ func _equipment_list(_p: FighterStats) -> Button:
 
 ## The corner badge of a choice against what is worn: 1 green up (better), -1 red down (worse), 0 none
 ## (the piece worn, an empty slot, a tie, or a piece that is locked or too heavy, which show the lock).
-static func choice_badge(item, current, locked: bool, heavy: bool) -> int:
+static func choice_badge(item, current, locked: bool, heavy: bool, preferred: StringName = &"") -> int:
 	if item == null or item == current or locked or heavy:
 		return 0
-	var mine := GearBest.score(item)
-	var worn := GearBest.score(current)
+	var mine := GearBest.score(item, preferred)
+	var worn := GearBest.score(current, preferred)
 	return 1 if mine > worn else -1 if mine < worn else 0
 
 
@@ -545,7 +545,7 @@ func _best_row() -> void:
 	var best := _button(row, "Equip best", func():
 		var n := equip_best()
 		_say("Nothing better to wear." if n == 0 else "Equipped the best piece in %d slot%s." % [n, "" if n == 1 else "s"]))
-	best.tooltip_text = "Wears the best piece you can use in every slot: higher tier first, then upgrade level, then attributes. A green arrow marks a piece better than the one worn."
+	best.tooltip_text = "Wears the best piece you can use in every slot: higher tier first, then upgrade level, then the cut you wear most, then attributes. A green arrow marks a piece better than the one worn."
 	var only := CheckButton.new()
 	only.text = "Wearable only"
 	only.button_pressed = wearable_only
@@ -581,12 +581,13 @@ func best_plan(only_slots: Array = []) -> Dictionary:
 		if not only_slots.is_empty() and (k not in only_slots or current != null):
 			continue
 		var best = null
+		var preferred := GearBest.preferred_cut(sheet)
 		for item in choices(k, sheet, _armory_copies()):
 			if item == null or not _wearable(k, item):
 				continue
-			if best == null or GearBest.score(item) > GearBest.score(best):
+			if best == null or GearBest.score(item, preferred) > GearBest.score(best, preferred):
 				best = item
-		if best != null and GearBest.is_better(best, current):
+		if best != null and GearBest.is_better(best, current, preferred):
 			out[k] = best
 	return out
 
@@ -754,6 +755,10 @@ func _show_stats(k := -1, item = null) -> void:
 		var gutter := Control.new()
 		gutter.custom_minimum_size.x = 10
 		grid.add_child(gutter)
+		if row.get("sentence", "") != "":
+			grid.add_child(CharacterStatsPanel.sentence_label(row))
+			for _i in 3:
+				grid.add_child(Control.new())
 
 
 func _stat_label(text: String, color: Color, align: HorizontalAlignment) -> Label:
