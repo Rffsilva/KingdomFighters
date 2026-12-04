@@ -34,14 +34,15 @@ func _check(ok: bool, message: String) -> void:
 		_failures.append("%s: %s" % [_current, message])
 
 
-## The Specials of the ten classes' pools that are CASTs.
+## The Specials of the ten classes' pools that are CASTs with a generated tree. A hand-designed tree (one with
+## capstones, 2026-12-04) carries its cast choice as capstones of its own (Swift Light, Sunlance).
 func _casts() -> Array[ActionData]:
 	var out: Array[ActionData] = []
 	var pools: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(POOLS))
 	for arch in pools:
 		for path in pools[arch].special:
 			var a: ActionData = load(path)
-			if a.cast_shape == ActionData.CastShape.CAST:
+			if a.cast_shape == ActionData.CastShape.CAST and SkillUpgrades.capstones(a).is_empty():
 				out.append(a)
 	return out
 
@@ -60,7 +61,7 @@ func _only(skill: ActionData, id: String) -> ActionData:
 
 func test_every_cast_special_has_both() -> void:
 	var casts := _casts()
-	_check(casts.size() >= 50, "cast Specials exist (%d)" % casts.size())
+	_check(casts.size() >= 40, "cast Specials exist (%d)" % casts.size())
 	for a in casts:
 		_check(SkillUpgrades.nodes(a).size() <= 8, "%s keeps its tree at 8 nodes" % a.id)
 		for id in ["patient", "snap"]:

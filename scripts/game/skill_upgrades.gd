@@ -123,13 +123,44 @@ static func rank_of(picks: Array, id: String) -> int:
 ## they exclude taken (the cast nodes Patient cast and Snap cast exclude each other).
 static func choices(skill: ActionData, picks: Array) -> Array[String]:
 	var out: Array[String] = []
+	var capstone_open := picks.size() >= capstone_points() and not capstone_taken(skill, picks)
 	for n in nodes(skill):
+		if is_capstone(n) and not capstone_open:
+			continue
 		var ex := str(n.get("excludes", ""))
 		if ex != "" and rank_of(picks, ex) > 0:
 			continue
 		if rank_of(picks, n.id) < int(n.ranks) and (n.parent == "" or rank_of(picks, n.parent) > 0):
 			out.append(n.id)
 	return out
+
+
+## The points a tree must hold before one of its capstones can be taken.
+static func capstone_points() -> int:
+	return int(data().get("capstone_points", 6))
+
+
+## Whether `n` (a node) is a capstone: the last row, one of them can be taken.
+static func is_capstone(n: Dictionary) -> bool:
+	return bool(n.get("capstone", false))
+
+
+## The capstone nodes of `skill`'s tree, in order.
+static func capstones(skill: ActionData) -> Array:
+	return nodes(skill).filter(func(n): return is_capstone(n))
+
+
+## Whether `picks` already hold a capstone of `skill`'s tree.
+static func capstone_taken(skill: ActionData, picks: Array) -> bool:
+	for n in nodes(skill):
+		if is_capstone(n) and rank_of(picks, str(n.id)) > 0:
+			return true
+	return false
+
+
+## The play styles of an archetype: [{id, name, text}], [] when it has none.
+static func styles(archetype_id: String) -> Array:
+	return data().get("styles", {}).get(archetype_id, [])
 
 
 ## Whether every rank of the tree is taken.
@@ -152,6 +183,8 @@ static func default_picks(skill: ActionData) -> Array:
 	var out := []
 	var order: Array = data().get("trees", {}).get(skill.data_path(), {}).get("default", [])
 	for id in order:
+		if is_capstone(node(skill, str(id))):
+			continue
 		for r in max_rank(skill, str(id)):
 			out.append(str(id))
 	return out
@@ -455,6 +488,9 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 			a.projectile = p2
 		a.hit_status = _buff_longer(a.hit_status, dur)
 	_apply_super_fx(a, fx, head)
+	if head:
+		_apply_heal_fx(a, fx)
+		_apply_zone_fx(a, fx, source)
 	if a.hit_status != null:
 		a.hit_status = _buff_longer(a.hit_status, int(fx.get("status", 0)))
 	elif fx.get("add_status", false) and (a.damage > 0 or a.damage_percent > 0 or a.projectile != null):
@@ -519,6 +555,138 @@ static func _apply_super_fx(a: ActionData, fx: Dictionary, head: bool) -> void:
 	var mend := int(fx.get("mend", 0))
 	if head and mend > 0:
 		a.heal = a.heal + mend if a.heal <= 0 else _pct(a.heal, 40)
+
+
+## The heal and cost capstones (docs/content/skill-tree-capstones-spec.md, bundle B1). They only set fields on the
+## copy `a` (ActionData "Heal capstones", BuffData.thorns_status); the sim reads them, so a replica that rebuilds
+## the Skill from `baked_fx` has them too.
+static func _apply_heal_fx(a: ActionData, fx: Dictionary) -> void:
+	if fx.has("cooldown"):
+		a.cooldown_ticks = maxi(a.cooldown_ticks, int(fx.cooldown))
+	if fx.has("cooldown_cut"):
+		a.cooldown_ticks = _pct(a.cooldown_ticks, -int(fx.cooldown_cut))
+	a.mana_cost = maxi(0, a.mana_cost + int(fx.get("mana_add", 0)))
+	a.heal_range_percent += int(fx.get("heal_range", 0))
+	if a.heal_radius > 0:
+		a.heal_radius = _pct(a.heal_radius, int(fx.get("heal_radius", 0)))
+	elif int(fx.get("heal_radius_set", 0)) > 0:
+		a.heal_radius = int(fx.heal_radius_set)
+	if fx.get("heal_radius_from_area", false):
+		a.heal_radius = maxi(a.heal_radius, a.area_radius)
+	if int(fx.get("heal_chain", 0)) > 0:
+		a.heal_chain = int(fx.heal_chain)
+		a.heal_chain_falloff = clampi(int(fx.get("heal_chain_falloff", 0)), 0, 100)
+	if int(fx.get("heal_burn", 0)) > 0:
+		a.heal_burn_percent = int(fx.heal_burn)
+		a.heal_burn_status = load(STATUS_DIR + "burning.tres")
+	if fx.get("heal_lowest", false):
+		a.heal_lowest = true
+	a.low_heal_bonus_percent += int(fx.get("low_heal_bonus", 0))
+	if int(fx.get("health_cost", 0)) > 0:
+		a.health_cost_percent = int(fx.health_cost)
+		a.mana_cost = 0
+	if fx.get("heal_others_only", false):
+		a.heal_others_only = true
+	if int(fx.get("buff_radius", 0)) > 0 and a.self_buff != null:
+		a.buff_radius = int(fx.buff_radius)
+	var thorns := str(fx.get("buff_thorns", ""))
+	if thorns != "" and a.self_buff != null and ResourceLoader.exists(STATUS_DIR + thorns + ".tres"):
+		var b: BuffData = a.self_buff.duplicate()
+		b.thorns_status = load(STATUS_DIR + thorns + ".tres")
+		a.self_buff = b
+	var ally_buff := str(fx.get("area_ally_buff", ""))
+	if ally_buff != "" and ResourceLoader.exists(STATUS_DIR + ally_buff + ".tres"):
+		a.area_ally_buff = load(STATUS_DIR + ally_buff + ".tres")
+	if fx.get("at_ally", false):
+		a.at_ally = true
+	if int(fx.get("channel_heal", 0)) > 0 and a.heal > 0:
+		a.channel_heal_percent = int(fx.channel_heal)
+		a.channel_mana = int(fx.get("channel_mana", 0))
+		a.cast_shape = ActionData.CastShape.CHANNEL
+		a.active = maxi(a.active, 2)
+
+
+## The shot and zone capstones (docs/content/skill-tree-capstones-spec.md, bundle B2). Like the heal ones they only set
+## fields on the copy `a` (ActionData "Zone capstones", ProjectileData copies, zone tiles); the sim reads them, so a
+## replica that rebuilds the Skill from `baked_fx` has them too. `source` is the Skill's file the copy is from.
+static func _apply_zone_fx(a: ActionData, fx: Dictionary, source: ActionData) -> void:
+	var planted := a.projectile != null and a.projectile.speed == 0
+	if int(fx.get("shots", 0)) > 1 and a.projectile != null:
+		a.shots = int(fx.shots)
+		a.shot_percent = int(fx.get("shot_percent", 100))
+		a.shot_fan = bool(fx.get("shot_fan", false))
+	if int(fx.get("status_burst", 0)) > 0:
+		a.status_burst_percent = int(fx.status_burst)
+	if int(fx.get("ally_heal_percent", 0)) > 0 and a.projectile != null:
+		a.ally_heal_percent = int(fx.ally_heal_percent)
+	if int(fx.get("zone_heal", 0)) > 0 and planted:
+		var z: ProjectileData = a.projectile.duplicate()
+		z.heal_pulse = maxi(z.heal_pulse, int(fx.zone_heal))
+		a.projectile = z
+	if int(fx.get("expire_burst", 0)) > 0 and planted:
+		a.expire_burst_percent = int(fx.expire_burst)
+		var status := str(fx.get("expire_status", ""))
+		if status != "" and ResourceLoader.exists(STATUS_DIR + status + ".tres"):
+			a.expire_status = load(STATUS_DIR + status + ".tres")
+	if int(fx.get("zone_seconds", 0)) > 0 and planted:
+		var cfg := _sim_config()
+		var seconds := int(fx.zone_seconds)
+		var s: ProjectileData = a.projectile.duplicate()
+		s.lifetime = maxi(s.lifetime, seconds * CombatSim.TICKS_PER_SECOND)
+		s.max_hits = seconds + 1
+		s.hit_interval = cfg.zone_tick_ticks
+		s.pierce = false
+		a.projectile = s
+		a.zone_seconds = seconds
+	if int(fx.get("trail_heal", 0)) > 0 and a.trail_action != null and a.trail_action.projectile != null:
+		var tile: ActionData = a.trail_action.duplicate()
+		tile.damage = 0
+		tile.damage_percent = 0
+		tile.hit_status = null
+		var tp: ProjectileData = tile.projectile.duplicate()
+		tp.heal_pulse = int(fx.trail_heal)
+		tile.projectile = tp
+		_name_tile(tile, "trail", fx, source)
+		a.trail_action = tile
+	if int(fx.get("charges", 0)) > 1:
+		a.charges = int(fx.charges)
+	if int(fx.get("land_burst", 0)) > 0 and a.move_distance > 0:
+		a.land_burst_percent = int(fx.land_burst)
+	if int(fx.get("pulses", 0)) > 0:
+		a.pulses = int(fx.pulses)
+		a.pulse_percent = int(fx.get("pulse_percent", 100))
+		a.pulse_interval = int(fx.get("pulse_interval", 60))
+	if int(fx.get("after_zone_heal", 0)) > 0:
+		var tile := ActionData.new()
+		tile.id = StringName(str(a.id) + "_zone")
+		tile.display_name = a.display_name
+		tile.required_class = a.required_class
+		tile.requires_strength = a.requires_strength
+		tile.requires_intelligence = a.requires_intelligence
+		tile.requires_dexterity = a.requires_dexterity
+		tile.requires_spirit = a.requires_spirit
+		tile.no_hitbox = true
+		var zp := ProjectileData.new()
+		zp.speed = 0
+		zp.spawn_distance = 0
+		zp.max_hits = 1
+		zp.lifetime = maxi(1, int(fx.get("after_zone_seconds", 1))) * CombatSim.TICKS_PER_SECOND
+		zp.radius = a.heal_radius if a.heal_radius > 0 else (a.area_radius if a.area_radius > 0 else _sim_config().after_zone_radius_px)
+		zp.heal_pulse = int(fx.after_zone_heal)
+		tile.projectile = zp
+		_name_tile(tile, "after", fx, source)
+		a.after_zone = tile
+
+
+## Marks `tile` (a zone action made at run time) as part of the baked Skill `source` (StateCodec rebuilds it from that).
+static func _name_tile(tile: ActionData, part: String, fx: Dictionary, source: ActionData) -> void:
+	tile.baked_from = source.data_path()
+	tile.baked_fx = fx.duplicate()
+	tile.baked_tile = part
+
+
+static func _sim_config() -> SimConfig:
+	return load("res://data/sim_config.tres") as SimConfig
 
 
 ## Proposed: the extra wave of a Super hits for this share of the first.

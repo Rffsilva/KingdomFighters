@@ -27,6 +27,9 @@ extends Resource
 @export var dot_damage := 0
 @export var dot_interval := 30
 
+## Thorns (a Skill tree capstone): a status put on whoever hits the wearer (on a hit that lands, melee or not).
+@export var thorns_status: BuffData
+
 @export_group("When applied")
 ## Percent of the dodge charges refilled when the buff starts (a BuffTiers refill step).
 @export var refill_dodge_percent := 0

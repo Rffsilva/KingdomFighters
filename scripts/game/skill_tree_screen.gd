@@ -250,7 +250,11 @@ func _build_tree() -> void:
 	_buttons.clear()
 	var nodes := SkillUpgrades.nodes(skill)
 	var rows := {}
+	var caps: Array = []
 	for n in nodes:
+		if SkillUpgrades.is_capstone(n):
+			caps.append(n)
+			continue
 		var d := _depth_of(n.id)
 		if not rows.has(d):
 			rows[d] = []
@@ -274,6 +278,32 @@ func _build_tree() -> void:
 			var b := _node_button(n, plan)
 			row.add_child(b)
 			_buttons[str(n.id)] = b
+	if not caps.is_empty():
+		var pick := Label.new()
+		pick.text = "Pick one"
+		pick.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pick.add_theme_color_override("font_color", STYLE.grace_pale)
+		box.add_child(pick)
+		var cap_row := HBoxContainer.new()
+		cap_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		cap_row.add_theme_constant_override("separation", 14)
+		box.add_child(cap_row)
+		for n in caps:
+			var cell := VBoxContainer.new()
+			cell.add_theme_constant_override("separation", 2)
+			cap_row.add_child(cell)
+			var b := _node_button(n, plan)
+			cell.add_child(b)
+			_buttons[str(n.id)] = b
+			var style := _style_of(n)
+			if not style.is_empty():
+				var chip := Label.new()
+				chip.text = str(style.name)
+				chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				chip.add_theme_font_size_override("font_size", 13)
+				chip.add_theme_color_override("font_color", _style_color(str(style.id)))
+				chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				cell.add_child(chip)
 	if nodes.is_empty():
 		var none := Label.new()
 		none.text = "This Skill has no tree."
@@ -295,6 +325,50 @@ func _process(_delta: float) -> void:
 		_lines.queue_redraw()
 
 
+## The play style `n` (a capstone) belongs to: {id, name, text}, empty when it has none.
+func _style_of(n: Dictionary) -> Dictionary:
+	var sid := str(n.get("style", ""))
+	if sid == "":
+		return {}
+	for st in _styles():
+		if str(st.id) == sid:
+			return st
+	return {}
+
+
+## The styles of the class of the fighter this Skill is read for.
+func _styles() -> Array:
+	var arch := ""
+	if sheet != null:
+		arch = str(sheet.archetype)
+	var all: Dictionary = SkillUpgrades.data().get("styles", {})
+	if all.has(arch):
+		return all[arch]
+	# no class known: the one that lists this style
+	for a in all:
+		for st in all[a]:
+			for n in SkillUpgrades.capstones(skill):
+				if str(n.get("style", "")) == str(st.id):
+					return all[a]
+	return []
+
+
+func _style_color(style_id: String) -> Color:
+	var i := 0
+	for st in _styles():
+		if str(st.id) == style_id:
+			break
+		i += 1
+	var colors := STYLE.family_colors
+	return colors[i % colors.size()] if not colors.is_empty() else STYLE.grace
+
+
+## Whether capstone `n` can be taken now: the tree holds its points and no capstone is taken.
+func _capstone_open(n: Dictionary, plan: Dictionary) -> bool:
+	return SkillUpgrades.rank_of(plan.all, str(n.id)) > 0 or (
+		plan.all.size() >= SkillUpgrades.capstone_points() and not SkillUpgrades.capstone_taken(skill, plan.all))
+
+
 func _node_button(n: Dictionary, plan: Dictionary) -> Button:
 	var id: String = n.id
 	var ranks := SkillUpgrades.rank_of(plan.all, id)
@@ -310,8 +384,16 @@ func _node_button(n: Dictionary, plan: Dictionary) -> Button:
 	b.text = "%s\n%s" % [n.name, pips]
 	var off: bool = id in plan.off
 	var reachable: bool = n.parent == "" or SkillUpgrades.rank_of(plan.all, str(n.parent)) > 0
+	if SkillUpgrades.is_capstone(n):
+		reachable = _capstone_open(n, plan)
+		if ranks == 0 and SkillUpgrades.capstone_taken(skill, plan.all):
+			b.modulate = Color(1, 1, 1, 0.35)
+			b.disabled = false
+		elif ranks == 0 and not reachable:
+			b.text += "\n%d points needed" % SkillUpgrades.capstone_points()
 	if ranks == 0:
-		b.modulate = Color(1, 1, 1, 0.8 if reachable else 0.5)
+		if b.modulate.a == 1.0:
+			b.modulate = Color(1, 1, 1, 0.8 if reachable else 0.5)
 	elif off:
 		# Taken, but the budget does not pay for it: red.
 		b.modulate = Color(1.0, 0.55, 0.5)
@@ -340,6 +422,10 @@ func _show_node(id: String) -> void:
 	if id in plan.off:
 		lines += "\nInactive: the budget pays for %d nodes." % SkillUpgrades.nodes_paid(
 			SkillUpgrades.budget_of(fighter) if fighter != null else SkillUpgrades.budget_of(sheet.fighter_stats()))
+	elif SkillUpgrades.is_capstone(n) and ranks == 0 and SkillUpgrades.capstone_taken(skill, plan.all):
+		lines += "\nYou took another capstone. Reset the tree to choose again."
+	elif SkillUpgrades.is_capstone(n) and ranks == 0 and plan.all.size() < SkillUpgrades.capstone_points():
+		lines += "\n%d points needed in this tree first." % SkillUpgrades.capstone_points()
 	elif n.parent != "" and SkillUpgrades.rank_of(plan.all, str(n.parent)) == 0:
 		lines += "\nNeeds %s first." % SkillUpgrades.node(skill, str(n.parent)).get("name", n.parent)
 	else:
@@ -364,6 +450,10 @@ func _on_node(id: String) -> void:
 		var plan: Dictionary = _plan.get(skill.data_path(), {"all": []})
 		if SkillUpgrades.rank_of(sheet.upgrades.get(skill.data_path(), []), id) >= SkillUpgrades.max_rank(skill, id):
 			_say.text = "That node is full."
+		elif SkillUpgrades.is_capstone(SkillUpgrades.node(skill, id)) and SkillUpgrades.capstone_taken(skill, plan.all):
+			_say.text = "You took another capstone. Reset the tree to choose again."
+		elif SkillUpgrades.is_capstone(SkillUpgrades.node(skill, id)) and plan.all.size() < SkillUpgrades.capstone_points():
+			_say.text = "%d points needed in this tree first." % SkillUpgrades.capstone_points()
 		elif sheet.points_left(skill) <= 0:
 			_say.text = "No points left: this Skill levels as it hits and heals."
 		else:

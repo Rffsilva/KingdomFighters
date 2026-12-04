@@ -136,6 +136,70 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 ## The action hits nothing: no melee hitbox (e.g. a heal or a buff).
 @export var no_hitbox := false
 
+@export_group("Heal capstones")
+## Skill tree capstones (docs/content/skill-tree-capstones-spec.md, bundle B1), all set by SkillUpgrades.apply_fx.
+## An aimed heal reaches this percent farther (on SimConfig.heal_aim_range_px or `heal_range`).
+@export var heal_range_percent := 0
+## Chain: the heal jumps to this many more allies (the nearest to the one just healed, within
+## SimConfig.heal_chain_range_px), each `heal_chain_falloff` percent weaker than the one before.
+@export var heal_chain := 0
+@export var heal_chain_falloff := 0
+## Burn: enemies within SimConfig.heal_burn_radius_px of whoever is healed take this percent of that heal as damage
+## (through armor, threat and events) and `heal_burn_status`.
+@export var heal_burn_percent := 0
+@export var heal_burn_status: BuffData
+## The heal lands on the most wounded ally within heal range (the user when none).
+@export var heal_lowest := false
+## Percent more healing on an ally under SimConfig.low_heal_health_percent of max Health.
+@export var low_heal_bonus_percent := 0
+## Percent of max Health the user pays when it starts (never kills: leaves 1 Health). `heal_others_only`: the user
+## is not healed by this Skill's own heal.
+@export var health_cost_percent := 0
+@export var heal_others_only := false
+## `self_buff` also goes on allies within this many pixels.
+@export var buff_radius := 0
+## A buff put on allies standing in the hit area.
+@export var area_ally_buff: BuffData
+## Aimed at an ally within heal range: the heal and the hit area centre on them.
+@export var at_ally := false
+## A channel after the cast (cast_shape CHANNEL): while the Skill's button is held every
+## SimConfig.channel_pulse_ticks it heals this percent of `heal` again and drains `channel_mana` Mana; it ends on
+## release, on empty Mana or after SimConfig.channel_max_pulses pulses.
+@export var channel_heal_percent := 0
+@export var channel_mana := 0
+
+@export_group("Zone capstones")
+## Skill tree capstones (docs/content/skill-tree-capstones-spec.md, bundle B2), all set by SkillUpgrades.apply_fx.
+## Shots: the projectile is fired at `shots` distinct enemies, the nearest first (a ground cast lands on each), or
+## in a fan of `shots` (SimConfig.shot_fan_*), each for `shot_percent` of the damage. With one enemy to aim at and
+## no fan, the lone shot keeps its full damage.
+@export var shots := 0
+@export var shot_percent := 100
+@export var shot_fan := false
+## A hit on a target already under this Skill's `hit_status` also hits every enemy within
+## SimConfig.status_burst_radius_px of it for this percent of the damage.
+@export var status_burst_percent := 0
+## Allies the projectile touches (once each, the user not) are healed for this percent of its damage number.
+@export var ally_heal_percent := 0
+## A planted zone, when it ends, bursts over its radius for this percent of its damage and puts `expire_status`.
+@export var expire_burst_percent := 0
+@export var expire_status: BuffData
+## A planted projectile that stays this many seconds: after its first hit it hits once every
+## SimConfig.zone_tick_ticks for SimConfig.zone_tick_percent of the damage.
+@export var zone_seconds := 0
+## The Skill holds this many uses: the first opens a SimConfig.charge_window_ticks window, uses inside it wait on no
+## cooldown (the cooldown starts with the last charge, or when the window closes). Only a Skill with a cooldown.
+@export var charges := 0
+## When the movement ends an area hit of this percent of the Skill's damage (of its trail's when it has none; radius and
+## knockback SimConfig.land_burst_*); 0 = none.
+@export var land_burst_percent := 0
+## The heal and the area hit beat again `pulses` times, every `pulse_interval` ticks, each for `pulse_percent`.
+@export var pulses := 0
+@export var pulse_percent := 100
+@export var pulse_interval := 0
+## A healing zone left where the user stood on the Skill's first active frame (a tile action with a projectile).
+@export var after_zone: ActionData
+
 @export_group("Super gauge")
 ## Supers: bars of the Super gauge spent to start Their damage builds no gauge and shortens no cooldown, and they
 ## keep their own poise inside a chain.
@@ -273,6 +337,9 @@ var shown_as := ""
 var baked_nodes: PackedStringArray = PackedStringArray()
 ## The effects baked in (the upgrades added up), so the copy can be rebuilt.
 var baked_fx := {}
+## A zone action a capstone made on a baked Skill ("trail": its trail_action, "after": its after_zone): the Skill it
+## sits on is rebuilt from `baked_from` and `baked_fx`, and this names the part of it (StateCodec).
+var baked_tile := ""
 
 
 ## The data file this Skill comes from (a baked copy's source).

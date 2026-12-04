@@ -305,7 +305,18 @@ def main():
                     nodes = super_tree(path, m, f)
                 trees[path] = dict(nodes=nodes, default=default_of(nodes) if kind == "special" else
                                    [n["id"] for n in nodes if n["parent"] == ""] + [n["id"] for n in nodes if n["parent"] != ""])
+    hand = json.load(open(os.path.join(ROOT, "tools/data/skill_trees_hand.json")))
+    for path, tree in hand["trees"].items():
+        nodes = tree["nodes"]
+        order = [n["id"] for n in nodes if not n.get("capstone")]
+        # roots first, a node before its children
+        default = [i for i in order if next(n for n in nodes if n["id"] == i)["parent"] == ""]
+        for i in order:
+            if i not in default:
+                default.append(i)
+        trees[path] = dict(nodes=nodes, default=tree.get("default", default))
     data = dict(
+        capstone_points=hand["capstone_points"], styles=hand["styles"],
         xp_per_level=XP_PER_LEVEL, max_level=MAX_LEVEL, node_cost=NODE_COST,
         base_divisor=BASE_DIVISOR, base_min=BASE_MIN,
         cast_snap_startup=CAST_SNAP_STARTUP,

@@ -412,6 +412,15 @@ def t_slowed():
 
 
 
+def t_uplifted():
+    # Two stacked chevrons pointing up: lifted, quicker on the feet.
+    m = Mesh()
+    for y, c in ((-6, LIGHT), (6, CORE)):
+        m += rod((-12, y + 8), (0, y - 4), 3.4, c)
+        m += rod((12, y + 8), (0, y - 4), 3.4, c)
+    return m + disc(2.6, CORE, glow=True, n=6).move(0, -14, 0)
+
+
 def t_poisoned():
     skull = poly([(-12, 4), (-10, 12), (-4, 17), (4, 17), (10, 12), (12, 4), (8, -2), (7, -8), (-7, -8), (-8, -2)], LIGHT, 5.0, 0.3)
     m = skull + poly([(-7, 4), (-2, 4), (-2, 9), (-7, 9)], DARK, 2.0, 0.0).move(0, 3, 0)

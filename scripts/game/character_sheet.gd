@@ -301,6 +301,17 @@ func pick_toward(skill: ActionData, id: String) -> bool:
 		if SkillUpgrades.rank_of(picks, str(n.parent)) == 0:
 			chain.push_front(str(n.parent))
 		n = SkillUpgrades.node(skill, str(n.parent))
+	if SkillUpgrades.is_capstone(SkillUpgrades.node(skill, id)):
+		# A capstone needs the tree to hold its points first: the points unspent follow the default path to there.
+		var held: Array = picks.duplicate()
+		for d in SkillUpgrades.default_picks(skill):
+			if held.size() >= SkillUpgrades.capstone_points():
+				break
+			if str(d) in SkillUpgrades.choices(skill, held):
+				held.append(str(d))
+				chain.append(str(d))
+		if held.size() < SkillUpgrades.capstone_points():
+			return false
 	if chain.size() + 1 > points_left(skill):
 		return false
 	for link in chain:

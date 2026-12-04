@@ -1,0 +1,1008 @@
+{
+ "capstone_points": 6,
+ "styles": {
+  "cleric": [
+   {
+    "id": "shepherd",
+    "name": "Shepherd",
+    "text": "Heals the party."
+   },
+   {
+    "id": "battle_priest",
+    "name": "Battle priest",
+    "text": "Heals by fighting."
+   },
+   {
+    "id": "warden",
+    "name": "Warden",
+    "text": "Holds ground with zones and control."
+   }
+  ]
+ },
+ "trees": {
+  "res://data/specials/mending_light.tres": {
+   "nodes": [
+    {
+     "id": "potency",
+     "name": "Deeper Light",
+     "text": "+10% healing a rank.",
+     "fx": {
+      "heal": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "arm",
+     "name": "Longer Arm",
+     "text": "Reaches allies 25% farther a rank.",
+     "fx": {
+      "heal_range": 25
+     },
+     "parent": "potency",
+     "ranks": 2
+    },
+    {
+     "id": "calm",
+     "name": "Calm Hands",
+     "text": "You take 15% less damage while casting, a rank.",
+     "fx": {
+      "hyperarmor": 15
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "chain_light",
+     "name": "Chain Light",
+     "text": "The heal jumps to 2 more allies, 30% weaker each jump. Costs 10 more Mana.",
+     "fx": {
+      "heal_chain": 2,
+      "heal_chain_falloff": 30,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
+    },
+    {
+     "id": "searing_light",
+     "name": "Searing Light",
+     "text": "Enemies next to who you heal are burned for 60% of the heal and set Burning.",
+     "fx": {
+      "heal_burn": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "battle_priest"
+    },
+    {
+     "id": "swift_light",
+     "name": "Swift Light",
+     "text": "No cast bar, but an 8 second cooldown.",
+     "fx": {
+      "instant": true,
+      "cooldown": 480
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    }
+   ]
+  },
+  "res://data/specials/holy_spark.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Brighter Fire",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "reach",
+     "name": "Wider",
+     "text": "+10% area a rank.",
+     "fx": {
+      "area": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "ruin",
+     "name": "Lasting Burn",
+     "text": "Burning lasts 40% longer a rank.",
+     "fx": {
+      "status": 40
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "range",
+     "name": "Far Spark",
+     "text": "+10% range a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "reach",
+     "ranks": 2
+    },
+    {
+     "id": "twin_spark",
+     "name": "Twin Spark",
+     "text": "Two sparks at two enemies, 60% damage each.",
+     "fx": {
+      "shots": 2,
+      "shot_percent": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "kindle",
+     "name": "Kindle",
+     "text": "Hitting an enemy that is already Burning makes it burst on everyone around it.",
+     "fx": {
+      "status_burst": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "battle_priest"
+    },
+    {
+     "id": "spark_of_life",
+     "name": "Spark of Life",
+     "text": "The burst also mends allies standing in it, for half its damage.",
+     "fx": {
+      "ally_heal_percent": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
+    }
+   ]
+  },
+  "res://data/specials/consecrate.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Brighter Fire",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "reach",
+     "name": "Wider",
+     "text": "+10% area a rank.",
+     "fx": {
+      "area": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "last",
+     "name": "Long Blessing",
+     "text": "Lasts 25% longer a rank.",
+     "fx": {
+      "duration": 25
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "reach",
+     "ranks": 2
+    },
+    {
+     "id": "hallowed_ground",
+     "name": "Hallowed Ground",
+     "text": "The ground also mends allies who stand on it.",
+     "fx": {
+      "zone_heal": 4
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
+    },
+    {
+     "id": "walking_blessing",
+     "name": "Walking Blessing",
+     "text": "The blessed ground follows you.",
+     "fx": {
+      "follow": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "battle_priest"
+    },
+    {
+     "id": "final_verdict",
+     "name": "Final Verdict",
+     "text": "The ground ends in a burst that Roots. Gains a 6 second cooldown.",
+     "fx": {
+      "expire_burst": 150,
+      "expire_status": "rooted",
+      "cooldown": 360
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "warden"
+    }
+   ]
+  },
+  "res://data/specials/shove_of_faith.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Brighter Fire",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "quick",
+     "name": "Ready Sooner",
+     "text": "10% shorter cooldown a rank.",
+     "fx": {
+      "cooldown_cut": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "force",
+     "name": "Firm Hand",
+     "text": "+20% push a rank.",
+     "fx": {
+      "knock": 20
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "potency",
+     "name": "Deeper Light",
+     "text": "+15% healing a rank.",
+     "fx": {
+      "heal": 15
+     },
+     "parent": "quick",
+     "ranks": 2
+    },
+    {
+     "id": "come_to_the_light",
+     "name": "Come to the Light",
+     "text": "Pulls the enemy in instead of throwing it back.",
+     "fx": {
+      "pull": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "wall_of_faith",
+     "name": "Wall of Faith",
+     "text": "Hits everyone in front of you.",
+     "fx": {
+      "span": 150
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "warden"
+    },
+    {
+     "id": "shared_faith",
+     "name": "Shared Faith",
+     "text": "The heal goes to the most wounded ally near you.",
+     "fx": {
+      "heal_lowest": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
+    }
+   ]
+  },
+  "res://data/specials/pillar_of_dawn.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Brighter Fire",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "quick",
+     "name": "Ready Sooner",
+     "text": "10% shorter cooldown a rank.",
+     "fx": {
+      "cooldown_cut": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "ruin",
+     "name": "Held Fast",
+     "text": "Root lasts 25% longer a rank.",
+     "fx": {
+      "status": 25
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "reach",
+     "name": "Wider",
+     "text": "+10% area a rank.",
+     "fx": {
+      "area": 10
+     },
+     "parent": "quick",
+     "ranks": 2
+    },
+    {
+     "id": "three_pillars",
+     "name": "Three Pillars",
+     "text": "Pillars fall on the three nearest enemies, 60% damage each.",
+     "fx": {
+      "shots": 3,
+      "shot_percent": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "standing_pillar",
+     "name": "Standing Pillar",
+     "text": "The pillar stays 4 seconds and burns whoever touches it.",
+     "fx": {
+      "zone_seconds": 4
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "warden"
+    },
+    {
+     "id": "beacon",
+     "name": "Beacon",
+     "text": "Allies near the pillar are mended for 60% of its damage.",
+     "fx": {
+      "ally_heal_percent": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
+    }
+   ]
+  },
+  "res://data/specials/renewing_aura.tres": {
+   "nodes": [
+    {
+     "id": "potency",
+     "name": "Deeper Light",
+     "text": "+10% healing a rank.",
+     "fx": {
+      "heal": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "reserve",
+     "name": "Long Calm",
+     "text": "The aura lasts 15% longer a rank.",
+     "fx": {
+      "buff": 15
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "steady",
+     "name": "Steady",
+     "text": "The aura gives +1 poise level.",
+     "fx": {
+      "buff_poise": 1
+     },
+     "parent": "reserve",
+     "ranks": 1
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "potency",
+     "ranks": 2
+    },
+    {
+     "id": "shared_aura",
+     "name": "Shared Aura",
+     "text": "Allies near you get the heal and the aura too. Costs 10 more Mana.",
+     "fx": {
+      "buff_radius": 160,
+      "heal_radius_set": 160,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
+    },
+    {
+     "id": "thorned_aura",
+     "name": "Thorned Aura",
+     "text": "While the aura lasts, enemies who hit you start Burning.",
+     "fx": {
+      "buff_thorns": "burning"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "battle_priest"
+    },
+    {
+     "id": "swift_aura",
+     "name": "Swift Aura",
+     "text": "No cast bar, but a 10 second cooldown.",
+     "fx": {
+      "instant": true,
+      "cooldown": 600
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    }
+   ]
+  },
+  "res://data/specials/lightwing_dash.tres": {
+   "nodes": [
+    {
+     "id": "range",
+     "name": "Longer Glide",
+     "text": "+10% distance a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "power",
+     "name": "Brighter Fire",
+     "text": "+10% trail damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "last",
+     "name": "Long Trail",
+     "text": "The trail lasts 25% longer a rank.",
+     "fx": {
+      "duration": 25
+     },
+     "parent": "range",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "mercy_trail",
+     "name": "Mercy Trail",
+     "text": "The trail mends allies instead of burning enemies.",
+     "fx": {
+      "trail_heal": 3
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
+    },
+    {
+     "id": "second_wing",
+     "name": "Second Wing",
+     "text": "Glides twice as far. Costs 10 more Mana.",
+     "fx": {
+      "range": 100,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "crash_landing",
+     "name": "Crash Landing",
+     "text": "Knocks enemies back where you land. Gains a 6 second cooldown.",
+     "fx": {
+      "land_burst": 100,
+      "cooldown": 360
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "warden"
+    }
+   ]
+  },
+  "res://data/specials/martyrs_stand.tres": {
+   "nodes": [
+    {
+     "id": "potency",
+     "name": "Deeper Light",
+     "text": "+10% healing a rank.",
+     "fx": {
+      "heal": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "reach",
+     "name": "Wider",
+     "text": "Reaches allies 10% farther a rank.",
+     "fx": {
+      "heal_radius": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "potency",
+     "ranks": 2
+    },
+    {
+     "id": "calm",
+     "name": "Calm Hands",
+     "text": "You take 15% less damage while casting, a rank.",
+     "fx": {
+      "hyperarmor": 15
+     },
+     "parent": "reach",
+     "ranks": 2
+    },
+    {
+     "id": "vigil",
+     "name": "Vigil",
+     "text": "Hold the button to keep healing every second, 40% of the heal each, draining Mana.",
+     "fx": {
+      "channel_heal": 40,
+      "channel_mana": 8
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
+    },
+    {
+     "id": "martyr",
+     "name": "Martyr",
+     "text": "Paid with 15% of your Health instead of Mana. Heals allies 50% more, and not you.",
+     "fx": {
+      "health_cost": 15,
+      "heal": 50,
+      "heal_others_only": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "battle_priest"
+    },
+    {
+     "id": "swift_stand",
+     "name": "Swift Stand",
+     "text": "No cast bar, but a 12 second cooldown.",
+     "fx": {
+      "instant": true,
+      "cooldown": 720
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    }
+   ]
+  },
+  "res://data/specials/wings_of_mercy.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Brighter Fire",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "potency",
+     "name": "Deeper Light",
+     "text": "+10% healing a rank.",
+     "fx": {
+      "heal": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "reach",
+     "name": "Wider",
+     "text": "+10% area a rank.",
+     "fx": {
+      "area": 10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "force",
+     "name": "Firm Hand",
+     "text": "+20% push a rank.",
+     "fx": {
+      "knock": 20
+     },
+     "parent": "potency",
+     "ranks": 2
+    },
+    {
+     "id": "sheltering_wings",
+     "name": "Sheltering Wings",
+     "text": "Also heals every ally in the burst.",
+     "fx": {
+      "heal_radius_from_area": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
+    },
+    {
+     "id": "uplift",
+     "name": "Uplift",
+     "text": "Allies in the burst move 30% faster for 3 seconds.",
+     "fx": {
+      "area_ally_buff": "uplifted"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "folding_wings",
+     "name": "Folding Wings",
+     "text": "Pulls enemies in instead of pushing them away.",
+     "fx": {
+      "pull": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "warden"
+    }
+   ]
+  },
+  "res://data/specials/radiant_lance.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Brighter Fire",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "range",
+     "name": "Long Lance",
+     "text": "+10% range a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "reach",
+     "name": "Wider",
+     "text": "+10% area a rank.",
+     "fx": {
+      "area": 10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "ruin",
+     "name": "Lasting Burn",
+     "text": "Burning lasts 40% longer a rank.",
+     "fx": {
+      "status": 40
+     },
+     "parent": "range",
+     "ranks": 2
+    },
+    {
+     "id": "lance_of_mercy",
+     "name": "Lance of Mercy",
+     "text": "Allies in the line are mended for half the damage.",
+     "fx": {
+      "ally_heal_percent": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
+    },
+    {
+     "id": "splintered_lance",
+     "name": "Splintered Lance",
+     "text": "Three lances in a fan, 50% damage each.",
+     "fx": {
+      "shots": 3,
+      "shot_percent": 50,
+      "shot_fan": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "sunlance",
+     "name": "Sunlance",
+     "text": "The cast is twice as long and hits twice as hard.",
+     "fx": {
+      "cast_time": 100,
+      "damage": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "battle_priest"
+    }
+   ]
+  },
+  "res://data/specials/sacred_heart.tres": {
+   "nodes": [
+    {
+     "id": "potency",
+     "name": "Deeper Light",
+     "text": "+10% healing a rank.",
+     "fx": {
+      "heal": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "power",
+     "name": "Brighter Fire",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "reach",
+     "name": "Wider",
+     "text": "+10% area a rank.",
+     "fx": {
+      "area": 10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "potency",
+     "ranks": 2
+    },
+    {
+     "id": "heartbeat",
+     "name": "Heartbeat",
+     "text": "Beats three times over 6 seconds, 40% of the heal and the burst each.",
+     "fx": {
+      "pulses": 3,
+      "pulse_percent": 40,
+      "pulse_interval": 120
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "warden"
+    },
+    {
+     "id": "given_heart",
+     "name": "Given Heart",
+     "text": "Cast on an ally: the heal and the burst happen at them.",
+     "fx": {
+      "at_ally": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
+    },
+    {
+     "id": "burning_heart",
+     "name": "Burning Heart",
+     "text": "No heal. The burst hits twice as hard.",
+     "fx": {
+      "heal": -100,
+      "damage": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "battle_priest"
+    }
+   ]
+  },
+  "res://data/specials/miracle.tres": {
+   "nodes": [
+    {
+     "id": "potency",
+     "name": "Deeper Light",
+     "text": "+10% healing a rank.",
+     "fx": {
+      "heal": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "quick",
+     "name": "Ready Sooner",
+     "text": "10% shorter cooldown a rank.",
+     "fx": {
+      "cooldown_cut": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "reach",
+     "name": "Wider",
+     "text": "Reaches allies 10% farther a rank.",
+     "fx": {
+      "heal_radius": 10
+     },
+     "parent": "potency",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "quick",
+     "ranks": 2
+    },
+    {
+     "id": "last_hope",
+     "name": "Last Hope",
+     "text": "Allies under a quarter of their Health are healed double.",
+     "fx": {
+      "low_heal_bonus": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "shepherd"
+    },
+    {
+     "id": "wrath",
+     "name": "Wrath",
+     "text": "Half the heal. The wave hits three times as hard.",
+     "fx": {
+      "heal": -50,
+      "damage": 200
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "battle_priest"
+    },
+    {
+     "id": "lasting_miracle",
+     "name": "Lasting Miracle",
+     "text": "Leaves healing ground for 6 seconds.",
+     "fx": {
+      "after_zone_heal": 5,
+      "after_zone_seconds": 6
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "warden"
+    }
+   ]
+  }
+ }
+}
