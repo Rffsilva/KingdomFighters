@@ -61,7 +61,8 @@ static func is_unique(piece) -> bool:
 	return int(piece.rarity) >= UNIQUE
 
 
-func can_recut(piece, cut_id: StringName) -> Result:
+## `free` is a recut paid with a tempered steel (Trades step 4): it asks no gold.
+func can_recut(piece, cut_id: StringName, free := false) -> Result:
 	var arch := archetype_of(piece)
 	if arch == &"":
 		return Result.NO_CUT
@@ -72,16 +73,17 @@ func can_recut(piece, cut_id: StringName) -> Result:
 		return Result.NOT_YOUR_CLASS
 	if target.id == cut_of(piece):
 		return Result.SAME
-	if chest.gold < cost(piece):
+	if not free and chest.gold < cost(piece):
 		return Result.NO_GOLD
 	return Result.OK
 
 
-## Gives `piece` the cut and takes the gold.
-func recut(piece, cut_id: StringName) -> Result:
-	var r := can_recut(piece, cut_id)
+## Gives `piece` the cut and takes the gold (a `free` recut takes none: the caller has spent the steel).
+func recut(piece, cut_id: StringName, free := false) -> Result:
+	var r := can_recut(piece, cut_id, free)
 	if r != Result.OK:
 		return r
-	chest.gold -= cost(piece)
+	if not free:
+		chest.gold -= cost(piece)
 	piece.cut = cut_id
 	return Result.OK

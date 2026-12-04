@@ -50,9 +50,9 @@ func _work(s: KingdomState, yard: StringName, strokes: int, clean := 0, level :=
 
 
 func _test_config() -> void:
-	_check(T.yards.size() == 4 and T.extra_yards.size() == 3, "the four old yards stay four, three new ones")
+	_check(T.yards.size() == 4 and T.extra_yards.size() == 4, "the four old yards stay four, three new ones")
 	_check(T.trade_of(&"work_pond") == &"angler" and T.trade_of(&"work_stall") == &"merchant" and T.trade_of(&"work_bench") == &"armourer", "the new trades")
-	_check(TradeConfig.TRADES.size() == 6 and T.has_yard(&"work_bench") and not T.has_yard(&"work_nowhere"), "six trades, the yards are known")
+	_check(TradeConfig.TRADES.size() == 7 and T.has_yard(&"work_bench") and not T.has_yard(&"work_nowhere"), "seven trades, the yards are known")
 	_check(T.merchant_base_per_hour == 600 and T.merchant_per_town_per_hour == 600 and T.siege_kit_cap == 3 and T.kit_gate_percent == 10 and T.kit_archer_percent == 10, "the Proposed numbers")
 	_check(T.kits_gate(2) == 20 and T.kits_archers(9) == 30, "kit percents are per kit, capped at the rack")
 
@@ -263,4 +263,4 @@ func _test_layout() -> void:
 		and layout.quarter_at(layout.work_stall.get_center()) == &"market", "pond and bench stand in the Work yards, the stall in the Market")
 	_check(layout.walls().has(layout.pond_water), "the pond's water is solid")
 	var desk := TradeDesk.new()
-	_check(desk.yards().size() == 7 and desk.trade_of(&"work_stall") == &"merchant", "the desk lists seven yards")
+	_check(desk.yards().size() == 8 and desk.trade_of(&"work_stall") == &"merchant", "the desk lists eight yards")
