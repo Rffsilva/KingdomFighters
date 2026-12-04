@@ -307,7 +307,7 @@ func test_every_capstone_changes_its_skill() -> void:
 	var pool: Dictionary = JSON.parse_string(FileAccess.open("res://data/skill_pools.json", FileAccess.READ).get_as_text())
 	for path in json.trees:
 		var tree: Dictionary = json.trees[path]
-		_check(pool.scholar.special.has(path) or pool.scholar.super.has(path), "%s is a Scholar Skill" % path.get_file())
+		_check(pool.scholar.special.has(path) or pool.scholar.super.has(path) or pool.scholar.ultimate.has(path), "%s is a Scholar Skill" % path.get_file())
 		var skill: ActionData = load(path)
 		var plain := SkillUpgrades.from_fx(skill, {})
 		var caps := 0
