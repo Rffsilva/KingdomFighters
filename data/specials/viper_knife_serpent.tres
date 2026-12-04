@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"viper_knife_serpent"
+display_name = "Serpent Knife Serpent"
+description = "The second part of Serpent Knife: a shadow serpent springs from the wound (Magic, Intelligence)."
+required_class = 2
+kind = 0
+damage = 8
+requires_intelligence = 6

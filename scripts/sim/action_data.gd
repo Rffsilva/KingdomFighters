@@ -98,6 +98,14 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 ## Neutral Skills: their built-in stat scaling (none = no scaling).
 @export var own_scaling: StatScaling
 
+## Two-part Skills (the hybrid classes, docs/content/skill-tree-capstones-spec.md "Two-part hybrid Skills"): a second
+## part that plays in the same press and adds its damage to every hit of this action. The part is an ActionData of
+## its own that only gives a damage kind (its `required_class`) and a stat (the class's, or its `requires_*`) with a
+## base (`damage` for Magic and Holy, `damage_percent` for Melee and Ranged); this action's own fields are the
+## first part, so the first part scales with one parent's stat and the second with the other's. Its requirements
+## count toward the Skill's. Its frames, status and shape are not used (this action's are).
+@export var part2: ActionData
+
 @export_group("Requirements")
 ## Specials and Supers: the stat points needed to learn and use
 ## the Skill (see docs/design/soft-classes/archetypes.md). Shown in the
@@ -199,6 +207,160 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 @export var pulse_interval := 0
 ## A healing zone left where the user stood on the Skill's first active frame (a tile action with a projectile).
 @export var after_zone: ActionData
+
+@export_group("Wizard capstones")
+## Wizard Skill trees (docs/content/skill-tree-capstones-spec.md, "Wizard"), all set by SkillUpgrades._apply_wizard_fx
+## on the baked copy (or, for a Super's base idea, in its file).
+## A projectile that is not planted bursts where it ends (a hit or its last tick) for `expire_burst_percent` over this many px.
+@export var end_burst_radius := 0
+## When the Skill starts, an area hit of this percent of its damage around where the user stands (radius SimConfig.land_burst_radius_px).
+@export var start_burst_percent := 0
+## A hit then jumps to this many other enemies, each the nearest within SimConfig.chain_jump_px of the last, each
+## `chain_falloff` percent weaker than the one before.
+@export var chain_jump := 0
+@export var chain_falloff := 0
+## Zones laid along the line of the shot (`line_zone_count` of them, `line_zone_spacing` px apart from the user on).
+@export var line_zone: ActionData
+@export var line_zone_count := 0
+@export var line_zone_spacing := 0
+## A second thing that comes with the Skill (its projectile, usually a familiar): where the projectile lands, or
+## (`companion_at_end`) where the user stands when the movement ends.
+@export var companion: ActionData
+@export var companion_at_end := false
+## When the movement ends: a ring of rubble this many px wide round the user, standing `ring_seconds`.
+@export var ring_px := 0
+@export var ring_seconds := 0
+## The user leaves an image where it stood: for this many ticks monsters aim at the image.
+@export var mirror_ticks := 0
+## The held direction turns the user while the Skill's movement lasts (a ride).
+@export var steer := false
+## The next Special of the user inside this many ticks is cast again by each familiar of this Skill, from where it flies.
+@export var carry_ticks := 0
+## The held direction turns the user one step every this many ticks while the Skill is on, and the trail tile is
+## a slice of the beam (a swept beam).
+@export var sweep_ticks := 0
+## A second shot, this many px to the side of the first, for `twin_percent` of the damage.
+@export var twin_px := 0
+@export var twin_percent := 100
+## While the zone stands, a stone falls every `hail_interval` ticks on a random enemy inside it and bursts over
+## `hail_radius` px for `hail_percent` of the damage.
+@export var hail_percent := 0
+@export var hail_interval := 30
+@export var hail_radius := 60
+## A hit by this Skill's projectile splits two thinner beams off the target, each this percent of the damage.
+@export var split_percent := 0
+@export_group("Barbarian capstones")
+## Skill tree capstones of the Barbarian (docs/content/skill-tree-capstones-spec.md, "The Barbarian"), all set by
+## SkillUpgrades._apply_barbarian_fx on the baked copy.
+## A hit also hits this many other enemies next to its target (the nearest first, SimConfig.status_burst_radius_px) for
+## `splash_percent` of the damage.
+@export var splash_count := 0
+@export var splash_percent := 100
+## The first `carry_count` enemies the action's movement hits are carried along with the user until the movement
+## ends (a boss never); then thrown `carry_throw_px` ahead and left in `carry_status`.
+@export var carry_count := 0
+@export var carry_throw_px := 0
+@export var carry_status: BuffData
+## Lines of ground tiles laid when the action's active frames begin: `line_count` tiles `line_spacing` px apart from the
+## user, in `line_dirs` directions (1: the facing; 2: both ways along it; 3: the facing and the two sides of it; 4: the
+## four straight ways, 8: all eight).
+@export var line_tile: ActionData
+@export var line_count := 0
+@export var line_spacing := 0
+@export var line_dirs := 1
+## Each enemy this action hits that is Bleeding gives this much Mana back.
+@export var bleed_mana := 0
+## The user walks at this percent of its speed while the action lasts (0: no).
+@export var walk_percent := 0
+## The movement takes the user to the nearest ally within `leap_ally_px` instead of ahead (0: no).
+@export var leap_ally_px := 0
+## The movement goes the opposite way from the facing.
+@export var face_back := false
+## `self_buff` goes on allies in `buff_radius` as this buff instead (a weaker copy, Shared Fury), when set.
+@export var ally_buff: BuffData
+## Percent more damage on a target that is Staggered or Stunned.
+@export var stagger_bonus_percent := 0
+## Raging Bull: the stick steers the movement while it lasts (the facing follows the held direction).
+@export var steers := false
+## Spirit bulls: instead of one shot the projectile is two, `flank_px` to each side of the user, each for `flank_percent`.
+@export var flank_px := 0
+@export var flank_percent := 100
+## The shot of a spirit bull (set on the Skill's file, used when `flank_px` is set).
+@export var flank_projectile: ProjectileData
+## On its first active frame every enemy on the field is taunted for this many ticks.
+@export var taunt_all_ticks := 0
+## Headsman: a hit fells any Grunt (a Normal-rank unit, never a player or a boss) outright; every kill makes the
+## user's next Headsman cost `SimConfig.fell_discount_percent` less. `kill_heal_percent`: each kill mends the user that
+## percent of its max Health.
+@export var fells_grunts := false
+@export var kill_heal_percent := 0
+## A rift: on its first active frame a slab of stone `rift_px` long (`SimConfig.rift_width_px` thick) stands ahead of the
+## user for `rift_ticks`; nobody can cross it (CombatSim.ice_walls). `rift_ring`: four slabs round the user instead, at
+## `rift_px` from it.
+@export var rift_px := 0
+@export var rift_ticks := 0
+@export var rift_ring := false
+## The line tiles start this far ahead of the user.
+@export var line_offset_px := 0
+## A tile that stops hostile shots flying into it (the Barbarian's wall of stone).
+@export var blocks_shots := false
+## A hit of this action always shoves its target (`push_distance`), not only a stunning one.
+@export var shoves := false
+@export_group("Ranger capstones")
+## Skill tree capstones of the Ranger (docs/content/skill-tree-capstones-spec.md, "Ranger"), all set by
+## SkillUpgrades._apply_ranger_fx; the rules are in RangerRules. Mark: the Marked enemy is the only one marked by the user
+## (`mark_single`), the Mark also falls on the `mark_spread` enemies nearest the target, jumps to the nearest enemy of the
+## Marked one when it dies (`mark_jump`), and grows by `mark_deepen` points with every hit on it.
+@export var mark_single := false
+@export var mark_spread := 0
+@export var mark_jump := false
+@export var mark_deepen := 0
+## A hit also puts `splash_status` on every other enemy within `splash_radius` px of the target (no damage).
+@export var splash_status: BuffData
+@export var splash_radius := 0
+## A hit on a Marked target puts this status (a stronger copy of the Skill's own) after it.
+@export var marked_status: BuffData
+## Projectile hits: each hit on the same target after the first deals `ramp_percent` more per hit already landed (only
+## on a Marked target with `ramp_marked`); the first hit of a projectile puts `first_status`, its last `last_status`.
+@export var ramp_percent := 0
+@export var ramp_marked := false
+@export var first_status: BuffData
+@export var last_status: BuffData
+## A shot that hits an enemy goes on to `bounce` more enemies (the nearest not yet hit); it splits into `split` shots
+## behind the first enemy it hits; it bounces off the arena's walls `wall_bounce` times.
+@export var bounce := 0
+@export var split := 0
+@export var wall_bounce := 0
+## `shots` fly in a ring all around the user instead of a fan or at enemies.
+@export var shot_ring := false
+## A movement Skill: enemies near the path of its movement are hit for `path_hit_percent` of its damage when it ends;
+## a second use within `step_back_seconds` returns to where the first started; it dashes on to a second enemy
+## (`chain_dash`); every strike of a chain goes to an enemy not yet struck (`spread_strikes`).
+@export var path_hit_percent := 0
+@export var step_back_seconds := 0
+@export var chain_dash := false
+@export var spread_strikes := false
+@export var home_strike := false
+## Any hit of the Skill fells a Marked enemy under `fell_percent` of its Health (a boss never).
+@export var fell_percent := 0
+## Each hit is followed, SimConfig.ranger_echo_delay_ticks later, by a second at `strike_echo_percent` of its damage on the same target.
+@export var strike_echo_percent := 0
+## The user is unseen for this many seconds after the action's first active frame: enemies pick no target but others.
+@export var unseen_seconds := 0
+## A Skill the user holds the button of: its startup waits up to `hold_ticks` while the button is held, and the shot
+## deals `hold_percent` more at the full hold (in proportion before that).
+@export var hold_ticks := 0
+@export var hold_percent := 0
+## The trap tile (`after_zone`) is laid where the planted projectile ends instead of where the user stood.
+@export var trap_at_end := false
+## A trap tile's hit pulls its target this many px toward the middle of the tile.
+@export var pull_to_centre := 0
+## The Marked enemy, when it dies, starts the Skill's contact buff on the user again.
+@export var mark_renew := false
+## Stalker: the user's next hit deals this percent more, for SimConfig.ranger_stalk_ticks after the first active frame.
+@export var stalk_percent := 0
+## Blur: the arrow a Combo attack fires while the contact buff's `combo_shots` last (set when the Skill is used).
+@export var blur_shot: ActionData
 
 @export_group("Super gauge")
 ## Supers: bars of the Super gauge spent to start Their damage builds no gauge and shortens no cooldown, and they
@@ -370,10 +532,16 @@ func base_requirement(points: int) -> int:
 ## ones above 0).
 func requirements() -> Array:
 	var out := []
-	for pair in [["Str", requires_strength], ["Int", requires_intelligence], ["Prec", requires_dexterity],
-			["Spirit", requires_spirit]]:
-		if pair[1] > 0:
-			out.append([pair[0], base_requirement(pair[1])])
+	for pair in [["Str", requires_strength, "strength"], ["Int", requires_intelligence, "intelligence"],
+			["Prec", requires_dexterity, "dexterity"], ["Spirit", requires_spirit, "spirit"]]:
+		var points: int = pair[1]
+		# A two-part Skill asks for the stats of its second part too (the larger when both name one), and so
+		# does a trail of another kind (Thornpath Charge's thorns).
+		for other in [part2, trail_action]:
+			if other != null:
+				points = maxi(points, int(other.get("requires_" + pair[2])))
+		if points > 0:
+			out.append([pair[0], base_requirement(points)])
 	return out
 
 
@@ -389,8 +557,11 @@ func is_body_skill() -> bool:
 
 ## Whether `s` has the stats this Skill requires.
 func requirements_met(s: FighterStats) -> bool:
-	return (s.strength >= base_requirement(requires_strength) and s.intelligence >= base_requirement(requires_intelligence)
-		and s.dexterity >= base_requirement(requires_dexterity) and s.spirit >= base_requirement(requires_spirit))
+	var have := {"Str": s.strength, "Int": s.intelligence, "Prec": s.dexterity, "Spirit": s.spirit}
+	for pair in requirements():
+		if int(have[pair[0]]) < int(pair[1]):
+			return false
+	return true
 
 
 func requirements_text() -> String:
@@ -446,3 +617,280 @@ static func weapon_class_name(c: WeaponClass) -> String:
 @export var beam_unit: StringName
 @export var beam_width_px := 40
 @export var beam_damage := 0
+
+@export_group("Druid capstones")
+## Echo (docs/content/skill-tree-capstones-spec.md, "Druid"): for `echo_seconds` after the Skill starts, every Combo or
+## Unique hit of the user on an enemy also deals an echo: `echo_percent` of the Skill's own hit damage (of its second
+## part, or its trail's thorns when it has none of its own), and `echo_hit_percent` of the hit's own damage. Only on a
+## target under the status `echo_need` when set, and at most `echo_hits` times (0: no limit). Wolves that bite along,
+## hornets that sting, roots that burst.
+@export var echo_seconds := 0
+@export var echo_percent := 0
+@export var echo_hit_percent := 0
+@export var echo_need: StringName = &""
+@export var echo_hits := 0
+## Spread: a hit that puts this Skill's status on a target not already under it puts it on every other enemy within
+## `spread_radius` px of the target too, for `spread_percent` of its time.
+@export var spread_radius := 0
+@export var spread_percent := 100
+## The hit does this percent more to a target held by Rooted.
+@export var held_bonus_percent := 0
+## For this many seconds after the Skill starts, the user's next Skill with a cast bar skips it (SimConfig.cast_snap_startup frames remain).
+@export var snap_next_seconds := 0
+## The user's familiars (a Skill's projectile that hunts on its own) hit this percent harder for this many seconds after the Skill starts.
+@export var familiar_boost_percent := 0
+@export var familiar_boost_seconds := 0
+## A trail's tiles hit this percent harder for every enemy the Skill's own hit has trampled so far.
+@export var trail_grow_percent := 0
+## Each blow of a barrage (rehit_interval) comes this many frames sooner than the one before (never under 2 frames apart).
+@export var rehit_ramp := 0
+## The buff goes to allies within buff_radius as this copy instead of the user's own.
+@export var buff_ally: BuffData
+## Venom: a hit that lands leaves a poison on top of its status (it never replaces it): `venom_percent` of the hit's
+## damage, spread over `venom_seconds` in beats of SimConfig.venom_beat_ticks. 0: none.
+@export var venom_seconds := 0
+@export var venom_percent := 0
+## The Druid's Supers: a Skill's hit grows this percent harder for every hit of its own the user has landed so far
+## in this action (Lead Bull); an echo that also hits every other enemy within `echo_splash` px of the target for half
+## its damage (Yggdrasil); a status the user puts on itself when the Skill starts (Ironwood's root).
+@export var trample_damage_percent := 0
+@export var echo_splash := 0
+@export var self_status: BuffData
+
+@export_group("Crusader capstones")
+## Docs: skill-tree-capstones-spec.md, "Crusader". Rules in scripts/sim/crusader_rules.gd.
+## A melee hit connects with at most this many enemies, the nearest first (0: all in the hitbox).
+@export var max_targets := 0
+## Every hit of the Skill (or of its trail tile) mends the user by this many Health points (Spirit grows it).
+@export var hit_heal := 0
+## Every hit of the Skill mends the ally nearest to the user by this many Health points.
+@export var blow_heal := 0
+## For `blow_more_seconds` after the Skill starts, the user's next Combo or Unique hit does this percent more (once).
+@export var blow_more_percent := 0
+@export var blow_more_seconds := 0
+## For `kindle_seconds` after the Skill starts, a Combo or Unique hit on a Burning enemy sets every enemy within
+## `kindle_px` of it Burning too.
+@export var kindle_px := 0
+@export var kindle_seconds := 0
+## Every enemy the Skill hits heals the allies of its heal ring this percent of the Skill's heal again.
+@export var heal_per_hit := 0
+## The movement goes out for its first half and comes back along the same line for its second.
+@export var charge_back := false
+## The movement lands on the nearest ally within SimConfig.leap_ally_px (or goes its usual way with none near).
+@export var leap_ally := false
+## Reckoning: the damage the user takes while this Skill's stance lasts comes back, this percent of it, as extra
+## damage on the blow that answers it (the Skill's next_action).
+@export var reckon_percent := 0
+## Pyre: an enemy that dies inside the Skill's zone bursts (pyre_percent of the zone's damage over SimConfig.pyre_radius_px)
+## and mends the allies near by `pyre_heal` Health points.
+@export var pyre_percent := 0
+@export var pyre_heal := 0
+## Ball and Chain: whoever the Skill hits is chained to the user for this many seconds and cannot go farther than
+## SimConfig.tether_leash_px from it (a boss is never pulled).
+@export var tether_seconds := 0
+## Hundred Blows: when the Skill's active frames end, it begins them again while the user pays this much Mana a turn.
+@export var loop_mana := 0
+## The Skill's after_zone is planted where its movement ends, not where it starts.
+@export var after_zone_at_end := false
+## A ring of rubble this wide (px) closes round the Skill's zone (or the user when it has none) for ring_zone_seconds.
+@export var ring_zone_px := 0
+@export var ring_zone_seconds := 0
+## For this many seconds after the Skill starts, the user rises once at half Health from a blow that would kill.
+@export var martyr_seconds := 0
+## The chain's yank: whoever the Skill hits is pulled this many px toward the user, hit or stun (a boss is never moved).
+@export var yank_px := 0
+@export_group("Gladiator capstones")
+## A hit that lands puts a non-boss target in the air for this many frames: it is held like a stun (never a boss).
+@export var lift_frames := 0
+## Hit and Run: when its movement ends the user hops back this many px.
+@export var hop_px := 0
+## Opening Act: for this many seconds the user's next Skill that throws something flies at three enemies, each at
+## `opening_percent` of the damage.
+@export var opening_seconds := 0
+@export var opening_percent := 70
+## Press again (Follow the Axe, Leap to the Pin, the Rain of Spears' pulled spear): for `recast_seconds` after the Skill
+## hits (or after it starts, with `recast_on_start`) its button plays `recast` instead, once. A `leap_to` recast carries
+## the user to the enemy the Skill hit before its own hit lands.
+@export var recast: ActionData
+@export var recast_seconds := 0
+@export var recast_on_start := false
+@export var leap_to := false
+## Juggle: each hit on an enemy this Skill lifted keeps it up this many frames longer (SimConfig.glad_juggle_cap_frames
+## in all).
+@export var juggle_frames := 0
+## Volley: after the hit this many more bites land on the target, each `volley_percent` of the Skill's whole hit.
+@export var volley_count := 0
+@export var volley_percent := 0
+## Drag: every hit pulls the target this many px toward the user (never a boss).
+@export var drag_px := 0
+## Duel: the enemy this Skill's hit challenged deals this percent less to everyone but the user, for this many seconds.
+@export var soften_percent := 0
+@export var soften_seconds := 0
+## Crowd Favorite: the Mark this Skill puts on a target is put on every enemy within this many px of it too.
+@export var mark_spread_px := 0
+## Thumbs Down: if the enemy this Skill hit dies within this many seconds the Skill is ready again and its Mana is back.
+@export var thumbs_seconds := 0
+## Arena Floor: a zone of this Skill makes its owner hit this percent harder while standing inside it.
+@export var floor_percent := 0
+## Encore: each hit adds one more turn (this many frames) to the Skill, at most `encore_max` times.
+@export var encore_frames := 0
+@export var encore_max := 0
+## Blades along the way: during its movement the Skill throws `along_count` blades, evenly along the path, each
+## hitting everyone within `along_radius` px of the user for `along_percent` of its damage.
+@export var along_count := 0
+@export var along_percent := 0
+@export var along_radius := 0
+## Mercy: each enemy this Skill fells makes it go on this many px (the dash and its hitbox last that much longer).
+@export var mercy_px := 0
+## Spinning Titan: an enemy this Skill fells throws off its weapon as a blade: everyone within `felled_radius` px of it
+## takes `felled_percent` of the Skill's damage.
+@export var felled_percent := 0
+@export var felled_radius := 0
+## Arena Quake: when the Skill starts the sand rises as a wall `arena_px` px wide round the user for `arena_seconds`
+## (bodies cannot cross it). Inside it: `sand_percent` (enemies are Slowed and Marked for that percent more damage),
+## `games_percent` (each enemy that dies inside gives the party that percent of a Super bar), `pit_percent` (the
+## strongest enemy stays, the others are thrown out, and the user and it hit that percent harder to each other).
+@export var arena_px := 0
+@export var arena_seconds := 0
+@export var sand_percent := 0
+@export var games_percent := 0
+@export var pit_percent := 0
+## One Great Spear: once the Skill's startup is over one hit of `giant_percent` of its damage lands on the biggest enemy
+## within SimConfig.glad_giant_range_px.
+@export var giant_percent := 0
+## Spear Dance: the user leaps from enemy to enemy `dance_count` times (one every SimConfig.glad_dance_gap frames from
+## the end of the startup), a blow of `dance_percent` of the Skill's damage at each.
+@export var dance_count := 0
+@export var dance_percent := 0
+## Forest of Spears: a ring of rubble `pen_px` px wide for `pen_seconds` round where the Skill's projectile lands.
+@export var pen_px := 0
+@export var pen_seconds := 0
+## Ave Imperator: whoever is under half Health takes this percent more from the Skill, and with `fell` (the last blow
+## of the show) a non-boss under half Health is felled outright and the show goes on to the next enemy near it.
+@export var verdict_percent := 0
+@export var fell := false
+@export_group("Scholar capstones")
+## A two-part Skill's second part (ActionData.part2) that heals (the Scholar's Illuminated Bolt and Owl of Mercy): its
+## damage number is not dealt but healed, by whoever `sch_mend_who` names: 0 the ally nearest to the enemy the hit
+## landed on (another fighter in range, else the user), 1 the user, 2 the most wounded ally within SimConfig.sch_mend_range_px of the user, 3 every
+## ally within that range of the user, 4 every ally within SimConfig.sch_mend_radius_px of the enemy hit.
+@export var sch_mends := false
+@export var sch_mend_who := 0
+## A hit of this action also mends the ally nearest the enemy it hit (the user too) for this percent of the damage it dealt.
+@export var sch_mend_hit_percent := 0
+## Every this many ticks a projectile of this action (a familiar) lays `trail_action` (a zone tile) where it is. 0: none.
+@export var sch_trail_every := 0
+## A planted zone of this action: an enemy that falls inside it rises as a spirit (the tile in `line_tile`).
+@export var sch_rise := false
+## Verses (a hymn): after the first, this many more, one every `sch_verse_ticks`, each `sch_verse_grow` px wider than
+## the last, hitting and mending for `sch_verse_percent`; `sch_canon_percent`: each of the user's familiars sings it too,
+## from where it is, at that percent.
+@export var sch_verses := 0
+@export var sch_verse_ticks := 40
+@export var sch_verse_grow := 0
+@export var sch_verse_percent := 100
+@export var sch_canon_percent := 0
+## The hit does this percent more to a target under SimConfig.sch_weak_health_percent of its Health.
+@export var sch_weak_percent := 0
+## The book (Apocrypha): the next `sch_book` Specials the user casts within `sch_book_seconds` are cast a second time as
+## a hymn (the other school: Magic and Holy swap, Intelligence and Spirit with them); `sch_book_burn_percent`: every heal
+## of the user's Skills in that time also burns (heal burn); `sch_unwritten`: when it opens, allies near the user are
+## healed for what they took in the last five seconds.
+@export var sch_book := 0
+@export var sch_book_seconds := 30
+@export var sch_book_burn_percent := 0
+@export var sch_unwritten := false
+## A channel (channel_heal) of a projectile Skill fires its projectile again at every pulse (Vigil Light).
+@export var sch_refire := false
+@export_group("Assassin capstones")
+## Assassin Skill trees (docs/content/skill-tree-capstones-spec.md, "Assassin"); all rules in `AssassinRules`.
+## Where the Skill's `companion` tile (a Shade, a zone) is made: 0 as the projectile is fired (or, with
+## `companion_at_end`, where the movement ends), 1 where the user stands on the Skill's first active frame, 2 where
+## a projectile of the Skill ends its time.
+@export var asn_where := 0
+## Every Shade of the user (the nearest `asn_cut_count` of them, 0: all) repeats the Skill's hit once on its first
+## active frame: a hit of this percent of its damage on everyone within `asn_cut_radius` px of the Shade.
+@export var asn_cut_percent := 0
+@export var asn_cut_radius := 0
+@export var asn_cut_count := 0
+## A hit of this Skill is struck once more by a Shade of the user (when one stands) for this percent of its damage.
+@export var asn_blade_percent := 0
+## The hit does this percent more to a target already under a status (poisoned, slowed, held ...).
+@export var asn_prey_percent := 0
+## The hit does this percent more when a familiar or a Shade of the user stands within SimConfig.asn_beast_radius_px of the target.
+@export var asn_beast_percent := 0
+## The hit does up to this percent more the less Health the user has (1% of it for each 1% missing, at 100).
+@export var asn_blood_percent := 0
+## The hit does this percent more for every enemy on the field that is under a status.
+@export var asn_finale_percent := 0
+## A contract: a target this Skill hits carries it for this many seconds; if it dies in that time the Skill is paid
+## back (a Special's Mana and cooldown, a Super's bars). `asn_contract_pass` times the contract goes on to the
+## nearest enemy when its bearer dies (each time paying back half as much).
+@export var asn_contract_seconds := 0
+@export var asn_contract_pass := 0
+## Every hit of this Skill gives the user this percent of the damage it deals as Mana.
+@export var asn_steal_percent := 0
+## For this many seconds after the Skill every Special the user starts is also cut by each of its Shades for this percent.
+@export var asn_copy_seconds := 0
+@export var asn_copy_percent := 0
+## The blink of the Skill (blink_to_shade) trades places with its Shade: the Shade stands where the user began.
+@export var asn_swap := false
+
+@export_group("Monk capstones")
+## Monk Skill trees (docs/content/skill-tree-capstones-spec.md, "Monk"), all set by SkillUpgrades._apply_monk_fx on the
+## baked copy (or in a Skill's file). The after_zone light lies this many px ahead of the user (0: where he stands).
+@export var mnk_ahead_px := 0
+## A window the Skill opens on its user: `mnk_window_mode` 1 Offering (his cuts on a Burning enemy mend him), 2 Smoke
+## (every cut he lands mends the allies near him), 3 Toll (each enemy he Marks rings the Skill's ring again);
+## `mnk_window_amount` is the Health (modes 1 and 2), for `mnk_window_seconds`.
+@export var mnk_window_mode := 0
+@export var mnk_window_seconds := 0
+@export var mnk_window_amount := 0
+## A hit on a Marked enemy lands a second time at once (Judging Bolt).
+@export var mnk_twice_marked := false
+## The nearest ally within SimConfig.mnk_tether_px is pulled to the user and mended (Tether an Ally).
+@export var mnk_ally_pull := false
+## After the movement, the user flashes on to this many more enemies that bear the Mark of Life, hitting each (Turning Wheel).
+@export var mnk_wheel := 0
+## A Super's projectile (zone or crescent) pulls every enemy it touches this many px a tick toward its middle (Tide), or
+## toward the nearest enemy that bears the Mark of Life when `mnk_tide_mark` (Tidal Lock). A boss is never moved.
+@export var mnk_tide_px := 0
+@export var mnk_tide_mark := false
+## Temple of Dawn's bell: any attack of the user while the zone stands rings a wave that knocks enemies in it this many px.
+@export var mnk_bell_px := 0
+## The user appears where the Skill's zone lands (Thunder Step).
+@export var mnk_step := false
+## Every hit of the Skill on a Marked enemy mends the whole party this much (Rain of Mercy).
+@export var mnk_rain := 0
+## An enemy that dies inside the Skill's zone puts the Mark of Life (this percent) on the enemies near it (Gate of Life).
+@export var mnk_gate := 0
+## Samsara's capstones (the wheel's window, mode 5): an ally who falls inside rises once (Rebirth), the damage an enemy
+## deals inside comes back on it for this percent (Karma), the wheel bursts at the end and mends the party (Nirvana).
+@export var mnk_rebirth := false
+@export var mnk_karma := 0
+@export var mnk_nirvana := false
+
+## The Cleric's Super trees (Proposed, docs/content/skill-tree-capstones-spec.md, "Cleric Supers").
+## Hover: a held Skill (hold_ticks) flies the user with the held direction at SimConfig.clr_hover_px a tick, mending
+## allies within SimConfig.clr_hover_mend_px every SimConfig.clr_hover_every ticks for `clr_hover_heal`, and laying
+## `trail_action` (feathers) at the same pace.
+@export var clr_hover_heal := 0
+@export var clr_hover := false
+## Fallen allies (tombstones) within this many px of the user rise at this percent of their Health when the Skill's
+## active frames begin (0: none).
+@export var clr_rise_percent := 0
+@export var clr_rise_px := 0
+## Carry: when the active frames begin the most wounded ally in range is set down beside the user, mended for this
+## percent of the Skill's heal and given `clr_carry_buff`.
+@export var clr_carry_percent := 0
+@export var clr_carry_buff: BuffData
+## Guardian Angel: `clr_angel_buff` goes on the most wounded ally in range (the user when alone).
+@export var clr_angel_buff: BuffData
+## Verdict: the hit does up to this percent more, in proportion to the Health the user's side has lost.
+@export var clr_verdict_percent := 0
+## Cathedral: the zone destroys the shots of enemies that enter it.
+@export var clr_shot_wall := false
+## Second Life: for this many seconds the first ally who would fall stays at SimConfig.clr_life_health_percent.
+@export var clr_life_seconds := 0
+## Martyr's Gift: the user drops to 1 Health, every ally is healed to the brim and gains SimConfig.clr_gift_super_milli.
+@export var clr_gift := false

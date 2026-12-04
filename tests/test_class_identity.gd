@@ -416,7 +416,11 @@ func test_only_their_stat_carries_the_uniques() -> void:
 			checked += 1
 			var name := "%s (%s)" % [skill.display_name, a.id]
 			if a.heal > 0 or (a.projectile != null and a.projectile.heal_pulse > 0):
-				_check(skill.requires_spirit > 0, "%s heals without needing Spirit" % name)
+				# A two-part Skill (hybrid classes) or one with a trail asks for Spirit through its second part.
+				var needs_spirit := skill.requires_spirit > 0
+				for pair in skill.requirements():
+					needs_spirit = needs_spirit or pair[0] == "Spirit"
+				_check(needs_spirit, "%s heals without needing Spirit" % name)
 			if a.hyperarmor_percent > 0:
 				_check(skill.requires_strength > 0, "%s has Hyperarmor without needing Strength" % name)
 			if a.mark_percent > 0:

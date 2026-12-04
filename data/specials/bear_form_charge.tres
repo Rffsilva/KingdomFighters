@@ -2,12 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/specials/bear_form_charge_tile.tres" id="3_ref"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"bear_form_charge"
-display_name = "Bear Charge"
-description = "Charges like a grizzly, Hyperarmored, bowling over everything in the way."
+display_name = "Thornpath Charge"
+description = "Charges like a grizzly, Hyperarmored, bowling over everything in the way (Strength); thorns grow where you ran (Intelligence)."
 required_class = 1
 kind = 0
 startup = 12
@@ -28,4 +29,6 @@ move_distance = 200
 move_start = 8
 move_frames = 14
 pass_through = true
+trail_action = ExtResource("3_ref")
+trail_interval = 4
 requires_strength = 30

@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"storm_of_arrows"
 display_name = "Arrow Storm"
-description = "Looses a storm of arrows into the sky that rains on the nearest enemy for three seconds."
+description = "Looses a storm of arrows into the sky that rains for three seconds where you point it: move the stick and it follows."
 required_class = 4
 kind = 0
 startup = 10

@@ -3,12 +3,13 @@
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/tectonic_slam_projectile.tres" id="2_ref"]
 [ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="3_ref"]
+[ext_resource type="Resource" path="res://data/supers/tectonic_slam_chasm.tres" id="4_ref"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"tectonic_slam"
 display_name = "Tectonic Slam"
-description = "Smashes the floor and splits it in three cracks that fan out ahead, staggering everything they reach."
+description = "Smashes the floor and splits it in three cracks that fan out ahead, staggering everything they reach. The cracks stay open for 6 seconds as chasms that Slow whoever crosses them."
 required_class = 1
 kind = 0
 startup = 16
@@ -26,3 +27,7 @@ hit_status = ExtResource("3_ref")
 invulnerable_from = 0
 invulnerable_frames = 16
 requires_strength = 30
+line_tile = ExtResource("4_ref")
+line_count = 4
+line_spacing = 60
+line_dirs = 5

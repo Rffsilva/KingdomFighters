@@ -10,3 +10,4 @@ radius = 120
 spawn_distance = 220
 max_hits = 9
 hit_interval = 20
+steer_speed = 200

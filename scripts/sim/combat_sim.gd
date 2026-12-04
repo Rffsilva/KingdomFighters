@@ -243,6 +243,7 @@ func step(inputs: Array[SimInput]) -> void:
 	for f in fighters:
 		_apply_action_motion(f)
 		_apply_push(f)
+	_carry_step()
 	_apply_self_effects()
 	_apply_uniques()
 	_spawn_projectiles()
@@ -252,6 +253,7 @@ func step(inputs: Array[SimInput]) -> void:
 	_mend_by_shots()
 	_resolve_hits()
 	_expire_projectiles()
+	ScholarRules.passes(self)
 	for i in fighters.size():
 		if _far.is_empty() or not _far[i]:
 			_advance_timers(fighters[i], i)
@@ -273,6 +275,7 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 		f.cast_cancelled = 0
 		return
 	f.defense_held = input.defense_held
+	f.held_dir = input.move_dir
 	var released := _cast_releases(f, input)
 	if f.status == FighterState.Status.KO:
 		return
@@ -308,10 +311,33 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 		if not (f.status_effect and f.status_effect.rooted):
 			f.pos += (Facing.VECTORS[input.move_dir] * _units_per_tick(move_speed_of(f) * config.cast_walk_percent / 100)
 				/ Facing.SCALE)
+	elif input.move_dir != Facing.NONE and f.status == FighterState.Status.ACTION and f.action.steers and _moving(f):
+		# Raging Bull: the stampede turns where the stick points.
+		f.facing = input.move_dir
+	elif input.move_dir != Facing.NONE and f.status == FighterState.Status.ACTION and f.action.walk_percent > 0 \
+			and not (f.status_effect and f.status_effect.rooted):
+		# Walking Storm (a capstone): the Skill goes on while its user walks.
+		f.pos += (Facing.VECTORS[input.move_dir] * _units_per_tick(move_speed_of(f) * f.action.walk_percent / 100)
+			/ Facing.SCALE)
 	elif input.move_dir != Facing.NONE and _walks_while_attacking(f):
 		# Auto combat: the attack keeps its aim while the stick walks.
 		f.pos += (Facing.VECTORS[input.move_dir] * _units_per_tick(move_speed_of(f) * config.auto_walk_percent / 100)
 			/ Facing.SCALE)
+	elif input.move_dir != Facing.NONE and f.status == FighterState.Status.ACTION:
+		_steer(f, input.move_dir)
+
+
+## Wizard Supers: the held direction turns a rider (ActionData.steer) while its movement lasts, and a swept beam
+## (ActionData.sweep_ticks) one step every `sweep_ticks` ticks.
+func _steer(f: FighterState, dir: int) -> void:
+	var a := f.action
+	if a.steer and a.move_frames > 0 and f.action_tick >= a.move_start and f.action_tick < a.move_start + a.move_frames:
+		f.facing = dir
+	elif a.sweep_ticks > 0 and f.action_tick > a.startup and f.action_tick <= a.startup + a.active + a.recovery \
+			and f.action_tick % a.sweep_ticks == 0 and f.facing != dir:
+		# One step of the eight round toward the held direction, the short way.
+		var diff := posmod(dir - f.facing, 8)
+		f.facing = posmod(f.facing + (1 if diff <= 4 else -1), 8)
 
 
 ## Whether `f` is in the startup (the cast time) of a CAST.
@@ -338,6 +364,7 @@ func _channel_holds(f: FighterState, index: int) -> bool:
 		f.mana_milli -= pay
 		f.channel_pulses += 1
 		_cast_heal(index, f, a.channel_heal_percent)
+		ScholarRules.refire(self, index, f)
 	return true
 
 
@@ -390,7 +417,8 @@ func _cast_releases(f: FighterState, input: SimInput) -> int:
 				f.cast_aim = dir
 		elif f.cast_hold[k] > 0:
 			var channeling: bool = (f.status == FighterState.Status.ACTION and f.action.channel_heal_percent > 0
-				and CHANNEL_BUTTONS[clampi(special_slot(f, f.action), 0, 2)] == k)
+				and CHANNEL_BUTTONS[clampi(special_slot(f, f.action), 0, 2)] == k) \
+				or (f.status == FighterState.Status.ACTION and f.action.hold_ticks > 0 and RangerRules.hold_button(self, f) == k)
 			if f.cast_cancelled & (1 << k) == 0 and f.status != FighterState.Status.KO and not channeling:
 				released |= 1 << k
 			f.cast_hold[k] = 0
@@ -403,7 +431,7 @@ func _cast_releases(f: FighterState, input: SimInput) -> int:
 func _pressed_action(f: FighterState, input: SimInput, released := 0) -> ActionData:
 	var supers := f.supers()
 	if (input.super_move or released & 4 != 0) and not supers.is_empty() and supers[0]:
-		return supers[0]
+		return GladiatorRules.press(f, GladiatorRules.SUPER_SLOT, supers[0])
 	var dodge := f.stats.usable_dodge()
 	if input.dodge and dodge:
 		return dodge
@@ -413,7 +441,7 @@ func _pressed_action(f: FighterState, input: SimInput, released := 0) -> ActionD
 			input.special_3 or released & 8 != 0]
 	for k in mini(special_buttons.size(), specials.size()):
 		if special_buttons[k] and specials[k]:
-			return specials[k]
+			return GladiatorRules.press(f, k, specials[k])
 	if input.special_extra >= 0 and input.special_extra < specials.size() and specials[input.special_extra]:
 		return specials[input.special_extra]
 	if input.unique:
@@ -631,9 +659,20 @@ func _school_grow(f: FighterState, amount: int, keys: Array) -> int:
 ## - Neutral Skills: their own damage grown by the stat they name;
 ## then every damage grows by the Precision amplifier (StatRules.amplifier_permille).
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
+	a = ScholarRules.as_hymn(f, a)
+	var total := _part_damage_milli(f, a, a, melee)
+	# Two-part Skills (hybrid classes, ActionData.part2): the second part has its own damage kind and stat.
+	if a.part2 != null and not a.part2.sch_mends:
+		total += _part_damage_milli(f, a, a.part2, melee)
+	return total
+
+
+## One part's damage: `part` (the action itself, or its `part2`) gives the base and the stat, `a` (the action
+## being played) everything that belongs to the whole Skill: its cast power, level, form and boss rules.
+func _part_damage_milli(f: FighterState, a: ActionData, part: ActionData, melee: bool) -> int:
 	var skill := 100 if f.stats.unit != null and f.stats.unit.category == UnitData.Category.BOSS else rules.skill_damage_percent(a)
-	var damage := (_hit_damage_base_milli(f, a, melee) * cast_power_percent(a) / 100 * rules.amplifier_permille(f.stats) / 1000 * skill / 100 * f.stats.damage_percent() / 100
-		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100 * _bloodrage_damage_percent(f) / 100 * BossRules.ramp_percent(f, true) / 100 * BossRules.sacrifice_percent(f, a) / 100 * rules.boss_party_damage_percent(f.stats) / 100)
+	var damage := (_hit_damage_base_milli(f, part, melee) * cast_power_percent(a) / 100 * rules.amplifier_permille(f.stats) / 1000 * skill / 100 * f.stats.damage_percent() / 100
+		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100 * _bloodrage_damage_percent(f) / 100 * BossRules.ramp_percent(f, true) / 100 * BossRules.sacrifice_percent(f, a) / 100 * rules.boss_party_damage_percent(f.stats) / 100 * _softened_percent(f) / 100)
 	return _cut_damage(f, a, damage)
 
 
@@ -646,6 +685,16 @@ func _cut_damage(f: FighterState, a: ActionData, damage: int) -> int:
 	if incantation > 0 and school_stat_of_action(f, a) == &"spirit":
 		line += incantation * 100
 	return GearCuts.more(damage, line)
+
+
+## The percent of its damage a fighter still deals: a softening status (Challenged) and a hardening buff (Juggernaut).
+func _softened_percent(f: FighterState) -> int:
+	var percent := 100
+	if f.status_effect != null and f.status_ticks > 0:
+		percent = percent * f.status_effect.damage_dealt_percent / 100
+	if f.buff != null and f.buff_ticks > 0:
+		percent = percent * f.buff.damage_dealt_percent / 100
+	return percent
 
 
 ## A cast hits harder the longer it takes (Ricardo, 2026-12-02): a CAST Skill's damage and healing grow by
@@ -733,7 +782,7 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 	if (f.super_milli < super_cost_milli(a, f) or f.mana_milli < mana_cost_milli(f, a) or special_cooling(f, a)
 			or (a.kind == ActionData.Kind.DODGE and f.dodge_charges <= 0)):
 		return false
-	if not has_class_for(f, a):
+	if not has_class_for(f, a) or ScholarRules.gagged(f, a):
 		return false
 	if f.boss_phase < a.min_boss_phase or (a.max_boss_phase >= 0 and f.boss_phase > a.max_boss_phase):
 		return false
@@ -890,6 +939,8 @@ func mana_cost_milli(f: FighterState, a: ActionData) -> int:
 		if _heals(a):
 			cut += f.stats.cut_rule(&"heal_mana_discount")
 		cost = cost * maxi(0, 100 - cut) / 100
+	if a.is_special and f.buff != null and f.buff.spell_cost_percent != 100:
+		cost = cost * f.buff.spell_cost_percent / 100
 	return cost
 
 
@@ -921,6 +972,9 @@ func super_cost_milli(a: ActionData, f: FighterState = null) -> int:
 	var cost := a.super_cost * config.super_bar_size * 1000 * a.super_cost_percent / 100
 	if f and a.is_gauge_move:
 		cost = cost * maxi(0, 100 - skill_attribute(f, a, AttributeData.Effect.DECREASE_SUPER_COST)) / 100
+	# Headsman: every Grunt the last strokes felled makes this one cheaper (never under a quarter).
+	if f and a.fells_grunts and f.reaper_kills > 0:
+		cost = cost * maxi(25, 100 - f.reaper_kills * config.fell_discount_percent) / 100
 	return cost
 
 
@@ -964,6 +1018,8 @@ func super_max_milli(f: FighterState = null) -> int:
 func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.NONE) -> void:
 	var cooldown := cooldown_ticks_of(f, a)
 	var mana := mana_cost_milli(f, a)
+	f.strike_mask = 0
+	f.hold_count = 0
 	if a.is_special:
 		# Echo attributes: a chance for a Special to cost no Mana.
 		var echo := skill_attribute(f, a, AttributeData.Effect.CHANCE_FREE_CAST)
@@ -1007,6 +1063,8 @@ func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.
 		f.moved_on_tick = a.startup - 1
 		events.append({"type": "dash_attack", "attacker": fighters.find(f)})
 	f.super_milli -= super_cost_milli(a, f)
+	if a.fells_grunts:
+		f.reaper_kills = 0
 	f.mana_milli -= mana
 	f.paid_mana_milli = mana
 	if a.health_cost_percent > 0 and not f.stats.replica:
@@ -1027,6 +1085,11 @@ func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.
 		f.paid_cd_slot = slot
 	if a == weapon_of(f).unique and AutoCombat.applies(f):
 		f.auto_unique_ticks = config.auto_unique_cooldown_ticks
+	DruidRules.on_start(self, f, a)
+	CrusaderRules.on_start(self, f, a)
+	GladiatorRules.on_start(self, f, a)
+	ScholarRules.on_start(self, fighters.find(f), f, a)
+	MonkRules.on_start(self, f, a)
 
 
 ## A Skill with `charges`: the cooldown to set now for its use in `slot` (`cooldown` is its own). The first use opens
@@ -1225,6 +1288,8 @@ func _apply_action_motion(f: FighterState) -> void:
 	if a.blink_to_shade and first == 0 and _blink_to_shade(f):
 		f.moved_on_tick = a.move_start + a.move_frames
 		return
+	if RangerRules.motion(self, f, a, first):
+		return
 	var distance := a.move_distance
 	if a.kind == ActionData.Kind.DODGE:
 		distance = distance * f.stats.dodge_distance_percent() / 100
@@ -1233,16 +1298,26 @@ func _apply_action_motion(f: FighterState) -> void:
 		if f.unique_mask & Uniques.bit(Uniques.WINGS):
 			distance = distance * (100 + Uniques.value(f.stats, Uniques.WINGS, 0)) / 100
 	var heading: Vector2i = Facing.VECTORS[f.facing]
-	if distance > 0 and aim_assisted(f, a):
+	if distance > 0 and not a.steer and not a.steers and aim_assisted(f, a):
 		if f.aim_serial != f.action_serial:
 			_pick_motion_aim(f)
 		if f.aim_dir != Vector2i.ZERO:
 			heading = f.aim_dir
+	if a.face_back:
+		heading = -heading
+	if a.leap_ally_px > 0 and distance > 0:
+		distance = _leap_distance(f, a, first == 0, distance)
+		if f.aim_serial == f.action_serial and f.aim_dir != Vector2i.ZERO:
+			heading = f.aim_dir
+	if a.leap_ally:
+		var leap := CrusaderRules.motion(self, f, a, distance, heading)
+		distance = leap[0]
+		heading = leap[1]
 	var total := heading * distance * UNITS_PER_PX / Facing.SCALE
 	for k in range(first, last + 1):
 		if a.stop_in_range and _anyone_in_hitbox(f, true):
 			return
-		f.pos += _spread(total, k, a.move_frames)
+		f.pos += CrusaderRules.step(total, k, a) if a.charge_back else _spread(total, k, a.move_frames)
 		if a.pass_heal:
 			_mend_passed(f, a)
 
@@ -1280,7 +1355,10 @@ func _blink_to_shade(f: FighterState) -> bool:
 			best_d = d
 	if best == null:
 		return false
+	var from := f.pos
 	f.pos = best.pos
+	if f.action.asn_swap:
+		best.pos = from
 	events.append({"type": "blink", "fighter": me, "pos": f.pos})
 	return true
 
@@ -1406,7 +1484,7 @@ func _resolve_hits() -> void:
 			continue
 		# A barrage hits the same targets again every rehit_interval frames.
 		var interval := f.action.rehit_interval
-		if interval > 0 and (f.action_tick - f.action.startup) % interval == 0 and f.rehit_tick != f.action_tick:
+		if interval > 0 and f.rehit_tick != f.action_tick and DruidRules.rehit_due(f, interval):
 			f.rehit_tick = f.action_tick
 			f.connected_with.clear()
 		for j in fighters.size():
@@ -1417,7 +1495,7 @@ func _resolve_hits() -> void:
 				_poke_replica_tombstone(f, i, t, j)
 				continue
 			if (t.lies_dead() or not can_strike(f, t)
-					or not hitbox_contains(f, t)):
+					or not hitbox_contains(f, t) or CrusaderRules.over_cap(self, f, j)):
 				continue
 			# A pile of bones is broken by any hit: no defense, no damage.
 			# A tombstone takes the same hits from its own team.
@@ -1447,11 +1525,24 @@ func _resolve_hits() -> void:
 
 	_burst_bombs(results)
 	_land_bursts(results)
+	_wizard_effects(results)
+	AssassinRules.effects(self, results)
+	RangerRules.landings(self, results)
+	RangerRules.echo_beats(self, results)
+	CrusaderRules.effects(self)
+	GladiatorRules.effects(self, results)
+	MonkRules.effects(self)
+	MonkRules.tide(self)
 	_pulse_beats(results)
+	ScholarRules.verses(self, results)
+	_iron_shocks(results)
 	for p in projectiles:
 		# A bomb hurts nobody on the way: it bursts when its fuse runs out.
 		# A healing zone with no damage of its own touches nobody.
 		if p.action.projectile.burst_radius > 0 or (p.action.projectile.heal_pulse > 0 and p.damage_milli <= 0):
+			continue
+		# A wall of stone only stops shots.
+		if p.action.blocks_shots and p.damage_milli <= 0 and p.action.hit_status == null:
 			continue
 		# One attack hits a target once: its melee hitbox and its projectile
 		# share the attacker's connected_with while the attack lasts. A target
@@ -1518,10 +1609,11 @@ func _resolve_hits() -> void:
 			results.append({"type": type, "attacker": p.owner, "target": j,
 				"action": p.action, "poise": p.poise, "facing": p.facing, "melee": false,
 				"damage_milli": hit_milli, "serial": p.action_serial, "projectile": p})
+			RangerRules.shape_projectile_hit(self, p, results[-1], t)
 			if pierce and type != "parry":
 				volley = true
 				# A rolling boulder runs over a fighter once and rolls on.
-				if p.action.projectile.rolls:
+				if p.action.projectile.rolls or p.action.projectile.once_each:
 					p.ignored.append(j)
 				continue
 			p.hits_left -= 1
@@ -1538,6 +1630,8 @@ func _resolve_hits() -> void:
 				p.cooldown = p.action.projectile.hit_interval
 
 	_expire_bursts(results)
+	_hailstones(results)
+	_zone_freezes()
 	# A burst a hit adds (a capstone's) goes on the end of the list and is applied by this same loop.
 	for r in results:
 		var f := fighters[r.attacker]
@@ -1652,13 +1746,25 @@ func _resolve_hits() -> void:
 			more += attack_attribute(f, a, AttributeData.Effect.INCREASE_FINISHER_DAMAGE) + a.execute_percent
 		if f.riposte_ticks > 0:
 			more += attack_attribute(f, a, AttributeData.Effect.INCREASE_RIPOSTE_DAMAGE)
+		# Executioner (the Barbarian's capstone): a Staggered or Stunned target takes more.
+		if a.stagger_bonus_percent > 0 and (is_stunned(t) or (t.status_effect != null and t.status_ticks > 0 and t.status_effect.id == &"staggered")):
+			more += a.stagger_bonus_percent
 		# Mark (the Ranger's unique): every hostile hit on a marked target hits harder.
 		if t.mark_ticks > 0 and hostile(t, f):
 			more += t.mark_percent
 		# Power: a plain Increase to all the damage the wielder's attacks and Skills deal.
 		more += weapon_attribute(f, AttributeData.Effect.INCREASE_DAMAGE)
+		more += DruidRules.more_percent(f, t, a, r)
+		more += ScholarRules.more_percent(self, f, t, a)
+		more += AssassinRules.more_percent(self, f, r.attacker, t, a)
+		if f.next_hit_percent > 0 and hostile(t, f):
+			more += RangerRules.take_stalk(f)
+		more += CrusaderRules.more_percent(f, t, a)
+		more += MonkRules.more_percent(f, t)
+		more += ClericRules.more_percent(self, f, t, a)
 		if more > 0:
 			damage_milli = damage_milli * (100 + more) / 100
+		damage_milli = GladiatorRules.damage(self, f, r.attacker, t, r.target, a, damage_milli)
 		# Barbs attributes: the hit also deals a share of the wearer's Thorns damage.
 		var barbs := attack_attribute(f, a, AttributeData.Effect.BARBS)
 		if barbs > 0:
@@ -1671,7 +1777,20 @@ func _resolve_hits() -> void:
 		if t.unique_mask & Uniques.bit(Uniques.ROCKHIDE) and not r.melee and hostile(f, t):
 			damage_milli = damage_milli * (100 - Uniques.value(t.stats, Uniques.ROCKHIDE, 0)) / 100
 		damage_milli = _hold_line(t, f, damage_milli)
+		# Headsman: any Grunt falls to the stroke (a player, a boss and a stronger unit do not).
+		if a.fells_grunts and hostile(f, t) and t.stats.unit != null and not BossRules.is_boss(t) \
+				and t.stats.effective_rank() == FighterStats.Rank.NORMAL:
+			damage_milli = maxi(damage_milli, t.health_milli + t.barrier_milli + 1000)
+		damage_milli = RangerRules.fell(r, t, a, damage_milli)
 		var absorbed := _take_damage(t, damage_milli, true)
+		if a.fells_grunts and t.health_milli <= 0 and hostile(f, t) and f.health_milli > 0:
+			f.reaper_kills += 1
+			if a.kill_heal_percent > 0:
+				heal(f, f.max_health() * 1000 * a.kill_heal_percent / 100)
+		# Iron (Unbreakable): the wearer stores part of what it takes, to release when the buff ends.
+		if t.buff != null and t.buff.absorb_percent > 0 and t.buff.shock_action != null and hostile(t, f):
+			t.iron_milli += damage_milli * t.buff.absorb_percent / 100
+			t.iron_action = t.buff.shock_action
 		# A buff with thorns (a capstone) puts its status on whoever hits the wearer.
 		if t.buff != null and t.buff.thorns_status != null and hostile(t, f) and f.health_milli > 0:
 			apply_status(f, t.buff.thorns_status)
@@ -1732,7 +1851,7 @@ func _resolve_hits() -> void:
 		if breaks:
 			_stun(t, r.target)
 			_push(t, r.facing, a)
-		elif is_stunned(t):
+		elif is_stunned(t) or (a.shoves and r.melee and t.health_milli > 0):
 			_push(t, r.facing, a)
 		events.append(e)
 		if hostile(f, t) and t.health_milli > 0:
@@ -1740,6 +1859,7 @@ func _resolve_hits() -> void:
 		if a.mark_percent > 0 and t.health_milli > 0:
 			mark(t, a.mark_percent, a.mark_frames, a.mark_heal_percent)
 			events.append({"type": "mark", "attacker": r.attacker, "target": r.target})
+			MonkRules.on_mark(self, f, r.attacker, t)
 		if a.is_special and f.unique_mask & Uniques.bit(Uniques.GRASPING_HANDS) and f.grasp_ticks <= 0 \
 				and t.health_milli > 0 and hostile(f, t):
 			_grave_circle(f, r.attacker, t)
@@ -1748,6 +1868,8 @@ func _resolve_hits() -> void:
 			t.hex_owner = r.attacker
 			t.hex_percent = a.hex_ward_percent
 			events.append({"type": "hex", "attacker": r.attacker, "target": r.target})
+		RangerRules.after_hit(self, r, f, t, a)
+		ScholarRules.after_hit(self, r.attacker, f, t, a, damage_milli)
 		var chill_before := t.status_effect
 		var chill_ticks_before := t.status_ticks
 		var hit_status: BuffData = r.status if r.has("status") else a.hit_status
@@ -1755,12 +1877,32 @@ func _resolve_hits() -> void:
 		if a.status_burst_percent > 0 and not r.has("no_chain") and hit_status != null and chill_before != null \
 				and chill_before.id == hit_status.id and chill_ticks_before > 0 and hostile(f, t):
 			_burst_around(results, r, t.pos, config.status_burst_radius_px, a.status_burst_percent)
+		if a.chain_jump > 0 and not r.has("no_chain") and hostile(f, t):
+			_chain_jump(results, r, t)
+		if r.has("projectile") and t.health_milli > 0:
+			_projectile_riders(results, r, t)
+		if a.splash_count > 0 and not r.has("no_chain") and hostile(f, t):
+			_burst_around(results, r, t.pos, config.status_burst_radius_px, a.splash_percent, a.splash_count)
+		if f.buff != null and f.buff.burst_percent > 0 and not r.has("no_chain") and hostile(f, t):
+			_burst_around(results, r, t.pos, config.status_burst_radius_px, f.buff.burst_percent)
+		if a.bleed_mana > 0 and chill_before != null and chill_before.id == &"bleeding" and chill_ticks_before > 0 and hostile(f, t):
+			gain_mana(f, a.bleed_mana * 1000)
+		if a.carry_count > 0 and r.melee and hostile(f, t) and t.health_milli > 0 and not BossRules.is_boss(t) \
+				and f.carried.size() < a.carry_count and not f.carried.has(r.target) and _moving(f):
+			f.carried.append(r.target)
 		if r.has("push_px") and t.health_milli > 0:
 			_push_by(t, r.facing, r.push_px, config.land_burst_push_frames)
 		if hit_status and t.health_milli > 0:
 			apply_status(t, hit_status, skill_attribute(f, a, AttributeData.Effect.INCREASE_STATUS_DURATION), f.stats.cut_line(GearCuts.CONTROL))
 		elif f.stats.touch_status() and t.health_milli > 0 and t.status_ticks <= 0:
 			apply_status(t, f.stats.touch_status())
+		DruidRules.spread(self, f, t, a, hit_status, chill_before != null and hit_status != null
+			and chill_before.id == hit_status.id and chill_ticks_before > 0)
+		DruidRules.after_hit(self, f, r.attacker, t, r.target, a, damage_milli, r)
+		CrusaderRules.after_hit(self, f, r.attacker, t, r.target, a, damage_milli, r)
+		GladiatorRules.after_hit(self, f, r.attacker, t, r.target, a, damage_milli, r, results)
+		AssassinRules.after_hit(self, f, r.attacker, t, r.target, a, damage_milli, r)
+		MonkRules.after_hit(self, f, r.attacker, t, r.target, a, damage_milli, r)
 		# Rending, Venom, Cinder and Frost attributes: a chance to put a status on the target.
 		if t.health_milli > 0:
 			for k in STATUS_ATTRIBUTES.size():
@@ -1874,8 +2016,9 @@ const EMBER_PATCH: ActionData = preload("res://data/uniques/ember_patch.tres")
 
 ## Hits `r`'s attacker's `percent` of `r`'s damage on every enemy within `radius_px` of `at`, bar `r`'s own target
 ## (Kindle). The hits carry no_chain: they burst nothing further.
-func _burst_around(results: Array[Dictionary], r: Dictionary, at: Vector2i, radius_px: int, percent: int) -> void:
+func _burst_around(results: Array[Dictionary], r: Dictionary, at: Vector2i, radius_px: int, percent: int, limit := 0) -> void:
 	var shooter := fighters[r.attacker]
+	var order: Array[int] = []
 	for j in fighters.size():
 		var t := fighters[j]
 		if j == r.attacker or j == r.target or t.lies_dead() or t.stats.replica or not can_strike(shooter, t):
@@ -1884,6 +2027,19 @@ func _burst_around(results: Array[Dictionary], r: Dictionary, at: Vector2i, radi
 		var reach := (radius_px + t.stats.radius()) * UNITS_PER_PX
 		if d.x * d.x + d.y * d.y > reach * reach or t.is_bones() or t.is_tombstone():
 			continue
+		order.append(j)
+	if limit > 0:
+		# The nearest `limit` of them (a tie goes to the lower index).
+		order.sort_custom(func(x: int, y: int) -> bool:
+			var dx := fighters[x].pos - at
+			var dy := fighters[y].pos - at
+			var ax := dx.x * dx.x + dx.y * dx.y
+			var ay := dy.x * dy.x + dy.y * dy.y
+			return ax < ay or (ax == ay and x < y))
+		order = order.slice(0, limit)
+	for j in order:
+		var t := fighters[j]
+		var d := t.pos - at
 		if t.is_invulnerable() or t.airborne_ticks > 0:
 			events.append({"type": "evade", "attacker": r.attacker, "target": j})
 			continue
@@ -1927,6 +2083,40 @@ func _land_bursts(results: Array[Dictionary]) -> void:
 				"serial": f.action_serial, "no_chain": true, "push_px": config.land_burst_push_px})
 
 
+## Iron's shock (BuffData.absorb_percent): when the buff that stored damage ends (or is replaced) its wearer releases it as
+## an area hit of `iron_action` around itself for the stored damage.
+func _iron_shocks(results: Array[Dictionary]) -> void:
+	for i in fighters.size():
+		var f := fighters[i]
+		if f.iron_milli <= 0 or f.stats.replica:
+			continue
+		var holding := f.buff != null and f.buff.shock_action != null and f.buff_ticks > 1
+		if holding and f.status != FighterState.Status.KO:
+			continue
+		var a := f.iron_action
+		var stored := f.iron_milli
+		f.iron_milli = 0
+		f.iron_action = null
+		if a == null or f.status == FighterState.Status.KO:
+			continue
+		events.append({"type": "burst", "owner": i, "pos": f.pos, "radius": a.area_radius, "action": a.id})
+		for j in fighters.size():
+			var t := fighters[j]
+			if j == i or t.lies_dead() or t.stats.replica or not can_strike(f, t):
+				continue
+			var d := t.pos - f.pos
+			var reach := (a.area_radius + t.stats.radius()) * UNITS_PER_PX
+			if d.x * d.x + d.y * d.y > reach * reach or t.is_bones() or t.is_tombstone():
+				continue
+			if t.is_invulnerable() or t.airborne_ticks > 0:
+				events.append({"type": "evade", "attacker": i, "target": j})
+				continue
+			var away := Facing.from_offset(d.x, d.y)
+			results.append({"type": _defense_type(t, f.pos), "attacker": i, "target": j, "action": a, "poise": int(a.poise),
+				"facing": away if away != Facing.NONE else f.facing, "melee": false, "damage_milli": stored,
+				"serial": -1, "no_chain": true})
+
+
 ## Heartbeat (ActionData.pulses): the beats a Skill still owes its user, each healing and hitting around the user
 ## for `pulse_percent` of the Skill, every `pulse_interval` ticks, even after the action is over.
 func _pulse_beats(results: Array[Dictionary]) -> void:
@@ -1966,6 +2156,274 @@ func _pulse_beats(results: Array[Dictionary]) -> void:
 				"serial": -1, "no_chain": true})
 
 
+## Wizard capstones (docs/content/skill-tree-capstones-spec.md, "Wizard"). Hits they add go on `results`.
+
+## What happens when a Wizard Skill starts (a start burst, a Mirror's image) and when its movement ends (a companion,
+## a ring of rubble); once per action.
+func _wizard_effects(results: Array[Dictionary]) -> void:
+	for i in fighters.size():
+		var f := fighters[i]
+		var a := f.action
+		if f.stats.replica or f.status != FighterState.Status.ACTION or a == null or f.hitstop_ticks > 0:
+			continue
+		if f.start_serial != f.action_serial and (a.start_burst_percent > 0 or a.mirror_ticks > 0):
+			f.start_serial = f.action_serial
+			if a.mirror_ticks > 0:
+				f.decoy_ticks = a.mirror_ticks
+				f.decoy_pos = f.pos
+				events.append({"type": "mirror", "owner": i, "pos": f.pos})
+			if a.start_burst_percent > 0:
+				_area_hit(results, i, f, f.pos, config.land_burst_radius_px, a, a.start_burst_percent)
+		if f.end_serial != f.action_serial and (a.companion_at_end or a.ring_px > 0) and a.move_frames > 0 \
+				and f.action_tick >= a.move_start + a.move_frames:
+			f.end_serial = f.action_serial
+			if a.companion != null and a.companion_at_end:
+				_spawn_tile(i, f, a.companion, f.pos)
+			if a.ring_px > 0:
+				_rubble_ring(f.pos, a.ring_px, a.ring_seconds)
+
+
+## A hit of `percent` of `a`'s damage on every enemy within `radius_px` of `at` for fighter `i`.
+func _area_hit(results: Array[Dictionary], i: int, f: FighterState, at: Vector2i, radius_px: int, a: ActionData, percent: int) -> void:
+	var base := a.trail_action if a.damage <= 0 and a.trail_action != null and a.trail_action.damage > 0 else a
+	var damage_milli := hit_damage_milli(f, base, false) * percent / 100
+	events.append({"type": "burst", "owner": i, "pos": at, "radius": radius_px, "action": a.id})
+	for j in fighters.size():
+		var t := fighters[j]
+		if j == i or t.lies_dead() or t.stats.replica or not can_strike(f, t):
+			continue
+		var d := t.pos - at
+		var reach := (radius_px + t.stats.radius()) * UNITS_PER_PX
+		if d.x * d.x + d.y * d.y > reach * reach or t.is_bones() or t.is_tombstone():
+			continue
+		if t.is_invulnerable() or t.airborne_ticks > 0:
+			events.append({"type": "evade", "attacker": i, "target": j})
+			continue
+		var away := Facing.from_offset(d.x, d.y)
+		results.append({"type": _defense_type(t, at), "attacker": i, "target": j, "action": a, "poise": int(a.poise),
+			"facing": away if away != Facing.NONE else f.facing, "melee": false, "damage_milli": damage_milli,
+			"serial": f.action_serial, "no_chain": true})
+
+
+## A ring of rubble `width_px` wide round `at`, standing `seconds`: bodies cannot cross it (a boss too, as at any wall).
+func _rubble_ring(at: Vector2i, width_px: int, seconds: int) -> void:
+	var heaps := config.ring_heaps
+	var centre := at / UNITS_PER_PX
+	var size := maxi(8, width_px * 3 / heaps)
+	for k in heaps:
+		var o := orbit_offset(k * ORBIT_STEPS / heaps, width_px / 2)
+		var c := centre + o / UNITS_PER_PX
+		add_rubble(Rect2i(c.x - size / 2, c.y - size / 2, size, size), seconds * TICKS_PER_SECOND, heaps * 2)
+
+
+## A tile action's projectile (a familiar, a zone) made where `at` is, for fighter `i`; its orbiters start round `at`.
+func _spawn_tile(i: int, f: FighterState, tile: ActionData, at: Vector2i) -> void:
+	var data := tile.projectile
+	var p := ProjectileState.new()
+	p.owner = i
+	p.action = tile
+	p.action_serial = -1
+	p.facing = f.facing
+	p.poise = int(tile.poise)
+	p.damage_milli = hit_damage_milli(f, tile, false)
+	p.ticks_left = data.lifetime
+	p.hits_left = data.max_hits
+	p.pos = at
+	if data.motion != ProjectileData.Motion.STRAIGHT:
+		var before := projectiles.size()
+		var from := f.pos
+		_launch_orbiters(p, f)
+		for k in range(before, projectiles.size()):
+			projectiles[k].pos += at - from
+		if data.familiar:
+			_dismiss_old_familiars(i, data.orbit_count)
+	else:
+		projectiles.append(p)
+
+
+## Zones laid in a line from the user along its aim (ActionData.line_zone).
+func _lay_line_zones(i: int, f: FighterState) -> void:
+	var a := f.action
+	var heading: Vector2i = Facing.VECTORS[f.facing]
+	if f.aim_dir != Vector2i.ZERO and aim_assisted(f, a):
+		heading = f.aim_dir
+	for k in range(1, a.line_zone_count + 1):
+		var at := f.pos + heading * (a.line_zone_spacing * k * UNITS_PER_PX) / Facing.SCALE
+		_spawn_tile(i, f, a.line_zone, at)
+
+
+## A second shot `twin_px` to the side of `p` (Twin Cast).
+func _twin_of(p: ProjectileState, a: ActionData) -> ProjectileState:
+	var q := _copy_shot(p)
+	var heading := projectile_heading(p)
+	q.pos = p.pos + Vector2i(-heading.y, heading.x) * (a.twin_px * UNITS_PER_PX) / Facing.SCALE
+	q.damage_milli = p.damage_milli * a.twin_percent / 100
+	return q
+
+
+## Owl Parliament's carried spell: each familiar of the user casts `p` again from where it flies, once.
+func _carry_on(i: int, f: FighterState, p: ProjectileState) -> void:
+	f.carry_ticks = 0
+	for owl in projectiles.duplicate():
+		if owl.owner != i or not owl.action.projectile.familiar or owl.ticks_left <= 1 or owl.action == f.action:
+			continue
+		var q := _copy_shot(p)
+		q.pos = owl.pos
+		q.damage_milli = p.damage_milli / 2
+		projectiles.append(q)
+
+
+## Whether a Skill burns (it, or what it leaves behind, puts Burning).
+func _burns(a: ActionData) -> bool:
+	if a.hit_status != null and a.hit_status.id == &"burning":
+		return true
+	return a.trail_action != null and a.trail_action.hit_status != null and a.trail_action.hit_status.id == &"burning"
+
+
+## Fire Carpet's relight: the zones of the user that can be lit again are filled again.
+func _relight(i: int) -> void:
+	for p in projectiles:
+		if p.owner == i and p.action.projectile.relightable and p.ticks_left > 0:
+			p.ticks_left = p.action.projectile.lifetime
+			p.hits_left = p.action.projectile.max_hits
+			p.struck.clear()
+			p.cooldown = 0
+
+
+## A zone that drifts (ProjectileData.drift) toward the nearest enemy in its seek range.
+func _drift(p: ProjectileState) -> void:
+	if p.cooldown > 0:
+		p.cooldown -= 1
+	var prey := _seek_prey(p)
+	if prey == null:
+		return
+	var step := _units_per_tick(p.action.projectile.drift)
+	var d := prey.pos - p.pos
+	if d.x * d.x + d.y * d.y <= step * step:
+		return
+	p.dir = unit_toward(p.pos, prey.pos)
+	p.pos += p.dir * step / Facing.SCALE
+
+
+## Forked Lightning: after a hit, `chain_jump` more enemies in turn, each the nearest within SimConfig.chain_jump_px of the
+## last, each `chain_falloff` percent weaker.
+func _chain_jump(results: Array[Dictionary], r: Dictionary, first: FighterState) -> void:
+	var shooter := fighters[r.attacker]
+	var a: ActionData = r.action
+	var from := first.pos
+	var done: Array[int] = [r.target]
+	var milli: int = r.damage_milli
+	for _k in a.chain_jump:
+		var best := -1
+		var best_d := 0
+		for j in fighters.size():
+			var t := fighters[j]
+			if j == r.attacker or done.has(j) or t.lies_dead() or t.stats.replica or not can_strike(shooter, t) \
+					or t.is_bones() or t.is_tombstone():
+				continue
+			var d := t.pos - from
+			var d2 := d.x * d.x + d.y * d.y
+			var reach := (config.chain_jump_px + t.stats.radius()) * UNITS_PER_PX
+			if d2 > reach * reach or (best >= 0 and d2 >= best_d):
+				continue
+			best = j
+			best_d = d2
+		if best < 0:
+			return
+		done.append(best)
+		var t := fighters[best]
+		milli = milli * (100 - a.chain_falloff) / 100
+		events.append({"type": "chain_jump", "attacker": r.attacker, "from": from, "to": t.pos})
+		var away := Facing.from_offset(t.pos.x - from.x, t.pos.y - from.y)
+		from = t.pos
+		if t.is_invulnerable() or t.airborne_ticks > 0:
+			continue
+		var hit := {"type": _defense_type(t, from), "attacker": r.attacker, "target": best, "action": a, "poise": r.poise,
+			"facing": away if away != Facing.NONE else r.facing, "melee": false, "damage_milli": milli,
+			"serial": r.get("serial", -1), "no_chain": true}
+		if r.has("status"):
+			hit["status"] = r.status
+		results.append(hit)
+
+
+## What a projectile's hit adds: Event Horizon's core (a status on whoever is near the centre) and Prism's split
+## (two thinner beams off the target).
+func _projectile_riders(results: Array[Dictionary], r: Dictionary, t: FighterState) -> void:
+	var p: ProjectileState = r.projectile
+	var data := p.action.projectile
+	if data.core_status != null and data.core_radius > 0:
+		var d := t.pos - p.pos
+		if d.x * d.x + d.y * d.y <= data.core_radius * data.core_radius * UNITS_PER_PX * UNITS_PER_PX:
+			apply_status(t, data.core_status)
+	if p.action.split_percent > 0 and not p.child and not r.has("no_chain"):
+		var base := projectile_heading(p)
+		for way in [1, -1]:
+			var q := _copy_shot(p)
+			q.child = true
+			q.pos = t.pos
+			var dir := _turned(_turned(base, way), way)
+			q.dir = dir
+			q.facing = Facing.from_offset(dir.x, dir.y)
+			q.damage_milli = p.damage_milli * p.action.split_percent / 100
+			q.ignored = [r.target]
+			q.hits_left = 1
+			projectiles.append(q)
+
+
+## Blizzard: `freeze_after` ticks after landing the zone puts its freeze status (Rooted) on every enemy inside it, once.
+func _zone_freezes() -> void:
+	for p in projectiles:
+		var data := p.action.projectile
+		if data.freeze_status == null or p.freeze_done or data.freeze_after <= 0 or data.lifetime - p.ticks_left < data.freeze_after:
+			continue
+		var shooter := fighters[p.owner]
+		if shooter.stats.replica:
+			continue
+		p.freeze_done = true
+		for j in fighters.size():
+			var t := fighters[j]
+			if j == p.owner or t.lies_dead() or t.stats.replica or not can_strike(shooter, t) or t.is_bones() or t.is_tombstone():
+				continue
+			if projectile_touches(p, t):
+				apply_status(t, data.freeze_status)
+				events.append({"type": "freeze", "attacker": p.owner, "target": j})
+
+
+## Hailstones: while a zone with `hail_percent` stands, every `hail_interval` ticks a stone falls on a random enemy inside it.
+func _hailstones(results: Array[Dictionary]) -> void:
+	for p in projectiles:
+		var a := p.action
+		if a.hail_percent <= 0 or fighters[p.owner].stats.replica:
+			continue
+		var age := a.projectile.lifetime - p.ticks_left
+		if age <= 0 or age % maxi(1, a.hail_interval) != 0:
+			continue
+		var inside: Array[int] = []
+		for j in fighters.size():
+			var t := fighters[j]
+			if j != p.owner and not t.lies_dead() and not t.stats.replica and can_strike(fighters[p.owner], t) \
+					and not t.is_bones() and not t.is_tombstone() and projectile_touches(p, t):
+				inside.append(j)
+		if inside.is_empty():
+			continue
+		var target := inside[roll_range(0, inside.size() - 1)]
+		var shooter := fighters[p.owner]
+		var at := fighters[target].pos
+		events.append({"type": "burst", "owner": p.owner, "pos": at, "radius": a.hail_radius, "action": a.id})
+		for j in fighters.size():
+			var t := fighters[j]
+			if j == p.owner or t.lies_dead() or t.stats.replica or not can_strike(shooter, t) or t.is_bones() or t.is_tombstone():
+				continue
+			var d := t.pos - at
+			var reach := (a.hail_radius + t.stats.radius()) * UNITS_PER_PX
+			if d.x * d.x + d.y * d.y > reach * reach or t.is_invulnerable() or t.airborne_ticks > 0:
+				continue
+			var away := Facing.from_offset(d.x, d.y)
+			results.append({"type": _defense_type(t, at), "attacker": p.owner, "target": j, "action": a, "poise": p.poise,
+				"facing": away if away != Facing.NONE else p.facing, "melee": false,
+				"damage_milli": p.damage_milli * a.hail_percent / 100, "serial": p.action_serial, "no_chain": true})
+
+
 ## Final Verdict (ActionData.expire_burst_percent): a planted zone on its last tick bursts over its radius.
 func _expire_bursts(results: Array[Dictionary]) -> void:
 	for p in projectiles:
@@ -1973,7 +2431,7 @@ func _expire_bursts(results: Array[Dictionary]) -> void:
 		if a.expire_burst_percent <= 0 or p.burst_done or p.ticks_left > 1 or fighters[p.owner].stats.replica:
 			continue
 		p.burst_done = true
-		var radius := a.projectile.radius
+		var radius := a.end_burst_radius if a.end_burst_radius > 0 else a.projectile.radius
 		events.append({"type": "burst", "owner": p.owner, "pos": p.pos, "radius": radius, "action": a.id})
 		var shooter := fighters[p.owner]
 		for j in fighters.size():
@@ -2025,8 +2483,139 @@ func _mend_near(p: ProjectileState, radius_px: int) -> void:
 		events.append({"type": "heal", "target": j, "amount": (healed + 500) / 1000, "healer": p.owner, "action": p.action.id})
 
 
+## Barbarian capstones: ground tiles in lines (ActionData.line_tile): `line_count` planted zones `line_spacing` px apart
+## along each of the `line_dirs` ways from `f` (fighter `i`), laid once when the action's active frames begin.
+func _lay_lines(i: int, f: FighterState) -> void:
+	var a := f.action
+	var tile := a.line_tile
+	var ways: Array[int] = []
+	match a.line_dirs:
+		1: ways = [0]
+		2: ways = [0, 4]
+		3: ways = [0, 2, 6]
+		4: ways = [0, 2, 4, 6]
+		5: ways = [7, 0, 1]
+		6: ways = [2, 6]
+		_: ways = [0, 1, 2, 3, 4, 5, 6, 7]
+	for way in ways:
+		var dir: Vector2i = Facing.VECTORS[posmod(f.facing + way, Facing.VECTORS.size())]
+		for k in a.line_count:
+			var p := ProjectileState.new()
+			p.owner = i
+			p.action = tile
+			p.action_serial = -1
+			p.facing = posmod(f.facing + way, Facing.VECTORS.size())
+			p.poise = tile.poise
+			p.damage_milli = hit_damage_milli(f, tile, false)
+			p.ticks_left = tile.projectile.lifetime
+			p.hits_left = tile.projectile.max_hits
+			p.pos = (f.pos + dir * ((k + 1) * a.line_spacing * UNITS_PER_PX) / Facing.SCALE
+				+ Facing.VECTORS[f.facing] * (a.line_offset_px * UNITS_PER_PX) / Facing.SCALE)
+			projectiles.append(p)
+
+
+## A rift (ActionData.rift_px): a slab of stone ahead of `f` along the axis its facing points most along, or (rift_ring) four
+## slabs round it. Nobody crosses them for `rift_ticks` (CombatSim.ice_walls).
+func _raise_rift(f: FighterState) -> void:
+	var a := f.action
+	var w := config.rift_width_px
+	var at := f.pos / UNITS_PER_PX
+	if a.rift_ring:
+		var r := a.rift_px
+		add_ice_wall(Rect2i(at.x - r - w / 2, at.y - r - w / 2, 2 * r + w, w), a.rift_ticks)
+		add_ice_wall(Rect2i(at.x - r - w / 2, at.y + r - w / 2, 2 * r + w, w), a.rift_ticks)
+		add_ice_wall(Rect2i(at.x - r - w / 2, at.y - r - w / 2, w, 2 * r + w), a.rift_ticks)
+		add_ice_wall(Rect2i(at.x + r - w / 2, at.y - r - w / 2, w, 2 * r + w), a.rift_ticks)
+		return
+	var v: Vector2i = Facing.VECTORS[f.facing]
+	if absi(v.x) >= absi(v.y):
+		var x0 := at.x + 40 if v.x >= 0 else at.x - 40 - a.rift_px
+		add_ice_wall(Rect2i(x0, at.y - w / 2, a.rift_px, w), a.rift_ticks)
+	else:
+		var y0 := at.y + 40 if v.y >= 0 else at.y - 40 - a.rift_px
+		add_ice_wall(Rect2i(at.x - w / 2, y0, w, a.rift_px), a.rift_ticks)
+
+
+## Whether `f` is inside the movement frames of its action.
+func _moving(f: FighterState) -> bool:
+	if f.status != FighterState.Status.ACTION or f.action.move_frames <= 0:
+		return false
+	var k := f.action_tick - f.action.move_start
+	return k >= 0 and k < f.action.move_frames
+
+
+## Carry (ActionData.carry_count): the fighters `f` carries ride in front of it while its movement lasts; when the
+## movement ends (or the action is cut short) they are thrown `carry_throw_px` ahead and put in `carry_status`.
+## A boss is never carried or thrown (it is never registered).
+func _carry_step() -> void:
+	for f in fighters:
+		if f.carried.is_empty():
+			continue
+		var ongoing := f.status == FighterState.Status.ACTION and f.action.carry_count > 0 and _moving(f)
+		for j in f.carried:
+			var t := fighters[j]
+			if t.lies_dead() or t.status == FighterState.Status.KO:
+				continue
+			if ongoing:
+				var ahead: Vector2i = Facing.VECTORS[f.facing]
+				var side := Vector2i(-ahead.y, ahead.x)
+				# Several riders sit side by side across the horns.
+				var rider := f.carried.find(j)
+				var slot := ((rider + 1) / 2) * (1 if rider % 2 == 0 else -1)
+				t.pos = (f.pos + ahead * ((f.stats.radius() + t.stats.radius()) * UNITS_PER_PX) / Facing.SCALE
+					+ side * (slot * t.stats.radius() * 2 * UNITS_PER_PX) / Facing.SCALE)
+				t.push_frames = 0
+			elif f.status == FighterState.Status.ACTION and f.action.carry_throw_px > 0:
+				_push_by(t, f.facing, f.action.carry_throw_px, config.land_burst_push_frames)
+				if f.action.carry_status != null:
+					apply_status(t, f.action.carry_status)
+		if not ongoing:
+			f.carried.clear()
+
+
+## Leap to an ally (ActionData.leap_ally_px): on the movement's first frame the nearest living ally within reach
+## becomes the destination; the movement is as long as the way to them (never longer than `distance`). `distance` when
+## there is no ally.
+func _leap_distance(f: FighterState, a: ActionData, first_frame: bool, distance: int) -> int:
+	if first_frame:
+		f.leap_px = 0
+		var best: FighterState = null
+		var best_gap := 0
+		for t in fighters:
+			if t == f or _unhealable(f, t):
+				continue
+			var gap := gap_px(f, t) + f.stats.radius() + t.stats.radius()
+			if gap > a.leap_ally_px or (best != null and gap >= best_gap):
+				continue
+			best = t
+			best_gap = gap
+		if best != null:
+			f.leap_px = mini(distance, best_gap)
+			f.aim_serial = f.action_serial
+			f.aim_dir = unit_toward(f.pos, best.pos)
+	return f.leap_px if f.leap_px > 0 else distance
+
+
+## A trap that lies where a planted projectile ended (ActionData.trap_at_end): `p` is the projectile whose time ran out.
+func _plant_trap_at_end(p: ProjectileState) -> void:
+	var owner := fighters[p.owner]
+	var tile := p.action.after_zone
+	# the tile is laid from the owner's side whatever it is doing: the Skill sits on the tile, the damage is the tile's
+	var q := ProjectileState.new()
+	q.owner = p.owner
+	q.action = tile
+	q.action_serial = -1
+	q.facing = p.facing
+	q.ticks_left = tile.projectile.lifetime
+	q.hits_left = tile.projectile.max_hits
+	q.pos = p.pos
+	q.poise = int(tile.poise)
+	q.damage_milli = hit_damage_milli(owner, tile, false)
+	projectiles.append(q)
+
+
 ## Lasting Miracle (ActionData.after_zone): plants the Skill's healing zone where `f` (fighter `i`) stands.
-func _leave_zone(i: int, f: FighterState) -> void:
+func _leave_zone(i: int, f: FighterState, at := Vector2i.ZERO, use_at := false) -> void:
 	var tile := f.action.after_zone
 	var p := ProjectileState.new()
 	p.owner = i
@@ -2035,7 +2624,17 @@ func _leave_zone(i: int, f: FighterState) -> void:
 	p.facing = f.facing
 	p.ticks_left = tile.projectile.lifetime - 1
 	p.hits_left = tile.projectile.max_hits
-	p.pos = f.pos
+	p.pos = at if use_at else f.pos
+	# A Ranger's trap (a tile with damage): it hits for its own share, and lies `spawn_distance` px ahead of the user.
+	if tile.damage_percent > 0 or tile.damage > 0:
+		p.poise = int(tile.poise)
+		p.damage_milli = hit_damage_milli(f, tile, false)
+		if not use_at and f.action.move_distance != 0 and not f.action.after_zone_at_end:
+			p.pos = f.path_origin  # where the movement began
+		if not use_at and tile.projectile.spawn_distance > 0:
+			p.pos += Facing.VECTORS[f.facing] * tile.projectile.spawn_distance * UNITS_PER_PX / Facing.SCALE
+	if not use_at and f.action.mnk_ahead_px > 0:
+		p.pos += Facing.VECTORS[f.facing] * f.action.mnk_ahead_px * UNITS_PER_PX / Facing.SCALE
 	projectiles.append(p)
 
 
@@ -2799,7 +3398,12 @@ func hazard_hit(index: int, damage: int) -> void:
 func _check_ko(t: FighterState, index: int) -> void:
 	if t.health_milli > 0 or t.status == FighterState.Status.KO:
 		return
+	if CrusaderRules.on_ko(self, t, index) or ClericRules.on_ko(self, t, index):
+		return
+	if MonkRules.on_ko(self, t, index):
+		return
 	events.append({"type": "ko", "target": index})
+	AssassinRules.on_ko(self, t, index)
 	if t.stats.unit != null and t.stats.unit.death_burst_radius > 0:
 		_death_burst(t, index)
 	if t.unique_mask & Uniques.bit(Uniques.RISE_AGAIN) and not t.rise_used:
@@ -3070,6 +3674,8 @@ func apply_status(t: FighterState, s: BuffData, longer_percent := 0, longer_hund
 		return
 	if s.rooted and t.root_immunity_ticks > 0:
 		return
+	if ClericRules.steady(t, s):
+		return
 	# Bosses can't be staggered or rooted (the stun-like statuses); slows and
 	# damage over time still work.
 	if (s.id == &"staggered" or s.rooted) and BossRules.is_boss(t):
@@ -3113,7 +3719,7 @@ func stun_immunity_of(t: FighterState) -> int:
 ## immune or already stunned. Returns whether it stunned.
 func _stun(t: FighterState, index: int) -> bool:
 	var frames := stun_frames_of(t)
-	if frames <= 0 or t.stun_immunity_ticks > 0 or is_stunned(t) or _standing(t):
+	if frames <= 0 or t.stun_immunity_ticks > 0 or is_stunned(t) or _standing(t) or ClericRules.no_control(t):
 		return false
 	_interrupt(t, index)
 	t.clear_action()
@@ -3197,6 +3803,7 @@ func _gain_super(f: FighterState, damage_milli: int, per_damage_milli: int) -> v
 func _take_damage(t: FighterState, damage_milli: int, staggerable := false, delays_barrier := true) -> int:
 	if damage_milli <= 0:
 		return 0
+	ScholarRules.note_damage(t, damage_milli)
 	var absorbed := mini(t.barrier_milli, damage_milli)
 	var rest := damage_milli - absorbed
 	if absorbed > 0 and rest > 0:
@@ -3361,7 +3968,7 @@ func _apply_self_effects() -> void:
 		if f.action.self_buff:
 			apply_buff(f, f.action.self_buff)
 			if f.action.buff_radius > 0:
-				_buff_allies(i, f.pos, f.action.buff_radius, f.action.self_buff)
+				_buff_allies(i, f.pos, f.action.buff_radius, f.action.buff_ally if f.action.buff_ally != null else (f.action.ally_buff if f.action.ally_buff != null else f.action.self_buff))
 		if f.action.raise_fallen > 0:
 			BossRules.raise_fallen(self, i, f)
 		if f.action.sacrifice_raised_percent > 0:
@@ -3377,12 +3984,27 @@ func _apply_self_effects() -> void:
 			_cast_heal(i, f, 100)
 		if f.action.area_ally_buff != null:
 			_buff_allies_in_area(i, f)
+		if f.action.taunt_all_ticks > 0:
+			for j in fighters.size():
+				var t := fighters[j]
+				if j != i and hostile(f, t) and not t.lies_dead() and t.status != FighterState.Status.KO and not t.stats.replica:
+					_taunt(t, i, f.action.taunt_all_ticks)
+		if f.action.rift_px > 0:
+			_raise_rift(f)
+		if f.action.line_count > 0 and f.action.line_tile != null and f.action.line_tile.projectile != null:
+			_lay_lines(i, f)
 		if f.action.pulses > 0:
 			f.pulse_left = f.action.pulses
 			f.pulse_ticks = maxi(1, f.action.pulse_interval)
 			f.pulse_action = f.action
-		if f.action.after_zone != null and f.action.after_zone.projectile != null:
+		RangerRules.on_active(self, i, f)
+		ClericRules.on_active(self, i, f)
+		if f.action.after_zone != null and f.action.after_zone.projectile != null and not f.action.trap_at_end and not f.action.after_zone_at_end:
 			_leave_zone(i, f)
+		if f.action.carry_ticks > 0:
+			f.carry_ticks = f.action.carry_ticks
+		if f.action.is_special and _burns(f.action):
+			_relight(i)
 
 
 ## The heal of `f`'s (fighter `i`) current Skill, `scale_percent` of its size (a channel's pulses): on the aimed
@@ -3401,12 +4023,13 @@ func _cast_heal(i: int, f: FighterState, scale_percent: int, skill: ActionData =
 		var healed := _mend(f, t, boosted)
 		events.append({"type": "heal", "target": who, "amount": (healed + 500) / 1000, "action": a.id, "caster": i})
 		healed_at.append([t.pos, boosted])
-	if a.heal_radius > 0:
-		events.append({"type": "heal_wave", "fighter": i, "pos": f.pos, "radius": a.heal_radius, "action": a.id})
-		_heal_allies(i, f.pos, a.heal_radius, amount, false, healed_at, a)
+	var wave := CrusaderRules.heal_radius(self, f, a)
+	if wave > 0:
+		events.append({"type": "heal_wave", "fighter": i, "pos": f.pos, "radius": wave, "action": a.id})
+		_heal_allies(i, f.pos, wave, amount, false, healed_at, a)
 	elif a.heal_chain > 0:
 		_heal_chain(i, who, amount, healed_at)
-	if a.heal_burn_percent > 0:
+	if ScholarRules.burn_percent(f, a) > 0:
 		_heal_burn(i, healed_at)
 
 
@@ -3469,7 +4092,7 @@ func _heal_burn(i: int, healed_at: Array) -> void:
 				worst = maxi(worst, h[1])
 		if worst <= 0:
 			continue
-		var damage_milli := after_defense_milli(worst * a.heal_burn_percent / 100, t)
+		var damage_milli := after_defense_milli(worst * ScholarRules.burn_percent(f, a) / 100, t)
 		var absorbed := _take_damage(t, damage_milli, true)
 		add_threat(t, i, damage_milli)
 		events.append({"type": "hit", "attacker": i, "target": j, "action": a.id, "poise": 0, "gauge": false,
@@ -3551,6 +4174,7 @@ func _heal_allies(i: int, at: Vector2i, radius_px: int, amount_milli: int, with_
 func _pulse_heal_zones() -> void:
 	for p in projectiles:
 		var data := p.action.projectile
+		CrusaderRules.pulse(self, p, data)
 		if data.heal_pulse <= 0 or data.heal_interval <= 0:
 			continue
 		if (data.lifetime + p.life_extra - p.ticks_left) % data.heal_interval != 0:
@@ -3567,7 +4191,7 @@ func _pulse_heal_zones() -> void:
 			continue
 		events.append({"type": "heal_wave", "fighter": p.owner, "pos": p.pos, "radius": data.radius,
 			"action": p.action.id})
-		_heal_allies(p.owner, p.pos, data.radius, skill_heal_milli(owner, p.action, data.heal_pulse), true)
+		_heal_allies(p.owner, p.pos, CrusaderRules.zone_radius(self, owner, data.radius), skill_heal_milli(owner, p.action, data.heal_pulse), true)
 
 
 ## Whether `f` stands on ground where the config's walking speed Increase
@@ -3617,7 +4241,7 @@ func _spawn_projectiles() -> void:
 		p.facing = f.facing
 		p.poise = attack_poise(f)
 		p.speed_percent = 100 + attack_attribute(f, f.action, AttributeData.Effect.INCREASE_PROJECTILE_SPEED)
-		p.damage_milli = hit_damage_milli(f, f.action, false)
+		p.damage_milli = RangerRules.charged(f, hit_damage_milli(f, f.action, false))
 		# A familiar is a summon: the Summons line of a gear cut raises its damage. A ground zone lasts longer by the Control line.
 		if data.familiar:
 			p.damage_milli = GearCuts.more(p.damage_milli, f.stats.cut_line(GearCuts.SUMMONS))
@@ -3648,13 +4272,36 @@ func _spawn_projectiles() -> void:
 		elif data.motion != ProjectileData.Motion.STRAIGHT:
 			_launch_orbiters(p, f)
 		else:
+			if f.action.flank_px > 0:
+				# Spirit bulls: two shots, one to each side of the user (none in the middle).
+				p.dir = Vector2i.ZERO
+				p.facing = f.facing
+				var ahead: Vector2i = Facing.VECTORS[p.facing]
+				var side := Vector2i(-ahead.y, ahead.x) * (f.action.flank_px * UNITS_PER_PX) / Facing.SCALE
+				var twin := _copy_shot(p)
+				p.pos += side
+				twin.pos -= side
+				p.damage_milli = p.damage_milli * f.action.flank_percent / 100
+				twin.damage_milli = p.damage_milli
+				projectiles.append(p)
+				projectiles.append(twin)
+				continue
 			var extra := _extra_shots(f, i, p, first_target)
-			if f.action.shots > 1 and (f.action.shot_fan or not extra.is_empty()):
-				p.damage_milli = p.damage_milli * f.action.shot_percent / 100
+			if GladiatorRules.shots(f, f.action) > 1 and (f.action.shot_fan or f.action.shot_ring or not extra.is_empty()):
+				p.damage_milli = p.damage_milli * GladiatorRules.shot_percent(f, f.action) / 100
 			projectiles.append(p)
 			projectiles.append_array(extra)
+			if f.action.twin_px > 0:
+				projectiles.append(_twin_of(p, f.action))
+			if f.carry_ticks > 0 and f.action.is_special and not f.action.is_gauge_move and f.action.carry_ticks == 0:
+				_carry_on(i, f, p)
+		if f.action.companion != null and not f.action.companion_at_end and f.action.asn_where == 0:
+			_spawn_tile(i, f, f.action.companion, p.pos)
+		if f.action.line_zone != null:
+			_lay_line_zones(i, f)
+		GladiatorRules.on_shot(self, f, p)
 		if data.familiar:
-			_dismiss_old_familiars(i)
+			_dismiss_old_familiars(i, data.orbit_count)
 
 
 ## A capstone's extra shots (ActionData.shots) beside the first shot `p` of fighter `f` (index `i`), each already at
@@ -3665,18 +4312,30 @@ func _extra_shots(f: FighterState, i: int, p: ProjectileState, first_target: Fig
 	var out: Array[ProjectileState] = []
 	var a := f.action
 	var data := a.projectile
-	if a.shots < 2:
+	var shots := GladiatorRules.shots(f, a)
+	var shot_percent := GladiatorRules.shot_percent(f, a)
+	if shots < 2:
+		return out
+	if a.shot_ring:
+		# Full Circle: the shots fly all the way round, the 8 directions shared out between them
+		for k in range(1, a.shots):
+			var d: Vector2i = Facing.VECTORS[(p.facing + Facing.VECTORS.size() * k / a.shots) % Facing.VECTORS.size()]
+			var q := _copy_shot(p)
+			q.dir = d
+			q.facing = Facing.from_offset(d.x, d.y)
+			q.damage_milli = p.damage_milli * a.shot_percent / 100
+			out.append(q)
 		return out
 	if a.shot_fan:
 		var base := p.dir if p.dir != Vector2i.ZERO else Facing.VECTORS[p.facing]
-		for k in range(1, a.shots):
+		for k in range(1, shots):
 			var d := base
 			for _turn in (k + 1) / 2:
 				d = _turned(d, 1 if k % 2 == 1 else -1)
 			var q := _copy_shot(p)
 			q.dir = d
 			q.facing = Facing.from_offset(d.x, d.y)
-			q.damage_milli = p.damage_milli * a.shot_percent / 100
+			q.damage_milli = p.damage_milli * shot_percent / 100
 			out.append(q)
 		return out
 	var ground := is_ground_cast(a)
@@ -3684,7 +4343,7 @@ func _extra_shots(f: FighterState, i: int, p: ProjectileState, first_target: Fig
 	var chosen: Array[FighterState] = []
 	if first_target != null:
 		chosen.append(first_target)
-	for _k in a.shots - 1:
+	for _k in shots - 1:
 		var best: FighterState = null
 		var best_d2 := 0
 		for t in fighters:
@@ -3709,7 +4368,7 @@ func _extra_shots(f: FighterState, i: int, p: ProjectileState, first_target: Fig
 			q.facing = Facing.from_offset(toward.x, toward.y)
 		out.append(q)
 	for q in out:
-		q.damage_milli = p.damage_milli * a.shot_percent / 100
+		q.damage_milli = p.damage_milli * shot_percent / 100
 	return out
 
 
@@ -3798,6 +4457,7 @@ func _launch_orbiters(p: ProjectileState, f: FighterState) -> void:
 		if k > 0:
 			StateUtil.write(orb, StateUtil.read(p))
 		orb.action_serial = -1
+		orb.hunt_slot = k
 		orb.angle = posmod(start + k * ORBIT_STEPS / count, ORBIT_STEPS)
 		orb.pos = f.pos + orbit_offset(orb.angle, data.orbit_radius)
 		projectiles.append(orb)
@@ -3828,12 +4488,12 @@ static func orbit_offset(k: int, radius_px: int) -> Vector2i:
 
 ## A fighter keeps at most config.familiars_per_player familiars: the oldest
 ## go away (they fade at the end of this tick).
-func _dismiss_old_familiars(owner: int) -> void:
+func _dismiss_old_familiars(owner: int, allowed := 0) -> void:
 	var mine: Array[ProjectileState] = []
 	for p in projectiles:
 		if p.owner == owner and p.action.projectile.familiar and p.ticks_left > 1:
 			mine.append(p)
-	for k in maxi(0, mine.size() - config.familiars_per_player):
+	for k in maxi(0, mine.size() - maxi(config.familiars_per_player, allowed)):
 		mine[k].ticks_left = 1
 
 
@@ -3860,7 +4520,7 @@ func hyperarmor_of(t: FighterState) -> int:
 			continue
 		if index < 0:
 			index = fighters.find(t)
-		if p.owner != index:
+		if p.owner != index and not (p.action.projectile.shelters_allies and not hostile(fighters[p.owner], t)):
 			continue
 		var reach := (p.action.projectile.radius + t.stats.radius()) * UNITS_PER_PX
 		var d := t.pos - p.pos
@@ -3881,7 +4541,9 @@ func _lay_trails() -> void:
 		if a.trail_action == null or a.trail_action.projectile == null or a.trail_interval <= 0:
 			continue
 		var into := f.action_tick - a.startup
-		if into < 0 or into >= a.active or into % a.trail_interval != 0:
+		# A swept beam (ActionData.sweep_ticks) goes on firing slices through its recovery.
+		var fires := a.active + (a.recovery if a.sweep_ticks > 0 else 0)
+		if into < 0 or into >= fires or into % a.trail_interval != 0 or (a.sweep_ticks > 0 and into == 0):
 			continue
 		var tile := a.trail_action
 		var p := ProjectileState.new()
@@ -3890,7 +4552,7 @@ func _lay_trails() -> void:
 		p.action_serial = -1
 		p.facing = f.facing
 		p.poise = tile.poise
-		p.damage_milli = hit_damage_milli(f, tile, false)
+		p.damage_milli = hit_damage_milli(f, tile, false) * DruidRules.trail_percent(f, a) / 100
 		p.ticks_left = tile.projectile.lifetime
 		p.hits_left = tile.projectile.max_hits
 		p.pos = f.pos
@@ -3962,11 +4624,15 @@ func ground_cast_target(f: FighterState, spell_range: int) -> FighterState:
 
 func _move_projectiles() -> void:
 	for p in projectiles:
+		RangerRules.steer(self, p)
 		if p.action.projectile.motion != ProjectileData.Motion.STRAIGHT:
 			_move_orbiter(p)
 			continue
 		if p.follows >= 0:
 			_follow_mark(p)
+			continue
+		if p.action.projectile.drift > 0:
+			_drift(p)
 			continue
 		if p.action.projectile.returns:
 			_turn_boomerang(p)
@@ -3985,6 +4651,19 @@ func _move_projectiles() -> void:
 		p.pos += step
 		if p.cooldown > 0:
 			p.cooldown -= 1
+		_stone_stops(p)
+
+
+## A wall of stone (ActionData.blocks_shots): a moving shot of the wall's enemy that flies into one of its tiles is gone.
+func _stone_stops(p: ProjectileState) -> void:
+	for q in projectiles:
+		if not q.action.blocks_shots or q == p or q.ticks_left <= 0 or not hostile(fighters[q.owner], fighters[p.owner]):
+			continue
+		var d := p.pos - q.pos
+		var reach := (q.action.projectile.radius + p.action.projectile.radius) * UNITS_PER_PX
+		if d.x * d.x + d.y * d.y <= reach * reach:
+			p.ticks_left = 0
+			return
 
 
 ## A mark that follows (ProjectileData.rain_follow_ticks): it stays on its fighter until its last frames, then holds
@@ -4030,11 +4709,17 @@ func _move_orbiter(p: ProjectileState) -> void:
 	var owner := fighters[p.owner]
 	if p.cooldown > 0:
 		p.cooldown -= 1
-	var prey: FighterState = _seek_prey(p) if data.motion == ProjectileData.Motion.SEEK else null
+	if data.steered and owner.held_dir != Facing.NONE and not owner.lies_dead():
+		# Ridden: the owner's stick steers it (Apocalypse Dragon).
+		_fly_to(p, p.pos + Facing.VECTORS[owner.held_dir] * 100 * UNITS_PER_PX / Facing.SCALE)
+		return
+	var prey: FighterState = null
+	if data.motion == ProjectileData.Motion.SEEK:
+		prey = RangerRules.spread_prey(self, p) if data.hunt_spread else (ScholarRules.jury_prey(self, p) if data.sch_jury else _seek_prey(p))
 	if prey == null:
 		p.angle = posmod(p.angle + data.orbit_turn, ORBIT_STEPS)
 		var centre := fighters[follow_target(p)].pos if data.follows_ally else owner.pos
-		var spot := centre + orbit_offset(p.angle, data.orbit_radius)
+		var spot := centre + orbit_offset(p.angle, data.orbit_radius + owner.mnk_feed * config.mnk_feed_px)
 		if data.motion == ProjectileData.Motion.ORBIT:
 			p.pos = spot
 			return
@@ -4068,7 +4753,7 @@ func _seek_prey(p: ProjectileState) -> FighterState:
 			continue
 		var dist := (t.pos - p.pos).length_squared()
 		# A Shade hunts a Marked fighter first, wherever it is inside the seek range.
-		var marked: bool = p.action.projectile.shade and t.mark_ticks > 0
+		var marked: bool = (p.action.projectile.shade and t.mark_ticks > 0) or AssassinRules.prey(p, t)
 		if dist > reach * reach or (best_marked and not marked):
 			continue
 		if marked and not best_marked or dist <= best_dist:
@@ -4105,11 +4790,17 @@ func follow_target(p: ProjectileState) -> int:
 ## stays where it started, if it began on top of it) and ends there, so it is
 ## seen once instead of flying on through the target and replaying the hit.
 func _expire_projectiles() -> void:
+	var asn_ended: Array[ProjectileState] = AssassinRules.ending(self)
+	ClericRules.shot_wall(self)
+	RangerRules.wall_bounces(self)
 	var hw := config.arena_half_width * UNITS_PER_PX
 	var hh := config.arena_half_height * UNITS_PER_PX
 	var kept: Array[ProjectileState] = []
 	for p in projectiles:
 		p.ticks_left -= 1
+		if p.ticks_left <= 0 and p.action.trap_at_end and p.action.after_zone != null and p.action.after_zone.projectile != null \
+				and p.action.after_zone != p.action and not fighters[p.owner].stats.replica:
+			_plant_trap_at_end(p)
 		# Orbs and familiars stay their whole lifetime, but not past their owner.
 		if p.action.projectile.motion != ProjectileData.Motion.STRAIGHT:
 			if p.ticks_left > 0 and not fighters[p.owner].lies_dead():
@@ -4117,7 +4808,8 @@ func _expire_projectiles() -> void:
 			continue
 		if (p.ticks_left > 0 and absi(p.pos.x) <= hw and absi(p.pos.y) <= hh
 				and (_projectile_has_targets(p) or _projectile_age(p) < PROJECTILE_LINGER_TICKS
-					or p.action.projectile.heal_pulse > 0 or p.action.zone_seconds > 0)):
+					or p.action.projectile.heal_pulse > 0 or p.action.zone_seconds > 0
+					or p.action.projectile.pulse_buff != null or p.action.projectile.pulse_status != null)):
 			kept.append(p)
 		elif p.action.projectile.rolls and p.action.projectile.rubble_px > 0 and absi(p.pos.x) <= hw and absi(p.pos.y) <= hh:
 			var data := p.action.projectile
@@ -4125,6 +4817,7 @@ func _expire_projectiles() -> void:
 			add_rubble(Rect2i(at.x - data.rubble_px / 2, at.y - data.rubble_px / 2, data.rubble_px, data.rubble_px),
 				data.rubble_seconds * TICKS_PER_SECOND, data.rubble_max)
 	projectiles = kept
+	AssassinRules.spawn_ended(self, asn_ended)
 
 
 ## Ticks since the projectile was fired (1 as it spawns, 2 once the tick ends).
@@ -4156,7 +4849,7 @@ static func projectile_heading(p: ProjectileState) -> Vector2i:
 
 func projectile_touches(p: ProjectileState, t: FighterState) -> bool:
 	var d := t.pos - p.pos
-	var reach := (p.action.projectile.radius + t.stats.radius()) * UNITS_PER_PX
+	var reach := (p.action.projectile.radius_at(_projectile_age(p) if p.action.projectile.grow_px_per_second > 0 else 0) + t.stats.radius()) * UNITS_PER_PX
 	return d.x * d.x + d.y * d.y <= reach * reach
 
 
@@ -4429,7 +5122,7 @@ func threat_target(i: int) -> int:
 	var best_v := 0
 	for k in f.threat.size():
 		if f.threat[k] > best_v and k < fighters.size() and fighters[k].status != FighterState.Status.KO \
-				and hostile(f, fighters[k]) and not fighters[k].lies_dead():
+				and hostile(f, fighters[k]) and not fighters[k].lies_dead() and fighters[k].unseen_ticks <= 0:
 			best = k
 			best_v = f.threat[k]
 	if best == -1:
@@ -4496,6 +5189,7 @@ func _recharge_dodge(f: FighterState) -> void:
 
 
 func _advance_timers(f: FighterState, index: int) -> void:
+	RangerRules.timers(self, f, index)
 	if _is_resting(f):
 		return
 	if f.status == FighterState.Status.KO:
@@ -4508,6 +5202,15 @@ func _advance_timers(f: FighterState, index: int) -> void:
 				_rise(f, index)
 		return
 	f.momentum_ticks = maxi(0, f.momentum_ticks - 1)
+	f.carry_ticks = maxi(0, f.carry_ticks - 1)
+	f.decoy_ticks = maxi(0, f.decoy_ticks - 1)
+	DruidRules.tick(self, f, index)
+	CrusaderRules.tick(self, f)
+	ClericRules.tick(f)
+	GladiatorRules.tick(self, f, index)
+	ScholarRules.tick(self, index, f)
+	AssassinRules.tick(f)
+	MonkRules.tick(self, f)
 	f.riposte_ticks = maxi(0, f.riposte_ticks - 1)
 	f.mark_ticks = maxi(0, f.mark_ticks - 1)
 	if f.mark_ticks == 0:
@@ -4541,11 +5244,14 @@ func _advance_timers(f: FighterState, index: int) -> void:
 					f.windup_ticks -= 1  # a painted wind-up holds the first frame (windup_extra_of)
 				elif f.action.channel_heal_percent > 0 and _channel_holds(f, index):
 					pass  # a channel heal keeps the action on its first active frames
+				elif f.action.hold_ticks > 0 and RangerRules.holds(self, f):
+					ClericRules.hover(self, f, index)  # a held charge keeps the action on the last frame of its startup
 				else:
 					f.action_tick += 1
 					_speed_up(f)
 					if f.action.sweep_turns > 0:
 						_sweep(f, index)
+					CrusaderRules.loop(self, f)
 					if f.action_tick >= f.action.total_frames():
 						if f.action.next_action:
 							_enter_action(f, f.action.next_action)
@@ -5016,7 +5722,7 @@ func nearest_opponent(i: int) -> int:
 		if not _opponents_by_team.has(team):
 			var list: Array[int] = []
 			for j in fighters.size():
-				if fighters[j].status != FighterState.Status.KO and fighters[j].stats.team != team:
+				if fighters[j].status != FighterState.Status.KO and fighters[j].stats.team != team and fighters[j].unseen_ticks <= 0:
 					list.append(j)
 			_opponents_by_team[team] = list
 		var me := fighters[i].pos
@@ -5028,7 +5734,7 @@ func nearest_opponent(i: int) -> int:
 				best = dist_sq
 		return nearest
 	for j in fighters.size():
-		if j == i or fighters[j].status == FighterState.Status.KO or not hostile(fighters[i], fighters[j]):
+		if j == i or fighters[j].status == FighterState.Status.KO or not hostile(fighters[i], fighters[j]) or fighters[j].unseen_ticks > 0:
 			continue
 		var d := fighters[j].pos - fighters[i].pos
 		var dist_sq := d.x * d.x + d.y * d.y

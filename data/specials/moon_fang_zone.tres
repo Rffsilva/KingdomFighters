@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/moon_fang_zone_projectile.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"moon_fang_zone"
+display_name = "Moonlit Fang Light"
+description = "The light the crescent leaves on the floor: it mends allies standing in it."
+required_class = 3
+kind = 0
+startup = 0
+active = 1
+recovery = 0
+no_hitbox = true
+projectile = ExtResource("2_ref")

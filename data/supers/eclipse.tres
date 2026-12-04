@@ -3,12 +3,13 @@
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/eclipse_projectile.tres" id="2_ref"]
 [ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="3_ref"]
+[ext_resource type="Resource" path="res://data/statuses/asn_eclipse.tres" id="4_ref"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"eclipse"
 display_name = "Eclipse"
-description = "Swallows the sun: a vast black eclipse sits on the arena for six seconds, freezing and cutting everyone, every hit Marking them."
+description = "Swallows the sun: a vast black eclipse sits on the arena for six seconds, freezing and cutting everyone, and under it your knives and your shadow beasts both strike twice."
 required_class = 2
 kind = 0
 startup = 10
@@ -20,6 +21,7 @@ hitstop = 20
 push_distance = -30
 push_frames = 6
 super_cost = 2
+self_buff = ExtResource("4_ref")
 is_gauge_move = true
 cancels_anything = true
 projectile = ExtResource("2_ref")

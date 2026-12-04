@@ -470,4 +470,164 @@ def t_interrupted():
     return m + poly([(-2, -14), (3, -4), (0, -1), (4, 4), (-1, 14), (-2, 4), (-4, 0), (-1, -4)], CORE, 6.0, 0.0)
 
 
+def t_challenged():
+    # An exclamation mark: a taunt, the enemy's eyes on you.
+    m = poly([(-4, -16), (4, -16), (3, 4), (-3, 4)], LIGHT, 4.0, 0.3)
+    return m + poly([(-3, 8), (3, 8), (3, 14), (-3, 14)], CORE, 5.0, 0.0)
+
+
+def t_ripping():
+    # A wound torn wide open: the bleeding glyph, split in two.
+    return t_bleeding() + poly([(-16, -2), (16, -2), (16, 2), (-16, 2)], CORE, 3.0, 0.0)
+
+
+# --- Statuses of the hand-designed Skill trees (2026-12-04): simple marks built from the shapes above ---
+
+def _page():
+    # A page with ruled lines: notes in the margin.
+    m = poly([(-11, -16), (11, -16), (11, 16), (-11, 16)], LIGHT, 4.0, 0.3)
+    for y in (-8, -1, 6):
+        m += rod((-6, y), (6, y), 1.8, DARK, 1.5)
+    return m
+
+
+def _shield(color=LIGHT):
+    return poly([(-13, -12), (13, -12), (13, 2), (0, 17), (-13, 2)], color, 5.0, 0.3)
+
+
+def t_annotated():
+    return _page() + disc(3.2, CORE, glow=True, n=6).move(8, 12, 0)
+
+
+def t_marginalia():
+    return _page() + rod((12, -12), (12, 12), 2.6, CORE, 3.0)
+
+
+def t_ascended():
+    m = Mesh()
+    for y, c in ((-8, LIGHT), (2, CORE), (12, LIGHT)):
+        m += rod((-12, y + 8), (0, y - 4), 3.4, c)
+        m += rod((12, y + 8), (0, y - 4), 3.4, c)
+    return m
+
+
+def t_asn_easy_prey():
+    # A crosshair: this enemy is marked for the knife.
+    m = Mesh()
+    for a in (0, 90, 180, 270):
+        m += rod(polar(0, 0, 8, a), polar(0, 0, 17, a), 2.6, LIGHT)
+    for k in range(12):
+        m += rod(polar(0, 0, 11, 30 * k), polar(0, 0, 11, 30 * k + 30), 2.4, CORE)
+    return m + disc(2.6, CORE, glow=True, n=6)
+
+
+def t_asn_eclipse():
+    # A dark disc with a bright rim: the sun behind the shadow.
+    m = disc(15, LIGHT, n=14) + disc(11, DARK, n=14).move(5, 2, 0)
+    return m + disc(3.0, CORE, glow=True, n=6).move(-9, -7, 0)
+
+
+def t_asn_killing_frost():
+    m = Mesh()
+    for k in range(8):
+        a = 45 * k
+        m += rod((0, 0), polar(0, 0, 18, a), 3.0, LIGHT)
+        m += rod(polar(0, 0, 11, a), polar(0, 0, 15, a + 35), 1.8, CORE, 3.0)
+        m += rod(polar(0, 0, 11, a), polar(0, 0, 15, a - 35), 1.8, CORE, 3.0)
+    return m + disc(3.4, CORE, glow=True, n=6)
+
+
+def t_chilled():
+    m = Mesh()
+    for k in range(3):
+        m += rod(polar(0, 0, -16, 60 * k), polar(0, 0, 16, 60 * k), 3.2, LIGHT)
+    return m + disc(3.0, CORE, glow=True, n=6)
+
+
+def t_banner_blessing():
+    m = rod((-8, -17), (-8, 17), 2.8, DARK, 3.0)
+    return m + poly([(-7, -16), (14, -10), (6, -5), (14, 1), (-7, 4)], LIGHT, 4.0, 0.3)
+
+
+def t_carried_ward():
+    return _shield(LIGHT) + disc(3.4, CORE, glow=True, n=6).move(0, -2, 0)
+
+
+def t_fire_shield():
+    return _shield(MID) + _flame_shape(14, 16, 3, CORE, base=-7, thick=7.0)
+
+
+def t_flaming_sword():
+    m = rod((0, 16), (0, -10), 3.6, LIGHT)
+    m += rod((-8, 10), (8, 10), 3.0, DARK)
+    return m + _flame_shape(10, 12, 2, CORE, base=-10, thick=6.0)
+
+
+def t_guardian_angel():
+    m = Mesh()
+    for s in (-1, 1):
+        m += poly([(s * 3, 4), (s * 17, 12), (s * 20, 0), (s * 15, -8), (s * 4, -4)], LIGHT, 4.0, 0.3)
+    return m + disc(5.0, CORE, glow=True, n=8).move(0, -12, 0)
+
+
+def t_judged():
+    # Scales: the verdict is out.
+    m = rod((0, -16), (0, 14), 2.6, DARK) + rod((-14, -10), (14, -10), 2.6, LIGHT)
+    for s in (-1, 1):
+        m += rod((s * 14, -10), (s * 14, 0), 1.4, DARK)
+        m += poly([(s * 14 - 7, 0), (s * 14 + 7, 0), (s * 14 + 4, 6), (s * 14 - 4, 6)], CORE, 3.0, 0.0)
+    return m
+
+
+def t_judgment_mark():
+    m = Mesh()
+    for k in range(12):
+        m += rod(polar(0, 0, 14, 30 * k), polar(0, 0, 14, 30 * k + 30), 2.6, LIGHT)
+    return m + poly([(-6, -6), (6, -6), (0, 8)], CORE, 4.0, 0.0, glow=True)
+
+
+def t_monk_dojo():
+    # A gate: two posts and a lintel.
+    m = rod((-11, 16), (-11, -8), 3.4, LIGHT) + rod((11, 16), (11, -8), 3.4, LIGHT)
+    m += rod((-16, -10), (16, -10), 3.8, CORE)
+    return m + rod((-9, -3), (9, -3), 2.4, DARK)
+
+
+def t_monk_vault_blessing():
+    m = Mesh()
+    for y, c in ((-4, LIGHT), (6, CORE)):
+        m += rod((-12, y + 8), (0, y - 4), 3.4, c)
+        m += rod((12, y + 8), (0, y - 4), 3.4, c)
+    for k in range(10):
+        m += rod(polar(0, -12, 6, 36 * k), polar(0, -12, 6, 36 * k + 36), 1.8, LIGHT)
+    return m
+
+
+def t_sanctuary_ward():
+    m = Mesh()
+    for k in range(14):
+        m += rod(polar(0, 0, 16, 360 / 14 * k), polar(0, 0, 16, 360 / 14 * (k + 1)), 2.8, LIGHT)
+    return m + rod((0, -9), (0, 9), 3.2, CORE) + rod((-6, -2), (6, -2), 3.2, CORE)
+
+
+def t_sentenced():
+    # Bars: the court has spoken.
+    m = Mesh()
+    for x in (-10, -3.5, 3.5, 10):
+        m += rod((x, -15), (x, 15), 3.0, LIGHT)
+    return m + rod((-14, -15), (14, -15), 3.2, DARK) + rod((-14, 15), (14, 15), 3.2, DARK)
+
+
+def t_sentenced_gagged():
+    return t_sentenced() + rod((-15, 0), (15, 0), 4.4, CORE)
+
+def t_wield_dawn():
+    # A rising sun over a blade: the weapon shines.
+    m = rod((0, 16), (0, -4), 3.2, LIGHT) + rod((-7, 8), (7, 8), 2.8, DARK)
+    for k in range(7):
+        m += rod(polar(0, -8, 8, 180 + 30 * k), polar(0, -8, 14, 180 + 30 * k), 2.2, CORE)
+    return m + disc(4.0, CORE, glow=True, n=8).move(0, -8, 0)
+
+
+
 STATUS_GLYPHS = {name[2:]: fn for name, fn in globals().items() if name.startswith("t_")}

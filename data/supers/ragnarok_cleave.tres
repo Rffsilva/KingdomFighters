@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"ragnarok_cleave"
 display_name = "Ragnarok Cleave"
-description = "A cleave so big it splits the arena: a wave of force rolls from the weapon through everything ahead."
+description = "A cleave so big it splits the arena: a wave of force rolls from the weapon through everything ahead and leaves a rift that nothing can cross for 6 seconds."
 required_class = 1
 kind = 0
 startup = 18
@@ -26,3 +26,5 @@ hit_status = ExtResource("3_ref")
 invulnerable_from = 0
 invulnerable_frames = 18
 requires_strength = 108
+rift_px = 360
+rift_ticks = 360

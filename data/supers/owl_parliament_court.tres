@@ -2,13 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/owl_parliament_court_projectile.tres" id="2_ref"]
-[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="3_ref"]
+[ext_resource type="Resource" path="res://data/statuses/sentenced.tres" id="3_ref"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"owl_parliament_court"
 display_name = "Court of Owls"
-description = "The court of owls is in session: two starlight owls hunt for nine seconds."
+description = "The court sits: two starlight owls hunt for nine seconds and pass sentence on what they strike, which then takes 20% more from everyone."
 required_class = 2
 kind = 0
 startup = 14

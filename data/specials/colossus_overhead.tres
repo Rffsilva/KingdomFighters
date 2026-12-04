@@ -2,18 +2,20 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/specials/colossus_overhead_javelin.tres" id="3_ref"]
+[ext_resource type="Resource" path="res://data/statuses/rooted.tres" id="4_ref"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"colossus_overhead"
-display_name = "Colossus Overhead"
-description = "A huge overhead chop, Hyperarmored, that splits the floor in front of you."
+display_name = "Pinning Chop"
+description = "A huge overhead chop, Hyperarmored, that splits the floor (Strength) after a javelin pins the enemy to the ground (Precision, Rooted)."
 required_class = 1
 kind = 0
 startup = 22
 active = 4
 recovery = 28
-damage_percent = 260
+damage_percent = 170
 poise = 2
 hitstop = 12
 reach = 70
@@ -22,6 +24,8 @@ push_distance = 60
 push_frames = 12
 is_special = true
 mana_cost = 40
-hit_status = ExtResource("2_ref")
+hit_status = ExtResource("4_ref")
 hyperarmor_percent = 60
 requires_strength = 52
+part2 = ExtResource("3_ref")
+cooldown_ticks = 360

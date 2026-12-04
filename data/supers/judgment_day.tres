@@ -2,14 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/judgment_day_projectile.tres" id="2_ref"]
-[ext_resource type="Resource" path="res://data/statuses/rooted.tres" id="3_ref"]
+[ext_resource type="Resource" path="res://data/statuses/judgment_mark.tres" id="3_ref"]
 [ext_resource type="Resource" path="res://data/supers/judgment_day_second.tres" id="4_ref"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"judgment_day"
 display_name = "Judgment Day"
-description = "Three great pillars of light hammer the nearest enemy one after another, the last throwing them off the screen."
+description = "Three great pillars of light hammer the nearest enemy one after another, the last throwing them off the screen. The enemy is Judged for eight seconds: everyone who hits it is mended by part of the damage."
 required_class = 3
 kind = 0
 startup = 18

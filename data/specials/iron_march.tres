@@ -2,11 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 
+[ext_resource type="Resource" path="res://data/specials/iron_march_tile.tres" id="2_ref"]
+
 [resource]
 script = ExtResource("1_script")
 id = &"iron_march"
-display_name = "Iron March"
-description = "Marches forward behind the flail, Hyperarmored, and smashes whoever stands in the way."
+display_name = "Pilgrim's March"
+description = "Marches forward behind the flail, Hyperarmored, and smashes whoever stands in the way (Strength); each step leaves blessed ground that burns enemies and mends allies (Spirit)."
 required_class = 1
 kind = 0
 startup = 12
@@ -25,4 +27,6 @@ hyperarmor_percent = 50
 move_distance = 120
 move_start = 6
 move_frames = 12
+trail_action = ExtResource("2_ref")
+trail_interval = 4
 requires_strength = 6

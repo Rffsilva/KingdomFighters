@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"gut_cleave_hatchet"
+display_name = "Cleave and Cast Hatchet"
+description = "The second part of Cleave and Cast: a hatchet thrown at the lifted enemy (Ranged, Precision)."
+required_class = 4
+kind = 0
+damage_percent = 45
+requires_dexterity = 12

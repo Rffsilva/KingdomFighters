@@ -63,25 +63,41 @@ func _test_levels() -> void:
 	_check(SkillUpgrades.xp_to_next(10) > SkillUpgrades.xp_to_next(2), "each level costs more (linear)")
 
 
-## Every Special and Super of every class has a tree of 7 or 8 nodes with real parents.
+## Every Special and Super of every class has a hand tree (2026-12-04): a Special 4 plain nodes and 3 capstones, a Super
+## 3 plain nodes (the Gladiator's Arena Quake has 4) and 3 capstones, real parents, a default capstone that is one of
+## its three, capstone styles of the class, and a default build that is a legal order and finishes the tree.
 func _test_every_tree(pools: Dictionary) -> void:
 	var count := 0
 	for arch in pools:
+		var style_ids: Array = SkillUpgrades.styles(arch).map(func(st): return str(st.id))
+		_check(style_ids.size() == 3, "%s has 3 styles (%d)" % [arch, style_ids.size()])
 		for kind in ["special", "super", "ultimate"]:
 			for path in pools[arch].get(kind, []):
 				var skill := load(path) as ActionData
 				count += 1
 				var nodes := SkillUpgrades.nodes(skill)
-				_check(nodes.size() >= 7 and nodes.size() <= 8, "%s has about 8 nodes (%d)" % [skill.id, nodes.size()])
 				var ids := nodes.map(func(n): return n.id)
-				var points := 0
+				var caps := nodes.filter(func(n): return SkillUpgrades.is_capstone(n))
+				var plain := nodes.filter(func(n): return not SkillUpgrades.is_capstone(n))
+				var ranks := 0
+				for n in plain:
+					ranks += int(n.ranks)
+				if kind == "special":
+					_check(plain.size() == 4 and ranks >= 9, "%s has 4 plain nodes and 9 or more ranks (%d, %d)" % [skill.id, plain.size(), ranks])
+				else:
+					_check(plain.size() in [3, 4] and ranks >= 6, "%s has 3 plain nodes and 6 or more ranks (%d, %d)" % [skill.id, plain.size(), ranks])
+				_check(caps.size() == 3 and nodes.size() == plain.size() + 3, "%s has 3 capstones (%d)" % [skill.id, caps.size()])
 				for n in nodes:
-					points += int(n.ranks)
 					_check(str(n.name) != "" and not n.fx.is_empty(), "%s/%s has a name and effects" % [skill.id, n.id])
 					_check(n.parent == "" or n.parent in ids, "%s/%s has a real parent" % [skill.id, n.id])
-				_check(points >= 11, "%s has points to spend (%d)" % [skill.id, points])
-				_check(SkillUpgrades.valid(skill, SkillUpgrades.default_picks(skill)), "%s's default path is a legal order" % skill.id)
-				var baked := SkillUpgrades.bake(skill, SkillUpgrades.default_picks(skill))
+				for n in caps:
+					_check(int(n.ranks) == 1 and str(n.get("style", "")) in style_ids + [""], "%s/%s is one rank with a style of the class" % [skill.id, n.id])
+				var cap_ids: Array = caps.map(func(n): return str(n.id))
+				_check(SkillUpgrades.default_capstone(skill) in cap_ids, "%s's default capstone is one of its capstones" % skill.id)
+				var build := SkillUpgrades.default_picks(skill)
+				_check(SkillUpgrades.valid(skill, build) and SkillUpgrades.finished(skill, build), "%s's default build is a legal order and finishes the tree" % skill.id)
+				_check(build.size() == ranks + 1 and build.count(SkillUpgrades.default_capstone(skill)) == 1, "%s's default build is every plain rank and its capstone (%d)" % [skill.id, build.size()])
+				var baked := SkillUpgrades.bake(skill, build)
 				_check(baked.startup >= 1 and baked.recovery >= 0 and baked.cooldown_ticks >= 0 and baked.id == skill.id
 					and baked.super_cost <= SkillUpgrades.MAX_BARS and baked.is_special == skill.is_special,
 					"%s fully grown stays a legal action" % skill.id)
@@ -92,7 +108,7 @@ func _test_capstones() -> void:
 	var skill := load("res://data/specials/mending_light.tres") as ActionData
 	var caps := SkillUpgrades.capstones(skill)
 	_check(caps.size() == 3 and SkillUpgrades.capstone_points() == 6, "a hand tree has 3 capstones and they need 6 points")
-	_check(SkillUpgrades.styles("cleric").size() == 3 and SkillUpgrades.styles("wizard").is_empty(), "the Cleric has 3 styles, the Wizard none")
+	_check(SkillUpgrades.styles("cleric").size() == 3 and SkillUpgrades.styles("wizard").size() == 3, "every class has 3 styles")
 	var cap_ids: Array = caps.map(func(n): return str(n.id))
 	_check(caps.all(func(n): return SkillUpgrades.is_capstone(n) and (str(n.get("style", "")) == "" or SkillUpgrades.styles("cleric").any(func(st): return st.id == n.style))), "a capstone has no style or one of the class's")
 	var plain := SkillUpgrades.nodes(skill).filter(func(n): return not SkillUpgrades.is_capstone(n))
@@ -146,8 +162,6 @@ func _test_capstones() -> void:
 	poor.specials.append(skill)
 	poor.add_skill_xp(skill.data_path(), SkillUpgrades.xp_at(4))
 	_check(not poor.pick_toward(skill, cap_ids[0]) and poor.upgrade_picks(skill).is_empty(), "3 points cannot reach a capstone")
-	# other classes are unchanged in shape: no capstone anywhere else
-	_check(SkillUpgrades.capstones(_special).is_empty() and SkillUpgrades.nodes(_special).size() >= 7, "a generated tree has no capstone")
 
 
 func _test_choices_and_default() -> void:
@@ -225,12 +239,13 @@ func _test_budget() -> void:
 	var carried: Dictionary = fighter.skill_plan[_special.resource_path]
 	_check(_distinct(carried.picks).size() == mini(SkillUpgrades.nodes_paid(100), _distinct(SkillUpgrades.default_picks(_special)).size()), "bake_kit bakes what the budget pays")
 	_check(fighter.strength == 10, "the stats are not spent")
-	# A level 30 character with every point in the school stats fills about two thirds of its four trees.
+	# A level 30 character with every point in the school stats pays every node of a kit of default builds
+	# (a build is now 4 plain nodes and a capstone, 3 for a Super), computed from the data.
 	var paid := SkillUpgrades.nodes_paid(30 * 6)
 	var total := 0
 	for sk in [_special, _special, _special, _super]:
-		total += SkillUpgrades.nodes(sk).size()
-	_check(paid * 100 / total >= 60 and paid * 100 / total <= 75, "level 30 with every point in school stats pays %d of %d nodes" % [paid, total])
+		total += _distinct(SkillUpgrades.default_picks(sk)).size()
+	_check(total == 19 and paid >= total, "level 30 with every point in school stats pays %d nodes, the four builds hold %d" % [paid, total])
 
 
 func _test_experience() -> void:
@@ -276,7 +291,10 @@ func _test_sheet() -> void:
 	c.pick_upgrade(_special, open[0])
 	_check(c.tree_log.size() == 1, "a second point in a node is the same node")
 	# pick_toward takes the nodes above it too.
-	var deep: String = nodes[-1].id
+	var deep := ""
+	for nd in nodes:
+		if not SkillUpgrades.is_capstone(nd):
+			deep = nd.id
 	var chain := 0
 	var n := SkillUpgrades.node(_special, deep)
 	while n.parent != "":
@@ -323,14 +341,18 @@ func _test_conversion() -> void:
 	var old := c.to_dict()
 	old["skills_v"] = 2
 	old["upgrades"] = {_special.resource_path: ["a", "a2", "a2m"]}
-	var modifier: String = str(SkillUpgrades.nodes(_super)[-1].id)
-	old["super_mods"] = {_super.resource_path: [modifier]}
+	var modifier := ""
+	for nd in SkillUpgrades.nodes(_super):
+		if not SkillUpgrades.is_capstone(nd) and nd.parent == "":
+			modifier = str(nd.id)
+			break
+	old["super_mods"] = {_super.resource_path: [modifier, "old_modifier_that_is_gone"]}
 	old.erase("skill_xp")
 	old.erase("tree_log")
 	var back := CharacterSheet.from_dict(old)
 	_check(back.skill_level(_special) == 10, "three old tiers are level 10")
 	_check(back.upgrade_picks(_special).is_empty(), "and the old nodes are gone")
-	_check(modifier in back.upgrade_picks(_super) and SkillUpgrades.valid(_super, back.upgrade_picks(_super)), "a carried modifier is a point in its node")
+	_check(modifier in back.upgrade_picks(_super) and SkillUpgrades.valid(_super, back.upgrade_picks(_super)), "a carried modifier that names a node is a point in it, one that names none is dropped")
 	_check(back.skill_level(_super) >= 1 + back.upgrade_picks(_super).size(), "with the levels to hold it")
 	var again := CharacterSheet.from_dict(back.to_dict())
 	_check(again.skill_xp == back.skill_xp and again.upgrades == back.upgrades, "and it converts only once")

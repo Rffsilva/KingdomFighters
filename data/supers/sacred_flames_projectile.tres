@@ -6,7 +6,8 @@
 script = ExtResource("1_script")
 speed = 0
 lifetime = 300
-radius = 130
+radius = 100
+grow_px_per_second = 30
 spawn_distance = 0
 max_hits = 10
 hit_interval = 30

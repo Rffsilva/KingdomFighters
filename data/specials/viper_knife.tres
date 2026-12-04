@@ -3,12 +3,13 @@
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/specials/viper_knife_projectile.tres" id="2_ref"]
 [ext_resource type="Resource" path="res://data/statuses/poisoned.tres" id="3_ref"]
+[ext_resource type="Resource" path="res://data/specials/viper_knife_serpent.tres" id="4_ref"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"viper_knife"
-display_name = "Viper Knife"
-description = "A flick of a venom-coated knife that Poisons and Marks whoever it hits."
+display_name = "Serpent Knife"
+description = "A flick of a venom-coated knife (Dexterity) that Poisons whoever it hits, and a shadow serpent springs from the wound (Intelligence)."
 required_class = 4
 kind = 0
 startup = 8
@@ -25,6 +26,5 @@ mana_cost = 30
 cooldown_ticks = 360
 projectile = ExtResource("2_ref")
 hit_status = ExtResource("3_ref")
-mark_percent = 15
-mark_frames = 300
+part2 = ExtResource("4_ref")
 requires_dexterity = 6

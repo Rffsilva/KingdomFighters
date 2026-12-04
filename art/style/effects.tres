@@ -395,6 +395,10 @@ elements = {
 &"raven_storm": &"arcane",
 &"shadow_dance_tile": &"arcane",
 &"shadow_dance": &"arcane",
+&"shadow_dance_2": &"arcane",
+&"shadow_dance_3": &"arcane",
+&"shadow_dance_4": &"arcane",
+&"shadow_dance_5": &"arcane",
 &"final_contract": &"slash",
 &"thousand_shadows_mark": &"arcane",
 &"thousand_shadows": &"arcane",
@@ -415,6 +419,8 @@ elements = {
 &"raging_bull": &"blunt",
 &"tectonic_slam": &"blunt",
 &"unbreakable": &"blunt",
+&"unbreakable_shock": &"blunt",
+&"tectonic_slam_chasm": &"blunt",
 &"headsman": &"slash",
 &"ragnarok_cleave": &"slash",
 &"mending_light": &"holy",
@@ -577,7 +583,34 @@ elements = {
 &"apocalypse_dragon": &"fire",
 &"wolf_form": &"nature",
 &"burning_familiar": &"sacred",
-&"hellfire_slam_skill": &"fire"
+&"hellfire_slam_skill": &"fire",
+&"chain_snap_fire": &"blunt",
+&"colossus_overhead_javelin": &"slash",
+&"crane_hook_lightning": &"slash",
+&"crescent_moon_flash_light": &"ki",
+&"death_lotus_frost": &"slash",
+&"gut_cleave_hatchet": &"slash",
+&"hammer_of_dawn_planted": &"holy",
+&"holy_crusade_knights": &"holy",
+&"hunting_owl_mercy": &"arcane",
+&"hyperbeam_slice": &"arcane",
+&"ink_bolt_light": &"arcane",
+&"knifepoint_rush_shade": &"pierce",
+&"last_crusade_cross": &"fire",
+&"last_rites_spirit": &"holy",
+&"mauling_frenzy_bite": &"blunt",
+&"moon_fang_light": &"ki",
+&"moon_fang_zone": &"ki",
+&"morning_star_crush_light": &"blunt",
+&"oak_bash_roots": &"blunt",
+&"pilgrims_march_tile": &"blunt",
+&"rain_of_spears_pull": &"pierce",
+&"scythe_vault_bell": &"slash",
+&"scythe_vault_bell_zone": &"slash",
+&"thornpath_charge_tile": &"blunt",
+&"thousand_shadows_shades": &"arcane",
+&"viper_knife_serpent": &"nature",
+&"whirling_halberd_blades": &"slash"
 }
 projectile_shapes = {
 &"anvil_fireball": &"fireball",
@@ -723,6 +756,7 @@ projectile_shapes = {
 &"earthrender": &"fissure",
 &"avalanche_charge_tile": &"thorns",
 &"tectonic_slam": &"fissure",
+&"tectonic_slam_chasm": &"thorns",
 &"ragnarok_cleave": &"crescent",
 &"holy_spark": &"spark",
 &"consecrate": &"rune",
@@ -807,7 +841,18 @@ projectile_shapes = {
 &"blizzard": &"flames",
 &"hyperbeam": &"beam",
 &"apocalypse_dragon": &"orb",
-&"burning_familiar": &"orb"
+&"burning_familiar": &"orb",
+&"hammer_of_dawn_planted": &"meteor",
+&"hyperbeam_slice": &"beam",
+&"last_crusade_cross": &"flames",
+&"last_rites_spirit": &"orb",
+&"moon_fang_zone": &"rune",
+&"pilgrims_march_tile": &"pillar",
+&"rain_of_spears_pull": &"orb",
+&"scythe_vault_bell_zone": &"rune",
+&"stampede": &"stampede",
+&"thornpath_charge_tile": &"thorns",
+&"thousand_shadows_shades": &"orb"
 }
 area_shapes = {
 &"wyrmfall": &"flames",
@@ -898,6 +943,7 @@ area_shapes = {
 &"thousand_shadows": &"spin",
 &"reaver_spin": &"spin",
 &"war_stomp": &"quake",
+&"unbreakable_shock": &"quake",
 &"titan_drop": &"shockwave",
 &"wings_of_mercy": &"nova",
 &"sacred_heart": &"holy_light",
@@ -929,7 +975,9 @@ area_shapes = {
 &"blink_nova_nova": &"nova",
 &"fire_carpet": &"flames",
 &"primal_avatar": &"roar",
-&"hellfire_slam_skill": &"quake"
+&"hellfire_slam_skill": &"quake",
+&"templar_storm": &"shockwave",
+&"templar_storm_blast": &"shockwave"
 }
 reach_shapes = {
 &"staff_unique_hook": &"hook", &"windreaper_unique_hook": &"hook", &"codex_of_ages_unique_hook": &"hook",
@@ -1009,11 +1057,14 @@ buff_types = {
 &"margin_notes": &"arcane",
 &"benediction": &"sacred",
 &"flame_stride": &"fire",
-&"wolf_form": &"nature"
+&"wolf_form": &"nature",
+&"asn_eclipse": &"arcane"
 }
 status_types = {
 &"slowed": &"ice", &"rooted": &"nature", &"burning": &"fire", &"poisoned": &"nature",
-&"bleeding": &"rage", &"staggered": &"blunt", &"stunned": &"blunt", &"knockback": &"blunt", &"interrupted": &"arcane"
+&"bleeding": &"rage", &"staggered": &"blunt", &"stunned": &"blunt", &"knockback": &"blunt", &"interrupted": &"arcane", &"challenged": &"blunt", &"ripping": &"rage",
+&"judgment_mark": &"holy",
+&"sentenced": &"sacred"
 }
 defense_shapes = {
 }

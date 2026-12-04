@@ -23,3 +23,4 @@ is_special = true
 mana_cost = 30
 cooldown_ticks = 360
 requires_strength = 24
+shoves = true

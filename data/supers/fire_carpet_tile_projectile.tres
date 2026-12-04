@@ -10,3 +10,4 @@ radius = 30
 spawn_distance = 0
 max_hits = 8
 hit_interval = 30
+relightable = true

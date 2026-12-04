@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"chain_snap_fire"
+display_name = "Smiting Chain Fire"
+description = "The second part of Smiting Chain: holy fire on the yanked enemy (Holy, Spirit)."
+required_class = 3
+kind = 0
+damage = 9
+requires_spirit = 12

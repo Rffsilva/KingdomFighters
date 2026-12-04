@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"asn_eclipse"
+display_name = "Under the Eclipse"
+duration = 360
+asn_twice_percent = 100
