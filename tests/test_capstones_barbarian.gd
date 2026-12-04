@@ -36,6 +36,17 @@ func _init() -> void:
 		test_area_set,
 		test_cast,
 		test_ripping_bleeds_harder,
+		test_steer_and_carry_everyone,
+		test_gore,
+		test_spirit_bulls,
+		test_taunt_all,
+		test_chasms,
+		test_stone_wall,
+		test_iron_shock,
+		test_iron_variants,
+		test_headsman_fells_grunts,
+		test_head_count_and_arcs,
+		test_rift,
 		test_the_fx_are_rebuilt_from_baked_fx,
 		test_runs_are_deterministic,
 	]
@@ -430,6 +441,281 @@ func test_ripping_bleeds_harder() -> void:
 	var sim := _world(hold, [[2, 0, 50, 100]])
 	_play(sim, 60)
 	_check(sim.fighters[1].status_effect != null and sim.fighters[1].status_effect.rooted, "the hooked enemy is Rooted")
+
+
+## Fighter 0 (team 1 at the origin) with `super_skill` on RT (full gauge) and Skull Cracker on Special 1; the rows are
+## [team, x px, y px, health percent, optional unit rank (-1 or missing: a player-like dummy)].
+func _sworld(super_skill: ActionData, others: Array) -> CombatSim:
+	var sim := _world(_skill("skull_cracker", {}), [])
+	var player: FighterStats = sim.fighters[0].stats
+	player.supers = [super_skill]
+	for row in others:
+		var stats: FighterStats = (PLAYER if row[0] == 1 else DUMMY).duplicate()
+		stats.team = row[0]
+		stats.max_health = 100000
+		stats.health_regen = false
+		stats.ai_attack_interval = 0
+		if row.size() > 4 and row[4] >= 0:
+			var unit: UnitData = (load("res://data/units/grunt.tres") as UnitData).duplicate()
+			unit.rank = row[4]
+			stats.unit = unit
+		sim.add_fighter(stats, Vector2i(row[1], row[2]), 4)
+		sim.fighters[-1].health_milli = sim.fighters[-1].max_health() * 10 * row[3]
+	sim.fighters[0].super_milli = sim.super_max_milli(sim.fighters[0])
+	return sim
+
+
+## One tick of a Super world: RT pressed at the ticks in `supers`, Special 1 at those in `specials`; `walk` is held
+## whenever no button is pressed. `extra` maps a fighter index to its Special 1 presses.
+func _sstep(sim: CombatSim, i: int, supers: Array, specials: Array, walk := Facing.NONE, extra := {}) -> void:
+	var p := SimInput.new()
+	p.super_move = supers.has(i)
+	p.special_1 = specials.has(i)
+	# (a Super is cast on release: the stick points south for the first ticks, then `walk`)
+	p.move_dir = SOUTH if (i < 8 or p.special_1) else walk
+	var inputs: Array[SimInput] = [p]
+	for k in range(1, sim.fighters.size()):
+		var q := SimInput.new()
+		q.special_1 = extra.get(k, []).has(i)
+		inputs.append(q)
+	sim.step(inputs)
+
+
+## Moves everyone `dy` px along y (the arena is 800 px tall: a long charge needs room).
+func _shift(sim: CombatSim, dy: int) -> void:
+	for f in sim.fighters:
+		f.pos += Vector2i(0, dy * CombatSim.UNITS_PER_PX)
+
+
+func _srun(sim: CombatSim, ticks: int, specials := [], walk := Facing.NONE, extra := {}, from := 0) -> Array:
+	var out := []
+	for k in ticks:
+		var i := from + k
+		_sstep(sim, i, [0], specials, walk, extra)
+		for e in sim.events:
+			var c: Dictionary = e.duplicate()
+			c["at"] = i
+			out.append(c)
+	return out
+
+
+func test_steer_and_carry_everyone() -> void:
+	var rows := [[2, 0, 60, 100], [2, 40, 80, 100], [2, -40, 90, 100]]
+	var east := Facing.from_offset(1, 0)
+	var fixed := _skill("raging_bull", {}, SUPERS)
+	_check(fixed.steers, "Raging Bull steers by itself")
+	fixed.steers = false
+	var plain := _sworld(fixed, [])
+	var steer := _sworld(_skill("raging_bull", {}, SUPERS), [])
+	for i in 60:
+		_sstep(plain, i, [0], [], east if i >= 22 else Facing.NONE)
+		_sstep(steer, i, [0], [], east if i >= 22 else Facing.NONE)
+	_check(absi(_px(plain, 0).x) < 20 and _px(plain, 0).y > 150, "a charge that does not steer runs straight (%s)" % _px(plain, 0))
+	_check(_px(steer, 0).x > 80, "the stick steers the stampede (%s)" % _px(steer, 0))
+	var herd := _sworld(_skill("raging_bull", {}, SUPERS), rows)
+	var most := 0
+	for i in 60:
+		_sstep(herd, i, [0], [])
+		most = maxi(most, herd.fighters[0].carried.size())
+	_check(most == 3, "every enemy it hits is carried (%d)" % most)
+
+
+func test_gore() -> void:
+	var rows := [[2, 0, 60, 100]]
+	var plain := _sworld(_skill("raging_bull", {}, SUPERS), rows)
+	var gore := _sworld(_skill("raging_bull", {"carry_throw": 150, "carry_status": "bleeding"}, SUPERS), rows)
+	_shift(plain, -300)
+	_shift(gore, -300)
+	_srun(plain, 80)
+	_srun(gore, 80)
+	_check(gore.fighters[1].status_effect != null and gore.fighters[1].status_effect.id == &"bleeding", "Gore leaves the carried enemy Bleeding")
+	_check(_px(gore, 1).y > _px(plain, 1).y + 60, "and throws it ahead (%s vs %s)" % [_px(gore, 1), _px(plain, 1)])
+
+
+func test_spirit_bulls() -> void:
+	var rows := [[2, 70, 150, 100], [2, -70, 150, 100]]
+	var plain := _sworld(_skill("raging_bull", {}, SUPERS), rows)
+	var base := _srun(plain, 60)
+	var fx := {"flank": 70, "flank_percent": 60, "flank_shot": "res://data/supers/raging_bull_spirit.tres", "bars": 1}
+	var skill := _skill("raging_bull", fx, SUPERS)
+	_check(skill.super_cost == 2 and skill.projectile != null, "costs one more bar")
+	var sim := _sworld(skill, rows)
+	sim.fighters[0].super_milli = sim.super_max_milli(sim.fighters[0])
+	var seen := 0
+	for i in 20:
+		_sstep(sim, i, [0], [])
+		seen = maxi(seen, sim.projectiles.size())
+	_check(seen == 2, "two spirit bulls (%d)" % seen)
+	var sim2 := _sworld(skill, rows)
+	var events := _srun(sim2, 60)
+	_check(_hits_on(base, 1).is_empty() and _hits_on(base, 2).is_empty(), "the plain stampede does not reach the sides")
+	_check(not _hits_on(events, 1).is_empty() and not _hits_on(events, 2).is_empty(), "the spirit bulls hit the enemies at both sides")
+
+
+func test_taunt_all() -> void:
+	var sim := _sworld(_skill("raging_bull", {"taunt_all": 6}, SUPERS), [[2, 700, 0, 100], [2, 0, 900, 100]])
+	_srun(sim, 30)
+	_check(sim.fighters[1].taunt_by == 0 and sim.fighters[1].taunt_ticks > 0 and sim.fighters[2].taunt_by == 0, "every enemy on the field is taunted")
+	var calm := _sworld(_skill("raging_bull", {}, SUPERS), [[2, 700, 0, 100]])
+	_srun(calm, 30)
+	_check(calm.fighters[1].taunt_ticks <= 0, "not by the plain one")
+
+
+func test_chasms() -> void:
+	var skill := _skill("tectonic_slam", {}, SUPERS)
+	var sim := _sworld(skill, [[2, 0, 400, 100]])
+	_srun(sim, 30)
+	var tiles := 0
+	for p in sim.projectiles:
+		if p.action.id == &"tectonic_slam_chasm":
+			tiles += 1
+	_check(tiles == 12, "the three cracks leave twelve chasm tiles (%d)" % tiles)
+	var on := _sworld(skill, [[2, 0, 120, 100]])
+	_srun(on, 100)
+	_check(on.fighters[1].status_effect != null and on.fighters[1].status_effect.id in [&"slowed", &"staggered"], "an enemy on the crack is under a status")
+	var fault := _skill("tectonic_slam", {"line_count": 12, "line_spacing": 60, "line_dirs": 2, "line_status": "rooted", "line_seconds": 6, "line_radius": 36}, SUPERS)
+	var f := _sworld(fault, [[2, 0, 540, 100]])
+	_srun(f, 100)
+	_check(f.fighters[1].status_effect != null and f.fighters[1].status_effect.rooted, "Fault Line: a crack across the field Roots (%s)" % [f.fighters[1].status_effect])
+	var magma := _skill("tectonic_slam", {"line_count": 4, "line_spacing": 60, "line_dirs": 5, "line_status": "burning", "line_percent": 40, "line_seconds": 6, "line_radius": 36}, SUPERS)
+	_check(magma.line_tile.hit_status.id == &"burning" and magma.line_tile.damage_percent > 0, "Magma burns")
+
+
+func test_stone_wall() -> void:
+	var wall := _skill("tectonic_slam", {"line_count": 4, "line_spacing": 40, "line_dirs": 6, "line_offset": 90, "line_seconds": 6, "line_radius": 40, "line_blocks": true}, SUPERS)
+	var sim := _sworld(wall, [[2, 0, 400, 100]])
+	_srun(sim, 30)
+	var walls := 0
+	for p in sim.projectiles:
+		if p.action.blocks_shots:
+			walls += 1
+	_check(walls == 8, "eight stone tiles stand in a row (%d)" % walls)
+	# An enemy shot flying at the Barbarian dies on the wall; without a wall it goes on.
+	var shot := _skill("stone_fling", {})
+	for with_wall in [false, true]:
+		var s := _sworld(wall if with_wall else _skill("tectonic_slam", {}, SUPERS), [[2, 0, 400, 100]])
+		_srun(s, 30)
+		var p := ProjectileState.new()
+		p.owner = 1
+		p.action = shot
+		p.action_serial = -1
+		p.facing = 0
+		p.dir = Vector2i(0, -1000)
+		p.ticks_left = 60
+		p.hits_left = 1
+		p.pos = Vector2i(0, 300) * CombatSim.UNITS_PER_PX
+		s.projectiles.append(p)
+		for i in 35:
+			_sstep(s, 100 + i, [], [])
+		_check((p.ticks_left <= 0) == with_wall, "wall %s: the shot has %d ticks left" % [with_wall, p.ticks_left])
+
+
+func test_iron_shock() -> void:
+	var skill := _skill("unbreakable", {}, SUPERS)
+	var sim := _sworld(skill, [[2, 0, 50, 100], [2, 100, 100, 100]])
+	# the enemy at (0, 50) cracks the Barbarian's skull a few times; the iron stores 60% of the damage
+	var enemy: FighterStats = sim.fighters[1].stats
+	enemy.specials = [_skill("skull_cracker", {}), null]
+	enemy.infinite_specials = true
+	sim.fighters[1].facing = Facing.from_offset(0, -1)
+	_srun(sim, 120, [], Facing.NONE, {1: [20, 60, 100]})
+	_check(sim.fighters[0].buff != null and sim.fighters[0].buff.absorb_percent == 60, "the iron buff stores")
+	_check(sim.fighters[0].iron_milli > 0, "and holds what it was hit for (%d)" % sim.fighters[0].iron_milli)
+	var stored := sim.fighters[0].iron_milli
+	var shock := []
+	for i in 700:
+		sim.fighters[1].stats.specials = [null, null]
+		_sstep(sim, 200 + i, [], [])
+		for e in sim.events:
+			if e.get("type", "") == "hit" and e.get("action", &"") == &"unbreakable_shock":
+				shock.append(e)
+	_check(sim.fighters[0].iron_milli == 0 and sim.fighters[0].buff == null, "when the iron cracks the charge is released")
+	var on_other := 0
+	for e in shock:
+		if e.target == 2:
+			on_other += int(e.damage)
+	_check(shock.size() >= 1 and on_other > 0, "as a shockwave on the enemies around (%d hits)" % shock.size())
+	_check(stored > 0 and absi(on_other * 1000 - stored) <= 1000 * 2, "for the damage it stored (%d vs %d)" % [on_other, stored / 1000])
+
+
+func test_iron_variants() -> void:
+	var giant := _skill("unbreakable", {"take_less": 50, "buff_health": 50, "taunt_all": 6}, SUPERS)
+	var sim := _sworld(giant, [[2, 300, 0, 100]])
+	_srun(sim, 30)
+	var b: BuffData = sim.fighters[0].buff
+	_check(b.damage_taken_percent == 50 and b.max_health_percent == 150 and sim.fighters[1].taunt_ticks > 0, "Iron Giant: 50%% less, bigger, taunts everything")
+	var weapon := _skill("unbreakable", {"take_more": 25, "buff_burst": 60}, SUPERS)
+	var rows := [[2, 0, 40, 100], [2, 70, 95, 100]]
+	var plain := _sworld(_skill("unbreakable", {}, SUPERS), rows)
+	var base := _srun(plain, 80, [40])
+	var sim2 := _sworld(weapon, rows)
+	var events := _srun(sim2, 80, [40])
+	_check(sim2.fighters[0].buff.damage_taken_percent == 125, "Living Weapon: no defense")
+	_check(_hits_on(base, 2).is_empty() and not _hits_on(events, 2).is_empty(), "every blow bursts on the enemy beside the target")
+	var bros := _skill("unbreakable", {"ally_radius": 240, "ally_share": 50}, SUPERS)
+	var sim3 := _sworld(bros, [[1, 150, 0, 100], [1, 700, 0, 100]])
+	_srun(sim3, 30)
+	var ally: BuffData = sim3.fighters[1].buff
+	_check(ally != null and ally.absorb_percent == 30, "Iron Brothers: an ally close by gets half the iron")
+	_check(sim3.fighters[2].buff == null, "one far away gets none")
+
+
+func test_headsman_fells_grunts() -> void:
+	var skill := _skill("headsman", {}, SUPERS)
+	var grunt := [2, 0, 60, 100, FighterStats.Rank.NORMAL]
+	var champion := [2, 0, 60, 100, FighterStats.Rank.CHAMPION]
+	var sim := _sworld(skill, [grunt])
+	_srun(sim, 60)
+	_check(sim.fighters[0].reaper_kills == 1, "the stroke fells a Grunt outright")
+	_check(sim.fighters[0].reaper_kills == 1, "and counts it")
+	var f := sim.fighters[0]
+	var full := skill.super_cost * CONFIG.super_bar_size * 1000
+	_check(sim.super_cost_milli(skill, f) == full * 75 / 100, "the next Headsman costs 25%% less (%d of %d)" % [sim.super_cost_milli(skill, f), full])
+	var strong := _sworld(skill, [champion])
+	_srun(strong, 60)
+	_check(strong.fighters[1].health_milli > 0, "a Champion is not felled")
+	var player := _sworld(skill, [[2, 0, 60, 100]])
+	_srun(player, 60)
+	_check(player.fighters[1].health_milli > 0, "nor is a player-like fighter")
+
+
+func test_head_count_and_arcs() -> void:
+	var heal := _skill("headsman", {"kill_heal": 10}, SUPERS)
+	var sim := _sworld(heal, [[2, 0, 60, 100, FighterStats.Rank.NORMAL]])
+	sim.fighters[0].health_milli = sim.fighters[0].max_health() * 300
+	var before := sim.fighters[0].health_milli
+	_srun(sim, 60)
+	_check(sim.fighters[0].health_milli >= before + sim.fighters[0].max_health() * 100 - 1000, "Head Count mends 10%% of Health per Grunt (%d to %d)" % [before, sim.fighters[0].health_milli])
+	var far := [[2, 0, 190, 100]]
+	var plain := _sworld(_skill("headsman", {}, SUPERS), far)
+	_check(_hits_on(_srun(plain, 60), 1).is_empty(), "the plain stroke does not reach 190 px")
+	var guillotine := _sworld(_skill("headsman", {"range": 150, "span": 100, "damage": 25}, SUPERS), far)
+	_check(not _hits_on(_srun(guillotine, 60), 1).is_empty(), "the Guillotine does")
+	var side := [[2, 100, 0, 100]]
+	var line := _sworld(_skill("headsman", {"area_set": 110, "swap_status": "staggered"}, SUPERS), side)
+	_check(not _hits_on(_srun(line, 60), 1).is_empty(), "Reaping Line cuts all round")
+	_check(line.fighters[1].status_effect != null and line.fighters[1].status_effect.id == &"staggered", "and Staggers")
+
+
+func test_rift() -> void:
+	var skill := _skill("ragnarok_cleave", {}, SUPERS)
+	var sim := _sworld(skill, [])
+	_srun(sim, 40)
+	_check(sim.ice_wall_count() == 1, "the cleave leaves a rift")
+	# Nobody crosses it: the Barbarian walks into it.
+	var walker := _sworld(skill, [])
+	_srun(walker, 200, [], SOUTH)
+	_check(_px(walker, 0).y < 60, "the user cannot walk through it (%s)" % _px(walker, 0))
+	var ring := _skill("ragnarok_cleave", {"rift_ring": true, "rift_ring_px": 110}, SUPERS)
+	var r := _sworld(ring, [])
+	_srun(r, 40)
+	_check(r.ice_wall_count() == 4, "Last Stand: a ring of four slabs (%d)" % r.ice_wall_count())
+	var longer := _skill("ragnarok_cleave", {"rift_time": 40}, SUPERS)
+	_check(longer.rift_ticks == 504, "a longer rift (%d)" % longer.rift_ticks)
+	var wave := _skill("ragnarok_cleave", {"waves": 2, "bars": 1}, SUPERS)
+	_check(wave.next_action != null and wave.next_action.next_action != null and wave.next_action.next_action.next_action == null and wave.super_cost == 2, "World Splitter: three waves")
+	var twilight := _skill("ragnarok_cleave", {"line_count": 7, "line_spacing": 50, "line_dirs": 1, "line_offset": 40, "line_status": "slowed", "line_percent": 30, "line_seconds": 6, "line_radius": 50, "line_burst": 120}, SUPERS)
+	_check(twilight.line_tile.expire_burst_percent == 120 and twilight.line_count == 7, "Twilight: tiles that burst")
 
 
 func test_the_fx_are_rebuilt_from_baked_fx() -> void:

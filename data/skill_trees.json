@@ -2819,477 +2819,420 @@
   "res://data/supers/raging_bull.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
+     "id": "horns_dmg",
+     "name": "Sharper Horns",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "aftershock",
-     "name": "Hoofbeat Tremor",
-     "text": "When Raging Bull ends, a shockwave bursts around you for 40% of its damage and staggers.",
-     "fx": {
-      "aftershock": 40
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "wide",
-     "name": "Broad Brow",
-     "text": "Raging Bull covers 30% more ground.",
-     "fx": {
-      "span": 30
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "status",
-     "name": "Trampled Senses",
-     "text": "Raging Bull Staggers who it hits.",
-     "fx": {
-      "set_status": "staggered"
-     },
-     "parent": "cool",
-     "ranks": 1
-    },
-    {
-     "id": "far",
+     "id": "run",
      "name": "Longer Stampede",
-     "text": "Raging Bull reaches 30% farther.",
+     "text": "Charges 10% farther a rank.",
      "fx": {
-      "range": 30
+      "range": 10
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "pull",
-     "name": "Hooked on Horns",
-     "text": "Raging Bull pulls enemies in instead of knocking them away.",
+     "id": "horns_wide",
+     "name": "Wider Horns",
+     "text": "15% wider a rank.",
      "fx": {
-      "pull": true
+      "span": 15
      },
-     "parent": "wide",
-     "ranks": 1
+     "parent": "run",
+     "ranks": 2
     },
     {
-     "id": "stun",
-     "name": "Gored Breathless",
-     "text": "Raging Bull deals 10% more damage.",
+     "id": "running_of_the_bulls",
+     "name": "Running of the Bulls",
+     "text": "Two spirit bulls charge beside you, each for 60% of the damage. Costs 1 more bar.",
      "fx": {
-      "damage": 10
+      "flank": 70,
+      "flank_percent": 60,
+      "flank_shot": "res://data/supers/raging_bull_spirit.tres",
+      "bars": 1
      },
-     "parent": "status",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
+    },
+    {
+     "id": "red_cape",
+     "name": "Red Cape",
+     "text": "Every enemy on the field must chase you for 6 seconds.",
+     "fx": {
+      "taunt_all": 6
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
+    },
+    {
+     "id": "gore",
+     "name": "Gore",
+     "text": "The carried enemies are thrown ahead when the charge ends, and left Bleeding.",
+     "fx": {
+      "carry_throw": 150,
+      "carry_status": "bleeding"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "aftershock",
-    "wide",
-    "status",
-    "far",
-    "pull",
-    "stun"
-   ]
+    "horns_dmg",
+    "run",
+    "horns_wide"
+   ],
+   "default_capstone": "gore"
   },
   "res://data/supers/tectonic_slam.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
+     "id": "slam_dmg",
+     "name": "Deeper Cracks",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "aftershock",
-     "name": "Plate Shift",
-     "text": "When Tectonic Slam ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "slam_long",
+     "name": "Longer Cracks",
+     "text": "The cracks run 10% farther a rank.",
      "fx": {
-      "aftershock": 40
+      "range": 10
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "seek",
-     "name": "Cracks Find Prey",
-     "text": "Tectonic Slam's shots home in on the nearest enemy.",
+     "id": "slam_wide",
+     "name": "Wider Cracks",
+     "text": "The cracks are 15% wider a rank.",
      "fx": {
-      "seek": true
+      "span": 15
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "slam_long",
+     "ranks": 2
     },
     {
-     "id": "wave",
-     "name": "Second Tremor",
-     "text": "Tectonic Slam is cast again right after, for 60% of the damage.",
+     "id": "fault_line",
+     "name": "Fault Line",
+     "text": "One crack across the whole field instead: whoever crosses it is Rooted.",
      "fx": {
-      "wave": true
+      "line_count": 12,
+      "line_spacing": 60,
+      "line_dirs": 2,
+      "line_status": "rooted",
+      "line_seconds": 6,
+      "line_radius": 36
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
     },
     {
-     "id": "wide",
-     "name": "Fanning Rifts",
-     "text": "Tectonic Slam covers 30% more ground.",
+     "id": "raise_the_earth",
+     "name": "Raise the Earth",
+     "text": "A wall of stone rises in front of you and stops enemy shots for 6 seconds.",
      "fx": {
-      "span": 30
+      "line_count": 4,
+      "line_spacing": 40,
+      "line_dirs": 6,
+      "line_offset": 90,
+      "line_seconds": 6,
+      "line_radius": 40,
+      "line_blocks": true
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
     },
     {
-     "id": "linger",
-     "name": "Settling Dust",
-     "text": "Tectonic Slam's shots and what it inflicts last 50% longer.",
+     "id": "magma",
+     "name": "Magma",
+     "text": "The cracks fill with fire: they burn whoever crosses them, 40% of the damage a second.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "line_count": 4,
+      "line_spacing": 60,
+      "line_dirs": 5,
+      "line_status": "burning",
+      "line_percent": 40,
+      "line_seconds": 6,
+      "line_radius": 36
      },
-     "parent": "seek",
-     "ranks": 1
-    },
-    {
-     "id": "far",
-     "name": "Running Faults",
-     "text": "Tectonic Slam reaches 30% farther.",
-     "fx": {
-      "range": 30
-     },
-     "parent": "wave",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "aftershock",
-    "seek",
-    "wave",
-    "wide",
-    "linger",
-    "far"
-   ]
+    "slam_dmg",
+    "slam_long",
+    "slam_wide"
+   ],
+   "default_capstone": "magma"
   },
   "res://data/supers/unbreakable.tres": {
    "nodes": [
     {
-     "id": "potency",
-     "name": "Potency",
-     "text": "+10% healing and buff strength a rank.",
+     "id": "iron_long",
+     "name": "Longer Iron",
+     "text": "The iron lasts 15% longer a rank.",
      "fx": {
-      "heal": 10,
-      "buff_power": 10
-     },
-     "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
+      "buff": 15
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "aftershock",
-     "name": "Anvil Quake",
-     "text": "When Unbreakable ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "iron_shock",
+     "name": "Harder Shock",
+     "text": "10% more of the damage you take goes into the shockwave a rank.",
      "fx": {
-      "aftershock": 40
+      "absorb": 10
      },
-     "parent": "potency",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "swift",
-     "name": "Quick Roar",
-     "text": "Unbreakable starts and recovers faster.",
+     "id": "iron_hide",
+     "name": "Thicker Iron",
+     "text": "You take 8% less damage a rank.",
      "fx": {
-      "startup": -2,
-      "recovery": -3
+      "take_less": 8
      },
-     "parent": "potency",
-     "ranks": 1
+     "parent": "iron_shock",
+     "ranks": 2
     },
     {
-     "id": "guard",
-     "name": "Steel Guard",
-     "text": "You are invulnerable 12 frames longer in Unbreakable.",
+     "id": "iron_giant",
+     "name": "Iron Giant",
+     "text": "You grow half again as big (50% more Health), taunt everything on the field for 6 seconds and take 50% less damage.",
      "fx": {
-      "invuln": 12
+      "take_less": 50,
+      "buff_health": 50,
+      "taunt_all": 6
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
     },
     {
-     "id": "enduring",
-     "name": "Longer Forging",
-     "text": "Unbreakable's buff lasts twice as long.",
+     "id": "living_weapon",
+     "name": "Living Weapon",
+     "text": "No defense (you take 25% more damage), but every blow of yours bursts on the enemies next to its target for 60%.",
      "fx": {
-      "buff": 100
+      "take_more": 25,
+      "buff_burst": 60
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
     },
     {
-     "id": "empowered",
-     "name": "Harder Temper",
-     "text": "Unbreakable's buff is 50% stronger.",
+     "id": "iron_brothers",
+     "name": "Iron Brothers",
+     "text": "Allies within 240 px turn to iron too, at half strength.",
      "fx": {
-      "buff_power": 50
+      "ally_radius": 240,
+      "ally_share": 50
      },
-     "parent": "swift",
-     "ranks": 1
-    },
-    {
-     "id": "restoring",
-     "name": "Fresh Lungs",
-     "text": "Unbreakable refills your dodge charges as it starts.",
-     "fx": {
-      "refill": 50
-     },
-     "parent": "guard",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
     }
    ],
    "default": [
-    "potency",
-    "cool",
-    "aftershock",
-    "swift",
-    "guard",
-    "enduring",
-    "empowered",
-    "restoring"
-   ]
+    "iron_long",
+    "iron_shock",
+    "iron_hide"
+   ],
+   "default_capstone": "iron_giant"
   },
   "res://data/supers/headsman.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
+     "id": "edge",
+     "name": "Keener Edge",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "aftershock",
-     "name": "Block Splits",
-     "text": "When Headsman ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "reach",
+     "name": "Longer Reach",
+     "text": "The stroke reaches 10% farther a rank.",
      "fx": {
-      "aftershock": 40
+      "range": 10
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
      "id": "wide",
-     "name": "Broad Blade",
-     "text": "Headsman covers 30% more ground.",
+     "name": "Wider Stroke",
+     "text": "The stroke is 10% wider a rank.",
      "fx": {
-      "span": 30
+      "span": 10
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "reach",
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Deep Wound",
-     "text": "Headsman's shots and what it inflicts last 50% longer.",
+     "id": "guillotine",
+     "name": "Guillotine",
+     "text": "A huge blade of force falls far ahead: 2.5 times the reach, twice as wide, 25% more damage.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "range": 150,
+      "span": 100,
+      "damage": 25
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
     },
     {
-     "id": "far",
-     "name": "Long Handle",
-     "text": "Headsman reaches 30% farther.",
+     "id": "head_count",
+     "name": "Head Count",
+     "text": "Each Grunt it fells mends you for 10% of your Health.",
      "fx": {
-      "range": 30
+      "kill_heal": 10
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
     },
     {
-     "id": "pull",
-     "name": "Neck Hook",
-     "text": "Headsman pulls enemies in instead of knocking them away.",
+     "id": "reaping_line",
+     "name": "Reaping Line",
+     "text": "The stroke is a wide arc around you, and whoever survives it is Staggered instead of Bleeding.",
      "fx": {
-      "pull": true
+      "area_set": 110,
+      "swap_status": "staggered"
      },
-     "parent": "wide",
-     "ranks": 1
-    },
-    {
-     "id": "stun",
-     "name": "Stunned Condemned",
-     "text": "Headsman deals 10% more damage.",
-     "fx": {
-      "damage": 10
-     },
-     "parent": "linger",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "aftershock",
-    "wide",
-    "linger",
-    "far",
-    "pull",
-    "stun"
-   ]
+    "edge",
+    "reach",
+    "wide"
+   ],
+   "default_capstone": "head_count"
   },
   "res://data/supers/ragnarok_cleave.tres": {
    "nodes": [
     {
-     "id": "power",
-     "name": "Sharpened",
+     "id": "wave_dmg",
+     "name": "Harder Wave",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "aftershock",
-     "name": "End of Days",
-     "text": "When Ragnarok Cleave ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "wave_far",
+     "name": "Farther Wave",
+     "text": "The wave runs 10% farther a rank.",
      "fx": {
-      "aftershock": 40
+      "range": 10
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "seek",
-     "name": "Doom Seeks",
-     "text": "Ragnarok Cleave's shots home in on the nearest enemy.",
+     "id": "rift_long",
+     "name": "Longer Rift",
+     "text": "The rift stays 20% longer a rank.",
      "fx": {
-      "seek": true
+      "rift_time": 20
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "wave_far",
+     "ranks": 2
     },
     {
-     "id": "wave",
-     "name": "Second Ragnarok",
-     "text": "Ragnarok Cleave is cast again right after, for 60% of the damage.",
+     "id": "twilight",
+     "name": "Twilight",
+     "text": "The rift is lined with slowing, burning tiles that burst when they close, for 120% of the damage.",
      "fx": {
-      "wave": true
+      "line_count": 7,
+      "line_spacing": 50,
+      "line_dirs": 1,
+      "line_offset": 40,
+      "line_status": "slowed",
+      "line_percent": 30,
+      "line_seconds": 6,
+      "line_radius": 50,
+      "line_burst": 120
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
     },
     {
-     "id": "wide",
-     "name": "Sundered Arena",
-     "text": "Ragnarok Cleave covers 30% more ground.",
+     "id": "world_splitter",
+     "name": "World Splitter",
+     "text": "Three waves, one after another, each 60% of the one before. Costs 1 more bar.",
      "fx": {
-      "span": 30
+      "waves": 2,
+      "bars": 1
      },
-     "parent": "aftershock",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
     },
     {
-     "id": "linger",
-     "name": "Lingering Ruin",
-     "text": "Ragnarok Cleave's shots and what it inflicts last 50% longer.",
+     "id": "last_stand",
+     "name": "Last Stand",
+     "text": "The rift circles you and your allies instead: a ring 110 px wide that nothing enters.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "rift_ring": true,
+      "rift_ring_px": 110
      },
-     "parent": "seek",
-     "ranks": 1
-    },
-    {
-     "id": "far",
-     "name": "Edge of World",
-     "text": "Ragnarok Cleave reaches 30% farther.",
-     "fx": {
-      "range": 30
-     },
-     "parent": "wave",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "aftershock",
-    "seek",
-    "wave",
-    "wide",
-    "linger",
-    "far"
-   ]
+    "wave_dmg",
+    "wave_far",
+    "rift_long"
+   ],
+   "default_capstone": "twilight"
   },
   "res://data/specials/mending_light.tres": {
    "nodes": [

@@ -198,6 +198,10 @@ extends Resource
 @export var land_burst_push_px := 80
 @export var land_burst_push_frames := 12
 @export var after_zone_radius_px := 120
+## The Barbarian's capstones (Proposed): each Grunt a Headsman fells makes the next one this percent cheaper (it never
+## costs less than a quarter); a rift's slab is this thick.
+@export var fell_discount_percent := 25
+@export var rift_width_px := 24
 ## Walking speed, in percent, while an automatic attack plays (one that
 ## doesn't move the fighter itself).
 @export var auto_walk_percent := 70

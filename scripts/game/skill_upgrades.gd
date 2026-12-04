@@ -347,6 +347,12 @@ static func _copy(skill: ActionData, fx: Dictionary, head: bool, depth := 0) -> 
 		_append_aftershock(a, int(fx.aftershock))
 	if depth == 0 and int(fx.get("again", 0)) > 0:
 		a.next_action = _again(a, fx)
+	if depth == 0 and int(fx.get("waves", 0)) > 0 and a.projectile != null and a.projectile.speed > 0:
+		var tail := a
+		for _k in int(fx.waves):
+			var nx := _extra_wave(tail)
+			tail.next_action = nx
+			tail = nx
 	if depth == 0 and fx.get("wave", false) and a.projectile != null and a.projectile.speed > 0:
 		a.next_action = _extra_wave(a)
 	return a
@@ -720,6 +726,16 @@ static func _apply_barbarian_fx(a: ActionData, fx: Dictionary, source: ActionDat
 			b.duration = int(fx.get("take_less_seconds", 4)) * tps
 		b.damage_taken_percent = maxi(10, b.damage_taken_percent * (100 - less) / 100)
 		a.self_buff = b
+	if int(fx.get("take_more", 0)) > 0 and a.self_buff != null:
+		var m: BuffData = a.self_buff.duplicate()
+		m.damage_taken_percent = m.damage_taken_percent * (100 + int(fx.take_more)) / 100
+		a.self_buff = m
+	if (int(fx.get("buff_health", 0)) > 0 or int(fx.get("absorb", 0)) > 0 or int(fx.get("buff_burst", 0)) > 0) and a.self_buff != null:
+		var g: BuffData = a.self_buff.duplicate()
+		g.max_health_percent += int(fx.get("buff_health", 0))
+		g.absorb_percent += int(fx.get("absorb", 0))
+		g.burst_percent += int(fx.get("buff_burst", 0))
+		a.self_buff = g
 	if fx.get("no_bonus", false) and a.self_buff != null:
 		var n: BuffData = a.self_buff.duplicate()
 		n.hit_bonus_damage = 0
@@ -733,13 +749,15 @@ static func _apply_barbarian_fx(a: ActionData, fx: Dictionary, source: ActionDat
 			w.damage_taken_percent = 100 - (100 - w.damage_taken_percent) * share / 100
 			w.hit_bonus_damage = w.hit_bonus_damage * share / 100
 			w.damage_dealt_percent = 100 + (w.damage_dealt_percent - 100) * share / 100
+			w.absorb_percent = w.absorb_percent * share / 100
 			a.ally_buff = w
 	if int(fx.get("splash", 0)) > 0:
 		a.splash_count = int(fx.splash)
 		a.splash_percent = int(fx.get("splash_percent", 100))
 	if int(fx.get("carry", 0)) > 0 and a.move_distance > 0:
-		a.carry_count = int(fx.carry)
-		a.carry_throw_px = int(fx.get("carry_throw", 0))
+		a.carry_count = maxi(a.carry_count, int(fx.carry))
+	if a.carry_count > 0 and int(fx.get("carry_throw", 0)) > 0:
+		a.carry_throw_px = int(fx.carry_throw)
 		var cs := str(fx.get("carry_status", ""))
 		if cs != "" and ResourceLoader.exists(STATUS_DIR + cs + ".tres"):
 			a.carry_status = load(STATUS_DIR + cs + ".tres")
@@ -755,6 +773,7 @@ static func _apply_barbarian_fx(a: ActionData, fx: Dictionary, source: ActionDat
 		a.reach = 0
 		a.half_width = 0
 	if int(fx.get("line_count", 0)) > 0:
+		a.line_offset_px = int(fx.get("line_offset", 0))
 		a.line_count = int(fx.line_count)
 		a.line_spacing = int(fx.get("line_spacing", 60))
 		a.line_dirs = int(fx.get("line_dirs", 1))
@@ -770,6 +789,21 @@ static func _apply_barbarian_fx(a: ActionData, fx: Dictionary, source: ActionDat
 			tile.expire_burst_percent = int(fx.trail_burst)
 		_name_tile(tile, "trail", fx, source)
 		a.trail_action = tile
+	if int(fx.get("taunt_all", 0)) > 0:
+		a.taunt_all_ticks = int(fx.taunt_all) * tps
+	if int(fx.get("flank", 0)) > 0:
+		a.flank_px = int(fx.flank)
+		a.flank_percent = int(fx.get("flank_percent", 100))
+		var spirit := str(fx.get("flank_shot", ""))
+		if spirit != "" and ResourceLoader.exists(spirit):
+			a.projectile = load(spirit)
+	if int(fx.get("kill_heal", 0)) > 0:
+		a.kill_heal_percent += int(fx.kill_heal)
+	if int(fx.get("rift_time", 0)) != 0 and a.rift_px > 0:
+		a.rift_ticks = _pct(a.rift_ticks, int(fx.rift_time))
+	if fx.get("rift_ring", false) and a.rift_px > 0:
+		a.rift_ring = true
+		a.rift_px = int(fx.get("rift_ring_px", 110))
 	if int(fx.get("bleed_mana", 0)) > 0:
 		a.bleed_mana = int(fx.bleed_mana)
 	if int(fx.get("walk", 0)) > 0:
@@ -804,6 +838,8 @@ static func _zone_tile(a: ActionData, part: String, fx: Dictionary, source: Acti
 	if status != "" and ResourceLoader.exists(STATUS_DIR + status + ".tres"):
 		tile.hit_status = load(STATUS_DIR + status + ".tres")
 	tile.taunt_ticks = int(fx.get(prefix + "taunt", 0)) * CombatSim.TICKS_PER_SECOND
+	tile.expire_burst_percent = int(fx.get(prefix + "burst", 0))
+	tile.blocks_shots = bool(fx.get(prefix + "blocks", false))
 	var seconds := maxi(1, int(fx.get(prefix + "seconds", 4)))
 	var zp := ProjectileData.new()
 	zp.speed = 0

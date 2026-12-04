@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"raging_bull"
 display_name = "Raging Bull"
-description = "A long stampede across the arena that runs through every foe in its path; nothing touches you while it charges."
+description = "A long stampede you steer with the stick, running through every foe in its path and carrying them along on your horns; nothing touches you while it charges."
 required_class = 1
 kind = 0
 startup = 10
@@ -29,3 +29,5 @@ pass_through = true
 invulnerable_from = 0
 invulnerable_frames = 10
 requires_strength = 6
+steers = true
+carry_count = 6

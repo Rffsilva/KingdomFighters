@@ -1052,6 +1052,399 @@
     }
    ],
    "default_capstone": "hold_the_line"
+  },
+  "res://data/supers/raging_bull.tres": {
+   "nodes": [
+    {
+     "id": "horns_dmg",
+     "name": "Sharper Horns",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "run",
+     "name": "Longer Stampede",
+     "text": "Charges 10% farther a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "horns_wide",
+     "name": "Wider Horns",
+     "text": "15% wider a rank.",
+     "fx": {
+      "span": 15
+     },
+     "parent": "run",
+     "ranks": 2
+    },
+    {
+     "id": "running_of_the_bulls",
+     "name": "Running of the Bulls",
+     "text": "Two spirit bulls charge beside you, each for 60% of the damage. Costs 1 more bar.",
+     "fx": {
+      "flank": 70,
+      "flank_percent": 60,
+      "flank_shot": "res://data/supers/raging_bull_spirit.tres",
+      "bars": 1
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
+    },
+    {
+     "id": "red_cape",
+     "name": "Red Cape",
+     "text": "Every enemy on the field must chase you for 6 seconds.",
+     "fx": {
+      "taunt_all": 6
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
+    },
+    {
+     "id": "gore",
+     "name": "Gore",
+     "text": "The carried enemies are thrown ahead when the charge ends, and left Bleeding.",
+     "fx": {
+      "carry_throw": 150,
+      "carry_status": "bleeding"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
+    }
+   ],
+   "default_capstone": "gore"
+  },
+  "res://data/supers/tectonic_slam.tres": {
+   "nodes": [
+    {
+     "id": "slam_dmg",
+     "name": "Deeper Cracks",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "slam_long",
+     "name": "Longer Cracks",
+     "text": "The cracks run 10% farther a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "slam_wide",
+     "name": "Wider Cracks",
+     "text": "The cracks are 15% wider a rank.",
+     "fx": {
+      "span": 15
+     },
+     "parent": "slam_long",
+     "ranks": 2
+    },
+    {
+     "id": "fault_line",
+     "name": "Fault Line",
+     "text": "One crack across the whole field instead: whoever crosses it is Rooted.",
+     "fx": {
+      "line_count": 12,
+      "line_spacing": 60,
+      "line_dirs": 2,
+      "line_status": "rooted",
+      "line_seconds": 6,
+      "line_radius": 36
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
+    },
+    {
+     "id": "raise_the_earth",
+     "name": "Raise the Earth",
+     "text": "A wall of stone rises in front of you and stops enemy shots for 6 seconds.",
+     "fx": {
+      "line_count": 4,
+      "line_spacing": 40,
+      "line_dirs": 6,
+      "line_offset": 90,
+      "line_seconds": 6,
+      "line_radius": 40,
+      "line_blocks": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
+    },
+    {
+     "id": "magma",
+     "name": "Magma",
+     "text": "The cracks fill with fire: they burn whoever crosses them, 40% of the damage a second.",
+     "fx": {
+      "line_count": 4,
+      "line_spacing": 60,
+      "line_dirs": 5,
+      "line_status": "burning",
+      "line_percent": 40,
+      "line_seconds": 6,
+      "line_radius": 36
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
+    }
+   ],
+   "default_capstone": "magma"
+  },
+  "res://data/supers/unbreakable.tres": {
+   "nodes": [
+    {
+     "id": "iron_long",
+     "name": "Longer Iron",
+     "text": "The iron lasts 15% longer a rank.",
+     "fx": {
+      "buff": 15
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "iron_shock",
+     "name": "Harder Shock",
+     "text": "10% more of the damage you take goes into the shockwave a rank.",
+     "fx": {
+      "absorb": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "iron_hide",
+     "name": "Thicker Iron",
+     "text": "You take 8% less damage a rank.",
+     "fx": {
+      "take_less": 8
+     },
+     "parent": "iron_shock",
+     "ranks": 2
+    },
+    {
+     "id": "iron_giant",
+     "name": "Iron Giant",
+     "text": "You grow half again as big (50% more Health), taunt everything on the field for 6 seconds and take 50% less damage.",
+     "fx": {
+      "take_less": 50,
+      "buff_health": 50,
+      "taunt_all": 6
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
+    },
+    {
+     "id": "living_weapon",
+     "name": "Living Weapon",
+     "text": "No defense (you take 25% more damage), but every blow of yours bursts on the enemies next to its target for 60%.",
+     "fx": {
+      "take_more": 25,
+      "buff_burst": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
+    },
+    {
+     "id": "iron_brothers",
+     "name": "Iron Brothers",
+     "text": "Allies within 240 px turn to iron too, at half strength.",
+     "fx": {
+      "ally_radius": 240,
+      "ally_share": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    }
+   ],
+   "default_capstone": "iron_giant"
+  },
+  "res://data/supers/headsman.tres": {
+   "nodes": [
+    {
+     "id": "edge",
+     "name": "Keener Edge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "reach",
+     "name": "Longer Reach",
+     "text": "The stroke reaches 10% farther a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "wide",
+     "name": "Wider Stroke",
+     "text": "The stroke is 10% wider a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "reach",
+     "ranks": 2
+    },
+    {
+     "id": "guillotine",
+     "name": "Guillotine",
+     "text": "A huge blade of force falls far ahead: 2.5 times the reach, twice as wide, 25% more damage.",
+     "fx": {
+      "range": 150,
+      "span": 100,
+      "damage": 25
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
+    },
+    {
+     "id": "head_count",
+     "name": "Head Count",
+     "text": "Each Grunt it fells mends you for 10% of your Health.",
+     "fx": {
+      "kill_heal": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
+    },
+    {
+     "id": "reaping_line",
+     "name": "Reaping Line",
+     "text": "The stroke is a wide arc around you, and whoever survives it is Staggered instead of Bleeding.",
+     "fx": {
+      "area_set": 110,
+      "swap_status": "staggered"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
+    }
+   ],
+   "default_capstone": "head_count"
+  },
+  "res://data/supers/ragnarok_cleave.tres": {
+   "nodes": [
+    {
+     "id": "wave_dmg",
+     "name": "Harder Wave",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wave_far",
+     "name": "Farther Wave",
+     "text": "The wave runs 10% farther a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "rift_long",
+     "name": "Longer Rift",
+     "text": "The rift stays 20% longer a rank.",
+     "fx": {
+      "rift_time": 20
+     },
+     "parent": "wave_far",
+     "ranks": 2
+    },
+    {
+     "id": "twilight",
+     "name": "Twilight",
+     "text": "The rift is lined with slowing, burning tiles that burst when they close, for 120% of the damage.",
+     "fx": {
+      "line_count": 7,
+      "line_spacing": 50,
+      "line_dirs": 1,
+      "line_offset": 40,
+      "line_status": "slowed",
+      "line_percent": 30,
+      "line_seconds": 6,
+      "line_radius": 50,
+      "line_burst": 120
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "quake"
+    },
+    {
+     "id": "world_splitter",
+     "name": "World Splitter",
+     "text": "Three waves, one after another, each 60% of the one before. Costs 1 more bar.",
+     "fx": {
+      "waves": 2,
+      "bars": 1
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "reaver"
+    },
+    {
+     "id": "last_stand",
+     "name": "Last Stand",
+     "text": "The rift circles you and your allies instead: a ring 110 px wide that nothing enters.",
+     "fx": {
+      "rift_ring": true,
+      "rift_ring_px": 110
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "wall"
+    }
+   ],
+   "default_capstone": "twilight"
   }
  }
 }

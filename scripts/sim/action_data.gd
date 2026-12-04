@@ -231,6 +231,28 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 @export var ally_buff: BuffData
 ## Percent more damage on a target that is Staggered or Stunned.
 @export var stagger_bonus_percent := 0
+## Raging Bull: the stick steers the movement while it lasts (the facing follows the held direction).
+@export var steers := false
+## Spirit bulls: instead of one shot the projectile is two, `flank_px` to each side of the user, each for `flank_percent`.
+@export var flank_px := 0
+@export var flank_percent := 100
+## On its first active frame every enemy on the field is taunted for this many ticks.
+@export var taunt_all_ticks := 0
+## Headsman: a hit fells any Grunt (a Normal-rank unit, never a player or a boss) outright; every kill makes the
+## user's next Headsman cost `SimConfig.fell_discount_percent` less. `kill_heal_percent`: each kill mends the user that
+## percent of its max Health.
+@export var fells_grunts := false
+@export var kill_heal_percent := 0
+## A rift: on its first active frame a slab of stone `rift_px` long (`SimConfig.rift_width_px` thick) stands ahead of the
+## user for `rift_ticks`; nobody can cross it (CombatSim.ice_walls). `rift_ring`: four slabs round the user instead, at
+## `rift_px` from it.
+@export var rift_px := 0
+@export var rift_ticks := 0
+@export var rift_ring := false
+## The line tiles start this far ahead of the user.
+@export var line_offset_px := 0
+## A tile that stops hostile shots flying into it (the Barbarian's wall of stone).
+@export var blocks_shots := false
 ## A hit of this action always shoves its target (`push_distance`), not only a stunning one.
 @export var shoves := false
 

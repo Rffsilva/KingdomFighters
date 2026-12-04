@@ -30,6 +30,13 @@ extends Resource
 ## The percent of damage the fighter under this status or buff deals (85 = its hits 15% softer, 120 = 20% harder).
 @export var damage_dealt_percent := 100
 
+## Iron (Unbreakable): this percent of the damage the wearer takes is stored, and when the buff ends it is released as
+## `shock_action` (an area hit around the wearer for the stored damage).
+@export var absorb_percent := 0
+@export var shock_action: ActionData
+## Every hit of the wearer's also hits the enemies next to its target for this percent (Living Weapon).
+@export var burst_percent := 0
+
 ## Thorns (a Skill tree capstone): a status put on whoever hits the wearer (on a hit that lands, melee or not).
 @export var thorns_status: BuffData
 
