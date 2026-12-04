@@ -490,6 +490,7 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 	_apply_super_fx(a, fx, head)
 	if head:
 		_apply_heal_fx(a, fx)
+		_apply_zone_fx(a, fx, source)
 	if a.hit_status != null:
 		a.hit_status = _buff_longer(a.hit_status, int(fx.get("status", 0)))
 	elif fx.get("add_status", false) and (a.damage > 0 or a.damage_percent > 0 or a.projectile != null):
@@ -603,6 +604,89 @@ static func _apply_heal_fx(a: ActionData, fx: Dictionary) -> void:
 		a.channel_mana = int(fx.get("channel_mana", 0))
 		a.cast_shape = ActionData.CastShape.CHANNEL
 		a.active = maxi(a.active, 2)
+
+
+## The shot and zone capstones (docs/content/skill-tree-capstones-spec.md, bundle B2). Like the heal ones they only set
+## fields on the copy `a` (ActionData "Zone capstones", ProjectileData copies, zone tiles); the sim reads them, so a
+## replica that rebuilds the Skill from `baked_fx` has them too. `source` is the Skill's file the copy is from.
+static func _apply_zone_fx(a: ActionData, fx: Dictionary, source: ActionData) -> void:
+	var planted := a.projectile != null and a.projectile.speed == 0
+	if int(fx.get("shots", 0)) > 1 and a.projectile != null:
+		a.shots = int(fx.shots)
+		a.shot_percent = int(fx.get("shot_percent", 100))
+		a.shot_fan = bool(fx.get("shot_fan", false))
+	if int(fx.get("status_burst", 0)) > 0:
+		a.status_burst_percent = int(fx.status_burst)
+	if int(fx.get("ally_heal_percent", 0)) > 0 and a.projectile != null:
+		a.ally_heal_percent = int(fx.ally_heal_percent)
+	if int(fx.get("zone_heal", 0)) > 0 and planted:
+		var z: ProjectileData = a.projectile.duplicate()
+		z.heal_pulse = maxi(z.heal_pulse, int(fx.zone_heal))
+		a.projectile = z
+	if int(fx.get("expire_burst", 0)) > 0 and planted:
+		a.expire_burst_percent = int(fx.expire_burst)
+		var status := str(fx.get("expire_status", ""))
+		if status != "" and ResourceLoader.exists(STATUS_DIR + status + ".tres"):
+			a.expire_status = load(STATUS_DIR + status + ".tres")
+	if int(fx.get("zone_seconds", 0)) > 0 and planted:
+		var cfg := _sim_config()
+		var seconds := int(fx.zone_seconds)
+		var s: ProjectileData = a.projectile.duplicate()
+		s.lifetime = maxi(s.lifetime, seconds * CombatSim.TICKS_PER_SECOND)
+		s.max_hits = seconds + 1
+		s.hit_interval = cfg.zone_tick_ticks
+		s.pierce = false
+		a.projectile = s
+		a.zone_seconds = seconds
+	if int(fx.get("trail_heal", 0)) > 0 and a.trail_action != null and a.trail_action.projectile != null:
+		var tile: ActionData = a.trail_action.duplicate()
+		tile.damage = 0
+		tile.damage_percent = 0
+		tile.hit_status = null
+		var tp: ProjectileData = tile.projectile.duplicate()
+		tp.heal_pulse = int(fx.trail_heal)
+		tile.projectile = tp
+		_name_tile(tile, "trail", fx, source)
+		a.trail_action = tile
+	if int(fx.get("charges", 0)) > 1:
+		a.charges = int(fx.charges)
+	if int(fx.get("land_burst", 0)) > 0 and a.move_distance > 0:
+		a.land_burst_percent = int(fx.land_burst)
+	if int(fx.get("pulses", 0)) > 0:
+		a.pulses = int(fx.pulses)
+		a.pulse_percent = int(fx.get("pulse_percent", 100))
+		a.pulse_interval = int(fx.get("pulse_interval", 60))
+	if int(fx.get("after_zone_heal", 0)) > 0:
+		var tile := ActionData.new()
+		tile.id = StringName(str(a.id) + "_zone")
+		tile.display_name = a.display_name
+		tile.required_class = a.required_class
+		tile.requires_strength = a.requires_strength
+		tile.requires_intelligence = a.requires_intelligence
+		tile.requires_dexterity = a.requires_dexterity
+		tile.requires_spirit = a.requires_spirit
+		tile.no_hitbox = true
+		var zp := ProjectileData.new()
+		zp.speed = 0
+		zp.spawn_distance = 0
+		zp.max_hits = 1
+		zp.lifetime = maxi(1, int(fx.get("after_zone_seconds", 1))) * CombatSim.TICKS_PER_SECOND
+		zp.radius = a.heal_radius if a.heal_radius > 0 else (a.area_radius if a.area_radius > 0 else _sim_config().after_zone_radius_px)
+		zp.heal_pulse = int(fx.after_zone_heal)
+		tile.projectile = zp
+		_name_tile(tile, "after", fx, source)
+		a.after_zone = tile
+
+
+## Marks `tile` (a zone action made at run time) as part of the baked Skill `source` (StateCodec rebuilds it from that).
+static func _name_tile(tile: ActionData, part: String, fx: Dictionary, source: ActionData) -> void:
+	tile.baked_from = source.data_path()
+	tile.baked_fx = fx.duplicate()
+	tile.baked_tile = part
+
+
+static func _sim_config() -> SimConfig:
+	return load("res://data/sim_config.tres") as SimConfig
 
 
 ## Proposed: the extra wave of a Super hits for this share of the first.
