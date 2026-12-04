@@ -455,6 +455,8 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 			a.projectile = p2
 		a.hit_status = _buff_longer(a.hit_status, dur)
 	_apply_super_fx(a, fx, head)
+	if head:
+		_apply_heal_fx(a, fx)
 	if a.hit_status != null:
 		a.hit_status = _buff_longer(a.hit_status, int(fx.get("status", 0)))
 	elif fx.get("add_status", false) and (a.damage > 0 or a.damage_percent > 0 or a.projectile != null):
@@ -519,6 +521,55 @@ static func _apply_super_fx(a: ActionData, fx: Dictionary, head: bool) -> void:
 	var mend := int(fx.get("mend", 0))
 	if head and mend > 0:
 		a.heal = a.heal + mend if a.heal <= 0 else _pct(a.heal, 40)
+
+
+## The heal and cost capstones (docs/content/skill-tree-capstones-spec.md, bundle B1). They only set fields on the
+## copy `a` (ActionData "Heal capstones", BuffData.thorns_status); the sim reads them, so a replica that rebuilds
+## the Skill from `baked_fx` has them too.
+static func _apply_heal_fx(a: ActionData, fx: Dictionary) -> void:
+	if fx.has("cooldown"):
+		a.cooldown_ticks = maxi(a.cooldown_ticks, int(fx.cooldown))
+	if fx.has("cooldown_cut"):
+		a.cooldown_ticks = _pct(a.cooldown_ticks, -int(fx.cooldown_cut))
+	a.mana_cost = maxi(0, a.mana_cost + int(fx.get("mana_add", 0)))
+	a.heal_range_percent += int(fx.get("heal_range", 0))
+	if a.heal_radius > 0:
+		a.heal_radius = _pct(a.heal_radius, int(fx.get("heal_radius", 0)))
+	elif int(fx.get("heal_radius_set", 0)) > 0:
+		a.heal_radius = int(fx.heal_radius_set)
+	if fx.get("heal_radius_from_area", false):
+		a.heal_radius = maxi(a.heal_radius, a.area_radius)
+	if int(fx.get("heal_chain", 0)) > 0:
+		a.heal_chain = int(fx.heal_chain)
+		a.heal_chain_falloff = clampi(int(fx.get("heal_chain_falloff", 0)), 0, 100)
+	if int(fx.get("heal_burn", 0)) > 0:
+		a.heal_burn_percent = int(fx.heal_burn)
+		a.heal_burn_status = load(STATUS_DIR + "burning.tres")
+	if fx.get("heal_lowest", false):
+		a.heal_lowest = true
+	a.low_heal_bonus_percent += int(fx.get("low_heal_bonus", 0))
+	if int(fx.get("health_cost", 0)) > 0:
+		a.health_cost_percent = int(fx.health_cost)
+		a.mana_cost = 0
+	if fx.get("heal_others_only", false):
+		a.heal_others_only = true
+	if int(fx.get("buff_radius", 0)) > 0 and a.self_buff != null:
+		a.buff_radius = int(fx.buff_radius)
+	var thorns := str(fx.get("buff_thorns", ""))
+	if thorns != "" and a.self_buff != null and ResourceLoader.exists(STATUS_DIR + thorns + ".tres"):
+		var b: BuffData = a.self_buff.duplicate()
+		b.thorns_status = load(STATUS_DIR + thorns + ".tres")
+		a.self_buff = b
+	var ally_buff := str(fx.get("area_ally_buff", ""))
+	if ally_buff != "" and ResourceLoader.exists(STATUS_DIR + ally_buff + ".tres"):
+		a.area_ally_buff = load(STATUS_DIR + ally_buff + ".tres")
+	if fx.get("at_ally", false):
+		a.at_ally = true
+	if int(fx.get("channel_heal", 0)) > 0 and a.heal > 0:
+		a.channel_heal_percent = int(fx.channel_heal)
+		a.channel_mana = int(fx.get("channel_mana", 0))
+		a.cast_shape = ActionData.CastShape.CHANNEL
+		a.active = maxi(a.active, 2)
 
 
 ## Proposed: the extra wave of a Super hits for this share of the first.
