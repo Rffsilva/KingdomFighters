@@ -85,6 +85,8 @@ func preview(yard: StringName) -> Dictionary:
 		return _stall_preview()
 	if yard == TradeConfig.BENCH:
 		return _bench_preview()
+	if yard == TradeConfig.FORGE:
+		return _forge_preview()
 	var trade := TRADE.trade_of(yard)
 	var good := TRADE.good_of(yard)
 	var state := _kingdom()
@@ -185,6 +187,40 @@ func _bench_preview() -> Dictionary:
 		"kit_percent": state.bench_fill * 100 / TRADE.kit_full(), "kits": state.siege_kits, "cap": TRADE.siege_kit_cap,
 		"timber": (cost_t + 999999) / 1000000, "stone": (cost_s + 999999) / 1000000,
 		"blocked": state.bench_blocked(_member_id(), CASTLE, TRADE), "order_name": "", "order_left": 0}
+
+
+## The forge's plate (Trades step 4), the bench's keys with steel: {kit_percent, kits (steel waiting), cap, timber, stone (a steel's
+## cost in units, rounded up), blocked ("", "goods" or "rack"), others}.
+func _forge_preview() -> Dictionary:
+	var state := _kingdom()
+	var others := _others if _others_yard == TradeConfig.FORGE and _now() - _others_at <= TRADE.party_window_seconds else 0
+	var cost_t := TRADE.temper_cost_micro(&"timber", state.building_level(CastleConfig.producer_of(&"timber")), CASTLE)
+	var cost_s := TRADE.temper_cost_micro(&"stone", state.building_level(CastleConfig.producer_of(&"stone")), CASTLE)
+	return {"good": "", "forge": true, "per_stroke": 0, "micro": 0, "per_minute": 0, "others": others,
+		"kit_percent": state.forge_fill * 100 / TRADE.temper_full(), "kits": state.tempered, "cap": TRADE.tempered_cap,
+		"timber": (cost_t + 999999) / 1000000, "stone": (cost_s + 999999) / 1000000,
+		"blocked": state.forge_blocked(_member_id(), CASTLE, TRADE), "order_name": "", "order_left": 0}
+
+
+## The tempered steel the Kingdom holds (the Celestial Blacksmith's Recut spends one; Online it is the last view read).
+func steel() -> int:
+	return _kingdom().tempered
+
+
+## Spends one tempered steel on a free Recut: `done` gets true when one was taken. On the device it takes it from the saved
+## account; Online the server takes it (realm_temper_use) and answers ok or none.
+func use_steel(done := Callable()) -> void:
+	if not is_online():
+		var account := _load()
+		var ok := account.realm.use_tempered()
+		if ok:
+			_keep_local(account)
+		if done.is_valid():
+			done.call(ok)
+		return
+	_ask({"op": "realm_temper_use"}, func(a: Dictionary):
+		if done.is_valid():
+			done.call(bool(a.get("ok", false))))
 
 
 ## The siege kits waiting for the next siege (the Marshal's page and the siege's first line show them).
@@ -301,12 +337,12 @@ func refresh(done := Callable()) -> void:
 			done.call())
 
 
-## This week's rows at the throne: [{name, renown, goods, built, feasts, gold, kits}], one per member who did something this week.
+## This week's rows at the throne: [{name, renown, goods, built, feasts, gold, kits, steel}], one per member who did something this week.
 func week() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for row in _kingdom().tally(_now() / TRADE.week_seconds):
 		out.append({"name": str(row.name), "renown": int(row.renown), "goods": int(row.goods), "built": int(row.built), "feasts": int(row.get("feasts", 0)),
-			"gold": int(row.get("gold", 0)), "kits": int(row.get("kits", 0))})
+			"gold": int(row.get("gold", 0)), "kits": int(row.get("kits", 0)), "steel": int(row.get("steel", 0))})
 	return out
 
 
@@ -378,7 +414,7 @@ func _load() -> AccountChest:
 func _result(r: Dictionary) -> Dictionary:
 	return {"goods": int(r.get("goods", 0)), "seconds": int(r.get("seconds", 0)), "renown": int(r.get("renown", 0)),
 		"xp": int(r.get("xp", 0)), "level_up": bool(r.get("level_up", false)), "good": str(r.get("good", "")), "strokes": int(r.get("strokes", 0)),
-		"food": int(r.get("food", 0)), "feasts": int(r.get("feasts", 0)), "gold": int(r.get("gold", 0)), "kits": int(r.get("kits", 0)),
+		"food": int(r.get("food", 0)), "feasts": int(r.get("feasts", 0)), "gold": int(r.get("gold", 0)), "kits": int(r.get("kits", 0)), "steel": int(r.get("steel", 0)),
 		"timber": int(r.get("timber", 0)), "stone": int(r.get("stone", 0))}
 
 

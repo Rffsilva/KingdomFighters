@@ -56,7 +56,7 @@ func _test_device() -> void:
 	if FileAccess.file_exists(PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	var desk := _desk()
-	_check(not desk.is_online() and desk.yards() == [&"work_farm", &"work_lumber", &"work_quarry", &"work_build", &"work_pond", &"work_stall", &"work_bench"], "seven yards, on the device")
+	_check(not desk.is_online() and desk.yards() == [&"work_farm", &"work_lumber", &"work_quarry", &"work_build", &"work_pond", &"work_stall", &"work_bench", &"work_forge"], "eight yards, on the device")
 	_check(desk.trade_of(&"work_farm") == &"field_hand" and desk.trade_of(&"work_build") == &"builder" and desk.trade_of(&"mars") == &"", "the trade of a yard")
 	_check(desk.level(&"field_hand") == 1 and desk.level_progress(&"field_hand") == Vector2i(0, 150), "a new family is level 1")
 	var p := desk.preview(&"work_farm")

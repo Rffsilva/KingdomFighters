@@ -1,6 +1,6 @@
 ---
 name: create-trade
-description: Add or change a Trade (a hands-on non-combat job in the castle such as Field hand, Builder, Cook, Angler, Merchant, Armourer) - its yard, numbers, pay rule, timer shift, server op, work mode look, tests and docs. Use whenever a work yard, a trade, its pay or the "This week" page gains or changes an entry.
+description: Add or change a Trade (a hands-on non-combat job in the castle such as Field hand, Builder, Cook, Angler, Merchant, Armourer, Smith) - its yard, numbers, pay rule, timer shift, server op, work mode look, tests and docs. Use whenever a work yard, a trade, its pay or the "This week" page gains or changes an entry.
 ---
 
 # Create or change a Trade
@@ -44,3 +44,5 @@ Design: [docs/design/trades.md](../../../docs/design/trades.md) (Ricardo's decis
 - Tests share `user://` when run side by side: a test that saves an account sets its own `account_path`.
 - Yards sit in the Work yards quarter (`CourtyardLayout.quarters`, grow its rect if needed) unless the job belongs to another quarter (the Merchant's stall is in the Market). Keep a spot clear of tall rooftops in front of it.
 - `data/kingdom/courtyard.tres` holds no layout values: a rect change is only in `courtyard_layout.gd`.
+- A trade that makes a held good (the Armourer's kits, the Smith's steel) copies the bench pattern: a fill counter (`forge_fill`), a cap in TradeConfig, strokes stop with a picture on no goods or a full rack, and the shift spends goods too. Spending it Online asks the server first (`realm_temper_use`) and never falls back to gold silently.
+- `AccountStore` saves `realm` only when `work` is non-empty: tests seed held goods through real strokes, not by setting the field.
