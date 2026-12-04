@@ -27,6 +27,9 @@ extends Resource
 @export var dot_damage := 0
 @export var dot_interval := 30
 
+## The percent of damage the fighter under this status or buff deals (85 = its hits 15% softer, 120 = 20% harder).
+@export var damage_dealt_percent := 100
+
 ## Thorns (a Skill tree capstone): a status put on whoever hits the wearer (on a hit that lands, melee or not).
 @export var thorns_status: BuffData
 

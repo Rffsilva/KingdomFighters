@@ -24,3 +24,4 @@ mana_cost = 40
 cooldown_ticks = 360
 hyperarmor_percent = 70
 requires_strength = 108
+shoves = true

@@ -345,6 +345,8 @@ static func _copy(skill: ActionData, fx: Dictionary, head: bool, depth := 0) -> 
 		a.next_action = _copy(skill.next_action, chain, false, depth + 1)
 	if depth == 0 and int(fx.get("aftershock", 0)) > 0:
 		_append_aftershock(a, int(fx.aftershock))
+	if depth == 0 and int(fx.get("again", 0)) > 0:
+		a.next_action = _again(a, fx)
 	if depth == 0 and fx.get("wave", false) and a.projectile != null and a.projectile.speed > 0:
 		a.next_action = _extra_wave(a)
 	return a
@@ -510,6 +512,7 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 	if head:
 		_apply_heal_fx(a, fx)
 		_apply_zone_fx(a, fx, source)
+		_apply_barbarian_fx(a, fx, source)
 	if a.hit_status != null:
 		a.hit_status = _buff_longer(a.hit_status, int(fx.get("status", 0)))
 	elif fx.get("add_status", false) and (a.damage > 0 or a.damage_percent > 0 or a.projectile != null):
@@ -697,6 +700,139 @@ static func _apply_zone_fx(a: ActionData, fx: Dictionary, source: ActionData) ->
 		a.after_zone = tile
 
 
+## The Barbarian's capstones (docs/content/skill-tree-capstones-spec.md, "The Barbarian"). Like the others they only set
+## fields on the copy `a` (ActionData "Barbarian capstones", BuffData.damage_dealt_percent, tile actions named for
+## StateCodec); the sim reads them, so a replica rebuilds the Skill from `baked_fx` and has them too.
+static func _apply_barbarian_fx(a: ActionData, fx: Dictionary, source: ActionData) -> void:
+	var tps := CombatSim.TICKS_PER_SECOND
+	if int(fx.get("taunt", 0)) > 0:
+		a.taunt_ticks = maxi(a.taunt_ticks, int(fx.taunt) * tps)
+	var swap := str(fx.get("swap_status", ""))
+	if swap != "" and ResourceLoader.exists(STATUS_DIR + swap + ".tres"):
+		a.hit_status = load(STATUS_DIR + swap + ".tres")
+	# A take-less buff on the user (and `ally_radius` px of allies): "you take N% less for S seconds".
+	var less := int(fx.get("take_less", 0))
+	if less > 0:
+		var b: BuffData = a.self_buff.duplicate() if a.self_buff != null else BuffData.new()
+		if a.self_buff == null:
+			b.id = StringName(str(a.id) + "_guard")
+			b.display_name = a.display_name
+			b.duration = int(fx.get("take_less_seconds", 4)) * tps
+		b.damage_taken_percent = maxi(10, b.damage_taken_percent * (100 - less) / 100)
+		a.self_buff = b
+	if fx.get("no_bonus", false) and a.self_buff != null:
+		var n: BuffData = a.self_buff.duplicate()
+		n.hit_bonus_damage = 0
+		n.damage_dealt_percent = 100
+		a.self_buff = n
+	if int(fx.get("ally_radius", 0)) > 0 and a.self_buff != null:
+		a.buff_radius = int(fx.ally_radius)
+		var share := int(fx.get("ally_share", 100))
+		if share < 100:
+			var w: BuffData = a.self_buff.duplicate()
+			w.damage_taken_percent = 100 - (100 - w.damage_taken_percent) * share / 100
+			w.hit_bonus_damage = w.hit_bonus_damage * share / 100
+			w.damage_dealt_percent = 100 + (w.damage_dealt_percent - 100) * share / 100
+			a.ally_buff = w
+	if int(fx.get("splash", 0)) > 0:
+		a.splash_count = int(fx.splash)
+		a.splash_percent = int(fx.get("splash_percent", 100))
+	if int(fx.get("carry", 0)) > 0 and a.move_distance > 0:
+		a.carry_count = int(fx.carry)
+		a.carry_throw_px = int(fx.get("carry_throw", 0))
+		var cs := str(fx.get("carry_status", ""))
+		if cs != "" and ResourceLoader.exists(STATUS_DIR + cs + ".tres"):
+			a.carry_status = load(STATUS_DIR + cs + ".tres")
+	if fx.get("pass_through", false) and a.move_distance > 0:
+		a.pass_through = true
+	if fx.get("shove", false):
+		a.shoves = true
+	if int(fx.get("cast", 0)) > 0:
+		a.cast_shape = ActionData.CastShape.CAST
+		a.startup = int(fx.cast)
+	if int(fx.get("area_set", 0)) > 0:
+		a.area_radius = int(fx.area_set)
+		a.reach = 0
+		a.half_width = 0
+	if int(fx.get("line_count", 0)) > 0:
+		a.line_count = int(fx.line_count)
+		a.line_spacing = int(fx.get("line_spacing", 60))
+		a.line_dirs = int(fx.get("line_dirs", 1))
+		a.line_tile = _zone_tile(a, "line", fx, source, "line_")
+	if a.trail_action != null and a.trail_action.projectile != null \
+			and (str(fx.get("trail_status", "")) != "" or int(fx.get("trail_taunt", 0)) > 0 or int(fx.get("trail_burst", 0)) > 0):
+		var tile: ActionData = a.trail_action.duplicate()
+		var ts := str(fx.get("trail_status", ""))
+		if ts != "" and ResourceLoader.exists(STATUS_DIR + ts + ".tres"):
+			tile.hit_status = load(STATUS_DIR + ts + ".tres")
+		tile.taunt_ticks = maxi(tile.taunt_ticks, int(fx.get("trail_taunt", 0)) * tps)
+		if int(fx.get("trail_burst", 0)) > 0:
+			tile.expire_burst_percent = int(fx.trail_burst)
+		_name_tile(tile, "trail", fx, source)
+		a.trail_action = tile
+	if int(fx.get("bleed_mana", 0)) > 0:
+		a.bleed_mana = int(fx.bleed_mana)
+	if int(fx.get("walk", 0)) > 0:
+		a.walk_percent = int(fx.walk)
+	if int(fx.get("leap_ally", 0)) > 0 and a.move_distance > 0:
+		a.leap_ally_px = int(fx.leap_ally)
+	if int(fx.get("stagger_bonus", 0)) > 0:
+		a.stagger_bonus_percent += int(fx.stagger_bonus)
+
+
+## A ground tile of Skill `a` (the line capstones): a planted zone of `<prefix>radius` px lasting `<prefix>seconds`, hitting
+## every second for `<prefix>percent` of the Skill's damage, with the status `<prefix>status` and the taunt
+## `<prefix>taunt` (seconds). A tile of a baked Skill is named for StateCodec.
+static func _zone_tile(a: ActionData, part: String, fx: Dictionary, source: ActionData, prefix: String) -> ActionData:
+	var tile := ActionData.new()
+	tile.id = StringName(str(a.id) + "_" + part)
+	tile.display_name = a.display_name
+	tile.required_class = a.required_class
+	tile.requires_strength = a.requires_strength
+	tile.requires_intelligence = a.requires_intelligence
+	tile.requires_dexterity = a.requires_dexterity
+	tile.requires_spirit = a.requires_spirit
+	tile.own_scaling = a.own_scaling
+	tile.kind = ActionData.Kind.ATTACK
+	tile.startup = 0
+	tile.active = 1
+	tile.recovery = 0
+	var percent := int(fx.get(prefix + "percent", 0))
+	tile.damage = _pct(a.damage, percent - 100) if a.damage > 0 and percent > 0 else 0
+	tile.damage_percent = _pct(a.damage_percent, percent - 100) if a.damage_percent > 0 and percent > 0 else 0
+	var status := str(fx.get(prefix + "status", ""))
+	if status != "" and ResourceLoader.exists(STATUS_DIR + status + ".tres"):
+		tile.hit_status = load(STATUS_DIR + status + ".tres")
+	tile.taunt_ticks = int(fx.get(prefix + "taunt", 0)) * CombatSim.TICKS_PER_SECOND
+	var seconds := maxi(1, int(fx.get(prefix + "seconds", 4)))
+	var zp := ProjectileData.new()
+	zp.speed = 0
+	zp.spawn_distance = 0
+	zp.radius = int(fx.get(prefix + "radius", 40))
+	zp.lifetime = seconds * CombatSim.TICKS_PER_SECOND
+	zp.max_hits = seconds + 1
+	zp.hit_interval = _sim_config().zone_tick_ticks
+	tile.projectile = zp
+	_name_tile(tile, part, fx, source)
+	return tile
+
+
+## A second cast of `a` right after it (Leap Again, There and Back): shorter to start, `again` percent of the damage, no
+## cost, and (`again_back`) the other way.
+static func _again(a: ActionData, fx: Dictionary) -> ActionData:
+	var w: ActionData = a.duplicate()
+	w.startup = maxi(2, a.startup / 3)
+	w.mana_cost = 0
+	w.cooldown_ticks = 0
+	w.next_action = a.next_action
+	w.line_count = 0
+	w.line_tile = null
+	w.damage = _pct(w.damage, int(fx.again) - 100)
+	w.damage_percent = _pct(w.damage_percent, int(fx.again) - 100)
+	w.face_back = a.face_back != bool(fx.get("again_back", false))
+	return w
+
+
 ## Marks `tile` (a zone action made at run time) as part of the baked Skill `source` (StateCodec rebuilds it from that).
 static func _name_tile(tile: ActionData, part: String, fx: Dictionary, source: ActionData) -> void:
 	tile.baked_from = source.data_path()
@@ -738,6 +874,7 @@ static func _buff_stronger(b: BuffData, percent: int, refill: int, poise: int) -
 		if s.action_speed_percent != 100:
 			s.action_speed_percent = 100 + _pct(s.action_speed_percent - 100, percent)
 		s.hit_bonus_damage = _pct(s.hit_bonus_damage, percent)
+		s.damage_dealt_percent = 100 + _pct(s.damage_dealt_percent - 100, percent)
 		s.refill_dodge_percent = mini(100, _pct(s.refill_dodge_percent, percent))
 	if refill > 0:
 		s.refill_dodge_percent = mini(100, s.refill_dodge_percent + refill)

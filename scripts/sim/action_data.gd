@@ -200,6 +200,40 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 ## A healing zone left where the user stood on the Skill's first active frame (a tile action with a projectile).
 @export var after_zone: ActionData
 
+@export_group("Barbarian capstones")
+## Skill tree capstones of the Barbarian (docs/content/skill-tree-capstones-spec.md, "The Barbarian"), all set by
+## SkillUpgrades._apply_barbarian_fx on the baked copy.
+## A hit also hits this many other enemies next to its target (the nearest first, SimConfig.status_burst_radius_px) for
+## `splash_percent` of the damage.
+@export var splash_count := 0
+@export var splash_percent := 100
+## The first `carry_count` enemies the action's movement hits are carried along with the user until the movement
+## ends (a boss never); then thrown `carry_throw_px` ahead and left in `carry_status`.
+@export var carry_count := 0
+@export var carry_throw_px := 0
+@export var carry_status: BuffData
+## Lines of ground tiles laid when the action's active frames begin: `line_count` tiles `line_spacing` px apart from the
+## user, in `line_dirs` directions (1: the facing; 2: both ways along it; 3: the facing and the two sides of it; 4: the
+## four straight ways, 8: all eight).
+@export var line_tile: ActionData
+@export var line_count := 0
+@export var line_spacing := 0
+@export var line_dirs := 1
+## Each enemy this action hits that is Bleeding gives this much Mana back.
+@export var bleed_mana := 0
+## The user walks at this percent of its speed while the action lasts (0: no).
+@export var walk_percent := 0
+## The movement takes the user to the nearest ally within `leap_ally_px` instead of ahead (0: no).
+@export var leap_ally_px := 0
+## The movement goes the opposite way from the facing.
+@export var face_back := false
+## `self_buff` goes on allies in `buff_radius` as this buff instead (a weaker copy, Shared Fury), when set.
+@export var ally_buff: BuffData
+## Percent more damage on a target that is Staggered or Stunned.
+@export var stagger_bonus_percent := 0
+## A hit of this action always shoves its target (`push_distance`), not only a stunning one.
+@export var shoves := false
+
 @export_group("Super gauge")
 ## Supers: bars of the Super gauge spent to start Their damage builds no gauge and shortens no cooldown, and they
 ## keep their own poise inside a chain.
