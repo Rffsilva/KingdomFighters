@@ -67,3 +67,7 @@ func is_form() -> bool:
 ## each such hit is a different beast's in turn (the bear taunts, the wolf makes Bleed, the cat bites for half again).
 @export var hit_taunt_ticks := 0
 @export var chimera := false
+
+## Gladiator capstones: every enemy the wearer fells makes the buff last this many seconds longer (a titan, up to
+## SimConfig.glad_kill_extend_max kills).
+@export var glad_kill_seconds := 0

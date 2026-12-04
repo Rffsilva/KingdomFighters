@@ -26,3 +26,4 @@ move_start = 2
 move_frames = 14
 pass_through = true
 next_action = ExtResource("2_ref")
+verdict_percent = 50

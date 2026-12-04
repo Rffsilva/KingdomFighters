@@ -388,6 +388,19 @@ var glad_ext_count := 0
 var glad_along_tick := -1
 var glad_done_serial := -1
 var glad_encore_tick := -1
+## Arena Quake's wall: ticks left, its centre and radius, the Sand (Mark percent) and Games (Super percent) of the Skill
+## that raised it, and the Pit (percent, the enemy kept inside, ticks left). Spear Dance: the enemies already visited.
+## Crowd's Champion: the kills that lengthened the buff.
+var glad_arena_ticks := 0
+var glad_arena_pos := Vector2i.ZERO
+var glad_arena_radius := 0
+var glad_arena_sand := 0
+var glad_arena_games := 0
+var glad_pit_ticks := 0
+var glad_pit_target := -1
+var glad_pit_percent := 0
+var glad_dance_mask := 0
+var glad_kill_count := 0
 
 
 func _init(fighter_stats: FighterStats, stat_rules: StatRules = null) -> void:
@@ -564,4 +577,5 @@ func snapshot() -> String:
 ## Whether any Gladiator state is running (the checksum only mentions it then).
 func glad_active() -> bool:
 	return (glad_open_ticks > 0 or glad_recast_ticks > 0 or glad_juggle > 0 or glad_soft_ticks > 0 or glad_thumb_ticks > 0
-		or glad_dash_px > 0 or glad_ext_count > 0 or glad_done_serial >= 0)
+		or glad_dash_px > 0 or glad_ext_count > 0 or glad_done_serial >= 0 or glad_arena_ticks > 0 or glad_pit_ticks > 0
+		or glad_dance_mask != 0 or glad_kill_count > 0)

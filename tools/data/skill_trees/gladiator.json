@@ -1038,6 +1038,388 @@
     }
    ],
    "default_capstone": "mercy_or_death"
+  },
+  "res://data/supers/spinning_titan.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Edge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "far",
+     "name": "Longer Reach",
+     "text": "+10% farther a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% of a bar cheaper a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "whirlwind_of_steel",
+     "name": "Whirlwind of Steel",
+     "text": "Eight javelins fly outward along the whole spin, each for 40% damage within 150 px.",
+     "fx": {
+      "along": 8,
+      "along_percent": 40,
+      "along_radius": 150
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "sand_devil",
+     "name": "Sand Devil",
+     "text": "The spin pulls enemies up to 25 px in at every blow, and for 3 seconds you take half the damage.",
+     "fx": {
+      "drag": 25,
+      "guard": 50,
+      "guard_seconds": 3
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "grand_entrance",
+     "name": "Grand Entrance",
+     "text": "The spin ends in a leap that hits everyone near for 150%, and the crowd's roar gives you and allies within 300 px 30% more speed for 5 seconds.",
+     "fx": {
+      "land_burst": 150,
+      "haste": 30,
+      "haste_seconds": 5,
+      "haste_radius": 300
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
+    }
+   ],
+   "default_capstone": "whirlwind_of_steel"
+  },
+  "res://data/supers/rain_of_spears.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Edge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "far",
+     "name": "Longer Reach",
+     "text": "+10% farther a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% of a bar cheaper a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "forest_of_spears",
+     "name": "Forest of Spears",
+     "text": "A ring of spears 300 px wide pens the enemies in for 8 seconds.",
+     "fx": {
+      "pen": 300,
+      "pen_seconds": 8
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "one_great_spear",
+     "name": "One Great Spear",
+     "text": "No rain: one giant spear pins the biggest enemy within 420 px, for 4 times the damage.",
+     "fx": {
+      "giant": 400,
+      "no_projectile": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "spear_dance",
+     "name": "Spear Dance",
+     "text": "You leap from enemy to enemy, up to three, with a blow at each for 70% damage.",
+     "fx": {
+      "dance": 3,
+      "dance_percent": 70
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
+    }
+   ],
+   "default_capstone": "forest_of_spears"
+  },
+  "res://data/supers/arena_quake.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Edge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Quake",
+     "text": "+10% wider a rank.",
+     "fx": {
+      "area": 10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "wall",
+     "name": "Longer Wall",
+     "text": "The wall stands 15% longer a rank.",
+     "fx": {
+      "arena_long": 15
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% of a bar cheaper a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "pit_fight",
+     "name": "Pit Fight",
+     "text": "Only the strongest enemy near stays inside with you, the rest are thrown out; you and it hit 30% harder to each other.",
+     "fx": {
+      "pit": 30
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "sandstorm",
+     "name": "Sandstorm",
+     "text": "Inside the wall enemies are Slowed and take 15% more damage.",
+     "fx": {
+      "sand": 15
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "the_games",
+     "name": "The Games",
+     "text": "Each enemy that dies inside gives the whole party 25% of a Super bar.",
+     "fx": {
+      "games": 25
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
+    }
+   ],
+   "default_capstone": "sandstorm"
+  },
+  "res://data/supers/titan_of_the_arena.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Edge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "last",
+     "name": "Longer Reign",
+     "text": "You stay a titan 15% longer a rank.",
+     "fx": {
+      "buff": 15
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% of a bar cheaper a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "colossus",
+     "name": "Colossus",
+     "text": "Twice the size: 30% more Health, and every second the titan's step quakes the ground round you for 80% of a spin blow.",
+     "fx": {
+      "buff_health": 30,
+      "pulses": 11,
+      "pulse_percent": 80,
+      "pulse_interval": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "hundred_hands",
+     "name": "Hundred Hands",
+     "text": "For 12 seconds every Combo and Unique blow throws a spear: 60% more damage.",
+     "fx": {
+      "echo_seconds": 12,
+      "echo_hit_percent": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "crowds_champion",
+     "name": "Crowd's Champion",
+     "text": "Each enemy you fell while a titan makes the titan last 2 seconds longer, up to 6 enemies.",
+     "fx": {
+      "kill_extend": 2
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
+    }
+   ],
+   "default_capstone": "crowds_champion"
+  },
+  "res://data/supers/ave_imperator.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Edge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "far",
+     "name": "Longer Reach",
+     "text": "+10% farther a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% of a bar cheaper a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "thumbs_down",
+     "name": "Thumbs Down",
+     "text": "The final cleave fells any enemy (never a boss) under half Health, and each one felled repeats the show on the next enemy within 260 px.",
+     "fx": {
+      "fell": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
+    },
+    {
+     "id": "imperial_guard",
+     "name": "Imperial Guard",
+     "text": "Four spirit legionaries fight beside you for 10 seconds.",
+     "fx": {
+      "legion": 4,
+      "legion_seconds": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "triumph",
+     "name": "Triumph",
+     "text": "Seven javelins rain along your whole dash, each for 30% damage within 70 px.",
+     "fx": {
+      "dash_along": 7,
+      "dash_along_percent": 30,
+      "dash_along_radius": 70
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    }
+   ],
+   "default_capstone": "thumbs_down"
   }
  }
 }

@@ -588,3 +588,30 @@ static func weapon_class_name(c: WeaponClass) -> String:
 @export var along_radius := 0
 ## Mercy: each enemy this Skill fells makes it go on this many px (the dash and its hitbox last that much longer).
 @export var mercy_px := 0
+## Spinning Titan: an enemy this Skill fells throws off its weapon as a blade: everyone within `felled_radius` px of it
+## takes `felled_percent` of the Skill's damage.
+@export var felled_percent := 0
+@export var felled_radius := 0
+## Arena Quake: when the Skill starts the sand rises as a wall `arena_px` px wide round the user for `arena_seconds`
+## (bodies cannot cross it). Inside it: `sand_percent` (enemies are Slowed and Marked for that percent more damage),
+## `games_percent` (each enemy that dies inside gives the party that percent of a Super bar), `pit_percent` (the
+## strongest enemy stays, the others are thrown out, and the user and it hit that percent harder to each other).
+@export var arena_px := 0
+@export var arena_seconds := 0
+@export var sand_percent := 0
+@export var games_percent := 0
+@export var pit_percent := 0
+## One Great Spear: once the Skill's startup is over one hit of `giant_percent` of its damage lands on the biggest enemy
+## within SimConfig.glad_giant_range_px.
+@export var giant_percent := 0
+## Spear Dance: the user leaps from enemy to enemy `dance_count` times (one every SimConfig.glad_dance_gap frames from
+## the end of the startup), a blow of `dance_percent` of the Skill's damage at each.
+@export var dance_count := 0
+@export var dance_percent := 0
+## Forest of Spears: a ring of rubble `pen_px` px wide for `pen_seconds` round where the Skill's projectile lands.
+@export var pen_px := 0
+@export var pen_seconds := 0
+## Ave Imperator: whoever is under half Health takes this percent more from the Skill, and with `fell` (the last blow
+## of the show) a non-boss under half Health is felled outright and the show goes on to the next enemy near it.
+@export var verdict_percent := 0
+@export var fell := false

@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"spinning_titan"
 display_name = "Spinning Titan"
-description = "A spinning advance across the arena that shreds everything it passes."
+description = "A spinning advance across the arena that you steer with the stick and that shreds everything it passes. Every enemy it fells throws off its weapon as a blade that cuts those near."
 required_class = 1
 kind = 0
 startup = 10
@@ -29,3 +29,6 @@ move_frames = 36
 invulnerable_from = 0
 invulnerable_frames = 10
 requires_strength = 3
+steer = true
+felled_percent = 60
+felled_radius = 90

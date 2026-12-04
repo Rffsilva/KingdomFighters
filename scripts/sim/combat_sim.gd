@@ -3905,6 +3905,7 @@ func _spawn_projectiles() -> void:
 			_spawn_tile(i, f, f.action.companion, p.pos)
 		if f.action.line_zone != null:
 			_lay_line_zones(i, f)
+		GladiatorRules.on_shot(self, f, p)
 		if data.familiar:
 			_dismiss_old_familiars(i, data.orbit_count)
 

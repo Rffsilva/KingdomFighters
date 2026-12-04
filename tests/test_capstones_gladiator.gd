@@ -36,6 +36,11 @@ func _init() -> void:
 		test_unyielding,
 		test_emperors_decree,
 		test_every_capstone_changes_its_skill,
+		test_spinning_titan,
+		test_rain_of_spears,
+		test_arena_quake,
+		test_titan_of_the_arena,
+		test_ave_imperator,
 		test_runs_are_deterministic,
 	]
 	if Facing.from_offset(0, 1) != SOUTH:
@@ -575,6 +580,246 @@ func _differs(a: Object, b: Object, depth: int) -> bool:
 		elif x != y:
 			return true
 	return false
+
+
+
+# --- The Supers ---
+
+const SUPERS_DIR := "res://data/supers/"
+
+
+func _super(id: String, fx: Dictionary = {}) -> ActionData:
+	return SkillUpgrades.from_fx(load(SUPERS_DIR + id + ".tres"), fx)
+
+
+func _scap(id: String, node: String) -> ActionData:
+	return _super(id, _fx(id, node, "supers"))
+
+
+## Fighter 0 uses `skill` on RT (full gauge). Rows of `others` as in _world.
+func _super_world(skill: ActionData, others: Array, str_points := 80, dex_points := 80) -> CombatSim:
+	var sim := _world(null, others, str_points, dex_points)
+	var stats := sim.fighters[0].stats
+	stats.specials = []
+	stats.supers = [skill]
+	stats.infinite_super = true
+	sim.fighters[0].super_milli = sim.super_max_milli(sim.fighters[0])
+	return sim
+
+
+func _supertick(sim: CombatSim, i: int, presses: Array, normals := []) -> void:
+	var p := SimInput.new()
+	p.super_move = presses.has(i)
+	p.normal = normals.has(i)
+	p.move_dir = SOUTH if presses.has(i) or normals.has(i) else Facing.NONE
+	var inputs: Array[SimInput] = [p]
+	for k in sim.fighters.size() - 1:
+		inputs.append(SimInput.new())
+	sim.step(inputs)
+
+
+func _superplay(sim: CombatSim, ticks: int, presses := [0], normals := []) -> Array:
+	var out := []
+	for i in ticks:
+		_supertick(sim, i, presses, normals)
+		for e in sim.events:
+			var c: Dictionary = e.duplicate()
+			c["at"] = i
+			out.append(c)
+	return out
+
+
+func _bursts(events: Array) -> int:
+	return _of_type(events, "burst").size()
+
+
+func test_spinning_titan() -> void:
+	var base := _super("spinning_titan")
+	_check(base.steer and base.felled_percent > 0, "the spin is steered and felled enemies throw their weapons")
+	var weak := [[0, 60], [0, 200]]
+	var sim := _super_world(base, weak)
+	sim.fighters[1].health_milli = 1
+	var ev := _superplay(sim, 60)
+	_check(_bursts(ev) >= 1, "a felled enemy throws off a blade")
+	var none := _super("spinning_titan")
+	none.felled_percent = 0
+	var cold := _super_world(none, weak)
+	cold.fighters[1].health_milli = 1
+	_check(_bursts(_superplay(cold, 60)) == 0, "without it, no blade")
+	# the stick turns the spin
+	var steer := _super_world(base, [[500, 500]])
+	for i in 50:
+		var p := SimInput.new()
+		p.super_move = i == 0
+		p.move_dir = SOUTH if i < 12 else Facing.from_offset(1, 0)
+		var inputs: Array[SimInput] = [p, SimInput.new()]
+		steer.step(inputs)
+	_check(_px(steer.fighters[0].pos.x) > 60, "steering turns the spin (%d px across)" % _px(steer.fighters[0].pos.x))
+	var whirl := _superplay(_super_world(_scap("spinning_titan", "whirlwind_of_steel"), [[0, 100]]), 60)
+	_check(_bursts(whirl) >= 6, "Whirlwind of Steel flings blades along the whole spin (%d)" % _bursts(whirl))
+	var devil := _super_world(_scap("spinning_titan", "sand_devil"), [[60, 70]])
+	var plain := _super_world(base, [[60, 70]])
+	_superplay(devil, 24)
+	_superplay(plain, 24)
+	_check(devil.fighters[0].buff != null and devil.fighters[0].buff.damage_taken_percent == 50, "Sand Devil: half the damage")
+	_check(_px((devil.fighters[1].pos - devil.fighters[0].pos).x) < _px((plain.fighters[1].pos - plain.fighters[0].pos).x), "and enemies are pulled in")
+	var entrance := _super_world(_scap("spinning_titan", "grand_entrance"), [[0, 150], [120, 0, 1]])
+	var eev := _superplay(entrance, 70)
+	_check(_bursts(eev) >= 1, "Grand Entrance ends in a leap that hits")
+	_check(entrance.fighters[2].buff != null and entrance.fighters[2].buff.move_speed_percent == 130, "and the roar speeds the ally near")
+
+
+func test_rain_of_spears() -> void:
+	var base := _super("rain_of_spears")
+	_check(base.recast != null and base.recast_on_start and base.zone_seconds == 8, "the spears stay planted and one can be pulled")
+	var sim := _super_world(base, [[0, 200]])
+	var ev := _superplay(sim, 60)
+	_check(sim.fighters[0].glad_recast_ticks > 0, "the rain arms the pull")
+	for i in range(60, 120):
+		_supertick(sim, i, [60])
+		for e in sim.events:
+			var c: Dictionary = e.duplicate()
+			c["at"] = i
+			ev.append(c)
+	var pulled := ev.filter(func(e): return e.get("type", "") == "hit" and str(e.get("action", "")) == "rain_of_spears_pull")
+	_check(pulled.size() == 1, "pressing again throws a spear (%d hits)" % pulled.size())
+	var late := ev.filter(func(e): return e.get("type", "") == "hit" and str(e.get("action", "")) == "rain_of_spears" and e.at > 200)
+	for i in range(120, 260):
+		_supertick(sim, i, [])
+		for e in sim.events:
+			if e.get("type", "") == "hit" and str(e.get("action", "")) == "rain_of_spears":
+				late.append(e)
+	_check(late.size() >= 2, "the planted spears keep hitting for seconds (%d late hits)" % late.size())
+	var forest := _super_world(_scap("rain_of_spears", "forest_of_spears"), [[0, 200]])
+	_superplay(forest, 60)
+	_check(forest.rubble_count() > 0, "Forest of Spears rings the place")
+	var plain := _super_world(base, [[0, 200]])
+	_superplay(plain, 60)
+	_check(plain.rubble_count() == 0, "a plain rain does not")
+	var great := _super_world(_scap("rain_of_spears", "one_great_spear"), [[0, 150], [200, 150]])
+	great.fighters[2].stats.max_health = 40000
+	great.fighters[2].health_milli = 40000 * 1000
+	_superplay(great, 40)
+	_check(_rooted(great.fighters[2]) and not _rooted(great.fighters[1]), "One Great Spear pins the biggest enemy")
+	_check(great.fighters[2].max_health() * 1000 - great.fighters[2].health_milli > 100000, "and hits hard")
+	var dance := _super_world(_scap("rain_of_spears", "spear_dance"), [[0, 150], [200, 150], [-200, 150]])
+	var dev := _superplay(dance, 80)
+	var hit_k := {}
+	for e in dev:
+		if e.get("type", "") == "hit" and e.get("attacker", -1) == 0:
+			hit_k[e.target] = true
+	_check(hit_k.size() >= 3, "Spear Dance strikes three enemies (%d)" % hit_k.size())
+
+
+func test_arena_quake() -> void:
+	var base := _super("arena_quake")
+	var sim := _super_world(base, [[0, 60]])
+	_superplay(sim, 30)
+	_check(sim.rubble_count() > 0 and sim.fighters[0].glad_arena_ticks > 0, "the sand rises as a wall")
+	for i in range(30, 560):
+		_supertick(sim, i, [])
+	_check(sim.rubble_count() == 0 and sim.fighters[0].glad_arena_ticks == 0, "and falls again after 8 seconds")
+	# nobody enters: an enemy outside the wall cannot reach the user
+	var outside := _super_world(base, [[400, 0]])
+	_superplay(outside, 30)
+	for i in range(30, 200):
+		var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
+		inputs[1].move_dir = Facing.from_offset(-1, 0)
+		outside.step(inputs)
+	_check(_px(outside.fighters[1].pos.x) > 130, "nobody enters (%d px)" % _px(outside.fighters[1].pos.x))
+	var sand := _super_world(_scap("arena_quake", "sandstorm"), [[0, 100]])
+	_superplay(sand, 60)
+	_check(sand.fighters[1].mark_ticks > 0 and _status_is(sand.fighters[1], &"slowed"), "Sandstorm slows and Marks what is inside")
+	var games := _super_world(_scap("arena_quake", "the_games"), [[0, 80], [200, 0, 1]])
+	_superplay(games, 24)
+	var before: int = games.fighters[2].super_milli
+	games.fighters[1].health_milli = 1
+	var res: Array[Dictionary] = []
+	GladiatorRules.on_kill(games, games.fighters[0], 0, games.fighters[1], 1, base, res)
+	_check(games.fighters[2].super_milli > before, "The Games: a kill inside gives the party Super (%d to %d)" % [before, games.fighters[2].super_milli])
+	var pit_skill := _scap("arena_quake", "pit_fight")
+	var pit := _super_world(pit_skill, [[0, 60], [80, 0], [-80, 0]])
+	pit.fighters[2].stats.max_health = 60000
+	pit.fighters[2].health_milli = 60000 * 1000
+	_superplay(pit, 6)
+	_check(pit.fighters[0].glad_pit_target == 2, "Pit Fight keeps the strongest")
+	var gone := 0
+	for k in [1, 3]:
+		if (pit.fighters[k].pos - pit.fighters[0].pos).length() > 200 * CombatSim.UNITS_PER_PX:
+			gone += 1
+	_check(gone == 2, "and throws the others out (%d)" % gone)
+	_check(GladiatorRules.damage(pit, pit.fighters[0], 0, pit.fighters[2], 2, pit_skill, 1000) == 1300, "you hit it 30% harder")
+	_check(GladiatorRules.damage(pit, pit.fighters[2], 2, pit.fighters[0], 0, pit_skill, 1000) == 1300, "and it hits you 30% harder")
+	_check(GladiatorRules.damage(pit, pit.fighters[1], 1, pit.fighters[0], 0, pit_skill, 1000) == 1000, "not the others")
+
+
+func test_titan_of_the_arena() -> void:
+	var base := _super("titan_of_the_arena")
+	var sim := _super_world(base, [[0, 60]])
+	_superplay(sim, 20)
+	_check(sim.fighters[0].buff != null and sim.fighters[0].buff.max_health_percent == 130 and sim.fighters[0].buff.hit_status != null, "you are a titan")
+	_check(sim.fighters[0].buff_ticks > 600, "for twelve seconds")
+	var col := _super_world(_scap("titan_of_the_arena", "colossus"), [[0, 400]])
+	var cev := _superplay(col, 600)
+	_check(_bursts(cev) >= 8, "Colossus: the titan's steps quake the ground (%d)" % _bursts(cev))
+	_check(col.fighters[0].buff.max_health_percent == 160, "and it is bigger")
+	var hands := _super_world(_scap("titan_of_the_arena", "hundred_hands"), [[0, 60]])
+	_superplay(hands, 20)
+	_check(hands.fighters[0].echo_ticks > 0 and hands.fighters[0].echo_hit_percent == 60, "Hundred Hands: every blow throws a spear")
+	var crowd := _super_world(_scap("titan_of_the_arena", "crowds_champion"), [[0, 60]])
+	_superplay(crowd, 20)
+	var left: int = crowd.fighters[0].buff_ticks
+	var res: Array[Dictionary] = []
+	GladiatorRules.on_kill(crowd, crowd.fighters[0], 0, crowd.fighters[1], 1, base, res)
+	_check(crowd.fighters[0].buff_ticks == left + 120, "Crowd's Champion: a kill adds 2 seconds (%d to %d)" % [left, crowd.fighters[0].buff_ticks])
+	for _k in 10:
+		GladiatorRules.on_kill(crowd, crowd.fighters[0], 0, crowd.fighters[1], 1, base, res)
+	_check(crowd.fighters[0].buff_ticks == left + 120 * 6, "up to six kills")
+
+
+## How many enemies a Thumbs Down felled (the \"thumb\" events with `down`).
+func _felled(events: Array) -> int:
+	var seen := {}
+	for e in events:
+		if e.get("type", "") == "thumb" and e.get("fell", false):
+			seen[e.target] = true
+	return seen.size()
+
+
+func test_ave_imperator() -> void:
+	var base := _super("ave_imperator")
+	_check(base.verdict_percent == 50 and base.next_action.verdict_percent == 50, "the emperor watches every part of the show")
+	var sim := _super_world(base, [[0, 300]])
+	sim.fighters[1].health_milli = sim.fighters[1].max_health() * 400
+	_check(GladiatorRules.damage(sim, sim.fighters[0], 0, sim.fighters[1], 1, base, 1000) == 1500, "an enemy under half Health takes 50% more")
+	sim.fighters[1].health_milli = sim.fighters[1].max_health() * 900
+	_check(GladiatorRules.damage(sim, sim.fighters[0], 0, sim.fighters[1], 1, base, 1000) == 1000, "a healthy one does not")
+	# Thumbs Down: the cleave fells everything under half Health in a row.
+	var rows := [[0, 120], [0, 190], [0, 260], [0, 330]]
+	var down := _super_world(_scap("ave_imperator", "thumbs_down"), rows)
+	var plain := _super_world(base, rows)
+	var down_ev := []
+	var plain_ev := []
+	for s in [down, plain]:
+		for k in [1, 2, 3, 4]:
+			s.fighters[k].health_milli = s.fighters[k].max_health() * 450
+		(down_ev if s == down else plain_ev).append_array(_superplay(s, 140))
+	var dead_down := _felled(down_ev)
+	var dead_plain := _felled(plain_ev)
+	_check(dead_down > dead_plain and dead_down >= 3, "Thumbs Down fells the row (%d vs %d)" % [dead_down, dead_plain])
+	# a boss is never felled
+	var boss := _super_world(_scap("ave_imperator", "thumbs_down"), [[0, 120]])
+	_check(down.fighters[0].supers()[0].next_action.next_action.fell or down.fighters[0].supers()[0].next_action.fell, "the last blow of the show carries it")
+	_check(boss.fighters[0].supers()[0].fell == false, "and only the last")
+	var guard := _super_world(_scap("ave_imperator", "imperial_guard"), [[0, 300]])
+	_superplay(guard, 20)
+	var legion := guard.projectiles.filter(func(p): return p.action.projectile.familiar)
+	_check(legion.size() == 4, "Imperial Guard: four legionaries (%d)" % legion.size())
+	var triumph := _super_world(_scap("ave_imperator", "triumph"), [[0, 200]])
+	var tev := _superplay(triumph, 80)
+	_check(_bursts(tev) >= 6, "Triumph: javelins along the dash (%d)" % _bursts(tev))
+	var cold := _super_world(base, [[0, 200]])
+	_check(_bursts(_superplay(cold, 80)) == 0, "a plain dash has none")
 
 
 func test_runs_are_deterministic() -> void:

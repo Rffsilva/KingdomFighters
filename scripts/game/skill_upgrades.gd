@@ -345,6 +345,7 @@ static func _copy(skill: ActionData, fx: Dictionary, head: bool, depth := 0) -> 
 		a.next_action = _copy(skill.next_action, chain, false, depth + 1)
 	if depth == 0:
 		_druid_chain(a, fx)
+		_glad_chain(a, fx)
 	if depth == 0 and int(fx.get("aftershock", 0)) > 0:
 		_append_aftershock(a, int(fx.aftershock))
 	if depth == 0 and fx.get("wave", false) and a.projectile != null and a.projectile.speed > 0:
@@ -1314,6 +1315,38 @@ static func _apply_gladiator_fx(a: ActionData, fx: Dictionary, source: ActionDat
 		_name_tile(leap, "recast", fx, source)
 		a.recast = leap
 		a.recast_seconds = int(fx.leap_to)
+	# Super ideas: a pen of rubble where the rain lands, one giant spear, a dance, the arena's capstones.
+	if int(fx.get("pen", 0)) > 0 and p != null:
+		a.pen_px = int(fx.pen)
+		a.pen_seconds = int(fx.get("pen_seconds", 8))
+	if int(fx.get("giant", 0)) > 0:
+		a.giant_percent = int(fx.giant)
+	if fx.get("no_projectile", false):
+		a.projectile = null
+		a.recast = null
+		a.zone_seconds = 0
+	if int(fx.get("dance", 0)) > 0:
+		a.dance_count = int(fx.dance)
+		a.dance_percent = int(fx.get("dance_percent", 70))
+	if int(fx.get("sand", 0)) > 0 and a.arena_px > 0:
+		a.sand_percent = int(fx.sand)
+	if int(fx.get("games", 0)) > 0 and a.arena_px > 0:
+		a.games_percent = int(fx.games)
+	if int(fx.get("pit", 0)) > 0 and a.arena_px > 0:
+		a.pit_percent = int(fx.pit)
+	if int(fx.get("arena_long", 0)) != 0 and a.arena_seconds > 0:
+		a.arena_seconds = _pct(a.arena_seconds, int(fx.arena_long))
+	# A titan: bigger (more Health), and every kill makes it last longer.
+	if a.self_buff != null and (int(fx.get("buff_health", 0)) > 0 or int(fx.get("kill_extend", 0)) > 0):
+		var titan: BuffData = a.self_buff.duplicate()
+		titan.max_health_percent += int(fx.get("buff_health", 0))
+		titan.glad_kill_seconds = int(fx.get("kill_extend", 0))
+		a.self_buff = titan
+	# Four spirit legionaries that come with the Skill and fight beside the user.
+	if int(fx.get("legion", 0)) > 0 and p != null:
+		a.companion = _legion_tile(a, fx)
+		a.companion_at_end = false
+		_name_tile(a.companion, "companion", fx, source)
 	# The buff of a Skill like Unyielding: no bonus damage, speed in place of poise, a half share for allies near.
 	if a.self_buff != null and (fx.get("no_bonus", false) or int(fx.get("wind", 0)) > 0 or int(fx.get("roar", 0)) > 0):
 		var b: BuffData = a.self_buff.duplicate()
@@ -1333,6 +1366,52 @@ static func _apply_gladiator_fx(a: ActionData, fx: Dictionary, source: ActionDat
 			half.action_speed_percent = 100 + (b.action_speed_percent - 100) / 2
 			a.buff_radius = int(fx.roar)
 			a.buff_ally = half
+
+
+## Imperial Guard's spirit legionaries: SEEK familiars that hunt beside the user (`legion` of them for `legion_seconds`).
+static func _legion_tile(a: ActionData, fx: Dictionary) -> ActionData:
+	var t := _plain_tile(a, "_legion")
+	t.damage_percent = int(fx.get("legion_percent", 40))
+	t.hitstop = 8
+	var zp := ProjectileData.new()
+	zp.motion = ProjectileData.Motion.SEEK
+	zp.familiar = true
+	zp.familiar_look = &"wisp"
+	zp.speed = 260
+	zp.lifetime = int(fx.get("legion_seconds", 10)) * CombatSim.TICKS_PER_SECOND
+	zp.radius = 18
+	zp.max_hits = 12
+	zp.hit_interval = 36
+	zp.seek_range = 420
+	zp.orbit_radius = 60
+	zp.orbit_turn = 1
+	zp.orbit_count = int(fx.legion)
+	zp.spawn_distance = 0
+	t.projectile = zp
+	return t
+
+
+## The Gladiator's chain effects, once the copies of a Skill's chain are built: the last blow's `fell` (Thumbs Down) and
+## the blades along the dash (`dash_along`, Triumph): the dash is the first action of the chain that moves.
+static func _glad_chain(a: ActionData, fx: Dictionary) -> void:
+	if not (fx.get("fell", false) or int(fx.get("dash_along", 0)) > 0):
+		return
+	var node := a
+	var tail := a
+	var dash: ActionData = null
+	var depth := 0
+	while node.next_action != null and depth < 4:
+		node = node.next_action
+		depth += 1
+		tail = node
+		if dash == null and node.move_frames > 0 and node.move_distance > 0:
+			dash = node
+	if fx.get("fell", false) and tail != a:
+		tail.fell = true
+	if int(fx.get("dash_along", 0)) > 0 and dash != null:
+		dash.along_count = int(fx.dash_along)
+		dash.along_percent = int(fx.get("dash_along_percent", 30))
+		dash.along_radius = int(fx.get("dash_along_radius", 70))
 
 
 ## Alpha (`finish_bites`): the last blow of a barrage (the end of its next_action chain, already a copy) bites this
