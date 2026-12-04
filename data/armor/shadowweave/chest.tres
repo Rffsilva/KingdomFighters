@@ -14,4 +14,5 @@ glancing_percent = 7
 weight = 4
 requirement = 15
 tier = 2
+cut = &"blade"
 scaling = 25

@@ -11,6 +11,7 @@ rarity = 0
 armor_type = 8
 requirement = 30
 tier = 3
+cut = &"blade"
 barrier = 25
 glancing_percent = 4
 weight = 2

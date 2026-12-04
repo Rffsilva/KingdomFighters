@@ -14,4 +14,5 @@ health_percent = 2
 weight = 1
 requirement = 15
 tier = 2
+cut = &"reaper"
 scaling = 25

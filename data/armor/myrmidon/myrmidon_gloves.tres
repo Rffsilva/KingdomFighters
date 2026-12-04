@@ -11,6 +11,7 @@ rarity = 0
 armor_type = 5
 requirement = 30
 tier = 3
+cut = &"skirmisher"
 defense = 1
 glancing_percent = 2
 weight = 3

@@ -23,6 +23,8 @@ var speed_percent := 100
 ## fixed when fired.
 var damage_milli := 0
 var ticks_left := 0
+## Frames a gear cut's Control line added to a ground zone's life (it lives `lifetime + life_extra` in all).
+var life_extra := 0
 var hits_left := 1
 ## Frames before it can hit again.
 var cooldown := 0

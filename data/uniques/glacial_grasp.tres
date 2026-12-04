@@ -7,6 +7,7 @@ script = ExtResource("1_script")
 id = &"glacial_grasp"
 unique_id = &"glacial_grasp"
 rarity = 3
+cut = &"battle_priest"
 display_name = "Glacial Grasp"
 slot = 1
 armor_type = 4

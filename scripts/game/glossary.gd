@@ -464,13 +464,13 @@ static func _lands() -> String:
 static func _attributes(h: Color) -> String:
 	var t: AttributeTable = GearAttributes.TABLE
 	var text := _section("Attributes and upgrade levels", h, "Gear gives its own values (damage, defense, Barrier, Health...), and its attributes and the levels the Celestial Blacksmith adds make it stronger.") + """Armor gives defense, Barrier, Delayed damage or Health by its type, and weapons their damage; [b]attributes[/b] are what makes two pieces of one tier differ. Gear comes in three rarities: [b]Normal[/b] has %d attributes, [b]Uncommon[/b] %d and [b]Rare[/b] %d. A piece rolls its attributes when it drops and keeps them.
-[b]Weapon attributes[/b] Decrease the costs you pay a lot of (a percentage) or change what your hits do, and work on either your attacks (the weapon they are on) or your Skills; they are worth %d%% on a two-handed weapon. [b]Armor attributes[/b] mostly Add something you have little of (Health, Mana, Barrier, Thorns) and work whichever piece they are on; [b]Bulwark[/b] Increases everything the piece gives (its Armor, Barrier, Delayed damage and Health). [b]Thorns[/b] hurt whoever hits you in melee, and [b]Barbs[/b] make your own hits deal a share of your Thorns. Each comes small, medium or large.
+There are twelve attributes, six for weapons and six for armor. [b]Weapon attributes[/b] Increase something about your attacks and Skills alike (damage, healing, speed, threat) and are worth %d%% on a two-handed weapon. [b]Armor attributes[/b] Add something you have little of (Health, Mana) or Increase how fast it comes back, and work whichever piece they are on; [b]Bulwark[/b] Increases everything the piece gives (its Armor, Barrier, Delayed damage and Health). Each comes small, medium or large. A drop leans toward attributes that go with its cut (a Damage cut rolls Power more often, a Health cut Vitality and Regrowth), and a weapon toward the cut you wear most. Pieces you already own that had an older attribute show its heir at the same size.
 [table=4][cell][b]Attribute[/b]   [/cell][cell][b]Works on[/b]   [/cell][cell][b]Effect[/b]   [/cell][cell][b]Small, medium, large[/b][/cell]""" % [
 		t.slots(0), t.slots(1), t.slots(2), t.two_handed_percent]
 	for g in t.attributes:
 		if g.retired_into != &"":
 			continue
-		var scope := "Attacks" if g.scope == AttributeData.Scope.ATTACKS else ("Skills" if g.scope == AttributeData.Scope.SKILLS else "Armor")
+		var scope := "Weapon" if g.face == AttributeData.Face.WEAPON else "Armor"
 		var values := PackedStringArray()
 		for k in AttributeTable.SIZES:
 			values.append(g.value_text(k))
@@ -718,4 +718,11 @@ From +%d the piece's colors are at their most intense, from +%d a shine crosses 
 		t.intensity_until_level, t.intensity_until_level,
 		chaos_from, t.max_level, t.success_percent[chaos_from - 1],
 		t.extra_jewel_percent[0], t.extra_jewel_percent[1], t.extra_jewel_percent[2], t.max_success_percent,
-		t.intensity_until_level, t.shine_from_level, t.glow_from_level]
+		t.intensity_until_level, t.shine_from_level, t.glow_from_level] + "\n" + _cuts()
+
+
+## The Cuts and set bonuses entry (docs/content/gear-cuts-spec.md): what a cut is, the set bonus, the Recut tab.
+static func _cuts() -> String:
+	var c: CutTable = GearCuts.TABLE
+	return "[b]Cuts and set bonuses[/b]: class armor comes in cuts, one for each play style of the class. A cut adds two lines to a piece, such as Healing and Mana, as a share of a full set: %d%% to %d%% from tier 1 to tier 4 for the main line, half of that for the small one. Wear 2 or 4 pieces of one cut, whatever their tiers, for its set bonus. Your starting gear already has your class's own cut and Equip best keeps to the cut you wear most. The Celestial Blacksmith's Recut tab changes a piece to another cut of your class for %d gold a tier: its attributes, rarity and level stay. A boss unique keeps its cut." % [
+		c.full_set_percent_by_tier[0], c.full_set_percent_by_tier[c.full_set_percent_by_tier.size() - 1], c.recut_gold_per_tier]

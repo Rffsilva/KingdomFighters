@@ -65,6 +65,14 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level:
 	# A character's first clear of a Depth pays its jewel on top (not rolled).
 	if deep_first_clear and DEEP.first_clear_pays(deep_depth):
 		loot.jewels[DEEP.first_clear_jewel] += DEEP.first_clear_jewels
+	# Gear cuts: every class armor piece rolls its cut from a seed of its own, so the rest of the chest is the same.
+	var cut_rng := DungeonRng.new(dungeon_seed * 53 + slot * 3571 + 5)
+	var lean_rng := DungeonRng.new(dungeon_seed * 59 + slot * 2713 + 11)
+	for piece in loot.gear:
+		piece.cut = roll_cut(cut_rng, config, piece.item, stats)
+		# The attributes lean toward the cut the piece came out with: a recut piece rolls them again.
+		if piece.cut != &"" and piece.cut != piece.item.cut:
+			piece.attributes = _roll_attributes(lean_rng, config, piece.item, piece.rarity, stats, piece.cut)
 	loot.gold = config.gold_for(monster_level, level, int(bonus.get("gold_percent", 100)))
 	if deep_depth > 0:
 		loot.gold = loot.gold * DEEP.gold_percent(deep_depth) / 100
@@ -124,29 +132,58 @@ static func _roll_unique(loot: ChestLoot, config: ChestConfig, boss_id: StringNa
 		return
 	loot.unique_rolls[boss_id] = true
 	var piece := LootItem.new(u.piece, 3, u.archetype)
-	piece.attributes = _roll_attributes(rng, config, u.piece, 3, stats)
+	piece.attributes = _roll_attributes(rng, config, u.piece, 3, stats, &"", u.archetype)
 	loot.gear.append(piece)
 	if not act_boss:
 		loot.unique_dropped = true
 
 
-## How likely an attribute kind is among the kinds of its face: 100, or the lean
-## for a weapon attribute that works on how `stats` fights (Skills with a Magic
-## or Holy main hand, attacks otherwise).
-static func _attribute_weight(config: ChestConfig, attribute: AttributeData, face: int, stats: FighterStats) -> int:
-	if stats == null or face != AttributeData.Face.WEAPON or stats.main_hand() == null:
-		return 100
-	var types := stats.main_hand().types()
-	var caster := types.has(ActionData.WeaponClass.MAGIC) or types.has(ActionData.WeaponClass.HOLY)
-	var fits := attribute.scope == (AttributeData.Scope.SKILLS if caster else AttributeData.Scope.ATTACKS)
-	return config.attribute_lean_percent if fits else 100
+## The cut lines a roll leans toward (GearCuts lines): an armor piece's own cut's two lines, a weapon's the lines of
+## the cut `stats` wears most (the class default when it wears none; `archetype` is the weapon's class). A piece of a
+## cut-less class, or a weapon with no `archetype`, leans toward nothing.
+static func lean_lines(item: Resource, cut: StringName, archetype: StringName, stats: FighterStats) -> Array[StringName]:
+	var c: CutData = null
+	if item is ArmorData:
+		c = GearCuts.TABLE.of(cut if cut != &"" else item.cut)
+	elif archetype != &"":
+		c = favored_cut(archetype, stats)
+	var out: Array[StringName] = []
+	if c != null:
+		out.append(c.main_line)
+		if c.small_line != c.main_line:
+			out.append(c.small_line)
+	return out
+
+
+## The cut of class `archetype` that `stats` wears most, or the class's default one when it wears none.
+static func favored_cut(archetype: StringName, stats: FighterStats) -> CutData:
+	var favored := GearCuts.TABLE.default_of(archetype)
+	if stats == null:
+		return favored
+	var most := 0
+	var worn := stats.armor()
+	for c in GearCuts.TABLE.of_archetype(archetype):
+		var n := GearCuts.count(worn, c.id)
+		if n > most:
+			most = n
+			favored = c
+	return favored
+
+
+## How likely an attribute kind is among the kinds of its face: 100, or the lean percent for a kind that matches one of
+## `lines` (its `lean_lines`).
+static func _attribute_weight(config: ChestConfig, attribute: AttributeData, lines: Array[StringName]) -> int:
+	for line in attribute.lean_lines:
+		if lines.has(line):
+			return config.attribute_lean_percent
+	return 100
 
 
 ## The attributes (codes) a piece of `item` rolls for `rarity`: one per
 ## attribute it has (Normal 0, Uncommon 1, Rare 2), each a different kind of the
 ## piece's face, then a size, from the dungeon seed like everything in the chest.
 static func _roll_attributes(rng: DungeonRng, config: ChestConfig, item: Resource, rarity: int,
-		stats: FighterStats) -> Array[int]:
+		stats: FighterStats, cut: StringName = &"", archetype: StringName = &"") -> Array[int]:
 	var out: Array[int] = []
 	var table: AttributeTable = config.attribute_table
 	if table == null:
@@ -154,12 +191,13 @@ static func _roll_attributes(rng: DungeonRng, config: ChestConfig, item: Resourc
 	var face := AttributeData.Face.WEAPON if item is WeaponData else AttributeData.Face.ARMOR
 	var kinds := table.kinds_of_face(face)
 	var sizes := ChestConfig.as_weights(config.attribute_weights)
+	var lines := lean_lines(item, cut, archetype, stats)
 	for n in table.slots(rarity):
 		if kinds.is_empty():
 			break
 		var weights := {}
 		for k in kinds.size():
-			weights[k] = _attribute_weight(config, table.attributes[kinds[k]], face, stats)
+			weights[k] = _attribute_weight(config, table.attributes[kinds[k]], lines)
 		var pick: int = rng.pick_weighted(weights)
 		var size: int = rng.pick_weighted(sizes)
 		out.append(table.code(kinds[pick], size))
@@ -185,8 +223,25 @@ static func _roll_piece(rng: DungeonRng, config: ChestConfig, pool: GearPool, ti
 		return null
 	rarity = maxi(rarity, min_rarity)
 	var piece := LootItem.new(item, rarity, entry.archetype)
-	piece.attributes = _roll_attributes(rng, config, item, rarity, stats)
+	piece.attributes = _roll_attributes(rng, config, item, rarity, stats, &"", entry.archetype)
 	return piece
+
+
+## The cut a dropped `item` rolls (docs/content/gear-cuts-spec.md): one of its class's cuts, the one `stats` wears most
+## (the class's default when it wears none of them) at `ChestConfig.cut_lean_percent` against 100 for the others.
+## `&""` for a weapon, a piece with no cut or a boss unique (its cut is data).
+static func roll_cut(rng: DungeonRng, config: ChestConfig, item: Resource, stats: FighterStats) -> StringName:
+	if not item is ArmorData or item.unique_id != &"":
+		return &""
+	var own := GearCuts.cut_of(item)
+	if own == null:
+		return &""
+	var options := GearCuts.TABLE.of_archetype(own.archetype)
+	var favored := favored_cut(own.archetype, stats)
+	var weights := {}
+	for k in options.size():
+		weights[k] = config.cut_lean_percent if options[k] == favored else 100
+	return options[rng.pick_weighted(weights)].id
 
 
 ## The slots the Gambler sells (docs/design/loot-drops.md, the Gambler).
@@ -218,7 +273,8 @@ static func gamble(config: ChestConfig, pool: GearPool, archetype: StringName, s
 		return null
 	var rarity: int = rng.pick_weighted(lean_rare(ChestConfig.as_weights(config.rarity_row(config.gamble_depth)), rare_percent))
 	var piece := LootItem.new(item, rarity, archetype)
-	piece.attributes = _roll_attributes(rng, config, item, rarity, stats)
+	piece.cut = roll_cut(DungeonRng.new(seed_value * 53 + slot * 3571 + 5), config, item, stats)
+	piece.attributes = _roll_attributes(rng, config, item, rarity, stats, piece.cut, archetype)
 	return piece
 
 

@@ -13,4 +13,5 @@ defense = 9
 weight = 8
 requirement = 30
 tier = 2
+cut = &"reaver"
 scaling = 25

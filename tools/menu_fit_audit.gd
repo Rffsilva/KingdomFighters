@@ -520,6 +520,14 @@ func _case(which: String) -> void:
 				tabs = m.get_script().get_base_script().get_script_constant_map().get("Tab", {}).values()
 			if which == "armory":
 				tabs = []  # one page: Tab.SKILLS and Tab.BOOK are dead names
+			if which == "blacksmith":
+				# The Recut tab, on a piece with a cut.
+				m.show_tab(m.RECUT_TAB)
+				var pieces: Array = m.recut_pieces()
+				if not pieces.is_empty():
+					m._select(pieces[0])
+					m._refresh(false)
+				await _check("blacksmith_recut", m)
 			for t in tabs:
 				if t == tabs[0]:
 					continue

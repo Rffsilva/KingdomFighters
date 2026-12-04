@@ -123,6 +123,7 @@ const TERM_ICONS := {
 	"Jewel of Chance": ["res://art/icons/loot/jewel_chance.png", &""],
 	"Jewel of Chaos": ["res://art/icons/loot/jewel_chaos.png", &""],
 	"Insurance": ["res://art/icons/loot/gold_coin.png", &""],
+	"Cuts and set bonuses": ["res://art/icons/loot/jewel_upgrade.png", &""],
 	"Uniques": ["rank:boss", &""],
 	"The loop": ["res://art/icons/menu/continue.png", &""],
 	"Where things are": ["res://art/icons/menu/kingdom.png", &""],
@@ -642,11 +643,11 @@ const ATTRIBUTE_ICONS := {
 	"ADD_BARRIER_REFILL": ["res://art/icons/skills/sigil.png", &"grace"], "ADD_SUPER_WHEN_HIT": ["res://art/icons/skills/shockwave.png", &"grace"],
 	"REDUCE_STATUS_TIME": ["res://art/icons/cards/boon_recovery.png", &""], "ADD_MAX_POISE": ["res://art/icons/cards/axis_poise.png", &""],
 	"ADD_POTION_HEALING": ["res://art/icons/loot/potion_health.png", &""],
+	"INCREASE_DAMAGE": ["res://art/icons/skills/crash.png", &"grace"], "INCREASE_MANA_REFILL": ["res://art/ui/buffs/mana.svg", &""],
 }
 ## The attributes' groups: what they work on, its picture and its name.
 const ATTRIBUTE_SCOPES := [
-	[AttributeData.Scope.ATTACKS, "res://art/icons/slots/main_hand.png", "On a weapon, for its attacks"],
-	[AttributeData.Scope.SKILLS, "res://art/icons/skills/fireball.png", "On a weapon, for your Skills"],
+	[AttributeData.Scope.ATTACKS, "res://art/icons/slots/main_hand.png", "On a weapon, for its attacks and your Skills"],
 	[AttributeData.Scope.BODY, "res://art/icons/slots/chest.png", "On armor"],
 ]
 

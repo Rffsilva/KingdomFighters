@@ -14,4 +14,5 @@ health_percent = 2
 weight = 3
 requirement = 15
 tier = 2
+cut = &"zeal"
 scaling = 25

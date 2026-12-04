@@ -146,6 +146,8 @@ func _build_overview(f: FighterState) -> void:
 	_content.add_child(flow)
 	var rows := CharacterStats.rows(f.stats, _sim.rules, _sim.config)
 	for group in CharacterStats.GROUPS:
+		if not rows.any(func(r): return r.group == group):
+			continue
 		var card := _card(group, GROUP_HINTS.get(group, ""), flow)
 		card.custom_minimum_size.x = CARD_WIDTH
 		var grid := GridContainer.new()

@@ -171,7 +171,7 @@ func max_health(s: FighterStats) -> int:
 	# The flat parts (base, levels, Add Health attributes) grow by the armor's Percent
 	# Health, then by the race and co-op percentages.
 	var flat := s.max_health + health_per_level * levels_past_first(s) + s.armor_health(self) + eff(s.vitality) * health_per_point / 1000
-	return flat * (100 + s.armor_health_percent(self)) / 100 * s.health_percent() * coop_percent(s, coop_health_percent_per_player) / 10000
+	return GearCuts.more(flat * (100 + s.armor_health_percent(self)) / 100 * s.health_percent() * coop_percent(s, coop_health_percent_per_player) / 10000, s.cut_line(GearCuts.HEALTH))
 
 
 ## A Boss's damage percent for its party (see `boss_party_damage_percent_per_player`); 100 for all else.
@@ -264,13 +264,13 @@ func poise_permille(s: FighterStats) -> int:
 func max_mana(s: FighterStats) -> int:
 	if not s.has_mana():
 		return 0
-	return (s.max_mana + mana_per_level * levels_past_first(s) + eff(s.intelligence) * mana_per_point / 1000
-		+ s.armor_attribute(AttributeData.Effect.ADD_MAX_MANA)) * s.mana_percent() / 100
+	return GearCuts.more((s.max_mana + mana_per_level * levels_past_first(s) + eff(s.intelligence) * mana_per_point / 1000
+		+ s.armor_attribute(AttributeData.Effect.ADD_MAX_MANA)) * s.mana_percent() / 100, s.cut_line(GearCuts.MANA))
 
 
 ## Mana refilled a second, in thousandths: max Mana over mana_regen_seconds (a percent of the bar, whatever the stats).
 func mana_regen_milli_per_second(s: FighterStats) -> int:
-	return max_mana(s) * 1000 / mana_regen_seconds
+	return max_mana(s) * 1000 / mana_regen_seconds * (100 + s.armor_attribute(AttributeData.Effect.INCREASE_MANA_REFILL)) / 100
 
 
 ## Super gauge gain for the fighter's level, in percent: from

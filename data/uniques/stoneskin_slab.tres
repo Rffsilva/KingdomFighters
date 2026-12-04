@@ -7,6 +7,7 @@ script = ExtResource("1_script")
 id = &"stoneskin_slab"
 unique_id = &"stoneskin_slab"
 rarity = 3
+cut = &"warden"
 display_name = "Stoneskin Slab"
 slot = 2
 armor_type = 4

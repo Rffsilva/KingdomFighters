@@ -62,8 +62,11 @@ static func to_dict(chest: AccountChest) -> Dictionary:
 static func _pieces_to_array(list: Array[LootItem]) -> Array:
 	var out := []
 	for p in list:
-		out.append({"path": GearInstance.source_of(p.item), "rarity": p.rarity, "archetype": String(p.archetype),
-			"attributes": p.attributes.duplicate(), "level": p.gear_level})
+		var entry := {"path": GearInstance.source_of(p.item), "rarity": p.rarity, "archetype": String(p.archetype),
+			"attributes": p.attributes.duplicate(), "level": p.gear_level}
+		if p.effective_cut() != &"":
+			entry["cut"] = String(p.effective_cut())
+		out.append(entry)
 	return out
 
 
@@ -117,4 +120,7 @@ static func _pieces_from_array(list: Array, into: Array[LootItem], chest: Accoun
 		var loot := LootItem.new(GearInstance.base_of(item), rarity, StringName(str(e.get("archetype", ""))))
 		loot.attributes = GearInstance.valid_attributes(item, rarity, e.get("attributes", e.get("gems", [])))
 		loot.gear_level = clampi(int(e.get("level", 0)), 0, GearLevels.TABLE.max_level)
+		# A cut that is not one of the piece's class (or none saved) loads as the data piece's own.
+		if item is ArmorData:
+			loot.cut = GearCuts.valid_cut(item, StringName(str(e.get("cut", ""))))
 		into.append(loot)

@@ -18,7 +18,10 @@ var _icon: ItemIcon
 var _name: Label
 var _sub: Label
 var _type: Label
+var _cut_row: HBoxContainer
 var _rows_box: VBoxContainer
+var _bonus_box: VBoxContainer
+var _bonuses: Array[Dictionary] = []
 var _chips_box: HFlowContainer
 var _attrs: HFlowContainer
 var _state: Label
@@ -52,9 +55,15 @@ func _init() -> void:
 	_type.add_theme_font_size_override("font_size", 14)
 	_type.add_theme_color_override("font_color", STYLE.staggered)
 	words.add_child(_type)
+	_cut_row = HBoxContainer.new()
+	_cut_row.name = "CutRow"
+	words.add_child(_cut_row)
 	_rows_box = VBoxContainer.new()
 	_rows_box.add_theme_constant_override("separation", 2)
 	add_child(_rows_box)
+	_bonus_box = VBoxContainer.new()
+	_bonus_box.name = "SetBonuses"
+	add_child(_bonus_box)
 	_chips_box = HFlowContainer.new()
 	_chips_box.add_theme_constant_override("h_separation", 12)
 	_chips_box.add_theme_constant_override("v_separation", 2)
@@ -81,6 +90,17 @@ func chips() -> Array[Dictionary]:
 	return _chips
 
 
+## The set bonuses the swap gains or loses, as shown: {cut, need, text, gained}.
+func bonus_changes() -> Array[Dictionary]:
+	return _bonuses
+
+
+## The play style chip's text ("" when the piece has no cut).
+func cut_chip_text() -> String:
+	var chip := _cut_row.get_node_or_null("CutChip")
+	return chip.text if chip != null else ""
+
+
 ## The state line's text.
 func state_text() -> String:
 	return _state.text
@@ -102,6 +122,7 @@ func show_gear(item, worn, now_stats: FighterStats, preview_stats: FighterStats,
 	var r := rules if rules != null else (CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new())
 	var same: bool = piece != null and old != null and (piece == old or item == worn)
 	_fill_rows(piece, _versus(same, old), now_stats, preview_stats, r, full)
+	_fill_bonuses(piece, same or not full, now_stats, preview_stats)
 	_fill_chips(piece, now_stats if full else null, full)
 	_foot(item, state, state_bad)
 
@@ -114,6 +135,7 @@ func show_plain(item, stats: FighterStats = null, state := "", state_bad := fals
 	_head(piece)
 	var r := rules if rules != null else (CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new())
 	_fill_rows(piece, null, stats, stats, r)
+	_fill_bonuses(piece, true, null, null)
 	_fill_chips(piece, stats)
 	_foot(item, state, state_bad)
 
@@ -124,6 +146,9 @@ func clear() -> void:
 	_chips.clear()
 	_clear(_rows_box)
 	_clear(_chips_box)
+	_clear(_bonus_box)
+	_bonuses.clear()
+	_clear(_cut_row)
 	_clear(_attrs)
 	_icon.set_empty(0)
 	_name.text = ""
@@ -146,6 +171,11 @@ static func _instance(item):
 
 func _head(piece) -> void:
 	_clear(_chips_box)
+	_clear(_cut_row)
+	if piece is ArmorData:
+		var chip := CutView.chip(piece, 14)
+		if chip != null:
+			_cut_row.add_child(chip)
 	if piece == null:
 		_icon.set_empty(0)
 		_name.text = "Empty"
@@ -203,6 +233,7 @@ func _fill_rows(piece, old, now_stats: FighterStats, preview: FighterStats, rule
 		var barrier_was := _worth(was_armor, was_armor.barrier if was_armor else 0, s, rules)
 		if barrier_now > 0 or barrier_was > 0:
 			_row("barrier", "Barrier", barrier_was, barrier_now, plain)
+		_cut_rows(piece, was_armor, plain)
 		if full:
 			_row("weight", "Weight", was_armor.weight if was_armor else 0, piece.weight, plain, true)
 		if not plain and full:
@@ -217,6 +248,41 @@ func _fill_rows(piece, old, now_stats: FighterStats, preview: FighterStats, rule
 			_row("health", "Health", hp_now, hp_after, false)
 
 
+## One row per cut line either piece gives: `piece`'s against `was`'s (hundredths of a percent, shown as percent).
+func _cut_rows(piece: ArmorData, was: ArmorData, plain: bool) -> void:
+	var lines := {}
+	for p in [piece, was]:
+		for l in CutView.piece_lines(p):
+			lines[l.line] = true
+	for line in GearCuts.LINES:
+		if not lines.has(line):
+			continue
+		var a := GearCuts.piece_line(was, line) if was != null else 0
+		var b := GearCuts.piece_line(piece, line)
+		_row("cut_%s" % line, CutView.LINE_NAMES[line], a, b, plain, false, "+%s" % _pct(b) if b > 0 else "0%", false, "+%s" % _pct(a) if a > 0 else "0%", true)
+
+
+static func _pct(hundredths: int) -> String:
+	return "%s%%" % String.num(hundredths / 100.0, 1)
+
+
+## The set bonuses `piece` gains or loses against what is worn (nothing for the worn piece itself or a plain card).
+func _fill_bonuses(piece, none: bool, now_stats: FighterStats, preview: FighterStats) -> void:
+	_bonuses.clear()
+	_clear(_bonus_box)
+	if none or not piece is ArmorData or now_stats == null or preview == null:
+		return
+	_bonuses = CutView.bonus_changes(now_stats.active_armor(), preview.active_armor())
+	for b in _bonuses:
+		var l := Label.new()
+		l.name = "Bonus_%s_%d" % [b.cut.id, b.need]
+		l.text = "%s %s" % ["Gains" if b.gained else "Loses", CutView.bonus_text(b)]
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_font_size_override("font_size", 14)
+		l.add_theme_color_override("font_color", STYLE.stamina if b.gained else STYLE.health)
+		_bonus_box.add_child(l)
+
+
 ## Piece `p`'s value of one of its stats for a wearer `s`.
 static func _worth(p: ArmorData, value: int, s: FighterStats, rules: StatRules) -> int:
 	return p.scaled(value, s, rules) if p != null else 0
@@ -228,12 +294,12 @@ static func _hits(w: WeaponData, s: FighterStats, rules: StatRules) -> Array:
 
 ## Adds one row (and its view). `lower_better`: a smaller number is the better one.
 func _row(key: String, label: String, old_value: int, new_value: int, plain: bool, lower_better := false,
-		new_text := "", over := false) -> Dictionary:
+		new_text := "", over := false, old_text := "", hundredths := false) -> Dictionary:
 	var d := new_value - old_value
 	var better := 0 if d == 0 or plain else (1 if (d > 0) != lower_better else -1)
-	var row := {"key": key, "label": label, "old": str(old_value), "new": new_text if new_text != "" else str(new_value), "old_value": old_value,
+	var row := {"key": key, "label": label, "old": old_text if old_text != "" else str(old_value), "new": new_text if new_text != "" else str(new_value), "old_value": old_value,
 		"new_value": new_value, "delta": d, "better": better, "plain": plain, "over": over,
-		"delta_text": ("%s%d" % ["+" if d > 0 else "-", absi(d)]) if d != 0 else ""}
+		"delta_text": (("%s%s" % ["+" if d > 0 else "-", _pct(absi(d))]) if hundredths else ("%s%d" % ["+" if d > 0 else "-", absi(d)])) if d != 0 else ""}
 	_rows.append(row)
 	_rows_box.add_child(_row_view(row))
 	return row
