@@ -2,18 +2,19 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/specials/gut_cleave_hatchet.tres" id="3_ref"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"gut_cleave"
-display_name = "Gut Cleave"
-description = "A rising cleave that opens a bleeding wound and lifts the enemy off their feet."
+display_name = "Cleave and Cast"
+description = "A rising cleave opens a bleeding wound and lifts the enemy for half a second (Strength), then a hatchet is thrown into it (Precision)."
 required_class = 1
 kind = 0
 startup = 12
 active = 4
 recovery = 22
-damage_percent = 110
+damage_percent = 80
 poise = 0
 hitstop = 12
 reach = 56
@@ -24,3 +25,6 @@ is_special = true
 mana_cost = 30
 hit_status = ExtResource("2_ref")
 requires_strength = 12
+part2 = ExtResource("3_ref")
+cooldown_ticks = 240
+lift_frames = 30

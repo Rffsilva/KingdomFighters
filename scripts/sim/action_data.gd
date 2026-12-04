@@ -544,3 +544,7 @@ static func weapon_class_name(c: WeaponClass) -> String:
 @export var trample_damage_percent := 0
 @export var echo_splash := 0
 @export var self_status: BuffData
+
+@export_group("Gladiator capstones")
+## A hit that lands puts a non-boss target in the air for this many frames: it is held like a stun (never a boss).
+@export var lift_frames := 0

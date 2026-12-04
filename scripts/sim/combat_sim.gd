@@ -1777,6 +1777,7 @@ func _resolve_hits() -> void:
 		DruidRules.spread(self, f, t, a, hit_status, chill_before != null and hit_status != null
 			and chill_before.id == hit_status.id and chill_ticks_before > 0)
 		DruidRules.after_hit(self, f, r.attacker, t, r.target, a, damage_milli, r)
+		GladiatorRules.after_hit(self, f, r.attacker, t, r.target, a, damage_milli, r, results)
 		# Rending, Venom, Cinder and Frost attributes: a chance to put a status on the target.
 		if t.health_milli > 0:
 			for k in STATUS_ATTRIBUTES.size():
