@@ -2739,7 +2739,9 @@ func _collect(f: FighterState, index: int, t: FighterState, a: ActionData) -> vo
 		return
 	f.debt_hits = 0
 	_take_damage(t, after_defense_milli(hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.COLLECT, 1) / 100, t))
-	heal(f, f.max_health() * 1000 * Uniques.value(f.stats, Uniques.COLLECT, 2) / 100)
+	var mend := f.max_health() * 1000 * Uniques.value(f.stats, Uniques.COLLECT, 2) / 100
+	heal(f, mend)
+	_mend_weakest_ally(f, mend, Uniques.value(f.stats, Uniques.COLLECT, 3))
 	_check_ko(t, fighters.find(t))
 	events.append({"type": "collected", "attacker": index, "pos": t.pos})
 
@@ -3009,6 +3011,7 @@ func _heat_and_hook(f: FighterState, index: int, t: FighterState, a: ActionData)
 			events.append({"type": "molten_slam", "attacker": index, "pos": t.pos, "radius": Uniques.value(f.stats, Uniques.HEAT, 2)})
 	if f.unique_mask & Uniques.bit(Uniques.HOOK) and a == w.unique and f.hook_serial != f.action_serial:
 		f.hook_serial = f.action_serial
+		_turn_on(t, index, Uniques.value(f.stats, Uniques.HOOK, 2))
 		if BossRules.is_boss(t):
 			_take_damage(t, after_defense_milli(hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.HOOK, 1) / 100, t))
 			_check_ko(t, fighters.find(t))
@@ -3019,6 +3022,35 @@ func _heat_and_hook(f: FighterState, index: int, t: FighterState, a: ActionData)
 			if dist > 0 and pull > 0:
 				t.pos += Vector2i(d.x * pull / dist, d.y * pull / dist)
 			events.append({"type": "hook", "attacker": index, "target": fighters.find(t), "pos": t.pos})
+
+
+## Gloves of the Ash Contract: the mend `amount_milli` also goes to the ally within `reach_px` of `f` with the
+## lowest Health share (the wearer excluded).
+func _mend_weakest_ally(f: FighterState, amount_milli: int, reach_px: int) -> void:
+	var best: FighterState = null
+	var reach := reach_px * UNITS_PER_PX
+	for o in fighters:
+		if o == f or hostile(f, o) or o.lies_dead() or o.status == FighterState.Status.KO or o.health_milli >= o.max_health() * 1000:
+			continue
+		var d := o.pos - f.pos
+		if d.x * d.x + d.y * d.y > reach * reach:
+			continue
+		if best == null or o.health_milli * best.max_health() < best.health_milli * o.max_health():
+			best = o
+	if best != null:
+		heal(best, amount_milli)
+
+
+## An enemy `t` turns on fighter `by`: its threat on `by` rises to its top threat plus `percent` (no taunt hold).
+func _turn_on(t: FighterState, by: int, percent: int) -> void:
+	if percent <= 0:
+		return
+	var top := 0
+	for v in t.threat:
+		top = maxi(top, v)
+	while t.threat.size() < fighters.size():
+		t.threat.append(0)
+	t.threat[by] = maxi(t.threat[by], top * (100 + percent) / 100 + 1)
 
 
 ## Ashen Step Boots: a Dodge leaves a burning ash cloud where it began.
@@ -3193,6 +3225,7 @@ func _ram(f: FighterState, index: int) -> void:
 			continue
 		f.ram_serial = f.action_serial
 		var w := weapon_of(f)
+		_turn_on(t, index, Uniques.value(f.stats, Uniques.RAM, 3))
 		var dmg := hit_damage_milli(f, w.light_attack, true) * Uniques.value(f.stats, Uniques.RAM, 1) / 100
 		_take_damage(t, after_defense_milli(dmg, t))
 		var away := Facing.from_offset(d.x, d.y)

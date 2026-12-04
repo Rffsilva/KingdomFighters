@@ -150,9 +150,9 @@ boss = &"orc_siegebreaker"
 archetype = &"crusader"
 piece = ExtResource("p8")
 effect = &"ram"
-values = Array[int]([200, 100, 2])
-grows = Array[bool]([false, true, false])
-text = "Ram: a Dodge into an enemy rams it: it is knocked back %d px and takes %d%% of your Combo damage, and stuns for %d seconds if it crashes into the wall. A boss takes the damage but is not moved."
+values = Array[int]([200, 100, 2, 10])
+grows = Array[bool]([false, true, false, false])
+text = "Ram: a Dodge into an enemy rams it: it is knocked back %d px and takes %d%% of your Combo damage, and stuns for %d seconds if it crashes into the wall. It turns on you: its threat on you rises %d%% above its top. A boss takes the damage but is not moved."
 
 [sub_resource type="Resource" id="Unique_9"]
 script = ExtResource("2_data")
@@ -222,9 +222,9 @@ boss = &"demon_pitwarden"
 archetype = &"gladiator"
 piece = ExtResource("p14")
 effect = &"hook"
-values = Array[int]([120, 15])
-grows = Array[bool]([false, true])
-text = "Hook: your Unique pulls the first enemy it hits %d px toward you. A boss cannot be pulled: the hook bites for %d%% more damage instead."
+values = Array[int]([120, 15, 10])
+grows = Array[bool]([false, true, false])
+text = "Hook: your Unique pulls the first enemy it hits %d px toward you. A boss cannot be pulled: the hook bites for %d%% more damage instead. The hooked enemy turns on you: its threat on you rises %d%% above its top."
 
 [sub_resource type="Resource" id="Unique_15"]
 script = ExtResource("2_data")
@@ -330,9 +330,9 @@ boss = &"demon_zulvahar"
 archetype = &"monk"
 piece = ExtResource("p23")
 effect = &"collect"
-values = Array[int]([6, 60, 3])
-grows = Array[bool]([false, true, false])
-text = "Contract of Ash: every %d-th Combo or Unique hit you land falls due: it lands again on the target for %d%% as ash and you mend %d%% of your Health. A boss takes the damage and is never moved."
+values = Array[int]([6, 60, 3, 300])
+grows = Array[bool]([false, true, false, false])
+text = "Contract of Ash: every %d-th Combo or Unique hit you land falls due: it lands again on the target for %d%% as ash and you mend %d%% of your Health, and the ally within %d px with the lowest Health mends the same. A boss takes the damage and is never moved."
 
 [sub_resource type="Resource" id="Unique_24"]
 script = ExtResource("2_data")
