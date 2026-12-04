@@ -251,6 +251,10 @@ var thrall_ticks := 0
 var still_ticks := 0
 ## Forgelord's Hammer: Heat built up; Warden's Chainhook / Ashen Step Boots: the action serial that last hooked / left ash.
 var heat := 0
+## Cut set bonuses (S1): the action serial of the last Quake crack, Volley's shot count, the sim tick of the last Frost barrier.
+var barbarian_crack_serial := -1
+var ranger_volley_count := 0
+var wizard_barrier_at := -100000
 ## A boss's banner bearer (index of the fighter, -1: none) and damage a shell has taken.
 var banner_index := -1
 ## Hunted (UnitData.hunts): the fighter this boss is hunting (-1 none) and the frames left before the next is
@@ -700,6 +704,8 @@ func snapshot() -> String:
 	if unique_rock_ticks > 0 or unique_slip_rest > 0 or unique_slip_target >= 0 or unique_mend_rest > 0 or unique_bell_rest > 0 \
 			or unique_stone_percent > 0 or unique_snare_serial >= 0:
 		text += "|u%d|%d|%d|%d|%d|%d|%d" % [unique_rock_ticks, unique_slip_rest, unique_slip_target, unique_mend_rest, unique_bell_rest, unique_stone_percent, unique_snare_serial]
+	if barbarian_crack_serial >= 0 or ranger_volley_count > 0 or wizard_barrier_at > -100000:
+		text += "|k%d|%d|%d" % [barbarian_crack_serial, ranger_volley_count, wizard_barrier_at]
 	# The Cleric's Super state, in a statement of its own.
 	text += ClericRules.snapshot(self)
 	return text
