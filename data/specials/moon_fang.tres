@@ -2,12 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/specials/moon_fang_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/specials/moon_fang_light.tres" id="9_light"]
+[ext_resource type="Resource" path="res://data/specials/moon_fang_zone.tres" id="9_zone"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"moon_fang"
-display_name = "Moon Fang"
-description = "Swings the scythe so fast the arc flies off as a crescent of ki, cutting through everything in a line."
+display_name = "Moonlit Fang"
+description = "The scythe's arc flies off as a crescent of ki that cuts everything in a line (Precision); the line stays as light that mends allies (Spirit)."
 required_class = 4
 kind = 0
 startup = 54
@@ -25,3 +27,6 @@ projectile = ExtResource("2_ref")
 mark_percent = 15
 mark_frames = 300
 requires_dexterity = 24
+part2 = ExtResource("9_light")
+after_zone = ExtResource("9_zone")
+mnk_ahead_px = 150

@@ -3926,7 +3926,8 @@ func test_every_buff_has_an_effect() -> void:
 				or b.rooted or b.dot_damage != 0 or b.refill_dodge_percent != 0 or b.cooldown_cut_percent != 0 or b.form_moves != null
 				or b.damage_taken_percent != 100 or b.crack_percent != 0 or b.damage_dealt_percent != 100 or b.holy_taken_percent != 0 or b.heal_field
 				or b.sch_taken_more_percent != 0 or b.sch_familiar_more_percent != 0 or b.sch_no_skills or b.sch_mend_on_hit_percent != 0
-				or b.asn_edge_percent != 0 or b.asn_twice_percent != 0)
+				or b.asn_edge_percent != 0 or b.asn_twice_percent != 0
+				or b.mnk_marked_more_percent != 0)
 			# Stunned acts through the sim's stun rules, not a field.
 			_check(gives or b.id == &"stunned", "%s (%s) has an effect" % [b.id, dir + file])
 	_check(count > 40, "found the buffs (%d)" % count)

@@ -1,12 +1,14 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/scythe_vault_bell.tres" id="9_light"]
+[ext_resource type="Resource" path="res://data/specials/scythe_vault_bell_zone.tres" id="9_zone"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"scythe_vault"
-display_name = "Scythe Vault"
-description = "Pole-vaults forward on the scythe, untouchable in the air, slicing through everyone in the way."
+display_name = "Bell Vault"
+description = "Pole-vaults forward on the scythe, untouchable in the air, slicing through everyone in the way (Precision); a bell of light rings where you land (Spirit)."
 required_class = 4
 kind = 0
 startup = 10
@@ -28,3 +30,6 @@ pass_through = true
 invulnerable_from = 2
 invulnerable_frames = 12
 requires_dexterity = 30
+part2 = ExtResource("9_light")
+after_zone = ExtResource("9_zone")
+after_zone_at_end = true

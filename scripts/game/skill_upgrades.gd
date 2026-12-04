@@ -348,6 +348,8 @@ static func _copy(skill: ActionData, fx: Dictionary, head: bool, depth := 0) -> 
 	if depth == 0:
 		_crusader_chain(a, fx)
 		_glad_chain(a, fx)
+	if depth == 0:
+		_monk_chain(a, fx)
 	if depth == 0 and int(fx.get("aftershock", 0)) > 0:
 		_append_aftershock(a, int(fx.aftershock))
 	if depth == 0 and int(fx.get("again", 0)) > 0:
@@ -534,6 +536,8 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 		_apply_gladiator_fx(a, fx, source)
 		_apply_scholar_fx(a, fx, source)
 		_apply_assassin_fx(a, fx, source)
+		_apply_monk_fx(a, fx, source)
+		_apply_monk_super_fx(a, fx, source)
 	if a.hit_status != null:
 		a.hit_status = _buff_longer(a.hit_status, int(fx.get("status", 0)))
 	elif fx.get("add_status", false) and (a.damage > 0 or a.damage_percent > 0 or a.projectile != null):
@@ -2308,3 +2312,169 @@ static func _asn_zone_tile(a: ActionData, fx: Dictionary, source: ActionData) ->
 		zp.core_status = load(STATUS_DIR + core + ".tres")
 	_name_tile(t, "companion", fx, source)
 	return t
+
+
+## The Monk's capstones (docs/content/skill-tree-capstones-spec.md, "Monk"; rules in scripts/sim/monk_rules.gd). Like the
+## others they only set fields on the copy `a` (ActionData "Monk capstones", tile actions named for StateCodec); the sim
+## reads them, so a replica rebuilds the Skill from `baked_fx` and has them too. Every new key starts with `mnk_`.
+static func _apply_monk_fx(a: ActionData, fx: Dictionary, source: ActionData) -> void:
+	var hits := not a.no_hitbox and (a.damage > 0 or a.damage_percent > 0 or a.projectile != null)
+	# The Mark of Life (Hook of Life, Prayer Sash, Shared Tether, Rising Moon): every hit on the mark mends its hitter.
+	if int(fx.get("mnk_life", 0)) > 0 and hits:
+		a.mark_heal_percent = int(fx.mnk_life)
+		if a.mark_percent <= 0:
+			a.mark_percent = 5
+		a.mark_frames = maxi(a.mark_frames, 300)
+	if fx.get("mnk_full", false) and a.mark_heal_percent > 0:
+		a.mark_heal_percent *= 2
+		a.mark_frames *= 2
+	if fx.get("mnk_no_life", false):
+		a.mark_heal_percent = 0
+	if fx.get("mnk_no_part2", false):
+		a.part2 = null
+	if fx.get("mnk_no_zone", false):
+		a.after_zone = null
+		a.mnk_ahead_px = 0
+	if fx.get("mnk_no_drag", false):
+		a.push_distance = 0
+	if fx.get("mnk_no_status", false):
+		a.hit_status = null
+	if int(fx.get("mnk_zone_longer", 0)) > 0 and a.after_zone != null and a.after_zone.projectile != null:
+		var tile: ActionData = a.after_zone.duplicate()
+		var zp: ProjectileData = tile.projectile.duplicate()
+		zp.lifetime = _pct(zp.lifetime, int(fx.mnk_zone_longer))
+		tile.projectile = zp
+		_name_tile(tile, "after", fx, source)
+		a.after_zone = tile
+	if int(fx.get("mnk_window", 0)) > 0:
+		a.mnk_window_mode = int(fx.mnk_window)
+		a.mnk_window_seconds = int(fx.get("mnk_window_seconds", 5))
+		a.mnk_window_amount = int(fx.get("mnk_window_amount", 0))
+	if fx.get("mnk_twice_marked", false):
+		a.mnk_twice_marked = true
+	if fx.get("mnk_ally_pull", false):
+		a.mnk_ally_pull = true
+	if int(fx.get("mnk_wheel", 0)) > 0:
+		a.mnk_wheel = int(fx.mnk_wheel)
+	# Ember Line: a strip of burning ground lies ahead of the user.
+	if int(fx.get("mnk_flame", 0)) > 0:
+		var tile := _zone_tile(a, "_flame", 40, 70, int(fx.mnk_flame), "burning")
+		tile.damage = maxi(1, a.damage / 3)
+		tile.projectile.spawn_distance = 140
+		_name_tile(tile, "after", fx, source)
+		a.after_zone = tile
+	# Carried Incense: a mending cloud that stays on the user.
+	if int(fx.get("mnk_carried", 0)) > 0:
+		var tile := _plain_tile(a, "_carried")
+		tile.no_hitbox = true
+		var zp := ProjectileData.new()
+		zp.speed = 0
+		zp.spawn_distance = 0
+		zp.max_hits = 1
+		zp.motion = ProjectileData.Motion.ORBIT
+		zp.orbit_radius = 0
+		zp.orbit_turn = 0
+		zp.orbit_count = 1
+		zp.lifetime = int(fx.mnk_carried) * CombatSim.TICKS_PER_SECOND
+		zp.radius = 90
+		zp.heal_pulse = maxi(2, a.heal / 2)
+		tile.projectile = zp
+		_name_tile(tile, "after", fx, source)
+		a.after_zone = tile
+		a.after_zone_at_end = false
+	# Vault of Heaven: allies inside the bell's ring hit Marked enemies harder.
+	if int(fx.get("mnk_vault_more", 0)) > 0 and a.after_zone != null and a.after_zone.projectile != null:
+		var tile: ActionData = a.after_zone.duplicate()
+		var zp: ProjectileData = tile.projectile.duplicate()
+		var blessing: BuffData = load(STATUS_DIR + "monk_vault_blessing.tres").duplicate()
+		blessing.mnk_marked_more_percent = int(fx.mnk_vault_more)
+		zp.pulse_buff = blessing
+		zp.pulse_who = 1
+		zp.lifetime = maxi(zp.lifetime, 4 * CombatSim.TICKS_PER_SECOND)
+		tile.projectile = zp
+		_name_tile(tile, "after", fx, source)
+		a.after_zone = tile
+
+
+## The Monk's Super capstones (docs/content/skill-tree-capstones-spec.md, "Monk"): the keys that need a projectile.
+static func _apply_monk_super_fx(a: ActionData, fx: Dictionary, source: ActionData) -> void:
+	if int(fx.get("mnk_tide", 0)) > 0:
+		a.mnk_tide_px = int(fx.mnk_tide)
+	if int(fx.get("mnk_orbit", 0)) > 0 and a.projectile != null:
+		# The crescent circles the user for that many seconds instead of flying away.
+		var p: ProjectileData = a.projectile.duplicate()
+		p.returns = false
+		p.motion = ProjectileData.Motion.ORBIT
+		p.orbit_radius = 130
+		p.orbit_turn = 4
+		p.orbit_count = 1
+		p.speed = 300
+		p.spawn_distance = 0
+		p.lifetime = int(fx.mnk_orbit) * CombatSim.TICKS_PER_SECOND
+		p.max_hits = int(fx.mnk_orbit) * 3
+		p.hit_interval = 20
+		a.projectile = p
+	if int(fx.get("mnk_dojo", 0)) > 0 and a.projectile != null:
+		# Allies inside the temple act faster (a buff the zone renews).
+		var buff: BuffData = load(STATUS_DIR + "monk_dojo.tres").duplicate()
+		buff.action_speed_percent = int(fx.mnk_dojo)
+		var z: ProjectileData = a.projectile.duplicate()
+		z.pulse_buff = buff
+		z.pulse_who = 1
+		z.heal_interval = 60
+		a.projectile = z
+	if int(fx.get("mnk_gate", 0)) > 0:
+		a.mnk_gate = int(fx.mnk_gate)
+	if fx.get("mnk_dragon", false) and a.projectile != null:
+		# A dragon of lightning that weaves through the field after the nearest enemies instead of a fixed rain.
+		var d: ProjectileData = a.projectile.duplicate()
+		d.motion = ProjectileData.Motion.SEEK
+		d.speed = 260
+		d.steer_speed = 0
+		d.seek_range = 600
+		d.orbit_radius = 90
+		d.orbit_turn = 3
+		d.orbit_count = 1
+		d.radius = 70
+		d.spawn_distance = 100
+		d.lifetime = 300
+		d.max_hits = 16
+		d.hit_interval = 15
+		d.pierce = false
+		a.projectile = d
+	if fx.get("mnk_step", false):
+		a.mnk_step = true
+	if int(fx.get("mnk_rain", 0)) > 0:
+		a.mnk_rain = int(fx.mnk_rain)
+	if fx.get("mnk_rebirth", false):
+		a.mnk_rebirth = true
+	if int(fx.get("mnk_karma", 0)) > 0:
+		a.mnk_karma = int(fx.mnk_karma)
+	if fx.get("mnk_nirvana", false):
+		a.mnk_nirvana = true
+
+
+## The Black Moon's lingering eclipse (the end of its next_action chain, already a copy): it grows and falls again
+## (Eclipse of Ki), mends allies for every cut (Moonlight), or draws enemies to the Mark of Life (Tidal Lock). Called by
+## _copy once the chain is built.
+static func _monk_chain(a: ActionData, fx: Dictionary) -> void:
+	if int(fx.get("mnk_grow", 0)) <= 0 and int(fx.get("mnk_chain_heal", 0)) <= 0 and int(fx.get("mnk_lock", 0)) <= 0:
+		return
+	var tail := a
+	var depth := 0
+	while tail.next_action != null and depth < 4:
+		tail = tail.next_action
+		depth += 1
+	if tail == a or tail.projectile == null:
+		return
+	if int(fx.get("mnk_grow", 0)) > 0:
+		var p: ProjectileData = tail.projectile.duplicate()
+		p.grow_px_per_second = int(fx.mnk_grow)
+		tail.projectile = p
+		tail.expire_burst_percent = int(fx.get("mnk_fall", 1200))
+	if int(fx.get("mnk_chain_heal", 0)) > 0:
+		tail.ally_heal_percent = int(fx.mnk_chain_heal)
+	if int(fx.get("mnk_lock", 0)) > 0:
+		tail.mnk_tide_px = int(fx.mnk_lock)
+		tail.mnk_tide_mark = true
+		tail.mark_heal_percent = 30

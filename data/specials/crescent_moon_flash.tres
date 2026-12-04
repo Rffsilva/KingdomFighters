@@ -1,16 +1,17 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/crescent_moon_flash_light.tres" id="9_light"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"crescent_moon_flash"
-display_name = "Crescent Moon Flash"
-description = "Flash steps behind the enemy, untouchable, and three crescents of ki cross where they stood."
+display_name = "Tethered Flash"
+description = "Flash steps behind the enemy, untouchable; three crescents of ki cross where they stood (Precision) and put the Mark of Life on it, with a little light (Spirit)."
 required_class = 4
 kind = 0
 startup = 8
-active = 4
+active = 12
 recovery = 26
 damage_percent = 60
 poise = 1
@@ -22,6 +23,8 @@ push_frames = 8
 is_special = true
 mana_cost = 40
 mark_percent = 20
+mark_heal_percent = 25
+part2 = ExtResource("9_light")
 mark_frames = 360
 move_distance = 160
 move_start = 0

@@ -3349,7 +3349,7 @@
 			"stage": "arcane_sp_seal"
 		},
 		"crescent_moon_flash": {
-			"fingerprint": "c9ef264455ee",
+			"fingerprint": "58e2faf5a90a",
 			"group": "hunt",
 			"id": "crescent_moon_flash",
 			"kind": "special",
@@ -9814,7 +9814,7 @@
 			"stage": "hunt_sp_crescent"
 		},
 		"moon_reaver": {
-			"fingerprint": "3cf144307d28",
+			"fingerprint": "e094562dfa16",
 			"group": "hunt",
 			"id": "moon_reaver",
 			"kind": "super",
@@ -9823,22 +9823,22 @@
 					"flags": [],
 					"hit": [
 						-12,
-						458
+						417
 					],
 					"seen": [
 						-68,
-						420
+						388
 					]
 				},
 				"e": {
 					"flags": [],
 					"hit": [
 						-12,
-						458
+						417
 					],
 					"seen": [
 						-68,
-						420
+						388
 					]
 				},
 				"s": {

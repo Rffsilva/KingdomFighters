@@ -1068,6 +1068,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.
 	CrusaderRules.on_start(self, f, a)
 	GladiatorRules.on_start(self, f, a)
 	ScholarRules.on_start(self, fighters.find(f), f, a)
+	MonkRules.on_start(self, f, a)
 
 
 ## A Skill with `charges`: the cooldown to set now for its use in `slot` (`cooldown` is its own). The first use opens
@@ -1509,6 +1510,8 @@ func _resolve_hits() -> void:
 	RangerRules.echo_beats(self, results)
 	CrusaderRules.effects(self)
 	GladiatorRules.effects(self, results)
+	MonkRules.effects(self)
+	MonkRules.tide(self)
 	_pulse_beats(results)
 	ScholarRules.verses(self, results)
 	_iron_shocks(results)
@@ -1731,6 +1734,7 @@ func _resolve_hits() -> void:
 		if f.next_hit_percent > 0 and hostile(t, f):
 			more += RangerRules.take_stalk(f)
 		more += CrusaderRules.more_percent(f, t, a)
+		more += MonkRules.more_percent(f, t)
 		if more > 0:
 			damage_milli = damage_milli * (100 + more) / 100
 		damage_milli = GladiatorRules.damage(self, f, r.attacker, t, r.target, a, damage_milli)
@@ -1830,6 +1834,7 @@ func _resolve_hits() -> void:
 		if a.mark_percent > 0 and t.health_milli > 0:
 			mark(t, a.mark_percent, a.mark_frames, a.mark_heal_percent)
 			events.append({"type": "mark", "attacker": r.attacker, "target": r.target})
+			MonkRules.on_mark(self, f, r.attacker, t)
 		if a.is_special and f.unique_mask & Uniques.bit(Uniques.GRASPING_HANDS) and f.grasp_ticks <= 0 \
 				and t.health_milli > 0 and hostile(f, t):
 			_grave_circle(f, r.attacker, t)
@@ -1872,6 +1877,7 @@ func _resolve_hits() -> void:
 		CrusaderRules.after_hit(self, f, r.attacker, t, r.target, a, damage_milli, r)
 		GladiatorRules.after_hit(self, f, r.attacker, t, r.target, a, damage_milli, r, results)
 		AssassinRules.after_hit(self, f, r.attacker, t, r.target, a, damage_milli, r)
+		MonkRules.after_hit(self, f, r.attacker, t, r.target, a, damage_milli, r)
 		# Rending, Venom, Cinder and Frost attributes: a chance to put a status on the target.
 		if t.health_milli > 0:
 			for k in STATUS_ATTRIBUTES.size():
@@ -2602,6 +2608,8 @@ func _leave_zone(i: int, f: FighterState, at := Vector2i.ZERO, use_at := false) 
 			p.pos = f.path_origin  # where the movement began
 		if not use_at and tile.projectile.spawn_distance > 0:
 			p.pos += Facing.VECTORS[f.facing] * tile.projectile.spawn_distance * UNITS_PER_PX / Facing.SCALE
+	if not use_at and f.action.mnk_ahead_px > 0:
+		p.pos += Facing.VECTORS[f.facing] * f.action.mnk_ahead_px * UNITS_PER_PX / Facing.SCALE
 	projectiles.append(p)
 
 
@@ -3366,6 +3374,8 @@ func _check_ko(t: FighterState, index: int) -> void:
 	if t.health_milli > 0 or t.status == FighterState.Status.KO:
 		return
 	if CrusaderRules.on_ko(self, t, index):
+		return
+	if MonkRules.on_ko(self, t, index):
 		return
 	events.append({"type": "ko", "target": index})
 	AssassinRules.on_ko(self, t, index)
@@ -4633,7 +4643,7 @@ func _move_orbiter(p: ProjectileState) -> void:
 	if prey == null:
 		p.angle = posmod(p.angle + data.orbit_turn, ORBIT_STEPS)
 		var centre := fighters[follow_target(p)].pos if data.follows_ally else owner.pos
-		var spot := centre + orbit_offset(p.angle, data.orbit_radius)
+		var spot := centre + orbit_offset(p.angle, data.orbit_radius + owner.mnk_feed * config.mnk_feed_px)
 		if data.motion == ProjectileData.Motion.ORBIT:
 			p.pos = spot
 			return
@@ -5095,6 +5105,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 	GladiatorRules.tick(self, f, index)
 	ScholarRules.tick(self, index, f)
 	AssassinRules.tick(f)
+	MonkRules.tick(self, f)
 	f.riposte_ticks = maxi(0, f.riposte_ticks - 1)
 	f.mark_ticks = maxi(0, f.mark_ticks - 1)
 	if f.mark_ticks == 0:

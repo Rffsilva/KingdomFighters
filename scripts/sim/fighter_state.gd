@@ -406,6 +406,15 @@ var crus_end_serial := -1
 var leap_serial := -1
 var leap_dir := Vector2i.ZERO
 var cru_leap_px := 0
+# Monk capstones (MonkRules): the window a Skill opened (mode, ticks, Health, the Skill) and the action that last used a rule.
+var mnk_mode := 0
+var mnk_ticks := 0
+var mnk_amount := 0
+var mnk_ring: ActionData = null
+var mnk_wheel_serial := -1
+var mnk_feed := 0
+var mnk_bell_ticks := 0
+var mnk_rebirth_used := false
 
 ## Gladiator capstones (scripts/sim/gladiator_rules.gd): kept in one block so merges stay clean.
 ## Hit and Run: the action tick a hop last moved on. Opening Act: ticks left, the percent, the action serial that flies
@@ -655,6 +664,7 @@ func snapshot() -> String:
 		text += "|s%d|%d|%d|%d|%d|%d|%s|%s|%s|%d" % [sch_verse_left, sch_verse_ticks, sch_verse_n, sch_book_left, sch_book_ticks, sch_book_burn, sch_again.id if sch_again else &"-", sch_hymn, sch_log, sch_log_tick]
 	if asn_serial >= 0 or asn_copy_ticks > 0 or asn_contract_ticks > 0:
 		text += "|a%d|%d|%d|%d|%d|%d" % [asn_serial, asn_copy_ticks, asn_copy_percent, asn_contract_ticks, asn_contract_by, asn_contract_left]
+	text += MonkRules.snapshot(self)
 	return text
 
 

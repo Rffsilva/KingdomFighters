@@ -1,12 +1,13 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/crane_hook_lightning.tres" id="9_light"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"crane_hook"
-display_name = "Crane's Hook"
-description = "Hooks the scythe's blade behind the enemy and yanks them right up to you, Marked."
+display_name = "Lotus Hook"
+description = "Hooks the scythe's blade behind one enemy and yanks them right up to you, Marked (Precision); lightning meets them as they arrive (Spirit)."
 required_class = 4
 kind = 0
 startup = 12
@@ -17,7 +18,10 @@ poise = 1
 hitstop = 12
 reach = 110
 half_width = 16
-push_distance = -60
+push_distance = 0
+yank_px = 60
+max_targets = 1
+part2 = ExtResource("9_light")
 push_frames = 10
 is_special = true
 mana_cost = 30

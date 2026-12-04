@@ -102,3 +102,6 @@ func is_form() -> bool:
 @export var asn_edge_percent := 0
 @export var asn_edge_need: StringName = &""
 @export var asn_twice_percent := 0
+
+## Monk capstones: the wearer's hits on a Marked enemy do this percent more (Vault of Heaven).
+@export var mnk_marked_more_percent := 0
