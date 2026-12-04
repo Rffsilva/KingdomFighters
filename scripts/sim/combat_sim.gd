@@ -647,8 +647,18 @@ func _school_grow(f: FighterState, amount: int, keys: Array) -> int:
 ## - Neutral Skills: their own damage grown by the stat they name;
 ## then every damage grows by the Precision amplifier (StatRules.amplifier_permille).
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
+	var total := _part_damage_milli(f, a, a, melee)
+	# Two-part Skills (hybrid classes, ActionData.part2): the second part has its own damage kind and stat.
+	if a.part2 != null:
+		total += _part_damage_milli(f, a, a.part2, melee)
+	return total
+
+
+## One part's damage: `part` (the action itself, or its `part2`) gives the base and the stat, `a` (the action
+## being played) everything that belongs to the whole Skill: its cast power, level, form and boss rules.
+func _part_damage_milli(f: FighterState, a: ActionData, part: ActionData, melee: bool) -> int:
 	var skill := 100 if f.stats.unit != null and f.stats.unit.category == UnitData.Category.BOSS else rules.skill_damage_percent(a)
-	return (_hit_damage_base_milli(f, a, melee) * cast_power_percent(a) / 100 * rules.amplifier_permille(f.stats) / 1000 * skill / 100 * f.stats.damage_percent() / 100
+	return (_hit_damage_base_milli(f, part, melee) * cast_power_percent(a) / 100 * rules.amplifier_permille(f.stats) / 1000 * skill / 100 * f.stats.damage_percent() / 100
 		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100 * _bloodrage_damage_percent(f) / 100 * BossRules.ramp_percent(f, true) / 100 * BossRules.sacrifice_percent(f, a) / 100 * rules.boss_party_damage_percent(f.stats) / 100)
 
 
@@ -891,6 +901,8 @@ func mana_cost_milli(f: FighterState, a: ActionData) -> int:
 		if f.unique_mask & Uniques.bit(Uniques.HEX_SIPHON):
 			cut += Uniques.value(f.stats, Uniques.HEX_SIPHON, 2)
 		cost = cost * maxi(0, 100 - cut) / 100
+	if a.is_special and f.buff != null and f.buff.spell_cost_percent != 100:
+		cost = cost * f.buff.spell_cost_percent / 100
 	return cost
 
 
@@ -1022,6 +1034,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.
 		f.paid_cd_slot = slot
 	if a == weapon_of(f).unique and AutoCombat.applies(f):
 		f.auto_unique_ticks = config.auto_unique_cooldown_ticks
+	DruidRules.on_start(self, f, a)
 
 
 ## A Skill with `charges`: the cooldown to set now for its use in `slot` (`cooldown` is its own). The first use opens
@@ -1401,7 +1414,7 @@ func _resolve_hits() -> void:
 			continue
 		# A barrage hits the same targets again every rehit_interval frames.
 		var interval := f.action.rehit_interval
-		if interval > 0 and (f.action_tick - f.action.startup) % interval == 0 and f.rehit_tick != f.action_tick:
+		if interval > 0 and f.rehit_tick != f.action_tick and DruidRules.rehit_due(f, interval):
 			f.rehit_tick = f.action_tick
 			f.connected_with.clear()
 		for j in fighters.size():
@@ -1650,6 +1663,7 @@ func _resolve_hits() -> void:
 		# Mark (the Ranger's unique): every hostile hit on a marked target hits harder.
 		if t.mark_ticks > 0 and hostile(t, f):
 			more += t.mark_percent
+		more += DruidRules.more_percent(f, t, a, r)
 		if more > 0:
 			damage_milli = damage_milli * (100 + more) / 100
 		# Barbs attributes: the hit also deals a share of the wearer's Thorns damage.
@@ -1760,6 +1774,9 @@ func _resolve_hits() -> void:
 			apply_status(t, hit_status, skill_attribute(f, a, AttributeData.Effect.INCREASE_STATUS_DURATION))
 		elif f.stats.touch_status() and t.health_milli > 0 and t.status_ticks <= 0:
 			apply_status(t, f.stats.touch_status())
+		DruidRules.spread(self, f, t, a, hit_status, chill_before != null and hit_status != null
+			and chill_before.id == hit_status.id and chill_ticks_before > 0)
+		DruidRules.after_hit(self, f, r.attacker, t, r.target, a, damage_milli, r)
 		# Rending, Venom, Cinder and Frost attributes: a chance to put a status on the target.
 		if t.health_milli > 0:
 			for k in STATUS_ATTRIBUTES.size():
@@ -3587,7 +3604,7 @@ func _apply_self_effects() -> void:
 		if f.action.self_buff:
 			apply_buff(f, f.action.self_buff)
 			if f.action.buff_radius > 0:
-				_buff_allies(i, f.pos, f.action.buff_radius, f.action.self_buff)
+				_buff_allies(i, f.pos, f.action.buff_radius, f.action.buff_ally if f.action.buff_ally != null else f.action.self_buff)
 		if f.action.raise_fallen > 0:
 			BossRules.raise_fallen(self, i, f)
 		if f.action.sacrifice_raised_percent > 0:
@@ -4123,7 +4140,7 @@ func _lay_trails() -> void:
 		p.action_serial = -1
 		p.facing = f.facing
 		p.poise = tile.poise
-		p.damage_milli = hit_damage_milli(f, tile, false)
+		p.damage_milli = hit_damage_milli(f, tile, false) * DruidRules.trail_percent(f, a) / 100
 		p.ticks_left = tile.projectile.lifetime
 		p.hits_left = tile.projectile.max_hits
 		p.pos = f.pos
@@ -4723,6 +4740,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 	f.momentum_ticks = maxi(0, f.momentum_ticks - 1)
 	f.carry_ticks = maxi(0, f.carry_ticks - 1)
 	f.decoy_ticks = maxi(0, f.decoy_ticks - 1)
+	DruidRules.tick(f)
 	f.riposte_ticks = maxi(0, f.riposte_ticks - 1)
 	f.mark_ticks = maxi(0, f.mark_ticks - 1)
 	if f.mark_ticks == 0:

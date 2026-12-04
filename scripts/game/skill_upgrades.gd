@@ -343,6 +343,8 @@ static func _copy(skill: ActionData, fx: Dictionary, head: bool, depth := 0) -> 
 			if fx.has(key):
 				chain[key] = fx[key]
 		a.next_action = _copy(skill.next_action, chain, false, depth + 1)
+	if depth == 0:
+		_druid_chain(a, fx)
 	if depth == 0 and int(fx.get("aftershock", 0)) > 0:
 		_append_aftershock(a, int(fx.aftershock))
 	if depth == 0 and fx.get("wave", false) and a.projectile != null and a.projectile.speed > 0:
@@ -431,6 +433,7 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 			a.damage_percent = _pct(a.damage_percent, damage)
 		else:
 			a.damage = _pct(a.damage, damage)
+		_damage_other_parts(a, damage, fx, source)
 	if head:
 		a.startup = maxi(1, a.startup + int(fx.get("startup", 0)))
 		# The cast nodes (2026-12-03): a CAST's bar longer, or no bar at all (an INSTANT that starts in
@@ -511,12 +514,34 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 		_apply_heal_fx(a, fx)
 		_apply_zone_fx(a, fx, source)
 		_apply_wizard_fx(a, fx, source)
+		_apply_druid_fx(a, fx, source)
 	if a.hit_status != null:
 		a.hit_status = _buff_longer(a.hit_status, int(fx.get("status", 0)))
 	elif fx.get("add_status", false) and (a.damage > 0 or a.damage_percent > 0 or a.projectile != null):
 		var status := _purpose_status(source)
 		if status != null:
 			a.hit_status = status
+
+
+## A damage node grows every part of a two-part Skill (ActionData.part2) and the tile a trail lays, each by its own
+## damage kind's base. The copies are the baked Skill's own: the shared resources are never touched.
+static func _damage_other_parts(a: ActionData, percent: int, fx: Dictionary, source: ActionData) -> void:
+	if a.part2 != null:
+		var part: ActionData = a.part2.duplicate()
+		_grow_damage(part, percent)
+		a.part2 = part
+	if a.trail_action != null and (a.trail_action.damage > 0 or a.trail_action.damage_percent > 0):
+		var tile: ActionData = a.trail_action.duplicate()
+		_grow_damage(tile, percent)
+		_name_tile(tile, "trail", fx, source)
+		a.trail_action = tile
+
+
+static func _grow_damage(a: ActionData, percent: int) -> void:
+	if a.required_class == ActionData.WeaponClass.MELEE or a.required_class == ActionData.WeaponClass.RANGED:
+		a.damage_percent = _pct(a.damage_percent, percent)
+	else:
+		a.damage = _pct(a.damage, percent)
 
 
 ## The Super modifiers' effects (old Super modifiers, now tree nodes): bars, homing shots, a status, a
@@ -1047,3 +1072,119 @@ static func _show(key: String, value: int) -> String:
 	if key.ends_with(" lasts"):
 		return "%.1fs" % (value / 60.0)
 	return str(value)
+
+
+## The Druid's capstones (docs/content/skill-tree-capstones-spec.md, "Druid"). Like the others they only set fields on
+## the copy `a` (ActionData "Druid capstones", BuffData, ProjectileData copies, trail tiles); DruidRules and the sim
+## read them, so a replica that rebuilds the Skill from `baked_fx` has them too.
+const FAMILIARS := {"wolf": "res://data/specials/wolf_companion_projectile.tres",
+	"grizzly": "res://data/specials/grizzly_familiar_projectile.tres"}
+
+
+static func _apply_druid_fx(a: ActionData, fx: Dictionary, source: ActionData) -> void:
+	if int(fx.get("taunt", 0)) > 0:
+		a.taunt_ticks = maxi(a.taunt_ticks, int(fx.taunt) * CombatSim.TICKS_PER_SECOND)
+	if fx.get("no_roots", false):
+		a.part2 = null
+		a.hit_status = null
+	if int(fx.get("held_bonus", 0)) > 0:
+		a.held_bonus_percent = int(fx.held_bonus)
+	if int(fx.get("spread", 0)) > 0 and a.hit_status != null:
+		a.spread_radius = int(fx.spread)
+		a.spread_percent = int(fx.get("spread_percent", 100))
+	if int(fx.get("echo_seconds", 0)) > 0:
+		a.echo_seconds = int(fx.echo_seconds)
+		a.echo_percent = int(fx.get("echo_percent", 0))
+		a.echo_hit_percent = int(fx.get("echo_hit_percent", 0))
+		a.echo_need = StringName(str(fx.get("echo_need", "")))
+		a.echo_hits = int(fx.get("echo_hits", 0))
+	if fx.get("pass_through", false):
+		a.pass_through = true
+	if int(fx.get("snap_next", 0)) > 0:
+		a.snap_next_seconds = int(fx.snap_next)
+	if int(fx.get("rehit_ramp", 0)) > 0 and a.rehit_interval > 0:
+		a.rehit_ramp = int(fx.rehit_ramp)
+	if int(fx.get("familiar_boost", 0)) > 0:
+		a.familiar_boost_percent = int(fx.familiar_boost)
+		a.familiar_boost_seconds = int(fx.get("familiar_boost_seconds", 5))
+	# A short damage cut for the user while the Skill lasts (Hive Guard, Challenge Roar): a buff.
+	if int(fx.get("guard", 0)) > 0:
+		var guard: BuffData = a.self_buff.duplicate() if a.self_buff != null else BuffData.new()
+		if a.self_buff == null:
+			guard.id = StringName(str(a.id) + "_guard")
+			guard.display_name = "Guard"
+		guard.duration = maxi(guard.duration, int(fx.get("guard_seconds", 5)) * CombatSim.TICKS_PER_SECOND)
+		guard.damage_taken_percent = mini(guard.damage_taken_percent, 100 - int(fx.guard))
+		a.self_buff = guard
+	# A familiar the Skill brings along (the wolves of Pack Frenzy, the bear of Primal Avatar).
+	if FAMILIARS.has(str(fx.get("with_familiar", ""))) and a.projectile == null:
+		var fam: ProjectileData = (load(FAMILIARS[str(fx.with_familiar)]) as ProjectileData).duplicate()
+		fam.lifetime = int(fx.get("familiar_seconds", 7)) * CombatSim.TICKS_PER_SECOND
+		a.projectile = fam
+	# The buff of a form: a status on whoever the wearer's Combo and Unique hit, Specials that cost less Mana, and a
+	# half share of its speed for the allies near (buff_radius).
+	if a.self_buff != null and (str(fx.get("buff_hit_status", "")) != "" or int(fx.get("buff_spell_cost", 0)) > 0
+			or fx.get("buff_ally_half", false)):
+		var b: BuffData = a.self_buff.duplicate()
+		var status := str(fx.get("buff_hit_status", ""))
+		if status != "" and ResourceLoader.exists(STATUS_DIR + status + ".tres"):
+			b.hit_status = load(STATUS_DIR + status + ".tres")
+		if int(fx.get("buff_spell_cost", 0)) > 0:
+			b.spell_cost_percent = int(fx.buff_spell_cost)
+		a.self_buff = b
+		if fx.get("buff_ally_half", false):
+			var half: BuffData = b.duplicate()
+			half.move_speed_percent = 100 + (b.move_speed_percent - 100) / 2
+			half.action_speed_percent = 100 + (b.action_speed_percent - 100) / 2
+			half.max_health_percent = 100 + (b.max_health_percent - 100) / 2
+			half.hit_bonus_damage = 0
+			half.hit_status = null
+			half.spell_cost_percent = 100
+			a.buff_ally = half
+	# The thorns a trail lays: wider, longer, rooting, none at all, or hitting harder for every enemy trampled.
+	if fx.get("no_trail", false):
+		a.trail_action = null
+	if a.trail_action != null and a.trail_action.projectile != null and (int(fx.get("trail_lasting", 0)) != 0
+			or int(fx.get("trail_wider", 0)) != 0 or str(fx.get("trail_status", "")) != ""):
+		var tile: ActionData = a.trail_action.duplicate()
+		var tp: ProjectileData = tile.projectile.duplicate()
+		tp.lifetime = _pct(tp.lifetime, int(fx.get("trail_lasting", 0)))
+		tp.radius = _pct(tp.radius, int(fx.get("trail_wider", 0)))
+		tile.projectile = tp
+		var status := str(fx.get("trail_status", ""))
+		if status != "" and ResourceLoader.exists(STATUS_DIR + status + ".tres"):
+			tile.hit_status = load(STATUS_DIR + status + ".tres")
+		_name_tile(tile, "trail", fx, source)
+		a.trail_action = tile
+	if int(fx.get("trail_grow", 0)) > 0 and a.trail_action != null:
+		a.trail_grow_percent = int(fx.trail_grow)
+	# A swarm of orbiting stingers: fewer of them, or sent to an enemy where they stay on it.
+	if a.projectile != null and a.projectile.motion == ProjectileData.Motion.ORBIT and not a.projectile.familiar \
+			and (int(fx.get("swarm_count", 0)) > 0 or fx.get("swarm_sent", false)):
+		var swarm: ProjectileData = a.projectile.duplicate()
+		if int(fx.get("swarm_count", 0)) > 0:
+			swarm.orbit_count = int(fx.swarm_count)
+		if fx.get("swarm_sent", false):
+			swarm.motion = ProjectileData.Motion.SEEK
+			swarm.seek_range = maxi(swarm.seek_range, 380)
+			swarm.familiar = true
+			swarm.familiar_look = &""
+			swarm.orbit_radius = 20
+			swarm.pierce = false
+		a.projectile = swarm
+
+
+## Alpha (`finish_bites`): the last blow of a barrage (the end of its next_action chain, already a copy) bites this
+## many times at once. Called by _copy once the chain is built.
+static func _druid_chain(a: ActionData, fx: Dictionary) -> void:
+	if int(fx.get("finish_bites", 0)) <= 1:
+		return
+	var tail := a
+	var depth := 0
+	while tail.next_action != null and depth < 4:
+		tail = tail.next_action
+		depth += 1
+	if tail != a and tail.part2 != null:
+		var bite: ActionData = tail.part2.duplicate()
+		bite.damage *= int(fx.finish_bites)
+		tail.part2 = bite

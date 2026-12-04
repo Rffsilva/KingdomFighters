@@ -201,6 +201,8 @@ extends Resource
 ## Wizard capstones: how far a Forked Lightning jump reaches, and how many heaps of rubble close a Ring of Fire.
 @export var chain_jump_px := 160
 @export var ring_heaps := 12
+## Cat's Grace (ActionData.snap_next_seconds): the frames of its cast bar the next Skill with a cast bar still plays.
+@export var snap_cast_frames := 10
 ## Walking speed, in percent, while an automatic attack plays (one that
 ## doesn't move the fighter itself).
 @export var auto_walk_percent := 70

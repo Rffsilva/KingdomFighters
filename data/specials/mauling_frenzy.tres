@@ -2,12 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/specials/mauling_frenzy_finish.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/specials/mauling_frenzy_bite.tres" id="3_ref"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"mauling_frenzy"
-display_name = "Mauling Frenzy"
-description = "A savage flurry of club blows, Hyperarmored, the last one sending the enemy flying."
+display_name = "Pack Frenzy"
+description = "A savage flurry of club blows (Strength), Hyperarmored, each calling a spirit wolf bite (Intelligence), the last one sending the enemy flying."
 required_class = 1
 kind = 0
 startup = 10
@@ -27,3 +28,4 @@ cooldown_ticks = 360
 hyperarmor_percent = 40
 requires_strength = 24
 next_action = ExtResource("2_ref")
+part2 = ExtResource("3_ref")
