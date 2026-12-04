@@ -47,14 +47,20 @@ static func hall_available() -> bool:
 @export var work_lumber := Rect2i(-620, -380, 110, 70)
 @export var work_build := Rect2i(-780, -260, 110, 70)
 @export var work_quarry := Rect2i(-1000, -280, 110, 70)
-const WORK_YARDS: Array[StringName] = [&"work_farm", &"work_lumber", &"work_quarry", &"work_build"]
+## Trades step 3: the Angler's pond (its water is solid, the jetty on its bank is the spot), the Armourer's bench in the Work yards
+## and the Merchant's stall in the Market (spots on free ground).
+@export var work_pond := Rect2i(-520, -525, 90, 45)
+@export var pond_water := Rect2i(-560, -610, 140, 65)
+@export var work_bench := Rect2i(-600, -205, 110, 60)
+@export var work_stall := Rect2i(1060, 195, 110, 60)
+const WORK_YARDS: Array[StringName] = [&"work_farm", &"work_lumber", &"work_quarry", &"work_build", &"work_pond", &"work_bench", &"work_stall"]
 
 ## The quarters: {id, name, rect (the ground patch and what belongs to it), ground (the look of the patch), road (where
 ## its road ends, courtyard pixels)}. Their rects never overlap; `quarter_at` tells which one a point is in. The square
 ## (`square`) is no quarter: it is the round ground in the middle where the roads meet.
 @export var quarters: Array[Dictionary] = [
 	{"id": &"keep", "name": "The Keep", "rect": Rect2i(-360, -960, 720, 520), "ground": &"stone", "road": Vector2i(0, -440)},
-	{"id": &"work", "name": "Work yards", "rect": Rect2i(-1100, -610, 630, 450), "ground": &"earth", "road": Vector2i(-560, -250)},
+	{"id": &"work", "name": "Work yards", "rect": Rect2i(-1100, -610, 700, 480), "ground": &"earth", "road": Vector2i(-560, -250)},
 	{"id": &"friends", "name": "Friends' yard", "rect": Rect2i(400, -720, 830, 650), "ground": &"sand", "road": Vector2i(520, -330)},
 	{"id": &"fighters", "name": "Fighters' row", "rect": Rect2i(-1290, 20, 950, 410), "ground": &"packed", "road": Vector2i(-840, 260)},
 	{"id": &"market", "name": "Market", "rect": Rect2i(470, 20, 730, 280), "ground": &"cobble", "road": Vector2i(1000, 250)},
@@ -386,6 +392,9 @@ func spots() -> Array[Dictionary]:
 		{"id": &"work_lumber", "name": "Woodyard", "area": work_lumber},
 		{"id": &"work_quarry", "name": "Stoneyard", "area": work_quarry},
 		{"id": &"work_build", "name": "Scaffold", "area": work_build},
+		{"id": &"work_pond", "name": "Fish pond", "area": work_pond},
+		{"id": &"work_bench", "name": "Armourer's bench", "area": work_bench},
+		{"id": &"work_stall", "name": "Merchant's stall", "area": work_stall},
 		{"id": &"hearth", "name": "Hearth", "area": hearth.grow(reach / 2)},
 		{"id": &"feast", "name": "Long table", "area": feast_table.grow(reach / 2)},
 	])
@@ -577,7 +586,7 @@ func open_world_walls() -> Array[Rect2i]:
 func walls() -> Array[Rect2i]:
 	var out: Array[Rect2i] = [stands, armory, blacksmith, timeline, timeline_clock, gambler, kingdom_bank, trainer, well,
 		forge, tavern, clock_tower, barracks, descent, herald_tower, port, cookhouse, east_wall(), south_wall(), north_wall(),
-		gatekeeper, herald, arena_master, pit_marshal]
+		gatekeeper, herald, arena_master, pit_marshal, pond_water]
 	out.append_array(hall_solid())
 	out.append_array(keep_sides())
 	out.append_array(keep_front())

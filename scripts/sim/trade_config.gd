@@ -8,7 +8,16 @@ extends Resource
 const FIELD_HAND := &"field_hand"
 const BUILDER := &"builder"
 const COOK := &"cook"
-const TRADES: Array[StringName] = [FIELD_HAND, BUILDER, COOK]
+const ANGLER := &"angler"
+const MERCHANT := &"merchant"
+const ARMOURER := &"armourer"
+const TRADES: Array[StringName] = [FIELD_HAND, BUILDER, COOK, ANGLER, MERCHANT, ARMOURER]
+## Trades step 3: the pond (Food at the Farm's level 1 rate), the market stall (gold into the treasury) and the armourer's bench
+## (siege kits); they are in `extra_yards`, not `yards` (the four field and build yards stay four).
+const POND := &"work_pond"
+const STALL := &"work_stall"
+const BENCH := &"work_bench"
+const EXTRA_YARDS: Array[StringName] = [&"work_pond", &"work_stall", &"work_bench"]
 ## Trades step 2: the hearth in the great hall (a yard of the cook, not in `yards`: the four field and build yards stay
 ## four), the long table's spot, and the dishes in the order the cook picks them.
 const HEARTH := &"hearth"
@@ -20,6 +29,8 @@ const BUILD_YARD := &"work_build"
 
 ## yard id -> {name, trade, good ("" for the builder's)}.
 @export var yards: Dictionary = {}
+## Trades step 3: yard id -> {name, trade, good} for the pond, the stall and the bench.
+@export var extra_yards: Dictionary = {}
 ## Seconds one stroke cycle takes, and the window (milliseconds) a second press counts as clean in.
 @export var stroke_seconds := 2
 @export var clean_window_ms := 500
@@ -62,26 +73,43 @@ const BUILD_YARD := &"work_build"
 @export var table_max := 3
 ## Dish id -> {name, level (the cook's level that opens it), kind ("gold", "cart", "xp", "renown"), percent}.
 @export var dishes: Dictionary = {}
+## The Merchant: gold an hour of hands-on work, and more for each market town the Kingdom holds (a capital counts as two).
+@export var merchant_base_per_hour := 600
+@export var merchant_per_town_per_hour := 600
+## The Armourer: a kit is `kit_minutes` of plain strokes and costs what `kit_cost_minutes` of Lumber and Quarry work gather;
+## at most `siege_kit_cap` wait; the next siege uses them all, each adding `kit_gate_percent` to a defence's gate and
+## `kit_archer_percent` to the Kingdom's archers' damage.
+@export var kit_minutes := 10
+@export var kit_cost_minutes := 5
+@export var siege_kit_cap := 3
+@export var kit_gate_percent := 10
+@export var kit_archer_percent := 10
 
 
 func has_yard(yard: StringName) -> bool:
-	return yards.has(str(yard)) or yard == HEARTH
+	return yards.has(str(yard)) or extra_yards.has(str(yard)) or yard == HEARTH
 
 
 func trade_of(yard: StringName) -> StringName:
 	if yard == HEARTH:
 		return COOK
+	if extra_yards.has(str(yard)):
+		return StringName(str(Dictionary(extra_yards[str(yard)]).get("trade", "")))
 	return StringName(str(Dictionary(yards.get(str(yard), {})).get("trade", "")))
 
 
 ## The good a field yard brings (&"" for the builder's).
 func good_of(yard: StringName) -> StringName:
+	if yard == POND:
+		return &"food"
 	return StringName(str(Dictionary(yards.get(str(yard), {})).get("good", "")))
 
 
 func name_of(yard: StringName) -> String:
 	if yard == HEARTH:
 		return "The hearth"
+	if extra_yards.has(str(yard)):
+		return str(Dictionary(extra_yards[str(yard)]).get("name", str(yard)))
 	return str(Dictionary(yards.get(str(yard), {})).get("name", str(yard)))
 
 
@@ -183,3 +211,30 @@ func dishes_open(level: int) -> Array[StringName]:
 		if dish_level(d) <= level:
 			out.append(d)
 	return out
+
+
+# --- Trades step 3: the Angler, the Merchant and the Armourer ---
+
+## Millionths of gold a plain stroke of the Merchant pays with `towns` market towns held (a capital counts as 2 of them).
+func gold_micro(towns: int) -> int:
+	return (merchant_base_per_hour + merchant_per_town_per_hour * maxi(towns, 0)) * 1000000 / maxi(strokes_per_hour(), 1)
+
+
+## Millionths of `good` (timber or stone) one siege kit costs at a camp of `level` (0 pays as 1): what `kit_cost_minutes` of
+## field work gathers.
+func kit_cost_micro(good: StringName, level: int, castle: CastleConfig) -> int:
+	return field_cart(good, level, castle) * kit_cost_minutes * 1000000 / maxi(field_minutes, 1)
+
+
+## The fill a kit holds in work_stroke's scale (a plain stroke at level 1 is 1,000,000).
+func kit_full() -> int:
+	return kit_minutes * 60 / maxi(stroke_seconds, 1) * 1000000
+
+
+## The percent more a defence's gate holds with `kits` waiting, and the percent more the Kingdom's archers hit.
+func kits_gate(kits: int) -> int:
+	return kit_gate_percent * clampi(kits, 0, siege_kit_cap)
+
+
+func kits_archers(kits: int) -> int:
+	return kit_archer_percent * clampi(kits, 0, siege_kit_cap)

@@ -23,7 +23,8 @@ const RING_START := 50.0
 const RING_END := 16.0
 ## The sound of each yard's stroke and the pitch of a clean one (a step up).
 const SOUNDS := {&"work_farm": &"castle_goods", &"work_lumber": &"castle_build_wood", &"work_quarry": &"castle_build_stone",
-	&"work_build": &"castle_build_wood", &"hearth": &"castle_goods"}
+	&"work_build": &"castle_build_wood", &"hearth": &"castle_goods", &"work_pond": &"castle_goods", &"work_stall": &"gold_pickup",
+	&"work_bench": &"castle_build_stone"}
 const CLEAN_PITCH := 1.19
 const CLEAN_VOLUME := 1.0
 const PLAIN_VOLUME := 0.75
@@ -133,6 +134,10 @@ func _on_paid(yard_id: StringName, result: Dictionary) -> void:
 		floats.append({"good": &"food", "text": "-%d" % int(result.food), "age": 0, "row": floats.size() % 3})
 	if int(result.get("feasts", 0)) > 0:
 		floats.append({"good": &"", "text": "A feast is ready!", "age": 0, "row": floats.size() % 3})
+	if int(result.get("gold", 0)) > 0:
+		floats.append({"good": &"gold", "text": "+%d" % int(result.gold), "age": 0, "row": floats.size() % 3})
+	if int(result.get("kits", 0)) > 0:
+		floats.append({"good": &"kit", "text": "Siege kit made!", "age": 0, "row": floats.size() % 3})
 	if int(result.get("renown", 0)) > 0:
 		floats.append({"good": &"renown", "text": "+%d" % int(result.renown), "age": 0, "row": floats.size() % 3})
 	if bool(result.get("level_up", false)):
@@ -219,6 +224,9 @@ func _draw_plate(canvas: CanvasItem, at: Vector2, font: Font, style: ArtStyle) -
 	if yard == TradeConfig.HEARTH:
 		_draw_hearth_plate(canvas, at, info, trade, font, style)
 		return
+	if yard == TradeConfig.STALL or yard == TradeConfig.BENCH:
+		_draw_market_plate(canvas, at, info, trade, font, style)
+		return
 	var rect := Rect2(at - Vector2(110, 0), Vector2(220, 74 if yard == &"work_build" else 52))
 	canvas.draw_rect(rect, Color(style.ink, 0.85))
 	canvas.draw_rect(rect, style.grace_dark, false, 2.0)
@@ -282,6 +290,70 @@ func _draw_hearth_plate(canvas: CanvasItem, at: Vector2, info: Dictionary, trade
 	canvas.draw_string(font, Vector2(bar.end.x + 8, bar.position.y + 7), "Lv %d" % level, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, style.grace_pale)
 
 
+## The stall's and the bench's plates (Trades step 3). The stall: a coin, the gold a minute and the market towns that raise it.
+## The bench: a kit's bar, the Timber and Stone a kit takes, the kits waiting, and the crossed-out "no goods" or "rack full" picture.
+func _draw_market_plate(canvas: CanvasItem, at: Vector2, info: Dictionary, trade: StringName, font: Font, style: ArtStyle) -> void:
+	var bench := yard == TradeConfig.BENCH
+	var rect := Rect2(at - Vector2(110, 0), Vector2(220, 66))
+	canvas.draw_rect(rect, Color(style.ink, 0.85))
+	canvas.draw_rect(rect, style.grace_dark, false, 2.0)
+	var red := Color(style.health, 0.95)
+	if not bench:
+		_coin(canvas, rect.position + Vector2(24, 22), 1.0, style)
+		canvas.draw_string(font, rect.position + Vector2(46, 20), "+%d gold a minute" % int(info.get("per_minute", 0)), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, style.bone)
+		canvas.draw_string(font, rect.position + Vector2(46, 38), "%d market towns held" % int(info.get("towns", 0)), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, style.grace_pale)
+	else:
+		var blocked := str(info.get("blocked", ""))
+		var bar := Rect2(rect.position + Vector2(8, 8), Vector2(rect.size.x - 16, 10))
+		canvas.draw_rect(bar, style.ink)
+		canvas.draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(int(info.get("kit_percent", 0)) / 100.0, 0.0, 1.0), bar.size.y)), style.iron.lightened(0.2))
+		canvas.draw_rect(bar, style.grace_dark, false, 1.0)
+		for k in int(info.get("cap", 3)):
+			_kit(canvas, rect.position + Vector2(rect.size.x - 24.0 - 26.0 * k, 36), k < int(info.get("kits", 0)), style)
+		var t := GoodIcons.texture(&"timber")
+		var st := GoodIcons.texture(&"stone")
+		if t != null:
+			canvas.draw_texture_rect(t, Rect2(rect.position + Vector2(8, 24), Vector2(18, 18)), false)
+		canvas.draw_string(font, rect.position + Vector2(28, 38), "-%d" % int(info.get("timber", 0)), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, style.bone)
+		if st != null:
+			canvas.draw_texture_rect(st, Rect2(rect.position + Vector2(58, 24), Vector2(18, 18)), false)
+		canvas.draw_string(font, rect.position + Vector2(78, 38), "-%d" % int(info.get("stone", 0)), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, style.bone)
+		if blocked != "":
+			canvas.draw_line(rect.position + Vector2(6, 44), rect.position + Vector2(100, 22), red, 3.0)
+			canvas.draw_string(font, rect.position + Vector2(8, 60), "No Timber or Stone in the stores" if blocked == "goods" else "The rack is full",
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 13, red.lightened(0.3))
+	var level: int = desk.level(trade)
+	var prog: Vector2i = desk.level_progress(trade)
+	var lv := Rect2(rect.position + Vector2(8, 54 if bench and str(info.get("blocked", "")) != "" else 52), Vector2(rect.size.x - 60, 6))
+	if bench and str(info.get("blocked", "")) != "":
+		lv.position.y += 6.0
+	canvas.draw_rect(lv, style.ink)
+	canvas.draw_rect(Rect2(lv.position, Vector2(lv.size.x * clampf(float(prog.x) / maxf(prog.y, 1.0), 0.0, 1.0), lv.size.y)), style.grace)
+	canvas.draw_rect(lv, style.grace_dark, false, 1.0)
+	canvas.draw_string(font, Vector2(lv.end.x + 8, lv.position.y + 7), "Lv %d" % level, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, style.grace_pale)
+	var others := int(info.get("others", 0))
+	for k in mini(others, 4):
+		var c := Vector2(rect.end.x - 16.0 - 16.0 * k, rect.position.y + 30.0)
+		canvas.draw_circle(c, 6.0, Color(style.ink, 1.0))
+		canvas.draw_circle(c, 4.5, style.grace_pale)
+
+
+## A coin, centered on `c`.
+func _coin(canvas: CanvasItem, c: Vector2, alpha: float, style: ArtStyle) -> void:
+	canvas.draw_circle(c, 9.0, Color(style.ink, alpha))
+	canvas.draw_circle(c, 7.5, Color(style.grace, alpha))
+	canvas.draw_arc(c, 4.5, 0.0, TAU, 12, Color(style.grace_dark, alpha), 1.5)
+
+
+## A siege kit's picture (a small shield with a bolt across it), lit when it is waiting.
+func _kit(canvas: CanvasItem, c: Vector2, lit: bool, style: ArtStyle) -> void:
+	var body := style.iron.lightened(0.25) if lit else Color(style.ink, 1.0).lightened(0.15)
+	canvas.draw_colored_polygon(PackedVector2Array([c + Vector2(-9, -10), c + Vector2(9, -10), c + Vector2(9, 2), c + Vector2(0, 11), c + Vector2(-9, 2)]), body)
+	canvas.draw_polyline(PackedVector2Array([c + Vector2(-9, -10), c + Vector2(9, -10), c + Vector2(9, 2), c + Vector2(0, 11), c + Vector2(-9, 2), c + Vector2(-9, -10)]), style.grace_dark, 1.5)
+	if lit:
+		canvas.draw_line(c + Vector2(-5, -2), c + Vector2(5, -2), style.grace, 2.0)
+
+
 ## The scaffold's running order: its name and the time left, or an empty scaffold picture when nothing is building.
 func _draw_order(canvas: CanvasItem, rect: Rect2, info: Dictionary, font: Font, style: ArtStyle) -> void:
 	var y := rect.position.y + 62.0
@@ -309,10 +381,17 @@ func _draw_float(canvas: CanvasItem, p: Vector2, f: Dictionary, font: Font, styl
 		canvas.draw_colored_polygon(PackedVector2Array([Vector2(x, p.y - 16), Vector2(x + 7, p.y - 6), Vector2(x, p.y + 4),
 			Vector2(x - 7, p.y - 6)]), Color(style.grace, alpha))
 		x += 14.0
+	elif good == &"gold":
+		_coin(canvas, Vector2(x, p.y - 8), alpha, style)
+		x += 16.0
+	elif good == &"kit":
+		_kit(canvas, Vector2(x, p.y - 8), true, style)
+		x += 16.0
 	elif good != &"" and GoodIcons.texture(good) != null:
 		canvas.draw_texture_rect(GoodIcons.texture(good), Rect2(Vector2(x - 12, p.y - 24), Vector2(26, 26)), false, Color(1, 1, 1, alpha))
 		x += 18.0
-	canvas.draw_string(font, Vector2(x, p.y), f.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(GoodIcons.color_of(good).lightened(0.3) if good != &"" and good != &"time" and good != &"renown" else style.grace_pale, alpha))
+	var plain: bool = good == &"" or good == &"time" or good == &"renown" or good == &"gold" or good == &"kit"
+	canvas.draw_string(font, Vector2(x, p.y), f.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(style.grace_pale if plain else GoodIcons.color_of(good).lightened(0.3), alpha))
 
 
 ## A small hammer picture, centered on `c`.

@@ -44,7 +44,7 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
 ### Alone, in a browser, on a pad or a phone
 - [ ] **Hand-check the NPC menus by job** (2026-12-03, [design/menu-ui.md](design/menu-ui.md)): at the Armory swap a piece and read the card (green up, red down, requirement chips); at the Skill book stand equip a Skill, open its Tree and read the Quests tab; upgrade a piece at the Celestial Blacksmith and read now → after; on a pad and on a phone.
   **Status:** ask · **Size:** S · **Waiting for:** Ricardo
-- [ ] **Hand-check Trades step 1** (2026-12-03, [design/trades.md](design/trades.md)): at level 1 walk into the great hall; work each of the four yards on pad, keyboard and touch and judge the timing ring; hammer while an order runs; with a friend at the same yard see the pay rise; leave a hand overnight and collect; read "This week" at the throne; cook a pot at the hall's hearth, eat at the long table, run a dungeon and see the bigger pay.
+- [ ] **Hand-check Trades step 1** (2026-12-03, [design/trades.md](design/trades.md)): at level 1 walk into the great hall; work each of the four yards on pad, keyboard and touch and judge the timing ring; hammer while an order runs; with a friend at the same yard see the pay rise; leave a hand overnight and collect; read "This week" at the throne; cook a pot at the hearth, eat at the long table, run a dungeon and see the bigger pay; fish at the pond, haggle at the Market stall, make siege kits at the bench and see the gate and archers in the next siege.
   **Status:** ask · **Size:** S · **Waiting for:** Ricardo
 - [ ] **Ricardo's hand checks for Half A**: a Crypt floor alone, a Duel Pit duel, a cast and an Interrupt, a Champion's painted heavy. (added 2026-12-02, step 5)
   **Status:** ask · **Size:** S · **Waiting for:** Ricardo
@@ -446,8 +446,8 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
   **Status:** ask · **Size:** S · **Waiting for:** Ricardo's hand-check of step 1
 - [ ] **Cook leftovers** (2026-12-03, step 2 built the same day): siege gold paid by the server ignores a feast; the fed mark on the XP bar is small; check that a solo run really uses the dish up, and two members Online eating one feast.
   **Status:** ask · **Size:** S · **Waiting for:** Ricardo's hand-check of the Cook
-- [ ] **Step 3: one second wave trade** (Angler, Smith, Armourer or Merchant; the Smith waits for Ricardo's crafting design).
-  **Status:** ask · **Size:** M · **Waiting for:** Ricardo's pick (steps 1 and 2 are built)
+- [ ] **Step 3 leftovers** (2026-12-04, built the same day): the pond is a small flat water patch, and the jetty and bench sit under the character; the stall's earth patch in the Market; the Smith (crafting) still waits for Ricardo's crafting design.
+  **Status:** ask · **Size:** S · **Waiting for:** Ricardo's hand-check
 
 ## Castle (spec: project files `specs/castle-step-1.md`, design: [design/castle.md](design/castle.md))
 

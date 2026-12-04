@@ -1,6 +1,6 @@
 ---
 name: create-trade
-description: Add or change a Trade (a hands-on non-combat job in the castle such as Field hand, Builder, Cook) - its yard, numbers, pay rule, timer shift, server op, work mode look, tests and docs. Use whenever a work yard, a trade, its pay or the "This week" page gains or changes an entry.
+description: Add or change a Trade (a hands-on non-combat job in the castle such as Field hand, Builder, Cook, Angler, Merchant, Armourer) - its yard, numbers, pay rule, timer shift, server op, work mode look, tests and docs. Use whenever a work yard, a trade, its pay or the "This week" page gains or changes an entry.
 ---
 
 # Create or change a Trade
@@ -20,11 +20,12 @@ Design: [docs/design/trades.md](../../../docs/design/trades.md) (Ricardo's decis
 | Server | `ServerState.realm_op`: `realm_work` (clamped by the clock), `realm_shift`; trade XP in the account's vault |
 | The one interface the game uses | `scripts/game/trade_desk.gd` (`TradeDesk`: device solo, server Online) |
 | The yard | a spot in `CourtyardLayout.spots()` (`work_*`, painted by `courtyard_yards.gd`, inside the walls, all in the **Work yards** quarter (north-west) since 2026-12-04; the Cook's `hearth` and `feast` stand before the Cookhouse there, `courtyard_hearth.gd`; a new yard's rect must lie inside the quarter's rect in `CourtyardLayout.quarters`) |
+| An army perk (siege kits) | `KingdomState.siege_kits`, read where each siege builds its gate and archers (solo, Online, the server's `attack_kit` and outpost kit) |
 | A pay perk (feasts) | `FeastEffects`, added to the same perks sums as `PassiveEffects` at every mode's pay point, device and server keepers |
 | Working | `scripts/game/work_mode.gd`, driven by `courtyard.gd`; the shift button is the courtyard's |
 | Credit | ledger kind `work`, the throne's "This week" tab (`throne_menu.gd`, `TradeDesk.week()`) |
 | Teaching | tip `first_work`, Glossary part "Trades" (it needs an icon and a group in `glossary_view.gd`) |
-| Tests | `test_trades`, `test_trades_server`, `test_trade_desk`, `test_work_mode`, `test_cook`, `test_courtyard` (its spot id list) |
+| Tests | `test_trades_step3`, `test_trades`, `test_trades_server`, `test_trade_desk`, `test_work_mode`, `test_cook`, `test_courtyard` (its spot id list) |
 
 ## Steps
 1. Numbers in the generator, regenerate. Set pay from a target ("ten minutes of work is one chest's cart"), not by feel.
@@ -41,3 +42,5 @@ Design: [docs/design/trades.md](../../../docs/design/trades.md) (Ricardo's decis
 - A new spot must not overlap another spot's area once each is grown by half of `reach`.
 - `TradeDesk.has_yard` includes the hearth while `yards()` lists only the four outdoor yards.
 - Tests share `user://` when run side by side: a test that saves an account sets its own `account_path`.
+- Yards sit in the Work yards quarter (`CourtyardLayout.quarters`, grow its rect if needed) unless the job belongs to another quarter (the Merchant's stall is in the Market). Keep a spot clear of tall rooftops in front of it.
+- `data/kingdom/courtyard.tres` holds no layout values: a rect change is only in `courtyard_layout.gd`.

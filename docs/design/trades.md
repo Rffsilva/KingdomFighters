@@ -1,4 +1,4 @@
-# Trades: helping the Kingdom beyond fighting (decided 2026-12-03, steps 1 and 2 built 2026-12-03, numbers Proposed)
+# Trades: helping the Kingdom beyond fighting (decided 2026-12-03, steps 1 to 3 built 2026-12-03 and 2026-12-04, numbers Proposed)
 
 Ricardo's pitch (2026-12-02): an online Kingdom you build with your friends, where people contribute in different ways. Until now every real contribution passed through combat: goods grow by the clock or come home in carts from chests, and a friend who does not fight can only press menu buttons. **Trades** are short, hands-on jobs inside the castle, in the spirit of classic WoW professions, that pay into what the Kingdom already has. Proposal page: https://claude.ai/artifact/UCTL4Lw5Nean5JvXCrEE5R
 
@@ -27,7 +27,7 @@ It stands on [the castle](castle.md) (goods, buildings, the Storehouse), [castle
 | **Builder** | The site of the running order | Hammer in a simple rhythm | Time off the running order, as a chest does | `KingdomState.orders`, the chest speed-up (`add_cart`, `speed_up`) |
 | **Cook** (step 2) | A kitchen hearth before the Cookhouse in the Work yards (in the great hall until 2026-12-04) | Turn Food into a feast on the hall table; friends eat before going out | One pay perk for the whole party for one run: gold, XP, goods in carts or Renown (Proposed +10%, pick one). A higher level opens more dishes, not stronger ones | Food, `PassiveEffects`-style pay perks |
 
-Second wave, to pick from: **Angler** (fish from the castle pier, Food without a Farm), **Smith** (crafting gear on top of attributes: waits for Ricardo's own crafting design), **Armourer** (Timber and Stone into arrows and siege gear for one siege, Battles only), **Merchant** (carts between held market towns on the realm map).
+Second wave (Angler, Armourer and Merchant built 2026-12-04; the Smith still waits): **Angler** (fish from the castle pier, Food without a Farm), **Smith** (crafting gear on top of attributes: waits for Ricardo's own crafting design), **Armourer** (Timber and Stone into arrows and siege gear for one siege, Battles only), **Merchant** (carts between held market towns on the realm map).
 
 **Proposed pace** (to check with `tools/castle_sim.gd` and the pacing sim): ten minutes of field work is about one dungeon chest's cart, ten minutes of hammering about one chest's time off an order, an hour of any trade about an hour of level 30 fighting in Renown. The timer fallback pays a tenth of that for up to 8 hours.
 
@@ -57,6 +57,12 @@ Work rules are integer rules beside `KingdomState`, never in the combat sim; the
 - **Feasts**: a full pot is a feast of 4 servings on the long table (spot `feast`), at most 3 waiting, never spoiling. Interact eats one: the member is **fed** with that dish (`KingdomState.fed`), shown as a mark on the XP bar, used up by the next run's pay (solo when the courtyard pays the run, Online at the end chest).
 - **Where it pays** (`FeastEffects`, beside the passive tree's perks): chest gold and carts in dungeons, Survivor and the Open World; XP in dungeons, Survivor, the Open World and sieges; Renown from XP past 30 and from field bosses and gods. Not wired: siege gold paid by the server.
 - Trade `cook` (family level, the step 1 rules), timer shift at the hearth (10%, spends Food), "This week" gains Feasts, server ops `realm_work` with `dish` and `realm_eat`, tip `first_feast`. Test `test_cook`.
+
+## Step 3 built: Angler, Merchant, Armourer (2026-12-04, Ricardo "Add the 3 suggestions", numbers Proposed, spec project files `specs/trades-step-3.md`)
+- **Angler** (`angler`, yard `work_pond`, a fish pond in the Work yards): Food at the level 1 Farm's rate whatever the Farm's level (6 Food per 10 minutes).
+- **Merchant** (`merchant`, yard `work_stall`, a stall in the Market quarter): treasury gold, 600 an hour plus 600 for each held market town (a capital counts as 2), and Renown at the work rate.
+- **Armourer** (`armourer`, yard `work_bench`, Work yards): 300 strokes and 4 Timber and 3 Stone make a siege kit (`KingdomState.siege_kits`, at most 3). The next siege uses every waiting kit: +10% gate strength each in a defence or raid defence, +10% archer damage each in any siege. Army only; read by every siege path (solo, Online, the server's party sieges, attacks and raid defences). A kit mark on the Marshal's page and a line in the siege's feed.
+- All three: family levels, timer shift, party bonus, "This week" gains gold and kits columns, tips, Glossary. Test `test_trades_step3`.
 
 ## Left out on purpose
 New materials or currencies; energy meters and daily limits; anything that raises damage, Health or defence; timed missions for sworn fighters; trading between Kingdoms (needs the global realm); Kingdom wars (parked).
