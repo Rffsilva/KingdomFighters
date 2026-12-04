@@ -3411,7 +3411,8 @@
     "cool",
     "arm",
     "calm"
-   ]
+   ],
+   "default_capstone": "searing_light"
   },
   "res://data/specials/holy_spark.tres": {
    "nodes": [
@@ -3498,7 +3499,8 @@
     "reach",
     "ruin",
     "range"
-   ]
+   ],
+   "default_capstone": "spark_of_life"
   },
   "res://data/specials/consecrate.tres": {
    "nodes": [
@@ -3586,7 +3588,8 @@
     "reach",
     "last",
     "cool"
-   ]
+   ],
+   "default_capstone": "hallowed_ground"
   },
   "res://data/specials/shove_of_faith.tres": {
    "nodes": [
@@ -3672,7 +3675,8 @@
     "quick",
     "force",
     "potency"
-   ]
+   ],
+   "default_capstone": "shared_faith"
   },
   "res://data/specials/pillar_of_dawn.tres": {
    "nodes": [
@@ -3759,7 +3763,8 @@
     "quick",
     "ruin",
     "reach"
-   ]
+   ],
+   "default_capstone": "beacon"
   },
   "res://data/specials/renewing_aura.tres": {
    "nodes": [
@@ -3848,7 +3853,8 @@
     "reserve",
     "steady",
     "cool"
-   ]
+   ],
+   "default_capstone": "thorned_aura"
   },
   "res://data/specials/lightwing_dash.tres": {
    "nodes": [
@@ -3936,7 +3942,8 @@
     "power",
     "last",
     "cool"
-   ]
+   ],
+   "default_capstone": "mercy_trail"
   },
   "res://data/specials/martyrs_stand.tres": {
    "nodes": [
@@ -4026,7 +4033,8 @@
     "reach",
     "cool",
     "calm"
-   ]
+   ],
+   "default_capstone": "vigil"
   },
   "res://data/specials/wings_of_mercy.tres": {
    "nodes": [
@@ -4112,7 +4120,8 @@
     "potency",
     "reach",
     "force"
-   ]
+   ],
+   "default_capstone": "sheltering_wings"
   },
   "res://data/specials/radiant_lance.tres": {
    "nodes": [
@@ -4201,7 +4210,8 @@
     "range",
     "reach",
     "ruin"
-   ]
+   ],
+   "default_capstone": "lance_of_mercy"
   },
   "res://data/specials/sacred_heart.tres": {
    "nodes": [
@@ -4290,7 +4300,8 @@
     "power",
     "reach",
     "cool"
-   ]
+   ],
+   "default_capstone": "heartbeat"
   },
   "res://data/specials/miracle.tres": {
    "nodes": [
@@ -4378,7 +4389,8 @@
     "quick",
     "reach",
     "cool"
-   ]
+   ],
+   "default_capstone": "last_hope"
   },
   "res://data/supers/hammer_of_dawn.tres": {
    "nodes": [

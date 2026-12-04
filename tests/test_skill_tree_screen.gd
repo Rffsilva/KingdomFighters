@@ -100,6 +100,12 @@ func _run() -> void:
 	cap_screen._on_reset()
 	await process_frame
 	_check(cap_sheet.upgrade_picks(cleric).is_empty() and (cap_screen._buttons[str(caps[0].id)] as Button).modulate.a >= 0.8, "Reset frees the choice")
+	var cap_default := SkillUpgrades.default_capstone(cleric)
+	_check((cap_screen._buttons[cap_default] as Button).text.contains("Default"), "after a reset the default capstone is on and says so")
+	var other_cap: String = str(caps.filter(func(n): return str(n.id) != cap_default)[0].id)
+	cap_screen._on_node(other_cap)
+	_check(SkillUpgrades.rank_of(cap_sheet.upgrade_picks(cleric), other_cap) == 1
+		and cap_default not in SkillUpgrades.effective(cleric, cap_sheet.upgrade_picks(cleric), 10), "another capstone can be taken over the default")
 	cap_screen._close()
 	await process_frame
 	# Back closes it and says so.

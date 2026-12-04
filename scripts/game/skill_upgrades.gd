@@ -178,22 +178,35 @@ static func valid(skill: ActionData, picks: Array) -> bool:
 	return true
 
 
-## The default path: the points unspent follow it by themselves, as one pick a point.
+## The capstone `skill` takes by itself (its default build), "" for a tree without capstones.
+static func default_capstone(skill: ActionData) -> String:
+	return str(data().get("trees", {}).get(skill.data_path(), {}).get("default_capstone", ""))
+
+
+## The default build: the points unspent follow it by themselves, as one pick a point. The
+## plain nodes in order, and the default capstone as soon as it opens.
 static func default_picks(skill: ActionData) -> Array:
 	var out := []
+	var cap := default_capstone(skill)
 	var order: Array = data().get("trees", {}).get(skill.data_path(), {}).get("default", [])
 	for id in order:
 		if is_capstone(node(skill, str(id))):
 			continue
 		for r in max_rank(skill, str(id)):
+			if cap != "" and out.size() == capstone_points():
+				out.append(cap)
 			out.append(str(id))
+	if cap != "" and out.size() >= capstone_points() and cap not in out:
+		out.append(cap)
 	return out
 
 
 ## The points of a Skill at `level` for the player's own `picks`: those first (as many as
-## it has points), then the default path for the points left.
+## it has points), then the default build for the points left (its capstone first once it
+## is open, so a Skill never sits without one).
 static func effective(skill: ActionData, picks: Array, level: int) -> Array:
 	var points := points_at(level)
+	var cap := default_capstone(skill)
 	var out := []
 	for id in picks:
 		if out.size() < points and str(id) in choices(skill, out):
@@ -201,8 +214,14 @@ static func effective(skill: ActionData, picks: Array, level: int) -> Array:
 	for id in default_picks(skill):
 		if out.size() >= points:
 			break
+		if cap != "" and cap in choices(skill, out):
+			out.append(cap)
+			if out.size() >= points:
+				break
 		if str(id) in choices(skill, out):
 			out.append(str(id))
+	if cap != "" and out.size() < points and cap in choices(skill, out):
+		out.append(cap)
 	return out
 
 

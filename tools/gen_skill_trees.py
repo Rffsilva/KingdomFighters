@@ -12,6 +12,7 @@ order unspent points follow by themselves. A Super's tree holds its six modifier
 is (its purpose, its parts) from EFFECTS; SIGNATURES hand-tunes a few trees.
 """
 import json
+import sys
 import os
 import re
 import zlib
@@ -315,6 +316,11 @@ def main():
             if i not in default:
                 default.append(i)
         trees[path] = dict(nodes=nodes, default=tree.get("default", default))
+        # the default build: the capstone a Skill takes by itself (every hand tree names one)
+        cap = tree.get("default_capstone", "")
+        if not any(n["id"] == cap and n.get("capstone") for n in nodes):
+            sys.exit("%s: default_capstone %r is not one of its capstones" % (path, cap))
+        trees[path]["default_capstone"] = cap
     data = dict(
         capstone_points=hand["capstone_points"], styles=hand["styles"],
         xp_per_level=XP_PER_LEVEL, max_level=MAX_LEVEL, node_cost=NODE_COST,
