@@ -1,12 +1,13 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/knifepoint_rush_shade.tres" id="2_ref"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"knifepoint_rush"
-display_name = "Knifepoint Rush"
-description = "Blinks forward blade first, untouchable, slipping through the enemy and cutting as you pass."
+display_name = "Shade Rush"
+description = "Blinks forward blade first, untouchable, cutting as you pass (Dexterity); a Shade repeats the cut (Intelligence)."
 required_class = 4
 kind = 0
 startup = 6
@@ -20,6 +21,7 @@ half_width = 20
 push_distance = 30
 push_frames = 6
 is_special = true
+part2 = ExtResource("2_ref")
 mana_cost = 30
 move_distance = 140
 move_start = 4

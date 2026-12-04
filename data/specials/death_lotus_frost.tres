@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"death_lotus_frost"
+display_name = "Lotus of Night Frost"
+description = "The second part of Lotus of Night: black frost follows each knife (Magic, Intelligence)."
+required_class = 2
+kind = 0
+damage = 6
+requires_intelligence = 40
