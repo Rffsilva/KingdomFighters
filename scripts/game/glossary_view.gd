@@ -123,6 +123,7 @@ const TERM_ICONS := {
 	"Jewel of Chance": ["res://art/icons/loot/jewel_chance.png", &""],
 	"Jewel of Chaos": ["res://art/icons/loot/jewel_chaos.png", &""],
 	"Insurance": ["res://art/icons/loot/gold_coin.png", &""],
+	"Cuts and set bonuses": ["res://art/icons/loot/jewel_upgrade.png", &""],
 	"Uniques": ["rank:boss", &""],
 	"The loop": ["res://art/icons/menu/continue.png", &""],
 	"Where things are": ["res://art/icons/menu/kingdom.png", &""],

@@ -14,9 +14,11 @@ extends "res://scripts/game/gear_menu.gd"
 ## The one tab (Tab is gear_menu.gd's own).
 const UPGRADE_TAB := 0
 const ATTRIBUTE_TAB := 1
+const RECUT_TAB := 2
 
 var forge: GearUpgrade
 var craft: GearCraft
+var recutter: GearRecut
 ## The extra jewels (by kind) added to the picked piece's next try, and the
 ## dice of the tries (tests seed it).
 var extras: Array[int] = [0, 0, 0]
@@ -26,7 +28,7 @@ var rng := RandomNumberGenerator.new()
 
 
 func tab_names() -> Array:
-	return ["Upgrade", "Attributes"]
+	return ["Upgrade", "Attributes", "Recut"]
 
 
 func _make_shops() -> void:
@@ -34,6 +36,7 @@ func _make_shops() -> void:
 	forge = GearUpgrade.new(JEWELS, account)
 	forge.ranks = KingdomDues.my_ranks(account)
 	craft = GearCraft.new(account)
+	recutter = GearRecut.new(account)
 	rng.randomize()
 
 
@@ -57,6 +60,10 @@ func _title_text() -> String:
 
 
 func _fill_tab() -> Button:
+	if tab == RECUT_TAB:
+		var chosen := _recut_list()
+		_recut_detail()
+		return chosen
 	if tab == ATTRIBUTE_TAB:
 		var picked := _attribute_list()
 		_attribute_detail()
@@ -67,6 +74,8 @@ func _fill_tab() -> Button:
 
 
 func _hint() -> String:
+	if tab == RECUT_TAB:
+		return "Recut: another cut of the same class for %d gold a tier. Attributes, rarity and level stay." % GearRecut.TABLE.recut_gold_per_tier
 	if tab == ATTRIBUTE_TAB:
 		return "Jewel of Upgrade: adds an attribute, raises the rarity. Jewel of Shuffle: rerolls one attribute."
 	return "+%d%% a level. From +%d a failure can destroy the piece, unless insured." % [
@@ -438,6 +447,107 @@ func shuffle_attribute(piece, index: int, seed_value := -1) -> GearCraft.Result:
 	selected = piece
 	message = "%s became %s." % [was, AttributeChips.words_of_code(piece.attributes[index])]
 	SoundPlayer.sfx(&"jewel_shuffle")
+	_save()
+	if visible:
+		_refresh(false)
+	return r
+
+
+# --- Recut: another cut of the piece's class ---
+
+## The pieces that have a cut (armor), the character's then the Armory's.
+func recut_pieces() -> Array:
+	return all_pieces().filter(func(piece): return GearRecut.archetype_of(piece) != &"")
+
+
+func _recut_list() -> Button:
+	var list := recut_pieces()
+	if list.is_empty():
+		_small(_list, "No armor with a cut yet. Keep the dungeon's chests.")
+	return _piece_grid(_list, list, func(piece): return "%s\n%s\n%s" % [piece_title(piece), _cut_line(piece), _where(piece)],
+		func(piece): _select(piece))
+
+
+## "Shepherd: Healing +4.0%, Mana +2.0%" for the cut the piece has.
+func _cut_line(piece) -> String:
+	var c := CutView.cut_of(piece)
+	return "" if c == null else "%s: %s" % [CutView.chip_name(c), CutView.lines_text(piece)]
+
+
+## `piece` as it would be with cut `id` (a copy, for the numbers on the buttons).
+func piece_with_cut(piece, id: StringName) -> ArmorData:
+	var copy: ArmorData = (piece.to_instance() if piece is LootItem else piece).duplicate()
+	copy.cut = id
+	return copy
+
+
+func _recut_detail() -> void:
+	if selected == null or selected not in recut_pieces():
+		selected = null
+		_small(_detail, "Pick a piece on the left.")
+		return
+	var piece = selected
+	_piece_header(piece, "", 64, false)
+	var cost := GearRecut.cost(piece)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_detail.add_child(row)
+	var coin := TextureRect.new()
+	coin.texture = ItemIcons.gold_texture()
+	coin.custom_minimum_size = Vector2(30, 30)
+	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(coin)
+	_small(row, "%d  (you have %d)" % [cost, account.gold])
+	if GearRecut.is_unique(piece):
+		_small(_detail, "A unique keeps its cut.")
+		return
+	for c in GearRecut.options(piece):
+		var r := recutter.can_recut(piece, c.id)
+		var text := "%s: %s" % [CutView.chip_name(c), CutView.lines_text(piece_with_cut(piece, c.id))]
+		var sentence := c.two_text()
+		if sentence != "":
+			text += "\n2 pieces: %s" % sentence
+		if r == GearRecut.Result.SAME:
+			text += "\nThe cut it has"
+		elif r != GearRecut.Result.OK:
+			text += "\n" + recut_why(r)
+		var b := _button(_detail, text, func(): recut(selected, c.id))
+		b.name = "Cut_%s" % c.id
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.add_theme_color_override("font_color", CutView.chip_color(c))
+		b.disabled = r != GearRecut.Result.OK
+
+
+func recut_why(r: GearRecut.Result) -> String:
+	match r:
+		GearRecut.Result.NO_GOLD:
+			return "Not enough gold."
+		GearRecut.Result.SAME:
+			return "It has that cut already."
+		GearRecut.Result.UNIQUE:
+			return "A unique keeps its cut."
+		GearRecut.Result.NO_CUT:
+			return "This piece has no cut."
+		GearRecut.Result.NOT_YOUR_CLASS:
+			return "Not a cut of this class."
+	return ""
+
+
+## Gives `piece` the cut `id` for gold; the character's own shared piece becomes its own copy first. Saved at once.
+func recut(piece, id: StringName) -> GearRecut.Result:
+	var why := recutter.can_recut(piece, id)
+	if why != GearRecut.Result.OK:
+		message = recut_why(why)
+		if visible:
+			_refresh(false)
+		return why
+	piece = _own_level_copy(piece)
+	var r := recutter.recut(piece, id)
+	selected = piece
+	message = "%s is now a %s cut." % [piece_name(piece), CutView.chip_name(CutView.TABLE.of(id))]
+	SoundPlayer.sfx(&"gem_upgrade")
 	_save()
 	if visible:
 		_refresh(false)

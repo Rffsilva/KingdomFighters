@@ -718,4 +718,11 @@ From +%d the piece's colors are at their most intense, from +%d a shine crosses 
 		t.intensity_until_level, t.intensity_until_level,
 		chaos_from, t.max_level, t.success_percent[chaos_from - 1],
 		t.extra_jewel_percent[0], t.extra_jewel_percent[1], t.extra_jewel_percent[2], t.max_success_percent,
-		t.intensity_until_level, t.shine_from_level, t.glow_from_level]
+		t.intensity_until_level, t.shine_from_level, t.glow_from_level] + "\n" + _cuts()
+
+
+## The Cuts and set bonuses entry (docs/content/gear-cuts-spec.md): what a cut is, the set bonus, the Recut tab.
+static func _cuts() -> String:
+	var c: CutTable = GearCuts.TABLE
+	return "[b]Cuts and set bonuses[/b]: class armor comes in cuts, one for each play style of the class. A cut adds two lines to a piece, such as Healing and Mana, as a share of a full set: %d%% to %d%% from tier 1 to tier 4 for the main line, half of that for the small one. Wear 2 or 4 pieces of one cut, whatever their tiers, for its set bonus. Your starting gear already has your class's own cut and Equip best keeps to the cut you wear most. The Celestial Blacksmith's Recut tab changes a piece to another cut of your class for %d gold a tier: its attributes, rarity and level stay. A boss unique keeps its cut." % [
+		c.full_set_percent_by_tier[0], c.full_set_percent_by_tier[c.full_set_percent_by_tier.size() - 1], c.recut_gold_per_tier]
