@@ -30,13 +30,11 @@ func _init() -> void:
 	_test_gear_copies()
 	_test_two_handed_attributes()
 	_test_attack_attributes_costs_and_speed()
-	_test_skill_attributes()
 	_test_armor_attributes()
 	_test_bulwark()
 	_test_lifesteal()
 	_test_hit_attributes()
 	_test_retired_concussion()
-	_test_projectile_speed()
 	_test_super_gain_attributes()
 	_test_chest_attributes()
 	_test_saving()
@@ -113,22 +111,20 @@ func _idle(sim: CombatSim, ticks: int) -> Array[Dictionary]:
 
 
 func _test_table() -> void:
-	_check(TABLE.attributes.size() == 47, "47 attribute kinds")
-	_check(TABLE.kinds_of_face(AttributeData.Face.WEAPON).size() == 24 and TABLE.kinds_of_face(AttributeData.Face.ARMOR).size() == 11,
-		"24 weapon and 11 armor attributes (Concussion with hitstun, Thrift, Bastion, Second Wind, Nimble and Stamina Reservoir retired with Stamina; Ward, Quickmend and Stoic retired into Bulwark, Siphon Soul into Lifesteal, Soul Tap into Surge, Wellspring into Regrowth)")
+	_check(TABLE.attributes.size() == 48, "48 attribute kinds (the twelve and their tombstones)")
+	_check(TABLE.kinds_of_face(AttributeData.Face.WEAPON).size() == 6 and TABLE.kinds_of_face(AttributeData.Face.ARMOR).size() == 6,
+		"six weapon and six armor attributes")
 	var seen := {}
 	for g in TABLE.attributes:
+		if g.retired_into != &"":
+			continue
 		_check(not seen.has(g.effect), "%s has its own effect" % g.id)
 		seen[g.effect] = true
 		_check(g.values[0] < g.values[1] and g.values[1] < g.values[2], "%s grows with size" % g.id)
 		_check((g.face == AttributeData.Face.ARMOR) == (g.scope == AttributeData.Scope.BODY), "%s: armor attributes are BODY scope" % g.id)
 	_check(TABLE.slots(0) == 0 and TABLE.slots(1) == 1 and TABLE.slots(2) == 2, "attributes by rarity 0 / 1 / 2")
 	_check(TABLE.code(3, 2) == 11 and TABLE.kind_of(11) == 3 and TABLE.size_of(11) == 2, "attribute codes")
-	_check(TABLE.text_of(_code(&"wellspring", 1)).contains("1.0"), "regeneration shows in whole units a second")
-	# Weapon attributes work on attacks or Skills, never both.
-	for g in TABLE.attributes:
-		if g.face == AttributeData.Face.WEAPON:
-			_check(g.scope != AttributeData.Scope.BODY, "%s works on attacks or Skills" % g.id)
+	_check(TABLE.text_of(_code(&"wellspring", 1)).contains("10%"), "Wellspring shows its percent")
 
 
 func _test_gear_copies() -> void:
@@ -144,8 +140,8 @@ func _test_gear_copies() -> void:
 	_check(GearInstance.to_entry(HAMMER) == HAMMER.resource_path, "a plain piece saves as its path")
 	# Bad saved attributes are dropped: wrong face, too many, unknown code.
 	var bad: WeaponData = GearInstance.from_entry({"path": HAMMER.resource_path, "rarity": 1,
-		"attributes": [_code(&"bulwark", 0), 9999, _code(&"focus", 2), _code(&"poise", 0)], "level": 99}, CharacterSheet._load)
-	_check(bad.attributes == [_code(&"focus", 2)], "a loaded Uncommon keeps one valid attribute of its face")
+		"attributes": [_code(&"bulwark", 0), 9999, _code(&"power", 2), _code(&"breaker", 0)], "level": 99}, CharacterSheet._load)
+	_check(bad.attributes == [_code(&"power", 2)], "a loaded Uncommon keeps one valid attribute of its face")
 	_check(bad.gear_level == 12, "upgrade level is clamped")
 	# An item saved before the rename keeps its attributes under the old key `gems`.
 	var old: WeaponData = GearInstance.from_entry({"path": HAMMER.resource_path, "rarity": 2, "gems": piece.attributes.duplicate(), "level": 0}, CharacterSheet._load)
@@ -154,12 +150,12 @@ func _test_gear_copies() -> void:
 
 
 func _test_two_handed_attributes() -> void:
-	var maul: WeaponData = _with_attributes(MAUL, [[&"swiftness", 2], [&"poise", 2]])
+	var maul: WeaponData = _with_attributes(MAUL, [[&"swiftness", 2], [&"power", 0]])
 	_check(GearAttributes.sum(maul, E.INCREASE_ATTACK_SPEED) == 14, "a two-handed weapon's attributes are x1.2 (12 -> 14)")
-	_check(GearAttributes.sum(maul, E.ADD_POISE) == 5, "x1.2 rounds to the nearest (4 -> 5)")
+	_check(GearAttributes.sum(maul, E.INCREASE_DAMAGE) == 4, "x1.2 rounds to the nearest (3 -> 4)")
 	var hammer: WeaponData = _with_attributes(HAMMER, [[&"swiftness", 2], [&"swiftness", 1]])
 	_check(GearAttributes.sum(hammer, E.INCREASE_ATTACK_SPEED) == 18, "a one-handed weapon's attributes add up (12 + 6)")
-	_check(GearAttributes.sum(hammer, E.ADD_POISE) == 0, "other effects are zero")
+	_check(GearAttributes.sum(hammer, E.INCREASE_DAMAGE) == 0, "other effects are zero")
 
 
 func _test_attack_attributes_costs_and_speed() -> void:
@@ -172,31 +168,6 @@ func _test_attack_attributes_costs_and_speed() -> void:
 	_idle(fast, 20)
 	_check(fast.fighters[0].status != FighterState.Status.ACTION and slow.fighters[0].status == FighterState.Status.ACTION, "Swiftness plays an attack faster: it is over first (%d vs %d)" % [
 		fast.fighters[0].action_tick, slow.fighters[0].action_tick])
-
-
-func _test_skill_attributes() -> void:
-	# The Skill attributes of the weapon add up.
-	var hammer: WeaponData = _with_attributes(HAMMER, [[&"focus", 1], [&"focus", 0], [&"reserve", 1], [&"lingering", 2]])
-	var plain := _sim(HAMMER)
-	var sim := _sim(hammer)
-	var f := sim.fighters[0]
-	_check(f.stats.worn_attribute(E.DECREASE_MANA_COST) == 15, "Focus adds up (10 + 5)")
-	var base := plain.mana_cost_milli(plain.fighters[0], FIREBALL)
-	_check(sim.mana_cost_milli(f, FIREBALL) == base * 85 / 100, "Focus cuts a Special's Mana cost by 15%")
-	var super_skill: ActionData = PLAYER.supers[0]
-	var super_base := plain.super_cost_milli(super_skill, plain.fighters[0])
-	_check(sim.super_cost_milli(super_skill, f) == super_base * 94 / 100, "Reserve (6%) cuts a Super's gauge cost")
-	_check(sim.super_cost_milli(super_skill) == super_base, "without a fighter the cost is the base cost")
-	# Attack attributes don't touch Skills.
-	var thrifty := _sim(_with_attributes(HAMMER, [[&"thrift", 2]]))
-	_check(thrifty.mana_cost_milli(thrifty.fighters[0], FIREBALL) == base, "Thrift leaves a Special's Mana cost alone")
-	# Lingering lengthens a status of a Skill.
-	var burning: BuffData = preload("res://data/statuses/burning.tres")
-	var target := sim.fighters[1]
-	sim.apply_status(target, burning)
-	var normal_ticks := target.status_ticks
-	sim.apply_status(target, burning, 40)
-	_check(target.status_ticks == normal_ticks * 140 / 100, "Lingering (40%) lengthens a status")
 
 
 ## Bulwark Increases every value the piece gives (Armor, Barrier, Glancing
@@ -245,22 +216,14 @@ func _test_bulwark() -> void:
 
 func _test_armor_attributes() -> void:
 	var plain: ArmorData = CHESTPLATE
-	var worn: ArmorData = _with_attributes(CHESTPLATE, [[&"bulwark", 2], [&"vitality", 1], [&"soul_vessel", 2], [&"fleetfoot", 2]])
+	var worn: ArmorData = _with_attributes(CHESTPLATE, [[&"bulwark", 2], [&"vitality", 1], [&"fleetfoot", 2]])
 	var base := _sim(HAMMER, null, [plain])
 	var sim := _sim(HAMMER, null, [worn])
 	var f := sim.fighters[0]
 	var b := base.fighters[0]
 	_check(f.stats.total_defense(sim.rules) == (plain.defense * 120 + 50) / 100, "a large Bulwark: +20% of the piece's defense")
 	_check(f.max_health() == b.max_health() + 20, "Vitality adds Health")
-	_check(sim.super_max_milli(f) == base.super_max_milli(b) + 20 * CONFIG.super_bar_size * 10, "Soul Vessel adds Super gauge")
 	_check(sim.move_speed_of(f) > sim.move_speed_of(b) + 11, "Fleetfoot (Add 12) speeds walking")
-	# Regeneration attributes.
-	# Enduring lengthens buffs.
-	var enduring: ArmorData = _with_attributes(HELM, [[&"enduring", 2]])
-	var buff_sim := _sim(HAMMER, null, [enduring])
-	var buff: BuffData = load("res://data/supers/war_cry_buff.tres")
-	buff_sim.apply_buff(buff_sim.fighters[0], buff)
-	_check(buff_sim.fighters[0].buff_ticks == buff.duration + 4 * 60, "Enduring (Add 4 seconds) lengthens a buff")
 
 
 func _test_lifesteal() -> void:
@@ -280,8 +243,8 @@ func _test_lifesteal() -> void:
 		healed / 1000, dealt])
 
 
-## Concussion (a hitstun attribute) was retired 2026-12-03: never rolled, but a saved piece that holds it
-## still loads, keeps the code, and the attribute does nothing.
+## Concussion (a hitstun attribute) was retired 2026-12-03 and became Menace with the twelve attributes: a saved piece
+## that holds it still loads, and the code is its heir's at the same size.
 func _test_retired_concussion() -> void:
 	var concussion := _code(&"concussion", 2)
 	var kind := TABLE.kind_of(concussion)
@@ -290,16 +253,14 @@ func _test_retired_concussion() -> void:
 		_check(not TABLE.kinds_of_face(face).has(kind), "Concussion is never rolled")
 	var piece := _with_attributes(HAMMER, [[&"concussion", 2], [&"poise", 1]])
 	var loaded := GearInstance.from_entry(GearInstance.to_entry(piece), func(_path): return HAMMER)
-	_check(loaded != null and loaded.attributes.has(concussion), "an old piece holding Concussion still loads it")
-	_check(TABLE.canonical(concussion) == concussion, "its code keeps its meaning")
-	var plain := _sim(HAMMER)
-	var old := _sim(_with_attributes(HAMMER, [[&"concussion", 2]]))
-	_check(old.weapon_of(old.fighters[0]).light_attack.damage_percent == plain.weapon_of(plain.fighters[0]).light_attack.damage_percent, "the move is unchanged")
+	_check(loaded != null and loaded.attributes.size() == 2, "an old piece holding Concussion still loads")
+	_check(TABLE.canonical(concussion) == _code(&"breaker", 2), "its code is Menace's, large")
+	_check(TABLE.is_retired(concussion), "and it counts as retired")
 
 
 func _test_hit_attributes() -> void:
 	var plain := _sim(HAMMER)
-	var attributed := _sim(_with_attributes(HAMMER, [[&"concussion", 2], [&"poise", 2]]))
+	var attributed := _sim(_with_attributes(HAMMER, [[&"breaker", 2]]))
 	for s in [plain, attributed]:
 		_press(s, true)
 	var stun_plain := -1
@@ -310,30 +271,8 @@ func _test_hit_attributes() -> void:
 		if stun_plain < 0 and plain.fighters[1].status == FighterState.Status.HITSTUN:
 			stun_plain = plain.fighters[1].stun_ticks
 			stun_gemmed = attributed.fighters[1].stun_ticks
-	_check(stun_plain > 0 and stun_gemmed == stun_plain, "Concussion no longer lengthens anything: hits never cause hitstun, only a stun (%d vs %d)" % [
+	_check(stun_plain > 0 and stun_gemmed == stun_plain, "Menace lengthens no stun: hits never cause hitstun, only a stun (%d vs %d)" % [
 		stun_gemmed, stun_plain])
-	attributed.fighters[0].action = HAMMER.light_attack
-	attributed.fighters[0].status = FighterState.Status.ACTION
-	plain.fighters[0].action = HAMMER.light_attack
-	plain.fighters[0].status = FighterState.Status.ACTION
-	plain.fighters[0].chain_poise = -1
-	attributed.fighters[0].chain_poise = -1
-	_check(attributed.attack_poise(attributed.fighters[0]) == mini(plain.attack_poise(plain.fighters[0]) + 4, ActionData.Poise.ULTIMATE),
-		"a large Poise adds 4 poise levels, up to the top")
-
-
-func _test_projectile_speed() -> void:
-	var plain := _sim(BOW)
-	var fast := _sim(_with_attributes(BOW, [[&"fleetshot", 2]]))
-	for s in [plain, fast]:
-		s.fighters[1].pos = Vector2i(600 * CombatSim.UNITS_PER_PX, 0)
-		_press_unique(s)
-	_idle(plain, 30)
-	_idle(fast, 30)
-	_check(not plain.projectiles.is_empty() and not fast.projectiles.is_empty(), "the bow fires")
-	if not plain.projectiles.is_empty() and not fast.projectiles.is_empty():
-		_check(fast.projectiles[0].speed_percent == 148, "a large Fleetshot in a two-handed bow: arrows 48% faster")
-		_check(fast.projectiles[0].pos.x > plain.projectiles[0].pos.x, "and they get further")
 
 
 func _test_super_gain_attributes() -> void:
@@ -363,7 +302,7 @@ func _test_chest_attributes() -> void:
 				faces[TABLE.attribute_of(code).face] = true
 				_check(TABLE.attribute_of(code).face == GearAttributes.face_of(piece.item), "a piece rolls the attributes of its face")
 	_check(rarities.size() == 3, "Normal, Uncommon and Rare all drop")
-	_check(kinds.size() >= 30, "most kinds drop (%d of 47)" % kinds.size())
+	_check(kinds.size() >= 10, "most of the twelve drop (%d of 12)" % kinds.size())
 	_check(faces.size() == 2, "weapon and armor attributes both drop")
 	var again := ChestRoller.roll(CHEST_CONFIG, POOL, 1, 1, &"barbarian", 3, 0)
 	var twice := ChestRoller.roll(CHEST_CONFIG, POOL, 1, 1, &"barbarian", 3, 0)
@@ -393,7 +332,7 @@ func _test_saving() -> void:
 	var sent := CharacterSheet.from_code(sheet.to_code(), CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new())
 	_check(sent.weapons[0] != null and sent.weapons[0].attributes == maul.attributes, "a character sent as text keeps its worn attributes")
 	# Replace a piece everywhere.
-	var swapped: WeaponData = _with_attributes(MAUL, [[&"poise", 0]])
+	var swapped: WeaponData = _with_attributes(MAUL, [[&"power", 0]])
 	sheet.replace_item(maul, swapped)
 	_check(sheet.weapons[0] == swapped and swapped in sheet.owned and maul not in sheet.owned, "replace_item swaps owned and worn")
 	# The account.

@@ -1,7 +1,7 @@
 extends SceneTree
-## Headless tests for the attribute rework (docs/design/equipment-and-loot.md, Attributes
-## and Crafting), whose effects are attributes now (2026-11-05): their effects
-## and the chest's lean. Run with:
+## Headless tests for the twelve attributes (docs/content/gear-cuts-spec.md, "Twelve attributes"): every code in the
+## table loads as one of the twelve (the same face, the same size), each of the twelve in the sim, and the roll's lean
+## toward a piece's cut. Run with:
 ##   godot --headless --path . --script res://tests/test_attribute_rework.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -9,28 +9,26 @@ const PoiseLegacy := preload("res://tests/poise_legacy.gd")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const TABLE: AttributeTable = preload("res://data/attributes/attribute_table.tres")
+const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
-const WAND: WeaponData = preload("res://data/weapons/wand/wand.tres")
-
 const FIREBALL: ActionData = preload("res://data/specials/fireball.tres")
 const CHESTPLATE: ArmorData = preload("res://data/armor/leather/chest.tres")
 const HELM: ArmorData = preload("res://data/armor/leather/helm.tres")
 const E := AttributeData.Effect
+const LIVE: Array[StringName] = [&"power", &"mending", &"swiftness", &"lifesteal", &"breaker", &"surge",
+	&"vitality", &"regrowth", &"recall", &"bulwark", &"fleetfoot", &"wellspring"]
 
 var _failures: Array[String] = []
 
 
 func _init() -> void:
 	PoiseLegacy.apply(CONFIG)
-	_test_table()
-	_test_thorns_and_barbs()
-	_test_status_attributes()
-	_test_hit_attributes()
-	_test_cost_attributes()
-	_test_body_attributes()
-	_test_block_and_status_time()
-	_test_chest_lean()
-	_test_drawn_sizes()
+	_test_every_code_loads()
+	_test_weapon_effects()
+	_test_haste()
+	_test_menace()
+	_test_armor_effects()
+	_test_lean()
 	if _failures.is_empty():
 		print("test_attribute_rework: all passed")
 		quit(0)
@@ -59,9 +57,8 @@ func _with_attributes(item: Resource, ids_sizes: Array) -> Resource:
 	return GearInstance.make(item, 2, attributes)
 
 
-## The player (weapons `main` and `off`, armor `worn`) at 0 and a standing dummy
-## 50 px east wearing `dummy_armor`.
-func _sim(main: WeaponData, off: WeaponData = null, worn: Array = [], dummy_armor: Array = []) -> CombatSim:
+## The player (weapon `main`, armor `worn`) at 0 and a standing dummy 50 px east.
+func _sim(main: WeaponData, worn: Array = []) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = main
 	for piece in worn:
@@ -69,18 +66,15 @@ func _sim(main: WeaponData, off: WeaponData = null, worn: Array = [], dummy_armo
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	dummy.refill_on_ko = false
-	for piece in dummy_armor:
-		dummy.set("helm" if piece.slot == ArmorData.Slot.HELM else "chest", piece)
 	var sim := CombatSim.new(CONFIG, 1)
 	sim.add_fighter(player, Vector2i(0, 0), 0)
 	sim.add_fighter(dummy, Vector2i(50, 0), 4)
 	return sim
 
 
-func _press(sim: CombatSim, light := false, x := false) -> void:
+func _press(sim: CombatSim) -> void:
 	var input := SimInput.new()
-	input.normal = light
-	input.special_1 = x
+	input.normal = true
 	sim.step([input, SimInput.new()])
 
 
@@ -92,238 +86,201 @@ func _idle(sim: CombatSim, ticks: int) -> Array[Dictionary]:
 	return events
 
 
-func _test_table() -> void:
-	_check(TABLE.slots_by_rarity == [0, 1, 2, 1], "Normal 0, Uncommon 1, Rare 2, Unique 1 attributes")
-	for g in TABLE.attributes:
-		if g.face == AttributeData.Face.ARMOR and g.retired_into == &"":
-			_check(g.description.begins_with("Add") or g.description.begins_with("Reduce")
-				or g.description.begins_with("Increase"), "%s: armor attributes Add, Reduce or Increase" % g.id)
+func _vals(id: StringName, want: Array) -> bool:
+	var v := TABLE.attribute_of(_code(id, 0)).values
+	return v[0] == want[0] and v[1] == want[1] and v[2] == want[2]
 
 
-func _thorns_armor(size: int) -> ArmorData:
-	return _with_attributes(CHESTPLATE, [[&"thorns", size]])
-
-
-func _test_thorns_and_barbs() -> void:
-	var sim := _sim(HAMMER, null, [], [_thorns_armor(2)])
-	_press(sim, true)
-	var thorns := 0
+func _damage_dealt(sim: CombatSim) -> int:
+	var dealt := 0
+	_press(sim)
 	for e in _idle(sim, 60):
-		if e.type == "thorns":
-			thorns += e.damage
-	_check(sim.fighters[1].health_milli < sim.fighters[1].max_health() * 1000, "the hammer hit the thorny dummy")
-	_check(thorns == 12 and sim.fighters[0].health_milli < sim.fighters[0].max_health() * 1000,
-		"a large Thorns hurts the attacker by 12 (%d)" % thorns)
-	# Barbs: the hit also deals a share of the wearer's own Thorns.
-	var plain := _sim(HAMMER, null, [_thorns_armor(2)], [])
-	var barbs := _sim(_with_attributes(HAMMER, [[&"barbs", 2]]), null, [_thorns_armor(2)], [])
-	for s in [plain, barbs]:
-		_press(s, true)
-		_idle(s, 60)
-	var lost_plain: int = plain.fighters[1].max_health() * 1000 - plain.fighters[1].health_milli
-	var lost_barbs: int = barbs.fighters[1].max_health() * 1000 - barbs.fighters[1].health_milli
-	_check(lost_plain > 0 and lost_barbs - lost_plain == 12 * 1000, "a large Barbs adds all of a large Thorns to the hit (%d)" % (
-		(lost_barbs - lost_plain) / 1000))
-	var no_thorns := _sim(_with_attributes(HAMMER, [[&"barbs", 2]]))
+		if e.type == "hit":
+			dealt += e.damage
+	return dealt
+
+
+## EVERY code the table holds (a kind retired in any earlier round too) turns into one of the twelve live kinds, of its
+## own face (a weapon kind into a weapon one) and at the same size, in one step.
+func _test_every_code_loads() -> void:
+	var live := {}
+	for k in TABLE.attributes.size():
+		if TABLE.attributes[k].retired_into == &"":
+			live[TABLE.attributes[k].id] = true
+	_check(live.size() == 12, "twelve live kinds (%d)" % live.size())
+	for id in LIVE:
+		_check(live.has(id), "%s is live" % id)
+	_check(TABLE.kinds_of_face(AttributeData.Face.WEAPON).size() == 6 and TABLE.kinds_of_face(AttributeData.Face.ARMOR).size() == 6,
+		"six weapon and six armor kinds are rolled")
+	for code in TABLE.code_count():
+		var heir := TABLE.canonical(code)
+		var from: AttributeData = TABLE.attributes[TABLE.kind_of(code)]
+		var to: AttributeData = TABLE.attributes[TABLE.kind_of(heir)]
+		_check(to.retired_into == &"" and live.has(to.id), "%s (code %d) loads as a live kind, not %s" % [from.id, code, to.id])
+		_check(to.face == from.face, "%s keeps its face (%s)" % [from.id, to.id])
+		_check(TABLE.size_of(heir) == TABLE.size_of(code), "%s keeps its size" % from.id)
+		_check(TABLE.canonical(heir) == heir, "%s's heir is final" % from.id)
+		_check(TABLE.attribute_of(code) == to, "%s reads as %s" % [from.id, to.id])
+	# A saved piece with old kinds loads as their heirs.
+	var piece := _with_attributes(HAMMER, [[&"executioner", 2], [&"quickcast", 0]])
+	var loaded := GearInstance.from_entry(GearInstance.to_entry(piece), func(_path): return HAMMER)
+	_check(loaded != null and loaded.attributes == [_code(&"power", 2), _code(&"swiftness", 0)], "an old piece loads as Power and Haste")
+
+
+func _test_weapon_effects() -> void:
+	# Power: a plain Increase to all damage, attacks and Skills (3 / 6 / 12%).
+	var plain := _damage_dealt(_sim(HAMMER))
+	for size in 3:
+		var pct: int = TABLE.attribute_of(_code(&"power", size)).values[size]
+		var more := _damage_dealt(_sim(_with_attributes(HAMMER, [[&"power", size]])))
+		_check(plain > 0 and absi(more - plain * (100 + pct) / 100) <= 1, "Power %d%%: %d from %d" % [pct, more, plain])
+	_check(_vals(&"power", [3, 6, 12]), "Power is 3 / 6 / 12")
+	# Mending: healing 5 / 10 / 20% (a Skill's heal, whatever the weapon's old scope).
+	var base_sim := _sim(HAMMER)
+	var mend_sim := _sim(_with_attributes(HAMMER, [[&"mending", 2]]))
+	var heal := base_sim.skill_heal_milli(base_sim.fighters[0], FIREBALL, 100)
+	_check(heal > 0 and mend_sim.skill_heal_milli(mend_sim.fighters[0], FIREBALL, 100) == heal * 120 / 100, "a large Mending Increases healing by 20%")
+	_check(_vals(&"mending", [5, 10, 20]), "Mending is 5 / 10 / 20")
+	# Leech: heals a share of the damage dealt by attacks and Skills (2 / 4 / 8%).
+	var leech := _sim(_with_attributes(HAMMER, [[&"lifesteal", 2]]))
 	var none := _sim(HAMMER)
-	for s in [no_thorns, none]:
-		_press(s, true)
-		_idle(s, 60)
-	_check(no_thorns.fighters[1].health_milli == none.fighters[1].health_milli, "Barbs does nothing without Thorns")
-
-
-func _test_status_attributes() -> void:
-	var sim := _sim(_with_attributes(HAMMER, [[&"rending", 2]]))
-	var seen := 0
-	for hit in 40:
-		sim.fighters[1].health_milli = sim.fighters[1].max_health() * 1000
-		sim.fighters[1].status_effect = null
-		sim.fighters[1].status_ticks = 0
-		_press(sim, true)
-		for e in _idle(sim, 50):
-			if e.type == "status" and e.status == &"bleeding":
-				seen += 1
-	_check(seen > 3 and seen < 25, "a large Rending (32%%) causes Bleeding on some hits (%d of 40)" % seen)
-	var plain := _sim(HAMMER)
-	var none := 0
-	for hit in 40:
-		_press(plain, true)
-		for e in _idle(plain, 50):
-			if e.type == "status" and e.status != &"stunned":
-				none += 1
-	_check(none == 0, "without the attribute no status is caused")
-
-
-func _test_hit_attributes() -> void:
-	# Executioner: more damage to a target under 30% Health.
-	var hurt := _sim(_with_attributes(HAMMER, [[&"executioner", 2]]))
-	var hurt_plain := _sim(HAMMER)
-	for s in [hurt, hurt_plain]:
-		s.fighters[1].health_milli = s.fighters[1].max_health() * 100
-		_press(s, true)
-		_idle(s, 60)
-	var d_gem: int = hurt.fighters[1].max_health() * 100 - hurt.fighters[1].health_milli
-	var d_plain: int = hurt_plain.fighters[1].max_health() * 100 - hurt_plain.fighters[1].health_milli
-	_check(d_gem > d_plain, "Executioner hits a weakened target harder (%d vs %d)" % [d_gem, d_plain])
-	var healthy := _sim(_with_attributes(HAMMER, [[&"executioner", 2]]))
-	var healthy_plain := _sim(HAMMER)
-	for s in [healthy, healthy_plain]:
-		_press(s, true)
-		_idle(s, 60)
-	_check(healthy.fighters[1].health_milli == healthy_plain.fighters[1].health_milli, "and leaves a healthy target alone")
-	# Riposte: more damage for a moment after a parry.
-	var rip := _sim(_with_attributes(HAMMER, [[&"riposte", 2]]))
-	var rip_plain := _sim(HAMMER)
-	rip.fighters[0].riposte_ticks = 100
-	for s in [rip, rip_plain]:
-		_press(s, true)
-		_idle(s, 60)
-	_check(rip.fighters[1].health_milli < rip_plain.fighters[1].health_milli, "Riposte adds damage while the parry is fresh")
-	# Breaker: more poise damage.
-	var brk := _sim(_with_attributes(HAMMER, [[&"breaker", 2]]))
-	var brk_plain := _sim(HAMMER)
-	for s in [brk, brk_plain]:
-		_press(s, true)
-		_idle(s, 25)
-	_check(brk.fighters[1].poise_milli > brk_plain.fighters[1].poise_milli or brk.fighters[1].status == FighterState.Status.HITSTUN,
-		"Breaker adds poise damage")
-	# Momentum: a hit speeds the attacker up for a moment.
-	var mo := _sim(_with_attributes(HAMMER, [[&"momentum", 2]]))
-	var mo_plain := _sim(HAMMER)
-	var base_speed := mo.move_speed_of(mo.fighters[0])
-	_press(mo, true)
-	_idle(mo, 40)
-	_check(mo.fighters[0].momentum_ticks > 0 and mo.move_speed_of(mo.fighters[0]) > base_speed, "Momentum speeds up after a hit")
-	_press(mo_plain, true)
-	_idle(mo_plain, 40)
-	_check(mo_plain.fighters[0].momentum_ticks == 0, "and only with the attribute")
-	# Reach: a longer hitbox.
-	var long_reach := _sim(_with_attributes(HAMMER, [[&"reach", 2]]))
-	var short_reach := _sim(HAMMER)
-	for s in [long_reach, short_reach]:
-		s.fighters[0].action = HAMMER.light_attack
-	var tip_long: int = long_reach.hitbox_corners(long_reach.fighters[0])[1].x
-	var tip_short: int = short_reach.hitbox_corners(short_reach.fighters[0])[1].x
-	_check(tip_long - tip_short == 16 * CombatSim.UNITS_PER_PX, "a large Reach adds 16 px (%d)" % ((tip_long - tip_short) / CombatSim.UNITS_PER_PX))
-	# Lifesteal heals from Skill damage too; an old Siphon Soul counts as a Lifesteal.
-	var siphon := _sim(_with_attributes(WAND, [[&"lifesteal", 2]]))
-	var old_siphon := _sim(_with_attributes(WAND, [[&"siphon_soul", 2]]))
-	var siphon_plain := _sim(WAND)
-	for s in [siphon, old_siphon, siphon_plain]:
+	for s in [leech, none]:
 		s.fighters[0].health_milli = 50000
-		_press(s, false, true)
-		_idle(s, 120)
-	_check(siphon.fighters[0].health_milli > siphon_plain.fighters[0].health_milli, "Lifesteal heals from a Special that hits")
-	_check(old_siphon.fighters[0].health_milli == siphon.fighters[0].health_milli, "an old Siphon Soul heals like a Lifesteal")
-	_check(not GearAttributes.TABLE.kinds_of_face(AttributeData.Face.WEAPON).has(_kind(&"siphon_soul")), "Siphon Soul is no longer rolled or listed")
-	# Soul Tap and Wellspring (the Mana attributes) are retired: old ones count as Surge and Regrowth.
-	_check(GearAttributes.TABLE.canonical(GearAttributes.TABLE.code(_kind(&"soul_tap"), 1)) == GearAttributes.TABLE.code(_kind(&"surge"), 1),
-		"an old Soul Tap is a Surge of the same size")
-	_check(GearAttributes.TABLE.canonical(GearAttributes.TABLE.code(_kind(&"wellspring"), 1)) == GearAttributes.TABLE.code(_kind(&"regrowth"), 1),
-		"an old Wellspring is a Regrowth of the same size")
-	# Reprisal: being hit fills the wearer's gauge.
-	var rep := _sim(HAMMER, null, [], [_with_attributes(CHESTPLATE, [[&"reprisal", 2]])])
-	var rep_plain := _sim(HAMMER)
-	for s in [rep, rep_plain]:
-		_press(s, true)
-		_idle(s, 60)
-	_check(rep.fighters[1].super_milli > rep_plain.fighters[1].super_milli, "Reprisal fills the Super gauge of whoever is hit")
+	var dealt := _damage_dealt(leech)
+	_damage_dealt(none)
+	var healed: int = leech.fighters[0].health_milli - none.fighters[0].health_milli
+	_check(dealt > 0 and healed > 0 and absi(healed - dealt * 80) <= 1000, "a large Leech heals 8%% of the damage (%d healed, %d dealt)" % [healed / 1000, dealt])
+	_check(TABLE.attribute_of(_code(&"lifesteal", 0)).display_name == "Leech", "Lifesteal is named Leech")
+	# Surge: Super gain on a hit (2 / 4 / 8%), as it was.
+	var surge := _sim(_with_attributes(HAMMER, [[&"surge", 2]]))
+	var plain_surge := _sim(HAMMER)
+	for s in [surge, plain_surge]:
+		_press(s)
+		_idle(s, 40)
+	_check(surge.fighters[0].super_milli - plain_surge.fighters[0].super_milli == 8 * CONFIG.super_bar_size * 10, "a large Surge adds 8%% of a bar per hit")
 
 
-func _test_cost_attributes() -> void:
-	# Quickcast: a Special plays faster.
-	var slow := _sim(WAND)
-	var fast := _sim(_with_attributes(WAND, [[&"quickcast", 2], [&"quickcast", 2], [&"quickcast", 2]]))
-	for s in [slow, fast]:
-		_press(s, false, true)
-		_idle(s, 8)
-	_check(fast.fighters[0].action_tick > slow.fighters[0].action_tick, "Quickcast plays a Special faster")
-	# Echo: a Special sometimes costs no Mana.
-	var echo := _sim(_with_attributes(WAND, [[&"echo", 2], [&"echo", 2], [&"echo", 2]]))
-	var free := 0
-	for k in 20:
-		echo.fighters[0].health_milli = 100000
-		var mana_before: int = echo.fighters[0].max_mana() * 1000
-		echo.fighters[0].mana_milli = mana_before
-		_press(echo, false, true)
-		if echo.fighters[0].mana_milli > mana_before - 1000:
-			free += 1
-		_idle(echo, 120)
-	_check(free > 0, "Echo makes some Specials free (%d of 20)" % free)
+## Haste: attack speed AND cast bars and Special startup / recovery, 3 / 6 / 12%.
+func _test_haste() -> void:
+	var slow := _sim(HAMMER)
+	var fast := _sim(_with_attributes(HAMMER, [[&"swiftness", 2], [&"swiftness", 2], [&"swiftness", 2]]))
+	_press(slow)
+	_press(fast)
+	_idle(slow, 20)
+	_idle(fast, 20)
+	_check(fast.fighters[0].status != FighterState.Status.ACTION and slow.fighters[0].status == FighterState.Status.ACTION, "Haste plays an attack faster")
+	# A Special's startup (its cast bar) runs faster: the played tick moves ahead of a plain fighter's.
+	var plain := _sim(HAMMER)
+	var hasty := _sim(_with_attributes(HAMMER, [[&"swiftness", 2]]))
+	var ahead := 0
+	for s in [plain, hasty]:
+		var f: FighterState = s.fighters[0]
+		f.action = FIREBALL
+		f.status = FighterState.Status.ACTION
+		f.action_tick = 0
+		for _i in 20:
+			s._speed_up(f)
+	ahead = hasty.fighters[0].action_tick - plain.fighters[0].action_tick
+	_check(FIREBALL.startup > 4 and ahead >= 2, "Haste shortens a Special's cast time (%d ticks ahead)" % ahead)
 
 
-func _test_body_attributes() -> void:
+## Menace: more threat and more poise damage (10 / 20 / 40%).
+func _test_menace() -> void:
+	var plain := _sim(HAMMER)
+	var menace := _sim(_with_attributes(HAMMER, [[&"breaker", 2]]))
+	for s in [plain, menace]:
+		_press(s)
+		# Read both at the first hit, before the poise bar drains or a second hit lands.
+		for _i in 40:
+			if _idle(s, 1).any(func(e): return e.type == "hit"):
+				break
+	var t_plain: int = plain.fighters[1].threat[0]
+	var t_menace: int = menace.fighters[1].threat[0]
+	_check(t_plain > 0 and absi(t_menace - t_plain * 140 / 100) <= t_plain / 50, "a large Menace Increases threat by 40%% once (%d vs %d)" % [t_menace, t_plain])
+	# Poise: the bar sits 30% of a hit short of full; only the Menace hit (+40%) fills it and stuns.
+	var stunned := []
+	for s in [_sim(HAMMER), _sim(_with_attributes(HAMMER, [[&"breaker", 2]]))]:
+		var hit_poise: int = s.poise_damage_milli(s.fighters[0], HAMMER.light_attack.poise)
+		s.fighters[1].poise_milli = s.poise_max_of(s.fighters[1]) * 1000 - hit_poise * 130 / 100
+		_press(s)
+		_idle(s, 40)
+		stunned.append(s.fighters[1].stun_immunity_ticks > 0 or s.fighters[1].status == FighterState.Status.HITSTUN)
+	_check(hit_poise_ok(stunned), "a large Menace's extra poise damage fills the bar (%s)" % [stunned])
+
+
+func hit_poise_ok(stunned: Array) -> bool:
+	return not stunned[0] and stunned[1]
+
+
+func _test_armor_effects() -> void:
 	var base := _sim(HAMMER)
-	var worn := _sim(HAMMER, null, [_with_attributes(CHESTPLATE, [[&"recall", 2]]),
-		_with_attributes(HELM, [[&"stoic", 2], [&"regrowth", 2], [&"vitality", 0]])])
+	var worn := _sim(HAMMER, [_with_attributes(CHESTPLATE, [[&"recall", 2], [&"vitality", 2]]),
+		_with_attributes(HELM, [[&"regrowth", 2], [&"wellspring", 2]])])
 	var f := worn.fighters[0]
 	var b := base.fighters[0]
-	_check(f.max_mana() == b.max_mana() + 40, "Mana Font (+40) makes the Mana bar bigger")
-	_check(GearAttributes.TABLE.canonical(GearAttributes.TABLE.code(_kind(&"ward"), 2)) == GearAttributes.TABLE.code(_kind(&"bulwark"), 2),
-		"an old Ward attribute is a Bulwark of the same size")
-	_check(GearAttributes.TABLE.attribute_of(GearAttributes.TABLE.code(_kind(&"quickmend"), 0)).id == &"bulwark", "an old Quickmend is a Bulwark")
-	_check(not GearAttributes.TABLE.kinds_of_face(AttributeData.Face.ARMOR).has(_kind(&"ward")), "Ward is no longer rolled or listed")
-	_check(worn.poise_max_of(f) == base.poise_max_of(b), "an old Stoic attribute leaves the poise bar alone")
-	_check(f.stats.armor_attribute(AttributeData.Effect.ADD_MAX_POISE) == 0, "no worn attribute adds to the poise bar")
-	_check(not GearAttributes.TABLE.kinds_of_face(AttributeData.Face.ARMOR).has(_kind(&"stoic")), "Stoic is no longer rolled or listed")
+	_check(f.max_health() == b.max_health() + 40, "Vitality adds 40 Health")
+	_check(f.max_mana() == b.max_mana() + 40, "Mana Font adds 40 Mana")
+	_check(f.stats.armor_attribute(E.ADD_HEALTH_REGEN) == 2000, "Regrowth adds 2 Health a second")
+	var rules: StatRules = worn.rules
+	var plain_refill := rules.mana_regen_milli_per_second(b.stats)
+	var well_refill := rules.mana_regen_milli_per_second(f.stats)
+	var wanted := (rules.max_mana(f.stats) * 1000 / rules.mana_regen_seconds) * 120 / 100
+	_check(plain_refill > 0 and well_refill == wanted and well_refill > plain_refill, "a large Wellspring refills Mana 20%% faster (%d vs %d)" % [well_refill, plain_refill])
 	f.health_milli = 10000
 	b.health_milli = 10000
 	_idle(worn, 60)
 	_idle(base, 60)
-	_check(f.health_milli - b.health_milli >= 1900, "Regrowth adds 2 Health a second (%d)" % (f.health_milli - b.health_milli))
+	_check(f.health_milli - b.health_milli >= 1900, "Regrowth regenerates (%d)" % (f.health_milli - b.health_milli))
+	var guard := _with_attributes(CHESTPLATE, [[&"bulwark", 2]])
+	_check(guard.defense * 100 > 0 and GearAttributes.sum(guard, E.INCREASE_DEFENSES) == 20, "a large Bulwark is 20%")
+	_check(base.move_speed_of(b) + 11 < _sim(HAMMER, [_with_attributes(CHESTPLATE, [[&"fleetfoot", 2]])]).move_speed_of(
+		_sim(HAMMER, [_with_attributes(CHESTPLATE, [[&"fleetfoot", 2]])]).fighters[0]), "Fleetfoot (Add 12) speeds walking")
 
 
-func _test_block_and_status_time() -> void:
-	# Steadfast shortens a status on the wearer.
-	var burning: BuffData = preload("res://data/statuses/burning.tres")
-	var steadfast := _sim(HAMMER, null, [_with_attributes(CHESTPLATE, [[&"steadfast", 2]])])
-	var normal := _sim(HAMMER)
-	steadfast.apply_status(steadfast.fighters[0], burning)
-	normal.apply_status(normal.fighters[0], burning)
-	_check(normal.fighters[0].status_ticks - steadfast.fighters[0].status_ticks == 24, "a large Steadfast shortens a status by 24 frames")
+func _count_kinds(item: Resource, cut: StringName, archetype: StringName, stats: FighterStats, ids: Array) -> int:
+	var n := 0
+	for seed_value in 400:
+		for code in ChestRoller._roll_attributes(DungeonRng.new(seed_value + 1), CHEST_CONFIG, item, 2, stats, cut, archetype):
+			if ids.has(TABLE.attribute_of(code).id):
+				n += 1
+	return n
 
 
-func _skill_gems_dropped(stats: FighterStats) -> int:
-	var config: ChestConfig = preload("res://data/loot/chest_config.tres")
-	var pool: GearPool = preload("res://data/loot/gear_pool.tres")
-	var total := 0
-	for seed_value in 150:
-		var loot := ChestRoller.roll(config, pool, 4, 30, &"barbarian", seed_value + 1, 0, false, stats)
-		for piece in loot.gear:
-			for code in piece.attributes:
-				if TABLE.attribute_of(code).scope == AttributeData.Scope.SKILLS:
-					total += 1
-	return total
-
-
-func _test_chest_lean() -> void:
-	var caster: FighterStats = PLAYER.duplicate()
-	caster.weapon = WAND
-	var fighter: FighterStats = PLAYER.duplicate()
-	fighter.weapon = HAMMER
-	_check(_skill_gems_dropped(caster) > _skill_gems_dropped(fighter), "a caster's weapons lean toward Skill attributes")
-
-
-## The view draws Wide Cast's bigger area and Reach's longer swing from the same
-## numbers the hitbox uses.
-func _test_drawn_sizes() -> void:
-	var wide := _sim(_with_attributes(WAND, [[&"wide_cast", 2]]))
-	var plain := _sim(WAND)
-	var nova: ActionData = load("res://data/specials/arcane_nova.tres")
-	for s in [wide, plain]:
-		s.fighters[0].action = nova
-	_check(nova.area_radius > 0 and wide.area_radius_of(wide.fighters[0]) > plain.area_radius_of(plain.fighters[0]),
-		"Wide Cast widens the drawn area")
-	var reach := _sim(_with_attributes(HAMMER, [[&"reach", 2]]))
-	var reach_plain := _sim(HAMMER)
-	_press(reach, true)
-	_press(reach_plain, true)
-	_check(reach.reach_attribute_of(reach.fighters[0]) > 0 and reach_plain.reach_attribute_of(reach_plain.fighters[0]) == 0,
-		"Reach adds to the drawn swing")
-
-
-func _kind(id: StringName) -> int:
-	for k in GearAttributes.TABLE.attributes.size():
-		if GearAttributes.TABLE.attributes[k].id == id:
-			return k
-	return -1
+## The roll leans toward the piece's cut (armor) or the cut the wearer wears most (weapons, the class default else);
+## the old caster / attacker lean is gone.
+func _test_lean() -> void:
+	# Armor: a Health cut (Wild, small line) leans toward Vitality and Regrowth, a Guard cut (Wall) toward Bulwark.
+	var health_cut := _count_kinds(HELM, &"wild", &"", null, [&"vitality", &"regrowth"])
+	var guard_cut := _count_kinds(HELM, &"wall", &"", null, [&"vitality", &"regrowth"])
+	_check(health_cut > guard_cut * 130 / 100, "a Health cut rolls Vitality and Regrowth more often (%d vs %d)" % [health_cut, guard_cut])
+	var guard_bulwark := _count_kinds(HELM, &"wall", &"", null, [&"bulwark"])
+	var health_bulwark := _count_kinds(HELM, &"wild", &"", null, [&"bulwark"])
+	_check(guard_bulwark > health_bulwark * 130 / 100, "a Guard cut rolls Bulwark more often (%d vs %d)" % [guard_bulwark, health_bulwark])
+	# A Mana cut (Volley's small line) leans toward Mana Font and Wellspring.
+	var mana_cut := _count_kinds(HELM, &"volley", &"", null, [&"recall", &"wellspring"])
+	var other := _count_kinds(HELM, &"wall", &"", null, [&"recall", &"wellspring"])
+	_check(mana_cut > other * 130 / 100, "a Mana cut rolls Mana Font and Wellspring more often (%d vs %d)" % [mana_cut, other])
+	# Weapons: with nothing worn, the class default (Barbarian: Reaver, Damage and Haste) leans toward Power and Haste.
+	var barb := _count_kinds(HAMMER, &"", &"barbarian", null, [&"power", &"swiftness"])
+	var wiz_no_haste := _count_kinds(HAMMER, &"", &"cleric", null, [&"swiftness"])
+	var barb_haste := _count_kinds(HAMMER, &"", &"barbarian", null, [&"swiftness"])
+	_check(barb_haste > wiz_no_haste * 130 / 100 and barb > 0, "the class default's cut leans a weapon (%d vs %d)" % [barb_haste, wiz_no_haste])
+	# Weapons: the cut the character wears most leans (two Wall pieces: Guard and Threat, so Menace).
+	var wearer: FighterStats = PLAYER.duplicate()
+	var helm: ArmorData = HELM.duplicate()
+	var chest: ArmorData = CHESTPLATE.duplicate()
+	helm.cut = &"wall"
+	chest.cut = &"wall"
+	wearer.helm = helm
+	wearer.chest = chest
+	var menace_worn := _count_kinds(HAMMER, &"", &"barbarian", wearer, [&"breaker"])
+	var menace_default := _count_kinds(HAMMER, &"", &"barbarian", null, [&"breaker"])
+	_check(menace_worn > menace_default * 130 / 100, "a weapon leans toward the cut worn most (%d vs %d)" % [menace_worn, menace_default])
+	# Control and Summons lean toward nothing; the roll is deterministic from the seed.
+	var a := ChestRoller._roll_attributes(DungeonRng.new(7), CHEST_CONFIG, HAMMER, 2, null, &"", &"barbarian")
+	var b := ChestRoller._roll_attributes(DungeonRng.new(7), CHEST_CONFIG, HAMMER, 2, null, &"", &"barbarian")
+	_check(a == b and a.size() == 2, "the same seed rolls the same attributes")
+	_check(ChestRoller.lean_lines(HELM, &"trapper", &"", null).has(&"control"), "Control is a line like the others")
+	for id in [&"power", &"mending", &"swiftness", &"breaker", &"bulwark", &"vitality", &"regrowth", &"recall", &"wellspring"]:
+		_check(not TABLE.attributes[_code(id, 0) / 3].lean_lines.has(&"control") and not TABLE.attributes[_code(id, 0) / 3].lean_lines.has(&"summons"),
+			"%s does not lean toward Control or Summons" % id)

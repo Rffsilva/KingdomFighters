@@ -270,7 +270,7 @@ func max_mana(s: FighterStats) -> int:
 
 ## Mana refilled a second, in thousandths: max Mana over mana_regen_seconds (a percent of the bar, whatever the stats).
 func mana_regen_milli_per_second(s: FighterStats) -> int:
-	return max_mana(s) * 1000 / mana_regen_seconds
+	return max_mana(s) * 1000 / mana_regen_seconds * (100 + s.armor_attribute(AttributeData.Effect.INCREASE_MANA_REFILL)) / 100
 
 
 ## Super gauge gain for the fighter's level, in percent: from

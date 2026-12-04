@@ -17,6 +17,9 @@ const CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const TABLE: AttributeTable = preload("res://data/attributes/attribute_table.tres")
 
 var chest: AccountChest
+## Who rolls the attributes: a new attribute leans toward the cut lines of the piece (armor) or of the cut this
+## fighter wears most (weapons, of class `archetype`), as a drop's does. Null: no lean on a weapon.
+var stats: FighterStats = null
 
 
 func _init(account: AccountChest) -> void:
@@ -78,10 +81,15 @@ func shuffle(piece, index: int, seed_value: int) -> Result:
 	return Result.OK
 
 
-## One new attribute code for `piece`: a free kind of its face (equal odds), a
+## One new attribute code for `piece`: a free kind of its face, leaning toward its cut's lines (the drop's rule), a
 ## size by the chest's attribute weights.
 func _roll(rng: DungeonRng, piece) -> int:
 	var kinds := free_kinds(piece)
-	var kind: int = kinds[rng.range_int(0, kinds.size() - 1)]
+	var base = base_of(piece)
+	var lines := ChestRoller.lean_lines(base, piece.cut if "cut" in piece else &"", piece.archetype if "archetype" in piece else &"", stats)
+	var weights := {}
+	for k in kinds.size():
+		weights[k] = ChestRoller._attribute_weight(CONFIG, TABLE.attributes[kinds[k]], lines)
+	var kind: int = kinds[rng.pick_weighted(weights)]
 	var size: int = rng.pick_weighted(ChestConfig.as_weights(CONFIG.attribute_weights))
 	return TABLE.code(kind, size)

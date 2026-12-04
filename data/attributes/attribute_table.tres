@@ -6,12 +6,12 @@
 [sub_resource type="Resource" id="Resource_lifesteal"]
 script = ExtResource("2_gem")
 id = &"lifesteal"
-display_name = "Lifesteal"
+display_name = "Leech"
 face = 0
 scope = 0
 effect = 0
 values = Array[int]([2, 4, 8])
-description = "Heal {v}% of all the damage you deal"
+description = "Heal {v}% of all the damage your attacks and Skills deal"
 display_divisor = 1
 
 [sub_resource type="Resource" id="Resource_poise"]
@@ -24,17 +24,19 @@ effect = 1
 values = Array[int]([1, 2, 4])
 description = "Add {v} poise level(s) to your attacks"
 display_divisor = 1
+retired_into = &"breaker"
 
 [sub_resource type="Resource" id="Resource_swiftness"]
 script = ExtResource("2_gem")
 id = &"swiftness"
-display_name = "Swiftness"
+display_name = "Haste"
 face = 0
 scope = 0
 effect = 2
 values = Array[int]([3, 6, 12])
-description = "Increase the attack speed of your attacks by {v}%"
+description = "Increase the speed of your attacks and Skills, and of your cast bars, by {v}%"
 display_divisor = 1
+lean_lines = Array[StringName]([&"haste"])
 
 [sub_resource type="Resource" id="Resource_concussion"]
 script = ExtResource("2_gem")
@@ -46,7 +48,7 @@ effect = 3
 values = Array[int]([1, 2, 4])
 description = "Retired: does nothing"
 display_divisor = 1
-retired_into = &"concussion"
+retired_into = &"breaker"
 
 [sub_resource type="Resource" id="Resource_thrift"]
 script = ExtResource("2_gem")
@@ -56,7 +58,7 @@ face = 0
 scope = 0
 effect = 4
 values = Array[int]([5, 10, 20])
-description = "Retired: counts as Swiftness"
+description = "Retired: counts as Haste"
 display_divisor = 1
 retired_into = &"swiftness"
 
@@ -68,7 +70,7 @@ face = 0
 scope = 0
 effect = 5
 values = Array[int]([2, 4, 8])
-description = "Add {v}% of a Super bar every time your attacks hit"
+description = "Add {v}% of a Super bar every time your attacks or Skills hit"
 display_divisor = 1
 
 [sub_resource type="Resource" id="Resource_fleetshot"]
@@ -81,6 +83,7 @@ effect = 6
 values = Array[int]([10, 20, 40])
 description = "Increase the speed of your attacks' projectiles by {v}%"
 display_divisor = 1
+retired_into = &"power"
 
 [sub_resource type="Resource" id="Resource_focus"]
 script = ExtResource("2_gem")
@@ -92,6 +95,7 @@ effect = 7
 values = Array[int]([5, 10, 20])
 description = "Decrease the Mana cost of your Specials by {v}%"
 display_divisor = 1
+retired_into = &"surge"
 
 [sub_resource type="Resource" id="Resource_reserve"]
 script = ExtResource("2_gem")
@@ -103,6 +107,7 @@ effect = 8
 values = Array[int]([3, 6, 12])
 description = "Decrease the Super gauge cost of your Supers and Ultimates by {v}%"
 display_divisor = 1
+retired_into = &"surge"
 
 [sub_resource type="Resource" id="Resource_lingering"]
 script = ExtResource("2_gem")
@@ -114,6 +119,7 @@ effect = 9
 values = Array[int]([10, 20, 40])
 description = "Increase how long the status effects of your Skills last by {v}%"
 display_divisor = 1
+retired_into = &"swiftness"
 
 [sub_resource type="Resource" id="Resource_bulwark"]
 script = ExtResource("2_gem")
@@ -125,6 +131,7 @@ effect = 10
 values = Array[int]([5, 10, 20])
 description = "Increase this piece's defense, Barrier, Delayed damage and Health by {v}%"
 display_divisor = 1
+lean_lines = Array[StringName]([&"guard"])
 
 [sub_resource type="Resource" id="Resource_vitality"]
 script = ExtResource("2_gem")
@@ -136,6 +143,7 @@ effect = 11
 values = Array[int]([10, 20, 40])
 description = "Add {v} max Health"
 display_divisor = 1
+lean_lines = Array[StringName]([&"health"])
 
 [sub_resource type="Resource" id="Resource_wellspring"]
 script = ExtResource("2_gem")
@@ -143,11 +151,11 @@ id = &"wellspring"
 display_name = "Wellspring"
 face = 1
 scope = 2
-effect = 12
-values = Array[int]([500, 1000, 2000])
-description = "Add {v} Mana regeneration a second"
-display_divisor = 1000
-retired_into = &"regrowth"
+effect = 48
+values = Array[int]([5, 10, 20])
+description = "Increase how fast your Mana refills by {v}%"
+display_divisor = 1
+lean_lines = Array[StringName]([&"mana"])
 
 [sub_resource type="Resource" id="Resource_second_wind"]
 script = ExtResource("2_gem")
@@ -171,6 +179,7 @@ effect = 14
 values = Array[int]([5, 10, 20])
 description = "Add {v}% of a bar to your max Super gauge"
 display_divisor = 1
+retired_into = &"bulwark"
 
 [sub_resource type="Resource" id="Resource_enduring"]
 script = ExtResource("2_gem")
@@ -182,6 +191,7 @@ effect = 15
 values = Array[int]([1, 2, 4])
 description = "Add {v} second(s) to how long your buffs last"
 display_divisor = 1
+retired_into = &"fleetfoot"
 
 [sub_resource type="Resource" id="Resource_fleetfoot"]
 script = ExtResource("2_gem")
@@ -204,6 +214,7 @@ effect = 17
 values = Array[int]([25, 50, 100])
 description = "Your hits also deal {v}% of your Thorns damage"
 display_divisor = 1
+retired_into = &"power"
 
 [sub_resource type="Resource" id="Resource_rending"]
 script = ExtResource("2_gem")
@@ -215,6 +226,7 @@ effect = 18
 values = Array[int]([8, 16, 32])
 description = "{v}% chance for your hits to cause Bleeding"
 display_divisor = 1
+retired_into = &"power"
 
 [sub_resource type="Resource" id="Resource_venom"]
 script = ExtResource("2_gem")
@@ -226,6 +238,7 @@ effect = 19
 values = Array[int]([8, 16, 32])
 description = "{v}% chance for your hits to cause Poisoned"
 display_divisor = 1
+retired_into = &"power"
 
 [sub_resource type="Resource" id="Resource_cinder"]
 script = ExtResource("2_gem")
@@ -237,6 +250,7 @@ effect = 20
 values = Array[int]([8, 16, 32])
 description = "{v}% chance for your hits to cause Burning"
 display_divisor = 1
+retired_into = &"power"
 
 [sub_resource type="Resource" id="Resource_frost"]
 script = ExtResource("2_gem")
@@ -248,6 +262,7 @@ effect = 21
 values = Array[int]([10, 20, 40])
 description = "{v}% chance for your hits to cause Slow"
 display_divisor = 1
+retired_into = &"power"
 
 [sub_resource type="Resource" id="Resource_executioner"]
 script = ExtResource("2_gem")
@@ -259,6 +274,7 @@ effect = 22
 values = Array[int]([6, 12, 24])
 description = "Increase your attacks' damage by {v}% to targets under 30% Health"
 display_divisor = 1
+retired_into = &"power"
 
 [sub_resource type="Resource" id="Resource_momentum"]
 script = ExtResource("2_gem")
@@ -270,17 +286,19 @@ effect = 23
 values = Array[int]([6, 12, 24])
 description = "Increase your movement speed by {v}% for 2 seconds after a hit"
 display_divisor = 1
+retired_into = &"swiftness"
 
 [sub_resource type="Resource" id="Resource_breaker"]
 script = ExtResource("2_gem")
 id = &"breaker"
-display_name = "Breaker"
+display_name = "Menace"
 face = 0
 scope = 0
 effect = 24
 values = Array[int]([10, 20, 40])
-description = "Increase the poise damage of your attacks by {v}%"
+description = "Increase the threat you make and the poise damage of your hits by {v}%"
 display_divisor = 1
+lean_lines = Array[StringName]([&"threat"])
 
 [sub_resource type="Resource" id="Resource_reach"]
 script = ExtResource("2_gem")
@@ -292,6 +310,7 @@ effect = 25
 values = Array[int]([4, 8, 16])
 description = "Add {v} pixels of reach to your attacks"
 display_divisor = 1
+retired_into = &"power"
 
 [sub_resource type="Resource" id="Resource_riposte"]
 script = ExtResource("2_gem")
@@ -303,6 +322,7 @@ effect = 26
 values = Array[int]([8, 16, 32])
 description = "Increase your attacks' damage by {v}% for 3 seconds after a Block"
 display_divisor = 1
+retired_into = &"power"
 
 [sub_resource type="Resource" id="Resource_bastion"]
 script = ExtResource("2_gem")
@@ -314,7 +334,7 @@ effect = 27
 values = Array[int]([5, 10, 20])
 description = "Retired: counts as Poise"
 display_divisor = 1
-retired_into = &"poise"
+retired_into = &"breaker"
 
 [sub_resource type="Resource" id="Resource_echo"]
 script = ExtResource("2_gem")
@@ -326,6 +346,7 @@ effect = 28
 values = Array[int]([5, 10, 20])
 description = "{v}% chance for a Special to cost no Mana"
 display_divisor = 1
+retired_into = &"surge"
 
 [sub_resource type="Resource" id="Resource_quickcast"]
 script = ExtResource("2_gem")
@@ -337,6 +358,7 @@ effect = 29
 values = Array[int]([5, 10, 20])
 description = "Decrease the startup and recovery of your Specials by {v}%"
 display_divisor = 1
+retired_into = &"swiftness"
 
 [sub_resource type="Resource" id="Resource_siphon_soul"]
 script = ExtResource("2_gem")
@@ -372,6 +394,7 @@ effect = 32
 values = Array[int]([2, 4, 8])
 description = "Add {v}% of a Super bar every time a Special hits"
 display_divisor = 1
+retired_into = &"surge"
 
 [sub_resource type="Resource" id="Resource_wide_cast"]
 script = ExtResource("2_gem")
@@ -383,17 +406,19 @@ effect = 33
 values = Array[int]([6, 12, 24])
 description = "Increase the area of your Skills by {v}%"
 display_divisor = 1
+retired_into = &"swiftness"
 
 [sub_resource type="Resource" id="Resource_mending"]
 script = ExtResource("2_gem")
 id = &"mending"
 display_name = "Mending"
 face = 0
-scope = 1
+scope = 0
 effect = 34
-values = Array[int]([10, 20, 40])
-description = "Increase the healing of your Skills by {v}%"
+values = Array[int]([5, 10, 20])
+description = "Increase the healing you do by {v}%"
 display_divisor = 1
+lean_lines = Array[StringName]([&"healing"])
 
 [sub_resource type="Resource" id="Resource_warding_cast"]
 script = ExtResource("2_gem")
@@ -405,6 +430,7 @@ effect = 35
 values = Array[int]([5, 10, 20])
 description = "Add {v} Barrier every time you cast a Special"
 display_divisor = 1
+retired_into = &"mending"
 
 [sub_resource type="Resource" id="Resource_thorns"]
 script = ExtResource("2_gem")
@@ -416,6 +442,7 @@ effect = 36
 values = Array[int]([3, 6, 12])
 description = "Add {v} Thorns damage: whoever hits you in melee takes it"
 display_divisor = 1
+retired_into = &"vitality"
 
 [sub_resource type="Resource" id="Resource_nimble"]
 script = ExtResource("2_gem")
@@ -451,6 +478,7 @@ effect = 39
 values = Array[int]([10, 20, 40])
 description = "Add {v} max Mana"
 display_divisor = 1
+lean_lines = Array[StringName]([&"mana"])
 
 [sub_resource type="Resource" id="Resource_regrowth"]
 script = ExtResource("2_gem")
@@ -462,6 +490,7 @@ effect = 40
 values = Array[int]([500, 1000, 2000])
 description = "Add {v} Health regeneration a second"
 display_divisor = 1000
+lean_lines = Array[StringName]([&"health"])
 
 [sub_resource type="Resource" id="Resource_ward"]
 script = ExtResource("2_gem")
@@ -497,6 +526,7 @@ effect = 43
 values = Array[int]([1, 2, 4])
 description = "Add {v}% of a Super bar every time you are hit"
 display_divisor = 1
+retired_into = &"bulwark"
 
 [sub_resource type="Resource" id="Resource_steadfast"]
 script = ExtResource("2_gem")
@@ -508,6 +538,7 @@ effect = 44
 values = Array[int]([6, 12, 24])
 description = "Reduce how long status effects last on you by {v} seconds"
 display_divisor = 60
+retired_into = &"bulwark"
 
 [sub_resource type="Resource" id="Resource_stoic"]
 script = ExtResource("2_gem")
@@ -531,7 +562,20 @@ effect = 46
 values = Array[int]([10, 20, 40])
 description = "Add {v} Health to what a Health potion restores"
 display_divisor = 1
+retired_into = &"vitality"
+
+[sub_resource type="Resource" id="Resource_power"]
+script = ExtResource("2_gem")
+id = &"power"
+display_name = "Power"
+face = 0
+scope = 0
+effect = 47
+values = Array[int]([3, 6, 12])
+description = "Increase all the damage your attacks and Skills deal by {v}%"
+display_divisor = 1
+lean_lines = Array[StringName]([&"damage"])
 
 [resource]
 script = ExtResource("1_table")
-attributes = Array[ExtResource("2_gem")]([SubResource("Resource_lifesteal"), SubResource("Resource_poise"), SubResource("Resource_swiftness"), SubResource("Resource_concussion"), SubResource("Resource_thrift"), SubResource("Resource_surge"), SubResource("Resource_fleetshot"), SubResource("Resource_focus"), SubResource("Resource_reserve"), SubResource("Resource_lingering"), SubResource("Resource_bulwark"), SubResource("Resource_vitality"), SubResource("Resource_wellspring"), SubResource("Resource_second_wind"), SubResource("Resource_soul_vessel"), SubResource("Resource_enduring"), SubResource("Resource_fleetfoot"), SubResource("Resource_barbs"), SubResource("Resource_rending"), SubResource("Resource_venom"), SubResource("Resource_cinder"), SubResource("Resource_frost"), SubResource("Resource_executioner"), SubResource("Resource_momentum"), SubResource("Resource_breaker"), SubResource("Resource_reach"), SubResource("Resource_riposte"), SubResource("Resource_bastion"), SubResource("Resource_echo"), SubResource("Resource_quickcast"), SubResource("Resource_siphon_soul"), SubResource("Resource_soul_tap"), SubResource("Resource_resonance"), SubResource("Resource_wide_cast"), SubResource("Resource_mending"), SubResource("Resource_warding_cast"), SubResource("Resource_thorns"), SubResource("Resource_nimble"), SubResource("Resource_stamina_reservoir"), SubResource("Resource_recall"), SubResource("Resource_regrowth"), SubResource("Resource_ward"), SubResource("Resource_quickmend"), SubResource("Resource_reprisal"), SubResource("Resource_steadfast"), SubResource("Resource_stoic"), SubResource("Resource_medic")])
+attributes = Array[ExtResource("2_gem")]([SubResource("Resource_lifesteal"), SubResource("Resource_poise"), SubResource("Resource_swiftness"), SubResource("Resource_concussion"), SubResource("Resource_thrift"), SubResource("Resource_surge"), SubResource("Resource_fleetshot"), SubResource("Resource_focus"), SubResource("Resource_reserve"), SubResource("Resource_lingering"), SubResource("Resource_bulwark"), SubResource("Resource_vitality"), SubResource("Resource_wellspring"), SubResource("Resource_second_wind"), SubResource("Resource_soul_vessel"), SubResource("Resource_enduring"), SubResource("Resource_fleetfoot"), SubResource("Resource_barbs"), SubResource("Resource_rending"), SubResource("Resource_venom"), SubResource("Resource_cinder"), SubResource("Resource_frost"), SubResource("Resource_executioner"), SubResource("Resource_momentum"), SubResource("Resource_breaker"), SubResource("Resource_reach"), SubResource("Resource_riposte"), SubResource("Resource_bastion"), SubResource("Resource_echo"), SubResource("Resource_quickcast"), SubResource("Resource_siphon_soul"), SubResource("Resource_soul_tap"), SubResource("Resource_resonance"), SubResource("Resource_wide_cast"), SubResource("Resource_mending"), SubResource("Resource_warding_cast"), SubResource("Resource_thorns"), SubResource("Resource_nimble"), SubResource("Resource_stamina_reservoir"), SubResource("Resource_recall"), SubResource("Resource_regrowth"), SubResource("Resource_ward"), SubResource("Resource_quickmend"), SubResource("Resource_reprisal"), SubResource("Resource_steadfast"), SubResource("Resource_stoic"), SubResource("Resource_medic"), SubResource("Resource_power")])
