@@ -44,13 +44,25 @@ static func scaling_text(w: WeaponData, rules: StatRules) -> String:
 		text = "Hybrid: %s and %s grow its damage %s%% a point each, on a %d%% base" % [STAT_NAMES[keys[0]], STAT_NAMES[keys[1]],
 			String.num(rules.hybrid_damage_tenths_per_point / 10.0, 2), rules.hybrid_base_percent]
 		if w.spell_power > 0:
-			text += "\nSpell power %d: added to your Spells and Incantations" % w.spell_power
+			text += "\n" + spell_power_text(w, rules)
 		return text
 	text = "%s: %s grows its damage %s%% a point" % [SCHOOL_NAMES[w.school],
 		STAT_NAMES[w.school_stat()], String.num(rules.school_damage_tenths_per_point / 10.0, 1)]
 	if w.spell_power > 0:
-		text += "\nSpell power %d: added to your Spells and Incantations" % w.spell_power
+		text += "\n" + spell_power_text(w, rules)
 	return text
+
+
+## "Spell power 20: your Spells, Incantations and heals are 30% stronger" (the percent from StatRules, so
+## a retune changes the words).
+static func spell_power_text(w: WeaponData, rules: StatRules) -> String:
+	var percent := (rules.spell_power_permille(w.spell_power, 100) - 1000) / 10
+	return "Spell power %d: your Spells, Incantations and heals are %d%% stronger" % [w.spell_power, percent]
+
+
+## "Weight 8" (what the weapon adds to what you carry), "" when it weighs nothing.
+static func weight_text(w: WeaponData) -> String:
+	return "Weight %d" % w.weight if w.weight > 0 else ""
 
 
 ## The school's damage bonus as a percent: "+34.5%" (what the stat adds to its Combo and Unique).
@@ -68,6 +80,8 @@ static func text(w: WeaponData, stats: FighterStats, rules: StatRules) -> String
 	var scaling := scaling_text(w, rules)
 	if scaling != "":
 		lines.append(scaling)
+	if weight_text(w) != "":
+		lines.append(weight_text(w))
 	if w.blocks():
 		lines.append(shield_text())
 	if stats == null:

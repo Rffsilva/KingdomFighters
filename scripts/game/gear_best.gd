@@ -5,7 +5,7 @@ extends RefCounted
 ## a higher tier wins, then a higher upgrade level, then the cut the character
 ## wears most (`preferred_cut`; never worth a tier or a level), then more
 ## attributes. A piece that ties is not better. Only pieces the character can wear count (its
-## requirements are met and armor is not too heavy).
+## requirements are met and the gear is not too heavy: a weapon weighs like armor).
 
 
 ## The sort key of a piece (a WeaponData, ArmorData or LootItem); an empty slot
@@ -63,17 +63,40 @@ static func meets(c: CharacterSheet, item) -> bool:
 	return p.meets_requirement(item)
 
 
-## What `c`'s armor would weigh with `piece` in armor slot `armor_slot`.
+## What `c` carries now: the armor worn and the weapon in hand (a weapon weighs like armor, 2026-12-04).
+static func carried(c: CharacterSheet) -> int:
+	var w: WeaponData = c.weapons[0] if not c.weapons.is_empty() else null
+	return CharacterSheet.armor_weight(c.armor) + (w.weight if w != null else 0)
+
+
+## What `c` would carry with `piece` in armor slot `armor_slot`.
 static func weight_with(c: CharacterSheet, piece: ArmorData, armor_slot: int) -> int:
 	var current: ArmorData = c.armor[armor_slot]
-	return CharacterSheet.armor_weight(c.armor) - (current.weight if current else 0) + (piece.weight if piece else 0)
+	return carried(c) - (current.weight if current else 0) + (piece.weight if piece else 0)
 
 
-## Whether `c` can put on armor `piece`: the armor can't weigh more than the
+## What `c` would carry with weapon `w` in hand (null: bare hands).
+static func weight_with_weapon(c: CharacterSheet, w: WeaponData) -> int:
+	var current: WeaponData = c.weapons[0] if not c.weapons.is_empty() else null
+	return carried(c) - (current.weight if current else 0) + (w.weight if w else 0)
+
+
+## Whether `c` can put on armor `piece`: what it carries can't weigh more than the
 ## carry capacity (taking a piece off, or a lighter one, always works).
 static func fits(c: CharacterSheet, rules: StatRules, piece: ArmorData, armor_slot: int) -> bool:
 	var weight := weight_with(c, piece, armor_slot)
-	return weight <= rules.carry_capacity(c.fighter_stats()) or weight <= CharacterSheet.armor_weight(c.armor)
+	return weight <= rules.carry_capacity(c.fighter_stats()) or weight <= carried(c)
+
+
+## Whether `c` can take weapon `w` in hand, with the same rule as armor.
+static func fits_weapon(c: CharacterSheet, rules: StatRules, w: WeaponData) -> bool:
+	var weight := weight_with_weapon(c, w)
+	return weight <= rules.carry_capacity(c.fighter_stats()) or weight <= carried(c)
+
+
+## What `item` (a weapon for k 0, else armor of equipment slot `k`) would make `c` carry.
+static func weight_with_item(c: CharacterSheet, k: int, item) -> int:
+	return weight_with_weapon(c, item) if k < 1 else weight_with(c, item, k - 1)
 
 
 ## Whether `c` can wear `item` in equipment slot `k`.
@@ -81,8 +104,14 @@ static func wearable(c: CharacterSheet, rules: StatRules, k: int, item) -> bool:
 	if item == null:
 		return true
 	if k < 1:
-		return meets(c, item)
+		return meets(c, item) and fits_weapon(c, rules, item)
 	return meets(c, item) and fits(c, rules, item, k - 1)
+
+
+## Whether weapon `w` is one `c` could hold at all: it meets the requirements and weighs no more than the
+## capacity on its own (Equip best takes armor off to make room for it, never the other way round).
+static func carryable_weapon(c: CharacterSheet, rules: StatRules, w: WeaponData) -> bool:
+	return meets(c, w) and w.weight <= rules.carry_capacity(c.fighter_stats())
 
 
 ## Whether `item` (a LootItem or a piece) beats what `c` wears in its slot and

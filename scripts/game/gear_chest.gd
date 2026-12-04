@@ -356,7 +356,7 @@ func _fill_totals(p: FighterStats) -> void:
 	for child in _totals.get_children():
 		_totals.remove_child(child)
 		child.queue_free()
-	var weight := CharacterSheet.armor_weight(sheet.armor)
+	var weight := GearBest.carried(sheet)
 	var capacity := rules.carry_capacity(sheet.fighter_stats())
 	var lines := [["Defense", str(p.total_defense(rules)), false], ["Barrier", str(p.max_barrier(rules)), false],
 		["Weight", "%d of %d" % [weight, capacity], weight > capacity], ["Health", str(rules.max_health(p)), false]]
@@ -431,7 +431,7 @@ func _usable_first(k: int, list: Array) -> Array:
 	var items: Array = list.filter(func(item): return item != null)
 	return empties + GearOrder.three_groups(items,
 		func(item): return item == current,
-		func(item): return meets(item) and (k < HANDS or fits(item, k - HANDS)))
+		func(item): return meets(item) and fits_slot(k, item))
 
 
 ## The Armory's pieces as wearable copies, remembering which piece each is. A
@@ -459,6 +459,14 @@ func fits(piece: ArmorData, armor_slot: int) -> bool:
 	return GearBest.fits(sheet, rules, piece, armor_slot)
 
 
+## Whether `item` (a weapon for slot 0, armor for the others) can be carried in equipment slot `k`: a weapon
+## weighs like armor, so the same rule locks it (an empty slot always fits).
+func fits_slot(k: int, item) -> bool:
+	if item == null:
+		return true
+	return GearBest.fits_weapon(sheet, rules, item) if k < HANDS else fits(item, k - HANDS)
+
+
 ## Whether `sheet`'s stats meet `item`'s requirements (always for a
 ## character made before archetypes, which has no gear requirements, and
 ## for nothing).
@@ -479,7 +487,7 @@ func _equipment_list(_p: FighterStats) -> Button:
 	var grid := _choice_grid()
 	var first: Button = null
 	for item in _usable_first(k, choices(k, sheet, _armory_copies())):
-		var heavy := k >= HANDS and item != null and not fits(item, k - HANDS)
+		var heavy := item != null and not fits_slot(k, item)
 		var locked := not meets(item)
 		if wearable_only and sheet.owns_gear() and item != null and item != current and (heavy or locked):
 			continue
@@ -521,8 +529,8 @@ func lock_reason(k: int, item) -> String:
 			if int(stats.get(pair[0])) < pair[1]:
 				return "Needs %d %s" % [pair[1], StatMarks.NAMES[pair[0]]]
 		return "Needs more stats"
-	if k >= HANDS and not fits(item, k - HANDS):
-		return "Too heavy: %d of %d" % [armor_weight_with(sheet, item, k - HANDS), rules.carry_capacity(sheet.fighter_stats())]
+	if not fits_slot(k, item):
+		return "Too heavy: %d of %d" % [GearBest.weight_with_item(sheet, k, item), rules.carry_capacity(sheet.fighter_stats())]
 	return ""
 
 
@@ -564,12 +572,53 @@ func _wearable(k: int, item) -> bool:
 ## Puts the best wearable piece in every slot (GearBest's rule), or only in the
 ## bare slots in `only_slots` when given. Returns how many slots changed.
 func equip_best(only_slots: Array = []) -> int:
-	var changed := 0
+	var before := _worn_keys()
+	# The weapon first (it decides damage): the best one the character can carry on its own. Armor comes off
+	# from the helm down until it fits, then the armor is picked again in the room the weapon leaves.
+	var weapon = _best_weapon(only_slots)
+	if weapon != null:
+		var room := rules.carry_capacity(sheet.fighter_stats()) - weapon.weight
+		var fitted := CharacterSheet.fit_armor(sheet.armor, room)
+		for k in sheet.armor.size():
+			if sheet.armor[k] != null and fitted[k] == null:
+				equip(HANDS + k, null)
+		equip(0, weapon)
 	var plan := best_plan(only_slots)
 	for k in plan:
-		if equip(k, plan[k]):
+		if k >= HANDS:
+			equip(k, plan[k])
+	var changed := 0
+	var after := _worn_keys()
+	for k in before.size():
+		if before[k] != after[k]:
 			changed += 1
 	return changed
+
+
+## What each slot holds as a comparable text (the Armory hands pieces back as fresh copies).
+func _worn_keys() -> Array:
+	var out := []
+	for k in EQUIPMENT_SLOTS.size():
+		var item = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
+		out.append("" if item == null else "%s|%d|%d|%d" % [item.display_name, item.tier if not item is LootItem else 0,
+			int(item.gear_level), item.attributes.size()])
+	return out
+
+
+## The weapon Equip best would take: the best one that meets its requirements and weighs no more than the
+## capacity alone (armor makes room for it), when it beats the weapon in hand. `only_slots` can leave it out.
+func _best_weapon(only_slots: Array = []) -> Variant:
+	var current = sheet.weapons[0]
+	if not only_slots.is_empty() and (0 not in only_slots or current != null):
+		return null
+	var preferred := GearBest.preferred_cut(sheet)
+	var best = null
+	for item in choices(0, sheet, _armory_copies()):
+		if item == null or not GearBest.carryable_weapon(sheet, rules, item):
+			continue
+		if best == null or GearBest.score(item, preferred) > GearBest.score(best, preferred):
+			best = item
+	return best if best != null and GearBest.is_better(best, current, preferred) else null
 
 
 ## {slot: the piece Equip best would put there}: only the slots a better
@@ -583,7 +632,7 @@ func best_plan(only_slots: Array = []) -> Dictionary:
 		var best = null
 		var preferred := GearBest.preferred_cut(sheet)
 		for item in choices(k, sheet, _armory_copies()):
-			if item == null or not _wearable(k, item):
+			if item == null or not (GearBest.carryable_weapon(sheet, rules, item) if k < HANDS else _wearable(k, item)):
 				continue
 			if best == null or GearBest.score(item, preferred) > GearBest.score(best, preferred):
 				best = item
@@ -650,7 +699,7 @@ func equip_bare_from(character_roster: CharacterRoster, at: int, loot: ChestLoot
 func equip(k: int, item) -> bool:
 	if not meets(item):
 		return false
-	if k >= HANDS and not fits(item, k - HANDS):
+	if not fits_slot(k, item):
 		return false
 	# The copy the tile was built with: asking again would make fresh copies of
 	# pieces with attributes or a level, none of them the one picked, and the piece

@@ -872,11 +872,12 @@ func skill_choices(index: int, p: FighterStats) -> Array:
 func _damage_brief(w: WeaponData, s: FighterStats) -> String:
 	if w == null:
 		return ""
-	return " - base %d, Combo %d / %d / %d, Unique %d" % [w.damage,
+	var extra := (", Spell power %d" % w.spell_power if w.spell_power > 0 else "") + (", weight %d" % w.weight if w.weight > 0 else "")
+	return " - base %d, Combo %d / %d / %d, Unique %d%s" % [w.damage,
 		WeaponReadout.attack_damage(w, w.light_attack, s, rules),
 		WeaponReadout.attack_damage(w, w.medium_attack, s, rules),
 		WeaponReadout.attack_damage(w, w.heavy_attack, s, rules),
-		WeaponReadout.attack_damage(w, w.unique_action(), s, rules)]
+		WeaponReadout.attack_damage(w, w.unique_action(), s, rules), extra]
 
 
 func _show_weapons(_focus_hand := 0, focus_next := true) -> void:
@@ -905,7 +906,7 @@ func _cycle_weapon(step: int) -> void:
 func _show_armor(focus_slot := 0, focus_next := true) -> void:
 	_start_page(Page.ARMOR, "%s: armor" % _draft.name)
 	var s := _draft.fighter_stats()
-	_text("Choose each armor piece: any piece, as long as the armor doesn't weigh more than your carry capacity. Light, Medium, Heavy and Fortified pieces give more of their type's defenses the heavier they are.")
+	_text("Choose each armor piece: any piece, as long as your weapon and armor together don't weigh more than your carry capacity. Light, Medium, Heavy and Fortified pieces give more of their type's defenses the heavier they are.")
 	var grid := _picker_grid()
 	var focus: Button = null
 	for slot in SLOT_NAMES.size():
@@ -914,11 +915,11 @@ func _show_armor(focus_slot := 0, focus_next := true) -> void:
 		if slot == focus_slot:
 			focus = buttons[1] if focus_next else buttons[0]
 	var p := _draft.to_preset(CATALOG.presets, BASE)
-	var weight := CharacterSheet.armor_weight(_draft.armor)
+	var weight := CharacterSheet.armor_weight(_draft.armor) + CharacterSheet.weapon_weight(s)
 	var capacity := rules.carry_capacity(s)
 	_text("Defense %d   Barrier %d   Delayed damage %d%%   Health %d" % [
 		p.total_defense(rules), p.max_barrier(rules), p.glancing_percent(rules), rules.max_health(p)])
-	var weight_line := _text("Armor weight %d of %d%s" % [weight, capacity,
+	var weight_line := _text("Weight %d of %d%s" % [weight, capacity,
 		"" if weight <= capacity else ": too heavy, put on lighter pieces"])
 	if weight > capacity:
 		weight_line.add_theme_color_override("font_color", STYLE.health)
