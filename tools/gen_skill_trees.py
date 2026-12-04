@@ -307,6 +307,17 @@ def main():
                 trees[path] = dict(nodes=nodes, default=default_of(nodes) if kind == "special" else
                                    [n["id"] for n in nodes if n["parent"] == ""] + [n["id"] for n in nodes if n["parent"] != ""])
     hand = json.load(open(os.path.join(ROOT, "tools/data/skill_trees_hand.json")))
+    # one file a class next to it (tools/data/skill_trees/<class>.json: {"styles": {class: [...]}, "trees": {...}})
+    extra_dir = os.path.join(ROOT, "tools/data/skill_trees")
+    for name in sorted(os.listdir(extra_dir)):
+        if not name.endswith(".json"):
+            continue
+        more = json.load(open(os.path.join(extra_dir, name)))
+        for key in ("styles", "trees"):
+            for k, v in more.get(key, {}).items():
+                if k in hand[key]:
+                    sys.exit("%s: %s %r is already defined" % (name, key, k))
+                hand[key][k] = v
     for path, tree in hand["trees"].items():
         nodes = tree["nodes"]
         order = [n["id"] for n in nodes if not n.get("capstone")]
