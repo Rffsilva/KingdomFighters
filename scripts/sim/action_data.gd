@@ -660,7 +660,33 @@ static func weapon_class_name(c: WeaponClass) -> String:
 @export_group("Scholar capstones")
 ## A two-part Skill's second part (ActionData.part2) that heals (the Scholar's Illuminated Bolt and Owl of Mercy): its
 ## damage number is not dealt but healed, by whoever `sch_mend_who` names: 0 the ally nearest to the enemy the hit
-## landed on (the user too), 1 the user, 2 the most wounded ally within SimConfig.sch_mend_range_px of the user, 3 every
+## landed on (another fighter in range, else the user), 1 the user, 2 the most wounded ally within SimConfig.sch_mend_range_px of the user, 3 every
 ## ally within that range of the user, 4 every ally within SimConfig.sch_mend_radius_px of the enemy hit.
 @export var sch_mends := false
 @export var sch_mend_who := 0
+## A hit of this action also mends the ally nearest the enemy it hit (the user too) for this percent of the damage it dealt.
+@export var sch_mend_hit_percent := 0
+## Every this many ticks a projectile of this action (a familiar) lays `trail_action` (a zone tile) where it is. 0: none.
+@export var sch_trail_every := 0
+## A planted zone of this action: an enemy that falls inside it rises as a spirit (the tile in `line_tile`).
+@export var sch_rise := false
+## Verses (a hymn): after the first, this many more, one every `sch_verse_ticks`, each `sch_verse_grow` px wider than
+## the last, hitting and mending for `sch_verse_percent`; `sch_canon_percent`: each of the user's familiars sings it too,
+## from where it is, at that percent.
+@export var sch_verses := 0
+@export var sch_verse_ticks := 40
+@export var sch_verse_grow := 0
+@export var sch_verse_percent := 100
+@export var sch_canon_percent := 0
+## The hit does this percent more to a target under SimConfig.sch_weak_health_percent of its Health.
+@export var sch_weak_percent := 0
+## The book (Apocrypha): the next `sch_book` Specials the user casts within `sch_book_seconds` are cast a second time as
+## a hymn (the other school: Magic and Holy swap, Intelligence and Spirit with them); `sch_book_burn_percent`: every heal
+## of the user's Skills in that time also burns (heal burn); `sch_unwritten`: when it opens, allies near the user are
+## healed for what they took in the last five seconds.
+@export var sch_book := 0
+@export var sch_book_seconds := 30
+@export var sch_book_burn_percent := 0
+@export var sch_unwritten := false
+## A channel (channel_heal) of a projectile Skill fires its projectile again at every pulse (Vigil Light).
+@export var sch_refire := false

@@ -236,3 +236,5 @@ extends Resource
 ## around the enemy hit it reaches when it mends everyone near it.
 @export var sch_mend_range_px := 320
 @export var sch_mend_radius_px := 140
+## A hit with `sch_weak_percent` does more to a target under this percent of its Health.
+@export var sch_weak_health_percent := 50

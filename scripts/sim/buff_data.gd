@@ -79,3 +79,13 @@ func is_form() -> bool:
 ## each such hit is a different beast's in turn (the bear taunts, the wolf makes Bleed, the cat bites for half again).
 @export var hit_taunt_ticks := 0
 @export var chimera := false
+
+
+@export_group("Scholar")
+## A status on an enemy: it takes this percent more from every hit; and this much more from familiars' hits.
+@export var sch_taken_more_percent := 0
+@export var sch_familiar_more_percent := 0
+## A status: its bearer cannot start a Special or a Super.
+@export var sch_no_skills := false
+## A status: whoever hits its bearer is healed for this percent of the damage dealt.
+@export var sch_mend_on_hit_percent := 0

@@ -22,6 +22,16 @@ func _init() -> void:
 		test_illuminated_bolt,
 		test_owl_of_mercy,
 		test_mend_targets,
+		test_every_capstone_changes_its_skill,
+		test_nurse,
+		test_war_pulse_orbit,
+		test_wander,
+		test_fire_trail,
+		test_twin,
+		test_tile_mend_and_mend_hit,
+		test_statuses,
+		test_vigil,
+		test_ally_heals_and_shots,
 		test_runs_are_deterministic,
 	]
 	if Facing.from_offset(0, 1) != SOUTH:
@@ -48,7 +58,7 @@ func _check(condition: bool, message: String) -> void:
 ## in hand to start): it still scales by the Intelligence it requires.
 func _skill(id: String, fx: Dictionary = {}) -> ActionData:
 	var a := SkillUpgrades.from_fx(load(SPECIALS + id + ".tres"), fx)
-	if a.required_class == ActionData.WeaponClass.MAGIC:
+	if a.required_class == ActionData.WeaponClass.MAGIC or a.required_class == ActionData.WeaponClass.HOLY:
 		a.required_class = ActionData.WeaponClass.NONE
 	return a
 
@@ -232,6 +242,249 @@ func test_mend_targets() -> void:
 	_check(seen[2][1] > 0 and seen[2][0] == 0 and seen[2][2] == 0, "who 2: the most wounded ally (%s)" % [seen[2]])
 	_check(seen[3][0] > 0 and seen[3][1] > 0 and seen[3][2] > 0 and seen[3][3] == 0, "who 3: every ally near the user (%s)" % [seen[3]])
 	_check(seen[4][1] > 0 and seen[4][2] > 0 and seen[4][0] == 0 and seen[4][3] == 0, "who 4: allies near the enemy (%s)" % [seen[4]])
+
+
+## The player's `skill` against enemies `rows`; every ally of the rows starts at a fifth of its Health.
+func _wounded_world(skill: ActionData, rows: Array, int_points := 40, spirit_points := 40) -> CombatSim:
+	var sim := _world(skill, rows, int_points, spirit_points)
+	for k in range(1, sim.fighters.size()):
+		if sim.fighters[k].stats.team == 1:
+			sim.fighters[k].health_milli = 4000 * 1000
+	return sim
+
+
+## The most projectiles of fighter 0 satisfying `test` at any one moment over `ticks`.
+func _most(sim: CombatSim, ticks: int, test: Callable, presses := [0]) -> int:
+	var most := 0
+	for i in ticks:
+		_tick(sim, i, presses)
+		var n := 0
+		for p in sim.projectiles:
+			if p.owner == 0 and test.call(p):
+				n += 1
+		most = maxi(most, n)
+	return most
+
+
+func _differs(a: Object, b: Object, depth: int) -> bool:
+	if a == null or b == null:
+		return a != b
+	if depth > 3:
+		return false
+	for name in StateUtil.names_of(a):
+		if name in ["baked_fx", "baked_nodes", "baked_from", "baked_tile"]:
+			continue
+		var x: Variant = a.get(name)
+		var y: Variant = b.get(name)
+		if x is Resource or y is Resource:
+			if x == y:
+				continue
+			if x is Resource and y is Resource and x.resource_path != "" and x.resource_path == y.resource_path:
+				continue
+			if _differs(x, y, depth + 1):
+				return true
+		elif x is Array and y is Array:
+			if x.size() != y.size():
+				return true
+		elif x != y:
+			return true
+	return false
+
+
+## Every node of the Scholar's file changes its Skill in a way the data shows (never a capstone that does nothing).
+func test_every_capstone_changes_its_skill() -> void:
+	var file := FileAccess.open("res://tools/data/skill_trees/scholar.json", FileAccess.READ)
+	if file == null:
+		_check(false, "tools/data/skill_trees/scholar.json exists")
+		return
+	var json: Dictionary = JSON.parse_string(file.get_as_text())
+	_check(json.trees.size() == 17, "12 Specials and 5 Supers (%d)" % json.trees.size())
+	var pool: Dictionary = JSON.parse_string(FileAccess.open("res://data/skill_pools.json", FileAccess.READ).get_as_text())
+	for path in json.trees:
+		var tree: Dictionary = json.trees[path]
+		_check(pool.scholar.special.has(path) or pool.scholar.super.has(path), "%s is a Scholar Skill" % path.get_file())
+		var skill: ActionData = load(path)
+		var plain := SkillUpgrades.from_fx(skill, {})
+		var caps := 0
+		var plains := 0
+		var ranks := 0
+		var ids := []
+		for n in tree.nodes:
+			ids.append(n.id)
+			_check(_differs(plain, SkillUpgrades.from_fx(skill, n.fx), 0), "%s / %s changes the Skill" % [path.get_file(), n.id])
+			if n.get("capstone", false):
+				caps += 1
+			else:
+				plains += 1
+				ranks += int(n.ranks)
+		var want := 3 if path.contains("/supers/") else 4
+		_check(caps == 3 and plains == want, "%s has %d plain nodes and 3 capstones (%d, %d)" % [path.get_file(), want, plains, caps])
+		_check(ranks >= (6 if path.contains("/supers/") else 10), "%s has enough ranks (%d)" % [path.get_file(), ranks])
+		_check(ids.has(tree.default_capstone), "%s names a default capstone that exists" % path.get_file())
+
+
+## A familiar that circles the most wounded ally mends them (Bookmark, Nurse Owl, Guardian Light).
+func test_nurse() -> void:
+	for id in ["page_wisp", "hunting_owl", "burning_familiar"]:
+		var rows := [[0, 400], [220, 0, 1]]
+		var plain := _wounded_world(_skill(id), rows)
+		var nurse := _wounded_world(_skill(id, {"sch_nurse": 8}), rows)
+		var a := _heals_on(_play(plain, 260), 2)
+		var b := _heals_on(_play(nurse, 260), 2)
+		_check(b.size() > a.size(), "%s: the nurse mends the ally (%d vs %d)" % [id, b.size(), a.size()])
+		_check(nurse.fighters[2].health_milli > plain.fighters[2].health_milli, "%s: the ally is healthier" % id)
+
+
+func test_war_pulse_orbit() -> void:
+	var rows := [[0, 150], [150, 0, 1]]
+	var base := _wounded_world(_skill("familiar_tome"), rows)
+	var heals := _heals_on(_play(base, 300), 2)
+	_check(heals.size() > 0, "the plain tome mends")
+	var war := _wounded_world(_skill("familiar_tome", {"sch_war": true}), rows)
+	var ev := _play(war, 300)
+	_check(_heals_on(ev, 2).is_empty() and _heals_on(ev, 0).is_empty(), "the war tome mends nobody")
+	_check(not _hits_on(ev, 1).is_empty(), "and hunts the enemy")
+	var big := _wounded_world(_skill("familiar_tome", {"sch_pulse": 100}), rows)
+	var more := _sum(_heals_on(_play(big, 300), 2))
+	var one := _sum(heals)
+	_check(more > one, "twice the pulse mends more (%d vs %d)" % [more, one])
+	var wide := _skill("familiar_tome", {"sch_orbit": 60})
+	_check(wide.projectile.orbit_radius == 128, "the circle is 60%% wider (%d)" % wide.projectile.orbit_radius)
+
+
+func test_wander() -> void:
+	var a := _skill("lexicon_storm", {"sch_wander": 140})
+	_check(a.projectile.speed == 0 and a.projectile.steer_speed == 140 and not a.projectile.familiar, "the ring becomes a steered storm")
+	var sim := _world(a, [[0, 200]], 61, 40)
+	var x0 := -1
+	var x1 := -1
+	var hits := 0
+	for i in 200:
+		var p := SimInput.new()
+		p.special_1 = i == 0
+		p.move_dir = SOUTH if i == 0 else (Facing.from_offset(1, 0) if i > 110 else Facing.NONE)
+		var inputs: Array[SimInput] = [p, SimInput.new()]
+		sim.step(inputs)
+		for e in sim.events:
+			if e.get("type", "") == "hit" and e.get("attacker", -1) == 0:
+				hits += 1
+		for q in sim.projectiles:
+			if q.owner == 0 and i == 112:
+				x0 = q.pos.x
+			if q.owner == 0 and i == 160:
+				x1 = q.pos.x
+	_check(hits > 0, "the storm cuts the enemy")
+	_check(x0 != -1 and x1 > x0, "the held direction sends the storm east (%d to %d)" % [x0, x1])
+
+
+func test_fire_trail() -> void:
+	var rows := [[0, 300]]
+	var plain := _world(_skill("burning_familiar"), rows)
+	var fire := _world(_skill("burning_familiar", {"sch_fire_trail": 40}), rows)
+	var is_fire := func(p): return str(p.action.id).ends_with("_fire")
+	_check(_most(plain, 200, is_fire) == 0, "no fire without the capstone")
+	_check(_most(fire, 200, is_fire) >= 2, "the familiar leaves patches of fire")
+
+
+func test_twin() -> void:
+	var rows := [[0, 400], [220, 0, 1]]
+	var twin := _wounded_world(_skill("burning_familiar", {"sch_twin": 8}), rows)
+	var is_fam := func(p): return p.action.projectile != null and p.action.projectile.familiar
+	_check(_most(twin, 200, is_fam) == 2, "two familiars at once")
+	var ev := _play(_wounded_world(_skill("burning_familiar", {"sch_twin": 8}), rows), 260)
+	_check(_heals_on(ev, 2).size() > 0, "the second one mends the wounded ally")
+	var plain := _wounded_world(_skill("burning_familiar"), rows)
+	_check(_heals_on(_play(plain, 260), 2).is_empty(), "the plain familiar mends nobody")
+
+
+func test_tile_mend_and_mend_hit() -> void:
+	var rows := [[18, 70], [26, 72, 1]]
+	var foot := _wounded_world(_skill("margin_notes", {"sch_tile_mend": 100}), rows)
+	var ev := _play(foot, 120)
+	_check(not _hits_on(ev, 1).is_empty(), "the glyph burns the enemy")
+	_check(_heals_on(ev, 2).size() > 0, "and mends the ally nearest to it")
+	var plain := _wounded_world(_skill("margin_notes"), rows)
+	_check(_heals_on(_play(plain, 120), 2).is_empty(), "no mending without Footnotes")
+	var hit := _wounded_world(_skill("ink_bolt", {"sch_no_mend": true, "sch_mend_hit": 100}), [[0, 120], [0, 160, 1]])
+	_check(_heals_on(_play(hit, 60), 2).size() > 0, "a hit that mends the ally nearest the enemy")
+
+
+func test_statuses() -> void:
+	var gag: BuffData = load("res://data/statuses/sentenced_gagged.tres")
+	var sentence: BuffData = load("res://data/statuses/sentenced.tres")
+	var note: BuffData = load("res://data/statuses/annotated.tres")
+	var marg: BuffData = load("res://data/statuses/marginalia.tres")
+	var skill := _skill("ink_bolt")
+	var sim := _world(skill, [[0, 120]])
+	_check(sim.can_start(sim.fighters[0], skill), "a Skill can be started")
+	sim.apply_status(sim.fighters[0], gag)
+	_check(not sim.can_start(sim.fighters[0], skill), "not under the gagging sentence")
+	var sim2 := _world(skill, [[0, 120]])
+	sim2.apply_status(sim2.fighters[0], sentence)
+	_check(sim2.can_start(sim2.fighters[0], skill), "the plain sentence gags nobody")
+	var plain := _skill("ink_bolt", {"sch_no_mend": true})
+	var base: int = _sum(_hits_on(_play(_world(plain, [[0, 120]]), 40), 1))
+	var sentenced := _world(plain, [[0, 120]])
+	sentenced.apply_status(sentenced.fighters[1], sentence)
+	var more: int = _sum(_hits_on(_play(sentenced, 40), 1))
+	_check(more > base, "a sentenced enemy takes more (%d vs %d)" % [more, base])
+	# Familiars only for the annotation.
+	var wisp := _skill("page_wisp")
+	var w0 := _sum(_hits_on(_play(_world(wisp, [[0, 80]]), 200), 1))
+	var noted := _world(wisp, [[0, 80]])
+	noted.apply_status(noted.fighters[1], note)
+	var w1 := _sum(_hits_on(_play(noted, 200), 1))
+	_check(w1 > w0, "an annotated enemy takes more from a familiar (%d vs %d)" % [w1, w0])
+	var annotated := _world(plain, [[0, 120]])
+	annotated.apply_status(annotated.fighters[1], note)
+	_check(_sum(_hits_on(_play(annotated, 40), 1)) == base, "but not from a bolt")
+	# Marginalia mends whoever hits.
+	var bare := _skill("ink_bolt", {"sch_no_mend": true, "sch_no_status": true})
+	var hurt := _world(bare, [[0, 120]])
+	hurt.fighters[0].health_milli = hurt.fighters[0].max_health() * 500
+	hurt.apply_status(hurt.fighters[1], marg)
+	var before := hurt.fighters[0].health_milli
+	_play(hurt, 40)
+	_check(hurt.fighters[0].health_milli > before, "whoever hits a Marginalia enemy is mended")
+	var cold := _world(bare, [[0, 120]])
+	cold.fighters[0].health_milli = cold.fighters[0].max_health() * 500
+	_play(cold, 40)
+	_check(cold.fighters[0].health_milli == before, "and nobody otherwise")
+
+
+func test_vigil() -> void:
+	var rows := [[0, 150]]
+	var count := func(skill: ActionData) -> int:
+		var sim := _world(skill, rows, 40, 59)
+		var n := 0
+		for i in 400:
+			var p := SimInput.new()
+			p.special_1 = i == 0
+			p.special_1_held = i >= 60 and i < 330
+			p.move_dir = SOUTH if i == 0 else Facing.NONE
+			var inputs: Array[SimInput] = [p, SimInput.new()]
+			sim.step(inputs)
+			for e in sim.events:
+				if e.get("type", "") == "hit" and e.get("attacker", -1) == 0:
+					n += 1
+		return n
+	var a: int = count.call(_skill("cathedral_beam"))
+	var b: int = count.call(_skill("cathedral_beam", {"sch_vigil": 100, "channel_mana": 12}))
+	_check(b > a, "holding the button keeps firing the beam (%d vs %d hits)" % [b, a])
+
+
+## ally_heal_percent, shots, heal_others_only: reused keys still mean what the Scholar's capstones need.
+func test_ally_heals_and_shots() -> void:
+	var rows := [[0, 160], [0, 100, 1]]
+	var nave := _wounded_world(_skill("cathedral_beam", {"ally_heal_percent": 50}), rows, 40, 59)
+	var ev := _play(nave, 160)
+	_check(_heals_on(ev, 2).size() > 0, "the beam mends the ally it passes")
+	var glass := _skill("cathedral_beam", {"shots": 3, "shot_fan": true, "shot_percent": 50, "mana_add": 15})
+	_check(glass.shots == 3 and glass.mana_cost == 55, "stained glass: three rays for 15 more Mana")
+	var kind := _wounded_world(_skill("page_wisp", {"ally_heal_percent": 200}), [[0, 400], [30, 30, 1]])
+	_check(_heals_on(_play(kind, 120), 2).size() > 0, "the kind wisp mends an ally it passes")
+	var seal := _wounded_world(_skill("sacred_seal", {"ally_heal_percent": 200}), [[0, 200], [30, 190, 1]], 40, 40)
+	_check(_heals_on(_play(seal, 120), 2).size() > 0, "allies on the seal are mended")
 
 
 func test_runs_are_deterministic() -> void:
