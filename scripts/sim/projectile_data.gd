@@ -104,3 +104,8 @@ func hits_everyone() -> bool:
 ## A mark that follows: a drop that falls on a fighter stays on it until this many frames before it lands, then
 ## holds still (0: it lies where it fell from the start). Malphas's Executioner's Verdict.
 @export var rain_follow_ticks := 0
+
+## Ranger capstones: a planted projectile (a storm) moves with the user's held direction at this many px a second
+## (0: it stays); a SEEK shot hunts the k-th nearest enemy (k its slot) instead of the nearest, so each goes its own way.
+@export var steer_speed := 0
+@export var hunt_spread := false

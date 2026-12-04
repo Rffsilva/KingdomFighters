@@ -44,6 +44,13 @@ var follows := -1
 ## Allies this projectile already healed (ActionData.ally_heal_percent), and whether its expiry burst went off.
 var healed: Array[int] = []
 var burst_done := false
+## Ranger capstones: bounces and wall bounces left (-1: the action's number, not yet set), whether it is a child of a bounce
+## or a split (it never bounces or splits again), the slot of a SEEK shot (ProjectileData.hunt_spread).
+var bounces_left := -1
+var walls_left := -1
+var child := false
+var split_done := false
+var hunt_slot := 0
 
 
 func snapshot() -> String:

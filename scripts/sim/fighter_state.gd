@@ -129,6 +129,25 @@ var pulse_action: ActionData
 var charge_left: Array[int] = []
 var charge_window: Array[int] = []
 var charge_cd: Array[int] = []
+## Ranger capstones: the direction held this tick (a storm steers by it); where a movement Skill started and the ticks its
+## step-back window has left; ticks the Skill's button was held for a charge; ticks left unseen; the strikes of a chain
+## already struck (a bit per fighter); the Mark's jump flag and who marked it; the echoes owed (target, ticks, percent, in threes).
+var held_dir := -1
+var step_origin := Vector2i.ZERO
+var path_origin := Vector2i.ZERO
+var step_ticks := 0
+var hold_count := 0
+var unseen_ticks := 0
+var strike_mask := 0
+var next_hit_percent := 0
+var next_hit_ticks := 0
+var mark_jump := false
+var mark_action: ActionData
+var blur_action: ActionData
+var blur_serial := -1
+var mark_owner := -1
+var echo_queue: Array[int] = []
+var echo_action: ActionData
 ## Fighters the current action already hit or was blocked by.
 var connected_with: Array[int] = []
 ## Fighters that evaded the current action (so the event is sent once).

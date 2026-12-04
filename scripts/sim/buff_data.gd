@@ -27,6 +27,9 @@ extends Resource
 @export var dot_damage := 0
 @export var dot_interval := 30
 
+## Blur (a Ranger capstone): while it lasts every weapon attack of the wearer that fires a shot fires this many more.
+@export var combo_shots := 0
+
 ## Thorns (a Skill tree capstone): a status put on whoever hits the wearer (on a hit that lands, melee or not).
 @export var thorns_status: BuffData
 
