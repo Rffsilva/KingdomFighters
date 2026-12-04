@@ -2,16 +2,17 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/hyperbeam_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/supers/hyperbeam_slice.tres" id="3_ref"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"hyperbeam"
 display_name = "Hyper Beam"
-description = "Charges both hands and fires a beam as wide as a house down the whole arena."
+description = "Charges both hands and fires a beam as wide as a house down the whole arena; hold a direction to sweep it round slowly while it fires."
 required_class = 2
 kind = 0
 startup = 20
-active = 2
+active = 40
 recovery = 30
 damage = 24
 poise = 3
@@ -21,6 +22,9 @@ push_frames = 14
 super_cost = 1
 is_gauge_move = true
 projectile = ExtResource("2_ref")
+trail_action = ExtResource("3_ref")
+trail_interval = 5
+sweep_ticks = 8
 invulnerable_from = 0
 invulnerable_frames = 20
 requires_intelligence = 72

@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"owl_parliament"
 display_name = "Parliament of Owls"
-description = "Summons two owls of starlight at once; they hunt on their own for a long while."
+description = "Summons two owls of starlight at once; they hunt on their own for a long while, and each casts your next Special again from where it flies."
 required_class = 2
 kind = 0
 startup = 16
@@ -20,6 +20,7 @@ push_distance = 10
 push_frames = 4
 super_cost = 1
 is_gauge_move = true
+carry_ticks = 600
 projectile = ExtResource("2_ref")
 invulnerable_from = 0
 invulnerable_frames = 16
