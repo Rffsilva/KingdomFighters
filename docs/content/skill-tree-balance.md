@@ -97,3 +97,19 @@ Hundred Blows is still about 4.6: the sim only counts the Mana of its first two 
 - **Capstones that trade damage for healing or safety** read as weaker (104 of 510 are under 0.9 times their plain Skill); most are that trade (Nurse Owl, Bodyguards, Blink), a few may be real misses (Druid Pounce and Thorn Hide measured no damage).
 - **Classes are not equal**: see the table above.
 
+
+## Classes pulled toward each other (second step, 2026-12-04, Proposed)
+A class whose own median sat outside 0.7 to 1.5 times the median of all classes had the damage of all its Specials, or all its Supers, scaled to the edge (`skill_tree_balance.py --level 0.7 1.5 --apply`, twice): Wizard Specials x0.75 and Supers x0.49, Scholar Supers x0.70, Ranger Specials x1.38, Gladiator Supers x1.43, Druid Supers x1.14. Small damage numbers move in whole steps, so a class lands near the edge, not on it.
+
+| Class | Specials before | after | Supers before | after |
+|---|---|---|---|---|
+| Assassin | 1.0 | 1.0 | 0.8 | 0.8 |
+| Barbarian | 1.2 | 1.2 | 1.3 | 1.3 |
+| Cleric | 1.0 | 1.2 | 1.4 | 1.6 |
+| Crusader | 1.3 | 1.3 | 1.1 | 1.1 |
+| Druid | 1.1 | 1.1 | 0.6 | 0.7 |
+| Gladiator | 1.0 | 1.0 | 0.5 | 0.7 |
+| Monk | 0.7 | 0.7 | 0.7 | 0.6 |
+| Ranger | 0.5 | 0.7 | 0.9 | 0.9 |
+| Scholar | 0.8 | 0.8 | 2.1 | 1.6 |
+| Wizard | 2.0 | 1.5 | 2.5 | 1.5 |

@@ -5,6 +5,8 @@
   for c in <classes>: godot --headless --path . --script res://tools/skill_tree_sim.gd -- class=$c > out/$c.tsv
   python3 tools/skill_tree_balance.py out               # the report: base Skills by class, capstones against plain
   python3 tools/skill_tree_balance.py out --apply       # scales the damage of base Skills outside the band
+  python3 tools/skill_tree_balance.py out --level 0.7 1.5 [--apply]   # scales a whole class's Specials or Supers whose
+                                                        # own median sits outside 0.7 to 1.5 times the median of all
 
 Worth of a cast = damage on the first dummy + SPLASH of the damage on the other four + healing, in the sim's
 15 seconds. A Special's cost = its Mana + CAST_COST for every second of its cast; a Super's = its bars.
@@ -145,6 +147,31 @@ def main():
                 if apply:
                     for line in scale(skill_path(r), factor):
                         print("      " + line)
+    if "--level" in sys.argv:
+        at = sys.argv.index("--level")
+        low, high = float(sys.argv[at + 1]), float(sys.argv[at + 2])
+        print("\n## Classes pulled between %.1f and %.1f times the median" % (low, high))
+        factors = {}
+        for cls in sorted(set(r["cls"] for r in rows)):
+            for kind in ("special", "super"):
+                group = [r for r in plain if r["cls"] == cls and r["kind"] == kind]
+                landed = [per_cost(r) for r in group if worth(r) > 0]
+                own = statistics.median(landed) / medians[kind]
+                target = high if own > high else low if own < low else own
+                if abs(target / own - 1.0) < DEAD_ZONE:
+                    continue
+                print("%s %s: %.2f -> %.2f, damage x%.2f" % (cls, kind, own, target, target / own))
+                for r in group:
+                    # a Skill two classes share takes the gentler change
+                    path = skill_path(r)
+                    f = target / own
+                    if damage(r) > 0 and (path not in factors or abs(f - 1.0) < abs(factors[path] - 1.0)):
+                        factors[path] = f
+        if apply:
+            for path, f in sorted(factors.items()):
+                for line in scale(path, f):
+                    print("   " + line)
+        return
     print("\n## Capstones worth more than %.1f times the plain Skill for their cost" % CAPSTONE_CAP)
     by = {}
     for r in rows:
