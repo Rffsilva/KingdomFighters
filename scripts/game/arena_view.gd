@@ -3806,7 +3806,7 @@ func _draw_ground_zones() -> void:
 			continue
 		if data.speed == 0 and data.lifetime >= ZONE_MIN_LIFE:
 			_draw_zone(p, to_screen(p.pos), float(data.radius), _effect_colors(p.action.id),
-				data.lifetime - p.ticks_left, data.lifetime)
+				data.lifetime + p.life_extra - p.ticks_left, data.lifetime + p.life_extra)
 		elif data.motion == ProjectileData.Motion.ORBIT and not paths.has([p.owner, p.action.id]):
 			paths[[p.owner, p.action.id]] = true
 			_draw_orbit_path(p)
@@ -3893,7 +3893,9 @@ func _draw_projectiles() -> void:
 		var owner_stats: FighterStats = owner.stats if owner else null
 		var colors: Array = SkillShapes.colors_of(p.action, owner_stats)
 		var size_rung := SkillShapes.size_rung(p.action, owner_stats)
-		var age := data.lifetime - p.ticks_left
+		# A zone the Control line lengthened lives lifetime + life_extra: its age counts from that.
+		var life: int = data.lifetime + p.life_extra
+		var age := life - p.ticks_left
 		if data.burst_radius > 0 and data.rain_count > 0 and data.speed == 0:
 			_draw_rain_drop(p, age)
 			continue
@@ -3904,7 +3906,7 @@ func _draw_projectiles() -> void:
 			_draw_familiar(p, ground, age)
 			continue
 		if data.speed == 0:
-			var fading := clampf(float(data.lifetime - age) / 8.0, 0.0, 1.0)
+			var fading := clampf(float(life - age) / 8.0, 0.0, 1.0)
 			_shapes.draw_overdraw(ground, r, ImpactWeight.area_outer(r, size_rung, ViewSettings.reduced_effects_on()),
 				colors, fading)
 			if shape == &"rune":
@@ -3913,9 +3915,9 @@ func _draw_projectiles() -> void:
 			elif shape == &"pillar":
 				# A caster's own pillar is drawn by its sky strike, which outlives the hit.
 				if not _sky_strikes.any(func(st): return st.pos == p.pos and st.shape == &"pillar"):
-					_shapes.draw_pillar(ground, r, colors, age, data.lifetime, size_rung)
+					_shapes.draw_pillar(ground, r, colors, age, life, size_rung)
 			else:
-				_draw_strike(shape, ground, r, colors, age, data.lifetime)
+				_draw_strike(shape, ground, r, colors, age, life)
 			continue
 		var along := _screen_dir(p.facing) if p.dir == Vector2i.ZERO else _screen_vector(p.dir)
 		if data.motion == ProjectileData.Motion.ORBIT:

@@ -36,6 +36,22 @@ func show_rows(rows: Array[Dictionary]) -> void:
 		var change := _label(row.delta_text, tint, HORIZONTAL_ALIGNMENT_RIGHT)
 		change.custom_minimum_size.x = 64
 		grid.add_child(change)
+		if row.get("sentence", "") != "":
+			grid.add_child(sentence_label(row))
+			grid.add_child(Control.new())
+			grid.add_child(Control.new())
+
+
+## A set bonus row's sentence, small and wrapped, under its name.
+static func sentence_label(row: Dictionary) -> Label:
+	var l := Label.new()
+	l.text = row.sentence
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 170
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.add_theme_font_size_override("font_size", 12)
+	l.add_theme_color_override("font_color", STYLE.staggered)
+	return l
 
 
 func _label(text: String, color: Color, align: HorizontalAlignment) -> Label:
