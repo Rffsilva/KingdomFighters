@@ -63,3 +63,9 @@ func is_form() -> bool:
 ## percent the wearer's Specials cost in Mana while it lasts (100: no change).
 @export var hit_status: BuffData
 @export var spell_cost_percent := 100
+
+
+## Crusader capstones: a target under this status takes this percent more holy damage (Judged); a wearer whose heals
+## reach every ally on the field (Ascension).
+@export var holy_taken_percent := 0
+@export var heal_field := false

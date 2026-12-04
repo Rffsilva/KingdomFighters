@@ -534,3 +534,46 @@ static func weapon_class_name(c: WeaponClass) -> String:
 @export var rehit_ramp := 0
 ## The buff goes to allies within buff_radius as this copy instead of the user's own.
 @export var buff_ally: BuffData
+
+@export_group("Crusader capstones")
+## Docs: skill-tree-capstones-spec.md, "Crusader". Rules in scripts/sim/crusader_rules.gd.
+## A melee hit connects with at most this many enemies, the nearest first (0: all in the hitbox).
+@export var max_targets := 0
+## Every hit of the Skill (or of its trail tile) mends the user by this many Health points (Spirit grows it).
+@export var hit_heal := 0
+## Every hit of the Skill mends the ally nearest to the user by this many Health points.
+@export var blow_heal := 0
+## For `blow_more_seconds` after the Skill starts, the user's next Combo or Unique hit does this percent more (once).
+@export var blow_more_percent := 0
+@export var blow_more_seconds := 0
+## For `kindle_seconds` after the Skill starts, a Combo or Unique hit on a Burning enemy sets every enemy within
+## `kindle_px` of it Burning too.
+@export var kindle_px := 0
+@export var kindle_seconds := 0
+## Every enemy the Skill hits heals the allies of its heal ring this percent of the Skill's heal again.
+@export var heal_per_hit := 0
+## The movement goes out for its first half and comes back along the same line for its second.
+@export var charge_back := false
+## The movement lands on the nearest ally within SimConfig.leap_ally_px (or goes its usual way with none near).
+@export var leap_ally := false
+## Reckoning: the damage the user takes while this Skill's stance lasts comes back, this percent of it, as extra
+## damage on the blow that answers it (the Skill's next_action).
+@export var reckon_percent := 0
+## Pyre: an enemy that dies inside the Skill's zone bursts (pyre_percent of the zone's damage over SimConfig.pyre_radius_px)
+## and mends the allies near by `pyre_heal` Health points.
+@export var pyre_percent := 0
+@export var pyre_heal := 0
+## Ball and Chain: whoever the Skill hits is chained to the user for this many seconds and cannot go farther than
+## SimConfig.tether_leash_px from it (a boss is never pulled).
+@export var tether_seconds := 0
+## Hundred Blows: when the Skill's active frames end, it begins them again while the user pays this much Mana a turn.
+@export var loop_mana := 0
+## The Skill's after_zone is planted where its movement ends, not where it starts.
+@export var after_zone_at_end := false
+## A ring of rubble this wide (px) closes round the Skill's zone (or the user when it has none) for ring_zone_seconds.
+@export var ring_zone_px := 0
+@export var ring_zone_seconds := 0
+## For this many seconds after the Skill starts, the user rises once at half Health from a blow that would kill.
+@export var martyr_seconds := 0
+## The chain's yank: whoever the Skill hits is pulled this many px toward the user, hit or stun (a boss is never moved).
+@export var yank_px := 0

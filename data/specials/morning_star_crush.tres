@@ -3,17 +3,19 @@
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="2_ref"]
 
+[ext_resource type="Resource" path="res://data/specials/morning_star_crush_light.tres" id="3_ref"]
+
 [resource]
 script = ExtResource("1_script")
 id = &"morning_star_crush"
-display_name = "Morning Star Crush"
-description = "Steps in with a two-handed overhead crush, Hyperarmored, that staggers everything under it."
+display_name = "Hallowed Crush"
+description = "Steps in with a two-handed overhead crush, Hyperarmored, that staggers everything under it (Strength); a ring of light heals allies around you and burns the crushed (Spirit)."
 required_class = 1
 kind = 0
 startup = 16
 active = 4
 recovery = 26
-damage_percent = 356
+damage_percent = 290
 poise = 1
 hitstop = 12
 area_radius = 80
@@ -22,6 +24,9 @@ push_frames = 10
 is_special = true
 mana_cost = 40
 hit_status = ExtResource("2_ref")
+part2 = ExtResource("3_ref")
+heal = 10
+heal_radius = 110
 hyperarmor_percent = 50
 move_distance = 48
 move_start = 2

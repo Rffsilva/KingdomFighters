@@ -208,3 +208,14 @@ extends Resource
 @export var auto_walk_percent := 70
 ## Ticks before the Unique goes off again on auto combat.
 @export var auto_unique_cooldown_ticks := 90
+
+## Crusader capstones (docs/content/skill-tree-capstones-spec.md, "Crusader"), Proposed. The ally a leap can land on
+## (px), the leash of a chained enemy (px) and how far a tick pulls it back (px), the Health a Martyr rises with (percent
+## of the maximum), the burst radius of a Pyre (px), the most turns of a Hundred Blows.
+@export var leap_ally_px := 320
+@export var tether_leash_px := 130
+@export var tether_pull_px := 3
+@export var martyr_health_percent := 50
+@export var pyre_radius_px := 90
+@export var loop_cap := 10
+@export var field_heal_px := 2400

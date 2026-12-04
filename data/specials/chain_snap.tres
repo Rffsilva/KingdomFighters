@@ -2,23 +2,27 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 
+[ext_resource type="Resource" path="res://data/specials/chain_snap_fire.tres" id="2_ref"]
+
 [resource]
 script = ExtResource("1_script")
 id = &"chain_snap"
-display_name = "Chain Snap"
-description = "Snaps the flail's chain out at mid range and yanks the enemy into reach."
+display_name = "Smiting Chain"
+description = "Snaps the flail's chain out at mid range and yanks the enemy into reach (Strength); holy fire lands on them as they arrive (Spirit)."
 required_class = 1
 kind = 0
 startup = 10
 active = 4
 recovery = 20
-damage_percent = 70
+damage_percent = 60
 poise = 0
 hitstop = 12
 reach = 90
 half_width = 16
-push_distance = -60
+push_distance = 0
+yank_px = 60
 push_frames = 10
 is_special = true
 mana_cost = 30
+part2 = ExtResource("2_ref")
 requires_strength = 12

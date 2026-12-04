@@ -125,3 +125,10 @@ func hits_everyone() -> bool:
 ## The hit radius at `age` ticks after it was fired.
 func radius_at(age: int) -> int:
 	return radius + grow_px_per_second * maxi(0, age) / 60
+
+
+## Crusader capstones: every heal_interval ticks a zone puts `pulse_buff` (a buff) and `pulse_status` (a status) on its
+## owner (`pulse_who` 0) or on the owner and every ally standing in it (1).
+@export var pulse_buff: BuffData
+@export var pulse_status: BuffData
+@export var pulse_who := 0
