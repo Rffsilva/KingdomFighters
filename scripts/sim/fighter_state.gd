@@ -468,6 +468,11 @@ var sch_hymn := false
 var sch_log: Array[int] = [0, 0, 0, 0, 0]
 var sch_log_tick := 0
 
+## The Cleric's Super trees: ticks of a Second Life still standing over this fighter's side (the caster's), and the hover's
+## ticks since the last mend.
+var clr_life_ticks := 0
+var clr_hover_ticks := 0
+
 
 func _init(fighter_stats: FighterStats, stat_rules: StatRules = null) -> void:
 	stats = fighter_stats
@@ -642,6 +647,8 @@ func snapshot() -> String:
 	# The Scholar's state, in a statement of its own.
 	if sch_verse_left > 0 or sch_book_ticks > 0 or sch_again != null or sch_hymn or sch_log_tick > 0 or sch_log.any(func(x): return x > 0):
 		text += "|s%d|%d|%d|%d|%d|%d|%s|%s|%s|%d" % [sch_verse_left, sch_verse_ticks, sch_verse_n, sch_book_left, sch_book_ticks, sch_book_burn, sch_again.id if sch_again else &"-", sch_hymn, sch_log, sch_log_tick]
+	# The Cleric's Super state, in a statement of its own.
+	text += ClericRules.snapshot(self)
 	return text
 
 

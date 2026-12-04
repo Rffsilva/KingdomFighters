@@ -269,3 +269,13 @@ extends Resource
 @export var sch_mend_radius_px := 140
 ## A hit with `sch_weak_percent` does more to a target under this percent of its Health.
 @export var sch_weak_health_percent := 50
+
+## The Cleric's Super trees (Proposed). Hover (Angelic Descent): the held flight's speed (px a tick), the ring and
+## the pace at which it mends allies it passes; Carry and the Guardian Angel look for their ally this far from the
+## user; Second Life, tombstones and the Martyr's Gift: the Health the saved or risen get, the Super gauge the gift gives (milli).
+@export var clr_hover_px := 5
+@export var clr_hover_mend_px := 110
+@export var clr_hover_every := 20
+@export var clr_ally_range_px := 700
+@export var clr_life_health_percent := 50
+@export var clr_gift_super_milli := 1000
