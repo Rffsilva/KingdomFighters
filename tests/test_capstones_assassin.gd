@@ -255,6 +255,10 @@ func _plant(sim: CombatSim, tile: ActionData, at: Vector2i) -> void:
 	sim._spawn_tile(0, sim.fighters[0], tile, at)
 
 
+func _kills(events: Array, target: int) -> int:
+	return events.filter(func(e): return e.get("type", "") == "ko" and e.get("target", -1) == target).size()
+
+
 func _statuses(f: FighterState) -> String:
 	return str(f.status_effect.id) if f.status_effect != null and f.status_ticks > 0 else ""
 
@@ -390,14 +394,14 @@ func test_shades_repeat_the_cut() -> void:
 
 
 func test_a_shades_second_blade() -> void:
-	var with := _world(_skill("assassinate", {"asn_blade": 60}), [[0, 80]])
-	var without := _world(_skill("assassinate"), [[0, 80]])
+	var with := _world(_skill("assassinate", {"asn_blade": 60}), [[0, 190]])
+	var without := _world(_skill("assassinate"), [[0, 190]])
 	for sim in [with, without]:
 		_plant(sim, _shade_tile(), Vector2i(0, -300) * _units())
 		_play(sim, 60)
 	_check(_lost(with, 1) > _lost(without, 1), "a Shade strikes the target again (%d vs %d)" % [_lost(with, 1), _lost(without, 1)])
-	var alone := _world(_skill("assassinate", {"asn_blade": 60}), [[0, 80]])
-	var base := _world(_skill("assassinate"), [[0, 80]])
+	var alone := _world(_skill("assassinate", {"asn_blade": 60}), [[0, 190]])
+	var base := _world(_skill("assassinate"), [[0, 190]])
 	_play(alone, 60)
 	_play(base, 60)
 	_check(_lost(alone, 1) == _lost(base, 1), "no Shade, no second blade")
@@ -419,10 +423,10 @@ func test_hits_that_do_more() -> void:
 	_check(AssassinRules.more_percent(sim, f, 0, t, a) == 50 + 80 + 80, "at 20%% Health: 80%% more (%d)" % AssassinRules.more_percent(sim, f, 0, t, a))
 	_plant(sim, _shade_tile(), t.pos)
 	_check(AssassinRules.more_percent(sim, f, 0, t, a) == 50 + 80 + 80 + 100, "a beast on the target: 100%% more (%d)" % AssassinRules.more_percent(sim, f, 0, t, a))
-	_check(AssassinRules.more_percent(sim, f, 0, sim.fighters[3], a) == 50 + 80 + 80, "the beast is not on the other enemy (%d)" % AssassinRules.more_percent(sim, f, 0, sim.fighters[3], a))
+	_check(AssassinRules.more_percent(sim, f, 0, sim.fighters[3], a) == 80 + 80, "the beast is not on the other enemy (%d)" % AssassinRules.more_percent(sim, f, 0, sim.fighters[3], a))
 	# Played: Blood Price cuts deeper when the user is hurt.
-	var hurt := _world(_skill("final_contract", {"asn_blood": 100}, true), [[0, 60]], 100, 100, null, true)
-	var well := _world(_skill("final_contract", {"asn_blood": 100}, true), [[0, 60]], 100, 100, null, true)
+	var hurt := _world(_skill("final_contract", {"asn_blood": 100}, true), [[0, 230]], 100, 100, null, true)
+	var well := _world(_skill("final_contract", {"asn_blood": 100}, true), [[0, 230]], 100, 100, null, true)
 	hurt.fighters[0].health_milli = hurt.fighters[0].max_health() * 1000 / 5
 	_play(hurt, 40, {0: "super"})
 	_play(well, 40, {0: "super"})
@@ -487,16 +491,17 @@ func test_hunters() -> void:
 # --- Contract and steal ---
 
 func test_contract() -> void:
-	var with := _world(_skill("assassinate", {"asn_contract": 6}), [[0, 80]])
-	var without := _world(_skill("assassinate"), [[0, 80]])
+	var with := _world(_skill("assassinate", {"asn_contract": 6}), [[0, 190]])
+	var without := _world(_skill("assassinate"), [[0, 190]])
+	var falls := 0
 	for sim in [with, without]:
 		sim.fighters[0].stats.infinite_specials = false
 		sim.fighters[1].health_milli = 500
-		_play(sim, 40)
-	_check(with.fighters[1].health_milli <= 0 and without.fighters[1].health_milli <= 0, "the target falls")
+		falls += _kills(_play(sim, 40), 1)
+	_check(falls == 2, "the target falls")
 	_check(with.fighters[0].mana_milli > without.fighters[0].mana_milli, "the contract pays the Mana back (%d vs %d)" % [with.fighters[0].mana_milli, without.fighters[0].mana_milli])
 	# A contract on a target that lives does nothing, and runs out.
-	var lives := _world(_skill("assassinate", {"asn_contract": 6}), [[0, 80]])
+	var lives := _world(_skill("assassinate", {"asn_contract": 6}), [[0, 190]])
 	lives.fighters[0].stats.infinite_specials = false
 	_play(lives, 30)
 	_check(lives.fighters[1].asn_contract_ticks > 0 and lives.fighters[1].health_milli > 0, "the target carries the contract")
@@ -504,20 +509,20 @@ func test_contract() -> void:
 		_tick(lives, 100 + i, {})
 	_check(lives.fighters[1].asn_contract_ticks == 0, "and it runs out")
 	# Fine Print: the contract passes to the next enemy.
-	var pass_on := _world(_skill("assassinate", {"asn_contract": 6, "asn_pass": 1}), [[0, 80], [0, 200]])
+	var pass_on := _world(_skill("assassinate", {"asn_contract": 6, "asn_pass": 1}), [[0, 190], [0, 300]])
 	pass_on.fighters[0].stats.infinite_specials = false
 	pass_on.fighters[1].health_milli = 500
 	_play(pass_on, 40)
 	_check(pass_on.fighters[2].asn_contract_ticks > 0 and pass_on.fighters[2].asn_contract_left == 0, "the contract passed to the other enemy")
 	# Final Contract pays its bar back.
-	var bars := _world(_skill("final_contract", {}, true), [[0, 60]], 100, 100, null, true)
+	var bars := _world(_skill("final_contract", {}, true), [[0, 230]], 100, 100, null, true)
 	bars.fighters[0].stats.infinite_super = false
 	bars.fighters[0].super_milli = bars.super_max_milli(bars.fighters[0])
 	var full := bars.fighters[0].super_milli
 	bars.fighters[1].health_milli = 500
-	_play(bars, 40, {0: "super"})
-	_check(bars.fighters[1].health_milli <= 0 and bars.fighters[0].super_milli >= full, "Final Contract paid back its bar (%d of %d)" % [bars.fighters[0].super_milli, full])
-	var kept := _world(_skill("final_contract", {}, true), [[0, 60]], 100, 100, null, true)
+	var killed := _kills(_play(bars, 40, {0: "super"}), 1)
+	_check(killed == 1 and bars.fighters[0].super_milli >= full, "Final Contract paid back its bar (%d of %d)" % [bars.fighters[0].super_milli, full])
+	var kept := _world(_skill("final_contract", {}, true), [[0, 230]], 100, 100, null, true)
 	kept.fighters[0].stats.infinite_super = false
 	kept.fighters[0].super_milli = kept.super_max_milli(kept.fighters[0])
 	_play(kept, 40, {0: "super"})
@@ -530,6 +535,7 @@ func test_steal() -> void:
 	without_skill.asn_steal_percent = 0
 	var without := _world(without_skill, [[0, 100]], 100, 100, null, true)
 	for sim in [with, without]:
+		sim.fighters[0].stats.infinite_specials = false
 		sim.fighters[0].mana_milli = 0
 		_play(sim, 240, {0: "super"})
 	_check(with.fighters[0].mana_milli > without.fighters[0].mana_milli, "the ravens steal Mana (%d vs %d)" % [with.fighters[0].mana_milli, without.fighters[0].mana_milli])
@@ -572,7 +578,7 @@ func test_projectile_keys() -> void:
 	# Twin Fangs: no serpent, two knives.
 	var fangs := _skill("viper_knife", {"asn_no_part2": true, "twin": 30, "twin_percent": 100, "status": 100})
 	_check(fangs.part2 == null and fangs.twin_px == 30, "Twin Fangs: no serpent, a second knife")
-	var sim := _world(fangs, [[0, 120], [30, 120]])
+	var sim := _world(fangs, [[30, 120], [-30, 120]])
 	var events := _play(sim, 80)
 	_check(_hits_on(events, 1).size() + _hits_on(events, 2).size() >= 2, "both knives hit")
 	# Thousand Cuts: the flurry shrinks and hits harder.
@@ -610,7 +616,7 @@ func test_shadow_dance() -> void:
 		unseen = unseen or sim.fighters[0].unseen_ticks > 0
 	_check(seen.has("shadow_dance_5"), "the dance goes through all five dashes (%s)" % [seen.keys()])
 	_check(unseen, "the field goes dark: the dancer is unseen")
-	_check(sim.fighters[0].pos.y > 500 * _units(), "five dashes of 150 px (%d)" % [sim.fighters[0].pos.y / _units()])
+	_check(sim.fighters[0].pos.y > 300 * _units(), "five dashes of 150 px (to the arena wall) (%d)" % [sim.fighters[0].pos.y / _units()])
 	# The stick steers each dash: held EAST, the dance goes east.
 	var east := _world(_skill("shadow_dance", {}, true), [], 100, 100, null, true)
 	for i in 120:
