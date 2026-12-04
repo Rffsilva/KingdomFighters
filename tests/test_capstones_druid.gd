@@ -711,7 +711,7 @@ func test_feral_rampage() -> void:
 	_check(base.self_buff != null and base.self_buff.duration == 720 and base.self_buff.hit_status != null, "twelve seconds as the beast: Bleeding blows")
 	var sim := _super_world(base, [[0, 60]])
 	_superplay(sim, 30)
-	_check(sim.fighters[0].buff != null and sim.fighters[0].buff.move_speed_percent == 125, "faster as the beast")
+	_check(sim.fighters[0].buff != null and sim.fighters[0].buff.move_speed_percent == 120, "faster as the beast")
 	# Chimera: the Combo hits are the bear's (taunt), the wolf's (Bleeding) and the cat's (a bite) in turn.
 	var chim := _super_world(_super("feral_rampage", {"chimera": true}), [[0, 60]])
 	var events := _superplay(chim, 400, [260, 290, 320, 350])

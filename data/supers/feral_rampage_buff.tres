@@ -8,6 +8,6 @@ script = ExtResource("1_script")
 id = &"feral_rampage"
 display_name = "The Beast"
 duration = 720
-move_speed_percent = 125
+move_speed_percent = 120
 action_speed_percent = 120
 hit_status = ExtResource("2_ref")
