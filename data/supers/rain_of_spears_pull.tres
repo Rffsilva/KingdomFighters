@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/javelin_pin_projectile.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"rain_of_spears_pull"
+display_name = "Pulled Spear"
+description = "A spear pulled out of the sand and thrown: it hits like a Special (Ranged, Precision)."
+required_class = 4
+kind = 0
+startup = 8
+active = 2
+recovery = 14
+damage_percent = 110
+poise = 1
+hitstop = 8
+is_special = true
+projectile = ExtResource("2_ref")

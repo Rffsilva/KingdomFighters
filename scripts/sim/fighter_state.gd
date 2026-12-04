@@ -407,6 +407,51 @@ var leap_serial := -1
 var leap_dir := Vector2i.ZERO
 var cru_leap_px := 0
 
+## Gladiator capstones (scripts/sim/gladiator_rules.gd): kept in one block so merges stay clean.
+## Hit and Run: the action tick a hop last moved on. Opening Act: ticks left, the percent, the action serial that flies
+## at three. Press again: ticks left, the slot (0 to 2 a Special, 3 the Super), the enemy the Skill hit and where it
+## stood, and a leap's start and end. Juggle (on the lifted target): frames per hit and what is left to give. Duel (on
+## the challenged enemy): ticks left, the percent less, who challenged. Thumbs Down: ticks left, the enemy, the slot
+## and the Mana to give back. Mercy: px left to run, the times the Skill went on (Mercy, Encore), the tick a blade
+## last flew on, the action serial whose one-time effects were done.
+var glad_hop_tick := -1
+var glad_open_ticks := 0
+var glad_open_percent := 0
+var glad_open_serial := -1
+var glad_recast_ticks := 0
+var glad_recast_slot := -1
+var glad_recast_target := -1
+var glad_recast_pos := Vector2i.ZERO
+var glad_leap_from := Vector2i.ZERO
+var glad_leap_to := Vector2i.ZERO
+var glad_juggle := 0
+var glad_juggle_left := 0
+var glad_soft_ticks := 0
+var glad_soft_percent := 0
+var glad_soft_by := -1
+var glad_thumb_ticks := 0
+var glad_thumb_target := -1
+var glad_thumb_slot := -1
+var glad_thumb_mana := 0
+var glad_dash_px := 0
+var glad_ext_count := 0
+var glad_along_tick := -1
+var glad_done_serial := -1
+var glad_encore_tick := -1
+## Arena Quake's wall: ticks left, its centre and radius, the Sand (Mark percent) and Games (Super percent) of the Skill
+## that raised it, and the Pit (percent, the enemy kept inside, ticks left). Spear Dance: the enemies already visited.
+## Crowd's Champion: the kills that lengthened the buff.
+var glad_arena_ticks := 0
+var glad_arena_pos := Vector2i.ZERO
+var glad_arena_radius := 0
+var glad_arena_sand := 0
+var glad_arena_games := 0
+var glad_pit_ticks := 0
+var glad_pit_target := -1
+var glad_pit_percent := 0
+var glad_dance_mask := 0
+var glad_kill_count := 0
+
 
 func _init(fighter_stats: FighterStats, stat_rules: StatRules = null) -> void:
 	stats = fighter_stats
@@ -576,4 +621,13 @@ func snapshot() -> String:
 		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks] + "|%d|%d|%d" % [bones_ticks, momentum_ticks, riposte_ticks] + "|%d|%d" % [boss_phase, boss_queue.size()] + "|%d|%d" % [bones_falls, bones_hits_left] + "|%d|%d|%d" % [0, 0, 0] + "|%d|%d" % [mark_ticks, mark_percent] + "|%d|%d|%d" % [hex_ticks, hex_owner, hex_percent] + "|%d|%d|%d" % [int(rise_used), int(bones_unique), grasp_ticks] + "|%d|%d" % [thrall_ticks, ram_serial] + "|%d|%d|%d|%d" % [still_ticks, chill_count, chill_ticks, frozen_ticks] + "|%d|%d|%d" % [heat, hook_serial, ash_serial] + "|%d|%d|%d" % [airborne_ticks, trail_ticks, whiteout_ticks] + "|%d|%d" % [banner_index, crack_milli] + "|%d|%d|%d" % [dive_ticks, dive_rest_ticks, arc_count] + "|%d" % debt_hits + "|%d|%d|%d|%d" % [veil_rest_ticks, last_kind, plume_target, plume_stacks] + "|%d" % breaker_rest_ticks + "|%d" % reforge_stacks + "|%d|%d|%d|%d" % [cairn_stones, cairn_ticks, regrow_milli, regrow_ticks] + "|%d|%d" % [chant_ticks, bond_target] + "|%d|%d|%d|%d" % [hunt_index, hunt_ticks, boss_heat, wall_ticks] + "|%d" % beam_serial + "|%d|%d|%d" % [molt_count, molt_cracks, beam_ticks] + "|%d|%d" % [sweep_done, sweep_way] + ("|g%s|%d|%d" % [ai_goal, ai_goal_leash, ai_rescue] if ai_goal_on else "") + ("|t%s|%d|%d|%d" % [threat, threat_target, taunt_by, taunt_ticks] if not threat.is_empty() or taunt_ticks > 0 else "") + "|%d|%d|%d|%d|%d|%d" % [cast_hold[0], cast_hold[1], cast_hold[2], cast_cancelled, cast_aim, heal_target] + "|%d|%d|%d|%d" % [ai_interrupt_serial, ai_avoid_serial, windup_total, windup_ticks] + "|%d|%d" % [int(stunned), stun_immunity_ticks] + "|%d|%d" % [mark_heal_percent, pass_healed_mask] + "|%d|%d" % [mana_milli, paid_mana_milli] + "|%d|%d" % [channel_ticks, channel_pulses] + "|%d|%d|%d|%s|%s" % [land_serial, pulse_left, pulse_ticks, charge_left, charge_window] + "|%d|%d|%s|%d|%d|%d" % [carry_ticks, decoy_ticks, decoy_pos, start_serial, end_serial, held_dir] + ("|e%d|%d|%d|%d|%d|%d|%d" % [echo_ticks, echo_milli, echo_hit_percent, echo_left, snap_ticks, boost_ticks, trample_count] if echo_ticks > 0 or snap_ticks > 0 or boost_ticks > 0 or trample_count > 0 else "") + ("|v%d|%d" % [venom_ticks, venom_milli] if venom_ticks > 0 else "") + ("|c%d" % chimera_count if chimera_count > 0 else "") + ("|c%s" % [carried] if not carried.is_empty() else "") + ("|i%d|%d" % [iron_milli, reaper_kills] if iron_milli > 0 or reaper_kills > 0 else "")
 	# Crusader capstones (a statement of their own: nothing above it grows).
 	text += CrusaderRules.snapshot(self)
+	if glad_active():
+		text += GladiatorRules.snapshot(self)
 	return text
+
+
+## Whether any Gladiator state is running (the checksum only mentions it then).
+func glad_active() -> bool:
+	return (glad_open_ticks > 0 or glad_recast_ticks > 0 or glad_juggle > 0 or glad_soft_ticks > 0 or glad_thumb_ticks > 0
+		or glad_dash_px > 0 or glad_ext_count > 0 or glad_done_serial >= 0 or glad_arena_ticks > 0 or glad_pit_ticks > 0
+		or glad_dance_mask != 0 or glad_kill_count > 0)

@@ -85,3 +85,6 @@ func is_form() -> bool:
 ## reach every ally on the field (Ascension).
 @export var holy_taken_percent := 0
 @export var heal_field := false
+## Gladiator capstones: every enemy the wearer fells makes the buff last this many seconds longer (a titan, up to
+## SimConfig.glad_kill_extend_max kills).
+@export var glad_kill_seconds := 0

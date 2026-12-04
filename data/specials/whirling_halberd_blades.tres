@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"whirling_halberd_blades"
+display_name = "Bladestorm Blades"
+description = "The second part of Bladestorm: blades flung outward on every turn (Ranged, Precision)."
+required_class = 4
+kind = 0
+damage_percent = 20
+requires_dexterity = 30

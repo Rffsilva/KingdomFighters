@@ -699,3 +699,73 @@ static func weapon_class_name(c: WeaponClass) -> String:
 @export var martyr_seconds := 0
 ## The chain's yank: whoever the Skill hits is pulled this many px toward the user, hit or stun (a boss is never moved).
 @export var yank_px := 0
+@export_group("Gladiator capstones")
+## A hit that lands puts a non-boss target in the air for this many frames: it is held like a stun (never a boss).
+@export var lift_frames := 0
+## Hit and Run: when its movement ends the user hops back this many px.
+@export var hop_px := 0
+## Opening Act: for this many seconds the user's next Skill that throws something flies at three enemies, each at
+## `opening_percent` of the damage.
+@export var opening_seconds := 0
+@export var opening_percent := 70
+## Press again (Follow the Axe, Leap to the Pin, the Rain of Spears' pulled spear): for `recast_seconds` after the Skill
+## hits (or after it starts, with `recast_on_start`) its button plays `recast` instead, once. A `leap_to` recast carries
+## the user to the enemy the Skill hit before its own hit lands.
+@export var recast: ActionData
+@export var recast_seconds := 0
+@export var recast_on_start := false
+@export var leap_to := false
+## Juggle: each hit on an enemy this Skill lifted keeps it up this many frames longer (SimConfig.glad_juggle_cap_frames
+## in all).
+@export var juggle_frames := 0
+## Volley: after the hit this many more bites land on the target, each `volley_percent` of the Skill's whole hit.
+@export var volley_count := 0
+@export var volley_percent := 0
+## Drag: every hit pulls the target this many px toward the user (never a boss).
+@export var drag_px := 0
+## Duel: the enemy this Skill's hit challenged deals this percent less to everyone but the user, for this many seconds.
+@export var soften_percent := 0
+@export var soften_seconds := 0
+## Crowd Favorite: the Mark this Skill puts on a target is put on every enemy within this many px of it too.
+@export var mark_spread_px := 0
+## Thumbs Down: if the enemy this Skill hit dies within this many seconds the Skill is ready again and its Mana is back.
+@export var thumbs_seconds := 0
+## Arena Floor: a zone of this Skill makes its owner hit this percent harder while standing inside it.
+@export var floor_percent := 0
+## Encore: each hit adds one more turn (this many frames) to the Skill, at most `encore_max` times.
+@export var encore_frames := 0
+@export var encore_max := 0
+## Blades along the way: during its movement the Skill throws `along_count` blades, evenly along the path, each
+## hitting everyone within `along_radius` px of the user for `along_percent` of its damage.
+@export var along_count := 0
+@export var along_percent := 0
+@export var along_radius := 0
+## Mercy: each enemy this Skill fells makes it go on this many px (the dash and its hitbox last that much longer).
+@export var mercy_px := 0
+## Spinning Titan: an enemy this Skill fells throws off its weapon as a blade: everyone within `felled_radius` px of it
+## takes `felled_percent` of the Skill's damage.
+@export var felled_percent := 0
+@export var felled_radius := 0
+## Arena Quake: when the Skill starts the sand rises as a wall `arena_px` px wide round the user for `arena_seconds`
+## (bodies cannot cross it). Inside it: `sand_percent` (enemies are Slowed and Marked for that percent more damage),
+## `games_percent` (each enemy that dies inside gives the party that percent of a Super bar), `pit_percent` (the
+## strongest enemy stays, the others are thrown out, and the user and it hit that percent harder to each other).
+@export var arena_px := 0
+@export var arena_seconds := 0
+@export var sand_percent := 0
+@export var games_percent := 0
+@export var pit_percent := 0
+## One Great Spear: once the Skill's startup is over one hit of `giant_percent` of its damage lands on the biggest enemy
+## within SimConfig.glad_giant_range_px.
+@export var giant_percent := 0
+## Spear Dance: the user leaps from enemy to enemy `dance_count` times (one every SimConfig.glad_dance_gap frames from
+## the end of the startup), a blow of `dance_percent` of the Skill's damage at each.
+@export var dance_count := 0
+@export var dance_percent := 0
+## Forest of Spears: a ring of rubble `pen_px` px wide for `pen_seconds` round where the Skill's projectile lands.
+@export var pen_px := 0
+@export var pen_seconds := 0
+## Ave Imperator: whoever is under half Health takes this percent more from the Skill, and with `fell` (the last blow
+## of the show) a non-boss under half Health is felled outright and the show goes on to the next enemy near it.
+@export var verdict_percent := 0
+@export var fell := false

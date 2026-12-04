@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"ave_imperator"
 display_name = "Ave Imperator"
-description = "Salutes the emperor and puts on the show of a lifetime: a Marking javelin, a dash and a final beheading cleave."
+description = "Salutes the emperor and puts on the show of a lifetime: a Marking javelin, a dash and a final beheading cleave. The emperor watches: a thumb appears on whoever drops under half Health, and the show hits it 50% harder."
 required_class = 1
 kind = 0
 startup = 6
@@ -30,3 +30,4 @@ invulnerable_frames = 8
 requires_strength = 61
 requires_dexterity = 61
 next_action = ExtResource("3_ref")
+verdict_percent = 50
