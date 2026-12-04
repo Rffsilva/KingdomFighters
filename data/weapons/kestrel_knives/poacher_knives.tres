@@ -19,6 +19,7 @@ requirement = 6
 tier = 1
 family = &"kestrel_knives"
 school = 1
+weight = 3
 display_name = "Poacher's Knives"
 projectile_offset = 40
 scaling = SubResource("StatScaling_1")

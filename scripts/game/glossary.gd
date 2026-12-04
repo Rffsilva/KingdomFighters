@@ -293,7 +293,7 @@ static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
 [b]Intelligence[/b]: Spell damage, and your Mana bar holds %s more per point (the size of the bar only: it does not refill faster).
 [b]Spirit[/b]: Incantation damage, more healing (%s%% per point), and the Super gauge holds %s more gauge points per point (%s of a bar), so it can go past %d bars. A bigger gauge fills just as fast per bar: gauge gained is the damage times the gauge's size over the base size.
 [b]Regeneration[/b]: no stat changes it. Health refills from empty in {health} seconds and Mana in {mana}, for everyone.
-[b]Carry Weight[/b]: +%d carry capacity per point. Capacity is how much weight in armor you can wear (weapons weigh nothing): a piece that would take you over it cannot be put on, and Reset points takes armor off, helm first, until you fit. Heavier armor protects more, and it's your main way to stay alive. You start with %d, plus %d per level.
+[b]Carry Weight[/b]: +%d carry capacity per point. Capacity is how much weight you can carry, armor and your weapon together (a weapon weighs 3 to 12 by its tier): a piece that would take you over it cannot be put on, and Reset points takes armor off (never the weapon), helm first, until you fit. Heavier armor protects more, and a higher tier weapon asks for more room, so Carry Weight is how you wear the best of both. You start with %d, plus %d per level.
 [b]Health[/b]: +%d max Health per point. It is flat Health, added to your base Health and your levels; armor that gives Percent Health then multiplies the total.""".replace("{health}", str(r.health_regen_seconds)).replace("{mana}", str(r.mana_regen_seconds)) % [
 		_num(r.school_damage_tenths_per_point / 10.0, 1),
 		_num(r.hybrid_damage_tenths_per_point / 10.0, 2), r.hybrid_base_percent,
@@ -309,10 +309,13 @@ static func _power(r: StatRules, h: Color) -> String:
 	return _part("Weapons and schools", h) + """[b]Weapon types[/b]: a weapon is Melee, Ranged, Magic or Holy, or several of them (a throwing axe can be Melee and Ranged). Its types decide which Skills it lets you use.
 [b]Base damage[/b]: every weapon has one. Its Combo hits and its Unique deal a percent of it (the chain's hits less than 100%% to a bit over, the Unique more), and so do Melee and Ranged Skills. Caster weapons have a low base damage: their strength is in their spells.
 [b]School[/b]: each weapon has one school for its Combo and Unique, Melee, Ranged, Spells or Incantations, and the stat of that school grows the damage (%s%% per effective point). Weapons carry no scaling weights any more. A hybrid weapon (two types) grows its own moves by both of its stats, at a lower rate and a higher base.
-[b]Spell power[/b]: a caster weapon (staff, wand, sceptre, tome, scroll) carries Spell power, more with its tier and its upgrade level. It is added to the damage of your Spells and Incantations, which never use the weapon's base damage.
+[b]Spell power[/b]: the weapon's number for casting. Every point makes your Spells, Incantations and heals {sp}%% stronger (20 Spell power is {ex}%% stronger), on top of the Skill's own base. It grows with the weapon's tier (10 to 40 on a Wizard, Cleric or Scholar weapon, 6 to 24 on a hybrid weapon) and the upgrade level makes the result bigger. Barbarian, Ranger and Gladiator weapons have none.
+[b]Weight[/b]: a weapon weighs, like armor (3 to 6 for the classes without a shield, 6 to 12 for those with one, more with its tier). It counts against your carry capacity, so a heavy weapon is locked ("Too heavy") until you have the room: Carry Weight, or lighter armor.
+[b]One weapon, two styles[/b]: the Ranger, Wizard, Cleric, Assassin, Scholar and Monk have one weapon in two styles, with the same damage, Spell power, requirement and weight at each tier; only the moves differ. The Barbarian, Crusader, Druid and Gladiator choose between a shield weapon and a two-hander.
+[b]Hybrid weapons[/b] (Flail, Morning Star, Club, Spear, Ritual Dagger, Spellblade, Spirit Fists, Scythe) carry both: weapon damage for the Combo and Unique, and a smaller Spell power for the spell half of a Skill.
 [b]Shield weapons[/b]: the Hammer, Axe, Flail and Club families come with a shield attached. Y blocks instead of the Unique, the shield doubles your threat, and the weapon still deals its damage. Two-handers give up the shield for damage. There is no off hand, no dual wielding and no separate Shield, Seal, Catalyst or Buckler. You pick your starting weapon when you create a character. Your damage bonus is shown in the Training Room's Character tab.
-[b]Weapon readout[/b]: the Armory and the Celestial Blacksmith show each weapon's base damage, its school, your damage bonus with it and the damage its Combo chain and its Unique deal you now (upgrade level included, before the target's armor). The Blacksmith also shows what the next level would deal.
-[b]Neutral Skills[/b] have their own damage, grown by the stat they require.""" % [_num(r.school_damage_tenths_per_point / 10.0, 1)]
+[b]Weapon readout[/b]: the Armory and the Celestial Blacksmith show each weapon's base damage, its Spell power and weight, its school, your damage bonus with it and the damage its Combo chain and its Unique deal you now (upgrade level included, before the target's armor). The Blacksmith also shows what the next level would deal.
+[b]Neutral Skills[/b] have their own damage, grown by the stat they require.""".replace("{sp}", _num(r.spell_power_tenths_per_point / 10.0, 1)).replace("{ex}", str((r.spell_power_permille(20, 100) - 1000) / 10)) % [_num(r.school_damage_tenths_per_point / 10.0, 1)]
 
 
 static func _damage(c: SimConfig, r: StatRules, h: Color) -> String:
@@ -326,13 +329,13 @@ static func _damage(c: SimConfig, r: StatRules, h: Color) -> String:
 	var spell := r.grow(EXAMPLE_SPELL * 1000, s, &"intelligence")
 	return _part("How damage is calculated", h) + """[b]Attacks[/b] (your weapon's Combo chain and Unique, and Melee and Ranged Skills):
     weapon base damage × attack percent × (1 + school stat bonus)
-[b]Spells and Incantations[/b] (Magic and Holy Skills) use their own base damage instead of the weapon's. The weapon only brings its Spell power:
-    (spell damage + Spell power) × (1 + Intelligence or Spirit bonus)
+[b]Spells, Incantations and heals[/b] (Magic and Holy Skills) use their own base instead of the weapon's. The weapon brings its Spell power:
+    Skill base × (1 + Spell power × {sp}%%) × (1 + Intelligence or Spirit bonus)
 [b]Precision[/b] then amplifies every damage and every heal you deal, whatever the school.
 [b]Then defenses[/b]: Armor cuts what's left, then the Barrier soaks it, then Health takes the rest, and Delayed damage put a share of that off as Delayed damage.
 
 [b]Example[/b]: %d Strength counts as %s and gives a %s a Melee bonus of +%s%%. Its medium (%d%% of %d) deals %d × %d%% × %s = %s. Against %d Armor that becomes %s. A %d damage spell with the same points in Intelligence deals %s.
-[b]The Super gauge and Mana[/b] are counted on the damage actually dealt.""" % [
+[b]The Super gauge and Mana[/b] are counted on the damage actually dealt.""".replace("{sp}", _num(r.spell_power_tenths_per_point / 10.0, 1)) % [
 		EXAMPLE_STRENGTH, _milli(r.effective_milli(EXAMPLE_STRENGTH)), WAR_HAMMER.display_name,
 		_num((r.school_permille(s, &"strength") - 1000) / 10.0, 1),
 		medium.damage_percent, WAR_HAMMER.damage, WAR_HAMMER.damage, medium.damage_percent,

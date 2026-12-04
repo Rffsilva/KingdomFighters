@@ -18,6 +18,7 @@ damage = 18
 requirement = 30
 tier = 2
 school = 0
+weight = 8
 display_name = "Greatmaul"
 projectile_offset = 60
 two_handed = true

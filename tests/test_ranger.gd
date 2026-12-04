@@ -304,7 +304,7 @@ func test_every_throwing_weapon_is_a_ranged_one_hander() -> void:
 
 func test_galewing_recurve_is_a_bow() -> void:
 	_check(RECURVE.types() == [ActionData.WeaponClass.RANGED] and RECURVE.two_handed, "two-handed, Ranged")
-	_check(RECURVE.damage == 12, "base damage 13, weight 3")
+	_check(RECURVE.damage == 13, "base damage 13 (the Knives' ladder)")
 	_check(RECURVE.scaling.dexterity == 387, "Prec 387")
 	_check(RECURVE.light_attack == HUNTING_BOW.light_attack and RECURVE.medium_attack == HUNTING_BOW.medium_attack
 		and RECURVE.heavy_attack == HUNTING_BOW.heavy_attack and RECURVE.defense == HUNTING_BOW.defense,

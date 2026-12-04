@@ -30,6 +30,8 @@ func _init() -> void:
 	# is switched off here and has its own test in test_casts.gd.
 	CONFIG.set(&"cast_power_percent_per_second", 0)
 	CONFIG.set("stat_rules", StatRules.unboosted())  # these check the Skills' own data
+	for w in [WRAPS, SCYTHE]:
+		w.set("spell_power", 0)  # and the Spells' own damage (Spell power has its own tests, test_weapon_step)
 	PoiseLegacy.apply(CONFIG)
 	var tests: Array[Callable] = [
 		test_monk_preset_is_a_level_30_monk,
@@ -204,7 +206,7 @@ func test_monk_weapon_stats() -> void:
 		_check(sc.dexterity == sc.spirit and sc.dexterity > 0 and sc.strength == 0 and sc.intelligence == 0,
 			"%s: equal Precision and Spirit" % w.display_name)
 		_check(w.defense == null, "%s has no block" % w.display_name)
-	_check(WRAPS.damage == 16 and not WRAPS.two_handed, "Spirit Fists: 23, weight 2, one-handed")
+	_check(WRAPS.damage == 15 and not WRAPS.two_handed, "Spirit Fists: 15 (the Scythe's ladder), one-handed")
 	_check(SCYTHE.damage == 15 and SCYTHE.two_handed, "Scythe: 21, weight 8, two-handed")
 	_check([WRAPS.attack_damage(WRAPS.light_attack), WRAPS.attack_damage(WRAPS.medium_attack),
 		WRAPS.attack_damage(WRAPS.heavy_attack)] == [8, 15, 20], "Dawnfist Wraps: 7 / 14 / 19")

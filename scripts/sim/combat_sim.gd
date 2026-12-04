@@ -636,13 +636,21 @@ func school_stats_of_action(f: FighterState, a: ActionData) -> Array:
 	return [one] if one != &"" else []
 
 
-## The Spell power (damage points) the weapons in hand of Skill type `c` add to a Spell or Incantation: the
-## highest of them, at its upgrade level.
+## The Spell power (points) of the weapons in hand of Skill type `c`: the highest of them. Its upgrade level does
+## not multiply it; the result of the Skill does (`gear_level_percent`).
 func spell_power_of(f: FighterState, c: int) -> int:
 	var best := 0
 	for w in weapons_of_type(f, c):
-		best = maxi(best, w.spell_power_milli_at_level())
+		best = maxi(best, w.spell_power)
 	return best
+
+
+## The permille factor the Spell power in hand gives Skill `a`'s base (Spells, Incantations and heals): 1000 for a
+## Skill with no Magic or Holy type.
+func spell_factor_permille(f: FighterState, a: ActionData) -> int:
+	if a.required_class != ActionData.WeaponClass.MAGIC and a.required_class != ActionData.WeaponClass.HOLY:
+		return 1000
+	return rules.spell_power_permille(spell_power_of(f, a.required_class), a.spell_power_percent)
 
 
 ## `amount` grown by the stat `key` of `f` (the school rate); no stat: as it is.
@@ -739,7 +747,7 @@ func _hit_damage_base_milli(f: FighterState, a: ActionData, _melee: bool) -> int
 		return 0
 	if c == ActionData.WeaponClass.NONE:
 		return _school_grow(f, a.damage * 1000, key)
-	return _school_grow(f, a.damage * 1000 + spell_power_of(f, c), key)
+	return _school_grow(f, a.damage * 1000 * spell_factor_permille(f, a) / 1000, key) * gear_level_percent(f, a) / 100
 
 
 ## What the upgrade level of the weapons behind `a` adds (JewelTable), as a
@@ -4133,9 +4141,17 @@ func _buff_allies_in_area(i: int, f: FighterState) -> void:
 ## A Skill's heal for `f` (Health x 1000): `base` grown by Spirit (the school rate) and the Precision amplifier,
 ## with the Skill's Upgrade levels and Increase Skill healing attributes.
 func skill_heal_milli(f: FighterState, a: ActionData, base: int) -> int:
-	return (base * 1000 * cast_power_percent(a) / 100 * rules.heal_permille(f.stats, _heal_stats(f, a)) / 1000 * rules.amplifier_permille(f.stats) / 1000 * gear_level_percent(f, a) / 100
+	return (base * 1000 * cast_power_percent(a) / 100 * spell_factor_permille(f, a) / _heal_base_permille(a) * rules.heal_permille(f.stats, _heal_stats(f, a)) / 1000 * rules.amplifier_permille(f.stats) / 1000 * gear_level_percent(f, a) / 100
 		* (100 + weapon_attribute(f, AttributeData.Effect.INCREASE_SKILL_HEALING)) / 100
 		* (GearCuts.FULL + f.stats.cut_line(GearCuts.HEALING)) / GearCuts.FULL)
+
+
+## What a typed heal's Spell power factor is divided by (a tier 1 caster weapon heals x1.00); Skills with no Magic or
+## Holy type are not divided (their factor is 1000).
+func _heal_base_permille(a: ActionData) -> int:
+	if a.required_class == ActionData.WeaponClass.MAGIC or a.required_class == ActionData.WeaponClass.HOLY:
+		return rules.heal_spell_power_base_permille
+	return 1000
 
 
 ## The stats that grow a heal: Spirit, or the two stats of a hybrid Skill (two nonzero requirements).

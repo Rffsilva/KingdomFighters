@@ -278,8 +278,32 @@ HYBRID_RATE = _rule("hybrid_damage_tenths_per_point", RULES_TEXT)
 # constant so the weapon data stays as it was; re-solving the ladder without it is a
 # balance pass, on request.
 MELEE_FLAT = 0
-# The most a tier 1 set weighs: what a level 1 character can carry.
-TIER_1_MAX_WEIGHT = _rule("base_carry_capacity", RULES_TEXT)
+# --- The weapon step (2026-12-04, docs/content/weapon-step-spec.md): Spell power, weight, one weapon in two styles ---
+# Spell power by tier: the pure casters' weapons, the hybrids with one caster half; the rest carry none.
+SPELL_POWER_PURE = [10, 20, 30, 40]
+SPELL_POWER_HYBRID = [6, 12, 18, 24]
+SPELL_POWER = {"wizard": SPELL_POWER_PURE, "cleric": SPELL_POWER_PURE, "scholar": SPELL_POWER_PURE,
+               "crusader": SPELL_POWER_HYBRID, "druid": SPELL_POWER_HYBRID, "assassin": SPELL_POWER_HYBRID,
+               "monk": SPELL_POWER_HYBRID}
+# Weapon weight by tier: the shield classes' weapons (a shield or a size), the other six classes'.
+WEAPON_WEIGHT_SHIELD = [6, 8, 10, 12]
+WEAPON_WEIGHT_OTHER = [3, 4, 5, 6]
+SHIELD_CLASSES = ("barbarian", "crusader", "druid", "gladiator")
+# The six classes without a shield carry one weapon in two styles: both families deal the starting family's
+# damage ladder. OLD_DAMAGE is the ladder of each family that took another's, before the step: its own Combo and
+# Unique moves (damage_percent) are scaled by old / new damage, averaged over the tiers.
+SHARED_DAMAGE = {"kestrel_knives": [12, 13, 14, 15], "galewing_recurve": [12, 13, 14, 15],
+                 "wand": [22, 23, 24, 25], "staff": [22, 23, 24, 25],
+                 "penitent_lash": [10, 11, 12, 13], "last_rite_sceptre": [10, 11, 12, 13],
+                 "gloamfrost_spellblade": [8, 9, 10, 11], "rimeblood_kris": [8, 9, 10, 11],
+                 "codex_of_ages": [11, 12, 13, 14], "litany_scroll": [11, 12, 13, 14],
+                 "windreaper": [14, 15, 16, 17], "dawnfist_wraps": [14, 15, 16, 17]}
+OLD_DAMAGE = {"galewing_recurve": [11, 12, 13, 14], "staff": [17, 18, 19, 20], "last_rite_sceptre": [20, 21, 22, 23],
+              "rimeblood_kris": [18, 19, 21, 22], "litany_scroll": [9, 11, 13, 14], "dawnfist_wraps": [15, 16, 18, 19]}
+# The folder holding a rescaled family's moves, when it is not the family's own.
+MOVE_FOLDER = {"galewing_recurve": "hunting_bow"}
+# The most a tier 1 set weighs: what a level 1 character can carry with the heaviest tier 1 weapon in hand.
+TIER_1_MAX_WEIGHT = _rule("base_carry_capacity", RULES_TEXT) - WEAPON_WEIGHT_SHIELD[0]
 
 
 def effective_milli(points):
@@ -606,10 +630,12 @@ def weapons(spec_name, spec, requirement_main):
                 old_weights = weights
                 hybrid = sum(_field(text, k) == "true" for k in ("melee", "ranged", "magic", "holy")) == 2
                 bases = school_bases(bases, old_weights, two_handed, flat_bonus, percents, spec["stats"], requirement, spec_name, family, hybrid)
-                if family in CASTER_FAMILIES:
-                    powers = spell_powers(old_weights, two_handed, len(main), requirement, hybrid)
         else:  # no attack to solve a step on: the other tiers' files stay as they are
             bases, weights = [damage] * 4, [weight] * 4
+        if family in SHARED_DAMAGE and percents:
+            bases = SHARED_DAMAGE[family]
+        powers = SPELL_POWER.get(spec_name, [0, 0, 0, 0])
+        weapon_weights = WEAPON_WEIGHT_SHIELD if spec_name in SHIELD_CLASSES else WEAPON_WEIGHT_OTHER
         names = [others[0], (family, _field(text, "display_name").strip('"')), others[1], others[2]]
         for t, (wid, name) in enumerate(names):
             path = "data/weapons/%s/%s.tres" % (family, wid)
@@ -619,6 +645,7 @@ def weapons(spec_name, spec, requirement_main):
                 kept = re.sub(r"^spell_power = .*\n", "", kept, flags=re.M)
                 if powers[t]:
                     kept = _set(kept, "spell_power", powers[t], "school")
+                kept = _set(kept, "weight", weapon_weights[t], "school")
                 out.append((path, kept, t + 1, wid))
                 continue
             w = _set(text, "requirement", requirement[t], "damage")
@@ -639,6 +666,7 @@ def weapons(spec_name, spec, requirement_main):
             w = re.sub(r"^spell_power = .*\n", "", w, flags=re.M)
             if powers[t]:
                 w = _set(w, "spell_power", powers[t], "school")
+            w = _set(w, "weight", weapon_weights[t], "school")
             if family in SHIELD_FAMILIES:
                 w = _shield(w, spec_name, t + 1)
             out.append((path, w, t + 1, wid))
@@ -766,6 +794,36 @@ def write_pool(by_archetype):
     open(POOL, "w").write("\n".join(lines) + "\n")
 
 
+def move_scale(family):
+    """The factor on a family's Combo and Unique damage_percent: old / new damage averaged over the tiers."""
+    old, new = OLD_DAMAGE[family], SHARED_DAMAGE[family]
+    return sum(o / n for o, n in zip(old, new)) / 4
+
+
+def rescale_moves():
+    """The families that took another's damage ladder keep what their Combo and Unique deal: each move's
+    damage_percent is the original (kept in the source json, so a second run changes nothing) times move_scale."""
+    source = json.load(open(TIER_2_SOURCE))
+    kept = source.setdefault("_moves", {})
+    for family in OLD_DAMAGE:
+        folder = os.path.join(ROOT, "data/weapons", MOVE_FOLDER.get(family, family))
+        scale = move_scale(family)
+        for name in sorted(os.listdir(folder)):
+            if not name.endswith(".tres") or "projectile" in name:
+                continue
+            if name not in ("light.tres", "medium.tres", "heavy.tres") and not name.startswith(family + "_"):
+                continue
+            path = os.path.join(folder, name)
+            text = open(path).read()
+            if not re.search(r"^damage_percent = \d+$", text, re.M):
+                continue
+            key = os.path.relpath(path, ROOT)
+            kept.setdefault(key, int(_field(text, "damage_percent")))
+            value = max(1, round(kept[key] * scale))
+            open(path, "w").write(_set(text, "damage_percent", value, "damage"))
+    json.dump(source, open(TIER_2_SOURCE, "w"), indent=1, sort_keys=True)
+
+
 def main():
     items = []
     by_archetype = {}
@@ -779,6 +837,7 @@ def main():
         full = os.path.join(ROOT, path)
         os.makedirs(os.path.dirname(full), exist_ok=True)
         open(full, "w").write(text)
+    rescale_moves()
     add_to_catalog(items)
     write_pool(by_archetype)
     print("Wrote %d tiered weapons and armor pieces for %s" % (len(items), ", ".join(ARCHETYPES)))

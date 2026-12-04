@@ -456,15 +456,15 @@ func meets_piece(piece) -> bool:
 	return p.meets_requirement(base)
 
 
-## Armor the character couldn't carry in its slot.
+## Armor or a weapon the character couldn't carry in its slot (a weapon weighs like armor).
 func _too_heavy(piece) -> bool:
 	if not sheet.owns_gear():
 		return false
 	var base = piece.item if piece is LootItem else piece
-	if not (base is ArmorData) or is_worn(piece):
+	if not (base is ArmorData or base is WeaponData) or is_worn(piece):
 		return false
 	var cap: int = StatRules.new().carry_capacity(sheet.fighter_stats())
-	return CharacterSheet.armor_weight(sheet.armor) + base.weight > cap and base.weight > cap
+	return GearBest.carried(sheet) + base.weight > cap and base.weight > cap
 
 
 ## `list` with the filter applied and sorted (the biggest first, or by name);

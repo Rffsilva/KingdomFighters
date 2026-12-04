@@ -18,6 +18,7 @@ damage = 13
 requirement = 30
 tier = 2
 school = 1
+weight = 4
 display_name = "Kestrel Throwing Knives"
 projectile_offset = 40
 scaling = SubResource("StatScaling_1")

@@ -189,8 +189,8 @@ func test_scholar_preset() -> void:
 
 func test_litany_scroll_stats() -> void:
 	_check(SCROLL.types() == [ActionData.WeaponClass.MAGIC, ActionData.WeaponClass.HOLY], "Magic and Holy")
-	_check(SCROLL.damage == 11 and not SCROLL.two_handed,
-		"one-handed, base damage 11, weight 1")
+	_check(SCROLL.damage == 12 and not SCROLL.two_handed,
+		"one-handed, base damage 12 (the Tome's ladder)")
 	for sc in [SCROLL.scaling]:
 		_check(sc.intelligence == 364 and sc.spirit == 364 and sc.strength == 0 and sc.dexterity == 0,
 			"each type scales Int 364, Spirit 364")
@@ -273,7 +273,7 @@ func test_time_warp_rewinds() -> void:
 	_check(player.pos.x < -30 * CombatSim.UNITS_PER_PX, "steps back in time")
 	_run(sim, 2)
 	_check(player.is_invulnerable(), "and its AF")
-	_check(player.health_milli >= 140 * 1000, "heals 40 (got %d)" % player.health_milli)
+	_check(player.health_milli >= 100 * 1000 + 40 * 1000 * 1000 / StatRules.new().heal_spell_power_base_permille - 1, "heals 40, 87%% with no Spell power (got %d)" % player.health_milli)
 	_check(player.buff == TIME_WARP.self_buff
 		and player.dodge_charges == sim.rules.dodge_charges, "dodge charges rewound to full")
 	_check(sim.fighters[1].status != FighterState.Status.HITSTUN and _taken_milli(sim) == TIME_WARP.damage * 1000,

@@ -173,8 +173,9 @@ func _test_weapon_damage() -> void:
 	# (Trinity step 2: a Spell takes the held weapon's level through its Spell power, not a percent.)
 	var wand := _sim(STAFF)
 	var wand4 := _sim(_leveled(STAFF, 4))
-	_check(STAFF.spell_power > 0 and wand4.spell_power_of(wand4.fighters[0], ActionData.WeaponClass.MAGIC)
-		> wand.spell_power_of(wand.fighters[0], ActionData.WeaponClass.MAGIC), "a +4 staff has more Spell power")
+	# (Weapon step: Spell power keeps its number, the Spell's result takes the level's percent.)
+	_check(STAFF.spell_power > 0 and wand4.hit_damage_milli(wand4.fighters[0], FIREBALL, true)
+		> wand.hit_damage_milli(wand.fighters[0], FIREBALL, true), "a +4 staff's Spells hit harder")
 	_check(wand4.gear_level_percent(wand4.fighters[0], HEAL) == 100, "a Holy heal doesn't take a Magic wand's level")
 	# A Neutral Skill takes no weapon's level.
 	var neutral := ActionData.new()

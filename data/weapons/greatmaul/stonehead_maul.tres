@@ -19,6 +19,7 @@ requirement = 6
 tier = 1
 family = &"greatmaul"
 school = 0
+weight = 6
 display_name = "Stonehead Maul"
 projectile_offset = 60
 two_handed = true

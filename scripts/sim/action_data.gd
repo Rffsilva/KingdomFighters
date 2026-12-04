@@ -49,6 +49,9 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 ## of the weapon's damage each hit deals (defaults for new attacks: light 60,
 ## medium 100, heavy 150). Spells and Neutral Skills use damage instead.
 @export var damage_percent := 100
+## How much of the weapon's Spell power a Spell, an Incantation or a heal takes (100 = all of it): a lever for later
+## tuning of single Skills.
+@export var spell_power_percent := 100
 @export var poise: Poise = Poise.LIGHT
 ## Frames both fighters freeze on contact (hit or block). Cancels can be
 ## input during the freeze and come out right after it.

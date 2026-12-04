@@ -23,6 +23,7 @@ shield = true
 shield_look = &"jotun_bulwark"
 defense = ExtResource("shield_guard")
 school = 0
+weight = 12
 display_name = "Jotun Rune Hammer"
 projectile_offset = 60
 scaling = SubResource("StatScaling_1")

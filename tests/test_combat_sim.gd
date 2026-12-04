@@ -3092,7 +3092,7 @@ func test_holy_pillar_strikes_a_spot_ahead() -> void:
 
 func test_heal_restores_scaled_health() -> void:
 	var top := PLAYER.max_health
-	for entry in [[{}, 30, 30 + HEAL.heal], [{"spirit": 50}, 30, 30 + _grown(HEAL.heal * 1000, 50) / 1000], [{}, top - 5, top]]:
+	for entry in [[{}, 30, 30 + HEAL.heal * 1000 / _rules().heal_spell_power_base_permille], [{"spirit": 50}, 30, 30 + _grown(HEAL.heal * 1000, 50) / _rules().heal_spell_power_base_permille], [{}, top - 5, top]]:
 		var sim := _class_sim(MACE, null, 0, [HEAL], entry[0])
 		var player := sim.fighters[0]
 		player.stats.health_regen = false
@@ -3293,7 +3293,7 @@ func test_levels_raise_resources() -> void:
 	var r := _rules()
 	_check(f.max_health() == PLAYER.max_health + r.health_per_level * 29, "Health from levels")
 	_check(f.health() == f.max_health(), "starts full")
-	_check(_rules().carry_capacity(f.stats) == 20 + 29, "+1 carry capacity a level")
+	_check(_rules().carry_capacity(f.stats) == 26 + 29, "+1 carry capacity a level")
 
 
 func test_levels_stop_at_max_level() -> void:

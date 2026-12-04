@@ -20,7 +20,8 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 | Hands | Two-handed |
 | Base damage | 18 |
 | Scaling (default) | Ranged: Prec 100, Dex 30 (as the Hunting Bow) |
-| Weight (default) | 3 (like the Hunting Bow) |
+| Weight (default) | 3 / 4 / 5 / 6 by tier: it counts toward carry capacity (weapon step, 2026-12-04); the Armory locks a weapon that is too heavy |
+| Spell power | none (a weapon of this class carries none) |
 
 ## Move set (shared by every Bow)
 

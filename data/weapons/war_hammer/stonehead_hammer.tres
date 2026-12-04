@@ -23,6 +23,7 @@ shield = true
 shield_look = &"hide_shield"
 defense = ExtResource("shield_guard")
 school = 0
+weight = 6
 display_name = "Stonehead Hammer"
 projectile_offset = 60
 scaling = SubResource("StatScaling_1")
