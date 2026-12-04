@@ -27,6 +27,11 @@ const INVENTORY := "res://tools/data/skill_stages_inventory.json"
 const KNOWN_FLAGGED := {
 	# Wizard trees (2026-12-04): Hyper Beam is swept while it fires, so its picture follows the sweep, wider than one hit.
 	&"hyperbeam": "BACK WIDE",
+	# Crusader trees (2026-12-04): the Supers' new base ideas outgrew their pictures (a march as wide as the screen, a circle
+	# that grows, a storm that hits round the target); the stage art follows in an art pass.
+	&"holy_crusade": "NARROW",
+	&"sacred_flames": "FAR",
+	&"templar_storm": "FAR DECOY",
 	# Added by step 3 (cast times, 2026-12-02): flagged after their cast time grew; re-check with the audit.
 	&"viper_nest": "WIDE",
 	&"angelic_descent": "BACK",

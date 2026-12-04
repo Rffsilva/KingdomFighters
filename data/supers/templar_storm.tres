@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"templar_storm"
 display_name = "Templar Storm"
-description = "A storm of flail blows on one enemy, the last one blasting them off the screen."
+description = "A storm of flail blows that hit everyone around the target too, the last one blasting them away."
 required_class = 1
 kind = 0
 startup = 6
@@ -18,6 +18,7 @@ poise = 3
 hitstop = 4
 reach = 60
 half_width = 36
+area_radius = 100
 rehit_interval = 5
 push_distance = 0
 push_frames = 1

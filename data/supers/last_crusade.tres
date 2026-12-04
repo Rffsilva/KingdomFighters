@@ -3,11 +3,13 @@
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/statuses/burning.tres" id="2_ref"]
 
+[ext_resource type="Resource" path="res://data/supers/last_crusade_cross.tres" id="3_ref"]
+
 [resource]
 script = ExtResource("1_script")
 id = &"last_crusade"
 display_name = "The Last Crusade"
-description = "Heaven and steel: healed, you smash the earth in a cross of holy fire that erases everything around."
+description = "Heaven and steel: healed, you smash the earth in a cross of holy fire that erases everything around and stays on the ground for eight seconds: allies on it are mended, enemies burn."
 required_class = 1
 kind = 0
 startup = 10
@@ -26,5 +28,6 @@ cancels_anything = true
 hit_status = ExtResource("2_ref")
 invulnerable_from = 0
 invulnerable_frames = 14
+after_zone = ExtResource("3_ref")
 requires_strength = 61
 requires_spirit = 61

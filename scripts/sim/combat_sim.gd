@@ -1062,6 +1062,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.
 	if a == weapon_of(f).unique and AutoCombat.applies(f):
 		f.auto_unique_ticks = config.auto_unique_cooldown_ticks
 	DruidRules.on_start(self, f, a)
+	CrusaderRules.on_start(self, f, a)
 
 
 ## A Skill with `charges`: the cooldown to set now for its use in `slot` (`cooldown` is its own). The first use opens
@@ -1281,11 +1282,15 @@ func _apply_action_motion(f: FighterState) -> void:
 		distance = _leap_distance(f, a, first == 0, distance)
 		if f.aim_serial == f.action_serial and f.aim_dir != Vector2i.ZERO:
 			heading = f.aim_dir
+	if a.leap_ally:
+		var leap := CrusaderRules.motion(self, f, a, distance, heading)
+		distance = leap[0]
+		heading = leap[1]
 	var total := heading * distance * UNITS_PER_PX / Facing.SCALE
 	for k in range(first, last + 1):
 		if a.stop_in_range and _anyone_in_hitbox(f, true):
 			return
-		f.pos += _spread(total, k, a.move_frames)
+		f.pos += CrusaderRules.step(total, k, a) if a.charge_back else _spread(total, k, a.move_frames)
 		if a.pass_heal:
 			_mend_passed(f, a)
 
@@ -1460,7 +1465,7 @@ func _resolve_hits() -> void:
 				_poke_replica_tombstone(f, i, t, j)
 				continue
 			if (t.lies_dead() or not can_strike(f, t)
-					or not hitbox_contains(f, t)):
+					or not hitbox_contains(f, t) or CrusaderRules.over_cap(self, f, j)):
 				continue
 			# A pile of bones is broken by any hit: no defense, no damage.
 			# A tombstone takes the same hits from its own team.
@@ -1493,6 +1498,7 @@ func _resolve_hits() -> void:
 	_wizard_effects(results)
 	RangerRules.landings(self, results)
 	RangerRules.echo_beats(self, results)
+	CrusaderRules.effects(self)
 	_pulse_beats(results)
 	_iron_shocks(results)
 	for p in projectiles:
@@ -1711,6 +1717,7 @@ func _resolve_hits() -> void:
 		more += DruidRules.more_percent(f, t, a, r)
 		if f.next_hit_percent > 0 and hostile(t, f):
 			more += RangerRules.take_stalk(f)
+		more += CrusaderRules.more_percent(f, t, a)
 		if more > 0:
 			damage_milli = damage_milli * (100 + more) / 100
 		# Barbs attributes: the hit also deals a share of the wearer's Thorns damage.
@@ -1847,6 +1854,7 @@ func _resolve_hits() -> void:
 		DruidRules.spread(self, f, t, a, hit_status, chill_before != null and hit_status != null
 			and chill_before.id == hit_status.id and chill_ticks_before > 0)
 		DruidRules.after_hit(self, f, r.attacker, t, r.target, a, damage_milli, r)
+		CrusaderRules.after_hit(self, f, r.attacker, t, r.target, a, damage_milli, r)
 		# Rending, Venom, Cinder and Frost attributes: a chance to put a status on the target.
 		if t.health_milli > 0:
 			for k in STATUS_ATTRIBUTES.size():
@@ -2573,7 +2581,7 @@ func _leave_zone(i: int, f: FighterState, at := Vector2i.ZERO, use_at := false) 
 	if tile.damage_percent > 0 or tile.damage > 0:
 		p.poise = int(tile.poise)
 		p.damage_milli = hit_damage_milli(f, tile, false)
-		if not use_at and f.action.move_distance != 0:
+		if not use_at and f.action.move_distance != 0 and not f.action.after_zone_at_end:
 			p.pos = f.path_origin  # where the movement began
 		if not use_at and tile.projectile.spawn_distance > 0:
 			p.pos += Facing.VECTORS[f.facing] * tile.projectile.spawn_distance * UNITS_PER_PX / Facing.SCALE
@@ -3340,6 +3348,8 @@ func hazard_hit(index: int, damage: int) -> void:
 func _check_ko(t: FighterState, index: int) -> void:
 	if t.health_milli > 0 or t.status == FighterState.Status.KO:
 		return
+	if CrusaderRules.on_ko(self, t, index):
+		return
 	events.append({"type": "ko", "target": index})
 	if t.stats.unit != null and t.stats.unit.death_burst_radius > 0:
 		_death_burst(t, index)
@@ -3891,7 +3901,7 @@ func _apply_self_effects() -> void:
 			f.pulse_ticks = maxi(1, f.action.pulse_interval)
 			f.pulse_action = f.action
 		RangerRules.on_active(self, i, f)
-		if f.action.after_zone != null and f.action.after_zone.projectile != null and not f.action.trap_at_end:
+		if f.action.after_zone != null and f.action.after_zone.projectile != null and not f.action.trap_at_end and not f.action.after_zone_at_end:
 			_leave_zone(i, f)
 		if f.action.carry_ticks > 0:
 			f.carry_ticks = f.action.carry_ticks
@@ -3915,9 +3925,10 @@ func _cast_heal(i: int, f: FighterState, scale_percent: int, skill: ActionData =
 		var healed := heal(t, boosted)
 		events.append({"type": "heal", "target": who, "amount": (healed + 500) / 1000, "action": a.id, "caster": i})
 		healed_at.append([t.pos, boosted])
-	if a.heal_radius > 0:
-		events.append({"type": "heal_wave", "fighter": i, "pos": f.pos, "radius": a.heal_radius, "action": a.id})
-		_heal_allies(i, f.pos, a.heal_radius, amount, false, healed_at, a)
+	var wave := CrusaderRules.heal_radius(self, f, a)
+	if wave > 0:
+		events.append({"type": "heal_wave", "fighter": i, "pos": f.pos, "radius": wave, "action": a.id})
+		_heal_allies(i, f.pos, wave, amount, false, healed_at, a)
 	elif a.heal_chain > 0:
 		_heal_chain(i, who, amount, healed_at)
 	if a.heal_burn_percent > 0:
@@ -4064,6 +4075,7 @@ func _heal_allies(i: int, at: Vector2i, radius_px: int, amount_milli: int, with_
 func _pulse_heal_zones() -> void:
 	for p in projectiles:
 		var data := p.action.projectile
+		CrusaderRules.pulse(self, p, data)
 		if data.heal_pulse <= 0 or data.heal_interval <= 0:
 			continue
 		if (data.lifetime - p.ticks_left) % data.heal_interval != 0:
@@ -4080,7 +4092,7 @@ func _pulse_heal_zones() -> void:
 			continue
 		events.append({"type": "heal_wave", "fighter": p.owner, "pos": p.pos, "radius": data.radius,
 			"action": p.action.id})
-		_heal_allies(p.owner, p.pos, data.radius, skill_heal_milli(owner, p.action, data.heal_pulse), true)
+		_heal_allies(p.owner, p.pos, CrusaderRules.zone_radius(self, owner, data.radius), skill_heal_milli(owner, p.action, data.heal_pulse), true)
 
 
 ## Whether `f` stands on ground where the config's walking speed Increase
@@ -4686,7 +4698,8 @@ func _expire_projectiles() -> void:
 			continue
 		if (p.ticks_left > 0 and absi(p.pos.x) <= hw and absi(p.pos.y) <= hh
 				and (_projectile_has_targets(p) or _projectile_age(p) < PROJECTILE_LINGER_TICKS
-					or p.action.projectile.heal_pulse > 0 or p.action.zone_seconds > 0)):
+					or p.action.projectile.heal_pulse > 0 or p.action.zone_seconds > 0
+					or p.action.projectile.pulse_buff != null or p.action.projectile.pulse_status != null)):
 			kept.append(p)
 		elif p.action.projectile.rolls and p.action.projectile.rubble_px > 0 and absi(p.pos.x) <= hw and absi(p.pos.y) <= hh:
 			var data := p.action.projectile
@@ -5054,6 +5067,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 	f.carry_ticks = maxi(0, f.carry_ticks - 1)
 	f.decoy_ticks = maxi(0, f.decoy_ticks - 1)
 	DruidRules.tick(self, f, index)
+	CrusaderRules.tick(self, f)
 	f.riposte_ticks = maxi(0, f.riposte_ticks - 1)
 	f.mark_ticks = maxi(0, f.mark_ticks - 1)
 	if f.mark_ticks == 0:
@@ -5094,6 +5108,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 					_speed_up(f)
 					if f.action.sweep_turns > 0:
 						_sweep(f, index)
+					CrusaderRules.loop(self, f)
 					if f.action_tick >= f.action.total_frames():
 						if f.action.next_action:
 							_enter_action(f, f.action.next_action)

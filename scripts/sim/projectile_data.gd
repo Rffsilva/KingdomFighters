@@ -132,3 +132,10 @@ func radius_at(age: int) -> int:
 ## (0: it stays); a SEEK shot hunts the k-th nearest enemy (k its slot) instead of the nearest, so each goes its own way.
 @export var steer_speed := 0
 @export var hunt_spread := false
+
+
+## Crusader capstones: every heal_interval ticks a zone puts `pulse_buff` (a buff) and `pulse_status` (a status) on its
+## owner (`pulse_who` 0) or on the owner and every ally standing in it (1).
+@export var pulse_buff: BuffData
+@export var pulse_status: BuffData
+@export var pulse_who := 0

@@ -79,3 +79,9 @@ func is_form() -> bool:
 ## each such hit is a different beast's in turn (the bear taunts, the wolf makes Bleed, the cat bites for half again).
 @export var hit_taunt_ticks := 0
 @export var chimera := false
+
+
+## Crusader capstones: a target under this status takes this percent more holy damage (Judged); a wearer whose heals
+## reach every ally on the field (Ascension).
+@export var holy_taken_percent := 0
+@export var heal_field := false
