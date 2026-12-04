@@ -69,6 +69,23 @@
     "text": "Fused: your blows and your nature feed each other."
    }
   ],
+  "gladiator": [
+   {
+    "id": "champion",
+    "name": "Champion",
+    "text": "Strength: tank and heavy blows."
+   },
+   {
+    "id": "skirmisher",
+    "name": "Skirmisher",
+    "text": "Precision: thrown weapons, reach and Marks."
+   },
+   {
+    "id": "showman",
+    "name": "Showman",
+    "text": "Fused: throw, then strike what you threw at."
+   }
+  ],
   "ranger": [
    {
     "id": "hunter",
@@ -84,6 +101,23 @@
     "id": "trapper",
     "name": "Trapper",
     "text": "Control and ground."
+   }
+  ],
+  "scholar": [
+   {
+    "id": "sage",
+    "name": "Sage",
+    "text": "Glyphs and familiars: Intelligence."
+   },
+   {
+    "id": "cantor",
+    "name": "Cantor",
+    "text": "Psalms and mending: Spirit."
+   },
+   {
+    "id": "illuminator",
+    "name": "Illuminator",
+    "text": "Familiars that heal, heals that burn."
    }
   ],
   "wizard": [
@@ -7809,7 +7843,7 @@
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Edge",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -7818,94 +7852,89 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "charge",
+     "name": "Longer Charge",
+     "text": "+10% farther a rank.",
      "fx": {
-      "range": 10
+      "move": 10
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "stagger",
+     "name": "Heavier Stagger",
+     "text": "Stagger lasts 30% longer a rank.",
      "fx": {
-      "invuln": 4
+      "status": 30
      },
-     "parent": "power",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "shield_rush",
+     "name": "Shield Rush",
+     "text": "What it hits turns on you for 4 seconds, and for 3 seconds you take 30% less.",
      "fx": {
-      "area": 10
+      "taunt": 4,
+      "guard": 30,
+      "guard_seconds": 3
      },
-     "parent": "haste",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "hit_and_run",
+     "name": "Hit and Run",
+     "text": "After the hit you hop 130 px back.",
      "fx": {
-      "mark": 15
+      "hop": 130
      },
-     "parent": "range",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
     },
     {
-     "id": "mend",
-     "name": "Warming",
-     "text": "Mends you as you cast it.",
+     "id": "opening_act",
+     "name": "Opening Act",
+     "text": "For 8 seconds your next throw flies at three enemies, each for 70% damage. Costs 10 more Mana.",
      "fx": {
-      "mend": 16
+      "opening": 8,
+      "opening_percent": 70,
+      "mana_add": 10
      },
-     "parent": "reach",
-     "ranks": 1
-    },
-    {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
-     "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "mark",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
     }
    ],
    "default": [
     "power",
-    "range",
-    "haste",
-    "brace",
-    "reach",
-    "mark",
-    "mend",
-    "force"
-   ]
+    "cool",
+    "charge",
+    "stagger"
+   ],
+   "default_capstone": "shield_rush"
   },
   "res://data/specials/hatchet_toss.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Edge",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -7914,20 +7943,19 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "far",
+     "name": "Longer Reach",
+     "text": "+10% farther a rank.",
      "fx": {
       "range": 10
      },
@@ -7935,76 +7963,69 @@
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "quick",
+     "name": "Quicker Throw",
+     "text": "10% shorter cast a rank.",
      "fx": {
-      "area": 10
+      "cast_time": -10
      },
-     "parent": "power",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "seek",
-     "name": "Hunting",
-     "text": "Its shots home in on the nearest enemy.",
+     "id": "returning_hatchet",
+     "name": "Returning Hatchet",
+     "text": "The hatchet flies out and back, and hits again on the way back.",
      "fx": {
-      "seek": true
+      "returns": true
      },
-     "parent": "haste",
-     "ranks": 1
-    },
-    {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
-     "fx": {
-      "add_status": true
-     },
-     "parent": "range",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "skirmisher"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "two_hatchets",
+     "name": "Two Hatchets",
+     "text": "A second hatchet flies at the next nearest enemy, each for 80% damage. Costs 10 more Mana.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "shots": 2,
+      "shot_percent": 80,
+      "mana_add": 10
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "follow_the_axe",
+     "name": "Follow the Axe",
+     "text": "For 5 seconds after it hits, press again to leap to the enemy and strike it for 90% damage. Costs 10 more Mana.",
+     "fx": {
+      "leap_to": 5,
+      "leap_percent": 90,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
     }
    ],
    "default": [
     "power",
-    "range",
-    "haste",
-    "reach",
-    "seek",
-    "afflict"
-   ]
+    "cool",
+    "far",
+    "quick"
+   ],
+   "default_capstone": "returning_hatchet"
   },
   "res://data/specials/net_throw.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Edge",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -8013,98 +8034,89 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
-     "fx": {
-      "status": 40,
-      "damage": 5
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "far",
+     "name": "Longer Reach",
+     "text": "+10% farther a rank.",
      "fx": {
       "range": 10
      },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "heavy",
+     "name": "Heavier Net",
+     "text": "Root lasts 20% longer a rank.",
+     "fx": {
+      "status": 20
+     },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "wide_net",
+     "name": "Wide Net",
+     "text": "The net Roots everyone within 120 px of the target, for half as long. Costs 10 more Mana.",
      "fx": {
-      "area": 10
+      "spread": 120,
+      "spread_percent": 50,
+      "mana_add": 10
      },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "seek",
-     "name": "Hunting",
-     "text": "Its shots home in on the nearest enemy.",
-     "fx": {
-      "seek": true
-     },
-     "parent": "ruin",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "skirmisher"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "drag_net",
+     "name": "Drag Net",
+     "text": "Pulls the netted enemy up to 140 px toward you.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "drag": 140
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "caught_prey",
+     "name": "Caught Prey",
+     "text": "For 8 seconds your Combo and Unique hit 30% harder on a netted enemy.",
+     "fx": {
+      "echo_seconds": 8,
+      "echo_hit_percent": 30,
+      "echo_need": "rooted"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
     }
    ],
    "default": [
     "power",
-    "ruin",
-    "haste",
-    "range",
-    "reach",
-    "seek"
-   ]
+    "cool",
+    "far",
+    "heavy"
+   ],
+   "default_capstone": "caught_prey"
   },
   "res://data/specials/gut_cleave.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Edge",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -8113,94 +8125,89 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "wide",
+     "name": "Wider Cleave",
+     "text": "+10% wider a rank.",
      "fx": {
-      "area": 10
+      "span": 10
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "high",
+     "name": "Higher Lift",
+     "text": "The lift lasts 25% longer a rank.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "lift": 25
      },
-     "parent": "power",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "sky_cleave",
+     "name": "Sky Cleave",
+     "text": "No hatchet: the cleave is 40% wider and lifts for twice as long.",
      "fx": {
-      "invuln": 4
+      "no_part2": true,
+      "span": 40,
+      "lift": 100
      },
-     "parent": "haste",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
     },
     {
-     "id": "pull",
-     "name": "Gathering",
-     "text": "Pulls enemies in instead of pushing them.",
+     "id": "hatchet_rain",
+     "name": "Hatchet Rain",
+     "text": "Three more hatchets fall on the lifted enemy, each 25% of the whole hit. Costs 10 more Mana.",
      "fx": {
-      "pull": true
+      "volley": 3,
+      "volley_percent": 25,
+      "mana_add": 10
      },
-     "parent": "reach",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "juggle",
+     "name": "Juggle",
+     "text": "Every hit on the lifted enemy keeps it in the air 0.25 seconds longer, up to 1.5 seconds more.",
      "fx": {
-      "mark": 15
+      "juggle": 15
      },
-     "parent": "brace",
-     "ranks": 1
-    },
-    {
-     "id": "mend",
-     "name": "Warming",
-     "text": "Mends you as you cast it.",
-     "fx": {
-      "mend": 16
-     },
-     "parent": "pull",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
     }
    ],
    "default": [
     "power",
-    "reach",
-    "haste",
-    "force",
-    "brace",
-    "pull",
-    "mark",
-    "mend"
-   ]
+    "cool",
+    "wide",
+    "high"
+   ],
+   "default_capstone": "juggle"
   },
   "res://data/specials/whirling_halberd.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Edge",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -8209,95 +8216,91 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "id": "wide",
+     "name": "Wider Spin",
+     "text": "+10% wider a rank.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "span": 10
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "deep",
+     "name": "Deeper Wounds",
+     "text": "Bleeding lasts 30% longer a rank.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "status": 30
      },
-     "parent": "power",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "iron_storm",
+     "name": "Iron Storm",
+     "text": "No blades: for 3 seconds you take 30% less and every turn pulls enemies up to 40 px in.",
      "fx": {
-      "area": 10
+      "no_part2": true,
+      "guard": 30,
+      "guard_seconds": 3,
+      "drag": 40
      },
-     "parent": "haste",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
     },
     {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "blade_ring",
+     "name": "Blade Ring",
+     "text": "Twice the blades, flung 50% farther. Costs 10 more Mana.",
      "fx": {
-      "aftershock": 40
+      "part2_more": 100,
+      "span": 50,
+      "mana_add": 10
      },
-     "parent": "ruin",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "encore",
+     "name": "Encore",
+     "text": "Each turn that hits adds one more turn, up to 4 more.",
      "fx": {
-      "mark": 15
+      "encore": 1,
+      "encore_max": 4
      },
-     "parent": "reach",
-     "ranks": 1
-    },
-    {
-     "id": "last",
-     "name": "Lasting",
-     "text": "Stays out 25% longer a rank.",
-     "fx": {
-      "lasting": 25
-     },
-     "parent": "aftershock",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
     }
    ],
    "default": [
     "power",
-    "ruin",
-    "haste",
-    "force",
-    "reach",
-    "aftershock",
-    "mark",
-    "last"
-   ]
+    "cool",
+    "wide",
+    "deep"
+   ],
+   "default_capstone": "encore"
   },
   "res://data/specials/javelin_pin.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Edge",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -8306,98 +8309,89 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "far",
+     "name": "Longer Reach",
+     "text": "+10% farther a rank.",
      "fx": {
       "range": 10
      },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "long",
+     "name": "Longer Pin",
+     "text": "Root lasts 20% longer a rank.",
+     "fx": {
+      "status": 20
+     },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "long_pin",
+     "name": "Long Pin",
+     "text": "Root lasts 60% longer; the cooldown is 2 seconds longer.",
      "fx": {
-      "area": 10
+      "status": 60,
+      "cooldown": 480
      },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
-     "fx": {
-      "status": 40,
-      "damage": 5
-     },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "seek",
-     "name": "Hunting",
-     "text": "Its shots home in on the nearest enemy.",
-     "fx": {
-      "seek": true
-     },
-     "parent": "range",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "skirmisher"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "skewer",
+     "name": "Skewer",
+     "text": "The javelin pierces: it pins up to three enemies in a line. Costs 10 more Mana.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "skewer": 3,
+      "mana_add": 10
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "leap_to_pin",
+     "name": "Leap to the Pin",
+     "text": "For 5 seconds after it hits, press again to jump to the pinned enemy with a blow for 90% damage. Costs 10 more Mana.",
+     "fx": {
+      "leap_to": 5,
+      "leap_percent": 90,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
     }
    ],
    "default": [
     "power",
-    "range",
-    "haste",
-    "reach",
-    "ruin",
-    "seek"
-   ]
+    "cool",
+    "far",
+    "long"
+   ],
+   "default_capstone": "skewer"
   },
   "res://data/specials/sand_kick.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Edge",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -8406,95 +8400,90 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "blind",
+     "name": "Longer Blinding",
+     "text": "Slow lasts 20% longer a rank.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "status": 20
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "wide",
+     "name": "Wider Kick",
+     "text": "+15% wider a rank.",
      "fx": {
-      "area": 10
+      "area": 15
      },
-     "parent": "power",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "id": "sandstorm",
+     "name": "Sandstorm",
+     "text": "A kick twice as wide. Costs 10 more Mana.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "area": 100,
+      "mana_add": 10
      },
-     "parent": "haste",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
     },
     {
-     "id": "pull",
-     "name": "Gathering",
-     "text": "Pulls enemies in instead of pushing them.",
+     "id": "dirty_fighting",
+     "name": "Dirty Fighting",
+     "text": "No hop back, and the enemy is Staggered instead of Slowed.",
      "fx": {
-      "pull": true
+      "move": -100,
+      "swap_status": "staggered"
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "blind_side",
+     "name": "Blind Side",
+     "text": "For 6 seconds your next Combo or Unique hit on the blinded enemy lands 50% harder.",
      "fx": {
-      "mark": 15
+      "echo_seconds": 6,
+      "echo_hit_percent": 50,
+      "echo_need": "slowed",
+      "echo_hits": 1
      },
-     "parent": "ruin",
-     "ranks": 1
-    },
-    {
-     "id": "mend",
-     "name": "Warming",
-     "text": "Mends you as you cast it.",
-     "fx": {
-      "mend": 16
-     },
-     "parent": "pull",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
     }
    ],
    "default": [
     "power",
-    "force",
-    "haste",
-    "reach",
-    "ruin",
-    "pull",
-    "mark",
-    "mend"
-   ]
+    "cool",
+    "blind",
+    "wide"
+   ],
+   "default_capstone": "blind_side"
   },
   "res://data/specials/arena_champion.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Edge",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -8503,94 +8492,87 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "lunge",
+     "name": "Longer Lunge",
+     "text": "+15% farther a rank.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "move": 15
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "wide",
+     "name": "Wider Spin",
+     "text": "+15% wider a rank.",
      "fx": {
-      "area": 10
+      "span": 15
      },
-     "parent": "power",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "duel",
+     "name": "Duel",
+     "text": "The challenged enemy deals 30% less to everyone but you for 6 seconds.",
      "fx": {
-      "invuln": 4
+      "soften": 30,
+      "soften_seconds": 6
      },
-     "parent": "haste",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "crowd_favorite",
+     "name": "Crowd Favorite",
+     "text": "The Mark spreads to every enemy within 160 px of the target. Costs 10 more Mana.",
      "fx": {
-      "mark": 15
+      "glad_mark_spread": 160,
+      "mana_add": 10
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
     },
     {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
+     "id": "thumbs_down",
+     "name": "Thumbs Down",
+     "text": "If the challenged enemy dies within 6 seconds, the Skill is ready again and its Mana is back.",
      "fx": {
-      "add_status": true
+      "thumbs": 6
      },
-     "parent": "brace",
-     "ranks": 1
-    },
-    {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
-     "fx": {
-      "aftershock": 40
-     },
-     "parent": "mark",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
     }
    ],
    "default": [
     "power",
-    "force",
-    "haste",
-    "reach",
-    "brace",
-    "mark",
-    "afflict",
-    "aftershock"
-   ]
+    "cool",
+    "lunge",
+    "wide"
+   ],
+   "default_capstone": "thumbs_down"
   },
   "res://data/specials/caltrop_ring.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Edge",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -8599,98 +8581,88 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "long",
+     "name": "Longer Hold",
+     "text": "The ring lasts 25% longer a rank.",
      "fx": {
-      "invuln": 4
+      "zone_long": 25
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "id": "wide",
+     "name": "Wider Ring",
+     "text": "+15% wider a rank.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "span": 15
      },
-     "parent": "power",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "thrown_caltrops",
+     "name": "Thrown Caltrops",
+     "text": "The ring lands 200 px away, on the nearest enemy, instead of around you. Costs 5 more Mana.",
      "fx": {
-      "area": 10
+      "place": 200,
+      "mana_add": 5
      },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "brace",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "skirmisher"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "spiked_pit",
+     "name": "Spiked Pit",
+     "text": "A ring 35% smaller, and what stands in it is Rooted instead of Slowed. Cooldown 8 seconds.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "span": -35,
+      "swap_status": "rooted",
+      "cooldown": 480
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "arena_floor",
+     "name": "Arena Floor",
+     "text": "You hit 20% harder while you stand inside the ring.",
+     "fx": {
+      "floor": 20
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
     }
    ],
    "default": [
     "power",
-    "brace",
-    "haste",
-    "ruin",
-    "reach",
-    "mark"
-   ]
+    "cool",
+    "long",
+    "wide"
+   ],
+   "default_capstone": "arena_floor"
   },
   "res://data/specials/colossus_overhead.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Edge",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -8699,179 +8671,181 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "wide",
+     "name": "Wider Chop",
+     "text": "+10% wider a rank.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "span": 10
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "pin",
+     "name": "Longer Pin",
+     "text": "Root lasts 25% longer a rank.",
      "fx": {
-      "area": 10
+      "status": 25
      },
-     "parent": "power",
+     "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "colossus",
+     "name": "Colossus",
+     "text": "No javelin: a chop 30% wider and 70% heavier that Staggers instead of pinning.",
      "fx": {
-      "invuln": 4
+      "no_part2": true,
+      "span": 30,
+      "damage": 70,
+      "swap_status": "staggered"
      },
-     "parent": "haste",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "javelin_volley",
+     "name": "Javelin Volley",
+     "text": "Three more javelins hit the target, each 25% of the whole hit, and the chop is 25% lighter. Costs 10 more Mana.",
      "fx": {
-      "mark": 15
+      "volley": 3,
+      "volley_percent": 25,
+      "damage": -25,
+      "mana_add": 10
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
     },
     {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "execution",
+     "name": "Execution",
+     "text": "The chop hits twice as hard on an enemy already pinned or netted.",
      "fx": {
-      "aftershock": 40
+      "held_bonus": 100
      },
-     "parent": "brace",
-     "ranks": 1
-    },
-    {
-     "id": "mend",
-     "name": "Warming",
-     "text": "Mends you as you cast it.",
-     "fx": {
-      "mend": 16
-     },
-     "parent": "mark",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
     }
    ],
    "default": [
     "power",
-    "force",
-    "haste",
-    "reach",
-    "brace",
-    "mark",
-    "aftershock",
-    "mend"
-   ]
+    "cool",
+    "wide",
+    "pin"
+   ],
+   "default_capstone": "execution"
   },
   "res://data/specials/unyielding_gladiator.tres": {
    "nodes": [
     {
-     "id": "potency",
-     "name": "Potency",
-     "text": "+10% healing and buff strength a rank.",
+     "id": "long",
+     "name": "Longer Resolve",
+     "text": "+15% longer a rank.",
      "fx": {
-      "heal": 10,
-      "buff_power": 10
+      "buff": 15
      },
      "parent": "",
      "ranks": 3
     },
     {
      "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "cost": -8
+      "cost": -10
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "reserve",
-     "name": "Reserve",
-     "text": "The buff lasts 15% longer a rank.",
+     "id": "hard",
+     "name": "Harder Hits",
+     "text": "+30% extra damage a rank.",
      "fx": {
-      "buff": 15
+      "buff_power": 30
      },
-     "parent": "potency",
-     "ranks": 3
-    },
-    {
-     "id": "ward",
-     "name": "Warded",
-     "text": "6 guarded frames a rank.",
-     "fx": {
-      "invuln": 6
-     },
-     "parent": "potency",
+     "parent": "long",
      "ranks": 2
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "stout",
+     "name": "Stouter",
+     "text": "+1 poise level a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "buff_poise": 1
      },
      "parent": "cool",
      "ranks": 2
     },
     {
-     "id": "steady",
-     "name": "Steady",
-     "text": "+1 poise level for the buff.",
+     "id": "immovable",
+     "name": "Immovable",
+     "text": "You take 40% less while it lasts, and lose its extra damage.",
      "fx": {
-      "buff_poise": 1
+      "guard": 40,
+      "guard_seconds": 8,
+      "no_bonus": true
      },
-     "parent": "reserve",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
     },
     {
-     "id": "mend",
-     "name": "Warming",
-     "text": "Mends you as you cast it.",
+     "id": "second_wind",
+     "name": "Second Wind",
+     "text": "Refills your dodges and gives 30% more speed in place of the poise.",
      "fx": {
-      "mend": 16
+      "wind": 30
      },
-     "parent": "haste",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "roar_of_the_crowd",
+     "name": "Roar of the Crowd",
+     "text": "Allies within 300 px get half of it. Costs 10 more Mana.",
+     "fx": {
+      "roar": 300,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
     }
    ],
    "default": [
-    "potency",
-    "reserve",
+    "long",
     "cool",
-    "ward",
-    "haste",
-    "steady",
-    "mend"
-   ]
+    "hard",
+    "stout"
+   ],
+   "default_capstone": "immovable"
   },
   "res://data/specials/emperors_decree.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Edge",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
@@ -8880,31 +8854,261 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "dash",
+     "name": "Longer Dash",
+     "text": "+10% farther a rank.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "move": 10
      },
      "parent": "power",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "wide",
+     "name": "Wider Cut",
+     "text": "+15% wider a rank.",
+     "fx": {
+      "span": 15
+     },
+     "parent": "cool",
+     "ranks": 2
+    },
+    {
+     "id": "imperial_guard",
+     "name": "Imperial Guard",
+     "text": "Everyone it cuts must attack you for 5 seconds.",
+     "fx": {
+      "taunt": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "decimate",
+     "name": "Decimate",
+     "text": "Throws a blade at every tenth of the path, each for 15% damage within 50 px. Costs 10 more Mana.",
+     "fx": {
+      "along": 10,
+      "along_percent": 15,
+      "along_radius": 50,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "mercy_or_death",
+     "name": "Mercy or Death",
+     "text": "Each enemy it fells makes the dash go on 60 px farther, up to 4 times.",
+     "fx": {
+      "mercy": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
+    }
+   ],
+   "default": [
+    "power",
+    "cool",
+    "dash",
+    "wide"
+   ],
+   "default_capstone": "mercy_or_death"
+  },
+  "res://data/supers/spinning_titan.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Edge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "far",
+     "name": "Longer Reach",
+     "text": "+10% farther a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% of a bar cheaper a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "whirlwind_of_steel",
+     "name": "Whirlwind of Steel",
+     "text": "Eight javelins fly outward along the whole spin, each for 40% damage within 150 px.",
+     "fx": {
+      "along": 8,
+      "along_percent": 40,
+      "along_radius": 150
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "sand_devil",
+     "name": "Sand Devil",
+     "text": "The spin pulls enemies up to 25 px in at every blow, and for 3 seconds you take half the damage.",
+     "fx": {
+      "drag": 25,
+      "guard": 50,
+      "guard_seconds": 3
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "grand_entrance",
+     "name": "Grand Entrance",
+     "text": "The spin ends in a leap that hits everyone near for 150%, and the crowd's roar gives you and allies within 300 px 30% more speed for 5 seconds.",
+     "fx": {
+      "land_burst": 150,
+      "haste": 30,
+      "haste_seconds": 5,
+      "haste_radius": 300
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
+    }
+   ],
+   "default": [
+    "power",
+    "far",
+    "cool"
+   ],
+   "default_capstone": "whirlwind_of_steel"
+  },
+  "res://data/supers/rain_of_spears.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Edge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "far",
+     "name": "Longer Reach",
+     "text": "+10% farther a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% of a bar cheaper a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "forest_of_spears",
+     "name": "Forest of Spears",
+     "text": "A ring of spears 300 px wide pens the enemies in for 8 seconds.",
+     "fx": {
+      "pen": 300,
+      "pen_seconds": 8
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "one_great_spear",
+     "name": "One Great Spear",
+     "text": "No rain: one giant spear pins the biggest enemy within 420 px, for 4 times the damage.",
+     "fx": {
+      "giant": 400,
+      "no_projectile": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "spear_dance",
+     "name": "Spear Dance",
+     "text": "You leap from enemy to enemy, up to three, with a blow at each for 70% damage.",
+     "fx": {
+      "dance": 3,
+      "dance_percent": 70
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
+    }
+   ],
+   "default": [
+    "power",
+    "far",
+    "cool"
+   ],
+   "default_capstone": "forest_of_spears"
+  },
+  "res://data/supers/arena_quake.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharper Edge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Quake",
+     "text": "+10% wider a rank.",
      "fx": {
       "area": 10
      },
@@ -8912,531 +9116,228 @@
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "wall",
+     "name": "Longer Wall",
+     "text": "The wall stands 15% longer a rank.",
      "fx": {
-      "invuln": 4
+      "arena_long": 15
      },
-     "parent": "haste",
+     "parent": "",
      "ranks": 2
     },
     {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% of a bar cheaper a rank.",
      "fx": {
-      "aftershock": 40
+      "cost": -10
      },
-     "parent": "force",
-     "ranks": 1
-    },
-    {
-     "id": "decree",
-     "name": "Executioner",
-     "text": "Finishes a wounded enemy: +40% damage a rank.",
-     "fx": {
-      "damage": 40
-     },
-     "parent": "brace",
-     "ranks": 1
-    },
-    {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
-     "fx": {
-      "range": 10
-     },
-     "parent": "aftershock",
+     "parent": "power",
      "ranks": 2
+    },
+    {
+     "id": "pit_fight",
+     "name": "Pit Fight",
+     "text": "Only the strongest enemy near stays inside with you, the rest are thrown out; you and it hit 30% harder to each other.",
+     "fx": {
+      "pit": 30
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
+    },
+    {
+     "id": "sandstorm",
+     "name": "Sandstorm",
+     "text": "Inside the wall enemies are Slowed and take 15% more damage.",
+     "fx": {
+      "sand": 15
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
+    },
+    {
+     "id": "the_games",
+     "name": "The Games",
+     "text": "Each enemy that dies inside gives the whole party 25% of a Super bar.",
+     "fx": {
+      "games": 25
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
     }
    ],
    "default": [
     "power",
-    "force",
-    "haste",
-    "reach",
-    "brace",
-    "aftershock",
-    "decree",
-    "range"
-   ]
-  },
-  "res://data/supers/spinning_titan.tres": {
-   "nodes": [
-    {
-     "id": "power",
-     "name": "Sharpened",
-     "text": "+10% damage a rank.",
-     "fx": {
-      "damage": 10
-     },
-     "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
-     "ranks": 3
-    },
-    {
-     "id": "aftershock",
-     "name": "Titan's Footfall",
-     "text": "When Spinning Titan ends, a shockwave bursts around you for 40% of its damage and staggers.",
-     "fx": {
-      "aftershock": 40
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "wide",
-     "name": "Broader Spin",
-     "text": "Spinning Titan covers 30% more ground.",
-     "fx": {
-      "span": 30
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "linger",
-     "name": "Long Shredding",
-     "text": "Spinning Titan's shots and what it inflicts last 50% longer.",
-     "fx": {
-      "duration": 50,
-      "status": 50
-     },
-     "parent": "cool",
-     "ranks": 1
-    },
-    {
-     "id": "far",
-     "name": "Far Advance",
-     "text": "Spinning Titan reaches 30% farther.",
-     "fx": {
-      "range": 30
-     },
-     "parent": "aftershock",
-     "ranks": 1
-    },
-    {
-     "id": "pull",
-     "name": "Whirl Pulls",
-     "text": "Spinning Titan pulls enemies in instead of knocking them away.",
-     "fx": {
-      "pull": true
-     },
-     "parent": "wide",
-     "ranks": 1
-    },
-    {
-     "id": "stun",
-     "name": "Spinning Daze",
-     "text": "Spinning Titan deals 10% more damage.",
-     "fx": {
-      "damage": 10
-     },
-     "parent": "linger",
-     "ranks": 1
-    }
-   ],
-   "default": [
-    "power",
-    "cool",
-    "aftershock",
+    "wall",
     "wide",
-    "linger",
-    "far",
-    "pull",
-    "stun"
-   ]
-  },
-  "res://data/supers/rain_of_spears.tres": {
-   "nodes": [
-    {
-     "id": "power",
-     "name": "Sharpened",
-     "text": "+10% damage a rank.",
-     "fx": {
-      "damage": 10
-     },
-     "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
-     "ranks": 3
-    },
-    {
-     "id": "mark",
-     "name": "Javelin Mark",
-     "text": "Rain of Spears Marks who it hits: the whole party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "seek",
-     "name": "Spears Find Prey",
-     "text": "Rain of Spears's shots home in on the nearest enemy.",
-     "fx": {
-      "seek": true
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "follow",
-     "name": "Rain Follows",
-     "text": "Rain of Spears's zone follows you instead of staying where it landed.",
-     "fx": {
-      "follow": true
-     },
-     "parent": "cool",
-     "ranks": 1
-    },
-    {
-     "id": "wide",
-     "name": "Wider Volley",
-     "text": "Rain of Spears covers 30% more ground.",
-     "fx": {
-      "span": 30
-     },
-     "parent": "mark",
-     "ranks": 1
-    },
-    {
-     "id": "linger",
-     "name": "Long Downpour",
-     "text": "Rain of Spears's shots and what it inflicts last 50% longer.",
-     "fx": {
-      "duration": 50,
-      "status": 50
-     },
-     "parent": "seek",
-     "ranks": 1
-    },
-    {
-     "id": "far",
-     "name": "Far Barrage",
-     "text": "Rain of Spears reaches 30% farther.",
-     "fx": {
-      "range": 30
-     },
-     "parent": "follow",
-     "ranks": 1
-    }
+    "cool"
    ],
-   "default": [
-    "power",
-    "cool",
-    "mark",
-    "seek",
-    "follow",
-    "wide",
-    "linger",
-    "far"
-   ]
-  },
-  "res://data/supers/arena_quake.tres": {
-   "nodes": [
-    {
-     "id": "power",
-     "name": "Sharpened",
-     "text": "+10% damage a rank.",
-     "fx": {
-      "damage": 10
-     },
-     "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
-     "ranks": 3
-    },
-    {
-     "id": "aftershock",
-     "name": "Sand Shockwave",
-     "text": "When Arena Quake ends, a shockwave bursts around you for 40% of its damage and staggers.",
-     "fx": {
-      "aftershock": 40
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "wide",
-     "name": "Wider Tremor",
-     "text": "Arena Quake covers 30% more ground.",
-     "fx": {
-      "span": 30
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "linger",
-     "name": "Long Shaking",
-     "text": "Arena Quake's shots and what it inflicts last 50% longer.",
-     "fx": {
-      "duration": 50,
-      "status": 50
-     },
-     "parent": "cool",
-     "ranks": 1
-    },
-    {
-     "id": "pull",
-     "name": "Dune Pulls",
-     "text": "Arena Quake pulls enemies in instead of knocking them away.",
-     "fx": {
-      "pull": true
-     },
-     "parent": "aftershock",
-     "ranks": 1
-    },
-    {
-     "id": "stun",
-     "name": "Rattled Gladiators",
-     "text": "Arena Quake deals 10% more damage.",
-     "fx": {
-      "damage": 10
-     },
-     "parent": "wide",
-     "ranks": 1
-    },
-    {
-     "id": "swift",
-     "name": "Quick Plant",
-     "text": "Arena Quake starts and recovers faster.",
-     "fx": {
-      "startup": -4,
-      "recovery": -5
-     },
-     "parent": "linger",
-     "ranks": 1
-    }
-   ],
-   "default": [
-    "power",
-    "cool",
-    "aftershock",
-    "wide",
-    "linger",
-    "pull",
-    "stun",
-    "swift"
-   ]
+   "default_capstone": "sandstorm"
   },
   "res://data/supers/titan_of_the_arena.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Edge",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
+     "ranks": 3
     },
     {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
+     "id": "last",
+     "name": "Longer Reign",
+     "text": "You stay a titan 15% longer a rank.",
      "fx": {
-      "cost": -8
+      "buff": 15
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "aftershock",
-     "name": "Sand Titan's Quake",
-     "text": "When Titan of the Arena ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% of a bar cheaper a rank.",
      "fx": {
-      "aftershock": 40
+      "cost": -10
      },
      "parent": "power",
-     "ranks": 1
+     "ranks": 2
     },
     {
-     "id": "wide",
-     "name": "Wider Spins",
-     "text": "Titan of the Arena covers 30% more ground.",
+     "id": "colossus",
+     "name": "Colossus",
+     "text": "Twice the size: 30% more Health, and every second the titan's step quakes the ground round you for 80% of a spin blow.",
      "fx": {
-      "span": 30
+      "buff_health": 30,
+      "pulses": 11,
+      "pulse_percent": 80,
+      "pulse_interval": 60
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
     },
     {
-     "id": "linger",
-     "name": "Long Rampage",
-     "text": "Titan of the Arena's shots and what it inflicts last 50% longer.",
+     "id": "hundred_hands",
+     "name": "Hundred Hands",
+     "text": "For 12 seconds every Combo and Unique blow throws a spear: 60% more damage.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "echo_seconds": 12,
+      "echo_hit_percent": 60
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
     },
     {
-     "id": "far",
-     "name": "Across the Sands",
-     "text": "Titan of the Arena reaches 30% farther.",
+     "id": "crowds_champion",
+     "name": "Crowd's Champion",
+     "text": "Each enemy you fell while a titan makes the titan last 2 seconds longer, up to 6 enemies.",
      "fx": {
-      "range": 30
+      "kill_extend": 2
      },
-     "parent": "aftershock",
-     "ranks": 1
-    },
-    {
-     "id": "pull",
-     "name": "Drawn by Gyre",
-     "text": "Titan of the Arena pulls enemies in instead of knocking them away.",
-     "fx": {
-      "pull": true
-     },
-     "parent": "wide",
-     "ranks": 1
-    },
-    {
-     "id": "stun",
-     "name": "Crowd Hushed",
-     "text": "Titan of the Arena deals 10% more damage.",
-     "fx": {
-      "damage": 10
-     },
-     "parent": "linger",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
     }
    ],
    "default": [
     "power",
-    "cool",
-    "aftershock",
-    "wide",
-    "linger",
-    "far",
-    "pull",
-    "stun"
-   ]
+    "last",
+    "cool"
+   ],
+   "default_capstone": "crowds_champion"
   },
   "res://data/supers/ave_imperator.tres": {
    "nodes": [
     {
      "id": "power",
-     "name": "Sharpened",
+     "name": "Sharper Edge",
      "text": "+10% damage a rank.",
      "fx": {
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "aftershock",
-     "name": "Emperor's Tremor",
-     "text": "When Ave Imperator ends, a shockwave bursts around you for 40% of its damage and staggers.",
+     "id": "far",
+     "name": "Longer Reach",
+     "text": "+10% farther a rank.",
      "fx": {
-      "aftershock": 40
+      "range": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "10% of a bar cheaper a rank.",
+     "fx": {
+      "cost": -10
      },
      "parent": "power",
-     "ranks": 1
+     "ranks": 2
     },
     {
-     "id": "mark",
-     "name": "Salute Mark",
-     "text": "Ave Imperator Marks who it hits: the whole party hits them 15% harder for 5 seconds.",
+     "id": "thumbs_down",
+     "name": "Thumbs Down",
+     "text": "The final cleave fells any enemy (never a boss) under half Health, and each one felled repeats the show on the next enemy within 260 px.",
      "fx": {
-      "mark": 15
+      "fell": true
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "showman"
     },
     {
-     "id": "seek",
-     "name": "Seeking Javelin",
-     "text": "Ave Imperator's shots home in on the nearest enemy.",
+     "id": "imperial_guard",
+     "name": "Imperial Guard",
+     "text": "Four spirit legionaries fight beside you for 10 seconds.",
      "fx": {
-      "seek": true
+      "legion": 4,
+      "legion_seconds": 10
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "champion"
     },
     {
-     "id": "wave",
-     "name": "Second Encore",
-     "text": "Ave Imperator is cast again right after, for 60% of the damage.",
+     "id": "triumph",
+     "name": "Triumph",
+     "text": "Seven javelins rain along your whole dash, each for 30% damage within 70 px.",
      "fx": {
-      "wave": true
+      "dash_along": 7,
+      "dash_along_percent": 30,
+      "dash_along_radius": 70
      },
-     "parent": "aftershock",
-     "ranks": 1
-    },
-    {
-     "id": "wide",
-     "name": "Grand Spectacle",
-     "text": "Ave Imperator covers 30% more ground.",
-     "fx": {
-      "span": 30
-     },
-     "parent": "mark",
-     "ranks": 1
-    },
-    {
-     "id": "status",
-     "name": "Bloody Beheading",
-     "text": "Ave Imperator makes who it hits Bleed.",
-     "fx": {
-      "set_status": "bleeding"
-     },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "skirmisher"
     }
    ],
    "default": [
     "power",
-    "cool",
-    "aftershock",
-    "mark",
-    "seek",
-    "wave",
-    "wide",
-    "status"
-   ]
+    "far",
+    "cool"
+   ],
+   "default_capstone": "thumbs_down"
   },
   "res://data/specials/crane_hook.tres": {
    "nodes": [
@@ -12582,7 +12483,7 @@
   "res://data/specials/page_wisp.tres": {
    "nodes": [
     {
-     "id": "power",
+     "id": "sharp",
      "name": "Sharpened",
      "text": "+10% damage a rank.",
      "fx": {
@@ -12592,97 +12493,86 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "long",
+     "name": "Longer Lasting",
+     "text": "Lasts 15% longer a rank.",
+     "fx": {
+      "duration": 15
+     },
+     "parent": "sharp",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "slow",
+     "name": "Lingering Ink",
+     "text": "The status lasts 20% longer a rank.",
      "fx": {
-      "area": 10
+      "status": 20
      },
-     "parent": "power",
+     "parent": "light",
      "ranks": 2
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "id": "three_pages",
+     "name": "Three Pages",
+     "text": "Three wisps, each at 60% damage. Costs 10 more Mana.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "count": 3,
+      "count_percent": 60,
+      "mana_add": 10
      },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
-     "fx": {
-      "range": 10
-     },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
-     "fx": {
-      "mark": 15
-     },
-     "parent": "reach",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "sage"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "kind_wisp",
+     "name": "Kind Wisp",
+     "text": "Allies the wisp passes are healed for twice its damage.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "ally_heal_percent": 200
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "bookmark",
+     "name": "Bookmark",
+     "text": "The wisp circles your most wounded ally and mends them 6 every second.",
+     "fx": {
+      "sch_nurse": 6
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
     }
    ],
    "default": [
-    "power",
-    "reach",
-    "haste",
-    "ruin",
-    "range",
-    "mark"
-   ]
+    "sharp",
+    "light",
+    "long",
+    "slow"
+   ],
+   "default_capstone": "bookmark"
   },
   "res://data/specials/warding_word.tres": {
    "nodes": [
     {
-     "id": "power",
+     "id": "sharp",
      "name": "Sharpened",
      "text": "+10% damage a rank.",
      "fx": {
@@ -12692,93 +12582,87 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "kind",
+     "name": "Kinder Words",
+     "text": "+10% healing a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "heal": 10
      },
      "parent": "",
-     "ranks": 2
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "power",
      "ranks": 3
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "wide",
+     "name": "Wider Verse",
+     "text": "The area is 10% wider a rank.",
      "fx": {
       "area": 10
      },
-     "parent": "power",
+     "parent": "sharp",
      "ranks": 2
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "cost": -10
      },
-     "parent": "haste",
+     "parent": "kind",
      "ranks": 2
     },
     {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
+     "id": "word_for_another",
+     "name": "Word for Another",
+     "text": "Cast it on an ally in reach: the heal and the shove land on them. Costs 5 more Mana.",
      "fx": {
-      "add_status": true
+      "at_ally": true,
+      "mana_add": 5
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "word_of_force",
+     "name": "Word of Force",
+     "text": "No heal, and a shove 2.5 times as far.",
      "fx": {
-      "mark": 15
+      "heal": -100,
+      "knock": 150
      },
-     "parent": "force",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "lasting_word",
+     "name": "Lasting Word",
+     "text": "Leaves a glyph for 4 seconds that mends allies standing on it.",
      "fx": {
-      "invuln": 4
+      "after_zone_heal": 5,
+      "after_zone_seconds": 4
      },
-     "parent": "afflict",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "haste",
-    "reach",
-    "force",
-    "afflict",
-    "mark",
-    "brace"
-   ]
+    "sharp",
+    "kind",
+    "wide",
+    "light"
+   ],
+   "default_capstone": "lasting_word"
   },
   "res://data/specials/ink_bolt.tres": {
    "nodes": [
     {
-     "id": "power",
+     "id": "sharp",
      "name": "Sharpened",
      "text": "+10% damage a rank.",
      "fx": {
@@ -12788,193 +12672,177 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "slow",
+     "name": "Lingering Ink",
+     "text": "The status lasts 20% longer a rank.",
+     "fx": {
+      "status": 20
+     },
+     "parent": "sharp",
      "ranks": 2
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
-     "fx": {
-      "status": 40,
-      "damage": 5
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
-     "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
-     "fx": {
-      "area": 10
-     },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "pull",
-     "name": "Gathering",
-     "text": "Pulls enemies in instead of pushing them.",
-     "fx": {
-      "pull": true
-     },
-     "parent": "ruin",
-     "ranks": 1
-    },
-    {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
-     "fx": {
-      "invuln": 4
-     },
-     "parent": "reach",
-     "ranks": 2
-    },
-    {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "far",
+     "name": "Farther Reach",
+     "text": "Reaches 10% farther a rank.",
      "fx": {
       "range": 10
      },
-     "parent": "pull",
+     "parent": "light",
      "ranks": 2
+    },
+    {
+     "id": "ink_flood",
+     "name": "Ink Flood",
+     "text": "No light: the ink bursts 90 px wide where it lands, for 60% of the damage.",
+     "fx": {
+      "sch_no_mend": true,
+      "end_burst": 60,
+      "end_radius": 90
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "bright_bolt",
+     "name": "Bright Bolt",
+     "text": "No Slow: the light mends every ally near the target.",
+     "fx": {
+      "sch_no_status": true,
+      "sch_mend_who": 4
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "marginalia",
+     "name": "Marginalia",
+     "text": "The Slowed enemy mends whoever hits it for 40% of the damage, for 3 seconds.",
+     "fx": {
+      "swap_status": "marginalia"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
     }
    ],
    "default": [
-    "power",
-    "ruin",
-    "haste",
-    "force",
-    "reach",
-    "pull",
-    "brace",
-    "range"
-   ]
+    "sharp",
+    "light",
+    "slow",
+    "far"
+   ],
+   "default_capstone": "marginalia"
   },
   "res://data/specials/psalm_of_mending.tres": {
    "nodes": [
     {
-     "id": "potency",
-     "name": "Potency",
-     "text": "+10% healing and buff strength a rank.",
+     "id": "kind",
+     "name": "Kinder Words",
+     "text": "+10% healing a rank.",
      "fx": {
-      "heal": 10,
-      "buff_power": 10
+      "heal": 10
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "cost": -8
+      "cost": -10
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "mending",
-     "name": "Mending",
-     "text": "+12% healing a rank.",
-     "fx": {
-      "heal": 12
-     },
-     "parent": "potency",
-     "ranks": 2
-    },
-    {
-     "id": "reserve",
-     "name": "Reserve",
-     "text": "The buff lasts 15% longer a rank.",
+     "id": "lasting",
+     "name": "Longer Psalm",
+     "text": "The psalm's blessing lasts 15% longer a rank.",
      "fx": {
       "buff": 15
      },
-     "parent": "potency",
-     "ranks": 3
-    },
-    {
-     "id": "ward",
-     "name": "Warded",
-     "text": "6 guarded frames a rank.",
-     "fx": {
-      "invuln": 6
-     },
-     "parent": "cool",
+     "parent": "kind",
      "ranks": 2
     },
     {
-     "id": "steady",
-     "name": "Steady",
-     "text": "+1 poise level for the buff.",
+     "id": "quick",
+     "name": "Quicker Cast",
+     "text": "The cast bar is 10% shorter a rank.",
      "fx": {
-      "buff_poise": 1
+      "cast_time": -10
      },
-     "parent": "mending",
-     "ranks": 1
+     "parent": "light",
+     "ranks": 2
     },
     {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
+     "id": "chorus",
+     "name": "Chorus",
+     "text": "The psalm jumps to 2 more allies, each 20% weaker. Costs 15 more Mana.",
      "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
+      "heal_chain": 2,
+      "heal_chain_falloff": 20,
+      "mana_add": 15
      },
-     "parent": "potency",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "cantor"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "quick_verse",
+     "name": "Quick Verse",
+     "text": "No cast bar. 8 second cooldown.",
      "fx": {
       "instant": true,
-      "damage": -25,
-      "heal": -25
+      "cooldown": 480
      },
-     "parent": "potency",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "burning_psalm",
+     "name": "Burning Psalm",
+     "text": "Enemies next to whoever you heal take 60% of the heal as Burning damage.",
+     "fx": {
+      "heal_burn": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
     }
    ],
    "default": [
-    "potency",
-    "mending",
-    "cool",
-    "reserve",
-    "ward",
-    "steady"
-   ]
+    "kind",
+    "light",
+    "lasting",
+    "quick"
+   ],
+   "default_capstone": "burning_psalm"
   },
   "res://data/specials/hunting_owl.tres": {
    "nodes": [
     {
-     "id": "power",
+     "id": "sharp",
      "name": "Sharpened",
      "text": "+10% damage a rank.",
      "fx": {
@@ -12984,96 +12852,85 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "long",
+     "name": "Longer Lasting",
+     "text": "Lasts 15% longer a rank.",
+     "fx": {
+      "duration": 15
+     },
+     "parent": "sharp",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "far",
+     "name": "Farther Reach",
+     "text": "Reaches 10% farther a rank.",
      "fx": {
-      "area": 10
+      "range": 10
      },
-     "parent": "power",
+     "parent": "light",
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "hunting_owl",
+     "name": "Hunting Owl",
+     "text": "No mending: the owl hits 40% harder.",
      "fx": {
-      "invuln": 4
+      "sch_no_mend": true,
+      "damage": 40
      },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
-     "fx": {
-      "add_status": true
-     },
-     "parent": "haste",
-     "ranks": 1
-    },
-    {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
-     "fx": {
-      "aftershock": 40
-     },
-     "parent": "reach",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "sage"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "nurse_owl",
+     "name": "Nurse Owl",
+     "text": "The owl circles your most wounded ally and mends them 5 every second.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "sch_nurse": 5
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "wise_owl",
+     "name": "Wise Owl",
+     "text": "Each strike mends the whole party a little, not only you.",
+     "fx": {
+      "sch_mend_who": 3
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
     }
    ],
    "default": [
-    "power",
-    "reach",
-    "haste",
-    "brace",
-    "afflict",
-    "aftershock"
-   ]
+    "sharp",
+    "light",
+    "long",
+    "far"
+   ],
+   "default_capstone": "wise_owl"
   },
   "res://data/specials/sacred_seal.tres": {
    "nodes": [
     {
-     "id": "power",
+     "id": "sharp",
      "name": "Sharpened",
      "text": "+10% damage a rank.",
      "fx": {
@@ -13083,292 +12940,264 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
-     "ranks": 2
+     "ranks": 3
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "wide",
+     "name": "Wider Verse",
+     "text": "The area is 10% wider a rank.",
      "fx": {
       "area": 10
      },
-     "parent": "power",
+     "parent": "sharp",
      "ranks": 2
     },
     {
-     "id": "ruin",
-     "name": "Lingering Wound",
-     "text": "Its status lasts 40% longer and it deals 5% more damage a rank.",
+     "id": "cool",
+     "name": "Quicker Return",
+     "text": "10% shorter cooldown a rank.",
      "fx": {
-      "status": 40,
-      "damage": 5
+      "cooldown_cut": 10
      },
-     "parent": "power",
+     "parent": "light",
      "ranks": 2
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "great_seal",
+     "name": "Great Seal",
+     "text": "The seal is twice as wide and the Root lasts half as long.",
      "fx": {
-      "range": 10
+      "span": 100,
+      "status": -50
      },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
-     "fx": {
-      "aftershock": 40
-     },
-     "parent": "reach",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "cantor"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "sealed_tight",
+     "name": "Sealed Tight",
+     "text": "The Root lasts 60% longer. The cooldown is 2 seconds longer.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "status": 60,
+      "cooldown": 480
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "seal_of_mercy",
+     "name": "Seal of Mercy",
+     "text": "Allies standing on the seal are mended for twice its damage.",
+     "fx": {
+      "ally_heal_percent": 200
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
     }
    ],
    "default": [
-    "power",
-    "reach",
-    "haste",
-    "ruin",
-    "range",
-    "aftershock"
-   ]
+    "sharp",
+    "light",
+    "wide",
+    "cool"
+   ],
+   "default_capstone": "seal_of_mercy"
   },
   "res://data/specials/margin_notes.tres": {
    "nodes": [
     {
-     "id": "potency",
-     "name": "Potency",
-     "text": "+10% healing and buff strength a rank.",
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
      "fx": {
-      "heal": 10,
-      "buff_power": 10
+      "damage": 10
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "cost": -8
+      "cost": -10
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "stride",
+     "name": "Long Stride",
+     "text": "Moves 10% farther a rank.",
      "fx": {
-      "range": 10
+      "move": 10
      },
-     "parent": "potency",
+     "parent": "sharp",
      "ranks": 2
     },
     {
-     "id": "reserve",
-     "name": "Reserve",
-     "text": "The buff lasts 15% longer a rank.",
+     "id": "glyph",
+     "name": "Deep Ink",
+     "text": "The glyphs last 15% longer a rank.",
      "fx": {
-      "buff": 15
+      "trail_seconds": 15
      },
-     "parent": "potency",
-     "ranks": 3
-    },
-    {
-     "id": "ward",
-     "name": "Warded",
-     "text": "6 guarded frames a rank.",
-     "fx": {
-      "invuln": 6
-     },
-     "parent": "cool",
+     "parent": "light",
      "ranks": 2
     },
     {
-     "id": "mend",
-     "name": "Warming",
-     "text": "Mends you as you cast it.",
+     "id": "long_passage",
+     "name": "Long Passage",
+     "text": "The glyphs last twice as long.",
      "fx": {
-      "mend": 16
+      "trail_seconds": 100
      },
-     "parent": "range",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
     },
     {
-     "id": "steady",
-     "name": "Steady",
-     "text": "+1 poise level for the buff.",
+     "id": "kind_words",
+     "name": "Kind Words",
+     "text": "The glyphs deal no damage and mend allies standing on them, 6 every second.",
      "fx": {
-      "buff_poise": 1
+      "trail_heal": 6
      },
-     "parent": "ward",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "footnotes",
+     "name": "Footnotes",
+     "text": "Each enemy a glyph burns mends the ally nearest to it for half the damage.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "sch_tile_mend": 50
      },
-     "parent": "mend",
-     "ranks": 2
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
     }
    ],
    "default": [
-    "potency",
-    "range",
-    "cool",
-    "reserve",
-    "ward",
-    "mend",
-    "steady",
-    "haste"
-   ]
+    "sharp",
+    "light",
+    "stride",
+    "glyph"
+   ],
+   "default_capstone": "long_passage"
   },
   "res://data/specials/benediction.tres": {
    "nodes": [
     {
-     "id": "potency",
-     "name": "Potency",
-     "text": "+10% healing and buff strength a rank.",
+     "id": "kind",
+     "name": "Kinder Words",
+     "text": "+10% healing a rank.",
      "fx": {
-      "heal": 10,
-      "buff_power": 10
-     },
-     "parent": "",
-     "ranks": 3
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
-     "ranks": 3
-    },
-    {
-     "id": "mending",
-     "name": "Mending",
-     "text": "+12% healing a rank.",
-     "fx": {
-      "heal": 12
-     },
-     "parent": "potency",
-     "ranks": 2
-    },
-    {
-     "id": "reserve",
-     "name": "Reserve",
-     "text": "The buff lasts 15% longer a rank.",
-     "fx": {
-      "buff": 15
-     },
-     "parent": "potency",
-     "ranks": 3
-    },
-    {
-     "id": "ward",
-     "name": "Warded",
-     "text": "6 guarded frames a rank.",
-     "fx": {
-      "invuln": 6
-     },
-     "parent": "cool",
-     "ranks": 2
-    },
-    {
-     "id": "steady",
-     "name": "Steady",
-     "text": "+1 poise level for the buff.",
-     "fx": {
-      "buff_poise": 1
-     },
-     "parent": "mending",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
       "heal": 10
      },
-     "parent": "potency",
-     "ranks": 1,
-     "excludes": "snap"
+     "parent": "",
+     "ranks": 3
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "ring",
+     "name": "Wide Hall",
+     "text": "The heal reaches 10% wider a rank.",
+     "fx": {
+      "heal_radius": 10
+     },
+     "parent": "kind",
+     "ranks": 2
+    },
+    {
+     "id": "buff",
+     "name": "Lasting Blessing",
+     "text": "The speed lasts 20% longer a rank.",
+     "fx": {
+      "buff": 20
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "long_blessing",
+     "name": "Long Blessing",
+     "text": "The cast bar is 50% longer and the heal half again as big.",
+     "fx": {
+      "cast_time": 50,
+      "heal": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "quick_blessing",
+     "name": "Quick Blessing",
+     "text": "No cast bar. 12 second cooldown.",
      "fx": {
       "instant": true,
-      "damage": -25,
-      "heal": -25
+      "cooldown": 720
      },
-     "parent": "potency",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "marching_hymn",
+     "name": "Marching Hymn",
+     "text": "The speed lasts twice as long, and your familiars hit 30% harder while it does.",
+     "fx": {
+      "buff": 100,
+      "familiar_boost": 30,
+      "familiar_boost_seconds": 12
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
     }
    ],
    "default": [
-    "potency",
-    "mending",
-    "cool",
-    "reserve",
-    "ward",
-    "steady"
-   ]
+    "kind",
+    "light",
+    "ring",
+    "buff"
+   ],
+   "default_capstone": "marching_hymn"
   },
   "res://data/specials/lexicon_storm.tres": {
    "nodes": [
     {
-     "id": "power",
+     "id": "sharp",
      "name": "Sharpened",
      "text": "+10% damage a rank.",
      "fx": {
@@ -13378,97 +13207,84 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "span",
+     "name": "Broader Pages",
+     "text": "The pages are 10% bigger a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "sharp",
      "ranks": 2
     },
     {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
+     "id": "long",
+     "name": "Longer Lasting",
+     "text": "Lasts 15% longer a rank.",
      "fx": {
-      "knock": 20,
-      "damage": 5
+      "duration": 15
      },
-     "parent": "power",
+     "parent": "light",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "wandering_storm",
+     "name": "Wandering Storm",
+     "text": "The pages gather into one storm ahead of you that the stick steers for 5 seconds.",
      "fx": {
-      "area": 10
+      "sch_wander": 140
      },
-     "parent": "power",
-     "ranks": 2
-    },
-    {
-     "id": "unflinch",
-     "name": "Unflinching",
-     "text": "Hits cannot stop the cast.",
-     "fx": {
-      "hyperarmor": 50
-     },
-     "parent": "haste",
-     "ranks": 1
-    },
-    {
-     "id": "afflict",
-     "name": "Taint",
-     "text": "Puts the status of its job on whoever it hits.",
-     "fx": {
-      "add_status": true
-     },
-     "parent": "force",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "sage"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "quiet_pages",
+     "name": "Quiet Pages",
+     "text": "Allies the pages touch are healed for twice their damage.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "ally_heal_percent": 200
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "annotated",
+     "name": "Annotated",
+     "text": "Enemies cut by the storm take 20% more from your familiars for 5 seconds.",
+     "fx": {
+      "set_status": "annotated"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
     }
    ],
    "default": [
-    "power",
-    "force",
-    "haste",
-    "reach",
-    "unflinch",
-    "afflict"
-   ]
+    "sharp",
+    "light",
+    "span",
+    "long"
+   ],
+   "default_capstone": "annotated"
   },
   "res://data/specials/cathedral_beam.tres": {
    "nodes": [
     {
-     "id": "power",
+     "id": "sharp",
      "name": "Sharpened",
      "text": "+10% damage a rank.",
      "fx": {
@@ -13478,290 +13294,261 @@
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "kind",
+     "name": "Kinder Words",
+     "text": "+10% healing a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "heal": 10
      },
      "parent": "",
-     "ranks": 2
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "power",
      "ranks": 3
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "area": 10
+      "cost": -10
      },
-     "parent": "power",
+     "parent": "sharp",
      "ranks": 2
     },
     {
-     "id": "range",
-     "name": "Far Reach",
-     "text": "+10% range and shot speed a rank.",
+     "id": "far",
+     "name": "Farther Reach",
+     "text": "Reaches 10% farther a rank.",
      "fx": {
       "range": 10
      },
-     "parent": "haste",
+     "parent": "kind",
      "ranks": 2
     },
     {
-     "id": "mark",
-     "name": "Counted",
-     "text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
+     "id": "stained_glass",
+     "name": "Stained Glass",
+     "text": "Splits into three rays, each at half the damage. Costs 15 more Mana.",
      "fx": {
-      "mark": 15
+      "shots": 3,
+      "shot_fan": true,
+      "shot_percent": 50,
+      "mana_add": 15
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
     },
     {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
+     "id": "nave",
+     "name": "Nave",
+     "text": "Allies the beam passes are healed for half its damage, on top of your own heal.",
      "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
+      "ally_heal_percent": 50
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "cantor"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "vigil_light",
+     "name": "Vigil Light",
+     "text": "Hold the button to keep the beam: it fires again every second, 12 Mana each, up to 6 times.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "sch_vigil": 100,
+      "channel_mana": 12
      },
-     "parent": "power",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "illuminator"
     }
    ],
    "default": [
-    "power",
-    "cool",
-    "haste",
-    "reach",
-    "range",
-    "mark"
-   ]
+    "sharp",
+    "kind",
+    "light",
+    "far"
+   ],
+   "default_capstone": "nave"
   },
   "res://data/specials/familiar_tome.tres": {
    "nodes": [
     {
-     "id": "bite",
-     "name": "Sharper Familiar",
-     "text": "+12% damage a rank.",
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
      "fx": {
-      "damage": 12
+      "damage": 10
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "pulse",
+     "name": "Gentler Pages",
+     "text": "The tome mends 10% more a rank.",
+     "fx": {
+      "sch_pulse": 10
+     },
+     "parent": "sharp",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "long",
+     "name": "Longer Lasting",
+     "text": "Lasts 15% longer a rank.",
      "fx": {
-      "area": 10
+      "duration": 15
      },
-     "parent": "bite",
+     "parent": "light",
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "war_tome",
+     "name": "War Tome",
+     "text": "No mending: the tome hunts enemies and hits 50% harder.",
      "fx": {
-      "invuln": 4
+      "sch_war": true,
+      "damage": 50
      },
-     "parent": "bite",
-     "ranks": 2
-    },
-    {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
-     "fx": {
-      "aftershock": 40
-     },
-     "parent": "haste",
-     "ranks": 1
-    },
-    {
-     "id": "unflinch",
-     "name": "Unflinching",
-     "text": "Hits cannot stop the cast.",
-     "fx": {
-      "hyperarmor": 50
-     },
-     "parent": "reach",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "bite",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "sage"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "hymnal",
+     "name": "Hymnal",
+     "text": "The tome mends twice as much and deals no damage.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "sch_pulse": 100,
+      "damage": -100
      },
-     "parent": "bite",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "open_book",
+     "name": "Open Book",
+     "text": "The tome circles 60% wider and also sets enemies Burning.",
+     "fx": {
+      "sch_orbit": 60,
+      "swap_status": "burning"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
     }
    ],
    "default": [
-    "bite",
-    "reach",
-    "haste",
-    "brace",
-    "aftershock",
-    "unflinch"
-   ]
+    "sharp",
+    "light",
+    "pulse",
+    "long"
+   ],
+   "default_capstone": "open_book"
   },
   "res://data/specials/burning_familiar.tres": {
    "nodes": [
     {
-     "id": "embers",
-     "name": "Hotter Embers",
-     "text": "+12% damage a rank.",
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
      "fx": {
-      "damage": 12
+      "damage": 10
      },
      "parent": "",
      "ranks": 3
     },
     {
-     "id": "haste",
-     "name": "Quickened",
-     "text": "1 frame faster to start and 2 to recover a rank.",
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
      "fx": {
-      "startup": -1,
-      "recovery": -2
+      "cost": -10
      },
      "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "long",
+     "name": "Longer Lasting",
+     "text": "Lasts 15% longer a rank.",
+     "fx": {
+      "duration": 15
+     },
+     "parent": "sharp",
      "ranks": 2
     },
     {
-     "id": "reach",
-     "name": "Wider",
-     "text": "+10% area and reach a rank.",
+     "id": "slow",
+     "name": "Lingering Ink",
+     "text": "The status lasts 20% longer a rank.",
      "fx": {
-      "area": 10
+      "status": 20
      },
-     "parent": "embers",
+     "parent": "light",
      "ranks": 2
     },
     {
-     "id": "brace",
-     "name": "Braced",
-     "text": "4 more guarded frames and a bit more poise a rank.",
+     "id": "inferno",
+     "name": "Inferno",
+     "text": "Leaves fire where it walks: a patch every third of a second, 40% damage for 3 seconds.",
      "fx": {
-      "invuln": 4
+      "sch_fire_trail": 40
      },
-     "parent": "embers",
-     "ranks": 2
-    },
-    {
-     "id": "force",
-     "name": "Heavy Hand",
-     "text": "+20% knockback and 5% more damage a rank.",
-     "fx": {
-      "knock": 20,
-      "damage": 5
-     },
-     "parent": "haste",
-     "ranks": 2
-    },
-    {
-     "id": "aftershock",
-     "name": "Backblast",
-     "text": "When it ends, a shockwave bursts around you for 40% of its damage and staggers.",
-     "fx": {
-      "aftershock": 40
-     },
-     "parent": "reach",
-     "ranks": 1
-    },
-    {
-     "id": "patient",
-     "name": "Patient cast",
-     "text": "The cast takes 50% longer and hits 10% harder on top of the longer cast.",
-     "fx": {
-      "cast_time": 50,
-      "damage": 10,
-      "heal": 10
-     },
-     "parent": "embers",
+     "parent": "",
      "ranks": 1,
-     "excludes": "snap"
+     "capstone": true,
+     "style": "sage"
     },
     {
-     "id": "snap",
-     "name": "Snap cast",
-     "text": "No cast bar, but 25% less damage and healing.",
+     "id": "guardian_light",
+     "name": "Guardian Light",
+     "text": "The familiar stays by your most wounded ally and mends them 6 every second.",
      "fx": {
-      "instant": true,
-      "damage": -25,
-      "heal": -25
+      "sch_nurse": 6
      },
-     "parent": "embers",
+     "parent": "",
      "ranks": 1,
-     "excludes": "patient"
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "twin_lights",
+     "name": "Twin Lights",
+     "text": "A second familiar stays by your most wounded ally and mends them 5 every second. Costs 15 more Mana.",
+     "fx": {
+      "sch_twin": 5,
+      "mana_add": 15
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
     }
    ],
    "default": [
-    "embers",
-    "reach",
-    "haste",
-    "brace",
-    "force",
-    "aftershock"
-   ]
+    "sharp",
+    "light",
+    "long",
+    "slow"
+   ],
+   "default_capstone": "inferno"
   },
   "res://data/supers/owl_parliament_court.tres": {
    "nodes": [
@@ -13773,91 +13560,73 @@
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "wide",
-     "name": "Full Bench",
-     "text": "Court of Owls covers 30% more ground.",
+     "id": "long",
+     "name": "Longer Session",
+     "text": "The owls stay 15% longer a rank.",
      "fx": {
-      "span": 30
+      "duration": 15
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "The Super costs 10% less of the gauge a rank.",
+     "fx": {
+      "cost": -10
      },
      "parent": "power",
-     "ranks": 1
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Late Session",
-     "text": "Court of Owls's shots and what it inflicts last 50% longer.",
+     "id": "judge_jury",
+     "name": "Judge, Jury",
+     "text": "Three owls, each sentencing a different enemy, each at 70% damage.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "count": 3,
+      "count_percent": 70,
+      "sch_jury": true
      },
-     "parent": "power",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
     },
     {
-     "id": "far",
-     "name": "Long Wingspan",
-     "text": "Court of Owls reaches 30% farther.",
+     "id": "clemency",
+     "name": "Clemency",
+     "text": "Every strike of the owls also mends the ally nearest to the target for half the damage.",
      "fx": {
-      "range": 30
+      "sch_mend_hit": 50
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
     },
     {
-     "id": "pull",
-     "name": "Talons Drag In",
-     "text": "Court of Owls pulls enemies in instead of knocking them away.",
+     "id": "order_in_court",
+     "name": "Order in Court",
+     "text": "The sentence lasts 4 seconds and the sentenced enemy cannot use Skills for all of it.",
      "fx": {
-      "pull": true
+      "swap_status": "sentenced_gagged"
      },
-     "parent": "wide",
-     "ranks": 1
-    },
-    {
-     "id": "stun",
-     "name": "Hooting Daze",
-     "text": "Court of Owls deals 10% more damage.",
-     "fx": {
-      "damage": 10
-     },
-     "parent": "linger",
-     "ranks": 1
-    },
-    {
-     "id": "swift",
-     "name": "Swift Gavel",
-     "text": "Court of Owls starts and recovers faster.",
-     "fx": {
-      "startup": -3,
-      "recovery": -5
-     },
-     "parent": "far",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
     }
    ],
    "default": [
     "power",
-    "cool",
-    "wide",
-    "linger",
-    "far",
-    "pull",
-    "stun",
-    "swift"
-   ]
+    "long",
+    "cool"
+   ],
+   "default_capstone": "judge_jury"
   },
   "res://data/supers/hymn_of_dawn.tres": {
    "nodes": [
@@ -13869,91 +13638,74 @@
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "mend",
-     "name": "Daybreak Mending",
-     "text": "Hymn of Dawn heals you as you cast it.",
-     "fx": {
-      "mend": 16
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
      "id": "wide",
-     "name": "Sunrise Spreads",
-     "text": "Hymn of Dawn covers 30% more ground.",
+     "name": "Wider Hall",
+     "text": "The hymn is 10% wider a rank.",
      "fx": {
-      "span": 30
+      "area": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "The Super costs 10% less of the gauge a rank.",
+     "fx": {
+      "cost": -10
      },
      "parent": "power",
-     "ranks": 1
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Lingering Matins",
-     "text": "Hymn of Dawn's shots and what it inflicts last 50% longer.",
+     "id": "choir",
+     "name": "Choir",
+     "text": "Two more verses, each 40 px wider still, and the first verse mends allies twice as far.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "sch_verses_add": 2,
+      "sch_verse_grow_add": 40,
+      "heal_radius": 100
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
     },
     {
-     "id": "pull",
-     "name": "Morning Calls",
-     "text": "Hymn of Dawn pulls enemies in instead of knocking them away.",
+     "id": "battle_hymn",
+     "name": "Battle Hymn",
+     "text": "No heal: every verse is a wave of burning light 40% harder.",
      "fx": {
-      "pull": true
+      "heal": -100,
+      "sch_verse_percent": 40
      },
-     "parent": "mend",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
     },
     {
-     "id": "stun",
-     "name": "Blinding Dawn",
-     "text": "Hymn of Dawn deals 10% more damage.",
+     "id": "canon",
+     "name": "Canon",
+     "text": "Your familiars sing every verse too, from where they are, at 60% strength.",
      "fx": {
-      "damage": 10
+      "sch_canon": 60
      },
-     "parent": "wide",
-     "ranks": 1
-    },
-    {
-     "id": "swift",
-     "name": "Quick Cantor",
-     "text": "Hymn of Dawn starts and recovers faster.",
-     "fx": {
-      "startup": -3,
-      "recovery": -5
-     },
-     "parent": "linger",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
     }
    ],
    "default": [
     "power",
-    "cool",
-    "mend",
     "wide",
-    "linger",
-    "pull",
-    "stun",
-    "swift"
-   ]
+    "cool"
+   ],
+   "default_capstone": "choir"
   },
   "res://data/supers/bullet_hell.tres": {
    "nodes": [
@@ -13965,90 +13717,72 @@
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "seek",
-     "name": "Homing Glyphs",
-     "text": "Bullet Hell's shots home in on the nearest enemy.",
-     "fx": {
-      "seek": true
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "follow",
-     "name": "Barrage Follows",
-     "text": "Bullet Hell's zone follows you instead of staying where it landed.",
-     "fx": {
-      "follow": true
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
      "id": "wide",
-     "name": "Fuller Card",
-     "text": "Bullet Hell covers 30% more ground.",
+     "name": "Wider Pattern",
+     "text": "The stream is 10% wider a rank.",
      "fx": {
-      "span": 30
+      "span": 10
      },
-     "parent": "cool",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "status",
-     "name": "Weighing Runes",
-     "text": "Bullet Hell Slows who it hits.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
-      "set_status": "slowed"
+      "cost": -10
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Lasting Declaration",
-     "text": "Bullet Hell's shots and what it inflicts last 50% longer.",
+     "id": "danmaku",
+     "name": "Danmaku",
+     "text": "The bullets fill the screen: the stream is three times as wide and lasts 50% longer.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "span": 200,
+      "zone_long": 50
      },
-     "parent": "follow",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
     },
     {
-     "id": "far",
-     "name": "Far Pattern",
-     "text": "Bullet Hell reaches 30% farther.",
+     "id": "graze",
+     "name": "Graze",
+     "text": "Bullets pass through allies and mend them for 1.5 times their damage.",
      "fx": {
-      "range": 30
+      "ally_heal_percent": 150
      },
-     "parent": "wide",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    },
+    {
+     "id": "spell_card",
+     "name": "Spell Card",
+     "text": "You and your allies inside the stream take 40% less damage.",
+     "fx": {
+      "sch_shelter": 40
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
     }
    ],
    "default": [
     "power",
-    "cool",
-    "seek",
-    "follow",
     "wide",
-    "status",
-    "linger",
-    "far"
-   ]
+    "cool"
+   ],
+   "default_capstone": "spell_card"
   },
   "res://data/supers/last_rites.tres": {
    "nodes": [
@@ -14060,90 +13794,73 @@
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "mend",
-     "name": "Final Mercy",
-     "text": "Last Rites heals you as you cast it.",
-     "fx": {
-      "mend": 16
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "seek",
-     "name": "Column Seeks",
-     "text": "Last Rites's shots home in on the nearest enemy.",
-     "fx": {
-      "seek": true
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "follow",
-     "name": "Shroud Follows",
-     "text": "Last Rites's zone follows you instead of staying where it landed.",
-     "fx": {
-      "follow": true
-     },
-     "parent": "cool",
-     "ranks": 1
-    },
-    {
      "id": "wide",
-     "name": "Wider Grave",
-     "text": "Last Rites covers 30% more ground.",
+     "name": "Wider Column",
+     "text": "The column is 10% wider a rank.",
      "fx": {
-      "span": 30
+      "span": 10
      },
-     "parent": "mend",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Long Burial",
-     "text": "Last Rites's shots and what it inflicts last 50% longer.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "cost": -10
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 2
     },
     {
-     "id": "far",
-     "name": "Distant Requiem",
-     "text": "Last Rites reaches 30% farther.",
+     "id": "mass",
+     "name": "Mass",
+     "text": "The column is twice as wide and the heal reaches twice as far: everyone near the target is covered.",
      "fx": {
-      "range": 30
+      "span": 100,
+      "heal_radius": 100
      },
-     "parent": "follow",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "exorcism",
+     "name": "Exorcism",
+     "text": "80% more damage to a target under half Health.",
+     "fx": {
+      "sch_exorcism": 80
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "vigil",
+     "name": "Vigil",
+     "text": "The column stays 6 seconds and mends allies standing in it, 10 every second.",
+     "fx": {
+      "zone_seconds": 6,
+      "zone_heal": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
     }
    ],
    "default": [
     "power",
-    "cool",
-    "mend",
-    "seek",
-    "follow",
     "wide",
-    "linger",
-    "far"
-   ]
+    "cool"
+   ],
+   "default_capstone": "exorcism"
   },
   "res://data/supers/apocrypha.tres": {
    "nodes": [
@@ -14155,90 +13872,71 @@
       "damage": 10
      },
      "parent": "",
-     "ranks": 4
-    },
-    {
-     "id": "cool",
-     "name": "Rested",
-     "text": "A rank cuts 8% off the Mana cost (the bars of a Super).",
-     "fx": {
-      "cost": -8
-     },
-     "parent": "",
      "ranks": 3
     },
     {
-     "id": "mend",
-     "name": "Forbidden Mercy",
-     "text": "Apocrypha heals you as you cast it.",
-     "fx": {
-      "mend": 16
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "seek",
-     "name": "Seeking Glyphs",
-     "text": "Apocrypha's shots home in on the nearest enemy.",
-     "fx": {
-      "seek": true
-     },
-     "parent": "power",
-     "ranks": 1
-    },
-    {
-     "id": "follow",
-     "name": "Gospel Follows",
-     "text": "Apocrypha's zone follows you instead of staying where it landed.",
-     "fx": {
-      "follow": true
-     },
-     "parent": "cool",
-     "ranks": 1
-    },
-    {
      "id": "wide",
-     "name": "Broader Wings",
-     "text": "Apocrypha covers 30% more ground.",
+     "name": "Wider Pages",
+     "text": "The book's circle is 10% wider a rank.",
      "fx": {
-      "span": 30
+      "span": 10
      },
-     "parent": "mend",
-     "ranks": 1
+     "parent": "",
+     "ranks": 2
     },
     {
-     "id": "linger",
-     "name": "Lasting Heresy",
-     "text": "Apocrypha's shots and what it inflicts last 50% longer.",
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "The Super costs 10% less of the gauge a rank.",
      "fx": {
-      "duration": 50,
-      "status": 50
+      "cost": -10
      },
-     "parent": "seek",
-     "ranks": 1
+     "parent": "power",
+     "ranks": 2
     },
     {
-     "id": "far",
-     "name": "Far Revelation",
-     "text": "Apocrypha reaches 30% farther.",
+     "id": "unwritten",
+     "name": "Unwritten",
+     "text": "Opening the book erases the last 5 seconds of damage your party took: allies near you are healed for it.",
      "fx": {
-      "range": 30
+      "sch_unwritten": true
      },
-     "parent": "follow",
-     "ranks": 1
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    },
+    {
+     "id": "book_of_the_dead",
+     "name": "Book of the Dead",
+     "text": "Every enemy that dies inside the book's circle rises as a spirit that fights for you for 8 seconds.",
+     "fx": {
+      "sch_rise": 8
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "book_of_life",
+     "name": "Book of Life",
+     "text": "While the book is open every heal of your Skills also burns enemies near who is healed, for 60% of the heal.",
+     "fx": {
+      "sch_book_burn": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
     }
    ],
    "default": [
     "power",
-    "cool",
-    "mend",
-    "seek",
-    "follow",
     "wide",
-    "linger",
-    "far"
-   ]
+    "cool"
+   ],
+   "default_capstone": "unwritten"
   },
   "res://data/specials/ember_motes.tres": {
    "nodes": [

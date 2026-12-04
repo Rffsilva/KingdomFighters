@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/last_rites_spirit_projectile.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"last_rites_spirit"
+display_name = "Risen Spirit"
+description = "The spirit of an enemy that died in the Last Rites: it fights for you for 8 seconds."
+required_class = 3
+kind = 0
+startup = 0
+active = 1
+recovery = 0
+damage = 20
+hitstop = 8
+projectile = ExtResource("2_ref")
+requires_spirit = 57

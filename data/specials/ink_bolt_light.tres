@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ink_bolt_light"
+display_name = "Light of the Bolt"
+description = "The second part of Illuminated Bolt: light mends the ally nearest to the enemy (Holy, Spirit)."
+required_class = 3
+kind = 0
+damage = 12
+requires_spirit = 10
+sch_mends = true
+sch_mend_who = 0

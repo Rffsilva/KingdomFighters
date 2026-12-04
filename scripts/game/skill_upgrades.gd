@@ -531,6 +531,7 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 		_apply_barbarian_fx(a, fx, source)
 		_apply_crusader_fx(a, fx, source)
 		_apply_gladiator_fx(a, fx, source)
+		_apply_scholar_fx(a, fx, source)
 	if a.hit_status != null:
 		a.hit_status = _buff_longer(a.hit_status, int(fx.get("status", 0)))
 	elif fx.get("add_status", false) and (a.damage > 0 or a.damage_percent > 0 or a.projectile != null):
@@ -1999,3 +2000,151 @@ static func _crusader_chain(a: ActionData, fx: Dictionary) -> void:
 		tail = tail.next_action
 		depth += 1
 	tail.tether_seconds = int(fx.tether)
+## The Scholar's capstones and Super ideas (docs/content/skill-tree-capstones-spec.md, "Scholar"). Like the others they only
+## set fields on the copy `a` (ActionData "Scholar capstones", BuffData "Scholar", ProjectileData copies, tile actions named
+## with `_name_tile`); the sim reads them (`scripts/sim/scholar_rules.gd`), so a replica rebuilds the Skill from `baked_fx`.
+static func _apply_scholar_fx(a: ActionData, fx: Dictionary, source: ActionData) -> void:
+	var p := a.projectile
+	if fx.get("sch_no_mend", false):
+		a.part2 = null
+	if fx.get("sch_no_status", false):
+		a.hit_status = null
+	if fx.get("sch_jury", false) and p != null and p.motion == ProjectileData.Motion.SEEK:
+		var z: ProjectileData = p.duplicate()
+		z.sch_jury = true
+		a.projectile = z
+		p = z
+	if fx.has("sch_mend_who") and a.part2 != null:
+		var part: ActionData = a.part2.duplicate()
+		part.sch_mend_who = int(fx.sch_mend_who)
+		a.part2 = part
+	if int(fx.get("sch_mend_hit", 0)) > 0:
+		a.sch_mend_hit_percent = int(fx.sch_mend_hit)
+	if int(fx.get("sch_tile_mend", 0)) > 0 and a.trail_action != null:
+		var tile: ActionData = a.trail_action.duplicate()
+		tile.sch_mend_hit_percent = int(fx.sch_tile_mend)
+		_name_tile(tile, "trail", fx, source)
+		a.trail_action = tile
+	if p != null and p.familiar:
+		if int(fx.get("sch_nurse", 0)) > 0:
+			# The familiar circles the ally with the lowest Health share and mends them.
+			var z: ProjectileData = a.projectile.duplicate()
+			z.motion = ProjectileData.Motion.ORBIT
+			z.follows_ally = true
+			z.follow_range = 500
+			z.heal_pulse = int(fx.sch_nurse)
+			z.heal_interval = 60
+			a.projectile = z
+		if fx.get("sch_war", false):
+			var z: ProjectileData = a.projectile.duplicate()
+			z.motion = ProjectileData.Motion.SEEK
+			z.follows_ally = false
+			z.heal_pulse = 0
+			z.speed = 260
+			z.seek_range = 360
+			z.max_hits = maxi(z.max_hits, 10)
+			z.hit_interval = 30
+			a.projectile = z
+		if fx.has("sch_pulse") and a.projectile.heal_pulse > 0:
+			var z: ProjectileData = a.projectile.duplicate()
+			z.heal_pulse = _pct(z.heal_pulse, int(fx.sch_pulse))
+			a.projectile = z
+		if int(fx.get("sch_orbit", 0)) != 0:
+			var z: ProjectileData = a.projectile.duplicate()
+			z.orbit_radius = _pct(z.orbit_radius, int(fx.sch_orbit))
+			a.projectile = z
+	if int(fx.get("sch_wander", 0)) > 0 and p != null and p.motion == ProjectileData.Motion.ORBIT:
+		# The ring of pages becomes one storm planted ahead that the held direction steers (px a second).
+		var z: ProjectileData = p.duplicate()
+		z.motion = ProjectileData.Motion.STRAIGHT
+		z.familiar = false
+		z.speed = 0
+		z.spawn_distance = 180
+		z.radius = 90
+		z.lifetime = 300
+		z.max_hits = 12
+		z.hit_interval = 25
+		z.orbit_count = 1
+		z.steer_speed = int(fx.sch_wander)
+		a.projectile = z
+	if int(fx.get("sch_fire_trail", 0)) > 0 and p != null and p.familiar:
+		var tile := _zone_tile(a, "_fire", int(fx.sch_fire_trail), 36, 3, "burning")
+		_name_tile(tile, "trail", fx, source)
+		a.trail_action = tile
+		a.trail_interval = 0
+		a.sch_trail_every = 20
+	if int(fx.get("sch_twin", 0)) > 0 and p != null and p.familiar:
+		# A second familiar that stays by the most wounded ally and mends them (it hits nothing).
+		var t := _plain_tile(a, "_twin")
+		t.no_hitbox = true
+		var zp := ProjectileData.new()
+		zp.motion = ProjectileData.Motion.ORBIT
+		zp.familiar = true
+		zp.familiar_look = &"wisp"
+		zp.follows_ally = true
+		zp.follow_range = 500
+		zp.heal_pulse = int(fx.sch_twin)
+		zp.heal_interval = 60
+		zp.orbit_radius = 60
+		zp.orbit_turn = 2
+		zp.orbit_count = 1
+		zp.speed = 300
+		zp.lifetime = maxi(p.lifetime, 300)
+		zp.max_hits = 1
+		zp.spawn_distance = 0
+		t.projectile = zp
+		_name_tile(t, "companion", fx, source)
+		a.companion = t
+		a.companion_at_end = false
+	if int(fx.get("sch_shelter", 0)) > 0 and p != null and p.speed == 0:
+		var z: ProjectileData = p.duplicate()
+		z.shelters_allies = true
+		z.hyperarmor_percent = clampi(int(fx.sch_shelter), 0, 100)
+		a.projectile = z
+	if int(fx.get("sch_exorcism", 0)) > 0:
+		a.sch_weak_percent = int(fx.sch_exorcism)
+	if int(fx.get("sch_verses_add", 0)) != 0:
+		a.sch_verses = maxi(0, a.sch_verses + int(fx.sch_verses_add))
+	if int(fx.get("sch_verse_grow_add", 0)) != 0:
+		a.sch_verse_grow += int(fx.sch_verse_grow_add)
+	if int(fx.get("sch_verse_percent", 0)) != 0:
+		a.sch_verse_percent = _pct(a.sch_verse_percent, int(fx.sch_verse_percent))
+	if int(fx.get("sch_canon", 0)) > 0:
+		a.sch_canon_percent = int(fx.sch_canon)
+	if int(fx.get("sch_book_burn", 0)) > 0:
+		a.sch_book_burn_percent = int(fx.sch_book_burn)
+	if fx.get("sch_unwritten", false):
+		a.sch_unwritten = true
+	if int(fx.get("sch_rise", 0)) > 0 and a.projectile != null and a.projectile.speed == 0:
+		# Enemies that fall inside the planted zone rise as spirits that fight for the user.
+		a.sch_rise = true
+		a.line_tile = _spirit_tile(a, int(fx.sch_rise), fx, source)
+	if int(fx.get("sch_vigil", 0)) > 0 and a.heal > 0 and a.projectile != null:
+		a.channel_heal_percent = int(fx.sch_vigil)
+		a.channel_mana = int(fx.get("channel_mana", 0))
+		a.cast_shape = ActionData.CastShape.CHANNEL
+		a.active = maxi(a.active, 2)
+		a.sch_refire = true
+
+
+## The tile of a spirit that rises: a hunting familiar of the Skill's own damage kind that fights for `seconds`.
+static func _spirit_tile(a: ActionData, seconds: int, fx: Dictionary, source: ActionData) -> ActionData:
+	var t := _plain_tile(a, "_spirit")
+	t.damage = maxi(8, a.damage / 3)
+	var zp := ProjectileData.new()
+	zp.motion = ProjectileData.Motion.SEEK
+	zp.familiar = true
+	zp.familiar_look = &"wisp"
+	zp.speed = 280
+	zp.lifetime = seconds * CombatSim.TICKS_PER_SECOND
+	zp.radius = 16
+	zp.max_hits = seconds * 2
+	zp.hit_interval = 30
+	zp.seek_range = 420
+	zp.orbit_radius = 50
+	zp.orbit_turn = 1
+	zp.orbit_count = 1
+	zp.spawn_distance = 0
+	t.projectile = zp
+	_name_tile(t, "line", fx, source)
+	return t

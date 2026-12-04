@@ -1,0 +1,1384 @@
+{
+ "styles": {
+  "scholar": [
+   {
+    "id": "sage",
+    "name": "Sage",
+    "text": "Glyphs and familiars: Intelligence."
+   },
+   {
+    "id": "cantor",
+    "name": "Cantor",
+    "text": "Psalms and mending: Spirit."
+   },
+   {
+    "id": "illuminator",
+    "name": "Illuminator",
+    "text": "Familiars that heal, heals that burn."
+   }
+  ]
+ },
+ "trees": {
+  "res://data/specials/page_wisp.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "long",
+     "name": "Longer Lasting",
+     "text": "Lasts 15% longer a rank.",
+     "fx": {
+      "duration": 15
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "slow",
+     "name": "Lingering Ink",
+     "text": "The status lasts 20% longer a rank.",
+     "fx": {
+      "status": 20
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "three_pages",
+     "name": "Three Pages",
+     "text": "Three wisps, each at 60% damage. Costs 10 more Mana.",
+     "fx": {
+      "count": 3,
+      "count_percent": 60,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "kind_wisp",
+     "name": "Kind Wisp",
+     "text": "Allies the wisp passes are healed for twice its damage.",
+     "fx": {
+      "ally_heal_percent": 200
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "bookmark",
+     "name": "Bookmark",
+     "text": "The wisp circles your most wounded ally and mends them 6 every second.",
+     "fx": {
+      "sch_nurse": 6
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    }
+   ],
+   "default_capstone": "bookmark"
+  },
+  "res://data/specials/warding_word.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "kind",
+     "name": "Kinder Words",
+     "text": "+10% healing a rank.",
+     "fx": {
+      "heal": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Verse",
+     "text": "The area is 10% wider a rank.",
+     "fx": {
+      "area": 10
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "kind",
+     "ranks": 2
+    },
+    {
+     "id": "word_for_another",
+     "name": "Word for Another",
+     "text": "Cast it on an ally in reach: the heal and the shove land on them. Costs 5 more Mana.",
+     "fx": {
+      "at_ally": true,
+      "mana_add": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "word_of_force",
+     "name": "Word of Force",
+     "text": "No heal, and a shove 2.5 times as far.",
+     "fx": {
+      "heal": -100,
+      "knock": 150
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "lasting_word",
+     "name": "Lasting Word",
+     "text": "Leaves a glyph for 4 seconds that mends allies standing on it.",
+     "fx": {
+      "after_zone_heal": 5,
+      "after_zone_seconds": 4
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    }
+   ],
+   "default_capstone": "lasting_word"
+  },
+  "res://data/specials/ink_bolt.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "slow",
+     "name": "Lingering Ink",
+     "text": "The status lasts 20% longer a rank.",
+     "fx": {
+      "status": 20
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "far",
+     "name": "Farther Reach",
+     "text": "Reaches 10% farther a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "ink_flood",
+     "name": "Ink Flood",
+     "text": "No light: the ink bursts 90 px wide where it lands, for 60% of the damage.",
+     "fx": {
+      "sch_no_mend": true,
+      "end_burst": 60,
+      "end_radius": 90
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "bright_bolt",
+     "name": "Bright Bolt",
+     "text": "No Slow: the light mends every ally near the target.",
+     "fx": {
+      "sch_no_status": true,
+      "sch_mend_who": 4
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "marginalia",
+     "name": "Marginalia",
+     "text": "The Slowed enemy mends whoever hits it for 40% of the damage, for 3 seconds.",
+     "fx": {
+      "swap_status": "marginalia"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    }
+   ],
+   "default_capstone": "marginalia"
+  },
+  "res://data/specials/psalm_of_mending.tres": {
+   "nodes": [
+    {
+     "id": "kind",
+     "name": "Kinder Words",
+     "text": "+10% healing a rank.",
+     "fx": {
+      "heal": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "lasting",
+     "name": "Longer Psalm",
+     "text": "The psalm's blessing lasts 15% longer a rank.",
+     "fx": {
+      "buff": 15
+     },
+     "parent": "kind",
+     "ranks": 2
+    },
+    {
+     "id": "quick",
+     "name": "Quicker Cast",
+     "text": "The cast bar is 10% shorter a rank.",
+     "fx": {
+      "cast_time": -10
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "chorus",
+     "name": "Chorus",
+     "text": "The psalm jumps to 2 more allies, each 20% weaker. Costs 15 more Mana.",
+     "fx": {
+      "heal_chain": 2,
+      "heal_chain_falloff": 20,
+      "mana_add": 15
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "quick_verse",
+     "name": "Quick Verse",
+     "text": "No cast bar. 8 second cooldown.",
+     "fx": {
+      "instant": true,
+      "cooldown": 480
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "burning_psalm",
+     "name": "Burning Psalm",
+     "text": "Enemies next to whoever you heal take 60% of the heal as Burning damage.",
+     "fx": {
+      "heal_burn": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    }
+   ],
+   "default_capstone": "burning_psalm"
+  },
+  "res://data/specials/hunting_owl.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "long",
+     "name": "Longer Lasting",
+     "text": "Lasts 15% longer a rank.",
+     "fx": {
+      "duration": 15
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "far",
+     "name": "Farther Reach",
+     "text": "Reaches 10% farther a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "hunting_owl",
+     "name": "Hunting Owl",
+     "text": "No mending: the owl hits 40% harder.",
+     "fx": {
+      "sch_no_mend": true,
+      "damage": 40
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "nurse_owl",
+     "name": "Nurse Owl",
+     "text": "The owl circles your most wounded ally and mends them 5 every second.",
+     "fx": {
+      "sch_nurse": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "wise_owl",
+     "name": "Wise Owl",
+     "text": "Each strike mends the whole party a little, not only you.",
+     "fx": {
+      "sch_mend_who": 3
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    }
+   ],
+   "default_capstone": "wise_owl"
+  },
+  "res://data/specials/sacred_seal.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Verse",
+     "text": "The area is 10% wider a rank.",
+     "fx": {
+      "area": 10
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Quicker Return",
+     "text": "10% shorter cooldown a rank.",
+     "fx": {
+      "cooldown_cut": 10
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "great_seal",
+     "name": "Great Seal",
+     "text": "The seal is twice as wide and the Root lasts half as long.",
+     "fx": {
+      "span": 100,
+      "status": -50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "sealed_tight",
+     "name": "Sealed Tight",
+     "text": "The Root lasts 60% longer. The cooldown is 2 seconds longer.",
+     "fx": {
+      "status": 60,
+      "cooldown": 480
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "seal_of_mercy",
+     "name": "Seal of Mercy",
+     "text": "Allies standing on the seal are mended for twice its damage.",
+     "fx": {
+      "ally_heal_percent": 200
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    }
+   ],
+   "default_capstone": "seal_of_mercy"
+  },
+  "res://data/specials/margin_notes.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "stride",
+     "name": "Long Stride",
+     "text": "Moves 10% farther a rank.",
+     "fx": {
+      "move": 10
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "glyph",
+     "name": "Deep Ink",
+     "text": "The glyphs last 15% longer a rank.",
+     "fx": {
+      "trail_seconds": 15
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "long_passage",
+     "name": "Long Passage",
+     "text": "The glyphs last twice as long.",
+     "fx": {
+      "trail_seconds": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "kind_words",
+     "name": "Kind Words",
+     "text": "The glyphs deal no damage and mend allies standing on them, 6 every second.",
+     "fx": {
+      "trail_heal": 6
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "footnotes",
+     "name": "Footnotes",
+     "text": "Each enemy a glyph burns mends the ally nearest to it for half the damage.",
+     "fx": {
+      "sch_tile_mend": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    }
+   ],
+   "default_capstone": "long_passage"
+  },
+  "res://data/specials/benediction.tres": {
+   "nodes": [
+    {
+     "id": "kind",
+     "name": "Kinder Words",
+     "text": "+10% healing a rank.",
+     "fx": {
+      "heal": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "ring",
+     "name": "Wide Hall",
+     "text": "The heal reaches 10% wider a rank.",
+     "fx": {
+      "heal_radius": 10
+     },
+     "parent": "kind",
+     "ranks": 2
+    },
+    {
+     "id": "buff",
+     "name": "Lasting Blessing",
+     "text": "The speed lasts 20% longer a rank.",
+     "fx": {
+      "buff": 20
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "long_blessing",
+     "name": "Long Blessing",
+     "text": "The cast bar is 50% longer and the heal half again as big.",
+     "fx": {
+      "cast_time": 50,
+      "heal": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "quick_blessing",
+     "name": "Quick Blessing",
+     "text": "No cast bar. 12 second cooldown.",
+     "fx": {
+      "instant": true,
+      "cooldown": 720
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "marching_hymn",
+     "name": "Marching Hymn",
+     "text": "The speed lasts twice as long, and your familiars hit 30% harder while it does.",
+     "fx": {
+      "buff": 100,
+      "familiar_boost": 30,
+      "familiar_boost_seconds": 12
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    }
+   ],
+   "default_capstone": "marching_hymn"
+  },
+  "res://data/specials/lexicon_storm.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "span",
+     "name": "Broader Pages",
+     "text": "The pages are 10% bigger a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "long",
+     "name": "Longer Lasting",
+     "text": "Lasts 15% longer a rank.",
+     "fx": {
+      "duration": 15
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "wandering_storm",
+     "name": "Wandering Storm",
+     "text": "The pages gather into one storm ahead of you that the stick steers for 5 seconds.",
+     "fx": {
+      "sch_wander": 140
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "quiet_pages",
+     "name": "Quiet Pages",
+     "text": "Allies the pages touch are healed for twice their damage.",
+     "fx": {
+      "ally_heal_percent": 200
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "annotated",
+     "name": "Annotated",
+     "text": "Enemies cut by the storm take 20% more from your familiars for 5 seconds.",
+     "fx": {
+      "set_status": "annotated"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    }
+   ],
+   "default_capstone": "annotated"
+  },
+  "res://data/specials/cathedral_beam.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "kind",
+     "name": "Kinder Words",
+     "text": "+10% healing a rank.",
+     "fx": {
+      "heal": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "far",
+     "name": "Farther Reach",
+     "text": "Reaches 10% farther a rank.",
+     "fx": {
+      "range": 10
+     },
+     "parent": "kind",
+     "ranks": 2
+    },
+    {
+     "id": "stained_glass",
+     "name": "Stained Glass",
+     "text": "Splits into three rays, each at half the damage. Costs 15 more Mana.",
+     "fx": {
+      "shots": 3,
+      "shot_fan": true,
+      "shot_percent": 50,
+      "mana_add": 15
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "nave",
+     "name": "Nave",
+     "text": "Allies the beam passes are healed for half its damage, on top of your own heal.",
+     "fx": {
+      "ally_heal_percent": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "vigil_light",
+     "name": "Vigil Light",
+     "text": "Hold the button to keep the beam: it fires again every second, 12 Mana each, up to 6 times.",
+     "fx": {
+      "sch_vigil": 100,
+      "channel_mana": 12
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    }
+   ],
+   "default_capstone": "nave"
+  },
+  "res://data/specials/familiar_tome.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "pulse",
+     "name": "Gentler Pages",
+     "text": "The tome mends 10% more a rank.",
+     "fx": {
+      "sch_pulse": 10
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "long",
+     "name": "Longer Lasting",
+     "text": "Lasts 15% longer a rank.",
+     "fx": {
+      "duration": 15
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "war_tome",
+     "name": "War Tome",
+     "text": "No mending: the tome hunts enemies and hits 50% harder.",
+     "fx": {
+      "sch_war": true,
+      "damage": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "hymnal",
+     "name": "Hymnal",
+     "text": "The tome mends twice as much and deals no damage.",
+     "fx": {
+      "sch_pulse": 100,
+      "damage": -100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "open_book",
+     "name": "Open Book",
+     "text": "The tome circles 60% wider and also sets enemies Burning.",
+     "fx": {
+      "sch_orbit": 60,
+      "swap_status": "burning"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    }
+   ],
+   "default_capstone": "open_book"
+  },
+  "res://data/specials/burning_familiar.tres": {
+   "nodes": [
+    {
+     "id": "sharp",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "light",
+     "name": "Lighter Burden",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "long",
+     "name": "Longer Lasting",
+     "text": "Lasts 15% longer a rank.",
+     "fx": {
+      "duration": 15
+     },
+     "parent": "sharp",
+     "ranks": 2
+    },
+    {
+     "id": "slow",
+     "name": "Lingering Ink",
+     "text": "The status lasts 20% longer a rank.",
+     "fx": {
+      "status": 20
+     },
+     "parent": "light",
+     "ranks": 2
+    },
+    {
+     "id": "inferno",
+     "name": "Inferno",
+     "text": "Leaves fire where it walks: a patch every third of a second, 40% damage for 3 seconds.",
+     "fx": {
+      "sch_fire_trail": 40
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "guardian_light",
+     "name": "Guardian Light",
+     "text": "The familiar stays by your most wounded ally and mends them 6 every second.",
+     "fx": {
+      "sch_nurse": 6
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "twin_lights",
+     "name": "Twin Lights",
+     "text": "A second familiar stays by your most wounded ally and mends them 5 every second. Costs 15 more Mana.",
+     "fx": {
+      "sch_twin": 5,
+      "mana_add": 15
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    }
+   ],
+   "default_capstone": "inferno"
+  },
+  "res://data/supers/owl_parliament_court.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "long",
+     "name": "Longer Session",
+     "text": "The owls stay 15% longer a rank.",
+     "fx": {
+      "duration": 15
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "The Super costs 10% less of the gauge a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "judge_jury",
+     "name": "Judge, Jury",
+     "text": "Three owls, each sentencing a different enemy, each at 70% damage.",
+     "fx": {
+      "count": 3,
+      "count_percent": 70,
+      "sch_jury": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "clemency",
+     "name": "Clemency",
+     "text": "Every strike of the owls also mends the ally nearest to the target for half the damage.",
+     "fx": {
+      "sch_mend_hit": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "order_in_court",
+     "name": "Order in Court",
+     "text": "The sentence lasts 4 seconds and the sentenced enemy cannot use Skills for all of it.",
+     "fx": {
+      "swap_status": "sentenced_gagged"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    }
+   ],
+   "default_capstone": "judge_jury"
+  },
+  "res://data/supers/hymn_of_dawn.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Hall",
+     "text": "The hymn is 10% wider a rank.",
+     "fx": {
+      "area": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "The Super costs 10% less of the gauge a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "choir",
+     "name": "Choir",
+     "text": "Two more verses, each 40 px wider still, and the first verse mends allies twice as far.",
+     "fx": {
+      "sch_verses_add": 2,
+      "sch_verse_grow_add": 40,
+      "heal_radius": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "battle_hymn",
+     "name": "Battle Hymn",
+     "text": "No heal: every verse is a wave of burning light 40% harder.",
+     "fx": {
+      "heal": -100,
+      "sch_verse_percent": 40
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "canon",
+     "name": "Canon",
+     "text": "Your familiars sing every verse too, from where they are, at 60% strength.",
+     "fx": {
+      "sch_canon": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    }
+   ],
+   "default_capstone": "choir"
+  },
+  "res://data/supers/bullet_hell.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Pattern",
+     "text": "The stream is 10% wider a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "The Super costs 10% less of the gauge a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "danmaku",
+     "name": "Danmaku",
+     "text": "The bullets fill the screen: the stream is three times as wide and lasts 50% longer.",
+     "fx": {
+      "span": 200,
+      "zone_long": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "graze",
+     "name": "Graze",
+     "text": "Bullets pass through allies and mend them for 1.5 times their damage.",
+     "fx": {
+      "ally_heal_percent": 150
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    },
+    {
+     "id": "spell_card",
+     "name": "Spell Card",
+     "text": "You and your allies inside the stream take 40% less damage.",
+     "fx": {
+      "sch_shelter": 40
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    }
+   ],
+   "default_capstone": "spell_card"
+  },
+  "res://data/supers/last_rites.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Column",
+     "text": "The column is 10% wider a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "The Super costs 10% less of the gauge a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "mass",
+     "name": "Mass",
+     "text": "The column is twice as wide and the heal reaches twice as far: everyone near the target is covered.",
+     "fx": {
+      "span": 100,
+      "heal_radius": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    },
+    {
+     "id": "exorcism",
+     "name": "Exorcism",
+     "text": "80% more damage to a target under half Health.",
+     "fx": {
+      "sch_exorcism": 80
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "vigil",
+     "name": "Vigil",
+     "text": "The column stays 6 seconds and mends allies standing in it, 10 every second.",
+     "fx": {
+      "zone_seconds": 6,
+      "zone_heal": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    }
+   ],
+   "default_capstone": "exorcism"
+  },
+  "res://data/supers/apocrypha.tres": {
+   "nodes": [
+    {
+     "id": "power",
+     "name": "Sharpened",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Pages",
+     "text": "The book's circle is 10% wider a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Lighter Burden",
+     "text": "The Super costs 10% less of the gauge a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "power",
+     "ranks": 2
+    },
+    {
+     "id": "unwritten",
+     "name": "Unwritten",
+     "text": "Opening the book erases the last 5 seconds of damage your party took: allies near you are healed for it.",
+     "fx": {
+      "sch_unwritten": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "illuminator"
+    },
+    {
+     "id": "book_of_the_dead",
+     "name": "Book of the Dead",
+     "text": "Every enemy that dies inside the book's circle rises as a spirit that fights for you for 8 seconds.",
+     "fx": {
+      "sch_rise": 8
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "sage"
+    },
+    {
+     "id": "book_of_life",
+     "name": "Book of Life",
+     "text": "While the book is open every heal of your Skills also burns enemies near who is healed, for 60% of the heal.",
+     "fx": {
+      "sch_book_burn": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "cantor"
+    }
+   ],
+   "default_capstone": "unwritten"
+  }
+ }
+}

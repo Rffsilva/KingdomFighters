@@ -452,6 +452,22 @@ var glad_pit_percent := 0
 var glad_dance_mask := 0
 var glad_kill_count := 0
 
+## The Scholar's Skill trees (ScholarRules): the verses a hymn still owes (count left, ticks to the next, the number
+## sung, the Skill), Apocrypha's book (Specials still to be cast twice, ticks it lasts, the Skill waiting for its second
+## cast, whether the cast now playing is the hymn, the percent every heal under it burns) and the damage taken in the
+## last five seconds (a bucket a second, ticks into the current one).
+var sch_verse_left := 0
+var sch_verse_ticks := 0
+var sch_verse_n := 0
+var sch_verse_action: ActionData
+var sch_book_left := 0
+var sch_book_ticks := 0
+var sch_book_burn := 0
+var sch_again: ActionData
+var sch_hymn := false
+var sch_log: Array[int] = [0, 0, 0, 0, 0]
+var sch_log_tick := 0
+
 
 func _init(fighter_stats: FighterStats, stat_rules: StatRules = null) -> void:
 	stats = fighter_stats
@@ -623,6 +639,9 @@ func snapshot() -> String:
 	text += CrusaderRules.snapshot(self)
 	if glad_active():
 		text += GladiatorRules.snapshot(self)
+	# The Scholar's state, in a statement of its own.
+	if sch_verse_left > 0 or sch_book_ticks > 0 or sch_again != null or sch_hymn or sch_log_tick > 0 or sch_log.any(func(x): return x > 0):
+		text += "|s%d|%d|%d|%d|%d|%d|%s|%s|%s|%d" % [sch_verse_left, sch_verse_ticks, sch_verse_n, sch_book_left, sch_book_ticks, sch_book_burn, sch_again.id if sch_again else &"-", sch_hymn, sch_log, sch_log_tick]
 	return text
 
 

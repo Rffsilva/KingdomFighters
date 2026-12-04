@@ -4,11 +4,13 @@
 [ext_resource type="Resource" path="res://data/specials/ink_bolt_projectile.tres" id="2_ref"]
 [ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="3_ref"]
 
+[ext_resource type="Resource" path="res://data/specials/ink_bolt_light.tres" id="9_part"]
+
 [resource]
 script = ExtResource("1_script")
 id = &"ink_bolt"
-display_name = "Ink Bolt"
-description = "A bolt of living ink that splashes on the enemy and Slows them."
+display_name = "Illuminated Bolt"
+description = "A bolt of living ink that Slows the enemy it splashes on; then light from the page mends the ally nearest to it."
 required_class = 2
 kind = 0
 startup = 10
@@ -26,3 +28,4 @@ cooldown_ticks = 360
 projectile = ExtResource("2_ref")
 hit_status = ExtResource("3_ref")
 requires_intelligence = 12
+part2 = ExtResource("9_part")

@@ -253,6 +253,7 @@ func step(inputs: Array[SimInput]) -> void:
 	_mend_by_shots()
 	_resolve_hits()
 	_expire_projectiles()
+	ScholarRules.passes(self)
 	for i in fighters.size():
 		if _far.is_empty() or not _far[i]:
 			_advance_timers(fighters[i], i)
@@ -363,6 +364,7 @@ func _channel_holds(f: FighterState, index: int) -> bool:
 		f.mana_milli -= pay
 		f.channel_pulses += 1
 		_cast_heal(index, f, a.channel_heal_percent)
+		ScholarRules.refire(self, index, f)
 	return true
 
 
@@ -657,9 +659,10 @@ func _school_grow(f: FighterState, amount: int, keys: Array) -> int:
 ## - Neutral Skills: their own damage grown by the stat they name;
 ## then every damage grows by the Precision amplifier (StatRules.amplifier_permille).
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
+	a = ScholarRules.as_hymn(f, a)
 	var total := _part_damage_milli(f, a, a, melee)
 	# Two-part Skills (hybrid classes, ActionData.part2): the second part has its own damage kind and stat.
-	if a.part2 != null:
+	if a.part2 != null and not a.part2.sch_mends:
 		total += _part_damage_milli(f, a, a.part2, melee)
 	return total
 
@@ -767,7 +770,7 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 	if (f.super_milli < super_cost_milli(a, f) or f.mana_milli < mana_cost_milli(f, a) or special_cooling(f, a)
 			or (a.kind == ActionData.Kind.DODGE and f.dodge_charges <= 0)):
 		return false
-	if not has_class_for(f, a):
+	if not has_class_for(f, a) or ScholarRules.gagged(f, a):
 		return false
 	if f.boss_phase < a.min_boss_phase or (a.max_boss_phase >= 0 and f.boss_phase > a.max_boss_phase):
 		return false
@@ -1064,6 +1067,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int, heal_dir := Facing.
 	DruidRules.on_start(self, f, a)
 	CrusaderRules.on_start(self, f, a)
 	GladiatorRules.on_start(self, f, a)
+	ScholarRules.on_start(self, fighters.find(f), f, a)
 
 
 ## A Skill with `charges`: the cooldown to set now for its use in `slot` (`cooldown` is its own). The first use opens
@@ -1502,6 +1506,7 @@ func _resolve_hits() -> void:
 	CrusaderRules.effects(self)
 	GladiatorRules.effects(self, results)
 	_pulse_beats(results)
+	ScholarRules.verses(self, results)
 	_iron_shocks(results)
 	for p in projectiles:
 		# A bomb hurts nobody on the way: it bursts when its fuse runs out.
@@ -1717,6 +1722,7 @@ func _resolve_hits() -> void:
 		if t.mark_ticks > 0 and hostile(t, f):
 			more += t.mark_percent
 		more += DruidRules.more_percent(f, t, a, r)
+		more += ScholarRules.more_percent(self, f, t, a)
 		if f.next_hit_percent > 0 and hostile(t, f):
 			more += RangerRules.take_stalk(f)
 		more += CrusaderRules.more_percent(f, t, a)
@@ -1828,6 +1834,7 @@ func _resolve_hits() -> void:
 			t.hex_percent = a.hex_ward_percent
 			events.append({"type": "hex", "attacker": r.attacker, "target": r.target})
 		RangerRules.after_hit(self, r, f, t, a)
+		ScholarRules.after_hit(self, r.attacker, f, t, a, damage_milli)
 		var chill_before := t.status_effect
 		var chill_ticks_before := t.status_ticks
 		var hit_status: BuffData = r.status if r.has("status") else a.hit_status
@@ -3752,6 +3759,7 @@ func _gain_super(f: FighterState, damage_milli: int, per_damage_milli: int) -> v
 func _take_damage(t: FighterState, damage_milli: int, staggerable := false, delays_barrier := true) -> int:
 	if damage_milli <= 0:
 		return 0
+	ScholarRules.note_damage(t, damage_milli)
 	var absorbed := mini(t.barrier_milli, damage_milli)
 	var rest := damage_milli - absorbed
 	if absorbed > 0 and rest > 0:
@@ -3935,7 +3943,7 @@ func _cast_heal(i: int, f: FighterState, scale_percent: int, skill: ActionData =
 		_heal_allies(i, f.pos, wave, amount, false, healed_at, a)
 	elif a.heal_chain > 0:
 		_heal_chain(i, who, amount, healed_at)
-	if a.heal_burn_percent > 0:
+	if ScholarRules.burn_percent(f, a) > 0:
 		_heal_burn(i, healed_at)
 
 
@@ -3998,7 +4006,7 @@ func _heal_burn(i: int, healed_at: Array) -> void:
 				worst = maxi(worst, h[1])
 		if worst <= 0:
 			continue
-		var damage_milli := after_defense_milli(worst * a.heal_burn_percent / 100, t)
+		var damage_milli := after_defense_milli(worst * ScholarRules.burn_percent(f, a) / 100, t)
 		var absorbed := _take_damage(t, damage_milli, true)
 		add_threat(t, i, damage_milli)
 		events.append({"type": "hit", "attacker": i, "target": j, "action": a.id, "poise": 0, "gauge": false,
@@ -4614,7 +4622,7 @@ func _move_orbiter(p: ProjectileState) -> void:
 		return
 	var prey: FighterState = null
 	if data.motion == ProjectileData.Motion.SEEK:
-		prey = RangerRules.spread_prey(self, p) if data.hunt_spread else _seek_prey(p)
+		prey = RangerRules.spread_prey(self, p) if data.hunt_spread else (ScholarRules.jury_prey(self, p) if data.sch_jury else _seek_prey(p))
 	if prey == null:
 		p.angle = posmod(p.angle + data.orbit_turn, ORBIT_STEPS)
 		var centre := fighters[follow_target(p)].pos if data.follows_ally else owner.pos
@@ -5076,6 +5084,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 	DruidRules.tick(self, f, index)
 	CrusaderRules.tick(self, f)
 	GladiatorRules.tick(self, f, index)
+	ScholarRules.tick(self, index, f)
 	f.riposte_ticks = maxi(0, f.riposte_ticks - 1)
 	f.mark_ticks = maxi(0, f.mark_ticks - 1)
 	if f.mark_ticks == 0:

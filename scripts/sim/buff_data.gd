@@ -88,3 +88,11 @@ func is_form() -> bool:
 ## Gladiator capstones: every enemy the wearer fells makes the buff last this many seconds longer (a titan, up to
 ## SimConfig.glad_kill_extend_max kills).
 @export var glad_kill_seconds := 0
+@export_group("Scholar")
+## A status on an enemy: it takes this percent more from every hit; and this much more from familiars' hits.
+@export var sch_taken_more_percent := 0
+@export var sch_familiar_more_percent := 0
+## A status: its bearer cannot start a Special or a Super.
+@export var sch_no_skills := false
+## A status: whoever hits its bearer is healed for this percent of the damage dealt.
+@export var sch_mend_on_hit_percent := 0
