@@ -1718,6 +1718,7 @@ func _resolve_hits() -> void:
 			var block_recovery := t.action.recovery if t.action else 0
 			t.riposte_ticks = config.riposte_ticks
 			_fill_from_block(t, r.damage_milli)
+			CrusaderRules.on_block(self, t, r.target)
 			var freeze := config.block_hitstop_frames
 			if config.sim_hitstop:
 				t.hitstop_ticks = maxi(t.hitstop_ticks, freeze)
@@ -1770,6 +1771,7 @@ func _resolve_hits() -> void:
 		more += CrusaderRules.more_percent(f, t, a)
 		more += MonkRules.more_percent(f, t)
 		more += ClericRules.more_percent(self, f, t, a)
+		more += DruidRules.cut_more(self, f, t, a) + CrusaderRules.cut_more(self, f, a)
 		if more > 0:
 			damage_milli = damage_milli * (100 + more) / 100
 		damage_milli = GladiatorRules.damage(self, f, r.attacker, t, r.target, a, damage_milli)
@@ -3856,7 +3858,9 @@ func heal(f: FighterState, amount_milli: int) -> int:
 ## `healer`'s heal of `amount_milli` on `t`: `heal`, and the Shepherd's 4-piece bonus keeps what went past full Health
 ## as Barrier, up to a share of `t`'s max Health. Returns what was healed (Health).
 func _mend(healer: FighterState, t: FighterState, amount_milli: int) -> int:
+	amount_milli = CrusaderRules.mend_amount(healer, amount_milli)
 	var healed := heal(t, amount_milli)
+	CrusaderRules.on_mend(self, healer, t, healed)
 	var share := healer.stats.cut_rule(&"heal_overflow_barrier")
 	if share > 0 and amount_milli > healed:
 		var cap := t.max_health() * 10 * share
@@ -4928,6 +4932,7 @@ func after_defense_milli(damage_milli: int, t: FighterState) -> int:
 		after = after * t.buff.damage_taken_percent / 100
 	if t.stats.has_cut_armor():
 		after = GearCuts.less(after, t.stats.cut_line(GearCuts.GUARD))
+	after = CrusaderRules.ward(t, after)
 	return _zone_guard(t, after)
 
 

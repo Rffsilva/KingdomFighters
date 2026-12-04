@@ -30,6 +30,7 @@ static func on_start(_sim: CombatSim, f: FighterState, a: ActionData) -> void:
 ## One tick of the timers (CombatSim._advance_timers): the next-blow bonus, the kindling, the Martyr's rise, the
 ## Reckoning's tally and the chain that holds an enemy.
 static func tick(sim: CombatSim, f: FighterState) -> void:
+	cut_tick(f)
 	f.blow_more_ticks = maxi(0, f.blow_more_ticks - 1)
 	if f.blow_more_ticks == 0:
 		f.blow_more_percent = 0
@@ -319,8 +320,104 @@ static func _burst(sim: CombatSim, p: ProjectileState, owner: FighterState, dead
 
 ## The text this class's state adds to a fighter's snapshot (empty when none of it runs).
 static func snapshot(f: FighterState) -> String:
+	return _capstone_snapshot(f) + cut_snapshot(f) + DruidRules.cut_snapshot(f) + GladiatorRules.cut_snapshot(f)
+
+
+static func _capstone_snapshot(f: FighterState) -> String:
 	if f.blow_more_ticks > 0 or f.kindle_ticks > 0 or f.reckon_on or f.reckon_bonus > 0 or f.tether_ticks > 0 \
 			or f.martyr_ticks > 0 or f.loop_count > 0:
 		return "|c%d|%d|%d|%d|%d|%d|%d|%d|%d|%d" % [f.blow_more_ticks, f.blow_more_percent, f.kindle_ticks,
 			int(f.reckon_on), f.reckon_milli, f.reckon_bonus, f.tether_ticks, f.tether_to, f.martyr_ticks, f.loop_count]
+	return ""
+
+
+# --- Set bonuses (docs/content/gear-sets-uniques-spec.md: templar, chaplain, zeal) ---
+
+## The extra percent a hit of `a` by `f` does from set bonuses (CombatSim._apply_results): the Zeal's Melee and
+## Incantation damage, and the next Melee hit after a heal.
+static func cut_more(sim: CombatSim, f: FighterState, a: ActionData) -> int:
+	if not f.stats.has_cut_armor():
+		return 0
+	var flat := f.stats.cut_rule(&"crusader_zeal_damage")
+	var swap := f.stats.cut_rule(&"crusader_zeal_swap")
+	if flat <= 0 and swap <= 0:
+		return 0
+	var kind := DruidRules.kind_of(sim, f, a)
+	var more := 0
+	if kind == DruidRules.KIND_MELEE or kind == DruidRules.KIND_INCANTATION:
+		more += flat
+	if swap > 0 and kind == DruidRules.KIND_MELEE:
+		# One bonus per Skill: every target of the same blow gets it.
+		if f.crusader_zeal_hit_serial == f.action_serial:
+			more += swap
+		elif f.crusader_zeal_melee:
+			f.crusader_zeal_melee = false
+			f.crusader_zeal_hit_serial = f.action_serial
+			more += swap
+		f.crusader_zeal_heal = true
+	return more
+
+
+## A Block by `t` (fighter `ti`) (CombatSim._apply_results): the allies near it take less damage for a while.
+static func on_block(sim: CombatSim, t: FighterState, ti: int) -> void:
+	var percent := t.stats.cut_rule(&"crusader_templar_ward", 0)
+	if percent <= 0:
+		return
+	var ticks := t.stats.cut_rule(&"crusader_templar_ward", 1) * CombatSim.TICKS_PER_SECOND
+	var reach := t.stats.cut_rule(&"crusader_templar_ward", 2) * CombatSim.UNITS_PER_PX
+	for j in sim.fighters.size():
+		var o := sim.fighters[j]
+		if j == ti or o.lies_dead() or o.health_milli <= 0 or CombatSim.hostile(t, o):
+			continue
+		var d := o.pos - t.pos
+		if d.x * d.x + d.y * d.y <= reach * reach:
+			o.crusader_ward_ticks = ticks
+			o.crusader_ward_percent = percent
+
+
+## `t`'s damage taken (CombatSim.after_defense_milli) cut by the Templar's ward.
+static func ward(t: FighterState, damage_milli: int) -> int:
+	if t.crusader_ward_ticks <= 0:
+		return damage_milli
+	return damage_milli * (100 - t.crusader_ward_percent) / 100
+
+
+## One tick of the set bonuses' timers.
+static func cut_tick(f: FighterState) -> void:
+	if f.crusader_ward_ticks > 0:
+		f.crusader_ward_ticks -= 1
+		if f.crusader_ward_ticks == 0:
+			f.crusader_ward_percent = 0
+
+
+## A heal of `amount_milli` by `healer` (CombatSim._mend): the Zeal's next heal is stronger.
+static func mend_amount(healer: FighterState, amount_milli: int) -> int:
+	var swap := healer.stats.cut_rule(&"crusader_zeal_swap")
+	if swap <= 0:
+		return amount_milli
+	if healer.action_serial == healer.crusader_zeal_serial:
+		return amount_milli * (100 + swap) / 100
+	if healer.crusader_zeal_heal:
+		healer.crusader_zeal_heal = false
+		healer.crusader_zeal_serial = healer.action_serial
+		return amount_milli * (100 + swap) / 100
+	return amount_milli
+
+
+## `healer` healed `t` for `healed_milli` (CombatSim._mend): the Chaplain heals itself for a share of what it gave an
+## ally, and the Zeal's next Melee hit is made ready.
+static func on_mend(sim: CombatSim, healer: FighterState, t: FighterState, healed_milli: int) -> void:
+	var echo := healer.stats.cut_rule(&"crusader_chaplain_echo")
+	if echo > 0 and healed_milli > 0 and t != healer:
+		sim.heal(healer, healed_milli * echo / 100)
+	if healed_milli > 0 and healer.stats.cut_rule(&"crusader_zeal_swap") > 0:
+		healer.crusader_zeal_melee = true
+
+
+## The checksum text of the set-bonus state.
+static func cut_snapshot(f: FighterState) -> String:
+	if f.crusader_ward_ticks > 0 or f.crusader_zeal_heal or f.crusader_zeal_melee or f.crusader_zeal_serial >= 0 \
+			or f.crusader_zeal_hit_serial >= 0:
+		return "|C%d|%d|%d|%d|%d|%d" % [f.crusader_ward_ticks, f.crusader_ward_percent, int(f.crusader_zeal_heal),
+			int(f.crusader_zeal_melee), f.crusader_zeal_serial, f.crusader_zeal_hit_serial]
 	return ""

@@ -128,6 +128,12 @@ archetype = &"druid"
 display_name = "Beast"
 main_line = &"guard"
 small_line = &"threat"
+bonus_two_line = &"threat"
+bonus_two_percent = 10
+bonus_two_text = "+{0}% threat."
+bonus_four_rule = &"druid_beast_regen"
+bonus_four_values = Array[int]([1])
+bonus_four_text = "While shaped you regain {0}% of your Health a second."
 
 [sub_resource type="Resource" id="Resource_grove"]
 script = ExtResource("2_cut")
@@ -136,6 +142,12 @@ archetype = &"druid"
 display_name = "Grove"
 main_line = &"control"
 small_line = &"mana"
+bonus_two_line = &"control"
+bonus_two_percent = 15
+bonus_two_text = "Your zones and control statuses last {0}% longer."
+bonus_four_rule = &"druid_grove_root"
+bonus_four_values = Array[int]([10])
+bonus_four_text = "Enemies you Root take {0}% more damage from everyone."
 
 [sub_resource type="Resource" id="Resource_wild"]
 script = ExtResource("2_cut")
@@ -145,6 +157,12 @@ display_name = "Wild"
 main_line = &"damage"
 small_line = &"health"
 is_default = true
+bonus_two_rule = &"druid_wild_damage"
+bonus_two_values = Array[int]([6])
+bonus_two_text = "+{0}% Melee and Spell damage."
+bonus_four_rule = &"druid_wild_swap"
+bonus_four_values = Array[int]([15])
+bonus_four_text = "A Melee hit makes your next Spell hit {0}% harder, and a Spell hit your next Melee hit."
 
 [sub_resource type="Resource" id="Resource_templar"]
 script = ExtResource("2_cut")
@@ -153,6 +171,12 @@ archetype = &"crusader"
 display_name = "Templar"
 main_line = &"guard"
 small_line = &"threat"
+bonus_two_line = &"threat"
+bonus_two_percent = 10
+bonus_two_text = "+{0}% threat."
+bonus_four_rule = &"crusader_templar_ward"
+bonus_four_values = Array[int]([5, 4, 300])
+bonus_four_text = "A Block gives allies within {2} px {0}% less damage taken for {1} s."
 
 [sub_resource type="Resource" id="Resource_chaplain"]
 script = ExtResource("2_cut")
@@ -161,6 +185,12 @@ archetype = &"crusader"
 display_name = "Chaplain"
 main_line = &"healing"
 small_line = &"mana"
+bonus_two_rule = &"heal_mana_discount"
+bonus_two_values = Array[int]([10])
+bonus_two_text = "Specials that heal cost {0}% less Mana."
+bonus_four_rule = &"crusader_chaplain_echo"
+bonus_four_values = Array[int]([25])
+bonus_four_text = "Healing an ally heals you for {0}% of it."
 
 [sub_resource type="Resource" id="Resource_zeal"]
 script = ExtResource("2_cut")
@@ -170,6 +200,12 @@ display_name = "Zeal"
 main_line = &"damage"
 small_line = &"healing"
 is_default = true
+bonus_two_rule = &"crusader_zeal_damage"
+bonus_two_values = Array[int]([6])
+bonus_two_text = "+{0}% Melee and Incantation damage."
+bonus_four_rule = &"crusader_zeal_swap"
+bonus_four_values = Array[int]([15])
+bonus_four_text = "A Melee hit makes your next heal {0}% stronger, and a heal your next Melee hit {0}% harder."
 
 [sub_resource type="Resource" id="Resource_champion"]
 script = ExtResource("2_cut")
@@ -178,6 +214,12 @@ archetype = &"gladiator"
 display_name = "Champion"
 main_line = &"guard"
 small_line = &"threat"
+bonus_two_line = &"threat"
+bonus_two_percent = 10
+bonus_two_text = "+{0}% threat."
+bonus_four_rule = &"gladiator_champion_soften"
+bonus_four_values = Array[int]([10])
+bonus_four_text = "An enemy you Challenge or taunt deals {0}% less damage to you."
 
 [sub_resource type="Resource" id="Resource_skirmisher"]
 script = ExtResource("2_cut")
@@ -187,6 +229,12 @@ display_name = "Skirmisher"
 main_line = &"damage"
 small_line = &"haste"
 is_default = true
+bonus_two_rule = &"gladiator_ranged_damage"
+bonus_two_values = Array[int]([8])
+bonus_two_text = "+{0}% Ranged damage."
+bonus_four_rule = &"gladiator_skirmish_dodge"
+bonus_four_values = Array[int]([8])
+bonus_four_text = "A thrown hit on a Marked enemy gives back a dodge charge, once every {0} s."
 
 [sub_resource type="Resource" id="Resource_showman"]
 script = ExtResource("2_cut")
@@ -195,6 +243,12 @@ archetype = &"gladiator"
 display_name = "Showman"
 main_line = &"damage"
 small_line = &"control"
+bonus_two_rule = &"gladiator_showman_damage"
+bonus_two_values = Array[int]([6])
+bonus_two_text = "+{0}% Melee and Ranged damage."
+bonus_four_rule = &"gladiator_showman_follow"
+bonus_four_values = Array[int]([4, 15])
+bonus_four_text = "A Melee hit on an enemy you hit with a throw in the last {0} s deals {1}% more."
 
 [sub_resource type="Resource" id="Resource_blade"]
 script = ExtResource("2_cut")

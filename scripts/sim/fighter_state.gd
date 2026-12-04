@@ -400,6 +400,23 @@ var reckon_percent := 0
 var tether_ticks := 0
 var tether_to := -1
 var martyr_ticks := 0
+## Set bonuses of the Druid, Crusader and Gladiator cuts (docs/content/gear-sets-uniques-spec.md); the checksum text is
+## CrusaderRules.snapshot.
+var druid_regen_ticks := 0
+var druid_root_ticks := 0
+var druid_root_percent := 0
+var druid_wild_from := 0
+var druid_wild_serial := -1
+var druid_wild_bonus := 0
+var crusader_ward_ticks := 0
+var crusader_ward_percent := 0
+var crusader_zeal_heal := false
+var crusader_zeal_serial := -1
+var crusader_zeal_hit_serial := -1
+var crusader_zeal_melee := false
+var gladiator_dodge_rest := 0
+var gladiator_throw_ticks := 0
+var gladiator_throw_by := -1
 var loop_count := 0
 var crus_start_serial := -1
 var crus_end_serial := -1

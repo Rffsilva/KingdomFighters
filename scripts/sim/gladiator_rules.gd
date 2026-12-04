@@ -153,6 +153,7 @@ static func on_shot(sim: CombatSim, f: FighterState, p: ProjectileState) -> void
 ## emperor's verdict.
 static func damage(sim: CombatSim, f: FighterState, fi: int, t: FighterState, ti: int, a: ActionData,
 		damage_milli: int) -> int:
+	damage_milli = cut_damage(sim, f, fi, t, ti, a, damage_milli)
 	var more := 0
 	if f.glad_soft_ticks > 0 and ti != f.glad_soft_by:
 		damage_milli = damage_milli * (100 - f.glad_soft_percent) / 100
@@ -176,6 +177,7 @@ static func damage(sim: CombatSim, f: FighterState, fi: int, t: FighterState, ti
 ## damage after defense, `r` its result row, `results` the list this hit may add more hits to.
 static func after_hit(sim: CombatSim, f: FighterState, fi: int, t: FighterState, ti: int, a: ActionData,
 		_damage_milli: int, r: Dictionary, results: Array[Dictionary]) -> void:
+	cut_after_hit(sim, f, fi, t, r)
 	if not CombatSim.hostile(f, t):
 		return
 	var extra: bool = r.has("no_chain")
@@ -318,6 +320,7 @@ static func drag(sim: CombatSim, f: FighterState, t: FighterState, px: int) -> v
 
 ## One tick of the timers (CombatSim._advance_timers) for fighter `f` (index `index`).
 static func tick(sim: CombatSim, f: FighterState, index: int) -> void:
+	cut_tick(f)
 	f.glad_open_ticks = maxi(0, f.glad_open_ticks - 1)
 	f.glad_recast_ticks = maxi(0, f.glad_recast_ticks - 1)
 	if f.buff == null:
@@ -469,3 +472,63 @@ static func area_hit(sim: CombatSim, results: Array[Dictionary], i: int, f: Figh
 		results.append({"type": sim._defense_type(t, at), "attacker": i, "target": j, "action": a, "poise": int(a.poise),
 			"facing": away if away != Facing.NONE else f.facing, "melee": false, "damage_milli": damage_milli,
 			"serial": f.action_serial, "no_chain": true})
+
+
+# --- Set bonuses (docs/content/gear-sets-uniques-spec.md: champion, skirmisher, showman) ---
+
+## `damage_milli` of a hit of `a` by `f` (fighter `fi`) on `t` (fighter `ti`) with the set bonuses: Ranged damage, the
+## Showman's Melee and Ranged damage and its follow-up on a thrown-at enemy, and the Champion's softening of an enemy
+## it challenged or taunted (what that enemy deals to the Champion).
+static func cut_damage(sim: CombatSim, f: FighterState, fi: int, t: FighterState, ti: int, a: ActionData,
+		damage_milli: int) -> int:
+	if t.stats.has_cut_armor() and CombatSim.hostile(f, t):
+		var soften := t.stats.cut_rule(&"gladiator_champion_soften")
+		if soften > 0 and ((f.taunt_ticks > 0 and f.taunt_by == ti) or (f.glad_soft_ticks > 0 and f.glad_soft_by == ti)):
+			damage_milli = damage_milli * (100 - soften) / 100
+	if not f.stats.has_cut_armor():
+		return damage_milli
+	var ranged := f.stats.cut_rule(&"gladiator_ranged_damage")
+	var show := f.stats.cut_rule(&"gladiator_showman_damage")
+	var follow := f.stats.cut_rule(&"gladiator_showman_follow", 1)
+	if ranged <= 0 and show <= 0 and follow <= 0:
+		return damage_milli
+	var kind := DruidRules.kind_of(sim, f, a)
+	var more := 0
+	if kind == DruidRules.KIND_RANGED:
+		more += ranged + show
+	elif kind == DruidRules.KIND_MELEE:
+		more += show
+		if follow > 0 and t.gladiator_throw_ticks > 0 and t.gladiator_throw_by == fi:
+			more += follow
+	return damage_milli * (100 + more) / 100
+
+
+## After a hit landed (CombatSim._apply_results): a thrown hit (one a projectile carried) marks the enemy for the
+## Showman's follow-up, and on a Marked enemy gives the Skirmisher a dodge charge back.
+static func cut_after_hit(sim: CombatSim, f: FighterState, fi: int, t: FighterState, r: Dictionary) -> void:
+	if not r.has("projectile") or r.melee or not CombatSim.hostile(f, t) or not f.stats.has_cut_armor():
+		return
+	var window := f.stats.cut_rule(&"gladiator_showman_follow", 0)
+	if window > 0:
+		t.gladiator_throw_ticks = window * CombatSim.TICKS_PER_SECOND
+		t.gladiator_throw_by = fi
+	var rest := f.stats.cut_rule(&"gladiator_skirmish_dodge")
+	if rest > 0 and t.mark_ticks > 0 and f.gladiator_dodge_rest <= 0 and f.dodge_charges < sim.rules.dodge_charges:
+		f.dodge_charges += 1
+		f.gladiator_dodge_rest = rest * CombatSim.TICKS_PER_SECOND
+
+
+## One tick of the set bonuses' timers.
+static func cut_tick(f: FighterState) -> void:
+	f.gladiator_dodge_rest = maxi(0, f.gladiator_dodge_rest - 1)
+	if f.gladiator_throw_ticks > 0:
+		f.gladiator_throw_ticks -= 1
+		if f.gladiator_throw_ticks == 0:
+			f.gladiator_throw_by = -1
+
+
+## The checksum text of the set-bonus state.
+static func cut_snapshot(f: FighterState) -> String:
+	if f.gladiator_dodge_rest > 0 or f.gladiator_throw_ticks > 0:
+		return "|Y%d|%d|%d" % [f.gladiator_dodge_rest, f.gladiator_throw_ticks, f.gladiator_throw_by]
+	return ""
