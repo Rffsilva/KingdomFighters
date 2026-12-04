@@ -21,6 +21,7 @@ reach = 90
 half_width = 16
 push_distance = 0
 yank_px = 60
+max_targets = 1
 push_frames = 10
 is_special = true
 mana_cost = 30

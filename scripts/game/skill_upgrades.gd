@@ -345,6 +345,8 @@ static func _copy(skill: ActionData, fx: Dictionary, head: bool, depth := 0) -> 
 		a.next_action = _copy(skill.next_action, chain, false, depth + 1)
 	if depth == 0:
 		_druid_chain(a, fx)
+	if depth == 0:
+		_crusader_chain(a, fx)
 	if depth == 0 and int(fx.get("aftershock", 0)) > 0:
 		_append_aftershock(a, int(fx.aftershock))
 	if depth == 0 and fx.get("wave", false) and a.projectile != null and a.projectile.speed > 0:
@@ -515,6 +517,7 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 		_apply_zone_fx(a, fx, source)
 		_apply_wizard_fx(a, fx, source)
 		_apply_druid_fx(a, fx, source)
+		_apply_crusader_fx(a, fx, source)
 	if a.hit_status != null:
 		a.hit_status = _buff_longer(a.hit_status, int(fx.get("status", 0)))
 	elif fx.get("add_status", false) and (a.damage > 0 or a.damage_percent > 0 or a.projectile != null):
@@ -1188,3 +1191,131 @@ static func _druid_chain(a: ActionData, fx: Dictionary) -> void:
 		var bite: ActionData = tail.part2.duplicate()
 		bite.damage *= int(fx.finish_bites)
 		tail.part2 = bite
+
+
+## The Crusader's capstones and Super ideas (docs/content/skill-tree-capstones-spec.md, "Crusader"). Like the others they
+## only set fields on the copy `a` (ActionData "Crusader capstones", ProjectileData copies, tile actions named with
+## `_name_tile`); scripts/sim/crusader_rules.gd reads them, so a replica that rebuilds the Skill from `baked_fx` has
+## them too.
+static func _apply_crusader_fx(a: ActionData, fx: Dictionary, source: ActionData) -> void:
+	if int(fx.get("max_targets", 0)) > 0:
+		a.max_targets = int(fx.max_targets)
+	if fx.get("no_yank", false):
+		a.yank_px = 0
+	if int(fx.get("hit_heal", 0)) > 0:
+		a.hit_heal = int(fx.hit_heal)
+	if int(fx.get("blow_heal", 0)) > 0:
+		a.blow_heal = int(fx.blow_heal)
+	if int(fx.get("blow_more", 0)) > 0:
+		a.blow_more_percent = int(fx.blow_more)
+		a.blow_more_seconds = int(fx.get("blow_more_seconds", 8))
+	if int(fx.get("kindle", 0)) > 0:
+		a.kindle_px = int(fx.kindle)
+		a.kindle_seconds = int(fx.get("kindle_seconds", 8))
+	if int(fx.get("crush_heal", 0)) > 0:
+		a.heal_per_hit = int(fx.crush_heal)
+	if fx.get("charge_back", false) and a.move_frames > 1:
+		a.charge_back = true
+		a.move_frames *= 2
+		a.active *= 2
+	if fx.get("leap_ally", false) and a.move_frames > 0:
+		a.leap_ally = true
+	if int(fx.get("reckon", 0)) > 0:
+		a.reckon_percent = int(fx.reckon)
+	if int(fx.get("pyre", 0)) > 0:
+		a.pyre_percent = int(fx.pyre)
+		a.pyre_heal = int(fx.get("pyre_heal", 0))
+	if int(fx.get("loop_mana", 0)) > 0:
+		a.loop_mana = int(fx.loop_mana)
+	if int(fx.get("martyr", 0)) > 0:
+		a.martyr_seconds = int(fx.martyr)
+	if int(fx.get("ring_zone", 0)) > 0:
+		a.ring_zone_px = int(fx.ring_zone)
+		a.ring_zone_seconds = int(fx.get("ring_zone_seconds", 6))
+	if fx.get("no_damage", false):
+		a.damage = 0
+		a.damage_percent = 0
+		a.hit_status = null
+	if int(fx.get("rehit_cut", 0)) > 0 and a.rehit_interval > 0:
+		a.rehit_interval = maxi(2, _pct(a.rehit_interval, -int(fx.rehit_cut)))
+	if int(fx.get("pass_heal", 0)) > 0:
+		a.pass_heal = true
+		a.heal = maxi(a.heal, int(fx.pass_heal))
+		a.heal_others_only = true
+	# A damage cut for the user for a few seconds (Shield Wall): a buff, or the Skill's own buff made stronger.
+	if int(fx.get("shield", 0)) > 0:
+		var b: BuffData = a.self_buff.duplicate() if a.self_buff != null else BuffData.new()
+		if a.self_buff == null:
+			b.id = &"crusader_shield"
+			b.display_name = "Shield Wall"
+			b.duration = int(fx.get("shield_seconds", 3)) * CombatSim.TICKS_PER_SECOND
+		b.damage_taken_percent = mini(b.damage_taken_percent, 100 - int(fx.shield))
+		a.self_buff = b
+	# The zone takes less from its owner while he stands in it (Bastion): a buff its pulses renew.
+	if int(fx.get("zone_guard", 0)) > 0 and a.projectile != null and a.projectile.speed == 0:
+		var guard := BuffData.new()
+		guard.id = &"zone_guard"
+		guard.display_name = "Bastion"
+		guard.duration = 90
+		guard.damage_taken_percent = 100 - int(fx.zone_guard)
+		var z: ProjectileData = a.projectile.duplicate()
+		z.pulse_buff = guard
+		z.pulse_who = 0
+		a.projectile = z
+	# The trail gives a status to the owner and the allies on it (Vanguard).
+	var ally_status := str(fx.get("trail_ally_buff", ""))
+	if ally_status != "" and a.trail_action != null and a.trail_action.projectile != null \
+			and ResourceLoader.exists(STATUS_DIR + ally_status + ".tres"):
+		var tile: ActionData = a.trail_action.duplicate()
+		var tp: ProjectileData = tile.projectile.duplicate()
+		tp.pulse_status = load(STATUS_DIR + ally_status + ".tres")
+		tp.pulse_who = 1
+		tile.projectile = tp
+		_name_tile(tile, "trail", fx, source)
+		a.trail_action = tile
+	if int(fx.get("trail_hit_heal", 0)) > 0 and a.trail_action != null:
+		var tile: ActionData = a.trail_action.duplicate()
+		tile.hit_heal = int(fx.trail_hit_heal)
+		_name_tile(tile, "trail", fx, source)
+		a.trail_action = tile
+	if fx.get("zone_at_end", false) and a.after_zone != null:
+		a.after_zone_at_end = true
+	# The healing zone follows and mends the most wounded ally (the seraph).
+	if fx.get("after_zone_follow", false) and a.after_zone != null and a.after_zone.projectile != null:
+		var tile: ActionData = a.after_zone.duplicate()
+		var zp: ProjectileData = tile.projectile.duplicate()
+		zp.follows_ally = true
+		zp.follow_range = 700
+		tile.projectile = zp
+		_name_tile(tile, "after", fx, source)
+		a.after_zone = tile
+	# A banner planted where the movement ends: its owner and allies near it hit harder and are mended.
+	if int(fx.get("banner", 0)) > 0:
+		var tile := _plain_tile(a, "_banner")
+		tile.no_hitbox = true
+		var zp := ProjectileData.new()
+		zp.speed = 0
+		zp.spawn_distance = 0
+		zp.max_hits = 1
+		zp.lifetime = int(fx.get("banner_seconds", 8)) * CombatSim.TICKS_PER_SECOND
+		zp.radius = int(fx.get("banner_radius", 150))
+		zp.heal_pulse = int(fx.banner)
+		zp.pulse_buff = load(STATUS_DIR + "banner_blessing.tres")
+		zp.pulse_who = 1
+		tile.projectile = zp
+		_name_tile(tile, "after", fx, source)
+		a.after_zone = tile
+		a.after_zone_at_end = a.move_frames > 0
+
+
+## A Storm's last blow (the end of its next_action chain, already a copy) chains whoever it hits (Ball and Chain). Called
+## by _copy once the chain is built.
+static func _crusader_chain(a: ActionData, fx: Dictionary) -> void:
+	if int(fx.get("tether", 0)) <= 0:
+		return
+	var tail := a
+	var depth := 0
+	while tail.next_action != null and depth < 4:
+		tail = tail.next_action
+		depth += 1
+	tail.tether_seconds = int(fx.tether)

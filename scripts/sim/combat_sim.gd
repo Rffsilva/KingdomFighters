@@ -4388,7 +4388,8 @@ func _expire_projectiles() -> void:
 			continue
 		if (p.ticks_left > 0 and absi(p.pos.x) <= hw and absi(p.pos.y) <= hh
 				and (_projectile_has_targets(p) or _projectile_age(p) < PROJECTILE_LINGER_TICKS
-					or p.action.projectile.heal_pulse > 0 or p.action.zone_seconds > 0)):
+					or p.action.projectile.heal_pulse > 0 or p.action.zone_seconds > 0
+					or p.action.projectile.pulse_buff != null or p.action.projectile.pulse_status != null)):
 			kept.append(p)
 		elif p.action.projectile.rolls and p.action.projectile.rubble_px > 0 and absi(p.pos.x) <= hw and absi(p.pos.y) <= hh:
 			var data := p.action.projectile

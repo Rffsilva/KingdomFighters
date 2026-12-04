@@ -6,6 +6,7 @@ extends SceneTree
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const FLAIL: WeaponData = preload("res://data/weapons/censer_flail/censer_flail.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const SPECIALS := "res://data/specials/"
 const SUPERS := "res://data/supers/"
@@ -25,6 +26,22 @@ func _init() -> void:
 		test_hallowed_crush_heals_a_ring,
 		test_pilgrims_march_blesses_the_ground,
 		test_runs_are_deterministic,
+		test_every_special_has_three_capstones_and_a_default,
+		test_shield_wall,
+		test_blessed_road_and_burning_road,
+		test_smoke_of_peace_and_censer_swing,
+		test_kindled_blows,
+		test_prayer_for_another_and_quick_prayer,
+		test_penance,
+		test_chain_them_and_smite_from_afar_and_judged,
+		test_the_ground_capstones,
+		test_the_crush_capstones,
+		test_the_armor_and_judgment_capstones,
+		test_verdict,
+		test_the_charge_capstones,
+		test_the_hammer_capstones,
+		test_the_vow_capstones,
+		test_the_avatar_capstones,
 	]
 	if Facing.from_offset(0, 1) != SOUTH:
 		_failures.append("SOUTH is not Facing.from_offset(0, 1)")
@@ -60,6 +77,7 @@ func _super(id: String, fx: Dictionary = {}) -> ActionData:
 func _world(skill: ActionData, others: Array, str_points := 40, spirit_points := 40) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	_gauge = skill.is_gauge_move
+	player.weapon = FLAIL
 	if _gauge:
 		player.supers = [skill]
 	else:
@@ -77,6 +95,8 @@ func _world(skill: ActionData, others: Array, str_points := 40, spirit_points :=
 		stats.team = row[0]
 		stats.health_regen = false
 		stats.ai_attack_interval = 0
+		if row[0] != 1:
+			stats.max_health = 5000
 		sim.add_fighter(stats, Vector2i(row[1], row[2]), 4)
 		sim.fighters[-1].health_milli = sim.fighters[-1].max_health() * 10 * row[3]
 	sim.fighters[0].health_milli = sim.fighters[0].max_health() * 500
@@ -223,3 +243,417 @@ func test_runs_are_deterministic() -> void:
 		var sim := _world(_skill("chain_snap"), [[2, 0, 80, 100]])
 		out.append(_hits_on(_play(sim, 60), 1))
 	_check(out[0] == out[1], "the same run twice gives the same hits")
+
+
+# --- Skill trees: the Specials' capstones ---
+
+## The real Skill `id` with the fx of its tree node `node_id` baked in.
+func _cap(id: String, node_id: String) -> ActionData:
+	var base: ActionData = load(SPECIALS + id + ".tres")
+	var n := SkillUpgrades.node(base, node_id)
+	_check(not n.is_empty(), "%s has a node %s" % [id, node_id])
+	return SkillUpgrades.from_fx(base, n.get("fx", {}))
+
+
+func _cap_super(id: String, node_id: String) -> ActionData:
+	var base: ActionData = load(SUPERS + id + ".tres")
+	var n := SkillUpgrades.node(base, node_id)
+	_check(not n.is_empty(), "%s has a node %s" % [id, node_id])
+	return SkillUpgrades.from_fx(base, n.get("fx", {}))
+
+
+## `_play` with extra presses: `normals` are ticks the Combo is pressed on, `walk_from` the tick the user walks south from.
+func _go(sim: CombatSim, ticks: int, normals: Array = [], walk_from := -1) -> Array:
+	var out := []
+	for i in ticks:
+		var p := SimInput.new()
+		if _gauge:
+			p.super_move = i == 0
+		else:
+			p.special_1 = i == 0
+		p.normal = normals.has(i)
+		if i == 0:
+			p.move_dir = SOUTH
+		elif walk_from >= 0 and i >= walk_from:
+			p.move_dir = SOUTH
+		var inputs: Array[SimInput] = [p]
+		for k in sim.fighters.size() - 1:
+			inputs.append(SimInput.new())
+		sim.step(inputs)
+		for e in sim.events:
+			var c: Dictionary = e.duplicate()
+			c["at"] = i
+			out.append(c)
+	return out
+
+
+func _healed(sim: CombatSim, index: int, before: int) -> int:
+	return sim.fighters[index].health_milli - before
+
+
+func test_every_special_has_three_capstones_and_a_default() -> void:
+	var ids := ["iron_march", "ember_censer", "penitent_prayer", "chain_snap", "burning_ground", "morning_star_crush",
+		"blessed_armor", "judgment_smite", "crusaders_charge", "hammer_of_faith", "vow_of_the_martyr", "avatar_of_dawn"]
+	for id in ids:
+		var a: ActionData = load(SPECIALS + id + ".tres")
+		var caps := SkillUpgrades.capstones(a)
+		_check(caps.size() == 3, "%s has 3 capstones (%d)" % [id, caps.size()])
+		var plain_ranks := 0
+		for n in SkillUpgrades.nodes(a):
+			if not SkillUpgrades.is_capstone(n):
+				plain_ranks += int(n.ranks)
+		_check(plain_ranks == 10, "%s has 10 plain ranks (%d)" % [id, plain_ranks])
+		var default := SkillUpgrades.default_capstone(a)
+		_check(not SkillUpgrades.node(a, default).is_empty() and SkillUpgrades.is_capstone(SkillUpgrades.node(a, default)),
+			"%s names a default capstone (%s)" % [id, default])
+		for c in caps:
+			var baked := SkillUpgrades.from_fx(a, c.fx)
+			_check(baked != null and baked.baked_from == a.data_path(), "%s: %s bakes" % [id, c.id])
+
+
+func test_shield_wall() -> void:
+	var a := _cap("iron_march", "shield_wall")
+	_check(a.self_buff != null and a.self_buff.damage_taken_percent == 70, "30% less damage taken")
+	var sim := _world(a, [[2, 0, 45, 100]])
+	sim.fighters[1].stats.max_health = 5000
+	sim.fighters[1].health_milli = 5000000
+	_go(sim, 30)
+	var f := sim.fighters[0]
+	_check(f.buff != null and f.buff.id == &"crusader_shield", "the buff is on while marching")
+	_check(sim.after_defense_milli(10000, f) == sim.after_defense_milli(10000, sim.fighters[1]) * 70 / 100 or sim.after_defense_milli(10000, f) < 10000,
+		"and it cuts a blow")
+	_check(sim.fighters[1].taunt_ticks > 0, "whoever the march hits is taunted")
+	var base := _world(_skill("iron_march"), [[2, 0, 45, 100]])
+	_go(base, 30)
+	_check(base.fighters[0].buff == null and base.fighters[1].taunt_ticks == 0, "the plain march has neither")
+
+
+func test_blessed_road_and_burning_road() -> void:
+	var road := _cap("iron_march", "blessed_road")
+	_check(road.trail_action.damage == 0 and road.trail_action.projectile.heal_pulse == 10, "the road mends and no longer burns")
+	var burn := _cap("iron_march", "burning_road")
+	_check(burn.trail_action.hit_status != null and burn.trail_action.hit_status.id == &"burning", "the road burns")
+	_check(burn.trail_action.hit_heal == 2, "and mends the user per hit")
+	# A hit on the road mends the user: an enemy put on the first tile.
+	var with := _world(burn, [[2, 0, 400, 100]])
+	var without_heal := burn.duplicate()
+	without_heal.trail_action = burn.trail_action.duplicate()
+	without_heal.trail_action.hit_heal = 0
+	var plain := _world(without_heal, [[2, 0, 400, 100]])
+	for sim in [with, plain]:
+		sim.fighters[1].stats.max_health = 5000
+		sim.fighters[1].health_milli = 5000000
+		sim.fighters[1].stats.move_speed = 0
+	for i in 60:
+		for sim in [with, plain]:
+			_tick(sim, i)
+			if i == 20 and not sim.projectiles.is_empty():
+				sim.fighters[1].pos = sim.projectiles[0].pos
+	_check(with.fighters[1].status_effect != null and with.fighters[1].status_effect.id == &"burning", "the enemy on the road burns")
+	_check(with.fighters[0].health_milli > plain.fighters[0].health_milli, "and every hit mends the Crusader (%d vs %d)" % [with.fighters[0].health_milli, plain.fighters[0].health_milli])
+
+
+func test_smoke_of_peace_and_censer_swing() -> void:
+	var smoke := _cap("ember_censer", "smoke_of_peace")
+	var sim := _world(smoke, [[1, 0, 60, 40], [2, 0, 160, 100]])
+	var before := sim.fighters[1].health_milli
+	_go(sim, 110)
+	_check(_healed(sim, 1, before) > 0, "the embers mend the ally they pass")
+	var base := _world(_skill("ember_censer"), [[1, 0, 60, 40], [2, 0, 160, 100]])
+	_go(base, 110)
+	_check(_healed(base, 1, before) == 0, "the plain embers do not")
+	var swing := _cap("ember_censer", "censer_swing")
+	_check(swing.projectile == null and swing.area_radius == 100, "the arc replaces the throw")
+	var sim2 := _world(swing, [[2, 70, 40, 100]])
+	var events := _go(sim2, 110)
+	_check(_hits_on(events, 1).size() >= 1, "the arc burns the enemy beside the Crusader")
+	_check(sim2.projectiles.is_empty(), "no ember was thrown")
+
+
+func test_kindled_blows() -> void:
+	var a := _cap("ember_censer", "kindled_blows")
+	_check(a.kindle_px == 90, "kindle is baked")
+	var plain := func(skill: ActionData) -> CombatSim:
+		var sim := _world(skill, [[2, 0, 55, 100], [2, 80, 55, 100]])
+		for k in [1, 2]:
+			sim.fighters[k].stats.max_health = 5000
+			sim.fighters[k].health_milli = 5000000
+			sim.fighters[k].stats.move_speed = 0
+		return sim
+	var sim: CombatSim = plain.call(a)
+	_go(sim, 140, [112])
+	_check(sim.fighters[2].status_effect != null and sim.fighters[2].status_effect.id == &"burning",
+		"a Combo hit on the Burning enemy sets its neighbour Burning")
+	var base: CombatSim = plain.call(_skill("ember_censer"))
+	_go(base, 140, [112])
+	_check(base.fighters[2].status_effect == null, "without it the neighbour is not touched")
+
+
+func test_prayer_for_another_and_quick_prayer() -> void:
+	var a := _cap("penitent_prayer", "prayer_for_another")
+	var sim := _world(a, [[1, 60, 0, 30]])
+	var ally := sim.fighters[1].health_milli
+	var me := sim.fighters[0].health_milli
+	_go(sim, 90)
+	_check(_healed(sim, 1, ally) > 0 and sim.fighters[0].health_milli == me, "the prayer lands on the wounded ally, not on you")
+	var alone := _world(a, [])
+	var me2 := alone.fighters[0].health_milli
+	_go(alone, 90)
+	_check(alone.fighters[0].health_milli > me2, "with no one near it heals you")
+	var quick := _cap("penitent_prayer", "quick_prayer")
+	_check(quick.cast_shape == ActionData.CastShape.INSTANT and quick.cooldown_ticks == 480, "instant, 8 second cooldown")
+
+
+func test_penance() -> void:
+	var a := _cap("penitent_prayer", "penance")
+	var hits := func(skill: ActionData) -> Array:
+		var sim := _world(skill, [[2, 0, 40, 100]])
+		sim.fighters[1].stats.max_health = 5000
+		sim.fighters[1].health_milli = 5000000
+		sim.fighters[1].stats.move_speed = 0
+		return _hits_on(_go(sim, 150, [60, 100]), 1)
+	var with: Array = hits.call(a)
+	var base: Array = hits.call(_skill("penitent_prayer"))
+	_check(with.size() >= 2 and base.size() >= 2, "two Combo hits land (%s, %s)" % [with, base])
+	if with.size() >= 2 and base.size() >= 2:
+		_check(with[0] > base[0], "the first blow after the prayer hits harder (%d vs %d)" % [with[0], base[0]])
+		_check(with[1] == base[1], "and only that one (%d vs %d)" % [with[1], base[1]])
+
+
+func test_chain_them_and_smite_from_afar_and_judged() -> void:
+	var rows := [[2, 0, 60, 100], [2, 20, 70, 100], [2, -20, 80, 100]]
+	var count := func(skill: ActionData) -> int:
+		var sim := _world(skill, rows)
+		for k in [1, 2, 3]:
+			sim.fighters[k].stats.max_health = 5000
+			sim.fighters[k].health_milli = 5000000
+		var n := 0
+		var seen := {}
+		for e in _go(sim, 40):
+			if e.get("type", "") == "hit" and e.get("attacker", -1) == 0:
+				seen[e.target] = true
+		n = seen.size()
+		return n
+	_check(count.call(_skill("chain_snap")) == 1, "the plain chain yanks one enemy")
+	_check(count.call(_cap("chain_snap", "chain_them")) == 3, "Chain Them takes up to three")
+	var afar := _cap("chain_snap", "smite_from_afar")
+	_check(afar.yank_px == 0, "no yank")
+	var far := _world(afar, [[2, 0, 160, 100]])
+	var plain := _world(_skill("chain_snap"), [[2, 0, 160, 100]])
+	var got := _hits_on(_go(far, 40), 1)
+	var none := _hits_on(_go(plain, 40), 1)
+	_check(got.size() == 1 and none.is_empty(), "the holy fire falls at range the plain chain cannot reach")
+	_check(far.fighters[1].pos.y == 16000, "and the enemy stays where it stood")
+	var judged := _cap("chain_snap", "judged")
+	var sim := _world(judged, [[2, 0, 60, 100]])
+	sim.fighters[1].stats.max_health = 5000
+	sim.fighters[1].health_milli = 5000000
+	_go(sim, 30)
+	var t := sim.fighters[1]
+	_check(t.status_effect != null and t.status_effect.id == &"judged", "the yanked enemy is Judged")
+	var holy: ActionData = load(SPECIALS + "penitent_prayer.tres")
+	var melee: ActionData = load(SPECIALS + "iron_march.tres")
+	var holy_hit: ActionData = load(SPECIALS + "ember_censer.tres")
+	_check(CrusaderRules.more_percent(sim.fighters[0], t, holy_hit) == 20, "20% more holy damage")
+	_check(CrusaderRules.more_percent(sim.fighters[0], t, melee) == 0 and holy != null, "and no more melee damage")
+
+
+func test_the_ground_capstones() -> void:
+	var sanct := _cap("burning_ground", "sanctified")
+	_check(sanct.projectile.heal_pulse == 16, "twice the heal")
+	var heal_in := func(skill: ActionData) -> int:
+		var sim := _world(skill, [[1, 40, 0, 40]])
+		var before := sim.fighters[1].health_milli
+		_go(sim, 130)
+		return _healed(sim, 1, before)
+	_check(heal_in.call(sanct) > heal_in.call(_skill("burning_ground")), "the ally on the ground is mended more")
+	var bastion := _cap("burning_ground", "bastion")
+	var sim := _world(bastion, [])
+	_go(sim, 150)
+	var f := sim.fighters[0]
+	_check(f.buff != null and f.buff.id == &"zone_guard", "standing on the ground gives the guard")
+	_check(sim.after_defense_milli(10000, f) < sim.after_defense_milli(10000, _world(_skill("burning_ground"), []).fighters[0]),
+		"and a blow lands lighter")
+	var march := _cap("burning_ground", "marching_ground")
+	_check(march.projectile.motion == ProjectileData.Motion.ORBIT, "the ground follows")
+	var sim2 := _world(march, [])
+	_go(sim2, 120, [], 100)
+	var near := false
+	for p in sim2.projectiles:
+		near = near or (p.pos - sim2.fighters[0].pos).length_squared() < 40 * 40 * 10000
+	_check(near, "the ground is where the Crusader walked to")
+
+
+func test_the_crush_capstones() -> void:
+	var crater := _cap("morning_star_crush", "crater")
+	_check(crater.heal == 0 and crater.area_radius == 160, "no ring, twice as wide")
+	var sim := _world(crater, [[1, 0, 90, 40], [2, 0, 130, 100]])
+	sim.fighters[2].stats.max_health = 5000
+	sim.fighters[2].health_milli = 5000000
+	var ally := sim.fighters[1].health_milli
+	var hits := _hits_on(_go(sim, 60), 2)
+	_check(hits.size() == 1 and _healed(sim, 1, ally) == 0, "it crushes farther and heals no one")
+	var wide := _cap("morning_star_crush", "wide_blessing")
+	var heal_at := func(skill: ActionData) -> int:
+		var s := _world(skill, [[1, 170, 0, 40], [2, 0, 40, 100]])
+		var before := s.fighters[1].health_milli
+		_go(s, 60)
+		return _healed(s, 1, before)
+	_check(heal_at.call(wide) > 0 and heal_at.call(_skill("morning_star_crush")) == 0, "the ring reaches an ally 170 px away")
+	var faith := _cap("morning_star_crush", "crush_of_faith")
+	var total := func(skill: ActionData) -> int:
+		var s := _world(skill, [[1, 60, 0, 30], [2, 0, 40, 100], [2, 30, 50, 100]])
+		for k in [2, 3]:
+			s.fighters[k].stats.max_health = 5000
+			s.fighters[k].health_milli = 5000000
+		var before := s.fighters[1].health_milli
+		_go(s, 60)
+		return _healed(s, 1, before)
+	_check(total.call(faith) > total.call(_skill("morning_star_crush")), "more enemies crushed, a bigger heal")
+
+
+func test_the_armor_and_judgment_capstones() -> void:
+	var shared := _cap("blessed_armor", "shared_blessing")
+	var sim := _world(shared, [[1, 100, 0, 100]])
+	_go(sim, 90)
+	_check(sim.fighters[1].buff != null, "an ally within 150 px gets the blessing too")
+	var thorns := _cap("blessed_armor", "thorns_of_faith")
+	_check(thorns.self_buff.thorns_status != null and thorns.self_buff.thorns_status.id == &"burning", "thorns burn")
+	var quick := _cap("blessed_armor", "quick_blessing")
+	_check(quick.cast_shape == ActionData.CastShape.INSTANT and quick.cooldown_ticks == 600, "quick blessing")
+	var three := _cap("judgment_smite", "three_judgments")
+	var s3 := _world(three, [[2, 0, 100, 100], [2, 60, 120, 100], [2, -60, 140, 100]])
+	for k in [1, 2, 3]:
+		s3.fighters[k].stats.max_health = 5000
+		s3.fighters[k].health_milli = 5000000
+	var seen := {}
+	for e in _go(s3, 60):
+		if e.get("type", "") == "hit" and e.get("attacker", -1) == 0:
+			seen[e.target] = true
+	_check(seen.size() == 3, "three pillars (%s)" % [seen.keys()])
+	var sentence := _cap("judgment_smite", "sentence")
+	var s := _world(sentence, [[2, 0, 100, 100]])
+	s.fighters[1].stats.max_health = 5000
+	s.fighters[1].health_milli = 5000000
+	_go(s, 40)
+	_check(s.fighters[1].taunt_ticks > 120, "the pinned enemy is taunted for 5 seconds")
+
+
+func test_verdict() -> void:
+	var a := _cap("judgment_smite", "verdict")
+	var run := func(skill: ActionData) -> Array:
+		var sim := _world(skill, [[2, 0, 45, 100]])
+		sim.fighters[1].stats.max_health = 5000
+		sim.fighters[1].health_milli = 5000000
+		sim.fighters[1].stats.move_speed = 0
+		return _go(sim, 110, [60])
+	var with: Array = run.call(a)
+	var base: Array = run.call(_skill("judgment_smite"))
+	var echoes := func(events: Array) -> int:
+		return events.filter(func(e): return e.get("type", "") == "echo").size()
+	_check(echoes.call(with) == 1 and echoes.call(base) == 0, "the Combo on the pinned enemy adds the pillar's damage once")
+
+
+func test_the_charge_capstones() -> void:
+	var vanguard := _cap("crusaders_charge", "vanguard")
+	var sim := _world(vanguard, [[1, 10, 0, 100]])
+	sim.fighters[1].stats.move_speed = 0
+	for i in 110:
+		_tick(sim, i)
+		if i == 24 and not sim.projectiles.is_empty():
+			sim.fighters[1].pos = sim.projectiles[0].pos
+	_check(sim.fighters[1].status_effect != null and sim.fighters[1].status_effect.id == &"uplifted", "an ally on the trail is uplifted")
+	var base := _world(_skill("crusaders_charge"), [[1, 10, 0, 100]])
+	for i in 110:
+		_tick(base, i)
+		if i == 24 and not base.projectiles.is_empty():
+			base.fighters[1].pos = base.projectiles[0].pos
+	_check(base.fighters[1].status_effect == null, "the plain trail does nothing for them")
+	var back := _cap("crusaders_charge", "charge_back")
+	_check(back.charge_back and back.move_frames == 36, "the charge is out and back")
+	var s := _world(back, [])
+	_go(s, 120)
+	_check(absi(s.fighters[0].pos.y) < 1500, "the Crusader is back where he started (%s)" % [s.fighters[0].pos])
+	var plain := _world(_skill("crusaders_charge"), [])
+	_go(plain, 120)
+	_check(plain.fighters[0].pos.y > 10000, "the plain charge ends far away (%s)" % [plain.fighters[0].pos])
+	var mercy := _cap("crusaders_charge", "trail_of_mercy")
+	_check(mercy.trail_action.damage == 0 and mercy.trail_action.projectile.heal_pulse == 10, "mercy")
+
+
+func test_the_hammer_capstones() -> void:
+	var leap := _cap("hammer_of_faith", "guardians_leap")
+	var sim := _world(leap, [[1, 0, 60, 100], [2, 40, 90, 100]])
+	sim.fighters[2].stats.max_health = 5000
+	sim.fighters[2].health_milli = 5000000
+	_go(sim, 90)
+	_check(sim.fighters[0].pos.y < 5000, "the Crusader lands short of the ally, not past (%s)" % [sim.fighters[0].pos])
+	_check(sim.fighters[2].taunt_ticks > 0, "and everything round the crater is taunted")
+	var plain := _world(_skill("hammer_of_faith"), [[1, 0, 60, 100]])
+	_go(plain, 90)
+	_check(plain.fighters[0].pos.y > 10000, "the plain leap overshoots (%s)" % [plain.fighters[0].pos])
+	var dawn := _cap("hammer_of_faith", "dawn_crater")
+	var s := _world(dawn, [[1, 0, 195, 30]])
+	var before := s.fighters[1].health_milli
+	_go(s, 140)
+	_check(_healed(s, 1, before) > 0, "an ally in the landing crater is mended")
+	var b := _world(_skill("hammer_of_faith"), [[1, 0, 195, 30]])
+	_go(b, 140)
+	_check(_healed(b, 1, before) == 0, "the plain hammer mends no one")
+	var meteor := _cap("hammer_of_faith", "meteor")
+	var base := _skill("hammer_of_faith")
+	_check(meteor.startup == base.startup + 40 and meteor.area_radius == base.area_radius * 2 and meteor.damage_percent > base.damage_percent * 19 / 10,
+		"a longer wind-up, twice the crater, twice the blow")
+
+
+func test_the_vow_capstones() -> void:
+	var unbroken := _cap("vow_of_the_martyr", "unbroken_vow")
+	_check(unbroken.active == 48, "the stance lasts twice as long")
+	var other := _cap("vow_of_the_martyr", "vow_for_another")
+	var sim := _world(other, [[1, 60, 0, 30]])
+	var ally := sim.fighters[1].health_milli
+	var me := sim.fighters[0].health_milli
+	_go(sim, 20)
+	_check(_healed(sim, 1, ally) > 0 and sim.fighters[0].health_milli == me, "the ally gets the heal")
+	var reck := _cap("vow_of_the_martyr", "reckoning")
+	var run := func(skill: ActionData) -> Array:
+		var s := _world(skill, [[2, 0, 45, 100]])
+		s.fighters[1].stats.max_health = 5000
+		s.fighters[1].health_milli = 5000000
+		s.fighters[1].stats.move_speed = 0
+		var out := []
+		for i in 90:
+			_tick(s, i)
+			if i == 10:
+				s.fighters[0].health_milli -= 30000  # a blow taken during the stance
+			for e in s.events:
+				out.append(e.duplicate())
+		return out
+	var with: Array = run.call(reck)
+	var base: Array = run.call(_skill("vow_of_the_martyr"))
+	var bonus := with.filter(func(e): return e.get("type", "") == "echo")
+	_check(bonus.size() == 1 and int(bonus[0].damage) >= 55, "the answer adds twice the 30 taken (%s)" % [bonus])
+	_check(base.filter(func(e): return e.get("type", "") == "echo").is_empty(), "the plain vow adds nothing")
+
+
+func test_the_avatar_capstones() -> void:
+	var stone := _cap("avatar_of_dawn", "wings_of_stone")
+	_check(stone.push_distance == 0, "no knockback")
+	var s := _world(stone, [[2, 0, 80, 100]])
+	s.fighters[1].stats.max_health = 5000
+	s.fighters[1].health_milli = 5000000
+	_go(s, 140)
+	_check(s.fighters[1].taunt_ticks > 0, "the burst taunts")
+	var mercy := _cap("avatar_of_dawn", "wings_of_mercy")
+	var run := func(skill: ActionData) -> int:
+		var sim := _world(skill, [[1, 160, 0, 30]])
+		var before := sim.fighters[1].health_milli
+		_go(sim, 140)
+		return _healed(sim, 1, before)
+	_check(run.call(mercy) > 0 and run.call(_skill("avatar_of_dawn")) == 0, "the heal reaches an ally 160 px away")
+	var second := _cap("avatar_of_dawn", "second_dawn")
+	var sim := _world(second, [[2, 0, 80, 100]])
+	sim.fighters[1].stats.max_health = 5000
+	sim.fighters[1].health_milli = 5000000
+	var hits := _hits_on(_go(sim, 340), 1)
+	_check(hits.size() == 2, "the burst repeats (%s)" % [hits])

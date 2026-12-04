@@ -1,0 +1,1026 @@
+{
+ "styles": {
+  "crusader": [
+   {
+    "id": "templar",
+    "name": "Templar",
+    "text": "Strength: stand in front, hold the line."
+   },
+   {
+    "id": "chaplain",
+    "name": "Chaplain",
+    "text": "Spirit: heals and holy fire."
+   },
+   {
+    "id": "zeal",
+    "name": "Zeal",
+    "text": "Fused: your blows heal and your prayers strike."
+   }
+  ]
+ },
+ "trees": {
+  "res://data/specials/iron_march.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Heavier March",
+     "text": "The march and the blessed ground hit 10% harder a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Light Pack",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Ground",
+     "text": "The blessed ground is 12% wider a rank.",
+     "fx": {
+      "trail_span": 12
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "long",
+     "name": "Longer Blessing",
+     "text": "The blessed ground lasts 20% longer a rank.",
+     "fx": {
+      "trail_seconds": 20
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "shield_wall",
+     "name": "Shield Wall",
+     "text": "For 3 seconds from the start of the march you take 30% less damage, and whoever you hit must attack you for 4 seconds.",
+     "fx": {
+      "shield": 30,
+      "shield_seconds": 3,
+      "taunt": 4
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "templar"
+    },
+    {
+     "id": "blessed_road",
+     "name": "Blessed Road",
+     "text": "The ground no longer burns: it mends 10 Health a second to everyone standing on it.",
+     "fx": {
+      "trail_heal": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "chaplain"
+    },
+    {
+     "id": "burning_road",
+     "name": "Burning Road",
+     "text": "The ground sets enemies Burning, and every hit on one mends you 2 Health.",
+     "fx": {
+      "trail_status": "burning",
+      "trail_hit_heal": 2
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "zeal"
+    }
+   ],
+   "default_capstone": "burning_road"
+  },
+  "res://data/specials/ember_censer.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Hotter Embers",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Cooler Censer",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Embers",
+     "text": "The embers are 12% wider a rank.",
+     "fx": {
+      "span": 12
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "burn",
+     "name": "Slow Burn",
+     "text": "The Burning lasts 20% longer a rank.",
+     "fx": {
+      "status": 20
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "smoke_of_peace",
+     "name": "Smoke of Peace",
+     "text": "Allies the embers pass through are healed for 60% of the damage the embers deal.",
+     "fx": {
+      "ally_heal_percent": 60
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "chaplain"
+    },
+    {
+     "id": "censer_swing",
+     "name": "Censer Swing",
+     "text": "No throw: the censer swings in a burning arc 100 pixels round you.",
+     "fx": {
+      "around": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "templar"
+    },
+    {
+     "id": "kindled_blows",
+     "name": "Kindled Blows",
+     "text": "For 8 seconds your Combo and Unique hits on a Burning enemy set every enemy within 90 pixels of it Burning too.",
+     "fx": {
+      "kindle": 90,
+      "kindle_seconds": 8
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "zeal"
+    }
+   ],
+   "default_capstone": "kindled_blows"
+  },
+  "res://data/specials/penitent_prayer.tres": {
+   "nodes": [
+    {
+     "id": "mend",
+     "name": "Deeper Prayer",
+     "text": "+10% healing a rank.",
+     "fx": {
+      "heal": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Humble Prayer",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "steady",
+     "name": "Steady Footing",
+     "text": "The steadier footing lasts 15% longer a rank.",
+     "fx": {
+      "buff": 15
+     },
+     "parent": "mend",
+     "ranks": 2
+    },
+    {
+     "id": "swift",
+     "name": "Swift Prayer",
+     "text": "The prayer takes 10% less time a rank.",
+     "fx": {
+      "cast_time": -10
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "prayer_for_another",
+     "name": "Prayer for Another",
+     "text": "The prayer heals the most wounded ally within reach instead of you (you, when no one is near).",
+     "fx": {
+      "heal_lowest": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "chaplain"
+    },
+    {
+     "id": "quick_prayer",
+     "name": "Quick Prayer",
+     "text": "No cast bar: the prayer comes at once, with an 8 second cooldown.",
+     "fx": {
+      "instant": true,
+      "cooldown": 480
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    },
+    {
+     "id": "penance",
+     "name": "Penance",
+     "text": "For 10 seconds your next Combo or Unique hit does 50% more damage.",
+     "fx": {
+      "blow_more": 50,
+      "blow_more_seconds": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "zeal"
+    }
+   ],
+   "default_capstone": "penance"
+  },
+  "res://data/specials/chain_snap.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Heavier Chain",
+     "text": "+10% damage a rank (both parts).",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Light Chain",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "reach",
+     "name": "Longer Chain",
+     "text": "The chain reaches 12% farther a rank.",
+     "fx": {
+      "range": 12
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "wide",
+     "name": "Wider Sweep",
+     "text": "The chain sweeps 25% wider a rank.",
+     "fx": {
+      "span": 25
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "chain_them",
+     "name": "Chain Them",
+     "text": "The chain sweeps twice as wide and yanks up to three enemies, the nearest first. Costs 10 more Mana.",
+     "fx": {
+      "max_targets": 3,
+      "span": 100,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "templar"
+    },
+    {
+     "id": "smite_from_afar",
+     "name": "Smite from Afar",
+     "text": "No yank: the chain reaches 60% farther and the holy fire falls where it ends. Costs 5 more Mana.",
+     "fx": {
+      "no_yank": true,
+      "range": 60,
+      "mana_add": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "chaplain"
+    },
+    {
+     "id": "judged",
+     "name": "Judged",
+     "text": "The yanked enemy is Judged for 4 seconds: it takes 20% more holy damage.",
+     "fx": {
+      "set_status": "judged"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "zeal"
+    }
+   ],
+   "default_capstone": "judged"
+  },
+  "res://data/specials/burning_ground.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Hotter Ground",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Humble Ground",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Ground",
+     "text": "The ground is 12% wider a rank.",
+     "fx": {
+      "span": 12
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "long",
+     "name": "Longer Vigil",
+     "text": "The ground lasts 15% longer a rank.",
+     "fx": {
+      "zone_long": 15
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "sanctified",
+     "name": "Sanctified",
+     "text": "The ground mends 16 Health a second, twice as much.",
+     "fx": {
+      "zone_heal": 16
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "chaplain"
+    },
+    {
+     "id": "bastion",
+     "name": "Bastion",
+     "text": "You take 30% less damage while you stand on the ground.",
+     "fx": {
+      "zone_guard": 30
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "templar"
+    },
+    {
+     "id": "marching_ground",
+     "name": "Marching Ground",
+     "text": "The ground stays on you and follows you wherever you walk.",
+     "fx": {
+      "follow": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "zeal"
+    }
+   ],
+   "default_capstone": "sanctified"
+  },
+  "res://data/specials/morning_star_crush.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Heavier Crush",
+     "text": "+10% damage a rank (both parts).",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Light Crush",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Crush",
+     "text": "The crush is 10% wider a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "stagger",
+     "name": "Longer Stagger",
+     "text": "The Stagger lasts 20% longer a rank.",
+     "fx": {
+      "status": 20
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "crater",
+     "name": "Crater",
+     "text": "No healing ring: the crush is twice as wide and the Stagger lasts 50% longer.",
+     "fx": {
+      "span": 100,
+      "heal": -100,
+      "status": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "templar"
+    },
+    {
+     "id": "wide_blessing",
+     "name": "Wide Blessing",
+     "text": "The ring of light is twice as wide (220 pixels).",
+     "fx": {
+      "heal_radius": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "chaplain"
+    },
+    {
+     "id": "crush_of_faith",
+     "name": "Crush of Faith",
+     "text": "Every enemy the crush hits adds half of the ring's heal again.",
+     "fx": {
+      "crush_heal": 50
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "zeal"
+    }
+   ],
+   "default_capstone": "crush_of_faith"
+  },
+  "res://data/specials/blessed_armor.tres": {
+   "nodes": [
+    {
+     "id": "mend",
+     "name": "Deeper Blessing",
+     "text": "+15% healing a rank.",
+     "fx": {
+      "heal": 15
+     },
+     "parent": "",
+     "ranks": 2
+    },
+    {
+     "id": "thrift",
+     "name": "Humble Armor",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "long",
+     "name": "Longer Blessing",
+     "text": "The blessing lasts 15% longer a rank.",
+     "fx": {
+      "buff": 15
+     },
+     "parent": "thrift",
+     "ranks": 3
+    },
+    {
+     "id": "swift",
+     "name": "Swift Blessing",
+     "text": "The blessing takes 10% less time a rank.",
+     "fx": {
+      "cast_time": -10
+     },
+     "parent": "mend",
+     "ranks": 2
+    },
+    {
+     "id": "shared_blessing",
+     "name": "Shared Blessing",
+     "text": "Allies within 150 pixels get the blessing too. Costs 15 more Mana.",
+     "fx": {
+      "buff_radius": 150,
+      "mana_add": 15
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "chaplain"
+    },
+    {
+     "id": "thorns_of_faith",
+     "name": "Thorns of Faith",
+     "text": "Whoever hits you is set Burning while the blessing lasts.",
+     "fx": {
+      "buff_thorns": "burning"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "templar"
+    },
+    {
+     "id": "quick_blessing",
+     "name": "Quick Blessing",
+     "text": "No cast bar: the blessing comes at once, with a 10 second cooldown.",
+     "fx": {
+      "instant": true,
+      "cooldown": 600
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    }
+   ],
+   "default_capstone": "thorns_of_faith"
+  },
+  "res://data/specials/judgment_smite.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Heavier Judgment",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Humble Judgment",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "pin",
+     "name": "Longer Pin",
+     "text": "The Root lasts 20% longer a rank.",
+     "fx": {
+      "status": 20
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Swift Justice",
+     "text": "The cooldown is 10% shorter a rank.",
+     "fx": {
+      "cooldown_cut": 10
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "three_judgments",
+     "name": "Three Judgments",
+     "text": "Pillars fall on the three nearest enemies, 60% of the damage each. Costs 15 more Mana.",
+     "fx": {
+      "shots": 3,
+      "shot_percent": 60,
+      "mana_add": 15
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "chaplain"
+    },
+    {
+     "id": "sentence",
+     "name": "Sentence",
+     "text": "Whoever is pinned must attack you for 5 seconds, the Root and after it.",
+     "fx": {
+      "taunt": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "templar"
+    },
+    {
+     "id": "verdict",
+     "name": "Verdict",
+     "text": "For 6 seconds your next Combo or Unique hit on the pinned enemy adds the pillar's damage again.",
+     "fx": {
+      "echo_seconds": 6,
+      "echo_percent": 100,
+      "echo_need": "rooted",
+      "echo_hits": 1
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "zeal"
+    }
+   ],
+   "default_capstone": "verdict"
+  },
+  "res://data/specials/crusaders_charge.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Heavier Charge",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Light Charge",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "fire",
+     "name": "Hotter Fire",
+     "text": "The trail burns 15% harder a rank.",
+     "fx": {
+      "trail_damage": 15
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "long",
+     "name": "Longer Fire",
+     "text": "The trail lasts 20% longer a rank.",
+     "fx": {
+      "trail_seconds": 20
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "vanguard",
+     "name": "Vanguard",
+     "text": "You and the allies on the trail run 30% faster while they stand on it.",
+     "fx": {
+      "trail_ally_buff": "uplifted"
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "templar"
+    },
+    {
+     "id": "trail_of_mercy",
+     "name": "Trail of Mercy",
+     "text": "The trail mends 10 Health a second to everyone on it, in place of burning.",
+     "fx": {
+      "trail_heal": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "chaplain"
+    },
+    {
+     "id": "charge_back",
+     "name": "Charge Back",
+     "text": "The charge runs out and comes back along the same line to where you started. Costs 10 more Mana.",
+     "fx": {
+      "charge_back": true,
+      "mana_add": 10
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": ""
+    }
+   ],
+   "default_capstone": "vanguard"
+  },
+  "res://data/specials/hammer_of_faith.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Heavier Hammer",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Light Hammer",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "wide",
+     "name": "Wider Crater",
+     "text": "The crater is 10% wider a rank.",
+     "fx": {
+      "span": 10
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "stagger",
+     "name": "Longer Stagger",
+     "text": "The Stagger lasts 20% longer a rank.",
+     "fx": {
+      "status": 20
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "guardians_leap",
+     "name": "Guardian's Leap",
+     "text": "The leap lands on the nearest ally within 320 pixels (where you aim, when none), and everything around the crater must attack you for 4 seconds. Costs 5 more Mana.",
+     "fx": {
+      "leap_ally": true,
+      "taunt": 4,
+      "mana_add": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "templar"
+    },
+    {
+     "id": "dawn_crater",
+     "name": "Dawn Crater",
+     "text": "The crater heals allies inside it 8 Health a second for 4 seconds.",
+     "fx": {
+      "after_zone_heal": 8,
+      "after_zone_seconds": 4,
+      "zone_at_end": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "chaplain"
+    },
+    {
+     "id": "meteor",
+     "name": "Meteor",
+     "text": "A longer wind-up (about 0.7 seconds more): the crater is twice as wide and the blow twice as strong. Costs 15 more Mana.",
+     "fx": {
+      "startup": 40,
+      "span": 100,
+      "damage": 100,
+      "mana_add": 15
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "zeal"
+    }
+   ],
+   "default_capstone": "dawn_crater"
+  },
+  "res://data/specials/vow_of_the_martyr.tres": {
+   "nodes": [
+    {
+     "id": "mend",
+     "name": "Deeper Vow",
+     "text": "+10% healing a rank.",
+     "fx": {
+      "heal": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Humble Vow",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "cool",
+     "name": "Swift Vow",
+     "text": "The cooldown is 10% shorter a rank.",
+     "fx": {
+      "cooldown_cut": 10
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "answer",
+     "name": "Harder Answer",
+     "text": "The final swing hits 15% harder a rank.",
+     "fx": {
+      "damage": 15
+     },
+     "parent": "mend",
+     "ranks": 2
+    },
+    {
+     "id": "unbroken_vow",
+     "name": "Unbroken Vow",
+     "text": "The stance lasts twice as long.",
+     "fx": {
+      "lasting": 100
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "templar"
+    },
+    {
+     "id": "vow_for_another",
+     "name": "Vow for Another",
+     "text": "An ally near you gets the heal (the most wounded in reach); you stay the one everything you hit must attack.",
+     "fx": {
+      "heal_lowest": true,
+      "heal_others_only": true
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "chaplain"
+    },
+    {
+     "id": "reckoning",
+     "name": "Reckoning",
+     "text": "The final swing adds twice the damage you took during the stance.",
+     "fx": {
+      "reckon": 200
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "zeal"
+    }
+   ],
+   "default_capstone": "reckoning"
+  },
+  "res://data/specials/avatar_of_dawn.tres": {
+   "nodes": [
+    {
+     "id": "hard",
+     "name": "Hotter Dawn",
+     "text": "+10% damage a rank.",
+     "fx": {
+      "damage": 10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "thrift",
+     "name": "Humble Dawn",
+     "text": "10% less Mana a rank.",
+     "fx": {
+      "cost": -10
+     },
+     "parent": "",
+     "ranks": 3
+    },
+    {
+     "id": "mend",
+     "name": "Brighter Wings",
+     "text": "+10% healing a rank.",
+     "fx": {
+      "heal": 10
+     },
+     "parent": "hard",
+     "ranks": 2
+    },
+    {
+     "id": "cool",
+     "name": "Swift Dawn",
+     "text": "The cooldown is 10% shorter a rank.",
+     "fx": {
+      "cooldown_cut": 10
+     },
+     "parent": "thrift",
+     "ranks": 2
+    },
+    {
+     "id": "wings_of_stone",
+     "name": "Wings of Stone",
+     "text": "No knockback: everything the burst hits must attack you for 5 seconds.",
+     "fx": {
+      "knock": -100,
+      "taunt": 5
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "templar"
+    },
+    {
+     "id": "wings_of_mercy",
+     "name": "Wings of Mercy",
+     "text": "The heal reaches every ally within 170 pixels.",
+     "fx": {
+      "heal_radius_set": 170
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "chaplain"
+    },
+    {
+     "id": "second_dawn",
+     "name": "Second Dawn",
+     "text": "3 seconds later the burst repeats at 60% of its damage and heal.",
+     "fx": {
+      "pulses": 2,
+      "pulse_percent": 60,
+      "pulse_interval": 180
+     },
+     "parent": "",
+     "ranks": 1,
+     "capstone": true,
+     "style": "zeal"
+    }
+   ],
+   "default_capstone": "second_dawn"
+  }
+ }
+}
