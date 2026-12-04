@@ -344,9 +344,14 @@ func _styles() -> Array:
 	if sheet != null:
 		arch = str(sheet.archetype)
 	var all: Dictionary = SkillUpgrades.data().get("styles", {})
+	var wanted := {}
+	for n in SkillUpgrades.capstones(skill):
+		wanted[str(n.get("style", ""))] = true
 	if all.has(arch):
-		return all[arch]
-	# no class known: the one that lists this style
+		for st in all[arch]:
+			if wanted.has(str(st.id)):
+				return all[arch]
+	# no class known, or a Skill of another class: the class that lists this style
 	for a in all:
 		for st in all[a]:
 			for n in SkillUpgrades.capstones(skill):
