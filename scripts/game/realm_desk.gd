@@ -125,10 +125,14 @@ func begin_attack(territory: int, done: Callable) -> void:
 	if not is_online():
 		var account := _load()
 		var why := account.realm.realm_begin_attack(territory, _now(), REALM)
+		# The waiting siege kits go with the attack (Trades step 3).
+		var kit: Dictionary = REALM.defender_kit(territory).duplicate() if why == "" else {}
+		if why == "":
+			kit["kits"] = account.realm.use_kits()
 		AccountStore.save(account, account_path)
 		_state = account.realm
 		_known = true
-		done.call(why, REALM.defender_kit(territory) if why == "" else {})
+		done.call(why, kit)
 		return
 	_ask({"op": "realm_attack", "territory": territory}, func(a: Dictionary):
 		if a.get("ok", false):

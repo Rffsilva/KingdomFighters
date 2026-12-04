@@ -49,6 +49,7 @@ const TREE: PassiveTreeConfig = preload("res://data/kingdom/passive_tree.tres")
 const KINGDOM_CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
 const CASTLE_CFG: CastleConfig = preload("res://data/kingdom/castle_config.tres")
 const TRADE: TradeConfig = preload("res://data/kingdom/trade_config.tres")
+const REALM_CFG: RealmConfig = preload("res://data/kingdom/realm_config.tres")
 ## Work (docs/design/trades.md): member -> {carry: {kind: millionths not yet paid}, shift: {yard, start, ends} or {},
 ## session: {yard, start, last} of the last work session (one ledger line), week: {w, name, renown, goods, built}}.
 var work: Dictionary = {}
@@ -58,6 +59,10 @@ const WORK := "work"
 var feasts: Array = []
 var pot: Dictionary = {}
 var fed: Dictionary = {}
+## The Armourer (Trades step 3): the siege kits waiting for the next siege, and the millionths of strokes the bench holds
+## towards the next one.
+var siege_kits := 0
+var bench_fill := 0
 
 
 # --- The passive tree (docs/design/castle-management.md, section 5): one tree for the Kingdom, every member gains ---
@@ -706,6 +711,8 @@ func _work_rec(member: String) -> Dictionary:
 
 ## The yard's building level (0 for the scaffold, which has no building).
 func yard_level(yard: StringName, trade: TradeConfig = TRADE) -> int:
+	if yard == TradeConfig.POND:
+		return 1
 	var good := trade.good_of(yard)
 	return building_level(CastleConfig.producer_of(good)) if good != &"" else 0
 
@@ -724,7 +731,7 @@ func _work_units(rec: Dictionary, kind: String, micro: int) -> int:
 ## settles and ends the member's shift.
 func work_stroke(member: String, yard: StringName, strokes: int, clean: int, level: int, others: int, at: int,
 		castle: CastleConfig, config: KingdomConfig, trade: TradeConfig = TRADE, name := "", percent := 100) -> Dictionary:
-	var out := {"goods": 0, "good": "", "seconds": 0, "renown": 0, "xp": 0, "strokes": 0}
+	var out := {"goods": 0, "good": "", "seconds": 0, "renown": 0, "xp": 0, "strokes": 0, "gold": 0}
 	if not trade.has_yard(yard) or strokes <= 0:
 		return out
 	if percent >= 100:
@@ -740,7 +747,25 @@ func work_stroke(member: String, yard: StringName, strokes: int, clean: int, lev
 	var own_goods := 0
 	var own_built := 0
 	var own_feasts := 0
-	if yard == TradeConfig.HEARTH:
+	var own_gold := 0
+	var own_kits := 0
+	if yard == TradeConfig.STALL:
+		own_gold = _work_units(rec, "gold", (trade.merchant_base_per_hour + trade.merchant_per_town_per_hour * market_towns()) * scale / trade.strokes_per_hour())
+		if own_gold > 0:
+			treasury += own_gold
+		out["gold"] = int(out.get("gold", 0)) + own_gold
+	elif yard == TradeConfig.BENCH:
+		var made := _armour(rec, scale, castle, trade)
+		out["timber"] = int(made.timber)
+		out["stone"] = int(made.stone)
+		out["kits"] = int(made.kits)
+		out["blocked"] = str(made.blocked)
+		own_kits = int(made.kits)
+		if int(made.scale) <= 0:
+			return out
+		strokes = maxi(1, (strokes * int(made.scale) + scale - 1) / scale)
+		scale = int(made.scale)
+	elif yard == TradeConfig.HEARTH:
 		var cooked := _cook(rec, name, scale, at, castle, trade)
 		out["food"] = int(cooked.food)
 		out["feasts"] = int(cooked.feasts)
@@ -756,7 +781,7 @@ func work_stroke(member: String, yard: StringName, strokes: int, clean: int, lev
 		own_goods = int(stored.get(str(good), 0))
 		out.goods = int(out.goods) + own_goods
 		out.good = str(good)
-	else:
+	elif yard == TradeConfig.BUILD_YARD:
 		var secs := _work_units(rec, "seconds", trade.stroke_seconds * trade.build_percent * scale / 100)
 		own_built = _hammer(secs, at, castle)
 		out.seconds = int(out.seconds) + own_built
@@ -766,8 +791,10 @@ func work_stroke(member: String, yard: StringName, strokes: int, clean: int, lev
 	out.renown = int(out.renown) + gain
 	out.xp = int(out.xp) + _work_units(rec, "xp", strokes * trade.xp_per_stroke * 1000000 * percent / 100)
 	out.strokes = int(out.strokes) + strokes
-	_tally_work(member, name, own_goods, own_built, at, trade, own_feasts)
+	_tally_work(member, name, own_goods, own_built, at, trade, own_feasts, own_gold, own_kits)
 	_work_line(member, name, yard, gain, at, config, trade)
+	if own_gold > 0:
+		_gold_line(name, yard, own_gold, at, config, trade)
 	return out
 
 
@@ -802,6 +829,86 @@ func _work_line(member: String, name: String, yard: StringName, renown_gain: int
 				return
 	rec.session = {"yard": str(yard), "start": at, "last": at}
 	_note(name, WORK, renown_gain, trade.name_of(yard), at, config)
+
+
+## The Merchant's gold is its own ledger line per session (kind work, what "<yard> gold"), the amount in gold.
+func _gold_line(name: String, yard: StringName, gold: int, at: int, config: KingdomConfig, trade: TradeConfig) -> void:
+	var what := "%s gold" % trade.name_of(yard)
+	for i in range(ledger.size() - 1, maxi(ledger.size() - 6, -1), -1):
+		var line: Dictionary = ledger[i]
+		if str(line.kind) == WORK and str(line.what) == what and str(line.who) == name and at - int(line.at) <= trade.session_gap_seconds:
+			line["amount"] = int(line.amount) + gold
+			line["at"] = at
+			return
+	_note(name, WORK, gold, what, at, config)
+
+
+## Market towns the Kingdom holds on the realm map, a capital counting as two.
+func market_towns(realm_cfg: RealmConfig = REALM_CFG) -> int:
+	var n := 0
+	for t in map.held:
+		match realm_cfg.kind_of(int(t)):
+			"market_town": n += 1
+			RealmConfig.CAPITAL: n += 2
+	return n
+
+
+# --- The Armourer (Trades step 3) ---
+
+## The strokes' fill of the bench: each stroke takes Timber and Stone from the stores (whole units, rounded up, the credit
+## left over pays the next stroke's start) and fills the kit; a full kit joins the waiting ones. Returns {scale (used), timber,
+## stone, kits, blocked ("", "goods" or "rack")}.
+func _armour(rec: Dictionary, scale: int, castle: CastleConfig, trade: TradeConfig) -> Dictionary:
+	var out := {"scale": 0, "timber": 0, "stone": 0, "kits": 0, "blocked": ""}
+	var full := trade.kit_full()
+	var cost := {"timber": trade.kit_cost_micro(&"timber", building_level(CastleConfig.producer_of(&"timber")), castle),
+		"stone": trade.kit_cost_micro(&"stone", building_level(CastleConfig.producer_of(&"stone")), castle)}
+	var left := scale
+	while left > 0 and siege_kits < trade.siege_kit_cap:
+		var take := mini(left, full - bench_fill)
+		for g in cost:
+			if int(cost[g]) > 0:
+				take = mini(take, (goods_of(StringName(g)) * 1000000 + int(rec.carry.get(g + "_credit", 0))) * full / int(cost[g]))
+		if take <= 0:
+			out.blocked = "goods" if out.scale == 0 else ""
+			break
+		for g in cost:
+			var credit := int(rec.carry.get(g + "_credit", 0))
+			var owed := take * int(cost[g]) / full - credit
+			var units := maxi((owed + 999999) / 1000000, 0)
+			rec.carry[g + "_credit"] = clampi(units * 1000000 - owed, 0, 999999)
+			goods[g] = maxi(goods_of(StringName(g)) - units, 0)
+			out[g] = int(out[g]) + units
+		out.scale += take
+		left -= take
+		bench_fill += take
+		if bench_fill >= full:
+			bench_fill = 0
+			siege_kits += 1
+			out.kits += 1
+	if out.scale == 0 and siege_kits >= trade.siege_kit_cap:
+		out.blocked = "rack"
+	return out
+
+
+## Why the bench cannot take a stroke now: "rack" (the most kits wait), "goods" (Timber or Stone is out), "" when it can.
+func bench_blocked(member: String, castle: CastleConfig = CASTLE_CFG, trade: TradeConfig = TRADE) -> String:
+	if siege_kits >= trade.siege_kit_cap:
+		return "rack"
+	var full := trade.kit_full()
+	var rec := _work_rec(member)
+	for g in ["timber", "stone"]:
+		var c := trade.kit_cost_micro(StringName(g), building_level(CastleConfig.producer_of(StringName(g))), castle)
+		if c > 0 and (goods_of(StringName(g)) * 1000000 + int(rec.carry.get(g + "_credit", 0))) * full / c <= 0:
+			return "goods"
+	return ""
+
+
+## The next siege takes every waiting kit: returns how many (0 when none) and empties the rack.
+func use_kits() -> int:
+	var n := siege_kits
+	siege_kits = 0
+	return n
 
 
 # --- The Cook (Trades step 2) ---
@@ -932,17 +1039,19 @@ func _week_rec(member: String, name: String, at: int, trade: TradeConfig) -> Dic
 	var rec := _work_rec(member)
 	var w := at / trade.week_seconds
 	if int(rec.week.get("w", -1)) != w:
-		rec.week = {"w": w, "name": name, "renown": 0, "goods": 0, "built": 0, "feasts": 0}
+		rec.week = {"w": w, "name": name, "renown": 0, "goods": 0, "built": 0, "feasts": 0, "gold": 0, "kits": 0}
 	if name != "":
 		rec.week["name"] = name
 	return rec.week
 
 
-func _tally_work(member: String, name: String, goods_in: int, built: int, at: int, trade: TradeConfig, pots := 0) -> void:
+func _tally_work(member: String, name: String, goods_in: int, built: int, at: int, trade: TradeConfig, pots := 0, gold := 0, kits := 0) -> void:
 	var week := _week_rec(member, name, at, trade)
 	week["goods"] = int(week.goods) + goods_in
 	week["built"] = int(week.built) + built
 	week["feasts"] = int(week.get("feasts", 0)) + pots
+	week["gold"] = int(week.get("gold", 0)) + gold
+	week["kits"] = int(week.get("kits", 0)) + kits
 
 
 ## Renown a member's fighting brought in, for the week's tally.
@@ -960,7 +1069,7 @@ func tally(week: int) -> Array:
 	for member in ids:
 		var w: Dictionary = work[member].week
 		if not w.is_empty() and int(w.w) == week:
-			out.append({"member": str(member), "name": str(w.name), "renown": int(w.renown), "goods": int(w.goods), "built": int(w.built), "feasts": int(w.get("feasts", 0))})
+			out.append({"member": str(member), "name": str(w.name), "renown": int(w.renown), "goods": int(w.goods), "built": int(w.built), "feasts": int(w.get("feasts", 0)), "gold": int(w.get("gold", 0)), "kits": int(w.get("kits", 0))})
 	return out
 
 
@@ -1184,7 +1293,10 @@ func realm_ungovern(territory: int, member: String, at: int, realm_cfg: RealmCon
 ## Locks the raid in the air for a played defence. Returns the defence kit (RealmState.begin_defence) or {}.
 func realm_begin_defence(at: int, realm_cfg: RealmConfig, castle: CastleConfig = null) -> Dictionary:
 	realm_settle(at, realm_cfg, castle)
-	return map.begin_defence(at, realm_cfg)
+	var outpost := map.begin_defence(at, realm_cfg)
+	if not outpost.is_empty():
+		outpost["kits"] = use_kits()
+	return outpost
 
 
 ## Ends the played defence. The dead leave the army; a win pays spoils like a defence siege (apply_battle at the raid's
@@ -1260,6 +1372,10 @@ func to_dict() -> Dictionary:
 		out["pot"] = pot.duplicate()
 	if not fed.is_empty():
 		out["fed"] = fed.duplicate()
+	if siege_kits > 0:
+		out["siege_kits"] = siege_kits
+	if bench_fill > 0:
+		out["bench_fill"] = bench_fill
 	if not map.held.is_empty() or map.attacking >= 0 or not map.news.is_empty() or not map.owed.is_empty():
 		out["map"] = map.to_dict()
 	return out
@@ -1351,6 +1467,9 @@ static func from_dict(d: Variant) -> KingdomState:
 	var stove: Variant = d.get("pot", {})
 	if stove is Dictionary and TRADE.dish_known(StringName(str(stove.get("dish", "")))):
 		s.pot = {"dish": str(stove.dish), "filled": clampi(int(stove.get("filled", 0)), 0, TRADE.pot_full() - 1), "cook": str(stove.get("cook", ""))}
+	# Saves from before the Armourer have no kits.
+	s.siege_kits = clampi(int(d.get("siege_kits", 0)), 0, TRADE.siege_kit_cap)
+	s.bench_fill = clampi(int(d.get("bench_fill", 0)), 0, TRADE.kit_full() - 1)
 	var eaten: Variant = d.get("fed", {})
 	if eaten is Dictionary:
 		for member in eaten:
@@ -1383,7 +1502,7 @@ static func _work_from(r: Dictionary) -> Dictionary:
 	var week: Variant = r.get("week", {})
 	if week is Dictionary and not week.is_empty():
 		out.week = {"w": int(week.get("w", 0)), "name": str(week.get("name", "")), "renown": maxi(int(week.get("renown", 0)), 0),
-			"goods": maxi(int(week.get("goods", 0)), 0), "built": maxi(int(week.get("built", 0)), 0), "feasts": maxi(int(week.get("feasts", 0)), 0)}
+			"goods": maxi(int(week.get("goods", 0)), 0), "built": maxi(int(week.get("built", 0)), 0), "feasts": maxi(int(week.get("feasts", 0)), 0), "gold": maxi(int(week.get("gold", 0)), 0), "kits": maxi(int(week.get("kits", 0)), 0)}
 	return out
 
 

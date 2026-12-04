@@ -27,7 +27,7 @@ func _init() -> void:
 	_test_dueling_ground()
 	_test_stands()
 	_test_reachable()
-	_test_wards()
+	_test_quarters()
 	_test_open_world_gate()
 	_test_equip_new()
 	_test_return_spot()
@@ -92,21 +92,21 @@ func _test_layout() -> void:
 	_check(not LAYOUT.in_pen(LAYOUT.spawn), "the character starts outside the pen")
 	_check(LAYOUT.pen_gate_bottom - LAYOUT.pen_gate_top > 2 * r + 20, "the pen's gate fits a fighter")
 	_check(LAYOUT.pen_gate_bottom - LAYOUT.pen_gate_top >= 4 * r, "the pen's gate is wide enough to walk out without aiming")
-	_check(LAYOUT.pen_gate_top > LAYOUT.pen.position.y and LAYOUT.pen_gate_bottom < LAYOUT.pen.end.y, "the gate is in the fence's west side")
+	_check(LAYOUT.pen_gate_top > LAYOUT.pen.position.y and LAYOUT.pen_gate_bottom < LAYOUT.pen.end.y, "the gate is in the fence's east side")
 	var ids := []
 	for s in LAYOUT.spots():
 		ids.append(s.id)
 		var area: Rect2i = s.area
 		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
-	_check(ids == [&"online", &"arena", &"duel_pit", &"gatekeeper", &"armory", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"wardrobe", &"weapon_master", &"book", &"open_world", &"timeline", &"gambler", &"work_farm", &"work_lumber", &"work_quarry", &"work_build", &"marshal", &"throne", &"table", &"roll", &"map", &"tree", &"hearth", &"feast", &"stands", &"duel0", &"duel1"],
-		"the handlers, the shops, the Marshal, the four work yards, the great hall's seven stations, the stands and the duel marks can be used")
+	_check(ids == [&"online", &"arena", &"duel_pit", &"gatekeeper", &"armory", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"wardrobe", &"weapon_master", &"book", &"open_world", &"timeline", &"gambler", &"work_farm", &"work_lumber", &"work_quarry", &"work_build", &"work_pond", &"work_bench", &"work_stall", &"hearth", &"feast", &"marshal", &"throne", &"table", &"roll", &"map", &"tree", &"stands", &"duel0", &"duel1"],
+		"the handlers, the shops, the Marshal, the seven work yards, the Cook's hearth and long table, the great hall's five stations, the stands and the duel marks can be used")
 	# No two stops' areas overlap (each walk-up prompt is one stop's).
 	var spots := LAYOUT.spots()
 	for a in spots.size():
 		for b in range(a + 1, spots.size()):
 			_check(not (spots[a].area as Rect2i).intersects(spots[b].area), "%s and %s don't overlap" % [spots[a].id, spots[b].id])
 	# The yards: open ground in front of each handler's place, the lecterns solid, a handler behind each lectern.
-	_check(LAYOUT.in_hall(LAYOUT.hall_arrival) and not LAYOUT.in_hall(LAYOUT.spawn), "the gate hall is the Descent's yard, east of the keep")
+	_check(LAYOUT.in_hall(LAYOUT.hall_arrival) and not LAYOUT.in_hall(LAYOUT.spawn), "the gate hall is the Descent's yard, in the Gates")
 	_check(Courtyard.spot_at(LAYOUT.hall_arrival).is_empty(), "coming back from a dungeon lands in open ground")
 	_check(LAYOUT.north_wall() in walls and LAYOUT.gatekeeper in walls and LAYOUT.arena_master in walls
 		and LAYOUT.pit_marshal in walls and LAYOUT.herald in walls, "the castle is walled in the north and the lecterns are solid")
@@ -118,7 +118,7 @@ func _test_layout() -> void:
 		_check(LAYOUT.yard_at(yard.get_center()) == id, "%s's yard is found" % id)
 		_check(yard.intersects(LAYOUT.lectern_of(id).grow(LAYOUT.reach / 2)), "%s's lectern is at its yard" % id)
 	_check(LAYOUT.keep_front().size() == 2 and LAYOUT.keep_front()[0] in walls and LAYOUT.keep_sides()[0] in walls, "the keep's walls are solid")
-	_check(LAYOUT.armory in walls and LAYOUT.ward_walls()[0] in walls, "the Armory and the inner walls are solid")
+	_check(LAYOUT.armory in walls and LAYOUT.cookhouse in walls, "the Armory and the Cookhouse are solid")
 	_check(not (LAYOUT.helper in walls), "the Helper is not solid (the server's walls don't list him)")
 	_check(Courtyard.spot_at(LAYOUT.spawn_wardrobe).get("id", &"") == &"wardrobe" and Courtyard.start_point(&"wardrobe") == LAYOUT.spawn_wardrobe, "back from the Wardrobe the character stands by it")
 	_check(Courtyard.spot_at(LAYOUT.spawn_book).get("id", &"") == &"book" and Courtyard.start_point(&"book") == LAYOUT.spawn_book, "back from the Skill book the character stands by it")
@@ -134,28 +134,73 @@ func _test_layout() -> void:
 		and Courtyard.start_point(&"gambler") == LAYOUT.spawn_gambler, "the Gambler's table is solid and back from her the character stands by it")
 
 
-## The castle's three wards (2026-11-14): each is joined to the next by one wide stair gap and nothing else, the keep's
-## hall is open at the front for a level 10 character and shut below it, and the outline cuts the corners.
-func _test_wards() -> void:
+## The castle in quarters (2026-12-04): one open castle, no inner walls; six quarters on their own ground, the square
+## where the character arrives, a road from the square to the end of each; every spot in its quarter.
+func _test_quarters() -> void:
 	var r := PLAYER.body_radius
 	var walls := LAYOUT.walls()
-	_check(LAYOUT.stair_width >= 4 * r, "the stairs are wide")
-	for stairs in [LAYOUT.stairs_upper(), LAYOUT.stairs_lower()]:
+	_check(LAYOUT.quarters.size() == 6, "six quarters")
+	for a in LAYOUT.quarters.size():
+		var qa: Dictionary = LAYOUT.quarters[a]
+		_check(LAYOUT.bounds.encloses(qa.rect), "%s lies in the castle's ground" % qa.name)
+		_check(LAYOUT.quarter_at(qa.rect.get_center()) == qa.id, "%s is found in its middle" % qa.name)
+		for b in range(a + 1, LAYOUT.quarters.size()):
+			_check(not (qa.rect as Rect2i).intersects(LAYOUT.quarters[b].rect), "%s and %s have ground between them or touch only" % [qa.name, LAYOUT.quarters[b].name])
+	_check(LAYOUT.quarter_at(LAYOUT.spawn) == &"square" and LAYOUT.quarter_at(LAYOUT.well.get_center()) == &"square", "the spawn and the well are in the square")
+	_check(LAYOUT.quarter_at(LAYOUT.spawn_open_world) == &"gates" and LAYOUT.quarter_at(LAYOUT.armory.get_center()) == &"fighters"
+		and LAYOUT.quarter_at(LAYOUT.forge.get_center()) == &"market" and LAYOUT.quarter_at(LAYOUT.work_farm.get_center()) == &"work"
+		and LAYOUT.quarter_at(LAYOUT.duel_marks[0]) == &"friends" and LAYOUT.quarter_at(LAYOUT.throne.get_center()) == &"keep", "the quarters are told apart")
+	# Every spot lies inside the outline and inside one quarter (or the square), by its middle.
+	var outline := LAYOUT.outline
+	var homes := {&"hearth": &"work", &"feast": &"work", &"work_farm": &"work", &"work_lumber": &"work", &"work_quarry": &"work",
+		&"work_build": &"work", &"work_pond": &"work", &"work_bench": &"work", &"work_stall": &"market", &"online": &"friends", &"duel_pit": &"friends", &"stands": &"friends", &"duel0": &"friends",
+		&"duel1": &"friends", &"armory": &"fighters", &"trainer": &"fighters", &"book": &"fighters", &"weapon_master": &"fighters",
+		&"blacksmith": &"market", &"gambler": &"market", &"kingdom_bank": &"market", &"gatekeeper": &"gates", &"arena": &"gates",
+		&"timeline": &"gates", &"open_world": &"gates", &"helper": &"square", &"wardrobe": &"square", &"throne": &"keep",
+		&"table": &"keep", &"roll": &"keep", &"map": &"keep", &"tree": &"keep", &"marshal": &"keep"}
+	for spot in LAYOUT.spots():
+		var c := Vector2i((spot.area as Rect2i).get_center())
+		_check(Geometry2D.is_point_in_polygon(Vector2(c), outline), "%s is inside the castle's outline" % spot.name)
+		_check(LAYOUT.quarter_at(c) == homes.get(spot.id, &"?"), "%s stands in its quarter (%s)" % [spot.name, LAYOUT.quarter_at(c)])
+	# Every spawn is on free ground inside the outline.
+	for point in [LAYOUT.spawn, LAYOUT.spawn_armory, LAYOUT.spawn_blacksmith, LAYOUT.spawn_kingdom_bank, LAYOUT.spawn_trainer,
+			LAYOUT.spawn_helper, LAYOUT.spawn_wardrobe, LAYOUT.spawn_weapon_master, LAYOUT.spawn_book, LAYOUT.spawn_open_world,
+			LAYOUT.spawn_timeline, LAYOUT.spawn_gambler, LAYOUT.spawn_marshal, LAYOUT.spawn_arena, LAYOUT.spawn_duel_pit,
+			LAYOUT.spawn_map, LAYOUT.hall_arrival, LAYOUT.spawn_door]:
+		_check(Geometry2D.is_point_in_polygon(Vector2(point), outline), "spawn %s is inside the outline" % point)
 		for w in walls:
-			_check(not w.grow(r).has_point(stairs.get_center()), "the middle of the stairs is open ground")
-	_check(LAYOUT.ward_at(LAYOUT.spawn) == &"upper" and LAYOUT.ward_at(LAYOUT.well.get_center()) == &"middle"
-		and LAYOUT.ward_at(LAYOUT.spawn_open_world) == &"lower", "the wards are told apart")
-	# Up and down through each gap; beside it the wall holds.
-	for wall_y in [LAYOUT.wall_lower_y, LAYOUT.wall_upper_y]:
-		var below := Vector2i(LAYOUT.stair_x, wall_y + LAYOUT.ward_wall_thickness + 50)
-		var sim := Courtyard.make_sim(CharacterSheet.new())
-		sim.fighters[0].pos = below * CombatSim.UNITS_PER_PX
-		_walk(sim, 6, 120)
-		_check(sim.fighters[0].pos.y / CombatSim.UNITS_PER_PX < wall_y, "walking north through the gap at y %d passes the wall" % wall_y)
-		var beside := Courtyard.make_sim(CharacterSheet.new())
-		beside.fighters[0].pos = Vector2i(LAYOUT.stair_x + LAYOUT.stair_width, below.y) * CombatSim.UNITS_PER_PX
-		_walk(beside, 6, 120)
-		_check(beside.fighters[0].pos.y / CombatSim.UNITS_PER_PX >= wall_y + LAYOUT.ward_wall_thickness, "the wall beside the gap at y %d holds" % wall_y)
+			_check(not w.grow(r).has_point(point), "spawn %s is on free ground" % point)
+	# No two solid buildings touch.
+	var buildings := {&"armory": LAYOUT.armory, &"barracks": LAYOUT.barracks, &"forge": LAYOUT.forge, &"tavern": LAYOUT.tavern,
+		&"bank": LAYOUT.kingdom_bank, &"clock": LAYOUT.clock_tower, &"descent": LAYOUT.descent, &"herald": LAYOUT.herald_tower,
+		&"port": LAYOUT.port, &"cookhouse": LAYOUT.cookhouse, &"well": LAYOUT.well, &"stands": LAYOUT.stands, &"keep": LAYOUT.keep,
+		&"pen": LAYOUT.pen.grow(LAYOUT.fence_thickness), &"tiltyard": LAYOUT.duel_ground.grow(LAYOUT.fence_thickness)}
+	var names := buildings.keys()
+	for a in names.size():
+		for b in range(a + 1, names.size()):
+			_check(not (buildings[names[a]] as Rect2i).grow(1).intersects(buildings[names[b]]), "%s and %s don't touch" % [names[a], names[b]])
+	# A straight walk from the square to each quarter's road end crosses no wall.
+	for q in LAYOUT.quarters:
+		var end: Vector2i = q.road
+		# From where the quarter's road leaves the square (the first point of the path that ends there).
+		var from := Vector2(LAYOUT.spawn)
+		for path in LAYOUT.paths:
+			if Vector2i(path[path.size() - 1]) == end:
+				from = path[0]
+		_check(from != Vector2(LAYOUT.spawn) and Vector2i(from.x, from.y) != Vector2i.ZERO and (from - Vector2(LAYOUT.square.x, LAYOUT.square.y)).length() <= LAYOUT.square.z + 20.0,
+			"the %s road leaves the square" % q.name)
+		var clear := true
+		for k in 101:
+			var at := Vector2(from).lerp(Vector2(end), k / 100.0)
+			for w in walls:
+				if w.grow(r).has_point(Vector2i(at)):
+					clear = false
+		_check(clear, "a straight walk from the square's edge to the %s road's end crosses no wall" % q.name)
+		_check(LAYOUT.quarter_at(end) == q.id or q.id == &"keep", "the %s road ends in its quarter" % q.name)
+	# The keep: its steps are open, the way in.
+	_check(LAYOUT.keep_steps_width >= 4 * r, "the keep's steps are wide")
+	for w in walls:
+		_check(not w.grow(r).has_point(LAYOUT.keep_steps().get_center()), "the middle of the keep's steps is open ground")
 	# Every spot's area holds ground a fighter's body fits on, and no spot's middle stands in a wall.
 	for spot in LAYOUT.spots():
 		var area: Rect2i = spot.area
@@ -181,6 +226,7 @@ func _test_wards() -> void:
 			if spot.id == id:
 				station = spot
 		_check(not station.is_empty() and hall.intersects(station.area), "%s is a spot inside the hall" % id)
+	_check(not CourtyardLayout.HALL_STATIONS.has(&"hearth") and not hall.intersects(LAYOUT.hearth) and not hall.intersects(LAYOUT.feast_table), "the hearth and the long table left the hall")
 	_check(hall.size.x >= 600 and hall.size.y >= 400, "the hall is a big room")
 	var open := CharacterSheet.new()
 	open.level = CourtyardLayout.OPEN_LEVEL
@@ -196,7 +242,7 @@ func _test_wards() -> void:
 	_check(LAYOUT.map_yard().intersects(LAYOUT.map_table) and hall.encloses(LAYOUT.map_table), "the map table's staging rect is in the hall")
 	# The outline is an octagon: the corners are solid, the middle of the castle is not.
 	_check(LAYOUT.outline_cuts().size() >= 16, "the corners are cut in steps")
-	for corner in [Vector2i(-1170, -1040), Vector2i(1170, -1040), Vector2i(-1170, 780), Vector2i(1170, 780)]:
+	for corner in [Vector2i(-1430, -1040), Vector2i(1430, -1040), Vector2i(-1430, 1040), Vector2i(1430, 1040)]:
 		var solid := false
 		for w in walls:
 			solid = solid or w.has_point(corner)
@@ -323,9 +369,9 @@ func _test_walking() -> void:
 	_walk(sim, 6, 120)
 	_check(not LAYOUT.in_pen(sim.fighters[0].pos / CombatSim.UNITS_PER_PX), "the fence keeps the character out")
 	# Through the gate: inside the pen.
-	sim.fighters[0].pos = Vector2i(LAYOUT.pen.position.x - 60, (LAYOUT.pen_gate_top + LAYOUT.pen_gate_bottom) / 2) \
+	sim.fighters[0].pos = Vector2i(LAYOUT.pen.end.x + 60, (LAYOUT.pen_gate_top + LAYOUT.pen_gate_bottom) / 2) \
 		* CombatSim.UNITS_PER_PX
-	_walk(sim, 0, 60)
+	_walk(sim, 4, 60)
 	_check(LAYOUT.in_pen(sim.fighters[0].pos / CombatSim.UNITS_PER_PX), "the gate lets the character in")
 	# The dummy stands still and stays in the pen when hit.
 	_check(sim.fighters[1].stats.ai_attack_interval == 0 and sim.fighters[1].stats.ai == null,
@@ -337,8 +383,7 @@ func _test_walking() -> void:
 func _test_stands() -> void:
 	var r := PLAYER.body_radius
 	_check(LAYOUT.stands in LAYOUT.walls(), "the stands are solid")
-	_check(LAYOUT.stands.position.y >= LAYOUT.wall_upper_y + LAYOUT.ward_wall_thickness and LAYOUT.stands.end.y < LAYOUT.duel_ground.position.y,
-		"they stand against the upper ward's wall, north of the tiltyard's ring")
+	_check(LAYOUT.stands.end.y < LAYOUT.duel_ground.position.y, "they stand north of the tiltyard's ring")
 	var spot := LAYOUT.stands_spot()
 	_check(spot.end.y <= LAYOUT.duel_ground.position.y - LAYOUT.fence_thickness, "the walkway ends at the fence")
 	var middle := Vector2i(spot.get_center())
@@ -346,10 +391,10 @@ func _test_stands() -> void:
 		_check(not w.grow(r).has_point(middle), "the walkway is clear of the walls")
 	_check(Courtyard.spot_at(middle).get("id") == &"stands", "standing there is the stands' spot")
 	var sim := Courtyard.make_sim(CharacterSheet.new())
-	sim.fighters[0].pos = Vector2i(LAYOUT.duel_ground.end.x + 60, middle.y) * CombatSim.UNITS_PER_PX
-	_walk(sim, 4, 90)
+	sim.fighters[0].pos = Vector2i(LAYOUT.duel_ground.position.x - 40, middle.y) * CombatSim.UNITS_PER_PX
+	_walk(sim, 0, 90)
 	_check(Courtyard.spot_at(sim.fighters[0].pos / CombatSim.UNITS_PER_PX).get("id") == &"stands",
-		"walking west from the gate's side reaches the walkway")
+		"walking east from the staging yard reaches the walkway")
 
 
 ## The castle is wider than the screen, with the dueling ground to the left:
@@ -365,8 +410,8 @@ func _test_dueling_ground() -> void:
 	_check(sim.config.arena_half_width == LAYOUT.half_width(), "the courtyard's sim is as wide as the castle")
 	_check(LAYOUT.duel_ground.position.x >= LAYOUT.bounds.position.x
 		and LAYOUT.duel_ground.end.y <= LAYOUT.bounds.end.y
-		and LAYOUT.duel_ground.position.y > LAYOUT.wall_upper_y, "the tiltyard is inside the castle, in the middle ward")
-	_check(LAYOUT.duel_ground.end.x < LAYOUT.pen.position.x, "it lies to the left of the pen")
+		and LAYOUT.quarter_at(LAYOUT.duel_ground.get_center()) == &"friends", "the tiltyard is inside the castle, in the Friends' yard")
+	_check(LAYOUT.duel_ground.position.x > LAYOUT.herald_yard.position.x, "it lies east of the Herald's yard")
 	_check(LAYOUT.duel_gate_bottom - LAYOUT.duel_gate_top > 2 * r + 20, "its gate fits a fighter")
 	for k in LAYOUT.duel_marks.size():
 		var mark := LAYOUT.duel_marks[k]
@@ -379,14 +424,14 @@ func _test_dueling_ground() -> void:
 	_check(CourtyardLayout.duel_mark_of(&"armory") == -1, "the Armory is no mark")
 	_check(not LAYOUT.in_duel_ground(LAYOUT.spawn) and not LAYOUT.in_pen(LAYOUT.duel_marks[0]), "the spawn is outside it")
 	# Through the gate, from the courtyard; the fence and the east wall hold.
-	var gate := Vector2i(LAYOUT.duel_ground.end.x + 60, (LAYOUT.duel_gate_top + LAYOUT.duel_gate_bottom) / 2)
+	var gate := Vector2i(LAYOUT.duel_ground.position.x - 60, (LAYOUT.duel_gate_top + LAYOUT.duel_gate_bottom) / 2)
 	sim.fighters[0].pos = gate * CombatSim.UNITS_PER_PX
-	_walk(sim, 4, 90)
+	_walk(sim, 0, 90)
 	_check(LAYOUT.in_duel_ground(sim.fighters[0].pos / CombatSim.UNITS_PER_PX), "the gate lets the character in")
-	sim.fighters[0].pos = Vector2i(LAYOUT.duel_ground.end.x + 60, LAYOUT.duel_ground.end.y - 60) * CombatSim.UNITS_PER_PX
-	_walk(sim, 4, 90)
+	sim.fighters[0].pos = Vector2i(LAYOUT.duel_ground.position.x - 60, LAYOUT.duel_ground.position.y + 30) * CombatSim.UNITS_PER_PX
+	_walk(sim, 0, 90)
 	_check(not LAYOUT.in_duel_ground(sim.fighters[0].pos / CombatSim.UNITS_PER_PX), "the fence keeps the character out elsewhere")
-	sim.fighters[0].pos = Vector2i(LAYOUT.bounds.end.x - 100, 100) * CombatSim.UNITS_PER_PX
+	sim.fighters[0].pos = Vector2i(1230, 100) * CombatSim.UNITS_PER_PX
 	_walk(sim, 0, 120)
 	_check(sim.fighters[0].pos.x < LAYOUT.bounds.end.x * CombatSim.UNITS_PER_PX, "the east wall stops the character")
 

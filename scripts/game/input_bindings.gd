@@ -69,7 +69,7 @@ const DEFAULTS := {
 		"special_1": ["k:%d" % KEY_Q], "special_2": ["k:%d" % KEY_E], "special_3": ["k:%d" % KEY_F],
 		"super": ["k:%d" % KEY_I],
 		"interact": ["k:%d" % KEY_P],
-		"order": ["k:%d" % KEY_R], "map": ["k:%d" % KEY_M],
+		"order": ["k:%d" % KEY_R], "map": ["k:%d" % KEY_N],
 		"reset": ["k:%d" % KEY_BACKSPACE], "step_frame": ["k:%d" % KEY_PERIOD],
 	},
 	Device.GAMEPAD: ARCADE,

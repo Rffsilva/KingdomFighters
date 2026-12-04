@@ -31,3 +31,19 @@ Ricardo, 2026-11-12, "Go with your answers". Spec: project files `specs/castle-s
 
 ## Pace (measured 2026-11-12, Proposed)
 `tools/castle_sim.gd` plays the rules day by day (one login a day, every building raised to the Keep's level before the next Keep level; gold and the Kingdom's level taken as never short). Solo at one hour a day: Keep 5 on day 10, Keep 10 on day 101. Four members at one hour each: days 4 and 57. A Kingdom that only collects once a day: days 21 and 141. The whole castle costs about 192000 gold and Keep 10 needs Kingdom level 22, which are the longer brakes. Storage is a day of production or enough room for the next level's dearest price, whichever is more. The knobs are at the top of `tools/gen_castle_config.py`.
+
+## The courtyard in quarters (built 2026-12-04, positions Proposed)
+Ricardo (2026-12-04): "The courtyard is looking super cluttered. Redo the entire layout. Take inspiration from the open world redesign. Each quarter should make sense as a grouping." He picked the six quarters and "remove the inner walls" on two cards. Spec: project files `specs/courtyard-quarters.md`; pictures in `courtyard-redo/`.
+
+One open castle (the two ward walls and their stairs are gone, the castle is larger): you arrive in a round **square** with the well (Helper, Wardrobe), one road comes up from the south gatehouse, and one road leads to each quarter. `CourtyardLayout.quarters` holds each quarter's rect and ground, `quarter_at(p)` tells which one a point is in.
+
+| Quarter | Where | What stands there |
+|---|---|---|
+| The Keep (the Kingdom) | north | throne and Steward, Great Tree, castle table, roll of fighters, map table, the Marshal |
+| Work yards (Trades) | north-west | Cookhouse with the hearth and the long table, threshing floor, woodyard, stoneyard, scaffold |
+| Friends' yard | north-east | the Herald's tower (Online), the tiltyard with its stands and the Pit Marshal |
+| Fighters' row | west | training pen, Armory, Skill book, barracks with the Trainer, Weapon Master |
+| Market | east | Smithy (Celestial Blacksmith), Tavern (Gambler), Kingdom Bank |
+| The Gates | south | the Open World gatehouse, the Clock tower (Timeline), the Descent (dungeons), the sally port (Survive) |
+
+Rules: a new stop goes into the quarter of its job (a new job that fits none is a question for Ricardo); every spot lies inside its quarter's rect, solid buildings never touch, no set dressing inside a quarter's ground, lamps only along roads (`test_courtyard`). Spot and spawn ids did not change.
