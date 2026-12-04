@@ -35,7 +35,7 @@ Recommendation: **B**. It looks open while the sim only ever holds one zone.
 - A **trunk** leads north to the **central clearing** (`hub`, 2 x 2 cells) that holds the god's portal (`hoard_gate`) and the four braziers.
 - **Four branches** of 4 to 5 cells leave the clearing, each with 2 to 3 camps and **a field boss's yard at its tip** (`map.branches`, tip last, in `boss_camps` order). **Spurs** of 1 to 2 cells hold the dungeon mouth, the spring and the beacon.
 - **The boss's flame** (Ricardo's pick): a beaten boss leaves its flame in its yard (`map.flames`). Interact there carries every living player within 600 px to that boss's lit brazier in the clearing, and Interact at a lit brazier carries them back; never while that yard is awake. A sim input (`SimInput.flame`, `NetInput.FLAME_BIT`, `WorldRunner.ride_flame`), so parties agree.
-- **The full map** (M, pad Back, tap the minimap): the cells seen so far, fog on the rest (the beacon lifts it), the gate, clearing, lit braziers, camps and bosses seen.
+- **The full map** (N, pad Back, tap the minimap): the cells seen so far, fog on the rest (the beacon lifts it), the gate, clearing, lit braziers, camps and bosses seen.
 - Monsters have no pathfinding, so a path is a whole cell wide and loose obstacles on it are few; patrols walk along the branches.
 
 The older lattice notes below describe what a land holds; where they say waypoint or outpost corner, the lines above win.
