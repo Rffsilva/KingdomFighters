@@ -717,7 +717,7 @@ func props() -> Array[Dictionary]:
 		var post := Vector2(layout.pen.end.x + layout.fence_thickness / 2.0, gate_y)
 		out.append({"y": int(post.y) * CombatSim.UNITS_PER_PX,
 			"draw": func(canvas): _draw_gate_post(canvas, post)})
-	var sign_at := Vector2(layout.pen.end.x + layout.fence_thickness + 34, layout.pen_gate_top - 6)
+	var sign_at := Vector2(layout.pen.end.x + layout.fence_thickness + 30, layout.pen_gate_bottom + 40)
 	out.append({"y": int(sign_at.y) * CombatSim.UNITS_PER_PX,
 		"draw": func(canvas): _draw_sign(canvas, sign_at, "TRAINING")})
 	var duel_sign := Vector2(layout.duel_ground.position.x - layout.fence_thickness - 34, layout.duel_gate_top - 6)

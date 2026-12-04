@@ -411,7 +411,7 @@ func arena_blocked() -> String:
 
 ## Online mode's real duels start on the marks of the Duel Pit yard and of the dueling ground.
 func duel_pit_blocked() -> String:
-	return "Stand on a mark on the tiltyard, west of the well square, and Use: the duel starts when someone stands on the other mark."
+	return "Stand on a mark on the tiltyard, in the Friends' yard north-east of the well square, and Use: the duel starts when someone stands on the other mark."
 
 
 func _spot_text(id: StringName) -> String:

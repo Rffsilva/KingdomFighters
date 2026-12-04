@@ -1,5 +1,5 @@
 extends RefCounted
-## The great hall's hearth and long table (Trades step 2, view only, procedural): a stone hearth with a fire and a cauldron
+## The Cookhouse yard's hearth and long table (Trades step 2, view only, procedural): a stone hearth with a fire and a cauldron
 ## whose broth rises with the pot, and a long wooden table with one plate of the dish's picture for each feast waiting
 ## (servings as dots). The painter keeps `feasts` ([{dish, servings, cook}]) and `pot` ({dish, percent}).
 

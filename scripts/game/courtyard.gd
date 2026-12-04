@@ -2,12 +2,12 @@ extends Node2D
 ## Kingdom mode: the character walks around their castle's courtyard. Out
 ## here only walking works (the fight kit is put away); standing at a door
 ## or the Armory and pressing Use picks it: the Arena (waves of soldiers), the
-## Dungeon door (stairs down to the gate hall, east of the castle: the staging
+## Dungeon door (stairs down to the gate hall, in the Gates quarter: the staging
 ## area, where the Gatekeeper's lectern opens the descent, dungeon_gate.gd),
 ## the Armory (its menu, gear_chest.gd) and the Celestial Blacksmith's (celestial_blacksmith.gd). Inside
 ## the training pen's fence the whole fight kit works, against a training
 ## dummy. The castle is wider than the screen: the camera follows the
-## character, and the dueling ground lies to the left (Online mode: two
+## character, and the dueling ground lies in the Friends' yard (Online mode: two
 ## players stand on its marks and fight, see online_courtyard.gd). The
 ## courtyard runs on the combat sim (its walls and fences are
 ## SimConfig.walls), so walking and the pen feel exactly like a fight.
@@ -548,7 +548,7 @@ func _physics_process(_delta: float) -> void:
 		_cook_tick = 60
 		_refresh_cook()
 		_cook_net += 1
-		if _cook_net >= 5 and trade_desk != null and trade_desk.is_online() and LAYOUT.great_hall().has_point(feet()):
+		if _cook_net >= 5 and trade_desk != null and trade_desk.is_online() and LAYOUT.quarter_at(feet()) in [&"work", &"keep"]:
 			_cook_net = 0
 			trade_desk.refresh()
 	if _deep_tip_due and DeepRules.unlocked(character):
