@@ -150,9 +150,9 @@ boss = &"orc_siegebreaker"
 archetype = &"crusader"
 piece = ExtResource("p8")
 effect = &"ram"
-values = Array[int]([200, 100, 2])
-grows = Array[bool]([false, true, false])
-text = "Ram: a Dodge into an enemy rams it: it is knocked back %d px and takes %d%% of your Combo damage, and stuns for %d seconds if it crashes into the wall. A boss takes the damage but is not moved."
+values = Array[int]([200, 100, 2, 10])
+grows = Array[bool]([false, true, false, false])
+text = "Ram: a Dodge into an enemy rams it: it is knocked back %d px and takes %d%% of your Combo damage, and stuns for %d seconds if it crashes into the wall. It turns on you: its threat on you rises %d%% above its top. A boss takes the damage but is not moved."
 
 [sub_resource type="Resource" id="Unique_9"]
 script = ExtResource("2_data")
@@ -164,7 +164,7 @@ piece = ExtResource("p9")
 effect = &"stand_ground"
 values = Array[int]([1, 30])
 grows = Array[bool]([false, true])
-text = "Stand Your Ground: after standing still for %d seconds (no move, no attack) you cannot be pushed or staggered and take %d%% less damage until you move."
+text = "Stand Your Ground: after standing still for %d seconds (no move, no attack) you cannot be knocked back or stunned by hits and take %d%% less damage until you move."
 
 [sub_resource type="Resource" id="Unique_10"]
 script = ExtResource("2_data")
@@ -198,9 +198,9 @@ boss = &"demon_forgelord"
 archetype = &"druid"
 piece = ExtResource("p12")
 effect = &"heat"
-values = Array[int]([5, 150, 130])
-grows = Array[bool]([false, true, false])
-text = "Heat: each Combo hit you land without being hit adds Heat (%d at most). Past that, the next hit vents a Molten Slam for %d%% of your hit in a %d px ring, burning, and starts again. Getting hit resets it."
+values = Array[int]([5, 150, 130, 50])
+grows = Array[bool]([false, true, false, false])
+text = "Heat: each Combo hit you land without being hit adds Heat (%d at most). Past that, the next hit vents a Molten Slam for %d%% of your hit in a %d px ring, burning, and starts again. Getting hit loses %d%% of the Heat."
 
 [sub_resource type="Resource" id="Unique_13"]
 script = ExtResource("2_data")
@@ -212,7 +212,7 @@ piece = ExtResource("p13")
 effect = &"ash_step"
 values = Array[int]([220, 3])
 grows = Array[bool]([false, false])
-text = "Ash Step: your Dodge blinks %d px (same cost, same invulnerable frames) and leaves an ash cloud for %d seconds that burns whoever stands in it."
+text = "Ash Step: your Dodge blinks %d px (same cost, and you are safe while you blink) and leaves an ash cloud for %d seconds that burns whoever stands in it."
 
 [sub_resource type="Resource" id="Unique_14"]
 script = ExtResource("2_data")
@@ -222,9 +222,9 @@ boss = &"demon_pitwarden"
 archetype = &"gladiator"
 piece = ExtResource("p14")
 effect = &"hook"
-values = Array[int]([120, 15])
-grows = Array[bool]([false, true])
-text = "Hook: your Unique pulls the first enemy it hits %d px toward you. A boss cannot be pulled: the hook bites for %d%% more damage instead."
+values = Array[int]([120, 15, 10])
+grows = Array[bool]([false, true, false])
+text = "Hook: your Unique pulls the first enemy it hits %d px toward you. A boss cannot be pulled: the hook bites for %d%% more damage instead. The hooked enemy turns on you: its threat on you rises %d%% above its top."
 
 [sub_resource type="Resource" id="Unique_15"]
 script = ExtResource("2_data")
@@ -234,9 +234,9 @@ boss = &"dragonkin_wyrm"
 archetype = &"ranger"
 piece = ExtResource("p15")
 effect = &"wings"
-values = Array[int]([50, 5])
+values = Array[int]([50, 4])
 grows = Array[bool]([false, false])
-text = "Wings: your Dodge goes %d%% farther and you are airborne through it and for %d tenths of a second after: floor rings, spikes, bombs and ground zones cannot hurt you."
+text = "Wings: your Dodge goes %d%% farther, and you drop a snare where you took off: for %d seconds it slows the enemies that walk into it."
 
 [sub_resource type="Resource" id="Unique_16"]
 script = ExtResource("2_data")
@@ -294,9 +294,9 @@ boss = &"dragonkin_emberquill"
 archetype = &"ranger"
 piece = ExtResource("p20")
 effect = &"quill_burn"
-values = Array[int]([25])
-grows = Array[bool]([false])
-text = "Cinder Quills: a Combo or Unique hit has a %d%% chance to lodge a burning quill that sets the target alight."
+values = Array[int]([])
+grows = Array[bool]([])
+text = "Cinder Quills: your hits on your Marked target lodge a burning quill that sets it alight."
 
 [sub_resource type="Resource" id="Unique_21"]
 script = ExtResource("2_data")
@@ -306,9 +306,9 @@ boss = &"dragonkin_ossuun"
 archetype = &"scholar"
 piece = ExtResource("p21")
 effect = &"venom_hex"
-values = Array[int]([6])
-grows = Array[bool]([true])
-text = "Venom Hex: a Special that hits poisons the target and refills %d%% of your Mana."
+values = Array[int]([6, 4])
+grows = Array[bool]([true, false])
+text = "Venom Hex: a heal you give also lifts one status from the ally and gives back %d%% of your Mana. It rests %d seconds."
 
 [sub_resource type="Resource" id="Unique_22"]
 script = ExtResource("2_data")
@@ -330,9 +330,9 @@ boss = &"demon_zulvahar"
 archetype = &"monk"
 piece = ExtResource("p23")
 effect = &"collect"
-values = Array[int]([6, 60, 3])
-grows = Array[bool]([false, true, false])
-text = "Contract of Ash: every %d-th Combo or Unique hit you land falls due: it lands again on the target for %d%% as ash and you mend %d%% of your Health. A boss takes the damage and is never moved."
+values = Array[int]([6, 60, 3, 300])
+grows = Array[bool]([false, true, false, false])
+text = "Contract of Ash: every %d-th Combo or Unique hit you land falls due: it lands again on the target for %d%% as ash and you mend %d%% of your Health, and the ally within %d px with the lowest Health mends the same. A boss takes the damage and is never moved."
 
 [sub_resource type="Resource" id="Unique_24"]
 script = ExtResource("2_data")
@@ -342,9 +342,9 @@ boss = &"skeleton_morwen"
 archetype = &"assassin"
 piece = ExtResource("p24")
 effect = &"black_veil"
-values = Array[int]([70, 20])
-grows = Array[bool]([true, false])
-text = "Black Veil: the first hit you take once the veil is up has %d%% of its damage swallowed, then the veil rests %d seconds. Only damage: nobody is moved or stunned by it."
+values = Array[int]([100])
+grows = Array[bool]([false])
+text = "Black Veil: a Shade you have out takes the hit for you (%d%% of its damage) and fades. Only damage: nobody is moved or stunned by it."
 
 [sub_resource type="Resource" id="Unique_25"]
 script = ExtResource("2_data")
@@ -354,9 +354,9 @@ boss = &"skeleton_choir"
 archetype = &"wizard"
 piece = ExtResource("p25")
 effect = &"dirge"
-values = Array[int]([30])
-grows = Array[bool]([true])
-text = "Dirge: a hit of another kind than your last (Combo, Unique, Special) hits %d%% harder. Sing the song in turn."
+values = Array[int]([8, 4])
+grows = Array[bool]([true, false])
+text = "Dirge: your Specials hit %d%% harder for each familiar you have out (up to %d)."
 
 [sub_resource type="Resource" id="Unique_26"]
 script = ExtResource("2_data")
@@ -366,9 +366,9 @@ boss = &"skeleton_knell"
 archetype = &"crusader"
 piece = ExtResource("p26")
 effect = &"death_knell"
-values = Array[int]([260])
-grows = Array[bool]([true])
-text = "Death Knell: a kill by you tolls the bell: every enemy within %d px of the fallen is slowed."
+values = Array[int]([260, 30, 4])
+grows = Array[bool]([true, false, false])
+text = "Passing Bell: when you heal an ally, the enemies within %d px of them are slowed if they are under %d%% Health. It rests %d seconds."
 
 [sub_resource type="Resource" id="Unique_27"]
 script = ExtResource("2_data")
@@ -404,7 +404,7 @@ piece = ExtResource("p29")
 effect = &"line_break"
 values = Array[int]([60, 8, 5])
 grows = Array[bool]([true, false, false])
-text = "Line Breaker: your melee hit on a guard breaks it: a block lets %d%% of the hit through, cannot be raised again for %d tenths of a second and gives no counter; a shield wall takes the hit whole. It rests %d seconds."
+text = "Line Breaker: your melee hit on a guard breaks it: a block lets %d%% of the hit through, cannot be raised again for %d tenths of a second; a shield wall takes the hit whole. It rests %d seconds."
 
 [sub_resource type="Resource" id="Unique_30"]
 script = ExtResource("2_data")
@@ -450,9 +450,9 @@ boss = &"demon_axel"
 archetype = &"gladiator"
 piece = ExtResource("p33")
 effect = &"reforge"
-values = Array[int]([5, 6])
-grows = Array[bool]([false, true])
-text = "Reforge: every Combo or Unique hit you land hardens your arm (%d stacks at most), each stack adding %d%% of the hit as extra damage. A hit you take breaks the stacks."
+values = Array[int]([5, 6, 50])
+grows = Array[bool]([false, true, false])
+text = "Reforge: every Combo or Unique hit you land hardens your arm (%d stacks at most), each stack adding %d%% of the hit as extra damage. A hit you take cuts the stacks by %d%%; a thrown weapon that hits adds a stack and keeps them alive."
 
 [sub_resource type="Resource" id="Unique_34"]
 script = ExtResource("2_data")
@@ -474,9 +474,9 @@ boss = &"troll_boulderchin"
 archetype = &"barbarian"
 piece = ExtResource("p35")
 effect = &"rockhide"
-values = Array[int]([50])
-grows = Array[bool]([true])
-text = "Rockhide: damage from projectiles and spells takes %d%% less on you. Melee hits are whole."
+values = Array[int]([20, 4])
+grows = Array[bool]([true, false])
+text = "Rockhide: a control Skill (a Stun, Root, Slow, Knockback or Interrupt) that hits gives you Rockhide: %d%% less damage taken for %d seconds."
 
 [sub_resource type="Resource" id="Unique_36"]
 script = ExtResource("2_data")
@@ -486,9 +486,9 @@ boss = &"troll_greasetooth"
 archetype = &"assassin"
 piece = ExtResource("p36")
 effect = &"slick"
-values = Array[int]([40])
-grows = Array[bool]([false])
-text = "Slick: an enemy that hits you in melee has a %d%% chance to slip on the grease and be slowed."
+values = Array[int]([20, 6])
+grows = Array[bool]([false, false])
+text = "Slick: the first enemy to hit you in melee slips on the grease and is slowed, and your next hit on it deals %d%% more. It rests %d seconds."
 
 [sub_resource type="Resource" id="Unique_37"]
 script = ExtResource("2_data")
@@ -510,9 +510,9 @@ boss = &"troll_ulgrim"
 archetype = &"monk"
 piece = ExtResource("p38")
 effect = &"cairn"
-values = Array[int]([5, 4, 4, 150, 150])
-grows = Array[bool]([false, true, false, false, true])
-text = "Cairn: every Combo or Unique hit you land stacks a stone (up to %d, they crumble after %d seconds without a hit): each stone takes %d%% off the damage you take. A hit that lands on a full cairn topples it: a ring of %d px round the target for %d%% of that hit. A boss in the ring takes the damage but is never moved."
+values = Array[int]([5, 6, 4])
+grows = Array[bool]([false, false, true])
+text = "Cairn: each heal you give stacks a stone on that ally (up to %d, they crumble after %d seconds without a heal): each stone takes %d%% off the damage the ally takes."
 
 [sub_resource type="Resource" id="Unique_39"]
 script = ExtResource("2_data")

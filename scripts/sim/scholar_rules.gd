@@ -97,7 +97,10 @@ static func _nearest_ally(sim: CombatSim, f: FighterState, at: Vector2i) -> int:
 static func _mend(sim: CombatSim, i: int, f: FighterState, k: int, amount_milli: int, a: ActionData) -> void:
 	if amount_milli <= 0 or k < 0 or k >= sim.fighters.size():
 		return
+	var before := sim.fighters[k].health_milli
 	var healed := sim.heal(sim.fighters[k], amount_milli)
+	if i >= 0 and i < sim.fighters.size():
+		UniqueRules.on_heal(sim, sim.fighters[i], sim.fighters[k], before)
 	if k != i:
 		sim.add_heal_threat(i, healed)
 	sim.events.append({"type": "heal", "target": k, "amount": (healed + 500) / 1000, "healer": i, "action": a.id})

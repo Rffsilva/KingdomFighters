@@ -7,6 +7,7 @@ script = ExtResource("1_script")
 id = &"stalagmaw_cave_in_greaves"
 unique_id = &"stalagmaw_cave_in_greaves"
 rarity = 3
+cut = &"sage"
 display_name = "Stalagmaw's Cave-In Greaves"
 slot = 3
 armor_type = 9

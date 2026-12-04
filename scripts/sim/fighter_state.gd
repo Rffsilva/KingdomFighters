@@ -311,9 +311,19 @@ var plume_stacks := 0
 var debt_hits := 0
 ## Forgeborn Axel's Reforge: hits landed since the wearer was last hit (the stacks of hardening).
 var reforge_stacks := 0
-## Cairn (Ulgrim's unique): stones stacked by hits landed, and ticks left before they crumble.
+## Cairn (Ulgrim's unique): stones a healer stacked on this fighter, and ticks left before they crumble (and how
+## much damage each stone takes off, as the healer's unique says).
 var cairn_stones := 0
 var cairn_ticks := 0
+var unique_stone_percent := 0
+## Reworked uniques (UniqueRules): Rockhide's ticks left; Slick's rest and the enemy it slipped (a fighter index, -1 none);
+## Venom Hex's and Passing Bell's rests; the Dodge a Wyrmwing snare was last dropped for.
+var unique_rock_ticks := 0
+var unique_slip_rest := 0
+var unique_slip_target := -1
+var unique_mend_rest := 0
+var unique_bell_rest := 0
+var unique_snare_serial := -1
 ## Regrowth (Mossback's unique): Health still to mend (x1000) and the ticks it is spread over.
 var regrow_milli := 0
 var regrow_ticks := 0
@@ -687,6 +697,9 @@ func snapshot() -> String:
 	if asn_serial >= 0 or asn_copy_ticks > 0 or asn_contract_ticks > 0:
 		text += "|a%d|%d|%d|%d|%d|%d" % [asn_serial, asn_copy_ticks, asn_copy_percent, asn_contract_ticks, asn_contract_by, asn_contract_left]
 	text += MonkRules.snapshot(self)
+	if unique_rock_ticks > 0 or unique_slip_rest > 0 or unique_slip_target >= 0 or unique_mend_rest > 0 or unique_bell_rest > 0 \
+			or unique_stone_percent > 0 or unique_snare_serial >= 0:
+		text += "|u%d|%d|%d|%d|%d|%d|%d" % [unique_rock_ticks, unique_slip_rest, unique_slip_target, unique_mend_rest, unique_bell_rest, unique_stone_percent, unique_snare_serial]
 	# The Cleric's Super state, in a statement of its own.
 	text += ClericRules.snapshot(self)
 	return text

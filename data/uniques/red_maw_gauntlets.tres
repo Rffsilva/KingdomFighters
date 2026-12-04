@@ -7,6 +7,7 @@ script = ExtResource("1_script")
 id = &"red_maw_gauntlets"
 unique_id = &"red_maw_gauntlets"
 rarity = 3
+cut = &"reaper"
 display_name = "Red Maw Gauntlets"
 slot = 1
 armor_type = 10

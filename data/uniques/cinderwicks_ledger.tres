@@ -7,6 +7,7 @@ script = ExtResource("1_script")
 id = &"cinderwicks_ledger"
 unique_id = &"cinderwicks_ledger"
 rarity = 3
+cut = &"fire"
 display_name = "Cinderwick's Ledger"
 slot = 1
 armor_type = 2
