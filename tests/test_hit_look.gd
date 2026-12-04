@@ -27,6 +27,10 @@ const INVENTORY := "res://tools/data/skill_stages_inventory.json"
 const KNOWN_FLAGGED := {
 	# Wizard trees (2026-12-04): Hyper Beam is swept while it fires, so its picture follows the sweep, wider than one hit.
 	&"hyperbeam": "BACK WIDE",
+	# Assassin trees (2026-12-04): Shadow Dance's last dash (the fifth of a chain of 160 px dashes) meets the arena wall in the
+	# audit's east scene, so the hit stops at the wall (217) while the picture shows the whole dash (324). Not a mismatch of
+	# the Skill's data: the dash is the same length in every stage; it passes in the open arena.
+	&"shadow_dance_5": "FAR",
 	# Crusader trees (2026-12-04): the Supers' new base ideas outgrew their pictures (a march as wide as the screen, a circle
 	# that grows, a storm that hits round the target); the stage art follows in an art pass.
 	&"holy_crusade": "NARROW",
