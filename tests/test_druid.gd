@@ -291,9 +291,12 @@ func test_barkhide_set_gives_defense_and_barrier() -> void:
 	player.stats.strength = 50
 	player.stats.intelligence = 50
 	var strike := DUMMY.weapon.light_attack
+	# Health before the hit: the pieces' cut (Wild: a little max Health) was put on after the spawn.
+	var before := player.health()
 	_run(sim, strike.startup + 2, {0: [null, _input("light", 4)]})
 	var raw := DUMMY.weapon.attack_damage(strike)
-	_check(_lost(player) > 0 and _lost(player) < raw, "armor cuts the hit (%d of %d)" % [_lost(player), raw])
+	var lost := before - player.health()
+	_check(lost > 0 and lost < raw, "armor cuts the hit (%d of %d)" % [lost, raw])
 
 
 ## Display names of Skills, to compare loadouts.

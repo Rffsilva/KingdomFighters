@@ -14,13 +14,13 @@ const BATTLES: BattleConfig = preload("res://data/battles/battle_config.tres")
 ## Old Easy, by seed (captured again 2026-12-03 when the retired Concussion attribute left the roll table:
 ## same items, rarities, jewels and gold, only the rolled attribute ids moved).
 const EASY := {
-	3: 'gear=["bloodbear_pelt.tres/2/[129, 42]", "clawband_maul.tres/0/[]", "gloves.tres/0/[]", "bloodbear_pelt.tres/1/[120]", "bloodbear_greaves.tres/1/[44]", "breeches.tres/0/[]"] jewels=[1, 3, 0, 0, 0] gold=900',
-	17: 'gear=["bloodbear_greaves.tres/0/[]", "iron_lotus_fists.tres/1/[97]", "bloodbear_greaves.tres/0/[]", "squire_chest.tres/1/[43]", "clawband_hammer.tres/1/[75]", "horned_helm.tres/0/[]"] jewels=[3, 1, 0, 0, 0] gold=900',
+	3: 'gear=["bloodbear_pelt.tres/2", "clawband_maul.tres/0", "gloves.tres/0", "bloodbear_pelt.tres/1", "bloodbear_greaves.tres/1", "breeches.tres/0"] jewels=[1, 3, 0, 0, 0] gold=900',
+	17: 'gear=["bloodbear_greaves.tres/0", "iron_lotus_fists.tres/1", "bloodbear_greaves.tres/0", "squire_chest.tres/1", "clawband_hammer.tres/1", "horned_helm.tres/0"] jewels=[3, 1, 0, 0, 0] gold=900',
 }
 ## Old Medium, by seed.
 const MEDIUM := {
-	3: 'gear=["bloodbear_pelt.tres/2/[129, 42]", "clawband_maul.tres/0/[]", "gloves.tres/0/[]", "bloodbear_pelt.tres/0/[]", "bloodbear_greaves.tres/1/[30]", "archmage_wand.tres/1/[6]", "mossweave_leggings.tres/2/[42, 33]"] jewels=[3, 2, 0, 0, 0] gold=1350',
-	17: 'gear=["bloodbear_greaves.tres/0/[]", "iron_lotus_fists.tres/1/[97]", "bloodbear_greaves.tres/0/[]", "squire_chest.tres/1/[43]", "clawband_hammer.tres/1/[75]", "horned_helm.tres/1/[42]", "falconer_knives.tres/2/[18, 98]"] jewels=[3, 1, 0, 1, 0] gold=1350',
+	3: 'gear=["bloodbear_pelt.tres/2", "clawband_maul.tres/0", "gloves.tres/0", "bloodbear_pelt.tres/0", "bloodbear_greaves.tres/1", "archmage_wand.tres/1", "mossweave_leggings.tres/2"] jewels=[3, 2, 0, 0, 0] gold=1350',
+	17: 'gear=["bloodbear_greaves.tres/0", "iron_lotus_fists.tres/1", "bloodbear_greaves.tres/0", "squire_chest.tres/1", "clawband_hammer.tres/1", "horned_helm.tres/1", "falconer_knives.tres/2"] jewels=[3, 1, 0, 1, 0] gold=1350',
 }
 
 var _failures: Array[String] = []
@@ -48,7 +48,8 @@ func _check(ok: bool, what: String) -> void:
 func _sig(l: ChestLoot) -> String:
 	var ids := []
 	for g in l.gear:
-		ids.append(str(g.item.resource_path.get_file()) + "/" + str(g.rarity) + "/" + str(g.attributes))
+		# Pieces and rarities only: which attributes a piece rolls belongs to the attribute tests (the kinds were trimmed 2026-12-04).
+		ids.append(str(g.item.resource_path.get_file()) + "/" + str(g.rarity))
 	return "gear=%s jewels=%s gold=%d" % [ids, l.jewels, l.gold]
 
 
