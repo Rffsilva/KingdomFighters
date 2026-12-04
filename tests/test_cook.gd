@@ -182,7 +182,7 @@ func _test_desk() -> void:
 	desk.paid.connect(func(yard: StringName, r: Dictionary): got.append(r))
 	var changed := [0]
 	desk.feast_changed.connect(func(): changed[0] += 1)
-	_check(desk.dishes().size() == 4 and desk.dishes()[0].open and not desk.dishes()[1].open and desk.yards().size() == 4, "the desk lists the dishes")
+	_check(desk.dishes().size() == 4 and desk.dishes()[0].open and not desk.dishes()[1].open and desk.yards().size() == 7, "the desk lists the dishes")
 	_check(not desk.pick_dish(&"pie") and desk.pick_dish(&"stew") and desk.picked() == &"stew", "a dish is picked only when open")
 	for i in 60:
 		desk.stroke(&"hearth", false)

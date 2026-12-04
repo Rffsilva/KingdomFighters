@@ -320,8 +320,11 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 			_save_realm(code)
 			if why != "":
 				return fail(why)
+			var solo_kit: Dictionary = REALM_CONFIG.defender_kit(land).duplicate()
+			solo_kit["kits"] = state.use_kits()
+			_save_realm(code)
 			var attacked := _realm_view(code, id)
-			attacked["kit"] = REALM_CONFIG.defender_kit(land)
+			attacked["kit"] = solo_kit
 			attacked["territory"] = land
 			return attacked
 		"realm_settle_attack":
@@ -369,6 +372,9 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 			if threat < 1 or threat > mini(state.siege_open, BATTLE_CONFIG.max_threat):
 				return fail("locked")
 			_sieges["%s|%d" % [code, id]] = {"threat": threat, "at": int(kingdoms.clock.call())}
+			# The waiting siege kits are used by this siege (the player's game read them from the view it holds).
+			if state.use_kits() > 0:
+				_save_realm(code)
 		"realm_battle":
 			var key := "%s|%d" % [code, id]
 			if not _sieges.has(key):
@@ -500,9 +506,13 @@ func _castle_kit(code: String) -> Dictionary:
 	members.sort()
 	for member in members:
 		codes.append_array(state.sworn_of(str(member)))
+	# The Armourer's waiting kits are used by the siege this kit starts (Trades step 3).
+	var kits := state.use_kits()
+	if kits > 0:
+		_save_realm(code)
 	return {"army": state.army.duplicate(), "gate": CastleEffects.gate_percent(state, CASTLE_CONFIG),
 		"bonus": CastleEffects.soldier_level_bonus(state, CASTLE_CONFIG), "archers": CastleEffects.wall_archers(state, CASTLE_CONFIG),
-		"sworn": codes, "walls": state.building_level(&"walls"), "tower": state.building_level(&"watchtower")}
+		"sworn": codes, "walls": state.building_level(&"walls"), "tower": state.building_level(&"watchtower"), "kits": kits}
 
 
 ## A party's attack on `territory` begins (docs/design/realm.md, Friends in an attack): the Kingdom's one attack is
@@ -545,6 +555,8 @@ func defence_kit(code: String) -> Dictionary:
 	if outpost.is_empty():
 		return fail("no_raid")
 	var kit := _castle_kit(code)
+	# The raid's own kit took them already (realm_begin_defence spends them into the outpost).
+	kit["kits"] = int(outpost.get("kits", 0))
 	kit["outpost"] = outpost
 	return {"ok": true, "kit": kit, "threat": int(outpost.get("threat", 1))}
 

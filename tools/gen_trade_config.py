@@ -35,6 +35,16 @@ DISHES = {
     "honey_cake": ("Honey cake", 15, "renown", 10),
 }
 KNOBS.update({"pot_strokes": 60, "pot_food_minutes": 4, "servings": 4, "table_max": 3})
+# Trades step 3 (Proposed): the Angler's pond (a cart of Food in 10 minutes at the Farm's level 1 rate), the Merchant's stall (gold an
+# hour: a base and a sum for each market town held, a capital counting twice) and the Armourer's bench (a siege kit in 10 minutes
+# of strokes for what 5 minutes of Lumber and Quarry work gather; at most 3 wait; each kit adds 10% to the gate and to the archers).
+EXTRA_YARDS = {
+    "work_pond": ("The fish pond", "angler", "food"),
+    "work_stall": ("The merchant's stall", "merchant", ""),
+    "work_bench": ("The armourer's bench", "armourer", ""),
+}
+KNOBS.update({"merchant_base_per_hour": 600, "merchant_per_town_per_hour": 600, "kit_minutes": 10, "kit_cost_minutes": 5,
+              "siege_kit_cap": 3, "kit_gate_percent": 10, "kit_archer_percent": 10})
 
 
 def main():
@@ -43,6 +53,8 @@ def main():
          'script = ExtResource("1")']
     L.append("yards = {\n" + ",\n".join('"%s": {"name": "%s", "trade": "%s", "good": "%s"}' % (k, v[0], v[1], v[2])
                                        for k, v in YARDS.items()) + "\n}")
+    L.append("extra_yards = {\n" + ",\n".join('"%s": {"name": "%s", "trade": "%s", "good": "%s"}' % (k, v[0], v[1], v[2])
+                                              for k, v in EXTRA_YARDS.items()) + "\n}")
     for k, v in KNOBS.items():
         L.append("%s = %d" % (k, v))
     L.append("dishes = {\n" + ",\n".join('"%s": {"name": "%s", "level": %d, "kind": "%s", "percent": %d}' % (k, v[0], v[1], v[2], v[3])

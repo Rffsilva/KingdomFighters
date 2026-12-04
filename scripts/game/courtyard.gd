@@ -745,6 +745,9 @@ func work_start(yard: StringName) -> void:
 		_work_anchor = sim.fighters[0].pos
 		character.note_quest("visit_%s" % yard)
 		var tip := Tips.take(&"first_work")
+		var own_tip := Tips.take(&"first_pond" if yard == TradeConfig.POND else (&"first_stall" if yard == TradeConfig.STALL else (&"first_bench" if yard == TradeConfig.BENCH else &"")))
+		if own_tip != "":
+			tip = own_tip if tip == "" else tip + " " + own_tip
 		if tip != "":
 			_say(tip)
 			message_ticks = MESSAGE_TICKS * 2
@@ -2132,6 +2135,12 @@ func _spot_text(id: StringName) -> String:
 			return "Stoneyard: work for Stone"
 		&"work_build":
 			return "Scaffold: hammer time off the order"
+		&"work_pond":
+			return "Fish pond: fish for Food"
+		&"work_stall":
+			return "Merchant's stall: haggle for gold for the treasury"
+		&"work_bench":
+			return "Armourer's bench: make siege kits for the next siege"
 	return ""
 
 

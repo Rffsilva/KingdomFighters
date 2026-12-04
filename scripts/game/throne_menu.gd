@@ -40,7 +40,7 @@ func _fill_tab() -> Button:
 
 ## "This week" (Trades step 1): one row per member with pictures and numbers: Renown from fights, goods gathered, time built.
 func _fill_week() -> Button:
-	_small(_list, "This week at work. Renown from fights, goods gathered, time built and feasts cooked, one row a member.")
+	_small(_list, "This week at work. Renown from fights, goods gathered, time built, feasts cooked, gold earned and siege kits made, one row a member.")
 	var rows: Array = trade_desk.week() if trade_desk != null else []
 	if rows.is_empty():
 		_small(_list, "Nobody has worked yet this week.")
@@ -62,6 +62,20 @@ func _fill_week() -> Button:
 		row.add_child(renown)
 		chip(row, GoodIcons.texture(&"stone"), "%d" % int(r.get("goods", 0)))
 		chip(row, GoodIcons.texture(&"timber"), WorkMode.clock_text(int(r.get("built", 0))))
+		if int(r.get("gold", 0)) > 0:
+			chip(row, ItemIcons.gold_texture(), "%d" % int(r.get("gold", 0)))
+		if int(r.get("kits", 0)) > 0:
+			var kit_chip := HBoxContainer.new()
+			row.add_child(kit_chip)
+			var kit_art := Control.new()
+			kit_art.custom_minimum_size = Vector2(26, 26)
+			kit_art.draw.connect(func():
+				kit_art.draw_colored_polygon(PackedVector2Array([Vector2(4, 3), Vector2(22, 3), Vector2(22, 14), Vector2(13, 24), Vector2(4, 14)]), STYLE.iron.lightened(0.3))
+				kit_art.draw_line(Vector2(8, 10), Vector2(18, 10), STYLE.grace, 3.0))
+			kit_chip.add_child(kit_art)
+			var kit_count := Label.new()
+			kit_count.text = "%d" % int(r.get("kits", 0))
+			kit_chip.add_child(kit_count)
 		var pots := int(r.get("feasts", 0))
 		if pots > 0:
 			var feasts_chip := HBoxContainer.new()
