@@ -27,3 +27,4 @@ move_frames = 8
 pass_through = true
 invulnerable_from = 0
 invulnerable_frames = 10
+echo_percent = 50

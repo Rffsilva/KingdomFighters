@@ -27,3 +27,4 @@ pass_through = true
 invulnerable_from = 0
 invulnerable_frames = 10
 next_action = ExtResource("2_ref")
+echo_percent = 50

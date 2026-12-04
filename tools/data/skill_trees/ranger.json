@@ -273,7 +273,7 @@
      "text": "No Root: a deep Slow (40% speed) for 7.5 seconds, and no cooldown.",
      "fx": {
       "hobble": 450,
-      "cooldown_cut": 100
+      "no_cooldown": true
      },
      "parent": "",
      "ranks": 1,
@@ -340,7 +340,7 @@
     {
      "id": "shadow_shot",
      "name": "Shadow Shot",
-     "text": "Fires a shot at each enemy you pass, for 40% of weapon damage each. Costs 10 more Mana.",
+     "text": "Fires a shot at each enemy you pass, 12 damage each. Costs 10 more Mana.",
      "fx": {
       "path_hit": 100,
       "path_damage": 40,

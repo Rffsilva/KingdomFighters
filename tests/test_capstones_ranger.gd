@@ -26,6 +26,7 @@ func _init() -> void:
 		test_traps,
 		test_trap_pull,
 		test_trap_at_end,
+		test_super_capstones,
 		test_step_back,
 		test_path_hit,
 		test_chain_dash,
@@ -266,7 +267,7 @@ func test_mark_renew_and_share_buff() -> void:
 
 
 func test_statuses() -> void:
-	var hobble := _skill("snare_wire", {"hobble": 450, "cooldown_cut": 100})
+	var hobble := _skill("snare_wire", {"hobble": 450, "no_cooldown": true, "cooldown_cut": 20})
 	_check(hobble.cooldown_ticks == 0 and hobble.hit_status.move_speed_percent == 40 and not hobble.hit_status.rooted, "Hobble: a deep Slow, no Root, no cooldown")
 	var sim := _world(hobble, [[2, 0, 100, 100]])
 	_play(sim, 110)
@@ -367,6 +368,39 @@ func test_trap_at_end() -> void:
 	_check(late.call(events) >= 2, "after the storm ends the arrows in the ground go on Slowing (%d)" % late.call(events))
 	var plain := _world(_skill("storm_of_arrows", {}, true), [[2, 0, 200, 100]], null, true)
 	_check(late.call(_play(plain, 330, {0: "super"})) == 0, "the plain storm leaves nothing")
+
+
+func test_super_capstones() -> void:
+	# Storm of Arrows: Black Sky is wider and weaker, Eye of the Storm narrower and ramping
+	var plain := _skill("storm_of_arrows", {}, true)
+	var sky := _skill("storm_of_arrows", {"span": 500, "damage": -40}, true)
+	var eye := _skill("storm_of_arrows", {"span": -60, "ramp": 8}, true)
+	_check(sky.projectile.radius > plain.projectile.radius * 4 and sky.damage_percent < plain.damage_percent, "Black Sky covers the screen for less")
+	_check(eye.projectile.radius < plain.projectile.radius and eye.ramp_percent == 8, "Eye of the Storm narrows and ramps")
+	var rows := [[2, 0, 200, 100]]
+	var eye_hits := _hits_on(_play(_world(eye, rows, null, true), 260, {0: "super"}), 1)
+	_check(eye_hits.size() >= 4 and eye_hits[-1] > eye_hits[1], "every arrow hits harder (%s)" % [eye_hits])
+	# Hunter's Verdict: Verdict for All sends a stream at each enemy
+	var all_rows := [[2, 0, 100, 100], [2, 80, 120, 100], [2, -80, 120, 100]]
+	var spread := _world(_skill("hunters_verdict", {"shots": 5, "shot_percent": 100}, true), all_rows, null, true)
+	var events := _play(spread, 60, {0: "super"})
+	var struck := 0
+	for k in [1, 2, 3]:
+		if not _hits_on(events, k).is_empty():
+			struck += 1
+	_check(struck == 3, "each stream hits its own enemy (%d)" % struck)
+	# Perfect Kill: One in the Heart stops at the first enemy, Nailed Roots what it pierces
+	var rows2 := [[2, 0, 150, 100], [2, 0, 250, 100]]
+	var heart := _world(_skill("perfect_kill", {"focus_hits": 1, "damage": 500}, true), rows2, null, true)
+	var heart_events := _play(heart, 80, {0: "super"})
+	_check(_hits_on(heart_events, 1).size() == 1 and _hits_on(heart_events, 2).is_empty(), "One in the Heart stops at the first enemy")
+	var base_hit: int = _hits_on(_play(_world(_skill("perfect_kill", {}, true), rows2, null, true), 80, {0: "super"}), 1)[0]
+	_check(_hits_on(heart_events, 1)[0] >= base_hit * 5, "and deals many times the damage (%d vs %d)" % [_hits_on(heart_events, 1)[0], base_hit])
+	var rows3 := [[2, 0, 150, 100], [2, 0, 185, 100]]
+	var nailed := _world(_skill("perfect_kill", {"set_status": "rooted"}, true), rows3, null, true)
+	var nail_events := _play(nailed, 80, {0: "super"})
+	_check(_statuses_on(nail_events, 1).has("rooted") and _statuses_on(nail_events, 2).has("rooted"), "Nailed Roots everything it pierces")
+	_check(not _statuses_on(_play(_world(_skill("perfect_kill", {}, true), rows3, null, true), 80, {0: "super"}), 1).has("rooted"), "the plain shot Roots nobody")
 
 
 func test_step_back() -> void:

@@ -843,6 +843,8 @@ static func _apply_ranger_fx(a: ActionData, fx: Dictionary, source: ActionData) 
 	a.echo_percent += int(fx.get("echo", 0))
 	a.stalk_percent = maxi(a.stalk_percent, int(fx.get("stalk", 0)))
 	a.hold_percent += int(fx.get("hold_boost", 0))
+	if fx.get("no_cooldown", false) or a.cooldown_ticks < 0:
+		a.cooldown_ticks = 0
 	# Traps: a tile in `after_zone`
 	if int(fx.get("trap_seconds", 0)) > 0:
 		_make_trap(a, fx, source, base_percent)
