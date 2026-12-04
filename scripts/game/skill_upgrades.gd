@@ -357,6 +357,8 @@ static func _copy(skill: ActionData, fx: Dictionary, head: bool, depth := 0) -> 
 			tail = nx
 	if depth == 0 and fx.get("wave", false) and a.projectile != null and a.projectile.speed > 0:
 		a.next_action = _extra_wave(a)
+	if depth == 0:
+		_apply_ranger_chain_fx(a, fx)
 	return a
 
 
@@ -530,6 +532,8 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 		var status := _purpose_status(source)
 		if status != null:
 			a.hit_status = status
+	if head:
+		_apply_ranger_fx(a, fx, source)
 
 
 ## A damage node grows every part of a two-part Skill (ActionData.part2) and the tile a trail lays, each by its own
@@ -1105,6 +1109,239 @@ static func _again(a: ActionData, fx: Dictionary) -> ActionData:
 	w.damage_percent = _pct(w.damage_percent, int(fx.again) - 100)
 	w.face_back = a.face_back != bool(fx.get("again_back", false))
 	return w
+
+
+## The Ranger's capstones (docs/content/skill-tree-capstones-spec.md, "Ranger"): Mark riders, statuses, traps, shots that
+## ramp, bounce, split or ring, movement that hits or returns, echoes, a steered storm. They only set fields on the copy `a`
+## (ActionData "Ranger capstones", ProjectileData copies, the trap tile in `after_zone`); the rules are RangerRules.
+static func _apply_ranger_fx(a: ActionData, fx: Dictionary, source: ActionData) -> void:
+	# Mark
+	if int(fx.get("mark_strength", 0)) != 0 and a.mark_percent > 0:
+		a.mark_percent = _pct(a.mark_percent, int(fx.mark_strength))
+	if int(fx.get("mark_time", 0)) != 0 and a.mark_frames > 0:
+		a.mark_frames = _pct(a.mark_frames, int(fx.mark_time))
+	if fx.get("mark_single", false):
+		a.mark_single = true
+	a.mark_spread = maxi(a.mark_spread, int(fx.get("mark_spread", 0)))
+	if fx.get("mark_jump", false):
+		a.mark_jump = true
+	a.mark_deepen = maxi(a.mark_deepen, int(fx.get("mark_deepen", 0)))
+	# Statuses
+	var swap := str(fx.get("swap_status", ""))
+	if swap != "" and ResourceLoader.exists(STATUS_DIR + swap + ".tres"):
+		a.hit_status = load(STATUS_DIR + swap + ".tres")
+	if int(fx.get("hobble", 0)) > 0:
+		var slow: BuffData = load(STATUS_DIR + "slowed.tres").duplicate()
+		slow.move_speed_percent = int(fx.get("hobble_move", 40))
+		slow.action_speed_percent = int(fx.get("hobble_action", 70))
+		slow.duration = int(fx.hobble)
+		a.hit_status = slow
+	var dot := str(fx.get("status_dot", ""))
+	if dot != "" and a.hit_status != null and ResourceLoader.exists(STATUS_DIR + dot + ".tres"):
+		var src: BuffData = load(STATUS_DIR + dot + ".tres")
+		var both: BuffData = a.hit_status.duplicate()
+		both.dot_damage = src.dot_damage
+		both.dot_interval = src.dot_interval
+		a.hit_status = both
+	if int(fx.get("marked_dot", 0)) > 1 and a.hit_status != null and a.hit_status.dot_damage > 0:
+		var deep: BuffData = a.hit_status.duplicate()
+		deep.dot_damage = a.hit_status.dot_damage * int(fx.marked_dot)
+		a.marked_status = deep
+	if int(fx.get("status_splash", 0)) > 0 and a.hit_status != null:
+		a.splash_status = _buff_longer(a.hit_status, int(fx.get("status_splash_percent", 100)) - 100)
+		a.splash_radius = int(fx.status_splash)
+	var first := str(fx.get("first_status", ""))
+	if first != "" and ResourceLoader.exists(STATUS_DIR + first + ".tres"):
+		a.first_status = load(STATUS_DIR + first + ".tres")
+	var last := str(fx.get("last_status", ""))
+	if last != "" and ResourceLoader.exists(STATUS_DIR + last + ".tres"):
+		a.last_status = load(STATUS_DIR + last + ".tres")
+	# Shots
+	if int(fx.get("ramp", 0)) > 0:
+		a.ramp_percent = int(fx.ramp)
+		a.ramp_marked = bool(fx.get("ramp_marked", false))
+	a.bounce = maxi(a.bounce, int(fx.get("bounce", 0)))
+	a.split = maxi(a.split, int(fx.get("shot_split", 0)))
+	if fx.get("shot_ring", false):
+		a.shot_ring = true
+	a.fell_percent = maxi(a.fell_percent, int(fx.get("fell_marked", 0)))
+	if a.projectile != null:
+		var p: ProjectileData = a.projectile.duplicate()
+		var changed := false
+		if int(fx.get("wall_bounce", 0)) > 0:
+			a.wall_bounce = int(fx.wall_bounce)
+			p.lifetime = p.lifetime * (1 + a.wall_bounce)
+			changed = true
+		if fx.get("returning", false):
+			p.returns = true
+			p.lifetime = p.lifetime * 2
+			p.max_hits = p.max_hits * 3
+			changed = true
+		if int(fx.get("focus_hits", 0)) > 0:
+			p.max_hits = int(fx.focus_hits)
+			p.pierce = false
+			p.hit_interval = 2 if p.max_hits > 1 else 0
+			p.radius = mini(p.radius, 24)
+			changed = true
+		if fx.get("pierce_all", false):
+			p.pierce = true
+			changed = true
+		if int(fx.get("extra_hits", 0)) > 0:
+			p.max_hits += int(fx.extra_hits)
+			changed = true
+		if int(fx.get("wolves", 0)) > 0:
+			p.orbit_count = int(fx.wolves)
+			changed = true
+		if fx.get("hunt_spread", false):
+			p.hunt_spread = true
+			changed = true
+		if int(fx.get("circle", 0)) > 0 and p.motion != ProjectileData.Motion.STRAIGHT:
+			p.motion = ProjectileData.Motion.ORBIT
+			p.lifetime = int(fx.circle) * CombatSim.TICKS_PER_SECOND
+			p.orbit_radius = int(fx.get("circle_radius", 90))
+			p.max_hits = int(fx.get("circle_hits", 40))
+			p.hit_interval = 20
+			changed = true
+		if changed:
+			a.projectile = p
+	if fx.get("mark_renew", false):
+		a.mark_renew = true
+	if int(fx.get("share_buff", 0)) > 0 and a.contact_buff != null:
+		if a.self_buff == null:
+			a.self_buff = a.contact_buff
+		a.buff_radius = int(fx.share_buff)
+	if int(fx.get("blur", 0)) > 0:
+		for key in ["contact_buff", "self_buff"]:
+			var b: BuffData = a.get(key)
+			if b != null:
+				var blurred: BuffData = b.duplicate()
+				blurred.combo_shots = int(fx.blur)
+				a.set(key, blurred)
+		var shot := ActionData.new()
+		shot.id = StringName(str(a.id) + "_blur")
+		shot.display_name = a.display_name
+		shot.required_class = a.required_class
+		shot.requires_strength = a.requires_strength
+		shot.requires_intelligence = a.requires_intelligence
+		shot.requires_dexterity = a.requires_dexterity
+		shot.requires_spirit = a.requires_spirit
+		shot.damage_percent = int(fx.get("blur_percent", 60))
+		shot.damage = int(fx.get("blur_flat", 8))
+		var arrow := ProjectileData.new()
+		arrow.speed = 620
+		arrow.lifetime = 40
+		arrow.radius = 10
+		arrow.spawn_distance = 28
+		shot.projectile = arrow
+		_name_tile(shot, "blur", fx, source)
+		a.blur_shot = shot
+	# Movement and echoes
+	var base_percent := a.damage_percent
+	if int(fx.get("path_hit", 0)) > 0:
+		# a Skill with no weapon class (Shadow Step) deals its own flat damage, the others a share of the weapon's
+		if a.required_class == ActionData.WeaponClass.MELEE or a.required_class == ActionData.WeaponClass.RANGED:
+			if a.no_hitbox:
+				a.damage_percent = int(fx.get("path_damage", 40))
+		elif a.damage <= 0:
+			a.damage = int(fx.get("path_flat", 12))
+		a.path_hit_percent = int(fx.path_hit)
+	a.step_back_seconds = maxi(a.step_back_seconds, int(fx.get("step_back", 0)))
+	if fx.get("chain_dash", false):
+		a.chain_dash = true
+	if fx.get("spread_strikes", false):
+		a.spread_strikes = true
+	a.strike_echo_percent += int(fx.get("echo", 0))
+	a.stalk_percent = maxi(a.stalk_percent, int(fx.get("stalk", 0)))
+	a.hold_percent += int(fx.get("hold_boost", 0))
+	if fx.get("no_cooldown", false) or a.cooldown_ticks < 0:
+		a.cooldown_ticks = 0
+	# Traps: a tile in `after_zone`
+	if int(fx.get("trap_seconds", 0)) > 0:
+		_make_trap(a, fx, source, base_percent)
+
+
+## The Ranger capstones that work on the chain of follow-ups (`a.next_action` is already a copy by now): a net on the kick,
+## Six Sides, strikes that spread over enemies, being unseen after the last strike.
+static func _apply_ranger_chain_fx(a: ActionData, fx: Dictionary) -> void:
+	if fx.get("net_kick", false) and a.next_action != null:
+		var kick: ActionData = a.next_action
+		kick.hit_status = load(STATUS_DIR + "rooted.tres")
+		kick.splash_status = kick.hit_status
+		kick.splash_radius = int(fx.get("net_radius", 100))
+	if fx.get("six_sides", false) and a.next_action != null:
+		_double_chain(a)
+	if fx.get("spread_strikes", false):
+		var link := a.next_action
+		var depth := 0
+		while link != null and depth < 12:
+			link.spread_strikes = true
+			link = link.next_action
+			depth += 1
+	if int(fx.get("unseen", 0)) > 0:
+		var tail := a
+		var steps := 0
+		while tail.next_action != null and steps < 12:
+			tail = tail.next_action
+			steps += 1
+		tail.unseen_seconds = int(fx.unseen)
+
+
+## Six Sides: the strikes of the chain `a` once more at the end of it (the same three again, 2 frames to start).
+static func _double_chain(a: ActionData) -> void:
+	var chain: Array[ActionData] = []
+	var link := a
+	while link != null and chain.size() < 8:
+		chain.append(link)
+		link = link.next_action
+	var again: ActionData = null
+	for k in range(chain.size() - 1, -1, -1):
+		var c: ActionData = chain[k].duplicate()
+		c.id = StringName(str(chain[k].id) + "_again")
+		c.startup = mini(c.startup, 2)
+		c.home_strike = true
+		c.super_cost = 0
+		c.next_action = again
+		again = c
+	chain[-1].next_action = again
+
+
+## The trap tile of a capstone (Parting Gift, Tripwire, Caltrops, Lingering Image, Pinning Rain): a planted zone with its own
+## damage and status, laid where the user stood (or `trap_ahead` px in front, or where the planted projectile ends).
+static func _make_trap(a: ActionData, fx: Dictionary, source: ActionData, base_percent: int) -> void:
+	var tile := ActionData.new()
+	tile.id = StringName(str(a.id) + "_trap")
+	tile.display_name = a.display_name
+	tile.required_class = a.required_class
+	tile.requires_strength = a.requires_strength
+	tile.requires_intelligence = a.requires_intelligence
+	tile.requires_dexterity = a.requires_dexterity
+	tile.requires_spirit = a.requires_spirit
+	tile.is_special = a.is_special
+	tile.is_gauge_move = a.is_gauge_move
+	tile.poise = ActionData.Poise.LIGHT
+	var share := maxi(10, int(fx.get("trap_percent", 25)))
+	if a.required_class == ActionData.WeaponClass.MELEE or a.required_class == ActionData.WeaponClass.RANGED:
+		tile.damage_percent = maxi(1, (base_percent if base_percent > 0 else 100) * share / 100)
+	else:
+		tile.damage = maxi(1, (a.damage if a.damage > 0 else 12) * share / 100)
+	var status := str(fx.get("trap_status", ""))
+	if status != "" and ResourceLoader.exists(STATUS_DIR + status + ".tres"):
+		tile.hit_status = load(STATUS_DIR + status + ".tres")
+	tile.pull_to_centre = int(fx.get("trap_pull", 0))
+	var z := ProjectileData.new()
+	z.speed = 0
+	z.spawn_distance = int(fx.get("trap_ahead", 0))
+	z.radius = int(fx.get("trap_radius", _sim_config().ranger_trap_radius_px))
+	z.lifetime = int(fx.trap_seconds) * CombatSim.TICKS_PER_SECOND
+	z.max_hits = int(fx.get("trap_hits", 1))
+	z.hit_interval = int(fx.get("trap_interval", 60)) if z.max_hits > 1 else 0
+	tile.projectile = z
+	_name_tile(tile, "after", fx, source)
+	a.after_zone = tile
+	a.trap_at_end = bool(fx.get("trap_at_end", false))
+	if fx.get("trap_only", false):
+		a.projectile = null
+		a.no_hitbox = true
 
 
 ## Marks `tile` (a zone action made at run time) as part of the baked Skill `source` (StateCodec rebuilds it from that).

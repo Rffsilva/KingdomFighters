@@ -97,6 +97,8 @@ static func fill(v: Variant, rules: StatRules, own_stats: FighterStats) -> Varia
 						return skill.trail_action
 					"line":
 						return skill.line_zone if skill.line_zone != null else skill.line_tile
+					"blur":
+						return skill.blur_shot
 					"companion":
 						return skill.companion
 				return skill.after_zone

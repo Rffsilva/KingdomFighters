@@ -47,6 +47,12 @@ var burst_done := false
 ## Wizard capstones: a split-off beam (never splits again), and a zone that already froze its enemies.
 var child := false
 var freeze_done := false
+## Ranger capstones: bounces and wall bounces left (-1: the action's number, not yet set), whether it is a child of a bounce
+## or a split (it never bounces or splits again), the slot of a SEEK shot (ProjectileData.hunt_spread).
+var bounces_left := -1
+var walls_left := -1
+var split_done := false
+var hunt_slot := 0
 
 
 func snapshot() -> String:

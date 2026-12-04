@@ -36,6 +36,8 @@ extends Resource
 @export var shock_action: ActionData
 ## Every hit of the wearer's also hits the enemies next to its target for this percent (Living Weapon).
 @export var burst_percent := 0
+## Blur (a Ranger capstone): while it lasts every weapon attack of the wearer that fires a shot fires this many more.
+@export var combo_shots := 0
 
 ## Thorns (a Skill tree capstone): a status put on whoever hits the wearer (on a hit that lands, melee or not).
 @export var thorns_status: BuffData

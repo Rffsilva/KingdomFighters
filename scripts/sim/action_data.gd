@@ -306,6 +306,61 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 @export var blocks_shots := false
 ## A hit of this action always shoves its target (`push_distance`), not only a stunning one.
 @export var shoves := false
+@export_group("Ranger capstones")
+## Skill tree capstones of the Ranger (docs/content/skill-tree-capstones-spec.md, "Ranger"), all set by
+## SkillUpgrades._apply_ranger_fx; the rules are in RangerRules. Mark: the Marked enemy is the only one marked by the user
+## (`mark_single`), the Mark also falls on the `mark_spread` enemies nearest the target, jumps to the nearest enemy of the
+## Marked one when it dies (`mark_jump`), and grows by `mark_deepen` points with every hit on it.
+@export var mark_single := false
+@export var mark_spread := 0
+@export var mark_jump := false
+@export var mark_deepen := 0
+## A hit also puts `splash_status` on every other enemy within `splash_radius` px of the target (no damage).
+@export var splash_status: BuffData
+@export var splash_radius := 0
+## A hit on a Marked target puts this status (a stronger copy of the Skill's own) after it.
+@export var marked_status: BuffData
+## Projectile hits: each hit on the same target after the first deals `ramp_percent` more per hit already landed (only
+## on a Marked target with `ramp_marked`); the first hit of a projectile puts `first_status`, its last `last_status`.
+@export var ramp_percent := 0
+@export var ramp_marked := false
+@export var first_status: BuffData
+@export var last_status: BuffData
+## A shot that hits an enemy goes on to `bounce` more enemies (the nearest not yet hit); it splits into `split` shots
+## behind the first enemy it hits; it bounces off the arena's walls `wall_bounce` times.
+@export var bounce := 0
+@export var split := 0
+@export var wall_bounce := 0
+## `shots` fly in a ring all around the user instead of a fan or at enemies.
+@export var shot_ring := false
+## A movement Skill: enemies near the path of its movement are hit for `path_hit_percent` of its damage when it ends;
+## a second use within `step_back_seconds` returns to where the first started; it dashes on to a second enemy
+## (`chain_dash`); every strike of a chain goes to an enemy not yet struck (`spread_strikes`).
+@export var path_hit_percent := 0
+@export var step_back_seconds := 0
+@export var chain_dash := false
+@export var spread_strikes := false
+@export var home_strike := false
+## Any hit of the Skill fells a Marked enemy under `fell_percent` of its Health (a boss never).
+@export var fell_percent := 0
+## Each hit is followed, SimConfig.ranger_echo_delay_ticks later, by a second at `strike_echo_percent` of its damage on the same target.
+@export var strike_echo_percent := 0
+## The user is unseen for this many seconds after the action's first active frame: enemies pick no target but others.
+@export var unseen_seconds := 0
+## A Skill the user holds the button of: its startup waits up to `hold_ticks` while the button is held, and the shot
+## deals `hold_percent` more at the full hold (in proportion before that).
+@export var hold_ticks := 0
+@export var hold_percent := 0
+## The trap tile (`after_zone`) is laid where the planted projectile ends instead of where the user stood.
+@export var trap_at_end := false
+## A trap tile's hit pulls its target this many px toward the middle of the tile.
+@export var pull_to_centre := 0
+## The Marked enemy, when it dies, starts the Skill's contact buff on the user again.
+@export var mark_renew := false
+## Stalker: the user's next hit deals this percent more, for SimConfig.ranger_stalk_ticks after the first active frame.
+@export var stalk_percent := 0
+## Blur: the arrow a Combo attack fires while the contact buff's `combo_shots` last (set when the Skill is used).
+@export var blur_shot: ActionData
 
 @export_group("Super gauge")
 ## Supers: bars of the Super gauge spent to start Their damage builds no gauge and shortens no cooldown, and they

@@ -29,7 +29,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	var target_index := sim.nearest_opponent(i)
 	# Hit from outside its aggro range (a bow, a spell): go after the attacker.
 	var by := f.provoked_by
-	if by >= 0 and by < sim.fighters.size() and sim.fighters[by].status != FighterState.Status.KO \
+	if by >= 0 and by < sim.fighters.size() and sim.fighters[by].status != FighterState.Status.KO and sim.fighters[by].unseen_ticks <= 0 \
 			and (target_index == -1 or sim.gap_px(f, sim.fighters[target_index]) > p.aggro_range):
 		target_index = by
 	# In a fight a monster goes for whoever has the most threat (CombatSim.threat_target, set each tick).

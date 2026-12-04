@@ -128,3 +128,7 @@ func radius_at(age: int) -> int:
 ## A zone whose `hyperarmor_percent` shelters its owner's allies standing in it too, not only the owner (the World
 ## Tree's canopy).
 @export var shelters_allies := false
+## Ranger capstones: a planted projectile (a storm) moves with the user's held direction at this many px a second
+## (0: it stays); a SEEK shot hunts the k-th nearest enemy (k its slot) instead of the nearest, so each goes its own way.
+@export var steer_speed := 0
+@export var hunt_spread := false

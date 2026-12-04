@@ -17,3 +17,9 @@ For the helper that builds one class's hand-designed Skill trees. Read first: `.
 7. Report: what is built, every capstone whose design you changed and why, new fx keys, tests that fail and why, anything left out.
 
 Not yours: docs other than the spec, the tree screen, balance (numbers are Proposed), icons and sounds for capstones.
+
+## Names (added after the first merges)
+Every class's `_apply_<class>_fx` runs for every Skill, and all classes share `ActionData`, `FighterState`, `ProjectileData`, `ProjectileState`, `BuffData` and `SimConfig`. So:
+- Reuse an existing fx key only when it means exactly what you need (read its code first). Otherwise name your new key so it cannot clash: start it with your class's short name (`sch_`, `mnk_`, `asn_`, `cru_`, `gla_`).
+- The same for every new field and helper function: `sch_...` on the data classes, `_sch_...` in `SkillUpgrades`. Rules go in `scripts/sim/<class>_rules.gd`.
+- Clashes found so far and renamed by hand: `guard`, `trail_grow`, `split`, `splash`, `echo_percent`, `child`, `held_dir`, `_zone_tile`, `steer` / `steers`, `line_zone` / `line_tile`.

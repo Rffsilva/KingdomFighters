@@ -212,6 +212,20 @@ extends Resource
 ## costs less than a quarter); a rift's slab is this thick.
 @export var fell_discount_percent := 25
 @export var rift_width_px := 24
+## Ranger capstones (Proposed): how far a Mark's spread, a bounce, a split or a jumping Mark looks for the next enemy; how
+## far from the path of a movement a hit reaches; the longest a chain dash goes on; a trap's radius when it has none; the most
+## a deepening Mark reaches; a split's angle (the fan's); the delay of an echo.
+@export var ranger_spread_radius_px := 160
+@export var ranger_bounce_range_px := 260
+@export var ranger_path_radius_px := 70
+@export var ranger_chain_range_px := 320
+@export var ranger_trap_radius_px := 70
+@export var ranger_mark_cap := 100
+@export var ranger_echo_delay_ticks := 24
+@export var ranger_split_percent := 50
+@export var ranger_strike_range_px := 600
+@export var ranger_chain_percent := 70
+@export var ranger_stalk_ticks := 240
 ## Walking speed, in percent, while an automatic attack plays (one that
 ## doesn't move the fighter itself).
 @export var auto_walk_percent := 70

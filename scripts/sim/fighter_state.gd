@@ -130,7 +130,7 @@ var decoy_ticks := 0
 var decoy_pos := Vector2i.ZERO
 var start_serial := -1
 var end_serial := -1
-var held_dir := 0
+var held_dir := -1
 var pulse_left := 0
 var pulse_ticks := 0
 var pulse_action: ActionData
@@ -165,6 +165,24 @@ var iron_milli := 0
 var iron_action: ActionData
 ## Headsman: the Grunts the last strokes felled, each making the next stroke cost less (reset when one is paid).
 var reaper_kills := 0
+## Ranger capstones: the direction held this tick (a storm steers by it); where a movement Skill started and the ticks its
+## step-back window has left; ticks the Skill's button was held for a charge; ticks left unseen; the strikes of a chain
+## already struck (a bit per fighter); the Mark's jump flag and who marked it; the echoes owed (target, ticks, percent, in threes).
+var step_origin := Vector2i.ZERO
+var path_origin := Vector2i.ZERO
+var step_ticks := 0
+var hold_count := 0
+var unseen_ticks := 0
+var strike_mask := 0
+var next_hit_percent := 0
+var next_hit_ticks := 0
+var mark_jump := false
+var mark_action: ActionData
+var blur_action: ActionData
+var blur_serial := -1
+var mark_owner := -1
+var echo_queue: Array[int] = []
+var echo_action: ActionData
 ## Fighters the current action already hit or was blocked by.
 var connected_with: Array[int] = []
 ## Fighters that evaded the current action (so the event is sent once).
