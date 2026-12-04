@@ -69,7 +69,7 @@
 <main>
   <header>
     <h1>Kingdom Fighters Skills</h1>
-    <p class="lede">The 72 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
+    <p class="lede">The 73 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
     <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#menus-and-controls">Menus and controls</a><a href="#art-ui-and-icons">Art, UI and icons</a><a href="#art-revamp">Art revamp</a><a href="#sound-and-music">Sound and music</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#kingdom-and-castle">Kingdom and castle</a><a href="#project-workflow">Project workflow</a><a href="#other">Other</a></nav>
   </header>
   <div class="filter">
@@ -349,13 +349,18 @@
   </ul>
 </section>
 <section id="armor-and-dungeons">
-  <h2>Armor and dungeons <span class="count">2</span></h2>
+  <h2>Armor and dungeons <span class="count">3</span></h2>
   <p class="blurb">Wearable gear and procedurally generated maps.</p>
   <ul class="list">
 <li class="skill" data-hay="create-armor create new armor for kingdom fighters, a single piece (helm, gloves, chest or pants, e.g. a boss helmet) or a whole set, from a plain description or an archetype (barbarian plate, wizard arcane, ...), with armor type, requirement, defense or barrier, weight, rarity, low-poly art layered on the paper-doll sprite, training room character tab entries, tests and docs. the user wants to add, design or make armor, a helmet, gloves, a chestpiece, pants, an armor set, or any wearable gear, even if they just describe a look or a material (&quot;chainmail&quot;, &quot;a knight&#x27;s helm from the first boss&quot;, &quot;a heavier wizard robe with more barrier&quot;).">
   <div class="head"><code>create-armor</code></div>
   <p class="what">Create new armor for Kingdom Fighters, a single piece (helm, gloves, chest or pants, e.g. a boss helmet) or a whole set, from a plain description or an archetype (Barbarian Plate, Wizard Arcane, ...), with armor type, requirement, defense or Barrier, weight, rarity, low-poly art layered on the paper-doll sprite, Training Room Character tab entries, tests and docs.</p>
   <p class="when"><b>Use when</b> The user wants to add, design or make armor, a helmet, gloves, a chestpiece, pants, an armor set, or any wearable gear, even if they just describe a look or a material (&quot;chainmail&quot;, &quot;a knight&#x27;s helm from the first boss&quot;, &quot;a heavier Wizard robe with more Barrier&quot;).</p>
+</li>
+<li class="skill" data-hay="create-gear-cut add or change a gear cut (a class play style stamped on class armor), its two stat lines, its 2 and 4 piece set bonus, a boss unique&#x27;s cut, or one of the twelve gear attributes, with the data, the sim rule, the menus, tests and docs. a class&#x27;s set bonuses are designed in, a cut&#x27;s lines or numbers change, a unique is given a play style, or an attribute is added, retired or retuned.">
+  <div class="head"><code>create-gear-cut</code></div>
+  <p class="what">Add or change a gear cut (a class play style stamped on class armor), its two stat lines, its 2 and 4 piece set bonus, a boss unique&#x27;s cut, or one of the twelve gear attributes, with the data, the sim rule, the menus, tests and docs.</p>
+  <p class="when"><b>Use when</b> A class&#x27;s set bonuses are designed in, a cut&#x27;s lines or numbers change, a unique is given a play style, or an attribute is added, retired or retuned.</p>
 </li>
 <li class="skill" data-hay="create-dungeon generate, preview, tune or extend procedurally generated kingdom fighters dungeons (maps from the start room to the chest, with rooms, enemies, gates, traps and one chest per player). the user wants a dungeon or dungeon map made, shown or tested for a seed, level or party size, a new dungeon theme or level, a new room kind, trap or gate type, or changes to how dungeons generate, even with loose wording like &quot;make me a crypt map&quot;, &quot;a harder level 3&quot; or &quot;show me seed 12&quot;.">
   <div class="head"><code>create-dungeon</code></div>

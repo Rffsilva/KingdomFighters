@@ -29,7 +29,7 @@ GROUPS = [
     ("Sound and music", "The sound's rules (dark, dangerous, heavy), its numbers and listening files, making a sound, trying a new direction, rolling it out and reviewing it all (started 2026-11-07).",
      ["sound-bible", "sound-audit", "create-sound", "sound-frames", "resound-pass", "sound-review"]),
     ("Armor and dungeons", "Wearable gear and procedurally generated maps.",
-     ["create-armor", "create-dungeon"]),
+     ["create-armor", "create-gear-cut", "create-dungeon"]),
     ("Kingdom and castle", "How something the Kingdom builds or buys is added: buildings, the estate, the Great Tree.",
      ["create-castle-building", "create-trade"]),
     ("Project workflow", "Run by the coordinator or by every thread, not tied to one piece of content. add-anything is the checklist for whatever a thread adds.",
