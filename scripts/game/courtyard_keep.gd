@@ -20,6 +20,11 @@ const WINDOW_SILL := 130.0
 ## The great arch over the steps: its pillar thickness and its height (screen px), and how far its spring is.
 const ARCH_THICK := 24.0
 const ARCH_SPRING := 112.0
+const WALL_HEIGHT := 44.0
+## The steps into the hall: treads, the riser's height and the cheek walls' width.
+const KEEP_TREADS := 6
+const RISER := 5.0
+const CHEEK := 9.0
 const CARPET_HALF := 40.0
 const CARPET_TRIM := 5.0
 
@@ -28,6 +33,7 @@ const CARPET_TRIM := 5.0
 static func draw_ground(p, canvas: CanvasItem) -> void:
 	var layout: CourtyardLayout = p.layout
 	var style: ArtStyle = p.style
+	_flight(p, canvas, Rect2(layout.keep_steps()), KEEP_TREADS, 0.0, WALL_HEIGHT * 0.6)
 	var y0 := float(layout.keep.end.y) + 6.0
 	var y1 := float(layout.throne.end.y) + 6.0
 	var rect := Rect2(-CARPET_HALF, y1, CARPET_HALF * 2.0, y0 - y1)
@@ -44,6 +50,43 @@ static func draw_ground(p, canvas: CanvasItem) -> void:
 			p.at(c + Vector2(0, 12)), p.at(c + Vector2(-14, 0))]), Color(style.grace_dark, 0.8))
 		y += 56.0
 	canvas.draw_line(p.at(Vector2(rect.position.x, y0)), p.at(Vector2(rect.end.x, y0)), style.grace_dark, 3.0)
+
+
+## A flight of `treads` steps across `rect` (the wall's gap), running `extend` further south, rising toward the north.
+static func _flight(p, canvas: CanvasItem, rect: Rect2, treads: int, extend: float, height: float) -> void:
+	var style: ArtStyle = p.style
+	var region := Rect2(rect.position.x, rect.position.y, rect.size.x, rect.size.y + extend)
+	var step := region.size.y / treads
+	var riser_ground := RISER / ArenaView.Y_SCALE
+	# A soft shadow at the flight's foot, then the treads from the north, each a lit top over a dark riser.
+	for k in treads:
+		var y0 := region.position.y + step * k
+		var y1 := y0 + step
+		var lift := 0.05 * float(treads - k) / treads
+		var top := style.stone_light.lerp(style.bone, 0.1 + lift)
+		canvas.draw_colored_polygon(p._ground_rect(Rect2(region.position.x, y0, region.size.x, y1 - y0 - riser_ground)), top)
+		canvas.draw_colored_polygon(p._ground_rect(Rect2(region.position.x, y1 - riser_ground, region.size.x, riser_ground)),
+			style.stone_dark.lerp(style.ink, 0.25))
+		canvas.draw_line(p.at(Vector2(region.position.x, y0)), p.at(Vector2(region.end.x, y0)), Color(style.bone, 0.28), 1.5)
+		# Wear on the tread: a few stone joints.
+		var n := int(region.size.x / 50.0)
+		for j in n:
+			var x: float = region.position.x + (j + 0.5 + 0.3 * (p._noise(k * 9 + j) - 0.5)) * region.size.x / n
+			canvas.draw_line(p.at(Vector2(x, y0 + 2.0)), p.at(Vector2(x, y1 - riser_ground - 1.0)), Color(style.ink, 0.22), 1.0)
+	var foot_left: Vector2 = p.at(Vector2(region.position.x, region.end.y))
+	canvas.draw_colored_polygon(PackedVector2Array([foot_left, p.at(region.end), p.at(region.end) + Vector2(0, 10.0), foot_left + Vector2(0, 10.0)]),
+		Color(style.ink, 0.22))
+	# The cheek walls: a stone strip along each side of the flight, from the wall's top down to the ground.
+	for side in [-1.0, 1.0]:
+		var x0 := region.position.x if side < 0.0 else region.end.x - CHEEK
+		var x1 := x0 + CHEEK
+		var n_left: Vector2 = p.at(Vector2(x0, region.position.y)) + Vector2(0, -height)
+		var n_right: Vector2 = p.at(Vector2(x1, region.position.y)) + Vector2(0, -height)
+		var s_left: Vector2 = p.at(Vector2(x0, region.end.y))
+		var s_right: Vector2 = p.at(Vector2(x1, region.end.y))
+		p._poly(canvas, PackedVector2Array([n_left, n_right, s_right, s_left]), style.keep_light.lightened(0.12), 1.5)
+		canvas.draw_colored_polygon(PackedVector2Array([n_left.lerp(n_right, 0.5), n_right, s_right, s_left.lerp(s_right, 0.5)]), Color(style.ink, 0.18))
+		canvas.draw_line(n_left, s_left, Color(style.bone, 0.4), 1.5)
 
 
 ## The keep's masses and its arch, for the painter's props.

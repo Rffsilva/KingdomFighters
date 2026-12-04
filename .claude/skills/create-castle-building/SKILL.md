@@ -49,3 +49,6 @@ Design: [docs/design/castle-management.md](../../../docs/design/castle-managemen
 - A building must stand clear of the towers between it and the camera, or the tower hides it.
 - See the open hall with `tools/courtyard_shots.gd level=30` (the default is level 5).
 - A new worktree: copy `.godot` from the main checkout instead of re-importing; a quick parse check is `godot --check-only --script <file>`.
+
+## The courtyard's quarters (2026-12-04)
+The courtyard is six quarters around a square ([castle.md](../../../docs/design/castle.md#the-courtyard-in-quarters-built-2026-12-04-positions-proposed)): put a new stop in the quarter of its job, with its rect inside that quarter's rect in `CourtyardLayout.quarters`, its spawn inside the spot's area and 24 px clear of walls, and no solid building touching another (`tests/test_courtyard.gd` checks all of it). The hearth and the feast table are in the Work yards, not the great hall.

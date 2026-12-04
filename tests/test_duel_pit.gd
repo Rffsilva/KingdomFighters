@@ -29,7 +29,7 @@ func _test_tiltyard() -> void:
 			spot = s
 		_check(not String(s.id).begins_with("pit") or s.id == &"duel_pit", "no pit mark is a spot any more")
 	_check(not spot.is_empty() and spot.name == "Pit Marshal", "the Pit Marshal is a spot")
-	var gate := Rect2i(layout.duel_ground.end.x, layout.duel_gate_top, 60, layout.duel_gate_bottom - layout.duel_gate_top)
+	var gate := Rect2i(layout.duel_ground.position.x - 60, layout.duel_gate_top, 60, layout.duel_gate_bottom - layout.duel_gate_top)
 	_check((spot.area as Rect2i).grow(layout.reach).intersects(gate) and layout.pit_yard().intersects(layout.duel_ground),
 		"he stands at the gate of the tiltyard")
 	_check(courtyard.start_point(&"duel_pit") == layout.spawn_duel_pit and not layout.duel_ground.has_point(layout.spawn_duel_pit),

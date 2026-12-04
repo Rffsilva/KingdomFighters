@@ -54,3 +54,6 @@ A crowd that shares one figure passes a variant to `NpcFigures.draw_as(..., job,
 ## The Kingdom's folk at the outposts (2026-11-12)
 
 Every land's outpost has three humans beside the Quartermaster (`WorldAlive.FOLK`: id, offset from the outpost, the prop it works at), drawn by `WorldAlive._draw_folk` with `figures.draw`, `NpcMotion` rows of the same id (glances, looks, act). A new one is a row there, a cast entry and an outfit. **Art budget:** art/ is near its 160 MB cap; a new outfit's legs are the costly part (every walk frame), so borrow an existing NPC's pants unless the legs are the NPC's mark.
+
+## The courtyard's quarters (2026-12-04)
+The courtyard is six quarters around a square ([castle.md](../../../docs/design/castle.md#the-courtyard-in-quarters-built-2026-12-04-positions-proposed)): put a new stop in the quarter of its job, with its rect inside that quarter's rect in `CourtyardLayout.quarters`, its spawn inside the spot's area and 24 px clear of walls, and no solid building touching another (`tests/test_courtyard.gd` checks all of it). The hearth and the feast table are in the Work yards, not the great hall.

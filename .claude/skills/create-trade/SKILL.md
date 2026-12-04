@@ -19,7 +19,7 @@ Design: [docs/design/trades.md](../../../docs/design/trades.md) (Ricardo's decis
 | Rules, integer math, `at` passed in | `KingdomState`: `work_stroke`, `shift_start`, `shift_settle`, `shift_of`, `tally` |
 | Server | `ServerState.realm_op`: `realm_work` (clamped by the clock), `realm_shift`; trade XP in the account's vault |
 | The one interface the game uses | `scripts/game/trade_desk.gd` (`TradeDesk`: device solo, server Online) |
-| The yard | a spot in `CourtyardLayout.spots()` (`work_*`, painted by `courtyard_yards.gd`, inside the walls; the Cook's `hearth` and `feast` in the great hall, `courtyard_hearth.gd`) |
+| The yard | a spot in `CourtyardLayout.spots()` (`work_*`, painted by `courtyard_yards.gd`, inside the walls, all in the **Work yards** quarter (north-west) since 2026-12-04; the Cook's `hearth` and `feast` stand before the Cookhouse there, `courtyard_hearth.gd`; a new yard's rect must lie inside the quarter's rect in `CourtyardLayout.quarters`) |
 | A pay perk (feasts) | `FeastEffects`, added to the same perks sums as `PassiveEffects` at every mode's pay point, device and server keepers |
 | Working | `scripts/game/work_mode.gd`, driven by `courtyard.gd`; the shift button is the courtyard's |
 | Credit | ledger kind `work`, the throne's "This week" tab (`throne_menu.gd`, `TradeDesk.week()`) |
