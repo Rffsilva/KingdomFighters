@@ -656,3 +656,37 @@ static func weapon_class_name(c: WeaponClass) -> String:
 @export var trample_damage_percent := 0
 @export var echo_splash := 0
 @export var self_status: BuffData
+
+@export_group("Assassin capstones")
+## Assassin Skill trees (docs/content/skill-tree-capstones-spec.md, "Assassin"); all rules in `AssassinRules`.
+## Where the Skill's `companion` tile (a Shade, a zone) is made: 0 as the projectile is fired (or, with
+## `companion_at_end`, where the movement ends), 1 where the user stands on the Skill's first active frame, 2 where
+## a projectile of the Skill ends its time.
+@export var asn_where := 0
+## Every Shade of the user (the nearest `asn_cut_count` of them, 0: all) repeats the Skill's hit once on its first
+## active frame: a hit of this percent of its damage on everyone within `asn_cut_radius` px of the Shade.
+@export var asn_cut_percent := 0
+@export var asn_cut_radius := 0
+@export var asn_cut_count := 0
+## A hit of this Skill is struck once more by a Shade of the user (when one stands) for this percent of its damage.
+@export var asn_blade_percent := 0
+## The hit does this percent more to a target already under a status (poisoned, slowed, held ...).
+@export var asn_prey_percent := 0
+## The hit does this percent more when a familiar or a Shade of the user stands within SimConfig.asn_beast_radius_px of the target.
+@export var asn_beast_percent := 0
+## The hit does up to this percent more the less Health the user has (1% of it for each 1% missing, at 100).
+@export var asn_blood_percent := 0
+## The hit does this percent more for every enemy on the field that is under a status.
+@export var asn_finale_percent := 0
+## A contract: a target this Skill hits carries it for this many seconds; if it dies in that time the Skill is paid
+## back (a Special's Mana and cooldown, a Super's bars). `asn_contract_pass` times the contract goes on to the
+## nearest enemy when its bearer dies (each time paying back half as much).
+@export var asn_contract_seconds := 0
+@export var asn_contract_pass := 0
+## Every hit of this Skill gives the user this percent of the damage it deals as Mana.
+@export var asn_steal_percent := 0
+## For this many seconds after the Skill every Special the user starts is also cut by each of its Shades for this percent.
+@export var asn_copy_seconds := 0
+@export var asn_copy_percent := 0
+## The blink of the Skill (blink_to_shade) trades places with its Shade: the Shade stands where the user began.
+@export var asn_swap := false

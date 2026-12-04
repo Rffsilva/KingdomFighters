@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"raven_storm"
 display_name = "Raven Storm"
-description = "A storm of ravens bursts from your cloak: two of them hunt the nearest enemies for eight seconds."
+description = "A storm of ravens bursts from your cloak: two of them hunt the nearest enemies for eight seconds, and each hit carries a quarter of its damage back to you as Mana."
 required_class = 2
 kind = 0
 startup = 14
@@ -20,6 +20,7 @@ hitstop = 16
 push_distance = 10
 push_frames = 4
 super_cost = 1
+asn_steal_percent = 25
 is_gauge_move = true
 projectile = ExtResource("2_ref")
 hit_status = ExtResource("3_ref")

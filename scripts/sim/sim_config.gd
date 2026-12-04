@@ -231,3 +231,9 @@ extends Resource
 @export var auto_walk_percent := 70
 ## Ticks before the Unique goes off again on auto combat.
 @export var auto_unique_cooldown_ticks := 90
+
+@export_group("Assassin capstones")
+## Px: how near a familiar or Shade must stand to a target to be "on" it (From the Dark); how far a contract goes on
+## to the nearest enemy (Fine Print).
+@export var asn_beast_radius_px := 90
+@export var asn_pass_range_px := 400

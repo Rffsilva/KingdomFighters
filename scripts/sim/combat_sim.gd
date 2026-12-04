@@ -1323,7 +1323,10 @@ func _blink_to_shade(f: FighterState) -> bool:
 			best_d = d
 	if best == null:
 		return false
+	var from := f.pos
 	f.pos = best.pos
+	if f.action.asn_swap:
+		best.pos = from
 	events.append({"type": "blink", "fighter": me, "pos": f.pos})
 	return true
 
@@ -1491,6 +1494,7 @@ func _resolve_hits() -> void:
 	_burst_bombs(results)
 	_land_bursts(results)
 	_wizard_effects(results)
+	AssassinRules.effects(self, results)
 	RangerRules.landings(self, results)
 	RangerRules.echo_beats(self, results)
 	_pulse_beats(results)
@@ -1709,6 +1713,7 @@ func _resolve_hits() -> void:
 		if t.mark_ticks > 0 and hostile(t, f):
 			more += t.mark_percent
 		more += DruidRules.more_percent(f, t, a, r)
+		more += AssassinRules.more_percent(self, f, r.attacker, t, a)
 		if f.next_hit_percent > 0 and hostile(t, f):
 			more += RangerRules.take_stalk(f)
 		if more > 0:
@@ -1847,6 +1852,7 @@ func _resolve_hits() -> void:
 		DruidRules.spread(self, f, t, a, hit_status, chill_before != null and hit_status != null
 			and chill_before.id == hit_status.id and chill_ticks_before > 0)
 		DruidRules.after_hit(self, f, r.attacker, t, r.target, a, damage_milli, r)
+		AssassinRules.after_hit(self, f, r.attacker, t, r.target, a, damage_milli, r)
 		# Rending, Venom, Cinder and Frost attributes: a chance to put a status on the target.
 		if t.health_milli > 0:
 			for k in STATUS_ATTRIBUTES.size():
@@ -3341,6 +3347,7 @@ func _check_ko(t: FighterState, index: int) -> void:
 	if t.health_milli > 0 or t.status == FighterState.Status.KO:
 		return
 	events.append({"type": "ko", "target": index})
+	AssassinRules.on_ko(self, t, index)
 	if t.stats.unit != null and t.stats.unit.death_burst_radius > 0:
 		_death_burst(t, index)
 	if t.unique_mask & Uniques.bit(Uniques.RISE_AGAIN) and not t.rise_used:
@@ -4178,7 +4185,7 @@ func _spawn_projectiles() -> void:
 				projectiles.append(_twin_of(p, f.action))
 			if f.carry_ticks > 0 and f.action.is_special and not f.action.is_gauge_move and f.action.carry_ticks == 0:
 				_carry_on(i, f, p)
-		if f.action.companion != null and not f.action.companion_at_end:
+		if f.action.companion != null and not f.action.companion_at_end and f.action.asn_where == 0:
 			_spawn_tile(i, f, f.action.companion, p.pos)
 		if f.action.line_zone != null:
 			_lay_line_zones(i, f)
@@ -4633,7 +4640,7 @@ func _seek_prey(p: ProjectileState) -> FighterState:
 			continue
 		var dist := (t.pos - p.pos).length_squared()
 		# A Shade hunts a Marked fighter first, wherever it is inside the seek range.
-		var marked: bool = p.action.projectile.shade and t.mark_ticks > 0
+		var marked: bool = (p.action.projectile.shade and t.mark_ticks > 0) or AssassinRules.prey(p, t)
 		if dist > reach * reach or (best_marked and not marked):
 			continue
 		if marked and not best_marked or dist <= best_dist:
@@ -4670,6 +4677,7 @@ func follow_target(p: ProjectileState) -> int:
 ## stays where it started, if it began on top of it) and ends there, so it is
 ## seen once instead of flying on through the target and replaying the hit.
 func _expire_projectiles() -> void:
+	var asn_ended: Array[ProjectileState] = AssassinRules.ending(self)
 	RangerRules.wall_bounces(self)
 	var hw := config.arena_half_width * UNITS_PER_PX
 	var hh := config.arena_half_height * UNITS_PER_PX
@@ -4694,6 +4702,7 @@ func _expire_projectiles() -> void:
 			add_rubble(Rect2i(at.x - data.rubble_px / 2, at.y - data.rubble_px / 2, data.rubble_px, data.rubble_px),
 				data.rubble_seconds * TICKS_PER_SECOND, data.rubble_max)
 	projectiles = kept
+	AssassinRules.spawn_ended(self, asn_ended)
 
 
 ## Ticks since the projectile was fired (1 as it spawns, 2 once the tick ends).
@@ -5054,6 +5063,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 	f.carry_ticks = maxi(0, f.carry_ticks - 1)
 	f.decoy_ticks = maxi(0, f.decoy_ticks - 1)
 	DruidRules.tick(self, f, index)
+	AssassinRules.tick(f)
 	f.riposte_ticks = maxi(0, f.riposte_ticks - 1)
 	f.mark_ticks = maxi(0, f.mark_ticks - 1)
 	if f.mark_ticks == 0:

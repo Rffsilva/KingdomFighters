@@ -2,36 +2,38 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/shadow_dance_tile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/supers/shadow_dance_2.tres" id="3_ref"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"shadow_dance"
 display_name = "Shadow Dance"
-description = "Dashes from shadow to shadow across the arena, untouchable, cutting everyone in your path and leaving dark pools."
+description = "Dances from shadow to shadow: up to five dashes, each one the way you hold the stick, untouchable, cutting everyone in your path and leaving dark pools while the field goes dark (monsters pick someone else for three seconds)."
 required_class = 4
 kind = 0
 startup = 6
-active = 28
-recovery = 24
-damage_percent = 40
+active = 12
+recovery = 2
+damage_percent = 30
 poise = 3
 hitstop = 10
 reach = 26
 half_width = 40
-rehit_interval = 8
+rehit_interval = 6
 push_distance = 20
 push_frames = 6
 super_cost = 1
 is_gauge_move = true
-mark_percent = 15
-mark_frames = 300
 trail_action = ExtResource("2_ref")
 trail_interval = 10
-move_distance = 360
+move_distance = 150
 move_start = 4
-move_frames = 28
+move_frames = 12
 pass_through = true
+steers = true
+unseen_seconds = 3
+next_action = ExtResource("3_ref")
 invulnerable_from = 0
-invulnerable_frames = 6
+invulnerable_frames = 18
 requires_intelligence = 30
 requires_dexterity = 30

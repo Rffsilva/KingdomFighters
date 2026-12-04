@@ -383,6 +383,17 @@ var ai_goal_leash := -1
 ## Px from the goal at which the fighter has arrived.
 var ai_goal_radius := 50
 var ai_rescue := -1
+## Assassin capstones (AssassinRules): the action serial whose first active frame was handled; the copy window (every
+## Special is also cut by each Shade); a contract this fighter bears (who made it, passes left, what it pays back).
+var asn_serial := -1
+var asn_copy_ticks := 0
+var asn_copy_percent := 0
+var asn_contract_ticks := 0
+var asn_contract_by := -1
+var asn_contract_left := 0
+var asn_contract_mana_milli := 0
+var asn_contract_slot := -1
+var asn_contract_super_milli := 0
 
 
 func _init(fighter_stats: FighterStats, stat_rules: StatRules = null) -> void:
@@ -540,7 +551,7 @@ func clear_action() -> void:
 
 ## A stable text dump of the state, used to check determinism.
 func snapshot() -> String:
-	return "%s|%d|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%s|%d|%d|%s|%d|%d|%d|%d|%d|%d|%s|%s|%d|%d|%d" % [
+	var text := "%s|%d|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%s|%d|%d|%s|%d|%d|%d|%d|%d|%d|%s|%s|%d|%d|%d" % [
 		pos, facing, health_milli, dodge_charges, special_cd.hash(), status,
 		action.id if action else &"-", action_tick * 1000 + moved_on_tick + 1, stun_ticks, buffer_ticks,
 		chain_length, chain_poise, chain_start.id if chain_start else &"-", hitstop_ticks, combo_hits, push_total, push_frames, push_done, action_serial, parry_immunity_ticks,
@@ -551,3 +562,6 @@ func snapshot() -> String:
 		buff.id if buff else &"-", buff_ticks,
 	] + "|%d|%d|%d|%d|%d|%d" % [barrier_milli, barrier_delay_ticks, stagger_milli, stagger_ticks, poise_milli, poise_delay_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, 0, false, &"-", 0, defense_held] + "|%s|%d" % [projectile_contact, projectile_serial] + "|%s|%d|%d" % [
 		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks] + "|%d|%d|%d" % [bones_ticks, momentum_ticks, riposte_ticks] + "|%d|%d" % [boss_phase, boss_queue.size()] + "|%d|%d" % [bones_falls, bones_hits_left] + "|%d|%d|%d" % [0, 0, 0] + "|%d|%d" % [mark_ticks, mark_percent] + "|%d|%d|%d" % [hex_ticks, hex_owner, hex_percent] + "|%d|%d|%d" % [int(rise_used), int(bones_unique), grasp_ticks] + "|%d|%d" % [thrall_ticks, ram_serial] + "|%d|%d|%d|%d" % [still_ticks, chill_count, chill_ticks, frozen_ticks] + "|%d|%d|%d" % [heat, hook_serial, ash_serial] + "|%d|%d|%d" % [airborne_ticks, trail_ticks, whiteout_ticks] + "|%d|%d" % [banner_index, crack_milli] + "|%d|%d|%d" % [dive_ticks, dive_rest_ticks, arc_count] + "|%d" % debt_hits + "|%d|%d|%d|%d" % [veil_rest_ticks, last_kind, plume_target, plume_stacks] + "|%d" % breaker_rest_ticks + "|%d" % reforge_stacks + "|%d|%d|%d|%d" % [cairn_stones, cairn_ticks, regrow_milli, regrow_ticks] + "|%d|%d" % [chant_ticks, bond_target] + "|%d|%d|%d|%d" % [hunt_index, hunt_ticks, boss_heat, wall_ticks] + "|%d" % beam_serial + "|%d|%d|%d" % [molt_count, molt_cracks, beam_ticks] + "|%d|%d" % [sweep_done, sweep_way] + ("|g%s|%d|%d" % [ai_goal, ai_goal_leash, ai_rescue] if ai_goal_on else "") + ("|t%s|%d|%d|%d" % [threat, threat_target, taunt_by, taunt_ticks] if not threat.is_empty() or taunt_ticks > 0 else "") + "|%d|%d|%d|%d|%d|%d" % [cast_hold[0], cast_hold[1], cast_hold[2], cast_cancelled, cast_aim, heal_target] + "|%d|%d|%d|%d" % [ai_interrupt_serial, ai_avoid_serial, windup_total, windup_ticks] + "|%d|%d" % [int(stunned), stun_immunity_ticks] + "|%d|%d" % [mark_heal_percent, pass_healed_mask] + "|%d|%d" % [mana_milli, paid_mana_milli] + "|%d|%d" % [channel_ticks, channel_pulses] + "|%d|%d|%d|%s|%s" % [land_serial, pulse_left, pulse_ticks, charge_left, charge_window] + "|%d|%d|%s|%d|%d|%d" % [carry_ticks, decoy_ticks, decoy_pos, start_serial, end_serial, held_dir] + ("|e%d|%d|%d|%d|%d|%d|%d" % [echo_ticks, echo_milli, echo_hit_percent, echo_left, snap_ticks, boost_ticks, trample_count] if echo_ticks > 0 or snap_ticks > 0 or boost_ticks > 0 or trample_count > 0 else "") + ("|v%d|%d" % [venom_ticks, venom_milli] if venom_ticks > 0 else "") + ("|c%d" % chimera_count if chimera_count > 0 else "") + ("|c%s" % [carried] if not carried.is_empty() else "") + ("|i%d|%d" % [iron_milli, reaper_kills] if iron_milli > 0 or reaper_kills > 0 else "")
+	if asn_serial >= 0 or asn_copy_ticks > 0 or asn_contract_ticks > 0:
+		text += "|a%d|%d|%d|%d|%d|%d" % [asn_serial, asn_copy_ticks, asn_copy_percent, asn_contract_ticks, asn_contract_by, asn_contract_left]
+	return text

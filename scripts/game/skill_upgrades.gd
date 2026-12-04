@@ -359,6 +359,7 @@ static func _copy(skill: ActionData, fx: Dictionary, head: bool, depth := 0) -> 
 		a.next_action = _extra_wave(a)
 	if depth == 0:
 		_apply_ranger_chain_fx(a, fx)
+		_apply_assassin_chain_fx(a, fx, skill)
 	return a
 
 
@@ -526,6 +527,7 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 		_apply_wizard_fx(a, fx, source)
 		_apply_druid_fx(a, fx, source)
 		_apply_barbarian_fx(a, fx, source)
+		_apply_assassin_fx(a, fx, source)
 	if a.hit_status != null:
 		a.hit_status = _buff_longer(a.hit_status, int(fx.get("status", 0)))
 	elif fx.get("add_status", false) and (a.damage > 0 or a.damage_percent > 0 or a.projectile != null):
@@ -1684,3 +1686,161 @@ static func _druid_chain(a: ActionData, fx: Dictionary) -> void:
 		var bite: ActionData = tail.part2.duplicate()
 		bite.damage *= int(fx.finish_bites)
 		tail.part2 = bite
+
+
+## The Assassin's capstones (docs/content/skill-tree-capstones-spec.md, "Assassin"). Like the others they only set fields on
+## the copy `a` (ActionData "Assassin capstones", the tiles named for StateCodec); `AssassinRules` and the sim read them.
+static func _apply_assassin_fx(a: ActionData, fx: Dictionary, source: ActionData) -> void:
+	_asn_apply(a, fx, source)
+
+
+## A Super's chain of follow-ups: the keys `asn_tail_<key>` go to its last link as `asn_<key>`, the keys `asn_links_<key>`
+## to every link (the head too). The tile a link makes is also the head's, which is where StateCodec finds it.
+static func _apply_assassin_chain_fx(a: ActionData, fx: Dictionary, source: ActionData) -> void:
+	var tail_fx := {}
+	var link_fx := {}
+	for key in fx:
+		var k := str(key)
+		if k.begins_with("asn_tail_"):
+			tail_fx["asn_" + k.substr(9)] = fx[key]
+		elif k.begins_with("asn_links_"):
+			link_fx["asn_" + k.substr(10)] = fx[key]
+	if tail_fx.is_empty() and link_fx.is_empty():
+		return
+	var links: Array[ActionData] = [a]
+	var depth := 0
+	while links[-1].next_action != null and depth < 8:
+		links.append(links[-1].next_action)
+		depth += 1
+	var tile: ActionData = null
+	if not link_fx.is_empty():
+		for link in links:
+			_asn_apply(link, link_fx, source)
+			tile = link.companion if link.companion != null else tile
+		for link in links:
+			if link.companion != null:
+				link.companion = tile
+	if not tail_fx.is_empty():
+		var tail: ActionData = links[-1]
+		_asn_apply(tail, tail_fx, source)
+		if tail != a and tail.companion != null:
+			a.companion = tail.companion
+
+
+static func _asn_apply(a: ActionData, fx: Dictionary, source: ActionData) -> void:
+	var p := a.projectile
+	if fx.get("asn_no_part2", false):
+		a.part2 = null
+	# Tiles: a Shade or a zone made where the user starts, where the movement ends, or where a projectile ends.
+	if int(fx.get("asn_shade", 0)) > 0:
+		a.companion = _asn_shade_tile(a, fx, source)
+		_asn_place(a, fx)
+	elif int(fx.get("asn_zone", 0)) > 0:
+		a.companion = _asn_zone_tile(a, fx, source)
+		_asn_place(a, fx)
+	# Shades repeat the cut; a Shade's second blade.
+	if int(fx.get("asn_cut", 0)) > 0:
+		a.asn_cut_percent = int(fx.asn_cut)
+		a.asn_cut_radius = int(fx.get("asn_cut_radius", maxi(a.area_radius, 70)))
+		a.asn_cut_count = int(fx.get("asn_cut_count", 0))
+	a.asn_blade_percent = maxi(a.asn_blade_percent, int(fx.get("asn_blade", 0)))
+	# Hits that do more: against a target under a status, with a beast on it, at low Health, for every afflicted enemy.
+	a.asn_prey_percent = maxi(a.asn_prey_percent, int(fx.get("asn_prey", 0)))
+	a.asn_beast_percent = maxi(a.asn_beast_percent, int(fx.get("asn_beast", 0)))
+	a.asn_blood_percent = maxi(a.asn_blood_percent, int(fx.get("asn_blood", 0)))
+	a.asn_finale_percent = maxi(a.asn_finale_percent, int(fx.get("asn_finale", 0)))
+	a.asn_contract_seconds = maxi(a.asn_contract_seconds, int(fx.get("asn_contract", 0)))
+	a.asn_contract_pass = maxi(a.asn_contract_pass, int(fx.get("asn_pass", 0)))
+	a.asn_steal_percent = maxi(a.asn_steal_percent, int(fx.get("asn_steal", 0)))
+	if int(fx.get("asn_copy", 0)) > 0:
+		a.asn_copy_seconds = int(fx.asn_copy)
+		a.asn_copy_percent = int(fx.get("asn_copy_percent", 50))
+	if fx.get("asn_swap", false):
+		a.asn_swap = true
+	var link_status := str(fx.get("asn_status", ""))
+	if link_status != "" and ResourceLoader.exists(STATUS_DIR + link_status + ".tres"):
+		a.hit_status = load(STATUS_DIR + link_status + ".tres")
+	if fx.get("asn_no_status", false):
+		a.hit_status = null
+	# The projectile: hunts afflicted enemies first, never leaves its user, lasts longer.
+	if p != null and (fx.get("asn_hunt", false) or fx.get("asn_stay", false) or int(fx.get("asn_lasting", 0)) != 0):
+		var z: ProjectileData = p.duplicate()
+		if fx.get("asn_hunt", false):
+			z.asn_prey = true
+		if fx.get("asn_stay", false):
+			z.seek_range = 0
+		z.lifetime = _pct(z.lifetime, int(fx.get("asn_lasting", 0)))
+		z.max_hits = _pct(z.max_hits, int(fx.get("asn_lasting", 0)))
+		a.projectile = z
+	# Twice the knives: a barrage swings that percent more often.
+	if int(fx.get("asn_rehit", 0)) > 0 and a.rehit_interval > 0:
+		a.rehit_interval = maxi(1, a.rehit_interval * 100 / (100 + int(fx.asn_rehit)))
+	# Raven King: no flock, the user rides one great raven for `asn_ride` px and lands on everyone it dives onto.
+	if int(fx.get("asn_ride", 0)) > 0:
+		a.projectile = null
+		a.move_distance = int(fx.asn_ride)
+		a.move_start = 4
+		a.move_frames = 16
+		a.active = maxi(a.active, 16)
+		a.pass_through = true
+		a.land_burst_percent = int(fx.get("asn_ride_burst", 600))
+	# Thousand Cuts: the flurry shrinks to one body's width and hits harder for it.
+	if int(fx.get("asn_focus", 0)) > 0:
+		a.area_radius = int(fx.get("asn_focus_radius", 60))
+		a.damage_percent = _pct(a.damage_percent, int(fx.asn_focus))
+		a.damage = _pct(a.damage, int(fx.asn_focus))
+	if str(fx.get("asn_buff", "")) != "" and ResourceLoader.exists(STATUS_DIR + str(fx.asn_buff) + ".tres"):
+		a.self_buff = load(STATUS_DIR + str(fx.asn_buff) + ".tres")
+
+
+## Where the tile `a.companion` is made: `asn_at` "start" (where the user stands on the first active frame), "end" (where
+## a projectile ends its time), "move_end" (where the movement ends), else as the projectile is fired.
+static func _asn_place(a: ActionData, fx: Dictionary) -> void:
+	match str(fx.get("asn_at", "launch")):
+		"start":
+			a.asn_where = 1
+		"end":
+			a.asn_where = 2
+		"move_end":
+			a.companion_at_end = true
+
+
+## A Shade left behind for `asn_shade` seconds: it circles, then hunts like the Shades of Shades.
+static func _asn_shade_tile(a: ActionData, fx: Dictionary, source: ActionData) -> ActionData:
+	var t := _plain_tile(a, "_asn_shade")
+	t.required_class = ActionData.WeaponClass.MAGIC
+	t.requires_intelligence = maxi(a.requires_intelligence, 6)
+	t.damage = int(fx.get("asn_shade_damage", 8))
+	t.hitstop = 8
+	var zp: ProjectileData = (load("res://data/specials/shadow_clones_projectile.tres") as ProjectileData).duplicate()
+	zp.lifetime = int(fx.asn_shade) * CombatSim.TICKS_PER_SECOND
+	zp.orbit_count = int(fx.get("asn_shade_count", 1))
+	zp.max_hits = maxi(2, int(fx.asn_shade) * 2)
+	zp.seek_range = int(fx.get("asn_shade_range", 320))
+	# A beast that is not a Shade (the serpent of Nest Knife): a hunting familiar of its own look.
+	if str(fx.get("asn_look", "")) != "":
+		zp.shade = false
+		zp.familiar = true
+		zp.familiar_look = StringName(str(fx.asn_look))
+		zp.seek_range = int(fx.get("asn_shade_range", 380))
+	var status := str(fx.get("asn_shade_status", ""))
+	if status != "" and ResourceLoader.exists(STATUS_DIR + status + ".tres"):
+		t.hit_status = load(STATUS_DIR + status + ".tres")
+	t.projectile = zp
+	_name_tile(t, "companion", fx, source)
+	return t
+
+
+## A pool of shadow or frost for `asn_zone` seconds: it hits every half second and puts `asn_zone_status` on whoever stands in it.
+static func _asn_zone_tile(a: ActionData, fx: Dictionary, source: ActionData) -> ActionData:
+	var t := _zone_tile(a, "_asn_zone", 100, int(fx.get("asn_zone_radius", 70)), int(fx.asn_zone), str(fx.get("asn_zone_status", "slowed")))
+	t.required_class = ActionData.WeaponClass.MAGIC
+	t.requires_intelligence = maxi(a.requires_intelligence, 6)
+	t.damage = int(fx.get("asn_zone_damage", 4))
+	var core := str(fx.get("asn_zone_core", ""))
+	if core != "" and ResourceLoader.exists(STATUS_DIR + core + ".tres"):
+		var zp: ProjectileData = t.projectile
+		zp.core_radius = zp.radius
+		zp.core_status = load(STATUS_DIR + core + ".tres")
+	_name_tile(t, "companion", fx, source)
+	return t

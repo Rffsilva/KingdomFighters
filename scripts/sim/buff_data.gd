@@ -79,3 +79,10 @@ func is_form() -> bool:
 ## each such hit is a different beast's in turn (the bear taunts, the wolf makes Bleed, the cat bites for half again).
 @export var hit_taunt_ticks := 0
 @export var chimera := false
+
+## Assassin capstones: the wearer's hits do this percent more to an enemy under the status `asn_edge_need` (its id; empty:
+## any status); and the wearer's knives (Ranged Skills, Combo and Unique hits) and shadow beasts (familiars, Shades)
+## strike a second time for this percent of the hit.
+@export var asn_edge_percent := 0
+@export var asn_edge_need: StringName = &""
+@export var asn_twice_percent := 0
