@@ -550,12 +550,13 @@ func _test_wings() -> void:
 	inputs[0].dodge = true
 	inputs[0].move_dir = 4
 	var start := me.pos
-	var airborne := false
+	var snared := false
 	for k in 20:
 		sim.step(inputs)
 		inputs[0].dodge = false
-		airborne = airborne or me.airborne_ticks > 0
-	_check(airborne, "a Dodge makes the wearer airborne")
+		for p in sim.projectiles:
+			snared = snared or p.action == UniqueRules.SNARE
+	_check(snared, "a Dodge drops a snare where it began")
 	var plain := _sim(null, null, 1)
 	var pi: Array[SimInput] = [SimInput.new(), SimInput.new()]
 	pi[0].dodge = true
@@ -565,10 +566,7 @@ func _test_wings() -> void:
 		plain.step(pi)
 		pi[0].dodge = false
 	_check(absi(me.pos.x - start.x) > absi(plain.fighters[0].pos.x - pstart.x), "and the Dodge goes farther")
-	me.airborne_ticks = 10
-	var hp := me.health_milli
-	sim.hazard_hit(0, 20)
-	_check(me.health_milli == hp, "spikes cannot hurt an airborne wearer")
+	_check(me.airborne_ticks == 0, "the wearer is no longer airborne")
 
 
 func _test_ember_trail() -> void:
@@ -680,25 +678,12 @@ func _test_dragonkin_field() -> void:
 	_wear(sim2, "gloves", &"cinder_quill_gloves")
 	var m2 := sim2.fighters[0]
 	var f2 := sim2.fighters[1]
-	var u := Uniques.TABLE.of_id(&"cinder_quill_gloves")
-	var burned := false
-	for i in 200:
-		sim2._dragonkin_uniques(m2, 0, f2, sim2.weapon_of(m2).light_attack)
-		if f2.status_effect != null and f2.status_effect.id == &"burning":
-			burned = true
-			break
-	_check(burned and u != null, "Cinder Quills: a quill eventually burns the target")
+	UniqueRules.on_hit(sim2, m2, 0, f2, sim2.weapon_of(m2).light_attack)
+	_check(f2.status_effect == null, "Cinder Quills: an unmarked target does not burn")
+	sim2.mark(f2, 10, 120)
+	UniqueRules.on_hit(sim2, m2, 0, f2, sim2.weapon_of(m2).light_attack)
+	_check(f2.status_effect != null and f2.status_effect.id == &"burning", "Cinder Quills: the first hit on the Marked target sets it alight")
 	# Venom Hex: a Special poisons and refills Mana.
-	var sim3 := _sim(null, null, 1)
-	_wear(sim3, "chest", &"priests_venom_vestment")
-	var m3 := sim3.fighters[0]
-	m3.stats.weapon = load("res://data/weapons/bloodsand_axe/imperator_axe.tres")
-	var f3 := sim3.fighters[1]
-	m3.mana_milli = 0
-	var sp := ActionData.new()
-	sp.is_special = true
-	sim3._dragonkin_uniques(m3, 0, f3, sp)
-	_check(f3.status_effect != null and f3.status_effect.id == &"poisoned" and m3.mana_milli > 0, "Venom Hex: poisons and refills Mana")
 	# Rime: the first hit slows, the next bites harder.
 	var sim4 := _sim(null, null, 1)
 	_wear(sim4, "gloves", &"glacial_grasp")
@@ -720,17 +705,20 @@ func _test_black_veil() -> void:
 	_wear(sim, "chest", &"veil_of_the_hollow_queen")
 	var me := sim.fighters[0]
 	var foe := sim.fighters[1]
-	var full := sim._black_veil(me, foe, 10000)
-	_check(full == 10000 * (100 - Uniques.value(me.stats, Uniques.BLACK_VEIL, 0)) / 100 and full < 10000, "the first hit is cut by the veil")
-	_check(me.veil_rest_ticks > 0, "the veil rests after")
-	_check(sim._black_veil(me, foe, 10000) == 10000, "a second hit while it rests is whole")
-	me.veil_rest_ticks = 0
+	_check(sim._black_veil(me, foe, 10000) == 10000, "without a Shade the hit is whole")
+	var shade_action := ActionData.new()
+	shade_action.projectile = ProjectileData.new()
+	shade_action.projectile.shade = true
+	var shade := ProjectileState.new()
+	shade.owner = 0
+	shade.action = shade_action
+	shade.ticks_left = 100
+	sim.projectiles.append(shade)
 	_check(sim._black_veil(me, me, 10000) == 10000, "a hit from an ally is not veiled")
 	_check(sim._black_veil(foe, me, 10000) == 10000, "a fighter without the piece is not veiled")
-	me.veil_rest_ticks = 2
-	sim._apply_uniques()
-	sim._apply_uniques()
-	_check(me.veil_rest_ticks == 0, "the veil is up again once its rest runs out")
+	_check(sim._black_veil(me, foe, 10000) == 0, "a Shade takes the hit")
+	_check(shade.ticks_left == 0, "and fades")
+	_check(sim._black_veil(me, foe, 10000) == 10000, "the next hit is whole again")
 
 
 func _test_barrowfields() -> void:
@@ -745,13 +733,24 @@ func _test_barrowfields() -> void:
 		e.health_milli = e.max_health() * 1000
 	me.stats.weapon = load("res://data/weapons/bloodsand_axe/imperator_axe.tres")
 	var combo: ActionData = sim.weapon_of(me).light_attack
-	var unique: ActionData = sim.weapon_of(me).unique
-	sim._barrow_uniques(me, 0, foe, combo)
+	var special := ActionData.new()
+	special.is_special = true
+	special.damage = 10
 	var hp := foe.health_milli
-	sim._barrow_uniques(me, 0, foe, combo)
-	_check(foe.health_milli == hp, "Dirge: the same kind twice adds nothing")
-	sim._barrow_uniques(me, 0, foe, unique)
-	_check(foe.health_milli < hp, "Dirge: another kind hits harder")
+	UniqueRules.on_hit(sim, me, 0, foe, special)
+	_check(foe.health_milli == hp, "Dirge: no familiar, no extra")
+	var owl_action := ActionData.new()
+	owl_action.projectile = ProjectileData.new()
+	owl_action.projectile.familiar = true
+	var owl := ProjectileState.new()
+	owl.owner = 0
+	owl.action = owl_action
+	owl.ticks_left = 100
+	sim.projectiles.append(owl)
+	UniqueRules.on_hit(sim, me, 0, foe, combo)
+	_check(foe.health_milli == hp, "Dirge: a Combo hit gets nothing")
+	UniqueRules.on_hit(sim, me, 0, foe, special)
+	_check(foe.health_milli < hp, "Dirge: a familiar out makes a Special hit harder")
 	# Plume: a different enemy each hit adds a plume, the same one twice drops them.
 	var sim2 := _sim(null, null, 2)
 	_wear(sim2, "helm", &"marrows_plume")
@@ -777,14 +776,6 @@ func _test_barrowfields() -> void:
 	sim3._barrow_uniques(m3, 0, sim3.fighters[1], sim3.weapon_of(m3).unique)
 	var n := sim3.fighters[2]
 	_check(n.status_effect != null and n.status_effect.id == &"burning", "Ink Burn: the neighbour burns")
-	# Death Knell: a kill slows the ones near the fallen.
-	var sim4 := _sim(null, null, 2)
-	_wear(sim4, "gloves", &"knells_tolling_gauntlets")
-	var m4 := sim4.fighters[0]
-	sim4.fighters[2].pos = sim4.fighters[1].pos + Vector2i(80, 0) * CombatSim.UNITS_PER_PX
-	sim4._unique_kill(m4, 0, sim4.fighters[1], 0)
-	var s := sim4.fighters[2]
-	_check(s.status_effect != null and s.status_effect.id == &"slowed", "Death Knell: a neighbour of the fallen is slowed")
 
 
 ## Gor'Thak's Line Breaker: a Block is broken by the wearer's melee hit (the hit lands,
@@ -884,42 +875,29 @@ func _test_demon_field() -> void:
 		sim4._demon_field_uniques(m4, 0, f4, sim4.weapon_of(m4).light_attack)
 	_check(m4.reforge_stacks == cap, "Reforge: the stacks stop at the cap")
 	sim4._demon_field_wearer_hit(f4, m4, sim4.weapon_of(f4).light_attack, true)
-	_check(m4.reforge_stacks == 0, "Reforge: a hit taken breaks the stacks")
+	_check(m4.reforge_stacks == cap / 2, "Reforge: a hit taken loses half the stacks")
 
 
 func _test_cairn() -> void:
-	var sim := _sim(null, null, 2)
+	var sim := _sim(null, null, 1)
 	_wear(sim, "gloves", &"cairn_gauntlets")
 	var me := sim.fighters[0]
-	var foe := sim.fighters[1]
-	var other := sim.fighters[2]
-	for e in [foe, other]:
-		e.stats.max_health = 100000
-		e.health_milli = e.max_health() * 1000
-	other.pos = foe.pos + Vector2i(60, 0) * CombatSim.UNITS_PER_PX
-	var a: ActionData = sim.weapon_of(me).light_attack
+	var ally_stats: FighterStats = DUMMY.duplicate()
+	ally_stats.team = 1
+	ally_stats.max_health = 1000
+	sim.add_fighter(ally_stats, Vector2i(-100, 0), 4)
+	var ally := sim.fighters[2]
+	ally.health_milli = 100000
 	var most := Uniques.value(me.stats, Uniques.CAIRN, 0)
-	var hp := other.health_milli
-	for k in most:
-		sim._cairn_on_hit(me, 0, foe, a)
-	_check(me.cairn_stones == most, "each hit stacks a stone up to the most")
-	_check(other.health_milli == hp, "stacking hurts nobody")
-	var open := sim.after_defense_milli(10000, me)
-	me.cairn_stones = 0
-	var bare := sim.after_defense_milli(10000, me)
-	me.cairn_stones = most
-	_check(open < bare, "stones soften hits taken")
-	sim._cairn_on_hit(me, 0, foe, a)
-	_check(me.cairn_stones == 0, "the fall spends the stones")
-	_check(other.health_milli < hp, "the ring hurts the neighbour")
-	var sp := ActionData.new()
-	sp.is_special = true
-	sim._cairn_on_hit(me, 0, foe, sp)
-	_check(me.cairn_stones == 0, "a Special builds no stone")
-	sim._cairn_on_hit(me, 0, foe, a)
-	me.cairn_ticks = 1
-	sim.step([SimInput.new(), SimInput.new(), SimInput.new()] as Array[SimInput])
-	_check(me.cairn_stones == 0, "the stones crumble after the window")
+	var bare := sim.after_defense_milli(10000, ally)
+	for k in most + 2:
+		sim._mend(me, ally, 1000)
+	_check(ally.cairn_stones == most, "each heal stacks a stone on the ally, up to the most")
+	_check(sim.after_defense_milli(10000, ally) < bare, "stones soften the hits the ally takes")
+	_check(me.cairn_stones == 0, "the healer gets none from a heal of the ally")
+	ally.cairn_ticks = 1
+	sim._apply_uniques()
+	_check(ally.cairn_stones == 0, "the stones crumble after the window")
 
 
 ## The four Bloodfields field bosses' uniques: Hold the Line, Drumbeat, Blood Bond and Feast.

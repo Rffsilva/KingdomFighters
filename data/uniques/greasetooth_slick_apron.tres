@@ -7,6 +7,7 @@ script = ExtResource("1_script")
 id = &"greasetooth_slick_apron"
 unique_id = &"greasetooth_slick_apron"
 rarity = 3
+cut = &"blade"
 display_name = "Greasetooth's Slick Apron"
 slot = 3
 armor_type = 8

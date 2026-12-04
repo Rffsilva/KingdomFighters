@@ -251,6 +251,10 @@ var thrall_ticks := 0
 var still_ticks := 0
 ## Forgelord's Hammer: Heat built up; Warden's Chainhook / Ashen Step Boots: the action serial that last hooked / left ash.
 var heat := 0
+## Cut set bonuses (S1): the action serial of the last Quake crack, Volley's shot count, the sim tick of the last Frost barrier.
+var barbarian_crack_serial := -1
+var ranger_volley_count := 0
+var wizard_barrier_at := -100000
 ## A boss's banner bearer (index of the fighter, -1: none) and damage a shell has taken.
 var banner_index := -1
 ## Hunted (UnitData.hunts): the fighter this boss is hunting (-1 none) and the frames left before the next is
@@ -311,9 +315,19 @@ var plume_stacks := 0
 var debt_hits := 0
 ## Forgeborn Axel's Reforge: hits landed since the wearer was last hit (the stacks of hardening).
 var reforge_stacks := 0
-## Cairn (Ulgrim's unique): stones stacked by hits landed, and ticks left before they crumble.
+## Cairn (Ulgrim's unique): stones a healer stacked on this fighter, and ticks left before they crumble (and how
+## much damage each stone takes off, as the healer's unique says).
 var cairn_stones := 0
 var cairn_ticks := 0
+var unique_stone_percent := 0
+## Reworked uniques (UniqueRules): Rockhide's ticks left; Slick's rest and the enemy it slipped (a fighter index, -1 none);
+## Venom Hex's and Passing Bell's rests; the Dodge a Wyrmwing snare was last dropped for.
+var unique_rock_ticks := 0
+var unique_slip_rest := 0
+var unique_slip_target := -1
+var unique_mend_rest := 0
+var unique_bell_rest := 0
+var unique_snare_serial := -1
 ## Regrowth (Mossback's unique): Health still to mend (x1000) and the ticks it is spread over.
 var regrow_milli := 0
 var regrow_ticks := 0
@@ -400,6 +414,23 @@ var reckon_percent := 0
 var tether_ticks := 0
 var tether_to := -1
 var martyr_ticks := 0
+## Set bonuses of the Druid, Crusader and Gladiator cuts (docs/content/gear-sets-uniques-spec.md); the checksum text is
+## CrusaderRules.snapshot.
+var druid_regen_ticks := 0
+var druid_root_ticks := 0
+var druid_root_percent := 0
+var druid_wild_from := 0
+var druid_wild_serial := -1
+var druid_wild_bonus := 0
+var crusader_ward_ticks := 0
+var crusader_ward_percent := 0
+var crusader_zeal_heal := false
+var crusader_zeal_serial := -1
+var crusader_zeal_hit_serial := -1
+var crusader_zeal_melee := false
+var gladiator_dodge_rest := 0
+var gladiator_throw_ticks := 0
+var gladiator_throw_by := -1
 var loop_count := 0
 var crus_start_serial := -1
 var crus_end_serial := -1
@@ -487,6 +518,18 @@ var asn_contract_left := 0
 var asn_contract_mana_milli := 0
 var asn_contract_slot := -1
 var asn_contract_super_milli := 0
+## Set bonuses of the Assassin, Scholar and Monk cuts (docs/content/gear-sets-uniques-spec.md): the last target hit
+## (Blade), the percent less damage this fighter deals while a wearer's Slow holds it (Shadow), the mend a heal left
+## (Cantor: Health x 1000 still to give, ticks left), the enemies the current arc hit and its action serial (Reaper), the
+## damage cut an Abbot's heal gave this fighter (percent, ticks).
+var assassin_last_target := -1
+var assassin_slow_cut := 0
+var scholar_mend_milli := 0
+var scholar_mend_ticks := 0
+var monk_arc_serial := -1
+var monk_arc_targets: Array[int] = []
+var monk_ward_percent := 0
+var monk_ward_ticks := 0
 
 ## The Cleric's Super trees: ticks of a Second Life still standing over this fighter's side (the caster's), and the hover's
 ## ticks since the last mend.
@@ -670,6 +713,12 @@ func snapshot() -> String:
 	if asn_serial >= 0 or asn_copy_ticks > 0 or asn_contract_ticks > 0:
 		text += "|a%d|%d|%d|%d|%d|%d" % [asn_serial, asn_copy_ticks, asn_copy_percent, asn_contract_ticks, asn_contract_by, asn_contract_left]
 	text += MonkRules.snapshot(self)
+	if unique_rock_ticks > 0 or unique_slip_rest > 0 or unique_slip_target >= 0 or unique_mend_rest > 0 or unique_bell_rest > 0 \
+			or unique_stone_percent > 0 or unique_snare_serial >= 0:
+		text += "|u%d|%d|%d|%d|%d|%d|%d" % [unique_rock_ticks, unique_slip_rest, unique_slip_target, unique_mend_rest, unique_bell_rest, unique_stone_percent, unique_snare_serial]
+	if barbarian_crack_serial >= 0 or ranger_volley_count > 0 or wizard_barrier_at > -100000:
+		text += "|k%d|%d|%d" % [barbarian_crack_serial, ranger_volley_count, wizard_barrier_at]
+	text += AssassinRules.cut_snapshot(self) + ScholarRules.cut_snapshot(self) + MonkRules.cut_snapshot(self)
 	# The Cleric's Super state, in a statement of its own.
 	text += ClericRules.snapshot(self)
 	return text

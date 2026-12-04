@@ -7,6 +7,7 @@ script = ExtResource("1_script")
 id = &"magistrates_gavel_helm"
 unique_id = &"magistrates_gavel_helm"
 rarity = 3
+cut = &"zeal"
 display_name = "Magistrate's Ashen Helm"
 slot = 0
 armor_type = 6

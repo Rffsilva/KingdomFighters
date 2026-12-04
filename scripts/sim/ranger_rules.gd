@@ -493,3 +493,75 @@ static func take_stalk(f: FighterState) -> int:
 ## Whether `f` is unseen: enemies pick no target of it (while another stands).
 static func unseen(f: FighterState) -> bool:
 	return f.unseen_ticks > 0
+
+
+# --- Gear cut set bonuses (docs/content/gear-sets-uniques-spec.md, step 4: Hunter, Volley, Trapper) ---
+
+## The percent more a hit of `a` by `f` on `t` deals: Hunter 2 pieces (on a Marked target), Volley 2 pieces (Ranged, the
+## Dexterity school), Trapper 4 pieces (on an enemy standing in a ground zone of a Trapper, from everyone).
+static func cut_more_percent(sim: CombatSim, f: FighterState, t: FighterState, a: ActionData) -> int:
+	var more := 0
+	if f.stats.has_cut_armor():
+		if t.mark_ticks > 0:
+			more += f.stats.cut_rule(&"ranger_hunter_marked")
+		var ranged := f.stats.cut_rule(&"ranger_volley_ranged")
+		if ranged > 0 and sim.school_stat_of_action(f, a) == &"dexterity":
+			more += ranged
+	for p in sim.projectiles:
+		if not p.action.projectile.is_zone():
+			continue
+		var owner := sim.fighters[p.owner]
+		var share := owner.stats.cut_rule(&"ranger_trapper_exposed") if owner.stats.has_cut_armor() else 0
+		if share <= 0 or owner.lies_dead() or not CombatSim.hostile(owner, t):
+			continue
+		var d := t.pos - p.pos
+		var reach := (p.action.projectile.radius + t.stats.radius()) * UNITS
+		if d.x * d.x + d.y * d.y <= reach * reach:
+			more += share
+			break
+	return more
+
+
+## Volley, 4 pieces: every third shot Skill of `f` (first shot `p`, already out) fires one more shot at a share of its
+## damage, a little to the side.
+static func cut_volley(sim: CombatSim, f: FighterState, p: ProjectileState) -> void:
+	if not f.stats.has_cut_armor() or not f.action.is_special or f.action.is_gauge_move:
+		return
+	var every := f.stats.cut_rule(&"ranger_volley_third", 0)
+	var data := f.action.projectile
+	if every <= 0 or data == null or data.speed <= 0 or data.familiar or data.is_zone():
+		return
+	f.ranger_volley_count += 1
+	if f.ranger_volley_count % every != 0:
+		return
+	var q := sim._copy_shot(p)
+	var heading := sim.projectile_heading(p)
+	q.pos = p.pos + Vector2i(-heading.y, heading.x) * (24 * UNITS) / Facing.SCALE
+	q.damage_milli = p.damage_milli * f.stats.cut_rule(&"ranger_volley_third", 1) / 100
+	sim.projectiles.append(q)
+
+
+## Hunter, 4 pieces: a Marked enemy that dies gives Mana back to each Hunter on the other side and passes its Mark to
+## the nearest enemy of theirs within the bonus's range.
+static func cut_on_ko(sim: CombatSim, t: FighterState) -> void:
+	if t.mark_ticks <= 0:
+		return
+	var reach := 0
+	for c in sim.fighters:
+		if c != t and c.health_milli > 0 and CombatSim.hostile(c, t) and c.stats.has_cut_armor() and c.stats.cut_rule(&"ranger_hunter_pass", 0) > 0:
+			sim.gain_mana(c, c.stats.cut_rule(&"ranger_hunter_pass", 0) * 1000)
+			reach = maxi(reach, c.stats.cut_rule(&"ranger_hunter_pass", 1))
+	if reach <= 0:
+		return
+	var best: FighterState = null
+	var best_d := 0
+	for e in sim.fighters:
+		if e == t or e.health_milli <= 0 or e.lies_dead() or e.status == FighterState.Status.KO or e.stats.replica or e.stats.team != t.stats.team:
+			continue
+		var d := e.pos - t.pos
+		var d2 := d.x * d.x + d.y * d.y
+		if d2 <= reach * reach * UNITS * UNITS and (best == null or d2 < best_d):
+			best = e
+			best_d = d2
+	if best != null:
+		sim.mark(best, t.mark_percent, t.mark_ticks, t.mark_heal_percent)

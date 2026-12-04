@@ -30,6 +30,6 @@ Design: [docs/design/equipment-and-loot.md](../../../docs/design/equipment-and-l
 ## Gotchas
 - `tools/gen_gear_tiers.py` and `tools/gen_boss_uniques.py` also rewrite `data/training_catalog.tres` and a few unrelated uniques: `git checkout` those files back after a run.
 - Lines read `FighterStats.active_armor()`: a piece short of its requirement gives nothing.
-- Only the Cleric has set bonuses built (2026-12-04); a class's Skill tree mechanics (Marks, Shades, glyphs) must be on main before a bonus can lean on them.
+- Every class has its set bonuses built (2026-12-04). A class's rules live in `scripts/sim/<class>_rules.gd` or `cut_rules_<class>.gd` with one-line hooks in `combat_sim.gd`; rule ids, functions and `FighterState` fields are class-prefixed; reworked unique effects are in `scripts/sim/unique_rules.gd`. After editing `tools/data/cuts.json` run `tools/gen_cuts.py`. One test file a class: `tests/test_cut_sets_<class>.gd`.
 - A worktree needs `.godot` copied in and `godot --headless --path . --import` after a new `class_name`.
 - Finish with `add-anything` (Glossary, saves and Online, tests, docs) and the tests `tools/tests_for_changes.py` names.

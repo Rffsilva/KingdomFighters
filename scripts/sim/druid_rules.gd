@@ -45,6 +45,7 @@ static func _echo_base(sim: CombatSim, f: FighterState, a: ActionData) -> int:
 
 ## One tick of the timers (CombatSim._advance_timers).
 static func tick(sim: CombatSim, f: FighterState, index: int) -> void:
+	cut_tick(sim, f)
 	if f.venom_ticks > 0:
 		f.venom_ticks -= 1
 		if f.venom_ticks % sim.config.venom_beat_ticks == 0:
@@ -90,6 +91,7 @@ static func more_percent(f: FighterState, t: FighterState, a: ActionData, r: Dic
 ## the trample count. `damage_milli` is the hit's own damage after defense.
 static func after_hit(sim: CombatSim, f: FighterState, fi: int, t: FighterState, ti: int, a: ActionData,
 		damage_milli: int, r: Dictionary) -> void:
+	cut_after_hit(f, t, a, r)
 	if not CombatSim.hostile(f, t) or t.health_milli <= 0:
 		return
 	if (a.trail_grow_percent > 0 or a.trample_damage_percent > 0) and r.melee:
@@ -174,3 +176,87 @@ static func rehit_due(f: FighterState, interval: int) -> bool:
 ## A trail tile's damage, grown for the enemies trampled so far.
 static func trail_percent(f: FighterState, a: ActionData) -> int:
 	return 100 + f.trample_count * a.trail_grow_percent
+
+
+# --- Set bonuses (docs/content/gear-sets-uniques-spec.md: beast, grove, wild) ---
+
+const KIND_MELEE := 1
+const KIND_SPELL := 2
+const KIND_RANGED := 3
+const KIND_INCANTATION := 4
+
+
+## The damage kind of a hit of `a` by `f`, by its school stat: Melee (Strength), Spell (Intelligence), Ranged
+## (Dexterity), Incantation (Spirit); 0 for none.
+static func kind_of(sim: CombatSim, f: FighterState, a: ActionData) -> int:
+	match sim.school_stat_of_action(f, a):
+		&"strength":
+			return KIND_MELEE
+		&"intelligence":
+			return KIND_SPELL
+		&"dexterity":
+			return KIND_RANGED
+		&"spirit":
+			return KIND_INCANTATION
+	return 0
+
+
+## One tick of the set bonuses' timers: the Grove's root mark runs out, the Beast mends while shaped.
+static func cut_tick(sim: CombatSim, f: FighterState) -> void:
+	if f.druid_root_ticks > 0:
+		f.druid_root_ticks -= 1
+		if f.druid_root_ticks == 0:
+			f.druid_root_percent = 0
+	var regen := f.stats.cut_rule(&"druid_beast_regen")
+	if regen > 0 and f.buff != null and f.buff_ticks > 0 and f.buff.is_form() and f.health_milli > 0:
+		f.druid_regen_ticks += 1
+		if f.druid_regen_ticks >= CombatSim.TICKS_PER_SECOND:
+			f.druid_regen_ticks = 0
+			sim.heal(f, f.max_health() * 10 * regen)
+	else:
+		f.druid_regen_ticks = 0
+
+
+## The extra percent a hit of `a` by `f` on `t` does from set bonuses (CombatSim._apply_results): an enemy a Grove Rooted
+## takes more from everyone; the Wild's Melee and Spell damage, and its Melee-then-Spell swap.
+static func cut_more(sim: CombatSim, f: FighterState, t: FighterState, a: ActionData) -> int:
+	var more := 0
+	if t.druid_root_ticks > 0 and held(t) and CombatSim.hostile(f, t):
+		more += t.druid_root_percent
+	if not f.stats.has_cut_armor():
+		return more
+	var flat := f.stats.cut_rule(&"druid_wild_damage")
+	var swap := f.stats.cut_rule(&"druid_wild_swap")
+	if flat <= 0 and swap <= 0:
+		return more
+	var kind := kind_of(sim, f, a)
+	if kind != KIND_MELEE and kind != KIND_SPELL:
+		return more
+	more += flat
+	if swap > 0:
+		# One bonus per Skill: every target of the same Skill gets the same answer.
+		if f.druid_wild_serial != f.action_serial:
+			f.druid_wild_serial = f.action_serial
+			f.druid_wild_bonus = swap if f.druid_wild_from != 0 and f.druid_wild_from != kind else 0
+			f.druid_wild_from = kind
+		more += f.druid_wild_bonus
+	return more
+
+
+## A hit of `a` by `f` Rooted `t` (CombatSim._apply_results): the Grove marks it.
+static func cut_after_hit(f: FighterState, t: FighterState, a: ActionData, r: Dictionary) -> void:
+	var grove := f.stats.cut_rule(&"druid_grove_root")
+	if grove <= 0 or not CombatSim.hostile(f, t) or t.health_milli <= 0 or not held(t):
+		return
+	var hit_status: BuffData = r.status if r.has("status") else a.hit_status
+	if hit_status != null and hit_status.rooted:
+		t.druid_root_ticks = t.status_ticks
+		t.druid_root_percent = grove
+
+
+## The checksum text of the set-bonus state (CrusaderRules.snapshot adds it; empty when none runs).
+static func cut_snapshot(f: FighterState) -> String:
+	if f.druid_regen_ticks > 0 or f.druid_root_ticks > 0 or f.druid_wild_from != 0:
+		return "|D%d|%d|%d|%d|%d|%d" % [f.druid_regen_ticks, f.druid_root_ticks, f.druid_root_percent, f.druid_wild_from,
+			f.druid_wild_serial, f.druid_wild_bonus]
+	return ""

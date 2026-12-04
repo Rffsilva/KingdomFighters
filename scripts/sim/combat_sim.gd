@@ -702,6 +702,7 @@ func _softened_percent(f: FighterState) -> int:
 		percent = percent * f.status_effect.damage_dealt_percent / 100
 	if f.buff != null and f.buff_ticks > 0:
 		percent = percent * f.buff.damage_dealt_percent / 100
+	percent = percent * AssassinRules.cut_slow_percent(f) / 100
 	return percent
 
 
@@ -1718,6 +1719,7 @@ func _resolve_hits() -> void:
 			var block_recovery := t.action.recovery if t.action else 0
 			t.riposte_ticks = config.riposte_ticks
 			_fill_from_block(t, r.damage_milli)
+			CrusaderRules.on_block(self, t, r.target)
 			var freeze := config.block_hitstop_frames
 			if config.sim_hitstop:
 				t.hitstop_ticks = maxi(t.hitstop_ticks, freeze)
@@ -1770,6 +1772,8 @@ func _resolve_hits() -> void:
 		more += CrusaderRules.more_percent(f, t, a)
 		more += MonkRules.more_percent(f, t)
 		more += ClericRules.more_percent(self, f, t, a)
+		more += DruidRules.cut_more(self, f, t, a) + CrusaderRules.cut_more(self, f, a)
+		more += CutRulesBarbarian.more_percent(self, f, a) + RangerRules.cut_more_percent(self, f, t, a) + CutRulesWizard.more_percent(self, f, a)
 		if more > 0:
 			damage_milli = damage_milli * (100 + more) / 100
 		damage_milli = GladiatorRules.damage(self, f, r.attacker, t, r.target, a, damage_milli)
@@ -1782,8 +1786,6 @@ func _resolve_hits() -> void:
 		if bonus > 0:
 			damage_milli += damage_after_defense_milli(bonus, t)
 		damage_milli = _black_veil(t, f, damage_milli)
-		if t.unique_mask & Uniques.bit(Uniques.ROCKHIDE) and not r.melee and hostile(f, t):
-			damage_milli = damage_milli * (100 - Uniques.value(t.stats, Uniques.ROCKHIDE, 0)) / 100
 		damage_milli = _hold_line(t, f, damage_milli)
 		# Headsman: any Grunt falls to the stroke (a player, a boss and a stronger unit do not).
 		if a.fells_grunts and hostile(f, t) and t.stats.unit != null and not BossRules.is_boss(t) \
@@ -1877,6 +1879,8 @@ func _resolve_hits() -> void:
 			t.hex_percent = a.hex_ward_percent
 			events.append({"type": "hex", "attacker": r.attacker, "target": r.target})
 		RangerRules.after_hit(self, r, f, t, a)
+		CutRulesBarbarian.after_hit(self, f, t, a, damage_milli)
+		CutRulesWizard.after_hit(self, f, t, a)
 		ScholarRules.after_hit(self, r.attacker, f, t, a, damage_milli)
 		var chill_before := t.status_effect
 		var chill_ticks_before := t.status_ticks
@@ -1902,6 +1906,7 @@ func _resolve_hits() -> void:
 			_push_by(t, r.facing, r.push_px, config.land_burst_push_frames)
 		if hit_status and t.health_milli > 0:
 			apply_status(t, hit_status, skill_attribute(f, a, AttributeData.Effect.INCREASE_STATUS_DURATION), f.stats.cut_line(GearCuts.CONTROL))
+			AssassinRules.cut_after_status(f, t, hit_status)
 		elif f.stats.touch_status() and t.health_milli > 0 and t.status_ticks <= 0:
 			apply_status(t, f.stats.touch_status())
 		DruidRules.spread(self, f, t, a, hit_status, chill_before != null and hit_status != null
@@ -1940,12 +1945,12 @@ func _resolve_hits() -> void:
 			_demon_field_uniques(f, r.attacker, t, a)
 		if t.unique_mask & DEMON_FIELD_UNIQUES and hostile(f, t):
 			_demon_field_wearer_hit(f, t, a, r.melee)
-		if f.unique_mask & Uniques.bit(Uniques.CAIRN) and hostile(f, t):
-			_cairn_on_hit(f, r.attacker, t, a)
+		if hostile(f, t) and t.health_milli > 0:
+			UniqueRules.on_hit(self, f, r.attacker, t, a)
 		if t.unique_mask & (Uniques.bit(Uniques.REGROWTH) | Uniques.bit(Uniques.SLICK)) and hostile(f, t):
 			_troll_wearer_hit(f, t, a, r.melee)
 		if t.unique_mask & Uniques.bit(Uniques.HEAT) and hostile(f, t):
-			t.heat = 0
+			t.heat = t.heat * (100 - Uniques.value(t.stats, Uniques.HEAT, 3)) / 100
 		# Thorns attributes: whoever hits the wearer in melee takes the Thorns damage.
 		if r.melee and f != t and f.status != FighterState.Status.KO:
 			var thorns := t.stats.armor_attribute(AttributeData.Effect.ADD_THORNS)
@@ -1976,8 +1981,6 @@ func _unique_kill(f: FighterState, index: int, t: FighterState, chain: int) -> v
 		var cap := f.max_health() * 10 * Uniques.value(f.stats, Uniques.FEAST, 1)
 		f.barrier_milli = mini(maxi(cap, f.barrier_milli), f.barrier_milli + t.max_health() * 10 * Uniques.value(f.stats, Uniques.FEAST, 0))
 		events.append({"type": "feast", "attacker": index, "pos": f.pos})
-	if f.unique_mask & Uniques.bit(Uniques.DEATH_KNELL):
-		_death_knell(f, t)
 	if f.unique_mask & Uniques.bit(Uniques.CAVE_IN):
 		_cave_in(f, index, t)
 	if f.unique_mask & Uniques.bit(Uniques.PLAGUE) and _poison_left > 0:
@@ -2235,6 +2238,7 @@ func _spawn_tile(i: int, f: FighterState, tile: ActionData, at: Vector2i) -> voi
 	p.poise = int(tile.poise)
 	p.damage_milli = hit_damage_milli(f, tile, false)
 	p.ticks_left = data.lifetime
+	AssassinRules.cut_shade(f, data, p)
 	p.hits_left = data.max_hits
 	p.pos = at
 	if data.motion != ProjectileData.Motion.STRAIGHT:
@@ -2712,9 +2716,11 @@ func _demon_field_uniques(f: FighterState, index: int, t: FighterState, a: Actio
 	if f.unique_mask & Uniques.bit(Uniques.VERDICT) and not a.is_special \
 			and t.health_milli * 100 < t.max_health() * 1000 * Uniques.value(f.stats, Uniques.VERDICT, 0):
 		extra += hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.VERDICT, 1) / 100
-	if f.unique_mask & Uniques.bit(Uniques.REFORGE) and not a.is_special:
+	if f.unique_mask & Uniques.bit(Uniques.REFORGE) and (not a.is_special or a.projectile != null):
 		f.reforge_stacks = mini(Uniques.value(f.stats, Uniques.REFORGE, 0), f.reforge_stacks + 1)
-		extra += hit_damage_milli(f, a, true) * f.reforge_stacks * Uniques.value(f.stats, Uniques.REFORGE, 1) / 100
+		# A thrown weapon keeps the stacks alive (adds one) but carries no extra damage.
+		if not a.is_special:
+			extra += hit_damage_milli(f, a, true) * f.reforge_stacks * Uniques.value(f.stats, Uniques.REFORGE, 1) / 100
 	if extra > 0:
 		_take_damage(t, after_defense_milli(extra, t))
 		_check_ko(t, fighters.find(t))
@@ -2724,7 +2730,7 @@ func _demon_field_uniques(f: FighterState, index: int, t: FighterState, a: Actio
 ## The wearer `t` was hit by `f`: Lady Brimstone's Molten Skin scorches a melee attacker; Reforge breaks.
 func _demon_field_wearer_hit(f: FighterState, t: FighterState, a: ActionData, melee: bool) -> void:
 	if t.unique_mask & Uniques.bit(Uniques.REFORGE):
-		t.reforge_stacks = 0
+		t.reforge_stacks = t.reforge_stacks * (100 - Uniques.value(t.stats, Uniques.REFORGE, 2)) / 100
 	if t.unique_mask & Uniques.bit(Uniques.MOLTEN) and melee and f != t and f.status != FighterState.Status.KO:
 		apply_status(f, BURNING)
 		_take_damage(f, hit_damage_milli(f, a, true) * Uniques.value(t.stats, Uniques.MOLTEN, 0) / 100)
@@ -2739,7 +2745,9 @@ func _collect(f: FighterState, index: int, t: FighterState, a: ActionData) -> vo
 		return
 	f.debt_hits = 0
 	_take_damage(t, after_defense_milli(hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.COLLECT, 1) / 100, t))
-	heal(f, f.max_health() * 1000 * Uniques.value(f.stats, Uniques.COLLECT, 2) / 100)
+	var mend := f.max_health() * 1000 * Uniques.value(f.stats, Uniques.COLLECT, 2) / 100
+	heal(f, mend)
+	_mend_weakest_ally(f, mend, Uniques.value(f.stats, Uniques.COLLECT, 3))
 	_check_ko(t, fighters.find(t))
 	events.append({"type": "collected", "attacker": index, "pos": t.pos})
 
@@ -2793,11 +2801,6 @@ func _dragonkin_uniques(f: FighterState, index: int, t: FighterState, a: ActionD
 				_take_damage(e, after_defense_milli(dmg, e))
 				_check_ko(e, j)
 				events.append({"type": "storm_arc", "attacker": index, "target": j, "pos": e.pos})
-	if f.unique_mask & Uniques.bit(Uniques.QUILL_BURN) and not a.is_special and roll_percent() < Uniques.value(f.stats, Uniques.QUILL_BURN, 0):
-		apply_status(t, BURNING)
-	if f.unique_mask & Uniques.bit(Uniques.VENOM_HEX) and a.is_special:
-		apply_status(t, POISONED)
-		gain_mana(f, f.max_mana() * 10 * Uniques.value(f.stats, Uniques.VENOM_HEX, 0))
 	if f.unique_mask & Uniques.bit(Uniques.RIME) and not a.is_special:
 		if t.status_effect != null and t.status_effect.id == &"slowed" and t.status_ticks > 0:
 			_take_damage(t, after_defense_milli(hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.RIME, 0) / 100, t))
@@ -2865,11 +2868,9 @@ func _drumbeat(f: FighterState, index: int) -> void:
 ## Morwen's Black Veil: the first hostile hit on the wearer once the veil is up has `value 0` percent of its damage
 ## swallowed, then the veil rests `value 1` seconds. Only damage changes: nobody is moved or stunned by it.
 func _black_veil(t: FighterState, f: FighterState, damage_milli: int) -> int:
-	if not (t.unique_mask & Uniques.bit(Uniques.BLACK_VEIL)) or t.veil_rest_ticks > 0 or not hostile(f, t):
+	if not hostile(f, t):
 		return damage_milli
-	t.veil_rest_ticks = Uniques.value(t.stats, Uniques.BLACK_VEIL, 1) * TICKS_PER_SECOND
-	events.append({"type": "black_veil", "target": fighters.find(t), "pos": t.pos})
-	return damage_milli * (100 - Uniques.value(t.stats, Uniques.BLACK_VEIL, 0)) / 100
+	return UniqueRules.shade_takes(self, t, damage_milli)
 
 
 const BARROW_UNIQUES := (1 << 25) | (1 << 27) | (1 << 28)
@@ -2882,11 +2883,6 @@ const BARROW_UNIQUES := (1 << 25) | (1 << 27) | (1 << 28)
 func _barrow_uniques(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:
 	var w := weapon_of(f)
 	var kind := 2 if a.is_special else (1 if a == w.unique else 0)
-	if f.unique_mask & Uniques.bit(Uniques.DIRGE):
-		if f.last_kind >= 0 and f.last_kind != kind:
-			_take_damage(t, after_defense_milli(hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.DIRGE, 0) / 100, t))
-			events.append({"type": "dirge", "attacker": index, "pos": t.pos})
-		f.last_kind = kind
 	if f.unique_mask & Uniques.bit(Uniques.PLUME) and not a.is_special:
 		var ti := fighters.find(t)
 		if ti == f.plume_target:
@@ -2907,17 +2903,6 @@ func _barrow_uniques(f: FighterState, index: int, t: FighterState, a: ActionData
 		events.append({"type": "ink_burn", "attacker": index, "pos": t.pos, "radius": Uniques.value(f.stats, Uniques.INK_BURN, 0)})
 
 
-## Knell's Death Knell: a kill by the wearer tolls: every enemy within `value 0` px of the fallen is slowed.
-func _death_knell(f: FighterState, t: FighterState) -> void:
-	var reach := Uniques.value(f.stats, Uniques.DEATH_KNELL, 0) * UNITS_PER_PX
-	for e in fighters:
-		if e == t or e.lies_dead() or e.status == FighterState.Status.KO or not hostile(f, e):
-			continue
-		var d := e.pos - t.pos
-		if d.x * d.x + d.y * d.y <= reach * reach:
-			apply_status(e, SLOWED)
-	events.append({"type": "death_knell", "pos": t.pos, "radius": Uniques.value(f.stats, Uniques.DEATH_KNELL, 0)})
-
 ## Mossback's Regrowth and Greasetooth's Slick, the wearer `t` having been hit by `f`: Regrowth sets aside `value 0`
 ## percent of the damage as Health mended evenly over `value 1` seconds (a new hit adds to the pool); Slick gives a
 ## melee attacker a `value 0` percent chance to slip (Slowed).
@@ -2925,10 +2910,7 @@ func _troll_wearer_hit(f: FighterState, t: FighterState, a: ActionData, melee: b
 	if t.unique_mask & Uniques.bit(Uniques.REGROWTH) and t.status != FighterState.Status.KO:
 		t.regrow_milli += after_defense_milli(hit_damage_milli(f, a, true), t) * Uniques.value(t.stats, Uniques.REGROWTH, 0) / 100
 		t.regrow_ticks = Uniques.value(t.stats, Uniques.REGROWTH, 1) * TICKS_PER_SECOND
-	if t.unique_mask & Uniques.bit(Uniques.SLICK) and melee and f != t and f.status != FighterState.Status.KO:
-		if roll_percent() < Uniques.value(t.stats, Uniques.SLICK, 0):
-			apply_status(f, SLOWED)
-			events.append({"type": "slick", "target": fighters.find(f), "pos": f.pos})
+	UniqueRules.wearer_hit(self, f, t, melee)
 
 
 ## Stalagmaw's Cave-In: a kill by the wearer brings stalactites down: every enemy within `value 0` px of the fallen
@@ -2946,34 +2928,6 @@ func _cave_in(f: FighterState, index: int, t: FighterState) -> void:
 		_take_damage(e, after_defense_milli(dmg, e))
 		_check_ko(e, j)
 	events.append({"type": "cave_in", "attacker": index, "pos": t.pos, "radius": Uniques.value(f.stats, Uniques.CAVE_IN, 0)})
-
-
-## Ulgrim's Cairn: every Combo or Unique hit the wearer lands stacks a stone (up to `value 0`, they crumble after
-## `value 2` seconds without a hit); each stone takes `value 1` percent off the damage the wearer takes. A hit that lands
-## with the cairn full topples it: a ring of `value 3` px round the target for `value 4` percent of that hit, and the
-## stones are gone. Nothing here moves anyone, so a boss in the ring only takes the damage.
-func _cairn_on_hit(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:
-	if a.is_special:
-		return
-	var most := Uniques.value(f.stats, Uniques.CAIRN, 0)
-	if f.cairn_stones >= most:
-		f.cairn_stones = 0
-		f.cairn_ticks = 0
-		var reach := Uniques.value(f.stats, Uniques.CAIRN, 3) * UNITS_PER_PX
-		var dmg := hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.CAIRN, 4) / 100
-		for j in fighters.size():
-			var e := fighters[j]
-			if e.lies_dead() or e.status == FighterState.Status.KO or not hostile(f, e):
-				continue
-			var d := e.pos - t.pos
-			if d.x * d.x + d.y * d.y > reach * reach:
-				continue
-			_take_damage(e, after_defense_milli(dmg, e))
-			_check_ko(e, j)
-		events.append({"type": "cairn_fall", "attacker": index, "pos": t.pos, "radius": Uniques.value(f.stats, Uniques.CAIRN, 3)})
-		return
-	f.cairn_stones += 1
-	f.cairn_ticks = Uniques.value(f.stats, Uniques.CAIRN, 2) * TICKS_PER_SECOND
 
 
 ## Gor'Thak's Line Breaker: the wearer's melee hit on a guard (a block, or a boss's shield wall) breaks it, once
@@ -3009,6 +2963,7 @@ func _heat_and_hook(f: FighterState, index: int, t: FighterState, a: ActionData)
 			events.append({"type": "molten_slam", "attacker": index, "pos": t.pos, "radius": Uniques.value(f.stats, Uniques.HEAT, 2)})
 	if f.unique_mask & Uniques.bit(Uniques.HOOK) and a == w.unique and f.hook_serial != f.action_serial:
 		f.hook_serial = f.action_serial
+		_turn_on(t, index, Uniques.value(f.stats, Uniques.HOOK, 2))
 		if BossRules.is_boss(t):
 			_take_damage(t, after_defense_milli(hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.HOOK, 1) / 100, t))
 			_check_ko(t, fighters.find(t))
@@ -3019,6 +2974,35 @@ func _heat_and_hook(f: FighterState, index: int, t: FighterState, a: ActionData)
 			if dist > 0 and pull > 0:
 				t.pos += Vector2i(d.x * pull / dist, d.y * pull / dist)
 			events.append({"type": "hook", "attacker": index, "target": fighters.find(t), "pos": t.pos})
+
+
+## Gloves of the Ash Contract: the mend `amount_milli` also goes to the ally within `reach_px` of `f` with the
+## lowest Health share (the wearer excluded).
+func _mend_weakest_ally(f: FighterState, amount_milli: int, reach_px: int) -> void:
+	var best: FighterState = null
+	var reach := reach_px * UNITS_PER_PX
+	for o in fighters:
+		if o == f or hostile(f, o) or o.lies_dead() or o.status == FighterState.Status.KO or o.health_milli >= o.max_health() * 1000:
+			continue
+		var d := o.pos - f.pos
+		if d.x * d.x + d.y * d.y > reach * reach:
+			continue
+		if best == null or o.health_milli * best.max_health() < best.health_milli * o.max_health():
+			best = o
+	if best != null:
+		heal(best, amount_milli)
+
+
+## An enemy `t` turns on fighter `by`: its threat on `by` rises to its top threat plus `percent` (no taunt hold).
+func _turn_on(t: FighterState, by: int, percent: int) -> void:
+	if percent <= 0:
+		return
+	var top := 0
+	for v in t.threat:
+		top = maxi(top, v)
+	while t.threat.size() < fighters.size():
+		t.threat.append(0)
+	t.threat[by] = maxi(t.threat[by], top * (100 + percent) / 100 + 1)
 
 
 ## Ashen Step Boots: a Dodge leaves a burning ash cloud where it began.
@@ -3193,6 +3177,7 @@ func _ram(f: FighterState, index: int) -> void:
 			continue
 		f.ram_serial = f.action_serial
 		var w := weapon_of(f)
+		_turn_on(t, index, Uniques.value(f.stats, Uniques.RAM, 3))
 		var dmg := hit_damage_milli(f, w.light_attack, true) * Uniques.value(f.stats, Uniques.RAM, 1) / 100
 		_take_damage(t, after_defense_milli(dmg, t))
 		var away := Facing.from_offset(d.x, d.y)
@@ -3301,11 +3286,7 @@ func _apply_uniques() -> void:
 		if f.unique_mask & Uniques.bit(Uniques.EMBER_TRAIL):
 			_ember_trail(f, fighters.find(f))
 		f.whiteout_ticks = maxi(0, f.whiteout_ticks - 1)
-		if f.unique_mask & Uniques.bit(Uniques.WINGS):
-			if f.status == FighterState.Status.ACTION and f.action != null and f.action.kind == ActionData.Kind.DODGE:
-				f.airborne_ticks = Uniques.value(f.stats, Uniques.WINGS, 1) * TICKS_PER_SECOND / 10 + 1
-			elif f.airborne_ticks > 0:
-				f.airborne_ticks -= 1
+		UniqueRules.tick(self, f, fighters.find(f))
 		if f.unique_mask & Uniques.bit(Uniques.WHITEOUT) and f.status != FighterState.Status.KO:
 			var cold := Uniques.value(f.stats, Uniques.WHITEOUT, 0) * UNITS_PER_PX
 			for e in fighters:
@@ -3411,6 +3392,8 @@ func _check_ko(t: FighterState, index: int) -> void:
 	if MonkRules.on_ko(self, t, index):
 		return
 	events.append({"type": "ko", "target": index})
+	RangerRules.cut_on_ko(self, t)
+	CutRulesWizard.on_ko(self, t)
 	AssassinRules.on_ko(self, t, index)
 	if t.stats.unit != null and t.stats.unit.death_burst_radius > 0:
 		_death_burst(t, index)
@@ -3856,7 +3839,14 @@ func heal(f: FighterState, amount_milli: int) -> int:
 ## `healer`'s heal of `amount_milli` on `t`: `heal`, and the Shepherd's 4-piece bonus keeps what went past full Health
 ## as Barrier, up to a share of `t`'s max Health. Returns what was healed (Health).
 func _mend(healer: FighterState, t: FighterState, amount_milli: int) -> int:
+	amount_milli = CrusaderRules.mend_amount(healer, amount_milli)
+	amount_milli = MonkRules.cut_heal(healer, amount_milli)
+	var before := t.health_milli
 	var healed := heal(t, amount_milli)
+	CrusaderRules.on_mend(self, healer, t, healed)
+	UniqueRules.on_heal(self, healer, t, before)
+	ScholarRules.cut_healed(self, healer, t, amount_milli)
+	MonkRules.cut_healed(healer, t, amount_milli)
 	var share := healer.stats.cut_rule(&"heal_overflow_barrier")
 	if share > 0 and amount_milli > healed:
 		var cap := t.max_health() * 10 * share
@@ -4198,6 +4188,7 @@ func _pulse_heal_zones() -> void:
 		var owner := fighters[p.owner]
 		if owner.lies_dead():
 			continue
+		ScholarRules.cut_familiar_burn(self, p, owner, data)
 		if data.follows_ally:
 			var j := follow_target(p)
 			var healed := _mend(owner, fighters[j], skill_heal_milli(owner, p.action, data.heal_pulse))
@@ -4265,6 +4256,7 @@ func _spawn_projectiles() -> void:
 		if data.is_zone():
 			p.life_extra = GearCuts.more(data.lifetime, f.stats.cut_line(GearCuts.CONTROL)) - data.lifetime
 			p.ticks_left += p.life_extra
+		AssassinRules.cut_shade(f, data, p)
 		p.hits_left = data.max_hits
 		p.pos = f.pos + Facing.VECTORS[f.facing] * _spawn_px(f, data) * UNITS_PER_PX / Facing.SCALE
 		var first_target: FighterState = null
@@ -4307,6 +4299,7 @@ func _spawn_projectiles() -> void:
 				p.damage_milli = p.damage_milli * GladiatorRules.shot_percent(f, f.action) / 100
 			projectiles.append(p)
 			projectiles.append_array(extra)
+			RangerRules.cut_volley(self, f, p)
 			if f.action.twin_px > 0:
 				projectiles.append(_twin_of(p, f.action))
 			if f.carry_ticks > 0 and f.action.is_special and not f.action.is_gauge_move and f.action.carry_ticks == 0:
@@ -4509,7 +4502,7 @@ func _dismiss_old_familiars(owner: int, allowed := 0) -> void:
 	for p in projectiles:
 		if p.owner == owner and p.action.projectile.familiar and p.ticks_left > 1:
 			mine.append(p)
-	for k in maxi(0, mine.size() - maxi(config.familiars_per_player, allowed)):
+	for k in maxi(0, mine.size() - maxi(config.familiars_per_player + CutRulesWizard.extra_familiars(fighters[owner]), allowed)):
 		mine[k].ticks_left = 1
 
 
@@ -4923,12 +4916,16 @@ func after_defense_milli(damage_milli: int, t: FighterState) -> int:
 	if _standing(t):
 		after = after * (100 - Uniques.value(t.stats, Uniques.STAND_GROUND, 1)) / 100
 	if t.cairn_stones > 0:
-		after = after * maxi(100 - t.cairn_stones * Uniques.value(t.stats, Uniques.CAIRN, 1), 10) / 100
+		after = after * maxi(100 - t.cairn_stones * t.unique_stone_percent, 10) / 100
+	if t.unique_rock_ticks > 0:
+		after = after * (100 - Uniques.value(t.stats, Uniques.ROCKHIDE, 0)) / 100
 	if t.buff != null and t.buff.damage_taken_percent != 100:
 		after = after * t.buff.damage_taken_percent / 100
 	if t.stats.has_cut_armor():
 		after = GearCuts.less(after, t.stats.cut_line(GearCuts.GUARD))
-	return _zone_guard(t, after)
+	after = CrusaderRules.ward(t, after)
+	after = MonkRules.cut_ward(t, after)
+	return _zone_guard(t, CutRulesBarbarian.wall_guard(self, t, after))
 
 
 ## The Warden's 4-piece bonus: inside a ground zone of a Warden the Warden takes the first percent less damage,

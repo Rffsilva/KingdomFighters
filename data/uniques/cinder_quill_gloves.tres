@@ -7,6 +7,7 @@ script = ExtResource("1_script")
 id = &"cinder_quill_gloves"
 unique_id = &"cinder_quill_gloves"
 rarity = 3
+cut = &"hunter"
 display_name = "Cinder Quill Gloves"
 slot = 1
 armor_type = 3

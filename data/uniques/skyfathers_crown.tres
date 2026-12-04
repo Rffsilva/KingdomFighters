@@ -7,6 +7,7 @@ script = ExtResource("1_script")
 id = &"skyfathers_crown"
 unique_id = &"skyfathers_crown"
 rarity = 3
+cut = &"wild"
 display_name = "Sky-Father's Crown"
 slot = 0
 armor_type = 7

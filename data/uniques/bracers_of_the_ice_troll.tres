@@ -7,6 +7,7 @@ script = ExtResource("1_script")
 id = &"bracers_of_the_ice_troll"
 unique_id = &"bracers_of_the_ice_troll"
 rarity = 3
+cut = &"shadow"
 display_name = "Bracers of the Ice Troll"
 slot = 1
 armor_type = 8

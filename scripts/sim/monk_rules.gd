@@ -24,6 +24,10 @@ static func on_start(sim: CombatSim, f: FighterState, a: ActionData) -> void:
 
 static func tick(sim: CombatSim, f: FighterState) -> void:
 	f.mnk_bell_ticks = maxi(0, f.mnk_bell_ticks - 1)
+	if f.monk_ward_ticks > 0:
+		f.monk_ward_ticks -= 1
+		if f.monk_ward_ticks == 0:
+			f.monk_ward_percent = 0
 	if f.mnk_ticks > 0:
 		f.mnk_ticks -= 1
 		if f.mnk_ticks == 0:
@@ -41,17 +45,19 @@ static func tick(sim: CombatSim, f: FighterState) -> void:
 
 ## The extra percent a hit by `f` does on `t`: more on a Marked enemy while the wearer's buff says so (Vault of Heaven).
 static func more_percent(f: FighterState, t: FighterState) -> int:
+	var more := cut_more(f, t)
 	if f.buff != null and f.buff.mnk_marked_more_percent > 0 and t.mark_ticks > 0 and CombatSim.hostile(f, t):
-		return f.buff.mnk_marked_more_percent
-	return 0
+		more += f.buff.mnk_marked_more_percent
+	return more
 
 
 ## After a hit of `a` by `f` landed: the second blow on a Marked enemy, the window's mends.
 static func after_hit(sim: CombatSim, f: FighterState, fi: int, t: FighterState, ti: int, a: ActionData,
-		damage_milli: int, _r: Dictionary) -> void:
+		damage_milli: int, r: Dictionary) -> void:
 	_karma(sim, f, fi, damage_milli)
 	if not CombatSim.hostile(f, t) or f.health_milli <= 0:
 		return
+	cut_after_hit(sim, f, ti, t, damage_milli, r)
 	if a.mnk_rain > 0 and t.mark_ticks > 0:
 		sim._heal_allies(fi, f.pos, sim.config.field_heal_px, sim.skill_heal_milli(f, a, a.mnk_rain), true)
 	_bell(sim, f, fi, a)
@@ -274,7 +280,7 @@ static func _wheel(sim: CombatSim, f: FighterState, fi: int, a: ActionData) -> v
 		var hit := sim.after_defense_milli(sim.hit_damage_milli(f, a, false) * sim.config.mnk_wheel_percent / 100, t)
 		sim._take_damage(t, hit, true)
 		sim.add_threat(t, fi, sim.threat_of_hit(hit, 0))
-		sim.heal(f, hit * t.mark_heal_percent / 100)
+		sim.heal(f, hit * t.mark_heal_percent / 100 * (100 + f.stats.cut_rule(&"monk_life_more")) / 100)
 		sim.events.append({"type": "hit", "attacker": fi, "target": best, "action": a.id, "poise": 0, "gauge": false,
 			"damage": (hit + 500) / 1000, "lightning": false, "hitstop": 0, "melee": false, "barrier": 0})
 		sim._check_ko(t, best)
@@ -286,4 +292,63 @@ static func snapshot(f: FighterState) -> String:
 	if f.mnk_ticks > 0 or f.mnk_wheel_serial >= 0 or f.mnk_bell_ticks > 0:
 		return "|m%d|%d|%d|%d|%d|%d|%d" % [f.mnk_mode, f.mnk_ticks, f.mnk_amount, f.mnk_wheel_serial, f.mnk_feed,
 			f.mnk_bell_ticks, int(f.mnk_rebirth_used)]
+	return ""
+
+
+# --- Set bonuses of the Monk's cuts (docs/content/gear-sets-uniques-spec.md) ---
+
+## The extra percent a hit of `f` on `t` does (MonkRules.more_percent): Reaper's +damage to a Marked target, Wheel's
+## +damage.
+static func cut_more(f: FighterState, t: FighterState) -> int:
+	if not f.stats.has_cut_armor() or not CombatSim.hostile(f, t):
+		return 0
+	var more := f.stats.cut_rule(&"monk_wheel_lines")
+	if t.mark_ticks > 0:
+		more += f.stats.cut_rule(&"monk_marked_more")
+	return more
+
+
+## After a hit of `f` on `t` landed (MonkRules.after_hit): Reaper's arc pays Mana when it has hit enough enemies, Wheel's
+## Mark of Life heals more.
+static func cut_after_hit(sim: CombatSim, f: FighterState, ti: int, t: FighterState, damage_milli: int, r: Dictionary) -> void:
+	var need := f.stats.cut_rule(&"monk_arc_mana", 0)
+	if need > 0 and r.melee:
+		if f.monk_arc_serial != f.action_serial:
+			f.monk_arc_serial = f.action_serial
+			f.monk_arc_targets.clear()
+		if f.monk_arc_targets.size() < need and not f.monk_arc_targets.has(ti):
+			f.monk_arc_targets.append(ti)
+			if f.monk_arc_targets.size() == need:
+				sim.gain_mana(f, f.stats.cut_rule(&"monk_arc_mana", 1) * 1000)
+	var life := f.stats.cut_rule(&"monk_life_more")
+	if life > 0 and t.mark_ticks > 0 and t.mark_heal_percent > 0:
+		sim.heal(f, damage_milli * t.mark_heal_percent / 100 * life / 100)
+
+
+## A heal of `healer` of `amount_milli` (CombatSim._mend): Wheel's +healing.
+static func cut_heal(healer: FighterState, amount_milli: int) -> int:
+	var more := healer.stats.cut_rule(&"monk_wheel_lines")
+	return amount_milli * (100 + more) / 100 if more > 0 else amount_milli
+
+
+## `healer` healed `t` (CombatSim._mend): Abbot's ally takes less damage for a few seconds.
+static func cut_healed(healer: FighterState, t: FighterState, amount_milli: int) -> void:
+	var percent := healer.stats.cut_rule(&"monk_heal_ward", 0)
+	if percent <= 0 or amount_milli <= 0 or t.stats.replica or t.lies_dead() or t.health_milli <= 0:
+		return
+	if percent >= t.monk_ward_percent or t.monk_ward_ticks <= 0:
+		t.monk_ward_percent = percent
+		t.monk_ward_ticks = healer.stats.cut_rule(&"monk_heal_ward", 1) * CombatSim.TICKS_PER_SECOND
+
+
+## `damage_milli` to `t` less what Abbot's ward takes off (CombatSim.after_defense_milli).
+static func cut_ward(t: FighterState, damage_milli: int) -> int:
+	if t.monk_ward_ticks <= 0 or t.monk_ward_percent <= 0:
+		return damage_milli
+	return damage_milli * (100 - t.monk_ward_percent) / 100
+
+
+static func cut_snapshot(f: FighterState) -> String:
+	if f.monk_arc_serial >= 0 or f.monk_ward_ticks > 0:
+		return "|mc%d|%s|%d|%d" % [f.monk_arc_serial, f.monk_arc_targets, f.monk_ward_percent, f.monk_ward_ticks]
 	return ""

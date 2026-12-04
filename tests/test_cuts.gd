@@ -188,7 +188,7 @@ func test_lines_by_tier_and_slot() -> void:
 		var one := [_piece(&"cleric", 3, s, &"battle_priest")]
 		_check(_lines(one, GearCuts.DAMAGE) == 1200 * shares[s] / 100, "slot %d is %d%% of the line" % [s, shares[s]])
 	_check(_lines(_full_set(&"barbarian", 4, &"wall"), GearCuts.GUARD) == 1500, "Wall, tier 4: Guard 15%")
-	_check(_lines(_full_set(&"wizard", 1, &"summoner"), GearCuts.SUMMONS) == 800, "Summoner, tier 1: Summons 8%")
+	_check(_lines(_full_set(&"wizard", 1, &"summoner"), GearCuts.SUMMONS) == 800 + 1500, "Summoner, tier 1: Summons 8% + the set bonus 15%")
 
 
 func test_lines_by_upgrade_level() -> void:
@@ -293,8 +293,8 @@ func test_health_mana_guard_threat_lines() -> void:
 	sim.fighters[1].threat = [0, 0, 0]
 	sim.add_threat(sim.fighters[1], 0, 100000)
 	sim.add_threat(sim.fighters[1], 2, 100000)
-	_check(sim.fighters[1].threat[0] == GearCuts.more(sim.fighters[1].threat[2], 750) and sim.fighters[1].threat[0] > sim.fighters[1].threat[2],
-		"Threat 7.5%% (%d vs %d)" % [sim.fighters[1].threat[0], sim.fighters[1].threat[2]])
+	_check(sim.fighters[1].threat[0] == GearCuts.more(sim.fighters[1].threat[2], 750 + 1000) and sim.fighters[1].threat[0] > sim.fighters[1].threat[2],
+		"Threat 7.5%% + the set bonus 10%% (%d vs %d)" % [sim.fighters[1].threat[0], sim.fighters[1].threat[2]])
 
 
 func test_haste_line_speeds_attacks() -> void:
@@ -494,7 +494,7 @@ func test_summons_line_on_familiars() -> void:
 		return
 	var sim := _world(_full_set(&"wizard", 2, &"summoner"), familiar)
 	var line := sim.fighters[0].stats.cut_line(GearCuts.SUMMONS)
-	_check(line == 1000, "Summoner tier 2: Summons 10%% (%d)" % line)
+	_check(line == 1000 + 1500, "Summoner tier 2: Summons 10%% + the set bonus 15%% (%d)" % line)
 	_step(sim, 100, true)
 	var damage := 0
 	for p in sim.projectiles:

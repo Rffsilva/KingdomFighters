@@ -7,6 +7,7 @@ script = ExtResource("1_script")
 id = &"stormcallers_wraps"
 unique_id = &"stormcallers_wraps"
 rarity = 3
+cut = &"reaper"
 display_name = "Stormcaller's Wraps"
 slot = 1
 armor_type = 10

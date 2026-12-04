@@ -7,6 +7,7 @@ script = ExtResource("1_script")
 id = &"cartographers_inked_vestments"
 unique_id = &"cartographers_inked_vestments"
 rarity = 3
+cut = &"grove"
 display_name = "Cartographer's Inked Vestments"
 slot = 2
 armor_type = 7
