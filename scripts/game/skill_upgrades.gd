@@ -510,6 +510,7 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 	if head:
 		_apply_heal_fx(a, fx)
 		_apply_zone_fx(a, fx, source)
+		_apply_wizard_fx(a, fx, source)
 	if a.hit_status != null:
 		a.hit_status = _buff_longer(a.hit_status, int(fx.get("status", 0)))
 	elif fx.get("add_status", false) and (a.damage > 0 or a.damage_percent > 0 or a.projectile != null):
@@ -695,6 +696,221 @@ static func _apply_zone_fx(a: ActionData, fx: Dictionary, source: ActionData) ->
 		tile.projectile = zp
 		_name_tile(tile, "after", fx, source)
 		a.after_zone = tile
+
+
+## The Wizard's capstones and Super ideas (docs/content/skill-tree-capstones-spec.md, "Wizard"). Like the others they only
+## set fields on the copy `a` (ActionData "Wizard capstones", ProjectileData copies, tile actions named with `_name_tile`);
+## the sim reads them, so a replica that rebuilds the Skill from `baked_fx` has them too.
+static func _apply_wizard_fx(a: ActionData, fx: Dictionary, source: ActionData) -> void:
+	var p := a.projectile
+	var planted := p != null and p.speed == 0
+	if fx.get("pierce", false) and p != null:
+		var z: ProjectileData = p.duplicate()
+		z.pierce = true
+		z.once_each = true
+		z.max_hits = maxi(z.max_hits, 12)
+		z.hit_interval = 0
+		a.projectile = z
+	if fx.get("single", false) and p != null:
+		var z: ProjectileData = p.duplicate()
+		z.pierce = false
+		z.once_each = false
+		z.max_hits = 1
+		a.projectile = z
+	if int(fx.get("end_burst", 0)) > 0 and p != null and not planted:
+		a.expire_burst_percent = int(fx.end_burst)
+		a.end_burst_radius = int(fx.get("end_radius", 80))
+	if fx.get("launch", false) and p != null and p.motion == ProjectileData.Motion.ORBIT:
+		var z: ProjectileData = p.duplicate()
+		z.motion = ProjectileData.Motion.SEEK
+		z.familiar = false
+		z.speed = 420
+		z.lifetime = 120
+		z.max_hits = 1
+		z.hit_interval = 0
+		z.seek_range = 420
+		a.projectile = z
+	if fx.get("hunt", false) and p != null and p.motion == ProjectileData.Motion.ORBIT:
+		var z: ProjectileData = p.duplicate()
+		z.motion = ProjectileData.Motion.SEEK
+		z.familiar = true
+		z.familiar_look = &"wisp"
+		z.speed = 260
+		z.seek_range = 360
+		z.max_hits = 10
+		z.hit_interval = 30
+		a.projectile = z
+	if fx.get("shield_burn", false):
+		var b: BuffData = load(STATUS_DIR + "fire_shield.tres").duplicate()
+		b.thorns_status = load(STATUS_DIR + "burning.tres")
+		a.self_buff = b
+	if int(fx.get("guard", 0)) > 0 and p != null and p.motion == ProjectileData.Motion.SEEK:
+		var z: ProjectileData = p.duplicate()
+		z.seek_range = int(fx.guard)
+		z.hit_interval = maxi(1, z.hit_interval - 10)
+		a.projectile = z
+	if int(fx.get("count", 0)) > 0 and p != null and p.motion != ProjectileData.Motion.STRAIGHT:
+		var z: ProjectileData = p.duplicate()
+		z.orbit_count = int(fx.count)
+		a.projectile = z
+		a.damage = _pct(a.damage, int(fx.get("count_percent", 100)) - 100)
+	var swap := str(fx.get("swap_status", ""))
+	if swap != "" and ResourceLoader.exists(STATUS_DIR + swap + ".tres"):
+		a.hit_status = load(STATUS_DIR + swap + ".tres")
+	if int(fx.get("zone_long", 0)) > 0 and planted:
+		var z: ProjectileData = p.duplicate()
+		z.lifetime = _pct(z.lifetime, int(fx.zone_long))
+		z.max_hits = _pct(z.max_hits, int(fx.zone_long))
+		a.projectile = z
+	if fx.get("no_trail", false):
+		a.trail_action = null
+		a.trail_interval = 0
+	if a.trail_action != null and a.trail_action.projectile != null and (fx.has("trail_damage") or fx.has("trail_span") \
+			or fx.has("trail_seconds") or fx.has("trail_grow")):
+		var tile: ActionData = a.trail_action.duplicate()
+		tile.damage = _pct(tile.damage, int(fx.get("trail_damage", 0)))
+		var tp: ProjectileData = tile.projectile.duplicate()
+		tp.radius = _pct(tp.radius, int(fx.get("trail_span", 0)))
+		tp.lifetime = _pct(tp.lifetime, int(fx.get("trail_seconds", 0)))
+		tp.max_hits = _pct(tp.max_hits, int(fx.get("trail_seconds", 0)))
+		tp.grow_px_per_second += int(fx.get("trail_grow", 0))
+		tile.projectile = tp
+		_name_tile(tile, "trail", fx, source)
+		a.trail_action = tile
+	if fx.get("companion", false):
+		a.companion = _companion_tile(a, fx, source)
+		a.companion_at_end = bool(fx.get("companion_at_end", false))
+		_name_tile(a.companion, "companion", fx, source)
+	if int(fx.get("chain_jump", 0)) > 0:
+		a.chain_jump = int(fx.chain_jump)
+		a.chain_falloff = clampi(int(fx.get("chain_falloff", 0)), 0, 100)
+		if p != null:
+			var z: ProjectileData = a.projectile.duplicate()
+			z.pierce = false
+			z.once_each = false
+			z.max_hits = 1
+			a.projectile = z
+	if int(fx.get("line_zone", 0)) > 0:
+		var tile := _zone_tile(a, "_line", int(fx.get("line_damage", 0)), int(fx.get("line_radius", 50)),
+			int(fx.get("line_seconds", 3)), str(fx.get("line_status", "slowed")))
+		a.line_zone = tile
+		a.line_zone_count = int(fx.line_zone)
+		a.line_zone_spacing = int(fx.get("line_spacing", 100))
+		_name_tile(tile, "line", fx, source)
+	if int(fx.get("around", 0)) > 0:
+		a.projectile = null
+		a.area_radius = int(fx.around)
+		a.reach = 0
+		a.half_width = 0
+		a.no_hitbox = false
+	if int(fx.get("wall", 0)) > 0 and p != null:
+		var z: ProjectileData = a.projectile.duplicate()
+		z.rolls = true
+		z.rubble_px = int(fx.wall)
+		z.rubble_seconds = int(fx.get("wall_seconds", 4))
+		z.rubble_max = 4
+		a.projectile = z
+	if int(fx.get("start_burst", 0)) > 0:
+		a.start_burst_percent = int(fx.start_burst)
+	if int(fx.get("mirror", 0)) > 0:
+		a.mirror_ticks = int(fx.mirror) * CombatSim.TICKS_PER_SECOND
+	if int(fx.get("core_radius", 0)) > 0 and planted:
+		var z: ProjectileData = a.projectile.duplicate()
+		z.core_radius = int(fx.core_radius)
+		z.core_status = load(STATUS_DIR + str(fx.get("core_status", "rooted")) + ".tres")
+		a.projectile = z
+	if int(fx.get("drift", 0)) > 0 and planted:
+		var z: ProjectileData = a.projectile.duplicate()
+		z.drift = int(fx.drift)
+		z.seek_range = int(fx.get("drift_range", 400))
+		a.projectile = z
+	var self_status := str(fx.get("self_status", ""))
+	if self_status != "" and ResourceLoader.exists(STATUS_DIR + self_status + ".tres"):
+		a.self_buff = load(STATUS_DIR + self_status + ".tres")
+	if int(fx.get("ring", 0)) > 0:
+		a.ring_px = int(fx.ring)
+		a.ring_seconds = int(fx.get("ring_seconds", 4))
+	if int(fx.get("hail", 0)) > 0 and planted:
+		a.hail_percent = int(fx.hail)
+		a.hail_interval = int(fx.get("hail_interval", 30))
+		a.hail_radius = int(fx.get("hail_radius", 60))
+	if int(fx.get("split", 0)) > 0:
+		a.split_percent = int(fx.split)
+	if int(fx.get("twin", 0)) > 0:
+		a.twin_px = int(fx.twin)
+		a.twin_percent = int(fx.get("twin_percent", 100))
+	if fx.get("dive", false) and p != null:
+		var z: ProjectileData = p.duplicate()
+		z.motion = ProjectileData.Motion.STRAIGHT
+		z.familiar = false
+		z.speed = 0
+		z.lifetime = 45
+		z.max_hits = 1
+		z.hit_interval = 0
+		z.radius = 24
+		z.burst_radius = int(fx.get("dive_radius", 90))
+		z.rain_count = int(fx.get("dive_count", 7))
+		z.rain_radius = int(fx.get("dive_spread", 420))
+		a.projectile = z
+
+
+## The tile of a Wizard companion: a familiar (or a few) of the Skill's own damage kind that hunts for a while.
+static func _companion_tile(a: ActionData, fx: Dictionary, source: ActionData) -> ActionData:
+	var t := _plain_tile(a, "_companion")
+	t.damage = int(fx.get("companion_damage", 10))
+	t.hitstop = 8
+	var zp := ProjectileData.new()
+	zp.motion = ProjectileData.Motion.SEEK
+	zp.familiar = true
+	zp.familiar_look = StringName(str(fx.get("companion_look", "wisp")))
+	zp.speed = int(fx.get("companion_speed", 240))
+	zp.lifetime = int(fx.get("companion_seconds", 6)) * CombatSim.TICKS_PER_SECOND
+	zp.radius = int(fx.get("companion_radius", 16))
+	zp.max_hits = int(fx.get("companion_hits", 8))
+	zp.hit_interval = 36
+	zp.seek_range = 420
+	zp.orbit_radius = 50
+	zp.orbit_turn = 1
+	zp.orbit_count = int(fx.get("companion_count", 1))
+	zp.spawn_distance = 0
+	t.projectile = zp
+	var status := str(fx.get("companion_status", ""))
+	if status != "" and ResourceLoader.exists(STATUS_DIR + status + ".tres"):
+		t.hit_status = load(STATUS_DIR + status + ".tres")
+	return t
+
+
+## A planted zone tile (the Wizard's laid lines): `percent` of the Skill's damage every half second for `seconds`.
+static func _zone_tile(a: ActionData, tag: String, percent: int, radius: int, seconds: int, status: String) -> ActionData:
+	var t := _plain_tile(a, tag)
+	t.damage = _pct(a.damage, percent - 100)
+	var zp := ProjectileData.new()
+	zp.speed = 0
+	zp.spawn_distance = 0
+	zp.radius = radius
+	zp.lifetime = seconds * CombatSim.TICKS_PER_SECOND
+	zp.max_hits = seconds * 2
+	zp.hit_interval = 30
+	t.projectile = zp
+	if status != "" and ResourceLoader.exists(STATUS_DIR + status + ".tres"):
+		t.hit_status = load(STATUS_DIR + status + ".tres")
+	return t
+
+
+## A bare action to hang a projectile on, with `a`'s class and stat needs (so its damage scales like the Skill's).
+static func _plain_tile(a: ActionData, tag: String) -> ActionData:
+	var t := ActionData.new()
+	t.id = StringName(str(a.id) + tag)
+	t.display_name = a.display_name
+	t.required_class = a.required_class
+	t.requires_strength = a.requires_strength
+	t.requires_intelligence = a.requires_intelligence
+	t.requires_dexterity = a.requires_dexterity
+	t.requires_spirit = a.requires_spirit
+	t.startup = 0
+	t.active = 1
+	t.recovery = 0
+	return t
 
 
 ## Marks `tile` (a zone action made at run time) as part of the baked Skill `source` (StateCodec rebuilds it from that).

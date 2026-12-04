@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"blizzard"
 display_name = "Blizzard"
-description = "A blizzard engulfs the nearest enemy for five seconds, battering and Slowing everyone in a wide area."
+description = "A blizzard engulfs the nearest enemy for five seconds, battering and Slowing everyone in a wide area. Whoever stays inside for 3 seconds freezes solid (Rooted), then shatters for damage."
 required_class = 2
 kind = 0
 startup = 18
@@ -21,6 +21,7 @@ push_distance = 10
 push_frames = 4
 super_cost = 1
 is_gauge_move = true
+expire_burst_percent = 250
 projectile = ExtResource("2_ref")
 hit_status = ExtResource("3_ref")
 invulnerable_from = 0

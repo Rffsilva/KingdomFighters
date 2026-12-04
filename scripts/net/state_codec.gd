@@ -92,7 +92,14 @@ static func fill(v: Variant, rules: StatRules, own_stats: FighterStats) -> Varia
 			var skill := SkillUpgrades.from_fx(base, v[BAKED][1])
 			# A zone a capstone made on the Skill: its part (ActionData.baked_tile).
 			if v[BAKED].size() > 2:
-				return skill.trail_action if v[BAKED][2] == "trail" else skill.after_zone
+				match str(v[BAKED][2]):
+					"trail":
+						return skill.trail_action
+					"line":
+						return skill.line_zone
+					"companion":
+						return skill.companion
+				return skill.after_zone
 			return skill
 		var out := {}
 		for k in v:

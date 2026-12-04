@@ -44,11 +44,14 @@ var follows := -1
 ## Allies this projectile already healed (ActionData.ally_heal_percent), and whether its expiry burst went off.
 var healed: Array[int] = []
 var burst_done := false
+## Wizard capstones: a split-off beam (never splits again), and a zone that already froze its enemies.
+var child := false
+var freeze_done := false
 
 
 func snapshot() -> String:
 	return "P%d|%d|%s|%s|%d|%s|%d|%d|%d|%d|%d|%s|%s|%d" % [owner, action_serial, action.id, pos, facing, dir, poise, damage_milli, ticks_left,
-		hits_left, cooldown, ignored, struck, angle] + "|%s|%d" % [healed, int(burst_done)]
+		hits_left, cooldown, ignored, struck, angle] + "|%s|%d" % [healed, int(burst_done)] + "|%d|%d" % [int(child), int(freeze_done)]
 
 ## How many bombs deep this one is in a Helm of Bombardment's chain (0 = a bomb of
 ## any other source or the first).

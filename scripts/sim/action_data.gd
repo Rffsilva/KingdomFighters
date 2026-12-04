@@ -200,6 +200,48 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 ## A healing zone left where the user stood on the Skill's first active frame (a tile action with a projectile).
 @export var after_zone: ActionData
 
+@export_group("Wizard capstones")
+## Wizard Skill trees (docs/content/skill-tree-capstones-spec.md, "Wizard"), all set by SkillUpgrades._apply_wizard_fx
+## on the baked copy (or, for a Super's base idea, in its file).
+## A projectile that is not planted bursts where it ends (a hit or its last tick) for `expire_burst_percent` over this many px.
+@export var end_burst_radius := 0
+## When the Skill starts, an area hit of this percent of its damage around where the user stands (radius SimConfig.land_burst_radius_px).
+@export var start_burst_percent := 0
+## A hit then jumps to this many other enemies, each the nearest within SimConfig.chain_jump_px of the last, each
+## `chain_falloff` percent weaker than the one before.
+@export var chain_jump := 0
+@export var chain_falloff := 0
+## Zones laid along the line of the shot (`line_zone_count` of them, `line_zone_spacing` px apart from the user on).
+@export var line_zone: ActionData
+@export var line_zone_count := 0
+@export var line_zone_spacing := 0
+## A second thing that comes with the Skill (its projectile, usually a familiar): where the projectile lands, or
+## (`companion_at_end`) where the user stands when the movement ends.
+@export var companion: ActionData
+@export var companion_at_end := false
+## When the movement ends: a ring of rubble this many px wide round the user, standing `ring_seconds`.
+@export var ring_px := 0
+@export var ring_seconds := 0
+## The user leaves an image where it stood: for this many ticks monsters aim at the image.
+@export var mirror_ticks := 0
+## The held direction turns the user while the Skill's movement lasts (a ride).
+@export var steer := false
+## The next Special of the user inside this many ticks is cast again by each familiar of this Skill, from where it flies.
+@export var carry_ticks := 0
+## The held direction turns the user one step every this many ticks while the Skill is on, and the trail tile is
+## a slice of the beam (a swept beam).
+@export var sweep_ticks := 0
+## A second shot, this many px to the side of the first, for `twin_percent` of the damage.
+@export var twin_px := 0
+@export var twin_percent := 100
+## While the zone stands, a stone falls every `hail_interval` ticks on a random enemy inside it and bursts over
+## `hail_radius` px for `hail_percent` of the damage.
+@export var hail_percent := 0
+@export var hail_interval := 30
+@export var hail_radius := 60
+## A hit by this Skill's projectile splits two thinner beams off the target, each this percent of the damage.
+@export var split_percent := 0
+
 @export_group("Super gauge")
 ## Supers: bars of the Super gauge spent to start Their damage builds no gauge and shortens no cooldown, and they
 ## keep their own poise inside a chain.
