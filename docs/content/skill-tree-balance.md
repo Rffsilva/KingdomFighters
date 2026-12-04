@@ -113,3 +113,6 @@ A class whose own median sat outside 0.7 to 1.5 times the median of all classes 
 | Ranger | 0.5 | 0.7 | 0.9 | 0.9 |
 | Scholar | 0.8 | 0.8 | 2.1 | 1.6 |
 | Wizard | 2.0 | 1.5 | 2.5 | 1.5 |
+
+## After the weapon scaling change (same day)
+"Weapons carry the scaling" (#1116) landed between the two steps and moved ten base Skills out of the band and the Cleric's Supers to 1.9. One more pass of both tools brought them back (Viper Nest, Eclipse, Miracle, Divine Resurrection, Burning Ground, Thousand Prayers, Cathedral Beam down; Raging Bull and Black Moon up; Moon Reaver stays at 0.4, more would kill a training dummy in one cast and its worth is in the Orbit capstone; Cleric Supers x0.80, Gladiator Supers x1.17), and Moon Reaver's Orbit lasts 6 seconds, was 8. Every class now sits between 0.7 and 1.6. Still a little high with their capstone: Fan of Blades / Returning Blades (4.9), Miracle / Wrath (4.5), Lexicon Storm / Wandering Storm (4.3). **Rerun both tools after any change to stat or weapon scaling.**

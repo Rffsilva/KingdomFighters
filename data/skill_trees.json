@@ -11084,9 +11084,9 @@
     {
      "id": "orbit",
      "name": "Orbit",
-     "text": "The crescent circles you for 8 seconds instead of flying away, cutting everything near you.",
+     "text": "The crescent circles you for 6 seconds instead of flying away, cutting everything near you.",
      "fx": {
-      "mnk_orbit": 8
+      "mnk_orbit": 6
      },
      "parent": "",
      "ranks": 1,
