@@ -2855,7 +2855,6 @@
      "fx": {
       "flank": 70,
       "flank_percent": 60,
-      "flank_shot": "res://data/supers/raging_bull_spirit.tres",
       "bars": 1
      },
      "parent": "",

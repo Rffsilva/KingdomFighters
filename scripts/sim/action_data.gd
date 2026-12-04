@@ -236,6 +236,8 @@ enum CastShape { INSTANT, CAST, CHANNEL }
 ## Spirit bulls: instead of one shot the projectile is two, `flank_px` to each side of the user, each for `flank_percent`.
 @export var flank_px := 0
 @export var flank_percent := 100
+## The shot of a spirit bull (set on the Skill's file, used when `flank_px` is set).
+@export var flank_projectile: ProjectileData
 ## On its first active frame every enemy on the field is taunted for this many ticks.
 @export var taunt_all_ticks := 0
 ## Headsman: a hit fells any Grunt (a Normal-rank unit, never a player or a boss) outright; every kill makes the

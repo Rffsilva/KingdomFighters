@@ -794,9 +794,8 @@ static func _apply_barbarian_fx(a: ActionData, fx: Dictionary, source: ActionDat
 	if int(fx.get("flank", 0)) > 0:
 		a.flank_px = int(fx.flank)
 		a.flank_percent = int(fx.get("flank_percent", 100))
-		var spirit := str(fx.get("flank_shot", ""))
-		if spirit != "" and ResourceLoader.exists(spirit):
-			a.projectile = load(spirit)
+		if a.flank_projectile != null:
+			a.projectile = a.flank_projectile
 	if int(fx.get("kill_heal", 0)) > 0:
 		a.kill_heal_percent += int(fx.kill_heal)
 	if int(fx.get("rift_time", 0)) != 0 and a.rift_px > 0:

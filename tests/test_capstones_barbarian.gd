@@ -536,7 +536,7 @@ func test_spirit_bulls() -> void:
 	var rows := [[2, 70, 150, 100], [2, -70, 150, 100]]
 	var plain := _sworld(_skill("raging_bull", {}, SUPERS), rows)
 	var base := _srun(plain, 60)
-	var fx := {"flank": 70, "flank_percent": 60, "flank_shot": "res://data/supers/raging_bull_spirit.tres", "bars": 1}
+	var fx := {"flank": 70, "flank_percent": 60, "bars": 1}
 	var skill := _skill("raging_bull", fx, SUPERS)
 	_check(skill.super_cost == 2 and skill.projectile != null, "costs one more bar")
 	var sim := _sworld(skill, rows)

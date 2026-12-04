@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 
+[ext_resource type="Resource" path="res://data/supers/raging_bull_spirit.tres" id="2_spirit"]
+
 [resource]
 script = ExtResource("1_script")
 id = &"raging_bull"
@@ -31,3 +33,4 @@ invulnerable_frames = 10
 requires_strength = 6
 steers = true
 carry_count = 6
+flank_projectile = ExtResource("2_spirit")
