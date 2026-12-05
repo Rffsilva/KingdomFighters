@@ -527,6 +527,10 @@ func _resume_room() -> void:
 		_kingdom = back.kingdom
 		_kingdoms.token = AccountSession.saved_token(server_url)
 	_resumed = true
+	# Back from a run the server paid: wait for its copy of the character, so the courtyard shows the new XP.
+	if _accounts and vault != null:
+		await vault.refreshed()
+		_reload_roster()
 	_enter(str(back.code))
 
 

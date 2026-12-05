@@ -24,6 +24,8 @@ extends Node
 ## both (`VaultConflicts`), the newer one chosen, and picks.
 
 signal status_changed
+## One answer of the server's copy came back (or failed): the account's files are as new as they will be for now.
+signal pulled
 
 const CHECK_SECONDS := 2.0
 const RETRY_SECONDS := 15.0
@@ -138,6 +140,32 @@ func refresh() -> void:
 		_pull()
 
 
+## Asks the server for its copy and waits for the answer (at most `timeout` seconds): the Online courtyard
+## uses it after a run the server paid, so the character it shows has the XP, level and loot it earned.
+func refreshed(timeout := 4.0) -> void:
+	if not signed_in or _client == null:
+		return
+	if _busy:
+		await _pulled_or_late(timeout)
+	if not signed_in or _client == null or _busy or not pending.is_empty():
+		return
+	_wait = CHECK_SECONDS
+	_pull()
+	await _pulled_or_late(timeout)
+
+
+func _pulled_or_late(timeout: float) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var done := [false]
+	var finish := func(): done[0] = true
+	pulled.connect(finish, CONNECT_ONE_SHOT)
+	tree.create_timer(timeout).timeout.connect(finish, CONNECT_ONE_SHOT)
+	while not done[0]:
+		await tree.process_frame
+	if pulled.is_connected(finish):
+		pulled.disconnect(finish)
+
+
 ## Asks the server something on the account's behalf (the Kingdom Bank): the
 ## sign-in token goes along. `done` gets the answer, or {"ok": false, "error":
 ## "unreachable"} when there is no sign-in.
@@ -158,10 +186,17 @@ func _pull() -> void:
 func _on_pull(a: Dictionary) -> void:
 	_busy = false
 	if not signed_in:
+		pulled.emit()
 		return
 	if not a.get("ok", false):
 		_failed(a)
+		pulled.emit()
 		return
+	_apply_pull(a)
+	pulled.emit()
+
+
+func _apply_pull(a: Dictionary) -> void:
 	var rev := int(a.rev)
 	if rev > int(_synced.rev):
 		_take(a)
