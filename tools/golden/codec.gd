@@ -13,6 +13,10 @@ static func encode(v: Variant) -> Variant:
 			return v
 		TYPE_FLOAT:
 			return {"f": str(v)}
+		TYPE_COLOR:
+			return {"$color": "#" + (v as Color).to_html(true)}
+		TYPE_VECTOR2:
+			return {"$v2f": [{"f": str(v.x)}, {"f": str(v.y)}]}
 		TYPE_STRING, TYPE_STRING_NAME:
 			return str(v)
 		TYPE_VECTOR2I:
