@@ -41,6 +41,10 @@ export interface ViewHooks {
   gold?: () => number | undefined;
   /** Icon texture of an action ("" for none). */
   iconOf?: (action: any) => string;
+  /** The recolorable icon of a Skill (glyph, element colors, marks): see client/icons.ts `skillIcon`. */
+  skillIconOf?: (action: any, sim: any, fighter: any) => SlotView["skill"];
+  /** Texture name of the weapon's icon (Combo and Unique slots), default art/icons/weapons/<id>. */
+  weaponIconOf?: (weapon: any) => string;
   /** Key legend per slot ("Q", "LB"). */
   keys?: Partial<Record<keyof HudView["slots"], string>>;
   xp01?: () => number;
@@ -246,6 +250,12 @@ export class SnapshotBuilder {
     return out;
   }
 
+  private weaponSlot(f: any, key: string): SlotView {
+    const w = f.stats.weapon;
+    const icon = w ? (this.hooks.weaponIconOf ? this.hooks.weaponIconOf(w) : `icons/weapons/${w.id}`) : "";
+    return { icon, cooldown: 0, cost: 0, affordable: true, key };
+  }
+
   private slot(sim: any, f: any, a: any, key: string): SlotView {
     if (!a) return { icon: "", cooldown: 0, cost: 0, affordable: false, key };
     const total = Math.max(1, sim.cooldown_ticks_of(f, a));
@@ -253,6 +263,7 @@ export class SnapshotBuilder {
     const cost = a.mana_cost ?? 0;
     return {
       icon: this.hooks.iconOf ? this.hooks.iconOf(a) : a.id,
+      skill: this.hooks.skillIconOf?.(a, sim, f),
       cooldown: Math.min(1, Math.max(0, left / total)),
       cost,
       affordable: f.mana_milli >= cost * 1000 && left <= 0,
@@ -283,8 +294,8 @@ export class SnapshotBuilder {
       level: f.stats.level,
       xp01: this.hooks.xp01?.() ?? 0,
       slots: {
-        combo: { ...none, key: k.combo ?? "J" },
-        unique: { ...none, key: k.unique ?? "K" },
+        combo: this.weaponSlot(f, k.combo ?? "J"),
+        unique: this.weaponSlot(f, k.unique ?? "K"),
         s1: this.slot(sim, f, sp[0], k.s1 ?? "Q"),
         s2: this.slot(sim, f, sp[1], k.s2 ?? "E"),
         s3: this.slot(sim, f, sp[2], k.s3 ?? "L"),

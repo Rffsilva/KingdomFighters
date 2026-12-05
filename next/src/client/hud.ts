@@ -4,6 +4,7 @@ import { Container, Graphics, Sprite, Text, type TextStyleOptions } from "pixi.j
 import type { AssetStore } from "./assets";
 import type { HudView, SlotView } from "./contract";
 import { STYLE } from "./style";
+import { IconCache, SKILL_FRAME } from "./recolor";
 
 const label = (size: number, color: number = STYLE.bone, bold = false): TextStyleOptions => ({
   fontFamily: "Cinzel, Georgia, serif", fontSize: size, fill: color, fontWeight: bold ? "700" : "500",
@@ -17,7 +18,8 @@ class SlotWidget {
   private cool = new Graphics();
   private key: Text;
   private sizePx: number;
-  constructor(size: number, private assets: AssetStore) {
+  private frameKind = 0;
+  constructor(size: number, private assets: AssetStore, private icons: IconCache) {
     this.sizePx = size;
     this.key = new Text({ text: "", style: label(Math.round(size * 0.28), STYLE.gracePale, true) });
     this.key.anchor.set(0.5, 1);
@@ -28,9 +30,10 @@ class SlotWidget {
   }
   update(s: SlotView): void {
     const size = this.sizePx;
-    if (!s.icon) this.icon.visible = false;
+    const skillTex = s.skill ? this.icons.skill(s.skill, true) : null;
+    if (!s.icon && !skillTex) this.icon.visible = false;
     else {
-      this.icon.texture = this.assets.tex(s.icon);
+      this.icon.texture = skillTex ?? this.assets.tex(s.icon);
       this.icon.visible = true;
       const t = this.icon.texture;
       if (t.width > 1) this.icon.scale.set((size * 0.82) / Math.max(t.width, t.height));
@@ -41,6 +44,12 @@ class SlotWidget {
     if (s.cooldown > 0) this.cool.roundRect(0, 0, size, size * s.cooldown, 6).fill({ color: 0x000000, alpha: 0.6 });
     if (!s.affordable && s.cost > 0) this.cool.roundRect(0, 0, size, size, 6).fill({ color: STYLE.mana, alpha: 0.18 });
     this.back.tint = s.cooldown > 0 ? 0x999999 : 0xffffff;
+    // A Super's frame is paler, a big Super's red.
+    const kind = s.skill?.kind ?? 0;
+    if (kind !== this.frameKind) {
+      this.frameKind = kind;
+      this.back.clear().roundRect(0, 0, size, size, 6).fill(STYLE.iconBack).stroke({ color: SKILL_FRAME[kind], width: kind ? 3 : 2 });
+    }
   }
 }
 
@@ -58,13 +67,15 @@ export class Hud {
   private order = ["combo", "unique", "s1", "s2", "s3", "super", "dodge"] as const;
   private gold = new Text({ text: "", style: label(16, STYLE.grace) });
 
+  private icons: IconCache;
   constructor(private assets: AssetStore) {
+    this.icons = new IconCache(assets);
     this.root.addChild(this.g, this.hp, this.mp, this.lvl, this.hint, this.castName, this.bossName, this.gold);
     this.hint.anchor.set(0.5, 1);
     this.castName.anchor.set(0.5, 1);
     this.bossName.anchor.set(0.5, 1);
     for (const k of this.order) {
-      const w = new SlotWidget(56, assets);
+      const w = new SlotWidget(56, assets, this.icons);
       this.slots[k] = w;
       this.root.addChild(w.box);
     }

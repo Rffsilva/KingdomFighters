@@ -3,6 +3,8 @@
 // only reads it. "View-side never touches the sim": no function here returns anything to the sim except `ClientInput`.
 // Positions are sim units (px * 100, integers) exactly as in sim.ts, so the client divides by UNITS_PER_PX.
 
+import type { SkillIconSpec } from "./icons";
+
 export const UNITS_PER_PX = 100;
 
 /** One painted layer of a fighter: a texture name, per drawn direction, with an optional tint (0xRRGGBB). */
@@ -134,6 +136,8 @@ export type GameEvent =
 export interface SlotView {
   /** Icon texture name, "" for an empty slot. */
   icon: string;
+  /** A Skill's icon: its glyph recolored by element with corner marks (the client builds it). Wins over `icon`. */
+  skill?: SkillIconSpec;
   /** 0..1 cooldown still to go (0 = ready). */
   cooldown: number;
   /** Mana cost; the slot dims when the player cannot pay it. */
