@@ -835,6 +835,8 @@ const PICKER_ICON := 48
 const WEAPON_NAME := "Weapon"
 const SLOT_NAMES := ["Helm", "Gloves", "Chest", "Pants"]
 const SKILL_SLOT_NAMES := ["Special 1", "Special 2", "Super", "Special 3"]
+## The order menus list a set's slots in: the three Specials, then the Super (the set stores the Super third).
+const SKILL_SLOT_ORDER := [0, 1, 3, 2]
 
 
 ## The weapons a character can hold (weapons have no stat requirements since 2026-10-24); null is empty.
@@ -956,7 +958,7 @@ func _show_skills(focus_slot := 0, focus_next := true) -> void:
 	var focus: Button = null
 	_text(FighterLoadout.loadout_name(p)).add_theme_color_override("font_color", STYLE.grace)
 	var grid := _picker_grid()
-	for i in CharacterSheet.SET_SIZE:
+	for i in SKILL_SLOT_ORDER:
 		var a: ActionData = _draft.set_skills[i]
 		var value := "Empty" if a == null else "%s  (%s)" % [a.display_name,
 			ActionData.skill_class_name(a.required_class)]

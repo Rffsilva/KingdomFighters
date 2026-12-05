@@ -257,7 +257,7 @@ func _skill_slots(p: FighterStats) -> Array[Button]:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	_slots.add_child(row)
-	for k in CharacterSheet.SET_SIZE:
+	for k in Screen.SKILL_SLOT_ORDER:
 		var a: ActionData = sheet.set_skills[k]
 		var column := VBoxContainer.new()
 		column.add_theme_constant_override("separation", 2)
