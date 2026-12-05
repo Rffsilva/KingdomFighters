@@ -4,11 +4,10 @@ import * as G from '../../src/gd/runtime';
 import { setup, haveData } from '../game/setup';
 import { DungeonRun } from '../../src/game/dungeon_run';
 import { SimInput } from '../../src/sim/sim_input';
-import { AccountChest } from '../../src/sim/account_chest';
 import { Courtyard } from '../../src/modes/courtyard';
 import { DungeonScene } from '../../src/modes/dungeon';
 import { payChest } from '../../src/modes/kingdom_mode';
-import { loadSave, newSheet, saveOrNew, writeSave } from '../../src/client/local_save';
+import { loadSave, newGame, newSheet, saveOrNew, writeSave } from '../../src/client/local_save';
 import { dungeonArea } from '../../src/client/dungeon_view';
 import * as fs from 'node:fs';
 
@@ -65,7 +64,7 @@ const memory = () => { const m: Record<string, string> = {}; (globalThis as any)
   it('plays a dungeon floor: monsters wake, the clear pays XP and gold into the save', () => {
     setup();
     memory();
-    const save = { sheet: newSheet('barbarian', 12), chest: new AccountChest() };
+    const save = newGame('barbarian', 12);
     const t = DungeonRun.THEMES[0];
     const run = new DungeonRun(t, t.level_of_floor(1), 7, [G.dict([['name', 'Hero'], ['level', 12]])], 0);
     const d = new DungeonScene(run, preset(save.sheet));

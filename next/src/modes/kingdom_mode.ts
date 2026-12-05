@@ -5,21 +5,14 @@ import * as G from "../gd/runtime";
 import { AccountVault } from "../game/account_vault";
 import { DeepRules } from "../game/deep_rules";
 import { DungeonRun } from "../game/dungeon_run";
-import { AccountChest } from "../sim/account_chest";
 import { ChestRoller } from "../sim/chest_roller";
 import type { SimInput } from "../sim/sim_input";
 import type { ClientInput, Snapshot } from "../client/contract";
-import { loadSave, newSheet, writeSave, type Save } from "../client/local_save";
+import { loadSave, newGame, writeSave, type Save } from "../client/local_save";
+import { screensFor } from "../ui";
 import type { Mode, Shell } from "../client/shell";
 import { h } from "../ui/dom";
 import type { Screen } from "../ui/stack";
-import { armory } from "../ui/screens/armory";
-import { creator } from "../ui/screens/creator";
-import { info } from "../ui/screens/info";
-import { castle } from "../ui/screens/kingdom";
-import { kingdoms } from "../ui/screens/lobby";
-import { bank, blacksmith, gambler, trainer, weaponMaster } from "../ui/screens/npcs";
-import { skillBook } from "../ui/screens/skills";
 import { Courtyard, type Spot } from "./courtyard";
 import { DungeonScene } from "./dungeon";
 
@@ -45,12 +38,6 @@ export function payChest(save: Save, d: DungeonScene): RunSummary {
   return { xp, levels, gold: Number(result.get("gold") ?? 0) + pickedGold, items, first, theme: String(run.theme.name), floor: run.floor_number(), deep: run.depth };
 }
 
-const SCREENS: Record<string, (shell: Shell) => Screen> = {
-  armory: () => armory(), book: (s) => skillBook(s.menu), blacksmith: () => blacksmith(), gambler: () => gambler(), kingdom_bank: () => bank(),
-  trainer: () => trainer(), weapon_master: () => weaponMaster(), throne: () => castle(), table: () => castle(), tree: () => castle(), roll: () => castle(),
-  helper: () => info(), wardrobe: () => creator(), online: (s) => kingdoms(s.menu),
-};
-
 /** Spots that are doors to the other modes' pages (the site root): the Open World gate, the Survive door, the Marshal's battles, the Pit Marshal's duels. */
 export const DOORS: Record<string, string> = { open_world: "world.html", arena: "survivor.html", marshal: "battles.html", duel_pit: "training.html?mode=duel" };
 
@@ -67,7 +54,7 @@ export class KingdomMode implements Mode {
 
   constructor(private shell: Shell, cast: Record<string, any>, private entry: { theme?: number; floor?: number; deep?: number; seed?: number; at?: string } = {}, save?: Save) {
     this.cast = cast;
-    this.save = save ?? loadSave() ?? { sheet: newSheet("barbarian", 1), chest: new AccountChest() };
+    this.save = save ?? loadSave() ?? newGame("barbarian", 1);
   }
 
   get character(): any { return this.save.sheet; }
@@ -123,16 +110,20 @@ export class KingdomMode implements Mode {
   step(input: SimInput): void {
     const sc = this.scene!;
     const pressed = this.lastInput?.pressed;
+    // One press is one use, even when the frame runs several ticks.
+    const consume = () => { if (this.lastInput) this.lastInput.pressed.interact = false; };
     if (this.freeze > 0) this.freeze--;
     if (sc instanceof Courtyard) {
       sc.step(input);
       if (pressed?.interact && !this.freeze) {
         const spot = sc.spot();
+        consume();
         if (spot) this.useSpot(spot, sc);
       }
     } else {
       sc.step(input);
       if (pressed?.interact && !this.freeze && sc.outcomeTicks > 30) {
+        consume();
         if (sc.outcome === "cleared" && sc.atChest()) this.finish(sc);
         else if (sc.outcome === "fell") this.leaveDungeon();
       }
@@ -169,10 +160,24 @@ export class KingdomMode implements Mode {
     if (spot.id === "gatekeeper") return open(this.descent());
     const door = DOORS[spot.id];
     if (door) { writeSave(this.save); location.href = door; return; }
-    const make = SCREENS[spot.id];
-    if (make) return open(make(shell));
+    const make = this.screens()[spot.id];
+    if (make) return open(make());
     void sc;
     open({ title: spot.name, el: h("div.col", null, h("p", null, `${spot.name} is not built in the new client yet.`)), hints: [{ key: "B", label: "Back" }] });
+  }
+
+  /** The spots' menus, all fed from the one saved game (the same Game the menu pages use). */
+  private screens(): Record<string, () => Screen> {
+    const m = screensFor(this.save, this.shell.menu);
+    return {
+      armory: m.armory, book: m.skillBook, blacksmith: m.blacksmith, gambler: m.gambler, kingdom_bank: m.bank, trainer: m.trainer,
+      weapon_master: m.weaponMaster, throne: m.castle, table: m.castle, tree: m.castle, roll: m.castle, helper: m.info, wardrobe: m.creator, online: m.kingdoms,
+    };
+  }
+
+  /** A menu closed: gear, Skills or the family may have changed, so the courtyard is made again where the character stands. */
+  menuClosed(): void {
+    if (this.scene instanceof Courtyard) this.enterCourtyard(this.scene.feet());
   }
 
   /** The Gatekeeper: pick a dungeon and floor (unlocked ones), or the Deep. */
@@ -208,7 +213,7 @@ export class KingdomMode implements Mode {
     const kinds = ["barbarian", "wizard", "ranger", "cleric", "gladiator", "crusader", "druid", "assassin", "scholar", "monk"];
     const level = Number(new URLSearchParams(location.search).get("level") ?? 1);
     return { title: "New character", el: h("div.row", { style: { flexWrap: "wrap", gap: "10px" } }, ...kinds.map((k) => h("button.btn", { "data-f": true, onclick: () => {
-      this.save = { sheet: newSheet(k, level, k[0].toUpperCase() + k.slice(1)), chest: this.save.chest };
+      this.save = newGame(k, level, k[0].toUpperCase() + k.slice(1));
       writeSave(this.save);
       this.shell.menu.closeAll();
       this.enterCourtyard();
