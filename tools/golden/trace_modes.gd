@@ -14,7 +14,7 @@ const EVERY := 120
 func _init() -> void:
 	var out_path: String = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else "/tmp/golden_modes.json"
 	var survivors: Array = []
-	for c in [[&"barbarian", 12, 21, 1], [&"wizard", 25, 8, 2], [&"cleric", 5, 3, 1]]:
+	for c in [["barbarian_war_hammer", 12, 21, 1], ["wizard_wand", 25, 8, 2], ["cleric_penitent_lash", 5, 3, 1]]:
 		survivors.append(_survivor(c))
 	var battles: Array = []
 	for c in [
@@ -35,7 +35,9 @@ func _summary(sim: CombatSim) -> Array:
 
 
 func _survivor(c: Array) -> Dictionary:
-	var cards := SurvivorCards.new(SurvivorCards.sample_character(c[0], c[1]), SURVIVOR, c[2])
+	# The fighter is a preset (the game's SurvivorCards builds the player's stats and lives outside the sim).
+	var hero: FighterStats = load("res://data/presets/%s.tres" % c[0]).duplicate()
+	hero.level = c[1]
 	var config: SimConfig = SIM.duplicate()
 	config.arena_half_width = SURVIVOR.field_half_px
 	config.arena_half_height = SURVIVOR.field_half_px
@@ -43,7 +45,7 @@ func _survivor(c: Array) -> Dictionary:
 	sim.cache_stats = true
 	var seats: Array[int] = []
 	for i in c[3]:
-		seats.append(sim.add_fighter(cards.stats(), Vector2i(i * 40, 0), 2))
+		seats.append(sim.add_fighter(hero.duplicate(), Vector2i(i * 40, 0), 2))
 	var run := SurvivorRun.new(SURVIVOR, sim, c[2], seats)
 	var ticks := 3600
 	var samples: Array = []
@@ -65,15 +67,16 @@ func _survivor(c: Array) -> Dictionary:
 		sim.step(inputs)
 		if (t + 1) % EVERY == 0:
 			samples.append({"tick": t + 1, "run": run.save(), "fighters": _summary(sim)})
-	return {"in": {"class": c[0], "level": c[1], "seed": c[2], "seats": c[3]}, "ticks": ticks, "picks": picks, "samples": samples}
+	return {"in": {"preset": c[0], "level": c[1], "seed": c[2], "seats": c[3]}, "ticks": ticks, "picks": picks, "samples": samples}
 
 
 func _battle(c: Array) -> Dictionary:
-	var cards := SurvivorCards.new(SurvivorCards.sample_character(&"barbarian", 15), SURVIVOR, c[2])
+	var hero: FighterStats = load("res://data/presets/barbarian_war_hammer.tres").duplicate()
+	hero.level = 15
 	var sc := BattleRunner.sim_config(SIM, BATTLE)
 	var sim := CombatSim.new(sc, c[2])
 	sim.cache_stats = true
-	var slot := sim.add_fighter(cards.stats(), Vector2i.ZERO, 0)
+	var slot := sim.add_fighter(hero, Vector2i.ZERO, 0)
 	var run: BattleRunner
 	if c[0] == "attack":
 		run = BattleRunner.new(BATTLE, sim, c[2], c[1], c[3], [slot] as Array[int], &"", {}, BattleRunner.MODE_ATTACK, c[5])
