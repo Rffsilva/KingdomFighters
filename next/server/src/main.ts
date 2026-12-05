@@ -26,7 +26,9 @@ function args(argv: string[]): Record<string, string> {
   return out;
 }
 
-async function main(): Promise<void> {
+export interface Hooks { attach?(state: ServerState): void }
+
+export async function start(hooks: Hooks = {}): Promise<void> {
   const a = args(process.argv.slice(2));
   const port = Number(a.port ?? process.env.PORT ?? 8080);
   const dataDir = a.data ?? (existsSync("/data") ? "/data" : "./server-data");
@@ -36,6 +38,7 @@ async function main(): Promise<void> {
   let state: ServerState | null = null;
   if (accounts) {
     state = new ServerState(new SaveStore(dataDir), DEFAULT_RULES);
+    hooks.attach?.(state);
     const mail = new BrevoMailer(process.env.BREVO_API_KEY ?? "", process.env.MAIL_FROM ?? "", process.env.MAIL_FROM_NAME || "Kingdom Fighters");
     if (mail.enabled()) {
       state.mailer = mail;
@@ -83,8 +86,3 @@ async function main(): Promise<void> {
   process.on("SIGINT", () => void stop("SIGINT: closing the rooms"));
   process.on("SIGTERM", () => void stop("SIGTERM: closing the rooms"));
 }
-
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
