@@ -12,7 +12,9 @@
     "sim:gen": "python3 tools/gd2ts/gd2ts.py --src ../scripts/sim --out src/sim",
     "sim:scenarios": "python3 tools/make_scenarios.py",
     "sim:golden": "bash tools/regen_golden.sh",
-    "test:cov": "vitest run --coverage"
+    "test:cov": "vitest run --coverage",
+    "game:gen": "sh tools/gen_game.sh",
+    "atlas": "python3 tools/pack_atlas.py --art ../art --config ../data/packs/packs.json --out build/packs"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^2.1.9",

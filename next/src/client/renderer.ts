@@ -1,0 +1,172 @@
+// The renderer: owns the Pixi Application and the layer stack, and turns a Snapshot into a frame.
+//
+//   world (camera-moved)      floor -> shadows -> floorFx -> things (fighters, props, projectiles, depth sorted by foot y) -> topFx
+//   overlay                   light multiply layer, then the HUD (never dimmed)
+//
+// `render(snapshot, dt)` is the whole API: call it once per animation frame with the newest snapshot (interpolate positions before
+// if the sim runs at a different rate). The renderer never mutates the snapshot and never calls into the sim.
+import { Application, Container } from "pixi.js";
+import { AssetStore } from "./assets";
+import { CharacterView } from "./character";
+import type { FighterView, Snapshot } from "./contract";
+import { Effects } from "./effects";
+import { Hud } from "./hud";
+import { toScreenX, toScreenY } from "./iso";
+import { World } from "./world";
+
+export interface RendererOptions {
+  /** "webgl" | "webgpu"; WebGL is the safe default (iPad and phones). */
+  preference?: "webgl" | "webgpu";
+  /** Visible world height in px at zoom 1; the zoom keeps this much of the world on screen whatever the window. */
+  viewHeight?: number;
+  base?: string;
+}
+
+export class Renderer {
+  readonly app = new Application();
+  readonly assets: AssetStore;
+  readonly world: World;
+  readonly fx = new Effects();
+  readonly hud: Hud;
+  private worldRoot = new Container();
+  private things = new Container();
+  private chars = new Map<number, CharacterView>();
+  private camX = 0;
+  private camY = 0;
+  private zoom = 1;
+  private time = 0;
+  private lastTick = -1;
+  /** World px visible top to bottom at zoom 1. */
+  viewHeight: number;
+  /** Events of the latest snapshot, for the audio layer to read. */
+  onEvent: ((e: Snapshot["events"][number]) => void) | null = null;
+  uiScale = 1;
+  stats = { fighters: 0, sprites: 0 };
+
+  constructor(private opts: RendererOptions = {}) {
+    this.assets = new AssetStore(opts.base ?? "");
+    this.world = new World(this.app, this.assets);
+    this.hud = new Hud(this.assets);
+    this.viewHeight = opts.viewHeight ?? 620;
+  }
+
+  async init(host: HTMLElement = document.body): Promise<void> {
+    await this.app.init({
+      resizeTo: window, background: "#120f16", preference: this.opts.preference ?? "webgl", antialias: false,
+      resolution: Math.min(devicePixelRatio, 2), autoDensity: true,
+    });
+    host.appendChild(this.app.canvas);
+    this.app.canvas.style.touchAction = "none";
+    await this.assets.init();
+    if (this.assets.manifest?.idle?.length) this.assets.prefetch(this.assets.manifest.idle);
+    this.things.sortableChildren = true;
+    this.worldRoot.addChild(this.world.floor, this.world.shadows, this.fx.floor, this.things, this.fx.top);
+    this.things.addChild(this.fx.projectileLayer);
+    this.fx.projectileLayer.sortableChildren = true;
+    this.app.stage.addChild(this.worldRoot, this.world.lightOverlay, this.hud.root);
+    this.assets.onLoaded = () => { /* sprites pick new textures up on their next update */ };
+  }
+
+  get screen() {
+    return this.app.screen;
+  }
+
+  /** World point (screen-plane px) under a CSS pixel, for pointer aiming. */
+  screenToWorld(px: number, py: number): [number, number] {
+    return [(px - this.screen.width / 2) / this.zoom + this.camX, (py - this.screen.height / 2) / this.zoom + this.camY];
+  }
+
+  /** Names of the textures a snapshot needs, so a scene can preload before its first frame. */
+  static textureNames(s: Snapshot): Set<string> {
+    const out = new Set<string>();
+    for (const t of s.area.floorTiles) out.add(t);
+    for (const p of s.props) out.add(p.texture);
+    for (const f of s.fighters) for (const p of f.parts) for (const d of ["E", "NE", "N", "SE", "S"]) {
+      for (let fr = 0; fr < (/\{f\}/.test(p.pattern) ? 5 : 1); fr++) {
+        const n = p.pattern.replace("{d}", d).replace("{f}", String(fr));
+        out.add(n); out.add(`${n}_ink`);
+        for (const k of Object.keys(p.dyes ?? {})) out.add(`${n}_${k}`);
+      }
+    }
+    out.add("human/base/arm_ink"); out.add("human/base/arm_skin"); out.add("human/base/arm_cloth");
+    return out;
+  }
+
+  render(s: Snapshot, dt: number): void {
+    dt = Math.min(dt, 0.1);
+    this.time += dt;
+    const w = this.screen.width, h = this.screen.height;
+    this.uiScale = Math.max(0.8, Math.min(1.6, Math.min(w, h) / 720));
+    this.zoom = h / this.viewHeight;
+
+    this.world.setArea(s.area);
+    // Events play once per new tick.
+    if (s.tick !== this.lastTick) {
+      this.lastTick = s.tick;
+      for (const e of s.events) {
+        this.fx.play(e);
+        if (e.type === "hit") this.chars.get(e.targetId)?.hurt();
+        this.onEvent?.(e);
+      }
+    }
+    // Fighters: create, update, remove.
+    const seen = new Set<number>();
+    let target: FighterView | undefined;
+    for (const f of s.fighters) {
+      seen.add(f.id);
+      let c = this.chars.get(f.id);
+      if (!c) {
+        c = new CharacterView(this.assets);
+        this.chars.set(f.id, c);
+        this.things.addChild(c.root);
+      }
+      const fx = toScreenX(f.x), fy = toScreenY(f.y);
+      c.update(f, fx, fy, { time: this.time, dt });
+      c.root.zIndex = fy + (f.z > 0 ? 0 : 0);
+      if (f.id === s.cameraTarget) target = f;
+    }
+    for (const [id, c] of this.chars) if (!seen.has(id)) { c.destroy(); this.chars.delete(id); }
+    this.world.syncProps(s.props, this.things);
+    this.world.syncShadows(s.fighters, s.props);
+    this.fx.syncProjectiles(s.projectiles);
+    this.fx.syncGround(s.ground, this.time);
+    this.fx.update(this.fx.hitStop > 0 ? 0 : dt);
+
+    // Camera: follows its target softly, clamped so the floor's edge stays near the screen's edge.
+    if (target) {
+      const tx = toScreenX(target.x), ty = toScreenY(target.y) - 20;
+      const k = 1 - Math.pow(0.001, dt);
+      this.camX += (tx - this.camX) * k;
+      this.camY += (ty - this.camY) * k;
+    } else {
+      this.camX = 0; this.camY = 0;
+    }
+    const halfW = w / 2 / this.zoom, halfH = h / 2 / this.zoom;
+    const mw = s.area.halfWidth + 60, mh = s.area.halfHeight * 0.8 + 60;
+    if (mw > halfW) this.camX = Math.max(-mw + halfW, Math.min(mw - halfW, this.camX)); else this.camX = 0;
+    if (mh > halfH) this.camY = Math.max(-mh + halfH, Math.min(mh - halfH, this.camY)); else this.camY = 0;
+    const [sx, sy] = this.fx.shakeOffset();
+    this.worldRoot.scale.set(this.zoom);
+    this.worldRoot.position.set(w / 2 - this.camX * this.zoom + sx, h / 2 - this.camY * this.zoom + sy);
+
+    // Light: fighters with a light, props with a light.
+    const lights: { x: number; y: number; radius: number; color: number; intensity: number }[] = [];
+    for (const f of s.fighters) if (f.light) lights.push({ x: toScreenX(f.x), y: toScreenY(f.y) - 30, ...f.light });
+    for (const p of s.props) if (p.light) lights.push({ x: toScreenX(p.x), y: toScreenY(p.y) - 20, ...p.light });
+    this.world.drawLight(lights, w, h, this.camX - sx / this.zoom, this.camY - sy / this.zoom, this.zoom);
+
+    this.hud.update(s.hud, w, h, this.uiScale);
+    this.stats = { fighters: this.chars.size, sprites: this.countSprites(this.things) };
+  }
+
+  private countSprites(c: Container): number {
+    let n = 0;
+    for (const ch of c.children) n += ch instanceof Container && ch.children.length ? this.countSprites(ch) + 1 : 1;
+    return n;
+  }
+
+  /** Time the game should freeze for a hit (hit stop); the demo and runners may use it to hold their sim step. */
+  get hitStop(): number {
+    return this.fx.hitStop;
+  }
+}
