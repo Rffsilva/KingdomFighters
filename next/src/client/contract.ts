@@ -59,6 +59,8 @@ export interface FighterView {
   weapon?: WeaponView;
   /** 1 = a human; bosses and big races are larger. */
   size: number;
+  /** A boss's own build (boss_builds.json): its art stretched wide or squat, tall or thin. */
+  build?: { width: number; height: number };
   /** Radius in px, for the shadow and the hit ring. */
   radius: number;
   moving: boolean;
