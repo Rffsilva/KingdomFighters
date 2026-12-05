@@ -13,6 +13,7 @@ import { Duel } from '../game/duel';
 import { NetInput } from '../game/net_input';
 import { DungeonGame } from '../game/dungeon_game';
 import { CharacterSheet } from '../game/character_sheet';
+import { PartyNet } from '../game/party_net';
 
 export interface ClientOptions {
   url: string;
@@ -22,9 +23,44 @@ export interface ClientOptions {
   makeLink?: () => PeerLink;
   /** Stat rules handed to WorldLink (the config's, `CharacterSheet._default_rules()` when absent). */
   rules?: any;
+  /** The party netcode: the owner decides (default) or the rollback fallback (`?kf_net=rollback`). */
+  net?: 'owner' | 'rollback';
 }
 
 export type Setup = Record<string, any>;
+
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+const B64_BACK = new Map([...B64].map((c, i) => [c, i] as [string, number]));
+/** Marshalls (base64 of a PackedByteArray, here a number[]): what the owner netcode's datagrams are wrapped in. */
+export const Marshalls = {
+  raw_to_base64(bytes: number[]): string {
+    let out = '';
+    for (let i = 0; i < bytes.length; i += 3) {
+      const a = bytes[i], b = bytes[i + 1], c = bytes[i + 2];
+      const n = (a << 16) | ((b ?? 0) << 8) | (c ?? 0);
+      out += B64[(n >> 18) & 63] + B64[(n >> 12) & 63] + (b === undefined ? '=' : B64[(n >> 6) & 63]) + (c === undefined ? '=' : B64[n & 63]);
+    }
+    return out;
+  },
+  base64_to_raw(text: string): number[] {
+    const out: number[] = [];
+    const t = text.replace(/=+$/, '');
+    let acc = 0, bits = 0;
+    for (const ch of t) {
+      const v = B64_BACK.get(ch);
+      if (v === undefined) continue;
+      acc = (acc << 6) | v; bits += 6;
+      if (bits >= 8) { bits -= 8; out.push((acc >> bits) & 255); acc &= (1 << bits) - 1; }
+    }
+    return out;
+  },
+};
+G.setExternal('Marshalls', Marshalls);
+
+// The generator leaves out WorldLink.release_listeners (Godot signal introspection): the same thing for G.Signal fields.
+(WorldLink.prototype as any).release_listeners = function (): void {
+  for (const v of Object.values(this)) if (v instanceof G.Signal) (v as any).subs = [];
+};
 
 /** A signed-in player: the account calls the server answers one by one. */
 export class OnlineAccount {
@@ -86,7 +122,9 @@ export class OnlineRoom {
   said: string[] = [];
   private pump: ReturnType<typeof setInterval> | null = null;
 
-  constructor(public opts: ClientOptions, public sheet: any, public slot = 0) {}
+  constructor(public opts: ClientOptions, public sheet: any, public slot = 0) {
+    PartyNet.forced = opts.net === 'rollback' ? PartyNet.ROLLBACK : PartyNet.OWNER;
+  }
 
   /** Enters the Kingdom's room; resolves when the server has welcomed this player (it knows its id). */
   enter(kingdom: string, token: string): Promise<void> {
@@ -99,14 +137,20 @@ export class OnlineRoom {
         const link: any = new WorldLink(this.transport, false, this.sheet, rules);
         this.link = link;
         if (this.opts.makeLink) link.use_mesh(PeerMeshAdapter.create(this.opts.makeLink));
-        link.ended.$connect((reason: string) => { this.endedReason = reason; });
-        link.descent_started.$connect((setup: any, ids: number[]) => this.onDescentStarted(setup, ids));
-        link.descent_refused.$connect((why: string) => { this.refusals.push(String(why)); });
-        link.server_said.$connect((text: string) => { this.said.push(String(text)); });
+        this.hook();
         link.welcomed.$connect(() => { link.ask_server('SLOT|' + this.slot); resolve(); });
       });
       ws.enter(kingdom, token);
     });
+  }
+
+  /** The room's listeners on the link (again after a game has let go of them). */
+  hook(): void {
+    const link = this.link;
+    link.ended.$connect((reason: string) => { this.endedReason = reason; });
+    link.descent_started.$connect((setup: any, ids: number[]) => this.onDescentStarted(setup, ids));
+    link.descent_refused.$connect((why: string) => { this.refusals.push(String(why)); });
+    link.server_said.$connect((text: string) => { this.said.push(String(text)); });
   }
 
   /** Runs the room's pump (poll and the 60-tick send) on a timer; the page and the tests use it while no game has the link. */
@@ -144,6 +188,7 @@ export class OnlineRoom {
     this.descent?.leave();
     this.link?.leave_descent();
     this.descent = null;
+    this.hook();
   }
 
   close(): void {
