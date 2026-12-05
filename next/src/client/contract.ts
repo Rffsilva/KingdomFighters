@@ -114,6 +114,8 @@ export interface PropView {
   texture: string;
   anchor?: [number, number];
   scale?: number;
+  /** Multiplies the picture (0xRRGGBB): the white stone and hide props take their color from the land's palette. */
+  tint?: number;
   /** Casts a shadow. */
   shadow?: boolean;
   light?: { radius: number; color: number; intensity: number };
@@ -169,7 +171,23 @@ export interface HudView {
   gold?: number;
 }
 
+/** A big floor that is laid cell by cell around the camera (the Open World: 12000 px of land): `at` says the texture and tint of each cell. */
+export interface GroundView {
+  /** Cell size in world px (a square of this many px on the ground plane). */
+  cell: number;
+  /** Cell (cx, cy) covers world px [cx*cell, (cx+1)*cell); `tex` is a texture name, `tint` 0xRRGGBB. */
+  at(cx: number, cy: number): { tex: string; tint: number };
+  /** Flat pieces lying in cell (cx, cy): weeds, stones, bones (world px offset from the cell's corner, a scale and anchor fraction). Drawn with the floor, never sorted. */
+  clutter?(cx: number, cy: number): { tex: string; tint: number; dx: number; dy: number; scale: number; anchor: [number, number] }[];
+}
+
 export interface AreaView {
+  /** Optional identity: when set, the renderer rebuilds the floor only when it changes (cheaper than comparing the whole area). */
+  key?: string;
+  /** Optional cell-by-cell floor for areas too big for `floorTiles` (drawn only near the camera). */
+  ground?: GroundView;
+  /** Textures the ground uses, to preload (the cell floor cannot be listed from `at`). */
+  groundTextures?: string[];
   /** Playable rectangle half sizes in px, the floor is drawn out to it. */
   halfWidth: number;
   halfHeight: number;
@@ -196,6 +214,10 @@ export interface Snapshot {
   hud: HudView | null;
   /** Who the camera follows (fighter id) or null for a fixed view. */
   cameraTarget: number | null;
+  /** Optional: the camera looks here instead (sim units), e.g. from the player toward a god. */
+  cameraFocus?: { x: number; y: number };
+  /** Optional: how far the camera is pulled back (1 = the usual view, 0.85 sees more of the floor). */
+  zoom?: number;
 }
 
 /** What the client hands back to the game each frame: the pressed state of every action, plus the stick vector. */

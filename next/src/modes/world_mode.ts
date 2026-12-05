@@ -1,0 +1,243 @@
+// The Open World as a client Mode: WorldGenerator's map (the same land every outing), the WorldRunner (camps that sleep, wake and give chests, field
+// bosses, the god), and the glue world.gd has: Interact at a chest, the castle gate, the Quartermaster, a flame, the god's gate; a fall wakes you at the
+// outpost; messages, the prompt, the minimap and the full map. Rewards (loot, XP) are the account's job and not paid here.
+import * as G from "../gd/runtime";
+import type { Mode } from "../client/shell";
+import type { ClientInput, Snapshot } from "../client/contract";
+import { SnapshotBuilder, type ViewHooks } from "../view/snapshot";
+import { CombatSim } from "../sim/combat_sim";
+import { SimInput } from "../sim/sim_input";
+import { FighterState } from "../sim/fighter_state";
+import { WorldGenerator } from "../sim/world_generator";
+import { WorldRunner } from "../sim/world_runner";
+import { monsterLook } from "./monster_look";
+import { presetStats, visibleSnapshot } from "./mode_kit";
+import { WorldPaint } from "./world_paint";
+import { Minimap } from "./minimap";
+
+const FALL_TICKS = 150;
+const MESSAGE_TICKS = 220;
+const USE_COOLDOWN = 20;
+const U = CombatSim.UNITS_PER_PX;
+
+export interface WorldOptions {
+  /** Region id: a zone (scrapmoor, barrowfields, warcamp, ember_marches, cinderspine, deepmoss) or a god's arena (hoard_arena, ...). */
+  region?: string;
+  preset?: string;
+  level?: number;
+  seed?: number;
+  /** Called when the party walks out through the castle gate. */
+  onLeave?: () => void;
+}
+
+export class WorldMode implements Mode {
+  title = "Open World";
+  music = "scrapmoor";
+  sim: any;
+  runner: any;
+  map: any;
+  paint!: WorldPaint;
+  me = 0;
+  message = "";
+  messageTicks = 0;
+  fallTicks = 0;
+  cooldown = USE_COOLDOWN;
+  fade = 0;
+  fadeColor = 0xffffff;
+  /** Names of the field bosses beaten this outing (the braziers light). */
+  private pendingUse = false;
+  private pendingMap = false;
+  private mapOpen = false;
+  private minimap = new Minimap();
+  private hooks: ViewHooks;
+  private builder: SnapshotBuilder;
+  private regionId: string;
+  private lastSnap: Snapshot | null = null;
+  readonly log: string[] = [];
+
+  constructor(private opts: WorldOptions = {}) {
+    this.regionId = opts.region ?? "scrapmoor";
+    this.hooks = {
+      player: 0,
+      look: monsterLook,
+      area: () => this.paint.area,
+      hint: () => (this.messageTicks > 0 ? this.message : this.prompt()),
+    };
+    this.builder = new SnapshotBuilder(this.hooks);
+  }
+
+  get region(): any { return this.map.region; }
+
+  restart(): void {
+    const region = G.res(`res://data/world/regions/${this.regionId}.tres`);
+    const arena = region.god != null;
+    const level = this.opts.level ?? Math.min(region.levels.y, Math.max(region.levels.x, 30));
+    const monsterLevel = Math.max(region.levels.x, Math.min(region.levels.y, level));
+    const seed = this.opts.seed ?? (region.layout_seed || 1);
+    this.map = arena ? WorldGenerator.generate_arena(region, seed, 1, monsterLevel) : WorldGenerator.generate(region, seed, 1, monsterLevel);
+    const config = G.res("res://data/sim_config.tres").$duplicate();
+    config.walls = this.map.wall_rects();
+    config.arena_half_width = this.map.half_px;
+    config.arena_half_height = this.map.half_px;
+    this.sim = new CombatSim(config, seed);
+    this.sim.cache_stats = true;
+    const player = presetStats(this.opts.preset ?? "barbarian_war_hammer", level);
+    player.refill_on_ko = false;
+    this.me = this.sim.add_fighter(player, this.map.spawn, 2);
+    this.runner = new WorldRunner(this.map, this.sim, [this.me], level);
+    this.paint = new WorldPaint(this.map, arena ? 0.78 : 0.9);
+    this.music = String(region.music || "scrapmoor");
+    this.fallTicks = 0;
+    this.cooldown = USE_COOLDOWN;
+    this.say(arena ? `${region.name}. The god waits.` : `${region.name}. Follow the paths; a banner marks a camp.`);
+    this.minimap.setMap(this.paint.minimap());
+    this.lastSnap = null;
+    this.builder = new SnapshotBuilder(this.hooks);
+  }
+
+  onInput(inp: ClientInput): void {
+    if (inp.pressed.interact) this.pendingUse = true;
+    if (inp.pressed.map) this.pendingMap = true;
+  }
+
+  step(input: SimInput): void {
+    if (this.pendingMap) { this.mapOpen = !this.mapOpen; this.minimap.setOpen(this.mapOpen); this.pendingMap = false; }
+    this.runner.step();
+    const inputs = this.sim.fighters.map((_: any, i: number) => (i === this.me ? input : new SimInput()));
+    this.sim.step(inputs);
+    this.readEvents();
+    if (this.cooldown > 0) this.cooldown--;
+    if (this.pendingUse && this.cooldown === 0 && this.fallTicks === 0) this.use();
+    this.pendingUse = false;
+    if (this.fallTicks > 0 && --this.fallTicks === 0) this.standUp();
+    if (this.messageTicks > 0) this.messageTicks--;
+    this.fade = Math.max(0, this.fade - 0.035);
+    if (this.sim.tick % 6 === 0) this.minimap.update(this.sim.fighters[this.me].pos.x / U, this.sim.fighters[this.me].pos.y / U);
+  }
+
+  snapshot(): Snapshot {
+    this.hooks.props = this.paint.props(this.runner);
+    let s = visibleSnapshot(this.builder.build(this.sim), this.sim, this.me);
+    if (this.map.arena && this.region.god) s = { ...s, ...this.godCamera() };
+    this.lastSnap = s;
+    return s;
+  }
+
+  /** A god's arena is seen from further back, looking from the player toward the god's chest (world.gd god_zoom, camera_focus). */
+  private godCamera(): { zoom: number; cameraFocus?: { x: number; y: number } } {
+    const GOD_ZOOM = 0.85, FIT = 340, LOOK = 0.6, LOOK_MAX = 280, CHEST = 0.5, FIGHTER_PX = 100;
+    const unit = String(this.region.god.unit);
+    const god = this.sim.fighters.find((f: any) => f.health() > 0 && f.stats.unit && String(f.stats.unit.resource_path).split("/").pop()!.replace(".tres", "") === unit);
+    if (!god) return { zoom: GOD_ZOOM };
+    const size = god.stats.size_percent();
+    const zoom = GOD_ZOOM * Math.min(1, FIT / size);
+    const me = this.sim.fighters[this.me].pos;
+    const chest = (FIGHTER_PX * CHEST * size) / 100;
+    let dx = (god.pos.x - me.x) / U, dy = (god.pos.y - me.y) / U - chest / 0.8;
+    const far = GOD_ZOOM / zoom;
+    dx *= LOOK * far; dy *= LOOK * far;
+    const len = Math.hypot(dx, dy), lim = LOOK_MAX * far;
+    if (len > lim) { dx = (dx / len) * lim; dy = (dy / len) * lim; }
+    return { zoom, cameraFocus: { x: me.x + dx * U, y: me.y + dy * U } };
+  }
+
+  playerShield(): boolean { return !!this.sim.fighters[this.me].stats.weapon?.shield; }
+  listener(): [number, number] { const p = this.sim.fighters[this.me].pos; return [p.x / U, p.y / U]; }
+  leave(): void { this.opts.onLeave?.(); }
+
+  // --- the glue of world.gd ---
+
+  say(text: string): void { this.message = text; this.messageTicks = MESSAGE_TICKS; this.log.push(text); }
+
+  private bossName(id: string): string {
+    const data = G.res(`res://data/units/${this.region.unit_prefix}${id}.tres`);
+    return (data && data.display_name) || id[0].toUpperCase() + id.slice(1);
+  }
+
+  private readEvents(): void {
+    for (const e of this.runner.events) {
+      const t = String(e.get("type"));
+      const camp = e.get("camp");
+      if (t === "camp_woke") this.say(`${this.campName(camp)} wakes`);
+      else if (t === "camp_cleared") { if (!this.map.camps[camp].$has("boss")) this.say("Camp cleared. Its chest is ready."); }
+      else if (t === "boss_beaten") this.say(`${this.bossName(String(e.get("boss")))} is down. Its flame burns in the clearing.`);
+      else if (t === "patrol_spotted") this.say("A patrol spots you!");
+      else if (t === "patrol_cleared") this.say("The patrol is broken.");
+      else if (t === "ambush") this.say("An ambusher finds you!");
+      else if (t === "god_beaten") this.say(String(this.region.god.down_line));
+      else if (t === "phase_start") this.say(String(this.region.god.phase_lines?.[e.get("phase") - 1] ?? "A new phase."));
+      else if (t === "phase_rest") this.say(`Phase ${e.get("phase")}. Catch your breath: everyone is healed.`);
+      else if (t === "fell") { if (this.map.arena) this.say("You fell. The god stands."); else { this.fallTicks = FALL_TICKS; this.say("You fell..."); } }
+      else if (t === "flame_ride") { this.fade = 1; this.say("The flame carries you."); }
+      else if (e.has && e.$has("say")) this.say(String(e.get("say")));
+    }
+  }
+
+  private campName(k: number): string {
+    const c = this.map.camps[k];
+    const purpose = String(c.get("purpose"));
+    const names = this.region.purpose_names;
+    return names?.$has?.(purpose) ? String(names.get(purpose)) : purpose[0].toUpperCase() + purpose.slice(1).replace(/_/g, " ");
+  }
+
+  private near(at: any, px = 0): boolean { return this.runner.near(this.me, at, px); }
+
+  prompt(): string {
+    const r = this.runner, m = this.map;
+    if (this.fallTicks > 0 || this.sim.fighters[this.me].status === FighterState.Status.KO) return "";
+    if (r.chest_at(this.me) >= 0) return "P: open the chest";
+    if (this.near(m.gate)) return "P: return to the castle";
+    if (!m.arena && this.near(m.quartermaster, 100)) return r.needs_restock(this.me) ? `P: restock (${r.restock_cost()} gold)` : "The Quartermaster";
+    if (!m.arena && this.flameHere() >= 0) return "P: ride the flame";
+    if (this.near(m.hoard_gate, 170)) return r.hoard_gate_open() ? `P: enter the ${this.region.gate_name}` : `P: look at the ${this.region.gate_name}`;
+    if (m.braziers.some((b: any) => this.near(b, 90))) return "P: look at the brazier";
+    if (this.near(m.mast, 140)) return "P: climb the Beacon Mast";
+    return "";
+  }
+
+  private flameHere(): number {
+    const spot = this.runner.flame_spot(this.me);
+    return spot >= 0 && this.runner.flame_ready(spot % 100) ? spot : -1;
+  }
+
+  private use(): void {
+    this.cooldown = USE_COOLDOWN;
+    const r = this.runner, m = this.map;
+    const chest = r.chest_at(this.me);
+    if (chest >= 0) {
+      if (r.open_chest(chest)) this.say("Chest opened. Its loot is paid into your Armory in the full game.");
+    } else if (this.near(m.gate)) { this.say("Back to the courtyard."); this.leave(); if (!this.opts.onLeave) { this.regionId = this.baseRegion(); this.restart(); } }
+    else if (!m.arena && this.near(m.quartermaster, 100)) {
+      if (r.needs_restock(this.me)) { r.restock(this.me); this.say("Quartermaster: \"Patched up.\""); } else this.say("Quartermaster: \"You look fine to me.\"");
+    } else if (!m.arena && r.flame_spot(this.me) >= 0 && this.flameHere() >= 0) {
+      if (r.ride_flame(this.me)) { this.fade = 1; this.say("The flame carries you."); }
+    } else if (this.near(m.hoard_gate, 170)) {
+      if (r.hoard_gate_open()) this.enterGod();
+      else this.say(`The ${this.region.gate_name} is barred. Light all four braziers in the clearing to open it.`);
+    } else if (m.braziers.some((b: any) => this.near(b, 90))) {
+      const i = m.braziers.findIndex((b: any) => this.near(b, 90));
+      const boss = String(this.region.boss_camps[i]);
+      this.say(r.beaten.includes(boss) ? `${this.bossName(boss)}'s brazier burns.` : `A cold brazier. It will burn when ${this.bossName(boss)} falls.`);
+    } else if (this.near(m.mast, 140)) { this.minimap.revealAll(); r.mast_lit = true; this.say("From the top of the Mast you can see every camp on the moor."); }
+  }
+
+  private baseRegion(): string { return this.regionId.endsWith("_arena") || this.regionId === "sky_roost" ? this.baseOf(this.regionId) : this.regionId; }
+  private baseOf(arena: string): string {
+    const zones = ["scrapmoor", "barrowfields", "ember_marches", "warcamp", "cinderspine", "deepmoss"];
+    return zones.find((z) => G.res(`res://data/world/regions/${z}.tres`).arena?.id === G.res(`res://data/world/regions/${arena}.tres`).id) ?? "scrapmoor";
+  }
+
+  private enterGod(): void {
+    const arena = this.region.arena;
+    if (!arena) { this.say(`The ${this.region.gate_name} is sealed. What waits beyond is not yet awake.`); return; }
+    this.regionId = String(arena.resource_path.split("/").pop()!.replace(".tres", ""));
+    this.restart();
+    this.fade = 1;
+  }
+
+  private standUp(): void {
+    const lost = this.runner.lose_unopened_chests();
+    this.runner.respawn_party();
+    this.say("You wake at the outpost." + (lost > 0 ? ` The chest${lost > 1 ? "s" : ""} you left behind ${lost > 1 ? "are" : "is"} gone.` : ""));
+  }
+}

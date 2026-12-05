@@ -7,7 +7,7 @@ import "../ui/theme.css";
 import type { SimInput } from "../sim/sim_input";
 import { GameAudio } from "./audio";
 import { bootData, registerServiceWorker } from "./boot";
-import type { Snapshot } from "./contract";
+import type { ClientInput, Snapshot } from "./contract";
 import { Input, mountTouchControls } from "./input";
 import { LoadingBar, loadWithBar } from "./loading";
 import { Renderer } from "./renderer";
@@ -23,6 +23,8 @@ export interface Mode {
   step(input: SimInput): void;
   /** The newest tick as a Snapshot (events of that tick). */
   snapshot(): Snapshot;
+  /** The raw client input of this frame (Interact, Map, Order and the rest the SimInput does not carry), read before the frame's steps. */
+  onInput?(input: ClientInput): void;
   /** Whether the player holds a shield (the Unique button then blocks). */
   playerShield(): boolean;
   /** Player position in px, for sound panning. */
@@ -87,6 +89,7 @@ export class Shell {
       this.cooldown = Math.max(0, this.cooldown - 1);
       if (!this.paused && this.cooldown === 0 && inp.pressed.menu) this.pause();
       if (!this.paused) {
+        mode.onInput?.(inp);
         if (inp.pressed.reset) { mode.restart(); void this.prepare(); acc = 0; }
         const events: Snapshot["events"] = [];
         const step = () => {
