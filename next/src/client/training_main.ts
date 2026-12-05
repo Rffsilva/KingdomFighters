@@ -5,6 +5,7 @@ import { duelOptions } from "../ui/screens/duel";
 import { TrainingMode } from "../modes/training_mode";
 import { TrainingRoom } from "../modes/training_room";
 import { trainingOptions } from "../ui/screens/training";
+import { startPreset } from "../modes/registry";
 import { Shell } from "./shell";
 
 const q = new URLSearchParams(location.search);
@@ -24,8 +25,7 @@ async function main() {
     duel.pauseEntries = () => [{ label: "Rival and fighter", screen: () => duelOptions(duel, presets, null, apply) }];
     mode = duel;
   } else {
-    const start = q.get("class");
-    const room = new TrainingRoom(start ? G.res(`res://data/presets/${start}.tres`) : undefined);
+    const room = new TrainingRoom(G.res(`res://data/presets/${startPreset(q)}.tres`));
     const training = new TrainingMode(room);
     training.pauseEntries = () => [{ label: "Training options", screen: () => trainingOptions(room, presets, null, apply) }];
     mode = training;
