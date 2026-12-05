@@ -8,7 +8,7 @@ import { CombatSim } from '../../src/sim/combat_sim';
 import { SimInput } from '../../src/sim/sim_input';
 import { SurvivorRun } from '../../src/sim/survivor_run';
 import { haveData, setup } from '../game/setup';
-import { blocked, diff } from './compare';
+import { diff } from './compare';
 import { loadGolden } from './load';
 
 const EVERY = 120;

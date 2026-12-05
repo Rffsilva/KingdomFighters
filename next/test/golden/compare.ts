@@ -97,6 +97,3 @@ function fmt(v: any): string {
   }
 }
 
-import { it } from 'vitest';
-/** A test that fails today because of a known gap in the sim port: skipped unless KF_PARITY_ALL=1 (see the reason where it is used). */
-export const blocked = process.env.KF_PARITY_ALL ? it : it.skip;

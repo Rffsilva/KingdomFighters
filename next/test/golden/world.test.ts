@@ -7,7 +7,7 @@ import { SimInput } from '../../src/sim/sim_input';
 import { WorldGenerator } from '../../src/sim/world_generator';
 import { WorldRunner } from '../../src/sim/world_runner';
 import { haveData, setup } from '../game/setup';
-import { blocked, diff, options } from './compare';
+import { diff, options } from './compare';
 import { loadGolden } from './load';
 
 const U = CombatSim.UNITS_PER_PX;
@@ -18,8 +18,7 @@ describe.skipIf(!haveData)('World parity', () => {
     setup();
     options.extraKeys = true;
   });
-  // Blocked: gd2ts reads s.rank / s.pos on dictionary elements of an untyped loop (world_runner.gd:257).
-  blocked('generates the same maps as Godot', () => {
+  it('generates the same maps as Godot', () => {
     const failures: string[] = [];
     for (const c of golden.maps) {
       const i = c.in;
@@ -32,7 +31,7 @@ describe.skipIf(!haveData)('World parity', () => {
     expect(failures.slice(0, 5)).toEqual([]);
   });
   golden.runs.forEach((sc: any, n: number) => {
-    blocked(`camp tour ${n}: ${sc.in.region}`, () => {
+    it(`camp tour ${n}: ${sc.in.region}`, () => {
       const region = G.res(`res://data/world/regions/${sc.in.region}.tres`);
       const map = WorldGenerator.generate(region, sc.in.seed, 1, 3);
       const config = G.res('res://data/sim_config.tres').$duplicate();
