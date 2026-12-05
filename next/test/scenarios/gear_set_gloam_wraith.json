@@ -1,0 +1,72 @@
+{
+ "seed": 2562,
+ "ticks": 900,
+ "input_seed": 113,
+ "hold": 14,
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/assassin_rimeblood_kris.tres",
+   "pos": [
+    -300,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30,
+   "chest": "res://data/armor/gloam_wraith/gloam_wraith_chest.tres",
+   "gloves": "res://data/armor/gloam_wraith/gloam_wraith_gloves.tres",
+   "helm": "res://data/armor/gloam_wraith/gloam_wraith_helm.tres",
+   "pants": "res://data/armor/gloam_wraith/gloam_wraith_pants.tres",
+   "weapon": "res://data/weapons/demon_glaive/demon_glaive.tres",
+   "max_health": 20000,
+   "infinite": true,
+   "auto_flags": 13,
+   "unique_pick": 1,
+   "ender_pick": 1
+  },
+  {
+   "kind": "soldier",
+   "race": "troll",
+   "unit": "champion",
+   "level": 25,
+   "pos": [
+    280,
+    -40
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "skeleton",
+   "unit": "grunt",
+   "level": 25,
+   "pos": [
+    340,
+    50
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "demon",
+   "unit": "elite",
+   "level": 25,
+   "pos": [
+    380,
+    0
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "gear_set_gloam_wraith"
+}

@@ -1,0 +1,38 @@
+name: Sim port (TypeScript)
+# While Godot still ships fixes, the TypeScript sim must not drift: next/src/sim is generated from scripts/sim and the
+# committed Godot golden traces must still match it tick for tick (skill sim-to-ts).
+on:
+  push:
+    paths: ["scripts/sim/**", "scripts/game/**", "data/**", "tools/sim_trace.gd", "tools/export_data.gd", "next/**", ".github/workflows/next-sim.yml"]
+  pull_request:
+    paths: ["scripts/sim/**", "scripts/game/**", "data/**", "tools/sim_trace.gd", "tools/export_data.gd", "next/**", ".github/workflows/next-sim.yml"]
+jobs:
+  sim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: next/package-lock.json
+      - name: Regenerate the TypeScript from GDScript and fail on a diff
+        working-directory: next
+        run: |
+          python3 tools/gd2ts/gd2ts.py --src ../scripts/sim --out src/sim > /tmp/gen.log || (cat /tmp/gen.log; exit 1)
+          grep -q " 0 errors" /tmp/gen.log || (cat /tmp/gen.log; exit 1)
+          git diff --exit-code -- src/sim || (echo "next/src/sim is out of date: run npm run sim:gen in next/ and commit"; exit 1)
+      - name: Godot 4.7.1
+        run: |
+          curl -sL -o /tmp/godot.zip https://github.com/godotengine/godot-builds/releases/download/4.7.1-stable/Godot_v4.7.1-stable_linux.x86_64.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo ln -s /tmp/godot/Godot_v4.7.1-stable_linux.x86_64 /usr/local/bin/godot
+          godot --headless --path . --import || true
+      - run: npm ci
+        working-directory: next
+      - name: Export the data (.tres to JSON)
+        working-directory: next
+        run: npm run data
+      - name: Golden traces (every scenario, tick for tick)
+        working-directory: next
+        run: npx vitest run test/golden/sim_golden.test.ts

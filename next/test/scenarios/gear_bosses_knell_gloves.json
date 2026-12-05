@@ -1,0 +1,52 @@
+{
+ "seed": 2029,
+ "ticks": 700,
+ "input_seed": 70,
+ "hold": 14,
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/druid_elderthorn_spear.tres",
+   "pos": [
+    -300,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30,
+   "gloves": "res://data/armor/bosses/knell_gloves.tres",
+   "max_health": 20000,
+   "infinite": true
+  },
+  {
+   "kind": "soldier",
+   "race": "goblin",
+   "unit": "champion",
+   "level": 25,
+   "pos": [
+    280,
+    -40
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "orc",
+   "unit": "grunt",
+   "level": 25,
+   "pos": [
+    340,
+    50
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "gear_bosses_knell_gloves"
+}

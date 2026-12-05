@@ -4,8 +4,8 @@ import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as G from '../../src/gd/runtime';
-import { installData } from '../../src/gd/data';
-import { CLASSES } from '../../src/sim/_registry';
+import { setup } from '../game/setup';
+import { SkillUpgrades } from '../../src/game/skill_upgrades';
 import { CombatSim } from '../../src/sim/combat_sim';
 import { DungeonRunner } from '../../src/sim/dungeon_runner';
 import { SimInput } from '../../src/sim/sim_input';
@@ -18,6 +18,8 @@ let installed = false;
 class InputGen {
   private x: number;
   private cur = new Map<number, number[]>();
+  cuts: number[] = [];
+  auto = new Map<number, number>();
   constructor(seed: number, private hold: number) {
     this.x = (seed % 2147483646) + 1;
   }
@@ -36,23 +38,47 @@ class InputGen {
     const input = new SimInput();
     input.move_dir = c[0];
     input.defense_held = c[2] === 1;
+    input.auto_flags = this.auto.get(i) ?? 0;
+    const k = this.cuts.length === 8 ? this.cuts : [30, 38, 46, 54, 62, 70, 76, 84];
     if (t % this.hold === 0) {
       const p = c[1];
-      if (p < 30) input.normal = true;
-      else if (p < 38) input.unique = true;
-      else if (p < 46) input.medium_attack = true;
-      else if (p < 54) input.special_1 = true;
-      else if (p < 62) input.special_2 = true;
-      else if (p < 70) input.special_3 = true;
-      else if (p < 76) input.super_move = true;
-      else if (p < 84) input.dodge = true;
+      if (p < k[0]) input.normal = true;
+      else if (p < k[1]) input.unique = true;
+      else if (p < k[2]) input.medium_attack = true;
+      else if (p < k[3]) input.special_1 = true;
+      else if (p < k[4]) input.special_2 = true;
+      else if (p < k[5]) input.special_3 = true;
+      else if (p < k[6]) input.super_move = true;
+      else if (p < k[7]) input.dodge = true;
     } else if (t % this.hold < 12) {
       const p2 = c[1];
-      input.special_1_held = p2 >= 46 && p2 < 54;
-      input.special_2_held = p2 >= 54 && p2 < 62;
-      input.special_3_held = p2 >= 62 && p2 < 70;
+      input.special_1_held = p2 >= k[2] && p2 < k[3];
+      input.special_2_held = p2 >= k[3] && p2 < k[4];
+      input.special_3_held = p2 >= k[4] && p2 < k[5];
     }
     return input;
+  }
+}
+
+function applyLoadout(s: any, f: any): void {
+  if (f.weapon) s.weapon = G.res(f.weapon);
+  for (const slot of ['helm', 'gloves', 'chest', 'pants']) if (f[slot]) s[slot] = G.res(f[slot]);
+  if (f.specials) s.specials = f.specials.map((p: string) => G.res(p));
+  if (f.supers) s.supers = f.supers.map((p: string) => G.res(p));
+  if (f.infinite) {
+    s.infinite_specials = true;
+    s.infinite_super = true;
+    s.infinite_dodges = true;
+  }
+  for (const key of ['max_health', 'unique_pick', 'ender_pick', 'strength', 'intelligence', 'dexterity', 'spirit', 'vitality']) {
+    if (f[key] !== undefined) s[key] = f[key];
+  }
+  if (f.bake) {
+    const levels = new G.GDDict();
+    for (const sk of [...s.specials, ...s.supers]) levels.set(sk.data_path(), f.bake.level);
+    const ups = new G.GDDict();
+    for (const k of Object.keys(f.bake.upgrades)) ups.set(k, f.bake.upgrades[k]);
+    SkillUpgrades.bake_kit(s, ups, levels, []);
   }
 }
 
@@ -61,6 +87,7 @@ function statsOf(f: any): any {
     const s = G.res(f.res).$duplicate();
     s.team = f.team ?? 0;
     if (f.level !== undefined) s.level = f.level;
+    applyLoadout(s, f);
     return s;
   }
   if (f.kind === 'soldier') {
@@ -79,7 +106,7 @@ export interface RunResult {
 
 export function runScenario(spec: any, keepTicks: number[] = []): RunResult {
   if (!installed) {
-    installData(DATA_ROOT, CLASSES);
+    setup();
     installed = true;
   }
   const config = G.res('res://data/sim_config.tres');
@@ -88,6 +115,8 @@ export function runScenario(spec: any, keepTicks: number[] = []): RunResult {
     sim.add_fighter(statsOf(f), new G.V2i(f.pos[0], f.pos[1]), f.facing ?? 0);
   }
   const gen = new InputGen(spec.input_seed ?? 1, spec.hold ?? 20);
+  gen.cuts = spec.cuts ?? [];
+  spec.fighters.forEach((f: any, i: number) => gen.auto.set(i, f.auto_flags ?? 0));
   const driven: number[] = spec.driven ?? [];
   const hashes: string[] = [];
   const texts = new Map<number, string>();
