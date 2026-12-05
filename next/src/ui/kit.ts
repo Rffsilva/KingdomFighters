@@ -1,0 +1,37 @@
+// Shared building blocks: the compare card, chips, tabs, tiles, bars. Every menu uses these so
+// "something picked or worn" always looks the same (green up, red down, have / need chips).
+import { h, icon } from "./dom";
+
+export interface StatRow { key: string; old: number | string; now: number | string; /** true when a bigger number is worse (weight) */ lowerBetter?: boolean }
+export interface Req { label: string; have: number; need: number }
+
+export function statRow(r: StatRow) {
+  const a = Number(r.old), b = Number(r.now);
+  const better = isNaN(a) || isNaN(b) || a === b ? 0 : (b > a ? 1 : -1) * (r.lowerBetter ? -1 : 1);
+  if (r.old === r.now) return h("div.stat", { style: { gridTemplateColumns: "1fr auto" } }, h("span.k", null, r.key), h("span.new", null, r.now));
+  return h("div.stat" + (better > 0 ? ".up" : better < 0 ? ".down" : ""), null,
+    h("span.k", null, r.key), h("span.old", null, r.old), h("span.arrow", null, "→"), h("span.new", null, r.now));
+}
+export const reqChips = (reqs: Req[]) =>
+  h("div.chips", null, ...reqs.map((r) => h("span.chip " + (r.have >= r.need ? "have" : "need"), null, r.label, " ", h("span.n", null, r.have), "/", r.need)));
+
+export interface CompareData {
+  icon: string; name: string; sub: string; rows: StatRow[]; reqs: Req[]; attrs?: string[]; state: { text: string; kind?: "good" | "bad" };
+}
+export function compareCard(d: CompareData) {
+  return h("div.card", null,
+    h("div.head", null, icon(d.icon, "lg"), h("div", null, h("div.name", null, d.name), h("div.sub", null, d.sub))),
+    h("div", null, ...d.rows.map(statRow)),
+    d.reqs.length ? reqChips(d.reqs) : null,
+    d.attrs?.length ? h("div.chips", null, ...d.attrs.map((a) => h("span.chip.have", { style: { color: "var(--grace-pale)", borderColor: "#8c6a2c" } }, a))) : null,
+    h("div.state" + (d.state.kind ? "." + d.state.kind : ""), null, d.state.text));
+}
+
+export function tabs(names: string[], on: number, pick: (i: number) => void) {
+  return h("div.tabs", null,
+    ...names.map((n, i) => h("button.tab" + (i === on ? ".on" : ""), { "data-f": true, onclick: () => pick(i) }, n)),
+    h("span.pad-hint.grow", { style: { textAlign: "right" } }, "LB / RB"));
+}
+export const bar = (frac: number, cls = "") => h("div.bar" + (cls ? "." + cls : ""), null, h("i", { style: { width: `${Math.round(Math.max(0, Math.min(1, frac)) * 100)}%` } }));
+export const gold = (n: number) => h("span.gold", null, `${n.toLocaleString()} g`);
+export const sec = (t: string) => h("h2.sec", null, t);
