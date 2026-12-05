@@ -10,6 +10,7 @@ import { bootData } from "./boot";
 import { GameAudio } from "./audio";
 import type { ClientInput, Snapshot } from "./contract";
 import { Input, mountTouchControls } from "./input";
+import { startPreset } from "../modes/registry";
 import { toSimInput } from "./sim_input";
 import { lookOf } from "./look";
 import { Renderer } from "./renderer";
@@ -33,7 +34,7 @@ async function main() {
   window.addEventListener("pointerdown", unlock, { once: true });
   r.onEvent = (e) => { if (e.type === "sound") audio.play(e.name, e.x !== undefined ? [e.x, e.y ?? 0] : undefined); };
 
-  const klass = q.get("class") ?? "barbarian_war_hammer";
+  const klass = startPreset(q);
   const foes = Number(q.get("foes") ?? 6);
   const foeLevel = Number(q.get("level") ?? 12);
   const race = q.get("race") ?? "troll";

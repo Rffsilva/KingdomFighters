@@ -14,6 +14,7 @@
     "sim:golden": "bash tools/regen_golden.sh",
     "test:cov": "vitest run --coverage",
     "game:gen": "sh tools/gen_game.sh",
+    "site": "node tools/build_site.mjs",
     "atlas": "python3 tools/pack_atlas.py --art ../art --config ../data/packs/packs.json --out build/packs"
   },
   "devDependencies": {

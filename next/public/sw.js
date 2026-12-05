@@ -1,7 +1,7 @@
 // Service worker: the game works offline once it has been played. Art, audio, atlas packs and the data bundle are cache-first (they never
 // change under the same name: the packer and bundler write new names / the version below changes); pages and scripts are network-first with the cache as fallback.
-const VERSION = "kf-next-1";
-const STATIC = /\/(art|audio|packs|bundle|icons)\//;
+const VERSION = "kf-next-__BUILD__";
+const STATIC = /\/(assets|art|audio|packs|bundle|icons|fonts|pwa)\//;
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {
