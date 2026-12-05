@@ -159,8 +159,25 @@ export class V2i {
   toString(): string { return `(${this.x}, ${this.y})`; }
 }
 export class V2f {
-  constructor(readonly x: number = 0, readonly y: number = 0) {}
+  readonly x: number;
+  readonly y: number;
+  /** Vector2(x, y), or Vector2(a Vector2i). */
+  constructor(x: any = 0, y: number = 0) {
+    if (x !== null && typeof x === 'object') {
+      this.x = x.x;
+      this.y = x.y;
+    } else {
+      this.x = x;
+      this.y = y;
+    }
+  }
   $length(): number { return Math.sqrt(this.x * this.x + this.y * this.y); }
+}
+
+/** Vector3i: an immutable integer triple (the courtyard's plazas and yards). */
+export class V3i {
+  constructor(public x = 0, public y = 0, public z = 0) {}
+  equals(o: V3i): boolean { return this.x === o.x && this.y === o.y && this.z === o.z; }
 }
 
 export class R2i {
@@ -328,6 +345,11 @@ export function is_type(v: any, name: string): boolean {
   }
   const C = classTable[name];
   return C !== undefined && v instanceof C;
+}
+/** String.num(x, decimals): fixed decimals, or the shortest form (up to 14 significant digits) when decimals is -1. */
+export function String_num(x: number, decimals = -1): string {
+  if (decimals >= 0) return x.toFixed(decimals);
+  return String(Number(x.toPrecision(14)));
 }
 const externals: Record<string, any> = {};
 export function setExternal(name: string, impl: any): void {

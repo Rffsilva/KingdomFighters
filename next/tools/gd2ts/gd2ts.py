@@ -21,7 +21,15 @@ from gdparse import N, parse_file  # noqa: E402
 HAND = {'state_util'}
 
 # Functions left out of the port: file and engine IO of the Godot client (the web client has its own storage).
-SKIP_FUNCS = {'account_store': {'load_saved', 'save', '_saved_dict'}}
+SKIP_FUNCS = {
+    'account_store': {'load_saved', 'save', '_saved_dict'},
+    # mixed logic and widget builders: only the logic is ported
+    'cut_view': {'chip', 'fill'},
+    'stat_marks': {'chip', 'row', 'fill', 'icon_rect', 'named', 'icon', 'bbcode'},
+    'party_role': {'icon'},
+    'kingdom_tour': {'should_offer', 'mark_offered', 'read_done', 'mark_done'},  # the tour's progress file on the device
+    'context': {'live'},  # QuestBook.Context: reads the device's tutorial and tour progress
+}
 
 RESERVED = {
     'function', 'default', 'new', 'delete', 'let', 'class', 'of', 'export', 'import', 'yield', 'switch', 'case', 'this',
@@ -46,12 +54,12 @@ BUILTIN_METHODS = {
     'call', 'is_valid', 'callv', 'bind', 'get_instance_id', 'get_script', 'get_property_list', 'is_class', 'to_string',
     'is_null', 'to_lower', 'to_upper', 'json_stringify', 'duplicate_deep', 'slice_', 'erase_', 'sorted', 'is_read_only',
     'make_read_only', 'is_typed', 'parse', 'get_data', 'get_error_message', 'get_error_line', 'bsearch_custom', 'shuffle', 'pick_random', 'max_', 'assign', 'to_utf8_buffer', 'get_string_from_utf8',
-    'decode_u8', 'encode_u8', 'to_array', 'compare', 'nocasecmp_to', 'is_subsequence_of', 'sha256_text', 'md5_text',
+    'randi', 'randi_range', 'randf', 'decode_u8', 'encode_u8', 'to_array', 'compare', 'nocasecmp_to', 'is_subsequence_of', 'sha256_text', 'md5_text',
 }
 
 BUILTIN_TYPES = {'int', 'float', 'bool', 'String', 'StringName', 'Variant', 'void', 'Array', 'Dictionary', 'Vector2i',
-                 'Vector2', 'Rect2i', 'Callable', 'Object', 'Resource', 'RefCounted', 'PackedInt32Array',
-                 'PackedByteArray', 'PackedStringArray', 'PackedInt64Array', 'PackedFloat32Array', 'Node', 'Color'}
+                 'Vector2', 'Vector3i', 'Rect2i', 'Callable', 'Object', 'Resource', 'RefCounted', 'PackedInt32Array',
+                 'PackedByteArray', 'PackedStringArray', 'PackedInt64Array', 'PackedFloat32Array', 'PackedVector2Array', 'Node', 'Color'}
 
 INT, FLOAT, BOOL, STR, V2I, R2I, ARR, DICT = 'int', 'float', 'bool', 'String', 'Vector2i', 'Rect2i', 'Array', 'Dictionary'
 
@@ -104,6 +112,61 @@ class ClassInfo:
         self.anon_enum_names = set()
 
 
+def split_inner_classes(path):
+    """A game script with inner classes (`class Quest:` at column 0) becomes the outer script and one script per inner class
+    (written to a temp folder, `class_name` added, the body dedented): the generator knows no nested classes. The outer's
+    constants are copied into each inner class when they are plain `const` lines, so the inner code still finds them."""
+    import tempfile
+    lines = open(path, encoding='utf-8').read().split('\n')
+    out_main, blocks, i = [], [], 0
+    consts, k = [], 0
+    while k < len(lines):
+        if lines[k].startswith('const '):
+            chunk = [lines[k]]
+            depth = sum(lines[k].count(c) for c in '[{(') - sum(lines[k].count(c) for c in ']})')
+            while depth > 0 and k + 1 < len(lines):
+                k += 1
+                chunk.append(lines[k])
+                depth += sum(lines[k].count(c) for c in '[{(') - sum(lines[k].count(c) for c in ']})')
+            consts.extend(chunk)
+        k += 1
+    while i < len(lines):
+        m = re.match(r'^class (\w+)(?: extends (\w+))?:\s*$', lines[i])
+        if not m:
+            out_main.append(lines[i])
+            i += 1
+            continue
+        name, ext = m.group(1), m.group(2)
+        body = []
+        i += 1
+        while i < len(lines) and (lines[i].startswith('\t') or lines[i].strip() == ''):
+            body.append(lines[i][1:] if lines[i].startswith('\t') else lines[i])
+            i += 1
+        blocks.append((name, ext, body))
+    if not blocks:
+        return [(path, True)]
+    tmp = tempfile.mkdtemp(prefix='gd2ts_inner_')
+    res = []
+    main = os.path.join(tmp, os.path.basename(path))
+    open(main, 'w', encoding='utf-8').write('\n'.join(out_main))
+    res.append((main, True))
+    for name, ext, body in blocks:
+        text = ['class_name %s' % name]
+        if ext:
+            text.append('extends %s' % ext)
+        own = [l for l in body if l.startswith('extends ')]
+        body = [l for l in body if not l.startswith('extends ')]
+        if not ext:
+            text.append(own[0] if own else 'extends RefCounted')
+        text.extend(consts)
+        text.extend(body)
+        stem = re.sub(r'(?<!^)(?=[A-Z])', '_', name).lower()
+        fp = os.path.join(tmp, stem + '.gd')
+        open(fp, 'w', encoding='utf-8').write('\n'.join(text))
+        res.append((fp, True))
+    return res
+
+
 class Gen:
     def __init__(self, src_dir, extra=()):
         self.classes = {}
@@ -111,6 +174,13 @@ class Gen:
         self.unknown_log = []
         paths = [(p, False) for p in sorted(glob.glob(os.path.join(src_dir, '*.gd')))] + [(p, True) for p in extra]
         self.skipped = []
+        expanded = []
+        for p, is_extra in paths:
+            if is_extra:
+                expanded.extend(split_inner_classes(p))
+            else:
+                expanded.append((p, False))
+        paths = expanded
         for p, is_extra in paths:
             try:
                 node = parse_file(p)
@@ -427,6 +497,8 @@ class ClassEmitter:
             return None
         if ot == V2I:
             return INT if name in ('x', 'y') else None
+        if ot == 'Vector2':
+            return FLOAT if name in ('x', 'y') else None
         if ot == R2I:
             if name in ('position', 'size', 'end'):
                 return V2I
@@ -659,6 +731,13 @@ class ClassEmitter:
                 # lazy: other classes may not be defined yet when this class is
                 self.w('static _c_%s: any = undefined;' % name)
                 self.w('static get %s(): any { return %s._c_%s ??= (%s); }' % (name, self.ci.name, name, init))
+            elif m.static and not m.const and m.init is not None and not self.is_literal_expr(m.init) and getattr(self.ci, 'extra', False):
+                # a static var set from game data: initialised on first use, writable
+                self.w('static _c_%s: any = undefined;' % name)
+                self.w('static _i_%s = false;' % name)
+                self.w('static get %s(): any { if (!%s._i_%s) { %s._c_%s = (%s); %s._i_%s = true; } return %s._c_%s; }' % (
+                    name, self.ci.name, name, self.ci.name, name, init, self.ci.name, name, self.ci.name, name))
+                self.w('static set %s(v: any) { %s._i_%s = true; %s._c_%s = v; }' % (name, self.ci.name, name, self.ci.name, name))
             else:
                 self.w('static %s%s: any = %s;' % ('readonly ' if m.const else '', name, init))
         else:
@@ -1277,9 +1356,11 @@ class ClassEmitter:
             return 'new V2i(%s)' % j
         if nm == 'Vector2':
             return 'new G.V2f(%s)' % j
+        if nm == 'Vector3i':
+            return 'new G.V3i(%s)' % j
         if nm == 'Rect2i':
             return 'G.rect2i(%s)' % j
-        if nm in ('PackedInt32Array', 'PackedByteArray', 'PackedStringArray', 'PackedInt64Array', 'PackedFloat32Array', 'Array'):
+        if nm in ('PackedInt32Array', 'PackedByteArray', 'PackedStringArray', 'PackedInt64Array', 'PackedFloat32Array', 'PackedVector2Array', 'Array'):
             return 'G.packed(%s)' % j
         if nm == 'Dictionary':
             return 'new G.GDDict()'
