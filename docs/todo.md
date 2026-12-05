@@ -499,3 +499,8 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
   **Ask:** should the estate's plots be visible outside the wall? Recommended: yes, after Ricardo plays the new castle.
 - [ ] **Castle look, third pass** (added 2026-11-14): scene brightness and plainer buildings, after the second pass. **Status:** ask · **Size:** M · **Waiting for:** Ricardo's view of the look (scene brightness, plainer buildings)
   **Ask:** after he walks the castle, is it too dark, and should the buildings be plainer? Recommended: wait for his view, then one pass.
+
+## Node server and netcode (2026-12-05)
+- Realm ops, siege/attack/defence kits in `next/server` (`RealmEngine`): blocked on the runners thread's Kingdom facade.
+- `next/netcode`: PeerMesh/WebRTC, WorldClient, AccountClient, OwnerSession glue: blocked on the sim port.
+- Build and test `next/server/Dockerfile`, then deploy only when Ricardo says "release the server".

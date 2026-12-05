@@ -1,0 +1,35 @@
+# The Node game server on Fly.io: the same app, region and volume as the Godot server (../../fly.toml),
+# so accounts, characters and Kingdoms carry over (same JSON files in /data). Not deployed by this
+# file's presence: the release moves `live` and the workflow picks the Dockerfile.
+app = "kingdom-fighters-server"
+primary_region = "ams"
+
+[build]
+  dockerfile = "Dockerfile"
+
+kill_signal = "SIGINT"
+kill_timeout = "10s"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+[checks]
+  [checks.alive]
+    type = "tcp"
+    port = 8080
+    # The Node server listens within a second; the Godot one needed 40.
+    grace_period = "10s"
+    interval = "15s"
+    timeout = "3s"
+
+[mounts]
+  source = "kf_data"
+  destination = "/data"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
