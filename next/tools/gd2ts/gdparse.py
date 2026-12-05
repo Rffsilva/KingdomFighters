@@ -339,7 +339,15 @@ class Parser:
                 cls.members.append(self.parse_func(static=False))
                 return
             if c.v == 'signal':
-                self.err('signals unsupported')
+                self.p += 1
+                name = self.eat('NAME').v
+                while self.cur.k != 'NEWLINE':
+                    self.p += 1
+                self.accept('NEWLINE')
+                cls.members.append(N('var', name=name, type=None, infer=False, const=False, static=False, ann=annotations,
+                                     line=self.t[self.p - 1].line, getter=None, setter=None,
+                                     init=N('call', fn=N('attr', obj=N('name', id='Signal'), name='new'), args=[])))
+                return
             if c.v == 'class':
                 self.err('inner classes unsupported')
         self.err('unexpected member')

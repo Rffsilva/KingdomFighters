@@ -618,6 +618,12 @@ export function is_same(a: any, b: any): boolean {
 export function call(f: any, ...a: any[]): any {
   return f(...a);
 }
+export function has_method(o: any, name: string): boolean {
+  return o != null && typeof o[name] === 'function';
+}
+export function get_class(o: any): string {
+  return o?.constructor?.name ?? 'Object';
+}
 export function valid(f: any): boolean {
   return f != null;
 }
@@ -816,3 +822,78 @@ def(FP, '$call', function (this: any, ...a: any[]) { return this(...a); });
 def(FP, '$callv', function (this: any, a: any[]) { return this(...a); });
 def(FP, '$is_valid', function () { return true; });
 def(FP, '$bind', function (this: any, ...a: any[]) { return (...b: any[]) => this(...b, ...a); });
+
+// ---- Bytes: StreamPeerBuffer, var_to_bytes, compress (the netcode's wire) ----
+// The TS netcode talks to TS peers only, so var_to_bytes is a tagged JSON (not Godot's binary) and compress is a copy.
+function varEnc(v: any): any {
+  if (v instanceof GDDict) return { $d: [...v.entries()].map(([k, x]: any) => [varEnc(k), varEnc(x)]) };
+  if (v instanceof V2i) return { $v2i: [v.x, v.y] };
+  if (Array.isArray(v)) return v.map(varEnc);
+  if (v != null && typeof v === 'object') throw new Error('var_to_bytes: cannot pack ' + (v.constructor?.name ?? 'object'));
+  return v;
+}
+function varDec(v: any): any {
+  if (Array.isArray(v)) return v.map(varDec);
+  if (v != null && typeof v === 'object') {
+    if (v.$d) { const d = new GDDict(); for (const [k, x] of v.$d) d.set(varDec(k), varDec(x)); return d; }
+    if (v.$v2i) return new V2i(v.$v2i[0], v.$v2i[1]);
+  }
+  return v;
+}
+export function var_to_bytes(v: any): number[] {
+  return Array.from(new TextEncoder().encode(globalThis.JSON.stringify(varEnc(v))));
+}
+export function bytes_to_var(b: number[]): any {
+  return varDec(globalThis.JSON.parse(new TextDecoder().decode(Uint8Array.from(b))));
+}
+def(AP, '$compress', function (this: number[]) { return this.slice(); });
+def(AP, '$decompress', function (this: number[]) { return this.slice(); });
+export class StreamPeerBuffer {
+  data_array: number[] = [];
+  pos = 0;
+  big_endian = false;
+  private put(n: number, bytes: number): void {
+    let v = BigInt.asUintN(bytes * 8, BigInt(Math.trunc(n)));
+    const out: number[] = [];
+    for (let i = 0; i < bytes; i++) { out.push(Number(v & 0xffn)); v >>= 8n; }
+    if (this.big_endian) out.reverse();
+    for (const x of out) this.data_array.push(x);
+  }
+  private get(bytes: number, signed: boolean): number {
+    const raw = this.data_array.slice(this.pos, this.pos + bytes);
+    if (raw.length < bytes) { this.pos = this.data_array.length; return 0; }
+    this.pos += bytes;
+    if (this.big_endian) raw.reverse();
+    let v = 0n;
+    for (let i = bytes - 1; i >= 0; i--) v = (v << 8n) | BigInt(raw[i]);
+    return Number(signed ? BigInt.asIntN(bytes * 8, v) : v);
+  }
+  $put_u8(n: number) { this.put(n, 1); } $put_8(n: number) { this.put(n, 1); }
+  $put_u16(n: number) { this.put(n, 2); } $put_16(n: number) { this.put(n, 2); }
+  $put_u32(n: number) { this.put(n, 4); } $put_32(n: number) { this.put(n, 4); }
+  $get_u8() { return this.get(1, false); } $get_8() { return this.get(1, true); }
+  $get_u16() { return this.get(2, false); } $get_16() { return this.get(2, true); }
+  $get_u32() { return this.get(4, false); } $get_32() { return this.get(4, true); }
+  $put_data(a: number[]) { for (const x of a) this.data_array.push(x & 255); }
+  $get_data(n: number): any[] { const r = this.data_array.slice(this.pos, this.pos + n); this.pos += r.length; return [0, r]; }
+  $put_utf8_string(s: string) { const b = new TextEncoder().encode(s); this.put(b.length, 4); for (const x of b) this.data_array.push(x); }
+  $get_utf8_string(n = -1): string {
+    const len = n < 0 ? this.get(4, false) : n;
+    const r = this.data_array.slice(this.pos, this.pos + len); this.pos += r.length;
+    return new TextDecoder().decode(Uint8Array.from(r));
+  }
+  $get_available_bytes() { return this.data_array.length - this.pos; }
+  $get_size() { return this.data_array.length; }
+  $get_position() { return this.pos; }
+  $seek(p: number) { this.pos = p; }
+  $clear() { this.data_array = []; this.pos = 0; }
+}
+
+// ---- Signals ----
+export class Signal {
+  private subs: Array<(...a: any[]) => any> = [];
+  $connect(cb: (...a: any[]) => any): number { if (!this.subs.includes(cb)) this.subs.push(cb); return 0; }
+  $disconnect(cb: (...a: any[]) => any): void { this.subs = this.subs.filter((s) => s !== cb); }
+  $is_connected(cb: (...a: any[]) => any): boolean { return this.subs.includes(cb); }
+  $emit(...a: any[]): void { for (const s of [...this.subs]) s(...a); }
+}
