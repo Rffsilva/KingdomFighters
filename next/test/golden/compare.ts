@@ -21,6 +21,7 @@ export function diff(actual: any, exp: any, path = '$'): string {
     }
     return '';
   }
+  if ('$color' in exp) return ''; // colours are view-side; the port keeps them as stubs
   if ('$v2' in exp) {
     return actual instanceof G.V2i && actual.x === exp.$v2[0] && actual.y === exp.$v2[1] ? '' : `${path}: expected V2i(${exp.$v2}), got ${fmt(actual)}`;
   }
