@@ -14,6 +14,7 @@ const RESERVED = new Set([
 const field = (n: string): string => (RESERVED.has(n) ? n + '_' : n);
 
 export function installData(root: string, classes: Record<string, any>): void {
+  G.setClasses(classes);
   const built = new Map<string, any>();
 
   const readJson = (p: string): any => {

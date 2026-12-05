@@ -76,7 +76,7 @@ export class VaultMerge extends G.GDObject {
     let slots: any = [];
     let from_device: any = false;
     for (const row of G.iter(plan.get('slots'))) {
-      let from: any = VaultMerge._side(row, choices.$get(row.slot, G.mem(row, 'newer')));
+      let from: any = VaultMerge._side(row, choices.$get(G.mem(row, 'slot'), G.mem(row, 'newer')));
       slots.$append((!from.$is_empty() ? from : null));
       from_device = (from_device || ((!from.$is_empty() && G.truthy(G.is_same(from, G.mem(row, 'device'))))));
     }

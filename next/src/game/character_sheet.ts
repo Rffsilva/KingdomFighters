@@ -119,8 +119,8 @@ export class CharacterSheet extends G.GDObject {
     let added: any = 0;
     for (const kind of G.iter(CharacterSheet.Kind.$size())) {
       let known: any = this.learned(kind);
-      for (const skill of G.iter([CharacterSheet.CATALOG.specials, CharacterSheet.CATALOG.supers][kind])) {
-        if (((G.truthy(skill) && G.truthy(skill.is_body_skill())) && !G.inop(skill, known))) {
+      for (const skill of [CharacterSheet.CATALOG.specials, CharacterSheet.CATALOG.supers][kind]) {
+        if (((skill && skill.is_body_skill()) && !G.inop(skill, known))) {
           known.$append(skill);
           added = (added + 1);
         }
@@ -379,7 +379,7 @@ export class CharacterSheet extends G.GDObject {
     let total: any = 0;
     for (const piece of pieces) {
       if (G.truthy(piece)) {
-        total = G.add(total, piece.weight);
+        total = G.add(total, G.mem(piece, 'weight'));
       }
     }
     return total;

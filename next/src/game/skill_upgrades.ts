@@ -87,7 +87,7 @@ export class SkillUpgrades extends G.GDObject {
   }
   static node(skill: any, id: any): any {
     for (const n of SkillUpgrades.nodes(skill)) {
-      if (G.eq(n.id, id)) {
+      if (G.eq(G.mem(n, 'id'), id)) {
         return n;
       }
     }
@@ -116,8 +116,8 @@ export class SkillUpgrades extends G.GDObject {
       if (((ex !== '') && (SkillUpgrades.rank_of(picks, ex) > 0))) {
         continue;
       }
-      if (((SkillUpgrades.rank_of(picks, n.id) < G.int(n.ranks)) && ((G.eq(G.mem(n, 'parent'), '') || (SkillUpgrades.rank_of(picks, G.mem(n, 'parent')) > 0))))) {
-        out.$append(n.id);
+      if (((SkillUpgrades.rank_of(picks, G.mem(n, 'id')) < G.int(G.mem(n, 'ranks'))) && ((G.eq(G.mem(n, 'parent'), '') || (SkillUpgrades.rank_of(picks, G.mem(n, 'parent')) > 0))))) {
+        out.$append(G.mem(n, 'id'));
       }
     }
     return out;
@@ -133,7 +133,7 @@ export class SkillUpgrades extends G.GDObject {
   }
   static capstone_taken(skill: any, picks: any): any {
     for (const n of SkillUpgrades.nodes(skill)) {
-      if ((SkillUpgrades.is_capstone(n) && (SkillUpgrades.rank_of(picks, G.str(n.id)) > 0))) {
+      if ((SkillUpgrades.is_capstone(n) && (SkillUpgrades.rank_of(picks, G.str(G.mem(n, 'id'))) > 0))) {
         return true;
       }
     }
