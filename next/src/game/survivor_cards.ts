@@ -214,7 +214,7 @@ export class SurvivorCards extends G.GDObject {
         }
       }
       let of_kind: any = pool.$filter(((c: any) => { return G.eq(G.mem(c, 'kind'), kind); }));
-      let card: any = of_kind[this.rng.$randi_range(0, (of_kind.$size() - 1))];
+      let card: any = G.at(of_kind, this.rng.$randi_range(0, (of_kind.$size() - 1)));
       out.$append(card);
       pool = pool.$filter(((c: any) => { return !G.eq(G.mem(c, 'key'), card.get('key')); }));
     }
@@ -271,10 +271,10 @@ export class SurvivorCards extends G.GDObject {
       }
     }
     for (const k of SurvivorCards.TRAINED) {
-      if ((this.sheet.stats[k] <= 0)) {
+      if ((G.at(this.sheet.stats, k) <= 0)) {
         continue;
       }
-      out.$append(G.dict([['kind', 'stat'], ['key', G.fmt('stat%d', k)], ['stat', k], ['title', G.fmt('+%d %s', [this.config.stat_points, CharacterSheet.STAT_NAMES[k]])], ['text', SurvivorCards.STAT_TEXT[k]]]));
+      out.$append(G.dict([['kind', 'stat'], ['key', G.fmt('stat%d', k)], ['stat', k], ['title', G.fmt('+%d %s', [this.config.stat_points, G.at(CharacterSheet.STAT_NAMES, k)])], ['text', G.at(SurvivorCards.STAT_TEXT, k)]]));
     }
     for (const b of SurvivorCards.BOONS) {
       if ((G.int(this.boons.$get(b.get('id'), 0)) < this.config.boon_max)) {
@@ -321,7 +321,7 @@ export class SurvivorCards extends G.GDObject {
       }
       return this.sheet.pick_upgrade(a, card.get('node'), true);
     } else if ($m4 === 'stat') {
-      this.sheet.stats[card.get('stat')] = (this.sheet.stats[card.get('stat')] + this.config.stat_points);
+      G.setidx(this.sheet.stats, card.get('stat'), (G.at(this.sheet.stats, card.get('stat')) + this.config.stat_points));
       this.trained.set(card.get('stat'), (G.int(this.trained.$get(card.get('stat'), 0)) + 1));
       return true;
     } else if ($m4 === 'boon') {
@@ -404,7 +404,7 @@ export class SurvivorCards extends G.GDObject {
         given = (given + share);
       }
     }
-    c.stats[CharacterSheet.STAT_KEYS.$find('vitality')] = (c.stats[CharacterSheet.STAT_KEYS.$find('vitality')] + (extra - given));
+    G.setidx(c.stats, CharacterSheet.STAT_KEYS.$find('vitality'), (G.at(c.stats, CharacterSheet.STAT_KEYS.$find('vitality')) + (extra - given)));
     if ((c.level >= 15)) {
       c.weapons_chosen = false;
       c.armor_chosen = false;

@@ -520,7 +520,7 @@ export class BattleRunner extends G.GDObject {
       let f: any = G.at(this.sim.fighters, slot);
       if (((f.status === FighterState.Status.KO) && !this._counted.$has(slot))) {
         this._counted.set(slot, true);
-        this.events.$append(G.dict([['type', 'ally_down'], ['fighter', slot], ['kind', this.allies.get(slot).kind]]));
+        this.events.$append(G.dict([['type', 'ally_down'], ['fighter', slot], ['kind', G.mem(this.allies.get(slot), 'kind')]]));
       }
     }
     for (const slot of this.recipes.keys()) {
@@ -536,7 +536,7 @@ export class BattleRunner extends G.GDObject {
       }
       this._counted.set(slot, true);
       this.kills = (this.kills + 1);
-      this.events.$append(G.dict([['type', 'kill'], ['fighter', slot], ['rank', this.recipes.get(slot).rank]]));
+      this.events.$append(G.dict([['type', 'kill'], ['fighter', slot], ['rank', G.mem(this.recipes.get(slot), 'rank')]]));
     }
   }
   _alive(slot: any): any {
@@ -649,7 +649,7 @@ export class BattleRunner extends G.GDObject {
       let scored: any = [];
       for (const slot of this.allies.keys()) {
         let f: any = G.at(this.sim.fighters, slot);
-        if (((f.status === FighterState.Status.KO) || G.eq(this.allies.get(slot).kind, 'archer'))) {
+        if (((f.status === FighterState.Status.KO) || G.eq(G.mem(this.allies.get(slot), 'kind'), 'archer'))) {
           continue;
         }
         let d: any = f.pos.sub(t.pos);
@@ -762,7 +762,7 @@ export class BattleRunner extends G.GDObject {
       if (G.truthy(this.allies.get(slot).$get('garrison', false))) {
         continue;
       }
-      let kind: any = G.str(this.allies.get(slot).kind);
+      let kind: any = G.str(G.mem(this.allies.get(slot), 'kind'));
       if ((G.at(this.sim.fighters, slot).status === FighterState.Status.KO)) {
         gone.set(kind, (G.int(gone.$get(kind, 0)) + 1));
       } else {

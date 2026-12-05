@@ -76,7 +76,7 @@ export class OnlineSiege extends G.GDObject {
     this.owner.relevance_px = OnlineSiege.RELEVANCE_PX;
   }
   _roster(slot: any): any {
-    return ((this.seat_ids[slot] >= 0) ? WorldGame.stats_of(this.sheet_of(this.seat_ids[slot])) : null);
+    return ((G.at(this.seat_ids, slot) >= 0) ? WorldGame.stats_of(this.sheet_of(G.at(this.seat_ids, slot))) : null);
   }
   late_events(): any {
     if ((this.session != null)) {
@@ -123,7 +123,7 @@ export class OnlineSiege extends G.GDObject {
       return;
     }
     this.left.$append(id);
-    this.seat_ids[s] = (-1);
+    G.setidx(this.seat_ids, s, (-1));
     if ((this.owner != null)) {
       this.owner.peer_left(s);
     } else {

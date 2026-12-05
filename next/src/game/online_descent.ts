@@ -115,7 +115,7 @@ export class OnlineDescent extends G.GDObject {
     }
     this.session.outgoing.$clear();
     for (const owed of this.session.snapshots) {
-      this.link.send_descent_state(this.seat_ids[owed.get('side')], this.game.pack(owed.get('state')));
+      this.link.send_descent_state(G.at(this.seat_ids, owed.get('side')), this.game.pack(owed.get('state')));
     }
     this.session.snapshots.$clear();
     return advanced;
@@ -156,7 +156,7 @@ export class OnlineDescent extends G.GDObject {
       return;
     }
     this.left.$append(id);
-    this.seat_ids[s] = (-1);
+    G.setidx(this.seat_ids, s, (-1));
     if ((this.owner != null)) {
       if (!this.owner.joining) {
         this.owner.peer_left(s);
@@ -168,13 +168,13 @@ export class OnlineDescent extends G.GDObject {
     }
   }
   _on_joined(run_number: any, seat: any, id: any, frame: any, provider: any): any {
-    if ((((run_number !== this.run_id) || (id === this.link.my_id)) || (this.seat_ids[seat] >= 0))) {
+    if ((((run_number !== this.run_id) || (id === this.link.my_id)) || (G.at(this.seat_ids, seat) >= 0))) {
       return;
     }
-    this.seat_ids[seat] = id;
+    G.setidx(this.seat_ids, seat, id);
     this.left.$erase(id);
     let sheet: any = this.sheet_of(id);
-    this.seat_names[seat] = sheet.name;
+    G.setidx(this.seat_names, seat, sheet.name);
     this._stats.set(seat, DungeonGame.player_stats(sheet.to_preset(OnlineDescent.CATALOG.presets, OnlineDescent.BASE)));
     if ((this.owner != null)) {
       return;
@@ -190,8 +190,8 @@ export class OnlineDescent extends G.GDObject {
       this.called_off = true;
       return;
     }
-    if ((this.seat_ids[seat] === id)) {
-      this.seat_ids[seat] = (-1);
+    if ((G.at(this.seat_ids, seat) === id)) {
+      G.setidx(this.seat_ids, seat, (-1));
     }
     if ((this.owner != null)) {
       if (!this.owner.joining) {
@@ -328,7 +328,7 @@ export class OnlineDescent extends G.GDObject {
         presets.$append(stats);
       }
     }
-    this.run = new DungeonRun(DungeonRun.THEMES[setup.get('theme')], setup.get('level'), setup.get('seed'), members, setup.get('monster_level'));
+    this.run = new DungeonRun(G.at(DungeonRun.THEMES, setup.get('theme')), setup.get('level'), setup.get('seed'), members, setup.get('monster_level'));
     this.run.seats = DungeonRun.MAX_PARTY;
     this.run.made_for = G.int(setup.$get('made_for', 0));
     this.run.online = this;

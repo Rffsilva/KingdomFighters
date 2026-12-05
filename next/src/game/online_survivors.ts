@@ -95,8 +95,8 @@ export class OnlineSurvivors extends G.GDObject {
     if (this._stats.$has(slot)) {
       return this._stats.get(slot);
     }
-    if ((this.seat_ids[slot] >= 0)) {
-      return this.sheet_of(this.seat_ids[slot]);
+    if ((G.at(this.seat_ids, slot) >= 0)) {
+      return this.sheet_of(G.at(this.seat_ids, slot));
     }
     return null;
   }
@@ -121,7 +121,7 @@ export class OnlineSurvivors extends G.GDObject {
     }
     this.session.outgoing.$clear();
     for (const owed of this.session.snapshots) {
-      this.link.send_descent_state(this.seat_ids[owed.get('side')], this.game.pack(owed.get('state')));
+      this.link.send_descent_state(G.at(this.seat_ids, owed.get('side')), this.game.pack(owed.get('state')));
     }
     this.session.snapshots.$clear();
     return advanced;
@@ -162,7 +162,7 @@ export class OnlineSurvivors extends G.GDObject {
       return;
     }
     this.left.$append(id);
-    this.seat_ids[s] = (-1);
+    G.setidx(this.seat_ids, s, (-1));
     if ((this.owner != null)) {
       if (!this.owner.joining) {
         this.owner.peer_left(s);
@@ -174,14 +174,14 @@ export class OnlineSurvivors extends G.GDObject {
     }
   }
   _on_joined(run_number: any, seat: any, id: any, frame: any, provider: any): any {
-    if ((((run_number !== this.run_id) || (id === this.link.my_id)) || (this.seat_ids[seat] >= 0))) {
+    if ((((run_number !== this.run_id) || (id === this.link.my_id)) || (G.at(this.seat_ids, seat) >= 0))) {
       return;
     }
-    this.seat_ids[seat] = id;
+    G.setidx(this.seat_ids, seat, id);
     this.left.$erase(id);
     let sheet: any = this.sheet_of(id);
-    this.seat_names[seat] = sheet.name;
-    this.seat_levels[seat] = sheet.level;
+    G.setidx(this.seat_names, seat, sheet.name);
+    G.setidx(this.seat_levels, seat, sheet.level);
     this._stats.set(seat, sheet);
     if ((this.owner != null)) {
       return;
@@ -197,8 +197,8 @@ export class OnlineSurvivors extends G.GDObject {
       this.called_off = true;
       return;
     }
-    if ((this.seat_ids[seat] === id)) {
-      this.seat_ids[seat] = (-1);
+    if ((G.at(this.seat_ids, seat) === id)) {
+      G.setidx(this.seat_ids, seat, (-1));
     }
     if ((this.owner != null)) {
       if (!this.owner.joining) {

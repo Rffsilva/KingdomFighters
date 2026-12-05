@@ -230,10 +230,10 @@ export class WorldRunner extends G.GDObject {
     run.set('woke', false);
     run.set('field', null);
     for (const s of G.iter(camp.get('spawns'))) {
-      let level: any = Math.min((this._level_of(s.rank) + this.hard_bonus(k)), 30);
-      let recipe: any = G.dict([['camp', k], ['rank', s.rank], ['level', level], ['fighter', G.mem(s, 'fighter')], ['tile', G.mem(s, 'tile')], ['party', this.map.party_size], ['pos', s.pos], ['unit', s.$get('unit', '')], ['archer', s.$get('archer', false)]]);
-      let toward: any = G.sub(camp.get('center'), s.pos);
-      let slot: any = this._place(this.stats_for(recipe), s.pos, Facing.from_offset((-toward.x), (-toward.y)));
+      let level: any = Math.min((this._level_of(G.mem(s, 'rank')) + this.hard_bonus(k)), 30);
+      let recipe: any = G.dict([['camp', k], ['rank', G.mem(s, 'rank')], ['level', level], ['fighter', G.mem(s, 'fighter')], ['tile', G.mem(s, 'tile')], ['party', this.map.party_size], ['pos', G.mem(s, 'pos')], ['unit', s.$get('unit', '')], ['archer', s.$get('archer', false)]]);
+      let toward: any = G.sub(camp.get('center'), G.mem(s, 'pos'));
+      let slot: any = this._place(this.stats_for(recipe), G.mem(s, 'pos'), Facing.from_offset((-toward.x), (-toward.y)));
       G.at(this.sim.fighters, slot).dormant = true;
       this.recipes.set(slot, recipe);
       this._counted.$erase(slot);
@@ -241,13 +241,13 @@ export class WorldRunner extends G.GDObject {
     }
     run.set('state', WorldRunner.Camp.SPAWNED);
     if (camp.$has('god')) {
-      run.set('field', this._god_script().new_(this, k, G.idx(run.get('slots'), 0)));
+      run.set('field', new (this._god_script())(this, k, G.idx(run.get('slots'), 0)));
       run.set('woke', true);
       for (const slot of G.iter(run.get('slots'))) {
         G.at(this.sim.fighters, slot).dormant = false;
       }
     } else if (camp.$has('boss')) {
-      run.set('field', this._boss_script().new_(this, k, G.idx(run.get('slots'), 0)));
+      run.set('field', new (this._boss_script())(this, k, G.idx(run.get('slots'), 0)));
     }
     this.events.$append(G.dict([['type', 'camp_spawned'], ['camp', k]]));
   }
@@ -405,7 +405,7 @@ export class WorldRunner extends G.GDObject {
     run.set('at', G.idx(pt.get('loop'), 0));
     run.set('leg', 1);
     for (const s of G.iter(pt.get('spawns'))) {
-      let recipe: any = G.dict([['camp', (-1)], ['patrol', k], ['rank', s.rank], ['level', this._level_of(s.rank)], ['fighter', ''], ['tile', G.mem(s, 'tile')], ['party', this.map.party_size], ['pos', G.add(run.get('at'), G.mem(s, 'off'))], ['unit', ''], ['archer', s.$get('archer', false)]]);
+      let recipe: any = G.dict([['camp', (-1)], ['patrol', k], ['rank', G.mem(s, 'rank')], ['level', this._level_of(G.mem(s, 'rank'))], ['fighter', ''], ['tile', G.mem(s, 'tile')], ['party', this.map.party_size], ['pos', G.add(run.get('at'), G.mem(s, 'off'))], ['unit', ''], ['archer', s.$get('archer', false)]]);
       let slot: any = this._place(this.stats_for(recipe), G.add(run.get('at'), G.mem(s, 'off')), 2);
       G.at(this.sim.fighters, slot).dormant = true;
       this.recipes.set(slot, recipe);
@@ -844,7 +844,7 @@ export class WorldRunner extends G.GDObject {
   alive_count(): any {
     let n: any = 0;
     for (const slot of this.recipes.keys()) {
-      if (((this.recipes.get(slot).camp >= 0) && this._alive(slot))) {
+      if (((G.mem(this.recipes.get(slot), 'camp') >= 0) && this._alive(slot))) {
         n = (n + 1);
       }
     }
@@ -905,7 +905,7 @@ export class WorldRunner extends G.GDObject {
   }
   _make_field(k: any, slot: any): any {
     this._restoring = true;
-    let made: any = ((G.at(this.map.camps, k).$has('god') ? this._god_script() : this._boss_script())).new_(this, k, slot);
+    let made: any = new (((G.at(this.map.camps, k).$has('god') ? this._god_script() : this._boss_script())))(this, k, slot);
     this._restoring = false;
     return made;
   }

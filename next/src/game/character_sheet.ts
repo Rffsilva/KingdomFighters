@@ -119,7 +119,7 @@ export class CharacterSheet extends G.GDObject {
     let added: any = 0;
     for (const kind of G.iter(CharacterSheet.Kind.$size())) {
       let known: any = this.learned(kind);
-      for (const skill of [CharacterSheet.CATALOG.specials, CharacterSheet.CATALOG.supers][kind]) {
+      for (const skill of G.at([CharacterSheet.CATALOG.specials, CharacterSheet.CATALOG.supers], kind)) {
         if (((skill && skill.is_body_skill()) && !G.inop(skill, known))) {
           known.$append(skill);
           added = (added + 1);
@@ -132,7 +132,7 @@ export class CharacterSheet extends G.GDObject {
     return (this.archetype !== '');
   }
   stat(key: any): any {
-    return this.stats[CharacterSheet.STAT_KEYS.$find(key)];
+    return G.at(this.stats, CharacterSheet.STAT_KEYS.$find(key));
   }
   spent_points(): any {
     let total: any = 0;
@@ -148,7 +148,7 @@ export class CharacterSheet extends G.GDObject {
     return Math.max((CharacterSheet.points_at(this.level, rules) - this.spent_points()), 0);
   }
   learned(kind: any): any {
-    return [this.specials, this.supers][kind];
+    return G.at([this.specials, this.supers], kind);
   }
   knows(skill: any): any {
     return (G.inop(skill, this.specials) || G.inop(skill, this.supers));
@@ -371,7 +371,7 @@ export class CharacterSheet extends G.GDObject {
     for (let i = 0, $e8 = CharacterSheet.SET_SIZE; i < $e8; i++) {
       let list: any = ((CharacterSheet.SET_KINDS[i] === CharacterSheet.Kind.SPECIAL) ? p.specials : p.supers);
       let n: any = next.get(CharacterSheet.SET_KINDS[i]);
-      this.set_skills[i] = ((n < list.$size()) ? list[n] : null);
+      this.set_skills[i] = ((n < list.$size()) ? G.at(list, n) : null);
       next.set(CharacterSheet.SET_KINDS[i], (n + 1));
     }
   }
@@ -737,7 +737,7 @@ export class CharacterSheet extends G.GDObject {
       }
     } else if ((saved_skills.$size() >= 6)) {
       for (let k = 0, $e19 = CharacterSheet.OLD_SLOTS.$size(); k < $e19; k++) {
-        c.set_skills[k] = CharacterSheet._load(G.str(saved_skills[CharacterSheet.OLD_SLOTS[k]]));
+        c.set_skills[k] = CharacterSheet._load(G.str(G.at(saved_skills, CharacterSheet.OLD_SLOTS[k])));
       }
       ult_slot = CharacterSheet.OLD_ULTIMATE_SLOT;
     } else {
@@ -748,8 +748,8 @@ export class CharacterSheet extends G.GDObject {
       ult_slot = ((saved_skills.$size() > CharacterSheet.ULTIMATE_SLOT) ? CharacterSheet.ULTIMATE_SLOT : (-1));
     }
     let super_slot: any = CharacterSheet.SET_KINDS.$find(CharacterSheet.Kind.SUPER);
-    if (((ult_slot >= 0) && (c.set_skills[super_slot] == null))) {
-      c.set_skills[super_slot] = CharacterSheet._load(G.str(saved_skills[ult_slot]));
+    if (((ult_slot >= 0) && (G.at(c.set_skills, super_slot) == null))) {
+      G.setidx(c.set_skills, super_slot, CharacterSheet._load(G.str(G.at(saved_skills, ult_slot))));
     }
     for (let k = 0, $e21 = c.set_skills.$size(); k < $e21; k++) {
       if (((c.set_skills[k] != null) && (c.set_skills.$find(c.set_skills[k]) < k))) {
@@ -815,7 +815,7 @@ export class CharacterSheet extends G.GDObject {
       if (!this._owned_map.$is_empty()) {
         at = G.int(this._owned_map.$get(at, (-1)));
       }
-      return (((at >= 0) && (at < this.owned.$size())) ? this.owned[at] : null);
+      return (((at >= 0) && (at < this.owned.$size())) ? G.at(this.owned, at) : null);
     }
     if ((G.is_type(entry, 'String') && G.eq(entry, ''))) {
       return null;
@@ -828,7 +828,7 @@ export class CharacterSheet extends G.GDObject {
       return;
     }
     let worn_slots: any = AccountChest.worn_count(this, old);
-    this.owned[at] = new_;
+    G.setidx(this.owned, at, new_);
     if ((worn_slots < (this.owned.$count(old) + 1))) {
       return;
     }

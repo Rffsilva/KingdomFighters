@@ -137,7 +137,7 @@ export class WorldLink extends G.GDObject {
     }
     let ids: any = this._party.$duplicate();
     if (((this.duelists.$size() === 2) && this.duelists.$has(this.my_id))) {
-      ids.$append(this.duelists[(1 - this.duelists.$find(this.my_id))]);
+      ids.$append(G.at(this.duelists, (1 - this.duelists.$find(this.my_id))));
     }
     this.mesh.set_peers(this.my_id, ids);
   }
@@ -222,10 +222,10 @@ export class WorldLink extends G.GDObject {
       return;
     }
     if (this.is_host) {
-      this._relay_duel(this.duelists[(1 - this.duelists.$find(0))], ('K|' + packet));
+      this._relay_duel(G.at(this.duelists, (1 - this.duelists.$find(0))), ('K|' + packet));
       this._to_watchers(this.duelists.$find(0), packet);
     } else {
-      let other: any = this.duelists[(1 - this.duelists.$find(this.my_id))];
+      let other: any = G.at(this.duelists, (1 - this.duelists.$find(this.my_id)));
       let straight: any = ((this.mesh != null) && G.truthy(this.mesh.send(other, ('K|' + packet))));
       if (!straight) {
         this.transport.send('', 'inp', ('K|' + packet));
@@ -738,13 +738,13 @@ export class WorldLink extends G.GDObject {
       }
     } else if (((channel === 'inp') && text.$begins_with('x|'))) {
       if (((this.duelists.$size() === 2) && this.duelists.$has(id))) {
-        let other: any = this.duelists[(1 - this.duelists.$find(id))];
+        let other: any = G.at(this.duelists, (1 - this.duelists.$find(id)));
         this._relay_duel(other, ((((other === 0) ? 'K|' : 'm|')) + text.$substr(2)));
         this._to_watchers(this.duelists.$find(id), text.$substr(2));
       }
     } else if (((channel === 'inp') && text.$begins_with('K|'))) {
       if (((this.duelists.$size() === 2) && this.duelists.$has(id))) {
-        this._relay_duel(this.duelists[(1 - this.duelists.$find(id))], text);
+        this._relay_duel(G.at(this.duelists, (1 - this.duelists.$find(id))), text);
         this._to_watchers(this.duelists.$find(id), text.$substr(2));
       }
     } else if (((channel === 'inp') && text.$begins_with('P|'))) {
@@ -780,7 +780,7 @@ export class WorldLink extends G.GDObject {
         }
       } else if (text.$begins_with('m|')) {
         if (((this.duelists.$size() === 2) && this.duelists.$has(this.my_id))) {
-          this._unheard.set(this.duelists[(1 - this.duelists.$find(this.my_id))], (this._frame + WorldLink.UNHEARD_TICKS));
+          this._unheard.set(G.at(this.duelists, (1 - this.duelists.$find(this.my_id))), (this._frame + WorldLink.UNHEARD_TICKS));
         }
         this.duel_packet.$emit(text.$substr(2));
       } else if (text.$begins_with('V|')) {
@@ -1050,8 +1050,8 @@ export class WorldLink extends G.GDObject {
         changed = true;
       }
     }
-    if ((((mark >= 0) && (mark < this.marks.$size())) && (this.marks[mark] === (-1)))) {
-      this.marks[mark] = id;
+    if ((((mark >= 0) && (mark < this.marks.$size())) && (G.at(this.marks, mark) === (-1)))) {
+      G.setidx(this.marks, mark, id);
       changed = true;
     }
     if (!changed) {
@@ -1136,7 +1136,7 @@ export class WorldLink extends G.GDObject {
       }
     }
     if (this.duelists.$has(id)) {
-      this._finish_duel(this.duelists[(1 - this.duelists.$find(id))]);
+      this._finish_duel(G.at(this.duelists, (1 - this.duelists.$find(id))));
     } else if (this.marks.$has(id)) {
       this._set_mark(id, (-1));
     }
@@ -1273,7 +1273,7 @@ export class WorldLink extends G.GDObject {
     if ((((!WorldLink.is_survivor_setup(setup) && !WorldLink.is_world_setup(setup)) && !WorldLink.is_siege_setup(setup)) && (WorldLink.DEEP.depth_of(G.int(setup.get('monster_level'))) > 0))) {
       let drawn: any = WorldLink.DEEP.theme_index(G.int(setup.get('seed')), DungeonRun.THEMES.$size());
       setup.set('theme', drawn);
-      setup.set('level', DungeonRun.THEMES[drawn].level_of_floor(((WorldLink.DEEP.floor_number > 0) ? WorldLink.DEEP.floor_number : DungeonRun.THEMES[drawn].floor_count())));
+      setup.set('level', G.at(DungeonRun.THEMES, drawn).level_of_floor(((WorldLink.DEEP.floor_number > 0) ? WorldLink.DEEP.floor_number : G.at(DungeonRun.THEMES, drawn).floor_count())));
     }
     let run: any = this._next_run;
     this._next_run = (this._next_run + 1);
@@ -1476,7 +1476,7 @@ export class WorldLink extends G.GDObject {
     if (this._runs.$has(run)) {
       let seats: any = G.mem(this._runs.get(run), 'seats');
       if (seats.$has(id)) {
-        seats[seats.$find(id)] = (-1);
+        G.setidx(seats, seats.$find(id), (-1));
       }
       let joining: any = G.mem(this._runs.get(run), 'joining');
       if ((!joining.$is_empty() && G.eq(joining.get('id'), id))) {
@@ -1574,7 +1574,7 @@ export class WorldLink extends G.GDObject {
     if (kept_start) {
       frame = G.int(info.get('frame'));
     }
-    seats[seat] = id;
+    G.setidx(seats, seat, id);
     G.setidx(info.get('names'), seat, name);
     info.set('joining', G.dict([['id', id], ['seat', seat], ['frame', frame], ['ticks', 0]]));
     this._run_of.set(id, run);
@@ -1698,8 +1698,8 @@ export class WorldLink extends G.GDObject {
     let joining: any = info.get('joining');
     info.set('joining', new G.GDDict());
     let seats: any = info.get('seats');
-    if (G.eq(seats[joining.get('seat')], joining.get('id'))) {
-      seats[joining.get('seat')] = (-1);
+    if (G.eq(G.at(seats, joining.get('seat')), joining.get('id'))) {
+      G.setidx(seats, joining.get('seat'), (-1));
     }
     this._run_of.$erase(joining.get('id'));
     this._frames.$erase(joining.get('id'));

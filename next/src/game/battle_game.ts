@@ -140,11 +140,11 @@ export class BattleGame extends G.GDObject {
     return this.runner.players.$size();
   }
   player_index(seat: any): any {
-    return ((this.slot_of[seat] >= 0) ? this.runner.players.$find(this.slot_of[seat]) : (-1));
+    return ((G.at(this.slot_of, seat) >= 0) ? this.runner.players.$find(G.at(this.slot_of, seat)) : (-1));
   }
   lane_of(seat: any): any {
     let k: any = this.player_index(seat);
-    return ((k >= 0) ? this.runner.player_lane[k] : (-1));
+    return ((k >= 0) ? G.at(this.runner.player_lane, k) : (-1));
   }
   step(inputs: any): any {
     this.events.$clear();
@@ -155,7 +155,7 @@ export class BattleGame extends G.GDObject {
     }
     for (let seat = 0, $e2 = BattleGame.SEATS; seat < $e2; seat++) {
       if ((((this.slot_of[seat] >= 0) && (seat < inputs.$size())) && this.seated[seat])) {
-        by_slot[this.runner.players.$find(this.slot_of[seat])] = inputs[seat];
+        G.setidx(by_slot, this.runner.players.$find(this.slot_of[seat]), inputs[seat]);
       }
     }
     this.runner.step(by_slot);
@@ -172,14 +172,14 @@ export class BattleGame extends G.GDObject {
   _leavings(): any {
     if (this._gone.$has(this.sim.tick)) {
       for (const seat of G.iter(this._gone.get(this.sim.tick))) {
-        if ((this.slot_of[seat] >= 0)) {
-          this.seated[seat] = false;
+        if ((G.at(this.slot_of, seat) >= 0)) {
+          G.setidx(this.seated, seat, false);
         }
       }
     }
     for (let seat = 0, $e3 = BattleGame.SEATS; seat < $e3; seat++) {
       if (((this.slot_of[seat] >= 0) && !this.seated[seat])) {
-        let f: any = this.sim.fighters[this.slot_of[seat]];
+        let f: any = G.at(this.sim.fighters, this.slot_of[seat]);
         f.health_milli = 0;
         f.status = FighterState.Status.KO;
         f.tombstone_hits_left = 0;
@@ -188,20 +188,20 @@ export class BattleGame extends G.GDObject {
     }
   }
   is_seated(seat: any): any {
-    return this.seated[seat];
+    return G.at(this.seated, seat);
   }
   place_of(seat: any): any {
-    if ((this.slot_of[seat] < 0)) {
+    if ((G.at(this.slot_of, seat) < 0)) {
       return G.mem(G.ext('Vector3i'), 'ZERO');
     }
-    let f: any = this.sim.fighters[this.slot_of[seat]];
+    let f: any = G.at(this.sim.fighters, G.at(this.slot_of, seat));
     return new G.V3i(f.pos.x, f.pos.y, f.facing);
   }
   put(seat: any, place: any): any {
-    if ((this.slot_of[seat] < 0)) {
+    if ((G.at(this.slot_of, seat) < 0)) {
       return;
     }
-    let f: any = this.sim.fighters[this.slot_of[seat]];
+    let f: any = G.at(this.sim.fighters, G.at(this.slot_of, seat));
     f.pos = new V2i(place.x, place.y);
     f.facing = place.z;
   }
@@ -237,20 +237,20 @@ export class BattleGame extends G.GDObject {
     return this._empty;
   }
   _stand_down(slot: any): any {
-    let f: any = this.sim.fighters[slot];
+    let f: any = G.at(this.sim.fighters, slot);
     f.health_milli = 0;
     f.status = FighterState.Status.KO;
   }
   owner_before_step(is_host: any, own_seat: any, input: any): any {
     this.events.$clear();
     let o: any = input.order;
-    if ((((o === BattleConfig.ORDER_NONE) || (own_seat < 0)) || !this.seated[own_seat])) {
+    if ((((o === BattleConfig.ORDER_NONE) || (own_seat < 0)) || !G.at(this.seated, own_seat))) {
       return;
     }
     let k: any = this.player_index(own_seat);
     if (is_host) {
       this.runner.give_order(k, o);
-    } else if (((o !== this.runner.orders[k]) && (((o !== this._order_sent) || ((this.sim.tick - this._order_sent_at) >= 60))))) {
+    } else if (((o !== G.at(this.runner.orders, k)) && (((o !== this._order_sent) || ((this.sim.tick - this._order_sent_at) >= 60))))) {
       this._order_sent = o;
       this._order_sent_at = this.sim.tick;
       this._order_notes.$append(G.dict([['k', 'order'], ['o', o]]));
@@ -307,26 +307,26 @@ export class BattleGame extends G.GDObject {
     s.team = BattleRunner.PLAYER_TEAM;
     s.tombstone = true;
     s.refill_on_ko = false;
-    let lane: any = this.runner.player_lane[seat];
+    let lane: any = G.at(this.runner.player_lane, seat);
     let spot: any = ((this.runner.is_attack() ? this.runner.attack_spot_px(lane, 0) : this.runner.hold_spot_px(lane, 0))).sub(new V2i(0, (this.battle.rank_spacing_px * 2)));
-    this.sim.replace_fighter(this.slot_of[seat], s, spot, Facing.from_offset(0, (((this.runner.is_attack() ? this.battle.gate_y_px : this.battle.spawn_y_px)) - spot.y)));
-    this.seated[seat] = true;
-    this.runner.down_ticks[seat] = 0;
+    this.sim.replace_fighter(G.at(this.slot_of, seat), s, spot, Facing.from_offset(0, (((this.runner.is_attack() ? this.battle.gate_y_px : this.battle.spawn_y_px)) - spot.y)));
+    G.setidx(this.seated, seat, true);
+    G.setidx(this.runner.down_ticks, seat, 0);
   }
   _lie_down(seat: any): any {
-    this.seated[seat] = false;
-    let f: any = this.sim.fighters[this.slot_of[seat]];
+    G.setidx(this.seated, seat, false);
+    let f: any = G.at(this.sim.fighters, G.at(this.slot_of, seat));
     f.health_milli = 0;
     f.status = FighterState.Status.KO;
     f.tombstone_hits_left = 0;
     f.bones_ticks = 0;
-    this.runner.down_ticks[seat] = this.battle.tombstone_ticks;
+    G.setidx(this.runner.down_ticks, seat, this.battle.tombstone_ticks);
   }
   owner_drain_notes(is_host: any): any {
     let out: any = this._order_notes;
     this._order_notes = [];
     for (let i = BattleGame.SEATS, $e7 = this.sim.fighters.$size(); i < $e7; i++) {
-      let f: any = this.sim.fighters[i];
+      let f: any = G.at(this.sim.fighters, i);
       let id: any = f.$get_instance_id();
       if (G.eq(this._ids.$get(i, 0), id)) {
         continue;
@@ -343,7 +343,7 @@ export class BattleGame extends G.GDObject {
   }
   owner_apply_note(from: any, n: any): any {
     if (G.eq(n.get('k'), 'order')) {
-      if ((((!this.sim.scripted_monsters && (from >= 0)) && (from < BattleGame.SEATS)) && this.seated[from])) {
+      if ((((!this.sim.scripted_monsters && (from >= 0)) && (from < BattleGame.SEATS)) && G.at(this.seated, from))) {
         this.runner.give_order(from, G.int(n.get('o')));
       }
       return null;
@@ -358,7 +358,7 @@ export class BattleGame extends G.GDObject {
     this._slot_ver.set(slot, G.int(n.get('v')));
     let stats: any = (!G.truthy(n.get('recipe').$is_empty()) ? this.runner.stats_for(n.get('recipe')) : this._empty_seat());
     while ((this.sim.fighters.$size() < slot)) {
-      let hole: any = this.sim.fighters[this.sim.add_fighter(this._empty_seat(), new V2i(BattleGame.AWAY_PX, BattleGame.AWAY_PX), 0)];
+      let hole: any = G.at(this.sim.fighters, this.sim.add_fighter(this._empty_seat(), new V2i(BattleGame.AWAY_PX, BattleGame.AWAY_PX), 0));
       hole.health_milli = 0;
       hole.status = FighterState.Status.KO;
       hole.dormant = true;
@@ -369,7 +369,7 @@ export class BattleGame extends G.GDObject {
     } else {
       this.sim.replace_fighter(slot, stats, new V2i(n.get('x'), n.get('y')), n.get('facing'));
     }
-    let f: any = this.sim.fighters[slot];
+    let f: any = G.at(this.sim.fighters, slot);
     f.dormant = n.get('dormant');
     if (G.truthy(n.get('ko'))) {
       f.health_milli = 0;
@@ -447,7 +447,7 @@ export class BattleGame extends G.GDObject {
     this.sim.gold = saved.get('gold');
     this.sim.events.$clear();
     for (let i = BattleGame.SEATS, $e13 = this.sim.fighters.$size(); i < $e13; i++) {
-      this._ids.set(i, this.sim.fighters[i].$get_instance_id());
+      this._ids.set(i, G.at(this.sim.fighters, i).$get_instance_id());
     }
     return true;
   }
@@ -500,7 +500,7 @@ export class BattleGame extends G.GDObject {
       this.sim.owner_host_target = this.runner.gate;
     }
     for (let i = BattleGame.SEATS, $e16 = this.sim.fighters.$size(); i < $e16; i++) {
-      this._ids.set(i, this.sim.fighters[i].$get_instance_id());
+      this._ids.set(i, G.at(this.sim.fighters, i).$get_instance_id());
     }
   }
 }

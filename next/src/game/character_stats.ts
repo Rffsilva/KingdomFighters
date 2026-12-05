@@ -30,7 +30,7 @@ export class CharacterStats extends G.GDObject {
       for (let k = 0, $e2 = damage.$size(); k < $e2; k++) {
         CharacterStats._add(out, 'Damage', names[k], damage[k], CharacterStats.Fmt.INT);
       }
-      CharacterStats._add(out, 'Damage', G.fmt('Damage bonus (%s)', WeaponReadout.SCHOOL_NAMES[w.school]), rules.school_bonus_hundredths(p, w), CharacterStats.Fmt.HUNDREDTH_PERCENT);
+      CharacterStats._add(out, 'Damage', G.fmt('Damage bonus (%s)', G.at(WeaponReadout.SCHOOL_NAMES, w.school)), rules.school_bonus_hundredths(p, w), CharacterStats.Fmt.HUNDREDTH_PERCENT);
     }
     CharacterStats._add(out, 'Vitals', 'Health', rules.max_health(p), CharacterStats.Fmt.INT);
     CharacterStats._add(out, 'Vitals', 'Health regen a second', (p.health_regen_milli(rules) + p.armor_attribute(AttributeData.Effect.ADD_HEALTH_REGEN)), CharacterStats.Fmt.MILLI);
