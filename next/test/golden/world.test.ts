@@ -18,7 +18,7 @@ describe.skipIf(!haveData)('World parity', () => {
     setup();
     options.extraKeys = true;
   });
-  // Blocked: region data refs scripts (res://scripts/sim/*_fight.gd) the data loader cannot resolve.
+  // Blocked: gd2ts reads s.rank / s.pos on dictionary elements of an untyped loop (world_runner.gd:257).
   blocked('generates the same maps as Godot', () => {
     const failures: string[] = [];
     for (const c of golden.maps) {
@@ -58,7 +58,7 @@ describe.skipIf(!haveData)('World parity', () => {
           const camp = map.camps[s.kill];
           for (let i = 0; i < sim.fighters.length; i++) {
             const f = sim.fighters[i];
-            if (i !== p && f.stats.team !== sim.fighters[p].stats.team && f.pos.div(U).sub(camp.get('center')).length() < camp.get('radius') * 2) sim.hazard_hit(i, 100000000);
+            if (i !== p && f.stats.team !== sim.fighters[p].stats.team && f.pos.div(U).sub(G.mem(camp, 'center')).length() < G.mem(camp, 'radius') * 2) sim.hazard_hit(i, 100000000);
           }
           runner.step();
         }

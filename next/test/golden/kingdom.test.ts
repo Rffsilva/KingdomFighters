@@ -27,7 +27,7 @@ describe.skipIf(!haveData)('KingdomState parity', () => {
   const golden = loadGolden('kingdom');
   beforeAll(() => setup());
   golden.scenarios.forEach((sc: any, n: number) => {
-    // Blocked: gd2ts drops the Dictionary(x) cast (castle_config.gd cost_of), so building costs are 0.
+    // Blocked: gd2ts reads p.id on dictionary elements of an untyped loop (passive_tree_config.gd:46), so tree_buy says unknown.
     blocked(`scenario ${n} (seed ${sc.seed}) follows Godot op by op`, () => {
       const st: any = new KingdomState();
       let check = 0;

@@ -47,8 +47,7 @@ describe.skipIf(!haveData)('Survivor and Battles parity', () => {
     });
   });
   golden.battles.forEach((sc: any, n: number) => {
-    // Blocked: global load() inside a class that has its own load() is emitted as this.load().
-    blocked(`battle ${n}: ${sc.in.mode} threat ${sc.in.threat}`, () => {
+    it(`battle ${n}: ${sc.in.mode} threat ${sc.in.threat}`, () => {
       const battle = G.res('res://data/battles/battle_config.tres');
       const hero = G.res('res://data/presets/barbarian_war_hammer.tres').$duplicate();
       hero.level = 15;
