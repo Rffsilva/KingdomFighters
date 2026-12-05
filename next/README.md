@@ -12,3 +12,6 @@ npm test                      # parity check against the stored Godot trace
 npm run dev                   # the scene
 godot --headless --path .. --script res://tools/trace_dump.gd -- walk test/traces/walk.json   # record a new trace (run from next/)
 ```
+
+## Data (`npm run data`)
+`tools/export_data.gd` writes every `.tres` under `res://data` to `next/data/<path>.json` (2,591 files, 16 MB, not committed). Shape: a resource is `{"$class": "ActionData", "$path": "res://data/...", <every stored property as a key>}`; a resource in its own file is `{"$ref": "res://..."}`; `Vector2i` is `{"$v2i":[x,y]}`, `Vector2` `{"$v2":[x,y]}`, `Rect2i` `{"$r2i":[x,y,w,h]}`, `Color` `{"$color":"#rrggbbaa"}`; enums are integers; packed arrays are arrays. Shared integer helpers: `src/util/int.ts`.
