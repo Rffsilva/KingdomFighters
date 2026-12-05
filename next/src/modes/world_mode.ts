@@ -1,6 +1,6 @@
 // The Open World as a client Mode: WorldGenerator's map (the same land every outing), the WorldRunner (camps that sleep, wake and give chests, field
 // bosses, the god), and the glue world.gd has: Interact at a chest, the castle gate, the Quartermaster, a flame, the god's gate; a fall wakes you at the
-// outpost; messages, the prompt, the minimap and the full map. Rewards (loot, XP) are the account's job and not paid here.
+// outpost; messages, the prompt, the minimap and the full map. Rewards (chests, XP, coins) are paid into the browser save when there is one (rewards.ts).
 import * as G from "../gd/runtime";
 import type { Mode } from "../client/shell";
 import type { ClientInput, Snapshot } from "../client/contract";
@@ -14,6 +14,10 @@ import { monsterLook } from "./monster_look";
 import { presetStats, visibleSnapshot } from "./mode_kit";
 import { WorldPaint } from "./world_paint";
 import { Minimap } from "./minimap";
+import { WorldLoot } from "../sim/world_loot";
+import { GDDict } from "../gd/runtime";
+import type { Save } from "../client/local_save";
+import { gearPool, heroStats, line, lootConfig, nothing, payGold, payLoot, payXp, store } from "./rewards";
 
 const FALL_TICKS = 150;
 const MESSAGE_TICKS = 220;
@@ -26,6 +30,8 @@ export interface WorldOptions {
   preset?: string;
   level?: number;
   seed?: number;
+  /** The saved character and chest: plays as that character and is paid. */
+  save?: Save;
   /** Called when the party walks out through the castle gate. */
   onLeave?: () => void;
 }
@@ -53,6 +59,7 @@ export class WorldMode implements Mode {
   private builder: SnapshotBuilder;
   private regionId: string;
   private lastSnap: Snapshot | null = null;
+  private bankedXp = 0;
   readonly log: string[] = [];
 
   constructor(private opts: WorldOptions = {}) {
@@ -81,13 +88,14 @@ export class WorldMode implements Mode {
     config.arena_half_height = this.map.half_px;
     this.sim = new CombatSim(config, seed);
     this.sim.cache_stats = true;
-    const player = presetStats(this.opts.preset ?? "barbarian_war_hammer", level);
+    const player = this.opts.save ? heroStats(this.opts.save) : presetStats(this.opts.preset ?? "barbarian_war_hammer", level);
     player.refill_on_ko = false;
     this.me = this.sim.add_fighter(player, this.map.spawn, 2);
     this.runner = new WorldRunner(this.map, this.sim, [this.me], level);
     this.paint = new WorldPaint(this.map, arena ? 0.78 : 0.9);
     this.music = String(region.music || "scrapmoor");
     this.fallTicks = 0;
+    this.bankedXp = 0;
     this.cooldown = USE_COOLDOWN;
     this.say(arena ? `${region.name}. The god waits.` : `${region.name}. Follow the paths; a banner marks a camp.`);
     this.minimap.setMap(this.paint.minimap());
@@ -205,8 +213,8 @@ export class WorldMode implements Mode {
     const r = this.runner, m = this.map;
     const chest = r.chest_at(this.me);
     if (chest >= 0) {
-      if (r.open_chest(chest)) this.say("Chest opened. Its loot is paid into your Armory in the full game.");
-    } else if (this.near(m.gate)) { this.say("Back to the courtyard."); this.leave(); if (!this.opts.onLeave) { this.regionId = this.baseRegion(); this.restart(); } }
+      if (r.open_chest(chest)) this.say(this.openedChest(chest));
+    } else if (this.near(m.gate)) { this.bank(); this.say("Back to the courtyard."); this.leave(); if (!this.opts.onLeave) { this.regionId = this.baseRegion(); this.restart(); } }
     else if (!m.arena && this.near(m.quartermaster, 100)) {
       if (r.needs_restock(this.me)) { r.restock(this.me); this.say("Quartermaster: \"Patched up.\""); } else this.say("Quartermaster: \"You look fine to me.\"");
     } else if (!m.arena && r.flame_spot(this.me) >= 0 && this.flameHere() >= 0) {
@@ -221,6 +229,39 @@ export class WorldMode implements Mode {
     } else if (this.near(m.mast, 140)) { this.minimap.revealAll(); r.mast_lit = true; this.say("From the top of the Mast you can see every camp on the moor."); }
   }
 
+  /** The chest's loot into the save, rolled as world.gd does (a god's, a field boss's with its unique, a camp's). */
+  private openedChest(k: number): string {
+    const save = this.opts.save;
+    if (!save) return "Chest opened.";
+    const camp = this.map.camps[k], sheet = save.sheet, stats = sheet.fighter_stats();
+    const level = this.map.monster_level, seed = this.opts.seed ?? (this.region.layout_seed || 1);
+    let loot;
+    if (camp.$has("god")) loot = WorldLoot.god_chest(this.region, lootConfig(), gearPool(), level, sheet.archetype, seed, stats, 0, new GDDict());
+    else {
+      let boss = "";
+      if (camp.$has("boss")) for (const sp of camp.get("spawns")) if (String(sp.get("rank")) === "boss") boss = String(sp.get("unit"));
+      loot = WorldLoot.camp_chest(this.region, lootConfig(), gearPool(), level, sheet.archetype, seed, k, !!camp.get("fighter"), stats, camp.$has("boss"), boss, 0, this.runner.is_hard(k), new GDDict());
+    }
+    const paid = payLoot(save, loot);
+    store(save);
+    return `Chest opened: ${line(paid) || "empty"}`;
+  }
+
+  /** The outing's XP and the coins picked up go to the character and the chest (what is new since the last time). */
+  bank(): string {
+    const save = this.opts.save;
+    if (!save) return "";
+    const p = nothing();
+    p.xp = Math.max(0, Number(this.runner.xp) - this.bankedXp);
+    this.bankedXp += p.xp;
+    p.levels = payXp(save, p.xp);
+    p.gold = Math.max(0, Number(this.sim.gold ?? 0));
+    payGold(save, p.gold);
+    this.sim.gold = 0;
+    store(save);
+    return line(p);
+  }
+
   private baseRegion(): string { return this.regionId.endsWith("_arena") || this.regionId === "sky_roost" ? this.baseOf(this.regionId) : this.regionId; }
   private baseOf(arena: string): string {
     const zones = ["scrapmoor", "barrowfields", "ember_marches", "warcamp", "cinderspine", "deepmoss"];
@@ -231,6 +272,7 @@ export class WorldMode implements Mode {
     const arena = this.region.arena;
     if (!arena) { this.say(`The ${this.region.gate_name} is sealed. What waits beyond is not yet awake.`); return; }
     this.regionId = String(arena.resource_path.split("/").pop()!.replace(".tres", ""));
+    this.bank();
     this.restart();
     this.fade = 1;
   }

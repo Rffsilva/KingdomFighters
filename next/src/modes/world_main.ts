@@ -3,6 +3,7 @@
 //   &class=<preset id>&level=<n>&seed=<n>&renderer=webgpu
 import { Shell } from "../client/shell";
 import { startPreset } from "./registry";
+import { pageSave } from "./rewards";
 import { WorldMode } from "./world_mode";
 
 const q = new URLSearchParams(location.search);
