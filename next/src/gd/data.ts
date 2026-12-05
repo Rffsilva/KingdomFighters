@@ -52,7 +52,16 @@ export function installData(root: string, classes: Record<string, any>): void {
     return inst;
   };
 
+  // a script used as a resource (res://scripts/sim/morwen_fight.gd): the class generated from it
+  const scriptClass = (p: string): any => {
+    const stem = p.replace(/^.*\//, '').replace(/\.gd$/, '');
+    const name = stem.split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('');
+    const Cls = classes[name];
+    if (!Cls) throw new Error('no class ' + name + ' for script ' + p);
+    return Cls;
+  };
   G.setResolver((p: string) => {
+    if (p.endsWith('.gd')) return scriptClass(p);
     if (built.has(p)) return built.get(p);
     return build(readJson(p));
   });
