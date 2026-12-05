@@ -460,7 +460,7 @@ export class EnemyAi extends G.GDObject {
       return Facing.NONE;
     }
     let d: any = t.pos.sub(f.pos);
-    let v: any = Facing.VECTORS[Facing.from_offset(d.x, d.y)];
+    let v: any = G.at(Facing.VECTORS, Facing.from_offset(d.x, d.y));
     let aside: any = Math.trunc(Math.abs(((d.x * v.y) - (d.y * v.x))) / Facing.SCALE);
     if ((aside <= Math.trunc((((a.projectile.radius + t.stats.radius())) * CombatSim.UNITS_PER_PX) / 2))) {
       return Facing.NONE;
@@ -570,7 +570,7 @@ export class EnemyAi extends G.GDObject {
     }
     let rel: any = f.pos.sub(o.pos);
     let target_r: any = (f.stats.radius() * CombatSim.UNITS_PER_PX);
-    let dir: any = Facing.VECTORS[o.facing];
+    let dir: any = G.at(Facing.VECTORS, o.facing);
     let length: any = (Math.min((CombatSim.spawn_distance_of(o.stats, data) + Math.trunc((data.speed * data.lifetime) / CombatSim.TICKS_PER_SECOND)), max_px) * CombatSim.UNITS_PER_PX);
     if ((data.burst_radius > 0)) {
       let at: any = dir.mul(length).div(Facing.SCALE);
@@ -585,12 +585,12 @@ export class EnemyAi extends G.GDObject {
   static _out_of_zone(f: any, o: any): any {
     let d: any = f.pos.sub(o.pos);
     if (((o.action.projectile != null) && (o.action.area_radius === 0))) {
-      let dir: any = Facing.VECTORS[o.facing];
+      let dir: any = G.at(Facing.VECTORS, o.facing);
       let side: any = ((d.x * (-dir.y)) + (d.y * dir.x));
       let across: any = ((side >= 0) ? new V2i((-dir.y), dir.x) : new V2i(dir.y, (-dir.x)));
       return Facing.from_offset(across.x, across.y);
     }
-    return (!G.eq(d, V2i.ZERO) ? Facing.from_offset(d.x, d.y) : Facing.from_offset((-Facing.VECTORS[o.facing].x), (-Facing.VECTORS[o.facing].y)));
+    return (!G.eq(d, V2i.ZERO) ? Facing.from_offset(d.x, d.y) : Facing.from_offset((-G.at(Facing.VECTORS, o.facing).x), (-G.at(Facing.VECTORS, o.facing).y)));
   }
   static _interruptible_cast(sim: any, f: any): any {
     let specials: any = f.specials();
