@@ -1,0 +1,41 @@
+# next/: the migration spike (Phase 0)
+
+A trial of moving Kingdom Fighters from Godot to PixiJS and TypeScript. Nothing here ships. Plan: the "Migration plan: Kingdom Fighters to PixiJS and TypeScript" doc. Godot ignores this folder (`.gdignore`).
+
+- `src/sim.ts`: the first slice of `scripts/sim/combat_sim.gd`: walking, body separation, the arena clamp. Integer math; `div` truncates toward zero like GDScript.
+- `test/trace_parity.test.ts`: the parity gate. It replays the scenario in `test/traces/walk.json` and compares every fighter on every tick with what Godot did.
+- `src/main.ts`, `index.html`: a PixiJS scene of real sprites moved by the TypeScript sim (`?n=30&renderer=webgl|webgpu&seconds=20`, result in `window.__kf`).
+
+```
+npm install
+npm test                      # parity check against the stored Godot trace
+npm run dev                   # the scene
+godot --headless --path .. --script res://tools/trace_dump.gd -- walk test/traces/walk.json   # record a new trace (run from next/)
+```
+
+## Data (`npm run data`)
+`tools/export_data.gd` writes every `.tres` under `res://data` to `next/data/<path>.json` (2,591 files, 16 MB, not committed). Shape: a resource is `{"$class": "ActionData", "$path": "res://data/...", <every stored property as a key>}`; a resource in its own file is `{"$ref": "res://..."}`; `Vector2i` is `{"$v2i":[x,y]}`, `Vector2` `{"$v2":[x,y]}`, `Rect2i` `{"$r2i":[x,y,w,h]}`, `Color` `{"$color":"#rrggbbaa"}`; enums are integers; packed arrays are arrays. Shared integer helpers: `src/util/int.ts`.
+
+## Menus (DOM over the canvas): `src/ui/`
+All game menus are HTML and CSS over the Pixi canvas, not Pixi drawing. Dev page: `npm run dev`, then `/menus.html#armory` (also `skillBook`, `skillTree`, `castle`, `kingdoms`, `party`, `settings`, `landing`, `trainer`, `weaponMaster`, `blacksmith`, `gambler`, `bank`, `info`, `creator`). Screenshots of all: `node tools/menu_shots.cjs <dir>` with the dev server on port 5199.
+- `stack.ts`: `MenuStack` (windows, back, hint footer that switches between keyboard and pad glyphs). `nav.ts`: spatial focus for arrows, d-pad, left stick; A / B / LB / RB / Start; the pointer moving onto a `[data-f]` control focuses it. Mark every control `data-f`.
+- `kit.ts`: compare card (worn → new, green up / red down, have / need chips), tabs, bars. `theme.css`: ink and gold from `art/style/kingdom.tres`.
+- `screens/`: armory (gear only), skills (Skill book stand, Skill tree), kingdom (castle), lobby (Online Kingdoms, party), settings. They take plain view-model data (`mock.ts` stands in until the Phase 1 data layer); a screen never reads the sim.
+- Rules kept from the Godot menus: one job per NPC, pictures first, details on focus, few words, mouse + pad + keyboard + touch.
+
+## The client (`src/client/`, Phase 4)
+
+The PixiJS game client. It draws a `Snapshot` (`contract.ts`) and returns a `ClientInput`; it never calls into the sim.
+
+- `contract.ts`: the view-model the sim and runners fill each tick (fighters with their paper-doll parts, projectiles, ground telegraphs, props, events, the HUD numbers).
+- `assets.ts`: textures by name (`human/male/body_E`), loose files from `art/` in dev, atlas packs (`packs/manifest.json`, Pixi spritesheet JSON, `names` per pack) loaded on demand or prefetched when idle.
+- `renderer.ts` (layers, camera, depth sort), `character.ts` (layers by the rig numbers, arms and weapon turned by code from an action's phase), `world.ts` (floor, walls, one light with cast shadows, the light overlay), `effects.ts` (hits, projectiles, telegraphs, numbers, shake), `hud.ts`.
+- `input.ts` (keyboard defaults and Xbox pad as in `input_bindings.gd`, touch controls as DOM), `audio.ts` (`sfx.bank` reader, takes, positional, music).
+- `demo.ts`, `sheet.ts`: `client.html` (scripted scene; `?n=40&dark=0.5&shot=1&touch=1`) and `client.html?sheet=1` (every facing and pose on one sheet).
+
+```
+npm run dev      # http://localhost:5173/client.html  (dev serves ../art and ../audio)
+```
+
+## Atlases (`npm run atlas`)
+`tools/pack_atlas.py` packs `art/**/*.png` into lossless WebP spritesheets per content pack (the same `data/packs/packs.json` grouping the Godot web build uses; unlisted pictures and the `core` folders are the pack `core`). Output in `next/build/packs/`: `manifest.json` (`{packs: {id: {sheets, names, prefetch}}, idle}`) and, per pack, `packs/<id>-<n>.webp` + Pixi spritesheet `packs/<id>-<n>.json`. Frame names are the path under `art/` without extension. Transparent margins are trimmed, identical pictures stored once. Today: 31 packs, 81 MB, core 21 MB, 2.5 minutes; 124 random pictures rebuilt from the sheets match the originals pixel for pixel.
