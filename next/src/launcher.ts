@@ -1,7 +1,7 @@
 // The launcher (site index): pick or create your fighter, then choose a mode. Light on purpose: no sim, no data bundle, no Pixi.
 import "./ui/theme.css";
 import { setBase, h } from "./ui/dom";
-import { CLASSES, MODES, loadFighter, saveFighter } from "./modes/registry";
+import { CLASSES, MODES, loadFighter, saveFighter, savedFighter } from "./modes/registry";
 import { registerServiceWorker } from "./client/boot";
 
 setBase("./");
@@ -28,15 +28,19 @@ document.head.append(style);
 
 function render() {
   const save = () => saveFighter(fighter);
+  const saved = savedFighter();
   const nameInput = h("input", { type: "text", value: fighter.name, placeholder: "Name your family", maxlength: "24", "aria-label": "Family name",
     oninput: (e: Event) => { fighter = { ...fighter, name: (e.target as HTMLInputElement).value }; save(); } }) as HTMLInputElement;
   root.replaceChildren(h("div.wrap", null,
     h("h1", null, "Kingdom Fighters"),
     h("p.sub", null, "The new build, side by side with the current game."),
     h("h2", null, "Your fighter"),
+    ...(saved ? [h("div.name", null, h("span", null, `Playing ${saved.name || "Hero"}, ${CLASSES.find((c) => c.id === saved.classId)?.title ?? saved.classId}, level ${saved.level}`),
+      h("button.cls", { onclick: () => { localStorage.removeItem("kf.next.save.v1"); render(); } }, "New fighter"))] : [
+
     h("div.name", null, nameInput),
     h("div.classes", { style: { marginTop: "12px" } }, ...CLASSES.map((c) => h("button.cls" + (c.id === fighter.classId ? ".on" : ""), { onclick: () => { fighter = { ...fighter, classId: c.id }; save(); render(); } },
-      h("img", { src: `icons/archetypes_${c.id}.png`, alt: "", draggable: "false", onerror: "this.style.display=\"none\"" }), c.title))),
+      h("img", { src: `icons/archetypes_${c.id}.png`, alt: "", draggable: "false", onerror: "this.style.display=\"none\"" }), c.title)))]),
     h("h2", null, "Modes"),
     h("div.modes", null, ...[...MODES].sort((a, b) => a.order - b.order).map((m) => m.ready
       ? h("a.mode", { href: m.href, onclick: save }, h("b", null, m.title), h("span", null, m.blurb))
