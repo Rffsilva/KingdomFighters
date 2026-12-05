@@ -117,6 +117,8 @@ export class OnlineRoom {
   /** A running descent (dungeon, Survivors ...) of this player, if one started. */
   descent: OnlineDescent | null = null;
   duel: Duel | null = null;
+  duelReported = false;
+  duelResults: { winner: number; ids: number[] }[] = [];
   descentSetups: { setup: any; ids: number[] }[] = [];
   refusals: string[] = [];
   said: string[] = [];
@@ -151,6 +153,54 @@ export class OnlineRoom {
     link.descent_started.$connect((setup: any, ids: number[]) => this.onDescentStarted(setup, ids));
     link.descent_refused.$connect((why: string) => { this.refusals.push(String(why)); });
     link.server_said.$connect((text: string) => { this.said.push(String(text)); });
+    link.duel_started.$connect((seed: number, ids: number[]) => this.onDuelStarted(seed, ids));
+    link.duel_packet.$connect((packet: string) => this.duel?.receive(packet, Date.now()));
+    link.duel_ended.$connect((winner: number, ids: number[]) => { this.duelResults.push({ winner, ids: [...ids] }); this.duel = null; });
+  }
+
+  /** The fighter a duelist fights as: this player's own code, or the sheet the room holds for the other. */
+  duelFighter(id: number): any {
+    const catalog = G.res('res://data/training_catalog.tres');
+    const base = G.res('res://data/fighters/player.tres');
+    let sheet = id === this.myId ? CharacterSheet.from_code(this.link.my_code, this.opts.rules ?? (CharacterSheet as any)._default_rules()) : this.link.remotes.get(id).sheet;
+    if (!sheet) sheet = this.sheet;
+    return sheet.to_preset(catalog.presets, base);
+  }
+
+  /** The rules of a duel on the dueling ground: the courtyard's walls at fight speed (Courtyard.duel_config). */
+  static duelConfig(): any {
+    const layout = G.res('res://data/kingdom/courtyard.tres');
+    const config = G.res('res://data/sim_config.tres').$duplicate();
+    config.arena_half_width = layout.half_width();
+    config.arena_half_height = layout.half_height();
+    config.walk_speed_increase_percent = 0;
+    config.walk_speed_exempt = [];
+    return config;
+  }
+
+  private onDuelStarted(seed: number, ids: number[]): void {
+    const side = ids.indexOf(this.myId);
+    if (side < 0) return;
+    if (!this.link.remotes.has(ids[1 - side])) { this.link.report_duel(ids[1 - side]); return; }
+    const layout = G.res('res://data/kingdom/courtyard.tres');
+    const presets = [this.duelFighter(ids[0]), this.duelFighter(ids[1])];
+    this.duel = new Duel(seed, side, ids, presets, layout.duel_marks, OnlineRoom.duelConfig());
+    this.duelReported = false;
+  }
+
+  /** One tick of the running duel with this player's packed input (rollback session). Returns whether the sim advanced. */
+  stepDuel(input: number, nowMs = Date.now()): boolean {
+    const d = this.duel;
+    if (!d) return false;
+    this.link.poll();
+    const advanced = d.step(input, nowMs);
+    for (const packet of d.session.outgoing) this.link.send_duel_packet(packet);
+    d.session.outgoing.length = 0;
+    if (d.over() && !this.duelReported) {
+      this.duelReported = true;
+      this.link.report_duel(d.winner_id());
+    }
+    return !!advanced;
   }
 
   /** Runs the room's pump (poll and the 60-tick send) on a timer; the page and the tests use it while no game has the link. */
