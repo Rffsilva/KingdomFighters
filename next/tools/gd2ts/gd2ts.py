@@ -21,7 +21,13 @@ from gdparse import N, parse_file  # noqa: E402
 HAND = {'state_util'}
 
 # Functions left out of the port: file and engine IO of the Godot client (the web client has its own storage).
-SKIP_FUNCS = {'account_store': {'load_saved', 'save', '_saved_dict'}}
+SKIP_FUNCS = {
+    'account_store': {'load_saved', 'save', '_saved_dict'},
+    # mixed logic and widget builders: only the logic is ported
+    'cut_view': {'chip', 'fill'},
+    'stat_marks': {'chip', 'row', 'fill', 'icon_rect', 'named', 'icon', 'bbcode'},
+    'party_role': {'icon'},
+}
 
 RESERVED = {
     'function', 'default', 'new', 'delete', 'let', 'class', 'of', 'export', 'import', 'yield', 'switch', 'case', 'this',
