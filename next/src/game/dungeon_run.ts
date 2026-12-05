@@ -35,10 +35,10 @@ export class DungeonRun extends G.GDObject {
     return (this.depth > 0);
   }
   static random_seed(): any {
-    return ((G.randi() % 999999) + 1);
+    return (G.imod(G.randi(), 999999) + 1);
   }
   static daily_seed(day: any): any {
-    return ((((((day * 7919) + 104729)) * 2654435) % 999983) + 1);
+    return (G.imod(((((day * 7919) + 104729)) * 2654435), 999983) + 1);
   }
   static todays_seed(): any {
     return DungeonRun.daily_seed(Math.trunc(G.int(G.Time.get_unix_time_from_system()) / 86400));

@@ -1135,6 +1135,8 @@ class ClassEmitter:
         if k == 'num':
             if e.isfloat:
                 return repr(e.v)
+            if abs(e.v) > 9007199254740991:
+                return '%dn' % e.v  # beyond 2^53 a number literal would round: a BigInt literal, which G.imul and the bit ops take
             return str(e.v)
         if k == 'str':
             return self.q(e.v)
@@ -1256,6 +1258,11 @@ class ClassEmitter:
             if lt == STR or (l.kind == 'str'):
                 return 'G.fmt(%s, %s)' % (self.expr(l), self.expr(r))
             if lt == INT and rt == INT:
+                ll = l
+                while ll.kind == 'paren':
+                    ll = ll.e
+                if ll.kind == 'call' or (ll.kind == 'bin' and ll.op in ('&', '|', '^', '<<', '>>', '*')):
+                    return 'G.imod(%s, %s)' % (self.expr(l), self.expr(r))  # a hash result may be a BigInt
                 return '(%s %% %s)' % (self.expr(l), self.expr(r))
             if lt in (INT, FLOAT) and rt in (INT, FLOAT):
                 return '(%s %% %s)' % (self.expr(l), self.expr(r))

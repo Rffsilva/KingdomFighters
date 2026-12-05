@@ -447,7 +447,7 @@ export class SurvivorRun extends G.GDObject {
   }
   _roll(n: any): any {
     this._rng = G.band(G.iadd(G.imul(this._rng, 1103515245), 12345), CombatSim.RNG_MASK);
-    return ((G.shr(this._rng, 8)) % Math.max(n, 1));
+    return G.imod((G.shr(this._rng, 8)), Math.max(n, 1));
   }
   save(): any {
     return G.dict([['tick', this.tick], ['act', this.act], ['kills', this.kills], ['shards', this.shards], ['run_level', this.run_level], ['waiting', this.waiting.$duplicate()], ['pull_bonus', this.pull_bonus.$duplicate()], ['seated', this.seated.$duplicate()], ['xp', this.xp], ['bosses_killed', this.bosses_killed], ['boss_kills', this.boss_kills.$duplicate()], ['top_level', this.top_level], ['won', this.won], ['fell', this.fell], ['shard_pos', this.shard_pos.$duplicate()], ['shard_value', this.shard_value.$duplicate()], ['recipes', this.recipes.$duplicate(true)], ['last_boss', this.last_boss], ['rng', this._rng], ['ko_at', this._ko_at.$duplicate()], ['counted', this._counted.$duplicate()], ['base_level', this._base_level]]);

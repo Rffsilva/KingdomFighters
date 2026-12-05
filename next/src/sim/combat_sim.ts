@@ -5646,7 +5646,7 @@ export class CombatSim extends G.GDObject {
   }
   roll_range(lo: any, hi: any): any {
     this.rng_state = G.band(G.iadd(G.imul(this.rng_state, 1103515245), 12345), CombatSim.RNG_MASK);
-    return (lo + ((G.shr(this.rng_state, 16)) % (((hi - lo) + 1))));
+    return (lo + G.imod((G.shr(this.rng_state, 16)), (((hi - lo) + 1))));
   }
   _units_per_tick(px_per_second: any): any {
     return Math.trunc((px_per_second * CombatSim.UNITS_PER_PX) / CombatSim.TICKS_PER_SECOND);

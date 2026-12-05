@@ -69,7 +69,7 @@ export class CharacterStats extends G.GDObject {
   static format(value: any, fmt: any): any {
     const $m3 = fmt;
     if (G.eq($m3, CharacterStats.Fmt.MILLI)) {
-      return G.fmt('%d.%d', [Math.trunc(value / 1000), Math.trunc((Math.abs(value) % 1000) / 100)]);
+      return G.fmt('%d.%d', [Math.trunc(value / 1000), Math.trunc(G.imod(Math.abs(value), 1000) / 100)]);
     } else if (G.eq($m3, CharacterStats.Fmt.HUNDREDTH_PERCENT)) {
       return G.fmt('%s%%', G.String_num((value / 100.0), 1));
     } else if (G.eq($m3, CharacterStats.Fmt.TENTH_PERCENT)) {

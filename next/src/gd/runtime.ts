@@ -64,6 +64,10 @@ export const band = (a: I, b: I): I => bitop(a, b, (x, y) => x & y, (x, y) => x 
 export const bor = (a: I, b: I): I => bitop(a, b, (x, y) => x | y, (x, y) => x | y);
 export const bxor = (a: I, b: I): I => bitop(a, b, (x, y) => x ^ y, (x, y) => x ^ y);
 export const bnot = (a: I): I => (typeof a === 'number' ? -a - 1 : norm(~a));
+export function imod(a: I, b: I): I {
+  if (typeof a === 'number' && typeof b === 'number') return a % b;
+  return norm(big(a) % big(b));
+}
 export function shl(a: I, n: number): I {
   if (typeof a === 'number' && n < 53) {
     const r = a * Math.pow(2, n);

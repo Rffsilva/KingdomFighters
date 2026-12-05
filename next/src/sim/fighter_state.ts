@@ -442,7 +442,7 @@ export class FighterState extends G.GDObject {
     if ((dir_to_it === Facing.NONE)) {
       return true;
     }
-    let steps: any = (Math.abs((dir_to_it - this.facing)) % Facing.COUNT);
+    let steps: any = G.imod(Math.abs((dir_to_it - this.facing)), Facing.COUNT);
     return (Math.min(steps, (Facing.COUNT - steps)) <= this.action.block_arc);
     this.ai_queued = null;
   }

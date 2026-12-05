@@ -47,6 +47,18 @@ for u in units:
     save('boss_' + u, {'seed': 300 + n, 'ticks': 1500, 'input_seed': 11 + n, 'hold': 22, 'driven': [0], 'fighters': [
         player(p, -360, 0, level=30), mob(race, u, 30, 320, 0)]})
 
+# B2: long boss fights: an endless player (huge Health, endless Mana and Super) so every phase, summon and boss clause runs
+n = 0
+for u in units:
+    race = next((r for r in RACES if u.startswith(r + '_')), None)
+    if race is None:
+        continue
+    p = presets[(n * 5 + 3) % len(presets)]
+    n += 1
+    pl = player(p, -360, 0, level=30)
+    pl.update({'infinite': True, 'max_health': 1000000})
+    save('long_' + u, {'seed': 700 + n, 'ticks': 4000, 'input_seed': 41 + n, 'hold': 18, 'driven': [0], 'fighters': [pl, mob(race, u, 30, 320, 0)]})
+
 # C: two players against each other, both driven (each other's team)
 for i in range(0, len(presets), 2):
     a, b = presets[i], presets[(i + 7) % len(presets)]

@@ -120,7 +120,7 @@ export class DeepConfig extends G.Resource {
     return Math.trunc(((Math.trunc(unix / 86400) + 3)) / 7);
   }
   weekly_seed(week: any): any {
-    return ((((((week * 104729) + 7919)) * 2654435) % 999983) + 1);
+    return (G.imod(((((week * 104729) + 7919)) * 2654435), 999983) + 1);
   }
   is_weekly(depth: any, seed_value: any, week: any): any {
     return ((depth === this.weekly_depth) && (seed_value === this.weekly_seed(week)));
