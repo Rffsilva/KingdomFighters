@@ -70,7 +70,7 @@ static func encode_resource(res: Resource) -> Dictionary:
 static func write(path: String, data: Variant) -> void:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var f := FileAccess.open(path, FileAccess.WRITE)
-	f.store_string(JSON.stringify(encode(data)))
+	f.store_string(JSON.stringify(encode(data), "", false))
 	f.close()
 	print("wrote ", path)
 

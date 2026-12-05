@@ -43,7 +43,7 @@ func _export(path: String, out_dir: String) -> void:
 	if res == null:
 		_failed.append(path)
 		return
-	var json := JSON.stringify(_value(res, path), "\t")
+	var json := JSON.stringify(_value(res, path), "\t", false)
 	var rel := path.trim_prefix("res://")
 	var target := out_dir.path_join(rel + ".json")
 	DirAccess.make_dir_recursive_absolute(target.get_base_dir())
