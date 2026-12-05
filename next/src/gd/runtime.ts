@@ -329,6 +329,11 @@ export function is_type(v: any, name: string): boolean {
   const C = classTable[name];
   return C !== undefined && v instanceof C;
 }
+/** String.num(x, decimals): fixed decimals, or the shortest form (up to 14 significant digits) when decimals is -1. */
+export function String_num(x: number, decimals = -1): string {
+  if (decimals >= 0) return x.toFixed(decimals);
+  return String(Number(x.toPrecision(14)));
+}
 const externals: Record<string, any> = {};
 export function setExternal(name: string, impl: any): void {
   externals[name] = impl;
