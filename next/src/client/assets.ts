@@ -13,6 +13,8 @@
 import { Assets, Spritesheet, Texture } from "pixi.js";
 
 export interface PackManifest {
+  /** Pack ids to download in the background once the game is running, in order. */
+  idle?: string[];
   packs: Record<string, { sheets: string[]; names: string[]; /** Load without being asked, after the first frame. */ prefetch?: boolean }>;
 }
 
@@ -33,6 +35,7 @@ export class AssetStore {
   }
 
   async init(manifestUrl = "packs/manifest.json"): Promise<void> {
+    if (new URLSearchParams(location.search).get("packs") === "0") return; // loose files only
     try {
       const r = await fetch(this.base + manifestUrl);
       if (!r.ok) return;

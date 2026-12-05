@@ -58,6 +58,7 @@ export class Renderer {
     host.appendChild(this.app.canvas);
     this.app.canvas.style.touchAction = "none";
     await this.assets.init();
+    if (this.assets.manifest?.idle?.length) this.assets.prefetch(this.assets.manifest.idle);
     this.things.sortableChildren = true;
     this.worldRoot.addChild(this.world.floor, this.world.shadows, this.fx.floor, this.things, this.fx.top);
     this.things.addChild(this.fx.projectileLayer);

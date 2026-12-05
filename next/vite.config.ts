@@ -6,18 +6,20 @@ import { extname, join, normalize } from "node:path";
 // A production build gets its files from the Phase 1 atlas packer instead (packs/manifest.json), so nothing here is bundled.
 const MIME: Record<string, string> = { ".png": "image/png", ".ogg": "audio/ogg", ".bank": "application/octet-stream", ".json": "application/json", ".webp": "image/webp" };
 function repoAssets(): Plugin {
-  const roots: Record<string, string> = { "/art/": "../art/", "/audio/": "../audio/" };
+  // /packs/ is the atlas packer's output (`npm run atlas`): manifest.json at build/packs/, the sheets under build/packs/packs/.
+  const roots: Record<string, string[]> = { "/art/": ["../art/"], "/audio/": ["../audio/"], "/packs/": ["build/packs/packs/", "build/packs/"] };
   const serve = (req: any, res: any, next: any) => {
     const url = decodeURIComponent((req.url ?? "").split("?")[0]);
-    for (const [prefix, dir] of Object.entries(roots)) {
+    for (const [prefix, dirs] of Object.entries(roots)) {
       if (!url.startsWith(prefix)) continue;
-      const file = normalize(join(process.cwd(), dir, url.slice(prefix.length)));
-      if (!file.startsWith(normalize(join(process.cwd(), dir))) || !existsSync(file) || !statSync(file).isFile()) {
-        res.statusCode = 404; res.end("not found"); return;
+      for (const dir of dirs) {
+        const file = normalize(join(process.cwd(), dir, url.slice(prefix.length)));
+        if (!file.startsWith(normalize(join(process.cwd(), dir))) || !existsSync(file) || !statSync(file).isFile()) continue;
+        res.setHeader("Content-Type", MIME[extname(file)] ?? "application/octet-stream");
+        createReadStream(file).pipe(res);
+        return;
       }
-      res.setHeader("Content-Type", MIME[extname(file)] ?? "application/octet-stream");
-      createReadStream(file).pipe(res);
-      return;
+      res.statusCode = 404; res.end("not found"); return;
     }
     next();
   };
