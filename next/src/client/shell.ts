@@ -65,7 +65,10 @@ export class Shell {
     const unlock = () => this.audio.unlock();
     window.addEventListener("keydown", unlock, { once: true });
     window.addEventListener("pointerdown", unlock, { once: true });
-    this.renderer.onEvent = (e) => { if (e.type === "sound") this.audio.play(e.name, e.x !== undefined ? [e.x, e.y ?? 0] : undefined); };
+    this.renderer.onEvent = (e) => {
+      if (e.type === "sound") this.audio.play(e.name, e.x !== undefined ? [e.x, e.y ?? 0] : undefined);
+      else if (e.type === "cue") { this.audio.playCue(e); if (e.sound.startsWith("hit_") || e.sound.startsWith("swing_")) this.audio.setFighting(true); }
+    };
   }
 
   /** The always-present menu button for touch (and the mouse): the pause menu. */
@@ -87,6 +90,7 @@ export class Shell {
       last = now;
       const inp = this.input.poll();
       this.cooldown = Math.max(0, this.cooldown - 1);
+      this.audio.tickFight();
       if (!this.paused && this.cooldown === 0 && inp.pressed.menu) this.pause();
       if (!this.paused) {
         mode.onInput?.(inp);

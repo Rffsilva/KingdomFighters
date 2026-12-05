@@ -173,7 +173,7 @@ export class SoundDirector {
   }
 
   private add(out: Cue[], sound: string, pos: any, volume = 1, pitch = 1, vary = false, delay_ms = 0, from_ms = 0): Cue | null {
-    if (!sound || volume <= 0) return null;
+    if (!sound || volume <= 0 || !pos) return null;
     if (vary && this.spread) {
       pitch *= 1 + ((Math.random() * 2 - 1) * PITCH_SPREAD) / 100;
       volume *= 1 + ((Math.random() * 2 - 1) * VOLUME_SPREAD) / 100;
