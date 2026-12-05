@@ -17,7 +17,7 @@ export class ArchetypeData extends G.Resource {
   starter_specials: any = [];
   starter_supers: any = [];
   shelf(kind: any): any {
-    return [this.starter_specials, this.starter_supers][kind];
+    return G.at([this.starter_specials, this.starter_supers], kind);
   }
   fixed_kit(hands: any = []): any {
     let picks: any = [];
@@ -67,7 +67,7 @@ export class ArchetypeData extends G.Resource {
   }
   can_start_with(w: any): any {
     for (const key of w.required_stats()) {
-      if ((this.starting_stats[CharacterSheet.STAT_KEYS.$find(key)] < w.requirement)) {
+      if ((G.at(this.starting_stats, CharacterSheet.STAT_KEYS.$find(key)) < w.requirement)) {
         return false;
       }
     }

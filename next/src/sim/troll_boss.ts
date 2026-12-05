@@ -290,7 +290,7 @@ export class TrollBoss extends FieldBoss {
   _alive_blobs(): any {
     let n: any = 0;
     for (const s of G.iter(G.at(this.runner.camps, this.camp).get('slots'))) {
-      if ((((!G.eq(s, this.boss) && this.runner.recipes.$has(s)) && G.eq(this.runner.recipes.get(s).rank, 'grease_blob')) && this.runner._alive(s))) {
+      if ((((!G.eq(s, this.boss) && this.runner.recipes.$has(s)) && G.eq(G.mem(this.runner.recipes.get(s), 'rank'), 'grease_blob')) && this.runner._alive(s))) {
         n = (n + 1);
       }
     }

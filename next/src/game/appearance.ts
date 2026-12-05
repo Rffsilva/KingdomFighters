@@ -41,8 +41,8 @@ export class Appearance extends G.Resource {
   static from_dict(d: any, skins: any): any {
     let a: any = new Appearance();
     a.sex = Appearance._pick(d.$get('sex', 0), Appearance.SEX_NAMES.$size(), 0);
-    a.face = Appearance._pick(d.$get('face', 0), Appearance.FACE_NAMES[a.sex].$size(), 0);
-    a.hair = Appearance._pick(d.$get('hair', 0), Appearance.HAIR_NAMES[a.sex].$size(), 0);
+    a.face = Appearance._pick(d.$get('face', 0), G.at(Appearance.FACE_NAMES, a.sex).$size(), 0);
+    a.hair = Appearance._pick(d.$get('hair', 0), G.at(Appearance.HAIR_NAMES, a.sex).$size(), 0);
     a.skin = Appearance._pick(d.$get('skin', Appearance.DEFAULT_SKIN), (skins + 1), Appearance.DEFAULT_SKIN);
     a.hair_color = Appearance._pick(d.$get('hair_color', 0), (Appearance.HAIR_COLOR_NAMES.$size() + 1), 0);
     a.facial_hair = ((a.sex === 0) ? Appearance._pick(d.$get('facial_hair', 0), Appearance.FACIAL_HAIR_NAMES.$size(), 0) : 0);
@@ -67,7 +67,7 @@ export class Appearance extends G.Resource {
     return a;
   }
   _from_old_faces(): any {
-    let old: any = [G.dict([[1, [0, 2, 0]], [2, [2, 0, 1]], [3, [1, 3, 0]], [4, [3, 0, 0]]]), G.dict([[2, [0, 0, 1]], [3, [1, 0, 2]], [4, [0, 0, 3]]])][this.sex];
+    let old: any = G.at([G.dict([[1, [0, 2, 0]], [2, [2, 0, 1]], [3, [1, 3, 0]], [4, [3, 0, 0]]]), G.dict([[2, [0, 0, 1]], [3, [1, 0, 2]], [4, [0, 0, 3]]])], this.sex);
     if (old.$has(this.face)) {
       let to: any = old.get(this.face);
       this.face = to[0];
@@ -112,9 +112,9 @@ export class Appearance extends G.Resource {
     this.$set(part, this.named_count(part, skins));
   }
   face_name(): any {
-    return Appearance.FACE_NAMES[this.sex][this.face];
+    return G.at(G.at(Appearance.FACE_NAMES, this.sex), this.face);
   }
   hair_name(): any {
-    return Appearance.HAIR_NAMES[this.sex][this.hair];
+    return G.at(G.at(Appearance.HAIR_NAMES, this.sex), this.hair);
   }
 }

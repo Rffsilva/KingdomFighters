@@ -64,7 +64,7 @@ export class GearBest extends G.GDObject {
     return (CharacterSheet.armor_weight(c.armor) + (((w != null) ? w.weight : 0)));
   }
   static weight_with(c: any, piece: any, armor_slot: any): any {
-    let current: any = c.armor[armor_slot];
+    let current: any = G.at(c.armor, armor_slot);
     return ((GearBest.carried(c) - ((current ? current.weight : 0))) + ((piece ? piece.weight : 0)));
   }
   static weight_with_weapon(c: any, w: any): any {
@@ -96,7 +96,7 @@ export class GearBest extends G.GDObject {
   }
   static upgrades(c: any, rules: any, item: any): any {
     let k: any = GearBest.slot_of(item);
-    let worn: any = ((k < 1) ? c.weapons[k] : c.armor[(k - 1)]);
+    let worn: any = ((k < 1) ? G.at(c.weapons, k) : G.at(c.armor, (k - 1)));
     let piece: any = ((item instanceof LootItem) ? item.to_instance() : item);
     return (GearBest.is_better(item, worn, GearBest.preferred_cut(c)) && GearBest.wearable(c, rules, k, piece));
   }

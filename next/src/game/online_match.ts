@@ -71,7 +71,7 @@ export class OnlineMatch extends G.GDObject {
       return;
     }
     this.last_round_winner = (G.truthy(down[0]) ? 1 : 0);
-    this.wins[this.last_round_winner] = (this.wins[this.last_round_winner] + 1);
+    G.setidx(this.wins, this.last_round_winner, (G.at(this.wins, this.last_round_winner) + 1));
   }
   match_winner(): any {
     for (let side = 0, $e2 = 2; side < $e2; side++) {

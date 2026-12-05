@@ -31,7 +31,7 @@ export function installData(root: string, classes: Record<string, any>): void {
     if ('$v3i' in v) return new G.V3i(v.$v3i[0], v.$v3i[1], v.$v3i[2]);
     if ('$r2i' in v) return new G.R2i(new G.V2i(v.$r2i[0], v.$r2i[1]), new G.V2i(v.$r2i[2], v.$r2i[3]));
     if ('$v2' in v) return new G.V2f(v.$v2[0], v.$v2[1]);
-    if ('$color' in v) return new G.Color();
+    if ('$color' in v) return G.Color.html(v.$color);
     if ('$class' in v) return build(v);
     const d = new G.GDDict();
     for (const k of Object.keys(v)) d.set(k, convert(v[k]));

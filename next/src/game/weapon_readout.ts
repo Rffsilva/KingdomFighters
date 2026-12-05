@@ -36,7 +36,7 @@ export class WeaponReadout extends G.GDObject {
       }
       return text;
     }
-    text = G.fmt('%s: %s grows its damage %s%% a point', [WeaponReadout.SCHOOL_NAMES[w.school], WeaponReadout.STAT_NAMES.get(w.school_stat()), G.String_num((rules.school_damage_tenths_per_point / 10.0), 1)]);
+    text = G.fmt('%s: %s grows its damage %s%% a point', [G.at(WeaponReadout.SCHOOL_NAMES, w.school), WeaponReadout.STAT_NAMES.get(w.school_stat()), G.String_num((rules.school_damage_tenths_per_point / 10.0), 1)]);
     if ((w.spell_power > 0)) {
       text = (text + ('\n' + WeaponReadout.spell_power_text(w, rules)));
     }

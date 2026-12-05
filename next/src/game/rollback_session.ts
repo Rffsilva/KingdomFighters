@@ -103,8 +103,8 @@ export class RollbackSession extends G.GDObject {
     let theirs: any = (this._remote.$has(f) ? this._remote.get(f) : NetInput.predict(this._last_remote_input));
     this._used.set(f, theirs);
     let inputs: any = [null, null];
-    inputs[this.local_side] = NetInput.unpack(this._local.$get(f, 0));
-    inputs[(1 - this.local_side)] = NetInput.unpack(theirs);
+    G.setidx(inputs, this.local_side, NetInput.unpack(this._local.$get(f, 0)));
+    G.setidx(inputs, (1 - this.local_side), NetInput.unpack(theirs));
     this.game.step(inputs);
   }
   receive(packet: any, now_ms: any): any {

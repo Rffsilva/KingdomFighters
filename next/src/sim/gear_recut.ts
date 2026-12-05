@@ -16,10 +16,10 @@ export class GearRecut extends G.GDObject {
     if ((piece instanceof LootItem)) {
       return piece.effective_cut();
     }
-    return ((piece instanceof ArmorData) ? piece.cut : '');
+    return ((piece instanceof ArmorData) ? G.mem(piece, 'cut') : '');
   }
   static armor_of(piece: any): any {
-    let base: any = ((piece instanceof LootItem) ? piece.item : piece);
+    let base: any = ((piece instanceof LootItem) ? G.mem(piece, 'item') : piece);
     return ((base instanceof ArmorData) ? base : null);
   }
   static archetype_of(piece: any): any {
@@ -47,7 +47,7 @@ export class GearRecut extends G.GDObject {
     return (GearRecut.TABLE.recut_gold_per_tier * Math.max(1, ((a != null) ? a.tier : 1)));
   }
   static is_unique(piece: any): any {
-    return (G.int(piece.rarity) >= GearRecut.UNIQUE);
+    return (G.int(G.mem(piece, 'rarity')) >= GearRecut.UNIQUE);
   }
   can_recut(piece: any, cut_id: any, free: any = false): any {
     let arch: any = GearRecut.archetype_of(piece);
@@ -77,7 +77,7 @@ export class GearRecut extends G.GDObject {
     if (!free) {
       this.chest.gold = (this.chest.gold - GearRecut.cost(piece));
     }
-    piece.cut = cut_id;
+    G.setmem(piece, 'cut', cut_id);
     return GearRecut.Result.OK;
   }
   constructor(account: any) {

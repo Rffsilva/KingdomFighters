@@ -269,7 +269,7 @@ export class ChestRoller extends G.GDObject {
     let tiers: any = ChestConfig.as_weights(config.tier_row(level));
     let item: any = ChestRoller._pick_from(rng, config, list, tiers, stats);
     if (((item == null) && !list.$is_empty())) {
-      list.$sort_custom(((a: any, b: any) => { return G.cmp('<', a.tier, b.tier); }));
+      list.$sort_custom(((a: any, b: any) => { return G.cmp('<', G.mem(a, 'tier'), G.mem(b, 'tier')); }));
       item = list[0];
     }
     if ((item == null)) {

@@ -296,15 +296,15 @@ export class SkillQuests extends G.GDObject {
     }
     let target: any = slots[0];
     for (const k of slots) {
-      if ((sheet.set_skills[k] == null)) {
+      if ((G.at(sheet.set_skills, k) == null)) {
         target = k;
         break;
       }
     }
-    if ((((sheet.set_skills[target] != null) && (slots.$size() > 1)) && (last === target))) {
+    if ((((G.at(sheet.set_skills, target) != null) && (slots.$size() > 1)) && (last === target))) {
       target = ((slots[0] === last) ? slots[1] : slots[0]);
     }
-    sheet.set_skills[target] = a;
+    G.setidx(sheet.set_skills, target, a);
     return target;
   }
   static learn_earned(sheet: any): any {

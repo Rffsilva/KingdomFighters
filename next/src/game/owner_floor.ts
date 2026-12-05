@@ -49,7 +49,7 @@ export class OwnerFloor extends G.GDObject {
       let late: any = (s >= here);
       let g: any = OwnerSession.make_game(r, initial, s, seat_mode, lead);
       let sess: any = new OwnerSession(g, s, (seat_mode ? DungeonRun.MAX_PARTY : players), p.net.endpoint(s), members, late, 0);
-      sess.roster = ((slot: any) => { return all[slot]; });
+      sess.roster = ((slot: any) => { return G.at(all, slot); });
       p.sessions.$append(sess);
       p.navs.$append(new Navigator(g.map));
       p.gone.$append(late);
@@ -82,20 +82,20 @@ export class OwnerFloor extends G.GDObject {
     }
   }
   static arrive(p: any, s: any): any {
-    p.gone[s] = false;
+    G.setidx(p.gone, s, false);
   }
   static bot(g: any, s: any, players: any, nav: any): any {
     let input: any = new SimInput();
     input.auto_flags = AutoFlags.ALL;
     let sim: any = g.sim;
-    let own: any = g.runner.players[s];
-    let me: any = sim.fighters[own];
+    let own: any = G.at(g.runner.players, s);
+    let me: any = G.at(sim.fighters, own);
     me.mana_milli = (me.max_mana() * 1000);
     let seated: any = g.runner.seated.$size();
     let best: any = (-1);
     let best_gap: any = 0;
     for (let i = seated, $e6 = sim.fighters.$size(); i < $e6; i++) {
-      let m: any = sim.fighters[i];
+      let m: any = G.at(sim.fighters, i);
       if (((((m.status === FighterState.Status.KO) && !m.is_bones())) || m.dormant)) {
         continue;
       }
@@ -108,7 +108,7 @@ export class OwnerFloor extends G.GDObject {
     let mine: any = g.map.room_at(g.runner._tile_of(me));
     if (((best < 0) && (mine >= 0))) {
       for (let i = seated, $e8 = sim.fighters.$size(); i < $e8; i++) {
-        let m: any = sim.fighters[i];
+        let m: any = G.at(sim.fighters, i);
         if (((m.status !== FighterState.Status.KO) && (g.map.room_at(g.runner._tile_of(m)) === mine))) {
           let gap: any = sim.gap_px(me, m);
           if (((best === (-1)) || (gap < best_gap))) {
@@ -118,16 +118,16 @@ export class OwnerFloor extends G.GDObject {
         }
       }
     }
-    let chase: any = (((best >= 0) && (best_gap > 24)) && (((best_gap <= 100) || (((mine >= 0) && (g.map.room_at(g.runner._tile_of(sim.fighters[best])) === mine))))));
+    let chase: any = (((best >= 0) && (best_gap > 24)) && (((best_gap <= 100) || (((mine >= 0) && (g.map.room_at(g.runner._tile_of(G.at(sim.fighters, best))) === mine))))));
     if (((best >= 0) && (best_gap <= 24))) {
-      if (sim.fighters[best].is_bones()) {
-        let toward: any = sim.fighters[best].pos.sub(me.pos);
+      if (G.at(sim.fighters, best).is_bones()) {
+        let toward: any = G.at(sim.fighters, best).pos.sub(me.pos);
         input.move_dir = Facing.from_offset(toward.x, toward.y);
         input.normal = true;
         input.auto_flags = G.band(AutoFlags.ALL, G.bnot(AutoFlags.COMBO));
       }
     } else if (chase) {
-      let d: any = sim.fighters[best].pos.sub(me.pos);
+      let d: any = G.at(sim.fighters, best).pos.sub(me.pos);
       input.move_dir = Facing.from_offset(d.x, d.y);
     } else {
       let goal: any = OwnerFloor._next_room(g, nav, me);
@@ -167,12 +167,12 @@ export class OwnerFloor extends G.GDObject {
     return best;
   }
   static done(p: any, s: any): any {
-    return (p.sessions[s].game.runner.finished || p.sessions[s].game.runner.failed);
+    return (G.at(p.sessions, s).game.runner.finished || G.at(p.sessions, s).game.runner.failed);
   }
   static monsters_alive(g: any): any {
     let n: any = 0;
     for (let i = g.runner.players.$size(), $e11 = g.sim.fighters.$size(); i < $e11; i++) {
-      if ((g.sim.fighters[i].status !== FighterState.Status.KO)) {
+      if ((G.at(g.sim.fighters, i).status !== FighterState.Status.KO)) {
         n = (n + 1);
       }
     }

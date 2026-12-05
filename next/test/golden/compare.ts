@@ -24,6 +24,9 @@ export function diff(actual: any, exp: any, path = '$'): string {
   if ('$v2' in exp) {
     return actual instanceof G.V2i && actual.x === exp.$v2[0] && actual.y === exp.$v2[1] ? '' : `${path}: expected V2i(${exp.$v2}), got ${fmt(actual)}`;
   }
+  if ('$color' in exp) {
+    return actual instanceof G.Color && '#' + actual.to_html(true) === exp.$color ? '' : `${path}: expected Color(${exp.$color}), got ${fmt(actual)}`;
+  }
   if ('$r2' in exp) {
     const e = exp.$r2;
     const ok = actual instanceof G.R2i && actual.position.x === e[0] && actual.position.y === e[1] && actual.size.x === e[2] && actual.size.y === e[3];
@@ -71,6 +74,7 @@ export function diff(actual: any, exp: any, path = '$'): string {
     }
     return '';
   }
+  if (typeof actual === 'function') return ''; // a script reference: the port holds the transpiled class
   if (actual === null || typeof actual !== 'object') return `${path}: expected an object, got ${fmt(actual)}`;
   for (const k of Object.keys(exp)) {
     const d = diff(field(actual, k), exp[k], `${path}.${k}`);

@@ -58,7 +58,7 @@ describe.skipIf(!haveData)('World parity', () => {
           const camp = map.camps[s.kill];
           for (let i = 0; i < sim.fighters.length; i++) {
             const f = sim.fighters[i];
-            if (i !== p && f.stats.team !== sim.fighters[p].stats.team && f.pos.div(U).sub(camp.get('center')).length() < camp.get('radius') * 2) sim.hazard_hit(i, 100000000);
+            if (i !== p && f.stats.team !== sim.fighters[p].stats.team && f.pos.div(U).sub(camp.get('center')).$length() < camp.get('radius') * 2) sim.hazard_hit(i, 100000000);
           }
           runner.step();
         }

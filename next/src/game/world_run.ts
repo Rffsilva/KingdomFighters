@@ -115,7 +115,7 @@ export class WorldRun extends G.GDObject {
   }
   static last_zone(sheet: any): any {
     let n: any = ((sheet != null) ? G.int(sheet.quest_flags.$get('world_last', 0)) : 0);
-    return (((n >= 1) && (n <= WorldRun.REGIONS.$size())) ? WorldRun.REGIONS[(n - 1)] : null);
+    return (((n >= 1) && (n <= WorldRun.REGIONS.$size())) ? G.at(WorldRun.REGIONS, (n - 1)) : null);
   }
   static boss_flag(id: any): any {
     return G.fmt('world_boss_%s', id);

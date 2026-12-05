@@ -10,10 +10,10 @@ import { GearLevels } from './gear_levels';
 
 export class GearInstance extends G.GDObject {
   static is_instance(item: any): any {
-    return ((item != null) && !G.eq(item.source_path, ''));
+    return ((item != null) && !G.eq(G.mem(item, 'source_path'), ''));
   }
   static source_of(item: any): any {
-    return (GearInstance.is_instance(item) ? item.source_path : G.mem(item, 'resource_path'));
+    return (GearInstance.is_instance(item) ? G.mem(item, 'source_path') : G.mem(item, 'resource_path'));
   }
   static base_of(item: any): any {
     if (!GearInstance.is_instance(item)) {

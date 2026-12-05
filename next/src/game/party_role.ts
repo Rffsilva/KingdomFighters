@@ -29,6 +29,6 @@ export class PartyRole extends G.GDObject {
     return false;
   }
   static word(role: any): any {
-    return ['Damage', 'Tank', 'Healer'][role];
+    return G.at(['Damage', 'Tank', 'Healer'], role);
   }
 }

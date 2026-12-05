@@ -16,10 +16,10 @@ export class Duel extends G.GDObject {
   result: any = '';
   reported: any = false;
   me(): any {
-    return this.ids[this.side];
+    return G.at(this.ids, this.side);
   }
   opponent(): any {
-    return this.ids[(1 - this.side)];
+    return G.at(this.ids, (1 - this.side));
   }
   step(local: any, now_ms: any): any {
     return this.session.update(local, now_ms);
@@ -33,7 +33,7 @@ export class Duel extends G.GDObject {
     }
     let w: any = this.match_state.match_winner();
     if ((w !== (-1))) {
-      return this.ids[w];
+      return G.at(this.ids, w);
     }
     return ((this.session.silent_ticks > Duel.TIMEOUT_TICKS) ? this.opponent() : (-2));
   }

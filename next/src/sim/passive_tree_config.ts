@@ -14,13 +14,13 @@ export class PassiveTreeConfig extends G.Resource {
   branch_ids(): any {
     let out: any = [];
     for (const b of this.branches) {
-      out.$append(G.str(G.str(b.id)));
+      out.$append(G.str(G.str(G.mem(b, 'id'))));
     }
     return out;
   }
   branch(id: any): any {
     for (const b of this.branches) {
-      if ((G.str(b.id) === G.str(id))) {
+      if ((G.str(G.mem(b, 'id')) === G.str(id))) {
         return b;
       }
     }
@@ -30,14 +30,14 @@ export class PassiveTreeConfig extends G.Resource {
     let out: any = [];
     for (const p of this.passives) {
       if ((G.str(G.mem(p, 'branch')) === G.str(branch_id))) {
-        out.$append(G.str(G.str(p.id)));
+        out.$append(G.str(G.str(G.mem(p, 'id'))));
       }
     }
     return out;
   }
   passive(id: any): any {
     for (const p of this.passives) {
-      if ((G.str(p.id) === G.str(id))) {
+      if ((G.str(G.mem(p, 'id')) === G.str(id))) {
         return p;
       }
     }

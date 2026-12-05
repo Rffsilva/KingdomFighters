@@ -86,7 +86,7 @@ export class MorwenFight extends GodFight {
   courtiers(): any {
     let n: any = 0;
     for (const s of G.iter(G.at(this.runner.camps, this.camp).get('slots'))) {
-      if ((((!G.eq(s, this.boss) && this.runner.recipes.$has(s)) && G.eq(this.runner.recipes.get(s).rank, 'champion')) && (G.at(this.sim.fighters, s).status !== FighterState.Status.KO))) {
+      if ((((!G.eq(s, this.boss) && this.runner.recipes.$has(s)) && G.eq(G.mem(this.runner.recipes.get(s), 'rank'), 'champion')) && (G.at(this.sim.fighters, s).status !== FighterState.Status.KO))) {
         n = (n + 1);
       }
     }
