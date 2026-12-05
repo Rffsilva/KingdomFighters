@@ -7,8 +7,7 @@ Same Fly app (`kingdom-fighters-server`), region `ams`, volume `kf_data` at `/da
 
 ## What differs
 - 256 MB machine instead of 512 MB (`next/server/fly.toml`), grace period 10 s instead of 40 s (boots in under a second).
-- Realm ops (`realm_*`, siege/attack/defence kits) answer "unavailable" until the Kingdom rules are wired (`RealmEngine`); rewards are paid by the game locally, the server only stores.
-- Vault cleaning is a hand port; the exact game codec (`next/src/game/vaultCodec.ts`) is a second bundle not yet built.
+- Two bundles: `dist/server.cjs` (117 KB, rooms, accounts, vault, cloud save; realm ops answer "unavailable") and `dist/server.game.cjs` (`npm run build:game`, 1.1 MB: adds the ported Kingdom rules for every `realm_*` op, the siege/attack/defence kits and the exact game vault codec). The game bundle needs the exported game data (`npm run data` in next/, `gamedata=DIR`), so shipping it means putting that data in the image (the Dockerfile builds the plain server today). Rewards are paid by the game locally, the server only stores.
 - Party and duel netcode runs between clients; the Node server only relays (owner datagrams, direct-link signals), as the Godot server did.
 
 ## Before the cutover (no production touched)

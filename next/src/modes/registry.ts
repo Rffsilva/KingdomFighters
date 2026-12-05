@@ -1,0 +1,50 @@
+// The list of modes the launcher shows. A mode thread adds ONE entry here when its entry page exists; `ready: false` shows the tile greyed
+// out ("Soon") so the whole game is visible from the start. `href` is relative to the site root (the page the mode starts from).
+export interface ModeEntry {
+  id: string;
+  title: string;
+  /** One line under the title. */
+  blurb: string;
+  href: string;
+  ready: boolean;
+  /** Where it sits in the grid (lower first). */
+  order: number;
+}
+
+export const MODES: ModeEntry[] = [
+  { id: "courtyard", title: "Kingdom", blurb: "The castle courtyard: quests, shops, the keep.", href: "kingdom.html", ready: true, order: 10 },
+  { id: "training", title: "Training Room", blurb: "Spar with a dummy or the AI. Any race, unit and level.", href: "training.html", ready: true, order: 20 },
+  { id: "duel", title: "Duel Pit", blurb: "Best of three against an AI rival.", href: "training.html?mode=duel", ready: true, order: 30 },
+  { id: "wave", title: "Wave Fight", blurb: "Hold out against waves of trolls.", href: "play.html", ready: true, order: 40 },
+  { id: "dungeon", title: "Dungeons", blurb: "Six dungeons of three floors and the Deep, from the Gatekeeper.", href: "kingdom.html?at=gatekeeper", ready: true, order: 50 },
+  { id: "world", title: "Open World", blurb: "Lands, field bosses and gods.", href: "world.html", ready: false, order: 60 },
+  { id: "survivor", title: "Survivor", blurb: "Hordes, cards and soul shards.", href: "survivor.html", ready: false, order: 70 },
+  { id: "battles", title: "Battles", blurb: "Sieges with the Kingdom's army.", href: "battles.html", ready: false, order: 80 },
+  { id: "online", title: "Online", blurb: "Your Kingdom with your friends.", href: "online.html", ready: false, order: 90 },
+];
+
+/** The ten classes and the preset each starts with in the Training Room, Duel Pit and Wave Fight. */
+export const CLASSES: { id: string; title: string; preset: string }[] = [
+  { id: "barbarian", title: "Barbarian", preset: "barbarian_war_hammer" },
+  { id: "gladiator", title: "Gladiator", preset: "gladiator_colosseum_halberd" },
+  { id: "crusader", title: "Crusader", preset: "crusader_dawnbreaker" },
+  { id: "druid", title: "Druid", preset: "druid_thornroot_cudgel" },
+  { id: "wizard", title: "Wizard", preset: "wizard_staff" },
+  { id: "scholar", title: "Scholar", preset: "scholar_litany_scroll" },
+  { id: "cleric", title: "Cleric", preset: "cleric_penitent_lash" },
+  { id: "monk", title: "Monk", preset: "monk_dawnfist_wraps" },
+  { id: "ranger", title: "Ranger", preset: "ranger_kestrel_knives" },
+  { id: "assassin", title: "Assassin", preset: "assassin_rimeblood_kris" },
+];
+
+const KEY = "kf.fighter";
+export interface Fighter { name: string; classId: string }
+export const loadFighter = (): Fighter | null => { try { return JSON.parse(localStorage.getItem(KEY) ?? "null"); } catch { return null; } };
+export const saveFighter = (f: Fighter): void => localStorage.setItem(KEY, JSON.stringify(f));
+/** The preset id a mode should start from: ?class=, else the launcher's pick, else the Barbarian's. */
+export function startPreset(query: URLSearchParams): string {
+  const q = query.get("class");
+  if (q) return q;
+  const f = loadFighter();
+  return CLASSES.find((c) => c.id === f?.classId)?.preset ?? "barbarian_war_hammer";
+}

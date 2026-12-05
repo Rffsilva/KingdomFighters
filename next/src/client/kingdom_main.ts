@@ -6,6 +6,7 @@
 import { KingdomMode } from "../modes/kingdom_mode";
 import { SAVE_KEY, newSheet, writeSave } from "./local_save";
 import { AccountChest } from "../sim/account_chest";
+import { loadFighter } from "../modes/registry";
 import { Shell } from "./shell";
 import type { ClientInput } from "./contract";
 
@@ -19,8 +20,10 @@ async function main() {
   await shell.boot();
   status.textContent = "";
   if (q.get("fresh") === "1") localStorage.removeItem(SAVE_KEY);
-  if (q.has("class") && (q.get("fresh") === "1" || !localStorage.getItem(SAVE_KEY))) {
-    writeSave({ sheet: newSheet(q.get("class")!, Number(q.get("level") ?? 1)), chest: new AccountChest() });
+  // A new character: ?class=, else the launcher's pick (kf.fighter), else a Barbarian.
+  if (q.get("fresh") === "1" || !localStorage.getItem(SAVE_KEY)) {
+    const f = loadFighter();
+    writeSave({ sheet: newSheet(q.get("class") ?? f?.classId ?? "barbarian", Number(q.get("level") ?? 1), f?.name || "Hero"), chest: new AccountChest() });
   }
   const cast = JSON.parse(await (await fetch("bundle/npc_cast.json")).text());
   const mode = new KingdomMode(shell, cast, { theme: num("theme"), floor: num("floor"), deep: num("deep"), seed: num("seed"), at: q.get("at") ?? undefined });
