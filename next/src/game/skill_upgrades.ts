@@ -1379,8 +1379,8 @@ export class SkillUpgrades extends G.GDObject {
     }
     let again: any = null;
     for (let k = (chain.$size() - 1), $e6 = (-1), $s7 = (-1); $s7 > 0 ? k < $e6 : k > $e6; k += $s7) {
-      let c: any = chain[k].$duplicate();
-      c.id = G.str((G.str(chain[k].id) + '_again'));
+      let c: any = G.at(chain, k).$duplicate();
+      c.id = G.str((G.str(G.at(chain, k).id) + '_again'));
       c.startup = Math.min(c.startup, 2);
       c.home_strike = true;
       c.super_cost = 0;

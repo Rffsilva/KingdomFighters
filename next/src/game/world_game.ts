@@ -53,7 +53,7 @@ export class WorldGame extends G.GDObject {
     return stats;
   }
   _stand_down(slot: any): any {
-    let f: any = this.sim.fighters[slot];
+    let f: any = G.at(this.sim.fighters, slot);
     f.health_milli = 0;
     f.status = FighterState.Status.KO;
   }
@@ -86,11 +86,11 @@ export class WorldGame extends G.GDObject {
     }
   }
   place_of(seat: any): any {
-    let f: any = this.sim.fighters[this.runner.players[seat]];
+    let f: any = G.at(this.sim.fighters, G.at(this.runner.players, seat));
     return new G.V3i(f.pos.x, f.pos.y, f.facing);
   }
   put(seat: any, place: any): any {
-    let f: any = this.sim.fighters[this.runner.players[seat]];
+    let f: any = G.at(this.sim.fighters, G.at(this.runner.players, seat));
     f.pos = new V2i(place.x, place.y);
     f.facing = place.z;
   }
@@ -136,13 +136,13 @@ export class WorldGame extends G.GDObject {
     }
   }
   _vacate(seat: any): any {
-    let slot: any = this.runner.players[seat];
-    let blank: any = new FighterState(this._empty[seat], this.sim.rules);
+    let slot: any = G.at(this.runner.players, seat);
+    let blank: any = new FighterState(G.at(this._empty, seat), this.sim.rules);
     blank.pos = new V2i(WorldGame.AWAY_PX, WorldGame.AWAY_PX).mul(CombatSim.UNITS_PER_PX);
     blank.facing = 2;
-    StateUtil.write(this.sim.fighters[slot], StateUtil.read(blank));
+    StateUtil.write(G.at(this.sim.fighters, slot), StateUtil.read(blank));
     this._stand_down(slot);
-    this.runner.seated[seat] = false;
+    G.setidx(this.runner.seated, seat, false);
   }
   sit_at(tick: any, seat: any, stats: any): any {
     if (!this._sits.$has(tick)) {
@@ -156,17 +156,17 @@ export class WorldGame extends G.GDObject {
     }
   }
   _sit(seat: any, stats: any): any {
-    let slot: any = this.runner.players[seat];
+    let slot: any = G.at(this.runner.players, seat);
     stats.team = WorldRunner.PLAYER_TEAM;
     let fresh: any = new FighterState(stats, this.sim.rules);
     fresh.pos = this._arrival(seat).mul(CombatSim.UNITS_PER_PX);
     fresh.facing = 2;
-    StateUtil.write(this.sim.fighters[slot], StateUtil.read(fresh));
-    this.runner.seated[seat] = true;
+    StateUtil.write(G.at(this.sim.fighters, slot), StateUtil.read(fresh));
+    G.setidx(this.runner.seated, seat, true);
   }
   _arrival(seat: any): any {
     for (const p of this.seated_players()) {
-      let f: any = this.sim.fighters[this.runner.players[p]];
+      let f: any = G.at(this.sim.fighters, G.at(this.runner.players, p));
       if (((p !== seat) && (f.status !== FighterState.Status.KO))) {
         return f.pos.div(CombatSim.UNITS_PER_PX).add(new V2i((60 * ((seat + 1))), 0));
       }
@@ -174,7 +174,7 @@ export class WorldGame extends G.GDObject {
     return this.map.spawn.add(new V2i((60 * seat), 0));
   }
   is_seated(seat: any): any {
-    return this.runner.seated[seat];
+    return G.at(this.runner.seated, seat);
   }
   seated_players(): any {
     let out: any = [];
@@ -242,11 +242,11 @@ export class WorldGame extends G.GDObject {
   }
   owner_before_step(_is_host: any, own_seat: any, input: any): any {
     this.events.$clear();
-    if ((((own_seat >= 0) && input.restock) && this.runner.seated[own_seat])) {
-      this.runner.restock_from_pool(this.runner.players[own_seat]);
+    if ((((own_seat >= 0) && input.restock) && G.at(this.runner.seated, own_seat))) {
+      this.runner.restock_from_pool(G.at(this.runner.players, own_seat));
     }
-    if ((((own_seat >= 0) && input.flame) && this.runner.seated[own_seat])) {
-      this.runner.ride_flame(this.runner.players[own_seat]);
+    if ((((own_seat >= 0) && input.flame) && G.at(this.runner.seated, own_seat))) {
+      this.runner.ride_flame(G.at(this.runner.players, own_seat));
     }
   }
   owner_after_step(is_host: any, _own_seat: any): any {
@@ -323,16 +323,16 @@ export class WorldGame extends G.GDObject {
       }
     }
     this.fall_left = G.int(blob.get('fall'));
-    if ((((was_failed && !this.runner.failed) && (own_seat >= 0)) && this.runner.seated[own_seat])) {
-      let f: any = this.sim.fighters[this.runner.players[own_seat]];
-      this.sim.replace_fighter(this.runner.players[own_seat], f.stats, this.map.spawn.add(new V2i((60 * own_seat), 0)), 6);
+    if ((((was_failed && !this.runner.failed) && (own_seat >= 0)) && G.at(this.runner.seated, own_seat))) {
+      let f: any = G.at(this.sim.fighters, G.at(this.runner.players, own_seat));
+      this.sim.replace_fighter(G.at(this.runner.players, own_seat), f.stats, this.map.spawn.add(new V2i((60 * own_seat), 0)), 6);
       this.runner.events.$append(G.dict([['type', 'stood_up']]));
     }
     return true;
   }
   _fill_holes(upto: any): any {
     while ((this.sim.fighters.$size() <= upto)) {
-      let hole: any = this.sim.fighters[this.sim.add_fighter(this._empty_seat(), WorldGame._SLOT_PARKED, 0)];
+      let hole: any = G.at(this.sim.fighters, this.sim.add_fighter(this._empty_seat(), WorldGame._SLOT_PARKED, 0));
       hole.health_milli = 0;
       hole.status = FighterState.Status.KO;
       hole.dormant = true;
@@ -347,7 +347,7 @@ export class WorldGame extends G.GDObject {
   owner_drain_notes(is_host: any): any {
     let out: any = [];
     for (let i = WorldGame.SEATS, $e10 = this.sim.fighters.$size(); i < $e10; i++) {
-      let f: any = this.sim.fighters[i];
+      let f: any = G.at(this.sim.fighters, i);
       let id: any = f.$get_instance_id();
       if (G.eq(this._ids.$get(i, 0), id)) {
         continue;
@@ -378,7 +378,7 @@ export class WorldGame extends G.GDObject {
     } else {
       this.sim.replace_fighter(slot, stats, new V2i(n.get('x'), n.get('y')), n.get('facing'));
     }
-    let f: any = this.sim.fighters[slot];
+    let f: any = G.at(this.sim.fighters, slot);
     f.dormant = n.get('dormant');
     if (G.truthy(n.get('ko'))) {
       f.health_milli = 0;
@@ -420,7 +420,7 @@ export class WorldGame extends G.GDObject {
       return false;
     }
     for (let i = WorldGame.SEATS, $e13 = this.sim.fighters.$size(); i < $e13; i++) {
-      this._ids.set(i, this.sim.fighters[i].$get_instance_id());
+      this._ids.set(i, G.at(this.sim.fighters, i).$get_instance_id());
     }
     return true;
   }

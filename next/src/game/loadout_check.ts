@@ -61,7 +61,7 @@ export class LoadoutCheck extends G.GDObject {
   static fix(sheet: any): any {
     let plan: any = LoadoutCheck._plan(sheet);
     for (const i of plan.keys()) {
-      sheet.set_skills[i] = plan.get(i);
+      G.setidx(sheet.set_skills, i, plan.get(i));
     }
     return plan.$size();
   }
@@ -84,7 +84,7 @@ export class LoadoutCheck extends G.GDObject {
       }
     }
     for (const i of open) {
-      let kind: any = CharacterSheet.SET_KINDS[i];
+      let kind: any = G.at(CharacterSheet.SET_KINDS, i);
       for (const s of sheet.learned(kind)) {
         if ((!G.inop(s, taken) && CharacterSheet.usable(s, in_hand, fighter))) {
           taken.$append(s);

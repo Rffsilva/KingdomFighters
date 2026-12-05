@@ -21,19 +21,19 @@ export class Navigator extends G.GDObject {
     let dist: any = G.packed();
     dist.$resize((w * this.map.size.y));
     dist.$fill((-1));
-    let start: any = this.map.rooms[room].get('rect').$get_center();
+    let start: any = G.at(this.map.rooms, room).get('rect').$get_center();
     let queue: any = [start];
-    dist[((start.y * w) + start.x)] = 0;
+    G.setidx(dist, ((start.y * w) + start.x), 0);
     let head: any = 0;
     while ((head < queue.$size())) {
-      let t: any = queue[head];
+      let t: any = G.at(queue, head);
       head = (head + 1);
       for (const d of [new V2i(1, 0), new V2i((-1), 0), new V2i(0, 1), new V2i(0, (-1))]) {
         let n: any = t.add(d);
-        if (((((((n.x < 0) || (n.y < 0)) || (n.x >= w)) || (n.y >= this.map.size.y)) || !this.map.is_floor(n)) || (dist[((n.y * w) + n.x)] >= 0))) {
+        if (((((((n.x < 0) || (n.y < 0)) || (n.x >= w)) || (n.y >= this.map.size.y)) || !this.map.is_floor(n)) || (G.at(dist, ((n.y * w) + n.x)) >= 0))) {
           continue;
         }
-        dist[((n.y * w) + n.x)] = (dist[((t.y * w) + t.x)] + 1);
+        G.setidx(dist, ((n.y * w) + n.x), (G.at(dist, ((t.y * w) + t.x)) + 1));
         queue.$append(n);
       }
     }
@@ -44,7 +44,7 @@ export class Navigator extends G.GDObject {
     let dist: any = this.field_of(room);
     let w: any = this.map.size.x;
     let best: any = t;
-    let best_d: any = (((((t.x >= 0) && (t.y >= 0)) && (t.x < w)) && (t.y < this.map.size.y)) ? dist[((t.y * w) + t.x)] : (-1));
+    let best_d: any = (((((t.x >= 0) && (t.y >= 0)) && (t.x < w)) && (t.y < this.map.size.y)) ? G.at(dist, ((t.y * w) + t.x)) : (-1));
     if ((best_d < 0)) {
       return t;
     }
@@ -53,7 +53,7 @@ export class Navigator extends G.GDObject {
       if (((((n.x < 0) || (n.y < 0)) || (n.x >= w)) || (n.y >= this.map.size.y))) {
         continue;
       }
-      let dn: any = dist[((n.y * w) + n.x)];
+      let dn: any = G.at(dist, ((n.y * w) + n.x));
       if (((dn >= 0) && (dn < best_d))) {
         best_d = dn;
         best = n;
@@ -67,7 +67,7 @@ export class Navigator extends G.GDObject {
     if (((((t.x < 0) || (t.y < 0)) || (t.x >= w)) || (t.y >= this.map.size.y))) {
       return (-1);
     }
-    return dist[((t.y * w) + t.x)];
+    return G.at(dist, ((t.y * w) + t.x));
   }
   constructor(m: any) {
     super();

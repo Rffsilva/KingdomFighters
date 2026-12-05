@@ -8,7 +8,7 @@ export class GearLevels extends G.GDObject {
   static _c_TABLE: any = undefined;
   static get TABLE(): any { return GearLevels._c_TABLE ??= (G.res('res://data/loot/jewel_table.tres')); }
   static percent(item: any): any {
-    return ((item == null) ? 100 : GearLevels.TABLE.level_percent(item.gear_level));
+    return ((item == null) ? 100 : GearLevels.TABLE.level_percent(G.mem(item, 'gear_level')));
   }
   static average_percent(items: any): any {
     if (items.$is_empty()) {

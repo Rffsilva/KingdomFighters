@@ -65,7 +65,7 @@ export class SurvivorGame extends G.GDObject {
     return new SurvivorCards(sheet, this.cfg, (this._seed + (7919 * ((seat + 1)))));
   }
   _stats_of(seat: any): any {
-    let stats: any = this.cards[seat].stats();
+    let stats: any = G.at(this.cards, seat).stats();
     stats.replica = ((this.owner_own >= 0) && (seat !== this.owner_own));
     stats.refill_on_ko = false;
     stats.team = SurvivorRun.PLAYER_TEAM;
@@ -131,11 +131,11 @@ export class SurvivorGame extends G.GDObject {
     }
   }
   place_of(seat: any): any {
-    let f: any = this.sim.fighters[this.run.players[seat]];
+    let f: any = G.at(this.sim.fighters, G.at(this.run.players, seat));
     return new G.V3i(f.pos.x, f.pos.y, f.facing);
   }
   put(seat: any, place: any): any {
-    let f: any = this.sim.fighters[this.run.players[seat]];
+    let f: any = G.at(this.sim.fighters, G.at(this.run.players, seat));
     f.pos = new V2i(place.x, place.y);
     f.facing = place.z;
   }
@@ -150,7 +150,7 @@ export class SurvivorGame extends G.GDObject {
     return (this.run.won || this.run.fell);
   }
   is_seated(seat: any): any {
-    return this.run.seated[seat];
+    return G.at(this.run.seated, seat);
   }
   seated_players(): any {
     let out: any = [];
@@ -179,7 +179,7 @@ export class SurvivorGame extends G.GDObject {
       if ($m5 === 'magnet') {
         this.run.pull_bonus[k] = (this.run.pull_bonus[k] + this.cfg.magnet_step_px);
       } else if ($m5 === 'heal') {
-        let f: any = this.sim.fighters[this.run.players[k]];
+        let f: any = G.at(this.sim.fighters, this.run.players[k]);
         if ((f.status !== FighterState.Status.KO)) {
           this.sim.heal(f, ((f.max_health() * 10) * this.cfg.heal_percent));
         }
@@ -202,7 +202,7 @@ export class SurvivorGame extends G.GDObject {
       if ((((((((only >= 0) && (k !== only))) || !this.run.seated[k]) || (this.run.waiting[k] <= 0)) || !G.truthy(this.hands[k].$is_empty())) || (this.cards[k] == null))) {
         continue;
       }
-      let f: any = this.sim.fighters[this.run.players[k]];
+      let f: any = G.at(this.sim.fighters, this.run.players[k]);
       let hand: any = this.cards[k].draw(this.run.pull_bonus[k], Math.trunc((f.health_milli * 100) / Math.max((f.max_health() * 1000), 1)));
       this._dirty[k] = true;
       if (hand.$is_empty()) {
@@ -246,8 +246,8 @@ export class SurvivorGame extends G.GDObject {
     for (let k = 0, $e9 = SurvivorGame.SEATS; k < $e9; k++) {
       let one: any = G.idx(state.get('cards'), k);
       if ((one.$is_empty() || !this.run.seated[k])) {
-        if (((this.cards[k] != null) || (this.sim.fighters[this.run.players[k]].stats !== this._empty[k]))) {
-          this.sim.fighters[this.run.players[k]].stats = this._empty[k];
+        if (((this.cards[k] != null) || (G.at(this.sim.fighters, this.run.players[k]).stats !== this._empty[k]))) {
+          G.at(this.sim.fighters, this.run.players[k]).stats = this._empty[k];
         }
         this.cards[k] = null;
       } else if ((((this.cards[k] == null) || this._dirty[k]) || !G.eq(one.get('id'), this._cur_id[k]))) {
@@ -259,7 +259,7 @@ export class SurvivorGame extends G.GDObject {
         this._saved_id[k] = one.get('id');
         this._saved_data[k] = one.get('data');
         this._dirty[k] = false;
-        this.sim.fighters[this.run.players[k]].stats = this._stats_of(k);
+        G.at(this.sim.fighters, this.run.players[k]).stats = this._stats_of(k);
       }
       this.hands[k] = G.idx(state.get('hands'), k).$map(((d: any) => { return SurvivorCards.card_from_dict(d); }));
     }
@@ -277,8 +277,8 @@ export class SurvivorGame extends G.GDObject {
     for (let i = SurvivorGame.SEATS, $e11 = this.sim.fighters.$size(); i < $e11; i++) {
       if (this.run.recipes.$has(i)) {
         let want: any = this.run.stats_for(this.run.recipes.get(i));
-        if ((this.sim.fighters[i].stats !== want)) {
-          this.sim.fighters[i].stats = want;
+        if ((G.at(this.sim.fighters, i).stats !== want)) {
+          G.at(this.sim.fighters, i).stats = want;
         }
       }
     }
@@ -329,37 +329,37 @@ export class SurvivorGame extends G.GDObject {
     }
   }
   _vacate(seat: any): any {
-    let fighter: any = this.sim.fighters[this.run.players[seat]];
-    let blank: any = new FighterState(this._empty[seat], this.sim.rules);
+    let fighter: any = G.at(this.sim.fighters, G.at(this.run.players, seat));
+    let blank: any = new FighterState(G.at(this._empty, seat), this.sim.rules);
     blank.pos = this._away().mul(CombatSim.UNITS_PER_PX);
     blank.facing = SurvivorGame.START_FACING;
     StateUtil.write(fighter, StateUtil.read(blank));
-    fighter.stats = this._empty[seat];
-    this.run.seated[seat] = false;
-    this.run.waiting[seat] = 0;
-    this.cards[seat] = null;
-    this.hands[seat] = [];
-    this._hand_open[seat] = false;
-    this._dirty[seat] = true;
+    fighter.stats = G.at(this._empty, seat);
+    G.setidx(this.run.seated, seat, false);
+    G.setidx(this.run.waiting, seat, 0);
+    G.setidx(this.cards, seat, null);
+    G.setidx(this.hands, seat, []);
+    G.setidx(this._hand_open, seat, false);
+    G.setidx(this._dirty, seat, true);
   }
   _sit(seat: any, sheet: any): any {
-    let fighter: any = this.sim.fighters[this.run.players[seat]];
-    this.cards[seat] = this._new_cards(sheet, seat);
+    let fighter: any = G.at(this.sim.fighters, G.at(this.run.players, seat));
+    G.setidx(this.cards, seat, this._new_cards(sheet, seat));
     let fresh: any = new FighterState(this._stats_of(seat), this.sim.rules);
     fresh.pos = this._arrival(seat).mul(CombatSim.UNITS_PER_PX);
     fresh.facing = SurvivorGame.START_FACING;
     StateUtil.write(fighter, StateUtil.read(fresh));
     fighter.stats = fresh.stats;
-    this.run.seated[seat] = true;
-    this.run.waiting[seat] = 0;
-    this.run.pull_bonus[seat] = 0;
-    this.hands[seat] = [];
-    this._dirty[seat] = true;
+    G.setidx(this.run.seated, seat, true);
+    G.setidx(this.run.waiting, seat, 0);
+    G.setidx(this.run.pull_bonus, seat, 0);
+    G.setidx(this.hands, seat, []);
+    G.setidx(this._dirty, seat, true);
   }
   _arrival(seat: any): any {
     for (const p of this.seated_players()) {
-      if (((p !== this.run.players[seat]) && (this.sim.fighters[p].status !== FighterState.Status.KO))) {
-        return this.sim.fighters[p].pos.div(CombatSim.UNITS_PER_PX).add(new V2i(Math.trunc((SurvivorGame.START_STEP * ((seat + 1))) / 2), 0));
+      if (((p !== G.at(this.run.players, seat)) && (G.at(this.sim.fighters, p).status !== FighterState.Status.KO))) {
+        return G.at(this.sim.fighters, p).pos.div(CombatSim.UNITS_PER_PX).add(new V2i(Math.trunc((SurvivorGame.START_STEP * ((seat + 1))) / 2), 0));
       }
     }
     if ((this.rally.x >= 0)) {
@@ -378,8 +378,8 @@ export class SurvivorGame extends G.GDObject {
   }
   party_spot(): any {
     for (const p of this.seated_players()) {
-      if ((this.sim.fighters[p].status !== FighterState.Status.KO)) {
-        return this.sim.fighters[p].pos.div(CombatSim.UNITS_PER_PX);
+      if ((G.at(this.sim.fighters, p).status !== FighterState.Status.KO)) {
+        return G.at(this.sim.fighters, p).pos.div(CombatSim.UNITS_PER_PX);
       }
     }
     return new V2i((-1), (-1));
@@ -452,7 +452,7 @@ export class SurvivorGame extends G.GDObject {
   }
   owner_before_step(_is_host: any, own_seat: any, input: any): any {
     this.events.$clear();
-    if ((((own_seat < 0) || !this.run.seated[own_seat]) || (this.cards[own_seat] == null))) {
+    if ((((own_seat < 0) || !G.at(this.run.seated, own_seat)) || (G.at(this.cards, own_seat) == null))) {
       this._hand_note(own_seat, false);
       return;
     }
@@ -460,17 +460,17 @@ export class SurvivorGame extends G.GDObject {
     for (let k = 0, $e19 = SurvivorGame.SEATS; k < $e19; k++) {
       picks.$append(((k === own_seat) ? input : null));
     }
-    if (!G.truthy(this.hands[own_seat].$is_empty())) {
-      this.pick_left[own_seat] = (this.pick_left[own_seat] - 1);
-      if (((this.pick_left[own_seat] <= 0) && (input.pick < 1))) {
+    if (!G.truthy(G.at(this.hands, own_seat).$is_empty())) {
+      G.setidx(this.pick_left, own_seat, (G.at(this.pick_left, own_seat) - 1));
+      if (((G.at(this.pick_left, own_seat) <= 0) && (input.pick < 1))) {
         let timed: any = new SimInput();
         timed.pick = 1;
-        picks[own_seat] = timed;
+        G.setidx(picks, own_seat, timed);
       }
     }
     this._pick_cards(picks);
     this._deal_hands(own_seat);
-    this._hand_note(own_seat, !G.truthy(this.hands[own_seat].$is_empty()));
+    this._hand_note(own_seat, !G.truthy(G.at(this.hands, own_seat).$is_empty()));
   }
   _hand_note(seat: any, open: any): any {
     if ((open === this._hand_told)) {
@@ -543,8 +543,8 @@ export class SurvivorGame extends G.GDObject {
     }
     let r: any = w.get('run');
     let gained: any = (G.int(r.get('run_level')) - this.run.run_level);
-    if ((((gained > 0) && (own_seat >= 0)) && this.run.seated[own_seat])) {
-      this.run.waiting[own_seat] = (this.run.waiting[own_seat] + gained);
+    if ((((gained > 0) && (own_seat >= 0)) && G.at(this.run.seated, own_seat))) {
+      G.setidx(this.run.waiting, own_seat, (G.at(this.run.waiting, own_seat) + gained));
     }
     this.run.tick = r.get('tick');
     this.run.act = r.get('act');
@@ -575,13 +575,13 @@ export class SurvivorGame extends G.GDObject {
     return true;
   }
   _stand_up_own(seat: any): any {
-    let f: any = this.sim.fighters[this.run.players[seat]];
+    let f: any = G.at(this.sim.fighters, G.at(this.run.players, seat));
     if ((f.status !== FighterState.Status.KO)) {
       return;
     }
     let mate: any = this.run.nearest_player(f.pos);
-    let at: any = ((mate !== this.run.players[seat]) ? this.sim.fighters[mate].pos.div(CombatSim.UNITS_PER_PX).add(new V2i((60 * ((seat + 1))), 0)) : V2i.ZERO);
-    this.sim.replace_fighter(this.run.players[seat], f.stats, at, f.facing);
+    let at: any = ((mate !== G.at(this.run.players, seat)) ? G.at(this.sim.fighters, mate).pos.div(CombatSim.UNITS_PER_PX).add(new V2i((60 * ((seat + 1))), 0)) : V2i.ZERO);
+    this.sim.replace_fighter(G.at(this.run.players, seat), f.stats, at, f.facing);
   }
   owner_drain_notes(is_host: any): any {
     let out: any = [];
@@ -608,7 +608,7 @@ export class SurvivorGame extends G.GDObject {
     } else if ($m24 === 'hand') {
       if (((G.eq(n.get('seat'), from) && !G.eq(n.get('seat'), this.owner_own)) && (this._hand_ver.$get(from, 0) < G.int(n.get('v'))))) {
         this._hand_ver.set(from, G.int(n.get('v')));
-        this._hand_open[from] = n.get('open');
+        G.setidx(this._hand_open, from, n.get('open'));
       }
     }
     return null;
@@ -621,7 +621,7 @@ export class SurvivorGame extends G.GDObject {
     this._slot_ver.set(slot, G.int(n.get('v')));
     let stats: any = this.run.stats_for(n.get('recipe'));
     while ((this.sim.fighters.$size() < slot)) {
-      let hole: any = this.sim.fighters[this.sim.add_fighter(stats, SurvivorGame.PLACEHOLDER_AT, 0)];
+      let hole: any = G.at(this.sim.fighters, this.sim.add_fighter(stats, SurvivorGame.PLACEHOLDER_AT, 0));
       hole.health_milli = 0;
       hole.status = FighterState.Status.KO;
       hole.dormant = true;
@@ -631,7 +631,7 @@ export class SurvivorGame extends G.GDObject {
     } else {
       this.sim.replace_fighter(slot, stats, new V2i(n.get('x'), n.get('y')), n.get('facing'));
     }
-    this.sim.fighters[slot].dormant = false;
+    G.at(this.sim.fighters, slot).dormant = false;
     this.run.recipes.set(slot, n.get('recipe'));
     this.run._counted.$erase(slot);
     this.run._ko_at.$erase(slot);
@@ -640,18 +640,18 @@ export class SurvivorGame extends G.GDObject {
   }
   _apply_card(from: any, n: any): any {
     let seat: any = n.get('seat');
-    if (((((seat !== from) || (seat === this.owner_own)) || !this.run.seated[seat]) || (this.cards[seat] == null))) {
+    if (((((seat !== from) || (seat === this.owner_own)) || !G.at(this.run.seated, seat)) || (G.at(this.cards, seat) == null))) {
       return;
     }
     if ((this._card_ver.$get(seat, 0) >= G.int(n.get('v')))) {
       return;
     }
     this._card_ver.set(seat, G.int(n.get('v')));
-    this.cards[seat].load(n.get('data'));
-    this.run.pull_bonus[seat] = n.get('pull');
-    let f: any = this.sim.fighters[this.run.players[seat]];
+    G.at(this.cards, seat).load(n.get('data'));
+    G.setidx(this.run.pull_bonus, seat, n.get('pull'));
+    let f: any = G.at(this.sim.fighters, G.at(this.run.players, seat));
     f.stats = this._stats_of(seat);
-    this._dirty[seat] = true;
+    G.setidx(this._dirty, seat, true);
   }
   owner_seat(seat: any, sheet: any, own_seat: any): any {
     this.owner_own = own_seat;

@@ -3841,7 +3841,7 @@ export class CombatSim extends G.GDObject {
     t.push_done = 0;
   }
   static _event(r: any): any {
-    return G.dict([['type', r.get('type')], ['attacker', r.get('attacker')], ['target', r.get('target')], ['action', r.get('action').id], ['poise', r.get('poise')], ['gauge', r.get('action').is_gauge_move]]);
+    return G.dict([['type', r.get('type')], ['attacker', r.get('attacker')], ['target', r.get('target')], ['action', G.mem(r.get('action'), 'id')], ['poise', r.get('poise')], ['gauge', G.mem(r.get('action'), 'is_gauge_move')]]);
   }
   _apply_self_effects(): any {
     for (let i = 0, $e63 = this.fighters.$size(); i < $e63; i++) {

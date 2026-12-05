@@ -14,7 +14,7 @@ export class GearUpgrade extends G.GDObject {
   chest: any = null;
   ranks: any = new G.GDDict();
   next_jewel(piece: any): any {
-    return this.table.jewel_for(piece.gear_level);
+    return this.table.jewel_for(G.mem(piece, 'gear_level'));
   }
   cost(piece: any, extras: any = []): any {
     let out: any = [0, 0, 0];
@@ -22,7 +22,7 @@ export class GearUpgrade extends G.GDObject {
     if ((kind >= 0)) {
       G.setidx(out, kind, (G.at(out, kind) + 1));
     }
-    if (((kind >= 0) && this.table.takes_extras(piece.gear_level))) {
+    if (((kind >= 0) && this.table.takes_extras(G.mem(piece, 'gear_level')))) {
       for (let k = 0, $e1 = Math.min(extras.$size(), out.$size()); k < $e1; k++) {
         out[k] = (out[k] + Math.max(extras[k], 0));
       }
@@ -30,14 +30,14 @@ export class GearUpgrade extends G.GDObject {
     return out;
   }
   chance(piece: any, extras: any = []): any {
-    let base: any = this.table.chance(piece.gear_level, extras);
+    let base: any = this.table.chance(G.mem(piece, 'gear_level'), extras);
     return ((base < 100) ? Math.min((base + PassiveEffects.percent(this.ranks, 'artisan_success')), 100) : base);
   }
   static tier_of(piece: any): any {
-    return ((piece instanceof LootItem) ? G.int(piece.tier()) : G.int(piece.tier));
+    return ((piece instanceof LootItem) ? G.int(piece.tier()) : G.int(G.mem(piece, 'tier')));
   }
   insurance_cost(piece: any): any {
-    return PassiveEffects.less(this.ranks, 'artisan_insure', this.table.insurance_gold(piece.gear_level, GearUpgrade.tier_of(piece)));
+    return PassiveEffects.less(this.ranks, 'artisan_insure', this.table.insurance_gold(G.mem(piece, 'gear_level'), GearUpgrade.tier_of(piece)));
   }
   can_upgrade(piece: any, extras: any = [], insured: any = false): any {
     let kind: any = this.next_jewel(piece);
@@ -71,19 +71,19 @@ export class GearUpgrade extends G.GDObject {
     let premium: any = (insured ? this.insurance_cost(piece) : 0);
     this.chest.gold = (this.chest.gold - premium);
     if ((roll < odds)) {
-      piece.gear_level = G.add(piece.gear_level, 1);
+      G.setmem(piece, 'gear_level', G.add(G.mem(piece, 'gear_level'), 1));
       return GearUpgrade.Result.UPGRADED;
     }
     this.chest.gold = (this.chest.gold + Math.trunc((premium * PassiveEffects.percent(this.ranks, 'artisan_salvage')) / 100));
-    let to: any = this.table.failed_level(piece.gear_level);
+    let to: any = this.table.failed_level(G.mem(piece, 'gear_level'));
     if (((to < 0) && (premium > 0))) {
       return GearUpgrade.Result.SAVED;
     }
     if ((to < 0)) {
-      piece.attributes.$clear();
+      G.mem(piece, 'attributes').$clear();
       return GearUpgrade.Result.DESTROYED;
     }
-    piece.gear_level = to;
+    G.setmem(piece, 'gear_level', to);
     return GearUpgrade.Result.FAILED;
   }
   constructor(jewel_table: any, account: any) {

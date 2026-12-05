@@ -11,38 +11,38 @@ export class GearAttributes extends G.GDObject {
   static _c_TABLE: any = undefined;
   static get TABLE(): any { return GearAttributes._c_TABLE ??= (G.res('res://data/attributes/attribute_table.tres')); }
   static sum(item: any, effect: any): any {
-    if (((item == null) || G.truthy(item.attributes.$is_empty()))) {
+    if (((item == null) || G.truthy(G.mem(item, 'attributes').$is_empty()))) {
       return 0;
     }
     let total: any = 0;
-    for (const code of G.iter(item.attributes)) {
+    for (const code of G.iter(G.mem(item, 'attributes'))) {
       if ((GearAttributes.TABLE.effect_of(code) === effect)) {
         total = (total + GearAttributes.TABLE.value_of(code));
       }
     }
-    if ((((total > 0) && (item instanceof WeaponData)) && G.truthy(item.two_handed))) {
+    if ((((total > 0) && (item instanceof WeaponData)) && G.truthy(G.mem(item, 'two_handed')))) {
       total = Math.trunc((((total * GearAttributes.TABLE.two_handed_percent) + 50)) / 100);
     }
     return total;
   }
   static slots_of(item: any): any {
-    return GearAttributes.TABLE.slots(item.rarity);
+    return GearAttributes.TABLE.slots(G.mem(item, 'rarity'));
   }
   static face_of(item: any): any {
     return ((item instanceof WeaponData) ? AttributeData.Face.WEAPON : AttributeData.Face.ARMOR);
   }
   static tier_of(piece: any): any {
-    return ((piece instanceof LootItem) ? piece.tier() : piece.tier);
+    return ((piece instanceof LootItem) ? piece.tier() : G.mem(piece, 'tier'));
   }
   static summary(items: any): any {
     let totals: any = new G.GDDict();
     let kinds: any = new G.GDDict();
     for (const item of items) {
-      if (((item == null) || G.truthy(item.attributes.$is_empty()))) {
+      if (((item == null) || G.truthy(G.mem(item, 'attributes').$is_empty()))) {
         continue;
       }
       let seen: any = new G.GDDict();
-      for (const code of G.iter(item.attributes)) {
+      for (const code of G.iter(G.mem(item, 'attributes'))) {
         let effect: any = GearAttributes.TABLE.effect_of(code);
         if (!seen.$has(effect)) {
           seen.set(effect, true);

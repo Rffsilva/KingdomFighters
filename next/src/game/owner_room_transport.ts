@@ -17,10 +17,10 @@ export class OwnerRoomTransport extends OwnerTransport {
   _next_message: any = 1;
   _pieces: any = new G.GDDict();
   send(to: any, bytes: any, reliable: any = false): any {
-    if ((((to < 0) || (to >= this.seat_ids.$size())) || (this.seat_ids[to] < 0))) {
+    if ((((to < 0) || (to >= this.seat_ids.$size())) || (G.at(this.seat_ids, to) < 0))) {
       return;
     }
-    let id: any = this.seat_ids[to];
+    let id: any = G.at(this.seat_ids, to);
     if ((!reliable && (bytes.$size() <= OwnerRoomTransport.BIG))) {
       this.link.send_owner_packet(id, ('D' + G.ext('Marshalls').raw_to_base64(bytes)), false, !this.via_room);
       return;

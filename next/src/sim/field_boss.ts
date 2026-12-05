@@ -228,7 +228,7 @@ export class FieldBoss extends G.GDObject {
   _alive_minions(unit_id: any): any {
     let n: any = 0;
     for (const s of G.iter(G.at(this.runner.camps, this.camp).get('slots'))) {
-      if ((((!G.eq(s, this.boss) && this.runner.recipes.$has(s)) && G.eq(this.runner.recipes.get(s).rank, unit_id)) && this.runner._alive(s))) {
+      if ((((!G.eq(s, this.boss) && this.runner.recipes.$has(s)) && G.eq(G.mem(this.runner.recipes.get(s), 'rank'), unit_id)) && this.runner._alive(s))) {
         n = (n + 1);
       }
     }
@@ -236,7 +236,7 @@ export class FieldBoss extends G.GDObject {
   }
   _mud(): any {
     for (const s of G.iter(G.at(this.runner.camps, this.camp).get('slots'))) {
-      if ((((this.runner.recipes.$has(s) && G.eq(this.runner.recipes.get(s).rank, 'piglet')) && (G.at(this.sim.fighters, s).status === FighterState.Status.KO)) && !G.truthy(this.runner.recipes.get(s).$get('mud', false)))) {
+      if ((((this.runner.recipes.$has(s) && G.eq(G.mem(this.runner.recipes.get(s), 'rank'), 'piglet')) && (G.at(this.sim.fighters, s).status === FighterState.Status.KO)) && !G.truthy(this.runner.recipes.get(s).$get('mud', false)))) {
         G.setidx(this.runner.recipes.get(s), 'mud', true);
         this.mud.$append(G.dict([['pos', this._px(s)], ['ticks', FieldBoss.MUD_TICKS]]));
         this.runner.events.$append(G.dict([['type', 'mud'], ['camp', this.camp], ['pos', this._px(s)]]));

@@ -54,8 +54,8 @@ export class WorldBounties extends G.GDObject {
       if ((out.$size() >= map.region.bounty_count)) {
         break;
       }
-      let times: any = (G.eq(p.kind, 'field_boss') ? WorldBounties.BOSS_TIMES : 1);
-      out.$append(WorldBounties._make(map, p.kind, p, (gold * times)));
+      let times: any = (G.eq(G.mem(p, 'kind'), 'field_boss') ? WorldBounties.BOSS_TIMES : 1);
+      out.$append(WorldBounties._make(map, G.mem(p, 'kind'), p, (gold * times)));
     }
     return out;
   }

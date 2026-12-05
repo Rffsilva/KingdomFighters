@@ -20,11 +20,11 @@ export class GearCraft extends G.GDObject {
   chest: any = null;
   stats: any = null;
   static base_of(piece: any): any {
-    return ((piece instanceof LootItem) ? piece.item : piece);
+    return ((piece instanceof LootItem) ? G.mem(piece, 'item') : piece);
   }
   static free_kinds(piece: any): any {
     let held: any = new G.GDDict();
-    for (const code of G.iter(piece.attributes)) {
+    for (const code of G.iter(G.mem(piece, 'attributes'))) {
       held.set(GearCraft.TABLE.kind_of(GearCraft.TABLE.canonical(code)), true);
     }
     let out: any = [];
@@ -36,7 +36,7 @@ export class GearCraft extends G.GDObject {
     return out;
   }
   can_upgrade(piece: any): any {
-    if ((G.int(piece.rarity) >= GearCraft.RARE)) {
+    if ((G.int(G.mem(piece, 'rarity')) >= GearCraft.RARE)) {
       return GearCraft.Result.MAXED;
     }
     if ((G.at(this.chest.jewels, ChestLoot.Jewel.UPGRADE) <= 0)) {
@@ -49,13 +49,13 @@ export class GearCraft extends G.GDObject {
     if ((r !== GearCraft.Result.OK)) {
       return r;
     }
-    piece.attributes.$append(this._roll(new DungeonRng(seed_value), piece));
-    piece.rarity = (G.int(piece.rarity) + 1);
+    G.mem(piece, 'attributes').$append(this._roll(new DungeonRng(seed_value), piece));
+    G.setmem(piece, 'rarity', (G.int(G.mem(piece, 'rarity')) + 1));
     G.setidx(this.chest.jewels, ChestLoot.Jewel.UPGRADE, (G.at(this.chest.jewels, ChestLoot.Jewel.UPGRADE) - 1));
     return GearCraft.Result.OK;
   }
   can_shuffle(piece: any, index: any): any {
-    if (((index < 0) || (index >= piece.attributes.$size()))) {
+    if (((index < 0) || (index >= G.mem(piece, 'attributes').$size()))) {
       return GearCraft.Result.BAD_INDEX;
     }
     if ((G.at(this.chest.jewels, ChestLoot.Jewel.SHUFFLE) <= 0)) {
@@ -68,14 +68,14 @@ export class GearCraft extends G.GDObject {
     if ((r !== GearCraft.Result.OK)) {
       return r;
     }
-    G.setidx(piece.attributes, index, this._roll(new DungeonRng(seed_value), piece));
+    G.setidx(G.mem(piece, 'attributes'), index, this._roll(new DungeonRng(seed_value), piece));
     G.setidx(this.chest.jewels, ChestLoot.Jewel.SHUFFLE, (G.at(this.chest.jewels, ChestLoot.Jewel.SHUFFLE) - 1));
     return GearCraft.Result.OK;
   }
   _roll(rng: any, piece: any): any {
     let kinds: any = GearCraft.free_kinds(piece);
     let base: any = GearCraft.base_of(piece);
-    let lines: any = ChestRoller.lean_lines(base, (G.inop('cut', piece) ? piece.cut : ''), (G.inop('archetype', piece) ? piece.archetype : ''), this.stats);
+    let lines: any = ChestRoller.lean_lines(base, (G.inop('cut', piece) ? G.mem(piece, 'cut') : ''), (G.inop('archetype', piece) ? G.mem(piece, 'archetype') : ''), this.stats);
     let weights: any = new G.GDDict();
     for (let k = 0, $e1 = kinds.$size(); k < $e1; k++) {
       weights.set(k, ChestRoller._attribute_weight(GearCraft.CONFIG, G.at(GearCraft.TABLE.attributes, kinds[k]), lines));

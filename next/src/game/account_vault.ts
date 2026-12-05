@@ -31,7 +31,7 @@ export class AccountVault extends G.GDObject {
     let saved: any = (G.is_type(d.$get('slots', []), 'Array') ? d.$get('slots', []) : []);
     let out: any = [];
     for (const k of G.iter(G.mem(G.ext('CharacterRoster'), 'SLOTS'))) {
-      let entry: any = ((k < saved.$size()) ? saved[k] : null);
+      let entry: any = ((k < saved.$size()) ? G.at(saved, k) : null);
       if (((!G.is_type(entry, 'Dictionary') || (G.str(entry.$get('name', '')).$strip_edges() === '')) || !CharacterSheet.is_current(entry))) {
         out.$append(null);
         continue;
@@ -175,8 +175,8 @@ export class AccountVault extends G.GDObject {
       let sheet: any = CharacterSheet.from_dict(entry);
       let base_level: any = 1;
       let base_xp: any = 0;
-      if (((k < held_slots.$size()) && G.is_type(held_slots[k], 'Dictionary'))) {
-        let before: any = CharacterSheet.from_dict(held_slots[k]);
+      if (((k < held_slots.$size()) && G.is_type(G.at(held_slots, k), 'Dictionary'))) {
+        let before: any = CharacterSheet.from_dict(G.at(held_slots, k));
         if ((before.archetype === sheet.archetype)) {
           base_level = before.level;
           base_xp = before.xp;
@@ -197,8 +197,8 @@ export class AccountVault extends G.GDObject {
         let spare: any = (sheet.spent_points() - CharacterSheet.points_at(sheet.picked(), AccountVault.rules()));
         let s: any = (sheet.stats.$size() - 1);
         while (((spare > 0) && (s >= 0))) {
-          let cut: any = Math.min(sheet.stats[s], spare);
-          sheet.stats[s] = (sheet.stats[s] - cut);
+          let cut: any = Math.min(G.at(sheet.stats, s), spare);
+          G.setidx(sheet.stats, s, (G.at(sheet.stats, s) - cut));
           spare = (spare - cut);
           s = (s - 1);
         }

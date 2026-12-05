@@ -73,7 +73,7 @@ export class PartySession extends G.GDObject {
         }
       }
     }
-    this.silent_ticks[this.local_side] = 0;
+    G.setidx(this.silent_ticks, this.local_side, 0);
     let held_mask: any = ((G.shl(1, G.iadd(G.iadd(NetInput.DIR_BITS, NetInput.BUTTONS.$size()), NetInput.PICK_BITS))) - 1);
     let press_mask: any = G.band(held_mask, G.bnot((G.bor(G.isub(G.shl(1, NetInput.DIR_BITS), 1), G.shl(1, NetInput.HELD_BIT)))));
     this._pending_presses = G.bor(this._pending_presses, G.band(local, press_mask));
@@ -122,13 +122,13 @@ export class PartySession extends G.GDObject {
     }
   }
   confirmed(s: any): any {
-    if (((s === this.local_side) || (((this._final[s] >= 0) && (this._known_both(s) >= this._final[s]))))) {
+    if (((s === this.local_side) || (((G.at(this._final, s) >= 0) && (this._known_both(s) >= G.at(this._final, s)))))) {
       return PartySession.FOREVER;
     }
     return this._known_both(s);
   }
   _known_both(s: any): any {
-    return (this._places_on ? Math.min(this._known[s], this._placed[s]) : this._known[s]);
+    return (this._places_on ? Math.min(G.at(this._known, s), G.at(this._placed, s)) : G.at(this._known, s));
   }
   min_confirmed(): any {
     let low: any = PartySession.FOREVER;
@@ -175,10 +175,10 @@ export class PartySession extends G.GDObject {
     return low;
   }
   finish(side: any, last: any): any {
-    if (((((side === this.local_side) || (side < 0)) || (side >= this.side_count)) || (this._final[side] >= 0))) {
+    if (((((side === this.local_side) || (side < 0)) || (side >= this.side_count)) || (G.at(this._final, side) >= 0))) {
       return;
     }
-    this._final[side] = last;
+    G.setidx(this._final, side, last);
     if (G.truthy(G.has_method(this.game, 'get_up_at'))) {
       this.game.get_up_at(last, side);
     }
@@ -190,23 +190,23 @@ export class PartySession extends G.GDObject {
     if ((((side === this.local_side) || (side < 0)) || (side >= this.side_count))) {
       return;
     }
-    this._final[side] = (-1);
-    this._final_waited[side] = 0;
-    this._from[side] = at;
-    this._remote[side].$clear();
+    G.setidx(this._final, side, (-1));
+    G.setidx(this._final_waited, side, 0);
+    G.setidx(this._from, side, at);
+    G.at(this._remote, side).$clear();
     for (let k = 0, $e6 = this.base_delay; k < $e6; k++) {
-      this._remote[side].set((at + k), 0);
+      G.at(this._remote, side).set((at + k), 0);
     }
-    this._known[side] = at;
-    this._last_input[side] = 0;
-    while (this._remote[side].$has(this._known[side])) {
-      this._known[side] = (this._known[side] + 1);
+    G.setidx(this._known, side, at);
+    G.setidx(this._last_input, side, 0);
+    while (G.at(this._remote, side).$has(G.at(this._known, side))) {
+      G.setidx(this._known, side, (G.at(this._known, side) + 1));
     }
-    this._acked[side] = at;
-    this._remote_place[side].$clear();
-    this._placed[side] = at;
-    this._place_acked[side] = at;
-    this.silent_ticks[side] = 0;
+    G.setidx(this._acked, side, at);
+    G.at(this._remote_place, side).$clear();
+    G.setidx(this._placed, side, at);
+    G.setidx(this._place_acked, side, at);
+    G.setidx(this.silent_ticks, side, 0);
     this._joins = this._joins.$filter(((j: any) => { return !G.eq(G.mem(j, 'side'), side); }));
     this._joins.$append(G.dict([['side', side], ['frame', at], ['started', false], ['provides', provides], ['sent', false]]));
     if ((at < this.frame)) {
@@ -219,12 +219,12 @@ export class PartySession extends G.GDObject {
         if (G.truthy(G.has_method(this.game, 'cancel_sit'))) {
           this.game.cancel_sit(j.get('frame'), side);
         }
-        this._final[side] = 0;
-        this._from[side] = PartySession.NEVER;
-        this._remote[side].$clear();
-        this._known[side] = 0;
-        this._remote_place[side].$clear();
-        this._placed[side] = 0;
+        G.setidx(this._final, side, 0);
+        G.setidx(this._from, side, PartySession.NEVER);
+        G.at(this._remote, side).$clear();
+        G.setidx(this._known, side, 0);
+        G.at(this._remote_place, side).$clear();
+        G.setidx(this._placed, side, 0);
       }
     }
     this._joins = this._joins.$filter(((j: any) => { return (!G.eq(G.mem(j, 'side'), side) || G.truthy(G.mem(j, 'started'))); }));
@@ -268,10 +268,10 @@ export class PartySession extends G.GDObject {
     return G.dict([['frame', best], ['state', this._states.get(best)]]);
   }
   is_seated(side: any): any {
-    return ((this._from[side] !== PartySession.NEVER) && (((this._final[side] < 0) || (this.frame < this._final[side]))));
+    return ((G.at(this._from, side) !== PartySession.NEVER) && (((G.at(this._final, side) < 0) || (this.frame < G.at(this._final, side)))));
   }
   has_finished(side: any): any {
-    return (this._final[side] >= 0);
+    return (G.at(this._final, side) >= 0);
   }
   _offer_snapshots(): any {
     if ((this.pending_rollback >= 0)) {
@@ -385,16 +385,16 @@ export class PartySession extends G.GDObject {
     this._played_events.set(f, texts);
   }
   _input_of(s: any, f: any): any {
-    if ((f < this._from[s])) {
+    if ((f < G.at(this._from, s))) {
       return 0;
     }
-    if (((this._final[s] >= 0) && (f >= this._final[s]))) {
+    if (((G.at(this._final, s) >= 0) && (f >= G.at(this._final, s)))) {
       return 0;
     }
-    if (this._remote[s].$has(f)) {
-      return this._remote[s].get(f);
+    if (G.at(this._remote, s).$has(f)) {
+      return G.at(this._remote, s).get(f);
     }
-    return NetInput.predict(this._last_input[s]);
+    return NetInput.predict(G.at(this._last_input, s));
   }
   receive(packet: any): any {
     let parts: any = packet.$split(';');
@@ -405,7 +405,7 @@ export class PartySession extends G.GDObject {
     if ((((s < 0) || (s >= this.side_count)) || (s === this.local_side))) {
       return;
     }
-    this.silent_ticks[s] = 0;
+    G.setidx(this.silent_ticks, s, 0);
     for (const j of this._joins) {
       if (G.eq(j.get('side'), s)) {
         j.set('started', true);
@@ -414,14 +414,14 @@ export class PartySession extends G.GDObject {
     let start: any = G.int(parts[1]);
     let counts: any = parts[5].$split(',');
     if ((counts.$size() === this.side_count)) {
-      let mine: any = counts[this.local_side].$split('/');
-      this._acked[s] = Math.max(this._acked[s], G.int(mine[0]));
+      let mine: any = G.at(counts, this.local_side).$split('/');
+      G.setidx(this._acked, s, Math.max(G.at(this._acked, s), G.int(mine[0])));
       if ((mine.$size() > 1)) {
-        this._place_acked[s] = Math.max(this._place_acked[s], G.int(mine[1]));
+        G.setidx(this._place_acked, s, Math.max(G.at(this._place_acked, s), G.int(mine[1])));
       }
     }
     if ((G.int(parts[3]) >= 0)) {
-      this._remote_checks[s].set(G.int(parts[3]), G.int(parts[4]));
+      G.at(this._remote_checks, s).set(G.int(parts[3]), G.int(parts[4]));
     }
     if ((parts[6] !== '')) {
       let values: any = parts[6].$split(',');
@@ -429,15 +429,15 @@ export class PartySession extends G.GDObject {
         this._store_remote(s, (start + k), G.int(values[k]));
       }
     }
-    while (this._remote[s].$has(this._known[s])) {
-      this._last_input[s] = this._remote[s].get(this._known[s]);
-      this._known[s] = (this._known[s] + 1);
+    while (G.at(this._remote, s).$has(G.at(this._known, s))) {
+      G.setidx(this._last_input, s, G.at(this._remote, s).get(G.at(this._known, s)));
+      G.setidx(this._known, s, (G.at(this._known, s) + 1));
     }
     if (((counts.$size() === this.side_count) && (parts[6] !== ''))) {
       let their_delay: any = G.sub(G.add(G.add(start, parts[6].$count(',')), 1), G.int(parts[2]));
-      let ahead_here: any = G.sub(this.frame, (G.sub(this._known[s], their_delay)));
-      let ahead_there: any = (G.int(parts[2]) - ((G.int(counts[this.local_side].$split('/')[0]) - this.input_delay)));
-      this._lead[s] = G.sub(ahead_here, ahead_there);
+      let ahead_here: any = G.sub(this.frame, (G.sub(G.at(this._known, s), their_delay)));
+      let ahead_there: any = (G.int(parts[2]) - ((G.int(G.at(counts, this.local_side).$split('/')[0]) - this.input_delay)));
+      G.setidx(this._lead, s, G.sub(ahead_here, ahead_there));
     }
     if ((this._places_on && (parts.$size() >= 8))) {
       let head: any = parts[7].$split(':', true, 1);
@@ -451,25 +451,25 @@ export class PartySession extends G.GDObject {
           }
         }
       }
-      while (this._remote_place[s].$has(this._placed[s])) {
-        this._placed[s] = (this._placed[s] + 1);
+      while (G.at(this._remote_place, s).$has(G.at(this._placed, s))) {
+        G.setidx(this._placed, s, (G.at(this._placed, s) + 1));
       }
     }
   }
   _store_place(s: any, f: any, v: any): any {
-    if (((f < this._placed[s]) || this._remote_place[s].$has(f))) {
+    if (((f < G.at(this._placed, s)) || G.at(this._remote_place, s).$has(f))) {
       return;
     }
-    this._remote_place[s].set(f, v);
+    G.at(this._remote_place, s).set(f, v);
     if ((this._used_place.$has(f) && !G.eq(G.idx(this._used_place.get(f), s), v))) {
       this._mark_wrong(f);
     }
   }
   _store_remote(s: any, f: any, v: any): any {
-    if (((f < this._known[s]) || this._remote[s].$has(f))) {
+    if (((f < G.at(this._known, s)) || G.at(this._remote, s).$has(f))) {
       return;
     }
-    this._remote[s].set(f, v);
+    G.at(this._remote, s).set(f, v);
     if ((this._used.$has(f) && !G.eq(G.idx(this._used.get(f), s), v))) {
       this._mark_wrong(f);
     }
@@ -539,7 +539,7 @@ export class PartySession extends G.GDObject {
     if ((low_ack === PartySession.FOREVER)) {
       low_ack = Math.max(((last + 1) - PartySession.MAX_SENT), 0);
     }
-    let first: any = Math.max(Math.max(low_ack, ((last + 1) - PartySession.MAX_SENT)), this._from[this.local_side]);
+    let first: any = Math.max(Math.max(low_ack, ((last + 1) - PartySession.MAX_SENT)), G.at(this._from, this.local_side));
     let entries: any = [];
     for (let f = first, $e22 = (last + 1); f < $e22; f++) {
       if (!this._local_place.$has(f)) {

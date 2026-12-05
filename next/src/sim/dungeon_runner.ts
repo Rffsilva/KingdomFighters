@@ -122,9 +122,9 @@ export class DungeonRunner extends G.GDObject {
       stats = DungeonRunner.named_fighter_stats(spawn.get('fighter'), race, spawn.get('level'));
     }
     stats.party_scale = G.int(spawn.$get('party', 1));
-    if ((spawn.$has('drop') && G.eq(spawn.get('drop').kind, 'gold'))) {
-      stats.drop_coins = spawn.get('drop').coins;
-      stats.coin_value = spawn.get('drop').value;
+    if ((spawn.$has('drop') && G.eq(G.mem(spawn.get('drop'), 'kind'), 'gold'))) {
+      stats.drop_coins = G.mem(spawn.get('drop'), 'coins');
+      stats.coin_value = G.mem(spawn.get('drop'), 'value');
       stats.drop_potions = G.mem(spawn.get('drop'), 'potions');
     }
     DungeonRunner._curse(stats, curse_list);

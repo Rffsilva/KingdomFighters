@@ -22,7 +22,7 @@ export class WorldSnap extends G.GDObject {
       let saved: any = state.get(name);
       let current: any = obj.$get(name);
       if ((current instanceof DungeonRng)) {
-        current._state = G.mem(saved, 'rng');
+        G.setmem(current, '_state', G.mem(saved, 'rng'));
       } else if (((G.is_type(saved, 'Array') && G.is_type(current, 'Array')) && G.truthy(current.$is_typed()))) {
         let copy: any = current.$duplicate();
         copy.$clear();
@@ -40,7 +40,7 @@ export class WorldSnap extends G.GDObject {
       return v.$duplicate(true);
     }
     if ((v instanceof DungeonRng)) {
-      return G.dict([['rng', v._state]]);
+      return G.dict([['rng', G.mem(v, '_state')]]);
     }
     return v;
   }

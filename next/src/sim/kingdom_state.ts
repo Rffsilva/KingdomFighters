@@ -374,7 +374,7 @@ export class KingdomState extends G.GDObject {
   queued_levels(kind: any, id: any, plot: any): any {
     let n: any = 0;
     for (const o of this.orders) {
-      if ((((G.str(o.kind) === kind) && (G.str(o.id) === G.str(id))) && (G.int(G.mem(o, 'plot')) === plot))) {
+      if ((((G.str(G.mem(o, 'kind')) === kind) && (G.str(G.mem(o, 'id')) === G.str(id))) && (G.int(G.mem(o, 'plot')) === plot))) {
         n = (n + 1);
       }
     }
@@ -615,7 +615,7 @@ export class KingdomState extends G.GDObject {
     let first: any = G.at(this.orders, index);
     let gone: any = [];
     for (const o of this.orders) {
-      if (((((G.str(o.kind) === G.str(first.get('kind'))) && (G.str(o.id) === G.str(first.get('id')))) && (G.int(G.mem(o, 'plot')) === G.int(first.get('plot')))) && (G.int(o.level) >= G.int(first.get('level'))))) {
+      if (((((G.str(G.mem(o, 'kind')) === G.str(first.get('kind'))) && (G.str(G.mem(o, 'id')) === G.str(first.get('id')))) && (G.int(G.mem(o, 'plot')) === G.int(first.get('plot')))) && (G.int(G.mem(o, 'level')) >= G.int(first.get('level'))))) {
         gone.$append(o);
       }
     }
@@ -623,9 +623,9 @@ export class KingdomState extends G.GDObject {
     let gold: any = 0;
     for (const o of gone) {
       let pct: any = ((G.int(o.end) > 0) ? castle.cancel_running_refund_percent : 100);
-      back.set('timber', G.add(back.get('timber'), Math.trunc((G.int(G.mem(o.paid, 'timber')) * pct) / 100)));
-      back.set('stone', G.add(back.get('stone'), Math.trunc((G.int(G.mem(o.paid, 'stone')) * pct) / 100)));
-      gold = (gold + Math.trunc((G.int(o.paid.gold) * pct) / 100));
+      back.set('timber', G.add(back.get('timber'), Math.trunc((G.int(G.mem(G.mem(o, 'paid'), 'timber')) * pct) / 100)));
+      back.set('stone', G.add(back.get('stone'), Math.trunc((G.int(G.mem(G.mem(o, 'paid'), 'stone')) * pct) / 100)));
+      gold = (gold + Math.trunc((G.int(G.mem(G.mem(o, 'paid'), 'gold')) * pct) / 100));
       this.orders.$erase(o);
     }
     this._refund_goods(back, castle);
@@ -1477,9 +1477,9 @@ export class KingdomState extends G.GDObject {
     let grown: any = d.$get('tree', new G.GDDict());
     if ((G.is_type(grown, 'Dictionary') && G.is_type(grown.$get('ranks'), 'Dictionary'))) {
       let ranks: any = new G.GDDict();
-      for (const id of G.iter(grown.ranks)) {
-        if ((KingdomState.TREE.has_passive(G.str(G.str(id))) && (G.int(G.idx(grown.ranks, id)) > 0))) {
-          ranks.set(G.str(id), G.clamp(G.int(G.idx(grown.ranks, id)), 0, PassiveTreeConfig.MAX_RANK));
+      for (const id of G.iter(G.mem(grown, 'ranks'))) {
+        if ((KingdomState.TREE.has_passive(G.str(G.str(id))) && (G.int(G.idx(G.mem(grown, 'ranks'), id)) > 0))) {
+          ranks.set(G.str(id), G.clamp(G.int(G.idx(G.mem(grown, 'ranks'), id)), 0, PassiveTreeConfig.MAX_RANK));
         }
       }
       if (!ranks.$is_empty()) {
@@ -1497,7 +1497,7 @@ export class KingdomState extends G.GDObject {
           break;
         }
         if (((G.inop(id, CastleConfig.OUTBUILDINGS) && (G.int(p.$get('level', 0)) > 0)) && (s.estate_plot_of(id) < 0))) {
-          s.estate.$append(G.dict([['id', G.str(id)], ['level', G.clamp(G.int(p.level), 1, CastleConfig.MAX_OUT_LEVEL)]]));
+          s.estate.$append(G.dict([['id', G.str(id)], ['level', G.clamp(G.int(G.mem(p, 'level')), 1, CastleConfig.MAX_OUT_LEVEL)]]));
         } else {
           s.estate.$append(new G.GDDict());
         }
@@ -1509,7 +1509,7 @@ export class KingdomState extends G.GDObject {
         if ((((G.is_type(o, 'Dictionary') && G.inop(G.str(o.$get('kind', '')), ['castle', 'estate'])) && (G.int(o.$get('level', 0)) > 0)) && (s.orders.$size() < 16))) {
           let paid: any = o.$get('paid', new G.GDDict());
           let pay: any = (G.is_type(paid, 'Dictionary') ? paid : new G.GDDict());
-          s.orders.$append(G.dict([['kind', G.str(o.kind)], ['id', G.str(o.$get('id', ''))], ['level', G.int(o.level)], ['plot', G.int(o.$get('plot', (-1)))], ['base', Math.max(G.int(o.$get('base', 0)), 0)], ['start', Math.max(G.int(o.$get('start', 0)), 0)], ['end', Math.max(G.int(o.$get('end', 0)), 0)], ['paid', G.dict([['timber', Math.max(G.int(pay.$get('timber', 0)), 0)], ['stone', Math.max(G.int(pay.$get('stone', 0)), 0)], ['gold', Math.max(G.int(pay.$get('gold', 0)), 0)]])]]));
+          s.orders.$append(G.dict([['kind', G.str(G.mem(o, 'kind'))], ['id', G.str(o.$get('id', ''))], ['level', G.int(G.mem(o, 'level'))], ['plot', G.int(o.$get('plot', (-1)))], ['base', Math.max(G.int(o.$get('base', 0)), 0)], ['start', Math.max(G.int(o.$get('start', 0)), 0)], ['end', Math.max(G.int(o.$get('end', 0)), 0)], ['paid', G.dict([['timber', Math.max(G.int(pay.$get('timber', 0)), 0)], ['stone', Math.max(G.int(pay.$get('stone', 0)), 0)], ['gold', Math.max(G.int(pay.$get('gold', 0)), 0)]])]]));
         }
       }
     }
@@ -1526,7 +1526,7 @@ export class KingdomState extends G.GDObject {
     if (G.is_type(table, 'Array')) {
       for (const f of G.iter(table)) {
         if ((((G.is_type(f, 'Dictionary') && KingdomState.TRADE.dish_known(G.str(G.str(f.$get('dish', ''))))) && (G.int(f.$get('servings', 0)) > 0)) && (s.feasts.$size() < KingdomState.TRADE.table_max))) {
-          s.feasts.$append(G.dict([['dish', G.str(G.mem(f, 'dish'))], ['servings', Math.min(G.int(f.servings), KingdomState.TRADE.servings)], ['cook', G.str(f.$get('cook', ''))]]));
+          s.feasts.$append(G.dict([['dish', G.str(G.mem(f, 'dish'))], ['servings', Math.min(G.int(G.mem(f, 'servings')), KingdomState.TRADE.servings)], ['cook', G.str(f.$get('cook', ''))]]));
         }
       }
     }
@@ -1600,7 +1600,7 @@ export class KingdomState extends G.GDObject {
       for (const o of G.iter(queue)) {
         if (((G.is_type(o, 'Dictionary') && (G.str(o.$get('kind', '')) === 'yard')) && G.is_type(o.$get('paid'), 'Dictionary'))) {
           for (const good of back.keys()) {
-            back.set(good, G.add(back.get(good), Math.max(G.int(o.paid.$get(good, 0)), 0)));
+            back.set(good, G.add(back.get(good), Math.max(G.int(G.mem(o, 'paid').$get(good, 0)), 0)));
           }
         }
       }
