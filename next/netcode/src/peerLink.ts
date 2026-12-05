@@ -15,8 +15,9 @@ export interface PeerLink {
 export const ICE_SERVERS = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }];
 export const CHANNEL_ID = 1;
 
-const b64 = (s: string): string => Buffer.from(s, "utf8").toString("base64");
-const unb64 = (s: string): string => Buffer.from(s, "base64").toString("utf8");
+// Browser and Node alike (no Buffer in a page).
+const b64 = (s: string): string => { let bin = ""; for (const b of new TextEncoder().encode(s)) bin += String.fromCharCode(b); return btoa(bin); };
+const unb64 = (s: string): string => { const bin = atob(s); return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))); };
 
 type Pc = RTCPeerConnection;
 

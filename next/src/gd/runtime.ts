@@ -363,7 +363,7 @@ export function ext(name: string): any {
   if (!(name in externals)) throw new Error('external class not provided: ' + name);
   return externals[name];
 }
-export const Time = { get_ticks_msec: () => Date.now(), get_unix_time_from_system: () => Date.now() / 1000 };
+export const Time = { get_ticks_msec: () => Date.now(), get_ticks_usec: () => Math.round(performance.now() * 1000), get_unix_time_from_system: () => Date.now() / 1000 };
 export const OS = { get_unix_time: () => Date.now() / 1000 };
 export const Engine = {};
 export class JSON {
@@ -795,8 +795,10 @@ def(SP, '$length', function (this: string) { return this.length; });
 def(SP, '$is_empty', function (this: string) { return this.length === 0; });
 def(SP, '$begins_with', function (this: string, s: string) { return this.startsWith(s); });
 def(SP, '$ends_with', function (this: string, s: string) { return this.endsWith(s); });
-def(SP, '$split', function (this: string, d = '', allowEmpty = true) {
-  const parts = d === '' ? this.split('') : this.split(d);
+def(SP, '$split', function (this: string, d = '', allowEmpty = true, maxsplit = 0) {
+  let parts = d === '' ? this.split('') : this.split(d);
+  // Godot's maxsplit: at most that many splits, the rest of the text stays whole in the last piece.
+  if (maxsplit > 0 && parts.length > maxsplit + 1) parts = [...parts.slice(0, maxsplit), parts.slice(maxsplit).join(d)];
   return allowEmpty ? parts : parts.filter((p) => p !== '');
 });
 def(SP, '$substr', function (this: string, from: number, n = -1) { return n < 0 ? this.substring(from) : this.substring(from, from + n); });
@@ -805,6 +807,7 @@ def(SP, '$to_float', function (this: string) { const n = parseFloat(this); retur
 def(SP, '$to_lower', function (this: string) { return this.toLowerCase(); });
 def(SP, '$to_upper', function (this: string) { return this.toUpperCase(); });
 def(SP, '$find', function (this: string, s: string, from = 0) { return this.indexOf(s, from); });
+def(SP, '$count', function (this: string, s: string) { return s === '' ? 0 : this.split(s).length - 1; });
 def(SP, '$contains', function (this: string, s: string) { return this.includes(s); });
 def(SP, '$join', function (this: string, parts: any[]) { return parts.map(str).join(this); });
 def(SP, '$replace', function (this: string, a: string, b: string) { return this.split(a).join(b); });
