@@ -33,6 +33,7 @@ export function plain(v: any): any {
   if (typeof v !== 'object') return v;
   if (Array.isArray(v)) return v.map(plain);
   if (v instanceof G.V2i) return { x: v.x, y: v.y };
+  if (v instanceof G.R2i) return { x: v.position.x, y: v.position.y, w: v.size.x, h: v.size.y };
   if (v instanceof G.Color) return { $color: '#' + v.to_html(true) };
   if (v instanceof G.GDDict) {
     const allStr = v.keys().every((k: any) => typeof k === 'string');
