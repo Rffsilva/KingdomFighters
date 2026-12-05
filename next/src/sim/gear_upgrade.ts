@@ -20,7 +20,7 @@ export class GearUpgrade extends G.GDObject {
     let out: any = [0, 0, 0];
     let kind: any = this.next_jewel(piece);
     if ((kind >= 0)) {
-      out[kind] = (out[kind] + 1);
+      G.setidx(out, kind, (G.at(out, kind) + 1));
     }
     if (((kind >= 0) && this.table.takes_extras(piece.gear_level))) {
       for (let k = 0, $e1 = Math.min(extras.$size(), out.$size()); k < $e1; k++) {
@@ -44,7 +44,7 @@ export class GearUpgrade extends G.GDObject {
     if ((kind < 0)) {
       return GearUpgrade.Result.MAXED;
     }
-    if ((this.chest.jewels[kind] === 0)) {
+    if ((G.at(this.chest.jewels, kind) === 0)) {
       return GearUpgrade.Result.NO_JEWEL;
     }
     let need: any = this.cost(piece, extras);

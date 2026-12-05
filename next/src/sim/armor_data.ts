@@ -60,10 +60,10 @@ export class ArmorData extends G.Resource {
     return Math.trunc((((value * growth) * ((100 + attribute))) * level) / 1000000);
   }
   required_stats(): any {
-    return ArmorData.TYPE_STATS[this.armor_type];
+    return G.at(ArmorData.TYPE_STATS, this.armor_type);
   }
   static type_name(t: any): any {
-    return ArmorData.TYPE_NAMES[t];
+    return G.at(ArmorData.TYPE_NAMES, t);
   }
   requirement_text(): any {
     let parts: any = [];

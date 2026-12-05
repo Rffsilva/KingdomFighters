@@ -387,6 +387,7 @@ export class GDDict {
   $hash(): number { return 0; }
   $assign(o: GDDict): void { this.$clear(); this.$merge(o, true); }
 }
+export const dict_cast = (d: any): any => d;
 export const dict = (entries: [any, any][]): GDDict => new GDDict(entries);
 export const Dictionary = GDDict;
 

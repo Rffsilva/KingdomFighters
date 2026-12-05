@@ -96,14 +96,14 @@ export class DungeonRunner extends G.GDObject {
     return G.bxor(G.bxor(G.bxor((G.fmt('%s|%s|%s|%d|%d|%s|%s', [parts, this.finished, this.failed, this.kills, this._called, this.kill_xp, this._eggs])).$hash(), (G.fmt('%s', [this.seated])).$hash()), G.iadd(G.imul(this.ticks, 31), this.clear_ticks)), G.iadd(G.iadd(G.iadd(G.imul(this.roam_at.x, 7), G.imul(this.roam_at.y, 13)), G.imul(this.roam_leg, 17)), (this.roam_hunting ? 1 : 0)));
   }
   _spawn(index: any): any {
-    let s: any = this.map.spawns[index].$duplicate();
+    let s: any = G.at(this.map.spawns, index).$duplicate();
     s.set('party', this.map.party_size);
     let stats: any = DungeonRunner.monster_stats(this.theme, s, this.curses);
-    let room: any = this.map.rooms[s.get('room')].get('rect');
+    let room: any = G.at(this.map.rooms, s.get('room')).get('rect');
     let toward: any = this.map.tile_to_px(room.$get_center()).sub(this.map.tile_to_px(s.get('tile')));
     let fighter: any = this.sim.add_fighter(stats, this.map.tile_to_px(s.get('tile')), Facing.from_offset(toward.x, toward.y));
-    this.sim.fighters[fighter].dormant = true;
-    this.rooms[s.get('room')].get('monsters').$append(fighter);
+    G.at(this.sim.fighters, fighter).dormant = true;
+    G.at(this.rooms, s.get('room')).get('monsters').$append(fighter);
     this._spawn_of.set(fighter, s);
   }
   static _curse(stats: any, list: any): any {
@@ -162,18 +162,18 @@ export class DungeonRunner extends G.GDObject {
     return out;
   }
   set_seated(slot: any, sits: any): any {
-    this.seated[slot] = sits;
+    G.setidx(this.seated, slot, sits);
     if (sits) {
-      this.kill_xp[slot] = 0;
+      G.setidx(this.kill_xp, slot, 0);
     }
   }
   _alive(index: any): any {
-    let f: any = this.sim.fighters[index];
+    let f: any = G.at(this.sim.fighters, index);
     return ((f.status !== FighterState.Status.KO) || f.is_bones());
   }
   _living_monsters(room: any): any {
     let n: any = 0;
-    for (const m of G.iter(this.rooms[room].get('monsters'))) {
+    for (const m of G.iter(G.at(this.rooms, room).get('monsters'))) {
       if (this._alive(m)) {
         n = (n + 1);
       }
@@ -181,9 +181,9 @@ export class DungeonRunner extends G.GDObject {
     return n;
   }
   _player_inside(room: any): any {
-    let inner: any = this.map.rooms[room].get('rect').$grow((-1));
+    let inner: any = G.at(this.map.rooms, room).get('rect').$grow((-1));
     for (const p of this.seated_players()) {
-      if ((this._alive(p) && inner.$has_point(this._tile_of(this.sim.fighters[p])))) {
+      if ((this._alive(p) && inner.$has_point(this._tile_of(G.at(this.sim.fighters, p))))) {
         return true;
       }
     }
@@ -212,7 +212,7 @@ export class DungeonRunner extends G.GDObject {
         }
       }
     }
-    this.finished = this.rooms[this.map.chest_room].get('cleared');
+    this.finished = G.at(this.rooms, this.map.chest_room).get('cleared');
     this._run_clock();
     this._roam();
     this._count_kills();
@@ -223,12 +223,12 @@ export class DungeonRunner extends G.GDObject {
     this._run_clock();
   }
   _spawn_roamer(index: any): any {
-    let s: any = this.map.spawns[index].$duplicate();
+    let s: any = G.at(this.map.spawns, index).$duplicate();
     s.set('party', this.map.party_size);
     let stats: any = DungeonRunner.monster_stats(this.theme, s, this.curses);
     let at: any = this.map.tile_to_px(s.get('tile'));
     this.roamer = this.sim.add_fighter(stats, at, 0);
-    this.sim.fighters[this.roamer].dormant = true;
+    G.at(this.sim.fighters, this.roamer).dormant = true;
     this._spawn_of.set(this.roamer, s);
     this._roam_route = this._route_of(s.get('tile'));
     this.roam_at = at;
@@ -243,7 +243,7 @@ export class DungeonRunner extends G.GDObject {
   _route_of(from_tile: any): any {
     let stops: any = [];
     for (let k = 1, $e5 = (this.map.main_path.$size() - 1); k < $e5; k++) {
-      stops.$append(this.map.rooms[this.map.main_path[k]].get('rect').$get_center());
+      stops.$append(G.at(this.map.rooms, this.map.main_path[k]).get('rect').$get_center());
     }
     let there: any = [from_tile];
     let here: any = from_tile;
@@ -253,7 +253,7 @@ export class DungeonRunner extends G.GDObject {
     }
     let route: any = there.$duplicate();
     for (let k = (there.$size() - 2), $e7 = 0, $s8 = (-1); $s8 > 0 ? k < $e7 : k > $e7; k += $s8) {
-      route.$append(there[k]);
+      route.$append(G.at(there, k));
     }
     return route;
   }
@@ -266,7 +266,7 @@ export class DungeonRunner extends G.GDObject {
     let frontier: any = [a];
     let head: any = 0;
     while (((head < frontier.$size()) && !came.$has(b))) {
-      let t: any = frontier[head];
+      let t: any = G.at(frontier, head);
       head = (head + 1);
       for (const d of [new V2i(1, 0), new V2i(0, 1), new V2i((-1), 0), new V2i(0, (-1))]) {
         let n: any = t.add(d);
@@ -290,13 +290,13 @@ export class DungeonRunner extends G.GDObject {
     if (((((this.roamer < 0) || this.roam_hunting) || this._roam_route.$is_empty()) || !this._alive(this.roamer))) {
       return;
     }
-    let f: any = this.sim.fighters[this.roamer];
+    let f: any = G.at(this.sim.fighters, this.roamer);
     let sight: any = DungeonRunner.DEEP.roam_sight_px;
     for (const p of this.players) {
-      if ((this.sim.fighters[p].status === FighterState.Status.KO)) {
+      if ((G.at(this.sim.fighters, p).status === FighterState.Status.KO)) {
         continue;
       }
-      let gap: any = this.sim.fighters[p].pos.div(CombatSim.UNITS_PER_PX).sub(this.roam_at);
+      let gap: any = G.at(this.sim.fighters, p).pos.div(CombatSim.UNITS_PER_PX).sub(this.roam_at);
       if (((((gap.x * gap.x) + (gap.y * gap.y)) <= (sight * sight)) || (f.provoked_by >= 0))) {
         this.roam_hunting = true;
         f.dormant = false;
@@ -305,7 +305,7 @@ export class DungeonRunner extends G.GDObject {
         return;
       }
     }
-    let target: any = this.map.tile_to_px(this._roam_route[this.roam_leg]);
+    let target: any = this.map.tile_to_px(G.at(this._roam_route, this.roam_leg));
     let d: any = target.sub(this.roam_at);
     let len2: any = ((d.x * d.x) + (d.y * d.y));
     let speed: any = DungeonRunner.DEEP.roam_speed_px;
@@ -358,7 +358,7 @@ export class DungeonRunner extends G.GDObject {
       let here: any = this.seated.$count(true);
       for (let i = 0, $e9 = this.players.$size(); i < $e9; i++) {
         if (this.seated[i]) {
-          this.kill_xp[i] = (this.kill_xp[i] + XpRules.kill_xp(DungeonRunner.XP_CONFIG, pool, s.get('level'), this.sim.fighters[this.players[i]].stats.level, here));
+          this.kill_xp[i] = (this.kill_xp[i] + XpRules.kill_xp(DungeonRunner.XP_CONFIG, pool, s.get('level'), G.at(this.sim.fighters, this.players[i]).stats.level, here));
         }
       }
       this.events.$append(G.dict([['type', 'kill'], ['fighter', fighter], ['rank', s.get('rank')], ['level', s.get('level')]]));
@@ -377,24 +377,24 @@ export class DungeonRunner extends G.GDObject {
   }
   at_chest(slot: any): any {
     let f: any = this.chest_feature(slot);
-    if ((f.$is_empty() || !this._alive(this.players[slot]))) {
+    if ((f.$is_empty() || !this._alive(G.at(this.players, slot)))) {
       return false;
     }
     let reach: any = this.theme.chest_reach_px;
-    let here: any = new V2i(this.sim.fighters[this.players[slot]].pos.div(CombatSim.UNITS_PER_PX));
+    let here: any = new V2i(G.at(this.sim.fighters, G.at(this.players, slot)).pos.div(CombatSim.UNITS_PER_PX));
     return (here.$distance_squared_to(this.map.tile_to_px(f.get('tile'))) <= (reach * reach));
   }
   open_chest(slot: any, anywhere: any = false): any {
-    if (((!this.chests_ready() || this.chest_opened[slot]) || !((anywhere || this.at_chest(slot))))) {
+    if (((!this.chests_ready() || G.at(this.chest_opened, slot)) || !((anywhere || this.at_chest(slot))))) {
       return false;
     }
-    this.chest_opened[slot] = true;
-    this.chest_xp[slot] = XpRules.chest_xp(DungeonRunner.XP_CONFIG, this.map.monster_level, this.map.level, this.sim.fighters[this.players[slot]].stats.level);
+    G.setidx(this.chest_opened, slot, true);
+    G.setidx(this.chest_xp, slot, XpRules.chest_xp(DungeonRunner.XP_CONFIG, this.map.monster_level, this.map.level, G.at(this.sim.fighters, G.at(this.players, slot)).stats.level));
     this.events.$append(G.dict([['type', 'chest_opened'], ['slot', slot]]));
     return true;
   }
   boss_room_cleared(): any {
-    return ((this.map.boss_room >= 0) && G.truthy(this.rooms[this.map.boss_room].get('cleared')));
+    return ((this.map.boss_room >= 0) && G.truthy(G.at(this.rooms, this.map.boss_room).get('cleared')));
   }
   boss_unit_id(): any {
     for (const s of this.map.spawns) {
@@ -405,7 +405,7 @@ export class DungeonRunner extends G.GDObject {
     return '';
   }
   xp_of(slot: any): any {
-    return (this.kill_xp[slot] + this.chest_xp[slot]);
+    return (G.at(this.kill_xp, slot) + G.at(this.chest_xp, slot));
   }
   _call_reinforcements(): any {
     for (const e of this.sim.events) {
@@ -416,7 +416,7 @@ export class DungeonRunner extends G.GDObject {
       if ((room < 0)) {
         continue;
       }
-      let boss: any = this.sim.fighters[e.get('fighter')];
+      let boss: any = G.at(this.sim.fighters, e.get('fighter'));
       let offsets: any = this.theme.rank_level_offset;
       let unit_id: any = e.get('unit');
       let level: any = ((boss.stats.level - G.int(offsets.$get('boss', 0))) + G.int(offsets.$get(unit_id, offsets.$get('grunt', 0))));
@@ -425,7 +425,7 @@ export class DungeonRunner extends G.GDObject {
         if ((this._living_reinforcements(room) >= DungeonRunner.MAX_REINFORCEMENTS)) {
           break;
         }
-        let spot: any = spots[G.mod((G.add((this._called * 3), G.mul(k, 3))), spots.$size())];
+        let spot: any = G.at(spots, G.mod((G.add((this._called * 3), G.mul(k, 3))), spots.$size()));
         let recipe: any = G.dict([['rank', unit_id], ['unit', unit_id], ['tile', spot], ['level', G.clamp(level, 1, this.enemy_cap())], ['party', this.map.party_size]]);
         let stats: any = DungeonRunner.monster_stats(this.theme, recipe, this.curses);
         let toward: any = boss.pos.div(CombatSim.UNITS_PER_PX).sub(this.map.tile_to_px(spot));
@@ -435,7 +435,7 @@ export class DungeonRunner extends G.GDObject {
           toward = boss.pos.div(CombatSim.UNITS_PER_PX).sub(at);
         }
         let fighter: any = this.sim.add_fighter(stats, at, Facing.from_offset(toward.x, toward.y));
-        this.rooms[room].get('monsters').$append(fighter);
+        G.at(this.rooms, room).get('monsters').$append(fighter);
         this._reinforcements.$append(fighter);
         this._made.set(fighter, recipe);
         if ((unit_id === 'dragon_egg')) {
@@ -461,7 +461,7 @@ export class DungeonRunner extends G.GDObject {
       if ((room < 0)) {
         continue;
       }
-      let at: any = this.sim.fighters[egg];
+      let at: any = G.at(this.sim.fighters, egg);
       this._counted.set(egg, true);
       this.sim.hazard_hit(egg, 999999);
       let recipe: any = this._made.get(egg).$duplicate();
@@ -469,7 +469,7 @@ export class DungeonRunner extends G.GDObject {
       recipe.set('unit', 'wyrmling');
       let stats: any = DungeonRunner.monster_stats(this.theme, recipe, this.curses);
       let fighter: any = this.sim.add_fighter(stats, at.pos.div(CombatSim.UNITS_PER_PX), at.facing);
-      this.rooms[room].get('monsters').$append(fighter);
+      G.at(this.rooms, room).get('monsters').$append(fighter);
       this._reinforcements.$append(fighter);
       this._made.set(fighter, recipe);
       this.events.$append(G.dict([['type', 'egg_hatch'], ['room', room], ['fighter', fighter], ['pos', at.pos.div(CombatSim.UNITS_PER_PX)]]));
@@ -486,14 +486,14 @@ export class DungeonRunner extends G.GDObject {
   _living_reinforcements(room: any): any {
     let n: any = 0;
     for (const m of this._reinforcements) {
-      if ((G.truthy(this.rooms[room].get('monsters').$has(m)) && this._alive(m))) {
+      if ((G.truthy(G.at(this.rooms, room).get('monsters').$has(m)) && this._alive(m))) {
         n = (n + 1);
       }
     }
     return n;
   }
   _reinforcement_spots(room: any): any {
-    let inner: any = this.map.rooms[room].get('rect').$grow((-2));
+    let inner: any = G.at(this.map.rooms, room).get('rect').$grow((-2));
     let mid: any = inner.$get_center();
     let last: any = inner.end.sub(V2i.ONE);
     return [inner.position, new V2i(mid.x, inner.position.y), new V2i(last.x, inner.position.y), new V2i(last.x, mid.y), last, new V2i(mid.x, last.y), new V2i(inner.position.x, last.y), new V2i(inner.position.x, mid.y)];
@@ -506,7 +506,7 @@ export class DungeonRunner extends G.GDObject {
       if (!this._alive(p)) {
         continue;
       }
-      let f: any = this.sim.fighters[p];
+      let f: any = G.at(this.sim.fighters, p);
       if (((this.sim.tick - G.int(this._spiked_at.$get(p, (-1000)))) < this.theme.trap_hit_gap_ticks)) {
         continue;
       }
@@ -521,10 +521,10 @@ export class DungeonRunner extends G.GDObject {
     }
   }
   _wake_pack(room: any): any {
-    let monsters: any = this.rooms[room].get('monsters');
+    let monsters: any = G.at(this.rooms, room).get('monsters');
     let provoked: any = (-1);
     for (const m of monsters) {
-      if ((!this.sim.fighters[m].dormant && (this.sim.fighters[m].provoked_by >= 0))) {
+      if ((!G.at(this.sim.fighters, m).dormant && (G.at(this.sim.fighters, m).provoked_by >= 0))) {
         provoked = m;
         break;
       }
@@ -533,10 +533,10 @@ export class DungeonRunner extends G.GDObject {
       return;
     }
     for (const m of monsters) {
-      let f: any = this.sim.fighters[m];
+      let f: any = G.at(this.sim.fighters, m);
       if (f.dormant) {
         f.dormant = false;
-        f.provoked_by = this.sim.fighters[provoked].provoked_by;
+        f.provoked_by = G.at(this.sim.fighters, provoked).provoked_by;
       }
     }
   }
@@ -554,8 +554,8 @@ export class DungeonRunner extends G.GDObject {
         }
       }
     }
-    for (const m of G.iter(this.rooms[room].get('monsters'))) {
-      this.sim.fighters[m].dormant = false;
+    for (const m of G.iter(G.at(this.rooms, room).get('monsters'))) {
+      G.at(this.sim.fighters, m).dormant = false;
     }
   }
   constructor(dungeon: any, dungeon_theme: any, game_sim: any, player_fighters: any) {
@@ -583,7 +583,7 @@ export class DungeonRunner extends G.GDObject {
       }
     }
     for (let i = 0, $e14 = this.players.$size(); i < $e14; i++) {
-      this.sim.fighters[this.players[i]].stats.team = DungeonRunner.PLAYER_TEAM;
+      G.at(this.sim.fighters, this.players[i]).stats.team = DungeonRunner.PLAYER_TEAM;
       this.seated.$append(true);
       this.kill_xp.$append(0);
       this.chest_xp.$append(0);

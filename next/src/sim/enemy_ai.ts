@@ -16,7 +16,7 @@ export class EnemyAi extends G.GDObject {
   static readonly AVOID_TICKS: any = 30;
   static think(sim: any, i: any): any {
     let input: any = new SimInput();
-    let f: any = sim.fighters[i];
+    let f: any = G.at(sim.fighters, i);
     let p: any = f.stats.ai;
     if ((f.status === FighterState.Status.KO)) {
       return input;
@@ -32,11 +32,11 @@ export class EnemyAi extends G.GDObject {
     }
     let target_index: any = sim.nearest_opponent(i);
     let by: any = f.provoked_by;
-    if ((((((by >= 0) && (by < sim.fighters.$size())) && (sim.fighters[by].status !== FighterState.Status.KO)) && (sim.fighters[by].unseen_ticks <= 0)) && (((target_index === (-1)) || (sim.gap_px(f, sim.fighters[target_index]) > p.aggro_range))))) {
+    if ((((((by >= 0) && (by < sim.fighters.$size())) && (G.at(sim.fighters, by).status !== FighterState.Status.KO)) && (G.at(sim.fighters, by).unseen_ticks <= 0)) && (((target_index === (-1)) || (sim.gap_px(f, G.at(sim.fighters, target_index)) > p.aggro_range))))) {
       target_index = by;
     }
     let hated: any = f.threat_target;
-    if (((((hated >= 0) && (hated < sim.fighters.$size())) && (sim.fighters[hated].status !== FighterState.Status.KO)) && !f.dormant)) {
+    if (((((hated >= 0) && (hated < sim.fighters.$size())) && (G.at(sim.fighters, hated).status !== FighterState.Status.KO)) && !f.dormant)) {
       target_index = hated;
     }
     if ((target_index === (-1))) {
@@ -44,7 +44,7 @@ export class EnemyAi extends G.GDObject {
       EnemyAi._walk_to_goal(f, input);
       return input;
     }
-    let t: any = sim.fighters[target_index];
+    let t: any = G.at(sim.fighters, target_index);
     if ((t.decoy_ticks > 0)) {
       let image: any = new FighterState(t.stats);
       image.pos = t.decoy_pos;
@@ -124,19 +124,19 @@ export class EnemyAi extends G.GDObject {
     }
     if ((p.avoid_telegraph_percent > 0)) {
       let zone: any = EnemyAi._painted_zone_on(sim, f);
-      if (((zone >= 0) && (sim.fighters[zone].action_serial !== f.ai_avoid_serial))) {
-        f.ai_avoid_serial = sim.fighters[zone].action_serial;
+      if (((zone >= 0) && (G.at(sim.fighters, zone).action_serial !== f.ai_avoid_serial))) {
+        f.ai_avoid_serial = G.at(sim.fighters, zone).action_serial;
         if ((sim.roll_percent() < p.avoid_telegraph_percent)) {
           f.ai_mode = EnemyAi.Mode.RETREAT;
-          input.move_dir = EnemyAi._out_of_zone(f, sim.fighters[zone]);
+          input.move_dir = EnemyAi._out_of_zone(f, G.at(sim.fighters, zone));
           f.ai_avoid_ticks = EnemyAi.AVOID_TICKS;
           return input;
         }
       }
       if ((f.ai_avoid_ticks > 0)) {
         f.ai_avoid_ticks = (f.ai_avoid_ticks - 1);
-        if (((zone >= 0) && (sim.fighters[zone].action_serial === f.ai_avoid_serial))) {
-          input.move_dir = EnemyAi._out_of_zone(f, sim.fighters[zone]);
+        if (((zone >= 0) && (G.at(sim.fighters, zone).action_serial === f.ai_avoid_serial))) {
+          input.move_dir = EnemyAi._out_of_zone(f, G.at(sim.fighters, zone));
           return input;
         }
         f.ai_avoid_ticks = 0;
@@ -144,11 +144,11 @@ export class EnemyAi extends G.GDObject {
     }
     if ((p.interrupt_chance_percent > 0)) {
       let cast: any = EnemyAi._interruptible_cast(sim, f);
-      if (((cast.x >= 0) && (sim.fighters[cast.x].action_serial !== f.ai_interrupt_serial))) {
-        f.ai_interrupt_serial = sim.fighters[cast.x].action_serial;
+      if (((cast.x >= 0) && (G.at(sim.fighters, cast.x).action_serial !== f.ai_interrupt_serial))) {
+        f.ai_interrupt_serial = G.at(sim.fighters, cast.x).action_serial;
         if ((sim.roll_percent() < p.interrupt_chance_percent)) {
           f.ai_mode = EnemyAi.Mode.COMBO;
-          EnemyAi._press(sim, input, f.specials()[cast.y], f, Facing.from_offset((sim.fighters[cast.x].pos.x - f.pos.x), (sim.fighters[cast.x].pos.y - f.pos.y)));
+          EnemyAi._press(sim, input, G.at(f.specials(), cast.y), f, Facing.from_offset((G.at(sim.fighters, cast.x).pos.x - f.pos.x), (G.at(sim.fighters, cast.x).pos.y - f.pos.y)));
           return input;
         }
       }
@@ -278,8 +278,8 @@ export class EnemyAi extends G.GDObject {
   }
   static _goal_input(sim: any, f: any): any {
     let input: any = new SimInput();
-    if ((((f.ai_rescue >= 0) && (f.ai_rescue < sim.fighters.$size())) && sim.fighters[f.ai_rescue].is_tombstone())) {
-      let t: any = sim.fighters[f.ai_rescue];
+    if ((((f.ai_rescue >= 0) && (f.ai_rescue < sim.fighters.$size())) && G.at(sim.fighters, f.ai_rescue).is_tombstone())) {
+      let t: any = G.at(sim.fighters, f.ai_rescue);
       let d: any = t.pos.sub(f.pos);
       let toward: any = Facing.from_offset(d.x, d.y);
       let w: any = sim.weapon_of(f);
@@ -374,7 +374,7 @@ export class EnemyAi extends G.GDObject {
     if (picks.$is_empty()) {
       return null;
     }
-    return picks[sim.roll_range(0, (picks.$size() - 1))];
+    return G.at(picks, sim.roll_range(0, (picks.$size() - 1)));
   }
   static _hardest_link(sim: any, f: any, t: any, w: any, gap: any): any {
     let best: any = null;
@@ -460,7 +460,7 @@ export class EnemyAi extends G.GDObject {
       return Facing.NONE;
     }
     let d: any = t.pos.sub(f.pos);
-    let v: any = Facing.VECTORS[Facing.from_offset(d.x, d.y)];
+    let v: any = G.at(Facing.VECTORS, Facing.from_offset(d.x, d.y));
     let aside: any = Math.trunc(Math.abs(((d.x * v.y) - (d.y * v.x))) / Facing.SCALE);
     if ((aside <= Math.trunc((((a.projectile.radius + t.stats.radius())) * CombatSim.UNITS_PER_PX) / 2))) {
       return Facing.NONE;
@@ -473,7 +473,7 @@ export class EnemyAi extends G.GDObject {
     return ((ay >= (ax * 2)) ? Facing.from_offset(d.x, 0) : Facing.from_offset(0, d.y));
   }
   static _incoming_projectile(sim: any, i: any): any {
-    let f: any = sim.fighters[i];
+    let f: any = G.at(sim.fighters, i);
     let warning: any = f.stats.ai.projectile_warning_ticks;
     if ((warning <= 0)) {
       return null;
@@ -570,7 +570,7 @@ export class EnemyAi extends G.GDObject {
     }
     let rel: any = f.pos.sub(o.pos);
     let target_r: any = (f.stats.radius() * CombatSim.UNITS_PER_PX);
-    let dir: any = Facing.VECTORS[o.facing];
+    let dir: any = G.at(Facing.VECTORS, o.facing);
     let length: any = (Math.min((CombatSim.spawn_distance_of(o.stats, data) + Math.trunc((data.speed * data.lifetime) / CombatSim.TICKS_PER_SECOND)), max_px) * CombatSim.UNITS_PER_PX);
     if ((data.burst_radius > 0)) {
       let at: any = dir.mul(length).div(Facing.SCALE);
@@ -585,12 +585,12 @@ export class EnemyAi extends G.GDObject {
   static _out_of_zone(f: any, o: any): any {
     let d: any = f.pos.sub(o.pos);
     if (((o.action.projectile != null) && (o.action.area_radius === 0))) {
-      let dir: any = Facing.VECTORS[o.facing];
+      let dir: any = G.at(Facing.VECTORS, o.facing);
       let side: any = ((d.x * (-dir.y)) + (d.y * dir.x));
       let across: any = ((side >= 0) ? new V2i((-dir.y), dir.x) : new V2i(dir.y, (-dir.x)));
       return Facing.from_offset(across.x, across.y);
     }
-    return (!G.eq(d, V2i.ZERO) ? Facing.from_offset(d.x, d.y) : Facing.from_offset((-Facing.VECTORS[o.facing].x), (-Facing.VECTORS[o.facing].y)));
+    return (!G.eq(d, V2i.ZERO) ? Facing.from_offset(d.x, d.y) : Facing.from_offset((-G.at(Facing.VECTORS, o.facing).x), (-G.at(Facing.VECTORS, o.facing).y)));
   }
   static _interruptible_cast(sim: any, f: any): any {
     let specials: any = f.specials();

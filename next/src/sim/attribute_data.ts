@@ -22,7 +22,7 @@ export class AttributeData extends G.Resource {
     return this.description.$replace('{v}', this.value_text(size));
   }
   value_text(size: any): any {
-    return this.format_value(this.values[size]);
+    return this.format_value(G.at(this.values, size));
   }
   describe_total(total: any): any {
     return this.description.$replace('{v}', this.format_value(total));

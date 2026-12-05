@@ -117,12 +117,12 @@ export class ScholarRules extends G.GDObject {
     if ((((amount_milli <= 0) || (k < 0)) || (k >= sim.fighters.$size()))) {
       return;
     }
-    let before: any = sim.fighters[k].health_milli;
-    let healed: any = sim.heal(sim.fighters[k], amount_milli);
+    let before: any = G.at(sim.fighters, k).health_milli;
+    let healed: any = sim.heal(G.at(sim.fighters, k), amount_milli);
     if (((i >= 0) && (i < sim.fighters.$size()))) {
-      UniqueRules.on_heal(sim, sim.fighters[i], sim.fighters[k], before);
+      UniqueRules.on_heal(sim, G.at(sim.fighters, i), G.at(sim.fighters, k), before);
     }
-    ScholarRules.cut_healed(sim, f, sim.fighters[k], amount_milli);
+    ScholarRules.cut_healed(sim, f, G.at(sim.fighters, k), amount_milli);
     if ((k !== i)) {
       sim.add_heal_threat(i, healed);
     }
@@ -288,7 +288,7 @@ export class ScholarRules extends G.GDObject {
     }
     for (let j = 0, $e8 = sim.fighters.$size(); j < $e8; j++) {
       let t: any = sim.fighters[j];
-      if (((((j === i) || t.lies_dead()) || t.stats.replica) || !sim.can_strike(f, t))) {
+      if (((((j === i) || t.lies_dead()) || t.stats.replica) || !CombatSim.can_strike(f, t))) {
         continue;
       }
       let d: any = t.pos.sub(at);
@@ -316,7 +316,7 @@ export class ScholarRules extends G.GDObject {
       }
     }
     for (const row of lay) {
-      let owner: any = sim.fighters[G.idx(row, 0)];
+      let owner: any = G.at(sim.fighters, G.idx(row, 0));
       if ((!owner.stats.replica && !owner.lies_dead())) {
         sim._spawn_tile(G.idx(row, 0), owner, G.idx(row, 1), G.idx(row, 2));
       }
@@ -328,13 +328,13 @@ export class ScholarRules extends G.GDObject {
       }
     }
     for (const j of fallen) {
-      let victim: any = sim.fighters[j];
+      let victim: any = G.at(sim.fighters, j);
       for (const p of sim.projectiles) {
         let a: any = p.action;
         if ((((!a.sch_rise || (a.line_tile == null)) || (a.line_tile.projectile == null)) || (p.ticks_left <= 1))) {
           continue;
         }
-        let owner: any = sim.fighters[p.owner];
+        let owner: any = G.at(sim.fighters, p.owner);
         if (((owner.stats.replica || (j === p.owner)) || !CombatSim.hostile(owner, victim))) {
           continue;
         }
@@ -363,11 +363,11 @@ export class ScholarRules extends G.GDObject {
     p.damage_milli = sim.hit_damage_milli(f, a, false);
     p.ticks_left = data.lifetime;
     p.hits_left = data.max_hits;
-    p.pos = f.pos.add(Facing.VECTORS[f.facing].mul(sim._spawn_px(f, data)).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
+    p.pos = f.pos.add(G.at(Facing.VECTORS, f.facing).mul(sim._spawn_px(f, data)).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
     sim.projectiles.$append(p);
   }
   static jury_prey(sim: any, p: any): any {
-    let owner: any = sim.fighters[p.owner];
+    let owner: any = G.at(sim.fighters, p.owner);
     let skip: any = [];
     let order: any = [];
     while (true) {
@@ -381,7 +381,7 @@ export class ScholarRules extends G.GDObject {
     if (order.$is_empty()) {
       return null;
     }
-    return sim.fighters[order[(p.hunt_slot % order.$size())]];
+    return G.at(sim.fighters, G.at(order, (p.hunt_slot % order.$size())));
   }
   static _spell(a: any): any {
     return ((a.required_class === ActionData.WeaponClass.MAGIC) || (a.required_class === ActionData.WeaponClass.HOLY));
@@ -397,7 +397,7 @@ export class ScholarRules extends G.GDObject {
       if (((p.owner >= sim.fighters.$size()) || !data.is_zone())) {
         continue;
       }
-      let owner: any = sim.fighters[p.owner];
+      let owner: any = G.at(sim.fighters, p.owner);
       let value: any = owner.stats.cut_rule('scholar_glyph_more');
       if (((((value <= best) || owner.lies_dead()) || CombatSim.hostile(owner, f)) || !CombatSim.hostile(owner, t))) {
         continue;
@@ -458,7 +458,7 @@ export class ScholarRules extends G.GDObject {
     if ((best < 0)) {
       return;
     }
-    let t: any = sim.fighters[best];
+    let t: any = G.at(sim.fighters, best);
     let damage_milli: any = sim.after_defense_milli(Math.trunc((sim.skill_heal_milli(owner, p.action, data.heal_pulse) * percent) / 100), t);
     let absorbed: any = sim._take_damage(t, damage_milli, true);
     sim.add_threat(t, p.owner, damage_milli);

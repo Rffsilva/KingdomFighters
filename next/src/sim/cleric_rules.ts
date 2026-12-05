@@ -21,7 +21,7 @@ export class ClericRules extends G.GDObject {
     if (((held >= 0) && (held < Facing.VECTORS.$size()))) {
       let hw: any = (sim.config.arena_half_width * CombatSim.UNITS_PER_PX);
       let hh: any = (sim.config.arena_half_height * CombatSim.UNITS_PER_PX);
-      let to: any = f.pos.add(Facing.VECTORS[held].mul(sim.config.clr_hover_px).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
+      let to: any = f.pos.add(G.at(Facing.VECTORS, held).mul(sim.config.clr_hover_px).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
       f.pos = new V2i(G.clamp(to.x, (-hw), hw), G.clamp(to.y, (-hh), hh));
     }
     if ((f.hold_count <= 1)) {
@@ -63,7 +63,7 @@ export class ClericRules extends G.GDObject {
     }
     if ((a.clr_angel_buff != null)) {
       let j: any = ClericRules.wounded_ally(sim, index, f, true);
-      let t: any = sim.fighters[j];
+      let t: any = G.at(sim.fighters, j);
       if (((t.buff == null) || (t.buff.id === a.clr_angel_buff.id))) {
         sim.apply_buff(t, a.clr_angel_buff);
       }
@@ -119,8 +119,8 @@ export class ClericRules extends G.GDObject {
     if ((j < 0)) {
       return;
     }
-    let t: any = sim.fighters[j];
-    t.pos = f.pos.add(Facing.VECTORS[f.facing].mul(40).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
+    let t: any = G.at(sim.fighters, j);
+    t.pos = f.pos.add(G.at(Facing.VECTORS, f.facing).mul(40).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
     let healed: any = sim.heal(t, Math.trunc((sim.skill_heal_milli(f, a, a.heal) * a.clr_carry_percent) / 100));
     sim.add_heal_threat(index, healed);
     sim.events.$append(G.dict([['type', 'heal'], ['target', j], ['amount', Math.trunc(((healed + 500)) / 1000)], ['healer', index], ['action', a.id]]));
@@ -206,7 +206,7 @@ export class ClericRules extends G.GDObject {
       let stopped: any = false;
       if (((((q.action != null) && (q.action.projectile != null)) && (q.action.projectile.speed > 0)) && !q.action.clr_shot_wall)) {
         for (const w of walls) {
-          if ((((w.owner >= sim.fighters.$size()) || (q.owner >= sim.fighters.$size())) || !CombatSim.hostile(sim.fighters[w.owner], sim.fighters[q.owner]))) {
+          if ((((w.owner >= sim.fighters.$size()) || (q.owner >= sim.fighters.$size())) || !CombatSim.hostile(G.at(sim.fighters, w.owner), G.at(sim.fighters, q.owner)))) {
             continue;
           }
           let reach: any = (((w.action.projectile.radius + q.action.projectile.radius)) * CombatSim.UNITS_PER_PX);

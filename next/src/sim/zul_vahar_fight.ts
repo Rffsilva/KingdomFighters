@@ -70,7 +70,7 @@ export class ZulVaharFight extends GodFight {
     if ((this.phase_no >= 5)) {
       return false;
     }
-    let limit: any = [this.zul.phase_1_ticks, this.zul.phase_2_ticks, this.zul.phase_3_ticks, this.zul.phase_4_ticks][(this.phase_no - 1)];
+    let limit: any = G.at([this.zul.phase_1_ticks, this.zul.phase_2_ticks, this.zul.phase_3_ticks, this.zul.phase_4_ticks], (this.phase_no - 1));
     return (this.phase_ticks >= limit);
   }
   _reset_phase(): any {
@@ -85,7 +85,7 @@ export class ZulVaharFight extends GodFight {
   }
   _police(clause: any): any {
     for (const p of this._living_players()) {
-      let f: any = this.sim.fighters[p];
+      let f: any = G.at(this.sim.fighters, p);
       let was: any = this._was_dodging.$get(p, false);
       if ((ClauseRules.broken(f, clause, was) && (clause === ClauseRules.DODGE))) {
         this._hurt(p, this.zul.breach_percent);
@@ -97,7 +97,7 @@ export class ZulVaharFight extends GodFight {
   }
   _no_healing(): any {
     for (const p of this._living_players()) {
-      let f: any = this.sim.fighters[p];
+      let f: any = G.at(this.sim.fighters, p);
       let last: any = this._last_health.$get(p, f.health_milli);
       if ((f.health_milli > last)) {
         f.health_milli = last;
@@ -110,7 +110,7 @@ export class ZulVaharFight extends GodFight {
   }
   _remember_health(): any {
     for (const p of this.runner.players) {
-      this._last_health.set(p, this.sim.fighters[p].health_milli);
+      this._last_health.set(p, G.at(this.sim.fighters, p).health_milli);
       this._was_dodging.set(p, false);
     }
   }
@@ -133,15 +133,15 @@ export class ZulVaharFight extends GodFight {
   }
   _lane_strikes(): any {
     for (let i = (this.lanes.$size() - 1), $e5 = (-1), $s6 = (-1); $s6 > 0 ? i < $e5 : i > $e5; i += $s6) {
-      this.lanes[i].set('ticks', G.sub(this.lanes[i].get('ticks'), 1));
-      if ((this.lanes[i].get('ticks') <= 0)) {
+      G.at(this.lanes, i).set('ticks', G.sub(G.at(this.lanes, i).get('ticks'), 1));
+      if ((G.at(this.lanes, i).get('ticks') <= 0)) {
         for (const p of this._living_players()) {
-          let d: any = G.sub(this._px(p), this.lanes[i].get('pos'));
-          if ((((G.truthy(this.lanes[i].get('horizontal')) ? Math.abs(d.y) : Math.abs(d.x))) <= this.lanes[i].get('half'))) {
+          let d: any = G.sub(this._px(p), G.at(this.lanes, i).get('pos'));
+          if ((((G.truthy(G.at(this.lanes, i).get('horizontal')) ? Math.abs(d.y) : Math.abs(d.x))) <= G.at(this.lanes, i).get('half'))) {
             this._hurt(p, this.zul.lane_percent);
           }
         }
-        this.runner.events.$append(G.dict([['type', 'lane_struck'], ['camp', this.camp], ['pos', this.lanes[i].get('pos')]]));
+        this.runner.events.$append(G.dict([['type', 'lane_struck'], ['camp', this.camp], ['pos', G.at(this.lanes, i).get('pos')]]));
         this.lanes.$remove_at(i);
       }
     }
@@ -178,7 +178,7 @@ export class ZulVaharFight extends GodFight {
   }
   hand_tip(h: any, count: any): any {
     let a: any = Math.trunc(((((this.clock + Math.trunc((ZulVaharFight.TURN_FULL * h) / count))) % ZulVaharFight.TURN_FULL) * FieldBoss.ORBIT) / ZulVaharFight.TURN_FULL);
-    return this.center.add(new V2i(Math.trunc((CombatSim.ORBIT_COS[a] * this.zul.hand_len_px) / 1000), Math.trunc((CombatSim.ORBIT_COS[(((a + Math.trunc((FieldBoss.ORBIT * 3) / 4))) % FieldBoss.ORBIT)] * this.zul.hand_len_px) / 1000)));
+    return this.center.add(new V2i(Math.trunc((G.at(CombatSim.ORBIT_COS, a) * this.zul.hand_len_px) / 1000), Math.trunc((G.at(CombatSim.ORBIT_COS, (((a + Math.trunc((FieldBoss.ORBIT * 3) / 4))) % FieldBoss.ORBIT)) * this.zul.hand_len_px) / 1000)));
   }
   static _segment_dist_sq(p: any, a: any, b: any): any {
     let ab: any = b.sub(a);
@@ -199,8 +199,8 @@ export class ZulVaharFight extends GodFight {
       this.runner.events.$append(G.dict([['type', 'collector_in'], ['camp', this.camp], ['pos', from], ['say', 'A collector comes for the weakest of you!']]));
     }
     for (let i = (this.collectors.$size() - 1), $e8 = (-1), $s9 = (-1); $s9 > 0 ? i < $e8 : i > $e8; i += $s9) {
-      let c: any = this.collectors[i];
-      let cf: any = this.sim.fighters[c.get('slot')];
+      let c: any = G.at(this.collectors, i);
+      let cf: any = G.at(this.sim.fighters, c.get('slot'));
       if ((cf.status === FighterState.Status.KO)) {
         this.runner.events.$append(G.dict([['type', 'collector_broken'], ['camp', this.camp], ['pos', c.get('pos')]]));
         this.collectors.$remove_at(i);
@@ -226,7 +226,7 @@ export class ZulVaharFight extends GodFight {
     let best: any = (-1);
     let best_share: any = (-1);
     for (const p of this._living_players()) {
-      let f: any = this.sim.fighters[p];
+      let f: any = G.at(this.sim.fighters, p);
       let share: any = Math.trunc((f.health_milli * 1000) / Math.max(1, (f.max_health() * 1000)));
       if (((best_share < 0) || (share < best_share))) {
         best = p;
@@ -283,7 +283,7 @@ export class ZulVaharFight extends GodFight {
       this.rule_left = (this.rule_left - 1);
       if ((this.rule_left <= 0)) {
         let rules: any = [ClauseRules.DODGE, ClauseRules.HEAL, ClauseRules.DEFEND, ClauseRules.ATTACK];
-        this.rule = rules[(this.rules_read % rules.$size())];
+        this.rule = G.at(rules, (this.rules_read % rules.$size()));
         this.rules_read = (this.rules_read + 1);
         this.rule_state = 'warn';
         this.rule_left = this.zul.rule_warn;
@@ -303,7 +303,7 @@ export class ZulVaharFight extends GodFight {
         this._no_healing();
       } else {
         for (const p of this._living_players()) {
-          let pf: any = this.sim.fighters[p];
+          let pf: any = G.at(this.sim.fighters, p);
           let was: any = this._was_dodging.$get(p, false);
           if ((!this.breached.$has(p) && ClauseRules.broken(pf, this.rule, was))) {
             this.breached.set(p, true);

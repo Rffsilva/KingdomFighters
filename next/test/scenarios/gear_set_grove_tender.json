@@ -1,0 +1,72 @@
+{
+ "seed": 2563,
+ "ticks": 900,
+ "input_seed": 114,
+ "hold": 14,
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/barbarian_greatmaul.tres",
+   "pos": [
+    -300,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30,
+   "chest": "res://data/armor/grove_tender/grove_tender_chest.tres",
+   "gloves": "res://data/armor/grove_tender/grove_tender_gloves.tres",
+   "helm": "res://data/armor/grove_tender/grove_tender_helm.tres",
+   "pants": "res://data/armor/grove_tender/grove_tender_pants.tres",
+   "weapon": "res://data/weapons/demon_hellblade/demon_hellblade.tres",
+   "max_health": 20000,
+   "infinite": true,
+   "auto_flags": 14,
+   "unique_pick": 2,
+   "ender_pick": 2
+  },
+  {
+   "kind": "soldier",
+   "race": "troll",
+   "unit": "champion",
+   "level": 25,
+   "pos": [
+    280,
+    -40
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "skeleton",
+   "unit": "grunt",
+   "level": 25,
+   "pos": [
+    340,
+    50
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "demon",
+   "unit": "elite",
+   "level": 25,
+   "pos": [
+    380,
+    0
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "gear_set_grove_tender"
+}

@@ -15,3 +15,6 @@ godot --headless --path .. --script res://tools/trace_dump.gd -- walk test/trace
 
 ## Data (`npm run data`)
 `tools/export_data.gd` writes every `.tres` under `res://data` to `next/data/<path>.json` (2,591 files, 16 MB, not committed). Shape: a resource is `{"$class": "ActionData", "$path": "res://data/...", <every stored property as a key>}`; a resource in its own file is `{"$ref": "res://..."}`; `Vector2i` is `{"$v2i":[x,y]}`, `Vector2` `{"$v2":[x,y]}`, `Rect2i` `{"$r2i":[x,y,w,h]}`, `Color` `{"$color":"#rrggbbaa"}`; enums are integers; packed arrays are arrays. Shared integer helpers: `src/util/int.ts`.
+
+## The sim port (`src/sim`, generated)
+`scripts/sim/*.gd` is transpiled to `src/sim/*.ts` by `tools/gd2ts/gd2ts.py` (never edit those files; see the skill `sim-to-ts`). Runtime: `src/gd/runtime.ts`; data loader: `src/gd/data.ts`. Golden traces: `tools/sim_trace.gd` records Godot, `test/golden/sim_golden.test.ts` replays the scenarios of `test/scenarios` in TypeScript and compares the state hash of every tick.

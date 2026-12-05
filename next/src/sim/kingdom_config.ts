@@ -26,9 +26,9 @@ export class KingdomConfig extends G.Resource {
     }
     let at: any = (((level * 2)) % this.reward_kinds.$size());
     while ((out.$size() < Math.min(this.reward_choices, this.reward_kinds.$size()))) {
-      out.$append(this.reward_kinds[(at % this.reward_kinds.$size())]);
+      out.$append(G.at(this.reward_kinds, (at % this.reward_kinds.$size())));
       at = (at + (1 + (level % 2)));
-      while (((out.$size() < Math.min(this.reward_choices, this.reward_kinds.$size())) && G.inop(this.reward_kinds[(at % this.reward_kinds.$size())], out))) {
+      while (((out.$size() < Math.min(this.reward_choices, this.reward_kinds.$size())) && G.inop(G.at(this.reward_kinds, (at % this.reward_kinds.$size())), out))) {
         at = (at + 1);
       }
     }

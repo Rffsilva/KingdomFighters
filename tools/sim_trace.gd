@@ -28,6 +28,11 @@ func _init() -> void:
 		var pos: Array = fdef.pos
 		sim.add_fighter(stats, Vector2i(int(pos[0]), int(pos[1])), int(fdef.get("facing", 0)))
 	var gen := InputGen.new(int(spec.get("input_seed", 1)), int(spec.get("hold", 20)))
+	if spec.has("cuts"):
+		for c in spec.cuts:
+			gen.cuts.append(int(c))
+	for i in spec.fighters.size():
+		gen.auto[i] = int(spec.fighters[i].get("auto_flags", 0))
 	var driven: Array[int] = []
 	for v in spec.get("driven", []):
 		driven.append(int(v))
@@ -61,6 +66,7 @@ func _stats_of(fdef: Dictionary) -> FighterStats:
 			s.team = int(fdef.get("team", 0))
 			if fdef.has("level"):
 				s.level = int(fdef.level)
+			_apply_loadout(s, fdef)
 			return s
 		"soldier":
 			var race: RaceData = load("res://data/races/%s.tres" % fdef.race)
@@ -69,11 +75,39 @@ func _stats_of(fdef: Dictionary) -> FighterStats:
 	return null
 
 
+## What a scenario can change on a fighter: its weapon, armor pieces, Skills, resources, health.
+func _apply_loadout(s: FighterStats, fdef: Dictionary) -> void:
+	if fdef.has("weapon"):
+		s.weapon = load(fdef.weapon)
+	for slot in ["helm", "gloves", "chest", "pants"]:
+		if fdef.has(slot):
+			s.set(slot, load(fdef[slot]))
+	if fdef.has("specials"):
+		var list: Array[ActionData] = []
+		for p in fdef.specials:
+			list.append(load(p))
+		s.specials = list
+	if fdef.has("supers"):
+		var list2: Array[ActionData] = []
+		for p in fdef.supers:
+			list2.append(load(p))
+		s.supers = list2
+	if fdef.get("infinite", false):
+		s.infinite_specials = true
+		s.infinite_super = true
+		s.infinite_dodges = true
+	for key in ["max_health", "unique_pick", "ender_pick", "strength", "intelligence", "dexterity", "spirit", "vitality"]:
+		if fdef.has(key):
+			s.set(key, int(fdef[key]))
+
+
 ## The same pseudo-random player input in both implementations (integers only).
 class InputGen:
 	var _x: int
 	var _hold: int
 	var _cur := {}
+	var cuts: Array[int] = []
+	var auto := {}
 
 	func _init(seed_value: int, hold: int) -> void:
 		_x = seed_value % 2147483646 + 1
@@ -93,29 +127,31 @@ class InputGen:
 		var input := SimInput.new()
 		input.move_dir = c[0]
 		input.defense_held = c[2]
+		input.auto_flags = auto.get(i, 0)
+		var k: Array = cuts if cuts.size() == 8 else [30, 38, 46, 54, 62, 70, 76, 84]
 		if t % _hold == 0:
 			var p: int = c[1]
-			if p < 30:
+			if p < k[0]:
 				input.normal = true
-			elif p < 38:
+			elif p < k[1]:
 				input.unique = true
-			elif p < 46:
+			elif p < k[2]:
 				input.medium_attack = true
-			elif p < 54:
+			elif p < k[3]:
 				input.special_1 = true
-			elif p < 62:
+			elif p < k[4]:
 				input.special_2 = true
-			elif p < 70:
+			elif p < k[5]:
 				input.special_3 = true
-			elif p < 76:
+			elif p < k[6]:
 				input.super_move = true
-			elif p < 84:
+			elif p < k[7]:
 				input.dodge = true
 		elif t % _hold < 12:
 			var p2: int = c[1]
-			input.special_1_held = p2 >= 46 and p2 < 54
-			input.special_2_held = p2 >= 54 and p2 < 62
-			input.special_3_held = p2 >= 62 and p2 < 70
+			input.special_1_held = p2 >= k[2] and p2 < k[3]
+			input.special_2_held = p2 >= k[3] and p2 < k[4]
+			input.special_3_held = p2 >= k[4] and p2 < k[5]
 		return input
 
 

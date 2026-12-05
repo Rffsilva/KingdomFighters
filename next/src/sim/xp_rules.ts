@@ -31,7 +31,7 @@ export class XpRules extends G.GDObject {
     }
     let need: any = (config.xp_to_next_per_level * Math.max(level, 1));
     if (((level >= 1) && (level <= config.early_need_percent.$size()))) {
-      need = Math.trunc((need * config.early_need_percent[(level - 1)]) / 100);
+      need = Math.trunc((need * G.at(config.early_need_percent, (level - 1))) / 100);
     }
     return need;
   }

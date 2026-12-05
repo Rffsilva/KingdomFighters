@@ -101,7 +101,7 @@ export class WorldRunner extends G.GDObject {
   }
   _everyone_down(): any {
     for (const p of this.players) {
-      if ((this.sim.fighters[p].status !== FighterState.Status.KO)) {
+      if ((G.at(this.sim.fighters, p).status !== FighterState.Status.KO)) {
         return false;
       }
     }
@@ -110,7 +110,7 @@ export class WorldRunner extends G.GDObject {
   _nearest_sq(at: any): any {
     let best: any = (-1);
     for (const p of this.players) {
-      let f: any = this.sim.fighters[p];
+      let f: any = G.at(this.sim.fighters, p);
       if ((f.status === FighterState.Status.KO)) {
         continue;
       }
@@ -130,8 +130,8 @@ export class WorldRunner extends G.GDObject {
     return ((d >= 0) && (d <= (px * px)));
   }
   _look_at(k: any): any {
-    let camp: any = this.map.camps[k];
-    let run: any = this.camps[k];
+    let camp: any = G.at(this.map.camps, k);
+    let run: any = G.at(this.camps, k);
     const $m4 = run.get('state');
     if (G.eq($m4, WorldRunner.Camp.ASLEEP)) {
       if (this._within(camp.get('center'), this.map.region.spawn_px)) {
@@ -153,18 +153,18 @@ export class WorldRunner extends G.GDObject {
       let near: any = this._nearest_player(camp.get('center'));
       for (const s of G.iter(run.get('slots'))) {
         if (this._alive(s)) {
-          this.sim.fighters[s].dormant = false;
-          this.sim.fighters[s].provoked_by = near;
+          G.at(this.sim.fighters, s).dormant = false;
+          G.at(this.sim.fighters, s).provoked_by = near;
         }
       }
       this.events.$append(G.dict([['type', 'camp_woke'], ['camp', k]]));
     } else if (((!G.truthy(run.get('woke')) && (woke >= 0)) && this._any_dormant(run))) {
       run.set('woke', true);
-      let by: any = this.sim.fighters[woke].provoked_by;
+      let by: any = G.at(this.sim.fighters, woke).provoked_by;
       for (const s of G.iter(run.get('slots'))) {
-        if ((this._alive(s) && this.sim.fighters[s].dormant)) {
-          this.sim.fighters[s].dormant = false;
-          this.sim.fighters[s].provoked_by = by;
+        if ((this._alive(s) && G.at(this.sim.fighters, s).dormant)) {
+          G.at(this.sim.fighters, s).dormant = false;
+          G.at(this.sim.fighters, s).provoked_by = by;
         }
       }
       this.events.$append(G.dict([['type', 'camp_woke'], ['camp', k]]));
@@ -180,7 +180,7 @@ export class WorldRunner extends G.GDObject {
   }
   _awake_member(run: any): any {
     for (const s of G.iter(run.get('slots'))) {
-      if ((this._alive(s) && !this.sim.fighters[s].dormant)) {
+      if ((this._alive(s) && !G.at(this.sim.fighters, s).dormant)) {
         return s;
       }
     }
@@ -188,7 +188,7 @@ export class WorldRunner extends G.GDObject {
   }
   _any_dormant(run: any): any {
     for (const s of G.iter(run.get('slots'))) {
-      if ((this._alive(s) && this.sim.fighters[s].dormant)) {
+      if ((this._alive(s) && G.at(this.sim.fighters, s).dormant)) {
         return true;
       }
     }
@@ -196,7 +196,7 @@ export class WorldRunner extends G.GDObject {
   }
   _within_any_member(run: any, px: any): any {
     for (const s of G.iter(run.get('slots'))) {
-      if ((this._alive(s) && this._within(this.sim.fighters[s].pos.div(CombatSim.UNITS_PER_PX), px))) {
+      if ((this._alive(s) && this._within(G.at(this.sim.fighters, s).pos.div(CombatSim.UNITS_PER_PX), px))) {
         return true;
       }
     }
@@ -206,7 +206,7 @@ export class WorldRunner extends G.GDObject {
     let best: any = this.players[0];
     let best_d: any = (-1);
     for (const p of this.players) {
-      let d: any = this.sim.fighters[p].pos.div(CombatSim.UNITS_PER_PX).sub(at);
+      let d: any = G.at(this.sim.fighters, p).pos.div(CombatSim.UNITS_PER_PX).sub(at);
       let dd: any = ((d.x * d.x) + (d.y * d.y));
       if (((best_d < 0) || (dd < best_d))) {
         best = p;
@@ -219,12 +219,12 @@ export class WorldRunner extends G.GDObject {
     if ((slot >= this.sim.fighters.$size())) {
       return false;
     }
-    let f: any = this.sim.fighters[slot];
+    let f: any = G.at(this.sim.fighters, slot);
     return ((f.status !== FighterState.Status.KO) || f.is_bones());
   }
   _spawn_camp(k: any): any {
-    let camp: any = this.map.camps[k];
-    let run: any = this.camps[k];
+    let camp: any = G.at(this.map.camps, k);
+    let run: any = G.at(this.camps, k);
     run.set('slots', []);
     run.set('far', 0);
     run.set('woke', false);
@@ -234,7 +234,7 @@ export class WorldRunner extends G.GDObject {
       let recipe: any = G.dict([['camp', k], ['rank', s.rank], ['level', level], ['fighter', G.mem(s, 'fighter')], ['tile', G.mem(s, 'tile')], ['party', this.map.party_size], ['pos', s.pos], ['unit', s.$get('unit', '')], ['archer', s.$get('archer', false)]]);
       let toward: any = G.sub(camp.get('center'), s.pos);
       let slot: any = this._place(this.stats_for(recipe), s.pos, Facing.from_offset((-toward.x), (-toward.y)));
-      this.sim.fighters[slot].dormant = true;
+      G.at(this.sim.fighters, slot).dormant = true;
       this.recipes.set(slot, recipe);
       this._counted.$erase(slot);
       run.get('slots').$append(slot);
@@ -244,7 +244,7 @@ export class WorldRunner extends G.GDObject {
       run.set('field', this._god_script().new_(this, k, G.idx(run.get('slots'), 0)));
       run.set('woke', true);
       for (const slot of G.iter(run.get('slots'))) {
-        this.sim.fighters[slot].dormant = false;
+        G.at(this.sim.fighters, slot).dormant = false;
       }
     } else if (camp.$has('boss')) {
       run.set('field', this._boss_script().new_(this, k, G.idx(run.get('slots'), 0)));
@@ -252,7 +252,7 @@ export class WorldRunner extends G.GDObject {
     this.events.$append(G.dict([['type', 'camp_spawned'], ['camp', k]]));
   }
   hard_bonus(k: any): any {
-    return (((k >= 0) && G.truthy(this.map.camps[k].$get('hard', false))) ? this.map.region.hard_level_bonus : 0);
+    return (((k >= 0) && G.truthy(G.at(this.map.camps, k).$get('hard', false))) ? this.map.region.hard_level_bonus : 0);
   }
   _level_of(rank: any): any {
     if ((rank === 'boss')) {
@@ -279,7 +279,7 @@ export class WorldRunner extends G.GDObject {
     return this.sim.add_fighter(stats, at, facing);
   }
   _put_away(k: any): any {
-    let run: any = this.camps[k];
+    let run: any = G.at(this.camps, k);
     for (const s of G.iter(run.get('slots'))) {
       this._park(s);
     }
@@ -297,9 +297,9 @@ export class WorldRunner extends G.GDObject {
     this._park(slot);
   }
   _park(slot: any): any {
-    let f: any = this.sim.fighters[slot];
+    let f: any = G.at(this.sim.fighters, slot);
     this.sim.replace_fighter(slot, f.stats, WorldRunner.PARKED_AT, 0);
-    let parked: any = this.sim.fighters[slot];
+    let parked: any = G.at(this.sim.fighters, slot);
     parked.health_milli = 0;
     parked.status = FighterState.Status.KO;
     parked.dormant = true;
@@ -309,7 +309,7 @@ export class WorldRunner extends G.GDObject {
   }
   _count_kills(): any {
     for (const slot of this.recipes.keys()) {
-      let f: any = this.sim.fighters[slot];
+      let f: any = G.at(this.sim.fighters, slot);
       if ((((f.status !== FighterState.Status.KO) || f.is_bones()) || this._counted.$has(slot))) {
         continue;
       }
@@ -338,11 +338,11 @@ export class WorldRunner extends G.GDObject {
     }
   }
   _check_cleared(k: any): any {
-    let run: any = this.camps[k];
+    let run: any = G.at(this.camps, k);
     if (!G.eq(run.get('state'), WorldRunner.Camp.SPAWNED)) {
       return;
     }
-    let camp: any = this.map.camps[k];
+    let camp: any = G.at(this.map.camps, k);
     if (camp.$has('boss')) {
       if ((this._alive(G.idx(run.get('slots'), 0)) || (((run.get('field') != null) && !G.truthy(run.get('field').yard_won()))))) {
         return;
@@ -372,8 +372,8 @@ export class WorldRunner extends G.GDObject {
     this.events.$append(G.dict([['type', 'camp_cleared'], ['camp', k]]));
   }
   _look_at_patrol(k: any): any {
-    let run: any = this.patrols[k];
-    let pt: any = this.map.patrols[k];
+    let run: any = G.at(this.patrols, k);
+    let pt: any = G.at(this.map.patrols, k);
     const $m5 = run.get('state');
     if (G.eq($m5, WorldRunner.Camp.ASLEEP)) {
       if (this._within(G.idx(pt.get('loop'), 0), this.map.region.spawn_px)) {
@@ -397,8 +397,8 @@ export class WorldRunner extends G.GDObject {
     }
   }
   _spawn_patrol(k: any): any {
-    let run: any = this.patrols[k];
-    let pt: any = this.map.patrols[k];
+    let run: any = G.at(this.patrols, k);
+    let pt: any = G.at(this.map.patrols, k);
     run.set('slots', []);
     run.set('far', 0);
     run.set('hunting', false);
@@ -407,7 +407,7 @@ export class WorldRunner extends G.GDObject {
     for (const s of G.iter(pt.get('spawns'))) {
       let recipe: any = G.dict([['camp', (-1)], ['patrol', k], ['rank', s.rank], ['level', this._level_of(s.rank)], ['fighter', ''], ['tile', G.mem(s, 'tile')], ['party', this.map.party_size], ['pos', G.add(run.get('at'), G.mem(s, 'off'))], ['unit', ''], ['archer', s.$get('archer', false)]]);
       let slot: any = this._place(this.stats_for(recipe), G.add(run.get('at'), G.mem(s, 'off')), 2);
-      this.sim.fighters[slot].dormant = true;
+      G.at(this.sim.fighters, slot).dormant = true;
       this.recipes.set(slot, recipe);
       this._counted.$erase(slot);
       run.get('slots').$append(slot);
@@ -418,10 +418,10 @@ export class WorldRunner extends G.GDObject {
   _spotter(run: any): any {
     let sight: any = this.map.region.patrol_sight_px;
     for (const p of this.players) {
-      if ((this.sim.fighters[p].status === FighterState.Status.KO)) {
+      if ((G.at(this.sim.fighters, p).status === FighterState.Status.KO)) {
         continue;
       }
-      let d: any = G.sub(this.sim.fighters[p].pos.div(CombatSim.UNITS_PER_PX), run.get('at'));
+      let d: any = G.sub(G.at(this.sim.fighters, p).pos.div(CombatSim.UNITS_PER_PX), run.get('at'));
       if ((((d.x * d.x) + (d.y * d.y)) <= (sight * sight))) {
         return p;
       }
@@ -430,30 +430,30 @@ export class WorldRunner extends G.GDObject {
   }
   _any_awake(run: any): any {
     for (const s of G.iter(run.get('slots'))) {
-      if ((this._alive(s) && !this.sim.fighters[s].dormant)) {
+      if ((this._alive(s) && !G.at(this.sim.fighters, s).dormant)) {
         return true;
       }
     }
     return false;
   }
   _hunt(k: any, who: any): any {
-    let run: any = this.patrols[k];
+    let run: any = G.at(this.patrols, k);
     run.set('hunting', true);
     let by: any = ((who >= 0) ? who : this._nearest_player(run.get('at')));
     for (const s of G.iter(run.get('slots'))) {
       if (this._alive(s)) {
-        this.sim.fighters[s].dormant = false;
-        this.sim.fighters[s].provoked_by = by;
+        G.at(this.sim.fighters, s).dormant = false;
+        G.at(this.sim.fighters, s).provoked_by = by;
       }
     }
     this.events.$append(G.dict([['type', 'patrol_spotted'], ['patrol', k]]));
   }
   _walk_patrol(k: any): any {
-    let run: any = this.patrols[k];
+    let run: any = G.at(this.patrols, k);
     if ((!G.eq(run.get('state'), WorldRunner.Camp.SPAWNED) || G.truthy(run.get('hunting')))) {
       return;
     }
-    let pt: any = this.map.patrols[k];
+    let pt: any = G.at(this.map.patrols, k);
     let target: any = G.idx(pt.get('loop'), run.get('leg'));
     let d: any = G.sub(target, run.get('at'));
     let len2: any = ((d.x * d.x) + (d.y * d.y));
@@ -469,13 +469,13 @@ export class WorldRunner extends G.GDObject {
     for (const i of G.iter(run.get('slots').$size())) {
       let s: any = G.idx(run.get('slots'), i);
       if (this._alive(s)) {
-        this.sim.fighters[s].pos = G.mul((G.add(run.get('at'), G.mem(G.idx(pt.get('spawns'), i), 'off'))), CombatSim.UNITS_PER_PX);
-        this.sim.fighters[s].facing = facing;
+        G.at(this.sim.fighters, s).pos = G.mul((G.add(run.get('at'), G.mem(G.idx(pt.get('spawns'), i), 'off'))), CombatSim.UNITS_PER_PX);
+        G.at(this.sim.fighters, s).facing = facing;
       }
     }
   }
   _put_away_patrol(k: any): any {
-    let run: any = this.patrols[k];
+    let run: any = G.at(this.patrols, k);
     for (const s of G.iter(run.get('slots'))) {
       this._park(s);
     }
@@ -486,7 +486,7 @@ export class WorldRunner extends G.GDObject {
     this.events.$append(G.dict([['type', 'patrol_reset'], ['patrol', k]]));
   }
   _check_patrol_cleared(k: any): any {
-    let run: any = this.patrols[k];
+    let run: any = G.at(this.patrols, k);
     if (!G.eq(run.get('state'), WorldRunner.Camp.SPAWNED)) {
       return;
     }
@@ -510,7 +510,7 @@ export class WorldRunner extends G.GDObject {
       }
     } else if (G.eq($m6, WorldRunner.Camp.SPAWNED)) {
       let slot: any = G.int(this.ambush.get('slot'));
-      if (this._within(this.sim.fighters[slot].pos.div(CombatSim.UNITS_PER_PX), this.map.region.despawn_px)) {
+      if (this._within(G.at(this.sim.fighters, slot).pos.div(CombatSim.UNITS_PER_PX), this.map.region.despawn_px)) {
         this.ambush.set('far', 0);
       } else {
         this.ambush.set('far', (G.int(this.ambush.get('far')) + WorldRunner.LOOK_EVERY));
@@ -523,7 +523,7 @@ export class WorldRunner extends G.GDObject {
   _party_afield(): any {
     let any: any = false;
     for (const p of this.players) {
-      let f: any = this.sim.fighters[p];
+      let f: any = G.at(this.sim.fighters, p);
       if ((f.status === FighterState.Status.KO)) {
         continue;
       }
@@ -537,13 +537,13 @@ export class WorldRunner extends G.GDObject {
   }
   _spawn_ambush(): any {
     let near_p: any = this._nearest_player(this.map.outpost);
-    let around: any = this.sim.fighters[near_p].pos.div(CombatSim.UNITS_PER_PX);
+    let around: any = G.at(this.sim.fighters, near_p).pos.div(CombatSim.UNITS_PER_PX);
     let at: any = this._ambush_spot(around);
     let recipe: any = G.dict([['camp', (-1)], ['patrol', WorldRunner.AMBUSH_PATROL], ['rank', 'fighter'], ['level', this._level_of('fighter')], ['fighter', this.map.ambush.get('fighter')], ['tile', V2i.ZERO], ['party', this.map.party_size], ['pos', at], ['unit', ''], ['archer', false]]);
     let toward: any = around.sub(at);
     let slot: any = this._place(this.stats_for(recipe), at, Facing.from_offset(toward.x, toward.y));
-    this.sim.fighters[slot].dormant = false;
-    this.sim.fighters[slot].provoked_by = this._nearest_player(at);
+    G.at(this.sim.fighters, slot).dormant = false;
+    G.at(this.sim.fighters, slot).provoked_by = this._nearest_player(at);
     this.recipes.set(slot, recipe);
     this._counted.$erase(slot);
     this.ambush.set('slot', slot);
@@ -557,7 +557,7 @@ export class WorldRunner extends G.GDObject {
     let start: any = Math.trunc((G.int(this.map.ambush.get('angle')) * steps) / 360);
     for (let i = 0, $e7 = 8; i < $e7; i++) {
       let step: any = (((start + Math.trunc((i * steps) / 8))) % steps);
-      let spot: any = around.add(new V2i(Math.trunc((CombatSim.ORBIT_COS[step] * dist) / 1000), Math.trunc((CombatSim.ORBIT_COS[(((step + Math.trunc((steps * 3) / 4))) % steps)] * dist) / 1000)));
+      let spot: any = around.add(new V2i(Math.trunc((G.at(CombatSim.ORBIT_COS, step) * dist) / 1000), Math.trunc((G.at(CombatSim.ORBIT_COS, (((step + Math.trunc((steps * 3) / 4))) % steps)) * dist) / 1000)));
       if (((this.map.bounds().$grow((-250)).$has_point(spot) && this.map.is_open(spot)) && this._clear_of_walls(spot))) {
         return spot;
       }
@@ -594,17 +594,17 @@ export class WorldRunner extends G.GDObject {
     }
   }
   is_hard(k: any): any {
-    return G.truthy(this.map.camps[k].$get('hard', false));
+    return G.truthy(G.at(this.map.camps, k).$get('hard', false));
   }
   _held(k: any, slot: any): any {
-    let field: any = this.camps[k].get('field');
+    let field: any = G.at(this.camps, k).get('field');
     return ((field != null) && G.truthy(field.holds(slot)));
   }
   revive(slot: any, percent: any): any {
-    let f: any = this.sim.fighters[slot];
+    let f: any = G.at(this.sim.fighters, slot);
     let at: any = f.pos.div(CombatSim.UNITS_PER_PX);
     this.sim.replace_fighter(slot, this.stats_for(this.recipes.get(slot)), at, f.facing);
-    let made: any = this.sim.fighters[slot];
+    let made: any = G.at(this.sim.fighters, slot);
     made.dormant = false;
     made.health_milli = ((made.max_health() * 10) * percent);
     this._counted.$erase(slot);
@@ -613,14 +613,14 @@ export class WorldRunner extends G.GDObject {
     if (this._restoring) {
       return (-1);
     }
-    let run: any = this.camps[k];
+    let run: any = G.at(this.camps, k);
     let recipe: any = G.dict([['camp', k], ['rank', unit_id], ['level', this._level_of(as_rank)], ['fighter', ''], ['tile', V2i.ZERO], ['party', this.map.party_size], ['pos', at], ['unit', '']]);
-    let boss_at: any = this.sim.fighters[G.idx(run.get('slots'), 0)].pos.div(CombatSim.UNITS_PER_PX);
+    let boss_at: any = G.at(this.sim.fighters, G.idx(run.get('slots'), 0)).pos.div(CombatSim.UNITS_PER_PX);
     let toward: any = boss_at.sub(at);
     let slot: any = this._place(this.stats_for(recipe), at, Facing.from_offset(toward.x, toward.y));
-    this.sim.fighters[slot].dormant = !G.truthy(run.get('woke'));
+    G.at(this.sim.fighters, slot).dormant = !G.truthy(run.get('woke'));
     if (G.truthy(run.get('woke'))) {
-      this.sim.fighters[slot].provoked_by = this._nearest_player(at);
+      G.at(this.sim.fighters, slot).provoked_by = this._nearest_player(at);
     }
     this.recipes.set(slot, recipe);
     this._counted.$erase(slot);
@@ -630,7 +630,7 @@ export class WorldRunner extends G.GDObject {
   relight(k: any, slot: any, unit_id: any, at: any): any {
     let recipe: any = G.dict([['camp', k], ['rank', unit_id], ['level', this._level_of('grunt')], ['fighter', ''], ['tile', V2i.ZERO], ['party', this.map.party_size], ['pos', at], ['unit', '']]);
     this.sim.replace_fighter(slot, this.stats_for(recipe), at, 0);
-    this.sim.fighters[slot].dormant = false;
+    G.at(this.sim.fighters, slot).dormant = false;
     this.recipes.set(slot, recipe);
     this._counted.$erase(slot);
   }
@@ -638,11 +638,11 @@ export class WorldRunner extends G.GDObject {
     return (this.map.region.quartermaster_gold_per_level * this.map.monster_level);
   }
   needs_restock(p: any): any {
-    let f: any = this.sim.fighters[p];
+    let f: any = G.at(this.sim.fighters, p);
     return ((((f.health_milli < (f.max_health() * 1000)) || (f.mana_milli < (f.max_mana() * 1000))) || f.special_cd.$any(((c: any) => { return (c > 0); }))));
   }
   restock(p: any): any {
-    let f: any = this.sim.fighters[p];
+    let f: any = G.at(this.sim.fighters, p);
     f.health_milli = (f.max_health() * 1000);
     f.mana_milli = (f.max_mana() * 1000);
     this.sim.reset_cooldowns(f);
@@ -662,7 +662,7 @@ export class WorldRunner extends G.GDObject {
     return true;
   }
   bounty_ready(i: any): any {
-    return (!this.bounties_claimed[i] && WorldBounties.done(this, this.bounties[i]));
+    return (!G.at(this.bounties_claimed, i) && WorldBounties.done(this, G.at(this.bounties, i)));
   }
   god_fight(): any {
     for (const run of this.camps) {
@@ -677,7 +677,7 @@ export class WorldRunner extends G.GDObject {
       if (!this.seated[i]) {
         continue;
       }
-      let f: any = this.sim.fighters[this.players[i]];
+      let f: any = G.at(this.sim.fighters, this.players[i]);
       this.sim.replace_fighter(this.players[i], f.stats, this.map.spawn.add(new V2i((60 * i), 0)), 6);
     }
     this.failed = false;
@@ -699,18 +699,18 @@ export class WorldRunner extends G.GDObject {
       return (-1);
     }
     for (let k = 0, $e9 = this.map.camps.$size(); k < $e9; k++) {
-      if ((G.eq(this.map.camps[k].$get('boss', ''), this.map.region.boss_camps[b]) && !this.map.camps[k].$has('god'))) {
+      if ((G.eq(this.map.camps[k].$get('boss', ''), G.at(this.map.region.boss_camps, b)) && !this.map.camps[k].$has('god'))) {
         return k;
       }
     }
     return (-1);
   }
   flame_ready(b: any): any {
-    if (((this.map.arena || (b >= this.map.flames.$size())) || !this.beaten.$has(this.map.region.boss_camps[b]))) {
+    if (((this.map.arena || (b >= this.map.flames.$size())) || !this.beaten.$has(G.at(this.map.region.boss_camps, b)))) {
       return false;
     }
     let k: any = this.boss_camp(b);
-    return ((k >= 0) && (this._awake_member(this.camps[k]) < 0));
+    return ((k >= 0) && (this._awake_member(G.at(this.camps, k)) < 0));
   }
   flame_spot(p: any): any {
     for (let b = 0, $e10 = this.map.flames.$size(); b < $e10; b++) {
@@ -725,10 +725,10 @@ export class WorldRunner extends G.GDObject {
   }
   flame_landing(spot: any): any {
     if ((spot >= 100)) {
-      let f: any = this.map.flames[(spot - 100)];
+      let f: any = G.at(this.map.flames, (spot - 100));
       return f.add(new V2i(0, ((f.y > 0) ? (-WorldRunner.FLAME_USE_PX) : WorldRunner.FLAME_USE_PX)));
     }
-    return this.map.braziers[spot].add(new V2i(0, WorldRunner.FLAME_USE_PX));
+    return G.at(this.map.braziers, spot).add(new V2i(0, WorldRunner.FLAME_USE_PX));
   }
   ride_flame(p: any): any {
     if ((this.map.arena || !this._standing(p))) {
@@ -742,16 +742,16 @@ export class WorldRunner extends G.GDObject {
     if (!this.flame_ready(b)) {
       return false;
     }
-    let origin: any = this.sim.fighters[p].pos.div(CombatSim.UNITS_PER_PX);
+    let origin: any = G.at(this.sim.fighters, p).pos.div(CombatSim.UNITS_PER_PX);
     let landing: any = this.flame_landing(spot);
     let carried: any = [];
     for (const q of this.players) {
-      if ((this._standing(q) && (((q === p) || ((this.sim.fighters[q].pos.div(CombatSim.UNITS_PER_PX).sub(origin)).$length_squared() <= (WorldRunner.FLAME_PARTY_PX * WorldRunner.FLAME_PARTY_PX)))))) {
+      if ((this._standing(q) && (((q === p) || ((G.at(this.sim.fighters, q).pos.div(CombatSim.UNITS_PER_PX).sub(origin)).$length_squared() <= (WorldRunner.FLAME_PARTY_PX * WorldRunner.FLAME_PARTY_PX)))))) {
         carried.$append(q);
       }
     }
     for (let i = 0, $e11 = carried.$size(); i < $e11; i++) {
-      let f: any = this.sim.fighters[carried[i]];
+      let f: any = G.at(this.sim.fighters, carried[i]);
       let to: any = landing.add(new V2i((70 * ((((i % 3)) - 1))), (50 * (Math.trunc(i / 3)))));
       let from: any = f.pos.div(CombatSim.UNITS_PER_PX);
       f.pos = to.mul(CombatSim.UNITS_PER_PX);
@@ -759,15 +759,15 @@ export class WorldRunner extends G.GDObject {
         G.call(this.sim.owner_push_sink, carried[i], (to.x - from.x), (to.y - from.y));
       }
     }
-    this.events.$append(G.dict([['type', 'flame_ride'], ['fighter', p], ['boss', this.map.region.boss_camps[b]], ['to', landing], ['carried', carried.$size()], ['from', origin]]));
+    this.events.$append(G.dict([['type', 'flame_ride'], ['fighter', p], ['boss', G.at(this.map.region.boss_camps, b)], ['to', landing], ['carried', carried.$size()], ['from', origin]]));
     return true;
   }
   _standing(p: any): any {
-    return ((G.inop(p, this.players) && (this.sim.fighters[p].status !== FighterState.Status.KO)) && this.seated[this.players.$find(p)]);
+    return ((G.inop(p, this.players) && (G.at(this.sim.fighters, p).status !== FighterState.Status.KO)) && G.at(this.seated, this.players.$find(p)));
   }
   near(p: any, at: any, px: any = 0): any {
     let reach: any = ((px > 0) ? px : this.map.region.use_px);
-    let d: any = this.sim.fighters[p].pos.div(CombatSim.UNITS_PER_PX).sub(at);
+    let d: any = G.at(this.sim.fighters, p).pos.div(CombatSim.UNITS_PER_PX).sub(at);
     return (((d.x * d.x) + (d.y * d.y)) <= (reach * reach));
   }
   chest_at(p: any): any {
@@ -779,10 +779,10 @@ export class WorldRunner extends G.GDObject {
     return (-1);
   }
   open_chest(k: any): any {
-    if (!G.eq(this.camps[k].get('chest'), WorldRunner.Chest.READY)) {
+    if (!G.eq(G.at(this.camps, k).get('chest'), WorldRunner.Chest.READY)) {
       return false;
     }
-    this.camps[k].set('chest', WorldRunner.Chest.OPENED);
+    G.at(this.camps, k).set('chest', WorldRunner.Chest.OPENED);
     this.chests_opened.$append(k);
     this.events.$append(G.dict([['type', 'chest_opened'], ['camp', k]]));
     return true;
@@ -802,7 +802,7 @@ export class WorldRunner extends G.GDObject {
       if (!this.seated[i]) {
         continue;
       }
-      let f: any = this.sim.fighters[this.players[i]];
+      let f: any = G.at(this.sim.fighters, this.players[i]);
       this.sim.replace_fighter(this.players[i], f.stats, this.map.spawn.add(new V2i((60 * i), 0)), 6);
     }
     this.failed = false;
@@ -822,7 +822,7 @@ export class WorldRunner extends G.GDObject {
   }
   _spring(): any {
     for (const p of this.players) {
-      let f: any = this.sim.fighters[p];
+      let f: any = G.at(this.sim.fighters, p);
       if (((f.status === FighterState.Status.KO) || !this.near(p, this.map.spring, this.map.region.spring_radius))) {
         continue;
       }
@@ -905,7 +905,7 @@ export class WorldRunner extends G.GDObject {
   }
   _make_field(k: any, slot: any): any {
     this._restoring = true;
-    let made: any = ((this.map.camps[k].$has('god') ? this._god_script() : this._boss_script())).new_(this, k, slot);
+    let made: any = ((G.at(this.map.camps, k).$has('god') ? this._god_script() : this._boss_script())).new_(this, k, slot);
     this._restoring = false;
     return made;
   }
@@ -934,14 +934,14 @@ export class WorldRunner extends G.GDObject {
   constructor(world: any, game_sim: any, player_fighters: any, player_level: any = 1) {
     super();
     this.map = world;
-    this.theme = this.load(G.fmt('res://data/dungeons/themes/%s.tres', world.region.theme));
+    this.theme = G.load(G.fmt('res://data/dungeons/themes/%s.tres', world.region.theme));
     this.sim = game_sim;
     this.players = player_fighters.$duplicate();
     this.seated.$resize(this.players.$size());
     this.seated.$fill(true);
     this._base_level = player_level;
     for (const p of this.players) {
-      this.sim.fighters[p].stats.team = WorldRunner.PLAYER_TEAM;
+      G.at(this.sim.fighters, p).stats.team = WorldRunner.PLAYER_TEAM;
     }
     this.beaten = world.beaten.$duplicate();
     for (const pt of this.map.patrols) {

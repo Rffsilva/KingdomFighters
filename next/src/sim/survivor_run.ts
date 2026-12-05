@@ -65,10 +65,10 @@ export class SurvivorRun extends G.GDObject {
     return Math.trunc(this.config.run_ticks / Math.max(this.config.acts.$size(), 1));
   }
   theme(): any {
-    return this.themes[this.act];
+    return G.at(this.themes, this.act);
   }
   monster_level(rank: any): any {
-    let offset: any = (!this.themes.$is_empty() ? G.int(this.themes[this.act].rank_level_offset.$get(rank, 0)) : 0);
+    let offset: any = (!this.themes.$is_empty() ? G.int(G.at(this.themes, this.act).rank_level_offset.$get(rank, 0)) : 0);
     return G.clamp((((this._base_level + this.config.level_offset) + Math.trunc(this.tick / this.config.level_every)) + offset), 1, 30);
   }
   shards_for(level: any): any {
@@ -85,7 +85,7 @@ export class SurvivorRun extends G.GDObject {
   }
   everyone_down(): any {
     for (let k = 0, $e2 = this.players.$size(); k < $e2; k++) {
-      if ((this.seated[k] && (this.sim.fighters[this.players[k]].status !== FighterState.Status.KO))) {
+      if ((this.seated[k] && (G.at(this.sim.fighters, this.players[k]).status !== FighterState.Status.KO))) {
         return false;
       }
     }
@@ -95,7 +95,7 @@ export class SurvivorRun extends G.GDObject {
     let best: any = (-1);
     let best_d: any = 0;
     for (let k = 0, $e3 = this.players.$size(); k < $e3; k++) {
-      let f: any = this.sim.fighters[this.players[k]];
+      let f: any = G.at(this.sim.fighters, this.players[k]);
       if ((!this.seated[k] || (f.status === FighterState.Status.KO))) {
         continue;
       }
@@ -111,7 +111,7 @@ export class SurvivorRun extends G.GDObject {
   _focus(): any {
     let alive: any = [];
     for (let k = 0, $e4 = this.players.$size(); k < $e4; k++) {
-      if ((this.seated[k] && (this.sim.fighters[this.players[k]].status !== FighterState.Status.KO))) {
+      if ((this.seated[k] && (G.at(this.sim.fighters, this.players[k]).status !== FighterState.Status.KO))) {
         alive.$append(this.players[k]);
       }
     }
@@ -121,10 +121,10 @@ export class SurvivorRun extends G.GDObject {
     if ((alive.$size() === 1)) {
       return alive[0];
     }
-    return alive[this._roll(alive.$size())];
+    return G.at(alive, this._roll(alive.$size()));
   }
   pull_px(seat: any = 0): any {
-    return (this.config.pull_px + this.pull_bonus[G.clamp(seat, 0, (this.pull_bonus.$size() - 1))]);
+    return (this.config.pull_px + G.at(this.pull_bonus, G.clamp(seat, 0, (this.pull_bonus.$size() - 1))));
   }
   step(): any {
     this.events.$clear();
@@ -167,17 +167,17 @@ export class SurvivorRun extends G.GDObject {
       this.last_boss = boss;
     } else if (((ended + 1) < this.themes.$size())) {
       this.act = (ended + 1);
-      this.events.$append(G.dict([['type', 'act'], ['act', this.act], ['name', this.themes[this.act].name]]));
+      this.events.$append(G.dict([['type', 'act'], ['act', this.act], ['name', G.at(this.themes, this.act).name]]));
     }
   }
   _revive_fallen(): any {
     for (let k = 0, $e5 = this.players.$size(); k < $e5; k++) {
-      let f: any = this.sim.fighters[this.players[k]];
+      let f: any = G.at(this.sim.fighters, this.players[k]);
       if ((!this.seated[k] || (f.status !== FighterState.Status.KO))) {
         continue;
       }
       let mate: any = this.nearest_player(f.pos);
-      let at: any = ((mate !== this.players[k]) ? this.sim.fighters[mate].pos.div(CombatSim.UNITS_PER_PX).add(new V2i((60 * ((k + 1))), 0)) : V2i.ZERO);
+      let at: any = ((mate !== this.players[k]) ? G.at(this.sim.fighters, mate).pos.div(CombatSim.UNITS_PER_PX).add(new V2i((60 * ((k + 1))), 0)) : V2i.ZERO);
       this.sim.replace_fighter(this.players[k], f.stats, at, f.facing);
       this.events.$append(G.dict([['type', 'revive'], ['seat', k]]));
     }
@@ -197,9 +197,9 @@ export class SurvivorRun extends G.GDObject {
     if (((this.tick % this.act_ticks()) === Math.trunc(this.act_ticks() / 2))) {
       let race_fighters: any = RaceFighters.of_race(this.theme().race);
       if (!race_fighters.$is_empty()) {
-        let picked: any = race_fighters[this._roll(race_fighters.$size())];
+        let picked: any = G.at(race_fighters, this._roll(race_fighters.$size()));
         let slot: any = this._spawn('fighter', picked.id);
-        this.events.$append(G.dict([['type', 'fighter'], ['fighter', slot], ['name', this.sim.fighters[slot].stats.title()]]));
+        this.events.$append(G.dict([['type', 'fighter'], ['fighter', slot], ['name', G.at(this.sim.fighters, slot).stats.title()]]));
       }
     }
   }
@@ -242,7 +242,7 @@ export class SurvivorRun extends G.GDObject {
       if (!G.eq(e.get('type'), 'summon')) {
         continue;
       }
-      let boss: any = this.sim.fighters[e.get('fighter')];
+      let boss: any = G.at(this.sim.fighters, e.get('fighter'));
       let called: any = 0;
       for (const i of this.recipes.keys()) {
         let r: any = this.recipes.get(i);
@@ -291,8 +291,8 @@ export class SurvivorRun extends G.GDObject {
       if (((G.eq(r.get('rank'), 'boss') || G.eq(r.get('rank'), 'fighter')) || !this._alive(i))) {
         continue;
       }
-      let f: any = this.sim.fighters[i];
-      let d: any = f.pos.sub(this.sim.fighters[this.nearest_player(f.pos)].pos);
+      let f: any = G.at(this.sim.fighters, i);
+      let d: any = f.pos.sub(G.at(this.sim.fighters, this.nearest_player(f.pos)).pos);
       if (((Math.abs(d.x) > limit) || (Math.abs(d.y) > limit))) {
         f.pos = this._ring_spot().mul(CombatSim.UNITS_PER_PX);
       }
@@ -302,16 +302,16 @@ export class SurvivorRun extends G.GDObject {
     let speed: any = Math.trunc((this.config.shard_speed_px * CombatSim.UNITS_PER_PX) / CombatSim.TICKS_PER_SECOND);
     let k: any = 0;
     while ((k < this.shard_pos.$size())) {
-      let slot: any = this.nearest_player(this.shard_pos[k]);
+      let slot: any = this.nearest_player(G.at(this.shard_pos, k));
       let seat: any = this.players.$find(slot);
-      let p: any = this.sim.fighters[slot];
+      let p: any = G.at(this.sim.fighters, slot);
       let pull: any = (((this.pull_px(seat) + p.stats.radius())) * CombatSim.UNITS_PER_PX);
       let take: any = (((this.config.take_px + p.stats.radius())) * CombatSim.UNITS_PER_PX);
-      let d: any = p.pos.sub(this.shard_pos[k]);
+      let d: any = p.pos.sub(G.at(this.shard_pos, k));
       let far: any = Math.max(Math.abs(d.x), Math.abs(d.y));
       if (((far <= take) && (((d.x * d.x) + (d.y * d.y)) <= (take * take)))) {
         if (credit) {
-          this._gain_shards(this.shard_value[k]);
+          this._gain_shards(G.at(this.shard_value, k));
         }
         this.shard_pos.$remove_at(k);
         this.shard_value.$remove_at(k);
@@ -319,7 +319,7 @@ export class SurvivorRun extends G.GDObject {
       }
       if (((far <= pull) && (((d.x * d.x) + (d.y * d.y)) <= (pull * pull)))) {
         let length: any = CombatSim.isqrt(((d.x * d.x) + (d.y * d.y)));
-        this.shard_pos[k] = this.shard_pos[k].add(d.mul(Math.min(speed, length)).div(Math.max(length, 1)));
+        G.setidx(this.shard_pos, k, G.at(this.shard_pos, k).add(d.mul(Math.min(speed, length)).div(Math.max(length, 1))));
       }
       k = (k + 1);
     }
@@ -342,24 +342,24 @@ export class SurvivorRun extends G.GDObject {
       this.shard_log.$append(G.dict([['k', 'shard'], ['x', at.x], ['y', at.y], ['v', value]]));
     }
     if ((this.shard_pos.$size() >= this.config.max_shards)) {
-      this.shard_value[(this.shard_value.$size() - 1)] = (this.shard_value[(this.shard_value.$size() - 1)] + value);
+      G.setidx(this.shard_value, (this.shard_value.$size() - 1), (G.at(this.shard_value, (this.shard_value.$size() - 1)) + value));
       return;
     }
     this.shard_pos.$append(at);
     this.shard_value.$append(value);
   }
   set_player_stats(stats: any, seat: any = 0): any {
-    let f: any = this.sim.fighters[this.players[seat]];
+    let f: any = G.at(this.sim.fighters, G.at(this.players, seat));
     let share: any = Math.trunc((f.health_milli * 1000) / Math.max((f.max_health() * 1000), 1));
     stats.team = SurvivorRun.PLAYER_TEAM;
     f.stats = stats;
     f.health_milli = G.clamp((f.max_health() * share), 1, (f.max_health() * 1000));
   }
   card_picked(seat: any = 0): any {
-    this.waiting[seat] = Math.max(0, (this.waiting[seat] - 1));
+    G.setidx(this.waiting, seat, Math.max(0, (G.at(this.waiting, seat) - 1)));
   }
   _alive(i: any): any {
-    let f: any = this.sim.fighters[i];
+    let f: any = G.at(this.sim.fighters, i);
     return ((f.status !== FighterState.Status.KO) || f.is_bones());
   }
   _spawn(rank: any, fighter_id: any = '', at: any = new V2i((-99999), (-99999))): any {
@@ -378,7 +378,7 @@ export class SurvivorRun extends G.GDObject {
     let rank: any = recipe.get('rank');
     let key: any = G.fmt('%s|%s|%d|%d|%s|%d', [recipe.get('act'), rank, recipe.get('level'), recipe.get('tile').x, recipe.$get('fighter', ''), recipe.get('party')]);
     if (!this._stats_cache.$has(key)) {
-      let base: any = DungeonRunner.monster_stats(this.themes[recipe.get('act')], recipe);
+      let base: any = DungeonRunner.monster_stats(G.at(this.themes, recipe.get('act')), recipe);
       this._stats_cache.set(key, this._horde(base, rank));
     }
     return this._stats_cache.get(key);
@@ -400,7 +400,7 @@ export class SurvivorRun extends G.GDObject {
     let saved: any = this.act;
     this.act = act_index;
     let level: any = this.monster_level('boss');
-    let recipe: any = G.dict([['rank', 'boss'], ['unit', this.act_bosses[act_index]], ['tile', V2i.ZERO], ['level', level], ['party', this.party_size()], ['act', act_index]]);
+    let recipe: any = G.dict([['rank', 'boss'], ['unit', G.at(this.act_bosses, act_index)], ['tile', V2i.ZERO], ['level', level], ['party', this.party_size()], ['act', act_index]]);
     let stats: any = this.stats_for(recipe);
     this.act = saved;
     let slot: any = this._place(stats, recipe, new V2i((-99999), (-99999)));
@@ -410,7 +410,7 @@ export class SurvivorRun extends G.GDObject {
   _place(stats: any, recipe: any, at: any): any {
     let spot: any = ((at.x !== (-99999)) ? at : this._ring_spot());
     let near: any = this.nearest_player(spot.mul(CombatSim.UNITS_PER_PX));
-    let toward: any = this.sim.fighters[near].pos.div(CombatSim.UNITS_PER_PX).sub(spot);
+    let toward: any = G.at(this.sim.fighters, near).pos.div(CombatSim.UNITS_PER_PX).sub(spot);
     let facing: any = Facing.from_offset(toward.x, toward.y);
     let slot: any = (-1);
     for (const i of this._ko_at.keys()) {
@@ -426,7 +426,7 @@ export class SurvivorRun extends G.GDObject {
     } else {
       slot = this.sim.add_fighter(stats, spot, facing);
     }
-    this.sim.fighters[slot].provoked_by = near;
+    G.at(this.sim.fighters, slot).provoked_by = near;
     if (this.log_party) {
       this.spawn_log.$append(G.dict([['k', 'spawn'], ['slot', slot], ['v', this.tick], ['recipe', recipe.$duplicate()], ['x', spot.x], ['y', spot.y], ['facing', facing]]));
     }
@@ -435,13 +435,13 @@ export class SurvivorRun extends G.GDObject {
     return slot;
   }
   _ring_spot(): any {
-    return this._around(this.sim.fighters[this._focus()].pos.div(CombatSim.UNITS_PER_PX), this.config.ring_px, this.config.ring_spread_px);
+    return this._around(G.at(this.sim.fighters, this._focus()).pos.div(CombatSim.UNITS_PER_PX), this.config.ring_px, this.config.ring_spread_px);
   }
   _around(center: any, radius: any, spread: any): any {
     let step: any = this._roll(CombatSim.ORBIT_STEPS);
     let r: any = (radius + this._roll((spread + 1)));
-    let cos_v: any = CombatSim.ORBIT_COS[step];
-    let sin_v: any = CombatSim.ORBIT_COS[(((step + Math.trunc((CombatSim.ORBIT_STEPS * 3) / 4))) % CombatSim.ORBIT_STEPS)];
+    let cos_v: any = G.at(CombatSim.ORBIT_COS, step);
+    let sin_v: any = G.at(CombatSim.ORBIT_COS, (((step + Math.trunc((CombatSim.ORBIT_STEPS * 3) / 4))) % CombatSim.ORBIT_STEPS));
     let edge: any = (this.config.field_half_px - 40);
     return new V2i(G.clamp((center.x + Math.trunc((cos_v * r) / 1000)), (-edge), edge), G.clamp((center.y + Math.trunc((sin_v * r) / 1000)), (-edge), edge));
   }
@@ -498,12 +498,12 @@ export class SurvivorRun extends G.GDObject {
     for (const id of this.config.acts) {
       let theme: any = G.ResourceLoader.load(G.fmt(SurvivorRun.THEMES_DIR, id));
       this.themes.$append(theme);
-      this.act_bosses.$append((!theme.bosses.$is_empty() ? theme.bosses[this._roll(theme.bosses.$size())] : ''));
+      this.act_bosses.$append((!theme.bosses.$is_empty() ? G.at(theme.bosses, this._roll(theme.bosses.$size())) : ''));
     }
     let total: any = 0;
     let count: any = 0;
     for (let k = 0, $e12 = this.players.$size(); k < $e12; k++) {
-      let p: any = this.sim.fighters[this.players[k]];
+      let p: any = G.at(this.sim.fighters, this.players[k]);
       p.stats.team = SurvivorRun.PLAYER_TEAM;
       if (this.seated[k]) {
         total = (total + p.stats.level);

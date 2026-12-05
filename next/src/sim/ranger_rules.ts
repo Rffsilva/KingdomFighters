@@ -37,8 +37,8 @@ export class RangerRules extends G.GDObject {
     return best;
   }
   static _result(sim: any, i: any, j: any, a: any, damage_milli: any, from: any): any {
-    let f: any = sim.fighters[i];
-    let t: any = sim.fighters[j];
+    let f: any = G.at(sim.fighters, i);
+    let t: any = G.at(sim.fighters, j);
     let away: any = Facing.from_offset((t.pos.x - from.x), (t.pos.y - from.y));
     return G.dict([['type', sim._defense_type(t, from)], ['attacker', i], ['target', j], ['action', a], ['poise', G.int(a.poise)], ['facing', ((away !== Facing.NONE) ? away : f.facing)], ['melee', false], ['damage_milli', damage_milli], ['serial', (-1)], ['no_chain', true]]);
   }
@@ -77,7 +77,7 @@ export class RangerRules extends G.GDObject {
             break;
           }
           done.$append(k);
-          let u: any = sim.fighters[k];
+          let u: any = G.at(sim.fighters, k);
           sim.mark(u, a.mark_percent, a.mark_frames);
           u.mark_owner = i;
           u.mark_jump = a.mark_jump;
@@ -133,7 +133,7 @@ export class RangerRules extends G.GDObject {
       if ((k >= 0)) {
         let q: any = sim._copy_shot(p);
         q.pos = t.pos;
-        q.dir = CombatSim.unit_toward(t.pos, sim.fighters[k].pos);
+        q.dir = CombatSim.unit_toward(t.pos, G.at(sim.fighters, k).pos);
         q.facing = Facing.from_offset(q.dir.x, q.dir.y);
         q.ticks_left = data.lifetime;
         q.hits_left = 1;
@@ -223,7 +223,7 @@ export class RangerRules extends G.GDObject {
       }
       let k: any = RangerRules.nearest_foe(sim, f, f.pos, sim.config.ranger_strike_range_px, skip);
       if ((k >= 0)) {
-        let t: any = sim.fighters[k];
+        let t: any = G.at(sim.fighters, k);
         let dir: any = CombatSim.unit_toward(f.pos, t.pos);
         let gap: any = ((t.stats.radius() + f.stats.radius()) + 6);
         f.pos = t.pos.sub(dir.mul(gap).mul(RangerRules.UNITS).div(Facing.SCALE));
@@ -270,7 +270,7 @@ export class RangerRules extends G.GDObject {
         skip.$append_array(f.connected_with);
         let k: any = RangerRules.nearest_foe(sim, f, f.pos, sim.config.ranger_chain_range_px, skip);
         if ((k >= 0)) {
-          let t2: any = sim.fighters[k];
+          let t2: any = G.at(sim.fighters, k);
           let dir: any = CombatSim.unit_toward(f.pos, t2.pos);
           let gap: any = ((t2.stats.radius() + f.stats.radius()) + 6);
           f.pos = t2.pos.sub(dir.mul(gap).mul(RangerRules.UNITS).div(Facing.SCALE));
@@ -322,7 +322,7 @@ export class RangerRules extends G.GDObject {
           keep.$append_array([j, ticks, f.echo_queue[(n + 2)]]);
           continue;
         }
-        let t: any = sim.fighters[j];
+        let t: any = G.at(sim.fighters, j);
         if (((((f.echo_action == null) || !RangerRules._foe(sim, f, t)) || t.is_invulnerable()) || f.lies_dead())) {
           continue;
         }
@@ -358,7 +358,7 @@ export class RangerRules extends G.GDObject {
     if ((((owner_i < 0) || (owner_i >= sim.fighters.$size())) || (f.mark_ticks <= 0))) {
       return;
     }
-    let owner: any = sim.fighters[owner_i];
+    let owner: any = G.at(sim.fighters, owner_i);
     if ((((renew != null) && (renew.contact_buff != null)) && (owner.health_milli > 0))) {
       sim.apply_buff(owner, renew.contact_buff);
     }
@@ -366,10 +366,10 @@ export class RangerRules extends G.GDObject {
       return;
     }
     let k: any = RangerRules.nearest_foe(sim, owner, f.pos, (sim.config.ranger_bounce_range_px * 2), []);
-    if (((k < 0) || (sim.fighters[k] === f))) {
+    if (((k < 0) || (G.at(sim.fighters, k) === f))) {
       return;
     }
-    let u: any = sim.fighters[k];
+    let u: any = G.at(sim.fighters, k);
     sim.mark(u, f.mark_percent, f.mark_ticks, f.mark_heal_percent);
     u.mark_owner = owner_i;
     u.mark_jump = true;
@@ -395,7 +395,7 @@ export class RangerRules extends G.GDObject {
     if (a.is_gauge_move) {
       return 2;
     }
-    return CombatSim.CHANNEL_BUTTONS[G.clamp(sim.special_slot(f, a), 0, 2)];
+    return G.at(CombatSim.CHANNEL_BUTTONS, G.clamp(sim.special_slot(f, a), 0, 2));
   }
   static holds(sim: any, f: any): any {
     let a: any = f.action;
@@ -403,7 +403,7 @@ export class RangerRules extends G.GDObject {
       return false;
     }
     let k: any = RangerRules.hold_button(sim, f);
-    if (((k < 0) || (f.cast_hold[k] <= 0))) {
+    if (((k < 0) || (G.at(f.cast_hold, k) <= 0))) {
       return false;
     }
     f.hold_count = (f.hold_count + 1);
@@ -423,11 +423,11 @@ export class RangerRules extends G.GDObject {
     if (((data.steer_speed <= 0) || (data.speed !== 0))) {
       return;
     }
-    let held: any = sim.fighters[p.owner].held_dir;
+    let held: any = G.at(sim.fighters, p.owner).held_dir;
     if (((held < 0) || (held >= Facing.VECTORS.$size()))) {
       return;
     }
-    p.pos = p.pos.add(Facing.VECTORS[held].mul(sim._units_per_tick(data.steer_speed)).div(Facing.SCALE));
+    p.pos = p.pos.add(G.at(Facing.VECTORS, held).mul(sim._units_per_tick(data.steer_speed)).div(Facing.SCALE));
     let hw: any = (sim.config.arena_half_width * RangerRules.UNITS);
     let hh: any = (sim.config.arena_half_height * RangerRules.UNITS);
     p.pos = new V2i(G.clamp(p.pos.x, (-hw), hw), G.clamp(p.pos.y, (-hh), hh));
@@ -466,7 +466,7 @@ export class RangerRules extends G.GDObject {
     }
   }
   static spread_prey(sim: any, p: any): any {
-    let owner: any = sim.fighters[p.owner];
+    let owner: any = G.at(sim.fighters, p.owner);
     let reach: any = p.action.projectile.seek_range;
     let skip: any = [];
     let order: any = [];
@@ -481,7 +481,7 @@ export class RangerRules extends G.GDObject {
     if (order.$is_empty()) {
       return null;
     }
-    return sim.fighters[order[(p.hunt_slot % order.$size())]];
+    return G.at(sim.fighters, G.at(order, (p.hunt_slot % order.$size())));
   }
   static blur(sim: any, i: any, f: any): any {
     let a: any = f.action;
@@ -489,7 +489,7 @@ export class RangerRules extends G.GDObject {
       return;
     }
     let shot: any = f.blur_action;
-    let base: any = Facing.VECTORS[f.facing];
+    let base: any = G.at(Facing.VECTORS, f.facing);
     for (let n = 0, $e13 = f.buff.combo_shots; n < $e13; n++) {
       let d: any = base;
       for (let _t = 0, $e14 = Math.trunc(((n + 1)) / 2); _t < $e14; _t++) {
@@ -533,7 +533,7 @@ export class RangerRules extends G.GDObject {
       if (!p.action.projectile.is_zone()) {
         continue;
       }
-      let owner: any = sim.fighters[p.owner];
+      let owner: any = G.at(sim.fighters, p.owner);
       let share: any = (owner.stats.has_cut_armor() ? owner.stats.cut_rule('ranger_trapper_exposed') : 0);
       if ((((share <= 0) || owner.lies_dead()) || !CombatSim.hostile(owner, t))) {
         continue;
@@ -561,7 +561,7 @@ export class RangerRules extends G.GDObject {
       return;
     }
     let q: any = sim._copy_shot(p);
-    let heading: any = sim.projectile_heading(p);
+    let heading: any = CombatSim.projectile_heading(p);
     q.pos = p.pos.add(new V2i((-heading.y), heading.x).mul(((24 * RangerRules.UNITS))).div(Facing.SCALE));
     q.damage_milli = Math.trunc((p.damage_milli * f.stats.cut_rule('ranger_volley_third', 1)) / 100);
     sim.projectiles.$append(q);

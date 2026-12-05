@@ -409,9 +409,9 @@ export class ActionData extends G.Resource {
     return G.fmt('%d / %d / %d', [this.startup, this.active, this.recovery]);
   }
   static skill_class_name(c: any): any {
-    return ['Neutral', 'Melee', 'Magic', 'Holy', 'Ranged'][c];
+    return G.at(['Neutral', 'Melee', 'Magic', 'Holy', 'Ranged'], c);
   }
   static weapon_class_name(c: any): any {
-    return ['None', 'Melee', 'Magic', 'Holy', 'Ranged'][c];
+    return G.at(['None', 'Melee', 'Magic', 'Holy', 'Ranged'], c);
   }
 }

@@ -12,10 +12,10 @@ export class WeaponMoveSet extends G.Resource {
   ender_purposes: any = G.packed();
   unique_purposes: any = G.packed();
   ender(i: any): any {
-    return (((i >= 0) && (i < this.enders.$size())) ? this.enders[i] : null);
+    return (((i >= 0) && (i < this.enders.$size())) ? G.at(this.enders, i) : null);
   }
   unique(i: any): any {
-    return (((i >= 0) && (i < this.uniques.$size())) ? this.uniques[i] : null);
+    return (((i >= 0) && (i < this.uniques.$size())) ? G.at(this.uniques, i) : null);
   }
   fits(w: any): any {
     return (((w != null) && !this.uniques.$is_empty()) && (w.unique === this.uniques[0]));

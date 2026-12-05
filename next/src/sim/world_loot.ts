@@ -30,13 +30,13 @@ export class WorldLoot extends G.GDObject {
     let rng: any = new DungeonRng((((seed_value * 53) + (camp * 7919)) + 11));
     let jewel_count: any = (boss_camp ? region.boss_chest_jewels : region.chest_jewels);
     for (let i = 0, $e2 = jewel_count; i < $e2; i++) {
-      loot.jewels[rng.pick_weighted(weights)] = (loot.jewels[rng.pick_weighted(weights)] + 1);
+      G.setidx(loot.jewels, rng.pick_weighted(weights), (G.at(loot.jewels, rng.pick_weighted(weights)) + 1));
     }
     if ((boss_camp && (G.int(perks.$get('jewel', 0)) > 0))) {
       let extra: any = new DungeonRng((((seed_value * 59) + (camp * 6007)) + 17));
       for (let i = 0, $e3 = jewel_count; i < $e3; i++) {
         if (extra.chance(G.int(perks.get('jewel')))) {
-          loot.jewels[extra.pick_weighted(weights)] = (loot.jewels[extra.pick_weighted(weights)] + 1);
+          G.setidx(loot.jewels, extra.pick_weighted(weights), (G.at(loot.jewels, extra.pick_weighted(weights)) + 1));
         }
       }
     }
@@ -58,7 +58,7 @@ export class WorldLoot extends G.GDObject {
     }
     let rng: any = new DungeonRng(((seed_value * 53) + 4099));
     for (let i = 0, $e4 = region.boss_chest_jewels; i < $e4; i++) {
-      loot.jewels[rng.pick_weighted(weights)] = (loot.jewels[rng.pick_weighted(weights)] + 1);
+      G.setidx(loot.jewels, rng.pick_weighted(weights), (G.at(loot.jewels, rng.pick_weighted(weights)) + 1));
     }
     return loot;
   }
@@ -69,7 +69,7 @@ export class WorldLoot extends G.GDObject {
       weights.set(kind, Math.trunc((G.int(weights.$get(kind, 0)) * region.jewel_boost_percent) / 100));
     }
     let rng: any = new DungeonRng((((seed_value * 71) + (index * 977)) + 3));
-    loot.jewels[rng.pick_weighted(weights)] = (loot.jewels[rng.pick_weighted(weights)] + 1);
+    G.setidx(loot.jewels, rng.pick_weighted(weights), (G.at(loot.jewels, rng.pick_weighted(weights)) + 1));
     loot.gold = gold;
     return loot;
   }

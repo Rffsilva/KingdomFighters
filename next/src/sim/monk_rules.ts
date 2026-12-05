@@ -159,7 +159,7 @@ export class MonkRules extends G.GDObject {
       if (((((p.action == null) || (p.action.mnk_gate <= 0)) || (p.owner >= sim.fighters.$size())) || (p.owner === index))) {
         continue;
       }
-      let owner: any = sim.fighters[p.owner];
+      let owner: any = G.at(sim.fighters, p.owner);
       if (((owner.stats.replica || !CombatSim.hostile(owner, t)) || !sim.projectile_touches(p, t))) {
         continue;
       }
@@ -230,7 +230,7 @@ export class MonkRules extends G.GDObject {
       if (((((a == null) || (a.mnk_tide_px <= 0)) || (p.owner >= sim.fighters.$size())) || (p.ticks_left <= 0))) {
         continue;
       }
-      let owner: any = sim.fighters[p.owner];
+      let owner: any = G.at(sim.fighters, p.owner);
       if (owner.stats.replica) {
         continue;
       }
@@ -279,8 +279,8 @@ export class MonkRules extends G.GDObject {
     if ((best < 0)) {
       return;
     }
-    let ally: any = sim.fighters[best];
-    ally.pos = f.pos.add(Facing.VECTORS[f.facing].mul(60).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
+    let ally: any = G.at(sim.fighters, best);
+    ally.pos = f.pos.add(G.at(Facing.VECTORS, f.facing).mul(60).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
     sim.heal(ally, sim.skill_heal_milli(f, a, Math.max(a.heal, 10)));
   }
   static _wheel(sim: any, f: any, fi: any, a: any): any {
@@ -305,8 +305,8 @@ export class MonkRules extends G.GDObject {
         return;
       }
       seen.$append(best);
-      let t: any = sim.fighters[best];
-      f.pos = t.pos.sub(Facing.VECTORS[f.facing].mul(30).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
+      let t: any = G.at(sim.fighters, best);
+      f.pos = t.pos.sub(G.at(Facing.VECTORS, f.facing).mul(30).mul(CombatSim.UNITS_PER_PX).div(Facing.SCALE));
       let hit: any = sim.after_defense_milli(Math.trunc((sim.hit_damage_milli(f, a, false) * sim.config.mnk_wheel_percent) / 100), t);
       sim._take_damage(t, hit, true);
       sim.add_threat(t, fi, sim.threat_of_hit(hit, 0));

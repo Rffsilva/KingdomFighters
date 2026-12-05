@@ -18,7 +18,7 @@ export class AutoCombat extends G.GDObject {
     return ((G.band(f.auto_flags, flag) !== 0) && AutoCombat.applies(f));
   }
   static fill(sim: any, index: any, raw: any): any {
-    let f: any = sim.fighters[index];
+    let f: any = G.at(sim.fighters, index);
     let flags: any = f.auto_flags;
     let input: any = new SimInput();
     input.move_dir = raw.move_dir;

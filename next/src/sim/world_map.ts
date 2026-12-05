@@ -51,7 +51,7 @@ export class WorldMap extends G.GDObject {
     let n: any = this.ground.$size();
     let c: any = G.clamp(Math.trunc(((p.x + this.half_px)) / WorldMap.PATCH_PX), 0, (n - 1));
     let r: any = G.clamp(Math.trunc(((p.y + this.half_px)) / WorldMap.PATCH_PX), 0, (n - 1));
-    return G.idx(this.ground[r], c);
+    return G.idx(G.at(this.ground, r), c);
   }
   cell_of(p: any): any {
     return new V2i(Math.floor((Number((p.x + this.half_px)) / this.cell_px)), Math.floor((Number((p.y + this.half_px)) / this.cell_px)));

@@ -68,30 +68,30 @@ export class TradeConfig extends G.Resource {
       return TradeConfig.COOK;
     }
     if (this.extra_yards.$has(G.str(yard))) {
-      return G.str(G.str(new G.GDDict().$get('trade', '')));
+      return G.str(G.str(G.dict_cast(this.extra_yards.get(G.str(yard))).$get('trade', '')));
     }
-    return G.str(G.str(new G.GDDict().$get('trade', '')));
+    return G.str(G.str(G.dict_cast(this.yards.$get(G.str(yard), new G.GDDict())).$get('trade', '')));
   }
   good_of(yard: any): any {
     if ((yard === TradeConfig.POND)) {
       return 'food';
     }
-    return G.str(G.str(new G.GDDict().$get('good', '')));
+    return G.str(G.str(G.dict_cast(this.yards.$get(G.str(yard), new G.GDDict())).$get('good', '')));
   }
   name_of(yard: any): any {
     if ((yard === TradeConfig.HEARTH)) {
       return 'The hearth';
     }
     if (this.extra_yards.$has(G.str(yard))) {
-      return G.str(new G.GDDict().$get('name', G.str(yard)));
+      return G.str(G.dict_cast(this.extra_yards.get(G.str(yard))).$get('name', G.str(yard)));
     }
-    return G.str(new G.GDDict().$get('name', G.str(yard)));
+    return G.str(G.dict_cast(this.yards.$get(G.str(yard), new G.GDDict())).$get('name', G.str(yard)));
   }
   strokes_per_hour(): any {
     return Math.trunc(3600 / Math.max(this.stroke_seconds, 1));
   }
   field_cart(good: any, building_level: any, castle: any): any {
-    let depth_pct: any = (!castle.cart_depth_percent.$is_empty() ? G.int(castle.cart_depth_percent[G.clamp(this.field_cart_depth, 0, (castle.cart_depth_percent.$size() - 1))]) : 100);
+    let depth_pct: any = (!castle.cart_depth_percent.$is_empty() ? G.int(G.at(castle.cart_depth_percent, G.clamp(this.field_cart_depth, 0, (castle.cart_depth_percent.$size() - 1)))) : 100);
     return Math.trunc(((G.int(castle.cart_per_level.$get(G.str(good), 0)) * Math.max(building_level, 1)) * depth_pct) / 100);
   }
   strokes_per_cart(): any {
@@ -137,16 +137,16 @@ export class TradeConfig extends G.Resource {
     return this.dishes.$has(G.str(dish));
   }
   dish_level(dish: any): any {
-    return G.int(new G.GDDict().$get('level', 99));
+    return G.int(G.dict_cast(this.dishes.$get(G.str(dish), new G.GDDict())).$get('level', 99));
   }
   dish_name(dish: any): any {
-    return G.str(new G.GDDict().$get('name', G.str(dish)));
+    return G.str(G.dict_cast(this.dishes.$get(G.str(dish), new G.GDDict())).$get('name', G.str(dish)));
   }
   dish_kind(dish: any): any {
-    return G.str(new G.GDDict().$get('kind', ''));
+    return G.str(G.dict_cast(this.dishes.$get(G.str(dish), new G.GDDict())).$get('kind', ''));
   }
   dish_percent(dish: any): any {
-    return G.int(new G.GDDict().$get('percent', 0));
+    return G.int(G.dict_cast(this.dishes.$get(G.str(dish), new G.GDDict())).$get('percent', 0));
   }
   dishes_open(level: any): any {
     let out: any = [];

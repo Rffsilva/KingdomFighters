@@ -13,7 +13,7 @@ const RESERVED = new Set([
 ]);
 const field = (n: string): string => (RESERVED.has(n) ? n + '_' : n);
 
-export function installData(root: string, classes: Record<string, any>): void {
+export function installData(root: string, classes: Record<string, any>, scripts: Record<string, any> = {}): void {
   const built = new Map<string, any>();
 
   const readJson = (p: string): any => {
@@ -53,6 +53,12 @@ export function installData(root: string, classes: Record<string, any>): void {
 
   G.setResolver((p: string) => {
     if (built.has(p)) return built.get(p);
+    // a data file can point at a script (a region's fight): res://scripts/sim/<stem>.gd is the transpiled class itself
+    if (p.endsWith('.gd')) {
+      const cls = scripts[path.basename(p, '.gd')];
+      if (!cls) throw new Error('no script class for ' + p);
+      return cls;
+    }
     return build(readJson(p));
   });
 }

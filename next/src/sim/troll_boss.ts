@@ -100,12 +100,12 @@ export class TrollBoss extends FieldBoss {
         continue;
       }
       for (let i = (this.patches.$size() - 1), $e2 = (-1), $s3 = (-1); $s3 > 0 ? i < $e2 : i > $e2; i += $s3) {
-        if (G.eq(e.get('target'), this.patches[i].get('slot'))) {
-          this.patches[i].set('hits', G.add(this.patches[i].get('hits'), 1));
-          if ((this.patches[i].get('hits') >= TrollBoss.PATCH_HITS)) {
-            this.runner._counted.set(this.patches[i].get('slot'), true);
-            this.sim.hazard_hit(this.patches[i].get('slot'), 999999);
-            this.runner.events.$append(G.dict([['type', 'moss_cut'], ['camp', this.camp], ['pos', this.patches[i].get('pos')]]));
+        if (G.eq(e.get('target'), G.at(this.patches, i).get('slot'))) {
+          G.at(this.patches, i).set('hits', G.add(G.at(this.patches, i).get('hits'), 1));
+          if ((G.at(this.patches, i).get('hits') >= TrollBoss.PATCH_HITS)) {
+            this.runner._counted.set(G.at(this.patches, i).get('slot'), true);
+            this.sim.hazard_hit(G.at(this.patches, i).get('slot'), 999999);
+            this.runner.events.$append(G.dict([['type', 'moss_cut'], ['camp', this.camp], ['pos', G.at(this.patches, i).get('pos')]]));
             this.patches.$remove_at(i);
           }
         }
@@ -133,16 +133,16 @@ export class TrollBoss extends FieldBoss {
         continue;
       }
       for (let i = (this.boulders.$size() - 1), $e4 = (-1), $s5 = (-1); $s5 > 0 ? i < $e4 : i > $e4; i += $s5) {
-        if (G.eq(e.get('target'), this.boulders[i].get('slot'))) {
-          this.boulders[i].set('hits', G.add(this.boulders[i].get('hits'), 1));
-          if ((this.boulders[i].get('hits') >= TrollBoss.BOULDER_HITS)) {
+        if (G.eq(e.get('target'), G.at(this.boulders, i).get('slot'))) {
+          G.at(this.boulders, i).set('hits', G.add(G.at(this.boulders, i).get('hits'), 1));
+          if ((G.at(this.boulders, i).get('hits') >= TrollBoss.BOULDER_HITS)) {
             this._break_boulder(i);
           }
         }
       }
     }
     for (let i = (this.boulders.$size() - 1), $e6 = (-1), $s7 = (-1); $s7 > 0 ? i < $e6 : i > $e6; i += $s7) {
-      let b: any = this.boulders[i];
+      let b: any = G.at(this.boulders, i);
       b.set('ticks', G.sub(b.get('ticks'), 1));
       if (((b.get('ticks') <= 0) && !G.truthy(b.get('rolling')))) {
         b.set('rolling', true);
@@ -150,7 +150,7 @@ export class TrollBoss extends FieldBoss {
       }
       if (G.truthy(b.get('rolling'))) {
         b.set('pos', this._toward(b.get('pos'), this._px(this.boss), TrollBoss.ROLL_SPEED));
-        this.sim.fighters[b.get('slot')].pos = G.mul(b.get('pos'), FieldBoss.PX);
+        G.at(this.sim.fighters, b.get('slot')).pos = G.mul(b.get('pos'), FieldBoss.PX);
         for (const p of this._living_players()) {
           if ((!G.truthy(b.get('hit').$has(p)) && (this._dist_sq(this._px(p), b.get('pos')) <= (TrollBoss.ROLL_RADIUS * TrollBoss.ROLL_RADIUS)))) {
             G.setidx(b.get('hit'), p, true);
@@ -170,9 +170,9 @@ export class TrollBoss extends FieldBoss {
       this.sim.mark(f, TrollBoss.EMPTY_MARK_PERCENT, 30);
     }
     for (let i = (this.throws.$size() - 1), $e8 = (-1), $s9 = (-1); $s9 > 0 ? i < $e8 : i > $e8; i += $s9) {
-      this.throws[i].set('ticks', G.sub(this.throws[i].get('ticks'), 1));
-      if ((this.throws[i].get('ticks') <= 0)) {
-        this._land(this.throws[i].get('pos'));
+      G.at(this.throws, i).set('ticks', G.sub(G.at(this.throws, i).get('ticks'), 1));
+      if ((G.at(this.throws, i).get('ticks') <= 0)) {
+        this._land(G.at(this.throws, i).get('pos'));
         this.throws.$remove_at(i);
       }
     }
@@ -189,9 +189,9 @@ export class TrollBoss extends FieldBoss {
     }
   }
   _break_boulder(i: any): any {
-    this.runner._counted.set(this.boulders[i].get('slot'), true);
-    this.sim.hazard_hit(this.boulders[i].get('slot'), 999999);
-    this.runner.events.$append(G.dict([['type', 'boulder_broken'], ['camp', this.camp], ['pos', this.boulders[i].get('pos')]]));
+    this.runner._counted.set(G.at(this.boulders, i).get('slot'), true);
+    this.sim.hazard_hit(G.at(this.boulders, i).get('slot'), 999999);
+    this.runner.events.$append(G.dict([['type', 'boulder_broken'], ['camp', this.camp], ['pos', G.at(this.boulders, i).get('pos')]]));
     this.boulders.$remove_at(i);
   }
   covered(at: any): any {
@@ -234,7 +234,7 @@ export class TrollBoss extends FieldBoss {
   }
   _greasetooth(f: any): any {
     if ((this.cauldron >= 0)) {
-      let c: any = this.sim.fighters[this.cauldron];
+      let c: any = G.at(this.sim.fighters, this.cauldron);
       for (const e of this.sim.events) {
         if ((G.eq(e.get('type'), 'hit') && G.eq(e.get('target'), this.cauldron))) {
           this.gas = Math.max(0, (this.gas - TrollBoss.GAS_VENT));
@@ -264,7 +264,7 @@ export class TrollBoss extends FieldBoss {
     if (((this.tick % TrollBoss.CLOUD_EVERY) === 0)) {
       for (const p of this._living_players()) {
         if ((this._dist_sq(this._px(p), this.center) <= (this.cloud_px * this.cloud_px))) {
-          this.sim.apply_status(this.sim.fighters[p], this._poisoned());
+          this.sim.apply_status(G.at(this.sim.fighters, p), this._poisoned());
           this._hurt(p, Math.max(1, Math.trunc(this.gas / 20)));
         }
       }
@@ -289,7 +289,7 @@ export class TrollBoss extends FieldBoss {
   }
   _alive_blobs(): any {
     let n: any = 0;
-    for (const s of G.iter(this.runner.camps[this.camp].get('slots'))) {
+    for (const s of G.iter(G.at(this.runner.camps, this.camp).get('slots'))) {
       if ((((!G.eq(s, this.boss) && this.runner.recipes.$has(s)) && G.eq(this.runner.recipes.get(s).rank, 'grease_blob')) && this.runner._alive(s))) {
         n = (n + 1);
       }
@@ -338,21 +338,21 @@ export class TrollBoss extends FieldBoss {
       this.runner.events.$append(G.dict([['type', 'cavein_warn'], ['camp', this.camp]]));
     }
     for (let i = (this.falls.$size() - 1), $e16 = (-1), $s17 = (-1); $s17 > 0 ? i < $e16 : i > $e16; i += $s17) {
-      this.falls[i].set('ticks', G.sub(this.falls[i].get('ticks'), 1));
-      if ((this.falls[i].get('ticks') <= 0)) {
+      G.at(this.falls, i).set('ticks', G.sub(G.at(this.falls, i).get('ticks'), 1));
+      if ((G.at(this.falls, i).get('ticks') <= 0)) {
         for (const p of this._living_players()) {
-          if ((this._dist_sq(this._px(p), this.falls[i].get('pos')) <= (TrollBoss.CAVEIN_RADIUS * TrollBoss.CAVEIN_RADIUS))) {
+          if ((this._dist_sq(this._px(p), G.at(this.falls, i).get('pos')) <= (TrollBoss.CAVEIN_RADIUS * TrollBoss.CAVEIN_RADIUS))) {
             this._hurt(p, TrollBoss.CAVEIN_PERCENT);
           }
         }
-        this.rubble.$append(G.dict([['pos', this.falls[i].get('pos')], ['ticks', TrollBoss.RUBBLE_TICKS]]));
-        this.runner.events.$append(G.dict([['type', 'cavein'], ['camp', this.camp], ['pos', this.falls[i].get('pos')]]));
+        this.rubble.$append(G.dict([['pos', G.at(this.falls, i).get('pos')], ['ticks', TrollBoss.RUBBLE_TICKS]]));
+        this.runner.events.$append(G.dict([['type', 'cavein'], ['camp', this.camp], ['pos', G.at(this.falls, i).get('pos')]]));
         this.falls.$remove_at(i);
       }
     }
     for (let i = (this.rubble.$size() - 1), $e18 = (-1), $s19 = (-1); $s19 > 0 ? i < $e18 : i > $e18; i += $s19) {
-      this.rubble[i].set('ticks', G.sub(this.rubble[i].get('ticks'), 1));
-      if ((this.rubble[i].get('ticks') <= 0)) {
+      G.at(this.rubble, i).set('ticks', G.sub(G.at(this.rubble, i).get('ticks'), 1));
+      if ((G.at(this.rubble, i).get('ticks') <= 0)) {
         this.rubble.$remove_at(i);
       }
     }
@@ -360,7 +360,7 @@ export class TrollBoss extends FieldBoss {
       for (const r of this.rubble) {
         for (const p of this._living_players()) {
           if ((this._dist_sq(this._px(p), r.get('pos')) <= (TrollBoss.RUBBLE_RADIUS * TrollBoss.RUBBLE_RADIUS))) {
-            this.sim.apply_status(this.sim.fighters[p], this._slowed);
+            this.sim.apply_status(G.at(this.sim.fighters, p), this._slowed);
           }
         }
       }

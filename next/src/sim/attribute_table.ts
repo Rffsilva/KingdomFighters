@@ -20,15 +20,15 @@ export class AttributeTable extends G.Resource {
     return (code_ % AttributeTable.SIZES);
   }
   attribute_of(code_: any): any {
-    return (((code_ >= 0) && (this.kind_of(code_) < this.attributes.$size())) ? this.attributes[Math.trunc(this.canonical(code_) / AttributeTable.SIZES)] : null);
+    return (((code_ >= 0) && (this.kind_of(code_) < this.attributes.$size())) ? G.at(this.attributes, Math.trunc(this.canonical(code_) / AttributeTable.SIZES)) : null);
   }
   canonical(code_: any): any {
     let k: any = this.kind_of(code_);
-    if ((((code_ < 0) || (k >= this.attributes.$size())) || (this.attributes[k].retired_into === ''))) {
+    if ((((code_ < 0) || (k >= this.attributes.$size())) || (G.at(this.attributes, k).retired_into === ''))) {
       return code_;
     }
     for (let target = 0, $e1 = this.attributes.$size(); target < $e1; target++) {
-      if ((this.attributes[target].id === this.attributes[k].retired_into)) {
+      if ((this.attributes[target].id === G.at(this.attributes, k).retired_into)) {
         return this.code(target, this.size_of(code_));
       }
     }
@@ -44,16 +44,16 @@ export class AttributeTable extends G.Resource {
     return this.attribute_of(code_).effect;
   }
   value_of(code_: any): any {
-    return this.attribute_of(code_).values[this.size_of(code_)];
+    return G.at(this.attribute_of(code_).values, this.size_of(code_));
   }
   name_of(code_: any): any {
-    return G.fmt('%s %s', [AttributeTable.SIZE_NAMES[this.size_of(code_)], this.attribute_of(code_).display_name]);
+    return G.fmt('%s %s', [G.at(AttributeTable.SIZE_NAMES, this.size_of(code_)), this.attribute_of(code_).display_name]);
   }
   text_of(code_: any): any {
     return G.fmt('%s: %s', [this.name_of(code_), this.attribute_of(code_).describe(this.size_of(code_))]);
   }
   slots(rarity: any): any {
-    return this.slots_by_rarity[G.clamp(rarity, 0, (this.slots_by_rarity.$size() - 1))];
+    return G.at(this.slots_by_rarity, G.clamp(rarity, 0, (this.slots_by_rarity.$size() - 1)));
   }
   kinds_of_face(face: any): any {
     let out: any = [];

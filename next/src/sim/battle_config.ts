@@ -145,7 +145,7 @@ export class BattleConfig extends G.Resource {
     return total;
   }
   _at(list: any, threat: any): any {
-    return (!list.$is_empty() ? list[G.clamp((threat - 1), 0, (list.$size() - 1))] : 0);
+    return (!list.$is_empty() ? G.at(list, G.clamp((threat - 1), 0, (list.$size() - 1))) : 0);
   }
   waves_of(threat: any): any {
     return this._at(this.waves_per_threat, threat);
@@ -202,7 +202,7 @@ export class BattleConfig extends G.Resource {
       }
     }
     while ((out.$size() < count)) {
-      out.$append(BattleConfig.KINDS[(BattleConfig.KINDS.$size() - 1)]);
+      out.$append(G.at(BattleConfig.KINDS, (BattleConfig.KINDS.$size() - 1)));
     }
     return out;
   }

@@ -56,6 +56,6 @@ export class PassiveTreeConfig extends G.Resource {
     }
     let list: any = this.passives_of(G.str(G.str(p.get('branch'))));
     let at: any = list.$find(id);
-    return ((at > 0) ? list[(at - 1)] : '');
+    return ((at > 0) ? G.at(list, (at - 1)) : '');
   }
 }

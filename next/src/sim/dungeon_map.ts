@@ -39,7 +39,7 @@ export class DungeonMap extends G.Resource {
     if (((((t.x < 0) || (t.y < 0)) || (t.x >= this.size.x)) || (t.y >= this.size.y))) {
       return false;
     }
-    return (this.floor_tiles[((t.y * this.size.x) + t.x)] === 1);
+    return (G.at(this.floor_tiles, ((t.y * this.size.x) + t.x)) === 1);
   }
   room_at(t: any): any {
     for (const r of this.rooms) {
@@ -72,7 +72,7 @@ export class DungeonMap extends G.Resource {
         for (let dy = (-this.wall_thickness), $e3 = (this.wall_thickness + 1); dy < $e3; dy++) {
           for (let dx = (-this.wall_thickness), $e5 = (this.wall_thickness + 1); dx < $e5; dx++) {
             if (this.is_floor(new V2i((x + dx), (y + dy)))) {
-              solid[((y * this.size.x) + x)] = 1;
+              G.setidx(solid, ((y * this.size.x) + x), 1);
             }
           }
         }
@@ -85,12 +85,12 @@ export class DungeonMap extends G.Resource {
       if ((y < this.size.y)) {
         let x: any = 0;
         while ((x < this.size.x)) {
-          if ((solid[((y * this.size.x) + x)] === 0)) {
+          if ((G.at(solid, ((y * this.size.x) + x)) === 0)) {
             x = (x + 1);
             continue;
           }
           let start: any = x;
-          while (((x < this.size.x) && (solid[((y * this.size.x) + x)] === 1))) {
+          while (((x < this.size.x) && (G.at(solid, ((y * this.size.x) + x)) === 1))) {
             x = (x + 1);
           }
           runs.set(new V2i(start, (x - start)), true);

@@ -46,7 +46,7 @@ export class WorldGenerator extends G.GDObject {
     map.region_gate = map.hub.add(new V2i((-800), 800));
     for (const a of WorldGenerator.BRAZIER_ANGLES) {
       let step: any = Math.trunc((a * CombatSim.ORBIT_STEPS) / 360);
-      map.braziers.$append(map.hoard_gate.add(new V2i(Math.trunc((CombatSim.ORBIT_COS[step] * WorldGenerator.BRAZIER_RADIUS) / 1000), Math.trunc((CombatSim.ORBIT_COS[(((step + Math.trunc((CombatSim.ORBIT_STEPS * 3) / 4))) % CombatSim.ORBIT_STEPS)] * WorldGenerator.BRAZIER_RADIUS) / 1000))));
+      map.braziers.$append(map.hoard_gate.add(new V2i(Math.trunc((G.at(CombatSim.ORBIT_COS, step) * WorldGenerator.BRAZIER_RADIUS) / 1000), Math.trunc((G.at(CombatSim.ORBIT_COS, (((step + Math.trunc((CombatSim.ORBIT_STEPS * 3) / 4))) % CombatSim.ORBIT_STEPS)) * WorldGenerator.BRAZIER_RADIUS) / 1000))));
     }
     let marks: any = [];
     for (let k = 0, $e1 = 3; k < $e1; k++) {
@@ -61,7 +61,7 @@ export class WorldGenerator extends G.GDObject {
     let fighter_given: any = false;
     for (const branch of map.branches) {
       for (let i = 1, $e2 = G.sub(branch.$size(), 1); i < $e2; i++) {
-        let purpose: any = region.camp_purposes[(k % region.camp_purposes.$size())];
+        let purpose: any = G.at(region.camp_purposes, (k % region.camp_purposes.$size()));
         let center: any = WorldGenerator._cell_point(map, G.idx(branch, i), cell, new V2i(200, 200), layout);
         let lead: any = ((purpose === region.fighter_camp) && !fighter_given);
         fighter_given = (fighter_given || lead);
@@ -71,7 +71,7 @@ export class WorldGenerator extends G.GDObject {
     }
     for (let b = 0, $e4 = region.boss_camps.$size(); b < $e4; b++) {
       let branch: any = map.branches[(b % map.branches.$size())];
-      let heart: any = WorldGenerator._cell_point(map, branch[(branch.$size() - 1)], cell, V2i.ZERO);
+      let heart: any = WorldGenerator._cell_point(map, G.at(branch, (branch.$size() - 1)), cell, V2i.ZERO);
       let boss_camp: any = WorldGenerator._make_boss_camp(map, map.camps.$size(), region.boss_camps[b], heart);
       map.camps.$append(boss_camp);
       map.flames.$append(G.add(boss_camp.get('chest'), new V2i(WorldGenerator.FLAME_SIDE_PX, 0)));
@@ -95,7 +95,7 @@ export class WorldGenerator extends G.GDObject {
       map.trunk.$append(new V2i(mid, y));
       open.set(new V2i(mid, y), true);
     }
-    let trunk_end: any = map.trunk[(map.trunk.$size() - 1)];
+    let trunk_end: any = G.at(map.trunk, (map.trunk.$size() - 1));
     let allowed: any = map.hub_cells.$duplicate();
     allowed.$append(trunk_end);
     let base: any = open;
@@ -183,7 +183,7 @@ export class WorldGenerator extends G.GDObject {
       taken.set(start, true);
       let path: any = [start];
       while ((path.$size() < length)) {
-        let cur: any = path[(path.$size() - 1)];
+        let cur: any = G.at(path, (path.$size() - 1));
         let step: any = V2i.ZERO;
         for (const d of rng.shuffled(WorldGenerator.DIRS)) {
           if (WorldGenerator._can_carve(taken, n, G.add(cur, d), [cur])) {
@@ -269,7 +269,7 @@ export class WorldGenerator extends G.GDObject {
       }
     }
     if (G.truthy(camp.get('fighter'))) {
-      let picked: any = fighters[rng.range_int(0, (fighters.$size() - 1))];
+      let picked: any = G.at(fighters, rng.range_int(0, (fighters.$size() - 1)));
       camp.get('spawns').$append(WorldGenerator._spawn(rng, center, 'fighter', camp.get('spawns').$size(), picked.id));
     }
     return camp;
@@ -287,7 +287,7 @@ export class WorldGenerator extends G.GDObject {
       G.setidx(plain[i], 'hard', true);
     }
     if ((!fighters.$is_empty() && (map.region.ambush_after_ticks > 0))) {
-      map.ambush = G.dict([['fighter', fighters[rng.range_int(0, (fighters.$size() - 1))].id], ['after', map.region.ambush_after_ticks], ['angle', rng.range_int(0, 359)]]);
+      map.ambush = G.dict([['fighter', G.at(fighters, rng.range_int(0, (fighters.$size() - 1))).id], ['after', map.region.ambush_after_ticks], ['angle', rng.range_int(0, 359)]]);
     }
   }
   static _make_patrols(map: any, rng: any): any {
@@ -298,7 +298,7 @@ export class WorldGenerator extends G.GDObject {
         loop.$append(WorldGenerator._cell_point(map, branch[c], map.cell_px, V2i.ZERO));
       }
       for (let c = (loop.$size() - 2), $e19 = 0, $s20 = (-1); $s20 > 0 ? c < $e19 : c > $e19; c += $s20) {
-        loop.$append(loop[c]);
+        loop.$append(G.at(loop, c));
       }
       let patrol: any = G.dict([['id', i], ['loop', loop], ['spawns', []]]);
       let ranks: any = ['grunt', 'grunt'];
@@ -318,7 +318,7 @@ export class WorldGenerator extends G.GDObject {
       for (let k = 0, $e22 = 4; k < $e22; k++) {
         let at: any = center;
         let step: any = Math.trunc(((((k * 2) + 1)) * CombatSim.ORBIT_STEPS) / 8);
-        at = at.add(new V2i(Math.trunc((CombatSim.ORBIT_COS[step] * WorldGenerator.POST_DISTANCE) / 1000), Math.trunc((CombatSim.ORBIT_COS[(((step + Math.trunc((CombatSim.ORBIT_STEPS * 3) / 4))) % CombatSim.ORBIT_STEPS)] * WorldGenerator.POST_DISTANCE) / 1000)));
+        at = at.add(new V2i(Math.trunc((G.at(CombatSim.ORBIT_COS, step) * WorldGenerator.POST_DISTANCE) / 1000), Math.trunc((G.at(CombatSim.ORBIT_COS, (((step + Math.trunc((CombatSim.ORBIT_STEPS * 3) / 4))) % CombatSim.ORBIT_STEPS)) * WorldGenerator.POST_DISTANCE) / 1000)));
         map.obstacles.$append(G.dict([['rect', G.rect2i(at.sub(new V2i(WorldGenerator.POST_SIZE, WorldGenerator.POST_SIZE).div(2)), new V2i(WorldGenerator.POST_SIZE, WorldGenerator.POST_SIZE))], ['kind', 'post'], ['camp', index]]));
       }
     }
@@ -327,7 +327,7 @@ export class WorldGenerator extends G.GDObject {
   static _spawn(rng: any, center: any, rank: any, k: any, fighter: any): any {
     let angle: any = rng.range_int(0, 359);
     let r: any = rng.range_int(110, 230);
-    let offset: any = new V2i(Math.trunc((CombatSim.ORBIT_COS[Math.trunc((angle * CombatSim.ORBIT_STEPS) / 360)] * r) / 1000), Math.trunc((CombatSim.ORBIT_COS[(((Math.trunc((angle * CombatSim.ORBIT_STEPS) / 360) + Math.trunc((CombatSim.ORBIT_STEPS * 3) / 4))) % CombatSim.ORBIT_STEPS)] * r) / 1000));
+    let offset: any = new V2i(Math.trunc((G.at(CombatSim.ORBIT_COS, Math.trunc((angle * CombatSim.ORBIT_STEPS) / 360)) * r) / 1000), Math.trunc((G.at(CombatSim.ORBIT_COS, (((Math.trunc((angle * CombatSim.ORBIT_STEPS) / 360) + Math.trunc((CombatSim.ORBIT_STEPS * 3) / 4))) % CombatSim.ORBIT_STEPS)) * r) / 1000));
     return G.dict([['rank', rank], ['tile', new V2i((k % 3), 0)], ['pos', center.add(offset)], ['fighter', fighter]]);
   }
   static _make_obstacles(map: any, layout: any, cell: any): any {
@@ -348,7 +348,7 @@ export class WorldGenerator extends G.GDObject {
       let off: any = new V2i((layout.range_int(300, 400) * ((layout.chance(50) ? 1 : (-1)))), (layout.range_int(300, 400) * ((layout.chance(50) ? 1 : (-1)))));
       let rect: any = G.rect2i(WorldGenerator._cell_point(map, at, cell, V2i.ZERO).add(off).sub(size.div(2)), size);
       if (WorldGenerator._clear(map, rect, avoid)) {
-        map.obstacles.$append(G.dict([['rect', rect], ['kind', kinds[layout.range_int(0, (kinds.$size() - 1))]]]));
+        map.obstacles.$append(G.dict([['rect', rect], ['kind', G.at(kinds, layout.range_int(0, (kinds.$size() - 1)))]]));
       }
     }
   }
@@ -401,9 +401,9 @@ export class WorldGenerator extends G.GDObject {
       for (let c = 0, $e25 = n; c < $e25; c++) {
         let kind: any = rng.pick_weighted((!map.region.ground_weights.$is_empty() ? map.region.ground_weights : WorldGenerator.GROUNDS));
         if ((rng.chance(55) && (c > 0))) {
-          kind = row[(c - 1)];
+          kind = G.at(row, (c - 1));
         } else if ((rng.chance(55) && (r > 0))) {
-          kind = G.idx(map.ground[(r - 1)], c);
+          kind = G.idx(G.at(map.ground, (r - 1)), c);
         }
         row.$append(kind);
       }
@@ -424,7 +424,7 @@ export class WorldGenerator extends G.GDObject {
     let r0: any = G.clamp(Math.trunc(((p.y + map.half_px)) / WorldMap.PATCH_PX), 0, (n - 1));
     for (let r = Math.max((r0 - grow), 0), $e26 = (Math.min((r0 + grow), (n - 1)) + 1); r < $e26; r++) {
       for (let c = Math.max((c0 - grow), 0), $e28 = (Math.min((c0 + grow), (n - 1)) + 1); c < $e28; c++) {
-        G.setidx(map.ground[r], c, kind);
+        G.setidx(G.at(map.ground, r), c, kind);
       }
     }
   }
@@ -450,7 +450,7 @@ export class WorldGenerator extends G.GDObject {
         continue;
       }
       let r: any = (map.outpost_radius - 40);
-      map.decor.$append(G.dict([['kind', 'cart'], ['seed', (k + 10)], ['camp', (-1)], ['pos', map.outpost.add(new V2i(Math.trunc((CombatSim.ORBIT_COS[a] * r) / 1000), Math.trunc((CombatSim.ORBIT_COS[(((a + Math.trunc((CombatSim.ORBIT_STEPS * 3) / 4))) % CombatSim.ORBIT_STEPS)] * r) / 1000)))]]));
+      map.decor.$append(G.dict([['kind', 'cart'], ['seed', (k + 10)], ['camp', (-1)], ['pos', map.outpost.add(new V2i(Math.trunc((G.at(CombatSim.ORBIT_COS, a) * r) / 1000), Math.trunc((G.at(CombatSim.ORBIT_COS, (((a + Math.trunc((CombatSim.ORBIT_STEPS * 3) / 4))) % CombatSim.ORBIT_STEPS)) * r) / 1000)))]]));
     }
     for (let i = 0, $e31 = 260; i < $e31; i++) {
       let p: any = new V2i(rng.range_int(((-map.half_px) + 100), (map.half_px - 100)), rng.range_int(((-map.half_px) + 100), (map.half_px - 100)));

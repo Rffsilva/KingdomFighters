@@ -1,0 +1,52 @@
+{
+ "seed": 2081,
+ "ticks": 700,
+ "input_seed": 122,
+ "hold": 14,
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/assassin_gloamfrost_spellblade.tres",
+   "pos": [
+    -300,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30,
+   "chest": "res://data/armor/runescribe/chest.tres",
+   "max_health": 20000,
+   "infinite": true
+  },
+  {
+   "kind": "soldier",
+   "race": "goblin",
+   "unit": "champion",
+   "level": 25,
+   "pos": [
+    280,
+    -40
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "orc",
+   "unit": "grunt",
+   "level": 25,
+   "pos": [
+    340,
+    50
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "gear_runescribe_chest"
+}

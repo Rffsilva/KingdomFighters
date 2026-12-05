@@ -82,7 +82,7 @@ export class BarrowBoss extends FieldBoss {
     if (((attacker < 0) || (attacker >= this.sim.fighters.$size()))) {
       return ActionData.WeaponClass.NONE;
     }
-    let a: any = this.sim.fighters[attacker];
+    let a: any = G.at(this.sim.fighters, attacker);
     if ((((a.action != null) && G.eq(a.action.id, e.get('action'))) && (a.action.required_class !== ActionData.WeaponClass.NONE))) {
       return G.int(a.action.required_class);
     }
@@ -94,7 +94,7 @@ export class BarrowBoss extends FieldBoss {
     if (((attacker < 0) || (attacker >= this.sim.fighters.$size()))) {
       return BarrowBoss.KIND_NONE;
     }
-    let a: any = this.sim.fighters[attacker];
+    let a: any = G.at(this.sim.fighters, attacker);
     if (G.truthy(e.$get('gauge', false))) {
       return BarrowBoss.KIND_SUPER;
     }
@@ -127,16 +127,16 @@ export class BarrowBoss extends FieldBoss {
     }
   }
   song_kind(): any {
-    return BarrowBoss.SONGS[this.song];
+    return G.at(BarrowBoss.SONGS, this.song);
   }
   _choir(f: any): any {
     this.beat = (this.beat - 1);
     if ((this.beat === BarrowBoss.SONG_WARN)) {
-      this.runner.events.$append(G.dict([['type', 'song_warn'], ['camp', this.camp], ['next', this.song_order[(((this.song_at + 1)) % 4)]]]));
+      this.runner.events.$append(G.dict([['type', 'song_warn'], ['camp', this.camp], ['next', G.at(this.song_order, (((this.song_at + 1)) % 4))]]));
     }
     if ((this.beat <= 0)) {
       this.song_at = (((this.song_at + 1)) % 4);
-      this.song = this.song_order[this.song_at];
+      this.song = G.at(this.song_order, this.song_at);
       this.beat = (this._low(f, BarrowBoss.SONG_LOW_PERCENT) ? BarrowBoss.SONG_TICKS_LOW : BarrowBoss.SONG_TICKS);
       this.runner.events.$append(G.dict([['type', 'song'], ['camp', this.camp], ['song', this.song]]));
     }
@@ -168,7 +168,7 @@ export class BarrowBoss extends FieldBoss {
       }
     }
     for (let i = (this.graves.$size() - 1), $e2 = (-1), $s3 = (-1); $s3 > 0 ? i < $e2 : i > $e2; i += $s3) {
-      let g: any = this.graves[i];
+      let g: any = G.at(this.graves, i);
       g.set('ticks', G.sub(g.get('ticks'), 1));
       if ((g.get('hits') >= BarrowBoss.GRAVE_HITS)) {
         this.runner.events.$append(G.dict([['type', 'grave_filled'], ['camp', this.camp], ['pos', g.get('pos')]]));
@@ -185,7 +185,7 @@ export class BarrowBoss extends FieldBoss {
   }
   _dig(f: any): any {
     let living: any = this._living_players();
-    let who: any = living[this._rng.range_int(0, (living.$size() - 1))];
+    let who: any = G.at(living, this._rng.range_int(0, (living.$size() - 1)));
     let at: any = this._px(who).add(new V2i(this._rng.range_int((-BarrowBoss.GRAVE_RING), BarrowBoss.GRAVE_RING), this._rng.range_int((-BarrowBoss.GRAVE_RING), BarrowBoss.GRAVE_RING)).div(2));
     if ((this._dist_sq(at, this.center) > (((this.radius - 90)) * ((this.radius - 90))))) {
       at = this._ring(this.center, this._rng.range_int(0, 7), 8, BarrowBoss.GRAVE_RING);
@@ -195,7 +195,7 @@ export class BarrowBoss extends FieldBoss {
     this.runner.events.$append(G.dict([['type', 'grave_dug'], ['camp', this.camp], ['pos', at]]));
   }
   _close(i: any): any {
-    let slot: any = this.graves[i].get('slot');
+    let slot: any = G.at(this.graves, i).get('slot');
     this.graves.$remove_at(i);
     this.sim.hazard_hit(slot, 999999);
     this.runner.park(slot);
@@ -214,7 +214,7 @@ export class BarrowBoss extends FieldBoss {
       if (again) {
         this.ripostes = (this.ripostes + 1);
         this._refund(f, h.get('damage'), BarrowBoss.RIPOSTE_REFUND_PERCENT);
-        if ((this.sim.fighters[who].status !== FighterState.Status.KO)) {
+        if ((G.at(this.sim.fighters, who).status !== FighterState.Status.KO)) {
           this._hurt(who, BarrowBoss.RIPOSTE_PERCENT);
         }
         this.runner.events.$append(G.dict([['type', 'riposte'], ['camp', this.camp], ['fighter', who], ['kind', kind]]));
@@ -262,7 +262,7 @@ export class BarrowBoss extends FieldBoss {
     return out;
   }
   inked(t: any): any {
-    return ((t.x >= 0) && (this.ink[((t.y * BarrowBoss.GRID) + t.x)] === 1));
+    return ((t.x >= 0) && (G.at(this.ink, ((t.y * BarrowBoss.GRID) + t.x)) === 1));
   }
   warning(): any {
     return (this.beat <= BarrowBoss.BEAT_WARN);

@@ -101,9 +101,9 @@ export class OrcBoss extends FieldBoss {
     }
     let at: any = this.banner_at();
     if (((this.tick % 30) === 0)) {
-      for (const s of G.iter(this.runner.camps[this.camp].get('slots'))) {
+      for (const s of G.iter(G.at(this.runner.camps, this.camp).get('slots'))) {
         if ((this.runner._alive(s) && (this._dist_sq(this._px(s), at) <= (OrcBoss.RALLY_RADIUS * OrcBoss.RALLY_RADIUS)))) {
-          this.sim.apply_buff(this.sim.fighters[s], this._rallied);
+          this.sim.apply_buff(G.at(this.sim.fighters, s), this._rallied);
         }
       }
     }
@@ -186,7 +186,7 @@ export class OrcBoss extends FieldBoss {
         }
       }
       if (((this.stacks > 0) && ((this.tick % 30) === 0))) {
-        this.sim.apply_buff(f, this._chant[G.clamp((Math.trunc(((this.stacks + 1)) / 2) - 1), 0, 2)]);
+        this.sim.apply_buff(f, G.at(this._chant, G.clamp((Math.trunc(((this.stacks + 1)) / 2) - 1), 0, 2)));
       }
       if (((this.stacks >= OrcBoss.CHANT_MAX) && !this._living_players().$is_empty())) {
         this.slam = 'slam';
@@ -228,7 +228,7 @@ export class OrcBoss extends FieldBoss {
     return this._sheltered(at);
   }
   _dead(slot: any): any {
-    return (this.sim.fighters[slot].status === FighterState.Status.KO);
+    return (G.at(this.sim.fighters, slot).status === FighterState.Status.KO);
   }
   _gorrek(): any {
     if (((this.bond === 'done') || (this.twin < 0))) {
@@ -257,7 +257,7 @@ export class OrcBoss extends FieldBoss {
       }
       this.bond_ticks = (this.bond_ticks - 1);
       if (((this.bond_ticks % 30) === 0)) {
-        this.sim.apply_buff(this.sim.fighters[other], this._blood_bond);
+        this.sim.apply_buff(G.at(this.sim.fighters, other), this._blood_bond);
       }
       if ((this.bond_ticks <= 0)) {
         this.runner.revive(this.fallen, OrcBoss.REVIVE_PERCENT);
@@ -275,7 +275,7 @@ export class OrcBoss extends FieldBoss {
     let now: any = 0;
     let full: any = 0;
     for (const s of this.escorts) {
-      let e: any = this.sim.fighters[s];
+      let e: any = G.at(this.sim.fighters, s);
       full = (full + e.max_health());
       now = (now + ((e.status !== FighterState.Status.KO) ? Math.trunc(e.health_milli / 1000) : 0));
     }
@@ -286,7 +286,7 @@ export class OrcBoss extends FieldBoss {
       this.runner.events.$append(G.dict([['type', 'rage'], ['camp', this.camp], ['rage', this.rage]]));
     }
     if (((this.rage > 0) && ((this.tick % 30) === 0))) {
-      this.sim.apply_buff(f, this._rage[(this.rage - 1)]);
+      this.sim.apply_buff(f, G.at(this._rage, (this.rage - 1)));
     }
   }
   checksum(): any {

@@ -23,8 +23,8 @@ export class UniqueData extends G.Resource {
     return G.fmt(this.text, shown.$slice(0, this.text.$count('%d')));
   }
   value(index: any, level: any = 0): any {
-    let v: any = this.values[index];
-    if ((((index < this.grows.$size()) && this.grows[index]) && (level > 0))) {
+    let v: any = G.at(this.values, index);
+    if ((((index < this.grows.$size()) && G.at(this.grows, index)) && (level > 0))) {
       v = Math.trunc((v * ((100 + (UniqueData.GROWTH_PERCENT * level)))) / 100);
     }
     return v;

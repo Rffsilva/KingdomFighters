@@ -92,8 +92,8 @@ export class SkrabbaFight extends GodFight {
       this.runner.events.$append(G.dict([['type', 'cart_in'], ['camp', this.camp], ['pos', from]]));
     }
     for (let i = (this.carts.$size() - 1), $e7 = (-1), $s8 = (-1); $s8 > 0 ? i < $e7 : i > $e7; i += $s8) {
-      let cart: any = this.carts[i];
-      let cf: any = this.sim.fighters[cart.get('slot')];
+      let cart: any = G.at(this.carts, i);
+      let cf: any = G.at(this.sim.fighters, cart.get('slot'));
       if ((cf.status === FighterState.Status.KO)) {
         this.intercepted = (this.intercepted + 1);
         this.runner.events.$append(G.dict([['type', 'cart_broken'], ['camp', this.camp], ['pos', cart.get('pos')]]));
@@ -120,10 +120,10 @@ export class SkrabbaFight extends GodFight {
       this.runner.events.$append(G.dict([['type', 'geysers'], ['camp', this.camp]]));
     }
     for (let i = (this.geysers.$size() - 1), $e10 = (-1), $s11 = (-1); $s11 > 0 ? i < $e10 : i > $e10; i += $s11) {
-      this.geysers[i].set('ticks', G.sub(this.geysers[i].get('ticks'), 1));
-      if ((this.geysers[i].get('ticks') <= 0)) {
-        this._burst(this.geysers[i].get('pos'), this.god.geyser_radius, this.god.geyser_percent);
-        this.runner.events.$append(G.dict([['type', 'geyser'], ['camp', this.camp], ['pos', this.geysers[i].get('pos')]]));
+      G.at(this.geysers, i).set('ticks', G.sub(G.at(this.geysers, i).get('ticks'), 1));
+      if ((G.at(this.geysers, i).get('ticks') <= 0)) {
+        this._burst(G.at(this.geysers, i).get('pos'), this.god.geyser_radius, this.god.geyser_percent);
+        this.runner.events.$append(G.dict([['type', 'geyser'], ['camp', this.camp], ['pos', G.at(this.geysers, i).get('pos')]]));
         this.geysers.$remove_at(i);
       }
     }
@@ -134,8 +134,8 @@ export class SkrabbaFight extends GodFight {
       }
     }
     for (let i = (this.larvae.$size() - 1), $e13 = (-1), $s14 = (-1); $s14 > 0 ? i < $e13 : i > $e13; i += $s14) {
-      let larva: any = this.larvae[i];
-      let lf: any = this.sim.fighters[larva.get('slot')];
+      let larva: any = G.at(this.larvae, i);
+      let lf: any = G.at(this.sim.fighters, larva.get('slot'));
       if ((lf.status === FighterState.Status.KO)) {
         this.runner.events.$append(G.dict([['type', 'larva_broken'], ['camp', this.camp], ['pos', larva.get('pos')]]));
         this.larvae.$remove_at(i);
@@ -174,7 +174,7 @@ export class SkrabbaFight extends GodFight {
   _hands_left(): any {
     let n: any = 0;
     for (const h of this.hand_list) {
-      if ((this.sim.fighters[h.get('slot')].status !== FighterState.Status.KO)) {
+      if ((G.at(this.sim.fighters, h.get('slot')).status !== FighterState.Status.KO)) {
         n = (n + 1);
       }
     }
@@ -182,7 +182,7 @@ export class SkrabbaFight extends GodFight {
   }
   _hands(_f: any): any {
     for (const h of this.hand_list) {
-      if ((this.sim.fighters[h.get('slot')].status === FighterState.Status.KO)) {
+      if ((G.at(this.sim.fighters, h.get('slot')).status === FighterState.Status.KO)) {
         continue;
       }
       h.set('timer', G.sub(h.get('timer'), 1));
@@ -215,11 +215,11 @@ export class SkrabbaFight extends GodFight {
     let glint: any = (-1);
     for (let k = 0, $e18 = this.plate_list.$size(); k < $e18; k++) {
       let plate: any = this.plate_list[k];
-      if ((this.sim.fighters[plate.get('slot')].status !== FighterState.Status.KO)) {
+      if ((G.at(this.sim.fighters, plate.get('slot')).status !== FighterState.Status.KO)) {
         if (G.eq(plate.get('order'), this.plate_next)) {
           glint = k;
         } else {
-          this.sim.fighters[plate.get('slot')].parry_immunity_ticks = 3;
+          G.at(this.sim.fighters, plate.get('slot')).parry_immunity_ticks = 3;
         }
       }
     }
@@ -236,10 +236,10 @@ export class SkrabbaFight extends GodFight {
     }
     for (let i = (this.coins.$size() - 1), $e19 = (-1), $s20 = (-1); $s20 > 0 ? i < $e19 : i > $e19; i += $s20) {
       for (const p of this._living_players()) {
-        if ((this._dist_sq(this._px(p), this.coins[i]) <= (this.god.coin_px * this.god.coin_px))) {
+        if ((this._dist_sq(this._px(p), G.at(this.coins, i)) <= (this.god.coin_px * this.god.coin_px))) {
           this.shiny.set(p, this.god.shiny_ticks);
-          this.sim.apply_buff(this.sim.fighters[p], this._shiny_buff);
-          this.runner.events.$append(G.dict([['type', 'coin'], ['camp', this.camp], ['pos', this.coins[i]], ['fighter', p]]));
+          this.sim.apply_buff(G.at(this.sim.fighters, p), this._shiny_buff);
+          this.runner.events.$append(G.dict([['type', 'coin'], ['camp', this.camp], ['pos', G.at(this.coins, i)], ['fighter', p]]));
           this.coins.$remove_at(i);
           break;
         }
@@ -247,7 +247,7 @@ export class SkrabbaFight extends GodFight {
     }
     for (const p of this.shiny.$keys()) {
       this.shiny.set(p, G.sub(this.shiny.get(p), 1));
-      if (((this.shiny.get(p) <= 0) || (this.sim.fighters[p].status === FighterState.Status.KO))) {
+      if (((this.shiny.get(p) <= 0) || (G.at(this.sim.fighters, p).status === FighterState.Status.KO))) {
         this.shiny.$erase(p);
       }
     }
@@ -261,7 +261,7 @@ export class SkrabbaFight extends GodFight {
     let span: any = (this.god.lullaby_ticks + this.god.silence_ticks);
     this.singing = ((this.phase_ticks % span) < this.god.lullaby_ticks);
     let a: any = Math.trunc(((this.phase_ticks % this.god.ring_orbit_ticks) * FieldBoss.ORBIT) / this.god.ring_orbit_ticks);
-    this.ring = this.center.add(new V2i(Math.trunc((CombatSim.ORBIT_COS[(a % FieldBoss.ORBIT)] * this.god.ring_orbit_px) / 1000), Math.trunc((Math.trunc((CombatSim.ORBIT_COS[(((a + Math.trunc((FieldBoss.ORBIT * 3) / 4))) % FieldBoss.ORBIT)] * this.god.ring_orbit_px) / 1000) * 6) / 10)));
+    this.ring = this.center.add(new V2i(Math.trunc((G.at(CombatSim.ORBIT_COS, (a % FieldBoss.ORBIT)) * this.god.ring_orbit_px) / 1000), Math.trunc((Math.trunc((G.at(CombatSim.ORBIT_COS, (((a + Math.trunc((FieldBoss.ORBIT * 3) / 4))) % FieldBoss.ORBIT)) * this.god.ring_orbit_px) / 1000) * 6) / 10)));
     let progress: any = Math.min(this.phase_ticks, this.god.shrink_ticks);
     this._arena((this.god.arena_start_px - Math.trunc((((this.god.arena_start_px - this.god.arena_end_px)) * progress) / this.god.shrink_ticks)));
     if (!this.singing) {
@@ -271,7 +271,7 @@ export class SkrabbaFight extends GodFight {
     if (((this.phase_ticks % 20) === 0)) {
       for (const p of this._living_players()) {
         if ((this._dist_sq(this._px(p), this.ring) > (this.god.ring_px * this.god.ring_px))) {
-          this.sim.apply_status(this.sim.fighters[p], this._slowed);
+          this.sim.apply_status(G.at(this.sim.fighters, p), this._slowed);
           if (((this.phase_ticks % 60) === 0)) {
             this._hurt(p, this.god.dream_percent);
           }

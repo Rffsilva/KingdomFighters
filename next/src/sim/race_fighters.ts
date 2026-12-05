@@ -80,7 +80,7 @@ export class RaceFighters extends G.GDObject {
       }
     }
     if ((first >= 0)) {
-      out[first] = (out[first] + (total - given));
+      G.setidx(out, first, (G.at(out, first) + (total - given)));
     }
     return out;
   }

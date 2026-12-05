@@ -59,13 +59,13 @@ export class DungeonTheme extends G.Resource {
     return ((((l != null) && !l.boss_room) && (l.end_rank === 'fighter')) ? 1 : 0);
   }
   gatekeeper_line(number: any): any {
-    return (((number >= 1) && (number <= this.gatekeeper_lines.$size())) ? this.gatekeeper_lines[(number - 1)] : '');
+    return (((number >= 1) && (number <= this.gatekeeper_lines.$size())) ? G.at(this.gatekeeper_lines, (number - 1)) : '');
   }
   floor_count(): any {
     return this.floor_levels.$size();
   }
   level_of_floor(number: any): any {
-    return (((number >= 1) && (number <= this.floor_levels.$size())) ? this.floor_levels[(number - 1)] : 0);
+    return (((number >= 1) && (number <= this.floor_levels.$size())) ? G.at(this.floor_levels, (number - 1)) : 0);
   }
   champions_held_back(number: any, monster_level: any): any {
     let floor_number: any = this.floor_of_level(number);

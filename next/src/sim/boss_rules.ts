@@ -14,7 +14,7 @@ export class BossRules extends G.GDObject {
     return ((f.stats.unit != null) && (f.stats.unit.category === UnitData.Category.BOSS));
   }
   static step(sim: any, index: any): any {
-    let f: any = sim.fighters[index];
+    let f: any = G.at(sim.fighters, index);
     let unit: any = f.stats.unit;
     if (((f.status === FighterState.Status.KO) || f.dormant)) {
       return;
@@ -41,7 +41,7 @@ export class BossRules extends G.GDObject {
   }
   static step_follower(sim: any, index: any, f: any, unit: any): any {
     let percent: any = Math.trunc((f.health_milli * 100) / Math.max(1, (f.max_health() * 1000)));
-    while (((f.boss_phase < unit.phases.$size()) && (percent <= unit.phases[f.boss_phase].health_percent))) {
+    while (((f.boss_phase < unit.phases.$size()) && (percent <= G.at(unit.phases, f.boss_phase).health_percent))) {
       f.boss_phase = (f.boss_phase + 1);
     }
     BossRules._ice_walls(sim, index, f, unit);
@@ -54,8 +54,8 @@ export class BossRules extends G.GDObject {
   }
   static _start_phases(sim: any, index: any, f: any, unit: any): any {
     let percent: any = Math.trunc((f.health_milli * 100) / Math.max(1, (f.max_health() * 1000)));
-    while (((f.boss_phase < unit.phases.$size()) && (percent <= unit.phases[f.boss_phase].health_percent))) {
-      let phase: any = unit.phases[f.boss_phase];
+    while (((f.boss_phase < unit.phases.$size()) && (percent <= G.at(unit.phases, f.boss_phase).health_percent))) {
+      let phase: any = G.at(unit.phases, f.boss_phase);
       f.boss_phase = (f.boss_phase + 1);
       if (phase.action) {
         f.boss_queue.$append(phase.action);
@@ -92,7 +92,7 @@ export class BossRules extends G.GDObject {
     if ((unit.banner_buff == null)) {
       return;
     }
-    if (((f.banner_index >= 0) && (((f.banner_index >= sim.fighters.$size()) || (sim.fighters[f.banner_index].status === FighterState.Status.KO))))) {
+    if (((f.banner_index >= 0) && (((f.banner_index >= sim.fighters.$size()) || (G.at(sim.fighters, f.banner_index).status === FighterState.Status.KO))))) {
       f.banner_index = (-1);
     }
     if ((f.banner_index < 0)) {
@@ -120,7 +120,7 @@ export class BossRules extends G.GDObject {
     }
     f.hunt_ticks = (f.hunt_ticks - 1);
     let prey: any = f.hunt_index;
-    if (((prey >= 0) && (((prey >= sim.fighters.$size()) || (sim.fighters[prey].status === FighterState.Status.KO))))) {
+    if (((prey >= 0) && (((prey >= sim.fighters.$size()) || (G.at(sim.fighters, prey).status === FighterState.Status.KO))))) {
       f.hunt_index = (-1);
     }
     if (((f.hunt_index >= 0) && (f.hunt_ticks > 0))) {
@@ -129,7 +129,7 @@ export class BossRules extends G.GDObject {
     let n: any = sim.fighters.$size();
     for (let k = 1, $e2 = (n + 1); k < $e2; k++) {
       let j: any = ((((((prey >= 0) ? prey : index)) + k)) % n);
-      let o: any = sim.fighters[j];
+      let o: any = G.at(sim.fighters, j);
       if (((((j !== index) && (o.status !== FighterState.Status.KO)) && CombatSim.hostile(f, o)) && !o.dormant)) {
         f.hunt_index = j;
         f.hunt_ticks = (unit.hunt_seconds * CombatSim.TICKS_PER_SECOND);
@@ -183,7 +183,7 @@ export class BossRules extends G.GDObject {
     if ((target < 0)) {
       return;
     }
-    let t: any = sim.fighters[target];
+    let t: any = G.at(sim.fighters, target);
     let from: any = f.pos.div(CombatSim.UNITS_PER_PX);
     let to: any = t.pos.div(CombatSim.UNITS_PER_PX);
     let mid: any = from.add((to.sub(from)).mul(6).div(10));
@@ -208,7 +208,7 @@ export class BossRules extends G.GDObject {
     }
     f.beam_serial = f.action_serial;
     let points: any = [f.pos];
-    let dir: any = ((f.facing >= 0) ? Facing.VECTORS[f.facing] : new V2i(1000, 0));
+    let dir: any = ((f.facing >= 0) ? G.at(Facing.VECTORS, f.facing) : new V2i(1000, 0));
     let reach: any = (a.reach * CombatSim.UNITS_PER_PX);
     let used: any = [];
     let at: any = f.pos;
@@ -240,7 +240,7 @@ export class BossRules extends G.GDObject {
         break;
       }
       used.$append(best);
-      at = sim.fighters[best].pos;
+      at = G.at(sim.fighters, best).pos;
       points.$append(at);
       bounce = (bounce + 1);
       let next: any = (-1);
@@ -258,14 +258,14 @@ export class BossRules extends G.GDObject {
         }
       }
       if ((next >= 0)) {
-        let to: any = sim.fighters[next].pos.sub(at);
-        dir = CombatSim.unit_toward(at, sim.fighters[next].pos);
+        let to: any = G.at(sim.fighters, next).pos.sub(at);
+        dir = CombatSim.unit_toward(at, G.at(sim.fighters, next).pos);
         reach = (CombatSim.isqrt(((to.x * to.x) + (to.y * to.y))) + width);
       } else {
         let prey: any = sim.nearest_opponent(index);
         if ((prey >= 0)) {
-          dir = CombatSim.unit_toward(at, sim.fighters[prey].pos);
-          points.$append(sim.fighters[prey].pos);
+          dir = CombatSim.unit_toward(at, G.at(sim.fighters, prey).pos);
+          points.$append(G.at(sim.fighters, prey).pos);
         }
         break;
       }
@@ -276,7 +276,7 @@ export class BossRules extends G.GDObject {
         continue;
       }
       for (let k = 1, $e7 = points.$size(); k < $e7; k++) {
-        if (BossRules._near_segment(t.pos, points[(k - 1)], points[k], width)) {
+        if (BossRules._near_segment(t.pos, G.at(points, (k - 1)), points[k], width)) {
           sim.hazard_hit(j, a.beam_damage);
           if ((a.hit_status != null)) {
             sim.apply_status(t, a.hit_status);
@@ -358,7 +358,7 @@ export class BossRules extends G.GDObject {
       }
     }
     for (const j of carriers) {
-      let c: any = sim.fighters[j];
+      let c: any = G.at(sim.fighters, j);
       for (let k = 0, $e10 = sim.fighters.$size(); k < $e10; k++) {
         let t: any = sim.fighters[k];
         if ((((((k === j) || (k === index)) || (t.status === FighterState.Status.KO)) || !CombatSim.hostile(f, t)) || (t.status_effect === unit.plague_status))) {
@@ -420,7 +420,7 @@ export class BossRules extends G.GDObject {
     if ((foe < 0)) {
       return;
     }
-    let away: any = f.pos.sub(sim.fighters[foe].pos);
+    let away: any = f.pos.sub(G.at(sim.fighters, foe).pos);
     let reach: any = (unit.blink_range_px * CombatSim.UNITS_PER_PX);
     if ((((away.x * away.x) + (away.y * away.y)) > (reach * reach))) {
       return;
@@ -520,7 +520,7 @@ export class BossRules extends G.GDObject {
     let reach: any = (unit.floor_spread_px * CombatSim.UNITS_PER_PX);
     for (let k = 0, $e12 = n; k < $e12; k++) {
       let step: any = G.posmod((Math.trunc((k * CombatSim.ORBIT_STEPS) / n) + (Math.trunc(CombatSim.ORBIT_STEPS / 4) * 3)), CombatSim.ORBIT_STEPS);
-      let cos_v: any = CombatSim.ORBIT_COS[step];
+      let cos_v: any = G.at(CombatSim.ORBIT_COS, step);
       let sin_v: any = CombatSim.ORBIT_COS[G.posmod((step - Math.trunc(CombatSim.ORBIT_STEPS / 4)), CombatSim.ORBIT_STEPS)];
       out.$append(f.floor_center.add(new V2i(Math.trunc((reach * cos_v) / 1000), Math.trunc((reach * sin_v) / 1000))));
     }
@@ -629,7 +629,7 @@ export class BossRules extends G.GDObject {
       if ((best < 0)) {
         break;
       }
-      let c: any = sim.fighters[best];
+      let c: any = G.at(sim.fighters, best);
       c.raised = true;
       c.health_milli = ((c.max_health() * 10) * a.raise_health_percent);
       c.dodge_charges = sim.rules.dodge_charges;

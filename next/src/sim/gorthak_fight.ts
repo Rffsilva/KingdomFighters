@@ -143,8 +143,8 @@ export class GorthakFight extends GodFight {
     for (const k of G.iter(fm.get('members').$size())) {
       let s: any = G.idx(fm.get('members'), k);
       if (this.runner._alive(s)) {
-        this.sim.fighters[s].pos = G.mul((G.add(fm.get('pos'), G.idx(fm.get('offsets'), k))), FieldBoss.PX);
-        this.sim.fighters[s].dormant = false;
+        G.at(this.sim.fighters, s).pos = G.mul((G.add(fm.get('pos'), G.idx(fm.get('offsets'), k))), FieldBoss.PX);
+        G.at(this.sim.fighters, s).dormant = false;
       }
     }
   }
@@ -181,7 +181,7 @@ export class GorthakFight extends GodFight {
       this._form('wall', 'orc_shieldbearer', at, dir, this._row(dir, GorthakFight.WALL_MEMBERS, GorthakFight.WALL_SPACING), GorthakFight.WALL_BREAK);
     }
     for (let i = (this.formations.$size() - 1), $e5 = (-1), $s6 = (-1); $s6 > 0 ? i < $e5 : i > $e5; i += $s6) {
-      let fm: any = this.formations[i];
+      let fm: any = G.at(this.formations, i);
       fm.set('pos', G.add(fm.get('pos'), new V2i(G.div(G.mul(fm.get('dir').x, GorthakFight.WALL_SPEED), 1000), G.div(G.mul(fm.get('dir').y, GorthakFight.WALL_SPEED), 1000))));
       this._contact(fm, GorthakFight.WALL_CONTACT_PX, GorthakFight.WALL_PERCENT, true);
       if ((this._fallen(fm) >= fm.get('breaks'))) {
@@ -223,7 +223,7 @@ export class GorthakFight extends GodFight {
       this._form('square', 'orc_pikeman', at, V2i.ZERO, offsets, 1, 'orc_standard');
     }
     for (let i = (this.formations.$size() - 1), $e8 = (-1), $s9 = (-1); $s9 > 0 ? i < $e8 : i > $e8; i += $s9) {
-      let fm: any = this.formations[i];
+      let fm: any = G.at(this.formations, i);
       if (!this.runner._alive(G.idx(fm.get('members'), 0))) {
         this._break(fm, 'The standard falls! The square breaks and the Maw opens.');
         continue;
@@ -258,7 +258,7 @@ export class GorthakFight extends GodFight {
       fm.set('timer', GorthakFight.CATAPULT_EVERY);
     }
     for (let i = (this.formations.$size() - 1), $e13 = (-1), $s14 = (-1); $s14 > 0 ? i < $e13 : i > $e13; i += $s14) {
-      let fm: any = this.formations[i];
+      let fm: any = G.at(this.formations, i);
       if ((this._alive_members(fm) === 0)) {
         this._break(fm, 'The catapults are down! The Maw opens.');
         continue;
@@ -288,7 +288,7 @@ export class GorthakFight extends GodFight {
       fm.set('timer', GorthakFight.LANE_REST);
     }
     for (let i = (this.formations.$size() - 1), $e15 = (-1), $s16 = (-1); $s16 > 0 ? i < $e15 : i > $e15; i += $s16) {
-      let fm: any = this.formations[i];
+      let fm: any = G.at(this.formations, i);
       if ((this._fallen(fm) >= fm.get('breaks'))) {
         this._break(fm, 'The riders scatter! The Maw opens.');
         continue;

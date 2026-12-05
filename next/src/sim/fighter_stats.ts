@@ -93,7 +93,7 @@ export class FighterStats extends G.Resource {
     }
     if (this.race) {
       for (const piece of this.race.soldier_armor_for(this.unit.id)) {
-        copy.$set(['helm', 'gloves', 'chest', 'pants'][piece.slot], piece);
+        copy.$set(G.at(['helm', 'gloves', 'chest', 'pants'], piece.slot), piece);
       }
     }
     if (this.unit.weapon) {
@@ -104,7 +104,7 @@ export class FighterStats extends G.Resource {
       if (bow) {
         copy.weapon = bow;
       } else if (!options.$is_empty()) {
-        copy.weapon = options[(variant % options.$size())];
+        copy.weapon = G.at(options, (variant % options.$size()));
       }
     }
     if (!this.unit.specials.$is_empty()) {

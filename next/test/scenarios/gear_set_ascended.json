@@ -1,0 +1,72 @@
+{
+ "seed": 2506,
+ "ticks": 900,
+ "input_seed": 57,
+ "hold": 14,
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/cleric_penitent_lash.tres",
+   "pos": [
+    -300,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30,
+   "chest": "res://data/armor/ascended/ascended_chest.tres",
+   "gloves": "res://data/armor/ascended/ascended_gloves.tres",
+   "helm": "res://data/armor/ascended/ascended_helm.tres",
+   "pants": "res://data/armor/ascended/ascended_pants.tres",
+   "weapon": "res://data/weapons/codex_of_ages/codex_of_ages.tres",
+   "max_health": 20000,
+   "infinite": true,
+   "auto_flags": 5,
+   "unique_pick": 2,
+   "ender_pick": 2
+  },
+  {
+   "kind": "soldier",
+   "race": "troll",
+   "unit": "champion",
+   "level": 25,
+   "pos": [
+    280,
+    -40
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "skeleton",
+   "unit": "grunt",
+   "level": 25,
+   "pos": [
+    340,
+    50
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "demon",
+   "unit": "elite",
+   "level": 25,
+   "pos": [
+    380,
+    0
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "gear_set_ascended"
+}

@@ -45,7 +45,7 @@ export class CutRulesBarbarian extends G.GDObject {
     if (((((seconds > 0) && a.is_special) && (a.area_radius > 0)) && (f.barbarian_crack_serial !== f.action_serial))) {
       f.barbarian_crack_serial = f.action_serial;
       sim._spawn_tile(sim.fighters.$find(f), f, CutRulesBarbarian.CRACK, f.pos);
-      sim.projectiles[(sim.projectiles.$size() - 1)].ticks_left = (seconds * CombatSim.TICKS_PER_SECOND);
+      G.at(sim.projectiles, (sim.projectiles.$size() - 1)).ticks_left = (seconds * CombatSim.TICKS_PER_SECOND);
     }
   }
 }
