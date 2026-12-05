@@ -241,6 +241,11 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
   **Status:** ask · **Size:** S · **Waiting for:** the user's answer
   **Ask:** do you want a battery saver (30 frames a second) or an uncapped choice in Settings > Display? Recommend: no, unless phones run hot.
 
+## Game logic in TypeScript (migration, 2026-12-05, status entry "Game logic in TypeScript")
+- [ ] Port the rest of the non-drawing logic of `scripts/game` (RealmAdvice, WorldCues, WorldTimeline, TipTracker, Tips, ProgressSync, RunSync, BattleSetup, SkillShapes, HitShape, ImpactWeight, SuperTally; trade and work-mode helpers): ready, each needs a golden (skill `port-to-ts`). Waiting for: the client or runners thread that needs it.
+- [ ] `Rect2` (float) and `randf` of Godot's RandomNumberGenerator in the runtime (TipTracker, CourtyardPlaces and CourtyardYards need Rect2; nothing ported needs randf): ready, on request.
+- [ ] Hand checks of the generated game logic in the browser client: waits for the client threads.
+
 ## Engine and platforms (research 2026-10-30, thread "Research Godot vs web engines"; report: project files `engine-research/proposal.md`)
 - [ ] **The web build starts at about 420 MB of memory**: the 217 MB game file is held in memory whole before anything plays (armor and human art about 130 MB of it, music 64 MB), measured in Chrome on the 2026-11-11 release. The music fix of 2026-11-12 removed the growth on top of it, but weaker phones may still be near their limit. Load art and music on demand (several smaller packs fetched when needed, or smaller sheets) and measure again. Measured again 2026-11-13 (playtest bugs thread, [tech.md](tech.md#memory)): the pack is 236 MB now (69 MB of it music) and the tab holds about 660 MB at the main menu in Chromium; the cheapest first step is the music out of the pack, served as plain files beside the build and loaded a track at a time (`HTTPRequest`, `AudioStreamOggVorbis.load_from_buffer`). (added 2026-11-12, mobile crash thread; decision: [decisions.md](decisions.md))
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
