@@ -51,6 +51,9 @@ const SCREENS: Record<string, (shell: Shell) => Screen> = {
   helper: () => info(), wardrobe: () => creator(), online: (s) => kingdoms(s.menu),
 };
 
+/** Spots that are doors to the other modes' pages (the site root): the Open World gate, the Survive door, the Marshal's battles, the Pit Marshal's duels. */
+export const DOORS: Record<string, string> = { open_world: "world.html", arena: "survivor.html", marshal: "battles.html", duel_pit: "training.html?mode=duel" };
+
 export class KingdomMode implements Mode {
   title = "Kingdom";
   private scene: Courtyard | DungeonScene | null = null;
@@ -164,6 +167,8 @@ export class KingdomMode implements Mode {
     const shell = this.shell;
     const open = (screen: Screen) => { shell.input.enabled = false; shell.menu.push(screen); };
     if (spot.id === "gatekeeper") return open(this.descent());
+    const door = DOORS[spot.id];
+    if (door) { writeSave(this.save); location.href = door; return; }
     const make = SCREENS[spot.id];
     if (make) return open(make(shell));
     void sc;
