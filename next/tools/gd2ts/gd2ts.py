@@ -27,6 +27,7 @@ SKIP_FUNCS = {
     'cut_view': {'chip', 'fill'},
     'stat_marks': {'chip', 'row', 'fill', 'icon_rect', 'named', 'icon', 'bbcode'},
     'party_role': {'icon'},
+    'kingdom_tour': {'should_offer', 'mark_offered', 'read_done', 'mark_done'},  # the tour's progress file on the device
     'context': {'live'},  # QuestBook.Context: reads the device's tutorial and tour progress
 }
 
@@ -53,12 +54,12 @@ BUILTIN_METHODS = {
     'call', 'is_valid', 'callv', 'bind', 'get_instance_id', 'get_script', 'get_property_list', 'is_class', 'to_string',
     'is_null', 'to_lower', 'to_upper', 'json_stringify', 'duplicate_deep', 'slice_', 'erase_', 'sorted', 'is_read_only',
     'make_read_only', 'is_typed', 'parse', 'get_data', 'get_error_message', 'get_error_line', 'bsearch_custom', 'shuffle', 'pick_random', 'max_', 'assign', 'to_utf8_buffer', 'get_string_from_utf8',
-    'decode_u8', 'encode_u8', 'to_array', 'compare', 'nocasecmp_to', 'is_subsequence_of', 'sha256_text', 'md5_text',
+    'randi', 'randi_range', 'randf', 'decode_u8', 'encode_u8', 'to_array', 'compare', 'nocasecmp_to', 'is_subsequence_of', 'sha256_text', 'md5_text',
 }
 
 BUILTIN_TYPES = {'int', 'float', 'bool', 'String', 'StringName', 'Variant', 'void', 'Array', 'Dictionary', 'Vector2i',
-                 'Vector2', 'Rect2i', 'Callable', 'Object', 'Resource', 'RefCounted', 'PackedInt32Array',
-                 'PackedByteArray', 'PackedStringArray', 'PackedInt64Array', 'PackedFloat32Array', 'Node', 'Color'}
+                 'Vector2', 'Vector3i', 'Rect2i', 'Callable', 'Object', 'Resource', 'RefCounted', 'PackedInt32Array',
+                 'PackedByteArray', 'PackedStringArray', 'PackedInt64Array', 'PackedFloat32Array', 'PackedVector2Array', 'Node', 'Color'}
 
 INT, FLOAT, BOOL, STR, V2I, R2I, ARR, DICT = 'int', 'float', 'bool', 'String', 'Vector2i', 'Rect2i', 'Array', 'Dictionary'
 
@@ -496,6 +497,8 @@ class ClassEmitter:
             return None
         if ot == V2I:
             return INT if name in ('x', 'y') else None
+        if ot == 'Vector2':
+            return FLOAT if name in ('x', 'y') else None
         if ot == R2I:
             if name in ('position', 'size', 'end'):
                 return V2I
@@ -1353,9 +1356,11 @@ class ClassEmitter:
             return 'new V2i(%s)' % j
         if nm == 'Vector2':
             return 'new G.V2f(%s)' % j
+        if nm == 'Vector3i':
+            return 'new G.V3i(%s)' % j
         if nm == 'Rect2i':
             return 'G.rect2i(%s)' % j
-        if nm in ('PackedInt32Array', 'PackedByteArray', 'PackedStringArray', 'PackedInt64Array', 'PackedFloat32Array', 'Array'):
+        if nm in ('PackedInt32Array', 'PackedByteArray', 'PackedStringArray', 'PackedInt64Array', 'PackedFloat32Array', 'PackedVector2Array', 'Array'):
             return 'G.packed(%s)' % j
         if nm == 'Dictionary':
             return 'new G.GDDict()'
