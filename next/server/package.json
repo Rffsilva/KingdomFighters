@@ -6,9 +6,9 @@
   "description": "The game server in Node: accounts, Kingdoms, cloud saves and the Online rooms, same wire messages as the Godot server.",
   "engines": { "node": ">=22" },
   "scripts": {
-    "start": "node dist/main.js",
+    "start": "node dist/server.cjs",
     "dev": "tsx src/main.ts",
-    "build": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node22 --minify --outfile=dist/server.mjs --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\"",
+    "build": "esbuild src/main.ts --bundle --platform=node --format=cjs --target=node22 --minify --legal-comments=none --outfile=dist/server.cjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
