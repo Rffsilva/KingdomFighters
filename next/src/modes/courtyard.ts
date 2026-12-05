@@ -79,7 +79,7 @@ export class Courtyard {
     s.fighters = s.fighters.slice(0, 1); // the pen's dummy is not drawn
     const me = s.fighters[0];
     const figures = this.npcs.fighters.map((f) => ({ ...f, facing: facingTo(f.x, f.y, me.x, me.y) }));
-    return { ...s, fighters: [...s.fighters, ...figures] };
+    return { ...s, fighters: [...s.fighters, ...figures], hud: s.hud && { ...s.hud, boss: undefined } };
   }
 
   get spots(): NpcSpot[] { return this.npcs.spots; }

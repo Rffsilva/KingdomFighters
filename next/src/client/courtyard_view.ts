@@ -45,8 +45,12 @@ export function courtyardArea(layout: any, npcAt: { x: number; y: number }[] = [
     labels.push({ x: r.x + r.w / 2, y: r.y + r.h - 34, text: String(q.get("name")).toUpperCase(), size: 30, alpha: 0.28 });
   }
   const walls: AreaView["walls"] = [];
+  // The castle's curtain wall: the layout's outline cuts, drawn in dark battlement stone.
+  const curtain = new Set<string>();
+  for (const w of [...layout.outline_cuts(), ...layout.bastions]) { const r = rectOf(w); curtain.add(`${r.x},${r.y},${r.w},${r.h}`); }
   for (const w of layout.walls()) {
     const r = rectOf(w);
+    if (curtain.has(`${r.x},${r.y},${r.w},${r.h}`)) { walls.push({ ...r, height: 70, top: 0x5e5570, front: 0x3e3750 }); continue; }
     if (isBoundary(r, layout)) continue;
     // An NPC's own standing rect is a wall for the sim; the figure is drawn instead of a block.
     if (r.w <= 120 && r.h <= 50 && npcAt.some((n) => n.x >= r.x && n.x <= r.x + r.w && n.y >= r.y && n.y <= r.y + r.h)) continue;
@@ -56,7 +60,7 @@ export function courtyardArea(layout: any, npcAt: { x: number; y: number }[] = [
     else walls.push({ ...r, height: 64, top: 0x9a8a78, front: 0x6c5e50 });
   }
   return {
-    halfWidth: Math.max(-b.x, b.x + b.w), halfHeight: Math.max(-b.y, b.y + b.h), theme: "courtyard", ambient: 1,
+    halfWidth: Math.max(-b.x, b.x + b.w), halfHeight: Math.max(-b.y, b.y + b.h), theme: "courtyard", ambient: 0.88,
     floorTiles: TURF, floorTint: 0x8fa070, walls, outline, patches, labels,
   };
 }

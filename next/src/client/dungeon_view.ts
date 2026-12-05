@@ -55,7 +55,7 @@ export function dungeonArea(map: any, themeId: string): DungeonScene {
   return {
     ambientColor: look.ambient ?? 0x8888aa,
     area: {
-      halfWidth: half.x, halfHeight: half.y, theme: (themeId as AreaView["theme"]) ?? "plain", ambient: 0.62,
+      halfWidth: half.x, halfHeight: half.y, theme: (themeId as AreaView["theme"]) ?? "plain", ambient: 0.5,
       floorTiles: STYLE_TILES[look.floor_style ?? ""] ?? STYLE_TILES[""], floorTint: base, walls: [], tileMap: tm,
     },
   };
@@ -74,6 +74,13 @@ export function dungeonProps(map: any, opened: boolean, spikesUp: (f: any) => bo
       const p = map.tile_to_px(f.get("tile"));
       out.push({ id: id++, x: p.x * 100, y: p.y * 100, texture: "terrain/prop_spike", anchor: [0.5, 0.8] });
     }
+  }
+  // Braziers in the rooms that matter pool light on the floor (the Godot painter lights the rooms with torches).
+  for (const r of map.rooms) {
+    const kind = String(r.get("kind"));
+    if (!["start", "rest", "chest", "boss", "mini_boss"].includes(kind)) continue;
+    const c = map.tile_to_px(r.get("rect").$get_center());
+    out.push({ id: id++, x: c.x * 100, y: c.y * 100, texture: "castle/brazier", shadow: true, anchor: [0.5, 0.85], light: { radius: 300, color: kind === "rest" ? 0x7ad08a : 0xffa040, intensity: 0.85 } });
   }
   return out;
 }

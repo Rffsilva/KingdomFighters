@@ -42,7 +42,7 @@ export class DungeonScene {
     this.runner = new DungeonRunner(this.map, run.theme, this.sim, [index]);
     const scene = dungeonArea(this.map, this.themeId);
     this.area = scene.area;
-    this.builder = new SnapshotBuilder({ player: 0, look: lookOf, area: () => this.area, props: undefined, hint: () => this.hint });
+    this.builder = new SnapshotBuilder({ player: 0, look: (sim: any, i: number) => (i === 0 ? { ...lookOf(sim, i), light: { radius: 230, color: 0xffd9a0, intensity: 0.8 } } : lookOf(sim, i)), area: () => this.area, props: undefined, hint: () => this.hint });
     this.refreshProps();
   }
 
