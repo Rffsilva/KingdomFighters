@@ -29,3 +29,9 @@ Every tick: sha256 of the canonical text of `save_state()` plus the events (form
 - Vector2i is immutable `V2i`; `v.x += 1` becomes `v = new V2i(v.x + 1, v.y)`. Dictionary is `GDDict` (insertion order, Vector2i keys by value). Builtin methods are `x.$name()` (so JS `Array.find` never clashes).
 - A new scripts/sim construct that the parser or emitter rejects: extend `gdparse.py` / `gd2ts.py` and add a note here. Classes outside scripts/sim that the sim calls go in `externals.ts` as faithful ports.
 - When a mechanic changes in GDScript (a bug fix that ships), regenerate and re-record the goldens in the same PR: the diff of `test/golden` is the proof the change is the intended one.
+
+## Traps the transpiler has hit (add to this list)
+- A member read on a value of unknown static type must be `G.mem(x, 'k')` (it may be a Dictionary); never emit a plain `.k` there.
+- Integer literals above 2^53-1 are emitted as BigInt (`123n`); `+ - *` and bit ops go through `G.iadd/imul/band...`, and `%` on a call or bit-op result through `G.imod`.
+- `Script.new()` on a dynamic receiver becomes `new (x)(...)`; data `$color` loads real `G.Color`s.
+- New scenario groups go in `tools/make_scenarios.py` (`baked_` Skill trees, `long_` boss fights); record with `tools/regen_golden.sh <prefix>`.

@@ -149,6 +149,7 @@ Built 2026-12-03 (PRs #1089, #1091, #1093 and the first steps PR; wording and nu
 
 ## Migration: the sim in TypeScript (2026-12-05, branch work in `next/`)
 `scripts/sim` is transpiled to `next/src/sim/*.ts` by `next/tools/gd2ts/gd2ts.py` (generated, never hand-edited; `state_util.ts` and `externals.ts` are the hand-written files); runtime `next/src/gd/runtime.ts`, data loader `next/src/gd/data.ts` (reads `npm run data`). Proof: `tools/sim_trace.gd` hashes the whole saved state and events of every tick in Godot, `next/test/golden/sim_golden.test.ts` replays the same scenarios (`next/test/scenarios`: every class preset, every boss, duels, a party horde, every Special and Super, every armor set) and must match tick for tick. Skill `sim-to-ts`. Godot stays the source of truth while it ships (freeze rules, keep content).
+Round 2 (2026-12-05): 479 scenarios (baked Skill trees `baked_*`, 58 long boss fights `long_*` of 4000 ticks) all match; CI job `sim` (`.github/workflows/next-sim.yml`) regenerates the TS and fails on a diff, then runs the goldens; `next/src/view/snapshot.ts` (SnapshotBuilder) turns sim state into the client's Snapshot (appearance, area, icons come through hooks). Transpiler traps found by the runners: untyped member reads need `G.mem`, integer literals above 2^53 must be BigInt, `%` on hash results is `G.imod`.
 
 ## Retired systems
 Entries kept for history; the systems below no longer exist (see [design/archive/](design/archive/README.md)).
