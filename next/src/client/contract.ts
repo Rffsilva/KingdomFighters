@@ -180,7 +180,7 @@ export interface AreaView {
   floorTiles: string[];
   floorTint: number;
   /** Walls as rectangles in px: drawn as a lit block with a top face. */
-  walls: { x: number; y: number; w: number; h: number; height: number; top?: number; front?: number }[];
+  walls: { x: number; y: number; w: number; h: number; height: number; top?: number; front?: number; roof?: number }[];
   /** A color tint for the whole scene (day/night, ember glow). */
   fog?: number;
   /** Floor drawn only inside this polygon (px, sim plane); the rest is void. The courtyard's castle outline. */
