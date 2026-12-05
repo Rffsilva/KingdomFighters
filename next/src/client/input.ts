@@ -1,0 +1,180 @@
+// Input: keyboard, gamepad and touch, all first-class, all producing the same ClientInput. Defaults are the repo's
+// (scripts/game/input_bindings.gd): WASD moves, J Combo, K Unique, Space Dodge, Q / E / F Specials, I Super, P or Enter Interact,
+// R orders, N map; pad Xbox layout: A Interact, B Dodge, X Combo, Y Unique, LB / RB / LT Specials, RT Super, left stick moves.
+// Rebinding is stored in localStorage and applies to the keyboard (the pad has the one preset, as in the game).
+import { ACTIONS, type Action, type ClientInput } from "./contract";
+
+export type Device = "keyboard" | "gamepad" | "touch";
+
+export const DEFAULT_KEYS: Record<Action, string[]> = {
+  normal: ["KeyJ"], unique: ["KeyK"], dodge: ["Space"], special_1: ["KeyQ"], special_2: ["KeyE"], special_3: ["KeyF"], super: ["KeyI"],
+  interact: ["KeyP", "Enter"], order: ["KeyR"], map: ["KeyN"], reset: ["Backspace"], step_frame: ["Period"], menu: ["Escape"],
+};
+const MOVE_KEYS = { up: ["KeyW"], down: ["KeyS"], left: ["KeyA"], right: ["KeyD"] };
+
+/** Xbox pad (standard mapping) button index per action. */
+const PAD: Partial<Record<Action, number>> = { interact: 0, dodge: 1, normal: 2, unique: 3, special_1: 4, special_2: 5, special_3: 6, super: 7, map: 8, menu: 9, order: 11 };
+const KEY_LABEL: Record<string, string> = { Space: "Space", Enter: "Enter", Escape: "Esc", Backspace: "Bksp", Period: "." };
+const PAD_LABEL: Partial<Record<Action, string>> = { interact: "A", dodge: "B", normal: "X", unique: "Y", special_1: "LB", special_2: "RB", special_3: "LT", super: "RT" };
+const STICK_DEADZONE = 0.3;
+const SAVE = "kf.bindings";
+
+const blank = (): Record<Action, boolean> => Object.fromEntries(ACTIONS.map((a) => [a, false])) as Record<Action, boolean>;
+
+export class Input {
+  device: Device = "keyboard";
+  private keys = new Set<string>();
+  private bindings: Record<Action, string[]> = structuredClone(DEFAULT_KEYS);
+  private held = blank();
+  private edge = blank();
+  private touchHeld = blank();
+  private touchMove: [number, number] = [0, 0];
+  private padPrev = blank();
+  private stick: [number, number] = [0, 0];
+  private listening: ((code: string) => void) | null = null;
+  /** Menus may eat input while open. */
+  enabled = true;
+
+  constructor(target: Window = window) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVE) ?? "null");
+      if (saved) for (const a of ACTIONS) if (Array.isArray(saved[a])) this.bindings[a] = saved[a];
+    } catch { /* default bindings */ }
+    target.addEventListener("keydown", (e) => {
+      if (this.listening) { e.preventDefault(); this.listening(e.code); this.listening = null; return; }
+      if (e.repeat) return;
+      this.keys.add(e.code);
+      this.device = "keyboard";
+      if (this.enabled && (Object.values(this.bindings).some((c) => c.includes(e.code)) || Object.values(MOVE_KEYS).some((c) => c.includes(e.code)))) e.preventDefault();
+    });
+    target.addEventListener("keyup", (e) => this.keys.delete(e.code));
+    target.addEventListener("blur", () => this.keys.clear());
+  }
+
+  rebind(action: Action, code: string): void {
+    this.bindings[action] = [code];
+    localStorage.setItem(SAVE, JSON.stringify(this.bindings));
+  }
+  /** Waits for the next key, then resolves with its code (used by the controls page). */
+  captureKey(): Promise<string> {
+    return new Promise((res) => (this.listening = res));
+  }
+  resetBindings(): void {
+    this.bindings = structuredClone(DEFAULT_KEYS);
+    localStorage.removeItem(SAVE);
+  }
+
+  /** Touch controls call these. */
+  setTouchMove(x: number, y: number): void { this.touchMove = [x, y]; this.device = "touch"; }
+  setTouchButton(a: Action, down: boolean): void { if (down && !this.touchHeld[a]) this.edge[a] = true; this.touchHeld[a] = down; this.device = "touch"; }
+
+  /** Reads everything once per frame. Call before stepping the sim; edges are cleared by the read. */
+  poll(): ClientInput {
+    const held = blank();
+    let mx = 0, my = 0;
+    if (this.enabled) {
+      const k = (codes: string[]) => codes.some((c) => this.keys.has(c));
+      if (k(MOVE_KEYS.left)) mx -= 1;
+      if (k(MOVE_KEYS.right)) mx += 1;
+      if (k(MOVE_KEYS.up)) my -= 1;
+      if (k(MOVE_KEYS.down)) my += 1;
+      for (const a of ACTIONS) held[a] = k(this.bindings[a]) || this.touchHeld[a];
+      // Gamepads: the first connected pad with any input wins the device label.
+      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter((p): p is Gamepad => !!p) : [];
+      for (const p of pads) {
+        let any = false;
+        const sx = p.axes[0] ?? 0, sy = p.axes[1] ?? 0;
+        let px = 0, py = 0;
+        if (Math.hypot(sx, sy) > STICK_DEADZONE) { px = sx; py = sy; any = true; }
+        if (p.buttons[14]?.pressed) { px -= 1; any = true; }
+        if (p.buttons[15]?.pressed) { px += 1; any = true; }
+        if (p.buttons[12]?.pressed) { py -= 1; any = true; }
+        if (p.buttons[13]?.pressed) { py += 1; any = true; }
+        mx += px; my += py;
+        for (const a of ACTIONS) {
+          const b = PAD[a];
+          if (b === undefined) continue;
+          const btn = p.buttons[b];
+          // Triggers are analog: a low threshold so they answer as fast as a button.
+          const on = !!btn && (btn.pressed || btn.value > 0.2);
+          if (on) { held[a] = true; any = true; }
+        }
+        if (any) this.device = "gamepad";
+      }
+      mx += this.touchMove[0];
+      my += this.touchMove[1];
+    }
+    const len = Math.hypot(mx, my);
+    if (len > 1) { mx /= len; my /= len; }
+    this.stick = [mx, my];
+    const pressed = blank();
+    for (const a of ACTIONS) {
+      pressed[a] = (held[a] && !this.held[a]) || this.edge[a];
+      this.edge[a] = false;
+    }
+    this.held = held;
+    return { moveX: mx, moveY: my, held, pressed };
+  }
+
+  /** The legend for an action on the device in use, for the HUD ("Q", "LB", a touch label). */
+  legend(a: Action): string {
+    if (this.device === "gamepad") return PAD_LABEL[a] ?? "";
+    if (this.device === "touch") return "";
+    const c = this.bindings[a][0] ?? "";
+    return KEY_LABEL[c] ?? c.replace(/^Key/, "").replace(/^Digit/, "");
+  }
+}
+
+/**
+ * On-screen touch controls: a floating left stick and the action buttons at the right thumb, as DOM so they never cost a Pixi
+ * frame. Shown only on touch devices (or with ?touch=1). Thumb sizes are large; the layout follows the safe areas.
+ */
+export function mountTouchControls(input: Input, parent: HTMLElement = document.body): void {
+  const touchy = matchMedia("(pointer: coarse)").matches || new URLSearchParams(location.search).has("touch");
+  if (!touchy) return;
+  const root = document.createElement("div");
+  root.style.cssText = "position:fixed;inset:0;pointer-events:none;touch-action:none;user-select:none;z-index:5;font:600 14px Cinzel,Georgia,serif";
+  const pad = document.createElement("div");
+  pad.style.cssText = "position:absolute;left:0;bottom:0;width:45%;height:60%;pointer-events:auto;touch-action:none";
+  const knobBase = document.createElement("div");
+  knobBase.style.cssText = "position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid #e8b84a88;background:#1a141855;display:none";
+  const knob = document.createElement("div");
+  knob.style.cssText = "position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#e8b84acc";
+  knobBase.appendChild(knob);
+  pad.appendChild(knobBase);
+  let id = -1, cx = 0, cy = 0;
+  pad.addEventListener("pointerdown", (e) => {
+    id = e.pointerId; pad.setPointerCapture(id);
+    const r = pad.getBoundingClientRect(); cx = e.clientX; cy = e.clientY;
+    knobBase.style.display = "block"; knobBase.style.left = `${cx - r.left - 60}px`; knobBase.style.top = `${cy - r.top - 60}px`;
+  });
+  pad.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== id) return;
+    let dx = (e.clientX - cx) / 55, dy = (e.clientY - cy) / 55;
+    const l = Math.hypot(dx, dy);
+    if (l > 1) { dx /= l; dy /= l; }
+    knob.style.transform = `translate(${dx * 45}px,${dy * 45}px)`;
+    input.setTouchMove(Math.abs(dx) < 0.15 ? 0 : dx, Math.abs(dy) < 0.15 ? 0 : dy);
+  });
+  const end = (e: PointerEvent) => { if (e.pointerId !== id) return; id = -1; knobBase.style.display = "none"; knob.style.transform = ""; input.setTouchMove(0, 0); };
+  pad.addEventListener("pointerup", end);
+  pad.addEventListener("pointercancel", end);
+  root.appendChild(pad);
+  // Buttons: a ring around the thumb, Combo biggest.
+  const defs: [Action, string, number, number, number][] = [
+    ["normal", "Combo", 18, 18, 84], ["dodge", "Dodge", 112, 28, 62], ["unique", "Uniq", 24, 114, 62],
+    ["special_1", "S1", 96, 104, 54], ["special_2", "S2", 160, 84, 54], ["special_3", "S3", 170, 150, 54],
+    ["super", "Super", 100, 172, 54], ["interact", "Use", 190, 20, 50],
+  ];
+  for (const [a, text, r, b, size] of defs) {
+    const btn = document.createElement("div");
+    btn.textContent = text;
+    btn.style.cssText = `position:absolute;right:calc(${r}px + env(safe-area-inset-right));bottom:calc(${b}px + env(safe-area-inset-bottom));width:${size}px;height:${size}px;border-radius:50%;border:2px solid #e8b84a99;background:#1a1418aa;color:#ecdfc4;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none`;
+    btn.addEventListener("pointerdown", (e) => { e.preventDefault(); btn.setPointerCapture(e.pointerId); input.setTouchButton(a, true); btn.style.background = "#e8b84a99"; });
+    const up = () => { input.setTouchButton(a, false); btn.style.background = "#1a1418aa"; };
+    btn.addEventListener("pointerup", up);
+    btn.addEventListener("pointercancel", up);
+    root.appendChild(btn);
+  }
+  parent.appendChild(root);
+}

@@ -1,0 +1,213 @@
+// The view-model contract: everything the PixiJS client needs to draw one tick, and nothing it may change.
+// The sim and the mode runners (dungeon, world, courtyard, Survivor, battle) fill a `Snapshot` after each step; the client
+// only reads it. "View-side never touches the sim": no function here returns anything to the sim except `ClientInput`.
+// Positions are sim units (px * 100, integers) exactly as in sim.ts, so the client divides by UNITS_PER_PX.
+
+export const UNITS_PER_PX = 100;
+
+/** One painted layer of a fighter: a texture name, per drawn direction, with an optional tint (0xRRGGBB). */
+export interface PartSpec {
+  /** "legs" | "body" | "head" | "hair" | "beard" | "armor" | "back" ...; decides draw order and which layers share an animation. */
+  slot: "legs" | "body" | "head" | "hair" | "beard" | "chest" | "pants" | "gloves" | "helm" | "back" | "mark";
+  /**
+   * Texture name pattern. `{d}` becomes the drawn direction (E, SE, S, NE, N), `{f}` the walk frame.
+   * Examples: "male/body_{d}", "base/legs_{d}_{f}", "armor/knight_chest/chest_{d}".
+   * Variants are optional siblings: `<name>_ink` (outline, never tinted), `<name>_skin`, `<name>_cloth`, `<name>_hair`, `<name>_eyes`.
+   */
+  pattern: string;
+  tint?: number;
+  /** Layers named `<pattern>_<suffix>` drawn on top with their own tints: {skin: 0xe0b48a, cloth: 0xc0392b, ...}. */
+  dyes?: Record<string, number>;
+  /** No ink outline drawn for this layer. */
+  noInk?: boolean;
+}
+
+export interface WeaponView {
+  /** Texture name pattern, `{d}` replaced like parts (art/weapons/<id>/weapon_{d}). */
+  pattern: string;
+  twoHanded: boolean;
+  /** Length in art px, used for the swing arc. */
+  length: number;
+}
+
+export type ActionPhase = "startup" | "active" | "recovery";
+
+export interface ActionView {
+  /** Pose family, from the ActionData: swing, thrust, slam, cast, shoot, block, dodge, hit. */
+  kind: "swing" | "thrust" | "slam" | "cast" | "shoot" | "block" | "dodge" | "hurt" | "ko";
+  phase: ActionPhase;
+  /** 0..1 inside the whole action (startup + active + recovery). */
+  t: number;
+  /** 0..1 inside the current phase. */
+  phaseT: number;
+  /** 1 (light) to 5 (heaviest): the "rung" that scales dip, twist and lean like rig.tres. */
+  rung: number;
+}
+
+export type Faction = "player" | "ally" | "enemy" | "boss" | "npc";
+
+export interface FighterView {
+  id: number;
+  x: number; // sim units
+  y: number;
+  /** Height above the ground in px (jump, hop, flying); 0 on the ground. */
+  z: number;
+  facing: number; // 0..7, as the sim: E, SE, S, SW, W, NW, N, NE
+  faction: Faction;
+  name?: string;
+  parts: PartSpec[];
+  weapon?: WeaponView;
+  /** 1 = a human; bosses and big races are larger. */
+  size: number;
+  /** Radius in px, for the shadow and the hit ring. */
+  radius: number;
+  moving: boolean;
+  /** Walk speed in px per second, for the walk cycle rate. */
+  speed: number;
+  action?: ActionView;
+  hp: number;
+  maxHp: number;
+  /** Poise bar 0..1 (1 = about to stun), bosses and enemies only. */
+  poise?: number;
+  /** Status look flags. */
+  flags: { invulnerable?: boolean; stunned?: boolean; ko?: boolean; blocking?: boolean; casting?: boolean };
+  /** Light carried (a torch, a glow): radius px and 0xRRGGBB, or undefined. */
+  light?: { radius: number; color: number; intensity: number };
+  /** Own-element glow outline color, 0 = none. */
+  glow?: number;
+}
+
+export interface ProjectileView {
+  id: number;
+  x: number;
+  y: number;
+  z: number;
+  /** Direction of travel as a facing 0..7 or an angle in radians when `angle` is set. */
+  facing: number;
+  angle?: number;
+  /** Look key in effects.ts: "arrow", "fire", "frost", "holy", "arcane", "poison", "bolt", "boomerang". */
+  look: string;
+  radius: number;
+}
+
+/** A ground shape painted for an attack that is about to land (enemy telegraphs, Skill indicators). */
+export interface GroundShapeView {
+  id: number;
+  x: number;
+  y: number;
+  shape: "circle" | "cone" | "line" | "ring";
+  /** Radius in px (circle, ring, cone), or length (line). */
+  size: number;
+  /** Cone half angle or line width. */
+  spread: number;
+  angle: number; // radians, screen-space ground plane
+  /** 0..1: how close the hit is. The shape fills as it nears. */
+  fill: number;
+  kind: "danger" | "friendly" | "heal";
+}
+
+export interface PropView {
+  id: number;
+  x: number;
+  y: number;
+  /** Texture name of the prop sprite (terrain/ground_rocks_4, ...). */
+  texture: string;
+  anchor?: [number, number];
+  scale?: number;
+  /** Casts a shadow. */
+  shadow?: boolean;
+  light?: { radius: number; color: number; intensity: number };
+}
+
+/** One-shot things that happened this tick: the client plays the look and sound, never the sim. */
+export type GameEvent =
+  | { type: "hit"; x: number; y: number; z: number; amount: number; crit?: boolean; element?: string; weight: number; targetId: number; attackerId?: number; blocked?: boolean }
+  | { type: "heal"; x: number; y: number; z: number; amount: number }
+  | { type: "death"; id: number; x: number; y: number }
+  | { type: "spawn"; x: number; y: number; look?: string }
+  | { type: "sound"; name: string; x?: number; y?: number }
+  | { type: "burst"; x: number; y: number; z?: number; look: string; size?: number }
+  | { type: "shake"; amount: number }
+  | { type: "text"; x: number; y: number; text: string; color?: number }
+  | { type: "pickup"; x: number; y: number; kind: "gold" | "item" | "potion" };
+
+export interface SlotView {
+  /** Icon texture name, "" for an empty slot. */
+  icon: string;
+  /** 0..1 cooldown still to go (0 = ready). */
+  cooldown: number;
+  /** Mana cost; the slot dims when the player cannot pay it. */
+  cost: number;
+  affordable: boolean;
+  /** Key legend for the current input device ("Q", "LB"). */
+  key: string;
+}
+
+export interface HudView {
+  hp: number;
+  maxHp: number;
+  barrier?: number;
+  mana: number;
+  maxMana: number;
+  /** Super gauge 0..1 and bars (1 to 3). */
+  superGauge: number;
+  superBars: number;
+  level: number;
+  xp01: number;
+  slots: { combo: SlotView; unique: SlotView; s1: SlotView; s2: SlotView; s3: SlotView; super: SlotView; dodge: SlotView; interact?: SlotView };
+  /** Dodge charges ready (0..2). */
+  dodgeCharges: number;
+  /** The player's cast bar, 0..1, or -1 when not casting. */
+  cast: number;
+  castName?: string;
+  /** Boss bar at the top; hidden when absent. */
+  boss?: { name: string; hp: number; maxHp: number; poise: number };
+  /** Short guidance line ("Press P to open the chest"). */
+  hint?: string;
+  /** Party members' bars at the left. */
+  party?: { name: string; hp: number; maxHp: number }[];
+  gold?: number;
+}
+
+export interface AreaView {
+  /** Playable rectangle half sizes in px, the floor is drawn out to it. */
+  halfWidth: number;
+  halfHeight: number;
+  theme: "courtyard" | "crypt" | "warcamp" | "ember" | "troll" | "roost" | "graveyard" | "scrapmoor" | "plain";
+  /** Ambient light 0 (black) to 1 (full day). */
+  ambient: number;
+  /** Tile texture names the floor picks from per cell (three tones). */
+  floorTiles: string[];
+  floorTint: number;
+  /** Walls as rectangles in px: drawn as a lit block with a top face. */
+  walls: { x: number; y: number; w: number; h: number; height: number }[];
+  /** A color tint for the whole scene (day/night, ember glow). */
+  fog?: number;
+}
+
+export interface Snapshot {
+  tick: number;
+  area: AreaView;
+  fighters: FighterView[];
+  projectiles: ProjectileView[];
+  ground: GroundShapeView[];
+  props: PropView[];
+  events: GameEvent[];
+  hud: HudView | null;
+  /** Who the camera follows (fighter id) or null for a fixed view. */
+  cameraTarget: number | null;
+}
+
+/** What the client hands back to the game each frame: the pressed state of every action, plus the stick vector. */
+export interface ClientInput {
+  /** Move vector in -1..1 on screen axes (x right, y down); the sim turns it into a facing like the Godot game. */
+  moveX: number;
+  moveY: number;
+  /** Held right now. */
+  held: Record<Action, boolean>;
+  /** Went down since the last read (edge). */
+  pressed: Record<Action, boolean>;
+}
+
+export const ACTIONS = ["normal", "unique", "dodge", "special_1", "special_2", "special_3", "super", "interact", "order", "map", "reset", "step_frame", "menu"] as const;
+export type Action = (typeof ACTIONS)[number];

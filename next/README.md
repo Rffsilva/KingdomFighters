@@ -22,3 +22,17 @@ All game menus are HTML and CSS over the Pixi canvas, not Pixi drawing. Dev page
 - `kit.ts`: compare card (worn → new, green up / red down, have / need chips), tabs, bars. `theme.css`: ink and gold from `art/style/kingdom.tres`.
 - `screens/`: armory (gear only), skills (Skill book stand, Skill tree), kingdom (castle), lobby (Online Kingdoms, party), settings. They take plain view-model data (`mock.ts` stands in until the Phase 1 data layer); a screen never reads the sim.
 - Rules kept from the Godot menus: one job per NPC, pictures first, details on focus, few words, mouse + pad + keyboard + touch.
+
+## The client (`src/client/`, Phase 4)
+
+The PixiJS game client. It draws a `Snapshot` (`contract.ts`) and returns a `ClientInput`; it never calls into the sim.
+
+- `contract.ts`: the view-model the sim and runners fill each tick (fighters with their paper-doll parts, projectiles, ground telegraphs, props, events, the HUD numbers).
+- `assets.ts`: textures by name (`human/male/body_E`), loose files from `art/` in dev, atlas packs (`packs/manifest.json`, Pixi spritesheet JSON, `names` per pack) loaded on demand or prefetched when idle.
+- `renderer.ts` (layers, camera, depth sort), `character.ts` (layers by the rig numbers, arms and weapon turned by code from an action's phase), `world.ts` (floor, walls, one light with cast shadows, the light overlay), `effects.ts` (hits, projectiles, telegraphs, numbers, shake), `hud.ts`.
+- `input.ts` (keyboard defaults and Xbox pad as in `input_bindings.gd`, touch controls as DOM), `audio.ts` (`sfx.bank` reader, takes, positional, music).
+- `demo.ts`, `sheet.ts`: `client.html` (scripted scene; `?n=40&dark=0.5&shot=1&touch=1`) and `client.html?sheet=1` (every facing and pose on one sheet).
+
+```
+npm run dev      # http://localhost:5173/client.html  (dev serves ../art and ../audio)
+```

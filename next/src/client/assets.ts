@@ -1,0 +1,132 @@
+// Texture store with content packs loaded on demand.
+//
+// A texture is asked for by NAME (the path under art/ without the extension: "human/male/body_E"). `tex(name)` never waits: it
+// returns the texture if it is loaded, else Texture.EMPTY and starts loading it, so a painter can call it every frame and the
+// sprite pops in when its pack arrives (the Godot game does the same with ContentPacks).
+//
+// Two sources, tried in this order:
+//   1. Atlas packs: `packs/manifest.json` = { "packs": { "<id>": { "sheets": ["packs/<id>-0.json", ...], "names": ["human/male/body_E", ...] } } }
+//      where each sheet is a standard Pixi/TexturePacker spritesheet JSON whose frame names are the texture names. The packer in
+//      tools/ (Phase 1) writes this; `names` lets the store know which pack holds a name without downloading it.
+//   2. Loose files: `art/<name>.png` (dev server, and a fallback while a pack is missing).
+// Names that are in neither are remembered as missing and stay EMPTY (a facing that is not drawn, like the back view's face).
+import { Assets, Spritesheet, Texture } from "pixi.js";
+
+export interface PackManifest {
+  packs: Record<string, { sheets: string[]; names: string[]; /** Load without being asked, after the first frame. */ prefetch?: boolean }>;
+}
+
+export class AssetStore {
+  private loaded = new Map<string, Texture>();
+  private pending = new Map<string, Promise<void>>();
+  private missing = new Set<string>();
+  private nameToPack = new Map<string, string>();
+  private packState = new Map<string, "loading" | "ready" | "failed">();
+  private packWaiters = new Map<string, Promise<void>>();
+  manifest: PackManifest | null = null;
+  /** Called when something new arrives so a scene can redraw static layers. */
+  onLoaded: (() => void) | null = null;
+  base = "";
+
+  constructor(base = "") {
+    this.base = base;
+  }
+
+  async init(manifestUrl = "packs/manifest.json"): Promise<void> {
+    try {
+      const r = await fetch(this.base + manifestUrl);
+      if (!r.ok) return;
+      this.manifest = (await r.json()) as PackManifest;
+      for (const [id, p] of Object.entries(this.manifest.packs)) for (const n of p.names) this.nameToPack.set(n, id);
+    } catch {
+      /* no packs in dev: loose files */
+    }
+  }
+
+  /** Download a whole pack now. Resolves when its textures are usable. Safe to call many times. */
+  ensurePack(id: string): Promise<void> {
+    const have = this.packWaiters.get(id);
+    if (have) return have;
+    const pack = this.manifest?.packs[id];
+    if (!pack) return Promise.resolve();
+    this.packState.set(id, "loading");
+    const p = (async () => {
+      try {
+        for (const sheetUrl of pack.sheets) {
+          const sheet = await Assets.load<Spritesheet>(this.base + sheetUrl);
+          for (const [name, t] of Object.entries(sheet.textures)) this.loaded.set(name, t as Texture);
+        }
+        this.packState.set(id, "ready");
+        this.onLoaded?.();
+      } catch (e) {
+        this.packState.set(id, "failed");
+        console.warn("pack failed", id, e);
+      }
+    })();
+    this.packWaiters.set(id, p);
+    return p;
+  }
+
+  packReady(id: string): boolean {
+    return this.packState.get(id) === "ready";
+  }
+
+  /** Download packs in the background, one at a time, when the game is idle. */
+  prefetch(ids: string[]): void {
+    const run = async () => {
+      for (const id of ids) {
+        await this.ensurePack(id);
+        await new Promise((r) => setTimeout(r, 50));
+      }
+    };
+    const idle = (window as any).requestIdleCallback as undefined | ((cb: () => void) => void);
+    (idle ?? ((cb: () => void) => setTimeout(cb, 500)))(run);
+  }
+
+  has(name: string): boolean {
+    return this.loaded.has(name);
+  }
+
+  /** The texture now, or EMPTY while it loads (and for names that do not exist). */
+  tex(name: string): Texture {
+    const t = this.loaded.get(name);
+    if (t) return t;
+    if (!this.missing.has(name)) this.request(name);
+    return Texture.EMPTY;
+  }
+
+  /** Await a set of names (a scene's first frame wants its floor and its fighters ready). */
+  async preload(names: Iterable<string>): Promise<void> {
+    const waits: Promise<void>[] = [];
+    for (const n of names) if (!this.loaded.has(n) && !this.missing.has(n)) waits.push(this.request(n));
+    await Promise.all(waits);
+  }
+
+  private request(name: string): Promise<void> {
+    const open = this.pending.get(name);
+    if (open) return open;
+    const pack = this.nameToPack.get(name);
+    const job = (async () => {
+      if (pack) {
+        await this.ensurePack(pack);
+        if (this.loaded.has(name)) return;
+      }
+      try {
+        const url = `${this.base}art/${name}.png`;
+        const t = await Assets.load<Texture>({ alias: name, src: url });
+        this.loaded.set(name, t);
+        this.onLoaded?.();
+      } catch {
+        this.missing.add(name);
+      } finally {
+        this.pending.delete(name);
+      }
+    })();
+    this.pending.set(name, job);
+    return job;
+  }
+
+  stats() {
+    return { loaded: this.loaded.size, pending: this.pending.size, missing: this.missing.size, packs: Object.fromEntries(this.packState) };
+  }
+}
