@@ -1,8 +1,8 @@
 // The ground a scene stands on: the floor tiles, walls with a lit top face, props, one light with soft cast shadows, and the
 // light overlay (ambient darkness with pools cut out around lights). Everything is drawn from an AreaView/PropView; the sim is not touched.
-import { Container, Graphics, RenderTexture, Sprite, Texture, type Application } from "pixi.js";
+import { Container, Graphics, RenderTexture, Sprite, Text, Texture, type Application } from "pixi.js";
 import type { AssetStore } from "./assets";
-import type { AreaView, FighterView, GroundView, PropView } from "./contract";
+import type { AreaView, FighterView, GroundView, PropView, TileMapView } from "./contract";
 import { toScreenX, toScreenY } from "./iso";
 import { ART_SCALE, STYLE, Y_SCALE } from "./style";
 
@@ -55,7 +55,7 @@ export class World {
 
   /** Builds the floor and walls when the area changes. */
   setArea(area: AreaView): void {
-    const key = area.key ?? JSON.stringify([area.halfWidth, area.halfHeight, area.theme, area.floorTiles, area.floorTint, area.walls]);
+    const key = area.key ?? JSON.stringify([area.halfWidth, area.halfHeight, area.theme, area.floorTiles, area.floorTint, area.walls, area.outline, area.patches, area.labels, area.tileMap]);
     this.area = area;
     this.ambient = area.ambient;
     if (key === this.areaKey) return;
@@ -72,7 +72,8 @@ export class World {
     const cols = Math.ceil((hw * 2) / tileW) + 4, rows = Math.ceil((hh * 2) / tileH) + 4;
     const tiles = area.floorTiles.length ? area.floorTiles : ["terrain/floor_0"];
     const grid = new Container();
-    for (let r = 0; r < (area.ground ? 0 : rows); r++) {
+    const tm = area.tileMap;
+    for (let r = 0; r < rows && !tm && !area.ground; r++) {
       for (let c = 0; c < cols; c++) {
         const t = tiles[Math.floor(hash2(c, r) * tiles.length) % tiles.length];
         const s = new Sprite({ texture: this.assets.tex(t), tint: area.floorTint });
@@ -85,23 +86,116 @@ export class World {
         grid.addChild(s);
       }
     }
+    if (tm) this.buildTileFloor(grid, area, tm);
+    if (area.outline) {
+      const mask = new Graphics();
+      mask.poly(area.outline.flatMap(([x, y]) => [x, y * Y_SCALE])).fill(0xffffff);
+      this.floor.addChild(mask);
+      grid.mask = mask;
+    }
     this.floor.addChild(grid);
+    for (const pt of area.patches ?? []) this.addPatch(pt);
     // The edge: a dark void past the playable rectangle, as a vignette frame.
     const edge = new Graphics();
     const m = 3000;
     edge.rect(-hw - m, -hh - m, 2 * hw + 2 * m, m).rect(-hw - m, hh, 2 * hw + 2 * m, m).rect(-hw - m, -hh, m, 2 * hh).rect(hw, -hh, m, 2 * hh).fill(STYLE.voidColor);
     this.floor.addChild(edge);
+    if (area.outline) {
+      const rim = new Graphics();
+      rim.poly(area.outline.flatMap(([x, y]) => [x, y * Y_SCALE])).stroke({ color: STYLE.ink, width: 6, alpha: 0.9 });
+      this.floor.addChild(rim);
+    }
+    for (const l of area.labels ?? []) {
+      const t = new Text({ text: l.text, style: { fontFamily: "Cinzel, Georgia, serif", fontSize: l.size ?? 22, fill: l.color ?? STYLE.bone, fontWeight: "600", letterSpacing: 2 } });
+      t.anchor.set(0.5);
+      t.alpha = l.alpha ?? 0.35;
+      t.position.set(l.x, l.y * Y_SCALE);
+      this.floor.addChild(t);
+    }
+    if (tm) this.buildTileWalls(area, tm);
     // Walls: a lit top face and two shaded sides, then the cast shadow beside them.
     for (const w of area.walls) {
       const g = new Graphics();
       const x = w.x, y = w.y * Y_SCALE, ww = w.w, hgt = w.h * Y_SCALE, up = w.height;
-      g.rect(x, y - up, ww, hgt).fill(STYLE.stoneLight); // top
-      g.rect(x, y + hgt - up, ww, up).fill(STYLE.stone); // front face
+      g.rect(x, y - up, ww, hgt).fill(w.top ?? STYLE.stoneLight); // top
+      g.rect(x, y + hgt - up, ww, up).fill(w.front ?? STYLE.stone); // front face
       g.rect(x + ww, y - up + 4, up * 0.35, hgt + up - 4).fill({ color: STYLE.ink, alpha: 0.35 }); // cast shadow
       g.rect(x, y + hgt - up, ww, 3).fill({ color: 0xffffff, alpha: 0.06 });
       g.rect(x, y - up, ww, hgt + up).stroke({ color: STYLE.ink, width: 2, alpha: 0.9 });
       this.floor.addChild(g);
     }
+  }
+
+  private addPatch(pt: NonNullable<AreaView["patches"]>[number]): void {
+    const y = pt.y * Y_SCALE, h = pt.h * Y_SCALE;
+    if (!pt.tile?.length) {
+      const g = new Graphics();
+      g.roundRect(pt.x, y, pt.w, h, 14).fill({ color: pt.color, alpha: pt.alpha ?? 0.6 });
+      this.floor.addChild(g);
+      return;
+    }
+    const box = new Container();
+    const tileW = 192 * ART_SCALE, tileH = tileW * Y_SCALE;
+    for (let yy = 0; yy < h; yy += tileH) {
+      for (let xx = 0; xx < pt.w; xx += tileW) {
+        const name = pt.tile[Math.floor(hash2(Math.round(pt.x + xx), Math.round(pt.y + yy)) * pt.tile.length) % pt.tile.length];
+        const s = new Sprite({ texture: this.assets.tex(name), tint: mulTint(pt.color, 0.92 + hash2(Math.round(xx), Math.round(yy)) * 0.14) });
+        s.scale.set(ART_SCALE, ART_SCALE * Y_SCALE);
+        s.position.set(pt.x + xx, y + yy);
+        if (s.texture === Texture.EMPTY) this.waiting.push([s, name]);
+        box.addChild(s);
+      }
+    }
+    const m = new Graphics();
+    m.roundRect(pt.x, y, pt.w, h, 14).fill(0xffffff);
+    box.mask = m;
+    box.alpha = pt.alpha ?? 1;
+    this.floor.addChild(m, box);
+  }
+
+  /** A dungeon's floor: one tile sprite per floor cell, tinted by its room. */
+  private buildTileFloor(grid: Container, area: AreaView, tm: TileMapView): void {
+    const tiles = area.floorTiles.length ? area.floorTiles : ["terrain/floor_0"];
+    for (let r = 0; r < tm.rows; r++) {
+      for (let c = 0; c < tm.cols; c++) {
+        const i = r * tm.cols + c;
+        if (tm.cells[i] === "0") continue;
+        const name = tiles[Math.floor(hash2(c, r) * tiles.length) % tiles.length];
+        const s = new Sprite({ texture: this.assets.tex(name) });
+        s.scale.set(ART_SCALE, ART_SCALE * Y_SCALE);
+        s.position.set(tm.ox + c * tm.tile, (tm.oy + r * tm.tile) * Y_SCALE);
+        let k = 0.92 + hash2(c + 91, r + 17) * 0.14;
+        if (tm.cells[i] === "2") k *= 1.1; else if (tm.cells[i] === "3") k *= 0.88;
+        s.tint = mulTint(tm.tints?.[i] ?? area.floorTint, k);
+        if (s.texture === Texture.EMPTY) this.waiting.push([s, name]);
+        grid.addChild(s);
+      }
+    }
+  }
+
+  /** Dungeon walls: every blocked cell that touches floor gets a cap, and a front face where floor lies south of it. */
+  private buildTileWalls(area: AreaView, tm: TileMapView): void {
+    const g = new Graphics();
+    const solid = (c: number, r: number) => c < 0 || r < 0 || c >= tm.cols || r >= tm.rows || tm.cells[r * tm.cols + c] === "0";
+    const near = (c: number, r: number) => {
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!solid(c + dx, r + dy)) return true;
+      return false;
+    };
+    const up = tm.wallHeight;
+    for (let r = 0; r < tm.rows; r++) {
+      for (let c = 0; c < tm.cols; c++) {
+        if (!solid(c, r) || !near(c, r)) continue;
+        const x = tm.ox + c * tm.tile, y = (tm.oy + r * tm.tile) * Y_SCALE, w = tm.tile, h = tm.tile * Y_SCALE;
+        const faced = !solid(c, r + 1);
+        g.rect(x, y - up, w, h + (faced ? 0 : up)).fill(tm.wallTop);
+        if (faced) {
+          g.rect(x, y + h - up, w, up).fill(tm.wallFront);
+          g.rect(x, y + h - 3, w, 3).fill({ color: STYLE.ink, alpha: 0.5 });
+        }
+        if (solid(c, r - 1) === false) g.rect(x, y - up, w, 2).fill({ color: 0xffffff, alpha: 0.08 });
+      }
+    }
+    this.floor.addChild(g);
   }
 
   /** Lays the chunks of the cell floor the camera sees (screen-plane px, as the camera) and drops the far ones. */

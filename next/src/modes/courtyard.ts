@@ -1,0 +1,86 @@
+// The Kingdom courtyard as a sim scene: the character walks the castle on the combat sim (walls and fences are SimConfig.walls, so
+// walking feels like a fight), NPCs stand at their spots, and the spot under the character's feet becomes a hint. Mirrors
+// scripts/game/courtyard.gd's make_sim (walls, walk speed +25 %, the layout's bounds); only walking reaches the sim.
+import * as G from "../gd/runtime";
+import { CombatSim } from "../sim/combat_sim";
+import { SimInput } from "../sim/sim_input";
+import { SnapshotBuilder } from "../view/snapshot";
+import type { AreaView, Snapshot } from "../client/contract";
+import { courtyardArea, courtyardNpcs, courtyardProps, facingTo, spotLabels, type NpcSpot } from "../client/courtyard_view";
+import { lookOf } from "../client/look";
+
+export interface Spot { id: string; name: string; area: { x: number; y: number; w: number; h: number } }
+
+const WALK_SPEED_INCREASE_PERCENT = 25;
+
+export class Courtyard {
+  readonly layout = G.res("res://data/kingdom/courtyard.tres");
+  readonly sim: CombatSim;
+  private builder: SnapshotBuilder;
+  private area: AreaView;
+  private npcs: ReturnType<typeof courtyardNpcs>;
+  private props = courtyardProps(this.layout);
+  hint = "";
+  gold = 0;
+
+  /** `preset` is the character's FighterStats (sheet.to_preset(...)); `at` a spawn point in px (default: the gatehouse). */
+  constructor(preset: any, cast: Record<string, any>, at?: { x: number; y: number }, gold = 0) {
+    const config = G.res("res://data/sim_config.tres").$duplicate();
+    config.walls = this.layout.walls();
+    config.walk_speed_increase_percent = WALK_SPEED_INCREASE_PERCENT;
+    config.arena_half_width = this.layout.half_width();
+    config.arena_half_height = this.layout.half_height();
+    this.sim = new CombatSim(config, 12345);
+    const from = at ? new G.V2i(at.x, at.y) : this.layout.spawn;
+    this.sim.add_fighter(preset, from, 2);
+    // The sim needs a second fighter to run (the Godot courtyard keeps a training dummy in the pen); it is never drawn.
+    const dummy = G.res("res://data/fighters/dummy.tres").$duplicate();
+    dummy.ai_attack_interval = 0;
+    this.sim.add_fighter(dummy, this.layout.dummy_spot, 3);
+    this.gold = gold;
+    this.npcs = courtyardNpcs(this.layout, cast);
+    const area = courtyardArea(this.layout, this.npcs.fighters.map((f) => ({ x: f.x / 100, y: f.y / 100 })));
+    area.labels = [...(area.labels ?? []), ...spotLabels(this.layout)];
+    this.area = area;
+    this.builder = new SnapshotBuilder({
+      player: 0, look: lookOf, area: () => this.area, props: this.props, hint: () => this.hint, gold: () => this.gold,
+    });
+  }
+
+  step(input: SimInput): void {
+    const walk = new SimInput();
+    walk.move_dir = input.move_dir;
+    this.sim.step([walk, new SimInput()]);
+    this.hint = "";
+    const s = this.spot();
+    if (s) this.hint = `Press interact: ${s.name}`;
+  }
+
+  /** Feet in px. */
+  feet(): { x: number; y: number } {
+    const p = this.sim.fighters[0].pos;
+    return { x: Math.trunc(p.x / 100), y: Math.trunc(p.y / 100) };
+  }
+
+  /** The place whose area holds the character's feet (the layout's spots), or null. */
+  spot(): Spot | null {
+    const f = this.feet();
+    for (const s of this.layout.spots()) {
+      const r = s.get("area");
+      if (f.x >= r.position.x && f.x < r.position.x + r.size.x && f.y >= r.position.y && f.y < r.position.y + r.size.y) {
+        return { id: String(s.get("id")), name: String(s.get("name")), area: { x: r.position.x, y: r.position.y, w: r.size.x, h: r.size.y } };
+      }
+    }
+    return null;
+  }
+
+  snapshot(): Snapshot {
+    const s = this.builder.build(this.sim);
+    s.fighters = s.fighters.slice(0, 1); // the pen's dummy is not drawn
+    const me = s.fighters[0];
+    const figures = this.npcs.fighters.map((f) => ({ ...f, facing: facingTo(f.x, f.y, me.x, me.y) }));
+    return { ...s, fighters: [...s.fighters, ...figures], hud: s.hud && { ...s.hud, boss: undefined } };
+  }
+
+  get spots(): NpcSpot[] { return this.npcs.spots; }
+}

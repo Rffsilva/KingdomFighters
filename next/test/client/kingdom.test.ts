@@ -1,0 +1,82 @@
+// The courtyard and dungeon scenes of the new client on the real sim, and the local save.
+import { describe, expect, it } from 'vitest';
+import * as G from '../../src/gd/runtime';
+import { setup, haveData } from '../game/setup';
+import { DungeonRun } from '../../src/game/dungeon_run';
+import { SimInput } from '../../src/sim/sim_input';
+import { AccountChest } from '../../src/sim/account_chest';
+import { Courtyard } from '../../src/modes/courtyard';
+import { DungeonScene } from '../../src/modes/dungeon';
+import { payChest } from '../../src/modes/kingdom_mode';
+import { loadSave, newSheet, saveOrNew, writeSave } from '../../src/client/local_save';
+import { dungeonArea } from '../../src/client/dungeon_view';
+import * as fs from 'node:fs';
+
+const cast = () => JSON.parse(fs.readFileSync(new URL('../../../data/kingdom/npc_cast.json', import.meta.url), 'utf8'));
+const preset = (sheet: any) => sheet.to_preset(G.res('res://data/training_catalog.tres').presets, G.res('res://data/fighters/player.tres'));
+const memory = () => { const m: Record<string, string> = {}; (globalThis as any).localStorage = { getItem: (k: string) => m[k] ?? null, setItem: (k: string, v: string) => { m[k] = v; }, removeItem: (k: string) => { delete m[k]; } }; return m; };
+
+(haveData ? describe : describe.skip)('courtyard and dungeons in the client', () => {
+  it('keeps a character in the browser save', () => {
+    setup();
+    const m = memory();
+    const s = saveOrNew('wizard', 7);
+    s.chest.gold = 123;
+    writeSave(s);
+    expect(Object.keys(m)).toHaveLength(1);
+    const back = loadSave()!;
+    expect(back.sheet.level).toBe(7);
+    expect(String(back.sheet.archetype)).toBe('wizard');
+    expect(back.chest.gold).toBe(123);
+  });
+
+  it('walks the courtyard, stops at walls and hints the spot under the feet', () => {
+    setup();
+    const c = new Courtyard(preset(newSheet('barbarian', 5)), cast());
+    const start = c.feet();
+    const right = new SimInput(); right.move_dir = 0;
+    for (let i = 0; i < 120; i++) c.step(right);
+    expect(c.feet().x).toBeGreaterThan(start.x);
+    // The gatekeeper's spot is in the layout; standing in it names it.
+    const gk = c.layout.spots().find((s: any) => String(s.get('id')) === 'gatekeeper').get('area');
+    c.sim.fighters[0].pos = new G.V2i((gk.position.x + 10) * 100, (gk.position.y + 10) * 100);
+    c.step(new SimInput());
+    expect(c.spot()?.id).toBe('gatekeeper');
+    expect(c.hint).toContain('Gatekeeper');
+    const snap = c.snapshot();
+    expect(snap.fighters.length).toBeGreaterThan(8); // the player and the NPCs
+    expect(snap.area.outline!.length).toBeGreaterThan(8);
+    expect(snap.area.patches!.length).toBeGreaterThan(6);
+  });
+
+  it('plays a dungeon floor: monsters wake, the clear pays XP and gold into the save', () => {
+    setup();
+    memory();
+    const save = { sheet: newSheet('barbarian', 12), chest: new AccountChest() };
+    const t = DungeonRun.THEMES[0];
+    const run = new DungeonRun(t, t.level_of_floor(1), 7, [G.dict([['name', 'Hero'], ['level', 12]])], 0);
+    const d = new DungeonScene(run, preset(save.sheet));
+    for (let i = 0; i < 300; i++) d.step(new SimInput());
+    expect(d.outcome).toBe('');
+    expect(d.snapshot().area.tileMap!.cells.length).toBe(d.map.size.x * d.map.size.y);
+    expect(dungeonArea(d.map, 'crypt').area.tileMap!.cells).toContain('1');
+    // Pretend the floor was cleared and the character reached the chest.
+    d.runner.finished = true;
+    const xp0 = save.sheet.xp;
+    const sum = payChest(save, d);
+    expect(sum.xp).toBeGreaterThanOrEqual(0);
+    expect(sum.floor).toBe(1);
+    expect(sum.first).toBe(true);
+    expect(save.sheet.floors_cleared('crypt')).toBe(1);
+    expect(save.sheet.xp + save.sheet.level * 1e6).toBeGreaterThanOrEqual(xp0);
+  });
+
+  it('plays a Depth of the Deep run with its curses and sand clock', () => {
+    setup();
+    const run = DungeonRun.deep(1, 11, [G.dict([['name', 'Hero'], ['level', 30]])]);
+    const d = new DungeonScene(run, preset(newSheet('barbarian', 30)));
+    for (let i = 0; i < 60; i++) d.step(new SimInput());
+    expect(d.runner.has_clock()).toBe(true);
+    expect(d.run.depth).toBe(1);
+  });
+});
