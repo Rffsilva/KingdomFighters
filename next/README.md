@@ -36,3 +36,6 @@ The PixiJS game client. It draws a `Snapshot` (`contract.ts`) and returns a `Cli
 ```
 npm run dev      # http://localhost:5173/client.html  (dev serves ../art and ../audio)
 ```
+
+## Atlases (`npm run atlas`)
+`tools/pack_atlas.py` packs `art/**/*.png` into lossless WebP spritesheets per content pack (the same `data/packs/packs.json` grouping the Godot web build uses; unlisted pictures and the `core` folders are the pack `core`). Output in `next/build/packs/`: `manifest.json` (`{packs: {id: {sheets, names, prefetch}}, idle}`) and, per pack, `packs/<id>-<n>.webp` + Pixi spritesheet `packs/<id>-<n>.json`. Frame names are the path under `art/` without extension. Transparent margins are trimmed, identical pictures stored once. Today: 31 packs, 81 MB, core 21 MB, 2.5 minutes; 124 random pictures rebuilt from the sheets match the originals pixel for pixel.
