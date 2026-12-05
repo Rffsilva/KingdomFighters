@@ -27,6 +27,7 @@ SKIP_FUNCS = {
     'cut_view': {'chip', 'fill'},
     'stat_marks': {'chip', 'row', 'fill', 'icon_rect', 'named', 'icon', 'bbcode'},
     'party_role': {'icon'},
+    'state_codec': {'pack', 'unpack'},  # Godot var_to_bytes + zstd: the TS side packs with its own wire format
     'kingdom_tour': {'should_offer', 'mark_offered', 'read_done', 'mark_done'},  # the tour's progress file on the device
     'context': {'live'},  # QuestBook.Context: reads the device's tutorial and tour progress
 }
@@ -54,7 +55,7 @@ BUILTIN_METHODS = {
     'call', 'is_valid', 'callv', 'bind', 'get_instance_id', 'get_script', 'get_property_list', 'is_class', 'to_string',
     'is_null', 'to_lower', 'to_upper', 'json_stringify', 'duplicate_deep', 'slice_', 'erase_', 'sorted', 'is_read_only',
     'make_read_only', 'is_typed', 'parse', 'get_data', 'get_error_message', 'get_error_line', 'bsearch_custom', 'shuffle', 'pick_random', 'max_', 'assign', 'to_utf8_buffer', 'get_string_from_utf8',
-    'randi', 'randi_range', 'randf', 'decode_u8', 'encode_u8', 'to_array', 'compare', 'nocasecmp_to', 'is_subsequence_of', 'sha256_text', 'md5_text',
+    'randi', 'randi_range', 'randf', 'compress', 'decompress', 'put_u8', 'put_8', 'put_u16', 'put_16', 'put_u32', 'put_32', 'get_u8', 'get_8', 'get_u16', 'get_16', 'get_u32', 'get_32', 'put_data', 'put_utf8_string', 'get_utf8_string', 'get_available_bytes', 'seek', 'get_position', 'decode_u8', 'encode_u8', 'to_array', 'compare', 'nocasecmp_to', 'is_subsequence_of', 'sha256_text', 'md5_text',
 }
 
 BUILTIN_TYPES = {'int', 'float', 'bool', 'String', 'StringName', 'Variant', 'void', 'Array', 'Dictionary', 'Vector2i',
@@ -1296,6 +1297,8 @@ class ClassEmitter:
                                           ', '.join(self.expr(a) for a in args))
                 if cn in ('Vector2i', 'Rect2i', 'Vector2', 'Array', 'Dictionary', 'String'):
                     return 'G.%s_%s(%s)' % (cn, name, ', '.join(self.expr(a) for a in args))
+                if cn == 'StreamPeerBuffer' and name == 'new':
+                    return 'new G.StreamPeerBuffer()'
                 if cn in ('JSON',) and name == 'new':
                     return 'new G.JSON()'
                 if cn in ('Time', 'OS', 'Engine', 'ResourceLoader', 'JSON'):
@@ -1313,6 +1316,10 @@ class ClassEmitter:
                     return '%s.%s(%s)' % (o, self.mangle_member(name, r[2].static), a)
             if name == 'new' and isinstance(ot, tuple):
                 return 'new %s(%s)' % (o, a)
+            if name == 'get_class':
+                return 'G.get_class(%s)' % o
+            if name == 'has_method':
+                return 'G.has_method(%s, %s)' % (o, a)
             if name in BUILTIN_METHODS:
                 if name == 'call':
                     return 'G.call(%s%s)' % (o, (', ' + a) if a else '')
@@ -1326,6 +1333,12 @@ class ClassEmitter:
         return '%s(%s)' % (self.expr(fn), ', '.join(self.expr(a) for a in args))
 
     def builtin_call(self, nm, args):
+        if nm == 'Callable':
+            if not args:
+                return 'null'
+            if len(args) == 2 and args[0].kind in ('name', 'self') and getattr(args[0], 'id', 'self') == 'self' and args[1].kind == 'str':
+                return '((...a: any[]) => this.%s(...a))' % self.mangle_member(args[1].v, False)
+            raise Exception('Callable(...) of this shape in %s' % self.ci.name)
         a = [self.expr(x) for x in args]
         j = ', '.join(a)
         if nm in ('absi', 'abs', 'absf'):
