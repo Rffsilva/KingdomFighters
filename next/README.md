@@ -12,3 +12,10 @@ npm test                      # parity check against the stored Godot trace
 npm run dev                   # the scene
 godot --headless --path .. --script res://tools/trace_dump.gd -- walk test/traces/walk.json   # record a new trace (run from next/)
 ```
+
+## Menus (DOM over the canvas): `src/ui/`
+All game menus are HTML and CSS over the Pixi canvas, not Pixi drawing. Dev page: `npm run dev`, then `/menus.html#armory` (also `skillBook`, `skillTree`, `castle`, `kingdoms`, `party`, `settings`, `landing`). Screenshots of all: `node tools/menu_shots.cjs <dir>` with the dev server on port 5199.
+- `stack.ts`: `MenuStack` (windows, back, hint footer that switches between keyboard and pad glyphs). `nav.ts`: spatial focus for arrows, d-pad, left stick; A / B / LB / RB / Start; the pointer moving onto a `[data-f]` control focuses it. Mark every control `data-f`.
+- `kit.ts`: compare card (worn → new, green up / red down, have / need chips), tabs, bars. `theme.css`: ink and gold from `art/style/kingdom.tres`.
+- `screens/`: armory (gear only), skills (Skill book stand, Skill tree), kingdom (castle), lobby (Online Kingdoms, party), settings. They take plain view-model data (`mock.ts` stands in until the Phase 1 data layer); a screen never reads the sim.
+- Rules kept from the Godot menus: one job per NPC, pictures first, details on focus, few words, mouse + pad + keyboard + touch.

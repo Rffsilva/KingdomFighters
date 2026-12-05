@@ -1,0 +1,86 @@
+import { h } from "./dom";
+import { Nav, Device } from "./nav";
+
+export interface Hint { key: "A" | "B" | "LB" | "RB" | "Start" | "X" | "Y"; label: string }
+export interface Screen {
+  title: string;
+  el: HTMLElement;
+  hints?: Hint[];
+  /** Return true if the screen handled Back itself (closed a sub-page); otherwise the screen is popped. */
+  onBack?(): boolean | void;
+  /** LB / RB / Q / E / Tab: switch tab. */
+  onTab?(d: number): void;
+  /** CSS selector of the control that takes focus first. */
+  focus?: string;
+  wide?: boolean;
+}
+
+const KEYS: Record<string, string> = { A: "Enter", B: "Esc", LB: "Q", RB: "E", Start: "M", X: "J", Y: "K" };
+
+/** The menu windows: a stack over the game canvas, a dimmed backdrop, one hint footer. */
+export class MenuStack {
+  readonly layer: HTMLElement;
+  private stack: Screen[] = [];
+  private nav: Nav;
+  private hints: HTMLElement;
+  private title: HTMLElement;
+  private body: HTMLElement;
+  private win: HTMLElement;
+  private crumbs: HTMLElement;
+  onEmpty: () => void = () => {};
+
+  constructor(parent: HTMLElement = document.body) {
+    this.title = h("h1.title");
+    this.crumbs = h("div.crumbs");
+    this.body = h("div.body");
+    this.hints = h("div.hints");
+    this.win = h("div.window", { role: "dialog" }, h("header", null, this.crumbs, this.title), this.body, this.hints);
+    this.layer = h("div.kf-menu", { hidden: true }, this.win);
+    parent.append(this.layer);
+    this.nav = new Nav({
+      back: () => this.back(),
+      close: () => this.closeAll(),
+      tab: (d) => this.top?.onTab?.(d),
+      root: () => (this.layer.hidden ? null : this.win),
+    });
+    this.nav.onDevice = () => this.renderHints();
+    this.layer.addEventListener("pointerdown", (e) => { if (e.target === this.layer) this.back(); });
+  }
+
+  get top(): Screen | undefined { return this.stack[this.stack.length - 1]; }
+  get device(): Device { return this.nav.device; }
+
+  push(s: Screen) { this.stack.push(s); this.show(); }
+  replace(s: Screen) { this.stack[this.stack.length - 1] = s; this.show(); }
+  back() {
+    const s = this.top;
+    if (!s) return;
+    if (s.onBack?.()) return;
+    this.stack.pop();
+    if (this.stack.length) this.show(); else this.hide();
+  }
+  closeAll() { this.stack = []; this.hide(); }
+  private hide() { this.layer.hidden = true; this.onEmpty(); }
+
+  private show() {
+    const s = this.top!;
+    this.layer.hidden = false;
+    this.title.textContent = s.title;
+    this.crumbs.replaceChildren(...this.stack.slice(0, -1).map((p) => h("span", null, p.title)));
+    this.win.classList.toggle("wide", !!s.wide);
+    this.body.replaceChildren(s.el);
+    this.renderHints();
+    const f = (s.focus && s.el.querySelector<HTMLElement>(s.focus)) || s.el.querySelector<HTMLElement>("[data-f]");
+    f?.focus({ preventScroll: true });
+  }
+
+  private renderHints() {
+    const s = this.top;
+    if (!s) return;
+    const pad = this.nav.device === "pad";
+    const hs = s.hints ?? [{ key: "A", label: "Choose" }, { key: "B", label: "Back" }];
+    this.hints.replaceChildren(
+      ...hs.map((x) => h("span.hint", null, h("kbd" + (pad ? ".pad" : ""), null, pad ? x.key : KEYS[x.key] ?? x.key), x.label)),
+    );
+  }
+}
