@@ -6,13 +6,13 @@ import { CombatSim } from '../../src/sim/combat_sim';
 import { SimInput } from '../../src/sim/sim_input';
 import { WorldGenerator } from '../../src/sim/world_generator';
 import { WorldRunner } from '../../src/sim/world_runner';
-import { setup } from '../game/setup';
+import { haveData, setup } from '../game/setup';
 import { blocked, diff, options } from './compare';
 import { loadGolden } from './load';
 
 const U = CombatSim.UNITS_PER_PX;
 
-describe('World parity', () => {
+describe.skipIf(!haveData)('World parity', () => {
   const golden = loadGolden('world');
   beforeAll(() => {
     setup();

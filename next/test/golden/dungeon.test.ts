@@ -3,12 +3,12 @@ import * as path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as G from '../../src/gd/runtime';
 import { DungeonGenerator } from '../../src/sim/dungeon_generator';
-import { setup } from '../game/setup';
+import { haveData, setup } from '../game/setup';
 import { diff } from './compare';
 import { loadGolden } from './load';
 
 
-describe('DungeonGenerator parity', () => {
+describe.skipIf(!haveData)('DungeonGenerator parity', () => {
   const golden = loadGolden('dungeon');
   beforeAll(() => setup());
   it('builds the same maps as Godot', () => {

@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as G from '../../src/gd/runtime';
 import { KingdomState } from '../../src/sim/kingdom_state';
-import { setup } from '../game/setup';
+import { haveData, setup } from '../game/setup';
 import { blocked, diff } from './compare';
 import { loadGolden } from './load';
 
@@ -23,7 +23,7 @@ function arg(a: any): any {
   return a;
 }
 
-describe('KingdomState parity', () => {
+describe.skipIf(!haveData)('KingdomState parity', () => {
   const golden = loadGolden('kingdom');
   beforeAll(() => setup());
   golden.scenarios.forEach((sc: any, n: number) => {

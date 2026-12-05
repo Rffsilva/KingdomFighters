@@ -7,14 +7,14 @@ import { BattleRunner } from '../../src/sim/battle_runner';
 import { CombatSim } from '../../src/sim/combat_sim';
 import { SimInput } from '../../src/sim/sim_input';
 import { SurvivorRun } from '../../src/sim/survivor_run';
-import { setup } from '../game/setup';
+import { haveData, setup } from '../game/setup';
 import { blocked, diff } from './compare';
 import { loadGolden } from './load';
 
 const EVERY = 120;
 const summary = (sim: any) => sim.fighters.map((f: any) => [f.stats.team, f.health_milli, f.pos.x, f.pos.y, f.dormant, f.status]);
 
-describe('Survivor and Battles parity', () => {
+describe.skipIf(!haveData)('Survivor and Battles parity', () => {
   const golden = loadGolden('modes');
   beforeAll(() => setup());
   golden.survivors.forEach((sc: any, n: number) => {

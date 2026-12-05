@@ -6,7 +6,7 @@ import { CombatSim } from '../../src/sim/combat_sim';
 import { DungeonGenerator } from '../../src/sim/dungeon_generator';
 import { DungeonRunner } from '../../src/sim/dungeon_runner';
 import { SimInput } from '../../src/sim/sim_input';
-import { setup } from '../game/setup';
+import { haveData, setup } from '../game/setup';
 import { blocked, diff } from './compare';
 import { loadGolden } from './load';
 
@@ -16,7 +16,7 @@ export function fighterSummary(sim: any): any[] {
   return sim.fighters.map((f: any) => [f.stats.team, f.health_milli, f.pos.x, f.pos.y, f.dormant]);
 }
 
-describe('DungeonRunner parity', () => {
+describe.skipIf(!haveData)('DungeonRunner parity', () => {
   const golden = loadGolden('dungeon_run');
   beforeAll(() => setup());
   golden.scenarios.forEach((sc: any, n: number) => {
