@@ -70,6 +70,11 @@ export class AssetStore {
     return p;
   }
 
+  /** Which pack holds a texture name, if the manifest says. */
+  packOf(name: string): string | undefined {
+    return this.nameToPack.get(name);
+  }
+
   packReady(id: string): boolean {
     return this.packState.get(id) === "ready";
   }
