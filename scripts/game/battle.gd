@@ -294,7 +294,7 @@ func start_siege() -> void:
 		run = online.game.runner
 		_me = online.game.slot_of[online.side]
 		_pk = online.game.player_index(online.side)
-		server_pays = online.link.transport is WsHubTransport
+		server_pays = online.link.transport is WsHubTransport and VaultSync.server_keeps()
 		online.link.ended.connect(_on_link_ended)
 		online.link.server_said.connect(_on_server_said)
 		var names: Array[String] = []
