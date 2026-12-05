@@ -1,0 +1,33 @@
+{
+ "seed": 504,
+ "ticks": 1000,
+ "input_seed": 25,
+ "hold": 15,
+ "driven": [
+  0,
+  1
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/cleric_last_rite_sceptre.tres",
+   "pos": [
+    -200,
+    0
+   ],
+   "facing": 0,
+   "team": 0
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/gladiator_colosseum_halberd.tres",
+   "pos": [
+    200,
+    0
+   ],
+   "facing": 0,
+   "team": 1
+  }
+ ],
+ "name": "duel_cleric_last_rite_sceptre_vs_gladiator_colosseum_halberd"
+}

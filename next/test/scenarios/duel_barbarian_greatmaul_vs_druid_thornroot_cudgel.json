@@ -1,0 +1,33 @@
+{
+ "seed": 502,
+ "ticks": 1000,
+ "input_seed": 23,
+ "hold": 15,
+ "driven": [
+  0,
+  1
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/barbarian_greatmaul.tres",
+   "pos": [
+    -200,
+    0
+   ],
+   "facing": 0,
+   "team": 0
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/druid_thornroot_cudgel.tres",
+   "pos": [
+    200,
+    0
+   ],
+   "facing": 0,
+   "team": 1
+  }
+ ],
+ "name": "duel_barbarian_greatmaul_vs_druid_thornroot_cudgel"
+}
