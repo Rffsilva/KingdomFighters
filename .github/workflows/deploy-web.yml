@@ -96,6 +96,47 @@ jobs:
           python3 tools/web/make_pwa.py --dir build/web --build-id "$build_id"
           test -f build/web/sw.js
 
+      # The new client (TypeScript and PixiJS, next/ on main) is published beside the Godot game at /next/
+      # while the migration runs. It always comes from main, whatever commit the Godot game is built from, and
+      # it can never block a release: a failure here only leaves /next/ out (the Godot game ships as it did).
+      - name: Check out the new client (main)
+        id: next_src
+        continue-on-error: true
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          path: nextsrc
+
+      - uses: actions/setup-node@v4
+        if: steps.next_src.outcome == 'success'
+        continue-on-error: true
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: nextsrc/next/package-lock.json
+
+      - name: Build the new client (/next)
+        id: next_build
+        if: steps.next_src.outcome == 'success'
+        continue-on-error: true
+        working-directory: nextsrc/next
+        env:
+          GODOT_BIN: /home/runner/godot/godot
+        run: |
+          python3 -m pip install --quiet pillow
+          "$GODOT_BIN" --headless --path .. --import || true
+          npm ci
+          npm run site
+          test -f site/index.html
+
+      - name: Publish the new client beside the game
+        if: steps.next_build.outcome == 'success'
+        continue-on-error: true
+        run: |
+          mkdir -p build/web/next
+          cp -r nextsrc/next/site/. build/web/next/
+          du -sh build/web/next >> "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/upload-pages-artifact@v4
         with:
           path: build/web
