@@ -11,19 +11,8 @@ export const FACING_VECTORS: ReadonlyArray<readonly [number, number]> = [
   [1000, 0], [707, 707], [0, 1000], [-707, 707], [-1000, 0], [-707, -707], [0, -1000], [707, -707],
 ];
 
-/** Integer division that truncates toward zero, like GDScript's `/` on ints. */
-export const div = (a: number, b: number): number => Math.trunc(a / b);
-
-export function isqrt(n: number): number {
-  if (n < 2) return n;
-  let x = n;
-  let y = div(x + 1, 2);
-  while (y < x) {
-    x = y;
-    y = div(x + div(n, x), 2);
-  }
-  return x;
-}
+import { div, isqrt } from "./util/int";
+export { div, isqrt };
 
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
 
