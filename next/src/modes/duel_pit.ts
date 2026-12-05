@@ -72,7 +72,7 @@ export class DuelMode implements Mode {
     FighterLoadout.dress(f, preset);
     f.level = this.rivalLevel;
     for (const k of STAT_KEYS) f[k] = Math.trunc((Number(preset[k]) * this.rivalLevel) / this.maxLevel());
-    f.ai = res("res://data/fighters/brigand.tres").ai;
+    f.ai = res("res://data/fighters/player.tres").ai;
     f.team = 1;
     f.refill_on_ko = false;
     return f;

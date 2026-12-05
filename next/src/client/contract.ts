@@ -180,9 +180,33 @@ export interface AreaView {
   floorTiles: string[];
   floorTint: number;
   /** Walls as rectangles in px: drawn as a lit block with a top face. */
-  walls: { x: number; y: number; w: number; h: number; height: number }[];
+  walls: { x: number; y: number; w: number; h: number; height: number; top?: number; front?: number }[];
   /** A color tint for the whole scene (day/night, ember glow). */
   fog?: number;
+  /** Floor drawn only inside this polygon (px, sim plane); the rest is void. The courtyard's castle outline. */
+  outline?: [number, number][];
+  /** Ground patches over the floor (px): the courtyard's quarters and streets. `tile` picks a floor texture, else a flat color. */
+  patches?: { x: number; y: number; w: number; h: number; color: number; alpha?: number; tile?: string[] }[];
+  /** Words written on the ground: quarter and place names (px). */
+  labels?: { x: number; y: number; text: string; size?: number; color?: number; alpha?: number }[];
+  /** A dungeon's tile grid: floor only on floor cells, walls drawn from the cells that touch them. */
+  tileMap?: TileMapView;
+}
+
+export interface TileMapView {
+  /** Cell size in px (64) and the top-left corner of cell (0,0) in px. */
+  tile: number;
+  ox: number;
+  oy: number;
+  cols: number;
+  rows: number;
+  /** One char per cell, row by row: "0" wall, "1" floor, "2" floor of a raised room, "3" floor of a sunk room. */
+  cells: string;
+  /** Per-cell room tint multiplier (0xRRGGBB) by cell index, for rooms only: others are absent. */
+  tints?: Record<number, number>;
+  wallHeight: number;
+  wallTop: number;
+  wallFront: number;
 }
 
 export interface Snapshot {

@@ -1,0 +1,80 @@
+{
+ "crypt": {
+  "void_color": 1183510,
+  "wall_face": 2761776,
+  "wall_top": 3814209,
+  "wall_line": 1709080,
+  "ambient": 8947378,
+  "wall_style": "brick"
+ },
+ "graveyard": {
+  "void_color": 856599,
+  "wall_face": 1712412,
+  "wall_top": 3161899,
+  "wall_line": 6054256,
+  "ambient": 8692910,
+  "floor_colors": [
+   3423279,
+   3884084,
+   4476218
+  ],
+  "floor_style": "cobble",
+  "wall_style": "fence"
+ },
+ "warcamp": {
+  "void_color": 1248778,
+  "wall_face": 3811868,
+  "wall_top": 8017460,
+  "wall_line": 13215848,
+  "ambient": 11441274,
+  "floor_colors": [
+   5916208,
+   6507828,
+   7033400
+  ],
+  "floor_style": "plank",
+  "wall_style": "fence"
+ },
+ "troll_caverns": {
+  "void_color": 790548,
+  "wall_face": 2435632,
+  "wall_top": 3951186,
+  "wall_line": 1448478,
+  "ambient": 7378074,
+  "floor_colors": [
+   3817544,
+   4212559,
+   4607574
+  ],
+  "floor_style": "cave",
+  "wall_style": "brick"
+ },
+ "ember_forge": {
+  "void_color": 919560,
+  "wall_face": 1840150,
+  "wall_top": 4864572,
+  "wall_line": 919560,
+  "ambient": 10906722,
+  "floor_colors": [
+   2892324,
+   3418668,
+   3944498
+  ],
+  "floor_style": "plate",
+  "wall_style": "brick"
+ },
+ "dragons_roost": {
+  "void_color": 791060,
+  "wall_face": 2765878,
+  "wall_top": 5925480,
+  "wall_line": 14726208,
+  "ambient": 9871018,
+  "floor_colors": [
+   4867640,
+   5393982,
+   5920324
+  ],
+  "floor_style": "scale",
+  "wall_style": "brick"
+ }
+}

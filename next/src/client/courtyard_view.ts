@@ -1,0 +1,170 @@
+// The Kingdom courtyard as a client scene: the castle's outline, the six quarters on the ground, streets, buildings as lit blocks, and
+// the NPCs standing at their spots. Everything comes from CourtyardLayout (data/kingdom/courtyard.tres) and data/kingdom/npc_cast.json,
+// the same data the Godot painter reads; this is the client's own drawing of it (view-side only, nothing here touches the sim).
+import * as G from "../gd/runtime";
+import type { AreaView, FighterView, PartSpec, PropView } from "./contract";
+import { CLOTHES_TONES, EYE_TONES, HAIR_TONES, SKIN_TONES } from "./rig_tones";
+import { STYLE } from "./style";
+
+/** Quarter ground by the layout's `ground` word: flat color and the floor textures it is laid with. */
+const GROUND: Record<string, { color: number; tile: string[]; alpha: number }> = {
+  stone: { color: 0x6b6676, tile: ["terrain/floor_slab_0", "terrain/floor_slab_1", "terrain/floor_slab_2"], alpha: 1 },
+  earth: { color: 0x8a6c48, tile: ["terrain/earth_0", "terrain/earth_1"], alpha: 1 },
+  sand: { color: 0xc2a874, tile: ["terrain/earth_0", "terrain/earth_1"], alpha: 1 },
+  packed: { color: 0x7d6850, tile: ["terrain/earth_0", "terrain/earth_1"], alpha: 1 },
+  cobble: { color: 0x8a8594, tile: ["terrain/floor_cobble_0", "terrain/floor_cobble_1", "terrain/floor_cobble_2", "terrain/floor_cobble_3"], alpha: 1 },
+  gate: { color: 0x5a5260, tile: ["terrain/floor_plate_0", "terrain/floor_plate_1", "terrain/floor_plate_2"], alpha: 1 },
+};
+
+export const TURF = ["terrain/ground_moss_0", "terrain/ground_moss_1", "terrain/ground_moss_2", "terrain/earth_0"];
+
+const rectOf = (r: any) => ({ x: r.position.x, y: r.position.y, w: r.size.x, h: r.size.y });
+
+/** Walls that are the castle's edge or its invisible bounds, not buildings: they are drawn as the outline instead. */
+function isBoundary(r: { x: number; y: number; w: number; h: number }, layout: any): boolean {
+  const b = rectOf(layout.bounds);
+  return r.w > 1500 || r.h > 1300 || r.x < b.x - 1 || r.y < b.y - 1 || r.x + r.w > b.x + b.w + 1 || r.y + r.h > b.y + b.h + 1;
+}
+
+/** Names written beside the places of the layout (the spots' own names, plus the quarters). */
+export function courtyardArea(layout: any, npcAt: { x: number; y: number }[] = []): AreaView {
+  const b = rectOf(layout.bounds);
+  const outline: [number, number][] = [...layout.outline].map((p: any) => [p.x, p.y]);
+  const patches: NonNullable<AreaView["patches"]> = [];
+  // The streets: the gatehouse to the square, the square to the keep's steps.
+  const cobble = GROUND.cobble;
+  patches.push({ x: -64, y: 340, w: 128, h: 650, color: cobble.color, tile: cobble.tile });
+  patches.push({ x: -64, y: -440, w: 128, h: 370, color: cobble.color, tile: cobble.tile });
+  const sq = layout.square; // (x, y, radius)
+  patches.push({ x: sq.x - sq.z, y: sq.y - sq.z, w: sq.z * 2, h: sq.z * 2, color: 0x9a95a6, tile: cobble.tile });
+  const labels: NonNullable<AreaView["labels"]> = [];
+  for (const q of layout.quarters) {
+    const r = rectOf(q.get("rect"));
+    const g = GROUND[String(q.get("ground"))] ?? GROUND.packed;
+    patches.push({ x: r.x, y: r.y, w: r.w, h: r.h, color: g.color, tile: g.tile, alpha: 0.9 });
+    labels.push({ x: r.x + r.w / 2, y: r.y + r.h - 34, text: String(q.get("name")).toUpperCase(), size: 30, alpha: 0.28 });
+  }
+  const walls: AreaView["walls"] = [];
+  for (const w of layout.walls()) {
+    const r = rectOf(w);
+    if (isBoundary(r, layout)) continue;
+    // An NPC's own standing rect is a wall for the sim; the figure is drawn instead of a block.
+    if (r.w <= 120 && r.h <= 50 && npcAt.some((n) => n.x >= r.x && n.x <= r.x + r.w && n.y >= r.y && n.y <= r.y + r.h)) continue;
+    const thin = Math.min(r.w, r.h) <= 24;
+    if (thin) walls.push({ ...r, height: 22, top: 0x8a6a46, front: 0x6a4e32 });
+    else if (r.w * r.h > 60000) walls.push({ ...r, height: 110, top: 0xa39a8c, front: 0x7a7164 });
+    else walls.push({ ...r, height: 64, top: 0x9a8a78, front: 0x6c5e50 });
+  }
+  return {
+    halfWidth: Math.max(-b.x, b.x + b.w), halfHeight: Math.max(-b.y, b.y + b.h), theme: "courtyard", ambient: 1,
+    floorTiles: TURF, floorTint: 0x8fa070, walls, outline, patches, labels,
+  };
+}
+
+/** Place names written under the spots a player can use (the interact areas), as ground labels. */
+export function spotLabels(layout: any): NonNullable<AreaView["labels"]> {
+  const out: NonNullable<AreaView["labels"]> = [];
+  for (const s of layout.spots()) {
+    const id = String(s.get("id"));
+    if (/^duel\d/.test(id) || id === "stands") continue;
+    const r = rectOf(s.get("area"));
+    out.push({ x: r.x + r.w / 2, y: r.y + r.h + 14, text: String(s.get("name")), size: 15, alpha: 0.55 });
+  }
+  return out;
+}
+
+/** The courtyard's props: the well, the braziers and tables the castle art has. Positions come from the layout. */
+export function courtyardProps(layout: any): PropView[] {
+  const props: PropView[] = [];
+  const sq = layout.square;
+  const th = rectOf(layout.throne);
+  props.push({ id: 9001, x: (th.x + th.w / 2) * 100, y: (th.y + th.h) * 100, texture: "castle/throne_long", shadow: true, anchor: [0.5, 0.9] });
+  void sq;
+  const mt = rectOf(layout.map_table);
+  props.push({ id: 9002, x: (mt.x + mt.w / 2) * 100, y: (mt.y + mt.h / 2) * 100, texture: "castle/map_table", shadow: true, anchor: [0.5, 0.8] });
+  const keepSteps = layout.keep_steps_x;
+  void keepSteps;
+  let id = 9010;
+  for (const [x, y] of [[-140, -450], [140, -450], [-120, 340], [120, 340]] as const) {
+    props.push({ id: id++, x: x * 100, y: y * 100, texture: "castle/brazier", shadow: true, anchor: [0.5, 0.85], light: { radius: 190, color: 0xffa040, intensity: 0.9 } });
+  }
+  return props;
+}
+
+/** Which NPC (cast key) stands at which spot id. */
+const CAST_OF: Record<string, string> = {
+  online: "online", arena: "arena", duel_pit: "duel_pit", gatekeeper: "gatekeeper", armory: "armory", blacksmith: "blacksmith",
+  kingdom_bank: "banker", trainer: "trainer", helper: "helper", weapon_master: "weapon_master", timeline: "timeline", gambler: "gambler",
+  marshal: "marshal", throne: "steward",
+};
+
+const tone = (table: number[], i: number | undefined, fallback: number): number => (i !== undefined && i >= 0 && i < table.length ? table[i] : fallback);
+
+/** Art folder of a gear resource path ("res://data/npc_gear/npc_guide_hat.tres"), by its own `art_folder()`. */
+function folderOf(path: string | undefined): string | null {
+  if (!path) return null;
+  try { return G.res(path).art_folder(); } catch { return null; }
+}
+
+/** A cast entry as a fighter's paper-doll parts (the base human dressed in the NPC's gear). */
+export function npcParts(c: any): PartSpec[] {
+  const a = c.look ?? {};
+  const sex = a.sex === 1 ? "female" : "male";
+  const skin = tone(SKIN_TONES, a.skin, SKIN_TONES[2]);
+  const cloth = tone(CLOTHES_TONES, a.clothes_color, CLOTHES_TONES[0]);
+  const armor = c.armor ?? {};
+  const pants = folderOf(armor.pants), chest = folderOf(armor.chest), helm = folderOf(armor.helm);
+  const parts: PartSpec[] = [{ slot: "legs", pattern: "human/base/legs_{d}_{f}" }];
+  if (pants) parts.push({ slot: "pants", pattern: `armor/${pants}/legs_{d}_{f}` });
+  parts.push({ slot: "body", pattern: `human/${sex}/body_{d}`, dyes: { skin, cloth } });
+  if (chest) parts.push({ slot: "chest", pattern: `armor/${chest}/body_{d}` });
+  parts.push({ slot: "head", pattern: `human/${sex}/head_${a.face ?? 0}_{d}`, dyes: { skin, eyes: tone(EYE_TONES, a.eye_color, EYE_TONES[0]) } });
+  if ((a.facial_hair ?? 0) > 0) parts.push({ slot: "beard", pattern: `human/${sex}/beard_${a.facial_hair}_{d}`, dyes: { hair: tone(HAIR_TONES, a.hair_color, HAIR_TONES[0]) } });
+  if (!helm) parts.push({ slot: "hair", pattern: `human/${sex}/hair_${a.hair ?? 0}_{d}`, dyes: { hair: tone(HAIR_TONES, a.hair_color, HAIR_TONES[0]) } });
+  else parts.push({ slot: "helm", pattern: `armor/${helm}/head_{d}` });
+  return parts;
+}
+
+export interface NpcSpot { id: string; name: string; x: number; y: number }
+
+/** The NPCs of the courtyard as still fighters standing at their spots, plus where each stands (for hints and turning to the player). */
+export function courtyardNpcs(layout: any, cast: Record<string, any>): { fighters: FighterView[]; spots: NpcSpot[] } {
+  const fighters: FighterView[] = [];
+  const spots: NpcSpot[] = [];
+  let id = 1000;
+  const seen = new Set<string>();
+  const put = (spotId: string, name: string, cx: number, cy: number) => {
+    const key = CAST_OF[spotId];
+    const c = key && cast[key];
+    if (!c || c.race || seen.has(key)) return;
+    seen.add(key);
+    spots.push({ id: spotId, name, x: cx, y: cy });
+    const w = c.weapon ? String(c.weapon) : "";
+    let weapon: FighterView["weapon"];
+    if (w) {
+      try { const wid = String(G.res(w).id); weapon = { pattern: `weapons/${wid}/weapon_{d}`, twoHanded: !!G.res(w).two_handed, length: 50 }; } catch { weapon = undefined; }
+    }
+    fighters.push({
+      id: id++, x: cx * 100, y: cy * 100, z: 0, facing: 2, faction: "npc", name, parts: npcParts(c), weapon, size: (c.size ?? 100) / 100,
+      radius: 14, moving: false, speed: 0, hp: 1, maxHp: 1, flags: {},
+    });
+  };
+  for (const s of layout.spots()) {
+    const r = rectOf(s.get("area"));
+    put(String(s.get("id")), String(s.get("name")), r.x + r.w / 2, r.y + r.h / 2);
+  }
+  // The steward and the herald-side figures stand on their own rects (the throne spot is the dais, the steward beside it).
+  const st = rectOf(layout.steward);
+  const ix = fighters.findIndex((f) => f.name === "Throne");
+  if (ix >= 0) { fighters[ix].x = (st.x + st.w / 2) * 100; fighters[ix].y = (st.y + st.h / 2) * 100; fighters[ix].name = "Steward"; }
+  return { fighters, spots };
+}
+
+/** The NPC to turn toward the player: the facing (0..7) from a figure to a point. */
+export function facingTo(fx: number, fy: number, px: number, py: number): number {
+  const a = Math.atan2(py - fy, px - fx);
+  return ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;
+}
+
+export const COURTYARD_GROUND = GROUND;
+export const STONE = STYLE.stone;

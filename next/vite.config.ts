@@ -28,6 +28,6 @@ function repoAssets(): Plugin {
 
 export default defineConfig({
   plugins: [repoAssets()],
-  build: { rollupOptions: { input: { main: "index.html", client: "client.html", menus: "menus.html", play: "play.html", training: "training.html" } } },
+  build: { rollupOptions: { input: { main: "index.html", client: "client.html", menus: "menus.html", play: "play.html", training: "training.html", kingdom: "kingdom.html" } } },
   server: { host: true },
 });
