@@ -3,7 +3,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://tools/export_data.gd -- <out dir> [folder ...]
 ## One JSON file per resource at <out dir>/<path under res://>.json. A resource is {"$class": "ActionData", "$path": "res://...", fields...};
 ## a resource kept in its own file is written as {"$ref": "res://..."}; one declared inside the file is written inline.
-## Types: Vector2i {"$v2i":[x,y]}, Vector2 {"$v2":[x,y]}, Rect2i {"$r2i":[x,y,w,h]}, Color {"$color":"#rrggbbaa"}, StringName as text,
+## Types: Vector2i {"$v2i":[x,y]}, Vector2 {"$v2":[x,y]}, Vector3i {"$v3i":[x,y,z]}, PackedVector2Array a list of {"$v2"}, Rect2i {"$r2i":[x,y,w,h]}, Color {"$color":"#rrggbbaa"}, StringName as text,
 ## packed arrays as plain arrays, enums as their integer.
 ## Part of the migration (docs: "Migration plan: Kingdom Fighters to PixiJS and TypeScript", Phase 1).
 
@@ -43,7 +43,7 @@ func _export(path: String, out_dir: String) -> void:
 	if res == null:
 		_failed.append(path)
 		return
-	var json := JSON.stringify(_value(res, path), "\t")
+	var json := JSON.stringify(_value(res, path), "\t", false)
 	var rel := path.trim_prefix("res://")
 	var target := out_dir.path_join(rel + ".json")
 	DirAccess.make_dir_recursive_absolute(target.get_base_dir())
@@ -66,6 +66,13 @@ func _value(v: Variant, owner_path: String = "") -> Variant:
 			return {"$v2i": [v.x, v.y]}
 		TYPE_VECTOR2:
 			return {"$v2": [v.x, v.y]}
+		TYPE_VECTOR3I:
+			return {"$v3i": [v.x, v.y, v.z]}
+		TYPE_PACKED_VECTOR2_ARRAY:
+			var pts := []
+			for pt in v:
+				pts.append({"$v2": [pt.x, pt.y]})
+			return pts
 		TYPE_RECT2I:
 			return {"$r2i": [v.position.x, v.position.y, v.size.x, v.size.y]}
 		TYPE_COLOR:

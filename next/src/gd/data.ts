@@ -13,7 +13,8 @@ const RESERVED = new Set([
 ]);
 const field = (n: string): string => (RESERVED.has(n) ? n + '_' : n);
 
-export function installData(root: string, classes: Record<string, any>, scripts: Record<string, any> = {}): void {
+export function installData(root: string, classes: Record<string, any>): void {
+  G.setClasses(classes);
   const built = new Map<string, any>();
 
   const readJson = (p: string): any => {
@@ -27,6 +28,7 @@ export function installData(root: string, classes: Record<string, any>, scripts:
     if (Array.isArray(v)) return v.map(convert);
     if ('$ref' in v) return G.res(v.$ref);
     if ('$v2i' in v) return new G.V2i(v.$v2i[0], v.$v2i[1]);
+    if ('$v3i' in v) return new G.V3i(v.$v3i[0], v.$v3i[1], v.$v3i[2]);
     if ('$r2i' in v) return new G.R2i(new G.V2i(v.$r2i[0], v.$r2i[1]), new G.V2i(v.$r2i[2], v.$r2i[3]));
     if ('$v2' in v) return new G.V2f(v.$v2[0], v.$v2[1]);
     if ('$color' in v) return new G.Color();
@@ -51,14 +53,17 @@ export function installData(root: string, classes: Record<string, any>, scripts:
     return inst;
   };
 
+  // a script used as a resource (res://scripts/sim/morwen_fight.gd): the class generated from it
+  const scriptClass = (p: string): any => {
+    const stem = p.replace(/^.*\//, '').replace(/\.gd$/, '');
+    const name = stem.split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('');
+    const Cls = classes[name];
+    if (!Cls) throw new Error('no class ' + name + ' for script ' + p);
+    return Cls;
+  };
   G.setResolver((p: string) => {
+    if (p.endsWith('.gd')) return scriptClass(p);
     if (built.has(p)) return built.get(p);
-    // a data file can point at a script (a region's fight): res://scripts/sim/<stem>.gd is the transpiled class itself
-    if (p.endsWith('.gd')) {
-      const cls = scripts[path.basename(p, '.gd')];
-      if (!cls) throw new Error('no script class for ' + p);
-      return cls;
-    }
     return build(readJson(p));
   });
 }

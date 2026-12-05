@@ -159,8 +159,25 @@ export class V2i {
   toString(): string { return `(${this.x}, ${this.y})`; }
 }
 export class V2f {
-  constructor(readonly x: number = 0, readonly y: number = 0) {}
+  readonly x: number;
+  readonly y: number;
+  /** Vector2(x, y), or Vector2(a Vector2i). */
+  constructor(x: any = 0, y: number = 0) {
+    if (x !== null && typeof x === 'object') {
+      this.x = x.x;
+      this.y = x.y;
+    } else {
+      this.x = x;
+      this.y = y;
+    }
+  }
   $length(): number { return Math.sqrt(this.x * this.x + this.y * this.y); }
+}
+
+/** Vector3i: an immutable integer triple (the courtyard's plazas and yards). */
+export class V3i {
+  constructor(public x = 0, public y = 0, public z = 0) {}
+  equals(o: V3i): boolean { return this.x === o.x && this.y === o.y && this.z === o.z; }
 }
 
 export class R2i {
@@ -213,6 +230,20 @@ export function rect2i(...a: any[]): R2i {
 
 export class Color {
   constructor(public r = 0, public g = 0, public b = 0, public a = 1) {}
+  to_html(with_alpha = true): string {
+    const h = (v: number) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0');
+    return h(this.r) + h(this.g) + h(this.b) + (with_alpha ? h(this.a) : '');
+  }
+  static html_is_valid(text: string): boolean {
+    return /^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(text);
+  }
+  static html(text: string): Color {
+    let t = text.replace(/^#/, '');
+    if (t.length === 3 || t.length === 4) t = t.split('').map((c) => c + c).join('');
+    if (!/^([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(t)) return new Color(0, 0, 0, 1);
+    const n = (i: number) => parseInt(t.slice(i, i + 2), 16) / 255;
+    return new Color(n(0), n(2), n(4), t.length === 8 ? n(6) : 1);
+  }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -268,7 +299,13 @@ export function setResolver(f: ((path: string) => any) | null): void {
   resolver = f;
   resCache.clear();
 }
+// Resources the data export does not cover (art-side files such as the sprite rig), set by hand: they survive setResolver.
+const fixedRes = new Map<string, any>();
+export function setFixedResource(path: string, r: any): void {
+  fixedRes.set(path, r);
+}
 export function res(path: string): any {
+  if (fixedRes.has(path)) return fixedRes.get(path);
   if (resCache.has(path)) return resCache.get(path);
   if (!resolver) throw new Error('no resource resolver installed (' + path + ')');
   const r = resolver(path);
@@ -286,6 +323,34 @@ export const ResourceLoader = {
     }
   },
 };
+let classTable: Record<string, any> = {};
+export function setClasses(c: Record<string, any>): void {
+  classTable = c;
+}
+/** GDScript `x is T`: builtin types by shape (an integer-valued number is an int), script classes by name. */
+export function is_type(v: any, name: string): boolean {
+  switch (name) {
+    case 'Dictionary': return v instanceof GDDict;
+    case 'Array': return Array.isArray(v);
+    case 'String': case 'StringName': return typeof v === 'string';
+    case 'int': return typeof v === 'number' && Number.isInteger(v);
+    case 'float': return typeof v === 'number';
+    case 'bool': return typeof v === 'boolean';
+    case 'Vector2i': return v instanceof V2i;
+    case 'Rect2i': return v instanceof R2i;
+    case 'Vector2': return v instanceof V2f;
+    case 'Color': return v instanceof Color;
+    case 'Resource': return v instanceof Resource;
+    case 'RefCounted': case 'Object': return v !== null && typeof v === 'object';
+  }
+  const C = classTable[name];
+  return C !== undefined && v instanceof C;
+}
+/** String.num(x, decimals): fixed decimals, or the shortest form (up to 14 significant digits) when decimals is -1. */
+export function String_num(x: number, decimals = -1): string {
+  if (decimals >= 0) return x.toFixed(decimals);
+  return String(Number(x.toPrecision(14)));
+}
 const externals: Record<string, any> = {};
 export function setExternal(name: string, impl: any): void {
   externals[name] = impl;
@@ -310,7 +375,21 @@ export class JSON {
   $parse(text: string): number { return this.parse(text); }
   $get_data(): any { return this.data; }
   $get_error_message(): string { return 'parse error'; }
-  static stringify(v: any): string { return globalThis.JSON.stringify(toPlain(v)); }
+  /** Godot's JSON.stringify: keys sorted (sort_keys is on by default), optional indent. */
+  static stringify(v: any, indent = '', sortKeys = true): string {
+    const walk = (n: any): any => {
+      if (Array.isArray(n)) return n.map(walk);
+      if (n !== null && typeof n === 'object') {
+        const o: Record<string, any> = {};
+        const ks = Object.keys(n);
+        if (sortKeys) ks.sort();
+        for (const k of ks) o[k] = walk(n[k]);
+        return o;
+      }
+      return n;
+    };
+    return globalThis.JSON.stringify(walk(toPlain(v)), null, indent === '' ? undefined : indent);
+  }
   static parse_string(text: string): any { return fromPlain(globalThis.JSON.parse(text)); }
 }
 

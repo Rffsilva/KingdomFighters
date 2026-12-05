@@ -1,0 +1,18 @@
+{
+  "name": "kingdom-fighters-netcode",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "The game's netcode in TypeScript: the room protocol (guest side), rollback for duels, direct WebRTC links with the room as fallback, the account client. Same wire messages as the Godot game.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/ws": "^8.5.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0",
+    "ws": "^8.18.0"
+  }
+}

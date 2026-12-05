@@ -20,6 +20,17 @@ from gdparse import N, parse_file  # noqa: E402
 # Scripts written by hand in next/src/sim/ (not generated).
 HAND = {'state_util'}
 
+# Functions left out of the port: file and engine IO of the Godot client (the web client has its own storage).
+SKIP_FUNCS = {
+    'account_store': {'load_saved', 'save', '_saved_dict'},
+    # mixed logic and widget builders: only the logic is ported
+    'cut_view': {'chip', 'fill'},
+    'stat_marks': {'chip', 'row', 'fill', 'icon_rect', 'named', 'icon', 'bbcode'},
+    'party_role': {'icon'},
+    'kingdom_tour': {'should_offer', 'mark_offered', 'read_done', 'mark_done'},  # the tour's progress file on the device
+    'context': {'live'},  # QuestBook.Context: reads the device's tutorial and tour progress
+}
+
 RESERVED = {
     'function', 'default', 'new', 'delete', 'let', 'class', 'of', 'export', 'import', 'yield', 'switch', 'case', 'this',
     'typeof', 'void', 'with', 'enum', 'package', 'interface', 'static', 'catch', 'try', 'throw', 'finally', 'do',
@@ -43,12 +54,12 @@ BUILTIN_METHODS = {
     'call', 'is_valid', 'callv', 'bind', 'get_instance_id', 'get_script', 'get_property_list', 'is_class', 'to_string',
     'is_null', 'to_lower', 'to_upper', 'json_stringify', 'duplicate_deep', 'slice_', 'erase_', 'sorted', 'is_read_only',
     'make_read_only', 'is_typed', 'parse', 'get_data', 'get_error_message', 'get_error_line', 'bsearch_custom', 'shuffle', 'pick_random', 'max_', 'assign', 'to_utf8_buffer', 'get_string_from_utf8',
-    'decode_u8', 'encode_u8', 'to_array', 'compare', 'nocasecmp_to', 'is_subsequence_of', 'sha256_text', 'md5_text',
+    'randi', 'randi_range', 'randf', 'decode_u8', 'encode_u8', 'to_array', 'compare', 'nocasecmp_to', 'is_subsequence_of', 'sha256_text', 'md5_text',
 }
 
 BUILTIN_TYPES = {'int', 'float', 'bool', 'String', 'StringName', 'Variant', 'void', 'Array', 'Dictionary', 'Vector2i',
-                 'Vector2', 'Rect2i', 'Callable', 'Object', 'Resource', 'RefCounted', 'PackedInt32Array',
-                 'PackedByteArray', 'PackedStringArray', 'PackedInt64Array', 'PackedFloat32Array', 'Node', 'Color'}
+                 'Vector2', 'Vector3i', 'Rect2i', 'Callable', 'Object', 'Resource', 'RefCounted', 'PackedInt32Array',
+                 'PackedByteArray', 'PackedStringArray', 'PackedInt64Array', 'PackedFloat32Array', 'PackedVector2Array', 'Node', 'Color'}
 
 INT, FLOAT, BOOL, STR, V2I, R2I, ARR, DICT = 'int', 'float', 'bool', 'String', 'Vector2i', 'Rect2i', 'Array', 'Dictionary'
 
@@ -101,19 +112,89 @@ class ClassInfo:
         self.anon_enum_names = set()
 
 
+def split_inner_classes(path):
+    """A game script with inner classes (`class Quest:` at column 0) becomes the outer script and one script per inner class
+    (written to a temp folder, `class_name` added, the body dedented): the generator knows no nested classes. The outer's
+    constants are copied into each inner class when they are plain `const` lines, so the inner code still finds them."""
+    import tempfile
+    lines = open(path, encoding='utf-8').read().split('\n')
+    out_main, blocks, i = [], [], 0
+    consts, k = [], 0
+    while k < len(lines):
+        if lines[k].startswith('const '):
+            chunk = [lines[k]]
+            depth = sum(lines[k].count(c) for c in '[{(') - sum(lines[k].count(c) for c in ']})')
+            while depth > 0 and k + 1 < len(lines):
+                k += 1
+                chunk.append(lines[k])
+                depth += sum(lines[k].count(c) for c in '[{(') - sum(lines[k].count(c) for c in ']})')
+            consts.extend(chunk)
+        k += 1
+    while i < len(lines):
+        m = re.match(r'^class (\w+)(?: extends (\w+))?:\s*$', lines[i])
+        if not m:
+            out_main.append(lines[i])
+            i += 1
+            continue
+        name, ext = m.group(1), m.group(2)
+        body = []
+        i += 1
+        while i < len(lines) and (lines[i].startswith('\t') or lines[i].strip() == ''):
+            body.append(lines[i][1:] if lines[i].startswith('\t') else lines[i])
+            i += 1
+        blocks.append((name, ext, body))
+    if not blocks:
+        return [(path, True)]
+    tmp = tempfile.mkdtemp(prefix='gd2ts_inner_')
+    res = []
+    main = os.path.join(tmp, os.path.basename(path))
+    open(main, 'w', encoding='utf-8').write('\n'.join(out_main))
+    res.append((main, True))
+    for name, ext, body in blocks:
+        text = ['class_name %s' % name]
+        if ext:
+            text.append('extends %s' % ext)
+        own = [l for l in body if l.startswith('extends ')]
+        body = [l for l in body if not l.startswith('extends ')]
+        if not ext:
+            text.append(own[0] if own else 'extends RefCounted')
+        text.extend(consts)
+        text.extend(body)
+        stem = re.sub(r'(?<!^)(?=[A-Z])', '_', name).lower()
+        fp = os.path.join(tmp, stem + '.gd')
+        open(fp, 'w', encoding='utf-8').write('\n'.join(text))
+        res.append((fp, True))
+    return res
+
+
 class Gen:
     def __init__(self, src_dir, extra=()):
         self.classes = {}
         self.stats = {'unknown_attr': 0, 'dyn_ops': 0, 'dyn_truthy': 0, 'dyn_index': 0}
         self.unknown_log = []
-        for p in sorted(glob.glob(os.path.join(src_dir, '*.gd'))) + list(extra):
-            node = parse_file(p)
-            node.src_path = p
+        paths = [(p, False) for p in sorted(glob.glob(os.path.join(src_dir, '*.gd')))] + [(p, True) for p in extra]
+        self.skipped = []
+        expanded = []
+        for p, is_extra in paths:
+            if is_extra:
+                expanded.extend(split_inner_classes(p))
+            else:
+                expanded.append((p, False))
+        paths = expanded
+        for p, is_extra in paths:
+            try:
+                node = parse_file(p)
+            except Exception as ex:  # noqa: a game-side file the parser cannot read is reported and left out
+                if not is_extra:
+                    raise
+                self.skipped.append('%s: %s' % (os.path.basename(p), ex))
+                continue
             node.stem = os.path.splitext(os.path.basename(p))[0]
             if node.name is None:
                 node.name = ''.join(w.capitalize() for w in node.stem.split('_'))
             ci = ClassInfo(node)
             ci.stem = node.stem
+            ci.extra = is_extra  # game-side class: written to --extra-out, imports sim classes from ../sim
             self.classes[node.name] = ci
         self.stem_of = {n: c.stem for n, c in self.classes.items()}
         for ci in self.classes.values():
@@ -416,6 +497,8 @@ class ClassEmitter:
             return None
         if ot == V2I:
             return INT if name in ('x', 'y') else None
+        if ot == 'Vector2':
+            return FLOAT if name in ('x', 'y') else None
         if ot == R2I:
             if name in ('position', 'size', 'end'):
                 return V2I
@@ -540,6 +623,8 @@ class ClassEmitter:
             if m.kind == 'func':
                 if m.name == '_init':
                     init = m
+                elif m.name in SKIP_FUNCS.get(ci.stem, ()):
+                    continue
                 else:
                     self.emit_func(m)
         # constructor (always emitted: runs the field initialisers in order, then _init)
@@ -550,7 +635,7 @@ class ClassEmitter:
                 self.w('$%s(...a: any[]): any { return (this as any).%s(...a); }' % (m.name, ident(m.name)))
         self.indent -= 1
         self.w('}')
-        header = ["// GENERATED by next/tools/gd2ts/gd2ts.py from %s. Do not edit by hand." % self.ci.node.src_path,
+        header = ["// GENERATED by next/tools/gd2ts/gd2ts.py from the GDScript %s.gd. Do not edit by hand." % ci.stem,
                   "/* eslint-disable */",
                   "// @ts-nocheck",
                   "import * as G from '../gd/runtime';",
@@ -559,7 +644,11 @@ class ClassEmitter:
             self.imports.add(base)
         for cn in sorted(self.imports):
             if cn != ci.name and cn in self.g.classes:
-                header.append("import { %s } from './%s';" % (cn, self.g.stem_of[cn]))
+                other = self.g.classes[cn]
+                here_extra = getattr(ci, 'extra', False)
+                there_extra = getattr(other, 'extra', False)
+                pre = './' if here_extra == there_extra else ('../sim/' if here_extra else '../game/')
+                header.append("import { %s } from '%s%s';" % (cn, pre, self.g.stem_of[cn]))
         return '\n'.join(header) + '\n\n' + '\n'.join(self.out) + '\n'
 
     def base_class(self):
@@ -642,6 +731,13 @@ class ClassEmitter:
                 # lazy: other classes may not be defined yet when this class is
                 self.w('static _c_%s: any = undefined;' % name)
                 self.w('static get %s(): any { return %s._c_%s ??= (%s); }' % (name, self.ci.name, name, init))
+            elif m.static and not m.const and m.init is not None and not self.is_literal_expr(m.init) and getattr(self.ci, 'extra', False):
+                # a static var set from game data: initialised on first use, writable
+                self.w('static _c_%s: any = undefined;' % name)
+                self.w('static _i_%s = false;' % name)
+                self.w('static get %s(): any { if (!%s._i_%s) { %s._c_%s = (%s); %s._i_%s = true; } return %s._c_%s; }' % (
+                    name, self.ci.name, name, self.ci.name, name, init, self.ci.name, name, self.ci.name, name))
+                self.w('static set %s(v: any) { %s._i_%s = true; %s._c_%s = v; }' % (name, self.ci.name, name, self.ci.name, name))
             else:
                 self.w('static %s%s: any = %s;' % ('readonly ' if m.const else '', name, init))
         else:
@@ -982,7 +1078,7 @@ class ClassEmitter:
             return '%s.%s' % (o, self.mangle_member(name, True))
         if ot == DICT and not write:
             return '%s.get(%s)' % (o, self.q(name))
-        if ot is None and name not in self.g.all_members and name not in ('x', 'y', 'position', 'size', 'end') and not write:
+        if ot is None and (name not in self.g.all_members or getattr(self.ci, 'extra', False)) and name not in ('x', 'y', 'position', 'size', 'end') and not write:
             self.g.stats['unknown_attr'] += 1
             self.g.unknown_log.append((self.ci.name, name))
             return 'G.mem(%s, %s)' % (o, self.q(name))
@@ -1290,9 +1386,11 @@ class ClassEmitter:
             return 'new V2i(%s)' % j
         if nm == 'Vector2':
             return 'new G.V2f(%s)' % j
+        if nm == 'Vector3i':
+            return 'new G.V3i(%s)' % j
         if nm == 'Rect2i':
             return 'G.rect2i(%s)' % j
-        if nm in ('PackedInt32Array', 'PackedByteArray', 'PackedStringArray', 'PackedInt64Array', 'PackedFloat32Array', 'Array'):
+        if nm in ('PackedInt32Array', 'PackedByteArray', 'PackedStringArray', 'PackedInt64Array', 'PackedFloat32Array', 'PackedVector2Array', 'Array'):
             return 'G.packed(%s)' % j
         if nm == 'Dictionary_':
             return j
@@ -1323,9 +1421,11 @@ def main():
     ap.add_argument('--src', default='scripts/sim')
     ap.add_argument('--out', default='next/src/sim')
     ap.add_argument('--only', default='')
-    ap.add_argument('--extra', default='', help='more .gd files (outside scripts/sim) that are pure logic, comma separated')
+    ap.add_argument('--extra', default='', help='comma list of game-side .gd files (scripts/game/x.gd) ported to --extra-out')
+    ap.add_argument('--extra-out', default='next/src/game')
     args = ap.parse_args()
-    g = Gen(args.src, [x for x in args.extra.split(',') if x])
+    extra = [x for x in args.extra.split(',') if x]
+    g = Gen(args.src, extra)
     only = set(x for x in args.only.split(',') if x)
     # errors are per class: report them all
     written = []
@@ -1342,9 +1442,13 @@ def main():
                     if t and not isinstance(t, tuple):
                         rec[0] = t
     os.makedirs(args.out, exist_ok=True)
+    if extra:
+        os.makedirs(args.extra_out, exist_ok=True)
     for name, ci in g.classes.items():
         if ci.stem in HAND:
             continue
+        if extra and not ci.extra:
+            continue  # extra mode only writes the game-side files; the sim's .ts are already generated
         if only and ci.stem + '.gd' not in only:
             continue
         try:
@@ -1352,15 +1456,28 @@ def main():
         except Exception as ex:  # noqa
             errors.append('%s: %s' % (ci.stem, ex))
             continue
-        with open(os.path.join(args.out, ci.stem + '.ts'), 'w', encoding='utf-8') as f:
+        with open(os.path.join(args.extra_out if getattr(ci, 'extra', False) else args.out, ci.stem + '.ts'), 'w', encoding='utf-8') as f:
             f.write(text)
         written.append(ci.stem)
+    if extra:
+        reg = ['// GENERATED by gd2ts: the game-side script classes by name, for the data loader (with the sim\'s CLASSES).',
+               '// @ts-nocheck']
+        names = sorted(n for n, c in g.classes.items() if getattr(c, 'extra', False) and c.stem in written)
+        for n in names:
+            reg.append("import { %s } from './%s';" % (n, g.stem_of[n]))
+        reg.append('export const GAME_CLASSES: Record<string, any> = { %s };' % ', '.join(names))
+        with open(os.path.join(args.extra_out, '_registry.ts'), 'w') as f:
+            f.write('\n'.join(reg) + '\n')
+        for sk in g.skipped:
+            print('  SKIPPED (parse)', sk)
+        print('wrote %d game files, %d errors' % (len(written), len(errors)))
+        for er in errors[:80]:
+            print('  ERR', er)
+        return
     reg = ['// GENERATED by gd2ts: every script class by name, for the data loader.', '// @ts-nocheck', "import './externals';"]
     for name, ci in sorted(g.classes.items()):
         reg.append("import { %s } from './%s';" % (name, ci.stem))
     reg.append('export const CLASSES: Record<string, any> = { %s };' % ', '.join(sorted(g.classes)))
-    reg.append('// the scripts by file name (a data file can point at a script: res://scripts/sim/<stem>.gd)')
-    reg.append('export const SCRIPTS: Record<string, any> = { %s };' % ', '.join("%s: %s" % (c.stem, n) for n, c in sorted(g.classes.items())))
     with open(os.path.join(args.out, '_registry.ts'), 'w') as f:
         f.write('\n'.join(reg) + '\n')
     print('wrote %d files, %d errors' % (len(written), len(errors)))

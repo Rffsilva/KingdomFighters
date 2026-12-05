@@ -16,5 +16,37 @@ godot --headless --path .. --script res://tools/trace_dump.gd -- walk test/trace
 ## Data (`npm run data`)
 `tools/export_data.gd` writes every `.tres` under `res://data` to `next/data/<path>.json` (2,591 files, 16 MB, not committed). Shape: a resource is `{"$class": "ActionData", "$path": "res://data/...", <every stored property as a key>}`; a resource in its own file is `{"$ref": "res://..."}`; `Vector2i` is `{"$v2i":[x,y]}`, `Vector2` `{"$v2":[x,y]}`, `Rect2i` `{"$r2i":[x,y,w,h]}`, `Color` `{"$color":"#rrggbbaa"}`; enums are integers; packed arrays are arrays. Shared integer helpers: `src/util/int.ts`.
 
-## The sim port (`src/sim`, generated)
-`scripts/sim/*.gd` is transpiled to `src/sim/*.ts` by `tools/gd2ts/gd2ts.py` (never edit those files; see the skill `sim-to-ts`). Runtime: `src/gd/runtime.ts`; data loader: `src/gd/data.ts`. Golden traces: `tools/sim_trace.gd` records Godot, `test/golden/sim_golden.test.ts` replays the scenarios of `test/scenarios` in TypeScript and compares the state hash of every tick.
+## Menus (DOM over the canvas): `src/ui/`
+All game menus are HTML and CSS over the Pixi canvas, not Pixi drawing. Dev page: `npm run dev`, then `/menus.html#armory` (also `skillBook`, `skillTree`, `castle`, `kingdoms`, `party`, `settings`, `landing`, `trainer`, `weaponMaster`, `blacksmith`, `gambler`, `bank`, `info`, `creator`). Screenshots of all: `node tools/menu_shots.cjs <dir>` with the dev server on port 5199.
+- `stack.ts`: `MenuStack` (windows, back, hint footer that switches between keyboard and pad glyphs). `nav.ts`: spatial focus for arrows, d-pad, left stick; A / B / LB / RB / Start; the pointer moving onto a `[data-f]` control focuses it. Mark every control `data-f`.
+- `kit.ts`: compare card (worn → new, green up / red down, have / need chips), tabs, bars. `theme.css`: ink and gold from `art/style/kingdom.tres`.
+- `screens/`: armory (gear only), skills (Skill book stand, Skill tree), kingdom (castle), lobby (Online Kingdoms, party), settings. They take plain view-model data (`mock.ts` stands in until the Phase 1 data layer); a screen never reads the sim.
+- Rules kept from the Godot menus: one job per NPC, pictures first, details on focus, few words, mouse + pad + keyboard + touch.
+
+## The client (`src/client/`, Phase 4)
+
+The PixiJS game client. It draws a `Snapshot` (`contract.ts`) and returns a `ClientInput`; it never calls into the sim.
+
+- `contract.ts`: the view-model the sim and runners fill each tick (fighters with their paper-doll parts, projectiles, ground telegraphs, props, events, the HUD numbers).
+- `assets.ts`: textures by name (`human/male/body_E`), loose files from `art/` in dev, atlas packs (`packs/manifest.json`, Pixi spritesheet JSON, `names` per pack) loaded on demand or prefetched when idle.
+- `renderer.ts` (layers, camera, depth sort), `character.ts` (layers by the rig numbers, arms and weapon turned by code from an action's phase), `world.ts` (floor, walls, one light with cast shadows, the light overlay), `effects.ts` (hits, projectiles, telegraphs, numbers, shake), `hud.ts`.
+- `input.ts` (keyboard defaults and Xbox pad as in `input_bindings.gd`, touch controls as DOM), `audio.ts` (`sfx.bank` reader, takes, positional, music).
+- `demo.ts`, `sheet.ts`: `client.html` (scripted scene; `?n=40&dark=0.5&shot=1&touch=1`) and `client.html?sheet=1` (every facing and pose on one sheet).
+
+```
+npm run dev      # http://localhost:5173/client.html  (dev serves ../art and ../audio)
+```
+
+## Atlases (`npm run atlas`)
+`tools/pack_atlas.py` packs `art/**/*.png` into lossless WebP spritesheets per content pack (the same `data/packs/packs.json` grouping the Godot web build uses; unlisted pictures and the `core` folders are the pack `core`). Output in `next/build/packs/`: `manifest.json` (`{packs: {id: {sheets, names, prefetch}}, idle}`) and, per pack, `packs/<id>-<n>.webp` + Pixi spritesheet `packs/<id>-<n>.json`. Frame names are the path under `art/` without extension. Transparent margins are trimmed, identical pictures stored once. Today: 31 packs, 81 MB, core 21 MB, 2.5 minutes; 124 random pictures rebuilt from the sheets match the originals pixel for pixel.
+
+## Game logic (`src/game/`)
+The plain-data parts of `scripts/game` (CharacterSheet, AccountStore, Appearance, FamilyColor, SkillUpgrades, SkillSwaps, SkillPurposes, WeaponChoice, DeepRules, VaultMerge, SavePaths, ArchetypeData, TrainingCatalog) are generated like the sim: `npm run game:gen` (from `next/`, or `next/tools/gen_game.sh`; the list is in that script). `gd2ts.py --extra a.gd,b.gd` writes them to `src/game/` and `_registry.ts` (`GAME_CLASSES`, add it to the sim's `CLASSES` for the data loader). File and engine IO is left out (`SKIP_FUNCS` in gd2ts.py: AccountStore load and save); `src/game/externals.ts` supplies what the logic reaches for (`installGameExternals(readText)`: data files, Color, roster slot count, rig skin count; icon helpers throw).
+Parity: `tools/golden/trace_sheet.gd` (`tools/golden/record.sh sheet`) records 10 sheet scenarios (90 random ops each: XP, Skill XP, tree picks, equip, quests, clears, stats), account dictionaries and codes; `test/game/sheet_golden.test.ts` replays them and compares every checkpoint (saved dictionary, code text, derived numbers, baked fighter).
+`src/game/vaultCodec.ts`: `createGameVaultCodec()` gives the Node server (next/server `VaultCodec`) the game's own cleaning of rosters, chests, pieces and spares (AccountVault, AccountStore), checked against `tools/golden/trace_vault.gd`.
+Gear, loadout, build, quest, stats and reward helpers (GearBest, LoadoutCheck, RecommendedBuild, PartyRole, CharacterStats, CutView, StatMarks (logic only), SkillQuests, DungeonRewards, DefenseReadout, WeaponReadout, DungeonRun, ArchetypeList, ...) are checked by `tools/golden/trace_gear.gd` (700 calls on 14 characters and 3 vaults) in `test/game/gear_golden.test.ts`.
+QuestBook (with its inner classes Quest and Context, which gd2ts splits into their own files) is checked by `tools/golden/trace_quests.gd` (900 calls) in `test/game/quest_golden.test.ts`. `QuestBook.Context.live` (device progress files) is not ported: build a `Context` by hand. A script used as a resource (`res://scripts/sim/x.gd`) resolves to its generated class.
+SurvivorCards (the run-level cards) is checked by `tools/golden/trace_survivor.gd` and CourtyardLayout (the castle's places, quarters, walls and fences, from `data/kingdom/courtyard.tres`) by `tools/golden/trace_courtyard.gd`. `src/game/rng.ts` is Godot's `RandomNumberGenerator` (PCG32: seed, state as BigInt, randi, randi_range match Godot; randf is not ported). The data export now writes `Vector3i` as `$v3i` and `PackedVector2Array` as a list of `$v2`. LessonData, LessonStep, TutorialCourse, TourStop and KingdomTour load as resources (their progress files are not ported).
+
+## Golden traces of the combat sim
+`tools/sim_trace.gd` records Godot (a hash of the whole saved state and events per tick), `test/golden/sim_golden.test.ts` replays the scenarios of `test/scenarios` (classes, bosses, duels, every Special and Super, every armor set) in the generated `src/sim` and compares every tick. Skill `sim-to-ts`.

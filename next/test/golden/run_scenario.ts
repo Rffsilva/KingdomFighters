@@ -5,7 +5,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as G from '../../src/gd/runtime';
 import { installData } from '../../src/gd/data';
-import { CLASSES, SCRIPTS } from '../../src/sim/_registry';
+import { CLASSES } from '../../src/sim/_registry';
 import { CombatSim } from '../../src/sim/combat_sim';
 import { DungeonRunner } from '../../src/sim/dungeon_runner';
 import { SimInput } from '../../src/sim/sim_input';
@@ -99,7 +99,7 @@ export interface RunResult {
 
 export function runScenario(spec: any, keepTicks: number[] = []): RunResult {
   if (!installed) {
-    installData(DATA_ROOT, CLASSES, SCRIPTS);
+    installData(DATA_ROOT, CLASSES);
     installed = true;
   }
   const config = G.res('res://data/sim_config.tres');
