@@ -117,7 +117,7 @@ export class CharacterSheet extends G.GDObject {
   }
   grant_free_skills(): any {
     let added: any = 0;
-    for (const kind of G.iter(CharacterSheet.Kind.$size())) {
+    for (const kind of G.iter(Object.keys(CharacterSheet.Kind).length)) {
       let known: any = this.learned(kind);
       for (const skill of G.at([CharacterSheet.CATALOG.specials, CharacterSheet.CATALOG.supers], kind)) {
         if (((skill && skill.is_body_skill()) && !G.inop(skill, known))) {
@@ -286,7 +286,7 @@ export class CharacterSheet extends G.GDObject {
     }
   }
   kind_of(skill: any): any {
-    for (const k of G.iter(CharacterSheet.Kind.$size())) {
+    for (const k of G.iter(Object.keys(CharacterSheet.Kind).length)) {
       if (G.inop(skill, this.learned(k))) {
         return k;
       }

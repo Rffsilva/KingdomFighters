@@ -8,7 +8,7 @@
     "test": "vitest run",
     "dev": "vite",
     "build": "vite build",
-    "data": "godot --headless --path .. --script res://tools/export_data.gd -- $PWD/data",
+    "data": "godot --headless --path .. --script res://tools/export_data.gd -- $PWD/data res://data res://art/style",
     "sim:gen": "python3 tools/gd2ts/gd2ts.py --src ../scripts/sim --out src/sim",
     "sim:scenarios": "python3 tools/make_scenarios.py",
     "sim:golden": "bash tools/regen_golden.sh",

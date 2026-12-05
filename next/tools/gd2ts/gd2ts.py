@@ -1364,6 +1364,8 @@ class ClassEmitter:
                 return 'new %s(%s)' % (o, a)
             if name == 'new':
                 return 'new (%s)(%s)' % (o, a)
+            if isinstance(ot, tuple) and ot[0] == 'enum' and name in ('size', 'keys', 'values'):
+                return {'size': 'Object.keys(%s).length', 'keys': 'Object.keys(%s)', 'values': 'Object.values(%s)'}[name] % o
             if name == 'get_class':
                 return 'G.get_class(%s)' % o
             if name == 'has_method':

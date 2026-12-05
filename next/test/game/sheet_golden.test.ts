@@ -49,6 +49,9 @@ function apply(sheet: any, op: any): any {
     case 'set_field':
       sheet[args[0]] = args[1];
       return null;
+    case 'equip_new':
+      expect(sheet.kind_of(args[0]), 'kind_of').toBe(args[1]);
+      break;
   }
   return sheet[op.m](...args) ?? null;
 }
