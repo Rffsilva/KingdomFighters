@@ -175,7 +175,7 @@ export class CourtyardLayout extends G.Resource {
         return q.get('id');
       }
     }
-    if (G.cmp('<=', new G.V2f(p.sub(new V2i(this.square.x, this.square.y))).$length(), G.mem(this.square, 'z'))) {
+    if (G.cmp('<=', new G.V2f(p.sub(new V2i(G.mem(this.square, 'x'), G.mem(this.square, 'y')))).$length(), G.mem(this.square, 'z'))) {
       return 'square';
     }
     return '';
@@ -229,7 +229,7 @@ export class CourtyardLayout extends G.Resource {
     return out;
   }
   north_wall(): any {
-    let top: any = G.int(G.idx(this.outline, 0).y);
+    let top: any = G.int(G.mem(G.idx(this.outline, 0), 'y'));
     return G.rect2i(this.bounds.position.x, this.bounds.position.y, this.bounds.size.x, (top - this.bounds.position.y));
   }
   in_hall(p: any): any {
@@ -257,14 +257,14 @@ export class CourtyardLayout extends G.Resource {
     for (const i of G.iter(n)) {
       let a: any = G.idx(this.outline, i);
       let c: any = G.idx(this.outline, G.mod((G.add(i, 1)), n));
-      if ((G.is_equal_approx(a.y, c.y) && (Math.abs(G.sub(c.x, a.x)) >= 300.0))) {
+      if ((G.is_equal_approx(G.mem(a, 'y'), G.mem(c, 'y')) && (Math.abs(G.sub(G.mem(c, 'x'), G.mem(a, 'x'))) >= 300.0))) {
         continue;
       }
-      if ((Math.abs(G.sub(c.y, a.y)) >= Math.abs(G.sub(c.x, a.x)))) {
-        let west: any = (G.div((G.add(a.x, c.x)), 2.0) < 0.0);
-        let y: any = Math.min(a.y, c.y);
-        while ((y < Math.max(a.y, c.y))) {
-          let y1: any = Math.min((y + this.cut_step), Math.max(a.y, c.y));
+      if ((Math.abs(G.sub(G.mem(c, 'y'), G.mem(a, 'y'))) >= Math.abs(G.sub(G.mem(c, 'x'), G.mem(a, 'x'))))) {
+        let west: any = (G.div((G.add(G.mem(a, 'x'), G.mem(c, 'x'))), 2.0) < 0.0);
+        let y: any = Math.min(G.mem(a, 'y'), G.mem(c, 'y'));
+        while ((y < Math.max(G.mem(a, 'y'), G.mem(c, 'y')))) {
+          let y1: any = Math.min((y + this.cut_step), Math.max(G.mem(a, 'y'), G.mem(c, 'y')));
           let xs: any = [CourtyardLayout._x_at(a, c, y), CourtyardLayout._x_at(a, c, y1)];
           if (west) {
             let x: any = Math.min(xs[0], xs[1]);
@@ -276,10 +276,10 @@ export class CourtyardLayout extends G.Resource {
           y = y1;
         }
       } else {
-        let north: any = (G.div((G.add(a.y, c.y)), 2.0) < mid_y);
-        let x: any = Math.min(a.x, c.x);
-        while ((x < Math.max(a.x, c.x))) {
-          let x1: any = Math.min((x + this.cut_step), Math.max(a.x, c.x));
+        let north: any = (G.div((G.add(G.mem(a, 'y'), G.mem(c, 'y'))), 2.0) < mid_y);
+        let x: any = Math.min(G.mem(a, 'x'), G.mem(c, 'x'));
+        while ((x < Math.max(G.mem(a, 'x'), G.mem(c, 'x')))) {
+          let x1: any = Math.min((x + this.cut_step), Math.max(G.mem(a, 'x'), G.mem(c, 'x')));
           let ys: any = [CourtyardLayout._y_at(a, c, x), CourtyardLayout._y_at(a, c, x1)];
           if (north) {
             let y: any = Math.min(ys[0], ys[1]);
@@ -294,12 +294,12 @@ export class CourtyardLayout extends G.Resource {
     }
     for (const k of [2, 5, 10, 13]) {
       let v: any = G.idx(this.outline, k);
-      if ((v.x > 0.0)) {
-        let x: any = G.int(v.x);
-        out.$append(((v.y < mid_y) ? G.rect2i(x, b.position.y, (b.end.x - x), (G.int(v.y) - b.position.y)) : G.rect2i(x, G.int(v.y), (b.end.x - x), (b.end.y - G.int(v.y)))));
+      if ((G.mem(v, 'x') > 0.0)) {
+        let x: any = G.int(G.mem(v, 'x'));
+        out.$append(((G.mem(v, 'y') < mid_y) ? G.rect2i(x, b.position.y, (b.end.x - x), (G.int(G.mem(v, 'y')) - b.position.y)) : G.rect2i(x, G.int(G.mem(v, 'y')), (b.end.x - x), (b.end.y - G.int(G.mem(v, 'y'))))));
       } else {
-        let x: any = G.int(v.x);
-        out.$append(((v.y < mid_y) ? G.rect2i(b.position.x, b.position.y, (x - b.position.x), (G.int(v.y) - b.position.y)) : G.rect2i(b.position.x, G.int(v.y), (x - b.position.x), (b.end.y - G.int(v.y)))));
+        let x: any = G.int(G.mem(v, 'x'));
+        out.$append(((G.mem(v, 'y') < mid_y) ? G.rect2i(b.position.x, b.position.y, (x - b.position.x), (G.int(G.mem(v, 'y')) - b.position.y)) : G.rect2i(b.position.x, G.int(G.mem(v, 'y')), (x - b.position.x), (b.end.y - G.int(G.mem(v, 'y'))))));
       }
     }
     return out;

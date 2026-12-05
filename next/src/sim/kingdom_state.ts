@@ -383,7 +383,7 @@ export class KingdomState extends G.GDObject {
   orders_running(): any {
     let n: any = 0;
     for (const o of this.orders) {
-      if ((G.int(o.end) > 0)) {
+      if ((G.int(G.mem(o, 'end')) > 0)) {
         n = (n + 1);
       }
     }
@@ -561,7 +561,7 @@ export class KingdomState extends G.GDObject {
   }
   _start_waiting(t: any, castle: any): any {
     for (const o of this.orders) {
-      if ((G.int(o.end) > 0)) {
+      if ((G.int(G.mem(o, 'end')) > 0)) {
         continue;
       }
       if ((this.orders_running() >= castle.crews_at(this.keep_level()))) {
@@ -577,8 +577,8 @@ export class KingdomState extends G.GDObject {
       guard = (guard + 1);
       let best: any = (-1);
       for (let i = 0, $e4 = this.orders.$size(); i < $e4; i++) {
-        let e: any = G.int(this.orders[i].end);
-        if ((((e > 0) && (e <= at)) && (((best < 0) || (e < G.int(G.at(this.orders, best).end)))))) {
+        let e: any = G.int(G.mem(this.orders[i], 'end'));
+        if ((((e > 0) && (e <= at)) && (((best < 0) || (e < G.int(G.mem(G.at(this.orders, best), 'end'))))))) {
           best = i;
         }
       }
@@ -622,7 +622,7 @@ export class KingdomState extends G.GDObject {
     let back: any = G.dict([['timber', 0], ['stone', 0]]);
     let gold: any = 0;
     for (const o of gone) {
-      let pct: any = ((G.int(o.end) > 0) ? castle.cancel_running_refund_percent : 100);
+      let pct: any = ((G.int(G.mem(o, 'end')) > 0) ? castle.cancel_running_refund_percent : 100);
       back.set('timber', G.add(back.get('timber'), Math.trunc((G.int(G.mem(G.mem(o, 'paid'), 'timber')) * pct) / 100)));
       back.set('stone', G.add(back.get('stone'), Math.trunc((G.int(G.mem(G.mem(o, 'paid'), 'stone')) * pct) / 100)));
       gold = (gold + Math.trunc((G.int(G.mem(G.mem(o, 'paid'), 'gold')) * pct) / 100));
@@ -653,13 +653,13 @@ export class KingdomState extends G.GDObject {
     }
     let best: any = (-1);
     for (let i = 0, $e5 = this.orders.$size(); i < $e5; i++) {
-      let e: any = G.int(this.orders[i].end);
-      if (((e > 0) && (((best < 0) || (e < G.int(G.at(this.orders, best).end)))))) {
+      let e: any = G.int(G.mem(this.orders[i], 'end'));
+      if (((e > 0) && (((best < 0) || (e < G.int(G.mem(G.at(this.orders, best), 'end'))))))) {
         best = i;
       }
     }
     if ((best >= 0)) {
-      G.setidx(G.at(this.orders, best), 'end', Math.max((G.int(G.at(this.orders, best).end) - seconds), Math.max(at, G.int(G.mem(G.at(this.orders, best), 'start')))));
+      G.setidx(G.at(this.orders, best), 'end', Math.max((G.int(G.mem(G.at(this.orders, best), 'end')) - seconds), Math.max(at, G.int(G.mem(G.at(this.orders, best), 'start')))));
     }
     this.settle_orders(at, castle);
   }
@@ -776,15 +776,15 @@ export class KingdomState extends G.GDObject {
     }
     let best: any = (-1);
     for (let i = 0, $e6 = this.orders.$size(); i < $e6; i++) {
-      let e: any = G.int(this.orders[i].end);
-      if (((e > 0) && (((best < 0) || (e < G.int(G.at(this.orders, best).end)))))) {
+      let e: any = G.int(G.mem(this.orders[i], 'end'));
+      if (((e > 0) && (((best < 0) || (e < G.int(G.mem(G.at(this.orders, best), 'end'))))))) {
         best = i;
       }
     }
     if ((best < 0)) {
       return 0;
     }
-    let left: any = Math.max((G.int(G.at(this.orders, best).end) - Math.max(at, G.int(G.mem(G.at(this.orders, best), 'start')))), 0);
+    let left: any = Math.max((G.int(G.mem(G.at(this.orders, best), 'end')) - Math.max(at, G.int(G.mem(G.at(this.orders, best), 'start')))), 0);
     let taken: any = Math.min(seconds, left);
     this.speed_up(taken, at, castle);
     return taken;

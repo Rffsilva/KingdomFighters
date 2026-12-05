@@ -20,7 +20,7 @@ export class OwnerFakeNet extends G.GDObject {
   }
   set_machine(m: any, delay: any, jitter: any, loss_percent: any): any {
     for (const key of this.directions.keys()) {
-      if ((G.eq(key.x, m) || G.eq(key.y, m))) {
+      if ((G.eq(G.mem(key, 'x'), m) || G.eq(G.mem(key, 'y'), m))) {
         let d: any = this.directions.get(key);
         d.delay = delay;
         d.jitter = jitter;

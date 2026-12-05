@@ -182,7 +182,7 @@ export class GorthakFight extends GodFight {
     }
     for (let i = (this.formations.$size() - 1), $e5 = (-1), $s6 = (-1); $s6 > 0 ? i < $e5 : i > $e5; i += $s6) {
       let fm: any = G.at(this.formations, i);
-      fm.set('pos', G.add(fm.get('pos'), new V2i(G.div(G.mul(fm.get('dir').x, GorthakFight.WALL_SPEED), 1000), G.div(G.mul(fm.get('dir').y, GorthakFight.WALL_SPEED), 1000))));
+      fm.set('pos', G.add(fm.get('pos'), new V2i(G.div(G.mul(G.mem(fm.get('dir'), 'x'), GorthakFight.WALL_SPEED), 1000), G.div(G.mul(G.mem(fm.get('dir'), 'y'), GorthakFight.WALL_SPEED), 1000))));
       this._contact(fm, GorthakFight.WALL_CONTACT_PX, GorthakFight.WALL_PERCENT, true);
       if ((this._fallen(fm) >= fm.get('breaks'))) {
         this._break(fm, 'The wall breaks! The Maw is open: strike now.');
@@ -307,12 +307,12 @@ export class GorthakFight extends GodFight {
           fm.set('state', 'go');
         }
       } else if ($m17 === 'go') {
-        fm.set('pos', G.add(fm.get('pos'), new V2i(G.div(G.mul(fm.get('dir').x, GorthakFight.LANE_SPEED), 1000), G.div(G.mul(fm.get('dir').y, GorthakFight.LANE_SPEED), 1000))));
+        fm.set('pos', G.add(fm.get('pos'), new V2i(G.div(G.mul(G.mem(fm.get('dir'), 'x'), GorthakFight.LANE_SPEED), 1000), G.div(G.mul(G.mem(fm.get('dir'), 'y'), GorthakFight.LANE_SPEED), 1000))));
         this._contact(fm, GorthakFight.LANE_CONTACT_PX, GorthakFight.LANE_PERCENT, false);
         if (((this._dist_sq(fm.get('pos'), this.center) > (((this.sim.config.arena_half_width - 120)) * ((this.sim.config.arena_half_width - 120)))) && (this._dot(G.sub(fm.get('pos'), this.center), fm.get('dir')) > 0))) {
           fm.set('state', 'rest');
           fm.set('timer', GorthakFight.LANE_REST);
-          fm.set('dir', new V2i((-fm.get('dir').x), (-fm.get('dir').y)));
+          fm.set('dir', new V2i((-G.mem(fm.get('dir'), 'x')), (-G.mem(fm.get('dir'), 'y'))));
           this.runner.events.$append(G.dict([['type', 'rider_end'], ['camp', this.camp], ['pos', fm.get('pos')]]));
         }
       }
@@ -333,7 +333,7 @@ export class GorthakFight extends GodFight {
     }
     let broke: any = false;
     for (const fm of this.formations.$duplicate()) {
-      fm.set('pos', G.add(fm.get('pos'), new V2i(G.div(G.mul(fm.get('dir').x, GorthakFight.TIDE_SPEED), 1000), G.div(G.mul(fm.get('dir').y, GorthakFight.TIDE_SPEED), 1000))));
+      fm.set('pos', G.add(fm.get('pos'), new V2i(G.div(G.mul(G.mem(fm.get('dir'), 'x'), GorthakFight.TIDE_SPEED), 1000), G.div(G.mul(G.mem(fm.get('dir'), 'y'), GorthakFight.TIDE_SPEED), 1000))));
       this._contact(fm, GorthakFight.WALL_CONTACT_PX, GorthakFight.TIDE_CONTACT_PERCENT, true);
       if ((this._fallen(fm) >= fm.get('breaks'))) {
         this.runner.events.$append(G.dict([['type', 'formation_broken'], ['camp', this.camp], ['kind', fm.get('kind')], ['pos', fm.get('pos')]]));

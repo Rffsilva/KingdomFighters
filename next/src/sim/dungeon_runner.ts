@@ -117,7 +117,7 @@ export class DungeonRunner extends G.GDObject {
       unit_id = (G.truthy(G.ResourceLoader.exists(G.fmt(DungeonRunner.UNITS_DIR, spawn.get('unit')))) ? spawn.get('unit') : DungeonRunner.BOSS_STAND_IN);
     }
     let race: any = G.load(G.fmt(DungeonRunner.RACES_DIR, dungeon_theme.race));
-    let stats: any = DungeonRunner.soldier_stats(race, unit_id, spawn.get('level'), G.add(spawn.get('tile').x, spawn.get('tile').y), true, G.truthy(spawn.$get('archer', false)));
+    let stats: any = DungeonRunner.soldier_stats(race, unit_id, spawn.get('level'), G.add(G.mem(spawn.get('tile'), 'x'), G.mem(spawn.get('tile'), 'y')), true, G.truthy(spawn.$get('archer', false)));
     if (!G.eq(spawn.$get('fighter', ''), '')) {
       stats = DungeonRunner.named_fighter_stats(spawn.get('fighter'), race, spawn.get('level'));
     }

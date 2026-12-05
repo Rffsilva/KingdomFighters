@@ -143,12 +143,12 @@ export class UlgrimFight extends GodFight {
       }
       let d: any = at.sub(from);
       let len2: any = Math.max(1, ((d.x * d.x) + (d.y * d.y)));
-      let t: any = G.div(G.mul((G.add(G.mul((G.sub(s.get('pos').x, from.x)), d.x), G.mul((G.sub(s.get('pos').y, from.y)), d.y))), 1000), len2);
+      let t: any = G.div(G.mul((G.add(G.mul((G.sub(G.mem(s.get('pos'), 'x'), from.x)), d.x), G.mul((G.sub(G.mem(s.get('pos'), 'y'), from.y)), d.y))), 1000), len2);
       if (((t <= 0) || (t >= 1000))) {
         continue;
       }
       let closest: any = from.add(new V2i(Math.trunc((d.x * t) / 1000), Math.trunc((d.y * t) / 1000)));
-      if (((Math.abs(G.sub(closest.x, s.get('pos').x)) <= h) && (Math.abs(G.sub(closest.y, s.get('pos').y)) <= h))) {
+      if (((Math.abs(G.sub(closest.x, G.mem(s.get('pos'), 'x'))) <= h) && (Math.abs(G.sub(closest.y, G.mem(s.get('pos'), 'y'))) <= h))) {
         return true;
       }
     }
@@ -279,7 +279,7 @@ export class UlgrimFight extends GodFight {
           this._hurt(p, u.roll_percent);
         }
       }
-      if (((Math.abs(r.get('pos').x) > (this.god.arena_start_px + 100)) || (Math.abs(r.get('pos').y) > (this.god.arena_start_px + 100)))) {
+      if (((Math.abs(G.mem(r.get('pos'), 'x')) > (this.god.arena_start_px + 100)) || (Math.abs(G.mem(r.get('pos'), 'y')) > (this.god.arena_start_px + 100)))) {
         this.rollers.$remove_at(i);
       }
     }

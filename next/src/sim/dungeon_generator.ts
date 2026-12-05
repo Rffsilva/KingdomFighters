@@ -374,7 +374,7 @@ export class DungeonGenerator extends G.GDObject {
       }
       if (ok) {
         for (const o of taken) {
-          if (((Math.abs(G.sub(o.x, t.x)) < DungeonGenerator.SPAWN_GAP) && (Math.abs(G.sub(o.y, t.y)) < DungeonGenerator.SPAWN_GAP))) {
+          if (((Math.abs(G.sub(o.x, G.mem(t, 'x'))) < DungeonGenerator.SPAWN_GAP) && (Math.abs(G.sub(o.y, G.mem(t, 'y'))) < DungeonGenerator.SPAWN_GAP))) {
             ok = false;
             break;
           }

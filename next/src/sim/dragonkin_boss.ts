@@ -264,7 +264,7 @@ export class DragonkinBoss extends FieldBoss {
       }
       for (let j = 0, $e9 = DragonkinBoss.FIRE_PATCHES; j < $e9; j++) {
         let dist: any = (110 + (j * 100));
-        let at: any = from.add(new V2i(G.div(G.mul(cone.get('dir').x, dist), 1000), G.div(G.mul(cone.get('dir').y, dist), 1000)));
+        let at: any = from.add(new V2i(G.div(G.mul(G.mem(cone.get('dir'), 'x'), dist), 1000), G.div(G.mul(G.mem(cone.get('dir'), 'y'), dist), 1000)));
         if ((this._dist_sq(at, this.center) <= (((this.radius + 80)) * ((this.radius + 80))))) {
           if ((this.fires_on.$size() >= DragonkinBoss.MAX_FIRES)) {
             this.fires_on.$remove_at(0);
