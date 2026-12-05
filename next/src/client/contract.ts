@@ -89,6 +89,11 @@ export interface ProjectileView {
   angle?: number;
   /** Look key in effects.ts: "arrow", "fire", "frost", "holy", "arcane", "poison", "bolt", "boomerang". */
   look: string;
+  /** The shape from the effect looks ("orb", "fireball", "beam", "arrow", "knife", "axe", ...) and the element ("fire", "ice", ...): they win over `look` when set. */
+  shape?: string;
+  element?: string;
+  /** Impact rung 1..5 of the Skill that fired it: bigger heads and wider trails. */
+  rung?: number;
   radius: number;
 }
 
@@ -128,6 +133,10 @@ export type GameEvent =
   | { type: "death"; id: number; x: number; y: number }
   | { type: "spawn"; x: number; y: number; look?: string }
   | { type: "sound"; name: string; x?: number; y?: number }
+  /** A finished sound cue from the SoundDirector (volume, pitch, delay): the shell hands it to GameAudio.playCue. */
+  | { type: "cue"; sound: string; pos: [number, number]; volume: number; pitch: number; delay_ms?: number; from_ms?: number; dip?: number }
+  /** A Skill's look at its first active frame: an area, a strike or a melee flash, in the element's colors, sized by its rung. */
+  | { type: "skillfx"; kind: "area" | "strike" | "melee" | "reach"; shape: string; element: string; x: number; y: number; angle: number; size: number; rung: number; accent?: number }
   | { type: "burst"; x: number; y: number; z?: number; look: string; size?: number }
   | { type: "shake"; amount: number }
   | { type: "text"; x: number; y: number; text: string; color?: number }

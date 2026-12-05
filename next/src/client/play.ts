@@ -31,7 +31,10 @@ async function main() {
   const unlock = () => { audio.unlock(); };
   window.addEventListener("keydown", unlock, { once: true });
   window.addEventListener("pointerdown", unlock, { once: true });
-  r.onEvent = (e) => { if (e.type === "sound") audio.play(e.name, e.x !== undefined ? [e.x, e.y ?? 0] : undefined); };
+  r.onEvent = (e) => {
+    if (e.type === "sound") audio.play(e.name, e.x !== undefined ? [e.x, e.y ?? 0] : undefined);
+    else if (e.type === "cue") { audio.playCue(e); if (e.sound.startsWith("hit_") || e.sound.startsWith("swing_")) audio.setFighting(true); }
+  };
 
   const klass = q.get("class") ?? "barbarian_war_hammer";
   const foes = Number(q.get("foes") ?? 6);
