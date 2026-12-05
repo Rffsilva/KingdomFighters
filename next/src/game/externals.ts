@@ -3,6 +3,7 @@
 // skin count, and the view-side icon helpers (never used by the logic itself, so they throw).
 // Call `installGameExternals(readText)` once, after the data resolver (src/gd/data.ts installData) is installed.
 import * as G from '../gd/runtime';
+import { GAME_CLASSES } from './_registry';
 
 /** Reads a game file by its res:// path (null when there is none): `fs` in tests and on the server, `fetch` in the browser. */
 export type ReadText = (resPath: string) => string | null;
@@ -13,6 +14,8 @@ export const RIG_SKIN_TONES = 10;
 export const ROSTER_SLOTS = 5;
 
 export function installGameExternals(readText: ReadText): void {
+  // The sim reaches the game classes by name (G.ext('CharacterSheet'), G.ext('SkillUpgrades')).
+  for (const [name, cls] of Object.entries(GAME_CLASSES)) G.setExternal(name, cls);
   G.setExternal('Color', G.Color);
   G.setExternal('OK', 0);
   G.setExternal('CharacterRoster', { SLOTS: ROSTER_SLOTS });

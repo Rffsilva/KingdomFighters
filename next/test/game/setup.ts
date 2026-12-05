@@ -77,3 +77,14 @@ function plainKeys(v: any): any {
   const p = plain(v);
   return p;
 }
+
+/** A JSON value as GDScript's JSON.parse_string gives it (objects become GDDict). */
+export function toGd(v: any): any {
+  if (Array.isArray(v)) return v.map(toGd);
+  if (v !== null && typeof v === 'object') {
+    const d = new G.GDDict();
+    for (const k of Object.keys(v)) d.set(k, toGd(v[k]));
+    return d;
+  }
+  return v;
+}

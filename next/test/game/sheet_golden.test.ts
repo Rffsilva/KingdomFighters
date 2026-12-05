@@ -6,7 +6,7 @@ import { CharacterSheet } from '../../src/game/character_sheet';
 import { AccountStore } from '../../src/game/account_store';
 import { AccountChest } from '../../src/sim/account_chest';
 import { decode, loadGolden } from '../golden/load';
-import { haveData, plain, setup, sorted, summaryDiff } from './setup';
+import { haveData, plain, setup, sorted, summaryDiff, toGd } from './setup';
 
 const golden = haveData ? loadGolden('sheet') : null;
 
@@ -97,7 +97,7 @@ function apply(sheet: any, op: any): any {
   it('account dictionaries round trip like Godot', () => {
     for (const ac of golden!.accounts) {
       const chest = new AccountChest();
-      AccountStore.from_dict(G.fromPlain ? G.fromPlain(ac.input) : toGd(ac.input), chest);
+      AccountStore.from_dict(toGd(ac.input), chest);
       expect(both(AccountStore.to_dict(chest))).toEqual(want(ac.output));
       expect(chest.retired_gold).toBe(ac.retired_gold);
       expect(chest.retired_count).toBe(ac.retired_count);
@@ -121,14 +121,3 @@ function apply(sheet: any, op: any): any {
     }
   });
 });
-
-/** A JSON value as GDScript's JSON.parse_string gives it (objects become GDDict). */
-function toGd(v: any): any {
-  if (Array.isArray(v)) return v.map(toGd);
-  if (v !== null && typeof v === 'object') {
-    const d = new G.GDDict();
-    for (const k of Object.keys(v)) d.set(k, toGd(v[k]));
-    return d;
-  }
-  return v;
-}

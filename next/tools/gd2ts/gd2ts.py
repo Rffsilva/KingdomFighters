@@ -110,8 +110,15 @@ class Gen:
         self.stats = {'unknown_attr': 0, 'dyn_ops': 0, 'dyn_truthy': 0, 'dyn_index': 0}
         self.unknown_log = []
         paths = [(p, False) for p in sorted(glob.glob(os.path.join(src_dir, '*.gd')))] + [(p, True) for p in extra]
+        self.skipped = []
         for p, is_extra in paths:
-            node = parse_file(p)
+            try:
+                node = parse_file(p)
+            except Exception as ex:  # noqa: a game-side file the parser cannot read is reported and left out
+                if not is_extra:
+                    raise
+                self.skipped.append('%s: %s' % (os.path.basename(p), ex))
+                continue
             node.stem = os.path.splitext(os.path.basename(p))[0]
             if node.name is None:
                 node.name = ''.join(w.capitalize() for w in node.stem.split('_'))
@@ -1348,6 +1355,8 @@ def main():
         reg.append('export const GAME_CLASSES: Record<string, any> = { %s };' % ', '.join(names))
         with open(os.path.join(args.extra_out, '_registry.ts'), 'w') as f:
             f.write('\n'.join(reg) + '\n')
+        for sk in g.skipped:
+            print('  SKIPPED (parse)', sk)
         print('wrote %d game files, %d errors' % (len(written), len(errors)))
         for er in errors[:80]:
             print('  ERR', er)

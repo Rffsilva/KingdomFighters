@@ -3,7 +3,7 @@
 #   tools/golden/record.sh [dungeon kingdom sheet ...]   (no names: all)
 cd "$(dirname "$0")/../.." || exit 1
 names=("$@")
-[ ${#names[@]} -eq 0 ] && names=(dungeon kingdom dungeon_run world modes sheet)
+[ ${#names[@]} -eq 0 ] && names=(dungeon kingdom dungeon_run world modes sheet vault)
 mkdir -p next/test/golden
 for n in "${names[@]}"; do
   godot --headless --path . --script "res://tools/golden/trace_$n.gd" -- "/tmp/golden_$n.json" 2>&1 | grep -E "ERROR|SCRIPT" 
