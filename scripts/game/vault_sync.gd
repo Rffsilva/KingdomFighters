@@ -53,6 +53,13 @@ var _runs: RunSync
 
 
 ## The autoload, or null where there is none (tests).
+## Whether the server keeps this player's saves: only a signed-in account has a vault there to pay into.
+## A guest in an Online room is paid on the device (XP, gold, loot), as in a solo run.
+static func server_keeps() -> bool:
+	var v := service()
+	return v != null and v.signed_in
+
+
 static func service() -> VaultSync:
 	var tree := Engine.get_main_loop() as SceneTree
 	return tree.root.get_node_or_null("VaultService") as VaultSync if tree else null

@@ -209,7 +209,7 @@ func build() -> void:
 		runner = online.game.runner
 		me = online.side
 		online.link.ended.connect(_on_link_ended)
-		server_pays = online.link.transport is WsHubTransport
+		server_pays = online.link.transport is WsHubTransport and VaultSync.server_keeps()
 		view.party_names.assign(online.seat_names)
 	else:
 		map = run.make_map(1, character)

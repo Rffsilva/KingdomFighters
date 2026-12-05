@@ -108,7 +108,7 @@ func _ready() -> void:
 	touch.fighter = me
 	touch.sim = sim
 	online.link.ended.connect(_on_link_ended)
-	server_pays = online.link.transport is WsHubTransport
+	server_pays = online.link.transport is WsHubTransport and VaultSync.server_keeps()
 	if server_pays:
 		online.link.server_said.connect(_on_server_said)
 	view.center_on(sim.fighters[me].pos)

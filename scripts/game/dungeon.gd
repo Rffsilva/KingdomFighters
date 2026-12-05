@@ -192,7 +192,7 @@ func build() -> void:
 		view.hud_fighter = me
 		touch.fighter = me
 		run.online.link.ended.connect(_on_link_ended)
-		server_pays = run.online.link.transport is WsHubTransport
+		server_pays = run.online.link.transport is WsHubTransport and VaultSync.server_keeps()
 		if server_pays:
 			run.online.link.server_said.connect(_on_server_said)
 	else:
