@@ -1,0 +1,33 @@
+{
+ "seed": 518,
+ "ticks": 1000,
+ "input_seed": 39,
+ "hold": 15,
+ "driven": [
+  0,
+  1
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/wizard_staff.tres",
+   "pos": [
+    -200,
+    0
+   ],
+   "facing": 0,
+   "team": 0
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/cleric_penitent_lash.tres",
+   "pos": [
+    200,
+    0
+   ],
+   "facing": 0,
+   "team": 1
+  }
+ ],
+ "name": "duel_wizard_staff_vs_cleric_penitent_lash"
+}

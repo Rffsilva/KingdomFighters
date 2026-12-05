@@ -1,0 +1,33 @@
+{
+ "seed": 500,
+ "ticks": 1000,
+ "input_seed": 21,
+ "hold": 15,
+ "driven": [
+  0,
+  1
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/assassin_gloamfrost_spellblade.tres",
+   "pos": [
+    -200,
+    0
+   ],
+   "facing": 0,
+   "team": 0
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/crusader_dawnbreaker.tres",
+   "pos": [
+    200,
+    0
+   ],
+   "facing": 0,
+   "team": 1
+  }
+ ],
+ "name": "duel_assassin_gloamfrost_spellblade_vs_crusader_dawnbreaker"
+}

@@ -1,0 +1,74 @@
+{
+ "seed": 103,
+ "ticks": 1200,
+ "input_seed": 10,
+ "hold": 18,
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/barbarian_war_hammer.tres",
+   "pos": [
+    -320,
+    0
+   ],
+   "facing": 0,
+   "team": 0
+  },
+  {
+   "kind": "soldier",
+   "race": "goblin",
+   "unit": "grunt",
+   "level": 12,
+   "pos": [
+    280,
+    -60
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "goblin",
+   "unit": "champion",
+   "level": 14,
+   "pos": [
+    340,
+    40
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "goblin",
+   "unit": "elite",
+   "level": 16,
+   "pos": [
+    400,
+    -20
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "goblin",
+   "unit": "grunt",
+   "level": 12,
+   "pos": [
+    360,
+    90
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": true
+  }
+ ],
+ "name": "class_barbarian_war_hammer"
+}

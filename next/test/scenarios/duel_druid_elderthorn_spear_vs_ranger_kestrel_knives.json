@@ -1,0 +1,33 @@
+{
+ "seed": 508,
+ "ticks": 1000,
+ "input_seed": 29,
+ "hold": 15,
+ "driven": [
+  0,
+  1
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/druid_elderthorn_spear.tres",
+   "pos": [
+    -200,
+    0
+   ],
+   "facing": 0,
+   "team": 0
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/ranger_kestrel_knives.tres",
+   "pos": [
+    200,
+    0
+   ],
+   "facing": 0,
+   "team": 1
+  }
+ ],
+ "name": "duel_druid_elderthorn_spear_vs_ranger_kestrel_knives"
+}

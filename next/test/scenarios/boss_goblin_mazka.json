@@ -1,0 +1,36 @@
+{
+ "seed": 321,
+ "ticks": 1500,
+ "input_seed": 32,
+ "hold": 22,
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/assassin_gloamfrost_spellblade.tres",
+   "pos": [
+    -360,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30
+  },
+  {
+   "kind": "soldier",
+   "race": "goblin",
+   "unit": "goblin_mazka",
+   "level": 30,
+   "pos": [
+    320,
+    0
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "boss_goblin_mazka"
+}

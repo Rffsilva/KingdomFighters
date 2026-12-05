@@ -1,0 +1,36 @@
+{
+ "seed": 349,
+ "ticks": 1500,
+ "input_seed": 60,
+ "hold": 22,
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/druid_elderthorn_spear.tres",
+   "pos": [
+    -360,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30
+  },
+  {
+   "kind": "soldier",
+   "race": "troll",
+   "unit": "troll_bog",
+   "level": 30,
+   "pos": [
+    320,
+    0
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "boss_troll_bog"
+}

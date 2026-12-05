@@ -1,0 +1,133 @@
+{
+ "seed": 901,
+ "ticks": 2400,
+ "input_seed": 5,
+ "hold": 16,
+ "driven": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/assassin_gloamfrost_spellblade.tres",
+   "pos": [
+    -380,
+    -120
+   ],
+   "facing": 0,
+   "team": 0
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/crusader_censer_flail.tres",
+   "pos": [
+    -380,
+    -40
+   ],
+   "facing": 0,
+   "team": 0
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/gladiator_bloodsand_axe.tres",
+   "pos": [
+    -380,
+    40
+   ],
+   "facing": 0,
+   "team": 0
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/wizard_staff.tres",
+   "pos": [
+    -380,
+    120
+   ],
+   "facing": 0,
+   "team": 0
+  },
+  {
+   "kind": "soldier",
+   "race": "orc",
+   "unit": "grunt",
+   "level": 20,
+   "pos": [
+    300,
+    -160
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "troll",
+   "unit": "champion",
+   "level": 22,
+   "pos": [
+    380,
+    -60
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "skeleton",
+   "unit": "grunt",
+   "level": 20,
+   "pos": [
+    340,
+    40
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "demon",
+   "unit": "elite",
+   "level": 24,
+   "pos": [
+    420,
+    120
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "dragonkin",
+   "unit": "champion",
+   "level": 22,
+   "pos": [
+    460,
+    0
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "goblin",
+   "unit": "grunt",
+   "level": 20,
+   "pos": [
+    280,
+    160
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "party_horde"
+}

@@ -1,0 +1,33 @@
+{
+ "seed": 514,
+ "ticks": 1000,
+ "input_seed": 35,
+ "hold": 15,
+ "driven": [
+  0,
+  1
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/ranger_galewing_recurve.tres",
+   "pos": [
+    -200,
+    0
+   ],
+   "facing": 0,
+   "team": 0
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/assassin_rimeblood_kris.tres",
+   "pos": [
+    200,
+    0
+   ],
+   "facing": 0,
+   "team": 1
+  }
+ ],
+ "name": "duel_ranger_galewing_recurve_vs_assassin_rimeblood_kris"
+}

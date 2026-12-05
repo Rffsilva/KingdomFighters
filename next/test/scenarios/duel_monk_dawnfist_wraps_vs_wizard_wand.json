@@ -1,0 +1,33 @@
+{
+ "seed": 512,
+ "ticks": 1000,
+ "input_seed": 33,
+ "hold": 15,
+ "driven": [
+  0,
+  1
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/monk_dawnfist_wraps.tres",
+   "pos": [
+    -200,
+    0
+   ],
+   "facing": 0,
+   "team": 0
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/wizard_wand.tres",
+   "pos": [
+    200,
+    0
+   ],
+   "facing": 0,
+   "team": 1
+  }
+ ],
+ "name": "duel_monk_dawnfist_wraps_vs_wizard_wand"
+}

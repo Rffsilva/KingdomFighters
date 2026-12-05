@@ -1,0 +1,36 @@
+{
+ "seed": 311,
+ "ticks": 1500,
+ "input_seed": 22,
+ "hold": 22,
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/gladiator_bloodsand_axe.tres",
+   "pos": [
+    -360,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30
+  },
+  {
+   "kind": "soldier",
+   "race": "dragonkin",
+   "unit": "dragonkin_emberquill",
+   "level": 30,
+   "pos": [
+    320,
+    0
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "boss_dragonkin_emberquill"
+}
