@@ -9,6 +9,10 @@ import { BattleGame } from './battle_game';
 import { CombatSim } from '../sim/combat_sim';
 import { Facing } from '../sim/facing';
 import { FighterState } from '../sim/fighter_state';
+import { OnlineOuting } from './online_outing';
+import { OnlineSiege } from './online_siege';
+import { OnlineSurvivors } from './online_survivors';
+import { OwnerFakeNet } from './owner_fake_net';
 import { OwnerSession } from './owner_session';
 import { Party } from './party';
 import { SimInput } from '../sim/sim_input';
@@ -49,7 +53,7 @@ export class OwnerModes extends G.GDObject {
     let p: any = new Party();
     p.kind = 'survivors';
     p.n = players;
-    p.net = G.ext('OwnerFakeNet').new(players, net_seed, delay, jitter, loss);
+    p.net = new OwnerFakeNet(players, net_seed, delay, jitter, loss);
     let here: any = ((present < 0) ? players : present);
     let all: any = [];
     let members: any = [];
@@ -65,15 +69,15 @@ export class OwnerModes extends G.GDObject {
       let g: any = new SurvivorGame((late ? [] : all.$slice(0, here)), seed, s, config);
       g.sim.owner_net = true;
       g.sim.owner_lead_ticks = OwnerSession.DEFAULT_LEAD;
-      g.sim.owner_far_px = G.mem(G.ext('OnlineSurvivors'), 'FAR_PX');
+      g.sim.owner_far_px = OnlineSurvivors.FAR_PX;
       g.run.log_party = true;
       g.sim.scripted_monsters = (s !== 0);
       let sess: any = new OwnerSession(g, s, SurvivorGame.SEATS, p.net.endpoint(s), members, late, 0);
       sess.roster = ((slot: any) => { return all[slot]; });
-      sess.snapshot_budget = G.mem(G.ext('OnlineSurvivors'), 'SNAPSHOT_BUDGET');
-      sess.relevance_px = G.mem(G.ext('OnlineSurvivors'), 'RELEVANCE_PX');
-      sess.world_every = G.mem(G.ext('OnlineSurvivors'), 'WORLD_EVERY');
-      sess.full_every = G.mem(G.ext('OnlineSurvivors'), 'FULL_EVERY');
+      sess.snapshot_budget = OnlineSurvivors.SNAPSHOT_BUDGET;
+      sess.relevance_px = OnlineSurvivors.RELEVANCE_PX;
+      sess.world_every = OnlineSurvivors.WORLD_EVERY;
+      sess.full_every = OnlineSurvivors.FULL_EVERY;
       OwnerModes._add(p, sess, g, late);
     }
     return p;
@@ -82,7 +86,7 @@ export class OwnerModes extends G.GDObject {
     let p: any = new Party();
     p.kind = 'outing';
     p.n = players;
-    p.net = G.ext('OwnerFakeNet').new(players, net_seed, delay, jitter, loss);
+    p.net = new OwnerFakeNet(players, net_seed, delay, jitter, loss);
     let here: any = ((present < 0) ? players : present);
     let all: any = [];
     let members: any = [];
@@ -109,7 +113,7 @@ export class OwnerModes extends G.GDObject {
       }
       let sess: any = new OwnerSession(g, s, WorldGame.SEATS, p.net.endpoint(s), members, late, 0);
       sess.roster = ((slot: any) => { return ((slot < stats.$size()) ? stats[slot] : null); });
-      sess.world_every = G.mem(G.ext('OnlineOuting'), 'WORLD_EVERY');
+      sess.world_every = OnlineOuting.WORLD_EVERY;
       OwnerModes._add(p, sess, g, late);
     }
     return p;
@@ -132,7 +136,7 @@ export class OwnerModes extends G.GDObject {
     let p: any = new Party();
     p.kind = 'siege';
     p.n = players;
-    p.net = G.ext('OwnerFakeNet').new(players, net_seed, delay, jitter, loss);
+    p.net = new OwnerFakeNet(players, net_seed, delay, jitter, loss);
     let here: any = ((present < 0) ? players : present);
     let all: any = [];
     let members: any = [];
@@ -148,12 +152,12 @@ export class OwnerModes extends G.GDObject {
       let late: any = (s >= here);
       let g: any = new BattleGame(seed, 1, '', all.$slice(0, here), kit, config, s);
       g.sim.scripted_monsters = (s !== 0);
-      g.sim.owner_far_px = G.mem(G.ext('OnlineSiege'), 'FAR_PX');
+      g.sim.owner_far_px = OnlineSiege.FAR_PX;
       let sess: any = new OwnerSession(g, s, BattleGame.SEATS, p.net.endpoint(s), members, late, 0);
       sess.roster = ((slot: any) => { return ((slot < stats.$size()) ? stats[slot] : null); });
-      sess.world_every = G.mem(G.ext('OnlineSiege'), 'WORLD_EVERY');
-      sess.snapshot_budget = G.mem(G.ext('OnlineSiege'), 'SNAPSHOT_BUDGET');
-      sess.relevance_px = G.mem(G.ext('OnlineSiege'), 'RELEVANCE_PX');
+      sess.world_every = OnlineSiege.WORLD_EVERY;
+      sess.snapshot_budget = OnlineSiege.SNAPSHOT_BUDGET;
+      sess.relevance_px = OnlineSiege.RELEVANCE_PX;
       OwnerModes._add(p, sess, g, late);
     }
     return p;

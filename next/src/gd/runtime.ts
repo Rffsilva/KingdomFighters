@@ -887,3 +887,12 @@ export class StreamPeerBuffer {
   $seek(p: number) { this.pos = p; }
   $clear() { this.data_array = []; this.pos = 0; }
 }
+
+// ---- Signals ----
+export class Signal {
+  private subs: Array<(...a: any[]) => any> = [];
+  $connect(cb: (...a: any[]) => any): number { if (!this.subs.includes(cb)) this.subs.push(cb); return 0; }
+  $disconnect(cb: (...a: any[]) => any): void { this.subs = this.subs.filter((s) => s !== cb); }
+  $is_connected(cb: (...a: any[]) => any): boolean { return this.subs.includes(cb); }
+  $emit(...a: any[]): void { for (const s of [...this.subs]) s(...a); }
+}

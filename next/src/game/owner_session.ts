@@ -465,7 +465,7 @@ export class OwnerSession extends G.GDObject {
         if ((G.mem(e, 'first') < 0)) {
           G.setmem(e, 'first', this._now);
         }
-        G.setmem(e, 'sent', this._now);
+        e.sent = this._now;
         this.events_sent = (this.events_sent + 1);
       }
     }
@@ -594,8 +594,8 @@ export class OwnerSession extends G.GDObject {
     }
   }
   _receive(): any {
-    for (const m of G.iter(this.link.poll())) {
-      this._read(G.mem(m, 'bytes'));
+    for (const m of this.link.poll()) {
+      this._read(m.get('bytes'));
     }
   }
   _read(bytes: any): any {

@@ -9,6 +9,8 @@ import { DungeonRun } from './dungeon_run';
 import { Facing } from '../sim/facing';
 import { FighterState } from '../sim/fighter_state';
 import { Navigator } from './navigator';
+import { OwnerFakeNet } from './owner_fake_net';
+import { OwnerScenario } from './owner_scenario';
 import { OwnerSession } from './owner_session';
 import { Party } from './party';
 import { SimInput } from '../sim/sim_input';
@@ -32,14 +34,14 @@ export class OwnerFloor extends G.GDObject {
   static party(players: any, level: any, monsters_level: any, delay: any, jitter: any, loss: any, lead: any = 0, present: any = (-1), seed: any = OwnerFloor.SEED, net_seed: any = 1, theme: any = OwnerFloor.THEME): any {
     let p: any = new Party();
     p.n = players;
-    p.net = G.ext('OwnerFakeNet').new(players, net_seed, delay, jitter, loss);
+    p.net = new OwnerFakeNet(players, net_seed, delay, jitter, loss);
     let seat_mode: any = (present >= 0);
     let here: any = ((present < 0) ? players : present);
-    let all: any = G.ext('OwnerScenario').presets(players);
+    let all: any = OwnerScenario.presets(players);
     let initial: any = [];
     let members: any = [];
     for (let k = 0, $e2 = here; k < $e2; k++) {
-      initial.$append(G.idx(all, k));
+      initial.$append(all[k]);
       members.$append(k);
     }
     let r: any = OwnerFloor.run(players, level, monsters_level, seed, theme);
@@ -47,7 +49,7 @@ export class OwnerFloor extends G.GDObject {
       let late: any = (s >= here);
       let g: any = OwnerSession.make_game(r, initial, s, seat_mode, lead);
       let sess: any = new OwnerSession(g, s, (seat_mode ? DungeonRun.MAX_PARTY : players), p.net.endpoint(s), members, late, 0);
-      sess.roster = ((slot: any) => { return G.idx(all, slot); });
+      sess.roster = ((slot: any) => { return all[slot]; });
       p.sessions.$append(sess);
       p.navs.$append(new Navigator(g.map));
       p.gone.$append(late);
