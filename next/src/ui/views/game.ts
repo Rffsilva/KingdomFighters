@@ -12,6 +12,8 @@ import { AccountChest } from "../../sim/account_chest";
 import { LootItem } from "../../sim/loot_item";
 import { GearInstance } from "../../sim/gear_instance";
 import { StatRules } from "../../sim/stat_rules";
+import { AccountStore } from "../../game/account_store";
+import { loadSave, writeSave, type Save } from "../../client/local_save";
 import { Appearance } from "../../game/appearance";
 
 export interface Bundle { res: Record<string, any>; text: Record<string, string> }
@@ -37,11 +39,15 @@ export const res = (p: string): any => G.res(p);
 export const SLOT_NAMES = ["Weapon", "Helm", "Gloves", "Chest", "Pants"];
 export const STAT_NAMES = ["Strength", "Intelligence", "Precision", "Spirit", "Carry Weight", "Health points"];
 
-const STORE_KEY = "kf.menus.save.v1";
-
 export class Game {
-  sheet: any;
-  chest: any = new AccountChest();
+  /** Where the character and the chest live: the courtyard's Save (src/client/local_save.ts), so the menus and the courtyard share one browser save. */
+  constructor(private holder: Save = { sheet: new CharacterSheet(), chest: new AccountChest() }) {}
+  get sheet(): any { return this.holder.sheet; }
+  set sheet(v: any) { this.holder.sheet = v; }
+  get chest(): any { return this.holder.chest; }
+  set chest(v: any) { this.holder.chest = v; }
+  /** False for the dev gallery's demo save, which must not overwrite the player's. */
+  persist = true;
   config = res("res://data/sim_config.tres");
   rules: any = this.config.stat_rules ?? new StatRules();
   catalog = res("res://data/training_catalog.tres");
@@ -58,9 +64,6 @@ export class Game {
   /** Called after every change (the browser saves to storage). */
   onChange: () => void = () => {};
 
-  constructor(sheet?: any) {
-    this.sheet = sheet ?? new CharacterSheet();
-  }
   get kingdom(): any { return this.chest.realm; }
 
   /** The starting character of `archetypeId`: its gear, its fixed kit and the body Skills every class has. */
@@ -102,41 +105,23 @@ export class Game {
   gearOf(k: number): any { return k < 1 ? this.sheet.weapons[k] : this.sheet.armor[k - 1]; }
   place(k: number, item: any): void { if (k < 1) this.sheet.weapons[k] = item; else this.sheet.armor[k - 1] = item; }
 
-  // --- saving: the character as its own dictionary, the Armory and the Kingdom as the account's ---
-  toJSON(): any {
-    return { sheet: G.toPlain(this.sheet.to_dict(true)), gold: this.chest.gold, jewels: this.chest.jewels.slice(), pieces: this.chest.pieces.map(pieceOut), realm: G.toPlain(this.kingdom.to_dict()) };
-  }
-  changed(): void { this.onChange(); }
+  // --- saving: the same JSON the courtyard writes (character and account chest, the Kingdom inside it) ---
+  toJSON(): any { return { sheet: G.toPlain(this.sheet.to_dict(true)), chest: G.toPlain(AccountStore.to_dict(this.chest)) }; }
   save(): void {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(this.toJSON())); } catch { /* private mode: play on */ }
+    if (this.persist) writeSave(this.holder);
     this.onChange();
   }
-  static load(): Game | null {
-    try {
-      const raw = localStorage.getItem(STORE_KEY);
-      return raw ? Game.fromJSON(JSON.parse(raw)) : null;
-    } catch { return null; }
-  }
   static fromJSON(j: any): Game {
-    const g = new Game();
-    g.sheet = CharacterSheet.from_dict(G.fromPlain(j.sheet));
-    g.chest.gold = j.gold ?? 0;
-    g.chest.jewels = j.jewels ?? [0, 0, 0, 0, 0];
-    g.chest.pieces = (j.pieces ?? []).map(pieceIn);
-    if (j.realm) g.chest.realm = (res as any) && kingdomIn(j.realm);
-    return g;
+    const sheet = CharacterSheet.from_dict(G.fromPlain(j.sheet));
+    const chest = new AccountChest();
+    if (j.chest) AccountStore.from_dict(G.fromPlain(j.chest), chest);
+    return new Game({ sheet, chest });
   }
-}
-
-import { KingdomState } from "../../sim/kingdom_state";
-function kingdomIn(j: any): any { return KingdomState.from_dict(G.fromPlain(j)); }
-function pieceOut(p: any): any {
-  return { path: GearInstance.base_of(p.item).resource_path, rarity: p.rarity, attrs: p.attributes.slice(), level: p.gear_level, cut: p.cut };
-}
-function pieceIn(o: any): any {
-  const it = new LootItem(res(o.path), o.rarity, "");
-  it.attributes = o.attrs; it.gear_level = o.level; it.cut = o.cut ?? "";
-  return it;
+  /** The browser's saved game, if there is one. */
+  static load(): Game | null {
+    const s = loadSave();
+    return s ? new Game(s) : null;
+  }
 }
 
 /** Every class's body Skills (the free ones), as CharacterSheet.grant_free_skills does. */

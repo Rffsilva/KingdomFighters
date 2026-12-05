@@ -1,26 +1,27 @@
 import { h } from "../dom";
 import { sec } from "../kit";
 import type { Screen } from "../stack";
+import type { SettingsStore, SettingsValues } from "../views/settings";
 
-type Item = { k: string; kind: "toggle" | "slider"; v: number | boolean };
-/** Settings: one row per setting, picture-light (toggle or slider). A toggles, left / right moves a slider. */
-export function settings(): Screen {
-  const groups: Record<string, Item[]> = {
-    Sound: [{ k: "Music", kind: "slider", v: 0.3 }, { k: "Effects", kind: "slider", v: 0.8 }],
-    Play: [{ k: "Hints", kind: "toggle", v: true }, { k: "Auto Combo", kind: "toggle", v: false }, { k: "Screen shake", kind: "toggle", v: true }],
-    Screen: [{ k: "Fullscreen", kind: "toggle", v: false }, { k: "Big text", kind: "toggle", v: false }],
-  };
+type Item = { k: keyof SettingsValues; label: string; kind: "toggle" | "slider" };
+const GROUPS: Record<string, Item[]> = {
+  Sound: [{ k: "music", label: "Music", kind: "slider" }, { k: "effects", label: "Effects", kind: "slider" }],
+  Play: [{ k: "hints", label: "Hints", kind: "toggle" }, { k: "autoCombo", label: "Auto Combo", kind: "toggle" }, { k: "shake", label: "Screen shake", kind: "toggle" }],
+  Screen: [{ k: "fullscreen", label: "Fullscreen", kind: "toggle" }, { k: "bigText", label: "Big text", kind: "toggle" }],
+};
+/** Settings: one row per setting (toggle or slider), saved in the browser as you change them. A toggles, left / right moves a slider. */
+export function settings(store: SettingsStore): Screen {
   const el = h("div.col");
-  function render() {
-    el.replaceChildren(...Object.entries(groups).flatMap(([g, items]) => [sec(g), ...items.map((it) => {
-      const ctl = it.kind === "toggle" ? h("span.toggle" + (it.v ? ".on" : "")) : h("span.slider", null, h("i", { style: { width: `${(it.v as number) * 100}%` } }));
-      const row = h("button.setrow", { "data-f": true, onclick: () => { if (it.kind === "toggle") { it.v = !it.v; } else it.v = ((it.v as number) + 0.1) > 1.001 ? 0 : (it.v as number) + 0.1; render(); row.focus?.(); },
-        onkeydown: (e: KeyboardEvent) => { if (it.kind === "slider" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { it.v = Math.max(0, Math.min(1, (it.v as number) + (e.key === "ArrowRight" ? 0.1 : -0.1))); e.stopPropagation(); render(); } } },
-        h("span.k", null, it.k), ctl);
-      return row;
+  function render(focusKey?: string) {
+    el.replaceChildren(...Object.entries(GROUPS).flatMap(([g, items]) => [sec(g), ...items.map((it) => {
+      const v = store.values[it.k];
+      const ctl = it.kind === "toggle" ? h("span.toggle" + (v ? ".on" : "")) : h("span.slider", null, h("i", { style: { width: `${(v as number) * 100}%` } }));
+      return h("button.setrow", { "data-f": true, "data-k": it.k,
+        onclick: () => { if (it.kind === "toggle") store.set(it.k, !v as any); else store.set(it.k, ((v as number) + 0.1 > 1.001 ? 0 : (v as number) + 0.1) as any); render(it.k); },
+        onkeydown: (e: KeyboardEvent) => { if (it.kind === "slider" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.stopPropagation(); store.set(it.k, ((v as number) + (e.key === "ArrowRight" ? 0.1 : -0.1)) as any); render(it.k); } } },
+        h("span.k", null, it.label), ctl);
     })]));
-    const f = el.querySelector<HTMLElement>("[data-f]:focus");
-    if (!f) el.querySelector<HTMLElement>("[data-f]")?.focus();
+    (el.querySelector<HTMLElement>(`[data-k="${focusKey}"]`) ?? el.querySelector<HTMLElement>("[data-f]"))?.focus();
   }
   render();
   return { title: "Settings", el, hints: [{ key: "A", label: "Change" }, { key: "B", label: "Back" }] };

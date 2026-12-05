@@ -13,13 +13,8 @@ import { loadSave, newSheet, writeSave, type Save } from "../client/local_save";
 import type { Mode, Shell } from "../client/shell";
 import { h } from "../ui/dom";
 import type { Screen } from "../ui/stack";
-import { armory } from "../ui/screens/armory";
-import { creator } from "../ui/screens/creator";
-import { info } from "../ui/screens/info";
-import { castle } from "../ui/screens/kingdom";
-import { kingdoms } from "../ui/screens/lobby";
-import { bank, blacksmith, gambler, trainer, weaponMaster } from "../ui/screens/npcs";
-import { skillBook } from "../ui/screens/skills";
+import { Game } from "../ui/views/game";
+import { screensFor } from "../ui";
 import { Courtyard, type Spot } from "./courtyard";
 import { DungeonScene } from "./dungeon";
 
@@ -45,10 +40,10 @@ export function payChest(save: Save, d: DungeonScene): RunSummary {
   return { xp, levels, gold: Number(result.get("gold") ?? 0) + pickedGold, items, first, theme: String(run.theme.name), floor: run.floor_number(), deep: run.depth };
 }
 
-const SCREENS: Record<string, (shell: Shell) => Screen> = {
-  armory: () => armory(), book: (s) => skillBook(s.menu), blacksmith: () => blacksmith(), gambler: () => gambler(), kingdom_bank: () => bank(),
-  trainer: () => trainer(), weapon_master: () => weaponMaster(), throne: () => castle(), table: () => castle(), tree: () => castle(), roll: () => castle(),
-  helper: () => info(), wardrobe: () => creator(), online: (s) => kingdoms(s.menu),
+/** Which real-data menu each courtyard spot opens (src/ui/views): they read and write the mode's own save. */
+const SPOT_MENU: Record<string, string> = {
+  armory: "armory", book: "skillBook", blacksmith: "blacksmith", gambler: "gambler", kingdom_bank: "bank", trainer: "trainer", weapon_master: "weaponMaster",
+  throne: "castle", table: "castle", tree: "castle", roll: "castle", helper: "info", wardrobe: "creator", online: "kingdoms",
 };
 
 export class KingdomMode implements Mode {
@@ -164,8 +159,8 @@ export class KingdomMode implements Mode {
     const shell = this.shell;
     const open = (screen: Screen) => { shell.input.enabled = false; shell.menu.push(screen); };
     if (spot.id === "gatekeeper") return open(this.descent());
-    const make = SCREENS[spot.id];
-    if (make) return open(make(shell));
+    const menu = SPOT_MENU[spot.id];
+    if (menu) return open((screensFor(new Game(this.save), shell.menu) as Record<string, () => Screen>)[menu]());
     void sc;
     open({ title: spot.name, el: h("div.col", null, h("p", null, `${spot.name} is not built in the new client yet.`)), hints: [{ key: "B", label: "Back" }] });
   }

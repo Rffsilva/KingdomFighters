@@ -4,7 +4,7 @@ import type { Screen } from "../stack";
 import type { GearItem } from "../mock";
 import type { ArmoryData } from "../views/armory";
 
-const SLOT_ICON: Record<string, string> = { Weapon: "slots/weapon", Helm: "slots/helm", Gloves: "slots/gloves", Chest: "slots/chest", Pants: "slots/pants" };
+const SLOT_ICON: Record<string, string> = { Weapon: "slots/main_hand", Helm: "slots/helm", Gloves: "slots/gloves", Chest: "slots/chest", Pants: "slots/pants" };
 
 /** Armory: gear only. Three columns: worn slots, the choices (corner badge better / worse / locked), the compare card. */
 export function armory(data: ArmoryData): Screen {
