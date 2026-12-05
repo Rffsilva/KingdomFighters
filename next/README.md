@@ -15,3 +15,10 @@ godot --headless --path .. --script res://tools/trace_dump.gd -- walk test/trace
 
 ## Data (`npm run data`)
 `tools/export_data.gd` writes every `.tres` under `res://data` to `next/data/<path>.json` (2,591 files, 16 MB, not committed). Shape: a resource is `{"$class": "ActionData", "$path": "res://data/...", <every stored property as a key>}`; a resource in its own file is `{"$ref": "res://..."}`; `Vector2i` is `{"$v2i":[x,y]}`, `Vector2` `{"$v2":[x,y]}`, `Rect2i` `{"$r2i":[x,y,w,h]}`, `Color` `{"$color":"#rrggbbaa"}`; enums are integers; packed arrays are arrays. Shared integer helpers: `src/util/int.ts`.
+
+## Menus (DOM over the canvas): `src/ui/`
+All game menus are HTML and CSS over the Pixi canvas, not Pixi drawing. Dev page: `npm run dev`, then `/menus.html#armory` (also `skillBook`, `skillTree`, `castle`, `kingdoms`, `party`, `settings`, `landing`). Screenshots of all: `node tools/menu_shots.cjs <dir>` with the dev server on port 5199.
+- `stack.ts`: `MenuStack` (windows, back, hint footer that switches between keyboard and pad glyphs). `nav.ts`: spatial focus for arrows, d-pad, left stick; A / B / LB / RB / Start; the pointer moving onto a `[data-f]` control focuses it. Mark every control `data-f`.
+- `kit.ts`: compare card (worn → new, green up / red down, have / need chips), tabs, bars. `theme.css`: ink and gold from `art/style/kingdom.tres`.
+- `screens/`: armory (gear only), skills (Skill book stand, Skill tree), kingdom (castle), lobby (Online Kingdoms, party), settings. They take plain view-model data (`mock.ts` stands in until the Phase 1 data layer); a screen never reads the sim.
+- Rules kept from the Godot menus: one job per NPC, pictures first, details on focus, few words, mouse + pad + keyboard + touch.
