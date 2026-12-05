@@ -3,11 +3,20 @@
 import { Application, Assets, Container, Sprite, Texture, TilingSprite } from "pixi.js";
 import { MoveSim, FACING_VECTORS, type Input } from "./sim";
 
+// Settings: the query string (?n=300&renderer=webgpu) or, where a page may not have one (the artifact viewer), the hash (#n300, #webgpu).
 const q = new URLSearchParams(location.search);
-const N = Number(q.get("n") ?? 30);
-const PREF = (q.get("renderer") ?? "webgl") as "webgl" | "webgpu";
+const hashN = /n(\d+)/.exec(location.hash)?.[1];
+const N = Number(q.get("n") ?? hashN ?? 30);
+const PREF = (q.get("renderer") ?? (location.hash.includes("webgpu") ? "webgpu" : "webgl")) as "webgl" | "webgpu";
 const SCALE = 0.5;
 const hud = document.getElementById("hud")!;
+const bar = document.getElementById("bar")!;
+for (const [label, hash] of [["30", "n30"], ["100", "n100"], ["300", "n300"], ["600", "n600"], ["300 webgpu", "n300-webgpu"]]) {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.onclick = () => { try { location.hash = hash; location.reload(); } catch { /* a viewer may refuse */ } };
+  bar.appendChild(b);
+}
 const t0 = performance.now();
 
 // The Godot facing index -> the drawn direction (5 drawn, 3 mirrored) like the game's character painter.
