@@ -7,7 +7,12 @@
   "scripts": {
     "test": "vitest run",
     "dev": "vite",
+<<<<<<< HEAD
     "build": "vite build"
+=======
+    "build": "vite build",
+    "data": "godot --headless --path .. --script res://tools/export_data.gd -- $PWD/data"
+>>>>>>> origin/main
   },
   "devDependencies": {
     "typescript": "^5.6.0",
