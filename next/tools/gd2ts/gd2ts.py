@@ -899,7 +899,8 @@ class ClassEmitter:
             else:
                 self.w('for (let %s = %s, %s = %s; %s < %s; %s++) {' % (v, lo, e1, hi, v, e1, v))
             self.indent += 1
-            self.scopes.append({st.var: INT})
+            nn = len(a) == 1 or (it.args[0].kind == 'num' and it.args[0].v >= 0 and (len(a) == 2 or (it.args[2].kind == 'num' and it.args[2].v > 0)))
+            self.scopes.append({st.var: INT, '#nn:' + st.var: nn})
             self.emit_block(st.body)
             self.scopes.pop()
             self.indent -= 1
@@ -922,7 +923,7 @@ class ClassEmitter:
         if st.type:
             et = self.g.resolve_type(norm_type(st.type), self.ci)
         self.indent += 1
-        self.scopes.append({st.var: et})
+        self.scopes.append({st.var: et, '#nn:' + st.var: t == INT})
         self.emit_block(st.body)
         self.scopes.pop()
         self.indent -= 1
@@ -992,7 +993,7 @@ class ClassEmitter:
                 return self.assign_to(tgt.obj, nv)
             if ot == DICT:
                 return '%s.set(%s, %s)' % (self.expr(tgt.obj), self.q(tgt.name), rhs)
-            if ot is None and (tgt.name not in self.g.all_members or getattr(self.ci, 'extra', False)) and tgt.name not in ('x', 'y', 'position', 'size', 'end'):
+            if ot is None:
                 return 'G.setmem(%s, %s, %s)' % (self.expr(tgt.obj), self.q(tgt.name), rhs)
             if ot is None and tgt.name in ('x', 'y') and tgt.name not in self.g.all_members:
                 return 'G.setmem(%s, %s, %s)' % (self.expr(tgt.obj), self.q(tgt.name), rhs)
@@ -1000,6 +1001,8 @@ class ClassEmitter:
         if k == 'index':
             ot = self.type_of(tgt.obj)
             if is_arr(ot):
+                if not self.nonneg(tgt.idx):
+                    return 'G.setidx(%s, %s, %s)' % (self.expr(tgt.obj), self.expr(tgt.idx), rhs)
                 return '%s[%s] = %s' % (self.expr(tgt.obj), self.expr(tgt.idx), rhs)
             if ot == DICT:
                 return '%s.set(%s, %s)' % (self.expr(tgt.obj), self.expr(tgt.idx), rhs)
@@ -1079,7 +1082,7 @@ class ClassEmitter:
             return '%s.%s' % (o, self.mangle_member(name, True))
         if ot == DICT and not write:
             return '%s.get(%s)' % (o, self.q(name))
-        if ot is None and (name not in self.g.all_members or getattr(self.ci, 'extra', False)) and name not in ('x', 'y', 'position', 'size', 'end') and not write:
+        if ot is None and not write:
             self.g.stats['unknown_attr'] += 1
             self.g.unknown_log.append((self.ci.name, name))
             return 'G.mem(%s, %s)' % (o, self.q(name))
@@ -1088,6 +1091,29 @@ class ClassEmitter:
             if r and r[1] == 'var' and (r[2][1] or r[2][2]):
                 return '%s.%s' % (o, self.mangle_member(name, True))
         return '%s.%s' % (o, ident(name))
+
+    def nonneg(self, e):
+        k = e.kind
+        if k == 'num':
+            return not e.isfloat and e.v >= 0
+        if k == 'paren':
+            return self.nonneg(e.e)
+        if k == 'name':
+            for sc in reversed(self.scopes):
+                if e.id in sc:
+                    return bool(sc.get('#nn:' + e.id))
+            return False
+        if k == 'bin' and e.op in ('+', '*', '/'):
+            return self.nonneg(e.l) and self.nonneg(e.r)
+        if k == 'bin' and e.op == '%':
+            return self.nonneg(e.l)
+        if k == 'call' and e.fn.kind == 'name' and e.fn.id in ('maxi', 'max', 'absi', 'abs', 'posmod'):
+            return e.fn.id in ('absi', 'abs', 'posmod') or any(self.nonneg(a) for a in e.args)
+        if k == 'call' and e.fn.kind == 'attr' and e.fn.name in ('size', 'length', 'count'):
+            return True
+        if k == 'ternary':
+            return self.nonneg(e.a) and self.nonneg(e.b)
+        return False
 
     def cond(self, e):
         """An expression used as a condition: GDScript truthiness."""
@@ -1109,6 +1135,8 @@ class ClassEmitter:
         if k == 'num':
             if e.isfloat:
                 return repr(e.v)
+            if abs(e.v) > 9007199254740991:
+                return '%dn' % e.v  # beyond 2^53 a number literal would round: a BigInt literal, which G.imul and the bit ops take
             return str(e.v)
         if k == 'str':
             return self.q(e.v)
@@ -1150,7 +1178,7 @@ class ClassEmitter:
         if k == 'index':
             ot = self.type_of(e.obj)
             if is_arr(ot):
-                if (e.idx.kind == 'unary' and e.idx.op == '-') or (e.obj.kind == 'attr' and e.obj.name == 'VECTORS'):  # Godot reads a[-1] as the last item (a facing of -1 is none)
+                if not self.nonneg(e.idx):
                     return 'G.at(%s, %s)' % (self.expr(e.obj), self.expr(e.idx))
                 return '%s[%s]' % (self.expr(e.obj), self.expr(e.idx))
             if ot == DICT:
@@ -1230,6 +1258,11 @@ class ClassEmitter:
             if lt == STR or (l.kind == 'str'):
                 return 'G.fmt(%s, %s)' % (self.expr(l), self.expr(r))
             if lt == INT and rt == INT:
+                ll = l
+                while ll.kind == 'paren':
+                    ll = ll.e
+                if ll.kind == 'call' or (ll.kind == 'bin' and ll.op in ('&', '|', '^', '<<', '>>', '*')):
+                    return 'G.imod(%s, %s)' % (self.expr(l), self.expr(r))  # a hash result may be a BigInt
                 return '(%s %% %s)' % (self.expr(l), self.expr(r))
             if lt in (INT, FLOAT) and rt in (INT, FLOAT):
                 return '(%s %% %s)' % (self.expr(l), self.expr(r))
@@ -1275,6 +1308,8 @@ class ClassEmitter:
             if self.lookup_local(nm) is not KeyError:
                 return '%s(%s)' % (ident(nm), ', '.join(self.expr(a) for a in args))
             r = self.g.find_member(self.ci.name, nm)
+            if nm == 'load':
+                r = None  # a bare load("...") is always the global one (no sim class calls its own load(state) bare)
             if r and r[1] == 'func' and self.static_ctx and not r[2].static:
                 r = None  # a static func cannot call an instance method: the global of that name is meant (load)
             if r:
@@ -1322,9 +1357,13 @@ class ClassEmitter:
             if isinstance(ot, str) and ot in self.g.classes:
                 r = self.g.find_member(ot, name)
                 if r and r[1] == 'func':
-                    return '%s.%s(%s)' % (o, self.mangle_member(name, r[2].static), a)
+                    if r[2].static:
+                        return '%s.%s(%s)' % (self.cls_ref(r[0].name), self.mangle_member(name, True), a)
+                    return '%s.%s(%s)' % (o, self.mangle_member(name, False), a)
             if name == 'new' and isinstance(ot, tuple):
                 return 'new %s(%s)' % (o, a)
+            if name == 'new':
+                return 'new (%s)(%s)' % (o, a)
             if name == 'get_class':
                 return 'G.get_class(%s)' % o
             if name == 'has_method':
@@ -1384,8 +1423,10 @@ class ClassEmitter:
             return 'G.rect2i(%s)' % j
         if nm in ('PackedInt32Array', 'PackedByteArray', 'PackedStringArray', 'PackedInt64Array', 'PackedFloat32Array', 'PackedVector2Array', 'Array'):
             return 'G.packed(%s)' % j
+        if nm == 'Dictionary_':
+            return j
         if nm == 'Dictionary':
-            return 'new G.GDDict()'
+            return ('G.dict_cast(%s)' % j) if a else 'new G.GDDict()'
         if nm in ('StringName', 'String', 'NodePath'):
             return 'G.str(%s)' % j
         if nm == 'Color':
@@ -1464,7 +1505,7 @@ def main():
         for er in errors[:80]:
             print('  ERR', er)
         return
-    reg = ['// GENERATED by gd2ts: every script class by name, for the data loader.', '// @ts-nocheck']
+    reg = ['// GENERATED by gd2ts: every script class by name, for the data loader.', '// @ts-nocheck', "import './externals';"]
     for name, ci in sorted(g.classes.items()):
         reg.append("import { %s } from './%s';" % (name, ci.stem))
     reg.append('export const CLASSES: Record<string, any> = { %s };' % ', '.join(sorted(g.classes)))

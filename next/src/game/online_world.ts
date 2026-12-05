@@ -35,8 +35,8 @@ export class OnlineWorld extends G.GDObject {
   _spawn(id: any, pos: any, facing: any): any {
     let stats: any = OnlineWorld.replica_stats(G.mem(this.link.remotes.get(id), 'sheet'), this._presets, this._base);
     let index: any = this.sim.add_fighter(stats, V2i.ZERO, facing);
-    this.sim.fighters[index].pos = pos;
-    this._fighters.set(id, this.sim.fighters[index]);
+    G.at(this.sim.fighters, index).pos = pos;
+    this._fighters.set(id, G.at(this.sim.fighters, index));
   }
   static replica_stats(sheet: any, presets: any, base: any): any {
     let stats: any = sheet.to_preset(presets, base);
@@ -74,7 +74,7 @@ export class OnlineWorld extends G.GDObject {
     inputs.$resize(this.sim.fighters.$size());
     inputs[0] = mine;
     for (const id of this._fighters.keys()) {
-      inputs[this.sim.fighters.$find(this._fighters.get(id))] = NetInput.unpack(this.link.pull_input(id));
+      G.setidx(inputs, this.sim.fighters.$find(this._fighters.get(id)), NetInput.unpack(this.link.pull_input(id)));
     }
     this.sim.step(inputs);
     for (const id of this._fighters.keys()) {

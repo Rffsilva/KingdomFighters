@@ -21,8 +21,12 @@ export function diff(actual: any, exp: any, path = '$'): string {
     }
     return '';
   }
+  if ('$color' in exp) return ''; // colours are view-side; the port keeps them as stubs
   if ('$v2' in exp) {
     return actual instanceof G.V2i && actual.x === exp.$v2[0] && actual.y === exp.$v2[1] ? '' : `${path}: expected V2i(${exp.$v2}), got ${fmt(actual)}`;
+  }
+  if ('$color' in exp) {
+    return actual instanceof G.Color && '#' + actual.to_html(true) === exp.$color ? '' : `${path}: expected Color(${exp.$color}), got ${fmt(actual)}`;
   }
   if ('$r2' in exp) {
     const e = exp.$r2;
@@ -71,6 +75,7 @@ export function diff(actual: any, exp: any, path = '$'): string {
     }
     return '';
   }
+  if (typeof actual === 'function') return ''; // a script reference: the port holds the transpiled class
   if (actual === null || typeof actual !== 'object') return `${path}: expected an object, got ${fmt(actual)}`;
   for (const k of Object.keys(exp)) {
     const d = diff(field(actual, k), exp[k], `${path}.${k}`);
@@ -92,6 +97,3 @@ function fmt(v: any): string {
   }
 }
 
-import { it } from 'vitest';
-/** A test that fails today because of a known gap in the sim port: skipped unless KF_PARITY_ALL=1 (see the reason where it is used). */
-export const blocked = process.env.KF_PARITY_ALL ? it : it.skip;

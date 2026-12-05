@@ -43,7 +43,7 @@ export class OwnerScenario extends G.GDObject {
         room = r;
       }
     }
-    let at: any = g.map.tile_to_px(g.map.rooms[room].get('rect').$get_center());
+    let at: any = g.map.tile_to_px(G.at(g.map.rooms, room).get('rect').$get_center());
     for (let k = 0, $e4 = players; k < $e4; k++) {
       g.sim.fighters[k].pos = (at.add(new V2i((((k % 4)) * 40), ((Math.trunc(k / 4)) * 40)))).mul(CombatSim.UNITS_PER_PX);
     }
@@ -53,11 +53,11 @@ export class OwnerScenario extends G.GDObject {
     let input: any = new SimInput();
     input.auto_flags = AutoFlags.ALL;
     let sim: any = g.sim;
-    let me: any = sim.fighters[own];
+    let me: any = G.at(sim.fighters, own);
     let best: any = (-1);
     let best_gap: any = 0;
     for (let i = players, $e5 = sim.fighters.$size(); i < $e5; i++) {
-      let m: any = sim.fighters[i];
+      let m: any = G.at(sim.fighters, i);
       if (((m.status === FighterState.Status.KO) || m.dormant)) {
         continue;
       }
@@ -68,7 +68,7 @@ export class OwnerScenario extends G.GDObject {
       }
     }
     if (((best >= 0) && (best_gap > 24))) {
-      let d: any = sim.fighters[best].pos.sub(me.pos);
+      let d: any = G.at(sim.fighters, best).pos.sub(me.pos);
       input.move_dir = Facing.from_offset(d.x, d.y);
     }
     let h: any = G.band(G.iadd(G.iadd(G.imul(G.iadd(tick, G.imul(own, 31)), 2654435761), G.imul(own, 40503)), 17), 2147483647);
@@ -78,7 +78,7 @@ export class OwnerScenario extends G.GDObject {
   static living_monsters(g: any, players: any): any {
     let n: any = 0;
     for (let i = players, $e7 = g.sim.fighters.$size(); i < $e7; i++) {
-      if (((g.sim.fighters[i].status !== FighterState.Status.KO) && !g.sim.fighters[i].dormant)) {
+      if (((G.at(g.sim.fighters, i).status !== FighterState.Status.KO) && !G.at(g.sim.fighters, i).dormant)) {
         n = (n + 1);
       }
     }

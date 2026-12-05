@@ -96,10 +96,10 @@ export class DungeonRewards extends G.GDObject {
   }
   static _sheet(vault: any, slot: any): any {
     let slots: any = vault.get('roster').$get('slots', []);
-    if ((((slot < 0) || (slot >= slots.$size())) || !G.is_type(slots[slot], 'Dictionary'))) {
+    if ((((slot < 0) || (slot >= slots.$size())) || !G.is_type(G.at(slots, slot), 'Dictionary'))) {
       return null;
     }
-    return CharacterSheet.from_dict(slots[slot]);
+    return CharacterSheet.from_dict(G.at(slots, slot));
   }
   static _put_sheet(vault: any, slot: any, sheet: any): any {
     sheet.saved_at = G.int(G.Time.get_unix_time_from_system());

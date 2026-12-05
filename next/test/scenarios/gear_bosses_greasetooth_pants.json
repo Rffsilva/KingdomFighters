@@ -1,0 +1,52 @@
+{
+ "seed": 2026,
+ "ticks": 700,
+ "input_seed": 67,
+ "hold": 14,
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/cleric_penitent_lash.tres",
+   "pos": [
+    -300,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30,
+   "pants": "res://data/armor/bosses/greasetooth_pants.tres",
+   "max_health": 20000,
+   "infinite": true
+  },
+  {
+   "kind": "soldier",
+   "race": "goblin",
+   "unit": "champion",
+   "level": 25,
+   "pos": [
+    280,
+    -40
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "orc",
+   "unit": "grunt",
+   "level": 25,
+   "pos": [
+    340,
+    50
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "gear_bosses_greasetooth_pants"
+}

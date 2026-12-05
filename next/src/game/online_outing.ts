@@ -111,7 +111,7 @@ export class OnlineOuting extends G.GDObject {
     }
     this.session.outgoing.$clear();
     for (const owed of this.session.snapshots) {
-      this.link.send_descent_state(this.seat_ids[owed.get('side')], this.game.pack(owed.get('state')));
+      this.link.send_descent_state(G.at(this.seat_ids, owed.get('side')), this.game.pack(owed.get('state')));
     }
     this.session.snapshots.$clear();
     return advanced;
@@ -152,7 +152,7 @@ export class OnlineOuting extends G.GDObject {
       return;
     }
     this.left.$append(id);
-    this.seat_ids[s] = (-1);
+    G.setidx(this.seat_ids, s, (-1));
     if ((this.owner != null)) {
       if (!this.owner.joining) {
         this.owner.peer_left(s);
@@ -164,14 +164,14 @@ export class OnlineOuting extends G.GDObject {
     }
   }
   _on_joined(run_number: any, seat: any, id: any, frame: any, provider: any): any {
-    if ((((run_number !== this.run_id) || (id === this.link.my_id)) || (this.seat_ids[seat] >= 0))) {
+    if ((((run_number !== this.run_id) || (id === this.link.my_id)) || (G.at(this.seat_ids, seat) >= 0))) {
       return;
     }
-    this.seat_ids[seat] = id;
+    G.setidx(this.seat_ids, seat, id);
     this.left.$erase(id);
     let sheet: any = this.sheet_of(id);
-    this.seat_names[seat] = sheet.name;
-    this.seat_levels[seat] = sheet.level;
+    G.setidx(this.seat_names, seat, sheet.name);
+    G.setidx(this.seat_levels, seat, sheet.level);
     this._stats.set(seat, WorldGame.stats_of(sheet));
     if ((this.owner != null)) {
       return;
@@ -187,8 +187,8 @@ export class OnlineOuting extends G.GDObject {
       this.called_off = true;
       return;
     }
-    if ((this.seat_ids[seat] === id)) {
-      this.seat_ids[seat] = (-1);
+    if ((G.at(this.seat_ids, seat) === id)) {
+      G.setidx(this.seat_ids, seat, (-1));
     }
     if ((this.owner != null)) {
       if (!this.owner.joining) {
@@ -281,7 +281,7 @@ export class OnlineOuting extends G.GDObject {
       this._stats.set(k, WorldGame.stats_of(sheet));
       sheets.$append((joining ? null : sheet));
     }
-    let world_run: any = new WorldRun(WorldRun.ALL[G.clamp(this.region, 0, (WorldRun.ALL.$size() - 1))], this.seed_value, this.monster_level);
+    let world_run: any = new WorldRun(G.at(WorldRun.ALL, G.clamp(this.region, 0, (WorldRun.ALL.$size() - 1))), this.seed_value, this.monster_level);
     this.link.release_listeners();
     if (PartyNet.use_owner()) {
       this._start_owner(joining, sheets, world_run, G.int(setup.$get('made_for', 1)));

@@ -36,11 +36,11 @@ export class DungeonGame extends G.GDObject {
     this.sim.step(inputs);
   }
   place_of(seat: any): any {
-    let f: any = this.sim.fighters[this.runner.players[seat]];
+    let f: any = G.at(this.sim.fighters, G.at(this.runner.players, seat));
     return new G.V3i(f.pos.x, f.pos.y, f.facing);
   }
   put(seat: any, place: any): any {
-    let f: any = this.sim.fighters[this.runner.players[seat]];
+    let f: any = G.at(this.sim.fighters, G.at(this.runner.players, seat));
     f.pos = new V2i(place.x, place.y);
     f.facing = place.z;
   }
@@ -114,15 +114,15 @@ export class DungeonGame extends G.GDObject {
     }
   }
   _vacate(seat: any): any {
-    let fighter: any = this.sim.fighters[this.runner.players[seat]];
-    let blank: any = new FighterState(this._empty[seat], this.sim.rules);
+    let fighter: any = G.at(this.sim.fighters, G.at(this.runner.players, seat));
+    let blank: any = new FighterState(G.at(this._empty, seat), this.sim.rules);
     blank.pos = this._away().mul(CombatSim.UNITS_PER_PX);
     blank.facing = 2;
     StateUtil.write(fighter, StateUtil.read(blank));
     this.runner.set_seated(seat, false);
   }
   _sit(seat: any, stats: any): any {
-    let fighter: any = this.sim.fighters[this.runner.players[seat]];
+    let fighter: any = G.at(this.sim.fighters, G.at(this.runner.players, seat));
     let fresh: any = new FighterState(stats, this.sim.rules);
     fresh.pos = this._arrival(seat).mul(CombatSim.UNITS_PER_PX);
     fresh.facing = 2;
@@ -131,14 +131,14 @@ export class DungeonGame extends G.GDObject {
   }
   _arrival(seat: any): any {
     for (const p of this.runner.seated_players()) {
-      if (((p !== this.runner.players[seat]) && (this.sim.fighters[p].status !== FighterState.Status.KO))) {
-        return this.sim.fighters[p].pos.div(CombatSim.UNITS_PER_PX).add(new V2i((DungeonGame.BESIDE_PX * ((seat + 1))), 0));
+      if (((p !== G.at(this.runner.players, seat)) && (G.at(this.sim.fighters, p).status !== FighterState.Status.KO))) {
+        return G.at(this.sim.fighters, p).pos.div(CombatSim.UNITS_PER_PX).add(new V2i((DungeonGame.BESIDE_PX * ((seat + 1))), 0));
       }
     }
     if ((this.rally.x >= 0)) {
       return this.rally;
     }
-    return this.map.tile_to_px(this.map.start_tiles[(seat % this.map.start_tiles.$size())]);
+    return this.map.tile_to_px(G.at(this.map.start_tiles, (seat % this.map.start_tiles.$size())));
   }
   pack(saved: any): any {
     return StateCodec.pack(G.dict([['sim', saved.get('sim')], ['runner', saved.get('runner')]]));
@@ -148,8 +148,8 @@ export class DungeonGame extends G.GDObject {
   }
   party_spot(): any {
     for (const p of this.runner.seated_players()) {
-      if ((this.sim.fighters[p].status !== FighterState.Status.KO)) {
-        return this.sim.fighters[p].pos.div(CombatSim.UNITS_PER_PX);
+      if ((G.at(this.sim.fighters, p).status !== FighterState.Status.KO)) {
+        return G.at(this.sim.fighters, p).pos.div(CombatSim.UNITS_PER_PX);
       }
     }
     return new V2i((-1), (-1));
@@ -233,7 +233,7 @@ export class DungeonGame extends G.GDObject {
     w.set('counted', counted);
     let added: any = new G.GDDict();
     for (let i = this.base_fighters, $e6 = this.sim.fighters.$size(); i < $e6; i++) {
-      let f: any = this.sim.fighters[i];
+      let f: any = G.at(this.sim.fighters, i);
       let spawned: any = this.runner._spawn_of.$has(i);
       added.set(i, G.dict([['from', (spawned ? 0 : 1)], ['recipe', (spawned ? this.runner._spawn_of.get(i) : this.runner._made.$get(i, new G.GDDict()))], ['x', f.pos.x], ['y', f.pos.y], ['facing', f.facing], ['dormant', f.dormant]]));
     }
@@ -280,7 +280,7 @@ export class DungeonGame extends G.GDObject {
       let entry: any = added.get(i);
       if ((i >= this.sim.fighters.$size())) {
         let stats: any = DungeonRunner.monster_stats(this.run.theme, entry.get('recipe'), this.runner.curses);
-        let f: any = this.sim.fighters[this.sim.add_fighter(stats, V2i.ZERO, entry.get('facing'))];
+        let f: any = G.at(this.sim.fighters, this.sim.add_fighter(stats, V2i.ZERO, entry.get('facing')));
         f.pos = new V2i(entry.get('x'), entry.get('y'));
         f.dormant = entry.get('dormant');
       }
@@ -340,7 +340,7 @@ export class DungeonGame extends G.GDObject {
     }
     this.runner = new DungeonRunner(this.map, this.run.theme, this.sim, players);
     for (let i = presets.$size(), $e11 = seats; i < $e11; i++) {
-      this.runner.seated[i] = false;
+      G.setidx(this.runner.seated, i, false);
     }
     this.base_fighters = this.sim.fighters.$size();
   }

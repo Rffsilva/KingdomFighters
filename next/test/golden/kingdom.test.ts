@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import * as G from '../../src/gd/runtime';
 import { KingdomState } from '../../src/sim/kingdom_state';
 import { haveData, setup } from '../game/setup';
-import { blocked, diff } from './compare';
+import { diff } from './compare';
 import { loadGolden } from './load';
 
 const CONFIGS: Record<string, string> = {
@@ -27,8 +27,7 @@ describe.skipIf(!haveData)('KingdomState parity', () => {
   const golden = loadGolden('kingdom');
   beforeAll(() => setup());
   golden.scenarios.forEach((sc: any, n: number) => {
-    // Blocked: gd2ts drops the Dictionary(x) cast (castle_config.gd cost_of), so building costs are 0.
-    blocked(`scenario ${n} (seed ${sc.seed}) follows Godot op by op`, () => {
+    it(`scenario ${n} (seed ${sc.seed}) follows Godot op by op`, () => {
       const st: any = new KingdomState();
       let check = 0;
       for (let i = 0; i < sc.ops.length; i++) {

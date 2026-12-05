@@ -32,7 +32,7 @@ export class OwnerModes extends G.GDObject {
   static readonly KINDS: any = ['barbarian', 'ranger', 'cleric', 'wizard', 'assassin', 'monk', 'crusader', 'druid'];
   static readonly SIEGE_KIT: any = G.dict([['army', G.dict([['grunt', 20], ['champion', 6], ['archer', 6], ['elite', 2]])], ['gate', 100], ['bonus', 0], ['archers', 0], ['sworn', []]]);
   static sheet(k: any): any {
-    return SurvivorCards.sample_character(OwnerModes.KINDS[(k % OwnerModes.KINDS.$size())], OwnerModes.PLAYER_LEVEL);
+    return SurvivorCards.sample_character(G.at(OwnerModes.KINDS, (k % OwnerModes.KINDS.$size())), OwnerModes.PLAYER_LEVEL);
   }
   static short_config(ticks: any = 900, alive: any = 0): any {
     let c: any = OwnerModes.RUN_CONFIG.$duplicate();
@@ -73,7 +73,7 @@ export class OwnerModes extends G.GDObject {
       g.run.log_party = true;
       g.sim.scripted_monsters = (s !== 0);
       let sess: any = new OwnerSession(g, s, SurvivorGame.SEATS, p.net.endpoint(s), members, late, 0);
-      sess.roster = ((slot: any) => { return all[slot]; });
+      sess.roster = ((slot: any) => { return G.at(all, slot); });
       sess.snapshot_budget = OnlineSurvivors.SNAPSHOT_BUDGET;
       sess.relevance_px = OnlineSurvivors.RELEVANCE_PX;
       sess.world_every = OnlineSurvivors.WORLD_EVERY;
@@ -106,13 +106,13 @@ export class OwnerModes extends G.GDObject {
       g.sim.owner_lead_ticks = OwnerSession.DEFAULT_LEAD;
       g.sim.scripted_monsters = (s !== 0);
       if (!late) {
-        let at: any = g.map.camps[camp].get('center');
+        let at: any = G.at(g.map.camps, camp).get('center');
         for (let k = 0, $e7 = here; k < $e7; k++) {
           g.sim.fighters[k].pos = (at.add(new V2i((60 * k), 380))).mul(CombatSim.UNITS_PER_PX);
         }
       }
       let sess: any = new OwnerSession(g, s, WorldGame.SEATS, p.net.endpoint(s), members, late, 0);
-      sess.roster = ((slot: any) => { return ((slot < stats.$size()) ? stats[slot] : null); });
+      sess.roster = ((slot: any) => { return ((slot < stats.$size()) ? G.at(stats, slot) : null); });
       sess.world_every = OnlineOuting.WORLD_EVERY;
       OwnerModes._add(p, sess, g, late);
     }
@@ -154,7 +154,7 @@ export class OwnerModes extends G.GDObject {
       g.sim.scripted_monsters = (s !== 0);
       g.sim.owner_far_px = OnlineSiege.FAR_PX;
       let sess: any = new OwnerSession(g, s, BattleGame.SEATS, p.net.endpoint(s), members, late, 0);
-      sess.roster = ((slot: any) => { return ((slot < stats.$size()) ? stats[slot] : null); });
+      sess.roster = ((slot: any) => { return ((slot < stats.$size()) ? G.at(stats, slot) : null); });
       sess.world_every = OnlineSiege.WORLD_EVERY;
       sess.snapshot_budget = OnlineSiege.SNAPSHOT_BUDGET;
       sess.relevance_px = OnlineSiege.RELEVANCE_PX;
@@ -196,21 +196,21 @@ export class OwnerModes extends G.GDObject {
     }
   }
   static arrive(p: any, s: any): any {
-    p.gone[s] = false;
+    G.setidx(p.gone, s, false);
   }
   static bot(g: any, s: any): any {
     let input: any = new SimInput();
     input.auto_flags = AutoFlags.ALL;
     let sim: any = G.mem(g, 'sim');
     let own: any = G.idx(G.mem(G.mem(g, 'runner'), 'players'), s);
-    let me: any = sim.fighters[own];
+    let me: any = G.at(sim.fighters, own);
     me.mana_milli = (me.max_mana() * 1000);
     let seats: any = G.mem(G.mem(g, 'runner'), 'players').$size();
     let best: any = (-1);
     let best_gap: any = 0;
     let siege_game: any = (g instanceof BattleGame);
     for (let i = seats, $e13 = sim.fighters.$size(); i < $e13; i++) {
-      let m: any = sim.fighters[i];
+      let m: any = G.at(sim.fighters, i);
       if (((m.status === FighterState.Status.KO) || ((m.dormant && (best >= 0))))) {
         continue;
       }
@@ -227,13 +227,13 @@ export class OwnerModes extends G.GDObject {
       }
     }
     if ((((g instanceof SurvivorGame) && (G.mem(G.mem(g, 'runner'), 'last_boss') > 0)) && (G.mem(G.mem(g, 'runner'), 'last_boss') < sim.fighters.$size()))) {
-      if ((sim.fighters[G.mem(G.mem(g, 'runner'), 'last_boss')].status !== FighterState.Status.KO)) {
+      if ((G.at(sim.fighters, G.mem(G.mem(g, 'runner'), 'last_boss')).status !== FighterState.Status.KO)) {
         best = G.mem(G.mem(g, 'runner'), 'last_boss');
-        best_gap = sim.gap_px(me, sim.fighters[best]);
+        best_gap = sim.gap_px(me, G.at(sim.fighters, best));
       }
     }
     if (((best >= 0) && (best_gap > 24))) {
-      let d: any = sim.fighters[best].pos.sub(me.pos);
+      let d: any = G.at(sim.fighters, best).pos.sub(me.pos);
       input.move_dir = Facing.from_offset(d.x, d.y);
     }
     if (((g instanceof SurvivorGame) && !G.truthy(G.idx(G.mem(g, 'hands'), s).$is_empty()))) {
@@ -248,12 +248,12 @@ export class OwnerModes extends G.GDObject {
   }
   static done(p: any, s: any): any {
     if ((p.kind === 'siege')) {
-      return G.mem(p.games[s], 'runner').is_over();
+      return G.mem(G.at(p.games, s), 'runner').is_over();
     }
     if ((p.kind === 'survivors')) {
-      return (G.truthy(G.mem(G.mem(p.games[s], 'run'), 'won')) || G.truthy(G.mem(G.mem(p.games[s], 'run'), 'fell')));
+      return (G.truthy(G.mem(G.mem(G.at(p.games, s), 'run'), 'won')) || G.truthy(G.mem(G.mem(G.at(p.games, s), 'run'), 'fell')));
     }
-    return (G.eq(G.mem(G.idx(G.mem(G.mem(p.games[s], 'runner'), 'camps'), 0), 'state'), WorldRunner.Camp.CLEARED) || G.truthy(G.mem(G.mem(p.games[s], 'runner'), 'failed')));
+    return (G.eq(G.mem(G.idx(G.mem(G.mem(G.at(p.games, s), 'runner'), 'camps'), 0), 'state'), WorldRunner.Camp.CLEARED) || G.truthy(G.mem(G.mem(G.at(p.games, s), 'runner'), 'failed')));
   }
   static monsters_alive(g: any): any {
     let n: any = 0;

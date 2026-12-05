@@ -1,0 +1,93 @@
+{
+ "seed": 1100,
+ "ticks": 900,
+ "input_seed": 131,
+ "hold": 12,
+ "cuts": [
+  8,
+  14,
+  20,
+  36,
+  52,
+  68,
+  84,
+  92
+ ],
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/assassin_gloamfrost_spellblade.tres",
+   "pos": [
+    -300,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30,
+   "specials": [
+    "res://data/specials/iron_march.tres",
+    "res://data/specials/iron_march_tile.tres",
+    "res://data/specials/javelin_pin.tres"
+   ],
+   "supers": [
+    "res://data/supers/temple_of_dawn.tres"
+   ],
+   "infinite": true,
+   "max_health": 20000
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/cleric_last_rite_sceptre.tres",
+   "pos": [
+    -380,
+    80
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30
+  },
+  {
+   "kind": "soldier",
+   "race": "demon",
+   "unit": "grunt",
+   "level": 25,
+   "pos": [
+    260,
+    -50
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "demon",
+   "unit": "grunt",
+   "level": 22,
+   "pos": [
+    320,
+    60
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "demon",
+   "unit": "elite",
+   "level": 26,
+   "pos": [
+    380,
+    -10
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "skills_100"
+}

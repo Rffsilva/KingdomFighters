@@ -155,7 +155,7 @@ export class OwnerSession extends G.GDObject {
     this._before.$clear();
     if (!this.is_host()) {
       for (let i = this.seats, $e3 = sim.fighters.$size(); i < $e3; i++) {
-        let m: any = sim.fighters[i];
+        let m: any = G.at(sim.fighters, i);
         if ((m.status !== FighterState.Status.KO)) {
           this._before.set(i, new G.V3i(m.health_milli, m.poise_milli, m.barrier_milli));
         }
@@ -205,7 +205,7 @@ export class OwnerSession extends G.GDObject {
   _put_header(b: any, to: any, flags: any): any {
     b.$put_u8(this.seat);
     b.$put_u32(this._sim.tick);
-    b.$put_u32(((to < this.seats) ? this._contig[to] : 0));
+    b.$put_u32(((to < this.seats) ? G.at(this._contig, to) : 0));
     b.$put_u8(flags);
     b.$put_u8(this.epoch);
     b.$put_u8(this.host);
@@ -219,7 +219,7 @@ export class OwnerSession extends G.GDObject {
       }
     }
     for (const i of watch) {
-      let f: any = sim.fighters[i];
+      let f: any = G.at(sim.fighters, i);
       if (G.eq(f.action_serial, this._serial_seen.$get(i, 0))) {
         continue;
       }
@@ -239,7 +239,7 @@ export class OwnerSession extends G.GDObject {
     }
   }
   _near_seat(i: any, p: any): any {
-    let d: any = this._sim.fighters[i].pos.sub(this._sim.fighters[G.idx(G.mem(G.mem(this._g, 'runner'), 'players'), p)].pos);
+    let d: any = G.at(this._sim.fighters, i).pos.sub(G.at(this._sim.fighters, G.idx(G.mem(G.mem(this._g, 'runner'), 'players'), p)).pos);
     let far: any = (this.relevance_px * CombatSim.UNITS_PER_PX);
     return ((Math.abs(d.x) <= far) && (Math.abs(d.y) <= far));
   }
@@ -249,7 +249,7 @@ export class OwnerSession extends G.GDObject {
         continue;
       }
       let p: any = G.mem(G.mem(this._g, 'runner'), 'players').$find(e.get('target'));
-      if ((((p >= 0) && (p !== this.seat)) && this.present[p])) {
+      if ((((p >= 0) && (p !== this.seat)) && G.at(this.present, p))) {
         this._queue(G.dict([['kind', OwnerSession.KIND_REVIVE], ['idx', e.get('target')], ['dmg', e.get('attacker')], ['bar', 0], ['poise', 0]]), p);
       }
     }
@@ -257,7 +257,7 @@ export class OwnerSession extends G.GDObject {
   _report_hits(): any {
     let sim: any = this._sim;
     for (const i of this._before.keys()) {
-      let m: any = sim.fighters[i];
+      let m: any = G.at(sim.fighters, i);
       let b: any = this._before.get(i);
       let dmg: any = G.sub(b.x, m.health_milli);
       let bar: any = G.sub(b.z, m.barrier_milli);
@@ -360,13 +360,13 @@ export class OwnerSession extends G.GDObject {
   }
   _hazard(idx: any, damage: any, status_path: any): any {
     let p: any = G.mem(G.mem(this._g, 'runner'), 'players').$find(idx);
-    if ((((p >= 0) && (p !== this.seat)) && this.present[p])) {
+    if ((((p >= 0) && (p !== this.seat)) && G.at(this.present, p))) {
       this._hazards.$append(G.dict([['k', 'hazard'], ['to', p], ['dmg', damage], ['st', status_path]]));
     }
   }
   _push(idx: any, dx: any, dy: any): any {
     let p: any = G.mem(G.mem(this._g, 'runner'), 'players').$find(idx);
-    if ((((p >= 0) && (p !== this.seat)) && this.present[p])) {
+    if ((((p >= 0) && (p !== this.seat)) && G.at(this.present, p))) {
       this._hazards.$append(G.dict([['k', 'push'], ['to', p], ['dx', dx], ['dy', dy]]));
     }
   }
@@ -374,13 +374,13 @@ export class OwnerSession extends G.GDObject {
     if ((((to === this.seat) || (to < 0)) || (to >= this.seats))) {
       return;
     }
-    e.set('seq', this._next_seq[to]);
-    this._next_seq[to] = (this._next_seq[to] + 1);
+    e.set('seq', G.at(this._next_seq, to));
+    G.setidx(this._next_seq, to, (G.at(this._next_seq, to) + 1));
     e.set('sent', (-1));
     e.set('first', (-1));
     e.set('carried', false);
     e.set('resends', 0);
-    this._out[to].$append(e);
+    G.at(this._out, to).$append(e);
   }
   _hash_of(a: any): any {
     let key: any = this._key_of(a);
@@ -490,14 +490,14 @@ export class OwnerSession extends G.GDObject {
     b.$put_u16(G.clamp(f.stun_ticks, 0, 65535));
   }
   _put_snapshot(b: any, to: any): any {
-    this._put_fighter(b, this._sim.fighters[this.own]);
+    this._put_fighter(b, G.at(this._sim.fighters, this.own));
     if (!this.is_host()) {
       return;
     }
     let sweep: any = ((this._snap_count % OwnerSession.SWEEP_EVERY) === 0);
     let list: any = [];
     for (let i = this.seats, $e13 = this._sim.fighters.$size(); i < $e13; i++) {
-      let f: any = this._sim.fighters[i];
+      let f: any = G.at(this._sim.fighters, i);
       let fresh_ko: any = false;
       if ((f.status === FighterState.Status.KO)) {
         if (!this._ko_seen.$has(i)) {
@@ -520,7 +520,7 @@ export class OwnerSession extends G.GDObject {
     }
     b.$put_u16(list.$size());
     for (const i of list) {
-      let f: any = this._sim.fighters[i];
+      let f: any = G.at(this._sim.fighters, i);
       b.$put_u16(i);
       this._put_fighter(b, f);
       b.$put_32(f.poise_milli);
@@ -541,11 +541,11 @@ export class OwnerSession extends G.GDObject {
   }
   _within_budget(list: any, to: any): any {
     let sim: any = this._sim;
-    let at: any = ((to < this.seats) ? sim.fighters[G.idx(G.mem(G.mem(this._g, 'runner'), 'players'), to)].pos : V2i.ZERO);
-    let heard: any = ((to < this.seats) ? this._listed[to] : new G.GDDict());
+    let at: any = ((to < this.seats) ? G.at(sim.fighters, G.idx(G.mem(G.mem(this._g, 'runner'), 'players'), to)).pos : V2i.ZERO);
+    let heard: any = ((to < this.seats) ? G.at(this._listed, to) : new G.GDDict());
     let scored: any = [];
     for (const i of list) {
-      let f: any = sim.fighters[i];
+      let f: any = G.at(sim.fighters, i);
       let age: any = G.sub(this._snap_count, heard.$get(i, (-1000)));
       let d: any = f.pos.sub(at);
       let px: any = Math.trunc(Math.max(Math.abs(d.x), Math.abs(d.y)) / CombatSim.UNITS_PER_PX);
@@ -586,7 +586,7 @@ export class OwnerSession extends G.GDObject {
     b.$put_16(e.get('ax'));
     b.$put_16(e.get('ay'));
     b.$put_u32(e.get('tick'));
-    let with_path: any = !G.truthy(this._defined[to].$has(e.get('hash')));
+    let with_path: any = !G.truthy(G.at(this._defined, to).$has(e.get('hash')));
     b.$put_u8((with_path ? 1 : 0));
     if (with_path) {
       b.$put_utf8_string(this._paths.get(e.get('hash')));
@@ -619,7 +619,7 @@ export class OwnerSession extends G.GDObject {
     if (G.band(flags, OwnerSession.JOIN)) {
       return;
     }
-    if (!this.present[from]) {
+    if (!G.at(this.present, from)) {
       if ((this.is_host() && G.band(flags, OwnerSession.EVENTS))) {
         let n0: any = b.$get_u8();
         for (const k of G.iter(n0)) {
@@ -633,7 +633,7 @@ export class OwnerSession extends G.GDObject {
       }
       return;
     }
-    this._heard[from] = this._now;
+    G.setidx(this._heard, from, this._now);
     if ((their_epoch > this.epoch)) {
       this._follow(their_epoch, their_host);
     }
@@ -659,21 +659,21 @@ export class OwnerSession extends G.GDObject {
   _acked(from: any, ack: any): any {
     let now: any = this._now;
     let rest: any = [];
-    for (const e of G.iter(this._out[from])) {
+    for (const e of G.iter(G.at(this._out, from))) {
       if ((G.mem(e, 'seq') <= ack)) {
         if (G.truthy(G.mem(e, 'carried'))) {
-          G.setidx(this._defined[from], G.mem(e, 'hash'), true);
+          G.setidx(G.at(this._defined, from), G.mem(e, 'hash'), true);
         }
         if ((G.eq(G.mem(e, 'resends'), 0) && (G.mem(e, 'first') >= 0))) {
           let sample: any = Number(G.sub(now, G.mem(e, 'first')));
-          this._srtt[from] = ((this._srtt[from] < 0.0) ? sample : ((((this._srtt[from] * 7.0) + sample)) / 8.0));
-          this._rto[from] = G.clamp(((this._srtt[from] * 1.5) + 4.0), 6.0, 90.0);
+          G.setidx(this._srtt, from, ((G.at(this._srtt, from) < 0.0) ? sample : ((((G.at(this._srtt, from) * 7.0) + sample)) / 8.0)));
+          G.setidx(this._rto, from, G.clamp(((G.at(this._srtt, from) * 1.5) + 4.0), 6.0, 90.0));
         }
       } else {
         rest.$append(e);
       }
     }
-    this._out[from] = rest;
+    G.setidx(this._out, from, rest);
   }
   _read_fighter(b: any, tick: any): any {
     let x: any = b.$get_32();
@@ -707,7 +707,7 @@ export class OwnerSession extends G.GDObject {
     }
   }
   _read_snapshot(b: any, from: any, their_tick: any): any {
-    let offs: any = this._offsets[from];
+    let offs: any = G.at(this._offsets, from);
     offs.$append((their_tick - this._sim.tick));
     if ((offs.$size() > OwnerSession.OFFSET_WINDOW)) {
       offs.$pop_front();
@@ -741,7 +741,7 @@ export class OwnerSession extends G.GDObject {
       return;
     }
     this._extras_tick.set(i, their_tick);
-    let f: any = this._sim.fighters[i];
+    let f: any = G.at(this._sim.fighters, i);
     f.barrier_milli = x.get('barrier');
     f.boss_phase = Math.max(f.boss_phase, x.get('phase'));
     let age: any = G.clamp(((this._sim.tick + this._clock_offset()) - their_tick), 0, 600);
@@ -788,13 +788,13 @@ export class OwnerSession extends G.GDObject {
         }
       }
     }
-    if (((seq <= this._contig[from]) || G.truthy(this._beyond[from].$has(seq)))) {
+    if (((seq <= G.at(this._contig, from)) || G.truthy(G.at(this._beyond, from).$has(seq)))) {
       return;
     }
-    G.setidx(this._beyond[from], seq, true);
-    while (G.truthy(this._beyond[from].$has((this._contig[from] + 1)))) {
-      this._beyond[from].$erase((this._contig[from] + 1));
-      this._contig[from] = (this._contig[from] + 1);
+    G.setidx(G.at(this._beyond, from), seq, true);
+    while (G.truthy(G.at(this._beyond, from).$has((G.at(this._contig, from) + 1)))) {
+      G.at(this._beyond, from).$erase((G.at(this._contig, from) + 1));
+      G.setidx(this._contig, from, (G.at(this._contig, from) + 1));
     }
     this._apply_event(e, from);
   }
@@ -819,7 +819,7 @@ export class OwnerSession extends G.GDObject {
       }
       return;
     }
-    let f: any = sim.fighters[e.get('idx')];
+    let f: any = G.at(sim.fighters, e.get('idx'));
     if (G.eq(e.get('kind'), OwnerSession.KIND_REVIVE)) {
       if ((G.eq(e.get('idx'), this.own) && f.is_tombstone())) {
         sim._hit_tombstone(f, e.get('idx'), e.get('dmg'));
@@ -929,12 +929,12 @@ export class OwnerSession extends G.GDObject {
       }
       this.notes_applied = (this.notes_applied + 1);
       if (G.eq(n.$get('k', ''), 'push')) {
-        let pushed: any = this._sim.fighters[this.own];
+        let pushed: any = G.at(this._sim.fighters, this.own);
         if ((pushed.status !== FighterState.Status.KO)) {
           pushed.pos = pushed.pos.add(new V2i(G.int(G.mem(n, 'dx')), G.int(G.mem(n, 'dy'))).mul(CombatSim.UNITS_PER_PX));
         }
       } else if (G.eq(n.$get('k', ''), 'hazard')) {
-        let f: any = this._sim.fighters[this.own];
+        let f: any = G.at(this._sim.fighters, this.own);
         if ((f.status !== FighterState.Status.KO)) {
           if (!G.eq(G.mem(n, 'st'), '')) {
             let buff: any = G.load(G.mem(n, 'st'));
@@ -956,7 +956,7 @@ export class OwnerSession extends G.GDObject {
     }
   }
   _roster_default(slot: any): any {
-    return this._sim.fighters[G.idx(G.mem(G.mem(this._g, 'runner'), 'players'), slot)].stats;
+    return G.at(this._sim.fighters, G.idx(G.mem(G.mem(this._g, 'runner'), 'players'), slot)).stats;
   }
   _retry_deferred(): any {
     let rest: any = [];
@@ -971,8 +971,8 @@ export class OwnerSession extends G.GDObject {
   }
   _welcome(from: any): any {
     this._reset_pair(from);
-    this.present[from] = true;
-    this._heard[from] = this._now;
+    G.setidx(this.present, from, true);
+    G.setidx(this._heard, from, this._now);
     let text: any = this._g.owner_join_text();
     let b: any = new G.StreamPeerBuffer();
     this._put_header(b, from, OwnerSession.JOIN);
@@ -1017,8 +1017,8 @@ export class OwnerSession extends G.GDObject {
     this.joining = false;
     this.host = their_host;
     this.epoch = their_epoch;
-    this.present[from] = true;
-    this._heard[from] = this._now;
+    G.setidx(this.present, from, true);
+    G.setidx(this._heard, from, this._now);
     for (let i = 0, $e19 = this._sim.fighters.$size(); i < $e19; i++) {
       this._serial_seen.set(i, this._sim.fighters[i].action_serial);
     }
@@ -1030,18 +1030,18 @@ export class OwnerSession extends G.GDObject {
     }
   }
   _reset_pair(p: any): any {
-    this._out[p].$clear();
-    this._next_seq[p] = 1;
-    this._contig[p] = 0;
-    this._beyond[p].$clear();
-    this._defined[p].$clear();
-    this._offsets[p].$clear();
-    this._srtt[p] = (-1.0);
-    this._rto[p] = Number(this.resend_ticks);
+    G.at(this._out, p).$clear();
+    G.setidx(this._next_seq, p, 1);
+    G.setidx(this._contig, p, 0);
+    G.at(this._beyond, p).$clear();
+    G.at(this._defined, p).$clear();
+    G.at(this._offsets, p).$clear();
+    G.setidx(this._srtt, p, (-1.0));
+    G.setidx(this._rto, p, Number(this.resend_ticks));
   }
   _forget_fighter(p: any): any {
     this._buf.$erase(G.idx(G.mem(G.mem(this._g, 'runner'), 'players'), p));
-    this.present[p] = false;
+    G.setidx(this.present, p, false);
     this._reset_pair(p);
   }
   peer_left(p: any): any {
@@ -1057,7 +1057,7 @@ export class OwnerSession extends G.GDObject {
     }
   }
   _drop_peer(p: any): any {
-    if (!this.present[p]) {
+    if (!G.at(this.present, p)) {
       return;
     }
     let was_host: any = (p === this.host);
@@ -1092,14 +1092,14 @@ export class OwnerSession extends G.GDObject {
       return hits;
     }
     let rest: any = [];
-    for (const e of G.iter(this._out[p])) {
+    for (const e of G.iter(G.at(this._out, p))) {
       if (G.eq(G.idx(e, 'kind'), OwnerSession.KIND_HIT)) {
         hits.$append(G.dict([['kind', OwnerSession.KIND_HIT], ['idx', G.idx(e, 'idx')], ['dmg', G.idx(e, 'dmg')], ['bar', G.idx(e, 'bar')], ['poise', G.idx(e, 'poise')]]));
       } else {
         rest.$append(e);
       }
     }
-    this._out[p].$assign(rest);
+    G.at(this._out, p).$assign(rest);
     return hits;
   }
   _become_host(old: any): any {
@@ -1110,7 +1110,7 @@ export class OwnerSession extends G.GDObject {
     sim.scripted_monsters = false;
     for (let i = this.seats, $e23 = sim.fighters.$size(); i < $e23; i++) {
       this._buf.$erase(i);
-      this._serial_seen.set(i, sim.fighters[i].action_serial);
+      this._serial_seen.set(i, G.at(sim.fighters, i).action_serial);
     }
     this._expect.$clear();
     this._deferred.$clear();
@@ -1139,12 +1139,12 @@ export class OwnerSession extends G.GDObject {
     this._sim.owner_push_sink = null;
     if (was_host) {
       for (let i = this.seats, $e25 = this._sim.fighters.$size(); i < $e25; i++) {
-        this._serial_seen.set(i, this._sim.fighters[i].action_serial);
+        this._serial_seen.set(i, G.at(this._sim.fighters, i).action_serial);
       }
     }
   }
   _target_of(sender: any): any {
-    let offs: any = this._offsets[sender];
+    let offs: any = G.at(this._offsets, sender);
     if (offs.$is_empty()) {
       return (-1);
     }
@@ -1155,7 +1155,7 @@ export class OwnerSession extends G.GDObject {
     return ((this._sim.tick + best) - this.render_delay);
   }
   _clock_offset(): any {
-    let offs: any = this._offsets[this.host];
+    let offs: any = G.at(this._offsets, this.host);
     if (offs.$is_empty()) {
       return 0;
     }
@@ -1163,7 +1163,7 @@ export class OwnerSession extends G.GDObject {
     for (const v of offs) {
       best = Math.max(best, v);
     }
-    let one_way: any = ((this._srtt[this.host] > 0.0) ? G.int((this._srtt[this.host] / 2.0)) : (-best));
+    let one_way: any = ((G.at(this._srtt, this.host) > 0.0) ? G.int((G.at(this._srtt, this.host) / 2.0)) : (-best));
     return (best + one_way);
   }
   _show_remote(): any {
@@ -1182,7 +1182,7 @@ export class OwnerSession extends G.GDObject {
       if (s.$is_empty()) {
         continue;
       }
-      let f: any = this._sim.fighters[idx];
+      let f: any = G.at(this._sim.fighters, idx);
       this._adopt(f, idx, s);
       f.pos = new V2i(s[1], s[2]);
       f.facing = s[3];
@@ -1191,7 +1191,7 @@ export class OwnerSession extends G.GDObject {
   }
   _pin_remote(): any {
     for (const idx of this._shown.keys()) {
-      this._sim.fighters[idx].pos = this._shown.get(idx);
+      G.at(this._sim.fighters, idx).pos = this._shown.get(idx);
     }
   }
   hit_lateness(host_session: any): any {
@@ -1207,7 +1207,7 @@ export class OwnerSession extends G.GDObject {
   }
   _note_hit_starts(): any {
     for (const idx of this._expect.$keys()) {
-      let f: any = this._sim.fighters[idx];
+      let f: any = G.at(this._sim.fighters, idx);
       let x: any = this._expect.get(idx);
       if ((!G.eq(f.action_serial, x[0]) || (f.status !== FighterState.Status.ACTION))) {
         this._expect.$erase(idx);
@@ -1224,12 +1224,12 @@ export class OwnerSession extends G.GDObject {
     let before: any = list[0];
     let after: any = [];
     let k: any = (list.$size() - 1);
-    while (((k >= 0) && (G.idx(list[k], 0) > t))) {
-      after = list[k];
+    while (((k >= 0) && (G.idx(G.at(list, k), 0) > t))) {
+      after = G.at(list, k);
       k = (k - 1);
     }
     if ((k >= 0)) {
-      before = list[k];
+      before = G.at(list, k);
     }
     let out: any = before;
     if (((!after.$is_empty() && G.cmp('>', after[0], before[0])) && (t > before[0]))) {
@@ -1239,7 +1239,7 @@ export class OwnerSession extends G.GDObject {
       out[1] = G.add(before[1], G.div(G.mul((G.sub(after[1], before[1])), at), span));
       out[2] = G.add(before[2], G.div(G.mul((G.sub(after[2], before[2])), at), span));
     } else if ((((extrapolate && after.$is_empty()) && (k >= 1)) && (t > before[0]))) {
-      let prev: any = list[(k - 1)];
+      let prev: any = G.at(list, (k - 1));
       let dt: any = G.sub(before[0], prev[0]);
       if ((dt > 0)) {
         out = before.$duplicate();
@@ -1329,7 +1329,7 @@ export class OwnerSession extends G.GDObject {
       this._serial_seen.set(i, this._sim.fighters[i].action_serial);
     }
     if (this.joining) {
-      this.present[this.seat] = true;
+      G.setidx(this.present, this.seat, true);
     }
     if (this.is_host()) {
       this._sim.owner_hazard_sink = ((...a: any[]) => this._hazard(...a));

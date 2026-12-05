@@ -1,0 +1,72 @@
+{
+ "seed": 2585,
+ "ticks": 900,
+ "input_seed": 136,
+ "hold": 14,
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/cleric_last_rite_sceptre.tres",
+   "pos": [
+    -300,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30,
+   "chest": "res://data/armor/scribe/scribe_chest.tres",
+   "gloves": "res://data/armor/scribe/scribe_gloves.tres",
+   "helm": "res://data/armor/scribe/scribe_helm.tres",
+   "pants": "res://data/armor/scribe/scribe_pants.tres",
+   "weapon": "res://data/weapons/orc_hatchet/orc_hatchet.tres",
+   "max_health": 20000,
+   "infinite": true,
+   "auto_flags": 4,
+   "unique_pick": 0,
+   "ender_pick": 0
+  },
+  {
+   "kind": "soldier",
+   "race": "troll",
+   "unit": "champion",
+   "level": 25,
+   "pos": [
+    280,
+    -40
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "skeleton",
+   "unit": "grunt",
+   "level": 25,
+   "pos": [
+    340,
+    50
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "demon",
+   "unit": "elite",
+   "level": 25,
+   "pos": [
+    380,
+    0
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "gear_set_scribe"
+}

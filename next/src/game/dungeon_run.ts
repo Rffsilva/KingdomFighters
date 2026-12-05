@@ -27,7 +27,7 @@ export class DungeonRun extends G.GDObject {
   made_for: any = 0;
   kept: any = new G.GDDict();
   static deep(at_depth: any, dungeon_seed: any, members: any): any {
-    let chosen: any = DungeonRun.THEMES[DungeonRun.DEEP.theme_index(dungeon_seed, DungeonRun.THEMES.$size())];
+    let chosen: any = G.at(DungeonRun.THEMES, DungeonRun.DEEP.theme_index(dungeon_seed, DungeonRun.THEMES.$size()));
     let floor_no: any = ((DungeonRun.DEEP.floor_number > 0) ? DungeonRun.DEEP.floor_number : chosen.floor_count());
     return new DungeonRun(chosen, chosen.level_of_floor(floor_no), dungeon_seed, members, DungeonRun.DEEP.monster_level(at_depth));
   }
@@ -35,10 +35,10 @@ export class DungeonRun extends G.GDObject {
     return (this.depth > 0);
   }
   static random_seed(): any {
-    return ((G.randi() % 999999) + 1);
+    return (G.imod(G.randi(), 999999) + 1);
   }
   static daily_seed(day: any): any {
-    return ((((((day * 7919) + 104729)) * 2654435) % 999983) + 1);
+    return (G.imod(((((day * 7919) + 104729)) * 2654435), 999983) + 1);
   }
   static todays_seed(): any {
     return DungeonRun.daily_seed(Math.trunc(G.int(G.Time.get_unix_time_from_system()) / 86400));
@@ -57,20 +57,20 @@ export class DungeonRun extends G.GDObject {
     if (((sheet == null) || (index <= 0))) {
       return true;
     }
-    let before: any = DungeonRun.THEMES[(index - 1)];
+    let before: any = G.at(DungeonRun.THEMES, (index - 1));
     return (sheet.floors_cleared(before.id) >= before.floor_count());
   }
   static floor_open(sheet: any, index: any, number: any): any {
-    if ((((number < 1) || (number > DungeonRun.THEMES[index].floor_count())) || !DungeonRun.dungeon_open(sheet, index))) {
+    if ((((number < 1) || (number > G.at(DungeonRun.THEMES, index).floor_count())) || !DungeonRun.dungeon_open(sheet, index))) {
       return false;
     }
-    return ((sheet == null) || (number <= (sheet.floors_cleared(DungeonRun.THEMES[index].id) + 1)));
+    return ((sheet == null) || (number <= (sheet.floors_cleared(G.at(DungeonRun.THEMES, index).id) + 1)));
   }
   static highest_open_floor(sheet: any, index: any): any {
     if (((sheet == null) || !DungeonRun.dungeon_open(sheet, index))) {
       return 1;
     }
-    return G.clamp((sheet.floors_cleared(DungeonRun.THEMES[index].id) + 1), 1, DungeonRun.THEMES[index].floor_count());
+    return G.clamp((sheet.floors_cleared(G.at(DungeonRun.THEMES, index).id) + 1), 1, G.at(DungeonRun.THEMES, index).floor_count());
   }
   floor_number(): any {
     return this.theme.floor_of_level(this.level);

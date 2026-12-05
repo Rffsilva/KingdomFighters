@@ -1,0 +1,122 @@
+{
+ "seed": 3029,
+ "ticks": 900,
+ "input_seed": 90,
+ "hold": 12,
+ "cuts": [
+  8,
+  14,
+  20,
+  36,
+  52,
+  68,
+  84,
+  92
+ ],
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/ranger_galewing_recurve.tres",
+   "pos": [
+    -300,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30,
+   "specials": [
+    "res://data/specials/holy_pillar.tres",
+    "res://data/specials/holy_spark.tres",
+    "res://data/specials/hunters_mark.tres"
+   ],
+   "supers": [
+    "res://data/supers/final_contract.tres"
+   ],
+   "infinite": true,
+   "max_health": 20000,
+   "strength": 60,
+   "intelligence": 60,
+   "dexterity": 60,
+   "spirit": 60,
+   "bake": {
+    "level": 20,
+    "upgrades": {
+     "res://data/specials/holy_spark.tres": [
+      "twin_spark",
+      "power",
+      "reach",
+      "ruin",
+      "range"
+     ],
+     "res://data/specials/hunters_mark.tres": [
+      "marked_pack",
+      "sharp",
+      "light",
+      "deep",
+      "long"
+     ],
+     "res://data/supers/final_contract.tres": [
+      "co_signed",
+      "power",
+      "far",
+      "cost"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/cleric_last_rite_sceptre.tres",
+   "pos": [
+    -380,
+    80
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30
+  },
+  {
+   "kind": "soldier",
+   "race": "orc",
+   "unit": "grunt",
+   "level": 25,
+   "pos": [
+    260,
+    -50
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "orc",
+   "unit": "grunt",
+   "level": 22,
+   "pos": [
+    320,
+    60
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "orc",
+   "unit": "elite",
+   "level": 26,
+   "pos": [
+    380,
+    -10
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "baked_029"
+}

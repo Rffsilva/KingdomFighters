@@ -1,0 +1,129 @@
+{
+ "seed": 3018,
+ "ticks": 900,
+ "input_seed": 79,
+ "hold": 12,
+ "cuts": [
+  8,
+  14,
+  20,
+  36,
+  52,
+  68,
+  84,
+  92
+ ],
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/barbarian_war_hammer.tres",
+   "pos": [
+    -300,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30,
+   "specials": [
+    "res://data/specials/ember_censer.tres",
+    "res://data/specials/ember_motes.tres",
+    "res://data/specials/emperors_decree.tres"
+   ],
+   "supers": [
+    "res://data/supers/call_of_the_pack.tres"
+   ],
+   "infinite": true,
+   "max_health": 20000,
+   "strength": 60,
+   "intelligence": 60,
+   "dexterity": 60,
+   "spirit": 60,
+   "bake": {
+    "level": 20,
+    "upgrades": {
+     "res://data/specials/ember_censer.tres": [
+      "smoke_of_peace",
+      "hard",
+      "thrift",
+      "wide",
+      "burn"
+     ],
+     "res://data/specials/ember_motes.tres": [
+      "launched_motes",
+      "hot",
+      "thrift",
+      "orbit",
+      "linger"
+     ],
+     "res://data/specials/emperors_decree.tres": [
+      "mercy_or_death",
+      "power",
+      "cool",
+      "dash",
+      "wide"
+     ],
+     "res://data/supers/call_of_the_pack.tres": [
+      "alpha",
+      "power",
+      "last",
+      "cool"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/cleric_last_rite_sceptre.tres",
+   "pos": [
+    -380,
+    80
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30
+  },
+  {
+   "kind": "soldier",
+   "race": "troll",
+   "unit": "champion",
+   "level": 25,
+   "pos": [
+    260,
+    -50
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "troll",
+   "unit": "grunt",
+   "level": 22,
+   "pos": [
+    320,
+    60
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "troll",
+   "unit": "elite",
+   "level": 26,
+   "pos": [
+    380,
+    -10
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "baked_018"
+}

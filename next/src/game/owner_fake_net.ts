@@ -16,11 +16,11 @@ export class OwnerFakeNet extends G.GDObject {
   dropped: any = 0;
   _inbox: any = [];
   endpoint(i: any): any {
-    return this.endpoints[i];
+    return G.at(this.endpoints, i);
   }
   set_machine(m: any, delay: any, jitter: any, loss_percent: any): any {
     for (const key of this.directions.keys()) {
-      if ((G.eq(key.x, m) || G.eq(key.y, m))) {
+      if ((G.eq(G.mem(key, 'x'), m) || G.eq(G.mem(key, 'y'), m))) {
         let d: any = this.directions.get(key);
         d.delay = delay;
         d.jitter = jitter;
@@ -32,8 +32,8 @@ export class OwnerFakeNet extends G.GDObject {
     return this.directions.get(new V2i(a, b));
   }
   _push(from: any, to: any, bytes: any, reliable: any): any {
-    this.bytes_sent[from] = (this.bytes_sent[from] + bytes.$size());
-    this.datagrams_sent[from] = (this.datagrams_sent[from] + 1);
+    G.setidx(this.bytes_sent, from, (G.at(this.bytes_sent, from) + bytes.$size()));
+    G.setidx(this.datagrams_sent, from, (G.at(this.datagrams_sent, from) + 1));
     let d: any = this.directions.get(new V2i(from, to));
     if (d.cut) {
       this.dropped = (this.dropped + 1);
@@ -48,19 +48,19 @@ export class OwnerFakeNet extends G.GDObject {
       extra = (3 * d.delay);
     }
     let due: any = G.add(((this.now + d.delay) + extra), (((d.jitter > 0) ? d.rng.$randi_range(0, d.jitter) : 0)));
-    this._inbox[to].$append([due, from, bytes]);
+    G.at(this._inbox, to).$append([due, from, bytes]);
   }
   _take(me: any): any {
     let out: any = [];
     let rest: any = [];
-    for (const entry of G.iter(this._inbox[me])) {
+    for (const entry of G.iter(G.at(this._inbox, me))) {
       if ((G.idx(entry, 0) <= this.now)) {
         out.$append(G.dict([['from', G.idx(entry, 1)], ['bytes', G.idx(entry, 2)]]));
       } else {
         rest.$append(entry);
       }
     }
-    this._inbox[me] = rest;
+    G.setidx(this._inbox, me, rest);
     return out;
   }
   constructor(count: any, seed: any = 1, delay: any = 2, jitter: any = 0, loss_percent: any = 0) {

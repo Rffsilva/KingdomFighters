@@ -1,0 +1,129 @@
+{
+ "seed": 3050,
+ "ticks": 900,
+ "input_seed": 111,
+ "hold": 12,
+ "cuts": [
+  8,
+  14,
+  20,
+  36,
+  52,
+  68,
+  84,
+  92
+ ],
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/ranger_kestrel_knives.tres",
+   "pos": [
+    -300,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30,
+   "specials": [
+    "res://data/specials/sacred_seal.tres",
+    "res://data/specials/saffron_ember.tres",
+    "res://data/specials/sand_kick.tres"
+   ],
+   "supers": [
+    "res://data/supers/judgment_day.tres"
+   ],
+   "infinite": true,
+   "max_health": 20000,
+   "strength": 60,
+   "intelligence": 60,
+   "dexterity": 60,
+   "spirit": 60,
+   "bake": {
+    "level": 20,
+    "upgrades": {
+     "res://data/specials/sacred_seal.tres": [
+      "seal_of_mercy",
+      "sharp",
+      "light",
+      "wide",
+      "cool"
+     ],
+     "res://data/specials/saffron_ember.tres": [
+      "ember_line",
+      "hard",
+      "thrift",
+      "burn",
+      "far"
+     ],
+     "res://data/specials/sand_kick.tres": [
+      "dirty_fighting",
+      "power",
+      "cool",
+      "blind",
+      "wide"
+     ],
+     "res://data/supers/judgment_day.tres": [
+      "absolution",
+      "hard",
+      "wide",
+      "thrift"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/cleric_last_rite_sceptre.tres",
+   "pos": [
+    -380,
+    80
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30
+  },
+  {
+   "kind": "soldier",
+   "race": "demon",
+   "unit": "grunt",
+   "level": 25,
+   "pos": [
+    260,
+    -50
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "demon",
+   "unit": "grunt",
+   "level": 22,
+   "pos": [
+    320,
+    60
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  },
+  {
+   "kind": "soldier",
+   "race": "demon",
+   "unit": "elite",
+   "level": 26,
+   "pos": [
+    380,
+    -10
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "baked_050"
+}

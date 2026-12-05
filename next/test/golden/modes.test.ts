@@ -8,7 +8,7 @@ import { CombatSim } from '../../src/sim/combat_sim';
 import { SimInput } from '../../src/sim/sim_input';
 import { SurvivorRun } from '../../src/sim/survivor_run';
 import { haveData, setup } from '../game/setup';
-import { blocked, diff } from './compare';
+import { diff } from './compare';
 import { loadGolden } from './load';
 
 const EVERY = 120;
@@ -47,8 +47,7 @@ describe.skipIf(!haveData)('Survivor and Battles parity', () => {
     });
   });
   golden.battles.forEach((sc: any, n: number) => {
-    // Blocked: global load() inside a class that has its own load() is emitted as this.load().
-    blocked(`battle ${n}: ${sc.in.mode} threat ${sc.in.threat}`, () => {
+    it(`battle ${n}: ${sc.in.mode} threat ${sc.in.threat}`, () => {
       const battle = G.res('res://data/battles/battle_config.tres');
       const hero = G.res('res://data/presets/barbarian_war_hammer.tres').$duplicate();
       hero.level = 15;

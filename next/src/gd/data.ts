@@ -13,12 +13,14 @@ const RESERVED = new Set([
 ]);
 const field = (n: string): string => (RESERVED.has(n) ? n + '_' : n);
 
-export function installData(root: string, classes: Record<string, any>): void {
+/** `read` (optional) returns the parsed JSON of a file by its path under res:// (the browser fetches a bundle of them ahead of time); the default reads `root` with fs. */
+export function installData(root: string, classes: Record<string, any>, read?: (rel: string) => any): void {
   G.setClasses(classes);
   const built = new Map<string, any>();
 
   const readJson = (p: string): any => {
     const rel = p.replace(/^res:\/\//, '');
+    if (read) return read(rel);
     const file = path.join(root, rel + '.json');
     return JSON.parse(fs.readFileSync(file, 'utf8'));
   };
@@ -31,7 +33,7 @@ export function installData(root: string, classes: Record<string, any>): void {
     if ('$v3i' in v) return new G.V3i(v.$v3i[0], v.$v3i[1], v.$v3i[2]);
     if ('$r2i' in v) return new G.R2i(new G.V2i(v.$r2i[0], v.$r2i[1]), new G.V2i(v.$r2i[2], v.$r2i[3]));
     if ('$v2' in v) return new G.V2f(v.$v2[0], v.$v2[1]);
-    if ('$color' in v) return new G.Color();
+    if ('$color' in v) return G.Color.html(v.$color);
     if ('$class' in v) return build(v);
     const d = new G.GDDict();
     for (const k of Object.keys(v)) d.set(k, convert(v[k]));

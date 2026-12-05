@@ -39,6 +39,8 @@ export class World {
   private area: AreaView | null = null;
   private areaKey = "";
   private propSprites = new Map<number, Sprite>();
+  /** Floor tiles whose texture had not arrived when they were laid; filled in as it loads. */
+  private waiting: [Sprite, string][] = [];
   ambient = 1;
 
   constructor(private app: Application, private assets: AssetStore) {
@@ -54,6 +56,7 @@ export class World {
     if (key === this.areaKey) return;
     this.areaKey = key;
     this.floor.removeChildren().forEach((c) => c.destroy());
+    this.waiting = [];
     const tileW = 192 * ART_SCALE; // 64
     const tileH = tileW * Y_SCALE;
     const hw = area.halfWidth, hh = area.halfHeight * Y_SCALE;
@@ -69,6 +72,7 @@ export class World {
         // A touch of per-tile variation so the repeat never shows.
         const v = 0.9 + hash2(c + 91, r + 17) * 0.14;
         s.tint = mulTint(area.floorTint, v);
+        if (s.texture === Texture.EMPTY) this.waiting.push([s, t]);
         grid.addChild(s);
       }
     }
@@ -89,6 +93,17 @@ export class World {
       g.rect(x, y - up, ww, hgt + up).stroke({ color: STYLE.ink, width: 2, alpha: 0.9 });
       this.floor.addChild(g);
     }
+  }
+
+  /** Gives late-loading floor tiles their texture. */
+  refreshFloor(): void {
+    if (!this.waiting.length) return;
+    this.waiting = this.waiting.filter(([s, name]) => {
+      const t = this.assets.tex(name);
+      if (t === Texture.EMPTY) return true;
+      s.texture = t;
+      return false;
+    });
   }
 
   /** Update props (static scenery sorted with fighters). Returns the sprites so the renderer can sort them. */

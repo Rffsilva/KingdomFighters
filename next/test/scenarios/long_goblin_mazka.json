@@ -1,0 +1,38 @@
+{
+ "seed": 721,
+ "ticks": 4000,
+ "input_seed": 62,
+ "hold": 18,
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/barbarian_war_hammer.tres",
+   "pos": [
+    -360,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30,
+   "infinite": true,
+   "max_health": 1000000
+  },
+  {
+   "kind": "soldier",
+   "race": "goblin",
+   "unit": "goblin_mazka",
+   "level": 30,
+   "pos": [
+    320,
+    0
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "long_goblin_mazka"
+}

@@ -52,7 +52,7 @@ export class RecommendedBuild extends G.GDObject {
           best_gap = gap;
         }
       }
-      add[best] = (add[best] + 1);
+      G.setidx(add, best, (G.at(add, best) + 1));
     }
     return add;
   }

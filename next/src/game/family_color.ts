@@ -34,7 +34,7 @@ export class FamilyColor extends G.GDObject {
   }
   static default_for(seed_text: any): any {
     let colors: any = FamilyColor.palette();
-    return FamilyColor.to_hex(colors[(Math.abs(seed_text.$hash()) % colors.$size())]);
+    return FamilyColor.to_hex(colors[G.imod(Math.abs(seed_text.$hash()), colors.$size())]);
   }
   static ensure_default(chest: any, seed_text: any): any {
     if ((chest.family_color !== '')) {
