@@ -9,7 +9,10 @@ const HERE = path.dirname(new URL(import.meta.url).pathname);
 const SCEN = path.resolve(HERE, '../scenarios');
 const only = process.env.SCENARIO;
 
-describe('combat sim golden traces', () => {
+const haveData = fs.existsSync(path.resolve(HERE, '../../data/data/sim_config.tres.json'));
+
+// Needs next/data (npm run data) and the Godot traces (test/golden/*.json, npm run sim:golden).
+(haveData ? describe : describe.skip)('combat sim golden traces', () => {
   for (const file of fs.readdirSync(SCEN).filter((f) => f.endsWith('.json')).sort()) {
     const name = file.replace(/\.json$/, '');
     if (only && !name.includes(only)) continue;
