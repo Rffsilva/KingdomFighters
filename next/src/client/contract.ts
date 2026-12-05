@@ -20,6 +20,8 @@ export interface PartSpec {
   tint?: number;
   /** Layers named `<pattern>_<suffix>` drawn on top with their own tints: {skin: 0xe0b48a, cloth: 0xc0392b, ...}. */
   dyes?: Record<string, number>;
+  /** Size of a head-like layer (a race's bigger head), 1 when absent. */
+  scale?: number;
   /** No ink outline drawn for this layer. */
   noInk?: boolean;
 }
@@ -30,6 +32,41 @@ export interface WeaponView {
   twoHanded: boolean;
   /** Length in art px, used for the swing arc. */
   length: number;
+}
+
+export type V3 = [number, number, number];
+
+/** The body language of a fighter this tick (view/fighter_motion.ts, from the rig's numbers): the client only draws it. Offsets are screen px. */
+export interface MotionView {
+  /** The left and the right arm: (forward, outward, up) as fractions of the arm length. */
+  poses: [V3, V3];
+  body: [number, number];
+  head: [number, number];
+  hair: [number, number];
+  squash: [number, number];
+  /** How much the wrist turns the weapon ahead of the arm; 1 normal. */
+  wrist: number;
+  /** 0..1: a rest hold carries the weapon at `aim` (forward, outward, up) with a sway. */
+  rest: number;
+  aim: V3;
+  carry: number;
+  sway: number;
+  /** Rise onto the toes (px). */
+  lift: number;
+  /** The whole figure steps this far along its facing (px). */
+  step: [number, number];
+  /** The torso's twist, radians. */
+  twist: number;
+  /** The head's own twist (a big blow turns the body, not the eyes), radians. */
+  headTwist: number;
+  /** Tilt of the body around the hips per lean. */
+  tilt: number;
+  lunge: boolean;
+  /** Radians the fighter has toppled (KO). */
+  fall: number;
+  /** The off hand grips a two-handed shaft; a bow is held in the off hand. */
+  gripBoth: boolean;
+  bowHand: boolean;
 }
 
 export type ActionPhase = "startup" | "active" | "recovery";
@@ -77,6 +114,8 @@ export interface FighterView {
   light?: { radius: number; color: number; intensity: number };
   /** Own-element glow outline color, 0 = none. */
   glow?: number;
+  /** Poses, twist, squash and offsets from the rig (when the view data is installed); the client falls back to its own simple pose without. */
+  motion?: MotionView;
 }
 
 export interface ProjectileView {

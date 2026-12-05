@@ -8,6 +8,7 @@ import { FighterStats } from "../sim/fighter_stats";
 import { SoundDirector } from "../client/sound_director";
 import { rungOf } from "../client/sound_director";
 import { soundData, viewData } from "../client/view_data";
+import { MotionBuilder } from "./fighter_motion";
 import { skillElement, skillIcon } from "../client/icons";
 import { ARCHETYPE_ACCENTS } from "../client/palette";
 import type {
@@ -55,6 +56,8 @@ export interface ViewHooks {
   xp01?: () => number;
   /** Set false to build no sound cues (tools and tests); the default plays the SoundDirector when the view data is installed. */
   sound?: boolean;
+  /** Set false for the plain client pose (tools); the default builds each fighter's motion from the rig when the view data is installed. */
+  motion?: boolean;
 }
 
 const DEFAULT_AREA: AreaView = { halfWidth: 1200, halfHeight: 800, theme: "plain", ambient: 1, floorTiles: [], floorTint: 0xffffff, walls: [] };
@@ -115,11 +118,14 @@ function actionView(f: any): ActionView | undefined {
 export class SnapshotBuilder {
   /** Events since the last build are the sim's `events` of that step; the builder keeps no history. */
   private director: SoundDirector | null = null;
+  private motions: MotionBuilder | null = null;
   private fxSerial = new Map<number, number>();
   private fxSim: any = null;
 
   constructor(private hooks: ViewHooks = {}) {
     const sd = hooks.sound === false ? null : soundData();
+    const vd = viewData();
+    if (vd && hooks.motion !== false) this.motions = new MotionBuilder({ rig: vd.rig, races: vd.races, builds: vd.builds });
     if (sd) { this.director = new SoundDirector(sd); this.director.localFighters = [hooks.player ?? 0]; }
   }
 
@@ -130,8 +136,11 @@ export class SnapshotBuilder {
   build(sim: any): Snapshot {
     const h = this.hooks;
     const fighters: FighterView[] = [];
-    for (let i = 0; i < sim.fighters.length; i++) fighters.push(this.fighter(sim, i));
+    this.motions?.step(sim);
     const events = this.events(sim);
+    // A blow tells the victim's body how hard it was hit (its knock is sized by the rung).
+    if (this.motions) for (const e of events) if (e.type === "hit" && !e.blocked) this.motions.noteHit(e.targetId, e.rung ?? e.weight);
+    for (let i = 0; i < sim.fighters.length; i++) fighters.push(this.fighter(sim, i));
     if (this.director) for (const c of this.director.cues(sim)) events.push({ type: "cue", ...c });
     this.skillEffects(sim, events);
     return {
@@ -189,6 +198,7 @@ export class SnapshotBuilder {
       },
     };
     if (faction !== "player" && faction !== "ally") view.poise = Math.min(1, Math.max(0, f.poise_milli / poiseMax));
+    if (this.motions) view.motion = this.motions.motion(sim, i);
     if (look.light) view.light = look.light;
     if (look.glow) view.glow = look.glow;
     return view;
