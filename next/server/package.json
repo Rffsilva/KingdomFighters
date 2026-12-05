@@ -7,8 +7,9 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "start": "node dist/server.cjs",
-    "dev": "tsx src/main.ts",
-    "build": "esbuild src/main.ts --bundle --platform=node --format=cjs --target=node22 --minify --legal-comments=none --outfile=dist/server.cjs",
+    "dev": "tsx src/run.ts",
+    "build": "esbuild src/run.ts --bundle --platform=node --format=cjs --target=node22 --minify --legal-comments=none --outfile=dist/server.cjs",
+    "build:game": "esbuild src/main.game.ts --bundle --platform=node --format=cjs --target=node22 --minify --legal-comments=none --outfile=dist/server.game.cjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
