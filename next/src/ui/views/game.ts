@@ -37,7 +37,8 @@ export const res = (p: string): any => G.res(p);
 export const SLOT_NAMES = ["Weapon", "Helm", "Gloves", "Chest", "Pants"];
 export const STAT_NAMES = ["Strength", "Intelligence", "Precision", "Spirit", "Carry Weight", "Health points"];
 
-const STORE_KEY = "kf.menus.save.v1";
+import { loadSave, writeSave } from "../../client/local_save";
+const OLD_KEY = "kf.menus.save.v1"; // the menus' own save before the shared one; read once if no shared save exists
 
 export class Game {
   sheet: any;
@@ -108,12 +109,14 @@ export class Game {
   }
   changed(): void { this.onChange(); }
   save(): void {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(this.toJSON())); } catch { /* private mode: play on */ }
+    writeSave({ sheet: this.sheet, chest: this.chest }); // the one browser save every mode plays (local_save.ts)
     this.onChange();
   }
   static load(): Game | null {
+    const s = loadSave();
+    if (s) { const g = new Game(); g.sheet = s.sheet; g.chest = s.chest; return g; }
     try {
-      const raw = localStorage.getItem(STORE_KEY);
+      const raw = localStorage.getItem(OLD_KEY);
       return raw ? Game.fromJSON(JSON.parse(raw)) : null;
     } catch { return null; }
   }

@@ -31,6 +31,10 @@ for (const f of readdirSync(join(repo, "audio/music"))) if (f.endsWith(".ogg")) 
 const arch = join(repo, "art/icons/archetypes");
 if (existsSync(arch)) for (const f of readdirSync(arch)) if (f.endsWith(".png")) cpSync(join(arch, f), join(site, "icons", `archetypes_${f}`));
 
+// The menus' icons (art/icons/<folder>/<name>.png) are served at art/icons/ (setArtBase("./art/")); only the PNGs, the rest of art/ is in the packs.
+const icons = (dir, out) => { for (const e of readdirSync(dir, { withFileTypes: true })) { if (e.isDirectory()) icons(join(dir, e.name), join(out, e.name)); else if (e.name.endsWith(".png")) { mkdirSync(out, { recursive: true }); cpSync(join(dir, e.name), join(out, e.name)); } } };
+icons(join(repo, "art/icons"), join(site, "art/icons"));
+
 let sha = "dev";
 try { sha = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: repo }).toString().trim(); } catch {}
 const version = `${sha}-${Date.now().toString(36)}`;
