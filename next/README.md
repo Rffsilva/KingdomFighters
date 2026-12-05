@@ -50,3 +50,5 @@ SurvivorCards (the run-level cards) is checked by `tools/golden/trace_survivor.g
 
 ## Golden traces of the combat sim
 `tools/sim_trace.gd` records Godot (a hash of the whole saved state and events per tick), `test/golden/sim_golden.test.ts` replays the scenarios of `test/scenarios` (classes, bosses, duels, every Special and Super, every armor set) in the generated `src/sim` and compares every tick. Skill `sim-to-ts`.
+
+`play.html` (`?class=wizard_staff&foes=6&level=12&race=troll`): a solo wave fight on the real TypeScript sim through the SnapshotBuilder. Needs `npm run data && node tools/bundle_data.mjs` and `npm run atlas` first; `src/client/look.ts` chooses a fighter's parts from its stats, `play.ts` turns the client's input into SimInput.

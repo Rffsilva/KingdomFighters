@@ -13,12 +13,14 @@ const RESERVED = new Set([
 ]);
 const field = (n: string): string => (RESERVED.has(n) ? n + '_' : n);
 
-export function installData(root: string, classes: Record<string, any>): void {
+/** `read` (optional) returns the parsed JSON of a file by its path under res:// (the browser fetches a bundle of them ahead of time); the default reads `root` with fs. */
+export function installData(root: string, classes: Record<string, any>, read?: (rel: string) => any): void {
   G.setClasses(classes);
   const built = new Map<string, any>();
 
   const readJson = (p: string): any => {
     const rel = p.replace(/^res:\/\//, '');
+    if (read) return read(rel);
     const file = path.join(root, rel + '.json');
     return JSON.parse(fs.readFileSync(file, 'utf8'));
   };

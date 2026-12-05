@@ -100,6 +100,7 @@ export class Renderer {
     this.zoom = h / this.viewHeight;
 
     this.world.setArea(s.area);
+    this.world.refreshFloor();
     // Events play once per new tick.
     if (s.tick !== this.lastTick) {
       this.lastTick = s.tick;
