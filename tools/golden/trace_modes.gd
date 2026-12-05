@@ -54,9 +54,12 @@ func _survivor(c: Array) -> Dictionary:
 		var inputs: Array[SimInput] = []
 		for i in sim.fighters.size():
 			inputs.append(SimInput.new())
-		# A waiting run level: pick card 1 for seat 0 (recorded, so the other side picks at the same tick).
+		# A waiting run level: the card is taken (the game does this when the player picks; recorded by tick so the
+		# other side calls card_picked at the same tick).
+		for s in seats:
+			inputs[s].auto_flags = AutoFlags.SURVIVOR
 		if run.waiting[0] > 0:
-			inputs[seats[0]].pick = 1
+			run.card_picked(0)
 			picks.append(t)
 		run.step()
 		sim.step(inputs)
