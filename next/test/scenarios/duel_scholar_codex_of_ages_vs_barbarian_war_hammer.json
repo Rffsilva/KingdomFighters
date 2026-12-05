@@ -1,0 +1,33 @@
+{
+ "seed": 516,
+ "ticks": 1000,
+ "input_seed": 37,
+ "hold": 15,
+ "driven": [
+  0,
+  1
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/scholar_codex_of_ages.tres",
+   "pos": [
+    -200,
+    0
+   ],
+   "facing": 0,
+   "team": 0
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/barbarian_war_hammer.tres",
+   "pos": [
+    200,
+    0
+   ],
+   "facing": 0,
+   "team": 1
+  }
+ ],
+ "name": "duel_scholar_codex_of_ages_vs_barbarian_war_hammer"
+}

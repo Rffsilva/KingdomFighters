@@ -1,0 +1,33 @@
+{
+ "seed": 510,
+ "ticks": 1000,
+ "input_seed": 31,
+ "hold": 15,
+ "driven": [
+  0,
+  1
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/gladiator_bloodsand_axe.tres",
+   "pos": [
+    -200,
+    0
+   ],
+   "facing": 0,
+   "team": 0
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/scholar_litany_scroll.tres",
+   "pos": [
+    200,
+    0
+   ],
+   "facing": 0,
+   "team": 1
+  }
+ ],
+ "name": "duel_gladiator_bloodsand_axe_vs_scholar_litany_scroll"
+}

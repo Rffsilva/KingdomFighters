@@ -1,0 +1,36 @@
+{
+ "seed": 302,
+ "ticks": 1500,
+ "input_seed": 13,
+ "hold": 22,
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/assassin_rimeblood_kris.tres",
+   "pos": [
+    -360,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30
+  },
+  {
+   "kind": "soldier",
+   "race": "demon",
+   "unit": "demon_axel",
+   "level": 30,
+   "pos": [
+    320,
+    0
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "boss_demon_axel"
+}

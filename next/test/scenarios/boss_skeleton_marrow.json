@@ -1,0 +1,36 @@
+{
+ "seed": 347,
+ "ticks": 1500,
+ "input_seed": 58,
+ "hold": 22,
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/crusader_censer_flail.tres",
+   "pos": [
+    -360,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30
+  },
+  {
+   "kind": "soldier",
+   "race": "skeleton",
+   "unit": "skeleton_marrow",
+   "level": 30,
+   "pos": [
+    320,
+    0
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "boss_skeleton_marrow"
+}

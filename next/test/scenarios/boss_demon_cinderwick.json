@@ -1,0 +1,36 @@
+{
+ "seed": 304,
+ "ticks": 1500,
+ "input_seed": 15,
+ "hold": 22,
+ "driven": [
+  0
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/barbarian_war_hammer.tres",
+   "pos": [
+    -360,
+    0
+   ],
+   "facing": 0,
+   "team": 0,
+   "level": 30
+  },
+  {
+   "kind": "soldier",
+   "race": "demon",
+   "unit": "demon_cinderwick",
+   "level": 30,
+   "pos": [
+    320,
+    0
+   ],
+   "facing": 4,
+   "variant": 0,
+   "archer": false
+  }
+ ],
+ "name": "boss_demon_cinderwick"
+}

@@ -1,0 +1,1 @@
+{ "extends": "./tsconfig.json", "compilerOptions": { "noEmit": true, "noImplicitAny": false, "strict": false, "skipLibCheck": true }, "include": ["src/sim/**/*.ts", "src/gd/**/*.ts"] }

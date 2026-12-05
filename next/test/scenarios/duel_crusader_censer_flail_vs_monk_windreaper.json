@@ -1,0 +1,33 @@
+{
+ "seed": 506,
+ "ticks": 1000,
+ "input_seed": 27,
+ "hold": 15,
+ "driven": [
+  0,
+  1
+ ],
+ "fighters": [
+  {
+   "kind": "preset",
+   "res": "res://data/presets/crusader_censer_flail.tres",
+   "pos": [
+    -200,
+    0
+   ],
+   "facing": 0,
+   "team": 0
+  },
+  {
+   "kind": "preset",
+   "res": "res://data/presets/monk_windreaper.tres",
+   "pos": [
+    200,
+    0
+   ],
+   "facing": 0,
+   "team": 1
+  }
+ ],
+ "name": "duel_crusader_censer_flail_vs_monk_windreaper"
+}
