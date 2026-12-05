@@ -1,0 +1,155 @@
+// The online client, end to end and headless: an account on the game server, a Kingdom, a room, and the games the room starts
+// (owner-session co-op descents, rollback duels, realm ops). It composes the ported pieces (netcode edges, WorldLink, OnlineDescent,
+// Duel) the way scripts/game/online_mode.gd and online_courtyard.gd do; the page (online.html) and the tests both use it.
+// The game pays rewards locally and the server only stores (#1123): nothing here asks the server to pay.
+import * as G from '../gd/runtime';
+import { AccountClient, errorText, type Answer } from '../../netcode/src/accountClient';
+import { WsHubTransport, type WsFactory } from '../../netcode/src/wsHubTransport';
+import type { PeerLink } from '../../netcode/src/peerLink';
+import { HubTransportAdapter, PeerMeshAdapter } from '../net/adapters';
+import { WorldLink } from '../game/world_link';
+import { OnlineDescent } from '../game/online_descent';
+import { Duel } from '../game/duel';
+import { NetInput } from '../game/net_input';
+import { DungeonGame } from '../game/dungeon_game';
+import { CharacterSheet } from '../game/character_sheet';
+
+export interface ClientOptions {
+  url: string;
+  /** The websocket factory (the browser's by default, `ws` in Node tests). */
+  wsFactory?: WsFactory;
+  /** A WebRTC link per peer (browsers); without it the party's packets go through the room. */
+  makeLink?: () => PeerLink;
+  /** Stat rules handed to WorldLink (the config's, `CharacterSheet._default_rules()` when absent). */
+  rules?: any;
+}
+
+export type Setup = Record<string, any>;
+
+/** A signed-in player: the account calls the server answers one by one. */
+export class OnlineAccount {
+  token = '';
+  accountId = 0;
+  name = '';
+  accounts: AccountClient;
+  constructor(public opts: ClientOptions) {
+    this.accounts = new AccountClient(opts.url, opts.wsFactory);
+    AccountClient.wakeMs = 0;
+  }
+  async ask(op: Record<string, unknown>): Promise<Answer> {
+    const a = await this.accounts.request(this.token ? { token: this.token, ...op } : op);
+    return a;
+  }
+  private take(a: Answer): Answer {
+    if (a.ok) {
+      if (typeof a.token === 'string') this.token = a.token;
+      const acc: any = a.account;
+      if (acc) { this.accountId = Number(acc.id); this.name = String(acc.name ?? ''); }
+    }
+    return a;
+  }
+  async register(invite: string, email: string, name: string, password: string): Promise<Answer> {
+    return this.take(await this.ask({ op: 'register', invite, email, name, password }));
+  }
+  async login(email: string, password: string): Promise<Answer> {
+    return this.take(await this.ask({ op: 'login', email, password }));
+  }
+  async resume(token: string): Promise<Answer> {
+    this.token = token;
+    return this.take(await this.ask({ op: 'resume' }));
+  }
+  async createKingdom(name: string): Promise<string> {
+    const a = await this.ask({ op: 'create_kingdom', name });
+    if (!a.ok) throw new Error(errorText(String(a.error)));
+    return String((a as any).code ?? (a as any).kingdom?.code);
+  }
+  /** One realm op of a Kingdom (realm_get, realm_give, realm_build, realm_attack ...): the server answers the Kingdom's view. */
+  realm(kingdom: string, op: string, extra: Record<string, unknown> = {}): Promise<Answer> {
+    return this.ask({ op, kingdom, ...extra });
+  }
+  vaultGet(): Promise<Answer> { return this.ask({ op: 'vault_get' }); }
+  vaultPut(rev: number, roster: unknown, chest: unknown): Promise<Answer> { return this.ask({ op: 'vault_put', rev, roster, chest }); }
+  makeInvite(kingdom: string): Promise<Answer> { return this.ask({ op: 'make_invite', kingdom }); }
+  join(invite: string): Promise<Answer> { return this.ask({ op: 'join', invite }); }
+}
+
+/** The room of a Kingdom, from this player's side: the WorldLink and the games it starts. */
+export class OnlineRoom {
+  link: any = null;
+  transport!: HubTransportAdapter;
+  endedReason = '';
+  /** A running descent (dungeon, Survivors ...) of this player, if one started. */
+  descent: OnlineDescent | null = null;
+  duel: Duel | null = null;
+  descentSetups: { setup: any; ids: number[] }[] = [];
+  refusals: string[] = [];
+  said: string[] = [];
+  private pump: ReturnType<typeof setInterval> | null = null;
+
+  constructor(public opts: ClientOptions, public sheet: any, public slot = 0) {}
+
+  /** Enters the Kingdom's room; resolves when the server has welcomed this player (it knows its id). */
+  enter(kingdom: string, token: string): Promise<void> {
+    const rules = this.opts.rules ?? (CharacterSheet as any)._default_rules();
+    const ws = new WsHubTransport(this.opts.url, this.opts.wsFactory);
+    this.transport = new HubTransportAdapter(ws);
+    return new Promise<void>((resolve, reject) => {
+      this.transport.failed.$connect((why: string) => reject(new Error(why)));
+      this.transport.connected.$connect(() => {
+        const link: any = new WorldLink(this.transport, false, this.sheet, rules);
+        this.link = link;
+        if (this.opts.makeLink) link.use_mesh(PeerMeshAdapter.create(this.opts.makeLink));
+        link.ended.$connect((reason: string) => { this.endedReason = reason; });
+        link.descent_started.$connect((setup: any, ids: number[]) => this.onDescentStarted(setup, ids));
+        link.descent_refused.$connect((why: string) => { this.refusals.push(String(why)); });
+        link.server_said.$connect((text: string) => { this.said.push(String(text)); });
+        link.welcomed.$connect(() => { link.ask_server('SLOT|' + this.slot); resolve(); });
+      });
+      ws.enter(kingdom, token);
+    });
+  }
+
+  /** Runs the room's pump (poll and the 60-tick send) on a timer; the page and the tests use it while no game has the link. */
+  startPump(ms = 1000 / 60): void {
+    if (this.pump) return;
+    this.pump = setInterval(() => this.idle(), ms);
+  }
+  stopPump(): void { if (this.pump) clearInterval(this.pump); this.pump = null; }
+  idle(): void {
+    if (!this.link) return;
+    this.link.poll();
+    if (!this.descent && !this.duel) this.link.idle_tick();
+  }
+
+  get myId(): number { return this.link?.my_id ?? -1; }
+  remoteIds(): number[] { return this.link ? [...this.link.remotes.keys()] : []; }
+
+  private onDescentStarted(setup: any, ids: number[]): void {
+    const plain = setup;
+    this.descentSetups.push({ setup: plain, ids: [...ids] });
+    if (!ids.includes(this.myId) || this.duel) return;
+    if (this.descent) return;
+    this.descent = new OnlineDescent(this.link, plain, ids);
+  }
+
+  /** One tick of the running descent with this player's packed input; false while it still waits for the party. */
+  stepDescent(input: number): boolean {
+    if (!this.descent) return false;
+    this.link.poll();
+    const ok = this.descent.step(input);
+    this.link.tick_room?.();
+    return !!ok;
+  }
+  leaveDescent(): void {
+    this.descent?.leave();
+    this.link?.leave_descent();
+    this.descent = null;
+  }
+
+  close(): void {
+    this.stopPump();
+    try { this.link?.close(); } catch { /* closed */ }
+  }
+}
+
+export { NetInput, DungeonGame, G };
